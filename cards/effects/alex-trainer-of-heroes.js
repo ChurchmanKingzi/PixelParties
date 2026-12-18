@@ -50,6 +50,7 @@ const { loadCardEffect } = require('./_loader');
 const { usesLeft, spendUse, refundUse } = require('./_charges');
 
 const CARD_NAME = 'Alex, Trainer of Heroes';
+const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
 const MAX_USES_PER_TURN = 2;      // v1444
 const USE_KEY = 'AlexTutor';
 
@@ -118,7 +119,7 @@ module.exports = {
     // hero list (his text says "your OTHER Heroes").
     let alexIdx = -1;
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      if (ps.heroes[hi]?.name === CARD_NAME) { alexIdx = hi; break; }
+      if (hatEffekt(ps.heroes[hi], CARD_NAME)) { alexIdx = hi; break; }
     }
     if (alexIdx < 0) return undefined;
 

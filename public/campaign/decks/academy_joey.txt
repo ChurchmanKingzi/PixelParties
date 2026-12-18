@@ -1,0 +1,41 @@
+=== PIXEL PARTIES DECK ===
+Name: Hero Mode
+Cover: Visionary Genius Heinz
+
+== HEROES ==
+Visionary Genius Heinz
+Johanna, Crusader of Light
+Lolek, the Shard Knight
+
+== MAIN DECK ==
+3x Blueprints
+2x Cool Repair
+3x Fighting
+3x Future Tech Database
+2x Future Tech Escape Device
+3x Future Tech Fists
+2x Future Tech Gun
+2x Future Tech Jetpack
+2x Future Tech Lamp
+3x Future Tech Laser Cannon
+2x Future Tech Mecha Pilot Heinz
+3x Future Tech Potion Launcher
+2x Future Tech Weathercock
+2x Golden Ankh
+3x Healing Melody
+2x Heavy Hit
+4x Inventing
+3x Mysterious Core
+3x Quick Attack
+2x Secret Lab Entrance
+2x Shield of Life
+2x Support Magic
+2x The Core's Awakening
+3x Treasure Chest
+
+== POTION DECK ==
+3x Future Tech Doping
+3x Healing Potion
+2x Life Serum
+
+== SIDE DECK ==

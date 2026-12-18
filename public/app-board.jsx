@@ -449,7 +449,7 @@ function ppKreaturStufe(cc, cardName) {
 // Karten, die auf dem Brett als ANHÄNGSEL liegen, obwohl sie von Haus aus etwas anderes sind (Androphobia: Reaction): Untertyp-Symbol und Tooltip-Untertyp lauten dann „Attachment“.
 const PP_ALS_ANHAENGSEL_AUF_BRETT = { 'Androphobia': true };
 window.PP_ALS_ANHAENGSEL_AUF_BRETT = PP_ALS_ANHAENGSEL_AUF_BRETT;
-function BoardCard({ cardName, scroll, alsAnhaengsel, faceDown, flipped, label, hp, maxHp, atk, hpPosition, style, noTooltip, skins, tooltipCardOverride, tooltipDarunter, tooltipDarunterTitel, inheritedEffects, copiedHeroes, revealTooltipWhenFaceDown, abilities, orbs, effectiveLevel, stampBonus, showLevelBadge, boardLevel, handLevel, handCost, handNotes, abilityLevel, liveCounters, rarity: rarityProp, children }) {
+function BoardCard({ cardName, scroll, alsAnhaengsel, faceDown, flipped, label, hp, maxHp, atk, hpPosition, style, noTooltip, skins, tooltipCardOverride, tooltipDarunter, tooltipDarunterTitel, tooltipDarunterOben, inheritedEffects, copiedHeroes, revealTooltipWhenFaceDown, abilities, orbs, effectiveLevel, stampBonus, showLevelBadge, boardLevel, handLevel, handCost, handNotes, abilityLevel, liveCounters, rarity: rarityProp, children }) {
   const card = faceDown ? null : CARDS_BY_NAME[cardName];
   // Rarity der Karteninstanz (Prop vor card.rarity; Test-Schalter ?rarity=… vor beidem). Auf dem Brett und in der Hand nur als Standbild (CardFoil, FoilBrettContext).
   const rar = faceDown ? 'common' : ppRarityOf(card, rarityProp);
@@ -549,7 +549,7 @@ function BoardCard({ cardName, scroll, alsAnhaengsel, faceDown, flipped, label, 
   })();
 
   // Zweite Karte unter dem Tooltip (verwandelte Hulijing: oben die Kreatur, darunter der Held — `tooltipDarunter` = Kartendaten samt Live-Werten).
-  const tooltipTarget = (tooltipTarget0 && tooltipDarunter) ? { ...tooltipTarget0, _darunterKarte: tooltipDarunter, _darunterTitel: tooltipDarunterTitel } : tooltipTarget0;
+  const tooltipTarget = (tooltipTarget0 && tooltipDarunter) ? { ...tooltipTarget0, _darunterKarte: tooltipDarunter, _darunterTitel: tooltipDarunterTitel, ...(tooltipDarunterOben ? { _darunterOben: true } : null) } : tooltipTarget0;
 
   // Rarity-Effekt (Standbild) und Skin-Holo kommen komplett aus `CardFoil` (app-shared).
   return (
@@ -1172,7 +1172,7 @@ function ColoredSnowRevealCard({ startX, startY, centerX, centerY, endX, endY, e
 // just sets the start / center / end CSS vars and the cardback / face-up
 // images. Auto-removed by the scheduler that mounted it after the
 // keyframes complete.
-function KassaranFlipCard({ startX, startY, centerX, centerY, endX, endY, endScale, endScaleY, endRot, cardName, cardbackUrl, durationMs, dest, phase }) {
+function KassaranFlipCard({ startX, startY, centerX, centerY, endX, endY, endScale, endScaleY, endRot, cardName, cardbackUrl, durationMs, dest, phase, verdeckt, startScale }) {
   const card = CARDS_BY_NAME[cardName];
   const imgUrl = card ? cardImageUrl(card.name) : null;
   // ★ v1259 (Als Befund 20.9.): die Deck-oben-Umdreh-Animation (Chaos
@@ -1188,6 +1188,7 @@ function KassaranFlipCard({ startX, startY, centerX, centerY, endX, endY, endSca
     const sfx = (name) => { if (window.playSFX) window.playSFX(name, { dedupe: 60, category: 'effect' }); };
     // ★ Phase 'in'/'out' (Als Vorgabe 10.10., Slave Trader / Sky Archeologist): die aufgedeckte Karte BLEIBT in der Bildmitte, bis der Spieler entschieden
     // hat (`mill_center_reveal` mit `hold`), und fliegt danach von dort weiter (`mill_center_release`). 'in' = Deck → Mitte + Umdrehen, 'out' = Mitte → Ziel.
+    if (phase === 'in' && verdeckt) { sfx('draw'); return undefined; }   // Experimentation: verdeckt in die Mitte, das Umdrehen (`mill_center_flip`) hat seinen eigenen Klang
     if (phase === 'in') {
       sfx('draw');
       const tr = setTimeout(() => sfx('reveal'), dur * 0.55);
@@ -1208,9 +1209,10 @@ function KassaranFlipCard({ startX, startY, centerX, centerY, endX, endY, endSca
     return () => { clearTimeout(t1); if (t2) clearTimeout(t2); };
   }, []);
   return (
-    <div className={'kassaran-flip-card' + (phase === 'in' ? ' kf-in' : phase === 'out' ? ' kf-out' : '') + (dest === 'deck' && phase !== 'in' ? ' kf-zurueck' : '')}
+    <div className={'kassaran-flip-card' + (phase === 'in' ? ' kf-in' + (verdeckt ? ' kf-verdeckt' : '') : phase === 'halt' ? ' kf-halt' : phase === 'out' ? ' kf-out' : '') + (dest === 'deck' && phase !== 'in' ? ' kf-zurueck' : '')}
       style={{
         '--sx': startX + 'px', '--sy': startY + 'px',
+        ...(startScale && startScale !== 1 ? { '--ss': startScale } : {}),   // Startmaßstab (gehaltene Karte: Größe der Deckkarte)
         '--cx': centerX + 'px', '--cy': centerY + 'px',
         '--ex': endX + 'px', '--ey': endY + 'px',
         ...(endScale && endScale !== 1 ? { '--es': endScale } : {}),   // Endmaßstab (Hand: Größe der echten Karte)
@@ -7437,6 +7439,7 @@ function PpZaehlerHeld({ hero, pi, i, styx }) {
   const liste = [];
   const neu = (feld, art, n, text) => liste.push({ feld, art, n, text, zkey: feld === 'styx' ? 'styx' : `h:${pi}:${i}:${feld}` });
   const h = hero;
+  if (h._moniaLadungen != null) neu('_moniaLadungen', 'schutz', h._moniaLadungen, `Protection charges: ${h._moniaLadungen}/3 left this turn. When an opponent's card or effect would affect a card in one of your Support Zones, Monia may dash to it and spend a charge (and a copy of that card from your deck) to make it unaffected.`);
   if (h._timeCounters > 0) neu('_timeCounters', 'sanduhr', h._timeCounters, `Time Counters: ${h._timeCounters}. At the end of each of your turns Carris gains 1; at 3 or more, you lose the game.`);
   if (h.name === 'Pseudonia, the Skill Devourer' || Array.isArray(h._pseudoniaAbsorbiert)) {
     const l = h._pseudoniaAbsorbiert || [];
@@ -8994,6 +8997,71 @@ function ppFxZelleFuer(props, fallbackS) {
 }
 window.ppFxZelle = ppFxZelle; window.ppFxHeldPixel = ppFxHeldPixel; window.ppFxZelleFuer = ppFxZelleFuer;
 window.ppFxZelleFuer = ppFxZelleFuer;
+
+// ── The Master's Spy (19.12.2026): dunkle Partikel beim Handkarten-TAUSCH (`play_spy_trade`; Server: cards/effects/the-master-s-spy.js). PIXELART, EINE Leinwand über dem Bild, Zelle = Hero-Pixel.
+// Aus beiden Händen steigen dunkle Zellen auf und strömen in zwei gegenläufigen, sich verschlingenden Bahnen zur jeweils anderen Hand (harte Quadrate mit zwei Nachzieh-Zellen, kein Alpha);
+// beim Abflug und bei der Ankunft schlägt je ein dunkler Ring (Schachbrett-Dither) aus. Läuft neben den beiden echten Kartenflügen (`play_hand_steal`) des Servers.
+const PP_SPY_DUNKEL = ['#08060c', '#222222', '#291f3d', '#401a66', '#59606e'];   // fast schwarz … violett … Rauchgrau
+const PP_SPY_RAND = '#b278ed';   // heller Violett-Rand, damit die dunklen Klumpen auch auf dem dunklen Brett lesbar bleiben
+function ppSpyTrade(p) {
+  if (window._playAnimations === false) return false;
+  const meH = document.querySelector('.game-hand-me'), opH = document.querySelector('.game-hand-opp');
+  if (!meH || !opH) return false;
+  const S = Math.max(2, Math.round(window.ppFxZelleFuer ? window.ppFxZelleFuer({}) : 3));
+  const W = window.innerWidth, H = window.innerHeight, gw = Math.ceil(W / S), gh = Math.ceil(H / S);
+  const cv = document.createElement('canvas'); cv.width = gw; cv.height = gh;
+  cv.style.cssText = `position:fixed;left:0;top:0;width:${gw * S}px;height:${gh * S}px;pointer-events:none;z-index:10190;image-rendering:pixelated;`;
+  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+  const mitte = (el) => { const r = (el.querySelector('.game-hand-cards') || el).getBoundingClientRect(); return { x: (r.left + r.width / 2) / S, y: (r.top + r.height / 2) / S, br: Math.max(8, r.width / S * 0.35) }; };
+  const A = mitte(meH), B = mitte(opH);                                   // A = meine Hand (unten), B = Gegnerhand (oben)
+  const dauer = p.duration || 2000, vor = Math.max(0, (p.highlightMs || 450) - 150);   // die Partikel beginnen kurz vor dem Abflug der Karten
+  const N = 130;
+  const teile = Array.from({ length: N }, (_, i) => ({
+    richtung: i % 2, t0: vor + Math.random() * 650, reise: 850 + Math.random() * 350, amp: 4 + Math.random() * 9, ph: Math.random() * 6.28, wellen: 1.5 + Math.random() * 1.5,
+    start: (Math.random() - 0.5) * 2, farbe: PP_SPY_DUNKEL[Math.floor(Math.random() * 3)], gr: 2 + Math.floor(Math.random() * 3),
+  }));
+  const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+  const ring = (cx, cy, r, d, farbe, a) => {   // Ring aus Zellen mit Schachbrett-Dither (a = Dichte 0..1)
+    g.fillStyle = farbe;
+    const n = Math.ceil(r * 7);
+    for (let k = 0; k < n; k++) {
+      const w = (k / n) * Math.PI * 2, x = Math.round(cx + Math.cos(w) * r), y = Math.round(cy + Math.sin(w) * r * 0.55);
+      if ((BAYER[y & 3][x & 3] + 0.5) / 16 < a) g.fillRect(x, y, d, d);
+    }
+  };
+  const t0 = Date.now();
+  if (window.playSFX) { window.playSFX('elem_dark', { dedupe: 0, category: null, volume: 0.9, rate: 0.85, delay: vor }); window.playSFX('elem_dark', { dedupe: 0, category: null, volume: 0.7, rate: 0.7, delay: vor + 900 }); }
+  document.body.appendChild(cv);
+  const iv = setInterval(() => {
+    const t = Date.now() - t0;
+    g.clearRect(0, 0, gw, gh);
+    if (t >= dauer) { clearInterval(iv); cv.remove(); return; }
+    // Ringe: Abflug an beiden Händen, Ankunft an der Gegenseite
+    [[A, vor, 0.9], [B, vor, 0.9], [B, vor + 950, 0.8], [A, vor + 950, 0.8]].forEach(([pt, ts, st]) => {
+      const u = (t - ts) / 520; if (u < 0 || u > 1) return;
+      ring(pt.x, pt.y, 3 + u * pt.br, u < 0.5 ? 3 : 2, PP_SPY_RAND, (1 - u) * st);
+      ring(pt.x, pt.y, 1 + u * pt.br * 0.7, 2, PP_SPY_DUNKEL[0], (1 - u) * st);
+    });
+    teile.forEach((q) => {
+      const u = (t - q.t0) / q.reise; if (u < 0 || u > 1) return;
+      const von = q.richtung === 0 ? A : B, nach = q.richtung === 0 ? B : A;
+      const spur = (uu) => {
+        const e = uu * uu * (3 - 2 * uu);
+        const dx = nach.x - von.x, dy = nach.y - von.y, len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;                                // Querrichtung: die beiden Bahnen winden sich umeinander
+        const wob = Math.sin(uu * Math.PI * 2 * q.wellen + q.ph) * q.amp * Math.sin(uu * Math.PI) * (q.richtung === 0 ? 1 : -1);
+        return { x: von.x + q.start * von.br * 0.5 + dx * e + nx * wob, y: von.y + dy * e + ny * wob };
+      };
+      const k = spur(u), k1 = spur(Math.max(0, u - 0.05)), k2 = spur(Math.max(0, u - 0.1));
+      g.fillStyle = PP_SPY_DUNKEL[2]; g.fillRect(Math.round(k2.x), Math.round(k2.y), Math.max(1, q.gr - 1), Math.max(1, q.gr - 1));
+      g.fillStyle = PP_SPY_DUNKEL[3]; g.fillRect(Math.round(k1.x), Math.round(k1.y), q.gr, q.gr);
+      g.fillStyle = PP_SPY_RAND; g.fillRect(Math.round(k.x) - 1, Math.round(k.y) - 1, q.gr + 2, q.gr + 2);   // Rand
+      g.fillStyle = q.farbe; g.fillRect(Math.round(k.x), Math.round(k.y), q.gr, q.gr);
+    });
+  }, 33);
+  return true;
+}
+window.ppSpyTrade = ppSpyTrade;
 
 function ppSalve(malen, ende, vorbereiten, opts) {
   // `opts.extra` (Als Befund 10.10., Sky Shaman: „die Animation ist auf die Karte begrenzt und abgeschnitten"): zusaetzlicher Rand in Bildschirmpixeln um
@@ -19571,6 +19639,465 @@ const ANIM_REGISTRY = {
       };
     }, { radius: (p) => { const R = Math.max(p.w || 80, 80) * 5.0; return [Math.max(R * 1.05, 470), Math.max(R * 0.95, 470)]; }, z: 10150 });
   })(),
+  // ── Test Dummy (18.12.2026): „redirect to this Creature“ — PIXELART (Canvas-Szene `ppSzene`, Rasterzelle = Hero-Pixel). Eine rot-weiße Zielscheibe (gestrichelter, drehender Außenring) schnürt sich auf
+  // die Kreatur zusammen, rastet mit einem Blitz und einem Druckring ein und blinkt kurz nach. Einrasten bei ~480 ms (die Engine lässt den Effekt nach 520 ms auf der Kreatur auflösen).
+  test_dummy_lure: (() => {
+    const ROT = ppHex('#ff491a'), ROT_D = ppHex('#8f0000'), WEISS = ppHex('#ffffff'), CREME = ppHex('#fff8e8'), ORANGE = ppHex('#ff9b3a');
+    return ppSzene((g, t, sz) => {
+      const S = sz.S, cx = sz.cx, cy = sz.cy, W = Math.max(sz.props.w || 80, 80) / S, H = Math.max(sz.props.h || 100, 100) / S;
+      const R1 = Math.max(4, Math.round(W * 0.32));                       // Endradius der Zielscheibe
+      const R0 = W * 1.15;
+      const q = Math.min(1, t / 480), e = 1 - Math.pow(1 - q, 3);
+      const r = R0 + (R1 - R0) * e;
+      const ein = t < 130 ? t / 130 : 1;
+      const aus = t > 700 ? Math.max(0, 1 - (t - 700) / 200) : 1;
+      const a = ein * aus;
+      if (a <= 0) return;
+      const blink = t > 520 && t < 700 && Math.floor((t - 520) / 45) % 2 === 1;
+      // Scheibe: rot / weiß / rot / weiß, innen roter Punkt
+      const ring = (f, farbe) => g.ellipse(cx, cy, r * f, r * f * 0.85, farbe, a);
+      ring(1.0, ROT_D); ring(0.88, ROT); ring(0.68, CREME); ring(0.5, ROT); ring(0.3, blink ? WEISS : CREME); ring(0.14, ROT_D);
+      // gestrichelter, drehender Außenring und Fadenkreuz
+      g.band(cx, cy, r * 1.22, r * 1.22 * 0.85, 1, ORANGE, a, [3, 3], t / 160);
+      const L = Math.round(r * 1.5);
+      g.rect(cx - L, cy, L - Math.round(r * 0.35), 1, WEISS, a); g.rect(cx + Math.round(r * 0.35), cy, L - Math.round(r * 0.35), 1, WEISS, a);
+      g.rect(cx, cy - Math.round(L * 0.85), 1, Math.round(L * 0.85) - Math.round(r * 0.3), WEISS, a); g.rect(cx, cy + Math.round(r * 0.3), 1, Math.round(L * 0.85) - Math.round(r * 0.3), WEISS, a);
+      // Einrasten: Blitz + Druckring
+      if (t >= 440 && t < 760) {
+        const u = (t - 440) / 320, rr = R1 * (1 + u * 1.6), o = 1 - u;
+        g.band(cx, cy, rr, rr * 0.85, Math.max(1, 2 - u * 2), WEISS, o);
+        if (u < 0.35) g.ellipse(cx, cy, R1 * 0.5, R1 * 0.42, WEISS, (1 - u / 0.35) * 0.8);
+        for (let k = 0; k < 8; k++) { const ang = k * Math.PI / 4, d = R1 * (0.8 + u * 1.5); g.rect(cx + Math.cos(ang) * d, cy + Math.sin(ang) * d * 0.85, 2, 2, k % 2 ? ROT : ORANGE, o); }
+      }
+    }, 900, null, { radius: (p) => [Math.max(p.w || 80, 80) * 1.35, Math.max(p.h || 100, 100) * 1.25], z: 10140 });
+  })(),
+  // ── Undead Guardian Angel (19.12.2026): DUNKLE NEKROMANTIE auf dem Helden — PIXELART (Canvas-Szene `ppSzene`, Zelle = Hero-Pixel, kein Alpha: Bayer-Dither). Zwei Typen:
+  //  • `undead_bonus_life` (Beschwörung per Necromancy): ein violetter Runenkreis dreht sich zu Füßen des Helden, ein dunkles Herz mit Totenkopf steigt auf, pocht zweimal und sinkt in die Brust des Helden —
+  //    das untote BONUS-LEBEN (1700 ms; Server: cards/effects/undead-guardian-angel.js `BONUS_MS`).
+  //  • `undead_guardian_revival` (die Rettung vor dem Tod): Runenkreise, eine violett-schwarze Säule aus Dunkelfeuer, fünf kreisende Totenköpfe, dann der Blitz der Wiederkehr bei 1250 ms (dort fällt die Heilung),
+  //    Schockringe und aufsteigende Irrlichter (2100 ms).
+  undead_bonus_life: (() => {
+    const HERZ = ['.###.###.', '#########', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'];
+    const SCHAEDEL = ['.#####.', '#######', '##.#.##', '#######', '.#####.', '..#.#..'];
+    const C = { schwarz: ppHex('#08060c'), tief: ppHex('#50008c'), mittel: ppHex('#751ff9'), hell: ppHex('#a952ff'), licht: ppHex('#d6b3f9') };
+    return ppSzene((g, t, sz, tl) => {
+      const S = sz.S, cx = Math.round(sz.cx), cy = Math.round(sz.cy), hw = sz.hw * 2, hh = sz.hh * 2, fuss = cy + Math.round(hh * 0.38);
+      const k = Math.max(1, Math.round(hh / 18));
+      const ein = (u) => Math.min(1, Math.max(0, u));
+      const aus = ein(1 - (t - 1250) / 450);                                    // alles klingt ab 1250–1700 per Dither aus
+      // Runenkreise am Boden
+      { const u = ein(t / 450), r = hw * 0.62 * (1 - Math.pow(1 - u, 3));
+        g.band(cx, fuss, r, r * 0.34, 1, C.mittel, 0.9 * aus, [3, 3], t / 220);
+        g.band(cx, fuss, r * 0.62, r * 0.62 * 0.34, 1, C.hell, 0.8 * aus, [2, 2], -t / 160);
+        g.ellipse(cx, fuss, r * 0.9, r * 0.3, C.tief, 0.22 * aus); }
+      // Dunkle Aura um den Helden (pochend)
+      if (t > 700 && t < 1500) g.ellipse(cx, cy, hw * 0.5, hh * 0.55, C.tief, (0.18 + 0.1 * Math.sin(t / 70)) * aus);
+      // Irrlichter
+      tl.wisps.forEach((w) => {
+        const q = (t - w.t0) / w.dur; if (q < 0 || q > 1) return;
+        const x = cx + w.dx + Math.round(Math.sin(q * 6 + w.ph) * 2), y = Math.round(fuss - q * hh * (0.9 + w.hoch));
+        const o = q < 0.15 ? q / 0.15 : 1 - (q - 0.15) / 0.85;
+        g.rect(x - 1, y - 1, 3, 3, C.hell, o * 0.5); g.rect(x, y, 1 + (w.gr), 1 + (w.gr), w.farbe, o);
+      });
+      // Das untote Herz: steigt auf, pocht zweimal, sinkt in die Brust
+      const hx = cx, oben = Math.round(cy - hh * 0.62), brust = Math.round(cy - hh * 0.05);
+      let hy = null, pulse = 0;
+      if (t >= 250 && t < 800) hy = Math.round(fuss - (fuss - oben) * (1 - Math.pow(1 - (t - 250) / 550, 2)));
+      else if (t >= 800 && t < 1150) { hy = oben; pulse = (t - 800 < 120 || (t - 800 > 175 && t - 800 < 295)) ? 1 : 0; }
+      else if (t >= 1150 && t < 1400) hy = Math.round(oben + (brust - oben) * ein((t - 1150) / 250));
+      if (hy !== null) {
+        const sk = t >= 1150 ? Math.max(1, k - Math.round(((t - 1150) / 250) * (k - 1))) : k + pulse;
+        const o = t >= 1300 ? 1 - ein((t - 1300) / 100) : 1;
+        for (let j = 0; j < HERZ.length; j++) for (let i = 0; i < HERZ[j].length; i++) if (HERZ[j][i] === '#') {
+          const rand = j === 0 || i === 0 || i === 8 || HERZ[j][i - 1] !== '#' || HERZ[j][i + 1] !== '#' || !HERZ[j - 1] || HERZ[j - 1][i] !== '#' || !HERZ[j + 1] || HERZ[j + 1][i] !== '#';
+          g.rect(hx + (i - 4) * sk, hy + (j - 4) * sk, sk, sk, rand ? (pulse ? C.licht : C.hell) : (j < 3 ? C.mittel : C.tief), o);
+        }
+        // kleiner Totenkopf auf dem Herz
+        if (t < 1150) for (let j = 0; j < SCHAEDEL.length; j++) for (let i = 0; i < 7; i++) if (SCHAEDEL[j][i] === '#') g.rect(hx + (i - 3) * Math.max(1, sk - 1) + 0, hy + (j - 4) * Math.max(1, sk - 1) - sk * 5 - 2, Math.max(1, sk - 1), Math.max(1, sk - 1), C.licht, o * 0.9);
+      }
+      // Einschlag in der Brust: Schockring
+      { const u = (t - 1400) / 300; if (u >= 0 && u <= 1) { g.band(cx, cy, 3 + u * hw * 0.6, (3 + u * hw * 0.6) * 0.8, 2, C.hell, 1 - u); g.ellipse(cx, cy, hw * 0.35 * (1 - u), hh * 0.3 * (1 - u), C.licht, 1 - u); } }
+    }, 1700, (sz) => ({
+      wisps: Array.from({ length: 16 }, () => ({ t0: Math.random() * 700, dur: 700 + Math.random() * 600, dx: Math.round((Math.random() - 0.5) * sz.hw * 2.2), ph: Math.random() * 6, hoch: Math.random() * 0.4,
+        gr: Math.random() < 0.4 ? 1 : 0, farbe: [C.mittel, C.hell, C.tief][Math.floor(Math.random() * 3)] })),
+    }), { radius: (p) => [Math.max(p.w || 90, 90) * 1.0, Math.max(p.h || 120, 120) * 0.95], z: 10140 });
+  })(),
+  undead_guardian_revival: (() => {
+    const SCHAEDEL = ['.#####.', '#######', '##.#.##', '#######', '.#####.', '..#.#..'];
+    const C = { schwarz: ppHex('#08060c'), tief: ppHex('#50008c'), mittel: ppHex('#751ff9'), hell: ppHex('#a952ff'), licht: ppHex('#d6b3f9'), weiss: ppHex('#f1e5fa') };
+    return ppSzene((g, t, sz, tl) => {
+      const S = sz.S, cx = Math.round(sz.cx), cy = Math.round(sz.cy), hw = sz.hw * 2, hh = sz.hh * 2, fuss = cy + Math.round(hh * 0.38), kopf = cy - Math.round(hh * 0.62);
+      const ein = (u) => Math.min(1, Math.max(0, u));
+      const aus = ein(1 - (t - 1700) / 400);
+      const k = Math.max(1, Math.round(hh / 20));
+      // Runenkreise: drei gegenläufige gestrichelte Bänder, wachsen auf
+      { const u = ein(t / 500), r = hw * 0.95 * (1 - Math.pow(1 - u, 3));
+        g.band(cx, fuss, r, r * 0.34, 1, C.mittel, 0.95 * aus, [3, 3], t / 200);
+        g.band(cx, fuss, r * 0.74, r * 0.74 * 0.34, 1, C.hell, 0.9 * aus, [2, 3], -t / 150);
+        g.band(cx, fuss, r * 0.5, r * 0.5 * 0.34, 1, C.licht, 0.8 * aus, [2, 2], t / 110);
+        g.ellipse(cx, fuss, r, r * 0.34, C.tief, 0.2 * aus); }
+      // Dunkelfeuer-Säule: wächst vom Boden zum Kopf, flackert im Dither
+      if (t > 150 && t < 1950) {
+        const u = ein((t - 150) / 700), hoehe = (fuss - kopf + 6) * u, breite = hw * 0.34 * (1 + 0.15 * Math.sin(t / 60)) * (t > 1250 ? 1 + (t - 1250) / 500 : 1);
+        const staerke = (t < 1250 ? 0.35 + 0.4 * ein((t - 150) / 1100) : 0.75) * aus;
+        for (let y = 0; y < hoehe; y++) {
+          const yy = fuss - y, w = breite * (0.75 + 0.25 * Math.sin(y * 0.35 + t / 90)), a = staerke * (1 - 0.35 * (y / Math.max(1, hoehe)));
+          g.rect(Math.round(cx - w), yy, Math.round(w * 2), 1, (y + (t / 40 | 0)) % 5 === 0 ? C.schwarz : (y % 3 === 0 ? C.mittel : C.tief), a);
+        }
+      }
+      // Totenköpfe: fünf kreisen im Aufstieg um den Helden, bei der Wiederkehr fliegen sie auseinander
+      for (let i = 0; i < 5; i++) {
+        const t0 = 300 + i * 90; if (t < t0 || t > 1550) continue;
+        const ang = (t - t0) / 260 + i * 1.2566, u = ein((t - t0) / 800), burst = t > 1250 ? (t - 1250) / 300 : 0;
+        const rx = hw * (0.55 + burst * 0.9), ry = hh * (0.28 + burst * 0.25);
+        const x = cx + Math.round(Math.cos(ang) * rx), y = Math.round(fuss - u * (fuss - kopf) * 0.9 + Math.sin(ang) * ry);
+        const o = burst > 0 ? 1 - ein(burst) : ein((t - t0) / 150);
+        const sk = Math.max(1, k - (Math.sin(ang) < 0 ? 1 : 0));
+        for (let j = 0; j < SCHAEDEL.length; j++) for (let ii = 0; ii < 7; ii++) if (SCHAEDEL[j][ii] === '#') g.rect(x + (ii - 3) * sk, y + (j - 3) * sk, sk, sk, (j === 2 && (ii === 2 || ii === 4)) ? C.schwarz : C.licht, o);
+        g.rect(x - 4 * sk, y - 4 * sk, 9 * sk, 9 * sk, C.tief, o * 0.18);
+      }
+      // Blitz der Wiederkehr (Heilung bei 1250 ms)
+      if (t >= 1100 && t < 1500) {
+        const u = (t - 1100) / 400, o = u < 0.4 ? u / 0.4 : 1 - (u - 0.4) / 0.6, r = hw * 1.0 * (0.5 + u);
+        g.radial(cx, cy, r, r * 0.9, [[0, [242, 232, 255], 1], [.3, [169, 82, 255], .9], [.65, [80, 0, 140], .55], [1, [12, 12, 20], 0]], o);
+      }
+      { const u = (t - 1250) / 520; if (u >= 0 && u <= 1) { g.band(cx, cy, 4 + u * hw * 1.2, (4 + u * hw * 1.2) * 0.7, 2, C.hell, 1 - u); g.band(cx, cy, 2 + u * hw * 0.8, (2 + u * hw * 0.8) * 0.7, 1, C.licht, 1 - u); } }
+      // Irrlichter: steigen vor und nach der Wiederkehr auf
+      tl.wisps.forEach((w) => {
+        const q = (t - w.t0) / w.dur; if (q < 0 || q > 1) return;
+        const x = cx + w.dx + Math.round(Math.sin(q * 7 + w.ph) * 3), y = Math.round(fuss + 2 - q * (hh * 1.15 + w.hoch));
+        const o = q < 0.12 ? q / 0.12 : 1 - (q - 0.12) / 0.88;
+        g.rect(x - 1, y - 1, 3, 3, C.tief, o * 0.6); g.rect(x, y, 1 + w.gr, 1 + w.gr, w.farbe, o);
+      });
+    }, 2100, (sz) => ({
+      wisps: Array.from({ length: 26 }, (_, i) => ({ t0: i < 14 ? 200 + Math.random() * 900 : 1250 + Math.random() * 500, dur: 700 + Math.random() * 600, dx: Math.round((Math.random() - 0.5) * sz.hw * 2.4), ph: Math.random() * 6,
+        hoch: Math.random() * 14, gr: Math.random() < 0.4 ? 1 : 0, farbe: [C.mittel, C.hell, C.licht][Math.floor(Math.random() * 3)] })),
+    }), { radius: (p) => [Math.max(p.w || 90, 90) * 1.5, Math.max(p.h || 120, 120) * 1.2], z: 10140 });
+  })(),
+  // ── Trident Spirit - Hammer Absorbed (18.12.2026): der Aufstieg mit Vollheilung/Wiederkehr — PIXELART (Canvas-Szene `ppSzene`, Zelle = Hero-Pixel, kein Alpha: Bayer-Dither).
+  // Ein rosa Runenkreis dreht sich am Boden; DREIZACK und HAMMER (Pixel-Sprites) kreisen in einer Spirale aufeinander zu und verschmelzen über dem Helden zu einem weißen Blitz (~900 ms);
+  // eine rosa Lichtsäule fährt in den Helden, bei 1000 ms Druckringe + die Heilung/Wiederkehr (Server: cards/effects/trident-spirit-hammer-absorbed.js `HEAL_MS`), Sternfunken steigen auf (1700 ms, `ANIM_MS`).
+  trident_absorbed_ascend: (() => {
+    const DREIZACK = ['#...#...#', '#...#...#', '##..#..##', '.#######.', '...###...', '....#....', '....#....', '....#....', '....#....', '....#....'];
+    const HAMMER = ['.#######.', '#########', '#########', '.#######.', '....#....', '....#....', '....#....', '....#....', '....#....'];
+    const C = { tief: ppHex('#7e41ba'), rosa: ppHex('#fa6bed'), hell: ppHex('#f8b4df'), licht: ppHex('#f1e5fa'), weiss: ppHex('#ffffff') };
+    const sprite = (g, bild, x, y, k, farbe, rand, o) => {
+      for (let j = 0; j < bild.length; j++) for (let i = 0; i < bild[j].length; i++) if (bild[j][i] === '#') {
+        const kante = j === 0 || i === 0 || i === bild[j].length - 1 || bild[j][i - 1] !== '#' || bild[j][i + 1] !== '#' || !bild[j - 1] || bild[j - 1][i] !== '#' || !bild[j + 1] || bild[j + 1][i] !== '#';
+        g.rect(x + (i - 4) * k, y + (j - 4) * k, k, k, kante ? rand : farbe, o);
+      }
+    };
+    const STERN = (g, x, y, k, farbe, o) => { g.rect(x, y - k, k, 3 * k, farbe, o); g.rect(x - k, y, 3 * k, k, farbe, o); };
+    return ppSzene((g, t, sz, tl) => {
+      const cx = Math.round(sz.cx), cy = Math.round(sz.cy), hw = sz.hw * 2, hh = sz.hh * 2, fuss = cy + Math.round(hh * 0.38), kopf = cy - Math.round(hh * 0.62);
+      const ein = (u) => Math.min(1, Math.max(0, u));
+      const aus = ein(1 - (t - 1350) / 350);
+      const k = Math.max(2, Math.round(hh / 22));
+      // Runenkreis am Boden: wächst auf, dreht sich (gestrichelte Bänder)
+      { const u = ein(t / 420), r = hw * 0.9 * (1 - Math.pow(1 - u, 3));
+        g.band(cx, fuss, r, r * 0.34, 1, C.rosa, 0.95 * aus, [3, 3], t / 200);
+        g.band(cx, fuss, r * 0.66, r * 0.66 * 0.34, 1, C.hell, 0.85 * aus, [2, 3], -t / 150);
+        g.ellipse(cx, fuss, r, r * 0.34, C.tief, 0.2 * aus); }
+      // Dreizack und Hammer: Spirale aufeinander zu, Verschmelzung über dem Kopf bei ~900 ms
+      const ziel = { x: cx, y: kopf - Math.round(hh * 0.12) };
+      if (t >= 100 && t < 900) {
+        const u = ein((t - 100) / 800), e = u * u * (3 - 2 * u), r = hw * 0.95 * (1 - e);
+        [[DREIZACK, 0, 1], [HAMMER, Math.PI, -1]].forEach(([bild, a0, richt]) => {
+          const ang = a0 + e * 6.6 * richt;
+          const x = Math.round(ziel.x + Math.cos(ang) * r), y = Math.round(ziel.y - hh * 0.25 * (1 - e) + Math.sin(ang) * r * 0.38);
+          const o = ein((t - 100) / 120);
+          sprite(g, bild, x, y, k, C.rosa, C.licht, o);
+          // Schweif: zwei verblassende Punkte (Dither-Alpha)
+          for (let q = 1; q <= 3; q++) { const a2 = ang - richt * q * 0.22; g.rect(Math.round(ziel.x + Math.cos(a2) * r * (1 + q * 0.06)), Math.round(ziel.y - hh * 0.25 * (1 - e) + Math.sin(a2) * r * 0.38), k, k, C.hell, o * (0.55 - q * 0.14)); }
+        });
+      }
+      // Verschmelzung: weißer Blitz mit Rosa-Rand und Strahlen
+      if (t >= 820 && t < 1100) {
+        const u = (t - 820) / 280, o = u < 0.35 ? u / 0.35 : 1 - (u - 0.35) / 0.65, r = hw * 0.55 * (0.5 + u);
+        g.radial(ziel.x, ziel.y, r, r * 0.9, [[0, [255, 255, 255], 1], [.35, [255, 168, 240], .9], [.7, [160, 48, 154], .5], [1, [12, 12, 20], 0]], o);
+        for (let a = 0; a < 8; a++) { const ang = a * Math.PI / 4, d = r * (0.5 + u); g.rect(ziel.x + Math.cos(ang) * d, ziel.y + Math.sin(ang) * d * 0.8, k * (1 + (a % 2)), k * (1 + (a % 2)), a % 2 ? C.licht : C.weiss, o); }
+      }
+      // Lichtsäule fährt vom Verschmelzungspunkt in den Helden (900–1000), bleibt kurz stehen und zieht sich zusammen
+      if (t >= 880 && t < 1350) {
+        const fahrt = ein((t - 880) / 120), zu = ein((t - 1050) / 300);
+        const unten = ziel.y + (fuss - ziel.y) * fahrt, br = hw * 0.3 * (1 - zu * 0.8);
+        for (let y = ziel.y; y < unten; y += 1) {
+          const w = br * (0.8 + 0.2 * Math.sin(y * 0.4 + t / 70));
+          g.rect(Math.round(cx - w), y, Math.round(w * 2), 1, (y + (t / 40 | 0)) % 4 === 0 ? C.licht : C.rosa, 0.7 * (1 - zu));
+        }
+      }
+      // Heilung/Wiederkehr bei 1000 ms: zwei Druckringe, weißer Kern, Dither-Aura
+      { const u = (t - 1000) / 500; if (u >= 0 && u <= 1) {
+          g.band(cx, cy, 4 + u * hw * 1.1, (4 + u * hw * 1.1) * 0.75, 2, C.hell, 1 - u);
+          g.band(cx, cy, 2 + u * hw * 0.7, (2 + u * hw * 0.7) * 0.75, 1, C.weiss, 1 - u);
+          if (u < 0.4) g.ellipse(cx, cy, hw * 0.4 * (1 - u), hh * 0.38 * (1 - u), C.licht, (1 - u / 0.4) * 0.8);
+        } }
+      if (t > 1000 && t < 1500) g.ellipse(cx, cy, hw * 0.5, hh * 0.55, C.rosa, (0.18 + 0.08 * Math.sin(t / 60)) * aus);
+      // Sternfunken steigen auf (vor allem nach der Heilung)
+      tl.funken.forEach((f) => {
+        const q = (t - f.t0) / f.dur; if (q < 0 || q > 1) return;
+        const x = cx + f.dx + Math.round(Math.sin(q * 6 + f.ph) * 2), y = Math.round(fuss - q * hh * (0.8 + f.hoch));
+        const o = q < 0.15 ? q / 0.15 : 1 - (q - 0.15) / 0.85;
+        if (f.gross) STERN(g, x, y, Math.max(1, k - 1), f.farbe, o); else g.rect(x, y, Math.max(1, k - 1), Math.max(1, k - 1), f.farbe, o);
+      });
+    }, 1700, (sz) => ({
+      funken: Array.from({ length: 24 }, (_, i) => ({ t0: i < 8 ? 300 + Math.random() * 600 : 1000 + Math.random() * 450, dur: 600 + Math.random() * 500, dx: Math.round((Math.random() - 0.5) * sz.hw * 2.2),
+        ph: Math.random() * 6, hoch: Math.random() * 0.4, gross: Math.random() < 0.35, farbe: [C.rosa, C.hell, C.licht, C.weiss][Math.floor(Math.random() * 4)] })),
+    }), { radius: (p) => [Math.max(p.w || 90, 90) * 1.3, Math.max(p.h || 120, 120) * 1.25], z: 10140 });
+  })(),
+  // ── Marianne, the Cocky Caretaker (20.12.2026): GIFTIGE HERZEN — PIXELART (Canvas-Szene `ppSzene`, Rasterzelle = Hero-Pixel, Alpha nur als Bayer-Dither).
+  //  `poison_hearts` (1400 ms): vom Boden des Ziels steigen giftgrüne Pixel-Herzen (7×6, dunkler Rand, helle Glanzzelle) im Zickzack auf, dazwischen Gift-Blasen (violett/grün), die oben platzen,
+  //  und Tropfen, die zurückfallen; am Boden brodelt eine Pfütze. Dient beim Übernehmen (am Held, an der Quelle, am Ziel) und beim Beschwören mit Gift (Marianne, Zusatz-Beschwörung).
+  poison_hearts: (() => {
+    const HERZ = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
+    const F = { kern: ppHex('#4ceb70'), glanz: ppHex('#b3f9b8'), rand: ppHex('#29663f'), lila: ppHex('#9544d5'), lila_d: ppHex('#58238c'), pfuetze: ppHex('#2ca058'), tropfen: ppHex('#87cc00') };
+    const ein = (u) => Math.min(1, Math.max(0, u));
+    return ppSzene((g, t, sz, tl) => {
+      const cx = Math.round(sz.cx), cy = Math.round(sz.cy), hw = sz.hw * 2, hh = sz.hh * 2, fuss = cy + Math.round(hh * 0.38);
+      const k = Math.max(2, Math.round(hh / 22));
+      const aus = ein(1 - (t - 1150) / 250);
+      // brodelnde Pfütze am Boden (Dither), Blasen steigen darin
+      { const u = ein(t / 250); g.ellipse(cx, fuss, hw * 0.5 * u, hh * 0.09 * u, F.pfuetze, 0.55 * aus); g.ellipse(cx, fuss, hw * 0.34 * u, hh * 0.05 * u, F.rand, 0.5 * aus); }
+      // Herzen steigen im Zickzack auf
+      tl.herzen.forEach((h) => {
+        const q = (t - h.t0) / h.dur; if (q < 0 || q > 1) return;
+        const x = cx + h.dx + Math.round(Math.sin(q * 7 + h.ph) * hw * 0.07), y = Math.round(fuss - q * hh * (0.55 + h.hoch));
+        const a = (q < 0.12 ? q / 0.12 : q > 0.8 ? 1 - (q - 0.8) / 0.2 : 1) * aus;
+        for (let j = 0; j < 6; j++) for (let i = 0; i < 7; i++) if (HERZ[j][i] === '#') {
+          const rand = i === 0 || j === 0 || i === 6 || j === 5 || HERZ[j][i - 1] !== '#' || HERZ[j][i + 1] !== '#' || (HERZ[j - 1] || [])[i] !== '#' || (HERZ[j + 1] || [])[i] !== '#';
+          const X = x + (i - 3) * h.k, Y = y + (j - 3) * h.k;
+          g.rect(X, Y, h.k, h.k, rand ? F.rand : (i === 1 && j === 1 ? F.glanz : F.kern), a);
+        }
+      });
+      // Gift-Blasen: steigen, wackeln, platzen oben (kurzer heller Ring)
+      tl.blasen.forEach((b) => {
+        const q = (t - b.t0) / b.dur; if (q < 0 || q > 1) return;
+        const x = cx + b.dx + Math.round(Math.sin(q * 9 + b.ph) * 2), y = Math.round(fuss - q * hh * b.hoch);
+        if (q < 0.88) { g.rect(x, y, k * b.gr, k * b.gr, b.farbe, aus); g.rect(x, y, k, k, F.glanz, 0.8 * aus); }
+        else g.band(x + k, y + k, k * 1.6, k * 1.6, 1, F.lila, (1 - (q - 0.88) / 0.12) * aus);
+      });
+      // Tropfen fallen aus den Herzen zurück
+      tl.tropfen.forEach((d) => {
+        const q = (t - d.t0) / d.dur; if (q < 0 || q > 1) return;
+        const x = cx + d.dx, y = Math.round(fuss - hh * d.hoch + q * q * hh * d.hoch);
+        g.rect(x, y, k, k * 2, F.tropfen, aus);
+      });
+    }, 1400, (sz) => {
+      const hw = sz.hw * 2, hh = sz.hh * 2, k = Math.max(2, Math.round(hh / 22));
+      return {
+        herzen: Array.from({ length: 9 }, (_, i) => ({ t0: 60 + i * 95 + Math.random() * 40, dur: 750 + Math.random() * 250, dx: Math.round((Math.random() - 0.5) * hw * 0.9), ph: Math.random() * 6, hoch: Math.random() * 0.35, k: Math.max(1, Math.round(k * (0.6 + Math.random() * 0.4))) })),
+        blasen: Array.from({ length: 16 }, () => ({ t0: 80 + Math.random() * 650, dur: 450 + Math.random() * 350, dx: Math.round((Math.random() - 0.5) * hw * 0.95), ph: Math.random() * 6, hoch: 0.5 + Math.random() * 0.5, gr: Math.random() < 0.4 ? 2 : 1, farbe: Math.random() < 0.5 ? F.lila : F.kern })),
+        tropfen: Array.from({ length: 10 }, () => ({ t0: 350 + Math.random() * 600, dur: 350 + Math.random() * 200, dx: Math.round((Math.random() - 0.5) * hw * 0.8), hoch: 0.25 + Math.random() * 0.3 })),
+      };
+    }, { radius: (p) => [Math.max(p.w || 90, 90) * 1.0, Math.max(p.h || 120, 120) * 1.1], z: 10140 });
+  })(),
+  // ── Rick, the Trigger Happy Undertaker (20.12.2026): EINGEBUDDELT und AUSGEBUDDELT — PIXELART (Canvas-Szene `ppSzene`, Zelle = Hero-Pixel, kein Alpha: Bayer-Dither).
+  //  • `rick_buried` (1300 ms): am Fuß des Helden öffnet sich ein Loch, eine Schaufel wirft Erdbrocken in hohem Bogen auf den Helden, ein Erdhaufen wächst, Staub steigt auf. Der Held sinkt dazu ein
+  //    (der Tod-Effekt des Clients, Server wartet 450 ms) — danach bleibt das Loch als ruhende Leinwand stehen (`PpRickLoch`, app-fx-37.jsx).
+  //  • `rick_dug_out` (1700 ms, Server: cards/effects/rick-the-trigger-happy-undertaker.js `DIG_MS`/`DIG_UP_MS`): das Loch bricht auf, Brocken und Staub schießen nach oben, bei 800 ms erscheint der Held — ein
+  //    Erdhaufen über seinen Füßen bröckelt (gedithert) von oben nach unten weg — dann regnet es Erde zurück und alles klingt ab.
+  rick_buried: (() => {
+    const E = { schwarz: ppHex('#08060c'), tief: ppHex('#3a2412'), dunkel: ppHex('#6e4421'), mittel: ppHex('#9d612f'), hell: ppHex('#c7855b'), staub: ppHex('#ccb799'), stahl: ppHex('#9aa3b6'), stiel: ppHex('#c7855b') };
+    const ein = (u) => Math.min(1, Math.max(0, u));
+    return ppSzene((g, t, sz, tl) => {
+      const cx = Math.round(sz.cx), cy = Math.round(sz.cy), hw = sz.hw * 2, hh = sz.hh * 2, fuss = cy + Math.round(hh * 0.38);
+      const k = Math.max(2, Math.round(hh / 26));
+      const aus = ein(1 - (t - 1050) / 250);
+      // Loch am Fuß
+      { const u = ein(t / 380), rx = hw * 0.46 * (1 - Math.pow(1 - u, 2)), ry = hh * 0.1 * (1 - Math.pow(1 - u, 2));
+        g.ellipse(cx, fuss + 1, rx + k * 2, ry + k * 2, E.tief, 1 * aus); g.ellipse(cx, fuss, rx, ry, E.schwarz, 1 * aus); }
+      // Erdhaufen: wächst, überdeckt die Füße
+      { const u = ein((t - 250) / 800), mh = hh * 0.26 * u, mw = hw * 0.5;
+        for (let y = 0; y < mh; y += k) { const bw = mw * (1 - y / Math.max(k, mh) * 0.75); g.rect(Math.round(cx - bw), Math.round(fuss - y), Math.round(bw * 2), k, (y / k) % 3 === 0 ? E.hell : ((y / k) % 3 === 1 ? E.mittel : E.dunkel), aus); } }
+      // Schaufel links: hebt Erde (zwei Posen im Takt)
+      { const pose = Math.floor(t / 170) % 2, sx = Math.round(cx - hw * 0.95), sy = fuss - Math.round(hh * 0.12);
+        const bis = t < 950 ? 1 : 0;
+        if (bis) { for (let i = 0; i < 9; i++) g.rect(sx - i * k + (pose ? 0 : k * 2), sy - (pose ? i : i - 3) * k, k, k, E.stiel, aus);
+          g.rect(sx + k, sy + (pose ? 0 : -3 * k), 3 * k, 2 * k, E.stahl, aus); if (pose) g.rect(sx + k, sy - 2 * k, 3 * k, 2 * k, E.dunkel, aus); } }
+      // Brocken im Bogen auf den Spot
+      tl.brocken.forEach((b) => {
+        const q = (t - b.t0) / b.dur; if (q < 0 || q > 1) return;
+        const x = Math.round(b.x0 + (b.x1 - b.x0) * q), y = Math.round(b.y0 + (b.y1 - b.y0) * q - Math.sin(q * Math.PI) * b.hoch);
+        g.rect(x, y, k * b.gr, k * b.gr, b.farbe, aus);
+      });
+      // Staub steigt auf
+      tl.staub.forEach((d) => {
+        const q = (t - d.t0) / d.dur; if (q < 0 || q > 1) return;
+        const x = cx + d.dx + Math.round(Math.sin(q * 5 + d.ph) * 2), y = Math.round(fuss - q * hh * 0.35);
+        g.rect(x, y, k * 2, k * 2, E.staub, (1 - q) * 0.7 * aus);
+      });
+    }, 1300, (sz) => {
+      const cx = sz.cx, hw = sz.hw * 2, hh = sz.hh * 2, fuss = sz.cy + hh * 0.38, k = Math.max(2, Math.round(hh / 26));
+      const farben = [E.dunkel, E.mittel, E.hell, E.tief];
+      return {
+        brocken: Array.from({ length: 28 }, (_, i) => { const links = i % 2 === 0; return { t0: 150 + i * 28, dur: 380 + Math.random() * 120, x0: cx + (links ? -1 : 1) * hw * (0.95 + Math.random() * 0.2), y0: fuss - hh * 0.1,
+          x1: cx + (Math.random() - 0.5) * hw * 0.5, y1: fuss - Math.random() * hh * 0.1, hoch: hh * (0.5 + Math.random() * 0.4), gr: Math.random() < 0.4 ? 2 : 1, farbe: farben[Math.floor(Math.random() * 4)] }; }),
+        staub: Array.from({ length: 16 }, () => ({ t0: 400 + Math.random() * 600, dur: 500 + Math.random() * 300, dx: Math.round((Math.random() - 0.5) * hw * 0.7), ph: Math.random() * 6 })),
+      };
+    }, { radius: (p) => [Math.max(p.w || 90, 90) * 1.2, Math.max(p.h || 120, 120) * 1.1], z: 10140 });
+  })(),
+  rick_dug_out: (() => {
+    const E = { schwarz: ppHex('#08060c'), tief: ppHex('#3a2412'), dunkel: ppHex('#6e4421'), mittel: ppHex('#9d612f'), hell: ppHex('#c7855b'), staub: ppHex('#ccb799'), weiss: ppHex('#f1e5fa') };
+    const ein = (u) => Math.min(1, Math.max(0, u));
+    return ppSzene((g, t, sz, tl) => {
+      const cx = Math.round(sz.cx), cy = Math.round(sz.cy), hw = sz.hw * 2, hh = sz.hh * 2, fuss = cy + Math.round(hh * 0.38);
+      const k = Math.max(2, Math.round(hh / 26));
+      const aus = ein(1 - (t - 1450) / 250);
+      // Loch (steht schon da), reißt bei 800 ms auf: Ring wird weiter
+      { const auf = ein((t - 600) / 300), rx = hw * 0.46 * (1 + auf * 0.25), ry = hh * 0.1 * (1 + auf * 0.4);
+        g.ellipse(cx, fuss + 1, rx + k * 2, ry + k * 2, E.tief, aus); g.ellipse(cx, fuss, rx, ry, E.schwarz, aus); }
+      // Erdhaufen über den Füßen: steht, bröckelt ab 800 ms von oben nach unten per Dither weg
+      { const hohe = hh * 0.26, mw = hw * 0.5, weg = ein((t - 800) / 500);
+        for (let y = 0; y < hohe; y += k) { const bw = mw * (1 - y / hohe * 0.75), anteil = ein(1 - weg * (1.5 - y / hohe));
+          if (anteil > 0) g.rect(Math.round(cx - bw), Math.round(fuss - y), Math.round(bw * 2), k, (y / k) % 3 === 0 ? E.hell : ((y / k) % 3 === 1 ? E.mittel : E.dunkel), anteil * aus); } }
+      // Erdsäule/Aufreißen: Brocken schießen nach oben und fallen zurück
+      tl.brocken.forEach((b) => {
+        const a = t - b.t0; if (a < 0 || a > b.dur) return;
+        const u = a / 1000, x = Math.round(b.x0 + b.vx * u), y = Math.round(b.y0 - b.vy * u + 0.5 * b.gr * u * u);
+        if (y > fuss + k * 2) return;
+        g.rect(x, y, k * b.dick, k * b.dick, b.farbe, aus);
+      });
+      // Staubwolke: bei 800 ms ein Stoß, danach Nachstieg
+      tl.staub.forEach((d) => {
+        const q = (t - d.t0) / d.dur; if (q < 0 || q > 1) return;
+        const x = cx + d.dx + Math.round(Math.sin(q * 6 + d.ph) * 3), y = Math.round(fuss - q * hh * 0.7 * d.hoch);
+        g.rect(x, y, k * 2, k * 2, E.staub, (1 - q) * 0.75 * aus);
+      });
+      // Weißer Aufbruch-Blitz im Schacht (kurz, per Dither)
+      { const u = (t - 780) / 160; if (u >= 0 && u <= 1) g.ellipse(cx, fuss, hw * 0.35 * (1 - u * 0.4), hh * 0.08, E.weiss, (1 - u) * 0.8); }
+    }, 1700, (sz) => {
+      const cx = sz.cx, hw = sz.hw * 2, hh = sz.hh * 2, fuss = sz.cy + hh * 0.38;
+      const farben = [E.dunkel, E.mittel, E.hell, E.tief];
+      return {
+        brocken: Array.from({ length: 34 }, (_, i) => ({ t0: i < 10 ? 250 + i * 50 : 780 + Math.random() * 120, dur: 1100, x0: cx + (Math.random() - 0.5) * hw * 0.5, y0: fuss - hh * 0.04, vx: (Math.random() - 0.5) * hw * 1.2,
+          vy: hh * (0.9 + Math.random() * 1.1), gr: hh * 2.6, dick: Math.random() < 0.4 ? 2 : 1, farbe: farben[Math.floor(Math.random() * 4)] })),
+        staub: Array.from({ length: 22 }, (_, i) => ({ t0: i < 8 ? 300 + Math.random() * 300 : 780 + Math.random() * 300, dur: 600 + Math.random() * 400, dx: Math.round((Math.random() - 0.5) * hw * 0.8), ph: Math.random() * 6, hoch: 0.6 + Math.random() * 0.6 })),
+      };
+    }, { radius: (p) => [Math.max(p.w || 90, 90) * 1.2, Math.max(p.h || 120, 120) * 1.1], z: 10140 });
+  })(),
+  // ── Inverted Centaur (18.12.2026): „Heilung wird zu Schaden“ — PIXELART (Canvas-Szene `ppSzene`, Rasterzelle = Hero-Pixel). Drei grüne Heil-Kreuze (7×7 Zellen) steigen aus dem Ziel auf,
+  // blinken am Scheitel weiß/rot, kippen ROT und stürzen kopfüber zurück; beim Einschlag Sternfunken, ein Druckring und Splitter. Einschlag bei ~800 ms (die Engine wartet 820 ms, dann fällt der Schaden).
+  inverted_heal: (() => {
+    const KREUZ = ['..###..', '..###..', '#######', '#######', '#######', '..###..', '..###..'];
+    const GRUEN = ppHex('#4ceb70'), GRUEN_H = ppHex('#b3f9b8'), ROT = ppHex('#ff491a'), ROT_D = ppHex('#8f0000'), WEISS = ppHex('#ffffff'), ORANGE = ppHex('#ff9b3a');
+    const KREUZE = [{ fx: -0.26, d: 0 }, { fx: 0.0, d: 90 }, { fx: 0.26, d: 180 }];
+    const T_AUF = 360, T_HALT = 110, T_FALL = 260;   // Aufstieg, Blink-Halt am Scheitel, Sturz
+    return ppSzene((g, t, sz, tl) => {
+      const S = sz.S, cx = sz.cx, cy = sz.cy, hw = sz.hw * 2, hh = sz.hh * 2;
+      const K = Math.max(2, Math.round(hh / 16));   // Zellen je Kreuz-Pixel: das Kreuz bleibt auch bei kleinem Hero-Pixel gut lesbar
+      const zeichne = (px, py, farbe, rand, a) => {
+        for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) if (KREUZ[j][i] === '#') {
+          const X = px + (i - 3) * K - (K >> 1), Y = py + (j - 3) * K - (K >> 1);
+          if (rand && (i === 0 || j === 0 || i === 6 || j === 6 || KREUZ[j][i - 1] !== '#' || KREUZ[j][i + 1] !== '#' || (KREUZ[j - 1] || [])[i] !== '#' || (KREUZ[j + 1] || [])[i] !== '#')) g.rect(X, Y, K, K, rand, a);
+          else g.rect(X, Y, K, K, farbe, a);
+        }
+      };
+      // Dither-Feld am Boden des Ziels
+      if (t < 700) { const o = t < 150 ? t / 150 : 1 - (t - 150) / 550; g.ellipse(cx, cy + hh * 0.42, hw * 0.6, hh * 0.16, GRUEN, Math.max(0, o) * 0.35); }
+      tl.forEach((k) => {
+        const q = t - k.d; if (q < 0) return;
+        const x = cx + Math.round(k.fx * hw), unten = cy + hh * 0.35, oben = cy - hh * 0.75;
+        if (q < T_AUF) {                       // steigt grün auf
+          const e = 1 - Math.pow(1 - q / T_AUF, 2);
+          zeichne(x, Math.round(unten + (oben - unten) * e), GRUEN, GRUEN_H, 1);
+        } else if (q < T_AUF + T_HALT) {       // blinkt weiß/rot am Scheitel
+          const f = Math.floor((q - T_AUF) / 37) % 2;
+          zeichne(x, Math.round(oben), f ? ROT : WEISS, f ? ROT_D : GRUEN_H, 1);
+        } else if (q < T_AUF + T_HALT + T_FALL) {   // stürzt rot ein (beschleunigt)
+          const u = (q - T_AUF - T_HALT) / T_FALL, e = u * u;
+          const y = Math.round(oben + (cy - oben) * e);
+          if (u > 0.2) zeichne(x, Math.round(oben + (cy - oben) * (e - 0.18 * u)), ROT_D, null, 0.5);   // Schweif (Dither)
+          zeichne(x, y, ROT, ROT_D, 1);
+        } else {                               // Einschlag: Stern, Ring, Splitter
+          const w = q - T_AUF - T_HALT - T_FALL; if (w > 330) return;
+          const u = w / 330, r = 2 + u * 9, o = 1 - u;
+          g.band(x, cy, r * K / 2, r * K / 2 * 0.75, 1, ORANGE, o);
+          g.rect(x - K, cy - K, 2 * K + 1, 2 * K + 1, w < 90 ? WEISS : ROT, o);
+          for (let a = 0; a < 8; a++) { const ang = a * Math.PI / 4 + k.fx, dd = 3 + u * 9; g.rect(x + Math.cos(ang) * dd * K / 2, cy + Math.sin(ang) * dd * 0.8 * K / 2, K * (1 + (a % 2)), K * (1 + (a % 2)), a % 2 ? ROT : ORANGE, o); }
+        }
+      });
+    }, 1150, () => KREUZE, { radius: (p) => [Math.max(p.w || 90, 90) * 0.9, Math.max(p.h || 120, 120) * 1.05], z: 10140 });
+  })(),
+  // ── Cyclson-Detonation (Spielgestalter 18.12.2026: „Die Explosion vielleicht noch etwas größer/spektakulärer“) ──
+  // Größere Schwester von `skull_detonation` (PIXELART, Canvas-Szene `ppSzene`, Rasterzelle = Hero-Pixel): Vollblitz, pulsierender Feuerball,
+  // Feuersäule nach oben, Pilzrauch, zwei Schockwellen (weiß + orange), sieben Druckringe, 130 Splitter mit Schweif, 26 Glutstücke.
+  cyclson_blast: (() => {
+    const SPLITTER = 130, RINGE = 7, GLUT = 26;
+    const SPL_FARBEN = ['#ffffff', '#fffbd2', '#f9ecb3', '#f9ac20', '#f87420', '#cc2b00', '#808898', '#59606e'].map(ppHex);
+    const ORANGE = ppHex('#ff9b3a'), ORANGE2 = ppHex('#ff7d00'), WEISS = ppHex('#e6e6e6');
+    return ppSzene((g, t, sz, tl) => {
+      const S = sz.S, cx = sz.cx, cy = sz.cy, ww = Math.max(sz.props.w || 80, 80), W = ww / S;
+      // Vollblitz über das halbe Brett
+      if (t < 480) {
+        const [o, sc] = ppKf(t / 480, [[0, [0, .5]], [.12, [1, 3.4]], [1, [0, 6.5]]]), r = W * 0.5 * sc;
+        g.radial(cx, cy, r, r, [[0, [255, 255, 255], 1], [.3, [249, 236, 179], 1], [.55, [255, 150, 40], .7], [.8, [255, 120, 20], 0], [1, [255, 120, 20], 0]], o);
+      }
+      // Feuerball: schießt auf, pulsiert, brennt aus
+      if (t < 1600) {
+        const q = t / 1600, grow = 1 - Math.pow(1 - Math.min(1, t / 420), 3), puls = 1 + 0.07 * Math.sin(t / 55), o = q < .6 ? 1 : 1 - (q - .6) / .4;
+        const r = W * 1.75 * grow * puls;
+        g.radial(cx, cy, r, r * 0.92, [[0, [255, 255, 235], 1], [.25, [255, 236, 150], 1], [.5, [249, 172, 32], 1], [.75, [226, 80, 10], .9], [.92, [140, 30, 10], .6], [1, [60, 20, 20], 0]], o);
+      }
+      // Feuersäule (Sog nach oben)
+      if (t >= 120 && t < 1900) {
+        for (let k = 0; k < 6; k++) {
+          const q = (t - 120 - k * 70) / 1500; if (q < 0 || q > 1) continue;
+          const e = 1 - Math.pow(1 - q, 2), o = q < .2 ? q / .2 : 1 - (q - .2) / .8, r = W * (0.55 + 0.45 * Math.sin(q * Math.PI)) * (1.2 - k * 0.1);
+          g.radial(cx + Math.sin(k * 2.1 + t / 140) * W * 0.12, cy - e * W * (1.3 + k * 0.55), r, r * 1.25, [[0, [255, 245, 190], 1], [.4, [249, 150, 30], 1], [.75, [200, 50, 5], .7], [1, [120, 30, 10], 0]], o);
+        }
+      }
+      // Pilzrauch (Stiel + breite Kappe)
+      if (t >= 450 && t < 2750) {
+        const q = (t - 450) / 2300, o = q < .2 ? q / .2 : 1 - (q - .2) / .8, e = 1 - Math.pow(1 - q, 1.8);
+        const hoch = W * (1.2 + 3.2 * e);
+        g.radial(cx, cy - hoch * 0.5, W * 0.45 * (1 + q), hoch * 0.55, [[0, [60, 56, 56], .8], [.6, [40, 38, 40], .5], [1, [34, 34, 34], 0]], o);
+        for (let k = -2; k <= 2; k++) {
+          const r = W * (0.95 + 0.9 * e) * (1 - Math.abs(k) * 0.12);
+          g.radial(cx + k * W * 0.75 * (0.4 + e), cy - hoch - Math.abs(k) * W * 0.12, r, r * 0.7, [[0, [80, 74, 72], .85], [.55, [50, 46, 46], .55], [1, [34, 34, 34], 0]], o);
+        }
+      }
+      // Druckringe
+      tl.ringe.forEach((rg) => {
+        const q = (t - rg.delay) / rg.dur; if (q < 0 || q > 1) return;
+        const e = 1 - Math.pow(1 - q, 2), r = (6 + (rg.maxR / 2 - 6) * e) / S, o = q < .1 ? q / .1 : 1 - (q - .1) / .9, a = o > 0.5 ? 1 : o * 2, d = Math.max(1, (6 - 5 * q) / S * 1.5);
+        g.band(cx, cy, r + 1.5, r * 0.8 + 1.5, 1.5, ORANGE2, a * 0.35);
+        g.band(cx, cy, r, r * 0.8, d, ORANGE, a);
+      });
+      // Splitter mit Schweif
+      tl.splitter.forEach((sp) => {
+        const q = (t - sp.delay) / sp.dur; if (q < 0 || q > 1) return;
+        const pos = (qq) => { const e = 1 - Math.pow(1 - qq, 2); return [cx + sp.dx * e / S, cy + sp.dy * e / S]; };
+        const o = q < .1 ? q / .1 : 1 - (q - .1) / .9, n = Math.max(1, Math.round(sp.groesse * (0.3 + 0.7 * Math.min(1, q * 4)) / S));
+        if (q > 0.05) { const [tx, ty] = pos(q - 0.05); g.rect(tx - n / 2, ty - n / 2, n, n, ORANGE2, o * 0.5); }
+        const [X, Y] = pos(q);
+        g.rect(X - n / 2 - 1, Y - n / 2 - 1, n + 2, n + 2, ORANGE2, o * 0.3);
+        g.rect(X - n / 2, Y - n / 2, n, n, sp.farbe, o);
+      });
+      // Glutstücke
+      tl.glut.forEach((gl) => {
+        const q = (t - gl.delay) / gl.dur; if (q < 0 || q > 1) return;
+        const e = 1 - Math.pow(1 - q, 2), o = q < .1 ? q / .1 : q < .6 ? 1 - (q - .1) * 0.2 : 0.9 * (1 - (q - .6) / .4), r = gl.groesse / 2 * (0.4 + 0.1 * q) / S * 1.6;
+        const X = cx + gl.dx * e / S, Y = cy + (gl.dy * e + 70 * q * q) / S;
+        g.radial(X, Y, r * 1.6, r * 1.6, [[0, [255, 125, 0], 0], [.6, [255, 125, 0], 0], [.62, [255, 125, 0], .5], [1, [255, 125, 0], 0]], o);
+        g.radial(X, Y, r, r, [[0, [255, 251, 210], 1], [.4, [249, 172, 32], 1], [.8, [182, 38, 0], 1], [1, [106, 28, 20], 1]], o);
+      });
+      // Zwei Schockwellen: weiß sofort, orange verzögert
+      [[0, 760, WEISS, .7], [240, 900, ORANGE, .55]].forEach(([d0, dur, farbe, amp]) => {
+        const q = (t - d0) / dur; if (q < 0 || q > 1) return;
+        const e = 1 - Math.pow(1 - q, 3.2), r = (12 + (1500 / 2 - 12) * e) / S, o = q < .12 ? q / .12 : 1 - (q - .12) / .88;
+        g.band(cx, cy, r, r * 0.8, 1.5, farbe, o * amp);
+      });
+    }, 2800, (sz) => {
+      const ww = Math.max(sz.props.w || 80, 80), R = ww * 8.0;
+      return {
+        splitter: Array.from({ length: SPLITTER }, () => { const winkel = Math.random() * Math.PI * 2, weite = R * (0.3 + Math.random() * 0.75);
+          return { dx: Math.cos(winkel) * weite, dy: Math.sin(winkel) * weite * 0.8, groesse: 5 + Math.random() * 22, farbe: SPL_FARBEN[Math.floor(Math.random() * 8)], delay: Math.random() * 260, dur: 720 + Math.random() * 900 }; }),
+        ringe: Array.from({ length: RINGE }, (_, i) => ({ delay: i * 90, dur: 700 + i * 150, maxR: R * (0.4 + i * 0.22) })),
+        glut: Array.from({ length: GLUT }, () => { const winkel = Math.random() * Math.PI * 2, weite = R * (0.2 + Math.random() * 0.5);
+          return { dx: Math.cos(winkel) * weite, dy: Math.abs(Math.sin(winkel)) * weite * 0.5, groesse: 10 + Math.random() * 20, delay: 60 + Math.random() * 300, dur: 1000 + Math.random() * 900 }; }),
+      };
+    }, { radius: (p) => { const R = Math.max(p.w || 80, 80) * 8.0; return [Math.max(R * 0.9, 640), Math.max(R * 0.85, 560)]; }, z: 10150 });
+  })(),
   golden_explosion: (() => {
     return function GoldenExplosionEffect({ x, y, w }) {
       const ww = Math.max(w || 80, 80);
@@ -23112,6 +23639,7 @@ const ANIM_REGISTRY = {
   //   inklusive Sound auf dem Ziel".]
   // Glass Sword (v810): dieselbe Scherben-Animation wie der Trident,
   // aber in Tuerkis-Blau — eigener Typ mit eigenem Klang (Vorbild trex_chomp).
+  // Wird im Spiel von app-fx-6.jsx ersetzt (Glassplitter-Sturm, ppFx6GlasTuerkis).
   glass_shatter: (function () {
     const PAL = {
       shards: ['#6be9fa', '#6be9fa', '#b6eff7', '#07aec5', '#b6eff7'],
@@ -36992,6 +37520,8 @@ function GameAnimationRenderer({ type, x, y, w, h, _gemountet, prewarm, prewarmB
 //     eine andere Kreatur. Richtung wie bei `attachedHero` — ungehovert
 //     steht die OBENLIEGENDE Kreatur da (das ist der Spielzustand),
 //     beim Hovern kommt die verdeckte Karte zum Vorschein (🪺).
+// Kreaturen, die den Effekt des angelegten Helden erben: ihr Tooltip zeigt den Helden mit an.
+const ERBT_ANGELEGTEN_HELDEN = new Set(['Dragsparov, the King of Dragons']);
 function AttachableCreatureCard({ creatureName, attachedHero, mimicCreature, shapeshiftBase, nestedUnder, heldHero, overlayRarity, ...boardCardProps }) {
   // `useStickyHoverFlag` statt eines nackten useState: der Hover TAUSCHT
   // hier das Kartenbild, der Knoten unter dem Zeiger wird also mitten in
@@ -37025,6 +37555,11 @@ function AttachableCreatureCard({ creatureName, attachedHero, mimicCreature, sha
     ...(boardCardProps.copiedHeroes && boardCardProps.copiedHeroes.length ? { _copiedHeroes: boardCardProps.copiedHeroes } : null),
     ...(boardCardProps.inheritedEffects && boardCardProps.inheritedEffects.length ? { _inheritedEffects: boardCardProps.inheritedEffects } : null),
   } : null;
+  // Dragsparov, the King of Dragons (19.12.2026): ANDERS als die übrigen Dream Lander trägt der Tooltip den angelegten Helden mit — sie erbt seinen Effekt. Oben bleibt die Kreatur (auch beim
+  // Hover-Tausch des Kartenbilds), darunter steht der Tooltip des Helden.
+  const erbtHeld = !!attachedHero && ERBT_ANGELEGTEN_HELDEN.has(creatureName) && !!CARDS_BY_NAME[attachedHero];
+  const heldDarunter = erbtHeld ? { ...CARDS_BY_NAME[attachedHero] } : null;
+  const tooltipUeberschrieben = (erbtHeld && hovered) ? (boardCardProps.tooltipCardOverride || CARDS_BY_NAME[creatureName]) : boardCardProps.tooltipCardOverride;
   return (
     <div className="attachable-creature-wrap" ref={wrapRef}
       style={{ position: 'relative', width: '100%', height: '100%' }}
@@ -37032,7 +37567,8 @@ function AttachableCreatureCard({ creatureName, attachedHero, mimicCreature, sha
       <BoardCard {...boardCardProps} cardName={showName}
         {...(hovered ? { boardLevel: undefined } : null)}
         {...(hovered && overlayRarity !== undefined ? { rarity: overlayRarity } : null)}
-        {...(darunter ? { tooltipDarunter: darunter, tooltipDarunterTitel: 'Also treated as a Hero' } : null)} />
+        {...(darunter ? { tooltipDarunter: darunter, tooltipDarunterTitel: 'Also treated as a Hero' } : null)}
+        {...(heldDarunter ? { tooltipDarunter: heldDarunter, tooltipDarunterTitel: 'Attached Hero — its effect is inherited', tooltipDarunterOben: true, tooltipCardOverride: tooltipUeberschrieben } : null)} />
       {!hovered && overlay && (
         <div className="attached-hero-badge"
           title={badgeTitle}
@@ -37380,6 +37916,48 @@ function SharedZoneInstanceList({ instances, onPick, canActivateFor, onActivate,
   );
 }
 
+/**
+ * ★ Regler-Vergleich (Light Brigade Conference, 16.12.2026): zeigt BEIDE beteiligten Ziele mit ihren HP vorher → nachher, live mit dem Regler.
+ * `v` = `{ links: { name, hp, max, richtung }, rechts: { … } }` (`richtung` +1 = das Ziel bekommt `wert` HP, −1 = es verliert sie; die Pfeilrichtung folgt dem Ziel, das HP verliert). Pixelart: harte Rahmen, die Leiste ist eine harte
+ * Stufenfüllung (grau = bleibt, grün = kommt dazu, rot = geht weg, dunkel = leer), kein Verlauf, kein Alpha.
+ */
+function ppSliderVergleichWerte(z, wert) {
+  const max = Math.max(1, z.max || 1), hp = Math.max(0, Math.min(max, z.hp || 0));
+  const neu = Math.max(0, Math.min(max, hp + (z.richtung || 0) * wert));
+  const p0 = hp / max * 100, p1 = neu / max * 100;
+  return { neu, hp, max, rest: Math.min(p0, p1), bis: Math.max(p0, p1), steigt: neu > hp, faellt: neu < hp };
+}
+function SliderVergleich({ v, wert }) {
+  const box = (z, rolle) => {
+    const w = ppSliderVergleichWerte(z, wert);
+    const farbe = w.steigt ? '#4ceb70' : w.faellt ? '#ff491a' : '#a8a8a8';
+    const mitte = w.steigt ? '#4ceb70' : '#ff491a';
+    return (
+      <div className="slider-vergleich-box" data-rolle={rolle} style={{ flex: 1, minWidth: 0, border: '3px solid var(--pp-kontur)', background: '#08060c', padding: '6px 8px', boxShadow: '3px 3px 0 rgba(0,0,0,.55)' }}>
+        <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text1)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{z.name}</div>
+        <div style={{ fontSize: 13, marginTop: 3, color: 'var(--text2)' }}>
+          <span>{w.hp}</span> <span style={{ color: 'var(--text2)' }}>→</span> <b style={{ color: farbe }}>{w.neu}</b> <span style={{ color: 'var(--text2)' }}>{`/ ${w.max} HP`}</span>
+        </div>
+        <div style={{ height: 10, marginTop: 5, border: '2px solid var(--pp-kontur)', imageRendering: 'pixelated',
+          background: `linear-gradient(90deg, #a8a8a8 0 ${w.rest}%, ${mitte} ${w.rest}% ${w.bis}%, #141414 ${w.bis}% 100%)` }} />
+        <div style={{ fontSize: 12, marginTop: 4, color: farbe, textAlign: 'right', minHeight: 16 }}>{w.steigt ? `+${w.neu - w.hp}` : w.faellt ? `−${w.hp - w.neu}` : '±0'}</div>
+      </div>
+    );
+  };
+  return (
+    <div className="slider-vergleich" style={{ display: 'flex', alignItems: 'stretch', gap: 8 }}>
+      {box(v.links, 'links')}
+      {/* Pixelpfeil: die HP wandern vom Ziel, das sie verliert (`richtung` < 0), zu dem, das sie bekommt; 5×5 Zellen à 4 px per box-shadow */}
+      <div style={{ display: 'flex', alignItems: 'center', width: 36 }} aria-hidden="true">
+        <i style={{ display: 'block', width: 4, height: 4, background: 'var(--accent)', marginLeft: 12, transform: 'translateY(-12px)', boxShadow: v.links.richtung < 0
+          ? '4px 4px 0 var(--accent), 8px 8px 0 var(--accent), -12px 12px 0 var(--accent), -8px 12px 0 var(--accent), -4px 12px 0 var(--accent), 0px 12px 0 var(--accent), 4px 12px 0 var(--accent), 8px 12px 0 var(--accent), 12px 12px 0 var(--accent), 8px 16px 0 var(--accent), 4px 20px 0 var(--accent), 0px 24px 0 var(--accent)'
+          : '-4px 4px 0 var(--accent), -8px 8px 0 var(--accent), 12px 12px 0 var(--accent), 8px 12px 0 var(--accent), 4px 12px 0 var(--accent), 0px 12px 0 var(--accent), -4px 12px 0 var(--accent), -8px 12px 0 var(--accent), -12px 12px 0 var(--accent), -8px 16px 0 var(--accent), -4px 20px 0 var(--accent), 0px 24px 0 var(--accent)' }} />
+      </div>
+      {box(v.rechts, 'rechts')}
+    </div>
+  );
+}
+
 function OptionPickerSlider({ ep, respondToPrompt }) {
   const min = Number.isFinite(ep.sliderMin) ? ep.sliderMin : 1;
   const max = Number.isFinite(ep.sliderMax) ? ep.sliderMax : Math.max(min, 1);
@@ -37406,6 +37984,7 @@ function OptionPickerSlider({ ep, respondToPrompt }) {
   const einheit = ep.sliderUnit || '';
   return (
     <div className="effect-slider" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      {ep.sliderVergleich && ep.sliderVergleich.links && ep.sliderVergleich.rechts && <SliderVergleich v={ep.sliderVergleich} wert={wert} />}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
         <input
           type="range" min={min} max={max} step={schritt} value={wert}
@@ -39951,6 +40530,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const center = document.querySelector('.board-center');
     const ro = (typeof ResizeObserver !== 'undefined' && center) ? new ResizeObserver(apply) : null;
     if (ro && center) ro.observe(center);
+    // Chat ein-/ausklappen (Al 18.12.: der Hintergrund „squasht"; die Leiste rueckte 5–7 Bilder spaeter nach): `check()` schreibt `--center-offset` &
+    // Scrollklasse an `.board-center`, ohne dass sich dessen Box aendert — der RO sieht das nicht, nur der 400-ms-Takt. Der MO laeuft als Mikrotask
+    // noch vor dem Zeichnen, die Spalte sitzt damit im selben Bild wie das Brett. Nur bei echter Aenderung messen (Signatur), nicht bei jedem Schreiben.
+    let moSig = center ? center.style.cssText + '|' + center.className : '';
+    const mo = (typeof MutationObserver !== 'undefined' && center) ? new MutationObserver(() => {
+      const s = center.style.cssText + '|' + center.className;
+      if (s !== moSig) { moSig = s; apply(); }
+    }) : null;
+    if (mo) mo.observe(center, { attributes: true, attributeFilter: ['style', 'class'] });
     window.addEventListener('resize', apply);
     // Scale-Passes, Island-Aenderungen und Latch-Wechsel verschieben die
     // Naht, ohne die beobachtete Box zu resizen — dieselbe Blindstelle,
@@ -39985,6 +40573,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       wurzel.removeAttribute('data-phase-bereit');
       cancelAnimationFrame(raf);
       if (ro) ro.disconnect();
+      if (mo) mo.disconnect();
       window.removeEventListener('resize', apply);
       if (center) center.removeEventListener('scroll', onScroll);
       if (scrollRaf) cancelAnimationFrame(scrollRaf);
@@ -40034,20 +40623,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // exakt das alte Ergebnis (`innerWidth - r.left`).
       const abstandRechts = Math.max(0, window.innerWidth - r.right);
       root.style.setProperty('--tt-col-w', (abstandRechts + breite) + 'px');
-      // ★ 10.10. (Als Vorgabe: „den Bereich direkt unter dem Tooltip fuer das Board sperren und stattdessen den — jetzt
-      // schmaleren — Board-Container frueher horizontal scrollbar machen"): der Tooltip deckt immer die AUSGEKLAPPTE Spalte; bei
-      // eingeklapptem Chat reicht das Feld aber bis kurz vor die 28-px-Lasche und damit ~290 px unter ihn. Diese Strecke wird dem
-      // Feld weggenommen (`--tt-reserve` → `margin-right`, style.css): ein schmalerer Container, der frueher scrollt, statt Zonen
-      // unter dem Tooltip. Gemessen wird der NATUERLICHE rechte Rand (aktueller Rand + schon abgezogene Reserve), damit die
-      // Rechnung stabil bleibt. Nur im Desktop-Layout (Telefone haben einen Overlay-Tooltip).
-      const brett = document.querySelector('.game-board > .board-center');
-      const aktuell = parseFloat(root.style.getPropertyValue('--tt-reserve')) || 0;
-      let reserve = 0;
-      if (brett && window.matchMedia && window.matchMedia('(min-width: 901px) and (min-height: 561px)').matches) {
-        const natuerlich = brett.getBoundingClientRect().right + aktuell;
-        reserve = Math.max(0, Math.round(natuerlich - (window.innerWidth - (abstandRechts + breite))));
-      }
-      if (Math.abs(reserve - aktuell) > 0.5) root.style.setProperty('--tt-reserve', reserve + 'px');
+      // ★ 18.12.2026 (Al: „Solange das Chat-Interface minimiert ist und nach rechts viel Platz besteht, sollte das Schlachtfeld etwas weiter
+      // rechts (und gerne auch etwas breiter) sein — die mittleren Hero-Zonen sollten EXAKT mit den mittleren Handkarten aligned sein."):
+      // die Sperre des Bereichs unter dem Tooltip (10.10., `--tt-reserve` → `margin-right` des Brettkastens) entfaellt. Der Kasten reicht
+      // bei eingeklapptem Chat wieder bis an die Lasche; der Tooltip liegt beim Hovern ueber dem Feld wie ueber allem anderen.
+      if (root.style.getPropertyValue('--tt-reserve')) root.style.removeProperty('--tt-reserve');
     };
     apply();
     const col = document.querySelector('.chat-log-column');
@@ -40270,6 +40850,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // auf und startete die CSS-Animationen der Figuren neu (eine Figur tauchte nach dem Hover nie wieder auf). Abweichungen unter
       // 0,002 sind Rundungsrauschen und bleiben liegen; ein echtes Größerziehen des Fensters überschreitet sie schon nach wenigen Pixeln.
       if (Math.abs(scale - sJetzt) < 0.002 && wurzel.getPropertyValue('--board-scale').trim() !== '') return;
+      // ★ 18.12.2026 (Chat klappen): Uebergaenge kurz aus (`data-pp-mass`, style.css) — sonst tweenten alle `transition: all`-Elemente mit
+      // Massstab-Groessen 200 ms lang (Phasenleiste verlor dabei ihre Schrift). Muss VOR dem Schreiben stehen: der Stilwechsel, der den
+      // Uebergang starten wuerde, findet sonst noch mit Uebergang statt.
+      const flaecheM = container.closest('.game-layout');
+      if (flaecheM) {
+        flaecheM.setAttribute('data-pp-mass', '');
+        clearTimeout(flaecheM._ppMassT);
+        flaecheM._ppMassT = setTimeout(() => flaecheM.removeAttribute('data-pp-mass'), 100);
+      }
       document.documentElement.style.setProperty('--board-scale', scale.toFixed(4));
       // Zweite, gleich grosse Variable (v805). Sie existiert nur, damit
       // Teilbereiche des Bretts ihren eigenen Massstab bilden koennen:
@@ -40278,6 +40867,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // unangetastete Quelle geht es (siehe `.phase-column` in
       // style.css).
       document.documentElement.style.setProperty('--board-scale-live', scale.toFixed(4));
+      // ★ 18.12.2026: der neue Massstab verschiebt die Zonen — Mittelversatz und Scrollmodus noch VOR dem Malen nachziehen (vorher erst im
+      // naechsten Bild: beim Chat-Klappen auf schmalen Fenstern zitterte das Brett 2–3 Bilder lang).
+      if (typeof container._ppCheckJetzt === 'function') container._ppCheckJetzt();
     };
     const ro = new ResizeObserver(updateScale);
     ro.observe(container);
@@ -41152,6 +41744,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   const [formPreview, setFormPreview] = useState(null);
   // Aufstiegs-Morph (s. HeroIdleSprite): { id, ownerLabel, heroIdx, oldHero, newHero, t0 }
   const [ascMorph, setAscMorph] = useState(null);
+  // Piggyfication (16.12.2026): Morph Held ⇄ Schwein im Held-Feld — `{ id, ownerLabel, heroIdx, nach: 'pig' | 'hero', t0 }`, dieselbe Zwei-Figuren-Technik wie der Aufstiegs-Morph (`aufstieg`)
+  const [piggyMorph, setPiggyMorph] = useState(null);
   // Alle Allianzen auf dem Brett, aus dem Spielstand abgeleitet: die
   // Karte liegt beim NUTZER und traegt den Verbuendeten in ihren
   // Zaehlern. Beide Spieler sehen dieselbe Liste — die Verbindung ist
@@ -46394,6 +46988,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // ENTIRE rendering side here — including the SFX-for-anim cue,
       // since it's gated on the visual.
       if (window._playAnimations === false) return;
+      // ★ The Light Brigade Marches (app-fx-126): die Prozession der Light Brigade zwischen Hand, Gelöscht-Stapel und Ablage (Leinwand über dem ganzen Bild; die Kartenflüge sendet der Server).
+      if (type === 'light_brigade_march') { try { if (window.ppFx126Marsch) window.ppFx126Marsch({ owner, myIdx, ...rest }); } catch (e) { /* ohne Prozession: die Karten fliegen trotzdem */ } return; }
       // ★ Kraftstrom-Kugeln (app-fx-69): Biomancy-Token (`biomancy_bloom` mit `kraftstrom`) und Alchemy (`alchemy_kraftstrom`); true = erledigt, false = der normale Verteiler (Blumen) spielt.
       if ((type === 'alchemy_kraftstrom' || (type === 'biomancy_bloom' && rest.kraftstrom === true)) && window.ppFx69Zone && window.ppFx69Zone({ type, owner, heroIdx, zoneSlot, ...rest }, myIdx)) {
         if (type === 'biomancy_bloom' && window.playSFXForZoneAnim) window.playSFXForZoneAnim(type, rest);
@@ -46628,6 +47224,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         sel = `[data-perm-id="${permId}"][data-perm-owner="${ownerLabel}"]`;
       } else if (zoneType === 'area') {
         sel = `[data-area-zone][data-area-owner="${ownerLabel}"]`;
+      } else if (zoneType === 'pile' && rest.pile) {
+        // ★ 17.12.2026 (Vampire on Fire): eine Animation AUF einem Stapel (`pile`: deck | discard | deleted | potionDeck) des Spielers `owner` — sie spielt auf der Karte, die gerade gelöscht wird.
+        sel = `[data-${owner === myIdx ? 'my' : 'opp'}-${rest.pile === 'potionDeck' ? 'potion-deck' : rest.pile}]`;
       } else if (zoneType === 'coolnessStack') {
         // Coolness Stack pile is owner-scoped only. Data attribute is
         // `data-my-coolness` / `data-opp-coolness` (not the `me` / `opp`
@@ -50587,6 +51186,43 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // Waffen. Baut auf dem Projektil-Zustand auf: je Waffe ein kurzer
     // Flug (240-320 ms), 40 ms versetzt, mit seitlichem Zittern um die
     // Fluglinie, damit es ein Strahl und keine Perlenkette wird.
+    // ── Definitely not Andras, the Human Weapon (20.12.2026): KUGELHAGEL — überschreibt die Animation seiner Attacks (Muster Pfeilsalve). PIXELART: `ppFx38` (schwarze Gewehrkugeln `kugelschwarz`, eine Leinwand, Rasterzelle,
+    //    Glut-Schweif). Vom Heldenfeld fliegt ein dichter Hagel auf JEDES gegnerische Ziel (Helden und Kreaturen), ~1,1 s lang gestaffelt; der Server wartet 1,5 s, bevor der Schaden fällt (`KUGELHAGEL_MS`). Klang: Salven-
+    //    Takt `projectile` (schnell, hoch gestimmt) + dumpfer Einschlag `damage` je Ziel. Ohne `ppFx38` (Animationen aus) entfällt das Bild; der Server zeigt dann die Standardbilder (kein Hagel gewünscht).
+    const onBulletStorm = ({ srcOwner, srcHeroIdx, targets, seed }) => {
+      try {
+        if (!window.ppFx38 || !Array.isArray(targets) || !targets.length) return;
+        const srcEl = document.querySelector(`[data-hero-zone][data-hero-owner="${ownerLbl(srcOwner, myIdx)}"][data-hero-idx="${srcHeroIdx}"]`);
+        if (!srcEl) return;
+        const sr = srcEl.getBoundingClientRect();
+        const sxPx = sr.left + sr.width / 2, syPx = sr.top + sr.height * 0.45;
+        let z = ((seed || 1) * 2654435761) >>> 0;
+        const rnd = () => { z = (z * 1664525 + 1013904223) >>> 0; return z / 4294967296; };
+        const liste = [];
+        const KUGELN = Math.max(8, Math.min(14, Math.round(44 / Math.max(1, targets.length)) + 6));   // je Ziel; viele Ziele → weniger je Ziel
+        const DAUER = 1100;                                                                              // Gesamtdauer der Staffel
+        let sfxN = 0;
+        targets.forEach((t, ti) => {
+          const tgtLabel = ownerLbl(t.owner, myIdx);
+          const tgtEl = t.kind === 'creature'
+            ? document.querySelector(`[data-support-zone][data-support-owner="${tgtLabel}"][data-support-hero="${t.heroIdx}"][data-support-slot="${t.zoneSlot}"]`)
+            : document.querySelector(`[data-hero-zone][data-hero-owner="${tgtLabel}"][data-hero-idx="${t.heroIdx}"]`);
+          if (!tgtEl) return;
+          const tr = tgtEl.getBoundingClientRect();
+          const txPx = tr.left + tr.width / 2, tyPx = tr.top + tr.height / 2;
+          for (let i = 0; i < KUGELN; i++) {
+            const jx = (rnd() - 0.5) * tr.width * 0.7, jy = (rnd() - 0.5) * tr.height * 0.7;
+            const t0 = Math.round((i / KUGELN) * (DAUER - 260) + rnd() * 60 + ti * 25);
+            liste.push({ art: 'kugelschwarz', fs: 17 + Math.floor(rnd() * 6), t0, dur: 230 + Math.floor(rnd() * 70),
+              sx: sxPx + (rnd() - 0.5) * 18, sy: syPx + (rnd() - 0.5) * 14, tx: txPx + jx, ty: tyPx + jy });
+          }
+        });
+        if (!liste.length) return;
+        window.ppFx38({ s: liste });
+        for (let k = 0; k < 14; k++) setTimeout(() => { try { window.playSFX && window.playSFX('projectile', { category: 'effect', rate: 1.7 + (sfxN++ % 3) * 0.18, volume: 0.5, dedupe: 0 }); } catch (e) { /* ohne Klang */ } }, k * 75);
+        for (let k = 0; k < Math.min(targets.length, 6); k++) setTimeout(() => { try { window.playSFX && window.playSFX('damage', { category: 'effect', rate: 1.3, volume: 0.35, dedupe: 0 }); } catch (e) { /* ohne Klang */ } }, 380 + k * 130);
+      } catch (e) { /* nur Darstellung */ }
+    };
     const onWeaponBarrage = ({ sourceOwner, sourceHeroIdx, targetOwner, targetHeroIdx, targetZoneSlot, count }) => {
       const srcLabel = ownerLbl(sourceOwner, myIdx);
       const tgtLabel = ownerLbl(targetOwner, myIdx);
@@ -50652,6 +51288,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }
     };
     socket.on('play_weapon_barrage', onWeaponBarrage);
+    socket.on('play_bullet_storm', onBulletStorm);
     const onButterflyCloud = ({ sourceOwner, sourceHeroIdx, targets }) => {
       const srcLabel = ownerLbl(sourceOwner, myIdx);
       const srcEl = document.querySelector(`[data-hero-zone][data-hero-owner="${srcLabel}"][data-hero-idx="${sourceHeroIdx}"]`);
@@ -52193,9 +52830,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // schon auf 0,92 × Ziel; der Windsturm schrumpfte auf 0,45.
       // `--ptMin` = das Kleinere von Start (1) und Ziel (`--ptScale`) —
       // darunter geht keine Stufe.
-      if (!document.getElementById('pile-transfer-keyframes-v7')) {
+      if (!document.getElementById('pile-transfer-keyframes-v8')) {
         const style = document.createElement('style');
-        style.id = 'pile-transfer-keyframes-v7';
+        style.id = 'pile-transfer-keyframes-v8';
         style.textContent = `
           @keyframes pileTransfer {
             0%   { transform: translate(0,0) scale(1); opacity: 1; }
@@ -52206,6 +52843,17 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           /* Hand-landing variant: no fade/shrink at the end. The card
              arrives solidly so the reveal of the hidden hand slot
              (unhid at t=720ms) is visually continuous. */
+          /* Light Brigade (flightStyle brigade): EIN Abschnitt, gleichmäßig (linear) vom Start zum Ziel — kein Abheben bei 20 %, keine Ruhephase ab 80 %. Die Standard-Keyframes laufen je Abschnitt
+             mit ease-in-out und legen den ganzen Weg in 60 % der Zeit zurück; die Eskorte marschiert gleichmäßig und käme nicht mit. Landung bei 100 % = flugMs. */
+          @keyframes pileTransferBrigade {
+            0%   { transform: translate(0,0) scale(1); opacity: 1; }
+            94%  { transform: translate(calc(var(--ptDx) * 0.94), calc(var(--ptDy) * 0.94)) scale(var(--ptScale, 1)); opacity: 1; }
+            100% { transform: translate(var(--ptDx), var(--ptDy)) scale(var(--ptScale, 1)); opacity: 0; }
+          }
+          @keyframes pileTransferBrigadeHand {
+            0%   { transform: translate(0,0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--ptDx), var(--ptDy)) scale(var(--ptScale, 1)); opacity: 1; }
+          }
           @keyframes pileTransferToHand {
             0%   { transform: translate(0,0) scale(1); opacity: 1; }
             20%  { transform: translate(0, -16px) scale(1.08); opacity: 1; }
@@ -52288,7 +52936,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const _vomBrett = (from === 'support' || from === 'ability'
         || from === 'surprise' || from === 'permanent' || from === 'boardCenter');
       const _ausDemSog = from === 'boardCenter';
-      const usesPileLane = (to === 'discard' || to === 'deleted') && !_vomBrett;
+      // `flightStyle: 'brigade'` (The Light Brigade Marches): die Karten fliegen dicht beieinander und im Marschtempo der Eskorte — keine Spur-Warteschlange (sie würde die Karten um den Spurabstand versetzen), und kein
+      // kurzer Kartenflug-Baustein (app-fx-65 `reise: 560` für Hand → Gelöscht ignoriert `flugMs`): beides fiele sonst auf das Standardtempo zurück.
+      const usesPileLane = (to === 'discard' || to === 'deleted') && !_vomBrett && flightStyle !== 'brigade';
       // ★ ALS BEFUND 18.8. (dritte Runde): „Jetzt bewegt Trial of
       // Dominance alle Creatures *gleichzeitig* zum Deleted Pile. Es
       // sollte zwischen den Creatures jeweils ein kleiner Delay sein,
@@ -52346,6 +52996,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         glow = 'box-shadow:0 0 0 3px #e5f5fa,0 0 0 6px #4e82cb';       // harter Pixelrahmen
       } else if (isZickzack) {
         glow = 'box-shadow:0 0 0 3px #fad54a,0 0 0 6px #f29a3e';       // harter Pixelrahmen (gestapelte Ringe), kein weicher Schein
+      } else if (flightStyle === 'brigade') {
+        glow = 'box-shadow:0 0 0 2px #fad54a,0 0 0 4px #2f539d';       // harter Pixelrahmen in den Farben der Light Brigade (Gold, Blau)
       } else if (isWindstorm) {
         glow = 'box-shadow:0 0 18px rgba(180,223,248,0.95),0 0 6px rgba(123,190,234,0.7)';
       } else if (isToHand || isToSupport) {
@@ -52357,13 +53009,14 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       //   • windstorm runs 1200ms (longer, so the chaos reads).
       //   • hand/support uses solid-land variant @ 700ms.
       //   • default uses the standard fade variant @ 700ms.
-      const anim = _ausDemSog
+      const anim = flightStyle === 'brigade' ? (isToHand ? 'pileTransferBrigadeHand' : 'pileTransferBrigade')
+        : _ausDemSog
         ? (isToHand || isToSupport ? 'pileTransferAusDemSogLand' : 'pileTransferAusDemSog')
         : isWindstorm
           ? 'pileTransferWindstorm'
           : (isToHand || isToSupport ? 'pileTransferToHand' : 'pileTransfer');
       const durationMs = _eaLauf ? _eaLauf.landungMs : _ausDemSog ? SOG_FLUG_MS : (isZickzack ? ZICKZACK_FLUG_MS : isSchleuder ? SCHLEUDER_FLUG_MS : (isWindstorm ? 1200 : (flugMs > 0 ? flugMs : 700)));   // flugMs: kurzer Kettenflug (Server `_kettenTakt`)
-      const easing = _ausDemSog ? 'cubic-bezier(.25,.6,.35,1)'
+      const easing = flightStyle === 'brigade' ? 'linear' : _ausDemSog ? 'cubic-bezier(.25,.6,.35,1)'
         : (isWindstorm ? 'cubic-bezier(.45,.05,.55,.95)' : 'ease-in-out');
 
       // ── ★ KEINE Quellmaske fuer den Coolness Stack ──
@@ -52616,6 +53269,121 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               'position:fixed', 'display:block', 'pointer-events:none', 'z-index:10199', 'width:4px', 'height:4px', 'border-radius:0',
               `left:${2 * Math.round((r.left + Math.random() * r.width) / 2)}px`, `top:${2 * Math.round((r.top + Math.random() * r.height) / 2)}px`, `background:${farbe}`,
               `--gsx:${2 * Math.round((Math.random() - 0.5) * 12)}px`, `--gsy:${2 * Math.round(8 + Math.random() * 10)}px`,
+              'animation:ptLichterSpur 520ms steps(6) forwards',
+            ].join(';');
+            document.body.appendChild(sp);
+            setTimeout(() => sp.remove(), 540);
+          }
+        }, 60);
+      }
+      // ★ 16.12.2026 — Flugstil 'heimkehr' (Homecoming, Spielgestalter: „der Rückflug in die Hand soll mit ein paar Particles begleitet sein") — PIXELART: ein harter warmer Doppelring um die Karte,
+      // darauf blinken acht kleine Sternchen (4×4, zwei Töne, `steps(1)`), und hinter der Karte bleiben im Bildtakt Funken (4×4 Pixel, kleine Herzchen-Quadrate in Rosa, Gelb, Weiß)
+      // zurück und sinken in ganzen Schritten ab. Feste Palette, nur ganzzahlige Verschiebungen, kein Schein.
+      if (flightStyle === 'heimkehr') {
+        card.style.overflow = 'visible';
+        card.style.boxShadow = '0 0 0 2px #f8ca21, 0 0 0 4px #aa5300';
+        const FUNKEN = [['#ffffff', '#f8ca21'], ['#f8ca21', '#ff9a1a'], ['#fc69c6', '#be0e0e'], ['#ffffff', '#fc69c6']];
+        const lagen = [[8, 4], [50, -2], [92, 6], [102, 34], [96, 70], [60, 102], [18, 98], [-2, 56]];
+        const anzahl = Math.min(lagen.length, ppFxN(lagen.length));
+        for (let i = 0; i < anzahl; i++) {
+          const [lx, ty] = lagen[i];
+          const b = FUNKEN[i % FUNKEN.length];
+          const e = document.createElement('i');
+          e.setAttribute('data-pp-px', 'aus');
+          e.style.cssText = [
+            'position:absolute', 'display:block', 'pointer-events:none', 'z-index:2', 'width:6px', 'height:6px', 'margin:-3px 0 0 -3px', 'border-radius:0',
+            `left:${lx}%`, `top:${ty}%`, `background:${b[0]}`, `--c1:${b[0]}`, `--c2:${b[1]}`, 'box-shadow:0 0 0 1px #2a0404',
+            `animation:ptLichterBlink 360ms steps(1) ${-((i * 83) % 360)}ms infinite`,
+          ].join(';');
+          card.appendChild(e);
+        }
+        const spurStart = (laneDelay || 0);
+        const spurEnde = spurStart + Math.round(durationMs * 0.92);
+        const t0 = Date.now();
+        const spurTakt = setInterval(() => {
+          const t = Date.now() - t0;
+          if (t < spurStart) return;
+          if (t > spurEnde || !card.isConnected) { clearInterval(spurTakt); return; }
+          const r = card.getBoundingClientRect();
+          if (!r.width) return;
+          for (let k = 0; k < 2; k++) {
+            const sp = document.createElement('i');
+            const farbe = FUNKEN[Math.floor(Math.random() * FUNKEN.length)][Math.random() < 0.5 ? 0 : 1];
+            sp.setAttribute('data-pp-px', 'aus');
+            sp.style.cssText = [
+              'position:fixed', 'display:block', 'pointer-events:none', 'z-index:10199', 'width:4px', 'height:4px', 'border-radius:0',
+              `left:${2 * Math.round((r.left + Math.random() * r.width) / 2)}px`, `top:${2 * Math.round((r.top + Math.random() * r.height) / 2)}px`, `background:${farbe}`, 'box-shadow:0 0 0 1px #2a0404',
+              `--gsx:${2 * Math.round((Math.random() - 0.5) * 14)}px`, `--gsy:${2 * Math.round(6 + Math.random() * 10)}px`,
+              'animation:ptLichterSpur 480ms steps(6) forwards',
+            ].join(';');
+            document.body.appendChild(sp);
+            setTimeout(() => sp.remove(), 500);
+          }
+        }, 50);
+      }
+      // ★ 16.12.2026 — Flugstil 'arkan' (Skulltop Castle, Spielgestalter: „die Karte soll mit blauen Mana-/Arkanen Particles vom Discard zur Hand fliegen"; gleiche Bauform wie 'heimkehr', blaue Palette) — PIXELART: ein harter warmer Doppelring um die Karte,
+      // darauf blinken acht kleine Sternchen (4×4, zwei Töne, `steps(1)`), und hinter der Karte bleiben im Bildtakt Funken (4×4 Pixel, kleine Herzchen-Quadrate in Rosa, Gelb, Weiß)
+      // zurück und sinken in ganzen Schritten ab. Feste Palette, nur ganzzahlige Verschiebungen, kein Schein.
+      if (flightStyle === 'arkan') {
+        try { if (window.playSFX) { window.playSFX('pull_sparkle', { dedupe: 150, category: null, rate: 1.25, volume: 0.7, delay: laneDelay || 0 }); window.playSFX('elem_ice', { dedupe: 150, category: null, rate: 1.5, volume: 0.45, delay: (laneDelay || 0) + 80 }); } } catch (e) { /* stumm */ }
+        card.style.overflow = 'visible';
+        card.style.boxShadow = '0 0 0 2px #7fdfff, 0 0 0 4px #2f539d';
+        const FUNKEN = [['#ffffff', '#7fdfff'], ['#7fdfff', '#4580f6'], ['#ac87de', '#702db3'], ['#ffffff', '#b4dff8']];
+        const lagen = [[8, 4], [50, -2], [92, 6], [102, 34], [96, 70], [60, 102], [18, 98], [-2, 56]];
+        const anzahl = Math.min(lagen.length, ppFxN(lagen.length));
+        for (let i = 0; i < anzahl; i++) {
+          const [lx, ty] = lagen[i];
+          const b = FUNKEN[i % FUNKEN.length];
+          const e = document.createElement('i');
+          e.setAttribute('data-pp-px', 'aus');
+          e.style.cssText = [
+            'position:absolute', 'display:block', 'pointer-events:none', 'z-index:2', 'width:6px', 'height:6px', 'margin:-3px 0 0 -3px', 'border-radius:0',
+            `left:${lx}%`, `top:${ty}%`, `background:${b[0]}`, `--c1:${b[0]}`, `--c2:${b[1]}`, 'box-shadow:0 0 0 1px #14285a',
+            `animation:ptLichterBlink 360ms steps(1) ${-((i * 83) % 360)}ms infinite`,
+          ].join(';');
+          card.appendChild(e);
+        }
+        const spurStart = (laneDelay || 0);
+        const spurEnde = spurStart + Math.round(durationMs * 0.92);
+        const t0 = Date.now();
+        const spurTakt = setInterval(() => {
+          const t = Date.now() - t0;
+          if (t < spurStart) return;
+          if (t > spurEnde || !card.isConnected) { clearInterval(spurTakt); return; }
+          const r = card.getBoundingClientRect();
+          if (!r.width) return;
+          for (let k = 0; k < 2; k++) {
+            const sp = document.createElement('i');
+            const farbe = FUNKEN[Math.floor(Math.random() * FUNKEN.length)][Math.random() < 0.5 ? 0 : 1];
+            sp.setAttribute('data-pp-px', 'aus');
+            sp.style.cssText = [
+              'position:fixed', 'display:block', 'pointer-events:none', 'z-index:10199', 'width:4px', 'height:4px', 'border-radius:0',
+              `left:${2 * Math.round((r.left + Math.random() * r.width) / 2)}px`, `top:${2 * Math.round((r.top + Math.random() * r.height) / 2)}px`, `background:${farbe}`, 'box-shadow:0 0 0 1px #14285a',
+              `--gsx:${2 * Math.round((Math.random() - 0.5) * 14)}px`, `--gsy:${2 * Math.round(6 + Math.random() * 10)}px`,
+              'animation:ptLichterSpur 480ms steps(6) forwards',
+            ].join(';');
+            document.body.appendChild(sp);
+            setTimeout(() => sp.remove(), 500);
+          }
+        }, 50);
+      }
+      // ★ The Light Brigade Marches (`flightStyle: 'brigade'`): die Karte zieht eine Spur aus goldenen und blauen Pixelfunken hinter sich her (harte 4-px-Quadrate, im Schachbrett-Takt wechselnd) — die Eskorte geleitet sie.
+      if (flightStyle === 'brigade') {
+        const FUNKEN = [['#fffbd2', '#fad54a'], ['#fad54a', '#f29a3e'], ['#7fdfff', '#4580f6']];
+        const t0 = Date.now(), spurEnde = Math.round(durationMs * 0.96);
+        const spurTakt = setInterval(() => {
+          const t = Date.now() - t0;
+          if (t > spurEnde || !card.isConnected) { clearInterval(spurTakt); return; }
+          const r = card.getBoundingClientRect();
+          if (!r.width) return;
+          for (let k = 0; k < 2; k++) {
+            const sp = document.createElement('i');
+            const farbe = FUNKEN[Math.floor(Math.random() * FUNKEN.length)][Math.random() < 0.5 ? 0 : 1];
+            sp.setAttribute('data-pp-px', 'aus');
+            sp.style.cssText = [
+              'position:fixed', 'display:block', 'pointer-events:none', 'z-index:10099', 'width:4px', 'height:4px', 'border-radius:0',
+              `left:${2 * Math.round((r.left + Math.random() * r.width) / 2)}px`, `top:${2 * Math.round((r.top + Math.random() * r.height) / 2)}px`, `background:${farbe}`,
+              `--gsx:${2 * Math.round((Math.random() - 0.5) * 12)}px`, `--gsy:${2 * Math.round(4 + Math.random() * 8)}px`,
               'animation:ptLichterSpur 520ms steps(6) forwards',
             ].join(';');
             document.body.appendChild(sp);
@@ -52981,6 +53749,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         esy: Math.max(0.5, Math.min(4, hoehe / 90)),
       };
     };
+    // ★ Stapel (Deck, Ablage, Gelöscht, Trank-Deck) im Maß, das der Spieler SIEHT (Befund 16.12.2026, Experimentation: „beim Zurückfliegen ins Deck wird die Karte deutlich zu klein, merklich
+    // kleiner als Deckkarten"): die Flugkopie ist 64×90 px und landete bisher mit Maßstab 1 an der oberen linken Ecke des Stapels. Jetzt Mitte auf Mitte der Stapelkarte, Maßstab = ihre Größe.
+    const stapelPunkt = (el) => {
+      const m = kartenMassAmBildschirm(el, 'stapel');
+      const karte = (typeof el.querySelector === 'function' && el.querySelector('.board-card')) || null;
+      const r = (karte || el).getBoundingClientRect();
+      const mitteY = karte ? r.top + r.height / 2 : r.top + m.h / 2;
+      return { x: r.left + r.width / 2 - 32, y: mitteY - 45, s: Math.max(0.5, Math.min(4, m.b / 64)) };
+    };
     const aufdeckEndpunkt = (ziel, isMe, destHeroIdx, destSlotIdx, cx, cy, destSide, wantIdx) => {
       // End point = the destination pile; centre-fade fallback if the
       // pile element isn't mounted (mirrors onChaosMagicReveal).
@@ -53084,29 +53861,30 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         };
         const pileEl = document.querySelector(selMap[ziel] || selMap.discard);
         if (pileEl) {
-          const pr = pileEl.getBoundingClientRect();
-          ex = pr.left;
-          ey = pr.top;
+          const pp = stapelPunkt(pileEl);
+          ex = pp.x; ey = pp.y; es = pp.s;
         }
       }
       return { ex, ey, es, esy, er };
     };
-    const onMillCenterReveal = ({ owner, cardNames, revealMs, deleteMode, dest, startDelayMs, destHeroIdx, destSlotIdx, destSide, destHandIdx, from, hold, holdKey, geteilt }) => {
+    const onMillCenterReveal = ({ owner, cardNames, revealMs, deleteMode, dest, startDelayMs, destHeroIdx, destSlotIdx, destSide, destHandIdx, from, hold, holdKey, geteilt, faceDown }) => {
       if (!Array.isArray(cardNames) || cardNames.length === 0) return;
       const isMe    = owner === myIdx;
       const perCard = revealMs || 1100;
       // ★ `hold` (Slave Trader / Sky Archeologist, Als Vorgabe 10.10.): die Karte fliegt vom Deck in die Bildmitte, dreht sich um und BLEIBT dort, bis
       // `mill_center_release` (gleicher `holdKey`) sie weiterschickt — der Spieler entscheidet mit der Karte vor Augen, wohin sie soll.
       if (hold) {
-        const deckEl0 = document.querySelector(isMe ? '[data-my-deck]' : '[data-opp-deck]');
+        // `from: 'potionDeck'` (Sparrow, the Buffoon of the Treasure Cave): die gehaltene Karte startet am TRANK-Deck.
+        const deckEl0 = (from === 'potionDeck' ? document.querySelector(isMe ? '[data-my-potion-deck]' : '[data-opp-potion-deck]') : null)
+          || document.querySelector(isMe ? '[data-my-deck]' : '[data-opp-deck]');
         if (!deckEl0) return;
-        const dr0 = deckEl0.getBoundingClientRect();
+        const dp0 = stapelPunkt(deckEl0);
         // Die Karte liegt ÜBER der Mitte (Mittelpunkt 160 px oberhalb): die Abfrage (`.first-choice-panel`, mittig, ~160 px hoch) darf sie nicht verdecken.
         const cx0 = window.innerWidth / 2 - 32, cy0 = window.innerHeight / 2 - 205;
         const id0 = 'hold-' + holdKey;
         setKassaranFlips(prev => [...prev.filter(a => a.holdKey !== holdKey), {
-          id: id0, holdKey, phase: 'in', startX: dr0.left, startY: dr0.top, centerX: cx0, centerY: cy0,
-          endX: cx0, endY: cy0, cardName: cardNames[0], cardbackUrl: isMe ? me.cardback : opp.cardback, durationMs: perCard, dest: 'center',
+          id: id0, holdKey, phase: 'in', startX: dp0.x, startY: dp0.y, startScale: dp0.s, centerX: cx0, centerY: cy0,
+          endX: cx0, endY: cy0, cardName: cardNames[0], cardbackUrl: isMe ? me.cardback : opp.cardback, durationMs: perCard, dest: 'center', verdeckt: !!faceDown,
         }]);
         // Sicherheitsnetz: eine nie freigegebene Karte (Verbindungsabbruch, Fehler im Effekt) bleibt nicht ewig liegen.
         setTimeout(() => setKassaranFlips(prev => prev.filter(a => a.holdKey !== holdKey)), 90000);
@@ -53199,6 +53977,20 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }]);
       setTimeout(() => setKassaranFlips(prev => prev.filter(a => a.id !== id)), dur + halteMs);
     };
+    // ★ Experimentation: die verdeckt gehaltene Karte dreht sich in der Bildmitte um (`kf-halt`).
+    const onMillCenterFlip = ({ holdKey, revealMs }) => {
+      setKassaranFlips(prev => prev.map(a => (a.holdKey === holdKey ? { ...a, phase: 'halt', verdeckt: false, durationMs: revealMs || 450 } : a)));
+      if (window.playSFX) window.playSFX('reveal', { dedupe: 0, category: 'effect' });
+    };
+    socket.on('mill_center_flip', onMillCenterFlip);
+    // Experimentation: Werkzeuge bearbeiten die Karte in der Bildmitte / weißes Aufleuchten (app-fx-118)
+    const onExperimentation = (d) => {
+      try {
+        if (!d || !window.ppFx118Start) return;
+        window.ppFx118Start({ kind: d.kind });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_experimentation', onExperimentation);
     socket.on('mill_center_reveal', onMillCenterReveal);
     socket.on('mill_center_release', onMillCenterRelease);
     // ── Mischen sichtbar machen (Als Vorgabe 21.8.) ──
@@ -53575,6 +54367,63 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     socket.on('play_anti_grav', onAntiGrav);
 
+    // ── Inverted Levitation: der Held schwebt auf, wird gedreht, hängt kurz und wird behutsam abgesetzt (app-fx-121) ──
+    const onInvLev = (d) => {
+      try {
+        if (!d || !window.ppFx121Start) return;
+        const targetEl = document.querySelector(`[data-hero-zone][data-hero-owner="${ownerLbl(d.owner, myIdx)}"][data-hero-idx="${d.heroIdx}"]`);
+        if (targetEl) window.ppFx121Start({ targetEl });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_inverted_levitation', onInvLev);
+
+    // ── Last Second Escape: weiße Umrandung, Held und Support-Creatures blenden aus, der Held kehrt zurück (app-fx-122) ──
+    const onLastEscape = (d) => {
+      try {
+        if (!d || !window.ppFx122Start) return;
+        const o = ownerLbl(d.owner, myIdx);
+        const heroEl = document.querySelector(`[data-hero-zone][data-hero-owner="${o}"][data-hero-idx="${d.heroIdx}"]`);
+        const slotEls = (d.slots || []).map(sl => document.querySelector(`[data-support-zone][data-support-owner="${o}"][data-support-hero="${d.heroIdx}"][data-support-slot="${sl}"]`)).filter(Boolean);
+        if (heroEl) window.ppFx122Start({ heroEl, slotEls });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_last_second_escape', onLastEscape);
+
+    // ── Light Brigade Conference: grüne Heil-Kugeln fliegen vom Verlierer zum Empfänger, „−X"/„+X" über den Zielen (app-fx-123) ──
+    const onLbcTransfer = (d) => {
+      try {
+        if (!d || !d.from || !d.to || !window.ppFx123Start) return;
+        const el = (z) => document.querySelector(z.zoneSlot != null && z.zoneSlot >= 0
+          ? `[data-support-zone][data-support-owner="${ownerLbl(z.owner, myIdx)}"][data-support-hero="${z.heroIdx}"][data-support-slot="${z.zoneSlot}"]`
+          : `[data-hero-zone][data-hero-owner="${ownerLbl(z.owner, myIdx)}"][data-hero-idx="${z.heroIdx}"]`);
+        const fromEl = el(d.from), toEl = el(d.to);
+        if (fromEl && toEl) window.ppFx123Start({ fromEl, toEl, amount: d.amount });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_lbc_transfer', onLbcTransfer);
+
+    // ── Piggyfication: der Held wird zum Schwein bzw. zurück (Sprite-Morph im Held-Feld, wie der Aufstiegs-Morph) ──
+    const onPiggyMorph = (d) => {
+      try {
+        if (!d || !(d.heroIdx >= 0)) return;
+        const id = Date.now() + ':' + Math.random();
+        // Kein „Aufsteigen aus der Karte" (app-fx-46) für die Figuren dieses Helden, solange der Morph läuft und kurz danach: jeder Wechsel Held ⇄ Schwein baut die Figur um
+        // (neuer Sprite-Schlüssel) — ohne Schonfrist stiege sie danach noch einmal aus der Karte (Befund: „bewegt sich zu weit nach unten und slidet wieder hoch").
+        try {
+          const zEl = document.querySelector(`[data-hero-zone][data-hero-owner="${ownerLbl(d.owner, myIdx)}"][data-hero-idx="${d.heroIdx}"]`);
+          if (zEl) zEl._ppOhneAuftritt = performance.now() + ASC_DAUER_MS + 4000;
+        } catch (e) { /* nur Optik */ }
+        setPiggyMorph({ id, ownerLabel: ownerLbl(d.owner, myIdx), heroIdx: d.heroIdx, nach: d.to === 'hero' ? 'hero' : 'pig', t0: performance.now() });
+        if (window.playSFX) {
+          window.playSFX('pull_swell', { dedupe: 0, volume: 0.35, rate: 1.1 });
+          setTimeout(() => { if (window.playSFX) window.playSFX('summon', { dedupe: 0, volume: 0.3, rate: 1.5 }); }, ASC_DAUER_MS * 0.42);
+          setTimeout(() => { if (window.playSFX) window.playSFX(d.to === 'hero' ? 'buff' : 'debuff', { dedupe: 0, volume: 0.6 }); }, ASC_DAUER_MS * 0.55);
+        }
+        setTimeout(() => setPiggyMorph(cur => (cur && cur.id === id ? null : cur)), ASC_DAUER_MS + 60);
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_piggy_morph', onPiggyMorph);
+
     // ── Arms Trade: grüne $ über dem alten Träger der Ausrüstung (app-fx-115) ──
     const onArmsTrade = (d) => {
       try {
@@ -53590,6 +54439,60 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       try { if (window.ppFx116Start) window.ppFx116Start({ variant: d && d.variant }); } catch (e) { /* nur Optik */ }
     };
     socket.on('play_source_light', onSourceLight);
+
+    // ── Creepy Clown in the Box: der Clown schießt an einer Feder aus der Surprise Zone in den Angreifer (app-fx-117) ──
+    const onCreepyClown = (d) => {
+      try {
+        if (!d || !d.to || !window.ppFx117Start) return;
+        const boxEl = document.querySelector(`[data-surprise-zone][data-surprise-owner="${ownerLbl(d.owner, myIdx)}"][data-surprise-hero="${d.heroIdx}"]`);
+        const z = d.to;
+        const sel = z.zoneSlot < 0
+          ? `[data-hero-zone][data-hero-owner="${ownerLbl(z.owner, myIdx)}"][data-hero-idx="${z.heroIdx}"]`
+          : `[data-support-zone][data-support-owner="${ownerLbl(z.owner, myIdx)}"][data-support-hero="${z.heroIdx}"][data-support-slot="${z.zoneSlot}"]`;
+        const targetEl = document.querySelector(sel);
+        if (boxEl && targetEl) window.ppFx117Start({ boxEl, targetEl });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_creepy_clown', onCreepyClown);
+
+    // ── Gloomy Village: die geopferte Creature wird grau und schlurft zum Ablagestapel (app-fx-119) ──
+    const onGloomySchlurf = (d) => {
+      try {
+        if (!d || !window.ppFx119Start) return;
+        const zoneEl = document.querySelector(`[data-support-zone][data-support-owner="${ownerLbl(d.owner, myIdx)}"][data-support-hero="${d.heroIdx}"][data-support-slot="${d.zoneSlot}"]`);
+        const ablageBesitzer = (d.discardOwner === 0 || d.discardOwner === 1) ? d.discardOwner : d.owner;
+        const discardEl = document.querySelector(ablageBesitzer === myIdx ? '[data-my-discard]' : '[data-opp-discard]');
+        const card = CARDS_BY_NAME[d.cardName];
+        if (!zoneEl || !discardEl) return;
+        if (!window.ppFx119Start({ zoneEl, discardEl, kartenUrl: card ? cardImageUrl(card.name) : null })) return;
+        // Die Animation ÜBERNIMMT den Weg zur Ablage: echte Karte verdecken, den automatischen Stapelflug des Diff-Erkenners unterdrücken (Muster `play_chaorc_wurf`), bis der Zustand nachgezogen hat.
+        const hideKey = `${d.owner}-${d.heroIdx}-${d.zoneSlot}`;
+        setBrackleSourceHidden(prev => { const n = new Set(prev); n.add(hideKey); return n; });
+        const sm = brackleDiscardSuppressRef.current, smKey = `${ablageBesitzer}-${d.cardName}`;
+        sm.set(smKey, (sm.get(smKey) || 0) + 1);
+        const pendingRef = ablageBesitzer === myIdx ? handToPilePendingMeRef : handToPilePendingOppRef;
+        const pendingEntry = { cardName: d.cardName };
+        pendingRef.current.discard.push(pendingEntry);
+        setTimeout(() => {
+          setBrackleSourceHidden(prev => { if (!prev.has(hideKey)) return prev; const n = new Set(prev); n.delete(hideKey); return n; });
+          const i = pendingRef.current.discard.indexOf(pendingEntry);
+          if (i >= 0) pendingRef.current.discard.splice(i, 1);
+          const cur = sm.get(smKey) || 0;
+          if (cur <= 1) sm.delete(smKey); else sm.set(smKey, cur - 1);
+        }, (window.PP_FX119 ? window.PP_FX119.SCHLURF_MS : 2400) + 1700);
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_gloomy_schlurf', onGloomySchlurf);
+
+    // ── Homecoming: ein Häuschen mit warmer Tür saugt die Kreatur heim (app-fx-120) ──
+    const onHomecoming = (d) => {
+      try {
+        if (!d || !window.ppFx120Start) return;
+        const zoneEl = document.querySelector(`[data-support-zone][data-support-owner="${ownerLbl(d.owner, myIdx)}"][data-support-hero="${d.heroIdx}"][data-support-slot="${d.zoneSlot}"]`);
+        if (zoneEl) window.ppFx120Start({ zoneEl });
+      } catch (e) { /* nur Optik */ }
+    };
+    socket.on('play_homecoming', onHomecoming);
 
     // ── Salt Grappler: Knochenhand greift von oben nach dem Ziel (app-fx-97) ──
     const onSaltGrapplerGrab = (d) => {
@@ -55078,6 +55981,69 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }, highlightMs);
     };
     socket.on('play_hand_steal', onHandSteal);
+    const onSpyTrade = (p) => { try { ppSpyTrade(p); } catch (e) { /* ohne Partikel: die Karten fliegen trotzdem */ } };   // The Master's Spy: dunkle Partikel beim Tausch
+    socket.on('play_spy_trade', onSpyTrade);
+    // ★ The Master's Spy — Handkarten-TAUSCH (Server: engine.actionTradeHandCards). `play_spy_highlight`: BEIDE gewählten Karten sind für beide Spieler markiert (dieselbe harte Markierung wie bei der blinden
+    // Wahl). `play_spy_flight`: beide Karten haben ihre Hand schon verlassen (der Zustand folgt dem Ereignis — der Quellplatz wird HIER, beim Eintreffen des Ereignisses, noch vor dem Zustand gemessen,
+    // die übrigen Karten rücken nach) und fliegen von ihrem alten Platz zu ihrem NEUEN Platz am Ende der Zielhand; bei der Landung erscheint dort die echte Karte (Flugkarte weg, sobald die Zielhand gewachsen ist).
+    const onSpyHighlight = ({ picks, ms }) => {
+      (picks || []).forEach(({ player, idx }) => {
+        if (player === myIdx) setStealMarkedMe(new Set([idx]));
+        else { const el = document.querySelector(`.game-hand-opp [data-hand-idx="${idx}"]`); if (el) el.classList.add('blind-pick-selected'); }
+      });
+      if (window.playSFX) window.playSFX('pull_sparkle', { dedupe: 0, category: null, volume: 0.7 });
+      setTimeout(() => {
+        setStealMarkedMe(new Set());
+        document.querySelectorAll('.game-hand-opp .blind-pick-selected').forEach(el => el.classList.remove('blind-pick-selected'));
+      }, ms || 450);
+    };
+    socket.on('play_spy_highlight', onSpyHighlight);
+    const onSpyFlight = ({ flights, duration }) => {
+      if (window._playAnimations === false) return;
+      const dur = duration || 800;
+      const t0 = Date.now();
+      const flyEls = [];
+      (flights || []).forEach((f) => {
+        const fromLabel = f.from === myIdx ? 'me' : 'opp';
+        const destIsMe = f.to === myIdx;
+        const el = document.querySelector(fromLabel === 'me' ? `.game-hand-me .hand-slot[data-hand-idx="${f.fromIdx}"]` : `.game-hand-opp [data-hand-idx="${f.fromIdx}"]`);
+        let sr = el ? (window.handFanCardBox?.(el) || el.getBoundingClientRect()) : null;
+        const quellLetzter = document.querySelector(`.game-hand-${fromLabel} .game-hand-cards > :last-child`);
+        const voll = quellLetzter && (window.handFanCardBox?.(quellLetzter) || quellLetzter.getBoundingClientRect());
+        if (sr && voll && voll.width > 0) sr = { left: sr.left, top: sr.top, width: voll.width, height: voll.height };
+        const ziel = handPlatzProjektion(destIsMe, f.toIdx, f.toTotal);
+        if (!sr || !ziel) return;
+        const dx = ziel.left - sr.left, dy = ziel.top - sr.top;
+        const flyEl = document.createElement('div');
+        flyEl.className = 'card-flight';
+        flyEl.style.cssText = `position:fixed;left:${sr.left}px;top:${sr.top}px;width:${sr.width}px;height:${sr.height}px;z-index:10200;pointer-events:none;border-radius:4px;overflow:hidden;animation:handStealFly ${dur}ms ease-in-out 0ms forwards;--steal-dx:${dx}px;--steal-dy:${dy}px;`;
+        const imgUrl = f.name ? window.cardImageUrl(f.name) : null;
+        if (imgUrl) {
+          const img = document.createElement('img');
+          img.src = imgUrl; ppFlugRarity(img, f.name, undefined, f.from);
+          img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+          img.draggable = false;
+          flyEl.appendChild(img);
+        } else { flyEl.style.background = 'var(--bg3)'; flyEl.textContent = f.name || ''; }
+        document.body.appendChild(flyEl);
+        flyEls.push({ el: flyEl, f, destBase: `.game-hand-${destIsMe ? 'me' : 'opp'} .game-hand-cards` });
+        // Die neue Karte landet in der Zielhand: dort keine Zieh-Animation aus dem Deck.
+        if (destIsMe) stealSkipDrawRef.current += 1; else oppStealSkipDrawRef.current += 1;
+      });
+      if (flyEls.length === 0) return;
+      if (window.playSFX) window.playSFX('draw', { dedupe: 60 });
+      const warte = setInterval(() => {
+        const jetzt = Date.now();
+        const fort = jetzt >= t0 + dur + 1200;
+        flyEls.forEach((q) => {
+          if (q.weg) return;
+          const n = document.querySelectorAll(`${q.destBase} > .hand-slot, ${q.destBase} > .hand-card`).length;
+          if (fort || (jetzt >= t0 + dur && n >= q.f.toTotal)) { q.el.remove(); q.weg = true; }
+        });
+        if (fort || flyEls.every(q => q.weg)) { clearInterval(warte); flyEls.forEach(q => q.el.remove()); }
+      }, 30);
+    };
+    socket.on('play_spy_flight', onSpyFlight);
     const onBlindPickHighlight = ({ indices }) => {
       setStealHighlightMe(new Set(indices || []));
     };
@@ -55523,6 +56489,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_projectile_animation', onProjectileAnimation);
       socket.off('play_arrow_salvo', onArrowSalvo);
       socket.off('play_weapon_barrage', onWeaponBarrage);
+      socket.off('play_bullet_storm', onBulletStorm);
       socket.off('butterfly_cloud_animation', onButterflyCloud);
       socket.off('smug_coin_save', onSmugCoinSave);
       socket.off('iceage_blizzard', onIceageBlizzard);
@@ -55544,6 +56511,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('chaos_magic_reveal', onChaosMagicReveal);
       socket.off('mill_center_reveal', onMillCenterReveal);
       socket.off('mill_center_release', onMillCenterRelease);
+      socket.off('mill_center_flip', onMillCenterFlip);
+      socket.off('play_experimentation', onExperimentation);
       socket.off('deck_peek_reveal', onDeckPeekReveal);
       socket.off('deck_peek_clear', onDeckPeekClear);
       socket.off('hand_card_materialize', onHandMaterialize);
@@ -55561,8 +56530,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('play_elixir_rage', onElixirRage);
       socket.off('play_search_leader', onSearchLeader);
       socket.off('play_anti_grav', onAntiGrav);
+      socket.off('play_inverted_levitation', onInvLev);
+      socket.off('play_last_second_escape', onLastEscape);
+      socket.off('play_lbc_transfer', onLbcTransfer);
+      socket.off('play_piggy_morph', onPiggyMorph);
       socket.off('play_arms_trade', onArmsTrade);
       socket.off('play_source_light', onSourceLight);
+      socket.off('play_creepy_clown', onCreepyClown);
+      socket.off('play_gloomy_schlurf', onGloomySchlurf);
+      socket.off('play_homecoming', onHomecoming);
       socket.off('play_salt_grappler_grab', onSaltGrapplerGrab);
       socket.off('play_salt_shark_bite', onSaltSharkBite);
       socket.off('play_salt_worm_heal', onSaltWormHeal);
@@ -55591,6 +56567,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('punch_box_animation', onPunchBox);
       socket.off('tears_of_creation_animation', onTearsOfCreation);
       socket.off('play_hand_steal', onHandSteal);
+      socket.off('play_spy_trade', onSpyTrade);
+      socket.off('play_spy_highlight', onSpyHighlight);
+      socket.off('play_spy_flight', onSpyFlight);
       socket.off('blind_pick_highlight', onBlindPickHighlight);
       socket.off('play_cloak_vanish', onCloakVanish);
       socket.off('play_skull_burst', onSkullBurst);
@@ -55807,11 +56786,14 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         // zentrierte Inhalt in die Tooltip-Spalte, wandert das Brett um den Ueberstand nach LINKS — hoechstens so weit, wie
         // links noch Luft ist (der Inhalt bleibt im Feld). Die Haende (`.game-layout`) bleiben mittig unter dem Mittelhelden;
         // nur das Brett (`board-center`) rueckt. Passt alles, aendert sich nichts.
+        // ★ 18.12.2026 (Al: „die mittleren Hero-Zonen sollten EXAKT mit den mittleren Handkarten aligned sein"): die rechte Grenze ist
+        // nicht mehr die Tooltip-Spalte, sondern der rechte Rand des Brettkastens. Der Mittelheld steht damit immer auf der Fenstermitte
+        // (= Mitte der Handreihen); nach links rueckt das Brett nur noch, wenn sein Inhalt sonst am Kastenrand abgeschnitten wuerde
+        // (Flying Islands auf schmalem Fenster, ausgeklappter Chat).
         let delta = zentriert;
-        const ttBreite = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tt-col-w')) || 0;
-        const grenzeR = window.innerWidth - ttBreite - 10;
+        const grenzeR = rect.right - 6;
         const grenzeL = rect.left + 6;
-        if (ttBreite > 0) {
+        {
           const m = zonenRand();
           if (m) {
             const ueber = (m.r + zentriert) - grenzeR;
@@ -55824,7 +56806,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           if (layout) layout.style.setProperty('--center-offset', (cur + zentriert).toFixed(1) + 'px');
           // Die Brettebene projiziert nicht 1:1 (Naehe vergroessert): eine Nachmessung gleicht den Rest aus, sodass der
           // rechte Rand wirklich vor der Tooltip-Spalte endet (eine Stufe genuegt; die Differenz ist klein).
-          if (delta !== zentriert && ttBreite > 0) {
+          if (delta !== zentriert) {
             const m2 = zonenRand();
             if (m2 && m2.r > grenzeR + 1 && m2.l > grenzeL + 1) {
               const extra = Math.min(m2.r - grenzeR, m2.l - grenzeL);
@@ -55938,7 +56920,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const geoSig = () => {
       // Fenstergroesse bewusst NICHT hier: `innerWidth` kann selbst ein
       // Layout erzwingen, und `resize` misst ohnehin immer (`checkBald`).
+      // ★ 18.12.2026 (Al: „Wenn man den Chat aus- und einklappt, zuckt das ganze Spielfeld kurz"): der Klappzustand der Chat-Spalte
+      // aendert die Breite des Brettkastens, aber nichts sonst an dieser Signatur — gemessen wurde erst ueber den ResizeObserver im
+      // NAECHSTEN Bild, eins lag mit altem Mittelversatz dazwischen (Mittelheld 960 → 787 → 928). Die Klasse zu lesen kostet kein Layout.
       let sig = document.documentElement.style.getPropertyValue('--board-scale')
+        + '|' + (el.parentElement && el.parentElement.classList.contains('chat-eingeklappt') ? 'e' : 'a')
         + '|' + el.querySelectorAll('.board-zone').length;
       el.querySelectorAll('.board-plane .board-row').forEach(row => { sig += ',' + row.children.length; });
       return sig;
@@ -56031,8 +57017,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const gleich = el._ppRoBreite !== undefined && Math.abs(w - el._ppRoBreite) < 0.5
         && el._ppCheckSig === geoSig();
       el._ppRoBreite = w;
-      if (!gleich) checkBald();
+      // ★ 18.12.2026 (Zucken beim Chat-Klappen): Beobachter-Meldungen kommen VOR dem Malen — gleich hier messen statt im naechsten Bild
+      // (`checkBald`), sonst steht ein Bild lang der alte Mittelversatz auf dem neuen Kasten.
+      if (!gleich) checkGedrosselt();
     });
+    // Der Massstab-Beobachter (Layout-Effekt „Board auto-scaling") ruft das nach einer Massstabsaenderung, ebenfalls vor dem Malen.
+    el._ppCheckJetzt = checkGedrosselt;
     obs.observe(el);
     window.addEventListener('resize', checkBald);
     return () => {
@@ -57883,6 +58873,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (t === 'potion_trigger_draw') { const p = playerByName(entry.player); return entry.drawn > 0
         ? <span className="log-status">🧪 {cName(entry.card)} triggered — {pName(p.name, p.color)}'s {entry.hero || 'Hero'} performed an {entry.anlass || 'Action'}, so a card is drawn from the Potion Deck.</span>
         : <span className="log-info">🧪 {cName(entry.card)} triggered for {pName(p.name, p.color)}, but the Potion Deck draw was prevented.</span>; }
+      // Bonded Companions (Attachment-Spells, `_bonded-companions-shared.js`): Anlegen samt HP-Kosten und die Auslöser der vier Karten.
+      if (t === 'bonded_companion_attached') { const p = playerByName(entry.player); return <span className="log-status">{pName(p.name, p.color)} bonded {cName(entry.card)} to {entry.hero || 'a Hero'}{entry.cost > 0 ? <> — it permanently loses {entry.cost} current and max HP</> : null}.</span>; }
+      if (t === 'bonded_companion_cost_blocked') { return <span className="log-info">{cName(entry.card)}: the HP cost could not be paid{entry.hero ? <> by {entry.hero}</> : null}.</span>; }
+      if (t === 'bonded_companion_trigger') { const p = playerByName(entry.player); return <span className="log-status">{cName(entry.card)} triggered for {pName(p.name, p.color)}: {entry.effect}.</span>; }
       if (t === 'status_add') {
         const s = entry.status || '';
         if (s.toLowerCase() === 'shielded') return null;
@@ -58941,7 +59935,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           // sondern die Figur der KREATUR (`data/creature-animations`), sofern sie eine hat; sonst wie bisher nur die Karte.
           const kreaturFigur = !!(kreaturFigurenZeigen && hero?.heldKreatur && HeroIdleAnims.hatKreaturAnimation(hero.heldKreatur.name));
           const figurMoeglich = !!(heldenFigurenZeigen && hero?.name && !isDead && !isRamming && (!hero.heldKreatur || kreaturFigur));
-          const figurDa = figurMoeglich && (kreaturFigur || HeroIdleAnims.hatAnimation(figurName));
+          // ★ Piggyfication (16.12.2026): liegt "Piggyfied Hero" in einer Support Zone des Helden, IST der Held das Schwein — das Held-Feld zeigt dessen Figur (Creature-Sheet); Wechsel per Morph.
+          const piggyDa = !!(p?.supportZones?.[i] || []).some(z => (z || []).includes('Piggyfied Hero')) && !hero?.heldKreatur && HeroIdleAnims.hatKreaturAnimation('Piggyfied Hero');
+          const piggyMorphHier = !!(piggyMorph && piggyMorph.ownerLabel === ownerLabel && piggyMorph.heroIdx === i);
+          const figurDa = figurMoeglich && (kreaturFigur || piggyDa || HeroIdleAnims.hatAnimation(figurName));
           // Aufstiegs-Morph dieses Helden (s. HeroIdleSprite): alte und neue Figur stehen zugleich da.
           const aufstiegHier = !!(ascMorph && ascMorph.ownerLabel === ownerLabel && ascMorph.heroIdx === i);
           // Chain target pick
@@ -59210,7 +60207,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     >{lad.remaining}</div>
                   );
                 })()}
-                {isDead && hero?.name && (window.PpFx37Tote ? <window.PpFx37Tote name={hero.name} /> : <div className="hero-dead-marker" aria-hidden="true" />)}
+                {isDead && hero?.name && (hero._rickGrab && window.PpRickLoch ? <window.PpRickLoch /> : (window.PpFx37Tote ? <window.PpFx37Tote name={hero.name} /> : <div className="hero-dead-marker" aria-hidden="true" />))}
                 {/* ★ v1450: Idle-Animation lebender Helden über dem oberen
                     Kartendrittel. Tot oder im Rammflug → gar nicht da.
                     Gelähmt (Frozen/Stunned/Webbed) → Frame steht still;
@@ -59220,8 +60217,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   const skinFuer = (n) => { const sk = n ? p?.deckSkins?.[n] : null; return (sk && HeroIdleAnims.hatAnimation(sk)) ? sk : n; };
                   const basis = (
                   <HeroIdleSprite
-                    cardName={kreaturFigur ? hero.heldKreatur.name : figurName}
-                    kreatur={kreaturFigur}
+                    cardName={kreaturFigur ? hero.heldKreatur.name : piggyDa ? 'Piggyfied Hero' : figurName}
+                    kreatur={kreaturFigur || piggyDa}
                     eingeklappt={heldenDynamisch && (isTargeting || !!chainPickData)}
                     angehalten={!!(isFrozen || isStunned)}
                     eingefroren={!!isFrozen}
@@ -59255,6 +60252,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   );
                   // Immer ein Feld mit Schluesseln: die Hauptfigur behaelt ihre Identitaet,
                   // wenn die alte Figur fuer den Morph dazukommt und wieder geht.
+                  // Piggyfication-Morph: alte und neue Gestalt stehen zugleich da (Held → Schwein bzw. Schwein → Held), der Zustand wechselt am Höhepunkt
+                  if (piggyMorphHier && !aufstiegHier) {
+                    const zuSchwein = piggyMorph.nach === 'pig';
+                    const heldFig = skinFuer(figurName);
+                    return [
+                      React.cloneElement(basis, { key: 'alt', kreatur: !zuSchwein, cardName: zuSchwein ? heldFig : 'Piggyfied Hero', aufstieg: { rolle: 'alt', t0: piggyMorph.t0 } }),
+                      React.cloneElement(basis, { key: 'haupt', kreatur: zuSchwein, cardName: zuSchwein ? 'Piggyfied Hero' : heldFig, aufstieg: { rolle: 'neu', t0: piggyMorph.t0 } }),
+                    ];
+                  }
                   return aufstiegHier ? [
                     React.cloneElement(basis, { key: 'alt', kreatur: false, cardName: skinFuer(ascMorph.oldHero), aufstieg: { rolle: 'alt', t0: ascMorph.t0 } }),
                     React.cloneElement(basis, { key: 'haupt', kreatur: false, cardName: skinFuer(ascMorph.newHero), aufstieg: { rolle: 'neu', t0: ascMorph.t0 } }),
@@ -59285,7 +60291,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     die Bedingung davor war eine zweite Liste aller Status, die
                     jeder neue Status verfehlen konnte (v1142: „Aged"; nie in
                     ihr standen auch Bleeding und Charmed). */}
-                {hero?.name && <StatusBadges statuses={{ ...(hero.statuses || {}), _extraLife: hero._extraLife, _extraLifeStack: hero._extraLifeStack, _oneShotDmgShields: hero._oneShotDmgShields, _targetBlockers: hero._targetBlockers, _pythiaMark: hero._pythiaMark, _soulmate: hero._soulmate }} buffs={hero.buffs} isHero={true} player={p} cardName={hero.name} isOpponentSide={isOpp} ohneZahl={figurDa} />}
+                {hero?.name && <StatusBadges statuses={{ ...(hero.statuses || {}), _extraLife: hero._extraLife, _extraLifeStack: hero._extraLifeStack, _oneShotDmgShields: hero._oneShotDmgShields, _targetBlockers: hero._targetBlockers, _pythiaMark: hero._pythiaMark, _soulmate: hero._soulmate, _undeadLife: hero._undeadLife }} buffs={hero.buffs} isHero={true} player={p} cardName={hero.name} isOpponentSide={isOpp} ohneZahl={figurDa} />}
                 {/* ★ v1342: Immune/Shielded sind STATUS — sie stehen jetzt auch beim
                     Helden in der linken Status-Spalte (wie bei Kreaturen), nicht
                     mehr als eigenes Schild oben rechts. */}
@@ -60884,7 +61890,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                         // copies. Same hover-flip pattern as the
                         // attached-Hero case so the player can preview
                         // the mimicked Creature's card at a glance.
-                        if (cc?._effectOverride && cc._effectOverride !== cards[0]) {
+                        if (cc?._effectOverride && cc._effectOverride !== cards[0] && cc._effectOverride !== 'Sparrow Potion Creature') {   // Potion-Kreatur (Sparrow): trägt ihren Potion-Namen, kein Nachahmer-Abzeichen
                           return <AttachableCreatureCard
                             creatureName={cards[0]}
                             mimicCreature={cc._effectOverride}
@@ -60918,6 +61924,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                         // nur, was sie selbst kann: Stillstand, Eis, Stein, Tönungen. „Clone" hat kein eigenes Sheet und zeigt die Figur des Heroes seiner Spalte.
                         const _figur = (() => {
                           if (!kreaturFigurenZeigen || isSupportRamming || cc?._xuanwuRevived || cc?._illusionSummon) return null;
+                          if (cards[0] === 'Piggyfied Hero') return null;   // Piggyfication: die Schweinfigur steht im Held-Feld (der Held IST das Schwein), hier nur die Karte
                           if (!p.equipShareHeroes?.[i] && (bounceOutgoingHidden.has(cKey) || bounceOutgoingHidden.has(`${cKey}::${cards[0] || ''}`))) return null;
                           let name = cards[0], kreatur = true;
                           if (HeroIdleAnims.kopiertHeld(name)) {
@@ -61089,7 +62096,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                       hinweis={window.poisonTooltipText ? window.poisonTooltipText(cc.poisonStacks || 1, p?.poisonDamagePerStack || 30, cc.poisonedUnhealable) : null}
                       karte={cards[cards.length-1]} /> : null}
                     {/* v1143: ohne Handliste, siehe Heldenreihe */}
-                    {cc ? <StatusBadges counters={cc} isHero={false} player={p} cardName={cards[cards.length-1]} /> : null}
+                    {cc ? <StatusBadges counters={cc} isHero={false} player={p} cardName={cards[cards.length-1]} wirtName={p?.heroes?.[i]?.name} /> : null}
                     {cc ? <BuffColumn buffs={cc.buffs} statuses={cc} cardName={cards[cards.length-1]} /> : null}
                     {ladung ? (
                       <div className={'zone-charge-badge' + (ladung.remaining === 0 ? ' zone-charge-empty' : '')}
@@ -62666,7 +63673,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           centerX={anim.centerX} centerY={anim.centerY}
           endX={anim.endX} endY={anim.endY} endScale={anim.endScale} endScaleY={anim.endScaleY} endRot={anim.endRot}
           cardName={anim.cardName} cardbackUrl={anim.cardbackUrl}
-          durationMs={anim.durationMs} dest={anim.dest} phase={anim.phase} />
+          durationMs={anim.durationMs} dest={anim.dest} phase={anim.phase} verdeckt={anim.verdeckt} startScale={anim.startScale} />
       ))}
       {brackleCatapults.map(b => (
         <BrackleCatapultCard key={b.id}
@@ -64897,7 +65904,14 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         <DraggablePanel className="first-choice-panel animate-in" style={{ borderColor: 'var(--danger)' }}>
           <div className="orbit-font" style={{ fontSize: 13, color: 'var(--danger)', marginBottom: 4 }}>{ep.title || 'Discard'}</div>
           <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 10 }}>{ep.description}</div>
-          <div style={{ fontSize: 11, color: 'var(--danger)', opacity: .8 }}>{ep.instruction || 'Click a card in your hand to discard it.'}</div>
+          <div style={{ fontSize: 11, color: 'var(--danger)', opacity: .8, ...(ep.cancellable ? { marginBottom: 12 } : {}) }}>{ep.instruction || 'Click a card in your hand to discard it.'}</div>
+          {/* ★ Al 18.12.2026 (Elusive Hind: „Der optionale Discard-Effekt scheint keine Cancel-Option zu haben"): freiwillige Abwurf-Kosten über
+              `actionPromptForceDiscard` (`cancellable: true`, bei `cancelOnlyFirst` nur die erste Karte) liessen sich bisher nur per Esc ablehnen —
+              ohne Knopf, und auf dem Handy gar nicht. Abbruch = „nicht bezahlen". */}
+          {ep.cancellable && (
+            <button className="btn" style={{ padding: '6px 16px', fontSize: 11, borderColor: 'var(--danger)', color: 'var(--danger)' }}
+              onClick={() => respondToPrompt({ cancelled: true })}>{ep.cancelLabel || ppCancelEsc()}</button>
+          )}
         </DraggablePanel>
       )}
 
@@ -65482,6 +66496,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
 // ===== CROSS-FILE EXPORTS =====
 window.BoardCard = BoardCard;
+window.AttachableCreatureCard = AttachableCreatureCard;   // Prüfstand (Tooltip-Tests im echten Client)
 window.BoardZone = BoardZone;       // Skill Test (Vorbereitungs-Basis)
 window.AbilityStack = AbilityStack; // Skill Test (Vorbereitungs-Basis)
 window.EquipStack = EquipStack;     // Puzzle-Editor (Darion: Equip-Stapel)

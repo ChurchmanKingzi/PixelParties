@@ -30,6 +30,9 @@ module.exports = {
       const engine = ctx._engine;
       const gs = engine.gs;
       const { pi, heroIdx, heroOwner } = fired;
+      // Wahl und Schaden erst NACH dem Abgang (`nachAbgangEinmal`): `onCardLeaveZone` läuft VOR dem Umbuchen — mit dem Trumpet noch in der Zone zeigte der Client ihn während der Wahl
+      // nach seinem Flug zur Ablage wieder (Klasse „Abgangs-Haken", scripts/checks/check-abgang-haken.js).
+      const arbeit = async () => {
       const target = await ctx.promptDamageTarget({
         side: 'any', types: ['hero', 'creature'], damageType: 'artifact', baseDamage: DAMAGE,
         title: CARD_NAME,
@@ -50,6 +53,8 @@ module.exports = {
       }
       engine.log('thunder_trumpet', { player: gs.players[pi]?.username, target: target.cardName, damage: DAMAGE });
       engine.sync();
+      };
+      engine.nachAbgangEinmal(ctx.card, 'thunder-trumpet', arbeit);
     },
   },
 };

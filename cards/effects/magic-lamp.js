@@ -171,12 +171,12 @@ module.exports = {
     }
     engine.sync();
     if (!gabeNegiert) {
-    const oppInst = engine.handZugangSync(oppPs, oppChoice, {  });
+    const oppInst = await engine.handZugangFenster(oppPs, oppChoice, { originalOwner: pi });
     // Track the gifted card with a foreign-origin tag so when the
     // opponent plays it, the discard / deleted pile routes back to
     // the Magic Lamp activator (the card came out of THEIR deck).
     // The play handlers consume this tag via `_consumeHandCardOrigin`.
-    oppInst.originalOwner = pi;
+    if (oppInst) oppInst.originalOwner = pi;   // Vampire on Fire: null = gelöscht statt hinzugefügt
     // Menü-Kanal (Als Auftrag): Angebots-Trio + was der Gegner nahm.
     engine.log('magic_lamp_result', {
       player: ps.username,
@@ -196,7 +196,7 @@ module.exports = {
         owner: pi, cardName: name, from: 'deck', to: 'hand', toHandIdx: ps.hand.length, finalHandSize: ps.hand.length + 1,
       });
       await engine._delay(600);
-      engine.handZugangSync(ps, name, {  });
+      await engine.handZugangFenster(ps, name, {  });
       engine.noteHandZugangAusStapel(pi, name, { pile: 'deck', source: 'Magic Lamp' });   // W72a: die 2 eigenen Karten kommen aus dem eigenen Deck (Control Monitors)
       // Self-routed cards: track for parity. originalOwner defaults to
       // pi (the holder), so no override needed.

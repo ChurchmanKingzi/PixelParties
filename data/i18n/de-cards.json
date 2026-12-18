@@ -213,7 +213,7 @@
 },
 "Hydra Blood Arrow": {
 "name": "Hydrablut-Pfeil",
-"effect": "Spiele diese Karte, wenn ein Held mit einem Angriff 1 oder mehr Ziele trifft. Verringere den Schaden dieses Angriffs auf 0 und wende stattdessen 1 Giftstapel auf das Ziel an, für je 30 vollen Schaden, den der Angriff verursacht hätte."
+"effect": "Spiele diese Karte, wenn ein Held mit einem Angriff 1 oder mehr Ziele trifft. Verringere den Schaden dieses Angriffs auf 0 und füge dem Ziel stattdessen 1 Giftstapel zu, für je 30 vollen Schaden, den der Angriff verursacht hätte."
 },
 "Poisoned Arrow": {
 "name": "Vergifteter Pfeil",
@@ -261,19 +261,19 @@
 },
 "Bonded Companion Humby": {
 "name": "Gebundener Gefährte Humby",
-"effect": "Du kannst nur 1 Exemplar dieser Karte in deinem Deck haben. Ein Held kann nur 1 \"Gebundener Gefährte\"-Kreatur in seinen Unterstützungszonen haben. Diese Kreatur kann nach dem Beschwören auf keine Weise in eine andere Unterstützungszone bewegt werden. Diese Kreatur und der zugehörige Held teilen sich 1 LP-Vorrat. Diese Kreatur ist unbeeinflusst von Karten und Effekten, die keine Helden betreffen können. Wenn diese Kreatur das Spielfeld verlässt, besiege den zugehörigen Helden. Einmal pro Zug darfst du, wenn du durch einen Effekt Gold erhältst, 15 zusätzliches Gold erhalten."
+"effect": "Du kannst pro Spiel nur 1 \"Gebundener Gefährte\"-Zauber spielen. Zu Beginn des Spiels, bevor beide Spieler ihre Starthand ziehen, darfst du diesen Zauber sofort als zusätzliche Aktion aus deinem Deck mit einem Helden aktivieren, der die Fähigkeit Abenteuerlust hat, wobei die aktuellen und maximalen LP dieses Helden dauerhaft um 200 verringert werden. Einmal pro Zug erhältst du, wenn du durch einen Effekt Gold erhältst, 10 zusätzliches Gold."
 },
 "Bonded Companion Mellvy": {
 "name": "Gebundener Gefährte Mellvy",
-"effect": "Du kannst nur 1 Exemplar dieser Karte in deinem Deck haben. Ein Held kann nur 1 \"Gebundener Gefährte\"-Kreatur in seinen Unterstützungszonen haben. Diese Kreatur kann nach dem Beschwören auf keine Weise in eine andere Unterstützungszone bewegt werden. Diese Kreatur und der zugehörige Held teilen sich 1 LP-Vorrat. Diese Kreatur ist unbeeinflusst von Karten und Effekten, die keine Helden betreffen können. Wenn diese Kreatur das Spielfeld verlässt, besiege den zugehörigen Helden. Einmal pro Zug ziehst du, wenn der zugehörige Held eine Aktion ausführt, eine Karte aus deinem Trankdeck."
+"effect": "Du kannst pro Spiel nur 1 \"Gebundener Gefährte\"-Zauber spielen. Zu Beginn des Spiels, bevor beide Spieler ihre Starthand ziehen, darfst du diesen Zauber sofort als zusätzliche Aktion aus deinem Deck mit einem Helden aktivieren, der die Fähigkeit Alchemie hat, wobei die aktuellen und maximalen LP dieses Helden dauerhaft um 200 verringert werden. Einmal pro Zug darfst du, wenn du eine Karte aus deinem Trankdeck ziehst, eine zusätzliche Karte ziehen."
 },
 "Bonded Companion Orphy": {
 "name": "Gebundener Gefährte Orphy",
-"effect": "Du kannst nur 1 Exemplar dieser Karte in deinem Deck haben. Ein Held kann nur 1 \"Gebundener Gefährte\"-Kreatur in seinen Unterstützungszonen haben. Diese Kreatur kann nach dem Beschwören auf keine Weise in eine andere Unterstützungszone bewegt werden. Diese Kreatur und der zugehörige Held teilen sich 1 LP-Vorrat. Diese Kreatur ist unbeeinflusst von Karten und Effekten, die keine Helden betreffen können. Wenn diese Kreatur das Spielfeld verlässt, besiege den zugehörigen Helden. Einmal pro Zug ziehst du, wenn du an den zugehörigen Helden eine Fähigkeit anlegst, 3 Karten."
+"effect": "Du kannst pro Spiel nur 1 \"Gebundener Gefährte\"-Zauber spielen. Zu Beginn des Spiels, bevor beide Spieler ihre Starthand ziehen, darfst du diesen Zauber sofort als zusätzliche Aktion aus deinem Deck mit einem Helden aktivieren, der die Fähigkeit Kreativität hat, wobei die aktuellen und maximalen LP dieses Helden dauerhaft um 200 verringert werden. Einmal pro Zug darfst du, wenn du durch einen Effekt Karten ziehst, sofort beliebig viele Karten aus deiner Hand zurück in dein Deck mischen, um dieselbe Anzahl Karten +1 zu ziehen."
 },
 "Bonded Companion Thuly": {
 "name": "Gebundener Gefährte Thuly",
-"effect": "Du kannst nur 1 Exemplar dieser Karte in deinem Deck haben. Ein Held kann nur 1 \"Gebundener Gefährte\"-Kreatur in seinen Unterstützungszonen haben. Diese Kreatur kann nach dem Beschwören auf keine Weise in eine andere Unterstützungszone bewegt werden. Diese Kreatur und der zugehörige Held teilen sich 1 LP-Vorrat. Diese Kreatur ist unbeeinflusst von Karten und Effekten, die keine Helden betreffen können. Wenn diese Kreatur das Spielfeld verlässt, besiege den zugehörigen Helden. Einmal pro Zug darfst du, wenn du ein Ziel opferst, ein Ziel wählen und ihm 150 Schaden zufügen."
+"effect": "Du kannst pro Spiel nur 1 \"Gebundener Gefährte\"-Zauber spielen. Zu Beginn des Spiels, bevor beide Spieler ihre Starthand ziehen, darfst du diesen Zauber sofort als zusätzliche Aktion aus deinem Deck mit einem Helden aktivieren, der die Fähigkeit Okkultismus hat, wobei die aktuellen und maximalen LP dieses Helden dauerhaft um 200 verringert werden. Einmal pro Zug darfst du, wenn du ein Ziel opferst, ein Ziel wählen und ihm 150 Schaden zufügen."
 },
 "Cardinal Beast Baihu": {
 "name": "Himmelsbestie Baihu",
@@ -393,7 +393,7 @@
 },
 "Cool Birthday Girl Monia": {
 "name": "Cooles Geburtstagskind Monia",
-"effect": "Einmal pro Zug darfst du, wenn eine Karte in einer Unterstützungszone eines deiner Helden von der Karte oder dem Effekt eines Gegners betroffen würde, eine Kopie dieser Karte aus deinem Deck auf den Ablagestapel legen, damit deine Karte von dieser Karte bzw. diesem Effekt unbeeinflusst bleibt."
+"effect": "Bis zu dreimal pro Zug darfst du, wenn eine Karte in einer Unterstützungszone eines deiner Helden von der Karte oder dem Effekt eines Gegners betroffen würde, eine Kopie dieser Karte aus deinem Deck auf den Ablagestapel legen, damit deine Karte von dieser Karte bzw. diesem Effekt unbeeinflusst bleibt."
 },
 "Cool Rescue": {
 "name": "Coole Rettung",
@@ -917,7 +917,7 @@
 },
 "Dragsparov, the King of Dragons": {
 "name": "Dragsparov, König der Drachen",
-"effect": "Du darfst einmal pro Zug einen \"Kasperov, der König der Könige\" aus deiner Hand oder aus deinem Deck unter diese Kreatur legen. Solange an dieser Kreatur \"Kasperov, der König der Könige\" angelegt ist, erhält sie 150 LP und den Effekt der Heldenkarte, mit der sie ausgerüstet ist, aber du kannst diesen Effekt nie öfter als einmal pro Zug verwenden."
+"effect": "Du darfst einmal pro Zug einen \"Kasperov, der König der Könige\" aus deiner Hand oder aus deinem Deck unter diese Kreatur legen. Solange an dieser Kreatur \"Kasperov, der König der Könige\" angelegt ist, erhält sie 200 LP und den Effekt der Heldenkarte, mit der sie ausgerüstet ist, aber du kannst diesen Effekt nie öfter als einmal pro Zug verwenden."
 },
 "Dream Dust": {
 "name": "Traumstaub",
@@ -1262,7 +1262,7 @@
 },
 "Rap Harpyformer": {
 "name": "Rap-Harpyformer",
-"effect": "Wenn dies die erste Kreatur ist, die du während deines Zuges beschwörst, zählt ihre Beschwörung als zusätzliche Aktion. Wenn du diese Kreatur beschwörst, darfst du in deinem Deck nach einer Verfallsmagie-Fähigkeit suchen, sie aufdecken und offen deiner Hand hinzufügen. Du darfst einmal pro Zug eine Verfallsmagie-Fähigkeit aus deiner Hand abwerfen, um bei einem beliebigen Ziel auf dem Spielfeld 1 Giftstapel anzuwenden."
+"effect": "Wenn dies die erste Kreatur ist, die du während deines Zuges beschwörst, zählt ihre Beschwörung als zusätzliche Aktion. Wenn du diese Kreatur beschwörst, darfst du in deinem Deck nach einer Verfallsmagie-Fähigkeit suchen, sie aufdecken und offen deiner Hand hinzufügen. Du darfst einmal pro Zug eine Verfallsmagie-Fähigkeit aus deiner Hand abwerfen, um einem beliebigen Ziel auf dem Spielfeld 1 Giftstapel zuzufügen."
 },
 "Shanty Harpyformer": {
 "name": "Shanty-Harpyformer",
@@ -2190,7 +2190,7 @@
 },
 "Swampborne Waflav": {
 "name": "Sumpfgeborener Waflav",
-"effect": "Du musst diesen Helden aus deiner Hand auf einen \"Waflav\"-Helden, den du kontrollierst, spielen, indem du 2 Evolutionsmarker von ihm entfernst. Das Aufsteigen dieses Helden beendet deinen Zug nicht. Beim Aufstieg: Wähle ein beliebiges Ziel auf dem Spielfeld und wende 1 Giftstapel darauf an. Immer wenn ein Ziel Vergiftet wird, lege 1 Evolutionsmarker auf diesen Helden. Du darfst einmal pro Zug diesen Helden absteigen lassen, um 1 Evolutionsmarker auf ihn zu legen."
+"effect": "Du musst diesen Helden aus deiner Hand auf einen \"Waflav\"-Helden, den du kontrollierst, spielen, indem du 2 Evolutionsmarker von ihm entfernst. Das Aufsteigen dieses Helden beendet deinen Zug nicht. Beim Aufstieg: Wähle ein beliebiges Ziel auf dem Spielfeld und füge ihm 1 Giftstapel zu. Immer wenn ein Ziel Vergiftet wird, lege 1 Evolutionsmarker auf diesen Helden. Du darfst einmal pro Zug diesen Helden absteigen lassen, um 1 Evolutionsmarker auf ihn zu legen."
 },
 "Thunderstruck Waflav": {
 "name": "Donnergeschlagener Waflav",
@@ -2455,7 +2455,7 @@
 },
 "Bad Birthday Girl Cecilia": {
 "name": "Böses Geburtstagskind Cecilia",
-"effect": "Einmal pro Zug darfst du eine beliebige Karte auf der Seite des Spielfelds deines Gegners wählen, die kein Held ist. Dein Gegner muss eine Menge Gold nennen, die kleiner oder gleich seinem aktuellen Gold ist. Du darfst deinem Gegner diese Menge zahlen, um die gewählte Karte deiner Hand hinzuzufügen, ODER diese Menge Gold stehlen. Beende danach sofort deinen Zug. Hat dein Gegner kein Gold, kannst du diesen Effekt nicht aktivieren."
+"effect": "Einmal pro Zug darfst du eine beliebige Karte auf der Seite des Spielfelds deines Gegners wählen, die kein Held ist. Dein Gegner muss eine Menge Gold nennen, die kleiner oder gleich seinem aktuellen Gold ist. Du darfst deinem Gegner diese Menge zahlen, um die gewählte Karte deiner Hand hinzuzufügen, ODER diese Menge Gold von deinem Gegner stehlen. Beende danach sofort deinen Zug. Hat dein Gegner kein Gold, kannst du diesen Effekt nicht aktivieren."
 },
 "Balloons": {
 "name": "Luftballons",
@@ -2540,7 +2540,7 @@
 },
 "Blackport Soldier #55": {
 "name": "Blackport-Soldat #55",
-"effect": "Solange du diese Kreatur kontrollierst, sind Kreaturen, die du kontrollierst, von deinen Karten und Effekten unbeeinflusst (außer von ihren eigenen Effekten)."
+"effect": "Solange du diese Kreatur kontrollierst, sind Kreaturen, die du kontrollierst, von deinen anderen Karten und Effekten unbeeinflusst (außer von ihren eigenen Effekten)."
 },
 "Blackstache, Scourge of the Pixel Seas": {
 "name": "Blackstache, Geißel der Pixelmeere",
@@ -2917,7 +2917,7 @@
 },
 "Creepy Clown in the Box": {
 "name": "Gruseliger Clown in der Kiste",
-"effect": "Aktiviere diese Überraschung, wenn der Anwender von einem Angriff, Zauber oder Kreatureneffekt gewählt wird. Negiere diesen Angriff, Zauber oder Effekt, und wenn du das tust, platziere eine Kreatur desselben Levels aus deiner Hand in die Unterstützungszone eines beliebigen Helden, den dein Gegner kontrolliert. Hast du keine Kreatur desselben Levels in deiner Hand, kannst du diese Überraschung nicht aktivieren."
+"effect": "Aktiviere diese Überraschung, wenn der Anwender von einem Angriff, Zauber oder Kreatureneffekt gewählt wird. Negiere diesen Angriff, Zauber oder Effekt und platziere eine Kreatur mit demselben Level wie dieser aus deiner Hand in die Unterstützungszone eines beliebigen Helden, den dein Gegner kontrolliert. Hast du keine Kreatur desselben Levels in deiner Hand, kannst du diese Überraschung nicht aktivieren."
 },
 "Creepy Villager": {
 "name": "Gruseliger Dorfbewohner",
@@ -2949,7 +2949,7 @@
 },
 "Crying Seagulls": {
 "name": "Weinende Möwen",
-"effect": "Solange diese Kreatur auf dem Spielfeld bleibt, zählen Angriffe als Zauber, und von einem Kreatureneffekt getroffen zu werden zählt als von einem Zauber getroffen zu werden."
+"effect": "Jeglicher Schaden, den der zugehörige Held erleiden würde, außer von Zaubern, wird halbiert (aufgerundet)."
 },
 "Cuberto, Supreme Lord of Edges": {
 "name": "Cuberto, der oberste Edgelord",
@@ -3038,7 +3038,7 @@
 },
 "Definitely not Andras, the Human Weapon": {
 "name": "Definitiv nicht Andras, die menschliche Waffe",
-"effect": "Du musst diesen Helden aus deiner Hand auf einen \"Andras, die menschliche Waffe\" spielen, den du kontrollierst und der mit \"Steckbrief\" ausgerüstet ist, während alle anderen Helden, die du kontrollierst, besiegt sind. Diese Bedingung kann nicht ignoriert oder ersetzt werden. Die Angriffe dieses Helden treffen alle Ziele, die dein Gegner kontrolliert, können aber nie mehr als 200 Schaden verursachen."
+"effect": "Du musst diesen Helden aus deiner Hand auf einen \"Andras, die menschliche Waffe\" spielen, den du kontrollierst und der mit \"Steckbrief\" ausgerüstet ist, während alle anderen Helden, die du kontrollierst, besiegt sind. Diese Bedingung kann nicht ignoriert oder ersetzt werden. Die Angriffe dieses Helden treffen alle Ziele, die dein Gegner kontrolliert, können aber nie mehr als 100 Schaden verursachen."
 },
 "Demon's Gate": {
 "name": "Dämonentor",
@@ -3160,6 +3160,10 @@
 "Divine Gift of The Light": {
 "name": "Göttliche Gabe des Lichts",
 "effect": "Du kannst nur 1 \"Göttliche Gabe\"-Karte pro Spiel aktivieren.\nPlatziere diese Karte offen vor dir. Solange diese Karte im Spiel bleibt, darf der Kontrolleur eines Unterstützungsmagie-Zaubers, der die LP eines oder mehrerer Ziele nicht heilt, das erste Mal in jedem Zug, wenn ein Held einen solchen Zauber verwendet, ein beliebiges Ziel auf dem Spielfeld wählen und es um 100 LP heilen. Dies zählt als zusätzliche Aktion."
+},
+"Divine Gift of Nature": {
+"name": "Göttliche Gabe der Natur",
+"effect": "Du kannst nur 1 \"Göttliche Gabe\"-Karte pro Spiel aktivieren.\nPlatziere diese Karte offen vor dir. Solange diese Karte im Spiel bleibt, werden die aktuellen und maximalen LP jeder beschworenen Kreatur um 50 erhöht. Dies zählt als zusätzliche Aktion."
 },
 "Divine Gift of Time": {
 "name": "Göttliche Gabe der Zeit",
@@ -3591,7 +3595,7 @@
 },
 "Gloomy Village": {
 "name": "Düsteres Dorf",
-"effect": "Solange dieser Gebietszauber auf dem Spielfeld bleibt, muss jeder Spieler, der am Ende seines Zuges mehr als 2 Kreaturen kontrolliert, Kreaturen wählen, die er kontrolliert, und sie auf den Ablagestapel legen, bis er 2 Kreaturen kontrolliert."
+"effect": "Solange dieser Gebietszauber auf dem Spielfeld bleibt, muss jeder Spieler, der am Ende seines Zuges mehr als 2 Kreaturen kontrolliert, Kreaturen wählen, die er kontrolliert, und sie opfern, bis er 2 Kreaturen kontrolliert."
 },
 "Gobbo, Chief of Goblin": {
 "name": "Gobbo, Häuptling der Goblins",
@@ -3791,7 +3795,7 @@
 },
 "Homecoming": {
 "name": "Heimkehr",
-"effect": "Spiele diese Karte sofort, wenn eine Kreatur das Spielfeld verlässt. Mische diese Kreatur zurück in das Deck ihres ursprünglichen Besitzers."
+"effect": "Spiele diese Karte sofort, wenn eine Kreatur das Spielfeld verlässt. Diese Kreatur wird wieder zur Hand ihres ursprünglichen Besitzers hinzugefügt."
 },
 "Homerun!": {
 "name": "Homerun!",
@@ -4263,7 +4267,7 @@
 },
 "Marianne, the Cocky Caretaker": {
 "name": "Marianne, die freche Tierpflegerin",
-"effect": "Du darfst einmal pro Zug eine Kreatur mit Level 3 oder niedriger aus deiner Hand in die freie Unterstützungszone eines Helden platzieren, den dein Gegner kontrolliert. Du darfst einmal pro Zug bis zu 3 Vergiftete Kreaturen wählen, die dein Gegner kontrolliert, und dauerhaft die Kontrolle über sie übernehmen. Platziere sie in die freien Unterstützungszonen dieses Helden."
+"effect": "Du darfst einmal pro Zug bis zu 3 Vergiftete Kreaturen wählen, die dein Gegner kontrolliert, und dauerhaft die Kontrolle über sie übernehmen. Platziere sie in die freien Unterstützungszonen dieses Helden. Solange dein Gegner keine Kreaturen kontrolliert, darf dieser Held einmal pro Zug als zusätzliche Aktion eine Kreatur beschwören, fügt ihr dabei aber 1 Giftstapel zu und negiert ihre Effekte bis zum Ende des Zuges."
 },
 "Market Crash": {
 "name": "Börsencrash",
@@ -4547,11 +4551,11 @@
 },
 "Piggyfication": {
 "name": "Verschweinerung",
-"effect": "Du kannst diesen Zauber nur spielen, solange du \"Verschweinerter Held\" auf der Hand hast. Lege diese Karte an einen beliebigen Helden mit 2 freien Unterstützungszonen an und platziere den \"Verschweinerter Held\" in eine seiner anderen freien Unterstützungszonen. Verlässt entweder diese Karte oder der \"Verschweinerter Held\" die Unterstützungszone des Helden, entferne auch die andere Karte."
+"effect": "Du kannst diesen Zauber nur spielen, solange du \"Verschweinerter Held\" auf der Hand hast. Lege diese Karte an einen beliebigen Helden mit 2 oder mehr freien Unterstützungszonen an und platziere den \"Verschweinerter Held\" in eine seiner anderen freien Unterstützungszonen. Verlässt entweder diese Karte oder der \"Verschweinerter Held\" die Unterstützungszone des Helden, entferne auch die andere Karte."
 },
 "Piggyfied Hero": {
 "name": "Verschweinerter Held",
-"effect": "Diese Kreatur kann nur durch den Effekt von \"Verschweinerung\" beschworen werden. Der zugehörige Held kann keine Aktionen ausführen, und seine Effekte und Fähigkeiten sind negiert. Dies zählt nicht als Statuseffekt. Wird diese Kreatur durch die Karte oder den Effekt ihres Kontrolleurs vom Spielfeld entfernt, füge dem zugehörigen Helden 150 Schaden zu."
+"effect": "Diese Kreatur kann nur durch den Effekt von \"Verschweinerung\" beschworen werden. Der zugehörige Held kann keine Aktionen ausführen, und seine Effekte und Fähigkeiten sind negiert. Dies zählt nicht als Statuseffekt. Dieser Held kann durch einen Effekt nicht in die Unterstützungszone eines anderen Helden bewegt werden. Wird diese Kreatur durch die Karte oder den Effekt ihres Kontrolleurs vom Spielfeld entfernt, füge dem zugehörigen Helden 150 Schaden zu."
 },
 "Pillar of Light": {
 "name": "Lichtsäule",
@@ -5019,7 +5023,7 @@
 },
 "Skulltop Castle": {
 "name": "Schädelspitzen-Burg",
-"effect": "Beide Spieler dürfen einmal pro Zug eine Karte aus dem Ablagestapel ihres Gegners wählen und sie ihrer Hand hinzufügen. Auf diese Weise hinzugefügte Karten können nicht in das Deck gemischt werden."
+"effect": "Beide Spieler dürfen einmal pro Zug eine Karte aus dem Ablagestapel ihres Gegners wählen und sie ihrer Hand hinzufügen. Auf diese Weise hinzugefügte Karten können nicht in das Deck gemischt werden und werden gelöscht, wenn sie das nächste Mal in den Ablagestapel gelegt würden."
 },
 "Sky Archeologist": {
 "name": "Himmelsarchäologe",
@@ -5204,7 +5208,7 @@
 },
 "Stubborn Getaway": {
 "name": "Hartnäckige Flucht",
-"effect": "Spiele diese Karte sofort, wenn ein Angriff oder Zauber eines Helden, den du kontrollierst und der diesen Zauber verwenden kann, negiert oder umgelenkt würde. Negiere den Effekt, der den Angriff oder Zauber negieren oder \numlenken würde."
+"effect": "Spiele diese Karte sofort, wenn ein Angriff oder Zauber eines Helden, den du kontrollierst und der diesen Zauber verwenden kann, negiert oder umgelenkt würde oder sein Schaden verringert oder negiert würde. Negiere den Effekt, der den Angriff oder Zauber negieren oder umlenken oder seinen Schaden verringern oder negieren würde."
 },
 "Styx, the Gate to the Spirit World": {
 "name": "Styx, das Tor zur Geisterwelt",
@@ -5345,7 +5349,7 @@
 },
 "Test Dummy": {
 "name": "Testpuppe",
-"effect": "Wenn der zugehörige Held von einem Angriff oder Zauber gewählt würde, darfst du diesen Angriff/Zauber einmal pro Zug stattdessen auf diese Kreatur umleiten. Schaden, den diese Kreatur erleidet, kann nicht verringert oder negiert werden. Wird diese Kreatur durch einen umgeleiteten Angriff oder Zauber besiegt, ziehe so viele Karten, wie Artefakte an alle deine Helden ausgerüstet sind."
+"effect": "Wenn der zugehörige Held von einem Angriff, Zauber oder Kreatureneffekt gewählt würde, darfst du diesen Angriff/Zauber/Effekt einmal pro Zug stattdessen auf diese Kreatur umleiten. Schaden, den diese Kreatur erleidet, kann nicht verringert oder negiert werden. Wird diese Kreatur durch umgeleiteten Schaden besiegt, ziehe so viele Karten, wie Artefakte an alle deine Helden ausgerüstet sind."
 },
 "Test Flight": {
 "name": "Testflug",
@@ -5397,7 +5401,7 @@
 },
 "The Light Brigade Marches": {
 "name": "Die Lichtbrigade marschiert",
-"effect": "Lösche bis zu 3 Karten aus deiner Hand. Füge dann dieselbe Anzahl Karten +1 aus deinem Ablagestapel deiner Hand hinzu. \nDu kannst nur 1 \"Die Lichtbrigade marschiert\" pro Zug spielen."
+"effect": "Lösche bis zu 3 Karten aus deiner Hand. Füge dann dieselbe Anzahl Karten +1 aus deinem Ablagestapel deiner Hand hinzu. Du kannst nur 1 \"Die Lichtbrigade marschiert\" pro Zug spielen. Dies zählt als zusätzliche Aktion."
 },
 "The Master's Key": {
 "name": "Der Schlüssel des Meisters",
@@ -5525,7 +5529,7 @@
 },
 "Toxic Fumes": {
 "name": "Giftige Dämpfe",
-"effect": "Wende 1 Giftstapel auf alle Kreaturen auf dem Spielfeld an. Wendest du mit diesem Effekt Gift auf mindestens 1 Kreatur an, die du kontrollierst, zählt dies als zusätzliche Aktion."
+"effect": "Füge allen Kreaturen auf dem Spielfeld 1 Giftstapel zu. Fügst du mit diesem Effekt mindestens 1 Kreatur, die du kontrollierst, Gift zu, zählt dies als zusätzliche Aktion."
 },
 "Toxic Trap": {
 "name": "Giftfalle",
@@ -5585,7 +5589,7 @@
 },
 "Trident Spirit - Hammer Absorbed": {
 "name": "Dreizack-Geist - Hammer absorbiert",
-"effect": "Du kannst diese Kreatur nur beschwören, indem du einen \"Geist des zerschmetterten Dreizacks\" und einen \"Geist des Relikthammers\" opferst, die du kontrollierst und die nicht in diesem Zug beschworen wurden. Das Beschwören dieser Kreatur zählt als zusätzliche Aktion. Du darfst einmal pro Zug einen Helden, den du kontrollierst, zu einem Aufgestiegenen Helden aus deiner Hand aufsteigen lassen und dabei dessen Aufstiegsbedingung ignorieren. Tust du das, heile die LP dieses Helden vollständig und entferne alle negativen Statuseffekte von ihm. Mit diesem Effekt darfst du einen besiegten Helden aufsteigen lassen, und wenn du das tust, wird er wiederbelebt. Du darfst diesen Effekt in dem Zug aktivieren, in dem diese Kreatur beschworen wird. Solange du diese Kreatur kontrollierst, beendet das Aufsteigen eines Helden deinen Zug nicht."
+"effect": "Du kannst diese Kreatur nur beschwören, indem du einen \"Geist des zerschmetterten Dreizacks\" und einen \"Geist des Relikthammers\" opferst, die du kontrollierst und die nicht in diesem Zug beschworen wurden. Das Beschwören dieser Kreatur zählt als zusätzliche Aktion. Du darfst einmal pro Zug einen Helden, den du kontrollierst, zu einem Aufgestiegenen Helden aus deiner Hand aufsteigen lassen und dabei dessen Aufstiegsbedingung ignorieren. Tust du das, heile die LP dieses Helden vollständig und entferne alle negativen Statuseffekte von ihm. Mit diesem Effekt darfst du einen besiegten Helden aufsteigen lassen, und wenn du das tust, wird er wiederbelebt."
 },
 "Triumphant Return": {
 "name": "Triumphale Rückkehr",
@@ -5661,7 +5665,7 @@
 },
 "Vampire on Fire": {
 "name": "Vampir in Flammen",
-"effect": "Spiele diese Karte sofort, wenn dein Gegner 1 oder mehr Karten von seiner Seite des Spielfelds seiner Hand hinzufügen würde. Lösche diese Karten stattdessen, und wenn du das tust, ziehe 1 Karte."
+"effect": "Spiele diese Karte sofort, wenn dein Gegner 1 oder mehr Karten von irgendwoher seiner Hand hinzufügen würde. Lösche diese Karten stattdessen."
 },
 "Vampiric Sword": {
 "name": "Vampirschwert",

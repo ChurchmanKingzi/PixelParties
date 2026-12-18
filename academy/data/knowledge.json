@@ -4951,6 +4951,22 @@
     }
    ]
   },
+  "georgie_10": {
+   "who": "georgie",
+   "cat": "trait",
+   "text": "Talking to a camera is easy for her: it is people's eyes that make her freeze, and the little red light does not look back.",
+   "deep": false,
+   "how": "After she has been on the Top Deck with Bex; ask her why the stream was easy and the Quad is not.",
+   "sources": []
+  },
+  "georgie_11": {
+   "who": "georgie",
+   "cat": "trait",
+   "text": "Bex Calloway spent weeks trying to get her on the Top Deck, with arguments good and bad and a great deal of pudding, and she said yes mainly to make it stop.",
+   "deep": false,
+   "how": "Be around the library or the studio in weeks two and three; Pippa keeps count.",
+   "sources": []
+  },
   "georgie_like_1": {
    "who": "georgie",
    "cat": "like",
@@ -5131,6 +5147,14 @@
     }
    ]
   },
+  "georgie_like_8": {
+   "who": "georgie",
+   "cat": "like",
+   "text": "The little red light on a camera (once she has tried it)",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
   "georgie_dislike_1": {
    "who": "georgie",
    "cat": "dislike",
@@ -5277,7 +5301,7 @@
   "georgie_secret": {
    "who": "georgie",
    "cat": "secret",
-   "text": "Georgie is a child and is written as one: she is fourteen, far from home, clever in one narrow blinding way and ordinary in every other. She is never flirted with, never sexualized, never put in revealing clothes, and the cast closes ranks around her (Pippa as self-appointed big sister, Jessica from the suite next door, who tries to brush her hair flat every morning and pins her feather straight, Lilia as distant protector, Hana as the teacher who was once this child, Ashton as an unexpectedly decent older-brother figure, Mama Odalys with biscuits). Her mother died when she was seven; her father, loving and mostly at sea, taught her the game by ship's radio telegram, one move to a message, and it became the language they share. She is not hungry to win and never plays to crush anyone: the game is the language she shares with her father, and she cannot play it worse than she sees it any more than she could speak it badly. She wins because that is simply what happens when she sits down, it often embarrasses her, and the 'sorry' is meant. Her wound is the belief that she is a card-playing machine people are kind to on account of the results. Her contradiction: she will dismantle a twenty-two-year-old without blinking and then cannot ask for the salt. Private joke: she rates the cafeteria puddings out of ten in Ember's voice.\nThe dark turn is hard on her. She is observant in the way prodigies are, and by Day 35 she has noticed from a single casual game that '{H:full} is playing like {H:he} can see my hand, but {H:he} isn't cheating — {H:he}'s just already there.' {H=pippa?She tells nobody: Pippa was the one she told things to.|She tells Pippa, who thinks she is being modest.} Once the collapses begin she has nightmares and stops going out after dark; the adults and older students arrange, without telling her, that she is never alone. The Visitor finds her interesting ('small, and very clear'), plays her casually, sometimes LOSES to her, pays its small stakes at once and is quietly proud of her. A school by-law bars students under sixteen from any stake, the Visitor knows the by-laws and obeys them as it obeys everything, and it would itself refuse — lawfully — if anyone tried to push her into an ante duel. In most runs that keeps her safe. In a Pippa run it does not (author, 9.12.2026; HOSTS.pippa.victims): she challenges it herself under the Charter, which is older than the by-laws, to get her sister back. The cast, and Rowan if he has earned her trust, still make sure she is never alone with it. Around Day 33 she may sign herself up for the Battle Team's reserve slot, with Pippa walking her to the arena. Her arc is small and important: she learns that people would keep her if she never won again, and when it counts she contributes the one thing she really has — she can read the Visitor's lines and call them, for someone else to play.",
+   "text": "Georgie is a child and is written as one: she is fourteen, far from home, clever in one narrow blinding way and ordinary in every other. She is never flirted with, never sexualized, never put in revealing clothes, and the cast closes ranks around her (Pippa as self-appointed big sister, Jessica from the suite next door, who tries to brush her hair flat every morning and pins her feather straight, Lilia as distant protector, Hana as the teacher who was once this child, Ashton as an unexpectedly decent older-brother figure, Mama Odalys with biscuits). Her mother died when she was seven; her father, loving and mostly at sea, taught her the game by ship's radio telegram, one move to a message, and it became the language they share. She is not hungry to win and never plays to crush anyone: the game is the language she shares with her father, and she cannot play it worse than she sees it any more than she could speak it badly. She wins because that is simply what happens when she sits down, it often embarrasses her, and the 'sorry' is meant. Her wound is the belief that she is a card-playing machine people are kind to on account of the results. Her contradiction: she will dismantle a twenty-two-year-old without blinking and then cannot ask for the salt. Private joke: she rates the cafeteria puddings out of ten in Ember's voice.\nThe dark turn is hard on her. She is observant in the way prodigies are, and by Day 35 she has noticed from a single casual game that '{H:full} is playing like {H:he} can see my hand, but {H:he} isn't cheating — {H:he}'s just already there.' {H=pippa?She tells nobody: Pippa was the one she told things to.|She tells Pippa, who thinks she is being modest.} Once the collapses begin she has nightmares and stops going out after dark; the adults and older students arrange, without telling her, that she is never alone. The Visitor finds her interesting ('small, and very clear'), plays her casually, sometimes LOSES to her, pays its small stakes at once and is quietly proud of her. A school by-law bars students under sixteen from any stake, the Visitor knows the by-laws and obeys them as it obeys everything, and it would itself refuse — lawfully — if anyone tried to push her into an ante duel. In most runs that keeps her safe. In a Pippa run it does not (author, 9.12.2026; HOSTS.pippa.victims): she challenges it herself under the Charter, which is older than the by-laws, to get her sister back. The cast, and Rowan if he has earned her trust, still make sure she is never alone with it. Around Day 33 she may sign herself up for the Battle Team's reserve slot, with Pippa walking her to the arena. Her arc is small and important: she learns that people would keep her if she never won again, and when it counts she contributes the one thing she really has — she can read the Visitor's lines and call them, for someone else to play.\nTHE TOP DECK (author, 16.12.2026): from week two Bex Calloway wants her on the stream and asks for weeks, starting with the worst possible word ('mascot') and working up through pudding, dragon-shaped microphone covers and better arguments. Georgie says yes in week three mainly so that it will stop, and finds on air that she can talk: it was never the voices or the numbers, it was people's eyes, and a camera has none. Calling a game into a lens, with Ember beside her and Bex not looking at her, she is fluent, exact and quietly funny. It is the first thing that is hers and not a result, and she asks, very quietly, whether she can come back.",
    "deep": true,
    "how": "",
    "sources": []
@@ -16783,7 +16807,7 @@
   "priya_secret": {
    "who": "priya",
    "cat": "secret",
-   "text": "Priya is the daughter of Colonel Dr. Meera Raman, an army doctor, and Suresh, a math teacher; she was raised on duty, timetables and the idea that you earn the thing or you do not have it. Archery at national-squad level, then the Academy on a merit place. She is the best reserve the team has had and is — Dom's spreadsheet agrees — better than Willas. She wants the seat cleanly and has formally requested a seat-challenge from Rox three times; Lilia has declined on the captain's prerogative each time. Priya thinks this is favouritism, says so to Lilia's face, and trains harder. Wound: she and Rana were inseparable in first year; Priya made the team and promoted while Rana was held back and demoted, and Priya — who believes results are justice — has no framework for a result that felt like theft. She saves Rana a chair. Rana will not sit in it. Contradiction: the fairest person on the island is living off an outcome she privately thinks was unfair, and she cannot aim her way out of it. She has never had a relationship that was not scheduled around training, and is a little alarmed to find she would like one. Private joke: she and Kenji have a standing bet on who collapses first; neither will.\nRoute: medium pace by temperament, formal about beginnings (she will ask him to train before she asks him to dinner), deeply loyal once decided, and physically more confident than her reserve suggests.\nOn Day 33 the open tryouts fill the second reserve slot; she runs the first-years through drills and is the fairest assessor there. Once the collapses begin discipline is her refuge — she organizes escorted walks and a training rota. Around Day 120 she is tempted to file a formal complaint about Willas's seat. Possible fall (no fixed day; depends on play): if Kenji is taken she is the one who finds him, and she does the fair thing — she challenges '{H}' properly, with a judge's form filled in, staking her own memories for his; if she loses, Coach Rox finds her in the morning. If she is kept from that, and Willas is taken in Lilia's place (OPEN beat, see willas), her certainty breaks another way: the man she said did not deserve the seat used it to take a duel no one else could have survived losing with dignity, and she is handed the starter's pin she wanted while he lies in the infirmary. She will not wear it until he wakes. Her one technical flaw, which a friend should name to her face: she always holds the Golden Arrow one turn too long.",
+   "text": "Priya is the daughter of Colonel Dr. Meera Raman, an army doctor, and Suresh, a math teacher; she was raised on duty, timetables and the idea that you earn the thing or you do not have it. Archery at national-squad level, then the Academy on a merit place. She is the best reserve the team has had and is — Dom's spreadsheet agrees — better than Willas. She wants the seat cleanly and has formally requested a seat-challenge from Rox three times; Lilia has declined on the captain's prerogative each time. Priya thinks this is favouritism, says so to Lilia's face, and trains harder. Wound: she and Rana were inseparable in first year; Priya made the team and promoted while Rana was held back and demoted, and Priya — who believes results are justice — has no framework for a result that felt like theft. She saves Rana a chair. Rana will not sit in it. Contradiction: the fairest person on the island is living off an outcome she privately thinks was unfair, and she cannot aim her way out of it. She has never had a relationship that was not scheduled around training, and is a little alarmed to find she would like one. Private joke: she and Kenji have a standing bet on who collapses first; neither will.\nRoute: medium pace by temperament, formal about beginnings (she will ask him to train before she asks him to dinner), deeply loyal once decided, and physically more confident than her reserve suggests.\nOn Day 33 the open tryouts fill the third reserve slot; she runs the first-years through drills and is the fairest assessor there. Once the collapses begin discipline is her refuge — she organizes escorted walks and a training rota. Around Day 120 she is tempted to file a formal complaint about Willas's seat. Possible fall (no fixed day; depends on play): if Kenji is taken she is the one who finds him, and she does the fair thing — she challenges '{H}' properly, with a judge's form filled in, staking her own memories for his; if she loses, Coach Rox finds her in the morning. If she is kept from that, and Willas is taken in Lilia's place (OPEN beat, see willas), her certainty breaks another way: the man she said did not deserve the seat used it to take a duel no one else could have survived losing with dignity, and she is handed the starter's pin she wanted while he lies in the infirmary. She will not wear it until he wakes. Her one technical flaw, which a friend should name to her face: she always holds the Golden Arrow one turn too long.",
    "deep": true,
    "how": "",
    "sources": []
@@ -16823,6 +16847,222 @@
    "text": "Plays Pew-Pew! (Arrows).",
    "deep": false,
    "how": "Deck talk (flag deck_known_priya).",
+   "sources": []
+  },
+  "joey_1": {
+   "who": "joey",
+   "cat": "trait",
+   "text": "He offers help before anyone has asked, and gets visibly restless when he is not allowed to give it.",
+   "deep": false,
+   "how": "Any scene where someone carries, fixes or struggles with something; he is already on his way over.",
+   "sources": []
+  },
+  "joey_2": {
+   "who": "joey",
+   "cat": "trait",
+   "text": "His orange backpack holds whatever somebody is about to need.",
+   "deep": false,
+   "how": "Ask for anything small (a plaster, a sleeve, a pen, a charger); he already has it.",
+   "sources": []
+  },
+  "joey_3": {
+   "who": "joey",
+   "cat": "trait",
+   "text": "He is the Battle Team's third reserve and in no hurry for a starter's seat: he would rather spend his afternoons training first-years.",
+   "deep": false,
+   "how": "Team scenes; the first-years' practice at duel_terraces.",
+   "sources": []
+  },
+  "joey_4": {
+   "who": "joey",
+   "cat": "trait",
+   "text": "He is a full-blown giant-robot anime fan (model kits on every shelf, theme songs hummed under his breath, a combining sequence for every occasion) and talks like a mecha pilot all day: launch calls, radio checks, damage reports, a new one every time.",
+   "deep": false,
+   "how": "Almost any scene with him; ask about the robot pin, or let him near Bex's anime night.",
+   "sources": []
+  },
+  "joey_5": {
+   "who": "joey",
+   "cat": "trait",
+   "text": "He has a massive savior complex: in any room he finds the person who seems to be drowning and attaches himself to them, whether they want it or not.",
+   "deep": false,
+   "how": "Watch him with Rana, Livvie, Georgie, Sammy, or Rowan himself in the first week.",
+   "sources": []
+  },
+  "joey_6": {
+   "who": "joey",
+   "cat": "trait",
+   "text": "He cannot accept help. Offered any, he turns the conversation to the other person's problem.",
+   "deep": false,
+   "how": "Offer to carry something of his, or ask how HE is.",
+   "sources": []
+  },
+  "joey_7": {
+   "who": "joey",
+   "cat": "trait",
+   "text": "His deck is built so that Johanna takes the hits meant for his other Heroes: he plays a card game the way he lives.",
+   "deep": false,
+   "how": "Duel him, or ask why Johanna.",
+   "sources": []
+  },
+  "joey_8": {
+   "who": "joey",
+   "cat": "trait",
+   "text": "He argued for Rana in the team meeting about the last reserve seat; that is why the team could not agree and the seat goes to open tryouts this year. Rana knows, and has not forgiven him.",
+   "deep": false,
+   "how": "Friend stage; or ask Rana why she glares at the nicest man on the team.",
+   "sources": []
+  },
+  "joey_9": {
+   "who": "joey",
+   "cat": "trait",
+   "text": "Nobody on Caldera Key knows that he used to be the kid everyone avoided: a mean, isolated bully, until his family moved and he tried being nice instead.",
+   "deep": false,
+   "how": "Close stage; or see him snap once at someone, and recognize the voice that comes out.",
+   "sources": []
+  },
+  "joey_like_1": {
+   "who": "joey",
+   "cat": "like",
+   "text": "Being asked for help, with anything, at any hour",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_like_2": {
+   "who": "joey",
+   "cat": "like",
+   "text": "Thank-you notes, which he keeps",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_like_3": {
+   "who": "joey",
+   "cat": "like",
+   "text": "Giant-robot anime, any decade, theme songs included",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_like_4": {
+   "who": "joey",
+   "cat": "like",
+   "text": "Building model kits late at night",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_like_5": {
+   "who": "joey",
+   "cat": "like",
+   "text": "Saturday pancakes at Mama Odalys's",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_like_6": {
+   "who": "joey",
+   "cat": "like",
+   "text": "A first-year winning their first ranked game",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_like_7": {
+   "who": "joey",
+   "cat": "like",
+   "text": "People who let him finish a rescue",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_dislike_1": {
+   "who": "joey",
+   "cat": "dislike",
+   "text": "Being helped",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_dislike_2": {
+   "who": "joey",
+   "cat": "dislike",
+   "text": "Anyone left out of a group",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_dislike_3": {
+   "who": "joey",
+   "cat": "dislike",
+   "text": "Being told he is not needed",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_dislike_4": {
+   "who": "joey",
+   "cat": "dislike",
+   "text": "People who are cruel for fun (he recognizes the voice)",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_dislike_5": {
+   "who": "joey",
+   "cat": "dislike",
+   "text": "Cynicism about heroes, or about giant robots",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_dislike_6": {
+   "who": "joey",
+   "cat": "dislike",
+   "text": "Anyone mentioning his old school",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_fear": {
+   "who": "joey",
+   "cat": "fear",
+   "text": "That the kindness is only a strategy and the old Joey is still the real one; and being the one who needs rescuing.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "joey_want": {
+   "who": "joey",
+   "cat": "want",
+   "text": "To be the one who shows up in time, every time, and for the nice one to be the real Joey.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "joey_secret": {
+   "who": "joey",
+   "cat": "secret",
+   "text": "Joey Taylor was, until he was fifteen, a genuinely nasty kid: the biggest boy in his grade in a small river town, quick with the cruel joke, the one who took things and made smaller kids cry for fun, because it was the only thing he was good at that people noticed. By fifteen it had worked so well that nobody would sit with him. He spent a year eating lunch in the band room and watching old giant-robot shows alone on a laptop: Voltes V, Gurren Lagann, anything where a pilot gets into a machine to protect people. Then his father's job moved the family across three states, into a school where nobody knew him, and Joey ran an experiment out of pure loneliness: he would be nice. Carry things. Say hi. It worked so absurdly well (people smiled at him, saved him seats, said his name) that he never stopped, and it has been escalating ever since.\nNow he is the kindest person anyone on the island knows, and the kindness is entirely real and also, underneath, a strategy he is afraid to stop running. He has to be needed: every rescue is proof that the new Joey is the real one, and every person who does not need him is a small terror. His mecha talk is the same thing turned into a joke: the pilot is who he decided to be, the machine is the armor of being nice. Johanna in his deck takes the hits meant for the others; he does not think about why he finds that so satisfying.\nHe is a genuinely good player (Ladder top 40, a reserve since his second year) and could push for a starter's seat; he does not, because a starter has no time for other people's problems. He runs the first-years' practice at the Terraces, carries the team's luggage, brings Kenji food at midnight, and keeps a shoebox of every thank-you note he has ever been given.\nThe flaw, which the people he helps feel long before he does: his rescues take away people's chance to save themselves, and he cannot tell someone drowning from someone swimming. Rana, whom he lobbied for in the reserve-seat meeting without asking her, finds him unbearable; Saoirse, who has never needed anything from him, finds him very funny, and he does not know what to do with her. Very rarely, when someone is cruel for fun (Brant baiting a first-year), the old Joey surfaces for one sentence, precise and vicious, and he is shaken for the rest of the day, because it was so easy.\nTo Rowan (the Wildcard from the Commons, late, alone, talked about) he is instantly and overwhelmingly kind in the first week, and much of it is real. After the Captain's Choice the balance shifts: the first-year he meant to look after sits beside him on the team bench, and Joey has to find out whether he can be a teammate to someone instead of a rescuer.\nIn the collapses he is the first to volunteer for every escorted walk and the last to sleep; whether that makes him the Visitor's target, or the one who finally lets somebody else carry something, is OPEN.",
+   "deep": true,
+   "how": "",
+   "sources": []
+  },
+  "joey_habit": {
+   "who": "joey",
+   "cat": "habit",
+   "text": "'I got you.'",
+   "deep": false,
+   "how": "",
+   "sources": []
+  },
+  "joey_deck": {
+   "who": "joey",
+   "cat": "deck",
+   "text": "Plays Hero Mode (Mecha Pilot Heinz).",
+   "deep": false,
+   "how": "Deck talk (flag deck_known_joey).",
    "sources": []
   },
   "octavia_1": {
@@ -17493,6 +17733,14 @@
    "how": "Miss one of her references.",
    "sources": []
   },
+  "bex_12": {
+   "who": "bex",
+   "cat": "trait",
+   "text": "From her second week she wants Georgie Santa on the Top Deck, not as a mascot but as a caster, and asks every few days, with arguments and bribes; she has never once pointed a lens at her without a yes.",
+   "deep": false,
+   "how": "Crew a Top Deck shift in week two or three, or sit in the library at Midday when Bex comes in carrying pudding.",
+   "sources": []
+  },
   "bex_like_1": {
    "who": "bex",
    "cat": "like",
@@ -17742,7 +17990,7 @@
   "bex_secret": {
    "who": "bex",
    "cat": "secret",
-   "text": "Rebecca Calloway went through nine placements in a big port city and in Wellbourne between six and seventeen. Her survival skill was intelligence in the literal sense: within a day in any new house she knew who was angry with whom, where the money was kept and when to be out. The stream is that skill with an audience — and an audience, unlike a family, cannot send you back as long as you keep being interesting. She is quick, funny, relentless, and has a hard private code: she does not break a child (Georgie is off-limits on air), does not out anyone, and keeps a bargain. Wound: she has never been kept. Contradiction: the island's biggest mouth has told no one a single true thing about herself; even 'Bex' is a broadcast name. Her mentor Vivienne Laurent taught her camera craft and is now half rival — Bex wants to be a journalist, Vivienne is an entertainer, and Bex is starting to see the difference. Ashton was two weeks of fun and a great segment; she is fond of him the way you are fond of a ridiculous dog. Private joke: she keeps a folder called 'DEAD AIR' of the things she chose not to run, and it is her proudest work.\nThe story she has sat on for a year: a first-year tip that Umbra House was not structural damage — an ex-student's name (Josie Hart), a settlement figure, a groundskeeper with keys. She dropped it when the Chancellor's office made it clear the stream's license was a privilege. She has not forgiven herself.\nPlot role: she is first with everything — on air within minutes of the bang at 02:10 on Day 27 ('Chat, did the volcano just burp?'), first with footage of the crater on Day 27, first to say 'Brant Kessler has been found unresponsive' the morning he is found, first to say on air that the collapses are not an illness. The administration leans on her after each; Marrow's people offer her a network job to shape the story. Her arc is from infrastructure to journalist: with support she runs Teobalt's log, {H=pippa?the star plate and Victoria's shoebox|Pippa's photographs} and her own Umbra file, and the stream becomes how the student body learns the truth — which can also expose '{H}' in public (see GUEST.hostChange). She flirts first and fast, on air and off; what she has no script for is someone who wants the off-mic version.",
+   "text": "Rebecca Calloway went through nine placements in a big port city and in Wellbourne between six and seventeen. Her survival skill was intelligence in the literal sense: within a day in any new house she knew who was angry with whom, where the money was kept and when to be out. The stream is that skill with an audience — and an audience, unlike a family, cannot send you back as long as you keep being interesting. She is quick, funny, relentless, and has a hard private code: she does not break a child (Georgie is off-limits on air), does not out anyone, and keeps a bargain. Wound: she has never been kept. Contradiction: the island's biggest mouth has told no one a single true thing about herself; even 'Bex' is a broadcast name. Her mentor Vivienne Laurent taught her camera craft and is now half rival — Bex wants to be a journalist, Vivienne is an entertainer, and Bex is starting to see the difference. Ashton was two weeks of fun and a great segment; she is fond of him the way you are fond of a ridiculous dog. Private joke: she keeps a folder called 'DEAD AIR' of the things she chose not to run, and it is her proudest work.\nThe story she has sat on for a year: a first-year tip that Umbra House was not structural damage — an ex-student's name (Josie Hart), a settlement figure, a groundskeeper with keys. She dropped it when the Chancellor's office made it clear the stream's license was a privilege. She has not forgiven herself.\nPlot role: she is first with everything — on air within minutes of the bang at 02:10 on Day 27 ('Chat, did the volcano just burp?'), first with footage of the crater on Day 27, first to say 'Brant Kessler has been found unresponsive' the morning he is found, first to say on air that the collapses are not an illness. The administration leans on her after each; Marrow's people offer her a network job to shape the story. Her arc is from infrastructure to journalist: with support she runs Teobalt's log, {H=pippa?the star plate and Victoria's shoebox|Pippa's photographs} and her own Umbra file, and the stream becomes how the student body learns the truth — which can also expose '{H}' in public (see GUEST.hostChange). She flirts first and fast, on air and off; what she has no script for is someone who wants the off-mic version.\nGEORGIE (author, 16.12.2026): the 'off-limits' rule was never 'no Georgie on the stream'; it is 'no Georgie on the stream unless she says yes, and nothing about her except what she says herself.' From week two Bex wants her as a caster, the best analytical voice she has ever heard, and lays siege for weeks; under the pitches she has recognized a kid far from home with nobody in the house who notices her, and she wants to give her a room where nobody looks. Vivienne wants 'the cute prodigy' as a segment; Bex refuses, and it is one of the first places she sees the difference between journalism and entertainment.",
    "deep": true,
    "how": "",
    "sources": []
@@ -115964,6 +116212,13 @@
    "text": "Her first reserve, whose seat-challenge she has declined three times.",
    "public": true
   },
+  "lilia>joey": {
+   "v": 1,
+   "from": 0,
+   "label": "teammates",
+   "text": "Her third reserve, who would carry her bag to the ferry if she let him. She doesn't.",
+   "public": true
+  },
   "willas>lilia": {
    "v": 4,
    "from": 0,
@@ -116039,6 +116294,13 @@
    "from": 0,
    "label": "friends",
    "text": "Tavi is the one proctor he has never argued with. Slipped him once, mind. Fair enough, it was a fair slip.",
+   "public": true
+  },
+  "willas>joey": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "'The golden retriever.' The only teammate who helps him carry things without being asked.",
    "public": true
   },
   "ashton>sunny": {
@@ -116433,6 +116695,13 @@
    "text": "He asks her for a game at every nationals and has never won one. She thinks he likes the dragons, and is looking forward to having him in her category next year. She has not noticed that she is his rival.",
    "public": true
   },
+  "georgie>bex": {
+   "v": 0,
+   "from": 10,
+   "label": "neutral",
+   "text": "Bex asks her to be on the stream every few days and brings pudding. Georgie says no and keeps the pudding. After the first stream (week three) they are friends: the studio is the one place where nobody looks at her.",
+   "public": true
+  },
   "livvie>inya": {
    "v": 1,
    "from": 1,
@@ -116774,6 +117043,13 @@
    "from": 8,
    "label": "friends",
    "text": "The one person awake when she is. He does not ask about last year.",
+   "public": true
+  },
+  "rana>joey": {
+   "v": 0,
+   "from": 0,
+   "label": "strained",
+   "text": "He argued for her in the reserve-seat meeting without asking her. Pity in a team jacket.",
    "public": true
   },
   "teobalt>gideon": {
@@ -117574,6 +117850,13 @@
    "text": "Thorne plays a sound game and governs by impression. Dom has the numbers on both.",
    "public": true
   },
+  "dom>joey": {
+   "v": 1,
+   "from": 0,
+   "label": "teammates",
+   "text": "Runs an inefficient first-years' practice with excellent results. Dom has the numbers and is annoyed by them.",
+   "public": true
+  },
   "saoirse>lilia": {
    "v": 4,
    "from": 0,
@@ -117672,6 +117955,13 @@
    "text": "The one judge who looks at her feet, sighs, and asks if she'd like a cup of tea.",
    "public": true
   },
+  "saoirse>joey": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "Keeps trying to rescue her from things she is enjoying. She thinks he's the sweetest idiot on the team.",
+   "public": true
+  },
   "kenji>lilia": {
    "v": 1,
    "from": 0,
@@ -117749,6 +118039,13 @@
    "text": "Someone else who is up. He watches a set without talking, which is the ideal audience.",
    "public": true
   },
+  "kenji>joey": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "Floor-mate who brings food at midnight and turns his light off at three. Kenji pretends to mind.",
+   "public": true
+  },
   "priya>lilia": {
    "v": 1,
    "from": 0,
@@ -117810,6 +118107,76 @@
    "from": 6,
    "label": "friends",
    "text": "The first-year who is at the gym before her. He never talks. She approves.",
+   "public": true
+  },
+  "priya>joey": {
+   "v": 1,
+   "from": 0,
+   "label": "teammates",
+   "text": "The other reserve. He could fight for a seat and won't; she cannot respect that and cannot dislike him either.",
+   "public": true
+  },
+  "joey>lilia": {
+   "v": 1,
+   "from": 0,
+   "label": "teammates",
+   "text": "His captain. She has never once needed him, which unsettles him more than her play does.",
+   "public": true
+  },
+  "joey>willas": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "They carry things together. Willas calls him 'the golden retriever' and means it kindly.",
+   "public": true
+  },
+  "joey>dom": {
+   "v": 1,
+   "from": 0,
+   "label": "teammates",
+   "text": "Dom thinks the first-years' practice is inefficient; Joey runs it anyway, and Dom turns up to check the numbers.",
+   "public": true
+  },
+  "joey>saoirse": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "The one teammate he has never managed to help. She finds that hilarious.",
+   "public": true
+  },
+  "joey>kenji": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "Floor-mates on the third floor of Rare Hall. Joey brings him food at midnight and turns his light off at three.",
+   "public": true
+  },
+  "joey>priya": {
+   "v": 1,
+   "from": 0,
+   "label": "teammates",
+   "text": "The two reserves. She wants the seat and he does not; he cannot understand why that annoys her.",
+   "public": true
+  },
+  "joey>rana": {
+   "v": 0,
+   "from": 0,
+   "label": "strained",
+   "text": "He argued for her in the reserve-seat meeting without asking her. He still thinks he did the right thing.",
+   "public": true
+  },
+  "joey>rox": {
+   "v": 2,
+   "from": 0,
+   "label": "protégé",
+   "text": "Coach lets him run the first-years' practice and worries that he has never once said no.",
+   "public": true
+  },
+  "joey>odalys": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "He turns up at the Commons kitchen on Saturdays to flip pancakes. She lets him, and feeds him first.",
    "public": true
   },
   "octavia>lilia": {
@@ -118020,6 +118387,13 @@
    "from": 0,
    "label": "friends",
    "text": "The mail window knows everything and tells her arrivals and departures only. It drives her mad.",
+   "public": true
+  },
+  "bex>georgie": {
+   "v": 0,
+   "from": 10,
+   "label": "neutral",
+   "text": "From week two she wants her on the Top Deck as a caster and asks every few days, usually carrying pudding. She has never pointed a lens at her without a yes. After the first stream (week three) she is her mentor and the fiercest moderator in chat.",
    "public": true
   },
   "wren>inya": {
@@ -118575,6 +118949,13 @@
    "text": "Her fourth-year placement: the best pair of hands on a pool deck, and a player she cannot get to care.",
    "public": true
   },
+  "rox>joey": {
+   "v": 2,
+   "from": 0,
+   "label": "mentor",
+   "text": "Lets him run the first-years' practice; has never once heard him say no, and worries about it.",
+   "public": true
+  },
   "vivienne>jessica": {
    "v": 2,
    "from": 8,
@@ -118972,6 +119353,13 @@
    "from": 0,
    "label": "friends",
    "text": "The post girl can read her sister's handwriting, which is more than Odalys can.",
+   "public": true
+  },
+  "odalys>joey": {
+   "v": 2,
+   "from": 0,
+   "label": "friends",
+   "text": "A Rare Hall boy who flips her pancakes on Saturdays. She feeds him first, because nobody else thinks to.",
    "public": true
   },
   "dex>chuck": {
@@ -126113,6 +126501,14 @@
     "hikaru_no_go",
     "steins_gate",
     "aot"
+   ],
+   "joey": [
+    "voltes_v",
+    "gurren_lagann",
+    "evangelion",
+    "code_geass",
+    "astro_boy",
+    "mha"
    ],
    "octavia": [
     "kaguya",

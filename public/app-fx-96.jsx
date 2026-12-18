@@ -94,6 +94,8 @@
     skorpion: ['....SS.', '......S', '......S', 'C.SSSS.', 'CSSSSSs', 'C.s.s..', '.......'],
     // Geist (Styx: wiederbelebte Helden)
     geist: ['..WWW..', '.WWWWw.', 'WWoWoWw', 'WWWWWWw', 'WWWWWWw', 'WWWWWww', 'W.W.W.w'],
+    // rosa Herz (Cool Birthday Girl Monia: verbleibende Schutz-Ladungen)
+    schutz: ['.RR.RR.', 'RhRRRRR', 'RhRRRRd', 'RRRRRdd', '.RRRdd.', '..Rdd..', '...d...'],
     // klatschende Hände mit Funken (Applause Counter)
     applaus: ['Y.....Y', '.Y.H.Y.', '..HHH..', '.HHHHH.', '.HHHHh.', '..HhH..', '...h...'],
   };
@@ -121,6 +123,7 @@
       akzent: [['elem_water', { rate: 1.4, volume: 0.25, delay: 20 }]] },
     anch: { sym: 'anch', pal: { h: '#fff196', Y: '#fad54a', d: '#c68206' }, f: { d: '#8b5b04', b: '#ffd61a', h: '#fffbd2' },
       akzent: [['elem_holy', { rate: 1.4, volume: 0.25, delay: 20 }]] },
+    schutz: { sym: 'schutz', pal: { R: '#fe6794', h: '#f3bad3', d: '#ae264c' }, f: { d: '#ae264c', b: '#fe6794', h: '#f3bad3' }, modus: 'hoechstens', schwelle: 3 },
     zahn: { sym: 'zahn', pal: { W: '#fff8e8', w: '#c5b7a0' }, f: { d: '#710122', b: '#fe5154', h: '#f8b4c8' }, modus: 'hoechstens', schwelle: 3 },
     helix: { sym: 'helix', pal: { G: '#4ceb70', B: '#7ce9dc', w: '#e5fae7', X: '#ffffff' }, f: { d: '#1a4128', b: '#4bcd7c', h: '#b3f9cf' } },
     muenze: { sym: 'muenze', pal: { K: '#b62600', g: '#f7f7ad', H: '#fad54a', o: '#f29a3e', O: '#ee6428' }, f: { d: '#b62600', b: '#fad54a', h: '#f7f7ad' },
@@ -137,7 +140,7 @@
   };
   const FELDER_HELD = {
     _luckCounter: 'klee', deepseaCounters: 'tropfen', _timeCounters: 'sanduhr', _divinityCounters: 'anch', _pseudoniaAbsorbiert: 'zahn',
-    _evolutionCounters: 'helix', _investCounters: 'muenze', _preyCounters: 'skorpion', _changeCounters: 'stern',
+    _evolutionCounters: 'helix', _investCounters: 'muenze', _preyCounters: 'skorpion', _changeCounters: 'stern', _moniaLadungen: 'schutz',
   };
 
   // ── Pixelschriften ──

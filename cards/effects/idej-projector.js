@@ -73,6 +73,8 @@ function canUseProjector(gs, pi, engine) {
 
 const PILE_KEY = { hand: 'hand', deck: 'mainDeck', discard: 'discardPile' };
 
+const { ZONEN_CONFIG, zonenZiele, zonenWahl } = require('./_zonen-ziele-shared');
+
 module.exports = {
   isTargetingArtifact: true,   // keep out of creature / equipment paths
   proactivePlay: true,         // Reaction subtype — opt into proactive play
@@ -134,24 +136,24 @@ module.exports = {
 
     // ── Step 2: choose the Idej Hero to attach it to ──
     let dest = heroes[0];
+    let wunschSlot = null;
     if (heroes.length > 1) {
-      const targets = heroes.map(h => ({
-        id: `hero-${pi}-${h.heroIdx}`, type: 'hero',
-        owner: pi, heroIdx: h.heroIdx, cardName: h.name,
-      }));
+      // Held ODER freie Support Zone (Spielgestalter 18.12.2026, `_zonen-ziele-shared.js`).
+      const targets = zonenZiele(pi, heroes.map(h => ({ heroIdx: h.heroIdx, heroName: h.name, frei: freeSupportSlots(ps, h.heroIdx) })));
       const picked = await engine.promptEffectTarget(pi, targets, {
         title: CARD_NAME,
-        description: 'Choose an "Idej" Hero to attach the Idej Projection to.',
+        description: 'Choose an "Idej" Hero (leftmost free Support Zone) or a free Support Zone to attach the Idej Projection to.',
         confirmLabel: '🔮 Attach!',
         confirmClass: 'btn-success',
-        greenSelect: true,
         cancellable: canCancel,
-        maxTotal: 1,
+        ...ZONEN_CONFIG,
       });
-      if (!picked || picked.length === 0) {
+      const w = zonenWahl(targets, picked);
+      if (!w) {
         if (canCancel) return { aborted: true };
       } else {
-        dest = heroes.find(h => `hero-${pi}-${h.heroIdx}` === picked[0]) || heroes[0];
+        dest = heroes.find(h => h.heroIdx === w.heroIdx) || heroes[0];
+        wunschSlot = w.slotIdx;
       }
     }
 
@@ -168,7 +170,7 @@ module.exports = {
     }
     pileArr.splice(idx, 1);
 
-    const inst = await attachIdejCardToHero(engine, pi, dest.heroIdx, PROJECTION_NAME, { fromPile: source });
+    const inst = await attachIdejCardToHero(engine, pi, dest.heroIdx, PROJECTION_NAME, { fromPile: source, ...(wunschSlot != null ? { slot: wunschSlot } : {}) });
     if (!inst) {
       // No free slot after all — return the Projection to its pile.
       pileArr.splice(Math.min(idx, pileArr.length), 0, PROJECTION_NAME);

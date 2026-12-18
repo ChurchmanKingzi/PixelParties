@@ -181,7 +181,7 @@ module.exports = {
             id: 'all',
             label: `Everything (${allHeroes.length} Hero${allHeroes.length === 1 ? '' : 'es'} + ${allCreatures.length} Creature${allCreatures.length === 1 ? '' : 's'})`,
             description: `Deal ${AOE_DAMAGE} damage to every Hero and every other Creature on the board.`,
-            color: 'var(--warning)',
+            color: 'var(--accent4)',
           },
         ],
         cancellable: false,

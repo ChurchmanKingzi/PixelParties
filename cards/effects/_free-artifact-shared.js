@@ -214,7 +214,7 @@ async function spieleNormal(engine, pi, name, key, source) {
       engine.legeInStapel(pi, 'deck', name, { mischen: true });
     } else if (Number.isInteger(dieb) && gs.players[dieb]) {
       await gibFrei(engine, pi, key, name, { dest: 'center' });
-      engine.handZugangSync(dieb, name, { source });
+      await engine.handZugangFenster(dieb, name, { source });
       engine._tagHandCardOrigin?.(dieb, name, pi);   // kehrt später zum Besitzer zurück
     } else {
       await aufAblage(kette.negatedToDeleted ? 'deleted' : 'discard');
@@ -224,7 +224,7 @@ async function spieleNormal(engine, pi, name, key, source) {
     await gibFrei(engine, pi, key, name, { dest: 'center' });
   } else if (rr?.keepInHand === true && !engine.handZugangGesperrt(pi)) {
     await gibFrei(engine, pi, key, name, { dest: 'hand' });
-    engine.handZugangSync(pi, name, { source });
+    await engine.handZugangFenster(pi, name, { source });
   } else {
     await aufAblage(script.deleteOnUse ? 'deleted' : 'discard');
   }

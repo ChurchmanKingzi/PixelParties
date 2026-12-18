@@ -100,7 +100,8 @@ module.exports = {
     });
     engine.sync();
     await engine._delay(650);
-    const inst = engine.handZugangSync(ps, gewaehlt, { source: CARD_NAME });
+    const inst = await engine.handZugangFenster(ps, gewaehlt, { source: CARD_NAME });
+    if (!inst) { engine.sync(); return; }   // Vampire on Fire: gelöscht statt hinzugefügt
     // W72b (Al: „Doch, das betrifft etwa Philosopher's Stone"): das Potion Deck zählt als „their deck" — Control Monitors darf auf dieses Hinzufügen reagieren
     // (Fenster am Ende der Wirkung; `takeFromPile(toHand)` hat die Entnahme schon vorgemerkt, die Meldung hier ist dieselbe Karte → zählt nur einmal).
     engine.noteHandZugangAusStapel(pi, gewaehlt, { pile: 'potionDeck', source: CARD_NAME });

@@ -32,6 +32,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { canShareInto } = require('./_alice-shared');
 const { deckAusgangGesperrt } = require('./_pfad-shared');
 const {
   COSMIC_DEPTHS_CREATURES,
@@ -49,8 +50,18 @@ function findArgosFreeSlot(ps, heroIdx) {
   return -1;
 }
 
-/** CD Creatures of an exact level present in hand or deck (deduped names). */
-function cdCreaturesAtLevelInHandOrDeck(engine, pi, lvl) {
+// ★ Al 18.12.2026 (Alice-Teilung bei Effekt-Beschwörungen): mit Alice-Teilung des Beschwörers `pi` zählt auch die Zone einer GLEICHNAMIGEN Creature
+// bei Argos (Brettseite `feld`) als Platz — und zwar VOR der ersten freien (W63a; der Effekt bestimmt die Zone selbst). -1 = kein Platz für `cardName`.
+function argosPlatzFuer(engine, pi, feld, heroIdx, cardName) {
+  const zones = engine.gs.players[feld]?.supportZones?.[heroIdx] || [];
+  for (let zi = 0; zi < 3; zi++) {
+    if ((zones[zi] || []).length > 0 && canShareInto(engine, pi, heroIdx, zi, cardName, feld)) return zi;
+  }
+  return findArgosFreeSlot(engine.gs.players[feld], heroIdx);
+}
+
+/** CD Creatures of an exact level present in hand or deck (deduped names). `platzOk(name)`: nur Kreaturen, die bei Argos einen Platz haben (Alice-Teilung je Name). */
+function cdCreaturesAtLevelInHandOrDeck(engine, pi, lvl, platzOk = null) {
   const cardDB = engine._getCardDB();
   const ps = engine.gs.players[pi];
   const seen = new Set();
@@ -69,6 +80,7 @@ function cdCreaturesAtLevelInHandOrDeck(engine, pi, lvl) {
       if (!canSummonInvaderViaSource(cn, CARD_NAME)) continue;
       // 1-Invader-Limit schon bei der Auswahl, sonst geht die Karte beim Platzieren verloren.
       if (!invaderLimitAllows(engine, pi, cn)) continue;
+      if (platzOk && !platzOk(cn)) continue;
       seen.add(cn);
       out.push({ name: cn, source });
     }
@@ -81,14 +93,14 @@ function cdCreaturesAtLevelInHandOrDeck(engine, pi, lvl) {
 }
 
 /** Gallery entries of the placeable CD Creatures at an exact level: one per name AND source (hand first, then deck), each with its origin label. */
-function cdEintraegeAtLevel(engine, pi, lvl) {
+function cdEintraegeAtLevel(engine, pi, lvl, platzOk = null) {
   const ps = engine.gs.players[pi];
   const out = [];
   for (const quelle of ['hand', 'deck']) {
     if (quelle === 'deck' && deckAusgangGesperrt(engine, pi)) continue;   // Knight of Kings [B]: Quelle Deck zu
     const liste = quelle === 'hand' ? engine.handUndVorratListe(pi) : ps?.mainDeck;
     const names = new Set();
-    for (const c of cdCreaturesAtLevelInHandOrDeck(engine, pi, lvl)) names.add(c.name);
+    for (const c of cdCreaturesAtLevelInHandOrDeck(engine, pi, lvl, platzOk)) names.add(c.name);
     const gezaehlt = {};
     for (const n of (liste || [])) if (names.has(n)) gezaehlt[n] = (gezaehlt[n] || 0) + 1;
     for (const [name, count] of Object.entries(gezaehlt).sort(([x], [y]) => x.localeCompare(y))) out.push({ name, source: quelle, ...(quelle === 'deck' ? { count } : {}) });
@@ -174,10 +186,11 @@ module.exports = {
     // counter count (you can't remove more than you have).
     const have = getChangeCounters(hero);
     if (have < 1) return false;
-    if (findArgosFreeSlot(gs.players[feld], ctx.cardHeroIdx) < 0) return false;
+    // ★ Al 18.12.2026 (Alice-Teilung): ohne freie Zone zählt eine Kreatur, deren Gleichnamige schon bei Argos steht (geteilte Zone).
+    const platzOk = cn => argosPlatzFuer(engine, pi, feld, ctx.cardHeroIdx, cn) >= 0;
 
     for (let lvl = 1; lvl <= have; lvl++) {
-      if (cdCreaturesAtLevelInHandOrDeck(engine, pi, lvl).length > 0) return true;
+      if (cdCreaturesAtLevelInHandOrDeck(engine, pi, lvl, platzOk).length > 0) return true;
     }
     return false;
   },
@@ -196,13 +209,13 @@ module.exports = {
     const have = getChangeCounters(hero);
     if (have < 1) return false;
 
-    const slot = findArgosFreeSlot(gs.players[feld], heroIdx);
-    if (slot < 0) return false;
+    // ★ Al 18.12.2026 (Alice-Teilung): Platz je Kreaturname — freie Zone ODER die Zone einer gleichnamigen Creature (die zuerst).
+    const platzOk = cn => argosPlatzFuer(engine, pi, feld, heroIdx, cn) >= 0;
 
     // Step 1: which level? Show only levels with ≥1 candidate.
     const levelOptions = [];
     for (let lvl = 1; lvl <= have; lvl++) {
-      const candidates = cdCreaturesAtLevelInHandOrDeck(engine, pi, lvl);
+      const candidates = cdCreaturesAtLevelInHandOrDeck(engine, pi, lvl, platzOk);
       if (candidates.length === 0) continue;
       levelOptions.push({
         id: String(lvl),
@@ -224,7 +237,7 @@ module.exports = {
 
     // Step 2: which creature — and from where? EIN Picker für Hand UND Deck (CARD_API „Mehrere Quellen = ein Picker"): jede wählbare Kreatur je Quelle ein Eintrag mit
     // Herkunfts-Label (HAND / DECK); gleichnamige Karten in beiden Quellen sind zwei Einträge. Es gibt keine Vorfrage „Hand oder Deck?" mehr.
-    const eintraege = cdEintraegeAtLevel(engine, pi, chosenLvl);
+    const eintraege = cdEintraegeAtLevel(engine, pi, chosenLvl, platzOk);
     if (eintraege.length === 0) return false;
     // Reihenfolge der Quellen für die CPU: Cosmic Manipulation auf der Hand → erst Deck (die Reaktion feuert bei Deck-Beschwörungen), sonst Hand schonen (kein Such-Signal).
     const cmInHand = (ps.hand || []).includes('Cosmic Manipulation');
@@ -242,6 +255,8 @@ module.exports = {
     const treffer = eintraege.find(e => e.name === chosenName && (!pickCard.source || e.source === pickCard.source));
     if (!treffer) return false;
     const source = treffer.source;
+    const slot = argosPlatzFuer(engine, pi, feld, heroIdx, chosenName);   // geteilte Zone zuerst, sonst die erste freie
+    if (slot < 0) return false;
 
     // Pay the counter cost AFTER the source is locked in (so a UI
     // dismiss before this point doesn't cost counters).

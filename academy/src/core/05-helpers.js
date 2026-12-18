@@ -177,6 +177,50 @@
 //     in Octavias Rat, ein Spiel im Freshman Cup, ein nötiger Ladder-Platz; die Rep-Wahl gewinnt er, Bibel) und fängt sich mitten in der Ausrede, vor
 //     Leuten; Stufe 4 — spät verliert er etwas Echtes, gibt dem Sieger zuerst die Hand und geht dann Freddie suchen. Nie ganz
 //     geheilt: er wird nur schneller mit der Entschuldigung. Duelle nach Stufe 2/3 können s.flags.tf_lose2/tf_lose3 lesen.
+//   GEORGIE & BEX — „Maskottchen“ für die Top Deck (Autor, 16.12.2026; Bibel georgie_10–11, bex_12, Stimmen und secrets beider,
+//     Bonds ab Tag 10, plot.HOOKS h_bex_georgie_stream). NOCH NICHT AUSGESCHRIEBEN; bestehende Szenen der ersten zwei Wochen
+//     bleiben, wie sie sind. Anker, die schon live sind: Georgie mag nicht „mascot“ genannt werden (talk_georgie_day2, „Mascots
+//     don't play. They only get held up at the side.“), Bex nennt sie am Strand „off-limits“ (bex_x_protects_georgie), die
+//     Premiere an Tag 9 nennt sie unter „ones to watch“ (nur Kalender). BEX' KODEX GILT DURCHGEHEND: nie eine Kamera auf Georgie
+//     ohne ihr Ja, nie Klatsch über sie, Pippa ist im Raum, ein stummes Abbruchzeichen (Georgie legt Ember mit dem Gesicht nach unten auf den Tisch → Testbild; kein Wort,
+//     weil sie „Ember“ ständig sagt und weil sie, wenn sie erstarrt, oft gar nichts herausbringt), keine Bezahlung und keine
+//     Einsätze für eine Minderjährige (sie lässt sich in Pudding bezahlen, ihre Idee). „Off-limits“ hieß nie „nie im Stream“,
+//     sondern „nur mit Ja“; um dieses Ja geht die ganze Belagerung.
+//     (1) KENNENLERNEN, Woche 2 (Vorschlag Tag 10, Mi, ~17:00–18:15 im broadcast_studio, vor Trixies Geburtstag): Pippa bringt ihre
+//         Premiere-Fotos vorbei und Georgie mit (sie geht nach Dunkelheit nie allein). Auf dem Monitor läuft die Wiederholung
+//         „ones to watch“ mit Georgies eigener Ladder-Partie, Vivienne kommentiert flott und falsch. Georgie, das Gesicht zum
+//         Bildschirm, korrigiert leise und haargenau („She had the response in hand. That's why I waited.“) und hört nicht auf.
+//         Bex dreht sich langsam um. Sie fragt zuerst nach Embers Namen (Georgie merkt es), und dann vergeigt sie es mit dem
+//         schlechtesten möglichen Wort: „mascot“. Georgie: „Mascots don't play.“ Ab. Bex an der Tafel: „GEORGIE 1 — BEX 0“.
+//         Rowan kann dabei sein (Crew-Schicht, Pippa besuchen), muss aber nicht; ohne ihn erzählt es Pippa später („Bex has
+//         decided something. That's never good.“).
+//     (2) BELAGERUNG, Tag 11 bis etwa 21, kurze Beats verstreut (Gesprächszeilen, Mini-Szenen, Pippa zählt mit):
+//         schlecht: „chat is asking for you“ (Schuld), „you'd be famous“ (ist sie, hasst es), Ashton als Vermittler (peinlich),
+//           Tomi macht ein Buch auf den Tag des Ja auf (Bex' Buchmacher; Georgie selbst darf nicht wetten), Vivienne will „the cute
+//           prodigy“ als Segment (Bex lehnt ab: der Anfang ihres Wegs vom Entertainment zum Journalismus);
+//         Bestechung: drei Puddings in der Bibliothek zu Mittag (Georgie bewertet sie in Embers Stimme, off-mic, sagt nein, behält
+//           sie), ein drachenförmiger Mikrofonschutz vom Markt für Ember (Tag 13; „…Ember would like that.“ Trotzdem nein),
+//           Embers eigenes Namensschild, eine Karte (landet in der Kiste, Antwort bleibt nein);
+//         besser: „You'd call the plays. Nobody holds you up at the side.“ (Antwort auf ihren Maskottchen-Satz) und „You never have
+//           to look at anyone. It's you, Ember and one little red light.“ (der Same für die Entdeckung);
+//         zu weit: „your dad could hear it“ (Sendung über Schiffsfunk an die Nordrouten). Georgie: „Don't.“ Bex merkt, dass sie eine
+//           Linie überschritten hat, entschuldigt sich off-mic (die sanfte Bex) und verspricht das Abbruchzeichen (Ember mit dem Gesicht nach unten).
+//         Rowan: Bex will ihn als Fürsprecher (Crew-Schicht). Er kann drängen (Georgie −1: „You too?“), ablehnen („Ask her
+//         yourself, and take no for an answer.“; Georgie erfährt es später, +1) oder Bex das bessere Argument verraten.
+//         FRESHMAN CUP (Tag 19/20): Bex überträgt und hält jede Kamera von Georgies Gesicht fern, nur Brett-Feed. Georgie merkt es:
+//         der Wendepunkt (Bex hält ihre Abmachungen).
+//     (3) DAS JA, Woche 3 (Vorschlag Tag 21/22, Bibliothek): Pitch Nummer zwölf oder so, und Georgie sagt „Yes. Once. So you'll
+//         stop.“ Bedingungen: Ember sitzt neben ihr, Pippa im Raum, kein Studiopublikum, Bex sitzt neben ihr statt ihr gegenüber.
+//         Unter-16-Regel der Schule: Miss Thandi (grünes Buch) braucht die Erlaubnis des Vaters; sein Telegramm kommt in einem Satz
+//         (Wortlaut offen, gern in Spielsprache).
+//     (4) DER ERSTE STREAM (Vorschlag Di Tag 23, Top Deck 19:00, draußen zieht storm_1 auf): „Ember's Corner“, Georgie
+//         kommentiert mit Bex eine Partie aus dem Cup (nicht ihre eigene), am Ende Puddingnoten in Embers Stimme. Vor dem Objektiv
+//         spricht sie frei, ganze Sätze, trocken witzig; sie vergisst die Zuschauerzahl. Danach, off-mic: „It's the eyes. People's
+//         eyes. The red light doesn't look back.“ Und ganz leise, ob sie wiederkommen darf. Bex: „Every Tuesday, kid. Chair's
+//         yours. Ember's too.“ Ab da Bonds beider „friends“ (Bex „mentor“), Georgie spricht manchmal zu einem Punkt neben Rowans
+//         Schulter, als stünde dort eine Kamera.
+//     SPÄTER (offen): Nach den Zusammenbrüchen geht sie abends nicht mehr hinaus; Begleitung zum Studio. Was sie ab Tag 35 an
+//     „{H}“ bemerkt, könnte ihr auf Sendung fast herausrutschen, und Bex schaltet für sie aufs Testbild, noch bevor sie Ember umlegt. Vorher mit dem Autor abstimmen.
 //   GIDEON darf frei eingesetzt werden, solange er konsistent bleibt: sein verborgener Schwarm für Fiona zeigt sich nur darin,
 //     dass er sie nie ansieht und über ihre Bewunderer (Sammy) spottet.
 //   STRÄNGE werden konsequent fortgeführt: was eine Szene anstößt (z. B. Pippas „golden hour“ aus Truth or Dare, Pippa soll

@@ -28,6 +28,8 @@ const ATK_BONUS = 10;
 const CARD_NAME = 'Blade of the Frostbringer';
 
 module.exports = {
+  // Definitely not Andras: sein Treffer-Effekt „genau 1 Ziel" läuft je Folgetreffer (Engine `_nurEinzelTreffer`, `_second-target-shared.js › alleZieleTreffen`).
+  einzelTrefferListener: true,
 
   /**
    * „Equip this card to a Hero you control." — Seitenbindung, siehe

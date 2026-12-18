@@ -121,7 +121,7 @@ module.exports = {
       // „From outside the game": kein Stapel, kein Flug (Muster Barkeeper).
       engine._broadcastEvent('card_reveal', { cardName: PLAN });
       engine._broadcastEvent('hand_card_materialize', { cardName: PLAN, playerIdx: pi, count: 1 });
-      engine.handZugangSync(pi, PLAN, { source: CARD_NAME });
+      await engine.handZugangFenster(pi, PLAN, { source: CARD_NAME });
       engine.log('natas_plan', { player: ps.username, card: PLAN });
       engine.sync();
       await engine._delay(300);

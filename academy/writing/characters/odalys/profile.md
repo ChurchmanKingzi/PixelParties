@@ -244,6 +244,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - nathan>odalys +2 ab Tag 1 „friends“: The only person who can shut him up, usually with food.
 - teobalt>odalys +2 ab Tag 13 „friends“: Organizes repair Saturdays for her bungalows though it is not his dorm.
 - freddie>odalys +2 ab Tag 1 „friends“: Two helpings and nobody pours anything: the reason she comes down from the Tower for supper.
+- joey>odalys +2 ab Tag 0 „friends“: He turns up at the Commons kitchen on Saturdays to flip pancakes. She lets him, and feeds him first.
 - camille>odalys +2 ab Tag 0 „friends“: Soup arrives at the infirmary without being asked for.
 - odalys>willas +2 ab Tag 0 „friends“: One of her babies who made good. She taught him to make rice.
 - odalys>jessica +2 ab Tag 11 „mentor“: The fine lady who cannot boil an egg and comes back every Thursday to try. Odalys tells no one.
@@ -263,6 +264,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - odalys>tavita +2 ab Tag 0 „friends“: Her boy for four years and the only officer she lets inspect her kitchen. He washes up first.
 - odalys>keoni +2 ab Tag 0 „mentor“: Her steward on the row: mends everything, scolds nobody. She feeds him double and tells him to grow a spine.
 - odalys>cati +2 ab Tag 0 „friends“: The post girl can read her sister's handwriting, which is more than Odalys can.
+- odalys>joey +2 ab Tag 0 „friends“: A Rare Hall boy who flips her pancakes on Saturdays. She feeds him first, because nobody else thinks to.
 - abel>odalys +2 ab Tag 0 „friends“: Six years of snapper, delivered by hand, and a coffee at her counter afterwards.
 - maisie>odalys +2 ab Tag 3 „friends“: Rebuilt Mama's oldest stove from pawn-shop parts and has eaten free ever since.
 - freya>odalys +2 ab Tag 2 „friends“: Mama's kitchen is the one warm, loud, sober room she likes being in.

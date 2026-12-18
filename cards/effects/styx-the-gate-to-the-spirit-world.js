@@ -25,6 +25,7 @@
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Styx, the Gate to the Spirit World';
+const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
 const AUFSTIEG_ZIEL = 'Styx, the Opened Gate';
 const NOETIGE_WIEDERBELEBUNGEN = 3;
 
@@ -49,7 +50,7 @@ module.exports = {
     const ps = engine?.gs?.players?.[pi];
     if (!ps) return null;
     const heroIdxs = [];
-    (ps.heroes || []).forEach((h, hi) => { if (h?.name === CARD_NAME) heroIdxs.push(hi); });
+    (ps.heroes || []).forEach((h, hi) => { if (hatEffekt(h, CARD_NAME)) heroIdxs.push(hi); });
     if (heroIdxs.length === 0) return null;
     const inRotation = ['hand', 'mainDeck', 'discardPile', 'deletedPile']
       .some(k => (ps[k] || []).includes(AUFSTIEG_ZIEL));

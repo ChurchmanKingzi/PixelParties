@@ -70,7 +70,7 @@ module.exports = {
     await engine._delay(650);
 
     // ④
-    engine.handZugangSync(ps, karte, { source: CARD_NAME });
+    await engine.handZugangFenster(ps, karte, { source: CARD_NAME });
     engine._broadcastEvent('card_reveal', { cardName: karte, playerIdx: pi });
     await engine.runHooks('onCardAddedFromDiscardToHand', {
       playerIdx: pi, cardName: karte, addedCardName: karte, _skipReactionCheck: true,

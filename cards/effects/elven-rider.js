@@ -80,6 +80,7 @@
 const {
   isElvenCreature,
 } = require('./_elven-shared');
+const { canShareInto } = require('./_alice-shared');
 
 const CARD_NAME    = 'Elven Rider';
 const EXCLUDE_NAME = 'Elven Rider';
@@ -150,8 +151,10 @@ function isValidRiderTrigger(engine, deathInfo, ownerIdx) {
   // Slot must be empty RIGHT NOW. The engine clears the slot just
   // before firing this hook, so this normally passes — but another
   // reaction in the batch could conceivably have filled it.
+  // ★ Al 18.12.2026 (Alice-Teilung bei Effekt-Beschwörungen): verlässt ein Elven Rider einen Alice-Stapel aus Ridern, bleibt die Zone mit
+  // gleichnamigen Ridern belegt — sie ist trotzdem Landeplatz (W63a).
   const slot = ps.supportZones?.[deathInfo.heroIdx]?.[deathInfo.zoneSlot];
-  if (slot && slot.length > 0) return false;
+  if (slot && slot.length > 0 && !canShareInto(engine, ownerIdx, deathInfo.heroIdx, deathInfo.zoneSlot, CARD_NAME, riderSeite(deathInfo, ownerIdx))) return false;
   return true;
 }
 
@@ -291,7 +294,7 @@ async function riderAngebot(engine, pi, riderId, death) {
   // Re-verify the slot is empty (belt-and-suspenders)
   const seite = riderSeite(death, pi);   // W4: Brettseite der Zone (bei gestohlener Elven die des Besitzers)
   const slot = gs.players[seite]?.supportZones?.[death.heroIdx]?.[death.zoneSlot];
-  if (slot && slot.length > 0) {
+  if (slot && slot.length > 0 && !canShareInto(engine, pi, death.heroIdx, death.zoneSlot, CARD_NAME, seite)) {   // ★ Al 18.12.2026: geteilter Rider-Stapel (Alice) bleibt Landeplatz
     engine.log('elven_rider_fizzle', { player: ps.username, reason: 'slot_occupied' });
     await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' });   // v1360
     return;
@@ -324,7 +327,7 @@ async function riderAngebot(engine, pi, riderId, death) {
     if (res?.negated) return;   // Off Duty & co.: Karte ist schon geroutet
     if (!res) {
       // Extremely unlikely (no free slot after all). Put back.
-      engine.handZugangSync(ps, CARD_NAME, { source: CARD_NAME, ohneInstanz: true });
+      await engine.handZugangFenster(ps, CARD_NAME, { source: CARD_NAME, ohneInstanz: true });
       engine.log('elven_rider_fizzle', { player: ps.username, reason: 'place_refused' });
       await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'place_refused' });   // v1360
       return;

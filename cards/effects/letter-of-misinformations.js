@@ -179,7 +179,8 @@ module.exports = {
         const cardName = ops.hand[idx];
         if (!cardName) continue;
         engine.takeFromPileSync(ops, 'hand', idx);
-        const inst = engine.handZugangSync(ps, cardName, { source: CARD_NAME });
+        const inst = await engine.handZugangFenster(ps, cardName, { source: CARD_NAME, originalOwner: oi });
+        if (!inst) continue;   // Vampire on Fire: gelöscht statt hinzugefügt
         const newHandIdx = ps.hand.length - 1;
         const existing = engine.cardInstances.find(c =>
           c.owner === oi && c.zone === 'hand' && c.name === cardName && c.id !== inst.id,

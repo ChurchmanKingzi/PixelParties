@@ -324,14 +324,48 @@
     //    bleiben höchstens opt.sheetBudget Pixel; was am längsten nicht gebraucht wurde, wird freigegeben (LRU).
     if (!D.sheets) throw new Error('world.json has no object sheets (sheets) — build the map again: academy/tools/mapgen/build.py');
     const SH = D.sheets, PHV = ['p0', 'p1', '', 'p3', 'p4'], NBASE = D.ometaP && D.ometaP[2] ? D.ometaP[2].length : D.ometa.length;
-    const shFile = (s, v) => 'obj_' + SH[s].id + (v ? '_' + v : '') + '.png';
+    const shFile = (s, v) => (SH[s].dir ? SH[s].dir + SH[s].id : 'obj_' + SH[s].id) + (v ? '_' + v : '') + '.png';
+    // ── Tilesets je Karte (assets/map/ts/<Karte>.json und .png, gebaut von tools/mapedit/build-tilesets.js bzw. im Karten-Editor):
+    //    Statt der Gruppenblätter lädt eine Karte ihr EIGENES Blatt, nur mit ihren Sprites (und deren Begleitbildern). Es zählt Sprite für Sprite:
+    //    was im Tileset steht, kommt von dort (Zeilen der jeweiligen Fassung); alles andere – Sprites, die der Wirt zur Laufzeit ergänzt, oder
+    //    die ein Tileset nicht kennt – kommt weiter vom Gruppenblatt. Fehlt die Datei einer Karte, gilt alles wie zuvor. Zeilenformat und
+    //    Fassungen: public/academy/mapedit/tilepack.js. opt.tilesets: Adresse des Ordners (Standard base + 'ts/'), false schaltet es ab.
+    const TSDIR = opt.tilesets === false ? null : (opt.tilesets || base + 'ts/');
+    const tsOf = {};                                       // Karte -> undefined | Promise (wird geladen) | null (keins) | { id, sheet, rows, has, cache }
+    function tsInfo(id) {                                  // undefined: die Datei wird noch erfragt
+      if (!TSDIR || !D.maps[id]) return null;
+      const t = tsOf[id];
+      if (t instanceof Promise) return undefined;
+      if (t !== undefined) return t;
+      tsOf[id] = fetch(TSDIR + id + '.json').then(r => r.ok ? r.json() : null).then(j => {
+        const vs = j && j.v === 1 && j.rows ? Object.keys(j.rows) : [];
+        if (!vs.length) return (tsOf[id] = null);
+        const sn = SH.length, rows = {}, has = new Set();
+        SH.push({ id, dir: TSDIR, n: Object.keys(j.rows[vs[0]]).length, size: {} });
+        for (const v of vs) { rows[v] = {}; for (const k of Object.keys(j.rows[v])) { const r = j.rows[v][k]; r[11] = sn; rows[v][+k] = r; } }
+        for (const k of Object.keys(j.rows[vs[0]])) has.add(+k);
+        return (tsOf[id] = { id, sheet: sn, rows, has, cache: {} });
+      }, () => (tsOf[id] = null));
+      return undefined;
+    }
+    const tsHas = (T, i) => !!(T && !(T instanceof Promise) && i < NBASE && T.has.has(i));
+    // die Zeilen einer Tageszeit-Tabelle für eine Karte: die Tabelle der Gruppenblätter, darin die Zeilen des Tilesets ausgetauscht
+    function tsTable(id, L) {
+      const base = D.ometaP[L.p], T = tsOf[id];
+      if (!T || T instanceof Promise) return base;
+      const v = L.v === 'in_dusk' || L.v === 'in_night' ? '' : L.v, key = L.p + '|' + v;
+      if (T.cache[key]) return T.cache[key];
+      const rows = T.rows[v] || T.rows[''], out = base.slice();
+      if (rows) for (const k of T.has) if (rows[k]) out[k] = rows[k];
+      return (T.cache[key] = out);
+    }
     const shStore = new Map(), shBy = {};                 // Datei -> { s, v, img, p (Promise), t, px, bad };  shBy[Fassung][Blatt] = Bild
     const SH_BUDGET = opt.sheetBudget || 12e6; let shClock = 0, shPinned = [];
     function shGet(s, v) {
       const f = shFile(s, v); let e = shStore.get(f);
       if (!e) {
         e = { s, v, f, img: null, bad: false, px: 0, t: ++shClock };
-        e.p = loadImg(base + f).then(i => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => i)).then(i => {
+        e.p = loadImg((SH[s].dir ? '' : base) + f).then(i => (i.decode ? i.decode().catch(() => {}) : Promise.resolve()).then(() => i)).then(i => {
           e.img = i; e.px = i.naturalWidth * i.naturalHeight; if (shStore.get(f) === e) (shBy[v] || (shBy[v] = []))[s] = i;
         }, () => { e.bad = true; console.warn('map sheet missing: ' + f); }).then(() => e);
         shStore.set(f, e);
@@ -344,15 +378,18 @@
     function shNeed(id) {
       if (needOf[id]) return needOf[id];
       const m = D.maps[id], a = new Set(), d = new Set(); if (!m) return [[], []];
-      const add = o => { const r = D.ometa[o[0]], s = r && r[11]; if (typeof s === 'number' && SH[s]) (o[0] < NBASE ? a : d).add(s); };
+      const T = tsInfo(id); if (T === undefined) return null;           // das Tileset der Karte wird noch erfragt
+      const add = o => { if (tsHas(T, o[0])) { a.add(T.sheet); return; } const r = D.ometa[o[0]], s = r && r[11]; if (typeof s === 'number' && SH[s]) (o[0] < NBASE ? a : d).add(s); };
       for (const o of m.objs || []) add(o);
       if (m.states) for (const k of Object.keys(m.states)) for (const o of (m.states[k].drop || []).concat(m.states[k].add || [])) add(o);
       return (needOf[id] = [[...a], [...d]]);
     }
-    const shDay = i => { const s = D.ometa[i] && D.ometa[i][11]; if (typeof s !== 'number' || !SH[s]) return null; const e = shGet(s, ''); e.t = ++shClock; return e.img; };
+    // Zeile eines Sprites auf dem Nachmittagsblatt der Karte, auf der wir stehen (Tileset oder Gruppenblatt) und dieses Blatt
+    const rowDay = i => { const T = A && tsOf[A.id]; return (tsHas(T, i) && T.rows[''] && T.rows[''][i]) || D.ometa[i]; };
+    const shDay = i => { const r = rowDay(i), s = r && r[11]; if (typeof s !== 'number' || !SH[s]) return null; const e = shGet(s, ''); e.t = ++shClock; return e.img; };
     // Lebendige Karte (map-anim.js): day(i) = das Nachmittagsblatt eines Sprites, sobald es geladen ist (Masken der Flammen und des Wassers)
-    const AN = window.ppMapAnim ? window.ppMapAnim.create({ D, T, day: shDay, minutes: opt.minutes }) : null;
-    let animT = 0, roomDark = false;
+    const AN = window.ppMapAnim ? window.ppMapAnim.create({ D, T, day: shDay, row: rowDay, tables: () => curTables, minutes: opt.minutes }) : null;
+    let animT = 0, roomDark = false, curTables = [];   // curTables: die Zeilentabellen der Karte mit Tileset (für map-anim.js)
     const placeOf = {};                                    // place id -> [map id, place]
     for (const id of Object.keys(D.maps)) for (const p of D.maps[id].places) if (!placeOf[p.id]) placeOf[p.id] = [id, p];
     const ready = {};
@@ -390,12 +427,13 @@
       return (ready[id] = a);
     }
     const cameBy = {};                                    // Raum -> [Außenkarte, Zelle x, y] der Tür, durch die man ihn zuletzt betrat
-    let A = null, people = [], here, alive = true, paused = false, followers = [], trail = [], spots = [];   // spots: anklickbare Stellen (Aktionen des Ortes)
+    let A = null, people = [], here, alive = true, paused = false, locked = false, followers = [], trail = [], spots = [];   // spots: anklickbare Stellen (Aktionen des Ortes)
     const tv = (x, y) => A.terr[Math.min(A.h - 1, Math.max(0, y)) * A.w + Math.min(A.w - 1, Math.max(0, x))];
     const solidIn = (a, tx, ty) => tx < 0 || ty < 0 || tx >= a.w || ty >= a.h || a.block[ty * a.w + tx] === 1 || a.terr[ty * a.w + tx] < WATER;
     // rects: pixelgenaue Sperrflächen [x, y, w, h] in Kartenpixeln, wo eine Grafik nicht an der Kachelgrenze endet (sonst stünde
     // man eine halbe Kachel vor ihr still). Geprüft wird derselbe Fußkasten wie bei den Kacheln (x ± 3, y − 4 … y).
-    const rectHit = (a, x, y) => { const R = a.rects; if (!R || !R.length) return false; for (const r of R) if (x + 3 >= r[0] && x - 3 < r[0] + r[2] && y >= r[1] && y - 4 < r[1] + r[3]) return true; return false; };
+    const solids = {};   // Kartenkennung -> Sperrflächen, die zur Laufzeit dazukommen (Karten-Ereignisse mit Ebene „gleich“): CMAP.setSolids
+    const rectHit = (a, x, y) => { for (const R of [a.rects, solids[a.id]]) { if (!R || !R.length) continue; for (const r of R) if (x + 3 >= r[0] && x - 3 < r[0] + r[2] && y >= r[1] && y - 4 < r[1] + r[3]) return true; } return false; };
     const drumHit = (a, x, y) => { const R = a.drums; if (!R || !R.length) return false; for (const d of R) if (inDrum(d, x - 3, y) || inDrum(d, x + 3, y) || inDrum(d, x - 3, y - 4) || inDrum(d, x + 3, y - 4)) return true; return false; };
     const hitIn = (a, x, y) => rectHit(a, x, y) || drumHit(a, x, y) || solidIn(a, Math.floor((x - 3) / T), Math.floor((y - 4) / T)) || solidIn(a, Math.floor((x + 3) / T), Math.floor((y - 4) / T)) || solidIn(a, Math.floor((x - 3) / T), Math.floor(y / T)) || solidIn(a, Math.floor((x + 3) / T), Math.floor(y / T));
     const hitPerson = (x, y) => people.some(p => p.map === A.id && Math.abs(p.x - x) < 9 && Math.abs(p.y - y) < 7);
@@ -449,14 +487,16 @@
     }
     // Die Blätter einer Karte für einen Anblick anfordern: { es: Einträge, g: Bodenblatt oder Promise, ok: alles da }
     function shWant(id, L) {
-      const [a, d] = shNeed(id), es = a.map(s => shGet(s, L.v)).concat(d.map(s => shGet(s, ''))), g = sheet(L.g);
+      const nd = shNeed(id), g = sheet(L.g);
+      if (!nd) return { es: [], g, ok: false, pend: tsOf[id] };               // das Tileset wird noch erfragt: danach neu fragen
+      const [a, d] = nd, es = a.map(s => shGet(s, L.v)).concat(d.map(s => shGet(s, '')));
       for (const e of es) e.t = ++shClock;
       return { es, g, ok: !(g instanceof Promise) && es.every(e => e.img || e.bad) };
     }
-    const shWait = w => Promise.all(w.es.map(e => e.p).concat([w.g]));
+    const shWait = w => Promise.all((w.pend ? [w.pend] : []).concat(w.es.map(e => e.p), [w.g]));
     /** Sind die Blätter einer Karte (zur jetzigen Tageszeit) geladen? Fordert sie an, falls nicht. */
     const sheetsReady = id => shWant(id, lookOf(id, timeFx ? timeFx.to : phase)).ok;
-    const sheetsLoad = id => { const w = shWant(id, lookOf(id, timeFx ? timeFx.to : phase)); return w.ok ? Promise.resolve() : shWait(w).then(() => {}); };
+    const sheetsLoad = async id => { for (let k = 0; k < 4; k++) { const w = shWant(id, lookOf(id, timeFx ? timeFx.to : phase)); if (w.ok) return; await shWait(w); } };
     function shTrim() {                                    // über dem Budget: am längsten Ungebrauchtes freigeben (nie, was die Karte gerade zeigt)
       let sum = 0; for (const e of shStore.values()) sum += e.px;
       if (sum <= SH_BUDGET) return;
@@ -477,7 +517,7 @@
         shWait(w).then(() => { if (alive && A && A.id === id && phase === ph) applySheets(); });
         return;
       }
-      oVar = L.v; oCur = shBy[L.v] || (shBy[L.v] = []); oDay = shBy[''] || (shBy[''] = []); OMp = D.ometaP ? D.ometaP[L.p] : null; shownPhase = L.p; roomDark = L.dark; gCur = w.g || gCur;
+      oVar = L.v; oCur = shBy[L.v] || (shBy[L.v] = []); oDay = shBy[''] || (shBy[''] = []); OMp = D.ometaP ? tsTable(A.id, L) : null; curTables = OMp && tsOf[A.id] && !(tsOf[A.id] instanceof Promise) ? Object.values(tsOf[A.id].cache).concat([OMp]) : []; shownPhase = L.p; roomDark = L.dark; gCur = w.g || gCur;
       veil = false; shownMap = A.id; shPinned = w.es; shTrim();
       if (aheadKey !== A.id + '|' + phase) { clearTimeout(preT); preT = setTimeout(shAhead, 250); }
     }
@@ -592,7 +632,7 @@
     }
     const onKeyDown = e => {
       if (alive && camPan && (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape')) { cancelPan(); e.preventDefault(); return; }
-      if (!alive || paused || (opt.canAct && !opt.canAct())) return;
+      if (!alive || paused || locked || (opt.canAct && !opt.canAct())) return;
       const t = e.target; if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
       if (!elSay.hidden) { if (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape') { closeSay(); e.preventDefault(); } return; }
       if ((e.key === 'm' || e.key === 'M') && opt.minimap) { toggleMap(); return; }
@@ -605,7 +645,7 @@
     const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / scale, y: (e.clientY - r.top) / scale }; };
     root.addEventListener('pointerdown', e => {
       if (camPan) { cancelPan(); return; }
-      if (paused || (opt.canAct && !opt.canAct()) || e.target.closest('.cm-map,.cm-mapbtn')) return;
+      if (paused || locked || (opt.canAct && !opt.canAct()) || e.target.closest('.cm-map,.cm-mapbtn')) return;
       if (!elSay.hidden) { closeSay(); return; }
       const p = pt(e), t = targetAt(p.x + cam.x, p.y + cam.y);
       if (t && near(t)) { act(t); return; }
@@ -1064,7 +1104,7 @@
         return;
       }
       let dx = 0, dy = 0;
-      const frozen = paused || !elSay.hidden || (opt.canAct && !opt.canAct());
+      const frozen = paused || locked || !elSay.hidden || (opt.canAct && !opt.canAct());
       if (!frozen) {
         if (keys.has('arrowleft') || keys.has('a')) dx -= 1;
         if (keys.has('arrowright') || keys.has('d')) dx += 1;
@@ -1084,7 +1124,7 @@
       if (!pending || !pending.to) {
         if (mx && !hit(P.x + mx, P.y)) { P.x += mx; P.moving = true; }
         if (my && !hit(P.x, P.y + my)) { P.y += my; P.moving = true; }
-        if (!pending && A.inside && dy > 0 && P.y > A.h * T - 5 && (!opt.canEnter || opt.canEnter(A.out[0], A.id))) { const o = cameBy[A.id] && cameBy[A.id][0] === A.out[0] ? cameBy[A.id] : A.out; pending = { to: A.out[0], x: o[1] * T + 8, y: o[2] * T + 12 }; fade = 0.001; }   // hinaus durch die Tür, durch die man kam (Räume mit zwei Türen)
+        if (!pending && A.inside && A.out && dy > 0 && P.y > A.h * T - 5 && (!opt.canEnter || opt.canEnter(A.out[0], A.id))) { const o = cameBy[A.id] && cameBy[A.id][0] === A.out[0] ? cameBy[A.id] : A.out; pending = { to: A.out[0], x: o[1] * T + 8, y: o[2] * T + 12 }; fade = 0.001; }   // hinaus durch die Tür, durch die man kam (Räume mit zwei Türen)
         if (!pending && (dx || dy)) {
           const fx = P.x / T, fy = (P.y - 4) / T, cx = Math.floor(fx), cy = Math.floor(fy);
           for (const d of A.doors) if ((d[5] != null ? Math.hypot(P.x - d[5], P.y - 3 - d[6]) < 15 : (cx === d[0] && cy === d[1] && (fx - cx - 0.5) * d[3] + (fy - cy - 0.5) * d[4] > 0.1)) && dx * d[3] + dy * d[4] > 0.3 && (!opt.canEnter || opt.canEnter(d[2], A.id))) { const B = area(d[2]); cameBy[d[2]] = [A.id, d[0], d[1]]; pending = { to: d[2], x: B.spawn[0] * T, y: B.spawn[1] * T + 10 }; fade = 0.001; break; }
@@ -1272,7 +1312,8 @@
       figs.sort((a, b) => a.y - b.y);
       const drawFig = f => f.cut ? drawFigure(f.sheet, walkFrame(f.sheet, f.p.moving, f.p.step), f.p.x, f.p.y, f.p.face, f.p.dir) : f.me ? drawFigure(hero, walkFrame(hero, P.moving, P.step), P.x, P.y, P.face, P.dir) : drawFigure(f.p.sprite, f.walk ? (P.moving ? Math.floor(P.step + 1) % 2 : 0) : f.p.walk ? walkFrame(f.p.sprite, f.p.moving, f.p.step) : Math.floor(time / 600 + f.p.x) % 6 === 0 ? 1 : 0, f.p.x, f.p.y, f.p.face, f.p.dir);
       const list = [];
-      for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (!OMf(o[0])[6] && o[1] > xa && o[1] < xb) list.push(o);
+      const lowL = [], highL = [];   // Ebene eines Karten-Ereignisses (o[4]): 'b' unter allem (man läuft darüber), 'a' über allem (man läuft darunter)
+      for (let r = r0; r <= r1; r++) for (const o of A.rows[r]) if (!OMf(o[0])[6] && o[1] > xa && o[1] < xb) { if (o[4] === 'b') lowL.push(o); else if (o[4] === 'a') highL.push(o); else list.push(o); }
       let floor = 0;
       for (const f of figs) {
         const sw = figW(f.sheet), sh = figH(f.sheet);
@@ -1291,9 +1332,11 @@
         const late = f.again.filter(i => i < f.at); if (!late.length) return;
         g.save(); g.beginPath(); g.rect(f.bx - cam.x, f.by - cam.y, f.bw, f.bh); g.clip(); for (const i of late) drawObj(list[i]); g.restore();
       };
+      for (const o of lowL) drawObj(o);
       for (let i = 0; i < list.length; i++) { while (fi < figs.length && figs[fi].at <= i) place(figs[fi++]); drawObj(list[i]); }
       while (fi < figs.length) place(figs[fi++]);
       for (const f of overFigs) drawFig(f);
+      for (const o of highL) drawObj(o);
       // Rauch und Dampf von Dächern, Schloten und Spalten (map-anim.js): über den Figuren, unter dem Wetter (Regen fällt davor)
       if (AN) AN.over(g, VW, VH, cam, time, animTone(), animWindy());
       // Wetter des Gastgebers (weather.js): über allen Figuren, unter den Markierungen; ganze Kartenpixel, Palette, Raster statt Alpha
@@ -1328,18 +1371,18 @@
 
     // the whole of a room as one picture (a backdrop for the host's dialogue view); outdoor maps give their things on plain ground
     // Die Nachmittagsblätter der Karte müssen geladen sein (pictureReady(id) → Promise); sonst wirft picture().
-    const picWant = id => { const [a, d] = shNeed(id), es = a.concat(d).map(s => shGet(s, '')); for (const e of es) e.t = ++shClock; return es; };
-    const pictureReady = id => Promise.all(picWant(id).map(e => e.p)).then(() => {});
+    const picWant = id => { const nd = shNeed(id); if (!nd) return [{ p: tsOf[id], img: null, bad: false }]; const es = nd[0].concat(nd[1]).map(s => shGet(s, '')); for (const e of es) e.t = ++shClock; return es; };
+    const pictureReady = async id => { for (let k = 0; k < 4; k++) { const es = picWant(id); await Promise.all(es.map(e => e.p)); if (es.every(e => e.img || e.bad)) return; } };
     function picture(id) {
       if (!picWant(id).every(e => e.img || e.bad)) throw new Error('map sheets of ' + id + ' not loaded yet');
       const srcOf = m => typeof m[11] === 'number' ? (shBy[''] || [])[m[11]] : m[11];
-      const B = area(id), c = document.createElement('canvas'); c.width = B.w * T; c.height = B.h * T; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+      const B = area(id), TS = tsOf[id], OM = i => (tsHas(TS, i) && TS.rows[''] && TS.rows[''][i]) || D.ometa[i], c = document.createElement('canvas'); c.width = B.w * T; c.height = B.h * T; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
       x.fillStyle = B.inside ? '#0e0c16' : '#62a84a'; x.fillRect(0, 0, c.width, c.height);
       for (let y = 0; y < B.h; y++) for (let i = 0; i < B.w; i++) { const k = B.deco[y * B.w + i]; if (k) x.drawImage(ground, (k % COLS) * T, Math.floor(k / COLS) * T, T, T, i * T, y * T, T, T); }
-      const put = o => { const m = D.ometa[o[0]], im = srcOf(m); if (!im) return; x.drawImage(im, m[0], m[1], m[2], m[3], o[1] - m[8], o[2] - m[3], m[2], m[3]); if (AN && AN.has(o[0])) AN.obj(x, o, m, im, { x: 0, y: 0 }, performance.now(), 0, false); };
-      for (const o of B.objs) if (D.ometa[o[0]][6]) put(o);
-      for (const o of B.objs) { const m = D.ometa[o[0]], q = m[13], im = q && srcOf(m); if (im) x.drawImage(im, q[0], q[1], q[2], q[3], o[1] - m[8] + q[4], o[2] - m[3] + q[5], q[2], q[3]); }   // Schlagschatten (m[13]) auf den Boden
-      for (const o of B.objs.filter(o => !D.ometa[o[0]][6]).sort((a, b) => a[2] - b[2])) put(o);
+      const put = o => { const m = OM(o[0]), im = srcOf(m); if (!im) return; x.drawImage(im, m[0], m[1], m[2], m[3], o[1] - m[8], o[2] - m[3], m[2], m[3]); if (AN && AN.has(o[0])) AN.obj(x, o, m, im, { x: 0, y: 0 }, performance.now(), 0, false); };
+      for (const o of B.objs) if (OM(o[0])[6]) put(o);
+      for (const o of B.objs) { const m = OM(o[0]), q = m[13], im = q && srcOf(m); if (im) x.drawImage(im, q[0], q[1], q[2], q[3], o[1] - m[8] + q[4], o[2] - m[3] + q[5], q[2], q[3]); }   // Schlagschatten (m[13]) auf den Boden
+      for (const o of B.objs.filter(o => !OM(o[0])[6]).sort((a, b) => a[2] - b[2])) put(o);
       return c;
     }
     // ── world map with fast travel (optional) ──
@@ -1463,6 +1506,11 @@
       // registers (or replaces) a map made at runtime: same fields as a map in world.json; terr/block/deco may be typed arrays
       addMap(id, m) { D.maps[id] = m; delete ready[id]; delete needOf[id]; for (const p of m.places || []) if (!placeOf[p.id]) placeOf[p.id] = [id, p]; if (A && A.id === id) { A = area(id); applySheets(); if (AN) AN.enter(A); } },
       pause(v) { paused = !!v; if (paused) { keys.clear(); pointer = null; } },
+      // Eingabe sperren/freigeben (Karten-Editor, Befehl „Steuerung unterdrücken“): der Spieler steht still, die Figuren der Karte laufen weiter
+      lock(v) { locked = !!v; if (locked) { keys.clear(); pointer = null; } },
+      get locked() { return locked; },
+      // Sperrflächen [x, y, w, h] (Kartenpixel) einer Karte, die zur Laufzeit gelten (nicht in world.json); leer = aufheben
+      setSolids(id, rects) { if (rects && rects.length) solids[id] = rects; else delete solids[id]; },
       // Kamerafahrt über Kachelpunkte [[tx, ty], …], msPer je Strecke; endet wieder beim Spieler. Liefert ein Promise.
       // msPer: Mindestdauer je Strecke; längere Strecken fahren mit höchstens pxPerS Pixeln je Sekunde; an jedem Ort holdMs Halt.
       pan(tiles, msPer, opt) {

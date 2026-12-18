@@ -70,6 +70,7 @@ const { spyHat } = require('./cards/effects/_spy-shared');   // Spy in the Enemy
 const { heroScriptOf, eigenesHeldenSkript } = require('./cards/effects/_gained-effects-shared');   // v1286
 const { BUFF_EFFECTS, heroCanBeEquipped, hasSpellSchool, baseCardName, hasCardType } = require('./cards/effects/_hooks');
 const { biomancyTokenCounters } = require('./cards/effects/_biomancy-shared');
+const { potionCreatureCounters } = require('./cards/effects/_potion-creature-shared');
 const { containsProfanity, MESSAGE_MAX_LEN } = require('./public/profanity.js');
 // Potion-Deck-Klauseln der Helden (Chaos-Diamond, Pinta, …) — dieselbe Tabelle liest der Deckbau im Client.
 const PotionDeckClauses = require('./public/potion-deck-clauses.js');
@@ -238,7 +239,7 @@ function getCardArray() {
 function zoneAuraFuer(room, seite, inst) {
   try {
     const hero = room.gameState?.players?.[seite]?.heroes?.[inst.heroIdx];
-    if (!hero?.name || hero.hp <= 0 || hero.statuses?.negated) return null;
+    if (!hero?.name || hero.hp <= 0 || hero.statuses?.negated || room.engine?._isHeroPiggyfied?.(seite, inst.heroIdx)) return null;
     const aura = heroScriptOf(hero)?.supportAura;
     if (!aura) return null;
     const cd = room.engine.getEffectiveCardData?.(inst) || getCardDB()[inst.name];
@@ -637,13 +638,16 @@ if (process.env.PP_NET_STATS === '1') {
 const _jsonAuth = express.json({ limit: '16kb' });
 const _jsonKlein = express.json({ limit: '256kb' });
 const _jsonGross = express.json({ limit: '4mb' });
+const _jsonMapedit = express.json({ limit: '12mb' });   // Karten-Editor der Academy (mapedit-api.js; nur lokal/PP_MAPEDIT=1 schreibend)
 const JSON_GROSS = new Set(['/api/profile', '/api/profile/avatar', '/api/profile/cardback', '/api/campaign/state']);
 app.use((req, res, next) => {
   if (req.path.startsWith('/api/auth/')) return _jsonAuth(req, res, next);
+  if (req.path.startsWith('/api/mapedit/')) return _jsonMapedit(req, res, next);
   if (JSON_GROSS.has(req.path)) return _jsonGross(req, res, next);
   return _jsonKlein(req, res, next);
 });
 app.use(cookieParser());
+require('./mapedit-api')(app, express);   // Karten-Editor der Pixel Academy: Speicher-Endpunkte (Entwickler-Werkzeug)
 
 // ───────────────────────────────────────────────────────────────
 //  SICHERHEITS-HEADER (Sicherheitsaudit 25.11.)
@@ -4280,6 +4284,13 @@ const CPU_MESSAGES = {
     heroKilled: "Yum! That one, tasty! Grill, now!",
     middleHeroKilled: "GRAH! NO! NO EATING THIS ONE! THIS ONE ME!!!",
   },
+  'sample-Structure Deck Salty Wastes': { // Echo, Child of the Salt Dunes
+    greeting: "Howdy! Did you wander into here too? I'm Echo!",
+    victory: "Hehe - all in a day's work! Come back anytime!",
+    defeat: "Awww man! Lost - just like me in this hellscape!",
+    heroKilled: "Awww - I had to scavenge for *weeks* to find that one!",
+    middleHeroKilled: "Youch - hey, that hurts! Oh no, don't let salt into the wound...!",
+  },
   'sample-Structure Deck Shadows over Blackport': { // Arthor, the King of Blackport
     greeting: "You want to play a game...? Sorry, I deal in *plans*. This won't take long.",
     victory: "Quite plain. You will not be a threat to me.",
@@ -4328,6 +4339,13 @@ const CPU_MESSAGES = {
     defeat: "Shoot, guess I got careless there...",
     heroKilled: "Guess this just got a bit more risky. Just how I like it!",
     middleHeroKilled: "Busted...!",
+  },
+  'sample-Structure Deck The Hatchery': { // Rubin, the Dragoneer Champion
+    greeting: "Grmmm... Fresh food for the Hatchery!",
+    victory: "Pah! Next time, try to at least present a challenge, lesser creature!",
+    defeat: "You ... you **CHEAT**!",
+    heroKilled: "GRRR...! Fine, fresh meat for the hatchlings, that one!",
+    middleHeroKilled: "GRAAA! IMBICILE - how **dare** you touch the great leader directly?!",
   },
   'sample-Structure Deck To Attain Divinity': { // Archibald, the Archmage
     greeting: "Get ready - to witness a god!",
@@ -6177,6 +6195,7 @@ function checkPotionLock(ps, gs, pi) {
   const spieler = (gs && gs.players) || [ps];
   for (let seite = 0; seite < spieler.length; seite++) {
     for (const hero of (spieler[seite]?.heroes || [])) {
+      if (gs?._engineRef?._isHeroPiggyfied?.(seite, (spieler[seite].heroes || []).indexOf(hero))) continue;   // Piggyfied Hero: Heldeneffekt negiert (ohne Status)
       // ★ W7a (H03-heroes-16, Al): die Sperre ist ein laufender Heldenpassiv — ruht bei Negation, Frost, Betäubung (wie `_isHeroEffectSilenced`).
       // ★ Welle 13 (Al, Q124): „(even if this Hero gets defeated before then)" — ein in DIESEM Zug gefallener Held (Stempel `_potionLockDiedTurn`
       // aus dem Heldentod, nur wenn sein Effekt beim Fall wirkte) sperrt trotzdem; ein lebender prüft wie bisher.
@@ -7644,6 +7663,7 @@ function sendGameState(room, playerIdx, extra) {
         const hero = ps2.heroes[hi];
         if (!hero?.name || hero.hp <= 0) continue;
         if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated || hero.statuses?.bound) continue;
+        if (room.engine._isHeroPiggyfied(playerIdx, hi)) continue;   // Piggyfied Hero: keine Aktionen, Effekt negiert
         const heroScript = heroScriptOf(hero);
         if (!heroScript?.isBakhmHero) continue;
         const freeSlots = [];
@@ -7666,6 +7686,7 @@ function sendGameState(room, playerIdx, extra) {
         const hero = ps2?.heroes?.[hi];
         if (!hero?.name || hero.hp <= 0) continue;
         if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated || hero.statuses?.bound) continue;
+        if (room.engine._isHeroPiggyfied(playerIdx, hi)) continue;   // Piggyfied Hero
         if (ps2.summonLocked || room.engine.getSummonBlockedFor(playerIdx, inst.name)) continue;   // Z6 (A08-29)
         // Check abilities
         const cardData = getCardDB()[inst.name];
@@ -9532,6 +9553,9 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     // Karten, die per `safePlaceInSupport` direkt ausruesten, dieselbe
     // Regel lesen statt sie nachzubauen (und dabei Teile zu vergessen).
     if (!heroCanBeEquipped(hero)) return false;
+    // ★ 18.12.2026 (Tri Ad: „Equips … sollten dort gar nicht erst platzierbar sein"): gesperrte Support Zones (`supportZonesLocked`) nehmen kein
+    // Equip an — VOR Hand-Abzug und Gold, sonst zahlte man und die Karte sprang erst danach per `_enforceSupportZoneLock` zurueck.
+    if (room.engine.isSupportZoneLocked(placementOwner, heroIdx, { source: 'equip', cardName, via: 'equip' })) return false;
     // Als Vorgabe 29.9.: gebundene Ausruestung („a Hero you control") nicht an
     // einen eigenen Helden, den gerade der Gegner kontrolliert.
     if (!_isFreeSideEquip && !_isKontrollEquip && placementOwner === pi
@@ -11577,6 +11601,15 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
         }
         await room.engine.advanceToPhase(pi, 4);
       }
+      // ★ Zug-Ende-Reiter eines Kreatur-Effekts (Trident Spirit - Hammer Absorbed: „Ascending … ends your turn" ist Grundmechanik des Aufstiegs, `'baseMechanic'`).
+      // Wie in den anderen Aktivierungswegen (Hero-Effekt, Ability, Spell) NACH der Aufloesung einloesen — innerhalb des Effekts kaeme `advanceToPhase` an der Aufloesungstiefe nicht vorbei.
+      if (gs._spellEndsTurn) {
+        const _grundmechanik = gs._spellEndsTurn === 'baseMechanic';
+        delete gs._spellEndsTurn;
+        if (!gs.result && (gs.currentPhase === 2 || gs.currentPhase === 3 || gs.currentPhase === 4)) {
+          await room.engine.advanceToPhase(pi, 5, _grundmechanik ? { baseMechanic: true } : undefined);
+        }
+      }
     } else {
       delete gs._pendingCardReveal;
       delete gs._pendingPlayLog;
@@ -12615,6 +12648,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
         ps._oncePerGameUsed.add(script.oncePerGameKey || cardName);
       }
       const _tribExtra = room.engine.takeTributeSummonExtras(cardName, pi);
+      if (additionalConsumed && consumedInst) await room.engine.zusatzPlatziert(consumedInst, inst, pi);   // Marianne: Gift + Negation VOR dem eigenen „On Summon"
       await room.engine.runHooks('onPlay', { _onlyCard: inst, playedCard: inst, cardName, zone: 'support', heroIdx, zoneSlot: actualZoneSlot, _isNormalSummon: true, ..._tribExtra });
       await room.engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx, _isNormalSummon: true, ..._tribExtra });
     }
@@ -13146,6 +13180,7 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
   // ★ W78 (True Form): „Transform back" ist ein Effekt des ZAUBERS, kein Heldeneffekt — ein betäubter/negierter/gefrorener Held kann sich trotzdem zurückverwandeln.
   const trueFormRevert = room.engine.trueFormRevertInfo(pi, heroOwner, heroIdx);
   const heldStumm = !!((hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated
+    || room.engine._isHeroPiggyfied(heroOwner, heroIdx)   // Piggyfied Hero: Heldeneffekt negiert (ohne Status)
     || (hero.statuses?.frozen && !room.engine._isChillyDogActiveFor(pi)));
   if (heldStumm && !trueFormRevert) return false;
   if (charmedOwner != null && hero.charmedBy !== pi && hero.controlledBy !== pi) return false;
@@ -13275,7 +13310,7 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
         options: availableEffects.map((e, i) => ({
           id: `effect-${i}`, label: e.name,
           description: e.script.heroEffect || '',
-          color: e.inst?.zone === 'support' ? 'var(--warning)' : 'var(--accent)',
+          color: e.inst?.zone === 'support' ? 'var(--accent4)' : 'var(--accent)',
         })),
         cancellable: true,
         // Each option is a different Hero Effect — distinct effects.
@@ -14234,6 +14269,7 @@ async function doPlaySurprise(room, pi, { cardName, handIndex, heroIdx, bakhmSlo
   // Support Zones instead of the Surprise Zone.
   if (bakhmSlot != null && bakhmSlot >= 0) {
     if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated || hero.statuses?.bound) return false;
+    if (room.engine._isHeroPiggyfied(pi, heroIdx)) return false;   // Piggyfied Hero
     const heroScript = heroScriptOf(hero);
     if (!heroScript?.isBakhmHero) return false;
     if (cardData.cardType !== 'Creature') return false;
@@ -18193,6 +18229,7 @@ io.on('connection', (socket) => {
     const hero = ps.heroes[heroIdx];
     if (!hero?.name || hero.hp <= 0) return;
     if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated || hero.statuses?.bound) return;
+    if (room.engine._isHeroPiggyfied(pi, heroIdx)) return;   // Piggyfied Hero
     // Z6 (A08-29): Beschwoerungssperren wie beim Ausspielen aus der Hand (`doPlayCreature`): summonLocked, Teil-Sperre, Grinning Cat.
     if (ps.summonLocked || room.engine.getSummonBlockedFor(pi, cardName)) return;
     // ★ Spielgestalter 14.12.2026 (Duigno: „keine additionals durchs Netz"): die Beschwörung ist eine Zusatzaktion — unter Duignos Sperre bzw. Mission ohne Ladung nicht
@@ -19809,6 +19846,8 @@ io.on('connection', (socket) => {
             if (cs._dkSilenced) inst.counters._dkSilenced = 1;
             // Spy in the Enemy's Camp: Spionage-Marke (Bitmaske der Sitze, die die Kreatur in ihrem Zug benutzen dürfen) — dieselbe Zahl wie im Spiel.
             // `true` (Puzzle-Editor-Schalter „Spying"): das Bit der ANDEREN Seite; eine Zahl gilt als fertige Bitmaske.
+            // Undead Guardian Angel: „per Necromancy beschworen" (Puzzle-Editor-Schalter) — dieselbe Marke wie im Spiel (`necromancy.js`); sie trägt das untote Bonus-Leben.
+            if (inst.name === 'Undead Guardian Angel' && cs._summonedByNecromancy) inst.counters._summonedByNecromancy = true;
             if (cs._spyMask === true) inst.counters._spyMask = 1 << (pi === 0 ? 1 : 0);
             else if (Number.isInteger(cs._spyMask) && cs._spyMask > 0) inst.counters._spyMask = cs._spyMask;
             if (cs.poisoned) { inst.counters.poisoned = 1; inst.counters.poisonStacks = cs.poisoned.stacks || 1; }
@@ -19868,6 +19907,8 @@ io.on('connection', (socket) => {
             // the in-game behavior (Creature/Token with HP, once-per-turn
             // damage effect) is identical whether the token was created
             // during play or authored into a puzzle.
+            // Sparrow, the Buffoon of the Treasure Cave: eine Potion als Creature (50 HP, Effekt = Trank-Effekt) — `_potion-creature-shared.js`.
+            if (cs.potionKreatur) Object.assign(inst.counters, potionCreatureCounters(cardsByName[inst.name], inst.name));
             if (cs.biomancyLevel) {
               // Seit 16.8. ueber `_biomancy-shared.js` — dieselbe Stelle,
               // aus der `biomancy.js` und Kyli ihre Tokens bauen. Die

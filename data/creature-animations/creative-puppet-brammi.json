@@ -1,0 +1,22 @@
+{
+  "creature": "Creative Puppet Brammi",
+  "sheet": "creative-puppet-brammi.png",
+  "frameWidth": 34,
+  "frameHeight": 43,
+  "frames": 48,
+  "frameMs": 80,
+  "loop": true,
+  "layout": "horizontal",
+  "padTop": 2,
+  "padLeft": 3,
+  "padRight": 3,
+  "padBottom": 2,
+  "faceX": 17.0,
+  "kern": {
+    "x": 3,
+    "y": 10,
+    "w": 28,
+    "h": 30
+  },
+  "anchorX": 17.0
+}

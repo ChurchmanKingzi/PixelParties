@@ -66,6 +66,8 @@ async function takeTopFromOpponentDeck(engine, pi, opts = {}) {
   // v1396 (Als Ruling 25.9.): keine Suche, nicht „from your deck" — aber
   // „add to hand": unter einer Hand-Sperre geht es nicht.
   if (engine.handZugangGesperrt(pi)) return null;
+  // Balloons: eine gegnerische Surprise/Ability (Infiltration …), die in das Deck des Spielers greift, trifft den SPIELER — er kann gegen sie geschützt sein.
+  if (await engine.spielerBetroffenFenster(oi)) return null;
 
   const cardName = ops.mainDeck[0];
 
@@ -80,7 +82,7 @@ async function takeTopFromOpponentDeck(engine, pi, opts = {}) {
   // v1396: Entnahme über die Stapel-Schicht (Deckkopf-Sicht, Log), Zugang
   // über die Hand-Stelle — mit Instanz und Herkunfts-Merker.
   if (!engine.takeFromPileSync(ops, 'deck', 0, { source: opts.source || null, sourceOwner: pi })) return null;
-  const inst = engine.handZugangSync(ps, cardName, { von: 'fremdesDeck', source: opts.source || null, originalOwner: oi });
+  const inst = await engine.handZugangFenster(ps, cardName, { von: 'fremdesDeck', source: opts.source || null, originalOwner: oi });
   engine.log('take_from_opp_deck', {
     player: ps.username, card: cardName, source: opts.source || null,
   });

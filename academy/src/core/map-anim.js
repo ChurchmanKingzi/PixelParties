@@ -443,8 +443,8 @@
     return cx.getImageData(0, 0, w, h).data;
   }
   // Maske am Tagblatt: [{ dx, up, r (Reihe), k (Stufe 0…3), in (Innenpixel), a1/a2 (darüber darf gezüngelt werden) }]
-  function pxMask(D, day, i, kind) {
-    const m = D.ometa[i], C = D.fxCols, map = new Map();
+  function pxMask(D, day, i, kind, row) {
+    const m = row || D.ometa[i], C = D.fxCols, map = new Map();
     const rows = kind === 'water' ? (/^(spring|i_c5_prism)/.test(D.names[i]) ? ['glass'] : ['sea', 'deep']) : ['lava', 'yellow'];
     rows.forEach((r, ri) => C[r].forEach((c, k) => map.set(rgbKey(c[0], c[1], c[2]), [ri, k])));
     const px = rectPixels(day, m[0], m[1], m[2], m[3]), w = m[2], h = m[3];
@@ -585,7 +585,7 @@
   // create({ D, T, minutes }) → { enter(A), obj(g, o, m, img, cam, time, tone, windy), flat(…), over(…) }
   function create(o) {
     // day: (Sprite-Nummer) => das Nachmittagsblatt dieses Sprites oder null, solange es noch lädt (oder ein Bild für alle)
-    const D = o.D, T = o.T || 16, DAY = o.day || null, dayOf = typeof DAY === 'function' ? DAY : () => DAY, minutes = o.minutes || (() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); });
+    const D = o.D, T = o.T || 16, DAY = o.day || null, rowOf = o.row || (i => D.ometa[i]), tabsNow = o.tables || (() => []), dayOf = typeof DAY === 'function' ? DAY : () => DAY, minutes = o.minutes || (() => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); });
     // Warmes Becken: die drei Kacheln spring0…2 sind drei Fassungen desselben Schimmers; die Karten legen nur die erste.
     // Als Bildfolge der Engine (wie der Wasserfall) eingetragen, steht die Wasserfläche unter dem Dampf nicht mehr still.
     { const q = D.decoIdx || {}, a = q.spring0; if (a != null && q.spring1 === a + 1 && q.spring2 === a + 2 && D.anim && !D.anim[a]) D.anim[a] = 3; }
@@ -607,7 +607,7 @@
     const tabs = new WeakMap();
     function tableOf(m, i) {
       let t = tabs.get(m); if (t) return t;
-      t = D.ometa; if (D.ometaP) for (const P of D.ometaP) if (P && P[i] === m) { t = P; break; }
+      t = D.ometa; for (const P of tabsNow().concat(D.ometaP || [])) if (P && P[i] === m) { t = P; break; }
       tabs.set(m, t); return t;
     }
     let cur = null;                                    // die Karte, auf der wir stehen: { over: [[x, y, Quelle, seed]], wake }
@@ -653,7 +653,7 @@
     function drawPx(g, fx, m, img, bx, by, time, seed, tone, windy) {
       let M = masks[fx.i];
       if (M === undefined) { const day = dayOf(fx.i); if (!day) return;   // das Tagblatt lädt noch: so lange steht das Ding still
-        try { M = pxMask(D, day, fx.i, fx.pk); } catch (e) { M = null; } masks[fx.i] = M; }
+        try { M = pxMask(D, day, fx.i, fx.pk, rowOf(fx.i)); } catch (e) { M = null; } masks[fx.i] = M; }
       if (!M) return;
       if (fx.pk === 'water') {
         let per = tonesOf.get(img); if (!per) tonesOf.set(img, (per = new Map()));

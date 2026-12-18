@@ -12,6 +12,10 @@ const CASTLE = 'Castle of the Light Brigade';
 const ETHAN = 'Ethan, the Prodigy';
 const raw = require('../data/cards.json');
 const karte = (n) => (raw.cards || raw).find(c => c.name === n);
+// Doppelspell Decay + Support Magic Lv2: die Datenlage kennt keinen mehr (The Light Brigade Marches ist seit 16.12.2026 Magic Arts + Support, Lv3) — Dangerous Knowledge (Decay + Support, Lv1) wird in DIESEM Prozess auf Lv2 gehoben.
+const LBM = 'Dangerous Knowledge';
+let lbmHoch = false;   // nur WÄHREND der beiden Klaus-Tests (die anderen Tests brauchen Dangerous Knowledge als gedruckte Lv1)
+const mitLBM = async (fn) => { const k = karte(LBM); const alt = k.level; k.level = 2; lbmHoch = true; try { return await fn(); } finally { k.level = alt; lbmHoch = false; } };
 
 function neu({ hand = [], deck = [], discard = [], heldA = 'Held A', heldB = 'Held B' } = {}) {
   const leer = () => [[], [], []];
@@ -23,6 +27,7 @@ function neu({ hand = [], deck = [], discard = [], heldA = 'Held A', heldB = 'He
   e.io = { to: () => ({ emit() {} }), emit() {} };
   e.sync = () => {}; e._delay = async () => {}; e._broadcastEvent = () => {};
   e.isPuzzle = true; e._cpuPlayerIdx = -1;
+  if (lbmHoch) Object.assign(e._getCardDB()[LBM], { level: 2 });   // wie oben (jede Engine liest ihre eigene Kopie)
   e._trackCard(heldA, 0, 'hero', 0); e._trackCard(heldB, 1, 'hero', 0);
   const t = { e, gs };
   // Castle liegt als Area bei Seite `seite` (senkt Support-Magic-Spells überall um 1, beide Seiten)
@@ -613,7 +618,7 @@ test('Klaus: Spell-Stufe 1 (Accusation, Decay) lässt eine Lv0-Kreatur zu; mit E
   assert.equal(await lauf({ ethan: true }), null, 'Ethan: aktuelle Stufe des Spells 0 → „Lv0 spell → nothing qualifies"');
 });
 
-test('Klaus: Castle senkt einen Decay/Support-Doppelspell (The Light Brigade Marches Lv2 → 1): Lv1-Kreatur nicht mehr wählbar; Exorcism (Lv1 → 0): gar kein Angebot', async () => {
+test('Klaus: Castle senkt einen Decay/Support-Doppelspell (Dangerous Knowledge, hier Lv2 → 1): Lv1-Kreatur nicht mehr wählbar; Exorcism (Lv1 → 0): gar kein Angebot', () => mitLBM(async () => {
   const klaus = require('../cards/effects/klaus-the-cult-leader');
   const lauf = async (spell, castle) => {
     const t = neu({ heldA: 'Klaus, the Cult Leader', hand: ['Cute Dog'] });
@@ -626,25 +631,25 @@ test('Klaus: Castle senkt einen Decay/Support-Doppelspell (The Light Brigade Mar
     await klaus.hooks.afterSpellResolved(ctx);
     return angebot;
   };
-  assert.deepEqual(await lauf('The Light Brigade Marches', false), ['Cute Dog'], 'ohne Castle: Lv1 < 2');
-  assert.equal(await lauf('The Light Brigade Marches', true), null, 'mit Castle: Lv1 < 1 gilt nicht');
+  assert.deepEqual(await lauf(LBM, false), ['Cute Dog'], 'ohne Castle: Lv1 < 2');
+  assert.equal(await lauf(LBM, true), null, 'mit Castle: Lv1 < 1 gilt nicht');
   assert.equal(await lauf('Exorcism', false), null, 'Exorcism Lv1: Lv1 < 1 gilt nicht');
   assert.equal(await lauf('Exorcism', true), null, 'Exorcism mit Castle: Lv0 — nichts qualifiziert');
-});
+}));
 
-test('Klaus: ohne Merkzettel (Fallback über effectiveCardLevel) gilt dieselbe wirksame Stufe — Lv1-Kreatur < Lv2 ohne Castle, nicht mit Castle (Spell Lv1)', async () => {
+test('Klaus: ohne Merkzettel (Fallback über effectiveCardLevel) gilt dieselbe wirksame Stufe — Lv1-Kreatur < Lv2 ohne Castle, nicht mit Castle (Spell Lv1)', () => mitLBM(async () => {
   const klaus = require('../cards/effects/klaus-the-cult-leader');
   const lauf = async (castle) => {
     const t = neu({ heldA: 'Klaus, the Cult Leader', hand: ['Cute Dog'] });   // ohne gs._gewirkteStufe
     if (castle) t.castle(1);
     let angebot = null;
     t.e.promptGeneric = async (pi, cfg) => { angebot = cfg.cards.map(c => c.name); return { cancelled: true }; };
-    await klaus.hooks.afterSpellResolved(t.ctx(heldInst(t, 'Klaus, the Cult Leader'), { casterIdx: 0, heroIdx: 0, heroOwner: 0, spellName: 'The Light Brigade Marches', spellCardData: karte('The Light Brigade Marches') }));
+    await klaus.hooks.afterSpellResolved(t.ctx(heldInst(t, 'Klaus, the Cult Leader'), { casterIdx: 0, heroIdx: 0, heroOwner: 0, spellName: LBM, spellCardData: karte(LBM) }));
     return angebot;
   };
   assert.deepEqual(await lauf(false), ['Cute Dog']);
   assert.equal(await lauf(true), null);
-});
+}));
 
 test('Tarleinn: Heilung 40 / 80 / 150 nach der AKTUELLEN Stufe des gewirkten Spells — Healing Melody (Lv2): 80, mit Castle 40, mit Ethan 40 (Merkzettel und Fallback)', async () => {
   const lauf = async ({ spell = 'Healing Melody', castle = false, ethan = false, merkzettel = true } = {}) => {

@@ -5998,5 +5998,91 @@
 "Champion, the Eye of the Storm": {
 "id": "Champion_the_Eye_of_the_Storm",
 "kind": "a"
-}
+},
+"Creepy Clown in the Box": {
+"id": "Creepy_Clown_in_the_Box",
+"kind": "a"
+},
+"Experimentation": {
+"id": "Experimentation",
+"kind": "a"
+},
+"Gloomy Village": {
+"id": "Gloomy_Village",
+"kind": "a"
+},
+"Homecoming": {
+"id": "Homecoming",
+"kind": "a"
+},
+"Inverted Levitation": {
+"id": "Inverted_Levitation",
+"kind": "a"
+},
+"Last Second Escape": {
+"id": "Last_Second_Escape",
+"kind": "a"
+},
+"Light Brigade Conference": {
+"id": "Light_Brigade_Conference",
+"kind": "a"
+},
+"Piggyfication": {
+"id": "Piggyfication",
+"kind": "a"
+},
+"Piggyfied Hero": {
+"id": "Piggyfied_Hero",
+"kind": "a"
+},
+"Ritual Chamber": {
+"id": "Ritual_Chamber",
+"kind": "a"
+},
+"Skulltop Castle": {
+"id": "Skulltop_Castle",
+"kind": "a"
+},
+"Stubborn Getaway": {
+"id": "Stubborn_Getaway",
+"kind": "a"
+},
+"The Light Brigade Marches": {
+"id": "The_Light_Brigade_Marches",
+"kind": "a"
+},
+"Vampire on Fire": {
+"id": "Vampire_on_Fire",
+"kind": "a"
+},
+"Balloons": {
+"id": "Balloons",
+"kind": "a"
+},
+"Blackport Soldier #55": {
+"id": "Blackport_Soldier_55",
+"kind": "a"
+},
+"Crying Seagulls": {
+"id": "Crying_Seagulls",
+"kind": "a"
+},
+"Cyclson": {
+"id": "Cyclson",
+"kind": "a"
+},
+  "Inverted Centaur": {"id": "InvertedCentaur","kind": "a"},
+  "Test Dummy": {"id": "TestDummy","kind": "a"},
+  "The Master's Spy": {"id": "The_Masters_Spy","kind": "a"},
+  "Undead Guardian Angel": {"id": "Undead_Guardian_Angel","kind": "a"},
+  "Trident Spirit - Hammer Absorbed": {"id": "Trident_Spirit_Hammer_Absorbed","kind": "a"},
+  "Dragsparov, the King of Dragons": {"id": "Dragsparov_the_King_of_Dragons","kind": "a"},
+  "Bad Birthday Girl Cecilia": {"id": "Bad_Birthday_Girl_Cecilia","kind": "a"},
+  "Cool Birthday Girl Monia": {"id": "Cool_Birthday_Girl_Monia","kind": "a"},
+  "Rick, the Trigger Happy Undertaker": {"id": "Rick_the_Trigger_Happy_Undertaker","kind": "a"},
+  "Marianne, the Cocky Caretaker": {"id": "Marianne_the_Cocky_Caretaker","kind": "a"},
+  "Night, the Herald of Chess": {"id": "Night_the_Herald_of_Chess","kind": "a"},
+  "Definitely not Andras, the Human Weapon": {"id": "Definitely_not_Andras_the_Human_Weapon","kind": "a"},
+  "Sparrow, the Buffoon of the Treasure Cave": {"id":"Sparrow_the_Buffoon_of_the_Treasure_Cave","kind":"a"},
+  "Divine Gift of Nature": {"id":"Divine_Gift_of_Nature","kind":"a"}
 }

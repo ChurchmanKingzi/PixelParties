@@ -357,7 +357,7 @@
   "gothic",
   "ruby",
   "amethyst",
-  "planned:chaos-diamond"
+  "sample-Structure Deck Spellbound Chaos"
  ],
  "46_fluffy_bulwark.png": [
   "Fluffy Bulwark",
@@ -374,5 +374,21 @@
   "ruby",
   "amber",
   "sample-Structure Deck End of the World"
+ ],
+ "48_cinder_brood.png": [
+  "Cinder Brood",
+  "ornate",
+  "bronze",
+  "ruby",
+  "amber",
+  "sample-Structure Deck The Hatchery"
+ ],
+ "49_salt_squall.png": [
+  "Salt Squall",
+  "double",
+  "stone",
+  "ruby",
+  null,
+  "sample-Structure Deck Salty Wastes"
  ]
 }

@@ -157,6 +157,7 @@ module.exports = {
    */
   async selfPreDefeat(engine, inst, source, amount, type, info = {}) {
     if (!inst || inst.zone !== 'support' || inst._pythiaRettet) return false;
+    if (engine.healWuerdeUmgekehrt(inst)) return false;   // die volle Heilung würde zu Schaden (Inverted Centaur, Anti Grav Trap): nichts zu ersetzen, kein Opferangebot
     const pi = inst.controller ?? inst.owner;
     const ziele = opferZiele(engine, pi, inst);
     if (ziele.length === 0) return false;          // kein anderes Ziel: die Frage entfällt
@@ -197,8 +198,12 @@ module.exports = {
       // Volle Heilung, ohne Todes-Pipeline. Die Engine-Heilung zuerst (Haken wie `afterCreatureHeal`), danach auf das Maximum nageln.
       const maxHp = maxHpVon(engine, inst);
       if (maxHp > 0) {
-        await engine.actionHealCreature({ name: CARD_NAME, owner: pi, controller: pi }, inst, maxHp);
-        if ((inst.counters.currentHp ?? maxHp) < maxHp) inst.counters.currentHp = maxHp;   // engine-direkt-ok: Selbstwirkung der Kreatur („fully heal its HP instead"); das Opfer ist das Tor
+        const geheilt = await engine.rettungsHeilung({ name: CARD_NAME, owner: pi, controller: pi }, inst, maxHp, { ohneSchaden: true });
+        if (!geheilt) {   // im Heilfenster doch umgekehrt (z. B. Anti Grav Trap): die Rettung scheitert, der tödliche Treffer landet wie sonst
+          engine.log('pythia_save_failed', { player: engine.gs.players[pi]?.username, sacrificed: opfer.cardName, reason: 'heal_reversed' });
+          return false;
+        }
+        if ((inst.counters.currentHp ?? maxHp) < maxHp) inst.counters.currentHp = maxHp;   // engine-direkt-ok: Selbstwirkung der Kreatur („fully heal its HP instead"); das Opfer ist das Tor — nur bei gesperrter Heilung, nicht bei Umkehr
       }
       delete inst.counters._dyingThisBatch;
       zeigeFlammen(engine, { kind: 'creature', inst }, 'save', 1000);

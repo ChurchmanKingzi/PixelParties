@@ -58,7 +58,8 @@ async function placeStartingSet(ctx, via) {
   const hi = ctx.cardHeroIdx;
   const ps = engine.gs.players[pi];
   const hero = ps?.heroes?.[hi];
-  if (!hero?.name || hero.name !== TRI_FECTA || hero.hp <= 0) return;
+  // Eigener Name ODER gewonnener Effekt (Night, the Herald of Chess nimmt Tri Fecta auf, ohne den Namen anzunehmen).
+  if (!hero?.name || hero.hp <= 0 || !(hero.name === TRI_FECTA || (hero.gainedEffectNames || []).includes(TRI_FECTA))) return;
   if (!ps.supportZones[hi]) ps.supportZones[hi] = [[], [], []];
   // Idempotent: bereits liegende Puppets (zweiter Hook-Pfad, Puzzle-
   // Vorplatzierung) werden nicht ueberschrieben.

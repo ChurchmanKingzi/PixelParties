@@ -66,6 +66,15 @@ function bountyMarkieren(engine, pi, owner, heroIdx) {
   return true;
 }
 
+/**
+ * Kann Spieler `pi` die 5 Gold bezahlen? Über die Engine (`canAffordGold`), nicht gegen den rohen Kontostand: Kent („spend up to
+ * 20 Gold more than you own") erlaubt die Zahlung auch bei 0–4 Gold (Befund 16.12.2026 — vorher sperrte Vena dort).
+ */
+function vermag(engine, pi) {
+  try { return typeof engine?.canAffordGold === 'function' ? !!engine.canAffordGold(pi, GOLD_COST, CARD_NAME) : (engine?.gs?.players?.[pi]?.gold || 0) >= GOLD_COST; }
+  catch { return false; }
+}
+
 /** Lebende gegnerische Helden als Zielobjekte. */
 function zieleSammeln(engine, pi) {
   const gegner = opponentOfGs(engine?.gs, pi);
@@ -194,12 +203,12 @@ module.exports = {
   canActivateHeroEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    if ((engine?.gs?.players?.[pi]?.gold || 0) < GOLD_COST || engine?.goldSpendBlocked?.(pi)) return false;   // G1 (A09-11): Goldsperre
+    if (!vermag(engine, pi) || engine?.goldSpendBlocked?.(pi)) return false;   // G1 (A09-11): Goldsperre
     return !!bountyFinden(engine, pi);
   },
 
   cpuShouldUseHeroEffect(engine, pi) {
-    if ((engine?.gs?.players?.[pi]?.gold || 0) < GOLD_COST || engine?.goldSpendBlocked?.(pi)) return false;   // G1 (A09-11): Goldsperre
+    if (!vermag(engine, pi) || engine?.goldSpendBlocked?.(pi)) return false;   // G1 (A09-11): Goldsperre
     return !!bountyFinden(engine, pi);
   },
 
@@ -299,7 +308,7 @@ module.exports = {
     const pi = ctx.cardOwner;
     const ps = gs.players[pi];
     if (!ps) return false;
-    if ((ps.gold || 0) < GOLD_COST || engine.goldSpendBlocked(pi)) return false;   // G1 (A09-11): Goldsperre
+    if (!vermag(engine, pi) || engine.goldSpendBlocked(pi)) return false;   // G1 (A09-11): Goldsperre
 
     const bounty = bountyFinden(engine, pi);
     if (!bounty) return false;
@@ -345,7 +354,7 @@ module.exports = {
     // Zwischen Anzeige und Antwort kann sich alles geaendert haben.
     const nochDa = bountyFinden(engine, pi);
     if (!nochDa || nochDa.heroIdx !== bounty.heroIdx) return false;
-    if ((ps.gold || 0) < GOLD_COST || engine.goldSpendBlocked(pi)) return false;   // G1 (A09-11): Goldsperre
+    if (!vermag(engine, pi) || engine.goldSpendBlocked(pi)) return false;   // G1 (A09-11): Goldsperre
 
     // Ueber `actionSpendGold`, nicht ueber `gold -=`: nur so feuern die
     // Ausgabe-Hooks (Debt-O-Tron, Wealth) und das Log.

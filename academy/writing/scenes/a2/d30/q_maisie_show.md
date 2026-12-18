@@ -14,10 +14,10 @@ status: neu
 # Ordinary Light IV – The Top Deck, live
 
 ## Kurzfassung
-Maisie holt Rowan zur Sendung. Auf dem Tisch ein Messingkasten: LIMITER. DO NOT BRIDGE. Vor dem Spiel legt sie den Scrap Plow für die Kamera auf; er läuft, flüssig, ruckelnd oder hölzern, je nachdem, wer gezeichnet und geprüft hat. Bex vergisst einen Satz lang zu reden: „BREAKING. It walked.“ Dann eine ganze Partie unter Last gegen Maisies Show-Deck („no credit on live telly“: Steam Dwarfs statt Debt-O-Trons); der Plow vom Testlauf steht die ganze Partie am Rand des Glases. Nach dem Spiel dreht er den Kopf zu Maisie und hebt einen Arm (Wrens neuntes Blatt). Maisie streckt die Hand aus, sie geht durchs Licht: „Not yet.“ Dann noch einmal, leiser. Sie schenkt Rowan die Sicherung als Anhänger mit Etikett und teilt Bex' vierzig Coins mit Tomi.
+Maisie holt Rowan zur Sendung. Auf dem Tisch ein Messingkasten: LIMITER. DO NOT BRIDGE. Vor dem Spiel legt sie den Scrap Plow für die Kamera auf; er läuft, flüssig, ruckelnd oder hölzern, je nachdem, wer gezeichnet und geprüft hat. Bex vergisst einen Satz lang zu reden: „BREAKING. It walked.“ Dann eine ganze Partie unter Last gegen Maisies eigenes Debt-O-Tron-Deck (Gani: „no credit on live telly“, Maisie: „it’s not credit, love. It’s a loan.“); der Plow vom Testlauf steht die ganze Partie am Rand des Glases. Nach dem Spiel dreht er den Kopf zu Maisie und hebt einen Arm (Wrens neuntes Blatt). Maisie streckt die Hand aus, sie geht durchs Licht: „Not yet.“ Dann noch einmal, leiser. Sie schenkt Rowan die Sicherung als Anhänger mit Etikett und teilt Bex' vierzig Coins mit Tomi.
 
 ## Festgelegt
-- Duell `q_maisie_show` gegen Maisies Quest-Fassung „Live Wire“ (`deckId: "maisie_show"`, `academy/data/decks/figures/maisie_show.txt`: Magenta/Layn/Alice, Steam Dwarfs, 3 Scrap Plow, 2 Damage Fees; eigene Duell-Sprüche `SHOW_LINES`), nicht die Bibel-Liste Overdraft Mk. III (CPU geht nie ins Minus, Rowan gewann 24 von 24; O-261), normale Regeln, Skills gelten, `mustWin: false`; Bex kommentiert; mit `q_maisie_merrick_air` nennt sie Merrick auf Sendung.
+- Duell `q_maisie_show` gegen Maisies eigenes Deck „Overdraft Mk. III“ (`academy_maisie`: Kent, Kazena, Vena, Debt-O-Trons; Duell-Sprüche aus `academy/data/duel-lines.json`; Spielgestalter 16.12.2026 statt der früheren Quest-Fassung „Live Wire“; CPU gegen CPU gegen Rowans Startdeck: Rowan 61,5 % in 200 Partien, Ziel 55–70 %), normale Regeln, Skills gelten, `mustWin: false`; Bex kommentiert; mit `q_maisie_merrick_air` nennt sie Merrick auf Sendung.
 - Maisie holt Rowan ab 18:10 ab; Einlass 18:30, ON AIR um sieben (die Szene wartet bis 19:00).
 - Am Sendetag steht Maisie von 14 bis 18 Uhr im Studio unter dem Tisch (O-266, Tagesplan am Hafen ist an dem Tag überschrieben); wer sie anspricht, hört einmal „Can't stop, love“ und die Zeiten (in the chair by half six, on air at seven; `q_maisie_show_prep`, Flag `q_maisie_prep_told`), danach der gewohnte Smalltalk.
 - Ganis Satz hängt an der Probenacht (Headset, „Standing by“).
@@ -37,11 +37,11 @@ Live und laut (Bex: Storm, babe, Anime), dann mitten im Lärm ein stiller Moment
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~1748 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_maisie_show` — 71-q-maisie.js:411 · ~1209 Wörter
-- `q_maisie_show_late` — 71-q-maisie.js:496 · ~98 Wörter
-- `q_maisie_after` — 71-q-maisie.js:509 · ~351 Wörter
-- `q_maisie_show_prep` — 71-q-maisie.js:555 · ~90 Wörter
+**Code-Szenen** (4, zusammen ~1752 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_maisie_show` — 71-q-maisie.js:404 · ~1213 Wörter
+- `q_maisie_show_late` — 71-q-maisie.js:489 · ~98 Wörter
+- `q_maisie_after` — 71-q-maisie.js:502 · ~351 Wörter
+- `q_maisie_show_prep` — 71-q-maisie.js:548 · ~90 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_maisie_show` → `q_maisie_show` 18:10–19:10

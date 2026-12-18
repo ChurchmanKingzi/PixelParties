@@ -569,6 +569,7 @@ test('Scan: Effekt-Zusatzaktionen (Guss/Beschwörung „as an additional Action"
   // Jeder Sofort-Guss einer Karte ist entweder eine Zusatzaktion (dann `alsZusatzaktion`/`pruefenZusatz` → Tor in `_castSpellImmediately`) oder hier begründet.
   const gussErlaubt = {
     'friedhelm-the-misled-avenger.js': 'Heldeneffekt mit Aktionskosten — der Guss ist die bezahlte Aktion selbst, keine Zusatzaktion',
+    'sparrow-the-buffoon-of-the-treasure-cave.js': 'Aufstiegs-Bonus „Play the top 3 cards of your Potion Deck, if possible" — ein Effekt ohne Aktion (kein „as an additional Action"); Wirker per `kannSofortWirken` geprüft',
   };
   const ohneFlagge = [];
   for (const f of dateien) {

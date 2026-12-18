@@ -1650,6 +1650,13 @@ function MainMenu() {
         setScreen('academy');
         return;
       }
+      // ── Karten-Editor der Pixel Academy (Entwickler-Werkzeug, public/academy/mapedit/): viermal die 3 ──
+      if (cheatBufRef.current.slice(-4) === '3333') {
+        cheatBufRef.current = '';
+        if (window.playSFX) window.playSFX('ui_click');
+        setScreen('mapeditor');
+        return;
+      }
       if (cheatBufRef.current !== '12345') return;
       cheatBufRef.current = '';
       try {

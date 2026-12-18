@@ -7,6 +7,7 @@
 // ═══════════════════════════════════════════
 
 const { STATUS_EFFECTS, getCleansableStatuses } = require('./_hooks');
+const { freieZonenZiele } = require('./_zonen-ziele-shared');
 
 function getTargetStatuses(target, engine) {
   if (target.type === 'hero') {
@@ -112,6 +113,8 @@ function getSecondTargets(gs, engine, firstTarget, removedStatuses, poisonStacks
       } else if (isImmuneToAll(t, removedStatuses, engine)) continue;
       if (brauchtPlatz && !engine.hatFreienSupportPlatz(pi, t.heroIdx)) continue;   // v1168
       targets.push(t);
+      // Held ODER freie Support Zone (Spielgestalter 18.12.2026): die Anhängsel-Karte zieht in die gewählte Zone um (`_zonen-ziele-shared.js`).
+      if (brauchtPlatz) targets.push(...freieZonenZiele(pi, t.heroIdx, [0, 1, 2].filter(si => ((gs.players[pi].supportZones?.[t.heroIdx] || [])[si] || []).length === 0)));
     }
 
     // Creatures
@@ -299,7 +302,7 @@ module.exports = {
     }
 
     // Step 4: Prompt for second target
-    const picked = await engine.promptEffectTarget(pi, secondTargets, {
+    const picked = await engine.promptEffectTarget(pi, engine.isCpuPlayer(pi) ? secondTargets.filter(t => !t._freierPlatz) : secondTargets, {   // die CPU bekommt keine Zonenziele
       maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel
       title: 'Tea — Inflict',
       description: 'Choose a target to inflict the removed status effects.',
@@ -311,8 +314,15 @@ module.exports = {
     });
 
     if (!picked || picked.length === 0) { await anhaengselFreigeben(false); return; }
-    const secondTarget = secondTargets.find(t => t.id === picked[0]);
+    let secondTarget = secondTargets.find(t => t.id === picked[0]);
     if (!secondTarget) { await anhaengselFreigeben(false); return; }
+    // Eine freie Zone gewählt: Empfänger ist der Held dieser Zone, die Karte zieht genau dorthin.
+    let wunschZone = null;
+    if (secondTarget._freierPlatz) {
+      wunschZone = secondTarget.slotIdx;
+      secondTarget = secondTargets.find(t => t.type === 'hero' && t.owner === secondTarget.owner && t.heroIdx === secondTarget.heroIdx);
+      if (!secondTarget) { await anhaengselFreigeben(false); return; }
+    }
 
     // Step 5: Apply statuses to second target (as many as possible)
     // Build lookup for captured status properties (duration, _baihuPetrify, etc.)
@@ -360,7 +370,7 @@ module.exports = {
         && secondTarget.type === 'hero'
         && inst.zone === 'support';
       const ok = umziehen
-        ? await engine.anhaengselUmziehen(inst, secondTarget.owner, secondTarget.heroIdx, { anleger: pi })
+        ? await engine.anhaengselUmziehen(inst, secondTarget.owner, secondTarget.heroIdx, { anleger: pi, ...(wunschZone != null ? { zoneSlot: wunschZone } : {}) })
         : false;
       if (!ok && inst.zone === 'support') {
         await engine.sendBoardCardToDiscard(inst, { source: { name: 'Tea' } });

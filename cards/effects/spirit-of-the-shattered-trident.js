@@ -209,8 +209,12 @@ module.exports = {
   },
 
   hooks: {
-    /** ③ Rueckholung statt Abgang. */
-    onCardLeaveZone: async (ctx) => {
+    /**
+     * ③ Rueckholung statt Abgang. ★ 16.12.2026: Das Fenster öffnet VOR dem Vorab-Flug (`engine._abgangErsatzFenster`, Hook `onAbgangErsatz`): bei „Reclaim" fliegt das Artefakt gleich
+     * vom Brett auf die Hand, sonst zur Ablage — statt erst zur Ablage zu fliegen und während der Frage wieder in seiner Zone zu stehen. `onCardLeaveZone` (unten) bleibt der Rückfall für
+     * Wege ohne Vorab-Flug und überspringt, was schon gefragt wurde.
+     */
+    onAbgangErsatz: async (ctx) => {
       const engine = ctx._engine;
       const gs = engine.gs;
       const weg = ctx.leavingCard;
@@ -260,11 +264,16 @@ module.exports = {
 
       // Ab hier laeuft es: Umleitung setzen und Gold gutschreiben.
       weg._returnToHand = true;
+      if (ctx._ersatzFenster) weg._heimkehrFlug = weg._heimkehrFlug || 'ersatz';   // Fenster vor dem Flug: kein Vorab-Flug zur Ablage, der Flug geht gleich vom Brett auf die Hand (ohne Funken)
       if (gold > 0) await engine.actionGainGold(pi, gold, CARD_NAME);
       engine.log('trident_reclaim', {
         player: ps.username, card: weg.name, gold,
       });
       engine.sync();
+    },
+    onCardLeaveZone: async (ctx) => {
+      if (ctx.leavingCard?._ersatzGefragt) return;   // das Fenster vor dem Flug hat schon gefragt
+      return module.exports.hooks.onAbgangErsatz(ctx);
     },
   },
 };

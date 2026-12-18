@@ -133,6 +133,24 @@ module.exports = {
     },
   }),
 
+  /**
+   * ★ 20.12.2026: der Effekt steht NUR im Aktivierungsmenü, wenn er etwas bewirken kann (sonst bot das Menü ihn neben einem anderen Effekt des Helden — Night, Pseudonia — als wählbar an,
+   * obwohl er nichts tat): Platz für die Ausrüstung UND mindestens ein Kandidat (Ablage + Kopie im Deck). Dieselben Prüfungen wie `onHeroEffect` unten.
+   */
+  canActivateHeroEffect(ctx) {
+    const engine = ctx._engine;
+    const gs = engine.gs;
+    const pi = ctx.cardOwner;
+    const heroIdx = ctx.cardHeroIdx;
+    if (!gs.players[pi] || heroIdx == null || heroIdx < 0) return false;
+    const seite = ctx.cardHeroOwner ?? pi;
+    const zps = gs.players[seite];
+    if (!zps) return false;
+    if (seite !== pi && !engine.darfFremdAusruesten(pi, seite, heroIdx)) return false;
+    if (freieSlots(zps, heroIdx).length === 0 && !require('./_equip-stack-shared').hatStapelPlatz(engine, seite, heroIdx)) return false;
+    return kandidaten(gs, pi, heroIdx, engine, seite).length > 0;
+  },
+
   async onHeroEffect(ctx) {
     const engine = ctx._engine;
     const gs = engine.gs;

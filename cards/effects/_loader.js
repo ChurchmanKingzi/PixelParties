@@ -406,7 +406,15 @@ function loadCardEffect(cardName) {
         // Hinweis war eine Warnzeile in der Konsole.
         || mod.blocksAbilityActivation === true
         // W79: White Sacrificial Bull ist eine reine ZUSTANDS-Karte (zaehlt auch als Hero) - nur diese Flagge, keine Hooks.
-        || mod.alsoTreatedAsHero === true;
+        || mod.alsoTreatedAsHero === true
+        // 18.12.2026 (Blackport Soldier #55): reine Brett-WÄCHTER-Karte — nur der Vertrag `guardsCreatureFromOwn` (gelesen von `engine._boardGuardsCreatureOwn`), keine Hooks.
+        || typeof mod.guardsCreatureFromOwn === 'function'
+        // 18.12.2026 (Inverted Centaur): reine Brett-Karte — nur der Vertrag `invertsOpponentHealing` (gelesen von `engine.healInverterFuer`), keine Hooks.
+        || mod.invertsOpponentHealing === true
+        // 22.12.2026 (Cool Birthday Girl Monia, Race Boat Captain): reine Engine-Baustein-Karten — die Wirkung sitzt in einem geteilten Modul, das Skript trägt nur die CPU-Antwort
+        // (`cpuResponse`) bzw. den Marker `passiveCostSetter`. Vorher verwarf der Loader sie still: die CPU-Antwort ging verloren (Monia: die CPU lehnte jedes Angebot ab).
+        || typeof mod.cpuResponse === 'function'
+        || mod.passiveCostSetter === true;
       // ★ v1100 („Ifrit"): drei weitere Vertraege einer REINEN
       // ZUSTANDS-KARTE. Ifrit hat keinen einzigen Hook — sie wirkt
       // ausschliesslich ueber Flaggen, die ANDERE Stellen lesen

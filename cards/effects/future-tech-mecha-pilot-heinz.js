@@ -37,6 +37,7 @@ const { targetsFor } = require('./_ability-cost-shared');
 const { equipZustandHooks, hasCardType, ZONES } = require('./_hooks');
 
 const CARD_NAME = 'Future Tech Mecha Pilot Heinz';
+const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
 const BASIS_NAME = 'Visionary Genius Heinz';
 const ANZAHL = 3;
 const HP_JE_ARTEFAKT = 100;
@@ -76,7 +77,7 @@ function ausgeruesteteNamen(engine, seite, heroIdx, ausser) {
 function hpAbgleich(engine, seite, heroIdx, ausser) {
   const gs = engine.gs;
   const hero = gs.players[seite]?.heroes?.[heroIdx];
-  if (!hero?.name || hero.name !== CARD_NAME || hero.hp <= 0) return 0;
+  if (!hatEffekt(hero, CARD_NAME) || hero.hp <= 0) return 0;
   const soll = HP_JE_ARTEFAKT * ausgeruesteteNamen(engine, seite, heroIdx, ausser).size;
   const ist = hero._heinzHp || 0;
   const diff = soll - ist;
@@ -230,7 +231,7 @@ module.exports = {
    */
   async zweiterEquipLauf(p) {
     const { engine, pi, hero, heroIdx, brett, inst, script } = p;
-    if (!engine || !hero || hero.name !== CARD_NAME || hero.hp <= 0 || hero.statuses?.negated) return false;
+    if (!engine || !hatEffekt(hero, CARD_NAME) || hero.hp <= 0 || hero.statuses?.negated) return false;
     if (!inst || inst.zone !== ZONES.SUPPORT || typeof script?.onEquipEffect !== 'function') return false;
     if (inst.counters?._effectLockedTurn === engine.gs.turn) return false;   // hart gesperrt (Grimoire): auch ein zweites Mal geht nicht
     await engine.showTriggeredEffect(CARD_NAME, { source: `heinz2:${inst.id}` });

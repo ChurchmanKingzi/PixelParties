@@ -240,7 +240,7 @@ module.exports = {
           id: 'C',
           label: '🗑️ Opp Discards Random',
           description: 'Your opponent discards 1 random card from their hand.',
-          color: 'var(--warning)',
+          color: 'var(--accent4)',
         });
       }
 
@@ -276,7 +276,7 @@ module.exports = {
         // engine's canonical "card enters hand" path so fire-on-add
         // hooks (any future "when X enters your hand" listener)
         // compose correctly.
-        engine.handZugangSync(ps, revealedName, { source: CARD_NAME, ohneInstanz: true });
+        await engine.handZugangFenster(ps, revealedName, { source: CARD_NAME, ohneInstanz: true });
         engine.noteHandZugangAusStapel(pi, revealedName, { pile: 'deck', source: CARD_NAME });   // W72a: die aufgedeckte Karte kommt aus dem Deck (Control Monitors)
         engine._trackCard(revealedName, pi, 'hand', -1, -1);
         await engine.runHooks('onCardAddedToHand', {
@@ -369,6 +369,9 @@ async function _runModeB(engine, pi, oppPi, kitHeroIdx, kitSeite = pi) {
     minRequired: MODE_B_TARGET_COUNT,
     maxPerType: { hero: MODE_B_TARGET_COUNT, equip: MODE_B_TARGET_COUNT },
     damage: MODE_B_DAMAGE,   // für die CPU-Verteilung auf eigene Ziele (`_cpu-eigenschaden.js`)
+    // Der GEGNER wählt: ohne ausdrückliche Quelle kennt die Zielwahl Kit nicht (die Umgebungsquelle gilt nur für den Kontrolleur) — und die Umleiter (Anti-Magnetic Armor, Monia Bot …)
+    // bekämen nie ein Fenster. Spielgestalter 19.12.2026: Kits Treffer sind umleitbar.
+    _redirectSource: { name: CARD_NAME, owner: pi, controller: pi, heroIdx: kitHeroIdx, ...(kitSeite !== pi ? { heroOwner: kitSeite } : {}), zone: 'hero' },
   });
   if (!picked || picked.length < MODE_B_TARGET_COUNT) {
     engine.log('kit_mode_b_fizzle', { player: ps.username, reason: 'no-confirm' });
@@ -461,3 +464,5 @@ async function _runModeC(engine, pi, oppPi) {
     discarded: discardedName,
   });
 }
+
+module.exports._test = { _runModeB };

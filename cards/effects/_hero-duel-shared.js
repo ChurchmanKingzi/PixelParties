@@ -59,11 +59,27 @@ async function duell(engine, cfg) {
   const heimMs = cfg.heimMs ?? HEIM_MS;
   let runden = 0;
   let geramm = false;                          // `play_hero_clash` lief → am Ende `ende` senden
-  // ★ W39a (Al, 22.10.2026: alle Attack-Leser): jeder Duellant „performs a normal Attack" und trifft GENAU EIN Ziel — den Gegner-Duellanten. Für die Leser, die eine Attack über das Schadensprotokoll /
-  // `afterSpellResolved` lesen (Frostbringer, Warhorse, Master's Sword, Nieht, Reiza, Vinepire, Zsos'Ssar …): (a) der Gegner von A steht vor den Schlägen im Schadensprotokoll der Karte (die Karte
-  // meldet `afterSpellResolved` für A selbst); (b) für B (`cfg.meldeAttacken`, nur Duel) zählt und meldet das Duell NACH den Schlägen einmal eine Attack des Helden B (wie der gezwungene Held von Alluring Light).
-  if (cfg.meldeAttacken && Array.isArray(gs._spellDamageLog)) gs._spellDamageLog.push({ id: `hero-${b.side}-${b.heroIdx}`, type: 'hero', owner: b.side, heroIdx: b.heroIdx, cardName: held(engine, b)?.name });
-  let bHatGeschlagen = false;
+  // ★ W39a (Al, 22.10.2026: alle Attack-Leser): jeder Duellant „performs a normal Attack" und trifft GENAU EIN Ziel — den Gegner-Duellanten.
+  // ★ Spielgestalter 16.12.2026 (Clash of Champions: „Greift Nieht dank Clash mehrmals an, zieht er noch keine Karten, obwohl jeder individuelle Angriff als Attack hitting exactly
+  // 1 target zählen sollte!"): mit `cfg.meldeAttacken` (Duel, Clash of Champions) meldet JEDER SCHLAG nach seiner Runde eine aufgelöste Attack des schlagenden Helden mit genau einem
+  // getroffenen Ziel (`engine.meldeAttackAufgeloest` → `afterSpellResolved`, `damageTargets` = der andere Duellant) — Leser der „on hit"-Effekte (Nieht, Frostbringer, Warhorse, Master's
+  // Sword, Reiza, Vinepire, Zsos'Ssar …) feuern damit je Schlag, für A UND B. Früher stand B nur einmal im Schadensprotokoll der KARTE (gemeldet für den spielenden Helden) und B meldete
+  // einmal nach dem Duell — der zweite und dritte Schlag lösten nichts aus. Das Schadensprotokoll der Karte bleibt darum leer (sonst zählte A's erster Schlag doppelt).
+  // Spielgestalter 16.12.2026: für Attack-LIMITS (Rioting Village, Mirjam, „first Attack this turn“) zählen die Schläge NICHT (auch B nicht mehr einmal am Ende); „performs an Attack“
+  // (Güldefaber, The Brewer's Blade) lösen sie je Schlag aus: `zaehleAlsArt` mit `ohneLimit` (nur der Hook, keine Zähler).
+  const zielVon = (x) => { const h = held(engine, x); return { id: `hero-${x.side}-${x.heroIdx}`, type: 'hero', owner: x.side, heroIdx: x.heroIdx, cardName: h?.name }; };
+  // Ein Schlag ist eine eigene Attack: ihre Trigger („when this Hero hits …", Niehts Bonus-Attack) dürfen handeln — die Reaktionssperre der Karte (Clash: „cannot be negated, redirected")
+  // gilt nur für die Schläge selbst und ruht, solange die Schläge gemeldet werden.
+  const meldeSchlag = async (x, gegner) => {
+    if (!lebt(held(engine, x))) return;
+    const sperre = engine._reaktionsSperre;
+    engine._reaktionsSperre = undefined;
+    try {
+      await engine.meldeAttackAufgeloest({ name, wirkName: held(engine, x)?.name || name, pi: x.controller, heroIdx: x.heroIdx, heroOwner: x.side, ziele: [zielVon(gegner)] });
+      // Spielgestalter 16.12.2026: „‚When this Hero performs an Attack' SOLL AUCH auslösen!" — je Schlag (Güldefaber, The Brewer's Blade …), ohne Limit-Zähler.
+      if (!gs.result) await engine.zaehleAlsArt('attack', { pi: x.controller, heroIdx: x.heroIdx, heroOwner: x.side, name: held(engine, x)?.name || name, ohneLimit: true });
+    } finally { engine._reaktionsSperre = sperre; }
+  };
   // ★ W40a (Al, 22.10.2026): Arrows & Co. werden an den Helden gehängt, der die Karte SPIELT; der Duellant `a` kann ein anderer Held des Spielers sein — der Pfeil-Bonus gehört der ersten Attack
   // des Duellanten (sonst ginge er an einem Helden verloren, der gar nicht schlägt).
   {
@@ -117,16 +133,23 @@ async function duell(engine, cfg) {
       if (gs.result) break;
       engine._broadcastEvent('play_screen_shake', { intensity: r >= 2 ? 'heavy' : 'medium' });
 
+      let aSchlug = false, bSchlug = false;
       await engine.beginAoeStrike(1, {});         // Todes-Klammer ohne Flächenfenster (nur zwei Treffer, kein Flächenschlag)
       try {
         const opts = { damageType: 'attack', sourceName: name, hitDelay: 0 };
         // `cfg.wahrerSchaden` (Clash of Champions: „cannot be … have their damage reduced or negated"): jeder Schlag ist unreduzier- und unnegierbarer Schaden
         // (`actionDealTrueDamage`, Typ 'attack', mit den Erhöhungen einer Attack) statt eines gewöhnlichen Treffers.
-        const treffer = (quelle, ziel, betrag) => (cfg.wahrerSchaden
-          ? engine.actionDealTrueDamage(quelle, engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx], betrag, { type: 'attack', angriffsBoni: true })
-          : engine.dealDamageToTargets(quelle, [ziel], { ...opts, damage: betrag }));
-        if (lebt(held(engine, b))) await schlag(a, ersterA && r === 1, () => treffer(quelleA, zielA, atkA));
-        if (lebt(held(engine, a))) { await schlag(b, ersterB && r === 1, () => treffer(quelleB, zielB, atkB)); bHatGeschlagen = true; }
+        // Spielgestalter 16.12.2026: die Schläge haben keine Zielwahl — Reaktionen auf „is chosen by …“ (Invisibility Cloak, Martyry & Co.) gibt es dabei nicht (`_schlagOhneZielwahl`).
+        const treffer = async (quelle, ziel, betrag) => {
+          engine._schlagOhneZielwahl = (engine._schlagOhneZielwahl || 0) + 1;
+          try {
+            return await (cfg.wahrerSchaden
+              ? engine.actionDealTrueDamage(quelle, engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx], betrag, { type: 'attack', angriffsBoni: true })
+              : engine.dealDamageToTargets(quelle, [ziel], { ...opts, damage: betrag }));
+          } finally { engine._schlagOhneZielwahl = Math.max(0, (engine._schlagOhneZielwahl || 1) - 1) || undefined; }
+        };
+        if (lebt(held(engine, b))) { await schlag(a, ersterA && r === 1, () => treffer(quelleA, zielA, atkA)); aSchlug = true; }
+        if (lebt(held(engine, a))) { await schlag(b, ersterB && r === 1, () => treffer(quelleB, zielB, atkB)); bSchlug = true; }
       } finally {
         await engine.endMultiHit();
       }
@@ -134,6 +157,11 @@ async function duell(engine, cfg) {
       // ein aktiver Pfeil-Bonus (Arrows, Magic Topaz, Bow Sniper Darge: „that Attack") gilt nur für die ERSTE Attack — nach dem ersten Schlag ist er verbraucht (Golden Arrow zahlt jetzt aus, Brand/Gift
       // sind am ersten Ziel angekommen); die weiteren Schläge bekommen ihn nicht. Idempotent; der Abschluss der Karte räumt nichts mehr ab.
       if (r === 1) await clearArmedArrows(engine, a.controller);
+      // Jeder Schlag dieser Runde ist eine aufgelöste Attack mit genau einem Ziel (s. o., 16.12.2026) — erst nach den Toden der Runde, A vor B.
+      if (cfg.meldeAttacken && !gs.result) {
+        if (aSchlug) await meldeSchlag(a, b);
+        if (bSchlug && !gs.result) await meldeSchlag(b, a);
+      }
 
       const A2 = held(engine, a), B2 = held(engine, b);
       engine.log('duel_round', {
@@ -152,12 +180,6 @@ async function duell(engine, cfg) {
     }
   }
 
-  if (cfg.meldeAttacken && bHatGeschlagen) {
-    const Bh = held(engine, b), Ah = held(engine, a);
-    await engine.zaehleAlsArt('attack', { pi: b.controller, heroIdx: b.heroIdx, heroOwner: b.side, name: Bh?.name });
-    await engine.meldeAttackAufgeloest({ name, wirkName: Bh?.name || name, pi: b.controller, heroIdx: b.heroIdx, heroOwner: b.side,
-      ziele: Ah ? [{ id: `hero-${a.side}-${a.heroIdx}`, type: 'hero', owner: a.side, heroIdx: a.heroIdx, cardName: Ah.name }] : [] });
-  }
 
   const A = held(engine, a), B = held(engine, b);
   const aGefallen = !lebt(A), bGefallen = !lebt(B);

@@ -46,6 +46,8 @@ function maybeDisableAscension(engine, pi, heroIdx, excludeInstId) {
 }
 
 module.exports = {
+  // Definitely not Andras: sein Treffer-Effekt „genau 1 Ziel" läuft je Folgetreffer (Engine `_nurEinzelTreffer`, `_second-target-shared.js › alleZieleTreffen`).
+  einzelTrefferListener: true,
 
   /**
    * „Equip this card to a Hero you control." — Seitenbindung, siehe

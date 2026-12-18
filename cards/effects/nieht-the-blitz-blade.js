@@ -82,6 +82,8 @@ function eligibleAttacks(engine, pi, heroIdx, feld = pi, { ohneTore = false } = 
 }
 
 module.exports = {
+  // Definitely not Andras: sein Treffer-Effekt „genau 1 Ziel" läuft je Folgetreffer (Engine `_nurEinzelTreffer`, `_second-target-shared.js › alleZieleTreffen`).
+  einzelTrefferListener: true,
   // CPU: confirm this Hero's beneficial "you may" prompt — the default brain
   // declines cancellable confirms raised outside a card-cast (afterAttack/
   // afterSpell trigger), which would otherwise skip the bonus Attack. The

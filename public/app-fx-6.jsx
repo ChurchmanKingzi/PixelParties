@@ -423,85 +423,84 @@ const ppFx6Paralyse = ppR1Leinwand((g, t, sz, tl) => {
 });
 
 // ═════════════════════════════════════════════════════════════════
-//  Pink Glass Shatter (`pink_glass_shatter`; Shattered Trident, und über die Registry-Komponente `glass_shatter` mit `palette` — Glass Sword in Türkis) — PIXELART.
-//  Eine Glasscheibe (132×96 px, schräg gedithert hell → Farbe) blitzt auf, bekommt vier Risse (in drei Stufen, ab 100 ms) und zerspringt nach ~220 ms: ein heller Aufprallring weitet sich
-//  (ab 220 ms), 22 Dreiecks-Scherben fliegen und drehen sich (ab 220 ms), 16 Staubpunkte stieben. `palette` wie vorher ({ shards, dust, vars: { '--gp-…': 'rgba(r,g,b,a)' } }); die Risse
-//  bleiben hier nicht stehen, sondern vergehen mit den Scherben (~600 ms). Lebensdauer < 1000 ms.
+//  Glassplitter-Sturm (`pink_glass_shatter`: Shattered Trident in Rosa; `glass_shatter`: Glass Sword in Türkis, gleiche Leinwand mit `palette`) — PIXELART.
+//  ★ Spielgestalter 16.12.2026: „zeigt statt eines Sturms an pinken Splittern eine richtige Box auf pinken Pixeln!" (Trident), danach „die Glass-Sword-Animation entsprechend anpassen" —
+//  KEINE Glasscheibe mehr (die geditherte 132×96-px-Scheibe sah im Spiel wie eine Box aus). Ablauf: 0–220 ms ziehen Glitzerfunken auf einer Spirale in die Mitte (Klang: Wind),
+//  bei 220 ms Blitz + kleine Druckwelle (Klang: Glas), dann wirbeln ~46 Dreiecks-Splitter in zwei Wellen auf Spiralbahnen nach außen (alle im selben Drehsinn, taumelnd), ~26 Glitzerpunkte
+//  blinken im Wirbel nach (steps). Ende < 980 ms. `palette` wie vorher ({ shards, dust, vars: { '--gp-…': 'rgba(r,g,b,a)' } }); ohne `palette` Rosa.
 // ═════════════════════════════════════════════════════════════════
 const PP_FX6_GLAS_TRI = [[[0, 0], [1, 0], [0.3, 1]], [[0, 0], [1, 0.4], [0, 1]], [[0.2, 0], [1, 0], [1, 1]], [[0, 0.3], [1, 0], [0.6, 1]], [[0, 0], [1, 0.6], [0.2, 1]], [[0.4, 0], [1, 1], [0, 0.8]]];
 function ppFx6RgbaHex(s, vorgabe) {   // 'rgba(248,180,223,.45)' → [r, g, b] (die Skriptfarben sind bereits Palettenfarben)
   const m = typeof s === 'string' && s.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
   return m ? [+m[1], +m[2], +m[3]] : ppHex(vorgabe);
 }
-const ppFx6GlasScherben = ppR1Leinwand((g, t, sz, tl) => {
-  const S = sz.S, cx = sz.cx, cy = sz.cy, F = tl.f;
-  { // Aufprallring (ab 220 ms, 600 ms): Ellipse 200 × 120, Maßstab .3×.4 → 1,4×1,1 → 2,1×1,6
-    const u = (t - 220) / 600;
-    if (u >= 0 && u <= 1) {
-      const [sx, sy, op] = ppFx6Kf(u, [[0, [0.3, 0.4, 1]], [0.4, [1.4, 1.1, 0.8]], [1, [2.1, 1.6, 0]]], true), rx = 100 * sx / S, ry = 60 * sy / S, a = ppFx6Voll(op, 0.8);
-      g.ellRing(cx, cy, rx, ry, 3.2, F.ringC, a * 0.55);
-      g.ellRing(cx, cy, rx - 1.5, ry - 1.5, 2, F.ringB, a * 0.8);
-      g.ellRing(cx, cy, rx - 3, ry - 3, 1.3, F.ringA, a);
-    }
-  }
-  { // Scheibe (340 ms): 132 × 96 px
-    const u = t / 340;
-    if (u <= 1) {
-      const [sk, op] = ppFx6Kf(u, [[0, [0.55, 0]], [0.3, [1.06, 1]], [0.62, [1, 1]], [0.78, [1.02, 1]], [1, [1.1, 0]]], true);
-      const hx = 66 * sk / S, hy = 48 * sk / S, x0 = Math.round(cx - hx), y0 = Math.round(cy - hy), w = Math.round(hx * 2), h = Math.round(hy * 2), a = ppFx6Voll(op, 0.7);
-      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
-        if ((i < 2 && j < 2 - i) || (i >= w - 2 && j < i - (w - 3)) || (i < 2 && j >= h - 2 + i) || (i >= w - 2 && j >= h - 2 + (w - 1 - i))) continue;      // Ecken rund
-        const rand = i === 0 || j === 0 || i === w - 1 || j === h - 1, innen = i === 1 || j === 1 || i === w - 2 || j === h - 2, f = (i / w + j / h) / 2;
-        const c = rand ? F.rand : innen ? F.hell : ppFx6Stufe(f, [F.hell, F.paneA, F.paneB, F.paneC], x0 + i, y0 + j);
-        g.put(x0 + i, y0 + j, c, rand ? a : a * 0.72);
-      }
-    }
-  }
-  { // Risse (ab 100 ms, drei Stufen, 260 ms; vergehen ab 330 ms)
-    const lt = t - 100;
-    if (lt >= 0 && lt < 560) {
-      const st = lt < 260 ? Math.floor(lt / 260 * 3 + 1) / 3 : 1, sk = 0.6 + 0.4 * st, a = lt < 260 ? st : ppR1Aus(lt, 260, 560), hx = 66 * sk / S * 0.97, hy = 48 * sk / S * 0.97;
-      [[28, 1], [-63, 1], [82, 0.9], [-18, 0.85]].forEach(([deg, am]) => {
-        const w = deg * Math.PI / 180, d = Math.min(hx / Math.max(0.05, Math.abs(Math.cos(w))), hy / Math.max(0.05, Math.abs(Math.sin(w))));
-        g.line(cx - Math.cos(w) * d, cy - Math.sin(w) * d, cx + Math.cos(w) * d, cy + Math.sin(w) * d, F.riss, a * am, 1);
-      });
-      g.disc(cx, cy, 1.2, F.weiss, a);
-    }
-  }
-  tl.scherben.forEach((s) => {
-    const u = (t - s.delay) / s.dur;
-    if (u < 0 || u > 1) return;
-    const e = 1 - Math.pow(1 - u, 2.3), [sk, op] = ppFx6Kf(u, [[0, [1.1, 1]], [0.25, [0.9, 1]], [1, [0.35, 0]]]);
-    const x = cx + s.dx * e / S, y = cy + (s.dy * e + 26 * e * e) / S;
-    ppFx6Dreieck(g, x, y, s.tri, Math.max(2, s.size * sk / S), s.rot * u, [F.weiss, s.hue, s.hue, F.tief], ppFx6Voll(op, 0.6));
-  });
-  tl.staub.forEach((p) => {
+function ppFx6SplitterSturm(g, t, sz, tl) {
+  const S = sz.S, cx = sz.cx, cy = sz.cy, F = tl.f, st = tl, bild = Math.floor(t / (1000 / 15));
+  st.sog.forEach((p) => {   // Sog: Funken spiralen hinein (0–220 ms)
     const u = (t - p.delay) / p.dur;
     if (u < 0 || u > 1) return;
-    const e = 1 - (1 - u) * (1 - u), n = p.size * 1.2 * (1 - e) / S;
-    if (n < 0.6) return;
-    ppFx6Punkt(g, cx + p.dx * e / S, cy + p.dy * e / S, n, p.color, ppFx6Voll(ppFx6Kf(u, [[0, [1]], [0.2, [1]], [1, [0]]], true)[0], 0.7));
+    const e = u * u, r = p.r0 * (1 - e) / S, w = p.w0 + p.om * e;
+    const x = cx + Math.cos(w) * r, y = cy + Math.sin(w) * r * 0.8;
+    ppFx6Punkt(g, x, y, Math.max(1, p.size / S), F.weiss, 1);
+    const w2 = w - 0.35 * Math.sign(p.om), r2 = r * 1.12;
+    ppFx6Punkt(g, cx + Math.cos(w2) * r2, cy + Math.sin(w2) * r2 * 0.8, Math.max(1, p.size / S), p.hue, 0.8);
   });
-}, 980, { breite: 360, hoehe: 300 }, {
+  { // Kern: wächst bis zum Bruch, dann Blitz
+    if (t < 220) { const k = t / 220, n = Math.max(1, Math.round((2 + 5 * k) / S)); g.disc(cx, cy, n, F.paneB, 1); g.disc(cx, cy, Math.max(0.5, n - 1), F.weiss, k > 0.5 ? 1 : 0.6); }
+    else if (t < 340) { const k = (t - 220) / 120, r = (6 + 16 * k) / S; g.disc(cx, cy, r, F.weiss, 1 - k); g.ring(cx, cy, r, r + Math.max(1, 3 / S), F.paneB, 1 - k); }
+  }
+  { // kleine Druckwelle beim Bruch (220–420 ms) — kein großer Rahmen
+    const u = (t - 220) / 200;
+    if (u >= 0 && u <= 1) { const rx = (14 + 46 * u) / S, ry = (10 + 32 * u) / S; g.ellRing(cx, cy, rx, ry, 1, u < 0.5 ? F.ringA : F.ringB, 1 - u); }
+  }
+  st.splitter.forEach((s) => {   // Sturm: Splitter auf Spiralbahnen nach außen
+    const u = (t - s.delay) / s.dur;
+    if (u < 0 || u > 1) return;
+    const e = 1 - Math.pow(1 - u, 2), [sk, op] = ppFx6Kf(u, [[0, [0.6, 1]], [0.2, [1.1, 1]], [0.7, [0.9, 1]], [1, [0.4, 0]]]);
+    const w = s.w0 + s.om * e, r = s.r1 * e / S;
+    const x = cx + Math.cos(w) * r, y = cy + Math.sin(w) * r * 0.78 + 14 * e * e / S;
+    ppFx6Dreieck(g, x, y, s.tri, Math.max(2, s.size * sk / S), s.rot * u, [F.weiss, s.hue, s.hue, F.tief], ppFx6Voll(op, 0.6));
+  });
+  st.glitzer.forEach((p) => {   // Glitzer im Wirbel, blinkt im 15er-Takt
+    const u = (t - p.delay) / p.dur;
+    if (u < 0 || u > 1 || ((bild + p.phase) % 3) === 0) return;
+    const e = 1 - (1 - u) * (1 - u), w = p.w0 + p.om * e, r = p.r1 * e / S;
+    const x = cx + Math.cos(w) * r, y = cy + Math.sin(w) * r * 0.78;
+    const c = ((bild + p.phase) % 3) === 1 ? F.weiss : p.hue;
+    ppFx6Punkt(g, x, y, Math.max(1, p.size / S), c, ppFx6Voll(1 - u, 0.5));
+    if (p.size > 2.5 && ((bild + p.phase) % 3) === 1) { g.put(Math.round(x) - 1, Math.round(y), c, 0.8); g.put(Math.round(x) + 1, Math.round(y), c, 0.8); g.put(Math.round(x), Math.round(y) - 1, c, 0.8); g.put(Math.round(x), Math.round(y) + 1, c, 0.8); }
+  });
+}
+const ppFx6GlasScherben = ppR1Leinwand(ppFx6SplitterSturm, 980, { breite: 360, hoehe: 300 }, {
   z: 10100,
   vorbereiten: (sz) => {
     const pal = sz.props.palette || {}, v = pal.vars || {}, SHARDS = (pal.shards || ['#f8b4df', '#f174ab', '#f3bad3', '#f174ab', '#f8b4df']).map(ppHex), DUST = (pal.dust || ['#fae5eb', '#f3bad3', '#f8b4df']).map(ppHex);
+    const sinn = Math.random() < 0.5 ? -1 : 1, farbe = () => SHARDS[Math.floor(Math.random() * SHARDS.length)];
     return {
       f: { rand: ppFx6RgbaHex(v['--gp-border'], '#f8b4df'), hell: ppFx6RgbaHex(v['--gp-pane-c'], '#fae5eb'), paneA: ppFx6RgbaHex(v['--gp-pane-a'], '#f8b4df'), paneB: ppFx6RgbaHex(v['--gp-pane-b'], '#f174ab'),
         paneC: ppFx6RgbaHex(v['--gp-pane-c'], '#fae5eb'), riss: ppFx6RgbaHex(v['--gp-crack'], '#fae5eb'), weiss: ppHex('#ffffff'), tief: ppFx6RgbaHex(v['--gp-shard-deep'], '#c80480'),
         ringA: ppFx6RgbaHex(v['--gp-ring-a'], '#f1e5fa'), ringB: ppFx6RgbaHex(v['--gp-ring-b'], '#f174ab'), ringC: ppFx6RgbaHex(v['--gp-ring-c'], '#fc69c6') },
-      scherben: Array.from({ length: ppFxN(22) }, () => {
-        const w = Math.random() * Math.PI * 2, sp = 34 + Math.random() * 78;
-        return { dx: Math.cos(w) * sp, dy: Math.sin(w) * sp + 14, size: 8 + Math.random() * 14, rot: (Math.random() - 0.5) * 540 * Math.PI / 180, tri: PP_FX6_GLAS_TRI[Math.floor(Math.random() * 6)],
-          hue: SHARDS[Math.floor(Math.random() * SHARDS.length)], delay: 220 + Math.random() * 60, dur: 420 + Math.random() * 260 };
-      }),
-      staub: Array.from({ length: ppFxN(16) }, () => {
-        const w = Math.random() * Math.PI * 2, sp = 20 + Math.random() * 50;
-        return { dx: Math.cos(w) * sp, dy: Math.sin(w) * sp, size: 2 + Math.random() * 4, color: DUST[Math.floor(Math.random() * DUST.length)], delay: 230 + Math.random() * 60, dur: 300 + Math.random() * 200 };
-      }),
+      sog: Array.from({ length: ppFxN(14) }, () => { const d = Math.random() * 70; return { r0: 60 + Math.random() * 50, w0: Math.random() * Math.PI * 2, om: sinn * (2.2 + Math.random() * 1.4),
+        size: 2 + Math.random() * 2.5, hue: farbe(), delay: d, dur: 220 - d }; }),   // alle am Bruch (220 ms) in der Mitte
+      splitter: Array.from({ length: ppFxN(46) }, () => ({ w0: Math.random() * Math.PI * 2, om: sinn * (1.8 + Math.random() * 2.2), r1: 40 + Math.random() * 115, size: 8 + Math.random() * 13,
+        rot: (Math.random() - 0.5) * 9.4, tri: PP_FX6_GLAS_TRI[Math.floor(Math.random() * 6)], hue: farbe(), delay: 220 + Math.random() * 200, dur: 400 + Math.random() * 180 })),   // zwei Wellen bis ~420 ms, Ende < 800 ms
+      glitzer: Array.from({ length: ppFxN(26) }, () => ({ w0: Math.random() * Math.PI * 2, om: sinn * (1.2 + Math.random() * 1.6), r1: 30 + Math.random() * 120, size: 2 + Math.random() * 2.5,
+        hue: DUST[Math.floor(Math.random() * DUST.length)], phase: Math.floor(Math.random() * 3), delay: 240 + Math.random() * 260, dur: 380 + Math.random() * 300 })),
     };
   },
 });
+// Glass Sword (v810): derselbe Sturm in Türkis (Farben wie bisher, vorher `ppFx4GlasTuerkis` mit Scheibe).
+const PP_FX6_GLAS_TUERKIS = {
+  shards: ['#6be9fa', '#6be9fa', '#b6eff7', '#07aec5', '#b6eff7'],
+  dust: ['#e5f5fa', '#b6eff7', '#7fdfff'],
+  vars: {
+    '--gp-pane-a': 'rgba(182,239,247,.45)', '--gp-pane-b': 'rgba(119,200,238,.35)', '--gp-pane-c': 'rgba(229,245,250,.5)',
+    '--gp-border': 'rgba(127,223,255,.9)', '--gp-crack': 'rgba(229,245,250,.9)',
+    '--gp-ring-a': 'rgba(229,245,250,.95)', '--gp-ring-b': 'rgba(127,223,255,.55)', '--gp-ring-c': 'rgba(23,136,189,.25)',
+    '--gp-shard-deep': 'rgba(23,136,189,.9)',
+  },
+};
+function ppFx6GlasTuerkis(props) { return React.createElement(ppFx6GlasScherben, { ...props, palette: props.palette || PP_FX6_GLAS_TUERKIS }); }
 
 // ═════════════════════════════════════════════════════════════════
 //  Poisoned Well (`poisoned_well`) — PIXELART. Violette Blasen (14: Pixelkugeln mit Glanz, 8–24 px) steigen aus der Mitte der Zone auf (ab i·50 ms, 600–1100 ms), dazu zehn Dampfwolken
@@ -792,6 +791,7 @@ ppFxUeberschreiben('niu_powerup', ppFx6Niu);
 ppFxUeberschreiben('nuke_blast', ppFx6Nuke);
 ppFxUeberschreiben('paralyzing_bolts', ppFx6Paralyse);
 ppFxUeberschreiben('pink_glass_shatter', ppFx6GlasScherben);
+ppFxUeberschreiben('glass_shatter', ppFx6GlasTuerkis);
 ppFxUeberschreiben('poisoned_well', ppFx6Brunnen);
 ppFxUeberschreiben('pollution_evaporate', ppFx6Verdunstung);
 ppFxUeberschreiben('pressed_skill_rain', ppFx6Goldregen);

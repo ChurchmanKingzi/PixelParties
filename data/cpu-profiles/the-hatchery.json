@@ -1,0 +1,409 @@
+{
+  "deck": "The Hatchery",
+  "heroes": [
+    "Elana, the Rocky Rebel",
+    "Rubin, the Dragoneer Champion",
+    "Maho, the Cute Magical Girl"
+  ],
+  "games": 300,
+  "trainWinRate": "87.3%",
+  "trainedAt": "2026-12-18T18:52:51.011Z",
+  "meanTurns": 12.2,
+  "cardValues": {
+    "Destruction Magic": 8,
+    "Alchemy": 100,
+    "White Dragoneer": 52.7,
+    "Icy Dragonegg": 60.2,
+    "Divine Gift of Fire": 10.6,
+    "Elixir of Quickness": 33.9,
+    "Laser Volley": 49.4,
+    "Blue-Ice Dragon": 34.6,
+    "Shimmering Dragonegg": 9.8,
+    "Juice": 14.5,
+    "Boiling Oil": 27.4,
+    "Fireball": 16.5,
+    "Flaming Dragonegg": 8.4,
+    "Energy Drain": 10.8,
+    "Green Dragoneer": 30.2,
+    "Monster in a Bottle": 49.9,
+    "Black-Thorn Dragon": 36.6,
+    "Chain Lightning": 64.5,
+    "Grunge Harpyformer": 22.1,
+    "Resuscitation Potion": 19.9,
+    "Golden Ankh": 18.9,
+    "Red Dragoneer": 12,
+    "Eraser Beam": 16.2
+  },
+  "timing": {
+    "Destruction Magic": {
+      "early": 0.75,
+      "mid": 1.3,
+      "late": 1.17
+    },
+    "Alchemy": {
+      "early": 0.75,
+      "mid": 1.3,
+      "late": 0.75
+    },
+    "White Dragoneer": {
+      "early": 0.75,
+      "mid": 1.3,
+      "late": 0.8
+    },
+    "Icy Dragonegg": {
+      "early": 0.75,
+      "mid": 1.3,
+      "late": 0.75
+    },
+    "Divine Gift of Fire": {
+      "early": 0.75,
+      "mid": 1.12,
+      "late": 1.19
+    },
+    "Elixir of Quickness": {
+      "early": 0.75,
+      "mid": 1.3,
+      "late": 0.9
+    },
+    "Laser Volley": {
+      "early": 0.75,
+      "mid": 1.3,
+      "late": 0.8
+    },
+    "Blue-Ice Dragon": {
+      "early": 0.84,
+      "mid": 1.28,
+      "late": 0.88
+    },
+    "Shimmering Dragonegg": {
+      "early": 0.75,
+      "mid": 1.3,
+      "late": 1.09
+    },
+    "Juice": {
+      "early": 0.84,
+      "mid": 1.2,
+      "late": 0.95
+    },
+    "Boiling Oil": {
+      "early": 0.85,
+      "mid": 1.1,
+      "late": 1.05
+    },
+    "Fireball": {
+      "early": 0.91,
+      "mid": 1.02,
+      "late": 1.07
+    },
+    "Flaming Dragonegg": {
+      "early": 0.75,
+      "mid": 1.3,
+      "late": 1.3
+    },
+    "Energy Drain": {
+      "early": 0.9,
+      "mid": 1.02,
+      "late": 1.09
+    },
+    "Green Dragoneer": {
+      "early": 0.75,
+      "mid": 1.3,
+      "late": 0.94
+    },
+    "Monster in a Bottle": {
+      "early": 0.84,
+      "mid": 1.3,
+      "late": 0.75
+    },
+    "Black-Thorn Dragon": {
+      "early": 0.91,
+      "mid": 1.16,
+      "late": 0.93
+    },
+    "Chain Lightning": {
+      "early": 0.75,
+      "mid": 1.3,
+      "late": 1.02
+    },
+    "Grunge Harpyformer": {
+      "early": 0.75,
+      "mid": 1.3,
+      "late": 0.84
+    },
+    "Resuscitation Potion": {
+      "early": 1,
+      "mid": 1.06,
+      "late": 0.94
+    },
+    "Golden Ankh": {
+      "early": 1.03,
+      "mid": 1.02,
+      "late": 0.95
+    },
+    "Red Dragoneer": {
+      "early": 0.92,
+      "mid": 1.05,
+      "late": 1.03
+    },
+    "Eraser Beam": {
+      "early": 0.95,
+      "mid": 0.96,
+      "late": 1.09
+    }
+  },
+  "pairBonuses": {
+    "Icy Dragonegg|dc:Resuscitation Potion": 4.2,
+    "Icy Dragonegg|dc:Monster in a Bottle": 4.3,
+    "Divine Gift of Fire|dc:Green Dragoneer": 5.5,
+    "Divine Gift of Fire|dc:Boiling Oil": 4.1,
+    "Elixir of Quickness|dc:Juice": 5,
+    "Elixir of Quickness|dc:Energy Drain": 4.1,
+    "Elixir of Quickness|dc:Red Dragoneer": 6.6,
+    "Laser Volley|dc:Juice": 4.3,
+    "Shimmering Dragonegg|dc:Juice": 4.3,
+    "Black-Thorn Dragon|Monster in a Bottle": 5.3,
+    "Fireshield|Grunge Harpyformer": 10
+  },
+  "cardValueDeltasByCluster": {
+    "aggro": {
+      "Fireball": -6
+    },
+    "spell": {
+      "Golden Ankh": -7.5
+    }
+  },
+  "casterDeltas": {
+    "Boiling Oil": {
+      "Elana, the Rocky Rebel": 16.4,
+      "Rubin, the Dragoneer Champion": -14
+    },
+    "Energy Drain": {
+      "Maho, the Cute Magical Girl": 14.1
+    },
+    "Chain Lightning": {
+      "Maho, the Cute Magical Girl": 18.1
+    }
+  },
+  "cardValueDeltasByStanding": {
+    "ahead": {
+      "Red Dragoneer": -8.6
+    }
+  },
+  "standingEvalThreshold": 820,
+  "targetPriors": {
+    "Icy Dragonegg": {
+      "kind:creature": 8.4,
+      "row:creatures:3": -8.9
+    },
+    "Juice": {
+      "frozen": 6.7,
+      "row:creatures:1": 8.7,
+      "row:hosted:1-2": 9.3,
+      "row:free:0": 9.1
+    },
+    "Blue-Ice Dragon": {
+      "row:free:3": 8.6,
+      "row:free:0": -7.3
+    },
+    "Flaming Dragonegg": {
+      "kind:creature": 7.6,
+      "frozen": -12.3,
+      "pos:0": -7.3,
+      "hp:max": -6.1,
+      "row:creatures:2": -6.2,
+      "row:creatures:3": 10.4
+    },
+    "Green Dragoneer": {
+      "kind:hero": 6.7,
+      "pos:0": 6.2,
+      "row:creatures:0": 8,
+      "row:hosted:0": 6.2,
+      "pos:1": 8.2,
+      "row:creatures:2": 7,
+      "row:free:1": 7.4,
+      "row:hosted:1-2": 9.3,
+      "frozen": 15.5,
+      "row:free:3": 9.2,
+      "row:creatures:1": 7.2
+    },
+    "Black-Thorn Dragon": {
+      "pos:0": 7.2,
+      "row:creatures:1": 6.4,
+      "row:hosted:1-2": 6.9,
+      "row:free:3": 8.9,
+      "row:hosted:5+": -12,
+      "row:creatures:3": -16.2
+    },
+    "Grunge Harpyformer": {
+      "pos:1": 6.9,
+      "row:creatures:2": -10.3,
+      "pos:2": -10.3
+    },
+    "Eraser Beam": {
+      "hp:min": -13.2,
+      "row:hosted:1-2": -10.8,
+      "pos:2": -8.3,
+      "row:free:1": -20
+    },
+    "Red Dragoneer": {
+      "frozen": 12,
+      "row:free:1": 10.9
+    }
+  },
+  "costDiscardRules": {
+    "Grunge Harpyformer": 9.5,
+    "Inventing": -5.2,
+    "Grunge Harpyformer|handFull": 4.1,
+    "Grunge Harpyformer|boardWide": 8.9,
+    "Grunge Harpyformer|oppBoardWide": 12,
+    "Grunge Harpyformer|oppBoardThin": -1.4,
+    "Grunge Harpyformer|mid": 12,
+    "Grunge Harpyformer|oppLethalRange": 3.5,
+    "Grunge Harpyformer|handSmall": 12,
+    "Grunge Harpyformer|late": 4.1,
+    "Grunge Harpyformer|oppHurt": 12,
+    "Inventing|early": -5.5,
+    "Inventing|boardWide": -6.1,
+    "Inventing|deckDeep": -4.5,
+    "Inventing|deckSafe": -4.5,
+    "Inventing|mid": -7.6,
+    "Inventing|boardThin": -1.4,
+    "Inventing|handFull": -8,
+    "tag:early": -4.4,
+    "tag:boardWide": 4,
+    "tag:oppBoardWide": 10.8,
+    "tag:boardThin": -2.2,
+    "tag:oppBoardThin": -1.2,
+    "tag:mid": 4.8,
+    "tag:oppLethalRange": 3,
+    "tag:handSmall": 7.2,
+    "tag:late": 4.9,
+    "tag:deckDeep": -5,
+    "tag:deckSafe": -3.9,
+    "tag:oppHurt": 12
+  },
+  "reactionRules": {
+    "Fireshield": {
+      "early": 7.6,
+      "mid": -8,
+      "late": 7.6
+    }
+  },
+  "statusHealRules": {
+    "Juice": {
+      "st:1": 14.2,
+      "st:hero-caster": 8.7,
+      "st:3+": -7.1
+    }
+  },
+  "synergyRules": {
+    "Black-Thorn Dragon": {
+      "syn:Shimmering Dragonegg": 2.9
+    },
+    "Flaming Dragonegg": {
+      "syn:Pollution Token": 5
+    },
+    "Green Dragoneer": {
+      "syn:Red Dragoneer": 2.7
+    }
+  },
+  "placementRules": {
+    "plc:slack:2+": 3.3
+  },
+  "bounceRules": {
+    "bnc:lvl:3+": 8.4,
+    "bnc:lvl:1": 4,
+    "bnc:lvl:0": -8.8,
+    "bnc:dup": 7.5
+  },
+  "playOrderRules": {
+    "pord:lvl:0": -3.6,
+    "pord:hand:5-6": -5.9,
+    "pord:gold:4-7": -8.8,
+    "pord:hd:0": -6.7,
+    "pord:hp:ueber": -2.8,
+    "pord:lvl:1": 2.6,
+    "pord:gold:8+": 7.7,
+    "pord:hand:7+": 7.3,
+    "pord:hp:hi": 10.3,
+    "pord:hd:+1": 5.4,
+    "pord:board:leer": -9.2,
+    "pord:hp:unter": -5.1,
+    "pord:board:voll": 8.4,
+    "pord:swap": 2.8
+  },
+  "targetCardDeltas": {
+    "Fireball": {
+      "tg:pos:0": 4.2
+    },
+    "Green Dragoneer": {
+      "tg:kind:hero": 8,
+      "tg:kind:equip": -8
+    }
+  },
+  "tutorPickRules": {
+    "White Dragoneer→Icy Dragonegg": 3.3,
+    "White Dragoneer→Shimmering Dragonegg": -5,
+    "Monster in a Bottle→Blue-Ice Dragon": -5.1,
+    "Monster in a Bottle→Grunge Harpyformer": 3.6,
+    "Monster in a Bottle→Shimmering Dragonegg": -10.5,
+    "Monster in a Bottle→Green Dragoneer": 12.1,
+    "Monster in a Bottle→Red Dragoneer": -8.3,
+    "Training→Alchemy": 7.5,
+    "Training→Destruction Magic": -7.5,
+    "Necromancy→Flaming Dragonegg": -6.4,
+    "Necromancy→Icy Dragonegg": 12.4,
+    "Necromancy→Shimmering Dragonegg": 14.7,
+    "Red Dragoneer→White Dragoneer": 4.2,
+    "Red Dragoneer→Icy Dragonegg": -17,
+    "Red Dragoneer→Black-Thorn Dragon": 20,
+    "Red Dragoneer→Blue-Ice Dragon": 3.6,
+    "Red Dragoneer→Flaming Dragonegg": -8.7,
+    "Laser Volley→Elana, the Rocky Rebel": -11.3,
+    "Laser Volley→White Dragoneer": 3.6,
+    "Premonition→Juice": -10,
+    "Premonition→Destruction Magic": 6.4
+  },
+  "abilityPriors": {},
+  "equipPriors": {},
+  "lockPenalties": {},
+  "reviveTargets": {},
+  "reviveAbilities": {},
+  "startHandValues": {
+    "Blue-Ice Dragon": 1.8,
+    "Chain Lightning": 2,
+    "Juice": 7.1,
+    "Fireball": 8.3,
+    "Shimmering Dragonegg": -9.1,
+    "Deepsea Idol": 4.6,
+    "Divine Gift of Fire": -1.2,
+    "Laser Volley": 4.2,
+    "Icy Dragonegg": -1.3,
+    "Golden Ankh": 4.3,
+    "Energy Drain": 7.9,
+    "Black-Thorn Dragon": -8.4,
+    "Eraser Beam": -14.6,
+    "Boiling Oil": -5.5,
+    "Red Dragoneer": 9.4,
+    "Green Dragoneer": -2.7
+  },
+  "mulliganStats": {
+    "games": 300,
+    "mullRate": "10.3%",
+    "winAfterMull": "93.5%",
+    "winAfterKeep": "86.6%"
+  },
+  "heroEffectTiming": {},
+  "boardPairs": {
+    "Black-Thorn Dragon|Destruction Magic": 5.1,
+    "Alchemy|Destruction Magic": 9.8,
+    "Flaming Dragonegg|Grunge Harpyformer": -11.5,
+    "Blue-Ice Dragon|Destruction Magic": 4,
+    "Alchemy|Blue-Ice Dragon": 7.2,
+    "Destruction Magic|Green Dragoneer": 6.2,
+    "Destruction Magic|Flaming Dragonegg": -10.2,
+    "Icy Dragonegg|Resistance": 13.7
+  },
+  "protectionRules": {},
+  "gameStartPicks": {}
+}

@@ -45,6 +45,7 @@
 const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Friedhelm, the Misled Avenger';
+const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
 
 /** Attacks und Spells im Deck, die DIESER Held spielen koennte. */
 function spielbareDeckkarten(engine, pi, heroIdx, feld = pi) {
@@ -127,7 +128,7 @@ module.exports = {
   },
 
   cpuShouldUseHeroEffect(engine, pi) {
-    const hi = (engine?.gs?.players?.[pi]?.heroes || []).findIndex(h => h?.name === CARD_NAME);
+    const hi = (engine?.gs?.players?.[pi]?.heroes || []).findIndex(h => hatEffekt(h, CARD_NAME));
     if (hi < 0) return false;
     const hero = engine.gs.players[pi].heroes[hi];
     if (hero.hp <= 0) return false;

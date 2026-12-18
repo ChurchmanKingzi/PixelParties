@@ -56,6 +56,7 @@ const { goldGainWouldBeBlocked } = require('./_gold-block-shared');
 'use strict';
 
 const CARD_NAME = 'Logan, the Investment Monkee';
+const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
 const COUNTER_FIELD = '_investCounters';
 const DAMAGE_PER_COUNTER = 5;
 
@@ -81,7 +82,7 @@ function setInvest(hero, n) {
 function ownLogans(engine, pi) {
   const out = [];
   for (const { physOwner, heroIdx: hi, hero } of (engine?.heroesControlledBy?.(pi) || [])) {
-    if (hero?.name === CARD_NAME) out.push({ hero, heroIdx: hi, physOwner });
+    if (hatEffekt(hero, CARD_NAME)) out.push({ hero, heroIdx: hi, physOwner });
   }
   return out;
 }
@@ -191,7 +192,7 @@ module.exports = {
     // `false` statt blossem `return` an JEDEM Abbruchpfad: sonst
     // stempelt die Engine das Einmal-pro-Zug, obwohl nichts geschah
     // (Als Befund 17.8. an Cecilia — gleiche Bauart hier).
-    if (!hero || hero.name !== CARD_NAME) return false;
+    if (!hatEffekt(hero, CARD_NAME)) return false;
 
     const gold = ps.gold || 0;
     if (gold <= 0 || engine.goldSpendBlocked(pi)) return false;   // G1 (A09-11)
@@ -280,7 +281,7 @@ module.exports = {
       const heroIdx = ctx.card?.heroIdx;
       const ps = engine.gs.players[pi];
       const hero = ctx.attachedHero ?? engine.gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[heroIdx];   // Styx 28.9.
-      if (!hero || hero.name !== CARD_NAME || hero.hp <= 0) return;
+      if (!hatEffekt(hero, CARD_NAME) || hero.hp <= 0) return;
 
       const zaehler = getInvest(hero);
       if (zaehler <= 0) return;                     // nichts investiert, nichts zu fragen
@@ -386,7 +387,7 @@ module.exports = {
   cpuMeta: {
     cpuInstBonus(engine, inst, ownerIdx) {
       const hero = engine?.gs?.players?.[ownerIdx]?.heroes?.[inst?.heroIdx];
-      if (!hero || hero.name !== CARD_NAME) return 0;
+      if (!hatEffekt(hero, CARD_NAME)) return 0;
       // Ein Zaehler ist mindestens sein Gold wert (Auszahlung "Gold")
       // und hoechstens 5 Schaden (Auszahlung "Schaden"). Konservativ
       // mit dem Goldwert angesetzt, gedeckelt, damit endloses Horten

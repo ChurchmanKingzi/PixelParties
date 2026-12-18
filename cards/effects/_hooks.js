@@ -75,6 +75,13 @@ const HOOKS = {
   // Effekt (nicht je Karte), am Ende der Wirkung (Nach-Ketten-Aktion) oder früher, wenn die Tutor-Karte `engine.meldeHandZugangAusStapel` selbst ruft.
   // Kontext: { playerIdx (der Hinzufuegende), cardNames[], piles[] ('deck'|'discard' je Karte), sourceName }. Reaktionsfenster (Control Monitors).
   ON_HAND_ADD_FROM_PILE: 'onHandAddFromPile',
+  // 17.12.2026 (Vampire on Fire): VOR dem Hinzufügen — „would add 1 or more cards from anywhere to their hand". Feuert im Hand-Zugangs-Tor (`engine.handZugangErsatz`), bevor die Karte die Hand
+  // erreicht; eine Reaktion setzt `ersetzt = true` (die Karte wird STATT dessen gelöscht). Ein Fenster je Wirkung (Quelle), nicht je Karte.
+  // Kontext: { playerIdx (die Hand, die die Karte bekäme), cardName, cardNames[], art ('deck'|'discard'|'deleted'|'potionDeck'|'sideDeck'|'brett'|…), sourceName, ersetzt }.
+  ON_HAND_ZUGANG_VORAB: 'onHandZugangVorab',
+  // 17.12.2026 (Balloons: „…or yourself would be affected by an opponent's Surprise or Ability"): ein Effekt einer gegnerischen Surprise/Ability würde den SPIELER selbst treffen (Gold-Diebstahl, Hand-
+  // Zugriff …). Feuert im Tor `engine.spielerBetroffenFenster(pi)`; eine Reaktion setzt `immun = true` (der Effekt prallt am Spieler ab). Kontext: { playerIdx, source: { name, owner, art }, immun }.
+  ON_SPIELER_BETROFFEN_SA: 'onSpielerBetroffenSA',
   // Ein Spieler hat Karten aus Hand/Deck AUFGEDECKT (Suchergebnis, gezeigte Handkarte, oberste Deckkarte) — NICHT durch den Effekt einer Ability.
   // Gesammelt je Wirkung, EIN Aufruf am Ende der Wirkung (Nach-Ketten-Aktion). Kontext: { playerIdx, cardNames[], zone ('hand'|'deck'), sourceName }.
   // Zuhoerer: Atta, Speaker of Desires. Siehe `engine.meldeAufgedeckt`.
@@ -217,7 +224,7 @@ const HOOKS = {
   ON_ACTIVE_EFFECT_USED: 'onActiveEffectUsed',
 
   // ── Actions ──
-  ON_EFFECT_COUNTED_AS_ART:  'onEffectCountedAsArt',    // W34a: ein Effekt, der als Attack/Spell ZÄHLT, wurde gezählt ({ art, playerIdx, heroIdx, heroOwner, effectName }) — für Karten mit eigenem Attack-/Spell-Hook-Zähler (Mirjam). W35a: feuert auch für jede gespielte Attack-KARTE (`karte: true`, `effectName` = Kartenname; doPlaySpell, Sofort-Güsse, Love Shot, Nieht) — auch inhaerente/negierte; `onActionUsed` feuert dafuer nicht. W36a: ebenso für jede gespielte Spell-KARTE (`art: 'spell'`, `karte: true`; doPlaySpell, Sofort-Güsse, Love Shot, Archibald, Taio, Chaorc Friendly Fireballer)
+  ON_EFFECT_COUNTED_AS_ART:  'onEffectCountedAsArt',    // W34a: ein Effekt, der als Attack/Spell ZÄHLT, wurde gezählt ({ art, playerIdx, heroIdx, heroOwner, effectName }); `ohneLimit: true` = Clash-/Duel-Schlag: „performs an Attack“, aber kein Limit-Zähler (16.12.2026) — für Karten mit eigenem Attack-/Spell-Hook-Zähler (Mirjam). W35a: feuert auch für jede gespielte Attack-KARTE (`karte: true`, `effectName` = Kartenname; doPlaySpell, Sofort-Güsse, Love Shot, Nieht) — auch inhaerente/negierte; `onActionUsed` feuert dafuer nicht. W36a: ebenso für jede gespielte Spell-KARTE (`art: 'spell'`, `karte: true`; doPlaySpell, Sofort-Güsse, Love Shot, Archibald, Taio, Chaorc Friendly Fireballer)
   ON_ACTION_USED:            'onActionUsed',            // Fires when any action is consumed (spell, creature, ability activation, etc.)
   ON_ADDITIONAL_ACTION_USED: 'onAdditionalActionUsed',  // Fires when an additional action is consumed (Necromancy summon, Slime Rancher, etc.)
 
@@ -226,6 +233,9 @@ const HOOKS = {
 
   // ── Batch draw modification ──
   BEFORE_DRAW_BATCH: 'beforeDrawBatch',  // Fires once before a batch of draws; hookCtx.amount can be modified or hookCtx.cancelled set
+  // NACH einem Ziehvorgang durch einen Effekt (Hauptdeck UND Potion Deck, nie das Rundeneinkommen). Kontext: { playerIdx, deckType: 'main'|'potion', amount (gezogen), drawn: [Kartennamen], source }.
+  // Bonded Companions (Mellvy: Potion-Zug, Orphy: Hand zurückmischen); Ziehen innerhalb des Hooks löst ihn erneut aus — Aufrufer müssen sich selbst begrenzen.
+  AFTER_DRAW_BATCH: 'afterDrawBatch',
 
   // ── Ascension ──
   ON_ASCENSION: 'onAscension',  // Fires when a Hero ascends into an Ascended Hero (reaction window)
@@ -588,6 +598,14 @@ const BUFF_EFFECTS = {
  * @param {string} type - Type to check for (e.g. 'Creature', 'Token', 'Artifact')
  * @returns {boolean}
  */
+/**
+ * Gehoert die Karte zu diesem Archetyp? Neben `archetype` zaehlt das optionale ZWEITE Feld `archetype2` (Dragsparov, the King of Dragons: Chess + Dream Landers).
+ * Neue Archetyp-Abfragen gehen hierueber statt ueber `cd.archetype === '…'`.
+ */
+function hasArchetype(cd, name) {
+  return !!cd && (cd.archetype === name || cd.archetype2 === name);
+}
+
 function hasCardType(cd, type) {
   if (!cd?.cardType) return false;
   if (cd.cardType === type) return true; // Fast path for single-type cards
@@ -1282,7 +1300,7 @@ module.exports = {
   heroAbilityLevel, heroFightingLevel, scaledByLevel,
   STATUS_EFFECTS, getNegativeStatuses, getCleansableStatuses,
   getParalysisStatuses, getTargetingBlockingStatuses, getStatusDamageSourceNames, BUFF_EFFECTS,
-  hasCardType, hasSpellSchool, SPELL_SCHOOL_ABILITIES, spellSchoolAbilitiesOn, isArtifactCreature, isPileCreature, hasNumericCreatureLevel, isCreatureNegated,
+  hasArchetype, hasCardType, hasSpellSchool, SPELL_SCHOOL_ABILITIES, spellSchoolAbilitiesOn, isArtifactCreature, isPileCreature, hasNumericCreatureLevel, isCreatureNegated,
   heroCanBeEquipped,
   kontrollRechteVon,
   KONTROLL_RECHTE,

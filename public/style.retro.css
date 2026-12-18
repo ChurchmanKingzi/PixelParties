@@ -1410,9 +1410,14 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
 /* Beim Betreten setzt sich das Brett (Massstab, Mitte, Phasenleiste): ohne
    diese Regel tweenten Elemente mit `transition: all` sichtbar auf ihr
    endgueltiges Mass. `data-pp-neu` steht nur die ersten 700 ms (GameBoard). */
+/* Dasselbe bei jedem neuen Brett-Massstab (`data-pp-mass`, setzt `updateScale` in app-board.jsx fuer ~100 ms; Al 18.12.2026: Chat ein-/
+   ausklappen): Groessen springen sofort auf das neue Mass, statt 200 ms zu tweenen. */
 .game-layout[data-pp-neu] *,
 .game-layout[data-pp-neu] *::before,
-.game-layout[data-pp-neu] *::after { transition: none !important; }
+.game-layout[data-pp-neu] *::after,
+.game-layout[data-pp-mass] *,
+.game-layout[data-pp-mass] *::before,
+.game-layout[data-pp-mass] *::after { transition: none !important; }
 .game-hand { display: flex; align-items: center; justify-content: center; gap: calc(8px * var(--board-scale)); padding: calc(4px * var(--board-scale)) calc(12px * var(--board-scale)); background: var(--bg2); flex-shrink: 0; position: relative; min-height: var(--hand-min-h); }
 .game-hand-opp { border-bottom: 2px solid var(--bg4); padding: calc(4px * var(--board-scale)) calc(16px * var(--board-scale)); min-height: calc(var(--hand-min-h) - var(--hand-senkung)); z-index: 400; }
 .game-hand-opp .game-hand-info { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); z-index: 2; }
@@ -3207,7 +3212,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * { cursor: url("/cursor
 .board-zone-spacer { width: var(--spacer-w); flex-shrink: 0; }
 .board-mid-row { display: flex; align-items: center; gap: calc(12px * var(--board-scale)); padding: calc(4px * var(--board-scale)) 0; flex-shrink: 0; }
 .board-phase-tracker { display: flex; gap: 2px; flex-shrink: 0; padding: calc(4px * var(--board-scale)) calc(6px * var(--board-scale)); }
-.board-phase-item { font-family: var(--font-display), sans-serif; font-size: var(--board-font); font-weight: 700; color: #59606e; padding: calc(5px * var(--board-scale)) calc(10px * var(--board-scale)); background: transparent; border: 2px solid #08060c; white-space: nowrap; transition: all .2s steps(5, end); display: flex; align-items: center; justify-content: center; text-align: center; }
+.board-phase-item { font-family: var(--font-display), sans-serif; font-size: var(--board-font); font-weight: 700; color: #59606e; padding: calc(5px * var(--board-scale)) calc(10px * var(--board-scale)); background: transparent; border: 2px solid #08060c; white-space: nowrap; transition: color .2s steps(5, end),background-color .2s steps(5, end),border-color .2s steps(5, end),box-shadow .2s steps(5, end); display: flex; align-items: center; justify-content: center; text-align: center; }
 .board-phase-item.active { color: #ffffff; background: transparent; text-shadow: 1px 1px 0 #3e3e51; }
 .board-phase-item.clickable { cursor: pointer; color: #d2d2db; border-style: dashed; }
 /* Tutorial 1: sobald die Action Phase freigeschaltet ist, leuchtet und
@@ -3438,8 +3443,17 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * { cursor: url("/cursor
   45%  { transform: rotateY(0deg); }
   100% { transform: rotateY(0deg); }
 }
+/* ★ Experimentation: die Karte fliegt VERDECKT in die Mitte und bleibt verdeckt (`kf-verdeckt`), dreht sich dort auf `mill_center_flip` um (`kf-halt`: steht fest auf der Haltestelle,
+   nur die Karte selbst dreht sich). Danach geht sie wie jede gehaltene Karte über `kf-out` weiter. */
+.kassaran-flip-card.kf-in.kf-verdeckt .kassaran-flip-inner { animation: none; transform: none; }
+.kassaran-flip-card.kf-halt { z-index: 10060; animation: none; left: var(--cx); top: var(--cy); transform: scale(2); }
+.kassaran-flip-card.kf-halt .kassaran-flip-inner { animation: kassaran-flip-halt var(--kfDur, 450ms) ease-in-out forwards; }
+@keyframes kassaran-flip-halt {
+  0%   { transform: rotateY(0deg); }
+  100% { transform: rotateY(180deg); }
+}
 @keyframes kassaran-flight-in {
-  0%   { left: var(--sx); top: var(--sy); transform: scale(1); }
+  0%   { left: var(--sx); top: var(--sy); transform: scale(var(--ss, 1)); }
   100% { left: var(--cx); top: var(--cy); transform: scale(2); }
 }
 @keyframes kassaran-flip-in {
@@ -4617,7 +4631,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * { cursor: url("/cursor
   0%, 100% { box-shadow: inset 0 0 0 2px #ba74ff, 0 0 0 3px #6be9fa; transform: scale(1); }
   50% { box-shadow: 0 0 0 3px #ba74ff, 0 0 0 3px #6be9fa; transform: scale(1.06); }
 }
-.potion-target-selected { box-shadow: 0 0 0 2px #e92f38, 0 0 0 3px #b62600 !important; border-color: #e92f38 !important; animation: potionPulse .8s steps(19, end) infinite; }
+.potion-target-selected { box-shadow: 0 0 0 3px #ffffff, 0 0 0 7px #e92f38, 0 0 0 9px #55011a !important; border-color: #e92f38 !important; z-index: 5; position: relative; }
 /* Ineligible targets: visually present but grayed out so the player
    sees at a glance which of their own board Creatures fail the current
    effect's filter (e.g. Dragon Pilot's ≤Lv1 inherent-path requirement).
@@ -4650,7 +4664,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * { cursor: url("/cursor
 }
 
 /* Beer targeting — green selected targets */
-.beer-targeting .potion-target-selected { box-shadow: 0 0 0 2px #4ceb70, 0 0 0 3px #167927 !important; border-color: #4ceb70 !important; animation: beerPulse .8s steps(19, end) infinite; }
+.beer-targeting .potion-target-selected { box-shadow: 0 0 0 3px #ffffff, 0 0 0 7px #4ceb70, 0 0 0 9px #1a4128 !important; border-color: #4ceb70 !important; animation: none; }
 @keyframes beerPulse {
   0%, 100% { box-shadow: 0 0 0 4px #4ceb70, 0 0 0 6px #1a4128, inset 0 0 0 2px #1a4128; }
   50% { box-shadow: 0 0 0 6px #4ceb70, 0 0 0 8px #167927, inset 0 0 0 4px #167927; }
@@ -8570,12 +8584,8 @@ body[data-rotate-gate] .pp-bg-particles * { animation: none !important; }
    zentriert. Ausgeklappt (324px) bleibt es wie bisher; die Overlay-Varianten
    (Telefon quer) nehmen die Lasche aus dem Fluss und setzen den Rand zurueck. */
 .game-board.chat-eingeklappt > .board-center { margin-left: 28px; }
-/* ★ 10.10.: der Tooltip deckt immer die AUSGEKLAPPTE Chat-Spalte; bei eingeklapptem Chat wuerden Zonen darunter liegen. Das Feld
-   verzichtet auf diese Strecke (`--tt-reserve`, gemessen von GameBoard) — der schmalere Kasten scrollt frueher horizontal. Telefone haben
-   einen Overlay-Tooltip und behalten die volle Breite. */
-@media (min-width: 901px) and (min-height: 561px) {
-  .game-board > .board-center { margin-right: var(--tt-reserve, 0px); }
-}
+/* ★ 18.12.2026: die Sperre des Bereichs unter dem Tooltip (10.10., `margin-right: var(--tt-reserve)`) ist aufgehoben — bei eingeklapptem Chat
+   reicht das Feld bis an die Lasche, der Mittelheld steht exakt ueber der Mitte der Handreihen (Al). */
 .sidebar-toggle-btn { background: none; border: none; color: var(--text2); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 100%; padding: 8px 2px; font-family: var(--font-display), sans-serif; font-weight: 700; transition: color .2s steps(5, end); }
 .sidebar-toggle-btn:hover { color: var(--accent); }
 /* ★ v1056 (Als Vorgabe 14.9.): groesser und damit leichter zu treffen.
@@ -13219,6 +13229,9 @@ body.pp-dialog-offen .skin-holo:not(.modal-overlay .skin-holo):not(.card-tooltip
 /* Zweite Karte unter dem Tooltip (verwandelte Hulijing: oben die Kreatur, darunter der Held; `TTZweiteKarte`). */
 .tt-zweite { padding: 9px 11px 11px; margin-top: 4px; }
 .tt-zweite-inhalt > div:first-child { width: 62% !important; margin: 0 auto 10px; }
+/* Gleichberechtigte zweite Karte (Dragsparov: der angelegte Held steht OBEN): Kartenbild so groß wie das der Hauptkarte, ganzes Vielfaches von 75 Gerätepixeln. */
+.tt-zweite-gross { padding-inline: 0; }
+.tt-zweite-gross .tt-zweite-inhalt > div:first-child { width: round(down, 100%, var(--pp-k75, 75px)) !important; }
 .tt-callout-titel { font-size: 12px; font-weight: 700; letter-spacing: .5px; margin-bottom: 4px; text-shadow: 1px 1px 0 #000000; }
 .tt-textbox { padding: 9px 11px 10px; }
 /* Nummernmarke der Faehigkeitsstufen */

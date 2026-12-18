@@ -4,28 +4,27 @@ Cover: Debt-O-Tron Model Money Printer
 
 == HEROES ==
 Kent, the Indebted Apprentice
-Visionary Genius Heinz
-Legendary Explorer Dajan
+Kazena, the Storming Rebel
+Vena, the Bounty Huntress
 
 == MAIN DECK ==
-3x Adventurousness
-3x Bamboo Shield
-4x Cool Repair
+3x Book of Doom
+4x Cloud Pillow
+2x Cool Repair
 4x Debt-O-Tron Damage Fees
 3x Debt-O-Tron Model Backup Duplicator
 3x Debt-O-Tron Model Loan Shredder
 4x Debt-O-Tron Model Missing Parts
 4x Debt-O-Tron Model Money Printer
 3x Debt-O-Tron Model Scrap Plow
-3x Deepsea Idol
-3x Future Tech Laser Cannon
-3x Golden Ankh
-6x Inventing
-2x MOE Bomb
-3x Pocket Catapult
-3x Secret Lab Entrance
-4x Trade
-2x Vampiric Sword
+2x Leadership
+4x Pocket Catapult
+4x Shield of Death
+4x Shield of Life
+4x Skull Necklace
+1x Smug Coin
+2x Stealth
+9x Toughness
 
 == POTION DECK ==
 

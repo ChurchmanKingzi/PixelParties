@@ -106,6 +106,10 @@ const AREA_OVERLAYS = {
   'Bottomless Sand Hole':         { tier: 'opaque',      C: () => <BottomlessSandHoleOverlay /> },   // 6.12.: Wüste mit riesigem, kreisendem Sandtrichter
   'Pyramid of Schemers':          { tier: 'opaque',      C: () => <PyramidOfSchemersOverlay /> },
   'Castle of the Light Brigade':  { tier: 'opaque',      C: () => <CastleOfTheLightBrigadeOverlay /> },   // 16.12.: schneeweißes Prachtschloss mit Burggraben, Wiesenstreifen und grünen Bannern
+  'Gloomy Village':               { tier: 'opaque',      C: () => <GloomyVillageOverlay /> },   // 16.12.: graues, tristes, teilweise zerstörtes Dorf (Kaminrauch, Kerzenlicht, Nebel, Krähen, Asche)
+  'Ritual Chamber':               { tier: 'opaque',      C: () => <RitualChamberOverlay /> },   // 16.12.: dunkler Kellerraum, zwei Wandfackeln, blutiges Pentagramm mit fünf Kerzen
+  'Skulltop Castle':              { tier: 'opaque',      C: () => <SkulltopCastleOverlay /> },   // 16.12.: weißes Märchenschloss auf einem riesigen, verschneiten T-Rex-Schädel in der Eislandschaft
+  'Light Brigade Conference':     { tier: 'opaque',      C: () => <LightBrigadeConferenceOverlay /> },   // 16.12.: mittelalterlicher Saal, roter Teppich, runde Tafel mit neun Helden, flackernde Fackeln
   'The Salt Dunes':               { tier: 'opaque',      C: () => <TheSaltDunesOverlay /> },   // 14.12.: weiße Salzwüste mit Salzstürmen, Dünen, Salzkruste, treibende Schleier   // 6.12.: umgedrehte Ziegelpyramide in der Wüste, Lichtstrahl mit Mumie, Kaktus
 };
 
@@ -6540,6 +6544,223 @@ const CastleOfTheLightBrigadeOverlay = React.memo(function CastleOfTheLightBriga
         @keyframes clbFunkel { 0%, 68% { opacity: 0; } 69%, 79% { opacity: 1; } 80%, 100% { opacity: 0; } }
         /* Taube: 3 Bilder Flügelschlag, Blick nach rechts (= ppQuerLtr; Rückflug wird gespiegelt) */
         .clb-taube { display: block; width: calc(9 * var(--px)); height: calc(6 * var(--px)); background: url(${CLB}taube.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 .45s steps(1) infinite, ppBob 2.6s steps(2) infinite alternate; --bob: var(--px); }
+      `}</style>
+    </PixelScene>
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════
+//  GLOOMY VILLAGE — graues, tristes, teilweise zerstörtes Dorf (16.12.2026)
+//
+//  Kartenmotiv: ein verlassenes Dorf in Grautönen von schräg oben — kahle Erde mit Pfützen, ein gewundener Kopfsteinweg mit Schlaglöchern, drei Häuser (zwei mit eingestürzten Dächern und
+//  fehlenden Wandecken), Wandstummel und Trümmer, ein Turmstumpf, ein stiller Brunnen, kaputte Zäune, ein Karren mit gebrochener Deichsel und kahle tote Bäume. Kunsthöhe 100.
+//  Ebenen (public/areas/gloomy-village/): boden (Kachel 48, Gelände, setzt die Szene nach links und rechts fort), dorf (Versatzstück 160 breit; die Ränder laufen im Dither in das Gelände aus),
+//  rauch (9×14, 3 Bilder: dünner Kaminrauch), licht (4×5, 3 Bilder: eine matte Kerze im Fenster flackert), kraehe (9×5, 3 Bilder: Flügelschlag), nebel-a/-b (Kachel 128×40: Dither-Schwaden).
+//  Bewegung nur in ganzen Kunstpixeln (steps): Rauch, flackernde Fenster, zwei langsame Nebelbänder, zwei Krähen im Überflug, fallende Asche. Alles in Palettengrautönen.
+// ═════════════════════════════════════════════════════════════════
+const GV = '/areas/gloomy-village/';
+const GV_W = 160;
+const GV_RAUCH = [[31, 11], [137, 3]];                 // linke obere Ecke des 9×14-Sprites über den zwei Kaminen
+const GV_LICHT = [[34, 42], [116, 34]];                // die zwei Fenster mit Kerze
+const GloomyVillageOverlay = React.memo(function GloomyVillageOverlay() {
+  const asche = useMemo(() => ppZufall(ppAreaN(26), (i) => ({
+    x: -30 + ((i * 47) % 220), y: -4 + ((i * 29) % 40), dx: 14 + (i % 5) * 6, dy: 56 + (i % 4) * 14,
+    dur: [9, 12, 15, 11][i % 4], delay: -((i * 13) % 31), k: i % 3,
+  })), []);
+  const kraehen = useMemo(() => [{ y: 9, dur: 46, delay: -8, rtl: false }, { y: 24, dur: 62, delay: -40, rtl: true }].slice(0, Math.max(1, Math.min(2, ppAreaN(2)))), []);
+  return (
+    <PixelScene artH={100} bg="#535353" className="gloomy-village-overlay">
+      <PixelBand src={GV + 'boden.png'} />
+      <PixelPiece src={GV + 'dorf.png'} w={GV_W} />
+      {GV_RAUCH.map(([x, y], i) => (
+        <i key={'r' + i} className="pp-area-dyn gv-rauch" style={{ left: ppArtX(x, GV_W), top: ppArt(y), animationDelay: `${-i * 0.5}s` }} />
+      ))}
+      {GV_LICHT.map(([x, y], i) => (
+        <i key={'l' + i} className="gv-licht" style={{ left: ppArtX(x, GV_W), top: ppArt(y), animationDuration: `${1.3 + i * 0.4}s`, animationDelay: `${-i * 0.7}s` }} />
+      ))}
+      <div className="pp-pixel-layer pp-area-dyn gv-nebel gv-nebel-a" />
+      <div className="pp-pixel-layer pp-area-dyn gv-nebel gv-nebel-b" />
+      {asche.map((a, i) => (
+        <i key={'a' + i} className={'pp-area-dyn gv-asche gv-asche' + a.k} style={{ left: ppArtX(a.x - 40, 0), top: ppArt(a.y), '--dx': ppArt(a.dx), '--dy': ppArt(a.dy), animation: `gvAsche ${a.dur}s steps(${Math.round(a.dur * 3)}) ${a.delay}s infinite` }} />
+      ))}
+      {kraehen.map((t, i) => (
+        <div key={'k' + i} className="pp-area-dyn pp-quer" style={{ ...ppQuer(t.y, t.dur, t.delay, t.rtl), ...(t.rtl ? { scale: '-1 1' } : null) }}>
+          <i className="gv-kraehe" style={{ animationDelay: `${-i * 0.2}s` }} />
+        </div>
+      ))}
+      <PpRandDim />
+      <style>{`
+        .gv-rauch { position: absolute; width: calc(9 * var(--px)); height: calc(14 * var(--px)); background: url(${GV}rauch.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 1.2s steps(1) infinite; }
+        /* Kerze im Fenster: drei Helligkeitsstufen, unregelmäßig */
+        .gv-licht { position: absolute; width: calc(4 * var(--px)); height: calc(5 * var(--px)); background: url(${GV}licht.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 1.3s steps(1) infinite; }
+        /* Nebelbänder: Dither-Schwaden, zwei Höhen, gegenläufig und langsam */
+        .gv-nebel { position: absolute; left: 0; right: 0; height: calc(40 * var(--px)); background-repeat: repeat-x; background-size: calc(128 * var(--px)) calc(40 * var(--px)); }
+        .gv-nebel-a { top: calc(26 * var(--px)); background-image: url(${GV}nebel-a.png); animation: gvNebelL 70s steps(128) infinite; }
+        .gv-nebel-b { top: calc(56 * var(--px)); background-image: url(${GV}nebel-b.png); animation: gvNebelR 90s steps(128) infinite; }
+        @keyframes gvNebelL { from { background-position-x: 0; } to { background-position-x: calc(-128 * var(--px)); } }
+        @keyframes gvNebelR { from { background-position-x: 0; } to { background-position-x: calc(128 * var(--px)); } }
+        .gv-asche { position: absolute; width: var(--px); height: var(--px); }
+        .gv-asche0 { background: #a8a8a8; }
+        .gv-asche1 { background: #7f7f7f; }
+        .gv-asche2 { background: #b9b9b9; box-shadow: var(--px) 0 0 #7f7f7f; }
+        @keyframes gvAsche { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
+        .gv-kraehe { display: block; width: calc(9 * var(--px)); height: calc(5 * var(--px)); background: url(${GV}kraehe.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 .6s steps(1) infinite, ppBob 3.1s steps(2) infinite; }
+      `}</style>
+    </PixelScene>
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════
+//  LIGHT BRIGADE CONFERENCE — Ratssaal (16.12.2026)
+//
+//  Kartenmotiv: ein mittelalterlicher Saal von schräg oben — Steinwand mit drei Bogenfenstern und blauen Bannern (goldene Sonne), Steinfliesen, ein roter Teppich (Läufer von unten und ein
+//  rundes Feld unter der Tafel, goldene Borte) und eine große runde Tafel aus Holz mit goldener Intarsie; an ihr sitzen die Helden der Light Brigade (verkleinerte Idle-Bilder der Grundformen):
+//  Rha'Bi, Gon, Toras, Tryse, Lolek, Saya, Bartas, Doq, Nomu. Kunsthöhe 100. Ebenen (public/areas/light-brigade-conference/): saal (Versatzstück 160 breit), rand (Kachel 80, setzt Wand und
+//  Boden nach links und rechts fort), flamme (5×7, 3 Bilder: flackernde Fackel/Kerze). Bewegung nur in ganzen Kunstpixeln: sechs Flammen (vier Wandfackeln, Kronleuchter), wenige Staubkörner im Fensterlicht.
+//  Der Saal ist gebacken (`scripts/…` nicht im Repo, Quelle: gen.py des Gestalters) — Palettenfarben, nie von Hand ändern.
+// ═════════════════════════════════════════════════════════════════
+const LBC = '/areas/light-brigade-conference/';
+const LBC_W = 160;
+const LBC_FLAMMEN = [[18, 8], [42, 8], [118, 8], [142, 8], [66, -3], [73, -4], [87, -4], [94, -3]];   // linke obere Ecke der 5×7-Flamme über den Fackelhaltern und Kerzen
+const LightBrigadeConferenceOverlay = React.memo(function LightBrigadeConferenceOverlay() {
+  const staub = useMemo(() => ppZufall(ppAreaN(14), (i) => ({
+    x: 22 + ((i * 37) % 118), y: 6 + ((i * 23) % 24), dx: 3 + (i % 4) * 2, dy: 18 + (i % 5) * 6, dur: [8, 11, 14, 10][i % 4], delay: -((i * 7) % 19),
+  })), []);
+  return (
+    <PixelScene artH={100} bg="#535353" className="light-brigade-conference-overlay">
+      <PixelBand src={LBC + 'rand.png'} />
+      <PixelPiece src={LBC + 'saal.png'} w={LBC_W} />
+      {LBC_FLAMMEN.slice(0, Math.max(4, Math.min(8, ppAreaN(8)))).map(([x, y], i) => (
+        <i key={'f' + i} className="pp-area-dyn lbc-flamme" style={{ left: ppArtX(x, LBC_W), top: ppArt(y + (i < 4 ? 2 : 0) + 1), animationDuration: `${0.5 + (i % 3) * 0.12}s`, animationDelay: `${-i * 0.13}s` }} />
+      ))}
+      {staub.map((a, i) => (
+        <i key={'s' + i} className="pp-area-dyn lbc-staub" style={{ left: ppArtX(a.x, LBC_W), top: ppArt(a.y), '--dx': ppArt(a.dx), '--dy': ppArt(a.dy), animation: `lbcStaub ${a.dur}s ${a.delay}s steps(24) infinite` }} />
+      ))}
+      <PpRandDim />
+      <style>{`
+        .lbc-flamme { position: absolute; width: calc(5 * var(--px)); height: calc(7 * var(--px)); background: url(${LBC}flamme.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 .6s steps(1) infinite; }
+        .lbc-staub { position: absolute; width: var(--px); height: var(--px); background: #e6e6e6; }
+        @keyframes lbcStaub { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
+      `}</style>
+    </PixelScene>
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════
+//  RITUAL CHAMBER — Ritualkeller (16.12.2026)
+//
+//  Kartenmotiv: ein dunkler, bedrohlicher Kellerraum von schräg oben — Quadermauer in Oliv und Braun mit einem Durchgang nach hinten (Treppe, Ende im Dunkel), zwei Wandfackeln als einzige
+//  Lichtquellen (das Licht ist in die Steine gedithert), Kopfsteinboden, ein Regal mit aufgeschlagenem Buch, Ketten, Schädel und Knochen und in der Mitte ein BLUTIGES PENTAGRAMM (zwei Kreise, Stern,
+//  Runenstriche, Spritzer, Lache) mit einer Kerze an jeder Sternspitze. Kunsthöhe 100. Ebenen (public/areas/ritual-chamber/, gebacken, Palettenfarben — nie von Hand ändern): raum (Versatzstück 160 breit),
+//  rand (Kachel 96, Wand + Boden nur mit Umgebungslicht, setzt den Raum nach links und rechts fort), flamme (5×7, 3 Bilder: Fackel), kerze (3×4, 3 Bilder), licht-l/-r (72×60, 3 Bilder: nur die Pixel, die bei
+//  schwankender Fackelhelligkeit eine andere Stufe bekommen → flackerndes Licht ohne Alpha), blut (64×44, 2 Bilder: abwechselnd glänzende Blutpixel).
+//  Bewegung nur in ganzen Kunstpixeln (steps): Fackel- und Kerzenflammen, Lichtflackern, nasses Glänzen des Blutes, aufsteigende Glut, ein Tropfen, der von der Decke in die Lache fällt, wenig Staub.
+// ═════════════════════════════════════════════════════════════════
+const RC = '/areas/ritual-chamber/';
+const RC_W = 160;
+const RC_FACKELN = [[36, 15], [124, 15]];                                   // Mitte des Fackelhalters
+const RC_KERZEN = [[80, 54], [106, 66], [96, 85], [64, 85], [54, 66]];       // Fuß der Kerzen an den Sternspitzen
+const RC_BLUT = [48, 49];                                                    // linke obere Ecke des Blut-Schimmers (64×44)
+const RitualChamberOverlay = React.memo(function RitualChamberOverlay() {
+  const glut = useMemo(() => ppZufall(ppAreaN(10), (i) => ({
+    fackel: i % 2, dx: -3 + ((i * 5) % 7), dy: 22 + (i % 4) * 6, dur: [2.6, 3.4, 4.2, 3.0][i % 4], delay: -((i * 7) % 13) / 2, k: i % 2,
+  })), []);
+  const staub = useMemo(() => ppZufall(ppAreaN(8), (i) => ({
+    x: 30 + ((i * 37) % 100), y: 38 + ((i * 23) % 50), dx: 2 + (i % 3) * 2, dy: -(10 + (i % 4) * 4), dur: [9, 12, 15, 11][i % 4], delay: -((i * 7) % 19),
+  })), []);
+  return (
+    <PixelScene artH={100} bg="#141414" className="ritual-chamber-overlay">
+      <PixelBand src={RC + 'rand.png'} />
+      <PixelPiece src={RC + 'raum.png'} w={RC_W} />
+      {RC_FACKELN.map(([x, y], i) => (
+        <i key={'li' + i} className="pp-area-dyn rc-licht" style={{ left: ppArtX(x - 36, RC_W), top: ppArt(Math.max(0, y - 14)), backgroundImage: `url(${RC}${i ? 'licht-r' : 'licht-l'}.png)`, animationDuration: `${0.9 + i * 0.35}s`, animationDelay: `${-i * 0.4}s` }} />
+      ))}
+      {RC_FACKELN.map(([x, y], i) => (
+        <i key={'fa' + i} className="pp-area-dyn rc-flamme" style={{ left: ppArtX(x - 2, RC_W), top: ppArt(y - 5), animationDuration: `${0.55 + i * 0.12}s`, animationDelay: `${-i * 0.3}s` }} />
+      ))}
+      {RC_KERZEN.map(([x, y], i) => (
+        <i key={'ke' + i} className="pp-area-dyn rc-kerze" style={{ left: ppArtX(x - 1, RC_W), top: ppArt(y - 8), animationDuration: `${0.7 + (i % 3) * 0.17}s`, animationDelay: `${-i * 0.23}s` }} />
+      ))}
+      <i className="pp-area-dyn rc-blut" style={{ left: ppArtX(RC_BLUT[0], RC_W), top: ppArt(RC_BLUT[1]) }} />
+      {glut.map((a, i) => (
+        <i key={'g' + i} className={'pp-area-dyn rc-glut rc-glut' + a.k} style={{ left: ppArtX(RC_FACKELN[a.fackel][0] + a.dx, RC_W), top: ppArt(RC_FACKELN[a.fackel][1] - 4), '--dx': ppArt(a.dx), '--dy': ppArt(-a.dy), animation: `rcGlut ${a.dur}s ${a.delay}s steps(14) infinite` }} />
+      ))}
+      {staub.map((a, i) => (
+        <i key={'s' + i} className="pp-area-dyn rc-staub" style={{ left: ppArtX(a.x, RC_W), top: ppArt(a.y), '--dx': ppArt(a.dx), '--dy': ppArt(a.dy), animation: `rcStaub ${a.dur}s ${a.delay}s steps(24) infinite` }} />
+      ))}
+      <i className="pp-area-dyn pp-px-tropfen rc-tropfen" style={{ left: ppArtX(54, RC_W), top: ppArt(41), '--fall': ppArt(46), '--tropfen': '#8f0000', '--tropfen-dunkel': '#5b0102', animation: 'ppPxTropfen 7s steps(23) -3s infinite' }} />
+      <PpRandDim />
+      <style>{`
+        .rc-licht { position: absolute; width: calc(72 * var(--px)); height: calc(60 * var(--px)); background: 0 0 / 300% 100% no-repeat; animation: ppSprite3 1s steps(1) infinite; }
+        .rc-flamme { position: absolute; width: calc(5 * var(--px)); height: calc(7 * var(--px)); background: url(${RC}flamme.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 .6s steps(1) infinite; }
+        .rc-kerze { position: absolute; width: calc(3 * var(--px)); height: calc(4 * var(--px)); background: url(${RC}kerze.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 .8s steps(1) infinite; }
+        .rc-blut { position: absolute; width: calc(64 * var(--px)); height: calc(44 * var(--px)); background: url(${RC}blut.png) 0 0 / 200% 100% no-repeat; animation: ppSprite2 2.4s steps(1) infinite; }
+        .rc-glut { position: absolute; width: var(--px); height: var(--px); }
+        .rc-glut0 { background: #ff8b1a; }
+        .rc-glut1 { background: #ffe469; border-bottom: var(--px) solid #b62600; }   /* heller Kern, dunkler Fuß: zwei Kunstpixel ohne Schatten */
+        @keyframes rcGlut { from { translate: 0 0; visibility: visible; } 84% { visibility: visible; } 85%, to { translate: var(--dx) var(--dy); visibility: hidden; } }   /* Glut verschwindet hart (kein Alpha) */
+        .rc-staub { position: absolute; width: var(--px); height: var(--px); background: #929292; }
+        @keyframes rcStaub { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
+      `}</style>
+    </PixelScene>
+  );
+});
+
+// ═════════════════════════════════════════════════════════════════
+//  SKULLTOP CASTLE — Schloss auf dem Schädel (16.12.2026)
+//
+//  Kartenmotiv: ein weißes Märchenschloss (Hauptturm und zwei Seitentürme mit goldenen Zwiebelkuppeln, blaue Fahnen, Tor) steht auf dem RIESIGEN, verschneiten Schädel eines T-Rex (Seitenansicht, Blick
+//  nach links: Schnauze mit Nasenloch, große Augenhöhle, Schläfenfenster, Zähne mit Eiszapfen, leicht geöffneter Unterkiefer) mitten in einer Eislandschaft (Eisfläche mit Rissen, Schneehügel, Schneetannen,
+//  Eiskristalle; dahinter schneebedeckte Berge unter blauem Dämmerhimmel). Kunsthöhe 100. Ebenen (public/areas/skulltop-castle/, gebacken, Palettenfarben — nie von Hand ändern): szene (Versatzstück 160 breit),
+//  rand (Kachel 96, Himmel/Berge/Eis, setzt die Szene fort), fahne (7×5, 3 Bilder), auge (8×5, 2 Bilder: arkanes Leuchten in der Augenhöhle), dampf (5×7, 3 Bilder: Atem aus dem Nasenloch), funkel (5×5, 3 Bilder).
+//  Bewegung nur in ganzen Kunstpixeln (steps): flatternde Fahnen, flackerndes blaues Augenleuchten, aufsteigender Atem, Schneefall, Glitzern im Eis, ein langsames Nebelband über dem Eis.
+// ═════════════════════════════════════════════════════════════════
+const SK = '/areas/skulltop-castle/';
+const SK_W = 160;
+const SK_FAHNEN = [[105, 1], [91, 12], [119, 12]];                // linke obere Ecke der 7×5-Fahne neben der Stange
+const SK_AUGE = [84, 50];                                         // linke obere Ecke des 8×5-Leuchtens in der Augenhöhle
+const SK_DAMPF = [[29, 53], [34, 48]];                            // linke obere Ecke des 5×7-Atems über dem Nasenloch
+const SkulltopCastleOverlay = React.memo(function SkulltopCastleOverlay() {
+  const schnee = useMemo(() => ppZufall(ppAreaN(34), (i) => ({
+    x: -30 + ((i * 53) % 220), y: -6 + ((i * 31) % 30), dx: -10 - (i % 5) * 3, dy: 70 + (i % 4) * 14, dur: [8, 11, 14, 10][i % 4], delay: -((i * 11) % 23), k: i % 3,
+  })), []);
+  const glitzer = useMemo(() => ppZufall(ppAreaN(9), (i) => ({
+    x: 8 + ((i * 41) % 144), y: 56 + ((i * 17) % 40), dur: 1.6 + (i % 4) * 0.5, delay: -((i * 13) % 17) / 3,
+  })), []);
+  return (
+    <PixelScene artH={100} bg="#4e82cb" className="skulltop-castle-overlay">
+      <PixelBand src={SK + 'rand.png'} />
+      <PixelPiece src={SK + 'szene.png'} w={SK_W} />
+      {SK_FAHNEN.map(([x, y], i) => (
+        <i key={'f' + i} className="pp-area-dyn sk-fahne" style={{ left: ppArtX(x, SK_W), top: ppArt(y), animationDuration: `${0.7 + i * 0.13}s`, animationDelay: `${-i * 0.31}s` }} />
+      ))}
+      <i className="pp-area-dyn sk-auge" style={{ left: ppArtX(SK_AUGE[0], SK_W), top: ppArt(SK_AUGE[1]) }} />
+      {SK_DAMPF.map(([x, y], i) => (
+        <i key={'d' + i} className="pp-area-dyn sk-dampf" style={{ left: ppArtX(x, SK_W), top: ppArt(y), animationDuration: `${1.5 + i * 0.4}s`, animationDelay: `${-i * 0.9}s` }} />
+      ))}
+      <div className="pp-pixel-layer pp-area-dyn sk-nebel sk-nebel-b" />
+      {glitzer.map((g, i) => (
+        <i key={'g' + i} className="pp-area-dyn sk-funkel" style={{ left: ppArtX(g.x, SK_W), top: ppArt(g.y), animationDuration: `${g.dur}s`, animationDelay: `${g.delay}s` }} />
+      ))}
+      {schnee.map((a, i) => (
+        <i key={'s' + i} className={'pp-area-dyn sk-schnee sk-schnee' + a.k} style={{ left: ppArtX(a.x - 40, 0), top: ppArt(a.y), '--dx': ppArt(a.dx), '--dy': ppArt(a.dy), animation: `skSchnee ${a.dur}s ${a.delay}s steps(30) infinite` }} />
+      ))}
+      <PpRandDim />
+      <style>{`
+        .sk-fahne { position: absolute; width: calc(7 * var(--px)); height: calc(5 * var(--px)); background: url(${SK}fahne.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 .8s steps(1) infinite; }
+        .sk-auge { position: absolute; width: calc(8 * var(--px)); height: calc(5 * var(--px)); background: url(${SK}auge.png) 0 0 / 200% 100% no-repeat; animation: ppSprite2 1.7s steps(1) infinite; }
+        .sk-dampf { position: absolute; width: calc(5 * var(--px)); height: calc(7 * var(--px)); background: url(${SK}dampf.png) 0 0 / 300% 100% no-repeat; animation: ppSprite3 1.8s steps(1) infinite; }
+        .sk-funkel { position: absolute; width: calc(5 * var(--px)); height: calc(5 * var(--px)); background: url(${SK}funkel.png) 0 0 / 300% 100% no-repeat; animation: skFunkel 2.2s steps(1) infinite; visibility: hidden; }
+        @keyframes skFunkel { 0%, 62% { visibility: hidden; background-position: 0 0; } 63%, 69% { visibility: visible; background-position: 0 0; } 70%, 78% { visibility: visible; background-position: 50% 0; } 79%, 86% { visibility: visible; background-position: 100% 0; } 87%, 100% { visibility: hidden; } }
+        /* Nebelbänder: ein Band über dem Eis, langsam (Dither-Schwaden aus nebel.png, ganze Kunstpixel) */
+        .sk-nebel { position: absolute; left: 0; right: 0; height: calc(14 * var(--px)); background: url(${SK}nebel.png) repeat-x; background-size: calc(128 * var(--px)) calc(14 * var(--px)); }
+        .sk-nebel-b { top: calc(90 * var(--px)); animation: skNebelR 120s steps(128) infinite; }
+        @keyframes skNebelR { from { background-position-x: 0; } to { background-position-x: calc(128 * var(--px)); } }
+        .sk-schnee { position: absolute; width: var(--px); height: var(--px); }
+        .sk-schnee0 { background: #ffffff; }
+        .sk-schnee1 { background: #b3d8f9; }
+        .sk-schnee2 { background: #ffffff; width: calc(2 * var(--px)); }
+        @keyframes skSchnee { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
       `}</style>
     </PixelScene>
   );

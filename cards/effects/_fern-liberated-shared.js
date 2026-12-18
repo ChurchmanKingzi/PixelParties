@@ -52,7 +52,7 @@ function moeglicheWirte(engine, pi, heimIdx) {
     if ((h.charmedBy ?? h.permaControlBy ?? pi) !== pi) return;   // „Hero you control"
     const frei = freiePlaetze(engine, pi, hi);
     if (frei.length === 0) return;
-    out.push({ heroIdx: hi, heroName: h.name, slot: frei[0] });
+    out.push({ heroIdx: hi, heroName: h.name, slot: frei[0], frei });
   });
   return out;
 }

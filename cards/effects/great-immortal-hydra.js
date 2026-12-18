@@ -63,6 +63,8 @@ module.exports = {
     const z = inst.counters._hydraRettung;
     const n = z && z.turn === gs.turn ? z.n : 0;
     if (n >= RETTUNGEN_JE_ZUG) return false;
+    // Würde die volle Heilung zu Schaden (Inverted Centaur des Gegners, Anti Grav Trap), gibt es nichts zu ersetzen: keine Rettung, kein verbrauchter Versuch.
+    if (engine.healWuerdeUmgekehrt(inst)) return false;
     inst.counters._hydraRettung = { turn: gs.turn, n: n + 1 };
 
     engine._broadcastEvent('play_zone_animation', {
@@ -73,7 +75,10 @@ module.exports = {
     // 1. volle Heilung (auf das Maximum VOR dem Wachstum)
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
     const max = inst.counters.maxHp ?? cd?.hp ?? 0;
-    inst.counters.currentHp = Math.max(1, max);   // engine-direkt-ok: Selbstwirkung der Kreatur („it is fully healed instead")
+    // Über die Heal-Funktion (Haken, Sperren, Umkehr). Wurde sie doch noch umgekehrt (z. B. Anti Grav Trap im Heilfenster), scheitert die Rettung ohne Schaden mitten im Todesfenster.
+    const geheilt = await engine.rettungsHeilung({ name: CARD_NAME, owner: inst.owner, controller: inst.controller ?? inst.owner }, inst, max, { ohneSchaden: true });
+    if (!geheilt) { inst.counters._hydraRettung = { turn: gs.turn, n }; return false; }
+    if ((inst.counters.currentHp ?? 0) < Math.max(1, max)) inst.counters.currentHp = Math.max(1, max);   // engine-direkt-ok: Selbstwirkung der Kreatur („it is fully healed instead") — nur wenn die Heilung gesperrt war, nicht wenn sie umgekehrt wurde
     // 2. Level +1, 3. Max-HP und aktuelle HP +50
     await engine.actionChangeLevel(inst, 1);
     engine.increaseMaxHp(inst, WACHS_HP, { source: inst });

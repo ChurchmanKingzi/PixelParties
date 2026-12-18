@@ -47,7 +47,7 @@ module.exports = {
         // `stat:blocked`, damit `targetPriors` je Karte lernt, wie stark
         // das Haften die Schadens-Rangfolge verschiebt.
         appliesStatus: 'poisoned',
-        description: 'Apply 1 stack of Poison to a Hero or Creature.',
+        description: 'Inflict 1 Stack of Poison to a Hero or Creature.',
         confirmLabel: '☠️ Infuse!',
         confirmClass: 'btn-danger',
         cancellable: true,

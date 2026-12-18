@@ -58,6 +58,7 @@
 
 const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');
 const CARD_NAME = 'Saint Nicolas';
+const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
 
 /**
  * Styx 28.9.: Held und die Hand, die die Potion stellen muss. Die Engine
@@ -68,9 +69,9 @@ const CARD_NAME = 'Saint Nicolas';
  */
 function heldUndHand(gs, pi, hi) {
   let hero = gs.players[pi]?.heroes?.[hi];
-  if (hero?.name !== CARD_NAME) {
+  if (!hatEffekt(hero, CARD_NAME)) {
     const fremd = (gs.players || []).map(p => p?.heroes?.[hi])
-      .find(h => h?.name === CARD_NAME && h.charmedBy === pi);
+      .find(h => hatEffekt(h, CARD_NAME) && h.charmedBy === pi);
     if (fremd) hero = fremd;
   }
   const ctrl = hero?.charmedBy ?? hero?.permaControlBy ?? pi;
@@ -350,7 +351,7 @@ module.exports = {
       if (tgtPs.handLocked) return;
 
       const handIdx = tgtPs.hand.length;
-      engine.handZugangSync(tgtPs, ctx.potionName, { source: CARD_NAME, ohneInstanz: true });
+      await engine.handZugangFenster(tgtPs, ctx.potionName, { source: CARD_NAME, ohneInstanz: true });
       try { engine._autoRevealOnEnterHand?.(tgtPi, handIdx, ctx.potionName); } catch {}
       try {
         const fresh = engine._trackCard?.(ctx.potionName, tgtPi, 'hand');

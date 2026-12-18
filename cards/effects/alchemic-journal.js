@@ -103,7 +103,7 @@ module.exports = {
         // Remove from potion deck
         // Engine-direkt: Entnahme über die Stapel-Schicht (Log, Herkunft) statt `splice`.
         if (!engine.takeFromPileSync(ps, 'potionDeck', chosenName, { source: 'Alchemic Journal' })) return;
-        engine.handZugangSync(ps, chosenName, { ohneInstanz: true });
+        await engine.handZugangFenster(ps, chosenName, { ohneInstanz: true });
         // W72b (Al): das Potion Deck zählt als „their deck" — die SUCHE (+5 Gold) löst Control Monitors aus; das bloße Ziehen (Modus „draw") ist ein Draw und nicht.
         engine.noteHandZugangAusStapel(pi, chosenName, { pile: 'potionDeck', source: 'Alchemic Journal' });
       }

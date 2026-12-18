@@ -17,6 +17,8 @@ const ETHAN = 'Ethan, the Prodigy';
 const raw = require('../data/cards.json');
 const alle = raw.cards || raw;
 const karte = (n) => alle.find(c => c.name === n);
+// Doppelspell Decay + Support Magic, Lv2, Reaction: die Datenlage kennt keinen mehr (The Light Brigade Marches ist seit 16.12.2026 ein Normal-Spell, Magic Arts + Support, Lv3) — Dangerous Knowledge wird in DIESEM Prozess entsprechend umgebaut.
+Object.assign(karte('Dangerous Knowledge'), { level: 2, subtype: 'Reaction' });
 
 // Testkarten (Datenlage in 'Datenlage' unten geprüft):
 //   Healing Melody  Support Magic Lv2 Normal   — mit Castle Lv1, mit Ethan (Hand) Lv1, mit beiden Lv0
@@ -36,6 +38,7 @@ function neu({ held0 = 'Held A', held1 = 'Held B', held0b = null, hand = [] } = 
   e.io = { to: () => ({ emit() {} }), emit() {} };
   e.sync = () => {}; e._delay = async () => {}; e._broadcastEvent = () => {};
   e.isPuzzle = true; e._cpuPlayerIdx = -1;
+  Object.assign(e._getCardDB()['Dangerous Knowledge'], { level: 2, subtype: 'Reaction' });   // jede Engine liest ihre eigene Kopie (siehe oben)
   e._trackCard(held0, 0, 'hero', 0); e._trackCard(held1, 1, 'hero', 0);
   if (held0b) e._trackCard(held0b, 0, 'hero', 1);
   const t = { e, gs };
@@ -456,7 +459,7 @@ test('Fiedel („Reaction Spells zählen für die Schulprüfung als ein Level ni
   const FIEDEL = 'Fiedel, the Mercenary Mage';
   const SILENCE = 'Silence';                            // Decay Magic Lv2, Reaction
   const RUSTY = 'Rusty Touch';                          // Decay Magic Lv3, Reaction
-  const LBM = 'The Light Brigade Marches';              // Decay + Support Magic Lv2, Reaction
+  const LBM = 'Dangerous Knowledge';                    // Decay + Support Magic, hier Lv2 / Reaction (siehe oben)
   for (const [n, lv] of [[SILENCE, 2], [RUSTY, 3], [LBM, 2]]) { assert.equal(karte(n).level, lv); assert.equal(karte(n).subtype, 'Reaction'); }
   const spielbar = async (mod, { fiedelAn, decay, spell }) => {
     const t = neu({ held0: fiedelAn ? FIEDEL : 'Held A', hand: [spell] });
@@ -475,7 +478,7 @@ test('Fiedel („Reaction Spells zählen für die Schulprüfung als ein Level ni
   // Rusty Touch Lv3: Stempel 2, Ethan 1 → Decay 1 genügt (Stempel bleibt gedruckt −1, wird NICHT aus der aktuellen Stufe berechnet)
   assert.equal(await spielbar('ohne', { fiedelAn: true, decay: 1, spell: RUSTY }), false, 'Fiedel: Lv2 > Decay 1');
   assert.equal(await spielbar('ethan', { fiedelAn: true, decay: 1, spell: RUSTY }), true, 'Fiedel + Ethan: Lv3 −1 −1 = 1 ≤ Decay 1');
-  // Castle trifft Support-Reactions zusätzlich: Light Brigade Marches (Decay + Support) Lv2 → Stempel 1 → Castle 0
+  // Castle trifft Support-Reactions zusätzlich: Dangerous Knowledge (Decay + Support, hier Lv2) → Stempel 1 → Castle 0
   assert.equal(await spielbar('ohne', { fiedelAn: true, decay: 0, spell: LBM }), false, 'Fiedel: Lv1 > 0');
   assert.equal(await spielbar('castle', { fiedelAn: true, decay: 0, spell: LBM }), true, 'Fiedel + Castle (Support): Lv2 −1 −1 = 0');
   assert.equal(await spielbar('castle', { fiedelAn: false, decay: 0, spell: LBM }), false, 'nur Castle: Lv1 > 0');

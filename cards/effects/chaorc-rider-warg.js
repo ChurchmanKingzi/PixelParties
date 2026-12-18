@@ -28,6 +28,7 @@
 const { treatAsSacrificed } = require('./_chaorcs-shared');
 
 const { canHeroSummon } = require('./_summon-eligibility');
+const { canShareInto, geteiltZuerst } = require('./_alice-shared');
 
 const CARD_NAME = 'Chaorc Rider Warg';
 
@@ -57,10 +58,13 @@ function summonableZones(engine, pi) {
     for (let zi = 0; zi < 3; zi++) {
       if ((sz[zi] || []).length === 0) {
         out.push({ ...(physOwner !== pi ? { owner: physOwner } : {}), heroIdx: hi, slotIdx: zi });
+      } else if (canShareInto(engine, pi, hi, zi, CARD_NAME, physOwner)) {
+        // ★ Al 18.12.2026 (Alice-Teilung bei Effekt-Beschwörungen): die Zone eines gleichnamigen Rider Wargs ist ein Landeplatz (W63a, geteilte zuerst).
+        out.push({ ...(physOwner !== pi ? { owner: physOwner } : {}), heroIdx: hi, slotIdx: zi, shared: true });
       }
     }
   }
-  return out;
+  return geteiltZuerst(out);
 }
 
 module.exports = {
@@ -180,6 +184,9 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps || (ps.hand || []).length === 0) return; // need a card to discard
 
+      // Die Frage erst NACH dem Abgang (`nachAbgangEinmal`): `onCardLeaveZone` läuft VOR dem Umbuchen — mit dem Warg noch in der Zone zeigte der Client ihn während der Frage
+      // nach seinem Flug zur Ablage wieder (Klasse „Abgangs-Haken", scripts/checks/check-abgang-haken.js). `treatAsSacrificed` ist ohnehin für Kreaturen gebaut, die das Brett schon verlassen haben.
+      const arbeit = async () => {
       const ok = await engine.promptGeneric(pi, {
         type: 'confirm',
         title: CARD_NAME,
@@ -200,6 +207,8 @@ module.exports = {
       await treatAsSacrificed(engine, ctx.card, pi, CARD_NAME);
       engine.log('rider_warg_self_sacrifice', { player: ps.username });
       engine.sync();
+      };
+      engine.nachAbgangEinmal(ctx.card, 'rider-warg-selbstopfer', arbeit);
     },
   },
 

@@ -1,0 +1,35 @@
+=== PIXEL PARTIES DECK ===
+Name: Structure Deck: Salty Wastes
+Cover: Salt Ray
+
+== HEROES ==
+Layn, Defender of Deri
+Echo, Child of the Salt Dunes
+Elana, the Rocky Rebel
+
+== MAIN DECK ==
+8x Alchemy
+1x Cool Rescuer Monia
+1x Crimson Web
+11x Decay Magic
+2x Disruption Ray
+2x Divine Punishment
+4x Elusive Hind
+2x Frost Rune
+2x Golden Ankh
+1x Intrude
+4x Rap Harpyformer
+2x Salt Grappler
+3x Salt Ray
+4x Salt Shark
+4x Salt Worm
+1x Smug Mastermind Antonia
+4x The Salt Dunes
+4x Toxic Fumes
+
+== POTION DECK ==
+2x Elixir of Quickness
+2x Monster in a Bottle
+1x Resuscitation Potion
+
+== SIDE DECK ==

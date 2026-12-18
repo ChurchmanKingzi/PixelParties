@@ -45,6 +45,7 @@
 const { usesLeft, spendUse } = require('./_charges');
 
 const CARD_NAME = "Sas'Za, the Snaka Adventurer";
+const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
 const MAX_ZIEHUNGEN = 3;
 // ★★ v1147 (Al 17.9.): der EINHEITLICHE Zaehler fuer „up to X times per
 // turn" (v417-Regel, `_charges.js`) statt eines eigenen `hoptUsed`-
@@ -64,7 +65,7 @@ function eigeneSasZa(ctx) {
   // Styx 28.9.: Sas'Za liegt auf der Brettseite `feld`; `pi` bleibt „du".
   const feld = ctx.cardHeroOwner ?? pi;
   const hero = ctx.attachedHero ?? engine.gs.players[feld]?.heroes?.[hi];
-  if (hero?.name !== CARD_NAME || hero.hp <= 0) return null;
+  if (!hatEffekt(hero, CARD_NAME) || hero.hp <= 0) return null;
   if (engine._isHeroEffectSilenced(feld, hi)) return null;
   return { hero, pi, hi, feld };
 }
