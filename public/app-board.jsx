@@ -19573,6 +19573,49 @@ const ANIM_REGISTRY = {
       };
     }, { radius: (p) => { const R = Math.max(p.w || 80, 80) * 5.0; return [Math.max(R * 1.05, 470), Math.max(R * 0.95, 470)]; }, z: 10150 });
   })(),
+  // ── Inverted Centaur (18.12.2026): „Heilung wird zu Schaden“ — PIXELART (Canvas-Szene `ppSzene`, Rasterzelle = Hero-Pixel). Drei grüne Heil-Kreuze (7×7 Zellen) steigen aus dem Ziel auf,
+  // blinken am Scheitel weiß/rot, kippen ROT und stürzen kopfüber zurück; beim Einschlag Sternfunken, ein Druckring und Splitter. Einschlag bei ~800 ms (die Engine wartet 820 ms, dann fällt der Schaden).
+  inverted_heal: (() => {
+    const KREUZ = ['..###..', '..###..', '#######', '#######', '#######', '..###..', '..###..'];
+    const GRUEN = ppHex('#4ceb70'), GRUEN_H = ppHex('#b3f9b8'), ROT = ppHex('#ff491a'), ROT_D = ppHex('#8f0000'), WEISS = ppHex('#ffffff'), ORANGE = ppHex('#ff9b3a');
+    const KREUZE = [{ fx: -0.26, d: 0 }, { fx: 0.0, d: 90 }, { fx: 0.26, d: 180 }];
+    const T_AUF = 360, T_HALT = 110, T_FALL = 260;   // Aufstieg, Blink-Halt am Scheitel, Sturz
+    return ppSzene((g, t, sz, tl) => {
+      const S = sz.S, cx = sz.cx, cy = sz.cy, hw = sz.hw * 2, hh = sz.hh * 2;
+      const K = Math.max(2, Math.round(hh / 16));   // Zellen je Kreuz-Pixel: das Kreuz bleibt auch bei kleinem Hero-Pixel gut lesbar
+      const zeichne = (px, py, farbe, rand, a) => {
+        for (let j = 0; j < 7; j++) for (let i = 0; i < 7; i++) if (KREUZ[j][i] === '#') {
+          const X = px + (i - 3) * K - (K >> 1), Y = py + (j - 3) * K - (K >> 1);
+          if (rand && (i === 0 || j === 0 || i === 6 || j === 6 || KREUZ[j][i - 1] !== '#' || KREUZ[j][i + 1] !== '#' || (KREUZ[j - 1] || [])[i] !== '#' || (KREUZ[j + 1] || [])[i] !== '#')) g.rect(X, Y, K, K, rand, a);
+          else g.rect(X, Y, K, K, farbe, a);
+        }
+      };
+      // Dither-Feld am Boden des Ziels
+      if (t < 700) { const o = t < 150 ? t / 150 : 1 - (t - 150) / 550; g.ellipse(cx, cy + hh * 0.42, hw * 0.6, hh * 0.16, GRUEN, Math.max(0, o) * 0.35); }
+      tl.forEach((k) => {
+        const q = t - k.d; if (q < 0) return;
+        const x = cx + Math.round(k.fx * hw), unten = cy + hh * 0.35, oben = cy - hh * 0.75;
+        if (q < T_AUF) {                       // steigt grün auf
+          const e = 1 - Math.pow(1 - q / T_AUF, 2);
+          zeichne(x, Math.round(unten + (oben - unten) * e), GRUEN, GRUEN_H, 1);
+        } else if (q < T_AUF + T_HALT) {       // blinkt weiß/rot am Scheitel
+          const f = Math.floor((q - T_AUF) / 37) % 2;
+          zeichne(x, Math.round(oben), f ? ROT : WEISS, f ? ROT_D : GRUEN_H, 1);
+        } else if (q < T_AUF + T_HALT + T_FALL) {   // stürzt rot ein (beschleunigt)
+          const u = (q - T_AUF - T_HALT) / T_FALL, e = u * u;
+          const y = Math.round(oben + (cy - oben) * e);
+          if (u > 0.2) zeichne(x, Math.round(oben + (cy - oben) * (e - 0.18 * u)), ROT_D, null, 0.5);   // Schweif (Dither)
+          zeichne(x, y, ROT, ROT_D, 1);
+        } else {                               // Einschlag: Stern, Ring, Splitter
+          const w = q - T_AUF - T_HALT - T_FALL; if (w > 330) return;
+          const u = w / 330, r = 2 + u * 9, o = 1 - u;
+          g.band(x, cy, r * K / 2, r * K / 2 * 0.75, 1, ORANGE, o);
+          g.rect(x - K, cy - K, 2 * K + 1, 2 * K + 1, w < 90 ? WEISS : ROT, o);
+          for (let a = 0; a < 8; a++) { const ang = a * Math.PI / 4 + k.fx, dd = 3 + u * 9; g.rect(x + Math.cos(ang) * dd * K / 2, cy + Math.sin(ang) * dd * 0.8 * K / 2, K * (1 + (a % 2)), K * (1 + (a % 2)), a % 2 ? ROT : ORANGE, o); }
+        }
+      });
+    }, 1150, () => KREUZE, { radius: (p) => [Math.max(p.w || 90, 90) * 0.9, Math.max(p.h || 120, 120) * 1.05], z: 10140 });
+  })(),
   // ── Cyclson-Detonation (Spielgestalter 18.12.2026: „Die Explosion vielleicht noch etwas größer/spektakulärer“) ──
   // Größere Schwester von `skull_detonation` (PIXELART, Canvas-Szene `ppSzene`, Rasterzelle = Hero-Pixel): Vollblitz, pulsierender Feuerball,
   // Feuersäule nach oben, Pilzrauch, zwei Schockwellen (weiß + orange), sieben Druckringe, 130 Splitter mit Schweif, 26 Glutstücke.

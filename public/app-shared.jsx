@@ -3035,6 +3035,13 @@ const ZONE_ANIM_SFX = {
     { name: 'heavy_impact', opts: { rate: 0.5,  volume: 0.85, delay: 90,  category: null, dedupe: 500 } },
     { name: 'elem_fire',    opts: { rate: 0.85, volume: 0.7,  delay: 260, category: null, dedupe: 600 } },
   ],
+  // Inverted Centaur: Heil-Funkeln, Kippen (Debuff), dumpfer Einschlag der roten Kreuze.
+  inverted_heal: [
+    { name: 'heal',         opts: { rate: 1.1, volume: 0.6 } },
+    { name: 'debuff',       opts: { rate: 0.9, volume: 0.8, delay: 440, category: null, dedupe: 0 } },
+    { name: 'pull_crack',   opts: { rate: 0.8, volume: 0.9, delay: 780, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.3, volume: 0.55, delay: 800, category: null, dedupe: 0 } },
+  ],
   // Cyclson-Detonation: noch tieferer Knall, doppelte Druckwelle, nachrollendes Feuer, später der Rauchpilz.
   cyclson_blast: [
     { name: 'heavy_impact', opts: { rate: 0.55, volume: 1.0 } },

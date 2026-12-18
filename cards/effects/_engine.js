@@ -12812,6 +12812,8 @@ class GameEngine {
         e.n++; e.hp += (amount || 0);
       } catch { /* Messung darf nie stoeren */ }
     }
+    // ★ Inverted Centaur: Heilung eines Gegner-Ziels wird zu Schaden (vor dem Anti-Grav-Fenster: die Heilung findet nicht mehr statt).
+    if (amount > 0 && targetPi >= 0 && !this.healAsDamageActive(target) && await this._healUmgekehrtDurchZentaur(source, target, 'hero', targetPi, targetHi, amount)) return;
     // ★ Anti Grav Trap: Fenster „würde geheilt" (nur wenn das Ziel nicht schon für diesen Zug umgekehrt ist), danach wird die Heilung zu Schaden.
     if (amount > 0 && targetPi >= 0 && !this.healAsDamageActive(target)) {
       await this._checkSurpriseOnHeal({
@@ -12955,6 +12957,8 @@ class GameEngine {
       await this.runHooks(HOOKS.BEFORE_CREATURE_AFFECTED, hookCtx);
       if (hookCtx.cancelled) return;
     }
+    // ★ Inverted Centaur (Kreatur): Heilung eines Gegner-Ziels wird zu Schaden (vor dem Anti-Grav-Fenster).
+    if (amount > 0 && target.zone === 'support' && !this.healAsDamageActive(target) && await this._healUmgekehrtDurchZentaur(source, target, 'creature', target.controller ?? target.owner, target.heroIdx, amount)) return;
     // ★ Anti Grav Trap (Kreatur): Fenster „würde geheilt", danach wird die Heilung zu Schaden (Karteninstanz trägt die Zugmarke).
     if (amount > 0 && target.zone === 'support' && !this.healAsDamageActive(target)) {
       await this._checkSurpriseOnHeal({
@@ -43822,6 +43826,41 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (r) return r;
     }
     return null;
+  }
+
+  /**
+   * ★ Inverted Centaur (18.12.2026): „While you control this Creature, any healing your opponent's targets would receive is applied as damage instead."
+   * Skript-Vertrag `invertsOpponentHealing: true` (Brett-Wächter ohne Hooks). Liefert die ERSTE wirksame Kreatur (Support Zone, aufgedeckt, nicht negiert/ruhend), die ein Gegner von
+   * `zielKontrolleur` kontrolliert; sonst `null`. Gegner = `opponentsOf` des Kontrolleurs der Kreatur (eigene Ziele und Verbündete bleiben unberührt).
+   */
+  healInverterFuer(zielKontrolleur) {
+    if (!Number.isInteger(zielKontrolleur)) return null;
+    for (const g of this.cardInstances) {
+      if (g.zone !== ZONES.SUPPORT || g.faceDown) continue;
+      const c = g.controller ?? g.owner;
+      if (c === zielKontrolleur || !this.opponentsOf(c).includes(zielKontrolleur)) continue;
+      const script = loadCardEffect(g.counters?._effectOverride || g.name);
+      if (!script?.invertsOpponentHealing) continue;
+      if (this.isCreatureEffectSuppressed(g) || this.isCardPassiveDormant(g)) continue;
+      return g;
+    }
+    return null;
+  }
+
+  /** Wandelt die Heilung in Schaden (Typ `other`, Quelle = der Heiler); true = erledigt (der Aufrufer bricht die Heilung ab). Animation `inverted_heal` auf dem Ziel, Schaden beim Einschlag. */
+  async _healUmgekehrtDurchZentaur(source, target, kind, zielKontrolleur, heroIdx, amount) {
+    const zentaur = this.healInverterFuer(zielKontrolleur);
+    if (!zentaur) return false;
+    this.log('heal_reversed', { source: source?.name, target: kind === 'hero' ? this._heroLabel(target) : target.name, amount, by: zentaur.name });
+    if (!this._inMctsSim && !this._fastMode) {
+      this._broadcastEvent('play_zone_animation', {
+        type: 'inverted_heal', owner: kind === 'hero' ? zielKontrolleur : this.physicalSide(target), heroIdx, zoneSlot: kind === 'creature' ? target.zoneSlot : -1,
+      });
+      await this._delay(820);   // Einschlag der roten Kreuze (`inverted_heal` in app-board.jsx), dann der Schaden
+    }
+    if (kind === 'hero') await this.actionDealDamage(source, target, amount, 'other');
+    else await this.actionDealCreatureDamage(source, target, amount, 'other');
+    return true;
   }
 
   /** ★ Anti Grav Trap: „any healing that target would receive for the rest of the turn is applied as damage" — Marke am Ziel-Objekt (Held oder Karteninstanz), gilt für den laufenden Zug. */
