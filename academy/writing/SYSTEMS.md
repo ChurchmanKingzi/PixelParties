@@ -128,7 +128,7 @@ Keine eigenen Szenen (Daten/Helfer).
 
 ═══════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: „The Six O'Clock Ding“ — Brandens Streich in der Rare Hall und Annis Werktagsrunde (Quest „Under Sixteen“, 71-q-branden.js; QUESTS.md › Branden: „zu festen Zeiten an Fundstellen Dinge ablegen, ohne Annis Runde zu begegnen“). Story-Dateien
 
-Szenen (9): `ding_s_karaoke` `ding_s_tin` `ding_s_shield` `ding_s_mail` `ding_caught` `ding_lone` `ding_wait_sofa` `ding_wait_window` `ding_anni`
+Szenen (9): `ding_s_karaoke` `ding_s_tin` `ding_s_shield` `ding_s_mail` `ding_caught` `ding_lone` `ding_wait_table` `ding_wait_window` `ding_anni`
 
 ## `71-q-eberhart-plan.js`
 

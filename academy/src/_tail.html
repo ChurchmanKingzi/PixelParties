@@ -175,7 +175,9 @@ function sub(s){
   // Initiale hinter Nachnamen/Notizen: „Vance, R.“, „VANCE, R.“, Livvies „SLEEVES, R.“ → Initiale des gewählten Vornamens
   const ini = f.charAt(0).toUpperCase() + '.';
   return String(s).replace(/\b(Vance|VANCE|SLEEVES), R\./g, (m, w) => (w === 'Vance' ? l : w === 'VANCE' ? l.toUpperCase() : w) + ', ' + ini).replace(/Row-Row/g, rr + '-' + rr)
-    .replace(/\bROWAN\b/g, f.toUpperCase()).replace(/\bVANCE\b/g, l.toUpperCase()).replace(/\bRowan\b/g, f).replace(/\bVance\b/g, l);
+    // Auch Ketten ohne Leerzeichen („RowanRowanRowan!“, Nathans Weckruf): jede Wiederholung einzeln ersetzen
+    .replace(/\b(?:ROWAN)+\b/g, m => f.toUpperCase().repeat(m.length / 5)).replace(/\b(?:VANCE)+\b/g, m => l.toUpperCase().repeat(m.length / 5))
+    .replace(/\b(?:Rowan)+\b/g, m => f.repeat(m.length / 5)).replace(/\b(?:Vance)+\b/g, m => l.repeat(m.length / 5));
 }
 const castName = (id) => { const c = W.cast[id]; return c ? c.name : id; };
 // Was Rowan über den Namen weiß: 'Olivia "Livvie" Thana' erscheint als 'Livvie Thana', bis der volle Name gefallen ist (@fullname).
@@ -1119,13 +1121,22 @@ function refreshFollowers(){
 }
 // mapTo-Ziel einer Szene (z. B. „im Dome stehen bleiben“): gilt vor allen anderen Regeln, sobald das Gespräch endet
 let pendingMapTo = null;
+// Ort der Geschichte = Raum hinter einer Tür (O-297): Liegt der Platz des Ortes auf der Außenkarte an einer Tür und zeigt sein Bild genau
+// diesen Raum (data/bg-areas.json, z. B. cafeteria, council_room, library, campus_store), steht Rowan nach einem Ortswechsel durch eine
+// Szene (goto, endAt, travel) im Raum, nicht davor – wie beim Hineinlaufen (walkedInto setzt dort den Ort der Tür). Orte, deren Bild das
+// Gelände draußen ist (lighthouse, orchard, commons_beach, ruin_gate, die w_*-Stellen …), oder deren Außen- und Raumbild gleich sind
+// (sea_cave), bleiben an der Tür.
+function roomLoc(pid){
+  try { const R = CMAP && CMAP.inner && CMAP.inner(pid), bg = (W.locations[pid] || {}).background; if (!R || !bg) return false;
+    return bgAreaPic(R) === bg && bgAreaPic(CMAP.placeOf(pid)) !== bg; } catch (e) { return false; }
+}
 function syncMap(pos, keepLoc){
   if (!CMAP) return;
   try {
     if (pendingMapTo) { const t = pendingMapTo; pendingMapTo = null; CMAP.goTo(t[0], t[1], t[2]); lastMapLoc = S.location; }
     else
     if (pos && keepLoc != null && S.location === keepLoc) { CMAP.goTo(pos.map, Math.floor(pos.x / 16), Math.floor((pos.y - 1) / 16)); lastMapLoc = S.location; }
-    else if (lastMapLoc !== S.location) { CMAP.goPlace(S.location); lastMapLoc = S.location; }
+    else if (lastMapLoc !== S.location) { CMAP.goPlace(S.location, roomLoc(S.location)); lastMapLoc = S.location; }
   } catch (e) {}
   refreshMapPeople(true); followKey = ''; refreshFollowers(); updateBar();
 }

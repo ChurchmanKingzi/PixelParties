@@ -33150,7 +33150,7 @@
      },
      {
       "id": "ines_3",
-      "text": "Thirty years ago she was one of the best players in Europe and quit the day after a lost final.",
+      "text": "Twenty-seven years ago she was one of the best players in Europe and quit the day after a lost final.",
       "how": "Ask about the old trophy behind the grinder."
      },
      {
@@ -35586,7 +35586,7 @@
     },
     "duel": {
      "skill": 7,
-     "style": "Bloody King Zi: a ruthless old Spell deck of kings, Storms and a blood-red Area, the deck she won off László thirty years ago. She plays it like she cooks: hot and without hesitation.",
+     "style": "Bloody King Zi: a ruthless old Spell deck of kings, Storms and a blood-red Area, the deck she won off László twenty-eight years ago. She plays it like she cooks: hot and without hesitation.",
      "tilt": "Food going to waste. A half-eaten bowl at the table distracts her more than any opponent."
     }
    },
@@ -78913,7 +78913,7 @@
      "Gathering Storm": "Her own Storm: you pick three of your targets to zap each turn.",
      "Giga Steroids": "A second action, for effects only."
     },
-    "plan": "A ruthless old Spell deck. Cooldin plays Blood Rock from the deck: at the end of every turn the active player's Heroes take 100, and her Heroes wear Diver Helmets, so it only hurts you. King Zi shows you three Spells and casts the one you pick, which is never good for you. Leadership and Magnetic Gloves dig for her own Gathering Storm, Pyroblast and Chain Lightning finish, Play Money and Treasure Chests pay for it. It is the deck she won off László thirty years ago and she has never needed another. Its weakness: the Blood Rock is an Area, and the Helmets are equipment.",
+    "plan": "A ruthless old Spell deck. Cooldin plays Blood Rock from the deck: at the end of every turn the active player's Heroes take 100, and her Heroes wear Diver Helmets, so it only hurts you. King Zi shows you three Spells and casts the one you pick, which is never good for you. Leadership and Magnetic Gloves dig for her own Gathering Storm, Pyroblast and Chain Lightning finish, Play Money and Treasure Chests pay for it. It is the deck she won off László twenty-eight years ago and she has never needed another. Its weakness: the Blood Rock is an Area, and the Helmets are equipment.",
     "looks": {
      "early": "Blood Rock overhead from turn one, Diver Helmets on her Heroes, 100 off yours every turn.",
      "mid": "King Zi showing three Spells and you choosing the least bad.",
@@ -92936,7 +92936,7 @@
      "Read the Rare Hall noticeboard: floor meetings, quiet hours, ladder leaders by floor",
      "Leave a note in somebody's brass mailbox",
      "Look at the inter-dorm shield and the engraved years",
-     "Wait on the lobby sofa and watch the middle class of the Academy go by",
+     "Wait by the low table in the corner and watch the middle class of the Academy go by",
      "Ask the desk who is in",
      "Notice which mailboxes are overflowing"
     ],

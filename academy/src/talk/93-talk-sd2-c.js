@@ -83,7 +83,7 @@ SD.scene("maisie", 2, "ev", [
       T("maisie", "\"Have I? Ta.\" She wipes it and moves the smear to her ear. \"Solder. It's always solder. I'll have it out of me hair by Friday.\""),
     ] },
   ] },
-  T("maisie", "\"Right, you can set that lamp down, love. Tonight it's marbles. Tomorrow I've a table that's been sulking since Monday, and it'll not mend itself.\"")
+  T("maisie", "\"Right, you can set that lamp down, love. Tonight it's marbles. Tomorrow I've got a table that's been sulking since Monday, and it won't mend itself.\"")
 ]);
 
 // ═══════════ Junho: der Bericht der Lobsters ═══════════

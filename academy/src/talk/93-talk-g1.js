@@ -2225,8 +2225,9 @@ scene("talk_trixie_week2", {
     ] },
     ...OUT("trixie", "week2"),
     { when: FFR("trixie"), jump: "ffr" },
-    // CAKE_AFTER: erstes Wiedersehen nach dem Geburtstag (Tag 10), wenn das Hauptgespräch schon vorher war (O-048)
-    { when: (s) => s.day > 10 && !s.vars.trixie_cake_told, jump: "cake_after" },
+    // CAKE_AFTER: erstes Wiedersehen nach dem Geburtstag (Tag 10), wenn das Hauptgespräch schon vorher war (O-048); nur bis eine Woche
+    // danach (O-329: an Tag 45 erzählt sie nicht mehr vom Kuchen)
+    { when: (s) => s.day > 10 && s.day <= 17 && !s.vars.trixie_cake_told, jump: "cake_after" },
     ...POOL("trixie", P_TRIXIE),
     { end: true },
     { label: "cake_after" },

@@ -136,7 +136,7 @@ SD.scene("maisie", 3, "fh", [
     ] },
     { text: "\"Nervous about the first lecture?\"", steps: [
       ME("\"Nervous about the first lecture?\""),
-      T("maisie", "\"Lore and history? Me? I fix things, love.\" She turns a bulb against the light. \"It's Table Practicum at half twelve I'm after. Real holo tables, in a proper room. I've told them I'll not open one.\" A beat. \"I'll look at the screws, mind.\""),
+      T("maisie", "\"Lore and history? Me? I fix things, love.\" She turns a bulb against the light. \"It's Table Practicum at half twelve I'm after. Real holo tables, in a proper room. I've told them I won't open one.\" A beat. \"I'll look at the screws, mind.\""),
     ] },
     { text: "\"Why only the palms?\"", steps: [
       ME("\"Why only the palms?\""),

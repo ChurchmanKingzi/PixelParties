@@ -315,10 +315,11 @@ const ALPHA = (s) => {
 // SPIELERNAME (Spielgestalter 9.12.2026): Vor- und Nachname wählt der Spieler (s.vars.pn / s.vars.pl). Texte schreiben „Rowan“ und
 //   „Vance“ wörtlich — die Anzeige ersetzt genau diese Wörter (auch ROWAN/VANCE, „Row-Row“, „Vance, R.“; sub() in _tail.html).
 //   NIE fest verdrahten: Initialen, Buchstabieren, Namensraten, Reime oder Spitznamen aus dem Namen. Dafür diese Helfer:
-//   PNAME(s) / LNAME(s) Vor-/Nachname, INIT(s) Initiale des Vornamens ("R"), NAMEGUESS(s) drei Vornamen mit derselben Initiale.
+//   PNAME(s) / LNAME(s) Vor-/Nachname (ohne gewählten Namen der Standardname Roman Carter wie W.player.def, PN/LN in _tail.html,
+//   save-ui.js, game-bridge.js und server.js; O-232), INIT(s) Initiale des Vornamens ("R"), NAMEGUESS(s) drei Vornamen mit derselben Initiale.
 //   Antwort-Optionen sind feste Strings: dort keine Ableitung. Prüfen: node tools/names.js
-const PNAME = (s) => String((s && s.vars && s.vars.pn) || 'Rowan').trim() || 'Rowan';
-const LNAME = (s) => String((s && s.vars && s.vars.pl) || 'Vance').trim() || 'Vance';
+const PNAME = (s) => String((s && s.vars && s.vars.pn) || 'Roman').trim() || 'Roman';
+const LNAME = (s) => String((s && s.vars && s.vars.pl) || 'Carter').trim() || 'Carter';
 const INIT = (s) => PNAME(s).charAt(0).toUpperCase();
 const NAMEGUESS = (s) => {
   const t = { A: ['Arthur', 'Alice', 'Ambrose'], B: ['Bernard', 'Bella', 'Barnaby'], C: ['Charles', 'Clara', 'Cuthbert'], D: ['David', 'Dora', 'Desmond'],
