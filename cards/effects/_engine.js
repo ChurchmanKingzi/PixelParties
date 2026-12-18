@@ -34305,6 +34305,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       blockedIndices: oppGesperrt,
       cancellable: !!opts.cancellable,
       autoConfirm: effectiveCount === 1,
+      ...(opts.promptExtra && typeof opts.promptExtra === 'object' ? opts.promptExtra : {}),   // The Master's Spy: sichtbare Karten für die CPU-Wahl
     });
     if (!prompt || prompt.cancelled) return { cancelled: true };
     const raw = Array.isArray(prompt.selectedIndices) ? prompt.selectedIndices : [];
@@ -34352,7 +34353,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Reaktionsfenster (Ambush the Scout): Zugriff auf die fremde
     // Hand deckt sie zugleich auf — Kategorie 'steal' schließt das
     // Ansehen mit ein.
-    if (await this.checkHandInteractionReaction(oppIdx, 'steal',
+    // `opts.ohneReaktionsfenster`: der Aufrufer hat das Fenster schon geöffnet (The Master's Spy: ein Tausch öffnet es einmal je Richtung VOR beiden Wahlen, nie mittendrin).
+    if (!opts.ohneReaktionsfenster && await this.checkHandInteractionReaction(oppIdx, 'steal',
           { byPi: pi, count: opts.count || 1, sourceName: opts.sourceName })) {
       return { stolen: [], cancelled: false, fizzled: true, negated: true };
     }
@@ -34442,7 +34444,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       // that uses the canonical hand-steal path (Thieving Strike,
       // Loot the Leftovers, any future steal cards) picks the hook
       // up automatically.
-      for (const cardName of stolen) {
+      // `opts.ohneKlauHook`: ein TAUSCH (The Master's Spy) ist kein Klauen — keine „card taken from opponent"-Hooks (Lilly …).
+      if (!opts.ohneKlauHook) for (const cardName of stolen) {
         await this.runHooks('onCardTakenFromOpponent', {
           takerPi: pi, fromZone: 'hand', cardName,
         });

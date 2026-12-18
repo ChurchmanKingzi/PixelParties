@@ -8997,6 +8997,71 @@ function ppFxZelleFuer(props, fallbackS) {
 window.ppFxZelle = ppFxZelle; window.ppFxHeldPixel = ppFxHeldPixel; window.ppFxZelleFuer = ppFxZelleFuer;
 window.ppFxZelleFuer = ppFxZelleFuer;
 
+// ── The Master's Spy (19.12.2026): dunkle Partikel beim Handkarten-TAUSCH (`play_spy_trade`; Server: cards/effects/the-master-s-spy.js). PIXELART, EINE Leinwand über dem Bild, Zelle = Hero-Pixel.
+// Aus beiden Händen steigen dunkle Zellen auf und strömen in zwei gegenläufigen, sich verschlingenden Bahnen zur jeweils anderen Hand (harte Quadrate mit zwei Nachzieh-Zellen, kein Alpha);
+// beim Abflug und bei der Ankunft schlägt je ein dunkler Ring (Schachbrett-Dither) aus. Läuft neben den beiden echten Kartenflügen (`play_hand_steal`) des Servers.
+const PP_SPY_DUNKEL = ['#08060c', '#222222', '#291f3d', '#401a66', '#59606e'];   // fast schwarz … violett … Rauchgrau
+const PP_SPY_RAND = '#b278ed';   // heller Violett-Rand, damit die dunklen Klumpen auch auf dem dunklen Brett lesbar bleiben
+function ppSpyTrade(p) {
+  if (window._playAnimations === false) return false;
+  const meH = document.querySelector('.game-hand-me'), opH = document.querySelector('.game-hand-opp');
+  if (!meH || !opH) return false;
+  const S = Math.max(2, Math.round(window.ppFxZelleFuer ? window.ppFxZelleFuer({}) : 3));
+  const W = window.innerWidth, H = window.innerHeight, gw = Math.ceil(W / S), gh = Math.ceil(H / S);
+  const cv = document.createElement('canvas'); cv.width = gw; cv.height = gh;
+  cv.style.cssText = `position:fixed;left:0;top:0;width:${gw * S}px;height:${gh * S}px;pointer-events:none;z-index:10190;image-rendering:pixelated;`;
+  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+  const mitte = (el) => { const r = (el.querySelector('.game-hand-cards') || el).getBoundingClientRect(); return { x: (r.left + r.width / 2) / S, y: (r.top + r.height / 2) / S, br: Math.max(8, r.width / S * 0.35) }; };
+  const A = mitte(meH), B = mitte(opH);                                   // A = meine Hand (unten), B = Gegnerhand (oben)
+  const dauer = p.duration || 2000, vor = Math.max(0, (p.highlightMs || 450) - 150);   // die Partikel beginnen kurz vor dem Abflug der Karten
+  const N = 130;
+  const teile = Array.from({ length: N }, (_, i) => ({
+    richtung: i % 2, t0: vor + Math.random() * 650, reise: 850 + Math.random() * 350, amp: 4 + Math.random() * 9, ph: Math.random() * 6.28, wellen: 1.5 + Math.random() * 1.5,
+    start: (Math.random() - 0.5) * 2, farbe: PP_SPY_DUNKEL[Math.floor(Math.random() * 3)], gr: 2 + Math.floor(Math.random() * 3),
+  }));
+  const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
+  const ring = (cx, cy, r, d, farbe, a) => {   // Ring aus Zellen mit Schachbrett-Dither (a = Dichte 0..1)
+    g.fillStyle = farbe;
+    const n = Math.ceil(r * 7);
+    for (let k = 0; k < n; k++) {
+      const w = (k / n) * Math.PI * 2, x = Math.round(cx + Math.cos(w) * r), y = Math.round(cy + Math.sin(w) * r * 0.55);
+      if ((BAYER[y & 3][x & 3] + 0.5) / 16 < a) g.fillRect(x, y, d, d);
+    }
+  };
+  const t0 = Date.now();
+  if (window.playSFX) { window.playSFX('elem_dark', { dedupe: 0, category: null, volume: 0.9, rate: 0.85, delay: vor }); window.playSFX('elem_dark', { dedupe: 0, category: null, volume: 0.7, rate: 0.7, delay: vor + 900 }); }
+  document.body.appendChild(cv);
+  const iv = setInterval(() => {
+    const t = Date.now() - t0;
+    g.clearRect(0, 0, gw, gh);
+    if (t >= dauer) { clearInterval(iv); cv.remove(); return; }
+    // Ringe: Abflug an beiden Händen, Ankunft an der Gegenseite
+    [[A, vor, 0.9], [B, vor, 0.9], [B, vor + 950, 0.8], [A, vor + 950, 0.8]].forEach(([pt, ts, st]) => {
+      const u = (t - ts) / 520; if (u < 0 || u > 1) return;
+      ring(pt.x, pt.y, 3 + u * pt.br, u < 0.5 ? 3 : 2, PP_SPY_RAND, (1 - u) * st);
+      ring(pt.x, pt.y, 1 + u * pt.br * 0.7, 2, PP_SPY_DUNKEL[0], (1 - u) * st);
+    });
+    teile.forEach((q) => {
+      const u = (t - q.t0) / q.reise; if (u < 0 || u > 1) return;
+      const von = q.richtung === 0 ? A : B, nach = q.richtung === 0 ? B : A;
+      const spur = (uu) => {
+        const e = uu * uu * (3 - 2 * uu);
+        const dx = nach.x - von.x, dy = nach.y - von.y, len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;                                // Querrichtung: die beiden Bahnen winden sich umeinander
+        const wob = Math.sin(uu * Math.PI * 2 * q.wellen + q.ph) * q.amp * Math.sin(uu * Math.PI) * (q.richtung === 0 ? 1 : -1);
+        return { x: von.x + q.start * von.br * 0.5 + dx * e + nx * wob, y: von.y + dy * e + ny * wob };
+      };
+      const k = spur(u), k1 = spur(Math.max(0, u - 0.05)), k2 = spur(Math.max(0, u - 0.1));
+      g.fillStyle = PP_SPY_DUNKEL[2]; g.fillRect(Math.round(k2.x), Math.round(k2.y), Math.max(1, q.gr - 1), Math.max(1, q.gr - 1));
+      g.fillStyle = PP_SPY_DUNKEL[3]; g.fillRect(Math.round(k1.x), Math.round(k1.y), q.gr, q.gr);
+      g.fillStyle = PP_SPY_RAND; g.fillRect(Math.round(k.x) - 1, Math.round(k.y) - 1, q.gr + 2, q.gr + 2);   // Rand
+      g.fillStyle = q.farbe; g.fillRect(Math.round(k.x), Math.round(k.y), q.gr, q.gr);
+    });
+  }, 33);
+  return true;
+}
+window.ppSpyTrade = ppSpyTrade;
+
 function ppSalve(malen, ende, vorbereiten, opts) {
   // `opts.extra` (Als Befund 10.10., Sky Shaman: „die Animation ist auf die Karte begrenzt und abgeschnitten"): zusaetzlicher Rand in Bildschirmpixeln um
   // Ursprung und Ziele. Der Canvas misst sich von den MITTEN der Ziele aus — alles, was weiter als ~10 px ueber die Kartenkante hinausragt (Federn, Strahl, ein
@@ -55550,6 +55615,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }, highlightMs);
     };
     socket.on('play_hand_steal', onHandSteal);
+    const onSpyTrade = (p) => { try { ppSpyTrade(p); } catch (e) { /* ohne Partikel: die Karten fliegen trotzdem */ } };   // The Master's Spy: dunkle Partikel beim Tausch
+    socket.on('play_spy_trade', onSpyTrade);
     const onBlindPickHighlight = ({ indices }) => {
       setStealHighlightMe(new Set(indices || []));
     };
@@ -56072,6 +56139,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('punch_box_animation', onPunchBox);
       socket.off('tears_of_creation_animation', onTearsOfCreation);
       socket.off('play_hand_steal', onHandSteal);
+      socket.off('play_spy_trade', onSpyTrade);
       socket.off('blind_pick_highlight', onBlindPickHighlight);
       socket.off('play_cloak_vanish', onCloakVanish);
       socket.off('play_skull_burst', onSkullBurst);
