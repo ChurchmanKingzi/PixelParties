@@ -1,0 +1,22 @@
+{
+  "creature": "Preserving Puppet Vinny",
+  "sheet": "preserving-puppet-vinny.png",
+  "frameWidth": 32,
+  "frameHeight": 40,
+  "frames": 48,
+  "frameMs": 80,
+  "loop": true,
+  "layout": "horizontal",
+  "padTop": 2,
+  "padLeft": 3,
+  "padRight": 3,
+  "padBottom": 2,
+  "faceX": 16.0,
+  "kern": {
+    "x": 3,
+    "y": 13,
+    "w": 26,
+    "h": 24
+  },
+  "anchorX": 16.0
+}

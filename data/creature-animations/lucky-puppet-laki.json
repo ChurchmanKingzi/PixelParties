@@ -1,0 +1,22 @@
+{
+  "creature": "Lucky Puppet Laki",
+  "sheet": "lucky-puppet-laki.png",
+  "frameWidth": 26,
+  "frameHeight": 44,
+  "frames": 48,
+  "frameMs": 80,
+  "loop": true,
+  "layout": "horizontal",
+  "padTop": 2,
+  "padLeft": 3,
+  "padRight": 3,
+  "padBottom": 2,
+  "faceX": 13.0,
+  "kern": {
+    "x": 3,
+    "y": 15,
+    "w": 20,
+    "h": 26
+  },
+  "anchorX": 13.0
+}

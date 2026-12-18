@@ -1,0 +1,22 @@
+{
+  "creature": "Loving Puppet Pavi",
+  "sheet": "loving-puppet-pavi.png",
+  "frameWidth": 44,
+  "frameHeight": 44,
+  "frames": 48,
+  "frameMs": 80,
+  "loop": true,
+  "layout": "horizontal",
+  "padTop": 2,
+  "padLeft": 3,
+  "padRight": 3,
+  "padBottom": 2,
+  "faceX": 22.0,
+  "kern": {
+    "x": 3,
+    "y": 10,
+    "w": 38,
+    "h": 31
+  },
+  "anchorX": 22.0
+}
