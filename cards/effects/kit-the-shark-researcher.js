@@ -240,7 +240,7 @@ module.exports = {
           id: 'C',
           label: '🗑️ Opp Discards Random',
           description: 'Your opponent discards 1 random card from their hand.',
-          color: 'var(--warning)',
+          color: 'var(--accent4)',
         });
       }
 

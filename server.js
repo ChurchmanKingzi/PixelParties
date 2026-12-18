@@ -13292,7 +13292,7 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
         options: availableEffects.map((e, i) => ({
           id: `effect-${i}`, label: e.name,
           description: e.script.heroEffect || '',
-          color: e.inst?.zone === 'support' ? 'var(--warning)' : 'var(--accent)',
+          color: e.inst?.zone === 'support' ? 'var(--accent4)' : 'var(--accent)',
         })),
         cancellable: true,
         // Each option is a different Hero Effect — distinct effects.
