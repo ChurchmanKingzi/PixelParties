@@ -149,3 +149,28 @@ test('Bottled Lightning (Trank): die Blitze laufen durch denselben Kettenblitz �
   await kettenblitz(t.e, { quelle: { name: 'Bottled Lightning', owner: 0 }, zone: 'hand', ziele: [erste], alleZiele: ziele, schaden: [150], typ: 'potion' });
   assert.equal(t.gefragt('Anti-Magnetic Armor'), 1, 'Umleitungsfenster für den Blitz');
 });
+
+test('Night Mare: der Zugspieler wählt ein eigenes Ziel → umleitbar', async () => {
+  const t = neu();
+  t.gs.activePlayer = 1;
+  t.kreatur(0, 0, 0, 'Night Mare');
+  const dummy = t.kreatur(1, 0, 0, 'Test Dummy');
+  t.e.waehle = (liste) => [liste.find(x => x.type === 'hero' && x.heroIdx === 0).id];
+  await t.e.runHooks('onTurnStart', {});
+  assert.equal(t.gefragt('Test Dummy'), 1);
+  assert.equal(hpH(t, 1, 0), 400);
+  assert.equal(steht(t, dummy), false);
+});
+
+test('Assault Eagle: die Antwort des Gegners (50 Schaden auf Ziele seiner Wahl) ist umleitbar', async () => {
+  const S = require('../cards/effects/assault-eagle');
+  const t = neu();
+  const adler = t.kreatur(0, 0, 0, 'Assault Eagle');
+  const dummy = t.kreatur(1, 0, 0, 'Test Dummy');
+  let n = 0;
+  t.e.waehle = (liste) => (++n === 1 ? [liste.find(x => x.id === 'hero-1-1').id] : [liste.find(x => x.id === 'hero-1-0').id]);
+  await S.onCreatureEffect(t.e._createContext(adler, {}));
+  assert.equal(t.gefragt('Test Dummy') >= 1, true, 'Umleitungsfenster bei der Antwort');
+  assert.equal(hpH(t, 1, 0), 400, 'der vom Gegner gewählte Held 0 bleibt heil');
+  assert.equal(steht(t, dummy), false);
+});
