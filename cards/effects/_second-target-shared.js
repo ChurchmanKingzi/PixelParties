@@ -241,7 +241,8 @@ async function alleZieleTreffen(ctx, cfg) {
   const spellScript = loadCardEffect(ctx.spellName);
   if (!spellScript?.hooks?.onPlay || !spellErlaubtZweitziel(spellScript)) return;
   const getroffen = ctx.damageTargets || [];
-  if (getroffen.length === 0) return;                                                    // die Attack hat nichts getroffen
+  const gewaehlt = (gs._alleZielGewaehlt && gs._alleZielGewaehlt.key === (gs._spellDamageLog || null)) ? gs._alleZielGewaehlt.ids : [];   // Hauptwahl der Engine (auch bei Attacks ohne Schadensprotokoll)
+  if (getroffen.length === 0 && gewaehlt.length === 0) return;                          // die Attack hat nichts getroffen
   // Alle Ziele des Gegners (IDs wie `promptDamageTarget`: Held `hero-<Seite>-<Platz>`, Support-Karte `equip-<Seite>-<Held>-<Platz>`), die der Hauptwurf noch nicht getroffen hat.
   const gegner = new Set(engine.opponentsOf(pi));
   const alle = [];
@@ -255,7 +256,7 @@ async function alleZieleTreffen(ctx, cfg) {
     if ((inst.counters?.currentHp ?? 1) <= 0 || !engine._istKreaturenInstanz(inst)) continue;   // nur echte Kreaturen
     alle.push(`equip-${engine.physicalSide(inst)}-${inst.heroIdx}-${inst.zoneSlot}`);
   }
-  const getroffenIds = new Set(getroffen.map(t => t.id));
+  const getroffenIds = new Set([...getroffen.map(t => t.id), ...gewaehlt]);
   const rest = alle.filter(id => !getroffenIds.has(id));
   if (rest.length === 0) return;
 
@@ -297,7 +298,7 @@ async function alleZieleTreffen(ctx, cfg) {
     }
   } finally {
     require('./_arrows-shared').kugelSchildVerwerfen(engine, schild);
-    delete gs._alleZieleLaeuft;
+    delete gs._alleZieleLaeuft; delete gs._alleZielGewaehlt;
     if (logVorher === undefined) delete gs._spellDamageLog; else gs._spellDamageLog = logVorher;
     if (exVorher === undefined) delete gs._spellExcludeTargets; else gs._spellExcludeTargets = exVorher;
     if (abbruchVorher === undefined) delete gs._spellCancelled; else gs._spellCancelled = abbruchVorher;

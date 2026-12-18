@@ -38680,6 +38680,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     const n = Math.min(Math.max(1, config.maxTotal ?? 1), waehlbar.length);
     const gew = this.baueZielAuswahl(waehlbar, config, n);
     if (!Array.isArray(gew) || gew.length === 0) return null;
+    // Die Hauptwahl merken (am Wurfprotokoll dieser Attack): Attacks, die nicht schaden, sondern besiegen/versetzen (Midnight Assault, Ultimate Destroyer Punch), schreiben nichts ins Protokoll — der Folgetreffer
+    // (`_second-target-shared.js › alleZieleTreffen`) liest hier, welche Ziele schon gewählt wurden.
+    if (!this.gs._alleZieleLaeuft) {
+      const lg = this.gs._spellDamageLog || null;
+      const alt = (this.gs._alleZielGewaehlt && this.gs._alleZielGewaehlt.key === lg) ? this.gs._alleZielGewaehlt.ids : [];
+      this.gs._alleZielGewaehlt = { key: lg, ids: [...new Set([...alt, ...gew])] };
+    }
     return await this._zielwahlAbschliessen(playerIdx, validTargetsAlle, config, gew);
   }
 

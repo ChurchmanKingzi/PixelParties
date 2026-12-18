@@ -213,6 +213,7 @@ test('Attacks, die eigene ODER gegnerische Ziele treffen können (Midnight Assau
   await spieleAttack(t, 'Midnight Assault');
   assert.equal(gefragt, 0, 'keine Zielwahl');
   assert.ok(t.archer.zone !== 'support' || (t.archer.counters.currentHp ?? 1) <= 0, 'gegnerische Kreatur besiegt');
+  assert.ok(t.cav.zone !== 'support' || (t.cav.counters.currentHp ?? 1) <= 0, 'ALLE gegnerischen Kreaturen besiegt, nicht nur die erste (Attack ohne Schadensprotokoll)');
   assert.ok(eigener.zone === 'support' && !((eigener.counters.currentHp ?? 1) <= 0), 'eigene Kreatur unberührt');
 });
 
