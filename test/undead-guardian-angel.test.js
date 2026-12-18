@@ -124,3 +124,30 @@ test('Abzeichen „Grants <Held> an extra life" und Puzzle-Editor-Schalter „Su
   assert.match(editor, /cardName=\{cards\[0\]\} wirtName=\{p\.heroes\?\.\[hi\]\?\.name\}/, 'der Editor zeigt dasselbe Abzeichen');
   assert.match(lies(['server.js']), /inst\.name === 'Undead Guardian Angel' && cs\._summonedByNecromancy\) inst\.counters\._summonedByNecromancy = true/, 'Server-Lader setzt die Necromancy-Marke');
 });
+
+test('Held-Abzeichen: `hero._undeadLife` folgt dem Brett (gesetzt solange das Bonus-Leben liegt, weg nach Verbrauch/Entfernen)', async () => {
+  const { abgleichen } = require('../cards/effects/_undead-life-shared');
+  const t = neu();
+  const uga = t.kreatur(0, 0, 0, CARD);
+  const held = t.gs.players[0].heroes[0], anderer = t.gs.players[0].heroes[1];
+  abgleichen(t.e);
+  assert.equal(held._undeadLife, true); assert.equal(anderer._undeadLife, undefined, 'nur der Held der Spalte');
+  t.e.sync = GameEngine.prototype.sync;                          // der echte Abgleich läuft über `sync()`
+  uga.counters._ugaVerbraucht = true; abgleichen(t.e);
+  assert.equal(held._undeadLife, undefined, 'verbraucht: Marke weg');
+  uga.counters._ugaVerbraucht = false; abgleichen(t.e);
+  assert.equal(held._undeadLife, true);
+  await t.e.actionDestroyCard({ name: 'Fireball', owner: 1, controller: 1 }, uga, { sourceOwner: 1 });
+  abgleichen(t.e);
+  assert.equal(held._undeadLife, undefined, 'Kreatur weg: Marke weg');
+  const u = neu(); u.kreatur(0, 0, 0, CARD, false); abgleichen(u.e);
+  assert.equal(u.gs.players[0].heroes[0]._undeadLife, undefined, 'nicht per Necromancy beschworen: keine Marke');
+});
+
+test('Held-Abzeichen ist in Brett, Editor und Badge-Komponente verdrahtet', () => {
+  const lies = (f) => fs.readFileSync(path.join(__dirname, '..', ...f), 'utf8');
+  assert.match(lies(['public', 'app-shared.jsx']), /Has an additional life thanks to Undead Guardian Angel/);
+  assert.match(lies(['public', 'app-board.jsx']), /_undeadLife: hero\._undeadLife/);
+  assert.match(lies(['public', 'app-puzzle.jsx']), /_undeadLife: \(players\[si\]/);
+  assert.match(lies(['cards', 'effects', '_engine.js']), /_undead-life-shared'\)\.abgleichen\(this\)/);
+});

@@ -10073,6 +10073,10 @@ function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isO
       tooltip: `Soulmates: Cannot live without ${sm.partnerName || 'its Soulmate'}.`,
     });
   }
+  // Undead Guardian Angel: der HELD trägt das Gegenstück (`hero._undeadLife`, Engine `_undead-life-shared.abgleichen`; im Puzzle-Editor aus den Schaltern der Kreatur abgeleitet).
+  if (s._undeadLife) {
+    badges.push({ key: 'undead_life_hero', icon: '💀', tooltip: 'Has an additional life thanks to Undead Guardian Angel' });
+  }
   // Undead Guardian Angel (19.12.2026): das untote BONUS-LEBEN. Solange die Kreatur per Necromancy beschworen wurde (`_summonedByNecromancy`, im Puzzle-Editor als Schalter) und das Leben noch nicht
   // verbraucht ist (`_ugaVerbraucht`), trägt sie das Abzeichen; Wirt = der Held ihrer Spalte (`wirtName`, vom Brett bzw. Editor geliefert). KEIN Status, nicht heilbar.
   if (cardName === 'Undead Guardian Angel' && (c._summonedByNecromancy || s._summonedByNecromancy) && !(c._ugaVerbraucht || s._ugaVerbraucht)) {

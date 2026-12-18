@@ -4348,7 +4348,9 @@ function PuzzleCreator() {
                   {/* v1143: ohne Handliste — StatusBadges liefert selbst null */}
                   <StatusBadges statuses={{ ...(hero.statuses || {}), _extraLife: hero._extraLife,
                     // Hook-Up Haunting: dasselbe Abzeichen mit demselben Tooltip wie im Spiel (`app-shared.jsx`, StatusBadges)
-                    _soulmate: (() => { const l = soulmateLinks.find(x => x.si === si && x.hi === hi); return l ? { partnerName: l.partner } : undefined; })() }} isHero={true} />
+                    _soulmate: (() => { const l = soulmateLinks.find(x => x.si === si && x.hi === hi); return l ? { partnerName: l.partner } : undefined; })(),
+                    // Undead Guardian Angel: der Held trägt das Gegenstück zum Abzeichen der Kreatur, solange eine per Necromancy beschworene in seiner Spalte steht (Editor-Schalter).
+                    _undeadLife: (players[si]?.supportZones?.[hi] || []).some((cz, z) => (cz || [])[0] === 'Undead Guardian Angel' && players[si]?._creatureStatuses?.[hi + '-' + z]?._summonedByNecromancy) || undefined }} isHero={true} />
                   <BuffColumn buffs={hero.buffs} statuses={hero.statuses} />
                   {/* Alliance (v872): Abzeichen am VERBUENDETEN Helden —
                       dieselbe Auskunft wie am Spielbrett, damit im
