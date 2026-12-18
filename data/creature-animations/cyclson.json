@@ -1,0 +1,21 @@
+{
+  "creature": "Cyclson",
+  "sheet": "cyclson.png",
+  "frameWidth": 57,
+  "frameHeight": 38,
+  "frames": 48,
+  "frameMs": 70,
+  "loop": true,
+  "layout": "horizontal",
+  "padTop": 6,
+  "padLeft": 2,
+  "padRight": 2,
+  "padBottom": 2,
+  "faceX": 29.0,
+  "kern": {
+    "x": 9,
+    "y": 6,
+    "w": 40,
+    "h": 30
+  }
+}
