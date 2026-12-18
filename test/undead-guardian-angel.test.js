@@ -112,3 +112,15 @@ test('Beschwörung per Necromancy: der Held zeigt das untote Bonus-Leben (dunkle
   await S.hooks.onPlay({ _engine: u.e, card: hand, playedCard: hand });
   assert.equal(u.events.filter(([n, d]) => d && d.type === 'undead_bonus_life').length, 0);
 });
+
+test('Abzeichen „Grants <Held> an extra life" und Puzzle-Editor-Schalter „Summoned by Necromancy" sind verdrahtet (Brett, Editor, Server-Lader)', () => {
+  const lies = (f) => fs.readFileSync(path.join(__dirname, '..', ...f), 'utf8');
+  const shared = lies(['public', 'app-shared.jsx']);
+  assert.match(shared, /cardName === 'Undead Guardian Angel' && \(c\._summonedByNecromancy \|\| s\._summonedByNecromancy\) && !\(c\._ugaVerbraucht \|\| s\._ugaVerbraucht\)/, 'Abzeichen nur ohne verbrauchtes Leben');
+  assert.match(shared, /Grants \$\{wirtName \|\| 'its Hero'\} an extra life/);
+  assert.match(lies(['public', 'app-board.jsx']), /wirtName=\{p\?\.heroes\?\.\[i\]\?\.name\}/, 'das Brett reicht den Heldennamen der Spalte durch');
+  const editor = lies(['public', 'app-puzzle.jsx']);
+  assert.match(editor, /key: '_summonedByNecromancy', label: '💀 Summoned by Necromancy'.*scope: 'undeadGuardianAngel'/, 'Editor-Schalter');
+  assert.match(editor, /cardName=\{cards\[0\]\} wirtName=\{p\.heroes\?\.\[hi\]\?\.name\}/, 'der Editor zeigt dasselbe Abzeichen');
+  assert.match(lies(['server.js']), /inst\.name === 'Undead Guardian Angel' && cs\._summonedByNecromancy\) inst\.counters\._summonedByNecromancy = true/, 'Server-Lader setzt die Necromancy-Marke');
+});

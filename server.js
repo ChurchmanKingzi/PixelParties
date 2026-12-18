@@ -19818,6 +19818,8 @@ io.on('connection', (socket) => {
             if (cs._dkSilenced) inst.counters._dkSilenced = 1;
             // Spy in the Enemy's Camp: Spionage-Marke (Bitmaske der Sitze, die die Kreatur in ihrem Zug benutzen dürfen) — dieselbe Zahl wie im Spiel.
             // `true` (Puzzle-Editor-Schalter „Spying"): das Bit der ANDEREN Seite; eine Zahl gilt als fertige Bitmaske.
+            // Undead Guardian Angel: „per Necromancy beschworen" (Puzzle-Editor-Schalter) — dieselbe Marke wie im Spiel (`necromancy.js`); sie trägt das untote Bonus-Leben.
+            if (inst.name === 'Undead Guardian Angel' && cs._summonedByNecromancy) inst.counters._summonedByNecromancy = true;
             if (cs._spyMask === true) inst.counters._spyMask = 1 << (pi === 0 ? 1 : 0);
             else if (Number.isInteger(cs._spyMask) && cs._spyMask > 0) inst.counters._spyMask = cs._spyMask;
             if (cs.poisoned) { inst.counters.poisoned = 1; inst.counters.poisonStacks = cs.poisoned.stacks || 1; }

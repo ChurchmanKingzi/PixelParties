@@ -9582,7 +9582,7 @@ function PpStatusSpr({ kind, fallback, k: kFest }) {
 }
 window.PpStatusSpr = PpStatusSpr;
 
-function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isOpponentSide, ohneZahl }) {
+function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isOpponentSide, ohneZahl, wirtName }) {
   const badges = [];
   // Spielername zu einem Sitz-Index (das Brett stellt `window._ppPlayerNames` bereit); `null`, wenn unbekannt.
   const spielerName = (idx) => {
@@ -10072,6 +10072,11 @@ function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isO
       key: 'soulmates', icon: '💕', className: 'status-soulmates',
       tooltip: `Soulmates: Cannot live without ${sm.partnerName || 'its Soulmate'}.`,
     });
+  }
+  // Undead Guardian Angel (19.12.2026): das untote BONUS-LEBEN. Solange die Kreatur per Necromancy beschworen wurde (`_summonedByNecromancy`, im Puzzle-Editor als Schalter) und das Leben noch nicht
+  // verbraucht ist (`_ugaVerbraucht`), trägt sie das Abzeichen; Wirt = der Held ihrer Spalte (`wirtName`, vom Brett bzw. Editor geliefert). KEIN Status, nicht heilbar.
+  if (cardName === 'Undead Guardian Angel' && (c._summonedByNecromancy || s._summonedByNecromancy) && !(c._ugaVerbraucht || s._ugaVerbraucht)) {
+    badges.push({ key: 'undead_extra_life', icon: '💀', className: 'status-undead-life', tooltip: `Grants ${wirtName || 'its Hero'} an extra life` });
   }
   if (s.sirenLinked || c.sirenLinked) {
     const linkData = s.sirenLinked || c.sirenLinked;

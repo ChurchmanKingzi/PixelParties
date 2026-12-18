@@ -61817,7 +61817,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                       hinweis={window.poisonTooltipText ? window.poisonTooltipText(cc.poisonStacks || 1, p?.poisonDamagePerStack || 30, cc.poisonedUnhealable) : null}
                       karte={cards[cards.length-1]} /> : null}
                     {/* v1143: ohne Handliste, siehe Heldenreihe */}
-                    {cc ? <StatusBadges counters={cc} isHero={false} player={p} cardName={cards[cards.length-1]} /> : null}
+                    {cc ? <StatusBadges counters={cc} isHero={false} player={p} cardName={cards[cards.length-1]} wirtName={p?.heroes?.[i]?.name} /> : null}
                     {cc ? <BuffColumn buffs={cc.buffs} statuses={cc} cardName={cards[cards.length-1]} /> : null}
                     {ladung ? (
                       <div className={'zone-charge-badge' + (ladung.remaining === 0 ? ' zone-charge-empty' : '')}
