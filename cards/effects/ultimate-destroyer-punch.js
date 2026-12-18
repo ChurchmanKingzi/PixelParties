@@ -50,6 +50,8 @@ function besiegteHelden(engine, pi) {
 }
 
 module.exports = {
+  // Definitely not Andras (Heldenvertrag `trefferAlle`): die Wahl „Creature your opponent controls" IST die Zielwahl dieser Attack — sie entfällt bei ihm (Engine `_trefferAlleAuto`).
+  zielwahlIstTreffer: true,
   spellVisual: { impact: { type: 'udp_impact' }, impactMs: 420 },
 
   activeIn: ['hand'],

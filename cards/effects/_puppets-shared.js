@@ -89,6 +89,12 @@ function stampTriAdHopt(gs, pi) {
   gs.hoptUsed[TRI_AD_HOPT_KEY(pi)] = gs.turn;
 }
 function isPuppetHero(name)  { return PUPPET_HEROES.has(name); }
+/** Trägt dieser Held einen Puppet-Heldeneffekt — als eigener Name ODER als gewonnener Effekt (Night, the Herald of Chess nimmt Tri Fecta auf, ohne den Namen anzunehmen)? */
+function heroHasPuppetEffect(hero) {
+  if (!hero?.name) return false;
+  if (PUPPET_HEROES.has(hero.name)) return true;
+  return Array.isArray(hero.gainedEffectNames) && hero.gainedEffectNames.some(n => PUPPET_HEROES.has(n));
+}
 
 /**
  * Gemeinsame Skript-Flags aller Puppet-Tokens (Engine-Vertraege v704).
@@ -223,7 +229,7 @@ function puppetTokensInColumn(engine, pi, heroIdx, opts = {}) {
  */
 async function checkPuppetHeroDefeat(engine, pi, heroIdx, source, excludeId) {
   const hero = engine.gs.players[pi]?.heroes?.[heroIdx];
-  if (!hero?.name || hero.hp <= 0 || !isPuppetHero(hero.name)) return false;
+  if (!hero?.name || hero.hp <= 0 || !heroHasPuppetEffect(hero)) return false;
   if (puppetTokensInColumn(engine, pi, heroIdx, { excludeId }).length > 0) return false;
   // ★ W16b (A03-futuretech-04, Text „has no Tokens in its Support Zones"): gezählt wird, was PHYSISCH in den Zonen dieses Helden steht —
   // auch ein gestohlener Token (Kontrolle beim Gegner) steht weiter in der Spalte; er hält den Helden am Leben.
@@ -398,7 +404,7 @@ function instForTarget(engine, t) {
 
 /** Kontrolliert der Spieler einen lebenden Tri Fecta / Tri Ad? */
 function playerControlsPuppetHero(engine, pi) {
-  return (engine.gs.players[pi]?.heroes || []).some(h => h?.name && h.hp > 0 && isPuppetHero(h.name));
+  return (engine.gs.players[pi]?.heroes || []).some(h => h?.name && h.hp > 0 && heroHasPuppetEffect(h));
 }
 
 function hasLuck(engine, ownerIdx, t) {
@@ -606,7 +612,7 @@ module.exports = {
   TRI_FECTA, TRI_AD, SHISHI, BRAMMI, VINNY, PAVI, SARAS, LAKI,
   FECTA_SET, TO_AD, TO_FECTA, SWAP_ANIM,
   PUPPET_TOKEN_BASE, PUPPET_TOKEN_HOOKS,
-  isPuppetToken, isPuppetHero, triAdHoptFree, stampTriAdHopt,
+  isPuppetToken, isPuppetHero, heroHasPuppetEffect, triAdHoptFree, stampTriAdHopt,
   isPuppetActiveLocked, lockPuppetActives, canUsePuppetActive, isPuppetSwapInProgress, setPuppetSwapLock, puppetGlow,
   puppetTokensInColumn, checkPuppetHeroDefeat, puppetSupportZonesLocked,
   placePuppetToken, swapPuppetTokens,

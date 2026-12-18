@@ -221,13 +221,13 @@ module.exports = {
       engine.log('birthday_present_negated', { player: gs.players[pi]?.username });
       engine.returnToPile(pi, 'deck', oppChoice, 0);
     } else {
-      const oppInst = engine.handZugangSync(oppPs, oppChoice, { source: CARD_NAME });
-      oppInst.originalOwner = pi;
+      const oppInst = await engine.handZugangFenster(oppPs, oppChoice, { source: CARD_NAME, originalOwner: pi });
+      if (oppInst) oppInst.originalOwner = pi;   // Vampire on Fire: null = gelöscht statt hinzugefügt
       engine.log('card_added_to_hand', { card: oppChoice, player: oppPs.username, by: CARD_NAME });
     }
 
     for (const name of playerCards) {
-      engine.handZugangSync(ps, name, { source: CARD_NAME });
+      await engine.handZugangFenster(ps, name, { source: CARD_NAME });
       engine.noteHandZugangAusStapel(pi, name, { pile: 'deck', source: CARD_NAME });   // W72a: die 2 eigenen Karten kommen aus dem eigenen Deck (Control Monitors)
       // originalOwner defaults to pi (own deck → own hand) — no override.
       engine.log('card_added_to_hand', { card: name, player: ps.username, by: CARD_NAME });

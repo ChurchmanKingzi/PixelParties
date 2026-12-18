@@ -324,7 +324,7 @@ async function riderAngebot(engine, pi, riderId, death) {
     if (res?.negated) return;   // Off Duty & co.: Karte ist schon geroutet
     if (!res) {
       // Extremely unlikely (no free slot after all). Put back.
-      engine.handZugangSync(ps, CARD_NAME, { source: CARD_NAME, ohneInstanz: true });
+      await engine.handZugangFenster(ps, CARD_NAME, { source: CARD_NAME, ohneInstanz: true });
       engine.log('elven_rider_fizzle', { player: ps.username, reason: 'place_refused' });
       await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'place_refused' });   // v1360
       return;

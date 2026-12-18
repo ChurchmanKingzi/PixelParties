@@ -65,6 +65,8 @@ module.exports = {
     if (gs.firstTurnProtectedPlayer === oi) { engine.log('infiltration_fizzle', { player: ps.username, reason: 'first-turn protection' }); engine.sync(); return true; }   // Spielgestalter-Entscheidung 16.11.2026: verpufft (Einsatz verbraucht)
     const ops = gs.players[oi];
     if (!ops || (ops.mainDeck || []).length === 0) return false;
+    // Balloons: Infiltration greift in das Deck des Gegners — der Spieler kann gegen diese Ability geschützt sein (Einsatz verbraucht, Wirkung entfällt).
+    if (await engine.spielerBetroffenFenster(oi)) { engine.log('infiltration_fizzle', { player: ps.username, reason: 'player_unaffected' }); engine.sync(); return true; }
 
     if (level >= 2) return _activateLv2or3(engine, gs, pi, oi, ps, ops, level);
     return _activateLv1(engine, gs, pi, oi, ps, ops);

@@ -161,3 +161,55 @@ function PpFx37ToteInnen({ name }) {
   return <div className="hero-dead-marker pp-fx37-tote" data-pp-px="aus" aria-hidden="true"><canvas ref={ref} /></div>;
 }
 window.PpFx37Tote = React.memo(PpFx37ToteInnen);
+
+// ═════════════════════════════════════════════════════════════════
+//  Rick, the Trigger Happy Undertaker (20.12.2026): der EINGEBUDDELTE Held — solange er wegen Rick tot ist (`hero._rickGrab`, Engine `_rick-grab-shared.js`), zeigt die Zone an seiner
+//  Stelle ein LOCH (Erdring, schwarzer Schacht, Erdhaufen mit Schaufel) statt der Funken der gefallenen Helden. Eine ruhende Pixel-Leinwand (Zelle = Hero-Pixel), einmal gezeichnet, nur bei
+//  Größenänderung neu. Trägt die Klasse `hero-dead-marker` (app-fx-32 erkennt am Marker den Tod: der Held sinkt ein, `[data-pp-stirbt]` blendet das Loch bis dahin aus).
+// ═════════════════════════════════════════════════════════════════
+function ppRickLochStart(cv) {
+  const ctx = cv.getContext('2d');
+  if (!ctx) return undefined;
+  let ro = null;
+  const zeichnen = () => {
+    const d = window.devicePixelRatio || 1;
+    const w = cv.clientWidth, h = cv.clientHeight;
+    if (!(w > 0 && h > 0)) return;
+    const bw = Math.max(1, Math.round(w * d)), bh = Math.max(1, Math.round(h * d));
+    if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+    const bs = parseFloat(getComputedStyle(cv).getPropertyValue('--board-scale')) || 1;
+    const z = Math.max(2, Math.round(2.8125 * bs * d));                    // Hero-Pixel der Brettebene
+    ctx.clearRect(0, 0, bw, bh);
+    const Z = (v) => Math.round(v / z) * z;
+    const cx = Z(bw * 0.5), cy = Z(bh * 0.3), rx = Z(bw * 0.21), ry = Math.max(2 * z, Z(bh * 0.06));
+    const ell = (x0, y0, ax, ay, col) => {                                  // gefüllte Ellipse in ganzen Zellen
+      ctx.fillStyle = col;
+      for (let y = -ay; y <= ay; y += z) {
+        const u = y / ay, hb = Math.round(ax * Math.sqrt(Math.max(0, 1 - u * u)) / z) * z;
+        if (hb > 0) ctx.fillRect(x0 - hb, y0 + y, 2 * hb, z);
+      }
+    };
+    const rect = (x, y, wd, ht, col) => { ctx.fillStyle = col; ctx.fillRect(x, y, wd, ht); };
+    // Erdring und Schacht
+    ell(cx, cy + z, rx + 2 * z, ry + 2 * z, '#3a2412');
+    ell(cx, cy, rx + z, ry + z, '#6e4421');
+    ell(cx, cy, rx, ry, '#08060c');
+    ell(cx, cy + z, rx - 2 * z, Math.max(z, ry - 2 * z), '#141414');         // dunkler Grund
+    // Erdhaufen rechts (Pyramide aus Zeilen), Krümel davor
+    const px = cx + rx + z, py = cy + ry;
+    for (let r = 0; r < 4; r++) { const wd = (7 - r * 2) * z; rect(px - Math.round(wd / 2 / z) * z + 2 * z, py - (r + 1) * z + z, wd, z, r % 2 ? '#9d612f' : '#6e4421'); }
+    rect(px - z, py + 2 * z, z, z, '#6e4421'); rect(px + 4 * z, py + 2 * z, z, z, '#6e4421'); rect(cx - rx - 2 * z, cy + ry + z, z, z, '#6e4421');
+    // Schaufel im Haufen: Stiel schräg nach oben links, Blatt unten
+    for (let i = 0; i < 7; i++) rect(px + (2 + Math.floor(i / 2)) * z, py - (i + 3) * z, z, z, '#c7855b');
+    rect(px + 5 * z, py - 4 * z, z, z, '#d2d2db'); rect(px + 4 * z, py - 3 * z, 3 * z, z, '#9aa3b6'); rect(px + 4 * z, py - 2 * z, 3 * z, z, '#808898');
+  };
+  zeichnen();
+  try { ro = new ResizeObserver(() => zeichnen()); ro.observe(cv); } catch (e) { /* ohne */ }
+  return () => { if (ro) ro.disconnect(); };
+}
+function PpRickLochInnen() {
+  const ref = React.useRef(null);
+  React.useEffect(() => (ref.current ? ppRickLochStart(ref.current) : undefined), []);
+  return <div className="hero-dead-marker pp-rick-loch" data-pp-px="aus" aria-hidden="true"><canvas ref={ref} /></div>;
+}
+window.PpRickLoch = React.memo(PpRickLochInnen);

@@ -182,14 +182,18 @@ module.exports = {
       const pi = ich.controller ?? ich.owner;
       if ((engine.cardInstances || []).every(c => c.zone !== 'area')) return;   // nichts abzureissen
 
-      await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
-      await strudel(engine, pi);
+      // Strudel und Abräumen erst NACH dem Abgang (`nachAbgangEinmal`): `onCardLeaveZone` läuft VOR dem Umbuchen — mit der Kreatur noch in der Zone zeigte der Client sie während des
+      // Strudels nach ihrem Flug zur Ablage wieder (Klasse „Abgangs-Haken", scripts/checks/check-abgang-haken.js).
+      engine.nachAbgangEinmal(ich, 'orkallion-wipe', async () => {
+        await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
+        await strudel(engine, pi);
 
-      const weg = await engine.removeAllAreas(-2, CARD_NAME);
-      engine.log('orkallion_area_wipe', {
-        player: engine.gs.players[pi]?.username, wiped: weg,
+        const weg = await engine.removeAllAreas(-2, CARD_NAME);
+        engine.log('orkallion_area_wipe', {
+          player: engine.gs.players[pi]?.username, wiped: weg,
+        });
+        engine.sync();
       });
-      engine.sync();
     },
   },
 };

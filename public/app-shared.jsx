@@ -2930,9 +2930,10 @@ const ZONE_ANIM_SFX = {
   // eigener Glas-Klang fehlt im 52er-Katalog — `elem_ice` (kristallin)
   // hoeher gefahren ist das naechstliegende; der Verzug trifft den
   // Moment, in dem die Scheibe bricht (~220 ms nach Mount).
-  pink_glass_shatter:      { name: 'elem_ice', opts: { rate: 1.35, volume: 0.95, delay: 220 } },
+  // Spielgestalter 16.12.2026: Splittersturm statt Scheibe — erst saugt ein Wind die Funken in die Mitte (0–220 ms), dann bricht das Glas (220 ms).
+  pink_glass_shatter:      [{ name: 'elem_wind', opts: { rate: 1.45, volume: 0.5, delay: 1 } }, { name: 'elem_ice', opts: { rate: 1.35, volume: 0.95, delay: 220 } }],
   // Glass Sword (v810): tuerkise Scherben, etwas heller als der Trident.
-  glass_shatter:           { name: 'elem_ice', opts: { rate: 1.55, volume: 0.9, delay: 220 } },
+  glass_shatter:           [{ name: 'elem_wind', opts: { rate: 1.55, volume: 0.5, delay: 1 } }, { name: 'elem_ice', opts: { rate: 1.55, volume: 0.9, delay: 220 } }],
   // Kernschlag (Doomsday Bomb, v580). Einen eigenen Explosionsklang
   // gibt es im 52er-Katalog nicht — `heavy_impact` ist der einzige
   // Kandidat und wird hier TIEFER und lauter gefahren als bei der
@@ -3033,6 +3034,78 @@ const ZONE_ANIM_SFX = {
     { name: 'heavy_impact', opts: { rate: 0.72, volume: 1.0 } },
     { name: 'heavy_impact', opts: { rate: 0.5,  volume: 0.85, delay: 90,  category: null, dedupe: 500 } },
     { name: 'elem_fire',    opts: { rate: 0.85, volume: 0.7,  delay: 260, category: null, dedupe: 600 } },
+  ],
+  // Test Dummy: Peilton beim Zusammenschnüren, hartes Einrasten, dumpfer Nachschlag.
+  test_dummy_lure: [
+    { name: 'ping',         opts: { rate: 0.8, volume: 0.7 } },
+    { name: 'pull_crack',   opts: { rate: 1.1, volume: 0.8, delay: 440, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.4, volume: 0.45, delay: 470, category: null, dedupe: 0 } },
+  ],
+  // Undead Guardian Angel: dunkle Nekromantie. Bonus-Leben: Runenkreis (tief), das Herz steigt (`buff`), pocht, sinkt in die Brust. Rettung: Runen, Säule, kreisende Schädel, Blitz der Wiederkehr bei 1250 ms.
+  undead_bonus_life: [
+    { name: 'elem_dark', opts: { rate: 0.7,  volume: 1.0, category: null, dedupe: 0 } },
+    { name: 'buff',      opts: { rate: 0.6,  volume: 0.8, delay: 300, category: null, dedupe: 0 } },
+    { name: 'doom_tick', opts: { rate: 0.8,  volume: 0.8, delay: 820, category: null, dedupe: 0 } },
+    { name: 'doom_tick', opts: { rate: 0.9,  volume: 0.8, delay: 980, category: null, dedupe: 0 } },
+    { name: 'elem_dark', opts: { rate: 0.5,  volume: 0.8, delay: 1400, category: null, dedupe: 0 } },
+  ],
+  undead_guardian_revival: [
+    { name: 'elem_dark',  opts: { rate: 0.6, volume: 1.0, category: null, dedupe: 0 } },
+    { name: 'pull_swell', opts: { rate: 0.6, volume: 0.9, delay: 250, category: null, dedupe: 0 } },
+    { name: 'elem_dark',  opts: { rate: 0.8, volume: 0.9, delay: 700, category: null, dedupe: 0 } },
+    { name: 'revive',     opts: { rate: 0.75, volume: 1.0, delay: 1180, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 0.7, volume: 0.7, delay: 1250, category: null, dedupe: 0 } },
+    { name: 'elem_dark',  opts: { rate: 0.5, volume: 0.8, delay: 1500, category: null, dedupe: 0 } },
+  ],
+  // Trident Spirit - Hammer Absorbed: Runenkreis (Aufbau), Dreizack und Hammer kreisen (Sog), Verschmelzung (Aufprall) bei ~850 ms, Heilung/Wiederkehr bei 1000 ms.
+  trident_absorbed_ascend: [
+    { name: 'buff',         opts: { rate: 0.8, volume: 0.8, category: null, dedupe: 0 } },
+    { name: 'pull_swell',   opts: { rate: 0.9, volume: 0.9, delay: 150, category: null, dedupe: 0 } },
+    { name: 'pull_crack',   opts: { rate: 1.2, volume: 0.9, delay: 840, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.1, volume: 0.6, delay: 860, category: null, dedupe: 0 } },
+    { name: 'revive',       opts: { rate: 1.1, volume: 1.0, delay: 980, category: null, dedupe: 0 } },
+    { name: 'heal',         opts: { rate: 1.2, volume: 0.7, delay: 1150, category: null, dedupe: 0 } },
+  ],
+  // Marianne: giftige Herzen — Gift-Brodeln, Herzchen-Klingeln im Aufstieg, Blasenplatzen oben.
+  poison_hearts: [
+    { name: 'poison',       opts: { rate: 0.9, volume: 0.8 } },
+    { name: 'heal',         opts: { rate: 0.75, volume: 0.45, delay: 200, category: null, dedupe: 0 } },
+    { name: 'buff',         opts: { rate: 0.7, volume: 0.45, delay: 420, category: null, dedupe: 0 } },
+    { name: 'elem_acid',    opts: { rate: 1.3, volume: 0.35, delay: 640, category: null, dedupe: 0 } },
+    { name: 'heal',         opts: { rate: 0.9, volume: 0.4, delay: 820, category: null, dedupe: 0 } },
+  ],
+  // Rick: eingebuddelt — Erde klatscht in Bogen auf den Helden (dumpfe Einschläge im Takt der Brocken), tiefes Grollen, Sog beim Einsinken.
+  rick_buried: [
+    { name: 'pull_swell',   opts: { rate: 0.55, volume: 0.7, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.5, volume: 0.5, delay: 330, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.3, volume: 0.5, delay: 520, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.6, volume: 0.5, delay: 700, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.2, volume: 0.55, delay: 880, category: null, dedupe: 0 } },
+    { name: 'elem_dark',    opts: { rate: 0.5, volume: 0.6, delay: 450, category: null, dedupe: 0 } },
+  ],
+  // Rick: ausgebuddelt — Rumpeln, die Erde bricht auf (800 ms), der Held kehrt zurück, Erde regnet zurück.
+  rick_dug_out: [
+    { name: 'heavy_impact', opts: { rate: 0.7, volume: 0.6, delay: 150, category: null, dedupe: 0 } },
+    { name: 'pull_swell',   opts: { rate: 0.6, volume: 0.8, delay: 300, category: null, dedupe: 0 } },
+    { name: 'pull_crack',   opts: { rate: 0.7, volume: 0.9, delay: 760, category: null, dedupe: 0 } },
+    { name: 'revive',       opts: { rate: 0.8, volume: 0.9, delay: 800, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.4, volume: 0.45, delay: 1150, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.6, volume: 0.4, delay: 1350, category: null, dedupe: 0 } },
+  ],
+  // Inverted Centaur: Heil-Funkeln, Kippen (Debuff), dumpfer Einschlag der roten Kreuze.
+  inverted_heal: [
+    { name: 'heal',         opts: { rate: 1.1, volume: 0.6 } },
+    { name: 'debuff',       opts: { rate: 0.9, volume: 0.8, delay: 440, category: null, dedupe: 0 } },
+    { name: 'pull_crack',   opts: { rate: 0.8, volume: 0.9, delay: 780, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.3, volume: 0.55, delay: 800, category: null, dedupe: 0 } },
+  ],
+  // Cyclson-Detonation: noch tieferer Knall, doppelte Druckwelle, nachrollendes Feuer, später der Rauchpilz.
+  cyclson_blast: [
+    { name: 'heavy_impact', opts: { rate: 0.55, volume: 1.0 } },
+    { name: 'heavy_impact', opts: { rate: 0.4,  volume: 0.95, delay: 110, category: null, dedupe: 0 } },
+    { name: 'elem_fire',    opts: { rate: 0.7,  volume: 0.9,  delay: 240, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 0.7,  volume: 0.7,  delay: 520, category: null, dedupe: 0 } },
+    { name: 'elem_fire',    opts: { rate: 0.9,  volume: 0.7,  delay: 900, category: null, dedupe: 0 } },
   ],
   // ★★ v1146 — Armageddon: der Knall beim Wirker, das Rollen der
   // Feuerwalze, der Feuerregen. Tief gestimmt (rate < 1) fuer Wucht;
@@ -4403,6 +4476,66 @@ const ZONE_ANIM_SFX = {
     { name: 'elem_dark', opts: { rate: 0.6,  volume: 1.0, delay: 80,  category: null, dedupe: 350 } },
     { name: 'pull_sparkle', opts: { rate: 1.1, volume: 0.7, delay: 260, category: null, dedupe: 350 } },
     { name: 'summon', opts: { rate: 1.3, volume: 0.45, delay: 520, category: null, dedupe: 350 } },
+  ],
+  // „Ritual Chamber": Marker (Blutstropfen fällt, `poison` hoch und kurz), Schnitte (drei Krallenhiebe `slash`, dumpfer Aufschlag, dunkler Grundton; `dedupe` fängt die Ziele eines Flächenschlags auf EINEN Klang ab)
+  // und Blutritual (tiefer dunkler Klang, brodelndes Blut, Anschwellen, Wiederkehr beim Blitz).
+  ritual_counter: [
+    { name: 'poison', opts: { rate: 1.5, volume: 0.45, category: null, dedupe: 200 } },
+    { name: 'ping', opts: { rate: 0.7, volume: 0.35, delay: 280, category: null, dedupe: 200 } },
+  ],
+  ritual_cuts: [
+    { name: 'slash', opts: { rate: 0.85, volume: 0.9, category: null, dedupe: 500 } },
+    { name: 'slash', opts: { rate: 1.0, volume: 0.9, delay: 190, category: null, dedupe: 500 } },
+    { name: 'slash', opts: { rate: 1.15, volume: 1.0, delay: 380, category: null, dedupe: 500 } },
+    { name: 'elem_dark', opts: { rate: 0.6, volume: 0.6, delay: 120, category: null, dedupe: 500 } },
+    { name: 'damage', opts: { rate: 0.7, volume: 0.6, delay: 520, category: null, dedupe: 500 } },
+  ],
+  ritual_blood_summon: [
+    { name: 'elem_dark', opts: { rate: 0.55, volume: 1.2, category: null, dedupe: 350 } },
+    { name: 'poison', opts: { rate: 0.6, volume: 0.7, delay: 240, category: null, dedupe: 350 } },
+    { name: 'pull_swell', opts: { rate: 0.8, volume: 0.6, delay: 450, category: null, dedupe: 350 } },
+    { name: 'revive', opts: { rate: 0.8, volume: 0.9, delay: 1000, category: null, dedupe: 350 } },
+    { name: 'summon', opts: { rate: 0.7, volume: 0.6, delay: 1060, category: null, dedupe: 350 } },
+  ],
+  // „Stubborn Getaway": Fluchtgang im Erdreich — dumpfes Aufbrechen der Erde (`heavy_impact` tief), Wind in den Blättern, bei der Negation (~700 ms) ein heller Ton (`negate`).
+  getaway_burrow: [
+    { name: 'heavy_impact', opts: { rate: 0.8, volume: 0.7, category: null, dedupe: 400 } },
+    { name: 'elem_wind', opts: { rate: 1.1, volume: 0.5, delay: 200, category: null, dedupe: 400 } },
+    { name: 'placement', opts: { rate: 0.7, volume: 0.6, delay: 320, category: null, dedupe: 400 } },
+    { name: 'negate', opts: { rate: 1.0, volume: 0.8, delay: 700, category: null, dedupe: 400 } },
+  ],
+  // Divine Gift of Nature: Ranken wachsen (leises Rascheln `draw` ~0 ms, Wind in den Blättern `elem_wind` ~80 ms), die Blüten öffnen sich bei ~620 ms (`ping` hell + `placement` weich), Auflösen mit hohem Blätterrauschen (~950 ms).
+  nature_bloom: [
+    { name: 'draw', opts: { rate: 0.9, volume: 0.5, category: null, dedupe: 300 } },
+    { name: 'elem_wind', opts: { rate: 1.2, volume: 0.45, delay: 80, category: null, dedupe: 300 } },
+    { name: 'ping', opts: { rate: 1.5, volume: 0.45, delay: 620, category: null, dedupe: 300 } },
+    { name: 'placement', opts: { rate: 1.3, volume: 0.4, delay: 640, category: null, dedupe: 300 } },
+    { name: 'elem_wind', opts: { rate: 1.6, volume: 0.3, delay: 950, category: null, dedupe: 300 } },
+  ],
+  // Bonded Companion Thuly: dunkle Magie hüllt das Ziel ein — tiefes Dunkelrauschen (`elem_dark` ~0 ms), Wirbel (~350 ms), Wirkung bei ~650 ms (`heavy_impact` tief + `slash`), Auflösen (`elem_dark` ~1000 ms).
+  thuly_shadow: [
+    { name: 'elem_dark', opts: { rate: 0.6, volume: 0.9, category: null, dedupe: 400 } },
+    { name: 'elem_dark', opts: { rate: 0.45, volume: 0.6, delay: 350, category: null, dedupe: 400 } },
+    { name: 'heavy_impact', opts: { rate: 0.7, volume: 0.7, delay: 650, category: null, dedupe: 400 } },
+    { name: 'slash', opts: { rate: 0.6, volume: 0.45, delay: 650, category: null, dedupe: 400 } },
+    { name: 'elem_dark', opts: { rate: 0.8, volume: 0.5, delay: 1000, category: null, dedupe: 400 } },
+  ],
+  // Balloons: die Ballons steigen auf (leichtes Aufblasen `draw`, hoher Ping ~150 ms), die Immunität greift bei ~550 ms (`negate` sanft), sie platzen nacheinander (~800/870/940 ms: kurze `slash`-Knacker hoch).
+  balloons_lift: [
+    { name: 'draw', opts: { rate: 1.3, volume: 0.5, category: null, dedupe: 400 } },
+    { name: 'ping', opts: { rate: 1.6, volume: 0.4, delay: 150, category: null, dedupe: 400 } },
+    { name: 'negate', opts: { rate: 1.1, volume: 0.5, delay: 550, category: null, dedupe: 400 } },
+    { name: 'slash', opts: { rate: 2.2, volume: 0.35, delay: 800, category: null, dedupe: 120 } },
+    { name: 'slash', opts: { rate: 2.5, volume: 0.35, delay: 870, category: null, dedupe: 120 } },
+    { name: 'slash', opts: { rate: 2.8, volume: 0.35, delay: 940, category: null, dedupe: 120 } },
+  ],
+  // Vampire on Fire: der brennende Vampir stürzt herab (Feuerrauschen `burn`, ~0 ms; tiefes Fauchen `elem_dark`, ~250 ms), der Biss bei ~650 ms (`slash` scharf + `negate`), Zerfall in Glut (`elem_fire` ~720 ms).
+  vampire_fire: [
+    { name: 'burn', opts: { rate: 0.9, volume: 0.6, category: null, dedupe: 400 } },
+    { name: 'elem_dark', opts: { rate: 0.8, volume: 0.5, delay: 250, category: null, dedupe: 400 } },
+    { name: 'slash', opts: { rate: 1.6, volume: 0.7, delay: 640, category: null, dedupe: 400 } },
+    { name: 'negate', opts: { rate: 0.8, volume: 0.6, delay: 660, category: null, dedupe: 400 } },
+    { name: 'elem_fire', opts: { rate: 1.2, volume: 0.5, delay: 720, category: null, dedupe: 400 } },
   ],
   // „Reunion": warmes Wiedersehen — sanftes Glockenfunkeln (`pull_sparkle` hoch) und Wärme (`heal`) je Ankunft; die Schlussszene der ganzen Familie klingt voller und heller.
   reunion_arrival: [
@@ -6286,6 +6419,7 @@ async function loadCardDB() {
       if (c.startingAbility2) saSet.add(c.startingAbility2);
     }
     if (c.archetype) arSet.add(c.archetype);
+    if (c.archetype2) arSet.add(c.archetype2);   // zweiter Archetyp (Dragsparov: Chess + Dream Landers)
   });
   window.CARD_TYPES.length = 0; window.CARD_TYPES.push(...[...typesSet].sort());
   window.SUBTYPES.length = 0; window.SUBTYPES.push(...[...subSet].sort());
@@ -9500,7 +9634,7 @@ function PpStatusSpr({ kind, fallback, k: kFest }) {
 }
 window.PpStatusSpr = PpStatusSpr;
 
-function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isOpponentSide, ohneZahl }) {
+function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isOpponentSide, ohneZahl, wirtName }) {
   const badges = [];
   // Spielername zu einem Sitz-Index (das Brett stellt `window._ppPlayerNames` bereit); `null`, wenn unbekannt.
   const spielerName = (idx) => {
@@ -9991,6 +10125,15 @@ function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isO
       tooltip: `Soulmates: Cannot live without ${sm.partnerName || 'its Soulmate'}.`,
     });
   }
+  // Undead Guardian Angel: der HELD trägt das Gegenstück (`hero._undeadLife`, Engine `_undead-life-shared.abgleichen`; im Puzzle-Editor aus den Schaltern der Kreatur abgeleitet).
+  if (s._undeadLife) {
+    badges.push({ key: 'undead_life_hero', icon: '💀', tooltip: 'Has an additional life thanks to Undead Guardian Angel' });
+  }
+  // Undead Guardian Angel (19.12.2026): das untote BONUS-LEBEN. Solange die Kreatur per Necromancy beschworen wurde (`_summonedByNecromancy`, im Puzzle-Editor als Schalter) und das Leben noch nicht
+  // verbraucht ist (`_ugaVerbraucht`), trägt sie das Abzeichen; Wirt = der Held ihrer Spalte (`wirtName`, vom Brett bzw. Editor geliefert). KEIN Status, nicht heilbar.
+  if (cardName === 'Undead Guardian Angel' && (c._summonedByNecromancy || s._summonedByNecromancy) && !(c._ugaVerbraucht || s._ugaVerbraucht)) {
+    badges.push({ key: 'undead_extra_life', icon: '💀', className: 'status-undead-life', tooltip: `Grants ${wirtName || 'its Hero'} an extra life` });
+  }
   if (s.sirenLinked || c.sirenLinked) {
     const linkData = s.sirenLinked || c.sirenLinked;
     const partner = (typeof linkData === 'object' && linkData.partnerName)
@@ -10049,7 +10192,7 @@ function BuffColumn({ buffs, cardName, statuses }) {
     let txt = `Blessed: This Hero can have up to ${remaining} more additional Abilities attached to it this turn!`;
     if (data?.locked) txt += ' But it cannot act this turn.';
     return txt;
-  } }, cloudy: { icon: '☁️', tooltip: 'Takes half damage from all sources!' }, doomed: { icon: '☠️', tooltip: 'Doomed: This Hero\'s Attack stat is 0 and cannot be increased in any way (Doomed Pirate).' }, dark_gear_negated: { icon: '⚙️', tooltip: 'Effects negated by Dark Gear!' }, diplomacy_negated: { icon: '🕊️', tooltip: 'Effects negated due to Diplomacy!' }, necromancy_negated: { icon: '💀', tooltip: 'Effects negated due to Necromancy!' }, animal_training_negated: { icon: '🪢', tooltip: 'Effects negated due to Animal Training until the end of the turn!' }, mao_negated: { icon: '🐈', tooltip: 'Mao-negated: This Creature\'s effects were re-fired by Mao and are now suppressed until the start of the activator\'s next turn.' }, freeze_immune: { icon: '🔥', tooltip: 'Cannot be Frozen!' }, immortal: { icon: '✨', tooltip: 'Cannot have its HP dropped below 1.' }, combo_locked: { icon: '🔒', tooltip: 'Cannot perform Actions this turn.' }, submerged: { icon: '🌊', tooltip: 'Unaffected by all cards and effects while other possible targets exist!' }, negative_status_immune: { icon: '😎', tooltip: 'Immune to all negative status effects!' }, charmed: { icon: '💕', tooltip: 'Charmed! Under opponent control and immune to all effects.' }, golden_wings: { icon: '🪽', tooltip: 'Golden Wings: Fully immune to opponent effects until end of this turn.' }, anti_magic_enchanted: { icon: '🛡️', tooltip: 'Anti Magic Enchantment: Once per turn, the controlling player may negate a Spell that hits this Artifact\'s equipped Hero.' }, forcesTargeting: { icon: '🎯', tooltip: 'Taunt: The opponent must target this with Attacks, Spells, and Creature effects if possible. When multiple targets have Taunt, the opponent may pick any.' }, forcesTargeting_creaturesOnly: { icon: '🛡️', tooltip: "Guarding: Your opponent cannot choose your other Creatures while this Creature stands. Your Heroes can still be chosen." }, niu_enhanced: { icon: '🐃', tooltip: (data) => `This Hero's next Attack will deal ${data?.totalDamage || 0} additional damage.` }, gou_protected: { icon: '🐕', tooltip: (data) => `Protected by Guardian Beast Gou — takes no damage from any source until the start of the activator's next turn.${(data?.grants?.length || 0) > 1 ? ` (${data.grants.length}× layered)` : ''}` }, calm: { icon: '🌙', tooltip: 'Calm: Next turn, this Hero may perform a second Action during its controller\'s Action Phase (counts as an additional Action). Stays even if the Hero is defeated.' }, calm_ready: { icon: '🕊️', tooltip: 'Calm: This Hero may perform a second Action during THIS Action Phase (counts as an additional Action). Fades at the end of the Action Phase if unused — even if the Hero is defeated.' }, second_action_grant: { icon: '🌑', tooltip: 'Second Action: This Hero may perform a second Action during the Action Phase this turn. The bonus is wasted if a different Hero performs the second Action first.' }, cold_strike: { icon: '❄️', tooltip: "Cold Strike: This Hero's Attacks and Spells Freeze each target they hit for 1 turn. Wears off at the end of this turn." }, empowered_strike: { icon: '💪', tooltip: "Empowered Strike: The next time this Hero hits exactly 1 target with an Attack, that Attack's damage is increased by 150 and cannot be reduced or negated." }, unreasonable_anger: { icon: '💢', tooltip: 'Unreasonable Anger: The next damage this Hero deals to a single target during its controller\'s next turn is increased by 100.' }, sparkfly_gift_architect: { icon: '📐', tooltip: "Architect's Gift: You may once per turn draw cards until you have the same number of cards in your hand as your opponent." }, sparkfly_gift_attendant: { icon: '🪶', tooltip: "Attendant's Gift: This Creature is unaffected by your opponent's cards and effects, except damage." }, sparkfly_gift_worker: { icon: '🪲', tooltip: "Worker's Gift: You may once per turn make your opponent choose any card on their side of the board that is not a Hero and add it to your hand." }, damage_immune: { icon: '💠', tooltip: 'Takes no damage from any sources.' }, disrupted: { icon: '☢️', tooltip: 'Disrupted: Takes double damage from all sources.' }, magic_immune: { icon: '🛡️', tooltip: (data) => `The Hero is immune to Spells up to level ${data?.level ?? '?'}.` }, // v886 (Summoning Instructions): zeigt das beim Ausruesten gewaehlte X.
+  } }, cloudy: { icon: '☁️', tooltip: 'Takes half damage from all sources!' }, doomed: { icon: '☠️', tooltip: 'Doomed: This Hero\'s Attack stat is 0 and cannot be increased in any way (Doomed Pirate).' }, marianne_the_cocky_caretaker_negated: { icon: '🚫', tooltip: 'Negated by Marianne' }, dark_gear_negated: { icon: '⚙️', tooltip: 'Effects negated by Dark Gear!' }, diplomacy_negated: { icon: '🕊️', tooltip: 'Effects negated due to Diplomacy!' }, necromancy_negated: { icon: '💀', tooltip: 'Effects negated due to Necromancy!' }, animal_training_negated: { icon: '🪢', tooltip: 'Effects negated due to Animal Training until the end of the turn!' }, mao_negated: { icon: '🐈', tooltip: 'Mao-negated: This Creature\'s effects were re-fired by Mao and are now suppressed until the start of the activator\'s next turn.' }, freeze_immune: { icon: '🔥', tooltip: 'Cannot be Frozen!' }, immortal: { icon: '✨', tooltip: 'Cannot have its HP dropped below 1.' }, combo_locked: { icon: '🔒', tooltip: 'Cannot perform Actions this turn.' }, submerged: { icon: '🌊', tooltip: 'Unaffected by all cards and effects while other possible targets exist!' }, negative_status_immune: { icon: '😎', tooltip: 'Immune to all negative status effects!' }, charmed: { icon: '💕', tooltip: 'Charmed! Under opponent control and immune to all effects.' }, golden_wings: { icon: '🪽', tooltip: 'Golden Wings: Fully immune to opponent effects until end of this turn.' }, anti_magic_enchanted: { icon: '🛡️', tooltip: 'Anti Magic Enchantment: Once per turn, the controlling player may negate a Spell that hits this Artifact\'s equipped Hero.' }, forcesTargeting: { icon: '🎯', tooltip: 'Taunt: The opponent must target this with Attacks, Spells, and Creature effects if possible. When multiple targets have Taunt, the opponent may pick any.' }, forcesTargeting_creaturesOnly: { icon: '🛡️', tooltip: "Guarding: Your opponent cannot choose your other Creatures while this Creature stands. Your Heroes can still be chosen." }, niu_enhanced: { icon: '🐃', tooltip: (data) => `This Hero's next Attack will deal ${data?.totalDamage || 0} additional damage.` }, gou_protected: { icon: '🐕', tooltip: (data) => `Protected by Guardian Beast Gou — takes no damage from any source until the start of the activator's next turn.${(data?.grants?.length || 0) > 1 ? ` (${data.grants.length}× layered)` : ''}` }, calm: { icon: '🌙', tooltip: 'Calm: Next turn, this Hero may perform a second Action during its controller\'s Action Phase (counts as an additional Action). Stays even if the Hero is defeated.' }, calm_ready: { icon: '🕊️', tooltip: 'Calm: This Hero may perform a second Action during THIS Action Phase (counts as an additional Action). Fades at the end of the Action Phase if unused — even if the Hero is defeated.' }, second_action_grant: { icon: '🌑', tooltip: 'Second Action: This Hero may perform a second Action during the Action Phase this turn. The bonus is wasted if a different Hero performs the second Action first.' }, cold_strike: { icon: '❄️', tooltip: "Cold Strike: This Hero's Attacks and Spells Freeze each target they hit for 1 turn. Wears off at the end of this turn." }, empowered_strike: { icon: '💪', tooltip: "Empowered Strike: The next time this Hero hits exactly 1 target with an Attack, that Attack's damage is increased by 150 and cannot be reduced or negated." }, unreasonable_anger: { icon: '💢', tooltip: 'Unreasonable Anger: The next damage this Hero deals to a single target during its controller\'s next turn is increased by 100.' }, sparkfly_gift_architect: { icon: '📐', tooltip: "Architect's Gift: You may once per turn draw cards until you have the same number of cards in your hand as your opponent." }, sparkfly_gift_attendant: { icon: '🪶', tooltip: "Attendant's Gift: This Creature is unaffected by your opponent's cards and effects, except damage." }, sparkfly_gift_worker: { icon: '🪲', tooltip: "Worker's Gift: You may once per turn make your opponent choose any card on their side of the board that is not a Hero and add it to your hand." }, damage_immune: { icon: '💠', tooltip: 'Takes no damage from any sources.' }, disrupted: { icon: '☢️', tooltip: 'Disrupted: Takes double damage from all sources.' }, magic_immune: { icon: '🛡️', tooltip: (data) => `The Hero is immune to Spells up to level ${data?.level ?? '?'}.` }, // v886 (Summoning Instructions): zeigt das beim Ausruesten gewaehlte X.
   summoningInstructionsX: { icon: '📘', tooltip: (data) => `Summoning Instructions: X = ${data?.level ?? '?'} — the equipped Hero may summon Creatures up to ${data?.level ?? '?'} levels above its Summoning Magic level (level 3 Creatures at most).` } };
   // medusa_petrified is surfaced through the Stunned status badge (as the
   // "Petrified" variant), so don't also render it as a separate buff icon —
@@ -10259,6 +10402,7 @@ function TTHeader({ card, name, level, levelBonus, basis, baseChips }) {
         <TTChip color={color}>{window.ppT(card.cardType)}</TTChip>
         {card.subtype && <TTChip>{window.ppT(card.subtype)}</TTChip>}
         {card.archetype && <TTChip>{window.ppT(card.archetype)}</TTChip>}
+        {card.archetype2 && <TTChip>{window.ppT(card.archetype2)}</TTChip>}
         {level != null && <TTChip color={levelBonus > 0 ? '#d6b3f9' : undefined}>{basis ? 'Base Lv ' : 'Lv '}{level}{levelBonus > 0 ? ` (+${levelBonus})` : ''}</TTChip>}
         {schools.map(sc => <TTChip key={sc} color={TT_SCHOOL_COLORS[sc]}>{window.ppT(sc)}</TTChip>)}
         {(baseChips || []).map(b => <TTChip key={b.label} color={b.color}>{b.label} {b.value}</TTChip>)}
@@ -10466,10 +10610,10 @@ function TTTokenBox({ token }) {
  * Zweite Karte unter dem Tooltip der ersten (`card._darunterKarte`): der Tooltip der Karte, die zugleich gilt — z. B. Hulijing, the Foxdemon als Held, solange sie eine Kreatur ist
  * („Hero treated as a Creature"). Oben steht die Kreatur (was das Brett zeigt), darunter der volle Tooltip des Helden mit seinen Live-Werten. Die zweite Karte hat keine eigene zweite.
  */
-function TTZweiteKarte({ card, titel }) {
+function TTZweiteKarte({ card, titel, gross }) {
   const color = tooltipTypeColor(card.cardType);
   return (
-    <TTBox color={color} className="tt-zweite">
+    <TTBox color={color} className={'tt-zweite' + (gross ? ' tt-zweite-gross' : '')}>
       {titel && <div className="tt-token-kopf"><span className="tt-token-marke">{titel}</span></div>}
       <div className="tt-zweite-inhalt"><CardTooltipContent card={{ ...card, _darunterKarte: null }} /></div>
     </TTBox>
@@ -10681,6 +10825,8 @@ function CardTooltipContent({ card, children, imageUrl }) {
   // Kartenbreite im Tooltip = ganzes Vielfaches von 75 Gerätepixeln (abgerundet, passt in die Spalte, mittig): jedes Kartenpixel exakt N x N Pixel statt z. B. 5,5 (`round`, `--pp-k75`, siehe PP_KARTE_PX).
   return (
     <>
+      {/* `_darunterOben` (Dragsparov): die zweite Karte (der angelegte Held) steht OBEN, die Kreatur selbst darunter. */}
+      {card._darunterKarte && card._darunterOben && <TTZweiteKarte card={card._darunterKarte} titel={card._darunterTitel} gross />}
       {imgUrl && (
         <div style={{ position: 'relative', width: 'round(down, 100%, var(--pp-k75, 75px))', marginInline: 'auto', flexShrink: 0 }}>
           <TooltipCardImage card={card} src={imgUrl} hp={bildHp} stufe={stufe} lv={bildLv} kost={bildKost} rarity={rar} style={{
@@ -10749,7 +10895,7 @@ function CardTooltipContent({ card, children, imageUrl }) {
           {/* Genannte Tokens (Bild + Effekt) ganz unten — in jedem Menue und Modus (Als Vorgabe 20.10.) */}
           <TTTokenSektion card={card} />
           {/* Zweite Karte, die zugleich gilt (verwandelte Hulijing: oben die Kreatur, darunter der Held) */}
-          {card._darunterKarte && <TTZweiteKarte card={card._darunterKarte} titel={card._darunterTitel} />}
+          {card._darunterKarte && !card._darunterOben && <TTZweiteKarte card={card._darunterKarte} titel={card._darunterTitel} />}
         </div>
       </div>
     </>

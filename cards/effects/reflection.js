@@ -115,6 +115,8 @@ function moeglichkeiten(engine, pi, statusInfo, opts = {}) {
   return out;
 }
 
+const { freieZonenZiele } = require('./_zonen-ziele-shared');
+
 module.exports = {
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): Zielwahl-Karte mit Pflichtwahl „a target your opponent controls“ → unter Blinded nicht aktivierbar (`engine.blindedAttackSpellGesperrt`: nur Gegnerziele).
   requiresTarget: true,
@@ -165,15 +167,27 @@ module.exports = {
 
     const anh = anhaengselQuelle(engine, sourceInfo);   // Anhängsel-Spell: die Karte zieht mit um
     let ziel = ziele[0];
+    let wunschZone = null;
     if (ziele.length > 1) {
-      const ids = await engine.promptEffectTarget(pi, anh ? moeglichkeiten(engine, pi, sourceInfo, { mitGesperrten: true }) : ziele, {
+      // Held ODER freie Support Zone (Spielgestalter 18.12.2026): zieht die Anhängsel-Karte mit um, sind auch die freien Zonen der wählbaren Helden Ziele.
+      const basis = anh ? moeglichkeiten(engine, pi, sourceInfo, { mitGesperrten: true }) : ziele;
+      const mitZonen = anh && !engine.isCpuPlayer(pi)
+        ? basis.flatMap(t => (t.type === 'hero' && !t.ineligible)
+          ? [t, ...freieZonenZiele(t.owner, t.heroIdx, [0, 1, 2].filter(si => ((engine.gs.players[t.owner]?.supportZones?.[t.heroIdx] || [])[si] || []).length === 0))]
+          : [t])
+        : basis;
+      const ids = await engine.promptEffectTarget(pi, mitZonen, {
         title: CARD_NAME, source: CARD_NAME,
         description: `Choose a target your opponent controls. It is ${statusLabel} instead.`,
         confirmLabel: '🪞 Reflect!', confirmClass: 'btn-success',
         cancellable: false, allowNonCreatureEquips: true, maxTotal: 1,   // pflichtwahl: die Aktivierung der Surprise war die Entscheidung
       });
       const id = Array.isArray(ids) ? ids[0] : ids;
-      ziel = ziele.find(t => t.id === id);
+      const gewaehlt = mitZonen.find(t => t.id === id);
+      if (gewaehlt?._freierPlatz) {                 // freie Zone gewählt: Ziel ist der Held dieser Zone, die Karte zieht genau dorthin
+        wunschZone = gewaehlt.slotIdx;
+        ziel = ziele.find(t => t.type === 'hero' && t.owner === gewaehlt.owner && t.heroIdx === gewaehlt.heroIdx);
+      } else ziel = ziele.find(t => t.id === id);
       if (!ziel) return null;                       // keine Wahl möglich (alle gesperrt): der Status trifft den Nutzer wie gewohnt
     }
 
@@ -190,7 +204,7 @@ module.exports = {
     });
     if (anh && ziel.type === 'hero') {
       // Spielgestalter-Entscheidung 17.11.2026: die Karte selbst wandert in eine freie Zone des neuen Ziels (Status und Wirkung legt `attachmentMovedToHost` dort an; am Nutzer ist nichts mehr).
-      const ok = await engine.anhaengselUmziehen(anh, ziel.owner, ziel.heroIdx, { anleger: pi, sourceName: CARD_NAME });
+      const ok = await engine.anhaengselUmziehen(anh, ziel.owner, ziel.heroIdx, { anleger: pi, sourceName: CARD_NAME, ...(wunschZone != null ? { zoneSlot: wunschZone } : {}) });
       if (!ok) { engine.sync(); return null; }   // kein Platz mehr (Zustand hat sich geändert): der Status trifft den Nutzer wie gewohnt
       const neu = engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
       if (neu?.statuses?.[statusName]) {

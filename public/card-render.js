@@ -1113,10 +1113,10 @@
     // `o.anh` (Androphobia): eine Reaction, die auf dem Brett als ANHÄNGSEL liegt — Untertyp-Symbol und -Name der Karte lauten „Attachment“ (Kunst, Rahmen und Werte bleiben).
     const druckKarte = o.scroll ? scrollTokenKarte(card) : o.anh ? anhaengselKarte(card) : card;
     // Ein Skin zeigt die Karte seines Helden mit eigener Kunst und eigenem Namen; weicht seine Seltenheit oder
-    // sein Rahmen von der Basiskarte ab (r / f im Skin-Eintrag), gilt der des Skins.
+    // sein Rahmen von der Basiskarte ab (f im Skin-Eintrag), gilt der des Skins.
     const skin = o.skin ? (meta.skins[o.skin] || {}) : null;
     const m = Object.assign({}, meta.cards[card.name]);
-    if (skin) { if (skin.r) m.r = skin.r; if (skin.f) m.f = skin.f; }
+    if (skin) { if (skin.f) m.f = skin.f; }
     const spec = specFromCard(druckKarte, o.scroll ? {} : m, Object.assign({ rarity: o.rarity, noStamp: o.noStamp }, skin ? { name: skin.name || o.skin } : null));
     applyOverrides(spec, druckKarte, o);
     // Skins teilen die Foils ihrer Base-Karte: kein eigenes Skin-Holo und kein goldener Name mehr — Namensfarbe, Stempel und Effekt richten sich allein
@@ -1352,7 +1352,7 @@
     const skinMeta = o.skin ? (meta.skins[o.skin] || {}) : null;
     if (!holoOn(skinMeta)) return null;
     const m = Object.assign({}, meta.cards[card.name]);
-    if (skinMeta) { if (skinMeta.r) m.r = skinMeta.r; if (skinMeta.f) m.f = skinMeta.f; }
+    if (skinMeta) { if (skinMeta.f) m.f = skinMeta.f; }
     const spec = specFromCard(card, m, skinMeta ? { name: skinMeta.name || o.skin } : null);
     const geo = holoGeometry(spec.type);
     const tw = Math.round(geo.box[2] * geo.scale), th = Math.round(geo.box[3] * geo.scale);
@@ -1644,5 +1644,5 @@
   }
   function rimCached(rk) { return (rk && rimDone.get(rk.kind)) || null; }
 
-  root.CardRender = { OPT, last: {}, statsLayer, scrollTokenKarte, anhaengselKarte, meta_card: (n, r) => { meta.cards[n] = Object.assign(meta.cards[n] || {}, { r: r === 'common' ? undefined : r }); }, meta_set: (k, name) => { meta.skins[k] = Object.assign(meta.skins[k] || {}, { name }); }, init, draw, specFromCard, renderCard, holoLayers, holoFor, holoCached, textLayer, geometryOf, artGrid, textMasks, rarityBase, stampSprite, isFullart, hatchFor, hatchCached, hatchEligible, rimKind, rimFor, rimCached, openCache, cacheGet, cachePut, cacheDel, cacheStats, toBlob, HOLO, getArt, hasArt, loadMeta, loadArtIndex, W, H, _adv: adv, _unitsOf: unitsOf, _paragraphs: paragraphs, STATUS_TERMS, statusMatches, _statusDarstellung: statusDarstellung, _kontrast: kontrast, STATUS_OUTLINES: { dark: OUT_DARK, light: OUT_LIGHT } };
+  root.CardRender = { OPT, last: {}, statsLayer, scrollTokenKarte, anhaengselKarte, meta_set: (k, name) => { meta.skins[k] = Object.assign(meta.skins[k] || {}, { name }); }, init, draw, specFromCard, renderCard, holoLayers, holoFor, holoCached, textLayer, geometryOf, artGrid, textMasks, rarityBase, stampSprite, isFullart, hatchFor, hatchCached, hatchEligible, rimKind, rimFor, rimCached, openCache, cacheGet, cachePut, cacheDel, cacheStats, toBlob, HOLO, getArt, hasArt, loadMeta, loadArtIndex, W, H, _adv: adv, _unitsOf: unitsOf, _paragraphs: paragraphs, STATUS_TERMS, statusMatches, _statusDarstellung: statusDarstellung, _kontrast: kontrast, STATUS_OUTLINES: { dark: OUT_DARK, light: OUT_LIGHT } };
 })(typeof window !== 'undefined' ? window : globalThis);

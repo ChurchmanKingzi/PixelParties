@@ -40,6 +40,13 @@ const PP_FX38_FORMEN = {
     if (u + v > 0.45 * R) return (((Math.round(u) + Math.round(v)) & 1) ? 3 : 1);                         // Schatten unten rechts, gedithert
     return 1;
   } },
+  // Gewehrkugel (Definitely not Andras, Kugelhagel): SCHWARZ mit dünnem grauen Rand und einem Glanzpunkt, damit sie auf dem dunklen Brett lesbar bleibt.
+  kugelschwarz: { pal: ['tinte', 'grau', 'rauch'], f: (u, v, R) => {
+    if (!ppFx38Scheibe(u, v, 0, 0, R * 0.95)) return 0;
+    if (!ppFx38Scheibe(u, v, 0, 0, Math.max(0.6, R * 0.95 - 1.1))) return 3;
+    if (ppFx38Scheibe(u, v, -0.3 * R, -0.3 * R, 0.2 * R)) return 2;
+    return 1;
+  } },
   geschoss: { pal: ['gold', 'creme', 'org'], f: (u, v, R) => {
     if (!ppFx38Scheibe(u, v, 0, 0, R * 0.8)) return 0;
     if (ppFx38Scheibe(u, v, 0.05 * R, 0, R * 0.38)) return 2;
@@ -200,7 +207,7 @@ const PP_FX38_RAMPEN = {
   blase: [PP_FX38_C.weiss, PP_FX38_C.gruen, PP_FX38_C.gruen, PP_FX38_C.asche],
 };
 // Art → Standardschweif
-const PP_FX38_SCHWEIF = { kugel: 'rauch', geschoss: 'glut', bombe: 'rauch', schaedel: 'rauch', fels: 'staub', taube: 'weiss', hammer: 'glut', faust: 'rakete', waschbaer: 'braun', herz: 'rosa', liebespfeil: 'rosa', pfeil: null, speer: null, schwert: 'glut', dolch: 'glut', axt: 'glut', dreizack: 'glut', blase: null, sand: null };
+const PP_FX38_SCHWEIF = { kugel: 'rauch', kugelschwarz: 'rauch', geschoss: 'glut', bombe: 'rauch', schaedel: 'rauch', fels: 'staub', taube: 'weiss', hammer: 'glut', faust: 'rakete', waschbaer: 'braun', herz: 'rosa', liebespfeil: 'rosa', pfeil: null, speer: null, schwert: 'glut', dolch: 'glut', axt: 'glut', dreizack: 'glut', blase: null, sand: null };
 
 /** Emoji/Form/Klasse → Art (oder null: alter Pfad). */
 function ppFx38Art(ev) {
@@ -211,8 +218,8 @@ function ppFx38Art(ev) {
     '🏹': 'pfeil', '⚔': 'schwert', '🗡': 'dolch', '🪓': 'axt', '🔱': 'dreizack' })[e] || null;
 }
 
-const PP_FX38_STANDARD_FS = { kugel: 46, geschoss: 26, bombe: 32, schaedel: 40, taube: 22, hammer: 28, fels: 26, faust: 42, waschbaer: 72, herz: 96, liebespfeil: 44, pfeil: 28, schwert: 30, dolch: 28, axt: 28, dreizack: 28 };
-const PP_FX38_FAKTOR = { kugel: 0.5, geschoss: 0.55, bombe: 0.6, schaedel: 0.6, taube: 1.15, hammer: 0.95, fels: 0.55, faust: 0.62, waschbaer: 0.55, herz: 0.45, liebespfeil: 0.8, pfeil: 0.85, schwert: 0.8, dolch: 0.75, axt: 0.7, dreizack: 0.75 };
+const PP_FX38_STANDARD_FS = { kugel: 46, kugelschwarz: 20, geschoss: 26, bombe: 32, schaedel: 40, taube: 22, hammer: 28, fels: 26, faust: 42, waschbaer: 72, herz: 96, liebespfeil: 44, pfeil: 28, schwert: 30, dolch: 28, axt: 28, dreizack: 28 };
+const PP_FX38_FAKTOR = { kugel: 0.5, kugelschwarz: 0.55, geschoss: 0.55, bombe: 0.6, schaedel: 0.6, taube: 1.15, hammer: 0.95, fels: 0.55, faust: 0.62, waschbaer: 0.55, herz: 0.45, liebespfeil: 0.8, pfeil: 0.85, schwert: 0.8, dolch: 0.75, axt: 0.7, dreizack: 0.75 };
 /** Halbgröße in Zellen aus der Schriftgröße des Emojis. */
 function ppFx38R(art, fs, S) {
   const f = typeof fs === 'string' ? parseFloat(fs) : fs;

@@ -51,6 +51,7 @@
 const { starthelden } = require('./_potion-deck-hero-shared');
 
 const CARD_NAME = 'Chaos-Diamond, the Cracked Keeper';
+const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
 const REVEAL_COUNT = 2;
 const REVEAL_MS = 1100;   // je Karte: Deck → Mitte → Umdrehen → Ablage (wie `MILL_CENTER_REVEAL_MS`)
 
@@ -92,7 +93,7 @@ module.exports = {
   },
 
   cpuShouldUseHeroEffect(engine, pi) {
-    const hi = (engine?.gs?.players?.[pi]?.heroes || []).findIndex(h => h?.name === CARD_NAME);
+    const hi = (engine?.gs?.players?.[pi]?.heroes || []).findIndex(h => hatEffekt(h, CARD_NAME));
     if (hi < 0) return false;
     const hero = engine.gs.players[pi].heroes[hi];
     if (!starthelden.darfAktivieren(engine, hero, pi, pi, CARD_NAME) || hero.hp <= 0) return false;

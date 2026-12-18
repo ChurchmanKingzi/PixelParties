@@ -213,7 +213,7 @@ module.exports = {
 
     const name = gewaehlt.cardName || gewaehlt.name;
     if (!name || !cardDB[name]) return;
-    engine.handZugangSync(ps, name, { source: CARD_NAME, ohneInstanz: true });
+    await engine.handZugangFenster(ps, name, { source: CARD_NAME, ohneInstanz: true });
     engine._broadcastEvent('play_pile_transfer', {
       owner: pi, cardName: name, from: 'outside', to: 'hand',
       toHandIdx: ps.hand.length - 1, finalHandSize: ps.hand.length,

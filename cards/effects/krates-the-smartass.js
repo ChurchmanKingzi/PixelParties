@@ -171,16 +171,16 @@ module.exports = {
       engine._broadcastEvent('deck_search_add', { cardName: fuerKrates, playerIdx: k });
       // Karte aus dem Deck des Gegners: weder Suche noch „from your deck" (fremdesDeck) —
       // aber „add to hand"; bei ihrem Weg in eine Ablage geht sie an den Besitzer zurück.
-      engine.handZugangSync(k, fuerKrates, { source: CARD_NAME, originalOwner: pi, von: 'fremdesDeck' });
+      await engine.handZugangFenster(k, fuerKrates, { source: CARD_NAME, originalOwner: pi, von: 'fremdesDeck' });
       engine.sync();
       await engine._delay(650);
     }
     if (fuerSucher && await nimm(fuerSucher)) {
       engine._broadcastEvent('card_reveal', { cardName: fuerSucher });
       engine._broadcastEvent('deck_search_add', { cardName: fuerSucher, playerIdx: pi });
-      const inst = engine.handZugangSync(pi, fuerSucher, { source: CARD_NAME });
+      const inst = await engine.handZugangFenster(pi, fuerSucher, { source: CARD_NAME });
       engine.noteHandZugangAusStapel(pi, fuerSucher, { pile: 'deck', source: CARD_NAME });   // W72a: der Suchende bekommt eine Karte aus seinem eigenen Deck (Control Monitors)
-      await engine.runHooks(HOOKS.ON_CARD_ADDED_TO_HAND, {
+      if (inst) await engine.runHooks(HOOKS.ON_CARD_ADDED_TO_HAND, {
         playerIdx: pi, card: inst, cardName: fuerSucher, addedCard: inst, addedCardName: fuerSucher,
       });
       engine.sync();

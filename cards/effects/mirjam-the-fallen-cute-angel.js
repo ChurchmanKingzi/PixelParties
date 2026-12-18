@@ -88,6 +88,7 @@
 const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Mirjam, the Fallen Cute Angel';
+const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
 
 module.exports = {
   activeIn: ['hero'],
@@ -112,9 +113,9 @@ module.exports = {
     // Brettseite — steht dort nicht Mirjam, ist sie der geliehene Held
     // der Gegenseite mit demselben Index.
     let hero = gs.players[pi]?.heroes?.[heroIdx];
-    if (hero?.name !== CARD_NAME) {
+    if (!hatEffekt(hero, CARD_NAME)) {
       const fremd = (gs.players || []).map(p => p?.heroes?.[heroIdx])
-        .find(h => h?.name === CARD_NAME && h.charmedBy === pi);
+        .find(h => hatEffekt(h, CARD_NAME) && h.charmedBy === pi);
       if (fremd) hero = fremd;
     }
     if (!hero) return true;

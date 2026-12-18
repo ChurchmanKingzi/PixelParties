@@ -316,6 +316,9 @@ module.exports = {
         return;
       }
 
+      // Die Wahl erst NACH dem Abgang (`nachAbgangEinmal`): `onCardLeaveZone` läuft VOR dem Umbuchen — mit der Piranha noch in der Zone zeigte der Client sie während der Wahl
+      // nach ihrem Flug zur Ablage wieder (Klasse „Abgangs-Haken", scripts/checks/check-abgang-haken.js).
+      const arbeit = async () => {
       const result = await engine.promptGeneric(ownerIdx, {
         type: 'forceDiscard',
         count: 1,
@@ -356,6 +359,8 @@ module.exports = {
       }
 
       engine.sync();
+      };
+      if (self) engine.nachAbgangEinmal(self, 'pollution-piranha', arbeit); else await arbeit();
     },
   },
 };

@@ -1075,7 +1075,7 @@ SMALL5.priya = [
   SM(AT_("rana"), (s) => "\"Rana's " + WHERE(s, "rana") + ". If you want a real game, ask her. She'll say no first. Ask again.\""),
   SM((s) => s.minutes < 600, "\"The gym opens at seven. It's empty until eight.\" The faintest approval. \"Best hour of the day.\""),
   SM((s) => s.day >= 8, "\"Still the plateau.\" A breath. \"I said plateaus end. I'm still saying it.\""),   // Rückbezug auf week2 (Hauptteil kommt vor dem Smalltalk)
-  SM(TRYON, (s) => "\"Open tryouts, " + TRYWHEN(s) + ", Great Arena. One seat: second reserve. Anyone may enter.\" A level look. \"We don't take people we haven't invited. This year we couldn't agree on one name, so the table decides who's worthy.\"",
+  SM(TRYON, (s) => "\"Open tryouts, " + TRYWHEN(s) + ", Great Arena. One seat: third reserve. Anyone may enter.\" A level look. \"We don't take people we haven't invited. This year we couldn't agree on one name, so the table decides who's worthy.\"",
     "\"I'll be running the first-years through drills. Bring water. Don't bring excuses.\" A breath. \"Fair.\"",
     LEARN("lilia_x_tryouts_exception")),
 ];

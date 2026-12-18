@@ -809,7 +809,7 @@ function PuzzleCreator() {
     if (f.effect) result = result.filter(c => window.effektTextPasst(c, f.effect));   // jedes Wort, beliebige Reihenfolge
     if (f.cardType) result = result.filter(c => c.cardType === f.cardType);
     if (f.subtype) result = result.filter(c => c.subtype === f.subtype);
-    if (f.archetype) result = result.filter(c => c.archetype === f.archetype);
+    if (f.archetype) result = result.filter(c => c.archetype === f.archetype || c.archetype2 === f.archetype);
     // v1443: beide Wahlen zusammen, Zone egal, doppelt gewaehlt = doppelt noetig.
     if (f.sa1 || f.sa2) result = result.filter(c => matchesStartingAbilities(c, f.sa1, f.sa2));
     if (f.ss1) result = result.filter(c => c.spellSchool1 === f.ss1 || c.spellSchool2 === f.ss1);
@@ -3931,6 +3931,10 @@ function PuzzleCreator() {
   const BUFF_LIST = [
     // 24.10. (Spy in the Enemy's Camp): die Spionage-Marke an einer Kreatur. KEIN Status und kein Buff im Spiel (`counters._spyMask`, Bitmaske der Sitze) — der Editor legt sie mit
     // `true` an, der Server macht daraus das Bit der ANDEREN Seite (die Gegenseite der Kreatur darf ihren aktiven Effekt in ihrem Zug benutzen).
+    // Undead Guardian Angel (19.12.2026): „summoned by the effect of Necromancy" — ohne den Schalter ist es eine gewöhnliche Kreatur ohne Bonus-Leben. Der Server macht daraus
+    // `counters._summonedByNecromancy` (dieselbe Marke, die Necromancy im Spiel setzt); das Abzeichen „Grants <Held> an extra life" folgt daraus.
+    { key: '_summonedByNecromancy', label: '💀 Summoned by Necromancy', color: '#a952ff', scope: 'undeadGuardianAngel', alsStatus: true,
+      tooltip: 'Summoned by the effect of Necromancy: this Undead Guardian Angel grants its Hero an extra life (until the Hero would be defeated or the Creature leaves). Off = summoned any other way, no extra life.' },
     { key: '_spyMask', label: '👁️ Spying', color: '#77c8ee', scope: 'creature', alsStatus: true,
       tooltip: "Spying (Spy in the Enemy's Camp): this Creature is a spy — the OTHER player may activate its active effect during their own turn as if they controlled it. Not a status effect — healing can't remove it; it lasts until the Creature leaves the board." },
     // ★ v1364 (Als Wunsch): Butterfly Clouds Schutz fuer Helden. Liegt im
@@ -4344,7 +4348,9 @@ function PuzzleCreator() {
                   {/* v1143: ohne Handliste — StatusBadges liefert selbst null */}
                   <StatusBadges statuses={{ ...(hero.statuses || {}), _extraLife: hero._extraLife,
                     // Hook-Up Haunting: dasselbe Abzeichen mit demselben Tooltip wie im Spiel (`app-shared.jsx`, StatusBadges)
-                    _soulmate: (() => { const l = soulmateLinks.find(x => x.si === si && x.hi === hi); return l ? { partnerName: l.partner } : undefined; })() }} isHero={true} />
+                    _soulmate: (() => { const l = soulmateLinks.find(x => x.si === si && x.hi === hi); return l ? { partnerName: l.partner } : undefined; })(),
+                    // Undead Guardian Angel: der Held trägt das Gegenstück zum Abzeichen der Kreatur, solange eine per Necromancy beschworene in seiner Spalte steht (Editor-Schalter).
+                    _undeadLife: (players[si]?.supportZones?.[hi] || []).some((cz, z) => (cz || [])[0] === 'Undead Guardian Angel' && players[si]?._creatureStatuses?.[hi + '-' + z]?._summonedByNecromancy) || undefined }} isHero={true} />
                   <BuffColumn buffs={hero.buffs} statuses={hero.statuses} />
                   {/* Alliance (v872): Abzeichen am VERBUENDETEN Helden —
                       dieselbe Auskunft wie am Spielbrett, damit im
@@ -4588,7 +4594,7 @@ function PuzzleCreator() {
                         {cs.bleeding && <BleedingOverlay />}
                         {cs.negated && <NegatedOverlay />}
                         {cs.poisoned && <PoisonedOverlay stacks={cs.poisoned.stacks || 1} />}
-                        <StatusBadges statuses={cs} isHero={false} />
+                        <StatusBadges statuses={cs} isHero={false} cardName={cards[0]} wirtName={p.heroes?.[hi]?.name} />
                         {/* v889 (Als Vorgabe): X von Summoning Instructions
                             schon IM EDITOR als Abzeichen zeigen. Gerendert
                             wird dieselbe Buff-Spalte wie im Spiel — der
@@ -5941,6 +5947,7 @@ function PuzzleCreator() {
                   if (!bf.scope) return true;
                   if (bf.scope === 'hero') return editTarget.zt === 'hero';   // v1364
                   if (bf.scope === 'oppHero') return editTarget.zt === 'hero' && editTarget.si === 1;
+                  if (bf.scope === 'undeadGuardianAngel') return editTarget.zt === 'support' && (players[editTarget.si]?.supportZones?.[editTarget.hi]?.[editTarget.slot] || [])[0] === 'Undead Guardian Angel';
                   // v849-Nachtrag: kreaturgebundene Buffs (Guarding) nur
                   // anbieten, wenn in dieser Zone wirklich eine Creature
                   // liegt — dieselbe Pruefung wie bei den Statuseffekten.

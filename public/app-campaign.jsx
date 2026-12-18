@@ -1234,6 +1234,7 @@ function CampaignDeckEditor({ state, onSave, onClose, extra }) {
       if (c.cardType) types.add(c.cardType);
       if (c.subtype) subs.add(c.subtype);
       if (c.archetype) archs.add(c.archetype);
+      if (c.archetype2) archs.add(c.archetype2);
     }
     const srt = (set) => [...set].sort((a, b) => a.localeCompare(b));
     return { types: srt(types), subs: srt(subs), archs: srt(archs) };
@@ -1256,7 +1257,7 @@ function CampaignDeckEditor({ state, onSave, onClose, extra }) {
       if (q && name.toLowerCase().indexOf(q) < 0) return false;
       if (fType && c.cardType !== fType) return false;
       if (fSub && c.subtype !== fSub) return false;
-      if (fArch && c.archetype !== fArch) return false;
+      if (fArch && c.archetype !== fArch && c.archetype2 !== fArch) return false;
       return true;
     });
     if (sortBy === 'name') {

@@ -201,6 +201,7 @@ function _collectBoardTargets(gs, engine) {
  */
 async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sourceName, opts = {}) {   // `opts.flightStyle` (Standard 'windstorm'; `null` = Standardflug) / `opts.delayMs` (Standard 1200) — Expedition nutzt den Baustein
   const gs = engine.gs;
+  if (inst.counters?._skulltop) return false;   // Skulltop Castle: markierte Karten können nicht ins Deck gemischt werden
   // ORIGINAL owner — not the current controller. A charmed/stolen
   // card must return to the player who originally owned it (Charme
   // Lv3 / Deepsea Succubus / similar control-flip effects mutate

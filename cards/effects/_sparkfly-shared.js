@@ -384,8 +384,10 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
   // actionMoveCard chokepoints do; this helper does raw zone splices,
   // so it must check explicitly). Trigger the window for the card's
   // controller, then bail if that side is shielded.
+  // ★ Defending the Gate schützt NUR Karten in SUPPORT ZONES (Creatures, Ausrüstung, Abilities in einer Support Zone) — nie eine Ability in einer Ability Zone, eine Surprise, eine Area oder
+  // ein Permanent. Ohne diese Zone-Prüfung konnte der Gegner das Tor auch gegen Bad Birthday Girl Cecilia („Divinity" in der Ability Zone) auslösen (Spielgestalter 20.12.2026).
   const gateSide = targetInst.controller ?? targetInst.owner;
-  if (engine._triggerGateCheck) {
+  if (engine._triggerGateCheck && zone === 'support') {
     await engine._triggerGateCheck(gateSide, sourceName);
     if (engine._isGateShielded?.(gateSide)) {
       engine.log('steal_to_hand_blocked', {
@@ -407,7 +409,12 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
   const handPlatz = handBasis;
   const zoneBekannt = ['support', 'ability', 'permanent', 'area', 'surprise'].includes(zone);   // sonst bricht es unten ohne Wirkung ab
   if (zone === 'support') engine._broadcastEvent('creature_zone_move', { owner, heroIdx, zoneSlot });
-  if (zoneBekannt && !istTokenKarte) {
+  // Vampire on Fire: das Tor VOR dem Flug fragen (die Karte steht noch an ihrem Platz); ersetzt, fliegt sie in den Gelöscht-Stapel ihres Besitzers statt auf die Hand.
+  const _vampir = zoneBekannt && !istTokenKarte && (zone === 'support' || zone === 'ability') && await engine.zugangVorab(pi, cardName, { platz: { seite: owner, heroIdx, slot: zoneSlot, art: zone } });
+  if (_vampir) {
+    const _bes = engine.kartenBesitzerVon(targetInst);
+    engine._broadcastEvent('play_pile_transfer', { owner: _bes, cardName, from: zone, to: 'deleted', ...(owner !== _bes ? { fromOwner: owner, toOwner: _bes } : {}), fromHeroIdx: heroIdx, fromSlotIdx: zoneSlot });
+  } else if (zoneBekannt && !istTokenKarte) {
     const fromPile = (zone === 'support' || zone === 'ability' || zone === 'surprise')
       ? zone
       : (zone === 'permanent' ? 'permanent' : 'area');
@@ -481,7 +488,7 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
   }
   // W16c (A05-13): die Herkunft wird auch als Hand-PLATZ-Marke gesetzt (`originalOwner`-Option) - der Abwurf/Spielweg liest zuerst den Platz,
   // erst danach die Instanz; ohne die Platzmarke landete eine dauerhaft uebernommene Fremdkreatur in der Ablage des Uebernehmers.
-  const newInst = engine.handZugangSync(ps, cardName, { von: 'brett', originalOwner: engine.kartenBesitzerVon(targetInst) });
+  const newInst = await engine.handZugangFenster(ps, cardName, { von: 'brett', originalOwner: engine.kartenBesitzerVon(targetInst), ...(_vampir ? { flugVorab: true } : {}), brettPlatz: (zone === 'support' || zone === 'ability') ? { seite: owner, heroIdx, slot: zoneSlot, art: zone } : undefined });
   // W3 (Al 14.10.2026): die Karte bleibt Eigentum ihres PERMANENTEN Besitzers (nicht der Brettseite, auf der sie gerade liegt).
   if (newInst) newInst.originalOwner = engine.kartenBesitzerVon(targetInst);
 
@@ -523,7 +530,7 @@ async function _stackSpitzeAufHand(engine, pi, targetInst, sourceName) {
     fromZone: 'coolnessStack', fromOwner: owner, toZone: 'hand', toOwner: pi,
     _skipReactionCheck: true,
   });
-  const newInst = engine.handZugangSync(ps, cardName, { von: 'brett', originalOwner: owner });
+  const newInst = await engine.handZugangFenster(ps, cardName, { von: 'brett', originalOwner: owner });
   if (newInst) newInst.originalOwner = owner;
   engine.log('sparkfly_steal', {
     by: sourceName, player: ps.username, card: cardName,

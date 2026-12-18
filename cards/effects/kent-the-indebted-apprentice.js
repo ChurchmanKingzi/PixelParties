@@ -63,6 +63,7 @@
 const { KENT_OVERDRAFT } = require('./_debt-o-tron-shared');
 
 const CARD_NAME = 'Kent, the Indebted Apprentice';
+const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
 /** Rundenstempel „in dieser Runde wurde ueberzogen". */
 const OVERDREW = '_kentOverdrewTurn';
 
@@ -71,7 +72,7 @@ function kentAlive(engine, pi) {
   // ★ W16b (A03-futuretech-25): „you" = KONTROLLEUR — ein von Sitz `pi` kontrollierter Kent zählt (auch ein übernommener), ein von
   // anderen kontrollierter nicht.
   return engine.heroesControlledBy(pi)
-    .some(e => e.hero.name === CARD_NAME && e.hero.hp > 0);
+    .some(e => hatEffekt(e.hero, CARD_NAME) && e.hero.hp > 0);
 }
 
 module.exports = {
@@ -144,7 +145,7 @@ module.exports = {
     });
     // Rote Muenzen fallen — dieselbe Bildsprache wie Logans Verfall,
     // hier fuer „du hast dich verschuldet".
-    const kentEintrag = engine.heroesControlledBy(playerIdx).find(e => e.hero.name === CARD_NAME && e.hero.hp > 0);
+    const kentEintrag = engine.heroesControlledBy(playerIdx).find(e => hatEffekt(e.hero, CARD_NAME) && e.hero.hp > 0);
     const heroIdx = kentEintrag ? kentEintrag.heroIdx : -1;
     if (heroIdx >= 0) {
       engine._broadcastEvent('play_zone_animation', {

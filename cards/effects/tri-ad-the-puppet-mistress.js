@@ -137,7 +137,7 @@ module.exports = {
         engine.log('tri_ad_return_failed', { player: ps.username, heroIdx: hi });
         return false;
       }
-      engine.handZugangSync(ps, TRI_AD, {  });
+      await engine.handZugangFenster(ps, TRI_AD, {  });
       stampTriAdHopt(gs, pi);
       engine.log('tri_ad_returned_to_hand', { player: ps.username, heroIdx: hi, nowHero: hero.name });
       engine.sync();

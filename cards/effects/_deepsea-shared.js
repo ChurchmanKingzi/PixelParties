@@ -244,6 +244,8 @@ function _bounceableAt(engine, pi, side, hi, si) {
   );
   if (!inst) return null;
   if (!anyName(inst, (n) => isDeepseaCreature(n, engine, inst))) return null;
+  // Blackport Soldier #55: „unaffected by your other cards and effects" — das Zurücknehmen durch die eigene Beschwörung ist eine solche Wirkung.
+  if (typeof engine._boardGuardsCreatureOwn === 'function' && engine._boardGuardsCreatureOwn(inst, pi, { owner: pi })) return null;
   // "Not summoned this turn" — strictly less than current turn.
   // Ausnahme per KARTEN-VERTRAG (`isDeepseaBounceableSameTurn`,
   // aktuell Infected Squirrel): darf noch in der Beschwörungsrunde
@@ -366,7 +368,9 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
   // after the push below). Client queries DOM via these locators.
   const toHandIdx = (ps.hand || []).length;
   // Ankhota / Bottomless Sand Hole: „deleted instead" — die Karte fliegt in den GELÖSCHT-Stapel ihres Besitzers (`handZugangSync` bucht sie dort ein), nicht auf die Hand.
-  if (engine.ankhotaLoeschtVomBrett(inst)) {
+  // Vampire on Fire: das Tor VOR dem Flug fragen (die Kreatur steht noch an ihrem Platz); ersetzt, fliegt sie in den Gelöscht-Stapel (Entscheidung gilt für den späteren `handZugangFenster`).
+  const _vampir = !engine.ankhotaLoeschtVomBrett(inst) && !engine.isTokenCard?.(inst) && await engine.zugangVorab(ownerIdx, cardName, { inst });
+  if (_vampir || engine.ankhotaLoeschtVomBrett(inst)) {
     const _bes = engine.kartenBesitzerVon(inst);
     engine._broadcastEvent('play_pile_transfer', {
       owner: _bes, cardName, from: 'support', to: 'deleted',
@@ -392,7 +396,7 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
   if (!engine.tokenAbgang(inst)) {   // W5a: Token verschwindet (echte Karte darunter wird gelöscht), kommt nie auf die Hand
     const _besitzer = engine.kartenBesitzerVon(inst);
     // Welle 12: Handindex-Sperren (Lawn Gnome) wandern mit · W64c: bleibt Eigentum des Besitzers (Platzmarke), auch wenn der Kontrolleur nicht der Besitzer ist
-    engine.handZugangSync(ps, cardName, { ohneInstanz: true, vonInst: inst, ...(_besitzer !== ownerIdx ? { originalOwner: _besitzer } : {}) });
+    await engine.handZugangFenster(ps, cardName, { ohneInstanz: true, vonInst: inst, ...(_vampir ? { flugVorab: true } : {}), ...(_besitzer !== ownerIdx ? { originalOwner: _besitzer } : {}) });
   }
 
   engine.log('deepsea_return_to_hand', {
@@ -656,6 +660,8 @@ async function tryBouncePlace(ctx) {
   // ════════════════════════════════════════════
 
   // (A) Remove bounced Creature's name from the support slot.
+  // Vampire on Fire: das Hand-Zugangs-Tor VOR der ersten Zustandsänderung fragen (die gebouncte Kreatur steht noch sichtbar an ihrem Platz); ein Ersatz gilt für den späteren `handZugangFenster`.
+  if (!engine.isTokenCard?.(bouncedInst)) await engine.zugangVorab(pi, bouncedName, { inst: bouncedInst });
   engine.zoneEntnehmen(fps, bouncedHeroIdx, bouncedSlotIdx, bouncedName);   // Engine-direkt: Zonenbuchung über die Engine
 
   // (B) Place the new Creature's NAME into the same slot AND track a
@@ -719,7 +725,7 @@ async function tryBouncePlace(ctx) {
   // (D) Push the bounced Creature's NAME onto the hand.
   if (!ps.hand) ps.hand = [];
   const toHandIdx = ps.hand.length;
-  if (!engine.tokenAbgang(bouncedInst)) engine.handZugangSync(ps, bouncedName, { von: 'brett', ohneInstanz: true, vonInst: bouncedInst, ...(engine.kartenBesitzerVon(bouncedInst) !== pi ? { originalOwner: engine.kartenBesitzerVon(bouncedInst) } : {}) });   // W64c: Hand des Kontrolleurs, Herkunft (Besitzer) bleibt   // W5a: Token verschwindet (echte Karte darunter wird gelöscht), kommt nie auf die Hand
+  if (!engine.tokenAbgang(bouncedInst)) await engine.handZugangFenster(ps, bouncedName, { von: 'brett', ohneInstanz: true, vonInst: bouncedInst, ...(engine.kartenBesitzerVon(bouncedInst) !== pi ? { originalOwner: engine.kartenBesitzerVon(bouncedInst) } : {}) });   // W64c: Hand des Kontrolleurs, Herkunft (Besitzer) bleibt   // W5a: Token verschwindet (echte Karte darunter wird gelöscht), kommt nie auf die Hand
 
   // (E) Broadcast BOTH pile-transfer animations BEFORE the first sync
   //     so the client sees the "flying cards" events and the new state
@@ -902,10 +908,12 @@ async function payBouncePlace(ctx) {
   engine.haltePlatzFuerTausch(seite, heroIdx, slotIdx);
 
   // (A) Bewohner aus dem Platz, (D) seinen Namen auf die Hand.
+  // Vampire on Fire: das Hand-Zugangs-Tor VOR der ersten Zustandsänderung fragen (die gebouncte Kreatur steht noch sichtbar an ihrem Platz); ein Ersatz gilt für den späteren `handZugangFenster`.
+  if (!engine.isTokenCard?.(bouncedInst)) await engine.zugangVorab(pi, bouncedName, { inst: bouncedInst });
   engine.zoneEntnehmen(fps, heroIdx, slotIdx, bouncedName);   // Engine-direkt: Zonenbuchung über die Engine
   if (!ps.hand) ps.hand = [];
   const toHandIdx = ps.hand.length;
-  if (!engine.tokenAbgang(bouncedInst)) engine.handZugangSync(ps, bouncedName, { von: 'brett', ohneInstanz: true, vonInst: bouncedInst, ...(engine.kartenBesitzerVon(bouncedInst) !== pi ? { originalOwner: engine.kartenBesitzerVon(bouncedInst) } : {}) });   // W64c: Hand des Kontrolleurs, Herkunft (Besitzer) bleibt   // W5a: Token verschwindet (echte Karte darunter wird gelöscht), kommt nie auf die Hand
+  if (!engine.tokenAbgang(bouncedInst)) await engine.handZugangFenster(ps, bouncedName, { von: 'brett', ohneInstanz: true, vonInst: bouncedInst, ...(engine.kartenBesitzerVon(bouncedInst) !== pi ? { originalOwner: engine.kartenBesitzerVon(bouncedInst) } : {}) });   // W64c: Hand des Kontrolleurs, Herkunft (Besitzer) bleibt   // W5a: Token verschwindet (echte Karte darunter wird gelöscht), kommt nie auf die Hand
   engine._broadcastEvent('play_pile_transfer', {
     owner: pi, cardName: bouncedName, from: 'support', to: 'hand',
     ...(seite !== pi ? { fromOwner: seite, toOwner: pi } : {}),
@@ -1325,6 +1333,8 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
   }
 
   // (A) Remove bounced creature name from its support slot.
+  // Vampire on Fire: das Hand-Zugangs-Tor VOR der ersten Zustandsänderung fragen (die gebouncte Kreatur steht noch sichtbar an ihrem Platz); ein Ersatz gilt für den späteren `handZugangFenster`.
+  if (!engine.isTokenCard?.(bouncedInst)) await engine.zugangVorab(pi, bouncedName, { inst: bouncedInst });
   engine.zoneEntnehmen(fps, bouncedHeroIdx, bouncedSlotIdx, bouncedName);   // Engine-direkt: Zonenbuchung über die Engine
 
   // (B) Place new creature name + track a fresh instance.
@@ -1349,7 +1359,7 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
   // (D) Push the bounced creature to hand.
   if (!ps.hand) ps.hand = [];
   const toHandIdx = ps.hand.length;
-  if (!engine.tokenAbgang(bouncedInst)) engine.handZugangSync(ps, bouncedName, { von: 'brett', ohneInstanz: true, vonInst: bouncedInst, ...(engine.kartenBesitzerVon(bouncedInst) !== pi ? { originalOwner: engine.kartenBesitzerVon(bouncedInst) } : {}) });   // W64c: Hand des Kontrolleurs, Herkunft (Besitzer) bleibt   // W5a: Token verschwindet (echte Karte darunter wird gelöscht), kommt nie auf die Hand
+  if (!engine.tokenAbgang(bouncedInst)) await engine.handZugangFenster(ps, bouncedName, { von: 'brett', ohneInstanz: true, vonInst: bouncedInst, ...(engine.kartenBesitzerVon(bouncedInst) !== pi ? { originalOwner: engine.kartenBesitzerVon(bouncedInst) } : {}) });   // W64c: Hand des Kontrolleurs, Herkunft (Besitzer) bleibt   // W5a: Token verschwindet (echte Karte darunter wird gelöscht), kommt nie auf die Hand
 
   // (E) Broadcast BOTH pile-transfers so the two creatures visually
   //     cross mid-flight — bounced support→hand, new hand→support.

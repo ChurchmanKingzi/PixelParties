@@ -88,6 +88,7 @@ const { starthelden } = require('./_potion-deck-hero-shared');
 const { eligibleSummonZones, canHeroSummon } = require('./_summon-eligibility');
 
 const CARD_NAME = 'Pinta, the Singing Ship';
+const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
 const REVEAL_MS = 1100;    // Deck → Mitte → Umdrehen → Weiterflug (wie Chaos-Diamond)
 
 /** Darf diese Karte ueberhaupt aus einem Stapel beschwoert werden — und erfuellt sie ihre eigenen Bedingungen? */
@@ -168,7 +169,7 @@ module.exports = {
   // Die CPU nutzt den Effekt, solange irgendeine Karte im Potion Deck beschwoerbar ist — die oberste direkt,
   // sonst mischt der Effekt eine beschwoerbare nach oben. Ist NICHTS beschwoerbar, spart sie sich den Aufwand.
   cpuShouldUseHeroEffect(engine, pi, heroIdx) {
-    const hi = heroIdx ?? (engine?.gs?.players?.[pi]?.heroes || []).findIndex(h => h?.name === CARD_NAME);
+    const hi = heroIdx ?? (engine?.gs?.players?.[pi]?.heroes || []).findIndex(h => hatEffekt(h, CARD_NAME));
     const hero = engine?.gs?.players?.[pi]?.heroes?.[hi];
     if (!hero?.name || hero.hp <= 0 || !starthelden.darfAktivieren(engine, hero, pi, pi, CARD_NAME)) return false;
     const deck = engine.gs.players[pi].potionDeck || [];

@@ -216,7 +216,12 @@ module.exports = {
      * almost — but the redirect block runs first). Using leave-zone
      * keeps the redirect path symmetrical with Vacarn's hero hook.
      */
-    onCardLeaveZone: async (ctx) => {
+    /**
+     * ★ 16.12.2026: Das Ersatz-Fenster öffnet VOR dem Vorab-Flug (`engine._abgangErsatzFenster`, Hook `onAbgangErsatz`): bei „Grind!" fliegt das Skelett gleich zum Gelöscht-Stapel,
+     * sonst zur Ablage — statt erst zur Ablage zu fliegen und während der Frage wieder in seiner Zone zu stehen. `onCardLeaveZone` (unten) bleibt der Rückfall für Wege ohne Vorab-Flug
+     * und überspringt, was schon gefragt wurde.
+     */
+    onAbgangErsatz: async (ctx) => {
       if (ctx.cardZone !== 'area') return;   // W16c (A05-16): Dauereffekt der AUSLIEGENDEN Area - die Handkopie reagiert nicht
       // Filter:
       //   • leaving from support → discard.
@@ -270,6 +275,10 @@ module.exports = {
         deletedSkeleton: leaving.name,
         usedThisTurn: MAX_DRAWS_PER_TURN - usesLeft(inst, engine.gs, { key: USE_KEY, max: MAX_DRAWS_PER_TURN }),
       });
+    },
+    onCardLeaveZone: async (ctx) => {
+      if (ctx.leavingCard?._ersatzGefragt) return;   // das Fenster vor dem Flug hat schon gefragt
+      return module.exports.hooks.onAbgangErsatz(ctx);
     },
 
     /**

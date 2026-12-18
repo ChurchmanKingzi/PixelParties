@@ -36,6 +36,9 @@ module.exports = {
       const engine = ctx._engine;
       const gs = engine.gs;
       const { pi } = fired;
+      // Die Suche erst NACH dem Abgang (`nachAbgangEinmal`): `onCardLeaveZone` läuft VOR dem Umbuchen — mit der Viola noch in der Zone zeigte der Client sie während der Wahl nach ihrem
+      // Flug zur Ablage wieder (Klasse „Abgangs-Haken", scripts/checks/check-abgang-haken.js).
+      const arbeit = async () => {
       const ps = gs.players[pi];
       const db = engine._getCardDB();
       const counts = new Map();
@@ -60,6 +63,8 @@ module.exports = {
         searchSpec: { label: 'Attack or Spell', filter: (cd) => hasCardType(cd, 'Attack') || hasCardType(cd, 'Spell') } });
       engine.log('rain_viola', { player: ps?.username, found: picked.cardName });
       engine.sync();
+      };
+      engine.nachAbgangEinmal(ctx.card, 'rain-viola', arbeit);
     },
   },
 };

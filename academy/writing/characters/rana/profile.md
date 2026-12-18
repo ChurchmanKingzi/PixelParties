@@ -332,9 +332,11 @@ Dark turn: she despised Brant and still goes pale when he is taken. She understa
 - rana>brant -3 ab Tag 0 „enemies“: He calls her 'Oh-for-a-year'. She has a Cybug named after him.
 - rana>ophelia +2 ab Tag 0 „friends“: One of the few from her old year who neither pities nor avoids her. No jokes. Rana finds that restful.
 - rana>dmitri +2 ab Tag 8 „friends“: The one person awake when she is. He does not ask about last year.
+- rana>joey 0 ab Tag 0 „strained“: He argued for her in the reserve-seat meeting without asking her. Pity in a team jacket.
 - brant>rana -3 ab Tag 0 „enemies“: An easy target who bites back.
 - kenji>rana +2 ab Tag 0 „friends“: Came up in the same intake; he still scrims with her at midnight because she is the best builder he knows.
 - priya>rana +2 ab Tag 0 „friends“: Her roommate and best friend last year; she saves her a chair that stays empty.
+- joey>rana 0 ab Tag 0 „strained“: He argued for her in the reserve-seat meeting without asking her. He still thinks he did the right thing.
 - santangel>rana +2 ab Tag 0 „protégé“: He believes holding her back was a mercy; he sees his own lost final in her.
 - ophelia>rana +2 ab Tag 0 „friends“: They came in together. Ophelia thinks what was done to Rana was stupid and has said so to the department head's face.
 - dmitri>rana +2 ab Tag 8 „friends“: She tutors at the kitchen table until one; he brings the thermos. Neither has ever mentioned it by day.

@@ -218,4 +218,92 @@ async function zweitzielAngebot(ctx, cfg) {
   engine.sync();
 }
 
-module.exports = { zweitzielAngebot, spellErlaubtZweitziel, zweitwurfSchlaege };
+/**
+ * ★ „This Hero's Attacks hit all targets your opponent controls" (Definitely not Andras, the Human Weapon). Nach dem Hauptwurf (`afterSpellResolved`) trifft die Attack JEDES weitere Ziel des Gegners — als
+ * Folgetreffer desselben Wurfs: der Skript-Rumpf der Attack läuft je Ziel noch einmal (`onPlay` einer Wegwerf-Instanz, Kosten schon bezahlt, KEIN neues Kettenfenster — es ist dieselbe Attack), das Ziel steht
+ * fest und wird nicht erfragt (`gs._zielAutomatik`, `_zweitzielId`; alle anderen Ziele ausgeschlossen). Jeder Folgetreffer ist ein eigener Treffer: Treffer-Effekte, die „genau 1 Ziel" verlangen (Blade of the
+ * Frostbringer, Earth-Shattering Hammer, Nieht, Reiza — Skript-Flag `einzelTrefferListener`), laufen je Ziel mit `damageTargets: [Ziel]`. Attack-Merkmale `neverMultiTarget`/`opponentChoosesTarget`/`fixedTargetCount`
+ * (`spellErlaubtZweitziel`) bleiben gültig: solche Attacks treffen nur ihr eigenes Ziel. Schaden: Deckel 100 am Skript des Helden (`attackSchadenDeckel`, Engine `_attackDeckelFuer`). Bild: `kugelSchildFuerFolgetreffer`.
+ * @param {object} ctx `afterSpellResolved`-Kontext des Heldenskripts
+ * @param {object} cfg { heldName, logTyp }
+ */
+async function alleZieleTreffen(ctx, cfg) {
+  const engine = ctx._engine;
+  const gs = engine.gs;
+  if (!ctx.spellCardData || ctx.spellCardData.cardType !== 'Attack') return;
+  if (ctx.isSecondCast || gs._bartasSecondCast || gs._alleZieleLaeuft) return;        // kein Folgetreffer eines Folgetreffers
+  const pi = ctx.cardOwner;
+  if (ctx.casterIdx !== pi || ctx.heroIdx !== ctx.cardHeroIdx) return;
+  if ((ctx.heroOwner ?? ctx.casterIdx) !== (ctx.cardHeroOwner ?? ctx.cardOwner)) return;
+  const feld = ctx.cardHeroOwner ?? pi;
+  const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[ctx.cardHeroIdx];
+  if (!hero?.name || hero.hp <= 0 || engine._isHeroEffectSilenced(feld, ctx.cardHeroIdx)) return;
+  const spellScript = loadCardEffect(ctx.spellName);
+  if (!spellScript?.hooks?.onPlay || !spellErlaubtZweitziel(spellScript)) return;
+  const getroffen = ctx.damageTargets || [];
+  const gewaehlt = (gs._alleZielGewaehlt && gs._alleZielGewaehlt.key === (gs._spellDamageLog || null)) ? gs._alleZielGewaehlt.ids : [];   // Hauptwahl der Engine (auch bei Attacks ohne Schadensprotokoll)
+  if (getroffen.length === 0 && gewaehlt.length === 0) return;                          // die Attack hat nichts getroffen
+  // Alle Ziele des Gegners (IDs wie `promptDamageTarget`: Held `hero-<Seite>-<Platz>`, Support-Karte `equip-<Seite>-<Held>-<Platz>`), die der Hauptwurf noch nicht getroffen hat.
+  const gegner = new Set(engine.opponentsOf(pi));
+  const alle = [];
+  for (const g of gegner) {
+    for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(g)) {
+      if (h?.name && h.hp > 0) alle.push(`hero-${physOwner}-${hi}`);
+    }
+  }
+  for (const inst of engine.cardInstances) {
+    if (inst.zone !== 'support' || inst.faceDown || !gegner.has(engine.kontrolleurVon(inst)) || inst.zoneSlot < 0) continue;
+    if ((inst.counters?.currentHp ?? 1) <= 0 || !engine._istKreaturenInstanz(inst)) continue;   // nur echte Kreaturen
+    alle.push(`equip-${engine.physicalSide(inst)}-${inst.heroIdx}-${inst.zoneSlot}`);
+  }
+  const getroffenIds = new Set([...getroffen.map(t => t.id), ...gewaehlt]);
+  const rest = alle.filter(id => !getroffenIds.has(id));
+  if (rest.length === 0) return;
+
+  const logVorher = gs._spellDamageLog, exVorher = gs._spellExcludeTargets;
+  gs._alleZieleLaeuft = true;
+  const schild = require('./_arrows-shared').kugelSchildFuerFolgetreffer(engine);
+  engine.log(cfg.logTyp || 'alle_ziele', { player: gs.players[pi]?.username, hero: hero.name, attack: ctx.spellName, targets: rest.length });
+  const abbruchVorher = gs._spellCancelled;
+  try {
+    for (const id of rest) {
+      const flagsVorher = {};
+      for (const k of AKTIONS_FLAGS) flagsVorher[k] = gs[k];
+      gs._spellDamageLog = [];
+      gs._spellExcludeTargets = alle.filter(x => x !== id);
+      gs._bartasSecondCast = true; gs._zweitzielWurf = true; gs._zweitzielId = id; gs._zielAutomatik = true;
+      delete gs._spellCancelled;
+      const tempInst = engine._trackCard(ctx.spellName, pi, 'hand', ctx.cardHeroIdx, -1);
+      if (feld !== pi) tempInst.heroOwner = feld;
+      tempInst._kostenBezahlt = true;
+      try {
+        await engine.runHooks('onPlay', { _onlyCard: tempInst, playedCard: tempInst, cardName: ctx.spellName, zone: 'hand', heroIdx: ctx.cardHeroIdx, _skipReactionCheck: true });
+      } catch (err) {
+        console.error(`[Engine] ${cfg.heldName} Folgetreffer "${ctx.spellName}":`, err.message);
+      }
+      engine._untrackCard(tempInst.id);
+      const treffer = [];
+      const gesehen = new Set();
+      for (const t of (gs._spellDamageLog || [])) { if (!gesehen.has(t.id)) { gesehen.add(t.id); treffer.push(t); } }
+      for (const k of AKTIONS_FLAGS) { if (flagsVorher[k] === undefined) delete gs[k]; else gs[k] = flagsVorher[k]; }
+      delete gs._bartasSecondCast; delete gs._zweitzielWurf; delete gs._zweitzielId; delete gs._zielAutomatik;
+      // Jeder Folgetreffer ist ein eigener Treffer: Treffer-Effekte „genau 1 Ziel" laufen für dieses Ziel.
+      if (treffer.length === 1) {
+        await engine.runHooks('afterSpellResolved', {
+          heroOwner: ctx.heroOwner, spellName: ctx.spellName, spellCardData: ctx.spellCardData, heroIdx: ctx.heroIdx, casterIdx: ctx.casterIdx,
+          damageTargets: treffer, fremdTreffer: 0, isSecondCast: false, spellFromHand: false,
+          _einzelTreffer: true, _nurEinzelTreffer: true, _skipReactionCheck: true,
+        });
+      }
+    }
+  } finally {
+    require('./_arrows-shared').kugelSchildVerwerfen(engine, schild);
+    delete gs._alleZieleLaeuft; delete gs._alleZielGewaehlt; delete gs._alleMehrziel;
+    if (logVorher === undefined) delete gs._spellDamageLog; else gs._spellDamageLog = logVorher;
+    if (exVorher === undefined) delete gs._spellExcludeTargets; else gs._spellExcludeTargets = exVorher;
+    if (abbruchVorher === undefined) delete gs._spellCancelled; else gs._spellCancelled = abbruchVorher;
+  }
+  engine.sync();
+}
+
+module.exports = { zweitzielAngebot, alleZieleTreffen, spellErlaubtZweitziel, zweitwurfSchlaege };

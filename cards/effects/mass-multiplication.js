@@ -277,7 +277,7 @@ module.exports = {
         if (copyIdx < 0) break;
 
         if (!engine.takeFromPileSync(ps, 'deck', copyIdx, { source: 'Mass Multiplication', sourceOwner: pi })) break;   // Engine-direkt: Stapel-Schicht
-        engine.handZugangSync(ps, chosenName, { ohneInstanz: true });
+        await engine.handZugangFenster(ps, chosenName, { ohneInstanz: true });
         engine.noteHandZugangAusStapel(pi, chosenName, { pile: 'deck', source: 'Mass Multiplication' });   // W72a: Control Monitors
         added++;
 

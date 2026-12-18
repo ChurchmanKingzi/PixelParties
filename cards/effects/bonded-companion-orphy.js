@@ -1,55 +1,83 @@
 // ═══════════════════════════════════════════
-//  CREATURE: "Bonded Companion Orphy"
+//  SPELL (Attachment): "Bonded Companion Orphy"
 //
-//  Gemeinsame Saetze: `_bonded-companions-shared.js`. Eigener Satz:
+//  Gemeinsame Regeln: `_bonded-companions-shared.js`. Eigener Satz:
 //
-//    „Once per turn, when you attach an Ability to the corresponding
-//     Hero, draw 3 cards."
+//    „Once per turn, when you draw cards through an effect, you may immediately shuffle any
+//     number of cards from your hand back into your deck to draw that many cards +1."
 //
-//  Abilities landen in der Ability Zone — der Verteiler meldet das als
-//  `onCardEnterZone` mit `toZone: 'ability'`.
+//  Auslöser: `afterDrawBatch` (Hauptdeck UND Potion Deck, nie das Rundeneinkommen). Ablauf wie
+//  „Horn in a Bottle" (Vorbild: Hand-Auswahl 0+, `actionMulliganCards`, Nachziehen: Nicht-Tränke
+//  aus dem Hauptdeck, Tränke aus dem Potion Deck, +1 aus dem Hauptdeck). Mit 0 gewählten Karten
+//  wird 1 Karte gezogen. Abbruch der Auswahl = „no" (die Zugladung bleibt). Gesperrtes Zurückmischen
+//  (Distracting Crystal) oder gesperrtes Ziehen: kein Angebot. CPU: nimmt an, mischt nichts zurück.
 // ═══════════════════════════════════════════
 
-const { companion, companionGlow } = require('./_bonded-companions-shared');
-const { usesLeft, spendUse } = require('./_charges');
+const { companionSpell, companionGlow, frei, verbrauche, meldeAusloesung } = require('./_bonded-companions-shared');
+const { shuffleIntoDeckBlocked } = require('./_crystals-shared');
+const { drawBlockedFor } = require('./_draw-block-shared');
 
 const CARD_NAME = 'Bonded Companion Orphy';
 const USE_KEY   = 'orphyDraw';
-const MAX_USES  = 1;
-const KARTEN    = 3;
 
-module.exports = companion({
+module.exports = companionSpell({
   name: CARD_NAME,
-  eigeneHooks: {
-    onCardEnterZone: async (ctx) => {
-      if (ctx.toZone !== 'ability') return;
-      // v1352 (Als Ruling): die Rueckkehr einer verwahrten Ability (Madame
-      // Guillotine) ist KEIN Anlegen.
-      if (ctx._verwahrungRueckkehr) return;
-      if (ctx.toHeroIdx !== ctx.cardHeroIdx) return;
-      // Kontrolle statt Seite (Styx 28.9.): die Ability muss in der Zone
-      // DES zugehoerigen Helden liegen (Brettseite `cardHeroOwner`), und
-      // „when YOU attach" meint den Anleger — wer den Helden gerade
-      // kontrolliert (Styx: der Uebernehmer, nicht die Brettseite).
-      const ab = ctx.enteringCard;
-      const feld = ctx.cardHeroOwner ?? ctx.cardOwner;
-      if (!ab || ab.owner !== feld) return;
-      const held = ctx._engine.gs.players[feld]?.heroes?.[ctx.cardHeroIdx];
-      const leger = ctx._engine.heroSideOf(feld, held);
-      if (leger !== ctx.cardOwner) return;
+  ability: 'Creativity',
+  // Mischt aus der HAND ins Deck zurück: Distracting Crystal sperrt das, Hatusbal liest mit (wie Horn in a Bottle).
+  extras: { shufflesFromHandOrDiscardIntoDeck: true },
+  hooks: {
+    afterDrawBatch: async (ctx) => {
+      if (ctx.playerIdx !== ctx.cardOwner) return;
+      if (!frei(ctx, USE_KEY)) return;
 
-      const inst = ctx.card;
-      const gs = ctx._engine?.gs;
-      if (usesLeft(inst, gs, { key: USE_KEY, max: MAX_USES }) <= 0) return;
+      const engine = ctx._engine;
+      const pi = ctx.cardOwner;
+      const ps = engine.gs.players[pi];
+      if (!ps) return;
+      if (drawBlockedFor(engine, pi, 1)) return;
+      const darfMischen = !shuffleIntoDeckBlocked(engine, pi);
+      const waehlbar = darfMischen ? engine.shuffleBackEligibleHandSlots(pi) : [];
 
-      spendUse(inst, gs, { key: USE_KEY, max: MAX_USES });
-      await ctx._engine.showTriggeredEffect(CARD_NAME);
-      companionGlow(ctx._engine, inst);
-      await ctx.drawCards(ctx.cardOwner, KARTEN);
-      ctx._engine.log('orphy_ability_draw', {
-        player: gs.players[ctx.cardOwner]?.username,
-        ability: ctx.enteringCard?.name || null, cards: KARTEN,
-      });
+      let gewaehlt = [];
+      if (engine.isCpuPlayer(pi)) {
+        gewaehlt = [];
+      } else if (waehlbar.length > 0) {
+        const res = await engine.promptGeneric(pi, {
+          type: 'handPick',
+          title: CARD_NAME,
+          description: 'Select any number of cards to shuffle back into your deck. You will draw that many +1.',
+          eligibleIndices: waehlbar,
+          maxSelect: waehlbar.length,
+          minSelect: 0,
+          confirmLabel: '🔄 Shuffle & Draw!',
+          cancellable: true,
+        });
+        if (!res || res.cancelled) return;
+        gewaehlt = res.selectedCards || [];
+      } else {
+        const ja = await ctx.promptConfirmEffect({ title: CARD_NAME, message: 'Draw 1 card?' });
+        if (!ja) return;
+      }
+
+      verbrauche(ctx, USE_KEY);
+      await engine.showTriggeredEffect(CARD_NAME);
+      companionGlow(engine, ctx.card);
+      await engine._delay(200);
+
+      let zurueck = 0;
+      let tranke = 0;
+      if (gewaehlt.length > 0) {
+        const sortiert = [...gewaehlt].sort((a, b) => b.handIndex - a.handIndex);
+        const mull = await engine.actionMulliganCards(pi, sortiert.map(s => s.cardName), sortiert.map(s => s.handIndex));
+        tranke = mull.potionCount || 0;
+        zurueck = mull.totalReturned || 0;
+        engine.sync();
+        await engine._delay(400);
+      }
+      // Gleiche Anzahl wie zurückgemischt (auch gestohlene Karten im Gegnerdeck), +1 aus dem Hauptdeck; Tränke kommen aus dem Potion Deck.
+      await engine.actionDrawMainAndPotion(pi, zurueck - tranke + 1, tranke);
+      meldeAusloesung(engine, pi, CARD_NAME, `shuffled ${zurueck} card${zurueck === 1 ? '' : 's'} back and drew ${zurueck + 1}`);
+      engine.sync();
     },
   },
 });

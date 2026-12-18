@@ -63,7 +63,7 @@ module.exports = {
     const ps = engine.gs.players[pi];
     if (!ps) return;
     if (keepInHand) {
-      engine.handZugangSync(ps, CARD_NAME, { source: CARD_NAME, ohneInstanz: true });
+      await engine.handZugangFenster(ps, CARD_NAME, { source: CARD_NAME, ohneInstanz: true });
       engine.log('magic_topaz_kept_in_hand', { player: ps.username });
     } else {
       engine.legeInStapel(engine.handKartenBesitzerPs(ps, CARD_NAME), 'discard', CARD_NAME);   // W64c: Ablage des permanenten Besitzers (gestohlene Handkarte)

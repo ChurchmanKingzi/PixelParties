@@ -217,6 +217,11 @@ function _getOpponentActivatableAbilities(gs, pi, engine, host = null) {
   const oi = opponentOfGs(gs, pi);
   const ops = gs.players[oi];
   const results = [];
+  // ★ Al 18.12.2026: „In Runde 1 kann ich Charme einsetzen, um in der Action-Phase eine gegnerische Adventurousness zu aktivieren (oder generell, um aktive
+  // Effekte zu aktivieren) — das schlägt dann aber stumm fehl. Es sollte gar nicht erst angeboten werden." Die gegnerischen Abilities sind in Runde 1 durch die
+  // Erste-Runden-Immunität geschützt; die Engine zog die Wahl nach dem Klick wieder ab (`_ersterZugZielAbziehen`) und Charme verpuffte ohne Wirkung. Darum gibt es
+  // dann nichts auszuleihen: Lv1 ist nicht aktivierbar (Lv2/Lv3 bleiben nach der Entscheidung vom 16.11.2026 aktivierbar und verpuffen sichtbar).
+  if (engine?.ersterZugGeschuetzt?.(oi, pi)) return results;
 
   // Karten, die in einer SUPPORT-Zone liegen, dort aber als Ability
   // zaehlen (Cloak of Edge) — zentral ueber den Sammler. Als Ruling
@@ -587,7 +592,7 @@ async function _activateLv2(engine, gs, pi, heroIdx, hero, oi, ops) {
     const _besitzer = engine._handCardPileOwner(oi, cardName, stealHandIdx);
     const _instVor = engine._findHandInstanceAt(oi, stealHandIdx);
     engine.takeFromPileSync(ops, 'hand', stealHandIdx);
-    engine.handZugangSync(gs.players[pi], cardName, { ohneInstanz: true });
+    await engine.handZugangFenster(gs.players[pi], cardName, { ohneInstanz: true });
     // Instanz mitziehen (siehe _moveHandInstanceOwner): `owner` folgt
     // dem physischen Besitz, `originalOwner` bleibt — damit geht die
     // Karte beim Abwerfen/Löschen zurück in die richtige Ablage.

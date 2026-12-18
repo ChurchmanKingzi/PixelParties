@@ -7875,9 +7875,11 @@ function cpuPickTargets(engine, validTargets, config, promptedPlayerIdx) {
   }
   if (config?.isHealing && Array.isArray(validTargets) && validTargets.length > 1) {
     const cpuIdx = promptedPlayerIdx != null ? promptedPlayerIdx : engine._cpuPlayerIdx;
-    const healReversed = (t) => t?.type === 'hero'
-      && !!engine.gs?.players?.[t.owner]?.heroes?.[t.heroIdx]?.statuses?.healReversed;
-    const filtered = validTargets.filter(t => t && (t.owner === cpuIdx || healReversed(t)));
+    const healReversed = (t) => (t?.type === 'hero'
+      && !!engine.gs?.players?.[t.owner]?.heroes?.[t.heroIdx]?.statuses?.healReversed)
+      || !!engine.healInverterFuer?.(t?.owner);   // Inverted Centaur: Heilung der Ziele des Centaur-Gegners = Schaden
+    // Eigene Ziele, deren Heilung zu Schaden würde (gegnerischer Centaur), sind keine Heilziele; Gegnerziele nur bei Umkehr.
+    const filtered = validTargets.filter(t => t && (t.owner === cpuIdx ? !healReversed(t) : healReversed(t)));
     if (filtered.length > 0) validTargets = filtered;
   }
   if (!Array.isArray(validTargets) || validTargets.length === 0) {
@@ -10528,7 +10530,7 @@ function heroHasAttachment(engine, t, attachmentName) {
 function heroHealReversed(engine, t) {
   if (t?.type !== 'hero') return false;
   const hero = engine.gs.players?.[t.owner]?.heroes?.[t.heroIdx];
-  return !!hero?.statuses?.healReversed;
+  return !!hero?.statuses?.healReversed || !!engine.healInverterFuer?.(t.owner);   // + Inverted Centaur des Gegners (Heilung = Schaden)
 }
 
 /**

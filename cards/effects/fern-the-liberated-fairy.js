@@ -51,6 +51,8 @@ function zahlbar(engine, pi, heroIdx, hs) {
     .filter(t => !t.cardInstance?.counters?._fernAusgeruestet);
 }
 
+const { ZONEN_CONFIG, zonenZiele, zonenWahl } = require('./_zonen-ziele-shared');
+
 module.exports = {
   // ── AUFSTIEG ────────────────────────────────────────────────────
   // „on top of a 'Fern, the Ship Slave' you control" steckt in der Formlinie (`getAscendedFormsFor`);
@@ -149,25 +151,21 @@ module.exports = {
 
     let wirt = wirte[0];
     if (wirte.length > 1) {
-      const ziele = wirte.map(w => ({
-        id: `hero-${pi}-${w.heroIdx}`, type: 'hero', owner: pi, heroIdx: w.heroIdx, cardName: w.heroName,
-      }));
+      // Held ODER freie Support Zone (Spielgestalter 18.12.2026, `_zonen-ziele-shared.js`); Darions Zwangsplatz steckt schon in `frei`.
+      const ziele = zonenZiele(pi, wirte.map(w => ({ heroIdx: w.heroIdx, heroName: w.heroName, frei: w.frei })));
       const gewaehlt = await engine.promptEffectTarget(pi, ziele, {
-        maxTotal: 1,
         title: CARD_NAME,
-        description: 'Choose another Hero you control to equip this Hero to.',
+        description: 'Choose another Hero you control (leftmost free Support Zone) or a free Support Zone to equip this Hero to.',
         confirmLabel: '🧚 Equip!',
         confirmClass: 'btn-info',
         cancellable: true,
-        exclusiveTypes: false,
-        maxPerType: { hero: 1 },
-        greenSelect: true,
         previewCardName: CARD_NAME,
+        ...ZONEN_CONFIG,
       });
-      if (!gewaehlt || gewaehlt.length === 0) return false;
-      const z = ziele.find(t => t.id === gewaehlt[0]);
-      wirt = wirte.find(w => w.heroIdx === z?.heroIdx);
+      const w = zonenWahl(ziele, gewaehlt);
+      wirt = w ? wirte.find(x => x.heroIdx === w.heroIdx) : null;
       if (!wirt) return false;
+      wirt = { ...wirt, slot: w.slotIdx };
     }
 
     // Resistance & Co. fangen das Anlegen auf den Wirt ab (wie Initiation Ritual); der Einsatz ist dann verbraucht.

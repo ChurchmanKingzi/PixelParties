@@ -1,0 +1,382 @@
+{
+  "deck": "Hellfire Battery",
+  "heroes": [
+    "Tempeste, the Weather Fairy",
+    "Baaliel, the Demon General",
+    "Thalia, the Fun Fairy"
+  ],
+  "games": 300,
+  "trainWinRate": "71%",
+  "trainedAt": "2026-12-18T19:31:26.156Z",
+  "meanTurns": 16.1,
+  "cardValues": {
+    "Shield of Life": 9.7,
+    "Brilliant Idea": 11.1,
+    "Horned Demon": 86.3,
+    "Smug Coin": 16.3,
+    "Supply Chain": 40.3,
+    "Burning Finger": 17.4,
+    "Shield of Death": 9.2,
+    "Destruction Magic": 9.5,
+    "Haste": 47.4,
+    "Boiling Oil": 39.4,
+    "Phoenix Tackle": 32.7,
+    "Booby Trap": 8,
+    "Explosion": 59.9,
+    "Laser Volley": 48,
+    "Piercer of Heavens": 56.5,
+    "Magic Hammer": 40.7,
+    "Victory Phoenix Cannon": 50.6,
+    "Juice": 10.4,
+    "Fireball": 51.3,
+    "Fireshield": 13,
+    "Rolling Boulder": 15.7
+  },
+  "timing": {
+    "Shield of Life": {
+      "early": 0.81,
+      "mid": 1.08,
+      "late": 1.11
+    },
+    "Brilliant Idea": {
+      "early": 0.75,
+      "mid": 1.3,
+      "late": 1.3
+    },
+    "Horned Demon": {
+      "early": 0.75,
+      "mid": 1.3,
+      "late": 1.2
+    },
+    "Smug Coin": {
+      "early": 1.03,
+      "mid": 0.92,
+      "late": 1.05
+    },
+    "Supply Chain": {
+      "early": 0.81,
+      "mid": 1.1,
+      "late": 1.09
+    },
+    "Burning Finger": {
+      "early": 0.86,
+      "mid": 0.75,
+      "late": 1.3
+    },
+    "Shield of Death": {
+      "early": 0.75,
+      "mid": 1.27,
+      "late": 1
+    },
+    "Destruction Magic": {
+      "early": 0.75,
+      "mid": 1,
+      "late": 1.3
+    },
+    "Haste": {
+      "early": 0.78,
+      "mid": 1.3,
+      "late": 0.88
+    },
+    "Boiling Oil": {
+      "early": 0.75,
+      "mid": 0.96,
+      "late": 1.3
+    },
+    "Phoenix Tackle": {
+      "early": 0.75,
+      "mid": 1.3,
+      "late": 1.22
+    },
+    "Booby Trap": {
+      "early": 1.3,
+      "mid": 0.75,
+      "late": 0.85
+    },
+    "Explosion": {
+      "early": 0.75,
+      "mid": 0.94,
+      "late": 1.3
+    },
+    "Laser Volley": {
+      "early": 1.02,
+      "mid": 1.23,
+      "late": 0.75
+    },
+    "Piercer of Heavens": {
+      "early": 0.8,
+      "mid": 1.05,
+      "late": 1.15
+    },
+    "Magic Hammer": {
+      "early": 0.93,
+      "mid": 0.86,
+      "late": 1.21
+    },
+    "Victory Phoenix Cannon": {
+      "early": 0.84,
+      "mid": 0.89,
+      "late": 1.27
+    },
+    "Juice": {
+      "early": 1.04,
+      "mid": 0.91,
+      "late": 1.05
+    },
+    "Fireball": {
+      "early": 0.82,
+      "mid": 0.85,
+      "late": 1.3
+    },
+    "Fireshield": {
+      "early": 1.06,
+      "mid": 0.97,
+      "late": 0.97
+    },
+    "Rolling Boulder": {
+      "early": 1.02,
+      "mid": 0.9,
+      "late": 1.08
+    }
+  },
+  "pairBonuses": {
+    "Booby Trap|Shield of Life": 16.2,
+    "Rolling Boulder|Shield of Life": 19.5,
+    "Shield of Life|dc:Explosion": 13.8,
+    "Shield of Life|dc:Fireball": 10,
+    "Brilliant Idea|Horned Demon": 4,
+    "Brilliant Idea|dc:Burning Finger": 5.3,
+    "Brilliant Idea|dc:Explosion": 7.7,
+    "Brilliant Idea|dc:Haste": 4.7,
+    "Brilliant Idea|dc:Boiling Oil": 5.6,
+    "Brilliant Idea|dc:Phoenix Tackle": 5.4,
+    "Brilliant Idea|dc:Fireball": 5,
+    "Horned Demon|dc:Explosion": 4.4,
+    "Horned Demon|dc:Victory Phoenix Cannon": 6.3,
+    "Horned Demon|dc:Booby Trap": 5.5,
+    "Shield of Death|Smug Coin": 8.4,
+    "Supply Chain|dc:Brilliant Idea": 4.9,
+    "Haste|Supply Chain": 5.5,
+    "Supply Chain|dc:Haste": 5.3,
+    "Supply Chain|dc:Fireball": 8.8,
+    "Supply Chain|dc:Juice": 8.9,
+    "Booby Trap|Shield of Death": 12.8,
+    "Shield of Death|dc:Shield of Life": 10.9,
+    "Destruction Magic|dc:Boiling Oil": 5.1,
+    "Destruction Magic|dc:Explosion": 4.7,
+    "Destruction Magic|dc:Laser Volley": 4.2,
+    "Destruction Magic|dc:Piercer of Heavens": 5.2,
+    "Destruction Magic|dc:Victory Phoenix Cannon": 4.2,
+    "Destruction Magic|dc:Juice": 4.6,
+    "Destruction Magic|dc:Smug Coin": 4.7,
+    "Haste|dc:Supply Chain": 4.3,
+    "Haste|dc:Laser Volley": 8.2,
+    "Booby Trap|dc:Fireball": 15.2,
+    "Fireball|dc:Brilliant Idea": 5.7
+  },
+  "cardValueDeltasByCluster": {
+    "spell": {
+      "Laser Volley": -7.1
+    }
+  },
+  "casterDeltas": {
+    "Boiling Oil": {
+      "Baaliel, the Demon General": -14.9
+    },
+    "Booby Trap": {
+      "Baaliel, the Demon General": 19.8
+    },
+    "Fireball": {
+      "Baaliel, the Demon General": -20
+    }
+  },
+  "cardValueDeltasByStanding": {
+    "behind": {
+      "Burning Finger": -14,
+      "Booby Trap": -20,
+      "Juice": -20
+    }
+  },
+  "standingEvalThreshold": 831,
+  "targetPriors": {
+    "Shield of Life": {
+      "row:free:2": -7.3,
+      "row:free:1": 7.2,
+      "row:free:3": 13.5,
+      "pos:1": 18.7,
+      "row:creatures:1": -12.4,
+      "row:hosted:1-2": 20,
+      "hp:max": 20,
+      "pos:2": -11.1
+    },
+    "Horned Demon": {
+      "row:hosted:3-4": 11.5,
+      "row:creatures:2": 7,
+      "row:hosted:5+": 8.8,
+      "kind:creature": -6.4
+    },
+    "Burning Finger": {
+      "pos:2": 7.7,
+      "hp:min": -11.2,
+      "row:free:1": 8.5,
+      "side:own": -6.7,
+      "row:creatures:1": 7.4,
+      "row:hosted:1-2": 16.7,
+      "row:creatures:2": 16.4,
+      "row:creatures:3": 11.8
+    },
+    "Shield of Death": {
+      "hp:min": -7.3,
+      "row:hosted:1-2": 10.8,
+      "row:creatures:1": 20,
+      "row:hosted:3-4": 6.4,
+      "row:free:1": 14.4,
+      "row:creatures:3": 6.4,
+      "row:hosted:5+": 20
+    },
+    "Phoenix Tackle": {
+      "kind:creature": -8,
+      "row:hosted:1-2": 11.4,
+      "side:own": -15.1,
+      "row:creatures:1": 12.2,
+      "pos:2": 8,
+      "row:creatures:3": 20,
+      "row:free:0": 16.5,
+      "row:hosted:3-4": 18.5,
+      "row:hosted:5+": 11.5
+    },
+    "Piercer of Heavens": {
+      "pos:2": 10,
+      "hp:min": -11.6,
+      "row:free:1": -8.4,
+      "row:hosted:1-2": 7.7,
+      "pos:1": -13.5,
+      "row:creatures:1": 20,
+      "row:hosted:3-4": 8,
+      "side:own": -9,
+      "kind:creature": -6.1,
+      "row:free:0": 16
+    },
+    "Magic Hammer": {
+      "hp:max": -8.1,
+      "row:hosted:0": -12.1,
+      "pos:0": -9,
+      "row:free:3": -6.6,
+      "row:hosted:3-4": 6.7,
+      "hp:min": -14.8,
+      "row:hosted:1-2": 11.1,
+      "pos:1": 9.5,
+      "row:creatures:1": 7.4,
+      "row:free:0": 20
+    },
+    "Victory Phoenix Cannon": {
+      "pos:0": -6.6,
+      "row:free:2": -9.5,
+      "row:hosted:0": -6.7,
+      "row:creatures:1": 9.8,
+      "row:hosted:1-2": 6.9,
+      "side:own": -10.7,
+      "row:free:1": -6.9,
+      "hp:max": -8.5
+    },
+    "Juice": {
+      "pos:1": 7.1,
+      "row:free:3": -6.8,
+      "pos:2": -6.3
+    }
+  },
+  "surpriseRules": {
+    "Booby Trap": {
+      "early": -6.2,
+      "mid": -5.5,
+      "late": -19.1
+    }
+  },
+  "reactionRules": {
+    "Fireshield": {
+      "late": -11.9,
+      "mid": -11.9,
+      "early": -11.9
+    }
+  },
+  "statusHealRules": {
+    "Juice": {
+      "st:1": -2.7,
+      "st:3+": 4.7
+    }
+  },
+  "playOrderRules": {
+    "pord:gold:0": -1.9,
+    "pord:board:teil": 4,
+    "pord:hd:0": -4.5,
+    "pord:hp:unter": -6.5,
+    "pord:gold:8+": 4.7,
+    "pord:board:leer": -4.2,
+    "pord:hd:+1": 2.9,
+    "pord:hp:hi": 2.9
+  },
+  "targetIntentRules": {
+    "dmg": {
+      "tg:kind:hero": 7.2,
+      "tg:kind:equip": -5.9
+    }
+  },
+  "targetCardDeltas": {
+    "Piercer of Heavens": {
+      "tg:pos:2": 4.8
+    }
+  },
+  "abilityWorthRules": {
+    "own": {
+      "Resistance": 9
+    },
+    "opp": {
+      "Summoning Magic": 13.2,
+      "Alchemy": -11.5
+    }
+  },
+  "tutorPickRules": {
+    "Victory Phoenix Cannon→Burning Finger": -20,
+    "Victory Phoenix Cannon→Phoenix Tackle": 20,
+    "Laser Volley→Horned Demon": -14.7,
+    "Laser Volley→Thalia, the Fun Fairy": -3.5,
+    "Laser Volley→Baaliel, the Demon General": 6.6
+  },
+  "abilityPriors": {},
+  "equipPriors": {},
+  "lockPenalties": {},
+  "reviveTargets": {},
+  "reviveAbilities": {},
+  "startHandValues": {
+    "Brilliant Idea": -5,
+    "Shield of Life": 10.6,
+    "Boiling Oil": 5.1,
+    "Juice": -5,
+    "Burning Finger": 3.5,
+    "Rolling Boulder": -2.6,
+    "Destruction Magic": -2.6,
+    "Shield of Death": -3.9,
+    "Phoenix Tackle": -2.6,
+    "Booby Trap": 2.8,
+    "Piercer of Heavens": -1.8,
+    "Magic Hammer": -2.8,
+    "Smug Coin": -18.4,
+    "Horned Demon": 5.2,
+    "Supply Chain": 9.3,
+    "Laser Volley": 6.5,
+    "Fireshield": 14.7
+  },
+  "mulliganStats": {
+    "games": 300,
+    "mullRate": "8.7%",
+    "winAfterMull": "65.4%",
+    "winAfterKeep": "71.5%"
+  },
+  "heroEffectTiming": {},
+  "boardPairs": {
+    "Destruction Magic|Horned Demon": 10,
+    "Horned Demon|Leadership": 9.8
+  },
+  "protectionRules": {},
+  "gameStartPicks": {}
+}

@@ -68,6 +68,7 @@ async function haltenImZentrum(engine, pi, name, opts = {}) {
   // `opts.verdeckt` (Experimentation): die Karte fliegt VERDECKT in die Mitte und bleibt verdeckt liegen, bis `umdrehenImZentrum` sie umdreht.
   engine._broadcastEvent('mill_center_reveal', {
     owner: pi, cardNames: [name], revealMs: HALT_EIN_MS, dest: 'center', hold: true, holdKey: key, ...(opts.verdeckt ? { faceDown: true } : {}),
+    ...(opts.from ? { from: opts.from } : {}),   // 'potionDeck': Start am Trank-Deck (Sparrow, the Buffoon of the Treasure Cave)
   });
   await engine._delay(HALT_EIN_MS + 100);
   return key;

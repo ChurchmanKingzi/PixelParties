@@ -121,7 +121,8 @@ module.exports = {
     engine.sync();
     await engine._delay(650);
 
-    const spellInst = engine.handZugangSync(ps, spell, { source: CARD_NAME });
+    const spellInst = await engine.handZugangFenster(ps, spell, { source: CARD_NAME });
+    if (!spellInst) { engine.sync(); return true; }   // Vampire on Fire: gelöscht statt hinzugefügt
     engine.noteHandZugangAusStapel(pi, spell, { pile: 'discard', source: CARD_NAME });   // W72a: Control Monitors
     const spellIdx = ps.hand.length - 1;
     // Marke VOR den Hooks setzen — ein Hook (z.B. ein Abwurf) koennte die

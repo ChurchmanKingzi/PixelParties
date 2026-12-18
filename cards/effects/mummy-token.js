@@ -8,6 +8,8 @@
 //  that has no Mummy Tokens yet.
 // ═══════════════════════════════════════════
 
+const { ZONEN_CONFIG, zonenZiele, zonenWahl } = require('./_zonen-ziele-shared');
+
 module.exports = {
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): der Effekt PLATZIERT einen Token in der Zone eines Gegnerhelden — einen Helden/eine Zone zum Platzieren zu waehlen ist kein „Auswaehlen"
   // eines Ziels → ignoriert Blinded (KEIN `requiresTarget`; die Heldenwahl unten traegt `ignoreBlinded`).
@@ -56,7 +58,7 @@ module.exports = {
     const oppPs = gs.players[oppIdx];
 
     // Build targets: opponent heroes with free support zone and no Mummy Token
-    const targets = [];
+    const kandidaten = [];
     for (let hi = 0; hi < (oppPs.heroes || []).length; hi++) {
       const hero = oppPs.heroes[hi];
       if (!hero?.name || hero.hp <= 0) continue;
@@ -65,43 +67,35 @@ module.exports = {
       if (hasMummy) continue;
       const hasFreeSlot = supportZones.slice(0, 3).some(slot => (slot || []).length === 0);
       if (!hasFreeSlot) continue;
-      targets.push({
-        id: `hero-${oppIdx}-${hi}`,
-        type: 'hero',
-        owner: oppIdx,
-        heroIdx: hi,
-        cardName: hero.name,
-      });
+      kandidaten.push({ heroIdx: hi, heroName: hero.name, frei: [0, 1, 2].filter(si => (supportZones[si] || []).length === 0) });
     }
 
-    if (targets.length === 0) return false;
+    if (kandidaten.length === 0) return false;
 
+    // Ein tauglicher Held → linkeste freie Zone (kein Fenster); sonst Held ODER freie Support Zone (Baustein `_zonen-ziele-shared.js`).
     let targetHeroIdx;
-    if (targets.length === 1) {
-      targetHeroIdx = targets[0].heroIdx;
+    let freeSlot = -1;
+    if (kandidaten.length === 1) {
+      targetHeroIdx = kandidaten[0].heroIdx;
+      freeSlot = kandidaten[0].frei[0];
     } else {
-      const selectedIds = await engine.promptEffectTarget(pi, targets, {
+      const ziele = zonenZiele(oppIdx, kandidaten);
+      const selectedIds = await engine.promptEffectTarget(pi, ziele, {
         title: 'Mummy Token',
-        description: 'Choose a Hero to place a Mummy Token on.',
+        description: 'Choose a Hero (leftmost free Support Zone) or a free Support Zone to place a Mummy Token into.',
         confirmLabel: '👻 Place Token!',
         confirmClass: 'btn-danger',
         cancellable: true,
-        maxTotal: 1,
         ignoreBlinded: true,   // Platzieren ist kein Auswaehlen (s. o.)
+        ...ZONEN_CONFIG,
       });
-      if (!selectedIds || selectedIds.length === 0) return false;
-      const sel = targets.find(t => t.id === selectedIds[0]);
-      if (!sel) return false;
-      targetHeroIdx = sel.heroIdx;
+      const wahl = zonenWahl(ziele, selectedIds);
+      if (!wahl) return false;
+      targetHeroIdx = wahl.heroIdx;
+      freeSlot = wahl.slotIdx;
     }
-
-    // Find first free support slot
-    const supportZones = oppPs.supportZones[targetHeroIdx] || [[], [], []];
-    let freeSlot = -1;
-    for (let si = 0; si < 3; si++) {
-      if ((supportZones[si] || []).length === 0) { freeSlot = si; break; }
-    }
-    if (freeSlot < 0) return false;
+    // Brett hat sich während der Wahl geändert?
+    if (freeSlot < 0 || (((oppPs.supportZones[targetHeroIdx] || [])[freeSlot]) || []).length > 0) return false;
 
     // Place the Mummy Token
     engine.zoneEinsetzen(oppPs, targetHeroIdx, freeSlot, 'Mummy Token');

@@ -2,10 +2,11 @@
 // UI-Test: Brett mit Flying-Island-Zonen (Puzzle-Spiel mit `islandZoneCount`).
 //   1. Die Sprites der animierten Helden stehen AUF den Heldenzonen (`lageInEbene` rechnet die Mittelung
 //      `translateX(--center-offset)` der Seiten mit), und die unverzerrte Perspektivachse liegt auf dem Mittelhelden.
-//   2. Das Brett waechst nach LINKS: mit Inseln endet der Inhalt vor der Tooltip-Spalte (`--tt-col-w`, rechtsbuendig),
-//      der Mittelheld rueckt dafuer aus der Fenstermitte. Ohne Inseln bleibt alles mittig wie bisher.
-//   3. Der Bereich unter dem Tooltip ist fuer das Feld GESPERRT (`--tt-reserve`): der Brettkasten endet an der Tooltip-Spalte und
-//      scrollt frueher horizontal, statt Zonen abzuschneiden oder unter den Tooltip zu legen.
+//   2. Al 18.12.2026: „die mittleren Hero-Zonen sollten EXAKT mit den mittleren Handkarten aligned sein" — der Mittelheld steht auf der
+//      Fenstermitte (= Mitte der Handreihen), auch mit Inseln; nach links rueckt das Brett nur, wenn sein Inhalt sonst am Kastenrand
+//      abgeschnitten wuerde.
+//   3. Die Sperre des Bereichs unter dem Tooltip (10.10., `--tt-reserve`) ist aufgehoben: bei eingeklapptem Chat reicht der Brettkasten
+//      bis an die Lasche, nichts wird abgeschnitten.
 //   4. Die Figuren liegen ueber der Phasenleiste (Phasen, Knoepfe, „Confirm end" — echte Malreihenfolge per `elementsFromPoint`, nicht
 //      per z-index-Zahl: die Spalte steht in einem anderen Stapelkontext als `.board-center`); faehrt der Zeiger auf die Leiste,
 //      ziehen sich die darueber ragenden ein.
@@ -105,27 +106,27 @@ async function vermiss(browser, viewport, islMe, islOpp) {
     check('Figuren stehen auch bei verschobenem Brett auf den Heldenzonen (≤ 3 px)', b.maxAbstand <= 3, b.maxAbstand);
     check('Perspektivachse liegt auf dem Mittelhelden (±2 px)', Math.abs(b.achse - b.heldMitte) <= 2, [b.achse, b.heldMitte]);
     check('kein Scroll-Modus bei zwei Inseln', b.scroll === false);
-    check('Tooltip-Spalte gemessen', b.ttW > 100, b.ttW);
-    check('der Inhalt endet VOR der Tooltip-Spalte (nichts liegt unter dem Hover-Tooltip)', b.rechts <= b.vw - b.ttW + 1, [b.rechts, b.vw - b.ttW]);
-    check('das Brett wuchs nach LINKS: der Mittelheld liegt links der Fenstermitte', b.heldMitte < b.vw / 2 - 20, [b.heldMitte, b.vw / 2]);
+    check('Mittelheld exakt auf der Fenstermitte (= Mitte der Handreihen, ±2 px), auch mit Inseln', Math.abs(b.heldMitte - b.vw / 2) <= 2, [b.heldMitte, b.vw / 2]);
+    check('…und der Inhalt liegt ganz im Brettkasten', b.rechts <= b.kastenRechts + 1 && b.zonenLinks >= b.kastenLinks - 1, b);
 
-    console.log('Tooltip-Bereich gesperrt (1652 breit, Chat eingeklappt)');
-    check('der Brettkasten endet an der Tooltip-Spalte (nicht darunter)', a.kastenRechts <= a.vw - a.ttW + 1, [a.kastenRechts, a.vw - a.ttW]);
+    console.log('Kein gesperrter Tooltip-Bereich mehr (1652 breit, Chat eingeklappt)');
+    check('der Brettkasten reicht unter die Tooltip-Spalte bis an die Lasche', a.kastenRechts > a.vw - a.ttW + 100, [a.kastenRechts, a.vw - a.ttW]);
     check('…ohne Inseln liegt alles darin (kein Scrollmodus)', a.scroll === false && a.rechts <= a.kastenRechts, [a.scroll, a.rechts, a.kastenRechts]);
 
-    console.log('Schmales Fenster (1280): ein gewöhnliches Brett passt, mit Inseln scrollt der schmalere Kasten');
+    console.log('Schmales Fenster (1280): ein gewöhnliches Brett steht mittig; mit Inseln rückt es nur so weit nach links, dass nichts abgeschnitten wird');
     const n1 = await vermiss(browser, { width: 1280, height: 720 }, [0, 0, 0], [0, 0, 0]);
-    check('Kasten endet an der Tooltip-Spalte', n1.kastenRechts <= n1.vw - n1.ttW + 1, [n1.kastenRechts, n1.vw - n1.ttW]);
+    check('Mittelheld exakt auf der Fenstermitte (±2 px)', Math.abs(n1.heldMitte - n1.vw / 2) <= 2, [n1.heldMitte, n1.vw / 2]);
     check('ein Brett ohne Inseln passt in den schmaleren Kasten: kein Scrollmodus, nichts abgeschnitten', n1.scroll === false && n1.rechts <= n1.kastenRechts + 1 && n1.zonenLinks >= n1.kastenLinks - 1, n1);
     check('Figuren auf den Zonen (≤ 3 px)', n1.maxAbstand <= 3, n1.maxAbstand);
     const n2 = await vermiss(browser, { width: 1280, height: 720 }, [0, 1, 2], [0, 1, 1]);
-    check('mit Inseln passt der Inhalt nicht mehr: der Kasten wird früh horizontal scrollbar (nichts mehr abgeschnitten)', n2.scroll === true, n2);
+    check('mit Inseln wird nichts abgeschnitten (Scrollmodus oder Inhalt ganz im Kasten)', n2.scroll === true || (n2.rechts <= n2.kastenRechts + 1 && n2.zonenLinks >= n2.kastenLinks - 1), n2);
+    check('…der Mittelheld rückt dafür höchstens nach links, nie nach rechts', n2.scroll === true || n2.heldMitte <= n2.vw / 2 + 2, [n2.heldMitte, n2.vw / 2]);
     check('…die Figuren stehen auch im Scrollmodus auf den Zonen (≤ 3 px)', n2.maxAbstand <= 3, n2.maxAbstand);
 
     console.log('Eine einzelne Insel am rechten Helden (passt noch fast)');
     const c = await vermiss(browser, vp, [0, 0, 1], [0, 0, 0]);
     check('Figuren auf den Zonen (≤ 3 px)', c.maxAbstand <= 3, c.maxAbstand);
-    check('Inhalt vor der Tooltip-Spalte', c.rechts <= c.vw - c.ttW + 1, [c.rechts, c.vw - c.ttW]);
+    check('Mittelheld exakt auf der Fenstermitte (±2 px)', Math.abs(c.heldMitte - c.vw / 2) <= 2, [c.heldMitte, c.vw / 2]);
     check('Perspektivachse auf dem Mittelhelden (±2 px)', Math.abs(c.achse - c.heldMitte) <= 2, [c.achse, c.heldMitte]);
 
     console.log('Phasenleiste: Figuren liegen darüber, Hover auf der Leiste fährt sie ein');
@@ -172,9 +173,9 @@ async function vermiss(browser, viewport, islMe, islOpp) {
         } finally { st.remove(); }
       });
       const arten = (a) => reihenfolge.filter(x => x.art === a);
-      for (const a of ['Phase', 'Knopf']) {
-        check(`Malreihenfolge: wo eine Figur ein Element „${a}" der Phasenleiste überdeckt, liegt sie DAVOR`, arten(a).length >= 1 && arten(a).every(x => x.ok), arten(a));
-      }
+      // Seit das Brett mittig steht (18.12.2026), ragt bei 1280 px keine Figur mehr über die Knöpfe — dort zählt nur: wo eine überdeckt, liegt sie davor.
+      check('Malreihenfolge: wo eine Figur ein Element „Phase" der Phasenleiste überdeckt, liegt sie DAVOR', arten('Phase').length >= 1 && arten('Phase').every(x => x.ok), arten('Phase'));
+      check('Malreihenfolge: wo eine Figur einen „Knopf" der Phasenleiste überdeckt, liegt sie DAVOR', arten('Knopf').every(x => x.ok), arten('Knopf'));
       check('Malreihenfolge: auch das Kästchen „Confirm end" (falls überdeckt) liegt darunter', arten('Kaestchen').every(x => x.ok), arten('Kaestchen'));
       check('ohne Hover bleiben sie ausgefahren', v.eingefahrenUeber === 0, v);
       const ziel = await page.evaluate(() => { const r = document.querySelector('.phase-column').getBoundingClientRect(); return [r.left + 30, r.top + r.height / 2]; });
