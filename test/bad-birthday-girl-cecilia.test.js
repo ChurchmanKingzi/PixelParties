@@ -141,3 +141,24 @@ test('CPU-Antworten: Zahl ≤ Gold, bei kleiner Zahl Karte, bei großer Gold', (
   assert.equal(S.cpuResponse({}, 'generic', { type: 'optionPicker', _ceciliaPhase: 'choose', _ceciliaN: 3, options: [{ id: 'take' }, { id: 'steal' }] }).optionId, 'take');
   assert.equal(S.cpuResponse({}, 'generic', { type: 'optionPicker', _ceciliaPhase: 'choose', _ceciliaN: 9, options: [{ id: 'take' }, { id: 'steal' }] }).optionId, 'steal');
 });
+
+test('Defending the Gate schützt NUR Support-Zonen: Ability in einer Ability Zone löst das Tor nicht aus, eine Kreatur schon', async () => {
+  // Ability in der Ability Zone des Gegners
+  const t = neu(); t.antwort.N = 2; t.antwort.wahl = 'take';
+  t.gs.players[1].abilityZones[0][0] = ['Divinity'];
+  const ab = t.e._trackCard('Divinity', 1, 'ability', 0, 0);
+  const gate = [];
+  t.e._triggerGateCheck = async (...a) => { gate.push(a); return false; };
+  t.antwort.gewaehlt = ab;
+  assert.equal(await S.onHeroEffect(t.ctx()), true);
+  assert.equal(gate.length, 0, 'kein Tor-Fenster für eine Ability Zone');
+  assert.ok(t.gs.players[0].hand.includes('Divinity'), 'die Ability kam auf die Hand');
+  // Kreatur in der Support Zone: das Tor wird gefragt
+  const u = neu(); u.antwort.N = 2; u.antwort.wahl = 'take';
+  const k = u.kreatur(1, 0, 0, 'Cute Princess');
+  const gate2 = [];
+  u.e._triggerGateCheck = async (...a) => { gate2.push(a); return false; };
+  u.antwort.gewaehlt = k;
+  await S.onHeroEffect(u.ctx());
+  assert.equal(gate2.length, 1, 'Support Zone: das Tor darf reagieren');
+});

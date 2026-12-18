@@ -384,8 +384,10 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
   // actionMoveCard chokepoints do; this helper does raw zone splices,
   // so it must check explicitly). Trigger the window for the card's
   // controller, then bail if that side is shielded.
+  // ★ Defending the Gate schützt NUR Karten in SUPPORT ZONES (Creatures, Ausrüstung, Abilities in einer Support Zone) — nie eine Ability in einer Ability Zone, eine Surprise, eine Area oder
+  // ein Permanent. Ohne diese Zone-Prüfung konnte der Gegner das Tor auch gegen Bad Birthday Girl Cecilia („Divinity" in der Ability Zone) auslösen (Spielgestalter 20.12.2026).
   const gateSide = targetInst.controller ?? targetInst.owner;
-  if (engine._triggerGateCheck) {
+  if (engine._triggerGateCheck && zone === 'support') {
     await engine._triggerGateCheck(gateSide, sourceName);
     if (engine._isGateShielded?.(gateSide)) {
       engine.log('steal_to_hand_blocked', {

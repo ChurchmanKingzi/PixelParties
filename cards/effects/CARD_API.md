@@ -28378,3 +28378,5 @@ Creature (Normal, **Lv0** — vorher Lv1, 30 HP): „Any damage the correspondin
 * **„Immediately end your turn afterwards":** als Karteneffekt (`advanceToPhase(pi, 5, { turnEndSource })`, Tuscan Prisoner hält es auf). Muster Cooldin: vor dem Zugende `gs._heroEffectInProgress['<pi>:<heroIdx>']` löschen (der Server hält ihn für die Dauer des Heldeneffekts, die End Phase wartet sonst darauf), die HOPT-Marke (`engine.heroHoptKey`) wird vorher selbst gestempelt.
 * **CPU:** `cpuResponse` (Prompt-Titel = Kartenname, Phasen `_ceciliaPhase`: `declare`, `choose`): als Gegner etwa ein Drittel des Golds nennen; als Cecilia bei kleiner Zahl die Karte nehmen, bei großer Gold stehlen.
 * **Test:** `test/bad-birthday-girl-cecilia.test.js`.
+* **Defending the Gate nur für Support Zones (20.12.2026):** `_sparkfly-shared.stealBoardCardToHand` fragte das Tor bisher für JEDE Karte, auch für eine Ability in einer Ability Zone (Fehler gemeldet an Divinity). Jetzt nur noch bei `zone === 'support'` (Creatures, Ausrüstung, Abilities in einer Support Zone); Ability Zone, Surprise, Area und Permanent lösen das Tor nicht aus. Test in `test/bad-birthday-girl-cecilia.test.js`.
+
