@@ -40,6 +40,15 @@ const POLLUTION_TOKEN = 'Pollution Token';
  * @param {number} playerIdx
  * @returns {number}
  */
+/**
+ * 18.12.2026 (Tri Ad/Tri Fecta: „Cards cannot be placed into this Hero's Support Zones"): gesperrte Spalten sind kein freier Platz fuer Pollution Tokens.
+ * Vorher landete der Token dort und wurde von der reaktiven Sperre geloescht — die Pollution-Strafe liess sich so umgehen. Engine ueber `gs._engineRef`.
+ */
+function spalteGesperrt(gs, playerIdx, hi) {
+  const engine = gs?._engineRef;
+  return !!engine?.isSupportZoneLocked?.(playerIdx, hi, { cardName: POLLUTION_TOKEN, via: 'place' });
+}
+
 function countFreeZones(gs, playerIdx, opts = {}) {
   const ps = gs.players[playerIdx];
   if (!ps) return 0;
@@ -48,6 +57,7 @@ function countFreeZones(gs, playerIdx, opts = {}) {
     const hero = ps.heroes[hi];
     if (!hero?.name || (opts.aliveOnly && hero.hp <= 0)) continue;
     if (opts.excludeHero && opts.excludeHero(hi)) continue;
+    if (spalteGesperrt(gs, playerIdx, hi)) continue;
     for (let si = 0; si < 3; si++) {
       const slot = (ps.supportZones[hi] || [])[si] || [];
       if (slot.length === 0) count++;
@@ -81,6 +91,7 @@ function getFreeZones(gs, playerIdx, opts = {}) {
     const hero = ps.heroes[hi];
     if (!hero?.name || (opts.aliveOnly && hero.hp <= 0)) continue;
     if (opts.excludeHero && opts.excludeHero(hi)) continue;
+    if (spalteGesperrt(gs, playerIdx, hi)) continue;
     for (let si = 0; si < 3; si++) {
       const slot = (ps.supportZones[hi] || [])[si] || [];
       if (slot.length === 0) {
