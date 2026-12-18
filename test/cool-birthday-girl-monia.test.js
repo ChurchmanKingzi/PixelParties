@@ -200,3 +200,12 @@ test('Tempeste Moana: ein als Creature zählendes Equip wird von ALLEN Effekten 
   await t.e.processCreatureDamageBatch([eintrag(a, 9999), eintrag(b, 9999)]);
   assert.equal(t.fragen.length, 2); assert.ok(t.lebt(a) && t.lebt(b)); assert.equal(M.ladungen(t.e, 0), 1);
 });
+
+test('CPU: das Skript wird geladen (Loader) und die CPU nimmt Monias Angebot an', () => {
+  const { loadCardEffect } = require('../cards/effects/_loader');
+  assert.ok(loadCardEffect(CARD), 'der Loader darf das reine Baustein-Skript nicht verwerfen');
+  const t = neu();
+  const antwort = t.e._getCpuGenericResponse({ type: 'confirm', title: CARD, cancellable: true }, 0);
+  assert.equal(antwort?.confirmed, true, 'die CPU sagt Ja zum Schutz');
+  assert.ok(loadCardEffect('Race Boat Captain'), 'Race Boat Captain wird ebenfalls nicht mehr verworfen');
+});

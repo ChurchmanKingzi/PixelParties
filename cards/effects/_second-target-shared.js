@@ -298,7 +298,7 @@ async function alleZieleTreffen(ctx, cfg) {
     }
   } finally {
     require('./_arrows-shared').kugelSchildVerwerfen(engine, schild);
-    delete gs._alleZieleLaeuft; delete gs._alleZielGewaehlt;
+    delete gs._alleZieleLaeuft; delete gs._alleZielGewaehlt; delete gs._alleMehrziel;
     if (logVorher === undefined) delete gs._spellDamageLog; else gs._spellDamageLog = logVorher;
     if (exVorher === undefined) delete gs._spellExcludeTargets; else gs._spellExcludeTargets = exVorher;
     if (abbruchVorher === undefined) delete gs._spellCancelled; else gs._spellCancelled = abbruchVorher;

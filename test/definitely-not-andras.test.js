@@ -224,3 +224,28 @@ test('Folgetreffer fragen nie: eine Wahl im Rumpf nimmt das feste Ziel oder wäh
   assert.deepEqual(await t.e.promptEffectTarget(0, liste, { title: 'X' }), ['hero-1-1']);
   assert.deepEqual(await t.e.promptEffectTarget(0, [liste[0]], { title: 'X' }), [], 'das feste Ziel wird nicht angeboten: nichts gewählt');
 });
+
+// ── Interference: Andras' Attacks treffen ALLE Ziele — jeder Treffer (auch der Hauptwurf) ist „eine Quelle, die andere Ziele zusätzlich trifft" ──
+for (const [stufe, erwartet] of [[1, [75, 100, 100]], [2, [0, 100, 100]], [3, [0, 0, 0]]]) {
+  test(`Interference ${stufe} schützt gegen Andras' Hit-all (Hauptwurf UND Folgetreffer)`, async () => {
+    const t = neu();
+    t.hero.atk = 150; t.hero.baseAtk = 150;
+    t.gegner.abilityZones[0] = [Array(stufe).fill('Interference'), [], []];
+    const hp0 = t.gegner.heroes.map(h => h.hp);
+    await spieleAttack(t);
+    assert.deepEqual(t.gegner.heroes.map((h, i) => hp0[i] - h.hp), erwartet, `Stufe ${stufe}`);
+    assert.equal(t.gs._alleMehrziel, undefined, 'das Mehrziel-Merkmal endet mit dem Schlag');
+  });
+}
+
+test('Interference: Andras mit nur EINEM gegnerischen Ziel trifft keinen „Mehrziel-Schlag" — voller Schaden', async () => {
+  const t = neu();
+  t.hero.atk = 150; t.hero.baseAtk = 150;
+  t.gegner.heroes[1].hp = 0; t.gegner.heroes[2].hp = 0;                         // nur G0 lebt …
+  t.gs.players[1].supportZones = [[[], [], []], [[], [], []], [[], [], []]];    // … und keine Kreaturen
+  for (const c of t.e.cardInstances.filter(c => c.owner === 1 && c.zone === 'support')) t.e._untrackCard(c.id);
+  t.gegner.abilityZones[0] = [['Interference', 'Interference'], [], []];
+  const vor = t.gegner.heroes[0].hp;
+  await spieleAttack(t);
+  assert.equal(vor - t.gegner.heroes[0].hp, 100, 'einziges Ziel: kein „andere Ziele zusätzlich" — Schaden kommt durch (Deckel 100)');
+});

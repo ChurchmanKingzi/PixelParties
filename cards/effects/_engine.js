@@ -4740,6 +4740,15 @@ class GameEngine {
    * ★ Definitely not Andras, the Human Weapon: Heldenvertrag `attackSchadenDeckel` (Zahl) — Angriffsschaden (`type === 'attack'`) DIESES Helden ist nie größer. Liefert den Deckel oder `null`.
    * Quelle = Schadensquelle des Treffers (Held-Platz in `source.heroIdx`, Brettseite `heroOwner`/`owner`); gelesen über das (ggf. mit gewonnenen Effekten verschmolzene) Heldenskript.
    */
+  /**
+   * „Quellen, die neben dem Ziel noch andere Ziele treffen" (Interference): läuft gerade ein Mehrziel-Schlag? Entweder eine Klammer (`beginMultiHit`, ab 2 Zielen) oder ein Schlag, der erst über die
+   * Folgetreffer zum Mehrziel-Schlag wird — Attacks eines Helden mit Vertrag `trefferAlle` (Definitely not Andras): `gs._alleMehrziel` (gesetzt in `_trefferAlleAuto`, gilt für Haupt- UND Folgetreffer
+   * bis zum Ende der Auflösung).
+   */
+  _mehrzielSchlag() {
+    return (this._multiHitScope?.total || 0) >= 2 || (this.gs?._alleMehrziel?.total || 0) >= 2;
+  }
+
   _attackDeckelFuer(source, type) {
     if (type !== 'attack' || !source || typeof source !== 'object') return null;
     const seite = source.heroOwner ?? source.owner ?? source.controller;
@@ -8973,7 +8982,7 @@ class GameEngine {
     // Submerged (Jump in the River) — Regel zentral in `isSubmergedProtected`.
     if (hero.buffs?.submerged && this.isSubmergedProtected(physOwner, hero, { festesZiel })) return true;
     // Interference: voller Schutz (Stufe 2/3) gegen Flächenquellen, die mehrere Ziele treffen.
-    if ((this._multiHitScope?.total || 0) >= 2 && this.interferenceShare(physOwner, hero) >= 1) return true;
+    if (this._mehrzielSchlag() && this.interferenceShare(physOwner, hero) >= 1) return true;
     // Buff-Multiplikator 0 („Damage Immune" von String of Fine, Medusa's Curse): Senkungen wirken nicht gegen unreduzierbaren/unnegierbaren Schaden.
     if (!nichtNegierbar && !nichtReduzierbar) {
       for (const bd of Object.values(hero.buffs || {})) {
@@ -10242,6 +10251,7 @@ class GameEngine {
     // auch wenn Monia selbst nie wieder am Zug ist (tot/gefroren: ihr `onTurnStart` räumt dann nicht mehr).
     if (this.gs && (this.gs._moniaShieldActive != null || this.gs._moniaAngebote)) { delete this.gs._moniaShieldActive; delete this.gs._moniaShieldSource; delete this.gs._moniaAngebote; }   // W58a: auch die Angebote der Aufloesung
     if (this.gs && this.gs._spielerImmun) delete this.gs._spielerImmun;   // Balloons: die Spieler-Immunität endet mit der Auflösung
+    if (this.gs && this.gs._alleMehrziel && !this.gs._alleZieleLaeuft) delete this.gs._alleMehrziel;   // Mehrziel-Schlag eines `trefferAlle`-Helden (Interference) endet mit der Auflösung
     if (this.gs && this.gs._moniaZweitwurf) delete this.gs._moniaZweitwurf;   // W80a: der fuer einen Zweitwurf beiseitegelegte Stand endet ebenfalls mit der Aufloesung
     if (this.gs && this.gs._kreaturFenster) delete this.gs._kreaturFenster;   // W71b: die Fenster-Buchführung von `kreaturBetroffen` endet mit der Auflösung
     this._gewaehlteZiele = null;   // W78a: die gemerkten Zielwahlen des Effekts (Monias CPU-Bilanz) ebenfalls (Engine-Feld, nicht im Spielstand: ein Abbruch hinterlässt keine Spur im Zustand)
@@ -11266,7 +11276,7 @@ class GameEngine {
     // Helden noch andere Ziele treffen. Der Merker kommt von den
     // Flaechenwegen (`beginMultiHit`); ohne ihn passiert hier nichts —
     // Einzelinstanzen (Rha'Bi) bleiben also unberuehrt.
-    if ((this._multiHitScope?.total || 0) >= 2 && hookCtx.amount > 0) {
+    if (this._mehrzielSchlag() && hookCtx.amount > 0) {
       let zielBesitzer = -1;
       for (let pi = 0; pi < this.playerCount(); pi++) {
         if ((this.gs.players[pi]?.heroes || []).includes(target)) { zielBesitzer = pi; break; }
@@ -38662,6 +38672,18 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ok = new Set(probe.ids || []);
     const waehlbar = validTargets.filter(t => t && ok.has(t.id) && !t.ineligible);
     if (waehlbar.length === 0) return null;
+    // Interference: die Attack wird (mit den Folgetreffern) ein Mehrziel-Schlag, sobald der Gegner mindestens 2 Ziele hat — auch der Hauptwurf zählt dazu. Attacks mit nur einem Ziel
+    // (`neverMultiTarget`, `opponentChoosesTarget`, `fixedTargetCount`) bleiben Einzeltreffer.
+    if (!this.gs._alleZieleLaeuft && require('./_second-target-shared').spellErlaubtZweitziel(loadCardEffect(q.name) || {})) {
+      const gAlle = new Set(this.opponentsOf(q.controller ?? q.owner ?? playerIdx));
+      let nZiele = 0;
+      for (const g of gAlle) for (const { hero: h2 } of this.heroesControlledBy(g)) if (h2?.name && h2.hp > 0) nZiele++;
+      for (const inst of this.cardInstances) {
+        if (inst.zone === 'support' && !inst.faceDown && gAlle.has(this.kontrolleurVon(inst)) && inst.zoneSlot >= 0
+          && (inst.counters?.currentHp ?? 1) > 0 && this._istKreaturenInstanz(inst)) nZiele++;
+      }
+      if (nZiele >= 2) this.gs._alleMehrziel = { total: nZiele };
+    }
     // Nach-Ziel-Fenster einmal mit ALLEN wählbaren Zielen (Reverse Prism braucht „mehrere Ziele").
     if (waehlbar.length >= 2 && this.gs._alleZielePre !== (q.id ?? q.name) && !this._inPostTargetWindow) {
       this.gs._alleZielePre = (q.id ?? q.name);
