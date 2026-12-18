@@ -55617,6 +55617,67 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     socket.on('play_hand_steal', onHandSteal);
     const onSpyTrade = (p) => { try { ppSpyTrade(p); } catch (e) { /* ohne Partikel: die Karten fliegen trotzdem */ } };   // The Master's Spy: dunkle Partikel beim Tausch
     socket.on('play_spy_trade', onSpyTrade);
+    // ★ The Master's Spy — Handkarten-TAUSCH (Server: engine.actionTradeHandCards). `play_spy_highlight`: BEIDE gewählten Karten sind für beide Spieler markiert (dieselbe harte Markierung wie bei der blinden
+    // Wahl). `play_spy_flight`: beide Karten haben ihre Hand schon verlassen (der Zustand folgt dem Ereignis — der Quellplatz wird HIER, beim Eintreffen des Ereignisses, noch vor dem Zustand gemessen,
+    // die übrigen Karten rücken nach) und fliegen von ihrem alten Platz zu ihrem NEUEN Platz am Ende der Zielhand; bei der Landung erscheint dort die echte Karte (Flugkarte weg, sobald die Zielhand gewachsen ist).
+    const onSpyHighlight = ({ picks, ms }) => {
+      (picks || []).forEach(({ player, idx }) => {
+        if (player === myIdx) setStealMarkedMe(new Set([idx]));
+        else { const el = document.querySelector(`.game-hand-opp [data-hand-idx="${idx}"]`); if (el) el.classList.add('blind-pick-selected'); }
+      });
+      if (window.playSFX) window.playSFX('pull_sparkle', { dedupe: 0, category: null, volume: 0.7 });
+      setTimeout(() => {
+        setStealMarkedMe(new Set());
+        document.querySelectorAll('.game-hand-opp .blind-pick-selected').forEach(el => el.classList.remove('blind-pick-selected'));
+      }, ms || 450);
+    };
+    socket.on('play_spy_highlight', onSpyHighlight);
+    const onSpyFlight = ({ flights, duration }) => {
+      if (window._playAnimations === false) return;
+      const dur = duration || 800;
+      const t0 = Date.now();
+      const flyEls = [];
+      (flights || []).forEach((f) => {
+        const fromLabel = f.from === myIdx ? 'me' : 'opp';
+        const destIsMe = f.to === myIdx;
+        const el = document.querySelector(fromLabel === 'me' ? `.game-hand-me .hand-slot[data-hand-idx="${f.fromIdx}"]` : `.game-hand-opp [data-hand-idx="${f.fromIdx}"]`);
+        let sr = el ? (window.handFanCardBox?.(el) || el.getBoundingClientRect()) : null;
+        const quellLetzter = document.querySelector(`.game-hand-${fromLabel} .game-hand-cards > :last-child`);
+        const voll = quellLetzter && (window.handFanCardBox?.(quellLetzter) || quellLetzter.getBoundingClientRect());
+        if (sr && voll && voll.width > 0) sr = { left: sr.left, top: sr.top, width: voll.width, height: voll.height };
+        const ziel = handPlatzProjektion(destIsMe, f.toIdx, f.toTotal);
+        if (!sr || !ziel) return;
+        const dx = ziel.left - sr.left, dy = ziel.top - sr.top;
+        const flyEl = document.createElement('div');
+        flyEl.className = 'card-flight';
+        flyEl.style.cssText = `position:fixed;left:${sr.left}px;top:${sr.top}px;width:${sr.width}px;height:${sr.height}px;z-index:10200;pointer-events:none;border-radius:4px;overflow:hidden;animation:handStealFly ${dur}ms ease-in-out 0ms forwards;--steal-dx:${dx}px;--steal-dy:${dy}px;`;
+        const imgUrl = f.name ? window.cardImageUrl(f.name) : null;
+        if (imgUrl) {
+          const img = document.createElement('img');
+          img.src = imgUrl; ppFlugRarity(img, f.name, undefined, f.from);
+          img.style.cssText = 'width:100%;height:100%;object-fit:cover;';
+          img.draggable = false;
+          flyEl.appendChild(img);
+        } else { flyEl.style.background = 'var(--bg3)'; flyEl.textContent = f.name || ''; }
+        document.body.appendChild(flyEl);
+        flyEls.push({ el: flyEl, f, destBase: `.game-hand-${destIsMe ? 'me' : 'opp'} .game-hand-cards` });
+        // Die neue Karte landet in der Zielhand: dort keine Zieh-Animation aus dem Deck.
+        if (destIsMe) stealSkipDrawRef.current += 1; else oppStealSkipDrawRef.current += 1;
+      });
+      if (flyEls.length === 0) return;
+      if (window.playSFX) window.playSFX('draw', { dedupe: 60 });
+      const warte = setInterval(() => {
+        const jetzt = Date.now();
+        const fort = jetzt >= t0 + dur + 1200;
+        flyEls.forEach((q) => {
+          if (q.weg) return;
+          const n = document.querySelectorAll(`${q.destBase} > .hand-slot, ${q.destBase} > .hand-card`).length;
+          if (fort || (jetzt >= t0 + dur && n >= q.f.toTotal)) { q.el.remove(); q.weg = true; }
+        });
+        if (fort || flyEls.every(q => q.weg)) { clearInterval(warte); flyEls.forEach(q => q.el.remove()); }
+      }, 30);
+    };
+    socket.on('play_spy_flight', onSpyFlight);
     const onBlindPickHighlight = ({ indices }) => {
       setStealHighlightMe(new Set(indices || []));
     };
@@ -56140,6 +56201,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('tears_of_creation_animation', onTearsOfCreation);
       socket.off('play_hand_steal', onHandSteal);
       socket.off('play_spy_trade', onSpyTrade);
+      socket.off('play_spy_highlight', onSpyHighlight);
+      socket.off('play_spy_flight', onSpyFlight);
       socket.off('blind_pick_highlight', onBlindPickHighlight);
       socket.off('play_cloak_vanish', onCloakVanish);
       socket.off('play_skull_burst', onSkullBurst);
