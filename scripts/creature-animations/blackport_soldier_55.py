@@ -9,7 +9,8 @@ Aufruf:   python3 blackport_soldier_55.py [--preview <ordner>]
 Ausgabe:  ../../data/creature-animations/blackport-soldier-55.png + .json
 
 Ablauf (48 Frames à 80 ms = 3,8 s; Frame 0 = Original) — alles soll Unsicherheit zeigen:
-* Zittern: in zwei Schüben (Frames 10–17 und 34–41) bibbert der Oberkörper samt Kopf 1 px hin und her, die Knie schlottern gegenläufig.
+* Zittern: in zwei Schüben (Frames 10–17 und 34–41) bibbert der Oberkörper samt Kopf 1 px hin und her, die Knie schlottern gegenläufig;
+  Schuhe und Fußsohlen (y 22–23) bleiben immer an ihrem Platz — sie sind der Ankerpunkt.
 * Ducken: zwischen den Schüben zieht er den Kopf ein und macht sich klein (eine Rumpfzeile entfällt, Kopf und Schultern sinken 1 px,
   die Füße bleiben).
 * Nervöse Blicke: die Augen huschen zur Seite (links, rechts, wieder links), nie lange in der Mitte.
@@ -103,8 +104,11 @@ def frame(i):
     if d:
         o = L.streck_zeile(o, RUMPF_ZEILE + PT, -1)          # eine Rumpfzeile weniger: Kopf und Schultern sinken 1 px
     u = L.platz(unten, H, W, PL, PT)
-    if z:                                                   # Knie schlottern gegenläufig
-        u = L.versetze(u, -z if i % 2 else 0, 0)
+    if z and i % 2:                                         # Knie (Zeile 21) schlottern gegenläufig; Schuhe und Sohlen bleiben fest (Anker)
+        knie = PT + KNIE_AB
+        zeile = u[knie].copy()
+        u[knie] = 0
+        u[knie, max(0, -z):W + min(0, -z)] = zeile[max(0, z):W + min(0, z)]
     f = L.zusammen(H, W, [(u, 0, 0), (o, 0, 0)])
     tropfen(f, i, d)
     return f
