@@ -1,8 +1,8 @@
 {
   "creature": "Dragsparov, the King of Dragons",
   "sheet": "dragsparov-the-king-of-dragons.png",
-  "frameWidth": 34,
-  "frameHeight": 37,
+  "frameWidth": 35,
+  "frameHeight": 40,
   "frames": 48,
   "frameMs": 80,
   "loop": true,
@@ -11,11 +11,11 @@
   "padLeft": 4,
   "padRight": 4,
   "padBottom": 2,
-  "faceX": 17.0,
+  "faceX": 17.5,
   "kern": {
     "x": 4,
     "y": 4,
-    "w": 26,
-    "h": 31
+    "w": 27,
+    "h": 34
   }
 }

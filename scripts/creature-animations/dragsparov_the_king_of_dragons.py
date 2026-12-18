@@ -2,23 +2,21 @@
 """Idle-Animation für „Dragsparov, the King of Dragons“ (Creature) — dicker, halb weißer, halb grauer Drache mit bunter Narrenkappe
 und Narrenzepter (Puppenkopf am Stab).
 
-Quelle: aus der Kartenkunst `data/card-art/native/Dragsparov_the_King_of_Dragons.png` (76×51, ohne Alpha) ausgeschnitten — ersetzt den
-früheren Sprite aus MotiveRussia.xcf (damals gab es noch keine Kartenkunst). Der weiße Drache steht vor verschneitem Grund, darum:
-Hintergrund = vom Bildrand aus erreichbar, ohne den schwarzen Umriss (mittlere Helligkeit < 60) oder grelle Kappenfarben (Sättigung > 140)
-zu überqueren; Figur = die zusammenhängende Restfläche um (37 | 32); Farben zu 36 Quellfarben zusammengefasst (Abstand < 24); vier braune
-Ast-Pixel am Rand entfernt. Ausschnitt x 26–51, y 13–43 → src/dragsparov-the-king-of-dragons.png (26×31).
+Quelle: src/dragsparov-the-king-of-dragons.png (27×34) — vom Nutzer aus der Kartenkunst
+`data/card-art/native/Dragsparov_the_King_of_Dragons.png` isoliert (mit der ganzen Narrenkappe); ersetzt den früheren Sprite aus
+MotiveRussia.xcf.
 
 Aufruf:   python3 dragsparov_the_king_of_dragons.py [--preview <ordner>]
 Ausgabe:  ../../data/creature-animations/dragsparov-the-king-of-dragons.png + .json
 
-Was ist was (x/y im 26×31-Sprite): Narrenkappe y 0–8 (rot, links gelb/orange, rechts grün/blau); Gesicht mit hellblauen Augen (9,9) und
-(14,9); Körper links weiß, rechts grau bis zur Standlinie y 30; Narrenzepter rechts (x ≥ 21): Puppenkopf mit Gesicht (x 20–24, y 6–13),
-brauner Stab bis zum Boden.
+Was ist was (x/y im 27×34-Sprite): Narrenkappe y 0–11 (rot, links gelb/orange, rechts grün/blau); Gesicht mit hellblauen Augen (10,11)
+und (15,11); Körper links weiß, rechts grau bis zur Standlinie y 33; Narrenzepter rechts (x ≥ 22, ab y 8): Puppenkopf, brauner Stab bis
+zum Boden.
 
 Ablauf (48 Frames à 80 ms = 3,8 s; Frame 0 = Original):
-* Narrenkappe wackelt: die oberen Kappenzeilen (y 0–5) schaukeln 1 px hin und her, als bimmelten die Schellen (zweimal je Loop).
+* Narrenkappe wackelt: die oberen Kappenzeilen (y 0–6) schaukeln 1 px hin und her, als bimmelten die Schellen (zweimal je Loop).
 * Zepter wiegt sich: der Stab neigt sich, oben bis 1 px, am Boden fest (Zeilenversatz, wächst nach oben), gegen die Kappe versetzt.
-* Atmen: zweimal je Loop hebt sich der Oberkörper 1 px (texturierte Bauchzeile y 20), die Standlinie bleibt.
+* Atmen: zweimal je Loop hebt sich der Oberkörper 1 px (texturierte Bauchzeile y 23), die Standlinie bleibt.
 * Blinzeln (Frames 30–32): die hellblauen Augen werden zu dunklen Strichen.
 """
 import math
@@ -36,12 +34,15 @@ sh, sw = spr.shape[:2]
 PL, PR, PT, PB = 4, 4, 4, 2
 H, W = sh + PT + PB, sw + PL + PR
 
-AUGEN = [(9, 9), (14, 9)]
-LID = (26, 26, 26)
+AUGEN = [(10, 11), (15, 11)]
 _yy, _xx = np.mgrid[0:sh, 0:sw]
 _op = spr[..., 3] > 0
-KAPPE = _op & (_yy <= 5)
-ZEPTER = _op & (_xx >= 21) & (_yy >= 6)
+KAPPE = _op & (_yy <= 6)
+ZEPTER = _op & (_xx >= 22) & (_yy >= 8)
+Z_OBEN = 8
+# Lid beim Blinzeln: dunkelste Farbe des Sprites (nur Quellfarben)
+_ys, _xs = np.nonzero(_op)
+LID = min((tuple(int(v) for v in spr[y, x, :3]) for y, x in zip(_ys, _xs)), key=sum)
 
 
 def kappe(i):
@@ -50,7 +51,7 @@ def kappe(i):
 
 def zepter(i, y):
     s = math.sin(2 * math.pi * i / 24 + 1.5) - math.sin(1.5)
-    return int(round(0.6 * s * (sh - 1 - y) / (sh - 1 - 6)))
+    return int(round(0.6 * s * (sh - 1 - y) / (sh - 1 - Z_OBEN)))
 
 
 def atmen(i):
@@ -74,7 +75,7 @@ def frame(i):
     L.einsetzen(f, z, 0, 0)
     L.einsetzen(f, L.platz(kap, H, W, PL + kappe(i), PT), 0, 0)
     if atmen(i):
-        f = TX.streck_zeile(f, PT + 20, 1)
+        f = TX.streck_zeile(f, PT + 23, 1)
     return f
 
 
