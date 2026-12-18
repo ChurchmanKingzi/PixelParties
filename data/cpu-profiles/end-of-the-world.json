@@ -1,0 +1,332 @@
+{
+  "deck": "End of the World",
+  "heroes": [
+    "Kazena, the Storming Rebel",
+    "Damus, the Prophet of Apocalypse",
+    "Pseudonia, the Skill Devourer"
+  ],
+  "games": 300,
+  "trainWinRate": "29.7%",
+  "trainedAt": "2026-12-18T19:25:14.659Z",
+  "meanTurns": 19.1,
+  "cardValues": {
+    "Summoning Magic": 10.3,
+    "Golden Bananas": 9.9,
+    "Magnetic Glove": 9.8,
+    "Treasure Chest": 15.8,
+    "Cute Cheese": 10.9,
+    "Cloud Pillow": 11.9,
+    "Pure Advantage Camel": 46.2,
+    "Ifrit": 100,
+    "Wealth": 8.4,
+    "Angry Cheese": 18.6,
+    "Frolake": 25.7,
+    "The Yeeting": 19.8,
+    "Book of Doom": 38,
+    "Noble Mummy Guards": 42.9,
+    "Armageddon": 100,
+    "Cactus Creature": 12.1,
+    "Dark Gear": 22.7,
+    "Juice": 10.6,
+    "Magnetic Potion": 12.2,
+    "Elixir of Immortality": 23.2,
+    "Cloud in a Bottle": 11.1
+  },
+  "timing": {
+    "Summoning Magic": {
+      "early": 0.75,
+      "mid": 1.02,
+      "late": 1.3
+    },
+    "Golden Bananas": {
+      "early": 0.84,
+      "mid": 1.04,
+      "late": 1.12
+    },
+    "Magnetic Glove": {
+      "early": 0.91,
+      "mid": 1.2,
+      "late": 0.89
+    },
+    "Treasure Chest": {
+      "early": 1.02,
+      "mid": 0.88,
+      "late": 1.11
+    },
+    "Cute Cheese": {
+      "early": 1,
+      "mid": 1.04,
+      "late": 0.96
+    },
+    "Cloud Pillow": {
+      "early": 0.87,
+      "mid": 1.17,
+      "late": 0.97
+    },
+    "Pure Advantage Camel": {
+      "early": 0.75,
+      "mid": 1.17,
+      "late": 1.3
+    },
+    "Ifrit": {
+      "early": 0.75,
+      "mid": 0.75,
+      "late": 1.3
+    },
+    "Wealth": {
+      "early": 0.75,
+      "mid": 1.3,
+      "late": 1.06
+    },
+    "Angry Cheese": {
+      "early": 0.75,
+      "mid": 0.85,
+      "late": 1.3
+    },
+    "Frolake": {
+      "early": 0.97,
+      "mid": 0.98,
+      "late": 1.06
+    },
+    "The Yeeting": {
+      "early": 0.97,
+      "mid": 1,
+      "late": 1.03
+    },
+    "Book of Doom": {
+      "early": 0.75,
+      "mid": 1.02,
+      "late": 1.26
+    },
+    "Noble Mummy Guards": {
+      "early": 0.82,
+      "mid": 0.75,
+      "late": 1.3
+    },
+    "Armageddon": {
+      "early": 0.75,
+      "mid": 0.81,
+      "late": 1.3
+    },
+    "Cactus Creature": {
+      "early": 0.91,
+      "mid": 1.02,
+      "late": 1.07
+    },
+    "Dark Gear": {
+      "early": 0.97,
+      "mid": 1.05,
+      "late": 0.98
+    },
+    "Juice": {
+      "early": 1.05,
+      "mid": 0.99,
+      "late": 0.96
+    },
+    "Magnetic Potion": {
+      "early": 1.07,
+      "mid": 1.05,
+      "late": 0.88
+    },
+    "Elixir of Immortality": {
+      "early": 0.99,
+      "mid": 1.09,
+      "late": 0.92
+    },
+    "Cloud in a Bottle": {
+      "early": 1.1,
+      "mid": 1.04,
+      "late": 0.86
+    }
+  },
+  "pairBonuses": {
+    "Summoning Magic|dc:Cloud Pillow": 5,
+    "Summoning Magic|dc:Juice": 4.8,
+    "Summoning Magic|dc:The Yeeting": 4.9,
+    "Magnetic Glove|Treasure Chest": 4.1,
+    "Frolake|Magnetic Glove": 5.7,
+    "Cactus Creature|Ifrit": 5.6,
+    "Wealth|dc:Cloud Pillow": 4.6,
+    "Wealth|dc:Magnetic Glove": 5,
+    "Angry Cheese|dc:Noble Mummy Guards": 4.7,
+    "Book of Doom|Juice": 6.4,
+    "Book of Doom|Magnetic Potion": 6.6,
+    "Noble Mummy Guards|dc:Treasure Chest": 4,
+    "Armageddon|dc:Book of Doom": 11.8,
+    "Armageddon|dc:Golden Bananas": 10.3,
+    "Armageddon|dc:Magnetic Glove": 10.5,
+    "Armageddon|dc:Noble Mummy Guards": 6.9,
+    "Armageddon|dc:Treasure Chest": 10,
+    "Armageddon|dc:Cloud Pillow": 11,
+    "Armageddon|dc:Dark Gear": 6.9,
+    "Cute Cheese|Elixir of Immortality": 14.5
+  },
+  "cardValueDeltasByStanding": {
+    "behind": {
+      "Ifrit": 11.8,
+      "Armageddon": 20
+    }
+  },
+  "standingEvalThreshold": 1539,
+  "targetPriors": {
+    "Cactus Creature": {
+      "row:creatures:1": -11.5,
+      "row:free:2": -11.5
+    },
+    "Juice": {
+      "pos:2": 6.5,
+      "row:creatures:1": 16.5,
+      "row:free:2": 13.8,
+      "hp:min": -8.8,
+      "row:hosted:1-2": 8.5
+    },
+    "Cloud in a Bottle": {
+      "hp:min": -15.3,
+      "hp:max": 13.1
+    },
+    "Occultism": {
+      "pos:0": 6.7,
+      "row:creatures:0": 15.1,
+      "row:free:3": 15.1
+    },
+    "Aggressive Town Guard": {
+      "kind:creature": -8.7,
+      "pos:0": 16.9,
+      "hp:min": 16.9
+    },
+    "Elven Leader": {
+      "pos:2": 13.4,
+      "row:hosted:1-2": 13.4,
+      "row:creatures:0": 13.4,
+      "row:free:3": 13.4
+    }
+  },
+  "surpriseRules": {
+    "Pure Advantage Camel": {
+      "mid": 4.4
+    },
+    "Noble Mummy Guards": {
+      "early": -4.7,
+      "mid": -3.7,
+      "late": 5.9
+    },
+    "Cactus Creature": {
+      "early": 2.3,
+      "mid": 3.9,
+      "late": 3.2
+    }
+  },
+  "costDiscardRules": {
+    "tag:deckDeep": 1.9
+  },
+  "reactionRules": {
+    "Cloud in a Bottle": {
+      "light": 6.6,
+      "late": 9.2,
+      "mid": 14,
+      "early": 9.2,
+      "heavy": 9.2,
+      "lethal": 9.2
+    }
+  },
+  "statusHealRules": {
+    "Juice": {
+      "st:hero-caster": 2.6,
+      "st:3+": -2.8,
+      "st:2": 12
+    }
+  },
+  "placementRules": {
+    "plc:slack:0": -3.2,
+    "plc:slack:1": 3
+  },
+  "abilityWorthRules": {
+    "opp": {
+      "Destruction Magic": -11.1
+    }
+  },
+  "tutorPickRules": {
+    "Magnetic Glove→Juice": 20,
+    "Magnetic Glove→Armageddon": 6.2,
+    "Magnetic Glove→Book of Doom": -20,
+    "Magnetic Glove→Ifrit": 19.6,
+    "Magnetic Glove→Pure Advantage Camel": 17.7,
+    "Premonition→Book of Doom": 10.5,
+    "Premonition→Frolake": -11.3,
+    "Premonition→Pure Advantage Camel": -9,
+    "Premonition→Dark Gear": -6,
+    "Premonition→Cloud Pillow": -5.7,
+    "Premonition→Summoning Magic": 12,
+    "Premonition→Ifrit": -2.3,
+    "Premonition→Treasure Chest": 8,
+    "Premonition→Angry Cheese": 3.9,
+    "Premonition→Golden Bananas": -12.4,
+    "Premonition→The Yeeting": -13.6,
+    "Premonition→Noble Mummy Guards": 5.9,
+    "Premonition→Magnetic Glove": 5.8,
+    "Cute Cheese→Ifrit": 9.3,
+    "Cute Cheese→Cactus Creature": -10.9,
+    "Cute Cheese→Noble Mummy Guards": -5.6,
+    "Training→Summoning Magic": -10.2,
+    "Training→Wealth": 10.2,
+    "Necromancy→Cactus Creature": 20,
+    "Necromancy→Noble Mummy Guards": -20,
+    "Laser Volley→Pseudonia, the Skill Devourer": 3.8,
+    "Laser Volley→Ifrit": -7.2,
+    "Laser Volley→Damus, the Prophet of Apocalypse": 2.4,
+    "Laser Volley→Kazena, the Storming Rebel": -9.1,
+    "Laser Volley→Pure Advantage Camel": 20
+  },
+  "abilityPriors": {},
+  "equipPriors": {},
+  "lockPenalties": {},
+  "reviveTargets": {},
+  "reviveAbilities": {},
+  "startHandValues": {
+    "Pure Advantage Camel": -4.4,
+    "Treasure Chest": -3.5,
+    "Juice": -1.9,
+    "Summoning Magic": -3.5,
+    "Angry Cheese": -3.5,
+    "The Yeeting": -3.2,
+    "Ifrit": 8.8,
+    "Cute Cheese": 3.3,
+    "Magnetic Glove": -2.9,
+    "Wealth": -7.2,
+    "Armageddon": -1.5,
+    "Cactus Creature": 5.8,
+    "Cloud Pillow": 5.7,
+    "Dark Gear": 20,
+    "Noble Mummy Guards": 1.1
+  },
+  "mulliganStats": {
+    "games": 300,
+    "mullRate": "7.3%",
+    "winAfterMull": "27.3%",
+    "winAfterKeep": "29.9%"
+  },
+  "heroEffectTiming": {
+    "Kazena, the Storming Rebel@hand:2-3": -2,
+    "Damus, the Prophet of Apocalypse@hand:4+": 3.4,
+    "Pseudonia, the Skill Devourer@hand:4+": -3.7,
+    "Pseudonia, the Skill Devourer@hand:2-3": 3.7,
+    "Pseudonia, the Skill Devourer@hand:0-1": -4.2,
+    "Damus, the Prophet of Apocalypse@hand:2-3": 15,
+    "Kazena, the Storming Rebel@hand:0-1": 2.5
+  },
+  "boardPairs": {
+    "Adventurousness|Ifrit": 15,
+    "Ifrit|Support Magic": 15,
+    "Ifrit|Summoning Magic": 15,
+    "Ifrit|Premonition": 15,
+    "Pure Advantage Camel|Summoning Magic": -12,
+    "Adventurousness|Wealth": -15,
+    "Support Magic|Wealth": -15,
+    "Frolake|Summoning Magic": -15,
+    "Adventurousness|Noble Mummy Guards": -15,
+    "Noble Mummy Guards|Support Magic": -15,
+    "Noble Mummy Guards|Premonition": 15
+  },
+  "protectionRules": {},
+  "gameStartPicks": {}
+}

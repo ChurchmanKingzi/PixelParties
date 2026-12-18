@@ -40530,6 +40530,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const center = document.querySelector('.board-center');
     const ro = (typeof ResizeObserver !== 'undefined' && center) ? new ResizeObserver(apply) : null;
     if (ro && center) ro.observe(center);
+    // Chat ein-/ausklappen (Al 18.12.: der Hintergrund „squasht"; die Leiste rueckte 5–7 Bilder spaeter nach): `check()` schreibt `--center-offset` &
+    // Scrollklasse an `.board-center`, ohne dass sich dessen Box aendert — der RO sieht das nicht, nur der 400-ms-Takt. Der MO laeuft als Mikrotask
+    // noch vor dem Zeichnen, die Spalte sitzt damit im selben Bild wie das Brett. Nur bei echter Aenderung messen (Signatur), nicht bei jedem Schreiben.
+    let moSig = center ? center.style.cssText + '|' + center.className : '';
+    const mo = (typeof MutationObserver !== 'undefined' && center) ? new MutationObserver(() => {
+      const s = center.style.cssText + '|' + center.className;
+      if (s !== moSig) { moSig = s; apply(); }
+    }) : null;
+    if (mo) mo.observe(center, { attributes: true, attributeFilter: ['style', 'class'] });
     window.addEventListener('resize', apply);
     // Scale-Passes, Island-Aenderungen und Latch-Wechsel verschieben die
     // Naht, ohne die beobachtete Box zu resizen — dieselbe Blindstelle,
@@ -40564,6 +40573,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       wurzel.removeAttribute('data-phase-bereit');
       cancelAnimationFrame(raf);
       if (ro) ro.disconnect();
+      if (mo) mo.disconnect();
       window.removeEventListener('resize', apply);
       if (center) center.removeEventListener('scroll', onScroll);
       if (scrollRaf) cancelAnimationFrame(scrollRaf);
@@ -40613,20 +40623,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // exakt das alte Ergebnis (`innerWidth - r.left`).
       const abstandRechts = Math.max(0, window.innerWidth - r.right);
       root.style.setProperty('--tt-col-w', (abstandRechts + breite) + 'px');
-      // ★ 10.10. (Als Vorgabe: „den Bereich direkt unter dem Tooltip fuer das Board sperren und stattdessen den — jetzt
-      // schmaleren — Board-Container frueher horizontal scrollbar machen"): der Tooltip deckt immer die AUSGEKLAPPTE Spalte; bei
-      // eingeklapptem Chat reicht das Feld aber bis kurz vor die 28-px-Lasche und damit ~290 px unter ihn. Diese Strecke wird dem
-      // Feld weggenommen (`--tt-reserve` → `margin-right`, style.css): ein schmalerer Container, der frueher scrollt, statt Zonen
-      // unter dem Tooltip. Gemessen wird der NATUERLICHE rechte Rand (aktueller Rand + schon abgezogene Reserve), damit die
-      // Rechnung stabil bleibt. Nur im Desktop-Layout (Telefone haben einen Overlay-Tooltip).
-      const brett = document.querySelector('.game-board > .board-center');
-      const aktuell = parseFloat(root.style.getPropertyValue('--tt-reserve')) || 0;
-      let reserve = 0;
-      if (brett && window.matchMedia && window.matchMedia('(min-width: 901px) and (min-height: 561px)').matches) {
-        const natuerlich = brett.getBoundingClientRect().right + aktuell;
-        reserve = Math.max(0, Math.round(natuerlich - (window.innerWidth - (abstandRechts + breite))));
-      }
-      if (Math.abs(reserve - aktuell) > 0.5) root.style.setProperty('--tt-reserve', reserve + 'px');
+      // ★ 18.12.2026 (Al: „Solange das Chat-Interface minimiert ist und nach rechts viel Platz besteht, sollte das Schlachtfeld etwas weiter
+      // rechts (und gerne auch etwas breiter) sein — die mittleren Hero-Zonen sollten EXAKT mit den mittleren Handkarten aligned sein."):
+      // die Sperre des Bereichs unter dem Tooltip (10.10., `--tt-reserve` → `margin-right` des Brettkastens) entfaellt. Der Kasten reicht
+      // bei eingeklapptem Chat wieder bis an die Lasche; der Tooltip liegt beim Hovern ueber dem Feld wie ueber allem anderen.
+      if (root.style.getPropertyValue('--tt-reserve')) root.style.removeProperty('--tt-reserve');
     };
     apply();
     const col = document.querySelector('.chat-log-column');
@@ -40849,6 +40850,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // auf und startete die CSS-Animationen der Figuren neu (eine Figur tauchte nach dem Hover nie wieder auf). Abweichungen unter
       // 0,002 sind Rundungsrauschen und bleiben liegen; ein echtes Größerziehen des Fensters überschreitet sie schon nach wenigen Pixeln.
       if (Math.abs(scale - sJetzt) < 0.002 && wurzel.getPropertyValue('--board-scale').trim() !== '') return;
+      // ★ 18.12.2026 (Chat klappen): Uebergaenge kurz aus (`data-pp-mass`, style.css) — sonst tweenten alle `transition: all`-Elemente mit
+      // Massstab-Groessen 200 ms lang (Phasenleiste verlor dabei ihre Schrift). Muss VOR dem Schreiben stehen: der Stilwechsel, der den
+      // Uebergang starten wuerde, findet sonst noch mit Uebergang statt.
+      const flaecheM = container.closest('.game-layout');
+      if (flaecheM) {
+        flaecheM.setAttribute('data-pp-mass', '');
+        clearTimeout(flaecheM._ppMassT);
+        flaecheM._ppMassT = setTimeout(() => flaecheM.removeAttribute('data-pp-mass'), 100);
+      }
       document.documentElement.style.setProperty('--board-scale', scale.toFixed(4));
       // Zweite, gleich grosse Variable (v805). Sie existiert nur, damit
       // Teilbereiche des Bretts ihren eigenen Massstab bilden koennen:
@@ -40857,6 +40867,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // unangetastete Quelle geht es (siehe `.phase-column` in
       // style.css).
       document.documentElement.style.setProperty('--board-scale-live', scale.toFixed(4));
+      // ★ 18.12.2026: der neue Massstab verschiebt die Zonen — Mittelversatz und Scrollmodus noch VOR dem Malen nachziehen (vorher erst im
+      // naechsten Bild: beim Chat-Klappen auf schmalen Fenstern zitterte das Brett 2–3 Bilder lang).
+      if (typeof container._ppCheckJetzt === 'function') container._ppCheckJetzt();
     };
     const ro = new ResizeObserver(updateScale);
     ro.observe(container);
@@ -56773,11 +56786,14 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         // zentrierte Inhalt in die Tooltip-Spalte, wandert das Brett um den Ueberstand nach LINKS — hoechstens so weit, wie
         // links noch Luft ist (der Inhalt bleibt im Feld). Die Haende (`.game-layout`) bleiben mittig unter dem Mittelhelden;
         // nur das Brett (`board-center`) rueckt. Passt alles, aendert sich nichts.
+        // ★ 18.12.2026 (Al: „die mittleren Hero-Zonen sollten EXAKT mit den mittleren Handkarten aligned sein"): die rechte Grenze ist
+        // nicht mehr die Tooltip-Spalte, sondern der rechte Rand des Brettkastens. Der Mittelheld steht damit immer auf der Fenstermitte
+        // (= Mitte der Handreihen); nach links rueckt das Brett nur noch, wenn sein Inhalt sonst am Kastenrand abgeschnitten wuerde
+        // (Flying Islands auf schmalem Fenster, ausgeklappter Chat).
         let delta = zentriert;
-        const ttBreite = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tt-col-w')) || 0;
-        const grenzeR = window.innerWidth - ttBreite - 10;
+        const grenzeR = rect.right - 6;
         const grenzeL = rect.left + 6;
-        if (ttBreite > 0) {
+        {
           const m = zonenRand();
           if (m) {
             const ueber = (m.r + zentriert) - grenzeR;
@@ -56790,7 +56806,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           if (layout) layout.style.setProperty('--center-offset', (cur + zentriert).toFixed(1) + 'px');
           // Die Brettebene projiziert nicht 1:1 (Naehe vergroessert): eine Nachmessung gleicht den Rest aus, sodass der
           // rechte Rand wirklich vor der Tooltip-Spalte endet (eine Stufe genuegt; die Differenz ist klein).
-          if (delta !== zentriert && ttBreite > 0) {
+          if (delta !== zentriert) {
             const m2 = zonenRand();
             if (m2 && m2.r > grenzeR + 1 && m2.l > grenzeL + 1) {
               const extra = Math.min(m2.r - grenzeR, m2.l - grenzeL);
@@ -56904,7 +56920,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const geoSig = () => {
       // Fenstergroesse bewusst NICHT hier: `innerWidth` kann selbst ein
       // Layout erzwingen, und `resize` misst ohnehin immer (`checkBald`).
+      // ★ 18.12.2026 (Al: „Wenn man den Chat aus- und einklappt, zuckt das ganze Spielfeld kurz"): der Klappzustand der Chat-Spalte
+      // aendert die Breite des Brettkastens, aber nichts sonst an dieser Signatur — gemessen wurde erst ueber den ResizeObserver im
+      // NAECHSTEN Bild, eins lag mit altem Mittelversatz dazwischen (Mittelheld 960 → 787 → 928). Die Klasse zu lesen kostet kein Layout.
       let sig = document.documentElement.style.getPropertyValue('--board-scale')
+        + '|' + (el.parentElement && el.parentElement.classList.contains('chat-eingeklappt') ? 'e' : 'a')
         + '|' + el.querySelectorAll('.board-zone').length;
       el.querySelectorAll('.board-plane .board-row').forEach(row => { sig += ',' + row.children.length; });
       return sig;
@@ -56997,8 +57017,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const gleich = el._ppRoBreite !== undefined && Math.abs(w - el._ppRoBreite) < 0.5
         && el._ppCheckSig === geoSig();
       el._ppRoBreite = w;
-      if (!gleich) checkBald();
+      // ★ 18.12.2026 (Zucken beim Chat-Klappen): Beobachter-Meldungen kommen VOR dem Malen — gleich hier messen statt im naechsten Bild
+      // (`checkBald`), sonst steht ein Bild lang der alte Mittelversatz auf dem neuen Kasten.
+      if (!gleich) checkGedrosselt();
     });
+    // Der Massstab-Beobachter (Layout-Effekt „Board auto-scaling") ruft das nach einer Massstabsaenderung, ebenfalls vor dem Malen.
+    el._ppCheckJetzt = checkGedrosselt;
     obs.observe(el);
     window.addEventListener('resize', checkBald);
     return () => {
@@ -65880,7 +65904,14 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         <DraggablePanel className="first-choice-panel animate-in" style={{ borderColor: 'var(--danger)' }}>
           <div className="orbit-font" style={{ fontSize: 13, color: 'var(--danger)', marginBottom: 4 }}>{ep.title || 'Discard'}</div>
           <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 10 }}>{ep.description}</div>
-          <div style={{ fontSize: 11, color: 'var(--danger)', opacity: .8 }}>{ep.instruction || 'Click a card in your hand to discard it.'}</div>
+          <div style={{ fontSize: 11, color: 'var(--danger)', opacity: .8, ...(ep.cancellable ? { marginBottom: 12 } : {}) }}>{ep.instruction || 'Click a card in your hand to discard it.'}</div>
+          {/* ★ Al 18.12.2026 (Elusive Hind: „Der optionale Discard-Effekt scheint keine Cancel-Option zu haben"): freiwillige Abwurf-Kosten über
+              `actionPromptForceDiscard` (`cancellable: true`, bei `cancelOnlyFirst` nur die erste Karte) liessen sich bisher nur per Esc ablehnen —
+              ohne Knopf, und auf dem Handy gar nicht. Abbruch = „nicht bezahlen". */}
+          {ep.cancellable && (
+            <button className="btn" style={{ padding: '6px 16px', fontSize: 11, borderColor: 'var(--danger)', color: 'var(--danger)' }}
+              onClick={() => respondToPrompt({ cancelled: true })}>{ep.cancelLabel || ppCancelEsc()}</button>
+          )}
         </DraggablePanel>
       )}
 

@@ -2749,6 +2749,12 @@ Any prompt whose `title` carries a dash, colon or interpolation needs an explici
 
 **Keep the play-gate and the handler on the same logic.** If `cpuResponse` will only ever pick certain targets (e.g. opponent-owned ones), gate the play itself with `cpuShouldPlay(engine, pi) → bool` using the SAME predicate. Otherwise the CPU plays the card, declines its own prompt, and the resolve aborts — repeatedly, since `{ aborted: true }` re-opens the targeting session.
 
+**3. Branchable prompts (`zonePick`, `cardGallery`, `confirm` …) are answered by the MCTS plan first.** If your `cpuResponse` encodes a rule the rollouts cannot see (Echo: keep her Support Zones free for later Salt Creatures), put `_cpuKarteEntscheidet: true` on the prompt data — then the card answers, not the plan (`promptHasPinnedAnswer` in `_cpu.js`).
+
+### Platzierungsregel (Spielgestalter 18.12.2026)
+
+A Creature whose position has no special influence goes to the Hero with the **lowest** level in its school (Summoning Magic) — the Support Zones of the strongest summoner stay free for higher-level Creatures. `_cpu.js` applies this in the Action Phase candidates (`platzRegelFiltern`), in additional/free summons (`pickHeroForActionCard`, before the learned placement prior), in the grant spender and in every `zonePick` that places a Creature into free zones (`zonenNachPlatzRegel`). Which Creature a zone prompt places is found centrally (`kreaturAusZonenPrompt`): `_cpuKreatur: name` on the prompt if set, else a Creature/Token named in the `description` ("Place Salt Worm into …"), else the `title` if it is a Creature (self-summon). So a new card needs nothing as long as its zone prompt names the Creature; otherwise add `_cpuKreatur`. A prompt that offers an occupied own zone (picking a card, a swap slot) is left alone. Exempt (`kreaturPlatzNeutral`): scripts with `cpuPrefersSummonerHero` or `cpuMeta.platzierungWichtig: true`, and effect texts naming the corresponding Hero, adjacency, position or a specific zone. A new Creature whose placement matters without such wording sets `cpuMeta.platzierungWichtig: true`.
+
 ## CPU-Leitplanken (Deck-Regeln, `_cpu-leitplanken.js`)
 
 Regeln, die am Spielplan eines ganzen Decks hängen statt an einer Karte (Reihenfolge im Zug, aus welchem Stapel bezahlt wird,

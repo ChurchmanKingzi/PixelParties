@@ -1,0 +1,39 @@
+=== PIXEL PARTIES DECK ===
+Name: Structure Deck: The Hatchery
+Cover: Black-Thorn Dragon
+
+== HEROES ==
+Elana, the Rocky Rebel
+Rubin, the Dragoneer Champion
+Maho, the Cute Magical Girl
+
+== MAIN DECK ==
+6x Alchemy
+2x Black-Thorn Dragon
+2x Blue-Ice Dragon
+1x Boiling Oil
+4x Chain Lightning
+3x Deepsea Idol
+9x Destruction Magic
+1x Divine Gift of Fire
+1x Energy Drain
+1x Eraser Beam
+1x Fireball
+1x Fireshield
+4x Flaming Dragonegg
+2x Golden Ankh
+2x Green Dragoneer
+4x Grunge Harpyformer
+4x Icy Dragonegg
+2x Juice
+4x Laser Volley
+1x Red Dragoneer
+1x Shimmering Dragonegg
+4x White Dragoneer
+
+== POTION DECK ==
+2x Elixir of Quickness
+2x Monster in a Bottle
+1x Resuscitation Potion
+
+== SIDE DECK ==

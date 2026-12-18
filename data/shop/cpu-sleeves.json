@@ -221,7 +221,7 @@
       "name": "Sakura Mirror"
     },
     {
-      "deckId": "planned:chaos-diamond",
+      "deckId": "sample-Structure Deck Spellbound Chaos",
       "id": "spellstorm",
       "name": "Spellstorm"
     },
@@ -236,12 +236,12 @@
       "name": "Prophecy Fulfilled"
     },
     {
-      "deckId": "planned:rubin",
+      "deckId": "sample-Structure Deck The Hatchery",
       "id": "cinder-brood",
       "name": "Cinder Brood"
     },
     {
-      "deckId": "planned:echo",
+      "deckId": "sample-Structure Deck Salty Wastes",
       "id": "salt-squall",
       "name": "Salt Squall"
     }

@@ -234,6 +234,7 @@ module.exports = {
         type: 'zonePick',
         zones: freeZones,
         title: 'Monster in a Bottle',
+        _cpuKreatur: creatureName,   // CPU-Platzierungsregel (`zonenNachPlatzRegel` in _cpu.js)
         description: `Place ${creatureName} into a Support Zone.`,
         cancellable: true,
       });
