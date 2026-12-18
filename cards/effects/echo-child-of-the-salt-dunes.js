@@ -30,6 +30,14 @@
 //  Soul Shard Ka) bis zum Ende dieses Zuges (läuft zu Beginn des Zuges des Gegners ab).
 //  Animation `play_echo_summon` (public/app-fx-100.jsx): ein Schallring geht von der getroffenen Creature aus, ein
 //  Wellenzug wandert zur freien Zone, dort hallt es nach — bei `ECHO_NACH_MS` landet die Kopie.
+//
+//  ── CPU ──
+//  Spielgestalter 18.12.2026: Echos Zonen sind die einzigen, in die Salty Wastes ihre Lv2/3-Creatures beschwören kann (nur Echo hat
+//  Summoning Magic), und Kopien landen immer bei Echo. Darum die höchststufige Kopie (dann die HP-stärkste); eine Kopie UNTER Echos
+//  Summoning-Magic-Level (z. B. Rap Harpyformer, den The Salt Dunes angeschlagen hat) nur, wenn danach noch genug Zonen frei bleiben:
+//  zwei als Reserve für höherstufige Creatures und Kopien plus je eine für jede Hand-Creature, die nur Echo beschwören kann, und eine
+//  weitere, solange noch so eine Creature im Deck liegt (`cpuKopieLohnt`) — praktisch also nur, wenn dem Deck die Salt-Creatures ausgehen.
+//  Die Galerie trägt `_cpuKarteEntscheidet`: diese Antwort gilt auch gegen den MCTS-Plan (die Rollouts sehen die Zonen-Ökonomie nicht).
 // ═══════════════════════════════════════════
 
 const { eligibleSummonZones } = require('./_summon-eligibility');
@@ -122,7 +130,7 @@ async function loeseAus(ctx, treffer) {
   if (angebot.length === 0) return;
 
   const res = await engine.promptGeneric(pi, {
-    type: 'cardGallery', title: CARD_NAME, showCard: CARD_NAME,
+    type: 'cardGallery', title: CARD_NAME, showCard: CARD_NAME, _cpuEcho: { pi, feld, heroIdx }, _cpuKarteEntscheidet: true,
     cards: angebot.map(a => ({ name: a.name, source: 'echo' })),
     description: 'A Creature took damage and survived. You may summon a copy of it from outside the game as an additional Action — its effects are negated for the rest of the turn.',
     confirmLabel: 'Summon Echo!', cancelLabel: 'No summon', cancellable: true,
@@ -148,16 +156,38 @@ async function loeseAus(ctx, treffer) {
   engine.sync();
 }
 
+/** CPU: Lohnt die Kopie `name` den Platz in Echos Spalte? Unter Echos Summoning-Magic-Level nur, wenn nach ihr noch zwei Zonen als Reserve
+ *  plus je eine für jede Hand-Creature frei bleiben, die kein anderer eigener Held beschwören kann, und eine weitere, solange das Deck
+ *  noch so eine Creature hält. */
+function cpuKopieLohnt(engine, pi, feld, heroIdx, name) {
+  const db = engine._getCardDB();
+  const stufe = (n) => db[n]?.level || 0;   // stufe-ok: Creature-Stufe (Kopie von außerhalb bzw. Hand-Creature), kein Spell
+  const smVon = (hi) => engine.heroSchoolLevel('Summoning Magic', feld, hi);
+  if (stufe(name) >= smVon(heroIdx)) return true;
+  const ps = engine.gs.players[feld];
+  const frei = (ps?.supportZones?.[heroIdx] || []).filter(z => !z || z.length === 0).length;
+  const andere = Math.max(0, ...(ps?.heroes || []).map((h, hi) => (hi !== heroIdx && h?.name && h.hp > 0) ? smVon(hi) : 0));
+  const nurEcho = (n) => db[n]?.cardType === 'Creature' && stufe(n) > andere;
+  const eigen = engine.gs.players[pi];
+  const bedarf = (eigen?.hand || []).filter(nurEcho).length + ((eigen?.mainDeck || []).some(nurEcho) ? 1 : 0);
+  return frei - 1 >= bedarf + 2;
+}
+
 module.exports = {
   activeIn: ['hero'],
+  cpuKopieLohnt,
 
   cpuResponse(engine, kind, payload) {
     if (kind !== 'generic' || payload?.title !== CARD_NAME) return undefined;
     if (payload.type === 'cardGallery') {
-      // Die HP-stärkste Kopie (am ehesten eine Creature, die den Kampf mitträgt).
+      // Die höchststufige Kopie, dann die HP-stärkste — und nur, wenn sie Echos Zone wert ist (s. Kopf, „CPU").
       const db = engine._getCardDB();
-      const best = [...(payload.cards || [])].sort((a, b) => (db[b.name]?.hp || 0) - (db[a.name]?.hp || 0))[0];
-      return best ? { cardName: best.name, source: best.source } : null;
+      const lv = (n) => db[n]?.level || 0;   // stufe-ok: Creature-Stufe der angebotenen Kopien, kein Spell
+      const best = [...(payload.cards || [])].sort((a, b) => (lv(b.name) - lv(a.name)) || ((db[b.name]?.hp || 0) - (db[a.name]?.hp || 0)))[0];
+      if (!best) return null;
+      const ort = payload._cpuEcho;
+      if (ort && !cpuKopieLohnt(engine, ort.pi, ort.feld, ort.heroIdx, best.name)) return { cancelled: true };
+      return { cardName: best.name, source: best.source };
     }
     if (payload.type === 'zonePick') {
       const z = (payload.zones || [])[0];

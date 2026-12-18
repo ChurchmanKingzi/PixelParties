@@ -204,7 +204,7 @@ async function sofortAusHandBeschwoeren(engine, pi, name, opts = {}) {
   let ziel = zonen[0];
   if (zonen.length > 1) {
     const wahl = await engine.promptGeneric(pi, {
-      type: 'zonePick', title: source || name,
+      type: 'zonePick', title: source || name, _cpuKreatur: name,   // CPU-Platzierungsregel (`zonenNachPlatzRegel` in _cpu.js)
       description: `Summon ${name} into which Support Zone?`,
       zones: zonen, cancellable: true,
     });
