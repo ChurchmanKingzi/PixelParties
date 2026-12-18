@@ -54770,7 +54770,17 @@ this._deathWatch = (this._deathWatchStack || []).length
     //   kreaturGebunden?: bool — ★ Spielgestalter 14.12.2026 (Wolflesia: „use … WITH THIS CREATURE as an additional Action"): die Gewährung zahlt NUR ein Spiel,
     //   das ihr Träger selbst ausführt (der Client schickt ihn als `viaCreatureInstId`, die Engine prüft `opts.kreaturWirkerId` in `_zusatzaktionKandidaten`) —
     //   nie das normale Spiel eines Helden, auch nicht des Helden ihrer Spalte (kein Wirker-Bypass, keine Spielbarkeit, kein „Gewährungen zuerst").
+    //   onPlaced?: async (engine, playerIdx, inst, anbieterInst) — ★ 20.12.2026 (Marianne, the Cocky Caretaker: „… but inflict 1 Stack of Poison to it and negate its effects"): Zusatz-
+    //   Beschwörung aus der Hand — der Server ruft es nach der Landung der Kreatur und VOR ihrem `onPlay` (`zusatzPlatziert`), damit eine negierte Kreatur ihren eigenen
+    //   „On Summon" gar nicht erst auslöst.
     this._additionalActionTypes[typeId] = config;
+  }
+
+  /** Zusatz-Beschwörung gelandet (server.js `doPlayCreature`, vor `onPlay`): ruft `onPlaced` des verbrauchten Zusatzaktions-Typs, falls er eines hat. */
+  async zusatzPlatziert(anbieterInst, inst, playerIdx) {
+    const typeId = anbieterInst?.counters?._aaLastConsumed;
+    const cfg = typeId ? this._additionalActionTypes[typeId] : null;
+    if (typeof cfg?.onPlaced === 'function' && inst) await cfg.onPlaced(this, playerIdx, inst, anbieterInst);
   }
 
   /**

@@ -12630,6 +12630,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
         ps._oncePerGameUsed.add(script.oncePerGameKey || cardName);
       }
       const _tribExtra = room.engine.takeTributeSummonExtras(cardName, pi);
+      if (additionalConsumed && consumedInst) await room.engine.zusatzPlatziert(consumedInst, inst, pi);   // Marianne: Gift + Negation VOR dem eigenen „On Summon"
       await room.engine.runHooks('onPlay', { _onlyCard: inst, playedCard: inst, cardName, zone: 'support', heroIdx, zoneSlot: actualZoneSlot, _isNormalSummon: true, ..._tribExtra });
       await room.engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx, _isNormalSummon: true, ..._tribExtra });
     }

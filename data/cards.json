@@ -14312,7 +14312,7 @@
     "hp": 350,
     "atk": 40,
     "cost": null,
-    "effect": "You may once per turn place a level 3 or lower Creature from your hand into the free Support Zone of a Hero your opponent controls. You may once per turn choose up to 3 Poisoned Creatures your opponent controls and take permanent control of them. Place them into this Hero's free Support Zones.",
+    "effect": "You may once per turn choose up to 3 Poisoned Creatures your opponent controls and take permanent control of them. Place them into this Hero's free Support Zones. While your opponent controls no Creatures, this Hero may once per turn summon a Creature as an additional Action, but inflict 1 Stack of Poison to it and negate its effects until the end of the game.",
     "archetype": "",
     "setID": "PP MBS1",
     "banned": "Banned",

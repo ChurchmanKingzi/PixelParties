@@ -3066,6 +3066,14 @@ const ZONE_ANIM_SFX = {
     { name: 'revive',       opts: { rate: 1.1, volume: 1.0, delay: 980, category: null, dedupe: 0 } },
     { name: 'heal',         opts: { rate: 1.2, volume: 0.7, delay: 1150, category: null, dedupe: 0 } },
   ],
+  // Marianne: giftige Herzen — Gift-Brodeln, Herzchen-Klingeln im Aufstieg, Blasenplatzen oben.
+  poison_hearts: [
+    { name: 'poison',       opts: { rate: 0.9, volume: 0.8 } },
+    { name: 'heal',         opts: { rate: 0.75, volume: 0.45, delay: 200, category: null, dedupe: 0 } },
+    { name: 'buff',         opts: { rate: 0.7, volume: 0.45, delay: 420, category: null, dedupe: 0 } },
+    { name: 'elem_acid',    opts: { rate: 1.3, volume: 0.35, delay: 640, category: null, dedupe: 0 } },
+    { name: 'heal',         opts: { rate: 0.9, volume: 0.4, delay: 820, category: null, dedupe: 0 } },
+  ],
   // Rick: eingebuddelt — Erde klatscht in Bogen auf den Helden (dumpfe Einschläge im Takt der Brocken), tiefes Grollen, Sog beim Einsinken.
   rick_buried: [
     { name: 'pull_swell',   opts: { rate: 0.55, volume: 0.7, category: null, dedupe: 0 } },

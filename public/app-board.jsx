@@ -19845,6 +19845,52 @@ const ANIM_REGISTRY = {
         ph: Math.random() * 6, hoch: Math.random() * 0.4, gross: Math.random() < 0.35, farbe: [C.rosa, C.hell, C.licht, C.weiss][Math.floor(Math.random() * 4)] })),
     }), { radius: (p) => [Math.max(p.w || 90, 90) * 1.3, Math.max(p.h || 120, 120) * 1.25], z: 10140 });
   })(),
+  // ── Marianne, the Cocky Caretaker (20.12.2026): GIFTIGE HERZEN — PIXELART (Canvas-Szene `ppSzene`, Rasterzelle = Hero-Pixel, Alpha nur als Bayer-Dither).
+  //  `poison_hearts` (1400 ms): vom Boden des Ziels steigen giftgrüne Pixel-Herzen (7×6, dunkler Rand, helle Glanzzelle) im Zickzack auf, dazwischen Gift-Blasen (violett/grün), die oben platzen,
+  //  und Tropfen, die zurückfallen; am Boden brodelt eine Pfütze. Dient beim Übernehmen (am Held, an der Quelle, am Ziel) und beim Beschwören mit Gift (Marianne, Zusatz-Beschwörung).
+  poison_hearts: (() => {
+    const HERZ = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
+    const F = { kern: ppHex('#4ceb70'), glanz: ppHex('#b3f9b8'), rand: ppHex('#29663f'), lila: ppHex('#9544d5'), lila_d: ppHex('#58238c'), pfuetze: ppHex('#2ca058'), tropfen: ppHex('#87cc00') };
+    const ein = (u) => Math.min(1, Math.max(0, u));
+    return ppSzene((g, t, sz, tl) => {
+      const cx = Math.round(sz.cx), cy = Math.round(sz.cy), hw = sz.hw * 2, hh = sz.hh * 2, fuss = cy + Math.round(hh * 0.38);
+      const k = Math.max(2, Math.round(hh / 22));
+      const aus = ein(1 - (t - 1150) / 250);
+      // brodelnde Pfütze am Boden (Dither), Blasen steigen darin
+      { const u = ein(t / 250); g.ellipse(cx, fuss, hw * 0.5 * u, hh * 0.09 * u, F.pfuetze, 0.55 * aus); g.ellipse(cx, fuss, hw * 0.34 * u, hh * 0.05 * u, F.rand, 0.5 * aus); }
+      // Herzen steigen im Zickzack auf
+      tl.herzen.forEach((h) => {
+        const q = (t - h.t0) / h.dur; if (q < 0 || q > 1) return;
+        const x = cx + h.dx + Math.round(Math.sin(q * 7 + h.ph) * hw * 0.07), y = Math.round(fuss - q * hh * (0.55 + h.hoch));
+        const a = (q < 0.12 ? q / 0.12 : q > 0.8 ? 1 - (q - 0.8) / 0.2 : 1) * aus;
+        for (let j = 0; j < 6; j++) for (let i = 0; i < 7; i++) if (HERZ[j][i] === '#') {
+          const rand = i === 0 || j === 0 || i === 6 || j === 5 || HERZ[j][i - 1] !== '#' || HERZ[j][i + 1] !== '#' || (HERZ[j - 1] || [])[i] !== '#' || (HERZ[j + 1] || [])[i] !== '#';
+          const X = x + (i - 3) * h.k, Y = y + (j - 3) * h.k;
+          g.rect(X, Y, h.k, h.k, rand ? F.rand : (i === 1 && j === 1 ? F.glanz : F.kern), a);
+        }
+      });
+      // Gift-Blasen: steigen, wackeln, platzen oben (kurzer heller Ring)
+      tl.blasen.forEach((b) => {
+        const q = (t - b.t0) / b.dur; if (q < 0 || q > 1) return;
+        const x = cx + b.dx + Math.round(Math.sin(q * 9 + b.ph) * 2), y = Math.round(fuss - q * hh * b.hoch);
+        if (q < 0.88) { g.rect(x, y, k * b.gr, k * b.gr, b.farbe, aus); g.rect(x, y, k, k, F.glanz, 0.8 * aus); }
+        else g.band(x + k, y + k, k * 1.6, k * 1.6, 1, F.lila, (1 - (q - 0.88) / 0.12) * aus);
+      });
+      // Tropfen fallen aus den Herzen zurück
+      tl.tropfen.forEach((d) => {
+        const q = (t - d.t0) / d.dur; if (q < 0 || q > 1) return;
+        const x = cx + d.dx, y = Math.round(fuss - hh * d.hoch + q * q * hh * d.hoch);
+        g.rect(x, y, k, k * 2, F.tropfen, aus);
+      });
+    }, 1400, (sz) => {
+      const hw = sz.hw * 2, hh = sz.hh * 2, k = Math.max(2, Math.round(hh / 22));
+      return {
+        herzen: Array.from({ length: 9 }, (_, i) => ({ t0: 60 + i * 95 + Math.random() * 40, dur: 750 + Math.random() * 250, dx: Math.round((Math.random() - 0.5) * hw * 0.9), ph: Math.random() * 6, hoch: Math.random() * 0.35, k: Math.max(1, Math.round(k * (0.6 + Math.random() * 0.4))) })),
+        blasen: Array.from({ length: 16 }, () => ({ t0: 80 + Math.random() * 650, dur: 450 + Math.random() * 350, dx: Math.round((Math.random() - 0.5) * hw * 0.95), ph: Math.random() * 6, hoch: 0.5 + Math.random() * 0.5, gr: Math.random() < 0.4 ? 2 : 1, farbe: Math.random() < 0.5 ? F.lila : F.kern })),
+        tropfen: Array.from({ length: 10 }, () => ({ t0: 350 + Math.random() * 600, dur: 350 + Math.random() * 200, dx: Math.round((Math.random() - 0.5) * hw * 0.8), hoch: 0.25 + Math.random() * 0.3 })),
+      };
+    }, { radius: (p) => [Math.max(p.w || 90, 90) * 1.0, Math.max(p.h || 120, 120) * 1.1], z: 10140 });
+  })(),
   // ── Rick, the Trigger Happy Undertaker (20.12.2026): EINGEBUDDELT und AUSGEBUDDELT — PIXELART (Canvas-Szene `ppSzene`, Zelle = Hero-Pixel, kein Alpha: Bayer-Dither).
   //  • `rick_buried` (1300 ms): am Fuß des Helden öffnet sich ein Loch, eine Schaufel wirft Erdbrocken in hohem Bogen auf den Helden, ein Erdhaufen wächst, Staub steigt auf. Der Held sinkt dazu ein
   //    (der Tod-Effekt des Clients, Server wartet 450 ms) — danach bleibt das Loch als ruhende Leinwand stehen (`PpRickLoch`, app-fx-37.jsx).

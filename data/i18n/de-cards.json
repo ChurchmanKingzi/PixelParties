@@ -4263,7 +4263,7 @@
 },
 "Marianne, the Cocky Caretaker": {
 "name": "Marianne, die freche Tierpflegerin",
-"effect": "Du darfst einmal pro Zug eine Kreatur mit Level 3 oder niedriger aus deiner Hand in die freie Unterstützungszone eines Helden platzieren, den dein Gegner kontrolliert. Du darfst einmal pro Zug bis zu 3 Vergiftete Kreaturen wählen, die dein Gegner kontrolliert, und dauerhaft die Kontrolle über sie übernehmen. Platziere sie in die freien Unterstützungszonen dieses Helden."
+"effect": "Du darfst einmal pro Zug bis zu 3 Vergiftete Kreaturen wählen, die dein Gegner kontrolliert, und dauerhaft die Kontrolle über sie übernehmen. Platziere sie in die freien Unterstützungszonen dieses Helden. Solange dein Gegner keine Kreaturen kontrolliert, darf dieser Held einmal pro Zug als zusätzliche Aktion eine Kreatur beschwören, fügt ihr dabei aber 1 Giftstapel zu und negiert ihre Effekte bis zum Ende des Spiels."
 },
 "Market Crash": {
 "name": "Börsencrash",
