@@ -3057,6 +3057,15 @@ const ZONE_ANIM_SFX = {
     { name: 'heavy_impact', opts: { rate: 0.7, volume: 0.7, delay: 1250, category: null, dedupe: 0 } },
     { name: 'elem_dark',  opts: { rate: 0.5, volume: 0.8, delay: 1500, category: null, dedupe: 0 } },
   ],
+  // Trident Spirit - Hammer Absorbed: Runenkreis (Aufbau), Dreizack und Hammer kreisen (Sog), Verschmelzung (Aufprall) bei ~850 ms, Heilung/Wiederkehr bei 1000 ms.
+  trident_absorbed_ascend: [
+    { name: 'buff',         opts: { rate: 0.8, volume: 0.8, category: null, dedupe: 0 } },
+    { name: 'pull_swell',   opts: { rate: 0.9, volume: 0.9, delay: 150, category: null, dedupe: 0 } },
+    { name: 'pull_crack',   opts: { rate: 1.2, volume: 0.9, delay: 840, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.1, volume: 0.6, delay: 860, category: null, dedupe: 0 } },
+    { name: 'revive',       opts: { rate: 1.1, volume: 1.0, delay: 980, category: null, dedupe: 0 } },
+    { name: 'heal',         opts: { rate: 1.2, volume: 0.7, delay: 1150, category: null, dedupe: 0 } },
+  ],
   // Inverted Centaur: Heil-Funkeln, Kippen (Debuff), dumpfer Einschlag der roten Kreuze.
   inverted_heal: [
     { name: 'heal',         opts: { rate: 1.1, volume: 0.6 } },

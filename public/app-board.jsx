@@ -19773,6 +19773,77 @@ const ANIM_REGISTRY = {
         hoch: Math.random() * 14, gr: Math.random() < 0.4 ? 1 : 0, farbe: [C.mittel, C.hell, C.licht][Math.floor(Math.random() * 3)] })),
     }), { radius: (p) => [Math.max(p.w || 90, 90) * 1.5, Math.max(p.h || 120, 120) * 1.2], z: 10140 });
   })(),
+  // ── Trident Spirit - Hammer Absorbed (18.12.2026): der Aufstieg mit Vollheilung/Wiederkehr — PIXELART (Canvas-Szene `ppSzene`, Zelle = Hero-Pixel, kein Alpha: Bayer-Dither).
+  // Ein rosa Runenkreis dreht sich am Boden; DREIZACK und HAMMER (Pixel-Sprites) kreisen in einer Spirale aufeinander zu und verschmelzen über dem Helden zu einem weißen Blitz (~900 ms);
+  // eine rosa Lichtsäule fährt in den Helden, bei 1000 ms Druckringe + die Heilung/Wiederkehr (Server: cards/effects/trident-spirit-hammer-absorbed.js `HEAL_MS`), Sternfunken steigen auf (1700 ms, `ANIM_MS`).
+  trident_absorbed_ascend: (() => {
+    const DREIZACK = ['#...#...#', '#...#...#', '##..#..##', '.#######.', '...###...', '....#....', '....#....', '....#....', '....#....', '....#....'];
+    const HAMMER = ['.#######.', '#########', '#########', '.#######.', '....#....', '....#....', '....#....', '....#....', '....#....'];
+    const C = { tief: ppHex('#7e41ba'), rosa: ppHex('#fa6bed'), hell: ppHex('#f8b4df'), licht: ppHex('#f1e5fa'), weiss: ppHex('#ffffff') };
+    const sprite = (g, bild, x, y, k, farbe, rand, o) => {
+      for (let j = 0; j < bild.length; j++) for (let i = 0; i < bild[j].length; i++) if (bild[j][i] === '#') {
+        const kante = j === 0 || i === 0 || i === bild[j].length - 1 || bild[j][i - 1] !== '#' || bild[j][i + 1] !== '#' || !bild[j - 1] || bild[j - 1][i] !== '#' || !bild[j + 1] || bild[j + 1][i] !== '#';
+        g.rect(x + (i - 4) * k, y + (j - 4) * k, k, k, kante ? rand : farbe, o);
+      }
+    };
+    const STERN = (g, x, y, k, farbe, o) => { g.rect(x, y - k, k, 3 * k, farbe, o); g.rect(x - k, y, 3 * k, k, farbe, o); };
+    return ppSzene((g, t, sz, tl) => {
+      const cx = Math.round(sz.cx), cy = Math.round(sz.cy), hw = sz.hw * 2, hh = sz.hh * 2, fuss = cy + Math.round(hh * 0.38), kopf = cy - Math.round(hh * 0.62);
+      const ein = (u) => Math.min(1, Math.max(0, u));
+      const aus = ein(1 - (t - 1350) / 350);
+      const k = Math.max(2, Math.round(hh / 22));
+      // Runenkreis am Boden: wächst auf, dreht sich (gestrichelte Bänder)
+      { const u = ein(t / 420), r = hw * 0.9 * (1 - Math.pow(1 - u, 3));
+        g.band(cx, fuss, r, r * 0.34, 1, C.rosa, 0.95 * aus, [3, 3], t / 200);
+        g.band(cx, fuss, r * 0.66, r * 0.66 * 0.34, 1, C.hell, 0.85 * aus, [2, 3], -t / 150);
+        g.ellipse(cx, fuss, r, r * 0.34, C.tief, 0.2 * aus); }
+      // Dreizack und Hammer: Spirale aufeinander zu, Verschmelzung über dem Kopf bei ~900 ms
+      const ziel = { x: cx, y: kopf - Math.round(hh * 0.12) };
+      if (t >= 100 && t < 900) {
+        const u = ein((t - 100) / 800), e = u * u * (3 - 2 * u), r = hw * 0.95 * (1 - e);
+        [[DREIZACK, 0, 1], [HAMMER, Math.PI, -1]].forEach(([bild, a0, richt]) => {
+          const ang = a0 + e * 6.6 * richt;
+          const x = Math.round(ziel.x + Math.cos(ang) * r), y = Math.round(ziel.y - hh * 0.25 * (1 - e) + Math.sin(ang) * r * 0.38);
+          const o = ein((t - 100) / 120);
+          sprite(g, bild, x, y, k, C.rosa, C.licht, o);
+          // Schweif: zwei verblassende Punkte (Dither-Alpha)
+          for (let q = 1; q <= 3; q++) { const a2 = ang - richt * q * 0.22; g.rect(Math.round(ziel.x + Math.cos(a2) * r * (1 + q * 0.06)), Math.round(ziel.y - hh * 0.25 * (1 - e) + Math.sin(a2) * r * 0.38), k, k, C.hell, o * (0.55 - q * 0.14)); }
+        });
+      }
+      // Verschmelzung: weißer Blitz mit Rosa-Rand und Strahlen
+      if (t >= 820 && t < 1100) {
+        const u = (t - 820) / 280, o = u < 0.35 ? u / 0.35 : 1 - (u - 0.35) / 0.65, r = hw * 0.55 * (0.5 + u);
+        g.radial(ziel.x, ziel.y, r, r * 0.9, [[0, [255, 255, 255], 1], [.35, [255, 168, 240], .9], [.7, [160, 48, 154], .5], [1, [12, 12, 20], 0]], o);
+        for (let a = 0; a < 8; a++) { const ang = a * Math.PI / 4, d = r * (0.5 + u); g.rect(ziel.x + Math.cos(ang) * d, ziel.y + Math.sin(ang) * d * 0.8, k * (1 + (a % 2)), k * (1 + (a % 2)), a % 2 ? C.licht : C.weiss, o); }
+      }
+      // Lichtsäule fährt vom Verschmelzungspunkt in den Helden (900–1000), bleibt kurz stehen und zieht sich zusammen
+      if (t >= 880 && t < 1350) {
+        const fahrt = ein((t - 880) / 120), zu = ein((t - 1050) / 300);
+        const unten = ziel.y + (fuss - ziel.y) * fahrt, br = hw * 0.3 * (1 - zu * 0.8);
+        for (let y = ziel.y; y < unten; y += 1) {
+          const w = br * (0.8 + 0.2 * Math.sin(y * 0.4 + t / 70));
+          g.rect(Math.round(cx - w), y, Math.round(w * 2), 1, (y + (t / 40 | 0)) % 4 === 0 ? C.licht : C.rosa, 0.7 * (1 - zu));
+        }
+      }
+      // Heilung/Wiederkehr bei 1000 ms: zwei Druckringe, weißer Kern, Dither-Aura
+      { const u = (t - 1000) / 500; if (u >= 0 && u <= 1) {
+          g.band(cx, cy, 4 + u * hw * 1.1, (4 + u * hw * 1.1) * 0.75, 2, C.hell, 1 - u);
+          g.band(cx, cy, 2 + u * hw * 0.7, (2 + u * hw * 0.7) * 0.75, 1, C.weiss, 1 - u);
+          if (u < 0.4) g.ellipse(cx, cy, hw * 0.4 * (1 - u), hh * 0.38 * (1 - u), C.licht, (1 - u / 0.4) * 0.8);
+        } }
+      if (t > 1000 && t < 1500) g.ellipse(cx, cy, hw * 0.5, hh * 0.55, C.rosa, (0.18 + 0.08 * Math.sin(t / 60)) * aus);
+      // Sternfunken steigen auf (vor allem nach der Heilung)
+      tl.funken.forEach((f) => {
+        const q = (t - f.t0) / f.dur; if (q < 0 || q > 1) return;
+        const x = cx + f.dx + Math.round(Math.sin(q * 6 + f.ph) * 2), y = Math.round(fuss - q * hh * (0.8 + f.hoch));
+        const o = q < 0.15 ? q / 0.15 : 1 - (q - 0.15) / 0.85;
+        if (f.gross) STERN(g, x, y, Math.max(1, k - 1), f.farbe, o); else g.rect(x, y, Math.max(1, k - 1), Math.max(1, k - 1), f.farbe, o);
+      });
+    }, 1700, (sz) => ({
+      funken: Array.from({ length: 24 }, (_, i) => ({ t0: i < 8 ? 300 + Math.random() * 600 : 1000 + Math.random() * 450, dur: 600 + Math.random() * 500, dx: Math.round((Math.random() - 0.5) * sz.hw * 2.2),
+        ph: Math.random() * 6, hoch: Math.random() * 0.4, gross: Math.random() < 0.35, farbe: [C.rosa, C.hell, C.licht, C.weiss][Math.floor(Math.random() * 4)] })),
+    }), { radius: (p) => [Math.max(p.w || 90, 90) * 1.3, Math.max(p.h || 120, 120) * 1.25], z: 10140 });
+  })(),
   // ── Inverted Centaur (18.12.2026): „Heilung wird zu Schaden“ — PIXELART (Canvas-Szene `ppSzene`, Rasterzelle = Hero-Pixel). Drei grüne Heil-Kreuze (7×7 Zellen) steigen aus dem Ziel auf,
   // blinken am Scheitel weiß/rot, kippen ROT und stürzen kopfüber zurück; beim Einschlag Sternfunken, ein Druckring und Splitter. Einschlag bei ~800 ms (die Engine wartet 820 ms, dann fällt der Schaden).
   inverted_heal: (() => {

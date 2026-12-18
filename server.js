@@ -11583,6 +11583,15 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
         }
         await room.engine.advanceToPhase(pi, 4);
       }
+      // ★ Zug-Ende-Reiter eines Kreatur-Effekts (Trident Spirit - Hammer Absorbed: „Ascending … ends your turn" ist Grundmechanik des Aufstiegs, `'baseMechanic'`).
+      // Wie in den anderen Aktivierungswegen (Hero-Effekt, Ability, Spell) NACH der Aufloesung einloesen — innerhalb des Effekts kaeme `advanceToPhase` an der Aufloesungstiefe nicht vorbei.
+      if (gs._spellEndsTurn) {
+        const _grundmechanik = gs._spellEndsTurn === 'baseMechanic';
+        delete gs._spellEndsTurn;
+        if (!gs.result && (gs.currentPhase === 2 || gs.currentPhase === 3 || gs.currentPhase === 4)) {
+          await room.engine.advanceToPhase(pi, 5, _grundmechanik ? { baseMechanic: true } : undefined);
+        }
+      }
     } else {
       delete gs._pendingCardReveal;
       delete gs._pendingPlayLog;

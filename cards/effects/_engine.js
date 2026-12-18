@@ -67732,7 +67732,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     // den gefallenen Helden. Die Karte MUSS in diesem Fall selbst HP
     // setzen (Ascended Bloom: „its current and max HP become 500"),
     // sonst steigt eine Leiche auf und faellt sofort wieder um.
-    if (hero.hp <= 0 && !loadCardEffect(cardName)?.ascendsFromDefeat) {
+    // ★ `opts.ascendDefeated` (Trident Spirit - Hammer Absorbed: „You may Ascend a defeated Hero with this effect, and when you do, it is revived"): der Weg selbst erlaubt
+    // den gefallenen Helden. Er steigt TOT auf (HP bleiben 0, nur max HP wechselt); die Wiederbelebung fuehrt der Aufrufer danach ueber `actionReviveHero` aus.
+    const _totAufsteigend = hero.hp <= 0 && !!opts.ascendDefeated && !loadCardEffect(cardName)?.ascendsFromDefeat;
+    if (hero.hp <= 0 && !loadCardEffect(cardName)?.ascendsFromDefeat && !opts.ascendDefeated) {
       return { success: false };
     }
 
@@ -68003,7 +68006,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _basisMax = _ignoriertSenkung ? Math.max(hero.maxHp || 0, oldBaseMaxHp) : (hero.maxHp || oldBaseMaxHp);
     const newMaxHp = Math.max(1, _basisMax + ascensionDelta);
     // `opts.keepHp` (True Form): die AKTUELLEN HP bleiben unberührt — nur max HP wechselt (aktuelle HP über max HP sind erlaubt).
-    const newHp = _ignoriertSenkung ? newMaxHp : (opts.keepHp ? (hero.hp || 0) : Math.max(1, (hero.hp || 0) + ascensionDelta));
+    const newHp = _totAufsteigend ? 0 : (_ignoriertSenkung ? newMaxHp : (opts.keepHp ? (hero.hp || 0) : Math.max(1, (hero.hp || 0) + ascensionDelta)));
 
     hero.name = cardName;
     hero.hp = newHp;
