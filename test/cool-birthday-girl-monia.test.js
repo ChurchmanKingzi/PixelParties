@@ -150,3 +150,53 @@ test('Cool-Rescuer-Verwechslung ausgeschlossen: der Schutz gilt je Effekt — ei
   await t.e.actionDestroyCard({ name: 'Zwei', owner: 1, controller: 1 }, k, { sourceOwner: 1 });
   assert.equal(t.fragen.length, 2, 'neuer Effekt, neue Frage');
 });
+
+test('Heilung durch den Gegner ist ein „affect": Monia fragt, bei Annahme bleibt die Karte ungeheilt', async () => {
+  const t = neu();
+  const k = t.kreatur(0, 0, 0, 'Spearman'); k.counters.currentHp = 10; k.counters.maxHp = 50;
+  t.gs.players[0].mainDeck = ['Spearman'];
+  await t.e.actionHealCreature({ name: 'Cure', owner: 1, controller: 1 }, k, 30);
+  assert.equal(t.fragen.length, 1, 'Fenster für die Heilung');
+  assert.equal(k.counters.currentHp, 10, 'unbetroffen: nicht geheilt');
+  assert.equal(M.ladungen(t.e, 0), 2);
+  // Ablehnen → die Heilung wirkt
+  const u = neu(); u.antwort.ja = false;
+  const k2 = u.kreatur(0, 0, 0, 'Spearman'); k2.counters.currentHp = 10; k2.counters.maxHp = 50; u.gs.players[0].mainDeck = ['Spearman'];
+  await u.e.actionHealCreature({ name: 'Cure', owner: 1, controller: 1 }, k2, 30);
+  assert.ok(k2.counters.currentHp > 10);
+  // Eigene Heilung: kein Fenster
+  const w = neu(); const k3 = w.kreatur(0, 0, 0, 'Spearman'); k3.counters.currentHp = 10; k3.counters.maxHp = 50; w.gs.players[0].mainDeck = ['Spearman'];
+  await w.e.actionHealCreature({ name: 'Cure', owner: 0, controller: 0 }, k3, 30);
+  assert.equal(w.fragen.length, 0); assert.ok(k3.counters.currentHp > 10);
+});
+
+test('Tempeste Moana: ein als Creature zählendes Equip wird von ALLEN Effekten betroffen — Monia greift bei Heilung, Zerstören, Schaden und Buff', async () => {
+  const cd = require('../data/cards.json');
+  const basis = (cd.cards || cd).find(c => c.name === 'Magic Hammer');
+  const moana = (t, slot) => {
+    const i = t.kreatur(0, 0, slot, 'Magic Hammer');
+    i.counters._cardDataOverride = { ...basis, cardType: 'Artifact/Creature', hp: 50 };
+    i.counters.maxHp = 50; i.counters.currentHp = 20;
+    return i;
+  };
+  // Heilung
+  let t = neu(); let i = moana(t, 0); t.gs.players[0].mainDeck = ['Magic Hammer'];
+  await t.e.actionHealCreature({ name: 'Cure', owner: 1, controller: 1 }, i, 30);
+  assert.equal(t.fragen.length, 1); assert.equal(i.counters.currentHp, 20, 'Equip nicht geheilt');
+  // Zerstören
+  t = neu(); i = moana(t, 0); t.gs.players[0].mainDeck = ['Magic Hammer'];
+  await t.e.actionDestroyCard(Q, i, { sourceOwner: 1 });
+  assert.ok(t.lebt(i), 'Equip nicht zerstört'); assert.equal(t.fragen.length, 1);
+  // Schaden (Stapel)
+  t = neu(); i = moana(t, 0); t.gs.players[0].mainDeck = ['Magic Hammer'];
+  await t.e.processCreatureDamageBatch([eintrag(i, 9999)]);
+  assert.ok(t.lebt(i), 'Equip überlebt den Schaden'); assert.equal(t.fragen.length, 1);
+  // Buff / Marken / HP: Fenster `kreaturBetroffen`
+  t = neu(); i = moana(t, 0); t.gs.players[0].mainDeck = ['Magic Hammer'];
+  const erlaubt = await t.e.kreaturBetroffen(i, 'stats', Q, { sourceOwner: 1 });
+  assert.equal(erlaubt, false, 'Wirkung negiert'); assert.equal(t.fragen.length, 1);
+  // je Karte: zwei Moana-Equips, ein AoE-Fenster je Karte
+  t = neu(); const a = moana(t, 0), b = moana(t, 1); t.gs.players[0].mainDeck = ['Magic Hammer', 'Magic Hammer'];
+  await t.e.processCreatureDamageBatch([eintrag(a, 9999), eintrag(b, 9999)]);
+  assert.equal(t.fragen.length, 2); assert.ok(t.lebt(a) && t.lebt(b)); assert.equal(M.ladungen(t.e, 0), 1);
+});

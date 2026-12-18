@@ -10294,6 +10294,8 @@ class GameEngine {
     };
     // Dieselbe Karte/derselbe Effekt fragt für dieselbe Kreatur und Art in EINER Auflösung nur einmal — das erledigt `runHooks` (Buchführung `gs._kreaturFenster`).
     await this.runHooks(HOOKS.BEFORE_CREATURE_AFFECTED, hookCtx);
+    // Cool Birthday Girl Monia: ein EIGENES Fenster für diese Karte (jede Wirkungsart: Heilung, Marken, HP, Buffs … — auch Tempeste Moanas Equips/Attachments, die als Kreaturen zählen).
+    if (!hookCtx.cancelled && await require('./_monia-geburtstag-shared').fenster(this, inst, owner, name)) hookCtx.cancelled = true;
     const erlaubt = !hookCtx.cancelled;
     if (!erlaubt) this.log('creature_effect_negated', { creature: inst.name, effect: art, by: name || 'effect' });
     return erlaubt;
@@ -12955,6 +12957,8 @@ class GameEngine {
       }
       const hookCtx = { creature: target, effectType: 'heal', source, cancelled: false, _skipReactionCheck: true };
       await this.runHooks(HOOKS.BEFORE_CREATURE_AFFECTED, hookCtx);
+      // Cool Birthday Girl Monia: Heilung durch den Gegner ist ein „affect" (auch bei Tempeste Moanas Equips/Attachments, die als Kreaturen zählen).
+      if (!hookCtx.cancelled && await require('./_monia-geburtstag-shared').fenster(this, target, (source && typeof source === 'object') ? (source.controller ?? source.owner) : undefined, (source && typeof source === 'object' ? source.name : source) || null)) hookCtx.cancelled = true;
       if (hookCtx.cancelled) return;
     }
     // ★ Inverted Centaur (Kreatur): Heilung eines Gegner-Ziels wird zu Schaden (vor dem Anti-Grav-Fenster).
