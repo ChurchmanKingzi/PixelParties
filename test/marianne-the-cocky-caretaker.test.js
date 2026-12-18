@@ -157,23 +157,16 @@ test('Engine-Vertrag: der Server ruft `zusatzPlatziert` vor `onPlay`', () => {
   assert.ok(i > 0 && j > i, 'Reihenfolge');
 });
 
-test('Ab 2 gewählten Kreaturen: automatisch in Wahlreihenfolge von links nach rechts, ohne Zonenwahl', async () => {
+test('Mehrere gewählte Kreaturen: keine Zonenwahl, in Wahlreihenfolge von links nach rechts (zentrale Regel)', async () => {
   const t = neu();
   t.kreatur(0, 0, 1, 'Bomblebee', false);                    // Zone 1 belegt → frei sind 0 und 2
   const a = t.kreatur(1, 0, 0, 'Spearman', true), b = t.kreatur(1, 1, 0, 'Archer', true);
-  let gefragt = 0; t.e.promptGeneric = async (pi, cfg) => { if (cfg.type === 'zonePick') gefragt++; return cfg.zones[cfg.zones.length - 1]; };
+  delete t.e.promptGeneric;                                  // die echte Engine-Abfrage (mit der zentralen Vereinfachung)
+  let gefragt = 0; const echt = t.e.promptGeneric.bind(t.e);
+  t.e.promptGeneric = async (pi, cfg) => { if (cfg.type === 'zonePick') gefragt++; return echt(pi, cfg); };
   t.wahl.ids = (liste) => [b, a].map(i => liste.find(x => x.cardInstance === i).id);   // Reihenfolge der Wahl: Archer, dann Spearman
   assert.equal(await S.onHeroEffect(t.ctx()), true);
-  assert.equal(gefragt, 0, 'keine Zonenwahl');
   assert.equal(b.zoneSlot, 0, 'zuerst gewählt → ganz links');
   assert.equal(a.zoneSlot, 2, 'danach die nächste freie Zone');
   assert.equal(a.heroIdx, 0); assert.equal(b.heroIdx, 0);
-});
-
-test('Genau 1 gewählte Kreatur: die Zonenwahl bleibt', async () => {
-  const t = neu();
-  t.kreatur(1, 0, 0, 'Spearman', true);
-  let gefragt = 0; t.e.promptGeneric = async (pi, cfg) => { if (cfg.type === 'zonePick') { gefragt++; return cfg.zones[1]; } return true; };
-  assert.equal(await S.onHeroEffect(t.ctx()), true);
-  assert.equal(gefragt, 1);
 });

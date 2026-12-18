@@ -41590,35 +41590,24 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
-   * ★ Spielgestalter 20.12.2026: die Wahl zwischen FREIEN Support Zones DESSELBEN Helden entfällt — die linkeste freie gilt (eine geteilte Zone einer gleichnamigen Kreatur, Alice, hat
-   * wie bisher Vorrang: `z.shared`). Gilt nur für Gruppen (Brettseite + Held), deren Zonen ALLE frei sind; liegt irgendwo eine Karte (die Abfrage wählt dann eine KARTE dort: Overcharge,
-   * Rescue Mission …), bleibt die Gruppe unberührt. Bleibt dadurch genau EINE Zone übrig (und es waren vorher mehr), wird nicht mehr gefragt: `{ auto }` ist die Antwort im Format des
-   * Clients. Mehrere Helden zur Wahl bleiben eine echte Wahl. Opt-out: `promptData.zonenWahlBehalten`.
+   * ★ Spielgestalter 20.12.2026: die Wahl zwischen FREIEN Support Zones DESSELBEN Helden entfällt — die linkeste freie gilt. Präzisierungen (selber Tag):
+   *  • Ist eine Wahl ohnehin nötig — mehrere Helden zur Wahl ODER eine geteilte Zone (`z.shared`: Alice, the Transfer Student, mit schon bestehendem Stack der Creature) —, bleibt die Abfrage
+   *    UNVERÄNDERT: dann sind ALLE freien Zonen wählbar (bei Alice samt dem bestehenden Stack), nicht nur die linkeste.
+   *  • Gewählt wird nur dann nicht, wenn ALLE angebotenen Zonen zu EINEM Helden (Brettseite + Held) gehören, alle frei sind und keine geteilt ist.
+   * Liegt irgendwo eine Karte (die Abfrage wählt dann eine KARTE dort: Overcharge, Rescue Mission …), bleibt sie ebenfalls unberührt. Eine Abfrage, die von Anfang an nur EINE Zone anbietet,
+   * bleibt wie sie ist (der Aufrufer entscheidet). `{ auto }` ist die Antwort im Format des Clients. Opt-out: `promptData.zonenWahlBehalten`.
    * @returns {{ promptData: object, auto?: object }}
    */
   _zonenWahlVereinfachen(playerIdx, promptData) {
     const zones = promptData.zones;
     if (promptData.zonenWahlBehalten || !Array.isArray(zones) || zones.length < 2) return { promptData };
-    const gruppen = new Map();
-    for (const z of zones) {
-      const k = `${z.owner ?? playerIdx}|${z.heroIdx}`;
-      if (!gruppen.has(k)) gruppen.set(k, []);
-      gruppen.get(k).push(z);
-    }
-    const behalten = new Set();
-    for (const g of gruppen.values()) {
-      const alleFrei = g.every(z => z.shared || !this.supportSlotBelegt(z.owner ?? playerIdx, z.heroIdx, z.slotIdx));
-      if (!alleFrei || g.length < 2) { g.forEach(z => behalten.add(z)); continue; }
-      const geteilt = g.find(z => z.shared);
-      behalten.add(geteilt || g.reduce((a, b) => (b.slotIdx < a.slotIdx ? b : a)));
-    }
-    if (behalten.size === zones.length) return { promptData };
-    const neu = zones.filter(z => behalten.has(z));
-    if (neu.length === 1) {
-      const z = neu[0];
-      return { promptData, auto: { heroIdx: z.heroIdx, slotIdx: z.slotIdx, ...(z.owner != null ? { owner: z.owner } : {}) } };
-    }
-    return { promptData: { ...promptData, zones: neu } };
+    const z0 = zones[0];
+    const einHeld = zones.every(z => (z.owner ?? playerIdx) === (z0.owner ?? playerIdx) && z.heroIdx === z0.heroIdx);
+    if (!einHeld) return { promptData };                                           // Heldenwahl nötig: alle freien Zonen bleiben wählbar
+    if (zones.some(z => z.shared)) return { promptData };                          // Alice: Stack + alle freien Zonen
+    if (zones.some(z => this.supportSlotBelegt(z.owner ?? playerIdx, z.heroIdx, z.slotIdx))) return { promptData };   // eine KARTE dort wird gewählt
+    const z = zones.reduce((a, b) => (b.slotIdx < a.slotIdx ? b : a));
+    return { promptData, auto: { heroIdx: z.heroIdx, slotIdx: z.slotIdx, ...(z.owner != null ? { owner: z.owner } : {}) } };
   }
 
   async promptGeneric(playerIdx, promptData) {

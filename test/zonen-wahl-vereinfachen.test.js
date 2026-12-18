@@ -23,11 +23,11 @@ test('Ein Held, mehrere freie Zonen: keine Abfrage, die linkeste gilt', () => {
   assert.deepEqual(v.auto, { heroIdx: 0, slotIdx: 0 });
 });
 
-test('Mehrere Helden: je Held nur die linkeste, die Heldenwahl bleibt', () => {
+test('Mehrere Helden zur Wahl: die Abfrage bleibt, ALLE freien Zonen sind wählbar (nicht nur die linkeste)', () => {
   const { e } = neu();
   const v = e._zonenWahlVereinfachen(0, { type: 'zonePick', zones: [z(0, 1), z(0, 2), z(1, 0), z(1, 2)] });
   assert.equal(v.auto, undefined);
-  assert.deepEqual(v.promptData.zones.map(x => `${x.heroIdx}-${x.slotIdx}`), ['0-1', '1-0']);
+  assert.equal(v.promptData.zones.length, 4);
 });
 
 test('Gegnerseite (`owner`) gilt als eigene Gruppe, die Antwort trägt den Besitzer', () => {
@@ -36,11 +36,15 @@ test('Gegnerseite (`owner`) gilt als eigene Gruppe, die Antwort trägt den Besit
   assert.deepEqual(v.auto, { heroIdx: 0, slotIdx: 0, owner: 1 });
 });
 
-test('Geteilte Zone (Alice) hat Vorrang vor der linkesten leeren', () => {
+test('Alice: bestehender Stack (`shared`) → Wahl MUSS bleiben, mit Stack UND allen freien Zonen', async () => {
   const { e, gs } = neu();
   gs.players[0].supportZones[0][2] = ['Gleichnamig'];
-  const v = e._zonenWahlVereinfachen(0, { type: 'zonePick', zones: [z(0, 2, { shared: true }), z(0, 0)] });
-  assert.deepEqual(v.auto, { heroIdx: 0, slotIdx: 2 });
+  const zonen = [z(0, 2, { shared: true }), z(0, 0), z(0, 1)];
+  const v = e._zonenWahlVereinfachen(0, { type: 'zonePick', zones: zonen });
+  assert.equal(v.auto, undefined);
+  assert.equal(v.promptData.zones.length, 3);
+  const w = e._zonenWahlVereinfachen(0, { type: 'zonePick', zones: [z(0, 2, { shared: true }), z(0, 1)] });
+  assert.equal(w.promptData.zones.length, 2, 'auch bei nur einer freien Zone neben dem Stack: echte Wahl');
 });
 
 test('Liegt eine Karte in der Gruppe (Wahl einer KARTE dort): unberührt', () => {
