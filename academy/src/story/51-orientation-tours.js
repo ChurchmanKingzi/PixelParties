@@ -848,7 +848,7 @@ scene("or_s_domes", { steps: [
   N("Along the front of the arena to the white domes, half sunk in the lawn like golf balls, each with a brass number over the door."),
   ARRIVED(), ARRIVE(IX.domes),
   CAM([8, 44]),
-  T("tavita", `"Trial Domes. Four of them; two you can see from here, the others are round the back. Ranked games, exams, practicums. Open from morning to evening. You book a table with the registrar; at midday she sits in here."`),
+  T("tavita", `"Trial Domes. Two of them, the big ones in front: ranked games, exams, practicums. The two round the back are practice halls, upper years, open tables, no booking. Open from morning to evening. You book a table with the registrar; at midday she sits in here."`),
   BACK(),
   N("Tavita holds the door of Dome 1 open with one hand. Eighteen first-years duck under his arm."),
   INSIDE("trial_dome"),

@@ -105,7 +105,7 @@ scene("cp150_d3", {
     { run: (s) => { s.location = "trial_dome"; } },
     AT("12:28"),
     { music: "friends" },
-    N("The Trial Domes: two glass bubbles on a stone terrace, and under the first of them, ten tables with green felt, two chairs at each, and more first-years than chairs, all of whom have discovered that a felt table is very difficult to stand next to."),
+    N("The Trial Domes: two white bubbles on a stone terrace, with the practice halls behind them, and under the first dome, ten tables with green felt, two chairs at each, and more first-years than chairs, all of whom have discovered that a felt table is very difficult to stand next to."),
     { show: "rox" },
     N("Coach Delgado sits on a stool in the middle of the floor with a clipboard on her knee. She does not stand. She does not need to."),
     SAY("rox", "\"Sit.\" They sit. \"Table Practicum. Not theory. Nobody here learns how to play. You learn how to sit at a table like somebody who is meant to be there.\""),
