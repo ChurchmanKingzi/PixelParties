@@ -1,0 +1,22 @@
+{
+  "creature": "Destructive Puppet Shishi",
+  "sheet": "destructive-puppet-shishi.png",
+  "frameWidth": 39,
+  "frameHeight": 45,
+  "frames": 48,
+  "frameMs": 80,
+  "loop": true,
+  "layout": "horizontal",
+  "padTop": 2,
+  "padLeft": 3,
+  "padRight": 3,
+  "padBottom": 2,
+  "faceX": 19.5,
+  "kern": {
+    "x": 3,
+    "y": 13,
+    "w": 33,
+    "h": 29
+  },
+  "anchorX": 19.5
+}
