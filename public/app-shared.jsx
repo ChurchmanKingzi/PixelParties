@@ -10568,10 +10568,10 @@ function TTTokenBox({ token }) {
  * Zweite Karte unter dem Tooltip der ersten (`card._darunterKarte`): der Tooltip der Karte, die zugleich gilt — z. B. Hulijing, the Foxdemon als Held, solange sie eine Kreatur ist
  * („Hero treated as a Creature"). Oben steht die Kreatur (was das Brett zeigt), darunter der volle Tooltip des Helden mit seinen Live-Werten. Die zweite Karte hat keine eigene zweite.
  */
-function TTZweiteKarte({ card, titel }) {
+function TTZweiteKarte({ card, titel, gross }) {
   const color = tooltipTypeColor(card.cardType);
   return (
-    <TTBox color={color} className="tt-zweite">
+    <TTBox color={color} className={'tt-zweite' + (gross ? ' tt-zweite-gross' : '')}>
       {titel && <div className="tt-token-kopf"><span className="tt-token-marke">{titel}</span></div>}
       <div className="tt-zweite-inhalt"><CardTooltipContent card={{ ...card, _darunterKarte: null }} /></div>
     </TTBox>
@@ -10784,7 +10784,7 @@ function CardTooltipContent({ card, children, imageUrl }) {
   return (
     <>
       {/* `_darunterOben` (Dragsparov): die zweite Karte (der angelegte Held) steht OBEN, die Kreatur selbst darunter. */}
-      {card._darunterKarte && card._darunterOben && <TTZweiteKarte card={card._darunterKarte} titel={card._darunterTitel} />}
+      {card._darunterKarte && card._darunterOben && <TTZweiteKarte card={card._darunterKarte} titel={card._darunterTitel} gross />}
       {imgUrl && (
         <div style={{ position: 'relative', width: 'round(down, 100%, var(--pp-k75, 75px))', marginInline: 'auto', flexShrink: 0 }}>
           <TooltipCardImage card={card} src={imgUrl} hp={bildHp} stufe={stufe} lv={bildLv} kost={bildKost} rarity={rar} style={{

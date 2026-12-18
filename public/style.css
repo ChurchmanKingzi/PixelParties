@@ -25967,6 +25967,9 @@ body.pp-dialog-offen .skin-holo:not(.modal-overlay .skin-holo):not(.card-tooltip
 /* Zweite Karte unter dem Tooltip (verwandelte Hulijing: oben die Kreatur, darunter der Held; `TTZweiteKarte`). */
 .tt-zweite { padding: 9px 11px 11px; margin-top: 4px; }
 .tt-zweite-inhalt > div:first-child { width: 62% !important; margin: 0 auto 10px; }
+/* Gleichberechtigte zweite Karte (Dragsparov: der angelegte Held steht OBEN): Kartenbild so groß wie das der Hauptkarte, ganzes Vielfaches von 75 Gerätepixeln. */
+.tt-zweite-gross { padding-inline: 0; }
+.tt-zweite-gross .tt-zweite-inhalt > div:first-child { width: round(down, 100%, var(--pp-k75, 75px)) !important; }
 .tt-callout-titel { font-size: 12px; font-weight: 700; letter-spacing: .5px; margin-bottom: 4px; text-shadow: 1px 1px 0 #000; }
 .tt-textbox { padding: 9px 11px 10px; }
 /* Nummernmarke der Faehigkeitsstufen */
