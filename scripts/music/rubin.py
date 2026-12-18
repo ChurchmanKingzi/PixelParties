@@ -207,19 +207,27 @@ brass_main(b, A_MEL, vel=102); kit.mel('choir', b, A_MEL, vel=62, legato=.97); k
 kit.mel('glock', b, A_MEL, vel=50, octave=1, legato=.6)
 b += 8
 # 7 · Brüllen E (8)
-beat(b, 8, 'half', 1.0); pad(b, E_CH, vel=52)
+beat(b, 8, 'half', 1.12); pad(b, E_CH, vel=62)
+power(b, E_CH, vel=60); timpani(b, E_CH, vel=92, run=False)
+for k in range(8):                                             # statt Absturz: Dichte wächst von Takt zu Takt
+    t = song.bar(b + k)
+    for m in (pn('D3'), pn('A3'), pn('F4')): song.add('choir', t, 3.9, m, hv(46 + 4 * k)); song.add('tremolo', t, 3.9, m + 12, hv(54 + 3 * k))
+    if k >= 2:
+        for j in range(8): song.add('bass', t + j * .5, .42, pn('D2'), hv(70 + 2 * k)); song.add('rockgtr', t + j * .5, .4, pn('D4'), hv(50 + 2 * k))
+    if k >= 4:
+        for q in (0, 1, 2, 3): song.dr(t + q, KICK, 92, .15)
 for k in range(8):
     t = song.bar(b + k)
     r = pn('D2')
-    song.add('tuba', t, 3.9, r, 96); song.add('bass', t, 3.9, r, 96); song.add('organ', t, 3.9, r + 12, 70); song.add('timp', t, 1, r, 100)
+    song.add('tuba', t, 3.9, r, 100); song.add('bass', t, 3.9, r, 100); song.add('organ', t, 3.9, r + 12, 84); song.add('timp', t, 1, r, 100)
     if k in (2, 3):
         for m in (pn('Eb3'), pn('Bb3'), pn('Gb4')): song.add('horn', t, 3.9, m, 80)
     if k % 2 == 0: song.add('bell', t, 3.5, pn('D5'), 60) if 'bell' in song.ch else song.add('glock', t, 3.5, pn('D6'), 50)
 roar(song.bar(b), 3.5, 'D3', 104); roar(song.bar(b + 4), 3.5, 'D3', 100)
 kit.mel('horn', b + 2, [[('Eb5', 2), ('D5', 2)], [('F5', 2), ('Eb5', 2)]], vel=96, legato=1.0)
 kit.mel('horn', b + 6, [[('A5', 2), ('Bb5', 2)], [('C#6', 4)]], vel=98, legato=1.0)
-for k in range(4, 8):
-    for i in range(8): song.dr(song.bar(b + k) + 2 + i * .25 * (1 if k < 7 else .5), SNARE, int(40 + 12 * (k - 4) + 3 * i), .06)
+for k in range(3, 8):
+    for i in range(8): song.dr(song.bar(b + k) + 2 + i * .25 * (1 if k < 7 else .5), SNARE, int(48 + 10 * (k - 3) + 3 * i), .06)
 riser(song.bar(b + 4), 16.0, pn('D4'), vel=48, lo=-12.0, hi=14.0, steps=48)
 kit.roll(b + 7, 0, 4, 54, 120)
 b += 8
