@@ -312,6 +312,8 @@ module.exports = {
       if (ctx.placed) return;   // Biomancy / Saint Nicolas / das Elixir haben die Potion schon übernommen
       const s = eigenerSparrow(ctx);
       if (!s) return;
+      // Boulder in a Bottle liegt selbst als Kreatur auf dem Brett (Reihenfolge der Hooks unbestimmt: `placed` ist evtl. noch nicht gesetzt) — nicht noch einmal beschwören.
+      if (ctx.potionName === 'Boulder in a Bottle' && s.gs._boulderSelbstPlatziert != null) return;
       const { engine, gs, pi, feld, heroIdx, hero } = s;
       const potionName = ctx.potionName;
       const selbstGelegt = ctx.fromHandIndex === -1;

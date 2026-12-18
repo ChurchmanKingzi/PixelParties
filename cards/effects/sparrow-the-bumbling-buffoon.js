@@ -26,6 +26,7 @@ const { loadCardEffect } = require('./_loader');
 const CARD_NAME = 'Sparrow, the Bumbling Buffoon';
 const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
 const ELIXIR = 'Elixir of Immortality';
+const BOULDER = 'Boulder in a Bottle';
 const MAX_JE_ZUG = 2;
 const FLUG_MS = 700;
 const BLASEN_MS = 700;
@@ -84,10 +85,14 @@ module.exports = {
     afterPotionUsed: async (ctx) => {
       // Das Elixir hat sich als Permanent hingelegt (`placed`): nur DAS darf Sparrow noch nehmen (siehe Kopf).
       const elixirAmBrett = ctx.placed && ctx.potionName === ELIXIR;
-      if (ctx.placed && !elixirAmBrett) return;
       const s = eigenerSparrow(ctx);
       if (!s) return;
       const { engine, gs, pi, feld, heroIdx, hero } = s;
+      // Boulder in a Bottle sitzt gerade als Kreatur in einer Support Zone (`_boulderSelbstPlatziert` = Instanz-Id, vom Boulder selbst gesetzt; die Reihenfolge der Hooks ist unbestimmt, `placed`
+      // kann also noch fehlen): Sparrow darf ihn von dort nehmen — er fliegt aus der Zone direkt auf die Ability und gibt sein Dasein als Kreatur auf.
+      const boulder = (ctx.potionName === BOULDER && gs._boulderSelbstPlatziert != null)
+        ? engine.cardInstances.find(c => c.id === gs._boulderSelbstPlatziert && c.zone === 'support' && c.name === BOULDER) : null;
+      if (ctx.placed && !elixirAmBrett && !boulder) return;
       if (ctx.potionOwner !== pi) return;
       if (zaehler(gs, feld, heroIdx).n >= MAX_JE_ZUG) return;
 
@@ -97,6 +102,7 @@ module.exports = {
       // Das Elixir-Permanent des Spielers (letztes „Elixir of Immortality"); ohne es gibt es nichts zu nehmen.
       const elixirPerm = elixirAmBrett ? [...(gs.players[pi]?.permanents || [])].reverse().find(p => p.name === ELIXIR) : null;
       if (elixirAmBrett) { if (!elixirPerm) return; pileOwner = Number.isInteger(elixirPerm.besitzer) ? elixirPerm.besitzer : pi; }
+      if (boulder) pileOwner = boulder.originalOwner ?? pi;   // gehört dem Spieler, auch wenn er beim Gegner liegt
       if (pileOwner == null || !gs.players[pileOwner]) return;
       const potionName = ctx.potionName;
 
@@ -104,7 +110,7 @@ module.exports = {
       if (ziele.length === 0) return;
 
       let imStapel = !!ctx.imStapel || selbstGelegt, selbstGesetzt = false;
-      if (!imStapel && !elixirPerm) {
+      if (!imStapel && !elixirPerm && !boulder) {
         engine.legeInStapel(pileOwner, 'deleted', potionName);
         ctx.setFlag('imStapel', true);
         imStapel = true; selbstGesetzt = true;
@@ -153,6 +159,19 @@ module.exports = {
           ...(wahl._art === 'support' ? { to: 'support' } : { to: 'ability' }), toHeroIdx: heroIdx, toSlotIdx: wahl._slot,   // Ziel nie die Hand
         });
         entferneElixir(engine, pi, elixirPerm);
+      } else if (boulder) {
+        // Der Fels fliegt aus SEINER Zone direkt auf die Ability (nie über den Gelöscht-Stapel) und räumt dort sein Kreaturen-Dasein: Zone leeren, Platzhalter der blockierten Zonen freigeben, Instanz weg.
+        const bps = gs.players[boulder.owner];
+        engine._broadcastEvent('play_pile_transfer', {
+          owner: boulder.owner, toOwner: feld, cardName: potionName, from: 'support', fromHeroIdx: boulder.heroIdx, fromSlotIdx: boulder.zoneSlot,
+          ...(wahl._art === 'support' ? { to: 'support' } : { to: 'ability' }), toHeroIdx: heroIdx, toSlotIdx: wahl._slot,
+        });
+        engine.zoneEntnehmen(bps, boulder.heroIdx, boulder.zoneSlot, potionName);
+        await engine.runHooks('onCardLeaveZone', {
+          _onlyCard: boulder, card: boulder, leavingCard: boulder, fromZone: 'support', fromHeroIdx: boulder.heroIdx, fromZoneSlot: boulder.zoneSlot, fromOwner: boulder.owner,
+          toZone: wahl._art === 'support' ? 'support' : 'ability', _isMove: true, _skipReactionCheck: true,
+        });
+        engine.cardInstances = engine.cardInstances.filter(c => c.id !== boulder.id);
       } else {
         if (!selbstGelegt) {
           engine.takeFromPileSync(pileOwner, 'deleted', potionName, { last: true, _verwahrungFreigabe: true, source: CARD_NAME });

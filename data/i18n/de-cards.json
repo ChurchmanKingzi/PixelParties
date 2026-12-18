@@ -3161,6 +3161,10 @@
 "name": "Göttliche Gabe des Lichts",
 "effect": "Du kannst nur 1 \"Göttliche Gabe\"-Karte pro Spiel aktivieren.\nPlatziere diese Karte offen vor dir. Solange diese Karte im Spiel bleibt, darf der Kontrolleur eines Unterstützungsmagie-Zaubers, der die LP eines oder mehrerer Ziele nicht heilt, das erste Mal in jedem Zug, wenn ein Held einen solchen Zauber verwendet, ein beliebiges Ziel auf dem Spielfeld wählen und es um 100 LP heilen. Dies zählt als zusätzliche Aktion."
 },
+"Divine Gift of Nature": {
+"name": "Göttliche Gabe der Natur",
+"effect": "Du kannst nur 1 \"Göttliche Gabe\"-Karte pro Spiel aktivieren.\nPlatziere diese Karte offen vor dir. Solange diese Karte im Spiel bleibt, werden die aktuellen und maximalen LP jeder beschworenen Kreatur um 50 erhöht. Dies zählt als zusätzliche Aktion."
+},
 "Divine Gift of Time": {
 "name": "Göttliche Gabe der Zeit",
 "effect": "Du kannst nur 1 \"Göttliche Gabe\"-Karte pro Spiel aktivieren.\nSpiele diese Karte sofort, wenn 1 oder mehr Karten von irgendwo auf deinen Ablagestapel gelegt werden. Füge diese Karten stattdessen deiner Hand hinzu."
