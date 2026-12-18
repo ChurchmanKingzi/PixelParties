@@ -14,8 +14,8 @@ y 9–18; rechte Hand x 15–17, y 14–17; Hose/Schuhe y 19–22 (Unterkante = 
 
 Ablauf (48 Frames à 80 ms = 3,8 s; Frame 0 = Original) — sie steht mit erhobener Bratpfanne da:
 * Pfanne: im 12er-Takt wippt sie Pfanne samt Hand kurz 1 px hoch (dreimal je Loop), einmal je Loop holt sie 2 px aus und die
-  Bratstückchen hüpfen dabei 1 px in der Pfanne hoch (frei gewordene Stellen: graues Pfanneninneres); die Hand bleibt auch an
-  ihrer Ruhelage gezeichnet, damit der Arm nie abreißt.
+  Bratstückchen hüpfen dabei 1 px in der Pfanne hoch (frei gewordene Stellen: graues Pfanneninneres); die Hand wird an jeder
+  Stufe bis zum Hub gezeichnet (samt ihrer rechten Kontur), so wächst der Arm mit: innen Haut, außen Kontur, kein Loch.
   Die Pfanne liegt HINTER dem Haar und ist vervollständigt (`VOLL`): ihr rechter Teil ist im Original vom Haar verdeckt; der rechte
   Rand ist der gespiegelte linke (Spiegelachse = Stiel, x 3), das verdeckte Innere graues Pfanneninneres. Hebt sie die Pfanne,
   rückt so die ganze Pfanne hinter dem Haar hervor statt einer Lücke.
@@ -48,7 +48,8 @@ ESSEN_VOLL = ESSEN.copy()
 ESSEN_VOLL[4, 4] = True                                       # das Bratstück ist 3 px breit: (4, 4) liegt in Ruhe unter dem Haar
 PFANNE = _op & (((_yy == 1) & (_xx <= 5)) | ((_yy >= 2) & (_yy <= 6) & (_xx <= 3)) | ESSEN | ((_yy == 2) & (_xx == 4))
                 | ((_yy >= 7) & (_yy <= 8) & (_xx >= 2) & (_xx <= 4)))
-HAND = _op & (((_yy >= 9) & (_yy <= 10) & (_xx >= 2) & (_xx <= 4)) | ((_yy == 11) & (_xx >= 2) & (_xx <= 3)))
+HAND = _op & (((_yy >= 9) & (_yy <= 10) & (_xx >= 2) & (_xx <= 4)) | ((_yy == 11) & (_xx >= 2) & (_xx <= 3))
+              | ((_yy == 10) & (_xx == 5)))                   # samt rechter Kontur (5, 10): wandert beim Heben mit
 WERKZEUG = PFANNE | HAND
 ACHSE = 3                                                     # Spiegelachse der Pfanne (Stiel)
 
@@ -117,9 +118,8 @@ def frame(i):
     L.einsetzen(f, a, PL, PT)                                 # … davor die Figur …
     hand = werkzeug.copy()
     hand[~HAND] = 0
-    if dy:
-        L.einsetzen(f, hand, PL, PT)                          # … die Hand an ihrer Stelle (der Arm reißt nie ab) …
-    L.einsetzen(f, hand, PL, PT + dy)                         # … und mit der Pfanne angehoben
+    for d in range(0, dy - 1, -1):                            # … die Hand an jeder Stufe bis zum Hub: der Arm wächst mit (Haut
+        L.einsetzen(f, hand, PL, PT + d)                      #    innen, Kontur außen), statt Löcher oder Konturreste zu lassen
     if atmen(i):
         f = TX.streck_zeile(f, PT + ATEM_ZEILE, 1)
     return f
