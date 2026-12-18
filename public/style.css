@@ -2928,9 +2928,14 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
 /* Beim Betreten setzt sich das Brett (Massstab, Mitte, Phasenleiste): ohne
    diese Regel tweenten Elemente mit `transition: all` sichtbar auf ihr
    endgueltiges Mass. `data-pp-neu` steht nur die ersten 700 ms (GameBoard). */
+/* Dasselbe bei jedem neuen Brett-Massstab (`data-pp-mass`, setzt `updateScale` in app-board.jsx fuer ~100 ms; Al 18.12.2026: Chat ein-/
+   ausklappen): Groessen springen sofort auf das neue Mass, statt 200 ms zu tweenen. */
 .game-layout[data-pp-neu] *,
 .game-layout[data-pp-neu] *::before,
-.game-layout[data-pp-neu] *::after {
+.game-layout[data-pp-neu] *::after,
+.game-layout[data-pp-mass] *,
+.game-layout[data-pp-mass] *::before,
+.game-layout[data-pp-mass] *::after {
   transition: none !important;
 }
 .game-hand {
@@ -6598,7 +6603,10 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   background: rgba(255,255,255,.03);
   border: 1px solid rgba(255,255,255,.08);
   white-space: nowrap;
-  transition: all .2s;
+  /* NUR Farben (18.12.2026, Al: „Der Background squasht beim Ein- und Ausklappen immer noch"): `all` liess auch Schriftgroesse und Polster
+     mitlaufen — jeder neue Brett-Massstab (Chat klappen, Fenster ziehen) wurde so zur 200-ms-Animation, und die Pixel-Pipeline hielt die
+     Schrift dabei auf 0 px: die Phasennamen verschwanden, die Leiste schrumpfte auf leere Kaestchen. Groessen folgen dem Massstab sofort. */
+  transition: color .2s, background-color .2s, border-color .2s, box-shadow .2s;
   /* Beschriftung mittig im Kaestchen (sie klebte links, sobald das Kaestchen breiter war als der Text). */
   display: flex;
   align-items: center;
@@ -17945,12 +17953,8 @@ body[data-rotate-gate] .pp-bg-particles * { animation: none !important; }
    zentriert. Ausgeklappt (324px) bleibt es wie bisher; die Overlay-Varianten
    (Telefon quer) nehmen die Lasche aus dem Fluss und setzen den Rand zurueck. */
 .game-board.chat-eingeklappt > .board-center { margin-left: 28px; }
-/* ★ 10.10.: der Tooltip deckt immer die AUSGEKLAPPTE Chat-Spalte; bei eingeklapptem Chat wuerden Zonen darunter liegen. Das Feld
-   verzichtet auf diese Strecke (`--tt-reserve`, gemessen von GameBoard) — der schmalere Kasten scrollt frueher horizontal. Telefone haben
-   einen Overlay-Tooltip und behalten die volle Breite. */
-@media (min-width: 901px) and (min-height: 561px) {
-  .game-board > .board-center { margin-right: var(--tt-reserve, 0px); }
-}
+/* ★ 18.12.2026: die Sperre des Bereichs unter dem Tooltip (10.10., `margin-right: var(--tt-reserve)`) ist aufgehoben — bei eingeklapptem Chat
+   reicht das Feld bis an die Lasche, der Mittelheld steht exakt ueber der Mitte der Handreihen (Al). */
 .sidebar-toggle-btn {
   background: none;
   border: none;
