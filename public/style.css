@@ -17945,12 +17945,8 @@ body[data-rotate-gate] .pp-bg-particles * { animation: none !important; }
    zentriert. Ausgeklappt (324px) bleibt es wie bisher; die Overlay-Varianten
    (Telefon quer) nehmen die Lasche aus dem Fluss und setzen den Rand zurueck. */
 .game-board.chat-eingeklappt > .board-center { margin-left: 28px; }
-/* ★ 10.10.: der Tooltip deckt immer die AUSGEKLAPPTE Chat-Spalte; bei eingeklapptem Chat wuerden Zonen darunter liegen. Das Feld
-   verzichtet auf diese Strecke (`--tt-reserve`, gemessen von GameBoard) — der schmalere Kasten scrollt frueher horizontal. Telefone haben
-   einen Overlay-Tooltip und behalten die volle Breite. */
-@media (min-width: 901px) and (min-height: 561px) {
-  .game-board > .board-center { margin-right: var(--tt-reserve, 0px); }
-}
+/* ★ 18.12.2026: die Sperre des Bereichs unter dem Tooltip (10.10., `margin-right: var(--tt-reserve)`) ist aufgehoben — bei eingeklapptem Chat
+   reicht das Feld bis an die Lasche, der Mittelheld steht exakt ueber der Mitte der Handreihen (Al). */
 .sidebar-toggle-btn {
   background: none;
   border: none;

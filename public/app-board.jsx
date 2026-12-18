@@ -40613,20 +40613,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // exakt das alte Ergebnis (`innerWidth - r.left`).
       const abstandRechts = Math.max(0, window.innerWidth - r.right);
       root.style.setProperty('--tt-col-w', (abstandRechts + breite) + 'px');
-      // ★ 10.10. (Als Vorgabe: „den Bereich direkt unter dem Tooltip fuer das Board sperren und stattdessen den — jetzt
-      // schmaleren — Board-Container frueher horizontal scrollbar machen"): der Tooltip deckt immer die AUSGEKLAPPTE Spalte; bei
-      // eingeklapptem Chat reicht das Feld aber bis kurz vor die 28-px-Lasche und damit ~290 px unter ihn. Diese Strecke wird dem
-      // Feld weggenommen (`--tt-reserve` → `margin-right`, style.css): ein schmalerer Container, der frueher scrollt, statt Zonen
-      // unter dem Tooltip. Gemessen wird der NATUERLICHE rechte Rand (aktueller Rand + schon abgezogene Reserve), damit die
-      // Rechnung stabil bleibt. Nur im Desktop-Layout (Telefone haben einen Overlay-Tooltip).
-      const brett = document.querySelector('.game-board > .board-center');
-      const aktuell = parseFloat(root.style.getPropertyValue('--tt-reserve')) || 0;
-      let reserve = 0;
-      if (brett && window.matchMedia && window.matchMedia('(min-width: 901px) and (min-height: 561px)').matches) {
-        const natuerlich = brett.getBoundingClientRect().right + aktuell;
-        reserve = Math.max(0, Math.round(natuerlich - (window.innerWidth - (abstandRechts + breite))));
-      }
-      if (Math.abs(reserve - aktuell) > 0.5) root.style.setProperty('--tt-reserve', reserve + 'px');
+      // ★ 18.12.2026 (Al: „Solange das Chat-Interface minimiert ist und nach rechts viel Platz besteht, sollte das Schlachtfeld etwas weiter
+      // rechts (und gerne auch etwas breiter) sein — die mittleren Hero-Zonen sollten EXAKT mit den mittleren Handkarten aligned sein."):
+      // die Sperre des Bereichs unter dem Tooltip (10.10., `--tt-reserve` → `margin-right` des Brettkastens) entfaellt. Der Kasten reicht
+      // bei eingeklapptem Chat wieder bis an die Lasche; der Tooltip liegt beim Hovern ueber dem Feld wie ueber allem anderen.
+      if (root.style.getPropertyValue('--tt-reserve')) root.style.removeProperty('--tt-reserve');
     };
     apply();
     const col = document.querySelector('.chat-log-column');
@@ -56773,11 +56764,14 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         // zentrierte Inhalt in die Tooltip-Spalte, wandert das Brett um den Ueberstand nach LINKS — hoechstens so weit, wie
         // links noch Luft ist (der Inhalt bleibt im Feld). Die Haende (`.game-layout`) bleiben mittig unter dem Mittelhelden;
         // nur das Brett (`board-center`) rueckt. Passt alles, aendert sich nichts.
+        // ★ 18.12.2026 (Al: „die mittleren Hero-Zonen sollten EXAKT mit den mittleren Handkarten aligned sein"): die rechte Grenze ist
+        // nicht mehr die Tooltip-Spalte, sondern der rechte Rand des Brettkastens. Der Mittelheld steht damit immer auf der Fenstermitte
+        // (= Mitte der Handreihen); nach links rueckt das Brett nur noch, wenn sein Inhalt sonst am Kastenrand abgeschnitten wuerde
+        // (Flying Islands auf schmalem Fenster, ausgeklappter Chat).
         let delta = zentriert;
-        const ttBreite = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tt-col-w')) || 0;
-        const grenzeR = window.innerWidth - ttBreite - 10;
+        const grenzeR = rect.right - 6;
         const grenzeL = rect.left + 6;
-        if (ttBreite > 0) {
+        {
           const m = zonenRand();
           if (m) {
             const ueber = (m.r + zentriert) - grenzeR;
@@ -56790,7 +56784,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           if (layout) layout.style.setProperty('--center-offset', (cur + zentriert).toFixed(1) + 'px');
           // Die Brettebene projiziert nicht 1:1 (Naehe vergroessert): eine Nachmessung gleicht den Rest aus, sodass der
           // rechte Rand wirklich vor der Tooltip-Spalte endet (eine Stufe genuegt; die Differenz ist klein).
-          if (delta !== zentriert && ttBreite > 0) {
+          if (delta !== zentriert) {
             const m2 = zonenRand();
             if (m2 && m2.r > grenzeR + 1 && m2.l > grenzeL + 1) {
               const extra = Math.min(m2.r - grenzeR, m2.l - grenzeL);
