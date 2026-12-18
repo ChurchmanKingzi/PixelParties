@@ -61495,6 +61495,22 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     if (slipperySelected == null) return;
                     respondToPrompt({ instId: slipperySelected, destHeroIdx: i, destSlot: z, destOwner: pi });
                     setSlipperySelected(null);
+                  } : isZonePickTarget ? () => {
+                    // Zonenwahl (z. B. Infinitely Reproducing Slime, der sich selbst beschwört): der Klick IST die Wahl — auch auf einen
+                    // Alice-Stapel. Stand frueher hinter dem Stapel-Zweig; dann oeffnete der Klick nur die Ansicht und es liess sich nichts beschwören.
+                    respondToPrompt({ owner: pi, heroIdx: i, slotIdx: z });
+                  } : isProviderZone ? () => {
+                    // Zusatz-Beschwörung ueber einen Anbieter: ebenfalls VOR dem Stapel-Zweig, sonst oeffnete ein Anbieter im Alice-Stapel nur die Ansicht.
+                    const provider = pendingAdditionalPlay.providers.find(p => p.heroIdx === i && p.zoneSlot === z);
+                    if (provider) {
+                      socket.emit('play_creature', {
+                        roomId: gameState.roomId, cardName: pendingAdditionalPlay.cardName,
+                        handIndex: pendingAdditionalPlay.handIndex, heroIdx: pendingAdditionalPlay.heroIdx,
+                        zoneSlot: pendingAdditionalPlay.zoneSlot, additionalActionProvider: provider.cardId,
+                      });
+                      setPendingAdditionalPlay(null);
+                      socket.emit('pending_placement_clear', { roomId: gameState.roomId });
+                    }
                   } : (isTargeting && _kopienZiele.length > 0 && (isValidEquipTarget || isSelectedEquipTarget)) ? () => {
                     if (window.playSFX) window.playSFX('ui_click');
                     setStapelZielWahl({ owner: pi, heroIdx: i, slotIdx: z, title: _kopienZiele[0]?.cardName || 'Shared Zone' });
@@ -61525,18 +61541,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     // Skill Test: eine Kreatur ohne aktiven Effekt anklicken = benutzt (ergraut), der Zug geht weiter
                     if (window.playSFX) window.playSFX('ui_click');
                     socket.emit('st_creature_skip', { roomId: gameState.roomId, heroIdx: i, zoneSlot: z });
-                  } : isProviderZone ? () => {
-                    const provider = pendingAdditionalPlay.providers.find(p => p.heroIdx === i && p.zoneSlot === z);
-                    if (provider) {
-                      socket.emit('play_creature', {
-                        roomId: gameState.roomId, cardName: pendingAdditionalPlay.cardName,
-                        handIndex: pendingAdditionalPlay.handIndex, heroIdx: pendingAdditionalPlay.heroIdx,
-                        zoneSlot: pendingAdditionalPlay.zoneSlot, additionalActionProvider: provider.cardId,
-                      });
-                      setPendingAdditionalPlay(null);
-                      socket.emit('pending_placement_clear', { roomId: gameState.roomId });
-                    }
-                  } : isZonePickTarget ? () => respondToPrompt({ owner: pi, heroIdx: i, slotIdx: z }) : isValidEquipTarget ? () => equipTargetIds.forEach(id => togglePotionTarget(id)) : undefined}
+                  } : isValidEquipTarget ? () => equipTargetIds.forEach(id => togglePotionTarget(id)) : undefined}
                   style={zsMerge('support', {
                     ...((isCsppEmptySlot || isSummonPickZone || isValidEquipTarget || isZonePickTarget || isProviderZone || isCreatureActivatable || isEquipActivatable || isSkatesCreature || isSkatesDest || isSlipperyCreature || isSlipperyDest || isChainPickCreatureValid || stCanSkipWith || (stackHere && stackHere.length >= 2 && stackHere[0]?.isEquip)) ? { cursor: 'pointer' } : undefined),
                     ...(isStolen && stolenColor ? { '--charmed-color': stolenColor } : undefined),
