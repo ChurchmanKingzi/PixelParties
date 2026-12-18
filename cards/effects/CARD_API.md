@@ -28361,3 +28361,11 @@ Creature (Normal, **Lv0** — vorher Lv1, 30 HP): „Any damage the correspondin
 * **Bild/Ton:** Zonen-Animation `trident_absorbed_ascend` (app-board.jsx, Pixelart: Dreizack und Hammer verschmelzen über dem Helden, Lichtsäule, Heilung bei `HEAL_MS` = 1000 ms), Klänge in `ZONE_ANIM_SFX`.
 * **CPU:** `cpuMeta.shouldActivateNow` nur in Main Phase 2 (der Aufstieg beendet den Zug).
 * **Test:** `test/trident-spirit-hammer-absorbed.test.js`.
+
+## ★ Dragsparov, the King of Dragons (Creature, Lv0, 50 HP, Archetypen Chess + Dream Landers)
+
+* **Skript:** `cards/effects/dragsparov-the-king-of-dragons.js` — Dream Lander (`attachableHeroes: [Kasperov [B], Kasperov [W]]`). Modus A (nichts angelegt): Kasperov aus Hand/Deck unter die Kreatur (`actionAttachHeroToCreature`; bei beiden Varianten Galerie-Wahl), +200 HP (`onAttachHero`), verbraucht die Einmal-Sperre der Kreatur nicht (`_skipCreatureEffectHopt`).
+* **Geerbter Effekt:** [B] aktiv — Modus B ruft `kasperov-the-king-of-kings-b.js › wirke(ctx)` (derselbe Code wie der Held); [W] passiv — Hook `onCreatureDeath` ruft `kasperov-the-king-of-kings-w.js › leihAusloeser(ctx, anzeigeName)` (ohne „Held muss leben", Creatures sind zonenunabhängig). Beide Kasperov-Skripte exportieren dafür die Funktionen.
+* **„Never more than once per turn":** die Sperre gehört dem EFFEKT, nicht der Kreatur — Schlüssel `engine.heroHoptKey('Kasperov … [B]', pi)` (= Server-Sperre des echten Helden) bzw. `kasperov-w:<pi>`. Mehrere Dragsparov und der echte Kasperov mit demselben Effekt teilen sich einen Auslöser pro Zug.
+* **Zweiter Archetyp:** neues optionales Kartenfeld `archetype2` (hier `"Chess"`; `archetype` bleibt `"Dream Landers"`). Neue Archetyp-Abfragen im Skript: `hasArchetype(cd, name)` aus `_hooks.js` (prüft beide Felder). Client: Deckbuilder-/Puzzle-/Kampagnen-Filter und Archetyp-Liste nehmen beide Werte, der Tooltip zeigt zwei Chips, SEO-Seiten führen die Karte unter beiden Archetypen.
+* **Test:** `test/dragsparov.test.js`.

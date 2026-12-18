@@ -82,6 +82,8 @@ function buildCatalog(cards, { hasEffect, imageNames } = {}) {
     byType.get(t).push(e);
     const a = String(e.card.archetype || '').trim();
     if (a) { if (!byArchetype.has(a)) byArchetype.set(a, []); byArchetype.get(a).push(e); }
+    const a2 = String(e.card.archetype2 || '').trim();
+    if (a2 && a2 !== a) { if (!byArchetype.has(a2)) byArchetype.set(a2, []); byArchetype.get(a2).push(e); }
   });
   return { entries, bySlug, slugOf, byType, byArchetype };
 }
@@ -217,7 +219,7 @@ function cardFacts(c) {
   add('Gold cost', c.costLabel || c.cost);
   add('Spell school', [c.spellSchool1, c.spellSchool2].filter(Boolean).join(', '));
   add('Starting Abilities', [c.startingAbility1, c.startingAbility2].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(', '));
-  add('Archetype', c.archetype);
+  add('Archetype', [c.archetype, c.archetype2].filter(Boolean).join(', '));
   add('Set', c.setID);
   add('Copies per deck', c.maxCopies);
   if (c.banned) add('Status', String(c.banned));

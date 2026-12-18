@@ -809,7 +809,7 @@ function PuzzleCreator() {
     if (f.effect) result = result.filter(c => window.effektTextPasst(c, f.effect));   // jedes Wort, beliebige Reihenfolge
     if (f.cardType) result = result.filter(c => c.cardType === f.cardType);
     if (f.subtype) result = result.filter(c => c.subtype === f.subtype);
-    if (f.archetype) result = result.filter(c => c.archetype === f.archetype);
+    if (f.archetype) result = result.filter(c => c.archetype === f.archetype || c.archetype2 === f.archetype);
     // v1443: beide Wahlen zusammen, Zone egal, doppelt gewaehlt = doppelt noetig.
     if (f.sa1 || f.sa2) result = result.filter(c => matchesStartingAbilities(c, f.sa1, f.sa2));
     if (f.ss1) result = result.filter(c => c.spellSchool1 === f.ss1 || c.spellSchool2 === f.ss1);

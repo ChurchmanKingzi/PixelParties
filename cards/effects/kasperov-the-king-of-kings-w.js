@@ -35,16 +35,26 @@ module.exports = {
   },
 
   hooks: {
-    onCreatureDeath: async (ctx) => {
+    onCreatureDeath: (ctx) => ausloeser(ctx),
+  },
+
+  // ★ Dragsparov, the King of Dragons traegt diesen Effekt als Kreatur (kein Held, der leben muss): derselbe Ausloeser samt geteilter Einmal-Sperre.
+  leihAusloeser: (ctx, anzeige) => ausloeser(ctx, { ohneHeld: true, anzeige }),
+};
+
+async function ausloeser(ctx, opt = {}) {
+      const NAME = opt.anzeige || CARD_NAME;
       const engine = ctx._engine;
       const gs = engine.gs;
       const pi = ctx.cardController ?? ctx.cardOwner;
       const hi = ctx.cardHeroIdx;
       // Styx 28.9.: Kasperov selbst auf der Brettseite `feld`.
       const feld = ctx.cardHeroOwner ?? pi;
-      const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[hi];
-      if (!hero?.name || hero.hp <= 0) return;
-      if (engine._isHeroEffectSilenced?.(feld, hi)) return;
+      if (!opt.ohneHeld) {
+        const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[hi];
+        if (!hero?.name || hero.hp <= 0) return;
+        if (engine._isHeroEffectSilenced?.(feld, hi)) return;
+      }
       const death = ctx.creature;
       if (!death || !anyName(death, (n) => isOfKingsName(n))) return;
       if ((death.controller ?? death.owner) !== pi) return;
@@ -57,25 +67,25 @@ module.exports = {
       if (zones.length === 0) return;
 
       const yes = await engine.promptGeneric(pi, {
-        type: 'confirm', title: CARD_NAME,
+        type: 'confirm', title: NAME,
         message: `${death.name} was defeated. Summon a "Pawn of Kings" from your hand or deck with any Hero as an additional Action?`,
-        showCard: CARD_NAME, showCardLeft: death.name,
+        showCard: NAME, showCardLeft: death.name,
         confirmLabel: '♚ Summon!', cancelLabel: 'No', cancellable: true,
       });
       if (!yes) return;
-      await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source: death });
+      await engine.showTriggeredEffect(NAME, { playerIdx: pi, source: death });
 
       const pick = await pickFromHandOrDeck(engine, pi, entries, {
-        title: CARD_NAME, auto: true, cancellable: false,
+        title: NAME, auto: true, cancellable: false,
         description: 'Choose which "Pawn of Kings" to summon.', confirmLabel: '♟ Summon!',
       });
       if (!pick) return;
       const zone = await pickZone(engine, pi, summonZonesFor(engine, pi, engine._getCardDB()[pick.name], { alsAktion: true }),
-        CARD_NAME, `Summon ${pick.name} with which Hero?`);
+        NAME, `Summon ${pick.name} with which Hero?`);
       if (!zone) return;   // Abbruch der Zonenwahl: Einmal-Stempel noch nicht verbraucht
       if (!gs.hoptUsed) gs.hoptUsed = {};
       gs.hoptUsed[key(pi, hi)] = gs.turn;   // Stempel erst hinter der letzten abbrechbaren Stelle
-      const inst = await summonFromHandOrDeck(engine, pi, pick, zone.heroIdx, zone.slotIdx, CARD_NAME, {}, { alsZusatzaktion: true });
+      const inst = await summonFromHandOrDeck(engine, pi, pick, zone.heroIdx, zone.slotIdx, NAME, {}, { alsZusatzaktion: true });
       engine.log('kasperov_w_summon', { player: gs.players[pi]?.username, summoned: pick.name, from: pick.source, ok: !!inst });
       if (inst) {
         await engine.runHooks('onAnyActionResolved', {
@@ -84,6 +94,4 @@ module.exports = {
         });
       }
       engine.sync();
-    },
-  },
-};
+}

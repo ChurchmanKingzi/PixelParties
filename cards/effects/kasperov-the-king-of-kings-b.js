@@ -42,7 +42,13 @@ module.exports = {
     return collectHandAndDeck(engine, pi, isOfKingsCreatureData).length > 0;
   },
 
-  onHeroEffect: async (ctx) => {
+  onHeroEffect: (ctx) => wirke(ctx),
+
+  // ★ Dragsparov, the King of Dragons („gains the effect of the Hero card it is equipped with") ruft denselben Effekt ueber seine eigene Kontext-Struktur.
+  wirke: (ctx) => wirke(ctx),
+};
+
+async function wirke(ctx) {
     const engine = ctx._engine;
     const gs = engine.gs;
     const pi = ctx.cardOwner;
@@ -88,5 +94,4 @@ module.exports = {
     if (!inst) await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'place_refused' });   // v1360
     engine.log('kasperov_place', { player: ps.username, sacrificed: zone.name, placed: pick.name, from: pick.source, ok: !!inst });
     engine.sync();
-  },
-};
+}

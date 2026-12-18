@@ -595,6 +595,14 @@ const BUFF_EFFECTS = {
  * @param {string} type - Type to check for (e.g. 'Creature', 'Token', 'Artifact')
  * @returns {boolean}
  */
+/**
+ * Gehoert die Karte zu diesem Archetyp? Neben `archetype` zaehlt das optionale ZWEITE Feld `archetype2` (Dragsparov, the King of Dragons: Chess + Dream Landers).
+ * Neue Archetyp-Abfragen gehen hierueber statt ueber `cd.archetype === '…'`.
+ */
+function hasArchetype(cd, name) {
+  return !!cd && (cd.archetype === name || cd.archetype2 === name);
+}
+
 function hasCardType(cd, type) {
   if (!cd?.cardType) return false;
   if (cd.cardType === type) return true; // Fast path for single-type cards
@@ -1289,7 +1297,7 @@ module.exports = {
   heroAbilityLevel, heroFightingLevel, scaledByLevel,
   STATUS_EFFECTS, getNegativeStatuses, getCleansableStatuses,
   getParalysisStatuses, getTargetingBlockingStatuses, getStatusDamageSourceNames, BUFF_EFFECTS,
-  hasCardType, hasSpellSchool, SPELL_SCHOOL_ABILITIES, spellSchoolAbilitiesOn, isArtifactCreature, isPileCreature, hasNumericCreatureLevel, isCreatureNegated,
+  hasArchetype, hasCardType, hasSpellSchool, SPELL_SCHOOL_ABILITIES, spellSchoolAbilitiesOn, isArtifactCreature, isPileCreature, hasNumericCreatureLevel, isCreatureNegated,
   heroCanBeEquipped,
   kontrollRechteVon,
   KONTROLL_RECHTE,

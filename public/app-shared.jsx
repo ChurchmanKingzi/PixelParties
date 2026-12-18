@@ -6377,6 +6377,7 @@ async function loadCardDB() {
       if (c.startingAbility2) saSet.add(c.startingAbility2);
     }
     if (c.archetype) arSet.add(c.archetype);
+    if (c.archetype2) arSet.add(c.archetype2);   // zweiter Archetyp (Dragsparov: Chess + Dream Landers)
   });
   window.CARD_TYPES.length = 0; window.CARD_TYPES.push(...[...typesSet].sort());
   window.SUBTYPES.length = 0; window.SUBTYPES.push(...[...subSet].sort());
@@ -10359,6 +10360,7 @@ function TTHeader({ card, name, level, levelBonus, basis, baseChips }) {
         <TTChip color={color}>{window.ppT(card.cardType)}</TTChip>
         {card.subtype && <TTChip>{window.ppT(card.subtype)}</TTChip>}
         {card.archetype && <TTChip>{window.ppT(card.archetype)}</TTChip>}
+        {card.archetype2 && <TTChip>{window.ppT(card.archetype2)}</TTChip>}
         {level != null && <TTChip color={levelBonus > 0 ? '#d6b3f9' : undefined}>{basis ? 'Base Lv ' : 'Lv '}{level}{levelBonus > 0 ? ` (+${levelBonus})` : ''}</TTChip>}
         {schools.map(sc => <TTChip key={sc} color={TT_SCHOOL_COLORS[sc]}>{window.ppT(sc)}</TTChip>)}
         {(baseChips || []).map(b => <TTChip key={b.label} color={b.color}>{b.label} {b.value}</TTChip>)}
