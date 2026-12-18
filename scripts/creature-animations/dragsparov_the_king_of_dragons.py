@@ -9,15 +9,15 @@ MotiveRussia.xcf.
 Aufruf:   python3 dragsparov_the_king_of_dragons.py [--preview <ordner>]
 Ausgabe:  ../../data/creature-animations/dragsparov-the-king-of-dragons.png + .json
 
-Was ist was (x/y im 27×34-Sprite): Narrenkappe y 0–11 (rot, links gelb/orange, rechts grün/blau); Gesicht mit hellblauen Augen (10,11)
-und (15,11); Körper links weiß, rechts grau bis zur Standlinie y 33; Narrenzepter rechts (x ≥ 22, ab y 8): Puppenkopf, brauner Stab bis
+Was ist was (x/y im 27×34-Sprite): Narrenkappe y 0–11 (rot, links gelb/orange, rechts grün/blau); Gesicht mit Augen (10, 11–12)
+und (15, 11–12), je hellblau über weiß; Körper links weiß, rechts grau bis zur Standlinie y 33; Narrenzepter rechts (x ≥ 22, ab y 8): Puppenkopf, brauner Stab bis
 zum Boden.
 
 Ablauf (48 Frames à 80 ms = 3,8 s; Frame 0 = Original):
 * Narrenkappe wackelt: die oberen Kappenzeilen (y 0–6) schaukeln 1 px hin und her, als bimmelten die Schellen (zweimal je Loop).
 * Zepter wiegt sich: der Stab neigt sich, oben bis 1 px, am Boden fest (Zeilenversatz, wächst nach oben), gegen die Kappe versetzt.
 * Atmen: zweimal je Loop hebt sich der Oberkörper 1 px (texturierte Bauchzeile y 23), die Standlinie bleibt.
-* Blinzeln (Frames 30–32): die hellblauen Augen werden zu dunklen Strichen.
+* Blinzeln (Frames 30–32): die Augen (hellblau über weiß, je 1×2 px) schließen sich ganz — beide Pixel werden dunkel.
 """
 import math
 import sys
@@ -34,7 +34,7 @@ sh, sw = spr.shape[:2]
 PL, PR, PT, PB = 4, 4, 4, 2
 H, W = sh + PT + PB, sw + PL + PR
 
-AUGEN = [(10, 11), (15, 11)]
+AUGEN = [(10, 11), (10, 12), (15, 11), (15, 12)]          # je Auge 1×2: hellblau über weiß — beim Blinzeln ganz zu
 _yy, _xx = np.mgrid[0:sh, 0:sw]
 _op = spr[..., 3] > 0
 KAPPE = _op & (_yy <= 6)
