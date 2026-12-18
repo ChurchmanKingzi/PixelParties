@@ -77,6 +77,9 @@ function candidateHosts(gs, pi, engine, opts = {}) {
     // Karten/Effekte ist (Charme Lv3, Golden Apple, Sixth Circle), ist kein Wirt — `opts.ausserImmun` (Siege).
     if (opts.ausserImmun && !opts.sides && typeof engine?.heroImmunGegenEigene === 'function' && engine.heroImmunGegenEigene(side, hi, pi)) return;
     if (opts.heroFilter && !opts.heroFilter(h, hi, side, engine)) return;
+    // ★ 18.12.2026 (Tri Ad/Tri Fecta: „Cards cannot be placed into this Hero's Support Zones"): eine gesperrte Spalte ist kein Wirt — weder im Picker noch in der
+    // Drop-Hervorhebung (`attachmentHostsFor`) noch in `spellPlayCondition` (Karte grau, wenn nur gesperrte Spalten bleiben, z. B. „attach to the user" bei Tri Ad).
+    if (engine?.isSupportZoneLocked?.(side, hi, { cardName: opts.cardName, source: opts.cardName, via: 'attach' })) return;
     for (const si of freeSlots(ps, hi)) out.push({ side, heroIdx: hi, slotIdx: si });
   };
   for (const side of sides) {
@@ -338,6 +341,11 @@ async function placeAttachment(ctx, CARD_NAME, host, opts = {}) {
   // schrieb seinen Status am Riegel vorbei. Wie bei Anti Magic/Resistance: `null` → keine Karte am Helden, der Zauber geht in die Ablage.
   if (!opts.skipEffectImmunity && engine.hasEffectImmunity(host.owner, host.heroIdx, CARD_NAME)) {
     engine.log('attach_blocked', { card: CARD_NAME, target: hero.name, reason: 'effect_immunity' });
+    return null;
+  }
+  // 18.12.2026: Notriegel fuer Wege ohne Wirtswahl — gesperrte Support Zones (Tri Ad/Tri Fecta) nehmen kein Anhaengsel an.
+  if (engine.isSupportZoneLocked?.(host.owner, host.heroIdx, { cardName: CARD_NAME, source: CARD_NAME, via: 'attach' })) {
+    engine.log('attach_blocked', { card: CARD_NAME, target: hero.name, reason: 'support_zones_locked' });
     return null;
   }
   if (!hps.supportZones[host.heroIdx]) hps.supportZones[host.heroIdx] = [[], [], []];
