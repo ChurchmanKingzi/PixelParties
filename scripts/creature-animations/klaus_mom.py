@@ -16,6 +16,9 @@ Ablauf (48 Frames à 80 ms = 3,8 s; Frame 0 = Original) — sie steht mit erhobe
 * Pfanne: im 12er-Takt wippt sie Pfanne samt Hand kurz 1 px hoch (dreimal je Loop), einmal je Loop holt sie 2 px aus und die
   Bratstückchen hüpfen dabei 1 px in der Pfanne hoch (frei gewordene Stellen: graues Pfanneninneres); die Hand bleibt auch an
   ihrer Ruhelage gezeichnet, damit der Arm nie abreißt.
+  Die Pfanne liegt HINTER dem Haar und ist vervollständigt (`VOLL`): ihr rechter Teil ist im Original vom Haar verdeckt; der rechte
+  Rand ist der gespiegelte linke (Spiegelachse = Stiel, x 3), das verdeckte Innere graues Pfanneninneres. Hebt sie die Pfanne,
+  rückt so die ganze Pfanne hinter dem Haar hervor statt einer Lücke.
 * Kopf: zweimal je Loop neigt sie den Kopf (obere Haarzeilen 1 px zur Seite).
 * Atmen: zweimal je Loop hebt sich der Oberkörper samt Pfanne 1 px (eine rote Oberteil-Zeile wird texturiert eingefügt).
 * Die Fußsohlen (Unterkante) sind der Ankerpunkt und bewegen sich nie.
@@ -45,6 +48,29 @@ PFANNE = _op & (((_yy == 1) & (_xx <= 5)) | ((_yy >= 2) & (_yy <= 6) & (_xx <= 3
                 | ((_yy >= 7) & (_yy <= 8) & (_xx >= 2) & (_xx <= 4)))
 HAND = _op & (((_yy >= 9) & (_yy <= 10) & (_xx >= 2) & (_xx <= 4)) | ((_yy == 11) & (_xx >= 2) & (_xx <= 3)))
 WERKZEUG = PFANNE | HAND
+ACHSE = 3                                                     # Spiegelachse der Pfanne (Stiel)
+
+
+def _volle_pfanne():
+    """Die ganze Pfanne (x 0–6, y 1–8): sichtbare Pixel aus dem Original, rechts der gespiegelte linke Rand, innen grau."""
+    v = np.zeros_like(spr)
+    v[PFANNE] = spr[PFANNE]
+    for y in range(1, 7):
+        for x in range(0, ACHSE):
+            xm = 2 * ACHSE - x
+            if spr[y, x, 3] and not PFANNE[y, xm]:
+                v[y, xm] = spr[y, x]                          # Rand gespiegelt
+    for y in range(2, 6):
+        for x in range(1, 2 * ACHSE):
+            if not PFANNE[y, x]:
+                v[y, x] = (*INNEN, 255)                       # verdecktes Inneres
+    # In Ruhelage muss alles Ergänzte vom Haar verdeckt sein (Frame 0 = Original)
+    neu = (v[..., 3] > 0) & ~PFANNE
+    assert _op[neu].all(), 'ergänzte Pfanne ragt in Ruhelage unter dem Haar hervor'
+    return v
+
+
+VOLL = _volle_pfanne()
 KOPF = _op & ~WERKZEUG & (_yy <= 3) & (_xx >= 5)             # obere Haarzeilen (Scheitel)
 ATEM_ZEILE = 16                                               # ganz rote Oberteil-Zeile unter der Haarspitze
 
@@ -76,18 +102,21 @@ def frame(i):
     if k:
         scheitel, a = L.trenne(a, KOPF)
         a = L.zusammen(sh, sw, [(a, 0, 0), (scheitel, k, 0)])
-    f = L.platz(a, H, W, PL, PT)
     dy = pfanne(i)
-    if dy:
-        hand = werkzeug.copy()
-        hand[~HAND] = 0
-        L.einsetzen(f, hand, PL, PT)                          # der Arm bleibt dran: die Hand an ihrer Stelle …
+    pf = VOLL.copy()
     if dy <= -2:                                              # weit ausgeholt: die Bratstückchen hüpfen in der Pfanne
-        essen = werkzeug.copy()
+        essen = pf.copy()
         essen[~ESSEN] = 0
-        werkzeug[ESSEN] = (*INNEN, 255)
-        L.einsetzen(werkzeug, essen, 0, -1)
-    L.einsetzen(f, werkzeug, PL, PT + dy)                     # … und Pfanne samt Hand darüber, angehoben
+        pf[ESSEN] = (*INNEN, 255)
+        L.einsetzen(pf, essen, 0, -1)
+    f = L.leer(H, W)
+    L.einsetzen(f, pf, PL, PT + dy)                           # die ganze Pfanne hinter dem Haar …
+    L.einsetzen(f, a, PL, PT)                                 # … davor die Figur …
+    hand = werkzeug.copy()
+    hand[~HAND] = 0
+    if dy:
+        L.einsetzen(f, hand, PL, PT)                          # … die Hand an ihrer Stelle (der Arm reißt nie ab) …
+    L.einsetzen(f, hand, PL, PT + dy)                         # … und mit der Pfanne angehoben
     if atmen(i):
         f = TX.streck_zeile(f, PT + ATEM_ZEILE, 1)
     return f
