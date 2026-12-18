@@ -374,5 +374,21 @@
   "ruby",
   "amber",
   "sample-Structure Deck End of the World"
+ ],
+ "48_cinder_brood.png": [
+  "Cinder Brood",
+  "ornate",
+  "bronze",
+  "ruby",
+  "amber",
+  "planned:rubin"
+ ],
+ "49_salt_squall.png": [
+  "Salt Squall",
+  "double",
+  "stone",
+  "ruby",
+  null,
+  "planned:echo"
  ]
 }
