@@ -28343,3 +28343,9 @@ Creature (Normal, **Lv0** — vorher Lv1, 30 HP): „Any damage the correspondin
 * **CPU:** wählt unter sichtbaren Karten die wertvollste (`cpuResponse` für `blindHandPick` mit Titel der Karte), sonst zufällig.
 * **Test:** `test/the-master-s-spy.test.js`.
 
+## ★ Undead Guardian Angel (Creature, Lv2, 150 HP)
+
+* **Skript:** `cards/effects/undead-guardian-angel.js` — Hook `onHeroKO` (mit `bypassDeadHeroFilter`). Nur die von Necromancy beschworene Instanz (`counters._summonedByNecromancy`) trägt das **Bonus-Leben**: stirbt der zugehörige Held (Spalte der Kreatur) im Beisein dieser lebenden, nicht stillgelegten Kreatur, wird er voll geheilt (HP 1, dann `actionHealHero` auf max HP; Overheal Shock/Inverted Centaur wandeln sie in Schaden um) und der Effekt ist verbraucht (`counters._ugaVerbraucht`, vor der Heilung gesetzt: keine Schleife). Verlässt die Kreatur das Brett, ist das Bonus-Leben weg (es hängt an der Kreatur, nicht am Helden). Bild: `play_guardian_angel` + `holy_revival`.
+* **Nicht von Necromancy negiert:** `bypassNecromancyNegation: true` (Vertrag von `necromancy.js`). Andere Negation, Frost oder Betäubung legen den Effekt still; er bleibt dann liegen.
+* **Test:** `test/undead-guardian-angel.test.js`.
+
