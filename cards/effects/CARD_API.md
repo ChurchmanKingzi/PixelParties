@@ -28406,3 +28406,8 @@ Creature (Normal, **Lv0** — vorher Lv1, 30 HP): „Any damage the correspondin
 * **Bild/Klang:** `poison_hearts` (1400 ms, Pixelart `ppSzene`: giftgrüne 7×6-Herzen, Gift-Blasen, Tropfen, brodelnde Pfütze) an Marianne, Quelle und Ziel der Übernahme sowie an der vergifteten Kreatur; Klänge in `ZONE_ANIM_SFX`.
 * **CPU:** wählt beim Zielfenster alle wählbaren Ziele bis zum Limit. **Test:** `test/marianne-the-cocky-caretaker.test.js`.
 
+## ★ REGEL: Keine Wahl zwischen freien Support Zones desselben Helden (Spielgestalter 20.12.2026)
+* Die genaue Support Zone, in die eine Creature bei einem Helden kommt, hat keine Auswirkung. `engine.promptGeneric` vereinfacht deshalb JEDE `zonePick`-Abfrage zentral (`_zonenWahlVereinfachen`): je Gruppe (Brettseite + Held), deren Zonen ALLE frei sind, bleibt nur die linkeste (eine geteilte Zone, `z.shared` — Alice —, hat Vorrang). Bleibt dadurch genau eine Zone übrig (und es waren vorher mehr), kommt gar keine Abfrage — die Antwort ist `{ heroIdx, slotIdx[, owner] }`. Mehrere Helden zur Wahl bleiben eine echte Wahl.
+* Liegt in der Gruppe irgendwo eine Karte (die Abfrage wählt dann eine KARTE dort: Overcharge, Rescue Mission, Secret Spell Book …), bleibt sie unberührt. Eine Abfrage, die von Anfang an nur EINE Zone anbietet, bleibt wie sie ist (Aufrufer entscheidet). Opt-out: `zonenWahlBehalten: true`. Neue Platzier-Karten brauchen also keine eigene Zonenwahl-Logik für „welche Zone dieses Helden" — `zonePick` mit allen freien Zonen genügt, oder gleich die linkeste nehmen.
+* **Test:** `test/zonen-wahl-vereinfachen.test.js`.
+

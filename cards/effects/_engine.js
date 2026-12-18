@@ -41589,12 +41589,51 @@ this._deathWatch = (this._deathWatchStack || []).length
     return { ...promptData, showCardLeft: promptData.title };
   }
 
+  /**
+   * ★ Spielgestalter 20.12.2026: die Wahl zwischen FREIEN Support Zones DESSELBEN Helden entfällt — die linkeste freie gilt (eine geteilte Zone einer gleichnamigen Kreatur, Alice, hat
+   * wie bisher Vorrang: `z.shared`). Gilt nur für Gruppen (Brettseite + Held), deren Zonen ALLE frei sind; liegt irgendwo eine Karte (die Abfrage wählt dann eine KARTE dort: Overcharge,
+   * Rescue Mission …), bleibt die Gruppe unberührt. Bleibt dadurch genau EINE Zone übrig (und es waren vorher mehr), wird nicht mehr gefragt: `{ auto }` ist die Antwort im Format des
+   * Clients. Mehrere Helden zur Wahl bleiben eine echte Wahl. Opt-out: `promptData.zonenWahlBehalten`.
+   * @returns {{ promptData: object, auto?: object }}
+   */
+  _zonenWahlVereinfachen(playerIdx, promptData) {
+    const zones = promptData.zones;
+    if (promptData.zonenWahlBehalten || !Array.isArray(zones) || zones.length < 2) return { promptData };
+    const gruppen = new Map();
+    for (const z of zones) {
+      const k = `${z.owner ?? playerIdx}|${z.heroIdx}`;
+      if (!gruppen.has(k)) gruppen.set(k, []);
+      gruppen.get(k).push(z);
+    }
+    const behalten = new Set();
+    for (const g of gruppen.values()) {
+      const alleFrei = g.every(z => z.shared || !this.supportSlotBelegt(z.owner ?? playerIdx, z.heroIdx, z.slotIdx));
+      if (!alleFrei || g.length < 2) { g.forEach(z => behalten.add(z)); continue; }
+      const geteilt = g.find(z => z.shared);
+      behalten.add(geteilt || g.reduce((a, b) => (b.slotIdx < a.slotIdx ? b : a)));
+    }
+    if (behalten.size === zones.length) return { promptData };
+    const neu = zones.filter(z => behalten.has(z));
+    if (neu.length === 1) {
+      const z = neu[0];
+      return { promptData, auto: { heroIdx: z.heroIdx, slotIdx: z.slotIdx, ...(z.owner != null ? { owner: z.owner } : {}) } };
+    }
+    return { promptData: { ...promptData, zones: neu } };
+  }
+
   async promptGeneric(playerIdx, promptData) {
     // Stillgelegte Engine (Puzzle-Reset): keine Abfragen mehr an
     // den Client — der sitzt inzwischen in einem anderen Spiel.
     // Sofort mit "abgebrochen" zurueck, damit die alte Kette schnell
     // auslaeuft statt auf eine Antwort zu warten, die nie kommt.
     if (this._aborted) return null;
+    // ★ Spielgestalter 20.12.2026 („In welcher exakten Support Zone eine Creature bei einem Hero platziert wird, hat keinerlei Auswirkungen. Jede Auswahl, bei der man eine freie Support Zone
+    // bei demselben Hero wählen müsste, soll weg — die linkest-mögliche freie wird gewählt"): ZENTRAL für jede `zonePick`-Abfrage. Siehe `_zonenWahlVereinfachen`.
+    if (promptData?.type === 'zonePick') {
+      const v = this._zonenWahlVereinfachen(playerIdx, promptData);
+      if (v.auto) return v.auto;
+      promptData = v.promptData;
+    }
     this._beobachtePrompt(playerIdx, promptData);   // Atta: jedes Zeigen gesuchter Karten ist ein Aufdecken
 
     // ★ v1404 (Al 25.9.): Jede Surprise-Aktivierungsfrage zeigt das Bild
