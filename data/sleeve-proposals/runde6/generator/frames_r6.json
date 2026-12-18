@@ -357,7 +357,7 @@
   "gothic",
   "ruby",
   "amethyst",
-  "planned:chaos-diamond"
+  "sample-Structure Deck Spellbound Chaos"
  ],
  "46_fluffy_bulwark.png": [
   "Fluffy Bulwark",
@@ -381,7 +381,7 @@
   "bronze",
   "ruby",
   "amber",
-  "planned:rubin"
+  "sample-Structure Deck The Hatchery"
  ],
  "49_salt_squall.png": [
   "Salt Squall",
@@ -389,6 +389,6 @@
   "stone",
   "ruby",
   null,
-  "planned:echo"
+  "sample-Structure Deck Salty Wastes"
  ]
 }
