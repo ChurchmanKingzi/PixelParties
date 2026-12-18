@@ -12058,7 +12058,7 @@
     "cardType": "Creature",
     "subtype": "Normal",
     "level": 1,
-    "hp": 80,
+    "hp": 100,
     "atk": null,
     "cost": null,
     "effect": "While you control this Creature, any healing your opponent's targets would receive is applied as damage instead.",

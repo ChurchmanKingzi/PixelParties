@@ -6070,5 +6070,6 @@
 "Cyclson": {
 "id": "Cyclson",
 "kind": "a"
-}
+},
+  "Inverted Centaur": {"id": "InvertedCentaur","kind": "a"}
 }

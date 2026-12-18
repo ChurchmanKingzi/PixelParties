@@ -28311,3 +28311,12 @@ Creature (Normal, **Lv0** — vorher Lv1, 30 HP): „Any damage the correspondin
 * **Start jedes gegnerischen Zugs:** `onTurnStart` (nur Zug des Gegners, ruht bei Negation): der Gegner wählt per optionPicker „150 Schaden" (eigenes Ziel per `promptEffectTarget` mit `damage`) oder „Cyclson besiegen". Das Besiegen ist ein **eigener Creature-Effekt** von Cyclson (`actionDestroyCard` mit `fireCreatureDeath`), löst also seinen Todes-Effekt aus.
 * **CPU:** `cpuResponse` wägt Verlust (Lebenspunkte des billigsten eigenen Ziels bzw. Todesstrafe: Held 1000, Kreatur 60) gegen die Explosion ab.
 * **Test:** `test/cyclson.test.js`.
+
+## ★ Inverted Centaur (Creature, Lv1, 100 HP)
+
+* **Skript:** `cards/effects/inverted-centaur.js` — reine Brett-Karte ohne Hooks. Vertrag `invertsOpponentHealing: true` (Loader-Flag in `_loader.js`), gelesen von `engine.healInverterFuer(zielKontrolleur)`: liefert den ersten wirksamen (aufgedeckten, nicht negierten/ruhenden) Centaur eines Gegners des Ziel-Kontrolleurs.
+* **Umkehr:** `_healUmgekehrtDurchZentaur` in `_actionHealHeroImpl` und `actionHealCreature`, NACH allen Heil-Sperren und VOR dem Anti-Grav-Fenster. Die Heilung entfällt, derselbe Betrag wird als Schaden (`other`, Quelle = Heiler) verursacht, auch bei vollen HP. Mehrere Centaurs: eine Umkehr je Heilung. Eigene Ziele/Verbündete bleiben unberührt.
+* **Bild:** Zonen-Animation `inverted_heal` (app-board.jsx, Pixelart): grüne Kreuze steigen auf, blinken, kippen rot, schlagen ein; die Engine wartet 820 ms (Einschlag), dann fällt der Schaden. Sound in `ZONE_ANIM_SFX`.
+* **CPU:** `heroHealReversed` und das Heil-Gate in `_cpu.js` kennen die Umkehr (kein Heilen eigener Ziele unter gegnerischem Centaur; Gegnerziele werden Heilziele, wenn die CPU den Centaur hat). Eigene Ziele mit `healReversed` (Overheal Shock) sind jetzt ebenfalls keine Heilziele mehr.
+* **Test:** `test/inverted-centaur.test.js`.
+
