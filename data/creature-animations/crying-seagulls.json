@@ -1,0 +1,21 @@
+{
+  "creature": "Crying Seagulls",
+  "sheet": "crying-seagulls.png",
+  "frameWidth": 71,
+  "frameHeight": 47,
+  "frames": 48,
+  "frameMs": 80,
+  "loop": true,
+  "layout": "horizontal",
+  "padTop": 2,
+  "padLeft": 4,
+  "padRight": 6,
+  "padBottom": 3,
+  "faceX": 35.5,
+  "kern": {
+    "x": 7,
+    "y": 5,
+    "w": 57,
+    "h": 38
+  }
+}
