@@ -10,8 +10,9 @@
 //     (`engine.blindHandWahl`, die Wahl-Oberfläche des Hand-Klauens: die Gegnerhand verdeckt), danach wählt der Gegner blind eine Karte aus der Hand des Kontrolleurs. Keiner sieht die Wahl des anderen.
 //     Sind Handkarten SICHTBAR (aufgedeckt: Looming Threat, Luna Kiai, Crystals, Arcane Eyes …), erscheinen sie in der Gegnerhand offen und können gezielt gewählt werden. „Random" im Kartentext
 //     heißt nur: ohne Sicht auf die Karten.
-//  3. TAUSCH: beide gewählten Karten wechseln gleichzeitig die Hand (Flug in beide Richtungen, dazu dunkle Partikel). Die Karten behalten ihren Ursprungsbesitzer (wie beim Klauen: Ablage/Deck
-//     gehen dorthin zurück). Ein Tausch ist KEIN Klauen: keine „card taken from opponent"-Hooks (Lilly …).
+//  3. TAUSCH (`engine.actionTradeHandCards`): 0,1 s nach der Wahl des zweiten Spielers werden BEIDE gewählten Karten für beide Spieler markiert (450 ms), dann verlassen beide gleichzeitig ihre Hand
+//     (die übrigen Handkarten rücken sofort nach) und fliegen von ihrem Platz zu ihrem neuen Platz am Ende der Zielhand; dazu dunkle Partikel. Die Karten behalten ihren Ursprungsbesitzer (wie beim
+//     Klauen: Ablage/Deck gehen dorthin zurück). Ein Tausch ist KEIN Klauen: keine „card taken from opponent"-Hooks (Lilly …).
 //  • Sperren: ist EINER der beiden Spieler von der Gegnerhand ausgesperrt (Slow, Spreading Rumor, At the Source of the Light), kann keine Karte zur Hand hinzufügen (Hand-Sperre) oder gilt der
 //    Erste-Runden-Schutz, entfällt der ganze Tausch (nie nur eine Richtung). Reaktionsfenster („Ambush the Scout" auf das Zugreifen der Hand) öffnen je Richtung VOR den Wahlen; negiert eines, entfällt der Tausch.
 //  • Mehrere Spione tauschen je Zugbeginn mehrfach. Die Kreatur ruht, solange sie negiert/eingefroren/betäubt ist.
@@ -21,8 +22,9 @@
 const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');
 
 const CARD_NAME = "The Master's Spy";
-const HIGHLIGHT_MS = 450;     // Dauer der Markierung der gewählten Karten, bevor sie fliegen (wie bei mehreren geklauten Karten)
-const VERSATZ_MS = 120;       // zweite Flugrichtung minimal versetzt (zwei getrennte Zustände je Landung)
+const NACH_WAHL_MS = 100;     // Pause zwischen der Wahl des zweiten Spielers und dem Tausch (Spielgestalter 19.12.2026)
+const HALTE_MS = 450;         // beide gewählten Karten sind für beide Spieler markiert, bevor sie fliegen
+const FLUG_MS = 800;          // Flug von der alten zur neuen Handposition (deckt sich mit `play_spy_flight` im Client)
 const FX_MS = 2000;           // Länge der dunklen Partikel (deckt sich mit `spy_trade_dark` im Client)
 
 /** Grober Kartenwert für die CPU-Wahl unter sichtbaren Karten. */
@@ -90,12 +92,9 @@ module.exports = {
       if (!a?.indices?.length || !b?.indices?.length) { engine.log('spy_trade_cancelled', {}); return; }
 
       engine.log('spy_trade', { player: ps.username, opponent: os.username, taken: os.hand[a.indices[0]], given: ps.hand[b.indices[0]] });
-      engine._broadcastEvent('play_spy_trade', { players: [pi, oi], highlightMs: HIGHLIGHT_MS, duration: FX_MS });
-      const opts = { count: 1, sourceName: CARD_NAME, highlightMs: HIGHLIGHT_MS, ohneReaktionsfenster: true, ohneKlauHook: true };
-      await Promise.all([
-        engine.actionStealFromHand(pi, { ...opts, preselectedIndices: [a.indices[0]] }),
-        (async () => { await engine._delay(VERSATZ_MS); return engine.actionStealFromHand(oi, { ...opts, preselectedIndices: [b.indices[0]] }); })(),
-      ]);
+      // Dunkle Partikel von der zweiten Wahl an (`highlightMs`: bis zum Abflug der Karten); der Tausch selbst: 0,1 s nach der zweiten Wahl, beide Karten für beide Spieler markiert, dann der Flug.
+      engine._broadcastEvent('play_spy_trade', { players: [pi, oi], highlightMs: NACH_WAHL_MS + HALTE_MS, duration: FX_MS });
+      await engine.actionTradeHandCards(pi, a.indices[0], oi, b.indices[0], { nachWahlMs: NACH_WAHL_MS, halteMs: HALTE_MS, flugMs: FLUG_MS, sourceName: CARD_NAME });
       await engine._delay(300);
       engine.sync();
     },

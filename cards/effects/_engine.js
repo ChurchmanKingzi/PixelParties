@@ -34321,6 +34321,71 @@ this._deathWatch = (this._deathWatchStack || []).length
     return indices.length ? { indices } : { cancelled: true };
   }
 
+  /**
+   * ★ The Master's Spy: TAUSCH zweier Handkarten. `pa` nimmt die Karte `idxB` aus der Hand von `pb`, `pb` die Karte `idxA` aus der Hand von `pa` — gleichzeitig, kein Klauen (keine „card taken
+   * from opponent"-Hooks; Reaktionsfenster und Sperren prüft der Aufrufer VOR den Wahlen).
+   * Ablauf (alle Zeiten in `opts`): `nachWahlMs` (Standard 100) Pause nach der zweiten Wahl → `play_spy_highlight` markiert BEIDE gewählten Karten für beide Spieler, `halteMs` (450) lang →
+   * `play_spy_flight`: beide Karten VERLASSEN ihre Hand sofort (die übrigen Handkarten rücken nach, Zustand folgt dem Ereignis), fliegen von ihrem Platz zu ihrem NEUEN Platz am Ende der
+   * Zielhand (`flugMs`, 800) und erscheinen dort bei der Landung. Ursprungsbesitzer, Instanzen und Herkunftsmarken wandern wie beim Klauen mit.
+   * @returns {Promise<{ traded: boolean, a?: string, b?: string }>} `a` = Karte, die `pa` bekam, `b` = Karte, die `pb` bekam
+   */
+  async actionTradeHandCards(pa, idxB, pb, idxA, opts = {}) {
+    const gs = this.gs;
+    const A = gs.players[pa], B = gs.players[pb];
+    if (!A || !B) return { traded: false };
+    const nameA = B.hand?.[idxB], nameB = A.hand?.[idxA];
+    if (!nameA || !nameB) return { traded: false };
+    const nachWahlMs = Number.isFinite(opts.nachWahlMs) ? opts.nachWahlMs : 100;
+    const halteMs = Number.isFinite(opts.halteMs) ? opts.halteMs : 450;
+    const flugMs = Number.isFinite(opts.flugMs) ? opts.flugMs : 800;
+
+    await this._delay(nachWahlMs);
+    this._broadcastEvent('play_spy_highlight', { picks: [{ player: pb, idx: idxB }, { player: pa, idx: idxA }], ms: halteMs });
+    await this._delay(halteMs);
+    // Während der Pause kann sich die Hand geändert haben (Reaktion, Trigger): der Tausch gilt nur noch, wenn beide Karten noch an ihrem Platz liegen.
+    if (B.hand?.[idxB] !== nameA || A.hand?.[idxA] !== nameB) return { traded: false };
+
+    // Abflug: beide Karten verlassen SOFORT ihre Hand (die anderen rücken nach).
+    const loesen = (ps, owner, idx) => {
+      const name = ps.hand[idx];
+      const inst = this._findHandInstanceAt(owner, idx) || this.cardInstances.find(c => c.owner === owner && c.zone === ZONES.HAND && c.name === name) || null;
+      const herkunft = this._handOriginAt(ps, idx) ?? (inst && Number.isInteger(inst.originalOwner) ? inst.originalOwner : owner);
+      ps.hand.splice(idx, 1);
+      return { name, inst, herkunft };
+    };
+    const eA = loesen(B, pb, idxB);   // die Karte, die `pa` bekommt
+    const eB = loesen(A, pa, idxA);   // die Karte, die `pb` bekommt
+    const platzA = A.hand.length, platzB = B.hand.length;   // neue Plätze: ans Ende der Zielhand (Hand nach dem Abgang)
+    this._broadcastEvent('play_spy_flight', {
+      flights: [
+        { from: pb, fromIdx: idxB, to: pa, toIdx: platzA, toTotal: platzA + 1, name: eA.name },
+        { from: pa, fromIdx: idxA, to: pb, toIdx: platzB, toTotal: platzB + 1, name: eB.name },
+      ],
+      duration: flugMs,
+    });
+    this.sync();
+    await this._delay(flugMs + 40);
+
+    // Landung: die Karten erscheinen in der Zielhand (Instanz mit, wie beim Klauen).
+    const einfuegen = (ps, toPi, e) => {
+      const neuerPlatz = ps.hand.length;
+      ps.hand.push(e.name);
+      let inst = e.inst;
+      if (inst) {
+        inst.owner = toPi; inst.controller = toPi;
+        const ci = this.cardInstances.indexOf(inst);
+        if (ci >= 0 && ci !== this.cardInstances.length - 1) { this.cardInstances.splice(ci, 1); this.cardInstances.push(inst); }
+      } else inst = this._trackCard(e.name, toPi, ZONES.HAND);
+      inst.originalOwner = e.herkunft;
+      this._setHandSlotOrigin(toPi, e.name, e.herkunft, neuerPlatz);
+    };
+    einfuegen(A, pa, eA);
+    einfuegen(B, pb, eB);
+    this.log('hand_trade', { a: gs.players[pa].username, b: gs.players[pb].username, aGot: eA.name, bGot: eB.name, by: opts.sourceName || 'Hand Trade' });
+    this.sync();
+    return { traded: true, a: eA.name, b: eB.name };
+  }
+
   async actionStealFromHand(pi, opts = {}) {
     const gs = this.gs;
     const ps = gs.players[pi];
@@ -34353,8 +34418,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Reaktionsfenster (Ambush the Scout): Zugriff auf die fremde
     // Hand deckt sie zugleich auf — Kategorie 'steal' schließt das
     // Ansehen mit ein.
-    // `opts.ohneReaktionsfenster`: der Aufrufer hat das Fenster schon geöffnet (The Master's Spy: ein Tausch öffnet es einmal je Richtung VOR beiden Wahlen, nie mittendrin).
-    if (!opts.ohneReaktionsfenster && await this.checkHandInteractionReaction(oppIdx, 'steal',
+    if (await this.checkHandInteractionReaction(oppIdx, 'steal',
           { byPi: pi, count: opts.count || 1, sourceName: opts.sourceName })) {
       return { stolen: [], cancelled: false, fizzled: true, negated: true };
     }
@@ -34444,8 +34508,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // that uses the canonical hand-steal path (Thieving Strike,
       // Loot the Leftovers, any future steal cards) picks the hook
       // up automatically.
-      // `opts.ohneKlauHook`: ein TAUSCH (The Master's Spy) ist kein Klauen — keine „card taken from opponent"-Hooks (Lilly …).
-      if (!opts.ohneKlauHook) for (const cardName of stolen) {
+      for (const cardName of stolen) {
         await this.runHooks('onCardTakenFromOpponent', {
           takerPi: pi, fromZone: 'hand', cardName,
         });

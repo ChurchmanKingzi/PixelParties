@@ -50,7 +50,8 @@ test('Tausch: beide wählen blind (Kontrolleur zuerst) und die gewählten Karten
   assert.deepEqual([...t.gs.players[0].hand].sort(), ['Cure', 'Fireball', 'Heal']);
   assert.deepEqual([...t.gs.players[1].hand].sort(), ['Quick Attack', 'Spearman']);
   assert.ok(t.events.some(([n]) => n === 'play_spy_trade'), 'dunkle Partikel');
-  assert.equal(t.events.filter(([n]) => n === 'play_hand_steal').length, 2, 'Flug in beide Richtungen');
+  assert.equal(t.events.filter(([n]) => n === 'play_spy_flight').length, 1, 'ein Flugereignis mit beiden Richtungen');
+  assert.equal(t.events.find(([n]) => n === 'play_spy_flight')[1].flights.length, 2);
 });
 
 test('Wirkt auch zu Beginn des Zuges des Gegners; nur mit mindestens 1 Karte in BEIDEN Händen', async () => {
@@ -120,4 +121,28 @@ test('Ursprungsbesitzer bleibt erhalten (wie beim Klauen) und es feuert kein „
   assert.equal(speer.owner, 0); assert.equal(speer.originalOwner, 1);
   assert.equal(feuer.owner, 1); assert.equal(feuer.originalOwner, 0);
   assert.equal(hooks, 0);
+});
+
+test('Ablauf des Tauschs: 0,1 s nach der zweiten Wahl, beide Karten für beide markiert, dann verlassen beide SOFORT ihre Hand (die anderen rücken nach) und landen am Ende der Zielhand', async () => {
+  const t = neu(['Fireball', 'Heal', 'Quick Attack'], ['Spearman', 'Cure', 'Teleport']);
+  t.spy(0);
+  t.e.wahl = { 0: 1, 1: 0 };                                    // ich: Gegnerkarte 1 (Cure); der Gegner: meine Karte 0 (Fireball)
+  const log = [];
+  t.e._delay = async (ms) => { log.push(['delay', ms, t.events.length, [...t.gs.players[0].hand], [...t.gs.players[1].hand]]); };
+  const send = t.e._broadcastEvent;
+  t.e._broadcastEvent = (n, d) => { log.push(['event', n]); send(n, d); };
+  await t.e.runHooks('onTurnStart', {});
+  const namen = log.map(l => (l[0] === 'event' ? l[1] : `delay${l[1]}`));
+  const iPartikel = namen.indexOf('play_spy_trade');
+  assert.deepEqual(namen.slice(iPartikel, iPartikel + 5), ['play_spy_trade', 'delay100', 'play_spy_highlight', 'delay450', 'play_spy_flight'], '0,1 s Pause, dann Markierung beider Karten, dann Flug');
+  const hl = t.events.find(([n]) => n === 'play_spy_highlight')[1];
+  assert.deepEqual(hl.picks, [{ player: 1, idx: 1 }, { player: 0, idx: 0 }], 'beide gewählten Karten (je eine aus jeder Hand) sind markiert');
+  const flug = t.events.find(([n]) => n === 'play_spy_flight')[1];
+  assert.deepEqual(flug.flights.map(f => [f.from, f.fromIdx, f.to, f.toIdx, f.toTotal, f.name]), [[1, 1, 0, 2, 3, 'Cure'], [0, 0, 1, 2, 3, 'Fireball']], 'alter Platz → neuer Platz am Ende der Zielhand');
+  // Während des Flugs sind die Karten schon aus ihren Händen (die anderen rücken nach), erst nach der Flugzeit liegen sie am Ziel.
+  const waehrendFlug = log.find(l => l[0] === 'delay' && l[1] === 840);
+  assert.deepEqual(waehrendFlug[3], ['Heal', 'Quick Attack'], 'meine Hand: Fireball ist weg, Heal und Quick Attack rücken nach');
+  assert.deepEqual(waehrendFlug[4], ['Spearman', 'Teleport'], 'Gegnerhand: Cure ist weg, Teleport rückt nach');
+  assert.deepEqual(t.gs.players[0].hand, ['Heal', 'Quick Attack', 'Cure']);
+  assert.deepEqual(t.gs.players[1].hand, ['Spearman', 'Teleport', 'Fireball']);
 });
