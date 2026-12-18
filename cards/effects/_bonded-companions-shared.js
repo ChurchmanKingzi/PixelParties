@@ -25,8 +25,9 @@
 //     played" (keine Zauber-Hooks, kein Counter-Fenster).
 //   • CPU: nutzt das Startfenster ohne Prompt nach fester Regel (`cpuWahl`: Held mit den meisten HP, bei Gleichstand
 //     Mellvy, Orphy, Humby, Thuly; linkeste freie Zone); von der Hand spielt sie die Karte wie jeden Attachment-Spell.
-//   • Von der Hand: normaler Spell auf „the user" (`attachesToUser`), derselbe Gate
-//     (`canPlayWithHero`: Ability, HP > 200, freie Support Zone) und dieselben Kosten.
+//   • Von der Hand (oder durch andere Effekte): normaler Spell auf „the user" (`attachesToUser`), Gate
+//     `canPlayWithHero`: Ability und freie Support Zone — OHNE HP-Kosten (Spielgestalter 18.12.2026: die −200 HP
+//     gibt es nur, wenn die Karte am Spielstart aus dem Deck gespielt wird).
 //   • Der Held stirbt NICHT, wenn die Karte geht — die früheren Kreaturen-Regeln (gemeinsamer
 //     HP-Pool, Zonensperre, „unaffected", Abgang besiegt den Helden) sind entfallen. Geblieben
 //     sind `companionGlow` und `companionHeldGefallen` für Clone / Cheering Rabbit.
@@ -50,13 +51,18 @@ function companionAbility(name) {
   return loadCardEffect(name)?.bondedCompanion?.ability || null;
 }
 
-/** Kann dieser Held (Seite `pi`) die Kosten tragen und hat die Ability? Ohne Platzprüfung. */
-function heldGeeignet(engine, pi, heroIdx, ability) {
+/**
+ * Hat dieser Held (Seite `pi`) die Ability? Mit `opts.start` (Startfenster) muss er außerdem die HP-Kosten tragen können — die Kosten gibt es NUR beim Spielstart
+ * (Spielgestalter 18.12.2026: kommt ein Companion später heraus, als Action oder durch andere Effekte, kostet er KEINE HP). Ohne Platzprüfung.
+ */
+function heldGeeignet(engine, pi, heroIdx, ability, opts = {}) {
   const hero = engine.gs.players[pi]?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return false;
-  if (hero.hp <= HP_KOSTEN) return false;                               // würde fallen
-  if (hero.maxHp <= HP_KOSTEN && !engine.heroIgnoresMaxHpReduction?.(hero)) return false;
-  if (engine.heldHpKostenGesperrt?.(hero, pi, PRAEFIX)) return false;   // z. B. von einem Golden-Apple-Effekt geschützt
+  if (opts.start) {
+    if (hero.hp <= HP_KOSTEN) return false;                               // würde fallen
+    if (hero.maxHp <= HP_KOSTEN && !engine.heroIgnoresMaxHpReduction?.(hero)) return false;
+    if (engine.heldHpKostenGesperrt?.(hero, pi, PRAEFIX)) return false;   // z. B. von einem Golden-Apple-Effekt geschützt
+  }
   return (engine.heroSchoolLevel(ability, pi, heroIdx) || 0) > 0;
 }
 
@@ -64,13 +70,13 @@ function heldGeeignet(engine, pi, heroIdx, ability) {
  * Plätze, an die diese Companion-Karte vom Spieler `pi` gelegt werden könnte:
  * [{ heroIdx, slotIdx (der linkeste freie, nicht gesperrte), slots: [alle freien] }], ein Eintrag je tauglichem Helden.
  */
-function traegerPlaetze(engine, pi, name, ability = companionAbility(name)) {
+function traegerPlaetze(engine, pi, name, ability = companionAbility(name), opts = {}) {
   if (!ability) return [];
   const { candidateHosts } = require('./_attachment-shared');
   const je = new Map();
   for (const h of candidateHosts(engine.gs, pi, engine, {
     sides: [pi], cardName: name,
-    heroFilter: (hero, hi) => heldGeeignet(engine, pi, hi, ability),
+    heroFilter: (hero, hi) => heldGeeignet(engine, pi, hi, ability, opts),
   })) {
     if (!je.has(h.heroIdx)) je.set(h.heroIdx, { heroIdx: h.heroIdx, slotIdx: h.slotIdx, slots: [] });
     je.get(h.heroIdx).slots.push(h.slotIdx);
@@ -97,10 +103,10 @@ function markiereGespielt(gs, pi) {
   ps._oncePerGameUsed.add(SPIEL_KEY);
 }
 
-function protokoll(engine, pi, name, heroIdx) {
+function protokoll(engine, pi, name, heroIdx, kosten = HP_KOSTEN) {
   const hero = engine.gs.players[pi]?.heroes?.[heroIdx];
   engine.log('bonded_companion_attached', {
-    player: engine.gs.players[pi]?.username, card: name, hero: hero?.name || null, cost: HP_KOSTEN,
+    player: engine.gs.players[pi]?.username, card: name, hero: hero?.name || null, cost: kosten,
   });
 }
 
@@ -166,7 +172,7 @@ async function startFuer(engine, pi) {
   // Spielbare Companions im Deck (je Name einmal) mit ihren möglichen Plätzen.
   const optionen = [];
   for (const name of new Set((ps.mainDeck || []).filter(istCompanion))) {
-    const plaetze = traegerPlaetze(engine, pi, name);
+    const plaetze = traegerPlaetze(engine, pi, name, undefined, { start: true });
     if (plaetze.length > 0) optionen.push({ name, plaetze });
   }
   if (optionen.length === 0) return;
@@ -274,7 +280,7 @@ function companionSpell({ name, ability, hooks = {}, extras = {} }) {
     oncePerGameKey: SPIEL_KEY,
     bondedCompanion: { ability },
 
-    // Gate von der Hand: der Anwender braucht die Ability und die HP für die Kosten; ein freier, nicht gesperrter Platz.
+    // Gate von der Hand: der Anwender braucht die Ability und einen freien, nicht gesperrten Platz — KEINE HP-Kosten (die gibt es nur im Startfenster).
     canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
       if (!engine) return true;
       return traegerPlaetze(engine, pi, name, ability).some(p => p.heroIdx === heroIdx);
@@ -302,10 +308,7 @@ function companionSpell({ name, ability, hooks = {}, extras = {} }) {
           heroFilter: (h, hi) => hi === heroIdx,
         });
         if (!res) return;
-        if (!zahleHpKosten(engine, pi, res.host.heroIdx, name)) {
-          engine.log('bonded_companion_cost_blocked', { player: engine.gs.players[pi]?.username, card: name });
-        }
-        protokoll(engine, pi, name, res.host.heroIdx);
+        protokoll(engine, pi, name, res.host.heroIdx, 0);   // von der Hand: keine HP-Kosten
         engine.sync();
       },
       ...eigene,

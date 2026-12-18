@@ -31,6 +31,8 @@
 //  Surprise Zone (re-set).
 // ═══════════════════════════════════════════
 
+const { ZONEN_CONFIG, zonenZiele, zonenWahl } = require('./_zonen-ziele-shared');
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -92,7 +94,7 @@ module.exports = {
     const actPs = gs.players[actIdx];
 
     // Build targets: opponent heroes with free support zone and no Mummy Token
-    const targets = [];
+    const kandidaten = [];
     for (let hi = 0; hi < (actPs.heroes || []).length; hi++) {
       const hero = actPs.heroes[hi];
       if (!hero?.name || hero.hp <= 0) continue;
@@ -101,42 +103,34 @@ module.exports = {
       if (hasMummy) continue;
       const hasFreeSlot = supportZones.slice(0, 3).some(slot => (slot || []).length === 0);
       if (!hasFreeSlot) continue;
-      targets.push({
-        id: `hero-${actIdx}-${hi}`,
-        type: 'hero',
-        owner: actIdx,
-        heroIdx: hi,
-        cardName: hero.name,
-      });
+      kandidaten.push({ heroIdx: hi, heroName: hero.name, frei: [0, 1, 2].filter(si => (supportZones[si] || []).length === 0) });
     }
 
-    if (targets.length === 0) return null;
+    if (kandidaten.length === 0) return null;
 
+    // Ein tauglicher Held → linkeste freie Zone (kein Fenster); sonst Held ODER freie Support Zone (Baustein `_zonen-ziele-shared.js`).
     let targetHeroIdx;
-    if (targets.length === 1) {
-      targetHeroIdx = targets[0].heroIdx;
+    let freeSlot = -1;
+    if (kandidaten.length === 1) {
+      targetHeroIdx = kandidaten[0].heroIdx;
+      freeSlot = kandidaten[0].frei[0];
     } else {
-      const selectedIds = await engine.promptEffectTarget(pi, targets, {
+      const ziele = zonenZiele(actIdx, kandidaten);
+      const selectedIds = await engine.promptEffectTarget(pi, ziele, {
         title: 'Mummy Maker Machine',
-        description: 'Choose a Hero to place a Mummy Token on.',
+        description: 'Choose a Hero (leftmost free Support Zone) or a free Support Zone to place a Mummy Token into.',
         confirmLabel: '👻 Place Token!',
         confirmClass: 'btn-danger',
         cancellable: false,
-        maxTotal: 1,
+        ...ZONEN_CONFIG,
       });
-      if (!selectedIds || selectedIds.length === 0) return null;
-      const sel = targets.find(t => t.id === selectedIds[0]);
-      if (!sel) return null;
-      targetHeroIdx = sel.heroIdx;
+      const wahl = zonenWahl(ziele, selectedIds);
+      if (!wahl) return null;
+      targetHeroIdx = wahl.heroIdx;
+      freeSlot = wahl.slotIdx;
     }
-
-    // Find first free support slot
-    const supportZones = actPs.supportZones[targetHeroIdx] || [[], [], []];
-    let freeSlot = -1;
-    for (let si = 0; si < 3; si++) {
-      if ((supportZones[si] || []).length === 0) { freeSlot = si; break; }
-    }
-    if (freeSlot < 0) return null;
+    // Brett hat sich während der Wahl geändert?
+    if (freeSlot < 0 || (((actPs.supportZones[targetHeroIdx] || [])[freeSlot]) || []).length > 0) return null;
 
     // Mummy wrap animation on the target hero
     engine._broadcastEvent('play_zone_animation', {

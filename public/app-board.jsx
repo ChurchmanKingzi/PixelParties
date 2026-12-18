@@ -58850,7 +58850,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         ? <span className="log-status">🧪 {cName(entry.card)} triggered — {pName(p.name, p.color)}'s {entry.hero || 'Hero'} performed an {entry.anlass || 'Action'}, so a card is drawn from the Potion Deck.</span>
         : <span className="log-info">🧪 {cName(entry.card)} triggered for {pName(p.name, p.color)}, but the Potion Deck draw was prevented.</span>; }
       // Bonded Companions (Attachment-Spells, `_bonded-companions-shared.js`): Anlegen samt HP-Kosten und die Auslöser der vier Karten.
-      if (t === 'bonded_companion_attached') { const p = playerByName(entry.player); return <span className="log-status">{pName(p.name, p.color)} bonded {cName(entry.card)} to {entry.hero || 'a Hero'} — it permanently loses {entry.cost} current and max HP.</span>; }
+      if (t === 'bonded_companion_attached') { const p = playerByName(entry.player); return <span className="log-status">{pName(p.name, p.color)} bonded {cName(entry.card)} to {entry.hero || 'a Hero'}{entry.cost > 0 ? <> — it permanently loses {entry.cost} current and max HP</> : null}.</span>; }
       if (t === 'bonded_companion_cost_blocked') { return <span className="log-info">{cName(entry.card)}: the HP cost could not be paid{entry.hero ? <> by {entry.hero}</> : null}.</span>; }
       if (t === 'bonded_companion_trigger') { const p = playerByName(entry.player); return <span className="log-status">{cName(entry.card)} triggered for {pName(p.name, p.color)}: {entry.effect}.</span>; }
       if (t === 'status_add') {

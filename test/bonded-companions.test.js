@@ -169,18 +169,20 @@ test('Champion ignoriert die Max-HP-Senkung: nur die aktuellen HP sinken', () =>
   assert.equal(t.hero.hp, 400); assert.equal(t.hero.maxHp, 600);
 });
 
-test('Hand-Gate: nur mit der Ability, genug HP und freier Support Zone des Anwenders', () => {
+test('Hand-Gate: nur mit der Ability und freier Support Zone des Anwenders — die HP spielen von der Hand keine Rolle', () => {
   const t = neu({ helden: 2, abilities: [['Adventurousness'], [], []] });
   const s = loadCardEffect(HUMBY);
   assert.equal(s.canPlayWithHero(t.gs, 0, 0, null, t.e), true);
   assert.equal(s.canPlayWithHero(t.gs, 0, 1, null, t.e), false, 'Held 1 hat die Ability nicht');
   assert.equal(s.spellPlayCondition(t.gs, 0, t.e), true);
   t.hero.hp = 150;
-  assert.equal(s.canPlayWithHero(t.gs, 0, 0, null, t.e), false);
+  assert.equal(s.canPlayWithHero(t.gs, 0, 0, null, t.e), true, 'keine HP-Kosten von der Hand');
+  t.ich.supportZones[0] = [['A'], ['B'], ['C']];
+  assert.equal(s.canPlayWithHero(t.gs, 0, 0, null, t.e), false, 'keine freie Support Zone');
   assert.equal(s.spellPlayCondition(t.gs, 0, t.e), false);
 });
 
-test('Hand-Wirkung (onPlay): legt sich an den Anwender, Kosten −200', async () => {
+test('Hand-Wirkung (onPlay): legt sich an den Anwender, KEINE HP-Kosten (die gibt es nur am Spielstart)', async () => {
   const t = neu();
   const s = loadCardEffect(HUMBY);
   const inst = t.e._trackCard(HUMBY, 0, 'hand', -1, -1);
@@ -188,7 +190,20 @@ test('Hand-Wirkung (onPlay): legt sich an den Anwender, Kosten −200', async ()
   ctx.cardHeroIdx = 0; ctx.cardHeroOwner = 0;
   await s.hooks.onPlay(ctx);
   assert.deepEqual(t.ich.supportZones[0][0], [HUMBY]);
-  assert.equal(t.hero.hp, 400); assert.equal(t.hero.maxHp, 400);
+  assert.equal(t.hero.hp, 600); assert.equal(t.hero.maxHp, 600);
+});
+
+test('Später ausgespielt (Hand, Effekte): Held mit wenig HP trägt den Companion ohne Abzug; im Startfenster dagegen nicht', async () => {
+  const t = neu({ hp: 150 });
+  const s = loadCardEffect(HUMBY);
+  const inst = t.e._trackCard(HUMBY, 0, 'hand', -1, -1);
+  const ctx = t.e._createContext(inst, {});
+  ctx.cardHeroIdx = 0; ctx.cardHeroOwner = 0;
+  await s.hooks.onPlay(ctx);
+  assert.deepEqual(t.ich.supportZones[0][0], [HUMBY]); assert.equal(t.hero.hp, 150); assert.equal(t.hero.maxHp, 150);
+  const u = neu({ hp: 150 });
+  await BC.startFenster(u.e);
+  assert.equal(u.fragen.length, 0, 'am Start: zu wenig HP für die Kosten');
 });
 
 test('afterDrawBatch: feuert nach Effekt-Zügen (Haupt- und Potion Deck), nie nach dem Rundeneinkommen', async () => {

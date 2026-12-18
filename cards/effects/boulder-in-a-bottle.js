@@ -103,6 +103,8 @@ function boulderCounters(potionData) {
   };
 }
 
+const { zonenZiele } = require('./_zonen-ziele-shared');
+
 module.exports = {
   // ★ Welle 12 (B-06/M01-25, Al: „Eine Karte, deren Effekt komplett nutzlos wäre, ist nicht spielbar."): platziert NUR beim Gegner — gegen den durch die
   // Erste-Runden-Immunität geschützten Spieler unspielbar (Karte bleibt auf der Hand, keine Aktion/Kosten; `engine.ersterZugGeschuetzt`).
@@ -126,29 +128,33 @@ module.exports = {
     return false;
   },
 
+  // Held ODER freie Support Zone (Spielgestalter 18.12.2026, Baustein `_zonen-ziele-shared.js`): ein Klick auf eine freie Zone legt den Felsen genau dorthin
+  // (ohne Wahl: `landeplatz`); die übrigen freien Zonen des Helden werden danach trotzdem alle blockiert. Die CPU bekommt nur die Heldenziele.
   getValidTargets(gs, playerIdx) {
     const oi = opponentOfGs(gs, playerIdx);
-    const out = [];
+    const kandidaten = [];
     const heroes = gs.players[oi]?.heroes || [];
     for (let hi = 0; hi < heroes.length; hi++) {
       const hero = heroes[hi];
       if (!hero?.name) continue;
       if (!hatFreieZone(gs, oi, hi)) continue;
-      out.push({ id: `hero-${oi}-${hi}`, type: 'hero', owner: oi, heroIdx: hi, cardName: hero.name });
+      kandidaten.push({ heroIdx: hi, heroName: hero.name, frei: freieZonen(gs, oi, hi) });
     }
-    return out;
+    const alle = zonenZiele(oi, kandidaten);
+    return gs._engineRef?.isCpuPlayer?.(playerIdx) ? alle.filter(t => t.type === 'hero') : alle;
   },
 
   targetingConfig: {
     title: CARD_NAME,
-    description: "Place this card into a free Support Zone of one of your opponent's Heroes. "
+    description: "Place this card into a free Support Zone of one of your opponent's Heroes (choose the Hero for the middle zone, or a specific free Support Zone). "
       + 'It becomes a level 3 Creature with 150 HP that blocks every free Support Zone of that Hero.',
     confirmLabel: '🪨 Drop it!',
     confirmClass: 'btn-danger',
     cancellable: true,
     exclusiveTypes: true,
-    maxPerType: { hero: 1 },
+    maxPerType: { hero: 1, equip: 1 },
     maxTotal: 1,
+    greenSelect: true,
   },
 
   async resolve(engine, pi, selectedIds, validTargets) {
@@ -167,6 +173,7 @@ module.exports = {
     // genau die, die jetzt noch frei sind — der Landeplatz des Brockens
     // selbst gehört dazu.
     const treffer = freieZonen(gs, oi, ziel.heroIdx);
+    const wunschPlatz = ziel.type === 'equip' && treffer.includes(ziel.slotIdx) ? ziel.slotIdx : null;   // gewählte freie Zone, sonst der übliche Landeplatz
     for (let i = 0; i < treffer.length; i++) {
       engine._broadcastEvent('play_zone_animation', {
         type: 'falling_boulder', owner: oi, heroIdx: ziel.heroIdx, zoneSlot: treffer[i],
@@ -176,7 +183,7 @@ module.exports = {
     await engine._delay(620);
 
     // Platzierung in die Zone des GEGNERS — der Besitzer ist damit er.
-    const platz = engine.safePlaceInSupport(CARD_NAME, oi, ziel.heroIdx, landeplatz(gs, oi, ziel.heroIdx));
+    const platz = engine.safePlaceInSupport(CARD_NAME, oi, ziel.heroIdx, wunschPlatz != null ? wunschPlatz : landeplatz(gs, oi, ziel.heroIdx));
     if (!platz?.inst) return;
     const inst = platz.inst;
     // Besitzer-Regel: die Karte ist MEIN Potion — beim Abgang (Löschen) in MEINEN Stapel, nicht in den des Gegners, auf dessen Brett sie liegt
