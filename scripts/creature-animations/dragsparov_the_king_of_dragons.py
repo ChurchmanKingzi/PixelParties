@@ -1,88 +1,89 @@
 # -*- coding: utf-8 -*-
-"""Idle-Animation für „Dragsparov, the King of Dragons“ (Creature) — dicker, halb weißer, halb schwarzgrauer Drache mit Narrenkappe und Narrenzepter; die Schellen klingeln.
+"""Idle-Animation für „Dragsparov, the King of Dragons“ (Creature) — dicker, halb weißer, halb grauer Drache mit bunter Narrenkappe
+und Narrenzepter (Puppenkopf am Stab).
 
-PICK: [["MotiveRussia", 17, "Ebene „Dragsparov“, linke Figur (x 0–25, y 18–49). Die Ebene enthält außerdem eine schwarze Königs-Schachfigur mit Krone und eine weiße
-        Schachfigur mit Narrenkappe (vermutlich „Kasperov, the King of Kings“, der laut Kartentext UNTER diese Creature gelegt wird) – beide nicht Teil des Sprites"]]
-Für die Karte liegt keine Kartenkunst vor (weder data/card-art/native noch public/cardgen/art) → kein Abgleich möglich; gewählt wurde der Drache (Kartenname „King of Dragons“).
+Quelle: src/dragsparov-the-king-of-dragons.png (27×34) — vom Nutzer aus der Kartenkunst
+`data/card-art/native/Dragsparov_the_King_of_Dragons.png` isoliert (mit der ganzen Narrenkappe); ersetzt den früheren Sprite aus
+MotiveRussia.xcf.
 
-Identifikation (26×32): Narrenkappe (y 0–9): roter Mittelteil, linker Zipfel orange/gelb (x 2–9, y 2–10, hängt bis auf die Wange), rechter Zipfel grün/blau (x 13–19, y 3–11);
-goldene Schellen als 2×2-Muster (gelb/weiß): Kappenspitze (16–17, 2–3), linker Zipfel (3–4, 11–12); einzelne gelbe Zipfelenden (4,5) und (19,5).
-Drachenkopf von vorn, links weiß, rechts grau (y 9–15), Augen hellblau über weiß bei (9,10–11) und (14,10–11), schwarze Gesichtszeichnung. Bildlinks weißer Arm/Flügelstummel
-(x 0–5, y 12–18), dicker Bauch (y 16–31, weiß x 1–11, grau x 12–20), Standlinie y 31. Narrenzepter rechts (x 20–25): Puppenkopf (x 20–24, y 7–11), Kragen mit drei Schellen
-((19–20,12–13), (24–25,12–13), (21–23,14–15)), brauner Stab bis zum Boden (x 21–23, y 16–31).
+Aufruf:   python3 dragsparov_the_king_of_dragons.py [--preview <ordner>]
+Ausgabe:  ../../data/creature-animations/dragsparov-the-king-of-dragons.png + .json
 
-Ablauf (60 Frames à 80 ms = 4,8 s; schwer und gemächlich). Frame 0 = Original:
-* Atmen (Periode 30): texturierte Zeile im Bauch bei y 25 (nur Drache, x ≤ 20; TX.streck_zeile) – Kopf, Kappe und Arm heben sich 1 px. Das Zepter steht am Boden.
-* Schellen der Kappe hinken nach: beim Heben bleiben die Schelle an der Kappenspitze und die am linken Zipfel 2 Frames zurück, beim Senken schwingen sie 2 Frames nach oben
-  (jeweils die ganze 2×2-Schelle als Einheit, 1 px).
-* Zepter: zweimal kurz angehoben und wieder aufgesetzt (ganzes Zepter starr 1 px, Frames 26–27, 30–31 und 56–57).
-* Kurze Sparkles auf den goldenen Schellen (Kappenspitze Frames 15–18, Zepterschelle Frames 32–35). Blinzeln beider Augen (Frames 12–13, 44–45). Kopf nie seitlich.
-Ergänzungen: unter der linken Zepterschelle (19–20, 12–13) liegt der Drachenkörper in Grau (128,128,128) (sichtbar nur, wenn das Zepter angehoben ist);
-frei werdende Stellen der Kappenschellen: (16,3) und (17,3) dunkles Kappengrün (33,97,45, Umrissfarbe des Zipfels); (3,11)/(4,11) Zipfelfarben (224,152,8)/(248,189,61); (3,12)/(4,12) Körperweiß (204,204,204)/(230,230,230).
+Was ist was (x/y im 27×34-Sprite): Narrenkappe y 0–11 (rot, links gelb/orange, rechts grün/blau); Gesicht mit Augen (10, 11–12)
+und (15, 11–12), je hellblau über weiß; Körper links weiß, rechts grau bis zur Standlinie y 33; Narrenzepter rechts (x ≥ 22, ab y 8): Puppenkopf, brauner Stab bis
+zum Boden.
+
+Ablauf (48 Frames à 80 ms = 3,8 s; Frame 0 = Original):
+* Narrenkappe wackelt: die oberen Kappenzeilen (y 0–6) schaukeln 1 px hin und her, als bimmelten die Schellen (zweimal je Loop).
+* Zepter wiegt sich: der Stab neigt sich, oben bis 1 px, am Boden fest (Zeilenversatz, wächst nach oben), gegen die Kappe versetzt.
+* Atmen: zweimal je Loop hebt sich der Oberkörper 1 px (texturierte Bauchzeile y 23), die Standlinie bleibt.
+* Blinzeln (Frames 30–32): die Augen (hellblau über weiß, je 1×2 px) schließen sich ganz — beide Pixel werden dunkel.
 """
+import math
+import sys
+
 import numpy as np
 
 import anim_lib as L
 import anim_textur as TX
-TX.umleiten()
-import anim_n9 as N9
 
-SLUG = 'dragsparov-the-king-of-dragons'
-N, MS = 60, 80
-sz = N9.Szene(SLUG, (3, 3, 5, 2))
-spr = sz.spr
-xx, yy = sz.xx, sz.yy
-ZEPTER_M = ((xx >= 21) | ((xx >= 19) & (yy >= 12) & (yy <= 13))) & sz.da
-ZEPTER = sz.teil(ZEPTER_M)
-_k = spr.copy()
-_k[ZEPTER_M] = 0
-for _x, _y in ((19, 12), (20, 12), (19, 13), (20, 13)):
-    _k[_y, _x] = (128, 128, 128, 255)
-KOERPER = L.platz(_k, sz.H, sz.W, sz.PL, sz.PT)
-SCHELLE = [[(242, 229, 37), (255, 255, 255)], [(213, 143, 21), (242, 229, 37)]]
-WEISS = (255, 255, 255)
-TEST_EBENEN = ('figur',)
+N, MS = 48, 80
+SLUG, KARTE = 'dragsparov-the-king-of-dragons', 'Dragsparov, the King of Dragons'
+spr = L.lade(SLUG)
+sh, sw = spr.shape[:2]
+PL, PR, PT, PB = 4, 4, 4, 2
+H, W = sh + PT + PB, sw + PL + PR
 
-
-def schelle(r, x, y, rel, fuell):
-    """2×2-Schelle bei (x, y) um rel (±1) senkrecht versetzen; fuell = Farben für die beiden frei werdenden Pixel (None = leer)."""
-    frei_y = y if rel > 0 else y + 1
-    for k in (0, 1):
-        if fuell[k] is None:
-            r[sz.PT + frei_y, sz.PL + x + k] = 0
-        else:
-            r[sz.PT + frei_y, sz.PL + x + k] = tuple(fuell[k]) + (255,)
-    for dy in (0, 1):
-        for dx in (0, 1):
-            r[sz.PT + y + rel + dy, sz.PL + x + dx] = tuple(SCHELLE[dy][dx]) + (255,)
+AUGEN = [(10, 11), (10, 12), (15, 11), (15, 12)]          # je Auge 1×2: hellblau über weiß — beim Blinzeln ganz zu
+_yy, _xx = np.mgrid[0:sh, 0:sw]
+_op = spr[..., 3] > 0
+KAPPE = _op & (_yy <= 6)
+ZEPTER = _op & (_xx >= 22) & (_yy >= 8)
+Z_OBEN = 8
+# Lid beim Blinzeln: dunkelste Farbe des Sprites (nur Quellfarben)
+_ys, _xs = np.nonzero(_op)
+LID = min((tuple(int(v) for v in spr[y, x, :3]) for y, x in zip(_ys, _xs)), key=sum)
 
 
-def frame(i, nur=None):
-    j = i % 30
-    n = 1 if 6 <= j < 20 else 0
-    rel = 1 if j in (6, 7) else (-1 if j in (20, 21) else 0)
-    r = KOERPER.copy()
-    px = lambda x, y, c: r.__setitem__((sz.PT + y, sz.PL + x), tuple(c) + (255,))
-    if rel > 0:
-        schelle(r, 16, 2, 1, (None, None))
-        schelle(r, 3, 11, 1, ((224, 152, 8), (248, 189, 61)))
-    elif rel < 0:
-        schelle(r, 16, 2, -1, ((33, 97, 45), (33, 97, 45)))
-        schelle(r, 3, 11, -1, ((204, 204, 204), (230, 230, 230)))
-    if i in (12, 13, 44, 45):
-        px(9, 10, (204, 204, 204)); px(9, 11, (0, 0, 0)); px(14, 10, (77, 77, 77)); px(14, 11, (0, 0, 0))
-    r = TX.streck_zeile(r, sz.PT + 25, n)
-    zy = -1 if i in (26, 27, 30, 31, 56, 57) else 0
-    f = L.zusammen(sz.H, sz.W, [(r, 0, 0), (ZEPTER, 0, zy)])
-    if not nur:
-        s1 = N9.funkel_folge(i, N, 15, (1, 2, 2, 1))
-        if s1:
-            N9.funkel(f, sz.PL + 17, sz.PT + 2 - n, s1, WEISS)
-        s2 = N9.funkel_folge(i, N, 32, (1, 2, 2, 1))
-        if s2:
-            N9.funkel(f, sz.PL + 25, sz.PT + 12, s2, WEISS)
+def kappe(i):
+    return [0, 1, 1, 0, -1, -1][(i // 2) % 6] if (4 <= i < 16 or 28 <= i < 40) else 0
+
+
+def zepter(i, y):
+    s = math.sin(2 * math.pi * i / 24 + 1.5) - math.sin(1.5)
+    return int(round(0.6 * s * (sh - 1 - y) / (sh - 1 - Z_OBEN)))
+
+
+def atmen(i):
+    return 1 if math.sin(2 * math.pi * i / 24 - 0.7) > 0.45 else 0
+
+
+def frame(i):
+    a = spr.copy()
+    if 30 <= i < 33:
+        for x, y in AUGEN:
+            a[y, x] = (*LID, 255)
+    kap, rest = L.trenne(a, KAPPE)
+    zep, koerper = L.trenne(rest, ZEPTER)
+    f = L.platz(koerper, H, W, PL, PT)
+    # Zepter zeilenweise geneigt
+    z = L.leer(H, W)
+    for y in range(sh):
+        d = zepter(i, y)
+        for x in np.nonzero(zep[y, :, 3])[0]:
+            z[y + PT, x + PL + d] = zep[y, x]
+    L.einsetzen(f, z, 0, 0)
+    L.einsetzen(f, L.platz(kap, H, W, PL + kappe(i), PT), 0, 0)
+    if atmen(i):
+        f = TX.streck_zeile(f, PT + 23, 1)
     return f
 
 
 if __name__ == '__main__':
-    N9.fertig(SLUG, 'Dragsparov, the King of Dragons', frame, N, MS, spr, check=[0, 6, 10, 12, 20, 26, 16, 33], zoom=12)
+    frames = [frame(i) for i in range(N)]
+    assert (frames[0][PT:PT + sh, PL:PL + sw] == spr).all(), 'Frame 0 ist nicht das Original'
+    L.pruefe(frames, quelle=spr)
+    prev = sys.argv[sys.argv.index('--preview') + 1] if '--preview' in sys.argv else None
+    L.speichern(SLUG, KARTE, frames, MS, prev, extra={'kern': {'x': PL, 'y': PT, 'w': sw, 'h': sh}})
+    if prev:
+        L.streifen(prev + '/' + SLUG + '-strip.png', frames, spalten=12, scale=8)
