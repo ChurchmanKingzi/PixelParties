@@ -53861,7 +53861,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // ★ `hold` (Slave Trader / Sky Archeologist, Als Vorgabe 10.10.): die Karte fliegt vom Deck in die Bildmitte, dreht sich um und BLEIBT dort, bis
       // `mill_center_release` (gleicher `holdKey`) sie weiterschickt — der Spieler entscheidet mit der Karte vor Augen, wohin sie soll.
       if (hold) {
-        const deckEl0 = document.querySelector(isMe ? '[data-my-deck]' : '[data-opp-deck]');
+        // `from: 'potionDeck'` (Sparrow, the Buffoon of the Treasure Cave): die gehaltene Karte startet am TRANK-Deck.
+        const deckEl0 = (from === 'potionDeck' ? document.querySelector(isMe ? '[data-my-potion-deck]' : '[data-opp-potion-deck]') : null)
+          || document.querySelector(isMe ? '[data-my-deck]' : '[data-opp-deck]');
         if (!deckEl0) return;
         const dp0 = stapelPunkt(deckEl0);
         // Die Karte liegt ÜBER der Mitte (Mittelpunkt 160 px oberhalb): die Abfrage (`.first-choice-panel`, mittig, ~160 px hoch) darf sie nicht verdecken.

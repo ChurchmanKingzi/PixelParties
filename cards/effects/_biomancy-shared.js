@@ -245,5 +245,6 @@ module.exports = {
   teilbareSlots,
   tokenZonePossible,
   isPotionCardName,
+  vorschauSlot,
   placeBiomancyToken,
 };

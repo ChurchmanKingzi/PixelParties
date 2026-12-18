@@ -17,12 +17,15 @@
 //  Instanz mit `_sparrowTrank` = Tranksname). Verlässt die Kopie das Brett (Abwurf, Zerstörung, Rückkehr auf die Hand/ins Deck, Tod des Helden …), löscht die Engine sie unter dem Tranksnamen
 //  (`_actionMoveCardKern`/`_actionDestroyCardKern`).
 //  Verhält sich der Trank anders (Biomancy/Saint Nicolas übernehmen ihn schon: `ctx.placed`), greift Sparrow nicht. Bild: Blasen steigen aus der Zone auf (`sparrow_blasen`, app-fx-79).
+//  ★ Ausnahme „Elixir of Immortality" (Voraussetzung des Aufstiegs zu „Sparrow, the Buffoon of the Treasure Cave"): das Elixir legt sich selbst als Permanent vor den Spieler (`placed`). Sparrow darf es trotzdem
+//  noch anbieten — sagt der Spieler Ja, verlässt das Permanent das Brett (sichtbarer Flug in den Gelöscht-Stapel, wie beim Auslösen) und liegt als Kopie auf der Ability; die Wiederbelebung entfällt dann.
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Sparrow, the Bumbling Buffoon';
 const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
+const ELIXIR = 'Elixir of Immortality';
 const MAX_JE_ZUG = 2;
 const FLUG_MS = 700;
 const BLASEN_MS = 700;
@@ -63,13 +66,33 @@ function zielStapel(engine, feld, heroIdx) {
   return out;
 }
 
+/** Das offene „Elixir of Immortality"-Permanent vom Brett nehmen und sichtbar in den Gelöscht-Stapel seines Besitzers legen (Gegenstück zu `removeElixir` im Elixir-Skript, ohne dessen Log „permanent_removed"-Doppelung). */
+async function entferneElixir(engine, pi, perm, besitzer) {
+  const ps = engine.gs.players[pi];
+  const inst = engine.cardInstances.find(c => c.owner === pi && c.zone === 'permanent' && c.counters?.permId === perm.id);
+  const pilePs = engine.gs.players[besitzer] || ps;
+  engine._broadcastEvent('play_pile_transfer', {
+    owner: pi, cardName: ELIXIR, from: 'permanent', to: 'deleted', fromPermId: inst ? inst.id : perm.id,
+    ...(pilePs !== ps ? { toOwner: besitzer } : {}),
+  });
+  const idx = (ps.permanents || []).findIndex(p => p.id === perm.id);
+  if (idx >= 0) ps.permanents.splice(idx, 1);
+  engine.legeInStapel(pilePs, 'deleted', ELIXIR);
+  if (inst) engine.cardInstances = engine.cardInstances.filter(c => c.id !== inst.id);
+  engine.log('permanent_removed', { card: ELIXIR, player: ps.username, by: CARD_NAME });
+  engine.sync();
+  await engine._delay(480);
+}
+
 module.exports = {
   activeIn: ['hero'],
   noAbilityLevelUpByCopies: true,   // Engine: `abilityAufstufenGesperrt`
 
   hooks: {
     afterPotionUsed: async (ctx) => {
-      if (ctx.placed) return;
+      // Das Elixir hat sich als Permanent hingelegt (`placed`): nur DAS darf Sparrow noch nehmen (siehe Kopf).
+      const elixirAmBrett = ctx.placed && ctx.potionName === ELIXIR;
+      if (ctx.placed && !elixirAmBrett) return;
       const s = eigenerSparrow(ctx);
       if (!s) return;
       const { engine, gs, pi, feld, heroIdx, hero } = s;
@@ -78,7 +101,10 @@ module.exports = {
 
       // Wo liegt die Trank-Karte? Hand-Weg: sichtbar im Gelöscht-Stapel von `pileOwner` (Biomancy-Muster); selbst-räumende Tränke (fromHandIndex −1) liegen schon dort und werden vom Server nach dem Hook genommen.
       const selbstGelegt = ctx.fromHandIndex === -1;
-      const pileOwner = ctx.pileOwner ?? (selbstGelegt ? ctx.potionOwner : null);
+      let pileOwner = ctx.pileOwner ?? (selbstGelegt ? ctx.potionOwner : null);
+      // Das Elixir-Permanent des Spielers (letztes „Elixir of Immortality"); ohne es gibt es nichts zu nehmen.
+      const elixirPerm = elixirAmBrett ? [...(gs.players[pi]?.permanents || [])].reverse().find(p => p.name === ELIXIR) : null;
+      if (elixirAmBrett) { if (!elixirPerm) return; pileOwner = Number.isInteger(elixirPerm.besitzer) ? elixirPerm.besitzer : pi; }
       if (pileOwner == null || !gs.players[pileOwner]) return;
       const potionName = ctx.potionName;
 
@@ -86,7 +112,7 @@ module.exports = {
       if (ziele.length === 0) return;
 
       let imStapel = !!ctx.imStapel || selbstGelegt, selbstGesetzt = false;
-      if (!imStapel) {
+      if (!imStapel && !elixirPerm) {
         engine.legeInStapel(pileOwner, 'deleted', potionName);
         ctx.setFlag('imStapel', true);
         imStapel = true; selbstGesetzt = true;
@@ -128,6 +154,10 @@ module.exports = {
       await engine._delay(300);
 
       // Trank vom Gelöscht-Stapel nehmen (die EINE Potion IST die Kopie) und sichtbar hinüberfliegen lassen; erst bei der Landung liegt die Kopie im Stapel.
+      if (elixirPerm) {
+        // Das Permanent verlässt das Brett: erst sichtbar in den Gelöscht-Stapel (Flug wie beim Auslösen), dann gleich weiter auf die Ability.
+        await entferneElixir(engine, pi, elixirPerm, pileOwner);
+      }
       if (!selbstGelegt) {
         engine.takeFromPileSync(pileOwner, 'deleted', potionName, { last: true, _verwahrungFreigabe: true, source: CARD_NAME });
         gebe();
