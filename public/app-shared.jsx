@@ -3041,6 +3041,22 @@ const ZONE_ANIM_SFX = {
     { name: 'pull_crack',   opts: { rate: 1.1, volume: 0.8, delay: 440, category: null, dedupe: 0 } },
     { name: 'heavy_impact', opts: { rate: 1.4, volume: 0.45, delay: 470, category: null, dedupe: 0 } },
   ],
+  // Undead Guardian Angel: dunkle Nekromantie. Bonus-Leben: Runenkreis (tief), das Herz steigt (`buff`), pocht, sinkt in die Brust. Rettung: Runen, Säule, kreisende Schädel, Blitz der Wiederkehr bei 1250 ms.
+  undead_bonus_life: [
+    { name: 'elem_dark', opts: { rate: 0.7,  volume: 1.0, category: null, dedupe: 0 } },
+    { name: 'buff',      opts: { rate: 0.6,  volume: 0.8, delay: 300, category: null, dedupe: 0 } },
+    { name: 'doom_tick', opts: { rate: 0.8,  volume: 0.8, delay: 820, category: null, dedupe: 0 } },
+    { name: 'doom_tick', opts: { rate: 0.9,  volume: 0.8, delay: 980, category: null, dedupe: 0 } },
+    { name: 'elem_dark', opts: { rate: 0.5,  volume: 0.8, delay: 1400, category: null, dedupe: 0 } },
+  ],
+  undead_guardian_revival: [
+    { name: 'elem_dark',  opts: { rate: 0.6, volume: 1.0, category: null, dedupe: 0 } },
+    { name: 'pull_swell', opts: { rate: 0.6, volume: 0.9, delay: 250, category: null, dedupe: 0 } },
+    { name: 'elem_dark',  opts: { rate: 0.8, volume: 0.9, delay: 700, category: null, dedupe: 0 } },
+    { name: 'revive',     opts: { rate: 0.75, volume: 1.0, delay: 1180, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 0.7, volume: 0.7, delay: 1250, category: null, dedupe: 0 } },
+    { name: 'elem_dark',  opts: { rate: 0.5, volume: 0.8, delay: 1500, category: null, dedupe: 0 } },
+  ],
   // Inverted Centaur: Heil-Funkeln, Kippen (Debuff), dumpfer Einschlag der roten Kreuze.
   inverted_heal: [
     { name: 'heal',         opts: { rate: 1.1, volume: 0.6 } },

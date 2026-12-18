@@ -16,10 +16,13 @@
 //    `actionHealHero` (Overheal Shock / Inverted Centaur wandeln sie in Schaden um und der Held fällt trotzdem). Der Effekt ist mit dem Auslösen verbraucht (`counters._ugaVerbraucht`, vor der Heilung gesetzt:
 //    keine Endlosschleife); danach ist die Kreatur eine gewöhnliche 150-HP-Kreatur. Hat ein anderer Retter (Guardian Angel, Extra-Leben) den Helden schon gerettet, bleibt der Effekt liegen.
 //  • „Not negated by the effect of Necromancy": `bypassNecromancyNegation` — Necromancy negiert diese Kreatur gar nicht. Andere Negation/Frost/Betäubung legt den Effekt still (Ruhen), er bleibt dann liegen.
-//  • Bild: wie Guardian Angel (`play_guardian_angel` + `holy_revival`).
+//  • Bilder (Spielgestalter 19.12.2026, DUNKLE Nekromantie): bei der Beschwörung per Necromancy `undead_bonus_life` auf dem Helden (das untote Bonus-Leben), bei der Rettung `undead_guardian_revival` (statt Engel/Heilig).
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Undead Guardian Angel';
+const BONUS_MS = 1700;          // `undead_bonus_life` im Client (Beschwörung per Necromancy)
+const REVIVE_MS = 2100;         // `undead_guardian_revival` im Client
+const REVIVE_HEAL_MS = 1250;    // Blitz der Wiederkehr: ab hier wirkt die Heilung
 
 module.exports = {
   activeIn: ['support'],
@@ -29,6 +32,16 @@ module.exports = {
   bypassDeadHeroFilter: true,
 
   hooks: {
+    /** Beschwörung per Necromancy: der Held zeigt sein untotes BONUS-LEBEN (dunkle Nekromantie: Runenkreis, Herz mit Schädel steigt auf und sinkt in die Brust). */
+    onPlay: async (ctx) => {
+      const engine = ctx._engine;
+      const inst = ctx.card;
+      if (!inst || ctx.playedCard?.id !== inst.id || !ctx._summonedByNecromancy || inst.zone !== 'support') return;
+      engine._broadcastEvent('play_zone_animation', { type: 'undead_bonus_life', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: -1, duration: BONUS_MS });
+      engine.log('undead_guardian_angel_bonus', { creature: inst.name, heroIdx: inst.heroIdx });
+      await engine._delay(BONUS_MS);
+    },
+
     onHeroKO: async (ctx) => {
       const engine = ctx._engine;
       const inst = ctx.card;
@@ -48,14 +61,14 @@ module.exports = {
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: inst.controller ?? inst.owner });
       hero.hp = 1;   // engine-direkt-ok: Todes-Ersetzung durch eine Karte in der Spalte des Helden (wie Guardian Angel); die volle Heilung danach läuft über `actionHealHero`
       engine.sync();
-      engine._broadcastEvent('play_guardian_angel', { owner: seite, heroIdx: inst.heroIdx });
-      await engine._delay(1200);
-      engine._broadcastEvent('play_zone_animation', { type: 'holy_revival', owner: seite, heroIdx: inst.heroIdx, zoneSlot: -1 });
-      await engine._delay(600);
+      // Dunkle Nekromantie statt Engel: Runen, Dunkelfeuer-Säule, kreisende Schädel — der Blitz der Wiederkehr fällt bei `REVIVE_HEAL_MS`, dort wirkt die Heilung.
+      engine._broadcastEvent('play_zone_animation', { type: 'undead_guardian_revival', owner: seite, heroIdx: inst.heroIdx, zoneSlot: -1, duration: REVIVE_MS });
+      await engine._delay(REVIVE_HEAL_MS);
       const maxHp = hero.maxHp || 400;
       await engine.actionHealHero({ name: CARD_NAME, owner: inst.controller ?? inst.owner, heroIdx: inst.heroIdx }, hero, maxHp - 1);
       engine.log('undead_guardian_angel', { hero: hero.name, healed: hero.hp > 0 });
       engine.sync();
+      await engine._delay(REVIVE_MS - REVIVE_HEAL_MS);                  // die Animation klingt aus
     },
   },
 

@@ -19670,6 +19670,109 @@ const ANIM_REGISTRY = {
       }
     }, 900, null, { radius: (p) => [Math.max(p.w || 80, 80) * 1.35, Math.max(p.h || 100, 100) * 1.25], z: 10140 });
   })(),
+  // ── Undead Guardian Angel (19.12.2026): DUNKLE NEKROMANTIE auf dem Helden — PIXELART (Canvas-Szene `ppSzene`, Zelle = Hero-Pixel, kein Alpha: Bayer-Dither). Zwei Typen:
+  //  • `undead_bonus_life` (Beschwörung per Necromancy): ein violetter Runenkreis dreht sich zu Füßen des Helden, ein dunkles Herz mit Totenkopf steigt auf, pocht zweimal und sinkt in die Brust des Helden —
+  //    das untote BONUS-LEBEN (1700 ms; Server: cards/effects/undead-guardian-angel.js `BONUS_MS`).
+  //  • `undead_guardian_revival` (die Rettung vor dem Tod): Runenkreise, eine violett-schwarze Säule aus Dunkelfeuer, fünf kreisende Totenköpfe, dann der Blitz der Wiederkehr bei 1250 ms (dort fällt die Heilung),
+  //    Schockringe und aufsteigende Irrlichter (2100 ms).
+  undead_bonus_life: (() => {
+    const HERZ = ['.###.###.', '#########', '#########', '#########', '.#######.', '..#####..', '...###...', '....#....'];
+    const SCHAEDEL = ['.#####.', '#######', '##.#.##', '#######', '.#####.', '..#.#..'];
+    const C = { schwarz: ppHex('#08060c'), tief: ppHex('#50008c'), mittel: ppHex('#751ff9'), hell: ppHex('#a952ff'), licht: ppHex('#d6b3f9') };
+    return ppSzene((g, t, sz, tl) => {
+      const S = sz.S, cx = Math.round(sz.cx), cy = Math.round(sz.cy), hw = sz.hw * 2, hh = sz.hh * 2, fuss = cy + Math.round(hh * 0.38);
+      const k = Math.max(1, Math.round(hh / 18));
+      const ein = (u) => Math.min(1, Math.max(0, u));
+      const aus = ein(1 - (t - 1250) / 450);                                    // alles klingt ab 1250–1700 per Dither aus
+      // Runenkreise am Boden
+      { const u = ein(t / 450), r = hw * 0.62 * (1 - Math.pow(1 - u, 3));
+        g.band(cx, fuss, r, r * 0.34, 1, C.mittel, 0.9 * aus, [3, 3], t / 220);
+        g.band(cx, fuss, r * 0.62, r * 0.62 * 0.34, 1, C.hell, 0.8 * aus, [2, 2], -t / 160);
+        g.ellipse(cx, fuss, r * 0.9, r * 0.3, C.tief, 0.22 * aus); }
+      // Dunkle Aura um den Helden (pochend)
+      if (t > 700 && t < 1500) g.ellipse(cx, cy, hw * 0.5, hh * 0.55, C.tief, (0.18 + 0.1 * Math.sin(t / 70)) * aus);
+      // Irrlichter
+      tl.wisps.forEach((w) => {
+        const q = (t - w.t0) / w.dur; if (q < 0 || q > 1) return;
+        const x = cx + w.dx + Math.round(Math.sin(q * 6 + w.ph) * 2), y = Math.round(fuss - q * hh * (0.9 + w.hoch));
+        const o = q < 0.15 ? q / 0.15 : 1 - (q - 0.15) / 0.85;
+        g.rect(x - 1, y - 1, 3, 3, C.hell, o * 0.5); g.rect(x, y, 1 + (w.gr), 1 + (w.gr), w.farbe, o);
+      });
+      // Das untote Herz: steigt auf, pocht zweimal, sinkt in die Brust
+      const hx = cx, oben = Math.round(cy - hh * 0.62), brust = Math.round(cy - hh * 0.05);
+      let hy = null, pulse = 0;
+      if (t >= 250 && t < 800) hy = Math.round(fuss - (fuss - oben) * (1 - Math.pow(1 - (t - 250) / 550, 2)));
+      else if (t >= 800 && t < 1150) { hy = oben; pulse = (t - 800 < 120 || (t - 800 > 175 && t - 800 < 295)) ? 1 : 0; }
+      else if (t >= 1150 && t < 1400) hy = Math.round(oben + (brust - oben) * ein((t - 1150) / 250));
+      if (hy !== null) {
+        const sk = t >= 1150 ? Math.max(1, k - Math.round(((t - 1150) / 250) * (k - 1))) : k + pulse;
+        const o = t >= 1300 ? 1 - ein((t - 1300) / 100) : 1;
+        for (let j = 0; j < HERZ.length; j++) for (let i = 0; i < HERZ[j].length; i++) if (HERZ[j][i] === '#') {
+          const rand = j === 0 || i === 0 || i === 8 || HERZ[j][i - 1] !== '#' || HERZ[j][i + 1] !== '#' || !HERZ[j - 1] || HERZ[j - 1][i] !== '#' || !HERZ[j + 1] || HERZ[j + 1][i] !== '#';
+          g.rect(hx + (i - 4) * sk, hy + (j - 4) * sk, sk, sk, rand ? (pulse ? C.licht : C.hell) : (j < 3 ? C.mittel : C.tief), o);
+        }
+        // kleiner Totenkopf auf dem Herz
+        if (t < 1150) for (let j = 0; j < SCHAEDEL.length; j++) for (let i = 0; i < 7; i++) if (SCHAEDEL[j][i] === '#') g.rect(hx + (i - 3) * Math.max(1, sk - 1) + 0, hy + (j - 4) * Math.max(1, sk - 1) - sk * 5 - 2, Math.max(1, sk - 1), Math.max(1, sk - 1), C.licht, o * 0.9);
+      }
+      // Einschlag in der Brust: Schockring
+      { const u = (t - 1400) / 300; if (u >= 0 && u <= 1) { g.band(cx, cy, 3 + u * hw * 0.6, (3 + u * hw * 0.6) * 0.8, 2, C.hell, 1 - u); g.ellipse(cx, cy, hw * 0.35 * (1 - u), hh * 0.3 * (1 - u), C.licht, 1 - u); } }
+    }, 1700, (sz) => ({
+      wisps: Array.from({ length: 16 }, () => ({ t0: Math.random() * 700, dur: 700 + Math.random() * 600, dx: Math.round((Math.random() - 0.5) * sz.hw * 2.2), ph: Math.random() * 6, hoch: Math.random() * 0.4,
+        gr: Math.random() < 0.4 ? 1 : 0, farbe: [C.mittel, C.hell, C.tief][Math.floor(Math.random() * 3)] })),
+    }), { radius: (p) => [Math.max(p.w || 90, 90) * 1.0, Math.max(p.h || 120, 120) * 0.95], z: 10140 });
+  })(),
+  undead_guardian_revival: (() => {
+    const SCHAEDEL = ['.#####.', '#######', '##.#.##', '#######', '.#####.', '..#.#..'];
+    const C = { schwarz: ppHex('#08060c'), tief: ppHex('#50008c'), mittel: ppHex('#751ff9'), hell: ppHex('#a952ff'), licht: ppHex('#d6b3f9'), weiss: ppHex('#f1e5fa') };
+    return ppSzene((g, t, sz, tl) => {
+      const S = sz.S, cx = Math.round(sz.cx), cy = Math.round(sz.cy), hw = sz.hw * 2, hh = sz.hh * 2, fuss = cy + Math.round(hh * 0.38), kopf = cy - Math.round(hh * 0.62);
+      const ein = (u) => Math.min(1, Math.max(0, u));
+      const aus = ein(1 - (t - 1700) / 400);
+      const k = Math.max(1, Math.round(hh / 20));
+      // Runenkreise: drei gegenläufige gestrichelte Bänder, wachsen auf
+      { const u = ein(t / 500), r = hw * 0.95 * (1 - Math.pow(1 - u, 3));
+        g.band(cx, fuss, r, r * 0.34, 1, C.mittel, 0.95 * aus, [3, 3], t / 200);
+        g.band(cx, fuss, r * 0.74, r * 0.74 * 0.34, 1, C.hell, 0.9 * aus, [2, 3], -t / 150);
+        g.band(cx, fuss, r * 0.5, r * 0.5 * 0.34, 1, C.licht, 0.8 * aus, [2, 2], t / 110);
+        g.ellipse(cx, fuss, r, r * 0.34, C.tief, 0.2 * aus); }
+      // Dunkelfeuer-Säule: wächst vom Boden zum Kopf, flackert im Dither
+      if (t > 150 && t < 1950) {
+        const u = ein((t - 150) / 700), hoehe = (fuss - kopf + 6) * u, breite = hw * 0.34 * (1 + 0.15 * Math.sin(t / 60)) * (t > 1250 ? 1 + (t - 1250) / 500 : 1);
+        const staerke = (t < 1250 ? 0.35 + 0.4 * ein((t - 150) / 1100) : 0.75) * aus;
+        for (let y = 0; y < hoehe; y++) {
+          const yy = fuss - y, w = breite * (0.75 + 0.25 * Math.sin(y * 0.35 + t / 90)), a = staerke * (1 - 0.35 * (y / Math.max(1, hoehe)));
+          g.rect(Math.round(cx - w), yy, Math.round(w * 2), 1, (y + (t / 40 | 0)) % 5 === 0 ? C.schwarz : (y % 3 === 0 ? C.mittel : C.tief), a);
+        }
+      }
+      // Totenköpfe: fünf kreisen im Aufstieg um den Helden, bei der Wiederkehr fliegen sie auseinander
+      for (let i = 0; i < 5; i++) {
+        const t0 = 300 + i * 90; if (t < t0 || t > 1550) continue;
+        const ang = (t - t0) / 260 + i * 1.2566, u = ein((t - t0) / 800), burst = t > 1250 ? (t - 1250) / 300 : 0;
+        const rx = hw * (0.55 + burst * 0.9), ry = hh * (0.28 + burst * 0.25);
+        const x = cx + Math.round(Math.cos(ang) * rx), y = Math.round(fuss - u * (fuss - kopf) * 0.9 + Math.sin(ang) * ry);
+        const o = burst > 0 ? 1 - ein(burst) : ein((t - t0) / 150);
+        const sk = Math.max(1, k - (Math.sin(ang) < 0 ? 1 : 0));
+        for (let j = 0; j < SCHAEDEL.length; j++) for (let ii = 0; ii < 7; ii++) if (SCHAEDEL[j][ii] === '#') g.rect(x + (ii - 3) * sk, y + (j - 3) * sk, sk, sk, (j === 2 && (ii === 2 || ii === 4)) ? C.schwarz : C.licht, o);
+        g.rect(x - 4 * sk, y - 4 * sk, 9 * sk, 9 * sk, C.tief, o * 0.18);
+      }
+      // Blitz der Wiederkehr (Heilung bei 1250 ms)
+      if (t >= 1100 && t < 1500) {
+        const u = (t - 1100) / 400, o = u < 0.4 ? u / 0.4 : 1 - (u - 0.4) / 0.6, r = hw * 1.0 * (0.5 + u);
+        g.radial(cx, cy, r, r * 0.9, [[0, [242, 232, 255], 1], [.3, [169, 82, 255], .9], [.65, [80, 0, 140], .55], [1, [12, 12, 20], 0]], o);
+      }
+      { const u = (t - 1250) / 520; if (u >= 0 && u <= 1) { g.band(cx, cy, 4 + u * hw * 1.2, (4 + u * hw * 1.2) * 0.7, 2, C.hell, 1 - u); g.band(cx, cy, 2 + u * hw * 0.8, (2 + u * hw * 0.8) * 0.7, 1, C.licht, 1 - u); } }
+      // Irrlichter: steigen vor und nach der Wiederkehr auf
+      tl.wisps.forEach((w) => {
+        const q = (t - w.t0) / w.dur; if (q < 0 || q > 1) return;
+        const x = cx + w.dx + Math.round(Math.sin(q * 7 + w.ph) * 3), y = Math.round(fuss + 2 - q * (hh * 1.15 + w.hoch));
+        const o = q < 0.12 ? q / 0.12 : 1 - (q - 0.12) / 0.88;
+        g.rect(x - 1, y - 1, 3, 3, C.tief, o * 0.6); g.rect(x, y, 1 + w.gr, 1 + w.gr, w.farbe, o);
+      });
+    }, 2100, (sz) => ({
+      wisps: Array.from({ length: 26 }, (_, i) => ({ t0: i < 14 ? 200 + Math.random() * 900 : 1250 + Math.random() * 500, dur: 700 + Math.random() * 600, dx: Math.round((Math.random() - 0.5) * sz.hw * 2.4), ph: Math.random() * 6,
+        hoch: Math.random() * 14, gr: Math.random() < 0.4 ? 1 : 0, farbe: [C.mittel, C.hell, C.licht][Math.floor(Math.random() * 3)] })),
+    }), { radius: (p) => [Math.max(p.w || 90, 90) * 1.5, Math.max(p.h || 120, 120) * 1.2], z: 10140 });
+  })(),
   // ── Inverted Centaur (18.12.2026): „Heilung wird zu Schaden“ — PIXELART (Canvas-Szene `ppSzene`, Rasterzelle = Hero-Pixel). Drei grüne Heil-Kreuze (7×7 Zellen) steigen aus dem Ziel auf,
   // blinken am Scheitel weiß/rot, kippen ROT und stürzen kopfüber zurück; beim Einschlag Sternfunken, ein Druckring und Splitter. Einschlag bei ~800 ms (die Engine wartet 820 ms, dann fällt der Schaden).
   inverted_heal: (() => {

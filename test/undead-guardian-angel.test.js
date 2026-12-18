@@ -43,7 +43,8 @@ test('Von Necromancy beschworen: der Held fällt NICHT, sondern wird voll geheil
   await toedlich(t, held);
   assert.equal(held.hp, 400, 'volle Heilung auf max HP');
   assert.equal(uga.counters._ugaVerbraucht, true);
-  assert.ok(t.events.some(([n]) => n === 'play_guardian_angel'));
+  assert.ok(t.events.some(([n, d]) => n === 'play_zone_animation' && d.type === 'undead_guardian_revival'), 'dunkle Nekromantie statt Engel');
+  assert.ok(!t.events.some(([n]) => n === 'play_guardian_angel'));
   await toedlich(t, held);
   assert.ok(held.hp <= 0, 'zweiter Tod: kein Schutz mehr');
 });
@@ -98,4 +99,16 @@ test('Ein anderer Retter war schneller (Held lebt schon): der Effekt bleibt lieg
 test('Necromancy negiert die Kreatur nicht (Skript-Vertrag)', () => {
   const src = fs.readFileSync(path.join(__dirname, '..', 'cards', 'effects', 'necromancy.js'), 'utf8');
   assert.match(src, /bypassNecromancyNegation === true/);
+});
+
+test('Beschwörung per Necromancy: der Held zeigt das untote Bonus-Leben (dunkle Nekromantie); von der Hand beschworen: keine Animation', async () => {
+  const t = neu();
+  const uga = t.kreatur(0, 0, 0, CARD);
+  await S.hooks.onPlay({ _engine: t.e, card: uga, playedCard: uga, _summonedByNecromancy: true });
+  const a = t.events.filter(([n, d]) => n === 'play_zone_animation' && d.type === 'undead_bonus_life');
+  assert.equal(a.length, 1);
+  assert.deepEqual([a[0][1].owner, a[0][1].heroIdx, a[0][1].zoneSlot], [0, 0, -1], 'auf dem Helden der Spalte');
+  const u = neu(); const hand = u.kreatur(0, 0, 0, CARD, false);
+  await S.hooks.onPlay({ _engine: u.e, card: hand, playedCard: hand });
+  assert.equal(u.events.filter(([n, d]) => d && d.type === 'undead_bonus_life').length, 0);
 });
