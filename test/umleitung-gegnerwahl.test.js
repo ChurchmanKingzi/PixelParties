@@ -174,3 +174,14 @@ test('Assault Eagle: die Antwort des Gegners (50 Schaden auf Ziele seiner Wahl) 
   assert.equal(hpH(t, 1, 0), 400, 'der vom Gegner gewählte Held 0 bleibt heil');
   assert.equal(steht(t, dummy), false);
 });
+
+test('Sacred Cattle: Opfer-Effekt („choose a target your opponent controls and Stun it") ist umleitbar; die Niederlage-Wahl des Zugspielers bleibt es nicht', async () => {
+  const t = neu();
+  const rind = t.kreatur(0, 0, 0, 'Sacred Cattle');
+  const dummy = t.kreatur(1, 0, 0, 'Test Dummy');
+  t.e.waehle = (liste) => [liste.find(x => x.type === 'hero' && x.heroIdx === 0).id];
+  await t.e.opfereKreatur(rind, { name: 'Gloomy Village', owner: 0, controller: 0 }, { animation: false });
+  assert.equal(t.gefragt('Test Dummy'), 1, 'Umleitungsfenster beim Betäuben des gegnerischen Ziels');
+  assert.notEqual(t.gs.players[1].heroes[0].statuses?.stunned != null, true, 'der Held 0 wurde nicht betäubt (der Dummy fing es ab)');
+  void dummy;
+});
