@@ -4,8 +4,9 @@
 // geben, ein wenig Zeit totzuschlagen – vielleicht 10, 15 Minuten, wenn man z. B. auf den Unterricht wartet.“).
 // Story-Dateien müssen diese Datei NICHT lesen; sie benutzen nur die Schnittstelle unten.
 //
-// STELLEN (versteckte Klickstellen über window.ppSpotProviders: blinken erst aus der Nähe, Name als Schild, wenn Rowan davorsteht;
-//   jede Stelle im Browser geprüft, Stand 18.12.2026):
+// STELLEN (Klickstellen über window.ppSpotProviders: blinken wie alle Ortsaktionen als Pixel-Karo im Sekundentakt, auch aus der Ferne
+//   (Gegenlesen 18.12.2026: als versteckte Stellen, die erst aus 2–3 Kacheln blinken, fand ein neuer Spieler den Brunnen in der freien
+//   Stunde nicht); Name als Schild, wenn Rowan davorsteht; jede Stelle im Browser geprüft, Stand 18.12.2026):
 //   Quad (campus_core)      fountain  35/33  „Sit by the fountain“          Brunnenrand vor dem bronzenen Gründer
 //                           bench     44/20  „Sit on the shady bench“       Bank unter Palme und Sonnenschirm neben dem großen Duelltisch
 //                           notice    46/25  „Read the notice board“        Anschlagbrett am Quad (ersetzt dort den Blicktext NOTICES.quad)
@@ -18,7 +19,7 @@
 //   Ferry Dock (gate)       pier      36/49  „Sit on the end of the pier“   Steg der Akademie (Möwen, Wasser)
 //   Port Mulligan (harbour) jetty     37/44  „Sit on the harbor jetty“      Holzsteg zwischen den Booten
 //   Market Square (market)  market    34/38  „Sit by the fish fountain“     Bank neben dem Fischbrunnen
-//   Draußen: bei Sturm nie; bei Regen nur Stellen mit Dach (steps, porch). Kein Angebot, solange die Zeit steht (Rallye, ppTimeFrozen),
+//   Draußen: bei Sturm, Schnee oder Hagel nie; bei Regen nur Stellen mit Dach (steps, porch). Kein Angebot, solange die Zeit steht (Rallye, ppTimeFrozen),
 //   jemand Rowan begleitet (follow_*), oder der Werktag gerade Frühstück/Unterricht ist (STORY.weekday.phase).
 //
 // ABLAUF (Szene idle_<stelle>, ohne eigenen Hintergrund: der Ort bleibt, Rowan steht danach, wo er stand)
@@ -40,7 +41,9 @@
 //   offer(s)              Kennungen der Stellen, die jetzt angeboten werden (Wetter, Uhrzeit, Türen)
 //   until(s, lid)         (lid: Ort oder Liste von Orten) der Termin, bis zu dem Rowan jetzt warten könnte: { end, at, what, where } (Minuten des Tages) oder null
 //   seen(s, id)           wie oft Rowan an dieser Stelle die Zeit vertrieben hat (keine Anzeige, nur für andere Dateien)
-// SPIELSTAND (nur hier geschrieben): s.vars.idle = { h: { <stelle>: [zuletzt gezeigte Zeilen] }, n: { <stelle>: Anzahl }, cur: {…} (nur
+//   sitting(s, id)        sitzt Rowan gerade noch dort (Sitzung vor höchstens fünf Minuten zu Ende)? 45b-bedtime.js: Heimweg von der Veranda
+// SPIELSTAND (nur hier geschrieben): s.vars.idle = { h: { <stelle>:<vorrat>: [zuletzt gezeigte Zeilen], <stelle>:obs: [letzte Beobachtungen] },
+//   n: { <stelle>: Anzahl }, last: [stelle, tag, minute] (Ende der letzten Sitzung), cur: {…} (nur
 //   während der Szene) }. Keine Flags, kein Wissen, keine Zuneigung, keine Anzeige von Fortschritt.
 // Fischbuch: STORY.fishbook.see(<art>) (nur Arten, die an der Stelle und zur Tageszeit passen, sprites-trinkets.js: where/when).
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
@@ -49,6 +52,7 @@ const HM = (t) => { const p = String(t).split(":"); return (+p[0]) * 60 + (+p[1]
 const cur = () => (typeof S !== "undefined" ? S : null);
 const hsh = (a, b) => { let h = (a * 374761393 + b * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177 | 0; return (h ^ (h >>> 16)) >>> 0; };
 const DOW = (d) => ((d - 1) % 7 + 7) % 7;   // 0 = Montag
+const MARKET = [6, 20, 34, 48, 62, 76, 90, 104, 111, 125, 139, 153, 167, 181, 195, 209];   // Night Market (94-town-0.js MARKET, Bibel)
 const V = (s) => { s.vars = s.vars || {}; return s.vars.idle || (s.vars.idle = { h: {}, n: {} }); };
 const peek = (s) => (s && s.vars && s.vars.idle) || { h: {}, n: {} };
 const met = (s, id) => !!((s && s.flags) || {})["met_" + id];
@@ -72,7 +76,8 @@ function ctx(s) {
   const tod = m < 300 ? "night" : m < 420 ? "dawn" : m < 660 ? "morning" : m < 840 ? "midday" : m < 1050 ? "afternoon" : m < 1200 ? "evening" : "night";
   let wx = "clear"; try { if (STORY.weather && STORY.weather.now) wx = STORY.weather.now(s) || "clear"; } catch (e) { wx = "clear"; }
   return { m, d, dow, tod, wx, wet: wx === "rain" || wx === "storm", fog: wx === "fog", cloudy: wx === "cloudy" || wx === "fog",
-    light: tod !== "night", wknd: dow >= 5, act2: d >= 27, week1: d <= 7, exams: d >= 44 && d <= 47 };
+    light: tod !== "night", wknd: dow >= 5, act2: d >= 27, week1: d <= 7, exams: d >= 43 && d <= 49,   // Lernwoche 43–46, Zwischenprüfungen 47–49 (Bibel)
+    market: MARKET.indexOf(d) >= 0 };
 }
 // Bedingungen für Zeilen (c = ctx)
 const TOD = (...t) => (c) => t.indexOf(c.tod) >= 0;
@@ -82,7 +87,10 @@ const SUN = (c) => !c.wet && !c.cloudy && c.light && c.tod !== "dawn";
 const AND = (...f) => (c, s) => f.every((g) => g(c, s));
 const WET = (c) => c.wet, FOG = (c) => c.fog, GRAY = (c) => c.cloudy && !c.wet;
 const WKND = (c) => c.wknd;
+const LATE = (c) => c.m >= 1290 || c.m < 300;   // ab halb zehn: Mamas Ruhe ab zehn, die Fenster gehen aus
 const ACT2 = (c) => c.act2;
+// Bibel (places commons_beach, D27+): an der Reihe gehen Möwen und Katzen binnen einer Woche, die Geckos verstummen, die Nacht ist zu still
+const BIRDS = (c) => c.d < 27;
 // Zeile: L(text, bedingung), Gedanke: TH(text, bedingung)
 const L = (t, c) => ({ t, c: c || null });
 const TH = (t, c) => ({ t, c: c || null, th: true });
@@ -123,7 +131,7 @@ const SPOTS = [
   { id: "pier", label: "Sit on the end of the pier", map: "gate", tx: 36, ty: 49, lid: "ferry_dock", out: true, from: "05:30", to: "23:00", here: ["ferry_dock", "main_gate"],
     until: "Stay on the pier until", water: [["fish_mackerel", "day"], ["fish_sardine", "night"], ["fish_squid", "night"], ["fish_crab", "any"]], acts: [
       { text: "Dangle your feet over the water.", hint: "A quarter hour", min: 15, pool: "pier" },
-      { text: "Watch the gulls.", hint: "Ten minutes", min: 10, pool: "gulls", when: (c) => c.light }] },
+      { text: "Watch the gulls.", hint: "Ten minutes", min: 10, pool: "gulls", when: (c) => c.light && BIRDS(c) }] },
   { id: "jetty", label: "Sit on the harbor jetty", map: "harbour", tx: 37, ty: 44, lid: "harbor", out: true, from: "05:00", to: "22:30", here: ["harbor", "night_market"],
     until: "Stay on the jetty until", water: [["fish_mackerel", "day"], ["fish_stingray", "day"], ["fish_boot", "any"], ["fish_squid", "night"], ["fish_sardine", "night"]], acts: [
       { text: "Watch the boats.", hint: "A quarter hour", min: 15, pool: "boats" }] },
@@ -147,7 +155,7 @@ const POOLS = {
     L("At night the fountain is the only thing on the Quad still talking. You sit and listen to it go round.", TOD("night")),
     L("Under a gray sky the water looks grayer, and the founder looks as if somebody he was waiting for is late.", GRAY),
     L("Mist sits on the Quad. The top of the clock tower comes and goes, and the fountain carries on regardless.", FOG),
-    L("Weekend quiet. Nobody is crossing the Quad to anywhere, and the fountain sounds twice as loud for it.", AND(WKND, DAY)),
+    L("Weekend quiet. Nobody is crossing the Quad to anywhere, and the fountain sounds twice as loud for it.", AND(WKND, TOD("morning"))),
     L("You count the benches round the fountain, then the lamps. You count them again, to see if anything has changed. Nothing has."),
     L("Half the people crossing the Quad are reading as they walk. Nobody walks into the fountain. It is a near thing, twice.", (c) => c.exams && DAY(c)),
     L("Not a week on the island, and you already have a side of the rim you prefer.", (c) => c.week1 && c.d >= 3),
@@ -156,7 +164,7 @@ const POOLS = {
     TH("If I sit here long enough, will the founder blink first?", DAY)
   ],
   coins: [
-    L("Through the ripples: coins, mostly, a hair clip, and one card face down on the bottom, gone soft and pale. A Common. Somebody's luck."),
+    L("Through the ripples: coins, mostly, a hair clip, and one card face up on the bottom, gone soft and pale. A Common. Somebody's luck."),
     L("A scatter of Smug Coins on the bottom, and some mainland change that won't spend out here. Wishes in two currencies."),
     L("Somebody has thrown in a whole sleeved card. Through the water you can just make out the frame: a Creature, upside down. Well wished."),
     L("You don't take anything out. It feels like a rule nobody has needed to write down."),
@@ -167,7 +175,7 @@ const POOLS = {
   shade: [
     L("The bench by the big duel table sits under a palm and a striped parasol. You stretch your legs out and let the Quad come to you."),
     L("Somebody has scratched a scoreline into the armrest: 3–2. No names. Whoever it was, it mattered."),
-    L("The big duel table beside you is bare, its mat rolled and strapped. Someone will want it later. For now it's yours to look at."),
+    L("Nobody is playing at the big duel table beside you. Someone will want it later. For now it's yours to look at."),
     L("Towels on the grass, nobody on them: whoever left them is coming back. You keep an eye on them without being asked.", AND(DRY, DAY)),
     L("The clock tower strikes the quarter. On the far side of the Quad a door opens, lets out a burst of talk, and shuts on it again.", DAY),
     L("A gecko comes out from under the bench, does a few push-ups on the warm stone, and leaves unimpressed.", SUN),
@@ -185,26 +193,26 @@ const POOLS = {
     L("There's one matchup you always lose. You turn it over for a while from the other side of the table. Nothing yet. Something, nearly."),
     L("A Spell you never draw when you need it. You count your copies again. Still the same number. Still never there."),
     L("You build the deck you'd play if you owned every card on the island. Then you put it away. It's a lovely deck. It's not yours."),
-    TH("If I sit here long enough, the deck will build itself. That's how it works, isn't it?")
+    TH("Maybe the deck builds itself if I stop poking at it. Worth a try. It won't work.")
   ],
   notice: [
-    L("Club sign-ups, mostly. The gardening club wants hands, the photo club wants film, and the astronomy club wants, in capitals, CLEAR SKIES."),
+    L("Club posters, mostly. The gardening club wants hands, the photo club wants film, and the astronomy club wants, in capitals, CLEAR SKIES."),
     L("A lost deck box, blue. REWARD: GRATITUDE. Under it, in a different pen: HOW MUCH GRATITUDE."),
     L("A campus map with YOU ARE HERE rubbed off by fingers. You find where you are without it. That feels like something."),
     L("A card for the Judge Circle: MONDAYS, 7 PM, SEMINAR ROOM 2B. BRING A RULING YOU GOT WRONG."),
     L("BATTLE TEAM PRACTICE · WEEKDAYS 3–6 · STANDS OPEN. Somebody has drawn a small, very determined stick figure next to it."),
-    L("Every notice on the board has a date in the corner, small and upright, in pencil, even the ones that came without one."),
-    L("The fencing club and the boxing club have pinned their sign-up sheets side by side. Neither has a single name yet. They seem to be waiting each other out."),
-    L("The cooking club's menu for Friday. Most of it is crossed out and replaced with RICE. You respect the honesty."),
-    L("The outdoor club's poster: a drawing of a mountain, an arrow, and the words NOT THAT ONE. THE SMALL ONE."),
-    L("Monday: a fresh ladder notice is pinned over last week's, the corners not even curled yet.", (c) => c.dow === 0 && c.d >= 8),
+    L("Handwritten trade offers, three deep: WANT, HAVE, and one at the bottom that just says ANYTHING SHINY."),
+    L("A roommate complaint, typed, addressed TO WHOM IT CONCERNS. Somebody has written underneath: IT CONCERNS ALL OF US NOW."),
+    L("The Top Deck wants questions for its rules quiz. The envelope pinned under the notice is full, and the one sticking out of the top just says WHY."),
+    L("The outdoor club's poster: a drawing of the volcano, a dotted path up its side, and SENSIBLE SHOES in letters bigger than the volcano."),
+    L("Monday: somebody has pinned a copy of the new ladder sheet over last week's, the corners not even curled yet.", (c) => c.dow === 0 && c.d >= 8),
     L("SWIM SQUAD · WEDNESDAYS · THE POOL. Under it, in a different pen: BRING YOUR OWN TOWEL. THIS MEANS YOU.", (c) => c.dow === 1 || c.dow === 2),
     L("You read the notices by the nearest lamp, which only reaches the bottom half. The top half will have to keep.", TOD("night", "evening")),
-    TH("Nothing on here needs me. It's restful.")
+    TH("None of this is my problem. It's restful.")
   ],
   steps: [
     L("You sit on the warm top step of Monia Hall, between two columns, and watch the path down to the Quad.", SUN),
-    L("The brass plate by the door catches the light: MONIA HALL, and under it, smaller, THANK YOU. You've stopped wondering who it's thanking. Almost.", DAY),
+    L("The name plate by the door catches the light: MONIA HALL, and under it, smaller, two words in somebody's handwriting: Thank you. Who to, it doesn't say.", DAY),
     L("The steps are worn hollow in the middle by years of people sitting exactly where you are. You sit a little to the left, out of respect."),
     L("From up here you can see the clock tower, a slice of the Quad and the back of everybody's head. It's a good spot for nothing in particular.", AND(DRY, DAY)),
     L("The stone is still cool from the night. Somewhere inside a door is propped, and the hall breathes out floor polish.", TOD("dawn", "morning")),
@@ -214,7 +222,7 @@ const POOLS = {
     L("Rain on the Quad. You sit back under the portico with your knees up, dry by about a foot, and watch the path turn into a stream.", WET),
     L("Rain comes off the portico roof in a fringe. Behind it the Quad goes soft and gray, and the clock tower turns into a rumor.", WET),
     L("The rain drums on the portico. Every so often somebody runs past with a bag over their head, and you feel very wise.", AND(WET, DAY)),
-    L("The hall is shut for the weekend. Nobody comes up the steps but you, and a pigeon who seems to think it has an appointment.", AND(WKND, DAY)),
+    L("No lectures at the weekend. Nobody comes up the steps but you, and a pigeon who seems to think it has an appointment.", AND(WKND, DAY)),
     L("A few days ago you sat in there with the whole first year, being welcomed. From out here it looks smaller.", (c) => c.d >= 3 && c.d <= 7),
     TH("Nobody tells you how much of school is sitting on steps. Good. Nobody should.")
   ],
@@ -241,10 +249,10 @@ const POOLS = {
   tea: [
     L("Tea from the big urn, strong enough to stand a spoon in. You take it to the end of the blue table and drink it slowly, because it's hot, and because you can."),
     L("You sit at the teal table with your mug. The Mess hums round you: trays, chairs, a laugh that starts at one table and dies out at another."),
-    L("The tea comes with a lecture from the chalkboard: TRAYS BACK. CUPS BACK. MANNERS NOT OPTIONAL. You keep all three in mind."),
+    L("The chalkboard over the counter has the day's menu and, scrawled under it, somebody's rulings question. Somebody else has answered it, wrongly. You work out the right answer over your tea."),
     L("Breakfast hour: the smell of toast over everything and every table half full. You've already eaten at Mama's. The tea is just for company.", (c, s) => c.m < 570 && !!((s.flags || {})["wd" + s.day + "_bf"])),
     L("Breakfast hour: the smell of toast over everything and every table half full. You hold your tea and let the room wake up round you.", (c, s) => c.m < 570 && !((s.flags || {})["wd" + s.day + "_bf"])),
-    L("Lunchtime. You find the last bit of bench at the purple table and nurse your tea while the room fills and empties.", (c) => c.m >= 690 && c.m < 840),
+    L("Lunchtime. You find the last free chair at the purple table and nurse your tea while the room fills and empties.", (c) => c.m >= 690 && c.m < 840),
     L("Dinner smells from the kitchen hatch. You'll eat at Mama's; the tea is just something warm to hold.", (c) => c.m >= 1050),
     L("Rain on the windows, and everybody has come in out of it at once. You hold your mug in both hands and listen to the room steam.", WET),
     L("The water cooler by the wall gulps to itself every few minutes. You find yourself waiting for it."),
@@ -254,16 +262,17 @@ const POOLS = {
     L("Coffee from the urn, black, because the milk jug is empty and nobody is admitting it. You drink it at the counter in four careful sips."),
     L("You drink your coffee by the vending machine and read its buttons. Several of them promise more than a vending machine can deliver."),
     L("The coffee is bad in a reliable way. You finish it anyway and stack your cup with the others."),
-    L("You stand at the counter with your coffee and read the banners over the tables, one color for each, till you could draw them from memory.")
+    L("You stand at the counter with your coffee and read the four banners on the wall, one for each table's color, till you could draw them from memory.")
   ],
   porch: [
-    L("You sit on the top step of bungalow 7 with your elbows on your knees. The row does what the row does: doors, voices, somebody's radio."),
+    L("You sit on the top step of bungalow 7 with your elbows on your knees. The row does what the row does: doors, voices, somebody's radio.", (c) => !LATE(c)),
     L("From the step you can see a strip of sea between the roofs. It changes color twice while you watch.", DAY),
-    L("A gecko on the post beside you. You hold still. It holds still. Neither of you blinks first."),
+    L("A gecko on the post beside you. You hold still. It holds still. After a while it decides you're furniture and goes back to hunting moths.", BIRDS),
     L("Morning on the row: towels over every rail, and the smell of coffee drifting over from Mama's Kitchen.", AND(DRY, TOD("dawn", "morning"))),
-    L("The boards of the step are hot through your trousers. Down on the sand the sea comes in, thinks about it, and goes out.", AND(SUN, TOD("midday", "afternoon"))),
-    L("Evening on the row. The sand goes blue, then gray, and somewhere above your head the first gecko starts up.", AND(DRY, TOD("evening"))),
-    L("Night. Down the row the windows go dark one at a time. You stay out until the surf is the loudest thing left.", TOD("night")),
+    L("The boards of the step are hot from the sun. Down on the sand the sea comes in, thinks about it, and goes out.", AND(SUN, TOD("midday", "afternoon"))),
+    L("Evening on the row. The sand goes blue, then gray, and somewhere above your head the first gecko starts up.", AND(DRY, TOD("evening"), BIRDS)),
+    L("Night on the row, and it is quieter than it should be. You can't think what's missing. You sit a while longer anyway.", AND(DRY, TOD("night"), (c) => c.d >= 30)),
+    L("Night. Down the row the windows go dark one at a time. You stay out until the surf is the loudest thing left.", LATE),
     L("Rain drums on the roof and runs off the eaves in a fringe. You sit right at the back of the step, dry, and watch the sand go dark.", WET),
     L("The rain has emptied the row. On every porch somebody sits at the back, knees up, watching the same rain.", AND(WET, DAY)),
     L("Weekend: the row sleeps late. The only thing awake is the sea, and it isn't in a hurry.", AND(WKND, TOD("dawn", "morning"))),
@@ -276,8 +285,8 @@ const POOLS = {
     L("Six skips. You count them twice in your head to be sure. Nobody saw. It still counts."),
     L("The sea is too lively for skimming. Every stone you send gets swallowed on its second bounce. You keep going on principle.", (c) => c.cloudy),
     L("You find the perfect stone: flat, round, heavy enough. You can't bring yourself to throw it, and it goes in your pocket instead."),
-    L("A gull follows your third stone out, lands where it sank, and looks back at you as though you owe it something."),
-    L("Low tide. The wet sand is full of flat stones, and you skim until your arm complains.", TOD("morning")),
+    L("A gull follows your third stone out, lands where it sank, and looks back at you as though you owe it something.", BIRDS),
+    L("The tide has gone out a little and left flat stones in the wet sand. You skim until your arm complains.", TOD("morning")),
     L("The water's gone glassy in the evening calm. Your stones skip long and low across it, leaving rings that take ages to fade.", AND(DRY, TOD("evening")))
   ],
   water: [
@@ -288,13 +297,13 @@ const POOLS = {
     L("Night on the shore. The water is black and the foam is white, and that's all the color there is.", TOD("night")),
     L("Fog over the cove. The sea is a sound more than a sight, and you sit and listen to it.", FOG),
     L("The sun sits low over the water and lays a bright road across it, straight to you. You don't take it anywhere.", AND(SUN, TOD("evening"))),
-    TH("If I sat here long enough, would the sea say something new? Probably the same thing again. That's fine.")
+    TH("The sea keeps saying the same thing. I keep listening anyway.")
   ],
   pier: [
     L("You sit on the edge of the pier with your feet over the water. The boards are warm, and the sea under them is a deep, honest blue.", SUN),
     L("Small fish hang in the shadow of the pier, all facing the same way, waiting for something. You wait with them.", DAY),
     L("The water slaps the pilings in no particular rhythm. After a while you stop trying to find one."),
-    L("Ferry morning: mail sacks wait on a handcart at the top of the pier, tied and labeled. Somebody's letters are in there. Maybe even yours.", (c) => (c.dow === 2 || c.dow === 5) && c.m < 630 && c.light),
+    L("Ferry morning: the mail sacks wait on the luggage cart at the top of the pier, tied and labeled for the boat. Somebody's letters are in there. Maybe even yours.", (c) => (c.dow === 2 || c.dow === 5) && c.m < 630 && c.light),
     L("The sun goes down and leaves the water lit from underneath. You sit until your feet are in shadow.", AND(SUN, TOD("evening"))),
     L("At night the pier is the edge of everything. Past the end of it there is only dark water and a few lights, very far off.", TOD("night")),
     L("Fog. The pier ends in nothing in particular. You sit at the edge of it and listen to water you can't see.", FOG),
@@ -315,19 +324,19 @@ const POOLS = {
     L("Ropes creak. Water slaps the stones. On the far side of the harbor a radio plays something with an accordion in it, very small."),
     L("Morning in the harbor: nets hung to dry, crates stacked, the fish market hosing its floor into the sea.", AND(DRY, TOD("dawn", "morning"))),
     L("Evening. The boats are all in, and the water between them goes gold and then gray.", AND(DRY, TOD("evening"))),
-    L("Up behind you the Night Market is setting up: lanterns going up on strings, the first smoke from the skewer stalls.", (c) => c.dow === 5 && c.d >= 6 && (c.d - 6) % 14 === 0 && c.m >= 1050),
+    L("Up behind you the Night Market is setting up: lanterns going up on strings, the first smoke from the skewer stalls.", (c) => c.market && c.m >= 1050),
     L("The harbor lamps make long wobbling lines on the black water. A boat creaks somewhere, settling in for the night.", TOD("night")),
     L("Fog in the harbor. The masts nearest you are masts; the rest are pencil lines; the far side isn't there at all.", FOG),
     TH("Port Mulligan doesn't need me for anything. It's very relaxing.")
   ],
   square: [
     L("The bronze fish on its column spits its thin arc into the basin, over and over, with the patience of something that has never once missed."),
-    L("Market Square goes past you: baskets, bicycles, a dog with a purpose. Nobody here needs you for anything.", AND(DAY, DRY)),
+    L("Market Square goes past you: baskets, bicycles, a dog with a purpose. Everybody has an errand but you.", AND(DAY, DRY)),
     L("The café tables by the fountain are full of people doing nothing very slowly. You join in from your bench.", AND(DAY, DRY)),
     L("One stall's pyramid of oranges has a gap at the top where somebody bought the best one. You find you mind, on its behalf.", AND(DAY, DRY, WKND)),
     L("Market morning: awnings going up, crates coming off carts, and the fish fountain the only thing on the square properly awake.", AND(DRY, TOD("morning"))),
     L("The stalls are packing up. The awnings come down one after another, clatter by clatter, and the square gets bigger.", AND(DRY, TOD("evening"))),
-    L("The square at night: the fountain, the gas lamps, and your own footsteps when you shift on the bench.", TOD("night")),
+    L("The square at night: the fountain, the lamps, and the scrape of the bench when you shift on it.", TOD("night")),
     L("Weekend crowd on the square: students in their Saturday clothes, trying to look as though they live here.", AND(WKND, DAY, DRY)),
     TH("I could sit here and be a local. For ten minutes, anyway.")
   ]
@@ -362,7 +371,7 @@ function offered(sp, s) {
   if (Object.keys(s.flags || {}).some((k) => k.indexOf("follow_") === 0 && s.flags[k])) return false;
   try { const ph = STORY.weekday && STORY.weekday.phase ? STORY.weekday.phase(s) : null; if (ph === "bf" || ph === "school") return false; } catch (e) {}
   if (!inHours(sp, s.minutes)) return false;
-  if (sp.out) { const c = ctx(s); if (c.wx === "storm") return false; if (c.wet && !sp.roof) return false; }
+  if (sp.out) { const c = ctx(s); if (c.wx === "storm" || c.wx === "snow" || c.wx === "hail") return false; if (c.wet && !sp.roof) return false; }   // Schnee/Hagel (übernatürlich, weather.js): draußen nichts
   if (sp.room) { try { if (STORY.ambient && STORY.ambient.lockText && STORY.ambient.lockText(sp.room, s)) return false; } catch (e) {} }
   return true;
 }
@@ -372,7 +381,9 @@ const val = (v, s) => (typeof v === "function" ? v(s) : v);
 function until(s, lid) {
   if (!s) return null;
   const now = s.minutes;
-  // (1) Werktag, freie Stunde: Abholen um 08:55 (46c-weekday.js); das Abholen läuft danach von selbst, egal wo Rowan im Kerngebiet sitzt
+  // (1) Werktag, freie Stunde: Abholen um 08:55 (46c-weekday.js); das Abholen läuft danach von selbst, egal wo Rowan im Kerngebiet sitzt.
+  //     Kalendertermine zählen in der freien Stunde nicht: der einzige dort („Classes begin“, Tag 3, 08:40 auf dem Quad) ist derselbe
+  //     Unterricht, und um 08:40 geschieht nichts (Gegenlesen 18.12.2026: Warten bis 08:40 ließ Rowan ohne Folge sitzen).
   try {
     const wd = STORY.weekday;
     if (wd && wd.phase && wd.phase(s) === "free" && wd.T) {
@@ -380,8 +391,8 @@ function until(s, lid) {
       return end > now ? { end, at: end, what: "class", where: null, pickup: true } : null;
     }
   } catch (e) {}
-  // (2) bekannte Kalendertermine dieses Tages (calendar-ui.js: window.ppDates, mit den Terminen aus ppDatesExtra)
   let best = null;
+  // (2) bekannte Kalendertermine dieses Tages (calendar-ui.js: window.ppDates, mit den Terminen aus ppDatesExtra)
   try {
     const list = (typeof window !== "undefined" && Array.isArray(window.ppDates)) ? window.ppDates : [];
     for (const d of list) {
@@ -427,26 +438,34 @@ function places(s) {
   return out;
 }
 function observe(s, sp, before) {
-  const roll = hsh(s.day * 24 + Math.floor(s.minutes / 60), sp.i * 131 + 7) % 4;
-  // selten (etwa jede vierte Stunde und Stelle): eine bekannte Figur ist da oder kommt vorbei
+  // Wurf je Sitzung (Uhrzeit und Zähler der Stelle), nicht je Stunde: sonst bringt jede Sitzung derselben Stunde dieselbe Beobachtung
+  const st = V(s), n = (st.n[sp.id] || 0), last = st.h[sp.id + ":obs"] || [];
+  const out = observe1(s, sp, before, hsh(s.day * 1440 + s.minutes, sp.i * 131 + 7 + n) % 4);
+  if (!out) return null;
+  if (last.indexOf(out.k) >= 0) return null;                         // dieselbe Figur, derselbe Fisch: nicht gleich noch einmal
+  last.push(out.k); while (last.length > 2) last.shift(); st.h[sp.id + ":obs"] = last;
+  if (out.see) { try { if (STORY.fishbook && STORY.fishbook.see) STORY.fishbook.see(out.see).run(s); } catch (e) {} }
+  return out.t;
+}
+function observe1(s, sp, before, roll) {
+  // selten (etwa jede vierte Sitzung): eine bekannte Figur ist da oder kommt vorbei
   if (roll === 0) {
     const after = places(s), H = sp.here || [sp.lid], inH = (p) => H.indexOf(p) >= 0;
     const ids = Object.keys(Object.assign({}, before, after)).sort();
     const here = ids.filter((id) => inH(after[id]) && inH(before[id]));
     const pass = ids.filter((id) => inH(after[id]) !== inH(before[id]));
     const k = hsh(s.day, sp.i * 17 + s.minutes);
-    if (pass.length) { const id = pass[k % pass.length]; return PASS[(k >>> 3) % PASS.length]("[[" + id + "|somebody you know]]"); }
-    if (here.length) { const id = here[k % here.length]; return HERE[(k >>> 3) % HERE.length]("[[" + id + "|somebody you know]]"); }
+    if (pass.length) { const id = pass[k % pass.length]; return { k: id, t: PASS[(k >>> 3) % PASS.length]("[[" + id + "|somebody you know]]") }; }
+    if (here.length) { const id = here[k % here.length]; return { k: id, t: HERE[(k >>> 3) % HERE.length]("[[" + id + "|somebody you know]]") }; }
     return null;
   }
   // am Wasser: ein Fisch fürs Fischbuch (nur Arten, die hier und zu dieser Tageszeit vorkommen)
   if (roll === 1 && sp.water) {
-    const c = ctx(s), night = c.tod === "night" || c.tod === "dawn" || c.tod === "evening";
+    const c = ctx(s), night = c.m >= 1110 || c.m < 360;                // Nachtfische erst nach Sonnenuntergang (Laternen an), bis kurz vor Tag
     const ok = sp.water.filter((w) => w[1] === "any" || (w[1] === "night" ? night : !night && !c.fog));
     if (!ok.length) return null;
-    const f = ok[hsh(s.day, sp.i * 53 + 3) % ok.length][0];
-    try { if (STORY.fishbook && STORY.fishbook.see) STORY.fishbook.see(f).run(s); } catch (e) {}
-    return FISH[f] || null;
+    const f = ok[hsh(s.day * 1440 + s.minutes, sp.i * 53 + 3) % ok.length][0];
+    return FISH[f] ? { k: f, t: FISH[f], see: f } : null;
   }
   return null;
 }
@@ -474,7 +493,7 @@ const TAIL = [
   { run: (s, io) => { try { const c = C(s), m = c.m || 0, k = pass(s, io, m); if (k < m) { c.b = null; c.c = ""; } else c.b = observe(s, BY[c.sp], c.p0 || {}); c.p0 = null; } catch (e) {} } },
   { when: has("b"), text: (s) => C(s).b || "" },
   { when: has("c"), think: true, text: (s) => C(s).c || "" },
-  { run: (s) => { try { const st = V(s), c = st.cur || {}; st.n[c.sp] = (st.n[c.sp] || 0) + 1; delete st.cur; } catch (e) {} } }
+  { run: (s) => { try { const st = V(s), c = st.cur || {}; st.n[c.sp] = (st.n[c.sp] || 0) + 1; st.last = [c.sp, s.day, s.minutes]; delete st.cur; } catch (e) {} } }
 ];
 // Beginn einer Tätigkeit: Zeile wählen, Figuren vorher merken (wer vorbeikommt), Zeit merken
 const begin = (sp, act) => ({ run: (s) => { try {
@@ -486,7 +505,7 @@ const beginUntil = (sp) => ({ run: (s) => { try {
   if (!u) { st.cur = { sp: sp.id, m: act.min, a: ln ? ln.t : "", ath: !!(ln && ln.th), p0: places(s) }; return; }
   const c = u.pickup ? "" : u.where && [sp.lid].concat(sp.at || []).indexOf(u.where) < 0
     ? u.what + " at " + clock(u.at) + ". Time to go."
-    : "Nearly " + clock(u.at) + ". " + u.what + ", right here.";
+    : ((t) => t.charAt(0).toUpperCase() + t.slice(1))(clock(u.at)) + ". " + u.what + ", right here.";
   st.cur = { sp: sp.id, m: Math.max(0, u.end - s.minutes), a: ln ? ln.t : "", ath: !!(ln && ln.th), c, p0: places(s) };
 } catch (e) {} } });
 // Text der Warte-Option: „Sit here until five to nine.“ (zur Laufzeit; in Prüfläufen ohne Spielstand ein fester Text)
@@ -509,6 +528,8 @@ STORY.idle = {
   offer: (s) => { s = s || cur(); return SPOTS.filter((sp) => offered(sp, s)).map((sp) => sp.id); },
   until: (s, lid) => until(s || cur(), lid || null),
   seen: (s, id) => (peek(s || cur()).n || {})[id] || 0,
+  // wo Rowan zuletzt saß und ob er dort gerade noch sitzt (Ende der Sitzung höchstens fünf Minuten her): 45b-bedtime.js (Veranda von Bungalow 7)
+  sitting: (s, id) => { const l = peek(s || cur()).last; s = s || cur(); return !!(l && s && l[0] === id && l[1] === s.day && s.minutes - l[2] >= 0 && s.minutes - l[2] <= 5); },
   clock
 };
 
@@ -516,7 +537,7 @@ STORY.idle = {
 if (typeof window !== "undefined" && typeof document !== "undefined") {
   (window.ppSpotProviders = window.ppSpotProviders || []).push(() => {
     const s = cur(); if (!s) return [];
-    return SPOTS.filter((sp) => offered(sp, s)).map((sp) => ({ id: sp.lid + ":idle_" + sp.id, label: sp.label, map: sp.map, tx: sp.tx, ty: sp.ty, lid: sp.lid, hidden: true,
+    return SPOTS.filter((sp) => offered(sp, s)).map((sp) => ({ id: sp.lid + ":idle_" + sp.id, label: sp.label, map: sp.map, tx: sp.tx, ty: sp.ty, lid: sp.lid,
       action: { id: "idle_" + sp.id, scene: "idle_" + sp.id } }));
   });
 }

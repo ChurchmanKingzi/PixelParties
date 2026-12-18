@@ -30,7 +30,7 @@ Nathan als Wirbelwind.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~136 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pick_3` — 46f-classes.js:30 · ~136 Wörter
+- `pick_3` — 46f-classes.js:31 · ~136 Wörter
 
 **Auslöser:**
 - aufgerufen von `wd_a_3` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)
