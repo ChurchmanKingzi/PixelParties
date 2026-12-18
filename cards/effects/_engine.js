@@ -8514,13 +8514,16 @@ class GameEngine {
     const zonen = this.gs.players[neuOwner]?.supportZones?.[neuHeroIdx];
     if (!zonen) return false;
     let platz = -1;
-    for (let z = 0; z < zonen.length; z++) {
+    // `opts.zoneSlot`: vom Spieler gewählte freie Zone (Tea, Reflection: Held ODER freie Support Zone); sonst/belegt die linkeste freie.
+    if (Number.isInteger(opts.zoneSlot) && opts.zoneSlot >= 0 && opts.zoneSlot < zonen.length && (zonen[opts.zoneSlot] || []).length === 0) platz = opts.zoneSlot;
+    for (let z = 0; platz < 0 && z < zonen.length; z++) {
       if ((zonen[z] || []).length === 0) { platz = z; break; }
     }
     if (platz < 0) return false;
     // ★ ATT-01/02: EIN Umhaengeweg (`actionTransferAttachment`) statt eines rohen Platztauschs — mit Austritts-/Eintritts-Haken und
     // `attachmentMovedToHost`, damit die Wirkung der Karte (Polymorph-ATK-Bonus, Fluch-ATK-Sperre, Mind-Control-Kontrolle …) mit umzieht.
-    const r = await this.actionTransferAttachment(inst, neuOwner, neuHeroIdx, platz, { sourceName: 'Tea', quiet: true, ...opts });
+    const { zoneSlot: _zs, ...restOpts } = opts;
+    const r = await this.actionTransferAttachment(inst, neuOwner, neuHeroIdx, platz, { sourceName: 'Tea', quiet: true, ...restOpts });
     return !!r?.success;
   }
 

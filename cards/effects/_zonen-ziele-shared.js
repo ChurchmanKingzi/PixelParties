@@ -30,4 +30,12 @@ function zonenWahl(ziele, ids) {
   return { heroIdx: t.heroIdx, slotIdx: t.type === 'hero' ? (t._autoSlot ?? t.slotIdx) : t.slotIdx };
 }
 
-module.exports = { ZONEN_CONFIG, zonenZiele, zonenWahl };
+/**
+ * Nur die Zonen-Ziele (ohne Heldenziel) für Picker, die ihre Heldenziele schon haben (Tea, Reflection): je freier Zone ein `equip`-Ziel mit Marke `_freierPlatz`
+ * (so unterscheidet es sich von einer Kreatur an belegter Zone) und `_heldIdx`.
+ */
+function freieZonenZiele(owner, heroIdx, frei) {
+  return (frei || []).map(si => ({ id: `equip-${owner}-${heroIdx}-${si}`, type: 'equip', owner, heroIdx, slotIdx: si, cardName: '', _freierPlatz: true }));
+}
+
+module.exports = { ZONEN_CONFIG, zonenZiele, zonenWahl, freieZonenZiele };

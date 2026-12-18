@@ -82,3 +82,80 @@ test('Boulder in a Bottle: Zonenziele für Menschen (CPU nur Helden); gewählte 
   await s.resolve(t2.e, 0, ['hero-1-0'], s.getValidTargets(t2.gs, 0));
   assert.equal(t2.e.cardInstances.find(c => c.name === 'Boulder in a Bottle' && c.zone === 'support').zoneSlot, 1, 'Heldenklick: üblicher Landeplatz (Mitte)');
 });
+
+// ── Audit 18.12.2026: weitere Karten ──────────────────────────────────────────────────────────────
+
+function eigene({ heroes = 3 } = {}) {
+  const t = neu({ heldenGegner: 0 });
+  const leer = () => [[], [], []];
+  const me = t.gs.players[0];
+  me.heroes = [0, 1, 2].map(i => i < heroes ? { name: i === 0 ? 'Rha\'Bi, the Living Skeleton' : 'Idej Lord Daiyo', hp: 500, maxHp: 500, atk: 40, statuses: {} } : { name: null, hp: 0 });
+  me.supportZones = [leer(), leer(), leer()];
+  return t;
+}
+
+test('Idej-Baustein: opts.slot legt in die gewählte freie Zone, sonst die linkeste', async () => {
+  const { attachIdejCardToHero } = require('../cards/effects/_idej-shared');
+  const t = eigene();
+  const inst = await attachIdejCardToHero(t.e, 0, 1, 'Idej Projection', { slot: 2 });
+  assert.equal(inst.zoneSlot, 2);
+  const inst2 = await attachIdejCardToHero(t.e, 0, 1, 'Idej Projection', { slot: 2 });   // belegt → linkeste
+  assert.equal(inst2.zoneSlot, 0);
+  const inst3 = await attachIdejCardToHero(t.e, 0, 2, 'Idej Projection');
+  assert.equal(inst3.zoneSlot, 0);
+});
+
+test('anhaengselUmziehen: opts.zoneSlot = gewählte freie Zone; belegt/fehlt → linkeste freie', async () => {
+  const t = neu({ heldenGegner: 2 });
+  const spiel = (slot, optionen) => {
+    const ps = t.gs.players[1];
+    ps.supportZones[0] = [[], [], []]; ps.supportZones[1] = [[], [], []];
+    ps.supportZones[0][0] = ['Gathering Storm'];
+    const inst = t.e._trackCard('Gathering Storm', 1, 'support', 0, 0);
+    return t.e.anhaengselUmziehen(inst, 1, 1, optionen).then(ok => ({ ok, inst, ps }));
+  };
+  const r = await spiel(0, { zoneSlot: 2 });
+  assert.equal(r.ok, true); assert.deepEqual(r.ps.supportZones[1][2], ['Gathering Storm']); assert.deepEqual(r.ps.supportZones[1][0], []);
+  t.e.cardInstances = t.e.cardInstances.filter(c => c.name !== 'Gathering Storm');
+  const r2 = await spiel(0, {});
+  assert.equal(r2.ok, true); assert.deepEqual(r2.ps.supportZones[1][0], ['Gathering Storm'], 'ohne Wahl: linkeste');
+});
+
+test('Rha\'Bi: Picker bietet Helden UND freie Zonen der Gegnerhelden; gewählte Zone trägt die verdeckte Karte', async () => {
+  const t = neu({ heldenGegner: 2 });
+  const me = t.gs.players[0];
+  me.heroes[0] = { name: 'Rha\'Bi, the Living Skeleton', hp: 500, maxHp: 500, atk: 40, statuses: {} };
+  me.mainDeck = ['Cavalry', 'Cavalry', 'Cavalry', 'Cavalry'];
+  t.e._trackCard('Rha\'Bi, the Living Skeleton', 0, 'hero', 0, -1);
+  t.gegner.supportZones[1][0] = ['Belegt'];
+  t.antw.ziel = (l) => [l.find(x => x.type === 'equip' && x.heroIdx === 1 && x.slotIdx === 2).id];
+  const s = loadCardEffect('Rha\'Bi, the Living Skeleton');
+  const inst = t.e.cardInstances.find(c => c.zone === 'hero' && c.owner === 0);
+  const ctx = t.e._createContext(inst, {});
+  ctx.cardHeroIdx = 0;
+  await s.onHeroEffect(ctx);
+  const f = t.fragen[0];
+  assert.equal(f.liste.filter(x => x.type === 'hero').length, 2);
+  assert.equal(f.liste.filter(x => x.type === 'equip' && x.heroIdx === 1).length, 2, 'nur die freien Zonen von Held 1');
+  assert.equal(f.liste.filter(x => x.type === 'equip' && x.heroIdx === 0).length, 3);
+  assert.deepEqual(f.cfg.maxPerType, { hero: 1, equip: 1 });
+  assert.equal(t.gegner.supportZones[1][2].length, 1, 'verdeckte Karte in der gewählten Zone');
+  assert.deepEqual(t.gegner.supportZones[1][1], []);
+});
+
+test('Fern: Wirt ODER freie Zone des Wirts; Heldenklick → linkeste Zone', async () => {
+  const t = eigene();
+  const s = loadCardEffect('Fern, the Liberated Fairy');
+  t.gs.players[0].heroes[0] = { name: 'Fern, the Liberated Fairy', hp: 500, maxHp: 500, atk: 40, statuses: {} };
+  t.gs.players[0].supportZones[1][0] = ['Belegt'];
+  t.e._trackCard('Fern, the Liberated Fairy', 0, 'hero', 0, -1);
+  t.antw.ziel = (l) => [l.find(x => x.type === 'equip' && x.heroIdx === 2 && x.slotIdx === 1).id];
+  const inst = t.e.cardInstances.find(c => c.zone === 'hero' && c.owner === 0 && c.name === 'Fern, the Liberated Fairy');
+  const ctx = t.e._createContext(inst, {});
+  ctx.cardHeroIdx = 0; ctx.cardZone = 'hero'; ctx.attachedHero = t.gs.players[0].heroes[0];
+  await s.onHeroEffect(ctx);
+  const f = t.fragen[0];
+  assert.equal(f.liste.filter(x => x.type === 'hero').length, 2);
+  assert.equal(f.liste.filter(x => x.type === 'equip' && x.heroIdx === 1).length, 2);
+  assert.deepEqual(t.gs.players[0].supportZones[2][1], ['Fern, the Liberated Fairy']);
+});

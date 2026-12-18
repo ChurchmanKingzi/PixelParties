@@ -154,6 +154,8 @@ function bezahlbar(hero) {
   return (hero.hp || 0) > KOSTEN && (hero.maxHp || 0) > KOSTEN;
 }
 
+const { ZONEN_CONFIG, zonenZiele, zonenWahl } = require('./_zonen-ziele-shared');
+
 module.exports = {
   // Spielgestalter-Entscheidung 16.11.2026: trifft nur die Gegnerseite. Der Erste-Runden-Schutz des Gegners sperrt die Karte NICHT mehr (aktivierbar, die Wirkung verpufft) — die Markierung dient nur noch der CPU (`engine.nutzlosErsteRunde`: sie aktiviert sie nicht gegen den Geschuetzten).
   blockedByFirstTurnProtection: true,
@@ -194,7 +196,7 @@ module.exports = {
     if (kind !== 'effectTarget') return undefined;
     const quelle = payload?.config?.source || payload?.config?.title;
     if (quelle !== CARD_NAME) return undefined;
-    const ziele = payload?.validTargets || [];
+    const ziele = (payload?.validTargets || []).filter(t => t.type === 'hero');
     if (ziele.length === 0) return undefined;
     // Der Held, den die 100 spaeter am haertesten treffen: der mit den
     // wenigsten HP, den der Schaden also am ehesten umlegt.
@@ -216,7 +218,7 @@ module.exports = {
    */
   stempelNegierteAktivierung(engine, rhabiHeld, { pi, ziele } = {}) {
     for (const z of (ziele || [])) {
-      if (z && z.type === 'hero' && Number.isInteger(z.heroIdx) && z.owner !== pi) merkeWahl(engine, pi, z.heroIdx);
+      if (z && (z.type === 'hero' || z.type === 'equip') && Number.isInteger(z.heroIdx) && z.owner !== pi) merkeWahl(engine, pi, z.heroIdx);
     }
     return false;
   },
@@ -233,7 +235,13 @@ module.exports = {
     if (ziele.length === 0) return false;
     if ((gs.players[pi]?.mainDeck || []).length === 0) return false;
 
-    const wahl = await engine.promptEffectTarget(pi, ziele, {
+    // Held ODER freie Support Zone (Spielgestalter 18.12.2026, `_zonen-ziele-shared.js`): Heldenklick = linkeste freie Zone, Zonenklick = genau diese.
+    const gegnerIdx = ziele[0].owner;
+    const zonenListe = zonenZiele(gegnerIdx, ziele.map(z => ({
+      heroIdx: z.heroIdx, heroName: z.cardName,
+      frei: (gs.players[gegnerIdx]?.supportZones?.[z.heroIdx] || []).map((st, si) => (!st || st.length === 0) ? si : -1).filter(si => si >= 0),
+    })));
+    const wahl = await engine.promptEffectTarget(pi, zonenListe, {
       title: CARD_NAME,
       source: CARD_NAME,
       description: `Reduce this Hero's current and max HP by ${KOSTEN} to place the top card of your deck face-down into a free Support Zone of that Hero.`,
@@ -243,14 +251,17 @@ module.exports = {
       maxTotal: 1,
       minRequired: 1,
       ignoreBlinded: true,   // Blinded (Spielgestalter-Entscheidung 16.11.2026): einen Helden/eine Zone zum PLATZIEREN zu waehlen ist kein „Auswaehlen" eines Ziels
+      ...ZONEN_CONFIG,
     });
-    if (!wahl || wahl.length === 0) return false;
-    const ziel = ziele.find(z => z.id === wahl[0]);
+    const gewaehlt = zonenWahl(zonenListe, wahl);
+    if (!gewaehlt) return false;
+    const ziel = ziele.find(z => z.heroIdx === gewaehlt.heroIdx);
     if (!ziel) return false;
 
     // Nach der Abfrage neu pruefen — zwischen Anzeige und Antwort kann
     // sich alles geaendert haben (Reaktion, Abwurf, Tod).
-    const slot = freierSlot(engine, ziel.owner, ziel.heroIdx);
+    const gewuenscht = (gs.players[ziel.owner]?.supportZones?.[ziel.heroIdx] || [])[gewaehlt.slotIdx];
+    const slot = (gewuenscht && gewuenscht.length > 0) ? freierSlot(engine, ziel.owner, ziel.heroIdx) : gewaehlt.slotIdx;   // gewählte Zone, sonst (inzwischen belegt) die linkeste freie
     if (slot < 0) return false;
     if (schonGewaehlt(engine, pi, ziel.heroIdx)) return false;   // ★ je ZUG
     if (!bezahlbar(rhabiVon(ctx))) return false;
