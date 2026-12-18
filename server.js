@@ -9538,6 +9538,9 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     // Karten, die per `safePlaceInSupport` direkt ausruesten, dieselbe
     // Regel lesen statt sie nachzubauen (und dabei Teile zu vergessen).
     if (!heroCanBeEquipped(hero)) return false;
+    // ★ 18.12.2026 (Tri Ad: „Equips … sollten dort gar nicht erst platzierbar sein"): gesperrte Support Zones (`supportZonesLocked`) nehmen kein
+    // Equip an — VOR Hand-Abzug und Gold, sonst zahlte man und die Karte sprang erst danach per `_enforceSupportZoneLock` zurueck.
+    if (room.engine.isSupportZoneLocked(placementOwner, heroIdx, { source: 'equip', cardName, via: 'equip' })) return false;
     // Als Vorgabe 29.9.: gebundene Ausruestung („a Hero you control") nicht an
     // einen eigenen Helden, den gerade der Gegner kontrolliert.
     if (!_isFreeSideEquip && !_isKontrollEquip && placementOwner === pi
