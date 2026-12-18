@@ -16491,8 +16491,8 @@ class GameEngine {
     // Defending the Gate: protect support zone cards
     if (!opts.ignoreGateShield && !_u && targetCard.zone === 'support') {
       const _gq = this._gateQuelleVon(source, opts);   // v1377
-      await this._triggerGateCheck(targetCard.controller ?? targetCard.owner, source?.name || opts.sourceName || null, _gq, targetCard.name);
-      if (this._isGateShielded(targetCard.controller ?? targetCard.owner, _gq)) {
+      await this._triggerGateCheck(targetCard.controller ?? targetCard.owner, source?.name || opts.sourceName || null, _gq, targetCard.name, targetCard);
+      if (this._isGateShielded(targetCard.controller ?? targetCard.owner, _gq, targetCard)) {
         this.log('destroy_blocked', { card: targetCard.name, reason: 'Defending the Gate' });
         return;
       }
@@ -17971,13 +17971,13 @@ class GameEngine {
 
     // Defending the Gate: protect support zone cards
     const _gqM = this._gateQuelleVon(opts.deathSource || opts.source, opts);   // v1377
-    if (!opts.ignoreGateShield && !_u && fromZone === 'support' && this._isGateShielded(cardInstance.controller ?? cardInstance.owner, _gqM)) {
+    if (!opts.ignoreGateShield && !_u && fromZone === 'support' && this._isGateShielded(cardInstance.controller ?? cardInstance.owner, _gqM, cardInstance)) {
       return;
     }
     if (!opts.ignoreGateShield && !_u && fromZone === 'support' && toZone !== 'support') {
       await this._triggerGateCheck(cardInstance.controller ?? cardInstance.owner,
-        opts.deathSource?.name || opts.source?.name || opts.sourceName || null, _gqM, cardInstance.name);
-      if (this._isGateShielded(cardInstance.controller ?? cardInstance.owner, _gqM)) return;
+        opts.deathSource?.name || opts.source?.name || opts.sourceName || null, _gqM, cardInstance.name, cardInstance);
+      if (this._isGateShielded(cardInstance.controller ?? cardInstance.owner, _gqM, cardInstance)) return;
     }
 
     // Cosmic-Malfunction-Fenster für EFFEKT-Bewegungen (Als Ruling:
@@ -20841,8 +20841,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Spider wechselt aus eigenem Text).
     if (!opts.ignoreGateShield && fromPlayerIdx !== neuerKtrl && inst.zone === 'support') {
       const quelle = typeof opts.sourceOwner === 'number' ? opts.sourceOwner : neuerKtrl;
-      await this._triggerGateCheck(fromPlayerIdx, opts.sourceName || this._effectSourceName(), quelle);
-      if (this._isGateShielded(fromPlayerIdx, quelle)) {
+      await this._triggerGateCheck(fromPlayerIdx, opts.sourceName || this._effectSourceName(), quelle, null, inst);
+      if (this._isGateShielded(fromPlayerIdx, quelle, inst)) {
         this.log('transfer_fizzle', {
           creature: inst.name, reason: 'defending_the_gate',
           from: fromPs.username, to: toPs.username,
@@ -23767,7 +23767,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // — we just need to surface the trigger here so the gate offers a
     // prompt instead of silently letting the status land.
     if (!schutzAus && !opts.ignoreGateShield && inst.zone === ZONES.SUPPORT) {
-      await this._triggerGateCheck(inst.controller ?? inst.owner, sourceObj?.name || null, this._gateQuelleVon(sourceObj, opts));   // v1377
+      await this._triggerGateCheck(inst.controller ?? inst.owner, sourceObj?.name || null, this._gateQuelleVon(sourceObj, opts), null, inst);   // v1377
     }
     const canApply = this.canApplyCreatureStatus(inst, statusName, sourceObj, { gwSourceOwner: opts.sourceOwner });   // W17b: Golden Wings braucht den Besitzer der Quelle
     // Play the source's intended animation BEFORE the immunity bail,
@@ -24120,8 +24120,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // negative buffs. Lenient default keeps own-side buffs working.
     if (!opts.ignoreGateShield) {
       const _gqS = this._gateQuelleVon(opts.source, opts);   // v1377
-      await this._triggerGateCheck(inst.controller ?? inst.owner, opts.source?.name || opts.sourceName || null, _gqS);
-      if (this._isGateShielded(inst.controller ?? inst.owner, _gqS)) return false;
+      await this._triggerGateCheck(inst.controller ?? inst.owner, opts.source?.name || opts.sourceName || null, _gqS, null, inst.zone === 'support' ? inst : null);
+      if (this._isGateShielded(inst.controller ?? inst.owner, _gqS, inst)) return false;
     }
     // ★ W71b (Al, 25.10.2026): Buff/Debuff auf einer Kreatur ist ein „Effekt auf die Kreatur" — Schutzfenster `beforeCreatureAffected` ('buff'); NACH Immunität und Tor, VOR dem Schreiben.
     // Kein Fenster bei Eigen-Platzierung/Kosten (`opts.selbst` / `opts.kosten`) und wenn der Aufrufer es schon geöffnet hat (`_skipAffectedWindow`).
@@ -24190,7 +24190,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (this.kreaturGegnerEffektImmun(inst, opts.source, opts)) return;   // W17b: Golden Wings – nur gegnerisches Entfernen; ohne Quelle geschützt
       // `_oppEffectImmune` is source-aware; this call site has no source
       // arg, so a lenient default lets own-side cleanses through.
-      if (!opts.ignoreGateShield && inst.zone === 'support' && this._isGateShielded(inst.controller ?? inst.owner)) return; // Defending the Gate
+      if (!opts.ignoreGateShield && inst.zone === 'support' && this._isGateShielded(inst.controller ?? inst.owner, undefined, inst)) return; // Defending the Gate
       // ★ W71b: Entfernen eines Buffs durch eine Karte ist ein Effekt auf die Kreatur (Schutzfenster 'buff'); nicht beim natürlichen Auslaufen (`opts.ablauf`) und nicht, wenn der Aufrufer es schon geöffnet hat.
       if (!opts.ablauf && !opts.selbst && !opts.kosten && !opts._skipAffectedWindow) {
         const _ok = await this.kreaturBetroffen(inst, 'buff', opts.source ?? opts.sourceName ?? null, { sourceOwner: typeof opts.sourceOwner === 'number' ? opts.sourceOwner : undefined, detail: 'remove:' + buffName });
@@ -24481,8 +24481,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!opts.ignoreGateShield && !opts.selfInflicted && inst.zone === 'support') {
       const srcName = typeof source === 'string' ? source : (source?.name || null);
       const _gqD = this._gateQuelleVon(source, opts);   // v1377
-      await this._triggerGateCheck(inst.controller ?? inst.owner, srcName, _gqD);
-      if (this._isGateShielded(inst.controller ?? inst.owner, _gqD)) return; // Defending the Gate
+      await this._triggerGateCheck(inst.controller ?? inst.owner, srcName, _gqD, null, inst);
+      if (this._isGateShielded(inst.controller ?? inst.owner, _gqD, inst)) return; // Defending the Gate
     }
     // Cardinal Beasts (and anything else picking up `_cardinalImmune`)
     // are immune to ALL negation paths — Forbidden Zone, Dark Gear,
@@ -25227,7 +25227,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (inst.faceDown) return false; // Face-down surprises cannot receive statuses
     // 23.10. (Tearing Mountain): kein Schutz — weder Immunität noch Wächter noch Schild — verhindert diesen Status.
     if (this.statusSchutzAufgehoben(statusName, inst)) return true;
-    if (!opts.ignoreGateShield && inst.zone === 'support' && this._isGateShielded(inst.controller ?? inst.owner, this._gateQuelleVon(source, opts))) return false; // Defending the Gate
+    if (!opts.ignoreGateShield && inst.zone === 'support' && this._isGateShielded(inst.controller ?? inst.owner, this._gateQuelleVon(source, opts), inst)) return false; // Defending the Gate
     // Generic absolute-immunity gate: omni-immune creatures (Cardinal
     // Beasts, Golden Wings, future creatures opting in via
     // `_omniImmune`) block every status application AT APPLY TIME.
@@ -26951,7 +26951,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!inst) return false;
     if (inst.faceDown) return false;
     if (this.statusSchutzAufgehoben(statusName, inst)) return true;   // 23.10.: Tearing Mountain
-    if (!opts.ignoreGateShield && inst.zone === 'support' && this._isGateShielded(inst.controller ?? inst.owner)) return false;
+    if (!opts.ignoreGateShield && inst.zone === 'support' && this._isGateShielded(inst.controller ?? inst.owner, undefined, inst)) return false;
     // Same canonical-immuneKey lookup as `canApplyCreatureStatus`.
     const statusDef = STATUS_EFFECTS[statusName];
     const immuneKey = statusDef?.immuneKey || (statusName + '_immune');
@@ -42640,10 +42640,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     const hatAbgelehnt = Object.prototype.hasOwnProperty.call(gs, '_gateDeclined'), abgelehnt = gs._gateDeclined;
     const hatBl = Object.prototype.hasOwnProperty.call(gs, '_blessingSchild'), bl = gs._blessingSchild;
     const hatBlA = Object.prototype.hasOwnProperty.call(gs, '_blessingAbgelehnt'), blA = gs._blessingAbgelehnt;
+    const hatMo = Object.prototype.hasOwnProperty.call(gs, '_moniaGebEffekt'), mo = gs._moniaGebEffekt;   // Cool Birthday Girl Monia: Schutz je Karte gilt je Effekt
     delete gs._gateShieldActive;
     delete gs._gateDeclined;
     delete gs._blessingSchild;
     delete gs._blessingAbgelehnt;
+    delete gs._moniaGebEffekt;
     try {
       return await fn();
     } finally {
@@ -42651,6 +42653,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       delete gs._gateDeclined;
       delete gs._blessingSchild;
       delete gs._blessingAbgelehnt;
+      delete gs._moniaGebEffekt;
+      if (hatMo) gs._moniaGebEffekt = mo;
       if (hatSchild) gs._gateShieldActive = schild;
       if (hatAbgelehnt) gs._gateDeclined = abgelehnt;
       if (hatBl) gs._blessingSchild = bl;
@@ -42658,7 +42662,19 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
   }
 
-  async _triggerGateCheck(targetOwnerIdx, sourceName = null, quelleBesitzer = undefined, zielName = null) {
+  /**
+   * Das Tor von Defending the Gate, danach (wenn es nicht schützt) Monias Fenster für die EINE betroffene Karte `zielInst`
+   * (Cool Birthday Girl Monia, `_monia-geburtstag-shared.js`). `zielInst` nur, wo der Aufrufer die einzelne Karte kennt.
+   */
+  async _triggerGateCheck(targetOwnerIdx, sourceName = null, quelleBesitzer = undefined, zielName = null, zielInst = null) {
+    const r = await this._triggerGateCheckTor(targetOwnerIdx, sourceName, quelleBesitzer, zielName);
+    if (zielInst && !this._isGateShielded(targetOwnerIdx, quelleBesitzer)) {
+      await require('./_monia-geburtstag-shared').fenster(this, zielInst, quelleBesitzer, sourceName);
+    }
+    return r;
+  }
+
+  async _triggerGateCheckTor(targetOwnerIdx, sourceName = null, quelleBesitzer = undefined, zielName = null) {
     if (!this._gateQuelleIstGegner(targetOwnerIdx, quelleBesitzer)) return false;   // v1377
     // ── v386: Zaehler fuer das Gate-Korrelat ────────────────────────
     // Die Abbruchrate folgte in den A/B-Laeufen der Zahl der
@@ -42802,7 +42818,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const seite of seiten) await this._triggerGateCheck(seite, sourceName || null, pi);
   }
 
-  _isGateShielded(targetOwnerIdx, quelleBesitzer = undefined) {
+  _isGateShielded(targetOwnerIdx, quelleBesitzer = undefined, zielInst = null) {
+    // Cool Birthday Girl Monia: die EINZELNE Karte ist für diesen Effekt unbetroffen (Fenster `_monia-geburtstag-shared.fenster`).
+    if (zielInst && require('./_monia-geburtstag-shared').geschuetzt(this, zielInst)) return this._gateQuelleIstGegner(targetOwnerIdx, quelleBesitzer);
     if (this.gs._gateShieldActive !== targetOwnerIdx) return false;
     return this._gateQuelleIstGegner(targetOwnerIdx, quelleBesitzer);   // v1377
   }
@@ -44088,6 +44106,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // new effect can prompt again).
     delete this.gs._gateShieldActive;
     delete this.gs._gateDeclined;
+    require('./_monia-geburtstag-shared').abraeumen(this.gs);   // Cool Birthday Girl Monia: Schutz/Ablehnung je Karte endet mit dem Effekt
     delete this.gs._blessingSchild;      // Blessing of the Sun: gleiche Reichweite wie das Tor
     delete this.gs._blessingAbgelehnt;
 
@@ -64562,12 +64581,18 @@ this._deathWatch = (this._deathWatchStack || []).length
       gateCheckedPlayers.add(controllerIdx);
       await this._triggerGateCheck(controllerIdx, e.source?.name || null, this._gateQuelleVon(e.source));   // v1377
     }
+    // Cool Birthday Girl Monia: EIN Fenster je betroffener Karte (jede Annahme verbraucht eine Ladung).
+    for (const e of entries) {
+      if (e.cancelled || e.canBeNegated === false || !e.inst || e.inst.zone !== 'support') continue;
+      if (this._isGateShielded(e.inst.controller ?? e.inst.owner, this._gateQuelleVon(e.source))) continue;   // das Tor schützt schon
+      await require('./_monia-geburtstag-shared').fenster(this, e.inst, this._gateQuelleVon(e.source), e.source?.name || null);
+    }
     // Cancel entries for gate-shielded players
     for (const e of entries) {
       if (e.cancelled) continue;
       if (e.canBeNegated === false) continue; // Un-negatable damage pierces gate shield
       const controllerIdx = e.inst.controller ?? e.inst.owner;
-      if (this._isGateShielded(controllerIdx, this._gateQuelleVon(e.source))) {   // v1377
+      if (this._isGateShielded(controllerIdx, this._gateQuelleVon(e.source), e.inst)) {   // v1377
         e.cancelled = true;
         e._gateBlocked = true;
       }
@@ -67627,7 +67652,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     this._refreshAscensionReadiness();
     require('./_pythia-shared').abgleichen(this);   // Infallible Oracle Pythia: Plaene/Marken („Death Foreseen") mit dem Brett abgleichen
     require('./_soulmates-shared').abgleichen(this);   // Hook-Up Haunting: Anzeige-Marke „Soulmates" an beiden Helden nachziehen
-    require('./_undead-life-shared').abgleichen(this);   // Undead Guardian Angel: Anzeige-Marke „untotes Bonus-Leben" am Helden nachziehen
+    require('./_undead-life-shared').abgleichen(this);
+    require('./_monia-geburtstag-shared').abgleichen(this);   // Cool Birthday Girl Monia: verbleibende Ladungen am Helden   // Undead Guardian Angel: Anzeige-Marke „untotes Bonus-Leben" am Helden nachziehen
     this._equipStapelAbgleichen();   // Darion: Effekt wieder frei → alle Equips in den groessten Stapel (nach der laufenden Wirkung)
     this._aufdeckenInHandAbgleichen();   // 23.10.: `revealAlwaysInHand` (Great Vanguard Demon) — aufgedeckt, sobald und solange die Karte auf der Hand liegt, egal wie sie dorthin kam
     // W18a (S01-04): die Sperre von Divine Gift of Skill hängt an der Magic-Arts-Stufe des NUTZERS (nicht des gesperrten Helden) und kann

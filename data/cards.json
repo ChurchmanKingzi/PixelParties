@@ -3830,7 +3830,7 @@
     "hp": 400,
     "atk": 40,
     "cost": null,
-    "effect": "Once per turn, when a card in one of your Heroes' Support Zones would be affected by your opponent's card or effect, you may send a copy of that card from your deck to the discard pile to make your card unaffected by that card/effect.",
+    "effect": "Up to three times per turn, when a card in one of your Heroes' Support Zones would be affected by your opponent's card or effect, you may send a copy of that card from your deck to the discard pile to make your card unaffected by that card/effect.",
     "archetype": "Cool",
     "setID": "PP DRF",
     "banned": "",

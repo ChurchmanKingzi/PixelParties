@@ -7439,6 +7439,7 @@ function PpZaehlerHeld({ hero, pi, i, styx }) {
   const liste = [];
   const neu = (feld, art, n, text) => liste.push({ feld, art, n, text, zkey: feld === 'styx' ? 'styx' : `h:${pi}:${i}:${feld}` });
   const h = hero;
+  if (h._moniaLadungen != null) neu('_moniaLadungen', 'schutz', h._moniaLadungen, `Protection charges: ${h._moniaLadungen}/3 left this turn. When an opponent's card or effect would affect a card in one of your Support Zones, Monia may dash to it and spend a charge (and a copy of that card from your deck) to make it unaffected.`);
   if (h._timeCounters > 0) neu('_timeCounters', 'sanduhr', h._timeCounters, `Time Counters: ${h._timeCounters}. At the end of each of your turns Carris gains 1; at 3 or more, you lose the game.`);
   if (h.name === 'Pseudonia, the Skill Devourer' || Array.isArray(h._pseudoniaAbsorbiert)) {
     const l = h._pseudoniaAbsorbiert || [];
