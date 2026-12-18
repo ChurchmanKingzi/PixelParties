@@ -314,13 +314,10 @@ async function placeAfterSacrificeSwap(engine, pi, data, CARD_NAME_ARG) {
   const { heroOwner, occName } = data;
   const fps = gs.players[heroOwner];
   const heroIdx = data.heroIdx;
-  let slotIdx = data.slotIdx;
-  if (((fps.supportZones?.[heroIdx] || [])[slotIdx] || []).length > 0) {
-    // Im Fenster belegt worden: anderer freier Platz desselben Helden, sonst Abbruch (Opfer bleibt bezahlt).
-    const frei = [0, 1, 2].find(z => ((fps.supportZones?.[heroIdx] || [])[z] || []).length === 0);
-    if (frei == null) return false;
-    slotIdx = frei;
-  }
+  // Im Fenster belegt worden: anderer Platz desselben Helden, sonst Abbruch (Opfer bleibt bezahlt). ★ Al 18.12.2026 (Alice-Teilung): eine Zone mit
+  // GLEICHNAMIGER Creature (auch der gehaltene Platz) ist Landeplatz, vor der ersten leeren (W63a); eingetragen wird gestapelt (`zoneEintragen`).
+  const slotIdx = require('./_alice-shared').ausweichPlatz(engine, heroOwner, heroIdx, data.slotIdx, CARD_NAME_ARG, pi);
+  if (slotIdx < 0) return false;
 
   // Hand→Brett-Flug (vor der Entnahme, siehe `sacrificeSummonIntoSlot`).
   const fromHandIdx = ps.hand.indexOf(CARD_NAME_ARG);
@@ -331,7 +328,7 @@ async function placeAfterSacrificeSwap(engine, pi, data, CARD_NAME_ARG) {
     ...(heroOwner !== pi ? { destOwner: heroOwner } : {}),
   });
 
-  engine.zoneEinsetzen(fps, heroIdx, slotIdx, CARD_NAME_ARG, { ersetzen: true });
+  engine.zoneEintragen(heroOwner, heroIdx, slotIdx, CARD_NAME_ARG, pi);
   const newInst = engine._trackCard(CARD_NAME_ARG, heroOwner, 'support', heroIdx, slotIdx);
   newInst.counters = newInst.counters || {};
   if (heroOwner !== pi) engine.markiereSeitenfremd(newInst, pi);   // wie `safePlaceInSupport(…, { controller: pi })`

@@ -256,9 +256,10 @@ module.exports = {
 
     if (allFullDrop) {
       const supZones = gs.players[heroOwner]?.supportZones?.[heroIdx] || [];
-      const freedSlot = (reqSlot && (supZones[reqSlot.slotIdx] || []).length === 0)
-        ? reqSlot.slotIdx : [0, 1, 2].find(z => (supZones[z] || []).length === 0);
-      if (freedSlot == null) return false;
+      // ★ Al 18.12.2026 (Alice-Teilung): die gewählte Zone, wenn sie frei ist oder nur gleichnamige Drachen hält; sonst erst eine geteilte Zone
+      // desselben Helden, dann die erste leere (W63a). `actionPlaceCreature` stapelt in eine teilbare Zone.
+      const freedSlot = require('./_alice-shared').ausweichPlatz(engine, heroOwner, heroIdx, reqSlot ? reqSlot.slotIdx : -1, CARD_NAME, pi);
+      if (freedSlot < 0) return false;
       await engine.actionPlaceCreature(CARD_NAME, pi, heroIdx, freedSlot, {
         source: 'external', sourceName: CARD_NAME, fireHooks: true,
         ...(heroOwner !== pi ? { heldSeite: heroOwner } : {}),

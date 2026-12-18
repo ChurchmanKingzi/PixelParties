@@ -361,8 +361,23 @@ function ersterPlatzAufHeld(engine, feld, heroIdx, cardName, sharer = feld) {
   return -1;
 }
 
+/**
+ * ★ Al 18.12.2026 (Randfälle der Alice-Teilung): Landeplatz nach einem Kettenfenster für einen GEHALTENEN Platz (Bounce-/Opfer-Tausch,
+ * Drachen-Opfer). Ist der gehaltene Platz frei oder hält er nur Gleichnamige, die `sharer` teilt, bleibt es dabei; sonst wie `ersterPlatzAufHeld`
+ * (erst eine geteilte Zone desselben Helden, dann die erste leere). -1 = kein Platz. Eintragen danach mit `engine.zoneEintragen` (stapelt).
+ */
+function ausweichPlatz(engine, feld, heroIdx, gehalten, cardName, sharer = feld) {
+  const zonen = engine.gs.players[feld]?.supportZones?.[heroIdx] || [];
+  if (Number.isInteger(gehalten) && gehalten >= 0) {
+    if ((zonen[gehalten] || []).length === 0) return gehalten;
+    if (cardName && canShareInto(engine, sharer, heroIdx, gehalten, cardName, feld)) return gehalten;
+  }
+  return ersterPlatzAufHeld(engine, feld, heroIdx, cardName, sharer);
+}
+
 module.exports = {
   ALICE_NAME,
+  ausweichPlatz,
   FANTASY_BUDDY_TEILNAME,
   teilName,
   ersterPlatzAufHeld,
