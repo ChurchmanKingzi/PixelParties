@@ -15,7 +15,7 @@
 //  • „ALL targets on the board": BEIDE Seiten, Helden und (aufgedeckte) Kreaturen, auch die eigenen — ein Flächenschlag (Anti-AoE-Fenster, Interference …), Schaden vom Typ `'creature'`.
 //    Gefallene Kreaturen, die ihrerseits als Creature-Effekt zerstört werden, lösen ebenso aus (Kette); jede Cyclson-Instanz explodiert HÖCHSTENS EINMAL und ist während ihrer Explosion kein Ziel.
 //    Das Spielende wird bis nach dem Schlag aufgeschoben (kein Reihenfolge-Sieg).
-//  • Bild: eine RIESIGE Explosion (`skull_detonation`), zentriert auf Cyclsons eigene Zone, VOR den Treffern.
+//  • Bild: eine RIESIGE Explosion (`cyclson_blast`, größere Schwester von `skull_detonation`, plus Bildschirmwackeln), zentriert auf Cyclsons eigene Zone, VOR den Treffern.
 //  • Zu Beginn JEDES Zuges des GEGNERS (`onTurnStart`, nicht der eigene): der Gegner muss wählen (nicht abbrechbar) — Ziel wählen, das ER kontrolliert (Held oder Kreatur), und 150 Schaden zufügen
 //    ODER Cyclson besiegen. Die Zielwahl läuft über `promptEffectTarget` mit `damage` (die CPU verteilt Schaden auf eigene Ziele nach den bekannten Regeln, `_cpu-eigenschaden.js`).
 //    Die Wahl der CPU zwischen den beiden Effekten trifft `cpuResponse` (Bilanz: Schaden an den eigenen Zielen gegen Schaden an Gegnerzielen).
@@ -28,7 +28,7 @@ const { hasCardType } = require('./_hooks');
 const CARD_NAME = 'Cyclson';
 const SCHADEN_ALLE = 100;
 const SCHADEN_WAHL = 150;
-const KNALL_MS = 520;    // wie Giant Exploding Skull: der Knall kommt VOR den Treffern
+const KNALL_MS = 650;    // wie Giant Exploding Skull: der Knall kommt VOR den Treffern
 
 /** Kam der Tod aus einem KREATUR-Effekt? (Schadenstyp `'creature'` oder Quelle vom Kartentyp Creature/Token.) */
 function vonKreaturEffekt(engine, ctx) {
@@ -183,7 +183,8 @@ module.exports = {
         const treffer = alleZiele(engine, inst);
         await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
         // Riesige Explosion, zentriert auf Cyclsons eigene Zone — VOR den Treffern (der Todes-Hook läuft, die Instanz zählt noch als 'support').
-        engine._broadcastEvent('play_zone_animation', { type: 'skull_detonation', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
+        engine._broadcastEvent('play_zone_animation', { type: 'cyclson_blast', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
+        engine._broadcastEvent('play_screen_shake', { intensity: 'heavy' });
         await engine._delay(KNALL_MS);
         if (treffer.length === 0) return;
         const quelle = { name: CARD_NAME, owner: inst.owner, controller: pi, heroIdx: inst.heroIdx };

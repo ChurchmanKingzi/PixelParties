@@ -30,7 +30,7 @@ function neu() {
 const steht = (t, inst) => ((t.gs.players[inst.owner].supportZones[inst.heroIdx] || [])[inst.zoneSlot] || []).length > 0;
 const hpH = (t, pi, hi) => t.gs.players[pi].heroes[hi].hp;
 const quelle = (name, owner) => ({ name, owner, controller: owner, heroIdx: 0 });
-const knall = (t) => t.events.filter(([n, d]) => n === 'play_zone_animation' && d.type === 'skull_detonation');
+const knall = (t) => t.events.filter(([n, d]) => n === 'play_zone_animation' && d.type === 'cyclson_blast');
 
 test('Kartentext (Punkte als `*`), Art und Skript', () => {
   const cd = require('../data/cards.json');
