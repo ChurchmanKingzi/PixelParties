@@ -91,6 +91,9 @@ def shadow(pl, cx, cy, rx, ry, col=(110, 110, 120), a=255):
 # ------------------------------------------------------------------ Salt Worm (2×) bäumt sich hinter Echo aus der Ebene
 WX, WY = 18, 101 - worm.shape[0]                    # Fuß (Zeile 82) steckt bei y 100 im Salz
 P.paste(worm, WX, WY)
+# halbtransparente dunkle Ebene über dem Wurm: er steht weit hinten und ist in Wahrheit riesig (Nutzer-Wunsch)
+for y, x in zip(*np.where(worm[:, :, 3] > 0)):
+    P.blend(WX + x, WY + y, (38, 38, 50), 0.5)
 # aufgeworfener Salzwall um den Fuß: flacher Hügel, oben hell, unten mit Schattenkante; verdeckt die Fußkante
 FX = WX + 72
 for x in range(FX - 30, FX + 31):
