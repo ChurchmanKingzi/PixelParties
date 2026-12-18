@@ -19845,6 +19845,90 @@ const ANIM_REGISTRY = {
         ph: Math.random() * 6, hoch: Math.random() * 0.4, gross: Math.random() < 0.35, farbe: [C.rosa, C.hell, C.licht, C.weiss][Math.floor(Math.random() * 4)] })),
     }), { radius: (p) => [Math.max(p.w || 90, 90) * 1.3, Math.max(p.h || 120, 120) * 1.25], z: 10140 });
   })(),
+  // ── Rick, the Trigger Happy Undertaker (20.12.2026): EINGEBUDDELT und AUSGEBUDDELT — PIXELART (Canvas-Szene `ppSzene`, Zelle = Hero-Pixel, kein Alpha: Bayer-Dither).
+  //  • `rick_buried` (1300 ms): am Fuß des Helden öffnet sich ein Loch, eine Schaufel wirft Erdbrocken in hohem Bogen auf den Helden, ein Erdhaufen wächst, Staub steigt auf. Der Held sinkt dazu ein
+  //    (der Tod-Effekt des Clients, Server wartet 450 ms) — danach bleibt das Loch als ruhende Leinwand stehen (`PpRickLoch`, app-fx-37.jsx).
+  //  • `rick_dug_out` (1700 ms, Server: cards/effects/rick-the-trigger-happy-undertaker.js `DIG_MS`/`DIG_UP_MS`): das Loch bricht auf, Brocken und Staub schießen nach oben, bei 800 ms erscheint der Held — ein
+  //    Erdhaufen über seinen Füßen bröckelt (gedithert) von oben nach unten weg — dann regnet es Erde zurück und alles klingt ab.
+  rick_buried: (() => {
+    const E = { schwarz: ppHex('#08060c'), tief: ppHex('#3a2412'), dunkel: ppHex('#6e4421'), mittel: ppHex('#9d612f'), hell: ppHex('#c7855b'), staub: ppHex('#ccb799'), stahl: ppHex('#9aa3b6'), stiel: ppHex('#c7855b') };
+    const ein = (u) => Math.min(1, Math.max(0, u));
+    return ppSzene((g, t, sz, tl) => {
+      const cx = Math.round(sz.cx), cy = Math.round(sz.cy), hw = sz.hw * 2, hh = sz.hh * 2, fuss = cy + Math.round(hh * 0.38);
+      const k = Math.max(2, Math.round(hh / 26));
+      const aus = ein(1 - (t - 1050) / 250);
+      // Loch am Fuß
+      { const u = ein(t / 380), rx = hw * 0.46 * (1 - Math.pow(1 - u, 2)), ry = hh * 0.1 * (1 - Math.pow(1 - u, 2));
+        g.ellipse(cx, fuss + 1, rx + k * 2, ry + k * 2, E.tief, 1 * aus); g.ellipse(cx, fuss, rx, ry, E.schwarz, 1 * aus); }
+      // Erdhaufen: wächst, überdeckt die Füße
+      { const u = ein((t - 250) / 800), mh = hh * 0.26 * u, mw = hw * 0.5;
+        for (let y = 0; y < mh; y += k) { const bw = mw * (1 - y / Math.max(k, mh) * 0.75); g.rect(Math.round(cx - bw), Math.round(fuss - y), Math.round(bw * 2), k, (y / k) % 3 === 0 ? E.hell : ((y / k) % 3 === 1 ? E.mittel : E.dunkel), aus); } }
+      // Schaufel links: hebt Erde (zwei Posen im Takt)
+      { const pose = Math.floor(t / 170) % 2, sx = Math.round(cx - hw * 0.95), sy = fuss - Math.round(hh * 0.12);
+        const bis = t < 950 ? 1 : 0;
+        if (bis) { for (let i = 0; i < 9; i++) g.rect(sx - i * k + (pose ? 0 : k * 2), sy - (pose ? i : i - 3) * k, k, k, E.stiel, aus);
+          g.rect(sx + k, sy + (pose ? 0 : -3 * k), 3 * k, 2 * k, E.stahl, aus); if (pose) g.rect(sx + k, sy - 2 * k, 3 * k, 2 * k, E.dunkel, aus); } }
+      // Brocken im Bogen auf den Spot
+      tl.brocken.forEach((b) => {
+        const q = (t - b.t0) / b.dur; if (q < 0 || q > 1) return;
+        const x = Math.round(b.x0 + (b.x1 - b.x0) * q), y = Math.round(b.y0 + (b.y1 - b.y0) * q - Math.sin(q * Math.PI) * b.hoch);
+        g.rect(x, y, k * b.gr, k * b.gr, b.farbe, aus);
+      });
+      // Staub steigt auf
+      tl.staub.forEach((d) => {
+        const q = (t - d.t0) / d.dur; if (q < 0 || q > 1) return;
+        const x = cx + d.dx + Math.round(Math.sin(q * 5 + d.ph) * 2), y = Math.round(fuss - q * hh * 0.35);
+        g.rect(x, y, k * 2, k * 2, E.staub, (1 - q) * 0.7 * aus);
+      });
+    }, 1300, (sz) => {
+      const cx = sz.cx, hw = sz.hw * 2, hh = sz.hh * 2, fuss = sz.cy + hh * 0.38, k = Math.max(2, Math.round(hh / 26));
+      const farben = [E.dunkel, E.mittel, E.hell, E.tief];
+      return {
+        brocken: Array.from({ length: 28 }, (_, i) => { const links = i % 2 === 0; return { t0: 150 + i * 28, dur: 380 + Math.random() * 120, x0: cx + (links ? -1 : 1) * hw * (0.95 + Math.random() * 0.2), y0: fuss - hh * 0.1,
+          x1: cx + (Math.random() - 0.5) * hw * 0.5, y1: fuss - Math.random() * hh * 0.1, hoch: hh * (0.5 + Math.random() * 0.4), gr: Math.random() < 0.4 ? 2 : 1, farbe: farben[Math.floor(Math.random() * 4)] }; }),
+        staub: Array.from({ length: 16 }, () => ({ t0: 400 + Math.random() * 600, dur: 500 + Math.random() * 300, dx: Math.round((Math.random() - 0.5) * hw * 0.7), ph: Math.random() * 6 })),
+      };
+    }, { radius: (p) => [Math.max(p.w || 90, 90) * 1.2, Math.max(p.h || 120, 120) * 1.1], z: 10140 });
+  })(),
+  rick_dug_out: (() => {
+    const E = { schwarz: ppHex('#08060c'), tief: ppHex('#3a2412'), dunkel: ppHex('#6e4421'), mittel: ppHex('#9d612f'), hell: ppHex('#c7855b'), staub: ppHex('#ccb799'), weiss: ppHex('#f1e5fa') };
+    const ein = (u) => Math.min(1, Math.max(0, u));
+    return ppSzene((g, t, sz, tl) => {
+      const cx = Math.round(sz.cx), cy = Math.round(sz.cy), hw = sz.hw * 2, hh = sz.hh * 2, fuss = cy + Math.round(hh * 0.38);
+      const k = Math.max(2, Math.round(hh / 26));
+      const aus = ein(1 - (t - 1450) / 250);
+      // Loch (steht schon da), reißt bei 800 ms auf: Ring wird weiter
+      { const auf = ein((t - 600) / 300), rx = hw * 0.46 * (1 + auf * 0.25), ry = hh * 0.1 * (1 + auf * 0.4);
+        g.ellipse(cx, fuss + 1, rx + k * 2, ry + k * 2, E.tief, aus); g.ellipse(cx, fuss, rx, ry, E.schwarz, aus); }
+      // Erdhaufen über den Füßen: steht, bröckelt ab 800 ms von oben nach unten per Dither weg
+      { const hohe = hh * 0.26, mw = hw * 0.5, weg = ein((t - 800) / 500);
+        for (let y = 0; y < hohe; y += k) { const bw = mw * (1 - y / hohe * 0.75), anteil = ein(1 - weg * (1.5 - y / hohe));
+          if (anteil > 0) g.rect(Math.round(cx - bw), Math.round(fuss - y), Math.round(bw * 2), k, (y / k) % 3 === 0 ? E.hell : ((y / k) % 3 === 1 ? E.mittel : E.dunkel), anteil * aus); } }
+      // Erdsäule/Aufreißen: Brocken schießen nach oben und fallen zurück
+      tl.brocken.forEach((b) => {
+        const a = t - b.t0; if (a < 0 || a > b.dur) return;
+        const u = a / 1000, x = Math.round(b.x0 + b.vx * u), y = Math.round(b.y0 - b.vy * u + 0.5 * b.gr * u * u);
+        if (y > fuss + k * 2) return;
+        g.rect(x, y, k * b.dick, k * b.dick, b.farbe, aus);
+      });
+      // Staubwolke: bei 800 ms ein Stoß, danach Nachstieg
+      tl.staub.forEach((d) => {
+        const q = (t - d.t0) / d.dur; if (q < 0 || q > 1) return;
+        const x = cx + d.dx + Math.round(Math.sin(q * 6 + d.ph) * 3), y = Math.round(fuss - q * hh * 0.7 * d.hoch);
+        g.rect(x, y, k * 2, k * 2, E.staub, (1 - q) * 0.75 * aus);
+      });
+      // Weißer Aufbruch-Blitz im Schacht (kurz, per Dither)
+      { const u = (t - 780) / 160; if (u >= 0 && u <= 1) g.ellipse(cx, fuss, hw * 0.35 * (1 - u * 0.4), hh * 0.08, E.weiss, (1 - u) * 0.8); }
+    }, 1700, (sz) => {
+      const cx = sz.cx, hw = sz.hw * 2, hh = sz.hh * 2, fuss = sz.cy + hh * 0.38;
+      const farben = [E.dunkel, E.mittel, E.hell, E.tief];
+      return {
+        brocken: Array.from({ length: 34 }, (_, i) => ({ t0: i < 10 ? 250 + i * 50 : 780 + Math.random() * 120, dur: 1100, x0: cx + (Math.random() - 0.5) * hw * 0.5, y0: fuss - hh * 0.04, vx: (Math.random() - 0.5) * hw * 1.2,
+          vy: hh * (0.9 + Math.random() * 1.1), gr: hh * 2.6, dick: Math.random() < 0.4 ? 2 : 1, farbe: farben[Math.floor(Math.random() * 4)] })),
+        staub: Array.from({ length: 22 }, (_, i) => ({ t0: i < 8 ? 300 + Math.random() * 300 : 780 + Math.random() * 300, dur: 600 + Math.random() * 400, dx: Math.round((Math.random() - 0.5) * hw * 0.8), ph: Math.random() * 6, hoch: 0.6 + Math.random() * 0.6 })),
+      };
+    }, { radius: (p) => [Math.max(p.w || 90, 90) * 1.2, Math.max(p.h || 120, 120) * 1.1], z: 10140 });
+  })(),
   // ── Inverted Centaur (18.12.2026): „Heilung wird zu Schaden“ — PIXELART (Canvas-Szene `ppSzene`, Rasterzelle = Hero-Pixel). Drei grüne Heil-Kreuze (7×7 Zellen) steigen aus dem Ziel auf,
   // blinken am Scheitel weiß/rot, kippen ROT und stürzen kopfüber zurück; beim Einschlag Sternfunken, ein Druckring und Splitter. Einschlag bei ~800 ms (die Engine wartet 820 ms, dann fällt der Schaden).
   inverted_heal: (() => {
@@ -60008,7 +60092,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     >{lad.remaining}</div>
                   );
                 })()}
-                {isDead && hero?.name && (window.PpFx37Tote ? <window.PpFx37Tote name={hero.name} /> : <div className="hero-dead-marker" aria-hidden="true" />)}
+                {isDead && hero?.name && (hero._rickGrab && window.PpRickLoch ? <window.PpRickLoch /> : (window.PpFx37Tote ? <window.PpFx37Tote name={hero.name} /> : <div className="hero-dead-marker" aria-hidden="true" />))}
                 {/* ★ v1450: Idle-Animation lebender Helden über dem oberen
                     Kartendrittel. Tot oder im Rammflug → gar nicht da.
                     Gelähmt (Frozen/Stunned/Webbed) → Frame steht still;

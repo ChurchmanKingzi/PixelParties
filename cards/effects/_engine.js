@@ -67657,7 +67657,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     require('./_pythia-shared').abgleichen(this);   // Infallible Oracle Pythia: Plaene/Marken („Death Foreseen") mit dem Brett abgleichen
     require('./_soulmates-shared').abgleichen(this);   // Hook-Up Haunting: Anzeige-Marke „Soulmates" an beiden Helden nachziehen
     require('./_undead-life-shared').abgleichen(this);
-    require('./_monia-geburtstag-shared').abgleichen(this);   // Cool Birthday Girl Monia: verbleibende Ladungen am Helden   // Undead Guardian Angel: Anzeige-Marke „untotes Bonus-Leben" am Helden nachziehen
+    require('./_monia-geburtstag-shared').abgleichen(this);   // Cool Birthday Girl Monia: verbleibende Ladungen am Helden
+    require('./_rick-grab-shared').abgleichen(this);   // Rick: das Loch des eingebuddelten Helden   // Undead Guardian Angel: Anzeige-Marke „untotes Bonus-Leben" am Helden nachziehen
     this._equipStapelAbgleichen();   // Darion: Effekt wieder frei → alle Equips in den groessten Stapel (nach der laufenden Wirkung)
     this._aufdeckenInHandAbgleichen();   // 23.10.: `revealAlwaysInHand` (Great Vanguard Demon) — aufgedeckt, sobald und solange die Karte auf der Hand liegt, egal wie sie dorthin kam
     // W18a (S01-04): die Sperre von Divine Gift of Skill hängt an der Magic-Arts-Stufe des NUTZERS (nicht des gesperrten Helden) und kann

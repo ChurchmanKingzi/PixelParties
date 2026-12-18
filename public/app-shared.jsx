@@ -3066,6 +3066,24 @@ const ZONE_ANIM_SFX = {
     { name: 'revive',       opts: { rate: 1.1, volume: 1.0, delay: 980, category: null, dedupe: 0 } },
     { name: 'heal',         opts: { rate: 1.2, volume: 0.7, delay: 1150, category: null, dedupe: 0 } },
   ],
+  // Rick: eingebuddelt — Erde klatscht in Bogen auf den Helden (dumpfe Einschläge im Takt der Brocken), tiefes Grollen, Sog beim Einsinken.
+  rick_buried: [
+    { name: 'pull_swell',   opts: { rate: 0.55, volume: 0.7, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.5, volume: 0.5, delay: 330, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.3, volume: 0.5, delay: 520, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.6, volume: 0.5, delay: 700, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.2, volume: 0.55, delay: 880, category: null, dedupe: 0 } },
+    { name: 'elem_dark',    opts: { rate: 0.5, volume: 0.6, delay: 450, category: null, dedupe: 0 } },
+  ],
+  // Rick: ausgebuddelt — Rumpeln, die Erde bricht auf (800 ms), der Held kehrt zurück, Erde regnet zurück.
+  rick_dug_out: [
+    { name: 'heavy_impact', opts: { rate: 0.7, volume: 0.6, delay: 150, category: null, dedupe: 0 } },
+    { name: 'pull_swell',   opts: { rate: 0.6, volume: 0.8, delay: 300, category: null, dedupe: 0 } },
+    { name: 'pull_crack',   opts: { rate: 0.7, volume: 0.9, delay: 760, category: null, dedupe: 0 } },
+    { name: 'revive',       opts: { rate: 0.8, volume: 0.9, delay: 800, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.4, volume: 0.45, delay: 1150, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.6, volume: 0.4, delay: 1350, category: null, dedupe: 0 } },
+  ],
   // Inverted Centaur: Heil-Funkeln, Kippen (Debuff), dumpfer Einschlag der roten Kreuze.
   inverted_heal: [
     { name: 'heal',         opts: { rate: 1.1, volume: 0.6 } },
