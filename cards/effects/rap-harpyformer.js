@@ -72,7 +72,7 @@ module.exports = {
     const ok = await harpyformerDiscardCost(engine, pi, ABILITY_NAME, {
       costKind: 'poison',        // ★ v1038: Lernkanal-Lage passend zur Gegenleistung
       title: CARD_NAME,
-      description: `Discard "${ABILITY_NAME}" to add 1 Poison Stack to any target.`,
+      description: `Discard "${ABILITY_NAME}" to inflict 1 Stack of Poison to any target.`,
       source: CARD_NAME,
       logType: 'rap_discard',
     });

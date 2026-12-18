@@ -213,7 +213,7 @@
 },
 "Hydra Blood Arrow": {
 "name": "Hydrablut-Pfeil",
-"effect": "Spiele diese Karte, wenn ein Held mit einem Angriff 1 oder mehr Ziele trifft. Verringere den Schaden dieses Angriffs auf 0 und wende stattdessen 1 Giftstapel auf das Ziel an, für je 30 vollen Schaden, den der Angriff verursacht hätte."
+"effect": "Spiele diese Karte, wenn ein Held mit einem Angriff 1 oder mehr Ziele trifft. Verringere den Schaden dieses Angriffs auf 0 und füge dem Ziel stattdessen 1 Giftstapel zu, für je 30 vollen Schaden, den der Angriff verursacht hätte."
 },
 "Poisoned Arrow": {
 "name": "Vergifteter Pfeil",
@@ -1262,7 +1262,7 @@
 },
 "Rap Harpyformer": {
 "name": "Rap-Harpyformer",
-"effect": "Wenn dies die erste Kreatur ist, die du während deines Zuges beschwörst, zählt ihre Beschwörung als zusätzliche Aktion. Wenn du diese Kreatur beschwörst, darfst du in deinem Deck nach einer Verfallsmagie-Fähigkeit suchen, sie aufdecken und offen deiner Hand hinzufügen. Du darfst einmal pro Zug eine Verfallsmagie-Fähigkeit aus deiner Hand abwerfen, um bei einem beliebigen Ziel auf dem Spielfeld 1 Giftstapel anzuwenden."
+"effect": "Wenn dies die erste Kreatur ist, die du während deines Zuges beschwörst, zählt ihre Beschwörung als zusätzliche Aktion. Wenn du diese Kreatur beschwörst, darfst du in deinem Deck nach einer Verfallsmagie-Fähigkeit suchen, sie aufdecken und offen deiner Hand hinzufügen. Du darfst einmal pro Zug eine Verfallsmagie-Fähigkeit aus deiner Hand abwerfen, um einem beliebigen Ziel auf dem Spielfeld 1 Giftstapel zuzufügen."
 },
 "Shanty Harpyformer": {
 "name": "Shanty-Harpyformer",
@@ -2190,7 +2190,7 @@
 },
 "Swampborne Waflav": {
 "name": "Sumpfgeborener Waflav",
-"effect": "Du musst diesen Helden aus deiner Hand auf einen \"Waflav\"-Helden, den du kontrollierst, spielen, indem du 2 Evolutionsmarker von ihm entfernst. Das Aufsteigen dieses Helden beendet deinen Zug nicht. Beim Aufstieg: Wähle ein beliebiges Ziel auf dem Spielfeld und wende 1 Giftstapel darauf an. Immer wenn ein Ziel Vergiftet wird, lege 1 Evolutionsmarker auf diesen Helden. Du darfst einmal pro Zug diesen Helden absteigen lassen, um 1 Evolutionsmarker auf ihn zu legen."
+"effect": "Du musst diesen Helden aus deiner Hand auf einen \"Waflav\"-Helden, den du kontrollierst, spielen, indem du 2 Evolutionsmarker von ihm entfernst. Das Aufsteigen dieses Helden beendet deinen Zug nicht. Beim Aufstieg: Wähle ein beliebiges Ziel auf dem Spielfeld und füge ihm 1 Giftstapel zu. Immer wenn ein Ziel Vergiftet wird, lege 1 Evolutionsmarker auf diesen Helden. Du darfst einmal pro Zug diesen Helden absteigen lassen, um 1 Evolutionsmarker auf ihn zu legen."
 },
 "Thunderstruck Waflav": {
 "name": "Donnergeschlagener Waflav",
@@ -5525,7 +5525,7 @@
 },
 "Toxic Fumes": {
 "name": "Giftige Dämpfe",
-"effect": "Wende 1 Giftstapel auf alle Kreaturen auf dem Spielfeld an. Wendest du mit diesem Effekt Gift auf mindestens 1 Kreatur an, die du kontrollierst, zählt dies als zusätzliche Aktion."
+"effect": "Füge allen Kreaturen auf dem Spielfeld 1 Giftstapel zu. Fügst du mit diesem Effekt mindestens 1 Kreatur, die du kontrollierst, Gift zu, zählt dies als zusätzliche Aktion."
 },
 "Toxic Trap": {
 "name": "Giftfalle",
