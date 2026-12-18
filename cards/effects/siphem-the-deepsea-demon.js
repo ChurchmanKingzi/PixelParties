@@ -19,6 +19,7 @@
 const { addDeepseaCounters } = require('./_deepsea-shared');
 
 const CARD_NAME = 'Siphem, the Deepsea Demon';
+const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
 
 module.exports = {
   // H1-Vertrag (Vergleichsanalyse): solange dieser Held lebt, sind
@@ -74,7 +75,7 @@ module.exports = {
       const gs = engine.gs;
       let pi = engine._cpuPlayerIdx;
       for (let i = 0; i < engine.playerCount(); i++) {
-        if ((gs.players[i]?.heroes || []).some(h => h?.name === CARD_NAME)) { pi = i; break; }
+        if ((gs.players[i]?.heroes || []).some(h => hatEffekt(h, CARD_NAME))) { pi = i; break; }
       }
       const opp = engine.opponentOf(pi);
       const DB = engine._getCardDB();

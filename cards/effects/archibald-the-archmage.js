@@ -35,6 +35,7 @@
 // ═══════════════════════════════════════════
 
 const CARD_NAME       = 'Archibald, the Archmage';
+const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
 const HOPT_KEY        = 'archibald-discard-cast';
 const CAST_LIST_KEY   = '_archibaldSpellsCastThisTurn';
 const QUEUE_KEY       = '_archibaldDiscardQueue';
@@ -364,9 +365,9 @@ module.exports = {
     let hero = gs.players[pi]?.heroes?.[heroIdx];
     // Styx 28.9.: teils ruft die Engine mit dem Kontrolleur — dann ist
     // Archibald der geliehene Held der Gegenseite mit demselben Index.
-    if (hero?.name !== CARD_NAME) {
+    if (!hatEffekt(hero, CARD_NAME)) {
       const fremd = (gs.players || []).map(p => p?.heroes?.[heroIdx])
-        .find(h => h?.name === CARD_NAME && h.charmedBy === pi);
+        .find(h => hatEffekt(h, CARD_NAME) && h.charmedBy === pi);
       if (fremd) hero = fremd;
     }
     if (!hero) return true;

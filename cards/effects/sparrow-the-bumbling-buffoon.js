@@ -22,6 +22,7 @@
 const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Sparrow, the Bumbling Buffoon';
+const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
 const MAX_JE_ZUG = 2;
 const FLUG_MS = 700;
 const BLASEN_MS = 700;
@@ -33,7 +34,7 @@ function eigenerSparrow(ctx) {
   const feld = ctx.cardHeroOwner ?? ctx.cardOwner;
   const heroIdx = ctx.cardHeroIdx;
   const hero = ctx.attachedHero ?? gs?.players?.[feld]?.heroes?.[heroIdx];
-  if (!hero?.name || hero.name !== CARD_NAME || hero.hp <= 0) return null;
+  if (!hatEffekt(hero, CARD_NAME) || hero.hp <= 0) return null;
   if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return null;
   if (engine.isHeroPassiveDormant?.(feld, heroIdx)) return null;
   return { engine, gs, pi, feld, heroIdx, hero };

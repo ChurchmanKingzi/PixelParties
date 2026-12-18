@@ -23,6 +23,7 @@
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Serket, Dread of the Desert';
+const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
 const FELD = '_preyCounters';
 const SCHADEN_JE_MARKER = 20;
 const EXTRA_FUER_HELD = 2;
@@ -42,7 +43,7 @@ function eigenerSerket(ctx) {
   const feld = ctx.cardHeroOwner ?? ctx.cardOwner;
   const heroIdx = ctx.cardHeroIdx;
   const hero = ctx.attachedHero ?? gs?.players?.[feld]?.heroes?.[heroIdx];
-  if (!hero?.name || hero.name !== CARD_NAME || hero.hp <= 0) return null;
+  if (!hatEffekt(hero, CARD_NAME) || hero.hp <= 0) return null;
   if (engine.isHeroPassiveDormant?.(feld, heroIdx)) return null;
   return { engine, pi, feld, heroIdx, hero };
 }
@@ -154,7 +155,7 @@ module.exports = {
     // Gesammelte Marker sind gespeicherter Schaden (20 je Marker, jeden Zug); der Bewerter kennt das Feld nicht von allein.
     cpuInstBonus(engine, inst, ownerIdx) {
       const hero = engine?.gs?.players?.[ownerIdx]?.heroes?.[inst?.heroIdx];
-      if (!hero || hero.name !== CARD_NAME) return 0;
+      if (!hatEffekt(hero, CARD_NAME)) return 0;
       return Math.min(20, marker(hero) * 2);
     },
   },
