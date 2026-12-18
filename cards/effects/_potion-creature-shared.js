@@ -78,8 +78,8 @@ function potionSpielbar(engine, pi, name) {
  * Den Trank-Effekt auslösen (Gates stehen in `potionSpielbar`, hier nur der Vollzug) und die „Einmal pro Spiel"-Marke setzen.
  * @returns {Promise<false|{gewirkt:true, placed:boolean}>}  `false` = gefizzelt (nichts passiert).
  */
-async function loeseAus(engine, pi, name) {
-  const r = await loesePotionAus(engine, pi, name);
+async function loeseAus(engine, pi, name, opts = {}) {
+  const r = await loesePotionAus(engine, pi, name, opts);
   if (!r) return false;
   const script = loadCardEffect(name);
   if (script && (script.oncePerGame || script.oncePerGameKey)) {

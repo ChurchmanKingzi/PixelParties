@@ -70,6 +70,7 @@ const { spyHat } = require('./cards/effects/_spy-shared');   // Spy in the Enemy
 const { heroScriptOf, eigenesHeldenSkript } = require('./cards/effects/_gained-effects-shared');   // v1286
 const { BUFF_EFFECTS, heroCanBeEquipped, hasSpellSchool, baseCardName, hasCardType } = require('./cards/effects/_hooks');
 const { biomancyTokenCounters } = require('./cards/effects/_biomancy-shared');
+const { potionCreatureCounters } = require('./cards/effects/_potion-creature-shared');
 const { containsProfanity, MESSAGE_MAX_LEN } = require('./public/profanity.js');
 // Potion-Deck-Klauseln der Helden (Chaos-Diamond, Pinta, …) — dieselbe Tabelle liest der Deckbau im Client.
 const PotionDeckClauses = require('./public/potion-deck-clauses.js');
@@ -19892,6 +19893,8 @@ io.on('connection', (socket) => {
             // the in-game behavior (Creature/Token with HP, once-per-turn
             // damage effect) is identical whether the token was created
             // during play or authored into a puzzle.
+            // Sparrow, the Buffoon of the Treasure Cave: eine Potion als Creature (50 HP, Effekt = Trank-Effekt) — `_potion-creature-shared.js`.
+            if (cs.potionKreatur) Object.assign(inst.counters, potionCreatureCounters(cardsByName[inst.name], inst.name));
             if (cs.biomancyLevel) {
               // Seit 16.8. ueber `_biomancy-shared.js` — dieselbe Stelle,
               // aus der `biomancy.js` und Kyli ihre Tokens bauen. Die

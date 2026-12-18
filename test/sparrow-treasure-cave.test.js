@@ -211,3 +211,36 @@ test('Sparrow (Basis): ein anderes platziertes Permanent wird nicht abgegriffen'
   await BASE.hooks.afterPotionUsed(ctx);
   assert.equal(t.fragen.length, 0);
 });
+
+test('Egal, wie die Potion aktiviert wurde: loesePotionAus (Tuscan Mystic, Potion Launcher) bietet die Creature an; Ja → placed (nicht entsorgen)', async () => {
+  const { loesePotionAus } = require('../cards/effects/_potion-shared');
+  const t = neu();
+  t.e.promptEffectTarget = async (pi, liste) => [liste.find(x => !x.ineligible).id];
+  const r = await loesePotionAus(t.e, 0, 'Healing Potion');
+  assert.equal(r.placed, true);
+  assert.ok(t.e.cardInstances.some(c => c.zone === 'support' && c.name === 'Healing Potion' && c.counters._effectOverride === SH.OVERRIDE));
+  // Nein → normale Rückgabe, Aufrufer entsorgt
+  const t2 = neu();
+  t2.e.promptGeneric = async (pi, p) => (p.type === 'confirm' ? { cancelled: true } : {});
+  t2.e.promptEffectTarget = async (pi, liste) => [liste.find(x => !x.ineligible).id];
+  const r2 = await loesePotionAus(t2.e, 0, 'Healing Potion');
+  assert.equal(!!r2.placed, false);
+  // der Effekt der Potion-Kreatur selbst bietet nichts an
+  const r3 = await loesePotionAus(t2.e, 0, 'Healing Potion', { ohneSparrow: true });
+  assert.equal(!!r3.placed, false);
+  // Gegner-Sparrow darf auch die Potion des Spielers nehmen
+  const t4 = neu({ held: 'Anderer' });
+  t4.gegner.heroes[0].name = CARD; t4.e._trackCard(CARD, 1, 'hero', 0, -1);
+  t4.e.promptEffectTarget = async (pi, liste) => [liste.find(x => !x.ineligible).id];
+  const r4 = await loesePotionAus(t4.e, 0, 'Healing Potion');
+  assert.equal(r4.placed, true);
+  assert.equal(t4.e.cardInstances.find(c => c.zone === 'support' && c.name === 'Healing Potion').originalOwner, 0);
+});
+
+test('Colored-Snow-Weg (Hook ohne pileOwner): direkt als Creature, placed', async () => {
+  const t = neu();
+  const ctx = hookCtx(t, { pileOwner: undefined, fromHandIndex: undefined });
+  await S.hooks.afterPotionUsed(ctx);
+  assert.equal(ctx.placed, true);
+  assert.ok(t.e.cardInstances.some(c => c.zone === 'support' && c.name === 'Poison Vial'));
+});

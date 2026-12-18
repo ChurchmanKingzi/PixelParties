@@ -61862,7 +61862,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                         // copies. Same hover-flip pattern as the
                         // attached-Hero case so the player can preview
                         // the mimicked Creature's card at a glance.
-                        if (cc?._effectOverride && cc._effectOverride !== cards[0]) {
+                        if (cc?._effectOverride && cc._effectOverride !== cards[0] && cc._effectOverride !== 'Sparrow Potion Creature') {   // Potion-Kreatur (Sparrow): trägt ihren Potion-Namen, kein Nachahmer-Abzeichen
                           return <AttachableCreatureCard
                             creatureName={cards[0]}
                             mimicCreature={cc._effectOverride}

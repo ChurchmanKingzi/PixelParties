@@ -55,17 +55,58 @@ function hatElixirAlsAbility(engine, seite, heroIdx) {
 }
 
 // ── Held-Zustand ──────────────────────────────────────────────────────
+/** Steht an `feld`/`heroIdx` ein handlungsfähiger Sparrow (Effekt aktiv, nicht ruhend)? Sonst `null`. */
+function sparrowAn(engine, feld, heroIdx) {
+  const hero = engine?.gs?.players?.[feld]?.heroes?.[heroIdx];
+  if (!hatEffekt(hero, CARD_NAME) || hero.hp <= 0) return null;
+  if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return null;
+  if (engine.isHeroPassiveDormant?.(feld, heroIdx)) return null;
+  return hero;
+}
+
 /** Der Sparrow, dem dieser Hook gehört (lebend, nicht ruhend) — sonst `null`. */
 function eigenerSparrow(ctx) {
   const engine = ctx._engine, gs = engine?.gs;
   const pi = ctx.cardController ?? ctx.cardOwner;
   const feld = ctx.cardHeroOwner ?? ctx.cardOwner;
   const heroIdx = ctx.cardHeroIdx;
-  const hero = ctx.attachedHero ?? gs?.players?.[feld]?.heroes?.[heroIdx];
-  if (!hatEffekt(hero, CARD_NAME) || hero.hp <= 0) return null;
-  if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return null;
-  if (engine.isHeroPassiveDormant?.(feld, heroIdx)) return null;
+  const hero = sparrowAn(engine, feld, heroIdx);
+  if (!hero) return null;
   return { engine, gs, pi, feld, heroIdx, hero };
+}
+
+/**
+ * „Whenever a Potion resolves (no matter how it was activated)" für Wege ohne Hook-Kontext und ohne Karte in einem Stapel — Tuscan Mystic, Potion Launcher (über `loesePotionAus`).
+ * Jeder Sparrow auf dem Brett (auch der des Gegners: „no matter who played it") darf die Potion als Creature nehmen; der Erste, der Ja sagt, bekommt sie.
+ * Die Karte kommt aus dem Trank-Deck von `potionOwner` (Flug dorthin → Zone). @returns {Promise<boolean>} wurde sie beschworen? (Dann darf der Aufrufer sie nicht entsorgen.)
+ */
+async function bieteAn(engine, potionName, potionOwner, opts = {}) {
+  const gs = engine.gs;
+  for (let pc = 0; pc < gs.players.length; pc++) {
+    for (const { physOwner: feld, heroIdx } of engine.heroesControlledBy(pc)) {
+      const hero = sparrowAn(engine, feld, heroIdx);
+      if (!hero) continue;
+      if (zonenFuer(engine, pc, feld, heroIdx, potionName).length === 0) continue;
+      const a = await engine.promptGeneric(pc, {
+        type: 'confirm', title: CARD_NAME,
+        description: `Summon ${potionName} as a Creature (50 HP, once per turn: use its effect) into one of ${hero.name}'s free Support Zones?`,
+        confirmLabel: '🧪 Summon it!', confirmClass: 'btn-success', cancellable: true, gerrymanderEligible: true,
+      });
+      if (!a || a.cancelled || a.confirmed === false) continue;
+      const slot = await waehleZone(engine, pc, feld, heroIdx, potionName, CARD_NAME);
+      if (slot == null) continue;
+      engine._broadcastEvent('card_reveal', { cardName: CARD_NAME });
+      await engine._delay(300);
+      if (opts.von) {
+        engine._broadcastEvent('play_pile_transfer', { fromOwner: potionOwner, toOwner: feld, cardName: potionName, from: opts.von, to: 'support', toHeroIdx: heroIdx, toSlotIdx: slot });
+        engine.sync();
+        await engine._delay(700);
+      }
+      const platz = await legeAlsKreatur(engine, pc, feld, heroIdx, potionName, { slot, besitzer: potionOwner, source: CARD_NAME });
+      if (platz) return true;
+    }
+  }
+  return false;
 }
 
 // ── Bonus: Karten des Trank-Decks ─────────────────────────────────────
@@ -126,7 +167,7 @@ async function bearbeite(engine, pi, feld, heroIdx, name, key) {
     if (!potionSpielbar(engine, pi, name)) return false;
     engine.takeFromPileSync(ps, 'potionDeck', 0, { source: CARD_NAME });   // die Karte verlässt das Deck, bevor der Trank wirkt (er könnte sonst sie selbst ziehen)
     engine.sync();
-    const r = await loeseAus(engine, pi, name);
+    const r = await loeseAus(engine, pi, name, { ohneSparrow: true });   // das Beschwoeren macht der Bonus selbst (die Karte liegt in der Mitte)
     if (!r) { await gibFrei(engine, pi, key, name, { dest: 'potionDeck' }); engine.legeInStapel(ps, 'potionDeck', name, { still: true }); engine.sync(); return true; }
     engine.log('sparrow_treasure_potion', { player: ps.username, card: name });
     if (r.placed) {   // der Trank liegt selbst auf dem Brett (Elixir, Boulder): die Karte bleibt dort
@@ -275,8 +316,23 @@ module.exports = {
       const potionName = ctx.potionName;
       const selbstGelegt = ctx.fromHandIndex === -1;
       const pileOwner = ctx.pileOwner ?? (selbstGelegt ? ctx.potionOwner : null);
-      if (pileOwner == null || !gs.players[pileOwner]) return;
       if (zonenFuer(engine, pi, feld, heroIdx, potionName).length === 0) return;
+      if (pileOwner == null || !gs.players[pileOwner]) {
+        // Weg ohne Karte in einem Stapel (Colored Snow …): der Aufrufer legt sie danach in den Gelöscht-Stapel, solange `placed` fehlt — direkt beschwören.
+        const a0 = await engine.promptGeneric(pi, {
+          type: 'confirm', title: CARD_NAME,
+          description: `Summon ${potionName} as a Creature (50 HP, once per turn: use its effect) into one of ${hero.name}'s free Support Zones?`,
+          confirmLabel: '🧪 Summon it!', confirmClass: 'btn-success', cancellable: true, gerrymanderEligible: true,
+        });
+        if (!a0 || a0.cancelled || a0.confirmed === false) return;
+        const slot0 = await waehleZone(engine, pi, feld, heroIdx, potionName, CARD_NAME);
+        if (slot0 == null) return;
+        engine._broadcastEvent('card_reveal', { cardName: CARD_NAME });
+        await engine._delay(300);
+        const platz0 = await legeAlsKreatur(engine, pi, feld, heroIdx, potionName, { slot: slot0, besitzer: ctx.potionOwner, source: CARD_NAME });
+        if (platz0) { ctx.setFlag('placed', true); engine.sync(); }
+        return;
+      }
 
       // Die Potion liegt ab hier sichtbar im Gelöscht-Stapel ihres Besitzers (Biomancy-Muster) — auch bei „Nein"; der Server bucht sie dann nicht noch einmal (`imStapel`).
       let imStapel = !!ctx.imStapel || selbstGelegt, selbstGesetzt = false;
@@ -314,5 +370,6 @@ module.exports = {
     },
   },
 
+  bieteAn,
   _test: { hatSchwert, hatElixirAlsAbility, wirker, beschwoerer, bearbeite },
 };
