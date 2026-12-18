@@ -1410,9 +1410,14 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
 /* Beim Betreten setzt sich das Brett (Massstab, Mitte, Phasenleiste): ohne
    diese Regel tweenten Elemente mit `transition: all` sichtbar auf ihr
    endgueltiges Mass. `data-pp-neu` steht nur die ersten 700 ms (GameBoard). */
+/* Dasselbe bei jedem neuen Brett-Massstab (`data-pp-mass`, setzt `updateScale` in app-board.jsx fuer ~100 ms; Al 18.12.2026: Chat ein-/
+   ausklappen): Groessen springen sofort auf das neue Mass, statt 200 ms zu tweenen. */
 .game-layout[data-pp-neu] *,
 .game-layout[data-pp-neu] *::before,
-.game-layout[data-pp-neu] *::after { transition: none !important; }
+.game-layout[data-pp-neu] *::after,
+.game-layout[data-pp-mass] *,
+.game-layout[data-pp-mass] *::before,
+.game-layout[data-pp-mass] *::after { transition: none !important; }
 .game-hand { display: flex; align-items: center; justify-content: center; gap: calc(8px * var(--board-scale)); padding: calc(4px * var(--board-scale)) calc(12px * var(--board-scale)); background: var(--bg2); flex-shrink: 0; position: relative; min-height: var(--hand-min-h); }
 .game-hand-opp { border-bottom: 2px solid var(--bg4); padding: calc(4px * var(--board-scale)) calc(16px * var(--board-scale)); min-height: calc(var(--hand-min-h) - var(--hand-senkung)); z-index: 400; }
 .game-hand-opp .game-hand-info { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); z-index: 2; }
@@ -3207,7 +3212,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * { cursor: url("/cursor
 .board-zone-spacer { width: var(--spacer-w); flex-shrink: 0; }
 .board-mid-row { display: flex; align-items: center; gap: calc(12px * var(--board-scale)); padding: calc(4px * var(--board-scale)) 0; flex-shrink: 0; }
 .board-phase-tracker { display: flex; gap: 2px; flex-shrink: 0; padding: calc(4px * var(--board-scale)) calc(6px * var(--board-scale)); }
-.board-phase-item { font-family: var(--font-display), sans-serif; font-size: var(--board-font); font-weight: 700; color: #59606e; padding: calc(5px * var(--board-scale)) calc(10px * var(--board-scale)); background: transparent; border: 2px solid #08060c; white-space: nowrap; transition: all .2s steps(5, end); display: flex; align-items: center; justify-content: center; text-align: center; }
+.board-phase-item { font-family: var(--font-display), sans-serif; font-size: var(--board-font); font-weight: 700; color: #59606e; padding: calc(5px * var(--board-scale)) calc(10px * var(--board-scale)); background: transparent; border: 2px solid #08060c; white-space: nowrap; transition: color .2s steps(5, end),background-color .2s steps(5, end),border-color .2s steps(5, end),box-shadow .2s steps(5, end); display: flex; align-items: center; justify-content: center; text-align: center; }
 .board-phase-item.active { color: #ffffff; background: transparent; text-shadow: 1px 1px 0 #3e3e51; }
 .board-phase-item.clickable { cursor: pointer; color: #d2d2db; border-style: dashed; }
 /* Tutorial 1: sobald die Action Phase freigeschaltet ist, leuchtet und

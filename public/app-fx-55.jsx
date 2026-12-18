@@ -329,8 +329,15 @@ function ppFx55Start(root, id, opt) {
   const anwerfen = () => { if (!rafId && sichtbar && !gestoppt && bewegt()) rafId = raf(takt); };
 
   let ro = null, mo = null, io = null;
-  try { ro = new ResizeObserver(() => planen(0)); ro.observe(root); ro.observe(plane); } catch (e) { /* ohne */ }
-  try { if (board) { mo = new MutationObserver(() => planen(150)); mo.observe(board, { attributes: true, attributeFilter: ['class', 'style'] }); } } catch (e) { /* ohne */ }
+  // ★ 18.12.2026 (Al: „Der Background squasht beim Ein- und Ausklappen [des Chats] immer noch für einen Moment sehr seltsam"): Groessenaenderung
+  // (Beobachter) und neue Brettlage (Mittelversatz/Perspektiv-Anker am Brettkasten) backen SOFORT — beide Meldungen kommen vor dem Malen. Vorher
+  // wartete die Lage-Meldung 150 ms (und blockierte damit auch das Backen nach der Groessenaenderung): so lange lag das alte Bild gestreckt bzw. in
+  // alter Projektion unter dem neuen Brett. Entprellt bleibt nur, was die Lage nicht aendert (Klassen wie Hover; der Schluessel faengt Doppeltes ab).
+  const jetzt = () => { if (tmr) { clearTimeout(tmr); tmr = 0; } aktualisieren(); };
+  let lageSig = '';
+  const lage = () => (board ? board.style.cssText + '|' + board.classList.contains('can-scroll') : '');
+  try { ro = new ResizeObserver(jetzt); ro.observe(root); ro.observe(plane); } catch (e) { /* ohne */ }
+  try { if (board) { lageSig = lage(); mo = new MutationObserver(() => { const s = lage(); if (s !== lageSig) { lageSig = s; jetzt(); } planen(150); }); mo.observe(board, { attributes: true, attributeFilter: ['class', 'style'] }); } } catch (e) { /* ohne */ }
   try { io = new IntersectionObserver((es) => { sichtbar = es[es.length - 1].isIntersecting; if (sichtbar) anwerfen(); }); io.observe(cvF); } catch (e) { sichtbar = true; }
   // Daten (meist schon vorgeladen) → im ersten Bild backen (nicht im Mount selbst)
   ppBfLaden(id).then((d) => {

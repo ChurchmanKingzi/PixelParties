@@ -40530,6 +40530,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const center = document.querySelector('.board-center');
     const ro = (typeof ResizeObserver !== 'undefined' && center) ? new ResizeObserver(apply) : null;
     if (ro && center) ro.observe(center);
+    // Chat ein-/ausklappen (Al 18.12.: der Hintergrund „squasht"; die Leiste rueckte 5–7 Bilder spaeter nach): `check()` schreibt `--center-offset` &
+    // Scrollklasse an `.board-center`, ohne dass sich dessen Box aendert — der RO sieht das nicht, nur der 400-ms-Takt. Der MO laeuft als Mikrotask
+    // noch vor dem Zeichnen, die Spalte sitzt damit im selben Bild wie das Brett. Nur bei echter Aenderung messen (Signatur), nicht bei jedem Schreiben.
+    let moSig = center ? center.style.cssText + '|' + center.className : '';
+    const mo = (typeof MutationObserver !== 'undefined' && center) ? new MutationObserver(() => {
+      const s = center.style.cssText + '|' + center.className;
+      if (s !== moSig) { moSig = s; apply(); }
+    }) : null;
+    if (mo) mo.observe(center, { attributes: true, attributeFilter: ['style', 'class'] });
     window.addEventListener('resize', apply);
     // Scale-Passes, Island-Aenderungen und Latch-Wechsel verschieben die
     // Naht, ohne die beobachtete Box zu resizen — dieselbe Blindstelle,
@@ -40564,6 +40573,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       wurzel.removeAttribute('data-phase-bereit');
       cancelAnimationFrame(raf);
       if (ro) ro.disconnect();
+      if (mo) mo.disconnect();
       window.removeEventListener('resize', apply);
       if (center) center.removeEventListener('scroll', onScroll);
       if (scrollRaf) cancelAnimationFrame(scrollRaf);
@@ -40840,6 +40850,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // auf und startete die CSS-Animationen der Figuren neu (eine Figur tauchte nach dem Hover nie wieder auf). Abweichungen unter
       // 0,002 sind Rundungsrauschen und bleiben liegen; ein echtes Größerziehen des Fensters überschreitet sie schon nach wenigen Pixeln.
       if (Math.abs(scale - sJetzt) < 0.002 && wurzel.getPropertyValue('--board-scale').trim() !== '') return;
+      // ★ 18.12.2026 (Chat klappen): Uebergaenge kurz aus (`data-pp-mass`, style.css) — sonst tweenten alle `transition: all`-Elemente mit
+      // Massstab-Groessen 200 ms lang (Phasenleiste verlor dabei ihre Schrift). Muss VOR dem Schreiben stehen: der Stilwechsel, der den
+      // Uebergang starten wuerde, findet sonst noch mit Uebergang statt.
+      const flaecheM = container.closest('.game-layout');
+      if (flaecheM) {
+        flaecheM.setAttribute('data-pp-mass', '');
+        clearTimeout(flaecheM._ppMassT);
+        flaecheM._ppMassT = setTimeout(() => flaecheM.removeAttribute('data-pp-mass'), 100);
+      }
       document.documentElement.style.setProperty('--board-scale', scale.toFixed(4));
       // Zweite, gleich grosse Variable (v805). Sie existiert nur, damit
       // Teilbereiche des Bretts ihren eigenen Massstab bilden koennen:
