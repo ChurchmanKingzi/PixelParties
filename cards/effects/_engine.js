@@ -3369,6 +3369,14 @@ class GameEngine {
   }
 
   async runHooks(hookName, hookCtx = {}) {
+    // ★ 18.12.2026 (Bonded Companions): „At the start of the game, before both players draw their starting hands" — NACH den Heldeneffekten dieses Fensters (Bill, Idej Lords …) öffnet
+    // das Startfenster der Companions (Karten liegen im Deck, sind also keine Instanzen und hören nicht selbst zu). Einmal je Aufruf, in jeder Startschleife (Spiel, Puzzle, Skill Test).
+    if (hookName === 'onBeforeHandDraw' && !hookCtx._begleiterStart) {
+      hookCtx._begleiterStart = true;
+      const r = await this.runHooks(hookName, hookCtx);
+      await require('./_bonded-companions-shared').startFenster(this);
+      return r;
+    }
     // ★ 15.12.2026 (Demonic Invasion: „the number of Creatures summoned before it this turn"): EIN Zähler über BEIDE Spieler und jeden Weg (Hand, Effekt, Platzierung), GANZ AM ANFANG von
     // `runHooks` (vor den Zuhörern: Kreaturen, die die neue Kreatur selbst beschwört, zählen danach) und unabhängig von den Reaktionsfenstern (die bei verschachtelten Ketten ausfallen). `hookCtx._vorherBeschworen` = wie viele Kreaturen in diesem Zug (Zugnummer, jede Halbrunde
     // zählt neu) VOR dieser aufs Feld kamen. Umsetzen (`_isMove`) ist keine Beschwörung und zählt nicht.
@@ -14726,6 +14734,14 @@ class GameEngine {
       this._pendingSurpriseDraws[playerIdx] = (this._pendingSurpriseDraws[playerIdx] || 0) + drawn.length;
     }
 
+    // Nach dem Ziehvorgang eines EFFEKTS (nie das Rundeneinkommen): Bonded Companions Mellvy/Orphy.
+    if (drawn.length > 0 && !opts._isResourceDraw && !opts._skipAfterDrawBatch) {
+      await this.runHooks(HOOKS.AFTER_DRAW_BATCH, {
+        playerIdx, deckType: 'main', amount: drawn.length, drawn: drawn.map(d => d.name),
+        source: drawSource, _skipReactionCheck: true,
+      });
+    }
+
     // Trailing pacing delay — when an effect that resolves multiple
     // draws back-to-back fires (Crystal Well + Mary Crestmas chained
     // off the same hand transfer, Wisdom + a follow-up draw, etc.),
@@ -15318,6 +15334,13 @@ class GameEngine {
     // hand → discard / deleted-pile flight) starts cleanly.
     if (drawn.length > 0 && this.gs.currentPhase !== PHASES.RESOURCE) {
       await this._delay(lastCardLandingDelay);
+    }
+    // Potion-Zuege sind immer Effekt-Zuege (Bonded Companions Mellvy/Orphy lauschen darauf).
+    if (drawn.length > 0 && !opts._skipAfterDrawBatch) {
+      await this.runHooks(HOOKS.AFTER_DRAW_BATCH, {
+        playerIdx, deckType: 'potion', amount: drawn.length, drawn: [...drawn],
+        source: opts.source || null, _skipReactionCheck: true,
+      });
     }
     return drawn;
   }

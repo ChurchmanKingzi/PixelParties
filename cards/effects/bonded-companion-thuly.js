@@ -1,7 +1,7 @@
 // ═══════════════════════════════════════════
-//  CREATURE: "Bonded Companion Thuly"
+//  SPELL (Attachment): "Bonded Companion Thuly"
 //
-//  Gemeinsame Saetze: `_bonded-companions-shared.js`. Eigener Satz:
+//  Gemeinsame Regeln: `_bonded-companions-shared.js`. Eigener Satz:
 //
 //    „Once per turn, when you sacrifice a target, you may choose a
 //     target and deal 150 damage to it."
@@ -12,12 +12,10 @@
 //  zusammen — „once per turn" gilt fuer die Karte, nicht je Ausloeser.
 // ═══════════════════════════════════════════
 
-const { companion, companionGlow } = require('./_bonded-companions-shared');
-const { usesLeft, spendUse } = require('./_charges');
+const { companionSpell, companionGlow, frei, verbrauche, meldeAusloesung } = require('./_bonded-companions-shared');
 
 const CARD_NAME = 'Bonded Companion Thuly';
 const USE_KEY   = 'thulyStrike';
-const MAX_USES  = 1;
 const SCHADEN   = 150;
 
 async function schlagAnbieten(ctx, ausloeser) {
@@ -27,13 +25,13 @@ async function schlagAnbieten(ctx, ausloeser) {
   if (ausloeser !== pi) return;                       // „when YOU sacrifice"
 
   const inst = ctx.card;
-  if (usesLeft(inst, gs, { key: USE_KEY, max: MAX_USES }) <= 0) return;
+  if (!frei(ctx, USE_KEY)) return;
 
   companionGlow(engine, inst);
   const ziel = await ctx.promptDamageTarget({
     side: 'any',
     types: ['hero', 'creature'],
-    damageType: 'creature',
+    damageType: 'other',          // Effekt einer aufliegenden Karte, kein Guss und keine Attack (Vorbild Moana)
     baseDamage: SCHADEN,
     title: CARD_NAME,
     source: CARD_NAME,
@@ -47,12 +45,12 @@ async function schlagAnbieten(ctx, ausloeser) {
 
   // Erst NACH der Zielwahl verbrauchen — ein Abbruch soll die Ladung
   // des Zuges nicht fressen.
-  spendUse(inst, gs, { key: USE_KEY, max: MAX_USES });
+  verbrauche(ctx, USE_KEY);
   // Auftritt erst hier: vor der Zielwahl haette ein Abbruch dem Gegner
   // eine Karte gezeigt, die nie gefeuert hat.
   await engine.showTriggeredEffect(CARD_NAME);
 
-  const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: ctx.cardHeroIdx };
+  const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: inst.heroIdx };
   const slot = ziel.type === 'hero' ? -1 : ziel.slotIdx;
 
   // ── Dash ins Ziel (Als Vorgabe 12.9., wie Sword in a Bottle) ──────
@@ -78,22 +76,21 @@ async function schlagAnbieten(ctx, ausloeser) {
 
   if (ziel.type === 'hero') {
     const opfer = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
-    if (opfer?.name && opfer.hp > 0) await engine.actionDealDamage(quelle, opfer, SCHADEN, 'creature');
+    if (opfer?.name && opfer.hp > 0) await engine.actionDealDamage(quelle, opfer, SCHADEN, 'other');
   } else {
     const opfer = ziel.cardInstance
       || engine.findCards({ controller: ziel.owner, zone: 'support', heroIdx: ziel.heroIdx })
            .find(c => c.zoneSlot === ziel.slotIdx);
-    if (opfer) await engine.actionDealCreatureDamage(quelle, opfer, SCHADEN, 'creature', { sourceOwner: pi });
+    if (opfer) await engine.actionDealCreatureDamage(quelle, opfer, SCHADEN, 'other', { sourceOwner: pi });
   }
-  engine.log('thuly_strike', {
-    player: gs.players[pi]?.username, target: ziel.cardName, damage: SCHADEN,
-  });
+  meldeAusloesung(engine, pi, CARD_NAME, `dealt ${SCHADEN} damage to ${ziel.cardName || 'a target'}`);
   engine.sync();
 }
 
-module.exports = companion({
+module.exports = companionSpell({
   name: CARD_NAME,
-  eigeneHooks: {
+  ability: 'Occultism',
+  hooks: {
     onSacrificeBatch: async (ctx) => {
       await schlagAnbieten(ctx, ctx.playerIdx);
     },
@@ -101,7 +98,7 @@ module.exports = companion({
     // „sacrifice a target" — Hook `onHeroSacrificed` (engine.actionDefeatHero, nach dem Todesablauf). Opferer = `source.owner`.
     onHeroSacrificed: async (ctx) => {
       const inst = ctx.card;
-      if (!inst || inst.zone !== 'support') return;   // war der Companion-Held selbst das Opfer, ging Thuly mit
+      if (!inst || inst.zone !== 'support') return;   // war der Wirt selbst das Opfer und die Karte ging mit
       await schlagAnbieten(ctx, ctx.source?.owner ?? ctx.source?.controller);
     },
     onCreatureSacrificed: async (ctx) => {

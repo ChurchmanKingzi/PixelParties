@@ -261,19 +261,19 @@
 },
 "Bonded Companion Humby": {
 "name": "Gebundener Gefährte Humby",
-"effect": "Du kannst nur 1 Exemplar dieser Karte in deinem Deck haben. Ein Held kann nur 1 \"Gebundener Gefährte\"-Kreatur in seinen Unterstützungszonen haben. Diese Kreatur kann nach dem Beschwören auf keine Weise in eine andere Unterstützungszone bewegt werden. Diese Kreatur und der zugehörige Held teilen sich 1 LP-Vorrat. Diese Kreatur ist unbeeinflusst von Karten und Effekten, die keine Helden betreffen können. Wenn diese Kreatur das Spielfeld verlässt, besiege den zugehörigen Helden. Einmal pro Zug darfst du, wenn du durch einen Effekt Gold erhältst, 15 zusätzliches Gold erhalten."
+"effect": "Du kannst pro Spiel nur 1 \"Gebundener Gefährte\"-Zauber spielen. Zu Beginn des Spiels, bevor beide Spieler ihre Starthand ziehen, darfst du diesen Zauber sofort als zusätzliche Aktion aus deinem Deck mit einem Helden aktivieren, der die Fähigkeit Abenteuerlust hat, wobei die aktuellen und maximalen LP dieses Helden dauerhaft um 200 verringert werden. Einmal pro Zug erhältst du, wenn du durch einen Effekt Gold erhältst, 10 zusätzliches Gold."
 },
 "Bonded Companion Mellvy": {
 "name": "Gebundener Gefährte Mellvy",
-"effect": "Du kannst nur 1 Exemplar dieser Karte in deinem Deck haben. Ein Held kann nur 1 \"Gebundener Gefährte\"-Kreatur in seinen Unterstützungszonen haben. Diese Kreatur kann nach dem Beschwören auf keine Weise in eine andere Unterstützungszone bewegt werden. Diese Kreatur und der zugehörige Held teilen sich 1 LP-Vorrat. Diese Kreatur ist unbeeinflusst von Karten und Effekten, die keine Helden betreffen können. Wenn diese Kreatur das Spielfeld verlässt, besiege den zugehörigen Helden. Einmal pro Zug ziehst du, wenn der zugehörige Held eine Aktion ausführt, eine Karte aus deinem Trankdeck."
+"effect": "Du kannst pro Spiel nur 1 \"Gebundener Gefährte\"-Zauber spielen. Zu Beginn des Spiels, bevor beide Spieler ihre Starthand ziehen, darfst du diesen Zauber sofort als zusätzliche Aktion aus deinem Deck mit einem Helden aktivieren, der die Fähigkeit Alchemie hat, wobei die aktuellen und maximalen LP dieses Helden dauerhaft um 200 verringert werden. Einmal pro Zug darfst du, wenn du eine Karte aus deinem Trankdeck ziehst, eine zusätzliche Karte ziehen."
 },
 "Bonded Companion Orphy": {
 "name": "Gebundener Gefährte Orphy",
-"effect": "Du kannst nur 1 Exemplar dieser Karte in deinem Deck haben. Ein Held kann nur 1 \"Gebundener Gefährte\"-Kreatur in seinen Unterstützungszonen haben. Diese Kreatur kann nach dem Beschwören auf keine Weise in eine andere Unterstützungszone bewegt werden. Diese Kreatur und der zugehörige Held teilen sich 1 LP-Vorrat. Diese Kreatur ist unbeeinflusst von Karten und Effekten, die keine Helden betreffen können. Wenn diese Kreatur das Spielfeld verlässt, besiege den zugehörigen Helden. Einmal pro Zug ziehst du, wenn du an den zugehörigen Helden eine Fähigkeit anlegst, 3 Karten."
+"effect": "Du kannst pro Spiel nur 1 \"Gebundener Gefährte\"-Zauber spielen. Zu Beginn des Spiels, bevor beide Spieler ihre Starthand ziehen, darfst du diesen Zauber sofort als zusätzliche Aktion aus deinem Deck mit einem Helden aktivieren, der die Fähigkeit Kreativität hat, wobei die aktuellen und maximalen LP dieses Helden dauerhaft um 200 verringert werden. Einmal pro Zug darfst du, wenn du durch einen Effekt Karten ziehst, sofort beliebig viele Karten aus deiner Hand zurück in dein Deck mischen, um dieselbe Anzahl Karten +1 zu ziehen."
 },
 "Bonded Companion Thuly": {
 "name": "Gebundener Gefährte Thuly",
-"effect": "Du kannst nur 1 Exemplar dieser Karte in deinem Deck haben. Ein Held kann nur 1 \"Gebundener Gefährte\"-Kreatur in seinen Unterstützungszonen haben. Diese Kreatur kann nach dem Beschwören auf keine Weise in eine andere Unterstützungszone bewegt werden. Diese Kreatur und der zugehörige Held teilen sich 1 LP-Vorrat. Diese Kreatur ist unbeeinflusst von Karten und Effekten, die keine Helden betreffen können. Wenn diese Kreatur das Spielfeld verlässt, besiege den zugehörigen Helden. Einmal pro Zug darfst du, wenn du ein Ziel opferst, ein Ziel wählen und ihm 150 Schaden zufügen."
+"effect": "Du kannst pro Spiel nur 1 \"Gebundener Gefährte\"-Zauber spielen. Zu Beginn des Spiels, bevor beide Spieler ihre Starthand ziehen, darfst du diesen Zauber sofort als zusätzliche Aktion aus deinem Deck mit einem Helden aktivieren, der die Fähigkeit Okkultismus hat, wobei die aktuellen und maximalen LP dieses Helden dauerhaft um 200 verringert werden. Einmal pro Zug darfst du, wenn du ein Ziel opferst, ein Ziel wählen und ihm 150 Schaden zufügen."
 },
 "Cardinal Beast Baihu": {
 "name": "Himmelsbestie Baihu",

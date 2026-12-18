@@ -233,6 +233,9 @@ const HOOKS = {
 
   // ── Batch draw modification ──
   BEFORE_DRAW_BATCH: 'beforeDrawBatch',  // Fires once before a batch of draws; hookCtx.amount can be modified or hookCtx.cancelled set
+  // NACH einem Ziehvorgang durch einen Effekt (Hauptdeck UND Potion Deck, nie das Rundeneinkommen). Kontext: { playerIdx, deckType: 'main'|'potion', amount (gezogen), drawn: [Kartennamen], source }.
+  // Bonded Companions (Mellvy: Potion-Zug, Orphy: Hand zurückmischen); Ziehen innerhalb des Hooks löst ihn erneut aus — Aufrufer müssen sich selbst begrenzen.
+  AFTER_DRAW_BATCH: 'afterDrawBatch',
 
   // ── Ascension ──
   ON_ASCENSION: 'onAscension',  // Fires when a Hero ascends into an Ascended Hero (reaction window)
