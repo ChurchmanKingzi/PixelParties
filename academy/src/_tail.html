@@ -1077,6 +1077,10 @@ function walkedInto(A, from, via){
 }
 // Hintergrund, mit dem eine Szene beginnt (ihr background, sonst das Bild des Raums / Ortes)
 function sceneStartBg(id){ const sc = id && STORY.scenes[id]; let b = sc && sc.background; if (b === '@view') b = (W.locations[S.location] || {}).background; return b || roomBg() || (W.locations[S.location] || {}).background; }
+// ═══ TEMPORÄRES TEST-FEATURE (Spielgestalter 18.12.2026) — MUSS VOR DEM RELEASE RAUS ═══════════════════════════════════════════
+// Zeit-Sprünge per Knopf („+1 h“ oben, bTime in _head.html; wait15 hängt an der toten Leiste unter der Karte) sind Werkzeuge für
+// Betatester. Im fertigen Spiel vergeht Zeit nur in der Welt (Zeitvertreib STORY.idle in systems/48i-idle.js, Wege, Szenen).
+// Beim Entfernen: Knopf bTime in _head.html, die Zeile $('bTime').onclick unten, 'bTime' in ui/topbar-ui.js (FOR), oneHour, wait15.
 async function wait15(){ if (busy) return; addTime(15); if (hasPending()) await conversation(async () => {}, [], S.location); else refresh(); }
 async function oneHour(){ if (busy) return; addTime(60); if (hasPending()) await conversation(async () => {}, [], S.location); else refresh(); }
 
@@ -1585,7 +1589,7 @@ $('bPresent').onclick = (e) => { e.stopPropagation(); toPresent(); };
 $('bPeople').onclick = () => openPanel('people'); $('bDeck').onclick = () => openPanel('deck');
 $('bLog').onclick = () => { showPanel('Log (last 60 lines)', '<pre>' + esc(hist.slice(-60).map(h => (h.name ? h.name + ': ' : '') + h.text).join('\n')) + '</pre>'); const b = $('pbody'); if (b) b.scrollTop = b.scrollHeight; const o = $('overlay'); if (o && o.firstChild) o.firstChild.scrollTop = o.firstChild.scrollHeight; };
 $('bDebug').onclick = () => showPanel('Flags and variables', '<pre>' + esc(Object.keys(S.flags).sort().join(', ') + '\n\n' + JSON.stringify(S.vars)) + '</pre>');
-$('bTime').onclick = () => oneHour();
+$('bTime').onclick = () => oneHour();   // TEMPORÄRES TEST-FEATURE (Betatester-Werkzeug, siehe oneHour/wait15) — MUSS VOR DEM RELEASE RAUS
 $('bMap').onclick = () => openMap();
 // Ein angeklickter Knopf (Kopfleiste, Fenster, Karte) behält sonst den Fokus: Leertaste/Enter zum Weiterklicken der Textbox
 // lösten ihn dann erneut aus. Nach jedem Mausklick den Fokus wieder abgeben (Auswahlknöpfe der Textbox verschwinden ohnehin).
