@@ -1,23 +1,21 @@
 # -*- coding: utf-8 -*-
 """Idle-Animation für „Klaus' Mom“ (Creature) — holt einmal pro Zug einen Decay Magic Spell aus Deck oder Ablage auf die Hand.
 
-Quelle: Es gibt keinen eigenen Sprite; er ist aus der Kartenkunst `data/card-art/native/Klaus_Mom.png` (76×51, ohne Alpha)
-ausgeschnitten — Motiv ist die Frau in Rot (von hinten, schwarzes Haar) samt der Bratpfanne in ihrer erhobenen linken Hand.
-Figur: Zeile für Zeile von Hand abgegrenzt (x 34–49, y 19–41 der Karte: Haar, rotes Oberteil, beide Hände, braune Hose und Schuhe).
-Pfanne: Kasten x 28–37, y 19–27 der Karte; weg ist, was vom Kastenrand aus über Wand-/Leistenbraun oder (ab Zeile 21) Fliesengrau
-erreichbar ist. Herd, Arbeitsplatte und Fliesen bleiben weg. Die Kunst ist hier rauschfrei, alle Farben sind unverändert übernommen
-→ src/klaus-mom.png (22×23).
+Quelle: der vom Nutzer gelieferte, korrekt isolierte Sprite (18×23, unverändert übernommen; pixelgleich mit dem Ausschnitt x 32–49,
+y 19–41 der Kartenkunst `data/card-art/native/Klaus_Mom.png`): die Frau in Rot (von hinten, schwarzes Haar) mit der Bratpfanne in
+ihrer erhobenen linken Hand → src/klaus-mom.png.
 
 Aufruf:   python3 klaus_mom.py [--preview <ordner>]
 Ausgabe:  ../../data/creature-animations/klaus-mom.png + .json
 
-Was ist was (x/y im 22×23-Sprite): Bratpfanne x 0–10, y 0–8 (grauer Rand oben, dunkler Boden, brauner Stiel schräg hinunter zur
-Hand); erhobene linke Hand x 6–8, y 9–11; rote Haarspange x 6–8, y 3–4; Haar x 8–19, y 0–14; rotes Oberteil y 9–18; rechte Hand
-x 19–21, y 14–17; Hose/Schuhe y 19–22 (Unterkante = Fußsohlen = Ankerpunkt).
+Was ist was (x/y im 18×23-Sprite): Bratpfanne von vorn x 0–5, y 1–8 (dunkler Rand, graues Inneres mit roten Bratstückchen
+x 2–4, y 3–4, Stiel x 2–4, y 6–8 hinunter zur Hand); erhobene linke Hand x 2–4, y 9–11; Haar x 1–15, y 0–14; rotes Oberteil
+y 9–18; rechte Hand x 15–17, y 14–17; Hose/Schuhe y 19–22 (Unterkante = Fußsohlen = Ankerpunkt).
 
 Ablauf (48 Frames à 80 ms = 3,8 s; Frame 0 = Original) — sie steht mit erhobener Bratpfanne da:
-* Pfanne: im 12er-Takt wippt sie Pfanne samt Hand kurz 1 px hoch (dreimal je Loop), einmal je Loop holt sie 2 px aus;
-  die Hand bleibt dabei auch an ihrer Ruhelage gezeichnet, damit der Arm nie abreißt.
+* Pfanne: im 12er-Takt wippt sie Pfanne samt Hand kurz 1 px hoch (dreimal je Loop), einmal je Loop holt sie 2 px aus und die
+  Bratstückchen hüpfen dabei 1 px in der Pfanne hoch (frei gewordene Stellen: graues Pfanneninneres); die Hand bleibt auch an
+  ihrer Ruhelage gezeichnet, damit der Arm nie abreißt.
 * Kopf: zweimal je Loop neigt sie den Kopf (obere Haarzeilen 1 px zur Seite).
 * Atmen: zweimal je Loop hebt sich der Oberkörper samt Pfanne 1 px (eine rote Oberteil-Zeile wird texturiert eingefügt).
 * Die Fußsohlen (Unterkante) sind der Ankerpunkt und bewegen sich nie.
@@ -39,13 +37,15 @@ H, W = sh + PT + PB, sw + PL + PR
 
 _yy, _xx = np.mgrid[0:sh, 0:sw]
 _op = spr[..., 3] > 0
-SPANGE = np.zeros((sh, sw), bool)
-for x, y in [(6, 3), (7, 3), (8, 3), (6, 4), (7, 4)]:          # rote Haarspange (Karte x 34–36, y 22–23)
-    SPANGE[y, x] = True
-PFANNE = _op & ~SPANGE & (((_yy == 0) & (_xx <= 10)) | ((_yy == 1) & (_xx <= 9)) | ((_yy >= 2) & (_yy <= 8) & (_xx <= 6)))
-HAND = _op & (((_yy == 9) & (_xx >= 6) & (_xx <= 8)) | ((_yy == 10) & (_xx >= 6) & (_xx <= 8)) | ((_yy == 11) & (_xx >= 6) & (_xx <= 7)))
+INNEN = tuple(int(v) for v in spr[2, 1, :3])                 # graues Pfanneninneres
+ESSEN = np.zeros((sh, sw), bool)
+for x, y in [(2, 3), (3, 3), (4, 3), (2, 4), (3, 4)]:          # rote Bratstückchen in der Pfanne
+    ESSEN[y, x] = True
+PFANNE = _op & (((_yy == 1) & (_xx <= 5)) | ((_yy >= 2) & (_yy <= 6) & (_xx <= 3)) | ESSEN | ((_yy == 2) & (_xx == 4))
+                | ((_yy >= 7) & (_yy <= 8) & (_xx >= 2) & (_xx <= 4)))
+HAND = _op & (((_yy >= 9) & (_yy <= 10) & (_xx >= 2) & (_xx <= 4)) | ((_yy == 11) & (_xx >= 2) & (_xx <= 3)))
 WERKZEUG = PFANNE | HAND
-KOPF = _op & ~WERKZEUG & (_yy <= 3) & (_xx >= 10)            # obere Haarzeilen (Scheitel)
+KOPF = _op & ~WERKZEUG & (_yy <= 3) & (_xx >= 5)             # obere Haarzeilen (Scheitel)
 ATEM_ZEILE = 16                                               # ganz rote Oberteil-Zeile unter der Haarspitze
 
 
@@ -82,6 +82,11 @@ def frame(i):
         hand = werkzeug.copy()
         hand[~HAND] = 0
         L.einsetzen(f, hand, PL, PT)                          # der Arm bleibt dran: die Hand an ihrer Stelle …
+    if dy <= -2:                                              # weit ausgeholt: die Bratstückchen hüpfen in der Pfanne
+        essen = werkzeug.copy()
+        essen[~ESSEN] = 0
+        werkzeug[ESSEN] = (*INNEN, 255)
+        L.einsetzen(werkzeug, essen, 0, -1)
     L.einsetzen(f, werkzeug, PL, PT + dy)                     # … und Pfanne samt Hand darüber, angehoben
     if atmen(i):
         f = TX.streck_zeile(f, PT + ATEM_ZEILE, 1)
