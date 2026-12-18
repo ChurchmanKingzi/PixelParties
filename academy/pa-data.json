@@ -7886,7 +7886,7 @@
      "place": "trial_dome",
      "ev": "promotion_duels",
      "title": "Morning session: Commons challengers",
-     "gm": "Through both class slots (a sanctioned absence for players and crew): six duels across three domes, forty-five minutes each, cast live by nervous first-years with Ms. Laurent [vivienne] correcting them off-air. Tell them in summary — a line or two each, real names — except one: at about eleven, in the one dome Rowan is not in (it never plays where he can see, HOSTS._common.ladder), '{H}' [{H:id}] wins {H:his} in six turns and, asked to sign for the Rare Hall bed, declines: 'I have a {H:mate}.' The witness writes it down as said. Rowan watches from the gallery or works the event if he signed on. @clock 30–45 per answer."
+     "gm": "Through both class slots (a sanctioned absence for players and crew): six duels across the two domes, forty-five minutes each, cast live by nervous first-years with Ms. Laurent [vivienne] correcting them off-air. Tell them in summary — a line or two each, real names — except one: at about eleven, in the one dome Rowan is not in (it never plays where he can see, HOSTS._common.ladder), '{H}' [{H:id}] wins {H:his} in six turns and, asked to sign for the Rare Hall bed, declines: 'I have a {H:mate}.' The witness writes it down as said. Rowan watches from the gallery or works the event if he signed on. @clock 30–45 per answer."
     },
     {
      "id": "e89_afternoon",
@@ -92431,7 +92431,7 @@
      "Take the Table Practicum on Wednesdays and Fridays",
      "Check the 'matches of the week' clips looping on the screen outside"
     ],
-    "secret": "Placement Duels Day 1 (three Swiss rounds); Table Practicum (cp150); ranked ladder matches; Promotion Duels Days 89–91. DOME 3 (default staging of the first assimilation; plot.GUEST.firstVictims: Brant first, the day depends on play): Brant Kessler is found here at dawn after a formal duel with '{H}', sitting upright at the table, eyes open, breathing, knowing nothing. The school says seizure. Details for an attentive player: the score clock stopped at the end of a finished game; the last board still lies on the table; Brant's deck box is open and the cards he extorted from Commons kids are stacked neatly on the opponent's side, sorted by owner. The booking sheet shows a formal challenge entry in very tidy handwriting, the stake column filled in plainly and blacked out by the Chancellor's office before lunch. Afterwards Dome 2 is closed 'for recalibration'; its door seal is tape, not a lock. UNDER THE DOMES lies the old projector plant: Professor Helical's measuring instruments are hidden in its old projector housing (see helical and maintenance_tunnels), which is why nobody may open it. ACCESS NOTE: Dome 2 sealed after the first collapse. All domes locked at night; from Day 67 bookings end with the Afternoon slot."
+    "secret": "Placement Duels Day 1 (three Swiss rounds); Table Practicum (cp150); ranked ladder matches; Promotion Duels Days 89–91. DOME 2 (default staging of the first assimilation; plot.GUEST.firstVictims: Brant first, the day depends on play): Brant Kessler is found here at dawn after a formal duel with '{H}', sitting upright at the table, eyes open, breathing, knowing nothing. The school says seizure. Details for an attentive player: the score clock stopped at the end of a finished game; the last board still lies on the table; Brant's deck box is open and the cards he extorted from Commons kids are stacked neatly on the opponent's side, sorted by owner. The booking sheet shows a formal challenge entry in very tidy handwriting, the stake column filled in plainly and blacked out by the Chancellor's office before lunch. Afterwards Dome 2 is closed 'for recalibration'; its door seal is tape, not a lock. UNDER THE DOMES lies the old projector plant: Professor Helical's measuring instruments are hidden in its old projector housing (see helical and maintenance_tunnels), which is why nobody may open it. ACCESS NOTE: Dome 2 sealed after the first collapse. All domes locked at night; from Day 67 bookings end with the Afternoon slot."
    },
    "duel_terraces": {
     "name": "The Duel Terraces",
@@ -94755,7 +94755,7 @@
       "brant_hollowed"
      ]
     },
-    "text": "The evening before he was found, Brant Kessler shook down Trixie Hollis for a foil by the cafeteria doors, the usual way. {H} walked up and asked him, in front of twenty people, with real curiosity: \"If that one is {H:his}, and you have it, which things are yours?\" Brant shoved {H:him}. {H} didn't move — not 'stood {H:his} ground'; did not move, like shoving a wall. Then {H} said something quiet and formal, and Brant laughed and said, \"Dome three. After lights-out. Bring your binder.\"",
+    "text": "The evening before he was found, Brant Kessler shook down Trixie Hollis for a foil by the cafeteria doors, the usual way. {H} walked up and asked him, in front of twenty people, with real curiosity: \"If that one is {H:his}, and you have it, which things are yours?\" Brant shoved {H:him}. {H} didn't move — not 'stood {H:his} ground'; did not move, like shoving a wall. Then {H} said something quiet and formal, and Brant laughed and said, \"Dome two. After lights-out. Bring your binder.\"",
     "journal": "Brant quarreled with {H} in public the evening before his collapse and agreed to meet {H:him} at Trial Dome 2 that night."
    },
    "c_m3_dome_tape": {
@@ -101816,7 +101816,7 @@
     "slot": "Evening",
     "place": "cafeteria",
     "title": "The question (play-dependent)",
-    "gm": "PLAY-DEPENDENT, not a fixed date (Day 39 is only a placeholder; see GUEST.occasion and firstVictims): by default Brant is the first, whenever play gives the occasion. {H} asks Brant, about Trixie Hollis's foil, 'If that one is his, which things are yours?' Shove. A quiet formal sentence: a challenge under the Charter, the stake named plainly — 'Your memories.' 'Dome three. After lights-out.'",
+    "gm": "PLAY-DEPENDENT, not a fixed date (Day 39 is only a placeholder; see GUEST.occasion and firstVictims): by default Brant is the first, whenever play gives the occasion. {H} asks Brant, about Trixie Hollis's foil, 'If that one is his, which things are yours?' Shove. A quiet formal sentence: a challenge under the Charter, the stake named plainly — 'Your memories.' 'Dome two. After lights-out.'",
     "when": {
      "notFlags": [
       "brant_saved"
