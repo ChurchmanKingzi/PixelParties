@@ -30,3 +30,14 @@ test('Barker ohne freie und ohne geteilte Zone: nichts geschieht', () => {
   assert.deepEqual(E.ohne.hand, ['Royal Corgi']);
   assert.deepEqual(E.ohne.angebot, []);
 });
+
+test('Randfall: gehaltener Platz nach dem Kettenfenster — gleichnamig bleibt, sonst geteilte Zone vor der ersten leeren', () => {
+  assert.equal(E.rand.gehaltenGleichnamig, 1);
+  assert.equal(E.rand.gehaltenFremd, 1);
+  assert.equal(E.rand.ohneGleichnamige, 2);
+});
+
+test('Creepy Clown in the Box: Platzieren beim Gegner mit dessen Alice stapelt, der Gegner führt die Kopie', () => {
+  assert.deepEqual(E.rand.clownZone, ['Royal Corgi', 'Royal Corgi']);
+  assert.deepEqual(E.rand.clownGefuehrt, [1, 1]);
+});

@@ -2042,6 +2042,24 @@ function PuzzleCreator() {
     return -1;
   }, [istEquipName]);
 
+  // ★ Alice, the Transfer Student: gleichnamige Creatures in den Support Zones ihrer Seite teilen sich EINE Zone (`_alice-shared.js`).
+  // Im Editor STAPELT eine Creature, die auf eine Zone mit gleichnamigen Creatures fällt, solange Alice in der Aufstellung dieser
+  // Seite steht; ohne Alice ersetzt sie wie bisher. HP/Status des Platzes bleiben (der Server setzt sie auf die erste Kopie).
+  const istKreaturName = useCallback((n) => {
+    const c = getCard(n);
+    if (!c) return false;
+    // wie `canShareSupportSlot` im Spiel (app-board.jsx): Creature im Kartentyp ODER im Untertyp (Tokens)
+    return String(c.cardType || '').split('/').some(x => x.trim() === 'Creature') || String(c.subtype || '').split('/').some(x => x.trim() === 'Creature');
+  }, [getCard]);
+  const aliceImLineup = (p) => (p?.heroes || []).some(h => (h?.name || h) === 'Alice, the Transfer Student');
+  /** Ob `cardName`, auf diesen Platz gelegt, einen Alice-Stapel eröffnet bzw. erweitert (statt zu ersetzen). */
+  const kreaturStapeltHier = useCallback((cardName, si, hi, slot) => {
+    const zone = players[si]?.supportZones?.[hi]?.[slot] || [];
+    return zone.length > 0 && zone.every(n => n === cardName) && istKreaturName(cardName) && aliceImLineup(players[si]);
+  }, [players, istKreaturName]);
+  /** Ein Stapel gleichnamiger Creatures (Alice): Zonenwechsel/Entfernen nimmt nur die oberste Kopie. */
+  const istKreaturStapel = (zone) => (zone || []).length > 1 && zone.every(n => n === zone[0]) && istKreaturName(zone[0]);
+
   const placeSupport = useCallback((cardName, si, hi, slot) => {
     if (window.playSFX) window.playSFX('placement');
     // ★ Darion: ein weiteres Equip STAPELT sich auf den Equip-Stapel des Helden — egal, auf welche seiner Zonen es fiel (wie im Spiel, wo der Server
@@ -2060,6 +2078,11 @@ function PuzzleCreator() {
     // Level 2/3 waeren nicht baubar.
     if (getCard(cardName)?.cardType === 'Ability'
         && zone.length > 0 && zone[0] === cardName && zone.length < 3) {
+      updatePlayer(si, (p) => { p.supportZones[hi][slot].push(cardName); return p; });
+      return;
+    }
+    // ★ Alice, the Transfer Student: gleichnamige Creature stapelt statt zu ersetzen (ohne Obergrenze; die alte Kopie bleibt liegen).
+    if (kreaturStapeltHier(cardName, si, hi, slot)) {
       updatePlayer(si, (p) => { p.supportZones[hi][slot].push(cardName); return p; });
       return;
     }
@@ -2124,7 +2147,7 @@ function PuzzleCreator() {
       }
       return p;
     });
-  }, [players, updatePlayer, getCard, getHeroBiomancyLevel, istEquipName, equipStapelPlatz]);
+  }, [players, updatePlayer, getCard, getHeroBiomancyLevel, istEquipName, equipStapelPlatz, kreaturStapeltHier]);
 
   const placeSurprise = useCallback((cardName, si, hi) => {
     if (!players[si].heroes[hi]) { notify('Place a Hero first!', 'error'); return; }
@@ -2180,6 +2203,8 @@ function PuzzleCreator() {
       // ★ Darion: aus einem Equip-Stapel faellt nur die OBERSTE Karte, der Rest bleibt liegen.
       const zoneAlt = p.supportZones[hi][slot] || [];
       if (zoneAlt.length > 1 && zoneAlt.every(istEquipName)) { p.supportZones[hi][slot] = zoneAlt.slice(0, -1); return p; }
+      // ★ Alice-Stapel gleichnamiger Creatures: ebenso nur die oberste Kopie (HP/Status des Platzes bleiben).
+      if (istKreaturStapel(zoneAlt)) { p.supportZones[hi][slot] = zoneAlt.slice(0, -1); return p; }
       const removedCard = p.supportZones[hi][slot][0];
       p.supportZones[hi][slot] = [];
       // Clear creature metadata
@@ -2205,7 +2230,7 @@ function PuzzleCreator() {
     // Area, nicht die ganze Zone.
     else if (zt === 'area') updateArea(si, (prev) => prev.filter((_, i) => i !== slot));
     else if (zt === 'permanent') updatePlayer(si, (p) => { p.permanents.splice(slot, 1); return p; });
-  }, [updatePlayer, updateArea, istEquipName]);
+  }, [updatePlayer, updateArea, istEquipName, istKreaturName]);
 
   /**
    * Nimmt dieser Held Abilities in seine Support Zones? (v768)
@@ -2501,6 +2526,8 @@ function PuzzleCreator() {
       // Ability-Stapel in einer Support Zone (Xal, Xalibur): ebenso nur die oberste Kopie.
       const stapel = p.supportZones[hi][slot] || [];
       if (stapel.length > 1 && stapel.every(n => getCard(n)?.cardType === 'Ability')) { p.supportZones[hi][slot] = stapel.slice(0, -1); return p; }
+      // Alice-Stapel gleichnamiger Creatures: ebenso nur die oberste Kopie.
+      if (istKreaturStapel(stapel)) { p.supportZones[hi][slot] = stapel.slice(0, -1); return p; }
       const removedCard = p.supportZones[hi][slot]?.[0];
       p.supportZones[hi][slot] = [];
       // Clear creature metadata for this slot
@@ -2520,7 +2547,7 @@ function PuzzleCreator() {
     // anderen beiden mitgeloescht.
     else if (zt === 'area') updateArea(si, (prev) => prev.filter((_, i) => i !== slot));
     else if (zt === 'permanent') updatePlayer(si, (p) => { p.permanents.splice(slot, 1); return p; });
-  }, [updatePlayer, updateArea, getCard]);
+  }, [updatePlayer, updateArea, getCard, istKreaturName]);
 
   const handleDrop = useCallback((zt, si, hi, slot) => {
     if (dragCardName == null) return;
@@ -2532,7 +2559,9 @@ function PuzzleCreator() {
       setDragCardName(null); setDragHandIdx(null); setDragSource(null); setDragHandSource(null); setDragOverZone(null); dragEntityData.current = null;
       return;
     }
-    const entityData = dragEntityData.current;
+    // Alice-Stapel: die Werte des Ziel-Platzes (HP/Status der ersten Kopie) bleiben — die gezogene Kopie bringt ihre nicht mit.
+    const stapeltAufZiel = zt === 'support' && kreaturStapeltHier(dragCardName, si, hi, slot);
+    const entityData = stapeltAufZiel ? null : dragEntityData.current;
     // Remove from source first (board zone or hand)
     if (dragSource) clearZone(dragSource.zt, dragSource.si, dragSource.hi, dragSource.slot);
     entferneAusHandquelle(dragHandSource, dragHandIdx);
@@ -2579,7 +2608,7 @@ function PuzzleCreator() {
       }
     }
     setDragCardName(null); setDragHandIdx(null); setDragSource(null); setDragHandSource(null); setDragOverZone(null); dragEntityData.current = null;
-  }, [dragCardName, dragHandIdx, dragHandSource, dragSource, canDrop, clearZone, placeHero, placeAbility, placeSupport, placeSurprise, placeArea, placePermanent, removeFromHand, removeFromOppHand, entferneAusHandquelle, updatePlayer]);
+  }, [dragCardName, dragHandIdx, dragHandSource, dragSource, canDrop, clearZone, placeHero, placeAbility, placeSupport, placeSurprise, placeArea, placePermanent, removeFromHand, removeFromOppHand, entferneAusHandquelle, updatePlayer, kreaturStapeltHier]);
 
   // ══ MAGNETISCHE ABLAGE (v1452) ══════════════════════════════════
   // Als Befund 27.9.: „Im Puzzle-Editor sind die Board-Zonen so klein,
@@ -4025,7 +4054,8 @@ function PuzzleCreator() {
     if (zt === 'ability') return (players[si]?.abilityZones?.[hi]?.[slot] || []).length;
     if (zt === 'support') {
       const z = players[si]?.supportZones?.[hi]?.[slot] || [];
-      return z.length > 0 && z.every(n => getCard(n)?.cardType === 'Ability') ? z.length : 0;
+      if (z.length > 0 && z.every(n => getCard(n)?.cardType === 'Ability')) return z.length;
+      return istKreaturStapel(z) ? z.length : 0;   // Alice-Stapel gleichnamiger Creatures
     }
     return 0;
   };
@@ -4585,6 +4615,8 @@ function PuzzleCreator() {
                       } : undefined;
                       return <>
                         <BoardCard cardName={cards[0]} alsAnhaengsel={pzAlsAnhaengsel(cards[0])} hp={showHp ? hpVal : undefined} maxHp={maxHpVal} hpPosition={showHp ? 'bottom' : undefined} tooltipCardOverride={tooltipOverride} />
+                        {/* Alice-Stapel gleichnamiger Creatures: Kopienzahl wie im Spiel (beim Ziehen eine weniger). */}
+                        {istKreaturStapel(cards) && (() => { const n = abilityKopieWeg('support', si, hi, slot) ? cards.length - 1 : cards.length; return n > 1 ? <div className="board-card-label">{n}</div> : null; })()}
                         {isBiomancyToken && (
                           <div style={{ position: 'absolute', top: 2, left: 2, background: 'rgba(47,78,29,.9)', color: '#b3f9b8', fontSize: 9, fontWeight: 700, padding: '2px 5px', borderRadius: 3, border: '1px solid rgba(75,205,124,.6)', pointerEvents: 'none' }}>Lv{cs.biomancyLevel}</div>
                         )}
