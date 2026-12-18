@@ -201,6 +201,11 @@ test('Sparrow (Basis): das Elixir of Immortality wird als Permanent noch zur Abi
   assert.ok(kopie, 'liegt als Ability-Kopie an Sparrow');
   assert.equal(kopie.name, 'Alchemy');
   assert.deepEqual(t.ich.abilityZones[0][0], ['Alchemy', 'Alchemy']);
+  const fluege = t.events.filter(([n]) => n === 'play_pile_transfer').map(([, d]) => d);
+  assert.equal(fluege.length, 1, 'genau EIN Flug');
+  assert.equal(fluege[0].from, 'permanent', 'startet an der Extra-Karten-Zone, nicht am Gelöscht-Stapel');
+  assert.equal(fluege[0].to, 'ability');
+  assert.equal(fluege[0].fromPermId, 'perm-1', 'das Brett findet das Permanent über SEINE Id (data-perm-id)');
 });
 
 test('Sparrow (Basis): ein anderes platziertes Permanent wird nicht abgegriffen', async () => {

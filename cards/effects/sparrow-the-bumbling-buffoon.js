@@ -18,7 +18,7 @@
 //  (`_actionMoveCardKern`/`_actionDestroyCardKern`).
 //  Verhält sich der Trank anders (Biomancy/Saint Nicolas übernehmen ihn schon: `ctx.placed`), greift Sparrow nicht. Bild: Blasen steigen aus der Zone auf (`sparrow_blasen`, app-fx-79).
 //  ★ Ausnahme „Elixir of Immortality" (Voraussetzung des Aufstiegs zu „Sparrow, the Buffoon of the Treasure Cave"): das Elixir legt sich selbst als Permanent vor den Spieler (`placed`). Sparrow darf es trotzdem
-//  noch anbieten — sagt der Spieler Ja, verlässt das Permanent das Brett (sichtbarer Flug in den Gelöscht-Stapel, wie beim Auslösen) und liegt als Kopie auf der Ability; die Wiederbelebung entfällt dann.
+//  noch anbieten — sagt der Spieler Ja, verlässt das Permanent das Brett (sichtbarer Flug von seinem Platz direkt auf die Ability) und liegt als Kopie auf der Ability; die Wiederbelebung entfällt dann.
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
@@ -66,22 +66,14 @@ function zielStapel(engine, feld, heroIdx) {
   return out;
 }
 
-/** Das offene „Elixir of Immortality"-Permanent vom Brett nehmen und sichtbar in den Gelöscht-Stapel seines Besitzers legen (Gegenstück zu `removeElixir` im Elixir-Skript, ohne dessen Log „permanent_removed"-Doppelung). */
-async function entferneElixir(engine, pi, perm, besitzer) {
+/** Das offene „Elixir of Immortality"-Permanent vom Brett nehmen (ohne Stapel: die Karte IST danach die Ability-Kopie; der Flug wird vom Aufrufer gesendet). */
+function entferneElixir(engine, pi, perm) {
   const ps = engine.gs.players[pi];
   const inst = engine.cardInstances.find(c => c.owner === pi && c.zone === 'permanent' && c.counters?.permId === perm.id);
-  const pilePs = engine.gs.players[besitzer] || ps;
-  engine._broadcastEvent('play_pile_transfer', {
-    owner: pi, cardName: ELIXIR, from: 'permanent', to: 'deleted', fromPermId: inst ? inst.id : perm.id,
-    ...(pilePs !== ps ? { toOwner: besitzer } : {}),
-  });
   const idx = (ps.permanents || []).findIndex(p => p.id === perm.id);
   if (idx >= 0) ps.permanents.splice(idx, 1);
-  engine.legeInStapel(pilePs, 'deleted', ELIXIR);
   if (inst) engine.cardInstances = engine.cardInstances.filter(c => c.id !== inst.id);
   engine.log('permanent_removed', { card: ELIXIR, player: ps.username, by: CARD_NAME });
-  engine.sync();
-  await engine._delay(480);
 }
 
 module.exports = {
@@ -155,17 +147,22 @@ module.exports = {
 
       // Trank vom Gelöscht-Stapel nehmen (die EINE Potion IST die Kopie) und sichtbar hinüberfliegen lassen; erst bei der Landung liegt die Kopie im Stapel.
       if (elixirPerm) {
-        // Das Permanent verlässt das Brett: erst sichtbar in den Gelöscht-Stapel (Flug wie beim Auslösen), dann gleich weiter auf die Ability.
-        await entferneElixir(engine, pi, elixirPerm, pileOwner);
+        // Das Permanent fliegt von SEINEM Platz (Extra-Karten-Zone) direkt auf die Ability — nie über den Gelöscht-Stapel. Der Flug wird gesendet, solange das Permanent noch steht; erst danach verlässt es das Brett.
+        engine._broadcastEvent('play_pile_transfer', {
+          owner: pi, toOwner: feld, cardName: potionName, from: 'permanent', fromPermId: elixirPerm.id,   // das Brett kennt das Permanent unter ITS Id (`data-perm-id`), nicht unter der Instanz-Id
+          ...(wahl._art === 'support' ? { to: 'support' } : { to: 'ability' }), toHeroIdx: heroIdx, toSlotIdx: wahl._slot,   // Ziel nie die Hand
+        });
+        entferneElixir(engine, pi, elixirPerm);
+      } else {
+        if (!selbstGelegt) {
+          engine.takeFromPileSync(pileOwner, 'deleted', potionName, { last: true, _verwahrungFreigabe: true, source: CARD_NAME });
+          gebe();
+        }
+        engine._broadcastEvent('play_pile_transfer', {
+          fromOwner: pileOwner, toOwner: feld, cardName: potionName, from: 'deleted', to: wahl._art === 'support' ? 'support' : 'ability',
+          toHeroIdx: heroIdx, toSlotIdx: wahl._slot,
+        });
       }
-      if (!selbstGelegt) {
-        engine.takeFromPileSync(pileOwner, 'deleted', potionName, { last: true, _verwahrungFreigabe: true, source: CARD_NAME });
-        gebe();
-      }
-      engine._broadcastEvent('play_pile_transfer', {
-        fromOwner: pileOwner, toOwner: feld, cardName: potionName, from: 'deleted', to: wahl._art === 'support' ? 'support' : 'ability',
-        toHeroIdx: heroIdx, toSlotIdx: wahl._slot,
-      });
       engine.sync();
       await engine._delay(FLUG_MS);
 
