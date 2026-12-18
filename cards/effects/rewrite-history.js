@@ -21,20 +21,26 @@
 //  • „Since the end of your last turn": Tode in Zuegen NACH meinem
 //    vorigen eigenen Zug (`ps._rhVorigerZug`, in `startTurn` gestempelt),
 //    also der Gegnerzug und der laufende eigene.
-//  • Die Karte muss noch in MEINER Ablage liegen; ihre Zone muss FREI sein.
+//  • Die Karte muss noch in MEINER Ablage liegen; ihre Zone muss FREI sein
+//    (oder, Alice-Teilung, nur noch gleichnamige Kopien halten).
 //    Wer stirbt und dessen Zone besetzt ist, steht nicht zur Wahl.
 //  • „Place … does not trigger on-summon effects": Wiederbelebung im Modus
 //    `revive` der Ablage-Stelle (kein onPlay/onCardEnterZone, nur `onRevive`).
 // ═══════════════════════════════════════════
 
 const { isSummonablePileCreature, hasCardType } = require('./_hooks');
+const { canShareInto } = require('./_alice-shared');
 
 const CARD_NAME = 'Rewrite History';
 
-function zoneFrei(gs, side, heroIdx, slot) {
+// ★ Al 18.12.2026 (Alice-Teilung bei Effekt-Beschwörungen): starb eine Kopie aus einem Alice-Stapel, liegen in ihrer Zone noch die
+// GLEICHNAMIGEN Kopien — diese Zone ist trotzdem ein gültiger Landeplatz (W63a). Mit `engine`/`pi`/`name` zählt sie als frei, wenn
+// `pi` dorthin teilt (`canShareInto`); die Ablage-Stelle (`summonFromDiscard` → `safePlaceInSupport`) stapelt dann dazu.
+function zoneFrei(gs, side, heroIdx, slot, engine = null, pi = null, name = null) {
   const hero = gs.players[side]?.heroes?.[heroIdx];
   if (!hero?.name) return false;
-  return ((gs.players[side]?.supportZones?.[heroIdx]?.[slot]) || []).length === 0;
+  if (((gs.players[side]?.supportZones?.[heroIdx]?.[slot]) || []).length === 0) return true;
+  return !!(engine && name && canShareInto(engine, pi, heroIdx, slot, name, side));
 }
 
 /** Gueltige Protokolleintraege: [{ eintrag, level }] */
@@ -54,7 +60,7 @@ function kandidaten(engine, pi, maxLevel) {
     if (hasCardType(cd, 'Token') || cd.subtype === 'Token') continue;
     const level = engine.effectiveCardLevel(cd, pi, { pileSide: 'discard' });
     if (level > maxLevel) continue;
-    if (!zoneFrei(gs, e.side, e.heroIdx, e.zoneSlot)) continue;
+    if (!zoneFrei(gs, e.side, e.heroIdx, e.zoneSlot, engine, pi, e.name)) continue;
     out.push({ eintrag: e, level });
   }
   return out;
@@ -134,7 +140,7 @@ module.exports = {
 
       const e = wahl.eintrag;
       const idx = (ps.discardPile || []).indexOf(name);
-      if (idx < 0 || !zoneFrei(gs, e.side, e.heroIdx, e.zoneSlot)) { gs._spellCancelled = true; return; }
+      if (idx < 0 || !zoneFrei(gs, e.side, e.heroIdx, e.zoneSlot, engine, pi, name)) { gs._spellCancelled = true; return; }
 
       engine._broadcastEvent('play_zone_animation', {
         type: 'time_rewind', owner: e.side, heroIdx: e.heroIdx, zoneSlot: e.zoneSlot,
