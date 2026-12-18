@@ -28,7 +28,8 @@ const { hasCardType } = require('./_hooks');
 const CARD_NAME = 'Cyclson';
 const SCHADEN_ALLE = 100;
 const SCHADEN_WAHL = 150;
-const KNALL_MS = 650;    // wie Giant Exploding Skull: der Knall kommt VOR den Treffern
+const KNALL_MS = 650;       // wie Giant Exploding Skull: der Knall kommt VOR den Treffern
+const EXPLOSION_MS = 300;   // kleine Explosion auf dem gewählten Ziel — dann fällt der Schaden
 
 /** Kam der Tod aus einem KREATUR-Effekt? (Schadenstyp `'creature'` oder Quelle vom Kartentyp Creature/Token.) */
 function vonKreaturEffekt(engine, ctx) {
@@ -143,24 +144,34 @@ module.exports = {
         return;
       }
 
-      const gewaehlt = await engine.promptEffectTarget(dran, moegliche, {
+      // ★ Kanonische Zielwahl (wie Big Oopsie: „Your opponent chooses a target they control …"): der GEGNER wählt unter SEINEN Zielen, Quelle und Schaden bleiben die von Cyclson —
+      // Schutz-, Umleitungs- (Test Dummy, Martyry, Challenge …), Surprise- und Reaktionsfenster laufen wie bei jedem Creature-Effekt, das Ziel steht danach fest (auch nach einer Umleitung).
+      const gewaehlt = await ctx.promptMultiTarget({
+        chooser: dran,
+        side: 'my',                       // aus SEINER Sicht: die eigene Seite
+        types: ['hero', 'creature'],
+        min: 1, max: 1,
+        baseDamage: SCHADEN_WAHL,         // auch für die CPU-Verteilung auf eigene Ziele (`_cpu-eigenschaden.js`)
+        damageType: 'creature',
         title: CARD_NAME,
-        description: `Choose a target you control — it takes ${SCHADEN_WAHL} damage.`,
+        description: `${gs.players[pi]?.username || 'Your opponent'}'s ${CARD_NAME}: choose a target you control. It takes ${SCHADEN_WAHL} damage.`,
         confirmLabel: `${SCHADEN_WAHL} Damage!`,
         confirmClass: 'btn-danger',
-        cancellable: false,
-        maxTotal: 1,
-        minRequired: 1,
-        damage: SCHADEN_WAHL,   // für die CPU-Verteilung auf eigene Ziele (`_cpu-eigenschaden.js`)
+        cancellable: false,               // pflichtwahl: der Gegner hat sich für diese Option entschieden
       });
-      const id = Array.isArray(gewaehlt) ? gewaehlt[0] : gewaehlt;
-      const t = moegliche.find(x => x.id === id) || moegliche[0];
-      if (!t) return;
+      if (!gewaehlt || gewaehlt.length === 0) return;
+      const t = gewaehlt[0];
+
+      // Kleine Explosion auf dem Ziel, der Schaden fällt im Einschlag.
+      engine._broadcastEvent('play_zone_animation', {
+        type: 'explosion', owner: t.owner, heroIdx: t.heroIdx, zoneSlot: t.type === 'hero' ? -1 : t.slotIdx,
+      });
+      await engine._delay(EXPLOSION_MS);
+
       if (t.type === 'hero') {
         const hero = gs.players[t.owner]?.heroes?.[t.heroIdx];
-        if (!hero?.name || hero.hp <= 0) return;
-        await engine.actionDealDamage(quelle, hero, SCHADEN_WAHL, 'creature', { festesZiel: true });
-      } else if (t.cardInstance) {
+        if (hero?.name && hero.hp > 0) await ctx.dealDamage(hero, SCHADEN_WAHL, 'creature');
+      } else if (t.cardInstance && t.cardInstance.zone === 'support') {
         await engine.actionDealCreatureDamage(quelle, t.cardInstance, SCHADEN_WAHL, 'creature', { sourceOwner: pi, canBeNegated: true });
       }
       engine.log('cyclson_damage', { player: gs.players[dran]?.username, target: t.cardName, damage: SCHADEN_WAHL });

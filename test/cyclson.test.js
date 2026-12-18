@@ -22,8 +22,8 @@ function neu() {
   e.sync = () => {}; e._delay = async () => {}; e._broadcastEvent = (n, d) => events.push([n, d]);
   e.isPuzzle = true; e._cpuPlayerIdx = -1;
   e.antwort = { optionId: 'damage' };
-  e.promptGeneric = async (pi, d) => { prompts.push([pi, d.type, d.title]); if (d.type === 'optionPicker') return e.antwort; return true; };
-  e.promptEffectTarget = async (pi, liste, cfg) => { prompts.push([pi, 'effectTarget', cfg.title, cfg.damage]); return [liste[e.zielIdx ?? 0].id]; };
+  e.promptGeneric = async (pi, d) => { prompts.push([pi, d.type, d.title]); if (d.type === 'optionPicker') return e.antwort; if (d.type === 'confirm') return { confirmed: true }; return true; };
+  e.promptEffectTarget = async (pi, liste, cfg) => { prompts.push([pi, 'effectTarget', cfg.title, cfg.damage ?? cfg.baseDamage]); return [liste[e.zielIdx ?? 0].id]; };
   const kreatur = (pi, hi, slot, name) => { gs.players[pi].supportZones[hi][slot] = [name]; return e._trackCard(name, pi, 'support', hi, slot); };
   return { e, gs, events, prompts, kreatur };
 }
@@ -86,6 +86,20 @@ test('Gegner-Zugbeginn, Wahl „Schaden": der Gegner wählt EIN eigenes Ziel und
   assert.equal(hpH(t, 1, 0), 250, 'das gewählte eigene Ziel (Held G0) nimmt 150');
   assert.equal(hpH(t, 0, 0), 400);
   assert.equal(steht(t, cy), true);
+  assert.equal(t.events.filter(([n, d]) => n === 'play_zone_animation' && d.type === 'explosion' && d.owner === 1 && d.heroIdx === 0 && d.zoneSlot === -1).length, 1, 'kleine Explosion auf dem Ziel');
+});
+
+test('Cyclsons 150 Schaden läuft durch die Zielwahl-Fenster: ein Test Dummy leitet ihn um (Held bleibt heil, Explosion auf dem Dummy)', async () => {
+  const t = neu();
+  t.gs.activePlayer = 1;
+  t.kreatur(0, 0, 0, CARD);
+  const dummy = t.kreatur(1, 0, 0, 'Test Dummy');
+  t.e.antwort = { optionId: 'damage' };
+  await t.e.runHooks('onTurnStart', {});
+  assert.equal(hpH(t, 1, 0), 400, 'der gewählte Held wurde nicht getroffen');
+  assert.equal(steht(t, dummy), false, 'der Dummy hat den Treffer genommen');
+  assert.ok(t.events.some(([n, d]) => n === 'play_zone_animation' && d.type === 'test_dummy_lure'), 'Umleitung ausgelöst');
+  assert.ok(t.events.some(([n, d]) => n === 'play_zone_animation' && d.type === 'explosion' && d.owner === 1 && d.zoneSlot === 0), 'Explosion auf dem Dummy');
 });
 
 test('Gegner-Zugbeginn, Wahl „besiegen": Cyclson stirbt durch SEINEN EIGENEN Effekt und explodiert (100 an alle)', async () => {
