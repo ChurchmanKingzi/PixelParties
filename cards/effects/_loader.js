@@ -406,7 +406,9 @@ function loadCardEffect(cardName) {
         // Hinweis war eine Warnzeile in der Konsole.
         || mod.blocksAbilityActivation === true
         // W79: White Sacrificial Bull ist eine reine ZUSTANDS-Karte (zaehlt auch als Hero) - nur diese Flagge, keine Hooks.
-        || mod.alsoTreatedAsHero === true;
+        || mod.alsoTreatedAsHero === true
+        // 18.12.2026 (Blackport Soldier #55): reine Brett-WÄCHTER-Karte — nur der Vertrag `guardsCreatureFromOwn` (gelesen von `engine._boardGuardsCreatureOwn`), keine Hooks.
+        || typeof mod.guardsCreatureFromOwn === 'function';
       // ★ v1100 („Ifrit"): drei weitere Vertraege einer REINEN
       // ZUSTANDS-KARTE. Ifrit hat keinen einzigen Hook — sie wirkt
       // ausschliesslich ueber Flaggen, die ANDERE Stellen lesen

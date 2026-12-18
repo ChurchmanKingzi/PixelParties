@@ -2540,7 +2540,7 @@
 },
 "Blackport Soldier #55": {
 "name": "Blackport-Soldat #55",
-"effect": "Solange du diese Kreatur kontrollierst, sind Kreaturen, die du kontrollierst, von deinen Karten und Effekten unbeeinflusst (außer von ihren eigenen Effekten)."
+"effect": "Solange du diese Kreatur kontrollierst, sind Kreaturen, die du kontrollierst, von deinen anderen Karten und Effekten unbeeinflusst (außer von ihren eigenen Effekten)."
 },
 "Blackstache, Scourge of the Pixel Seas": {
 "name": "Blackstache, Geißel der Pixelmeere",

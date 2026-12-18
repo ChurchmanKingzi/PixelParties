@@ -244,6 +244,8 @@ function _bounceableAt(engine, pi, side, hi, si) {
   );
   if (!inst) return null;
   if (!anyName(inst, (n) => isDeepseaCreature(n, engine, inst))) return null;
+  // Blackport Soldier #55: „unaffected by your other cards and effects" — das Zurücknehmen durch die eigene Beschwörung ist eine solche Wirkung.
+  if (typeof engine._boardGuardsCreatureOwn === 'function' && engine._boardGuardsCreatureOwn(inst, pi, { owner: pi })) return null;
   // "Not summoned this turn" — strictly less than current turn.
   // Ausnahme per KARTEN-VERTRAG (`isDeepseaBounceableSameTurn`,
   // aktuell Infected Squirrel): darf noch in der Beschwörungsrunde

@@ -28281,3 +28281,15 @@ Artifact (**Reaction**, **Kosten 2** — vorher 4): „Play this card immediatel
 * **Bild und Klang:** `play_zone_animation` `balloons_lift` (`app-fx-128.jsx`, Pixelart, 1,3 s): drei rote Ballons heben das Ziel empor (Immunität bei 550 ms: heller Ring), dann platzen sie in Scherben. Beim Spieler selbst steht das Bild über seinem ersten lebenden Helden. Klang `draw`/`ping`/`negate`/`slash` (`ZONE_ANIM_SFX`).
 * **CPU:** `cpuMeta.reactionHeuristic` → true (im Spieler-Fenster).
 * **Test:** `test/balloons.test.js` (Quelle, Held, Kreatur, Spieler/Gold, ein Fenster je Auflösung, Wahl, Kosten) und `balloons.spielweg.js` (echter Handler: Frost Rune friert den Angreifer, Balloons schützt).
+
+## ★ Blackport Soldier #55 — „unaffected by your other cards and effects" für Kreaturen (18.12.2026)
+
+Creature (Normal, Lv0, 50 HP): „While you control this Creature, Creatures you control are unaffected by your **other** cards and effects (except their own effects)." (Text von „your cards" auf „your other cards" geändert.)
+
+* **Wirkung:** ALLE Kreaturen des Kontrolleurs (auch #55 selbst) sind von den anderen Karten/Effekten ihrer eigenen Seite unbeeinflusst — Schaden (Armageddon), Zerstören, Bounce, Buffs, Heilung, Status, Negieren, Opfern. Ausnahme: die EIGENEN Effekte der Kreatur (Quelle = die Kreatur selbst; bei nur bekanntem Namen gilt der Name). Gegnerische Quellen wirken normal.
+* **Legale Ziele bleiben:** Zielwahlen (Book of Doom …) bieten die Kreaturen weiter an — der Effekt verpufft an ihnen (Immunität, kein Zielschutz: `guardsCreatureChoice` bleibt unberührt).
+* **Gleichzeitiger Treffer:** Schadensstapel markieren ALLE Einträge vor der ersten Wirkung (`_markCreatureDamageImmunity`) — fällt #55 im selben Stapel durch eine gegnerische Quelle, hat er die anderen eigenen Kreaturen noch geschützt.
+* **Skript-Vertrag `guardsCreatureFromOwn(engine, inst, sourceOwner, source, guardInst) → bool`** (Brettkarte in einer Support Zone, nicht stummgeschaltet/negiert; Engine `_boardGuardsCreatureOwn`): Gegenstück zu `guardsCreatureFromOpp` (Board of Kings) für Quellen der EIGENEN Seite. Gelesen von `kreaturGegnerEffektImmun` (Buffs, Bewegen, Entfernen, Negieren, Status … — dieselben Sperrstellen wie Golden Wings), `isOppEffectImmuneFrom` (Zerstören, Negieren, Heilung) und `isOppDamageImmuneFrom` (Schadensstapel). Idas „ignoriert unaffected" gilt wie dort. Der Loader erkennt reine Wächter-Karten an diesem Vertrag (`_loader.js`).
+* **Kandidaten-Filter:** `getSacrificableCreatures` (geschützte eigene Kreaturen sind keine Opferkandidaten) und `_bounceableAt` (Deepsea-Tausch nimmt sie nicht zurück). Eigenes Opfer als Kosten der Kreatur selbst läuft nicht über diese Liste.
+* **Quelle muss bekannt sein:** nur Wirkungen mit erkennbarer Seite (`sourceOwner`, Quellobjekt mit `owner`/`controller`) werden geschützt — Status-Ticks und Buchhaltung ohne Quelle nicht.
+* **Test:** `test/blackport-soldier-55.test.js` (Schaden, Stapel, Zerstören, Opfer, Negation, Zielwahl) und `blackport-soldier-55.spielweg.js` (echtes Armageddon).

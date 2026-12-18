@@ -25444,6 +25444,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     // (Golden Wings, Sparkfly Attendant, Rook/Board of Kings) — nicht aber für „unaffected by ALL cards and effects" (Cardinal Beasts, Stowaway … `_cardinalImmune`, Namens-Rückfall).
     // `opts.ignoreUnaffected` stempelt NUR Idas Schadenseintrag (`e.ignoreUnaffected`); anderer „nicht negierbarer" Schaden (`canBeNegated: false`) durchschlägt Golden Wings weiter nicht.
     if (opts?.ignoreUnaffected) return false;
+    {   // ★ 18.12.2026 (Blackport Soldier #55): „unaffected by your other cards and effects" — Quelle der EIGENEN Seite, Brett-Wächter `guardsCreatureFromOwn`
+      const _so = typeof opts?.gwSourceOwner === 'number' ? opts.gwSourceOwner : (typeof quelle === 'number' ? quelle : this._gateQuelleVon(quelle, opts || {}));
+      if (typeof _so === 'number' && _so >= 0 && this._boardGuardsCreatureOwn(inst, _so, (quelle && typeof quelle === 'object') ? quelle : (typeof quelle === 'string' ? { name: quelle } : null))) return true;
+    }
     if (!inst?.counters?._gwImmune) return false;
     let q;
     if (typeof opts?.gwSourceOwner === 'number') q = opts.gwSourceOwner;   // ausdrücklicher Hinweis des Aufrufers (String-Quellen ohne Besitzer)
@@ -25479,6 +25483,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (this.creatureHasEffectImmunity(inst)) return true;
     if (sourceOwner != null && sourceOwner !== targetController
         && this._boardGuardsCreature(inst, sourceOwner, source)) return true;
+    if (sourceOwner != null && sourceOwner === targetController && this._boardGuardsCreatureOwn(inst, sourceOwner, source)) return true;   // Blackport Soldier #55
     return false;
   }
 
@@ -25501,6 +25506,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (this.creatureHasEffectImmunity(inst)) return true;
     if (sourceOwner != null && sourceOwner !== targetController
         && this._boardGuardsCreature(inst, sourceOwner, source || { owner: sourceOwner })) return true;
+    if (sourceOwner != null && sourceOwner === targetController && this._boardGuardsCreatureOwn(inst, sourceOwner, source || { owner: sourceOwner })) return true;   // Blackport Soldier #55
     return false;
   }
 
@@ -25549,6 +25555,27 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (g.zone === 'support' && this.isCreatureEffectSuppressed(g)) continue;
       try { if (script.guardsCreatureFromOpp(this, inst, sourceOwner, source, g)) return true; }
       catch (err) { console.error(`[guardsCreatureFromOpp] ${g.name}:`, err.message); }
+    }
+    return false;
+  }
+
+  /**
+   * ★ 18.12.2026 (Blackport Soldier #55: „Creatures you control are unaffected by your other cards and effects (except their own effects)") — Gegenstück zu `_boardGuardsCreature` für Quellen der
+   * EIGENEN Seite: ein Skript einer Brettkarte (Support, nicht stummgeschaltet) exportiert `guardsCreatureFromOwn(engine, inst, sourceOwner, source, guardInst) → bool`. Gefragt wird nur, wenn
+   * `sourceOwner` der Kontrolleur der Kreatur ist; die Karte entscheidet über die Ausnahme „eigene Wirkung der Kreatur". Der Schutz wird je Prüfung frisch gelesen — Schadensstapel markieren
+   * ALLE Einträge vor der ersten Wirkung (`_markCreatureDamageImmunity`), ein im selben Stapel fallender Wächter schützt die anderen also noch.
+   */
+  _boardGuardsCreatureOwn(inst, sourceOwner, source) {
+    if (!inst || inst.zone !== ZONES.SUPPORT || !Number.isInteger(sourceOwner)) return false;
+    const side = inst.controller ?? inst.owner;
+    if (sourceOwner !== side) return false;
+    for (const g of this.cardInstances) {
+      if (g.zone !== ZONES.SUPPORT || (g.controller ?? g.owner) !== side || g.faceDown) continue;
+      const script = loadCardEffect(g.counters?._effectOverride || g.name);
+      if (typeof script?.guardsCreatureFromOwn !== 'function') continue;
+      if (this.isCreatureEffectSuppressed(g) || this.isCardPassiveDormant(g)) continue;
+      try { if (script.guardsCreatureFromOwn(this, inst, sourceOwner, source, g)) return true; }
+      catch (err) { console.error(`[guardsCreatureFromOwn] ${g.name}:`, err.message); }
     }
     return false;
   }
@@ -36576,6 +36603,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (inst.zone !== 'support') continue;
       if (inst.faceDown) continue;
       if (this.kreaturImAbgang(inst)) continue;   // schon geopfert/besiegt, nur noch nicht abgewickelt (s. `kreaturImAbgang`)
+      // ★ 18.12.2026 (Blackport Soldier #55): „unaffected by your other cards and effects" — auch das OPFERN durch eigene Karten ist eine Wirkung; geschützte eigene Kreaturen sind keine Opferkandidaten.
+      if (!fremd && this._boardGuardsCreatureOwn(inst, playerIdx, opts.quelle ? (typeof opts.quelle === 'string' ? { name: opts.quelle } : opts.quelle) : { owner: playerIdx })) continue;
       // No summoning-sickness gate: sacrifice is intentional self-removal,
       // not a normal Action by the Creature, so a fresh summon is a valid
       // tribute. (Earlier versions filtered `inst.turnPlayed === turn` —
