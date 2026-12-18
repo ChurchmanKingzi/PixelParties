@@ -4284,6 +4284,13 @@ const CPU_MESSAGES = {
     heroKilled: "Yum! That one, tasty! Grill, now!",
     middleHeroKilled: "GRAH! NO! NO EATING THIS ONE! THIS ONE ME!!!",
   },
+  'sample-Structure Deck Salty Wastes': { // Echo, Child of the Salt Dunes
+    greeting: "Howdy! Did you wander into here too? I'm Echo!",
+    victory: "Hehe - all in a day's work! Come back anytime!",
+    defeat: "Awww man! Lost - just like me in this hellscape!",
+    heroKilled: "Awww - I had to scavenge for *weeks* to find that one!",
+    middleHeroKilled: "Youch - hey, that hurts! Oh no, don't let salt into the wound...!",
+  },
   'sample-Structure Deck Shadows over Blackport': { // Arthor, the King of Blackport
     greeting: "You want to play a game...? Sorry, I deal in *plans*. This won't take long.",
     victory: "Quite plain. You will not be a threat to me.",
@@ -4332,6 +4339,13 @@ const CPU_MESSAGES = {
     defeat: "Shoot, guess I got careless there...",
     heroKilled: "Guess this just got a bit more risky. Just how I like it!",
     middleHeroKilled: "Busted...!",
+  },
+  'sample-Structure Deck The Hatchery': { // Rubin, the Dragoneer Champion
+    greeting: "Grmmm... Fresh food for the Hatchery!",
+    victory: "Pah! Next time, try to at least present a challenge, lesser creature!",
+    defeat: "You ... you **CHEAT**!",
+    heroKilled: "GRRR...! Fine, fresh meat for the hatchlings, that one!",
+    middleHeroKilled: "GRAAA! IMBICILE - how **dare** you touch the great leader directly?!",
   },
   'sample-Structure Deck To Attain Divinity': { // Archibald, the Archmage
     greeting: "Get ready - to witness a god!",

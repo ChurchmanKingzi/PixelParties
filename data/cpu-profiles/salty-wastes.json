@@ -1,0 +1,369 @@
+{
+  "deck": "Salty Wastes",
+  "heroes": [
+    "Layn, Defender of Deri",
+    "Echo, Child of the Salt Dunes",
+    "Elana, the Rocky Rebel"
+  ],
+  "games": 300,
+  "trainWinRate": "79.7%",
+  "trainedAt": "2026-12-18T18:44:36.784Z",
+  "meanTurns": 15.6,
+  "cardValues": {
+    "Decay Magic": 8,
+    "Elusive Hind": 46.8,
+    "Rap Harpyformer": 37.4,
+    "Toxic Fumes": 10.5,
+    "The Salt Dunes": 22.7,
+    "Salt Grappler": 51.8,
+    "Smug Mastermind Antonia": 34.4,
+    "Alchemy": 44.1,
+    "Elixir of Quickness": 13.7,
+    "Intrude": 16,
+    "Divine Punishment": 8,
+    "Monster in a Bottle": 42.2,
+    "Disruption Ray": 43.1,
+    "Salt Shark": 70.7,
+    "Frost Rune": 25,
+    "Golden Ankh": 24.9,
+    "Salt Ray": 59.8,
+    "Salt Worm": 45.5,
+    "Resuscitation Potion": 24.9
+  },
+  "timing": {
+    "Decay Magic": {
+      "early": 0.75,
+      "mid": 1.3,
+      "late": 1.3
+    },
+    "Elusive Hind": {
+      "early": 0.75,
+      "mid": 1.1,
+      "late": 1.3
+    },
+    "Rap Harpyformer": {
+      "early": 0.75,
+      "mid": 1.3,
+      "late": 1.21
+    },
+    "Toxic Fumes": {
+      "early": 0.75,
+      "mid": 1.11,
+      "late": 1.14
+    },
+    "The Salt Dunes": {
+      "early": 0.98,
+      "mid": 0.94,
+      "late": 1.08
+    },
+    "Salt Grappler": {
+      "early": 0.82,
+      "mid": 0.9,
+      "late": 1.28
+    },
+    "Smug Mastermind Antonia": {
+      "early": 0.78,
+      "mid": 0.98,
+      "late": 1.24
+    },
+    "Alchemy": {
+      "early": 1.05,
+      "mid": 1.05,
+      "late": 0.9
+    },
+    "Elixir of Quickness": {
+      "early": 0.78,
+      "mid": 1.07,
+      "late": 1.16
+    },
+    "Intrude": {
+      "early": 0.98,
+      "mid": 0.95,
+      "late": 1.07
+    },
+    "Divine Punishment": {
+      "early": 1.12,
+      "mid": 0.75,
+      "late": 1.3
+    },
+    "Monster in a Bottle": {
+      "early": 0.84,
+      "mid": 1.09,
+      "late": 1.06
+    },
+    "Disruption Ray": {
+      "early": 0.8,
+      "mid": 0.81,
+      "late": 1.3
+    },
+    "Salt Shark": {
+      "early": 0.75,
+      "mid": 0.92,
+      "late": 1.3
+    },
+    "Frost Rune": {
+      "early": 1,
+      "mid": 0.91,
+      "late": 1.09
+    },
+    "Golden Ankh": {
+      "early": 1.01,
+      "mid": 1.01,
+      "late": 0.98
+    },
+    "Salt Ray": {
+      "early": 0.77,
+      "mid": 0.85,
+      "late": 1.3
+    },
+    "Salt Worm": {
+      "early": 0.81,
+      "mid": 0.95,
+      "late": 1.24
+    },
+    "Resuscitation Potion": {
+      "early": 1,
+      "mid": 0.87,
+      "late": 1.13
+    }
+  },
+  "pairBonuses": {
+    "Elusive Hind|dc:Smug Mastermind Antonia": 4.2,
+    "Frost Rune|Toxic Fumes": 8.3,
+    "Resuscitation Potion|Toxic Fumes": 4.2,
+    "Toxic Fumes|dc:Intrude": 5.2,
+    "The Salt Dunes|dc:Alchemy": 4.1,
+    "The Salt Dunes|dc:Frost Rune": 9.2,
+    "Frost Rune|Salt Grappler": 8.5,
+    "Salt Grappler|dc:Toxic Fumes": 6.2,
+    "Salt Grappler|dc:Alchemy": 5,
+    "Salt Grappler|dc:Decay Magic": 4.8,
+    "Salt Grappler|dc:Divine Punishment": 7.6,
+    "Salt Grappler|dc:Elusive Hind": 5,
+    "Salt Grappler|dc:Salt Shark": 5.7,
+    "Salt Grappler|dc:Salt Worm": 5.2,
+    "Salt Grappler|dc:The Salt Dunes": 6.9,
+    "Salt Grappler|dc:Golden Ankh": 9.8,
+    "Smug Mastermind Antonia|dc:Alchemy": 6.3,
+    "Smug Mastermind Antonia|dc:Toxic Fumes": 6.1,
+    "Smug Mastermind Antonia|dc:Divine Punishment": 4.9,
+    "Smug Mastermind Antonia|dc:The Salt Dunes": 4.3,
+    "Smug Mastermind Antonia|dc:Intrude": 7.1,
+    "Elixir of Quickness|dc:Golden Ankh": 5.6,
+    "Elixir of Quickness|dc:Intrude": 7.8,
+    "Elixir of Quickness|dc:Frost Rune": 9.5,
+    "Disruption Ray|dc:Divine Punishment": 5.3,
+    "Disruption Ray|dc:Elusive Hind": 4.4,
+    "Disruption Ray|dc:Salt Worm": 4.5,
+    "Disruption Ray|dc:Toxic Fumes": 6.6,
+    "Disruption Ray|dc:Golden Ankh": 4.6,
+    "Salt Shark|dc:Decay Magic": 5.2,
+    "Salt Shark|dc:Disruption Ray": 5.7,
+    "Salt Shark|dc:Elusive Hind": 5.8,
+    "Salt Shark|dc:Salt Worm": 4.4,
+    "Salt Shark|dc:Frost Rune": 5.8,
+    "Salt Shark|dc:Salt Ray": 6,
+    "Salt Shark|dc:Golden Ankh": 5.8,
+    "Salt Shark|dc:Salt Grappler": 5.9,
+    "Salt Shark|dc:Smug Mastermind Antonia": 5.2,
+    "Salt Ray|dc:Decay Magic": 4.3,
+    "Salt Ray|dc:Salt Worm": 6.4,
+    "Salt Ray|dc:Alchemy": 5.3,
+    "Salt Ray|dc:The Salt Dunes": 5.4,
+    "Salt Ray|dc:Golden Ankh": 5.5,
+    "Salt Worm|dc:Salt Ray": 5.3,
+    "Salt Worm|dc:Alchemy": 4.3,
+    "Salt Worm|dc:Divine Punishment": 6.9,
+    "Salt Worm|dc:Smug Mastermind Antonia": 9.1,
+    "Salt Worm|dc:Disruption Ray": 4.1,
+    "Salt Worm|dc:Salt Grappler": 5.5,
+    "Salt Worm|dc:The Salt Dunes": 5.9,
+    "Resuscitation Potion|dc:Toxic Fumes": 4.7,
+    "Resuscitation Potion|dc:Salt Grappler": 5.2,
+    "Resuscitation Potion|dc:The Salt Dunes": 4.1,
+    "Resuscitation Potion|dc:Golden Ankh": 4.7,
+    "Crimson Web|dc:Disruption Ray": 7.9
+  },
+  "casterDeltas": {
+    "Intrude": {
+      "Elana, the Rocky Rebel": -18.6
+    },
+    "Disruption Ray": {
+      "Elana, the Rocky Rebel": -17.7,
+      "Echo, Child of the Salt Dunes": 14.2
+    }
+  },
+  "cardValueDeltasByStanding": {
+    "behind": {
+      "Decay Magic": -19.6,
+      "Toxic Fumes": -11.1,
+      "Alchemy": -12.5,
+      "Divine Punishment": -13.7
+    }
+  },
+  "standingEvalThreshold": 805,
+  "targetPriors": {
+    "Salt Grappler": {
+      "row:free:2": -7.6,
+      "pos:2": 6.1,
+      "hp:max": -7.9,
+      "stat:blocked": -20,
+      "row:hosted:3-4": 9.9,
+      "dmgamp": 20,
+      "row:creatures:3": 8.7,
+      "row:free:0": 10.7
+    },
+    "The Salt Dunes": {
+      "kind:hero": -10,
+      "pos:1": -20,
+      "row:creatures:1": -12.3,
+      "row:free:1": -8.5,
+      "row:hosted:1-2": -12,
+      "row:creatures:0": -10.8,
+      "row:free:3": -6.5,
+      "row:hosted:3-4": -10,
+      "row:hosted:5+": 10.2,
+      "hp:max": 7.9,
+      "row:free:2": -14.5,
+      "pos:2": -12.2
+    },
+    "Rap Harpyformer": {
+      "row:creatures:3": 7.5,
+      "row:hosted:3-4": 13.3
+    },
+    "Disruption Ray": {
+      "row:free:1": -10.3,
+      "kind:creature": -8.4,
+      "row:creatures:2": -8.9,
+      "side:own": -11.8,
+      "row:free:2": 6.8,
+      "row:free:0": 7.3
+    },
+    "Salt Shark": {
+      "row:creatures:2": -6.4,
+      "row:hosted:3-4": -8.6,
+      "dmgamp": 8.3,
+      "row:creatures:3": -10.4,
+      "row:hosted:5+": 12.5
+    }
+  },
+  "surpriseRules": {
+    "Frost Rune": {
+      "early": 4.2,
+      "mid": -6,
+      "late": 10.1
+    },
+    "Crimson Web": {
+      "early": 20,
+      "mid": 20,
+      "late": 20
+    }
+  },
+  "costDiscardRules": {
+    "Rap Harpyformer": 1.9,
+    "Rap Harpyformer|handFull": 2.5,
+    "Rap Harpyformer|oppHealthy": 2.3,
+    "Rap Harpyformer|late": 3.1,
+    "Rap Harpyformer|boardWide": 3.1,
+    "Rap Harpyformer|early": 4.6,
+    "Rap Harpyformer|oppBoardThin": 4.2,
+    "Rap Harpyformer|oppLethalRange": 4.3,
+    "Rap Harpyformer|handSmall": -1.4,
+    "tag:mid": -4.2,
+    "tag:boardThin": -1.1,
+    "tag:oppBoardWide": -1.4,
+    "tag:oppHurt": -3,
+    "tag:early": 4,
+    "tag:oppLethalRange": 3.7,
+    "tag:handSmall": -5.5
+  },
+  "synergyRules": {
+    "Salt Grappler": {
+      "syn:Salt Worm": 2.5
+    },
+    "Salt Shark": {
+      "syn:Rap Harpyformer": 5.4,
+      "syn:Salt Ray": 3.2
+    }
+  },
+  "placementRules": {
+    "plc:slack:0": -9,
+    "plc:slack:1": 7.2,
+    "plc:slack:2+": 9.3
+  },
+  "playOrderRules": {
+    "pord:hand:5-6": -5,
+    "pord:gold:4-7": -6.3,
+    "pord:board:leer": -4,
+    "pord:hd:0": -6.4,
+    "pord:hp:ueber": -4,
+    "pord:board:teil": 2.7,
+    "pord:gold:8+": 6.5,
+    "pord:hand:7+": 3.5
+  },
+  "abilityWorthRules": {
+    "opp": {
+      "Adventurousness": -10.7,
+      "Summoning Magic": 12.7,
+      "Decay Magic": 7.2,
+      "Support Magic": -9.7,
+      "Wealth": 10.8
+    }
+  },
+  "tutorPickRules": {
+    "Monster in a Bottle→Rap Harpyformer": 3.7,
+    "Monster in a Bottle→Elusive Hind": -6.1,
+    "Monster in a Bottle→Salt Shark": -3.8,
+    "Monster in a Bottle→Smug Mastermind Antonia": -2,
+    "Monster in a Bottle→Salt Ray": 9.4,
+    "Monster in a Bottle→Salt Grappler": -16.1,
+    "Monster in a Bottle→Salt Worm": 6.1,
+    "The Cosmic Depths→Rap Harpyformer": 2.8,
+    "Laser Volley→Echo, Child of the Salt Dunes": 20,
+    "Laser Volley→Rap Harpyformer": -20
+  },
+  "abilityPriors": {},
+  "equipPriors": {},
+  "lockPenalties": {},
+  "reviveTargets": {},
+  "reviveAbilities": {},
+  "startHandValues": {
+    "The Salt Dunes": 2.2,
+    "Rap Harpyformer": -7,
+    "Salt Grappler": -1.6,
+    "Smug Mastermind Antonia": -2.7,
+    "Decay Magic": -1,
+    "Alchemy": 1.7,
+    "Salt Shark": 3.2,
+    "Salt Ray": 3.9,
+    "Golden Ankh": 4.1,
+    "Intrude": 1.1,
+    "Frost Rune": 2.4,
+    "Divine Punishment": -6,
+    "Salt Worm": -2.4,
+    "Crimson Web": 2.7,
+    "Cool Rescuer Monia": -6.6
+  },
+  "mulliganStats": {
+    "games": 300,
+    "mullRate": "30%",
+    "winAfterMull": "84.4%",
+    "winAfterKeep": "77.6%"
+  },
+  "heroEffectTiming": {
+    "Elana, the Rocky Rebel@hand:2-3": 4
+  },
+  "boardPairs": {
+    "Adventurousness|Salt Ray": -13.2,
+    "Salt Ray|Summoning Magic": -10.3,
+    "Alchemy|Creativity": 15,
+    "Decay Magic|Salt Shark": 6.4,
+    "Alchemy|Salt Shark": 12.3,
+    "Alchemy|Decay Magic": 14.2,
+    "Rap Harpyformer|Salt Ray": -15,
+    "Decay Magic|Salt Grappler": 5.3,
+    "Decay Magic|Intrude": 12.2
+  },
+  "protectionRules": {},
+  "gameStartPicks": {}
+}
