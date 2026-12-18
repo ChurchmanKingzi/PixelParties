@@ -3035,6 +3035,12 @@ const ZONE_ANIM_SFX = {
     { name: 'heavy_impact', opts: { rate: 0.5,  volume: 0.85, delay: 90,  category: null, dedupe: 500 } },
     { name: 'elem_fire',    opts: { rate: 0.85, volume: 0.7,  delay: 260, category: null, dedupe: 600 } },
   ],
+  // Test Dummy: Peilton beim Zusammenschnüren, hartes Einrasten, dumpfer Nachschlag.
+  test_dummy_lure: [
+    { name: 'ping',         opts: { rate: 0.8, volume: 0.7 } },
+    { name: 'pull_crack',   opts: { rate: 1.1, volume: 0.8, delay: 440, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.4, volume: 0.45, delay: 470, category: null, dedupe: 0 } },
+  ],
   // Inverted Centaur: Heil-Funkeln, Kippen (Debuff), dumpfer Einschlag der roten Kreuze.
   inverted_heal: [
     { name: 'heal',         opts: { rate: 1.1, volume: 0.6 } },

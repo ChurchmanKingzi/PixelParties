@@ -5345,7 +5345,7 @@
 },
 "Test Dummy": {
 "name": "Testpuppe",
-"effect": "Wenn der zugehörige Held von einem Angriff oder Zauber gewählt würde, darfst du diesen Angriff/Zauber einmal pro Zug stattdessen auf diese Kreatur umleiten. Schaden, den diese Kreatur erleidet, kann nicht verringert oder negiert werden. Wird diese Kreatur durch einen umgeleiteten Angriff oder Zauber besiegt, ziehe so viele Karten, wie Artefakte an alle deine Helden ausgerüstet sind."
+"effect": "Wenn der zugehörige Held von einem Angriff, Zauber oder Kreatureneffekt gewählt würde, darfst du diesen Angriff/Zauber/Effekt einmal pro Zug stattdessen auf diese Kreatur umleiten. Schaden, den diese Kreatur erleidet, kann nicht verringert oder negiert werden. Wird diese Kreatur durch umgeleiteten Schaden besiegt, ziehe so viele Karten, wie Artefakte an alle deine Helden ausgerüstet sind."
 },
 "Test Flight": {
 "name": "Testflug",

@@ -19573,6 +19573,38 @@ const ANIM_REGISTRY = {
       };
     }, { radius: (p) => { const R = Math.max(p.w || 80, 80) * 5.0; return [Math.max(R * 1.05, 470), Math.max(R * 0.95, 470)]; }, z: 10150 });
   })(),
+  // ── Test Dummy (18.12.2026): „redirect to this Creature“ — PIXELART (Canvas-Szene `ppSzene`, Rasterzelle = Hero-Pixel). Eine rot-weiße Zielscheibe (gestrichelter, drehender Außenring) schnürt sich auf
+  // die Kreatur zusammen, rastet mit einem Blitz und einem Druckring ein und blinkt kurz nach. Einrasten bei ~480 ms (die Engine lässt den Effekt nach 520 ms auf der Kreatur auflösen).
+  test_dummy_lure: (() => {
+    const ROT = ppHex('#ff491a'), ROT_D = ppHex('#8f0000'), WEISS = ppHex('#ffffff'), CREME = ppHex('#fff8e8'), ORANGE = ppHex('#ff9b3a');
+    return ppSzene((g, t, sz) => {
+      const S = sz.S, cx = sz.cx, cy = sz.cy, W = Math.max(sz.props.w || 80, 80) / S, H = Math.max(sz.props.h || 100, 100) / S;
+      const R1 = Math.max(4, Math.round(W * 0.32));                       // Endradius der Zielscheibe
+      const R0 = W * 1.15;
+      const q = Math.min(1, t / 480), e = 1 - Math.pow(1 - q, 3);
+      const r = R0 + (R1 - R0) * e;
+      const ein = t < 130 ? t / 130 : 1;
+      const aus = t > 700 ? Math.max(0, 1 - (t - 700) / 200) : 1;
+      const a = ein * aus;
+      if (a <= 0) return;
+      const blink = t > 520 && t < 700 && Math.floor((t - 520) / 45) % 2 === 1;
+      // Scheibe: rot / weiß / rot / weiß, innen roter Punkt
+      const ring = (f, farbe) => g.ellipse(cx, cy, r * f, r * f * 0.85, farbe, a);
+      ring(1.0, ROT_D); ring(0.88, ROT); ring(0.68, CREME); ring(0.5, ROT); ring(0.3, blink ? WEISS : CREME); ring(0.14, ROT_D);
+      // gestrichelter, drehender Außenring und Fadenkreuz
+      g.band(cx, cy, r * 1.22, r * 1.22 * 0.85, 1, ORANGE, a, [3, 3], t / 160);
+      const L = Math.round(r * 1.5);
+      g.rect(cx - L, cy, L - Math.round(r * 0.35), 1, WEISS, a); g.rect(cx + Math.round(r * 0.35), cy, L - Math.round(r * 0.35), 1, WEISS, a);
+      g.rect(cx, cy - Math.round(L * 0.85), 1, Math.round(L * 0.85) - Math.round(r * 0.3), WEISS, a); g.rect(cx, cy + Math.round(r * 0.3), 1, Math.round(L * 0.85) - Math.round(r * 0.3), WEISS, a);
+      // Einrasten: Blitz + Druckring
+      if (t >= 440 && t < 760) {
+        const u = (t - 440) / 320, rr = R1 * (1 + u * 1.6), o = 1 - u;
+        g.band(cx, cy, rr, rr * 0.85, Math.max(1, 2 - u * 2), WEISS, o);
+        if (u < 0.35) g.ellipse(cx, cy, R1 * 0.5, R1 * 0.42, WEISS, (1 - u / 0.35) * 0.8);
+        for (let k = 0; k < 8; k++) { const ang = k * Math.PI / 4, d = R1 * (0.8 + u * 1.5); g.rect(cx + Math.cos(ang) * d, cy + Math.sin(ang) * d * 0.85, 2, 2, k % 2 ? ROT : ORANGE, o); }
+      }
+    }, 900, null, { radius: (p) => [Math.max(p.w || 80, 80) * 1.35, Math.max(p.h || 100, 100) * 1.25], z: 10140 });
+  })(),
   // ── Inverted Centaur (18.12.2026): „Heilung wird zu Schaden“ — PIXELART (Canvas-Szene `ppSzene`, Rasterzelle = Hero-Pixel). Drei grüne Heil-Kreuze (7×7 Zellen) steigen aus dem Ziel auf,
   // blinken am Scheitel weiß/rot, kippen ROT und stürzen kopfüber zurück; beim Einschlag Sternfunken, ein Druckring und Splitter. Einschlag bei ~800 ms (die Engine wartet 820 ms, dann fällt der Schaden).
   inverted_heal: (() => {
