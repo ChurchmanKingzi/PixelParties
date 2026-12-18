@@ -1,81 +1,119 @@
 # -*- coding: utf-8 -*-
-"""Idle-Animation für „Undead Guardian Angel“ (Creature) — untoter Engel (Totenschädel, schwarzes Haar, violetter Heiligenschein, Knochenflügel) hinter einer Engelsstatue mit rotem Herzstein.
+"""Idle-Animation für „Undead Guardian Angel“ (Creature) — untoter Engel mit Totenschädel, schwarzem Haar, violettem Heiligenschein
+und Knochenflügeln.
 
-PICK: [["Motive", 747, "Ebene „Undead Guardian Angel“, Mittelfigur (Ebenenausschnitt x 25–46; 22×59 px)"], ["Motive", 748, "Ebene #396: Totenschädel (10×12), liegt unter 747 im Haarausschnitt"]]
-Die Ebene 747 enthält drei Figuren; die beiden äußeren (x 0–19 und 52–71) sind gewöhnliche Engelsstatuen auf Sockeln = Kulisse → nicht verwendet. Die Mittelfigur hat den violetten Auraumriss.
-Der Schädel (Ebene 748) gehört dazu: im zusammengesetzten Bild (Ebene 746 „Sichtbar #61“) schaut er aus dem Haarausschnitt. Für die Karte gibt es keine Kartenkunst unter
-data/card-art/native (kein Abgleich möglich).
+Quelle: src/undead-guardian-angel.png (22×30, vom Nutzer neu geschickt; ersetzt den früheren 22×59-Ausschnitt aus Motive.xcf mit der
+Engelsstatue — die Statue gehört nicht mehr dazu, der Engel schwebt frei).
 
-Identifikation (22×59): violetter Heiligenschein (Ring x 7–14, y 1–3). Schwarzes langes Haar (x 5–16, y 5–21), darin der Schädel (sichtbar x 8–13, y 9–16), rote Augen (7,12) und (14,12).
-Knochenflügel links/rechts (x 0–3 und 18–21, y 11–23: senkrechte Knochenstäbe x 1, 3 bzw. 18, 20 mit Aura-Umriss), Gelenkknochen (4,13)/(17,13). Braun umrandete Knochenhände (x 3–6 und 15–18,
-y 20–22) halten sich an der Statue fest → stationär. Engelsstatue: Kopf (x 5–16, y 21–33, geschlossene Augen y 27), Steinflügel (x 1–4 und 17–20, y 28–37). Davor ein violett gefasster roter
-Herzstein (x 5–16, y 36–48), gehalten von zwei fahlen Händen (x 4–7 und 14–17, y 46–48), blaues Gewand (y 48–51), schwarzer Saum, graue Füße (y 54–55). Violetter Auraumriss (45,0,105).
+Aufruf:   python3 undead_guardian_angel.py [--preview <ordner>]
+Ausgabe:  ../../data/creature-animations/undead-guardian-angel.png + .json
 
-Ablauf (72 Frames à 75 ms = 5,4 s). Frame 0 = Original. Zwei Ebenen: die steinerne Statue steht fest, der untote Engel dahinter SCHWEBT als Ganzes:
-* Schweben (Periode 36, Sinus, ±1 px um die Ausgangslage = 2 px Weg): Heiligenschein, Haar, Schädel, Rumpf, Arme, Hände und Knochenflügel samt ihrem Aura-Umriss bewegen sich
-  gemeinsam und starr 1 px hoch, zurück, 1 px tief, zurück. Der Heiligenschein hat KEINE eigene Bewegung mehr (Nutzerwunsch Runde 9).
-  Trennung: Engel = alles bis Zeile 20, dazu in Zeile 21 x ≤ 6 / x ≥ 15, in Zeile 22 x ≤ 5 / x ≥ 16 und die Flügel-Aura (0,23)/(21,23). Statue = der Rest (Kopfumriss ab Zeile 21).
-  Reihenfolge: Engel (hinten) – Statue – Hände des Engels (x 3–6 / 15–18, y 19–22; vorn). Die Hände gehen mit dem Engel mit (sie liegen nur an den Kopfecken der Statue auf).
-* Knochenflügel (Periode 24): die äußeren Flügelteile (x 0–2 und 19–21) senken sich als starre Einheit 1 px und heben sich wieder (kurzes Zucken; relativ zum schwebenden Engel).
-* Der rote Herzstein und die roten Augen leuchten NICHT auf (Nutzerwunsch) – sie bleiben unverändert.
-* Heiligenschein: ein heller Punkt (hellstes Ring-Violett der Quelle) läuft einmal je 24 Frames um den Ring (Lichtlauf auf dem Ring, der Ring selbst bewegt sich nur mit dem Engel).
-* Seelenfetzen: sieben 2×2-Wölkchen in den Aura-Violetttönen steigen langsam neben der Figur auf (hinter der Figur).
-Ergänzungen (nur sichtbar, wenn der Engel 1 px höher schwebt): eine verdeckte Rumpfzeile des Engels hinter dem Statuenkopf (Zeile 21, x 7–14, Knochenmuster der Zeile 20 eine Stufe
-dunkler); unter den angehobenen Händen die Kopfecke der Statue (6,21)/(15,21) im Grau der Nachbarpixel und der Aura-Umriss (4–5,22)/(16–17,22).
+Was ist was (x/y im 22×30-Sprite, violetter Auraumriss (45,0,105)):
+* Heiligenschein: Ring x 6–15, y 0–4.
+* Kopf mit schwarzem Haar und Schädel (x 4–17, y 5–16), rote Augen (7,12) und (14,12) — leuchten nicht.
+* Knochenflügel: links x 0–3, rechts x 18–21 (in Zeile 11 bis x 4 bzw. ab x 17), y 11–23: Knochenstäbe (white/grau) mit Aura-Umriss;
+  Schultergelenk oben innen bei (4 | 11) bzw. (17 | 11).
+* Rumpf, Hände (braun) und Beine (y 25–29).
+
+Ablauf (48 Frames à 75 ms = 3,6 s; Frame 0 = Original):
+* Flügelschlag (Periode 16 → dreimal je Loop): jeder Knochenflügel dreht sich als Ganzes um sein Schultergelenk — Abschlag nach außen
+  oben bis 35°, dann zurück und leicht nach innen (−8°, hinter den Körper); Nächster Nachbar mit Kantenglättung (anim_flieger.drehen).
+  Offene Kanten der gedrehten Knochen bekommen den violetten Aura-Umriss.
+* Schweben: der ganze Engel steigt beim Abschlag und sinkt beim Aufschlag (bis 2 px), leicht nachlaufend.
+* Heiligenschein: er hängt dem Steigen/Sinken 1 Frame nach (schwebt sichtbar frei über dem Kopf); ein heller Lichtpunkt läuft um den Ring.
 """
+import math
+import sys
+
 import numpy as np
 
 import anim_lib as L
-import anim_n8 as N8
+import anim_flieger as F
 
-N, MS = 72, 75
-sz = N8.Szene('undead-guardian-angel', (5, 5, 4, 2))
-spr = sz.spr
-xx, yy = sz.xx, sz.yy
-PL, PT = sz.PL, sz.PT
-AURA, AURA2, RING_HELL = (45, 0, 105), (70, 40, 149), (122, 94, 163)
-M_FLUEGEL = ((xx <= 2) | (xx >= 19)) & (yy >= 11) & (yy <= 23)
-M_ENGEL = (yy <= 20) | ((yy == 21) & ((xx <= 6) | (xx >= 15))) | ((yy == 22) & ((xx <= 5) | (xx >= 16))) | ((yy == 23) & ((xx == 0) | (xx == 21)))
-M_HAENDE = ((xx >= 3) & (xx <= 6) | (xx >= 15) & (xx <= 18)) & (yy >= 19) & (yy <= 22) & M_ENGEL
-FLUEGEL = sz.teil(M_FLUEGEL)
-HAENDE = sz.teil(M_HAENDE)
-ENGEL = sz.teil(M_ENGEL & ~M_FLUEGEL & ~M_HAENDE)
-STATUE = sz.teil(~M_ENGEL)
-# Verdecktes fertigzeichnen (alles Quellfarben): Rumpfzeile des Engels hinter dem Statuenkopf …
-for x, c in zip(range(7, 15), [(56, 56, 56), (131, 131, 131), (163, 163, 163), (83, 83, 83), (83, 83, 83), (163, 163, 163), (131, 131, 131), (56, 56, 56)]):
-    ENGEL[PT + 21, PL + x] = c + (255,)
-# … und unter den Händen die Kopfecke der Statue samt Aura-Umriss
-for x, y, c in [(6, 21, (131, 131, 131)), (15, 21, (131, 131, 131)), (4, 22, AURA), (5, 22, AURA), (16, 22, AURA), (17, 22, AURA)]:
-    STATUE[PT + y, PL + x] = c + (255,)
-RING_WEG = [(x, 1) for x in range(8, 14)] + [(14, 2)] + [(x, 3) for x in range(13, 7, -1)] + [(7, 2)]
-TEST_EBENEN = ('figur',)
-FETZEN = [dict(x=PL - 3, y=PT + 50, weg=-22, off=0, wackeln=1, leben=36), dict(x=PL + 23, y=PT + 44, weg=-24, off=13, wackeln=1, leben=36),
-          dict(x=PL - 2, y=PT + 30, weg=-18, off=24, wackeln=1, leben=36), dict(x=PL + 22, y=PT + 20, weg=-16, off=30, wackeln=1, leben=36),
-          dict(x=PL + 24, y=PT + 56, weg=-20, off=6, wackeln=1, leben=36),
-          dict(x=PL - 3, y=PT + 16, weg=-14, off=18, wackeln=1, leben=36), dict(x=PL + 23, y=PT + 34, weg=-18, off=33, wackeln=1, leben=36)]
-SENK = (0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0)
+N, MS = 48, 75
+SLUG, KARTE = 'undead-guardian-angel', 'Undead Guardian Angel'
+spr = L.lade(SLUG)
+sh, sw = spr.shape[:2]
+PL, PR, PT, PB = 9, 9, 5, 4
+H, W = sh + PT + PB, sw + PL + PR
+
+AURA = (45, 0, 105)
+RING_HELL = (122, 94, 163)
+
+_yy, _xx = np.mgrid[0:sh, 0:sw]
+_op = spr[..., 3] > 0
+FL_L = _op & (_yy >= 11) & (_yy <= 23) & ((_xx <= 3) | ((_yy == 11) & (_xx <= 4)))
+FL_R = _op & (_yy >= 11) & (_yy <= 23) & ((_xx >= 18) | ((_yy == 11) & (_xx >= 17)))
+HALO = _op & (_yy <= 4)
+GELENK = {'l': (4.0, 11.0), 'r': (17.0, 11.0)}
+PER = 16
+FARBEN = {tuple(int(v) for v in p[:3]) for p in spr.reshape(-1, 4) if p[3]}
 
 
-def schwebe(i):
-    """Senkrechter Versatz des ganzen untoten Engels: 0 → −1 (hoch) → 0 → +1 (tief), weicher Sinus über 36 Frames."""
-    return -N8.sinus_px(i, 36, 1)
+def winkel(i):
+    """Flügelwinkel in Grad (positiv = Spitze nach außen/oben): schneller Abschlag, langsamer Aufschlag."""
+    t = (i % PER) / PER
+    if t < 0.35:
+        return 35 * math.sin(math.pi / 2 * t / 0.35)
+    if t < 0.8:
+        return 35 * math.cos(math.pi / 2 * (t - 0.35) / 0.45) - 8 * math.sin(math.pi * (t - 0.35) / 0.9)
+    return -8 * math.sin(math.pi * (1 - t) / 0.4) if t < 1 else 0.0
 
 
-def frame(i, nur=None):
-    a = SENK[i % 24]
-    h = schwebe(i)
-    engel = ENGEL
-    if not nur:
-        engel = ENGEL.copy()
-        p = (i % 24) * len(RING_WEG) // 24
-        x, y = RING_WEG[p]
-        engel[PT + y, PL + x, :3] = RING_HELL
-    eb = []
-    if not nur:
-        eb.append((N8.blasen(sz.H, sz.W, i, N, FETZEN, AURA2), 0, 0))
-    eb += [(FLUEGEL, 0, h + a), (engel, 0, h), (STATUE, 0, 0), (HAENDE, 0, h)]
-    return L.zusammen(sz.H, sz.W, eb)
+def hub(i):
+    """Steigen beim Abschlag (nachlaufend), bis 2 px."""
+    return -int(round(1.0 + math.sin(2 * math.pi * (i % PER) / PER - 1.2))) + int(round(1.0 + math.sin(-1.2)))
+
+
+def ring_glanz(halo, i):
+    h = halo.copy()
+    ys, xs = np.nonzero(h[..., 3])
+    pts = [(x, y) for y, x in zip(ys, xs) if tuple(int(v) for v in h[y, x, :3]) != AURA]
+    if not pts:
+        return h
+    cx = sum(p[0] for p in pts) / len(pts); cy = sum(p[1] for p in pts) / len(pts)
+    pts.sort(key=lambda p: math.atan2((p[1] - cy) * 3, p[0] - cx))
+    x, y = pts[(i // 2) % len(pts)]
+    h[y, x] = (*RING_HELL, 255)
+    return h
+
+
+def frame(i):
+    if i == 0:
+        return L.platz(spr, H, W, PL, PT)
+    dy = hub(i)
+    dy_halo = hub((i - 1) % N)
+    w = math.radians(winkel(i))
+    fl, rest = L.trenne(spr, FL_L | FL_R)
+    fl_l, fl_r = L.trenne(fl, FL_L)
+    halo, koerper = L.trenne(rest, HALO)
+    f = L.leer(H, W)
+    gedreht = L.leer(H, W)
+    for teil, seite in ((fl_l, 'l'), (fl_r, 'r')):
+        gx, gy = GELENK[seite]
+        e = L.platz(teil, H, W, PL, PT + dy)
+        e = F.drehen(e, gx + PL, gy + PT + dy, w if seite == 'l' else -w, glatt=True)
+        L.einsetzen(gedreht, e, 0, 0)
+    # Aura-Umriss um die gedrehten Knochen (nur an freien Kanten)
+    m = gedreht[..., 3] > 0
+    for y, x in zip(*np.nonzero(m)):
+        if tuple(int(v) for v in gedreht[y, x, :3]) == AURA:
+            continue
+        for ddx, ddy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            X, Y = x + ddx, y + ddy
+            if 0 <= X < W and 0 <= Y < H and not m[Y, X] and not gedreht[Y, X, 3]:
+                gedreht[Y, X] = (*AURA, 255)
+    L.einsetzen(f, gedreht, 0, 0)                            # Flügel hinter dem Körper
+    L.einsetzen(f, L.platz(koerper, H, W, PL, PT + dy), 0, 0)
+    L.einsetzen(f, L.platz(ring_glanz(halo, i), H, W, PL, PT + dy_halo), 0, 0)
+    return f
 
 
 if __name__ == '__main__':
-    N8.fertig('undead-guardian-angel', 'Undead Guardian Angel', frame, N, MS, spr, check=[0, 4, 6, 9, 15, 24, 27, 33], zoom=16, box=(0, 0, 32, 34), spalten=4)
+    frames = [frame(i) for i in range(N)]
+    print('Winkel:', [round(winkel(i)) for i in range(PER)], 'Hub:', [hub(i) for i in range(PER)])
+    L.pruefe(frames, quelle=spr)
+    prev = sys.argv[sys.argv.index('--preview') + 1] if '--preview' in sys.argv else None
+    L.speichern(SLUG, KARTE, frames, MS, prev, extra={'kern': {'x': PL, 'y': PT, 'w': sw, 'h': sh}})
+    if prev:
+        L.streifen(prev + '/' + SLUG + '-strip.png', frames, spalten=12, scale=8)
