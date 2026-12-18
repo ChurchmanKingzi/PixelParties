@@ -21,6 +21,7 @@ const {
 } = require('./_gigantisaurs-shared');
 
 const { drawBlockedFor } = require('./_draw-block-shared');
+const { canShareInto, geteiltZuerst } = require('./_alice-shared');
 const CARD_NAME = 'Gigantisaur Raptoren';
 
 /**
@@ -61,9 +62,11 @@ function eligibleHostSlots(engine, pi, cardData) {
     const zones = ps.supportZones?.[hi] || [[], [], []];
     for (let z = 0; z < 3; z++) {
       if ((zones[z] || []).length === 0) out.push({ heroIdx: hi, slotIdx: z });
+      // ★ Al 18.12.2026 (Alice-Teilung bei Effekt-Beschwörungen): auch die Zone einer GLEICHNAMIGEN Creature (Alice, the Transfer Student) zählt — VOR den freien (W63a).
+      else if (canShareInto(engine, pi, hi, z, cardData.name)) out.push({ heroIdx: hi, slotIdx: z, shared: true });
     }
   }
-  return out;
+  return geteiltZuerst(out);
 }
 
 module.exports = {

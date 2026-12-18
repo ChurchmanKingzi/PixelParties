@@ -28,6 +28,7 @@
 const { treatAsSacrificed } = require('./_chaorcs-shared');
 
 const { canHeroSummon } = require('./_summon-eligibility');
+const { canShareInto, geteiltZuerst } = require('./_alice-shared');
 
 const CARD_NAME = 'Chaorc Rider Warg';
 
@@ -57,10 +58,13 @@ function summonableZones(engine, pi) {
     for (let zi = 0; zi < 3; zi++) {
       if ((sz[zi] || []).length === 0) {
         out.push({ ...(physOwner !== pi ? { owner: physOwner } : {}), heroIdx: hi, slotIdx: zi });
+      } else if (canShareInto(engine, pi, hi, zi, CARD_NAME, physOwner)) {
+        // ★ Al 18.12.2026 (Alice-Teilung bei Effekt-Beschwörungen): die Zone eines gleichnamigen Rider Wargs ist ein Landeplatz (W63a, geteilte zuerst).
+        out.push({ ...(physOwner !== pi ? { owner: physOwner } : {}), heroIdx: hi, slotIdx: zi, shared: true });
       }
     }
   }
-  return out;
+  return geteiltZuerst(out);
 }
 
 module.exports = {
