@@ -144,4 +144,5 @@ test('Client: zweiter Archetyp in Filter, Tooltip und Archetyp-Liste', () => {
   assert.ok(/archetype2 === f\.archetype/.test(rd('app-deckbuilder.jsx')));
   assert.ok(/card\.archetype2 &&/.test(rd('app-shared.jsx')));
   assert.ok(/arSet\.add\(c\.archetype2\)/.test(rd('app-shared.jsx')));
+  assert.ok(/ERBT_ANGELEGTEN_HELDEN = new Set\(\['Dragsparov, the King of Dragons'\]\)/.test(rd('app-board.jsx')), 'Tooltip von Dragsparov zeigt den angelegten Helden');
 });

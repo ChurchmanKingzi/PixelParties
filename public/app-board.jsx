@@ -37389,6 +37389,8 @@ function GameAnimationRenderer({ type, x, y, w, h, _gemountet, prewarm, prewarmB
 //     eine andere Kreatur. Richtung wie bei `attachedHero` — ungehovert
 //     steht die OBENLIEGENDE Kreatur da (das ist der Spielzustand),
 //     beim Hovern kommt die verdeckte Karte zum Vorschein (🪺).
+// Kreaturen, die den Effekt des angelegten Helden erben: ihr Tooltip zeigt den Helden mit an.
+const ERBT_ANGELEGTEN_HELDEN = new Set(['Dragsparov, the King of Dragons']);
 function AttachableCreatureCard({ creatureName, attachedHero, mimicCreature, shapeshiftBase, nestedUnder, heldHero, overlayRarity, ...boardCardProps }) {
   // `useStickyHoverFlag` statt eines nackten useState: der Hover TAUSCHT
   // hier das Kartenbild, der Knoten unter dem Zeiger wird also mitten in
@@ -37422,6 +37424,11 @@ function AttachableCreatureCard({ creatureName, attachedHero, mimicCreature, sha
     ...(boardCardProps.copiedHeroes && boardCardProps.copiedHeroes.length ? { _copiedHeroes: boardCardProps.copiedHeroes } : null),
     ...(boardCardProps.inheritedEffects && boardCardProps.inheritedEffects.length ? { _inheritedEffects: boardCardProps.inheritedEffects } : null),
   } : null;
+  // Dragsparov, the King of Dragons (19.12.2026): ANDERS als die übrigen Dream Lander trägt der Tooltip den angelegten Helden mit — sie erbt seinen Effekt. Oben bleibt die Kreatur (auch beim
+  // Hover-Tausch des Kartenbilds), darunter steht der Tooltip des Helden.
+  const erbtHeld = !!attachedHero && ERBT_ANGELEGTEN_HELDEN.has(creatureName) && !!CARDS_BY_NAME[attachedHero];
+  const heldDarunter = erbtHeld ? { ...CARDS_BY_NAME[attachedHero] } : null;
+  const tooltipUeberschrieben = (erbtHeld && hovered) ? (boardCardProps.tooltipCardOverride || CARDS_BY_NAME[creatureName]) : boardCardProps.tooltipCardOverride;
   return (
     <div className="attachable-creature-wrap" ref={wrapRef}
       style={{ position: 'relative', width: '100%', height: '100%' }}
@@ -37429,7 +37436,8 @@ function AttachableCreatureCard({ creatureName, attachedHero, mimicCreature, sha
       <BoardCard {...boardCardProps} cardName={showName}
         {...(hovered ? { boardLevel: undefined } : null)}
         {...(hovered && overlayRarity !== undefined ? { rarity: overlayRarity } : null)}
-        {...(darunter ? { tooltipDarunter: darunter, tooltipDarunterTitel: 'Also treated as a Hero' } : null)} />
+        {...(darunter ? { tooltipDarunter: darunter, tooltipDarunterTitel: 'Also treated as a Hero' } : null)}
+        {...(heldDarunter ? { tooltipDarunter: heldDarunter, tooltipDarunterTitel: 'Attached Hero — its effect is inherited', tooltipCardOverride: tooltipUeberschrieben } : null)} />
       {!hovered && overlay && (
         <div className="attached-hero-badge"
           title={badgeTitle}
@@ -66281,6 +66289,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
 // ===== CROSS-FILE EXPORTS =====
 window.BoardCard = BoardCard;
+window.AttachableCreatureCard = AttachableCreatureCard;   // Prüfstand (Tooltip-Tests im echten Client)
 window.BoardZone = BoardZone;       // Skill Test (Vorbereitungs-Basis)
 window.AbilityStack = AbilityStack; // Skill Test (Vorbereitungs-Basis)
 window.EquipStack = EquipStack;     // Puzzle-Editor (Darion: Equip-Stapel)
