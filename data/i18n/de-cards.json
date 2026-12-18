@@ -2949,7 +2949,7 @@
 },
 "Crying Seagulls": {
 "name": "Weinende Möwen",
-"effect": "Solange diese Kreatur auf dem Spielfeld bleibt, zählen Angriffe als Zauber, und von einem Kreatureneffekt getroffen zu werden zählt als von einem Zauber getroffen zu werden."
+"effect": "Jeglicher Schaden, den der zugehörige Held erleiden würde, außer von Zaubern, wird halbiert (aufgerundet)."
 },
 "Cuberto, Supreme Lord of Edges": {
 "name": "Cuberto, der oberste Edgelord",

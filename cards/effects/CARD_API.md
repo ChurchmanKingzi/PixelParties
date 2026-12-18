@@ -28293,3 +28293,13 @@ Creature (Normal, Lv0, 50 HP): „While you control this Creature, Creatures you
 * **Kandidaten-Filter:** `getSacrificableCreatures` (geschützte eigene Kreaturen sind keine Opferkandidaten) und `_bounceableAt` (Deepsea-Tausch nimmt sie nicht zurück). Eigenes Opfer als Kosten der Kreatur selbst läuft nicht über diese Liste.
 * **Quelle muss bekannt sein:** nur Wirkungen mit erkennbarer Seite (`sourceOwner`, Quellobjekt mit `owner`/`controller`) werden geschützt — Status-Ticks und Buchhaltung ohne Quelle nicht.
 * **Test:** `test/blackport-soldier-55.test.js` (Schaden, Stapel, Zerstören, Opfer, Negation, Zielwahl) und `blackport-soldier-55.spielweg.js` (echtes Armageddon).
+
+## ★ Crying Seagulls — halbierter Schaden am zugehörigen Helden (18.12.2026)
+
+Creature (Normal, **Lv0** — vorher Lv1, 30 HP): „Any damage the corresponding Hero would take, except from Spells, is halved (rounded up)." (Vorher: „Attacks are treated as Spells, and being hit by a Creature effect is treated as being hit by a Spell".)
+
+* **Wirkung:** `hooks.beforeDamage` (Muster Echo): Ziel muss der Held in der Spalte der Kreatur sein (Brettseite `physicalSide`, `heroIdx`); `ctx.multiplyAmount(0.5)` — „Punkt vor Strich", die Engine rundet den Endbetrag auf (50 → 25, 25 → 13, 1 → 1). `cannotBeReduced` (Ida, True Damage) geht vor. Mehrere Seagulls beim selben Helden halbieren jeweils.
+* **„except from Spells":** `engine.quelleIstSpell(ctx.source, { damageType: ctx.type })` — echte Spell-Karten UND als Spell geltende Heldeneffekte/Stempel zählen als Spell. Quellen ohne Namen (Burn-/Poison-Ticks) gelten als NICHT von einem Spell (kein Rückgriff auf den „laufenden" Spell). Attacks, Creature-Effekte, Heldeneffekte, Statusschaden und Flächenschaden ohne Spell werden halbiert.
+* **Ruht** bei negierter/gefrorener/betäubter Kreatur (`isCardPassiveDormant`, `counters.negated`). Schaden an Kreaturen und an anderen Helden bleibt unberührt.
+* **Ohne Animation** (passiver Dauer-Effekt, wie die Schadensminderung vieler Karten); die Beschwörungsanimation der Karte folgt mit den übrigen Kreaturen (s. Liste „Noch ohne Animation").
+* **Test:** `test/crying-seagulls.test.js` (Halbierung, Aufrunden, Spell-Ausnahme, andere Helden, Negation, zwei Seagulls) und `crying-seagulls.spielweg.js` (echte Handler: Fireball voll, Quick Attack halbiert).
