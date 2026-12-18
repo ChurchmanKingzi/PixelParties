@@ -109,3 +109,23 @@ test('Zonenwahl-Prompt mit Creature (Sofort-Beschwörung, Monster in a Bottle): 
     assert.notEqual(r.heroIdx, 1);
   }
 });
+
+test('Zentrale Erkennung: welche Creature ein Zonenwahl-Prompt legt (ohne `_cpuKreatur` an der Karte)', () => {
+  const e = neu();
+  const k = (pd) => _test.kreaturAusZonenPrompt(e, { type: 'zonePick', ...pd });
+  assert.equal(k({ title: 'Necromancy', description: 'Place Salt Worm into a Support Zone.' }), 'Salt Worm');
+  assert.equal(k({ title: 'Ash Worms', description: 'Summon Ash Worms into which Support Zone?' }), 'Ash Worms');
+  assert.equal(k({ title: 'Cute Bunny', description: 'Choose a Support Zone.' }), 'Cute Bunny', 'Titel = Creature (Selbstbeschwörung)');
+  assert.equal(k({ title: 'Eraser Beam — Pollution', description: 'Place Pollution Token 1/3 into a free Support Zone.' }), 'Pollution Token');
+  assert.equal(k({ title: 'Gangster Angel', description: 'Place Angler Angel into a free Support Zone.' }), 'Angler Angel', 'Beschreibung vor Titel');
+  assert.equal(k({ title: 'Acid Rain', description: 'Select a zone.' }), null);
+  assert.equal(k({ title: 'Necromancy', description: 'Place Salt Worm into a Support Zone.', _cpuKreatur: 'Salt Shark' }), 'Salt Shark', 'ausdrücklich geht vor');
+  // Wirkung: Necromancy legt Rap Harpyformer nicht zu Echo …
+  const zonen = [];
+  for (const hi of [0, 1, 2]) zonen.push({ heroIdx: hi, slotIdx: 0, owner: 0 });
+  const pd = { type: 'zonePick', title: 'Necromancy', description: 'Place Rap Harpyformer into a Support Zone.', zones: zonen };
+  assert.deepEqual(_test.zonenNachPlatzRegel(e, 0, pd, zonen).map(z => z.heroIdx), [0, 2]);
+  // … aber eine Wahl BESETZTER Zonen (eine Karte wählen, Fun-Fun Circus Clown) bleibt unverändert.
+  const besetzt = neu({ support: [[['Rap Harpyformer'], [], []], [['Rap Harpyformer'], [], []], [['Rap Harpyformer'], [], []]] });
+  assert.equal(_test.zonenNachPlatzRegel(besetzt, 0, { ...pd, title: 'Fun-Fun Circus Clown', description: 'Choose the card to remove 1 Applause Counter from.' }, zonen).length, 3);
+});
