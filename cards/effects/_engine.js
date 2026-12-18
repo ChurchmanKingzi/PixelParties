@@ -3958,6 +3958,9 @@ class GameEngine {
           && this.istEquipArtifact(c) && this.istEquipArtifact(hookCtx.leavingCard)) return false;
       const hookFn = c.getHook(hookName);
       if (!hookFn) return false;
+      // ★ Night, the Herald of Chess (20.12.2026): trägt der Held selbst den Namen eines gewonnenen Effekts (er hat sich in einen der gelöschten Helden umbenannt), liefert seine EIGENE Heldeninstanz
+      // diesen Effekt — der unsichtbare Träger ruht, sonst liefen die Hooks doppelt. Hebt der Held den Namen auf (Aufstieg), wirkt der Träger wieder.
+      if (c.counters?._gainedEffectOnly && this.gs.players[c.heroOwner ?? c.owner]?.heroes?.[c.heroIdx]?.name === c.name) return false;
       // ★ ABILITY IN EINER SUPPORT ZONE (Xal, Xalibur; 24.10.): ein Ability-Skript (`activeIn: ['ability']`) wirkt dort wie in einer echten
       // Ability Zone, solange der Held Abilities in Support Zonen nimmt (`supportAbilityLebt`). `_supportSync`: das Abgleichen beim Wegfall der
       // Erlaubnis (`syncSupportAbilities`) darf die Wirkung noch zurücknehmen. `_hz` = die Zone, nach der unten gefiltert wird.
@@ -68068,14 +68071,17 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ Skript-Flag `ignoreMaxHpReduction` (Champion, the Eye of the Storm): „When you Ascend this Hero, ignore any effect that would reduce its max HP, and heal its HP completely" —
     // die feste Obergrenze (Resuscitation Potion …) fällt weg, die max HP kehren auf mindestens den gedruckten Wert der Basis zurück, die HP werden voll geheilt.
     const _ignoriertSenkung = !!ascendedScript?.ignoreMaxHpReduction;
+    // ★ Night, the Herald of Chess (20.12.2026): „When this Hero Ascends, … its current and max HP do not change" — Heldenmarke `_hpBleibtBeiAufstieg` (vom Skript gesetzt): weder Zuschlag noch Abzug.
+    const _hpBleibt = !!hero._hpBleibtBeiAufstieg;
     if (_ignoriertSenkung) delete hero.maxHpCapped;
     if (ascensionDelta > 0 && hero.maxHpCapped != null) {
       ascensionDelta = Math.max(0, Math.min(ascensionDelta, hero.maxHpCapped - (hero.maxHp || oldBaseMaxHp)));
     }
     const _basisMax = _ignoriertSenkung ? Math.max(hero.maxHp || 0, oldBaseMaxHp) : (hero.maxHp || oldBaseMaxHp);
-    const newMaxHp = Math.max(1, _basisMax + ascensionDelta);
+    if (_hpBleibt) ascensionDelta = 0;
+    const newMaxHp = _hpBleibt ? Math.max(1, hero.maxHp || oldBaseMaxHp) : Math.max(1, _basisMax + ascensionDelta);
     // `opts.keepHp` (True Form): die AKTUELLEN HP bleiben unberührt — nur max HP wechselt (aktuelle HP über max HP sind erlaubt).
-    const newHp = _totAufsteigend ? 0 : (_ignoriertSenkung ? newMaxHp : (opts.keepHp ? (hero.hp || 0) : Math.max(1, (hero.hp || 0) + ascensionDelta)));
+    const newHp = _totAufsteigend ? 0 : (_hpBleibt ? (hero.hp || 0) : _ignoriertSenkung ? newMaxHp : (opts.keepHp ? (hero.hp || 0) : Math.max(1, (hero.hp || 0) + ascensionDelta)));
 
     hero.name = cardName;
     hero.hp = newHp;
@@ -68126,6 +68132,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     // ★ W55a: Formwechsel melden (Cykyran War Counselor u. a. buchen auf den neuen Grundwert um) — direkt hinter der Zustandsuebertragung, vor Animation/Bonus.
     await this.fireFormChanged(hero, { kind: 'ascend', heroOwner: hs, playerIdx: pi, heroIdx, oldHeroName: oldName, newHeroName: cardName, newCardData });
+    // ★ Night, the Herald of Chess (20.12.2026): „it keeps all effects gained this way" — die Namen der gelöschten Helden (`hero._nightGewonnen`) bleiben als GEWONNENE Effekte. Der Name, den der Held
+    // bis hierher trug (Umbenennung), lieferte seinen Effekt über die eigene Karte; nach dem Formwechsel wird er zum gewonnenen Effekt (`grantHeroEffect` verweigert Doppelte und den eigenen Namen).
+    delete hero._hpBleibtBeiAufstieg;   // gilt nur für diesen einen Aufstieg
+    if (Array.isArray(hero._nightGewonnen) && hero._nightGewonnen.length) {
+      for (const n of hero._nightGewonnen) this.grantHeroEffect(hs, heroIdx, n);
+      await this.finishGainedHeroEffects(hs, heroIdx);
+    }
 
     // Der Broadcast bleibt in beiden Faellen `hero_ascension` — er ist
     // die ANZEIGE des Formwechsels, kein Regelbegriff. Der LOG-Eintrag
