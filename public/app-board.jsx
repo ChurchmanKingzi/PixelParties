@@ -40848,6 +40848,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // unangetastete Quelle geht es (siehe `.phase-column` in
       // style.css).
       document.documentElement.style.setProperty('--board-scale-live', scale.toFixed(4));
+      // ★ 18.12.2026: der neue Massstab verschiebt die Zonen — Mittelversatz und Scrollmodus noch VOR dem Malen nachziehen (vorher erst im
+      // naechsten Bild: beim Chat-Klappen auf schmalen Fenstern zitterte das Brett 2–3 Bilder lang).
+      if (typeof container._ppCheckJetzt === 'function') container._ppCheckJetzt();
     };
     const ro = new ResizeObserver(updateScale);
     ro.observe(container);
@@ -56898,7 +56901,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const geoSig = () => {
       // Fenstergroesse bewusst NICHT hier: `innerWidth` kann selbst ein
       // Layout erzwingen, und `resize` misst ohnehin immer (`checkBald`).
+      // ★ 18.12.2026 (Al: „Wenn man den Chat aus- und einklappt, zuckt das ganze Spielfeld kurz"): der Klappzustand der Chat-Spalte
+      // aendert die Breite des Brettkastens, aber nichts sonst an dieser Signatur — gemessen wurde erst ueber den ResizeObserver im
+      // NAECHSTEN Bild, eins lag mit altem Mittelversatz dazwischen (Mittelheld 960 → 787 → 928). Die Klasse zu lesen kostet kein Layout.
       let sig = document.documentElement.style.getPropertyValue('--board-scale')
+        + '|' + (el.parentElement && el.parentElement.classList.contains('chat-eingeklappt') ? 'e' : 'a')
         + '|' + el.querySelectorAll('.board-zone').length;
       el.querySelectorAll('.board-plane .board-row').forEach(row => { sig += ',' + row.children.length; });
       return sig;
@@ -56991,8 +56998,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const gleich = el._ppRoBreite !== undefined && Math.abs(w - el._ppRoBreite) < 0.5
         && el._ppCheckSig === geoSig();
       el._ppRoBreite = w;
-      if (!gleich) checkBald();
+      // ★ 18.12.2026 (Zucken beim Chat-Klappen): Beobachter-Meldungen kommen VOR dem Malen — gleich hier messen statt im naechsten Bild
+      // (`checkBald`), sonst steht ein Bild lang der alte Mittelversatz auf dem neuen Kasten.
+      if (!gleich) checkGedrosselt();
     });
+    // Der Massstab-Beobachter (Layout-Effekt „Board auto-scaling") ruft das nach einer Massstabsaenderung, ebenfalls vor dem Malen.
+    el._ppCheckJetzt = checkGedrosselt;
     obs.observe(el);
     window.addEventListener('resize', checkBald);
     return () => {
