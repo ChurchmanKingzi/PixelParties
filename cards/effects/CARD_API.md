@@ -28477,4 +28477,4 @@ Creature (Normal, **Lv0** — vorher Lv1, 30 HP): „Any damage the correspondin
 * **Wirkung:** Hook `onCreatureSummoned` am liegenden Permanent (Handkopie hört nicht mit): JEDE Kreatur beider Spieler, die aufs Feld kommt (Hand, Effekt, Platzieren, Tokens — „place" ist Beschwörung; Umsetzen und verdeckt Gesetztes nicht), bekommt `engine.increaseMaxHp(kreatur, 50)` (aktuelle UND maximale HP, Kreaturen-Weg; „unaffected by Spells" wird dort geprüft). Keine Rückfrage, kein Limit.
 * **Bild:** `nature_bloom` (`app-fx-130.jsx`, Pixelart): grüne Ranken wachsen schraubenförmig um die Kreatur, rote Blüten öffnen sich (Aufblühmoment 620 ms, dann steigen die HP), Auflösung im Schachbrett; Klang in `ZONE_ANIM_SFX`. Das Platzieren des Permanents nutzt `holy_revival`.
 * **CPU:** `alwaysCommit` + `cpuInstBonus` (8 + 3 je eigene Kreatur); Skill Test: nicht freigegeben (`skilltestLegal: false`).
-* **Wächter:** `test/divine-gift-of-nature.test.js`. Kartenbild fehlt noch (Platzhalter).
+* **Wächter:** `test/divine-gift-of-nature.test.js`. Kartenbild: `data/card-art/native/Divine_Gift_of_Nature.png` (76×51).
