@@ -5,7 +5,7 @@
 //
 //  „You may once per turn choose up to 3 Poisoned Creatures your opponent controls and take permanent control of them. Place them into this Hero's free Support Zones.
 //   While your opponent controls no Creatures, this Hero may once per turn summon a Creature as an additional Action, but inflict 1 Stack of Poison to it and negate its
-//   effects until the end of the game."
+//   effects until the end of the turn."
 //  (Der frühere erste Satz — „place a level 3 or lower Creature from your hand into the free Support Zone of a Hero your opponent controls" — ist mit dem neuen Text entfallen.)
 //
 //  ── ① HELDEN-EFFEKT (Übernahme) ─────────────────────────────────────────
@@ -21,8 +21,8 @@
 //  Wie Cute Crown ein stehender ZUSATZAKTIONS-ANBIETER: Typ `marianne_summon_<Spieler>_<Held>` (Kategorie `creature`, `heroRestricted` = nur Marianne selbst, `expiresAtTurnEnd`,
 //  `freeInActionPhase` = in der Action Phase verbraucht sie die Aktion nicht — „as an additional Action"). Die Ladung wird zu Beginn JEDES eigenen Zuges gewährt („once per turn", genau eine:
 //  vorher abgelaufen); der Filter gilt zur SPIELZEIT: Gift-Beschwörung geht nur, SOLANGE der Gegner keine Kreatur kontrolliert (alle Gegner-Sitze, verdeckte Surprises zählen nicht).
-//  Eine Beschwörung aus der Hand bekommt — vor ihrem eigenen „On Summon" — 1 Gift-Stapel und eine DAUERHAFTE, unverhinderbare Negation (`actionNegateCreature` mit `unpreventable`, kein Ablauf,
-//  kein Status: Beer/Juice und Negations-Wächter ändern daran nichts). Erkennung über den Zusatzaktions-Vertrag der Engine: `onPlaced(engine, pi, inst, anbieter)` — der Server ruft ihn
+//  Eine Beschwörung aus der Hand bekommt — vor ihrem eigenen „On Summon" — 1 Gift-Stapel und eine unverhinderbare Negation BIS ZUM ENDE DES ZUGES (`actionNegateCreature` mit `unpreventable`;
+//  sie fällt zu Beginn des nächsten Zuges des Gegners — dieselbe Frist wie Reunion, `expiresAtTurn: turn + 1`, `expiresForPlayer: Gegner`; kein Status: Beer/Juice und Negations-Wächter ändern daran nichts). Erkennung über den Zusatzaktions-Vertrag der Engine: `onPlaced(engine, pi, inst, anbieter)` — der Server ruft ihn
 //  nach der Landung der Kreatur und VOR `onPlay` (`engine.zusatzPlatziert`), damit die negierte Kreatur ihren eigenen Beschwörungs-Effekt gar nicht erst auslöst. Eine abgebrochene Beschwörung
 //  gibt die Ladung zurück (Server-Rollback) und verändert nichts.
 //  Reihenfolge: Gift (Marianne ist die Quelle, Kreatur noch wirksam), dann Negation.
@@ -117,7 +117,11 @@ function typAnmelden(engine, pi, heroIdx) {
         type: 'poison_hearts', owner: eng.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, duration: HERZEN_MS,
       });
       await eng.actionApplyCreaturePoison({ name: CARD_NAME, owner: spieler, heroIdx }, inst, 1);
-      await eng.actionNegateCreature(inst, CARD_NAME, { unpreventable: true, selfInflicted: true });
+      // „until the end of the turn": die Negation fällt zu Beginn des nächsten Zuges des Gegners (wie Reunion).
+      await eng.actionNegateCreature(inst, CARD_NAME, {
+        unpreventable: true, selfInflicted: true,
+        expiresAtTurn: eng.gs.turn + 1, expiresForPlayer: eng.opponentOf(eng.gs.activePlayer),
+      });
       eng.log('marianne_poisoned_summon', { player: eng.gs.players[spieler]?.username, creature: inst.name });
       await eng._delay(HERZEN_VOR_MS);
     },

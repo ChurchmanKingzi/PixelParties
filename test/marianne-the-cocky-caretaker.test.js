@@ -1,6 +1,6 @@
 'use strict';
 // Marianne, the Cocky Caretaker: bis zu 3 vergiftete Gegner-Kreaturen dauerhaft übernehmen (in ihre freien Zonen); solange der Gegner keine Kreatur kontrolliert, 1×/Zug eine Zusatz-Beschwörung
-// mit 1 Gift-Stapel und dauerhafter Negation.
+// mit 1 Gift-Stapel und Negation bis zum Ende des Zuges.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -42,7 +42,7 @@ function neu() {
 test('Kartendaten, Art, Skript und Animation', () => {
   const k = ALLE.find(c => c.name === CARD);
   assert.match(k.effect, /^You may once per turn choose up to 3 Poisoned Creatures your opponent controls/);
-  assert.match(k.effect, /While your opponent controls no Creatures, this Hero may once per turn summon a Creature as an additional Action, but inflict 1 Stack of Poison to it and negate its effects until the end of the game\.$/);
+  assert.match(k.effect, /While your opponent controls no Creatures, this Hero may once per turn summon a Creature as an additional Action, but inflict 1 Stack of Poison to it and negate its effects until the end of the turn\.$/);
   assert.ok(!/level 3 or lower/.test(k.effect), 'der alte erste Satz ist weg');
   const art = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'card-art', 'index.json'), 'utf8'));
   assert.equal(art[CARD].id, 'Marianne_the_Cocky_Caretaker');
@@ -134,7 +134,7 @@ test('Zusatz-Beschwörung nur, SOLANGE der Gegner keine Kreatur kontrolliert', (
   assert.equal(cfg.filter(spear), true, 'wieder leer');
 });
 
-test('Gelandet: 1 Gift-Stapel und DAUERHAFTE, unverhinderbare Negation, giftige Herzen — noch vor dem „On Summon"', async () => {
+test('Gelandet: 1 Gift-Stapel und unverhinderbare Negation bis zum Ende des Zuges, giftige Herzen — noch vor dem „On Summon"', async () => {
   const t = neu();
   S.hooks.onTurnStart(t.ctx({ isMyTurn: true }));
   const id = S._test.typeIdFuer(0, 0);
@@ -145,7 +145,9 @@ test('Gelandet: 1 Gift-Stapel und DAUERHAFTE, unverhinderbare Negation, giftige 
   await t.e.zusatzPlatziert(anbieter, k, 0);
   assert.equal(k.counters.poisoned, 1); assert.equal(k.counters.poisonStacks, 1);
   assert.ok(k.counters.negated, 'negiert'); assert.ok(k.counters._negatedHard, 'unverhinderbar');
-  assert.equal(k.counters.negatedTurns, undefined, 'ohne Ablauf');
+  const fr = k.counters.buffs && Object.values(k.counters.buffs).find(b => (b.clearCountersOnExpire || []).includes('negated'));
+  assert.ok(fr, 'Negation trägt eine Frist'); assert.equal(fr.expiresAtTurn, t.gs.turn + 1, 'fällt zu Beginn des nächsten Zuges'); assert.equal(fr.expiresForPlayer, 1, 'des Gegners (= Ende dieses Zuges)');
+  assert.ok(fr.clearCountersOnExpire.includes('_negatedHard'));
   assert.ok(t.events.some(([n, x]) => n === 'play_zone_animation' && x.type === 'poison_hearts' && x.zoneSlot === 0), 'giftige Herzen an der neuen Kreatur');
   assert.equal(S._test.gegnerHatKreaturen(t.e, 0), false);
 });
