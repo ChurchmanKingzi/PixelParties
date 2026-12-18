@@ -28329,3 +28329,9 @@ Creature (Normal, **Lv0** — vorher Lv1, 30 HP): „Any damage the correspondin
 * **Bild:** Zonen-Animation `test_dummy_lure` (Zielscheibe schnürt sich zusammen, Einrasten bei ~480 ms), Klänge in `ZONE_ANIM_SFX`.
 * **Test:** `test/test-dummy.test.js`.
 
+## ★ Umleitung bei Effekten, bei denen der GEGNER die Ziele wählt (19.12.2026)
+
+* **Ursache:** Die Umleitungs-Fenster einer Zielwahl brauchen eine QUELLE. Ohne `source`/`_redirectSource` nimmt die Engine die gerade wirkende Karte nur, wenn der WÄHLENDE sie kontrolliert (`_umgebungsQuelle`); ein Name als `source` bekommt den Wählenden als Besitzer (`_redirectSourceFor`). Wählt der Gegner, fehlt die Quelle oder hat den falschen Besitzer → keine Umleitung (Cyclson, Kit) bzw. falsche Auslösung („gegnerische Quelle"-Umleiter wie Empty Armor am Angreifer selbst: Ricochet).
+* **Regel:** Wählt der Gegner Ziele, die ein Effekt trifft, übergibt der Effekt `_redirectSource: { name, owner: <Kontrolleur der Karte>, controller, heroIdx, zone }` (Beispiele: `kit-the-shark-researcher.js` `_runModeB`, `cyclson.js` über `ctx.promptMultiTarget({ chooser })`). Mehrere Hits einer Kette: jeder Hit einzeln über `engine.trefferAlsWahl` (`_kettenblitz-shared`, `ricochet.js`); die Zielwahl der Kette setzt dann `_skipRedirectCheck: true`.
+* **Stand:** umleitbar — Invader Token, Kit (Modus B), Ricochet (je Hit), Chain Lightning / Bottled Lightning / Cardinal Beast Qinglong (je Blitz), Cyclson. **Nicht** umleitbar (ausdrücklich `_skipRedirectCheck: true`): Gathering Storm. Test: `test/umleitung-gegnerwahl.test.js`.
+

@@ -179,6 +179,9 @@ module.exports = {
             description: `Choose target #${nummer} for ${CARD_NAME} (${schadenHier} damage). Targets already chosen are marked with their number.`,
             confirmLabel: `🎯 #${nummer}`,
             maxSelect: 1, maxTotal: 1,
+            // Spielgestalter 19.12.2026: umgeleitet wird JEDER EINZELNE HIT (beim Abfeuern, `trefferAlsWahl`), nicht die Zielmarke beim Wählen — sonst fragten die Umleiter doppelt (und bei den
+            // Wahlen des Gegners mit falschem Quellbesitzer, weil `source` nur ein Name ist).
+            _skipRedirectCheck: true,
             cancellable: erstesMal,            // nur die allererste Wahl des Spielers (s. Kopfkommentar)
             baseDamage: schadenHier,
             damageType: 'attack',
@@ -242,8 +245,19 @@ module.exports = {
         source: attackSource, amount: atk, type: 'attack', sourceOwner: pi,
         ersterTrefferEinzel: true,   // Welle 13 (Q138): Elixir of Strength feuert am ersten Treffer (initial genau ein Ziel)
       });
+      // Jeder Hit gilt als Wahl seines Ziels durch Ricochet (Umleiter wie Test Dummy, Empty Armor, Martyry …): `trefferAlsWahl` je Glied, der Sprung geht zum NEUEN Ziel.
+      const alleZiele = [];
+      for (let p = 0; p < engine.playerCount(); p++) alleZiele.push(...zieleAuf(engine, p));
+      const quelleMitArt = { ...attackSource, controller: pi, zone: 'hand' };
+      const getroffen = [];   // Ids der bisher getroffenen Ziele (nach Umleitung) — kein Doppeltreffer durch einen Umleiter
       try {
-        for (const ziel of kette) {
+        for (let gliedIdx = 0; gliedIdx < kette.length; gliedIdx++) {
+          let ziel = kette[gliedIdx];
+          const belegt = kette.filter((z, k) => k !== gliedIdx && z && z.id).map(z => z.id).concat(getroffen);
+          const neu = await engine.trefferAlsWahl(ziel, alleZiele, quelleMitArt, { title: CARD_NAME, _bereitsGewaehlt: belegt });
+          if (!neu) { engine.log('ricochet_interrupted', { player: gs.players[pi]?.username, afterStep: gliedIdx }); break; }   // negiert: die Kette endet
+          ziel = neu;
+          if (ziel.id) getroffen.push(ziel.id);
           const zielSlot = ziel.type === 'hero' ? -1 : ziel.slotIdx;
 
           // Querschlaeger: Flintlock-Kugel vom letzten Einschlag zum

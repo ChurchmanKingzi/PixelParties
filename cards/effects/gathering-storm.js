@@ -268,6 +268,9 @@ module.exports = {
         maxTotal: pickCount,
         minRequired: pickCount,
         damage: dmg,
+        // Spielgestalter 19.12.2026: Gathering Storm ist NICHT umleitbar (der Gegner wählt seine Ziele selbst; kein Umleitungsfenster). Ausdrücklich gesetzt, damit eine künftige zentrale
+        // Quellenauflösung für Wahlen des Gegners das nicht ändert.
+        _skipRedirectCheck: true,
       });
       if (!picked || picked.length === 0) return;
 
