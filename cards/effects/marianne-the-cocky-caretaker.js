@@ -12,7 +12,8 @@
 //  Aktivierung über den Helden-Effekt-Weg der Engine (`heroEffect`, 1×/Zug, Kosten: keine Aktion). Gewählt werden bis zu 3 VERGIFTETE Kreaturen, die der Gegner kontrolliert (Zähler `poisoned`),
 //  höchstens so viele, wie Marianne freie Support Zones hat. Je Kreatur gelten dieselben Schranken wie bei Cute Angel Molinda (Kontroll-Immunität, gesperrte Kontrolle, Gegner-Effekt-Immunität
 //  Golden Wings, „You can only control 1 …", Seitenschutz Great Wall, Cardinal Beasts …); Defending the Gate fragt `actionTransferCreature` selbst. Die Übernahme ist DAUERHAFT
-//  (`actionTransferCreature`, keine Rückgabe am Zugende) und legt jede Kreatur in eine freie Zone UNTER MARIANNE (bei mehreren Zonen wählt der Spieler; Alice-Teilung zählt mit). Die Gift-
+//  (`actionTransferCreature`, keine Rückgabe am Zugende) und legt jede Kreatur in eine freie Zone UNTER MARIANNE: bei EINER gewählten Kreatur wählt der Spieler die Zone, ab 2 gewählten
+//  setzt Marianne sie automatisch in der Reihenfolge der Wahl von links nach rechts in ihre freien Zonen (Alice-Teilung zählt mit). Die Gift-
 //  Stapel bleiben an der Kreatur. Eine geliehene Marianne (Styx) holt die Kreatur in ihre Zonen auf der Brettseite des Helden, Kontrolleur wird der Spieler (`opts.controller`).
 //  Bild: `poison_hearts` (Pixelart, giftige Herzen + Gift-Blasen) an Marianne, an der Quelle und am Ziel.
 //
@@ -188,7 +189,9 @@ module.exports = {
       const zonen = freieZonen(engine, ctx, inst.name);
       if (zonen.length === 0) break;
       let gew;
-      if (zonen.length === 1) gew = zonen[0];
+      // Ab 2 gewählten Kreaturen KEINE Zonenwahl: in Wahlreihenfolge von links nach rechts in die freien Zonen (Spielgestalter 20.12.2026).
+      if (insts.length >= 2) gew = [...zonen].sort((x, y) => x.slotIdx - y.slotIdx)[0];
+      else if (zonen.length === 1) gew = zonen[0];
       else {
         const pick = await engine.promptGeneric(pi, {
           type: 'zonePick',
