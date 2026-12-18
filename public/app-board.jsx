@@ -449,7 +449,7 @@ function ppKreaturStufe(cc, cardName) {
 // Karten, die auf dem Brett als ANHÄNGSEL liegen, obwohl sie von Haus aus etwas anderes sind (Androphobia: Reaction): Untertyp-Symbol und Tooltip-Untertyp lauten dann „Attachment“.
 const PP_ALS_ANHAENGSEL_AUF_BRETT = { 'Androphobia': true };
 window.PP_ALS_ANHAENGSEL_AUF_BRETT = PP_ALS_ANHAENGSEL_AUF_BRETT;
-function BoardCard({ cardName, scroll, alsAnhaengsel, faceDown, flipped, label, hp, maxHp, atk, hpPosition, style, noTooltip, skins, tooltipCardOverride, tooltipDarunter, tooltipDarunterTitel, inheritedEffects, copiedHeroes, revealTooltipWhenFaceDown, abilities, orbs, effectiveLevel, stampBonus, showLevelBadge, boardLevel, handLevel, handCost, handNotes, abilityLevel, liveCounters, rarity: rarityProp, children }) {
+function BoardCard({ cardName, scroll, alsAnhaengsel, faceDown, flipped, label, hp, maxHp, atk, hpPosition, style, noTooltip, skins, tooltipCardOverride, tooltipDarunter, tooltipDarunterTitel, tooltipDarunterOben, inheritedEffects, copiedHeroes, revealTooltipWhenFaceDown, abilities, orbs, effectiveLevel, stampBonus, showLevelBadge, boardLevel, handLevel, handCost, handNotes, abilityLevel, liveCounters, rarity: rarityProp, children }) {
   const card = faceDown ? null : CARDS_BY_NAME[cardName];
   // Rarity der Karteninstanz (Prop vor card.rarity; Test-Schalter ?rarity=… vor beidem). Auf dem Brett und in der Hand nur als Standbild (CardFoil, FoilBrettContext).
   const rar = faceDown ? 'common' : ppRarityOf(card, rarityProp);
@@ -549,7 +549,7 @@ function BoardCard({ cardName, scroll, alsAnhaengsel, faceDown, flipped, label, 
   })();
 
   // Zweite Karte unter dem Tooltip (verwandelte Hulijing: oben die Kreatur, darunter der Held — `tooltipDarunter` = Kartendaten samt Live-Werten).
-  const tooltipTarget = (tooltipTarget0 && tooltipDarunter) ? { ...tooltipTarget0, _darunterKarte: tooltipDarunter, _darunterTitel: tooltipDarunterTitel } : tooltipTarget0;
+  const tooltipTarget = (tooltipTarget0 && tooltipDarunter) ? { ...tooltipTarget0, _darunterKarte: tooltipDarunter, _darunterTitel: tooltipDarunterTitel, ...(tooltipDarunterOben ? { _darunterOben: true } : null) } : tooltipTarget0;
 
   // Rarity-Effekt (Standbild) und Skin-Holo kommen komplett aus `CardFoil` (app-shared).
   return (
@@ -37437,7 +37437,7 @@ function AttachableCreatureCard({ creatureName, attachedHero, mimicCreature, sha
         {...(hovered ? { boardLevel: undefined } : null)}
         {...(hovered && overlayRarity !== undefined ? { rarity: overlayRarity } : null)}
         {...(darunter ? { tooltipDarunter: darunter, tooltipDarunterTitel: 'Also treated as a Hero' } : null)}
-        {...(heldDarunter ? { tooltipDarunter: heldDarunter, tooltipDarunterTitel: 'Attached Hero — its effect is inherited', tooltipCardOverride: tooltipUeberschrieben } : null)} />
+        {...(heldDarunter ? { tooltipDarunter: heldDarunter, tooltipDarunterTitel: 'Attached Hero — its effect is inherited', tooltipDarunterOben: true, tooltipCardOverride: tooltipUeberschrieben } : null)} />
       {!hovered && overlay && (
         <div className="attached-hero-badge"
           title={badgeTitle}

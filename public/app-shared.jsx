@@ -10783,6 +10783,8 @@ function CardTooltipContent({ card, children, imageUrl }) {
   // Kartenbreite im Tooltip = ganzes Vielfaches von 75 Gerätepixeln (abgerundet, passt in die Spalte, mittig): jedes Kartenpixel exakt N x N Pixel statt z. B. 5,5 (`round`, `--pp-k75`, siehe PP_KARTE_PX).
   return (
     <>
+      {/* `_darunterOben` (Dragsparov): die zweite Karte (der angelegte Held) steht OBEN, die Kreatur selbst darunter. */}
+      {card._darunterKarte && card._darunterOben && <TTZweiteKarte card={card._darunterKarte} titel={card._darunterTitel} />}
       {imgUrl && (
         <div style={{ position: 'relative', width: 'round(down, 100%, var(--pp-k75, 75px))', marginInline: 'auto', flexShrink: 0 }}>
           <TooltipCardImage card={card} src={imgUrl} hp={bildHp} stufe={stufe} lv={bildLv} kost={bildKost} rarity={rar} style={{
@@ -10851,7 +10853,7 @@ function CardTooltipContent({ card, children, imageUrl }) {
           {/* Genannte Tokens (Bild + Effekt) ganz unten — in jedem Menue und Modus (Als Vorgabe 20.10.) */}
           <TTTokenSektion card={card} />
           {/* Zweite Karte, die zugleich gilt (verwandelte Hulijing: oben die Kreatur, darunter der Held) */}
-          {card._darunterKarte && <TTZweiteKarte card={card._darunterKarte} titel={card._darunterTitel} />}
+          {card._darunterKarte && !card._darunterOben && <TTZweiteKarte card={card._darunterKarte} titel={card._darunterTitel} />}
         </div>
       </div>
     </>
