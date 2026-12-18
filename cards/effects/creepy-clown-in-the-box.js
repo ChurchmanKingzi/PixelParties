@@ -34,6 +34,7 @@
 //  `creepy_clown`, `creepy_clown_fizzle`.
 // ═══════════════════════════════════════════
 
+const { canShareInto, geteiltZuerst } = require('./_alice-shared');
 const { isAttackSpellOrCreatureSource, isCreatureSource, resolveSourceCreature } = require('./_hooks');
 const { quellStufe } = require('./_quell-stufe');
 const { loadCardEffect } = require('./_loader');
@@ -62,10 +63,13 @@ function freieZonen(engine, pi, name) {
       const zonen = gs.players[physOwner]?.supportZones?.[heroIdx] || [];
       for (let si = 0; si < 3; si++) {
         if ((zonen[si] || []).length === 0) out.push({ heroIdx, slotIdx: si, owner: physOwner, ownerIdx: physOwner, gegner });
+        // ★ Al 18.12.2026 (Alice-Teilung): teilt der GEGNER (Alice, the Transfer Student) seine Zonen, ist die Zone einer gleichnamigen Creature bei ihm
+        // ebenfalls ein Landeplatz — er führt die Kreatur (`wirtFuehrt`), also gilt seine Teilung. Geteilte Zonen vorn (W63a).
+        else if (canShareInto(engine, gegner, heroIdx, si, name, physOwner)) out.push({ heroIdx, slotIdx: si, owner: physOwner, ownerIdx: physOwner, gegner, shared: true });
       }
     }
   }
-  return out;
+  return geteiltZuerst(out);
 }
 
 /** Handplätze mit einer legalen Kreatur der aktuellen Stufe `stufe` (siehe Kopfkommentar). `ausser`: Namen, die diese Auflösung schon verworfen hat (Kosten abgebrochen). */

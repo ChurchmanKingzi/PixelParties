@@ -123,15 +123,12 @@ async function landeNachTausch(engine, pi, data) {
   const gs = engine.gs;
   const ps = gs.players[pi];
   const { heroIdx, heroOwner, occName } = data;
-  let slotIdx = data.slotIdx;
+  // Im Fenster belegt worden: anderer Platz desselben Helden, sonst Abbruch. ★ Al 18.12.2026 (Alice-Teilung): eine Zone mit einem anderen
+  // Suspicious Monster (auch der gehaltene Platz) ist Landeplatz, vor der ersten leeren (W63a); eingetragen wird gestapelt (`zoneEintragen`).
   const fps = gs.players[heroOwner];
-  if (((fps.supportZones?.[heroIdx] || [])[slotIdx] || []).length > 0) {
-    // Im Fenster belegt worden: anderer freier Platz desselben Helden, sonst Abbruch.
-    const frei = [0, 1, 2].find(z => ((fps.supportZones?.[heroIdx] || [])[z] || []).length === 0);
-    if (frei == null) return false;
-    slotIdx = frei;
-  }
-  engine.zoneEinsetzen(fps, heroIdx, slotIdx, CARD_NAME, { ersetzen: true });
+  const slotIdx = require('./_alice-shared').ausweichPlatz(engine, heroOwner, heroIdx, data.slotIdx, CARD_NAME, pi);
+  if (slotIdx < 0) return false;
+  engine.zoneEintragen(heroOwner, heroIdx, slotIdx, CARD_NAME, pi);
   const newInst = engine._trackCard(CARD_NAME, heroOwner, 'support', heroIdx, slotIdx);
   newInst.counters = newInst.counters || {};
   if (heroOwner !== pi) engine.markiereSeitenfremd(newInst, pi);   // wie `safePlaceInSupport(…, { controller: pi })`
