@@ -9,8 +9,8 @@
   "layout": "horizontal",
   "padTop": 2,
   "padLeft": 4,
-  "padRight": 6,
-  "padBottom": 3,
+  "padRight": 7,
+  "padBottom": 4,
   "faceX": 35.5,
   "kern": {
     "x": 7,

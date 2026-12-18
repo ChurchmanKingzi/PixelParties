@@ -16,8 +16,8 @@ Ablauf (48 Frames à 80 ms = 3,8 s; Frame 0 = Original):
   eigene Takte); wechselt eine die Flugrichtung, dreht sie sich um (Schnabel immer vorn).
 * Flügelschlag je eigene Periode: oberhalb und unterhalb der Rumpf-Mittellinie wird die Möwe zur Mitte hin gestaucht und wieder
   gestreckt (Nächster Nachbar, nur ganze Zeilen) — die Flügel schlagen, der Rumpf bleibt.
-* Die beiden Köpfe unten schreien abwechselnd: der Unterschnabel klappt 1 px herunter (dunkler Schlund dazwischen), dabei ruckt der Kopf
-  leicht hoch; sie wippen und rutschen etwas hin und her (unabhängig) und blinzeln zu eigenen Zeiten.
+* Die beiden Möwen unten sitzen auf festem Grund: ihre Unterkante bleibt immer stehen. Sie schreien abwechselnd (der Schnabel öffnet
+  sich nach oben: dunkler Schlund 1 px größer, Kopf und Oberschnabel heben sich) und blinzeln zu eigenen Zeiten.
 """
 import math
 import sys
@@ -33,7 +33,7 @@ spr = L.lade(SLUG)
 sh, sw = spr.shape[:2]
 PL, PR, PT, PB = 7, 7, 5, 4
 H, W = sh + PT + PB, sw + PL + PR
-DUNKEL, AUGE_ZU = (35, 36, 34), (169, 182, 182)
+AUGE_ZU = (169, 182, 182)
 
 # --- Möwen ausschneiden -------------------------------------------------------------------------------------------------
 _m = spr[..., 3] > 0
@@ -111,25 +111,20 @@ BLINZ = {3: (20, 22), 4: (6, 8)}
 
 
 def kopf_frame(k, i, f):
+    """Sitzende Möwe auf festem Grund: die Unterkante bleibt immer stehen (kein Wippen, kein Rutschen). Beim Schreien öffnet sich
+    der Schnabel nach OBEN: die Spaltzeile (y 36, dunkler Schlund zwischen Ober- und Unterschnabel) wird verdoppelt, Kopf und
+    Oberschnabel heben sich 1 px, Unterschnabel und Unterkante bleiben."""
     t, x0, y0 = TEILE[k]
     img = t.copy()
-    schreit = any(a <= i < b for a, b in SCHREI[k])
-    if schreit:                                              # Unterschnabel 1 px runter, Spalt dunkel
-        big = np.zeros((img.shape[0] + 1, img.shape[1], 4), np.uint8)
-        big[:img.shape[0]] = img
-        by = 37 - y0
-        for x in range(img.shape[1]):
-            if img[by, x, 3] and tuple(int(v) for v in img[by, x, :3]) in ((212, 151, 16), (255, 181, 49)):
-                big[by + 1, x] = img[by, x]
-                big[by, x] = (*DUNKEL, 255)
-        img = big
     if BLINZ[k][0] <= i < BLINZ[k][1]:
         for ex in (3, 6):
             img[33 - y0, ex] = (*AUGE_ZU, 255)
-    ph = 2 * math.pi * i / 24 + (0 if k == 3 else 2.4)
-    dx = int(round(1.4 * (math.sin(2 * math.pi * i / 48 + (0.5 if k == 3 else 3.0)) - math.sin(0.5 if k == 3 else 3.0))))
-    dy = int(round(0.8 * (math.sin(ph) - math.sin(0 if k == 3 else 2.4)))) - (1 if schreit else 0)
-    L.einsetzen(f, img, x0 + dx + PL, y0 + dy + PT)
+    if any(a <= i < b for a, b in SCHREI[k]):
+        spalt = 36 - y0
+        img = np.concatenate([img[:spalt + 1], img[spalt:spalt + 1], img[spalt + 1:]], axis=0)
+        L.einsetzen(f, img, x0 + PL, y0 - 1 + PT)
+    else:
+        L.einsetzen(f, img, x0 + PL, y0 + PT)
 
 
 def frame(i):
