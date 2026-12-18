@@ -252,7 +252,7 @@ async function alleZieleTreffen(ctx, cfg) {
   }
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown || !gegner.has(engine.kontrolleurVon(inst)) || inst.zoneSlot < 0) continue;
-    if ((inst.counters?.currentHp ?? 1) <= 0) continue;
+    if ((inst.counters?.currentHp ?? 1) <= 0 || !engine._istKreaturenInstanz(inst)) continue;   // nur echte Kreaturen
     alle.push(`equip-${engine.physicalSide(inst)}-${inst.heroIdx}-${inst.zoneSlot}`);
   }
   const getroffenIds = new Set(getroffen.map(t => t.id));

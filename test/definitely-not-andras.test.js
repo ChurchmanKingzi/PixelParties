@@ -144,7 +144,7 @@ test('Client: Handler und Klang für `play_bullet_storm`', () => {
   const b = lies('public/app-board.jsx');
   assert.ok(/socket\.on\('play_bullet_storm', onBulletStorm\)/.test(b));
   assert.ok(/socket\.off\('play_bullet_storm', onBulletStorm\)/.test(b));
-  assert.ok(/art: 'geschoss'/.test(b));
+  assert.ok(/art: 'kugelschwarz'/.test(b), 'schwarze Gewehrkugeln');
 });
 
 test('Keine Zielwahl für seine Attacks (Einzelwahl und Whirlwind Strike); ein normaler Held bekommt sie weiter', async () => {
@@ -176,4 +176,30 @@ test('Reverse Prism & Co.: das Nach-Ziel-Fenster bekommt einmal die VOLLE Zielli
   await spieleAttack(t);
   assert.ok(gesehen.some(n => n >= 5), `volle Liste (3 Helden + 2 Kreaturen) im Fenster: ${gesehen}`);
   assert.equal(gesehen.filter(n => n >= 5).length, 1, 'genau einmal');
+});
+
+test('Quick Attack (side: any): auch hier kein Zielwähler, getroffen wird nur, was der Gegner kontrolliert', async () => {
+  const t = neu();
+  let gefragt = 0;
+  t.e._getCpuTargetResponse = async (liste) => { gefragt++; return [liste[0].id]; };
+  t.gs.players[0].supportZones[1][0] = ['Archer'];
+  const eigener = t.e._trackCard('Archer', 0, 'support', 1, 0);          // eine EIGENE Kreatur: `side: 'any'` bietet sie an
+  const eigeneHp = t.gs.players[0].heroes.map(h => h.hp);
+  await spieleAttack(t, 'Quick Attack');
+  assert.equal(eigener.counters._damageTakenAmount, undefined, 'eigene Kreatur unberührt');
+  assert.equal(gefragt, 0, 'kein Zielwähler');
+  for (let i = 0; i < 3; i++) assert.ok(t.gegner.heroes[i].hp < 400, `gegnerischer Held ${i} getroffen`);
+  assert.deepEqual(t.gs.players[0].heroes.map(h => h.hp), eigeneHp, 'eigene Helden unberührt');
+});
+
+test('Kugelhagel und Folgetreffer: nur Ziele MIT Trefferpunkten — keine Equips, Anhängsel oder Abilities in Support Zonen', () => {
+  const t = neu();
+  t.gs.players[1].supportZones[2][0] = ['Blade of the Frostbringer'];
+  t.e._trackCard('Blade of the Frostbringer', 1, 'support', 2, 0);
+  t.gs.players[1].supportZones[2][1] = ['Toughness'];
+  t.e._trackCard('Toughness', 1, 'support', 2, 1);
+  const ziele = AR.kugelhagelZiele(t.e, 0);
+  assert.equal(ziele.length, 5, '3 Helden + 2 Kreaturen, die beiden Karten sind keine Ziele');
+  assert.ok(ziele.every(z => z.kind === 'hero' || z.zoneSlot === 0 || z.zoneSlot === 1));
+  assert.ok(!ziele.some(z => z.heroIdx === 2 && z.kind === 'creature'), 'nichts unter Held 2');
 });

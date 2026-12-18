@@ -38630,7 +38630,8 @@ this._deathWatch = (this._deathWatchStack || []).length
    * verlangen, auch gegen ihn greifen — ihre eigene Wahl (z. B. „Your opponent chooses one of those targets") bleibt eine echte Abfrage.
    * Rückgabe `null` = nicht zuständig (normale Zielwahl).
    */
-  async _trefferAlleAuto(playerIdx, validTargets, config) {
+  async _trefferAlleAuto(playerIdx, validTargetsAlle, config) {
+    let validTargets = validTargetsAlle;
     const q = config?._quellObjekt;
     if (!q || typeof q !== 'object' || config._waehlbarProbe || config._sondeListe || config._nurListe) return null;
     if (config.isBuff || config.isHeal || config.isHealing || config.allowOwnSide || config.selfDamage) return null;
@@ -38641,7 +38642,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     const held = Number.isInteger(seite) && Number.isInteger(q.heroIdx) ? this.gs.players?.[seite]?.heroes?.[q.heroIdx] : null;
     if (!held?.name || held.hp <= 0 || !heroScriptOf(held)?.trefferAlle || this._isHeroEffectSilenced(seite, q.heroIdx)) return null;
     const gegner = new Set(this.opponentsOf(q.controller ?? q.owner ?? playerIdx));
-    if (!validTargets.every(t => gegner.has(this.zielSeite(t)))) return null;
+    validTargets = validTargets.filter(t => gegner.has(this.zielSeite(t)));   // `side: 'any'` (Quick Attack): nur die gegnerseitigen Ziele zählen — er trifft nur, was der Gegner kontrolliert
+    if (validTargets.length === 0) return null;
     if (!this.gs._alleZieleLaeuft) require('./_arrows-shared').kugelSchildOeffnen(this);   // Hauptattack: Standardbilder zurückhalten, bis der Kugelhagel beim ersten Treffer läuft
     // Wählbare Ziele (nach allen Schutz-/Taunt-Markierungen) per Trockenlauf des Kerns — ohne zu fragen.
     const probe = { ids: null };
@@ -38667,7 +38669,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const n = Math.min(Math.max(1, config.maxTotal ?? 1), waehlbar.length);
     const gew = this.baueZielAuswahl(waehlbar, config, n);
     if (!Array.isArray(gew) || gew.length === 0) return null;
-    return await this._zielwahlAbschliessen(playerIdx, validTargets, config, gew);
+    return await this._zielwahlAbschliessen(playerIdx, validTargetsAlle, config, gew);
   }
 
   async promptEffectTarget(playerIdx, validTargets, config = {}) {

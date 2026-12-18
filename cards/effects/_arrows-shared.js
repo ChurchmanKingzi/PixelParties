@@ -567,7 +567,7 @@ function kugelhagelZiele(engine, pi) {
   }
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown || !gegner.has(engine.kontrolleurVon(inst))) continue;
-    if (inst.zoneSlot < 0 || (inst.counters?.currentHp ?? 1) <= 0) continue;
+    if (inst.zoneSlot < 0 || (inst.counters?.currentHp ?? 1) <= 0 || !engine._istKreaturenInstanz(inst)) continue;   // nur echte Kreaturen (auch belebte Moana-Ausrüstung), keine Equips/Anhängsel/Abilities
     ziele.push({ kind: 'creature', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
   }
   return ziele;

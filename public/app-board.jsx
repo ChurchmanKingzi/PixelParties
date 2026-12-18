@@ -51173,7 +51173,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // Waffen. Baut auf dem Projektil-Zustand auf: je Waffe ein kurzer
     // Flug (240-320 ms), 40 ms versetzt, mit seitlichem Zittern um die
     // Fluglinie, damit es ein Strahl und keine Perlenkette wird.
-    // ── Definitely not Andras, the Human Weapon (20.12.2026): KUGELHAGEL — überschreibt die Animation seiner Attacks (Muster Pfeilsalve). PIXELART: `ppFx38` (Gewehrkugeln `geschoss`, eine Leinwand, Rasterzelle,
+    // ── Definitely not Andras, the Human Weapon (20.12.2026): KUGELHAGEL — überschreibt die Animation seiner Attacks (Muster Pfeilsalve). PIXELART: `ppFx38` (schwarze Gewehrkugeln `kugelschwarz`, eine Leinwand, Rasterzelle,
     //    Glut-Schweif). Vom Heldenfeld fliegt ein dichter Hagel auf JEDES gegnerische Ziel (Helden und Kreaturen), ~1,1 s lang gestaffelt; der Server wartet 1,5 s, bevor der Schaden fällt (`KUGELHAGEL_MS`). Klang: Salven-
     //    Takt `projectile` (schnell, hoch gestimmt) + dumpfer Einschlag `damage` je Ziel. Ohne `ppFx38` (Animationen aus) entfällt das Bild; der Server zeigt dann die Standardbilder (kein Hagel gewünscht).
     const onBulletStorm = ({ srcOwner, srcHeroIdx, targets, seed }) => {
@@ -51200,7 +51200,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           for (let i = 0; i < KUGELN; i++) {
             const jx = (rnd() - 0.5) * tr.width * 0.7, jy = (rnd() - 0.5) * tr.height * 0.7;
             const t0 = Math.round((i / KUGELN) * (DAUER - 260) + rnd() * 60 + ti * 25);
-            liste.push({ art: 'geschoss', fs: 17 + Math.floor(rnd() * 6), t0, dur: 230 + Math.floor(rnd() * 70),
+            liste.push({ art: 'kugelschwarz', fs: 17 + Math.floor(rnd() * 6), t0, dur: 230 + Math.floor(rnd() * 70),
               sx: sxPx + (rnd() - 0.5) * 18, sy: syPx + (rnd() - 0.5) * 14, tx: txPx + jx, ty: tyPx + jy });
           }
         });
