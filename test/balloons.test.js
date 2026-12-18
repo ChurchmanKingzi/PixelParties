@@ -169,3 +169,119 @@ test('Spielweg: Frost Rune friert den Angreifer — mit Balloons bleibt er unber
   assert.equal(E.mit.goldA, 8);
   assert.deepEqual(E.mit.fragen, ['Frost Rune', 'Balloons']);
 });
+
+// ── Weitere Spieler-Effekte (18.12.2026): Pillage (Mill), Infiltration (Deck-Zugriff), Terror (Zugende) — und die CPU bekommt ein eigenes Fenster ──
+function cpuOpfer(opts) {
+  const t = neu(opts);
+  delete t.e.promptGeneric;          // die ECHTE Abfrage: für Spieler 1 antwortet das CPU-Gehirn
+  t.e._cpuPlayerIdx = 1;
+  t.e.isPuzzle = false;
+  return t;
+}
+
+test('Pillage (Ability des Gegners mahlt das Deck): Balloons schützt den Spieler — nichts wird gemahlen', async () => {
+  const t = neu({ gold: 9 });
+  t.gs.players[1].mainDeck = ['A', 'B', 'C', 'D'];
+  wirkt(t, 'Pillage');
+  const r = await t.e.actionMillCards(1, 3, { source: 'Pillage' });
+  assert.deepEqual(r, []);
+  assert.deepEqual(t.gs.players[1].mainDeck, ['A', 'B', 'C', 'D']);
+  assert.ok(t.gs.players[1].discardPile.includes(CARD));
+  const ohne = neu({ ballons: false });
+  ohne.gs.players[1].mainDeck = ['A', 'B', 'C', 'D'];
+  wirkt(ohne, 'Pillage');
+  const r2 = await ohne.e.actionMillCards(1, 3, { source: 'Pillage' });
+  assert.equal(r2.length, 3);
+});
+
+test('Mill durch einen Spell oder eigenen Effekt: kein Angebot', async () => {
+  const t = neu({ gold: 9 });
+  t.gs.players[1].mainDeck = ['A', 'B', 'C'];
+  t.e._currentEffectSource = { cardName: 'Fireball', owner: 0, cardType: 'Spell' };
+  assert.equal((await t.e.actionMillCards(1, 2, { source: 'Fireball' })).length, 2);
+  const t2 = neu({ gold: 9 });
+  t2.gs.players[1].mainDeck = ['A', 'B', 'C'];
+  wirkt(t2, 'Pillage', 1);   // eigene Pillage des Balloons-Spielers
+  assert.equal((await t2.e.actionMillCards(1, 2, { source: 'Pillage', selfInflicted: true })).length, 2);
+  assert.deepEqual(t2.gs.players[1].hand, [CARD]);
+});
+
+test('Infiltration (Deck-Zugriff über den gemeinsamen Baustein): Balloons schützt, die Karte bleibt im Deck', async () => {
+  const OD = require('../cards/effects/_opponent-deck-shared');
+  const fn = OD.takeTopFromOpponentDeck || OD.nimmObersteKarte || Object.values(OD).find(f => typeof f === 'function');
+  assert.ok(fn);
+  const t = neu({ gold: 9 });
+  t.gs.players[1].mainDeck = ['Fireball', 'Heal'];
+  wirkt(t, 'Infiltration');
+  const r = await fn(t.e, 0, { source: 'Infiltration' });
+  assert.equal(r ?? null, null);
+  assert.deepEqual(t.gs.players[1].mainDeck, ['Fireball', 'Heal']);
+  assert.deepEqual(t.gs.players[0].hand, ['X', 'Y']);
+});
+
+test('Terror der Gegnerseite: bei Schwelle öffnet sich das Fenster — mit Balloons wird das Zugende NICHT erzwungen (bis Zugende immun); ohne Balloons wie bisher sofort', async () => {
+  const mk = (ballons) => {
+    const t = neu({ ballons, gold: 9 });
+    t.gs.activePlayer = 1;
+    t.gs.players[0].abilityZones[0][0] = ['Terror'];   // Terror des Gegners (Spieler 0) — Schwelle 7
+    t.e._getHeroScript = undefined;
+    return t;
+  };
+  const ohne = mk(false);
+  for (let i = 0; i < 7; i++) ohne.e._trackTerrorResolvedEffect(1, 'Karte' + i);
+  assert.equal(ohne.gs._terrorForceEndTurn, 1, 'ohne Balloons sofort');
+  const mit = mk(true);
+  for (let i = 0; i < 7; i++) mit.e._trackTerrorResolvedEffect(1, 'Karte' + i);
+  assert.equal(mit.gs._terrorForceEndTurn ?? null, null, 'Marke erst nach dem Fenster');
+  await mit.e._runPostChainActions();
+  assert.equal(mit.gs._terrorForceEndTurn ?? null, null, 'Balloons: kein Zwangsende');
+  assert.ok(mit.gs.players[1].discardPile.includes(CARD));
+  assert.equal(mit.gs._terrorImmun.pi, 1);
+  mit.e._trackTerrorResolvedEffect(1, 'Karte8');
+  await mit.e._runPostChainActions();
+  assert.equal(mit.gs._terrorForceEndTurn ?? null, null, 'bis Zugende immun');
+});
+
+test('Terror der EIGENEN Seite: kein Angebot, Zwangsende wie bisher', async () => {
+  const t = neu({ gold: 9 });
+  t.gs.activePlayer = 1;
+  t.gs.players[1].abilityZones[0][0] = ['Terror'];
+  for (let i = 0; i < 7; i++) t.e._trackTerrorResolvedEffect(1, 'Karte' + i);
+  assert.equal(t.gs._terrorForceEndTurn, 1);
+  assert.deepEqual(t.gs.players[1].hand, [CARD]);
+});
+
+test('CPU bekommt ein eigenes Fenster: der Gold-Diebstahl wird von einer CPU mit Balloons abgewehrt', async () => {
+  const t = cpuOpfer({ gold: 9 });
+  wirkt(t, 'Thieving');
+  const r = await t.e.actionStealGold(0, 4, { sourceName: 'Thieving' });
+  assert.equal(r.stolen, 0, 'CPU hat Balloons eingesetzt');
+  assert.ok(t.gs.players[1].discardPile.includes(CARD));
+});
+
+test('CPU bekommt ein eigenes Fenster in den „Affected"-Fenstern (Held): Status durch eine Ability des Gegners wird abgewehrt', async () => {
+  const t = cpuOpfer({ gold: 9 });
+  wirkt(t, 'Occultism');
+  await t.e.addHeroStatus(1, 0, 'frozen', { source: { name: 'Occultism', owner: 0 } });
+  assert.equal(!!t.gs.players[1].heroes[0].statuses?.frozen, false);
+  assert.ok(t.gs.players[1].discardPile.includes(CARD));
+});
+
+test('CPU: Spell-Quelle bleibt ohne Fenster (Balloons bleibt in der Hand)', async () => {
+  const t = cpuOpfer({ gold: 9 });
+  t.e._currentEffectSource = { cardName: 'Fireball', owner: 0, cardType: 'Spell' };
+  await t.e.addHeroStatus(1, 0, 'frozen', { source: { name: 'Fireball', owner: 0 } });
+  assert.ok(t.gs.players[1].heroes[0].statuses?.frozen);
+  assert.deepEqual(t.gs.players[1].hand, [CARD]);
+});
+
+test('CPU wählt bei mehreren eigenen getroffenen Zielen selbst (kein Hängen) — und schützt genau EINES', async () => {
+  const t = cpuOpfer({ gold: 9 });
+  t.gs.players[1].supportZones[0][0] = ['Spearman'];
+  const inst = t.e._trackCard('Spearman', 1, 'support'); inst.heroIdx = 0; inst.zoneSlot = 0;
+  const ziele = [{ id: 'hero-1-0', type: 'hero', owner: 1, heroIdx: 0 }, { id: 'equip-1-0-0', type: 'equip', owner: 1, heroIdx: 0, slotIdx: 0, cardName: 'Spearman', cardInstance: inst }];
+  const src = { name: 'Occultism', owner: 0, controller: 0 };
+  await Promise.race([B.postTargetResolve(t.e, 1, ziele, src, {}), new Promise((_, rej) => setTimeout(() => rej(new Error('CPU-Zielwahl hängt')), 3000))]);
+  const geschuetzt = (t.e.hasEffectImmunity(1, 0, src) ? 1 : 0) + (t.e.creatureHasEffectImmunity(inst) ? 1 : 0);
+  assert.equal(geschuetzt, 1);
+});

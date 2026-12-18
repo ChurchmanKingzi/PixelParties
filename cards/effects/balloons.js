@@ -118,6 +118,12 @@ module.exports = {
   },
 
   cpuMeta: { reactionHeuristic: () => true },
+  // CPU (18.12.2026): die CPU hat ein EIGENES Fenster — sie spielt Balloons, sobald die Engine es ihr anbietet (Ziele: Post-Target-/„Affected"-Fenster, Spieler: `onSpielerBetroffenSA`).
+  // Angeboten wird es nur, wenn eine gegnerische Surprise/Ability sie oder ein eigenes Ziel träfe und die Kosten bezahlbar sind; die Zielwahl (mehrere Ziele) trifft das CPU-Gehirn.
+  cpuResponse(engine, kind, p) {
+    if (kind === 'generic' && p?.type === 'confirm' && p?.title === CARD_NAME) return true;
+    return undefined;
+  },
 
   _test: { quelleIstGegnerSA },
 };

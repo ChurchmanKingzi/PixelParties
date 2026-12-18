@@ -19100,6 +19100,11 @@ this._deathWatch = (this._deathWatchStack || []).length
       this.log('mill_blocked', { player: ps.username, reason: 'shielded' });
       return [];
     }
+    // Balloons: eine gegnerische Surprise/Ability (Pillage …), die das Deck des Spielers mahlt, trifft den SPIELER — er kann gegen sie geschützt sein.
+    if (!opts.selfInflicted && await this.spielerBetroffenFenster(playerIdx)) {
+      this.log('mill_blocked', { player: ps.username, reason: 'player_unaffected' });
+      return [];
+    }
 
     const toMill     = Math.min(count, ps.mainDeck.length);
     const milledCards = [];
@@ -26862,7 +26867,6 @@ this._deathWatch = (this._deathWatchStack || []).length
         const script = loadCardEffect(inst.name);
         if (!script?.isPostTargetBoardReaction) continue;
         if (opts.affect && !script.affectFenster) continue;   // „Affected"-Fenster: nur Karten, deren Text auf „would be affected" lautet
-        if (opts.nurSA && !script.surpriseAbilityReaktion) continue;   // Surprise-/Ability-Quelle ohne Attack/Spell-Rahmen: nur Karten, die ausdrücklich darauf antworten (Balloons)
         if (typeof inst.isActiveIn === 'function' && !inst.isActiveIn()) continue;
         if (inst.zone === 'support' && this.isCreatureEffectSuppressed(inst)) continue;
         let ok = false;
@@ -39619,12 +39623,16 @@ this._deathWatch = (this._deathWatchStack || []).length
    * ausloeste (7/6/5, Kartentext).
    * @returns {{ threshold: number, sourceName: string|null }} `Infinity`, wenn keine Karte zaehlt
    */
-  terrorSchwelle() {
+  terrorSchwelle(fuerSpieler = null) {
     let threshold = Infinity;
     let sourceName = null;
+    let quellSeite = null;
+    // Balloons: hat `fuerSpieler` in diesem Zug Balloons gegen Terror der GEGNERSEITE gespielt, zählt deren Terror für ihn bis zum Zugende nicht mehr (`gs._terrorImmun`).
+    const immun = fuerSpieler != null && this.gs._terrorImmun && this.gs._terrorImmun.pi === fuerSpieler && this.gs._terrorImmun.turn === this.gs.turn;
     for (let pi = 0; pi < this.playerCount(); pi++) {
       const ps = this.gs.players[pi];
       if (!ps) continue;
+      if (immun && pi !== fuerSpieler) continue;
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
         const hero = ps.heroes[hi];
         if (!hero?.name || hero.hp <= 0) continue;
@@ -39648,11 +39656,12 @@ this._deathWatch = (this._deathWatchStack || []).length
           if (t < threshold) {
             threshold = t;
             sourceName = name;
+            quellSeite = pi;
           }
         }
       }
     }
-    return { threshold, sourceName };
+    return { threshold, sourceName, quellSeite };
   }
 
   /**
@@ -39673,7 +39682,33 @@ this._deathWatch = (this._deathWatchStack || []).length
     const count = (this.gs._terrorTracking?.[playerIdx] || []).length;
     if (count === 0) return;
 
-    const { threshold, sourceName } = this.terrorSchwelle();
+    const { threshold, sourceName, quellSeite } = this.terrorSchwelle(playerIdx);
+
+    // ★ 18.12.2026 (Balloons: „… yourself would be affected by an opponent's … Ability"): stammt die auslösende Terror-Karte von der GEGNERSEITE des betroffenen Spielers und hält er eine Schutzkarte,
+    // wird die Marke erst nach dem Fenster gesetzt (async, Nach-Ketten-Aktion); ohne Schutzkarte läuft alles wie bisher.
+    if (sourceName && count >= threshold && this.gs._terrorForceEndTurn == null && quellSeite != null && quellSeite !== playerIdx
+        && !this._inMctsSim && !this._fastMode && this._spielerSchutzHoerer(playerIdx)) {
+      if (!this._terrorFensterFn || !(this._postChainActions || []).includes(this._terrorFensterFn)) {
+        this._terrorFensterFn = async () => {
+          this._terrorFensterFn = null;
+          const { threshold: t2, sourceName: s2, quellSeite: q2 } = this.terrorSchwelle(playerIdx);
+          if (!s2 || (this.gs._terrorTracking?.[playerIdx] || []).length < t2 || this.gs._terrorForceEndTurn != null || this.gs.activePlayer !== playerIdx) return;
+          if (q2 != null && q2 !== playerIdx) {
+            const immun = await this.spielerBetroffenFenster(playerIdx, { quelle: { name: s2, owner: q2, art: 'Ability', key: {} } });
+            if (immun) {
+              this.gs._terrorImmun = { pi: playerIdx, turn: this.gs.turn };
+              this.log('terror_blocked', { player: this.gs.players[playerIdx]?.username, reason: 'player_unaffected' });
+              this._checkTerrorThreshold(playerIdx);   // die EIGENE Terror-Schwelle (falls vorhanden) gilt weiter
+              return;
+            }
+          }
+          this._terrorMarkeSetzen(playerIdx, s2, t2);
+          this.sync();
+        };
+        this.queuePostChainAction(this._terrorFensterFn);
+      }
+      return;
+    }
 
     // `== null` statt Wahrheitsprüfung: Spielerindex 0 ist FALSY. Mit
     // `!this.gs._terrorForceEndTurn` blieb der Riegel für Spieler 0
@@ -39692,22 +39727,27 @@ this._deathWatch = (this._deathWatchStack || []).length
         });
         return;
       }
-      this.gs._terrorForceEndTurn = playerIdx;
-      // Quelle mitfuehren, damit der Verbraucher in server.js den
-      // Zug-Ende-Riegel mit denselben Angaben pruefen kann wie hier.
-      this.gs._terrorForceEndSource = { name: sourceName, owner: playerIdx };
-      // Großer Auftritt: die Karte einmal mittig einblenden, über zwei
-      // Sekunden wachsen und ausblenden lassen. Rein visuell — der
-      // Client rendert `play_card_showcase` und braucht keinen Zustand.
-      this._broadcastEvent('play_card_showcase', {
-        cardName: 'Terror', owner: playerIdx, durationMs: 2000,
-      });
-      this.log('terror_triggered', {
-        player: this.gs.players[playerIdx]?.username,
-        count,
-        threshold,
-      });
+      this._terrorMarkeSetzen(playerIdx, sourceName, threshold);
     }
+  }
+
+  /** Setzt die Zwangsende-Marke (Terror) samt Auftritt und Protokoll. */
+  _terrorMarkeSetzen(playerIdx, sourceName, threshold) {
+    this.gs._terrorForceEndTurn = playerIdx;
+    // Quelle mitfuehren, damit der Verbraucher in server.js den
+    // Zug-Ende-Riegel mit denselben Angaben pruefen kann wie hier.
+    this.gs._terrorForceEndSource = { name: sourceName, owner: playerIdx };
+    // Großer Auftritt: die Karte einmal mittig einblenden, über zwei
+    // Sekunden wachsen und ausblenden lassen. Rein visuell — der
+    // Client rendert `play_card_showcase` und braucht keinen Zustand.
+    this._broadcastEvent('play_card_showcase', {
+      cardName: 'Terror', owner: playerIdx, durationMs: 2000,
+    });
+    this.log('terror_triggered', {
+      player: this.gs.players[playerIdx]?.username,
+      count: (this.gs._terrorTracking?.[playerIdx] || []).length,
+      threshold,
+    });
   }
 
   /**
@@ -48965,11 +49005,12 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Es gibt dabei KEINE Wahl zwischen Ziel und Spieler: betrifft der Effekt den Spieler, schützt die Karte den Spieler.
    * @returns {Promise<boolean>} true = der Effekt wirkt NICHT auf den Spieler
    */
-  async spielerBetroffenFenster(pi) {
+  async spielerBetroffenFenster(pi, o = {}) {
     if (this._inMctsSim || this._fastMode) return false;
-    const q = this._saQuelle();
+    const q = o.quelle || this._saQuelle();   // `o.quelle` { name, owner, art, key }: ausdrückliche Quelle für Wirkungen außerhalb einer Aktivierung (Terror: Zählschwelle)
     if (!q || q.owner === pi || !this.opponentsOf(pi).includes(q.owner)) return false;
     const liste = this.gs._spielerImmun || (this.gs._spielerImmun = []);
+    if (!this._spielerSchutzHoerer(pi) && !liste.some(e => e.pi === pi && e.name === q.name && e.owner === q.owner)) return false;   // billige Vorprüfung: hält `pi` überhaupt eine Schutzkarte?
     const immun = () => liste.some(e => e.pi === pi && e.name === q.name && e.owner === q.owner);
     if (immun()) return true;
     if (!this._affectOffen) this._affectOffen = new WeakMap();
@@ -48988,6 +49029,13 @@ this._deathWatch = (this._deathWatchStack || []).length
       this.log('player_effect_blocked', { player: this.gs.players[pi]?.username, source: q.name });
     }
     return immun();
+  }
+
+  /** Hält `pi` (Hand oder nutzbarer Vorrat) eine Reaktion, die vor Surprise-/Ability-Effekten schützt (Skript-Flag `surpriseAbilityReaktion`: Balloons)? */
+  _spielerSchutzHoerer(pi) {
+    const ps = this.gs.players[pi];
+    if (!ps) return false;
+    return this._rxKandidaten(ps).some(({ cardName }) => loadCardEffect(cardName)?.surpriseAbilityReaktion);
   }
 
   /** Auflösungs-Objekt einer Surprise-/Ability-Quelle (stabil je Auflösung: `_affectGesehen` hängt daran) oder null. `sa: true` — nur Reaktionen mit `surpriseAbilityReaktion` kommen in dessen „Affected"-Fenstern dran. */
@@ -49172,7 +49220,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Turn-1 lockout: the first-turn-protected player cannot activate any
       // hand cards during the opening turn (no interaction allowed).
       if (this.gs.firstTurnProtectedPlayer === pi) continue;
-      if (opts.affect && this.isCpuPlayer(pi)) continue;   // „Affected"-Fenster: kein neuer Prompt für die CPU
+      if (opts.affect && !opts.nurSA && this.isCpuPlayer(pi)) continue;   // „Affected"-Fenster: kein neuer Prompt für die CPU — ausgenommen das SA-Fenster (Balloons: das CPU-Brain entscheidet, `cpuResponse`)
 
       // Dark Ocean gilt AUCH hier: dieses Fenster ist ein VIERTER Weg
       // zu einer Reaktion (`isPostTargetReaction`, feuert nach der
@@ -49190,6 +49238,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // gesetzt von `_hero-duel-shared`) bietet keine Reaktion an, die auf das WÄHLEN reagiert (`reagiertAufWahl`: Invisibility Cloak, Dream World Switcheroo …); „hit“/„damage“ bleiben.
         if (script.reagiertAufWahl && this._schlagOhneZielwahl) continue;
         if (opts.affect && !script.affectFenster) continue;   // „Affected"-Fenster: nur Karten, deren Text auf „would be affected" lautet
+        if (opts.nurSA && !script.surpriseAbilityReaktion) continue;   // Surprise-/Ability-Quelle ohne Attack/Spell-Rahmen: nur Karten, die ausdrücklich darauf antworten (Balloons)
         if (opts.nurTreffer && this._waehltZielKarte(cardName)) continue;   // „Treffer ohne Wahl" (Overheat-Träger): nur „hit/affect/damage"-Reaktionen, keine „is chosen"-Reaktionen
         // ★ Spielgestalter-Entscheidung 16.11.2026: „Nutzlose" Aktivierungen sind erlaubt — bei „cannot be negated" (`config.cannotBeNegated` der Zielwahl: Exorcism mit Decay Magic 2) werden auch
         // ganz negierende Reaktionen angeboten (Hinweis in der Frage, CPU waehlt sie nicht); ihre Negation wird unten verworfen (die Karte ist bezahlt, der Effekt laeuft).
@@ -49535,6 +49584,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             const script = rxInst ? loadCardEffect(rxInst.counters?._effectOverride || cardName) : this.supportCardScript(seite, hi, cardName);
             if (!script?.isEquippedPostTargetReaction) continue;
             if (opts.affect && !script.affectFenster) continue;   // „Affected"-Fenster: nur Karten, deren Text auf „would be affected" lautet
+            if (opts.nurSA && !script.surpriseAbilityReaktion) continue;   // Surprise-/Ability-Quelle ohne Attack/Spell-Rahmen: nur Karten, die ausdrücklich darauf antworten (Balloons)
             if (opts.nurTreffer && this._waehltZielKarte(rxInst?.counters?._ftCopyOf || cardName)) continue;   // „Treffer ohne Wahl": keine „is chosen"-Reaktion (Cool Tech Jetpack, Winged Skeleton)
             // Als Ruling (Al 26.10., Winged Skeleton): aus der allgemeinen Zielwahl (`ausZielwahl`) sehen auch ausgerüstete/Brett-Reaktionen die gewählten KREATUREN nur mit
             // `postTargetKreaturWahl: true` (wie die Handreaktionen oben); alle übrigen sehen weiter nur Helden.

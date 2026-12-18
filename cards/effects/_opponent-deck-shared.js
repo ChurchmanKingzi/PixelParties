@@ -66,6 +66,8 @@ async function takeTopFromOpponentDeck(engine, pi, opts = {}) {
   // v1396 (Als Ruling 25.9.): keine Suche, nicht „from your deck" — aber
   // „add to hand": unter einer Hand-Sperre geht es nicht.
   if (engine.handZugangGesperrt(pi)) return null;
+  // Balloons: eine gegnerische Surprise/Ability (Infiltration …), die in das Deck des Spielers greift, trifft den SPIELER — er kann gegen sie geschützt sein.
+  if (await engine.spielerBetroffenFenster(oi)) return null;
 
   const cardName = ops.mainDeck[0];
 
