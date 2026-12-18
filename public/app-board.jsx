@@ -65904,7 +65904,14 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         <DraggablePanel className="first-choice-panel animate-in" style={{ borderColor: 'var(--danger)' }}>
           <div className="orbit-font" style={{ fontSize: 13, color: 'var(--danger)', marginBottom: 4 }}>{ep.title || 'Discard'}</div>
           <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 10 }}>{ep.description}</div>
-          <div style={{ fontSize: 11, color: 'var(--danger)', opacity: .8 }}>{ep.instruction || 'Click a card in your hand to discard it.'}</div>
+          <div style={{ fontSize: 11, color: 'var(--danger)', opacity: .8, ...(ep.cancellable ? { marginBottom: 12 } : {}) }}>{ep.instruction || 'Click a card in your hand to discard it.'}</div>
+          {/* ★ Al 18.12.2026 (Elusive Hind: „Der optionale Discard-Effekt scheint keine Cancel-Option zu haben"): freiwillige Abwurf-Kosten über
+              `actionPromptForceDiscard` (`cancellable: true`, bei `cancelOnlyFirst` nur die erste Karte) liessen sich bisher nur per Esc ablehnen —
+              ohne Knopf, und auf dem Handy gar nicht. Abbruch = „nicht bezahlen". */}
+          {ep.cancellable && (
+            <button className="btn" style={{ padding: '6px 16px', fontSize: 11, borderColor: 'var(--danger)', color: 'var(--danger)' }}
+              onClick={() => respondToPrompt({ cancelled: true })}>{ep.cancelLabel || ppCancelEsc()}</button>
+          )}
         </DraggablePanel>
       )}
 
