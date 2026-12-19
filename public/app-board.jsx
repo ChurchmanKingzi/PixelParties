@@ -7427,6 +7427,9 @@ function PpZaehlerKreatur({ cc, cKey, name }) {
   if (cc.changeCounter > 0) neu('changeCounter', 'stern', cc.changeCounter, `Change Counters: ${cc.changeCounter}. Cosmic Depths counters used by Analyzer, Gatherer, Argos and friends.`);
   if (cc.balance > 0) neu('balance', 'waage', cc.balance, `Balance Counters: ${cc.balance}. Charm of Balance lets you draw this many cards once per turn.`);
   if (cc.applause > 0) neu('applause', 'applaus', cc.applause, `Applause Counters: ${cc.applause}.`);
+  if (cc.bloomCounter > 0) neu('bloomCounter', 'bluete', cc.bloomCounter, name === 'Heirloom Flower Peony'
+    ? `Bloom Counters: ${cc.bloomCounter}. At 4 the Peony wilts: both players discard down to 4 cards and gain 4 Gold per discarded card. Whenever a player gains Gold through an effect (up to twice per turn), they draw ${cc.bloomCounter} card${cc.bloomCounter === 1 ? '' : 's'}.`
+    : `Bloom Counters: ${cc.bloomCounter}. Thorns: whenever one of your Heroes is hit by an opponent's Attack, Spell or Creature effect, the attacker takes ${cc.bloomCounter * 40} damage. At 4 both players fully heal one Hero and the Rose wilts.`);
   if (cc.luck > 0) neu('luck', 'klee', cc.luck, 'Luck Counter (Lucky Puppet Laki): when this target is chosen by an opponent\'s card or effect, Laki may remove all Luck Counters to redirect it.');
   if (cc.preserve > 0) neu('preserve', 'schloss', cc.preserve, 'Preserve Counter (Preserving Puppet Vinny): when an opponent\'s card or effect would affect this Creature, Vinny may remove all Preserve Counters to negate its effects on the preserved Creatures.');
   // `anzahl`: die Plaketten teilen sich die Kartenbreite (nebeneinander statt nach oben unter die Figur)
@@ -58875,6 +58878,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         : <span className="log-info">🧪 {cName(entry.card)} triggered for {pName(p.name, p.color)}, but the Potion Deck draw was prevented.</span>; }
       // Bonded Companions (Attachment-Spells, `_bonded-companions-shared.js`): Anlegen samt HP-Kosten und die Auslöser der vier Karten.
       if (t === 'bonded_companion_attached') { const p = playerByName(entry.player); return <span className="log-status">{pName(p.name, p.color)} bonded {cName(entry.card)} to {entry.hero || 'a Hero'}{entry.cost > 0 ? <> — it permanently loses {entry.cost} current and max HP</> : null}.</span>; }
+      if (t === 'heirloom_counter') { return <span className="log-status">{cName(entry.card)}{entry.hero ? <> ({entry.hero})</> : null}: Bloom Counter placed ({entry.counters}).</span>; }
+      if (t === 'heirloom_rose_thorns') { const p = playerByName(entry.player); return <span className="log-damage">{cName('Heirloom Flower Rose')} of {pName(p.name, p.color)}: thorns deal {entry.damage} damage ({entry.counters} Bloom Counters).</span>; }
+      if (t === 'heirloom_rose_finish') { const p = playerByName(entry.player); return <span className="log-status">{cName('Heirloom Flower Rose')} of {pName(p.name, p.color)} blooms fully and is sent to the discard pile.</span>; }
+      if (t === 'heirloom_peony_finish') { const p = playerByName(entry.player); return <span className="log-status">{cName('Heirloom Flower Peony')} of {pName(p.name, p.color)} is spent and sent to the discard pile.</span>; }
+      if (t === 'heirloom_peony_draw') { const p = playerByName(entry.player); return <span className="log-status">{pName(p.name, p.color)} draws {entry.cards} card{entry.cards === 1 ? '' : 's'} from {cName('Heirloom Flower Peony')}.</span>; }
       if (t === 'bonded_companion_cost_blocked') { return <span className="log-info">{cName(entry.card)}: the HP cost could not be paid{entry.hero ? <> by {entry.hero}</> : null}.</span>; }
       if (t === 'bonded_companion_trigger') { const p = playerByName(entry.player); return <span className="log-status">{cName(entry.card)} triggered for {pName(p.name, p.color)}: {entry.effect}.</span>; }
       if (t === 'status_add') {

@@ -25865,5 +25865,41 @@
     "spellSchool2": "",
     "startingAbility1": "",
     "startingAbility2": ""
+  },
+  {
+    "name": "Heirloom Flower Rose",
+    "cardType": "Artifact",
+    "subtype": "Equipment",
+    "level": null,
+    "hp": null,
+    "atk": null,
+    "cost": 8,
+    "effect": "Whenever a Hero you control takes any damage while this card is equipped to a Hero, place 1 Bloom Counter onto this card. If there are ever 4 or more Bloom Counters on this card, both players choose one of their Heroes with HP less than their max HP, if possible, and heal their HP fully, then this card is sent to the discard pile. This effect can only gain a counter once per turn per Hero hit. Whenever any Hero you control is hit by an opponent's Attack, Spell, or Creature effect, deal damage equal to 40 times the number of Bloom Counters on this card to the attacker.",
+    "archetype": "Heirloom Flowers",
+    "setID": "PP MBS1",
+    "banned": "",
+    "skilltestLegal": false,
+    "spellSchool1": "",
+    "spellSchool2": "",
+    "startingAbility1": "",
+    "startingAbility2": ""
+  },
+  {
+    "name": "Heirloom Flower Peony",
+    "cardType": "Artifact",
+    "subtype": "Equipment",
+    "level": null,
+    "hp": null,
+    "atk": null,
+    "cost": 12,
+    "effect": "Up to 2 times per turn, when a player gains Gold through an effect while this card is equipped to a Hero, place 1 Bloom Counter onto this card. If there are ever 4 or more Bloom Counters on this card, both players have to discard until they have 4 cards left in their hand, then gain Gold equal to 4 times the number of cards discarded, then this card is sent to the discard pile. Up to two times per turn, when either player gains Gold through an effect, that player then draws as many cards as there are Bloom Counters on this card.",
+    "archetype": "Heirloom Flowers",
+    "setID": "PP MBS1",
+    "banned": "",
+    "skilltestLegal": false,
+    "spellSchool1": "",
+    "spellSchool2": "",
+    "startingAbility1": "",
+    "startingAbility2": ""
   }
 ]

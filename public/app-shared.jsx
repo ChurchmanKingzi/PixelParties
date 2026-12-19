@@ -4504,6 +4504,27 @@ const ZONE_ANIM_SFX = {
     { name: 'placement', opts: { rate: 0.7, volume: 0.6, delay: 320, category: null, dedupe: 400 } },
     { name: 'negate', opts: { rate: 1.0, volume: 0.8, delay: 700, category: null, dedupe: 400 } },
   ],
+  // Heirloom Flower Rose, Dornen: die Dornen brechen aus dem Boden (`slash` scharf ~60 ms, Rascheln `draw` ~0), Treffer bei ~520 ms (`heavy_impact` + `slash` tief).
+  heirloom_thorns: [
+    { name: 'draw', opts: { rate: 0.8, volume: 0.45, category: null, dedupe: 300 } },
+    { name: 'slash', opts: { rate: 1.8, volume: 0.4, delay: 60, category: null, dedupe: 300 } },
+    { name: 'heavy_impact', opts: { rate: 1.1, volume: 0.55, delay: 520, category: null, dedupe: 300 } },
+    { name: 'slash', opts: { rate: 0.9, volume: 0.4, delay: 520, category: null, dedupe: 300 } },
+  ],
+  // Heirloom Flower Rose, Vollheilung: sanftes Blätterrauschen (`elem_wind` ~0), helles Funkeln beim Heilen (`pull_sparkle` ~650 ms, `elem_holy` leise).
+  heirloom_petals: [
+    { name: 'elem_wind', opts: { rate: 1.3, volume: 0.35, category: null, dedupe: 300 } },
+    { name: 'pull_sparkle', opts: { rate: 1.1, volume: 0.5, delay: 650, category: null, dedupe: 300 } },
+    { name: 'elem_holy', opts: { rate: 1.3, volume: 0.35, delay: 700, category: null, dedupe: 300 } },
+  ],
+  // Heirloom Flower Peony, Goldregen: Münzklingeln (`gold_gain` ~0, dann prasselnde `ping`s in Staffeln).
+  heirloom_goldrain: [
+    { name: 'gold_gain', opts: { rate: 1.0, volume: 0.5, category: null, dedupe: 300 } },
+    { name: 'ping', opts: { rate: 1.9, volume: 0.25, delay: 250, category: null, dedupe: 300 } },
+    { name: 'ping', opts: { rate: 2.2, volume: 0.22, delay: 480, category: null, dedupe: 300 } },
+    { name: 'ping', opts: { rate: 1.7, volume: 0.22, delay: 720, category: null, dedupe: 300 } },
+    { name: 'ping', opts: { rate: 2.4, volume: 0.2, delay: 960, category: null, dedupe: 300 } },
+  ],
   // Divine Gift of Nature: Ranken wachsen (leises Rascheln `draw` ~0 ms, Wind in den Blättern `elem_wind` ~80 ms), die Blüten öffnen sich bei ~620 ms (`ping` hell + `placement` weich), Auflösen mit hohem Blätterrauschen (~950 ms).
   nature_bloom: [
     { name: 'draw', opts: { rate: 0.9, volume: 0.5, category: null, dedupe: 300 } },
