@@ -155,3 +155,21 @@ test('Puzzle-CPU über den echten Standard-Responder: setzt Batling ein; lehnt a
   assert.equal(aufBrett(r.t).length, 0, 'CPU lehnt ab'); assert.equal(r.hp, 20, 'nur der normale Schaden');
   assert.ok(r.t.ich.hand.includes(CARD), 'Karte bleibt auf der Hand');
 });
+
+test('„Cannot be increased" (Doomsday Bomb & Co.): Batling wird nicht angeboten, der Schaden bleibt unerhöht; andere Treffer unverändert', async () => {
+  let t = neu();
+  const hp0 = t.ich.heroes[0].hp;
+  await t.e.actionDealDamage(feuer, t.ich.heroes[0], 50, 'destruction_spell', { cannotBeIncreased: true });
+  assert.equal(t.prompts.length, 0, 'keine Frage'); assert.equal(aufBrett(t).length, 0); assert.ok(t.ich.hand.includes(CARD));
+  assert.equal(hp0 - t.ich.heroes[0].hp, 50);
+  // dasselbe über den Flächenweg wie die Doomsday Bomb (dealDamageToTargets mit trefferOpts)
+  t = neu();
+  await t.e.dealDamageToTargets({ name: 'Future Tech Doomsday Bomb', owner: 1, heroIdx: 0 }, [{ type: 'hero', owner: 0, heroIdx: 0 }],
+    { damage: 50, damageType: 'artifact', sourceName: 'Future Tech Doomsday Bomb', istFlaeche: true, hitDelay: 0, trefferOpts: { cannotBeIncreased: true } });
+  assert.equal(t.prompts.length, 0, 'auch über dealDamageToTargets keine Frage'); assert.equal(aufBrett(t).length, 0);
+  assert.equal(t.ich.heroes[0].hp, 350);
+  // ohne die Klammer wie bisher
+  t = neu();
+  await t.e.actionDealDamage(feuer, t.ich.heroes[0], 50, 'destruction_spell');
+  assert.equal(aufBrett(t).length, 1);
+});

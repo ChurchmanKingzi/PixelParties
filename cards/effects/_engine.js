@@ -10810,6 +10810,11 @@ class GameEngine {
       hookCtx.amount = _kettenBetrag; hookCtx.cannotBeIncreased = true; hookCtx._noIncreaseFrom = _kettenBetrag; hookCtx._kettenFolge = true;
       hookCtx._noIncreaseRef = _kettenBetrag;
     }
+    // ★ „This damage cannot be increased" (`opts.cannotBeIncreased`: Future Tech Doomsday Bomb, Spirit of the Ultimate Gun): die Klammer steht VOR der Hook-Runde auf dem Kontext.
+    // Vorher wurde sie nur gegen die Rohbasis verglichen (`hookCtx.amount > amount` unten), die flachen Boni der Hooks (`modifyAmount`, „Punkt vor Strich") und Multiplikatoren
+    // liefen daran vorbei — der Treffer liess sich trotzdem erhöhen. Jetzt weist `modifyAmount`/`multiplyAmount` Erhöhungen sofort ab (Listener sehen `ctx.cannotBeIncreased` und bieten sich gar nicht erst an, z. B. Abandoned Baby Batling),
+    // und Erhöhungen danach (Buff-Multiplikatoren) fallen auf den Eingangsbetrag zurück.
+    if (opts?.cannotBeIncreased && !hookCtx.cannotBeIncreased) { hookCtx.cannotBeIncreased = true; hookCtx._noIncreaseFrom = amount; }
     // W50a (Ricochet): paralleler Sammler fuer den Kettenbetrag (Schaden nach Senkungen, vor Schilden), s. `_kettenProjektion`.
     hookCtx._kBase = hookCtx.amount; hookCtx._kMul = 1; hookCtx._kFlat = 0;
     // Eingangsbetrag fuer den Null-Floater am Ende (Al 1.9.: wird

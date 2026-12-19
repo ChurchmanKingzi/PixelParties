@@ -70,6 +70,7 @@ module.exports = {
 async function reagiere(ctx) {
   if (ctx.cardZone !== 'hand' && ctx.cardZone !== 'creationZone') return;   // Hand oder Crestinas Vorrat
   if (ctx.cancelled) return;
+  if (ctx.cannotBeIncreased) return;   // „This damage cannot be increased" (Doomsday Bomb, Spirit of the Ultimate Gun …): die Karte bietet sich gar nicht erst an
   const engine = ctx._engine;
   const gs = engine.gs;
   const pi = ctx.cardController ?? ctx.cardOwner;
