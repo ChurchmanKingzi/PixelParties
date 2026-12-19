@@ -167,13 +167,15 @@ const INTRO = {
 };
 const SEEN = (id, e) => "talk_" + id + "_" + e + "_seen";
 // Anfang: Ansicht, Wiederholung → „again“, Kennenlernen (wenn Rowan die Figur noch nicht kennt)
-const IN = (id, e) => [VIEW, { when: (s) => !!s.flags[SEEN(id, e)], jump: "again" }, T(id, INTRO[id], { when: NEW(id) }), MET(id, FULL[id])];
+// _seen ohne Bekanntschaft (99-talk-route.js setzt es ab Tag 15 für week2, O-341): erst Kennenlernen, dann „again“
+const SEENK = (id, e) => (s) => !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id];
+const IN = (id, e) => [VIEW, { when: SEENK(id, e), jump: "again" }, T(id, INTRO[id], { when: NEW(id) }), MET(id, FULL[id]), { when: (s) => !!s.flags[SEEN(id, e)], jump: "again" }];
 const OUT = (id, e, t) => [{ flag: SEEN(id, e) }, { talk: true, time: t || 5 }, { end: true }, { label: "again" }];
 // Ortsfassungen (talk_<id>_<stufe>@<lid>, 99-talk-route.js): wie IN, davor ein Satz, wo die Figur steht und was sie tut
 //   (known: Rowan kennt sie, stranger: Beschreibung ohne Namen); danach Kennenlernen wie in IN. Ende wie gewohnt mit OUT, nach „again“ eine Wiedersehenszeile.
-const HERE = (id, e, known, stranger) => [VIEW, { when: (s) => !!s.flags[SEEN(id, e)], jump: "again" },
+const HERE = (id, e, known, stranger) => [VIEW, { when: SEENK(id, e), jump: "again" },
   { text: (s) => { const x = s.flags["met_" + id] ? known : stranger; return typeof x === "function" ? x(s) : x; } },
-  T(id, INTRO[id], { when: NEW(id) }), MET(id, FULL[id])];
+  T(id, INTRO[id], { when: NEW(id) }), MET(id, FULL[id]), { when: (s) => !!s.flags[SEEN(id, e)], jump: "again" }];
 // Placements (Tag 1): gegen wen Rowan gespielt hat und wie es ausging (Runde 1 immer Rana; 2 und 3 nach placement_r2/_r3)
 const KEY = (id, s) => id === "rana" ? "placement_rana" : (s.vars || {})["placement_r2"] === id ? "placement_r2" : (s.vars || {})["placement_r3"] === id ? "placement_r3" : null;
 const WON = (id) => (s) => { const k = KEY(id, s); return !!k && (s.duels || {})[k] === "won"; };     // Rowan hat gewonnen
@@ -3169,7 +3171,7 @@ scene("talk_livvie_day2@commons_kitchen", {
       "In Mama's kitchen in bungalow one Livvie stands at the big sink with her sleeves pushed up and her cardigan on the back of the door, washing the supper plates faster than anybody could dry them.",
       "In Mama's kitchen in bungalow one a thin, pale girl stands at the big sink with her sleeves pushed up, washing the supper plates faster than anybody could dry them."),
     T("livvie", "\"Mama pays in leftovers.\" Eyes on the water. \"Tonight it's the end of the stew and half a loaf. That's two lunches.\""),
-    T("livvie", "\"Thirty-eight plates, thirty-eight bowls, and one pot the size of a bath.\" A small sideways look. \"The pot's the job. The plates are the interview.\""),
+    T("livvie", "\"Thirty plates, thirty bowls, and one pot the size of a bath.\" A small sideways look. \"The pot's the job. The plates are the interview.\""),
     { choice: [
       { text: "Pick up a towel and start drying.", steps: [
         { text: "You dry. She washes. After ten plates she slows down by about a plate a minute, so that you can keep up, and says nothing about it." },
@@ -3408,7 +3410,13 @@ scene("talk_livvie_week2", {
         ] } ] },
       { text: "\"How's next year coming?\"", when: (s) => KNOWS(s, "livvie_2"), steps: [
         ME("\"How's next year coming?\""),
-        T("livvie", "\"Slowly.\" Honest, for once, and quick about it. \"But it's coming. That's more than it was doing last week.\"") ] },
+        // O-249: während der Quest „Two Columns“ (71-q-livvie.js) leiht die Spalte für nächstes Jahr diesem Jahr; danach steht es auf dem Blatt
+        { when: (s) => !(STORY.quest && STORY.quest.running(s, "livvie")), say: "livvie", text: "\"Slowly.\" Honest, for once, and quick about it. \"But it's coming. That's more than it was doing last week.\"" },
+        { when: (s) => !!(STORY.quest && STORY.quest.running(s, "livvie")) && !(STORY.columns && STORY.columns.result(s)), say: "livvie",
+          text: "\"Next year's lending to this year till the boat goes.\" Flat. \"Ask me after the boat. I'll have it in ink.\"" },
+        { when: (s) => !!(STORY.quest && STORY.quest.running(s, "livvie")) && !!(STORY.columns && STORY.columns.result(s)), say: "livvie",
+          text: (s) => STORY.columns.taken(s) > 0 ? "\"Lighter than it was.\" She doesn't look at the sheet; she doesn't need to. \"It's in ink now. Ink's better than pencil. You know where you are.\""
+            : "\"Not touched.\" She says it the way other people knock on wood. \"It's in ink now. Ink's better than pencil.\"" } ] },
       { text: "\"What's on this week?\"", steps: [
         ME("\"What's on this week?\""),
         { when: UPK(), say: "livvie", text: (s) => "\"" + CAP(UP(s).t) + ".\" A sideways look. \"And my shifts, which aren't on any poster.\"" },

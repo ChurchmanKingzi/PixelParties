@@ -1834,7 +1834,7 @@ scene("amb_eberhart", {
     LEARN("eberhart_1"),
     { jump: "out" },
     { label: "any" },
-    { say: "eberhart", text: "\"Vance.\" A short bow." },
+    { say: "eberhart", text: (s) => "\"" + (((s && s.flags) || {}).eberhart_calls_rowan ? "Rowan" : "Vance") + ".\" A short bow." },   // O-195: Anrede ab Friend
     ...DONE
   ]
 });

@@ -16,7 +16,7 @@ status: neu
 Mit Hespers Inselkarte sagt Rowan Freddie an, wo das Deckchen liegt: Peillinien durch je zwei Landmarken, ein Kreuz ins Wasser. Freddie taucht am nächsten ruhigen Morgen am Molenkopf.
 
 ## Festgelegt
-- Option bei Freddie „About the Mermaid's Doily…“ (Stufe 1, solange kein Tauchgang geplant ist). Ohne „Island Map“ schickt sie Rowan zu Hesper (Main Street; Laden-Option, 6 SC, OPEN O-208).
+- Option bei Freddie „About the Mermaid's Doily…“ (Stufe 1, solange kein Tauchgang geplant ist). Ohne „Island Map“ schickt sie Rowan zu Hesper (Main Street; Laden-Option, 6 SC). O-208 (Spielgestalter „wie empfohlen“): Preis 6 SC; ab dem Start der Quest bleibt die Karte dauerhaft in Hespers Sortiment (auch nach dem Ende der Quest, in jeder Stufe), solange Rowan sie nicht hat.
 - Das Rätsel ist das geschlossene Modul `STORY.blankpages.chart` (71-q-freddie-pages.js): zehn Landmarken, höchstens drei Linien, ein Kreuz; richtig nur, wo Kirche–Molenkopf, Leuchtturm–Boje und Uhrturm–Musikpavillon sich schneiden. Spuren: Odhrans Kirchturm über der linken Schulter und die Rutenspitze, Sennas Leuchtturm über der Boje, die Gwennol (Uhrturm hinter dem Pavillon). Hobs „harbor mouth“ ist falsch (Widerspruch im Buch).
 - Danach `q_freddie_dive` = 1; Freddie ist ab dem nächsten Tag an ruhigen Morgen (vom Vorabend 18 Uhr kein Sturm, 7–8 Uhr kein Regen, Sturm oder Nebel) 07:00–08:30 am Molenkopf. „When are we diving?“ erinnert und sagt den nächsten Morgen an.
 - Spuren dazu (Gesprächsoptionen, je einmal): Hob (Seemannsgarn, mit der Pfeife aus dem Mund: nur nach stiller Nacht, Wasser „clear as gin“; `hob_x_q_doily`), nach einem leeren Tauchgang nimmt Hob den Hafen zurück; Odhran (`odhran_x_q_rings`); Senna; Halvard.
@@ -31,7 +31,7 @@ Knobelei mit Freddie als begeistertem Publikum („THERE?“).
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~184 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_freddie_chart` — 71-q-freddie.js:370 · ~184 Wörter
+- `q_freddie_chart` — 71-q-freddie.js:372 · ~184 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_freddie_post_placement` in Freetime freddie

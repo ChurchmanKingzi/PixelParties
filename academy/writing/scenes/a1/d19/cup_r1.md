@@ -29,9 +29,9 @@ Nervös, laut, erste Turnierluft.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~2213 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_checkin` — 55h-freshman-cup.js:465 · ~421 Wörter
-- `cup_r1` — 55h-freshman-cup.js:484 · ~1792 Wörter
+**Code-Szenen** (2, zusammen ~2222 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `cup_checkin` — 55h-freshman-cup.js:466 · ~421 Wörter
+- `cup_r1` — 55h-freshman-cup.js:485 · ~1801 Wörter
 
 **Auslöser:**
 - Ereignis `cup_checkin` → `cup_checkin`, Tag 19 09:00–10:20
@@ -125,7 +125,7 @@ Nervös, laut, erste Turnierluft.
 - lernt gideon kennen (Gideon Pryce) — wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === … (`cup_r1`)
 - … und 25 weitere
 
-**Figuren (Anzahl Redezeilen):** tomi (13), nathan (7), ashton (3), eberhart (3), gideon (3), hedda (3), leona (3), magnus (3), mikoto (3), noor (3), sammy (3), tobias (3), trixie (3), cas (2), victoria (2), anni (1), lucas (1), pilar (1), hana (1)
+**Figuren (Anzahl Redezeilen):** tomi (13), nathan (7), eberhart (4), ashton (3), gideon (3), hedda (3), leona (3), magnus (3), mikoto (3), noor (3), sammy (3), tobias (3), trixie (3), cas (2), victoria (2), anni (1), lucas (1), pilar (1), hana (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `inya_name_out` → `q_inya_dusk` (Tag 10–70, „Under the Bunk III – Die Fütterungen in der Dämmerung“), Logik in 55h-freshman-cup.js, Logik in 55j-cup-week.js, Logik in 93-talk-g1.js

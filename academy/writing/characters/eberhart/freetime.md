@@ -119,16 +119,16 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | beach | 7 | `Grund` | 8 | 3 | 1 | **0** | 3 Fakten |
 | week2 | ab 8 | `Grund` | 15 | 4 | 0 | **0** | 6 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | **fehlt** | | | | | |
-| ambient | — | `Grund` | 5 | 0 | 0 | **0** | 2 Fakten |
+| ambient | — | `Grund` | 6 | 0 | 0 | **0** | 2 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
 | week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | **keine eigenen** | | | | |
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:177` (11 Zeilen):
+`93-talk-g3.js:181` (11 Zeilen):
 
 - [immer] eberhart … eberhart … + CAP(e.what) + … + e.when + … + e.where + … He says it like a weather report. \"I mention it. What you do with it is yours.\"
-- [immer] \"Good morning. I have been up since five. That is not a reproach, Vance. It is only the time.\"
+- [immer] \"Good morning. I have been up since five. That is not a reproach, … . It is only the time.\"
 - [immer] \"Coach Delgado has the Battle Team in the Great Arena until six. The door is shut. If one stands correctly, one can hear the cards through it.\"
 - [immer] \"Mann is off the island again. At weekends she plays for money.\" A small pause. \"Her name stays at the top of the board without her. That is also a kind of …
 - [immer] \"The gate shuts at ten. I will check it. You need not; I mention it so that you know somebody does.\"
@@ -137,7 +137,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] \"I carried Miss Njord's crate to the kitchen. She had not asked. She said so, twice.\" He looks at his hands. \"They did it before I had decided to.\"
 - [immer] ), EVE), t: … I check the gate at ten. Then the end of the Commons row.\" A pause. \"It is not on the way. I go anyway. It is not in the regimen.\"
 - [immer] \"Miss Njord brought a petition to the Terrace steps. I signed it.\" A pause. \"I have not read it. I will read it. Afterward.\"
-- [immer] \"Vance.\" The short bow. \"Nothing to report. That is a good report.\"
+- [immer] + EBN(s) + … The short bow. \"Nothing to report. That is a good report.\"
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)
 

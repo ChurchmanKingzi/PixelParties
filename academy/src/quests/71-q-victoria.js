@@ -34,9 +34,11 @@
 //     · Archiv (STORY.archive): Helical (Trial Dome 2, werktags 16–19) erklärt; dann Bex überreden aufzuhören („Stop streaming? Do you
 //       know what you're asking?“). Am Morgen danach holt Helical den Rechner, zwei Tage später ist er zurück: gerettet RATE[k] (läuft auch
 //       nach dem Questende weiter, damit der Turm nie dunkel bleibt).
-//     · Ophelia: „Don't.“ (Abendereignis ab d0+1 auf dem Campus). Versprechen → side = ophelia (sie verzichtet auf Zeugen; Ende C,
-//       Rowan kann es Victoria gestehen: broke). Weigerung → Victoria soll es ihr selbst sagen (q_victoria_tell, Ophelia hinter dem
-//       dritten Pfeiler); sonst fragt Ophelia am Morgen vor H−1 selbst und erfährt alles samt Rowans Hilfe (oph_asked, kühl).
+//     · Ophelia: „Don't.“ (Abendereignis an jedem freien Abend von d0+1 bis H−1 auf dem Campus; der Vorabend der Anhörung zählt mit,
+//       damit es immer mindestens zwei Abende gibt, O-327). Versprechen → side = ophelia (sie verzichtet auf Zeugen; Ende C, Rowan kann
+//       es Victoria gestehen: broke). Weigerung → Victoria soll es ihr selbst sagen (q_victoria_tell, Ophelia hinter dem dritten
+//       Pfeiler; bis H−1, nach einem „Don't.“ am Vorabend auch noch am Anhörungstag bis 15:15); sonst fragt Ophelia am Morgen der
+//       Anhörung selbst und erfährt alles samt Rowans Hilfe (oph_asked, kühl; nach einem „Don't.“ am Vorabend fragt sie nicht mehr).
 //     · Frager: Nathan, Marit, Ravi kommen an ihren Tagen an die Bank. Abfangen oder nicht; ist Rowan nicht da, erzählt Victoria alles,
 //       samt Liste (leak → Frage V_LIST). Fragen werden abgebrochen, bevor sie ganz gestellt sind (gestellt beantwortet sie immer).
 //       Victoria kann selbst darauf kommen, Fragern auszuweichen (hidden: nachmittags im Krankensaal, Ophelia vor der Tür; zählt als „ihres“).
@@ -51,7 +53,7 @@
 // GELESEN: met_*, Zuneigung, KNOWS (ophelia_x_kessler_list, victoria_*), brant_hollowed, cas_hollowed, STORY.weekday, STORY.archive,
 //   STORY.hearing, STORY.talkHelp.place.
 // NEUE FLAGS/VARS: q_victoria_ + d0, H, M, N1, N2, N3, I, rules, motion (hers|rowan), motion_d, side (ophelia|victoria), dont, told,
-//   oph_asked, broke, c_phone, c_cut, c_sticker, c_laugh, c_infirmary, named, wrong, deal (soften|strike), deal_promised, deal_on,
+//   oph_asked, dont_d (Tag des „Don't.“), broke, c_phone, c_cut, c_sticker, c_laugh, c_infirmary, named, wrong, deal (soften|strike), deal_promised, deal_on,
 //   interview (with|pippa), h_told, stop_asked, hidden, ask_nathan/ask_marit/ask_ravi (stopped|told|hid|none), k_cas, cas_talk, omit,
 //   ending (A|B|B2|C), why (loud|kept), hearing (with|missed), after, ribbon, mimic_seen, void, cas_warned; ophelia_probation.
 // NEUE FAKTEN: data/knowledge/k90-q-victoria.json. NEUER GEGENSTAND: „Victoria's Ribbon“ (sprites-items.js).
@@ -487,8 +489,8 @@ scene("q_victoria_tell", {
     N("She does not raise her voice. She says, at an ordinary volume, \"Ophelia,\" and after a moment the door opens and her sister comes in as if she happened to be passing it, hands on her hips.", { when: HIDDEN }),
     { show: ["victoria", "ophelia"] },
     OP(`"I wasn't —" She stops. Victoria is looking at the place beside her ear, perfectly patiently. "Fine. What."`),
-    VI((s) => `"${CAP(HDAY(s) === "tomorrow" ? "tomorrow" : "on " + HDAY(s))} I am going to give evidence. Ms. Kirishima has a rule. The questions will be written down and one person will speak at a time. Rowan found the rule. I wrote the motion."`, { when: (s) => VS(s, "motion") === "hers" }),
-    VI((s) => `"${CAP(HDAY(s) === "tomorrow" ? "tomorrow" : "on " + HDAY(s))} I am going to give evidence. Ms. Kirishima has a rule. The questions will be written down and one person will speak at a time. Rowan found the rule and wrote the motion. I signed it."`, { when: (s) => VS(s, "motion") === "rowan" }),
+    VI((s) => `"${CAP(ONDAY(HDAY(s)))} I am going to give evidence. Ms. Kirishima has a rule. The questions will be written down and one person will speak at a time. Rowan found the rule. I wrote the motion."`, { when: (s) => VS(s, "motion") === "hers" }),
+    VI((s) => `"${CAP(ONDAY(HDAY(s)))} I am going to give evidence. Ms. Kirishima has a rule. The questions will be written down and one person will speak at a time. Rowan found the rule and wrote the motion. I signed it."`, { when: (s) => VS(s, "motion") === "rowan" }),
     VI(`"I am going to give evidence at your hearing. Rowan is finding out how. I wanted you to hear it from me and not from the landing."`, { when: (s) => !MOTION(s) }),
     OP(`"Don't."`),
     VI(`"I am going to."`),
@@ -544,7 +546,7 @@ scene("q_victoria_dont", {
         SET("side", "victoria"), AFF("ophelia", -1, "Wouldn't keep her out"), AFF(ID, 1, "Left it to me"), { exit: "ophelia" }
       ], { hint: "Victoria's way" })
     ] },
-    FL("dont"), LEARN("ophelia_x_q_dont"),
+    FL("dont"), SET("dont_d", (s) => s.day), LEARN("ophelia_x_q_dont"),
     { talk: true, time: 5 }
   ]
 });
@@ -1005,7 +1007,8 @@ scene("q_victoria_after_missed", {
 scene("q_victoria_oph_cold", {
   steps: [
     { show: "ophelia" },
-    OP(`"She told me. All of it. That you found the rule. That you're helping." Flat. "You could have told me yourself, Vance. I'd have said don't. You'd have done it anyway. At least I'd have heard it from you."`),
+    OP(`"She told me. All of it. That you found the rule. That you're helping." Flat. "You could have told me yourself, Vance. I'd have said don't. You'd have done it anyway. At least I'd have heard it from you."`, { when: NFq("dont") }),
+    OP(`"She told me. All of it. When I asked." Flat. "I said don't, Vance. You did it anyway. Fine. But one of you could have told me before I had to ask."`, { when: Fq("dont") }),
     FL("oph_cold_told"), { talk: true, time: 1 }
   ]
 });
@@ -1079,7 +1082,10 @@ STORY.talkExtra.push((id) => OPTS[id] || null);
 // ═══════════════ Ereignisse ═══════════════
 const AT_BENCH = (s) => ON_QUAD() && !HIDDEN(s) && UP(ID)(s);
 const ASK_DUE = (who, k) => (s) => RUN(s) && D(s, k) && s.day === D(s, k) && !VS(s, "ask_" + who) && AT_BENCH(s) && UP(who)(s) && s.day < D(s, "H");
-const DONT_DUE = (s) => RUN(s) && s.day > D(s, "d0") && s.day <= D(s, "H") - 2 && nightOk(s.day) && !VS(s, "side") && NFq("dont")(s) && NFq("told")(s)
+// O-327 (Spielgestalter „wie empfohlen“): ein zweiter Abend. Bis H−2 lag bei manchen Starttagen (24, 45; ähnlich 31, 38) nur ein freier
+// Abend im Fenster, oft der Interview-Abend; der Vorabend der Anhörung (H−1, laut PLAN_DAYS ein Werktag) zählt darum mit. Victoria kann es
+// Ophelia dann noch am Anhörungstag sagen (Bank bis 15:15), und Ophelia fragt nicht mehr selbst (earlyWake).
+const DONT_DUE = (s) => RUN(s) && s.day > D(s, "d0") && s.day <= D(s, "H") - 1 && nightOk(s.day) && !VS(s, "side") && NFq("dont")(s) && NFq("told")(s)
   && ON_CAMPUS(s) && !/__\d+$/.test(String(MAP() || "")) && UP("ophelia")(s);   // draußen: sie „fällt neben ihm in Schritt“
 const HEARING_DUE = (s) => RUN(s) && s.day === D(s, "H") && !SIDE_OPH(s) && !VS(s, "ending") && ON_CAMPUS(s) && UP(ID)(s) && UP("ophelia")(s);
 const INTERVIEW_DUE = (s) => RUN(s) && Fq("deal_on")(s) && s.day === D(s, "I") && !VS(s, "interview") && IN_STUDIO();
@@ -1124,8 +1130,10 @@ STORY.earlyWake.unshift((s) => {
     }
     // Interview verpasst: Pippa saß daneben
     if (f.q_victoria_deal_on && v.q_victoria_I && s.day > v.q_victoria_I && !v.q_victoria_interview) v.q_victoria_interview = "pippa";
-    // Ophelia fragt am Tag vor der Anhörung selbst, wenn Victoria es ihr noch nicht gesagt hat; Victoria erzählt alles, auch Rowans Hilfe
-    if (s.day >= v.q_victoria_H - 1 && s.day <= v.q_victoria_H && v.q_victoria_side !== "ophelia" && !f.q_victoria_told && !f.q_victoria_oph_asked) {
+    // Ophelia fragt am Morgen der Anhörung selbst, wenn Victoria es ihr noch nicht gesagt hat; Victoria erzählt alles, auch Rowans Hilfe.
+    // O-327: bis dahin bleiben der Vorabend H−1 für ihr „Don't.“ und der Nachmittag H−1 für Victorias eigenes Wort. Hat sie erst am Vorabend
+    // „Don't.“ gesagt (dont_d = H−1), fragt sie nicht: Victoria kann es ihr am Anhörungstag noch selbst sagen, sonst hört sie es dort.
+    if (s.day === v.q_victoria_H && v.q_victoria_side !== "ophelia" && !f.q_victoria_told && !f.q_victoria_oph_asked && v.q_victoria_dont_d !== v.q_victoria_H - 1) {
       f.q_victoria_oph_asked = true; f.q_victoria_told = true;
       if (f.q_victoria_oph_cold) { v.aff_ophelia = (Number(v.aff_ophelia) || 0) - 2; }
     }

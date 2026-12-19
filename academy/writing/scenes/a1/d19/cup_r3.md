@@ -28,8 +28,8 @@ Angespannt, still um Ranas Tisch.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1550 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_r3` — 55h-freshman-cup.js:610 · ~1550 Wörter
+**Code-Szenen** (1, zusammen ~1559 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `cup_r3` — 55h-freshman-cup.js:611 · ~1559 Wörter
 
 **Auslöser:**
 - Ereignis `cup_r3` → `cup_r3`, Tag 19 12:00–15:00
@@ -107,7 +107,7 @@ Angespannt, still um Ranas Tisch.
 - Affection magnus +1 (A proper Cup game) — wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === …
 - … und 20 weitere
 
-**Figuren (Anzahl Redezeilen):** ashton (3), eberhart (3), gideon (3), hedda (3), leona (3), magnus (3), mikoto (3), nathan (3), noor (3), sammy (3), tobias (3), trixie (3), hana (1), rana (1)
+**Figuren (Anzahl Redezeilen):** eberhart (4), ashton (3), gideon (3), hedda (3), leona (3), magnus (3), mikoto (3), nathan (3), noor (3), sammy (3), tobias (3), trixie (3), hana (1), rana (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `cup_rana_seen` → `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“)

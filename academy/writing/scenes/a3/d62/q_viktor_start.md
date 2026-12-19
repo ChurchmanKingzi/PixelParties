@@ -34,8 +34,8 @@ Still, dunkel, eine Lampe. Viktor spricht in Metern und Pausen; „Mm.“ einmal
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~598 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_viktor_start` — 71-q-viktor.js:169 · ~584 Wörter
-- `q_viktor_idle` — 71-q-viktor.js:232 · ~14 Wörter
+- `q_viktor_start` — 71-q-viktor.js:172 · ~584 Wörter
+- `q_viktor_idle` — 71-q-viktor.js:235 · ~14 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_viktor_start` → `q_viktor_start` 16:30–18:30

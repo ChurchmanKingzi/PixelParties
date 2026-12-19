@@ -39,8 +39,8 @@ Ruhig, trocken, warm; Inya sachlich, ein kleiner Witz zum Schluss (Rana glaubt, 
 - Ereignis `inya_just_bell` → `inya_just_bell` 19:45–21:45
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- weiß `inya_1` („She asked to be housed in the Commons even though her entrance rank w…“) ← Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You're sharing with Rana…]
-- weiß `inya_x_likes_loud` („She likes loud: hearing the whole row from her bed is part of why the…“) ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn nicht isle_inya_done › Option „"The best? It's a third of a bung…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Inya.“ › wenn !tod_asked_inya && !tod_dared_inya › wen…]; Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › Option „"You're sharing with Rana…]
+- weiß `inya_1` („She asked to be housed in the Commons even though her entrance rank w…“) ← Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn ni…]
+- weiß `inya_x_likes_loud` („She likes loud: hearing the whole row from her bed is part of why the…“) ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn nicht isle_inya_done › Option „"The best? It's a third of a bung…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Inya.“ › wenn !tod_asked_inya && !tod_dared_inya › wen…]; Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn ni…]
 
 **Entscheidungen des Spielers:**
 - Auswahl

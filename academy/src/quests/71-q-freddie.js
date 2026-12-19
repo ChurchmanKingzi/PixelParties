@@ -25,7 +25,8 @@
 //     Halvard (NEU: Lookout Terrace am Cliff Walk 07:00–12:00 während der Quest): Eintrag der Gwennol in seiner Schiffsliste (Uhrturm der
 //       Academy in Linie mit dem Musikpavillon), erklärt Peilen mit Deckpeilungen; gibt Rowan eine Abschrift (Gegenstand
 //       „Halvard's Ship List“; war Rowan auf Seite 1 nicht bei ihm, gibt er sie auf Seite 2, q_freddie_hal_gave2).
-//     Hesper (Main Street): verkauft die Inselkarte (Gegenstand „Island Map“, 6 SC, Laden-Option, OPEN O-208).
+//     Hesper (Main Street): verkauft die Inselkarte (Gegenstand „Island Map“, 6 SC, Laden-Option; O-208: ab dem Start der Quest dauerhaft
+//       im Sortiment, auch nach ihrem Ende, solange Rowan die Karte nicht hat).
 //     Ansagen (Option bei Freddie „About the Mermaid's Doily…“): Kreuzpeilung auf Hespers Karte (STORY.blankpages.chart). Danach taucht
 //     Freddie am nächsten ruhigen Morgen (07:00 klar oder bewölkt, keine Nässe/Sturm/Nebel seit dem Vorabend 18 Uhr) 07:00–08:30 am
 //     Molenkopf; Rowan schnorchelt an der Oberfläche mit Maske und ihrer orangen Schwimmboje. Nicht ruhig: einmal am Tag ein Gedanke
@@ -51,8 +52,8 @@
 //     Feld herum, am Rand einmal „Hold still“ (ohne Halt eigene Rückmeldung „nohold“). Ab zwölf: am nächsten erlaubten Tag wieder
 //     (EEL_NEXT, Kalender). Fragt Rowan bei Freddie erneut, erinnert sie an die Verabredung (oder daran, dass er nicht kam). Gefunden: Aale, Stufe 4, Freddie sagt (nebenbei, ohne zu bitten), dass sie morgen um zwanzig vor sieben
 //     zur Boje schwimmt, dort alle drei fertig zeichnet und gegen halb acht herauskommt.
-//   SCHLUSS q_freddie_beach (Commons-Strand, 07:20–08:05 am nächsten Tag ohne Sperre und ohne Regen/Sturm/Nebel um 06:40 und 07:30
-//     laut Wetterplan, BEACH_DAY; Kalender): Rowan wartet, als sie herauskommt. Sie wird still.
+//   SCHLUSS q_freddie_beach (Commons-Strand, 07:20–08:05 am nächsten Tag ohne Sperre, BEACH_DAY; der Kalendereintrag hält den Morgen
+//     trocken, darum kein Regenzweig, O-214): Rowan wartet, als sie herauskommt. Sie wird still.
 //     Sie nimmt das Skizzenbuch zurück und reißt eine Seite heraus: Rowan als Meerestier-Karte, mit wasserfestem Stift („WAITS ON THE
 //     BEACH“, Gegenstand „Freddie's Drawing“). QUEST.finish (Skill „Well Swum“). Nicht da: am nächsten Morgen steckt die Zeichnung im
 //     Fensterladen, ohne Gespräch (q_freddie_left, Haken nach „dawn“ in sleep; OPEN O-212), ebenfalls QUEST.finish.
@@ -126,7 +127,8 @@ const START_OK = (s) => s.day >= 8 && s.day <= 70 && !BLOCK.has(s.day) && UP(ID)
 // Tage, an denen ein fester Abend trocken bleibt (weather.js DRY und feste Ereignisse): dort keinen Sturm buchen
 const NOSTORM = new Set([5, 6, 7, 12, 13, 18, 24, 25]);
 // Nächte mit fester Szene der Hauptgeschichte (Viktors Ruinen-Nacht, 58-arc1-inside.js umb_ruins_ask/go: Tag 15, sonst 17, 22:00 bis zum
-// Morgengrauen): dort keinen Sturm buchen, sonst klopft Freddie an einen leeren Fensterladen (Spiel-QA 14.12.2026)
+// Morgengrauen): dort keinen Sturm buchen, sonst klopft Freddie an einen leeren Fensterladen (Spiel-QA 14.12.2026; O-214 vom Spielgestalter
+// bestätigt)
 const BUSYNIGHT = new Set([15, 17]);
 // Ruhige See am Morgen d: von 18 Uhr am Vorabend bis 7 Uhr kein Sturm, um 7 und 8 Uhr weder Regen noch Sturm noch Nebel
 const CALM = (d) => { const bad = (w) => w === "storm"; for (let h = 18; h < 24; h++) if (bad(WX(d - 1, h * 60))) return false;
@@ -656,14 +658,11 @@ scene("q_freddie_when", {
 // ═══════════════ Seite 3: an der Boje (Raster) ═══════════════
 const EEL_DUE = (s) => AT_STAGE(3)(s) && EEL_PLAN(s) && s.day >= (V(s, "q_freddie_eday") || 999) && !BLOCK.has(s.day) && V(s, "q_freddie_eleft") !== s.day && UP(ID)(s);
 const EEL_HOURS = (s) => s.minutes >= MIN(V(s, "q_freddie_eh") || 9) && s.minutes < MIN(12);
-// Wetter wird zur vereinbarten Stunde entschieden (nicht minütlich): Regen, Sturm oder Nebel → heute nicht
-const EEL_WX = (s) => { const w = WX(s.day, MIN(V(s, "q_freddie_eh") || 9)); return !(w === "rain" || w === "storm" || w === "fog"); };
+// Kein Wetterzweig (O-214, Spielgestalter „wie empfohlen“): der Kalendereintrag „Freddie: the grass“ hält das Fenster ab der verabredeten
+// Stunde trocken (weather.js dryWindows), eine Regenprüfung griffe dort nie.
 const GRID_R = (s) => LAST(s, "grid");
-// Der Strandmorgen: der nächste erlaubte Tag, an dem um 06:40 und 07:30 weder Regen noch Sturm noch Nebel im Wetterplan steht
-// (das Wetter steht Tage vorher fest; Freddie nennt den Tag, also muss er halten)
-const BEACH_DAY = (d0) => { for (let d = d0; d < d0 + 12; d++) { if (BLOCK.has(d)) continue;
-  const bad = [MIN(6, 40), MIN(7, 30)].some(m => { const w = WX(d, m); return w === "rain" || w === "storm" || w === "fog"; }); if (!bad) return d; }
-  return NEXT_OK(d0); };
+// Der Strandmorgen: der nächste erlaubte Tag. Kein Wetterzweig (O-214): sein Kalendereintrag (07:30) hält den Morgen trocken.
+const BEACH_DAY = (d0) => NEXT_OK(d0);
 scene("q_freddie_eels", {
   background: "commons_shore",
   steps: [
@@ -794,9 +793,6 @@ W.events.push(
   // Seite 1: am Molenkopf, aber die See ist nicht ruhig
   { id: "ev_q_freddie_rough", scene: "q_freddie_rough", once: false, from: "07:00", to: "08:30",
     when: (s) => DIVE1(s) && !CALM(s.day) && s.location === "w_breakwater_end" && V(s, "q_freddie_wxday") !== s.day },
-  // Seite 3: am Molenkopf, aber Regen, Sturm oder Nebel zur vereinbarten Stunde
-  { id: "ev_q_freddie_eel_wx", scene: "q_freddie_eel_wx", once: false, from: "09:00", to: "12:00",
-    when: (s) => EEL_DUE(s) && EEL_HOURS(s) && !EEL_WX(s) && s.location === "w_breakwater_end" && V(s, "q_freddie_wxday") !== s.day },
   // Seite 2: wach unterwegs in der Nacht, am verabredeten Ort
   { id: "ev_q_freddie_night_awake", scene: "q_freddie_night", once: false, from: "00:30", to: "04:50",
     when: (s) => AT_STAGE(2)(s) && V(s, "q_freddie_nday") === s.day && V(s, "q_freddie_nseen") !== s.day && s.location === NIGHT_LID[NW(s)]
@@ -805,21 +801,15 @@ W.events.push(
   { id: "ev_q_freddie_beach", scene: "q_freddie_beach", from: "07:20", to: "08:05",
     when: (s) => AT_STAGE(4)(s) && V(s, "q_freddie_fday") === s.day && s.location === "commons_shore" && UP(ID)(s) }
 );
-scene("q_freddie_eel_wx", {
-  steps: [
-    SET("q_freddie_wxday", (s) => s.day),
-    { think: "No Freddie. The water's all rain-pocks and murk; you couldn't see a field of anything down there. Tomorrow, same time, if it clears." }
-  ]
-});
 
 // ═══════════════ Bühnenplätze (STORY.stageAt) ═══════════════
 STORY.stageAt = STORY.stageAt || [];
 const QUEST_ON = (s) => RUN(s) && STG(s) >= 1 && STG(s) <= 3;
-// Freddie am Molenkopf: Tauchgang Seite 1 (ruhiger Morgen) und Seite 3 (ab der vereinbarten Stunde bis zwölf, Wetter zur Stunde)
+// Freddie am Molenkopf: Tauchgang Seite 1 (ruhiger Morgen) und Seite 3 (ab der vereinbarten Stunde bis zwölf; der Kalender hält es trocken)
 STORY.stageAt.push({ id: ID, lid: "w_breakwater_end", spot: ["breakwater", 47, 29], tag: "q_freddie_dive1", own: true, scene: "q_freddie_dive1",
   when: (s) => { try { return !!s && DIVE1(s) && DIVE_HOURS(s) && CALM(s.day); } catch (e) { return false; } } });
 STORY.stageAt.push({ id: ID, lid: "w_breakwater_end", spot: ["breakwater", 47, 29], tag: "q_freddie_eels", own: true, scene: "q_freddie_eels",
-  when: (s) => { try { return !!s && EEL_DUE(s) && EEL_HOURS(s) && EEL_WX(s); } catch (e) { return false; } } });
+  when: (s) => { try { return !!s && EEL_DUE(s) && EEL_HOURS(s); } catch (e) { return false; } } });
 // Senna an den Stufen am Molenkopf (Bibel: jeden Morgen zur roten Boje), solange die Quest läuft; nicht im Sturm
 STORY.stageAt.push({ id: "senna", lid: "w_breakwater_end", spot: ["breakwater", 45, 29], tag: "q_freddie_senna", own: true, scene: "q_freddie_senna",
   when: (s) => { try { return !!s && QUEST_ON(s) && s.minutes >= MIN(7) && s.minutes < MIN(8, 15) && WX(s.day, s.minutes) !== "storm" && UP("senna")(s); } catch (e) { return false; } } });
@@ -988,7 +978,8 @@ OPTS.maud = [
       { talk: true, time: 2 }] }
 ];
 OPTS.hesper = [
-  { text: "Ask about a map of the island.", hint: "Shop", when: (s) => RUN(s) && STG(s) <= 1 && !HAS(MAP)(s) && SHOPS_OPEN(s) && UP("hesper")(s),
+  // O-208 (Spielgestalter „wie empfohlen“): 6 SC; die Karte bleibt ab dem Start der Quest dauerhaft in Hespers Sortiment, auch danach
+  { text: "Ask about a map of the island.", hint: "Shop", when: (s) => Q.started(s, ID) && !HAS(MAP)(s) && SHOPS_OPEN(s) && UP("hesper")(s),
     steps: [ME("\"Do you sell a proper map of the island? One you can do bearings on?\""),
       SAY("hesper", `"Bearings! Oh, a proper one. Nobody asks for the proper one. They want the one with the sea serpent."`),
       SAY("hesper", `"This is the survey sheet, on a heavy rag paper that won't stretch when it's damp. Every rock is where the rock is. Every steeple is where the steeple is. Mr. Riis checked it with his own instruments and found two mistakes, and they were the printer's." She smooths it lovingly. "I'm sorry, I do go on. Six Smug Coins. It's a lot of very good paper."`),

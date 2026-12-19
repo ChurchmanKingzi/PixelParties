@@ -10,8 +10,9 @@
 //   gid), die Namen am Hafenschalter (slots: je 100 Bucks zu 2 SC; Livvie selbst immer, Rowans Platz zuletzt und nur so weit, wie sein
 //   Monat noch Platz hat, STORY.post.room). Was am Ende fehlt, kommt aus der Spalte für nächstes Jahr: Livvies angezahlte Gebühr für das
 //   zweite Jahr, die das Büro der Akademie ohne Grenze an eine Festlandsadresse zurückzahlt, zum Hafenkurs (2 SC je Buck; OPEN O-236).
-//   Reihenfolge: zuerst so wenig aus der Spalte wie möglich, dann so wenig über Gideon wie möglich (die Dose geht über die Namen, soweit
-//   sie den doppelten Kurs hergibt); die Spalte nimmt Gideon (billiger), dann freie Namen, dann das Büro. Die Dose hat zwei Fächer: gift (geschenkt, „für Mom“;
+//   Reihenfolge (O-251: Livvie will Gideon nichts schulden): zuerst die Namen, Gideon nur für den Rest. Die Dose geht über die Namen,
+//   was danach von der Dose bleibt, über Gideon (nur wenn kein Name mehr Platz hat); die Spalte nimmt freie Namen, dann Gideon (billiger
+//   als das Büro), dann das Büro. Die Fährcrew tauscht an den Fährmorgen auch bei offenem Gideon. Die Dose hat zwei Fächer: gift (geschenkt, „für Mom“;
 //   was nicht hinaus kann, geht im nächsten Monat zu Mom, nie in die Spalte) und earn (verdient: Schichten, Aufträge, Verkäufe; was übrig
 //   bleibt, geht zurück in die Spalte). Die Dose zahlt zuerst, Geschenke vor Verdientem. Die Quest scheitert nie: Das Geld geht immer
 //   pünktlich hinaus, es kostet nur die Spalte.
@@ -74,15 +75,15 @@ function plan(s) {
   const rowanCap = v.slots.indexOf("rowan") >= 0 ? Math.min(SLOT, room(s)) : 0;
   let slotCap = others + rowanCap, slotUsed = 0;
   let pot = (v.gift || 0) + (v.earn || 0), potUsed = 0, year = 0, yearB = 0;
-  // Die Dose zuerst, so dass möglichst wenig aus der Spalte kommt und so wenig wie möglich über Gideon (Livvie schuldet ungern):
-  // ohne Gideon nur die Namen (2 SC je Buck); mit Gideon deckt die Dose min(need, pot), davon so viel über die Namen, wie die Dose
-  // für den doppelten Kurs hergibt, der Rest 1:1 über Gideon
-  if (gidOn) { const c = Math.min(need, pot), sb = Math.max(0, Math.min(slotCap, pot - c, c)), gb = c - sb;
-    out.slots += sb; slotUsed += sb; out.gid += gb; need -= c; pot -= sb * RATE + gb; potUsed += sb * RATE + gb; }
-  else { const b = Math.min(need, slotCap - slotUsed, Math.floor(pot / RATE)); out.slots += b; slotUsed += b; need -= b; pot -= b * RATE; potUsed += b * RATE; }
-  // 3. Spalte über Gideon, 4. über freie Namen, 5. über das Büro
-  if (gidOn && need > 0) { out.gid += need; year += need; yearB += need; need = 0; }
+  // Reihenfolge (O-251, Spielgestalter 18.12.2026 „wie empfohlen“: Livvie will Gideon nichts schulden): zuerst die Namen, Gideon nur
+  // für den Rest, den kein Name mehr tragen kann. 1. Die Dose über die Namen (2 SC je Buck). 2. Was von der Dose bleibt, über Gideon
+  // (1:1), aber nur, wenn kein Name mehr Platz hat (sonst bleibt höchstens eine ungerade Münze liegen). 3. Die Spalte über freie Namen,
+  // 4. über Gideon (1:1, billiger als das Büro), 5. über das Büro. Die Fährcrew (crew(), 3 SC für 2 Bucks) tauscht vorher an den
+  // Fährmorgen, auch wenn Gideon offen ist: sie kostet keinen Gefallen.
+  { const b = Math.min(need, slotCap - slotUsed, Math.floor(pot / RATE)); out.slots += b; slotUsed += b; need -= b; pot -= b * RATE; potUsed += b * RATE; }
+  if (gidOn && need > 0 && pot > 0 && slotUsed >= slotCap) { const g = Math.min(need, pot); out.gid += g; need -= g; pot -= g; potUsed += g; }
   { const b = Math.min(need, slotCap - slotUsed); out.slots += b; slotUsed += b; need -= b; year += b * RATE; yearB += b; }
+  if (gidOn && need > 0) { out.gid += need; year += need; yearB += need; need = 0; }
   if (need > 0) { out.bursar = need; year += need * RATE; yearB += need; need = 0; }
   out.rowan = Math.max(0, slotUsed - others);
   const giftLeft = Math.max(0, (v.gift || 0) - potUsed);
@@ -109,7 +110,7 @@ STORY.columns = {
   cash: (key, bucks, who, text) => step((s, v) => { const n = typeof bucks === "function" ? bucks(s) : bucks; if (!(n > 0)) return;
     v.cash[key] = (v.cash[key] || 0) + n; if (who) v.kind.push([typeof who === "function" ? who(s) : who, typeof text === "function" ? text(s) : text]); }, ["lcol_cash", key]),
   crew: () => step((s, v) => { if (v.crewAt.indexOf(s.day) >= 0) return; const pot = v.gift + v.earn;
-    if (v.gid === true && ((plan(s) || {}).short || 0) > 0) return;                     // Gideon 1:1 ist billiger als 3 für 2
+    // auch mit Gideons Angebot: Livvie schuldet ihm lieber nichts (O-251), die Crew kostet keinen Gefallen
     const b = Math.min(CREW_MAX, Math.floor(pot / 3) * 2, Math.floor(Math.max(0, NEED - cashB(s)) / 2) * 2); if (b <= 0) return;
     const sc = b * 3 / 2; let fromE = Math.min(v.earn, sc); v.earn -= fromE; v.gift -= (sc - fromE);
     v.cash.crew = (v.cash.crew || 0) + b; v.crewAt.push(s.day); }, ["lcol_crew"]),
@@ -191,7 +192,7 @@ function rows(s) {
   if (c.sock) L.push(["SOCK NOTES", c.sock + " B", "Mainland notes from " + nameOf(s, "rowan") + "'s sock. Already Bucks. They go as they are.", "cash"]);
   if (c.crew) L.push(["FERRY CREW", c.crew + " B", "Changed at the gangway, three coins for two Bucks, while the Second Chance was tied up.", "cash"]);
   if (c.dex) L.push(["DEX'S BUYER", c.dex + " B", "A collector on the mainland pays Mom directly. Dex took his commission first.", "cash"]);
-  if (v.gid === true) L.push(["MR. PRYCE", "1 : 1", "Gideon changes coins one for one, no limit. A small favor, later.", "gid"]);
+  if (v.gid === true) L.push(["MR. PRYCE", "1 : 1", "Gideon changes coins one for one, no limit. A small favor, later. Only for what won't fit under the names.", "gid"]);
   if (v.gid === false) L.push(["MR. PRYCE", "NO", "Gideon's one for one. Crossed out.", "nogid"]);
   L.push(["NAMES", v.slots.length + " X 100", "A hundred Bucks a head a month at the harbor counter: " + v.slots.map(id => nameOf(s, id)).join(", ") + "." + (v.slots.indexOf("rowan") >= 0 ? " " + nameOf(s, "rowan") + "'s goes last" + (!r && room(s) < SLOT ? ", and only " + room(s) + " of his month is free." : ".") : ""), "names"]);
   if (!r) L.push(["IN THE TIN", n0((v.gift || 0) + (v.earn || 0)) + " SC", "Given: " + n0(v.gift || 0) + ". Earned: " + n0(v.earn || 0) + ". Coins still have to get past the arch.", "pot"]);

@@ -34,11 +34,11 @@ Ruhige Detektivarbeit, Tobias' Kodex: niemanden in die Enge treiben.
 ## Aus dem Code
 
 **Code-Szenen** (5, zusammen ~1165 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_trail` — 71-q-tobias.js:568 · ~70 Wörter
-- `q_tobias_wall` — 71-q-tobias.js:579 · ~288 Wörter
-- `q_tobias_stair` — 71-q-tobias.js:591 · ~301 Wörter
-- `q_tobias_bram` — 71-q-tobias.js:603 · ~255 Wörter
-- `q_tobias_with` — 71-q-tobias.js:617 · ~251 Wörter
+- `q_tobias_trail` — 71-q-tobias.js:569 · ~70 Wörter
+- `q_tobias_wall` — 71-q-tobias.js:580 · ~288 Wörter
+- `q_tobias_stair` — 71-q-tobias.js:592 · ~301 Wörter
+- `q_tobias_bram` — 71-q-tobias.js:604 · ~255 Wörter
+- `q_tobias_with` — 71-q-tobias.js:618 · ~251 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_tobias_trail` → `q_tobias_trail` 08:30–15:00

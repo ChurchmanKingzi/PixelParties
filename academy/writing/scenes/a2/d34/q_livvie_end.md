@@ -20,6 +20,7 @@ Der Postschalter am Hafen öffnet an Fährmorgen um sieben. Livvie steht schon m
 - Kein Fehlschlag: Das Geld geht immer pünktlich hinaus. `STORY.columns.settle` rechnet ab; was fehlt, kommt aus der Spalte für nächstes Jahr (`taken`), übrig Verdientes geht zurück (`back`), übriges Geschenktes geht im nächsten Monat zu Mom.
 - Gegenstand „Livvie's Receipt“; Fakten `livvie_9`, `livvie_x_q_true_line`; Livvie weiß `rowan_x_q_livvie_columns` (verpasster Morgen: `rowan_x_q_livvie_columns_late`). In `q_livvie_after` erzählt die Szene in der Vergangenheit: Livvie zeigt ihre Abschrift des Briefs, der am Schalter geschrieben wurde, und zeichnet auf den Beleg, der schon da ist. `QUEST.finish` (Skill „Earned“). Fragt Rowan sieben Tage nicht nach, endet die Quest still (`q_livvie_owed`).
 - Hat Rowan selbst beigetragen, schreibt Carol ihm zwei Fähren später, mit Dannys Zeichnung („POSTAGE 1 BUCK. DANNY.“). Wurde Rowans Monat gebraucht und hat er Dee schon Geld geschickt, merkt Dees nächster Brief den leeren Monat.
+- Reihenfolge der Abrechnung (O-251, Spielgestalter 18.12.2026 „wie empfohlen“: Livvie will Gideon nichts schulden): zuerst die Namen am Schalter, Gideon nur für den Rest, den kein Name mehr tragen kann (dann vor dem Büro); die Fährcrew tauscht auch bei offenem Gideon. Am Ende sagt Livvie je nach Lage „Every name on the list went first. Mr. Pryce got what wouldn't fit under them, and not a coin more.“ (Gideon gebraucht) oder „Mr. Pryce got nothing. The names carried it. … I owe him nothing. That's the best line on the sheet.“ (angeboten, nicht gebraucht); „The names stayed on the list. There was nothing left to send under them.“ nur noch, wenn schon Bucks alles getragen haben.
 - Seit dem Ende hängen Livvies Postkarten am Ständer im Campus Store, wenn Cati sie bestellt hat (Sprite).
 
 ## Ton
@@ -31,9 +32,9 @@ Leise, früh, Hafenkälte. Livvie liest erst sich selbst den Satz vor, dann Rowa
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~1044 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_livvie_end` — 71-q-livvie.js:562 · ~531 Wörter
-- `q_livvie_after` — 71-q-livvie.js:563 · ~513 Wörter
+**Code-Szenen** (2, zusammen ~1148 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_livvie_end` — 71-q-livvie.js:594 · ~583 Wörter
+- `q_livvie_after` — 71-q-livvie.js:595 · ~565 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_livvie_end` → `q_livvie_end` 07:00–09:20
@@ -88,7 +89,7 @@ Leise, früh, Hafenkälte. Livvie liest erst sich selbst den Satz vor, dann Rowa
 - Notiz livvie: „Sent eight hundred Bucks home on the boat. Wrote her mom the first true letter: "It's har…“ — wenn !RES(s).out.slots (`q_livvie_after`)
 - +q_livvie_ended (`q_livvie_after`)
 
-**Figuren (Anzahl Redezeilen):** livvie (22)
+**Figuren (Anzahl Redezeilen):** livvie (26)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_livvie_true` → Logik in 71-q-livvie.js

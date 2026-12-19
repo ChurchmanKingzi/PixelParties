@@ -317,7 +317,9 @@ scene("job_d_senna", { steps: [
   { when: (s) => V(s, "d_senna_n") > 0 && V(s, "d_senna_last") !== s.day - 1, text: "Yesterday's morning went by without you. On the bollard, under a stone: a note in hard capitals. 'NO GAPS MEANS NO GAPS. AGAIN FROM ONE. — S.'" },
   { run: (s) => { const n = V(s, "d_senna_n"), last = V(s, "d_senna_last"); s.vars.d_senna_n = (n > 0 && last === s.day - 1) ? n + 1 : 1; s.vars.d_senna_last = s.day; } },
   { when: (s) => V(s, "d_senna_n") === 1, text: "At the last bollard a towel robe lies folded on a canvas bag, and on top of it a brass stopwatch and a card. 'START WHEN I'M IN. STOP WHEN I TOUCH THE STONE. WRITE IT ON THE CARD. — S.M.'" },
-  { when: (s) => V(s, "d_senna_n") === 1, text: "A lean swimmer in goggles is already on the steps. She raises one arm without looking at you, drops into the gray water and is gone toward the red buoy." },
+  { when: (s) => V(s, "d_senna_n") === 1 && NF("met_senna")(s), text: "A lean swimmer in goggles is already on the steps. She raises one arm without looking at you, drops into the gray water and is gone toward the red buoy." },
+  // O-213: Rowan kennt Senna aus Freddies Quest („Every Creature in the Sea“: „You can hold the watch.“)
+  { when: (s) => V(s, "d_senna_n") === 1 && F("met_senna")(s), text: "Senna Marchetti is already on the steps in her goggles. \"Academy. You. Good,\" she says, without looking round. \"I said you could hold the watch.\" Then she drops into the gray water and is gone toward the red buoy." },
   { when: (s) => V(s, "d_senna_n") === 2, text: "Same robe, same bag, same stopwatch. The swimmer gives you a short nod this time. That nod, you suspect, is a great deal from her." },
   { when: (s) => V(s, "d_senna_n") === 3, text: "Third morning. The sea is rougher. She looks at the buoy, then at the watch in your hand, then dives." },
   N("You watch the cap bob out to the buoy, round it, and back. When her hand slaps the stone, you stop the watch."),
@@ -585,6 +587,8 @@ scene("job_d_ships_done", { steps: [
   N("The house on the terrace has a ship's bell by the door. Before you can ring it, the letterbox opens from inside, and a voice behind the door says, dry as a logbook: \"Book, please. Through the slot.\""),
   N("You push it through. A long silence, broken only by pages turning."),
   N("\"Satisfactory. The freighter, entered at eleven fifty. Correct.\""),
+  // O-213: Rowan kennt Halvard aus Freddies Quest (Lookout Terrace, die Abschrift seiner Liste)
+  { when: F("met_halvard"), text: "Then, drier still: \"Rowan from the Academy. Freddie Camara's questions.\" A page turns. \"You asked better ones than most pilots. You keep a better tally, too.\"" },
   { when: (s) => V(s, "d_ship_coin") > 0, text: "A pause. \"And somebody has fed my telescope a coin, and written a forty-second stroke on the brass.\" A longer pause. \"In pencil. Hm.\"" },
   N("You decide not to answer that. Through the slot comes an envelope: fifteen coins, a compass needle on a thread, and a card with the bearing of the freighter written on the back."),
   ...J.PAY("d_ships")

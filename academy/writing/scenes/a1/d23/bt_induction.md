@@ -43,7 +43,7 @@ Gewicht ohne Pathos; Training wie für alle.
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `bt_practice_seen` ← `bt_practice` (Tag 2, „Das Battle Team stellt sich vor“)
 - `lilia_e1_done` ← `lilia_recruit` (Tag 22–25, „Captain's Choice: Lilia kommt zur Reihe“) [Option „"Being watched. Getting it wrong where people could see."“]
-- `met_willas` ← `bt_practice` (Tag 2, „Das Battle Team stellt sich vor“); Freetime willas [wenn !s.flags["met_" + id]]; Freetime willas [wenn nicht !!s.flags[k] › wenn !s.flags["met_" + id]]
+- `met_willas` ← `bt_practice` (Tag 2, „Das Battle Team stellt sich vor“); Freetime willas [wenn !s.flags["met_" + id]]; Freetime willas [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn !s.flags[…]
 
 **Entscheidungen des Spielers:**
 - `bt_induction` Auswahl

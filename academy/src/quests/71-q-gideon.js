@@ -24,9 +24,9 @@
 //     Karteikarten (STORY.gfile.start), er trägt Rowan ins Terrassenbuch ein (erster Gast, den er je eingetragen hat). Fällig: der erste
 //     Sonntag mindestens drei Tage später (DUE_FROM; sonst der nächste, und er sagt es). Stufe 2, Kalender.
 //   STUFE 2, Material und Entwürfe. Option „What would you tell a stranger about me?“ bei Nathan, Baylee, Anni, Georgie, Pippa (ab
-//     Friendly; darunter „I don't know you that well yet“, an dem Tag nicht noch einmal), Magnus, Cati, Zeynep (öffentliche Bücher,
+//     Friendly; trägt sie der Visitor, seine Fassung ohne Schwelle, O-233; darunter „I don't know you that well yet“, an dem Tag nicht noch einmal), Magnus, Cati, Zeynep (öffentliche Bücher,
 //     ohne Schwelle). Jede Antwort ist eine Karteikarte (STORY.gfile.give). Das Terrassenbuch gibt „Mr. Pryce“ (Friends), sobald Rowan es
-//     liest. Entwurf: abends 19:00–21:45 im Lesesaal der Library (Gideon am Tisch, STORY.stageAt), einer je Abend, am Tag vor dem Sonntag
+//     liest. Entwurf: abends 18:00–21:45 (O-233) im Lesesaal der Library (Gideon am Tisch, STORY.stageAt), einer je Abend, am Tag vor dem Sonntag
 //     zuletzt: q_gideon_draft öffnet die Akte (Pixel-Oberfläche), Gideon nennt genau einen Einwand; ein sauberer Entwurf beendet die
 //     Abende (q_gideon_clean). Hat Rowan „Mr. Pryce“ unter Friends gelegt: „You'd put me in it.“ — „You're the one person he can't get
 //     any more out of.“ (q_gideon_pryce_said, einmal).
@@ -50,15 +50,16 @@
 // TERMINE UND VERFALL: Stufe 1 verfällt nach 14 Tagen ohne Fortschritt still (QUEST.fail, q_gideon_lapsed; er schickt seine eigene
 //   Akte), ebenso, wenn kein Fälligkeitssonntag bis Tag 63 mehr ginge (Stellen nur bis Tag 60). Stufe 2 verfällt nicht: der Sonntag
 //   kommt; ohne Entwurf siehe oben. Sperrtage über BLOCK; kein Fälligkeitssonntag 35 (Ashtons Party), Sonntag 63 erst nach dem Empfang
-//   (ab 21:20); ab Tag 67 Ausgangssperre (O-231).
+//   (ab 21:20); ab Tag 67 Ausgangssperre (O-231). Nach jedem stillen Ende mit seiner eigenen Akte lässt er Rowan durch Nathan (sonst
+//   Baylee) ausrichten: „it went out on Sunday“ (q_gideon_sunday, erster Morgen in Bungalow 7 nach jenem Sonntag; O-234).
 // STIMMUNG (talkMood): sieben Tage nach q_gideon_cold grüßt Gideon nur „Mr. Vance.“ (q_gideon_cold_mood); am Tag nach dem Leugnen eine
 //   Zeile zu höflich (q_gideon_denied_mood).
 // GELESEN: met_*, <id>_hollowed, memories_back_<id>, s.post (home, n, out), KNOWS cati_7, s.duels (Placements, Partien gegen Georgie),
 //   Zuneigung (BOND), jessica_tea (Terrassenbuch), dee_sent_40.
 // NEUE FLAGS: q_gideon_nathan, q_gideon_anni, q_gideon_tomi, q_gideon_tomi_favor, q_gideon_denied, q_gideon_admit, q_gideon_pryce_said,
 //   q_gideon_ask_<id>, q_gideon_leona_done, q_gideon_leona_kept, leona_files_lead, leona_knows_gideon, q_gideon_noticed, q_gideon_cold,
-//   q_gideon_clean, q_gideon_ended, q_gideon_lapsed, q_gideon_owed, q_gideon_unsent, q_gideon_book_seen; Vars q_gideon_d0, q_gideon_deny, q_gideon_admit_day,
-//   q_gideon_due, q_gideon_dday, q_gideon_no_<id>, q_gideon_cold_day, q_gideon_fday, q_gideon_sig, q_gideon_sigday, q_gideon_cin (Uhrzeit des Hinaufkommens fürs Terrassenbuch).
+//   q_gideon_clean, q_gideon_ended, q_gideon_lapsed, q_gideon_owed, q_gideon_unsent, q_gideon_book_seen, q_gideon_sunday_said; Vars q_gideon_d0, q_gideon_deny, q_gideon_admit_day,
+//   q_gideon_due, q_gideon_dday, q_gideon_no_<id>, q_gideon_cold_day, q_gideon_fday, q_gideon_sig, q_gideon_sigday, q_gideon_cin (Uhrzeit des Hinaufkommens fürs Terrassenbuch), q_gideon_sun (Sonntag, an dem seine eigene Akte hinausging).
 // NEUE FAKTEN: data/knowledge/k84-q-gideon.json. NEUER GEGENSTAND: „Gideon's Left Glove“ (sprites-items.js).
 // NEU AUF DER KARTE: das Terrassenbuch (Pult), Catis Waage und Heft, Zeyneps Klapptisch mit Ledger (71-q-gideon-book.js).
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -115,7 +116,7 @@ const DUE = (s) => V(s, "q_gideon_due") || 0;
 const MR = (s) => (DUE(s) || DUE_FROM(s.day)) >= 61;
 const RECEPTION = 63;                                            // Empfang auf der Terrasse bis 21:15: das Ende danach
 const END_FROM_D = (d) => d === RECEPTION ? MIN(21, 20) : MIN(19, 20);
-const DRAFT_FROM = MIN(19), DRAFT_TO = MIN(21, 45), END_TO = MIN(22, 45);
+const DRAFT_FROM = MIN(18), DRAFT_TO = MIN(21, 45), END_TO = MIN(22, 45);
 const END_FROM = (s) => END_FROM_D(DUE(s) || s.day);
 const COLD = F("q_gideon_cold");
 const NOTICE = (s) => F("leona_knows_gideon")(s) && NF("q_gideon_noticed")(s);
@@ -255,7 +256,7 @@ scene("q_gideon_confront", {
     GF.start(),
     { flag: "q_gideon_admit" }, SET("q_gideon_admit_day", (s) => s.day), SET("q_gideon_due", (s) => DUE_FROM(s.day)),
     GI((s) => DUE_SAY(s)),
-    GI(`"The reading room in the Library, any evening from seven. Bring the cards. One draft an evening; I read slowly, and so does he. I'll tell you what's wrong with it, one thing at a time."`),
+    GI(`"The reading room in the Library, any evening from six. Bring the cards. One draft an evening; I read slowly, and so does he. I'll tell you what's wrong with it, one thing at a time."`),
     N((s) => `On your way out he stops at the lectern by the terrace door, takes the pen on its brass chain, and writes in a small upright hand. You read it upside down: G. Pryce. Guest: ${INIT(s)}. Vance. And the time you came up, to the minute, though you never once saw him look at a clock.`),
     TB.sign("gideon_rowan", null, "G. Pryce", (s) => V(s, "q_gideon_cin")),
     GI(`"Now you're a guest." Not quite a smile. "It's the first time I've signed for anybody. Don't make a habit of it."`),
@@ -544,22 +545,69 @@ STORY.earlyWake.unshift((s) => {
     if (STG(s) >= 2 && v.q_gideon_due && s.day > v.q_gideon_due) {
       if (!GF.sent(s)) GF.send(GF.count(s) ? "draft" : "own").run(s);
       if (STG(s) < 3) QUEST.stage(ID, 3).run(s);
-      if (!GF.count(s)) { f.q_gideon_lapsed = true; f.q_gideon_unsent = true; v.q_gideon_fday = s.day - 1; QUEST.fail(ID).run(s); return null; }
+      if (!GF.count(s)) { f.q_gideon_lapsed = true; f.q_gideon_unsent = true; v.q_gideon_fday = s.day - 1; v.q_gideon_sun = v.q_gideon_due; QUEST.fail(ID).run(s); return null; }
       if (s.day - v.q_gideon_due >= 7) { f.q_gideon_owed = true; QUEST.finish(ID).run(s); }
       return null;
     }
     if (STG(s) !== 1) return null;
     // zu spät zum Stellen (kein Fälligkeitssonntag bis LAST_DUE mehr): still zu Ende wie der Verfall
-    if (DUE_FROM(s.day) > LAST_DUE) { f.q_gideon_lapsed = true; v.q_gideon_fday = s.day - 1; GF.send("own").run(s); QUEST.fail(ID).run(s); return null; }
+    if (DUE_FROM(s.day) > LAST_DUE) { f.q_gideon_lapsed = true; v.q_gideon_fday = s.day - 1; v.q_gideon_sun = FIRST_SUN(s.day - 1); GF.send("own").run(s); QUEST.fail(ID).run(s); return null; }
     const sig = [STG(s), f.q_gideon_anni ? 1 : 0, f.q_gideon_tomi ? 1 : 0, f.q_gideon_denied ? 1 : 0, v.q_gideon_deny || "-"].join(":");
     if (v.q_gideon_sig !== sig) { v.q_gideon_sig = sig; v.q_gideon_sigday = s.day; return null; }
     if (s.day - (v.q_gideon_sigday || s.day) < LAPSE_DAYS) return null;
-    f.q_gideon_lapsed = true; v.q_gideon_fday = s.day - 1;
+    f.q_gideon_lapsed = true; v.q_gideon_fday = s.day - 1; v.q_gideon_sun = FIRST_SUN(s.day - 1);   // er schickt sie am nächsten Sonntag
     GF.send("own").run(s);
     QUEST.fail(ID).run(s);
   } catch (e) {}
   return null;
 });
+
+// ═══════════════ Nach dem stillen Ende: „It went out on Sunday.“ (O-234) ═══════════════
+// Endet die Quest still mit Gideons eigener Akte (Stufe 1 verfallen oder zu spät; Stufe 2 ohne Entwurf und Rowan nicht am Sonntag da),
+// schließt eine Zeile den Faden: Gideon lässt es Rowan durch Nathan ausrichten (ist Nathan ausgehöhlt, durch Baylee), am ersten Morgen in
+// Bungalow 7 nach dem Sonntag, an dem die Akte hinausging (Var q_gideon_sun), höchstens zehn Tage lang. Hat Rowan schon „How did Sunday
+// go?“ gefragt (q_gideon_ended), entfällt sie. Flag q_gideon_sunday_said.
+const SUN_SAID_DUE = (s) => F("q_gideon_lapsed")(s) && NF("q_gideon_ended")(s) && NF("q_gideon_sunday_said")(s) && !RUN(s) && !!V(s, "q_gideon_sun")
+  && s.day > V(s, "q_gideon_sun") && s.day - V(s, "q_gideon_sun") <= 10 && !BLOCK.has(s.day) && (UP("nathan")(s) || UP("baylee")(s));
+const SUN_EVE = (s) => s.day === V(s, "q_gideon_sun") + 1;
+const SUN_THINK = () => [
+  { think: "His own file. All of it true, and all of it about me. I never brought him a draft.", when: F("q_gideon_admit") },
+  { think: "Whatever he was writing down about me. It's gone now, to whoever he writes for.", when: NF("q_gideon_admit") }
+];
+scene("q_gideon_sunday", {
+  background: "commons_room", endAt: "@stay",   // wie q_gideon_start: Nathan im Zimmer oder Baylee auf der Veranda
+  steps: [
+    { flag: "q_gideon_sunday_said" },
+    { when: NOT(UP("nathan")), jump: "baylee" },
+    { show: "nathan" },
+    N("Nathan is halfway into a sock when you sit up, and whatever he has been saving is plainly too big to wait for the other one."),
+    NA((s) => `"ROWAN. Glove guy found me ${SUN_EVE(s) ? "last night" : "on Sunday night"}. At the Terraces. He didn't walk up, he sort of APPEARED, like a waiter."`),
+    NA(`"He said, 'Mr. Whisper, would you tell Mr. Vance it went out on Sunday.' And I said, what did? And he said, 'He'll know, or he won't. Either way, it's gone.' And then he said THANK YOU. Like I'd passed him the salt!"`),
+    N("He gets the sock on, finally, and looks at you over his knee."),
+    NA(`"So it went out on Sunday." Quieter. "Do you know what went out?"`),
+    ...SUN_THINK(),
+    NOTE(ID, "Sent word through Nathan that \"it went out on Sunday.\" He didn't say what, and Nathan didn't know."),
+    { time: 5 },
+    { end: true },
+    { label: "baylee" },
+    { bg: "commons_beach" },
+    { show: "baylee" },
+    N("Baylee is on the porch step with his coffee. He waits until you're beside him."),
+    BA((s) => `"Glove fella. ${SUN_EVE(s) ? "Last night" : "Sunday night"}."`),
+    N("A pause."),
+    BA(`"Said to tell you it went out Sunday."`),
+    N("A long pause."),
+    BA(`"Didn't say what." He drinks his coffee. "Didn't ask."`),
+    ...SUN_THINK(),
+    NOTE(ID, "Sent word through Baylee that \"it went out Sunday.\" He didn't say what."),
+    { time: 5 }
+  ]
+});
+W.events.push(
+  { id: "ev_q_gideon_sunday", scene: "q_gideon_sunday", from: "07:00", to: "08:40",
+    when: (s) => SUN_SAID_DUE(s) && (UP("nathan")(s) ? (s.location === "commons_room" && PLACE("nathan", s) === "commons_room")
+      : (s.location === "commons_beach" && PLACE("baylee", s) === "commons_beach")) }
+);
 
 // ═══════════════ Kalender (nur der feste Termin, den Rowan kennt) ═══════════════
 (window.ppDatesExtra = window.ppDatesExtra || []).push(
@@ -621,12 +669,22 @@ OPTS.georgie = [
      { when: LOST_G, ...GF.give("never_georgie") }],
     ["turn3"]) }
 ];
+// Pippa bleibt fragbar, auch wenn der Visitor sie trägt (O-233, Spielgestalter „wie empfohlen“): dann in seiner Fassung (Bibel pippa.guest:
+// die Kamera bleibt verschlossen, der Witz kommt nie zu spät, er erzählt anderen, Rowan gehöre ihr), ohne Ausweichen unter Friendly;
+// der Abzug stammt von vorher.
+const P_VIS = NOT(NOT_HOST("pippa"));
+const PRINT = (s) => GF.said(s, "photo").replace(/^Pippa: a print/, "A print").split(". \"")[0];
 OPTS.pippa = [
-  { text: ASK, when: (s) => ASKABLE("pippa")(s) && s.day >= 12, steps: ANSWER("pippa", B1("pippa"),
+  { text: ASK, when: (s) => AT_STAGE(2)(s) && !SENT_TIME(s) && !COLD(s) && NF("q_gideon_ask_pippa")(s) && V(s, "q_gideon_no_pippa") !== s.day
+      && NF("pippa_hollowed")(s) && s.day >= 12, steps: ANSWER("pippa", OR(P_VIS, B1("pippa")),
     [SAY("pippa", `"I don't know you that well yet! I've got you a bit soft round the edges." The grin arrives a little late. "Give it a roll or two."`)],
-    [SAY("pippa", `"A stranger? I wouldn't TELL them anything. I'd show them one." She's already in the satchel, among the paper envelopes. "Here. The truest one I've got."`),
-     N((s) => { const x = GF.said(s, "photo").replace(/^Pippa: a print/, "A print").split(". \"")[0]; return x + ", caught mid-sentence, neither of you looking at the camera."; }),
-     SAY("pippa", `"There's a rule: I show people their pictures first. So you're the first to see it."`)],
+    [SAY("pippa", `"A stranger? I wouldn't TELL them anything. I'd show them one." She's already in the satchel, among the paper envelopes. "Here. The truest one I've got."`, { when: NOT(P_VIS) }),
+     N((s) => PRINT(s) + ", caught mid-sentence, neither of you looking at the camera.", { when: NOT(P_VIS) }),
+     SAY("pippa", `"There's a rule: I show people their pictures first. So you're the first to see it."`, { when: NOT(P_VIS) }),
+     SAY("pippa", `"I'm busy just now. But for you, never." The grin arrives exactly on time. "A stranger? I wouldn't tell them anything. I'd show them one."`, { when: P_VIS }),
+     N("The camera hangs at her hip with the cap on the lens. She takes an envelope out of the satchel without looking for it.", { when: P_VIS }),
+     N((s) => PRINT(s) + ", caught mid-sentence, neither of you looking at the camera. The date on the back, in her small square hand, is weeks old.", { when: P_VIS }),
+     SAY("pippa", `"And then I'd tell them you're mine." She says it the way you'd tell someone the time. "That part's not on the print."`, { when: P_VIS })],
     ["photo"]) }
 ];
 OPTS.magnus = [
@@ -690,7 +748,7 @@ OPTS.gideon = [
   { text: "\"About the file…\"", when: (s) => AT_STAGE(2)(s) && !SENT_TIME(s) && !COLD(s),
     steps: [ME("\"About the file…\""),
       GI((s) => GF.clean(s) ? `"It's finished. ${WHEN(s, DUE(s))} at seven it goes. Afterwards, the terrace."`
-        : `"${WHEN(s, DUE(s))} at seven. The reading room, any evening from seven until then.${GF.count(s) ? "" : " You haven't shown me a draft yet."}"`),
+        : `"${WHEN(s, DUE(s))} at seven. The reading room, any evening from six until then.${GF.count(s) ? "" : " You haven't shown me a draft yet."}"`),
       { choice: [
         OPT(`"Tell me the rules again."`, [
           GI(`"An entry under every heading. Nothing he can pay for, cure, or reach somebody through. Everything true and written down where he already reads. At most one thing he has already."`) ]),

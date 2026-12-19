@@ -366,7 +366,7 @@ Contradiction: the loudest girl on the island spends her best hours underwater, 
 - Haltung freddie→teobalt +2 (He sat on the beach nine mornings timing her) — `tf_coda` (Tag 10–26, „Bahnen in der Bucht“) [wenn nicht tf_together]
 - Haltung freddie→teobalt +1 (He came back and apologized in four numbered items) — `tf_race` (Tag 12–26, „Teobalt verliert ein Rennen“)
 - Haltung freddie→tomi +1 (He was gracious about losing to her) — `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_freddie_seen]
-- Haltung bex→freddie +1 (Caught one of her references) — Freetime bex [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] …]
+- Haltung bex→freddie +1 (Caught one of her references) — Freetime bex [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn…]
 
 ### Flags rund um Winifred "Freddie" Camara (gesetzt → gelesen)
 

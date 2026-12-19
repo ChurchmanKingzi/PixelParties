@@ -87,7 +87,7 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
 - `met_cas` ← `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht met_cas]; `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht isle_cas_done]; `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) [wenn !(s.flags || {})[k]]; `marit_matinee` (Tag 21, „Die Matinee“) [wenn !(s.flags || {})[k]]; +6
 - `ashton_owed_word` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [über isle_ashton › wenn nicht isle_ashton_done › wenn CHAL_PRE(s) && …]
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
-- weiß `jessica_x_ashton_watched` („Of Ashton she says he plays beautifully until somebody is watching, a…“) ← Freetime jessica [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „…]
+- weiß `jessica_x_ashton_watched` („Of Ashton she says he plays beautifully until somebody is watching, a…“) ← Freetime jessica [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.…]
 
 **Entscheidungen des Spielers:**
 - `ferry_jessica` Auswahl [wenn nicht met_jessica]

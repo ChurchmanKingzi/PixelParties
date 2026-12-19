@@ -34,13 +34,13 @@ Knobeln ohne Pfeil; Bex laut, schnell, verletzt. Pippa und Trixie je ein Satz Hi
 ## Aus dem Code
 
 **Code-Szenen** (7, zusammen ~1287 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_phone` — 71-q-victoria.js:402 · ~102 Wörter
-- `q_victoria_bex_cut` — 71-q-victoria.js:697 · ~119 Wörter
-- `q_victoria_pippa` — 71-q-victoria.js:632 · ~76 Wörter
-- `q_victoria_trixie` — 71-q-victoria.js:641 · ~103 Wörter
-- `q_victoria_camille` — 71-q-victoria.js:664 · ~167 Wörter
-- `q_victoria_name` — 71-q-victoria.js:713 · ~492 Wörter
-- `q_victoria_ask_interview` — 71-q-victoria.js:414 · ~228 Wörter
+- `q_victoria_phone` — 71-q-victoria.js:404 · ~102 Wörter
+- `q_victoria_bex_cut` — 71-q-victoria.js:699 · ~119 Wörter
+- `q_victoria_pippa` — 71-q-victoria.js:634 · ~76 Wörter
+- `q_victoria_trixie` — 71-q-victoria.js:643 · ~103 Wörter
+- `q_victoria_camille` — 71-q-victoria.js:666 · ~167 Wörter
+- `q_victoria_name` — 71-q-victoria.js:715 · ~492 Wörter
+- `q_victoria_ask_interview` — 71-q-victoria.js:416 · ~228 Wörter
 
 **Auslöser:**
 - aufgerufen von `q_victoria_menu` in `q_victoria_start` (Tag 10–84, „The Whole Truth – Die Vorladung“)

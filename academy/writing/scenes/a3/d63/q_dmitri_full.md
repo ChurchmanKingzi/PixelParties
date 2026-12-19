@@ -23,6 +23,7 @@ Vollmond, jeder Bungalow wirft seinen Schatten, eine weiße Straße übers Meer.
 - Decke (`q_dmitri_blanket`, Stufe 4): morgens um sieben steht die Kanne mit einer Tasse Tee auf der Stufe von 7, dazu die Karte mit der Zeile und „03:30 TO 06:20. THANK YOU FOR THE BLANKET. … —6“. +2.
 - Jeder Zweig: `dmitri_x_last_line`, `dmitri_x_gave_thermos`, `QUEST.finish` (Skill „Waking Hour“), Gegenstand „Dmitri's Thermos“ (Pockets). Dmitri kauft sich danach eine neue vom Nachtmarkt und verbeult sie absichtlich (Option „How's the last one?“, OPEN O-189). Einmal danach: „How's the last one?“ – „It has not been thrown away all week. That is a record.“ und die neue Kanne: „I dropped it on purpose. It looked like a stranger.“
 - „Seven“ als Anrede nur ab Friend.
+- Kulisse (OPEN O-190): In der Vollmondnacht bleibt die gemalte Nachtfassung mit Mond (`STORY.moon.shown`); bei bedecktem Himmel oder nach Monduntergang (gegen sechs) zeigte das Spiel die mondlose Fassung.
 
 ## Ton
 Die Wache ist das Herz: nichts passiert, und genau das ist das Geschenk. Kein Kitsch, kein Wort über Gründe; nur Uhrzeiten, Gezeiten, eine Möwe, ein Nicken. Am Morgen ist Dmitri beinahe heiter („Names are for things that might be forgotten.“).

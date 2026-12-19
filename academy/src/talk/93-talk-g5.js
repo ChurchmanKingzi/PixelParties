@@ -141,8 +141,9 @@ function TALK(id, ep, o) {
   scene(k, { steps: [
     VIEW,
     { when: (s) => !s.flags["met_" + id], jump: "meet" },
-    { when: (s) => !!s.flags[seen], jump: "again" },
     { label: "main" },
+    // auch nach dem Kennenlernen: _seen ohne Bekanntschaft (week2 ab Tag 15, 99-talk-route.js, O-341) → gleich „again“
+    { when: (s) => !!s.flags[seen], jump: "again" },
     ...LN(id, o.main),
     { flag: seen }, { time: o.time || 5 }, { end: true },
     { label: "meet" },

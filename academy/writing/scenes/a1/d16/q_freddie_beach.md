@@ -17,7 +17,7 @@ status: neu
 Rowan sitzt mit dem Skizzenbuch am Commons-Strand, während Freddie an der roten Boje zeichnet. Sie schwimmt herein, steht im Flachen auf und sieht, dass jemand wartet. Sie wird still, sagt den Satz über das Warten und zeichnet Rowan als Karte: ein Oktopus am Strand, YOU (DEFINITE), Cost: none, WAITS ON THE BEACH. Ist Rowan nicht da, steckt die Zeichnung am Morgen danach im Fensterladen, mit leerem Strand.
 
 ## Festgelegt
-- Ereignis 07:20–08:05 am Commons-Strand am verabredeten Tag: dem nächsten Tag ohne Sperre, an dem der Wetterplan um 06:40 und 07:30 weder Regen noch Sturm noch Nebel hat (Freddie nennt ihn in q_freddie_eels; das Wetter steht vorher fest). Das Skizzenbuch geht zurück; Gegenstand „Freddie's Drawing“ (Andenken). `QUEST.finish` (Skill „Well Swum“). +5, Flag `q_freddie_waited`, Fakten `freddie_x_nobody_waited`, `freddie_x_q_waited`.
+- Ereignis 07:20–08:05 am Commons-Strand am verabredeten Tag: dem nächsten Tag ohne Sperre (Freddie nennt ihn in q_freddie_eels). Der Kalendereintrag (07:30) hält den Morgen trocken; die frühere Wetterprüfung (06:40/07:30) ist gestrichen (O-214, Spielgestalter „wie empfohlen“). Das Skizzenbuch geht zurück; Gegenstand „Freddie's Drawing“ (Andenken). `QUEST.finish` (Skill „Well Swum“). +5, Flag `q_freddie_waited`, Fakten `freddie_x_nobody_waited`, `freddie_x_q_waited`.
 - Drei Fassungen des Satzes: ohne Teobalt und ohne Vorwissen „At home nobody ever waited on the beach … I didn't know I wanted somebody to“; mit `freddie_x_nobody_waited` „You kept it.“; mit `tf_together` wartet Teobalt für die Bahnen (er stoppte sie um 06:40 hinaus und ging um sieben zu seiner Rota), aber niemand für „the bit where I'm just out there“.
 - Nicht gewartet (q_freddie_left, Haken nach „dawn“ in sleep; OPEN O-212): Zeichnung im Fensterladen, leerer Strand im Textfeld, auf der Rückseite „THE BOOK'S FINISHED. ALL THREE. THANK YOU FOR THE ASKING. — F.“; `freddie_x_q_finished`, +2, ebenfalls `QUEST.finish`.
 - Danach einmal „The book…“ bei Freddie (neues Skizzenbuch, die Krabbe unter Bungalow 4).
@@ -33,8 +33,8 @@ Leise, eine der zwei Stellen, an denen Freddie leise wird (Profil). Danach sofor
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~636 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_freddie_beach` — 71-q-freddie.js:740 · ~531 Wörter
-- `q_freddie_left` — 71-q-freddie.js:775 · ~105 Wörter
+- `q_freddie_beach` — 71-q-freddie.js:739 · ~531 Wörter
+- `q_freddie_left` — 71-q-freddie.js:774 · ~105 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_freddie_beach` → `q_freddie_beach` 07:20–08:05

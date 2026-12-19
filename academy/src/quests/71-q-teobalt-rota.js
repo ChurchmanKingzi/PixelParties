@@ -19,7 +19,7 @@
 //   Reihenfolge, das Budget (Lesen setzt figures(s): erst dann kann Rowan in der Ratssitzung die Zahlen vortragen) und die letzte Seite.
 // DAS BOILERBUCH (Kladde am Nagel neben dem Boiler in Mamas Küche; Sprite rückwirkend immer da, Klickstelle „The boiler“): read(day)
 //   ist der Stand des Tages, write(who, value) trägt ein; logLines(s) gibt die letzten Einträge als Text.
-// GRAFIK/TON (CLAUDE.md): Leinwand in Palettenfarben, Rasterzelle wie die Karte (cellOf), harte box-shadow-Ringe, 3×5-Pixelschrift, Blinken
+// GRAFIK/TON (CLAUDE.md): Leinwand in Palettenfarben, Rasterzelle wie die Karte, mindestens 3 (cellOf, O-296), harte box-shadow-Ringe, 3×5-Pixelschrift, Blinken
 //   per Takt. Klänge: Zeile wählen (ui_click), Vergleich ohne Fehler (ui_error), Fehler gefunden (reveal), Zuteilen (placement),
 //   Überschneidung (ui_error), Anheften (booster_card_land), Öffnen (shuffle), Schließen (discard).
 //
@@ -225,14 +225,20 @@ const glyph = (ch) => (GL[ch] || GL[" "]).join("");
 // Anzeige des gewählten Namens: „Rowan“/„Vance“ stehen wörtlich im Spielstand, sub() (_tail.html) ersetzt sie wie in allen Texten
 const SB = (x) => { try { return typeof sub === "function" ? sub(String(x)) : String(x); } catch (e) { return String(x); } };
 const textW = (t) => SB(t).length * 4 - 1;
+// Rasterzelle (OPEN O-296): wie die Karte, solange das Blatt ganz ins Fenster passt; die 3×5-Schrift bleibt aber bei Zelle 3 (15 px hohe
+// Buchstaben), sobald die Breite dafür reicht. Bei 1280×720 und größer ändert das nichts (Zelle 3 bzw. 4); in kleinen Fenstern
+// (960×540, Handy quer 844×390), wo vorher Zelle 2 galt (10 px, kaum lesbar), rollt das Fenster dafür ein Stück. Wischen geht auch über
+// dem Blatt (touch-action pan-y), gewählt wird per Klick/Tippen (nicht schon beim Aufsetzen des Fingers).
 const cellOf = (CW, CH) => {
-  let cell = 3;
-  try { const mc = document.querySelector("#mapRoot canvas"); if (mc && mc.width) cell = Math.round(mc.getBoundingClientRect().width / mc.width); } catch (e) {}
-  return Math.max(2, Math.min(cell || 3, Math.floor((Math.max(innerWidth, 320) - 60) / CW), Math.floor((Math.max(innerHeight, 400) - 230) / CH) || 2));
+  let map = 3;
+  try { const mc = document.querySelector("#mapRoot canvas"); if (mc && mc.width) map = Math.round(mc.getBoundingClientRect().width / mc.width) || 3; } catch (e) {}
+  const W = Math.max(innerWidth, 320), H = Math.max(innerHeight, 300);
+  const byW = Math.floor((W - 60) / CW), fit = Math.min(byW, Math.floor((H * 0.9 - 200) / CH));
+  return Math.max(2, Math.min(byW, Math.max(Math.min(map, fit), 3)));
 };
 const mkCanvas = (host, CW, CH, cell) => {
   const c = document.createElement("canvas"); c.width = CW; c.height = CH; const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
-  c.style.cssText = "display:block;margin:0 auto;image-rendering:pixelated;cursor:pointer;touch-action:none;width:" + CW * cell + "px;height:" + CH * cell + "px;box-shadow:0 0 0 3px " + C.frame + ",0 0 0 6px " + C.corkL + ",0 0 0 9px " + C.frame;
+  c.style.cssText = "display:block;margin:0 auto;image-rendering:pixelated;cursor:pointer;touch-action:pan-y;width:" + CW * cell + "px;height:" + CH * cell + "px;box-shadow:0 0 0 3px " + C.frame + ",0 0 0 6px " + C.corkL + ",0 0 0 9px " + C.frame;
   c.dataset.ppPx = "aus"; host.appendChild(c);
   const R = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
   const T = (x, y, t, col) => { t = SB(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase(); for (let i = 0; i < t.length; i++) { const gl = glyph(t[i]); for (let r = 0; r < 5; r++) for (let k = 0; k < 3; k++) if (gl[r * 3 + k] === "#") R(x + i * 4 + k, y + r, 1, 1, col); } };
@@ -240,6 +246,11 @@ const mkCanvas = (host, CW, CH, cell) => {
   const scr = (x, y) => { const r = c.getBoundingClientRect(); return [r.left + (x + 0.5) / CW * r.width, r.top + (y + 0.5) / CH * r.height]; };
   return { c, g, R, T, at, scr };
 };
+// Knopfzeile und Erklärzeile unter dem Blatt: klebt am unteren Rand des Fensters, wenn es rollen muss (kleine Fenster, O-296), damit
+// die Zeile zum angetippten Eintrag zu sehen bleibt; harter Rand oben statt Schatten
+const FOOT = (k) => '<div style="position:sticky;bottom:0;background:var(--panel);box-shadow:0 -2px 0 0 var(--edge);margin-top:14px;padding:8px 0 0;'
+  + 'display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px 12px"><p id="' + k + 'Bar" style="margin:0;white-space:nowrap"></p>'
+  + '<p id="' + k + 'Info" style="min-height:2.6em;margin:0;flex:1 1 260px"></p></div>';
 const clip = (t, n) => { t = String(t); return t.length > n ? t.slice(0, n) : t; };
 // Haken und Strich als Sprites (keine Glyphen)
 const TICK = ["....#", "...#.", "#.#..", ".#..."];
@@ -269,9 +280,9 @@ function board(s) {
     const CH_B = TOP + rows.length * ROW_H + (off ? 12 : 0) + 6 + LEGEND.length * 7 + 6;
     const cell = cellOf(CW_B, CH_B);
     o.hidden = false;
-    o.innerHTML = '<div style="max-width:min(96vw,' + Math.max(640, CW_B * cell + 40) + 'px);margin:0 auto"><h2>The duty rota</h2>'
+    o.innerHTML = '<div style="max-width:min(96vw,' + Math.max(640, CW_B * cell + 52) + 'px);margin:0 auto"><h2>The duty rota</h2>'
       + '<p style="margin:0 0 6px">' + (finding ? "Click a line to read it. Click two lines to hold them side by side." : "Click a line to read it.") + '</p>'
-      + '<div id="roCv"></div><p id="roBar" style="margin:12px 0 6px;white-space:nowrap"></p><p id="roInfo" style="min-height:2.6em;margin:6px 0"></p></div>';
+      + '<div id="roCv"></div>' + FOOT('ro') + '</div>';
     const K = mkCanvas(document.getElementById("roCv"), CW_B, CH_B, cell), { R, T } = K;
     const info = (t) => { const el = document.getElementById("roInfo"); if (el) el.innerHTML = SB(t); };
     const st = { sel: [], hover: -1, blink: 0, flash: 0, flashCol: null, done: false };
@@ -324,7 +335,7 @@ function board(s) {
       info(sameT && !same ? "Same time, different people, different places. That's what a rota is for." : same && !sameT ? "Same person, different times. That's just a busy week." : "Nothing wrong between those two.");
       draw();
     };
-    K.c.onpointerdown = (e) => {
+    K.c.onclick = (e) => {
       if (st.done || st.flash) return;
       const [x, y] = K.at(e), i = hit(x, y); if (i < 0) return;
       say(rows[i]); snd("ui_click", 0.25);
@@ -370,9 +381,9 @@ function replan(s) {
     const CH_R = RTOP + rows.length * RH + 14;
     const cell = cellOf(CW_R, CH_R);
     o.hidden = false;
-    o.innerHTML = '<div style="max-width:min(96vw,' + Math.max(640, CW_R * cell + 40) + 'px);margin:0 auto"><h2>Thursday, again</h2>'
+    o.innerHTML = '<div style="max-width:min(96vw,' + Math.max(640, CW_R * cell + 52) + 'px);margin:0 auto"><h2>Thursday, again</h2>'
       + '<p style="margin:0 0 6px">One name on each line. Click a square to give somebody the job. Nobody can be in two places at once; LEAVE means it doesn\'t get done.</p>'
-      + '<div id="rpCv"></div><p id="rpBar" style="margin:12px 0 6px;white-space:nowrap"></p><p id="rpInfo" style="min-height:2.6em;margin:6px 0"></p></div>';
+      + '<div id="rpCv"></div>' + FOOT('rp') + '</div>';
     const K = mkCanvas(document.getElementById("rpCv"), CW_R, CH_R, cell), { R, T } = K;
     const info = (t) => { const el = document.getElementById("rpInfo"); if (el) el.innerHTML = SB(t); };
     const st = { blink: 0, hover: null };
@@ -408,7 +419,7 @@ function replan(s) {
       if (n) info("<b>" + (n >> 1 || 1) + " clash" + (n > 2 ? "es" : "") + ".</b> Somebody is down for two things at once. The red lines."); };
     const timer = setInterval(() => { if (!clashes().size) return; st.blink++; draw(); }, 400);
     const end = (r) => { clearInterval(timer); o.hidden = true; o.innerHTML = ""; if (window.__ppReplan) window.__ppReplan._live = false; if (r) SV(cur(s)).pending = r; resolve(r); };
-    K.c.onpointerdown = (e) => {
+    K.c.onclick = (e) => {
       const [x, y] = K.at(e), h = hit(x, y); if (!h) return;
       const r = rows[h[2]]; if (r.fixed) { snd("ui_error", 0.2); return; }
       if (!allowed(h[0], h[1], s)) { snd("ui_error", 0.25); info(esc(BY[h[0]].what + ": " + whyNot(h[0], h[1]).toLowerCase() + ".")); return; }
