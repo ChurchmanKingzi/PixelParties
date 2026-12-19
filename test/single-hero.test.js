@@ -19,8 +19,8 @@ test('Bannliste: jeder Name ist eine echte Karte, Hand of Death und Eraser Beam 
 });
 
 test('Deckprüfung: Haupt-, Potion- und Seitendeck, nur der mittlere Hero zählt', () => {
-  const deck = { mainDeck: ['Fireball', 'Hand of Death', 'Hand of Death'], potionDeck: [], sideDeck: ['Eraser Beam'], heroes: [{ hero: 'A' }, { hero: 'B' }, { hero: 'Hel, the Bound Specter' }] };
-  assert.deepEqual(SH.bannedInDeck(deck), ['Hand of Death', 'Eraser Beam'], 'äußerer Hero Hel wird nie geladen, zählt also nicht');
+  const deck = { mainDeck: ['Fireball', 'Hand of Death', 'Hand of Death'], potionDeck: [], sideDeck: ['Eraser Beam'], heroes: [{ hero: 'A' }, { hero: 'B' }, { hero: 'Kohta, Master of Super-Killing' }] };
+  assert.deepEqual(SH.bannedInDeck(deck), ['Hand of Death', 'Eraser Beam'], 'äußerer Hero Kohta wird nie geladen, zählt also nicht');
   assert.deepEqual(SH.bannedInDeck({ ...deck, heroes: [{ hero: 'A' }, { hero: 'Kohta, Master of Super-Killing' }, {}] }), ['Kohta, Master of Super-Killing', 'Hand of Death', 'Eraser Beam']);
   assert.deepEqual(SH.bannedInDeck({ mainDeck: ['Fireball'], heroes: [] }), []);
   assert.deepEqual(SH.bannedInDeck(null), []);

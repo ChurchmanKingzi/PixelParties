@@ -32,7 +32,6 @@
     'Decapitating Strike',                // besiegt ein Ziel mit 50 oder weniger HP nach Schaden
     'Kohta, Master of Super-Killing',     // besiegt ein beliebiges Ziel
     'Infallible Oracle Pythia',           // besiegt nach drei Zählern das gewählte Ziel
-    'Hel, the Bound Specter',             // besiegt sich selbst, wenn kein Artifact ausgerüstet werden kann
     'Last Resort',                        // der Anwender wird besiegt
     'Metamorphosis of Serket',            // opfert den Anwender
     'Divine Gift of Sacrifice',           // Kosten: ein eigener Hero wird geopfert (der einzige!)
