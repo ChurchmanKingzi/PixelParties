@@ -22,18 +22,20 @@ Senna Marchetti steht während der Quest morgens an den Stufen am Molenkopf, Bad
 - Seite 3 (`senna3`, `senna_x_q_grass`): Hinter der Boje gibt es im Riff genau eine Lücke; dahinter steht auf dem Sand etwas Dünnes wie Haar und ist jedes Mal weg, bevor sie nah ist. „Nobody believes in mornings anymore.“ Sie verweist auf Maud („The bird woman out on Sandpiper Spit counts every one of them. Ask her when.“), sonst fände man deren Spur nur zufällig (Spiel-QA 14.12.2026).
 - Beim Wiedersehen (schon `met_senna`) eine Erzählzeile vor der Wahl, damit das Gespräch nicht mit einer nackten Auswahl beginnt.
 - Sonst Smalltalk je Tag (drei Fassungen). Senna nennt Freddie „the girl in the gold jacket“.
+- Sennas Aushang d_senna (Tag 29, `96-jobs_d.js`) hat seit O-213 eine Fassung für Bekannte (`met_senna`): am ersten Morgen „Academy. You. Good. … I said you could hold the watch.“
+- Hat Rowan Sennas Stoppuhr-Job (`d_senna`) oder ihn heute schon gemacht, steht Senna morgens nicht auf den Molenstufen (sie schwimmt zur Boje; `JOB_SWIM`, O-349).
 
 ## Ton
 Knapp, sportlich, mit Italienisch nur im Rhythmus; die Stoppuhr höchstens einmal je Szene.
 
 ## Offene Fäden
-- Sennas Aushang d_senna (Tag 29) kennt sie noch als Fremde (OPEN O-213).
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~456 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_freddie_senna` — 71-q-freddie.js:230 · ~456 Wörter
+- `q_freddie_senna` — 71-q-freddie.js:232 · ~456 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

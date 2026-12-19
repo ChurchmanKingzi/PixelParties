@@ -51,7 +51,7 @@ Abendliches Kammerspiel, liebevoll und trocken; Fiona führt als strenge Lehreri
 - `sf_shadow_went` ← `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“) [Option „"Go over and say hello. In the other voice."“]
 - `tod_fiona_secret` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - `tod_sammy_asked_fiona` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Sammy's had his hand up all night. Let him ask."“]
-- weiß `fiona_x_candle_philosophy` („She says one lights a candle not to be seen lighting it, but because …“) ← Freetime fiona [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht !SUPPED(s) › Option „"…]
+- weiß `fiona_x_candle_philosophy` („She says one lights a candle not to be seen lighting it, but because …“) ← Freetime fiona [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn ni…]
 - $sf_stage ← `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“); `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“); `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“)
 
 **Entscheidungen des Spielers:**

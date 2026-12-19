@@ -17,7 +17,7 @@
 //   · Vier Fundstellen in der Rare Hall (gate__0), je mit Höchstgröße:
 //       karaoke  Common Room, unter der Staubhülle der Karaokemaschine (3)    tin     Common Room, Keksdose („cookie tin“) an der Teeküche (2)
 //       shield   Lobby, hinter dem Wohnheimschild auf dem Pokalregal (2)      mail    Lobby, ein leeres Messingpostfach, nur durch den Schlitz (1)
-//     und zwei Stellen zum Warten bis zur nächsten Viertelstunde (Lobbysofa, Fenster im Common Room; dort auch Brandens Zettel lesen).
+//     und zwei Stellen zum Warten bis zur nächsten Viertelstunde (niedriger Tisch in der Lobbyecke, Fenster im Common Room; dort auch Brandens Zettel lesen).
 //   · DIE KNOBELEI: Alle vier sollen um sechs zugleich klingeln (17:58–18:02 zählt), also Hen um fünf, Tomato um Viertel nach, Rocket
 //     um halb, Egg um Viertel vor sechs; Größen und Annis Runde lassen genau eine Lösung zu (Hen Karaoke, Tomato Schild, Rocket Dose,
 //     Egg Postfach). Wer im Raum versteckt, in dem Anni gerade ist, wird erwischt (ding_caught): sie nimmt diesen Wecker mit, trägt
@@ -66,7 +66,8 @@ const SPOTS = {
   mail: { label: "The brass mailboxes", lid: "rare_lobby", room: "L", tx: 3, ty: 12, max: 1, place: "in an empty brass mailbox", from: "an empty brass mailbox" }
 };
 const WAITS = {
-  sofa: { label: "The lobby sofa", lid: "rare_lobby", tx: 15, ty: 12 },
+  // Kartenrunde 8 hat das Lobbysofa entfernt (O-312): gewartet wird am niedrigen Tisch in der Ecke unten links (Tisch gate__0 2–3/15, Stelle davor)
+  table: { label: "The low table in the corner", lid: "rare_lobby", tx: 3, ty: 14 },
   window: { label: "The common-room window", lid: "rare_common_room", tx: 10, ty: 3 }
 };
 const NO_ROUND = new Set([19, 26, 27, 47]);
@@ -209,11 +210,11 @@ scene("ding_lone", { steps: [
 const NEXTQ = (m) => (Math.floor(m / 15) + 1) * 15;
 for (const w of Object.keys(WAITS)) {
   scene("ding_wait_" + w, { steps: [
-    N((s) => (w === "sofa" ? "The lobby sofa is blue, and gives under you like a tired dog. " : "From the common-room window you can see the bench under the lamp, and Branden on it, sitting on his hands. ")
+    N((s) => (w === "table" ? "On the low table in the corner somebody has left a red deck box and three cards face up, as if the game might come back for them. You lean on the edge. " : "From the common-room window you can see the bench under the lamp, and Branden on it, sitting on his hands. ")
       + "It's " + CLOCK(s.minutes) + "."),
     { choice: [
       { text: "Wait for the next quarter of an hour.", when: (s) => live(s) && NEXTQ(s.minutes) <= MIN(18), steps: [
-        N((s) => w === "sofa" ? "You wait. Blue collars come and go with somewhere to be. Nobody asks where you have to be." : "You wait at the window. Down on the bench Branden holds up his wrist and taps it, twice, very seriously."),
+        N((s) => w === "table" ? "You wait. Blue collars come and go with somewhere to be. Nobody asks where you have to be." : "You wait at the window. Down on the bench Branden holds up his wrist and taps it, twice, very seriously."),
         { run: (s) => { s.minutes = Math.max(s.minutes, NEXTQ(s.minutes)); }, _h: ["ding_wait"] }] },
       { text: "Read Branden's timetable again.", steps: [N("Branden's capitals, pressed so hard they come through on the back: " + TIMETABLE)] },
       { text: "Go on.", steps: [] }

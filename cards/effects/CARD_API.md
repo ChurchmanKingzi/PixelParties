@@ -55,6 +55,12 @@ Ein Effekt „gilt als Attack/Spell", wenn er selbst keine Attack-/Spell-KARTE i
 * **Wächter:** `scripts/checks/check-treated-as-level.js`, geprüft in `test/treated-as-level.test.js`: (1) jede Deklaration nennt ein Level (Heldenkarte: Ability — Attack Fighting, Spell Magieschule); (2) Skripte von Nicht-Attack-/Spell-Karten, die eine Attack-/Spell-Kette melden oder mit Schadensart `attack`/`spell` treffen, tragen die Deklaration (oder den Stempel). `npm test` schlägt sonst fehl.
 * **Heldeneffekte ohne Aktionskosten** beenden ihre Auflösung in `resolveHeroEffectActivation` (`endeEffektImmunitaeten`): Ausweichen (Accidental Dodge) und andere Effekt-Immunitäten enden mit dem Effekt, nicht erst am Zugende.
 
+## ★★★ MODUS „SINGLE HERO“: NUR DER MITTLERE HERO — KARTEN, DIE EINEN HERO AUTOMATISCH BESIEGEN, SIND GEBANNT (Spielgestalter 19.12.2026)
+
+Im Modus „Single Hero“ (`gs.singleHero`; Online-PvP-Raum mit `singleHero: true`, Kampagnen-Duell mit `singleHero`) werden die beiden äußeren Heroes und ihre Starting Abilities nicht geladen: ihre Plätze sind leere Hero-Slots (kein Name, 0 HP — dieselbe Form wie ein gelöschter Held), der Client zeichnet die äußeren Zonen gar nicht. Wirkt ein Kartentext auf „Heroes", gelten nur die vorhandenen (`hero.name`); schreibe Effekte deshalb wie bisher über Plätze MIT Namen (nie `heroes[0]`/`heroes[2]` voraussetzen).
+
+**Neue Karte, die einen Hero ohne Schadensrechnung besiegt** (Hand of Death, Eraser Beam, „defeat it", „The user is defeated"): ihren Namen in `BANNED` in `public/single-hero.js` eintragen — die einzige Stelle. Ein Deck mit einer gebannten Karte (Haupt-, Potion-, Seitendeck, mittlerer Hero samt Abilities) startet kein Single-Hero-Spiel (`setupGameState` wirft, der Spieler bekommt die Kartennamen). Schaden, der zufällig tödlich ist, zählt nicht. `test/single-hero.test.js` prüft die Namen.
+
 ## ★★★ KARTEN GEHEN IMMER IN DIE STAPEL IHRES PERMANENTEN BESITZERS — OHNE AUSNAHMEN (Al, 23.10.2026 — MANDATORY, zentral + Wächter)
 
 > Al: „Karten gehen **IMMER** in die Stapel (Decks, Potion-Deck, Discard, Deleted-Pile) ihres **permanenten Besitzers**. IMMER. Da gibt es keine Ausnahmen."

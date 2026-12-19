@@ -49114,7 +49114,7 @@
   "ines_3": {
    "who": "ines",
    "cat": "trait",
-   "text": "Thirty years ago she was one of the best players in Europe and quit the day after a lost final.",
+   "text": "Twenty-seven years ago she was one of the best players in Europe and quit the day after a lost final.",
    "deep": false,
    "how": "Ask about the old trophy behind the grinder.",
    "sources": []
@@ -112973,7 +112973,7 @@
   "marisol_x_took_laszlos_deck": {
    "who": "marisol",
    "cat": "history",
-   "text": "Thirty years ago Marisol was the harbor's card shark and took László's first deck off him; she still plays it.",
+   "text": "Twenty-eight years ago Marisol was the harbor's card shark and took László's first deck off him; she still plays it.",
    "deep": true,
    "how": "",
    "sources": [
@@ -113162,7 +113162,7 @@
   "laszlo_x_first_deck": {
    "who": "laszlo",
    "cat": "history",
-   "text": "László lost his first deck to Marisol thirty years ago and never asked for it back; he gave Rowan his old sleeves for her.",
+   "text": "László lost his first deck to Marisol twenty-eight years ago and never asked for it back; he gave Rowan his old sleeves for her.",
    "deep": false,
    "how": "",
    "sources": [
@@ -114870,7 +114870,7 @@
   "maisie_x_q_table_died": {
    "who": "maisie",
    "cat": "event",
-   "text": "The studio table of The Top Deck died on camera in the middle of a game. Gani gave her ten days to the live show: \"Fix it. Don't improve it. And not projector four.\" She said \"Aye. Course.\"",
+   "text": "The studio table of The Top Deck died on camera in the middle of a game. Gani gave her until the live show: \"Fix it. Don't improve it. And not projector four.\" She said \"Aye. Course.\"",
    "deep": false,
    "how": "",
    "sources": [],

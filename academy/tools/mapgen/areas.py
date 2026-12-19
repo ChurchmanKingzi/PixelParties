@@ -100,7 +100,8 @@ AREAS = [
         ('duel_table', 50, 43), ('duel_table', 55, 43), ('duel_table', 50, 46), ('duel_table', 55, 46), ('parasol_red', 53, 43), ('parasol_teal', 58, 46),
         ('statue', 26, 37), ('statue', 38, 37), ('lamp', 24, 36), ('lamp', 40, 36), ('lamp', 20, 42), ('lamp', 44, 42), ('bench', 22, 40), ('bench', 42, 40), ('notice', 36, 40), ('bin', 28, 40),
         ('bike_rack', 44, 38), ('planter_pink', 29, 36), ('planter_pink', 35, 36),
-        # Dome 3 und Dome 4 hinter der Arena, im Nordwesten (Kanon: vier Trial Domes, „two you can see from here, the others are
+        # Zwei weitere Kuppeln hinter der Arena, im Nordwesten: die Übungshallen (Spielgestalter 18.12.2026: genau zwei Trial Domes, die
+        # beiden hinteren heißen im Spiel „Practice Hall“, Name in src/core/island.js; früher „vier Trial Domes … the others are
         # round the back“; Spielgestalter 8.12.2026). Am Ende der Liste, damit die Zufallsfolge der Dinge davor gleich bleibt;
         # ihre Innenräume sind campus_west__3 und __4 (ndoors: eigener Seed, kein anderer Raum verschiebt sich).
         ('trial_dome', 12, 8), ('trial_dome', 21, 8)],

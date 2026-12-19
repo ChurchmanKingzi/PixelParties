@@ -18,7 +18,7 @@ Maisie drückt Rowan an einem Wochenendmorgen ihre Kabeltrommel in die Hand („
 
 ## Festgelegt
 - Start der Quest „Ordinary Light“ (70-quests.js) bei 50 Zuneigung zu Maisie, Tag 21–56 an einem Samstag oder Sonntag 08:30–10:30, wenn Rowan auf dem Campus ist (Commons, Werkstatt, Design Lab, Quad, Store, Lounge, Mensa, Tor, Bibliothek, Terraces). Nicht an Sperrtagen (12, 19, 20, 23, 26, 27, 47–49, 54). `QUEST.begin`, Stufe 1; Studiotisch tot (`STORY.studiotable` Zustand 1).
-- Sendetag: der erste Dienstag/Freitag 9–13 Tage nach dem Start, ohne eigenes Abendprogramm, höchstens Tag 66; mögliche Paare 21→30, 34/35→44, 41/42→51, 55/56→65 (`vars.q_maisie_show`). Termine im Kalender (Probe nach der Idee, Sendung ab Start).
+- Sendetag: der erste Dienstag/Freitag 9–13 Tage nach dem Start, ohne eigenes Abendprogramm, höchstens Tag 66; gibt es dort keinen, der nächste bis 17 Tage danach. Mögliche Paare 21→30, 34/35→51, 41/42→51, 55/56→65 (`vars.q_maisie_show`). Tag 44 ist Nathans Geburtstag (Kuchen um 19 Uhr) und kein Sendetag (Spielgestalter 18.12.2026, O-253); bei Start 34/35 sagt Gani statt „Ten days, near enough“: „We're live the Tuesday after midterms. Seventeen days. Nobody watches anything in midterm week.“ (16 bei Start 35), Rowans Gedanke endet „And midterms in the middle of it.“, die Notiz „until after midterms“. Termine im Kalender (Probe nach der Idee, Sendung ab Start).
 - Projektor vier mit Ganis gelbem Zettel „NOT FOUR. —G.“ steht rückwirkend immer im Studio (Sprite, `71-q-maisie-table.js`).
 - Idee: drei Dinge (Tisch, der schnell genug umschaltet; Licht; jemand, der einen Gang zeichnet); Teile nur technisch beschrieben (Projektormotor mit Flügelblende, Lötzinn auf der roten Rolle, tote Kartenscanner, geschliffenes Prisma). Strom: die Veranda reicht nicht. Probe: Vorabend der Sendung, 22 Uhr, im Studio. Stufe 2, Flag `q_maisie_idea_seen`.
 - Fakten: `maisie_x_q_table_died`, `gani_x_not_four`, `maisie_x_q_inbetween`, `maisie_x_q_plow_first`, `maisie_3`; Maisie und Bex wissen `rowan_x_q_maisie_booked`.
@@ -28,15 +28,14 @@ Maisie im Laufschritt, begeistert und ein wenig gefährlich, „love“, „summ
 
 ## Offene Fäden
 - Die zehn Tage (`q_maisie_solder` und die Gesprächsoptionen), die Probenacht (`q_maisie_night`), die Sendung (`q_maisie_show`).
-- Sendetage an Geburtstagsabenden (44, 65): O-253.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~1493 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_maisie_start` — 71-q-maisie.js:153 · ~597 Wörter
-- `q_maisie_idea` — 71-q-maisie.js:244 · ~459 Wörter
-- `q_maisie_idea_talk` — 71-q-maisie.js:245 · ~437 Wörter
+**Code-Szenen** (3, zusammen ~1547 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_maisie_start` — 71-q-maisie.js:168 · ~611 Wörter
+- `q_maisie_idea` — 71-q-maisie.js:262 · ~479 Wörter
+- `q_maisie_idea_talk` — 71-q-maisie.js:263 · ~457 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_maisie_start` → `q_maisie_start` 08:30–10:30
@@ -98,10 +97,11 @@ Maisie im Laufschritt, begeistert und ein wenig gefährlich, „love“, „summ
 - set q_maisie_show (`q_maisie_start`)
 - mtable_phase 1 (`q_maisie_start`)
 - lernt gani kennen (Gani Villaluz) (`q_maisie_start`)
-- Rowan erfährt bex_1 („She runs the campus stream 'The Top Deck' and half the island watches it nightly.“), gani_1 („He is stage manager and projection chief for the Great Arena and the festival stages: the…“), gani_x_not_four („Projector four in the Broadcast Studio stands on its own by the wall with his yellow note…“), maisie_x_q_table_died („The studio table of The Top Deck died on camera in the middle of a game. Gani gave her te…“) (`q_maisie_start`)
+- Rowan erfährt bex_1 („She runs the campus stream 'The Top Deck' and half the island watches it nightly.“), gani_1 („He is stage manager and projection chief for the Great Arena and the festival stages: the…“), gani_x_not_four („Projector four in the Broadcast Studio stands on its own by the wall with his yellow note…“), maisie_x_q_table_died („The studio table of The Top Deck died on camera in the middle of a game. Gani gave her un…“) (`q_maisie_start`)
 - maisie erfährt von Rowan rowan_x_q_maisie_booked („Bex booked him live on The Top Deck against Maisie, on the studio table once Maisie had f…“) (`q_maisie_start`)
 - bex erfährt von Rowan rowan_x_q_maisie_booked („Bex booked him live on The Top Deck against Maisie, on the studio table once Maisie had f…“) (`q_maisie_start`)
-- Notiz maisie: „The studio table died on camera. Gani gave her ten days: "Fix it. Don't improve it. And n…“ (`q_maisie_start`)
+- Notiz maisie: „The studio table died on camera. Gani gave her ten days: "Fix it. Don't improve it. And n…“ — wenn !f(s) (`q_maisie_start`)
+- Notiz maisie: „The studio table died on camera. Gani gave her until after midterms: "Fix it. Don't impro…“ — wenn SHOW(s) - (V(s, "q_maisie_d0") || s.day) > 13 (`q_maisie_start`)
 - Notiz gani: „Stage manager and projection chief; the studio's projectors are his too. Projector four h…“ (`q_maisie_start`)
 - Notiz bex: „Booked you live on The Top Deck against Maisie, on the studio table, once it's fixed.“ (`q_maisie_start`)
 - Rowan erfährt maisie_x_q_inbetween („She says the island's Creatures only stand and flicker because nobody ever drew the pictu…“), maisie_x_q_plow_first („The first Creature that ever moves on the island was to be her own Debt-O-Tron Model Scra…“), maisie_3 („She wants to make a hologram solid enough to touch, and talks about it as a matter of whe…“) (`q_maisie_idea`)
@@ -111,7 +111,7 @@ Maisie im Laufschritt, begeistert und ein wenig gefährlich, „love“, „summ
 - +q_maisie_idea_seen (`q_maisie_idea_talk`)
 - Notiz maisie: „Wants the island's first walking Creature to be her own Scrap Plow. Needs a motor, solder…“ (`q_maisie_idea_talk`)
 
-**Figuren (Anzahl Redezeilen):** maisie (41), bex (6), gani (4)
+**Figuren (Anzahl Redezeilen):** maisie (41), bex (6), gani (5)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `maisie_3` („She wants to make a hologram solid enough to touch, and talks about i…“) → Freetime maisie

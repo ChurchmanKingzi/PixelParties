@@ -54,7 +54,7 @@ Weich, goldenes Licht, verlegen; Pippa redet über Licht wie über Freunde. Der 
 - `pippa_gh_done` ← `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“)
 - `tod_pippa_golden_hour` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Pippa.“ › wenn !tod_asked_pippa && !tod_dared_pippa › …]
 - weiß `pippa_1` („She photographs everything on her grandfather's old film camera; noth…“) ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“)
-- weiß `pippa_4` („Her camera was her grandfather's and takes only film; she develops th…“) ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht isle_pippa_done › wenn !met_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa › Option „"Do I get to see it, at least?"“]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“); `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht !pg_met]; +4
+- weiß `pippa_4` („Her camera was her grandfather's and takes only film; she develops th…“) ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht isle_pippa_done › wenn !met_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa › Option „"Do I get to see it, at least?"“]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“); `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [wenn nicht !pg_met]; +3
 
 **Entscheidungen des Spielers:**
 - `date_pippa` Auswahl

@@ -91,9 +91,9 @@ Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ern
 - `jessica_got_hello` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [Option „"I've a message from the rail. He says hello. Or that he said…]
 - `met_jessica` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; +7
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
-- weiß `ashton_x_nothing_heard` („He holds that when Jessica sends back 'nothing', she has heard someth…“) ← Freetime ashton [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „…]
-- weiß `ashton_x_received` („Jessica 'received' the compliment he sent her through Rowan after the…“) ← Freetime ashton [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „…]
-- weiß `jessica_x_ashton_watched` („Of Ashton she says he plays beautifully until somebody is watching, a…“) ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done › Option „"Ashton asked me to tell you h…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn isle_jessica_done › wenn ashton_owed_word && !KNOWS(s, "jessica_…]; Freetime jessica [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „…]
+- weiß `ashton_x_nothing_heard` („He holds that when Jessica sends back 'nothing', she has heard someth…“) ← Freetime ashton [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.…]
+- weiß `ashton_x_received` („Jessica 'received' the compliment he sent her through Rowan after the…“) ← Freetime ashton [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.…]
+- weiß `jessica_x_ashton_watched` („Of Ashton she says he plays beautifully until somebody is watching, a…“) ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done › Option „"Ashton asked me to tell you h…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn isle_jessica_done › wenn ashton_owed_word && !KNOWS(s, "jessica_…]; Freetime jessica [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.…]
 
 **Entscheidungen des Spielers:**
 - `ferry_ashton` Auswahl [wenn nicht met_ashton]

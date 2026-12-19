@@ -29,14 +29,16 @@
 //     trägt Ed Staffelei und Kocher und hält einmal bei Regen die Plane; ablehnen geht, dann passiert nichts.
 //   Vatersatz (einmal, Trusted + viktor_journal_seen, ab Stufe 2, ohne Helfer): q_viktor_father.
 //   Foto (Option „What if Greta Holm took a photograph of me?“): erst ab Tag 83 („wenn die Frist drückt“), Samstag 83 oder 90 um
-//     16:30 bei Holm Photographic; danach keine Sitzungen mehr, Abgabe am Mittwoch darauf. Verpasst Rowan den Termin, geht es weiter.
+//     16:30 vor dem Schaufenster von Holm Photographic (der Laden hat noch keinen Innenraum, O-339); danach keine Sitzungen mehr, Abgabe am Mittwoch darauf. Verpasst Rowan den Termin, geht es weiter.
 //   Abgabe q_viktor_hand (Stufe 4 oder Foto): am nächsten möglichen Tag 16:00–17:30 im Design Lab mit Felix. A (nach dem Leben):
 //     „First face you've drawn. It's still a survey. It's also him.“, Auszeichnung, Studie an Rowan, Viktor sieht ihn an. B (Foto):
 //     „This is a photograph's face.“, knapp bestanden, Viktor gibt das Foto zurück: „Mm.“
 //   C (nicht fertig): Tag 95 ab 17:00 auf dem Campus (q_viktor_oval): das leere Oval über Rowans Boden, sein zweites F (GD140 ist einer
-//     der zwei Kurse aus viktor_5; Bibel: zwei F = Probezeit); ab Tag 99 die Anhörung
+//     der zwei Kurse aus viktor_5; Bibel: zwei F = Probezeit); ohne eine einzige Sitzung hängt sein altes Blatt (Klippenpfad) mit eigenen,
+//     kürzeren Zeilen („The old sheet. The cliff path.“ … „Not your F.“ „My oval.“; O-340); ab Tag 99 die Anhörung
 //     bei der Kanzlerin als Gesprächsoption („Mm.“ … „Probation.“ … „I'm still here.“; OPEN O-331).
-// VERFALL/STILLE ENDEN (STORY.earlyWake): verpasste Sitzung → nächster möglicher Tag; verpasste Abgabe → Viktor gibt allein ab (A/B,
+// VERFALL/STILLE ENDEN (STORY.earlyWake): verpasste Sitzung → nächster möglicher Tag (in der nächsten Sitzung eine Zeile: „Thursday. I was
+//   on the jetty.“ … „The ground held still. It always does.“, O-338); verpasste Abgabe → Viktor gibt allein ab (A/B,
 //   Option „Did Felix see it?“); 14 Tage ohne Sitzung oder die Frist vorbei → C ohne Szene (Option „Your sheet…“).
 // VISITOR: Viktor ist weder Wirt noch Opfer; gefallene Helfer (<id>_hollowed) fehlen (UP).
 //
@@ -47,7 +49,8 @@
 //   q_viktor_c_told, q_viktor_hearing_told; Vars q_viktor_d0, q_viktor_own, q_viktor_next, q_viktor_where, q_viktor_sday, q_viktor_swhere,
 //   q_viktor_n, q_viktor_miss, q_viktor_help, q_viktor_ed (won|lost|declined; aus Rowans Sicht), q_viktor_photo (agreed|taken|missed),
 //   q_viktor_pday, q_viktor_hand, q_viktor_end (A|B|C), q_viktor_st0, q_viktor_mode (early|push), q_viktor_hnow (Helfer dieser Sitzung),
-//   q_viktor_tday (Felix-Tag), q_viktor_edgap (Eds Tag ist verbraucht).
+//   q_viktor_tday (Felix-Tag), q_viktor_edgap (Eds Tag ist verbraucht), q_viktor_mday/q_viktor_mwhere (zuletzt verpasste Sitzung),
+//   q_viktor_miss_said (verpasste Sitzungen, die Viktor schon angesprochen hat; O-338).
 // NEUE FAKTEN: data/knowledge/k91-q-viktor.json. NEUE GEGENSTÄNDE: „Viktor's Survey“, „Holm Portrait“ (sprites-items.js).
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════
 (function(world, scene){
@@ -253,6 +256,9 @@ const TALKLINES = [
   `"Coffee's better on a camp stove. It's the wind. Nobody believes me."`,
   `"I failed handwriting at school. Twice. Now I letter maps."`
 ];
+// verpasste Sitzung, noch nicht angesprochen
+const MISSED = (s) => (V(s, "q_viktor_miss") || 0) > (V(s, "q_viktor_miss_said") || 0) && !!V(s, "q_viktor_mday");
+const MISS_AT = { cliffs: "on the cliff path", falls: "at the falls", dock: "on the jetty", porch: "on your steps", terraces: "on the Terraces" };
 const CASE_OPT = (k, text, reply) => OPT(text, [].concat(reply, [{ flag: "q_viktor_case" }, LK.add(2), AFF(ID, 1, "Finished one of his cases")]), { when: (s) => CASE_K(s) === k });
 scene("q_viktor_sit", {
   steps: [
@@ -268,6 +274,9 @@ scene("q_viktor_sit", {
     N((s) => "Viktor is " + PLACES[HERE(s)].at + " already, pencils laid out in order of hardness. He nods at your place. You take it.", { when: (s) => !IN_LAB(s) && V(s, "q_viktor_n") > 1 && !TARP_NOW(s) && V(s, "q_viktor_n") % 2 === 0 }),
     N((s) => "He's " + PLACES[HERE(s)].at + " before you, as always. The board, the stool, the folding easel; the same three things in the same three places.", { when: (s) => !IN_LAB(s) && V(s, "q_viktor_n") > 1 && !TARP_NOW(s) && V(s, "q_viktor_n") % 2 === 1 }),
     N("In the Lab, he pulls the board to the end of the last table and puts you on a stool against the wall. There's no window behind you. You watch him notice that.", { when: IN_LAB }),
+    // OPEN O-338 (Spielgestalter 18.12.2026): nach einer verpassten Sitzung eine Zeile, ohne Vorwurf (q_viktor_mday/_mwhere setzt earlyWake)
+    VK((s) => "\"" + (V(s, "q_viktor_mday") === s.day - 1 ? "Yesterday" : DAYN[DOWN(V(s, "q_viktor_mday"))]) + ". I was " + (MISS_AT[V(s, "q_viktor_mwhere")] || "there") + ".\" A pause. \"The ground held still. It always does.\"", { when: MISSED }),
+    SET("q_viktor_miss_said", (s) => V(s, "q_viktor_miss") || 0),
     N("The note from Felix is still clipped to his folder. The orange pencil has smudged a little at THURSDAY.", { when: AND(IN_LAB, F("q_viktor_note")) }),
     // Eds Wettschuld: er trägt
     { when: (s) => ED_WON(s) && !IN_LAB(s) && !TARP_NOW(s) && NF("q_viktor_ed_carry")(s) && UP("ed")(s), jump: "carry" },
@@ -583,18 +592,19 @@ scene("q_viktor_photo", {
     { show: "viktor" },
     N("Viktor is outside Holm Photographic with his hands in his jacket pockets, reading the window display as if it were a tide table."),
     VK(`"She said half past four."` + " He looks at the door, not at you. " + `"She won't wait."`),
+    // OPEN O-339 (Spielgestalter 18.12.2026, wie empfohlen): Der Laden hat noch keinen Innenraum; die Szene spielt vor dem Schaufenster
     { show: "greta" },
-    N("Inside it smells of vinegar and old paper. Greta Holm is waiting behind the counter, as if she'd been told the time too.", { when: MET_("greta") }),
-    N("Inside it smells of vinegar and old paper. A slender woman with a white bob and a loupe on a cord is waiting behind the counter, as if she'd been told the time too.", { when: NOT(MET_("greta")) }),
+    N("Greta Holm is on the step by her door with a camera on a strap round her neck and fixer on her fingers, as if she'd been told the time too.", { when: MET_("greta") }),
+    N("On the step by the door stands a slender woman with a white bob, a camera on a strap round her neck and a loupe on a cord, with fixer on her fingers, as if she'd been told the time too.", { when: NOT(MET_("greta")) }),
     SAY("greta", `"Greta Holm. You are the face, I think."`, { when: NOT(MET_("greta")) }),
     { when: NOT(MET_("greta")), run: (s, io) => MET("greta", "Greta Holm").run(s, io), _h: ["met", "greta", "Greta Holm"] },
-    N("She takes the slip Viktor gives her and holds it up to the window before she reads it."),
+    N("She takes the slip Viktor gives her and holds it up to the sky before she reads it."),
     SAY("greta", `"A face to copy."` + " She looks at him over the loupe. " + `"You want me to do the looking for you."`),
     VK(`"Yes."`),
-    SAY("greta", `"Honest. Good."` + " To you: " + `"Sit there, young man. By the window. No flash. Never flash."`),
-    N("She takes four frames. Each time she waits until you've stopped arranging your face, which takes longer than you'd like, and then a little longer."),
+    SAY("greta", `"Honest. Good."` + " To you: " + `"Stand there, young man. Against the window, out of the wind. No flash. Never flash."`),
+    N("You stand with your back to the glass and her photographs behind you. She takes four frames. Each time she waits until you've stopped arranging your face, which takes longer than you'd like, and then a little longer."),
     SAY("greta", `"Two days. Not one. Film does not hurry."`),
-    N("Viktor pays in Smug Coins, counted out on the counter in a straight line."),
+    N("Viktor pays in Smug Coins, counted out along the window ledge in a straight line. She sweeps them into her palm without counting them."),
     SET("q_viktor_photo", "taken"), SET("q_viktor_hand", (s) => handDay(s.day + 4)), QUEST.stage(ID, 3),
     VK((s) => "\"" + DAYN[DOWN(HAND(s))] + ". " + HAND_SAY(HAND(s)) + ". The Lab.\" A pause. \"Felix.\""),
     LEARN("greta_x_q_portrait"),
@@ -664,24 +674,32 @@ scene("q_viktor_hand", {
 });
 
 // ═══════════════ Ende C: die Frist (Tag 95) ═══════════════
+// OPEN O-340 (Spielgestalter 18.12.2026, wie empfohlen): Hat Rowan nie gesessen (q_viktor_n = 0), hängt Viktors altes Blatt (Klippenpfad,
+// rückwirkend schon an der Wand, likeness zeigt ohne Boden den Klippenpfad); eigene, kürzere Zeilen statt „The ground's yours“.
+const NEVER_SAT = (s) => !(V(s, "q_viktor_n") || 0);
 scene("q_viktor_oval", {
   steps: [
     { show: "viktor" },
     N("Viktor finds you. He has his folder under his arm, and it's flat; there's nothing in it now."),
     VK(`"Pinned. Five o'clock."`),
-    VK((s) => "A pause. \"The ground's yours. " + GNAME(s).charAt(0).toUpperCase() + GNAME(s).slice(1) + ". Every meter.\""),
+    VK((s) => "A pause. \"The ground's yours. " + GNAME(s).charAt(0).toUpperCase() + GNAME(s).slice(1) + ". Every meter.\"", { when: NOT(NEVER_SAT) }),
+    VK(`A pause. "The old sheet. The cliff path."`, { when: NEVER_SAT }),
     LK.end("C"), SET("q_viktor_end", "C"),
-    { fx: async (C, S) => LK.open(S, { mode: "wall", title: "On the critique wall", caption: "Your ground, measured to the meter. In the middle, the oval. Nothing in it." }) },
+    { when: NOT(NEVER_SAT), fx: async (C, S) => LK.open(S, { mode: "wall", title: "On the critique wall", caption: "Your ground, measured to the meter. In the middle, the oval. Nothing in it." }) },
+    { when: NEVER_SAT, fx: async (C, S) => LK.open(S, { mode: "wall", title: "On the critique wall", caption: "The cliff path below the Spectral Tower, the same sheet as always. In the middle, the oval. Nothing in it." }) },
     VK(`"The oval's empty."`), VK(`A pause. "Second F. The grades go up on Monday."`),
     { choice: [
-      OPT(`"I'm sorry."`, [VK(`"You sat. I didn't draw."`), VK(`A pause. "That's mine."`)]),
+      OPT(`"I'm sorry."`, [
+        VK(`"You sat. I didn't draw."`, { when: NOT(NEVER_SAT) }), VK(`A pause. "That's mine."`, { when: NOT(NEVER_SAT) }),
+        VK(`"Not your F."`, { when: NEVER_SAT }), VK(`A pause. "My oval."`, { when: NEVER_SAT })]),
       OPT(`Say nothing, and stand there with him.`, [N("He stands next to you for a while, which from Viktor is most of a conversation."), AFF(ID, 1, "Stood with him")])
     ] },
     N("He takes a folded sheet out of the flat folder and gives it to you.", { when: (s) => !!LK.study(s) }),
     VK(`"Keep this. It's the part I could do."`, { when: (s) => !!LK.study(s) }),
     { when: (s) => !!LK.study(s), item: "Viktor's Survey" },
     { flag: "q_viktor_c_told" },
-    NOTE("viktor", "Handed in the empty oval over my ground. His second F this term; that means probation, and the Chancellor's office on Monday."),
+    Object.assign(NOTE("viktor", "Handed in the empty oval over my ground. His second F this term; that means probation, and the Chancellor's office on Monday."), { when: NOT(NEVER_SAT) }),
+    Object.assign(NOTE("viktor", "Handed in his old sheet with the empty oval. I never sat for him. His second F this term; that means probation, and the Chancellor's office on Monday."), { when: NEVER_SAT }),
     QUEST.finish(ID),
     { talk: true, time: 3 }
   ]
@@ -694,7 +712,8 @@ scene("q_viktor_wall", {
     { fx: async (C, S) => LK.open(S, { mode: "wall" }) },
     { when: (s) => LK.ended(s) === "A", think: "My face, on the critique wall, between a dragon and somebody's Hero in armor. Under the features, if you know where to look, the contour lines are still there." },
     { when: (s) => LK.ended(s) === "B", think: "My face, from the photograph. Everything where it is. Even I can see it doesn't move." },
-    { when: (s) => LK.ended(s) === "C", think: "My ground, every meter of it. And the oval, with nothing in it." },
+    { when: (s) => LK.ended(s) === "C" && !NEVER_SAT(s), think: "My ground, every meter of it. And the oval, with nothing in it." },
+    { when: (s) => LK.ended(s) === "C" && NEVER_SAT(s), think: "His old sheet, the cliff path. I never sat for it. The oval's still empty." },
     { end: true },
     { label: "old" },
     { fx: async (C, S) => LK.open(S, { mode: "wall", caption: "A card background, finished to the last ledge: the cliff path below the Spectral Tower. In the middle, where the face should be, an oval with nothing in it. In the corner: V. HALE." }) },
@@ -757,7 +776,8 @@ STORY.earlyWake.unshift((s) => {
     if (s.day > DEADLINE) { quietEnd(s, "C", "q_viktor_c_quiet"); return null; }
     if (BUSY(s)) return null;
     // Sitzung verpasst: nächster möglicher Tag
-    if (v.q_viktor_next && v.q_viktor_next < s.day && v.q_viktor_sday !== v.q_viktor_next) { v.q_viktor_miss = (v.q_viktor_miss || 0) + 1; SCHED(0).run(s); }
+    if (v.q_viktor_next && v.q_viktor_next < s.day && v.q_viktor_sday !== v.q_viktor_next) { v.q_viktor_miss = (v.q_viktor_miss || 0) + 1;
+      v.q_viktor_mday = v.q_viktor_next; v.q_viktor_mwhere = v.q_viktor_where; SCHED(0).run(s); }
     // zu lange nichts: Viktor hört auf zu warten
     const last = Math.max(v.q_viktor_sday || 0, v.q_viktor_d0 || s.day);
     if (s.day - last >= LAPSE_DAYS) quietEnd(s, "C", "q_viktor_lapsed");
@@ -819,7 +839,8 @@ OPTS.viktor = [
   { text: "\"Your sheet. On the critique wall.\"", when: (s) => (F("q_viktor_c_quiet")(s) || F("q_viktor_lapsed")(s)) && NF("q_viktor_c_told")(s),
     steps: [ME("\"Your sheet. On the critique wall.\""),
       VK(`"Nobody sat. So I pinned what I had."` + " A pause. " + `"Saves Felix the walk."`, { when: F("q_viktor_lapsed") }),
-      VK(`"The oval's empty."` + " A pause. " + `"The ground's yours."`),
+      VK(`"The oval's empty."` + " A pause. " + `"The ground's yours."`, { when: NOT(NEVER_SAT) }),
+      VK(`"The old sheet. The oval's empty."`, { when: NEVER_SAT }),
       { when: (s) => !!LK.study(s), item: "Viktor's Survey" },
       VK(`"Keep that. It's the part I could do."`, { when: (s) => !!LK.study(s) }),
       { flag: "q_viktor_c_told" }, { talk: true, time: 1 }] },

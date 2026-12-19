@@ -46,6 +46,12 @@ FUNDSTÜCKE UND TRINKETS (Wunsch des Autors: „Überall sollten Kleinigkeiten v
 
 Szenen (53): `find_ferry_bench` `find_ferry_cap` `find_ferry_lifeboat` `find_ferry_sofa` `find_ferry_chart` `find_dock_feather` `find_dock_anchor` `find_dock_boathouse` `find_dock_bench` `find_gate_bikes` `find_commons_shell` `find_commons_star` `find_commons_log` `find_commons_line` `find_commons_volley` `find_commons_chest` `find_commons_dryer` `find_tide_glass` `find_tide_cove` `find_tide_driftwood` `find_core_pencil` `find_core_pin` `find_core_fountain` `find_core_clock` `find_core_booster` … +28
 
+## `48i-idle.js`
+
+═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Zeitvertreib in der Welt (Spielgestalter 18.12.2026, „sehr wichtig“: „Es sollte organische, diegetische Wege geben, ein wenig Zeit totzuschlagen – vielleicht 10, 15 Minuten, wenn man z. B. auf den Unterricht wartet.“).
+
+Szenen (11): `idle_fountain` `idle_bench` `idle_notice` `idle_steps` `idle_library` `idle_mess` `idle_porch` `idle_shore` `idle_pier` `idle_jetty` `idle_market`
+
 ## `48s-fishbook.js`
 
 ═══════════════════════════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: Fischbuch per Geschichte (QUESTS.md › Freddie, „[NEU] Fischbuch“; wie Mauds Löffler im Vogelbuch). Das Fischbuch ist der Reiter „Fish“ in den Pockets (ui/trinkets-ui.js): alle Einträge mit kind "fish" aus PPSPR.items
@@ -128,7 +134,7 @@ Keine eigenen Szenen (Daten/Helfer).
 
 ═══════════════════════════════════════════════════════════════════════════════ GESCHLOSSENES MODUL: „The Six O'Clock Ding“ — Brandens Streich in der Rare Hall und Annis Werktagsrunde (Quest „Under Sixteen“, 71-q-branden.js; QUESTS.md › Branden: „zu festen Zeiten an Fundstellen Dinge ablegen, ohne Annis Runde zu begegnen“). Story-Dateien
 
-Szenen (9): `ding_s_karaoke` `ding_s_tin` `ding_s_shield` `ding_s_mail` `ding_caught` `ding_lone` `ding_wait_sofa` `ding_wait_window` `ding_anni`
+Szenen (9): `ding_s_karaoke` `ding_s_tin` `ding_s_shield` `ding_s_mail` `ding_caught` `ding_lone` `ding_wait_table` `ding_wait_window` `ding_anni`
 
 ## `71-q-eberhart-plan.js`
 

@@ -144,7 +144,11 @@ function bgPainted(name){
 }
 const bgHasTime = (p, t) => (PA_BG_.time[p] || []).includes(t);
 const bgSameTime = (p, t) => (PA_BG_.same[p] || []).includes(t);
-function bgFile(p){ const t = S ? bgTime(S.minutes) : ''; return t && bgHasTime(p, t) ? p + '_' + t : p; }
+// Mondlose Fassung (OPEN O-190): gibt es <datei>_nomoon.png (PA_BG.nomoon, tools/bg-nomoon.py) und passt laut STORY.moon.shown kein
+// gemalter Mond in diese Nacht (Neumond, untergegangen, dünne Sichel, bedeckt), dann diese. Der Mond selbst wird nirgends angezeigt.
+const BG_NOMOON = new Set(PA_BG_.nomoon || []);
+function bgMoon(f, s){ if (!BG_NOMOON.has(f) || !s) return f; try { return STORY.moon && STORY.moon.shown && !STORY.moon.shown(s) ? f + '_nomoon' : f; } catch (e) { return f; } }
+function bgFile(p){ const t = S ? bgTime(S.minutes) : ''; return bgMoon(t && bgHasTime(p, t) ? p + '_' + t : p, S); }
 function bgUrl(name){
   if (!name) return 'none';
   // Gemalte Bilder gibt es nur für BG_PNG (und die Gebiete aus PA_BG.area); für alle anderen Orte das Kartenbild
@@ -175,7 +179,9 @@ function sub(s){
   // Initiale hinter Nachnamen/Notizen: „Vance, R.“, „VANCE, R.“, Livvies „SLEEVES, R.“ → Initiale des gewählten Vornamens
   const ini = f.charAt(0).toUpperCase() + '.';
   return String(s).replace(/\b(Vance|VANCE|SLEEVES), R\./g, (m, w) => (w === 'Vance' ? l : w === 'VANCE' ? l.toUpperCase() : w) + ', ' + ini).replace(/Row-Row/g, rr + '-' + rr)
-    .replace(/\bROWAN\b/g, f.toUpperCase()).replace(/\bVANCE\b/g, l.toUpperCase()).replace(/\bRowan\b/g, f).replace(/\bVance\b/g, l);
+    // Auch Ketten ohne Leerzeichen („RowanRowanRowan!“, Nathans Weckruf): jede Wiederholung einzeln ersetzen
+    .replace(/\b(?:ROWAN)+\b/g, m => f.toUpperCase().repeat(m.length / 5)).replace(/\b(?:VANCE)+\b/g, m => l.toUpperCase().repeat(m.length / 5))
+    .replace(/\b(?:Rowan)+\b/g, m => f.repeat(m.length / 5)).replace(/\b(?:Vance)+\b/g, m => l.repeat(m.length / 5));
 }
 const castName = (id) => { const c = W.cast[id]; return c ? c.name : id; };
 // Was Rowan über den Namen weiß: 'Olivia "Livvie" Thana' erscheint als 'Livvie Thana', bis der volle Name gefallen ist (@fullname).
@@ -395,7 +401,7 @@ function bgPreload(file, cb){
 function bgPreNext(p){
   if (!S || !(PA_BG_.time[p] || []).length) return;
   const t = bgTime(S.minutes), nx = t === '' ? 'dusk' : t === 'night' ? 'dusk' : S.minutes >= 1050 ? 'night' : '';
-  const f = nx && bgHasTime(p, nx) ? p + '_' + nx : p;
+  const f = bgMoon(nx && bgHasTime(p, nx) ? p + '_' + nx : p, S);
   setTimeout(() => { if (bgPainted(curBg) === p) bgPreload(f); }, 1200);
 }
 function bgClock(){
@@ -1075,6 +1081,10 @@ function walkedInto(A, from, via){
 }
 // Hintergrund, mit dem eine Szene beginnt (ihr background, sonst das Bild des Raums / Ortes)
 function sceneStartBg(id){ const sc = id && STORY.scenes[id]; let b = sc && sc.background; if (b === '@view') b = (W.locations[S.location] || {}).background; return b || roomBg() || (W.locations[S.location] || {}).background; }
+// ═══ TEMPORÄRES TEST-FEATURE (Spielgestalter 18.12.2026) — MUSS VOR DEM RELEASE RAUS ═══════════════════════════════════════════
+// Zeit-Sprünge per Knopf („+1 h“ oben, bTime in _head.html; wait15 hängt an der toten Leiste unter der Karte) sind Werkzeuge für
+// Betatester. Im fertigen Spiel vergeht Zeit nur in der Welt (Zeitvertreib STORY.idle in systems/48i-idle.js, Wege, Szenen).
+// Beim Entfernen: Knopf bTime in _head.html, die Zeile $('bTime').onclick unten, 'bTime' in ui/topbar-ui.js (FOR), oneHour, wait15.
 async function wait15(){ if (busy) return; addTime(15); if (hasPending()) await conversation(async () => {}, [], S.location); else refresh(); }
 async function oneHour(){ if (busy) return; addTime(60); if (hasPending()) await conversation(async () => {}, [], S.location); else refresh(); }
 
@@ -1119,13 +1129,22 @@ function refreshFollowers(){
 }
 // mapTo-Ziel einer Szene (z. B. „im Dome stehen bleiben“): gilt vor allen anderen Regeln, sobald das Gespräch endet
 let pendingMapTo = null;
+// Ort der Geschichte = Raum hinter einer Tür (O-297): Liegt der Platz des Ortes auf der Außenkarte an einer Tür und zeigt sein Bild genau
+// diesen Raum (data/bg-areas.json, z. B. cafeteria, council_room, library, campus_store), steht Rowan nach einem Ortswechsel durch eine
+// Szene (goto, endAt, travel) im Raum, nicht davor – wie beim Hineinlaufen (walkedInto setzt dort den Ort der Tür). Orte, deren Bild das
+// Gelände draußen ist (lighthouse, orchard, commons_beach, ruin_gate, die w_*-Stellen …), oder deren Außen- und Raumbild gleich sind
+// (sea_cave), bleiben an der Tür.
+function roomLoc(pid){
+  try { const R = CMAP && CMAP.inner && CMAP.inner(pid), bg = (W.locations[pid] || {}).background; if (!R || !bg) return false;
+    return bgAreaPic(R) === bg && bgAreaPic(CMAP.placeOf(pid)) !== bg; } catch (e) { return false; }
+}
 function syncMap(pos, keepLoc){
   if (!CMAP) return;
   try {
     if (pendingMapTo) { const t = pendingMapTo; pendingMapTo = null; CMAP.goTo(t[0], t[1], t[2]); lastMapLoc = S.location; }
     else
     if (pos && keepLoc != null && S.location === keepLoc) { CMAP.goTo(pos.map, Math.floor(pos.x / 16), Math.floor((pos.y - 1) / 16)); lastMapLoc = S.location; }
-    else if (lastMapLoc !== S.location) { CMAP.goPlace(S.location); lastMapLoc = S.location; }
+    else if (lastMapLoc !== S.location) { CMAP.goPlace(S.location, roomLoc(S.location)); lastMapLoc = S.location; }
   } catch (e) {}
   refreshMapPeople(true); followKey = ''; refreshFollowers(); updateBar();
 }
@@ -1214,7 +1233,7 @@ async function daybreak(){
   const p = bgPainted(curBg), dayUrl = conv.style.backgroundImage;
   const fileUrl = (f) => 'url("assets/bg/' + f + '.png")';
   const stages = [];   // Bildfolge vor dem Tagesbild: Nacht, dann Dämmerung (nur vorhandene Fassungen)
-  if (p && bgHasTime(p, 'night')) stages.push(p + '_night');
+  if (p && bgHasTime(p, 'night')) stages.push(bgMoon(p + '_night', Object.assign({}, S, { minutes: 270 })));   // die Nacht kurz vor dem Morgen (04:30)
   if (p && bgHasTime(p, 'dusk')) stages.push(p + '_dusk');
   await Promise.all(stages.map(loadBg));
   // 1. Titelkarte auf Schwarz
@@ -1574,7 +1593,7 @@ $('bPresent').onclick = (e) => { e.stopPropagation(); toPresent(); };
 $('bPeople').onclick = () => openPanel('people'); $('bDeck').onclick = () => openPanel('deck');
 $('bLog').onclick = () => { showPanel('Log (last 60 lines)', '<pre>' + esc(hist.slice(-60).map(h => (h.name ? h.name + ': ' : '') + h.text).join('\n')) + '</pre>'); const b = $('pbody'); if (b) b.scrollTop = b.scrollHeight; const o = $('overlay'); if (o && o.firstChild) o.firstChild.scrollTop = o.firstChild.scrollHeight; };
 $('bDebug').onclick = () => showPanel('Flags and variables', '<pre>' + esc(Object.keys(S.flags).sort().join(', ') + '\n\n' + JSON.stringify(S.vars)) + '</pre>');
-$('bTime').onclick = () => oneHour();
+$('bTime').onclick = () => oneHour();   // TEMPORÄRES TEST-FEATURE (Betatester-Werkzeug, siehe oneHour/wait15) — MUSS VOR DEM RELEASE RAUS
 $('bMap').onclick = () => openMap();
 // Ein angeklickter Knopf (Kopfleiste, Fenster, Karte) behält sonst den Fokus: Leertaste/Enter zum Weiterklicken der Textbox
 // lösten ihn dann erneut aus. Nach jedem Mausklick den Fokus wieder abgeben (Auswahlknöpfe der Textbox verschwinden ohnehin).

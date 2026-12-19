@@ -64,7 +64,7 @@ Ein kleiner Ausflug mit großer Sorgfalt. Thandi trocken und genau, Tinka schnel
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `met_thandi` ← System 50l-ladder.js [wenn !(s.flags || {})["met_" + r]]; Freetime thandi [wenn !s.flags["met_" + id]]
 - `met_tinka` ← System 94-town-a.js [wenn nicht !!(s.flags || {})[k]]
-- weiß `georgie_6` („Her father is a long-haul ferry engineer on the northern routes; she …“) ← Freetime georgie [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „…]
+- weiß `georgie_6` („Her father is a long-haul ferry engineer on the northern routes; she …“) ← Freetime georgie [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.…]
 
 **Entscheidungen des Spielers:**
 - `q_georgie_out` Auswahl

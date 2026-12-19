@@ -957,16 +957,13 @@ async function landeNachBounce(ctx, data) {
   const cardName = ctx.cardName;
   const { heroIdx, seite, bouncedName, bouncedLevel, lockSummonsAfter } = data;
   const fps = gs.players[seite];
-  let slotIdx = data.slotIdx;
-  if (((fps.supportZones?.[heroIdx] || [])[slotIdx] || []).length > 0) {
-    // Im Fenster belegt worden: anderer freier Platz desselben Helden, sonst Abbruch.
-    const frei = [0, 1, 2].find(z => ((fps.supportZones?.[heroIdx] || [])[z] || []).length === 0);
-    if (frei == null) return false;
-    slotIdx = frei;
-  }
+  // Im Fenster belegt worden: anderer Platz desselben Helden, sonst Abbruch. ★ Al 18.12.2026 (Alice-Teilung): eine Zone mit GLEICHNAMIGER
+  // Creature (auch der gehaltene Platz selbst) ist Landeplatz, vor der ersten leeren (W63a) — und die Karte stapelt sich dort (`zoneEintragen`).
+  const slotIdx = require('./_alice-shared').ausweichPlatz(engine, seite, heroIdx, data.slotIdx, cardName, pi);
+  if (slotIdx < 0) return false;
 
   // (B) neue Kreatur in den Platz, frische Instanz.
-  engine.zoneEinsetzen(fps, heroIdx, slotIdx, cardName, { ersetzen: true });
+  engine.zoneEintragen(seite, heroIdx, slotIdx, cardName, pi);
   const newInst = engine._trackCard(cardName, seite, 'support', heroIdx, slotIdx);
   newInst.counters = newInst.counters || {};
   if (seite !== pi) engine.markiereSeitenfremd(newInst, pi);

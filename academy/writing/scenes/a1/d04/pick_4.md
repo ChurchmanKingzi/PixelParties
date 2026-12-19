@@ -30,7 +30,7 @@ Trocken-komisch.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~119 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pick_4` — 46f-classes.js:45 · ~119 Wörter
+- `pick_4` — 46f-classes.js:46 · ~119 Wörter
 
 **Auslöser:**
 - aufgerufen von `wd_a_4` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)

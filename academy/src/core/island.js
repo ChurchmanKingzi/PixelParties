@@ -428,9 +428,10 @@
     if (window.CalderaRooms) for (const [id, feat, seed] of [['campus_west__1', false, 21], ['campus_west__2', true, 22]]) {
       if (!M[id]) continue; const old = M[id], Dm = dome(D, feat, seed); Dm.name = old.name; Dm.out = old.out; Dm.places = old.places || []; M[id] = Dm;
     }
-    // Dome 3 und 4 (bisher kleine Räume des Kartengenerators): dieselbe Halle, offen bespielt (siehe dome, open)
+    // Die beiden hinteren Kuppeln (Räume __3 und __4, bisher „Dome 3 und 4“): Übungshallen der höheren Jahrgänge, dieselbe Halle,
+    // offen bespielt (siehe dome, open). Trial Domes gibt es genau zwei (Spielgestalter 18.12.2026); darum heißen sie „Practice Hall“.
     if (window.CalderaRooms && D.names.indexOf('i_holo_p1') >= 0) for (const [id, seed] of [['campus_west__3', 23], ['campus_west__4', 24]]) {
-      if (!M[id]) continue; const old = M[id], Dm = dome(D, false, seed, true); Dm.name = old.name; Dm.out = old.out; Dm.places = old.places || []; M[id] = Dm;
+      if (!M[id]) continue; const old = M[id], Dm = dome(D, false, seed, true); Dm.name = 'Practice Hall'; Dm.out = old.out; Dm.places = old.places || []; M[id] = Dm;
     }
     if (C) {
       C.places = C.places.filter(p => p.id !== 'commons_kitchen');

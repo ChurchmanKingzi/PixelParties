@@ -33,10 +33,10 @@ Leicht komisch bei den Fragern, dann ernst; Victoria findet ihren Ausweg selbst.
 ## Aus dem Code
 
 **Code-Szenen** (4, zusammen ~867 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_ask_nathan` — 71-q-victoria.js:558 · ~271 Wörter
-- `q_victoria_ask_marit` — 71-q-victoria.js:584 · ~205 Wörter
-- `q_victoria_ask_ravi` — 71-q-victoria.js:607 · ~200 Wörter
-- `q_victoria_hide` — 71-q-victoria.js:438 · ~191 Wörter
+- `q_victoria_ask_nathan` — 71-q-victoria.js:564 · ~271 Wörter
+- `q_victoria_ask_marit` — 71-q-victoria.js:590 · ~205 Wörter
+- `q_victoria_ask_ravi` — 71-q-victoria.js:613 · ~200 Wörter
+- `q_victoria_hide` — 71-q-victoria.js:442 · ~191 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_victoria_nathan` → `q_victoria_ask_nathan` 15:00–16:30

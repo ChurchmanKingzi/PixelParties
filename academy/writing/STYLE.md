@@ -257,7 +257,8 @@ Hinweis; entscheidend ist, ob zwei Stellen auf demselben Weg liegen (`node tools
      Abel, Hob und Jory Penhallow (Cornwall), Finnian (irisch). Nur Satzbau und Wortwahl: Verneinung hinter dem Hilfsverb („I'll not“,
      „you'd not“), „have“ ohne „got“ („I've a right“, „I've three boats“), „the both of you“, „lad/lass“, „wee“, „folk“, „mark you“;
      Finnian „grand“, „jumper“, „Da/Mam“. Schreibweise bleibt **amerikanisch**. Nie Maisies („aye“, „love“ als Anrede, „owt“, „I were“,
-     „, mind.“) oder Tobias' Merkmale.
+     „, mind.“) oder Tobias' Merkmale. Umgekehrt tragen Maisie und Tobias nie den Insel-Satzbau („I'll not“, „it'll not“, „I've a …“,
+     „the both of you“; Maisie: „I won't“, „I've got“; O-270).
    - Prüfen: `python3 academy/tools/dialect.py tobias`, `… maisie`, `… insel` (fremde Merkmale, amerikanische Wörter, Sätze ohne
      Merkmal). Akzente anderer Figuren (Freyas und Marits „northern lilt“, Catis Inselportugiesisch) zeigen sich in Wortwahl und
      Rhythmus, nicht in britischer Rechtschreibung.

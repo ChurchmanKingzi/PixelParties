@@ -576,6 +576,7 @@ SMALL("xavi", { card: ["\"Somebody paid with a card. I only take coins. Now I ta
 // ═══════════ Ansel Pruitt, Windmühle ═══════════
 { const A = say("ansel");
 const FIXED = F("mill_fixed");
+const STORM5 = (s) => { try { const d = STORY.herd && STORY.herd.since ? STORY.herd.since(s) : -1; return d >= 0 && d < 5; } catch (e) { return false; } };
 TALK("ansel", {
   meet: [
     N((s) => (s.flags || {}).mill_fixed ? "Inside the windmill the air is white with flour dust and the floor trembles with the slow turning of the stones. A tall, stooped man in a dusty flat cap is listening to them like music." : "Inside the windmill it is very quiet. Dust hangs in the light from the door, the great stones sit still, and a tall, stooped man in a flat cap is oiling a gear that has nothing to turn."),
@@ -583,6 +584,9 @@ TALK("ansel", {
     A("\"Ansel. Pruitt. I'm the miller.\" A long pause, while he weighs the next words. \"When there's milling.\""),
     LEARN("ansel_1"), MET("ansel", "Ansel Pruitt")],
   hello: [
+    // die fünf Tage nach Baylees Sturmnacht (OPEN O-174; STORY.herd, 71-q-baylee-herd.js): Läden gehalten oder abgerissen
+    { w: (s) => STORM5(s) && STORY.herd.done(s, "shutters"), n: "Ansel has his head back, looking up at the cap of the mill, where both shutters sit hooked back as they should.", t: "\"Your knots held.\" A long pause, while he checks them again from down here. \"Still holding.\"" },
+    { w: (s) => STORM5(s), n: "Ansel has his head back, looking up at the cap of the mill. One shutter is gone; the other hangs by a single hinge.", t: "\"Shutter's in Hattie's ditch.\" A long pause. \"The wind and I will be having words.\"" },
     { w: (s) => !!(s.flags || {}).mill_fixed && windy(s), n: "The sails are turning. The whole mill hums, and Ansel is dusted white from cap to boots.", t: "\"West wind. Good wind. Mind the stones.\"" },
     { w: (s) => !!(s.flags || {}).mill_fixed && stormy(s), n: "The sails are lashed down tight. The mill creaks in the gusts like a ship.", t: "\"Storm coming. Not a day for milling. Not a day for anything.\"" },
     { w: (s) => !!(s.flags || {}).mill_fixed, n: "The sails stand still in the calm. Ansel is sweeping flour into a neat pile.", t: "\"No wind. No flour. Come back when the trees are talking.\"" },

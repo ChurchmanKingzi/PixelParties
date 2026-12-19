@@ -20,7 +20,8 @@ const F = (k) => (s) => !!(s.flags || {})[k];
 const NF = (k) => (s) => !(s.flags || {})[k];
 const RT = (s) => (STORY.romance && STORY.romance.route && STORY.romance.route(s)) || null;
 // Wo steht Rowan gerade? (für den Satz, mit dem ihn jemand um 08:55 findet)
-const PL = (s) => ({
+// Sitzt Rowan auf der eigenen Veranda (Zeitvertreib „Sit on the porch steps“, 48i-idle.js: STORY.idle.sitting), findet man ihn dort
+const PL = (s) => (STORY.idle && STORY.idle.sitting && STORY.idle.sitting(s, "porch")) ? "on the steps of bungalow 7" : ({
   commons_beach: "on the sand in front of the Commons", commons_kitchen: "by Mama's kitchen door", commons_room: "at the door of bungalow 7",
   quad: "on the Quad", main_gate: "by the Main Gate", rare_lobby: "on the steps of the Rare Hall", great_arena: "at the edge of the Great Arena",
   duel_terraces: "on the Duel Terraces", trial_dome: "outside the Trial Domes"
@@ -105,23 +106,28 @@ scene("cp150_d3", {
     { run: (s) => { s.location = "trial_dome"; } },
     AT("12:28"),
     { music: "friends" },
-    N("The Trial Domes: three glass bubbles on a stone terrace, and under the first of them, thirty-odd tables with green felt, and thirty-odd first-years who have all discovered that a felt table is very difficult to stand next to."),
+    N("The Trial Domes: two white bubbles on a stone terrace, with the practice halls behind them, and under the first dome, ten tables with green felt, two chairs at each, and more first-years than chairs, all of whom have discovered that a felt table is very difficult to stand next to."),
     { show: "rox" },
     N("Coach Delgado sits on a stool in the middle of the floor with a clipboard on her knee. She does not stand. She does not need to."),
     SAY("rox", "\"Sit.\" They sit. \"Table Practicum. Not theory. Nobody here learns how to play. You learn how to sit at a table like somebody who is meant to be there.\""),
     SAY("rox", "\"Back straight. Hands on the felt where I can see them. Say what you play, out loud, in the order you play it. If you want to be a coward, do it quietly and in a bad chair. Not at my tables.\""),
     N("She lets that settle. Then she taps the clipboard once."),
-    SAY("rox", "\"Pair up. Two minutes. You have a stranger, or a friend; I can tell the difference, and so can they.\""),
+    SAY("rox", "\"And not only the plain game. This term you sit Single Hero: one Hero, nothing behind it to hide in. Doubles: two on two at one table, and you find out who listens. Deck Swap: you play the other one's deck and learn what it was for. Random Decks: the box deals, you play what it gives you. Whatever comes up, you sit the same way.\""),
+    SAY("rox", "\"Today is the plain game. A whole one, start to finish, no stakes at my tables. Pair up. Two minutes. You have a stranger, or a friend; I can tell the difference, and so can they.\""),
     { when: (s) => FERRY(s) === "default", jump: "f_default" },
     { when: (s) => FERRY(s) === "won", jump: "f_won" },
     { when: (s) => FERRY(s) === "lost", jump: "f_lost" },
     { when: (s) => FERRY(s) === "inya", jump: "f_inya" },
     { jump: "f_settled" },
 
+    // Jeder Zweig endet mit Rowan gegenüber Gideon (Spielgestalter 18.12.2026: im Practicum wird wirklich gespielt, gegen Gideon).
     { label: "f_default" },
     N("The room breaks into pairs like a plate dropped. Inya is across the felt from you before anyone else has moved, jaw set."),
     SAY("inya", "\"I'm not sitting across from a white collar today. Nathan, you. Or Vance. One of you two, now, before somebody asks.\""),
-    N("It is not unkind, only exact. Nathan holds up a hand, then takes the other chair at your table, and Inya takes the seat between you."),
+    N("It is not unkind, only exact. Nathan's hand goes up first, and she takes him off to the next table by the sleeve. Which leaves you, and an empty chair, and [[gideon|a boy in white gloves]] standing beside the only other one."),
+    SAY("rox", "\"Pryce. Vance. Sit.\" The clipboard has spoken."),
+    MET("gideon", "Gideon Pryce"),
+    SAY("gideon", "\"Mr. Vance.\" He sits, and lays his gloves beside the deck. \"A game for nothing. Coach Delgado's rule, not mine. I shall try to bear it.\""),
     { jump: "after_pair" },
 
     { label: "f_won" },
@@ -135,42 +141,65 @@ scene("cp150_d3", {
     N("The pairs are still sorting themselves out when Nathan tells the story again, to the whole bench, to anyone near enough. You can hear it from the felt."),
     SAY("nathan", "\"…and he carried FOUR CASES. To the TOWER. And did not DROP ONE.\" A pause for effect. \"His shoulders are made of rope.\""),
     SAY("gideon", "\"Mr. Vance.\" A nod, from across the dome. \"How are your shoulders?\" He sounds as though he genuinely wishes to know."),
-    N("Inya has pulled the seat next to hers out from the table with one foot, and is looking at the ceiling with great concentration."),
+    N("Inya has pulled the seat next to hers out from the table with one foot. Before you reach it, Gideon has pulled out the one across from yours."),
+    SAY("gideon", "\"Your shoulders, and then a game. No stake, by Coach Delgado's rule. I shall try to bear it.\""),
+    N("Inya lets her chair go back under the table, and is looking at the ceiling with great concentration. Then she finds Nathan."),
     { jump: "after_pair" },
 
     { label: "f_inya" },
     N("The pairs are still sorting themselves out when Inya, without looking up, hooks the chair next to hers out from the table with her foot."),
     SAY("inya", "\"Sit. Don't thank me.\""),
-    N("Across the dome Gideon has asked her for another game, courteously. He goes first this time, and she lets him think about that for exactly as long as it takes to say a word."),
-    SAY("gideon", "\"Mr. Vance.\" With exact courtesy, as he passes. And a look at who you talk to next."),
+    SAY("rox", "\"No.\" Coach Delgado does not look up from the clipboard either. \"Bell, Whisper. Vance, Pryce. Strangers, today.\""),
+    SAY("inya", "\"Rude.\" She hooks the chair back in, and goes to find Nathan."),
+    SAY("gideon", "\"Mr. Vance.\" With exact courtesy, as he sits down across from you. \"It seems we are strangers. I shall do my best to keep it that way until the third turn.\""),
     { jump: "after_pair" },
 
     { label: "f_settled" },
     N("The pairs are still sorting themselves out when you catch a nod from across the dome. Gideon, white glove, a single dip of the head. He gives it to nobody else from the Commons."),
-    N("Coach Delgado pairs Inya with him, at random, by her clipboard. They play a plain game at the far table, no stake, no show, and Inya crosses back to you afterwards, shrugging."),
-    SAY("inya", "\"He won. Or I did. Doesn't matter.\" She looks at you very briefly. \"It was a game. That's all I wanted from today.\""),
+    N("Coach Delgado pairs the room by her clipboard, at random, and the clipboard sends Inya to Nathan and Gideon to you."),
+    SAY("inya", "\"Fine.\" She looks at you very briefly on her way past. \"It's a game. That's all I want from today.\""),
+    SAY("gideon", "\"Mr. Vance.\" He sits, and lays his gloves beside the deck. \"Plain, then. No stake. I am told it is good for the character.\""),
     { jump: "after_pair" },
 
     { label: "after_pair" },
-    N("Two minutes later every table is playing: no real stakes, a short drill, three turns of mock play, all of it said out loud. Nathan calls his cards in the voice of a ship's announcer. Baylee, across from somebody, says nothing, and moves, and the other kid says \"…oh.\""),
-    N("Coach Delgado walks the floor with her clipboard. She stops at your table. She watches your hands. She watches them for a long time."),
+    { show: "gideon" },
+    N("Two minutes later every table is playing: a whole game, no stakes, every card said out loud. Nathan calls his in the voice of a ship's announcer. Baylee, across from somebody, says nothing, and moves, and the other kid says \"…oh.\""),
+    N("Coach Delgado walks the floor with her clipboard. She stops at your table before your first card is down. She watches your hands. She watches them for a long time."),
     SAY("rox", "\"Vance. Your hands.\""),
     { choice: [
       { text: "Put them under the table.", hint: "Hide", steps: [
         N("You put them under the table. She waits. You put them back."),
-        SAY("rox", "\"Under there they are a secret. Up here they are only hands.\" She writes something. \"Next.\"")
+        SAY("rox", "\"Under there they are a secret. Up here they are only hands.\" She writes something. \"Play.\"")
       ] },
       { text: "\"They do that.\"", hint: "Honest", steps: [
         ME("\"They do that.\""),
-        SAY("rox", "\"Good.\" She makes a mark on the clipboard. \"Knowing it is half. The other half is the table. Which, Vance, is where we are.\"")
+        SAY("rox", "\"Good.\" She makes a mark on the clipboard. \"Knowing it is half. The other half is the table. Which, Vance, is where we are. Play.\"")
       ] },
-      { text: "Look at her, and play the next card.", hint: "Cool", steps: [
-        N("You look at her, and play the next card, and say its name out loud. Your hands are doing something unattractive. You go on."),
+      { text: "Look at her, and play the first card.", hint: "Cool", steps: [
+        N("You look at her, and play the first card, and say its name out loud. Your hands are doing something unattractive. You go on."),
         SAY("rox", "\"Mm.\" It is not praise. It is the sound of a woman who has seen a particular kind of boy before and is revising her odds.")
       ] }
     ] },
+    { duel: "practicum_gideon", arena: "holoarena", opponent: "gideon", opponentName: "Gideon Pryce", mustWin: false,
+      onWin: [
+        N("Gideon looks at the board for a long moment, then at his own discard pile, and then, briefly, at you."),
+        { when: (s) => FERRY(s) === "won", say: "gideon", text: "\"Twice, then. I had hoped the first one was the sea air.\"" },
+        { when: (s) => FERRY(s) !== "won", say: "gideon", text: "\"Well played, Mr. Vance. I shall want to know how, eventually. Not today.\"" },
+        N("He puts his gloves back on, one finger at a time."),
+        AFF("gideon", 1, "A proper game"),
+        NOTE("gideon", "Lost to you in the first Table Practicum, playing for nothing.")
+      ],
+      onLose: [
+        N("Gideon gathers his cards before you have finished looking at the board, squares them, and lays them face down."),
+        SAY("gideon", "\"Thank you, Mr. Vance. You made me work for the last two turns. I noticed.\""),
+        N("He puts his gloves back on, one finger at a time."),
+        AFF("gideon", 1, "A proper game"),
+        NOTE("gideon", "Beat you in the first Table Practicum, playing for nothing.")
+      ] },
+    N("Coach Delgado is at the table again before either of you has stood up, clipboard on her forearm."),
+    SAY("rox", "\"Pryce. Your turns, eleven seconds, every one. Vance. Yours are four, and three of them are your hands.\" She writes."),
     SAY("rox", "\"Friday, same dome. Bring your own hands.\" She moves on."),
-    TH("Thirty tables, and one person at every one of them, saying out loud what they're going to do. It's the strangest thing I've seen on this island, and I've seen a lot of strange things."),
+    TH("Ten tables, and both chairs at every one of them saying out loud what they're going to do. It's the strangest thing I've seen on this island, and I've seen a lot of strange things."),
     { run: (s) => { s.minutes = Math.max(s.minutes, HM("13:50")); } }
   ]
 });

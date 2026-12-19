@@ -203,6 +203,7 @@ Q.def(ID, {
 // Begleiter am Spurtag (follow_tobias): Ein Klick auf den mitgehenden Tobias spielt q_tobias_with. DATA.followers.tobias steht schon
 // aus dem Gang zum Quad an Tag 2 ("d2walk_tobias", 46-day2-breakfast.js); hier wird daraus ein Getter, der nur am Spurtag umschaltet.
 // (Gewöhnliche Klicks auf Tobias treffen Figuren mit eigener id wie "talk_tobias@…"; nur der Begleiter heißt "tobias".)
+// Am Tag 2 gewinnt weiter d2walk_tobias (geprüft 15.12.2026); sein Tagesplatz ruht, solange er mitgeht. Begleiter-Zeilen an Orten gibt es nicht.
 const WITH_ON = (s) => !!(s && s.flags && s.flags.follow_tobias && !s.flags.d2_walk && s.flags.q_tobias_trail_on) && RUN(s);
 if (typeof DATA !== "undefined" && DATA && DATA.followers) {
   let before = DATA.followers.tobias || "d2walk_tobias";

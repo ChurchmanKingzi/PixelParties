@@ -47,6 +47,7 @@ const {
   isRebelliokaiCreature,
   DISCARD_SOURCE_TAG,
 } = require('./_rebelliokai-shared');
+const { canShareInto } = require('./_alice-shared');
 
 const CARD_NAME = 'Rebelliokai Courtly Kirin';
 
@@ -103,9 +104,18 @@ function _findFreeSupportSlot(engine, pi) {
   // physische Seite, geprueft ueber die physische Adresse.
   const helden = engine.heroesControlledBy(pi)
     .sort((a, b) => (a.physOwner === pi ? 0 : 1) - (b.physOwner === pi ? 0 : 1));
-  for (const { physOwner, heroIdx: hi, hero: h } of helden) {
-    if (!_heroCanSummon(h)) continue;
-    if (!engine.heroMeetsLevelReq(physOwner, hi, cd)) continue;
+  // ★ Al 18.12.2026 (Alice-Teilung bei Effekt-Beschwörungen): Kirin wählt den Platz selbst — mit Alice-Teilung zuerst die Zone eines
+  // GLEICHNAMIGEN Kirin (W63a, über alle Helden), dann die erste freie. Vorher zählte nur ein leerer Platz.
+  const tauglich = helden.filter(({ physOwner, heroIdx: hi, hero: h }) => _heroCanSummon(h) && engine.heroMeetsLevelReq(physOwner, hi, cd));
+  for (const { physOwner, heroIdx: hi } of tauglich) {
+    const zones = engine.gs.players[physOwner]?.supportZones?.[hi] || [[], [], []];
+    for (let zi = 0; zi < 3; zi++) {
+      if ((zones[zi] || []).length > 0 && canShareInto(engine, pi, hi, zi, CARD_NAME, physOwner)) {
+        return { owner: physOwner, heroIdx: hi, slotIdx: zi, shared: true };
+      }
+    }
+  }
+  for (const { physOwner, heroIdx: hi } of tauglich) {
     const zones = engine.gs.players[physOwner]?.supportZones?.[hi] || [[], [], []];
     for (let zi = 0; zi < 3; zi++) {
       if ((zones[zi] || []).length === 0) {

@@ -67,6 +67,10 @@ button:disabled{opacity:.4;cursor:not-allowed}
 /* bei der Auswahl steht nur die Liste in der Box (der Prompt war die Box davor; mit Back lässt er sich wieder ansehen) */
 #box.picklive #txt,#box.picklive #spk,#box.picklive #more{display:none}
 #choices{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:6px;scrollbar-color:var(--gold) var(--edge);scrollbar-width:thin}
+/* Auswahl mit vielen Optionen (O-235): die Box wächst nach oben mit, bis 62 % der Bühne, statt die letzte Option („See you around“)
+   unter den Rand zu schieben; erst darüber scrollt die Liste. Die Kartenwahl behält ihre feste Höhe. */
+#box.picklive:not(.cardpick){height:auto;min-height:var(--boxH);max-height:62%}
+#box.picklive #choices{gap:5px}
 #choices::-webkit-scrollbar{width:10px}#choices::-webkit-scrollbar-track{background:var(--edge)}#choices::-webkit-scrollbar-thumb{background:var(--gold);border:2px solid var(--edge);border-radius:0}
 #spk{align-self:flex-start;font-family:var(--title);font-size:max(19px,min(2.4vh,1.35vw));background:var(--gold);color:#1a1626;padding:0 10px;margin-top:-28px;box-shadow:3px 3px 0 #000}
 #review{position:absolute;right:10px;top:-14px;font-family:var(--title);font-size:12px;background:var(--cyan);color:#1a1626;padding:0 8px;border:2px solid #000}
@@ -201,7 +205,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 
 </style>
 <div id="app">
-  <div id="top"><div id="clock"></div><div id="where"></div><div class="spacer"></div><div class="grp"><button class="sm" id="bPeople">People</button><button class="sm" id="bDeck">Cards</button><button class="sm" id="bMap" title="Map of Caldera Key (M)">Map</button></div><div class="grp"><button class="sm" id="bTime" title="Skip an hour">+1 h</button><button class="sm" id="bLog">Log</button><button class="sm" id="bDebug">Flags</button></div><div class="grp" id="grpSys"><button class="sm" id="bSnd">♪ On</button><button class="sm" id="bReset">Restart</button></div></div>
+  <div id="top"><div id="clock"></div><div id="where"></div><div class="spacer"></div><div class="grp"><button class="sm" id="bPeople">People</button><button class="sm" id="bDeck">Cards</button><button class="sm" id="bMap" title="Map of Caldera Key (M)">Map</button></div><div class="grp"><!-- TEMPORÄRES TEST-FEATURE (Betatester): Zeit-Sprung „+1 h“, muss vor dem Release raus (siehe oneHour in _tail.html) --><button class="sm" id="bTime" title="Skip an hour">+1 h</button><button class="sm" id="bLog">Log</button><button class="sm" id="bDebug">Flags</button></div><div class="grp" id="grpSys"><button class="sm" id="bSnd">♪ On</button><button class="sm" id="bReset">Restart</button></div></div>
   <div id="stage">
     <div id="conv"></div><div id="cactors"></div>
     <div id="mapRoot" hidden></div>

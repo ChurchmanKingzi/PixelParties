@@ -277,7 +277,7 @@ scene("fiona_porch_supper", {
     { show: ["fiona", "maisie"] },
     { text: "Fiona sits very upright at the far end. Maisie stands at her elbow in her overalls, with a tea towel folded over one arm." },
     { say: "fiona", text: "\"Rowan Vance. Sit. This is supper.\" A pause. \"Maisie is the staff.\"" },
-    { say: "maisie", text: "\"I'm the staff, love. I've a tea towel and everything. There's Mama's stew, what she'd let me carry, and bread.\"" },
+    { say: "maisie", text: "\"I'm the staff, love. I've got a tea towel and everything. There's Mama's stew, what she'd let me carry, and bread.\"" },
     { when: F("mf_toaster_gift"), say: "maisie", text: "\"And toast, out of the toaster. So you'll want to look the other way a minute.\"" },
     { text: "She serves the stew with great ceremony and very little aim. Then, for atmosphere, she lights a third candle and sets it down a little too near the fringe of the cloth." },
     { when: F("mf_toaster_gift"), text: "The fringe catches. It is a very small fire, and it is out at once: Maisie pats it flat with one black-sleeved elbow, without looking, and goes on ladling." },

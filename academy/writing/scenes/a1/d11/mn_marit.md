@@ -45,7 +45,7 @@ Die laute Marit wird im Dunkeln leise; zärtlich, zurückhaltend, mit kurzen Mom
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `tod_kissed_marit` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „Ask Marit, across the fire, if she'll let …]
 - `tod_named_marit` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"Marit."“ › wenn TOD_AFF(s, id) >= 20]
-- weiß `marit_x_shared_quiet` („She can bear quiet if somebody shares it without filling it: "Quiet's…“) ← Freetime marit [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
+- weiß `marit_x_shared_quiet` („She can bear quiet if somebody shares it without filling it: "Quiet's…“) ← Freetime marit [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wen…]
 - `marit_cast_rowan` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht !!(chat_marit_1 && chat_marit_2 && chat_marit_3 && chat_ma…]
 
 **Entscheidungen des Spielers:**

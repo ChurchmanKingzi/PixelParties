@@ -32,8 +32,8 @@ Tobias liest zweimal und sagt wenig. Cati laut und warm, dann weg. Keine Rührun
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~1044 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_start` — 71-q-tobias.js:290 · ~735 Wörter
-- `q_tobias_cufflinks` — 71-q-tobias.js:342 · ~309 Wörter
+- `q_tobias_start` — 71-q-tobias.js:291 · ~735 Wörter
+- `q_tobias_cufflinks` — 71-q-tobias.js:343 · ~309 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_tobias_start` → `q_tobias_start` 14:00–16:45

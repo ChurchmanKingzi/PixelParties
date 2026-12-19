@@ -30,13 +30,13 @@ Brant gibt die Karten zurück, eine nach der anderen, und Nathan liest zu jeder 
 Erleichterung mit Nathans Lautstärke; im leisen Fall ein kurzer, unbehaglicher Moment echter Stille bei Brant. Keine Vorahnung, kein Abschiedston (RULES 9).
 
 ## Offene Fäden
-- Brants weiterer Weg im Akt 2 (Bibel: erreichbar, wenn ihn jemand fair schlägt und nicht demütigt) hängt am Visitor-Plot: OPEN O-138.
+- Brants weiterer Weg im Akt 2 (Bibel: erreichbar, wenn ihn jemand fair schlägt und nicht demütigt) hängt am Visitor-Plot. Entschieden (Spielgestalter 18.12.2026): Sind die Erpressungen durch die Quest schon beendet, kommt der Streit mit dem Wirt trotzdem, nur umgekehrt (Brant stellt sich zwischen Wirt und Erstsemesterin); gewonnene und leise Fassung zählen als `brant_saved`. Bau mit Akt 2: OPEN O-137.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~644 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_nathan_return` — 71-q-nathan.js:711 · ~644 Wörter
+- `q_nathan_return` — 71-q-nathan.js:713 · ~644 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_nathan_return` → `q_nathan_return` 18:30–23:00, wiederholbar

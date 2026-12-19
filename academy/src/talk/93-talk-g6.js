@@ -524,8 +524,9 @@ function TALK(id, ep, main, again, lid) {
   const rep = DAY1.indexOf(ep) >= 0 ? again : ROT(id, (again || []).concat(CHAT[id] || []));
   scene(K, { steps: [
     { when: (s) => !s.flags["met_" + id], jump: "meet" },
-    { when: (s) => !!s.flags[F], jump: "again" },
     { label: "main" },
+    // auch nach dem Kennenlernen: _seen ohne Bekanntschaft (week2 ab Tag 15, 99-talk-route.js, O-341) → gleich „again“
+    { when: (s) => !!s.flags[F], jump: "again" },
     ...main,
     { flag: F },
     { time: 5 },

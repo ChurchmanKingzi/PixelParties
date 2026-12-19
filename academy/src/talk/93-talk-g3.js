@@ -62,6 +62,8 @@ const VIEW = { bg: "@view", when: OUTSIDE };
 const F = (k) => (s) => !!(s.flags || {})[k], NF = (k) => (s) => !(s.flags || {})[k];
 const NEW = (id) => (s) => !(s.flags || {})["met_" + id], MT = (id) => (s) => !!(s.flags || {})["met_" + id];
 const AND = (...f) => (s) => f.every(g => g(s)), OR = (...f) => (s) => f.some(g => g(s)), NOT = (f) => (s) => !f(s);
+// Pippa trägt den Visitor (ab Tag 27, bis ihre Erinnerungen zurück sind)
+const PIPPA_VIS = (s) => { try { return s.day >= 27 && !(s.flags || {}).memories_back_pippa && typeof STORY.visitorHost === "function" && STORY.visitorHost(s) === "pippa"; } catch (e) { return false; } };
 const DAY = (d) => (s) => s.day === d, D3 = DAY(3), D5 = DAY(5), D6 = DAY(6), D7 = DAY(7), D8 = DAY(8);
 const BEF = (h) => (s) => s.minutes < h * 60, AFT = (h) => (s) => s.minutes >= h * 60;
 // Pippas Golden Hour (pippa_golden_hour, 42-truth-or-dare.js): Termin vorbei, Foto von ihr gemacht
@@ -157,7 +159,9 @@ const SMALL = (id, extra) => ({ say: id, text: (s) => { const xs = (extra || [])
 // Gerüst jeder Szene
 // Die Beschreibung beim Kennenlernen (o.desc) erscheint nur, wenn keine Einleitung der Szene gerade gezeigt wurde.
 const MEETS = {}, DESC = {}, INTRO = {};
-const OPEN = (id, ep, intro) => { INTRO[id + "_" + ep] = intro || []; return [VIEW, { when: F("talk_" + id + "_" + ep + "_seen"), jump: "again" }, ...(intro || []), { when: NEW(id), jump: "meet" }, { label: "main" }]; };
+const OPEN = (id, ep, intro) => { INTRO[id + "_" + ep] = intro || []; return [VIEW, { when: (s) => F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s), jump: "again" }, ...(intro || []), { when: NEW(id), jump: "meet" }, { label: "main" },
+  // _seen ohne Bekanntschaft (week2 ab Tag 15, 99-talk-route.js, O-341): nach dem Kennenlernen gleich „again“
+  { when: F("talk_" + id + "_" + ep + "_seen"), jump: "again" }]; };
 const SHOWN = (id, ep) => (s) => (INTRO[id + "_" + ep] || []).some(st => st && st.text && (typeof st.when !== "function" || st.when(s)));
 const CLOSE = (id, ep, o) => { o = o || {}; return [{ flag: "talk_" + id + "_" + ep + "_seen" }, { talk: true, time: o.time || 5 }, { end: true },
   { label: "meet" }, ...(o.desc && DESC[id] ? [{ when: NOT(SHOWN(id, ep)), text: DESC[id] }] : []), ...MEETS[id], { jump: "main" },
@@ -167,6 +171,8 @@ const AGAIN1 = (id, ...lines) => [SMALL1(id, lines)];
 const SMALL1 = (id, lines) => ({ say: id, text: (s) => { const xs = lines.map(x => typeof x === "string" ? { t: x } : x).filter(x => !x.w || x.w(s)); const x = xs[Math.floor(s.minutes / 15) % xs.length]; return typeof x.t === "function" ? x.t(s) : x.t; } });
 
 // ───────── Eberhart ─────────
+// Anrede: „Vance“, ab seinem Wechsel bei Friend „Rowan“ (Flag eberhart_calls_rowan, 71-q-eberhart.js, OPEN O-195)
+const EBN = (s) => ((s && s.flags) || {}).eberhart_calls_rowan ? "Rowan" : "Vance";
 MEETS.eberhart = [
   { say: "eberhart", alias: AL.eberhart, text: "\"Vance. The Wildcard, from the roll call.\" A short, exact bow of the head. \"Düsterwald. Eberhart. Rare Hall.\"" },
   LEARN("eberhart_habit"),
@@ -176,7 +182,7 @@ MEETS.eberhart = [
 DESC.eberhart = "A thickset boy with cropped dark hair and a scar through his left eyebrow, the sleeves of his red jacket shoved up over his arms, is standing at something like parade rest.";
 POOL.eberhart = [
   { w: HASE("eberhart"), t: (s) => { const e = NEXTE(s, "eberhart"); return "\"" + CAP(e.what) + ", " + e.when + ", " + e.where + ".\" He says it like a weather report. \"I mention it. What you do with it is yours.\""; } },
-  { w: AND(MORN, WKD), t: "\"Good morning. I have been up since five. That is not a reproach, Vance. It is only the time.\"" },
+  { w: AND(MORN, WKD), t: (s) => "\"Good morning. I have been up since five. That is not a reproach, " + EBN(s) + ". It is only the time.\"" },
   { w: AMB("rox", "arena"), t: "\"Coach Delgado has the Battle Team in the Great Arena until six. The door is shut. If one stands correctly, one can hear the cards through it.\"" },
   { w: WKE, t: "\"Mann is off the island again. At weekends she plays for money.\" A small pause. \"Her name stays at the top of the board without her. That is also a kind of discipline.\"" },
   { w: EVE, t: "\"The gate shuts at ten. I will check it. You need not; I mention it so that you know somebody does.\"" },
@@ -186,7 +192,7 @@ POOL.eberhart = [
   { w: AND(FROM(3), MT("hedda")), t: "\"I carried Miss Njord's crate to the kitchen. She had not asked. She said so, twice.\" He looks at his hands. \"They did it before I had decided to.\"" },
   { w: AND(FROM(3), MT("hedda"), EVE), t: "\"I check the gate at ten. Then the end of the Commons row.\" A pause. \"It is not on the way. I go anyway. It is not in the regimen.\"" },
   { w: AND(FROM(5), MT("hedda")), t: "\"Miss Njord brought a petition to the Terrace steps. I signed it.\" A pause. \"I have not read it. I will read it. Afterward.\"" },
-  { t: "\"Vance.\" The short bow. \"Nothing to report. That is a good report.\"" }
+  { t: (s) => "\"" + EBN(s) + ".\" The short bow. \"Nothing to report. That is a good report.\"" }
 ];
 
 scene("talk_eberhart_post_placement", {
@@ -479,7 +485,7 @@ scene("talk_eberhart_week2", {
       { text: "\"What are you working on?\"", steps: [{ say: "rowan", text: "\"What are you working on?\"" }, { say: "eberhart", text: "\"The second turn. Mine is honest and slow. Delgado says that honesty is not a speed.\" He shuffles once, exactly. \"And yours?\"" }, LEARN("eberhart_x_second_turn"), NOTE("eberhart", "Is working on his second turn, which Coach Delgado calls \"honest and slow\"."), { say: "rowan", text: "\"The hands.\"" }, { say: "eberhart", text: "\"Good. Then we are both working on something one cannot see from the board.\"" }] },
       { text: "\"You stopped shuffling.\"", when: MT("hedda"), steps: [{ say: "rowan", text: "\"You stopped shuffling.\"" }, { say: "eberhart", text: "\"I lost count.\" A pause. \"I do not lose count.\" He begins again from one, and very carefully does not look toward the Commons at all." }] },
       { text: "Leave him to his training.", steps: [] }] },
-    ...CLOSE("eberhart", "week2", { desc: true, lines: ["\"Vance.\" The short bow. \"The gym is open to you at five. You are not obliged.\""] })
+    ...CLOSE("eberhart", "week2", { desc: true, lines: [{ t: (s) => "\"" + EBN(s) + ".\" The short bow. \"The gym is open to you at five. You are not obliged.\"" }] })
   ]
 });
 
@@ -3059,7 +3065,9 @@ POOL.pippa = [
   // eigene Dunkelkammer im alten Zählerraum (pippa_meter_room, 55i-inya-pippa.js)
   { w: F("pippa_own_darkroom"), t: "\"The new room works! Two rolls last night and nobody knocked. The tap only does the brown thing on Mondays now. I think it misses Mr. Grieve.\"" },
   { w: FROM(3), t: (s) => "\"Saw you on the board this morning! Well. Your name. " + (RW(s) ? "It's up in the bit where people stop and point." : "It's in the bit where people are still deciding.") + " That's a better picture than it sounds.\"" },
-  { t: "\"Rowan! Don't move — no, it's fine, I've got that one already.\"" }
+  { w: NOT(PIPPA_VIS), t: "\"Rowan! Don't move — no, it's fine, I've got that one already.\"" },
+  // Der Visitor in Pippa (Bibel plot.HOSTS.pippa, Punkt 4): „don't move“ nur noch zu Rowan und ernst gemeint; die Kamera bleibt unten (O-351)
+  { w: PIPPA_VIS, t: "\"Hang on — don't move.\" She doesn't lift the camera. She just looks, for rather a long time, and you find you haven't moved." }
 ];
 
 scene("talk_pippa_post_placement", {

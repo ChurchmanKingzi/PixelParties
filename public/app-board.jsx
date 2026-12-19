@@ -59612,6 +59612,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     if (a && a.creature && a.seat === owner && a.hi === hi && a.slot === slot) return ' st-actor-acting';
     return (sk.exhaustedSlots || []).includes(owner + ':' + hi + ':' + slot) ? ' st-creature-exhausted' : '';
   };
+  // Modus „Single Hero“ (gameState.singleHero): nur die MITTLERE Spalte existiert — die äußeren Hero-, Surprise-, Ability- und Support-Zonen
+  // werden gar nicht gezeichnet (samt den Abstandhaltern zwischen den Spalten; die Area-Zone liegt unabhängig davon in der Brettmitte).
+  const heldenSpalten = gameState && gameState.singleHero ? [1] : [0, 1, 2];
   const renderPlayerSide = (p, isOpp, sideOwner) => {
     const oppIdx = (isOpp && Number.isInteger(sideOwner)) ? sideOwner : outerOppIdx;
     const opp = (isOpp && Number.isInteger(sideOwner)) ? gameState.players[sideOwner] : outerOpp;
@@ -59650,7 +59653,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
     const heroRow = (
       <div className="board-row board-hero-row">
-        {[0, 1, 2].flatMap(i => {
+        {heldenSpalten.flatMap(i => {
           const hero = heroes[i];
           const isDead = hero && hero.hp !== undefined && hero.hp <= 0;
           const abilityAttachActive = !isOpp && gameState.effectPrompt?.type === 'abilityAttach' && gameState.effectPrompt?.ownerIdx === myIdx;
@@ -60576,7 +60579,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               ))}
             </div>
           );
-          if (i < 2) {
+          if (i < 2 && heldenSpalten.length > 1) {
             return [heroGroup, <div key={'area-gap-'+i} className="board-area-spacer" />];
           }
           return [heroGroup];
@@ -60586,7 +60589,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
     const abilityRow = (
       <div className="board-row">
-        {[0, 1, 2].flatMap(i => {
+        {heldenSpalten.flatMap(i => {
           const hero = heroes[i];
           const isDead = hero && hero.hp !== undefined && hero.hp <= 0;
           // Negated is intentionally NOT included here — a negated
@@ -60859,7 +60862,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               ))}
             </div>
           );
-          if (i < 2) return [abilityGroup, <div key={'abspc-'+i} className="board-area-spacer" />];
+          if (i < 2 && heldenSpalten.length > 1) return [abilityGroup, <div key={'abspc-'+i} className="board-area-spacer" />];
           return [abilityGroup];
         })}
       </div>
@@ -60867,7 +60870,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
     const supportRow = (
       <div className="board-row">
-        {[0, 1, 2].flatMap(i => {
+        {heldenSpalten.flatMap(i => {
           const actualZoneCount = (supZones[i] || []).length || 3;
           const islandCount = islandCounts[i] || 0;
           const baseCount = actualZoneCount - islandCount;
@@ -61503,6 +61506,22 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     if (slipperySelected == null) return;
                     respondToPrompt({ instId: slipperySelected, destHeroIdx: i, destSlot: z, destOwner: pi });
                     setSlipperySelected(null);
+                  } : isZonePickTarget ? () => {
+                    // Zonenwahl (z. B. Infinitely Reproducing Slime, der sich selbst beschwört): der Klick IST die Wahl — auch auf einen
+                    // Alice-Stapel. Stand frueher hinter dem Stapel-Zweig; dann oeffnete der Klick nur die Ansicht und es liess sich nichts beschwören.
+                    respondToPrompt({ owner: pi, heroIdx: i, slotIdx: z });
+                  } : isProviderZone ? () => {
+                    // Zusatz-Beschwörung ueber einen Anbieter: ebenfalls VOR dem Stapel-Zweig, sonst oeffnete ein Anbieter im Alice-Stapel nur die Ansicht.
+                    const provider = pendingAdditionalPlay.providers.find(p => p.heroIdx === i && p.zoneSlot === z);
+                    if (provider) {
+                      socket.emit('play_creature', {
+                        roomId: gameState.roomId, cardName: pendingAdditionalPlay.cardName,
+                        handIndex: pendingAdditionalPlay.handIndex, heroIdx: pendingAdditionalPlay.heroIdx,
+                        zoneSlot: pendingAdditionalPlay.zoneSlot, additionalActionProvider: provider.cardId,
+                      });
+                      setPendingAdditionalPlay(null);
+                      socket.emit('pending_placement_clear', { roomId: gameState.roomId });
+                    }
                   } : (isTargeting && _kopienZiele.length > 0 && (isValidEquipTarget || isSelectedEquipTarget)) ? () => {
                     if (window.playSFX) window.playSFX('ui_click');
                     setStapelZielWahl({ owner: pi, heroIdx: i, slotIdx: z, title: _kopienZiele[0]?.cardName || 'Shared Zone' });
@@ -61533,18 +61552,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     // Skill Test: eine Kreatur ohne aktiven Effekt anklicken = benutzt (ergraut), der Zug geht weiter
                     if (window.playSFX) window.playSFX('ui_click');
                     socket.emit('st_creature_skip', { roomId: gameState.roomId, heroIdx: i, zoneSlot: z });
-                  } : isProviderZone ? () => {
-                    const provider = pendingAdditionalPlay.providers.find(p => p.heroIdx === i && p.zoneSlot === z);
-                    if (provider) {
-                      socket.emit('play_creature', {
-                        roomId: gameState.roomId, cardName: pendingAdditionalPlay.cardName,
-                        handIndex: pendingAdditionalPlay.handIndex, heroIdx: pendingAdditionalPlay.heroIdx,
-                        zoneSlot: pendingAdditionalPlay.zoneSlot, additionalActionProvider: provider.cardId,
-                      });
-                      setPendingAdditionalPlay(null);
-                      socket.emit('pending_placement_clear', { roomId: gameState.roomId });
-                    }
-                  } : isZonePickTarget ? () => respondToPrompt({ owner: pi, heroIdx: i, slotIdx: z }) : isValidEquipTarget ? () => equipTargetIds.forEach(id => togglePotionTarget(id)) : undefined}
+                  } : isValidEquipTarget ? () => equipTargetIds.forEach(id => togglePotionTarget(id)) : undefined}
                   style={zsMerge('support', {
                     ...((isCsppEmptySlot || isSummonPickZone || isValidEquipTarget || isZonePickTarget || isProviderZone || isCreatureActivatable || isEquipActivatable || isSkatesCreature || isSkatesDest || isSlipperyCreature || isSlipperyDest || isChainPickCreatureValid || stCanSkipWith || (stackHere && stackHere.length >= 2 && stackHere[0]?.isEquip)) ? { cursor: 'pointer' } : undefined),
                     ...(isStolen && stolenColor ? { '--charmed-color': stolenColor } : undefined),
@@ -62125,7 +62133,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             })}
           </div>
           );
-          if (i < 2) return [supportGroup, <div key={'supspc-'+i} className="board-area-spacer" />];
+          if (i < 2 && heldenSpalten.length > 1) return [supportGroup, <div key={'supspc-'+i} className="board-area-spacer" />];
           return [supportGroup];
         })}
       </div>

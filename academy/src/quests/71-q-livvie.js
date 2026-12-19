@@ -19,8 +19,8 @@
 //     Rowan kann ablehnen), Cati (die Fährcrew tauscht 3 SC für 2 Bucks an der Gangway, ~150 Bucks je Fähre; Rowan muss es Livvie sagen,
 //     sie steht dann jeden Fährmorgen an der Gangway), Dex (Sammler zahlen direkt an die Mutter: Rowans beste Karte; Livvies Probeblatt
 //     → 25 Bucks + Preisschilder 50 SC), Gideon (1:1 ohne Grenze, „a small favor, later“; Rowan warnt sie oder lässt es zu →
-//     Flag livvie_owes_gideon erst am Fährtag und nur, wenn die Rechnung seinen Tausch wirklich gebraucht hat; die Dose geht zuerst über
-//     die Namen). Rowans Socke (30 Bucks), Rowans Name am Schalter (zuletzt; sein Monat ist dann weg, Dee merkt es).
+//     Flag livvie_owes_gideon erst am Fährtag und nur, wenn die Rechnung seinen Tausch wirklich gebraucht hat; O-251: zuerst die Namen,
+//     Gideon nur für den Rest, die Fährcrew tauscht auch bei offenem Gideon). Rowans Socke (30 Bucks), Rowans Name am Schalter (zuletzt; sein Monat ist dann weg, Dee merkt es).
 //     Namen der Freunde: Tobias, Rana, Inya, Baylee, Nathan (ab Zuneigung Friendly; Tomi immer).
 //     Geld: Schenken (jede Summe; „Yes. Thank you.“), Imara schiebt ihr die besseren Schichten zu (+10 SC am Tag), Aufträge (Tinka:
 //     Etiketten für die Hutschachteln bis Samstag, 60 SC [NEU]; Campus Store: neuer Postkartensatz, braucht Imaras Unterschrift, 80 SC;
@@ -37,11 +37,14 @@
 //     Tor der Rare Hall ab und schreibt den dritten Schuldschein (q_livvie_prize; Flag gideon_brant_iou3); Rowan gibt sie Livvie (oder
 //     nicht): „It's both, a gift and a result. Thank you.“ Verlust: die Karte, später „You lost a card for me. That's going in the other
 //     column as well.“ Ist Brant ausgehöhlt (brant_hollowed) oder nie werktags erreichbar: entfällt; verpasst Rowan ihn, hört er davon.
-//     Duell-Deck: Quest-Fassung academy_brant_charter (academy/data/decks/figures/brant_charter.txt; Heroes und Chaorc-Kern wie „Pyre“,
-//     dafür 11 Summoning Magic, 6 Occultism, 4 Suspicious Monster, 4 Rider Warg, 4 Deepsea Idol, Potions 3 Acid Vial / 2 Healing Potion;
-//     ohne Quick Attack, Heavy Hit, Fighting, nur 2 Fireball). Matchup CPU gegen CPU (Gegenlesen 15.12.2026) gegen Rowans Startdeck
-//     (academy_rowan): mit dem Bibel-„Pyre“ gewann Rowan 11 von 12, mit der Charter-Fassung 18 von 24 (75 %); zum Vergleich gegen die
-//     Beispieldecks „Sacrificial Demons“/„Hellfire Battery“ 7 von 10. Ziel 55–70 % für Rowan (OPEN O-246).
+//     Duell-Deck: Quest-Fassung academy_brant_charter (academy/data/decks/figures/brant_charter.txt; Heroes und Chaorc-Kern wie „Pyre“:
+//     Cannon Fodder, Corpse Cannibal, Pyre Grill Master, Rider Warg, dazu Town Guard, Chosen Sacrifice, Suspicious Monster, Harpyformer
+//     Choir; O-246, Spielgestalter 18.12.2026 „wie empfohlen“, auf ~60 % für Rowan verstärkt: Brants Gold geht in Artifacts — 4 Pocket
+//     Catapult, 4 Shield of Death, 3 Shield of Life, 2 Lifeforce Howitzer —, dazu 3 Pyraga, 2 Cavalry, 2 Skeleton Mage; 8 Summoning
+//     Magic, 4 Occultism. Ohne Fireball/Friendly Fireballer, Ruin Mourner, Interception (braucht Destruction Magic) und ohne Potions: Brant
+//     hat nichts, was aus dem Potion Deck zieht, und 3 Acid Vial waren über der Grenze von 2). Matchup CPU gegen CPU gegen Rowans Startdeck
+//     (academy_rowan, PP_TRAIN-Eval, horizon 2, 4000 ms/24 Pulls, Messung 18.12.2026): alte Charter-Fassung Rowan 24 von 25 (96 %);
+//     neue Fassung Rowan 75 von 120 (62,5 %; Brant gepinnt 49 von 80, Rowan gepinnt 26 von 40). Ziel ~60 % (O-246). Bibel-„Pyre“ unverändert.
 //   STICHTAG: Der Vermieter will das Geld bis Fährtag + 3 (als Datum genannt, DUE); die nächste Fähre käme zu spät (OPEN O-244).
 //   ENDE q_livvie_end (Fährtag 07:00–09:20, Postschalter am Hafen): STORY.columns.settle, die Postanweisungen gehen hinaus; beide Spalten;
 //     Livvie schreibt der Mutter den ersten wahren Brief und liest Rowan den ersten Satz vor (livvie_9). Andenken „Livvie's Receipt“
@@ -50,7 +53,7 @@
 //     sieben Tage nicht, endet die Quest still als geschafft (q_livvie_owed), der Schein wartet auf die Frage.
 // FOLGEN: Post (Carols Dank mit Dannys Zeichnung, zwei Fähren später, wenn Rowan beigetragen hat; Dees nächster Brief merkt den leeren
 //   Monat über STORY.post.deeExtra, wenn Rowans Name gebraucht wurde und er Dee schon Geld geschickt hat). Flags livvie_owes_gideon,
-//   livvie_sold_well, livvie_well_top, livvie_fainted, gideon_brant_iou3; Spalte STORY.columns.year/taken/back für „Nine Thousand“.
+//   livvie_sold_well, livvie_well_top, livvie_fainted, livvie_fainted_quest (O-239: höchstens eine Ohnmacht je Lauf; liest livvie_fainted_d23 für „again“), gideon_brant_iou3; Spalte STORY.columns.year/taken/back für „Nine Thousand“.
 // GELESEN: met_*, <id>_hollowed, memories_back_<id>, brant_hollowed, s.post (room, homeTo), STORY.livvieWork.terrOn, STORY.trade.spare,
 //   KNOWS livvie_2/livvie_6/dee_*, Zuneigung (BOND).
 // NEUE FLAGS: q_livvie_names, q_livvie_tomi_asked, q_livvie_tomi_kept, q_livvie_crew_hint, q_livvie_crew_told, q_livvie_dex_hint,
@@ -61,7 +64,7 @@
 //   q_livvie_prize_given, q_livvie_ward_seen, q_livvie_faint_told, q_livvie_true, q_livvie_ended, q_livvie_owed, q_livvie_ask_<id>,
 //   q_livvie_home_sent; Vars q_livvie_d0, q_livvie_ferry, q_livvie_mama_day, q_livvie_faint_day, q_livvie_fedn, q_livvie_fedday,
 //   q_livvie_labels_due, q_livvie_labels_drawn, q_livvie_imara_day, q_livvie_paid_to, q_livvie_brant_day, q_livvie_payday,
-//   q_livvie_ante_card, q_livvie_ante_rar, q_livvie_no_<id>.
+//   q_livvie_ante_card, q_livvie_ante_rar, q_livvie_no_<id>, q_livvie_stayed_day, q_livvie_quiet_seen (O-250).
 // NEUE FAKTEN: data/knowledge/k85-q-livvie.json. NEUER GEGENSTAND: „Livvie's Receipt“ (sprites-items.js).
 // NEU AUF DER KARTE (71-q-livvie-sheet.js): Tinkas Hutschachteln, Mamas Blechdose, der Postkartenständer im Campus Store.
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -260,6 +263,7 @@ scene("q_livvie_brant", {
         N("Brant scoops the roll up, grinning, and goes back up the steps. Livvie blows for the next game. Her hand doesn't shake at all."),
         { exit: "brant" },
         N("It's only later, at the end of her shift, that she goes quiet, and stays quiet."),
+        SET("q_livvie_stayed_day", (s) => s.day),
         NOTE(ID, "Pushed Brant's roll of eight hundred back across the table in front of everyone: \"No.\" Nothing else."),
         { time: 10 }, { end: true } ]),
       OPT(`"Brant Kessler. I challenge you under the Charter."`, [], { when: CAN_ANTE })
@@ -427,6 +431,16 @@ scene("q_livvie_brant_mood", {
     { time: 1, talk: true }
   ]
 });
+// Nach „Stay out of it.“ (O-250): am selben Tag grüßt sie nicht mit der gewöhnlichen Schicht-Begrüßung, sondern still (einmal am Tag)
+scene("q_livvie_quiet_mood", {
+  steps: [
+    { show: "livvie" }, MOOD_MARK("quiet"),
+    LI(`"Don't." Before you've said anything. "I know you saw. Everybody saw. I'd sooner talk about something with a number in it."`),
+    N("So she does: the tables, the price of sleeves, the boat. Every number is right, and none of them is eight hundred."),
+    SET("q_livvie_quiet_seen", (s) => s.day),
+    { time: 1, talk: true }
+  ]
+});
 scene("q_livvie_tin_mood", {
   steps: [
     { show: "livvie" }, MOOD_MARK("tin"),
@@ -437,26 +451,40 @@ scene("q_livvie_tin_mood", {
 });
 STORY.talkMood = STORY.talkMood || [];
 STORY.talkMood.push(
+  // zuerst (der erste passende Eintrag gewinnt): am Tag von „Stay out of it.“ grüßt sie still, der Crystal Well wartet aufs nächste Gespräch
+  { id: ID, when: OR(MOOD_NOW("quiet"), (s) => TEN(s) && V(s, "q_livvie_stayed_day") === s.day && V(s, "q_livvie_quiet_seen") !== s.day && !IN_WARD(s)),
+    scene: "q_livvie_quiet_mood" },
   { id: ID, when: OR(MOOD_NOW("lost"), (s) => F("q_livvie_lost")(s) && NF("q_livvie_lost_said")(s) && s.day > (V(s, "q_livvie_brant_day") || 0) && !IN_WARD(s)), scene: "q_livvie_lost_mood" },
   { id: ID, when: OR(MOOD_NOW("tin"), (s) => TEN(s) && F("q_livvie_tin_done")(s) && NF("q_livvie_tin_seen")(s) && !IN_WARD(s)), scene: "q_livvie_tin_mood" },
   { id: ID, when: OR(MOOD_NOW("brant"), (s) => TEN(s) && NF("q_livvie_brant_done")(s) && NF("q_livvie_brant_heard")(s) && BRANT_OK(s) && BRANT_DAYS(s).length > 0
     && s.day > Math.max.apply(null, BRANT_DAYS(s)) && !IN_WARD(s)), scene: "q_livvie_brant_mood" },
   { id: ID, when: OR(MOOD_NOW("well"), WELL_DUE), scene: "q_livvie_well" }
 );
+// Kleine Geschenke (O-249): solange sie jede Münze für die 800 zählt, steckt Livvie Rowan nichts zu (Sperre in 49c-small-gifts.js)
+if (STORY.smallGift && STORY.smallGift.pause) STORY.smallGift.pause((s, id) => id === ID && AT_STAGE(1)(s));
 
 // ═══════════════ Ohnmacht und Krankenstation ═══════════════
+// HÖCHSTENS EINE OHNMACHT JE DURCHLAUF (O-239, Spielgestalter 18.12.2026 „wie empfohlen“): Die Quest-Ohnmacht setzt neben livvie_fainted
+// das eindeutige Flag livvie_fainted_quest. Die kanonische Ohnmacht von Tag 23 (Bibel livvie_e2, noch nicht gebaut) muss bei
+// livvie_fainted_quest entfallen (falls sie je nach einem Queststart liegt) und setzt selbst livvie_fainted_d23. Liegt livvie_fainted_d23
+// schon vor, sagt die Quest „again“: Rana/Inya/Nathan, Rowans Gedanke und Camille erzählen sie als zweite (AGAIN unten).
+const AGAIN = F("livvie_fainted_d23");
 const FAINT_TELLER = (s) => UP("rana")(s) ? "rana" : UP("inya")(s) ? "inya" : "nathan";
 scene("q_livvie_faint", {
   steps: [
     { when: (s) => FAINT_TELLER(s) === "rana", show: "rana" },
     { when: (s) => FAINT_TELLER(s) === "inya", show: "inya" },
     { when: (s) => FAINT_TELLER(s) === "nathan", show: "nathan" },
-    { when: (s) => FAINT_TELLER(s) === "rana", ...SAY("rana", `"Thana fainted." Rana has come straight at you, which she never does. "Design Lab. Face first into the drawing board. She'd been there since six."`) },
+    { when: (s) => FAINT_TELLER(s) === "rana", ...SAY("rana", (s) => AGAIN(s) ? `"Thana fainted again." Rana has come straight at you, which she never does. "Design Lab. Same table as last time. She'd been there since six."`
+      : `"Thana fainted." Rana has come straight at you, which she never does. "Design Lab. Face first into the drawing board. She'd been there since six."`) },
     { when: (s) => FAINT_TELLER(s) === "rana", ...SAY("rana", `"Camille's got her. Camille says two days. Thana says one." A beat. "Camille's winning."`) },
-    { when: (s) => FAINT_TELLER(s) === "inya", ...SAY("inya", `"Livvie fainted. In the Design Lab, at the drawing table. I wasn't there. Wren was. Wren carried her."`) },
+    { when: (s) => FAINT_TELLER(s) === "inya", ...SAY("inya", (s) => AGAIN(s) ? `"Livvie fainted again. In the Design Lab, at the drawing table, like before. I wasn't there. Wren was. Wren carried her."`
+      : `"Livvie fainted. In the Design Lab, at the drawing table. I wasn't there. Wren was. Wren carried her."`) },
     { when: (s) => FAINT_TELLER(s) === "inya", ...SAY("inya", `"She's in the infirmary. Two days, Camille says. I've written it down so she can't argue with it."`) },
-    { when: (s) => FAINT_TELLER(s) === "nathan", ...SAY("nathan", `"ROWAN. Livvie FAINTED. At the drawing table! Wren had to carry her! She's in the infirmary for TWO DAYS!"`) },
-    { think: "She's been saying \"I've eaten\" all week. I knew what it meant." },
+    { when: (s) => FAINT_TELLER(s) === "nathan", ...SAY("nathan", (s) => AGAIN(s) ? `"ROWAN. Livvie FAINTED. AGAIN! At the drawing table! Wren had to carry her! She's in the infirmary for TWO DAYS!"`
+      : `"ROWAN. Livvie FAINTED. At the drawing table! Wren had to carry her! She's in the infirmary for TWO DAYS!"`) },
+    { when: NOT(AGAIN), think: "She's been saying \"I've eaten\" all week. I knew what it meant." },
+    { when: AGAIN, think: "She's been saying \"I've eaten\" all week. I knew what it meant. I knew it the first time, too." },
     { flag: "q_livvie_faint_told" },
     LEARN("livvie_x_q_fainted"),
     { time: 5 }
@@ -467,6 +495,7 @@ scene("q_livvie_ward", {
     { when: F("q_livvie_ward_seen"), jump: "again" },
     { show: ["livvie", "camille"] },
     N("The infirmary blinds are half down. Livvie is sitting up in the second bed with the temperature chart off its hook and on her knees, drawing on the back of it."),
+    { when: AGAIN, ...SAY("camille", `"Twice this term." Nurse Moreau has her chart from last time on the clipboard, under the new one. "The first time it was the heat, apparently."`) },
     SAY("camille", `"She told me she had breakfast." Nurse Moreau doesn't lower her voice. "She told me very fast. When people tell me very fast, I take the toast round myself."`),
     SAY("camille", `"Two days. I'm not asking."`),
     LI(`"Two days is two afternoons of tables." She doesn't look up from the chart. "Twelve coins. I've done the sum."`),
@@ -533,7 +562,10 @@ const END_STEPS = (late) => [
   { when: (s) => RES(s).back > 0, ...LI((s) => `"And ${n0(RES(s).back)} I earned this week goes back in. That's the first time it's gone that way in a fortnight."`) },
   { when: (s) => RES(s).mum > 0, ...LI((s) => RES(s).taken > 0 ? `"There's ${n0(RES(s).mum)} given for Mom that couldn't get out on this boat. No name left to send it under. It goes on the next. It was given for her."`
     : `"And ${n0(RES(s).mum)} over. Given for Mom, so it goes to Mom, on the next boat. Not in my column. It was given for her."`) },
-  { when: (s) => !RES(s).out.slots && C.slots(s).length > 1, ...LI((s) => `"The names stayed on the list. ${RES(s).out.gid ? "Mr. Pryce was a coin a Buck; the window's two" : "There was nothing left to send under them"}. I'll not pay double for a stamp."${C.hasSlot(s, "tomi") ? " A beat. \"Tell Tomi his gran's not waiting.\"" : ""}`) },
+  // O-251: zuerst die Namen, Gideon nur für den Rest (STORY.columns.plan); unbenutzt bleiben die Namen nur, wenn schon Bucks alles tragen
+  { when: (s) => !RES(s).out.slots && C.slots(s).length > 1, ...LI((s) => `"The names stayed on the list. There was nothing left to send under them."${C.hasSlot(s, "tomi") ? " A beat. \"Tell Tomi his gran's not waiting.\"" : ""}`) },
+  { when: (s) => RES(s).out.slots > 0 && RES(s).out.gid > 0, ...LI(`"Every name on the list went first. Mr. Pryce got what wouldn't fit under them, and not a coin more."`) },
+  { when: (s) => C.gid(s) === true && !RES(s).out.gid && RES(s).out.slots > 0, ...LI(`"Mr. Pryce got nothing. The names carried it." She draws a second line through the box with his name in it. "I owe him nothing. That's the best line on the sheet."`) },
   { when: F("livvie_owes_gideon"), ...LI(`"And I owe Gideon Pryce a favor. Later. It's on the sheet, in its own box, with a line round it."`) },
   { when: NF("q_livvie_true"), fx: async (C0, S0) => C.open(S0) },
   late ? N("Then she takes a sheet of plain paper out of the back of her clipboard: her copy of the letter that went with the money, written at the harbor counter while the boat was in. You've watched her write letters home before: quick and cheerful, two minutes, done. This one runs to both sides.")
@@ -644,7 +676,7 @@ STORY.earlyWake.unshift((s) => {
     // Ohnmacht am Morgen des Questtags 6, wenn niemand sie mitversorgt hat (liegen Tag oder Folgetag auf Sperrtagen, z. B. den
     // Prüfungen 47–49, oder wäre sie am Fährmorgen noch auf Station: ein, zwei Tage später, sonst gar nicht)
     if (!FAINT_DAY(s) && FAINT_OK(s, s.day) && !FED(s)) {
-      v.q_livvie_faint_day = s.day; f.livvie_fainted = true;
+      v.q_livvie_faint_day = s.day; f.livvie_fainted = true; f.livvie_fainted_quest = true;
       if (v.q_livvie_mama_day && (v.q_livvie_mama_day === s.day || v.q_livvie_mama_day === s.day + 1)) v.q_livvie_mama_day = TIN_PICK(s, s.day + 2);
     }
   } catch (e) {}
@@ -703,11 +735,11 @@ const HUB = [
     LI(`"One for one." The pencil stops. "Nobody does one for one. What does he want?"`),
     { choice: [
       OPT(`"Ask him."`, [
-        LI(`"One for one is one for one." She writes MR. PRYCE in its own box, with a line round it. "I'll take it."`),
+        LI(`"One for one is one for one." She writes MR. PRYCE in its own box, with a line round it. "I'll take it. For what won't fit under the names. Names first."`),
         C.gideon(true) ]),
       OPT(`"A favor. Later. From you."`, [
         { flag: "q_livvie_warned" }, AFF(ID, 1, "Told me what it costs"),
-        { when: (s) => C.short(s) >= 300, ...LI(`"I know what a favor from Gideon Pryce is. It's a door you leave open." She writes MR. PRYCE in its own box anyway, with a line round it. "I'll pay it. Later's a column as well."`) },
+        { when: (s) => C.short(s) >= 300, ...LI(`"I know what a favor from Gideon Pryce is. It's a door you leave open." She writes MR. PRYCE in its own box anyway, with a line round it. "I'll pay it. Later's a column as well. But the names go first, every one of them. He gets what's left."`) },
         { when: (s) => C.short(s) >= 300, ...C.gideon(true) },
         { when: (s) => C.short(s) < 300, ...LI(`"Then no." She doesn't even write it down. "I'd sooner owe next year than him. Next year doesn't ask for favors."`) },
         { when: (s) => C.short(s) < 300, ...C.gideon(false) } ])

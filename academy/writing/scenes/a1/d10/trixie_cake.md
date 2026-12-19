@@ -36,7 +36,7 @@ Gemütlich, Honig und Kerzen; Mama trägt die Wärme.
 - Ereignis `ev_trixie_cake` → `trixie_cake`, Tag 10 19:00–21:30
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `trixie_cake_promised` ← Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <…]
+- `trixie_cake_promised` ← Freetime trixie [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn ni…]
 
 **Entscheidungen des Spielers:**
 - Auswahl

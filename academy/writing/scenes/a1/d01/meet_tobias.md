@@ -33,9 +33,9 @@ Wortkarg, trocken, aufmerksam; Tobias' Würde und Stolz tragen die Szene, die le
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~1393 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (3, zusammen ~1394 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_tobias` — 38-rows.js:1123 · ~614 Wörter
-- `chat_tobias_ferry` — 38-rows.js:1229 · ~480 Wörter
+- `chat_tobias_ferry` — 38-rows.js:1229 · ~481 Wörter
 - `chal_tobias` — 46-isle-challenge.js:182 · ~299 Wörter
 
 **Auslöser:**

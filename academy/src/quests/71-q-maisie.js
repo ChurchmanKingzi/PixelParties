@@ -8,11 +8,13 @@
 // geschlossene Modul STORY.frames (71-q-maisie-frames.js). Szenen q_maisie_…, Flags/Vars q_maisie_…. KEIN Questlog, keine Toasts.
 //
 // WANN: Start Tag 21–56 an einem Wochenendmorgen (Sa/So 08:30–10:30), Rowan an einem Ort auf dem Campus; Maisie holt ihn mit der
-//   Kabeltrommel als Publikum ins Broadcast Studio. Sendung: der erste Dienstag/Freitag 9–13 Tage später (Top Deck live, Tür 18:30),
+//   Kabeltrommel als Publikum ins Broadcast Studio. Sendung: der erste Dienstag/Freitag 9–13 Tage später (Top Deck live, Tür 18:30; gibt es dort keinen, der nächste bis 17 Tage),
 //   höchstens Tag 66 (Ausgangssperre ab 67, O-231); nicht an Tagen mit eigenem Abendprogramm (23 Sturm, 26 the bang, 37 (Probe am
-//   Abend von Freyas Feuer 36), 40 incident_1, 47 Prüfungen, 54 Night of Masks, 58 Baylees Geburtstag, 61 Board-Delegation);
+//   Abend von Freyas Feuer 36), 40 incident_1, 44 Nathans Geburtstag, 47 Prüfungen, 54 Night of Masks, 58 Baylees Geburtstag, 61 Board-Delegation);
 //   Probenacht am Vorabend nicht in den Nächten 15/17 (Viktors Ruinen), 25 (umb_door), 36, 60 (Sturmwarnung). Möglich: Start 21 → 30,
-//   34/35 → 44 (Nathans Geburtstag erst nach der Sendung, O-253), 41/42 → 51, 55/56 → 65 (Tomis Geburtstag, Marrow-Fassung; O-253).
+//   34/35 → 51 (44 wäre Nathans Geburtstag, Kuchen um 19 Uhr: die Sendung rückt auf den nächsten Sendetag nach den Prüfungen, Gani nennt
+//   die längere Frist), 41/42 → 51, 55/56 → 65 (Tomis Geburtstag: erst die Sendung, danach sein Abend auf den Stufen von Bungalow 5, den
+//   Maisie nennt; Marrow-Fassung; die Probe am Abend 64 liegt nach dem Industry Talk, der gegen 20:30 endet). Spielgestalter 18.12.2026, O-253.
 //   Maisie ist nie Wirtin des Visitors (UP/NOT_HOST; Rahmen sperrt).
 // ABLAUF
 //   Start q_maisie_start (Stufe 1): Kabeltrommel („Hold that a sec“), Studio, der Tisch stirbt, Gani: „Fix it. Don't improve it. And not
@@ -47,6 +49,8 @@
 //     dreht den Kopf zu Maisie und hebt einen Arm (nur mit Wrens Blättern), Maisies Hand geht durchs Licht: „Not yet.“, dann leiser. Ab
 //     Tag 61 steht Marrow hinten, klatscht nicht und fragt nach der Linse. Andenken „Maisie's Fuse“ (Etikett nach der Probenacht),
 //     QUEST.finish (Skill „Overdraft“), Flag maisie_table, Zähler maisie_table_stage = 1.
+//   Wrens Blätter nie abgeholt (O-268): Wren bringt sie am Sendetag selbst (Flag q_maisie_wren_self, Maisie sagt es einmal); der Plow läuft
+//     mit ihrem Lauf, ungeprüft (Haken), und das neunte Blatt wirkt trotzdem.
 //   Zu spät (ab 19:10 im Studio): q_maisie_show_late, Rowan sieht von hinten Bex in seinem Stuhl (Flag q_maisie_show_late), sonst wie verpasst.
 //   Verpasst: am Morgen danach Stufe 4, Option „How did the show go?“ (q_maisie_after); nach sieben Tagen endet die Quest still
 //     (q_maisie_owed), die Sicherung wartet auf die Frage.
@@ -54,7 +58,7 @@
 // NEUE FLAGS: q_maisie_idea_seen, q_maisie_merrick_air, q_maisie_silas_ok, q_maisie_wren, q_maisie_frames, q_maisie_junho,
 //   q_maisie_junho_asked, q_maisie_keoni, q_maisie_plant, q_maisie_tomi, q_maisie_tomi_yes, q_maisie_gani_hint, q_maisie_limiter,
 //   q_maisie_night_alone, q_maisie_alone_told, q_maisie_gani_told, q_maisie_show_seen, q_maisie_show_missed, q_maisie_ended,
-//   q_maisie_owed, q_maisie_show_late, maisie_table; Vars q_maisie_d0, q_maisie_show, q_maisie_night, q_maisie_why, q_maisie_wren_day, q_maisie_feel (prägt den Lauf in der Sendung), q_maisie_silas_no,
+//   q_maisie_owed, q_maisie_show_late, q_maisie_prep_told, q_maisie_wren_self, maisie_table; Vars q_maisie_d0, q_maisie_show, q_maisie_night, q_maisie_why, q_maisie_wren_day, q_maisie_feel (prägt den Lauf in der Sendung), q_maisie_silas_no,
 //   maisie_fuse, maisie_table_stage.
 // NEUE FAKTEN: data/knowledge/k86-q-maisie.json. NEUER GEGENSTAND: „Maisie's Fuse“ (sprites-items.js, Text nach vars.maisie_fuse).
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════════
@@ -103,11 +107,16 @@ const INDOORS = (s) => { try { return typeof openAir === "function" && !openAir(
 // ═══════════════ Tage ═══════════════
 // Sperrtage für den Start wie in 71-q-livvie.js (Bibel-Kalender) und die Night of Masks; Sendetage und Probenächte siehe Kopf
 const BLOCK = new Set([12, 19, 20, 23, 26, 27, 47, 48, 49, 54]);
-const NO_SHOW = new Set([23, 26, 37, 40, 47, 54, 58, 61]);
+// 44: Nathans Geburtstag (Kuchen 19:00 in Mamas Küche, alles vor 20 Uhr) verträgt keine Sendung davor; 65 (Tomis Geburtstag) bleibt
+// erlaubt, weil sein Abend nach der Sendung weiterläuft (Zählen auf den Stufen von Bungalow 5 ab 19:45, Strand 22:15). OPEN O-253.
+const NO_SHOW = new Set([23, 26, 37, 40, 44, 47, 54, 58, 61]);
 const NO_REH = new Set([15, 17, 25, 36, 60]);
 const LAST_SHOW = 66;
 const SHOWDAY = (d) => DOW(d) === 1 || DOW(d) === 4;
-const SHOW_OF = (d) => { for (let x = d + 9; x <= d + 13; x++) if (SHOWDAY(x) && !NO_SHOW.has(x) && !NO_REH.has(x - 1) && !BLOCK.has(x) && x <= LAST_SHOW) return x; return 0; };
+const SHOW_OK = (x) => SHOWDAY(x) && !NO_SHOW.has(x) && !NO_REH.has(x - 1) && !BLOCK.has(x) && x <= LAST_SHOW;
+// Fällt in die zehn Tage kein Sendetag, rückt die Sendung auf den nächsten (Spielgestalter 18.12.2026, O-253: Start 34/35 → statt 44
+// Nathans Geburtstag die Sendung am Dienstag nach den Prüfungen, Tag 51; Gani nennt die längere Frist, LONG)
+const SHOW_OF = (d) => { for (let x = d + 9; x <= d + 17; x++) if (SHOW_OK(x)) return x; return 0; };
 // Nur für den Entwickler-Start außerhalb des Fensters: der nächste Dienstag/Freitag ab drei Tagen
 const SHOW_ANY = (d) => { for (let x = d + 3; x <= d + 9; x++) if (SHOWDAY(x)) return x; return d + 3; };
 const WEEKEND = (d) => DOW(d) === 5 || DOW(d) === 6;
@@ -116,13 +125,19 @@ const START_OK = (s) => s.day >= 21 && s.day <= 56 && WEEKEND(s.day) && !BLOCK.h
 const SHOW = (s) => V(s, "q_maisie_show") || 0;
 const REH = (s) => SHOW(s) - 1;
 const LIVE_WHEN = (s) => { const d = SHOW(s) - s.day; return d <= 6 ? "on " + DAYNAME(SHOW(s)) : "a week on " + DAYNAME(SHOW(s)); };
+// Mehr als zwei Wochen bis zur Sendung (nur Start 34/35 → Tag 51, über die Zwischenprüfungen 47–49 hinweg)
+const LONG = (s) => SHOW(s) - (V(s, "q_maisie_d0") || s.day) > 13;
 // Die zehn Tage: Teile, Bilder, Strom gehen bis zum Nachmittag des Sendetags
 const OPEN_ = (s) => AT_STAGE(2, 3)(s) && s.day <= SHOW(s) && !(s.day === SHOW(s) && s.minutes >= MIN(18));
 const NIGHT_OPEN = (s) => AT_STAGE(2)(s) && s.day === REH(s);
 const SHOW_OPEN = (s) => AT_STAGE(3)(s) && s.day === SHOW(s);
 const NIGHT = (s) => V(s, "q_maisie_night") || "";
+const TOMI_BDAY = (s) => s.day === 65 && UP("tomi")(s);     // Tomis Geburtstag (Bibel bday_tomi: Tombola 18:30, Zählen 19:45, Strand 22:15)
 const BURNT = (s) => ["dont", "held", "alone"].indexOf(NIGHT(s)) >= 0;
 const WREN = F("q_maisie_frames"), JUNHO = F("q_maisie_junho"), PLANT = F("q_maisie_plant");
+// O-268 (Spielgestalter 18.12.2026): Hat Rowan Wren gefragt, die Blätter aber nie abgeholt, bringt Wren sie am Sendetag selbst zu Maisie.
+// Der Plow läuft dann mit Wrens Lauf (ungeprüft, also mit Haken); Rowans Abholung samt dem neunten Blatt bleibt verpasst.
+const WREN_SELF = { run: (s) => { s.flags = s.flags || {}; if (s.flags["q_maisie_wren"] && !s.flags["q_maisie_frames"] && UP("wren")(s)) { s.flags["q_maisie_frames"] = true; s.flags["q_maisie_wren_self"] = true; } } };
 const HASP = (p) => (s) => T.has(s, p), MISSP = (p) => (s) => !T.has(s, p);
 const START_LOCS = new Set(["commons_beach", "commons_room", "commons_kitchen", "chuck_workshop", "design_lab", "quad", "campus_store", "student_lounge",
   "broadcast_studio", "cafeteria", "main_gate", "library", "duel_terraces"]);
@@ -182,7 +197,8 @@ scene("q_maisie_start", {
     GA(`"Dead. Not resting. Dead."`),
     { show: "maisie", for: 4 },
     N("He turns to Maisie."),
-    GA((s) => `"We're live ${LIVE_WHEN(s)}. Ten days, near enough."`),
+    GA((s) => LONG(s) ? `"We're live the ${DAYNAME(SHOW(s))} after midterms. ${cap(WORDS(SHOW(s) - s.day))} days. Nobody watches anything in midterm week."`
+      : `"We're live ${LIVE_WHEN(s)}. Ten days, near enough."`),
     GA(`"Fix it. Don't improve it. And not projector four."`),
     N("He doesn't point. He doesn't have to. At the end of the row of projectors stands a fourth, on its own by the wall, with a yellow note taped flat on top: NOT FOUR. —G."),
     MA(`"Fix it. Don't improve it. Not four." She says it back like a part number. "Aye. Course."`),
@@ -198,7 +214,8 @@ scene("q_maisie_start", {
     MA(`"Come by the bench tonight, after supper. I'll show you summat."`),
     LEARN("bex_1", "gani_1", "gani_x_not_four", "maisie_x_q_table_died"),
     TELL(ID, "rowan_x_q_maisie_booked"), TELL("bex", "rowan_x_q_maisie_booked"),
-    NOTE(ID, "The studio table died on camera. Gani gave her ten days: \"Fix it. Don't improve it. And not projector four.\" She said \"Aye. Course.\""),
+    Object.assign(NOTE(ID, "The studio table died on camera. Gani gave her ten days: \"Fix it. Don't improve it. And not projector four.\" She said \"Aye. Course.\""), { when: NOT(LONG) }),
+    Object.assign(NOTE(ID, "The studio table died on camera. Gani gave her until after midterms: \"Fix it. Don't improve it. And not projector four.\" She said \"Aye. Course.\""), { when: LONG }),
     NOTE("gani", "Stage manager and projection chief; the studio's projectors are his too. Projector four has his note on it: NOT FOUR. —G."),
     NOTE("bex", "Booked you live on The Top Deck against Maisie, on the studio table, once it's fixed."),
     { time: 30 }
@@ -229,8 +246,9 @@ const IDEA_STEPS = (late) => [
   MA(`"Solder. The good stuff, on the red reel. And eyes for the table: card scanners. Dead's fine, I'll wake 'em. Somebody on this island keeps dead ones, I'd put money on it."`),
   MA(`"And glass. Cut glass, a proper prism, to throw the light where I want it and not where it falls."`),
   MA(`"Then the power. Keoni wired me porch lovely, and it still won't run a studio table. Not for a whole game."`),
-  MA(`"The drawing I can't do. The checking I can't do either: one picture out of place and the whole walk limps, and I'll not see it. I see wires."`),
-  { think: "A motor, solder, scanners, a prism. Somebody who draws. Somebody who checks. Power. And ten days." },
+  MA(`"The drawing I can't do. The checking I can't do either: one picture out of place and the whole walk limps, and I won't see it. I see wires."`),
+  { think: "A motor, solder, scanners, a prism. Somebody who draws. Somebody who checks. Power. And ten days.", when: NOT(LONG) },
+  { think: "A motor, solder, scanners, a prism. Somebody who draws. Somebody who checks. Power. And midterms in the middle of it.", when: LONG },
   MA((s) => `"Night before the show I'll want the studio for a proper run. ${DAYNAME(REH(s))}, ten o'clock. You'll come?"`),
   { choice: [
     OPT(`"I'll be there."`, [MA(`"Ta, love."`)]),
@@ -386,7 +404,7 @@ const FUSE_GIVE = (late) => [
   N((s) => NIGHT(s) === "why" ? "A cartridge fuse, clean at both ends, soldered into a ring of wire so it hangs on a cord. The tag on it is punched out of label tape from her tin."
     : "A cartridge fuse, black at one end, soldered into a ring of wire so it hangs on a cord. The tag on it is punched out of label tape from her tin."),
   N((s) => LABEL[NIGHT(s)] || LABEL.why),
-  MA(`"I've a tin at home. Every part that ever failed on me, with what it taught me. Me dad started it."`),
+  MA(`"I've got a tin at home. Every part that ever failed on me, with what it taught me. Me dad started it."`),
   { when: (s) => NIGHT(s) === "why", ...MA(`"That's the one that didn't blow. It's the cheapest lesson in the tin. I want you to have the cheap one."`) },
   { when: (s) => NIGHT(s) === "dont", ...MA(`"That's the one that blew. You said don't. Next time give us the why, love. I listen to a why."`) },
   { when: (s) => NIGHT(s) === "held", ...MA(`"That's the one that blew. You held the lamp, and I held the wire. That's what the label's for. So neither of us forgets."`) },
@@ -407,7 +425,7 @@ scene("q_maisie_show", {
     { when: (s) => s.location !== "broadcast_studio", ...MA((s) => s.minutes < MIN(18, 30) ? `"There you are! Bex wants you in the chair by half past, love. On air at seven. She's been saying your name all afternoon like a threat."`
       : `"There you are! Doors are open, love, and we're on at seven!"`) },
     { when: (s) => s.location !== "broadcast_studio", goto: "broadcast_studio", travel: 6 },
-    { flag: "q_maisie_show_seen" },
+    { flag: "q_maisie_show_seen" }, WREN_SELF,
     { show: ["bex", "maisie", "gani"] },
     N("The studio is filling up: benches, cushions, a row of Commons kids on the floor at the front. The studio table sits in the middle of the room with its side panel back on and a brass box screwed to the rim: LIMITER. DO NOT BRIDGE."),
     { when: BURNT, ...N("Projector four stands black at the end of the row. Under Gani's yellow note there's a second one now: STILL NOT FOUR.") },
@@ -417,6 +435,7 @@ scene("q_maisie_show", {
     MA(`"You didn't come last night, love. So I did it on me own, and it went bang." Quietly, under the countdown. "I'll tell you after."`,
       { when: (s) => NIGHT(s) === "alone" && NF("q_maisie_alone_told")(s) }),
     N(`Gani looks at the brass box for a long moment, then at Maisie, then at you. "Standing by," he says into the headset, and it sounds like a compliment.`, { when: (s) => NIGHT(s) === "why" }),
+    { when: F("q_maisie_wren_self"), ...MA(`"Wren came by at four with her walk in a folder. Said you'd be busy, and she'd rather not wait." She taps the folder. "Nobody's checked the order, mind. We'll see."`) },
     // Sendung um sieben (Bibel, 51-orientation-tours.js): wer früher abgeholt wird, wartet die Einlasszeit mit ab
     N("Bex runs through her cards twice. Gani counts the lamps under his breath, and then the people on the benches, and then the lamps again."),
     { when: (s) => s.minutes < MIN(18, 30), time: 15 }, { when: (s) => s.minutes < MIN(18, 45), time: 15 }, { when: (s) => s.minutes < MIN(18, 55), time: 10 },
@@ -463,8 +482,11 @@ scene("q_maisie_show", {
     { when: WREN, ...LEARN("wren_x_q_ninth") },
     // ab Tag 61: Marrow hinten im Studio (Vorbote für maisie_e4, nichts weiter)
     { when: (s) => s.day >= 61, show: "marrow" },
-    { when: (s) => s.day >= 61, ...N("At the back of the studio, by the door, a man in a good gray coat stands with his hands folded. Everybody else is clapping. He isn't.") },
-    { when: (s) => s.day >= 61, ...SAY("marrow", `"Maisie. May I call you Maisie?" Soft enough that she has to lean in. "Which lens did you use?"`, { alias: "Man in a gray coat" }) },
+    // Kennt Rowan Marrow schon (Empfang 63, Industry Talk 64 …), heißt er beim Namen, sonst „Man in a gray coat“
+    { when: (s) => s.day >= 61 && !(s.flags || {}).met_marrow, ...N("At the back of the studio, by the door, a man in a good gray coat stands with his hands folded. Everybody else is clapping. He isn't.") },
+    { when: (s) => s.day >= 61 && !!(s.flags || {}).met_marrow, ...N("At the back of the studio, by the door, Marrow stands in his good gray coat with his hands folded. Everybody else is clapping. He isn't.") },
+    { when: (s) => s.day >= 61 && !(s.flags || {}).met_marrow, ...SAY("marrow", `"Maisie. May I call you Maisie?" Soft enough that she has to lean in. "Which lens did you use?"`, { alias: "Man in a gray coat" }) },
+    { when: (s) => s.day >= 61 && !!(s.flags || {}).met_marrow, ...SAY("marrow", `"Maisie. May I call you Maisie?" Soft enough that she has to lean in. "Which lens did you use?"`) },
     MA(`"…Just a prism, love. Out of a lighthouse crate."`, { when: AND((s) => s.day >= 61, HASP("prism")) }),
     MA(`"…Just the old one. Nowt special."`, { when: AND((s) => s.day >= 61, MISSP("prism")) }),
     { when: (s) => s.day >= 61, ...N("He smiles as if she has told him something useful, and goes.") },
@@ -473,6 +495,8 @@ scene("q_maisie_show", {
     ...FUSE_GIVE(false),
     N("On the way out she counts Bex's forty coins into two piles on the edge of the desk, twenty and twenty."),
     MA(`"Tomi's," she says of one, as if it were obvious. It is.`),
+    // Tag 65 ist Tomis Geburtstag (O-253): sein Abend läuft nach der Sendung weiter, auf den Stufen von Bungalow 5
+    { when: TOMI_BDAY, ...MA(`"Birthday money and all. He'll be on the steps of five by now, counting his raffle. Come down after, love."`) },
     { when: F("q_maisie_tomi_yes"), think: "I told him he'd get his half. I didn't need to." },
     AFF(ID, 3, "The Scrap Plow walked"),
     TELL(ID, "rowan_x_q_maisie_show"),
@@ -488,6 +512,7 @@ scene("q_maisie_show", {
 // habe gegen sie gespielt. Jetzt sieht er von hinten, was er verpasst; das Ende bleibt q_maisie_after am nächsten Tag.
 scene("q_maisie_show_late", {
   steps: [
+    WREN_SELF,
     { show: ["maisie", "bex"] },
     N("The ON AIR lamp over the door is lit. You come in at the back, behind the benches, and nobody turns round."),
     N("On the studio table the game is already running. Maisie sits on one side of it. In the chair Bex booked for you sits Bex herself, headset and all, holding her cards like a sandwich."),
@@ -504,6 +529,7 @@ scene("q_maisie_after", {
     { show: "maisie" },
     MA((s) => F("q_maisie_show_late")(s) ? `"Saw you come in at the back, love. Bex played me herself, in your chair. She's rubbish. It were brilliant."`
       : `"You missed it, love." Not cross. Just a fact about the weather. "Bex played me herself, on the table. She's rubbish. It were brilliant."`),
+    { when: AND(F("q_maisie_wren_self"), NF("q_maisie_show_seen")), ...MA(`"Wren brought her walk round herself, on the day. Said you'd be busy." No edge to it. "Nobody'd checked the order, mind."`) },
     MA((s) => WREN(s) && JUNHO(s) ? `"It walked. Smooth as you like. Bex didn't say a word for a whole sentence. Gani says it's the first time in two years."`
       : WREN(s) ? `"It walked. Bit of a hitch in it, like a scratched record. Bex didn't say a word for a whole sentence."`
       : `"It walked. Stiff as a door, mind. Bex didn't say a word for a whole sentence anyway."`),
@@ -543,9 +569,24 @@ scene("q_maisie_gani_mood", {
     { time: 1, talk: true }
   ]
 });
+// Sendetag vor der Sendung (O-266): Maisie steht von 14 bis 18 Uhr im Studio statt am Hafen (Bühnenplatz unten) und sagt einmal,
+// wie es steht; danach ihre gewöhnliche Zeile.
+scene("q_maisie_show_prep", {
+  steps: [
+    { show: "maisie" },
+    N("Maisie is flat on her back under the studio table with the side panel off and a torch in her teeth. She takes it out to talk."),
+    MA(`"Can't stop, love. Gani's had me count the lamps twice and he's still not happy, so it's a normal day."`),
+    { when: (s) => NIGHT(s) === "why", ...MA(`"Limiter's on. Half bright, all the way. Gani tapped the box and said nowt, which from Gani is a medal."`) },
+    MA(`"Bex wants you in the chair by half six. On air at seven. Bring your deck and your best face, it's the telly."`),
+    { when: TOMI_BDAY, ...MA(`"And it's Tomi's birthday. He's raffling on the boardwalk at half six and I'll miss the draw. He says he'll save us the end of it."`) },
+    { flag: "q_maisie_prep_told" },
+    { time: 1, talk: true }
+  ]
+});
 STORY.talkMood = STORY.talkMood || [];
 STORY.talkMood.push(
   { id: ID, when: (s) => AT_STAGE(3)(s) && NIGHT(s) === "alone" && NF("q_maisie_alone_told")(s), scene: "q_maisie_alone_mood" },
+  { id: ID, when: (s) => SHOW_OPEN(s) && s.minutes < MIN(18) && NF("q_maisie_show_seen")(s) && NF("q_maisie_prep_told")(s), scene: "q_maisie_show_prep" },
   { id: "gani", when: (s) => BURNT(s) && NF("q_maisie_gani_told")(s) && s.day > REH(s) && UP("gani")(s), scene: "q_maisie_gani_mood" }
 );
 
@@ -565,6 +606,9 @@ W.events.push(
 
 // ═══════════════ Bühnenplätze (STORY.stageAt) ═══════════════
 STORY.stageAt = STORY.stageAt || [];
+// Sendetag 14:00–18:00: Maisie richtet im Studio ein (statt Hafen laut Tagesplan, O-266); Ansprechen: Stufen-Szene mit Stimmung q_maisie_show_prep
+STORY.stageAt.push({ id: ID, lid: "broadcast_studio", spot: ["campus_east__1", 10, 8], tag: "q_maisie_prep",
+  when: (s) => { try { return !!s && SHOW_OPEN(s) && NF("q_maisie_show_seen")(s) && s.minutes >= MIN(14) && s.minutes < MIN(18); } catch (e) { return false; } } });
 STORY.stageAt.push({ id: ID, lid: "broadcast_studio", spot: ["campus_east__1", 10, 8], tag: "q_maisie_show", own: true, scene: "q_maisie_show",
   when: (s) => { try { return !!s && SHOW_OPEN(s) && NF("q_maisie_show_seen")(s) && s.minutes >= MIN(18) && s.minutes < MIN(19, 10); } catch (e) { return false; } } });
 STORY.stageAt.push({ id: "gani", lid: "broadcast_studio", spot: ["campus_east__1", 12, 9], tag: "q_maisie_show", own: true, scene: "q_maisie_show",
@@ -581,7 +625,7 @@ STORY.earlyWake.unshift((s) => {
     // Probenacht ohne Rowan: sie hat es allein getan
     if (STG(s) === 2 && s.day >= SHOW(s)) { v.q_maisie_night = "alone"; f.q_maisie_night_alone = true; T.soot().run(s); QUEST.stage(ID, 3).run(s); }
     // Sendung verpasst: der Tisch läuft trotzdem; Ende über q_maisie_after
-    if (STG(s) === 3 && s.day > SHOW(s)) { f.q_maisie_show_missed = true; T.setPhase(2).run(s); f.maisie_table = true; v.maisie_table_stage = Math.max(1, v.maisie_table_stage || 0);
+    if (STG(s) === 3 && s.day > SHOW(s)) { WREN_SELF.run(s); f.q_maisie_show_missed = true; T.setPhase(2).run(s); f.maisie_table = true; v.maisie_table_stage = Math.max(1, v.maisie_table_stage || 0);
       QUEST.stage(ID, 4).run(s); }
     // still beendet: die Sicherung wartet auf die Frage
     if (STG(s) === 4 && s.day - SHOW(s) >= 7) { f.q_maisie_owed = true; QUEST.finish(ID).run(s); }
@@ -698,7 +742,7 @@ OPTS.silas = [
     steps: [ME("\"Mr. Grieve, could I ask you a favor? For Maisie.\""),
       SI(`"Ask, then."`),
       ME("\"She needs a prism. Cut glass. For the studio table.\""),
-      SI((s) => `"Not my business what a girl wants with glass." ${s.location === "lighthouse" ? "A long look out to sea." : "A long look at the sky."} "Not from the lamp. The lamp's not a parts bin."`),
+      SI((s) => `"What the lass wants with glass is her business, not mine." ${s.location === "lighthouse" ? "A long look out to sea." : "A long look at the sky."} "Not from the lamp. The lamp's not a parts bin."`),
       { flag: "q_maisie_silas_ok" },
       { when: (s) => s.location === "lighthouse", jump: "here" },
       SI(`"There's a spare in a crate at the light. Come up after four. I'm there."`),

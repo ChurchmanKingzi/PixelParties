@@ -31,7 +31,7 @@ Gedränge, Flüstern, Ehrfurcht, die Inya hasst; Rowans Ruhe ist der Kern.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~817 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_roster` — 55h-freshman-cup.js:384 · ~817 Wörter
+- `cup_roster` — 55h-freshman-cup.js:385 · ~817 Wörter
 
 **Auslöser:**
 - Ereignis `cup_roster` → `cup_roster`, Tag 19 07:40–10:20

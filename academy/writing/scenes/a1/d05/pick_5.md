@@ -31,7 +31,7 @@ Pro Partnerin ihre eigene Stimme; Nathan wie immer.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~418 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pick_5` — 46f-classes.js:83 · ~418 Wörter
+- `pick_5` — 46f-classes.js:84 · ~418 Wörter
 
 **Auslöser:**
 - aufgerufen von `wd_a_5` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)

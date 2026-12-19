@@ -62,7 +62,7 @@ TALK("ines", {
       LEARN("ines_2", "ravi_2", "proprietor_5")]),
     TOPIC("ines_trophy", "Ask about the small tarnished trophy behind the grinder.", [
       N("It stands half-hidden behind the coffee grinder: a little silver cup, black with old polish, with LISBOA and a year from long before you were born."),
-      I("\"Lisbon. A final. Thirty years ago I was one of the best players in Europe.\" She turns the cup so the engraving faces the wall. \"The day after that final I stopped. That is the whole story.\""),
+      I("\"Lisbon. A final. Twenty-seven years ago I was one of the best players in Europe.\" She turns the cup so the engraving faces the wall. \"The day after that final I stopped. That is the whole story.\""),
       LEARN("ines_3"),
       I("\"They printed a card for the finalists, you know. Silver edge. I gave mine away that same night. And now the old man at Second Draw has one in his glass case, and he wants twenty-five for it, the thief.\""),
       I("\"Do not buy it, filho. I mean it. ...Unless you want to.\""),
@@ -70,7 +70,7 @@ TALK("ines", {
     TOPIC("ines_card", "Put the Lisbon Final Card on her counter.", [
       TAKE("Lisbon Final Card"),
       N("Inês does not pick it up. She looks at it for a long time, the silver edge, the two names printed small under the picture. One of them is hers."),
-      I("\"Thirty years.\" She puts her glasses on, which she does not need for this. \"It was raining. The awning in Lisbon leaked onto the table and nobody moved the table.\""),
+      I("\"Twenty-seven years.\" She puts her glasses on, which she does not need for this. \"It was raining. The awning in Lisbon leaked onto the table and nobody moved the table.\""),
       I("\"Sundays, after closing, I play one game at the corner table. One. Come on a Sunday evening and you may watch. Nobody watches. You may.\""),
       LEARN("ines_4", "ines_x_final_kept"),
       { card: "Wisdom", rarity: "uncommon", from: "ines" },
@@ -79,7 +79,7 @@ TALK("ines", {
     TOPIC("ines_secret", "\"Inês... you didn't lose that final, did you?\"", [
       N("She looks at the door, then at you, then at the cup behind the grinder."),
       I("\"No. I gave it away.\" Very quietly. \"The boy across the table would have lost his scholarship if he lost. I had a café waiting and a mother who wanted me home. He had nothing.\""),
-      I("\"He teaches up on your hill today. Which one, I do not say. He knows I let him win. And I know he knows. In thirty years neither of us has said a word.\""),
+      I("\"He teaches up on your hill today. Which one, I do not say. He knows I let him win. And I know he knows. In twenty-seven years neither of us has said a word.\""),
       LEARN("ines_x_lost_on_purpose"),
       { choice: [
         O("\"Then I don't know either.\"", [I("\"Good boy.\" She draws something in your foam. It might be a sword. It might be a key."), AFF("ines", 2, "Kept her secret"), { flag: "t8_ines_secret" }]),
@@ -490,11 +490,11 @@ TALK("proprietor", {
         O("\"Three-fifths, and I'll stop leaning on the glass.\"", [P("\"...Done.\" He almost smiles. \"You can haggle. That is rarer than you'd think.\""), N("He does not actually sell you the teapot. That was never the point."), LEARN("proprietor_like_2"), UP("proprietor", "Haggled properly")]),
         O("\"Fine, full price, I'm in a hurry.\"", [P("\"A hurry.\" He puts the teapot back. \"Hurry is the most expensive thing anyone can bring into this shop. Come back when you've left it outside.\""), LEARN("proprietor_dislike_1"), DOWN("proprietor", "Was in a hurry")])] }], { noEcho: true }),
     TOPIC("prop_lisbon", "\"Inês from the café says you've got a card from a Lisbon final.\"", [
-      P("\"Inês.\" The loupe comes out of his eye for the first time. \"She sold me nothing. A sailor did, the night of the final. Thirty years in the case.\""),
+      P("\"Inês.\" The loupe comes out of his eye for the first time. \"She sold me nothing. A sailor did, the night of the final. Twenty-seven years in the case.\""),
       P("\"Twenty-five. And it goes back to where it belongs, or I'll know.\""),
       { choice: [
         BUY("Buy the Lisbon Final Card. (25 Smug Coins)", 25, [GET("Lisbon Final Card"), P("\"Mind the edge. Silver flakes.\""), { flag: "t8_prop_lisbon" }]),
-        O("\"Not today.\"", [P("\"It has waited thirty years. It can wait a Tuesday.\"")])] }], { when: (s) => SHOPS_OPEN(s) && !!s.flags.t8_ines_trophy && !s.flags.t8_prop_lisbon && !s.flags.t8_ines_card, noEcho: true }),
+        O("\"Not today.\"", [P("\"It has waited twenty-seven years. It can wait a Tuesday.\"")])] }], { when: (s) => SHOPS_OPEN(s) && !!s.flags.t8_ines_trophy && !s.flags.t8_prop_lisbon && !s.flags.t8_ines_card, noEcho: true }),
     TOPIC("prop_guitar", "\"Ola from Main Street pawned a guitar here. Is it still for sale?\"", [
       P("\"A twelve-fret, spruce top, a crack she repaired herself, badly. Pawned with a ticket. The ticket has run out.\" He looks at you over the loupe. \"Forty. And if you play it on my step, I charge for the noise.\""),
       { choice: [

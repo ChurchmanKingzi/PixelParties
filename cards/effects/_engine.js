@@ -36040,9 +36040,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     // eine Zone, in der noch lebende Karten liegen, wird NIE überschrieben. Früher setzte der Eintrag unten `supportZones[h][s] = [cardName]` und ließ die
     // bisherigen Bewohner als Geisterinstanzen zurück (Kasperov [B], Rook [W], Loyal Rottweiler-Typ, wenn ihre Zielzone ein Alice-Stapel war). Teilbare Zonen
     // (gleichnamige Kreatur, Alice) stapeln weiter; ein Aufrufer, der eine Zone wirklich leeren will, räumt die Bewohner vorher selbst ab.
+    // ★ Al 18.12.2026 (Creepy Clown in the Box): mit `opts.wirtFuehrt` führt der Zonenbesitzer die Kreatur — geteilt wird dann nach SEINER Alice-Teilung
+    // („Creatures … in the Support Zones of a Hero you control share 1 Support Zone"), nicht nach der des Platzierers.
+    const _teiler = opts.wirtFuehrt ? feld : playerIdx;
     if (slotIdx >= 0 && this.zoneMitLebendenBelegt(feld, heroIdx, slotIdx)) {
       const { canShareInto: _kannTeilen } = require('./_alice-shared');
-      if (!_kannTeilen(this, playerIdx, heroIdx, slotIdx, cardName, feld)) {
+      if (!_kannTeilen(this, _teiler, heroIdx, slotIdx, cardName, feld)) {
         this.log('placement_blocked', { card: cardName, by: opts.sourceName || 'Placement', reason: 'zone_occupied', heroIdx, zoneSlot: slotIdx });
         return null;
       }
@@ -36257,7 +36260,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Bedingung ist ohne ihren Schalter immer falsch.
     {
       const { canShareInto } = require('./_alice-shared');
-      if (canShareInto(this, playerIdx, heroIdx, slotIdx, cardName, feld)) {
+      if (canShareInto(this, _teiler, heroIdx, slotIdx, cardName, feld)) {
         fps.supportZones[heroIdx][slotIdx].push(cardName);
       } else {
         fps.supportZones[heroIdx][slotIdx] = [cardName];

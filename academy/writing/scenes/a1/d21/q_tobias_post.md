@@ -33,9 +33,9 @@ Tobias unbeholfen mit Worten, Cati liest alles.
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~726 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_post` — 71-q-tobias.js:879 · ~600 Wörter
-- `q_tobias_nell_tin` — 71-q-tobias.js:1008 · ~85 Wörter
-- `q_tobias_owed` — 71-q-tobias.js:1000 · ~41 Wörter
+- `q_tobias_post` — 71-q-tobias.js:880 · ~600 Wörter
+- `q_tobias_nell_tin` — 71-q-tobias.js:1009 · ~85 Wörter
+- `q_tobias_owed` — 71-q-tobias.js:1001 · ~41 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_tobias_post` → `q_tobias_post` 14:00–16:45

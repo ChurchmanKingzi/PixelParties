@@ -37,8 +37,8 @@ Ruhig, exakt, Zahlen statt Gefühle. Victoria ohne Zusammenziehungen; Rowan spü
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~783 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_start` — 71-q-victoria.js:215 · ~772 Wörter
-- `q_victoria_menu` — 71-q-victoria.js:1052 · ~11 Wörter
+- `q_victoria_start` — 71-q-victoria.js:219 · ~772 Wörter
+- `q_victoria_menu` — 71-q-victoria.js:1059 · ~11 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_victoria_start` → `q_victoria_start` 14:15–16:45

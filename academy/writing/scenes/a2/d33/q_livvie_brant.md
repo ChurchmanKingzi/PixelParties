@@ -7,7 +7,7 @@ block: Nachmittag / Duel Terraces
 strand: side
 duty: skippable
 thread: quest-livvie
-covers: [q_livvie_brant, q_livvie_prize, q_livvie_lost_mood, q_livvie_brant_mood]
+covers: [q_livvie_brant, q_livvie_prize, q_livvie_lost_mood, q_livvie_brant_mood, q_livvie_quiet_mood]
 status: neu
 ---
 
@@ -18,25 +18,26 @@ An Livvies Unranked-Tischen auf den Terraces wirft Brant Kessler eine Rolle Coin
 
 ## Festgelegt
 - Nur an den ersten zwei Werktagen ab Questtag 3 (bis Questtag 6; nicht gesperrt, nicht auf der Krankenstation), Lucas als Floor Judge, 15:00–17:40 während Livvies Dienst; entfällt bei `brant_hollowed` oder wenn Brant Wirt ist.
-- Einsatz: Brants 800 gegen Rowans wertvollste übrige Karte (nie aus seinen Decks), ohne Karte hundert Coins. Duell `q_livvie_charter` gegen die Quest-Fassung `academy_brant_charter` (Brants „Pyre“, für die Charter verstärkt; Rowans Startdeck gewinnt CPU gegen CPU etwa 75 %), `mustWin: false`.
+- Einsatz: Brants 800 gegen Rowans wertvollste übrige Karte (nie aus seinen Decks), ohne Karte hundert Coins. Duell `q_livvie_charter` gegen die Quest-Fassung `academy_brant_charter` (Brants „Pyre“ mit Chaorc-Kern, für die Charter verstärkt: Brants Gold geht in Artifacts — Pocket Catapult, Shield of Death, Shield of Life, Lifeforce Howitzer —, dazu Pyraga, Cavalry, Skeleton Mage; ohne Potions; O-246 entschieden „wie empfohlen“: Rowans Startdeck gewinnt CPU gegen CPU etwa 60 %, gemessen 75 von 120 am 18.12.2026; das Bibel-„Pyre“ bleibt unverändert), `mustWin: false`.
 - Gewinn: Rowan bekommt 800 Coins und entscheidet im Gespräch mit Livvie, ob er sie ihr gibt („It's both, a gift and a result. Thank you.“). Flags `q_livvie_won`, `q_livvie_prize`, `gideon_brant_iou3`; ohne Gideon bringt Lucas das Geld.
 - Verlust: `q_livvie_lost`, die Karte oder die Coins sind weg; Eintrag in der Spalte der Freundlichkeiten.
+- „Stay out of it.“ (O-250): Var `q_livvie_stayed_day`; wer Livvie am selben Tag anspricht, bekommt einmal statt der gewöhnlichen Schicht-Begrüßung die stille Stimmung `q_livvie_quiet_mood` („Don't. … I'd sooner talk about something with a number in it.“ — „Every number is right, and none of them is eight hundred.“; Var `q_livvie_quiet_seen`).
 
 ## Ton
 Brant laut, für drei Tische, lacht einen Takt zu früh. Livvie ein Wort, dann die Pfeife. Gideon höflich, ohne Eile, er verzählt sich nicht.
 
 ## Offene Fäden
 - Gideons dritter Schuldschein auf Brant wird in Gideons Quest noch nicht gelesen (O-242).
-- Stärke des Charter-Decks: O-246.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~815 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_livvie_brant` — 71-q-livvie.js:242 · ~480 Wörter
-- `q_livvie_prize` — 71-q-livvie.js:296 · ~244 Wörter
-- `q_livvie_lost_mood` — 71-q-livvie.js:411 · ~45 Wörter
-- `q_livvie_brant_mood` — 71-q-livvie.js:421 · ~46 Wörter
+**Code-Szenen** (5, zusammen ~858 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_livvie_brant` — 71-q-livvie.js:245 · ~480 Wörter
+- `q_livvie_prize` — 71-q-livvie.js:300 · ~244 Wörter
+- `q_livvie_lost_mood` — 71-q-livvie.js:415 · ~45 Wörter
+- `q_livvie_brant_mood` — 71-q-livvie.js:425 · ~46 Wörter
+- `q_livvie_quiet_mood` — 71-q-livvie.js:435 · ~43 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_livvie_brant` → `q_livvie_brant` 15:00–17:40
@@ -71,7 +72,7 @@ Brant laut, für drei Tische, lacht einen Takt zu früh. Livvie ein Wort, dann d
 
 **Entscheidungen des Spielers:**
 - `q_livvie_brant` Auswahl
-  - „Stay out of it.“ → Notiz livvie: „Pushed Brant's roll of eight hundred back across the table in front of everyone: "No." No…“
+  - „Stay out of it.“ → set q_livvie_stayed_day; Notiz livvie: „Pushed Brant's roll of eight hundred back across the table in front of everyone: "No." No…“
   - „"Brant Kessler. I challenge you under the Charter."“ (nur wenn !!BEST(s) || (s.coins || 0) >= 100)
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
@@ -94,8 +95,9 @@ Brant laut, für drei Tische, lacht einen Takt zu früh. Livvie ein Wort, dann d
 - lcol_kind (s) => { try { return PNAME(s); } catch (e) { return "Rowan"; } } (`q_livvie_lost_mood`)
 - +q_livvie_lost_said (`q_livvie_lost_mood`)
 - +q_livvie_brant_heard (`q_livvie_brant_mood`)
+- set q_livvie_quiet_seen (`q_livvie_quiet_mood`)
 
-**Figuren (Anzahl Redezeilen):** brant (9), livvie (5), lucas (2), gideon (2)
+**Figuren (Anzahl Redezeilen):** brant (9), livvie (6), lucas (2), gideon (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_livvie_brant_done` → Logik in 71-q-livvie.js

@@ -17,7 +17,7 @@ status: neu
 Das Bein ist verheilt, aber schief: Es schiebt nicht mehr. Draußen wäre er ein langsames Kaninchen unter einem Bussard, auf die Fähre will Inya ihn nicht geben. Sie gehen zu Mama in die Küche; diesmal fragt Inya, Rowan steht daneben. Mama hat es längst gewusst: „I cook for thirty. I count the greens.“ (die Petersilie, die Inya in einer Serviette vom Tisch trägt) Hinter ihrer Küche steht der alte Auslauf „from before the fox“, Baylee deckt morgen das Dach, und es gibt eine fünfte Hausregel: „Five! Everybody feeds the rabbit!“
 
 ## Festgelegt
-- Stufe 4. Fakten `odalys_x_counts_greens`, `odalys_x_old_run`. Wortlaut aus QUESTS.md: „I cook for thirty.“ (OPEN O-158: achtzehn Erstsemester auf der Reihe, aber Mama kocht für die ganzen Commons; Livvie spült „thirty-eight plates“).
+- Stufe 4. Fakten `odalys_x_counts_greens`, `odalys_x_old_run`. Wortlaut aus QUESTS.md: „I cook for thirty.“ (O-158 entschieden: achtzehn Erstsemester auf der Reihe, Mama kocht für die ganzen Commons samt älteren Schülern, Rafa und Gästen, also dreißig; Livvie spült an Mamas Spüle darum „Thirty plates, thirty bowls“, `talk_livvie_day2@commons_kitchen`).
 - Rowan, der lügt („It was my idea“), bekommt „Don't lie in my kitchen, mijo. It curdles things.“
 - Inya beißt das „please“ ab, wenn Rowan sie ansieht.
 - Am Abend, an dem Inya laut Tagesplan Zeit hat (Kalender „The splint“ und ihre Ansage nennen diesen Tag, in der Bucht-Woche z. B. „Saturday“); spätestens zwei Tage nach der Ansage abends auch ohne Rücksicht auf ihren Plan (`ev_q_inya_leg2`, 17:00–23:00), ab fünf Tagen auch tagsüber (Text dann „Morning“/„after breakfast“), damit nichts hängt.
