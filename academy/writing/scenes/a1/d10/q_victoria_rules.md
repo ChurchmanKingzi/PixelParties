@@ -33,9 +33,9 @@ Knapp, trocken, Ms. Kirishima in vollen Sätzen. Victoria liest das Formular zwe
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~721 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_rules` — 71-q-victoria.js:266 · ~318 Wörter
-- `q_victoria_motion` — 71-q-victoria.js:290 · ~326 Wörter
-- `q_victoria_lodge` — 71-q-victoria.js:802 · ~77 Wörter
+- `q_victoria_rules` — 71-q-victoria.js:268 · ~318 Wörter
+- `q_victoria_motion` — 71-q-victoria.js:292 · ~326 Wörter
+- `q_victoria_lodge` — 71-q-victoria.js:804 · ~77 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_hana_day2` in Freetime hana

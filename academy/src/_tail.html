@@ -144,7 +144,11 @@ function bgPainted(name){
 }
 const bgHasTime = (p, t) => (PA_BG_.time[p] || []).includes(t);
 const bgSameTime = (p, t) => (PA_BG_.same[p] || []).includes(t);
-function bgFile(p){ const t = S ? bgTime(S.minutes) : ''; return t && bgHasTime(p, t) ? p + '_' + t : p; }
+// Mondlose Fassung (OPEN O-190): gibt es <datei>_nomoon.png (PA_BG.nomoon, tools/bg-nomoon.py) und passt laut STORY.moon.shown kein
+// gemalter Mond in diese Nacht (Neumond, untergegangen, dünne Sichel, bedeckt), dann diese. Der Mond selbst wird nirgends angezeigt.
+const BG_NOMOON = new Set(PA_BG_.nomoon || []);
+function bgMoon(f, s){ if (!BG_NOMOON.has(f) || !s) return f; try { return STORY.moon && STORY.moon.shown && !STORY.moon.shown(s) ? f + '_nomoon' : f; } catch (e) { return f; } }
+function bgFile(p){ const t = S ? bgTime(S.minutes) : ''; return bgMoon(t && bgHasTime(p, t) ? p + '_' + t : p, S); }
 function bgUrl(name){
   if (!name) return 'none';
   // Gemalte Bilder gibt es nur für BG_PNG (und die Gebiete aus PA_BG.area); für alle anderen Orte das Kartenbild
@@ -397,7 +401,7 @@ function bgPreload(file, cb){
 function bgPreNext(p){
   if (!S || !(PA_BG_.time[p] || []).length) return;
   const t = bgTime(S.minutes), nx = t === '' ? 'dusk' : t === 'night' ? 'dusk' : S.minutes >= 1050 ? 'night' : '';
-  const f = nx && bgHasTime(p, nx) ? p + '_' + nx : p;
+  const f = bgMoon(nx && bgHasTime(p, nx) ? p + '_' + nx : p, S);
   setTimeout(() => { if (bgPainted(curBg) === p) bgPreload(f); }, 1200);
 }
 function bgClock(){
@@ -1229,7 +1233,7 @@ async function daybreak(){
   const p = bgPainted(curBg), dayUrl = conv.style.backgroundImage;
   const fileUrl = (f) => 'url("assets/bg/' + f + '.png")';
   const stages = [];   // Bildfolge vor dem Tagesbild: Nacht, dann Dämmerung (nur vorhandene Fassungen)
-  if (p && bgHasTime(p, 'night')) stages.push(p + '_night');
+  if (p && bgHasTime(p, 'night')) stages.push(bgMoon(p + '_night', Object.assign({}, S, { minutes: 270 })));   // die Nacht kurz vor dem Morgen (04:30)
   if (p && bgHasTime(p, 'dusk')) stages.push(p + '_dusk');
   await Promise.all(stages.map(loadBg));
   // 1. Titelkarte auf Schwarz

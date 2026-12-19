@@ -125,44 +125,44 @@ Anni ist neunzehn, Auxiliary auf dem Richterweg und hat sich selbst zur Aufsicht
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
 - `anni_habit` [habit] citing the paragraph number of whatever has just been broken — *möglich*: `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]; `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht met_tomi]; `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht met_anni]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the foot of th…]; `meet_anni` (Tag 1, „Anni und das rote Register“) [über isle_anni › wenn nicht isle_anni_done › wenn CHAL_PRE(s) && !!s.flags["met…]; +3
-- `anni_x_anime` [hobby] She watches Detective Conan to note procedural errors, and Spy x Family for the dog. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- `anni_x_anime` [hobby] She watches Detective Conan to note procedural errors, and Spy x Family for the dog. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"] === i › wenn nicht …]
 - `anni_x_blushes` [tic] When she is flustered a flush climbs out of her collar and she speaks faster. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht met_anni › Option „"I know the uniform guide by heart. It says nothi…]; `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht met_anni › Option „"He's offering four to one on which paragraph he …]; `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn !(chat_anni_1 && chat_anni_2 && chat_anni_3) › Option „"What is that bookl…]; `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht isle_anni_done › Option „"You could ask her how it's done."“]
-- `anni_x_cart_register` [habit] On town Saturdays she keeps the Tower's cart register, and does not accept 'elsewhere' as a destination. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn !(s.day === 6…]
+- `anni_x_cart_register` [habit] On town Saturdays she keeps the Tower's cart register, and does not accept 'elsewhere' as a destination. — *möglich*: Freetime anni [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
 - `anni_x_checks_branden_door` [relation] She checks Branden's corridor in the Spectral Tower at ten every night, whether anybody asked her to or not. She said so once, taking one of his kitchen timers back to him: not noted, only told. — *möglich*: System 71-q-branden-ding.js; `q_branden_plan` (Tag 10–90, „Under Sixteen III – The Six O'Clock Ding“) [wenn nicht !f(s) › wenn OF("caught")(s).length > 0]
 - `anni_x_dorm` [history] She lives in the Spectral Tower. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
 - `anni_x_head_judge` [plan] She means to become a head judge whom nobody can charm. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn !(chat_anni_1 && chat_anni_2 && chat_anni_3) › Option „"What is that bookl…]
 - `anni_x_hesitation` [tic] She hates hesitating over a ruling and writes it down whenever she does. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_anni_seen]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id] › wenn !R2W(s)]
-- `anni_x_judge_circle` [hobby] She signed the Judge Circle first, on the top line (Mondays at seven, Seminar Room 2B: 'bring a ruling you got wrong'). — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]; Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn s.day === 8 &…]; Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn !(s.day === 8…]; Freetime zeynep [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn !!s.flags["me…]
+- `anni_x_judge_circle` [hobby] She signed the Judge Circle first, on the top line (Mondays at seven, Seminar Room 2B: 'bring a ruling you got wrong'). — *möglich*: Freetime anni [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]; Freetime zeynep [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
 - `anni_x_judging_track` [history] She is on the Auxiliary judging track and lives in the Spectral Tower. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht met_anni]; `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht isle_anni_done › wenn !met_anni]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_anni_seen › wenn !s.flags["met_" + id]]
-- `anni_x_keeps_count` [habit] On nights out she keeps count of the Tower's residents, in case they need collecting, and finds it restful to know where everyone is. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]; Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht !(s.day…]; Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Do you ev…]
+- `anni_x_keeps_count` [habit] On nights out she keeps count of the Tower's residents, in case they need collecting, and finds it restful to know where everyone is. — *möglich*: Freetime anni [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
 - `anni_x_knows_nobody` [history] She came to the Academy knowing nobody and finds it simpler when she knows what she is for. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn !(chat_anni_1 && chat_anni_2 && chat_anni_3) › Option „"What is that bookl…]
-- `anni_x_noor_calls` [relation] She and Noor Al-Sayed, the year's other judge, have agreed to check each other's calls: Noor asks what a rule is for, Anni where it is written. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
-- `anni_x_noticeboard_round` [habit] On weekdays at five she reads every noticeboard in the Rare Hall in the same order: the lobby board at five, upstairs at quarter past, the inter-dorm shield at half past, then out to the Commons at quarter to six. — *möglich*: System 71-q-branden-ding.js; Freetime anni [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
-- `anni_x_prompter` [plan] The theater asked her to be its prompter, someone who knows every line and says nothing until it is needed; she is considering it. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Joining a…]
+- `anni_x_noor_calls` [relation] She and Noor Al-Sayed, the year's other judge, have agreed to check each other's calls: Noor asks what a rule is for, Anni where it is written. — *möglich*: Freetime anni [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+- `anni_x_noticeboard_round` [habit] On weekdays at five she reads every noticeboard in the Rare Hall in the same order: the lobby board at five, upstairs at quarter past, the inter-dorm shield at half past, then out to the Commons at quarter to six. — *möglich*: System 71-q-branden-ding.js; Freetime anni [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"] === i › wenn nicht …]
+- `anni_x_prompter` [plan] The theater asked her to be its prompter, someone who knows every line and says nothing until it is needed; she is considering it. — *möglich*: Freetime anni [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
 - `anni_x_q_gideon_hours` [habit] She keeps Gideon's hours in her red-ruled book although they are in no timetable. Twice in one week he went out to the Commons after nine and came back with sand on his shoes; she called it out of pattern. — **offen**
 - `anni_x_suite_three` [history] She has suite three in the Spectral Tower. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht isle_anni_done]
 - `anni_x_very_thin` [body] She is extremely thin; her jacket hangs from her shoulders as if from a hanger. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht met_anni]
-- `anni_1` [trait] She has appointed herself monitor of the Spectral first-year floor and walks the corridor at ten each night. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht isle_anni_done]; Freetime jessica [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]; Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
-- `anni_2` [trait] She carries a red pen and writes people up, legibly, with the paragraph number — though some people she only tells. — *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht met_tomi]; `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht met_anni]; `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht met_anni › Option „"Are you going to report all eleven?"“]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the foot of th…]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_anni_seen]; +3
+- `anni_1` [trait] She has appointed herself monitor of the Spectral first-year floor and walks the corridor at ten each night. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht isle_anni_done]; Freetime jessica [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]; Freetime anni [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+- `anni_2` [trait] She carries a red pen and writes people up, legibly, with the paragraph number — though some people she only tells. — *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht met_tomi]; `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht met_anni]; `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht met_anni › Option „"Are you going to report all eleven?"“]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the foot of th…]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_anni_seen]; +2
 - `anni_3` [trait] She attends parties in order to note infractions, and stays to the end. — **offen**
-- `anni_4` [trait] Her rule booklets are filed by edition, and she can tell you what changed in each. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn !(chat_anni_1 && chat_anni_2 && chat_anni_3) › Option „"What is that bookl…]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn pl1_anni_seen]; Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
+- `anni_4` [trait] Her rule booklets are filed by edition, and she can tell you what changed in each. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn !(chat_anni_1 && chat_anni_2 && chat_anni_3) › Option „"What is that bookl…]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn pl1_anni_seen]; Freetime anni [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
 - `anni_5` [trait] Her deck is a pack of loyal dogs, each named after a famous jurist. — **offen**
-- `anni_6` [trait] She checks on the fourteen-year-old two doors down every night before lights out. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
+- `anni_6` [trait] She checks on the fourteen-year-old two doors down every night before lights out. — *möglich*: Freetime anni [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
 - `anni_7` [trait] Her father is a customs officer at a port, and she grew up hearing who had tried to get what past him. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn !(chat_anni_1 && chat_anni_2 && chat_anni_3) › Option „"Why write it all d…]
 - `anni_8` [trait] One shelf of books in her suite is turned spine-inward. — **offen**
 - `anni_9` [trait] She has written four hundred pages of something under another name, and nobody on the island has read a line of it. — **offen**
-- `anni_10` [trait] Nobody has seen her eat a proper meal. At the Mess she takes a tray, cuts something very small, and leaves most of it; asked, she has always 'eaten earlier'. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]; Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht !(s.day…]
+- `anni_10` [trait] Nobody has seen her eat a proper meal. At the Mess she takes a tray, cuts something very small, and leaves most of it; asked, she has always 'eaten earlier'. — *möglich*: Freetime anni [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
 - `anni_11` [trait] Her dogs have names, written on the sleeves in red pen: the Shepherd is Blackstone, the Rottweiler Grotius, the two Terriers Ulpian and Gaius, the Beagle Savigny, and Orthos, the Guard Dog, she calls Solon. — **offen**
-- `anni_x_charter_misprint` [event] She found a misprint on page nine of the Charter ('shall' for 'may') and informed the council in writing. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn s.day > 2 || …]
-- `anni_x_collar_count` [event] On the ferry she miscounted the red collars by one: Rowan, without a jacket. She hadn't decided whether he counted. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Bring the…]
+- `anni_x_charter_misprint` [event] She found a misprint on page nine of the Charter ('shall' for 'may') and informed the council in writing. — *möglich*: Freetime anni [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+- `anni_x_collar_count` [event] On the ferry she miscounted the red collars by one: Rowan, without a jacket. She hadn't decided whether he counted. — *möglich*: Freetime anni [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
 - `anni_x_midnight_count` [event] After the Truth or Dare fire she counted two Tower first-years back through the gate at ten past midnight, and told them at lunch rather than writing it down. — *möglich*: `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“)
-- `anni_x_placement` [event] She went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
+- `anni_x_placement` [event] She went 1–2 in the placements. — *möglich*: `pl_board` (Tag 1, „Die Ergebnistafel am Weg“) [wenn PL_PH(s) === p]; Freetime anni [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
 - `anni_x_placement_r1` [event] She lost to Inya in her first placement game. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [Option „"What's the book saying?"“ › wenn PL_OVER(s, "inya", 1)]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_inya_seen]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_anni_seen]
-- `anni_x_week1_rise` [event] On the first printed sheet she moved four places up. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id]]
+- `anni_x_week1_rise` [event] On the first printed sheet she moved four places up. — *möglich*: Freetime anni [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
 - `anni_x_admires_hana` [opinion] She admires Ms Kirishima's judging and wants to learn how she does it. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht isle_anni_done]
-- `anni_x_never_checked` [opinion] 'A judge who has never been wrong is only a judge who has never been checked.' — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Do you ev…]
+- `anni_x_never_checked` [opinion] 'A judge who has never been wrong is only a judge who has never been checked.' — *möglich*: Freetime anni [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
 - `anni_x_no_play_near_tables` [opinion] She will not play within sight of a judged table, though she admits no rule forbids it; she is drafting one. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [über isle_anni › wenn nicht isle_anni_done › wenn CHAL_PRE(s) && !!s.flags["met…]
-- `anni_x_penalty_is_information` [opinion] She asked Ms. Kirishima whether a penalty is a punishment; the answer, 'A penalty is information', has stayed with her. — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Did you g…]
+- `anni_x_penalty_is_information` [opinion] She asked Ms. Kirishima whether a penalty is a punishment; the answer, 'A penalty is information', has stayed with her. — *möglich*: Freetime anni [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
 - `anni_x_rules_protect` [opinion] She believes rules are how people who are not charming are protected from people who are. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn !(chat_anni_1 && chat_anni_2 && chat_anni_3) › Option „"Why write it all d…]
 - `anni_x_wary_of_gideon` [opinion] She distrusts Gideon's courtesy, which she finds colder than charm, and keeps her own account of what he does. — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht met_anni]; `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn !(chat_anni_1 && chat_anni_2 && chat_anni_3) › Option „"Why write it all d…]
 - `anni_want` [want, tief] To be a judge nobody can charm — and, in an entirely separate compartment, to be swept off her feet. — **offen**
@@ -175,11 +175,11 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `anni_like_6` [like] Being asked what she is reading and having her evasion respected — **offen**
 - `anni_like_7` [like] Being walked back to her door — **offen**
 - `anni_like_8` [like] Honesty about an infraction — **offen**
-- `anni_dislike_1` [dislike] Charm used to get out of things — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn !(chat_anni_1 && chat_anni_2 && chat_anni_3) › Option „"Why write it all d…]; Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"If I ever…]
-- `anni_dislike_2` [dislike] Being called a snitch or a robot — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn !(chat_anni_1 && chat_anni_2 && chat_anni_3) › Option „"Why write it all d…]; Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"You know …]; Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"How is th…]; Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Careful. …]
-- `anni_dislike_3` [dislike] Mess — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Does anyo…]
+- `anni_dislike_1` [dislike] Charm used to get out of things — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn !(chat_anni_1 && chat_anni_2 && chat_anni_3) › Option „"Why write it all d…]; Freetime anni [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+- `anni_dislike_2` [dislike] Being called a snitch or a robot — *möglich*: `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn !(chat_anni_1 && chat_anni_2 && chat_anni_3) › Option „"Why write it all d…]; Freetime anni [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+- `anni_dislike_3` [dislike] Mess — *möglich*: Freetime anni [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
 - `anni_dislike_4` [dislike] Anyone touching the spine-inward shelf — **offen**
-- `anni_dislike_5` [dislike] Teasing about blushing — *möglich*: Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Joining a…]
+- `anni_dislike_5` [dislike] Teasing about blushing — *möglich*: Freetime anni [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
 - `anni_dislike_6` [dislike] Favouritism — **offen**
 - `anni_dislike_7` [dislike] Being asked what her parents do, in that tone — **offen**
 - `anni_dislike_8` [dislike] Comments about her plate or her size — **offen**
@@ -195,7 +195,7 @@ And she barely eats. Anni is extremely thin and lives on almost nothing: black t
 ### Was Anneliese "Anni" Brandt über Rowan erfahren kann
 
 - `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
-- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht met_anni]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]; Freetime anni [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „…]
+- `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht met_anni]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]; Freetime anni [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.…]
 - `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [über dock_consequences › wenn nicht !(ferry_table_lost)]
 - `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
 - `rowan_deck` Plays Gather That Storm!. — `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]
@@ -238,34 +238,34 @@ And she barely eats. Anni is extremely thin and lives on almost nothing: black t
   - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
-  - +1 Freetime anni „Remembered my question“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Did you g…]
-  - -1 Freetime anni „Called me a robot“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"You know …]
-  - +1 Freetime anni „Asked about the ruling, not the score“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Which rul…]
-  - -1 Freetime anni „Commented on my supper“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Eaten ear…]
-  - +1 Freetime anni „Held the corner“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Need a ha…]
-  - -1 Freetime anni „Joked about being on her list“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"How is th…]
-  - +1 Freetime anni „Took the misprint seriously“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"What's th…]
-  - -1 Freetime anni „Waved the misprint away“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"What's th…]
-  - +1 Freetime anni „Read page nine himself“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"'Shall' f…]
-  - -1 Freetime anni „Dog-eared her copy of the Charter“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Does anyo…]
-  - -1 Freetime anni „Told me to knock twice“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Just knoc…]
-  - +1 Freetime anni „Offered to walk down with me“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Walk down…]
-  - +1 Freetime anni „Held the reference copy open“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „Hold the h…]
-  - -1 Freetime anni „Suggested I correct the copies myself“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Why not j…]
-  - +1 Freetime anni „Kept the sign with me“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „Sit at the…]
-  - -1 Freetime anni „Teased me about the timer“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"You're re…]
-  - +1 Freetime anni „Asked how it went“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Which of …]
-  - -1 Freetime anni „Teased me about blushing“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Are you b…]
-  - -1 Freetime anni „Tried charm on me“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"If I ever…]
-  - +1 Freetime anni „Remembered the ferry“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Bring the…]
-  - -1 Freetime anni „Teased her about blushing“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Joining a…]
-  - +1 Freetime anni „Asked why, not who“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Why not r…]
-  - -2 Freetime anni „Used the word snitch“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Careful. …]
-  - -1 Freetime anni „Called me a sheepdog“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht !(s.day…]
-  - +1 Freetime anni „Stayed and watched the lanterns“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › wenn nicht !(s.day…]
-  - +1 Freetime anni „Asked about her Sunday“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Do you ev…]
-  - +1 Freetime anni „Said well played“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Four plac…]
-  - -1 Freetime anni „Measured me against Miss Santa“ [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „"Four plac…]
+  - +1 Freetime anni „Remembered my question“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - -1 Freetime anni „Called me a robot“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - +1 Freetime anni „Asked about the ruling, not the score“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - -1 Freetime anni „Commented on my supper“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - +1 Freetime anni „Held the corner“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - -1 Freetime anni „Joked about being on her list“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - +1 Freetime anni „Took the misprint seriously“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - -1 Freetime anni „Waved the misprint away“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - +1 Freetime anni „Read page nine himself“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - -1 Freetime anni „Dog-eared her copy of the Charter“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - -1 Freetime anni „Told me to knock twice“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - +1 Freetime anni „Offered to walk down with me“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - +1 Freetime anni „Held the reference copy open“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - -1 Freetime anni „Suggested I correct the copies myself“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - +1 Freetime anni „Kept the sign with me“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - -1 Freetime anni „Teased me about the timer“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - +1 Freetime anni „Asked how it went“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - -1 Freetime anni „Teased me about blushing“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - -1 Freetime anni „Tried charm on me“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - +1 Freetime anni „Remembered the ferry“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - -1 Freetime anni „Teased her about blushing“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - +1 Freetime anni „Asked why, not who“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - -2 Freetime anni „Used the word snitch“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - -1 Freetime anni „Called me a sheepdog“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - +1 Freetime anni „Stayed and watched the lanterns“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - +1 Freetime anni „Asked about her Sunday“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - +1 Freetime anni „Said well played“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+  - -1 Freetime anni „Measured me against Miss Santa“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -299,13 +299,13 @@ And she barely eats. Anni is extremely thin and lives on almost nothing: black t
 Änderungen in Szenen:
 - Haltung anni→tomi -1 (Offered odds on which paragraph she would cite) — `meet_anni` (Tag 1, „Anni und das rote Register“) [wenn nicht met_anni › Option „"He's offering four to one on…]
 - Haltung anni→gideon -1 (Declined a challenger on the color of her collar) — `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
-- Haltung bex→anni +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→anni +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→anni +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→anni +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→anni +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→anni +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→anni +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→anni +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→anni +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→anni +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→anni +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→anni +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→anni +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→anni +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 
 ### Flags rund um Anneliese "Anni" Brandt (gesetzt → gelesen)
 

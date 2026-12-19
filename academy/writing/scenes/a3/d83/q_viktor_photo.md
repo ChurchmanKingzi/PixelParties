@@ -14,15 +14,16 @@ status: neu
 # A Face from Life III – Holm Photographic
 
 ## Kurzfassung
-Wenn die Frist drückt, schlägt Rowan vor, Greta Holm ein Foto machen zu lassen. Vor Tag 83 lehnt Viktor ab („Felix said from life.“ … „There's time.“), danach sagt er zu. Samstag halb fünf bei Holm Photographic: vier Aufnahmen am Fenster, kein Blitz, „Two days. Not one. Film does not hurry.“ Danach keine Sitzungen mehr; Viktor zeichnet vom Papier.
+Wenn die Frist drückt, schlägt Rowan vor, Greta Holm ein Foto machen zu lassen. Vor Tag 83 lehnt Viktor ab („Felix said from life.“ … „There's time.“), danach sagt er zu. Samstag halb fünf vor Holm Photographic: Greta steht mit der Kamera auf der Stufe, Rowan lehnt mit dem Rücken am Schaufenster, vier Aufnahmen, kein Blitz, „Two days. Not one. Film does not hurry.“ Danach keine Sitzungen mehr; Viktor zeichnet vom Papier.
 
 ## Festgelegt
 - Fototermin nur an den Samstagen 83 und 90, 16:30 (Viktor wartet 16:00–16:40 neben Greta vor dem Laden; Greta schließt um fünf; OPEN O-334); Abgabe vier Tage später (Mittwoch 87 bzw. 94).
+- Die Szene spielt vor dem Schaufenster (Spielgestalter 18.12.2026, O-339: der Laden hat noch keinen Innenraum; ein Innenraum kann später kommen). Greta steht laut Tagesplan auf der Stufe vor der Tür, hält Viktors Zettel gegen den Himmel, Viktor zählt die Münzen auf das Fensterbrett.
 - Greta nennt Viktors Absicht ehrlich: „You want me to do the looking for you.“ (`greta_x_q_portrait`). Viktor bezahlt.
 - Verpasst Rowan den Termin, laufen die Sitzungen weiter; ein zweiter Versuch ist möglich, solange ein Samstag bleibt.
 
 ## Ton
-Essig und altes Papier, Gretas kühle Genauigkeit; Viktor still und ein wenig erleichtert.
+Hafenwind, Fixierbad an Gretas Fingern, ihre kühle Genauigkeit; Viktor still und ein wenig erleichtert.
 
 ## Offene Fäden
 - Ende B bei Felix (q_viktor_hand).
@@ -30,9 +31,9 @@ Essig und altes Papier, Gretas kühle Genauigkeit; Viktor still und ein wenig er
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~318 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_viktor_photo` — 71-q-viktor.js:581 · ~219 Wörter
-- `q_viktor_photo_ask` — 71-q-viktor.js:773 · ~99 Wörter
+**Code-Szenen** (2, zusammen ~360 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_viktor_photo` — 71-q-viktor.js:590 · ~261 Wörter
+- `q_viktor_photo_ask` — 71-q-viktor.js:793 · ~99 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_viktor_post_placement` in Freetime viktor

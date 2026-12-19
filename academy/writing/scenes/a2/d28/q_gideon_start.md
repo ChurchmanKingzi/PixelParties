@@ -31,7 +31,7 @@ Nathan laut, krümelnd, mit plötzlich halber Lautstärke am Ende; Baylee in Pau
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~288 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_gideon_start` — 71-q-gideon.js:151 · ~288 Wörter
+- `q_gideon_start` — 71-q-gideon.js:152 · ~288 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_gideon_start` → `q_gideon_start` 07:00–08:40

@@ -53,7 +53,7 @@ Laut, schnell, in Großbuchstaben, und darunter die kleine, schnelle Angst („G
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `beat_branden` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn met_branden › Option „"Do you want a game, Branden?"“ › wenn !fl…]
-- weiß `branden_5` („Next year he is too old for the ten-and-under category and has to pla…“) ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn nicht (chat_branden_1 || !branden_said_champion) && (chat_brande…]; Freetime branden [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „…]
+- weiß `branden_5` („Next year he is too old for the ten-and-under category and has to pla…“) ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn nicht (chat_branden_1 || !branden_said_champion) && (chat_brande…]; Freetime branden [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.…]
 
 **Entscheidungen des Spielers:**
 - `q_branden_start` Auswahl

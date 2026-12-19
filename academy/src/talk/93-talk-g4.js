@@ -193,8 +193,9 @@ function TALK(id, ep, o) {
   const key = "talk_" + id + "_" + ep, seen = key + "_seen";
   // einleitende Erzählzeilen (ohne Sprecher) kommen vor dem Kennenlernen
   let k = 0; while (k < o.main.length && o.main[k].text && !o.main[k].say && !o.main[k].jump && !o.main[k].choice) k++;
-  const st = [{ when: F(seen), jump: "again" }, ...o.main.slice(0, k), { when: (s) => !s.flags["met_" + id], jump: "meet" }];
-  st.push({ label: "main" }, ...o.main.slice(k), { flag: seen }, { talk: true, time: o.time || 4 }, { end: true });
+  const st = [{ when: (s) => !!s.flags[seen] && !!s.flags["met_" + id], jump: "again" }, ...o.main.slice(0, k), { when: (s) => !s.flags["met_" + id], jump: "meet" }];
+  // _seen ohne Bekanntschaft (week2 ab Tag 15, 99-talk-route.js, O-341): nach dem Kennenlernen gleich „again“
+  st.push({ label: "main" }, { when: F(seen), jump: "again" }, ...o.main.slice(k), { flag: seen }, { talk: true, time: o.time || 4 }, { end: true });
   st.push({ label: "meet" }, ...(o.meet || MEET[id]), MET(id, FULL[id]), { jump: "main" });
   st.push({ label: "again" });
   // ab Tag 2: beim ersten Wiedersehen die Zeile der Stufe (again), danach reihum Smalltalk und Tipps (SMALL[id], unten je Figur)

@@ -431,6 +431,7 @@ WK.inject("hedda", (s) => !!(s.flags || {}).met_hedda && !!(s.flags || {}).ws_sp
 
 // ═══════════ Edda Vossberg und Finnian Roe, Honey Hollow ═══════════
 { const Ed = say("edda"), Fi = say("finnian"), Tx = say("trixie");
+const STORM5 = (s) => { try { const d = STORY.herd && STORY.herd.since ? STORY.herd.since(s) : -1; return d >= 0 && d < 5; } catch (e) { return false; } };
 TALK("edda", {
   meet: [
     N("Behind the thatched farmhouse, rows of straw hives hum on the slope. A tall woman in a white smock and a veiled hat stands among them, perfectly still, humming one low note."),
@@ -443,6 +444,9 @@ TALK("edda", {
     LEARN("edda_1"), MET("edda", "Edda Vossberg")],
   hello: [
     { w: WET, n: "Rain drums on the thatch. Edda sits at her kitchen table with her hands round a cup, entirely content.", t: "\"Bees do not fly in rain. Neither do I. Sit.\"" },
+    // die fünf Tage nach Baylees Sturmnacht (OPEN O-174; STORY.herd, 71-q-baylee-herd.js): Hüte gehalten oder zwei verloren
+    { w: (s) => STORM5(s) && STORY.herd.done(s, "hives"), n: "Edda is walking slowly along the row of hives, touching each straw hat as she passes. The stones are still on them, two on each.", t: "\"They have kept the stones. I have told them it was you.\" A pause. \"They do not care. I do.\"" },
+    { w: (s) => STORM5(s), n: "Edda is bent over Bomblebee and Pyroblast, the two hives that lost their hats in the storm, humming her one note. She finishes it before she looks up.", t: "\"Still angry.\" She holds up a swollen thumb. \"They will forgive the wind before they forgive me.\"" },
     { w: F("ws_queen_home"), n: "Edda lifts her veil for you without waiting for the two circuits.", t: "\"The one who carries queens. Come. They know you now.\"" },
     { n: "Edda is bent over a hive with the lid off, humming her one note. She finishes the note before she looks up.", t: "\"Good. Slowly. You remember.\"" }],
   topics: [

@@ -6,7 +6,7 @@
 // Ansicht (Rowan sieht hin). Story-Dateien müssen diese Datei NICHT lesen; sie benutzen nur die Schnittstelle unten.
 //
 // AUF DER KARTE (fest, Kanon ab hier)
-//   · Der Studiotisch im Broadcast Studio (Karte „Broadcast Studio“, campus_east__1, Mitte des Raums vor den Monitoren): der Holo-Tisch,
+//   · Der Studiotisch im Broadcast Studio (Karte „Broadcast Studio“, campus_east__1, Mitte des Raums vor den Monitoren, 48 × 30): der Holo-Tisch,
 //     auf dem die Partien für The Top Deck gespielt werden. Zustand 0 (vor der Quest): an, zwei flache Creature-Scheiben stehen darauf;
 //     1 (ab dem Tag, an dem er stirbt): aus, die Scheiben liegen; 2 (nach der Sendung): an, ein kleiner Scrap Plow steht darauf, an der
 //     Seite der Messingkasten des Strombegrenzers.
@@ -95,19 +95,37 @@ const DAY = { k: "#08060c", m: "#3e3e51", M: "#7e7d9b", l: "#323232", g: "#07aec
   o: "#6e4421", O: "#4a2a10", a: "#f4ae64", x: "#222222", e: "#ffdd00" };
 const NIGHT = Object.assign({}, DAY, { m: "#1a1a2e", M: "#3e3e51", l: "#12101f", s: "#7e7d9b", S: "#3e3e51", t: "#282834", w: "#7e7d9b", o: "#3a2412",
   O: "#1f0f04", a: "#8e503a", b: "#8b5b04", B: "#4a2a10", y: "#c68206" });
-// Studiotisch (32 × 18)
-const TW = 32, TH = 18;
+// Studiotisch (48 × 30; Spieltest 15.12.2026, O-267: vorher 32 × 18, der Stern der Klickstelle deckte den kleinen Plow zu). Glasplatte in
+// Aufsicht mit Karoraster, Rand, Beine und Projektorkasten darunter; die Hologramme stehen auf der hinteren Hälfte des Glases. Zustand 2: der
+// Scrap Plow rechts auf dem Glas (Ketten, Kasten, Gesicht mit gelben Augen, Schaufel nach links, ein Arm), der Begrenzer links am Rand.
+// Der Stern der Klickstelle sitzt links von der Mitte (SPRITES.table.sdx), über leerem Glas.
+const TW = 48, TH = 30;
 function paintTable(c, P, ph) {
   const f = FILL(c, P); c.getContext("2d").clearRect(0, 0, TW, TH);
-  f(2, 11, 2, 7, "k"); f(28, 11, 2, 7, "k"); f(3, 11, 1, 6, "m"); f(29, 11, 1, 6, "m");                  // Beine
-  f(0, 5, 32, 7, "k"); f(1, 6, 30, 5, ph === 1 ? "d" : "g"); f(1, 10, 30, 1, "m"); f(0, 11, 32, 1, "M");    // Rand und Glas
-  for (let x = 5; x < 31; x += 5) f(x, 6, 1, 4, ph === 1 ? "D" : "G");
-  f(1, 8, 30, 1, ph === 1 ? "D" : "G");
-  if (ph === 0) { f(9, 1, 1, 6, "k"); f(10, 1, 3, 5, "h"); f(10, 1, 3, 1, "G"); f(20, 2, 1, 5, "k"); f(21, 2, 3, 4, "h"); f(21, 4, 3, 1, "G"); }
-  if (ph === 1) { f(8, 7, 5, 1, "D"); f(19, 8, 4, 1, "D"); }
-  if (ph === 2) {                                                                                            // kleiner Plow, Begrenzer
-    f(13, 0, 6, 7, "k"); f(14, 1, 4, 2, "s"); f(15, 2, 1, 1, "e"); f(17, 2, 1, 1, "e"); f(14, 3, 4, 2, "S"); f(13, 5, 6, 2, "x"); f(18, 3, 2, 3, "b");
-    f(26, 12, 5, 4, "k"); f(27, 13, 3, 2, "b"); f(28, 13, 1, 1, "r");
+  const on = ph !== 1;
+  f(3, 23, 3, 7, "k"); f(42, 23, 3, 7, "k"); f(4, 23, 1, 6, "m"); f(43, 23, 1, 6, "m");                     // Beine
+  f(17, 23, 14, 6, "k"); f(18, 24, 12, 4, "l"); f(18, 24, 12, 1, "t"); f(23, 25, 2, 2, on ? "G" : "D");     // Projektorkasten
+  f(0, 13, 48, 11, "k"); f(1, 14, 46, 7, on ? "g" : "d");                                                   // Rahmen, Glas
+  if (on) f(1, 14, 46, 1, "G");
+  for (let x = 7; x < 47; x += 6) f(x, 15, 1, 6, on ? "G" : "D");
+  f(1, 17, 46, 1, on ? "G" : "D"); f(1, 19, 46, 1, on ? "G" : "D");
+  f(1, 21, 46, 1, "M"); f(1, 22, 46, 1, "m");                                                               // Vorderkante
+  if (ph === 0) {                                                                                           // zwei flache Scheiben
+    f(9, 3, 1, 13, "k"); f(10, 3, 4, 12, "h"); f(10, 3, 4, 1, "G"); f(10, 15, 4, 1, "G");
+    f(11, 5, 2, 2, "g"); f(10, 7, 4, 4, "g"); f(10, 11, 1, 3, "g"); f(13, 11, 1, 3, "g");                   // Umriss einer Creature
+    f(32, 4, 1, 12, "k"); f(33, 4, 4, 11, "h"); f(33, 4, 4, 1, "G"); f(33, 15, 4, 1, "G");
+    f(34, 6, 2, 2, "g"); f(33, 8, 4, 3, "g"); f(33, 11, 1, 3, "g"); f(36, 11, 1, 3, "g");
+  }
+  if (ph === 1) { f(8, 16, 6, 1, "D"); f(9, 18, 4, 1, "D"); f(31, 17, 6, 1, "D"); f(32, 15, 4, 1, "D"); }   // umgekippt
+  if (ph === 2) {                                                                                           // Scrap Plow, Begrenzer
+    f(29, 17, 13, 1, "h");                                                                                  // Lichtfleck unter den Ketten
+    f(29, 13, 13, 4, "k"); f(30, 14, 11, 2, "t"); for (let x = 30; x < 41; x += 2) f(x, 14, 1, 1, "S");     // Ketten
+    f(30, 4, 10, 10, "k"); f(31, 5, 8, 8, "s"); f(31, 11, 8, 2, "S");                                       // Kasten
+    f(32, 6, 6, 3, "x"); f(33, 7, 1, 1, "e"); f(36, 7, 1, 1, "e");                                          // Gesicht, gelbe Augen
+    f(34, 2, 1, 2, "k"); f(33, 1, 3, 1, "k"); f(34, 1, 1, 1, "r");                                          // Antenne
+    f(25, 10, 4, 7, "k"); f(26, 11, 2, 5, "b"); f(26, 15, 2, 1, "B"); f(28, 12, 2, 1, "k");                 // Schaufel
+    f(40, 6, 3, 2, "k"); f(42, 3, 2, 4, "k"); f(42, 4, 1, 2, "S");                                          // Arm, erhoben
+    f(1, 19, 7, 6, "k"); f(2, 20, 5, 4, "b"); f(2, 23, 5, 1, "B"); f(3, 21, 1, 1, "r"); f(5, 21, 1, 1, "w");  // Begrenzer am Rand
   }
 }
 // Projektor vier (16 × 37): dieselbe Dreibein-Form wie die drei Projektoren der Reihe (Kartenobjekt i_tripod, Pixel für Pixel
@@ -158,7 +176,7 @@ function paintCrate(c, P, prism) {
   if (prism) { f(6, 0, 3, 3, "k"); f(7, 0, 1, 2, "h"); f(6, 1, 1, 1, "G"); f(8, 1, 1, 1, "w"); }
 }
 const SPRITES = {
-  table: { name: "Broadcast Studio", W: TW, H: TH, px: 152, foot: 106, lid: "broadcast_studio", label: "The studio table", scene: "mtable_look",
+  table: { name: "Broadcast Studio", W: TW, H: TH, px: 152, foot: 106, sdx: -6, lid: "broadcast_studio", label: "The studio table", scene: "mtable_look",
     sig: (s) => String(STORY.studiotable.phase(s)), paint: (c, P, s) => paintTable(c, P, STORY.studiotable.phase(s)) },
   proj4: { name: "Broadcast Studio", W: PW, H: PHh, px: 196, foot: 144, lid: "broadcast_studio", label: "Projector four", scene: "mtable_proj4",
     sig: (s) => STORY.studiotable.sooty(s) ? "s" : "", paint: (c, P, s) => paintProj(c, P, STORY.studiotable.sooty(s)) },
@@ -202,7 +220,8 @@ setInterval(() => { try { redraw(); } catch (e) {} }, 1000);
   const out = [];
   for (const [k, sp] of Object.entries(SPRITES)) {
     if (!sp.mapId || (sp.show && !sp.show(s))) continue;
-    out.push({ id: sp.lid + ":mtable_" + k, label: sp.label, map: sp.mapId, tx: sp.px >> 4, ty: sp.foot >> 4, px: sp.px, wpx: sp.W + 2, hpx: sp.H + 2, lid: sp.lid,
+    const dx = sp.sdx || 0;   // Stern seitlich versetzt; die Klickfläche bleibt über dem ganzen Sprite
+    out.push({ id: sp.lid + ":mtable_" + k, label: sp.label, map: sp.mapId, tx: sp.px >> 4, ty: sp.foot >> 4, px: sp.px + dx, wpx: sp.W + 2 + 2 * Math.abs(dx), hpx: sp.H + 2, lid: sp.lid,
       action: { id: "mtable_" + k, scene: sp.scene } });
   }
   return out;

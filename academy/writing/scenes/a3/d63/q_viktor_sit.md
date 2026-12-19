@@ -18,7 +18,7 @@ Jeden zweiten Tag sitzt Rowan Viktor Modell, werktags um drei, am Wochenende um 
 
 ## Festgelegt
 - Punkte und Stufen in `71-q-viktor-likeness.js` (STORY.likeness, Schwellen 4/8/12): Thema je +2 (je einmal), Fall zurückgeben +2 (einmal, braucht `viktor_case_*`), still sitzen +1, Grundwert +1, Labor +1, Felix danach +1 je Sitzung; „Was suchst du hier?“ beendet die Sitzung früh (−1, Zuneigung −1), Drängen −1. Stufe 2 Höhenlinien (`viktor_x_q_contours`), Stufe 3 Augen, Stufe 4 fertig → Abgabe am nächsten möglichen Tag.
-- Sitzungstage bis 94, nicht 66, 89–91, 93; verpasste Sitzungen rücken auf den nächsten möglichen Tag (OPEN O-333). Regen, Schnee, Gewitter und Hagel streichen jede Sitzung im Freien (auch Stufen von Bungalow 7 und Terrassen: Viktor sitzt dort im Freien); Ausweichen ins Labor, nicht an Tag 74, 75, 79, 82. Eds Plane hilft nur bei Regen, nicht bei Gewitter oder Hagel.
+- Sitzungstage bis 94, nicht 66, 89–91, 93; verpasste Sitzungen rücken auf den nächsten möglichen Tag (OPEN O-333). In der ersten Sitzung danach sagt Viktor einmal, ohne Vorwurf, wo er gewartet hat: „Yesterday. I was on the jetty.“ (sonst der Wochentag; Ort je Boden: cliff path, falls, jetty, „your steps“, Terraces) und „The ground held still. It always does.“ (Spielgestalter 18.12.2026, O-338; Vars `q_viktor_mday`, `q_viktor_mwhere`, `q_viktor_miss_said`). Regen, Schnee, Gewitter und Hagel streichen jede Sitzung im Freien (auch Stufen von Bungalow 7 und Terrassen: Viktor sitzt dort im Freien); Ausweichen ins Labor, nicht an Tag 74, 75, 79, 82. Eds Plane hilft nur bei Regen, nicht bei Gewitter oder Hagel.
 - Ed (ab der zweiten Sitzung, ohne Helfer, nicht während seiner eigenen Quest-Krise): Duell mit seinem Deck. Ed gewinnt → Viktor zeichnet ihn zuerst (Affe mit Cowboyhut, `ed_x_q_monkey`), Rowans nächste Sitzung rückt einen Tag. Rowan gewinnt → Ed trägt Staffelei und Kocher und hält einmal bei Regen die Plane (`ed_x_q_carried`).
 - Bühnenplätze (Kartenrunde 8 geprüft): Klippenpfad am Treppenkopf unter dem Spectral-Point-Schild, Wasserfall am Sandrand des Beckens, Fährsteg halb den Steg hinunter, Stufen von Bungalow 7 auf dem Steg davor, Terrassen am Treppenkopf zwischen zwei Tischen.
 - Eloise (+2, Farbe in der Zeichnung, „Nobody's lines are where their color is“; nicht an Tag 84 Geburtstag und 87 Ausstellung, dann zur Sitzung danach), Felix (+1, `viktor_4`, `felix_x_q_drawing_talk`; Rowan fragt ihn im Design Lab, `q_viktor_felix_ask`, dabei ggf. erstes Kennenlernen mit Händedruck), Leona (+2, Zeugin auf dem Markt, `leona_x_q_witness`, Viktors erstes Lachen `viktor_x_q_laughed`).
@@ -33,15 +33,15 @@ Ruhig, im Freien, viel Wind. Viktor redet in Geländebegriffen und schaut, wenn 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (8, zusammen ~2575 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_viktor_sit` — 71-q-viktor.js:257 · ~1403 Wörter
-- `q_viktor_ed` — 71-q-viktor.js:442 · ~290 Wörter
-- `q_viktor_monkey` — 71-q-viktor.js:491 · ~59 Wörter
-- `q_viktor_eloise` — 71-q-viktor.js:507 · ~178 Wörter
-- `q_viktor_felix` — 71-q-viktor.js:523 · ~254 Wörter
-- `q_viktor_felix_ask` — 71-q-viktor.js:844 · ~62 Wörter
-- `q_viktor_leona` — 71-q-viktor.js:545 · ~227 Wörter
-- `q_viktor_father` — 71-q-viktor.js:566 · ~102 Wörter
+**Code-Szenen** (8, zusammen ~2594 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_viktor_sit` — 71-q-viktor.js:263 · ~1422 Wörter
+- `q_viktor_ed` — 71-q-viktor.js:451 · ~290 Wörter
+- `q_viktor_monkey` — 71-q-viktor.js:500 · ~59 Wörter
+- `q_viktor_eloise` — 71-q-viktor.js:516 · ~178 Wörter
+- `q_viktor_felix` — 71-q-viktor.js:532 · ~254 Wörter
+- `q_viktor_felix_ask` — 71-q-viktor.js:865 · ~62 Wörter
+- `q_viktor_leona` — 71-q-viktor.js:554 · ~227 Wörter
+- `q_viktor_father` — 71-q-viktor.js:575 · ~102 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_felix_day2` in Freetime felix
@@ -99,6 +99,7 @@ Ruhig, im Freien, viel Wind. Viktor redet in Geländebegriffen und schaut, wenn 
 - set q_viktor_hnow — wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); return !SHELTER[k] &&… (`q_viktor_sit`)
 - set q_viktor_n — wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); return !SHELTER[k] &&… (`q_viktor_sit`)
 - likeness_ground  — wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); return !SHELTER[k] &&… (`q_viktor_sit`)
+- set q_viktor_miss_said — wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); return !SHELTER[k] &&… (`q_viktor_sit`)
 - +q_viktor_ed_carry — wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); return !SHELTER[k] &&… (`q_viktor_sit`)
 - likeness_add 1 — wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); return !SHELTER[k] &&… (`q_viktor_sit`)
 - likeness_seen  — wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); return !SHELTER[k] &&… (`q_viktor_sit`)
@@ -140,7 +141,7 @@ Ruhig, im Freien, viel Wind. Viktor redet in Geländebegriffen und schaut, wenn 
 - +q_viktor_father — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_father`)
 - Rowan erfährt viktor_x_q_father_nose („He drew his father once, afterwards, and got the nose wrong. He did not draw faces after …“) — über q_viktor_sit › wenn nicht V(s, "q_viktor_sday") === s.day › wenn nicht { const w = WX(s), k = HERE(s); r… (`q_viktor_father`)
 
-**Figuren (Anzahl Redezeilen):** viktor (46), ed (12), felix (7), leona (5), eloise (2)
+**Figuren (Anzahl Redezeilen):** viktor (50), ed (12), felix (7), leona (5), eloise (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_viktor_case` → Logik in 71-q-viktor.js

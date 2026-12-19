@@ -24,6 +24,7 @@ Um Viertel vor drei geht nebenan eine kleine Lampe an. Rowan geht hinüber auf d
 - Danach zurück ins Bett gegen vier; am Tag danach ist Rowan müde (Tagesende eine Stunde früher, nicht an gesperrten Tagen).
 - Wissen `dmitri_x_three_oclock_card`.
 - Jede der drei Nächte hat eigene Zeilen beim Aufwachen, an der Lampe und auf der Veranda (`TONIGHT`), keine wortgleiche Wiederholung.
+- Kulisse (OPEN O-190): `commons_beach` zeigt in dieser Nacht die mondlose Nachtfassung `commons_beach_night_nomoon` (Sternenhimmel; `bgFile` in _tail.html wählt sie von selbst über `STORY.moon.shown`), passend zu „There is no moon at all tonight“.
 
 ## Ton
 Sehr still, kalte Bretter, Brandung unter den Stelzen. Dmitri ist hier zu Hause; Rowan ist Gast in seiner Uhrzeit. Testen, nicht schummeln: „Cheating is when one of us does not know.“

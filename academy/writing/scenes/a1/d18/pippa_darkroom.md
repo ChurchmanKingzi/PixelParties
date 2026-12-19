@@ -41,7 +41,7 @@ Warm, still, Rotlicht; Georgie trägt die erste Hälfte mit ihrer Schiedsrichter
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `pippa_photo_promised` ← `pippa_lenscap` (Tag 1, „Pippa bekommt ihren Objektivdeckel zurück“) [Option „Give Pippa the lens cap you found.“]
-- weiß `georgie_6` („Her father is a long-haul ferry engineer on the northern routes; she …“) ← `q_georgie_out` (Tag 10–89, „Ember's Wing III – Grün“); Freetime georgie [wenn nicht !!s.flags[k] › wenn nicht !s.flags["met_" + id] › Option „…]
+- weiß `georgie_6` („Her father is a long-haul ferry engineer on the northern routes; she …“) ← `q_georgie_out` (Tag 10–89, „Ember's Wing III – Grün“); Freetime georgie [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.…]
 
 **Entscheidungen des Spielers:**
 - Auswahl

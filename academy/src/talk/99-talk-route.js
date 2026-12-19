@@ -31,12 +31,11 @@
   const wrapped = {};
   // Begrüßungsrunde der zweiten Woche (O-329): week2 ist die letzte Stufe und gilt sonst bis zum Ende des Jahres, ihr Hauptteil erzählt aber
   // vom ersten gedruckten Blatt, der Premiere, Kessler, Geburtstagen der Woche … Ab Tag 15 (nach Woche zwei) spielt talk_<id>_week2 (auch
-  // die Ortsfassungen @<lid>) für Bekannte (met_<id>) gleich den Wiedersehensteil: Flags <szene>_seen und <szene>_a1 wie nach dem ersten
-  // Gespräch, also Smalltalk und Tipps (SMALL/POOL, mit eigenen Bedingungen). Unbekannte hören den Hauptteil weiter (dort steckt das
-  // Kennenlernen; offen: O-341), außer beim Personal aus 93-talk-g7.js, dessen Kennenlernen (HEAD) vor der _seen-Weiche steht.
+  // die Ortsfassungen @<lid>) gleich den Wiedersehensteil: Flags <szene>_seen und <szene>_a1 wie nach dem ersten Gespräch, also Smalltalk
+  // und Tipps (SMALL/POOL, mit eigenen Bedingungen). Kennt Rowan die Figur noch nicht, stellt sie sich zuerst vor: Die Bausteine aller
+  // Gesprächsdateien (IN/HERE in g1, OPEN in g3, TALK in g4–g6, HEAD in g7) springen erst nach dem Kennenlernen nach „again“ (O-341).
   // Ausnahme: Madame Oru (ihre Lesung bleibt ohne _seen-Sperre wählbar).
   const WEEK2_LAST = 14, WEEK2_KEEP = new Set(['talk_oru_week2']);
-  const MEET_FIRST = new Set(['odalys', 'hana', 'rox', 'camille', 'ashdown', 'santangel', 'blum', 'helical', 'vivienne', 'silas', 'selene', 'dex', 'mika', 'josie']);
   const week2Old = (sc) => /^talk_[a-z]+_week2(@|$)/.test(sc) && !WEEK2_KEEP.has(sc);
   function wrapOf(id, sc, nm) {
     if (!sc) return sc;
@@ -68,7 +67,7 @@
     const SG = STORY.smallGift || {}, sgift = SG.scene ? SG.scene(id) : null;
     const name = nm || ('talkw_' + sc.slice(5));
     defineScene(name, { steps: [
-      ...(old ? [{ run: (s) => { const f = s.flags = s.flags || {}; if (s.day > WEEK2_LAST && (f['met_' + id] || MEET_FIRST.has(id))) { f[sc + '_seen'] = true; f[sc + '_a1'] = true; } } }] : []),
+      ...(old ? [{ run: (s) => { const f = s.flags = s.flags || {}; if (s.day > WEEK2_LAST) { f[sc + '_seen'] = true; f[sc + '_a1'] = true; } } }] : []),
       ...(sgift ? [{ run: (s) => SG.mark(s, id) }] : []),
       // Die Weiche entscheidet einmal zu Beginn: Beendet die Stimmungsszene ihre eigene Bedingung (Quest-Stufe weiter, Flag gesetzt),
       // folgt sonst gleich danach noch die gewöhnliche Stufen-Szene (doppelter Gruß). Der erste Eintrag merkt sich die Wahl.

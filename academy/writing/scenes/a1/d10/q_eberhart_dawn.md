@@ -32,8 +32,8 @@ Dunkel, kalt, leise; Rowan allein mit dem Wecker und dem eigenen Schweinehund. D
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~151 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_eberhart_dawn` — 71-q-eberhart.js:304 · ~151 Wörter
-- `q_eberhart_arrive` — 71-q-eberhart.js:336 · ~0 Wörter
+- `q_eberhart_dawn` — 71-q-eberhart.js:315 · ~151 Wörter
+- `q_eberhart_arrive` — 71-q-eberhart.js:347 · ~0 Wörter
 
 **Auslöser:**
 - aufgerufen von `sleep` in `sleep` (täglich, „Schlafen und Aufwachen“)

@@ -34,13 +34,13 @@ Förmlich, exakt, trocken; Kritik als Dienst, nicht als Kränkung („It is exac
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~510 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_eberhart_start` — 71-q-eberhart.js:235 · ~510 Wörter
+- `q_eberhart_start` — 71-q-eberhart.js:246 · ~510 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_eberhart_start` → `q_eberhart_start` 14:00–17:30
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- weiß `eberhart_x_harder_regimen` („Coach Delgado gave him a harder regimen without his asking; he does i…“) ← `q_eberhart_mornings` (Tag 10–95, „The Regimen III – Sechs Morgen mit Gewichten“); Freetime eberhart [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
+- weiß `eberhart_x_harder_regimen` („Coach Delgado gave him a harder regimen without his asking; he does i…“) ← `q_eberhart_mornings` (Tag 10–95, „The Regimen III – Sechs Morgen (fünf mit Gewichten)“); Freetime eberhart [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wen…]
 
 **Entscheidungen des Spielers:**
 - Auswahl

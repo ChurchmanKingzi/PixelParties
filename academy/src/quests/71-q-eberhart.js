@@ -23,10 +23,12 @@
 //   Die sieben Morgen (PLAN: die ersten sieben Tage ab P1, die nicht in BLOCK liegen; Ruhetage stehen als REST auf dem Blatt und
 //     zählen nicht als verpasst; OPEN O-192):
 //      I   STAND        survive 5, er beginnt, Zusatz-Action       (q_eberhart_m1; löst eberhart_shuffle_owed ein)
-//      II  FINISH       winBy 8, Zusatz-Action                      (q_eberhart_m2; Wahl „Watch his hands“ → q_eberhart_watched)
+//      II  FINISH       winBy 8, Zusatz-Action                      (q_eberhart_m2)
 //      III OTHER HANDS  Decktausch: Rowan spielt Iron Parade (deckOverride IRON), Eberhart Rowans Deck (swap) mit Zusatz-Action,
 //                       survive 4 („Learn the price“: Equipment kostet; Brücke zum Skill „On the Beat“)
-//      IV  SECOND       winBy 8, er beginnt, Zusatz-Action        (zweite Gelegenheit für „Watch his hands“)
+//      IV  SECOND       KEIN Duell (O-194, Spielgestalter „wie empfohlen“): er spielt seine Eröffnungen allein mit beiden Actions
+//                       auf der leeren Matte vor, Rowan sieht zu; hier liegt „Watch his hands“ (q_eberhart_watch → q_eberhart_watched,
+//                       seine zweite Action geht immer auf Toras). Bleistiftwort WATCHED. Fünf Gewichts-Duelle und der Kampf bleiben.
 //      V   TEMPO        winBy 7, Zusatz-Action                      (Delgado schrieb ihm in Woche 1 so ein Blatt: eberhart_x_harder_regimen)
 //      VI  EVERYTHING   winBy 6, er beginnt, Zusatz-Action („It is meant to be too heavy.“)
 //      VII THE BOUT     normales Duell ohne Gewichte, Tisch statt Matte, Verbeugungen (Wahl: zurückverbeugen → eberhart_like_4),
@@ -38,7 +40,12 @@
 //                       Dann pinnt er eine Abschrift SEINES Plans mit Rowans Namen neben seinen an die Wand (STORY.regimen.pin;
 //                       QUESTS.md „Form“: Andenken und Geste) und gibt Rowan das Wochenblatt mit sieben Bleistiftwörtern
 //                       (Gegenstand „Eberhart's Regimen“, sprites-items.js). QUEST.finish (Skill „On the Beat“, server: academy-skills.js).
-//   Ergebnisse (met|won|late|lost, Var q_eberhart_r1..6) brechen die Serie NIE: Er schreibt nur STOOD / WON / IN TIME / LATE / FELL.
+//   Ergebnisse (met|won|late|lost, Var q_eberhart_r1..3, r5, r6) brechen die Serie NIE: Er schreibt nur STOOD / WON / IN TIME / LATE /
+//   FELL (IV: WATCHED).
+// ANREDE (O-195, Profil „Anrede für Rowan“): Eberhart sagt „Vance“, bis er einmal und mit Absicht zu „Rowan“ wechselt (Flag
+//   eberhart_calls_rowan; danach immer „Rowan“, VN unten): am Ende des Kampfes, wenn Rowan dort Friend ist (BOND ≥ 2); sonst im ersten
+//   Gespräch nach Erreichen von Friend (STORY.talkMood → q_eberhart_name; nicht während die Quest läuft, damit der Moment beim Kampf
+//   bleibt). „Rowan“ steht wörtlich im Text (die Anzeige ersetzt den gewählten Namen).
 //   Die Serie bricht allein ein verpasster Morgen. Zuneigung: +1 je Morgen (einmal je Morgennummer, auch über Neustarts), Ende +3.
 //
 // FRÜH AUFSTEHEN (wie 71-q-baylee.js, OPEN O-177): STORY.earlyWake (vorn eingereiht) weckt an Morgen-Tagen um 04:30 (270; Rowans eigener
@@ -66,11 +73,11 @@
 //
 // GELESEN: met_eberhart, eberhart_shuffle_owed, talk_eberhart_shuffled (wird hier gesetzt, wenn Rowan das Mischen einlöst),
 //   eberhart_saw_shuffle, <id>_hollowed, memories_back_<id>; Var fd_alarm_woke (nur als Grund im Kommentar); STORY.regimen.*.
-// NEUE FLAGS: q_eberhart_key_told, q_eberhart_watch (Wahl vor II/IV), q_eberhart_watched (Toras-Muster gesehen), q_eberhart_bowed,
+// NEUE FLAGS: eberhart_calls_rowan (O-195), q_eberhart_key_told, q_eberhart_watch (Wahl am Morgen IV), q_eberhart_watched (Toras-Muster gesehen), q_eberhart_bowed,
 //   q_eberhart_a1..a7 (Zuneigung je Morgennummer vergeben), q_eberhart_miss_told (false = Nachricht ausstehend), q_eberhart_lapsed,
 //   q_eberhart_lapsed_told, q_eberhart_after_told; Vars q_eberhart_d0, q_eberhart_p1 (Tag von Morgen I), q_eberhart_k (erledigte Morgen
 //   der Serie), q_eberhart_resets, q_eberhart_mday/q_eberhart_mk (verpasster Tag/Morgen), q_eberhart_woke/going/arrived (Tag),
-//   q_eberhart_mt (Morgen, der heute läuft), q_eberhart_off (Tag, „Turn it off.“), q_eberhart_r1..6 (met|won|late|lost),
+//   q_eberhart_mt (Morgen, der heute läuft), q_eberhart_off (Tag, „Turn it off.“), q_eberhart_r1..3/5/6 (met|won|late|lost),
 //   q_eberhart_bout (won|lost), q_eberhart_crit (exact|deck|vague|fun|none), q_eberhart_fday, q_eberhart_lapsed (Morgen),
 //   q_eberhart_bay (Tag: Baylees Zusage für halb fünf fiel auf einen Plan-Morgen und verfiel).
 // NEUE FAKTEN: data/knowledge/k80-q-eberhart.json.
@@ -104,6 +111,10 @@ const UP = (id) => (s) => !(s.flags || {})[id + "_hollowed"] && NOT_HOST(id)(s);
 const PLACE = (id, s) => { try { const P = STORY.talkHelp && STORY.talkHelp.place; return P ? P(id, s) : null; } catch (e) { return null; } };
 const RG = (k) => (STORY.regimen && STORY.regimen[k]) ? STORY.regimen[k]() : { run: () => {} };   // Modul-Schritt (ohne Modul: nichts)
 const ONCE_AFF = (n, k, why) => [Object.assign(AFF(ID, k, why), { when: NF("q_eberhart_a" + n) }), { flag: "q_eberhart_a" + n }];
+// Anrede (O-195): „Vance“, bis er zu „Rowan“ gewechselt hat; der Wechsel kommt bei Friend (BOND ≥ 2), einmal
+const CALLS = F("eberhart_calls_rowan");
+const VN = (s) => CALLS(s) ? "Rowan" : "Vance";
+const NAME_DUE = (s) => !CALLS(s) && BOND(s, ID) >= 2;
 
 // ═══════════════ Tage ═══════════════
 // Ruhetage (stehen als REST auf dem Blatt, zählen nicht als verpasst): Ladder-Morgen (Nathans Ansage im Schlaf-Morgen), Cup und der
@@ -172,12 +183,12 @@ const IRON = { name: "Iron Parade", heroes: ["Toras, Master of all Weapons", "Bo
     "Shield of Death": 2, "The Sun Sword": 2, "Toughness": 2, "Treasure Chest": 3, "Warhorse": 3, "Wealth": 3, "Whirlwind Strike": 2 },
   potions: {} };
 const WX = { extraAction: true }, WXF = { extraAction: true, first: true };
-const GOALS = { 1: { survive: 5, foe: WXF }, 2: { winBy: 8, foe: WX }, 3: { survive: 4, foe: WX }, 4: { winBy: 8, foe: WXF }, 5: { winBy: 7, foe: WX }, 6: { winBy: 6, foe: WXF } };
+// IV hat kein Duell (O-194): er spielt allein vor, Rowan sieht zu
+const GOALS = { 1: { survive: 5, foe: WXF }, 2: { winBy: 8, foe: WX }, 3: { survive: 4, foe: WX }, 5: { winBy: 7, foe: WX }, 6: { winBy: 6, foe: WXF } };
 const LINES = {
-  1: { greeting: "Five turns, Vance. Stand under it.", victory: "Down. Stand up.", defeat: "Standing. Good.", heroKilled: "One down. Keep standing." },
+  1: { greeting: "Five turns. Stand under it.", victory: "Down. Stand up.", defeat: "Standing. Good.", heroKilled: "One down. Keep standing." },
   2: { greeting: "By your eighth turn. Do not hurry. Do not wait.", victory: "It ended itself. That happens.", defeat: "Finished. Good.", heroKilled: "Good. Now the next one." },
   3: { greeting: "My weapons. Your cards. Carry them.", victory: "Heavy, is it not?", defeat: "You carried them.", heroKilled: "That one was mine. Yours, today." },
-  4: { greeting: "I begin. Answer me.", victory: "You answered too late.", defeat: "Answered.", heroKilled: "Correct." },
   5: { greeting: "One turn less. Go.", victory: "Tempo. It is the hardest line.", defeat: "Faster. Good.", heroKilled: "Faster than last time." },
   6: { greeting: "Everything at once. Do not be impressed by it.", victory: "Too heavy. As written.", defeat: "Hm. Too light after all.", heroKilled: "Hm." },
   7: { greeting: "No weights. A bout.", victory: "A clean bout.", defeat: "A clean bout. Yours.", heroKilled: "Correct." }
@@ -191,7 +202,7 @@ const RESULT = (n, duel) => ({ run: (s, io) => {
 const R_ = (n) => (s) => V(s, "q_eberhart_r" + n) || "";
 const IS = (n, ...r) => (s) => r.indexOf(R_(n)(s)) >= 0;
 // das Bleistiftwort auf dem Blatt
-const MARK = (n) => (s) => { const r = R_(n)(s), surv = !!GOALS[n].survive;
+const MARK = (n) => (s) => { if (!GOALS[n]) return "WATCHED"; const r = R_(n)(s), surv = !!GOALS[n].survive;
   return r === "won" ? (surv ? "WON" : "IN TIME") : r === "met" ? (surv ? "STOOD" : "IN TIME") : r === "late" ? "LATE" : "FELL"; };
 const DUEL = (n, o) => Object.assign({ duel: "q_eberhart_m" + n, opponent: ID, opponentName: "Eberhart von Düsterwald", goal: GOALS[n], lines: LINES[n], mustWin: false }, o || {});
 
@@ -202,7 +213,7 @@ const WRITE_T = ["",
   (w) => "He takes a pencil from behind his ear, unfolds your sheet on his knee and writes one word in the column beside I: " + w + ".",
   (w) => "Your sheet comes out of his jacket again. Beside II, in the same capitals: " + w + ".",
   (w) => "He writes it on your sheet before he has even put his own cards away. Beside III: " + w + ".",
-  (w) => "Beside IV, in pencil: " + w + ". He blows on it, although pencil doesn't need it.",
+  (w) => "Beside IV, in pencil: " + w + ". He blows on it, although pencil doesn't need it.",   // IV: immer WATCHED (kein Duell)
   (w) => "The pencil again, the sheet on his knee. Beside V: " + w + ".",
   (w) => "He writes the sixth word slowly, as if it were heavier than the others. Beside VI: " + w + "."];
 const WRITE = (n) => N((s) => WRITE_T[n](MARK(n)(s)));
@@ -223,7 +234,7 @@ const OUTSIDE = [AT_LEAST(6, 5), { goto: "pool", travel: 0 }, { mapTo: ["campus_
 // (jeder Morgen eigene Worte, damit die Woche nicht sieben Mal denselben Satz sagt; Spiel-QA 14.12.2026)
 const NEXT_T = {
   1: ["Tomorrow at five.", (w) => w + " at five. Until then the sheet says rest. Rest is not a missed morning."],
-  3: ["Tomorrow at five. Your own deck again.", (w) => w + " at five, with your own deck again. Until then, rest. It is on the sheet, so it is training too."],
+  3: ["Tomorrow at five. You will not need a deck. You will watch.", (w) => w + " at five. You will not need a deck; you will watch. Until then, rest. It is on the sheet, so it is training too."],
   4: ["Tomorrow, five o'clock.", (w) => w + ", five o'clock. Until then the sheet says rest."],
   5: ["Five, tomorrow.", (w) => w + " at five. Rest properly until then. The next one is heavy."],
   6: ["Tomorrow, then. At five.", (w) => w + " at five. Until then, rest. One does not train for a bout the day before."]
@@ -237,7 +248,7 @@ scene("q_eberhart_start", {
   steps: [
     { show: "eberhart" },
     N("Eberhart is at the weights rack, putting the plates back in order of size. When he sees you, he finishes the row first."),
-    EB("\"Vance. I have watched you play four times now. You did not see me. One is not meant to.\""),
+    EB((s) => "\"" + VN(s) + ". I have watched you play four times now. You did not see me. One is not meant to.\""),
     EB("\"You play well when you are fresh. In the second hour you play like a man who would like to sit down.\""),
     { choice: [
       OPT("\"That's a bit harsh.\"", [EB("\"It is exact. Harsh is something else.\"")]),
@@ -356,7 +367,7 @@ scene("q_eberhart_m1", {
   steps: [
     { show: "eberhart" },
     N("Eberhart is standing at the gym door with a key on a loop of string, his red jacket buttoned. He is looking at the clock over the door, not at you. When the long hand reaches twelve, he unlocks it."),
-    EB("\"Vance. You are on time.\" He holds the door. \"I like that in a partner. It is rarer than talent.\"", { when: (s) => RESETS(s) === 0 }),
+    EB((s) => "\"" + VN(s) + ". You are on time.\" He holds the door. \"I like that in a partner. It is rarer than talent.\"", { when: (s) => RESETS(s) === 0 }),
     Object.assign(LEARN("eberhart_like_1"), { when: (s) => RESETS(s) === 0 }),
     EB("\"Morning one. Again.\" Nothing else about it. He holds the door.", { when: (s) => RESETS(s) === 1 }),
     EB("\"Morning one. The third sheet.\" He holds the door. \"I do not write a fourth.\"", { when: (s) => RESETS(s) >= 2 }),
@@ -407,18 +418,13 @@ scene("q_eberhart_m2", {
     EB("\"Yesterday, standing. Today, finishing. The same weight on my side. You end it by your eighth turn, or it ends itself.\""),
     EB("\"Under weight most people hurry. Hurrying is only falling forwards.\""),
     { choice: [
-      OPT("Watch his hands this time, not only the board.", [N("You decide to watch him, not only the cards. Whatever he does with that extra Action, you want to see it."), { flag: "q_eberhart_watch" }],
-        { when: NF("q_eberhart_watched") }),
+      OPT("Look at the clock over the door, then back at the mat.", [N("Ten past five. Eight turns isn't much. He sees you count, and says nothing, which from him is encouragement.")]),
       OPT("\"What if I'm not done by the eighth?\"", [EB("\"Then I write LATE. Late is not lost. It is only late.\"")]),
       OPT("\"Finishing I can do.\"", [EB("\"We will see what you can do. That is why there is a sheet.\"")])
     ] },
     DUEL(2),
     RESULT(2, "q_eberhart_m2"),
     AT_LEAST(5, 50),
-    N("You watched his hands. Every turn the same: his first Action goes where the board needs it. The second goes to Toras, as if it were a rule.", { when: AND(F("q_eberhart_watch"), NF("q_eberhart_watched")) }),
-    { when: AND(F("q_eberhart_watch"), NF("q_eberhart_watched")), think: "Every second Action on Toras. Every single turn." },
-    IF(AND(F("q_eberhart_watch"), NF("q_eberhart_watched")), LEARN("eberhart_x_second_action")),
-    IF(F("q_eberhart_watch"), { flag: "q_eberhart_watched" }),
     EB("\"In time.\" He doesn't make anything of it. \"You did not hurry. You only did not wait.\"", { when: IS(2, "won", "met") }),
     EB("\"Late.\" He considers the board. \"You had it a turn earlier and looked at it instead. Next time, do not admire it.\"", { when: IS(2, "late") }),
     EB("\"You fell. Under weight one hurries. You hurried.\" A pause. \"It is normal. It is also what we are training out.\"", { when: IS(2, "lost") }),
@@ -456,7 +462,7 @@ scene("q_eberhart_m3", {
     AT_LEAST(5, 50),
     EB("\"With my deck.\" Something in his face moves and is put back. \"Then my deck is better than I play it. I will think about that in the sea.\"", { when: IS(3, "won") }),
     EB("\"Standing, in my boots.\" He takes Iron Parade back and squares it. \"Now you know how much a sword weighs before it is on the board. Most people only learn it afterwards.\"", { when: IS(3, "met") }),
-    EB("\"You fell, with my weapons, against your own cards.\" A pause. \"Your cards are good, Vance. Better than you play them. That is not an insult. It is the whole reason for the sheet.\"", { when: IS(3, "lost", "late") }),
+    EB((s) => "\"You fell, with my weapons, against your own cards.\" A pause. \"Your cards are good, " + VN(s) + ". Better than you play them. That is not an insult. It is the whole reason for the sheet.\"", { when: IS(3, "lost", "late") }),
     N("He gives your deck back with both hands, squared to the last card."),
     WRITE(3),
     ...ADVANCE(3),
@@ -469,40 +475,46 @@ scene("q_eberhart_m3", {
   ]
 });
 
-// ═══════════════ IV · SECOND ═══════════════
+// ═══════════════ IV · SECOND (kein Duell, O-194) ═══════════════
+// Er spielt seine Eröffnungen allein mit beiden Actions auf der leeren Matte; Rowan sieht zu. Hier liegt „Watch his hands“: wer auf seine
+// Hände sieht, erkennt, dass die zweite Action immer auf Toras geht (q_eberhart_watched → genaue Kritik nach dem Kampf).
+const WATCH_NEW = AND(F("q_eberhart_watch"), NF("q_eberhart_watched"));
 scene("q_eberhart_m4", {
   background: "gym",
   steps: [
     { show: "eberhart" },
     N("Eberhart is doing slow press-ups on his knuckles beside the mat when you come in. He counts them under his breath in German and stops on an even number."),
-    EB("\"Vance.\" He gets up. \"Ten minutes.\""),
+    EB((s) => "\"" + VN(s) + ".\" He gets up. \"Ten minutes.\""),
     ...RESTED,
     N("You shuffle. He doesn't correct you at all today, which is somehow worse."),
     { time: 10 },
-    EB("\"Today I begin, with the extra Action. You answer, and you still finish by your eighth turn.\""),
-    EB("\"In earnest one does not always begin. Learn to finish from behind.\""),
+    EB("\"Today there is no bout. Today I play, and you watch.\""),
+    EB("\"My openings. Five turns, with both Actions, the way you have met them. Nobody across the mat. You will see the weight from the side, when it is not falling on you.\""),
+    N("He lays out Iron Parade on his side of the mat and leaves yours empty: three Heroes in a row, his hand fanned face up so you can read every card in it."),
     { choice: [
-      OPT("Watch his hands this time, not only the board.", [N("You decide to watch him this time, not only the cards. Whatever he does with that extra Action, you want to see it."), { flag: "q_eberhart_watch" }],
+      OPT("Watch his hands, not the cards.", [N("You don't look at the cards. You look at his hands, and wait to see where they go."), { flag: "q_eberhart_watch" }],
         { when: NF("q_eberhart_watched") }),
-      OPT("\"So nothing new, just harder.\"", [EB("\"That is what new means, in a regimen.\"")]),
-      OPT("Nod.", [N("You nod. He nods back, once, to exactly the same depth.")])
+      OPT("Watch his hands again.", [N("You know what you saw on the mat before. You watch his hands to see if it holds."), { flag: "q_eberhart_watch" }],
+        { when: F("q_eberhart_watched") }),
+      OPT("Watch the board.", [N("You watch the board: what goes down, in what order, and what it is waiting for.")]),
+      OPT("\"Talk me through it?\"", [EB("\"No. If I talk, you listen. Today I want you to look.\"")])
     ] },
-    DUEL(4),
-    RESULT(4, "q_eberhart_m4"),
-    AT_LEAST(5, 50),
-    N("You watched his hands. Every turn the same: his first Action goes where the board needs it. The second goes to Toras, as if it were a rule.", { when: AND(F("q_eberhart_watch"), NF("q_eberhart_watched")) }),
-    { when: AND(F("q_eberhart_watch"), NF("q_eberhart_watched")), think: "Every second Action on Toras. Every single turn." },
-    IF(AND(F("q_eberhart_watch"), NF("q_eberhart_watched")), LEARN("eberhart_x_second_action")),
+    N("He plays it out turn by turn against nobody: draw, the first Action, a pause no longer than a breath, the second. Weapons go onto Heroes. Attacks go into the empty air where yours would stand. He says nothing at all."),
+    N("Every turn the same: his first Action goes where the board needs it. The second goes to Toras, as if it were a rule.", { when: WATCH_NEW }),
+    { when: WATCH_NEW, think: "Every second Action on Toras. Every single turn." },
+    IF(WATCH_NEW, LEARN("eberhart_x_second_action")),
+    N("It holds. Five turns, and every second Action goes to Toras.", { when: AND(F("q_eberhart_watch"), F("q_eberhart_watched")) }),
+    N("By the fifth turn Toras, Master of all Weapons, is carrying most of the board, and the other two Heroes are standing beside him with almost nothing.", { when: NF("q_eberhart_watch") }),
     IF(F("q_eberhart_watch"), { flag: "q_eberhart_watched" }),
-    EB("\"In time, answering. That is harder than beginning. Most people do not know that until they have done it.\"", { when: IS(4, "won", "met") }),
-    EB("\"Late.\" No change in his voice. \"Answering costs a turn. You will learn to borrow it back.\"", { when: IS(4, "late") }),
-    EB("\"Fell. I began, and you spent your first turns looking at what I did.\" He taps the edge of the mat. \"Look at what you will do.\"", { when: IS(4, "lost") }),
+    AT_LEAST(5, 50),
+    EB("\"That is what you have been standing under. Now you have seen it from the side.\""),
+    N("He gathers his cards and squares them, and only then takes out your sheet."),
     WRITE(4),
     ...ADVANCE(4),
     AT_LEAST(6, 0),
     N("At six he hands the key over and stands for a moment in the open door, breathing in the morning as if it were on the regimen too."),
     NEXT_LINE(4),
-    EB("\"And faster.\""),
+    EB("\"Bring your deck. And be faster.\""),
     { exit: "eberhart" },
     ...OUTSIDE
   ]
@@ -589,7 +601,7 @@ scene("q_eberhart_bout", {
   steps: [
     { show: "eberhart" },
     N("All the lights are on. The mat is gone; in its place stand a table and two chairs, squared to each other like seconds at a duel. Eberhart wears the red jacket buttoned to the neck, and the gold medal on his shirt."),
-    EB("\"Vance. No weights today. In earnest, one has only what one has.\""),
+    EB((s) => "\"" + VN(s) + ". No weights today. In earnest, one has only what one has.\""),
     ...RESTED,
     N("He stands behind his chair and bows. Not the short nod you know: a real bow, from the waist, held for a breath."),
     { choice: [
@@ -653,6 +665,15 @@ scene("q_eberhart_bout", {
     SET("q_eberhart_fday", (s) => s.day),
     { run: (s) => { const v = s.vars; v.q_eberhart_last = s.day; v.q_eberhart_k = 7; s.flags.q_eberhart_miss_told = true; }, _h: ["set", "q_eberhart_k"] },
     ...ONCE_AFF(7, 1, "Came at five"),
+    // O-195: ist Rowan jetzt Friend, wechselt er hier zu „Rowan“, einmal und mit Absicht (sonst im ersten Gespräch danach, q_eberhart_name)
+    { when: NAME_DUE, jump: "name" },
+    { jump: "named" },
+    { label: "name" },
+    N("You have the sheet in your hand before he lets go of it. He looks at the name typed across the top, and then at you."),
+    EB("\"Rowan.\" A pause long enough to show that it was chosen. \"I have decided that it is shorter.\""),
+    N("Then he goes on as if he had always said it."),
+    { flag: "eberhart_calls_rowan" },
+    { label: "named" },
     QUEST.finish(ID),
     AT_LEAST(6, 0),
     N("At six the Battle Team find the table still standing. Eberhart carries it back to the wall himself, gives them the key, and goes down to the sea."),
@@ -725,6 +746,7 @@ OPTS.eberhart = [
       EB((s) => "\"" + WHEN(s, NEXT(s)) + ". Morning " + WORDS(MN(s)) + ": " + TITLE[MN(s)].toLowerCase() + ".\""),
       EB("\"Until then the sheet says rest. Rest is not a missed morning.\"", { when: (s) => NEXT(s) > s.day + 1 }),
       EB("\"Bring your deck. You will not play it.\"", { when: (s) => MN(s) === 3 }),
+      EB("\"You will not need a deck. You will watch.\"", { when: (s) => MN(s) === 4 }),
       EB("\"Wear something with buttons.\"", { when: (s) => MN(s) === 7 }),
       { talk: true, time: 1 }] },
   // nach einem verpassten Morgen (erkennt und verbucht ihn selbst, wenn es noch niemand getan hat)
@@ -753,6 +775,26 @@ OPTS.eberhart = [
       { flag: "q_eberhart_after_told" }, { talk: true, time: 1 }] }
 ];
 STORY.talkExtra.push((id) => OPTS[id] || null);
+
+// ═══════════════ „Rowan“ (O-195): der Wechsel im ersten Gespräch nach Erreichen von Friend ═══════════════
+// Nur, wenn er nicht schon am Ende des Kampfes kam: nie, solange die Quest läuft (der Moment gehört dann ans Ende des Kampfes).
+// Spielt als Stimmungs-Weiche (99-talk-route.js) statt seiner Stufen-Szene; das Menü danach bleibt.
+scene("q_eberhart_name", {
+  steps: [
+    { show: "eberhart" },
+    N("Eberhart looks up when you come over, and for a moment he says nothing at all, as if he were checking a line on a sheet before he reads it out."),
+    EB("\"Rowan.\" A pause long enough to show that it was chosen. \"I have decided that it is shorter.\""),
+    { choice: [
+      OPT("Nod, as if nothing had happened.", [N("You nod. He nods back, to exactly the same depth, and the matter is closed.")]),
+      OPT("\"Took you long enough.\"", [EB("\"It took as long as it took. I do not decide things twice.\"")]),
+      OPT("\"Then I'll keep calling you Eberhart.\"", [EB("\"Good. That is short enough as it is.\"")])
+    ] },
+    { flag: "eberhart_calls_rowan" },
+    { talk: true, time: 1 }
+  ]
+});
+STORY.talkMood = STORY.talkMood || [];
+STORY.talkMood.push({ id: ID, when: (s) => NAME_DUE(s) && !RUN(s) && !!(s.flags || {}).met_eberhart && UP(ID)(s), scene: "q_eberhart_name" });
 
 // ═══════════════ Kalender (der nächste Morgen) ═══════════════
 (window.ppDatesExtra = window.ppDatesExtra || []).push({

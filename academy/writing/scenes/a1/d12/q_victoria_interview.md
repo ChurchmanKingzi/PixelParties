@@ -31,7 +31,7 @@ Still, ein kleines Licht, Bex ausnahmsweise wortlos.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~289 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_interview` — 71-q-victoria.js:776 · ~289 Wörter
+- `q_victoria_interview` — 71-q-victoria.js:778 · ~289 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_victoria_interview` → `q_victoria_interview` 18:50–19:30

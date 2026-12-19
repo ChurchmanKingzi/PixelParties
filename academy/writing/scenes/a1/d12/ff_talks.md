@@ -57,7 +57,7 @@ Episodisch, je Figur ein kurzes, eigenes Klangbild; warm und lustig, mit kleinen
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `ff_arrived` ← (Motor/Hülle oder nie gesetzt)
 - `ff_lectured` ← `ff_lecture` (Tag 12, „Freya eine Predigt halten“)
-- weiß `freya_7` („She has one rule she has never broken, and will tell you what it is i…“) ← Freetime freya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day >= 13 && s.day <…]
+- weiß `freya_7` („She has one rule she has never broken, and will tell you what it is i…“) ← Freetime freya [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn ni…]
 - `sf_lesson_glad` ← `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
 
 **Entscheidungen des Spielers:**

@@ -794,7 +794,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 04:30 [The Regimen II – Halb fünf](scenes/a1/d10/q_eberhart_dawn.md) `side` `skippable` — An jedem Plan-Morgen klingelt Rowans eigener Wecker um halb fünf („the sheet says half past four“). Im dunklen Bungalow 7 die Wahl: aufstehen und im Dunkeln über den Campus zur Halle gehen, oder ausschalten – „Just for a minute.“ Wer ausschaltet, wacht um sieben auf, und der Morgen ist verpasst.
 **Morgengrauen / Gymnasium**
 
-- 05:00 [The Regimen III – Sechs Morgen mit Gewichten](scenes/a1/d10/q_eberhart_mornings.md) `side` `skippable` — Um Punkt fünf schließt Eberhart die Halle auf (Schlüssel an einer Schnur), macht eine Lichtreihe an, legt die Matte rechtwinklig zu den Dielen. Zehn Minuten Mischen unter seinen Augen, dann ein Trainings-Duell, in dem er in jeder Action Phase eine Zusatz-Action hat. Jeden Morgen ein anderes Ziel mit eigener Begründung; danach schreibt er ein Wort mit Bleistift auf das Blatt. Um sechs kommt das Battle Team, er gibt den Schlüssel ab, verbeugt sich vor der leeren Matte und geht zur See.
+- 05:00 [The Regimen III – Sechs Morgen (fünf mit Gewichten)](scenes/a1/d10/q_eberhart_mornings.md) `side` `skippable` — Um Punkt fünf schließt Eberhart die Halle auf (Schlüssel an einer Schnur), macht eine Lichtreihe an, legt die Matte rechtwinklig zu den Dielen. Zehn Minuten Mischen unter seinen Augen, dann ein Trainings-Duell, in dem er in jeder Action Phase eine Zusatz-Action hat; am vierten Morgen kein Duell, sondern er spielt seine Eröffnungen allein vor und Rowan sieht zu. Jeden Morgen ein anderes Ziel mit eigener Begründung; danach schreibt er ein Wort mit Bleistift auf das Blatt. Um sechs kommt das Battle Team, er gibt den Schlüssel ab, verbeugt sich vor der leeren Matte und geht zur See.
 ### Tag 10–26 (frei im Zeitraum)
 
 **Morgen**
@@ -1129,7 +1129,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Morgen**
 
-- 05:30 [Forty Seconds III – Trainingsmorgen](scenes/a1/d15/q_sunny_train.md) `side` `skippable` — Bis zu sechs Morgen (Mo/Di/Do/Fr zwischen Bootsstunde und Rennen) um halb sechs am Bootshaus-Slip: Sunny schwimmt Längen (Slip-Boje zu den Moorings und zurück), Rowan rudert auf ihrer rechten Seite und stoppt die Zeit. Jeden Morgen sieht er etwas und entscheidet, was er sagt.
+- 05:30 [Forty Seconds III – Trainingsmorgen](scenes/a1/d15/q_sunny_train.md) `side` `skippable` — Eine Woche: fünf Morgen (Mo–Fr zwischen Bootsstunde und Rennen; O-150) um halb sechs am Bootshaus-Slip: Sunny schwimmt Längen (Slip-Boje zu den Moorings und zurück), Rowan rudert auf ihrer rechten Seite und stoppt die Zeit. Jeden Morgen sieht er etwas und entscheidet, was er sagt.
 ### Tag 15–26 (frei im Zeitraum)
 
 **Arc 1 Nebenszenen**
@@ -1281,6 +1281,11 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Aushang (Ratsbüro oder Mamas Küche); Gespräch; Bungalow 7 abends**
 
 - nach dem dritten Termin [The Thing That Can't Be Scheduled III – Der Fehler im Plan](scenes/a1/d19/q_teobalt_error.md) `side` `skippable` — Am Morgen nach dem dritten Termin hängt die neue Woche. Teobalt bittet einmal, sie anzusehen („Especially if anything's wrong.“). Im Aushang steht Freddie (CAMARA) am Mittwoch um 16:30 an der Bucht (Bahnseile, gold) und im Campus Store (Kisten, orange). Rowan vergleicht zwei Zeilen auf der Pixel-Tafel und findet es. Wahl: es ihm sagen, still tauschen (Rowans Name auf die Kisten) oder laufen lassen. Gesagt: Er findet erst einen formalen Grund (Freddie habe die Zeit falsch eingetragen), „Noted.“, geht; eine Stunde später an Rowans Tür die Entschuldigung in drei Teilen, der dritte leer: „Three is the part I can't number, which is that I'm sorry.“ Dann: „You found an error in my rota. Nobody finds errors in my rota. They just don't turn up.“ Getauscht: Er merkt es am Bleistiftstrich und fragt, warum Rowan nichts gesagt hat. Gelaufen: Die Kisten standen bis sechs unquittiert vor dem Laden; er schreibt es rot (Rot ist für seine eigenen Fehler).
+### Tag 20–80 (frei im Zeitraum)
+
+**Morgen**
+
+- 05:30 [Forty Seconds IV – Die Bay Crossing](scenes/a1/d20/q_sunny_race.md) `side` `skippable` — Samstag früh: Noor mit der Startliste am Slip, Baylee mit dem Handtuch, Saoirse barfuß auf dem Dachfirst. Rowan rudert Sunny zum Lighthouse Rock; sie schwimmt zur roten Boje vor dem Bootshaus-Slip. Rowan steuert drei Abschnitte mit dem Arm; bei zwei Dritteln fragt sie „Time?“.
 ### Tag 20
 
 - 10:00 [Auslosung und Wooden Spoon](scenes/a1/d20/cup_draw.md) `main` `optional` — Top 8: Auslosung in der Arena mit Hana; Gani führt über die Bühne, Georgie zählt Schritte. Wer draußen ist, spielt auf den Terraces in Nathans Wooden-Spoon-Klammer ein lockeres Duell.
@@ -1518,7 +1523,7 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 
 **Abend / Library, Lesesaal**
 
-- 19:00 [The File III – Der Lesesaal](scenes/a2/d29/q_gideon_draft.md) `side` `skippable` — Rowan fragt Leute, was sie einem Fremden über ihn erzählen würden; jede Antwort wird eine Karteikarte. Abends sitzt Gideon im Lesesaal der Library unter der grünen Lampe. Rowan legt die Karten unter die sechs Überschriften (Pixel-Oberfläche, Maus; die Textzeile unter der Leinwand hat feste Höhe, damit das Fenster beim Anheben einer Karte nicht springt), Gideon liest und nennt genau einen Einwand. Ist der Entwurf sauber, schreibt er die sechs Zeilen in beide Notizbücher: „True. Every line. And nothing in it.“
+- 18:00 [The File III – Der Lesesaal](scenes/a2/d29/q_gideon_draft.md) `side` `skippable` — Rowan fragt Leute, was sie einem Fremden über ihn erzählen würden; jede Antwort wird eine Karteikarte. Abends sitzt Gideon im Lesesaal der Library unter der grünen Lampe. Rowan legt die Karten unter die sechs Überschriften (Pixel-Oberfläche, Maus; die Textzeile unter der Leinwand hat feste Höhe, damit das Fenster beim Anheben einer Karte nicht springt), Gideon liest und nennt genau einen Einwand. Ist der Entwurf sauber, schreibt er die sechs Zeilen in beide Notizbücher: „True. Every line. And nothing in it.“
 ### Tag 29–65 (frei im Zeitraum)
 
 **Nacht / Broadcast Studio**
@@ -1584,11 +1589,6 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 **Freitagabend / wo Rowan ist, dann Mamas Küche**
 
 - 20:15 [The Thing That Can't Be Scheduled X – Setz dich. Iss.](scenes/a2/d33/q_teobalt_return.md) `side` `skippable` — Freitagabend kommt Teobalt mit dem Abendboot, die Tasche noch auf der Schulter, grau im Gesicht, und will sofort den Ordner. Rowan sagt ihm, er soll sich setzen und essen; er hört, dass es ernst gemeint ist. Mamas Küche, zwei Schüsseln. Dann der Ordner: die Haken, und hinten auf der Seite „things I could not fix“ in Rowans Schrift, was liegen blieb, darunter das Rohr. Ging etwas schief, findet er erst den formalen Grund, warum es nicht Rowans Schuld war („The list was over-full. By design.“), und merkt, dass das seine eigene Ausrede ist: „It counts. You wrote it down.“ Die Mutter: „She's stable. It's managed.“, und auf Nachfrage mehr. Dann reißt er den unteren Streifen der Woche ab und schreibt in teal: VANCE: OFF DUTY, PERMANENTLY. „You're still on call. That's a different color.“
-### Tag 34–80 (frei im Zeitraum)
-
-**Morgen**
-
-- 05:30 [Forty Seconds IV – Die Bay Crossing](scenes/a2/d34/q_sunny_race.md) `side` `skippable` — Samstag früh: Noor mit der Startliste am Slip, Baylee mit dem Handtuch, Saoirse barfuß auf dem Dachfirst. Rowan rudert Sunny zum Lighthouse Rock; sie schwimmt zur roten Boje vor dem Bootshaus-Slip. Rowan steuert drei Abschnitte mit dem Arm; bei zwei Dritteln fragt sie „Time?“.
 ### Tag 34–62 (frei im Zeitraum)
 
 **Morgen / Hafen, Postschalter**
@@ -1648,7 +1648,7 @@ _Stimmung:_ The door opens. The school keeps smiling while a handful of people p
 
 **Samstag / Holm Photographic**
 
-- 16:30 [A Face from Life III – Holm Photographic](scenes/a3/d83/q_viktor_photo.md) `side` `skippable` — Wenn die Frist drückt, schlägt Rowan vor, Greta Holm ein Foto machen zu lassen. Vor Tag 83 lehnt Viktor ab („Felix said from life.“ … „There's time.“), danach sagt er zu. Samstag halb fünf bei Holm Photographic: vier Aufnahmen am Fenster, kein Blitz, „Two days. Not one. Film does not hurry.“ Danach keine Sitzungen mehr; Viktor zeichnet vom Papier.
+- 16:30 [A Face from Life III – Holm Photographic](scenes/a3/d83/q_viktor_photo.md) `side` `skippable` — Wenn die Frist drückt, schlägt Rowan vor, Greta Holm ein Foto machen zu lassen. Vor Tag 83 lehnt Viktor ab („Felix said from life.“ … „There's time.“), danach sagt er zu. Samstag halb fünf vor Holm Photographic: Greta steht mit der Kamera auf der Stufe, Rowan lehnt mit dem Rücken am Schaufenster, vier Aufnahmen, kein Blitz, „Two days. Not one. Film does not hurry.“ Danach keine Sitzungen mehr; Viktor zeichnet vom Papier.
 ### Tag 86–210 (frei im Zeitraum)
 
 **frei**

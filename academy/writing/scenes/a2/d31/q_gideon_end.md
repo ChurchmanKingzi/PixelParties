@@ -7,7 +7,7 @@ block: Sonntagabend / Spectral-Terrasse
 strand: side
 duty: skippable
 thread: quest-gideon
-covers: [q_gideon_end, q_gideon_after, q_gideon_phone]
+covers: [q_gideon_end, q_gideon_after, q_gideon_phone, q_gideon_sunday]
 status: neu
 ---
 
@@ -22,6 +22,7 @@ Sonntagabend nach dem Anruf (ab Tag 61: nach der Übergabe im sechsten Stock; So
 - Ereignis an der Fälligkeit 19:20–22:45 auf der Terrasse (und Klick auf Gideon). Später (Option „How did Sunday go?“, `q_gideon_after`) dieselben Fassungen ohne Terrasse; fragt Rowan sieben Tage nicht, endet die Quest still als geschafft (Flag `q_gideon_owed`), Handschuh und Händedruck warten auf die Frage.
 - Unsauber nennt Gideon bis zu zwei Folgen: Hebel (Miete der Tante, Geld nach Hause, ein Paket mit Telefon, „a man who helps with nerves“, ein Sponsor, die Nummer für die Sonntagsanrufe), bloßgestellte Figur, leere Überschrift, Ungeprüftes, Polsterung.
 - Händedruck: Zuneigung +3 (sauber) oder +1, Fakten `gideon_x_sweats`, `gideon_x_q_glove`, er weiß `rowan_x_q_shook_hand`. Gegenstand „Gideon's Left Glove“ (curio). `QUEST.finish`: Skill „Adjourned“.
+- Stilles Ende mit seiner eigenen Akte (O-234, Spielgestalter „wie empfohlen“): Stufe 1 verfallen oder zu spät (er schickt sie am nächsten Sonntag) oder Stufe 2 ohne Entwurf und Rowan am Sonntag nicht da. Am ersten Morgen in Bungalow 7 nach jenem Sonntag (07:00–08:40, Var `q_gideon_sun`, höchstens zehn Tage, nicht an Sperrtagen) richtet Nathan aus, was Gideon ihm an den Terraces aufgetragen hat: „Mr. Whisper, would you tell Mr. Vance it went out on Sunday.“ — „He'll know, or he won't. Either way, it's gone.“; ist Nathan ausgehöhlt, sagt es Baylee auf der Veranda („Said to tell you it went out Sunday. … Didn't say what.“). Rowans Gedanke je nachdem, ob er das Geständnis gehört hat (`q_gideon_admit`). Flag `q_gideon_sunday_said`, Notiz zu Gideon; entfällt, wenn Rowan vorher „How did Sunday go?“ gefragt hat.
 - Kalt (Leona genannt): Handschuh wortlos, kein Händedruck, Zuneigung −2, `QUEST.finish` (Skill kommt trotzdem). Ohne jeden Entwurf: „I sent what I had. It was all true.“ −2, `QUEST.fail`, Flag `q_gideon_lapsed` (kein Handschuh, kein Skill).
 
 ## Ton
@@ -33,10 +34,11 @@ Still, trocken, beinahe zärtlich ohne ein weiches Wort. Die nasse Hand ist das 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~1019 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_gideon_end` — 71-q-gideon.js:495 · ~525 Wörter
-- `q_gideon_after` — 71-q-gideon.js:496 · ~357 Wörter
-- `q_gideon_phone` — 71-q-gideon.js:504 · ~137 Wörter
+**Code-Szenen** (4, zusammen ~1242 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_gideon_end` — 71-q-gideon.js:496 · ~525 Wörter
+- `q_gideon_after` — 71-q-gideon.js:497 · ~357 Wörter
+- `q_gideon_phone` — 71-q-gideon.js:505 · ~137 Wörter
+- `q_gideon_sunday` — 71-q-gideon.js:577 · ~223 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_gideon_end` → `q_gideon_end` 19:20–22:45
@@ -62,6 +64,7 @@ Still, trocken, beinahe zärtlich ohne ein weiches Wort. Die nasse Hand ist das 
 - aufgerufen von `talkw_eve_gideon_town` in Freetime eve
 - aufgerufen von `talkw_eve_gideon_beach` in Freetime eve
 - aufgerufen von `talkw_eve_gideon_week2` in Freetime eve
+- Ereignis `ev_q_gideon_sunday` → `q_gideon_sunday` 07:00–08:40
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - nichts
@@ -107,12 +110,16 @@ Still, trocken, beinahe zärtlich ohne ein weiches Wort. Die nasse Hand ist das 
 - Notiz gideon: „Sent his own file on Sunday, because you never brought him a draft. "It was all true."“ — wenn GF.count(s) === 0 (`q_gideon_after`)
 - +q_gideon_ended — wenn GF.count(s) === 0 (`q_gideon_after`)
 - +q_gideon_lapsed — wenn GF.count(s) === 0 (`q_gideon_after`)
+- +q_gideon_sunday_said (`q_gideon_sunday`)
+- Notiz gideon: „Sent word through Nathan that "it went out on Sunday." He didn't say what, and Nathan did…“ — wenn nicht !f(s) (`q_gideon_sunday`)
+- Notiz gideon: „Sent word through Baylee that "it went out Sunday." He didn't say what.“ — wenn !f(s) (`q_gideon_sunday`)
 
-**Figuren (Anzahl Redezeilen):** gideon (17)
+**Figuren (Anzahl Redezeilen):** gideon (17), baylee (3), nathan (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_gideon_ended` → Logik in 71-q-gideon.js
 - `q_gideon_noticed` → Logik in 71-q-gideon.js
 - `q_gideon_cold` → Logik in 71-q-gideon.js
 - `q_gideon_lapsed` → Logik in 71-q-gideon.js
+- `q_gideon_sunday_said` → Logik in 71-q-gideon.js
 <!-- GEN:END -->

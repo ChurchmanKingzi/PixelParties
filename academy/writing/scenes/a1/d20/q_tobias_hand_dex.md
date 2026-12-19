@@ -32,9 +32,9 @@ Erwachsene, die verstehen, ohne zu fragen.
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~376 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_hand_dex` — 71-q-tobias.js:778 · ~144 Wörter
-- `q_tobias_hand_mika` — 71-q-tobias.js:791 · ~117 Wörter
-- `q_tobias_hand_dot` — 71-q-tobias.js:803 · ~115 Wörter
+- `q_tobias_hand_dex` — 71-q-tobias.js:779 · ~144 Wörter
+- `q_tobias_hand_mika` — 71-q-tobias.js:792 · ~117 Wörter
+- `q_tobias_hand_dot` — 71-q-tobias.js:804 · ~115 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_dex_post_placement` in Freetime dex

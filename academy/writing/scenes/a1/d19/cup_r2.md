@@ -28,8 +28,8 @@ Mittagstrubel, Gerüchte, Tabellenrechnen.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1876 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_r2` — 55h-freshman-cup.js:537 · ~1876 Wörter
+**Code-Szenen** (1, zusammen ~1885 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `cup_r2` — 55h-freshman-cup.js:538 · ~1885 Wörter
 
 **Auslöser:**
 - Ereignis `cup_r2` → `cup_r2`, Tag 19 11:00–14:00
@@ -111,7 +111,7 @@ Mittagstrubel, Gerüchte, Tabellenrechnen.
 - Affection magnus +1 (A proper Cup game) — wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === …
 - … und 15 weitere
 
-**Figuren (Anzahl Redezeilen):** gideon (4), nathan (4), ashton (3), eberhart (3), hedda (3), leona (3), magnus (3), mikoto (3), noor (3), sammy (3), tobias (3), trixie (3), baylee (1), ed (1), georgie (1), pippa (1), rana (1)
+**Figuren (Anzahl Redezeilen):** eberhart (4), gideon (4), nathan (4), ashton (3), hedda (3), leona (3), magnus (3), mikoto (3), noor (3), sammy (3), tobias (3), trixie (3), baylee (1), ed (1), georgie (1), pippa (1), rana (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

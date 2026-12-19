@@ -48,7 +48,8 @@
 //   AFTER()                    Schritt: Morgen danach (Folgen auf der Karte: abgerissener Laden, umgestürzte Körbe, zwei Hühner
 //                              fehlen drei Tage, Ast liegt bis zum Mittag, Pferch ab morgen geflickt)
 //   night(s) · done(s, k) · fell(s, k) · hay(s) · lyta(s) · missing(s) (fehlende Hühner) · result(s) (letztes Treiben:
-//                              { won, ditch, out, moves, late, gate })
+//                              { won, ditch, out, moves, late, gate }) · since(s) (Tage seit dem Morgen danach, -1 davor; Begrüßungen
+//                              von Ansel und Edda in den fünf Tagen danach, 96-food.js/96-outer.js, OPEN O-174)
 //   play(CUT, s, { gate })     im fx-Schritt: das Treiben; Promise mit dem Ergebnis (auch in result). Steuerung: Pfeiltasten/WASD,
 //                              die Pfeile im Kasten unten oder Tippen/Klicken auf die Karte (ein Feld in Richtung des Tippens)
 //   setGate(s, id)             Schritt-Hilfe: Gatter vormerken (vars.hd.gate)
@@ -113,7 +114,7 @@ STORY.herd = {
   LYTA: (w) => STEP((s, v) => { v.lyta = w; }, ["lyta", w]),
   AFTER: () => STEP((s, v) => { v.after = s.day; v.lost = !(v.done || {}).hens; v.torn = !(v.done || {}).shutters; v.over = !(v.done || {}).hives; v.branchDay = (v.fell || {}).branch ? s.day : 0; v.night = 0; }, ["after"]),
   setGate: (id) => STEP((s, v) => { v.gate = id; }, ["gate", id]),
-  night: isNight, done, fell, lyta, missing,
+  night: isNight, done, fell, lyta, missing, since: after,
   hay: (s) => { const v = peek(s); return v.hay || 0; },
   result: (s) => peek(s).res || null,
   torn: (s) => { const v = peek(s); return !!v.torn && after(s) >= 0 && after(s) < 5; },

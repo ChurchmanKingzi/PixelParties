@@ -114,7 +114,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | bonfire | 5–6 | `Grund` | 14 | 5 | 0 | **0** | 6 Fakten |
 | town | 6–7 | `Grund` | 17 | 3 | 0 | **0** | 4 Fakten |
 | beach | 7 | `Grund` | 13 | 4 | 0 | **0** | 2 Fakten |
-| week2 | ab 8 | `Grund` | 17 | 5 | 1 | **0** | 4 Fakten |
+| week2 | ab 8 | `Grund` | 20 | 5 | 1 | **0** | 4 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 0 | 0 | 0 | **0** | — |
 | ambient | — | `Grund` | 4 | 0 | 0 | **0** | 2 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -122,7 +122,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:2909` (12 Zeilen):
+`93-talk-g1.js:2911` (12 Zeilen):
 
 - [(s) => !!(STORY.quest && STORY.quest.done(s, "inya"))] \"Quick thing. The rota behind Mama's. Somebody swapped Wednesday and Thursday in pencil and didn't initial it.\" A small sideways look. \"I've initialed it fo…
 - [UPK()] \"Quick thing — … .\" Eyes down. \"I'm only telling you because telling's free.\"

@@ -21,6 +21,8 @@ Am Postfenster des Campus Store steht Livvie mit einem offenen Brief und geht ni
 - Fakten: `livvie_6` (Kilnworth, Mom Carol, Danny), `livvie_2` (ein Jahr Stipendium), `livvie_x_q_letter`; Livvie weiß `rowan_x_q_livvie_letter`.
 - Das Blatt ist Livvies Papier in der Welt, kein Questlog: links HOME (was schon Bucks ist, Gideon, die Namen am Schalter, die Dose, was heute fehlen würde), rechts NEXT YEAR (März, jetzt, „IF TODAY“ rot durchgestrichen), unten jeder Name als Kästchen. Zeiger zeigt den Eintrag im Wortlaut, Klick hält ihn fest.
 - Livvie nimmt Geld sofort an („Yes. Thank you.“), schreibt Geschenke in die Spalte der Freundlichkeiten, nie als Schuld.
+- Gideons Tausch (O-251): Nimmt Livvie ihn an, dann nur für den Rest („For what won't fit under the names. Names first.“ bzw. nach Rowans Warnung „But the names go first, every one of them. He gets what's left.“); die Rechnung (`STORY.columns.plan`) schickt zuerst alles über die Namen, die Fährcrew tauscht auch bei offenem Gideon.
+- Während der zehn Tage (Stufe 1) steckt Livvie Rowan keine kleinen Geschenke zu (O-249: Sperre `STORY.smallGift.pause` in 49c-small-gifts.js), und „How's next year coming?“ (talk_livvie_week2) antwortet in einer Quest-Fassung: vor der Fähre „Next year's lending to this year till the boat goes. Ask me after the boat.“, danach „Lighter than it was.“ bzw. „Not touched.“
 
 ## Ton
 Livvie knapp und flach wie eine abgelesene Zahl, „Ta“, „I'd not“, „Mom“. Cati leise, sachlich, ohne Mitleid in der Stimme. Rowan denkt nur eine Zeile.
@@ -32,8 +34,8 @@ Livvie knapp und flach wie eine abgelesene Zahl, „Ta“, „I'd not“, „Mom
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~616 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_livvie_start` — 71-q-livvie.js:182 · ~534 Wörter
-- `q_livvie_sheet` — 71-q-livvie.js:227 · ~82 Wörter
+- `q_livvie_start` — 71-q-livvie.js:185 · ~534 Wörter
+- `q_livvie_sheet` — 71-q-livvie.js:230 · ~82 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_livvie_start` → `q_livvie_start` 09:30–17:00
@@ -64,7 +66,7 @@ Livvie knapp und flach wie eine abgelesene Zahl, „Ta“, „I'd not“, „Mom
 - … und 11 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- weiß `livvie_2` („She is here on a one-year scholarship and has to find next year's tui…“) ← `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_li…]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht isle_livvie_done › Option „"What'll you do with the twenty…]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [Option „"Why pencil?"“]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] › Option „"What's it all for?"“]
+- weiß `livvie_2` („She is here on a one-year scholarship and has to find next year's tui…“) ← `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_li…]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht isle_livvie_done › Option „"What'll you do with the twenty…]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [Option „"Why pencil?"“]; Freetime livvie [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn ni…]
 
 **Entscheidungen des Spielers:**
 - `q_livvie_start` Auswahl
