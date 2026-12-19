@@ -25901,5 +25901,23 @@
     "spellSchool2": "",
     "startingAbility1": "",
     "startingAbility2": ""
+  },
+  {
+    "name": "Abandoned Baby Batling",
+    "cardType": "Creature",
+    "subtype": "Reaction",
+    "level": 1,
+    "hp": 10,
+    "atk": null,
+    "cost": null,
+    "effect": "Immediately summon this Creature when a Hero you control that can summon it takes damage during your opponent's turn by increasing that damage by 40. This Creature must be summoned by the damaged Hero.",
+    "archetype": "",
+    "setID": "PP MSTR",
+    "banned": "",
+    "skilltestLegal": false,
+    "spellSchool1": "Summoning Magic",
+    "spellSchool2": "",
+    "startingAbility1": "",
+    "startingAbility2": ""
   }
 ]

@@ -3173,6 +3173,10 @@
 "name": "Erbstück-Pfingstrose",
 "effect": "Bis zu 2-mal pro Zug legst du, wenn ein Spieler durch einen Effekt Gold erhält, während diese Karte an einen Helden angelegt ist, 1 Blütenmarker auf diese Karte. Liegen jemals 4 oder mehr Blütenmarker auf dieser Karte, müssen beide Spieler so lange abwerfen, bis sie noch 4 Karten auf der Hand haben, und erhalten dann Gold in Höhe des 4-Fachen der Anzahl der abgeworfenen Karten; danach wird diese Karte auf den Ablagestapel gelegt. Bis zu zweimal pro Zug zieht ein Spieler, wenn er durch einen Effekt Gold erhält, anschließend so viele Karten, wie Blütenmarker auf dieser Karte liegen."
 },
+"Abandoned Baby Batling": {
+"name": "Ausgesetztes Baby-Batling",
+"effect": "Beschwöre diese Kreatur sofort, wenn ein Held, den du kontrollierst und der sie beschwören kann, während des Zuges deines Gegners Schaden nimmt, indem du diesen Schaden um 40 erhöhst. Diese Kreatur muss vom geschädigten Helden beschworen werden."
+},
 "Divine Gift of Time": {
 "name": "Göttliche Gabe der Zeit",
 "effect": "Du kannst nur 1 \"Göttliche Gabe\"-Karte pro Spiel aktivieren.\nSpiele diese Karte sofort, wenn 1 oder mehr Karten von irgendwo auf deinen Ablagestapel gelegt werden. Füge diese Karten stattdessen deiner Hand hinzu."
@@ -5966,8 +5970,9 @@
 "Bomb Berserker Bartas": "m",
 "Bomb Mite": "w",
 "Bomblebee": "w",
-"Heirloom Flower Rose": "f",
-"Heirloom Flower Peony": "f",
+"Heirloom Flower Rose": "w",
+"Heirloom Flower Peony": "w",
+"Abandoned Baby Batling": "n",
 "Bonded Companion Humby": "m",
 "Bonded Companion Mellvy": "m",
 "Bonded Companion Orphy": "m",
