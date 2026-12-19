@@ -12,7 +12,8 @@ türkise Augen (4|12), (6|12), Ohren nach unten (x 2–3 und 7–8 bis Zeile 15)
 
 Ablauf (48 Frames à 80 ms = 3,8 s; Frame 0 = Original):
 * Pendeln: es schwingt langsam an seinen Füßen hin und her (Scherung: oben 0, unten bis 1 px).
-* Schluchzen: zweimal je Loop zieht es die Flügel an (äußere Flügelspalten fehlen) und der Körper streckt sich 1 px nach unten.
+* Schluchzen: zweimal je Loop zieht es die Flügel an (die Flügel rücken samt ihrer dunklen
+  Kontur 1 px nach innen — die Kontur bleibt immer geschlossen) und der Körper streckt sich 1 px nach unten.
 * Tränen (hell türkis, die Augenfarbe): je Auge zweimal je Loop rinnt ein Tropfen übers Gesicht nach unten (2 px lang, 1 px je
   2 Frames), löst sich unter dem Kopf und fällt beschleunigt.
 * Blut (dunkelrot, die Farbe der Zahnspitzen): je Fangzahn einmal je Loop rinnt ein Tropfen von der Zahnspitze übers Gesicht und
@@ -37,7 +38,7 @@ H, W = sh + PT + PB, sw + PL + PR
 TRAENE = tuple(int(v) for v in spr[12, 4, :3])                # hell türkis (Augen)
 BLUT = tuple(int(v) for v in spr[9, 3, :3])                   # dunkelrot (Zahnspitzen)
 _yy, _xx = np.mgrid[0:sh, 0:sw]
-FLUEGEL_AUSSEN = (spr[..., 3] > 0) & ((_xx == 0) | (_xx == sw - 1)) & (_yy >= 1) & (_yy <= 7)
+FLUEGEL_ZEILEN = range(1, 8)                                  # Zeilen der gefalteten Flügel (außen x 0 und x 10 = Kontur)
 STRECK_ZEILE = 5                                              # Rumpfzeile weit weg von den roten Zahnspitzen (sonst mischt die Textur Rot ein)
 
 # Tropfen: (Start-Frame, Spalte, erste Zeile auf dem Gesicht, letzte Zeile auf dem Körper, Farbe)
@@ -88,7 +89,13 @@ def frame(i):
     for x, y, farbe in auf:
         a[y, x] = (*farbe, 255)
     if schluchzen(i):
-        a[FLUEGEL_AUSSEN] = 0
+        for y in FLUEGEL_ZEILEN:                              # Flügel anziehen: Außenkontur 1 px nach innen, nichts fehlt
+            if spr[y, 0, 3]:
+                a[y, 1] = spr[y, 0]
+                a[y, 0] = 0
+            if spr[y, sw - 1, 3]:
+                a[y, sw - 2] = spr[y, sw - 1]
+                a[y, sw - 1] = 0
     f = L.platz(a, H, W, PL, PT)
     if schluchzen(i):
         f = TX.streck_unten(f, PT + STRECK_ZEILE, 1)
