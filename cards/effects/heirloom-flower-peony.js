@@ -59,7 +59,7 @@ async function abschluss(engine, inst) {
         await engine._delay(350);
       }
     }
-    if (inst.zone === 'support') await engine.sendBoardCardToDiscard(inst, { source: quelle, sourceName: CARD_NAME, sourceOwner: quelle.owner });
+    if (inst.zone === 'support') await engine.sendBoardCardToDiscard(inst, { flightStyle: 'welken', source: quelle, sourceName: CARD_NAME, sourceOwner: quelle.owner });
   } finally {
     if (inst.counters) delete inst.counters._abschluss;
   }

@@ -52319,7 +52319,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // discard → deleted (Mass Multiplication's consumed source card).
     const onPileTransfer = ({ owner, cardName, from, to, fromOwner, toOwner, fromHeroIdx, fromSlotIdx, fromHandIdx, fromPermId, toHandIdx, toHeroIdx, toSlotIdx, finalHandSize, zielLayout, flightStyle, faceDown, sfx, landSfx, chainLinkId, flugMs, halten, rarity }) => {
       // Einäscherung (app-fx-66): sich selbst zerstörende Karte vom Brett — brennt auf ihrem Platz, die Essenz fliegt zum Stapel (Rückfall: alter Flug)
-      const _ea = flightStyle === 'einaescherung' && from === 'support' && (to === 'discard' || to === 'deleted') && typeof window.ppFx66Moeglich === 'function' && window.ppFx66Moeglich();
+      const _ea = (flightStyle === 'einaescherung' || flightStyle === 'welken') && from === 'support' && (to === 'discard' || to === 'deleted') && typeof window.ppFx66Moeglich === 'function' && window.ppFx66Moeglich();
       // Assault for Teocuilatl (app-fx-83): Krieger tragen die Karte (Creature vom Brett / Handkarte) zum Stapel; läuft kein Schwarm, spielt der normale Flug.
       const _as = flightStyle === 'assault' && (from === 'support' || from === 'hand') && (to === 'discard' || to === 'deleted') && typeof window.ppFx83Moeglich === 'function' && window.ppFx83Moeglich();
       // ★ v1122 (Al 15.9.: „fuer die 4 Karten, die vom Discard ins Deck
@@ -52964,7 +52964,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         ? takePileFlightLane(1)
         : boardDelay;
       // Einäscherung starten (misst Quelle/Ziel einmal, malt in eigene Leinwände); null → alter Flug unten
-      const _eaLauf = _ea ? window.ppFx66Starten({ srcEl, tgtEl, cardName, delayMs: laneDelay || 0 })
+      const _eaLauf = _ea ? window.ppFx66Starten({ srcEl, tgtEl, cardName, delayMs: laneDelay || 0, stil: flightStyle === 'welken' ? 'welk' : undefined })
         : (_as ? window.ppFx83Tragen({ srcEl, tgtEl, cardName, from, delayMs: laneDelay || 0 }) : null);   // Assault: Krieger tragen die Karte (null → normaler Flug)
 
       const card = document.createElement('div');

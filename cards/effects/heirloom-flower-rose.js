@@ -126,7 +126,7 @@ async function abschluss(engine, inst) {
     engine.sync();
     await engine._delay(BLAETTER_MS - 650 - 200);
   }
-  if (inst.zone === 'support') await engine.sendBoardCardToDiscard(inst, { source: q, sourceName: CARD_NAME, sourceOwner: ctrl(inst) });
+  if (inst.zone === 'support') await engine.sendBoardCardToDiscard(inst, { flightStyle: 'welken', source: q, sourceName: CARD_NAME, sourceOwner: ctrl(inst) });
   if (inst.counters) delete inst.counters._ende;
   engine.sync();
 }

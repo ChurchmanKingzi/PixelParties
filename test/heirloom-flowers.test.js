@@ -276,3 +276,34 @@ test('Rose: EIN Treffer mit Schaden = EINMAL Dornen (Nach-Fenster meldet ihn vor
   await t.e.runHooks('afterSpellResolved', {});
   assert.equal(dornen(t), 2, 'zwei Treffer, zwei Dornen');
 });
+
+test('Verwelken: eine Flower, die bei 4+ Countern eingeht, verwelkt auf ihrem Platz (flightStyle welken, app-fx-66 stil welk) — Rose und Peony', async () => {
+  const welken = (t) => t.events.filter(([n, d]) => n === 'play_pile_transfer' && d.flightStyle === 'welken' && d.from === 'support');
+  // Rose
+  let t = neu(); const rose = rueste(t, ROSE);
+  rose.counters.bloomCounter = 3;
+  await treffe(t, t.ich.heroes[0], 50);
+  assert.equal(welken(t).length, 1, 'Rose');
+  assert.equal(welken(t)[0][1].cardName, ROSE); assert.equal(welken(t)[0][1].to, 'discard');
+  // Peony
+  t = neu({ hand0: ['a', 'b', 'c', 'd', 'e', 'f'] }); const p = rueste(t, PEONY);
+  p.counters.bloomCounter = 3;
+  t.e.actionPromptForceDiscard = async (pi, n) => { const ps = t.gs.players[pi]; for (let i = 0; i < n; i++) ps.discardPile.push(ps.hand.pop()); };
+  await t.e.actionGainGold(0, 1, { source: 'X' });
+  assert.equal(welken(t).length, 1, 'Peony');
+  assert.equal(welken(t)[0][1].cardName, PEONY);
+  // sonstige Abgänge bleiben beim normalen Flug (kein flightStyle)
+  t = neu(); const r2 = rueste(t, ROSE);
+  await t.e.sendBoardCardToDiscard(r2, {});
+  assert.equal(welken(t).length, 0);
+});
+
+test('Verwelken, Client: Stil „welk" in app-fx-66 (Welkkante, Blätter, Rosenblatt-Essenz, Klang), Handler erkennt flightStyle welken', () => {
+  const fx = lies('public/app-fx-66.jsx');
+  assert.match(fx, /o\.stil === 'welk'/); assert.match(fx, /kind: 'blatt'/); assert.match(fx, /stil: o\.stil/);
+  assert.match(fx, /playSFX\('elem_wind'/, 'Klang');
+  assert.match(lies('public/app-board.jsx'), /flightStyle === 'einaescherung' \|\| flightStyle === 'welken'/);
+  assert.match(lies('public/app-board.jsx'), /stil: flightStyle === 'welken' \? 'welk' : undefined/);
+  const engine = lies('cards/effects/_engine.js');
+  assert.match(engine, /if \(opts\.flightStyle === 'welken'\) welkT0 = Date\.now\(\);/);
+});

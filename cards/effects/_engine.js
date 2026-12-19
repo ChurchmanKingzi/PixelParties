@@ -56864,6 +56864,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (opts.fenster && zone === ZONES.SUPPORT && !(await this.kreaturBetroffen(inst, 'destroy', opts.source ?? opts.sourceName ?? null, { sourceOwner: opts.sourceOwner, detail: 'discard' }))) return false;
     // W73d (Leafagami Snake): die Ability bleibt liegen, der Kontrolleur zieht — der Abwurf gilt für den Aufrufer (Kosten!) trotzdem als erfolgt.
     if (await this.abilityEntfernungVerhindert(inst, ZONES.DISCARD, opts)) return true;
+    let welkT0 = 0;   // Sendezeit des Verwelken-Ereignisses (0 = keines gesendet)
     // ★ 16.12.2026 (Homecoming): Fenster VOR dem Vorab-Flug zur Ablage; wird die Karte heimgeholt, fliegt sie nur einmal, vom Brett auf ihren Handplatz.
     if (zone === ZONES.SUPPORT) await this._checkCreatureLeftBoardHandReactions(inst, { fromZone: ZONES.SUPPORT, fromOwner: this.physicalSide(inst), fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot, toZone: 'discard', source: opts.source ?? opts.sourceName ?? null, sourceOwner: opts.sourceOwner });
     this._skulltopLoeschmarke(inst);   // Skulltop Castle
@@ -56882,7 +56883,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         from: 'support', to: (inst._redirectToDeleted && !inst._reviveAfterDeath) ? 'deleted' : 'discard',   // Ersatz-Fenster (Bonegrinder): „delete it instead"
         fromHeroIdx: inst.heroIdx, fromSlotIdx: inst.zoneSlot,
         ...(zielIdx !== ownerIdx ? { fromOwner: ownerIdx, toOwner: zielIdx } : {}),
+        ...(opts.flightStyle ? { flightStyle: opts.flightStyle } : {}),   // `'welken'`: Heirloom Flowers verwelken auf ihrem Platz (app-fx-66, `stil: 'welk'`)
       });
+      if (opts.flightStyle === 'welken') welkT0 = Date.now();
     } else {
       this._broadcastEvent('ability_zone_to_discard', {
         owner: ownerIdx, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, cardName: inst._sparrowTrank || inst.name,
@@ -56894,6 +56897,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       ...(opts.ohneNiederlage ? { ohneNiederlage: true } : {}),   // Piggyfication: „remove" ist keine Niederlage (keine Todes-Haken)
     });
     this._ersatzFensterEnde(inst);
+    // Verwelken (wie die Einäscherung): warten, bis die Essenz den Stapel erreicht hat (Zeit des Clients abzüglich der schon vergangenen)
+    if (welkT0) { const rest = EINAESCHERUNG_MS - (Date.now() - welkT0); if (rest > 0) await this._delay(rest); }
     return inst.zone !== zone;
   }
 
