@@ -166,6 +166,8 @@ async function leere(ctx) {
 
 module.exports = {
   activeIn: ['support'],
+  // Puzzle-Editor: Bloom Counter per Klick auf die Karte (0–3; bei 4 welkt sie sofort, deshalb nie als Ausgangszustand).
+  puzzleCounters: [{ key: 'bloomCounter', label: 'Bloom Counters', icon: '🌹', max: 3 }],
 
   // ── Nach-Fenster der Engine: Treffer, die der Effekt WIRKLICH landet (nicht negiert/umgelenkt), auch ohne Schaden ──
   isPostTargetBoardNachReaktion: true,

@@ -22,6 +22,9 @@ const CARD_NAME = 'Siphem, the Deepsea Demon';
 const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
 
 module.exports = {
+  // Puzzle-Editor: Deepsea Counter per Klick auf den Helden.
+  puzzleCounters: [{ key: 'deepseaCounters', label: 'Deepsea Counters', icon: '💧' }],
+
   // H1-Vertrag (Vergleichsanalyse): solange dieser Held lebt, sind
   // Bounce-Platzierungen Wert-Aktionen — jeder Bounce einer Deepsea-Kreatur erzeugt einen Siphem-Counter.
   // Konsumiert von pickCreatureZoneSlot (_cpu.js).

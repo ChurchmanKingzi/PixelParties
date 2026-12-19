@@ -3233,6 +3233,12 @@ getCardArray().forEach(c => { nameByStripped[strippedKey(c.name)] = c.name; });
 // Die Zuordnung „Karte → Bilddatei" liegt in card-images.js (gleiche Quelle nutzt der Skill Test für seinen Kartenpool).
 // Farbvarianten (v818): „Queen of Kings [B]" / „[W]" liegen als `Queen of Kings.png` / `Queen of Kings.1.png` auf der Platte.
 let _verfuegbarCache = { t: 0, v: null };   // 10 s gemeinsam nutzen (readdir + stat je Anfrage, ohne Anmeldung erreichbar)
+// Puzzle-Editor: welche Karten Counter auf sich tragen können (Deklaration `puzzleCounters` im Kartenskript, `cards/effects/_puzzle-counters.js`).
+app.get('/api/puzzle-counters', authMiddleware, (req, res) => {
+  try { res.json({ counters: require('./cards/effects/_puzzle-counters').puzzleCounterMap() }); }
+  catch { res.json({ counters: {} }); }
+});
+
 app.get('/api/cards/available', async (req, res) => {
   try {
     if (!_verfuegbarCache.v || Date.now() - _verfuegbarCache.t > 10000) {
@@ -19477,6 +19483,10 @@ io.on('connection', (socket) => {
         for (const k of ['deepseaCounters', '_timeCounters', '_divinityCounters']) {
           if (typeof h[k] === 'number' && h[k] > 0) out[k] = h[k];
         }
+        // Generisch: Counter, die das Heldenskript als `puzzleCounters` deklariert (Editor: Klick auf den Helden), auf die Obergrenze geklemmt.
+        for (const d of require('./cards/effects/_puzzle-counters').puzzleCountersOf(out.name)) {
+          if (d.hero && Number.isInteger(h[d.key]) && h[d.key] > 0) out[d.key] = Math.min(d.max, h[d.key]);
+        }
         // Cecilia „has been defeated at least once this game" — die
         // Aufstiegsbedingung ihrer Ascension, im Puzzle-Editor als
         // `h._ceciliaDefeatedOnce` gesetzt. Ohne diese Zeile faellt der
@@ -20007,6 +20017,21 @@ io.on('connection', (socket) => {
             // Hot Skull Potato (Welle 74): Skull Counter aus dem Puzzle-Editor.
             if (typeof cs.skullCounter === 'number' && cs.skullCounter > 0) {
               inst.counters.skullCounter = cs.skullCounter;
+            }
+            // Generisch: Counter, die das Kartenskript als `puzzleCounters` deklariert (Editor: Klick auf die Karte), auf die Obergrenze geklemmt;
+            // danach darf das Skript seinen Folgezustand nachziehen (`puzzleCountersGesetzt`, z. B. Time Bomblebee: Schutz).
+            {
+              const _pcDefs = require('./cards/effects/_puzzle-counters').puzzleCountersOf(inst.name).filter(d => !d.hero);
+              let _pcGesetzt = false;
+              for (const d of _pcDefs) {
+                if (Number.isInteger(cs[d.key]) && cs[d.key] > 0) { inst.counters[d.key] = Math.min(d.max, cs[d.key]); _pcGesetzt = true; }
+              }
+              if (_pcGesetzt) {
+                const _pcScript = loadCardEffect(inst.name);
+                if (typeof _pcScript?.puzzleCountersGesetzt === 'function') {
+                  try { _pcScript.puzzleCountersGesetzt(room.engine, inst); } catch (err) { console.error(`[puzzle counters] ${inst.name} puzzleCountersGesetzt threw:`, err.message); }
+                }
+              }
             }
             // Infallible Oracle Pythia (W78): Pythia Counter + vorgemerktes Ziel der GEGENSEITE aus dem Puzzle-Editor (`pythiaCounters`, `pythiaPlan: { kind: 'hero', heroIdx } | { kind: 'creature', hi, slot }`).
             if (inst.name === 'Infallible Oracle Pythia') {

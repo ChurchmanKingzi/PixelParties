@@ -28501,3 +28501,15 @@ Erste Karten: `heirloom-flower-rose.js` (Cost 8) und `heirloom-flower-peony.js` 
 * **Peony:** Auslöser = `afterResourceGain` (Gold durch einen Effekt, beide Spieler; `_isResourceGain` = Rundeneinkommen zählt nicht), Counter höchstens 2× je Zug (`_charges.js`, Key `peonyZaehler`, Anzeige `chargesPerTurn`). 4+ = Zugspieler zuerst `actionPromptForceDiscard` bis 4 Handkarten, dann 4 Gold je EIGENER abgeworfener Karte (`inst.counters._abschluss` verhindert, dass das Abschluss-Gold sie erneut auslöst), Karte in die Ablage, kein Ziehen. Sonst zieht der Spieler, der das Gold bekam, so viele Karten wie Counter liegen (höchstens 2× je Zug, eigener Zähler `peonyZiehen`), Animation `heirloom_goldrain`.
 * **Animationen** (`app-fx-131.jsx`, Zonen-Animationen, Klänge in `ZONE_ANIM_SFX`): `heirloom_thorns` (1000 ms, Treffer bei 520 ms), `heirloom_petals` (1700 ms), `heirloom_goldrain` (1500 ms); die Server-Skripte halten die Gesamtzeiten als Konstanten (`DORNEN_MS`, `BLAETTER_MS`, `REGEN_MS`).
 * Test: `test/heirloom-flowers.test.js`.
+
+## Puzzle-Editor: Counter auf Karten (`puzzleCounters`)
+
+**Regel (Spielgestalter 19.12.2026):** Jede Karte, die Counter auf sich platzieren kann, lässt sich im Puzzle-Editor per Klick auf die Karte mit ihrer Counter-Anzahl starten. Neue Karten tragen dafür EINE Deklaration im Skript:
+
+```js
+puzzleCounters: [{ key: 'bloomCounter', label: 'Bloom Counters', icon: '🌹', max: 3 }],   // optional: puzzleCountersGesetzt(engine, inst) { … }
+```
+
+* `key` = das Feld, in dem das Skript zählt: bei Kreaturen/Ausrüstungen/Anhängseln `inst.counters[key]`, bei HELDEN (cardType Hero, die Tabelle erkennt es selbst) das Feld am Heldenobjekt. `icon` = ein Zeichen der Pixel-Emoji-Schrift (neues Emoji → Schrift neu bauen), `max` = Obergrenze (Vorgabe 99; bei Zählern mit Schwelle die Schwelle − 1, z. B. Flowers 3, Carris 2).
+* Editor (`public/app-puzzle.jsx`): Tabelle von `GET /api/puzzle-counters` (`cards/effects/_puzzle-counters.js`), ein Zahlenfeld je Zähler im Dialog der Karte, Abzeichen auf der Karte; gespeichert unter `_creatureStatuses[hi-slot][key]` bzw. `hero[key]`, auch bei Ausrüstungen. Server (`createPuzzleGame`): legt den Wert geklemmt auf `max` auf die Karte und ruft danach `puzzleCountersGesetzt(engine, inst)` (Time Bomblebee schaltet dort ihren Schutz).
+* Wächter `test/puzzle-counter-editor.test.js`: jede Zähler-Plakette des Bretts (`FELDER_KREATUR`/`FELDER_HELD`, `app-fx-96.jsx`) braucht eine Deklaration oder einen älteren Sondereditor; Flowers mit `bloomCounter` müssen deklarieren. Deklariert sind bisher Heirloom Flower Rose/Peony, Time Bomblebee, Carris, Pharaoh, Siphem.

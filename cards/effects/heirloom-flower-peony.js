@@ -68,6 +68,8 @@ async function abschluss(engine, inst) {
 
 module.exports = {
   activeIn: ['support'],
+  // Puzzle-Editor: Bloom Counter per Klick auf die Karte (0–3; bei 4 welkt sie sofort, deshalb nie als Ausgangszustand).
+  puzzleCounters: [{ key: 'bloomCounter', label: 'Bloom Counters', icon: '🌹', max: 3 }],
   // Ladungsanzeige „noch X× in diesem Zug" (Zähler `peonyZaehler`).
   chargesPerTurn: MAX_JE_ZUG,
   chargeKey: KEY_ZAEHLER,

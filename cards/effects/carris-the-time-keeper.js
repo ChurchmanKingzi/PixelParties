@@ -36,6 +36,8 @@ const LOSE_AT   = 3;   // v1444: vorher 4
 
 module.exports = {
   activeIn: ['hero'],
+  // Puzzle-Editor: Time Counter per Klick auf den Helden (bei LOSE_AT verliert er das Spiel, darum höchstens LOSE_AT - 1).
+  puzzleCounters: [{ key: '_timeCounters', label: 'Time Counters', icon: '⏳', max: LOSE_AT - 1 }],
 
   // Engine-level absolute damage immunity (see _engine.js
   // `_isHeroSelfDamageImmune`). Unconditional — Carris's text has no

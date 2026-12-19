@@ -94,6 +94,10 @@ function allLivingCreatureTargets(engine) {
 
 module.exports = {
 
+  // Puzzle-Editor: Bomb Counter per Klick auf die Karte; `puzzleCountersGesetzt` schaltet danach den Schutz (kann keinen Schaden nehmen), solange welche liegen.
+  puzzleCounters: [{ key: 'bombCounters', label: 'Bomb Counters', icon: '💣' }],
+  puzzleCountersGesetzt(engine, inst) { setCharged(inst, (inst.counters.bombCounters || 0) > 0); },
+
   // ── CPU-Bewertungshinweis (v333) ──────────────────────────────────
   // GEGENRICHTUNG: die uebrigen Chain-Quellen (Loyal Terrier, Cute
   // Phoenix) profitieren, wenn eine Kreatur der EIGENEN Seite stirbt.
