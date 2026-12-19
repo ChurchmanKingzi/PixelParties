@@ -16,7 +16,7 @@
 //     ihr eigener Effekt oder ein EXTERNER Beschwörungseffekt (Deck/Ablage/Hand-Beschwörer wie Necromancy, Monster in a Bottle …; sie nutzen `summonFromPile`, nicht den Handweg).
 //  TRUE DAMAGE (Acid Vial, Rockfall …): „cannot be reduced or negated" verbietet nur Senken/Negieren — ERHÖHEN geht. Der Hook `beforeTrueDamage` (nur Erhöhungen) öffnet dasselbe Fenster
 //  (dieselbe Funktion wie `beforeDamage`); der +40-Bonus gilt dort ebenso.
-//  PUZZLE-CPU: der Puzzle-Gegner setzt immer jede angebotene Reaction ein (`engine.isPuzzle`) — `cpuResponse` bestätigt dort unabhängig vom Überleben.
+//  CPU (auch Puzzle-Gegner): setzt die Reaction ein, außer der ERHÖHTE Schaden würde den Helden töten, der normale aber nicht (`cpuResponse`).
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Abandoned Baby Batling';
@@ -44,13 +44,14 @@ module.exports = {
   reactFromCreation: true,   // Hook-Reaktion aus der Hand gilt auch aus Crestinas Vorrat (Extra-Hand)
   neverPlayable: true,       // „nicht normal beschwörbar": kein Handspiel als Aktion; nur der eigene Effekt oder ein externer Beschwörungseffekt
 
-  // CPU: beide Fragen kosten sie keine Aktion; sie nimmt den Zuschlag nur in Kauf, wenn der Held den erhöhten Schaden überlebt (Betrag und HP gibt die Frage mit).
+  // CPU: beide Fragen kosten sie keine Aktion; Betrag und HP gibt die Frage mit (`_batling`).
   cpuResponse(engine, kind, promptData) {
     if (kind !== 'generic') return undefined;
     if (promptData?.type === 'confirm') {
-      if (engine?.isPuzzle) return { confirmed: true };   // Puzzle-CPU: setzt IMMER jede Reaction ein
+      // Auch die Puzzle-CPU setzt die Reaction sonst IMMER ein — nur NICHT, wenn erst der erhöhte Schaden den Helden töten würde (der normale überlebt): dann lehnt sie ab.
+      // Tötet schon der normale Schaden, kostet der Zuschlag nichts mehr — sie beschwört (Batling als Ersatzziel, Beschwörungs-Haken).
       const k = promptData._batling;
-      return { confirmed: !k || (k.hp > k.amount + ZUSCHLAG) };
+      return { confirmed: !k || !(k.amount < k.hp && k.amount + ZUSCHLAG >= k.hp) };
     }
     if (promptData?.type === 'zonePick') {
       const z = (promptData.zones || [])[0];

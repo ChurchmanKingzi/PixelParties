@@ -119,10 +119,15 @@ test('Nicht normal beschwörbar: Handspiel als Aktion ist gesperrt (neverPlayabl
   assert.ok(!(pl.own[0] || []).some(x => (x.name || x) === CARD), 'nicht in der Liste spielbarer Karten');
 });
 
-test('CPU: nimmt den Zuschlag nur in Kauf, wenn der Held den erhöhten Schaden überlebt; wählt die erste Zone', () => {
+test('CPU: setzt die Reaction ein, außer der ERHÖHTE Schaden (nicht der normale) würde den Helden töten; wählt die erste Zone', () => {
   const s = require('../cards/effects/_loader').loadCardEffect(CARD);
-  assert.deepEqual(s.cpuResponse(null, 'generic', { type: 'confirm', _batling: { amount: 50, hp: 400 } }), { confirmed: true });
-  assert.deepEqual(s.cpuResponse(null, 'generic', { type: 'confirm', _batling: { amount: 50, hp: 90 } }), { confirmed: false });
+  const frage = (amount, hp) => ({ type: 'confirm', _batling: { amount, hp } });
+  for (const eng of [null, { isPuzzle: true }, { isPuzzle: false }]) {
+    assert.deepEqual(s.cpuResponse(eng, 'generic', frage(50, 400)), { confirmed: true }, 'überlebt beides');
+    assert.deepEqual(s.cpuResponse(eng, 'generic', frage(50, 90)), { confirmed: false }, '50 überlebt, 90 töten');
+    assert.deepEqual(s.cpuResponse(eng, 'generic', frage(50, 91)), { confirmed: true }, '90 < 91: überlebt');
+    assert.deepEqual(s.cpuResponse(eng, 'generic', frage(100, 90)), { confirmed: true }, 'schon der normale Schaden tötet: der Zuschlag kostet nichts');
+  }
   assert.deepEqual(s.cpuResponse(null, 'generic', { type: 'zonePick', zones: [{ owner: 0, heroIdx: 1, slotIdx: 2 }] }), { owner: 0, heroIdx: 1, slotIdx: 2 });
 });
 
@@ -136,16 +141,17 @@ test('TRUE DAMAGE (Acid Vial & Co.: nicht senkbar, aber erhöhbar): Batling wird
   assert.equal(t.prompts[0].type, 'confirm');
 });
 
-test('Puzzle-CPU setzt die Reaction IMMER ein: bestätigt auch, wenn der Held den erhöhten Schaden nicht überlebt; Zonenwahl automatisch', async () => {
-  const s = require('../cards/effects/_loader').loadCardEffect(CARD);
-  assert.deepEqual(s.cpuResponse({ isPuzzle: true }, 'generic', { type: 'confirm', _batling: { amount: 50, hp: 60 } }), { confirmed: true });
-  assert.deepEqual(s.cpuResponse({ isPuzzle: false }, 'generic', { type: 'confirm', _batling: { amount: 50, hp: 60 } }), { confirmed: false });
-  // ganzer Weg mit dem echten Standard-Responder des Puzzle-Gegners (keine Test-Stummel für promptGeneric)
-  const t = neu({ hp: 120 });
-  delete t.e.promptGeneric;
-  t.e.isPuzzle = true; t.e._cpuPlayerIdx = 0;
-  const hp0 = t.ich.heroes[0].hp;
-  await t.e.actionDealTrueDamage({ name: 'Acid Vial', cardName: 'Acid Vial', owner: 1, controller: 1, heroIdx: 0 }, t.ich.heroes[0], 100, { type: 'other' });
-  assert.equal(aufBrett(t).length, 1, 'Puzzle-CPU hat den Batling eingesetzt, obwohl 140 Schaden den Helden (120 HP) besiegen');
-  assert.equal(hp0 - t.ich.heroes[0].hp, hp0, 'Held fällt (140 ≥ 120): der Zuschlag wurde angewendet');
+test('Puzzle-CPU über den echten Standard-Responder: setzt Batling ein; lehnt ab, wenn erst der erhöhte Schaden tötet (True Damage wie Acid Vial)', async () => {
+  const fahre = async (hp) => {
+    const t = neu({ hp });
+    delete t.e.promptGeneric;
+    t.e.isPuzzle = true; t.e._cpuPlayerIdx = 0;
+    await t.e.actionDealTrueDamage({ name: 'Acid Vial', cardName: 'Acid Vial', owner: 1, controller: 1, heroIdx: 0 }, t.ich.heroes[0], 100, { type: 'other' });
+    return { t, hp: t.ich.heroes[0].hp };
+  };
+  let r = await fahre(400);
+  assert.equal(aufBrett(r.t).length, 1, 'überlebt 140: beschworen'); assert.equal(r.hp, 400 - 140);
+  r = await fahre(120);   // 100 überlebt (20 HP), 140 würde töten → ablehnen
+  assert.equal(aufBrett(r.t).length, 0, 'CPU lehnt ab'); assert.equal(r.hp, 20, 'nur der normale Schaden');
+  assert.ok(r.t.ich.hand.includes(CARD), 'Karte bleibt auf der Hand');
 });
