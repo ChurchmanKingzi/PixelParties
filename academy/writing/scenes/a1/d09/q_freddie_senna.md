@@ -23,6 +23,7 @@ Senna Marchetti steht während der Quest morgens an den Stufen am Molenkopf, Bad
 - Beim Wiedersehen (schon `met_senna`) eine Erzählzeile vor der Wahl, damit das Gespräch nicht mit einer nackten Auswahl beginnt.
 - Sonst Smalltalk je Tag (drei Fassungen). Senna nennt Freddie „the girl in the gold jacket“.
 - Sennas Aushang d_senna (Tag 29, `96-jobs_d.js`) hat seit O-213 eine Fassung für Bekannte (`met_senna`): am ersten Morgen „Academy. You. Good. … I said you could hold the watch.“
+- Hat Rowan Sennas Stoppuhr-Job (`d_senna`) oder ihn heute schon gemacht, steht Senna morgens nicht auf den Molenstufen (sie schwimmt zur Boje; `JOB_SWIM`, O-349).
 
 ## Ton
 Knapp, sportlich, mit Italienisch nur im Rhythmus; die Stoppuhr höchstens einmal je Szene.

@@ -811,11 +811,17 @@ STORY.stageAt.push({ id: ID, lid: "w_breakwater_end", spot: ["breakwater", 47, 2
 STORY.stageAt.push({ id: ID, lid: "w_breakwater_end", spot: ["breakwater", 47, 29], tag: "q_freddie_eels", own: true, scene: "q_freddie_eels",
   when: (s) => { try { return !!s && EEL_DUE(s) && EEL_HOURS(s); } catch (e) { return false; } } });
 // Senna an den Stufen am Molenkopf (Bibel: jeden Morgen zur roten Boje), solange die Quest läuft; nicht im Sturm
+// Aushänge (96-jobs_d.js): Solange Rowan Sennas Stoppuhr-Job hat (d_senna) oder ihn heute schon gemacht hat, schwimmt Senna um sieben
+// zur Boje und steht nicht auf den Molenstufen; solange Halvards Zählbuch-Job auf Stufe 0 steht (d_ships), ist er beim Zahnarzt und das
+// Buch liegt allein am Fernrohr (O-349).
+const JOBS_ = () => (STORY.jobs && typeof STORY.jobs.active === "function" ? STORY.jobs : null);
+const JOB_SWIM = (s) => { const J = JOBS_(); return !!J && (J.active(s, "d_senna") || ((s.vars || {}).d_senna_last === s.day)); };
+const JOB_DENTIST = (s) => { const J = JOBS_(); return !!J && J.active(s, "d_ships") && J.stage(s, "d_ships") === 0; };
 STORY.stageAt.push({ id: "senna", lid: "w_breakwater_end", spot: ["breakwater", 45, 29], tag: "q_freddie_senna", own: true, scene: "q_freddie_senna",
-  when: (s) => { try { return !!s && QUEST_ON(s) && s.minutes >= MIN(7) && s.minutes < MIN(8, 15) && WX(s.day, s.minutes) !== "storm" && UP("senna")(s); } catch (e) { return false; } } });
+  when: (s) => { try { return !!s && QUEST_ON(s) && s.minutes >= MIN(7) && s.minutes < MIN(8, 15) && WX(s.day, s.minutes) !== "storm" && UP("senna")(s) && !JOB_SWIM(s); } catch (e) { return false; } } });
 // Halvard am Münzfernrohr der Lookout Terrace (Bibel: morgens und mittags dort), solange die Quest läuft
 STORY.stageAt.push({ id: "halvard", lid: "w_cliff_lookout", spot: ["cliff_walk", 20, 10], tag: "q_freddie_halvard", own: true, scene: "q_freddie_halvard",
-  when: (s) => { try { return !!s && QUEST_ON(s) && s.minutes >= MIN(7) && s.minutes < MIN(12) && WX(s.day, s.minutes) !== "fog" && UP("halvard")(s); } catch (e) { return false; } } });
+  when: (s) => { try { return !!s && QUEST_ON(s) && s.minutes >= MIN(7) && s.minutes < MIN(12) && WX(s.day, s.minutes) !== "fog" && UP("halvard")(s) && !JOB_DENTIST(s); } catch (e) { return false; } } });
 
 // ═══════════════ sleep (45-days.js): die Nacht nach dem Sturm, der Morgen mit der Zeichnung ═══════════════
 // Die Nacht gleich nach dem Licht-aus (fadeout nach bedtime), wie 71-q-dmitri.js: Freddie klopft zur gewählten Zeit (20 Minuten vorher),

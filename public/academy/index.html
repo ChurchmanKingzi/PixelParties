@@ -65606,11 +65606,17 @@ STORY.stageAt.push({ id: ID, lid: "w_breakwater_end", spot: ["breakwater", 47, 2
 STORY.stageAt.push({ id: ID, lid: "w_breakwater_end", spot: ["breakwater", 47, 29], tag: "q_freddie_eels", own: true, scene: "q_freddie_eels",
   when: (s) => { try { return !!s && EEL_DUE(s) && EEL_HOURS(s); } catch (e) { return false; } } });
 // Senna an den Stufen am Molenkopf (Bibel: jeden Morgen zur roten Boje), solange die Quest läuft; nicht im Sturm
+// Aushänge (96-jobs_d.js): Solange Rowan Sennas Stoppuhr-Job hat (d_senna) oder ihn heute schon gemacht hat, schwimmt Senna um sieben
+// zur Boje und steht nicht auf den Molenstufen; solange Halvards Zählbuch-Job auf Stufe 0 steht (d_ships), ist er beim Zahnarzt und das
+// Buch liegt allein am Fernrohr (O-349).
+const JOBS_ = () => (STORY.jobs && typeof STORY.jobs.active === "function" ? STORY.jobs : null);
+const JOB_SWIM = (s) => { const J = JOBS_(); return !!J && (J.active(s, "d_senna") || ((s.vars || {}).d_senna_last === s.day)); };
+const JOB_DENTIST = (s) => { const J = JOBS_(); return !!J && J.active(s, "d_ships") && J.stage(s, "d_ships") === 0; };
 STORY.stageAt.push({ id: "senna", lid: "w_breakwater_end", spot: ["breakwater", 45, 29], tag: "q_freddie_senna", own: true, scene: "q_freddie_senna",
-  when: (s) => { try { return !!s && QUEST_ON(s) && s.minutes >= MIN(7) && s.minutes < MIN(8, 15) && WX(s.day, s.minutes) !== "storm" && UP("senna")(s); } catch (e) { return false; } } });
+  when: (s) => { try { return !!s && QUEST_ON(s) && s.minutes >= MIN(7) && s.minutes < MIN(8, 15) && WX(s.day, s.minutes) !== "storm" && UP("senna")(s) && !JOB_SWIM(s); } catch (e) { return false; } } });
 // Halvard am Münzfernrohr der Lookout Terrace (Bibel: morgens und mittags dort), solange die Quest läuft
 STORY.stageAt.push({ id: "halvard", lid: "w_cliff_lookout", spot: ["cliff_walk", 20, 10], tag: "q_freddie_halvard", own: true, scene: "q_freddie_halvard",
-  when: (s) => { try { return !!s && QUEST_ON(s) && s.minutes >= MIN(7) && s.minutes < MIN(12) && WX(s.day, s.minutes) !== "fog" && UP("halvard")(s); } catch (e) { return false; } } });
+  when: (s) => { try { return !!s && QUEST_ON(s) && s.minutes >= MIN(7) && s.minutes < MIN(12) && WX(s.day, s.minutes) !== "fog" && UP("halvard")(s) && !JOB_DENTIST(s); } catch (e) { return false; } } });
 
 // ═══════════════ sleep (45-days.js): die Nacht nach dem Sturm, der Morgen mit der Zeichnung ═══════════════
 // Die Nacht gleich nach dem Licht-aus (fadeout nach bedtime), wie 71-q-dmitri.js: Freddie klopft zur gewählten Zeit (20 Minuten vorher),
@@ -73878,7 +73884,9 @@ scene("q_nathan_charter", {
     SAY("brant", (s) => "\"" + RANKNAME(s) + ". " + cap(ANTE(s)) + " against Whisper's homework. That's the ante, said out loud.\" The early laugh. \"Relax. It's a joke. The ante isn't.\""),
     IF((s) => CB.weak(s).indexOf("sammy") >= 0, SAY("brant", "\"'The dark'?\" The early laugh. \"Which day was that, Whisper? Where?\" He flicks the page. \"Your homework's got holes.\"")),
     IF((s) => CB.weak(s).indexOf("sammy") >= 0, CB.cross("sammy")),
-    { duel: "q_nathan_charter", arena: "holoarena", opponent: "brant", opponentName: "Brant Kessler", mustWin: false,
+    // Brants Deck: die Quest-Fassung academy_brant_charter (academy/data/decks/figures/brant_charter.txt, wie Livvies Charter-Duell).
+    // O-367: gegen das Bibel-„Pyre“ gewann Rowans Startdeck CPU gegen CPU 36 von 40 (90 %), gegen die Charter-Fassung 75 von 120 (62,5 %).
+    { duel: "q_nathan_charter", arena: "holoarena", opponent: "brant", opponentName: "Brant Kessler", deckId: "brant_charter", mustWin: false,
       onWin: [{ flag: "q_nathan_won" }, AFF(ID, 3, "Won them back"),
         N("Brant looks at the table for a long moment after it ends. Then at the crowd. Then, because the Charter binds and everyone heard the ante, he starts taking cards out of his deck box.")],
       onLose: [{ flag: "q_nathan_lost" }, PAY_ANTE,
@@ -80692,6 +80700,8 @@ const TERMDAY = (d) => { const o = ["", "first", "second", "third", "fourth", "f
 // Stand der Vorbereitung
 const RULES = Fq("rules");
 const MOTION = (s) => !!VS(s, "motion");
+// Frist für den Antrag verstrichen (gleiche Schwelle wie MOTION_OPEN)
+const MOTION_LATE = (s) => !(s.day < D(s, "M") || (s.day === D(s, "M") && s.minutes < MIN(16, 40)));
 const MOTION_OPEN = (s) => RUN(s) && RULES(s) && !MOTION(s) && VS(s, "side") !== "ophelia" && (s.day < D(s, "M") || (s.day === D(s, "M") && s.minutes < MIN(16, 40)));
 // Victoria bringt den Antrag selbst um 16:50 zu Ms. Kirishima (Faculty Wing, werktags bis 17:00): heute, wenn das noch geht, sonst am nächsten
 // Werktag (nie nach der Frist M, weil MOTION_OPEN an M um 16:40 schließt)
@@ -81018,7 +81028,9 @@ scene("q_victoria_tell", {
     OP(`"I wasn't —" She stops. Victoria is looking at the place beside her ear, perfectly patiently. "Fine. What."`),
     VI((s) => `"${CAP(ONDAY(HDAY(s)))} I am going to give evidence. Ms. Kirishima has a rule. The questions will be written down and one person will speak at a time. Rowan found the rule. I wrote the motion."`, { when: (s) => VS(s, "motion") === "hers" }),
     VI((s) => `"${CAP(ONDAY(HDAY(s)))} I am going to give evidence. Ms. Kirishima has a rule. The questions will be written down and one person will speak at a time. Rowan found the rule and wrote the motion. I signed it."`, { when: (s) => VS(s, "motion") === "rowan" }),
-    VI(`"I am going to give evidence at your hearing. Rowan is finding out how. I wanted you to hear it from me and not from the landing."`, { when: (s) => !MOTION(s) }),
+    VI(`"I am going to give evidence at your hearing. Rowan is finding out how. I wanted you to hear it from me and not from the landing."`, { when: (s) => !MOTION(s) && !MOTION_LATE(s) }),
+    // Frist für den Antrag vorbei (auch am Anhörungstag selbst, O-327): die Anhörung läuft auf die gewöhnliche Art (O-350)
+    VI((s) => `"I am going to give evidence at your hearing, ${HDAY(s)} at four. The ordinary way. Nothing written down, everybody at once." A breath. "I wanted you to hear it from me and not from the landing."`, { when: (s) => !MOTION(s) && MOTION_LATE(s) }),
     OP(`"Don't."`),
     VI(`"I am going to."`),
     N("Ophelia looks at you, briefly and with great precision, the way you'd look at the person who left a gate open. Then back at her sister."),
@@ -83289,6 +83301,7 @@ const WD = (s) => s.day >= 2 && DOW(s) <= FRI, WE = (s) => s.day >= 2 && DOW(s) 
 const ON = (...d) => (s) => s.day >= 2 && d.indexOf(DOW(s)) >= 0, NOT = (...d) => (s) => s.day >= 2 && d.indexOf(DOW(s)) < 0;
 const H = (a, b) => (s) => s.minutes >= HM(a) && s.minutes < HM(b);
 const AND = (...f) => (s) => f.every(g => g(s)), OR = (...f) => (s) => f.some(g => g(s)), NEVER = () => false;
+const PIPPA_VIS_ = (s) => { try { return s.day >= 27 && !(s.flags || {}).memories_back_pippa && typeof STORY.visitorHost === "function" && STORY.visitorHost(s) === "pippa"; } catch (e) { return false; } };
 const FERRYDAY = ON(WED, SAT);   // die Fähre kommt mittwochs und samstags (Cati an der Pier)
 
 // Die 38 First-Years (Bibel HOUSING): am Truth-or-Dare-Abend ab 21:30 am Feuer, nicht anderswo
@@ -84322,7 +84335,9 @@ scene("amb_pippa", {
     LEARN("pippa_x_rooms_victoria", "victoria_9"),
     { jump: "out" },
     { label: "any" },
-    { say: "pippa", text: "\"Rowan! Hold that face!\"" },
+    { say: "pippa", text: "\"Rowan! Hold that face!\"", when: (s) => !PIPPA_VIS_(s) },
+    // Visitor in Pippa (plot.HOSTS.pippa, Punkt 4): Kamera bleibt unten, „don't move“ nur zu Rowan und ernst gemeint (O-351)
+    { say: "pippa", text: "\"Hang on — don't move.\" The camera stays down, cap on. She only looks.", when: (s) => PIPPA_VIS_(s) },
     ...DONE
   ]
 });
@@ -95436,6 +95451,8 @@ const VIEW = { bg: "@view", when: OUTSIDE };
 const F = (k) => (s) => !!(s.flags || {})[k], NF = (k) => (s) => !(s.flags || {})[k];
 const NEW = (id) => (s) => !(s.flags || {})["met_" + id], MT = (id) => (s) => !!(s.flags || {})["met_" + id];
 const AND = (...f) => (s) => f.every(g => g(s)), OR = (...f) => (s) => f.some(g => g(s)), NOT = (f) => (s) => !f(s);
+// Pippa trägt den Visitor (ab Tag 27, bis ihre Erinnerungen zurück sind)
+const PIPPA_VIS = (s) => { try { return s.day >= 27 && !(s.flags || {}).memories_back_pippa && typeof STORY.visitorHost === "function" && STORY.visitorHost(s) === "pippa"; } catch (e) { return false; } };
 const DAY = (d) => (s) => s.day === d, D3 = DAY(3), D5 = DAY(5), D6 = DAY(6), D7 = DAY(7), D8 = DAY(8);
 const BEF = (h) => (s) => s.minutes < h * 60, AFT = (h) => (s) => s.minutes >= h * 60;
 // Pippas Golden Hour (pippa_golden_hour, 42-truth-or-dare.js): Termin vorbei, Foto von ihr gemacht
@@ -98437,7 +98454,9 @@ POOL.pippa = [
   // eigene Dunkelkammer im alten Zählerraum (pippa_meter_room, 55i-inya-pippa.js)
   { w: F("pippa_own_darkroom"), t: "\"The new room works! Two rolls last night and nobody knocked. The tap only does the brown thing on Mondays now. I think it misses Mr. Grieve.\"" },
   { w: FROM(3), t: (s) => "\"Saw you on the board this morning! Well. Your name. " + (RW(s) ? "It's up in the bit where people stop and point." : "It's in the bit where people are still deciding.") + " That's a better picture than it sounds.\"" },
-  { t: "\"Rowan! Don't move — no, it's fine, I've got that one already.\"" }
+  { w: NOT(PIPPA_VIS), t: "\"Rowan! Don't move — no, it's fine, I've got that one already.\"" },
+  // Der Visitor in Pippa (Bibel plot.HOSTS.pippa, Punkt 4): „don't move“ nur noch zu Rowan und ernst gemeint; die Kamera bleibt unten (O-351)
+  { w: PIPPA_VIS, t: "\"Hang on — don't move.\" She doesn't lift the camera. She just looks, for rather a long time, and you find you haven't moved." }
 ];
 
 scene("talk_pippa_post_placement", {

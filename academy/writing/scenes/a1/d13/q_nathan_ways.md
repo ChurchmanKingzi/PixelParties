@@ -20,7 +20,7 @@ Je nach Wahl bringt Rowan Tavita das geordnete Heft (leise, ordentlich, enttäus
 - **Tavita** (Option bei Tavita): liest auch die Pfeile; streicht nichts, sagt aber, was schwach ist (Sammys „the dark“: kein Tag, kein Ort, „I can't take the dark into a room“; Nathans eigene Partie). Gideon im Heft: Tavita fragt ihn höflich; Gideon −1, mit gebrochenem Versprechen −3. Brant bekommt die eine Verwarnung; Rückgabe zwei Tage später nach dem Abendessen auf der Row (`vars.q_nathan_ret_day`, Kalender „The Row“). Stufe 3.
 - **Bex** (Option bei Bex): streicht, was sie nicht vertreten kann (schwache Zeilen, Gideons Namen: „I don't read a name out for owning paper“). Sie outet niemanden; Brants Namen braucht sie nicht. Sendung am nächsten Dienstag oder Freitag um sieben (`vars.q_nathan_air_day`, Kalender). `q_nathan_air`: Nathan sieht Bex' Gesicht zum ersten Mal, liest ohne Stocken; „BREAKING: the Terraces tax“. Bex: „Come back. I mean it, I don't say that.“ Fakt `nathan_x_on_air`. Rückgabe am Abend danach auf der Row. Stufe 4. Verpasst Rowan den Sendeabend, war Nathan allein auf Sendung und erzählt es am nächsten Morgen oder Abend in den Commons (`q_nathan_air_heard`, „You MISSED it!“; ebenfalls `nathan_x_on_air`).
 - **Charter**: Nathan: „Give them BACK.“ Brant: „You want them back, win them back.“ Die Herausforderung muss laut, mit Namen, vor Zeugen und mit Einsatz gesprochen werden; Brant nennt den Tag: den nächsten Werktag, 13 Uhr, Terraces (`vars.q_nathan_duel_day`, Kalender); nie die Cup-Tage 19/20 (Freshman Cup, `55h-freshman-cup.js`), an denen auch keine Herausforderung kommt. Rowan kann die Herausforderung noch abbrechen („Not today“); dann kommt die Szene frühestens am nächsten Werktag mittags wieder (`vars.q_nathan_chal_skip`).
-  - Rowan spielt: Einsatz ist seine seltenste übrige Karte, nie eine aus einem seiner Decks (`vars.q_nathan_ante_card/rar`, wie beim Tausch `STORY.trade.spare`; ohne solche Karte fünfzehn Smug Coins) gegen alle Karten im Heft. Warum dieses Duell: Brant gibt nur zurück, was man ihm abgewinnt, und die Charter macht den Einsatz bindend. Sieg → Rückgabe sofort. Niederlage → Rowan zahlt, der Beweis bleibt wahr, Nathan bringt das Heft am selben Abend selbst zu Tavita (Weg `tavita`).
+  - Rowan spielt: Einsatz ist seine seltenste übrige Karte, nie eine aus einem seiner Decks (`vars.q_nathan_ante_card/rar`, wie beim Tausch `STORY.trade.spare`; ohne solche Karte fünfzehn Smug Coins) gegen alle Karten im Heft. Warum dieses Duell: Brant gibt nur zurück, was man ihm abgewinnt, und die Charter macht den Einsatz bindend. Sieg → Rückgabe sofort. Niederlage → Rowan zahlt, der Beweis bleibt wahr, Nathan bringt das Heft am selben Abend selbst zu Tavita (Weg `tavita`). Brant spielt die Quest-Fassung `academy_brant_charter` (wie in Livvies Charter-Duell; O-367: gegen das Bibel-„Pyre“ gewann Rowans Startdeck CPU gegen CPU 36 von 40, gegen die Charter-Fassung 75 von 120, etwa 60 %); das Bibel-„Pyre“ bleibt unverändert.
   - Nathan spielt, Rowan auf der Bank: Ergebnis nach Rowans Rat am Vortag: „Don't talk your hand through“ (`q_nathan_coached`, Kanon `nathan_x_narrates_hand`) → Nathan spielt schweigend und gewinnt; sonst erklärt er im vierten Zug seine Hand und verliert seine drei Rares. Danach wie oben.
   - Sammys unberichtigte Zeile: Brant fragt nach Tag und Ort („Which day was that, Whisper? Where?“); sie wird gestrichen.
 - Zeynep (ohne `met_zeynep`: „the ladder registrar“) bringt das Stempelbuch der Ladder herunter, weil ein Charter-Ergebnis irgendwo amtlich stehen muss.
@@ -39,10 +39,10 @@ Drei Temperaturen: Tavita ruhig und groß, Bex schnell und großzügig (sie scha
 - `q_nathan_tavita` — 71-q-nathan.js:535 · ~198 Wörter
 - `q_nathan_bex` — 71-q-nathan.js:553 · ~176 Wörter
 - `q_nathan_air` — 71-q-nathan.js:568 · ~410 Wörter
-- `q_nathan_air_heard` — 71-q-nathan.js:885 · ~125 Wörter
+- `q_nathan_air_heard` — 71-q-nathan.js:887 · ~125 Wörter
 - `q_nathan_challenge` — 71-q-nathan.js:597 · ~358 Wörter
 - `q_nathan_charter` — 71-q-nathan.js:643 · ~453 Wörter
-- `q_nathan_stall` — 71-q-nathan.js:854 · ~275 Wörter
+- `q_nathan_stall` — 71-q-nathan.js:856 · ~275 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_tavita_evening1` in Freetime tavita
