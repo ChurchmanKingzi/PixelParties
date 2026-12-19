@@ -125,3 +125,27 @@ test('CPU: nimmt den Zuschlag nur in Kauf, wenn der Held den erhöhten Schaden �
   assert.deepEqual(s.cpuResponse(null, 'generic', { type: 'confirm', _batling: { amount: 50, hp: 90 } }), { confirmed: false });
   assert.deepEqual(s.cpuResponse(null, 'generic', { type: 'zonePick', zones: [{ owner: 0, heroIdx: 1, slotIdx: 2 }] }), { owner: 0, heroIdx: 1, slotIdx: 2 });
 });
+
+test('TRUE DAMAGE (Acid Vial & Co.: nicht senkbar, aber erhöhbar): Batling wird auch dort beschworen, der Schaden steigt um 40', async () => {
+  const t = neu();
+  const hp0 = t.ich.heroes[0].hp;
+  await t.e.actionDealTrueDamage({ name: 'Acid Vial', cardName: 'Acid Vial', owner: 1, controller: 1, heroIdx: 0 }, t.ich.heroes[0], 150, { type: 'other' });
+  assert.equal(aufBrett(t).length, 1, 'beschworen');
+  assert.equal(aufBrett(t)[0].heroIdx, 0);
+  assert.equal(hp0 - t.ich.heroes[0].hp, 190, '150 + 40');
+  assert.equal(t.prompts[0].type, 'confirm');
+});
+
+test('Puzzle-CPU setzt die Reaction IMMER ein: bestätigt auch, wenn der Held den erhöhten Schaden nicht überlebt; Zonenwahl automatisch', async () => {
+  const s = require('../cards/effects/_loader').loadCardEffect(CARD);
+  assert.deepEqual(s.cpuResponse({ isPuzzle: true }, 'generic', { type: 'confirm', _batling: { amount: 50, hp: 60 } }), { confirmed: true });
+  assert.deepEqual(s.cpuResponse({ isPuzzle: false }, 'generic', { type: 'confirm', _batling: { amount: 50, hp: 60 } }), { confirmed: false });
+  // ganzer Weg mit dem echten Standard-Responder des Puzzle-Gegners (keine Test-Stummel für promptGeneric)
+  const t = neu({ hp: 120 });
+  delete t.e.promptGeneric;
+  t.e.isPuzzle = true; t.e._cpuPlayerIdx = 0;
+  const hp0 = t.ich.heroes[0].hp;
+  await t.e.actionDealTrueDamage({ name: 'Acid Vial', cardName: 'Acid Vial', owner: 1, controller: 1, heroIdx: 0 }, t.ich.heroes[0], 100, { type: 'other' });
+  assert.equal(aufBrett(t).length, 1, 'Puzzle-CPU hat den Batling eingesetzt, obwohl 140 Schaden den Helden (120 HP) besiegen');
+  assert.equal(hp0 - t.ich.heroes[0].hp, hp0, 'Held fällt (140 ≥ 120): der Zuschlag wurde angewendet');
+});
