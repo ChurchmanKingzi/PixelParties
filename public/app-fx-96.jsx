@@ -363,6 +363,7 @@
     );
   }
   root.PpFx96Plakette = PpFx96Plakette;
+  root.PpFx96Felder = { kreatur: FELDER_KREATUR, held: FELDER_HELD };   // welche Zählerfelder eine Plakette tragen (der Puzzle-Editor zeigt genau diese als Plakette, den Rest als Abzeichen)
   root.PP_FX96_ARTEN = ARTEN;
 
   // ═══════════════════════════ 2) STÄNDE + MELDEN ═══════════════════════════

@@ -475,6 +475,11 @@ function pzBadgeDefs(fest, gen) {
   if (!gen || !gen.length) return fest;
   return [...fest, ...gen.filter(d => !fest.some(f => f.key === d.key)).map(d => ({ key: d.key, icon: d.icon, label: d.label }))];
 }
+/** Abzeichen, für die das Spiel KEINE Zähler-Plakette hat (Regeneration-Stufe, Diamond …): nur die bleiben als `CounterBadges`; alle Plaketten-Zähler zeigt der Editor genau wie das Spiel. */
+function pzOhnePlakette(defs, held) {
+  const F = (window.PpFx96Felder && (held ? window.PpFx96Felder.held : window.PpFx96Felder.kreatur)) || {};
+  return defs.filter(d => !(d.key in F));
+}
 function CounterBadges({ source, defs, unten }) {
   if (!source) return null;
   const shown = defs.filter(d => (source[d.key] || 0) > 0);
@@ -4400,7 +4405,13 @@ function PuzzleCreator() {
                   {hero.statuses?.healReversed && <HealReversedOverlay />}
                   {hero.statuses?.shielded && <ImmuneIcon heroName={hero.name} statusType="shielded" />}
                   {hero.statuses?.immune && !hero.statuses?.shielded && <ImmuneIcon heroName={hero.name} statusType="immune" />}
-                  <CounterBadges source={hero} defs={pzBadgeDefs(PUZZLE_HERO_COUNTER_BADGES, pzZaehlerDefs(hero.name, true))} unten />
+                  {/* Zähler wie im Spiel: Plaketten (app-fx-96, `PpZaehlerHeld`) in der Reihe unten zwischen Figur und HP/ATK, mit Hover-Text; Abzeichen nur für Zähler ohne Plakette */}
+                  <div className="badge-zaehler-unten"
+                    onMouseEnter={(e) => { const k = e.currentTarget.parentElement?.querySelector('.board-card'); if (k?._ppTip && window._boardTooltipSetter) window._boardTooltipSetter(k._ppTip); }}
+                    onMouseLeave={() => { window._boardTooltipSetter?.(null); }}>
+                    <PpZaehlerHeld hero={hero} pi={si} i={hi} />
+                  </div>
+                  <CounterBadges source={hero} defs={pzOhnePlakette(pzBadgeDefs(PUZZLE_HERO_COUNTER_BADGES, pzZaehlerDefs(hero.name, true)), true)} unten />
                   {/* v1143: ohne Handliste — StatusBadges liefert selbst null */}
                   <StatusBadges statuses={{ ...(hero.statuses || {}), _extraLife: hero._extraLife,
                     // Hook-Up Haunting: dasselbe Abzeichen mit demselben Tooltip wie im Spiel (`app-shared.jsx`, StatusBadges)
@@ -4665,7 +4676,9 @@ function PuzzleCreator() {
                           const alle = zusatz ? { ...(cs.buffs || {}), ...zusatz } : cs.buffs;
                           return <BuffColumn buffs={alle} statuses={cs} />;
                         })()}
-                        <CounterBadges source={cs} defs={pzBadgeDefs(PUZZLE_COUNTER_BADGES, pzZaehlerDefs(cards[0], false))} />
+                        {/* Zähler wie im Spiel: Plaketten (app-fx-96, `PpZaehlerKreatur`) in einer Reihe unten auf der Karte, mit Hover-Text; Abzeichen nur für Zähler ohne Plakette */}
+                        <PpZaehlerKreatur cc={cs} cKey={`pz-${si}-${hi}-${slot}`} name={cards[cards.length - 1]} />
+                        <CounterBadges source={cs} defs={pzOhnePlakette(pzBadgeDefs(PUZZLE_COUNTER_BADGES, pzZaehlerDefs(cards[0], false)), false)} />
                       </>;
                     })() : <div className="board-zone-empty">{item.isIsland ? 'Island' : 'Support'}</div>}
                   </div>

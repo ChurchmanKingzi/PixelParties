@@ -91,3 +91,15 @@ test('Editor und Server sind verdrahtet: Tabelle per API, Feld je Zähler, Speic
   assert.match(server, /Math\.min\(d\.max, cs\[d\.key\]\)/);
   assert.match(server, /Math\.min\(d\.max, h\[d\.key\]\)/);
 });
+
+test('Editor zeigt Counter wie das Spiel: Zähler-Plaketten (PpZaehlerKreatur / PpZaehlerHeld) mit Hover-Text, Abzeichen nur für Zähler ohne Plakette', () => {
+  const editor = lies('public/app-puzzle.jsx');
+  assert.match(editor, /<PpZaehlerKreatur cc=\{cs\} cKey=/);
+  assert.match(editor, /<PpZaehlerHeld hero=\{hero\} pi=\{si\} i=\{hi\} \/>/);
+  assert.match(editor, /className="badge-zaehler-unten"/, 'Heldenreihe wie im Spiel');
+  assert.match(editor, /pzOhnePlakette\(/);
+  assert.match(lies('public/app-fx-96.jsx'), /root\.PpFx96Felder = \{ kreatur: FELDER_KREATUR, held: FELDER_HELD \}/);
+  // das Spiel nutzt dieselben Komponenten an derselben Stelle
+  const board = lies('public/app-board.jsx');
+  assert.match(board, /<PpZaehlerKreatur cc=\{cc\} cKey=/); assert.match(board, /<PpZaehlerHeld hero=\{hero\}/);
+});
