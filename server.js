@@ -82,6 +82,7 @@ const { sendMail } = require('./mailer');
 const playerProfile = require('./player-profile');
 const botApi = require('./bot-api');
 const funnelModule = require('./funnel');   // Spieler-Trichter (Besucher -> Gast -> Tutorial -> Konto), Auswertung nur mit FUNNEL_TOKEN   // MoniaBot (Discord): Konto-Verknüpfung + Bot-Routen
+const SingleHero = require('./public/single-hero.js');   // Modus „Single Hero“: nur der mittlere Hero, Bannliste (public/single-hero.js)
 const skillTest = require('./skilltest');   // Modus „Skill Test" (Lobby, Vorbereitung, Rounds)
 const { K: ELO_K, placementDelta } = require('./placement-elo');   // Ranked-Elo nach Platzierung (Draft + Skill Test)
 const { isSeat, opponentOfGs, playerCountGs, emitToOpponentsGs } = require('./cards/effects/_opp');
@@ -6009,7 +6010,7 @@ function roomInviteInfo(roomId) {
     open: roomIsOpenLobby(room),
     full: room.players.length >= (room.maxPlayers || 2),
     kind: room.cubeDraft ? 'draft' : (room.skillTest ? 'skilltest' : 'game'),
-    label: room.cubeDraft ? 'Cube Draft' : (room.skillTest ? 'Skill Test' : 'Game'),
+    label: room.cubeDraft ? 'Cube Draft' : (room.skillTest ? 'Skill Test' : (room.singleHero ? 'Single Hero' : 'Game')),
     type: room.type,
     memberIds: [...room.players, ...room.spectators].map(m => m.userId).filter(Boolean),
   };
@@ -7097,6 +7098,7 @@ function sendGameState(room, playerIdx, extra) {
     academyPuzzle: gs.academyPuzzle || null,
     skillTest: skillTest.publicState(gs, room.engine),   // Skill Test: Round, Reihenfolge, erschöpfte Akteure …
     isTutorial: gs.isTutorial || false,
+    singleHero: !!gs.singleHero,   // Modus „Single Hero“: der Client zeichnet die äußeren Hero-/Ability-/Support-/Surprise-Zonen nicht
     // Kampagnen-Duell: das Kampffeld blendet damit Deck-Auswahl und
     // Revanche aus und zeigt stattdessen "Weiter" (der Ausgang gehört
     // der Story, nicht dem Spieler).
@@ -7996,6 +7998,7 @@ function sendSpectatorGameState(room) {
     academyPuzzle: gs.academyPuzzle || null,
     skillTest: skillTest.publicState(gs, room.engine),   // Skill Test: Round, Reihenfolge, erschöpfte Akteure …
     isTutorial: gs.isTutorial || false,
+    singleHero: !!gs.singleHero,   // Modus „Single Hero“: der Client zeichnet die äußeren Hero-/Ability-/Support-/Surprise-Zonen nicht
     // Kampagnen-Duell: das Kampffeld blendet damit Deck-Auswahl und
     // Revanche aus und zeigt stattdessen "Weiter" (der Ausgang gehört
     // der Story, nicht dem Spieler).
@@ -16783,6 +16786,15 @@ async function setupGameState(room) {
       room._deckIdentity[idx] = playerProfile.deckIdentityOf(deck);
     }
 
+    // Single Hero: Karten, die einen Hero automatisch besiegen, sind gebannt — ein solches Deck startet nicht (Spielgestalter 19.12.2026).
+    if (room.singleHero) {
+      const verboten = SingleHero.bannedInDeck(deck);
+      if (verboten.length) {
+        const err = new Error(SingleHero.bannedMessage(verboten, p.username));
+        err.singleHeroBanned = { seat: idx, username: p.username, cards: verboten };
+        throw err;
+      }
+    }
     // Headless-Trainingsspiele (`runHeadlessTrainingGame`, userId `cpu-train-…`) haben kein Benutzerkonto und laufen laut Kopf des Trainingsmodus
     // ohne Datenbank: kein Nachschlagen, die Tabelle muss nicht einmal existieren. (Vorher scheiterte jede Partie mit `SQLITE_ERROR: no such table:
     // users`, sobald `data/pixel-parties.db` das Schema nicht trug — auf Entwicklungsrechnern, auf denen der Spielserver je lief, fiel das nie auf.)
@@ -16800,7 +16812,10 @@ async function setupGameState(room) {
     const greetingMsg = usr ? '' : cpuMsgs.greeting;
     // Pro Gegner: sollen ALLE Buchstaben leicht wackeln (Waflav)?
     const barkBounce = usr ? false : !!cpuMsgs.bounce;
-    const heroes = (deck?.heroes||[]).map(h => {
+    // Single Hero: nur die mittlere Spalte wird geladen; die äußeren Hero-Plätze bleiben LEER (wie ein leerer Platz im Puzzle: kein Name, 0 HP,
+    // keine Abilities) und nehmen nichts auf — die Engine überspringt Plätze ohne Namen überall, der Client zeichnet sie gar nicht (`gs.singleHero`).
+    const heroes = (deck?.heroes||[]).map((h0, hi0) => {
+      const h = (room.singleHero && hi0 !== SingleHero.MIDDLE) ? { hero: null, ability1: null, ability2: null } : h0;
       const c = h.hero ? cardsByName[h.hero] : null;
       return { name:h.hero, hp:c?.hp||0, maxHp:c?.hp||0, atk:c?.atk||0, baseAtk:c?.atk||0, ability1:h.ability1||null, ability2:h.ability2||null, statuses:{} };
     });
@@ -16845,6 +16860,7 @@ async function setupGameState(room) {
       rarityLedger: spielerLedger || null, rarityZones: spielerLedger ? (spielerInfo.zones || null) : null });
   }
   room.gameState = { players:playerStates, areaZones:[[],[]], turn:0, activePlayer:0, currentPhase:0, result:null, rematchRequests:[], awaitingFirstChoice:true,
+    singleHero: !!room.singleHero,   // Modus „Single Hero“: nur der mittlere Hero (äußere Plätze leer und unsichtbar)
     _gameStartTime: Date.now(),
     // Gegner-Schluessel fuer die SC-Limits (sc-rewards.js). v1381: eine CPU
     // hat keinen Socket und landete bisher als 'unknown' im selben Topf wie
@@ -17358,7 +17374,7 @@ io.on('connection', (socket) => {
     }
   });
 
-  socket.on('create_room', async ({ type, playerPw, specPw, deckId, format, cubeDraft, skillTest: skillTestRaw } = {}) => {
+  socket.on('create_room', async ({ type, playerPw, specPw, deckId, format, cubeDraft, skillTest: skillTestRaw, singleHero } = {}) => {
     if (!currentUser) return;
     const fmt = [1, 3, 5].includes(format) ? format : 1;
     const roomId = uuidv4().substring(0, 8);
@@ -17438,6 +17454,8 @@ io.on('connection', (socket) => {
       privateChatHistory: {},
       cubeDraft: cubeDraftConfig,
       skillTest: skillTestConfig,
+      // Modus „Single Hero“ (nur normale Partien): nur der mittlere Hero, gebannte Karten (public/single-hero.js)
+      singleHero: !isCubeDraft && !skillTestConfig && singleHero === true,
     };
     rooms.set(roomId, room);
     socket.join('room:' + roomId);
@@ -17633,7 +17651,13 @@ io.on('connection', (socket) => {
     if (room.cubeDraft) return; // Cube Draft rooms use start_cube_draft
     if (room.skillTest) return; // Skill Test rooms use st_start
     const activePlayer = Math.random() < 0.5 ? 0 : 1;
-    await setupGameState(room);
+    try {
+      await setupGameState(room);
+    } catch (err) {
+      // Single Hero: gebannte Karten im Deck → die Partie startet nicht, beide im Raum erfahren warum
+      if (err && err.singleHeroBanned) { io.to('room:' + roomId).emit('join_error', err.message); return; }
+      throw err;
+    }
     await startGameEngine(room, roomId, activePlayer);
   });
 
@@ -19280,7 +19304,16 @@ io.on('connection', (socket) => {
     if (room.gameState.rematchRequests.length >= 2) {
       const loserIdx = room.gameState.result.winnerIdx === 0 ? 1 : 0;
       // Set up fresh game state FIRST so both players see their new hands
-      await setupGameState(room);
+      try {
+        await setupGameState(room);
+      } catch (err) {
+        // Single Hero: ein Deckwechsel vor der Revanche brachte gebannte Karten mit — keine Revanche, beide erfahren warum
+        if (!(err && err.singleHeroBanned)) throw err;
+        room.gameState.rematchRequests = [];
+        io.to('room:' + roomId).emit('join_error', err.message);
+        for (let i=0;i<2;i++) sendGameState(room, i);
+        return;
+      }
       for(let i=0;i<2;i++) sendGameState(room, i); sendSpectatorGameState(room);
       // Now ask the loser who goes first — no time limit
       const loserPs = room.gameState.players[loserIdx];
@@ -20623,13 +20656,25 @@ io.on('connection', (socket) => {
       _currentDecks: [snapshotDeck(playerDeck), cpuSnapshot],
       // Merker für die Revanche-Behandlung und den Abschluss.
       _campaign: campaign || null,
+      singleHero: !!(campaign && campaign.singleHero),   // Single Hero (Kampagne)
       // Skin-Game: Skin des mittleren Gegner-Helden (siehe CPU-SKIN-SYSTEM).
       _cpuSkin: cpuSkin,
     };
     rooms.set(roomId, room);
     socket.join('room:' + roomId);
 
-    await setupGameState(room);
+    try {
+      await setupGameState(room);
+    } catch (err) {
+      // Single Hero: gebannte Karten in Spieler- oder Gegnerdeck — Raum wieder abbauen, die Meldung nennt die Karten
+      if (err && err.singleHeroBanned) {
+        socket.leave('room:' + roomId);
+        cleanupRoom(roomId);
+        socket.emit('cpu_battle_error', (err.singleHeroBanned.seat === 1 ? "The opponent's deck" : 'Your deck') + ' contains cards that are banned in Single Hero: ' + err.singleHeroBanned.cards.join(', '));
+        return;
+      }
+      throw err;
+    }
     // Die CPU spielt mit ihrer eigenen Gegner-Sleeve (cpu-sleeves.js).
     if (!campaign && room.gameState.players?.[1]) {
       room.gameState.players[1].cardback = cpuSleeves.urlForDeck(cpuDeckId) || room.gameState.players[1].cardback || null;
@@ -20913,7 +20958,7 @@ io.on('connection', (socket) => {
   // createCpuBattle auch ausgewertet, fiel aber genau hier unter den
   // Tisch. Ergebnis: das Kampffeld fiel weiter auf den Zuschnitt des
   // mittleren Helden zurück.
-  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena, sleeve, drinkFx, skillFx, lines, opponentDeck, goal, playerFirst, playerLast } = {}) => {
+  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena, sleeve, drinkFx, skillFx, lines, opponentDeck, goal, playerFirst, playerLast, singleHero } = {}) => {
     if (!currentUser) return;
     // Academy: Sprüche mit Rowans gewähltem Namen (academyNameSwap) — die mitgeschickten oder die der Figur aus academy-lines.json
     const acadFirst = academyNameOf(playerFirst, 'Roman'), acadLast = academyNameOf(playerLast, 'Carter');
@@ -20943,6 +20988,7 @@ io.on('connection', (socket) => {
       : { duelId, opponent, opponentName, opponentAvatar, ante: !!ante };
     // Kampffeld (app-fx-55 `PP_BF_KAMPAGNE`): nur eine schlichte Kennung; unbekannte Werte nimmt der Client als Duell-Tisch.
     campaign.arena = (typeof arena === 'string' && /^[a-z]{2,24}$/.test(arena)) ? arena : null;
+    campaign.singleHero = singleHero === true;   // Modus „Single Hero“: beide Seiten spielen nur ihren mittleren Hero; gebannte Karten verhindern den Start
     createCpuBattle({ campaign })
       .catch(err => {
         console.error('[Campaign] Duell-Start fehlgeschlagen:', err.message, err.stack);
@@ -23023,6 +23069,7 @@ function getRoomList() {
         timerDisabled: !!r.cubeDraft.timerDisabled,
       } : null,
       skillTest: skillTest.summary(r),
+      singleHero: !!r.singleHero,
     }));
 }
 
@@ -23060,6 +23107,7 @@ function sanitizeRoom(room, forUser) {
       phase: room.cubeDraft.phase,
     } : null,
     skillTest: skillTest.summary(room),
+    singleHero: !!room.singleHero,
   };
 }
 
@@ -23114,6 +23162,7 @@ async function runHeadlessTrainingGame(pinnedDeck, oppDeck, pinnedIdx, gameOpts 
     gameState: null, chatHistory: [], privateChatHistory: {},
     _currentDecks: [snapshotDeck(decks[0]), snapshotDeck(decks[1])],
     _deckNames: [decks[0].name || '?', decks[1].name || '?'],
+    singleHero: !!gameOpts.singleHero,   // Modus „Single Hero“ (Prüfläufe: test/single-hero.test.js)
   };
   rooms.set(roomId, room);
   await setupGameState(room);
@@ -25605,4 +25654,4 @@ initDatabase().then(async () => {
 });
 
 // Für die Headless-Simulation des Skill-Test-Modus (skilltest/sim-bridge.js; PP_ST_SIM=1).
-module.exports = { skillTestHandlers: { doPlaySpell, doPlayCreature, doPlayArtifact, doUseArtifactEffect, doPlaySurprise, doActivateCreatureEffect, doActivateHeroEffect, doActivateEquipEffect, doUsePotion, doConfirmPotion, doPlayAbility, doActivateAbility, doActivateFreeAbility, doActivatePermanent, doActivateDiscardEffect, setupGameState, effectPromptFuer, sendGameState, sendGameStateErzwungen, sendSpectatorGameState } };
+module.exports = { runHeadlessTrainingGame, loadSampleDecks, skillTestHandlers: { doPlaySpell, doPlayCreature, doPlayArtifact, doUseArtifactEffect, doPlaySurprise, doActivateCreatureEffect, doActivateHeroEffect, doActivateEquipEffect, doUsePotion, doConfirmPotion, doPlayAbility, doActivateAbility, doActivateFreeAbility, doActivatePermanent, doActivateDiscardEffect, setupGameState, effectPromptFuer, sendGameState, sendGameStateErzwungen, sendSpectatorGameState } };

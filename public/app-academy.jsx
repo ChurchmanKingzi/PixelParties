@@ -418,6 +418,7 @@ function AcademyScreen() {
           opponentDeck: (m.opponentDeck && typeof m.opponentDeck === 'object') ? m.opponentDeck : null,   // Swap Night (academy/src/96-lanes.js): die Figur spielt Rowans Deck
           lines: (m.lines && typeof m.lines === 'object') ? m.lines : null,   // eigene Duell-Sprüche (Friday Night Draft: die Figur spielt ein Pool-Deck, academy/src/fnd.js)
           goal: (m.goal && typeof m.goal === 'object') ? m.goal : null,   // Ziel des Duells (Town Rally: { winBy } / { survive }, server.js academyGoalFromClient)
+          singleHero: m.singleHero === true,   // Modus „Single Hero“ (step.singleHero): nur der mittlere Hero, Bannliste public/single-hero.js
         });
       }
     };

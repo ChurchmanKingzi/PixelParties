@@ -1398,7 +1398,7 @@ function PlayScreen() {
   // selection, per-pack and per-card timers, separate Prelims / Finale
   // Bo lengths, and a simultaneous-vs-consecutive game-flow toggle live
   // alongside the standard Ranked/Unranked split.
-  const [gameMode, setGameMode] = useState('constructed'); // 'constructed' | 'draft' | 'skilltest'
+  const [gameMode, setGameMode] = useState('constructed'); // 'constructed' | 'draft' | 'skilltest' | 'singlehero' (normale Partie nur mit dem mittleren Hero)
   // Skill Test: 2–8 Sitze (Menschen + CPUs), Timer wahlweise aus.
   const [skillTestOpts, setSkillTestOpts] = useState({ prepTimerSec: 300, turnTimerSec: 90 });
   const [draftCubeId, setDraftCubeId] = useState('');
@@ -1675,7 +1675,9 @@ function PlayScreen() {
     if (!currentDeckObj) { notify('Select a deck first', 'error'); return; }
     const v = isDeckLegal(currentDeckObj);
     if (!v.legal) { notify('Deck not legal: ' + v.reasons.join(', '), 'error'); return; }
-    socket.emit('create_room', { type: gameType, format: gameFormat, playerPw: playerPw || null, specPw: specPw || null, deckId: selectedDeck });
+    const einzel = gameMode === 'singlehero';
+    if (einzel) { const verboten = window.SingleHero ? window.SingleHero.bannedInDeck(currentDeckObj) : []; if (verboten.length) { notify(window.SingleHero.bannedMessage(verboten), 'error'); return; } }
+    socket.emit('create_room', { type: gameType, format: gameFormat, playerPw: playerPw || null, specPw: specPw || null, deckId: selectedDeck, singleHero: einzel });
     setCreating(false);
     setPlayerPw(''); setSpecPw('');
   };
@@ -1686,6 +1688,7 @@ function PlayScreen() {
       if (!currentDeckObj) { notify('Select a deck first', 'error'); return; }
       const v = isDeckLegal(currentDeckObj);
       if (!v.legal) { notify('Deck not legal: ' + v.reasons.join(', '), 'error'); return; }
+      if (room.singleHero) { const verboten = window.SingleHero ? window.SingleHero.bannedInDeck(currentDeckObj) : []; if (verboten.length) { notify(window.SingleHero.bannedMessage(verboten), 'error'); return; } }
     }
     if (!asSpectator && room.hasPlayerPw && !pw) { setJoinTarget({ room, asSpectator: false }); return; }
     if (asSpectator && room.hasSpecPw && !pw) { setJoinTarget({ room, asSpectator: true }); return; }
@@ -1940,6 +1943,7 @@ function PlayScreen() {
             {isHost ? 'CLOSE ROOM' : 'LEAVE'}
           </button>
           <h2 className="orbit-font" style={{ fontSize: 22, fontWeight: 800, color: 'var(--player-color)' }}>GAME LOBBY</h2>
+          {lobby.singleHero && <span className="badge" style={{ background: 'rgba(179,216,249,.14)', color: '#b3d8f9', fontWeight: 800, letterSpacing: 1 }}>SINGLE HERO</span>}
           <span className="badge" style={{ background: lobby.type === 'ranked' ? 'rgba(249,172,32,.12)' : 'rgba(102,182,255,.12)', color: lobby.type === 'ranked' ? 'var(--accent4)' : 'var(--accent)' }}>
             {lobby.type.toUpperCase()}
           </span>
@@ -2090,6 +2094,7 @@ function PlayScreen() {
                     <div style={{ display: 'flex', gap: 6 }}>
                       {isDraft && <span className="badge" style={{ background: 'rgba(179,216,249,.14)', color: '#b3d8f9', fontSize: 11, fontWeight: 800, padding: '3px 10px', border: '1px solid rgba(179,216,249,.3)', letterSpacing: 1 }}>CUBE DRAFT</span>}
                       {r.skillTest && <span className="badge" style={{ background: 'rgba(255,208,102,.14)', color: '#ffd066', fontSize: 11, fontWeight: 800, padding: '3px 10px', border: '1px solid rgba(255,208,102,.3)', letterSpacing: 1 }}>🎯 SKILL TEST</span>}
+                      {r.singleHero && <span className="badge" style={{ background: 'rgba(179,216,249,.14)', color: '#b3d8f9', fontSize: 11, fontWeight: 800, padding: '3px 10px', border: '1px solid rgba(179,216,249,.3)', letterSpacing: 1 }}>SINGLE HERO</span>}
                       {!isDraft && !r.skillTest && r.format > 1 && <span className="badge" style={{ background: 'rgba(255,255,255,.1)', color: '#fff', fontSize: 12, fontWeight: 800, padding: '3px 10px', border: '1px solid rgba(255,255,255,.2)', letterSpacing: 1 }}>Bo{r.format}</span>}
                       <span className="badge" style={{ background: r.type === 'ranked' ? 'rgba(249,172,32,.18)' : 'rgba(102,182,255,.15)', color: r.type === 'ranked' ? '#ffb91a' : '#1aedff', fontSize: 11, fontWeight: 800, padding: '3px 10px', border: r.type === 'ranked' ? '1px solid rgba(249,172,32,.35)' : '1px solid rgba(102,182,255,.3)', textTransform: 'uppercase', letterSpacing: 1 }}>
                         {r.type}
@@ -2202,6 +2207,10 @@ function PlayScreen() {
                     title="2–8 players: build a base from random cards, then act turn by turn">
                     🎯 SKILL TEST
                   </button>
+                  <button className={'btn' + (gameMode === 'singlehero' ? ' glow-border' : '')} onClick={() => setGameMode('singlehero')} style={{ flex: 1 }}
+                    title="Only your middle Hero takes part — the outer Hero Zones don't exist. Decks with cards that defeat a Hero outright are banned.">
+                    SINGLE HERO
+                  </button>
                 </div>
               </div>
               <div>
@@ -2212,7 +2221,12 @@ function PlayScreen() {
                 </div>
               </div>
               {gameMode === 'skilltest' && <SkillTestCreateOptions opts={skillTestOpts} setOpts={setSkillTestOpts} ranked={gameType === 'ranked'} />}
-              {gameMode === 'constructed' && (
+              {gameMode === 'singlehero' && (
+                <div style={{ fontSize: 11, color: 'var(--text2)', lineHeight: 1.5, padding: '6px 8px', border: '1px solid var(--bg4)', borderRadius: 4 }}>
+                  Only your <b>middle Hero</b> (with its Starting Abilities) is played. Cards that defeat a Hero outright ({(window.SingleHero ? window.SingleHero.BANNED : []).join(', ')}) are banned.
+                </div>
+              )}
+              {(gameMode === 'constructed' || gameMode === 'singlehero') && (
                 <div>
                   <div style={{ fontSize: 11, color: 'var(--text2)', marginBottom: 4 }}>Format</div>
                   <div style={{ display: 'flex', gap: 8 }}>
