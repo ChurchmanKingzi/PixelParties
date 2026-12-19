@@ -1,0 +1,21 @@
+{
+  "creature": "Abandoned Baby Batling",
+  "sheet": "abandoned-baby-batling.png",
+  "frameWidth": 17,
+  "frameHeight": 30,
+  "frames": 48,
+  "frameMs": 80,
+  "loop": true,
+  "layout": "horizontal",
+  "padTop": 2,
+  "padLeft": 2,
+  "padRight": 2,
+  "padBottom": 2,
+  "faceX": 8.5,
+  "kern": {
+    "x": 3,
+    "y": 2,
+    "w": 11,
+    "h": 16
+  }
+}
