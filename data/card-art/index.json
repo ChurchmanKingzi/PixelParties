@@ -6087,5 +6087,6 @@
   "Divine Gift of Nature": {"id":"Divine_Gift_of_Nature","kind":"a"},
   "Heirloom Flower Rose": {"id":"Heirloom_Flower_Rose","kind":"a"},
   "Heirloom Flower Peony": {"id":"Heirloom_Flower_Peony","kind":"a"},
-  "Abandoned Baby Batling": { "id": "Abandoned_Baby_Batling", "kind": "a" }
+  "Abandoned Baby Batling": { "id": "Abandoned_Baby_Batling", "kind": "a" },
+  "Finders Keepers": { "id": "Finders_Keepers", "kind": "a" }
 }

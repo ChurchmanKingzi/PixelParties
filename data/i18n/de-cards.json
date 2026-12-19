@@ -3177,6 +3177,10 @@
 "name": "Ausgesetztes Baby-Batling",
 "effect": "Beschwöre diese Kreatur sofort, wenn ein Held, den du kontrollierst und der sie beschwören kann, während des Zuges deines Gegners Schaden nimmt, indem du diesen Schaden um 40 erhöhst. Diese Kreatur muss vom geschädigten Helden beschworen werden."
 },
+"Finders Keepers": {
+"name": "Wer's findet, behält's",
+"effect": "Ziehe 3/4/5 Karten aus dem Deck deines Gegners. Du darfst danach sofort einen Angriff oder Zauber aus diesen Karten mit dem Nutzer einsetzen oder eine Kreatur aus diesen Karten mit ihm beschwören, falls möglich."
+},
 "Divine Gift of Time": {
 "name": "Göttliche Gabe der Zeit",
 "effect": "Du kannst nur 1 \"Göttliche Gabe\"-Karte pro Spiel aktivieren.\nSpiele diese Karte sofort, wenn 1 oder mehr Karten von irgendwo auf deinen Ablagestapel gelegt werden. Füge diese Karten stattdessen deiner Hand hinzu."
@@ -5973,6 +5977,7 @@
 "Heirloom Flower Rose": "w",
 "Heirloom Flower Peony": "w",
 "Abandoned Baby Batling": "n",
+"Finders Keepers": "n",
 "Bonded Companion Humby": "m",
 "Bonded Companion Mellvy": "m",
 "Bonded Companion Orphy": "m",

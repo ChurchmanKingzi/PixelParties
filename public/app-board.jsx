@@ -35954,6 +35954,64 @@ const ANIM_REGISTRY = {
     return ppSalve(malen, ENDE + 40, vorbereiten, { extra: 40 });
   })(),
   // ═════════════════════════════════════════════════════════════════
+  //  Finders Keepers (PP MSTR) — PIXELART, Brett-Animation: eine goldene Lupe fliegt vom WIRKENDEN HELDEN auf einem Bogen über das GEGNER-DECK (`targets: [{ owner, deck: true }]`,
+  //  Ursprung = der Held), kreist dort einmal über dem Stapel (leichtes Wippen, das Glas funkelt) und „findet" die Karten: goldene Funkelkreuze springen aus dem Deck hoch und lösen
+  //  sich ab, während die Karten (`play_pile_transfer`, Gegnerdeck → Hand) davonfliegen; zuletzt blendet die Lupe aus. Gespielt von finders-keepers.js (520 ms Vorlauf bis zur ersten Karte).
+  //  Zeiten: Anflug 0–520, Kreisen 520–1100 (Funkelkreuze ab 520), Ausblenden 1100–1500 (`duration` 1500). Feste Palette, Dithering statt Alpha, kein Schein.
+  // ═════════════════════════════════════════════════════════════════
+  finders_keepers: (() => {
+    const GOLD = ['#f9ecb3', '#ffd066', '#a87c00'].map(ppHex);        // hell, Mitte, dunkel (Fassung)
+    const GLAS = ['#fff196', '#ffdd00', '#ff8b1a'].map(ppHex);        // Glas golden gedithert
+    const GRIFF = ['#9d612f', '#5a341a'].map(ppHex);
+    const WEISS = ppHex('#ffffff');
+    const ENDE = 1500, ANFLUG = 520, KREISEN_BIS = 1100;
+    const R = 8;
+    const klemme = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const glatt = (u) => { const x = klemme(u, 0, 1); return x * x * (3 - 2 * x); };
+    const vorbereiten = () => ({
+      funkeln: Array.from({ length: ppFxN(12) }, (_, i) => ({ ab: ANFLUG + 10 + i * 50, dx: (Math.random() - 0.5) * 0.8, hoch: 6 + Math.random() * 12, hell: i % 3 !== 0 })),
+    });
+    const malen = (g, t, sz, teile) => {
+      const z = sz.ziele[0];
+      if (!z) return;
+      const aus = t > KREISEN_BIS ? Math.max(0, 1 - (t - KREISEN_BIS) / (ENDE - KREISEN_BIS)) : 1;
+      if (aus <= 0) return;
+      // Bahn der Lupe: Bogen vom Helden zur Deckmitte, dann ein kleiner Kreis darüber
+      const bahn = (zeit) => {
+        if (zeit < ANFLUG) {
+          const k = glatt(zeit / ANFLUG);
+          return { x: sz.O.x + (z.x - sz.O.x) * k, y: sz.O.y + (z.y - sz.O.y) * k - Math.sin(k * Math.PI) * 16 };
+        }
+        const w = (zeit - ANFLUG) / 180;
+        return { x: z.x + Math.cos(w) * 3, y: z.y + Math.sin(w) * 2 };
+      };
+      // Funkelkreuze aus dem Deck: steigen auf, werden kleiner, lösen sich auf
+      for (const f of teile.funkeln) {
+        const al = t - f.ab; if (al < 0 || al > 420) continue;
+        const k = al / 420, r = k < 0.35 ? 1 + k * 7 : 3.4 - (k - 0.35) * 5;
+        const fx = Math.round(z.x + f.dx * z.w * 0.4), fy = Math.round(z.y - z.h * 0.25 - k * f.hoch);
+        const c = f.hell ? GOLD[0] : GLAS[1], rr = Math.max(0, Math.round(r));
+        const a = (1 - k) * aus;
+        for (let d = -rr; d <= rr; d++) { g.put(fx + d, fy, c, a); g.put(fx, fy + d, c, a); }
+        if (rr >= 2) { g.put(fx + 1, fy + 1, WEISS, a); g.put(fx - 1, fy - 1, WEISS, a); }
+      }
+      // Die Lupe
+      const L = bahn(t), a = Math.min(aus, klemme(t / 80, 0, 1));
+      const cx = Math.round(L.x), cy = Math.round(L.y);
+      g.disc(cx, cy, R - 1, GLAS[1], 0.4 * a);
+      g.disc(cx - 2, cy - 2, R - 4, GLAS[0], 0.3 * a);
+      g.ring(cx, cy, R, R, GOLD[1], a);
+      g.ring(cx, cy, R - 1, R - 1, GOLD[0], a);
+      g.ring(cx, cy, R + 1, R + 1, GOLD[2], a * 0.9);
+      for (let k = 0; k < 9; k++) {
+        const hx = cx + Math.round(R * 0.72) + k, hy = cy + Math.round(R * 0.72) + k;
+        g.put(hx, hy, GRIFF[0], a); g.put(hx + 1, hy, GRIFF[1], a); g.put(hx, hy + 1, GRIFF[1], a);
+      }
+      g.put(cx - 4, cy - 4, WEISS, a); g.put(cx - 3, cy - 4, WEISS, a); g.put(cx - 4, cy - 3, WEISS, a);
+    };
+    return ppSalve(malen, ENDE + 40, vorbereiten, { extra: 40 });
+  })(),
+  // ═════════════════════════════════════════════════════════════════
   //  Live Show (12.10.) — PIXELART, Brett-Animation: ein Bühnenvorhang öffnet sich über der HAND des Gegners (`targets: [{ owner, hand: true }]`, Ursprung = der wirkende Held)
   //
   //  Ein roter Vorhang mit Falten, Goldfransen und Goldstange verdeckt die Kartenreihe, geht dann von der Mitte aus auf und rafft sich an den Rändern zusammen; zwei Scheinwerfer
@@ -58772,6 +58830,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (t === 'breakthrough') { const p = playerByName(entry.player); return <span className="log-status">💥 {pName(p.name, p.color)}'s {cName('Breakthrough')} sent {cName(entry.card)} to the discard pile!</span>; }
       if (t === 'amazing_finding') { const p = playerByName(entry.player); const a = entry.artifacts || []; return <span className="log-status">🔎 {pName(p.name, p.color)}'s {cName('Amazing Finding')} {a.length > 0 ? <>added {a.map((c, i) => <React.Fragment key={i}>{i > 0 ? ', ' : ''}{cName(c)}</React.Fragment>)} to their hand</> : <>found no Artifact</>}{entry.shuffled ? <> and shuffled {cName(entry.shuffled)} back into the deck</> : null}.</span>; }
       // Cell Escape (cell-escape.js): Karten aus dem Gegnerdeck gezogen (keine Namen — der Gegner soll nicht sehen, was fehlt)
+      if (t === 'finders_keepers') { const p = playerByName(entry.player); return <span className="log-status">🔍 {pName(p.name, p.color)}'s {cName('Finders Keepers')} drew {entry.drawn} card{entry.drawn === 1 ? '' : 's'} from {entry.opponent}'s deck.</span>; }
       if (t === 'cell_escape') { const p = playerByName(entry.player); return <span className="log-status">🔓 {pName(p.name, p.color)}'s {cName('Cell Escape')} drew {entry.drawn} card{entry.drawn === 1 ? '' : 's'} from {entry.opponent}'s deck{entry.bonus ? ' (a Hero is Frozen or Stunned: 2 more!)' : ''}.</span>; }
       // Create Secret Room: Karte eingelegt / auf die Hand genommen / aktiviert (create-secret-room.js, _secret-room-shared.js)
       if (t === 'secret_room_set') { const p = playerByName(entry.player); return <span className="log-status">🚪 {pName(p.name, p.color)}'s {cName('Create Secret Room')} hid a card in {entry.hero}'s Surprise Zone.</span>; }

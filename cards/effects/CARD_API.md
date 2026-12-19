@@ -28528,3 +28528,12 @@ Creature/Reaction (Summoning Magic Lv1, 10 HP) — „Immediately summon this Cr
 * **Nicht normal spielbar:** `neverPlayable: true` — `validateActionPlay` lehnt das Handspiel als Aktion ab, die Handkarte ist grau, die CPU spielt sie nie. Externe Beschwörungseffekte (Deck/Ablage/Hand-Beschwörer) nutzen `summonFromPile` und sind nicht betroffen. Das Muster („Reaction-Creature, die nur über ihren Effekt auf das Brett kommt") gilt für künftige Karten genauso.
 * CPU: bestätigt, außer der erhöhte Schaden tötet den Helden und der normale nicht (`_batling: { amount, hp }` in der Frage). Test: `test/abandoned-baby-batling.test.js`.
 * **„Cannot be increased"** (`opts.cannotBeIncreased`, Future Tech Doomsday Bomb, Spirit of the Ultimate Gun): die Engine setzt `ctx.cannotBeIncreased` jetzt VOR der Hook-Runde (`actionDealDamage`); `modifyAmount`/`multiplyAmount` weisen Erhöhungen ab, spätere Multiplikatoren fallen auf den Eingangsbetrag zurück. Karten, die einen Treffer erhöhen oder sich dafür anbieten, lesen `ctx.cannotBeIncreased` und bieten sich nicht an (Batling).
+
+## Finders Keepers (PP MSTR): Ziehen aus dem Gegnerdeck, dann sofortige Zusatzaktion „aus diesen Karten"
+
+Spell/Normal Magic Arts Lv1 — „Draw 3/4/5 cards from your opponent's deck. You may then immediately use an Attack or Spell or summon a Creature from among those cards with the user, if possible."
+
+* **3/4/5** = Magic-Arts-Level des Nutzers (`effectiveSchoolLevelForCaster`, `scaledByLevel`). Ziehen über `zieheAusGegnerDeck` (Bauform Cell Escape: Sperren, Tuscan Artist, Lilly, Melissa …); der Zauber geht vorher in die Ablage (`aufloesenderSpellInDieAblage`). Normale Aktion (kein „additional Action" im Text).
+* **„immediately use … from among those cards … with the user":** `engine.performImmediateAction(pi, heroIdx, { allowedCardTypes: ['Attack','Spell','Creature'], cardNameFilter: name ∈ gezogene Namen })` — Muster für „aus diesen gerade gezogenen Karten": der Namensfilter schränkt die Auswahl ein (und schließt Heldeneffekte/Ability-Aktionen aus), Auto-Skip bei „nichts möglich", abbrechbar. Grenze: eine schon vorher gehaltene gleichnamige Karte ist von der gezogenen nicht unterscheidbar.
+* Animation `finders_keepers` (app-board.jsx, `ppSalve`): goldene Lupe fliegt vom Helden über das Gegnerdeck, Funkelkreuze; Klänge `ZONE_ANIM_SFX`. Test: `test/finders-keepers.test.js`.
+

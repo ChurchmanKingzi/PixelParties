@@ -25919,5 +25919,23 @@
     "spellSchool2": "",
     "startingAbility1": "",
     "startingAbility2": ""
+  },
+  {
+    "name": "Finders Keepers",
+    "cardType": "Spell",
+    "subtype": "Normal",
+    "level": 1,
+    "hp": null,
+    "atk": null,
+    "cost": null,
+    "effect": "Draw 3/4/5 cards from your opponent's deck. You may then immediately use an Attack or Spell or summon a Creature from among those cards with the user, if possible.",
+    "archetype": "",
+    "setID": "PP MSTR",
+    "banned": "",
+    "skilltestLegal": false,
+    "spellSchool1": "Magic Arts",
+    "spellSchool2": "",
+    "startingAbility1": "",
+    "startingAbility2": ""
   }
 ]

@@ -3881,6 +3881,14 @@ const ZONE_ANIM_SFX = {
     if (mehr) teile.push({ name: 'elem_ice', opts: { rate: 1.3, volume: 0.45, delay: 120, category: null, dedupe: 0 } });
     return teile;
   },
+  // Finders Keepers — die Lupe fliegt los (Wind/Schnitt, 0 ms), kommt über dem Deck an (Klingeln ~520 ms) und findet die Karten: aufsteigende Funkel-Klänge im Takt der Funkelkreuze (520–1100 ms).
+  finders_keepers: [
+    { name: 'elem_wind',    opts: { rate: 1.5, volume: 0.3 } },
+    { name: 'ping',         opts: { rate: 1.6, volume: 0.4, delay: 520, category: null, dedupe: 0 } },
+    { name: 'pull_sparkle', opts: { rate: 1.2, volume: 0.5, delay: 580, category: null, dedupe: 0 } },
+    { name: 'ping',         opts: { rate: 2.0, volume: 0.3, delay: 760, category: null, dedupe: 0 } },
+    { name: 'ping',         opts: { rate: 2.4, volume: 0.28, delay: 940, category: null, dedupe: 0 } },
+  ],
   // Duel (12.10.) — die Helden rammen einander, Schlag auf Schlag; eine Animation je HIT (alle Zeiten sind animationsrelativ, `playSFXForZoneAnim` legt den Einbau-Versatz von 100 ms selbst dazu).
   // Hit 1 (`runde` 1): Ausholen und Anlauf (Schnitt ~80 / ~140 ms), Aufprall bei ~260 ms (Schlag, tiefer Schnitt, heller Klirr). Jeder weitere Hit: der Rückprall der Karten (leiser Schnitt, 0 ms),
   // Aufprall bei ~120 ms (Schlag, tiefer Schnitt, Klirr — etwas höher je Runde). Nur der erste Teil uebernimmt die Sammelkategorie 'effect'.
