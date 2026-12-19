@@ -33,8 +33,8 @@ Helical entschuldigend und genau; Bex einmal leise.
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~599 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_helical` — 71-q-victoria.js:685 · ~133 Wörter
-- `q_victoria_stop` — 71-q-victoria.js:755 · ~232 Wörter
+- `q_victoria_helical` — 71-q-victoria.js:689 · ~133 Wörter
+- `q_victoria_stop` — 71-q-victoria.js:759 · ~232 Wörter
 - `varchive_look` — 71-q-victoria-archive.js:69 · ~234 Wörter
 
 **Auslöser:**

@@ -24,6 +24,7 @@ Ophelia fängt Rowan abends ab: „Don't.“ Victoria würde vor dem Ausschuss a
 - „Ophelia should hear it from you.“ bei Victoria auf der Bank bis H−1; kam das „Don't.“ erst am Vorabend, auch noch am Anhörungstag bis 15:15 (Text dann „Today I am going to give evidence.“).
 - Sagt Victoria es Ophelia nicht selbst, fragt Ophelia am Morgen der Anhörung (vorher: am Morgen vor H−1) und erfährt alles samt Rowans Hilfe; hat Rowan geholfen (Regeln oder Antrag), ist sie einmal kühl zu ihm: ohne vorheriges „Don't.“ „You could have told me yourself, Vance. I'd have said don't.“, nach abgelehntem „Don't.“ „I said don't, Vance. You did it anyway. Fine. But one of you could have told me before I had to ask.“ Kam das „Don't.“ erst am Vorabend, fragt sie nicht mehr (sie hört es in der Anhörung).
 - Ophelias Satz: „Leave it. It's mine to carry.“
+- `q_victoria_tell` ohne Antrag: Läuft die Antragsfrist noch, „Rowan is finding out how.“; ist sie verstrichen (auch am Anhörungstag), sagt Victoria, dass die Anhörung auf die gewöhnliche Art läuft (`MOTION_LATE`, O-350).
 
 ## Ton
 Ophelia knapp, mit Zusammenziehungen, „Meaning what.“; Victoria eben und unbeirrbar.
@@ -34,11 +35,11 @@ Ophelia knapp, mit Zusammenziehungen, „Meaning what.“; Victoria eben und unb
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~938 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_dont` — 71-q-victoria.js:517 · ~279 Wörter
-- `q_victoria_tell` — 71-q-victoria.js:478 · ~492 Wörter
-- `q_victoria_confess` — 71-q-victoria.js:466 · ~96 Wörter
-- `q_victoria_oph_cold` — 71-q-victoria.js:1007 · ~71 Wörter
+**Code-Szenen** (4, zusammen ~974 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_victoria_dont` — 71-q-victoria.js:521 · ~279 Wörter
+- `q_victoria_tell` — 71-q-victoria.js:480 · ~528 Wörter
+- `q_victoria_confess` — 71-q-victoria.js:468 · ~96 Wörter
+- `q_victoria_oph_cold` — 71-q-victoria.js:1011 · ~71 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_victoria_dont` → `q_victoria_dont` 18:00–21:30, wiederholbar
@@ -93,7 +94,7 @@ Ophelia knapp, mit Zusammenziehungen, „Meaning what.“; Victoria eben und unb
 - Affection ophelia -3 (Broke his word to me) (`q_victoria_confess`)
 - +q_victoria_oph_cold_told (`q_victoria_oph_cold`)
 
-**Figuren (Anzahl Redezeilen):** ophelia (17), victoria (12)
+**Figuren (Anzahl Redezeilen):** ophelia (17), victoria (13)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_victoria_dont` → Logik in 71-q-victoria.js

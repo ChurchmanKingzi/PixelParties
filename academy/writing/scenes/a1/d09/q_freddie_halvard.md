@@ -25,6 +25,7 @@ Halvard Riis zählt Schiffe am Münzfernrohr der Lookout Terrace. Für Seite 1 f
 - Beim Wiedersehen (schon `met_halvard`) eine Erzählzeile vor der Wahl („He finishes a stroke before he looks up.“).
 - Seite 3: Schatten liegen vormittags westlich; neun Uhr drei Längen, zehn zwei, elf eine, mittags keine (`halvard_x_q_sun`).
 - Sein Aushang d_ships (Tag 57, `96-jobs_d.js`) hat seit O-213 eine Fassung für Bekannte (`met_halvard`): durch den Briefschlitz „Rowan from the Academy. Freddie Camara's questions. … You asked better ones than most pilots. You keep a better tally, too.“
+- Solange Halvards Zählbuch-Job (`d_ships`) auf Stufe 0 steht, ist er beim Zahnarzt und nicht an der Lookout Terrace (`JOB_DENTIST`, O-349).
 
 ## Ton
 Trocken, genau, widerwillig komisch; er zeigt mehr, als er erklärt.

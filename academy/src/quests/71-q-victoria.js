@@ -165,6 +165,8 @@ const TERMDAY = (d) => { const o = ["", "first", "second", "third", "fourth", "f
 // Stand der Vorbereitung
 const RULES = Fq("rules");
 const MOTION = (s) => !!VS(s, "motion");
+// Frist für den Antrag verstrichen (gleiche Schwelle wie MOTION_OPEN)
+const MOTION_LATE = (s) => !(s.day < D(s, "M") || (s.day === D(s, "M") && s.minutes < MIN(16, 40)));
 const MOTION_OPEN = (s) => RUN(s) && RULES(s) && !MOTION(s) && VS(s, "side") !== "ophelia" && (s.day < D(s, "M") || (s.day === D(s, "M") && s.minutes < MIN(16, 40)));
 // Victoria bringt den Antrag selbst um 16:50 zu Ms. Kirishima (Faculty Wing, werktags bis 17:00): heute, wenn das noch geht, sonst am nächsten
 // Werktag (nie nach der Frist M, weil MOTION_OPEN an M um 16:40 schließt)
@@ -491,7 +493,9 @@ scene("q_victoria_tell", {
     OP(`"I wasn't —" She stops. Victoria is looking at the place beside her ear, perfectly patiently. "Fine. What."`),
     VI((s) => `"${CAP(ONDAY(HDAY(s)))} I am going to give evidence. Ms. Kirishima has a rule. The questions will be written down and one person will speak at a time. Rowan found the rule. I wrote the motion."`, { when: (s) => VS(s, "motion") === "hers" }),
     VI((s) => `"${CAP(ONDAY(HDAY(s)))} I am going to give evidence. Ms. Kirishima has a rule. The questions will be written down and one person will speak at a time. Rowan found the rule and wrote the motion. I signed it."`, { when: (s) => VS(s, "motion") === "rowan" }),
-    VI(`"I am going to give evidence at your hearing. Rowan is finding out how. I wanted you to hear it from me and not from the landing."`, { when: (s) => !MOTION(s) }),
+    VI(`"I am going to give evidence at your hearing. Rowan is finding out how. I wanted you to hear it from me and not from the landing."`, { when: (s) => !MOTION(s) && !MOTION_LATE(s) }),
+    // Frist für den Antrag vorbei (auch am Anhörungstag selbst, O-327): die Anhörung läuft auf die gewöhnliche Art (O-350)
+    VI((s) => `"I am going to give evidence at your hearing, ${HDAY(s)} at four. The ordinary way. Nothing written down, everybody at once." A breath. "I wanted you to hear it from me and not from the landing."`, { when: (s) => !MOTION(s) && MOTION_LATE(s) }),
     OP(`"Don't."`),
     VI(`"I am going to."`),
     N("Ophelia looks at you, briefly and with great precision, the way you'd look at the person who left a gate open. Then back at her sister."),

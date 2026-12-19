@@ -651,7 +651,9 @@ scene("q_nathan_charter", {
     SAY("brant", (s) => "\"" + RANKNAME(s) + ". " + cap(ANTE(s)) + " against Whisper's homework. That's the ante, said out loud.\" The early laugh. \"Relax. It's a joke. The ante isn't.\""),
     IF((s) => CB.weak(s).indexOf("sammy") >= 0, SAY("brant", "\"'The dark'?\" The early laugh. \"Which day was that, Whisper? Where?\" He flicks the page. \"Your homework's got holes.\"")),
     IF((s) => CB.weak(s).indexOf("sammy") >= 0, CB.cross("sammy")),
-    { duel: "q_nathan_charter", arena: "holoarena", opponent: "brant", opponentName: "Brant Kessler", mustWin: false,
+    // Brants Deck: die Quest-Fassung academy_brant_charter (academy/data/decks/figures/brant_charter.txt, wie Livvies Charter-Duell).
+    // O-367: gegen das Bibel-„Pyre“ gewann Rowans Startdeck CPU gegen CPU 36 von 40 (90 %), gegen die Charter-Fassung 75 von 120 (62,5 %).
+    { duel: "q_nathan_charter", arena: "holoarena", opponent: "brant", opponentName: "Brant Kessler", deckId: "brant_charter", mustWin: false,
       onWin: [{ flag: "q_nathan_won" }, AFF(ID, 3, "Won them back"),
         N("Brant looks at the table for a long moment after it ends. Then at the crowd. Then, because the Charter binds and everyone heard the ante, he starts taking cards out of his deck box.")],
       onLose: [{ flag: "q_nathan_lost" }, PAY_ANTE,

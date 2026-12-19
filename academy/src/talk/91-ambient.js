@@ -35,6 +35,7 @@ const WD = (s) => s.day >= 2 && DOW(s) <= FRI, WE = (s) => s.day >= 2 && DOW(s) 
 const ON = (...d) => (s) => s.day >= 2 && d.indexOf(DOW(s)) >= 0, NOT = (...d) => (s) => s.day >= 2 && d.indexOf(DOW(s)) < 0;
 const H = (a, b) => (s) => s.minutes >= HM(a) && s.minutes < HM(b);
 const AND = (...f) => (s) => f.every(g => g(s)), OR = (...f) => (s) => f.some(g => g(s)), NEVER = () => false;
+const PIPPA_VIS_ = (s) => { try { return s.day >= 27 && !(s.flags || {}).memories_back_pippa && typeof STORY.visitorHost === "function" && STORY.visitorHost(s) === "pippa"; } catch (e) { return false; } };
 const FERRYDAY = ON(WED, SAT);   // die Fähre kommt mittwochs und samstags (Cati an der Pier)
 
 // Die 38 First-Years (Bibel HOUSING): am Truth-or-Dare-Abend ab 21:30 am Feuer, nicht anderswo
@@ -1068,7 +1069,9 @@ scene("amb_pippa", {
     LEARN("pippa_x_rooms_victoria", "victoria_9"),
     { jump: "out" },
     { label: "any" },
-    { say: "pippa", text: "\"Rowan! Hold that face!\"" },
+    { say: "pippa", text: "\"Rowan! Hold that face!\"", when: (s) => !PIPPA_VIS_(s) },
+    // Visitor in Pippa (plot.HOSTS.pippa, Punkt 4): Kamera bleibt unten, „don't move“ nur zu Rowan und ernst gemeint (O-351)
+    { say: "pippa", text: "\"Hang on — don't move.\" The camera stays down, cap on. She only looks.", when: (s) => PIPPA_VIS_(s) },
     ...DONE
   ]
 });

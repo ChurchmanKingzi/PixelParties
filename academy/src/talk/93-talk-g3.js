@@ -62,6 +62,8 @@ const VIEW = { bg: "@view", when: OUTSIDE };
 const F = (k) => (s) => !!(s.flags || {})[k], NF = (k) => (s) => !(s.flags || {})[k];
 const NEW = (id) => (s) => !(s.flags || {})["met_" + id], MT = (id) => (s) => !!(s.flags || {})["met_" + id];
 const AND = (...f) => (s) => f.every(g => g(s)), OR = (...f) => (s) => f.some(g => g(s)), NOT = (f) => (s) => !f(s);
+// Pippa trägt den Visitor (ab Tag 27, bis ihre Erinnerungen zurück sind)
+const PIPPA_VIS = (s) => { try { return s.day >= 27 && !(s.flags || {}).memories_back_pippa && typeof STORY.visitorHost === "function" && STORY.visitorHost(s) === "pippa"; } catch (e) { return false; } };
 const DAY = (d) => (s) => s.day === d, D3 = DAY(3), D5 = DAY(5), D6 = DAY(6), D7 = DAY(7), D8 = DAY(8);
 const BEF = (h) => (s) => s.minutes < h * 60, AFT = (h) => (s) => s.minutes >= h * 60;
 // Pippas Golden Hour (pippa_golden_hour, 42-truth-or-dare.js): Termin vorbei, Foto von ihr gemacht
@@ -3063,7 +3065,9 @@ POOL.pippa = [
   // eigene Dunkelkammer im alten Zählerraum (pippa_meter_room, 55i-inya-pippa.js)
   { w: F("pippa_own_darkroom"), t: "\"The new room works! Two rolls last night and nobody knocked. The tap only does the brown thing on Mondays now. I think it misses Mr. Grieve.\"" },
   { w: FROM(3), t: (s) => "\"Saw you on the board this morning! Well. Your name. " + (RW(s) ? "It's up in the bit where people stop and point." : "It's in the bit where people are still deciding.") + " That's a better picture than it sounds.\"" },
-  { t: "\"Rowan! Don't move — no, it's fine, I've got that one already.\"" }
+  { w: NOT(PIPPA_VIS), t: "\"Rowan! Don't move — no, it's fine, I've got that one already.\"" },
+  // Der Visitor in Pippa (Bibel plot.HOSTS.pippa, Punkt 4): „don't move“ nur noch zu Rowan und ernst gemeint; die Kamera bleibt unten (O-351)
+  { w: PIPPA_VIS, t: "\"Hang on — don't move.\" She doesn't lift the camera. She just looks, for rather a long time, and you find you haven't moved." }
 ];
 
 scene("talk_pippa_post_placement", {
