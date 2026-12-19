@@ -240,3 +240,39 @@ test('Rose: Treffer OHNE Schaden (z. B. Debuff): Nach-Fenster merkt vor, am Ende
   await t.e.runHooks('afterSpellResolved', {});
   assert.equal(t.gegner.heroes[0].hp, hp - 80, 'Vormerkung verbraucht');
 });
+
+test('Rose: EIN Treffer mit Schaden = EINMAL Dornen (Nach-Fenster meldet ihn vorab, afterDamage bedient ihn, das Ende der Auflösung feuert nicht nochmal)', async () => {
+  const { loadCardEffect } = require('../cards/effects/_loader');
+  const s = loadCardEffect(ROSE);
+  const info = { damageType: 'destruction_spell' };
+  const ziele = [{ type: 'hero', owner: 0, heroIdx: 0 }];
+  const dornen = (t) => t.events.filter(([n, d]) => n === 'play_zone_animation' && d.type === 'heirloom_thorns').length;
+
+  // Reihenfolge der Engine: Nach-Fenster → Schaden (afterDamage) → Ende der Auflösung
+  let t = neu(); let rose = rueste(t, ROSE);
+  rose.counters.bloomCounter = 1;
+  await s.postTargetBoardNachResolve(t.e, 0, ziele, zauber, rose, info);
+  const hp = t.gegner.heroes[0].hp;
+  await treffe(t, t.ich.heroes[0]);
+  await t.e.runHooks('afterSpellResolved', {});
+  await t.e.runHooks('onAnyActionResolved', {});
+  assert.equal(dornen(t), 1, 'Nach-Fenster zuerst');
+  assert.equal(t.gegner.heroes[0].hp, hp - 80, '40 × 2 (Counter dieses Treffers mitgezählt) genau einmal');
+
+  // umgekehrte Reihenfolge: Schaden zuerst, Nach-Fenster-Meldung danach
+  t = neu(); rose = rueste(t, ROSE);
+  rose.counters.bloomCounter = 1;
+  await treffe(t, t.ich.heroes[0]);
+  await s.postTargetBoardNachResolve(t.e, 0, ziele, zauber, rose, info);
+  await t.e.runHooks('afterSpellResolved', {});
+  assert.equal(dornen(t), 1, 'Schaden zuerst');
+
+  // zwei echte Treffer in EINER Auflösung (Mehrfachtreffer): zweimal Dornen
+  t = neu(); rose = rueste(t, ROSE);
+  rose.counters.bloomCounter = 1;
+  await s.postTargetBoardNachResolve(t.e, 0, ziele, zauber, rose, info);
+  await s.postTargetBoardNachResolve(t.e, 0, ziele, zauber, rose, info);
+  await treffe(t, t.ich.heroes[0]); await treffe(t, t.ich.heroes[0]);
+  await t.e.runHooks('afterSpellResolved', {});
+  assert.equal(dornen(t), 2, 'zwei Treffer, zwei Dornen');
+});

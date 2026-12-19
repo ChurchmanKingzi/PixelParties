@@ -11,8 +11,8 @@
 //    Auslöser → Counter auflegen → bei 4+ Countern: Abschluss (Vollheilung, Karte in die Ablage) und ABBRUCH → sonst der skalierende Effekt (Dornen), falls DESSEN Auslöser erfüllt ist.
 //  • COUNTER-Auslöser: ein Held, den du kontrollierst, NIMMT Schaden (`afterDamage` mit gelandetem Schaden > 0; jede Quelle, auch Gift/Brand/eigener Schaden), je Zug und Held höchstens einmal.
 //  • DORNEN-Auslöser: ein Held, den du kontrollierst, wird von einem Attack-, Spell- oder Creature-Effekt des GEGNERS GETROFFEN — Schaden ist nicht nötig (Debuffs, Status, Anhängsel, Buffs
-//    zählen), Statusschaden (Gift/Brand-Ticks), Helden-/Artefakt-/Trank-Effekte nicht (`isAttackSpellOrCreatureSource`). Zwei Wege, ein Treffer je Held und Auflösung (Dedupe über die
-//    laufende Effekt-Quelle):
+//    zählen), Statusschaden (Gift/Brand-Ticks), Helden-/Artefakt-/Trank-Effekte nicht (`isAttackSpellOrCreatureSource`). Zwei Wege, ein Treffer = einmal Dornen (Zähler je Rose und Held: `vorgemerkt`/`gefeuert`;
+//    `engine._currentEffectSource` taugt nicht — in einem Hook ist es der Zuhörer selbst):
 //      – TREFFER MIT SCHADEN: in `afterDamage` — erst der Counter, dann die Dornen mit dem NEUEN Stand (die Reihenfolge der Regel);
 //      – TREFFER OHNE SCHADEN: das Nach-Fenster der Engine (`isPostTargetBoardNachReaktion`, `affectFenster`: nach allen Reaktionen, negierte/umgelenkte Treffer zählen nicht) merkt den Treffer
 //        vor; am Ende der Auflösung (`afterSpellResolved`/`afterCreatureEffect`/`onAnyActionResolved`) feuern die Dornen mit dem aktuellen Stand, wenn der Held nicht schon in `afterDamage` dran war.
@@ -33,8 +33,10 @@ const DORNEN_MS = 1000;    // = GESAMT_MS von `heirloom_thorns` (app-fx-131)
 const BLAETTER_MS = 1700;  // = GESAMT_MS von `heirloom_petals`
 const DORNEN_TREFFER_MS = 520;
 
-/** Dedupe: Treffer je (Effekt-Auflösung, Rose, Held) nur einmal. */
-const dornenFertig = new WeakMap();
+/** Dedupe „ein Treffer = einmal Dornen": ZWEI Wege melden denselben Treffer (`afterDamage` bei Schaden, Nach-Fenster bei jedem Treffer). Eine Auflösung ist NICHT über `engine._currentEffectSource`
+ *  zu erkennen — dort steht während eines Hooks der Zuhörer selbst (je Aufruf ein neues Objekt). Darum zählen wir je Rose und Held: `vorgemerkt` = vom Nach-Fenster gemeldete, noch nicht
+ *  gefeuerte Treffer; `gefeuert` = in `afterDamage` gefeuerte Treffer, deren Nach-Fenster-Meldung noch aussteht (Reihenfolge der beiden Wege ist so egal). Beides leert `leere` am Ende der Auflösung. */
+const gefeuert = new WeakMap();
 /** „Einmal pro Zug und Held": gezählt am Held in diesem Zug. */
 const gezaehlt = new WeakMap();
 /** Vorgemerkte Treffer ohne Schaden je Rose. */
@@ -63,19 +65,12 @@ function gegnerischeQuelle(engine, inst, source, damageType) {
   return isAttackSpellOrCreatureSource(engine, { ...source, damageType: damageType ?? source.damageType });
 }
 
-/** Die Dornen: 40 × Counter an den Angreifer. */
-async function dornen(engine, inst, source, damageType, scope, heldKey) {
+/** Die Dornen: 40 × Counter an den Angreifer (ein Aufruf = ein Treffer; die Doppelmeldung verhindern `meldeTreffer`/`vorgemerkt`). */
+async function dornen(engine, inst, source, damageType) {
   if (!inst.counters || inst.counters._ende) return;
   if (!gegnerischeQuelle(engine, inst, source, damageType)) return;
   const anzahl = inst.counters.bloomCounter || 0;
   if (anzahl < 1) return;
-  if (scope && typeof scope === 'object') {
-    let set = dornenFertig.get(scope);
-    if (!set) { set = new Set(); dornenFertig.set(scope, set); }
-    const k = `${inst.id}:${heldKey}`;
-    if (set.has(k)) return;
-    set.add(k);
-  }
   const info = { ...source, damageType: damageType ?? source.damageType };
   const angreifer = resolveAttacker(engine, info);
   if (!angreifer) return;
@@ -157,6 +152,7 @@ async function zaehleSchaden(engine, inst, m) {
 async function leere(ctx) {
   const inst = ctx.card;
   if (!inst || inst.zone !== 'support') return;
+  gefeuert.delete(inst);   // Ende der Auflösung: offene „schon gefeuert"-Marken verfallen
   const liste = vorgemerkt.get(inst);
   if (!liste || liste.length === 0) return;
   vorgemerkt.set(inst, []);
@@ -164,7 +160,7 @@ async function leere(ctx) {
   for (const e of liste) {
     const m = meinHeld(engine, inst, e.hero);
     if (!m || m.hero.hp <= 0) continue;
-    await dornen(engine, inst, e.source, e.damageType, e.scope, `${m.seite}-${m.heroIdx}`);
+    await dornen(engine, inst, e.source, e.damageType);
   }
 }
 
@@ -181,12 +177,13 @@ module.exports = {
   },
   async postTargetBoardNachResolve(engine, pi, targets, source, inst, info) {
     const liste = vorgemerkt.get(inst) || [];
-    const scope = engine._currentEffectSource || source;
+    const schon = gefeuert.get(inst);
     for (const t of targets) {
       if (t.type !== 'hero') continue;
       const hero = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
       if (!meinHeld(engine, inst, hero)) continue;
-      liste.push({ hero, source, damageType: info?.damageType, scope });
+      if (schon?.get(hero) > 0) { schon.set(hero, schon.get(hero) - 1); continue; }   // `afterDamage` hat diesen Treffer schon bedient
+      liste.push({ hero, source, damageType: info?.damageType });
     }
     vorgemerkt.set(inst, liste);
   },
@@ -202,7 +199,13 @@ module.exports = {
       const dealt = ctx.realDealt ?? ctx.amount ?? 0;
       if (dealt > 0 && await zaehleSchaden(engine, inst, m)) return;   // 4+: Abschluss, Abbruch
       if (m.hero.hp <= 0 && !(dealt > 0)) return;
-      await dornen(engine, inst, ctx.source, ctx.type, engine._currentEffectSource || ctx.source, `${m.seite}-${m.heroIdx}`);
+      if (!gegnerischeQuelle(engine, inst, ctx.source, ctx.type)) return;
+      // Dieser Treffer wird hier bedient: eine schon vorgemerkte Nach-Fenster-Meldung desselben Helden entfällt, sonst merken wir uns, dass die Meldung noch kommt.
+      const liste = vorgemerkt.get(inst);
+      const i = liste ? liste.findIndex(e => e.hero === m.hero) : -1;
+      if (i >= 0) liste.splice(i, 1);
+      else { let g = gefeuert.get(inst); if (!g) { g = new Map(); gefeuert.set(inst, g); } g.set(m.hero, (g.get(m.hero) || 0) + 1); }
+      await dornen(engine, inst, ctx.source, ctx.type);
     },
     afterSpellResolved: leere,
     afterCreatureEffect: leere,
