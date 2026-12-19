@@ -1899,6 +1899,7 @@ function CampaignScreen() {
           opponentName: name,
           opponentAvatar: portrait ? cmpAvatarUrl(portrait) : null,
           ante: !!step.ante,
+          singleHero: step.singleHero === true,   // Modus „Single Hero“: nur der mittlere Hero (public/single-hero.js)
         });
       }, 800);
       setTimeout(() => setDuelIntro(null), 2100);

@@ -59604,6 +59604,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     if (a && a.creature && a.seat === owner && a.hi === hi && a.slot === slot) return ' st-actor-acting';
     return (sk.exhaustedSlots || []).includes(owner + ':' + hi + ':' + slot) ? ' st-creature-exhausted' : '';
   };
+  // Modus „Single Hero“ (gameState.singleHero): nur die MITTLERE Spalte existiert — die äußeren Hero-, Surprise-, Ability- und Support-Zonen
+  // werden gar nicht gezeichnet (samt den Abstandhaltern zwischen den Spalten; die Area-Zone liegt unabhängig davon in der Brettmitte).
+  const heldenSpalten = gameState && gameState.singleHero ? [1] : [0, 1, 2];
   const renderPlayerSide = (p, isOpp, sideOwner) => {
     const oppIdx = (isOpp && Number.isInteger(sideOwner)) ? sideOwner : outerOppIdx;
     const opp = (isOpp && Number.isInteger(sideOwner)) ? gameState.players[sideOwner] : outerOpp;
@@ -59642,7 +59645,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
     const heroRow = (
       <div className="board-row board-hero-row">
-        {[0, 1, 2].flatMap(i => {
+        {heldenSpalten.flatMap(i => {
           const hero = heroes[i];
           const isDead = hero && hero.hp !== undefined && hero.hp <= 0;
           const abilityAttachActive = !isOpp && gameState.effectPrompt?.type === 'abilityAttach' && gameState.effectPrompt?.ownerIdx === myIdx;
@@ -60568,7 +60571,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               ))}
             </div>
           );
-          if (i < 2) {
+          if (i < 2 && heldenSpalten.length > 1) {
             return [heroGroup, <div key={'area-gap-'+i} className="board-area-spacer" />];
           }
           return [heroGroup];
@@ -60578,7 +60581,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
     const abilityRow = (
       <div className="board-row">
-        {[0, 1, 2].flatMap(i => {
+        {heldenSpalten.flatMap(i => {
           const hero = heroes[i];
           const isDead = hero && hero.hp !== undefined && hero.hp <= 0;
           // Negated is intentionally NOT included here — a negated
@@ -60851,7 +60854,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               ))}
             </div>
           );
-          if (i < 2) return [abilityGroup, <div key={'abspc-'+i} className="board-area-spacer" />];
+          if (i < 2 && heldenSpalten.length > 1) return [abilityGroup, <div key={'abspc-'+i} className="board-area-spacer" />];
           return [abilityGroup];
         })}
       </div>
@@ -60859,7 +60862,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
     const supportRow = (
       <div className="board-row">
-        {[0, 1, 2].flatMap(i => {
+        {heldenSpalten.flatMap(i => {
           const actualZoneCount = (supZones[i] || []).length || 3;
           const islandCount = islandCounts[i] || 0;
           const baseCount = actualZoneCount - islandCount;
@@ -62122,7 +62125,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             })}
           </div>
           );
-          if (i < 2) return [supportGroup, <div key={'supspc-'+i} className="board-area-spacer" />];
+          if (i < 2 && heldenSpalten.length > 1) return [supportGroup, <div key={'supspc-'+i} className="board-area-spacer" />];
           return [supportGroup];
         })}
       </div>
