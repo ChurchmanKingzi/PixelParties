@@ -40050,6 +40050,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   const csWartendeEinschlaegeRef = useRef([]);
   const belegungRef = useRef(null);
   const belegungRaumRef = useRef(null);
+  // ★ Al 20.12.2026 (Slippery Polar & Co.): Ziele eines Kartenflugs von Support Zone zu Support Zone (`play_card_transfer`) — die Kreatur wird nur
+  // BEWEGT, ihr Eintreffen ist keine Beschwörung. Schlüssel wie `zonenBelegung` (`s:Sitz:Held:Platz`) → Ablaufzeit; der Einschlag dort entfällt einmal.
+  const bewegtAnkunftRef = useRef(new Map());
   useEffect(() => {
     const neuBelegt = zonenBelegung(gameState);
     const alt = belegungRef.current;
@@ -40061,6 +40064,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const einschlaege = [];
     for (const [schluessel, wert] of neuBelegt) {
       if (alt.get(schluessel) === wert) continue;
+      // Bewegte Kreatur (Slippery, Umsetzen): der Kartenflug zeigt den Weg, am Ziel keine Beschwörungs-/Einschlag-Optik.
+      const bewegt = bewegtAnkunftRef.current.get(schluessel);
+      if (bewegt != null) {
+        bewegtAnkunftRef.current.delete(schluessel);
+        if (bewegt > performance.now()) continue;
+      }
       const sel = zonenSelektor(schluessel, myIdx);
       if (!sel) continue;
       const name = String(wert).includes('|') ? String(wert).split('|').slice(1).join('|') : wert;
@@ -51133,13 +51142,45 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const tr = tgtEl.getBoundingClientRect();
       const id = Date.now() + Math.random();
       const dur = duration || 800;
+      // ★ Al 20.12.2026 („Polar verschwindet beim Bewegen und erscheint mit Beschwörungsanimation"): Flug von Support Zone zu Support Zone = die Kreatur
+      // wird nur BEWEGT. Der Server nimmt sie an der Quelle heraus, wartet den Flug ab und setzt sie dann ein; kam dieser Zustand später als das Ende des
+      // Flugs an, war die Kreatur kurz nirgends, und ihr Eintreffen spielte die Beschwörungs-Optik. Jetzt: (1) kein Einschlag am Ziel, (2) die fliegende
+      // Karte bleibt am Ziel stehen, bis der Spielstand die Kreatur dort zeigt (höchstens 1,5 s länger), (3) bis dahin ist die schon eingesetzte Karte am
+      // Ziel verdeckt (nur wenn das Ziel vorher leer war — eine geteilte Zone (Alice) zeigt ihren Stapel weiter), (4) und die Quelle ebenso, solange dort
+      // nur noch diese eine Karte steht (kommt der Zustand „herausgenommen" später als der Flug, stünde sie sonst doppelt da).
+      const zielSchluessel = `s:${targetOwner}:${targetHeroIdx}:${targetZoneSlot}`;
+      const zoneZuZone = sourceZoneKind == null && targetZoneKind == null && sourceZoneSlot >= 0 && targetZoneSlot >= 0;
+      const zielWarLeer = zoneZuZone && !belegungRef.current?.has(zielSchluessel);
+      const quelleEinzeln = zoneZuZone && belegungRef.current?.get(`s:${sourceOwner}:${sourceHeroIdx}:${sourceZoneSlot}`) === `1|${cardName}`;
+      const verdeckt = [
+        ...(zielWarLeer ? [`${targetOwner}-${targetHeroIdx}-${targetZoneSlot}::${cardName}`] : []),
+        ...(quelleEinzeln ? [`${sourceOwner}-${sourceHeroIdx}-${sourceZoneSlot}::${cardName}`] : []),
+      ];
+      if (zoneZuZone) {
+        // Ton-Regel: die Landung am Ziel klingt (Aufbruch: `placement` oben); vorher übernahm das die Beschwörungs-Optik optisch, ohne Klang.
+        if (window.playSFX) window.playSFX('booster_card_land', { delay: dur, volume: 0.6, rate: 1.1, dedupe: 0, category: null });
+        bewegtAnkunftRef.current.set(zielSchluessel, performance.now() + dur + 1600);
+        if (verdeckt.length) setBounceOutgoingHidden(prev => { const next = new Set(prev); verdeckt.forEach(k => next.add(k)); return next; });
+      }
       setTransferAnims(prev => [...prev, {
         id, cardName,
         srcX: sr.left + sr.width / 2 - 34, srcY: sr.top + sr.height / 2 - 48,
         tgtX: tr.left + tr.width / 2 - 34, tgtY: tr.top + tr.height / 2 - 48,
         dur,
       }]);
-      setTimeout(() => setTransferAnims(prev => prev.filter(a => a.id !== id)), dur + 100);
+      const flugEnde = () => {
+        setTransferAnims(prev => prev.filter(a => a.id !== id));
+        if (verdeckt.length) setBounceOutgoingHidden(prev => { if (!verdeckt.some(k => prev.has(k))) return prev; const next = new Set(prev); verdeckt.forEach(k => next.delete(k)); return next; });
+      };
+      if (!zoneZuZone) setTimeout(flugEnde, dur + 100);
+      else {
+        const frist = performance.now() + dur + 1600;
+        const pruefe = () => {
+          if (belegungRef.current?.has(zielSchluessel) || performance.now() > frist) flugEnde();
+          else setTimeout(pruefe, 50);
+        };
+        setTimeout(pruefe, dur + 100);
+      }
       // Play particle effects on source and target if requested
       if (particles) {
         playAnimation(particles, srcEl, { duration: dur });
