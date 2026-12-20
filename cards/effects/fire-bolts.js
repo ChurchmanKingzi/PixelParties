@@ -168,8 +168,8 @@ module.exports = {
       // Must check before promptDamageTarget, which fires the pending play log
       // (isFirstDMSpellThisTurn would see Fire Bolts itself and fail)
       // ★ W75a (Al): Zweitwurf (Bartas, Saya, Grisgar …) = dieselbe Karte, dieselbe Entscheidung. Die Frage „increase to 200" wird NICHT
-      // erneut gestellt (die Karte liegt dann noch „in flight" und waere sonst wieder „erster Destruction-Zauber"); die beim Hauptwurf
-      // getroffene Entscheidung gilt fuer beide Rueckstoesse.
+      // erneut gestellt (die Karte liegt dann noch „in flight" und waere sonst wieder „erster Destruction-Zauber"). Der Rückstoß des
+      // Zweitwurfs ist aber immer 50 (Spielgestalter 20.12.2026), auch wenn der Hauptwurf 200 gewählt hat.
       const zweitwurf = !!gs._bartasSecondCast;
       const enhancedAvailable = !zweitwurf && canEnhance(gs, engine, pi, heroIdx);
       let recoilDamage = 50;
@@ -177,7 +177,9 @@ module.exports = {
 
       if (zweitwurf) {
         const vorher = engine._fireBoltsEntscheid;   // an der Engine, nicht im Spielzustand: ein Abbruch vor dem Commit darf nichts im Zustand hinterlassen (W66b)
-        if (vorher && vorher.pi === pi && vorher.turn === gs.turn) { enhanced = !!vorher.enhanced; recoilDamage = vorher.recoilDamage; }
+        // Spielgestalter 20.12.2026: der zweite Rückstoß ist IMMER 50 — die 200 gelten nur für den Hauptwurf (sie bezahlen dessen Zusatzaktion).
+        if (vorher && vorher.pi === pi && vorher.turn === gs.turn) enhanced = !!vorher.enhanced;
+        recoilDamage = 50;
       } else if (enhancedAvailable) {
         const isMainPhase = gs.currentPhase === 2 || gs.currentPhase === 4;
         // ★ Spielgestalter 14.12.2026 („In beiden Fällen darf der 200er-Weg nicht möglich sein und der 50-Recoil-Weg wird angeboten — Fire Bolts kann sich dort nicht
@@ -281,7 +283,7 @@ module.exports = {
       // ── Step 3: Recoil DIREKT nach dem Schaden (W75a) ──
       // „Then, choose a target you control and deal 50 damage to it." — je ein Recoil nach jedem Schaden, auch im Zweitwurf von
       // Bartas (wie bei Phoenix Tackle): Hauptwurf 100 → Recoil → Zweitwurf 100 → Recoil, jeweils mit eigener Zielwahl und
-      // demselben Betrag (die Entscheidung 200/50 gilt fuer beide). Vorher wurde EIN Recoil aufgeschoben und nach dem Zweitwurf
+      // eigenem Betrag (Hauptwurf 50 oder 200, Zweitwurf immer 50). Vorher wurde EIN Recoil aufgeschoben und nach dem Zweitwurf
       // abgerechnet, der Zweitwurf selbst blieb ohne Recoil.
       await engine.resolveRecoil({
         cardName: 'Fire Bolts',
