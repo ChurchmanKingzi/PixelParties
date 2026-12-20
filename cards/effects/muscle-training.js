@@ -93,6 +93,18 @@ module.exports = {
   },
 
   /**
+   * ★ Al 20.12.2026: NUR ein Held, der eine weitere Fighting-Kopie aufnehmen kann, ist ein gültiger Nutzer — die Kopie geht an „the user".
+   * Vorher reichte irgendein Held (`spellPlayCondition`): stand Fighting bei allen möglichen Nutzern schon auf Lv3 (Main Phase: nur die
+   * Helden mit Equipment), leuchtete die Karte trotzdem als spielbar. Geliehene Helden (Charme, Love Shot): Brettseite aus `_wirkerSeite`.
+   */
+  canPlayWithHero(gs, pi, heroIdx, cd, engine) {
+    const ws = gs._wirkerSeite;
+    const seite = (ws && ws.pi === pi && ws.heroIdx === heroIdx && ws.heroOwner != null) ? ws.heroOwner : pi;
+    const ps = gs.players[seite];
+    return !!ps && heroCanAcceptFighting(ps, heroIdx, engine, seite);
+  },
+
+  /**
    * Inherent Action:
    * Free play (Main Phase without additional action,
    * Action Phase without ending it) when:
@@ -102,6 +114,7 @@ module.exports = {
   inherentAction(gs, pi, heroIdx, engine) {
     const ps = gs.players[pi];
     if ((ps.heroesAttackedThisTurn || []).includes(heroIdx)) return false;
+    if (engine && !heroCanAcceptFighting(ps, heroIdx, engine, pi)) return false;   // ohne Platz für Fighting kein Nutzer (Al 20.12.2026)
 
     const cardDB = engine._getCardDB();
     return heroHasEquipment(ps, heroIdx, cardDB, engine);
