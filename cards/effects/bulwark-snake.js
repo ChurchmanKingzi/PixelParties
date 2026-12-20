@@ -1,0 +1,51 @@
+// ═══════════════════════════════════════════
+//  CARD EFFECT: "Bulwark Snake"
+//  Creature (Normal, Summoning Magic + Support Magic Lv3, 200 HP) — PP MSTR
+//
+//  „Any damage the corresponding Hero would take from any source becomes 80 and cannot be reduced or negated in any way."
+//
+//  ── WIRKT ───────────────────────────────────────────────────────────────
+//  Passiv, solange die Kreatur im Support liegt (die Engine ruft die Hooks nicht, solange sie negiert/gefroren/betäubt ist). „The corresponding Hero" = der Held, in dessen Support Zone sie steht
+//  (Brettseite + Index der Zone — auch ein übernommener/abgegebener Held). Jede Schadensquelle zählt: Attack, Spell, Kreatur, Rückstoß, Status, Artefakt …; True Damage ebenfalls (`beforeTrueDamage`).
+//  Nur echter Schaden (> 0): ein Treffer mit Schaden 0 bleibt 0.
+//
+//  ── „BECOMES 80" ─────────────────────────────────────────────────────────
+//  `ctx.becomeAmount(80)` (Engine-Vertrag wie Shrink: der Betrag WIRD 80 — unabhängig davon, was andere Karten vorher oder nachher addieren/multiplizieren: gesammelte Boni/Abzüge der Hook-Runde fallen
+//  weg, spätere Erhöhungen prallen ab, auch die Buff-Multiplikatoren/Pfeile, die die Hook-Runde umgehen). Gilt in BEIDE Richtungen: ein Treffer über 80 wird auf 80 gesenkt, einer darunter auf 80 gehoben.
+//  Die Reihenfolge der Listener entscheidet nichts.
+//  „Cannot be reduced or negated in any way": direkt danach `ctx.lockReduction()` (spätere Senkungen — Halbierungen, Abzüge, Schilde, Buff-Multiplikatoren — greifen nicht) und `cannotBeNegated`
+//  (Negation/Abbruch durch Hooks wird von der Engine zurückgenommen; die Hand-Reaktionen des Vor-Schaden-Fensters werden gegen diesen Treffer zwar angeboten, bleiben aber wirkungslos).
+//  Grenze (Engine-Regel `cannotBeReduced`): Schaden, der SCHON „nicht verringerbar" ist (Ida, Elixir of Strength, True Damage), wird von der Schlange nicht auf 80 gesenkt — nur gehoben.
+// ═══════════════════════════════════════════
+
+const CARD_NAME = 'Bulwark Snake';
+const BETRAG = 80;
+
+/** Ist `hero` der zugehörige Held dieser Schlange? (Brettseite + Index der Support Zone) */
+function istZugehoerig(engine, inst, hero) {
+  if (!hero?.name || !inst || inst.zone !== 'support') return false;
+  const seite = engine._findHeroOwner(hero);
+  if (!(seite >= 0)) return false;
+  return seite === engine.physicalSide(inst) && engine.gs.players[seite].heroes.indexOf(hero) === inst.heroIdx;
+}
+
+function wirke(ctx) {
+  const inst = ctx.card;
+  const engine = ctx._engine;
+  if (!istZugehoerig(engine, inst, ctx.target)) return;
+  if (!((ctx.amount || 0) > 0)) return;                    // kein Schaden — nichts, was „zu 80" werden könnte
+  const vorher = ctx.amount;
+  ctx.becomeAmount(BETRAG);
+  if (ctx.amount !== BETRAG) return;                       // schon unverringerbarer, höherer Schaden: die Engine weist die Senkung ab
+  ctx.lockReduction();
+  ctx.setFlag('cannotBeNegated', true);
+  engine.log('bulwark_snake', { hero: ctx.target.name, from: vorher, to: BETRAG });
+}
+
+module.exports = {
+  activeIn: ['support'],
+  hooks: {
+    beforeDamage: (ctx) => wirke(ctx),
+    beforeTrueDamage: (ctx) => wirke(ctx),   // True Damage lässt sich nicht senken, die Schlange hebt ihn aber auf 80
+  },
+};

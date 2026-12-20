@@ -25937,5 +25937,23 @@
     "spellSchool2": "",
     "startingAbility1": "",
     "startingAbility2": ""
+  },
+  {
+    "name": "Bulwark Snake",
+    "cardType": "Creature",
+    "subtype": "Normal",
+    "level": 3,
+    "hp": 200,
+    "atk": null,
+    "cost": null,
+    "effect": "Any damage the corresponding Hero would take from any source becomes 80 and cannot be reduced or negated in any way.",
+    "archetype": "",
+    "setID": "PP MSTR",
+    "banned": "",
+    "skilltestLegal": false,
+    "spellSchool1": "Summoning Magic",
+    "spellSchool2": "Support Magic",
+    "startingAbility1": "",
+    "startingAbility2": ""
   }
 ]

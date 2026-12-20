@@ -28537,3 +28537,7 @@ Spell/Normal Magic Arts Lv1 — „Draw 3/4/5 cards from your opponent's deck. Y
 * **„immediately use … from among those cards … with the user":** `engine.performImmediateAction(pi, heroIdx, { allowedCardTypes: ['Attack','Spell','Creature'], cardNameFilter: name ∈ gezogene Namen })` — Muster für „aus diesen gerade gezogenen Karten": der Namensfilter schränkt die Auswahl ein (und schließt Heldeneffekte/Ability-Aktionen aus), Auto-Skip bei „nichts möglich", abbrechbar. Grenze: eine schon vorher gehaltene gleichnamige Karte ist von der gezogenen nicht unterscheidbar.
 * Animation `finders_keepers` (app-board.jsx, `ppSalve`): goldene Lupe fliegt vom Helden über das Gegnerdeck, Funkelkreuze; Klänge `ZONE_ANIM_SFX`. Test: `test/finders-keepers.test.js`.
 
+## Bulwark Snake (PP MSTR): „Damage becomes 80 and cannot be reduced or negated"
+
+Creature/Normal (Summoning Magic + Support Magic Lv3, 200 HP). Passiv über `beforeDamage` und `beforeTrueDamage` am ZUGEHÖRIGEN Helden (Brettseite + Index seiner Support Zone): `ctx.becomeAmount(80)` (der Betrag WIRD 80 — in beide Richtungen, andere Boni/Abzüge vorher oder nachher spielen keine Rolle), danach `ctx.lockReduction()` und `ctx.setFlag('cannotBeNegated', true)`. Schaden 0 bleibt 0. Grenze (Engine-Regel `cannotBeReduced`): schon unverringerbarer Schaden über 80 (Ida, True Damage) wird nicht gesenkt, nur gehoben. Vorlage für künftige „Schaden wird N"-Karten, die zusätzlich unverringerbar sein sollen. Test: `test/bulwark-snake.test.js`.
+
