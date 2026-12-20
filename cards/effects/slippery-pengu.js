@@ -236,7 +236,9 @@ module.exports = {
       // Hero, or summoned into a slot we'd marked free). If the list
       // collapsed to zero, the effect fizzles per the "if possible"
       // wording on the card.
-      const liveInst = chosen.target.cardInstance;
+      // Nach der Zielwahl NEU nachschlagen (Kennung): antwortet die CPU mit Simulation, spult `restore` den Stand zurück; ein vorher
+      // gemerktes Objekt darf hier nie bewegt werden (sonst wandert nur die Zone, die Instanz bleibt stehen).
+      const liveInst = engine.cardInstances.find(c => c.id === chosen.target.cardInstance?.id);
       if (!liveInst || liveInst.zone !== 'support'
           || (liveInst.controller ?? liveInst.owner) !== pi) return;
       const liveDests = adjacentFreeUndefeatedZones(engine, pi, liveInst.heroIdx, liveInst);
