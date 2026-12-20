@@ -1749,6 +1749,12 @@ class GameEngine {
     if (_snapT0 !== null) {
       this._snapCumMs = (this._snapCumMs || 0) + Number(process.hrtime.bigint() - _snapT0) / 1e6;
     }
+    // Instanz-Identität (CPU-Simulation, Spielgestalter 20.12.2026): die LEBENDEN Objekte merken (nicht aufzählbar — kein Klon, kein JSON),
+    // damit `restore` sie an Ort und Stelle zurücksetzt statt neue anzulegen (Begründung dort).
+    // Nur für DIESE Engine: das Schattenspiel (`_neuesSchattenSpiel`) spielt denselben Schnappschuss in ein zweites Engine-Objekt ein und
+    // muss eigene Instanzen bekommen.
+    Object.defineProperty(result, 'instRefs', { value: this.cardInstances.slice(), enumerable: false });
+    Object.defineProperty(result, 'instEngine', { value: this, enumerable: false });
     return result;
   }
 
@@ -1837,8 +1843,22 @@ class GameEngine {
     // W84a: Loesch-Warteschlange (Circles of Hell) auf den Stand des Schnappschusses zurueck: Eintraege eines Rollouts gehoeren nicht ins echte Spiel,
     // und die Abholung (`_loeschAbholungAnmelden`) meldet sich beim naechsten Entleeren bzw. der naechsten Loeschung selbst neu an.
     this._loeschWarteschlange = Array.isArray(snap.loeschQ) ? snap.loeschQ.map(e => ({ ...e })) : [];
+    // ── INSTANZEN AN ORT UND STELLE (Spielgestalter 20.12.2026) ─────────
+    // Wie bei `gs`/`players[i]` oben bleibt die IDENTITÄT jeder Instanz erhalten, die beim Schnappschuss lebte: ihre Felder werden auf
+    // den Stand des Schnappschusses zurückgeschrieben. Vorher entstanden hier NEUE Objekte — eine Kartenwirkung, die eine Instanz über
+    // eine CPU-Entscheidung mit Simulation hinweg festhielt (Slippery Pengu: Ziel vor der Zielwahl gemerkt), bewegte danach ein
+    // abgehängtes, vom Rollout verstelltes Objekt: die Zone wanderte, die echte Instanz blieb am alten Platz — zwei Kreaturen „in"
+    // einer Zone. Nur im Rollout entstandene Instanzen fallen weg; im Rollout entfernte kommen als dasselbe Objekt zurück.
+    const _refs = new Map();
+    if (snap.instEngine === this) for (const o of (snap.instRefs || [])) if (o && o.id != null) _refs.set(o.id, o);
     this.cardInstances = snap.cardInstances.map(data => {
-      const inst = new CardInstance(data.name, data.owner, data.zone, data.heroIdx ?? -1, data.zoneSlot ?? -1, data.id);
+      let inst = _refs.get(data.id);
+      if (inst) {
+        _refs.delete(data.id);   // je Kennung nur einmal wiederverwenden
+        for (const key of Object.keys(inst)) if (key !== 'script' && !(key in data)) delete inst[key];
+      } else {
+        inst = new CardInstance(data.name, data.owner, data.zone, data.heroIdx ?? -1, data.zoneSlot ?? -1, data.id);
+      }
       for (const key of Object.keys(data)) {
         inst[key] = _clone(data[key]);
       }
