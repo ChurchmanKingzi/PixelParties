@@ -4512,6 +4512,14 @@ const ZONE_ANIM_SFX = {
     { name: 'placement', opts: { rate: 0.7, volume: 0.6, delay: 320, category: null, dedupe: 400 } },
     { name: 'negate', opts: { rate: 1.0, volume: 0.8, delay: 700, category: null, dedupe: 400 } },
   ],
+  // Bulwark Snake — die Steinschicht um den Helden bricht auf: Risse knacken (~110 ms), Splittern der Brocken (~200 ms) mit dumpfem Schlag, Steinregen (Aufprall-Klicks bis ~800 ms).
+  bulwark_shatter: [
+    { name: 'pull_crack',   opts: { rate: 1.1, volume: 0.45, delay: 100, category: null, dedupe: 0 } },
+    { name: 'pull_shatter', opts: { rate: 0.8, volume: 0.55, delay: 200, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.3, volume: 0.45, delay: 210, category: null, dedupe: 0 } },
+    { name: 'footstep',     opts: { rate: 1.6, volume: 0.3, delay: 560, category: null, dedupe: 0 } },
+    { name: 'footstep',     opts: { rate: 1.9, volume: 0.25, delay: 700, category: null, dedupe: 0 } },
+  ],
   // Heirloom Flower Rose, Dornen: die Dornen brechen aus dem Boden (`slash` scharf ~60 ms, Rascheln `draw` ~0), Treffer bei ~520 ms (`heavy_impact` + `slash` tief).
   heirloom_thorns: [
     { name: 'draw', opts: { rate: 0.8, volume: 0.45, category: null, dedupe: 300 } },

@@ -22,12 +22,13 @@ function neu({ heroIdx = 0, mitSchlange = true } = {}) {
   ] };
   const e = new GameEngine({ gameState: gs }, null, () => {});
   e.io = { to: () => ({ emit() {} }), emit() {} };
-  e.sync = () => {}; e._delay = async () => {}; e._broadcastEvent = () => {};
+  const events = [];
+  e.sync = () => {}; e._delay = async () => {}; e._broadcastEvent = (n, d) => events.push([n, d]);
   e.isPuzzle = true; e._cpuPlayerIdx = -1; e.showTriggeredEffect = async () => {};
   e._trackCard('H0', 0, 'hero', 0, -1); e._trackCard('H1', 0, 'hero', 1, -1); e._trackCard('G0', 1, 'hero', 0, -1);
   let schlange = null;
   if (mitSchlange) { gs.players[0].supportZones[heroIdx][0] = [CARD]; schlange = e._trackCard(CARD, 0, 'support', heroIdx, 0); schlange.counters.currentHp = 200; }
-  return { e, gs, ich: gs.players[0], gegner: gs.players[1], schlange };
+  return { e, gs, events, ich: gs.players[0], gegner: gs.players[1], schlange };
 }
 const quelle = { name: 'Fireball', cardName: 'Fireball', owner: 1, controller: 1, heroIdx: 0, damageType: 'destruction_spell' };
 const treffe = (t, hero, n, typ = 'destruction_spell') => t.e.actionDealDamage(quelle, hero, n, typ);
@@ -115,4 +116,31 @@ test('Negierte Schlange (Status negated) wirkt nicht', async () => {
   t.schlange.counters.negated = true;
   await treffe(t, t.ich.heroes[0], 30);
   assert.equal(verlust(t), 30);
+});
+
+const brueche = (t) => t.events.filter(([n, d]) => n === 'play_zone_animation' && d.type === 'bulwark_shatter');
+
+test('Animation „Steinschicht bricht auf": nur wenn der Schaden WIRKLICH zu 80 wird — nicht bei Schaden = 80, nicht bei True Damage über 80', async () => {
+  let t = neu();
+  await treffe(t, t.ich.heroes[0], 30);
+  assert.equal(brueche(t).length, 1, '30 → 80'); assert.equal(brueche(t)[0][1].owner, 0); assert.equal(brueche(t)[0][1].heroIdx, 0); assert.equal(brueche(t)[0][1].zoneSlot, -1);
+  t = neu(); await treffe(t, t.ich.heroes[0], 200);
+  assert.equal(brueche(t).length, 1, '200 → 80');
+  t = neu(); await treffe(t, t.ich.heroes[0], 80);
+  assert.equal(brueche(t).length, 0, 'genau 80: nichts bricht');
+  t = neu(); await t.e.actionDealTrueDamage({ name: 'Acid Vial', owner: 1, controller: 1, heroIdx: 0 }, t.ich.heroes[0], 150, { type: 'other' });
+  assert.equal(brueche(t).length, 0, 'True Damage 150 bleibt 150');
+  t = neu(); await t.e.actionDealTrueDamage({ name: 'Acid Vial', owner: 1, controller: 1, heroIdx: 0 }, t.ich.heroes[0], 30, { type: 'other' });
+  assert.equal(brueche(t).length, 1, 'True Damage 30 → 80');
+  t = neu({ mitSchlange: false }); await treffe(t, t.ich.heroes[0], 30);
+  assert.equal(brueche(t).length, 0, 'ohne Schlange');
+  t = neu(); await treffe(t, t.ich.heroes[1], 30);
+  assert.equal(brueche(t).length, 0, 'anderer Held');
+});
+
+test('Animation, Client: Datei, Build, Klang', () => {
+  assert.match(fs.readFileSync(path.join(root, 'public/app-fx-132.jsx'), 'utf8'), /ppFxUeberschreiben\('bulwark_shatter'/);
+  assert.match(fs.readFileSync(path.join(root, 'scripts/build.js'), 'utf8'), /'app-fx-132'/);
+  assert.match(fs.readFileSync(path.join(root, 'public/index.html'), 'utf8'), /app-fx-132\.js/);
+  assert.match(fs.readFileSync(path.join(root, 'public/app-shared.jsx'), 'utf8'), /bulwark_shatter: \[/);
 });

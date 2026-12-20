@@ -20,6 +20,8 @@
 
 const CARD_NAME = 'Bulwark Snake';
 const BETRAG = 80;
+const BRUCH_MS = 200;
+const ANIM_MS = 900;   // = PP_FX132.ENDE (app-fx-132.jsx); Aufbruch bei 200 ms, die HP sinken danach
 
 /** Ist `hero` der zugehörige Held dieser Schlange? (Brettseite + Index der Support Zone) */
 function istZugehoerig(engine, inst, hero) {
@@ -29,7 +31,7 @@ function istZugehoerig(engine, inst, hero) {
   return seite === engine.physicalSide(inst) && engine.gs.players[seite].heroes.indexOf(hero) === inst.heroIdx;
 }
 
-function wirke(ctx) {
+async function wirke(ctx) {
   const inst = ctx.card;
   const engine = ctx._engine;
   if (!istZugehoerig(engine, inst, ctx.target)) return;
@@ -40,12 +42,20 @@ function wirke(ctx) {
   ctx.lockReduction();
   ctx.setFlag('cannotBeNegated', true);
   engine.log('bulwark_snake', { hero: ctx.target.name, from: vorher, to: BETRAG });
+  // Bild: nur wenn der Schaden WIRKLICH zu 80 wird — nicht bei Schaden = 80 und nicht bei True Damage über 80 (blieb oben, s. Abbruch oben).
+  if (vorher !== BETRAG && !engine._inMctsSim) {
+    const seite = engine._findHeroOwner(ctx.target);
+    engine._broadcastEvent('play_zone_animation', {
+      type: 'bulwark_shatter', owner: seite, heroIdx: engine.gs.players[seite].heroes.indexOf(ctx.target), zoneSlot: -1, duration: ANIM_MS,
+    });
+    await engine._delay(BRUCH_MS);   // die Schale bricht auf, DANN sinken die HP
+  }
 }
 
 module.exports = {
   activeIn: ['support'],
   hooks: {
-    beforeDamage: (ctx) => wirke(ctx),
-    beforeTrueDamage: (ctx) => wirke(ctx),   // True Damage lässt sich nicht senken, die Schlange hebt ihn aber auf 80
+    beforeDamage: async (ctx) => wirke(ctx),
+    beforeTrueDamage: async (ctx) => wirke(ctx),   // True Damage lässt sich nicht senken, die Schlange hebt ihn aber auf 80
   },
 };
