@@ -1,0 +1,21 @@
+{
+  "creature": "Longclaw",
+  "sheet": "longclaw.png",
+  "frameWidth": 24,
+  "frameHeight": 34,
+  "frames": 48,
+  "frameMs": 80,
+  "loop": true,
+  "layout": "horizontal",
+  "padTop": 2,
+  "padLeft": 3,
+  "padRight": 3,
+  "padBottom": 2,
+  "faceX": 12.0,
+  "kern": {
+    "x": 3,
+    "y": 6,
+    "w": 18,
+    "h": 26
+  }
+}
