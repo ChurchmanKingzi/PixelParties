@@ -75,7 +75,11 @@ module.exports = {
   playOnOppSideOnly: true,   // eigene Zonen sind beim Ziehen kein Ziel
   activeIn: ['support'],
 
-  canSummon: (ctx) => oppFreeZones(ctx._engine, ctx.cardOwner).length > 0,
+  // ★ Al 20.12.2026: solange der Gegner durch die Erste-Runden-Immunität geschützt ist, ist die Karte UNSPIELBAR (seine Zonen sind kein Ziel) — Ausnahme von der
+  // Entscheidung 16.11.2026 („nutzlose Aktivierungen erlaubt“): eine Beschwörung in eine gegnerische Zone hat dann gar keinen Platz. Der Verpuff-Zweig in `onPlay` bleibt
+  // als Rückfall für Wege, die `canSummon` nicht fragen (Beschwörung durch Effekte).
+  canSummon: (ctx) => !ctx._engine.ersterZugGeschuetzt(ctx._engine.opponentOf(ctx.cardOwner), ctx.cardOwner)
+    && oppFreeZones(ctx._engine, ctx.cardOwner).length > 0,
 
   /**
    * CPU-Vorabpruefung (W82b, Vertrag `cpuSchuetzt`, gelesen von `engine.kreaturGeschuetztVor`): der KONTROLLEUR der Hirschkuh kann 2 Handkarten zahlen und so jede (negierbare) Wirkung
