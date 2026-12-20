@@ -9,7 +9,8 @@ Ausgabe:  ../../data/creature-animations/bulwark-snake.png + .json
 Was ist was (x/y im 62×59-Sprite): Kopf oben links, Blick nach links (Auge orange (11|12–13), Nüstern (1|16), (4|16)), offenes
 Maul mit oberen Fangzähnen (1|19–22), (6|19–22); der Unterkiefer läuft schräg vom Gelenk (≈ 16|20) nach links unten bis (5|28),
 untere Fangzähne (5|23–25), (7|23–25). Der Hals steigt aus dem Körperring (x 18–38, y 13–42), der Ring liegt unten (y 43–58),
-rechts biegt sich der Schwanz hoch (x 45–61, y 25–42). Unterkante = Boden = Ankerpunkt.
+rechts biegt sich der Schwanz hoch (x 45–61, y 25–42). Unterkante = Boden = Ankerpunkt. Waagerechter Mittelpunkt (anchorX/faceX)
+ist die Mitte des Sprites, nicht der Kopf (Spielgestalter).
 
 Ablauf (48 Frames à 100 ms = 4,8 s; Frame 0 = Original) — schwer und langsam:
 * Hals: wiegt sich gemächlich hin und her — Kopf samt Kiefer als festes Stück bis 2 px, darunter biegt sich der Hals bis zum
@@ -136,6 +137,7 @@ if __name__ == '__main__':
     assert all((f[PT + sh - 1] == frames[0][PT + sh - 1]).all() for f in frames), 'Unterkante bewegt sich'
     L.pruefe(frames, quelle=spr)
     prev = sys.argv[sys.argv.index('--preview') + 1] if '--preview' in sys.argv else None
-    L.speichern(SLUG, KARTE, frames, MS, prev, extra={'kern': {'x': PL, 'y': PT, 'w': sw, 'h': sh}})
+    mitte = PL + sw / 2                                       # Spielgestalter: Mittelpunkt = Mitte des Sprites (x), nicht zwischen den Augen
+    L.speichern(SLUG, KARTE, frames, MS, prev, face_x=mitte, extra={'kern': {'x': PL, 'y': PT, 'w': sw, 'h': sh}, 'anchorX': mitte})
     if prev:
         L.streifen(prev + '/' + SLUG + '-strip.png', frames, spalten=12, scale=4)

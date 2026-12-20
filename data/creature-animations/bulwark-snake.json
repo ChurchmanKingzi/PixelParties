@@ -11,11 +11,12 @@
   "padLeft": 2,
   "padRight": 2,
   "padBottom": 2,
-  "faceX": 34.5,
+  "faceX": 35.0,
   "kern": {
     "x": 4,
     "y": 4,
     "w": 62,
     "h": 59
-  }
+  },
+  "anchorX": 35.0
 }
