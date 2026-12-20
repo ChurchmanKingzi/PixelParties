@@ -21,10 +21,11 @@ function ppFx132Brocken(g, x, y, form, ton, a) {
 }
 
 const ppFx132Bruch = ppR1Leinwand((g, t, sz, tl) => {
-  const cx = Math.round(sz.cx), cy = Math.round(sz.cy);
+  // Mitte = die FIGUR des Helden (sie sitzt im oberen Teil der Karte, über der HP/ATK-Zeile), nicht die Kartenmitte
+  const cx = Math.round(sz.cx), cy = Math.round(sz.cy - sz.hh * 0.3);
   const aus = ppR1Aus(t, 780, PP_FX132.ENDE);
   if (aus <= 0) return;
-  const rx = Math.max(11, sz.hw * 1.2), ry = Math.max(13, sz.hh * 1.15);
+  const rx = Math.max(10, sz.hw * 1.02), ry = Math.max(12, sz.hh * 0.78);
   const s = Math.max(0, (t - PP_FX132.BRUCH) / 1000);       // Sekunden seit dem Aufbruch
   tl.steine.forEach((b, i) => {
     const f = b.innen ? 0.84 : 1;
