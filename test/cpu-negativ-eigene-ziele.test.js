@@ -1,7 +1,8 @@
 'use strict';
 // Spielgestalter 21.12.2026 (Chaos-Diamond): Die CPU wirkte im ersten Zug Curse aus dem Potion Deck (Pflicht-Wirken) an den eigenen Helden,
 // weil alle Gegner unter dem Erstzug-Schutz standen. Regel: Ein rein negativer Effekt verpufft lieber an einem geschützten Gegner (bzw. wird
-// abgebrochen), als einen eigenen Helden zu schwächen — außer der Status nützt dem eigenen Helden (Fiona-Muster).
+// abgebrochen), als einen eigenen Helden zu schwächen — außer der Status nützt dem eigenen Helden (Fiona-Muster) oder die CPU hat GELERNT,
+// dass ein eigenes Ziel gut ist (Ziel-Prior, Combo-Decks): das gewinnt über die Sperre.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { GameEngine } = require('../cards/effects/_engine');
@@ -61,6 +62,25 @@ test('CPU-Wrapper: auch ein MCTS-Plan mit eigenem Ziel kommt nicht durch', async
     assert.ok(Array.isArray(a) && a.length === 1, JSON.stringify(a));
     assert.ok(a[0].includes('-0-'), `eigenes Ziel gewählt: ${a}`);
   }
+});
+
+test('Gelernt: bevorzugt der Ziel-Prior der CPU ein eigenes Ziel, gewinnt das über Sperre und MCTS-Plan', async () => {
+  const alt = process.env.PP_TRAIN;
+  delete process.env.PP_TRAIN;
+  try {
+    const e = neu();
+    cpu.installCpuBrain(e);
+    e._deckProfileCache = [null, { targetPriors: { Curse: { 'side:own': 8, 'side:opp': -6, 'pos:1': 6 } } }];
+    for (let i = 0; i < 10; i++) {
+      e._mctsTargetPlan = [{ kind: 'target', ids: ['hero-0-1'] }];
+      const a = await e.promptEffectTarget(1, curseZiele(e), cfg({ cancellable: false }));
+      assert.deepEqual(a, ['hero-1-1'], `gelerntes eigenes Ziel verworfen: ${a}`);
+    }
+    // Gelernt „Gegner": der Plan behält Vorrang wie bisher.
+    e._deckProfileCache = [null, { targetPriors: { Curse: { 'side:own': -12, 'side:opp': 6 } } }];
+    e._mctsTargetPlan = [{ kind: 'target', ids: ['hero-0-1'] }];
+    assert.deepEqual(await e.promptEffectTarget(1, curseZiele(e), cfg({ cancellable: false })), ['hero-0-1']);
+  } finally { if (alt != null) process.env.PP_TRAIN = alt; }
 });
 
 test('Ausnahme: nützt der negative Status dem eigenen Helden (Fiona), bleibt er als Ziel erhalten', () => {

@@ -7495,10 +7495,13 @@ function installCpuBrain(engine) {
       validTargets = validTargets.filter(t => !(t && t.ineligible));
       if (validTargets.length === 0) return [];
     }
-    // Rein negative Status-Prompts (Curse …): eigene Ziele gar nicht erst anbieten — vor Plan, Prior, Heuristik und MCTS-Aufzeichnung.
-    if (engine.isCpuPlayer(playerIdx) || engine._inMctsSim || engine._fastMode) {
-      validTargets = negativOhneEigeneZiele(engine, playerIdx, validTargets, config);
-    }
+    // Rein negative Status-Prompts (Curse …): MCTS-Plan, Bereichs-Wahl, Heuristik und MCTS-Aufzeichnung sehen keine eigenen Ziele
+    // (`planZiele`). Die volle Liste behalten bewusste Entscheider: Deck-Leitplanken, Karten-Verträge und der GELERNTE Ziel-Prior —
+    // hat die CPU gelernt, dass ein eigenes Ziel gut ist (Combo-Decks, Fiona …), gewinnt das über die Sperre (Spielgestalter 21.12.2026).
+    const planZiele = (engine.isCpuPlayer(playerIdx) || engine._inMctsSim || engine._fastMode)
+      ? negativOhneEigeneZiele(engine, playerIdx, validTargets, config)
+      : validTargets;
+    const negGesperrt = planZiele !== validTargets;
 
     // ── MCTS scripted plan (peek, consume only on match) ──
     let scriptedPick = null;
@@ -7506,7 +7509,7 @@ function installCpuBrain(engine) {
       const head = engine._mctsTargetPlan[0];
       if (head === null) {
         engine._mctsTargetPlan.shift();
-      } else if (mctsValidateTargetEntry(head, validTargets)) {
+      } else if (mctsValidateTargetEntry(head, planZiele)) {
         engine._mctsTargetPlan.shift();
         scriptedPick = head.ids;
       }
@@ -7620,7 +7623,7 @@ function installCpuBrain(engine) {
       // Zielklassen-Gewichte wählen bei klarem Signal; im Training
       // sorgt gelegentliche Exploration für Daten auf allen Armen.
       let priorPick = null;
-      if (cardPick === undefined && !scriptedPick && !engine._inMctsSim) {
+      if (cardPick === undefined && (!scriptedPick || negGesperrt) && !engine._inMctsSim) {
         const srcName = config.previewCardName || config.source || config.title;
         priorPick = deckProfile.targetPickDecision(engine, playerIdx, srcName, validTargets, config);
         // ── HEIL-SICHERUNG UEBER DEM PRIOR (13.8.) ───────────────────
@@ -7658,17 +7661,26 @@ function installCpuBrain(engine) {
           }
         }
       }
+      // Sperre „rein negativ → nicht auf die eigene Seite": Wählt der Prior (gelernte Regel oder Trainings-Exploration, die diese
+      // Arme erst mit Daten füllt) ein eigenes Ziel, gewinnt er — vor Sperre, MCTS-Plan und Bereichs-Wahl. Sonst bleibt die alte
+      // Reihenfolge (ein Plan geht dem Prior vor).
+      let priorEigenesZiel = false;
+      if (negGesperrt && priorPick) {
+        priorEigenesZiel = priorPick.some(id => !planZiele.some(t => t && t.id === id));
+        if (priorEigenesZiel) scriptedPick = null;
+        else if (scriptedPick) priorPick = null;
+      }
       // ── Area-Abräumung (Form 7) ───────────────────────────────────────
       // Greift auch im Rollout (ohne Exploration): ohne gelernte Antwort
       // lehnte die Suche jede abbrechbare Area-Frage ab und sähe nie, was
       // das Abräumen bringt. `[]` ist eine gültige Antwort (nichts abräumen).
       let areaPick = null;
-      if (cardPick === undefined && !scriptedPick) {
-        const _ar = deckProfile.areaRemovalChoice(engine, playerIdx, validTargets, config);
+      if (cardPick === undefined && !scriptedPick && !priorEigenesZiel) {
+        const _ar = deckProfile.areaRemovalChoice(engine, playerIdx, planZiele, config);
         if (_ar) areaPick = _ar.ids;
       }
       let picked = (cardPick !== undefined) ? cardPick
-        : (scriptedPick || areaPick || priorPick || engine._getCpuTargetResponse(validTargets, config, playerIdx));
+        : (scriptedPick || areaPick || priorPick || engine._getCpuTargetResponse(planZiele, config, playerIdx));
       // Schaden auf „bis zu N" Gegner (Al 5.12.: Ghuanjun-CPU traf mit Whirlwind Strike nur EINEN von drei Helden): Prior
       // (`targetPickDecision` liefert nur ein Ziel) und MCTS-Plan (Einzelziel-Varianten `ids: [alt.id]`) setzen bei
       // Mehrfachwahl oft nur EIN Ziel; `korrigiereZielAuswahl` füllt nur bis `minRequired` auf. Liegt die gewählte
@@ -7720,8 +7732,8 @@ function installCpuBrain(engine) {
         const recCd = recCardName ? engine._getCardDB()[recCardName] : null;
         const recIsDamage = recCd?.cardType === 'Attack'
           || (recCd?.cardType === 'Spell' && inferDamage(config) > 0);
-        const recHasOwn = validTargets.some(t => t.owner === playerIdx);
-        const recHasEnemy = validTargets.some(t => t.owner != null && t.owner !== playerIdx);
+        const recHasOwn = planZiele.some(t => t.owner === playerIdx);
+        const recHasEnemy = planZiele.some(t => t.owner != null && t.owner !== playerIdx);
         const recDropOwn = recIsDamage && recHasOwn && recHasEnemy
           && !config.allowOwnSide
           && !config.selfDamage
@@ -7734,8 +7746,8 @@ function installCpuBrain(engine) {
         // `cpuPickTargets`. Sonst entstanden Varianten „heile den
         // Gegnerhelden", die ein verrauschter Rollout gewinnen konnte.
         let recPool = recDropOwn
-          ? validTargets.filter(t => t.owner !== playerIdx)
-          : validTargets;
+          ? planZiele.filter(t => t.owner !== playerIdx)
+          : planZiele;
         if (config.isHealing) {
           const _heilbar = recPool.filter(t => t && (t.owner === playerIdx || heroHealReversed(engine, t)));
           if (_heilbar.length > 0) recPool = _heilbar;
@@ -7899,8 +7911,11 @@ function fuelleSchadensMehrfachwahlAuf(engine, validTargets, config, playerIdx, 
 // Regel: „besser fizzeln lassen (gegen ein geschütztes Ziel verschwenden) als einen eigenen Hero damit schwächen". Ein Prompt, der einen
 // NEGATIVEN Status anlegt (`config.appliesStatus`, ohne Schaden — Curse, Icy Slime …), bietet der KI keine eigenen Ziele an, solange es
 // Gegnerziele gibt. Ausnahme: eigene Helden, denen der Status nützt (`scoreSelfStatusTarget` > 0, Karten-Verträge `cpuStatusSelfValue` —
-// das Fiona-Muster). Gilt vor MCTS-Plan, gelerntem Prior und Heuristik, damit kein Pfad das eigene Ziel nachreicht; bleibt dann nur ein
-// geschützter Gegner, verpufft der Effekt dort (oder die abbrechbare Wahl wird abgebrochen).
+// das Fiona-Muster). KEINE absolute Sperre (Spielgestalter 21.12.2026): sie gilt für MCTS-Plan, Bereichs-Wahl, Heuristik und
+// MCTS-Aufzeichnung; Deck-Leitplanken, Karten-Verträge und der GELERNTE Ziel-Prior sehen die volle Liste, und wählt der Prior ein eigenes
+// Ziel (Combo-Decks, die eigene Helden gezielt treffen wollen), gewinnt er. Die Trainings-Exploration des Priors zieht ebenfalls aus der
+// vollen Liste, damit die Arme `side:own` Daten bekommen. Bleibt sonst nur ein geschützter Gegner, verpufft der Effekt dort (oder die
+// abbrechbare Wahl wird abgebrochen).
 let _negativeStatusSet = null;
 function istNegativerStatusPrompt(config) {
   const st = typeof config?.appliesStatus === 'string' ? config.appliesStatus : null;
