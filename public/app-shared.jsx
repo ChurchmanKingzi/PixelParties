@@ -6111,8 +6111,11 @@ const ppFunnel = (() => {
 window.ppFunnel = ppFunnel;
 ppFunnel.hit();
 
+// Laeuft das Spiel in einem iframe (z. B. eingebettet auf itch.io)? Dann sagt der Client es dem Server (Cookies muessen dort SameSite=None/Partitioned sein, server.js cookieOpts).
+const PP_EINGEBETTET = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+window.PP_EINGEBETTET = PP_EINGEBETTET;
 async function api(path, opts = {}) {
-  const headers = { 'Content-Type': 'application/json', ...ppFunnel.headers() };
+  const headers = { 'Content-Type': 'application/json', ...ppFunnel.headers(), ...(PP_EINGEBETTET ? { 'x-pp-embedded': '1' } : {}) };
   if (window.AUTH_TOKEN) headers['x-auth-token'] = window.AUTH_TOKEN;
   // Sprache mitschicken, wo der Server E-Mails verschickt (Anmeldung, Code erneut senden, Passwort, E-Mail-Adresse): data/i18n, server.js normLang
   if (typeof opts.body === 'string' && window.PP_I18N && /^\/(auth\/|profile\/email\/request)/.test(path)) {

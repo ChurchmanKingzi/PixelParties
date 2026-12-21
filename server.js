@@ -657,10 +657,15 @@ require('./mapedit-api')(app, express);   // Karten-Editor der Pixel Academy: Sp
 //  keine <object>/<base>-Tricks, Referrer sparsam, HSTS wenn HTTPS-Betrieb.
 //  /api/img setzt seine eigene, strengere CSP (der Handler schreibt nach diesem Header).
 // ───────────────────────────────────────────────────────────────
+const FRAME_ANCESTORS = ["'self'", 'https://itch.io', 'https://*.itch.io', 'https://html-classic.itch.zone', 'https://*.itch.zone',
+  ...String(process.env.PP_FRAME_ANCESTORS || '').split(/\s+/).filter(u => /^https?:\/\/[\w.*:-]+$/.test(u))].join(' ');
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
-  res.setHeader('Content-Security-Policy', "frame-ancestors 'self'; object-src 'none'; base-uri 'self'");
+  // Einbetten: nur die eigene Seite und itch.io. itch.io liefert hochgeladene HTML5-Spiele von html-classic.itch.zone aus (UNMITTELBARER Elternrahmen),
+  // eingebettet in itch.io / <nutzer>.itch.io — frame-ancestors prueft die ganze Kette, also muessen BEIDE Seiten erlaubt sein.
+  // Weitere Einbetter (Tests, Partnerseiten): PP_FRAME_ANCESTORS="https://a.example https://b.example" (Leerzeichen getrennt).
+  res.setHeader('Content-Security-Policy', `frame-ancestors ${FRAME_ANCESTORS}; object-src 'none'; base-uri 'self'`);
   if (process.env.COOKIE_SECURE === '1') res.setHeader('Strict-Transport-Security', 'max-age=31536000');
   next();
 });
@@ -1895,6 +1900,32 @@ const COOKIE_OPTS = {
   path: '/',
 };
 
+/**
+ * Eingebettet (iframe auf itch.io): der Client meldet es per Header `x-pp-embedded: 1`. Dann sind die Cookies DRITTANBIETER-Cookies und muessen
+ * `SameSite=None; Secure` sein (sonst nimmt der Browser sie nicht an), dazu `Partitioned` (CHIPS: nur fuer diese Einbettung gueltig — Chrome verlangt es
+ * zunehmend, Firefox/Safari nutzen es statt Drittanbieter-Cookies). Nur unter HTTPS (COOKIE_SECURE=1); ausserhalb eines iframes bleibt alles wie vorher (Lax).
+ */
+function istEingebettet(req) { return !!(req && req.get && req.get('x-pp-embedded') === '1' && process.env.COOKIE_SECURE === '1'); }
+function cookieOpts(req) { return istEingebettet(req) ? { ...COOKIE_OPTS, sameSite: 'none', secure: true } : COOKIE_OPTS; }
+/** Cookie setzen; eingebettet mit `Partitioned` (die `cookie`-Bibliothek kennt das Attribut noch nicht → Set-Cookie-Zeile ergaenzen). */
+function setzeCookie(res, name, wert, opts) {
+  res.cookie(name, wert, opts);
+  if (istEingebettet(res.req)) {
+    const h = res.getHeader('Set-Cookie'), z = Array.isArray(h) ? h.slice() : [h];
+    z[z.length - 1] += '; Partitioned';
+    res.setHeader('Set-Cookie', z);
+  }
+}
+/** Cookie loeschen — in der Lax-Fassung UND (eingebettet) in der partitionierten; beim Loeschen muessen alle Attribute passen. */
+function loescheCookie(res, name) {
+  res.clearCookie(name, COOKIE_OPTS);
+  if (istEingebettet(res.req)) {
+    const h = res.getHeader('Set-Cookie'), z = Array.isArray(h) ? h.slice() : (h ? [h] : []);
+    z.push(`${name}=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly; Secure; SameSite=None; Partitioned`);
+    res.setHeader('Set-Cookie', z);
+  }
+}
+
 async function startSession(res, user) {
   const token = uuidv4();
   sessions.set(token, { userId: user.id, username: user.username });
@@ -1919,7 +1950,7 @@ async function startSession(res, user) {
     console.error('[auth] ★ Sitzung konnte NICHT gespeichert werden:', err?.message || err);
     console.error('[auth]   → Schnellanmeldung nach einem Neustart wird nicht funktionieren.');
   }
-  res.cookie('pp_token', token, { ...COOKIE_OPTS, maxAge: 7 * 24 * 60 * 60 * 1000 });
+  setzeCookie(res, 'pp_token', token, { ...cookieOpts(res.req), maxAge: 7 * 24 * 60 * 60 * 1000 });
 
   // Merk-Marke fuer die Schnellanmeldung. Eigenes Cookie mit langer
   // Laufzeit, das das Abmelden BEWUSST stehen laesst — sonst waere der
@@ -1936,7 +1967,7 @@ async function startSession(res, user) {
       await db.run(
         'DELETE FROM remember_tokens WHERE user_id = ? AND (created_at < ? OR token NOT IN (SELECT token FROM remember_tokens WHERE user_id = ? ORDER BY created_at DESC LIMIT 5))',
         [user.id, Date.now() - REMEMBER_MAX_MS, user.id]);
-      res.cookie('pp_remember', merk, { ...COOKIE_OPTS, maxAge: REMEMBER_MAX_MS });
+      setzeCookie(res, 'pp_remember', merk, { ...cookieOpts(res.req), maxAge: REMEMBER_MAX_MS });
       console.log(`[auth] Merk-Marke gesetzt (${user.username || 'ohne Namen'})`);
     } catch (err) {
       console.error('[auth] ★ Merk-Marke konnte nicht gespeichert werden:', err?.message || err);
@@ -2421,7 +2452,7 @@ app.post('/api/auth/logout', async (req, res) => {
   }
   if (token) { sessions.delete(token); sessionCreated.delete(token); }
   if (token) { try { db.run('DELETE FROM sessions WHERE token = ?', [token]).catch(() => {}); } catch (_) {} }
-  res.clearCookie('pp_token', COOKIE_OPTS);
+  loescheCookie(res, 'pp_token');
   // `pp_remember` bleibt ABSICHTLICH stehen — das ist der Unterschied
   // zwischen „abgemeldet" und „dieses Geraet vergisst mich". Wer das
   // Zweite will, nimmt „Forget this device" im Login-Bildschirm.
@@ -2455,7 +2486,7 @@ app.post('/api/auth/remember', async (req, res) => {
     const user = await db.get('SELECT * FROM users WHERE id = ?', [row.user_id]);
     if (!user) {
       await db.run('DELETE FROM remember_tokens WHERE token = ?', [merk]);
-      res.clearCookie('pp_remember', COOKIE_OPTS);
+      loescheCookie(res, 'pp_remember');
       return res.status(401).json({ error: 'account gone' });
     }
     await db.run('DELETE FROM remember_tokens WHERE token = ?', [merk]);   // Marke bei Gebrauch erneuern (startSession gibt eine neue aus)
@@ -2473,7 +2504,7 @@ app.delete('/api/auth/remember', async (req, res) => {
   if (merk) {
     try { await db.run('DELETE FROM remember_tokens WHERE token = ?', [merk]); } catch (_) {}
   }
-  res.clearCookie('pp_remember', COOKIE_OPTS);
+  loescheCookie(res, 'pp_remember');
   res.json({ ok: true });
 });
 
