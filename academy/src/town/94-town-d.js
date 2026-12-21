@@ -425,12 +425,12 @@ TALK("laszlo", {
       LEARN("laszlo_dislike_3")], { when: F("met_marisol") }),
     TOPIC("las_first", "\"Marisol still plays your first deck, you know.\"", [
       N("László sets the deck down on the table. You have never seen his hands empty before. They look smaller."),
-      Lz("\"Still?\" Very quietly. \"Thirty years. I doubled one time too many, and she took it, and I walked home with nothing in my pockets but sleeves.\""),
+      Lz("\"Still?\" Very quietly. \"Twenty-eight years. I doubled one time too many, and she took it, and I walked home with nothing in my pockets but sleeves.\""),
       Lz("\"I never asked for it back. If I asked, she'd give it. That would be worse.\"" ),
       N("He reaches into his waistcoat and brings out a small bundle of old card sleeves, gone yellow, held with a rubber band. L.V. in faded ink on the top one."),
       Lz("\"She says I owe her the sleeves. She's right. Take them. Don't say they're from me.\" A beat. \"She'll know.\""),
       GET("László's Old Sleeves"), AFF("laszlo", 2, "Told him about the deck"), LEARN("laszlo_x_first_deck"),
-      NOTE("laszlo", "Lost his first deck to Marisol thirty years ago and never asked for it back. Gave you his old sleeves for her.")], { when: F("t8_marisol_secret"), noEcho: true }),
+      NOTE("laszlo", "Lost his first deck to Marisol twenty-eight years ago and never asked for it back. Gave you his old sleeves for her.")], { when: F("t8_marisol_secret"), noEcho: true }),
     TOPIC("las_secret", "\"Why does Josie only let some students near you?\"", [
       Lz("\"Ah.\" The ringed fingers drum. \"Because I owe her money, my friend. A great deal. More than I can count, and I count very well.\""),
       Lz("\"She lets me play it off, at her table, on her terms. Students she likes, for small stakes. If I win, she takes the winnings. If I lose, I still owe. It's protection, for you. And punishment, for me.\""),

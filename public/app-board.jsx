@@ -7427,6 +7427,9 @@ function PpZaehlerKreatur({ cc, cKey, name }) {
   if (cc.changeCounter > 0) neu('changeCounter', 'stern', cc.changeCounter, `Change Counters: ${cc.changeCounter}. Cosmic Depths counters used by Analyzer, Gatherer, Argos and friends.`);
   if (cc.balance > 0) neu('balance', 'waage', cc.balance, `Balance Counters: ${cc.balance}. Charm of Balance lets you draw this many cards once per turn.`);
   if (cc.applause > 0) neu('applause', 'applaus', cc.applause, `Applause Counters: ${cc.applause}.`);
+  if (cc.bloomCounter > 0) neu('bloomCounter', 'bluete', cc.bloomCounter, name === 'Heirloom Flower Peony'
+    ? `Bloom Counters: ${cc.bloomCounter}. At 4 the Peony wilts: both players discard down to 4 cards and gain 4 Gold per discarded card. Whenever a player gains Gold through an effect (up to twice per turn), they draw ${cc.bloomCounter} card${cc.bloomCounter === 1 ? '' : 's'}.`
+    : `Bloom Counters: ${cc.bloomCounter}. Thorns: whenever one of your Heroes is hit by an opponent's Attack, Spell or Creature effect, the attacker takes ${cc.bloomCounter * 40} damage. At 4 both players fully heal one Hero and the Rose wilts.`);
   if (cc.luck > 0) neu('luck', 'klee', cc.luck, 'Luck Counter (Lucky Puppet Laki): when this target is chosen by an opponent\'s card or effect, Laki may remove all Luck Counters to redirect it.');
   if (cc.preserve > 0) neu('preserve', 'schloss', cc.preserve, 'Preserve Counter (Preserving Puppet Vinny): when an opponent\'s card or effect would affect this Creature, Vinny may remove all Preserve Counters to negate its effects on the preserved Creatures.');
   // `anzahl`: die Plaketten teilen sich die Kartenbreite (nebeneinander statt nach oben unter die Figur)
@@ -35951,6 +35954,64 @@ const ANIM_REGISTRY = {
     return ppSalve(malen, ENDE + 40, vorbereiten, { extra: 40 });
   })(),
   // ═════════════════════════════════════════════════════════════════
+  //  Finders Keepers (PP MSTR) — PIXELART, Brett-Animation: eine goldene Lupe fliegt vom WIRKENDEN HELDEN auf einem Bogen über das GEGNER-DECK (`targets: [{ owner, deck: true }]`,
+  //  Ursprung = der Held), kreist dort einmal über dem Stapel (leichtes Wippen, das Glas funkelt) und „findet" die Karten: goldene Funkelkreuze springen aus dem Deck hoch und lösen
+  //  sich ab, während die Karten (`play_pile_transfer`, Gegnerdeck → Hand) davonfliegen; zuletzt blendet die Lupe aus. Gespielt von finders-keepers.js (520 ms Vorlauf bis zur ersten Karte).
+  //  Zeiten: Anflug 0–520, Kreisen 520–1100 (Funkelkreuze ab 520), Ausblenden 1100–1500 (`duration` 1500). Feste Palette, Dithering statt Alpha, kein Schein.
+  // ═════════════════════════════════════════════════════════════════
+  finders_keepers: (() => {
+    const GOLD = ['#f9ecb3', '#ffd066', '#a87c00'].map(ppHex);        // hell, Mitte, dunkel (Fassung)
+    const GLAS = ['#fff196', '#ffdd00', '#ff8b1a'].map(ppHex);        // Glas golden gedithert
+    const GRIFF = ['#9d612f', '#5a341a'].map(ppHex);
+    const WEISS = ppHex('#ffffff');
+    const ENDE = 1500, ANFLUG = 520, KREISEN_BIS = 1100;
+    const R = 8;
+    const klemme = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+    const glatt = (u) => { const x = klemme(u, 0, 1); return x * x * (3 - 2 * x); };
+    const vorbereiten = () => ({
+      funkeln: Array.from({ length: ppFxN(12) }, (_, i) => ({ ab: ANFLUG + 10 + i * 50, dx: (Math.random() - 0.5) * 0.8, hoch: 6 + Math.random() * 12, hell: i % 3 !== 0 })),
+    });
+    const malen = (g, t, sz, teile) => {
+      const z = sz.ziele[0];
+      if (!z) return;
+      const aus = t > KREISEN_BIS ? Math.max(0, 1 - (t - KREISEN_BIS) / (ENDE - KREISEN_BIS)) : 1;
+      if (aus <= 0) return;
+      // Bahn der Lupe: Bogen vom Helden zur Deckmitte, dann ein kleiner Kreis darüber
+      const bahn = (zeit) => {
+        if (zeit < ANFLUG) {
+          const k = glatt(zeit / ANFLUG);
+          return { x: sz.O.x + (z.x - sz.O.x) * k, y: sz.O.y + (z.y - sz.O.y) * k - Math.sin(k * Math.PI) * 16 };
+        }
+        const w = (zeit - ANFLUG) / 180;
+        return { x: z.x + Math.cos(w) * 3, y: z.y + Math.sin(w) * 2 };
+      };
+      // Funkelkreuze aus dem Deck: steigen auf, werden kleiner, lösen sich auf
+      for (const f of teile.funkeln) {
+        const al = t - f.ab; if (al < 0 || al > 420) continue;
+        const k = al / 420, r = k < 0.35 ? 1 + k * 7 : 3.4 - (k - 0.35) * 5;
+        const fx = Math.round(z.x + f.dx * z.w * 0.4), fy = Math.round(z.y - z.h * 0.25 - k * f.hoch);
+        const c = f.hell ? GOLD[0] : GLAS[1], rr = Math.max(0, Math.round(r));
+        const a = (1 - k) * aus;
+        for (let d = -rr; d <= rr; d++) { g.put(fx + d, fy, c, a); g.put(fx, fy + d, c, a); }
+        if (rr >= 2) { g.put(fx + 1, fy + 1, WEISS, a); g.put(fx - 1, fy - 1, WEISS, a); }
+      }
+      // Die Lupe
+      const L = bahn(t), a = Math.min(aus, klemme(t / 80, 0, 1));
+      const cx = Math.round(L.x), cy = Math.round(L.y);
+      g.disc(cx, cy, R - 1, GLAS[1], 0.4 * a);
+      g.disc(cx - 2, cy - 2, R - 4, GLAS[0], 0.3 * a);
+      g.ring(cx, cy, R, R, GOLD[1], a);
+      g.ring(cx, cy, R - 1, R - 1, GOLD[0], a);
+      g.ring(cx, cy, R + 1, R + 1, GOLD[2], a * 0.9);
+      for (let k = 0; k < 9; k++) {
+        const hx = cx + Math.round(R * 0.72) + k, hy = cy + Math.round(R * 0.72) + k;
+        g.put(hx, hy, GRIFF[0], a); g.put(hx + 1, hy, GRIFF[1], a); g.put(hx, hy + 1, GRIFF[1], a);
+      }
+      g.put(cx - 4, cy - 4, WEISS, a); g.put(cx - 3, cy - 4, WEISS, a); g.put(cx - 4, cy - 3, WEISS, a);
+    };
+    return ppSalve(malen, ENDE + 40, vorbereiten, { extra: 40 });
+  })(),
+  // ═════════════════════════════════════════════════════════════════
   //  Live Show (12.10.) — PIXELART, Brett-Animation: ein Bühnenvorhang öffnet sich über der HAND des Gegners (`targets: [{ owner, hand: true }]`, Ursprung = der wirkende Held)
   //
   //  Ein roter Vorhang mit Falten, Goldfransen und Goldstange verdeckt die Kartenreihe, geht dann von der Mitte aus auf und rafft sich an den Rändern zusammen; zwei Scheinwerfer
@@ -39989,6 +40050,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   const csWartendeEinschlaegeRef = useRef([]);
   const belegungRef = useRef(null);
   const belegungRaumRef = useRef(null);
+  // ★ Al 20.12.2026 (Slippery Polar & Co.): Ziele eines Kartenflugs von Support Zone zu Support Zone (`play_card_transfer`) — die Kreatur wird nur
+  // BEWEGT, ihr Eintreffen ist keine Beschwörung. Schlüssel wie `zonenBelegung` (`s:Sitz:Held:Platz`) → Ablaufzeit; der Einschlag dort entfällt einmal.
+  const bewegtAnkunftRef = useRef(new Map());
   useEffect(() => {
     const neuBelegt = zonenBelegung(gameState);
     const alt = belegungRef.current;
@@ -40000,6 +40064,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const einschlaege = [];
     for (const [schluessel, wert] of neuBelegt) {
       if (alt.get(schluessel) === wert) continue;
+      // Bewegte Kreatur (Slippery, Umsetzen): der Kartenflug zeigt den Weg, am Ziel keine Beschwörungs-/Einschlag-Optik.
+      const bewegt = bewegtAnkunftRef.current.get(schluessel);
+      if (bewegt != null) {
+        bewegtAnkunftRef.current.delete(schluessel);
+        if (bewegt > performance.now()) continue;
+      }
       const sel = zonenSelektor(schluessel, myIdx);
       if (!sel) continue;
       const name = String(wert).includes('|') ? String(wert).split('|').slice(1).join('|') : wert;
@@ -51072,13 +51142,45 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const tr = tgtEl.getBoundingClientRect();
       const id = Date.now() + Math.random();
       const dur = duration || 800;
+      // ★ Al 20.12.2026 („Polar verschwindet beim Bewegen und erscheint mit Beschwörungsanimation"): Flug von Support Zone zu Support Zone = die Kreatur
+      // wird nur BEWEGT. Der Server nimmt sie an der Quelle heraus, wartet den Flug ab und setzt sie dann ein; kam dieser Zustand später als das Ende des
+      // Flugs an, war die Kreatur kurz nirgends, und ihr Eintreffen spielte die Beschwörungs-Optik. Jetzt: (1) kein Einschlag am Ziel, (2) die fliegende
+      // Karte bleibt am Ziel stehen, bis der Spielstand die Kreatur dort zeigt (höchstens 1,5 s länger), (3) bis dahin ist die schon eingesetzte Karte am
+      // Ziel verdeckt (nur wenn das Ziel vorher leer war — eine geteilte Zone (Alice) zeigt ihren Stapel weiter), (4) und die Quelle ebenso, solange dort
+      // nur noch diese eine Karte steht (kommt der Zustand „herausgenommen" später als der Flug, stünde sie sonst doppelt da).
+      const zielSchluessel = `s:${targetOwner}:${targetHeroIdx}:${targetZoneSlot}`;
+      const zoneZuZone = sourceZoneKind == null && targetZoneKind == null && sourceZoneSlot >= 0 && targetZoneSlot >= 0;
+      const zielWarLeer = zoneZuZone && !belegungRef.current?.has(zielSchluessel);
+      const quelleEinzeln = zoneZuZone && belegungRef.current?.get(`s:${sourceOwner}:${sourceHeroIdx}:${sourceZoneSlot}`) === `1|${cardName}`;
+      const verdeckt = [
+        ...(zielWarLeer ? [`${targetOwner}-${targetHeroIdx}-${targetZoneSlot}::${cardName}`] : []),
+        ...(quelleEinzeln ? [`${sourceOwner}-${sourceHeroIdx}-${sourceZoneSlot}::${cardName}`] : []),
+      ];
+      if (zoneZuZone) {
+        // Ton-Regel: die Landung am Ziel klingt (Aufbruch: `placement` oben); vorher übernahm das die Beschwörungs-Optik optisch, ohne Klang.
+        if (window.playSFX) window.playSFX('booster_card_land', { delay: dur, volume: 0.6, rate: 1.1, dedupe: 0, category: null });
+        bewegtAnkunftRef.current.set(zielSchluessel, performance.now() + dur + 1600);
+        if (verdeckt.length) setBounceOutgoingHidden(prev => { const next = new Set(prev); verdeckt.forEach(k => next.add(k)); return next; });
+      }
       setTransferAnims(prev => [...prev, {
         id, cardName,
         srcX: sr.left + sr.width / 2 - 34, srcY: sr.top + sr.height / 2 - 48,
         tgtX: tr.left + tr.width / 2 - 34, tgtY: tr.top + tr.height / 2 - 48,
         dur,
       }]);
-      setTimeout(() => setTransferAnims(prev => prev.filter(a => a.id !== id)), dur + 100);
+      const flugEnde = () => {
+        setTransferAnims(prev => prev.filter(a => a.id !== id));
+        if (verdeckt.length) setBounceOutgoingHidden(prev => { if (!verdeckt.some(k => prev.has(k))) return prev; const next = new Set(prev); verdeckt.forEach(k => next.delete(k)); return next; });
+      };
+      if (!zoneZuZone) setTimeout(flugEnde, dur + 100);
+      else {
+        const frist = performance.now() + dur + 1600;
+        const pruefe = () => {
+          if (belegungRef.current?.has(zielSchluessel) || performance.now() > frist) flugEnde();
+          else setTimeout(pruefe, 50);
+        };
+        setTimeout(pruefe, dur + 100);
+      }
       // Play particle effects on source and target if requested
       if (particles) {
         playAnimation(particles, srcEl, { duration: dur });
@@ -52316,7 +52418,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // discard → deleted (Mass Multiplication's consumed source card).
     const onPileTransfer = ({ owner, cardName, from, to, fromOwner, toOwner, fromHeroIdx, fromSlotIdx, fromHandIdx, fromPermId, toHandIdx, toHeroIdx, toSlotIdx, finalHandSize, zielLayout, flightStyle, faceDown, sfx, landSfx, chainLinkId, flugMs, halten, rarity }) => {
       // Einäscherung (app-fx-66): sich selbst zerstörende Karte vom Brett — brennt auf ihrem Platz, die Essenz fliegt zum Stapel (Rückfall: alter Flug)
-      const _ea = flightStyle === 'einaescherung' && from === 'support' && (to === 'discard' || to === 'deleted') && typeof window.ppFx66Moeglich === 'function' && window.ppFx66Moeglich();
+      const _ea = (flightStyle === 'einaescherung' || flightStyle === 'welken') && from === 'support' && (to === 'discard' || to === 'deleted') && typeof window.ppFx66Moeglich === 'function' && window.ppFx66Moeglich();
       // Assault for Teocuilatl (app-fx-83): Krieger tragen die Karte (Creature vom Brett / Handkarte) zum Stapel; läuft kein Schwarm, spielt der normale Flug.
       const _as = flightStyle === 'assault' && (from === 'support' || from === 'hand') && (to === 'discard' || to === 'deleted') && typeof window.ppFx83Moeglich === 'function' && window.ppFx83Moeglich();
       // ★ v1122 (Al 15.9.: „fuer die 4 Karten, die vom Discard ins Deck
@@ -52961,7 +53063,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         ? takePileFlightLane(1)
         : boardDelay;
       // Einäscherung starten (misst Quelle/Ziel einmal, malt in eigene Leinwände); null → alter Flug unten
-      const _eaLauf = _ea ? window.ppFx66Starten({ srcEl, tgtEl, cardName, delayMs: laneDelay || 0 })
+      const _eaLauf = _ea ? window.ppFx66Starten({ srcEl, tgtEl, cardName, delayMs: laneDelay || 0, stil: flightStyle === 'welken' ? 'welk' : undefined })
         : (_as ? window.ppFx83Tragen({ srcEl, tgtEl, cardName, from, delayMs: laneDelay || 0 }) : null);   // Assault: Krieger tragen die Karte (null → normaler Flug)
 
       const card = document.createElement('div');
@@ -58769,6 +58871,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (t === 'breakthrough') { const p = playerByName(entry.player); return <span className="log-status">💥 {pName(p.name, p.color)}'s {cName('Breakthrough')} sent {cName(entry.card)} to the discard pile!</span>; }
       if (t === 'amazing_finding') { const p = playerByName(entry.player); const a = entry.artifacts || []; return <span className="log-status">🔎 {pName(p.name, p.color)}'s {cName('Amazing Finding')} {a.length > 0 ? <>added {a.map((c, i) => <React.Fragment key={i}>{i > 0 ? ', ' : ''}{cName(c)}</React.Fragment>)} to their hand</> : <>found no Artifact</>}{entry.shuffled ? <> and shuffled {cName(entry.shuffled)} back into the deck</> : null}.</span>; }
       // Cell Escape (cell-escape.js): Karten aus dem Gegnerdeck gezogen (keine Namen — der Gegner soll nicht sehen, was fehlt)
+      if (t === 'finders_keepers') { const p = playerByName(entry.player); return <span className="log-status">🔍 {pName(p.name, p.color)}'s {cName('Finders Keepers')} drew {entry.drawn} card{entry.drawn === 1 ? '' : 's'} from {entry.opponent}'s deck.</span>; }
       if (t === 'cell_escape') { const p = playerByName(entry.player); return <span className="log-status">🔓 {pName(p.name, p.color)}'s {cName('Cell Escape')} drew {entry.drawn} card{entry.drawn === 1 ? '' : 's'} from {entry.opponent}'s deck{entry.bonus ? ' (a Hero is Frozen or Stunned: 2 more!)' : ''}.</span>; }
       // Create Secret Room: Karte eingelegt / auf die Hand genommen / aktiviert (create-secret-room.js, _secret-room-shared.js)
       if (t === 'secret_room_set') { const p = playerByName(entry.player); return <span className="log-status">🚪 {pName(p.name, p.color)}'s {cName('Create Secret Room')} hid a card in {entry.hero}'s Surprise Zone.</span>; }
@@ -58875,6 +58978,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         : <span className="log-info">🧪 {cName(entry.card)} triggered for {pName(p.name, p.color)}, but the Potion Deck draw was prevented.</span>; }
       // Bonded Companions (Attachment-Spells, `_bonded-companions-shared.js`): Anlegen samt HP-Kosten und die Auslöser der vier Karten.
       if (t === 'bonded_companion_attached') { const p = playerByName(entry.player); return <span className="log-status">{pName(p.name, p.color)} bonded {cName(entry.card)} to {entry.hero || 'a Hero'}{entry.cost > 0 ? <> — it permanently loses {entry.cost} current and max HP</> : null}.</span>; }
+      if (t === 'heirloom_counter') { return <span className="log-status">{cName(entry.card)}{entry.hero ? <> ({entry.hero})</> : null}: Bloom Counter placed ({entry.counters}).</span>; }
+      if (t === 'heirloom_rose_thorns') { const p = playerByName(entry.player); return <span className="log-damage">{cName('Heirloom Flower Rose')} of {pName(p.name, p.color)}: thorns deal {entry.damage} damage ({entry.counters} Bloom Counters).</span>; }
+      if (t === 'heirloom_rose_finish') { const p = playerByName(entry.player); return <span className="log-status">{cName('Heirloom Flower Rose')} of {pName(p.name, p.color)} blooms fully and is sent to the discard pile.</span>; }
+      if (t === 'heirloom_peony_finish') { const p = playerByName(entry.player); return <span className="log-status">{cName('Heirloom Flower Peony')} of {pName(p.name, p.color)} is spent and sent to the discard pile.</span>; }
+      if (t === 'heirloom_peony_draw') { const p = playerByName(entry.player); return <span className="log-status">{pName(p.name, p.color)} draws {entry.cards} card{entry.cards === 1 ? '' : 's'} from {cName('Heirloom Flower Peony')}.</span>; }
       if (t === 'bonded_companion_cost_blocked') { return <span className="log-info">{cName(entry.card)}: the HP cost could not be paid{entry.hero ? <> by {entry.hero}</> : null}.</span>; }
       if (t === 'bonded_companion_trigger') { const p = playerByName(entry.player); return <span className="log-status">{cName(entry.card)} triggered for {pName(p.name, p.color)}: {entry.effect}.</span>; }
       if (t === 'status_add') {
@@ -59604,6 +59712,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     if (a && a.creature && a.seat === owner && a.hi === hi && a.slot === slot) return ' st-actor-acting';
     return (sk.exhaustedSlots || []).includes(owner + ':' + hi + ':' + slot) ? ' st-creature-exhausted' : '';
   };
+  // Modus „Single Hero“ (gameState.singleHero): nur die MITTLERE Spalte existiert — die äußeren Hero-, Surprise-, Ability- und Support-Zonen
+  // werden gar nicht gezeichnet (samt den Abstandhaltern zwischen den Spalten; die Area-Zone liegt unabhängig davon in der Brettmitte).
+  const heldenSpalten = gameState && gameState.singleHero ? [1] : [0, 1, 2];
   const renderPlayerSide = (p, isOpp, sideOwner) => {
     const oppIdx = (isOpp && Number.isInteger(sideOwner)) ? sideOwner : outerOppIdx;
     const opp = (isOpp && Number.isInteger(sideOwner)) ? gameState.players[sideOwner] : outerOpp;
@@ -59642,7 +59753,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
     const heroRow = (
       <div className="board-row board-hero-row">
-        {[0, 1, 2].flatMap(i => {
+        {heldenSpalten.flatMap(i => {
           const hero = heroes[i];
           const isDead = hero && hero.hp !== undefined && hero.hp <= 0;
           const abilityAttachActive = !isOpp && gameState.effectPrompt?.type === 'abilityAttach' && gameState.effectPrompt?.ownerIdx === myIdx;
@@ -60568,7 +60679,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               ))}
             </div>
           );
-          if (i < 2) {
+          if (i < 2 && heldenSpalten.length > 1) {
             return [heroGroup, <div key={'area-gap-'+i} className="board-area-spacer" />];
           }
           return [heroGroup];
@@ -60578,7 +60689,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
     const abilityRow = (
       <div className="board-row">
-        {[0, 1, 2].flatMap(i => {
+        {heldenSpalten.flatMap(i => {
           const hero = heroes[i];
           const isDead = hero && hero.hp !== undefined && hero.hp <= 0;
           // Negated is intentionally NOT included here — a negated
@@ -60851,7 +60962,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               ))}
             </div>
           );
-          if (i < 2) return [abilityGroup, <div key={'abspc-'+i} className="board-area-spacer" />];
+          if (i < 2 && heldenSpalten.length > 1) return [abilityGroup, <div key={'abspc-'+i} className="board-area-spacer" />];
           return [abilityGroup];
         })}
       </div>
@@ -60859,7 +60970,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
     const supportRow = (
       <div className="board-row">
-        {[0, 1, 2].flatMap(i => {
+        {heldenSpalten.flatMap(i => {
           const actualZoneCount = (supZones[i] || []).length || 3;
           const islandCount = islandCounts[i] || 0;
           const baseCount = actualZoneCount - islandCount;
@@ -61495,6 +61606,22 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     if (slipperySelected == null) return;
                     respondToPrompt({ instId: slipperySelected, destHeroIdx: i, destSlot: z, destOwner: pi });
                     setSlipperySelected(null);
+                  } : isZonePickTarget ? () => {
+                    // Zonenwahl (z. B. Infinitely Reproducing Slime, der sich selbst beschwört): der Klick IST die Wahl — auch auf einen
+                    // Alice-Stapel. Stand frueher hinter dem Stapel-Zweig; dann oeffnete der Klick nur die Ansicht und es liess sich nichts beschwören.
+                    respondToPrompt({ owner: pi, heroIdx: i, slotIdx: z });
+                  } : isProviderZone ? () => {
+                    // Zusatz-Beschwörung ueber einen Anbieter: ebenfalls VOR dem Stapel-Zweig, sonst oeffnete ein Anbieter im Alice-Stapel nur die Ansicht.
+                    const provider = pendingAdditionalPlay.providers.find(p => p.heroIdx === i && p.zoneSlot === z);
+                    if (provider) {
+                      socket.emit('play_creature', {
+                        roomId: gameState.roomId, cardName: pendingAdditionalPlay.cardName,
+                        handIndex: pendingAdditionalPlay.handIndex, heroIdx: pendingAdditionalPlay.heroIdx,
+                        zoneSlot: pendingAdditionalPlay.zoneSlot, additionalActionProvider: provider.cardId,
+                      });
+                      setPendingAdditionalPlay(null);
+                      socket.emit('pending_placement_clear', { roomId: gameState.roomId });
+                    }
                   } : (isTargeting && _kopienZiele.length > 0 && (isValidEquipTarget || isSelectedEquipTarget)) ? () => {
                     if (window.playSFX) window.playSFX('ui_click');
                     setStapelZielWahl({ owner: pi, heroIdx: i, slotIdx: z, title: _kopienZiele[0]?.cardName || 'Shared Zone' });
@@ -61525,18 +61652,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     // Skill Test: eine Kreatur ohne aktiven Effekt anklicken = benutzt (ergraut), der Zug geht weiter
                     if (window.playSFX) window.playSFX('ui_click');
                     socket.emit('st_creature_skip', { roomId: gameState.roomId, heroIdx: i, zoneSlot: z });
-                  } : isProviderZone ? () => {
-                    const provider = pendingAdditionalPlay.providers.find(p => p.heroIdx === i && p.zoneSlot === z);
-                    if (provider) {
-                      socket.emit('play_creature', {
-                        roomId: gameState.roomId, cardName: pendingAdditionalPlay.cardName,
-                        handIndex: pendingAdditionalPlay.handIndex, heroIdx: pendingAdditionalPlay.heroIdx,
-                        zoneSlot: pendingAdditionalPlay.zoneSlot, additionalActionProvider: provider.cardId,
-                      });
-                      setPendingAdditionalPlay(null);
-                      socket.emit('pending_placement_clear', { roomId: gameState.roomId });
-                    }
-                  } : isZonePickTarget ? () => respondToPrompt({ owner: pi, heroIdx: i, slotIdx: z }) : isValidEquipTarget ? () => equipTargetIds.forEach(id => togglePotionTarget(id)) : undefined}
+                  } : isValidEquipTarget ? () => equipTargetIds.forEach(id => togglePotionTarget(id)) : undefined}
                   style={zsMerge('support', {
                     ...((isCsppEmptySlot || isSummonPickZone || isValidEquipTarget || isZonePickTarget || isProviderZone || isCreatureActivatable || isEquipActivatable || isSkatesCreature || isSkatesDest || isSlipperyCreature || isSlipperyDest || isChainPickCreatureValid || stCanSkipWith || (stackHere && stackHere.length >= 2 && stackHere[0]?.isEquip)) ? { cursor: 'pointer' } : undefined),
                     ...(isStolen && stolenColor ? { '--charmed-color': stolenColor } : undefined),
@@ -62117,7 +62233,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             })}
           </div>
           );
-          if (i < 2) return [supportGroup, <div key={'supspc-'+i} className="board-area-spacer" />];
+          if (i < 2 && heldenSpalten.length > 1) return [supportGroup, <div key={'supspc-'+i} className="board-area-spacer" />];
           return [supportGroup];
         })}
       </div>

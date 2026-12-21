@@ -535,7 +535,7 @@
   }
   function sync() {
     const m = /assets\/bg\/([a-z0-9_]+)\.png/.exec(conv.style.backgroundImage || ''), file = m && !conv.hidden ? m[1] : null;
-    const name = file && file.replace(/_(dusk|night)$/, ''), def = name && BG[name];
+    const name = file && file.replace(/_nomoon$/, '').replace(/_(dusk|night)$/, ''), def = name && BG[name];   // _nomoon: mondlose Nachtfassung (O-190)
     if (!def || document.hidden) {
       stop(); if (cv) cv.style.display = 'none';
       if (!def) cur = null;
@@ -543,7 +543,7 @@
     }
     ensureCanvas();
     if (!cur || cur.file !== file) {
-      const tod = /_night$/.test(file) ? 'n' : /_dusk$/.test(file) ? 'k' : def.tod || 'd';
+      const tod = /_night(_nomoon)?$/.test(file) ? 'n' : /_dusk$/.test(file) ? 'k' : def.tod || 'd';
       const c = cur = { name, file, tod, def, px: null, far: null, parts: [], wisps: [], sparks: [], key: '' };
       g.clearRect(0, 0, W, H);
       (def.em || []).forEach(e => { e._acc = 0; });

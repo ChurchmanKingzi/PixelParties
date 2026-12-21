@@ -17,10 +17,10 @@ status: neu
 Rowan wacht um Viertel vor sechs auf und folgt Sunnys Lachen in Mamas Küche, wo Baylee für alle, die im Wasser waren, Eier brät. Sunny sitzt tropfnass mit Salz auf der Schulter und Sand an den Knöcheln da und lügt „Pool. Two k.“. Sie ist die Bay Crossing allein und ohne Boot geschwommen, gegen ihre eigene Regel: 24:20 gegen ihre umgerechnete alte Zeit 23:40. „Forty seconds. That's all it is. Forty seconds.“ Rowan soll im Boot sitzen, mit ihrer Uhr: „You'll tell me the truth on the watch. Everyone else rounds down.“
 
 ## Festgelegt
-- Start der Quest (70-quests.js): 50 Zuneigung, Tag 9–66, nie Tag 27, Bibel sunny_e2 erfüllt (`sunny_advice_taken` und Schwimmstunde bzw. Route). Rowan wird über `STORY.earlyWake` um 05:45 geweckt, nur an Morgen ohne Sunny-Route-Termin, ohne Baylees Weckruf (`vars.baylee_dawn`) und nicht Tag 13 nach dem Fun-Fair-Abend. `QUEST.begin`, Stufe 1.
+- Start der Quest (70-quests.js): 50 Zuneigung, Tag 9–13 oder 28–66 (O-150: in Akt 1 nur so früh, dass das Rennen am Samstag 20 liegt; ab Tag 28 sperrt der Rahmen Sunny als Wirt bis zu ihrer Rückkehr), nie Tag 12 und 27, Bibel sunny_e2 erfüllt (`sunny_advice_taken` und Schwimmstunde bzw. Route). Rowan wird über `STORY.earlyWake` um 05:45 geweckt, nur an Morgen ohne Sunny-Route-Termin, ohne Baylees Weckruf (`vars.baylee_dawn`) und nicht Tag 13 nach dem Fun-Fair-Abend. `QUEST.begin`, Stufe 1.
 - Neu: Baylee macht um sechs Eier für alle, die im Wasser waren; Baylee hat damit am Tag seiner ersten Stunde angefangen.
 - Ihre alte Zeit ist umgerechnet (aus einer Bestzeit vor der Schulter), 23:40; allein 24:20. Fakten `sunny_x_swam_crossing_alone`, `sunny_x_forty_seconds`. Der ertrunkene Junge (sunny_e4) wird NICHT erwähnt.
-- Termine: Bootsstunde am nächsten Sonntag um sechs im Hafen (`vars.q_sunny_L`), Rennen am Samstag rund zwei Wochen danach (`vars.q_sunny_R`, nie Tag 20 oder 27).
+- Termine: Bootsstunde am nächsten Sonntag um sechs im Hafen (`vars.q_sunny_L`), eine Woche Training, Rennen am Samstag danach (`vars.q_sunny_R` = L+6, nie Tag 27; Tag 20, der Morgen des Cup-Finales, ist erlaubt). Bei einem Start in Akt 1: Bootsstunde Tag 14, Rennen Tag 20 („next Saturday“).
 - „Why me?“ → „you'd say five twenty-one when it's five twenty-one“.
 
 ## Ton
@@ -33,7 +33,7 @@ Sunnys Tempo, das an einer einzigen Zahl stockt. Komik der Lüge, dann Ernst ohn
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~592 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_sunny_start` — 71-q-sunny.js:220 · ~592 Wörter
+- `q_sunny_start` — 71-q-sunny.js:228 · ~592 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_sunny_start` → `q_sunny_start` 05:45–06:30

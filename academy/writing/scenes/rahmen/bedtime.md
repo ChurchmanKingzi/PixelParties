@@ -30,8 +30,8 @@ Leise, gemütlich, ein Abklingen des Tages; Nathan trägt, Baylee ist Geräusch.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1167 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bedtime` — 45b-bedtime.js:104 · ~1167 Wörter
+**Code-Szenen** (1, zusammen ~1214 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `bedtime` — 45b-bedtime.js:105 · ~1214 Wörter
 
 **Auslöser:**
 - aufgerufen von `sleep` in `sleep` (täglich, „Schlafen und Aufwachen“)

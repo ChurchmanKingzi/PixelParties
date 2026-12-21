@@ -9,23 +9,23 @@ Calamitusk, the Chaorc War Chief
 
 == MAIN DECK ==
 3x Aggressive Town Guard
+2x Cavalry
 3x Chaorc Cannon Fodder
 4x Chaorc Corpse Cannibal
-4x Chaorc Friendly Fireballer
-2x Chaorc Interception
 3x Chaorc Pyre Grill Master
-4x Chaorc Rider Warg
-4x Chaorc Ruin Mourner
+3x Chaorc Rider Warg
 4x Chosen Sacrifice
-4x Deepsea Idol
-2x Fireball
-2x Golden Ankh
-6x Occultism
-11x Summoning Magic
+4x Harpyformer Choir
+2x Lifeforce Howitzer
+4x Occultism
+4x Pocket Catapult
+3x Pyraga
+4x Shield of Death
+3x Shield of Life
+2x Skeleton Mage
+8x Summoning Magic
 4x Suspicious Monster
 
 == POTION DECK ==
-3x Acid Vial
-2x Healing Potion
 
 == SIDE DECK ==

@@ -34,8 +34,8 @@ Still unter Wasser, laut darüber. Der Fund ist ein Staunen, keine Pointe.
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~653 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_freddie_dive1` — 71-q-freddie.js:408 · ~653 Wörter
-- `q_freddie_rough` — 71-q-freddie.js:449 · ~0 Wörter
+- `q_freddie_dive1` — 71-q-freddie.js:410 · ~653 Wörter
+- `q_freddie_rough` — 71-q-freddie.js:451 · ~0 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_freddie_rough` → `q_freddie_rough` 07:00–08:30, wiederholbar

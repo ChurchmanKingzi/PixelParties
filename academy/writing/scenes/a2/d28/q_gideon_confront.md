@@ -22,7 +22,7 @@ Rowan setzt die Spuren zusammen und stellt Gideon abends auf der Spectral-Terras
 - Stellen: zwei Spuren (Nathan zählt); fehlen Anni und Tomi beide, genügt Nathan ab dem Folgetag. Option „You've been asking about me.“ nur auf der Spectral-Terrasse 18:00–22:30; anderswo „We need to talk. About Nathan.“ → „The terrace, any evening. I'm always there.“
 - Die Terrasse ist abends nie leer (Tagespläne: ab halb neun kommen die Bewohner herauf; die Einleitung richtet sich nach der Uhrzeit). „Say it here“: Leugnen (Mr. Whisper erzählt jedem alles, Mr. Reyes verkauft Gerüchte über Hüllenpreise), Flag `q_gideon_denied`, Var `q_gideon_deny`; an dem Abend keine Option mehr. Am Tag danach grüßt Gideon „a shade more courteous“ (`q_gideon_denied_mood`); beim nächsten Versuch: „Mr. Vance. Again.“ „A word, Gideon. Not here.“: Gideon nimmt Glas und Notizbuch und geht ans Ende der Balustrade hinter den Cabanas, wo die Lampen nicht hinreichen; dort das Geständnis (keine Wartezeit).
 - Geständnis (allein): „There is a man I owe.“ Vor Tag 61 ruft er sonntags um sieben an; ab Tag 61 ist er auf der Insel und will das Papier sonntags um sieben in der Hand (maßgeblich ist der Fälligkeitssonntag: Geständnis an Tag 59/60 mit Sonntag 63 → „This Sunday he'll be here himself“). Nie ein Name. Rowan wurde „von Hand eingetragen“, seine Seite ist die einzige leere. Vier Wege: nichts (dann jemand weniger Sorgfältiges), Lügen (er prüft gegen eine zweite Quelle), Wahrheit (Rowan lebt damit), „A file that's entirely true and entirely useless.“ Zwei gleiche schwarze Notizbücher: linke Seiten gleich, rechte nicht (Fakt `gideon_x_q_two_notebooks`).
-- Regeln wörtlich: sechs Überschriften (Family, Money, Habits, Game, Friends, Weakness); eine Karte je Überschrift; nichts, was er bezahlen, heilen oder über das er jemanden erreichen kann; alles wahr und dort aufgeschrieben, wo er schon liest (Aufnahmeakte, Annis Flurbuch, Ladder-Brett, Zeyneps Ledger, Catis Postheft, Terrassenbuch); höchstens eine Sache, die er schon hat („he counts padding“). Karteikarten (`STORY.gfile.start`: Rowans eigene Karten). Entwürfe abends ab sieben im Lesesaal der Library, einer je Abend.
+- Regeln wörtlich: sechs Überschriften (Family, Money, Habits, Game, Friends, Weakness); eine Karte je Überschrift; nichts, was er bezahlen, heilen oder über das er jemanden erreichen kann; alles wahr und dort aufgeschrieben, wo er schon liest (Aufnahmeakte, Annis Flurbuch, Ladder-Brett, Zeyneps Ledger, Catis Postheft, Terrassenbuch); höchstens eine Sache, die er schon hat („he counts padding“). Karteikarten (`STORY.gfile.start`: Rowans eigene Karten). Entwürfe abends ab sechs (O-233) im Lesesaal der Library, einer je Abend („any evening from six“).
 - Fälligkeit (`q_gideon_due`): der erste Sonntag, der mindestens drei Tage nach dem Geständnis liegt (also mindestens zwei Entwurfsabende); sonst der Sonntag danach, und Gideon sagt: „Not this Sunday; it's too close. I've told him the one after. He allows that once.“ Sperrtage werden übersprungen, ebenso Sonntag 35 (Ashtons Party auf der Terrasse; Gideon: „This Sunday the terrace belongs to Mr. Beaumont-Lyle's birthday …“). Sonntag 63 (Empfang auf der Terrasse bis 21:15) geht, Gideon sagt es an. Stellen nur bis Tag 60 (letzter Fälligkeitssonntag 63, danach Ausgangssperre, O-231). Kalender: „Gideon: Sunday“, 19:20 (Tag 63: 21:20), Spectral-Terrasse.
 - Terrassenbuch: „G. Pryce. Guest: <Initiale>. Vance.“ mit der Uhrzeit, zu der Rowan heraufkam (Var `q_gideon_cin`; Gideon sah nie auf eine Uhr), beim Gehen „out“ (`STORY.terracebook.sign/out`); „It's the first time I've signed for anybody. Don't make a habit of it.“ Fakten `gideon_x_q_man_owed`, `gideon_x_q_four_ways`, `gideon_x_q_first_signed`; Gideon weiß `rowan_x_q_asked_alone`. Zuneigung +2, Stufe 2.
 
@@ -36,8 +36,8 @@ Gideon höflich, kühl, exakt; er spricht ins Dunkel hinter der Balustrade, nich
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~1059 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_gideon_confront` — 71-q-gideon.js:200 · ~1037 Wörter
-- `q_gideon_denied_mood` — 71-q-gideon.js:273 · ~22 Wörter
+- `q_gideon_confront` — 71-q-gideon.js:201 · ~1037 Wörter
+- `q_gideon_denied_mood` — 71-q-gideon.js:274 · ~22 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_gideon_post_placement` in Freetime gideon
@@ -93,5 +93,5 @@ Gideon höflich, kühl, exakt; er spricht ins Dunkel hinter der Balustrade, nich
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_gideon_denied` → Logik in 71-q-gideon.js
-- `q_gideon_admit` → Freetime magnus
+- `q_gideon_admit` → Freetime magnus, Logik in 71-q-gideon.js
 <!-- GEN:END -->

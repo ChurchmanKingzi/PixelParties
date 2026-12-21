@@ -108,6 +108,8 @@ function placeCounterIfDivinityNeeded(ctx, cd) {
 
 module.exports = {
   activeIn: ['hero'],
+  // Puzzle-Editor: Divinity Counter per Klick auf den Helden.
+  puzzleCounters: [{ key: '_divinityCounters', label: 'Divinity Counters', icon: '☥' }],
   // "This effect cannot be negated" — counter placement AND the
   // end-of-turn sacrifice/draw fire through Frozen / Stunned /
   // Negated / Mummified.

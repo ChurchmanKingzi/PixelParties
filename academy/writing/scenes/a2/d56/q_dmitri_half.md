@@ -21,6 +21,7 @@ Der halbe Mond ist nach Mitternacht hinter der Landzunge (Westen) untergegangen;
 - Duell mit `deckOverride` (Sleepless, zwei Midnight Assault statt zwei Heavy Hit) gegen Dmitris normales Sleepless, `goal: { winBy: 12 }` („A clock has twelve hours on it“, OPEN O-188). Ausgang in `q_dmitri_r2`: geschlossen (won/met) → „It does the thing“; `late` → zu langsam; `lost` → „Mine won. Mine does not even have the card in it.“
 - Fassung 3: „AT THREE O'CLOCK THE WATCHER SLEEPS.“ und darunter eine leere Zeile („something should happen when it wakes“). Wissen `dmitri_x_watcher_sleeps`. „So make it about that.“ +1; +2 fürs Kommen.
 - Zum ersten Mal geht die Lampe nebenan aus, bevor es hell wird. Am Tag danach müde.
+- Kulisse (OPEN O-190): Um drei ist der Halbmond untergegangen (`STORY.moon.up`: Aufgang ~12:00, Untergang ~24:00 im ersten Viertel); `commons_beach` zeigt darum die mondlose Nachtfassung `commons_beach_night_nomoon`, von selbst über `bgFile`.
 
 ## Ton
 Die Wende der Quest, leiser als jede Pointe. Dmitri zählt die dunklen Bungalows, und die Einsicht über drei Uhr ist zugleich eine über ihn; niemand spricht das aus.

@@ -1,4 +1,4 @@
-// app-fx-66: Einäscherung — eine Karte, die sich selbst zerstört, verbrennt auf ihrem Platz; die Essenz (Glutfunke) fliegt zum Ablage- bzw. Gelöscht-Stapel (Pixelart-Leinwand, Zelle = Hero-Pixel)
+// app-fx-66: Einäscherung (und ihre Schwester VERWELKEN, `stil: 'welk'`) — eine Karte, die sich selbst zerstört, verbrennt auf ihrem Platz; die Essenz (Glutfunke) fliegt zum Ablage- bzw. Gelöscht-Stapel (Pixelart-Leinwand, Zelle = Hero-Pixel)
 //
 // ═════════════════════════════════════════════════════════════════
 //  Vorlage: Trailer (shot01.js: Mr. Jiggles `burnCard`/`JIG`, Cute Cat `crBurn`/`CAT`, Essenz `Y_EM0`, Landung `DISC_EV`). Alles ist eine reine Funktion des Bildes f (30 Hz): feste Palettenfarben (`ppSnapRgb`),
@@ -16,6 +16,10 @@
 //  gezeichnet (Nächster-Nachbar aus dem Kartenbild, ein Bildschirmpixel je Abtastwert, auf das Brett-Viereck perspektivisch abgebildet — Kartenmotive bleiben unangetastet).
 //  ENGINE-VERTRAG: Die Engine wartet nach der Zerstörung `EINAESCHERUNG_MS` (= `PP_FX66_LANDUNG_MS` = Bild 61 ≈ 2033 ms, Zeit bis zur Landung) abzüglich der schon vergangenen Zeit; der Zielstapel wächst erst bei der Landung
 //  (Handler: `setHidden`-Frist, Aufdecken `PILE_AUFDECKEN_VORLAUF_MS` vor der Landung). Der Quellplatz bleibt bis zum Ende verborgen (`bounceOutgoingHidden`) und die echte Karte wird sofort unsichtbar (`ppFxHalte`).
+//  VERWELKEN (`stil: 'welk'`, Spielgestalter 19.12.2026: Heirloom Flowers, die bei 4+ Bloom Countern eingehen): derselbe Ablauf, derselbe Zeitplan, dieselbe Landung (die Engine wartet gleich lang) — statt Feuer
+//  eine Welkkante von unten nach oben: die Karte vergilbt/verbräunt vor der Kante (Bayer-Dither nach Fortschritt), an der Kante ein Band aus Trockenbraun/Sepia, dahinter bröselt sie zu Staub; Blütenblätter und Blätter
+//  (Rot, Dunkelrot, Braun) segeln abwärts, kein Rauch, keine Funken. Die Essenz ist ein fliegendes Rosenblatt (Rot mit dunklem Rand, braune Schweifglieder); die Landung malt Creme-/Rosa-Ringe.
+//  Trigger (Engine): `sendBoardCardToDiscard(inst, { flightStyle: 'welken' })` → `play_pile_transfer { flightStyle: 'welken' }`; Handler `onPileTransfer` (app-board.jsx) ruft `ppFx66Starten({ stil: 'welk' })`.
 //  Rückfall (Animationen aus, Retro, `__ppFxAlt`, reduzierte Bewegung, `window.__ppFx66Aus`, fehlende Palette/Quelle/Geometrie): `ppFx66Starten` gibt null zurück → der Handler spielt den alten Karten-Flug.
 //  Handy (`ppIsPhone`): Teilchen 40 %, kein Rauch. Foil-Ebenen werden nicht berührt (die echte Karte samt Foil wird nur ausgeblendet, gezeichnet wird das Kartenbild).
 //  Messung (nur Tests): `window.__ppFx66Messen = true` → `window.__ppFx66Zeiten` = [Bild, ms] (Bild −1 = Geometrie/Start), `window.__ppFx66T0`; Grund eines Rückfalls: `window.__ppFx66Grund`.
@@ -56,6 +60,11 @@
     C = { yel: snap('#ffe23d'), org: snap('#ff9a1a'), red: snap('#fe5154'), dred: snap('#780014'), cream: snap('#fffbd2'), white: snap('#ffffff'), ink: snap('#12101f'), dark: snap('#08060c'),
       grey: snap('#9aa3b6'), ash2: snap('#59606e'), smk: snap('#3e3e51'), pink: snap('#f8b4c8') };
     C.fire = [C.yel, C.org, C.red, C.dred];
+    // Verwelken: Trockenband der Kante (hell → dunkel), Sepia, Rosenblatt-Rot, Staub
+    C.tan = snap('#e0c085'); C.brown = snap('#9d612f'); C.dbrown = snap('#4a2a10'); C.olive = snap('#d1a148'); C.petal = snap('#c0141c'); C.dpetal = snap('#780014'); C.lpetal = snap('#e73b41');
+    C.welk = [C.tan, C.olive, C.brown, C.dbrown];
+    // Sepia-Tabelle (Helligkeit 0–255 → Palettenfarbe), damit das Vergilben nur Palettenfarben erzeugt
+    C.sep = Array.from({ length: 256 }, (_, l) => (typeof root.ppSnapRgb === 'function' ? root.ppSnapRgb(Math.min(255, l * 1.08 + 18), l * 0.86 + 10, l * 0.55) : [Math.min(255, l * 1.08 + 18), l * 0.86 + 10, l * 0.55]));
     return C;
   };
 
@@ -133,7 +142,7 @@
     const cell = (x, y) => [(x - lx) / S, (y - ly) / S];
     // Kartenskala: Zellen je Kartenhöhe
     const hc = Ht / S, ks = 3 / S;                                    // Geschwindigkeiten gelten für Zelle 3: bei feinerer Zelle mehr Zellen je Sekunde
-    const nF = (o.n == null ? 1 : o.n);
+    const nF = (o.n == null ? 1 : o.n), W = o.stil === 'welk';
     const rg = rng32(o.seed | 0 || 1), parts = [];
     const P = (p) => parts.push(p);
     const ramp = (arr) => arr;
@@ -142,6 +151,18 @@
     for (let f = F_BURN0; f < F_BURN0 + F_BURN + 9; f++) {
       const ps = poses[mn(F_END, f)], rb = clamp((f - F_BURN0) / F_BURN), yf = lerp(236, -60, rb), qm = quadMap(ps.quad);
       const at = (xt, yt) => { const p = qm.fwd(xt / 150, yt / 210); return cell(p[0], p[1]); };
+      if (W) {   // VERWELKEN: Blätter/Blütenblätter segeln abwärts, Staub rieselt, kein Feuer/Rauch
+        const nB = rd((rb < 0.05 ? 0.5 : 1) * bw * 1.2 * nF), nD = rd(bw * 0.9 * nF + rg() * 0.6);
+        for (let k = 0; k < nB; k++) {
+          const xt = rg() * 150, yt = yf + (rg() - 0.5) * 14; if (yt < 0 || yt > 210) continue; const [sx, sy] = at(xt, yt);
+          P({ f0: f + rg() * 0.9, life: (0.7 + rg() * 0.6) * 30, x0: sx, y0: sy, vx: (rg() - 0.5) * 12 * ks, vy: (3 + rg() * 8) * ks, ay: 16 * ks, kind: 'blatt', sz: 1, ramp: [rg() < 0.5 ? C.petal : C.lpetal, C.dpetal, C.brown, C.dbrown] });
+        }
+        for (let k = 0; k < nD; k++) {
+          const xt = rg() * 150, yt = yf + 4 + rg() * 18; if (yt < 0 || yt > 210) continue; const [sx, sy] = at(xt, yt);
+          P({ f0: f, life: (0.8 + rg() * 0.8) * 30, x0: sx, y0: sy, vx: (rg() - 0.5) * 7 * ks, vy: (1 + rg() * 6) * ks, ay: 7 * ks, kind: 'sq', sz: rg() < 0.4 ? 2 : 1, sz2: 1, ramp: [C.tan, C.brown, C.ash2, C.dark] });
+        }
+        continue;
+      }
       const nFl = rd((rb < 0.05 ? 0.5 : 1) * bw * 1.8 * nF), nPl = rd(bw * 0.28 * nF + rg() * 0.6), nAs = rd(bw * 0.34 * nF + rg() * 0.5), nSm = o.phone ? 0 : rd(bw * 0.22 * nF + rg() * 0.5);
       for (let k = 0; k < nFl; k++) {
         const xt = rg() * 150, yt = yf + (rg() - 0.3) * 12; if (yt < 0 || yt > 210) continue; const [sx, sy] = at(xt, yt);
@@ -162,11 +183,11 @@
     }
     // Landung: Funkenstoß am Zielstapel
     const tc = cell(o.tgt.x, o.tgt.y), nL = rd(30 * nF);
-    for (let k = 0; k < nL; k++) { const an = rg() * PI * 2, sp = (10 + rg() * 42) * ks; P({ f0: F_LAND + rg() * 0.5, life: (0.25 + rg() * 0.3) * 30, x0: tc[0], y0: tc[1], vx: Math.cos(an) * sp, vy: Math.sin(an) * sp * 0.85, ay: 0, kind: rg() < 0.3 ? 'plus' : 'sq', sz: 1, ramp: [k % 2 ? C.org : C.yel] }); }
+    for (let k = 0; k < nL; k++) { const an = rg() * PI * 2, sp = (10 + rg() * 42) * ks; P({ f0: F_LAND + rg() * 0.5, life: (0.25 + rg() * 0.3) * 30, x0: tc[0], y0: tc[1], vx: Math.cos(an) * sp, vy: Math.sin(an) * sp * 0.85, ay: 0, kind: rg() < 0.3 ? 'plus' : 'sq', sz: 1, ramp: [W ? (k % 2 ? C.petal : C.lpetal) : (k % 2 ? C.org : C.yel)] }); }
     for (let k = 0; k < rd(8 * nF); k++) P({ f0: F_LAND + 2 + rg() * 8, life: (0.7 + rg() * 0.5) * 30, x0: tc[0] + (rg() - 0.5) * o.tgt.w / S * 0.8, y0: tc[1] + (rg() - 0.5) * o.tgt.h / S * 0.8, vx: (rg() - 0.5) * 4 * ks, vy: -(8 + rg() * 12) * ks, ay: 0, kind: 'star', sz: 1, ramp: [k % 2 ? C.cream : C.pink] });
     // Funken auf der Essenz-Bahn
-    for (let f = F_EMB0 + 1; f < F_LAND; f += 2) { const u = (f - F_EMB0) / F_EMB, p = embPos(u), c = cell(p[0], p[1]); P({ f0: f, life: 8, x0: c[0] + (rg() - 0.5) * 2, y0: c[1] + (rg() - 0.5) * 2, vx: (rg() - 0.5) * 8 * ks, vy: (rg() - 0.5) * 8 * ks, ay: 0, kind: rg() < 0.5 ? 'plus' : 'sq', sz: 1, ramp: [C.cream, C.yel, C.org] }); }
-    return { S, Q0, Q1, poses, card, lx, ly, gw, gh, cell, embPos, tc, tw: o.tgt.w / S, th: o.tgt.h / S, parts, hc, ks, wRest: meanW, hRest: Ht };
+    for (let f = F_EMB0 + 1; f < F_LAND; f += 2) { const u = (f - F_EMB0) / F_EMB, p = embPos(u), c = cell(p[0], p[1]); P({ f0: f, life: 8, x0: c[0] + (rg() - 0.5) * 2, y0: c[1] + (rg() - 0.5) * 2, vx: (rg() - 0.5) * 8 * ks, vy: (rg() - 0.5) * 8 * ks, ay: 0, kind: rg() < 0.5 ? 'plus' : 'sq', sz: 1, ramp: W ? [C.pink, C.lpetal, C.petal] : [C.cream, C.yel, C.org] }); }
+    return { stil: W ? 'welk' : 'feuer', S, Q0, Q1, poses, card, lx, ly, gw, gh, cell, embPos, tc, tw: o.tgt.w / S, th: o.tgt.h / S, parts, hc, ks, wRest: meanW, hRest: Ht };
   };
 
   // ── Zeichnen der Zellenleinwand zum Bild f ──
@@ -185,24 +206,31 @@
       if (dfr > p.life * 0.72 && (f & 1)) continue;                                  // Ausblinken statt Alpha
       const x = rd(p.x0 + p.vx * dt), y = rd(p.y0 + p.vy * dt + 0.5 * p.ay * dt * dt);
       const col = p.ramp[mn(p.ramp.length - 1, fl(dfr / p.life * p.ramp.length))];
-      if (p.kind === 'plus') { m.rect(x - 1, y, 3, 1, col); m.rect(x, y - 1, 1, 3, col); }
+      if (p.kind === 'blatt') { if ((fl(dfr / 3)) & 1) m.rect(x, y, 2, 1, col); else m.rect(x, y, 1, 2, col); }   // Blatt/Blütenblatt flattert: liegend ↔ stehend
+      else if (p.kind === 'plus') { m.rect(x - 1, y, 3, 1, col); m.rect(x, y - 1, 1, 3, col); }
       else if (p.kind === 'star') { m.rect(x - 2, y, 5, 1, col); m.rect(x, y - 2, 1, 5, col); m.rect(x - 1, y - 1, 3, 3, col); }
       else { const z = p.sz2 != null && dfr > p.life * 0.5 ? p.sz2 : p.sz; m.rect(x, y, z, z, col); }
     }
     // Essenz
     if (f >= F_EMB0 && f < F_LAND) {
       const u = (f - F_EMB0) / F_EMB;
-      for (let k = 7; k >= 1; k--) { const uu = mx(0, u - k * 0.03), p = pl.embPos(uu), c = pl.cell(p[0], p[1]), z = k < 3 ? 3 : 2; m.rect(rd(c[0]), rd(c[1]), z, z, k % 2 ? C.org : C.yel); }
+      const WL = pl.stil === 'welk';
+      for (let k = 7; k >= 1; k--) { const uu = mx(0, u - k * 0.03), p = pl.embPos(uu), c = pl.cell(p[0], p[1]), z = k < 3 ? 3 : 2; m.rect(rd(c[0]), rd(c[1]), z, z, WL ? (k % 2 ? C.brown : C.dpetal) : (k % 2 ? C.org : C.yel)); }
       const p = pl.embPos(u), c = pl.cell(p[0], p[1]), X = rd(c[0]), Y = rd(c[1]);
-      m.rect(X - 2, Y - 2, 4, 4, C.org); m.rect(X - 1, Y - 1, 2, 2, C.yel);
-      if (f & 1) { m.px(X - 3, Y, C.yel); m.px(X + 2, Y, C.yel); m.px(X, Y - 3, C.yel); m.px(X, Y + 2, C.yel); }
+      if (WL) {   // Rosenblatt: dunkler Rand, rote Fläche, helle Ader; flattert liegend ↔ stehend
+        if (f & 2) { m.rect(X - 3, Y - 2, 6, 4, C.dpetal); m.rect(X - 2, Y - 1, 4, 2, C.petal); m.px(X - 1, Y - 1, C.lpetal); }
+        else { m.rect(X - 2, Y - 3, 4, 6, C.dpetal); m.rect(X - 1, Y - 2, 2, 4, C.petal); m.px(X - 1, Y - 2, C.lpetal); }
+      } else {
+        m.rect(X - 2, Y - 2, 4, 4, C.org); m.rect(X - 1, Y - 1, 2, 2, C.yel);
+        if (f & 1) { m.px(X - 3, Y, C.yel); m.px(X + 2, Y, C.yel); m.px(X, Y - 3, C.yel); m.px(X, Y + 2, C.yel); }
+      }
     }
     // Landung: Ringe + Blitz
     const dl = (f - F_LAND) / 30;
     if (dl >= 0 && dl < 0.45) {
       const tc = pl.tc, R = mx(8, pl.tw * 0.62), e1 = easeOut(dl / 0.4), e2 = easeOut((dl - 0.05) / 0.4);
       m.ring(tc[0], tc[1], rd(e1 * R), dl < 0.1 ? 2 : 1, C.cream, false);
-      if (dl > 0.05) m.ring(tc[0], tc[1], rd(e2 * R * 0.66), 1, C.org, true);
+      if (dl > 0.05) m.ring(tc[0], tc[1], rd(e2 * R * 0.66), 1, pl.stil === 'welk' ? C.pink : C.org, true);
     }
     const fb = f - F_LAND;
     if (fb >= 0 && fb < 3) {
@@ -221,7 +249,7 @@
     const ps = pl.poses[mn(f, F_END)], qm = quadMap(ps.quad), I = qm.inv, cv = pl.card, rb = ps.rb, yf = lerp(236, -60, rb), fr = f;
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const p of ps.quad) { x0 = mn(x0, p[0]); y0 = mn(y0, p[1]); x1 = mx(x1, p[0]); y1 = mx(y1, p[1]); }
     x0 = mx(cv.x, fl(x0)); y0 = mx(cv.y, fl(y0)); x1 = mn(cv.x + cv.w, Math.ceil(x1)); y1 = mn(cv.y + cv.h, Math.ceil(y1));
-    const td = tex.d, tw = tex.w, th = tex.h, ink = C.ink, dk = C.dark, fire = C.fire;
+    const WL = pl.stil === 'welk', td = tex.d, tw = tex.w, th = tex.h, ink = WL ? C.dbrown : C.ink, dk = C.dark, fire = WL ? C.welk : C.fire;
     const sinT = 3 * rb, burning = rb > 0;
     for (let y = y0; y < y1; y++) {
       const yy = y + 0.5;
@@ -235,7 +263,13 @@
           const tx = u * 150, ty = v * 210, bx = (tx / B) | 0, by = (ty / B) | 0, cxb = bx * B, cyb = by * B;
           const dd = (cyb + (H(bx + 1, by + 7) - 0.5) * 30 + Math.sin(cxb * 0.21 + sinT) * 5 - yf) / bk;
           if (dd >= 22) continue;
-          if (dd < -12) { r = td[ti]; g = td[ti + 1]; b = td[ti + 2]; }
+          if (dd < -12) {
+            r = td[ti]; g = td[ti + 1]; b = td[ti + 2];
+            if (WL && BAY[y & 3][x & 3] < rb * 14) {   // vor der Welkkante: die Karte vergilbt/verbräunt mit dem Fortschritt (Bayer-Dither statt Alpha), Sepia-Ton des Pixels
+              const se = C.sep[(td[ti] * 0.3 + td[ti + 1] * 0.59 + td[ti + 2] * 0.11) | 0];
+              r = se[0]; g = se[1]; b = se[2];
+            }
+          }
           else if (dd < 0) { if ((bx + by) & 1) { r = td[ti]; g = td[ti + 1]; b = td[ti + 2]; } else { r = ink[0]; g = ink[1]; b = ink[2]; } }
           else if (dd < 10) { const c = fire[mn(3, ((bx + by + fr) % 3) + (dd > 6 ? 1 : 0))]; r = c[0]; g = c[1]; b = c[2]; }
           else { const c = ((bx * 7 + by * 13 + fr) % 23 === 0) ? fire[1] : (((bx + by) & 1) ? ink : dk); r = c[0]; g = c[1]; b = c[2]; }
@@ -306,7 +340,7 @@ function ppFx66Starten(o) {
     const w0 = srcEl.getBoundingClientRect().width || 66;
     const S = ppFxZelleGedeckelt({ zoneEl: srcEl, w: w0 }, { breite: Math.hypot(tr.left - vq.Q[0][0], tr.top - vq.Q[0][1]) + 260, hoehe: Math.abs(tr.top - vq.Q[0][1]) + 260 });
     const seed = Math.floor(Math.random() * 1e6) + 1;
-    const pl = FX.plan({ Q0: vq.Q, ratio: vq.ratio, S, tgt: { x: tr.left + tr.width / 2, y: tr.top + tr.height / 2, w: tr.width, h: tr.height }, phone, n: (window.ppFxN ? window.ppFxN(100) / 100 : 1), seed });
+    const pl = FX.plan({ stil: o.stil, Q0: vq.Q, ratio: vq.ratio, S, tgt: { x: tr.left + tr.width / 2, y: tr.top + tr.height / 2, w: tr.width, h: tr.height }, phone, n: (window.ppFxN ? window.ppFxN(100) / 100 : 1), seed });
     // Textur: Kartenbild Nächster-Nachbar auf Bildschirmgröße (wie das Brett es zeigt)
     const tw = ppFx66Klemme(Math.ceil(pl.hRest / vq.ratio), 24, 420), th = ppFx66Klemme(Math.round(tw * vq.ratio), 34, 600);
     const tcv = document.createElement('canvas'); tcv.width = tw; tcv.height = th;
@@ -363,7 +397,10 @@ function ppFx66Starten(o) {
     // Klang: Brand beim Brandbeginn, Landung beim Treffer
     try {
       if (window.playSFX) {
-        setTimeout(() => window.playSFX('burn', { dedupe: 80, volume: 0.7 }), (o.delayMs || 0) + 8 * PP_FX66_TAKT);
+        if (o.stil === 'welk') {   // Verwelken: trockenes Rascheln (Wind, tief) und leises Bröseln beim Beginn der Welkkante
+          setTimeout(() => window.playSFX('elem_wind', { dedupe: 80, volume: 0.55, rate: 0.7 }), (o.delayMs || 0) + 6 * PP_FX66_TAKT);
+          setTimeout(() => window.playSFX('poison', { dedupe: 80, volume: 0.3, rate: 0.55 }), (o.delayMs || 0) + 14 * PP_FX66_TAKT);
+        } else setTimeout(() => window.playSFX('burn', { dedupe: 80, volume: 0.7 }), (o.delayMs || 0) + 8 * PP_FX66_TAKT);
         setTimeout(() => window.playSFX('discard', { dedupe: 80 }), (o.delayMs || 0) + PP_FX66_LANDUNG_MS);
       }
     } catch (e) { /* ohne Klang */ }

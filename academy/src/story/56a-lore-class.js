@@ -73,7 +73,7 @@ scene("lore1_frame", {
     SAY("ashdown", "\"It has a Charter, houses you have been sorted into, and a Ladder that you are all already fretting about. The Ladder is a matter for Professor Santángel and not for history.\""),
     WH(F("umb_rc_ashdown"), N("Twice during the hour she looks up at the back row. Both times, it is when the boy in the corner is looking down.")),
     WH(F("umb_rc_ashdown"), LEARN("ashdown_8")),
-    SAY("ashdown", "\"Tournaments are history too, and the Academy's own tournaments, from the first to the one you will sit in this term, have a week of this module to themselves. A history is mostly people sitting down at tables.\" She takes off her glasses. \"Questions about levels one and two. Briefly.\""),
+    SAY("ashdown", "\"Tournaments are history too, and the Academy's own tournaments, from the first to the one you will sit in this term, have a week of this module to themselves. A history is mostly people sitting down at tables.\" She sets the clicker down on the lectern. \"Questions about levels one and two. Briefly.\""),
     { choice: [
       { text: "Raise a hand. \"Why here? Why an Academy on this island?\"", steps: [
         ME("\"Why here? Why build an Academy on this island?\""),

@@ -3881,6 +3881,14 @@ const ZONE_ANIM_SFX = {
     if (mehr) teile.push({ name: 'elem_ice', opts: { rate: 1.3, volume: 0.45, delay: 120, category: null, dedupe: 0 } });
     return teile;
   },
+  // Finders Keepers — die Lupe fliegt los (Wind/Schnitt, 0 ms), kommt über dem Deck an (Klingeln ~520 ms) und findet die Karten: aufsteigende Funkel-Klänge im Takt der Funkelkreuze (520–1100 ms).
+  finders_keepers: [
+    { name: 'elem_wind',    opts: { rate: 1.5, volume: 0.3 } },
+    { name: 'ping',         opts: { rate: 1.6, volume: 0.4, delay: 520, category: null, dedupe: 0 } },
+    { name: 'pull_sparkle', opts: { rate: 1.2, volume: 0.5, delay: 580, category: null, dedupe: 0 } },
+    { name: 'ping',         opts: { rate: 2.0, volume: 0.3, delay: 760, category: null, dedupe: 0 } },
+    { name: 'ping',         opts: { rate: 2.4, volume: 0.28, delay: 940, category: null, dedupe: 0 } },
+  ],
   // Duel (12.10.) — die Helden rammen einander, Schlag auf Schlag; eine Animation je HIT (alle Zeiten sind animationsrelativ, `playSFXForZoneAnim` legt den Einbau-Versatz von 100 ms selbst dazu).
   // Hit 1 (`runde` 1): Ausholen und Anlauf (Schnitt ~80 / ~140 ms), Aufprall bei ~260 ms (Schlag, tiefer Schnitt, heller Klirr). Jeder weitere Hit: der Rückprall der Karten (leiser Schnitt, 0 ms),
   // Aufprall bei ~120 ms (Schlag, tiefer Schnitt, Klirr — etwas höher je Runde). Nur der erste Teil uebernimmt die Sammelkategorie 'effect'.
@@ -4503,6 +4511,39 @@ const ZONE_ANIM_SFX = {
     { name: 'elem_wind', opts: { rate: 1.1, volume: 0.5, delay: 200, category: null, dedupe: 400 } },
     { name: 'placement', opts: { rate: 0.7, volume: 0.6, delay: 320, category: null, dedupe: 400 } },
     { name: 'negate', opts: { rate: 1.0, volume: 0.8, delay: 700, category: null, dedupe: 400 } },
+  ],
+  // Bulwark Snake — die Steinschicht um den Helden bricht auf (Stein-Klänge des Bestands: tiefer heavy_impact).
+  bulwark_shatter: [
+    // Stein-Idiom des Bestands (`rolling_boulder`, `stone_break`, `falling_boulder`: `heavy_impact`, tief gestimmt): leises Knacken beim Rissblitz (~110 ms), der Bruch selbst (~200 ms) tief und schwer
+    // plus ein hoher, kurzer Schlag für das Splittern, danach kleine Brocken, die abprallen (≈ 420–760 ms, leiser werdend).
+    { name: 'heavy_impact', opts: { rate: 1.7,  volume: 0.25, delay: 110, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 0.62, volume: 0.95, delay: 200, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.35, volume: 0.5,  delay: 215, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.5,  volume: 0.28, delay: 430, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.25, volume: 0.22, delay: 560, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.6,  volume: 0.16, delay: 700, category: null, dedupe: 0 } },
+  ],
+
+  // Heirloom Flower Rose, Dornen: die Dornen brechen aus dem Boden (`slash` scharf ~60 ms, Rascheln `draw` ~0), Treffer bei ~520 ms (`heavy_impact` + `slash` tief).
+  heirloom_thorns: [
+    { name: 'draw', opts: { rate: 0.8, volume: 0.45, category: null, dedupe: 300 } },
+    { name: 'slash', opts: { rate: 1.8, volume: 0.4, delay: 60, category: null, dedupe: 300 } },
+    { name: 'heavy_impact', opts: { rate: 1.1, volume: 0.55, delay: 520, category: null, dedupe: 300 } },
+    { name: 'slash', opts: { rate: 0.9, volume: 0.4, delay: 520, category: null, dedupe: 300 } },
+  ],
+  // Heirloom Flower Rose, Vollheilung: sanftes Blätterrauschen (`elem_wind` ~0), helles Funkeln beim Heilen (`pull_sparkle` ~650 ms, `elem_holy` leise).
+  heirloom_petals: [
+    { name: 'elem_wind', opts: { rate: 1.3, volume: 0.35, category: null, dedupe: 300 } },
+    { name: 'pull_sparkle', opts: { rate: 1.1, volume: 0.5, delay: 650, category: null, dedupe: 300 } },
+    { name: 'elem_holy', opts: { rate: 1.3, volume: 0.35, delay: 700, category: null, dedupe: 300 } },
+  ],
+  // Heirloom Flower Peony, Goldregen: Münzklingeln (`gold_gain` ~0, dann prasselnde `ping`s in Staffeln).
+  heirloom_goldrain: [
+    { name: 'gold_gain', opts: { rate: 1.0, volume: 0.5, category: null, dedupe: 300 } },
+    { name: 'ping', opts: { rate: 1.9, volume: 0.25, delay: 250, category: null, dedupe: 300 } },
+    { name: 'ping', opts: { rate: 2.2, volume: 0.22, delay: 480, category: null, dedupe: 300 } },
+    { name: 'ping', opts: { rate: 1.7, volume: 0.22, delay: 720, category: null, dedupe: 300 } },
+    { name: 'ping', opts: { rate: 2.4, volume: 0.2, delay: 960, category: null, dedupe: 300 } },
   ],
   // Divine Gift of Nature: Ranken wachsen (leises Rascheln `draw` ~0 ms, Wind in den Blättern `elem_wind` ~80 ms), die Blüten öffnen sich bei ~620 ms (`ping` hell + `placement` weich), Auflösen mit hohem Blätterrauschen (~950 ms).
   nature_bloom: [

@@ -98,6 +98,8 @@
     schutz: ['.RR.RR.', 'RhRRRRR', 'RhRRRRd', 'RRRRRdd', '.RRRdd.', '..Rdd..', '...d...'],
     // klatschende Hände mit Funken (Applause Counter)
     applaus: ['Y.....Y', '.Y.H.Y.', '..HHH..', '.HHHHH.', '.HHHHh.', '..HhH..', '...h...'],
+    // rote Blüte mit gelber Mitte auf grünem Stiel (Bloom Counter der Heirloom Flowers)
+    bluete: ['.RR.RR.', 'RhRRRRR', 'RRRyRRd', 'RRRRRdd', '.RRRdd.', '...G...', '..GG...'],
   };
   const P_BOMBE = { Y: '#ffdd00', W: '#ffffff', o: '#c5b7a0', h: '#ff8566' };
   /** Zählerarten: Symbol, Farbpalette des Symbols, Artfarben (d dunkel / b Grund / h hell), Modus, Schwelle, Klang-Akzent, eigene Animation */
@@ -131,12 +133,14 @@
     skorpion: { sym: 'skorpion', pal: { S: '#ca874e', s: '#8e503a', C: '#f29a3e' }, f: { d: '#7d3911', b: '#f29a3e', h: '#f7e0b5' } },
     geist: { sym: 'geist', pal: { W: '#e5edfa', w: '#9ba3ca', o: '#12101f' }, f: { d: '#405f8c', b: '#9ba3ca', h: '#e5edfa' } },
     applaus: { sym: 'applaus', pal: { Y: '#ffdd00', H: '#ffb91a', h: '#be680e' }, f: { d: '#aa5300', b: '#ffb91a', h: '#fbe181' }, eigeneFx: true },
+    bluete: { sym: 'bluete', pal: { R: '#e73b41', h: '#f0bfbc', d: '#c0141c', y: '#ffe469', G: '#5b9438' }, f: { d: '#780014', b: '#e73b41', h: '#f0bfbc' }, modus: 'schwelle', schwelle: 4,
+      akzent: [['pull_sparkle', { rate: 1.2, volume: 0.3, delay: 20 }]] },
     doom: { sym: 'schaedel', pal: { W: '#fff8e8', w: '#c5b7a0', o: '#ff1a1a' }, f: { d: '#b21a29', b: '#ff1a1a', h: '#ff8566' }, modus: 'schwelle', schwelle: 20, keinTick: true },
   };
   /** Zählerfelder an Kreaturen/Equips (`creatureCounters[cKey]`) bzw. Helden → Art */
   const FELDER_KREATUR = {
     bunnyBombCounter: 'bunny', bombCounters: 'bombe', skullCounter: 'schaedel', demonCounter: 'daemon', headCounter: 'hydra',
-    pythiaCounters: 'kugel', changeCounter: 'stern', balance: 'waage', luck: 'klee', preserve: 'schloss', applause: 'applaus',
+    pythiaCounters: 'kugel', changeCounter: 'stern', balance: 'waage', luck: 'klee', preserve: 'schloss', applause: 'applaus', bloomCounter: 'bluete',
   };
   const FELDER_HELD = {
     _luckCounter: 'klee', deepseaCounters: 'tropfen', _timeCounters: 'sanduhr', _divinityCounters: 'anch', _pseudoniaAbsorbiert: 'zahn',
@@ -359,6 +363,7 @@
     );
   }
   root.PpFx96Plakette = PpFx96Plakette;
+  root.PpFx96Felder = { kreatur: FELDER_KREATUR, held: FELDER_HELD };   // welche Zählerfelder eine Plakette tragen (der Puzzle-Editor zeigt genau diese als Plakette, den Rest als Abzeichen)
   root.PP_FX96_ARTEN = ARTEN;
 
   // ═══════════════════════════ 2) STÄNDE + MELDEN ═══════════════════════════

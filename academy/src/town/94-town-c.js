@@ -555,10 +555,10 @@ TALK("marisol", {
       DECK("marisol"), LEARN("marisol_deck")]),
     TOPIC("mar_secret", "\"Who was the card shark?\"", [
       N("She looks down the quay toward The Mulligan's lit window. Then she laughs: a big, rough, harbor laugh."),
-      M("\"You know him. Waistcoat. Rings. Josie's corner table. László.\" She stirs the broth. \"Thirty years ago I was the card shark at this harbor, child. He was a boy with his first deck, very proud, very stupid. He doubled one time too many.\""),
+      M("\"You know him. Waistcoat. Rings. Josie's corner table. László.\" She stirs the broth. \"Twenty-eight years ago I was the card shark at this harbor, child. He was a boy with his first deck, very proud, very stupid. He doubled one time too many.\""),
       M("\"I still play it. That deck. His first deck. He's never once asked for it back.\" The ladle points at you. \"And he still owes me the sleeves.\""),
       LEARN("marisol_x_took_laszlos_deck"), { flag: "t8_marisol_secret" }, AFF("marisol", 2, "Heard the harbor story"),
-      NOTE("marisol", "Was the harbor card shark thirty years ago and took László's first deck off him. Still plays it. He still owes her the sleeves.")], { when: AFF_("marisol", 5), noEcho: true }),
+      NOTE("marisol", "Was the harbor card shark twenty-eight years ago and took László's first deck off him. Still plays it. He still owes her the sleeves.")], { when: AFF_("marisol", 5), noEcho: true }),
     TOPIC("mar_sleeves", "Hand her the faded sleeves László gave you.", [
       TAKE("László's Old Sleeves"),
       N("A bundle of old card sleeves, gone yellow, held together with a rubber band that snaps when she touches it. On the top one, in faded ink: L.V."),
@@ -580,7 +580,7 @@ CARDS("marisol", { tiers: { low: ["\"For me? Eat first. Then give presents.\""],
   key: { "Blood Rock": "\"Blood Rock. The Area of my youth. It's in the deck. It was always in the deck.\"", "Gathering Storm": "\"Gathering Storm. Like a kitchen at eleven.\"" },
   hero: { "Timeless King Zi": "\"King Zi. Old and ruthless and never dies. My kind of king.\"" } });
 DUEL("marisol", { need: 4, busy: 30, yes: "\"After the rush. Sit. Eat. Then I take your deck apart.\"", no: "\"Not now. The broth is at the dangerous moment.\"",
-  win: "\"Ha! Good.\" She points the ladle. \"Thirty years ago I'd have taken your deck. Today, a dumpling.\"", lose: "\"Ruthless. Then a bowl. That's the order.\"" });
+  win: "\"Ha! Good.\" She points the ladle. \"Twenty-eight years ago I'd have taken your deck. Today, a dumpling.\"", lose: "\"Ruthless. Then a bowl. That's the order.\"" });
 SMALL("marisol", { card: ["\"Left on the counter. By a student who couldn't pay. They paid in this. You have it.\""], coins: ["\"You overpaid. Or someone overpaid for you. Either way.\""], thing: ["\"Here. For later. You'll be hungry.\""] });
 }
 

@@ -18,6 +18,7 @@ Ist am Donnerstag um fünf nichts fertig, findet Viktor Rowan auf dem Campus: Er
 
 ## Festgelegt
 - Ende C: Tag 95 ab 17:00 auf dem Campus; sonst still am Morgen danach, ebenso bei 14 Tagen ohne Sitzung (Verfall, OPEN O-335). Nachgereicht über die Option „Your sheet. On the critique wall.“
+- Hat Rowan nie gesessen (`q_viktor_n` = 0), hängt Viktors altes Blatt, der Klippenpfad (Spielgestalter 18.12.2026, O-340): „The old sheet. The cliff path.“ statt „The ground's yours …“, auf „I'm sorry.“ „Not your F.“ „My oval.“ statt „You sat. I didn't draw. That's mine.“; eigene Bildunterschrift, eigene Notiz, eigener Gedanke an der Kritikwand („His old sheet, the cliff path. I never sat for it.“), und die nachgereichte Option sagt „The old sheet. The oval's empty.“.
 - Ab Tag 99 nach 15:30 die Option „How did it go at the Chancellor's office?“ → Probezeit, er bleibt (`viktor_x_q_probation`; Anhörung nur erzählt, OPEN O-336).
 
 ## Ton
@@ -29,8 +30,8 @@ Leise, ohne Vorwurf. „You sat. I didn't draw. That's mine.“
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~93 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_viktor_oval` — 71-q-viktor.js:667 · ~93 Wörter
+**Code-Szenen** (1, zusammen ~108 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_viktor_oval` — 71-q-viktor.js:680 · ~108 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_viktor_oval` → `q_viktor_oval` 17:00–20:00
@@ -47,9 +48,10 @@ Leise, ohne Vorwurf. „You sat. I didn't draw. That's mine.“
 - likeness_end C
 - set q_viktor_end
 - +q_viktor_c_told
-- Notiz viktor: „Handed in the empty oval over my ground. His second F this term; that means probation, an…“
+- Notiz viktor: „Handed in the empty oval over my ground. His second F this term; that means probation, an…“ — wenn !f(s)
+- Notiz viktor: „Handed in his old sheet with the empty oval. I never sat for him. His second F this term;…“ — wenn !(V(s, "q_viktor_n") || 0)
 
-**Figuren (Anzahl Redezeilen):** viktor (8)
+**Figuren (Anzahl Redezeilen):** viktor (11)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_viktor_c_told` → Logik in 71-q-viktor.js

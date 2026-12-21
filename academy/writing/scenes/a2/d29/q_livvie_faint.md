@@ -19,20 +19,20 @@ Hat bis Questtag 5 niemand für Livvies Essen gesorgt (Mama, Rafa oder zweimal R
 ## Festgelegt
 - Zwei verlorene Tage ohne Lohn (je 6 SC, Zeile „WARD“ in der rechten Spalte, `STORY.columns.miss`); Mamas Dose rückt dann nach hinten, nie auf einen Stationstag. Livvie liegt beide Tage den ganzen Tag auf der Station. Flag `livvie_fainted`, Fakt `livvie_x_q_fainted`.
 - Eine Ohnmacht ist in Akt 1 und 2 erlaubt, nichts bleibt.
+- Höchstens eine Ohnmacht je Lauf (O-239, Spielgestalter 18.12.2026 „wie empfohlen“): Die Quest-Ohnmacht setzt zusätzlich das eindeutige Flag `livvie_fainted_quest`. Die kanonische Ohnmacht von Tag 23 (`livvie_e2`, noch nicht gebaut) muss bei `livvie_fainted_quest` entfallen und setzt selbst `livvie_fainted_d23`. Liegt `livvie_fainted_d23` vor, erzählt die Quest sie als zweite: Rana „Thana fainted again … Same table as last time.“, Inya „… like before.“, Nathan „AGAIN!“, Rowan denkt „I knew it the first time, too.“, Camille „Twice this term. … The first time it was the heat, apparently.“
 
 ## Ton
 Camille sagt es laut und bittet nicht. Livvie rechnet sogar im Bett.
 
 ## Offene Fäden
-- Verhältnis zur kanonischen Ohnmacht von Tag 23 (`livvie_e2`, nicht gebaut): O-239.
 - Lohnmodell und Ohnmachtsfenster als Annahme: O-247.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~313 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_livvie_faint` — 71-q-livvie.js:449 · ~106 Wörter
-- `q_livvie_ward` — 71-q-livvie.js:465 · ~207 Wörter
+**Code-Szenen** (2, zusammen ~424 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_livvie_faint` — 71-q-livvie.js:473 · ~191 Wörter
+- `q_livvie_ward` — 71-q-livvie.js:493 · ~233 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_livvie_faint` → `q_livvie_faint` 10:30–20:00
@@ -53,7 +53,7 @@ Camille sagt es laut und bittet nicht. Livvie rechnet sogar im Bett.
 - Affection livvie +2 (Came to the ward) — wenn nicht !!(s.flags || {})[k] (`q_livvie_ward`)
 - Notiz livvie: „Fainted at the drawing table in the Design Lab and spent two days in the infirmary. "Two …“ — wenn nicht !!(s.flags || {})[k] (`q_livvie_ward`)
 
-**Figuren (Anzahl Redezeilen):** livvie (3), inya (2), rana (2), camille (2), nathan (1)
+**Figuren (Anzahl Redezeilen):** inya (3), rana (3), camille (3), livvie (3), nathan (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_livvie_faint_told` → Logik in 71-q-livvie.js

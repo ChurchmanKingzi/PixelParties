@@ -132,9 +132,9 @@ HOST("maeve", TAV, ["old_lanes", 50, 19], AND(WDAYS(MON), H("10:00", "17:00")));
 HOST("vigo", TAV, ["old_lanes__16", 9, 6], SMITHY);                                              // am Amboss
 VISIT("vigo", TAV, ["old_lanes__15", 11, 10], AND(WDAYS(TUE, WED, THU, FRI, SAT, SUN), H("18:30", "22:00")));  // Stammtisch, rechts am runden Tisch (auf 9/11 verdeckte ihn der Hocker; Spieltest 15.12.2026)
 VISIT("merrick", TAV, ["old_lanes__15", 10, 9], AND(WDAYS(WED, SAT, SUN), H("19:00", "22:00")));
-VISIT("dex", TAV, ["old_lanes__15", 7, 10], AND(WDAYS(THU), H("19:00", "22:30")));            // Singleton Night
+VISIT("dex", TAV, ["old_lanes__15", 8, 10], AND(WDAYS(THU), H("19:00", "22:30")));            // Singleton Night (auf 7/10 stand er auf einem Hocker; O-280)
 VISIT("tinka", TAV, ["old_lanes__15", 10, 10], AND(WDAYS(THU), H("19:00", "22:30")));
-VISIT("ola", TAV, ["old_lanes__15", 8, 11], AND(WDAYS(THU, SUN), H("19:30", "22:30")));
+VISIT("ola", TAV, ["old_lanes__15", 7, 11], AND(WDAYS(THU, SUN), H("19:30", "22:30")));    // links neben den Hockern vor dem runden Tisch (8/11 war ein Hocker, ab Reihe 12 schiebt die Engine sie als Türnähe weg; O-280)
 
 // ── Duelldecks (Herausfordern, Karten schenken): public/campaign/decks/academy_<id>.txt ──
 const CG = STORY.cardGift || {}, DP = STORY.duelPrize || {};

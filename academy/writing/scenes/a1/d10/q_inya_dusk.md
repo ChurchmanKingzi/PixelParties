@@ -58,7 +58,7 @@ Ruhig, wiederholend wie ein Ritual; Inyas Trockenheit wird von Abend zu Abend we
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `q_inya_hay` ← `q_inya_hay` (Tag 10–63, „Under the Bunk – Heu von Hattie“)
-- weiß `inya_x_colonel` („She keeps nine rabbits at home; the biggest is Colonel, a fifteen-pou…“) ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn !(chat_inya_1 && chat_inya_2 && chat_inya_3 && chat_inya_x && (d…]; `date_inya` (Tag 5, „Das Date mit Inya“) [Option „"What are your rabbits called?"“ › wenn !KNOWS(s, "inya_x_col…]; Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Rabbits really turn nine…]; Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › Option „"Which one's your favorit…]
+- weiß `inya_x_colonel` („She keeps nine rabbits at home; the biggest is Colonel, a fifteen-pou…“) ← `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn !(chat_inya_1 && chat_inya_2 && chat_inya_3 && chat_inya_x && (d…]; `date_inya` (Tag 5, „Das Date mit Inya“) [Option „"What are your rabbits called?"“ › wenn !KNOWS(s, "inya_x_col…]; Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn ni…]
 - `inya_name_out` ← `cup_roster` (Tag 19, „KABOOM, Inya“); `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn !(s.flags || {})[k]]; `cup_watch` (Tag 19, „Cup von außen“) [wenn !(s.flags || {})[k]]
 - `q_inya_rounds_done` ← `q_inya_rounds` (Tag 10–70, „Under the Bunk – Mamas Bettwäsche-Runde“)
 

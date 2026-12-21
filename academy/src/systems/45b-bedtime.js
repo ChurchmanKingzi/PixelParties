@@ -31,6 +31,7 @@ const TODAY = (s) => LATE(s) ? s.day - 1 : s.day;                         // der
 const AT = (id, s) => { try { return STORY.ambient && STORY.ambient.at ? STORY.ambient.at(id, s) : null; } catch (e) { return null; } };
 const HOME = (s) => s.location === "commons_room";
 const ROW = (s) => s.location === "commons_beach";
+const PORCH = (s) => { try { return !!(STORY.idle && STORY.idle.sitting && STORY.idle.sitting(s, "porch")); } catch (e) { return false; } };
 const COMMONS = (s) => ((STORY.days && STORY.days.COMMONS) || []).indexOf(s.location) >= 0;
 const FREYA_TONIGHT = (s) => !!(STORY.freya && STORY.freya.tonight(s));
 const FVIS = (s) => STORY.freya ? STORY.freya.visits(s) : 0;
@@ -106,7 +107,9 @@ scene("bedtime", {
     // 1. Heimweg
     { when: (s) => !HOME(s), clear: true },
     { when: (s) => !HOME(s) && ROW(s) && FREYA_TONIGHT(s), text: "You go down the steps of bungalow 2 into the dark. Behind you a glass is lifted, briefly, in salute. Bungalow 7 is three doors along." },
-    { when: (s) => !HOME(s) && ROW(s) && !FREYA_TONIGHT(s), text: (s) => LATE(s) ? "The row is dark from end to end. You count the doors to bungalow 7 by feel." : "Bungalow 7 is a few doors along the row. One by one, the porch lamps are going out." },
+    // Rowan sitzt schon auf der eigenen Veranda (Zeitvertreib, 48i-idle.js: STORY.idle.sitting)
+    { when: (s) => !HOME(s) && ROW(s) && !FREYA_TONIGHT(s) && PORCH(s), text: (s) => LATE(s) ? "The row is dark from end to end. You get up off the step; the door of bungalow 7 is right behind you." : "The porch lamps along the row are going out, one by one. You get up off the step; the door is right behind you." },
+    { when: (s) => !HOME(s) && ROW(s) && !FREYA_TONIGHT(s) && !PORCH(s), text: (s) => LATE(s) ? "The row is dark from end to end. You count the doors to bungalow 7 by feel." : "Bungalow 7 is a few doors along the row. One by one, the porch lamps are going out." },
     { when: (s) => !HOME(s) && !ROW(s) && COMMONS(s), text: "Back across the sand to bungalow 7, shoes in your hand, the sea loud on your left." },
     { when: (s) => !HOME(s) && !COMMONS(s) && !LATE(s), text: "The day is done with you, even if you are not quite done with it. You walk back down to the Commons the long way, past the lamp posts and the sleeping Quad, and the sea gets louder with every step." },
     { when: (s) => !HOME(s) && !COMMONS(s) && LATE(s), text: "It is well past midnight by the time you get back down to the Commons. The row is dark from end to end; only the surf is still up." },

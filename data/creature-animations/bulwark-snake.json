@@ -1,0 +1,22 @@
+{
+  "creature": "Bulwark Snake",
+  "sheet": "bulwark-snake.png",
+  "frameWidth": 69,
+  "frameHeight": 65,
+  "frames": 48,
+  "frameMs": 100,
+  "loop": true,
+  "layout": "horizontal",
+  "padTop": 3,
+  "padLeft": 2,
+  "padRight": 2,
+  "padBottom": 2,
+  "faceX": 35.0,
+  "kern": {
+    "x": 4,
+    "y": 4,
+    "w": 62,
+    "h": 59
+  },
+  "anchorX": 35.0
+}

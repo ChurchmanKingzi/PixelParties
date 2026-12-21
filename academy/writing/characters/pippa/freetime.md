@@ -113,13 +113,13 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | beach | 7 | `Grund` | 9 | 3 | 0 | **0** | 6 Fakten |
 | week2 | ab 8 | `Grund` | 25 | 8 | 0 | **0** | 7 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 16 | 3 | 0 | **0** | 8 Fakten |
-| ambient | — | `Grund` | 5 | 0 | 0 | **0** | 3 Fakten |
+| ambient | — | `Grund` | 6 | 0 | 0 | **0** | 3 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
 | week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | **keine eigenen** | | | | |
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:3052` (9 Zeilen):
+`93-talk-g3.js:3058` (10 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … + e.what + … + e.when + … + e.where +
 - [immer] \"Georgie's on the Quad, by the fountain, beating somebody very politely. If you go past, don't watch too hard. She stops when people watch.\"
@@ -130,6 +130,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] pippa_own_darkroom … \"The new room works! Two rolls last night and nobody knocked. The tap only does the brown thing on Mondays now. I think it misses Mr. Gri…
 - [immer] \"Saw you on the board this morning! Well. Your name. … It's up in the bit where people stop and point. … It's in the bit where people are still deciding. … Th…
 - [immer] \"Rowan! Don't move — no, it's fine, I've got that one already.\"
+- [immer] \"Hang on — don't move.\" She doesn't lift the camera. She just looks, for rather a long time, and you find you haven't moved.
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)
 

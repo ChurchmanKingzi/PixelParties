@@ -164,7 +164,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - `ed_habit` [habit] asking, with real hope, whether something is dangerous — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !(met_ed)]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed › Option „"I can see it. Would you mind coming back over the …]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Join the crowd at th…]; Freetime ed [wenn nicht !!s.flags[k]]
 - `ed_x_ahead_of_viktor` [relation] Viktor told him to stop following him, so now Ed goes ahead of him; Viktor has started carrying a second water bottle. — *möglich*: Freetime ed [wenn nicht !!s.flags[k] › Option „"Does Viktor mind you following him?"“]; Freetime viktor [wenn nicht !!s.flags[k] › Option „"Ed says you're best friends now."“]
-- `ed_x_anime` [hobby] He loves any anime with a map, a cliff and a gunslinger, and thinks Vash the Stampede is a role model. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- `ed_x_anime` [hobby] He loves any anime with a map, a cliff and a gunslinger, and thinks Vash the Stampede is a role model. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"] === i › wenn nicht …]
 - `ed_x_bandaged` [body] He came aboard with a fresh bandage on his left hand, from a gull at the harbor ('I started it'). — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „Ask about the bandage on his left hand.“ › wenn !chat_ed_x]
 - `ed_x_blowhole_expedition` [plan] His Expedition Number One goes to the blowhole past the tide pools on the second Wednesday at three, at low water, with Viktor, Tomi and Trixie. — *möglich*: `ed_exped1` (Tag 10, „Eds erste Blowhole-Expedition“) [wenn nicht V(s, "ed_exp1_whoom") === s.day]; `ed_exped1` (Tag 10, „Eds erste Blowhole-Expedition“) [wenn V(s, "ed_exp1_whoom") === s.day]; Freetime ed [wenn nicht !!s.flags[k] › wenn !f(s)]; Freetime ed [wenn nicht !!s.flags[k] › wenn s.day > 10 || (s.day === 10 && s.minutes >= 1005…]; Freetime tomi [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › wenn !f(s)]; +1
 - `ed_x_bucked_off` [history] He has been bucked off four horses, a bull, a barn roof and a goat, but never by Pickles, his own horse. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Lazy V Ranch. What's it like up there?"“ › wenn !chat_ed_1]
@@ -264,7 +264,7 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
 - `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
 - `rowan_x_ff_door` After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her t… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
 - `rowan_x_covered_viktor` He covered for Viktor at the Lore roll call. — `umb_lore10_bell` (Tag 10, „Lore, zweite Woche: Rowan deckt Viktor“) [über umb_lore10_bell › Option „Go up to the Lecture Hall.“]
-- `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minut…]
+- `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn ni…]
 - `rowan_x_at_truth_or_dare` He was at Fiona's Truth or Dare by the fire at the east end of the cove. — Freetime ed [wenn nicht !!s.flags[k]]
 
 ### Affection zu Rowan
@@ -370,13 +370,13 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
 Änderungen in Szenen:
 - Haltung ed→viktor +1 (Knew where the waterfall comes from) — `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „…]
 - Haltung viktor→ed +1 (Carries a second water bottle for him) — Freetime ed [wenn nicht !!s.flags[k] › Option „"Does Viktor mind you fol…]
-- Haltung bex→ed +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→ed +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→ed +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→ed +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→ed +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→ed +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→ed +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→ed +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→ed +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→ed +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→ed +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→ed +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→ed +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→ed +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 
 ### Flags rund um Ed Venture (gesetzt → gelesen)
 

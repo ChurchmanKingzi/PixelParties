@@ -49,9 +49,9 @@ Schüchtern, warm, leise komisch (Pippa verheddert sich in ihren Sätzen); der V
 - `tod_named_pippa` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Truth."“ › Option „"Pippa."“ › wenn TOD_AFF(s, id) >= 20]
 - `date_after_done` ← `date_after` (Tag 5, „Nach dem Feuer mit dem Date (Verteiler)“)
 - `date_pippa_photo` ← `date_pippa` (Tag 5, „Das Date mit Pippa“) [Option „Hold out your hand for the camera. "Your turn."“]
-- `pippa_photographed` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“) [Option „Hold out your hand for the camera.“]; Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
+- `pippa_photographed` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“) [Option „Hold out your hand for the camera.“]; Freetime pippa [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wen…]
 - `tod_pippa_photo` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Pippa.“ › wenn !tod_asked_pippa && !tod_dared_pippa › …]
-- weiß `pippa_x_golden_hour_date` („Rowan said yes to golden hour with her, at six; she has cleaned the l…“) ← Freetime pippa [wenn nicht !!(s.flags || {})[k] › wenn nicht !(s.flags || {})["met_" …]
+- weiß `pippa_x_golden_hour_date` („Rowan said yes to golden hour with her, at six; she has cleaned the l…“) ← Freetime pippa [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wen…]
 
 **Entscheidungen des Spielers:**
 - `mn_p_pippa` Auswahl [wenn nicht SEAT(s) === "pippa" › Option „Sit by the wall with Pippa.“ › wenn !SEAT(s)]

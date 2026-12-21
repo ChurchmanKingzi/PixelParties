@@ -8,6 +8,7 @@
 // ═══════════════════════════════════════════
 
 const { isSummonablePileCreature, hasCardType } = require('./_hooks');
+const { canShareInto, geteiltZuerst } = require('./_alice-shared');
 
 module.exports = {
   activeIn: ['hero'],
@@ -187,7 +188,7 @@ module.exports = {
       // collapse the printed level, so the Lv≤1 gate uses the live
       // number rather than the static DB row.
       const effLvl = (cd) => engine.effectiveCardLevel(cd, pi);
-      const eligibleCards = [];
+      let eligibleCards = [];
       // ★ 12.11. (Al: „Effekte, die Karten aus der Hand benutzen, auch aus der Extra-Hand“): Hand + Crestinas Vorrat.
       for (const name of engine.handUndVorratListe(pi)) {
         const c = cardDB[name];
@@ -210,19 +211,27 @@ module.exports = {
       if (eligibleCards.length === 0) return;
 
       // Find free support zones on this hero
-      const getFreeZones = () => {
+      // ★ Al 18.12.2026 („Barker kann NICHT per Effekt Creatures in eine Support Zone beschwören, in der bereits eine Kopie derselben Creature existiert,
+      // obwohl Alice the Transfer Student aktiv ist"): mit `cardName` zählt auch die Zone einer GLEICHNAMIGEN Creature (Alice-Teilung, `_alice-shared`),
+      // und zwar VOR den freien (W63a). Ohne Namen nur die freien Zonen.
+      const getFreeZones = (cardName = null) => {
         const zones = [];
         const supZones = ps.supportZones[heroIdx] || [];
         for (let s = 0; s < 3; s++) { // Only base zones (not islands)
           if ((supZones[s] || []).length === 0) {
             zones.push({ heroIdx, slotIdx: s, label: `Support ${s + 1}` });
+          } else if (cardName && canShareInto(engine, pi, heroIdx, s, cardName)) {
+            zones.push({ heroIdx, slotIdx: s, shared: true, label: `Support ${s + 1}` });
           }
         }
-        return zones;
+        return geteiltZuerst(zones);
       };
 
-      // Fizzle if no free zones
-      if (getFreeZones().length === 0) return;
+      // Fizzle if no free zones — und keine wählbare Creature eine geteilte Zone hat (Alice)
+      if (getFreeZones().length === 0) {
+        eligibleCards = eligibleCards.filter(e => getFreeZones(e.name).length > 0);
+        if (eligibleCards.length === 0) return;
+      }
 
       // Step 1: Confirm
       const confirmed = await ctx.promptConfirmEffect({
@@ -275,7 +284,7 @@ module.exports = {
         if (!selected) return; // Escape = abort entire effect
 
         // Step 3: Pick a zone
-        const freeZones = getFreeZones();
+        const freeZones = getFreeZones(selected.cardName);
         if (freeZones.length === 0) return; // Safety check
 
         const zone = await ctx.promptZonePick(freeZones, {
@@ -304,8 +313,8 @@ module.exports = {
           await engine.deckEntnahme(ps,  cardName, { source: 'barker-the-monster-tamer' });   // v820: Stapel-Schicht
         }
 
-        // Place into support zone
-        engine.zoneEinsetzen(ps, heroIdx, zielZone.slotIdx, cardName, { ersetzen: true });
+        // Place into support zone — eine gleichnamige Creature (Alice) bekommt die Kopie dazugelegt statt überschrieben
+        engine.zoneEintragen(pi, heroIdx, zielZone.slotIdx, cardName, pi);
 
         // Track card instance in engine with placement flag
         const inst = engine._trackCard(cardName, pi, 'support', heroIdx, zielZone.slotIdx);

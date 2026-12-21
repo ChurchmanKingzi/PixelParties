@@ -29,6 +29,14 @@
   // Stufen-Szenen ersetzen die Orts-/Inselszenen samt deren Menü. Damit Fragerunde (chat_<id>) und Deckgespräch (deck_<id>/shop_<id>)
   // nicht verloren gehen, spielt die Karte eine Hülle talkw_<id>_<stufe>: erst die Stufen-Szene, dann – solange etwas offen ist – ein kurzes Menü.
   const wrapped = {};
+  // Begrüßungsrunde der zweiten Woche (O-329): week2 ist die letzte Stufe und gilt sonst bis zum Ende des Jahres, ihr Hauptteil erzählt aber
+  // vom ersten gedruckten Blatt, der Premiere, Kessler, Geburtstagen der Woche … Ab Tag 15 (nach Woche zwei) spielt talk_<id>_week2 (auch
+  // die Ortsfassungen @<lid>) gleich den Wiedersehensteil: Flags <szene>_seen und <szene>_a1 wie nach dem ersten Gespräch, also Smalltalk
+  // und Tipps (SMALL/POOL, mit eigenen Bedingungen). Kennt Rowan die Figur noch nicht, stellt sie sich zuerst vor: Die Bausteine aller
+  // Gesprächsdateien (IN/HERE in g1, OPEN in g3, TALK in g4–g6, HEAD in g7) springen erst nach dem Kennenlernen nach „again“ (O-341).
+  // Ausnahme: Madame Oru (ihre Lesung bleibt ohne _seen-Sperre wählbar).
+  const WEEK2_LAST = 14, WEEK2_KEEP = new Set(['talk_oru_week2']);
+  const week2Old = (sc) => /^talk_[a-z]+_week2(@|$)/.test(sc) && !WEEK2_KEEP.has(sc);
   function wrapOf(id, sc, nm) {
     if (!sc) return sc;
     if (wrapped[sc] !== undefined) return wrapped[sc] || sc;
@@ -48,7 +56,8 @@
     const moods = (STORY.talkMood || []).filter(m => m && m.id === id && m.scene);
     const moodOf = (s) => moods.find(m => { try { return !!m.when(s); } catch (e) { return false; } }) || null;
     let moodPick = null;
-    if (!chat && !deck && !give && !duel && !cgift && !extra.length && !moods.length) { wrapped[sc] = null; return sc; }
+    const old = week2Old(sc);
+    if (!chat && !deck && !give && !duel && !cgift && !extra.length && !moods.length && !old) { wrapped[sc] = null; return sc; }
     const chatOpen = (s) => !!chat && s.day === 1 && !s.flags['chat_' + id + '_done'];   // die Fragerunden handeln von Fähre und Ankunft: nur an Tag 1
     const deckOpen = (s) => !!deck && !s.flags['deck_known_' + id] && !s.flags['shop_' + id + '_done'];
     const giveOpen = (s) => !!give && STORY.finds.canGive(s, id);
@@ -58,6 +67,7 @@
     const SG = STORY.smallGift || {}, sgift = SG.scene ? SG.scene(id) : null;
     const name = nm || ('talkw_' + sc.slice(5));
     defineScene(name, { steps: [
+      ...(old ? [{ run: (s) => { const f = s.flags = s.flags || {}; if (s.day > WEEK2_LAST) { f[sc + '_seen'] = true; f[sc + '_a1'] = true; } } }] : []),
       ...(sgift ? [{ run: (s) => SG.mark(s, id) }] : []),
       // Die Weiche entscheidet einmal zu Beginn: Beendet die Stimmungsszene ihre eigene Bedingung (Quest-Stufe weiter, Flag gesetzt),
       // folgt sonst gleich danach noch die gewöhnliche Stufen-Szene (doppelter Gruß). Der erste Eintrag merkt sich die Wahl.
@@ -153,7 +163,7 @@
       room: (id, n) => (s) => n === 7
         ? (s.day % 2 ? 'Back in your room the lamp is low and the fan is ticking. [[' + id + '|Somebody]] sits on the end of a bed, winding the day down.' : 'Your room, late: shoes kicked under the beds, the shutters half closed. [[' + id + '|Somebody]] is still up, but only just.')
         : (s.day % 2 ? 'Bungalow ' + n + ', lamps low and the fan ticking. [[' + id + '|Somebody]] sits on the end of a bed, winding the day down.' : 'In bungalow ' + n + ' somebody\'s alarm clock is already set. [[' + id + '|Somebody]] is still up, but only just.'),
-      lobby: (id) => (s) => s.day % 2 ? 'The Rare Hall lobby has gone quiet for the night: the mail wall dark, the blue sofas half empty. [[' + id + '|Somebody]] is still down here, in no hurry to go up.'
+      lobby: (id) => (s) => s.day % 2 ? 'The Rare Hall lobby has gone quiet for the night: the mail wall dark, a deck box forgotten on the low table in the corner. [[' + id + '|Somebody]] is still down here, in no hurry to go up.'
         : 'Late in the Rare Hall common room: the draft table packed away, the karaoke machine back under its cover. [[' + id + '|Somebody]] has the corner of a sofa.',
       terrace: (id) => (s) => s.day % 2 ? 'Up on the Tower terrace the pool is lit from below and the cabanas are mostly empty. [[' + id + '|Somebody]] is still out here, in no hurry to go in.'
         : 'Night on the Tower terrace: the marble bar shut, the water glowing. [[' + id + '|Somebody]] has a lounger near the rail.',

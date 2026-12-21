@@ -288,7 +288,7 @@ test('Puzzle-Editor: Androphobia ist wie ein Attachment in Support Zonen ablegba
   const pz = lies('public/app-puzzle.jsx');
   assert.match(pz, /const pzAlsAnhaengsel = \(name\) => !!\(name && window\.PP_ALS_ANHAENGSEL_AUF_BRETT && window\.PP_ALS_ANHAENGSEL_AUF_BRETT\[name\]\);/);
   assert.match(pz, /c\.subtype === 'Attachment' \|\| pzAlsAnhaengsel\(c\.name\)/, 'Ablegen in Support Zones');
-  assert.match(pz, /if \(pzSubtypeImBrett\(c\) === 'attachment'\s*&& !PZ_ATTACHMENT_MIT_WERTEN\.has\(cards\[0\]\)\) return;/, 'kein Dialog');
+  assert.match(pz, /if \(pzSubtypeImBrett\(c\) === 'attachment'\s*&& !PZ_ATTACHMENT_MIT_WERTEN\.has\(cards\[0\]\)(?:\s*&& !_genDefs\.length)?\) return;/, 'kein Dialog');
   assert.match(pz, /alsAnhaengsel=\{pzAlsAnhaengsel\(cards\[0\]\)\}/, 'Attachment-Bild im Editor');
   assert.equal((pz.match(/pzSubtypeImBrett\(/g) || []).length >= 5, true);
 });

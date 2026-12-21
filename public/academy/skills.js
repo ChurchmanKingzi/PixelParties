@@ -115,6 +115,23 @@
   });
 
   // ── Pockets › Skill ──
+  // Kartenwahl (Teobalt, O-290): kein natives <select>, sondern eine aufklappbare Reihe Pixel-Knöpfe im Stil der Pockets-Reiter
+  // (.pk-tab aus trinkets-ui.js, Ring statt Schatten, gewählte Karte gold). Zu, sobald eine Karte gewählt ist; „Change“ klappt auf.
+  let pickOpen = null;   // id des Skills, dessen Kartenliste offen ist
+  // Ring je Knopf als Inline-Stil: „.ppc-row button“ (cards-ui.js) nimmt Knöpfen in Zeilen sonst den Rahmen
+  const RING = (on) => ' style="box-shadow:0 0 0 2px var(--' + (on ? 'gold' : 'edge') + ')"';
+  const pickHtml = (k, x) => {
+    const cards = deckCards(), cur = x.pick[k.id] || null, gone = cur && cards.indexOf(cur) < 0, open = pickOpen === k.id || !cur;
+    let h = '<div style="margin:4px 0 2px">Card: ' + (cur ? '<b style="color:var(--gold);font-weight:400">' + esc(cur) + '</b>' + (gone ? ' <span style="color:var(--dim)">(not in your deck now)</span>' : '') : '<span style="color:var(--dim)">none chosen</span>')
+      + (cur ? ' <button class="pk-tab"' + RING(false) + ' data-skopen="' + k.id + '">' + (open ? 'Done' : 'Change') + '</button>' : '') + '</div>';
+    if (open) {
+      h += cards.length
+        ? '<div class="pk-tabs" style="margin:4px 0 2px">' + cards.map((n, i) => '<button class="pk-tab' + (cur === n ? ' on' : '') + '"' + RING(cur === n) + ' data-skpick="' + k.id + '" data-ci="' + i + '">' + esc(n) + '</button>').join('')
+          + (cur ? '<button class="pk-tab"' + RING(false) + ' data-skpick="' + k.id + '" data-ci="-1">No card</button>' : '') + '</div>'
+        : '<div class="note">Your deck is empty.</div>';
+    }
+    return h;
+  };
   const html = () => {
     const x = st(S), own = SKILLS.filter(k => x.have[k.id]), on = equipped(S);
     let h = '<div class="note">One at a time. It only counts in a proper duel.</div>';
@@ -123,15 +140,18 @@
       h += '<div class="ppc-row" style="display:block;padding:6px 8px;margin:6px 0;box-shadow:0 0 0 2px ' + (sel ? 'var(--gold)' : 'var(--edge)') + '">'
         + '<b>' + esc(k.keepsake.charAt(0).toUpperCase() + k.keepsake.slice(1)) + '</b> — ' + esc(k.name)
         + '<br><span>' + esc(k.rule) + '</span>'
-        + (PICK[k.id] === 'card' ? '<br><label>Card: <select data-skpick="' + k.id + '"><option value="">(choose a card of your deck)</option>'
-          + deckCards().map(n => '<option value="' + esc(n) + '"' + (x.pick[k.id] === n ? ' selected' : '') + '>' + esc(n) + '</option>').join('') + '</select></label>' : '')
-        + '<br>' + (sel ? '<span style="color:var(--gold)">Equipped</span>' : '<button data-skon="' + k.id + '">Equip</button>') + '</div>';
+        + (PICK[k.id] === 'card' ? pickHtml(k, x) : '<br>')   // die Kartenwahl ist ein Block und bricht die Zeile selbst
+        + (sel ? '<span style="color:var(--gold)">Equipped</span>' : '<button data-skon="' + k.id + '">Equip</button>') + '</div>';
     }
     return h;
   };
   const bind = (o, redraw) => {
     o.querySelectorAll('[data-skon]').forEach(b => { b.onclick = () => { if (equip(b.dataset.skon)) { try { sfx('ui_click', .35); } catch (e) {} } redraw(); }; });
-    o.querySelectorAll('[data-skpick]').forEach(sl => { sl.onchange = () => { const id = sl.dataset.skpick, v = sl.value || null; mutate(s => { const p = init(s).pick; if (v) p[id] = v; else delete p[id]; }); }; });
+    o.querySelectorAll('[data-skopen]').forEach(b => { b.onclick = () => { pickOpen = pickOpen === b.dataset.skopen ? null : b.dataset.skopen; try { sfx('ui_click', .3); } catch (e) {} redraw(); }; });
+    o.querySelectorAll('[data-skpick]').forEach(b => { b.onclick = () => {
+      const id = b.dataset.skpick, v = deckCards()[Number(b.dataset.ci)] || null;   // Index statt Name im Attribut (Namen mit Anführungszeichen)
+      mutate(s => { const p = init(s).pick; if (v) p[id] = v; else delete p[id]; });
+      pickOpen = v ? null : id; try { sfx('ui_click', .35); } catch (e) {} redraw(); }; });
   };
   (window.PPPocketsExtra = window.PPPocketsExtra || []).push({ id: 'skill', label: 'Skill', after: 'sleeves',
     show: () => typeof S !== 'undefined' && !!S && Object.keys(st(S).have).length > 0,

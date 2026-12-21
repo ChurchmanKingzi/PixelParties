@@ -32,6 +32,8 @@
 //     Kinder (Georgie, Branden): nie Geld, nur Karte oder Trinket. Ohne Duelldeck: Münzen statt Karte (Kinder: Trinket).
 //   Ablauf: Einleitung (Erzähltext) → Zeile der Figur (lines[id][card|coins|thing] bzw. SG_GEN) → Übergabe mit Popup über die
 //   vorhandenen Schritte (coins/card/item) → kurzer Dank Rowans. Keine Zuneigung (das Geschenk kommt von der Figur).
+//   SPERRE (O-249): STORY.smallGift.pause(fn) meldet eine Prüfung fn(s, id) an; solange eine davon true liefert, schenkt die Figur nichts
+//   (z. B. Livvie, solange ihre Quest „Two Columns“ jede Münze für die 800 zählt, 71-q-livvie.js). Nur lesen, nichts schreiben.
 //   Gesetzt: s.vars.sg_last_<id> und s.vars.sg_last_any (Tag), s.vars.small_gifts (Anzahl), s.smallGiftLog = [[id, Tag, Art, Was], …] (die letzten 60),
 //   bei Trinkets s.itemFrom[id] = [Name, …] (für eine spätere Rückgabesperre in 48-finds.js), NOTE beim ersten Mal.
 (function(world,scene){
@@ -66,7 +68,9 @@ function SG_WHAT(s, id) {
   if (kind === "thing") return { kind, item: F.TRINKETS[free[k % free.length]].name };
   return { kind: "pack", item: "Booster Pack" };
 }
-const SG_DUE = (s, id) => !!s && !SG_NO.has(id) && !!(STORY.world.cast || {})[id] && SG_DAYOK(s) && !!(s.flags || {})["met_" + id] && !(s.flags || {})["follow_" + id]
+const SG_PAUSE = [];
+const SG_PAUSED = (s, id) => SG_PAUSE.some(f => { try { return !!f(s, id); } catch (e) { return false; } });
+const SG_DUE = (s, id) => !!s && !SG_NO.has(id) && !SG_PAUSED(s, id) && !!(STORY.world.cast || {})[id] && SG_DAYOK(s) && !!(s.flags || {})["met_" + id] && !(s.flags || {})["follow_" + id]
   && SG_AFF(s, id) >= SG_MIN && (s.vars.sg_aff0_id !== id || (SG_AFF(s, id) >= (s.vars.sg_aff0 || 0) && s.vars.sg_met0 === 1))
   && (s.vars["sg_last_" + id] == null || s.day - s.vars["sg_last_" + id] >= SG_GAP)
   && (s.vars.sg_last_any == null || s.day - s.vars.sg_last_any >= SG_GAP_ALL)
@@ -114,6 +118,7 @@ function sgiftScene(id) {
   ] });
   return name;
 }
+STORY.smallGift.pause = (fn) => { if (typeof fn === "function") SG_PAUSE.push(fn); };
 STORY.smallGift.due = SG_DUE; STORY.smallGift.mark = SG_MARK; STORY.smallGift.scene = sgiftScene; STORY.smallGift.what = SG_WHAT;
 STORY.smallGift.things = SG_THINGS; STORY.smallGift.ROLL = SG_ROLL; STORY.smallGift.GAP = SG_GAP; STORY.smallGift.GAP_ALL = SG_GAP_ALL;
 })(defineWorld,defineScene);</script>

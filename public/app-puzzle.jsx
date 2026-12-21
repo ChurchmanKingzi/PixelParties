@@ -470,6 +470,16 @@ const PUZZLE_HERO_COUNTER_BADGES = [
   { key: '_luckCounter',       icon: '🍀', label: 'Luck Counters', row: 'puppet' },
 ];
 
+/** Feste Abzeichen-Liste + die vom Kartenskript deklarierten Counter (`puzzleCounters`), ohne doppelte Felder. */
+function pzBadgeDefs(fest, gen) {
+  if (!gen || !gen.length) return fest;
+  return [...fest, ...gen.filter(d => !fest.some(f => f.key === d.key)).map(d => ({ key: d.key, icon: d.icon, label: d.label }))];
+}
+/** Abzeichen, für die das Spiel KEINE Zähler-Plakette hat (Regeneration-Stufe, Diamond …): nur die bleiben als `CounterBadges`; alle Plaketten-Zähler zeigt der Editor genau wie das Spiel. */
+function pzOhnePlakette(defs, held) {
+  const F = (window.PpFx96Felder && (held ? window.PpFx96Felder.held : window.PpFx96Felder.kreatur)) || {};
+  return defs.filter(d => !(d.key in F));
+}
 function CounterBadges({ source, defs, unten }) {
   if (!source) return null;
   const shown = defs.filter(d => (source[d.key] || 0) > 0);
@@ -526,16 +536,16 @@ function CounterBadges({ source, defs, unten }) {
 const PZ_ZAHL_MAX = 9999;
 const pzKlemme = (n) => Math.max(0, Math.min(PZ_ZAHL_MAX, n));
 /** Ein Zähler als kleines Feld: Beschriftung, darunter − [Zahl] +. `schritt` > 1: die Knöpfe ändern um so viel (Diamond: 30). */
-function PzZaehlerFeld({ icon, label, wert, setze, farbe, tip, schritt = 1, onEnter }) {
+function PzZaehlerFeld({ icon, label, wert, setze, farbe, tip, schritt = 1, onEnter, max = PZ_ZAHL_MAX }) {
   return (
     <div className="pz-feld" title={tip}>
       <span className="pz-feld-label">{icon} {label}</span>
       <div className="pz-feld-zeile">
         <button className="btn pz-feld-knopf" disabled={(wert || 0) <= 0} onClick={() => setze(pzKlemme((wert || 0) - schritt))}>−</button>
-        <input className="input pz-zahl" type="number" min={0} max={PZ_ZAHL_MAX} value={wert ?? 0}
-          onChange={(e) => { const n = parseInt(e.target.value, 10); setze(Number.isFinite(n) ? pzKlemme(n) : 0); }}
+        <input className="input pz-zahl" type="number" min={0} max={max} value={wert ?? 0}
+          onChange={(e) => { const n = parseInt(e.target.value, 10); setze(Number.isFinite(n) ? Math.min(max, pzKlemme(n)) : 0); }}
           onKeyDown={(e) => e.key === 'Enter' && onEnter && onEnter()} style={{ color: farbe }} />
-        <button className="btn pz-feld-knopf" disabled={(wert || 0) >= PZ_ZAHL_MAX} onClick={() => setze(pzKlemme((wert || 0) + schritt))}>+</button>
+        <button className="btn pz-feld-knopf" disabled={(wert || 0) >= max} onClick={() => setze(Math.min(max, pzKlemme((wert || 0) + schritt)))}>+</button>
       </div>
     </div>
   );
@@ -2042,6 +2052,24 @@ function PuzzleCreator() {
     return -1;
   }, [istEquipName]);
 
+  // ★ Alice, the Transfer Student: gleichnamige Creatures in den Support Zones ihrer Seite teilen sich EINE Zone (`_alice-shared.js`).
+  // Im Editor STAPELT eine Creature, die auf eine Zone mit gleichnamigen Creatures fällt, solange Alice in der Aufstellung dieser
+  // Seite steht; ohne Alice ersetzt sie wie bisher. HP/Status des Platzes bleiben (der Server setzt sie auf die erste Kopie).
+  const istKreaturName = useCallback((n) => {
+    const c = getCard(n);
+    if (!c) return false;
+    // wie `canShareSupportSlot` im Spiel (app-board.jsx): Creature im Kartentyp ODER im Untertyp (Tokens)
+    return String(c.cardType || '').split('/').some(x => x.trim() === 'Creature') || String(c.subtype || '').split('/').some(x => x.trim() === 'Creature');
+  }, [getCard]);
+  const aliceImLineup = (p) => (p?.heroes || []).some(h => (h?.name || h) === 'Alice, the Transfer Student');
+  /** Ob `cardName`, auf diesen Platz gelegt, einen Alice-Stapel eröffnet bzw. erweitert (statt zu ersetzen). */
+  const kreaturStapeltHier = useCallback((cardName, si, hi, slot) => {
+    const zone = players[si]?.supportZones?.[hi]?.[slot] || [];
+    return zone.length > 0 && zone.every(n => n === cardName) && istKreaturName(cardName) && aliceImLineup(players[si]);
+  }, [players, istKreaturName]);
+  /** Ein Stapel gleichnamiger Creatures (Alice): Zonenwechsel/Entfernen nimmt nur die oberste Kopie. */
+  const istKreaturStapel = (zone) => (zone || []).length > 1 && zone.every(n => n === zone[0]) && istKreaturName(zone[0]);
+
   const placeSupport = useCallback((cardName, si, hi, slot) => {
     if (window.playSFX) window.playSFX('placement');
     // ★ Darion: ein weiteres Equip STAPELT sich auf den Equip-Stapel des Helden — egal, auf welche seiner Zonen es fiel (wie im Spiel, wo der Server
@@ -2060,6 +2088,11 @@ function PuzzleCreator() {
     // Level 2/3 waeren nicht baubar.
     if (getCard(cardName)?.cardType === 'Ability'
         && zone.length > 0 && zone[0] === cardName && zone.length < 3) {
+      updatePlayer(si, (p) => { p.supportZones[hi][slot].push(cardName); return p; });
+      return;
+    }
+    // ★ Alice, the Transfer Student: gleichnamige Creature stapelt statt zu ersetzen (ohne Obergrenze; die alte Kopie bleibt liegen).
+    if (kreaturStapeltHier(cardName, si, hi, slot)) {
       updatePlayer(si, (p) => { p.supportZones[hi][slot].push(cardName); return p; });
       return;
     }
@@ -2124,7 +2157,7 @@ function PuzzleCreator() {
       }
       return p;
     });
-  }, [players, updatePlayer, getCard, getHeroBiomancyLevel, istEquipName, equipStapelPlatz]);
+  }, [players, updatePlayer, getCard, getHeroBiomancyLevel, istEquipName, equipStapelPlatz, kreaturStapeltHier]);
 
   const placeSurprise = useCallback((cardName, si, hi) => {
     if (!players[si].heroes[hi]) { notify('Place a Hero first!', 'error'); return; }
@@ -2180,6 +2213,8 @@ function PuzzleCreator() {
       // ★ Darion: aus einem Equip-Stapel faellt nur die OBERSTE Karte, der Rest bleibt liegen.
       const zoneAlt = p.supportZones[hi][slot] || [];
       if (zoneAlt.length > 1 && zoneAlt.every(istEquipName)) { p.supportZones[hi][slot] = zoneAlt.slice(0, -1); return p; }
+      // ★ Alice-Stapel gleichnamiger Creatures: ebenso nur die oberste Kopie (HP/Status des Platzes bleiben).
+      if (istKreaturStapel(zoneAlt)) { p.supportZones[hi][slot] = zoneAlt.slice(0, -1); return p; }
       const removedCard = p.supportZones[hi][slot][0];
       p.supportZones[hi][slot] = [];
       // Clear creature metadata
@@ -2205,7 +2240,7 @@ function PuzzleCreator() {
     // Area, nicht die ganze Zone.
     else if (zt === 'area') updateArea(si, (prev) => prev.filter((_, i) => i !== slot));
     else if (zt === 'permanent') updatePlayer(si, (p) => { p.permanents.splice(slot, 1); return p; });
-  }, [updatePlayer, updateArea, istEquipName]);
+  }, [updatePlayer, updateArea, istEquipName, istKreaturName]);
 
   /**
    * Nimmt dieser Held Abilities in seine Support Zones? (v768)
@@ -2501,6 +2536,8 @@ function PuzzleCreator() {
       // Ability-Stapel in einer Support Zone (Xal, Xalibur): ebenso nur die oberste Kopie.
       const stapel = p.supportZones[hi][slot] || [];
       if (stapel.length > 1 && stapel.every(n => getCard(n)?.cardType === 'Ability')) { p.supportZones[hi][slot] = stapel.slice(0, -1); return p; }
+      // Alice-Stapel gleichnamiger Creatures: ebenso nur die oberste Kopie.
+      if (istKreaturStapel(stapel)) { p.supportZones[hi][slot] = stapel.slice(0, -1); return p; }
       const removedCard = p.supportZones[hi][slot]?.[0];
       p.supportZones[hi][slot] = [];
       // Clear creature metadata for this slot
@@ -2520,7 +2557,7 @@ function PuzzleCreator() {
     // anderen beiden mitgeloescht.
     else if (zt === 'area') updateArea(si, (prev) => prev.filter((_, i) => i !== slot));
     else if (zt === 'permanent') updatePlayer(si, (p) => { p.permanents.splice(slot, 1); return p; });
-  }, [updatePlayer, updateArea, getCard]);
+  }, [updatePlayer, updateArea, getCard, istKreaturName]);
 
   const handleDrop = useCallback((zt, si, hi, slot) => {
     if (dragCardName == null) return;
@@ -2532,7 +2569,9 @@ function PuzzleCreator() {
       setDragCardName(null); setDragHandIdx(null); setDragSource(null); setDragHandSource(null); setDragOverZone(null); dragEntityData.current = null;
       return;
     }
-    const entityData = dragEntityData.current;
+    // Alice-Stapel: die Werte des Ziel-Platzes (HP/Status der ersten Kopie) bleiben — die gezogene Kopie bringt ihre nicht mit.
+    const stapeltAufZiel = zt === 'support' && kreaturStapeltHier(dragCardName, si, hi, slot);
+    const entityData = stapeltAufZiel ? null : dragEntityData.current;
     // Remove from source first (board zone or hand)
     if (dragSource) clearZone(dragSource.zt, dragSource.si, dragSource.hi, dragSource.slot);
     entferneAusHandquelle(dragHandSource, dragHandIdx);
@@ -2579,7 +2618,7 @@ function PuzzleCreator() {
       }
     }
     setDragCardName(null); setDragHandIdx(null); setDragSource(null); setDragHandSource(null); setDragOverZone(null); dragEntityData.current = null;
-  }, [dragCardName, dragHandIdx, dragHandSource, dragSource, canDrop, clearZone, placeHero, placeAbility, placeSupport, placeSurprise, placeArea, placePermanent, removeFromHand, removeFromOppHand, entferneAusHandquelle, updatePlayer]);
+  }, [dragCardName, dragHandIdx, dragHandSource, dragSource, canDrop, clearZone, placeHero, placeAbility, placeSupport, placeSurprise, placeArea, placePermanent, removeFromHand, removeFromOppHand, entferneAusHandquelle, updatePlayer, kreaturStapeltHier]);
 
   // ══ MAGNETISCHE ABLAGE (v1452) ══════════════════════════════════
   // Als Befund 27.9.: „Im Puzzle-Editor sind die Board-Zonen so klein,
@@ -3126,6 +3165,12 @@ function PuzzleCreator() {
   // Demon Counter (v601): null = Abschnitt verborgen (keine Demon-Counter-Karte).
   const [editDemonCounter, setEditDemonCounter] = useState(null);
   const [editSkullCounter, setEditSkullCounter] = useState(null);   // Hot Skull Potato
+  // GENERISCHE Counter (Skript-Deklaration `puzzleCounters`, `cards/effects/_puzzle-counters.js`): { [feld]: Anzahl } der gerade angeklickten Karte, null = keine deklarierten Counter.
+  // `pzZaehlerReg` kommt von `GET /api/puzzle-counters` (Kartenname → [{ key, label, icon, max, hero }]).
+  const [editGen, setEditGen] = useState(null);
+  const [pzZaehlerReg, setPzZaehlerReg] = useState({});
+  useEffect(() => { api('/puzzle-counters').then(d => setPzZaehlerReg(d?.counters || {})).catch(() => {}); }, []);
+  const pzZaehlerDefs = useCallback((name, hero) => (pzZaehlerReg[name] || []).filter(d => !!d.hero === !!hero), [pzZaehlerReg]);
   // Infallible Oracle Pythia: Pythia Counter und das vorgemerkte Ziel der GEGENSEITE (`{ kind: 'hero', heroIdx } | { kind: 'creature', hi, slot }`), null für andere Karten.
   const [editPythiaCounter, setEditPythiaCounter] = useState(null);
   const [editPythiaPlan, setEditPythiaPlan] = useState(null);
@@ -3251,6 +3296,7 @@ function PuzzleCreator() {
     setEditBunnyBombCounter(null);
     setEditDemonCounter(null);
     setEditSkullCounter(null);
+    setEditGen(null);
     setEditPythiaCounter(null);
     setEditPythiaPlan(null);
     setEditStatueSlot(null);
@@ -3278,6 +3324,7 @@ function PuzzleCreator() {
       // Argos starts the puzzle with N Change Counters — hydrate the
       // counter input from the saved hero state. Null for non-Argos
       // heroes so the editor section stays hidden.
+      { const ds = pzZaehlerDefs(h.name, true); setEditGen(ds.length ? Object.fromEntries(ds.map(d => [d.key, Math.min(d.max, h[d.key] || 0)])) : null); }
       setEditChangeCounter(COUNTER_CONSUMER_HEROES.has(h.name)
         ? (h._changeCounters || 0)
         : null);
@@ -3314,7 +3361,8 @@ function PuzzleCreator() {
       // nichts zu bearbeiten — kein HP, keine Status, keine Buffs. Der
       // Klick soll deshalb NICHTS oeffnen statt einen leeren Dialog
       // (Als Befund 5.9.).
-      if (c?.cardType === 'Ability') return;
+      const _genDefs = pzZaehlerDefs(cards[0], false);   // Karten mit deklarierten Countern öffnen den Dialog immer (auch Anhängsel/Abilities)
+      if (c?.cardType === 'Ability' && !_genDefs.length) return;
       // ★★ v1221 (Als Befund 18.9.): DASSELBE FUER ATTACHMENTS. „Es gibt
       // keinerlei Buffs oder andere Parameter fuer Attachments, dieses
       // Menue ist also leer und unnoetig." Stimmt — der Dialog blendet
@@ -3330,7 +3378,7 @@ function PuzzleCreator() {
       // pruefen bis heute `cardType === 'Spell'` und liessen die
       // Attack-Variante deshalb durchrutschen.)
       if (pzSubtypeImBrett(c) === 'attachment'
-          && !PZ_ATTACHMENT_MIT_WERTEN.has(cards[0])) return;
+          && !PZ_ATTACHMENT_MIT_WERTEN.has(cards[0]) && !_genDefs.length) return;
       // Alliance: kein Statistik-Dialog, sondern die Verbindungswahl.
       // Eine bestehende Verbindung wird dabei ueberschrieben.
       if (cards[0] === 'Alliance') {
@@ -3409,6 +3457,7 @@ function PuzzleCreator() {
       // Bunny Bombs: Bomb Counter aus dem gespeicherten Zustand holen.
       setEditDemonCounter(cardUsesDemonCounters(c) ? (cs.demonCounter || 0) : null);
       setEditSkullCounter(c?.name === 'Hot Skull Potato' ? (cs.skullCounter || 0) : null);
+      setEditGen(_genDefs.length ? Object.fromEntries(_genDefs.map(d => [d.key, Math.min(d.max, cs[d.key] || 0)])) : null);
       setEditPythiaCounter(c?.name === 'Infallible Oracle Pythia' ? (cs.pythiaCounters || 0) : null);
       setEditPythiaPlan(c?.name === 'Infallible Oracle Pythia' ? (cs.pythiaPlan || null) : null);
       setEditStatueSlot(c?.name === 'Ancient Guardian Statue' ? (cs.statueHandSlot || 0) : null);
@@ -3444,7 +3493,7 @@ function PuzzleCreator() {
         ? Math.max(1, Math.min(3, cs.regenerationLevel || 1))
         : null);
     }
-  }, [players, getCard, hand, oppHand]);
+  }, [players, getCard, hand, oppHand, pzZaehlerDefs]);
 
   const saveStats = useCallback(() => {
     if (!editTarget) return;
@@ -3534,6 +3583,11 @@ function PuzzleCreator() {
         // `_luckCounter` durch, Laki liest es direkt vom Heldenobjekt.
         if (editLuckCounter != null && editLuckCounter > 0) p.heroes[hi]._luckCounter = editLuckCounter;
         else delete p.heroes[hi]._luckCounter;
+        // Generische Counter (Skript-Deklaration `puzzleCounters`): am Heldenobjekt, 0 = Feld entfernen.
+        for (const d of pzZaehlerDefs(p.heroes[hi].name, true)) {
+          const v = Math.min(d.max, Math.max(0, (editGen && editGen[d.key]) || 0));
+          if (v > 0) p.heroes[hi][d.key] = v; else delete p.heroes[hi][d.key];
+        }
       }
       return p;
     });
@@ -3683,11 +3737,17 @@ function PuzzleCreator() {
       if (c?.name === 'Regeneration' && editRegenerationLevel != null) {
         merged.regenerationLevel = Math.max(1, Math.min(3, editRegenerationLevel));
       }
+      // Generische Counter (Skript-Deklaration `puzzleCounters`) — auch bei Ausrüstungen, deren Zweig oben alles andere verwirft.
+      for (const d of pzZaehlerDefs(cards[0], false)) {
+        delete merged[d.key];
+        const v = Math.min(d.max, Math.max(0, (editGen && editGen[d.key]) || 0));
+        if (v > 0) merged[d.key] = v;
+      }
       p._creatureStatuses[hi + '-' + slot] = merged;
       return p;
     });
     setEditTarget(null);
-  }, [editTarget, editSkin, editHp, editMaxHp, editAtk, editStatuses, editBuffs, editBiomancyLevel, editAttachedHero, editHeadCounter, editLinkedHeroSlot, editChangeCounter, editEvolutionCounter, editInvestCounter, editPreyCounter, editCeciliaDefeated, editHeldKreatur, editDiamondLoss, editJeGetroffen, editBountyMark, editBalanceCounter, editApplause, editBunnyBombCounter, editDemonCounter, editSkullCounter, editPythiaCounter, editPythiaPlan, editStatueSlot, editSparkflyGifts, editAntiMagicLevel, editRegenerationLevel, updatePlayer, getCard, statusScopePasst]);
+  }, [editTarget, editSkin, editHp, editMaxHp, editAtk, editStatuses, editBuffs, editBiomancyLevel, editAttachedHero, editHeadCounter, editLinkedHeroSlot, editChangeCounter, editEvolutionCounter, editInvestCounter, editPreyCounter, editCeciliaDefeated, editHeldKreatur, editDiamondLoss, editJeGetroffen, editBountyMark, editBalanceCounter, editApplause, editBunnyBombCounter, editDemonCounter, editSkullCounter, editPythiaCounter, editPythiaPlan, editStatueSlot, editSparkflyGifts, editAntiMagicLevel, editRegenerationLevel, editGen, pzZaehlerDefs, updatePlayer, getCard, statusScopePasst]);
 
   const toggleHeroDead = useCallback(() => {
     if (!editTarget || editTarget.zt !== 'hero') return;
@@ -4025,7 +4085,8 @@ function PuzzleCreator() {
     if (zt === 'ability') return (players[si]?.abilityZones?.[hi]?.[slot] || []).length;
     if (zt === 'support') {
       const z = players[si]?.supportZones?.[hi]?.[slot] || [];
-      return z.length > 0 && z.every(n => getCard(n)?.cardType === 'Ability') ? z.length : 0;
+      if (z.length > 0 && z.every(n => getCard(n)?.cardType === 'Ability')) return z.length;
+      return istKreaturStapel(z) ? z.length : 0;   // Alice-Stapel gleichnamiger Creatures
     }
     return 0;
   };
@@ -4344,7 +4405,13 @@ function PuzzleCreator() {
                   {hero.statuses?.healReversed && <HealReversedOverlay />}
                   {hero.statuses?.shielded && <ImmuneIcon heroName={hero.name} statusType="shielded" />}
                   {hero.statuses?.immune && !hero.statuses?.shielded && <ImmuneIcon heroName={hero.name} statusType="immune" />}
-                  <CounterBadges source={hero} defs={PUZZLE_HERO_COUNTER_BADGES} unten />
+                  {/* Zähler wie im Spiel: Plaketten (app-fx-96, `PpZaehlerHeld`) in der Reihe unten zwischen Figur und HP/ATK, mit Hover-Text; Abzeichen nur für Zähler ohne Plakette */}
+                  <div className="badge-zaehler-unten"
+                    onMouseEnter={(e) => { const k = e.currentTarget.parentElement?.querySelector('.board-card'); if (k?._ppTip && window._boardTooltipSetter) window._boardTooltipSetter(k._ppTip); }}
+                    onMouseLeave={() => { window._boardTooltipSetter?.(null); }}>
+                    <PpZaehlerHeld hero={hero} pi={si} i={hi} />
+                  </div>
+                  <CounterBadges source={hero} defs={pzOhnePlakette(pzBadgeDefs(PUZZLE_HERO_COUNTER_BADGES, pzZaehlerDefs(hero.name, true)), true)} unten />
                   {/* v1143: ohne Handliste — StatusBadges liefert selbst null */}
                   <StatusBadges statuses={{ ...(hero.statuses || {}), _extraLife: hero._extraLife,
                     // Hook-Up Haunting: dasselbe Abzeichen mit demselben Tooltip wie im Spiel (`app-shared.jsx`, StatusBadges)
@@ -4585,6 +4652,8 @@ function PuzzleCreator() {
                       } : undefined;
                       return <>
                         <BoardCard cardName={cards[0]} alsAnhaengsel={pzAlsAnhaengsel(cards[0])} hp={showHp ? hpVal : undefined} maxHp={maxHpVal} hpPosition={showHp ? 'bottom' : undefined} tooltipCardOverride={tooltipOverride} />
+                        {/* Alice-Stapel gleichnamiger Creatures: Kopienzahl wie im Spiel (beim Ziehen eine weniger). */}
+                        {istKreaturStapel(cards) && (() => { const n = abilityKopieWeg('support', si, hi, slot) ? cards.length - 1 : cards.length; return n > 1 ? <div className="board-card-label">{n}</div> : null; })()}
                         {isBiomancyToken && (
                           <div style={{ position: 'absolute', top: 2, left: 2, background: 'rgba(47,78,29,.9)', color: '#b3f9b8', fontSize: 9, fontWeight: 700, padding: '2px 5px', borderRadius: 3, border: '1px solid rgba(75,205,124,.6)', pointerEvents: 'none' }}>Lv{cs.biomancyLevel}</div>
                         )}
@@ -4607,7 +4676,9 @@ function PuzzleCreator() {
                           const alle = zusatz ? { ...(cs.buffs || {}), ...zusatz } : cs.buffs;
                           return <BuffColumn buffs={alle} statuses={cs} />;
                         })()}
-                        <CounterBadges source={cs} defs={PUZZLE_COUNTER_BADGES} />
+                        {/* Zähler wie im Spiel: Plaketten (app-fx-96, `PpZaehlerKreatur`) in einer Reihe unten auf der Karte, mit Hover-Text; Abzeichen nur für Zähler ohne Plakette */}
+                        <PpZaehlerKreatur cc={cs} cKey={`pz-${si}-${hi}-${slot}`} name={cards[cards.length - 1]} />
+                        <CounterBadges source={cs} defs={pzOhnePlakette(pzBadgeDefs(PUZZLE_COUNTER_BADGES, pzZaehlerDefs(cards[0], false)), false)} />
                       </>;
                     })() : <div className="board-zone-empty">{item.isIsland ? 'Island' : 'Support'}</div>}
                   </div>
@@ -5504,6 +5575,15 @@ function PuzzleCreator() {
         feld('prey', '🦂', 'Prey', editPreyCounter, setEditPreyCounter, '#f29a3e', `Prey Counters (Serket): the once-per-turn sting deals ${(editPreyCounter || 0) * 20} damage (20 per counter). Sacrificing a target you control adds 1, a Hero 3.`);
         feld('luck', '🍀', 'Luck', editLuckCounter, setEditLuckCounter, '#75f091', 'Luck Counters: Lucky Puppet Laki may remove ALL Luck Counters to redirect an opponent’s card or effect chosen on a lucky target.');
         feld('preserve', '🔒', 'Preserve', editPreserveCounter, setEditPreserveCounter, '#7bbeea', 'Preserve Counters: Preserving Puppet Vinny may remove ALL Preserve Counters to negate an opponent’s card or effect on preserved Creatures.');
+        {
+          // Generische Counter (Skript-Deklaration `puzzleCounters`): ein Feld je deklariertem Zähler, Obergrenze `max` der Karte.
+          const _gd = editTarget.zt === 'hero' ? pzZaehlerDefs(_editP.heroes[editTarget.hi]?.name, true) : pzZaehlerDefs(_editCards[0], false);
+          for (const d of _gd) {
+            if (!editGen || editGen[d.key] == null) continue;
+            zaehlerFelder.push({ key: 'gen:' + d.key, icon: d.icon, label: d.label.replace(/ Counters?$/, ''), wert: editGen[d.key], max: d.max,
+              setze: (v) => setEditGen(g => ({ ...(g || {}), [d.key]: Math.min(d.max, Math.max(0, v)) })), farbe: '#f29a3e', tip: `${d.label} on this card at the start of the puzzle (0–${d.max}).` });
+          }
+        }
         feld('diamond', '💎', 'Self Dmg', editDiamondLoss, setEditDiamondLoss, '#6be9fa', 'Diamond, the Keeper of Peace: Self Damage inflicted so far — HP lost due to her own effect (150+ is the Ascension condition). The buttons change it by 30.', 30);
         return (
         <div className="modal-overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) setEditTarget(null); }}>
@@ -5538,7 +5618,7 @@ function PuzzleCreator() {
                   </label>
                 )}
                 {zaehlerFelder.map(f => (
-                  <PzZaehlerFeld key={f.key} icon={f.icon} label={f.label} wert={f.wert} setze={f.setze} farbe={f.farbe} tip={f.tip} schritt={f.schritt} onEnter={saveStats} />
+                  <PzZaehlerFeld key={f.key} icon={f.icon} label={f.label} wert={f.wert} setze={f.setze} farbe={f.farbe} tip={f.tip} schritt={f.schritt} max={f.max} onEnter={saveStats} />
                 ))}
               </div>
             )}

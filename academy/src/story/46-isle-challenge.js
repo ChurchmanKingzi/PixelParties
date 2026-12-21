@@ -97,7 +97,7 @@ scene("chal_maisie", { steps: CHAL("maisie", {
       yes: [ { text: "You hold it still. It is harder than it looks. When the two minutes are up the joint is bright and clean, and she looks at it, and then at your fingers, with professional approval." },
         AFF("maisie", 1, "Held the joint"),
         "\"Steady as a vice when it's not cards, eh? Right. Deal.\"", TELL("maisie", "rowan_x_hands_shake") ],
-      no: [ "\"Fair. Honest, an' all.\" She takes it back. \"Come back when I've a free hand, then.\"", TELL("maisie", "rowan_x_hands_shake") ] },
+      no: [ "\"Fair. Honest, an' all.\" She takes it back. \"Come back when I've got a free hand, then.\"", TELL("maisie", "rowan_x_hands_shake") ] },
     steps: [
       "\"A game? Go on, then. Hold that a sec —\" A little circuit board on a lead lands in your palm.",
       LEARN("maisie_habit"),

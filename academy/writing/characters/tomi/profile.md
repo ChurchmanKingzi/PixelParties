@@ -97,7 +97,7 @@ Tomi ist der Buchmacher und Händler der Commons: Er sitzt auf der Stufe von Bun
 **Practice Night (Tag 16, `cup_practice`):** Buch auf den Cup schon am Dienstag, dieselben Linien und Variablen wie am Cup-Morgen; eine Wette je Kunde (am Freitag nur noch „You're in the book already“). Geerbte stehende Linie auf der Rückseite des Binders: welche Erstsemester die Kapitänin als Erste aus der Nähe sieht, 10:1, 5 SC (`tomi_x_captain_line`, `vars.cup_cap_bet`); zahlt nach der Rekrutierung (`cup_cap_pays`, `cup_cap_paid`).
 - **Quest „The File“ (Gideon):** Verkaufte Gideon, was Rowan mit der Post bekommt („I sold him the truth; it's policy“), und Rowan dann, dass er es verkauft hat, zum selben Preis: drei SC oder ein Gefallen (`q_gideon_tomi_favor`, noch nicht eingelöst). Verkauft auch Leona, dass Gideon über Rowan gekauft hat (`tomi_x_q_sold_gideon`).
 - **Quest „Two Columns“ (Livvie):** Liest Rowan die Schalterregel vor, wie er sie liest: „A hundred a head, a month, and they look at your face.“ Jeder Kopf, nicht der, der es braucht (`tomi_x_q_heads`); er schickt jeden zweiten Freitag Geld an seine Gran. Bietet seinen eigenen Namen an (Gran wartet einen Monat) oder behält ihn, wenn Rowan ablehnt (`q_livvie_tomi_kept`). Zahlt für Livvies Crystal Well auf Rowans Drängen den Buchpreis, hundertzehn statt sechzig („Sixty was what was in my pocket.“).
-- **Quest „Ordinary Light“ (Maisie, `71-q-maisie.js`):** Kennt jedes Teil, das Maisie fehlt, und sagt es Rowan als „friend price“-Hinweis (Merricks Kinoprojektor, Lötzinn im Store, Dex' Scanner, Silas' Kiste, Wren). Will die Hälfte von Bex' Honorar („That's not a price. That's tradition.“); Maisie zählt nach der Sendung vierzig Coins in zwei Haufen, „Tomi's“.
+- **Quest „Ordinary Light“ (Maisie, `71-q-maisie.js`):** Kennt jedes Teil, das Maisie fehlt, und sagt es Rowan als „friend price“-Hinweis (Merricks Kinoprojektor, Lötzinn im Store, Dex' Scanner, Silas' Kiste, Wren). Will die Hälfte von Bex' Honorar („That's not a price. That's tradition.“); Maisie zählt nach der Sendung vierzig Coins in zwei Haufen, „Tomi's“. Fällt die Sendung auf seinen Geburtstag (Tag 65), verpasst Maisie seine Tombola, nennt das Geld „Birthday money and all“ und schickt Rowan danach zu ihm auf die Stufen von Bungalow 5.
 
 ## Beziehungen
 - **Livvie:** Partnerin im Rechnen; sie prüft seine Bücher für eine Münze die Seite und macht ihm Preise, die er nie herunterhandelt ("Partner price is the same as the price"). Er würde jeden plattmachen, der sie betrügt; Rowans „Livvie gibt mir Freundespreis“ trifft ihn (`tomi_dislike_6`).
@@ -152,7 +152,7 @@ Tomi ist der Buchmacher und Händler der Commons: Er sitzt auf der Stufe von Bun
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
 - `tomi_habit` [habit] 'Friend price' — which is the same as the price — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht met_tomi]; `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht isle_tomi_done › wenn !met_tomi]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the foot of th…]; `mn_tomi` (Tag 11, „Neben Tomi im Kino“) [Option „Buy a bag of popcorn. (2 coins)“ › wenn !mn_popcorn && (s.coins || 0) >…]; +1
-- `tomi_x_anime` [hobby] He studies the gambling anime for tells and rates Kaiji as a business course. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- `tomi_x_anime` [hobby] He studies the gambling anime for tells and rates Kaiji as a business course. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"] === i › wenn nicht …]
 - `tomi_x_backs_inya` [relation] He put two coins of his own on Inya against Gideon, off the book, because she is a gray collar. — *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"What's the book on the table?"“ › wenn !table_resolved › Option „"Who'…]
 - `tomi_x_bike_trade` [history] His best trade was a cereal-box promo for a bike; the bike became his first binder. — *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn !(chat_tomi_1 && chat_tomi_2 && chat_tomi_3 && chat_tomi_x && (deck_known_…]
 - `tomi_x_bungalow5` [history] He lives in Bungalow 5 of the Commons and trades from its step. — *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht isle_tomi_done]; `laundry_fold` (Tag 1, „Fremde Wäsche falten“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn !s.flags["met_" + id]]
@@ -253,7 +253,7 @@ Why the Auxiliary. He signed up for the event-staff track the day he read what i
 - `rowan_x_cup_top8` Rowan made the Freshman Cup's top eight and played on the arena stage. — `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) [wenn SEED(s) > 0]
 - `rowan_x_cup_final` Rowan reached the final of the Freshman Cup. — `cup_f8_b` (Tag 20, „Halbfinale“) [wenn nicht !f(s) › wenn DU(s, "cup_sf")]
 - `rowan_x_cup_won` Rowan won the Freshman Cup; his name is to be painted on the arena wall. — `cup_f8_c` (Tag 20, „Finale und Preis“) [wenn CHAMP(s) === "rowan"]
-- `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] › wenn nicht s.day === 7 && s.minut…]
+- `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn ni…]
 - `rowan_x_at_truth_or_dare` He was at Fiona's Truth or Dare by the fire at the east end of the cove. — Freetime tomi [wenn nicht !!s.flags[k]]
 - `sammy_x_fell_over_log` At Fiona's Truth or Dare he fell over a log; he says it was planned. It wasn't, and his ankle is purple. — Freetime tomi [wenn nicht !!s.flags[k] › Option „"Sammy fell over a log."“]
 
@@ -364,13 +364,13 @@ Why the Auxiliary. He signed up for the event-staff track the day he read what i
 - Haltung tomi→gideon -1 (Turned a gray collar away from a public table) — `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
 - Haltung freddie→tomi +1 (He was gracious about losing to her) — `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_freddie_seen]
 - Haltung tomi→viktor +1 (Paid up without complaint) — `umb_wrist` (Tag 9–14, „Viktor ist aus dem Bett gefallen“)
-- Haltung bex→tomi +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→tomi +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→tomi +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→tomi +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→tomi +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→tomi +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
-- Haltung bex→tomi +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn !!s.flags[k] › wenn nicht !!s.vars…]
+- Haltung bex→tomi +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→tomi +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→tomi +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→tomi +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→tomi +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→tomi +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→tomi +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 
 ### Flags rund um Tomás "Tomi" Reyes (gesetzt → gelesen)
 

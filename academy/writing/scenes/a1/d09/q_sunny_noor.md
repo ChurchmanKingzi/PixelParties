@@ -30,7 +30,7 @@ Noor genau, trocken und heimlich gerührt, dass Sunny ihr zuhört.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~227 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_sunny_noor` — 71-q-sunny.js:351 · ~227 Wörter
+- `q_sunny_noor` — 71-q-sunny.js:359 · ~227 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_noor_post_placement` in Freetime noor
@@ -69,6 +69,6 @@ Noor genau, trocken und heimlich gerührt, dass Sunny ihr zuhört.
 **Figuren (Anzahl Redezeilen):** noor (7)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `q_sunny_tide` → `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“), `q_sunny_race` (Tag 34–80, „Forty Seconds IV – Die Bay Crossing“), Logik in 71-q-sunny.js
+- `q_sunny_tide` → `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“), `q_sunny_race` (Tag 20–80, „Forty Seconds IV – Die Bay Crossing“), Logik in 71-q-sunny.js
 - `q_sunny_noor_asked` → Logik in 71-q-sunny.js
 <!-- GEN:END -->

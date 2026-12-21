@@ -1749,6 +1749,12 @@ class GameEngine {
     if (_snapT0 !== null) {
       this._snapCumMs = (this._snapCumMs || 0) + Number(process.hrtime.bigint() - _snapT0) / 1e6;
     }
+    // Instanz-Identität (CPU-Simulation, Spielgestalter 20.12.2026): die LEBENDEN Objekte merken (nicht aufzählbar — kein Klon, kein JSON),
+    // damit `restore` sie an Ort und Stelle zurücksetzt statt neue anzulegen (Begründung dort).
+    // Nur für DIESE Engine: das Schattenspiel (`_neuesSchattenSpiel`) spielt denselben Schnappschuss in ein zweites Engine-Objekt ein und
+    // muss eigene Instanzen bekommen.
+    Object.defineProperty(result, 'instRefs', { value: this.cardInstances.slice(), enumerable: false });
+    Object.defineProperty(result, 'instEngine', { value: this, enumerable: false });
     return result;
   }
 
@@ -1837,8 +1843,22 @@ class GameEngine {
     // W84a: Loesch-Warteschlange (Circles of Hell) auf den Stand des Schnappschusses zurueck: Eintraege eines Rollouts gehoeren nicht ins echte Spiel,
     // und die Abholung (`_loeschAbholungAnmelden`) meldet sich beim naechsten Entleeren bzw. der naechsten Loeschung selbst neu an.
     this._loeschWarteschlange = Array.isArray(snap.loeschQ) ? snap.loeschQ.map(e => ({ ...e })) : [];
+    // ── INSTANZEN AN ORT UND STELLE (Spielgestalter 20.12.2026) ─────────
+    // Wie bei `gs`/`players[i]` oben bleibt die IDENTITÄT jeder Instanz erhalten, die beim Schnappschuss lebte: ihre Felder werden auf
+    // den Stand des Schnappschusses zurückgeschrieben. Vorher entstanden hier NEUE Objekte — eine Kartenwirkung, die eine Instanz über
+    // eine CPU-Entscheidung mit Simulation hinweg festhielt (Slippery Pengu: Ziel vor der Zielwahl gemerkt), bewegte danach ein
+    // abgehängtes, vom Rollout verstelltes Objekt: die Zone wanderte, die echte Instanz blieb am alten Platz — zwei Kreaturen „in"
+    // einer Zone. Nur im Rollout entstandene Instanzen fallen weg; im Rollout entfernte kommen als dasselbe Objekt zurück.
+    const _refs = new Map();
+    if (snap.instEngine === this) for (const o of (snap.instRefs || [])) if (o && o.id != null) _refs.set(o.id, o);
     this.cardInstances = snap.cardInstances.map(data => {
-      const inst = new CardInstance(data.name, data.owner, data.zone, data.heroIdx ?? -1, data.zoneSlot ?? -1, data.id);
+      let inst = _refs.get(data.id);
+      if (inst) {
+        _refs.delete(data.id);   // je Kennung nur einmal wiederverwenden
+        for (const key of Object.keys(inst)) if (key !== 'script' && !(key in data)) delete inst[key];
+      } else {
+        inst = new CardInstance(data.name, data.owner, data.zone, data.heroIdx ?? -1, data.zoneSlot ?? -1, data.id);
+      }
       for (const key of Object.keys(data)) {
         inst[key] = _clone(data[key]);
       }
@@ -10810,6 +10830,11 @@ class GameEngine {
       hookCtx.amount = _kettenBetrag; hookCtx.cannotBeIncreased = true; hookCtx._noIncreaseFrom = _kettenBetrag; hookCtx._kettenFolge = true;
       hookCtx._noIncreaseRef = _kettenBetrag;
     }
+    // ★ „This damage cannot be increased" (`opts.cannotBeIncreased`: Future Tech Doomsday Bomb, Spirit of the Ultimate Gun): die Klammer steht VOR der Hook-Runde auf dem Kontext.
+    // Vorher wurde sie nur gegen die Rohbasis verglichen (`hookCtx.amount > amount` unten), die flachen Boni der Hooks (`modifyAmount`, „Punkt vor Strich") und Multiplikatoren
+    // liefen daran vorbei — der Treffer liess sich trotzdem erhöhen. Jetzt weist `modifyAmount`/`multiplyAmount` Erhöhungen sofort ab (Listener sehen `ctx.cannotBeIncreased` und bieten sich gar nicht erst an, z. B. Abandoned Baby Batling),
+    // und Erhöhungen danach (Buff-Multiplikatoren) fallen auf den Eingangsbetrag zurück.
+    if (opts?.cannotBeIncreased && !hookCtx.cannotBeIncreased) { hookCtx.cannotBeIncreased = true; hookCtx._noIncreaseFrom = amount; }
     // W50a (Ricochet): paralleler Sammler fuer den Kettenbetrag (Schaden nach Senkungen, vor Schilden), s. `_kettenProjektion`.
     hookCtx._kBase = hookCtx.amount; hookCtx._kMul = 1; hookCtx._kFlat = 0;
     // Eingangsbetrag fuer den Null-Floater am Ende (Al 1.9.: wird
@@ -36040,9 +36065,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     // eine Zone, in der noch lebende Karten liegen, wird NIE überschrieben. Früher setzte der Eintrag unten `supportZones[h][s] = [cardName]` und ließ die
     // bisherigen Bewohner als Geisterinstanzen zurück (Kasperov [B], Rook [W], Loyal Rottweiler-Typ, wenn ihre Zielzone ein Alice-Stapel war). Teilbare Zonen
     // (gleichnamige Kreatur, Alice) stapeln weiter; ein Aufrufer, der eine Zone wirklich leeren will, räumt die Bewohner vorher selbst ab.
+    // ★ Al 18.12.2026 (Creepy Clown in the Box): mit `opts.wirtFuehrt` führt der Zonenbesitzer die Kreatur — geteilt wird dann nach SEINER Alice-Teilung
+    // („Creatures … in the Support Zones of a Hero you control share 1 Support Zone"), nicht nach der des Platzierers.
+    const _teiler = opts.wirtFuehrt ? feld : playerIdx;
     if (slotIdx >= 0 && this.zoneMitLebendenBelegt(feld, heroIdx, slotIdx)) {
       const { canShareInto: _kannTeilen } = require('./_alice-shared');
-      if (!_kannTeilen(this, playerIdx, heroIdx, slotIdx, cardName, feld)) {
+      if (!_kannTeilen(this, _teiler, heroIdx, slotIdx, cardName, feld)) {
         this.log('placement_blocked', { card: cardName, by: opts.sourceName || 'Placement', reason: 'zone_occupied', heroIdx, zoneSlot: slotIdx });
         return null;
       }
@@ -36257,7 +36285,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Bedingung ist ohne ihren Schalter immer falsch.
     {
       const { canShareInto } = require('./_alice-shared');
-      if (canShareInto(this, playerIdx, heroIdx, slotIdx, cardName, feld)) {
+      if (canShareInto(this, _teiler, heroIdx, slotIdx, cardName, feld)) {
         fps.supportZones[heroIdx][slotIdx].push(cardName);
       } else {
         fps.supportZones[heroIdx][slotIdx] = [cardName];
@@ -56861,6 +56889,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (opts.fenster && zone === ZONES.SUPPORT && !(await this.kreaturBetroffen(inst, 'destroy', opts.source ?? opts.sourceName ?? null, { sourceOwner: opts.sourceOwner, detail: 'discard' }))) return false;
     // W73d (Leafagami Snake): die Ability bleibt liegen, der Kontrolleur zieht — der Abwurf gilt für den Aufrufer (Kosten!) trotzdem als erfolgt.
     if (await this.abilityEntfernungVerhindert(inst, ZONES.DISCARD, opts)) return true;
+    let welkT0 = 0;   // Sendezeit des Verwelken-Ereignisses (0 = keines gesendet)
     // ★ 16.12.2026 (Homecoming): Fenster VOR dem Vorab-Flug zur Ablage; wird die Karte heimgeholt, fliegt sie nur einmal, vom Brett auf ihren Handplatz.
     if (zone === ZONES.SUPPORT) await this._checkCreatureLeftBoardHandReactions(inst, { fromZone: ZONES.SUPPORT, fromOwner: this.physicalSide(inst), fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot, toZone: 'discard', source: opts.source ?? opts.sourceName ?? null, sourceOwner: opts.sourceOwner });
     this._skulltopLoeschmarke(inst);   // Skulltop Castle
@@ -56879,7 +56908,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         from: 'support', to: (inst._redirectToDeleted && !inst._reviveAfterDeath) ? 'deleted' : 'discard',   // Ersatz-Fenster (Bonegrinder): „delete it instead"
         fromHeroIdx: inst.heroIdx, fromSlotIdx: inst.zoneSlot,
         ...(zielIdx !== ownerIdx ? { fromOwner: ownerIdx, toOwner: zielIdx } : {}),
+        ...(opts.flightStyle ? { flightStyle: opts.flightStyle } : {}),   // `'welken'`: Heirloom Flowers verwelken auf ihrem Platz (app-fx-66, `stil: 'welk'`)
       });
+      if (opts.flightStyle === 'welken') welkT0 = Date.now();
     } else {
       this._broadcastEvent('ability_zone_to_discard', {
         owner: ownerIdx, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, cardName: inst._sparrowTrank || inst.name,
@@ -56891,6 +56922,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       ...(opts.ohneNiederlage ? { ohneNiederlage: true } : {}),   // Piggyfication: „remove" ist keine Niederlage (keine Todes-Haken)
     });
     this._ersatzFensterEnde(inst);
+    // Verwelken (wie die Einäscherung): warten, bis die Essenz den Stapel erreicht hat (Zeit des Clients abzüglich der schon vergangenen)
+    if (welkT0) { const rest = EINAESCHERUNG_MS - (Date.now() - welkT0); if (rest > 0) await this._delay(rest); }
     return inst.zone !== zone;
   }
 

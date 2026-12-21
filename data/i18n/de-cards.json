@@ -3165,6 +3165,30 @@
 "name": "Göttliche Gabe der Natur",
 "effect": "Du kannst nur 1 \"Göttliche Gabe\"-Karte pro Spiel aktivieren.\nPlatziere diese Karte offen vor dir. Solange diese Karte im Spiel bleibt, werden die aktuellen und maximalen LP jeder beschworenen Kreatur um 50 erhöht. Dies zählt als zusätzliche Aktion."
 },
+"Heirloom Flower Rose": {
+"name": "Erbstück-Rose",
+"effect": "Immer wenn ein Held, den du kontrollierst, beliebigen Schaden nimmt, während diese Karte an einen Helden angelegt ist, lege 1 Blütenmarker auf diese Karte. Liegen jemals 4 oder mehr Blütenmarker auf dieser Karte, wählen beide Spieler einen ihrer Helden, dessen LP unter seinem Maximum liegen (falls möglich), und heilen dessen LP vollständig; danach wird diese Karte auf den Ablagestapel gelegt. Dieser Effekt kann pro Zug und getroffenem Helden nur einen Marker erhalten. Immer wenn ein beliebiger Held, den du kontrollierst, von einem Angriff, Zauber oder Kreatureneffekt eines Gegners getroffen wird, füge dem Angreifer Schaden in Höhe des 40-Fachen der Anzahl der Blütenmarker auf dieser Karte zu."
+},
+"Heirloom Flower Peony": {
+"name": "Erbstück-Pfingstrose",
+"effect": "Bis zu 2-mal pro Zug legst du, wenn ein Spieler durch einen Effekt Gold erhält, während diese Karte an einen Helden angelegt ist, 1 Blütenmarker auf diese Karte. Liegen jemals 4 oder mehr Blütenmarker auf dieser Karte, müssen beide Spieler so lange abwerfen, bis sie noch 4 Karten auf der Hand haben, und erhalten dann Gold in Höhe des 4-Fachen der Anzahl der abgeworfenen Karten; danach wird diese Karte auf den Ablagestapel gelegt. Bis zu zweimal pro Zug zieht ein Spieler, wenn er durch einen Effekt Gold erhält, anschließend so viele Karten, wie Blütenmarker auf dieser Karte liegen."
+},
+"Abandoned Baby Batling": {
+"name": "Ausgesetztes Baby-Batling",
+"effect": "Beschwöre diese Kreatur sofort, wenn ein Held, den du kontrollierst und der sie beschwören kann, während des Zuges deines Gegners Schaden nimmt, indem du diesen Schaden um 40 erhöhst. Diese Kreatur muss vom geschädigten Helden beschworen werden."
+},
+"Finders Keepers": {
+"name": "Wer's findet, behält's",
+"effect": "Ziehe 3/4/5 Karten aus dem Deck deines Gegners. Du darfst danach sofort einen Angriff oder Zauber aus diesen Karten mit dem Nutzer einsetzen oder eine Kreatur aus diesen Karten mit ihm beschwören, falls möglich."
+},
+"Bulwark Snake": {
+"name": "Bollwerk-Schlange",
+"effect": "Jeder Schaden, den der zugehörige Held aus irgendeiner Quelle erleiden würde, wird zu 80 und kann auf keine Weise verringert oder negiert werden."
+},
+"Longclaw": {
+"name": "Langkralle",
+"effect": "Die Effekte deiner Diebeskunst-Fähigkeiten stehlen doppelt so viel Gold."
+},
 "Divine Gift of Time": {
 "name": "Göttliche Gabe der Zeit",
 "effect": "Du kannst nur 1 \"Göttliche Gabe\"-Karte pro Spiel aktivieren.\nSpiele diese Karte sofort, wenn 1 oder mehr Karten von irgendwo auf deinen Ablagestapel gelegt werden. Füge diese Karten stattdessen deiner Hand hinzu."
@@ -4267,7 +4291,7 @@
 },
 "Marianne, the Cocky Caretaker": {
 "name": "Marianne, die freche Tierpflegerin",
-"effect": "Du darfst einmal pro Zug bis zu 3 Vergiftete Kreaturen wählen, die dein Gegner kontrolliert, und dauerhaft die Kontrolle über sie übernehmen. Platziere sie in die freien Unterstützungszonen dieses Helden. Solange dein Gegner keine Kreaturen kontrolliert, darf dieser Held einmal pro Zug als zusätzliche Aktion eine Kreatur beschwören, fügt ihr dabei aber 1 Giftstapel zu und negiert ihre Effekte bis zum Ende des Spiels."
+"effect": "Du darfst einmal pro Zug bis zu 3 Vergiftete Kreaturen wählen, die dein Gegner kontrolliert, und dauerhaft die Kontrolle über sie übernehmen. Platziere sie in die freien Unterstützungszonen dieses Helden. Solange dein Gegner keine Kreaturen kontrolliert, darf dieser Held einmal pro Zug als zusätzliche Aktion eine Kreatur beschwören, fügt ihr dabei aber 1 Giftstapel zu und negiert ihre Effekte bis zum Ende des Zuges."
 },
 "Market Crash": {
 "name": "Börsencrash",
@@ -5849,6 +5873,7 @@
 "Bleed": "Blutung",
 "Bomblebees": "Bombienen",
 "Bonded Companions": "Gebundene Gefährten",
+"Heirloom Flowers": "Erbstückblumen",
 "Cardinal Beasts": "Himmelsbestien",
 "Chaorcs": "Chaorks",
 "Chess": "Schach",
@@ -5957,6 +5982,12 @@
 "Bomb Berserker Bartas": "m",
 "Bomb Mite": "w",
 "Bomblebee": "w",
+"Heirloom Flower Rose": "w",
+"Heirloom Flower Peony": "w",
+"Abandoned Baby Batling": "n",
+"Finders Keepers": "n",
+"Bulwark Snake": "w",
+"Longclaw": "w",
 "Bonded Companion Humby": "m",
 "Bonded Companion Mellvy": "m",
 "Bonded Companion Orphy": "m",

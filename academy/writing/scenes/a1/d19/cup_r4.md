@@ -29,9 +29,9 @@ Bang, dann Erlösung oder freundliche Enttäuschung.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~1787 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_r4` — 55h-freshman-cup.js:623 · ~1366 Wörter
-- `cup_cut` — 55h-freshman-cup.js:664 · ~421 Wörter
+**Code-Szenen** (2, zusammen ~1796 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `cup_r4` — 55h-freshman-cup.js:624 · ~1375 Wörter
+- `cup_cut` — 55h-freshman-cup.js:665 · ~421 Wörter
 
 **Auslöser:**
 - Ereignis `cup_r4` → `cup_r4`, Tag 19 13:00–16:00
@@ -106,7 +106,7 @@ Bang, dann Erlösung oder freundliche Enttäuschung.
 - Affection magnus +1 (A proper Cup game) — wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] === … (`cup_r4`)
 - … und 24 weitere
 
-**Figuren (Anzahl Redezeilen):** nathan (4), sammy (4), ashton (3), eberhart (3), gideon (3), hedda (3), leona (3), magnus (3), mikoto (3), noor (3), tobias (3), trixie (3), tomi (3), hana (1), fiona (0), georgie (0), rox (0)
+**Figuren (Anzahl Redezeilen):** eberhart (4), nathan (4), sammy (4), ashton (3), gideon (3), hedda (3), leona (3), magnus (3), mikoto (3), noor (3), tobias (3), trixie (3), tomi (3), hana (1), fiona (0), georgie (0), rox (0)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

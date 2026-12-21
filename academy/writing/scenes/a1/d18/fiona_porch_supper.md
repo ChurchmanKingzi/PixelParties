@@ -33,8 +33,8 @@ Häuslich, warm, komisch; Fiona trocken-förmlich, Maisie trägt den Slapstick (
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~513 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `fiona_porch_supper` — 43c-freetime-duos.js:272 · ~513 Wörter
+**Code-Szenen** (1, zusammen ~514 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `fiona_porch_supper` — 43c-freetime-duos.js:272 · ~514 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` (maisie) → `fiona_porch_supper`

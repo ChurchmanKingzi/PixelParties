@@ -31,8 +31,8 @@ Lebendig, Lampen über den Terraces, alle testen Decks.
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~527 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_signup` — 55h-freshman-cup.js:350 · ~362 Wörter
-- `cup_signup_late` — 55h-freshman-cup.js:370 · ~165 Wörter
+- `cup_signup` — 55h-freshman-cup.js:351 · ~362 Wörter
+- `cup_signup_late` — 55h-freshman-cup.js:371 · ~165 Wörter
 
 **Auslöser:**
 - Ereignis `cup_signup` → `cup_signup`, Tag 16 18:25–21:15

@@ -32,8 +32,8 @@ Arbeit, Fischgeruch, trockene Bemerkungen. Abel gemütlich in Inselmundart, Ox e
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~437 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_ferry` — 71-q-tobias.js:366 · ~407 Wörter
-- `q_tobias_missed1` — 71-q-tobias.js:944 · ~30 Wörter
+- `q_tobias_ferry` — 71-q-tobias.js:367 · ~407 Wörter
+- `q_tobias_missed1` — 71-q-tobias.js:945 · ~30 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_tobias_ferry` → `q_tobias_ferry` 06:30–07:45

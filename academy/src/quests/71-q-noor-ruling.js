@@ -68,6 +68,8 @@ const NOTES = {
   maeve: { src: "Maeve Tolland, behind the bar", kept: true,
     text: "\"The big one swung first. Then the king did his trick.\" She did not see the cards. She saw the table.",
     note: "Order: Toras first, Arthor second. A witness who did not care which card was which is a good witness for order." },
+  // Das Foto hängt in der Ash and Ante (old_lanes__15) hinter dem Tresen zwischen Flaschenregal und Fässern (x 251, Fuß 31, 14×11 Pixel),
+  // Klickstelle „The photograph behind the bar“ (15/1); bei einem Umbau der Kneipenkarte mitziehen. Maeves Smalltalk sagt darum „behind the bar“.
   photo: { src: "The photograph behind the bar", kept: true,
     text: "Taken while Mr. Pruitt was thinking. Mr. Stahl's hand is fanned toward the camera: five cards in plain gray sleeves, and one in red. Only Mr. Sloane played in red.",
     note: "A red card in Mr. Stahl's hand. It came out of Mr. Sloane's. The Strike happened, and it happened before anybody called the judge." },

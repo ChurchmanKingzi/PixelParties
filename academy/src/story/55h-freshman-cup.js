@@ -169,7 +169,8 @@ const OPP = {
   eberhart: { full: "Eberhart von Düsterwald",
     look: "A short, thickset boy with a dueling scar through one eyebrow sits down opposite and gives you a short, correct bow of the head instead of hello.",
     lookMet: "Eberhart sits down opposite, sleeves shoved up over thick arms, and gives you the short bow of the head that replaces hello.",
-    pre: ["\"Vance. Iron Parade.\" He waits. Nothing else seems to be needed.", LEARN("eberhart_deck")],
+    // O-195: Nach seinem Wechsel (Quest „The Regimen“, Flag eberhart_calls_rowan) sagt er „Rowan“.
+    pre: [SAY("eberhart", (s) => "\"" + (((s && s.flags) || {}).eberhart_calls_rowan ? "Rowan" : "Vance") + ". Iron Parade.\" He waits. Nothing else seems to be needed."), LEARN("eberhart_deck")],
     win: ["\"Good.\" He studies the board a long time. \"Your fourth turn was exact. I will practice against it.\""],
     lose: ["\"Discipline.\" He squares his deck. \"You had more cards. I had more turns. It is the same thing, later.\""] },
   hedda: { full: "Hedda Njord",

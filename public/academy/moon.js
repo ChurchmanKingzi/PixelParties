@@ -15,7 +15,14 @@
 //   STORY.moon.waxing(day)    → true zwischen Neumond und Vollmond
 //   STORY.moon.nextFull(day) / nextNew(day)   nächster Vollmond-/Neumondtag ab day (day selbst eingeschlossen)
 //   STORY.moon.today(s)       → Phase des Spielstands, Nacht nach Mitternacht zählt zum Vortag (s.day, s.minutes)
-//   STORY.moon.visible(s)     → Mond steht am Himmel und ist zu sehen: Abend/Nacht, kein Neumond, Wetter klar (STORY.weather)
+//   STORY.moon.up(s)          → Mond steht über dem Horizont (Auf- und Untergang nach Phase, ohne Wetter und Tageslicht): Aufgang etwa
+//                               06:00 bei Neumond, 12:00 im ersten Viertel, 18:00 bei Vollmond, 24:00 im letzten Viertel; zwölf Stunden oben
+//                               (der Halbmond von Dmitris zweiter Nacht geht kurz nach Mitternacht unter, der Vollmond steht die ganze Nacht)
+//   STORY.moon.visible(s)     → Mond steht am Himmel und ist zu sehen: Abend/Nacht, kein Neumond, über dem Horizont (up), Wetter klar
+//                               (STORY.weather)
+//   STORY.moon.shown(s)       → ein gemalter Mond passt ins Bild: visible und mehr als eine dünne Sichel (light ≥ 0,1, wie Dmitris
+//                               „no moon, or none worth the name“). Sonst zeigen Nachtbilder ihre mondlose Fassung, wo es eine gibt
+//                               (<datei>_nomoon.png, bgFile in _tail.html, OPEN O-190). Auch das ist keine Anzeige des Mondes.
 // Kein Spielstand: alles ist aus dem Tag berechnet.
 (function () {
   'use strict';
@@ -44,13 +51,21 @@
   const next = (test) => (day) => { day = Math.floor(Number(day) || 1); for (let d = day; d < day + 31; d++) if (test(d)) return d; return null; };
   // Die Nacht nach Mitternacht gehört zum Vortag (bis 05:00), damit „die Vollmondnacht“ eine ganze Nacht ist
   const nightDay = (s) => (s && s.minutes != null && s.minutes < 5 * 60 && s.day > 1) ? s.day - 1 : (s ? s.day : 1);
+  // Auf- und Untergang: Alter seit Neumond in Tagen (0 … 29,5) → Aufgang 06:00 + 24 h · Alter/Umlauf, zwölf Stunden über dem Horizont
+  function up(s) {
+    s = s || (typeof S !== 'undefined' ? S : null); if (!s || s.minutes == null) return false;
+    const d = nightDay(s); if (isNew(d)) return false;
+    const age = mod(frac(d) - 0.5, 1) * CYCLE, rise = 6 + 24 * age / CYCLE;
+    return mod(s.minutes / 60 - rise, 24) < 12;
+  }
   function visible(s) {
     s = s || (typeof S !== 'undefined' ? S : null); if (!s) return false;
     const m = s.minutes, dark = m != null && (m >= 19 * 60 || m < 5 * 60);
-    if (!dark || phase(nightDay(s)) === 'new') return false;
+    if (!dark || phase(nightDay(s)) === 'new' || !up(s)) return false;
     try { if (STORY.weather && !STORY.weather.is(s, 'clear')) return false; } catch (e) {}
     return true;
   }
+  const shown = (s) => { s = s || (typeof S !== 'undefined' ? S : null); return !!s && visible(s) && light(nightDay(s)) >= 0.1; };
   STORY.moon = { ANCHOR, CYCLE, phase, name: (day) => NAMES[phase(day)], isFull, isNew, light, waxing, nextFull: next(isFull), nextNew: next(isNew),
-    today: (s) => phase(nightDay(s || (typeof S !== 'undefined' ? S : null))), visible };
+    today: (s) => phase(nightDay(s || (typeof S !== 'undefined' ? S : null))), up, visible, shown };
 })();

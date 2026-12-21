@@ -36,7 +36,7 @@ Nachtstill, die leiseste Freddie bisher, bis sie es nicht mehr aushält.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~705 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_freddie_night` — 71-q-freddie.js:547 · ~705 Wörter
+- `q_freddie_night` — 71-q-freddie.js:549 · ~705 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_freddie_night_awake` → `q_freddie_night` 00:30–04:50, wiederholbar

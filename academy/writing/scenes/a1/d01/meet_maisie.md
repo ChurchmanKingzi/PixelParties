@@ -34,10 +34,10 @@ Fröhlich, handfest, mit nordenglischem Witz; Maisie trägt die Szene mit Schrau
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~1786 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_maisie` — 38-rows.js:3 · ~785 Wörter
-- `chat_maisie_ferry` — 38-rows.js:120 · ~793 Wörter
-- `chal_maisie` — 46-isle-challenge.js:91 · ~208 Wörter
+**Code-Szenen** (3, zusammen ~1789 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_maisie` — 38-rows.js:3 · ~786 Wörter
+- `chat_maisie_ferry` — 38-rows.js:120 · ~794 Wörter
+- `chal_maisie` — 46-isle-challenge.js:91 · ~209 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` (maisie) → `ferry_maisie`
