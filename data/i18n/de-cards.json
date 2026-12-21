@@ -3185,6 +3185,10 @@
 "name": "Bollwerk-Schlange",
 "effect": "Jeder Schaden, den der zugehörige Held aus irgendeiner Quelle erleiden würde, wird zu 80 und kann auf keine Weise verringert oder negiert werden."
 },
+"Longclaw": {
+"name": "Langkralle",
+"effect": "Die Effekte deiner Diebeskunst-Fähigkeiten stehlen doppelt so viel Gold."
+},
 "Divine Gift of Time": {
 "name": "Göttliche Gabe der Zeit",
 "effect": "Du kannst nur 1 \"Göttliche Gabe\"-Karte pro Spiel aktivieren.\nSpiele diese Karte sofort, wenn 1 oder mehr Karten von irgendwo auf deinen Ablagestapel gelegt werden. Füge diese Karten stattdessen deiner Hand hinzu."
@@ -5983,6 +5987,7 @@
 "Abandoned Baby Batling": "n",
 "Finders Keepers": "n",
 "Bulwark Snake": "w",
+"Longclaw": "w",
 "Bonded Companion Humby": "m",
 "Bonded Companion Mellvy": "m",
 "Bonded Companion Orphy": "m",

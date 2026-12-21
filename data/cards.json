@@ -25955,5 +25955,23 @@
     "spellSchool2": "Support Magic",
     "startingAbility1": "",
     "startingAbility2": ""
+  },
+  {
+    "name": "Longclaw",
+    "cardType": "Creature",
+    "subtype": "Normal",
+    "level": 1,
+    "hp": 50,
+    "atk": null,
+    "cost": null,
+    "effect": "The effects of your Thieving Abilities steal double the amount of Gold.",
+    "archetype": "",
+    "setID": "PP MSTR",
+    "banned": "",
+    "skilltestLegal": false,
+    "spellSchool1": "Summoning Magic",
+    "spellSchool2": "",
+    "startingAbility1": "",
+    "startingAbility2": ""
   }
 ]

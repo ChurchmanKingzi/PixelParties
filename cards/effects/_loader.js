@@ -414,7 +414,9 @@ function loadCardEffect(cardName) {
         // 22.12.2026 (Cool Birthday Girl Monia, Race Boat Captain): reine Engine-Baustein-Karten — die Wirkung sitzt in einem geteilten Modul, das Skript trägt nur die CPU-Antwort
         // (`cpuResponse`) bzw. den Marker `passiveCostSetter`. Vorher verwarf der Loader sie still: die CPU-Antwort ging verloren (Monia: die CPU lehnte jedes Angebot ab).
         || typeof mod.cpuResponse === 'function'
-        || mod.passiveCostSetter === true;
+        || mod.passiveCostSetter === true
+        // 21.12.2026 (Longclaw): reine Brett-Karte — nur der Vertrag `thievingGoldFaktor` (gelesen von `_thieving-shared.js` für die Thieving-Ability), keine Hooks.
+        || (typeof mod.thievingGoldFaktor === 'number' && mod.thievingGoldFaktor > 0);
       // ★ v1100 („Ifrit"): drei weitere Vertraege einer REINEN
       // ZUSTANDS-KARTE. Ifrit hat keinen einzigen Hook — sie wirkt
       // ausschliesslich ueber Flaggen, die ANDERE Stellen lesen

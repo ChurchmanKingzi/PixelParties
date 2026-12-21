@@ -6089,5 +6089,6 @@
   "Heirloom Flower Peony": {"id":"Heirloom_Flower_Peony","kind":"a"},
   "Abandoned Baby Batling": { "id": "Abandoned_Baby_Batling", "kind": "a" },
   "Finders Keepers": { "id": "Finders_Keepers", "kind": "a" },
-  "Bulwark Snake": { "id": "Bulwark_Snake", "kind": "a" }
+  "Bulwark Snake": { "id": "Bulwark_Snake", "kind": "a" },
+  "Longclaw": { "id": "Longclaw", "kind": "a" }
 }
