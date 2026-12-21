@@ -17,12 +17,31 @@ const { loadCardEffect } = require('./_loader');
 
 const ATTACH_DAMAGE = 50;   // „Deal 50 damage to the Hero you attach this Ability to"
 
+/**
+ * Darf die Kopie an den Hook `art` ('onPlay' | 'onCardLeaveZone') der kopierten Ability delegieren? Bei nicht stummem Träger immer; bei
+ * stummem nur, wenn die echte Ability in diesem Zustand selbst feuern würde (gleiche Flags wie der `runHooks`-Filter).
+ */
+function basisLaeuft(ctx, baseScript, art) {
+  const seite = ctx.cardHeroOwner ?? ctx.cardOwner;
+  if (!ctx._engine._isHeroAbilityPassiveSilenced(seite, ctx.cardHeroIdx)) return true;
+  if (baseScript?.bypassStatusFilter) return true;
+  return art === 'onPlay' ? !!baseScript?.bypassStatusFilterOnPlay : !!baseScript?.bypassStatusFilterOnLeave;
+}
+
 module.exports = {
   activeIn: ['ability'],
 
   // When stacked on an ability, Performance counts as that ability's
   // spell school for spell-school requirement checks.
   isWildcardAbility: true,
+
+  // Spielgestalter 21.12.2026: Der Anlegeschaden („Deal 50 damage to the Hero you attach this Ability to") ist der Preis des Anlegens und fällt
+  // in JEDEM Heldenzustand an — vorher schluckte die Stummschaltung eines betäubten/gefrorenen/negierten Trägers (`runHooks`-Filter,
+  // `_isHeroAbilityPassiveSilenced`) das ganze `onPlay` samt Schaden. Ebenso läuft die Rücknahme beim Abgang (Fighting-ATK der Kopie) immer.
+  // Die Kopie-Wirkung selbst folgt der kopierten Ability: an sie wird bei stummem Träger nur delegiert, wenn deren eigenes Skript in diesem
+  // Zustand liefe (`bypassStatusFilter` bzw. `bypassStatusFilterOnPlay`/`…OnLeave`, siehe `basisLaeuft`).
+  bypassStatusFilterOnPlay: true,
+  bypassStatusFilterOnLeave: true,
 
   cpuMeta: {
     // Schaden, den der Träger beim ANLEGEN nimmt („Deal 50 damage to the Hero you attach this Ability to"). Die CPU legt Abilities ohne
@@ -125,7 +144,7 @@ module.exports = {
           return;
         }
         const baseScript = loadCardEffect(baseAbilityName);
-        if (baseScript?.hooks?.onPlay) {
+        if (baseScript?.hooks?.onPlay && basisLaeuft(ctx, baseScript, 'onPlay')) {
           await baseScript.hooks.onPlay(ctx);
         }
       } finally {
@@ -167,7 +186,7 @@ module.exports = {
           return;
         }
         const baseScript = loadCardEffect(copiedAbility);
-        if (baseScript?.hooks?.onCardLeaveZone) {
+        if (baseScript?.hooks?.onCardLeaveZone && basisLaeuft(ctx, baseScript, 'onCardLeaveZone')) {
           await baseScript.hooks.onCardLeaveZone(ctx);
         }
       } finally {
