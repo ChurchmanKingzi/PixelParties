@@ -400,8 +400,8 @@ function AnimatedTitleCatsOverlay() {
         {/* ★ Ebenen-Feinschliff (Titelbild): die ausgestreckte Hand des Engelsmaedchens (links oben) und der blauhaarige Kopf samt Hammerstiel (rechts oben)
             ragen UEBER den Anmeldekasten. Dafuer liegt eine zweite Kopie derselben Ebene (gleiche Uhr, gleiche Schwebe → deckungsgleich) in diesem Vordergrund,
             nur im Ausschnitt (Rechteck in Buehnenprozent von 1920x1080; Ausschnitt-Raender schneiden nur Durchsichtiges oder das, was die Hintergrundkopie genauso zeigt).
-            Hand: x 560–780, y 30–132 (Hand + Federn; unter y≈135 liegt die Sprach-Flagge des Kastens, die frei bleiben soll). Kopf: x 1140–1470, y 0–280, ab x 1345 nur bis y 280, links bis y 335 (Kopf, Haar, Hammer samt Stiel; der Stiel verlaesst den Kasten bei y≈250, der Laserstrahl bleibt ueber dem Koerper). */}
-        <div className="anim-vorn-ausschnitt" style={{ clipPath: 'inset(2.7778% 59.375% 87.7778% 29.1667%)' }}>
+            Engel: x 560–800, y 0–300 = der GANZE Fluegel samt Hand (Befund: bei y 132 war er an der Kastenkante sichtbar angeschnitten). Der Fluegel endet ueber dem Kasten bei y≈290; im Ausschnitt liegt keine andere Ebene, die im Hintergrund ueber dem Engel steht (Blonde beginnt dort erst bei y 381). Er deckt die Sprach-Flagge des Kastens optisch ab (Klicks gehen durch, `pointer-events: none`). Kopf: x 1140–1470, y 0–280, ab x 1345 nur bis y 280, links bis y 335 (Kopf, Haar, Hammer samt Stiel; der Stiel verlaesst den Kasten bei y≈250, der Laserstrahl bleibt ueber dem Koerper). */}
+        <div className="anim-vorn-ausschnitt" style={{ clipPath: 'inset(0% 58.3333% 72.2222% 29.1667%)' }}>
           <PpFx45Szene ebenen={['angel']} dir={ANIM_LAYERS_DIR} rahmen={ANIM_SPRITE_RAHMEN} />
         </div>
         <div className="anim-vorn-ausschnitt" style={{ clipPath: 'polygon(59.375% 0%, 76.5625% 0%, 76.5625% 25.9259%, 70.0521% 25.9259%, 70.0521% 31.0185%, 59.375% 31.0185%)' }}>
