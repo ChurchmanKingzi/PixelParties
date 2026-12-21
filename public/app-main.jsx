@@ -1817,7 +1817,7 @@ function PlayScreen() {
         </div>
         <div className="lobby-raum lobby-content animate-in" style={{ '--lobby-w': '720px' }}>
           {/* Wer ist online? Der Raumbesitzer lädt hier per Klick → Invite ein (app-social.jsx) */}
-          {user && !user.isGuest && <SocialSidePanel meId={user.id} room={lobby} isHost={isHost || isCohost} />}
+          {user && <SocialSidePanel meId={user.id} room={lobby} isHost={isHost || isCohost} />}
           <div className="lobby-raum-mitte">
           <div className="panel" style={{ width: 720, maxWidth: '92%' }}>
             <div className="orbit-font" style={{ fontSize: 18, fontWeight: 700, marginBottom: 16, textAlign: 'center' }}>
@@ -1951,7 +1951,7 @@ function PlayScreen() {
           <VolumeControl />
         </div>
         <div className="lobby-raum lobby-content animate-in" style={{ '--lobby-w': '420px' }}>
-          {user && !user.isGuest && <SocialSidePanel meId={user.id} room={lobby} isHost={isHost} />}
+          {user && <SocialSidePanel meId={user.id} room={lobby} isHost={isHost} />}
           <div className="lobby-raum-mitte">
           <div className="panel" style={{ width: 420, textAlign: 'center' }}>
             <div className="orbit-font" style={{ fontSize: 18, fontWeight: 700, marginBottom: 24 }}>
@@ -2073,7 +2073,7 @@ function PlayScreen() {
 
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }} className="lobby-content animate-in">
         {/* Who's Online + Chats + Herausforderungen — dasselbe Interface wie im Hauptmenü (app-social.jsx) */}
-        {user && !user.isGuest && <SocialSidePanel meId={user.id} onSpectate={spectateFromList} />}
+        {user && <SocialSidePanel meId={user.id} onSpectate={spectateFromList} />}
 
         {/* Open Games */}
         <div className="lobby-spalte ornate-frame pp-menuekasten" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>

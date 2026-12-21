@@ -1757,6 +1757,14 @@ function MainMenu() {
     // breite Avatar ragte links heraus. `--menu-vw` ist 1 vw in
     // LAYOUT-Pixeln; alle Menuebreiten rechnen seit v1281 damit.
     screenRef.current.style.setProperty('--menu-vw', (window.innerWidth / z / 100) + 'px');
+    // ★ Avatar/Name ueber der Spielerliste (Befund im Desktop-Client): die Gasse wird nicht mehr nur aus der Formel in style.css errechnet, sondern aus dem,
+    // was wirklich da ist — dem Abstand zwischen Fensterrand und linkem Seitenkasten (nach dem Setzen von `--menu-vw` gemessen). Weichen Formel und
+    // Wirklichkeit ab (Zoom des Clients, Fensterwechsel), bleibt der Avatar trotzdem in seiner Gasse.
+    const kasten = screenRef.current.querySelector('.menu-side-left');
+    if (kasten) {
+      const gasse = (kasten.getBoundingClientRect().left - screenRect.left) / z;
+      if (Number.isFinite(gasse)) screenRef.current.style.setProperty('--menu-gasse', Math.max(0, Math.floor(gasse) - 6) + 'px');
+    }
   }, [menuTopPad]);
   // Reset the anchor on viewport resize so a window-size change still
   // looks centered when collapsed. The next layout effect re-measures

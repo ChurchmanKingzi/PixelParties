@@ -2488,6 +2488,11 @@ async function purgeGuest(userId) {
   for (const t of GAST_TABELLEN) {
     try { await db.run(`DELETE FROM ${t} WHERE user_id = ?`, [userId]); } catch {}
   }
+  // Soziales: Liste, Nachrichten und Sperren des Gastes (Gaeste stehen seit dem Hauptmenue-Umbau in der Online-Liste)
+  try { social.dropUser(userId); } catch {}
+  for (const [t, cols] of [['dm_messages', ['from_id', 'to_id']], ['user_blocks', ['blocker_id', 'blocked_id']]]) {
+    try { await db.run(`DELETE FROM ${t} WHERE ${cols.map(c => c + ' = ?').join(' OR ')}`, cols.map(() => userId)); } catch {}
+  }
   await db.run('DELETE FROM users WHERE id = ? AND is_guest = 1', [userId]);
 }
 
