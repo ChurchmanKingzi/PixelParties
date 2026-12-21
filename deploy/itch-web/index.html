@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pixel Parties</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<!--
+  Pixel Parties - itch.io-Huelle: bettet das gehostete Spiel (https://pixelpartiestcg.com) als iframe ein.
+  Auf itch.io als ZIP mit genau dieser Datei als index.html hochladen ("This file will be played in the browser").
+  Voraussetzung: der Server erlaubt das Einbetten (server.js, frame-ancestors enthaelt itch.io und html-classic.itch.zone).
+  Nichts hier ist geheim; ?utm_source=itch markiert die Besucher in der anonymen Statistik.
+-->
+<style>
+  html, body { margin: 0; height: 100%; background: #12101f; overflow: hidden; }
+  iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #12101f; }
+  /* Liegt HINTER dem iframe und ist nur zu sehen, solange es noch nichts zeichnet (oder wenn die Seite nicht erreichbar ist). */
+  #hinweis { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    color: #9aa3b6; font: 14px/1.5 monospace; text-align: center; padding: 20px; }
+  #hinweis a { color: #66b6ff; }
+</style>
+</head>
+<body>
+<div id="hinweis">
+  <div>Loading Pixel Parties&hellip;</div>
+  <div>Nothing happening? <a href="https://pixelpartiestcg.com/" target="_blank" rel="noopener">Open the game in a new tab</a>.</div>
+</div>
+<iframe id="spiel" title="Pixel Parties"
+  src="https://pixelpartiestcg.com/?utm_source=itch"
+  allow="fullscreen; autoplay; clipboard-write; clipboard-read; gamepad; web-share"
+  allowfullscreen
+  referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<script>
+  // Tastatur und Mausrad gehen nur an den iframe, wenn er den Fokus hat: beim Laden und bei jedem Klick auf die Huelle zurueckgeben.
+  var f = document.getElementById('spiel');
+  function fokus() { try { f.focus(); } catch (e) {} }
+  f.addEventListener('load', fokus);
+  window.addEventListener('focus', fokus);
+  document.addEventListener('click', fokus);
+</script>
+</body>
+</html>
