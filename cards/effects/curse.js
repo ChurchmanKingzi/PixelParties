@@ -327,7 +327,7 @@ module.exports = {
           ? 'Attach Curse to any Hero. Green Heroes carry a cleansable status and no Spell — against them this becomes an additional Action.'
           : 'Attach Curse to a green Hero (a cleansable status and no Spell attached). This is an additional Action.',
         confirmLabel: '🧿 Curse!', confirmClass: 'btn-danger',
-        promptExtras: { greenSelect: false },
+        promptExtras: { greenSelect: false, appliesStatus: STATUS_NAME },   // `appliesStatus`: rein negativ → die CPU legt Curse nie an eigene Helden (`negativOhneEigeneZiele`)
       });
       if (!host) return;
       const targetOwner = host.owner, targetHeroIdx = host.heroIdx, targetSlot = host.slotIdx;

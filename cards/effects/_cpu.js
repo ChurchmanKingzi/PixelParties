@@ -7495,6 +7495,10 @@ function installCpuBrain(engine) {
       validTargets = validTargets.filter(t => !(t && t.ineligible));
       if (validTargets.length === 0) return [];
     }
+    // Rein negative Status-Prompts (Curse …): eigene Ziele gar nicht erst anbieten — vor Plan, Prior, Heuristik und MCTS-Aufzeichnung.
+    if (engine.isCpuPlayer(playerIdx) || engine._inMctsSim || engine._fastMode) {
+      validTargets = negativOhneEigeneZiele(engine, playerIdx, validTargets, config);
+    }
 
     // ── MCTS scripted plan (peek, consume only on match) ──
     let scriptedPick = null;
@@ -7889,12 +7893,53 @@ function fuelleSchadensMehrfachwahlAuf(engine, validTargets, config, playerIdx, 
   }
 }
 
+// ── Rein negative Effekte nie auf die eigene Seite (Spielgestalter 21.12.2026) ──
+// Befund: Chaos-Diamond wirkte im ersten Zug Curse aus dem Potion Deck (Pflicht-Wirken, nicht abbrechbar) — alle Gegner standen unter dem
+// Erstzug-Schutz, also fand die Zielwahl kein angreifbares Gegnerziel und fiel auf die eigene Seite zurück (Curse an der eigenen Victorica).
+// Regel: „besser fizzeln lassen (gegen ein geschütztes Ziel verschwenden) als einen eigenen Hero damit schwächen". Ein Prompt, der einen
+// NEGATIVEN Status anlegt (`config.appliesStatus`, ohne Schaden — Curse, Icy Slime …), bietet der KI keine eigenen Ziele an, solange es
+// Gegnerziele gibt. Ausnahme: eigene Helden, denen der Status nützt (`scoreSelfStatusTarget` > 0, Karten-Verträge `cpuStatusSelfValue` —
+// das Fiona-Muster). Gilt vor MCTS-Plan, gelerntem Prior und Heuristik, damit kein Pfad das eigene Ziel nachreicht; bleibt dann nur ein
+// geschützter Gegner, verpufft der Effekt dort (oder die abbrechbare Wahl wird abgebrochen).
+let _negativeStatusSet = null;
+function istNegativerStatusPrompt(config) {
+  const st = typeof config?.appliesStatus === 'string' ? config.appliesStatus : null;
+  if (!st || config.allowOwnSide || config.side === 'own' || config.side === 'my') return false;
+  const schaden = (typeof config.baseDamage === 'number' && config.baseDamage > 0)
+    || (!!config.damageType && config.damageType !== 'status' && config.damageType !== 'none');
+  if (schaden) return false;
+  if (!_negativeStatusSet) {
+    try { _negativeStatusSet = new Set(require('./_hooks').getNegativeStatuses()); } catch { _negativeStatusSet = new Set(); }
+  }
+  return _negativeStatusSet.has(st);
+}
+function negativOhneEigeneZiele(engine, playerIdx, validTargets, config) {
+  if (!Array.isArray(validTargets) || validTargets.length < 2 || !istNegativerStatusPrompt(config)) return validTargets;
+  if (playerIdx == null) return validTargets;
+  if (!validTargets.some(t => t && t.owner != null && t.owner !== playerIdx)) return validTargets;   // nur eigene Ziele: Sache der Karte
+  const nutzen = new Map();
+  const nuetzt = (t) => {
+    if (t.heroIdx == null || (t.type !== 'hero' && t.type !== 'equip')) return false;   // Anhängsel-Platz (`equip-…`) zählt für seinen Helden
+    const k = t.heroIdx;
+    if (!nutzen.has(k)) {
+      let s = 0;
+      try { s = scoreSelfStatusTarget(engine, { type: 'hero', owner: playerIdx, heroIdx: k }, config.appliesStatus); } catch { s = 0; }
+      nutzen.set(k, s > 0);
+    }
+    return nutzen.get(k);
+  };
+  const rest = validTargets.filter(t => !t || t.owner !== playerIdx || nuetzt(t));
+  return rest.length > 0 ? rest : validTargets;
+}
+
 function cpuPickTargets(engine, validTargets, config, promptedPlayerIdx) {
   // Schaden auf eigene Ziele (auch im Rollout für den Gegner-Spieler): die allgemeine Rangfolge (`_cpu-eigenschaden.js`).
   {
     const _es = eigenSchadenWahl(engine, promptedPlayerIdx != null ? promptedPlayerIdx : engine._cpuPlayerIdx, validTargets, config || {});
     if (_es !== undefined) return _es;
   }
+  // Rein negative Status-Prompts: eigene Ziele nur, wenn der Status dort nützt (siehe `negativOhneEigeneZiele`).
+  validTargets = negativOhneEigeneZiele(engine, promptedPlayerIdx != null ? promptedPlayerIdx : engine._cpuPlayerIdx, validTargets, config || {});
   // ── Damage-Gate (Als Registry-Audit) ──
   // Dealt der Prompt Schaden (gleiche Inferenz wie die Engine:
   // explizites dealsDamage:false schaltet ab, sonst baseDamage>0 oder
@@ -8219,6 +8264,13 @@ function cpuPickTargets(engine, validTargets, config, promptedPlayerIdx) {
     // If it's not cancellable, fall through so we still pick SOMETHING.
     const allEnemyImmune = enemyTargets.every(t => isTargetImmune(engine, t, _trueDmg));
     if (allEnemyImmune && config.cancellable !== false) return [];
+    // Nicht abbrechbar (Pflicht-Wirken: Chaos-Diamond, Friedhelm …) und kein Gegner angreifbar: ein SCHÄDLICHER Effekt verpufft an einem
+    // geschützten Gegner, statt über den Rückfall unten (Verbündete bzw. erstes Listenziel der Engine) die eigene Seite zu treffen.
+    if (config.cancellable === false && !config.allowOwnSide && config.side !== 'own' && config.side !== 'my'
+        && (isDamageCard || istNegativerStatusPrompt(config))) {
+      const helden = enemyTargets.filter(t => t.type === 'hero');
+      return [randomOf(helden.length > 0 ? helden : enemyTargets).id];
+    }
   }
 
   // Eine abbrechbare ATTACK ohne jedes gegnerische Ziel (alles geschützt/ausgegraut) wird abgebrochen — der Verbündeten-Zweig unten
@@ -15801,4 +15853,4 @@ function cpuHeroWert(engine, pi, hi) {
 }
 
 module.exports = { cpuHeroWert, CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
-  _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos, aktionsPhasePruefPlatz, runActionPhase, runMainPhase, fireCreatureCasts, pickHeroForActionCard, kreaturPlatzNeutral, beschwoerLevel, platzRegelFiltern, zonenNachPlatzRegel, kreaturAusZonenPrompt } };
+  _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos, aktionsPhasePruefPlatz, runActionPhase, runMainPhase, fireCreatureCasts, pickHeroForActionCard, kreaturPlatzNeutral, beschwoerLevel, platzRegelFiltern, zonenNachPlatzRegel, kreaturAusZonenPrompt, cpuPickTargets, negativOhneEigeneZiele } };
