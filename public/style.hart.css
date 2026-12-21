@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN 06fecb538d36e457 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN fe63506b8c4f2ec6 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -552,11 +552,33 @@ select optgroup {
 /* ═══ GLANZBAND-KEYFRAMES (GlanzBand/LotsenGlanz, app-shared) ═══ */
 /* ★ W86u2 (Pixelart): die Neigung steckt jetzt im Verlaufswinkel des Streifens (harte Kanten, kein gedrehtes Element), das Band blendet
    hart ein/aus (statt Deckkraft 0 → .45 → 0). Gleicher Takt wie vorher (40 % Durchlauf, 60 % Pause). */
+/* ★ Glatter Glanz (Release-Feinschliff): die Fahrt liegt schon als 30-Hz-Stufenfolge vor (`steps(N)` mit N = 40 % der Dauer × 30 Bilder/s) — die
+   Pixel-Pipeline (pixel-anim.js, `istKonform`) laesst sie dadurch UNANGETASTET. Vorher tastete sie die lineare Fahrt auf hoechstens 40 Bilder je
+   Durchlauf (`globalMaxBilder`) ab: bei 4,5 s Takt nur ~7 Positionen/s, beim Logo (7 s) ~5/s — das war das Ruckeln. Die Stufenzahl muss eine feste Zahl
+   sein (`steps(var(..))` erkennt `istKonform` nicht): eine Keyframe-Fassung je Dauer. Aendert jemand eine Dauer, die Fassung mitziehen
+   (N = round(Dauer × 0,4 × 30): 4,5 s → 54, 5,5 s → 66, 6,5 s → 78, 7 s → 84). */
 @keyframes ppGlanzFahrt {
-  0%   { transform: translateX(var(--band-from)); opacity: 0; }
-  3%   { opacity: 1; }
-  37%  { opacity: 1; }
-  40%  { transform: translateX(var(--band-to)); opacity: 0; }
+  0%   { transform: translateX(var(--band-from)); opacity: 1; animation-timing-function: steps(54, end); }
+  40%  { transform: translateX(var(--band-to)); opacity: 1; animation-timing-function: steps(1, end); }
+  41%  { transform: translateX(var(--band-to)); opacity: 0; animation-timing-function: steps(1, end); }
+  100% { transform: translateX(var(--band-to)); opacity: 0; }
+}
+@keyframes ppGlanzFahrt66 {
+  0%   { transform: translateX(var(--band-from)); opacity: 1; animation-timing-function: steps(66, end); }
+  40%  { transform: translateX(var(--band-to)); opacity: 1; animation-timing-function: steps(1, end); }
+  41%  { transform: translateX(var(--band-to)); opacity: 0; animation-timing-function: steps(1, end); }
+  100% { transform: translateX(var(--band-to)); opacity: 0; }
+}
+@keyframes ppGlanzFahrt78 {
+  0%   { transform: translateX(var(--band-from)); opacity: 1; animation-timing-function: steps(78, end); }
+  40%  { transform: translateX(var(--band-to)); opacity: 1; animation-timing-function: steps(1, end); }
+  41%  { transform: translateX(var(--band-to)); opacity: 0; animation-timing-function: steps(1, end); }
+  100% { transform: translateX(var(--band-to)); opacity: 0; }
+}
+@keyframes ppGlanzFahrt84 {
+  0%   { transform: translateX(var(--band-from)); opacity: 1; animation-timing-function: steps(84, end); }
+  40%  { transform: translateX(var(--band-to)); opacity: 1; animation-timing-function: steps(1, end); }
+  41%  { transform: translateX(var(--band-to)); opacity: 0; animation-timing-function: steps(1, end); }
   100% { transform: translateX(var(--band-to)); opacity: 0; }
 }
 
@@ -1803,6 +1825,8 @@ select optgroup {
   animation: ab-shake 10s steps(1, end) infinite;
   will-change: transform;
 }
+/* Ausschnitt einer Figuren-Ebene im Vordergrund (Hand/Kopf ueber dem Anmeldekasten, AnimatedTitleCatsOverlay). */
+.anim-vorn-ausschnitt { position: absolute; inset: 0; }
 /* Front cats overlay — a separate layer ABOVE the auth panel (z-index:2) so
    the cats fly over the login form. pointer-events:none keeps the form
    clickable. Shares the scene's motion knobs so floats/shake match. */
@@ -21581,7 +21605,7 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
    Stellen bleiben dunkel. Nur `transform`/`opacity` animiert.
 
    Stellschrauben am Wirt oder an der Variante:
-     --glanz-breite (34 %)   --glanz-dauer (4.5 s)   --glanz-verzug (.6 s)
+     --glanz-breite (34 %)   --glanz-dauer (4.5 s)   --glanz-fahrt (Keyframe-Name passend zur Dauer)   --glanz-verzug (.6 s)
      --glanz-von / --glanz-bis (Weg in Bandbreiten; bis = 100/Breite + 1)
      --glanz-staerke (.85) */
 .pp-glanz {
@@ -21602,7 +21626,7 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   --band-rot: 22deg;
   --band-o: var(--glanz-staerke, .85);
   opacity: 0;
-  animation: ppGlanzFahrt var(--glanz-dauer, 4.5s) linear infinite;
+  animation: var(--glanz-fahrt, ppGlanzFahrt) var(--glanz-dauer, 4.5s) linear infinite;   /* Stufen stecken in den Keyframes (30 Hz) */
   animation-delay: var(--glanz-verzug, .6s);
   will-change: transform, opacity;
 }
@@ -21639,6 +21663,7 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   --glanz-von: -160%;
   --glanz-bis: 740%;
   --glanz-dauer: 7s;
+  --glanz-fahrt: ppGlanzFahrt84;
   --glanz-verzug: 1.2s;
   --glanz-staerke: .9;
   --glanz-kern: 2px;
@@ -22412,7 +22437,7 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   -webkit-mask: linear-gradient(180deg, transparent 0 88%, #000 88% 100%);
   mask: linear-gradient(180deg, transparent 0 88%, #000 88% 100%);
 }
-.vscpu-glanz { z-index: 2; --glanz-dauer: 6.5s; --glanz-staerke: .5; --glanz-breite: 26%; }
+.vscpu-glanz { z-index: 2; --glanz-dauer: 6.5s; --glanz-fahrt: ppGlanzFahrt78; --glanz-staerke: .5; --glanz-breite: 26%; }
 .vscpu-kachel:disabled .vscpu-glanz { display: none; }
 
 /* Stempel auf dem Bild (links unten): kleines Plakat in der Kachelfarbe. */
@@ -23267,9 +23292,17 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   --glanz-von: -140%;
   --glanz-bis: 560%;
   --glanz-dauer: 5.5s;
+  --glanz-fahrt: ppGlanzFahrt66;
   --glanz-verzug: 1.5s;
   --glanz-staerke: .55;
   border-radius: 0;
+}
+
+/* Gast im Hauptmenue: Hinweis unter den Knoepfen (nichts gespeichert, Anmelden uebernimmt alles). */
+.menu-gast-hinweis {
+  margin-top: 10px; padding: 0 6px;
+  font-size: 11px; line-height: 1.45; text-align: center;
+  color: var(--text2);
 }
 
 /* NEW-Schild am DAILY-Knopf (heute noch nicht gestartet). */

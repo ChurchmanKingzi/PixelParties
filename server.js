@@ -1974,8 +1974,8 @@ async function restoreSessions() {
 // a (non-structure) Starter Deck as their default so they can play immediately,
 // and unlock the starting CPU roster. Shared by email signup (/verify-email)
 // and Google signup (/auth/google) so both paths produce identical accounts.
-async function bootstrapNewAccount(userId, { starterDeckId } = {}) {
-  await db.run('INSERT INTO decks (id, user_id, name) VALUES (?, ?, ?)', [uuidv4(), userId, 'My First Deck']);
+async function bootstrapNewAccount(userId, { starterDeckId, skipFirstDeck = false, skipOpponents = false } = {}) {
+  if (!skipFirstDeck) await db.run('INSERT INTO decks (id, user_id, name) VALUES (?, ?, ?)', [uuidv4(), userId, 'My First Deck']);
   try {
     const starters = loadSampleDecks().filter(s => !s.isStructure);
     if (starters.length > 0) {
@@ -1984,7 +1984,70 @@ async function bootstrapNewAccount(userId, { starterDeckId } = {}) {
       await db.run('UPDATE users SET default_sample_deck_id = ? WHERE id = ?', [pick.id, userId]);
     }
   } catch (err) { console.error('[bootstrap] starter-deck pin failed:', err.message); }
-  try { await seedInitialOpponents(userId); } catch (err) { console.error('[bootstrap] seedInitialOpponents failed:', err.message); }
+  if (!skipOpponents) { try { await seedInitialOpponents(userId); } catch (err) { console.error('[bootstrap] seedInitialOpponents failed:', err.message); } }
+}
+
+// ═══════════════════════════════════════════════════════════════════
+//  GAST → KONTO: der Fortschritt des Gast-Laufs bleibt erhalten
+//  Gaeste spielen wie jedes Konto (Hauptmenue, Decks, Freischaltungen, SC, Shop …); ihr Konto ist nur fluechtig (Abmelden / Neustart /
+//  Aufraeumen loeschen es, siehe purgeGuest). Legt ein Gast ein Konto an (E-Mail-Anmeldung oder Google), zieht ALLES, was er freigeschaltet hat,
+//  in das neue Konto um: die Zeilen der Besitz-Tabellen werden umgeschrieben (user_id), die Konto-Werte (SC, Siege, Gegner-Freischaltung,
+//  Auswahl von Brett/Rueckseite/Titel …) kopiert. Der Gast-Zugang wird danach beendet. Spieler-Name, Avatar, Farbe, Sprache, E-Mail gehoeren dem
+//  neuen Konto und werden NICHT uebernommen.
+//  Neue Tabellen mit `user_id`, die dem Spieler gehoeren, hier UND in GAST_TABELLEN (purgeGuest nutzt dieselbe Liste) eintragen.
+// ═══════════════════════════════════════════════════════════════════
+const GAST_TABELLEN = ['decks', 'hero_stats', 'game_history', 'sc_streaks', 'sc_niederlagen', 'sc_log', 'npc_stats', 'unlocked_opponents', 'user_cardbacks',
+  'user_card_rarities', 'user_emotes', 'user_titles', 'user_wheel_tickets', 'pending_booster', 'display_buys', 'user_shop_items', 'puzzle_completions',
+  'campaign_progress', 'academy_progress'];
+const GAST_SPALTEN = ['wins', 'losses', 'sc', 'board', 'cardback', 'battle_track', 'hero_skins', 'display_heroes', 'dynamic_heroes', 'display_creatures',
+  'gallery_rarity', 'daily_heroes', 'daily_start_ts', 'daily_claimed_big', 'opponents_initialized', 'opponents_regated', 'emote_slots', 'title',
+  'default_sample_deck_id'];
+/** Gast-Konto der Anfrage (Sitzung), oder null. */
+async function gastDerAnfrage(req) {
+  try {
+    const tok = req.cookies?.pp_token || req.headers['x-auth-token'];
+    const sess = tok ? sessions.get(tok) : null;
+    if (!sess) return null;
+    const row = await db.get('SELECT id, default_sample_deck_id FROM users WHERE id = ? AND is_guest = 1', [sess.userId]);
+    return row ? { id: row.id, token: tok } : null;
+  } catch (e) { return null; }
+}
+/**
+ * Alles vom Gast-Konto ins neue Konto.
+ * Gibt Zaehler fuer das Protokoll zurueck. Fehler einer Tabelle brechen die Anmeldung nicht ab (das Konto existiert schon).
+ */
+async function uebernehmeGast(gastId, neuId) {
+  const n = {};
+  for (const t of GAST_TABELLEN) {
+    try {
+      const r = await db.run(`UPDATE OR IGNORE ${t} SET user_id = ? WHERE user_id = ?`, [neuId, gastId]);
+      n[t] = r?.rowsAffected ?? 0;
+    } catch (err) { console.error(`[guest→account] ${t}:`, err.message); }
+  }
+  try {
+    const g = await db.get(`SELECT ${GAST_SPALTEN.join(', ')} FROM users WHERE id = ?`, [gastId]);
+    if (g) {
+      const sets = GAST_SPALTEN.filter(c => g[c] !== undefined && g[c] !== null);
+      if (sets.length) await db.run(`UPDATE users SET ${sets.map(c => c + ' = ?').join(', ')} WHERE id = ?`, [...sets.map(c => g[c]), neuId]);
+    }
+  } catch (err) { console.error('[guest→account] Konto-Werte:', err.message); }
+  // Erstes Deck / Starter-Auswahl nur, wo der Gast nichts mitbringt: eigene Decks bleiben, sein Standard-Deck bleibt Standard.
+  const hatDeck = await db.get('SELECT 1 AS x FROM decks WHERE user_id = ? LIMIT 1', [neuId]);
+  if (!hatDeck) await db.run('INSERT INTO decks (id, user_id, name) VALUES (?, ?, ?)', [uuidv4(), neuId, 'My First Deck']);
+  const u = await db.get('SELECT default_sample_deck_id FROM users WHERE id = ?', [neuId]);
+  const persDefault = await db.get('SELECT 1 AS x FROM decks WHERE user_id = ? AND is_default = 1 LIMIT 1', [neuId]);
+  // (`starterDeckId` der Anfrage ist hier unwichtig: die Deck-Auswahl des Gastes wird schon beim Waehlen am Server gespeichert und ist mit umgezogen.)
+  if (!u?.default_sample_deck_id && !persDefault) {
+    await bootstrapNewAccount(neuId, { skipFirstDeck: true, skipOpponents: true });   // nur die Starter-Auswahl setzen
+  }
+  try { await seedInitialOpponents(neuId); } catch (err) { /* idempotent: Gast hatte sie schon */ }
+  return n;
+}
+/** Gast-Zugang beenden: Rest-Zeilen und Konto loeschen, Sitzung abmelden. */
+async function beendeGast(gast) {
+  try { await purgeGuest(gast.id); } catch (err) { console.error('[guest→account] purgeGuest:', err.message); }
+  sessions.delete(gast.token); sessionCreated.delete(gast.token);
+  try { db.run('DELETE FROM sessions WHERE token = ?', [gast.token]).catch(() => {}); } catch (_) {}
 }
 
 // Verify a Google ID token (the `credential` from Google Identity Services).
@@ -2142,7 +2205,13 @@ app.post('/api/auth/verify-email', async (req, res) => {
   );
   // Give the new account a first deck, a pinned Starter Deck (honouring a
   // specific one if a registering guest passed theirs), and the CPU roster.
-  await bootstrapNewAccount(id, { starterDeckId: req.body.starterDeckId });
+  const gast = await gastDerAnfrage(req);   // laeuft die Anmeldung aus einem Gast-Lauf? Dann zieht dessen Fortschritt mit um.
+  if (gast) {
+    try { const n = await uebernehmeGast(gast.id, id); console.log('[guest→account] uebernommen:', JSON.stringify(n)); }
+    catch (err) { console.error('[guest→account] fehlgeschlagen:', err.message); await bootstrapNewAccount(id, { starterDeckId: req.body.starterDeckId }); }
+  } else {
+    await bootstrapNewAccount(id, { starterDeckId: req.body.starterDeckId });
+  }
   if (pending.lang) await db.run('UPDATE users SET lang = ? WHERE id = ?', [pending.lang, id]);
   await db.run('DELETE FROM pending_signups WHERE id = ?', [pending.id]);
 
@@ -2157,6 +2226,7 @@ app.post('/api/auth/verify-email', async (req, res) => {
       funnel.record(gst && gst.is_guest ? (played ? 'signup_via_guest_played' : 'signup_via_guest_only') : 'signup_direct', { req });
     } catch (e) { console.error('[funnel] signup:', e.message); }
   }
+  if (gast) await beendeGast(gast);
   res.json({ token, user: sanitizeUser(user), isNewAccount: true });
 });
 
@@ -2290,7 +2360,7 @@ app.post('/api/auth/google', async (req, res) => {
   }
 
   let user = await db.get('SELECT * FROM users WHERE google_id = ?', [googleId]);
-  let isNew = false;
+  let isNew = false, gastGoogle = null;
 
   // (2) Auto-link to an existing account sharing this email.
   if (!user) {
@@ -2318,7 +2388,12 @@ app.post('/api/auth/google', async (req, res) => {
       console.error('[auth/google] create failed:', e.message);
       return res.status(500).json({ error: 'Could not create your account. Please try again.' });
     }
-    await bootstrapNewAccount(id, {});
+    gastGoogle = await gastDerAnfrage(req);
+    if (gastGoogle) {
+      try { await uebernehmeGast(gastGoogle.id, id); } catch (err) { console.error('[guest→account] (google) fehlgeschlagen:', err.message); await bootstrapNewAccount(id, {}); }
+    } else {
+      await bootstrapNewAccount(id, {});
+    }
     user = await db.get('SELECT * FROM users WHERE id = ?', [id]);
     isNew = true;
   }
@@ -2332,7 +2407,8 @@ app.post('/api/auth/google', async (req, res) => {
   }
 
   const token = await startSession(res, user);
-  if (isNew) { funnel.record('signup_done', { req }); funnel.record('signup_m_google', { req }); funnel.record('signup_direct', { req }); }
+  if (isNew) { funnel.record('signup_done', { req }); funnel.record('signup_m_google', { req }); funnel.record(gastGoogle ? 'signup_via_guest_played' : 'signup_direct', { req }); }
+  if (gastGoogle) await beendeGast(gastGoogle);
   res.json({ token, user: sanitizeUser(user), isNewAccount: isNew });
 });
 
@@ -2409,7 +2485,7 @@ async function purgeGuest(userId) {
   if (!userId) return;
   const row = await db.get('SELECT is_guest FROM users WHERE id = ?', [userId]);
   if (!row || !row.is_guest) return;
-  for (const t of ['decks', 'unlocked_opponents', 'npc_stats', 'user_shop_items', 'user_card_rarities', 'pending_booster', 'user_wheel_tickets', 'user_emotes', 'user_titles']) {
+  for (const t of GAST_TABELLEN) {
     try { await db.run(`DELETE FROM ${t} WHERE user_id = ?`, [userId]); } catch {}
   }
   await db.run('DELETE FROM users WHERE id = ? AND is_guest = 1', [userId]);

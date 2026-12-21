@@ -8,6 +8,7 @@ const { api, socket, AppContext, Notification, CardMini, loadCardDB,
 const { AuthScreen, MainMenu, ProfileScreen, ShopScreen, RulesScreen, PuzzleCreator, VolumeControl,
   MenuBackgroundParticles } = window;
 const { DeckBuilder } = window;
+const GuestRegisterModalRef = () => window.GuestRegisterModal;   // erst beim Rendern aufloesen (app-screens liefert sie ueber window)
 const { GameBoard } = window;
 const { SkillTestLobby, SkillTestCreateOptions, SkillTestPrepScreen, SkillTestBattlePending } = window;
 let _pendingGameState = null;
@@ -3665,6 +3666,10 @@ function App() {
   // Hauptmenue vor. Die Eltern rendern vor den Kindern, also steht der Name schon da, wenn deren <img> ihre Quelle setzen.
   window.__ppScreen = screen;
   const [loading, setLoading] = useState(true);
+  // Gast → Konto: EIN Anmeldefenster fuer alle Stellen (Hauptmenue, VS CPU, Ergebnisbildschirm) — `window.ppOpenGuestRegister()`.
+  const [gastRegOffen, setGastRegOffen] = useState(false);
+  useEffect(() => { window.ppOpenGuestRegister = () => setGastRegOffen(true); return () => { window.ppOpenGuestRegister = null; }; }, []);
+  useEffect(() => { if (!user || !user.isGuest) setGastRegOffen(false); }, [user]);
   const [notif, setNotif] = useState(null);
   // bgmMode: ein Schluessel von _bgmTracks ('menu', 'battle', 'shop',
   // 'deckEditor', ...) oder 'battle:<slug>' / 'campaign:<slug>'. setInBattle is
@@ -3853,7 +3858,8 @@ function App() {
         showTextBox({
           speaker: '/MoniaBot.png',
           speakerName: 'Monia Bot',
-          text: 'Heya! Welcome to Pixel Parties, beep-boop!\nI am your friendly neighborhood Monia Bot, the coolest bot there is, here to guide you through the game.\nIf you want my help to learn the ropes, follow me to the tutorial under How to Play!',
+          text: 'Heya! Welcome to Pixel Parties, beep-boop!\nI am your friendly neighborhood Monia Bot, the coolest bot there is, here to guide you through the game.\nIf you want my help to learn the ropes, follow me to the tutorial under How to Play!'
+            + (user.isGuest ? '\nYou are playing as a guest right now: everything works, but nothing is saved. Hit SIGN UP in the menu any time and everything you unlock as a guest stays in your new account!' : ''),
         });
       }, 400);
     }
@@ -3877,6 +3883,7 @@ function App() {
       <MusicManager bgmMode={user ? bgmMode : 'login'} />
       <TextBox />
       <OpponentUnlockPopup />
+      {gastRegOffen && user && user.isGuest && (() => { const M = GuestRegisterModalRef(); return M ? <M onClose={() => setGastRegOffen(false)} /> : null; })()}
       {/* Who's Online / private Chats / Herausforderungen (app-social.jsx) */}
       <SocialHost user={user} bgmMode={bgmMode} screen={screen} onOpenPlay={() => setScreen('play')} />
       {/* v1289: Spielerprofil-Popup (Top-Spieler-Listen), app-player-profile.jsx */}
@@ -3894,7 +3901,6 @@ function App() {
       <MenuBackgroundParticles />
       <GameErrorBoundary>
         {!user ? <AuthScreen /> :
-          user.isGuest ? <SingleplayerScreen /> :
           screen === 'menu' ? <MainMenu /> :
           screen === 'play' ? <PlayScreen /> :
           screen === 'singleplayer' ? <SingleplayerScreen /> :
