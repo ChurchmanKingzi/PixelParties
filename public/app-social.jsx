@@ -131,7 +131,7 @@ function SocialHost({ user, bgmMode, screen, onOpenPlay }) {
   const canShowInvite = screen === 'menu' && !inDuelRef.current;
   const canShowRef = useRef(false);
   canShowRef.current = canShowInvite;
-  const active = !!user && !user.isGuest;
+  const active = !!user;   // auch Gaeste: sie stehen in der Online-Liste und koennen schreiben
   const meId = user ? user.id : null;
 
   useEffect(() => {

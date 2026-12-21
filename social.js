@@ -232,9 +232,9 @@ function createSocial({ db, io, uuidv4, isInGame, startChallengeGame, roomInvite
     const prev = socketUser.get(socket.id);
     if (prev && prev !== session.userId) detach(socket.id);
     let row;
-    try { row = await db.get('SELECT username, color, is_guest FROM users WHERE id = ?', [session.userId]); }
+    try { row = await db.get('SELECT username, color FROM users WHERE id = ?', [session.userId]); }
     catch { return; }
-    if (!row || row.is_guest) return; // Gäste sind weder in der Liste noch im Chat
+    if (!row) return;   // Gäste sind wie alle anderen in Liste und Chat (ihr Konto ist nur flüchtig, siehe dropUser)
     let u = presence.get(session.userId);
     if (!u) {
       u = { id: session.userId, username: row.username, color: row.color, online: false, afk: false, sockets: new Map(), offlineTimer: null };
@@ -267,6 +267,18 @@ function createSocial({ db, io, uuidv4, isInGame, startChallengeGame, roomInvite
         scheduleBroadcast();
       }, OFFLINE_GRACE_MS);
     }
+  }
+
+  /** Ein Gast-Konto wird gelöscht (Abmelden, Umzug in ein echtes Konto): sofort aus der Liste nehmen, Herausforderungen verfallen lassen. */
+  function dropUser(userId) {
+    const u = presence.get(userId);
+    if (!u) return;
+    for (const sid of [...u.sockets.keys()]) socketUser.delete(sid);
+    u.sockets.clear();
+    if (u.offlineTimer) { clearTimeout(u.offlineTimer); u.offlineTimer = null; }
+    try { expireChallengesFor(userId); } catch { /* Anzeige-Hilfe */ }
+    presence.delete(userId);
+    scheduleBroadcast();
   }
 
   function bestSocketOf(userId) {
@@ -325,8 +337,8 @@ function createSocial({ db, io, uuidv4, isInGame, startChallengeGame, roomInvite
     });
 
     async function loadPeer(peerId) {
-      const row = await db.get('SELECT id, username, is_guest FROM users WHERE id = ?', [peerId]);
-      return row && !row.is_guest ? row : null;
+      const row = await db.get('SELECT id, username FROM users WHERE id = ?', [peerId]);
+      return row || null;
     }
 
     socket.on('dm_send', async (data, ack) => {
@@ -519,7 +531,7 @@ function createSocial({ db, io, uuidv4, isInGame, startChallengeGame, roomInvite
   function consumeRoomInvite(userId, roomId) { invites.delete(userId + ':' + roomId); }
 
   return {
-    init, onConnection, onAuth, refreshIdentity, bestSocketOf, statusOf: (id) => statusOf(presence.get(id)),
+    init, onConnection, onAuth, refreshIdentity, dropUser, bestSocketOf, statusOf: (id) => statusOf(presence.get(id)),
     hasRoomInvite, consumeRoomInvite, _sweep: sweep,
   };
 }
