@@ -16,6 +16,8 @@ contextBridge.exposeInMainWorld('pixelPartiesDesktop', {
   // The web client posts that id_token to /api/auth/google just like the
   // browser's GIS credential.
   googleSignIn: () => ipcRenderer.invoke('pixel-parties:google-signin'),
+  // Beendet den Client (Ende-Knopf im Titelbildschirm).
+  quit: () => ipcRenderer.send('pixel-parties:quit'),
 });
 
 // Startseite (launcher.html, file://): eigene, schmale Brücke. Auf der Spielseite

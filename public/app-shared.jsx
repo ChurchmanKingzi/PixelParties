@@ -8070,10 +8070,44 @@ window.PixelIcon = PixelIcon;
 //  Maske kommen ueber `klasse` (`pp-glanz--logo` maskiert auf die
 //  Buchstaben des Schriftzugs).
 // ═══════════════════════════════════════════════════════════════════
+// ★ Glatter Glanz (Release-Feinschliff): Die Fahrt des Bandes ist in style.css schon eine 30-Hz-Stufenfolge (`ppGlanzFahrt*`, steps(N), N = 40 % der Dauer x 30).
+// Damit die Pixel-Pipeline (pixel-anim.js `istKonform`) sie UNANGETASTET laesst, muessen Start und Ziel Pixelwerte sein (Prozent kann sie nicht lesen und
+// backte die Fahrt dann auf nur ~7 Positionen/s ab = das Ruckeln). Hier wird der Weg einmal in Pixel umgerechnet — mit ganzzahliger Schrittweite je Bild
+// (jede Stufe springt um ganze Pixel) — und als `--band-from`/`--band-to` am Band gesetzt. Aendert sich die Groesse des Wirts, startet die Fahrt neu.
 function GlanzBand({ klasse }) {
+  const bandRef = useRef(null);
+  useLayoutEffect(() => {
+    const band = bandRef.current, host = band && band.parentElement;
+    if (!band || !host) return undefined;
+    let von = null, bis = null, letzteBreite = 0, erste = true;
+    const messen = () => {
+      const bw = band.offsetWidth;                                   // Bandbreite in Layout-px (vom Zoom der Oberflaeche unabhaengig, wie translate)
+      if (!bw) return;
+      const cs = getComputedStyle(band);
+      if (von === null) {                                            // Prozentwerte aus dem Stylesheet (--band-from/-to), nur einmal lesen
+        von = parseFloat(cs.getPropertyValue('--band-from'));
+        bis = parseFloat(cs.getPropertyValue('--band-to'));
+        if (!Number.isFinite(von) || !Number.isFinite(bis)) { von = null; return; }
+      }
+      const d = cs.animationDuration, dauer = parseFloat(d) * (/ms\s*$/.test(d) ? 0.001 : 1);
+      const n = Math.max(1, Math.round(dauer * 0.4 * 30));           // Stufen der Fahrt (muss zu den Keyframes in style.css passen)
+      const schritt = Math.max(1, Math.round((bis - von) / 100 * bw / n));
+      const a = Math.round(von / 100 * bw);
+      band.style.setProperty('--band-from', a + 'px');
+      band.style.setProperty('--band-to', (a + schritt * n) + 'px');
+      if (!erste && Math.abs(bw - letzteBreite) >= 1) {              // Groesse hat sich geaendert: Animation neu anlegen (die alte ist schon gebacken)
+        band.style.animation = 'none'; void band.offsetWidth; band.style.animation = '';
+      }
+      letzteBreite = bw; erste = false;
+    };
+    messen();
+    let ro = null;
+    try { ro = new ResizeObserver(() => messen()); ro.observe(host); } catch (e) { /* ohne ResizeObserver bleibt der erste Wert */ }
+    return () => { if (ro) ro.disconnect(); };
+  }, []);
   return (
     <span className={'pp-glanz' + (klasse ? ' ' + klasse : '')} aria-hidden="true">
-      <span className="pp-glanz-band" />
+      <span className="pp-glanz-band" ref={bandRef} />
     </span>
   );
 }

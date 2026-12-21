@@ -397,6 +397,16 @@ function AnimatedTitleCatsOverlay() {
   return (
     <div className="anim-cats-front" aria-hidden="true">
       <div className="anim-shake">
+        {/* ★ Ebenen-Feinschliff (Titelbild): die ausgestreckte Hand des Engelsmaedchens (links oben) und der blauhaarige Kopf samt Hammerstiel (rechts oben)
+            ragen UEBER den Anmeldekasten. Dafuer liegt eine zweite Kopie derselben Ebene (gleiche Uhr, gleiche Schwebe → deckungsgleich) in diesem Vordergrund,
+            nur im Ausschnitt (Rechteck in Buehnenprozent von 1920x1080; Ausschnitt-Raender schneiden nur Durchsichtiges oder das, was die Hintergrundkopie genauso zeigt).
+            Hand: x 560–780, y 30–132 (Hand + Federn; unter y≈135 liegt die Sprach-Flagge des Kastens, die frei bleiben soll). Kopf: x 1140–1470, y 0–280, ab x 1345 nur bis y 280, links bis y 335 (Kopf, Haar, Hammer samt Stiel; der Stiel verlaesst den Kasten bei y≈250, der Laserstrahl bleibt ueber dem Koerper). */}
+        <div className="anim-vorn-ausschnitt" style={{ clipPath: 'inset(2.7778% 59.375% 87.7778% 29.1667%)' }}>
+          <PpFx45Szene ebenen={['angel']} dir={ANIM_LAYERS_DIR} rahmen={ANIM_SPRITE_RAHMEN} />
+        </div>
+        <div className="anim-vorn-ausschnitt" style={{ clipPath: 'polygon(59.375% 0%, 76.5625% 0%, 76.5625% 25.9259%, 70.0521% 25.9259%, 70.0521% 31.0185%, 59.375% 31.0185%)' }}>
+          <PpFx45Szene ebenen={['hammer']} dir={ANIM_LAYERS_DIR} rahmen={ANIM_SPRITE_RAHMEN} />
+        </div>
         <PpFx45Szene ebenen={['cat_top', 'cat_mid', 'cat_bottom']} dir={ANIM_LAYERS_DIR} rahmen={ANIM_SPRITE_RAHMEN} />
       </div>
     </div>
@@ -709,10 +719,11 @@ function AuthScreen() {
     setIdentifier(pendingEmail); setPassword(''); setMode('login'); setInfo('Password updated — you can log in now.');
   });
 
-  // Start a throwaway guest session — straight into starter-decks-vs-CPU.
+  // Gast-Sitzung: ein normales (fluechtiges) Konto — landet im Hauptmenue wie jedes andere. `isNew` loest Monia Bots Begruessung aus
+  // (mit Hinweis auf das Tutorial und darauf, dass der Fortschritt beim Anmelden uebernommen wird).
   const submitGuest = () => run(async () => {
     const data = await api('/auth/guest', { method: 'POST' });
-    finishAuth(data, false);
+    finishAuth(data, true);
   });
 
   // Exchange a Google ID token for a session (sign-in or sign-up).
@@ -859,9 +870,9 @@ function AuthScreen() {
         <div className="auth-gast">
           <button className="btn btn-big pp-lotse auth-gast-btn" onClick={submitGuest} disabled={loading}>
             <LotsenGlanz />
-            <span className="auth-gast-titel">▶ TRY AS GUEST · vs CPU</span>
+            <span className="auth-gast-titel">▶ PLAY AS GUEST</span>
           </button>
-          <div className="auth-fine auth-gast-hinweis">No account needed — you play with a starter deck.</div>
+          <div className="auth-fine auth-gast-hinweis">No account needed — sign up later and keep everything you unlock.</div>
         </div>
         <div className="auth-or auth-or--konto">or</div>
         {/* Reiterbalken VOR dem Formular ueber die volle Kastenbreite
@@ -1032,6 +1043,13 @@ function AuthScreen() {
           <VolumeControl />
         </div>
         <DiscordButton block />
+        {/* Desktop-Client (Electron): Ende-Knopf, beendet das Programm. Im Browser gibt es ihn nicht (Tab schliessen genuegt). */}
+        {window.pixelPartiesDesktop && typeof window.pixelPartiesDesktop.quit === 'function' && (
+          <button className="btn menu-logout-btn auth-quit-btn" style={{ padding: '7px 22px', fontSize: 13 }}
+            onClick={() => window.pixelPartiesDesktop.quit()} title="Close Pixel Parties">
+            EXIT GAME
+          </button>
+        )}
       </div>
       {/* Shake wrapper: jolts the panel in sync with the backdrop's ab-shake
           (same 10s clock). Kept separate from the panel so its .animate-in
@@ -1862,6 +1880,8 @@ function MainMenu() {
     window.AUTH_TOKEN = null;
     setUser(null);
   };
+  // Gast: Name/Avatar fuehren zur Anmeldung (ein Gast hat kein richtiges Profil), sonst ins Profil.
+  const profilOeffnen = () => { if (user.isGuest && window.ppOpenGuestRegister) window.ppOpenGuestRegister(); else setScreen('profile'); };
 
   // ── ESCAPE IM HAUPTMENUE FRAGT NACH DEM AUSLOGGEN (Als Vorgabe 17.8.) ─
   // „Im Hauptmenue Escape zu druecken, sollte das ‚Really log out?'-
@@ -2165,9 +2185,9 @@ function MainMenu() {
           centered in the gutter between the screen edge and the Top Players
           panel (equal gaps on both sides). Clicking either opens the profile. */}
       <div className="menu-profile-gutter" style={panelTop != null ? { top: panelTop } : undefined}>
-        <span className="orbit-font menu-player-name" role="button" tabIndex={0} onClick={() => setScreen('profile')} title="View Profile"
+        <span className="orbit-font menu-player-name" role="button" tabIndex={0} onClick={profilOeffnen} title={user.isGuest ? 'Sign up to keep your progress' : 'View Profile'}
           style={{ color: user.color || 'var(--accent)' }}>{user.username}</span>
-        <div className="menu-profile-avatar" role="button" tabIndex={0} onClick={() => setScreen('profile')} title="View Profile"
+        <div className="menu-profile-avatar" role="button" tabIndex={0} onClick={profilOeffnen} title={user.isGuest ? 'Sign up to keep your progress' : 'View Profile'}
           style={{
             color: user.color || 'var(--accent)',
             borderColor: user.color || 'var(--accent)',
@@ -2200,7 +2220,7 @@ function MainMenu() {
                  Aussehen (Pixelfenster, Knoepfe im Kartenstil) in
                  style.css unter `.menu-logout-frage`. */
               <div className="menu-logout-frage" role="dialog" aria-label="Log out">
-                <div className="menu-logout-frage-text">Really log out?</div>
+                <div className="menu-logout-frage-text">{user.isGuest ? 'Log out? Guest progress will be lost!' : 'Really log out?'}</div>
                 <div className="menu-logout-frage-knoepfe">
                   <button className="btn menu-logout-ja" onClick={logout}>YES</button>
                   <button className="btn menu-logout-nein" onClick={() => setLogoutConfirm(false)}>NO</button>
@@ -2244,14 +2264,27 @@ function MainMenu() {
           <button className="btn btn-big menu-nav-btn" onClick={() => setScreen('shop')}>
             <span className="menu-nav-label">SHOP</span>
             <PixelIcon name="pfeil" className="menu-nav-pfeil" /></button>
-          <button className="btn btn-big menu-nav-btn" onClick={() => setScreen('profile')}>
-            <span className="menu-nav-label">PROFILE</span>
-            <PixelIcon name="pfeil" className="menu-nav-pfeil" /></button>
+          {user.isGuest ? (
+            /* Gast: kein richtiges Profil — stattdessen SIGN UP (mit Lotsen-Schein und Glanz). Der Fortschritt des Gast-Laufs zieht ins neue Konto um. */
+            <button className="btn btn-big menu-nav-btn pp-lotse" onClick={() => window.ppOpenGuestRegister && window.ppOpenGuestRegister()}
+              title="Create an account — everything you unlocked as a guest is kept">
+              <span className="menu-nav-label">SIGN UP</span>
+              <PixelIcon name="pfeil" className="menu-nav-pfeil" />
+              <LotsenGlanz />
+            </button>
+          ) : (
+            <button className="btn btn-big menu-nav-btn" onClick={() => setScreen('profile')}>
+              <span className="menu-nav-label">PROFILE</span>
+              <PixelIcon name="pfeil" className="menu-nav-pfeil" /></button>
+          )}
           {/* How to Play replaces the old Tutorial + Rules buttons; it opens
               the tutorial browser, which now always offers View Rules. */}
           <button className="btn btn-big menu-nav-btn" onClick={() => setTutorialBrowserOpen(true)}>
             <span className="menu-nav-label">HOW TO PLAY</span>
             <PixelIcon name="pfeil" className="menu-nav-pfeil" /></button>
+          {user.isGuest && (
+            <div className="menu-gast-hinweis">Playing as a guest: nothing is saved until you sign up. Everything you unlock now comes with you.</div>
+          )}
         </div>
       </div>
 
@@ -6069,6 +6102,12 @@ function HeroArtCrop({ heroName, width = 160, skinName = null }) {
 // carries the guest's currently-selected deck so the new account keeps it.
 function GuestRegisterModal({ onClose, starterDeckId }) {
   const { setUser } = useContext(AppContext);
+  // Escape schliesst nur das Fenster (Capture-Phase + stopImmediatePropagation: das Hauptmenue oeffnet sonst gleichzeitig die Abmeldefrage).
+  useEffect(() => {
+    const h = (e) => { if (e.key === 'Escape') { e.stopImmediatePropagation(); onClose(); } };
+    window.addEventListener('keydown', h, true);
+    return () => window.removeEventListener('keydown', h, true);
+  }, [onClose]);
   const [step, setStep] = useState('form'); // 'form' | 'verify'
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
@@ -6102,11 +6141,11 @@ function GuestRegisterModal({ onClose, starterDeckId }) {
   });
 
   return (
-    <div onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000 }}>
+    <div data-pp-gastreg="an" onClick={onClose} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 12000 }}>
       <div onClick={e => e.stopPropagation()} style={{ background: '#12101f', border: '1px solid var(--accent)', borderRadius: 10, padding: '24px 26px', width: 340, maxWidth: '90vw', boxShadow: '0 0 30px rgba(0,0,0,.6)', position: 'relative' }}>
         <button onClick={onClose} title="Close" style={{ position: 'absolute', top: 8, right: 10, background: 'none', border: 'none', color: 'var(--text2)', fontSize: 20, cursor: 'pointer', lineHeight: 1 }}>×</button>
         <h2 className="pixel-font" style={{ fontSize: 15, color: 'var(--accent)', marginBottom: 4, textShadow: '0 0 16px var(--accent)' }}>CREATE ACCOUNT</h2>
-        <div className="orbit-font" style={{ fontSize: 11, color: 'var(--text2)', marginBottom: 16, letterSpacing: 1 }}>Keep your deck &amp; unlock everything</div>
+        <div className="orbit-font" style={{ fontSize: 11, color: 'var(--text)', marginBottom: 16, letterSpacing: 1, lineHeight: 1.5 }}>Everything you unlocked as a guest — opponents, decks, SC, rewards — <b style={{ color: 'var(--accent)' }}>stays in your new account</b>.</div>
         {step === 'form' ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <input data-pp-tastatur="an" className="input" placeholder="Username" value={username} autoComplete="username" maxLength={10} onChange={e => setUsername(e.target.value)} onKeyDown={e => e.key === 'Enter' && submitSignup()} />
@@ -6122,7 +6161,7 @@ function GuestRegisterModal({ onClose, starterDeckId }) {
             <input data-pp-tastatur="an" className="input auth-code" inputMode="numeric" autoComplete="one-time-code" placeholder="6-digit code" maxLength={6} value={code} autoFocus onChange={e => setCode(e.target.value.replace(/\D/g, ''))} onKeyDown={e => e.key === 'Enter' && submitVerify()} />
             {error && <div className="auth-msg auth-err">{error}</div>}
             {info && <div className="auth-msg auth-ok">{info}</div>}
-            <button className="btn btn-big" onClick={submitVerify} disabled={loading}>{loading ? '...' : 'VERIFY & PLAY'}</button>
+            <button className="btn btn-big" onClick={submitVerify} disabled={loading}>{loading ? '...' : 'VERIFY & KEEP PLAYING'}</button>
             <div className="auth-link" onClick={() => { setStep('form'); setError(''); }}>← Back</div>
           </div>
         )}
@@ -6164,7 +6203,6 @@ function SingleplayerScreen() {
   const [cpuBattleState, setCpuBattleState] = useState(null);
   const [starting, setStarting] = useState(false);
   const [search, setSearch] = useState('');
-  const [showRegister, setShowRegister] = useState(false); // guest registration modal
   const [tutorialBrowserOpen, setTutorialBrowserOpen] = useState(false); // Tutorial Raccoon
   // Kachelbreite: so viele Spalten wie passen, die Kacheln wachsen bis 300 px,
   // damit der Rahmen auch bei wenigen Gegnern gefuellt wirkt. Gemessen wird in
@@ -6319,32 +6357,22 @@ function SingleplayerScreen() {
     return () => { if (setBgmMode) setBgmMode('menu'); };
   }, [cpuBattleState, tutorialAttemptState, antoniaHere2, setBgmMode]);
 
-  // Esc → back to menu (battle's own Esc handling takes priority). Guests have
-  // no menu, so Esc ends their session and returns to the login screen — same
-  // as the Back button.
+  // Esc → back to menu (battle's own Esc handling takes priority). Gaeste haben das normale Hauptmenue.
   useEffect(() => {
     const h = (e) => {
       // The active board (CPU duel or tutorial mission) and the in-place Rules
       // overlay handle their own Escape, so don't also leave the screen here.
-      if (e.key === 'Escape' && !cpuBattleState && !tutorialAttemptState && !showRules) {
+      if (e.key === 'Escape' && !cpuBattleState && !tutorialAttemptState && !showRules && !document.querySelector('[data-pp-gastreg]')) {   // Anmeldefenster offen: es schliesst sich selbst
         // The tutorial browser and guest-register modals trap Esc to close
         // themselves before it falls through to "leave the screen".
         if (tutorialBrowserOpen) { e.stopImmediatePropagation(); setTutorialBrowserOpen(false); return; }
         e.stopImmediatePropagation();
-        if (showRegister) { setShowRegister(false); return; }
-        if (user?.isGuest) {
-          api('/auth/logout', { method: 'POST' }).catch(() => {}).finally(() => {
-            window.AUTH_TOKEN = null;
-            setUser(null);
-          });
-        } else {
-          setScreen('menu');
-        }
+        setScreen('menu');
       }
     };
     window.addEventListener('keydown', h, true);
     return () => window.removeEventListener('keydown', h, true);
-  }, [cpuBattleState, tutorialAttemptState, showRules, tutorialBrowserOpen, setScreen, setUser, user, showRegister]);
+  }, [cpuBattleState, tutorialAttemptState, showRules, tutorialBrowserOpen, setScreen, setUser, user]);
 
   const startBattle = useCallback((opponentId) => {
     if (starting) return;
@@ -6474,21 +6502,11 @@ function SingleplayerScreen() {
         (op.middleHero || '').toLowerCase().includes(q)
         || (op.name || '').toLowerCase().includes(q));
 
-  // Guests have no main menu — Back ends their throwaway session and returns
-  // to the login screen. Everyone else goes back to the menu.
-  const onBack = async () => {
-    if (user?.isGuest) {
-      try { await api('/auth/logout', { method: 'POST' }); } catch {}
-      window.AUTH_TOKEN = null;
-      setUser(null);
-      return;
-    }
-    setScreen('menu');
-  };
+  // Zurueck ins Hauptmenue — fuer Gaeste genauso wie fuer alle anderen Konten.
+  const onBack = () => { setScreen('menu'); };
 
   return (
     <div className="screen-full" style={{ background: 'linear-gradient(180deg, #08060c 0%, #12101f 40%, #08060c 100%)', overflow: 'hidden' }}>
-      {showRegister && <GuestRegisterModal starterDeckId={selectedDeck} onClose={() => setShowRegister(false)} />}
       {tutorialBrowserOpen && (
         <TutorialBrowserModal
           tutorialList={tutorialList}
@@ -6510,7 +6528,7 @@ function SingleplayerScreen() {
         {user?.isGuest && (
           // v1265 (Al 22.9.): so hoch wie BACK — die Inline-Verkleinerung
           // (5/16 px) ist raus, beide nehmen das `.btn`-Grundmass (v1260).
-          <button className="btn" onClick={() => setShowRegister(true)}>★ REGISTER NOW!</button>
+          <button className="btn" onClick={() => window.ppOpenGuestRegister && window.ppOpenGuestRegister()}>★ SIGN UP</button>
         )}
         <h2 className="orbit-font titel-links" style={{ fontSize: 22, fontWeight: 800, color: 'var(--player-color)' }}>CHOOSE OPPONENT!</h2>
         <div className="top-bar-abstand" style={{ flex: 1 }} />
@@ -6572,14 +6590,7 @@ function SingleplayerScreen() {
           </div>
         )}
         {(() => {
-          // The Tutorial Raccoon is the first "opponent" for guests only:
-          // clicking her opens the How-to-Play tutorial browser instead of
-          // starting a duel. She borrows Smug Mastermind Antonia's hero art
-          // (cropped like the real tiles) and is themed pink to set her apart
-          // from actual foes. Registered players don't see her.
-          const showRaccoon = !!user?.isGuest && (!q || 'tutorial raccoon how to play smug mastermind antonia'.includes(q));
           const oppTiles = (opponents && visibleOpponents) ? visibleOpponents : [];
-          const racColor = '#fb1ea9';
           const bildB = kachel.breite - 32;   // Bildbreite = Kachel minus Rand und Innenabstand
           return (
           <div className="vscpu-mitte">
@@ -6598,29 +6609,11 @@ function SingleplayerScreen() {
             justifyContent: 'center',
             gap: 20,
           }}>
-            {showRaccoon && (
-              // ★ v1264 (Al 22.9.): im Gastmodus genauso hervorgehoben wie der
-              // Gast-Knopf im Login — Schein + Foil-Glanz, damit der neue Spieler
-              // vom ersten Klick an derselben Spur folgt. Die Kachel ist ohnehin
-              // nur fuer Gaeste sichtbar. Seit der Gegnerwahl-Ueberarbeitung im
-              // selben Rahmen wie die Gegner (Pink statt Rot).
-              <VsCpuKachel key="__tutorial_raccoon" farbe={racColor}
-                klasse="pp-lotse vscpu-raccoon vscpu-kachel--lotse"
-                disabled={starting}
-                onClick={() => setTutorialBrowserOpen(true)}
-                zusatz={<LotsenGlanz />}
-                stempel="GUIDE"
-                bild={() => <HeroArtCrop heroName="Smug Mastermind Antonia" width={bildB} />}
-                name="Tutorial Raccoon"
-                fuss={<span className="vscpu-chip vscpu-chip--breit">★ Learn to Play</span>}
-              />
-            )}
             {/* ★ v1370 (Als Wunsch): ZUFALLS-GEGNER als erste Kachel (oben
                 links). Zieht aus ALLEN freigeschalteten Gegnern — die Galerie
                 liefert nur freigeschaltete, und die Suche filtert hier bewusst
-                nicht mit. Nicht im Gastmodus (dort steht der Tutorial Raccoon
-                an erster Stelle). */}
-            {!user?.isGuest && Array.isArray(opponents) && opponents.length > 0 && (() => {
+                nicht mit. Gaeste wie alle anderen. */}
+            {Array.isArray(opponents) && opponents.length > 0 && (() => {
               const aktiv = hasAnyLegal && !starting;
               return (
                 <VsCpuKachel key="__random_opponent" farbe="#f8ca21" zufall
@@ -6697,6 +6690,7 @@ window.ProfileScreen = ProfileScreen;
 window.PurchaseCelebration = PurchaseCelebration;
 window.ShopScreen = ShopScreen;
 window.SingleplayerScreen = SingleplayerScreen;
+window.GuestRegisterModal = GuestRegisterModal;
 window.HeroArtCrop = HeroArtCrop;
 window.RulesScreen = RulesScreen;
 // v809: Die Bundles reichen ihre Bausteine AUSDRUECKLICH ueber `window`

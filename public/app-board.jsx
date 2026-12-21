@@ -58635,26 +58635,20 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     return () => window.removeEventListener('keydown', handleEsc, true);
   }, [gameState.effectPrompt]);
 
-  // Guest → real account: end the guest session and reopen the auth screen on
-  // the sign-up tab (window._pendingAuthMode is read by AuthScreen on mount).
-  const registerNow = async () => {
-    try { socket.emit('leave_game', { roomId: gameState.roomId }); } catch {}
-    window._pendingAuthMode = 'signup';
-    try { await api('/auth/logout', { method: 'POST' }); } catch {}
-    window.AUTH_TOKEN = null;
-    setUser(null);
-  };
+  // Gast → Konto: das Anmeldefenster oeffnet sich an Ort und Stelle (App-Wurzel, app-main.jsx); das Gast-Konto bleibt bis zur Bestaetigung bestehen,
+  // sein Fortschritt zieht beim Anlegen des Kontos mit um (Server: uebernehmeGast).
+  const registerNow = () => { if (window.ppOpenGuestRegister) window.ppOpenGuestRegister(); };
 
   // ── SC earned display helper ──
   const renderSCEarned = () => {
-    // Guests don't earn/spend SC — the SC panel is replaced by a register CTA.
+    // Gaeste verdienen SC wie alle (der Server zaehlt sie normal); hier steht nur der Hinweis, dass der Fortschritt beim Anmelden bleibt.
     if (user?.isGuest) {
       return (
         <div style={{ marginTop: 20, marginBottom: 20, textAlign: 'center', maxWidth: 440, marginLeft: 'auto', marginRight: 'auto' }}>
           <div style={{ fontSize: 15, color: 'var(--text)', lineHeight: 1.55, marginBottom: 16 }}>
-            Enjoying the game? Register now to make your own decks, be able to unlock new enemies, play online against others, and much more!
+            Playing as a guest: nothing is saved yet. Sign up and everything you've unlocked — opponents, decks, SC — stays in your new account!
           </div>
-          <button className="btn btn-big" onClick={registerNow}>★ REGISTER NOW!</button>
+          <button className="btn btn-big" onClick={registerNow}>★ SIGN UP</button>
         </div>
       );
     }
@@ -66413,8 +66407,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           won={!!iWon} spectator={!!isSpectator}
           title={isSpectator ? 'ROUND OVER' : (iWon ? 'ROUND WIN!' : 'ROUND LOST!')}
           subtitle={`${isSpectator ? `${result.winnerName || gameState.players?.[result.winnerIdx]?.username || '?'} wins the round  |  ` : ''}Score ${(result.setScore || [0, 0])[0]} - ${(result.setScore || [0, 0])[1]}  |  Next round starting soon`}
-          rewards={(!isSpectator && scEarned && !user?.isGuest) ? (scEarned.rewards || []) : []}
-          total={(!isSpectator && scEarned && !user?.isGuest) ? (scEarned.total || 0) : 0}
+          rewards={(!isSpectator && scEarned) ? (scEarned.rewards || []) : []}
+          total={(!isSpectator && scEarned) ? (scEarned.total || 0) : 0}
           eloChanges={null} myName={user?.username}
           oppName={(gameState.isCpuBattle && opp?.username === 'CPU') ? heroDisplayName(opp.heroes?.[1]?.name || opp.heroes?.find(h => h?.name)?.name || opp.username) : opp?.username}
           extra={user?.isGuest ? renderSCEarned() : null}
@@ -66501,8 +66495,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           won={!!iWon} spectator={!!isSpectator}
           title={isSpectator ? `${result.winnerName || gameState.players?.[result.winnerIdx]?.username || '?'} WINS!` : (iWon ? (result.reason === 'goal_survived' ? 'SURVIVED!' : satz ? 'SET VICTORY!' : 'VICTORY') : result.reason === 'goal_missed' ? "TIME'S UP" : (stRes ? stPlaceTitle(stRes.placements?.[myIdx]) : (satz ? 'SET LOST!' : 'DEFEAT')))}
           subtitle={stRes ? `${stRes.rounds} round${stRes.rounds === 1 ? '' : 's'} played` : (satz ? `Best of ${result.format}  |  Score ${(result.setScore || [0, 0])[0]} - ${(result.setScore || [0, 0])[1]}` : grundText)}
-          rewards={stRes ? ((isSpectator || user?.isGuest) ? [] : stRewards(stRes, myIdx)) : ((!isSpectator && scEarned && !user?.isGuest) ? (scEarned.rewards || []) : [])}
-          total={stRes ? ((isSpectator || user?.isGuest) ? 0 : (stRes.sc?.[myIdx] || 0)) : ((!isSpectator && scEarned && !user?.isGuest) ? (scEarned.total || 0) : 0)}
+          rewards={stRes ? (isSpectator ? [] : stRewards(stRes, myIdx)) : ((!isSpectator && scEarned) ? (scEarned.rewards || []) : [])}
+          total={stRes ? (isSpectator ? 0 : (stRes.sc?.[myIdx] || 0)) : ((!isSpectator && scEarned) ? (scEarned.total || 0) : 0)}
           eloChanges={result.eloChanges || null}
           myName={user?.username}
           // v1471: derselbe Anzeigename wie in der Handleiste des Gegners
