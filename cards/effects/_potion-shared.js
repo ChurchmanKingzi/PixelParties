@@ -27,7 +27,13 @@ const { loadCardEffect } = require('./_loader');
 /** Kann die gewaehlte Potion ueberhaupt aufloesen — und wenn ja, wie? */
 async function loesePotionAus(engine, pi, potionName, opts = {}) {
   const r = await loesePotionAusKern(engine, pi, potionName);
-  if (!r) return r;
+  // ★ Spielgestalter 20.12.2026 (Potion Launcher + Magnetic Potion unter Kazenas Sperre): eine Potion, die nicht wirken kann, verpufft SICHTBAR —
+  // Aufdeck-Anzeige mit dem Negier-Bild (Glitch, 🚫), Negier-Klang und Logzeile, damit man sieht, dass sie zu Recht fehlschlägt.
+  // `opts.ohneFizzleAnzeige`: der Aufrufer zeigt es selbst.
+  if (!r) {
+    if (!opts.ohneFizzleAnzeige && typeof engine.zeigeFizzle === 'function') await engine.zeigeFizzle(potionName, { playerIdx: pi, log: true, grund: 'potion_not_possible' });
+    return r;
+  }
   // ★ Sparrow, the Buffoon of the Treasure Cave: „Whenever a Potion resolves" — egal, wie sie aktiviert wurde: auch Tuscan Mystic und der Potion Launcher lösen es aus.
   // Hat ein Sparrow sie als Creature genommen, liegt sie auf dem Brett: `placed`, der Aufrufer entsorgt sie nicht. `opts.ohneSparrow`: der Aufrufer regelt es selbst
   // (Sparrows Bonus, die Potion-Kreatur selbst).
@@ -50,6 +56,16 @@ async function loesePotionAusKern(engine, pi, potionName) {
   if (engine.arePotionsLockedFor(pi)) return false;
 
   const gs = engine.gs;
+
+  // „if possible": dieselben Sperren wie beim Spielen aus der Hand (`_potion-creature-shared › potionSpielbar`). Eine Potion, die unter
+  // Hand-, Zieh-, Such- oder Stapelsperre nichts tun kann (Magnetic Potion nach Kazena), wird gar nicht erst ausgeführt — sie verpufft.
+  const ps = gs.players[pi];
+  const cd = engine._getCardDB()[potionName];
+  if (ps && script.blockedByHandLock && ps.handLocked) return false;
+  if (ps && script.blockedByDrawLock && ps.drawLocked) return false;
+  if (ps && engine._cardBlockedBySearchLock?.(script, cd, ps, pi)) return false;
+  if (script.blockedByPileLock && engine.isPileLockedFor?.(pi)) return false;
+  if (ps && script.blockedBySummonLock && ps.summonLocked) return false;
 
   // Eigenes Gate der Potion (z.B. "nur wenn ein Held verletzt ist").
   if (typeof script.canActivate === 'function'
