@@ -178,9 +178,10 @@ const SZENEN = {
       stelle(t, 'Deepsea Mummy', seite, 1, 0);
       if (mond != null) stelle(t, 'Blood Moon under the Sea', mond, 1, 1);
       if (art) await uebernimm(t, seite, 1, seite === 1 ? 0 : 1, art);
-      const hp = t.pb.heroes[0].hp;
+      const hp = t.pb.heroes[0].hp; const fragt = []; const kern = t.e._promptEffectTargetKern;
+      t.e._promptEffectTargetKern = (pi, ...r) => { fragt.push(pi); return kern(pi, ...r); };
       const ok = await t.e.activateAreaEffect(0, 0, 'Deepsea Castle'); await t.e._runPostChainActions();
-      return { ok: ok !== false, brett: brett(t, seite)[1].split(',')[0], hand: t.ps.hand.join(), schaden: hp - t.pb.heroes[0].hp };
+      return { ok: ok !== false, brett: brett(t, seite)[1].split(',')[0], hand: t.ps.hand.join(), schaden: hp - t.pb.heroes[0].hp, fragt: fragt.join() };
     };
     return { eigen: await lauf(0, null, 0), frei: await lauf(1, 'frei', 1), andereSpalte: await lauf(1, 'frei', 0), charme: await lauf(1, 'charme'), abgetreten: await lauf(0, 'frei') };
   },
