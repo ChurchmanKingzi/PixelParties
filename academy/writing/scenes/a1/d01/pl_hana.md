@@ -34,8 +34,8 @@ Hana streng, genau, mit seltenen Rissen in der Fassade; ihre Freundlichkeit komm
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~433 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pl_hana` — 47-placement-afternoon.js:500 · ~433 Wörter
-- `pl_watch_georgie` — 47-placement-afternoon.js:700 · ~0 Wörter
+- `pl_hana` — 47-placement-afternoon.js:505 · ~433 Wörter
+- `pl_watch_georgie` — 47-placement-afternoon.js:705 · ~0 Wörter
 
 **Auslöser:**
 - Platz `trial_dome` (hana) → `pl_hana`

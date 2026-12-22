@@ -23,14 +23,14 @@ Auf jedem Pfad (wenn die Szene läuft):
 - Viktor auf dem alten Vermessungsstein. Mit `or_viktor_ridgepath` (Tour, Tag 2) denkt Rowan an Viktors Frage am Tor: "Our second day, at the gate, he asked Tavita about this path. Keep-off, Tavita said. Mm, said Viktor." Begrüßung je nach Vornacht: "You came. Good." (Pakt) / "You said daylight. … It isn't." / "You said leave it. … So did I. For nine years." / "You worked it out."
 - Rucksack: Taschenlampe mit halb abgeklebtem Glas, Seil, kurze Eisenstange mit flachem Ende ("From the boathouse. If it's locked, it comes off.").
 - Weg: Kamm, Zaunlücke (Gartendraht), Spülküche, Küche, Flur mit den Jacken, Treppe; oben alle Türen offen, unter der letzten ein ruhiger gelber Lichtstreifen. Viktor legt die flache Hand auf den abgegriffenen Fleck: "Somebody's done this for years."
-- Silas schließt von innen auf. Er sitzt auf einem gemachten Feldbett unter der Traufe, Sturmlaterne niedrig, die Mütze in beiden Händen. "Not my business. But it's my lock." → `silas_x_sits_in_room9`. Zu Viktor: "You've his walk. I knew it on the quay. … Your father's. He tipped his hat to this house every morning, going down to his work. Made the lads laugh. He did it anyway." → `silas_x_knew_hale` (Viktor Zeuge).
-- Zimmer 9 (nur von der Tür gesehen): schmales Arbeitszimmer unter dem Dach, neun Jahre Staub; Regale mit Grabungsberichten und gebundenen Abreibungen; eine Wand voller Inselkarten mit Nadeln und Faden (zu weit weg zum Lesen); Feldschreibtisch unter dem Fenster mit Silas' Laterne und einer kalten Messing-Öllampe mit trockenem Docht, Pfeife, Becher mit Teerand. Über dem Schreibtisch eine Buntstiftzeichnung: Mann mit großem Hut und einer Schaufel größer als er, signiert VIKTOR. "I drew that. … I was nine. I sent it in a letter." Silas: "He pinned it the day it came. Showed it to the whole house. Said the hat was wrong. Said he'd buy one like it." → `viktor_x_drawing_room9`, `rowan_x_room9_threshold`. Viktor bleibt mit den Stiefelspitzen genau auf der Schwelle; niemand geht hinein, nichts wird mitgenommen ("Nothing goes out of this room.").
+- Silas schließt von innen auf, geht zurück und setzt sich, bevor die Tür ganz aufschwingt. Er sitzt auf einem gemachten Feldbett unter der Traufe, Sturmlaterne niedrig, die Mütze in beiden Händen. "Not my business. But it's my lock." → `silas_x_sits_in_room9`. Zu Viktor: "You've his walk. I knew it on the quay. … Your father's. He tipped his hat to this house every morning, going down to his work. Made the lads laugh. He did it anyway." → `silas_x_knew_hale` (Viktor Zeuge).
+- Zimmer 9 (nur von der Tür gesehen): schmales Arbeitszimmer unter dem Dach, neun Jahre Staub; Regale mit Grabungsberichten und gebundenen Abreibungen; eine Wand voller Inselkarten mit Nadeln und Faden (zu weit weg zum Lesen); Feldschreibtisch unter dem Fenster mit Silas' Laterne und einer kalten Messing-Öllampe mit trockenem Docht, Pfeife, Becher mit Teerand. Über dem Schreibtisch eine Buntstiftzeichnung: Mann mit großem Hut und einer Schaufel größer als er, signiert VIKTOR. "I drew that. … I was ten. I sent it in a letter." Silas: "He pinned it the day it came. Showed it to the whole house. Said the hat was wrong. Said he'd buy one like it." → `viktor_x_drawing_room9`, `rowan_x_room9_threshold`. Viktor bleibt mit den Stiefelspitzen genau auf der Schwelle; niemand geht hinein, nichts wird mitgenommen ("Nothing goes out of this room.").
 - Silas: "Sunday. After I've wound the clock. Come to the light, the both of you. … Ask me then. Ask me straight." → `umb_sunday` (Termin Tag 28, Leuchtturm, nach 09:30), `silas_x_sunday`. Er schließt Zimmer 9 mit dem blanken Schlüssel 9 vom alten Eisenring und führt beide durch die Vordertür hinaus: "You came in like thieves. You can go out like guests." Er geht selbst Richtung Trail davon. Mit `or_viktor_keeper` (Rowan erkannte an der Arena, dass Viktor ging, wenn der Keeper auf dem Quad war) sagt Viktor leise: "After the clock. He's on the Quad till then. … You had his mornings worked out at the Arena."
-- Unten an der Sternwarte: "He knew on the quay. … Everyone on this island knew but me." (`viktor_x_everyone_knew`). Rückkehr 00:47 (Tag 26), Dmitris Veranda ist noch hell; `umb_door_night`, `umb_door_done`.
+- Mit `viktor_journal_seen` hat Viktor Silas' Blick schon gedeutet: "I saw you look. Say whose." statt "Whose walk."; unten "I saw him know. On the quay. … I could have asked." Sonst unten an der Sternwarte: "He knew on the quay. … Everyone on this island knew but me." (`viktor_x_everyone_knew`). Rückkehr 00:47 (Tag 26), Dmitris Veranda ist noch hell; `umb_door_night`, `umb_door_done`.
 
 Je nach Wahl:
 - Vor der Tür: Hand auf die Schulter (+1); „Knock.“ → Viktor klopft zweimal höflich, `umb_knocked`, Silas: "You knocked. That counts."; „Use the bar.“ → Silas von drinnen: "Don't you mark that door." `umb_bar`, silas −1, dann "Put that down, lad. It's the boathouse's".
-- Silas über Rowan: mit `umb_lied_silas` je nach Lüge (`umb_lied_silas_boy` / `umb_lied_silas_lock` / sonst Linse) "And you told me once you'd not been out with him." / "…the padlock wasn't you." / "…the lens was done, back and front." + "I remember what I'm told."; mit `umb_reached_ring` "you're the one reached for my ring at the fence"; nach ehrlicher Arbeit "you polished my lens and didn't use your sleeve"; nach Fassung B "Monday last you had a lamp lit downstairs while half the Commons stood on the Quad with a frying pan. … I was on the stair. I counted them."
+- Silas über Rowan: mit `umb_lied_silas` je nach Lüge (`umb_lied_silas_boy` / `umb_lied_silas_lock` / sonst Linse) "And you told me once you'd not been out with him." / "…the padlock wasn't you." / "…the lens was done, back and front." + "I remember what I'm told."; mit `umb_reached_ring` "you're the one reached for my ring at the light"; nach ehrlicher Arbeit "you polished my lens and didn't use your sleeve"; nach Fassung B "Monday last you had a lamp lit downstairs while half the Commons stood on the Quad with a frying pan. … I was on the stair. I counted them."
 - An der Schwelle: schweigend daneben stehen (viktor +2, silas +1); „he has a right to be in here“ → "Aye. And I've a right to be asked." (`umb_spoke_for_viktor`; mit Lüge über den Jungen zusätzlich "By folk who don't say 'no' to me when they mean 'once'. … But he didn't lie to me. You did.", mit anderer Lüge "By folk who tell me straight. … He didn't lie to me. You did."); „We were only looking around.“ → Lüge, `umb_lied_silas`, `umb_door_lie`, silas −2 (Akt 2: kein Schlüssel 9 von Silas); „Give him the key.“ → "No." `umb_gave_key_demand`, −1; Jacke gestehen (nur mit `umb_took`: „I took a jacket down off its hook last time. … I put it back.“) → "I know. The dust on the shoulders was wrong. … That was well done, to say it." `umb_jacket_promised` (Name historisch: gestanden, nichts versprochen), silas +2. Im Flur hängt die Jacke, wie Rowan sie zurückgehängt hat.
 - Ohne Jacken-Geständnis: "Nine years. You've had the key nine years." – "I have. I've kept it nine years for somebody to ask me for it. In daylight, with a reason. Not through the scullery."
 - Mit `umb_suggested_silas`: "Your friend had the right of it."
@@ -49,8 +49,8 @@ Langsam aufgebaute Spannung, die in Menschlichkeit statt Schrecken auflöst; Sil
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~2005 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_door` — 59-arc1-door.js:340 · ~2005 Wörter
+**Code-Szenen** (1, zusammen ~2044 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_door` — 59-arc1-door.js:341 · ~2044 Wörter
 
 **Auslöser:**
 - Platz `old_observatory` (viktor) → `umb_door`
@@ -68,6 +68,7 @@ Langsam aufgebaute Spannung, die in Menschlichkeit statt Schrecken auflöst; Sil
 - `umb_said_leave` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [über umb_star_fig › wenn nicht !!(s.flags || {})[k] › wenn nicht !!(s…]
 - `umb_suggested_silas` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) [über umb_star_fig › wenn nicht !!(s.flags || {})[k] › wenn nicht !!(s…]
 - `umb_took` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „"I'm coming in."“ › Option „The coat hooks in the hall.“ › we…]
+- `viktor_journal_seen` ← `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“)
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -89,17 +90,17 @@ Langsam aufgebaute Spannung, die in Menschlichkeit statt Schrecken auflöst; Sil
 - Rowan erfährt silas_x_sits_in_room9 („He sits in room 9 of Umbra House some nights, the lantern turned low and his cap in his h…“)
 - Rowan erfährt silas_x_knew_hale („He knew Professor Hale: "He tipped his hat to this house every morning. Made the lads lau…“)
 - viktor bezeugen silas_x_knew_hale („He knew Professor Hale: "He tipped his hat to this house every mornin…“), silas_x_sits_in_room9 („He sits in room 9 of Umbra House some nights, the lantern turned low …“)
-- Rowan erfährt viktor_x_drawing_room9 („A crayon drawing he made at nine, a man with a shovel, signed VIKTOR, hangs over the desk…“)
-- silas bezeugen viktor_x_drawing_room9 („A crayon drawing he made at nine, a man with a shovel, signed VIKTOR,…“)
+- Rowan erfährt viktor_x_drawing_room9 („A crayon drawing he made at ten, a man with a shovel, signed VIKTOR, hangs over the desk …“)
+- silas bezeugen viktor_x_drawing_room9 („A crayon drawing he made at ten, a man with a shovel, signed VIKTOR, …“)
 - Rowan erfährt rowan_x_room9_threshold („He stood at the threshold of room 9 in Umbra House with Viktor while Mr. Grieve sat insid…“)
 - +umb_sunday
 - Rowan erfährt silas_x_sunday („He told Viktor to come to the lighthouse on Sunday, after he has wound the clock, and to …“)
 - viktor bezeugen silas_x_sunday („He told Viktor to come to the lighthouse on Sunday, after he has woun…“)
 - Notiz silas: „Sat in room 9 of Umbra House with the lamp low. Asked you and Viktor to the lighthouse on…“
-- Notiz viktor: „A drawing he made at nine hangs over the desk in room 9.“
-- Rowan erfährt viktor_x_everyone_knew („After room 9: "He knew on the quay. Everyone on this island knew but me."“)
+- Notiz viktor: „A drawing he made at ten hangs over the desk in room 9.“
+- Rowan erfährt viktor_x_everyone_knew („After room 9: "He knew on the quay. Everyone on this island knew but me."“) — wenn !(s.flags || {})[k]
 
-**Figuren (Anzahl Redezeilen):** silas (27), viktor (16)
+**Figuren (Anzahl Redezeilen):** silas (27), viktor (18)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_knocked` → Logik in 59-arc1-door.js

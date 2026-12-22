@@ -48,6 +48,12 @@
     [24, 18 * 60, 1440], [25, 0, 6 * 60],    // Sternennacht
     [25, 18 * 60, 1440]            // Nacht an der Tür
   ];
+  // Festes Wetter der Geschichte: [Tag, von, bis, Typ] (Minuten). Gewinnt gegen die trockenen Fenster (der Termin IST das Wetter),
+  // Vorhersage und wake() kennen es stundenweise. Von einer Szene Erzwungenes geht vor.
+  const STORY_WX = [
+    [23, 18 * 60 + 40, 20 * 60 + 55, 'storm'], [23, 20 * 60 + 55, 21 * 60, 'cloudy']   // die Bö (umb_storm, 58-arc1-inside.js)
+  ];
+  const storyAt = (abs) => { for (const [d, a, b, ty] of STORY_WX) if (abs >= d * 1440 + a && abs < d * 1440 + b) return [d * 1440 + a, d * 1440 + b, ty]; return null; };
   function dryWindows(day) {
     const out = DRY.filter(w => w[0] === day).map(w => [w[1], w[2]]);
     try {
@@ -98,13 +104,14 @@
     }
     for (const [, a, b, ty] of bk) for (let h = Math.max(0, a); h < Math.min(24, b); h++) p[h] = ty;
     for (const [a, b] of win) for (let h = Math.floor(Math.max(0, a - 60) / 60); h <= Math.floor(Math.min(1439, b) / 60); h++) p[h] = 'clear';
+    for (const [d, a, b, ty] of STORY_WX) if (d === day) for (let h = Math.ceil(a / 60); h < Math.ceil(b / 60) && h < 24; h++) p[h] = ty;
     if (cache.size > 64) cache.clear();
     cache.set(key, p); return p;
   }
   function split(day, minutes) { const d = day + Math.floor(minutes / 1440); return [d, mod(minutes, 1440)]; }
   // Erzwungenes Wetter (übernatürlich oder von einer Szene gesetzt)
   const forced = (s) => (s && s.vars && Array.isArray(s.vars.wx_force) ? s.vars.wx_force : []);
-  function forcedAt(s, abs) { for (const f of forced(s)) if (abs >= f[0] && abs < f[1]) return f; return null; }
+  function forcedAt(s, abs) { for (const f of forced(s)) if (abs >= f[0] && abs < f[1]) return f; return storyAt(abs); }
   function force(s, type, from, to) {
     s = s || S; if (!s || TYPES.indexOf(type) < 0) return;
     const base = s.day * 1440, a = from == null ? s.minutes : from, b = to == null ? a + 120 : to;

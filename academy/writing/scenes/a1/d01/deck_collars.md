@@ -31,8 +31,8 @@ Beobachtend, leicht soziologisch-ironisch („Rank, printed on every shoulder“
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~161 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `deck_collars` — 10-10-ferry-deck.js:408 · ~161 Wörter
+**Code-Szenen** (1, zusammen ~162 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `deck_collars` — 10-10-ferry-deck.js:408 · ~162 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` → `deck_collars`

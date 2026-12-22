@@ -24,7 +24,7 @@ Rowan stellt sich zu Baylee an die Reling: lange, gemütliche Pausen, Fragen nac
 - Fährspiel (`flag_baylee_game`, nur nach Angebot): „Quick one. Casual.“ Gewinnt Rowan, hat er Alex/den Chimera-Rufer getötet, bevor die Chimera kam; Baylee hat fünf Gigantisaur Chimeras (Deck braucht vier) und schenkt Rowan eine (`baylee_gave_chimera`, Karte „Gigantisaur Chimera“) oder Rowan lehnt ab (`baylee_gift_refused`). Verliert Rowan: Chimera in Zug sechs, „Lucky. Sorry.“ In beiden Fällen bemerkt Baylee, dass Rowans Hände die ersten Züge zitterten (`rowan_x_hands_shake`) und kennt Rowans Deck.
 - Bungalow 7 (Insel, Tag 1): Baylee sitzt auf dem tiefblauen Bett, vier Dinge auf seiner Truhe, Turnierplakat an der Wand: „It's a good room.“ Über Nathan: „He talks. I listen. It evens out … He just doesn't know where the volume knob is.“ (`baylee_x_on_nathan`).
 - Herausforderung im Bungalow (`chal_baylee_done`, einmal; danach „Save some for the dome“): Spiel auf der Bettdecke mit Tischpreis; „You'll do fine in there.“ Nach 13:00: „Half one. Go on.“
-- `chat_baylee`-Wissen: spielt seit einem Jahr, Starterdeck lag auf dem Tresen des Futtermittelladens (`baylee_3`); liest langsam, Finger unter der Zeile, „slow, not dim“ (`baylee_like_2`); hat alle Dinosaurierbücher der Kreisbücherei gelesen, die Karten liegen manchmal falsch (`baylee_4`). Rowan kann gestehen, dass er überfliegt und an „may“ verloren hat (`rowan_x_skims`). Der Vater legte Farmgeld für etwas, „that mattered“ zurück (`baylee_x_farm_money`, `baylee_want`); ggf. erfährt Baylee, dass Rowans Tante Postkarten erwartet („Send them.“, `rowan_x_aunt_postcards`). Schultern eingezogen, damit Leute vorbeikommen (`baylee_x_holds_small`; bei „stand however I liked“ `baylee_barn_door`). Steht jeden Morgen um halb fünf auf (`baylee_1`), Frühstück ist das Beste (`baylee_like_4`); ggf.: Er lief nachts das Deck ab und schob dem schlafenden Rowan auf der Bank unter dem Rettungsboot die rutschende Tasche zurück (`baylee_x_tucked_bag`).
+- `chat_baylee`-Wissen: spielt seit einem Jahr, Starterdeck lag auf dem Tresen des Futtermittelladens (`baylee_3`); liest langsam, Finger unter der Zeile, „slow, not dim“ (`baylee_like_2`); hat alle Dinosaurierbücher der Kreisbücherei gelesen, die Karten liegen manchmal falsch (`baylee_4`). Rowan kann gestehen, dass er überfliegt und an „may“ verloren hat (`rowan_x_skims`). Der Vater legte Farmgeld für etwas, „that mattered“ zurück (`baylee_x_farm_money`, `baylee_want`); ggf. erfährt Baylee, dass Rowans Tante Postkarten erwartet („Send them.“, `rowan_x_aunt_postcards`). Schultern eingezogen, damit Leute vorbeikommen (`baylee_x_holds_small`; bei „stand however I liked“ `baylee_barn_door`). Steht jeden Morgen um halb fünf auf (`baylee_1`), Frühstück ist das Beste (`baylee_like_4`); ggf.: Er lief nachts das Deck ab und schob dem schlafenden Rowan auf der Bank unter dem Rettungsboot die aus der Jackentasche rutschende Deckbox zurück (`baylee_x_tucked_bag`).
 - Rowan kennt Baylee sicher schon aus `ferry_prologue`; hier wird er nicht neu vorgestellt.
 
 ## Ton
@@ -41,14 +41,14 @@ Langsam, warm, voller Pausen („a comfortable pause, deep and slow, with a gull
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (7, zusammen ~2292 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (7, zusammen ~2317 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_baylee` — 31-deck-a.js:359 · ~880 Wörter
-- `bungalow_baylee` — 46-isle-challenge.js:852 · ~115 Wörter
+- `bungalow_baylee` — 46-isle-challenge.js:879 · ~115 Wörter
 - `deck_baylee` — 31-deck-a.js:686 · ~58 Wörter
 - `mutter_baylee` — 31-deck-a.js:714 · ~105 Wörter
 - `post_baylee` — 31-deck-a.js:731 · ~332 Wörter
-- `chat_baylee` — 31-deck-a.js:526 · ~676 Wörter
-- `chal_baylee` — 46-isle-challenge.js:908 · ~126 Wörter
+- `chat_baylee` — 31-deck-a.js:526 · ~701 Wörter
+- `chal_baylee` — 46-isle-challenge.js:935 · ~126 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` (baylee) → `ferry_baylee`
@@ -130,7 +130,7 @@ Langsam, warm, voller Pausen („a comfortable pause, deep and slow, with a gull
   - „"Honestly, at your size I'd stand however I liked."“ → +baylee_barn_door
 - `chat_baylee` Auswahl [Option „"What's a morning like, on the farm?"“ › wenn !chat_baylee_x]
   - „"Do you miss it?"“ → Affection baylee +1 (Asked about the mornings)
-  - „"Four-thirty. So you were up before the ship was."“ → baylee erfährt von Rowan rowan_x_slept_on_deck („He spent the night of the crossing out on deck, asleep against the rail and on the bench …“); Rowan erfährt baylee_x_tucked_bag („At dawn on the ferry he tucked the sleeping Rowan's sliding bag back under his a…
+  - „"Four-thirty. So you were up before the ship was."“ → baylee erfährt von Rowan rowan_x_slept_on_deck („He spent the night of the crossing out on deck, asleep against the rail and on the bench …“); Rowan erfährt baylee_x_tucked_bag („At dawn on the ferry he tucked the sleeping Rowan's sliding deck box back into h…
 - `chat_baylee` Auswahl
   - „"How long have you been playing, Baylee?"“ (nur wenn !chat_baylee_1) → Rowan erfährt baylee_3 („He found the game at nineteen, from a starter deck left on a feed-store counter.“); Rowan erfährt baylee_like_2 („Help with reading card text carefully (he is slow, not dim)“); Rowan erfährt baylee_4 („He knows the real dinosaur behin…
   - „"It's a long way from a dairy farm to a card academy. What brought you?"“ (nur wenn !chat_baylee_2) → Rowan erfährt baylee_x_farm_money („His father put farm money by for the Academy, to go on something that mattered.“); Rowan erfährt baylee_want („To make the farm money mean something.“); +chat_baylee_2; Notiz baylee: „His father put the farm money by for so…

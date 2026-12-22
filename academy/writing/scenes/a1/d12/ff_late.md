@@ -24,7 +24,7 @@ Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, 
 - Gegen 01:00: „The headland has become steeper. While I wasn't looking. I'd like that noted.“ (`freya_3`, `freya_x_steep_headland`).
 - Zu betrunken (`ff_drinks` ≥ 3): Sunny bringt beide heim, setzt Rowan auf die Stufe von Bungalow 7 mit einem Glas Wasser → `ff_rowan_drunk`, `ff_sunny_walked`, Sunny +1, Sunny weiß `rowan_x_ff_drunk`.
 - „Sunny, can you?“: Sunny trägt Freya „the way you'd bring a swimmer out of the surf“, Rowan und Trixie tragen neunzehn Becher und das Ziegenglas → Sunny +1, `ff_sunny_walked`.
-- „I'll take her.“ → Heimweg (`ff_walk`, setzt `ff_walked`): Trixie leuchtet bis zur Kuppe, dann geht sie zurück für die Becher. Freyas Flirtzeile je nach Stand („very good shoulders … Remind me to tell you sober“ / „My porch boy“ / „You kissed me once on my step“ / „You know the way to my door very well“ / „My friend who says no“), mit `bf_walked_freya` zusätzlich „Hedda says you're the one who didn't try anything after the bonfire.“ (`freya_x_flirts_for_fun`).
+- „I'll take her.“ → Heimweg (`ff_walk`, setzt `ff_walked`): Trixie leuchtet bis zur Kuppe, dann geht sie zurück für die Becher. Freyas Flirtzeile je nach Stand („very good shoulders … Remind me to tell you sober“ / „My porch boy“ / „You kissed me once on my step“ / „You know the way to my door very well“ / „My friend who says no“, mit `freya_ended` „We're finished, you and I, and here you are, carrying me.“), mit `bf_walked_freya` zusätzlich „Hedda says you're the one who didn't try anything after the bonfire.“ (`freya_x_flirts_for_fun`).
 - Auf der Reihe, ohne Publikum: „Don't let me sit down. If I sit down it gets quiet. … My father sits in a chair all winter. Four months. With a bottle and the radio off. … I'm not going to sit in the chair, Vance. That's why there's a party. Every Friday.“ → Rowan weiß `freya_fear` (Notiz). Gilt auf dem gesamten Heimweg-Pfad.
 - Bungalow 2: Verandalampe aus (Hedda), Flaschenreihe auf der Stufe (`freya_2`). Freunde-Stand (`freya_declined`/`freya_friends`): „Good night, friend“ +2. Sonst „Come in. I'll be magnificent.“:
   - „Not tonight. You've got a rule.“ (nur mit `freya_x_the_rule`) → +3, `ff_kept_rule`, `freya_like_4`, Freya weiß `rowan_x_ff_walked_freya`, `rowan_x_kept_the_rule` („Sober me is going to be unbearable about this.“).
@@ -52,23 +52,24 @@ Langsam ausklingend, zärtlich und melancholisch; Freya trägt die Nacht vom Üb
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~2145 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_late` — 55-first-friday.js:723 · ~659 Wörter
-- `ff_walk` — 55-first-friday.js:827 · ~862 Wörter
-- `ff_door_fail` — 55-first-friday.js:940 · ~624 Wörter
+**Code-Szenen** (3, zusammen ~2207 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ff_late` — 55-first-friday.js:733 · ~655 Wörter
+- `ff_walk` — 55-first-friday.js:837 · ~905 Wörter
+- `ff_door_fail` — 55-first-friday.js:952 · ~647 Wörter
 
 **Auslöser:**
 - Ereignis `ff_late` → `ff_late`, Tag 12 22:50–23:29
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `ff_rowan_drunk` ← (Motor/Hülle oder nie gesetzt)
-- `bf_walked_freya` ← `bf_embers` (Tag 5, „Glut“) [Option „Help Hedda and Trixie get Freya home.“ › wenn !(s.flags || {}…]
+- `bf_walked_freya` ← `bf_embers` (Tag 5, „Glut“) [Option „Help Hedda and Trixie get Freya home.“ › wenn f.every(g => g(…]
 - `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [über bf_dance › Option „Find Freya.“ › wenn !(s.flags || {})[k] › wen…]
 - `freya_ended` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_kissed` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_slept` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Yes."“]
 - weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) ← `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) [Option „"You said to ask about your rule. Before a party."“ › wenn KN…]; `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“) [wenn nicht s.minutes >= 1335 › wenn nicht s.minutes >= 1275 && s.minu…]; `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht s.minutes >= 1320 › Option „"You said to ask about your ru…]; `ff_dawn` (Tag 13, „Freya im Morgenwasser“) [wenn !!ff_door_fail]; +2
+- `ff_cup` ← `ff_cup` (Tag 12, „Der Blechbecher“)
 
 **Entscheidungen des Spielers:**
 - `ff_late` Auswahl
@@ -101,7 +102,7 @@ Langsam ausklingend, zärtlich und melancholisch; Freya trägt die Nacht vom Üb
 - `ff_door_fail` Auswahl [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › über ff_walk › wenn ni…]
   - „"Then let's get her boots off."“ → $ff_door_how = "boots"; Rowan erfährt trixie_x_water_for_freya („After the Bonfire Mixer she left Freya a glass of water and a note with a bee drawn on it.“); Affection hedda +1 (Took the boots, as per the rota)
   - „"Good night, Freya. You were magnificent."“ → $ff_door_how = "line"
-  - „"That torch really suits you, Hedda."“ → $ff_door_how = "charm"
+  - „"That flashlight really suits you, Hedda."“ → $ff_door_how = "charm"
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +ff_late_done (`ff_late`)
@@ -110,7 +111,7 @@ Langsam ausklingend, zärtlich und melancholisch; Freya trägt die Nacht vom Üb
 - +ff_sunny_walked — wenn DR(s) >= 3 (`ff_late`)
 - sunny erfährt von Rowan rowan_x_ff_drunk („He drank too much at Freya's First Friday, and Sunny walked him home.“) — wenn DR(s) >= 3 (`ff_late`)
 
-**Figuren (Anzahl Redezeilen):** freya (20), hedda (10), sunny (4), trixie (3), saoirse (1)
+**Figuren (Anzahl Redezeilen):** freya (22), hedda (10), sunny (4), trixie (3), saoirse (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `ff_walked` → `ff_dawn` (Tag 13, „Freya im Morgenwasser“), Logik in 55-first-friday.js, Logik in 71-q-sunny.js

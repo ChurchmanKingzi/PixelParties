@@ -335,7 +335,7 @@ scene("fd_pretzel", { steps: [
   Object.assign(GET("Early Bird Pretzel"), { when: firstIn }),
   Object.assign(UP("bram", "First one through the door"), { when: (s) => firstIn(s) && !(s.flags || {}).fd_pretzel_once }),
   { when: firstIn, flag: "fd_pretzel_once" },
-  { when: (s) => !firstIn(s), say: "bram", text: (s) => "\"No.\" He nods at the empty hook by the door. \"" + ["Hedda. Five-thirty. Again.", "Ox's boy, on the way to the boats.", "Elowen. For her lodger.", "The postman. He runs."][HASH("who|" + s.day) % 4] + "\" A pause. \"Tomorrow. Earlier.\"" },
+  { when: (s) => !firstIn(s), say: "bram", text: (s) => "\"No.\" He nods at the empty hook by the door. \"" + ["Hedda. Five-thirty. Again.", "Ox's boy, on the way to the boats.", "Elowen. For her lodger.", "Cati. She runs."][HASH("who|" + s.day) % 4] + "\" A pause. \"Tomorrow. Earlier.\"" },
   { run: (s) => { V(s).fd_pretzel_d = s.day; } },
   LEARN("bram_x_pretzel"),
 ] });
@@ -384,10 +384,9 @@ scene("fd_bake_commons", { steps: [
 { const X = say("tomasz");
 scene("fd_smoke_intro", { steps: [
   X("\"The shed at the end of Fishers' Row? MINE. Afternoons. Oak chips, a little beech, twenty hours of smoke.\" He kisses his fingers. \"Fish goes in cheap. Comes out EXPENSIVE.\""),
-  X("\"You bring me fish, I smoke it. Two coins a fish for the smoke. Tomorrow you pick it up, and I buy it back for much more than raw. Everybody wins. Except the fish.\""),
+  X("\"The boats bring it, I smoke it. One night! Tomorrow it costs double, and they buy it back from me, the same men, and say THANK you. Everybody wins. Except the fish.\""),
   X("\"Herring, mackerel, the little ones: kippers. The good ones: fillet. The rare ones: in a box, with a ribbon, for the mayor.\" He leans in. \"Hob loves kippers. Old Tamsin too. Marisol buys fillet for her broth. Never tell Hedda what's in the shed.\""),
   LEARN("tomasz_x_smokehouse", "gw_fd_kippers_hob", "gw_fd_kippers_tamsin", "gw_fd_fillet_marisol"),
-  { text: "(Fishing on the island is still to come; any raw fish you carry can go into Ox's smoker in the afternoons.)" },
 ] });
 scene("fd_smoke", { steps: [
   X((s) => readyBatches(s).length ? "\"YOURS! Out of the smoke this morning. Look at the color. Look at it.\"" : "\"Smoke's going. What have you got?\""),
@@ -415,7 +414,7 @@ scene("fd_smoke", { steps: [
 
 // ═══════════ Krämer am Markt (market__0): Mehl ═══════════
 scene("fd_grocer", { steps: [
-  { when: (s) => !SHOPS_OPEN(s), text: "Sacks of flour, rice and lentils lean against the counter. A card is tucked into the top one: NOT FOR SALE TILL THE ACADEMY'S HUNT IS DONE. THE ACADEMY IS PAYING US TO BE PATIENT. — MGMT." },
+  { when: (s) => !SHOPS_OPEN(s), text: "Sacks of flour, rice and lentils lean against the counter. A card is tucked into the top one: NOT FOR SALE TILL THE ACADEMY'S RALLY IS DONE. THE ACADEMY IS PAYING US TO BE PATIENT. — MGMT." },
   { when: (s) => !SHOPS_OPEN(s), end: true },
   { text: "Sacks of flour, rice and lentils lean against the counter. The grocer is in the back, arguing with a delivery note. A tin with a slot in the lid says FLOUR 4 · HONEST PEOPLE ONLY." },
   { when: (s) => iceOn(s, "lemon"), text: "Someone has added underneath, in pencil: 3 IF YOU SMELL OF LEMONS. You decide that counts." },
@@ -576,6 +575,7 @@ SMALL("xavi", { card: ["\"Somebody paid with a card. I only take coins. Now I ta
 // ═══════════ Ansel Pruitt, Windmühle ═══════════
 { const A = say("ansel");
 const FIXED = F("mill_fixed");
+const NOOR_DONE = (s) => !!(STORY.quest && STORY.quest.done && STORY.quest.done(s, "noor"));
 const STORM5 = (s) => { try { const d = STORY.herd && STORY.herd.since ? STORY.herd.since(s) : -1; return d >= 0 && d < 5; } catch (e) { return false; } };
 TALK("ansel", {
   meet: [
@@ -605,7 +605,12 @@ TALK("ansel", {
     TOPIC("ansel_final", "\"What happened between you and the smith?\"", [
       A("\"The Harvest Cup. The island final, twelve years back. I was the judge.\" He folds his hands on the broom. \"He played a card. I ruled it didn't do what he said it did. He lost the final on it.\""),
       A("\"A ruling is a ruling. That's the whole point of it.\" He says it like a man who has said it to himself many times, at night."),
-      LEARN("ansel_3", "ansel_like_3", "vigo_5")], { when: (s) => !!(s.flags || {}).t8_ansel_part && AFFD(s, "ansel") >= 2 }),
+      LEARN("ansel_3", "ansel_like_3", "vigo_5")], { when: (s) => !!(s.flags || {}).t8_ansel_part && AFFD(s, "ansel") >= 2 && !V(s).q_noor_delivered && !NOOR_DONE(s) }),
+    // nach Noors Quest „The Ruling“ (71-q-noor.js): Ansel weiß, dass er recht hatte und dass Vigo es seit zwölf Jahren wusste
+    TOPIC("ansel_final2", "\"What happened between you and the smith?\"", [
+      A("\"The Harvest Cup. The island final, twelve years back. I was the judge.\" He leans the broom against the wall. \"He played a card. I ruled it didn't do what he said it did. He lost the final on it.\""),
+      A("\"I was right. Wrong reason, but right. He read it in the rulebook three days after. I had it in a letter I never opened.\" A long pause. \"So we both knew where to look. Twelve years.\""),
+      LEARN("ansel_3", "ansel_like_3", "vigo_5")], { when: (s) => !(s.flags || {}).t8_ansel_final && AFFD(s, "ansel") >= 2 && NOOR_DONE(s) }),
     TOPIC("ansel_thanks", "\"The mill's turning again.\"", [
       A("\"It is.\" He listens to the stones for a while before he says anything else. \"First sack off the stones. Yours. Don't argue.\""),
       GET(FLOUR, 2),
@@ -623,7 +628,7 @@ TALK("ansel", {
       A("\"Four o'clock. Tea and a fig roll. Every day for forty years.\" He does not offer you one. \"Bring your own, and you can sit.\""),
       LEARN("ansel_5", "ansel_like_2", "gw_fd_figrolls_ansel")], { when: (s) => s.minutes >= 930 && s.minutes < 1020 }),
     TOPIC("ansel_hattie", "\"Do you know the farmer next door?\"", [
-      A("\"Hattie.\" Almost a smile. \"Forty years. She brings my eggs and tells me I'm a stubborn old fool. She's right. Don't tell her.\""),
+      A("\"Hattie.\" Almost a smile. \"She brings my eggs and tells me I'm a stubborn old fool. She's right. Don't tell her.\""),
       LEARN("hattie_3")]),
     TOPIC("ansel_letter", "\"Ansel, what's in the drawer under the clock?\"", [
       N("He looks at you for a long time. Then he goes to the drawer under the kitchen clock, takes out an envelope gone soft and yellow with handling, and puts it on the table between you. The seal is unbroken. The postmark is twelve years old."),
@@ -673,7 +678,7 @@ TALK("hattie", {
   meet: [
     N("Somebody in a wide straw hat and green rubber boots is standing in the yard with a bucket, glaring at the top of a fence post."),
     Hh("\"PECKSNIFF! I SEE you!\" A crow on the post looks back, unimpressed. \"Don't look him in the eye. He takes it as an invitation.\"", { alias: "Woman in a straw hat" }),
-    Hh("\"Hattie Tuttle. This is my farm, those are my cows, and that is my enemy.\" She nods at the crow. \"Thirty years. He's winning.\""),
+    Hh("\"Hattie Tuttle. This is my farm, those are my cows, and that is my enemy.\" She nods at the crow. \"I fought his father. I fought his grandfather. They're winning.\""),
     LEARN("hattie_1"), MET("hattie", "Hattie Tuttle")],
   hello: [
     { w: (s) => s.minutes < 600, n: "Hattie is carrying two buckets across the yard. The crows on the barn roof watch her every step.", t: "\"Morning! Mind the yard, it's all yard.\"" },
@@ -693,7 +698,7 @@ TALK("hattie", {
         O("\"Maybe tomorrow.\"", [Hh("\"The cows'll still be here.\"")])] },
       LEARN("hattie_5", "hattie_2")], { repeat: true, hint: "Shop", noEcho: false, time: 3, when: (s) => s.minutes < 720 && V(s).fd_cream_d !== s.day }),
     TOPIC("hattie_cows", "\"What are your cows called?\"", [
-      Hh("\"That's Jenny, that's Thalia, that's Maya, and the big one with the bad attitude is Güldefaber. The bull. Named him after a Hero. He's not grateful.\""),
+      Hh("\"That's Fiona, that's Mary, that's Maya, and the big one with the bad attitude is Güldefaber. The bull. My grandson named the lot of them after his Heroes. The bull's not grateful.\""),
       LEARN("hattie_4")]),
     TOPIC("hattie_mill", "\"Ansel says the mill's broken.\"", [
       Hh("\"Ansel says a lot of things, slowly.\" She snorts. \"That bearing's been cracked since spring, and the only man who can make a new one is Vigo Stahl, and Ansel would rather starve than walk down to the Old Lanes.\""),
@@ -733,11 +738,11 @@ GIFT("hattie", { love: {
     ribbon: [3, ["\"A ribbon! For the new scarecrow's tie. Oh, he'll be the smartest thing on the island.\""]] },
   hate: { star: [0, ["\"A glow star? What do I want with a glow star. The crows'd steal it by Tuesday.\" She keeps it anyway."]] } });
 CARDS("hattie", {
-  tiers: { low: ["\"For me? Well, aren't you nice.\""], mid: ["\"Oh, that's a good one. That's going in the patrol.\""], high: ["\"You're spoiling me. Do it again.\""], top: ["She holds the card against her chest, under the overalls bib. \"That stays with me. Thank you, love.\""] },
+  tiers: { low: ["\"For me? Well, aren't you nice.\""], mid: ["\"Oh, that's a good one. That's going in the patrol.\""], high: ["\"You're spoiling me. Do it again.\""], top: ["She holds the card against her chest, under the overalls bib. \"That stays with me. Thank you, kid.\""] },
   key: { "Inconspicuous Lawn Gnome": "\"The Lawn Gnome! My scarecrow. The crows can't figure him out.\"", "Bird": "\"A crow. I've named him already.\"", "Sacred Cattle": "\"Cows! Knock one over and you pay. Just like my farm.\"" },
-  hero: { "Maya, the Nature Fairy": "\"Maya! Named a cow after her. The nicest cow.\"" },
+  hero: { "Maya, the Nature Fairy": "\"Maya! One of the cows is a Maya. The nicest cow.\"" },
 });
-DUEL("hattie", { need: 1, yes: "\"A game! Sit on the hay bale, it's the good one.\"", no: "\"Not now, love, the cows want me.\"",
+DUEL("hattie", { need: 1, yes: "\"A game! Sit on the hay bale, it's the good one.\"", no: "\"Not now, kid, the cows want me.\"",
   win: "\"Well done, you! The patrol's had a bad day. They'll be back.\"", lose: "\"The Crow Patrol! Undefeated! Well. Today.\"" });
 SMALL("hattie", { card: ["\"The crows dropped this. They're always bringing me things. Here.\""], coins: ["\"Egg money. You helped. Don't argue.\""], thing: ["\"From the barn. It's not a crow, it's not a cow, so it's yours.\""] });
 }

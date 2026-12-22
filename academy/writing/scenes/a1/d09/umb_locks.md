@@ -39,8 +39,8 @@ Wortkarge Vertrauensprobe unter freiem Himmel; Silas spricht in Wetter und Handg
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~731 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_locks` — 57-arc1-rope.js:574 · ~731 Wörter
+**Code-Szenen** (1, zusammen ~734 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_locks` — 57-arc1-rope.js:581 · ~734 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

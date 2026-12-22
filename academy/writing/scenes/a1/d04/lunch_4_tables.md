@@ -31,7 +31,7 @@ Bei Nathan und Baylee wird die Feuerregel geprüft: Hat Rowan am Vortag „alles
 - **`lt4_commons`** (Bungalow 2): Heddas Curry-Petition (unterschreiben: Hedda +1, `hedda_x_curry_petition`; probieren: Freya +1; Koch fragen), Freyas Urteil („Tuesday's fish“, `freya_x_curry_verdict`), mit `tod_attended` Freya über ihren Sprung („I know colder.“, `freya_x_january_bay`, Freya +1). Trixie fragt „Are you all right, though? Properly?“ (Trixie +1 bei der ehrlichen Antwort).
 - **`lt4_far`** (Tower-Ende):
   - Anni zählt zwei, die um zehn nach Mitternacht durch das Tor kamen („I am not noting it. I am telling you.“, `anni_x_midnight_count`).
-  - Jessica und Ashton; mit `tod_attended`: „Bertrand is a terrible gossip.“
+  - Jessica und Ashton; mit `tod_attended`: „The bottle … is the only guest who has kept quiet about it.“, mit `tod_bottle_named` stattdessen „Bertrand … is a terrible gossip.“
   - Georgie fragt, ob eine Flasche auf Sand fair zieht (`georgie_x_bottle_odds`; Georgie +1) oder Rowan beruft sich auf die Feuerregel.
   - Branden fordert in einer Notiz Revanche von Baylee: „I'll tell Baylee.“ → Flag `lt4_branden_message`, Branden +1; oder „Maybe eat something first.“
 
@@ -45,27 +45,30 @@ Alle Tische haben eine Pointe und eine leise Stelle (Nathans Schweigen, Fionas K
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (9, zusammen ~3231 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lt4_nathan` — 46g-lunch.js:195 · ~553 Wörter
-- `lt4_love` — 46g-lunch.js:222 · ~0 Wörter
-- `lt4_love_fiona` — 46g-lunch.js:230 · ~319 Wörter
-- `lt4_love_inya` — 46g-lunch.js:246 · ~329 Wörter
-- `lt4_love_marit` — 46g-lunch.js:261 · ~308 Wörter
-- `lt4_love_pippa` — 46g-lunch.js:277 · ~329 Wörter
-- `lt4_love_none` — 46g-lunch.js:291 · ~293 Wörter
-- `lt4_commons` — 46g-lunch.js:305 · ~510 Wörter
-- `lt4_far` — 46g-lunch.js:327 · ~590 Wörter
+**Code-Szenen** (9, zusammen ~3403 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `lt4_nathan` — 46g-lunch.js:197 · ~638 Wörter
+- `lt4_love` — 46g-lunch.js:227 · ~0 Wörter
+- `lt4_love_fiona` — 46g-lunch.js:235 · ~319 Wörter
+- `lt4_love_inya` — 46g-lunch.js:251 · ~329 Wörter
+- `lt4_love_marit` — 46g-lunch.js:266 · ~307 Wörter
+- `lt4_love_pippa` — 46g-lunch.js:282 · ~378 Wörter
+- `lt4_love_none` — 46g-lunch.js:297 · ~292 Wörter
+- `lt4_commons` — 46g-lunch.js:311 · ~518 Wörter
+- `lt4_far` — 46g-lunch.js:333 · ~622 Wörter
 
 **Auslöser:**
 - aufgerufen von `lunch_4` in `lunch_4` (Tag 4, „Mittagessen in der Mess (Donnerstag)“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `bf4_fiona_blurted` ← `bf_4` (Tag 4, „Frühstück, Donnerstag (nach Truth or Dare)“) [wenn !!tod_attended › Option „"So you miss home. Anyone else ever tol…]
 - `lt3_nathan_promise` ← `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“) [Option „"Every word. Tomorrow at lunch."“]
+- `tod_pippa_golden_hour` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Pippa.“ › wenn !tod_asked_pippa && !tod_dared_pippa › …]
+- `tod_bottle_named` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Jessica.“ › wenn !tod_asked_jessica && !tod_dared_jess…]
 
 **Entscheidungen des Spielers:**
 - `lt4_nathan` Auswahl [wenn !!F(s, "tod_attended")]
   - „"What's said at the fire stays at the fire."“ → nathan erfährt von Rowan rowan_x_kept_fire_rule („At Thursday lunch he told Nathan that what is said at the fire stays at the fire.“); Affection baylee +1 (Kept the rule); Affection nathan +1 (Kept the rule, kindly)
-  - „Tell him the loud, public parts: the bottle, the sea, the pole.“ → Affection nathan +1 (Told the funny parts and kept the rest)
+  - „Tell him the loud, public parts: the bottle, the sea, the megaphone.“ → Affection nathan +1 (Told the funny parts and kept the rest)
   - „Tell him everything. Including Fiona's secret.“ → +lt4_spilled_fire; Affection baylee -1 (Passed on what was said at the fire)
 - `lt4_nathan` Auswahl
   - „"So we're eating a dinosaur."“ → Affection baylee +1 (Took the dinosaur seriously)
@@ -81,7 +84,8 @@ Alle Tische haben eine Pointe und eine leise Stelle (Nathans Schweigen, Fionas K
   - „"Your first line should be the real one."“ → Affection marit +1 (Asked for the real one)
 - `lt4_love_pippa` Auswahl [über lt4_love › wenn ASK(s) === id]
   - „"What would you put in your first line?"“ → Affection pippa +1 (Asked about her first frame)
-  - „"You've got golden hour at twenty to six, haven't you?"“ → Affection pippa +1 (Remembered golden hour)
+  - „Hand Victoria the salt, and let Pippa get to the end of a sentence.“ (nur wenn !F(s, "tod_pippa_golden_hour")) → Affection pippa +1 (Let her finish)
+  - „"You've got golden hour at six, haven't you?"“ (nur wenn F(s, "tod_pippa_golden_hour")) → Affection pippa +1 (Remembered golden hour)
 - `lt4_love_none` Auswahl [über lt4_love › wenn !ASK(s)]
   - „Pick Fiona's two-column ledger.“ → +lt4_ledger_fiona; Affection fiona +1 (Chose her ledger)
   - „Pick Leona's: date, time, place, who saw.“ → +lt4_ledger_leona; Affection leona +1 (Chose her ledger)
@@ -111,7 +115,7 @@ Alle Tische haben eine Pointe und eine leise Stelle (Nathans Schweigen, Fionas K
 - Rowan erfährt freya_x_curry_verdict („Her verdict on the Thursday mystery curry: it is Tuesday's fish, which has been to the Or…“) (`lt4_commons`)
 - Rowan erfährt anni_x_midnight_count („After the Truth or Dare fire she counted two Tower first-years back through the gate at t…“) (`lt4_far`)
 
-**Figuren (Anzahl Redezeilen):** nathan (14), baylee (8), fiona (7), leona (6), inya (6), marit (6), freya (6), hedda (6), pippa (5), trixie (5), georgie (5), maisie (4), victoria (4), branden (4), rana (3), anni (3), livvie (2), jessica (2), eloise (1), noor (1), ashton (1)
+**Figuren (Anzahl Redezeilen):** nathan (16), baylee (9), fiona (7), leona (6), inya (6), marit (6), pippa (6), freya (6), hedda (6), trixie (5), georgie (5), maisie (4), victoria (4), branden (4), rana (3), anni (3), jessica (3), livvie (2), eloise (1), noor (1), ashton (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `inya_3` („She keeps a tally of every loss in the back of a notebook, with one l…“) → `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), Freetime inya

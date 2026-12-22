@@ -38,13 +38,13 @@ Hektisch, frech und laut, voller kursiver Betonungen und „technically“; unte
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~3381 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (6, zusammen ~3407 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_branden` — 32-deck-b.js:552 · ~773 Wörter
 - `deck_branden` — 32-deck-b.js:905 · ~268 Wörter
-- `post_branden` — 32-deck-b.js:948 · ~404 Wörter
+- `post_branden` — 32-deck-b.js:948 · ~430 Wörter
 - `chat_branden` — 32-deck-b.js:686 · ~1199 Wörter
 - `isle_branden` — 32-deck-b.js:1508 · ~582 Wörter
-- `chal_branden` — 46-isle-challenge.js:799 · ~155 Wörter
+- `chal_branden` — 46-isle-challenge.js:826 · ~155 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` (branden) → `ferry_branden`
@@ -64,9 +64,9 @@ Hektisch, frech und laut, voller kursiver Betonungen und „technically“; unte
 - `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `georgie_said_after` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht !pg_met › wenn met_branden && !chat_georgie_4 && !georgie_…]
-- `georgie_thinks_dragons` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [Option „"Have you met Branden? Flame-orange hair, about ten?"“ › wenn…]
+- `georgie_thinks_dragons` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [Option „georgie_said_after“ › wenn met_branden&&!chat_georgie_4 › Opt…]
 - `met_branden` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl_enc_branden]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); +2
-- `met_georgie` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht isle_georgie_done]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; +11
+- `met_georgie` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht isle_georgie_done]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; +12
 - `placement_lost` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) < 2]
 
 **Entscheidungen des Spielers:**
@@ -96,7 +96,7 @@ Hektisch, frech und laut, voller kursiver Betonungen und „technically“; unte
   - „"Tomorrow. Bring everything you've got."“
   - „"You nearly had me on the turn before."“
 - `post_branden` Auswahl [über ferry_branden › wenn met_branden › Option „"Do you want a game, Branden?"“ › wenn !f…]
-  - „"Thanks, Branden. I'll open it on the island."“ → +branden_gave_booster
+  - „Get a foot on it before the wind does.“ → +branden_gave_booster
   - „"Keep it, champion. You won it."“ → +branden_gift_refused
 - `chat_branden` Auswahl [wenn nicht (chat_branden_1 || !branden_said_champion) && (chat_branden_2 || !FMET("brande…]
   - „"What happens when the drawer's full?"“

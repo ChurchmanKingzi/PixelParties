@@ -22,7 +22,7 @@
 //     Bibel saoirse.rowanFan; Saoirse sitzt in der Commons-Fassung am Ende der Reihe; saoirse_fan wird NICHT vorausgesetzt), fragt „What were you afraid of?“, hört ganz zu. Ehrlich → lilia_e1_done (Bibel-Stufe
 //     lilia_e1), „Good.“; Glück/Nerven → Lilia −1; Ausweichen → neutral. Dann das Angebot (Bibelwortlaut), „Why me?“ optional.
 //     Setzt lilia_met, lilia_recruited, vars.lilia_rec_day, vars.lilia_rc (1 = Commons-Fassung). Läuft es an RDAY nicht (lange Szene
-//     über das ganze Fenster), am nächsten Abend; spätestens Tag 25 („I'm on the boat tomorrow“).
+//     über das ganze Fenster), am nächsten Abend; spätestens Tag 25 („I'm on the launch tomorrow“).
 //   · lilia_gossip (Morgen danach, 07:30–13:00, Campus, überspringbar): Tomis Fassung ist an drei Stellen falsch.
 //   · bt_induction (PFLICHT; Tag nach der Rekrutierung, Great Arena, Training 15–18 Uhr): Kommt Rowan bis 15:15 nicht selbst
 //     (Ereignis am Ort ab 14:40), holt ihn Willas, wo immer er ist (bt_ind_fetch, auch in der Stadt). Rox steckt die Nadel an,
@@ -147,7 +147,8 @@ scene("lilia_recruit", { background: "@view", steps: [
   SAY("bex", "\"Chat, we are LIVE from the bungalow row, and you will not BELIEVE who —\""),
   SAY("lilia", "\"Bex. Not tonight, please.\" Warm, without turning her head. \"Thank you so much.\""),
   N("[[bex|The girl in the headset]] lowers the phone. Nobody on the row has ever seen her lower the phone."),
-  N("Halfway down, [[keoni|Keoni]] is kneeling at a loose board with his tool roll. Lilia says something to him. He takes the pencil out of his mouth and points it, without a word, at bungalow 7."),
+  IF((s) => s.day !== 23, N("Halfway down, [[keoni|Keoni]] is kneeling at a loose board with his tool roll. Lilia says something to him. He takes the pencil out of his mouth and points it, without a word, at bungalow 7.")),
+  IF((s) => s.day === 23, N("Halfway down, [[keoni|Keoni]] is up his ladder with a shutter under one arm. Lilia says something to him. He has no hand free, so he points with his chin, without a word, at bungalow 7.")),
   N("On the steps of bungalow 7, Nathan is telling Baylee something about a crab."),
   SAY("nathan", "\"— and the THING is, Baylee, the thing about the CLAW is —\""),
   N("He stops. In the middle of the sentence, with his mouth still open on the next word. As far as anybody on the row can remember, it is the first time. Baylee looks at him, then at the boardwalk, and puts his plate down."),
@@ -196,7 +197,7 @@ scene("lilia_recruit", { background: "@view", steps: [
   LEARN("lilia_x_saoirse_rates_you"),
   N("The smile is still there. It has nothing to do with what she says next."),
   SAY("lilia", "\"What were you afraid of?\""),
-  N("She waits. She doesn't help. Behind her, nobody so much as moves a plate."),
+  N((s) => "She waits. She doesn't help. Behind her, nobody " + (s.day === 23 ? "lets go of a shutter." : "so much as moves a plate.")),
   { choice: [
     OPT("\"Being watched. Getting it wrong where people could see.\"", [
       N("She listens to the whole of it. When you stop, she waits a moment longer, in case there is more."),
@@ -214,7 +215,7 @@ scene("lilia_recruit", { background: "@view", steps: [
     ])
   ] },
   SAY("lilia", "\"I get one pick a year that doesn't go through tryouts. Captain's Choice. I've never used it.\""),
-  SAY("lilia", (s) => "\"Practice is in the arena tomorrow. Come or don't. I'm on the boat " + (s.day >= 25 ? "tomorrow" : "on Friday") + ".\""),
+  SAY("lilia", (s) => "\"Practice is in the arena tomorrow. Come or don't. I'm on the launch " + (s.day >= 25 ? "tomorrow" : "on Friday") + ".\""),
   LEARN("lilia_x_captains_choice", "rowan_x_lilia_offer"),
   WITNESS(["nathan", "baylee", "tomi", "hedda", "pippa", "bex", "keoni"], "rowan_x_lilia_offer"),
   N("She doesn't sell it, and she doesn't wait to be thanked. She is already settling the kit bag on her shoulder."),
@@ -320,7 +321,8 @@ scene("bt_induction", { background: "great_arena", steps: [
   N("Whatever you tell him, he does a sum, looks appalled, and then delighted."),
   SAY("kenji", "\"Okay. Okay. We'll fix that.\""),
   N("Saoirse is lying on the bench by the tunnel with her feet up and her shoes nowhere. She opens one eye."),
-  SAY("saoirse", "\"You're the wildcard, so. Storm deck.\" The eye closes again. \"I like a man who brings his own weather.\""),
+  IF(F("saoirse_fan"), SAY("saoirse", "\"There he is. Told you.\" That's to the whole bench. The eye closes again. \"Every breakfast, I told you. A man who brings his own weather.\"")),
+  IF(NF("saoirse_fan"), SAY("saoirse", "\"You're the wildcard, so. Storm deck.\" The eye closes again. \"I like a man who brings his own weather.\"")),
   N("Priya comes over last. She holds out her hand, and you shake it, and her grip is exactly as firm as it needs to be."),
   SAY("priya", "\"Welcome to the team.\" A breath, before it. \"Congratulations. It's a good pick.\""),
   N("She means it. She goes back to her lane and doesn't look at the pin again."),

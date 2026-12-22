@@ -32,14 +32,14 @@ Abels ruhige Inselmundart, Zählen, Geduld; ein Ruderunterricht ohne Drama.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~704 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_sunny_abel` — 71-q-sunny.js:290 · ~704 Wörter
+**Code-Szenen** (1, zusammen ~728 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_sunny_abel` — 71-q-sunny.js:293 · ~728 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_sunny_abel` → `q_sunny_abel` 05:30–06:30, wiederholbar
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- nichts
+- `q_sunny_cant_row` ← `q_sunny_start` (Tag 9–66, „Forty Seconds I – Nass beim Frühstück“) [Option „"I can't row."“]
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -58,7 +58,7 @@ Abels ruhige Inselmundart, Zählen, Geduld; ein Ruderunterricht ohne Drama.
 - set q_sunny_R
 - set q_sunny_t_prev
 
-**Figuren (Anzahl Redezeilen):** abel (14), sunny (6)
+**Figuren (Anzahl Redezeilen):** abel (17), sunny (7)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_sunny_side_good` → `q_sunny_race` (Tag 20–80, „Forty Seconds IV – Die Bay Crossing“)

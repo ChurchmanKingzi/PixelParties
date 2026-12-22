@@ -31,7 +31,7 @@ Ein Satz Vorfreude, eine Entscheidung.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~53 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_design_bell` — 56-arc1-closed.js:489 · ~53 Wörter
+- `umb_design_bell` — 56-arc1-closed.js:496 · ~53 Wörter
 
 **Auslöser:**
 - Ereignis `umb_design_bell` → `umb_design_bell`, Tag 5 08:40–09:00

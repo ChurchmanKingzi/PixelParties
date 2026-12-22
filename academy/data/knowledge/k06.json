@@ -111,7 +111,7 @@
   "marit_x_sandwich_destiny": {
    "who": "marit",
    "cat": "history",
-   "text": "Her favorite piece is 'The Sandwich of Destiny', a nine-minute monologue she wrote at eleven.",
+   "text": "Her favorite piece is 'The Sandwich of Destiny', a nine-minute monologue she wrote at twelve.",
    "deep": false
   },
   "marit_x_brother": {
@@ -141,7 +141,7 @@
   "freddie_x_aquatics_for_looks": {
    "who": "freddie",
    "cat": "opinion",
-   "text": "She plays Aquatic Spells none of her Heroes can cast, because they look gorgeous in her hand.",
+   "text": "She can cast her Aquatic Spells and hardly ever does, because they look gorgeous in her hand.",
    "deep": false
   },
   "freddie_x_winifred": {
@@ -417,7 +417,7 @@
   "teobalt_x_roommate_junho": {
    "who": "teobalt",
    "cat": "relation",
-   "text": "He shares a room in Rare Hall with Park Jun-ho, and sent Jun-ho's room document back with eleven numbered comments; Jun-ho took nine of them.",
+   "text": "He shares a room in Rare Hall with Park Jun-ho, and sent Jun-ho's room document back with nineteen numbered comments; Jun-ho took nine of them.",
    "deep": false
   },
   "teobalt_x_bungalow_roofs": {
@@ -4144,18 +4144,6 @@
    "note": "geschätzt"
   },
   {
-   "key": "trixie_2",
-   "scene": "chat_row_b2",
-   "file": "37-bridge.js",
-   "day": 1,
-   "from": "10:40",
-   "to": "22:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "Frage nach Bienen zu Hause",
-   "note": "geschätzt"
-  },
-  {
    "key": "rowan_x_wildcard",
    "scene": "isle_rana",
    "file": "37-bridge.js",
@@ -4307,17 +4295,6 @@
    "how": "announced",
    "learner": "teobalt",
    "cond": "nach den Placements (verloren)",
-   "note": "geschätzt"
-  },
-  {
-   "key": "rowan_x_bungalow7",
-   "scene": "isle_teobalt",
-   "file": "37-bridge.js",
-   "day": 1,
-   "from": "10:40",
-   "to": "18:00",
-   "how": "told",
-   "learner": "teobalt",
    "note": "geschätzt"
   },
   {

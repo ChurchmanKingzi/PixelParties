@@ -220,8 +220,8 @@ WK.topic("tomasz", TOPIC("ws_ox_pitch", "\"Dunstan needs pitch for the seams.\""
 { const Co = say("constance"), Ad = say("ada"), Be = say("bess");
 WK.topic("constance", TOPIC("ws_co_sail", "\"Dunstan needs sailcloth for the Academy boat.\"", [
   Ad("\"Dunstan Keel! He's alive, then!\""),
-  Co("\"Father's canvas. In the net loft. Forty years.\" Constance doesn't look up from her net. \"He lost to me at the Harbor Cup. I won it. Nobody wrote it down.\""),
-  Be("\"She did win it, mind.\""), Ad("\"She did.\""),
+  Co("\"Father's canvas. In the net loft. Forty years.\" Constance doesn't look up from her net. \"Dunstan lost to me at the Harbor Cup.\""),
+  Be("\"She's beaten better, mind.\""), Ad("\"She has.\""),
   Co("\"Two things. Mend a net with us. Then answer me one question about the game. Then we sew.\""),
   N("They sit you on an upturned crate and give you a net needle. For an hour you knot mesh while the three of them argue about a wedding in 1987 across you, and none of them loses the thread."),
   { time: 60 },
@@ -234,7 +234,7 @@ WK.topic("constance", TOPIC("ws_co_sail", "\"Dunstan needs sailcloth for the Aca
   { flag: "ws_sail_order" }, { run: (s) => { s.vars = s.vars || {}; s.vars.ws_sail_day = s.day; } }], { when: (s) => ON(s) && !FL(s).ws_sail_order, noEcho: false }));
 WK.topic("constance", TOPIC("ws_co_sail_done", "\"Is the sail ready?\"", [
   N("The three sisters unfold it on the grass of the Net Green between them: a sail of old cream canvas, bolt-roped all round, every seam even, and no two of them sewn by the same hand."),
-  Co("\"Done.\""), Ad("\"Ada did the head.\""), Be("\"Bess did the foot.\""), Co("\"I did the rest.\""),
+  Co("\"Done.\""), Ad("\"Bess did the head.\""), Be("\"Ada did the foot. You can tell.\""), Co("\"I did the rest.\""),
   GET("Sailcloth"), { flag: "ws_sail" },
   Co("\"Tell him he can come and say thank you himself.\" A beat. \"Tuesday.\""),
   RW.card(["Spider Silk Bridge", "Capture Net", "Crimson Web", "Cloud Pillow", "Tengu Windstorm"], { table: "JOB", from: "constance" }),
@@ -269,7 +269,7 @@ scene("ws_work", { steps: [VIEW,
   { when: WI(4), say: "dunstan", text: "\"Tight. Tight as a drum.\" He knocks. She booms. \"Hear that? She's a boat now. She just doesn't know about the water yet.\"" },
   // 6–7: Pech und Farbe
   { when: WI(5), text: "You warm Ox's pitch over a brazier until it runs, and pay it into the seams with a brush the size of your thumb. It smells of pine and smoke and, faintly, of kippers." },
-  { when: WI(5), say: "dunstan", text: "\"Ox's kettle. Never washed it in forty years. Best pitch on the island.\" A pause. \"Don't tell him I said so.\"" },
+  { when: WI(5), say: "dunstan", text: "\"Ox's kettle. Never once washed it. Best pitch on the island.\" A pause. \"Don't tell him I said so.\"" },
   { when: WI(6), say: "dunstan", text: "\"Paint. She'll want a color. Order slip says nothing about color. Your choice.\"" },
   { when: WI(6), choice: [
     O("Penhallow blue.", [{ set: { ws_boat_color: "blue" } }, say("dunstan")("\"Blue. Like Agnes Penhallow's boats.\" He looks toward the cove path for a moment. \"Good. She'd have liked that.\"")]),
@@ -320,8 +320,9 @@ scene("ws_launch", { steps: [VIEW,
   N("On the harbor master's tower, Ms. Ashby runs up a string of signal flags. It takes you a moment to read them: a launching. She salutes, once, crisp as a pressed collar."),
   { when: (s) => (s.flags || {}).met_kerensa, say: "kerensa", text: (s) => "\"One boat, clinker, sixteen foot.\" Kerensa writes it in her ledger. \"Declared as: the " + BN(s) + ". Duty: none. Welcome to the register.\"" },
   say("dunstan")("\"I swore on this slip.\" Dunstan's voice is rough. He doesn't look at the four of them. \"Not a nail from you till one of mine beat you at your own table.\""),
-  { when: (s) => (V(s).ws_beat || 0) >= 3, say: "dunstan", text: "\"Well. Mine did.\"" },
-  { when: (s) => (V(s).ws_beat || 0) < 3, say: "dunstan", text: "\"Mine went and played you, and some of you he beat, and the rest of you gave him the stuff anyway.\" He swallows. \"That's better than beating. I don't know what it's called. It's better.\"" },
+  { when: (s) => (V(s).ws_beat || 0) >= 3, say: "dunstan", text: "\"Well. Mine did. Three of you. And Constance sewed him a sail before he got the chance.\"" },
+  { when: (s) => !(V(s).ws_beat || 0), say: "dunstan", text: "\"Not one of you did mine beat. Not one. And you gave him the stuff anyway.\" He swallows. \"That's better than beating. I don't know what it's called. It's better.\"" },
+  { when: (s) => (V(s).ws_beat || 0) > 0 && (V(s).ws_beat || 0) < 3, say: "dunstan", text: "\"Mine went and played you, and some of you he beat, and the rest of you gave him the stuff anyway.\" He swallows. \"That's better than beating. I don't know what it's called. It's better.\"" },
   say("tomasz")("\"WRONG!\" Ox roars, and then claps Dunstan on the back so hard the boat rocks. \"It's called a launch. SOLD!\""),
   N("Down the path from the Academy, very late and very fast, comes a wiry old man in a loud shirt with a green pennant on a broom handle. Chuck Kaboom arrives at the slip out of breath and beaming."),
   say("chuck")("\"Twelve years! I signed for her on the back of a menu. Mussels, I think. Or the dessert side. Doesn't matter. Look at her!\""),
@@ -424,7 +425,7 @@ TALK("kerensa", {
         O("\"Nothing much.\"", [Ke("\"Two point three kilograms of nothing much.\" She writes it on a tag and ties it to your strap. \"Interesting.\"")])] }]),
     TOPIC("kerensa_ledger", "\"What's that column in your ledger?\"", [
       N("The ledger of unclaimed parcels has the usual columns: date, weight, sender, addressee. And a last one, in her own small hand, headed: WHO IT WAS REALLY FOR."),
-      Ke("\"Sometimes you can tell.\" She runs a finger down it. \"A parcel for the lighthouse keeper's late wife, posted by her sister who doesn't know. That one I took to the grave. To the actual grave. Ezekiel helped.\""),
+      Ke("\"Sometimes you can tell.\" She runs a finger down it. \"A parcel for the old harbor pilot's late wife, posted by her sister who doesn't know. That one I took to the grave. To the actual grave. Ezekiel helped.\""),
       LEARN("kerensa_4"), UP("kerensa", "Asked about the last column")]),
     TOPIC("kerensa_shake", "\"Can I give one a shake, to guess what's inside?\"", [
       N("Kerensa's hand comes down flat on the parcel before yours gets anywhere near it."),
@@ -480,7 +481,8 @@ const LOTS = [
   { k: "curio", out: "a hatbox with a dent in the lid and a FRAGILE sticker on upside down.", g: 297, dec: "hat", v: 8, tags: ["pretty", "box"], items: ["Monocle", "Snow Globe", "Tin Soldier"], inside: "no hat. Something small, wrapped in tissue paper." },
   { k: "dud", out: "a box in gold paper with a red ribbon, heavy, with a tag that says DON'T OPEN TILL CHRISTMAS.", g: 2211, dec: "gift", v: 0, tags: ["pretty", "box"], inside: "a house brick, wrapped in a tea towel. On the brick, in marker: MERRY CHRISTMAS, GERALD." },
   { k: "dud", out: "a crate stenciled MACHINE PARTS with a picture of a cog.", g: 3940, dec: "machine parts", v: 0, tags: ["box"], inside: "machine parts, exactly as declared: forty-one assorted cogs, none of which fit anything on the island." },
-  { k: "dud", out: "a shoebox tied with pink ribbon and covered in felt-pen hearts.", g: 420, dec: "letters", v: 0, tags: ["paper", "pretty"], inside: "letters. Two hundred of them, all to the same person, none of them sent. You read one line and put the lid back on." },
+  { k: "dud", out: "a shoebox tied with pink ribbon and covered in felt-pen hearts.", g: 420, dec: "letters", v: 0, tags: ["paper", "pretty"], inside: "letters. Two hundred of them, all to the same person, none of them sent. You read one line and put the lid back on.",
+    seen: "letters. Two hundred of them, all to the same person, none of them sent. {N} reads one line and puts the lid back on." },
 ];
 // Mitbieter: [Id, Stadt/Schule, Art, Gebot-Zeile, Gewinn-Zeile] – {N} Name, {p} Gebot in Worten
 const BIDDERS = [
@@ -490,7 +492,7 @@ const BIDDERS = [
   ["tomasz", "town", "gamble", "{N} can't help himself. \"{p}! GOING ONCE...\" Kerensa looks at him. \"Sorry. {p}.\"", "{N} tears it open on the spot, roaring."],
   ["constance", "town", "calc", "{N} raises her knitting needle an inch. \"{p}.\"", "{N} pays and puts it in her basket, under the wool."],
   ["hesper", "town", "paper", "\"{p},\" says {n}, eyes on the handwriting rather than the parcel.", "{N} pays and reads the address label all the way back to her chair."],
-  ["gus", "town", "box", "{N} shoots a hand up. \"{p}! What's in it? Doesn't matter! {p}!\"", "{N} whoops."],
+  ["gus", "town", "box", "{N} shoots a hand up. \"{p}! What's in it? Doesn't matter! {p}!\"", "{N} whoops, and has it open before he sits down."],
   ["juno", "school", "calc", "{N} does a sum on the back of her hand. \"{p}.\"", "{N} pays without a flicker. Fourth-years don't flicker."],
   ["hamish", "school", "gamble", "{N} grins. \"{p}. For the bar. Everything's for the bar.\"", "{N} pays in coins that smell of lime."],
   ["ravi", "school", "cheap", "{N} nudges the bid up. \"{p}, and that's my coffee money.\"", "{N} pays and looks at the parcel as if it owes him a latte."],
@@ -503,6 +505,7 @@ const BIDDERS = [
   ["magnus", "school", "bluff", "{N} raises a hand like a king acknowledging a peasant. \"{p}.\"", "{N} pays as if he were doing the room a favor."],
   ["imara", "school", "calc", "{N} tilts her head at the parcel, then at Kerensa. \"{p}.\"", "{N} pays and carries it out like evidence."],
 ];
+const OPENS = ["tomasz", "gus"];   // machen das Paket an Ort und Stelle auf; bei allen anderen erfährt Rowan den Inhalt nicht
 const BID = {}; for (const b of BIDDERS) BID[b[0]] = b;
 const rng = (seed0) => { let seed = Math.imul(seed0 ^ 0x9E3779B9, 0x85EBCA6B) ^ (seed0 >>> 13); return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 const shuffle = (a, r) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -573,7 +576,9 @@ const AU_SETTLE = (s) => {
   const live = a.bid.filter(id => a.cap[id] >= Math.max(1, a.p)).sort((x, y) => a.cap[y] - a.cap[x]);
   if (!live.length) { a.res = "Nobody bids. \"Unsold.\" Kerensa puts it back on the shelf for next month, without comment."; return; }
   const w = live[0], second = live[1] ? a.cap[live[1]] : 0, price = Math.max(a.p, Math.min(a.cap[w], second + 1), 1);
-  a.res = (w !== a.ld && a.ld ? fill(BID[w][3], s, w, price) + " " : "") + "\"Sold, for " + WORDS(price) + ".\" " + fill(BID[w][4], s, w, price) + " Inside: " + lot.inside;
+  a.res = (w !== a.ld && a.ld ? fill(BID[w][3], s, w, price) + " " : "") + "\"Sold, for " + WORDS(price) + ".\" " + fill(BID[w][4], s, w, price);
+  if (OPENS.indexOf(w) < 0) return;
+  a.res += " Inside: " + fill(lot.seen || lot.inside, s, w, price);
   if (lot.v >= 10) a.res2 = "Hm. That one was worth having.";
   else if (lot.v === 0) a.res2 = "Just as well I let it go.";
 };

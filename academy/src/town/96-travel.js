@@ -205,7 +205,7 @@ TALK("petra", {
       N("Petra takes the pass in both hands and turns the pages slowly, checking each stamp against something only she can see."),
       ...RIDS.flatMap(payPage),
       P("\"And that is the last page.\" She closes the pass and holds it for a moment longer than she needs to.", { when: fullDue }),
-      { when: fullDue, say: "petra", text: () => "\"" + WORDS(ALL.length).charAt(0).toUpperCase() + WORDS(ALL.length).slice(1) + " booths. The postman took eleven years. Twenty years ago the council set this aside for whoever came next.\"" },
+      { when: fullDue, say: "petra", text: () => "\"" + WORDS(ALL.length).charAt(0).toUpperCase() + WORDS(ALL.length).slice(1) + " booths. The postman took eleven years. The day he finished, the council set this aside for whoever came next.\"" },
       Object.assign(RW.cards([[["Tarleinn the Traveler"], "BIG"], [["Tarleinn's Floating Island"], "BIG"]], { from: "petra" }), { when: fullDue }),
       { when: fullDue, coins: 150 },
       Object.assign(AFF("petra", 3, "Filled the whole Island Pass"), { when: fullDue }),
@@ -244,7 +244,7 @@ TALK("petra", {
       LEARN("petra_like_1", "petra_dislike_1")]),
     TOPIC("petra_secret", "\"Petra, have you been to all these places?\"", [
       N("Petra takes off her half-moon glasses and lets them hang on their cord. For a while there is only the clock in the bell turret, a little late."),
-      { say: "petra", text: () => "\"I have stamped " + WORDS(ALL.length) + " booths in other people's passes. I have seen eleven of them.\"" },
+      { say: "petra", text: () => "\"I have checked the stamps of " + WORDS(ALL.length) + " booths in other people's passes. I have seen eleven of the booths.\"" },
       P("\"I have never been further than Gate Hill. I walk up there, I look at the road going on, and I walk back. Roads without an end in sight do something to my stomach.\""),
       P("\"The Glass Crater is register number one. The first entry. I would like to see it once, and stamp my own pass there.\" She puts the glasses back on. \"Next year.\""),
       LEARN("petra_secret", "petra_fear", "petra_want"), AFF("petra", 2, "Asked the real question"),
@@ -279,28 +279,36 @@ SMALL("petra", { card: ["\"This came in a box of misprints from the Print Works.
 
 // ═══════════ Wilf Kettering und Parsnip, Gate Hill ═══════════
 { const Wf = say("wilf");
+const HOUSE = T.ON(/^harbor_road__0$/), HILL = (s) => !HOUSE(s);   // abends (und bei Sturm) sitzt er in seiner Küche, Karren und Pony sind nicht dabei
+const DAYTIME = (s) => s.minutes < 720 ? "Morning" : s.minutes < 1080 ? "Afternoon" : "Evening";
 TALK("wilf", {
   meet: [
-    { when: NF("cart_ok"), text: "On the verge at the top of Gate Hill a pony cart leans on three wheels, its load roped under a tarp. A chestnut pony grazes in the ditch with the patience of a monument." },
-    { when: NF("cart_ok"), text: "On the tailboard a long old man in a battered straw hat is playing patience, slowly, with a carrot tucked behind his ear." },
+    { when: AND(HOUSE, NF("cart_ok")), text: "The farmhouse kitchen smells of harness oil and onions. A long old man sits at the table, a battered straw hat on the chair beside him, playing patience by lamplight." },
+    { when: AND(HILL, NF("cart_ok")), text: "On the verge at the top of Gate Hill a pony cart leans on three wheels, its load roped under a tarp. A chestnut pony grazes in the ditch with the patience of a monument." },
+    { when: AND(HILL, NF("cart_ok")), text: "On the tailboard a long old man in a battered straw hat is playing patience, slowly, with a carrot tucked behind his ear." },
     { when: F("cart_ok"), text: "A pony cart stands on the verge at the top of Gate Hill. On the tailboard a long old man in a straw hat is playing patience." },
-    Wf("\"Afternoon, young'un. Don't mind the cart. She's resting. So's Parsnip. So am I.\"", { alias: "Old carter in a straw hat" }),
+    Wf("\"Evening, young'un. Shut the door, you'll let the warm out. Cart's up on the hill, resting. I'm down here, doing the same.\"", { when: HOUSE, alias: "Old carter in a straw hat" }),
+    Wf((s) => "\"" + DAYTIME(s) + ", young'un. Don't mind the cart. She's resting. So's Parsnip. So am I.\"", { when: HILL, alias: "Old carter in a straw hat" }),
     Wf("\"Wilf Kettering. I'm the island cart. Well, Parsnip's the cart. I'm the bit that talks.\""),
     MET("wilf", "Wilf Kettering"), LEARN("wilf_1")],
   hello: [
+    { w: AND(HOUSE, NF("cart_ok"), HAS("Elm Cart Wheel"), HAS("Tin of Axle Grease")), n: "Wilf looks at what you're carrying, and puts his cards down for once.", t: "\"Well, look at that. Bring it up the hill in the morning, young'un. I'll not do an axle by lamplight.\"" },
+    { w: AND(HOUSE, NF("cart_ok")), n: "Wilf has his boots off and his patience laid out on the kitchen table, between the teapot and the onions.", t: (s) => F("lw_start")(s) ? "\"Any luck with that wheel, young'un? No hurry. Hurry's what broke her.\"" : "\"Evening. There's tea in the pot, if you don't mind it stewed.\"" },
     { w: AND(F("lw_start"), NF("cart_ok")), n: "Wilf looks up from his patience. Parsnip does not.", t: "\"Any luck with that wheel, young'un? No hurry. Hurry's what broke her.\"" },
     { w: (s) => F("cart_ok")(s) && storm(s), n: "Rain hammers on the farmhouse roof. Wilf is oiling a harness by the stove; Parsnip's stall door bangs in the wind.", t: "\"Not today, young'un. Parsnip doesn't do thunder, and nor do I.\"" },
+    { w: AND(HOUSE, F("cart_ok")), n: "Wilf sits at the kitchen table in his socks, rubbing oil into a strap.", t: "\"Parsnip's abed, and I'm near enough. Cart's out again at seven, young'un.\"" },
     { w: F("cart_ok"), n: "Parsnip lifts her head from the verge. Wilf gathers his patience game into one neat pile.", t: "\"Where to, young'un? Wave from any road and we'll come.\"" },
-    { n: "Wilf moves a card from one pile to another, considers it, and moves it back.", t: "\"Afternoon.\"" }],
+    { n: "Wilf moves a card from one pile to another, considers it, and moves it back.", t: (s) => "\"" + DAYTIME(s) + ".\"" }],
   topics: [
     TOPIC("wilf_wheel", "\"What happened to the cart?\"", [
-      Wf("\"Lost a wheel on the hill. Felt her go, then watched it overtake us. Last I saw, it was rolling into the mill stream like it had somewhere to be.\""),
-      Wf("\"Found it at the toll bridge in four pieces. A wheel in four pieces is firewood.\""),
-      Wf("\"I can't leave Parsnip and the load on the verge, and my back won't carry a wheel. So here I sit, playing patience. It's the right game for it.\""),
+      Wf("\"Lost a wheel on the hill. Felt her go, then watched it overtake us. Last I saw, it were rolling into the mill stream like it had summat to do.\""),
+      Wf("\"Found it down at the toll bridge in four pieces. A wheel in four pieces is nowt but firewood.\""),
+      Wf("\"I can't leave our Parsnip and the load on the verge, and my back won't carry a wheel. So here I sit, playing patience. Right game for it.\"", { when: HILL }),
+      Wf("\"Our Parsnip's stood up there by the load, and she'll not leave it. I come down for my supper and go back up in the morning. My back won't carry a wheel. So I play patience.\"", { when: HOUSE }),
       { choice: [
         O("\"I could fetch what you need.\"", [
-          Wf("\"Would you? Then here's the list. A wheel from Dunstan Keel at the shipyard; he made the last one. And axle grease from Hob Penhallow's on the harbor.\""),
-          Wf("\"Dunstan'll want paying, and I've no coin till the deliveries go. Give him this.\""),
+          Wf("\"Would you, young'un? That's right good of you. Here's the list. A wheel from Dunstan Keel at the shipyard; he made the last one. And axle grease from Hob Penhallow's on the harbor.\""),
+          Wf("\"Dunstan'll want paying, and I've nowt to give him while the deliveries are stuck. Take him this.\""),
           N("He takes a card from a waistcoat pocket, worn white at the corners: Wheels."),
           Wf("\"Wheels for a wheel. He'll laugh. Tell him I want it back.\""),
           GET("Wilf's Wheels Card"), { flag: "lw_start" }, { flag: "lw_heard" }, LEARN("wilf_3"),
@@ -308,59 +316,59 @@ TALK("wilf", {
         O("\"Sorry, not today.\"", [Wf("\"Road'll still be here. So will we.\"")])] }], { repeat: true, when: AND(NF("lw_start"), NF("cart_ok")), noEcho: false }),
     TOPIC("wilf_fix", "Give him the wheel and the grease.", [
       TAKE("Elm Cart Wheel"), TAKE("Tin of Axle Grease"),
-      Wf("\"Well, look at that. Elm hub, ash rim, oak spokes. That's Dunstan all over. He'll have grumbled the whole time.\""),
+      Wf("\"Well, look at that. Elm hub, ash rim, oak spokes. That's Dunstan all over, that is. He'll have grumbled the whole while.\""),
       N("Wilf jacks up the axle with a fence post and a stone, greases the arm thick and black, and swings the wheel onto it while you hold the cart steady."),
       { fx: async () => { await TR.repairSfx(); } },
       N("Three knocks of the mallet on the linchpin. Parsnip looks round for the first time, as if she has heard something worth looking at."),
       { when: HAS("Hob's Sealed Move"), text: "You hand him the folded paper from Hob. Wilf breaks the seal of candle wax and reads it at arm's length." },
-      Object.assign(Wf("\"'Blackstache attacks.' Two weeks he's sat on that, the old pirate, waiting for my cart. Right. Tell him Tarleinn takes the long way round.\""), { when: HAS("Hob's Sealed Move") }),
+      Object.assign(Wf("\"'Blackstache attacks.' Two weeks he's been sat on that, the old pirate, waiting on my cart. Right. Tell him Tarleinn takes the long way round.\""), { when: HAS("Hob's Sealed Move") }),
       Object.assign(TAKE("Hob's Sealed Move"), { when: HAS("Hob's Sealed Move") }),
-      Wf("\"Now then. You've a seat on this cart for as long as Parsnip and I are on the road. No fare. You paid it in walking.\""),
-      Wf("\"Rules are simple. Wave from any road, outdoors, and we'll come, seven in the morning till nine at night. Not in a thunderstorm, and not while we're out on the deliveries.\""),
-      Wf("\"And I only take folk to places they've been. That's what Petra's pass is for. Saves me getting lost on someone else's account.\""),
+      Wf("\"Now then. There's a seat for you on this cart as long as me and Parsnip are on the road. Nowt to pay. You paid it in walking.\""),
+      Wf("\"Rules are simple. Wave from any road, outdoors, and we'll come, seven in the morning till nine at night. Not in a thunderstorm, mind, and not when we're out on the deliveries.\""),
+      Wf("\"And I only take folk to places they've been. That's what Petra's pass is for. Saves me getting lost on some other body's account.\""),
       Wf("\"Here. A spare from my pockets. Every cart wants a card for the road.\""),
       RW.card(["Wheels", "Warhorse", "Hammer Horse", "Tharxian Horse", "Expedition", "Tarleinn's Floating Island"], { table: "QUEST", from: "wilf" }),
       { flag: "cart_ok" }, AFF("wilf", 3, "Got the cart rolling again"), LEARN("wilf_5"),
-      { when: NF("pass_got"), say: "wilf", text: "\"No pass yet? Petra Nyqvist at the Town Hall, on the Market Square. Ask nicely, write in ink.\"" },
+      { when: NF("pass_got"), say: "wilf", text: "\"No pass yet? Petra Nyqvist at the Town Hall, on the Market Square. Ask nicely, young'un, and write in ink.\"" },
       NOTE("wilf", "You got his cart rolling again: free rides from any road to any place stamped in your Island Pass, 07:00 to 21:00, not in a storm, not during his delivery runs.")],
-      { when: AND(HAS("Elm Cart Wheel"), HAS("Tin of Axle Grease"), NF("cart_ok")), noEcho: true, hint: "The Lost Wheel", time: 20 }),
+      { when: AND(HILL, HAS("Elm Cart Wheel"), HAS("Tin of Axle Grease"), NF("cart_ok")), noEcho: true, hint: "The Lost Wheel", time: 20 }),
     TOPIC("wilf_parsnip", "\"How old is Parsnip?\"", [
       Wf("\"Twenty-two. She knows every road on this island better than I do. I hold the reins for the look of it.\""),
-      Wf("\"What do you reckon, Parsnip? Is the young'un all right?\" He waits. Parsnip flicks one ear. \"She says you'll do.\""),
+      Wf("\"What do you reckon, lass? Is the young'un all right?\" He waits. Parsnip flicks one ear. \"She says you'll do.\""),
       LEARN("wilf_habit"),
       { choice: [
         O("Scratch Parsnip behind the ears.", [N("Parsnip leans her whole considerable head into your hand and sighs through her nose."), Wf("\"Now you've done it. She'll expect that every time.\""), UP("wilf", "Made friends with Parsnip")]),
-        O("\"Shouldn't she retire? You could get a motor van.\"", [N("Wilf stops shuffling."), Wf("\"A van. On the Harbor Road.\" He looks at Parsnip, then at the long hill. \"Folk keep saying that. Some nights I think they're right, and I don't sleep.\""), LEARN("wilf_fear", "wilf_dislike_1"), DOWN("wilf", "Suggested a motor van")])] }]),
+        O("\"Shouldn't she retire? You could get a motor van.\"", [N("Wilf stops shuffling."), Wf("\"A van. On the Harbor Road.\" He looks at Parsnip, then at the long hill. \"Folk keep saying that. Some nights I reckon they're right, and I get no sleep.\""), LEARN("wilf_fear", "wilf_dislike_1"), DOWN("wilf", "Suggested a motor van")])] }], { when: HILL }),
     TOPIC("wilf_pockets", "Ask about the deck boxes in his waistcoat.", [
       Wf("\"Horse cards. Every one they ever printed, nearly. Warhorse, Hammer Horse, the Tharxian one, Cavalry. Swellpnir, if you count a goat, and I do.\""),
-      Wf("\"I'm three short of the full set. When it's done, it goes to my granddaughter.\""),
+      Wf("\"Three short of the full set, I am. When it's done, it goes to our granddaughter.\""),
       LEARN("wilf_want", "wilf_like_2")]),
     TOPIC("wilf_deck", "\"Do you play on the road?\"", [
-      Wf("\"On the tailboard, while Parsnip rests and folk wait for their parcels. Long Haul, I call it. Tarleinn and two explorers. A deck that always has somewhere else to be.\""),
+      Wf("\"On the tailboard, while Parsnip rests and folk wait for their parcels. Long Haul, I call it. Tarleinn and two explorers. A deck that's always got somewhere else to be.\""),
       DECK("wilf"), LEARN("wilf_2", "wilf_deck"),
-      Wf("\"You play Tarleinn yourself, don't you? I can tell. Traveler's hands.\""),
+      Wf("\"You play Tarleinn yourself, don't you, young'un? I can tell. Traveler's hands.\""),
       { choice: [
         O("\"I'd take the scenic route if it wins the game.\"", [Wf("\"Ha! That's the spirit. The scenic route always wins. It just doesn't say when.\""), LEARN("wilf_like_3"), UP("wilf", "Likes the long way round")]),
-        O("\"I know a quicker line for your deck, actually.\"", [Wf("\"Do you now.\" He puts the cards away. \"Folk always know a shortcut for a man who isn't in a hurry.\""), LEARN("wilf_dislike_2"), DOWN("wilf", "Offered him a shortcut")])] }]),
+        O("\"I know a quicker line for your deck, actually.\"", [Wf("\"Do you now.\" He puts the cards away. \"There's always some folk know a shortcut for a man that's in no hurry.\""), LEARN("wilf_dislike_2"), DOWN("wilf", "Offered him a shortcut")])] }]),
     TOPIC("wilf_petra", "\"Petra Nyqvist says you describe the roads for her.\"", [
       Wf("\"Every one. Over tea, slow. She writes it all down in violet. The ash fields took three cups.\""),
-      Wf("\"Every year I offer her a seat. Every year she says next year. One of these years I'll stop asking, and then she'll come.\""),
+      Wf("\"Every year I offer her a seat. Every year she says next year. One of these years I'll stop asking, and then she'll come, just you watch.\""),
       LEARN("wilf_4")], { when: F("pass_got") }),
     TOPIC("wilf_runs", "\"When are you out on deliveries?\"", [
       Wf("\"Morning run, round about half past nine, and an afternoon run after two. Sundays only the morning. Parsnip keeps Sunday.\""),
-      Wf("\"The rest of the day we're about. Seven till nine.\"")], { when: F("cart_ok"), repeat: true, time: 1 }),
+      Wf("\"Rest of the day we're about. Seven till nine.\"")], { when: F("cart_ok"), repeat: true, time: 1 }),
     TOPIC("wilf_secret", "\"Who taught you to read cards so fast?\"", [
       N("Wilf turns a card over in his big brown fingers for a while before he answers."),
-      Wf("\"Nobody. I couldn't read till I was forty. My granddaughter wanted the cards read out, and I couldn't, and she was too little to know why.\""),
-      Wf("\"So I learned. From the text boxes. 'Draw three cards and discard one.' That's my first sentence. She's grown now, on the mainland. She doesn't know.\""),
+      Wf("\"Nobody. I couldn't read till I were forty. Our granddaughter wanted the cards read out, and I couldn't, and she were too little to know why.\""),
+      Wf("\"So I learned. From the text boxes. 'Draw three cards and discard one.' That's my first sentence. She's grown now, over on the mainland. I've told her nowt.\""),
       LEARN("wilf_secret"), AFF("wilf", 2, "He told you how he learned to read"),
       NOTE("wilf", "Learned to read at forty from the text boxes of Pixel Parties cards, for his granddaughter.")], { when: AND(AFF_("wilf", 4), F("cart_ok")), noEcho: true })],
   chat: [
     "\"Long straight road, a full nosebag and somebody to talk to. That's the whole of happiness, young'un.\"",
     { t: "\"Bring Parsnip an apple one day and you'll have a friend for life. She's not proud.\"", learn: LEARN("wilf_like_1") },
-    { t: "\"Pothole by the toll bridge has been there since I was a lad. I've named it. I'll not say what.\"", learn: LEARN("wilf_dislike_3") },
-    "\"Parsnip says it'll rain by four. Parsnip's usually right. She's wrong on Tuesdays.\"",
-    { t: "\"Sit on the crates if you like. Folk who sit on the crates without moaning are my favorite folk.\"", learn: LEARN("wilf_like_4") }],
+    { t: "\"Pothole by the toll bridge has been there since I were a lad. I've given it a name. I won't say what.\"", learn: LEARN("wilf_dislike_3") },
+    "\"Parsnip says it'll rain by four. She's right, most days. She's wrong of a Tuesday.\"",
+    { w: HILL, t: "\"Sit on the crates if you like. Folk who sit on the crates without moaning are my favorite folk.\"", learn: LEARN("wilf_like_4") }],
   bye: "\"See you on the road, Wilf.\""
 });
 GIFT("wilf", { love: {
@@ -378,7 +386,7 @@ CARDS("wilf", {
     "Legendary Explorer Dajan": "\"Dajan. Finds what he needs on the way. Good habit.\"",
     "Codumbus, the Clueless Voyager": "\"Codumbus never knows where he's going and always gets there. I've some sympathy.\"" },
 });
-DUEL("wilf", { need: 0, yes: "\"A game? Sit on the tailboard. Shuffle while I water the pony. No rush.\"", no: "\"Not now, young'un. Parsnip's got that look.\"",
+DUEL("wilf", { need: 0, yes: "\"A game? Go on, then. You shuffle while I see to the pony. No rush.\"", no: "\"Not now, young'un. Parsnip's got that look.\"",
   win: "\"Took the long way round and still beat me. I like you.\"", lose: "\"Slow and steady. Parsnip's been telling folk that for twenty-two years.\"" });
 SMALL("wilf", { card: ["\"Spare from my pockets. It's not a horse, so I can part with it.\""], coins: ["\"Somebody tipped me for a parcel I never delivered. Rightly yours, I reckon.\""], thing: ["\"Found this on the road this morning. Parsnip stopped for it, so it must be something.\""] });
 }

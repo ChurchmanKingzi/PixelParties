@@ -99,8 +99,8 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | classes | 3, 5 | `Grund` | 22 | 5 | 0 | **0** | 3 Fakten |
 | club_fair | 3–4 | `Grund` | 23 | 6 | 0 | **0** | 5 Fakten |
 | bonfire | 5–6 | `Grund` | 26 | 9 | 0 | **0** | 6 Fakten |
-| town | 6–7 | `Grund` | 25 | 8 | 0 | **0** | 6 Fakten |
-| beach | 7 | `Grund` | 26 | 8 | 0 | **0** | 4 Fakten |
+| town | 6–7 | `Grund` `card_shop` | 57 | 15 | 0 | **0** | 8 Fakten |
+| beach | 7 | `Grund` | 29 | 8 | 0 | **0** | 4 Fakten |
 | week2 | ab 8 | `Grund` | 27 | 8 | 1 | **0** | 7 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 1 | 0 | 0 | **0** | — |
 | ambient | — | `Grund` | 5 | 0 | 0 | **0** | 4 Fakten |
@@ -109,16 +109,16 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:1547` (10 Zeilen):
+`93-talk-g4.js:1563` (10 Zeilen):
 
 - [immer] ` + CAP(e.txt) + `, ` + e.when + `. ` + CAP(e.det) + `. … I mention it because the cove is usually late.
-- [immer] gideon_x_runs_for_rep … "The ballot for first-year representative is in the second week. Thirty-eight voters; eleven certainties." A thin smile. "You are not o…
+- [immer] gideon_x_runs_for_rep … "The ballot for first-year representative is in the second week. Thirty-eight voters; nine certainties." A thin smile. "You are not one…
 - [immer] gideon_x_runs_for_rep … "The ballot box is in the council chamber until four, Mr. Vance. One cross, in the box, not near the box." A pause. "Miss Sterling's ph…
 - [immer] "Mr. Fullington has a box file now, and the key to an empty cupboard." The thin smile. "I am told it is the best-organized empty cupboard on the island." … gid…
 - [immer] gideon_owed_asked … "You owe me an honest answer, Mr. Vance. From the isle." He takes out the small black notebook and opens it at a page already written on. "…
 - [immer] gideon_owed_paid_seen … "The page with your answer on it is the only one I have not had to correct, Mr. Vance." He touches the notebook in his pocket. "I menti…
 - [immer] "Results stamp at the registrar's table, or they never happened. I have watched four first-years forget, and lose a win to vanity."
-- [immer] "The Battle Team trains on weekdays at three, in the Great Arena. The stands are open." He folds his gloves. "One learns a great deal from watching whom the co…
+- [immer] "I have sat through one of the Battle Team's practices." He folds his gloves. "One learns a great deal from watching whom the coach does not shout at."
 - [immer] ), GI((s) => ` … + WHERE(s, "magnus") +
 - [immer] "The terrace lamps come on at six. I count the people who look up when they do." A pause. "It is never more than three."
 

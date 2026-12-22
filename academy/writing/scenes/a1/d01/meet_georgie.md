@@ -39,13 +39,13 @@ Sehr leise, scheu und rührend, mit plötzlicher klarer Schärfe, sobald es um K
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~3528 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (6, zusammen ~3550 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_georgie` — 33a-pippa-georgie.js:332 · ~215 Wörter
-- `deck_georgie` — 31-deck-a.js:1195 · ~245 Wörter
-- `post_georgie` — 31-deck-a.js:1240 · ~421 Wörter
-- `chat_georgie` — 33a-pippa-georgie.js:429 · ~1832 Wörter
-- `isle_georgie` — 31-deck-a.js:1771 · ~629 Wörter
-- `chal_georgie` — 46-isle-challenge.js:771 · ~186 Wörter
+- `deck_georgie` — 31-deck-a.js:1196 · ~254 Wörter
+- `post_georgie` — 31-deck-a.js:1241 · ~421 Wörter
+- `chat_georgie` — 33a-pippa-georgie.js:429 · ~1845 Wörter
+- `isle_georgie` — 31-deck-a.js:1772 · ~629 Wörter
+- `chal_georgie` — 46-isle-challenge.js:798 · ~186 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` (georgie) → `ferry_georgie`
@@ -85,7 +85,7 @@ Sehr leise, scheu und rührend, mit plötzlicher klarer Schärfe, sobald es um K
 - `georgie_said_titles` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"Fourteen, and on this ship. You must be very good."“]
 - `met_inya` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › Option „"Then I'll play her, the way you said."“ ›…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn table_resolved]; +15
 - weiß `georgie_4` („She does her ordinary school lessons by correspondence in the evening…“) ← Freetime georgie [wenn nicht !s.flags["met_" + id] › wenn at(id, s) === k]; Freetime georgie [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.…]
-- `met_georgie` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“) [wenn !met_georgie]; +10
+- `met_georgie` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“) [wenn !met_georgie]; +11
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
 - weiß `georgie_x_tower_suite` („She has a suite in the Tower with five doors, one of them a cupboard.“) ← (Motor/Hülle oder nie gesetzt)
 
@@ -121,7 +121,7 @@ Sehr leise, scheu und rührend, mit plötzlicher klarer Schärfe, sobald es um K
   - „"Really? I'd have guessed lifting the trophy."“ → +georgie_winning_push; Affection georgie -1 (Asked about the trophies)
   - „"I'll bring sandwiches."“
   - „"What kind of sandwiches?"“ → Rowan erfährt georgie_x_cheese_sandwiches („Cheese sandwiches; egg goes warm, and never tuna in a hall.“); Notiz georgie: „Sandwich rulings: cheese, never tuna.“
-- `chat_georgie` Auswahl [Option „"Have you met Branden? Flame-orange hair, about ten?"“ › wenn met_branden&&!chat_…]
+- `chat_georgie` Auswahl [Option „georgie_said_after“ › wenn met_branden&&!chat_georgie_4]
   - „"Has he ever beaten you?"“ → Rowan erfährt georgie_habit („'sorry' after winning“); +georgie_thinks_dragons
   - „"What were you like at ten?"“ → Rowan erfährt georgie_x_was_youngest („She used to be the youngest everywhere she played.“); Affection georgie +1 (Said the kind thing); Notiz georgie: „Used to be the youngest everywhere, and misses it a little.“
   - „"Sounds like you've got a little fan."“
@@ -137,7 +137,7 @@ Sehr leise, scheu und rührend, mit plötzlicher klarer Schärfe, sobald es um K
   - „"White and gold on your collar. That's the tower, isn't it?"“ (nur wenn !chat_georgie_6) → Rowan erfährt georgie_x_tower_suite („She has a suite in the Tower with five doors, one of them a cupboard.“); georgie erfährt von Rowan rowan_x_commons („He is housed in the Commons, the gray-collar dorm on the beach.“); +chat_georgie_6; Notiz georgie: „Has …
   - „Ask about her workbook.“ (nur wenn !chat_georgie_3) → Rowan erfährt georgie_4 („She does her ordinary school lessons by correspondence in the evenings and is behind in l…“); +chat_georgie_3; Notiz georgie: „Does ordinary school by post, in the evenings, and is behind in languages.“
   - „"You've done all this before. Halls, finals. What's the best part of a tournament?"“ (nur wenn !chat_georgie_x&&(georgie_said_titles||chat_georgie_1)) → Rowan erfährt georgie_x_after_handshake („Her favorite part of a tournament is after the last handshake, when everyone shares sandw…“); +chat_georgie_x; Notiz georgie: „Likes the part of a tournament after the last handshake, when people share sandwiches.“
-  - „"Have you met Branden? Flame-orange hair, about ten?"“ (nur wenn met_branden&&!chat_georgie_4) → Rowan erfährt georgie_9 („Branden Sunflower has asked her for a game at every nationals since he was eight and has …“); +chat_georgie_4; weiß von Beziehung branden–georgie; +rel_branden_georgie; Notiz georgie: „Knows Branden from every nationals. He always as…
+  - „georgie_said_after“ (nur wenn met_branden&&!chat_georgie_4) → Rowan erfährt georgie_9 („Branden Sunflower has asked her for a game at every nationals since he was eight and has …“); +chat_georgie_4; weiß von Beziehung branden–georgie; +rel_branden_georgie; Notiz georgie: „Knows Branden from every nationals. He always as…
   - „Ask whether she knows Inya.“ (nur wenn met_inya&&!chat_georgie_5) → Rowan erfährt georgie_x_inya_regional („She played Inya at a regional once; Inya did not go easy on her and bought her a juice af…“); +chat_georgie_5; weiß von Beziehung georgie–inya; +rel_georgie_inya; Notiz georgie: „Knows Inya from a regional. Inya did not…
   - „Steer the talk to cards.“ (nur wenn !deck_known_georgie)
   - „"I'll leave you in peace, Georgie. Thank you."“ → Rowan erfährt georgie_x_apologizes („She apologizes for almost everything, not only for winning.“)
@@ -180,7 +180,7 @@ Sehr leise, scheu und rührend, mit plötzlicher klarer Schärfe, sobald es um K
 - Notiz georgie: „Before a duel she minds the walking in, not the game.“ — wenn nicht isle_georgie_done (`isle_georgie`)
 - +isle_georgie_done — wenn nicht isle_georgie_done (`isle_georgie`)
 
-**Figuren (Anzahl Redezeilen):** georgie (122), pippa (7)
+**Figuren (Anzahl Redezeilen):** georgie (123), pippa (7)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `georgie_said_after` → `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“)

@@ -14,12 +14,12 @@ status: ok
 # Mittagessen in der Mess (Mittwoch)
 
 ## Kurzfassung
-Das Mittagessen an Tag 3 spielt in der Mess („The Mess“, Ort `cafeteria`) zwischen Lore & History und Table Practicum. Rowan sieht die Tafel (Fish Pie, Lentil Stew, Chef's Gamble), denkt an Ashdowns Namensaufruf zurück und stellt fest, dass überall Fionas schwarz umrandete Einladung zum Bonfire Pit kursiert. Dann wählt er einen von vier Plätzen; die Tischszenen stehen auf der Karte `lunch_3_tables`.
+Das Mittagessen an Tag 3 spielt in der Mess („The Mess“, Ort `cafeteria`) zwischen Lore & History und Table Practicum. Rowan sieht die Tafel (Fish Pie, Lentil Stew, Chef's Gamble), denkt an Ashdowns Namensaufruf zurück und stellt fest, dass an drei Tischen jemand unter dem Tablettrand Fionas schwarz umrandete Einladung zum Bonfire Pit liest. Dann wählt er einen von vier Plätzen; die Tischszenen stehen auf der Karte `lunch_3_tables`.
 
 ## Festgelegt
 - Beginn: Ort `cafeteria` (`goto`, `travel: 0`), Uhr mindestens 11:00; Ende: Uhr mindestens 12:10, Szene endet in der Mess (`endAt`). Unterricht 2 (Table Practicum, Trial Domes) um 12:30. Die Szene setzt kein „Mittag erledigt“-Flag (das macht der Wrapper des Wochentags-Moduls).
 - Rückblick auf Lore: je nach `umb_rc_viktor` / `umb_rc_ashdown` / `umb_rc_notes` ein anderer Gedanke über den Namensaufruf; ohne `umb_lore_attended` („I missed Lore.“).
-- Truth or Dare heute Abend ist Vorfreude: Fionas Karte geht von Tisch zu Tisch, Tomi nimmt Quoten auf „who says Dare first“. Nichts über den Abend selbst.
+- Truth or Dare heute Abend ist Vorfreude: Fionas Karten liegen nur bei den Eingeladenen (wer keine hat, tut unbeteiligt), Tomi nimmt Quoten auf „who says Dare first“. Nichts über den Abend selbst.
 - Wahl „Where do you sit?“ mit genau vier Plätzen: Nathan und Baylee (`nathan`), Fenstertisch Bungalow 3 (`love`; heute noch keine Love-Interest-Bindung), Bungalow 6 (`commons`), Rare Hall (`far`). Setzt `vars.wd_lunch_table` auf `nathan`, `love`, `commons` oder `far`.
 - Ausleitung: Glocke 12:10, Table Practicum um halb eins, Coach Rox „does not do late“.
 
@@ -32,8 +32,8 @@ Trocken, laut, warm: Die Mess als Ort, an dem man zum ersten Mal einen Alltag sp
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~331 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lunch_3` — 46g-lunch.js:47 · ~331 Wörter
+**Code-Szenen** (1, zusammen ~336 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `lunch_3` — 46g-lunch.js:47 · ~336 Wörter
 
 **Auslöser:**
 - aufgerufen von `wd_b_3` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)

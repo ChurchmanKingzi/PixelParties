@@ -33,7 +33,7 @@ Gemeinschaft ohne Rede; Inyas Dank als Duell.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~601 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_hutch` — 71-q-inya.js:763 · ~601 Wörter
+- `q_inya_hutch` — 71-q-inya.js:765 · ~601 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_inya_hutch` → `q_inya_hutch` 18:00–21:30, wiederholbar

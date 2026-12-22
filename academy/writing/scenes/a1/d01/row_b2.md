@@ -13,7 +13,7 @@ status: ok
 # Die Veranda von Bungalow 2
 
 ## Kurzfassung
-Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Protestbanner gegen die Wurst im Abendeintopf, Freya liegt mit dem Buch auf dem Gesicht quer über zwei Stühlen, Trixie unterhält sich mit Belinda. Rowan muss sich zu Heddas vierseitigem Flugblatt verhalten und kann danach mit allen dreien reden oder eine Partie vorschlagen.
+Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Protestbanner gegen die Wurst (vor dem Abendessen: die im Eintopf vermutete; danach: es war keine drin, nur ein Brühwürfel, „a stock cube is how it STARTS“), Freya liegt mit dem Buch auf dem Gesicht quer über zwei Stühlen, Trixie unterhält sich mit Belinda. Rowan muss sich zu Heddas vierseitigem Flugblatt verhalten und kann danach mit allen dreien reden oder eine Partie vorschlagen.
 
 ## Festgelegt
 - Hedda, Freya und Trixie wohnen zusammen in Bungalow 2 (`hedda_x_dorm`, `freya_x_dorm`, `trixie_x_dorm`, `hedda_3`); Rowan lernt sie hier spätestens kennen (`met_hedda`, `met_freya`, `met_trixie`). Die Szene merkt sich, wen er schon von der Fähre kennt (`b2_knew_hedda`, `b2_knew_freya`, `b2_knew_trixie`, `b2_saw_petition`), und die Begrüßungen nehmen darauf Bezug (Zeile 27, „civil to my bench“, Belinda erinnert sich an seinen Finger bei `trixie_held_belinda`).
@@ -22,7 +22,7 @@ Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem k
 - Heddas Flugblatt (`hedda_2`): Der Witz „Is the sausage a witness, or a defendant?“ (`hedda_sausage_joke`, `hedda_dislike_4`) kostet deutlich Zuneigung und sperrt ihre Herausforderung für heute; alle vier Seiten lesen und an einem Punkt widersprechen (`hedda_leaflet_read`, `hedda_like_2`) bringt viel; vertagen geht auch.
 - Gespräch (`chat_row_b2`): Die Petition hat seit dem Hafen 81 Namen, halb Rare Hall wollte nicht ohne Anwalt; Hedda zählt alles zweimal (`hedda_x_counts_twice`). Ohne Unterschrift kann Rowan hier als 82. unterschreiben (`hedda_signed`, `rowan_x_signed_pot_petition`). Das Megafon ist für ihre Größe da, nicht für die Lautstärke (`hedda_1`, `hedda_x_megaphone_size`).
 - Freya erklärt „wicked by ten“: Um zehn sagt sie, was sie von jemandem hält und was sie daraus machen will. Nennt Rowan sie „sensible“, ist sie gekränkt (`freya_wicked_scoffed`).
-- Trixies Vater hat 40 Bienenstöcke am Moorrand und ein Bienenhotel unter der Traufe (`trixie_5`); sie will eines unter das Bungalowdach bauen und braucht ein ungestrichenes Brett (`trixie_x_needs_hive`, `trixie_2`).
+- Trixies Vater hat 40 Bienenstöcke am Moorrand und ein Bienenhotel unter der Traufe (`trixie_5`); sie will eines unter das Bungalowdach bauen und hat erst ein Brett und braucht ein zweites, ungestrichenes (`trixie_x_needs_hive`).
 - Von hier aus starten die Herausforderungen an Hedda, Freya und Trixie (vor den Placements).
 
 ## Ton
@@ -31,14 +31,14 @@ Turbulent und herzlich: drei sehr verschiedene Mitbewohnerinnen, die sich gegens
 ## Offene Fäden
 - Freyas Einladung: Veranda Bungalow 2, ab zehn Uhr abends.
 - Heddas Flugblatt (vertagt auf nach dem Abendessen bzw. morgen) und das Wurst-Thema beim Abendeintopf.
-- Trixies Bienenhotel braucht ein Brett.
+- Trixies Bienenhotel braucht ein zweites Brett.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~2214 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (2, zusammen ~2219 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `row_b2` — 37-bridge.js:1948 · ~826 Wörter
-- `chat_row_b2` — 37-bridge.js:2080 · ~1388 Wörter
+- `chat_row_b2` — 37-bridge.js:2080 · ~1393 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
@@ -97,7 +97,7 @@ Turbulent und herzlich: drei sehr verschiedene Mitbewohnerinnen, die sich gegens
 - `chat_row_b2` Auswahl [wenn nicht chat_hedda_done && chat_freya_done && chat_trixie_done && !["hedda", "freya", …]
   - „"What sort of bee is Belinda?"“ (nur wenn !chat_trixie_1 && !trixie_ferry_belinda) → Rowan erfährt trixie_x_belinda („She adopted Belinda, a stowaway honeybee who rode aboard the ferry on Hedda's hair, and i…“), trixie_like_1 („Being listened to all the way to the end of the sentence“); Affection trixie +2 (Greeted the bee); +chat_trixie_1
   - „"How is Belinda taking to dry land?"“ (nur wenn !chat_trixie_1 && trixie_ferry_belinda) → Affection trixie +2 (Asked after the bee); +chat_trixie_1
-  - „"Do you keep bees at home?"“ (nur wenn !chat_trixie_2) → Rowan erfährt trixie_5 („Her family have kept bees on the edge of a high moor back home for four generations.“); Rowan erfährt trixie_x_needs_hive („Anywhere without a hive is too quiet for her.“), trixie_2 („There is a bee hotel under the eaves of her bungal…
+  - „"Do you keep bees at home?"“ (nur wenn !chat_trixie_2) → Rowan erfährt trixie_5 („Her family have kept bees on the edge of a high moor back home for four generations.“); Rowan erfährt trixie_x_needs_hive („Anywhere without a hive is too quiet for her.“); Affection trixie +2 (Asked about home); +chat_trixie_2
   - „Back to the porch.“
 - `chat_row_b2` Auswahl [wenn nicht chat_hedda_done && chat_freya_done && chat_trixie_done && !["hedda", "freya", …]
   - „Challenge Hedda to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])

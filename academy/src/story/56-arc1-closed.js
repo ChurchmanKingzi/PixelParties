@@ -36,7 +36,7 @@
 //   S11 umb_pawn          ab Tag 6, Di–Sa 10–17 (Öffnungszeiten in 91-ambient.js): Stelle „The counter“ im Pfandhaus (town_north__3 10/5).
 //                         Der Pfandleiher hat keine Grafik und nennt keinen Namen (Bibel). Ein Duell um die Karte gibt es in Akt 1 NICHT.
 //
-// FLAGS (Abschnitt 7.3): umb_rc_ashdown, umb_rc_viktor (S04) · umb_fence_seen, umb_fence_cut_seen, umb_rattled, umb_ed_kept_out (S06) ·
+// FLAGS (Abschnitt 7.3): umb_rc_ashdown, umb_rc_viktor (S04) · umb_fence_seen, umb_fence_cut_seen, umb_fence_cut_ed (Ed stand dabei), umb_rattled, umb_ed_kept_out (S06) ·
 //   umb_yearbook_seen, umb_yearbook_copied, umb_courier_index (S07) · umb_tariq_told (S08, löst S22 aus) · umb_mulligan_sign,
 //   umb_josie_question, umb_josie_barred (S10) · umb_ferry_stub (S11).
 //   Intern/zusätzlich: umb_lore_attended, umb_lore_late, umb_lore_skip, umb_rc_notes, umb_rollcall_done · umb_vw1, umb_vw2, umb_vw_asked ·
@@ -63,7 +63,7 @@ const TH = (t) => ({ think: t });
 const TO = (m) => ({ run: (s) => { if (s.minutes < m) s.minutes = m; } });
 const AL = { vicar: "Woman in a navy suit", chuck: "Old man with a sailor's tan", josie: "Woman with red hair", tariq: "Young man with cotton gloves",
   shirin: "Girl at the tutor desk", teobalt: "Boy with a clipboard", ed: "Boy in a battered hat", viktor: "Man with a compass", leona: "Girl with a satchel",
-  ashdown: "Woman in a field vest", baylee: "Very tall boy in a straw hat", nathan: "Spiky-haired boy", tomi: "Boy in a yellow bandana", junho: "Boy with a neat fringe",
+  ashdown: "Woman in a field vest", baylee: "Very tall boy in a straw hat", nathan: "Spiky-haired boy", tomi: "Boy in a yellow bandana", junho: "Boy with neat bangs",
   freddie: "Girl with goggles on her head", trixie: "Girl with cupped hands", livvie: "Girl with a clipboard", dmitri: "Boy under a blanket", hedda: "Girl with a scrubbing brush",
   noor: "Girl with a rulebook", fiona: "Girl in black lace", inya: "Girl with the bunny clip", teo: "Boy with a clipboard" };
 const ALIAS = (id) => (typeof DATA !== "undefined" && DATA.alias && DATA.alias[id]) || AL[id] || "Somebody";
@@ -125,7 +125,10 @@ scene("umb_rollcall", {
     { when: (s) => s.minutes > HM("09:03"), jump: "late" },
     TO(HM("08:58")),
     N("The Lecture Hall again, but smaller without the staff in a row along the front and the hologram table dark in its pit. The first-years fill the bottom tiers by habit, by collar, more or less. Nobody told them to. Nobody tells anybody here anything twice."),
-    WH(MT("nathan"), N("Nathan has saved you a seat with his whole body. Baylee sits on his other side with his hat on his knee and no pencil at all.")),
+    WH(AND(MT("nathan"), NOT(F("bf3_seat_rana"))), N("Nathan has saved you a seat with his whole body. Baylee sits on his other side with his hat on his knee and no pencil at all.")),
+    WH(F("bf3_seat_nathan"), SAY("nathan", "\"I know it's not the back row,\" he whispers. \"There's NOBODY in the back row. Nobody at ALL. That's suspicious.\"")),
+    WH(F("bf3_seat_rana"), N("Second row, left. Rana is there already, alone with her notes. She moves her bag off the next chair without looking up. Farther back Nathan, who has been holding a seat for you with his whole body, sees it, and lets Baylee's hat have the chair.")),
+    WH(F("bf3_seat_rana"), N("She doesn't say good morning. You don't talk, as agreed.")),
     N("At one minute to nine Professor Ashdown comes down the side steps: field vest, a register under her arm, a pencil through the knot of her hair and a second behind her ear, for emergencies."),
     SAY("ashdown", "\"Good morning. Lore and History of the Game. I take a register, on paper, every week. You'll find I'm the only one who does. Answer to your surname, please, and don't be witty; somebody always is, and it's never as good as they hope.\""),
     N("She reads it the way you'd read a tide table you've known for years: quick, dry, looking up for every answer. Each face gets a short, level look, as if she were fitting it to its name and filing it."),
@@ -267,12 +270,13 @@ scene("umb_fence", {
     WH(AND(WITH("ed"), NF("umb_ed_waiting")), N("You're past the observatory when somebody comes crashing up the ridge path behind you, hat first.")),
     WH(AND(WITH("ed"), NF("umb_ed_waiting")), SAY("ed", "\"BUDDY! Daylight! Never alone! You were going without me!\" Ed bends over his knees, breathing like a bellows. \"I saw you from the steps. I RAN. Is that it? That's it, isn't it? It's got SCAFFOLDING.\"")),
     WH(WITH("leona"), N("On the ridge path, a little ahead of you, [[leona|a girl with a satchel]] has stopped where the pines give out. She looks round, not surprised.")),
+    WH(WITH("leona"), { flag: "umb_fence_leona" }),   // gelesen in umb_inquest (57): sie kennt das Haus schon
     WH(WITH("leona"), SAY("leona", "\"You too.\" A glance at the house. \"A building closed nine years for damage, and now a crew from the mainland to mend it. I wanted to see what they're mending.\" A pause. \"So far, paint.\"")),
     N("Close to, Umbra House is bigger than it looked from the Quad: three stories of black volcanic stone and a slate roof, and all down the south front a cage of scaffolding, poles and planks and green netting, three lifts high."),
     WH(UMB_WORKMEN, N("There are men on it: a radio on the top lift playing something with a lot of accordion, one man on the roof laying slates one at a time, two more passing a window frame up hand to hand. Nobody looks down at the path. Behind the house a white van stands on a rutted service track that goes away north.")),
     WH(NOT(UMB_WORKMEN), N("Nobody is on it now. The radio stands silent on the top lift, the tools are under a tarp, and a cement mixer sleeps with its mouth to the ground. Behind the house a rutted service track goes away north, where the crew's van comes and goes.")),
     N("On the side the scaffolding hasn't reached, every window is still boarded: nailed from the outside, in neat rows, by somebody who took his time."),
-    N("The walls are plumb. There isn't a crack in the stucco that you can find, and you look. The roofline runs dead straight from chimney to gable."),
+    N("The walls are plumb. There isn't a crack in the mortar that you can find, and you look. The roofline runs dead straight from chimney to gable."),
     N("Upstairs, between two boards, there is a gap the width of a hand, and through it, a curtain. It's still tied back, as if somebody meant to come up later and draw it."),
     N("The old chain-link fence still leans all the way round, hung with rusted DANGER · UNSAFE STRUCTURE signs, and wherever it sags somebody has clipped a new steel site panel to it."),
     N("On the corner, a builder's board: RIDGE PROPERTY · RESTORATION WORKS · NO UNAUTHORIZED ENTRY. On the old gate, older than the board, a notice in a plastic sleeve: STRUCTURAL DAMAGE · NO ENTRY · BY ORDER. No date. No signature."),
@@ -288,6 +292,7 @@ scene("umb_fence", {
     WH(UMB_WORKMEN, N("Up on the top lift the radio is playing accordion again.")),
     WH(WITH("ed"), SAY("ed", "\"BUDDY!\" Ed, arriving from the path at a run. \"Daylight! Never alone! Is it still closed? It's still closed.\"")),
     WH(AND(WITH("ed"), NF("umb_fence_rumor")), SAY("ed", "\"Tomi says they're making it a HOUSE again.\" A whisper, for Ed. \"For the best of the BEST. Black collars! Higher than Spectral!\" He thinks. \"Tomi charged me for that. I think it was worth it.\"")),
+    WH(WITH("leona"), { flag: "umb_fence_leona" }),
     WH(AND(WITH("leona"), NF("umb_fence_rumor")), SAY("leona", "\"You don't hire a mainland crew to mend a straight roof.\" She watches the scaffolding as if it might confess. \"You hire them to get a house ready. The question is for whom.\"")),
     WH(AND(NOT(WITH("ed")), NOT(WITH("leona")), NOT(WITH("teobalt")), NF("umb_fence_rumor")), TH("Nobody does up a house nine years empty for nobody. Somebody is going to live here. Nobody has said who.")),
     { flag: "umb_fence_rumor" },
@@ -307,6 +312,7 @@ scene("umb_fence", {
         N("Round the back, where the fence runs down into the long grass, one section has been cut through from top to bottom and wired shut again with green garden wire, twisted tight every hand's width. It's neat. It's the kind of neat that doesn't want to be noticed."),
         { flag: "umb_fence_cut_seen" },
         TH("Not the builders. They have a gate and a van. Somebody comes and goes this way, round the back where nobody's working, and puts it back the way they found it."),
+        WH(WITH("ed"), { flag: "umb_fence_cut_ed" }),   // gelesen in umb_ed_two (58): Ed kennt die Stelle schon
         WH(WITH("ed"), SAY("ed", "Ed has seen it too. His whole face lights up like a lamp. \"Rowan. ROWAN. That's a DOOR. That's a door made of wire. We could just —\" He already has one hand on the first twist.")),
         WH(WITH("ed"), { choice: [
           { text: "Stop him. \"Ed. No.\"", steps: [ME("\"Ed. No.\""),
@@ -335,7 +341,8 @@ scene("umb_fence", {
         WH(WITH("ed"), SAY("ed", "Ed copies you with his own thumb, then with the other thumb, then with both. \"It's either completely fine,\" he reports, \"or I'm doing it wrong.\"")),
         ] , goto: "menu" },
       { text: "Leave it for today.", steps: [
-        N("You take one last look at the curtain behind the boards. It's still tied back. Then you start down the ridge path toward the pines, and the radio follows you a long way.") ] }
+        WH(UMB_WORKMEN, N("You take one last look at the curtain behind the boards. It's still tied back. Then you start down the ridge path toward the pines, and the radio follows you a long way.")),
+        WH(NOT(UMB_WORKMEN), N("You take one last look at the curtain behind the boards. It's still tied back. Then you start down the ridge path toward the pines, and nothing follows you at all.")) ] }
     ] },
     { set: { umb_with: "" } }, { unflag: "umb_ed_waiting" },
     { time: 10 }
@@ -447,7 +454,7 @@ scene("umb_conservation", {
   background: "library",
   steps: [
     { flag: "umb_catalog_seen" },
-    N("The card catalog is a wall of little oak drawers with brass handles, each with a label in a hand that changes every few decades. HAB to HAM. You pull it."),
+    N("The card catalog is a wall of little oak drawers with brass handles, each with a label in a hand that changes every couple of years. HAB to HAM. You pull it."),
     N("Between HALDANE and HALLORAN, one card, typed, the corners soft with handling:"),
     N("HALE, A. — Surface mosaics of the interior (survey report, 40 pp.) — IN CONSERVATION (Card Archive)."),
     WH(SHIRIN_HERE, SAY("shirin", "From the tutor desk, without looking up from somebody else's probability homework: \"In conservation means ask Tariq. Tariq means ask Professor Ashdown. Ask me what that means and I'll tell you it's above my desk.\"")),
@@ -551,14 +558,16 @@ scene("umb_design_class", {
   ]
 });
 // Kern der Szene (aus der Stunde und aus der Story Hour)
+const IN_SHOP = (s) => !!(s.vars || {}).umb_chuck_shop;   // nach der Story Hour in Chucks Werkstatt (umb_chuck_roof_sh), nicht im Design Lab
 scene("umb_chuck_roof", {
   steps: [
     { flag: "umb_chuck_asked" },
-    WH(F("umb_design_attended"), N("The lab empties. Mr. Kaboom is putting blank frames back in the box one at a time, telling the last of them a story under his breath about a lighthouse that was in the wrong place, or possibly a lighthouse keeper.")),
+    WH(AND(F("umb_design_attended"), NOT(IN_SHOP)), N("The lab empties. Mr. Kaboom is putting blank frames back in the box one at a time, telling the last of them a story under his breath about a lighthouse that was in the wrong place, or possibly a lighthouse keeper.")),
     ME("\"Mr. Kaboom? What happened to Umbra House?\""),
     N("He keeps talking for half a sentence, out of habit. Then the sentence stops, and when he speaks again his voice has dropped by half, and it's short."),
     SAY("chuck", "\"Good house.\""),
-    N("A pause. Much too long for him; you can hear the light-boxes hum."),
+    WH(NOT(IN_SHOP), N("A pause. Much too long for him; you can hear the light-boxes hum.")),
+    WH(IN_SHOP, N("A pause. Much too long for him; you can hear the ship's clock tick, at the wrong time.")),
     SAY("chuck", "\"Bad roof.\" Then, as if he'd remembered he was paying for it: \"We're seeing to it.\""),
     LEARN("chuck_x_umbra_roof"),
     N("Then he claps his hands together, once, loud, and he's all the way back, big and warm and wandering."),
@@ -566,13 +575,15 @@ scene("umb_chuck_roof", {
     { choice: [
       { text: "\"The roof looks fine from the ridge.\"", steps: [ME("\"The roof looks fine from the ridge.\""),
         SAY("chuck", "\"Then the men are doing a good job.\""),
-        N("He laughs. It's a big laugh, a good one, and it doesn't get anywhere near his eyes. Then he picks up the box and goes, and the door bites him on the way out, and he doesn't seem to notice."),
+        WH(IN_SHOP, N("He laughs. It's a big laugh, a good one, and it doesn't get anywhere near his eyes. Then he turns back to the ship's clock and winds it, and goes on winding it, long past the point where a clock is wound, until you say goodbye.")),
+        WH(NOT(IN_SHOP), N("He laughs. It's a big laugh, a good one, and it doesn't get anywhere near his eyes. Then he picks up the box and goes, and the door bites him on the way out, and he doesn't seem to notice.")),
         AFF("chuck", -1, "Pushed about Umbra House"), { flag: "umb_chuck_pressed" } ] },
       { text: "\"Who's it for, when it's done?\"", steps: [ME("\"Who's it for, when it's done?\""),
         N("For a moment he looks at you properly: not the twinkle, not the cardigan. The look a man gives a card he hasn't decided about."),
         SAY("chuck", "\"For whoever's ready.\" Then the twinkle comes back on, all at once, like a porch lamp. \"Not you. Not yet. You can't even spell 'opponent'. Nobody can. Come and look.\""),
         { flag: "umb_chuck_forwhom" },
-        N("He picks up the box and goes, and the door bites him on the way out, and he doesn't seem to notice.") ] },
+        WH(IN_SHOP, N("He holds the card out for you to see, but his eyes have gone back to the ship's clock, and stay there until you go.")),
+        WH(NOT(IN_SHOP), N("He picks up the box and goes, and the door bites him on the way out, and he doesn't seem to notice.")) ] },
       { text: "\"Show me the typo.\"", steps: [ME("\"Show me the typo.\""),
         N("From his cardigan, of all places, a sleeved card: a lovely piece of art, a lovely effect, and, in the middle of the rules text, one letter that turns 'each opponent' into 'each opponet'."),
         SAY("chuck", "\"Forty thousand copies, before anybody read it out loud. 'Opponet.'\" He says it with real love. \"There's a tournament judge somewhere still angry about it. I keep it to stay humble. It hasn't worked.\""),
@@ -586,7 +597,9 @@ scene("umb_chuck_roof_sh", {
   background: "chuck_workshop",
   steps: [
     N("At the end of Story Hour the workshop empties slowly: tea mugs, crumbs, somebody's forgotten scarf. Mr. Kaboom is winding a ship's clock that has never once told the right time."),
-    { scene: "umb_chuck_roof" }
+    { set: { umb_chuck_shop: true } },
+    { scene: "umb_chuck_roof" },
+    { set: { umb_chuck_shop: false } }
   ]
 });
 
@@ -633,13 +646,13 @@ scene("umb_mulligan", {
           { text: "\"Did you know Professor Hale?\"", when: F("umb_yearbook_seen"), steps: [ME("\"Did you know Professor Hale?\""),
             N("Josie goes completely flat, the way water does before weather."),
             SAY("josie", "\"That's two questions in one, and the answer to both is last orders.\""),
-            N("She reaches up and rings the brass bell over the till, hard. It can't be much past nine. A fisherman at the dartboard turns round, confused. Nobody moves. The bell was for you."),
+            N("She reaches up and rings the brass bell over the till, hard. It isn't anywhere near closing. A fisherman at the dartboard turns round, confused. Nobody moves. The bell was for you."),
             AFF("josie", -2, "Asked about Hale"), { flag: "umb_josie_barred" }, { run: (s) => { s.vars.umb_josie_barred_day = s.day; } },
             N("At the end of the bar Viktor has turned his head. He looks at you for a long time: a bearing, taken and written down."),
-            WH(NOT(TRUST), AFF("viktor", -1, "Asked Josie about my father")),
+            WH(NOT(TRUST), AFF("viktor", -1, "Asked Josie about Professor Hale")),
             WH(TRUST, SAY("viktor", "\"You don't ask her.\" Very quietly. \"Ever.\"")),
-            WH(TRUST, AFF("viktor", -2, "Asked Josie about my father")),
-            N("He leaves money on the saucer, which Josie won't take, and goes out into the harbor dark without his map. He comes back for the map. He doesn't look at you on the way.") ] },
+            WH(TRUST, AFF("viktor", -2, "Asked Josie about Professor Hale")),
+            N("He leaves money on the saucer, which Josie won't take, and goes out onto the harbor wall without his map. He comes back for the map. He doesn't look at you on the way.") ] },
           { text: "Don't ask.", steps: [
             N("You drink your ginger beer. You look at the dartboard instead."),
             SAY("josie", "A moment. \"Smart kid.\" She refills your glass without being asked, to exactly the line."),
@@ -695,7 +708,7 @@ scene("umb_pawn", {
           { text: "Leave it there.", steps: [N("He's already back at the ring. As far as he's concerned you've gone.")] }
         ] } ] },
       { text: "Look through the card trays.", steps: [
-        N("Bent cards, played cards, cards with somebody's initials on the back in biro. Nothing astonishing today. Most days, you suspect, nothing is.") ] },
+        N("Bent cards, played cards, cards with somebody's initials on the back in ballpoint. Nothing astonishing today. Most days, you suspect, nothing is.") ] },
       { text: "Leave.", steps: [] }
     ] },
     N("The bell over the door rings behind you. The cloth over the cabinet doesn't move."),

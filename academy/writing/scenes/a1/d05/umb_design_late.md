@@ -30,7 +30,7 @@ Kurz, entspannt.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~20 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_design_late` — 56-arc1-closed.js:501 · ~20 Wörter
+- `umb_design_late` — 56-arc1-closed.js:508 · ~20 Wörter
 
 **Auslöser:**
 - Ereignis `umb_design_late` → `umb_design_late`, Tag 5 09:00–10:00

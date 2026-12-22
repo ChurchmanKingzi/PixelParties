@@ -257,7 +257,7 @@ TALK("maeve", {
       DECK("maeve"), LEARN("maeve_deck")]),
     TOPIC("mv_secret", "\"Whose deck is that behind the bar? The one with the rubber band.\"", [
       N("Maeve follows your eyes to the shelf under the till: an old deck, soft at the corners, held together with a red rubber band gone stiff with age."),
-      Mv("\"My father's.\" She taps the slate twice and doesn't write anything. \"Forty years he played that deck. Same deck. Every night, at that corner table.\""),
+      Mv("\"My father's.\" She taps the slate twice and doesn't write anything. \"Twenty years he played that deck. Same deck. Every night, at that corner table.\""),
       Mv("\"The winter he died I couldn't watch anybody play their own deck the way he played his. So I made the nights where nobody does. Singleton. Swap. Nobody gets to sit there loving their own cards.\""),
       Mv("\"I've never played it.\" A pause. \"One day. When I can get through a game without needing a minute in the back.\""),
       LEARN("maeve_secret", "maeve_want"), AFF("maeve", 2, "Asked about her father's deck"), NOTE("maeve", "The house-rule nights began the winter her father died. His deck is behind the bar; she has never played it.")],
@@ -279,7 +279,7 @@ CARDS("maeve", { tiers: { low: ["\"Hm. Goes on the slate under 'gifts'. Short li
   key: { "Slippery Pengu": "\"Pengu. Start of my turn it slides one seat over and takes a friend along. House rule: you pick where the friend lands.\"", "Guard Change": "\"Guard Change. Everybody up, everybody move. Every slide counts. One, two, three.\"", "Slippery Spikeblock": "\"Spikeblock. Every time it slides, eighty to whoever's sitting across. Goes on the slate.\"", "Leadership": "\"Leadership. Shuffle back, draw fresh. The house always reshuffles.\"" },
   hero: { "Cooldin, King of Coolness": "\"Cooldin. My father's favorite. Don't tell anybody I said that.\"", "Stellan, the Calm Cat": "\"Stellan. The pub cat. Poke him and up to three little ones come out from behind the bar.\"", "Silent Water Mizune": "\"Mizune. Tosses a Surprise and draws for it. Nothing goes to waste in my house.\"" },
   extra: ["Cooldin, King of Coolness"] });
-DUEL("maeve", { need: 2, yes: "\"One game. My table, my rules. Loser wipes it down.\"", no: "\"Bar's three deep, love. Thursday. Come on a Thursday.\"",
+DUEL("maeve", { need: 2, yes: "\"One game. My table, my rules. Loser wipes it down.\"", no: "\"Bar's three deep. Thursday. Come on a Thursday.\"",
   win: "\"Well played.\" She chalks it on the slate under your name. \"Don't make a habit of it.\"", lose: "\"Wet floor! I did put up a sign.\"" });
 SMALL("maeve", { card: ["\"Somebody left this on the corner table. Finders.\""], coins: ["\"Your change from last time. You forgot it. I don't forget.\""], thing: ["\"Lost property. Nobody's claimed it in a month. It's yours now. House rule.\""] });
 
@@ -330,7 +330,7 @@ scene("mv_single", { steps: [
   { when: (s) => !V(s, "mv_opp"), jump: "empty" },
   Mv("\"Singleton. Let's see your deck, then.\" She fans it out across the bar, faster than you can follow, and counts."),
   { label: "check" },
-  { when: (s) => singleBad(s).length > 0, say: "maeve", text: (s) => { const b = singleBad(s); return "\"Two of " + list(b.slice(0, 3)) + (b.length > 3 ? ", and " + WORDS(b.length - 3) + " more doubled up" : "") + ". One of each, love. Abilities you can stack. Nothing else.\""; } },
+  { when: (s) => singleBad(s).length > 0, say: "maeve", text: (s) => { const b = singleBad(s); return "\"Two of " + list(b.slice(0, 3)) + (b.length > 3 ? ", and " + WORDS(b.length - 3) + " more doubled up" : "") + ". One of each. Abilities you can stack. Nothing else.\""; } },
   { when: (s) => singleBad(s).length > 0, choice: [
     { text: "Rework your deck at the end of the bar.", steps: [{ deckEdit: true }], goto: "check" },
     { text: "\"Maybe next Thursday.\"", steps: [ME("\"Maybe next Thursday.\""), Mv("\"Next Thursday. The slate will still say the same thing.\"")], goto: "out" }] },
@@ -442,6 +442,9 @@ const CR = STORY.crafted = {
 };
 STORY.bondStage = (id, s) => { if (!s || !(s.flags || {})["bond_" + id]) return null; const w = WISHES[id]; return w && w.romance && DATA.people[id] && DATA.people[id].romance ? "Something More" : "Best Friends"; };
 
+// Noors Urteil (71-q-noor.js): vorgelesen (ab da kein alter Groll mehr) bzw. Quest zu Ende (Vigo geht mittwochs hinauf)
+const NOOR_TOLD = (s) => !!V(s, "q_noor_delivered") || NOOR_DONE(s);
+const NOOR_DONE = (s) => !!(STORY.quest && STORY.quest.done && STORY.quest.done(s, "noor"));
 TALK("vigo", {
   meet: [
     N("The smithy is dark and hot and smells of coal. A bald man as big as a doorway stands at the anvil with a gray beard tucked into a scorched leather apron, turning a glowing hook with a pair of tongs. He does not look up until the hook has gone from orange to gray."),
@@ -467,7 +470,7 @@ TALK("vigo", {
         BUY("Two bars. (16 Smug Coins)", 16, [GET("Bar Iron", 2), Vg("\"Two. Use your legs.\"")]),
         O("\"Not today.\"", [Vg("\"Hm. The iron will wait. It is good at that.\"")])] }], { repeat: true, noEcho: true, hint: "Shop", time: 2, when: (s) => SHOPS_OPEN(s) && SMITHY(s) && !present("vigo", s, "old_lanes__15") }),
     SHUT("vg_shut", "Ask whether he sells anything.", [
-      Vg("\"Hm. The Academy pays the shops to keep the First-Years happy, not to sell to them. Until the hunt is over, I do not sell.\" He goes back to the anvil. \"I can show you how a hook is made. That is free.\"")]),
+      Vg("\"Hm. The Academy pays the shops to keep the First-Years happy, not to sell to them. Until the rally is over, I do not sell.\" He goes back to the anvil. \"I can show you how a hook is made. That is free.\"")]),
     TOPIC("vg_sand", "\"What's the black sand in the trough for?\"", [
       Vg("\"For casting. Brass goes in sand. This sand is from the caldera, washed down to a little beach on the south side of the Headland. It holds a shape like nothing else.\""),
       Vg("\"If you ever want me to cast something, bring me the sand yourself. A bag a day, packed hard. I am too old for the rocks.\""),
@@ -476,7 +479,12 @@ TALK("vigo", {
       N("The hammer stops halfway through a blow. The room is suddenly very quiet."),
       Vg("\"No.\""),
       N("You wait. He does not elaborate. Eventually the hammer comes down again, harder than before."),
-      LEARN("vigo_2", "vigo_dislike_3"), DOWN("vigo", "Mentioned the windmill")], { noEcho: false }),
+      LEARN("vigo_2", "vigo_dislike_3"), DOWN("vigo", "Mentioned the windmill")], { when: NOT(NOOR_TOLD) }),
+    // nach Noors Quest „The Ruling“ (71-q-noor.js): Vigo und Ansel spielen mittwochs
+    TOPIC("vg_mill2", "\"Do you ever go up to the windmill?\"", [
+      N("The hammer does not stop. It lands exactly where the last blow landed."),
+      Vg("\"Wednesdays.\" He turns the iron over. \"Twelve years I thought that hill was steep. Hm. It is a hill.\"")],
+      { when: NOOR_DONE }),
     TOPIC("vg_final", "\"Did you ever play seriously?\"", [
       Vg("\"Hm. The island final. Twelve years ago. Toras, every weapon I owned. I lost it on a ruling.\""),
       Vg("\"A ruling about the King. Whether my Spell made him owe me a card. The judge said no. I said yes. I went home.\""),
@@ -498,7 +506,11 @@ TALK("vigo", {
       Vg("\"No.\" Very quietly. \"Ansel was right. It is in the rulebook, page forty. I found it three days later.\""),
       Vg("\"Twelve years I have not said it. Every year I wait, the hill to the windmill gets steeper.\" He puts the spectacles back on. \"Do not tell Maeve. She would make me walk up it tonight.\""),
       LEARN("vigo_secret"), AFF("vigo", 2, "Heard the truth about the final"), NOTE("vigo", "The ruling that cost him the island final was right. He has never told the miller, Ansel.")],
-      { when: AFF_("vigo", 6), noEcho: true }),
+      { when: AND(AFF_("vigo", 6), NOT(NOOR_TOLD)), noEcho: true }),
+    TOPIC("vg_secret2", "\"Was the ruling in the final really wrong?\"", [
+      Vg("\"No. Ansel was right. Page forty.\" He says it the way he says the price of a bar. \"I knew for twelve years. It was heavier before I said it.\""),
+      LEARN("vigo_secret"), NOTE("vigo", "The ruling that cost him the island final was right. He knew for twelve years, and has told Ansel so.")],
+      { when: AND(AFF_("vigo", 6), NOOR_DONE, (s) => !KNOWS(s, "vigo_secret")) }),
     // Schmiedestücke
     TOPIC("vg_order", "\"I need something made. For one person.\"", [
       Vg("\"Hm.\" He puts down the hammer and looks at you properly. \"Who for. And what.\""),
@@ -512,7 +524,7 @@ TALK("vigo", {
                 { coins: -w.coins }, ...Object.entries(w.need).map(([n, k]) => TAKE(n, k)),
                 { run: (s) => { s.vars["cr_day_" + id] = s.day; } },
                 Vg("\"Hm. Day after tomorrow. Not before. Good work does not hurry.\""),
-                NOTE(id, "Vigo is making " + w.item.toLowerCase() + " for [[" + id + "|them]].")] },
+                NOTE(id, "Vigo is making " + (/s$/.test(w.item) ? "a pair of " : "a ") + w.item.toLowerCase() + " for [[" + id + "|them]].")] },
               { text: "\"I'll come back when I have everything.\"", steps: [ME("\"I'll come back when I have everything.\""),
                 Vg("\"Hm. Bar iron from me. Brass and silver wire, Merrick has a crate on ferry days. Sand, the Headland.\" He rubs out nothing on the wall. \"I will remember the drawing.\""), LEARN("vigo_4")] }] }] }; }),
         { text: "\"Never mind.\"", steps: [ME("\"Never mind.\""), Vg("\"Hm. When you know, you will know.\"")] }] }],
@@ -551,7 +563,7 @@ const WISH_SC = {
     N("Pippa's hand goes to the camera around her neck before she has even thought about it. A sock is pulled over the lens: a yellow one, with a hole in the heel."),
     { say: "pippa", text: "\"Honestly? A lens cap.\" She laughs at herself. \"Not a big wish, I know. Opa Henning had a brass one for this camera. It had an H scratched on the rim with a nail. He said it was so the camera would know whose it was.\"" },
     { say: "pippa", text: "\"I dropped it off the harbor wall in Ambermouth when I was fourteen. I watched it go down. I didn't tell anybody. I've used socks ever since.\"" },
-    { say: "pippa", text: "\"Stupid, right? You can buy a plastic one for two pounds. I don't want a plastic one.\"" },
+    { say: "pippa", text: "\"Stupid, right? You can buy a plastic one for two Bucks. I don't want a plastic one.\"" },
     ME("\"It's not stupid.\""), { say: "pippa", text: "\"No?\" She looks at you over the camera, the way she looks at things she means to remember. \"No. Okay. It isn't.\"" }],
   baylee: [
     N("Baylee takes a long time to answer. He looks at his hands, which are folded on his knee like two sleeping animals."),
@@ -562,7 +574,7 @@ const WISH_SC = {
     N("Sal holds the shears up to the window and works them twice. They make a sound like a dog with a bone."),
     { say: "sal", text: "\"On purpose? No. These are shop shears. Mainland. They chew.\" He sniffs. \"My father's pair, in the shop in Naples, closed like a door in a church. Click. Finished. No argument.\"" },
     { say: "sal", text: "\"They went into the ground with him. I asked for that. My mother said I was a fool. I was. I'd do it again.\"" },
-    { say: "sal", text: "\"Nobody makes a pair like that any more. Forty years I've been looking.\" He puts the shop shears down, a little harder than needed." }],
+    { say: "sal", text: "\"Nobody makes a pair like that any more. I've been looking since my father's pair went.\" He puts the shop shears down, a little harder than needed." }],
   ines: [
     N("Inês follows your eyes to the shelf behind the espresso machine: a small silver cup, tarnished, turned so that only its back shows. One side has a handle. The other side has a stub."),
     { say: "ines", text: "\"That is the cup from the final. Runner-up. LISBOA on the front, which is why it faces the wall.\" She dries a saucer that is already dry." },
@@ -574,6 +586,7 @@ for (const [id, steps] of Object.entries(WISH_SC)) {
   scene("cr_wish_" + id, { steps: [...steps, { flag: "cr_wish_" + id }, LEARN(id + "_want"),
     NOTE(id, "Would love " + w.wish + ". Vigo Stahl in the Old Lanes makes things like that, once."), { time: 5 }] });
 }
+const PIPPA_SHOT = (s) => ["pippa_photographed", "tod_pippa_photo", "date_pippa_photo", "mn_pippa_shot_by_rowan"].some(k => !!(s.flags || {})[k]);   // Rowan hat sie schon fotografiert
 const GIVE_SC = {
   pippa: [
     N("You find Pippa at the lighthouse at the end of the afternoon, when the light goes gold and long and she can't help herself. She is photographing a gull that refuses to cooperate."),
@@ -583,9 +596,11 @@ const GIVE_SC = {
     N("She pulls the yellow sock off the lens and fits the cap on. It goes on with a click so soft and so exact that you both laugh at the same time."),
     { say: "pippa", text: "\"How did you... Who made... Rowan, it's got the H.\" Her voice goes. \"It's got the H.\"" },
     N("For a while she just holds the camera against her chest with both hands. Then she takes the cap off again, very carefully, and holds the camera out to you."),
-    { say: "pippa", text: "\"Take one of me. Please. I never... There aren't any. Of me.\"" },
+    { when: (s) => !PIPPA_SHOT(s), say: "pippa", text: "\"Take one of me. Please. I never... There aren't any. Of me.\"" },
+    { when: (s) => PIPPA_SHOT(s), say: "pippa", text: "\"Take one of me. Please. I know, there's one already. But I want one with the cap in it. So I remember which day it was.\"" },
     N("Through the viewfinder she is gold and freckled and a little blurry at the edges, laughing at something she won't say. You press the shutter. The camera makes the sound of a door closing on exactly the right moment."),
-    { say: "pippa", text: "\"I'll develop that one myself.\" She takes the camera back and does not let go of your hand straight away. \"Nobody else gets to see it first.\"" }],
+    { say: "pippa", text: "\"I'll develop that one myself.\" She takes the camera back and does not let go of your hand straight away. \"Nobody else gets to see it first.\"" },
+    { flag: "pippa_photographed" }],
   baylee: [
     N("Early morning on the shore below the Commons, the sea flat and pink. Baylee is sitting on an upturned boat with a bag of bread crusts, and every gull on the beach knows it."),
     ME("\"Baylee. Here.\""),
@@ -610,7 +625,7 @@ const GIVE_SC = {
     N("She unwraps it: a handle of drawn silver over a brass core, curved to match the other one exactly, with two small rivets. She lifts the little cup down from the shelf and holds the new handle against the stub. It fits."),
     { say: "ines", text: "\"Vigo.\" Not a question. \"That old bear. He never speaks to anyone, and he made this.\"" },
     N("She sets the cup on the shelf, both handles on, and after a long moment turns it around. LISBOA faces the room."),
-    { say: "ines", text: "\"There.\" She takes her glasses off and wipes them. \"Thirty years. It took a boy from the ferry.\"" },
+    { say: "ines", text: "\"There.\" She takes her glasses off and wipes them. \"Twenty-seven years. It took a boy from the ferry.\"" },
     { say: "ines", text: "\"Sit. I am making you a coffee, and I am drawing something better than a sword in it, and you will drink it while it is hot.\"" }],
 };
 for (const [id, steps] of Object.entries(GIVE_SC)) {

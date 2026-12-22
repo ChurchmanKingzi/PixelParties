@@ -108,13 +108,13 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 24 | 6 | 1 | **0** | 10 Fakten |
 | evening1 | 1 | `Grund` | 11 | 4 | 0 | **0** | 3 Fakten |
-| day2 | 2 | `Grund` `job_board` `cafeteria` `gym` `commons_beach` `commons_kitchen` | 50 | 19 | 0 | **0** | 7 Fakten |
-| classes | 3, 5 | `Grund` | 14 | 5 | 0 | **0** | 2 Fakten |
+| day2 | 2 | `Grund` `job_board` `cafeteria` `gym` `commons_beach` `commons_kitchen` | 52 | 19 | 0 | **0** | 7 Fakten |
+| classes | 3, 5 | `Grund` | 16 | 5 | 0 | **0** | 2 Fakten |
 | club_fair | 3–4 | `Grund` | 12 | 4 | 0 | **0** | 2 Fakten |
-| bonfire | 5–6 | `Grund` | 14 | 5 | 0 | **0** | 6 Fakten |
+| bonfire | 5–6 | `Grund` | 24 | 8 | 0 | **0** | 6 Fakten |
 | town | 6–7 | `Grund` | 17 | 3 | 0 | **0** | 4 Fakten |
 | beach | 7 | `Grund` | 13 | 4 | 0 | **0** | 2 Fakten |
-| week2 | ab 8 | `Grund` | 20 | 5 | 1 | **0** | 4 Fakten |
+| week2 | ab 8 | `Grund` | 19 | 5 | 1 | **0** | 4 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 0 | 0 | 0 | **0** | — |
 | ambient | — | `Grund` | 4 | 0 | 0 | **0** | 2 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -122,19 +122,19 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:2911` (12 Zeilen):
+`93-talk-g1.js:2975` (12 Zeilen):
 
 - [(s) => !!(STORY.quest && STORY.quest.done(s, "inya"))] \"Quick thing. The rota behind Mama's. Somebody swapped Wednesday and Thursday in pencil and didn't initial it.\" A small sideways look. \"I've initialed it fo…
 - [UPK()] \"Quick thing — … .\" Eyes down. \"I'm only telling you because telling's free.\"
 - [(s) => s.minutes >= 420 && s.minutes < 660] \"Job board's open eight till eleven. The good slips go in the first ten minutes. After that it's glass-washing.\"
-- [immer] \"A rank's worth nothing on its own. A rank with the Freshman Cup on the end of it is worth four hundred SC.\" A small sideways look. \"I've done the sums.\"
+- [(s) => s.day < 20] \"A rank's worth nothing on its own. A rank with the Freshman Cup on the end of it is worth four hundred SC. I've done the sums.\"
 - [AFTN] \"It's warm. Warm's free.\" A pause. \"I'm enjoying it while it's free.\"
-- [MET_("tomi")] \"Tomi's binder pays a coin a dozen for commons. That's under.\" Flat. \"Don't tell him I told you. Do tell him.\"
-- [(s) => s.minutes >= 1200 && s.minutes < 1290] \"I'm on Mama's sink from eight. She pays in leftovers.\" The sideways look. \"Best rate on the island.\"
+- [MET_("tomi")] \"Tomi's binder pays a coin a dozen for commons. That's under. Don't tell him I told you. Do tell him.\"
+- [(s) => s.minutes >= 1200 && s.minutes < 1290] \"I'm on Mama's sink from eight. She pays in leftovers. Best rate on the island.\"
 - [(s) => !!s.flags["met_inya"] && s.minutes >= 840 && s.minutes < 1080] met_inya … \"Inya's usually at the arcade in town in the afternoons. If you need her, follow the swearing at the cabinet.\"
-- [immer] \"Somebody sold a prismatic on the Terraces today for less than a sleeve costs.\" Very quietly. \"I nearly cried. Professionally.\"
+- [immer] \"Somebody sold a prismatic on the Terraces for less than a sleeve costs.\" Very quietly. \"I nearly cried. Professionally.\"
 - [immer] \"Quick thing — anything want carrying, sorting, mending, counting? No? Ask me again tomorrow. The answer's the same and I'm cheaper in the mornings.\"
-- [(s) => s.day >= 3] \"Ed and Viktor had a row on the steps about whose turn it was in the hammock. I settled it. A coin each.\" A small sideways look. \"Ed paid in buttons. I've a…
+- [(s) => s.day >= 3] \"Ed and Viktor had a row on the steps about whose turn it was in the hammock. I settled it. A coin each. Ed paid in buttons. I've accepted the buttons.\"
 - [(s) => s.day >= 4 && !!s.flags["met_tomi"]] met_tomi … \"Tomi wants me on his Friday book as referee. Neutral party, a coin a dispute.\" Flat. \"I said a coin and a half. He said that was robbery. I said…
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)

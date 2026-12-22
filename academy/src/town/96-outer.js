@@ -21,7 +21,8 @@
 //   Königin: Trixie erzählt vom Schwarm (eingehängt in talk_trixie_*, ws_trixie_swarm) → Edda leiht die Königin (Gegenstand
 //     „Queen Cage“, ws_queen_out) → Gewächshaus-Stelle (ws_queen_lent, Var ws_queen_day) → frühestens sieben Tage später
 //     zurückholen (ws_queen_back, PPDex.mark("bug", "bee_queen", { g: true })) → Edda (ws_queen_home, QUEST-Karte).
-//   Finnian: Geheimnis ab Zuneigung 4 (ws_finn_secret) → „Tell her“ (ws_finn_told) → Eddas Antwort (ws_edda_knew).
+//   Finnian: Geheimnis ab Zuneigung 4 (ws_finn_secret, Var ws_finn_day) → frühestens am nächsten Tag „Are you ready to tell Edda?“
+//   (ws_finn_told) → Eddas Antwort (ws_edda_knew).
 //   Odhran: Geheimnis ab Zuneigung 5 (ws_odhran_bait); Quest „The First Fish“ (falsches Köderrezept, Glückshaken) vorgemerkt.
 // Neue Gegenstände: Boat Bay Key, Queen Cage (sprites-items.js); Trinket Lucky Hook (sprites-trinkets.js); Käfer bee_queen
 //   (sprites-bugs.js, story: true); Vogel spoonbill_sandpiper (sprites-birds.js, find "maud").
@@ -34,6 +35,8 @@ const AFF_ = (id, n) => (s) => AFFD(s, id) >= n;
 const RW = STORY.reward;
 const DAYS = (k, n) => (s) => (s.day || 0) >= (((s.vars || {})[k] || 0) + n);
 const WX = (...t) => (s) => { try { return !!(STORY.weather && STORY.weather.is && STORY.weather.is(s, ...t)); } catch (e) { return false; } };
+// Regnet es (laut Wetterplan) innerhalb der nächsten n Minuten?
+const RAINBY = (s, n) => { try { for (let m = 60; m <= n + 59; m += 60) if (["rain", "storm", "hail", "snow"].includes(STORY.weather.at(s.day, s.minutes + Math.min(m, n)))) return true; } catch (e) {} return false; };
 const WET = (s) => { try { return !!(STORY.weather && STORY.weather.wet && STORY.weather.wet(s)); } catch (e) { return false; } };
 const VIEW = { bg: "@view", when: OUTSIDE };
 
@@ -167,7 +170,7 @@ TALK("jory", {
         O("\"What happened between you two?\"", [Jo("\"A game of cards.\" He looks out at the water for a long time. \"That's all you get today.\""), LEARN("jory_1")]),
         O("\"He talks about the sea like it owes him money. You're nothing like him.\"", [Jo("\"Good.\" But he looks, for a second, as if somebody had pressed on a bruise. \"...Good.\""), LEARN("jory_dislike_3"), DOWN("jory", "Compared me to Hob")])] }]),
     TOPIC("jory_mother", "\"Tell me about your mother.\"", [
-      Jo("\"Agnes Penhallow. Kept the lamp on the old pier, forty years, before the light on the point took over. Built like a bollard. Laughed like one falling over.\""),
+      Jo("\"Agnes Penhallow. Kept the lamp on the old pier, forty years, till the council put in an electric one. Built like a bollard. Laughed like one falling over.\""),
       Jo("\"Played cards like a pirate. Cheated at Snap. Never at the real game. At the real game she just won.\""),
       Jo("\"Her stone's up at St. Brannoc's. Ezekiel keeps it tidy. Tells me when Hob's been. As if I'd asked.\""),
       LEARN("jory_4"), UP("jory", "Asked about my mother"), NOTE("jory", "His mother, Agnes Penhallow, kept the lamp on the old pier. Her two boats are padlocked in his boat bay.")], { when: F("t8_jory_hire") }),
@@ -186,7 +189,7 @@ TALK("jory", {
       N("You hold out the card from the well: Pinta, the Singing Ship, with its corners gone soft. Jory doesn't take it. He knows exactly what it is."),
       Jo("\"That's the card that beat me.\" Very quiet. \"Out of his deck. On the last turn. In front of her coffin.\" He swallows. \"I threw it in the tin with the key. I'd not touch it.\""),
       ME("\"Turn it over.\""),
-      N("He does, because you are holding it out and will not stop. On the back, in big looping pencil, the hand from the first page of the ledger's grandmother:"),
+      N("He does, because you are holding it out and will not stop. On the back, in big looping pencil, in a hand you have never seen and he clearly has:"),
       N("FOR MY JORY, WHO NEVER CHECKS HIS BROTHER'S DECK. I PUT IT IN THIS MORNING. HA! LOVE, MOM."),
       N("Jory reads it twice. Then a third time, with his finger under the words, like a child. The gulls go on shouting. He doesn't."),
       Jo("\"Nineteen years.\" It comes out cracked. \"I called him a cheat over her coffin. And it was her. It was HER. Laughing.\" He puts a hand over his eyes. \"Course it was. Course it was her.\""),
@@ -212,12 +215,12 @@ TALK("jory", {
 });
 GIFT("jory", { love: {
     key: [4, ["He turns the old key over twice, looking for his own initials scratched on the bow. They aren't there. \"Not mine. Good. I'll keep it anyway. A key ought to have somebody.\""]],
-    pencil: [3, ["\"A pencil.\" He sharpens it on the spot with a penknife. \"Ledger's had a biro in it since spring. Felt like a lie.\""]] },
+    pencil: [3, ["\"A pencil.\" He sharpens it on the spot with a penknife. \"Ledger's had a ballpoint in it since spring. Felt like a lie.\""]] },
   hate: { feather: [0, ["\"Gull feather.\" He holds it like a summons. \"Hob ties flies with these. Give it him.\""]] } });
 CARDS("jory", {
   tiers: { low: ["\"Noted.\" He writes it down. \"In the ledger. Under 'received'.\""], mid: ["\"That's a sound card. Sound as a good keel.\""],
-    high: ["\"...That's too good for an old man on a crate.\" He puts it away very carefully all the same."], top: ["He looks at it for a long time. \"Mother would have liked you. She'd have cheated you at Snap, mind.\""] },
-  key: { "Von Pixmarck, the Iron Chancellor": "\"The Chancellor. Never lifts a hand. Sends the bill at the end of the day.\" A pause. \"My sort of man.\"", "Spearman": "\"Spearman. Stands at the door. Something of yours stirs, and he's had it.\"", "Shield of Death": "\"Hits back when you hit me. I'll not start it, mind. I never start it.\"" },
+    high: ["\"...That's too good for an old man on a crate.\" He puts it away very carefully all the same."], top: ["He looks at it for a long time. \"Mother would have liked you. She'd have cheated you at Snap, but she'd have liked you.\""] },
+  key: { "Von Pixmarck, the Iron Chancellor": "\"The Chancellor. Never lifts a hand. Sends the bill at the end of the day.\" A pause. \"My sort of man.\"", "Spearman": "\"Spearman. Stands at the door. Something of yours stirs, and he's had it.\"", "Shield of Death": "\"Hits back when you hit me. I'll not start it. I never start it.\"" },
   hero: { "Boris, the Guardian of Blackport": "\"Boris. Nothing leaves his side of the table. Not a card. Not a boat.\"", "Stellan, the Calm Cat": "\"Stellan. Sits still. Knock him and three more come out of the shed.\"" },
 });
 DUEL("jory", { need: 1, yes: "\"Sit, then. I'll not attack first. Don't take it personally.\"", no: "\"Not now. I've three boats to write down.\"",
@@ -250,7 +253,9 @@ WK.spot({ id: "jw_rack", label: "The drying rack", map: "cove_path", tx: 44, ty:
 scene("jw_fire", { steps: [VIEW,
   N("A ring of blackened stones on the sand. Penhallows might hide a thing here, if they wanted it found by the next tide."),
   N("You turn over every stone. Under the last one: a little drop of green sea glass, frosted soft. No key."),
-  { item: "Sea Glass", n: 1 }, { flag: "jw_fire" }, { think: "Not here. Somewhere a six-year-old would think was clever." }, { time: 15 }] });
+  { item: "Sea Glass", n: 1 }, { flag: "jw_fire" },
+  { when: (s) => !(s.flags || {}).jw_hob_hint, think: "Not here. Jory said Hob would know. Maybe I should stop turning over stones and ask him." },
+  { when: (s) => !!(s.flags || {}).jw_hob_hint, think: "Not here. Somewhere a six-year-old would think was clever." }, { time: 15 }] });
 scene("jw_rack", { steps: [VIEW,
   N("An old drying rack for nets, its poles gray and split. Something hangs from the top bar: a cork float, carved with a J. Hollow?"),
   N("It isn't hollow. It's a float. Somebody carved a J on it a long time ago and then nothing else happened to it for fifty years."),
@@ -308,7 +313,7 @@ TALK("maud", {
     Mu("\"Maud Pengelly. I keep the bird count.\" Still a whisper. \"Seventeen sanderlings. And you, which makes eighteen of us.\""),
     LEARN("maud_1", "maud_3"), MET("maud", "Maud Pengelly")],
   hello: [
-    { w: F("ws_spoonbill_seen"), n: "Maud lowers her binoculars when she sees you, and for the first time ever her eyes are smiling before her mouth.", t: "\"Our friend,\" she whispers. \"I saw your footprints. Very few. Well done.\"" },
+    { w: F("ws_maud_seen"), n: "Maud lowers her binoculars when she sees you, and for the first time ever her eyes are smiling before her mouth.", t: "\"Our friend,\" she whispers. \"Stand on this side. The light's better, and they've stopped minding you.\"" },
     { w: (s) => s.minutes >= 840, n: "Maud is in the hide with her notebook on her knee and a thermos lid of tea going cold beside her.", t: "\"Come in. Close the flap. Slowly. Good. There's a heron asleep on one leg. Don't wake him; he's had a day.\"" },
     { n: "Maud has her binoculars up. She raises one finger without lowering them: wait.", t: "\"...Turnstone. Good morning,\" she whispers, to you or the bird." }],
   topics: [
@@ -317,8 +322,8 @@ TALK("maud", {
       { when: F("met_hedda"), say: "maud", text: "\"The girl from the Academy. Hedda. Her tally's better than mine.\" A whisper, but a fierce one. \"I've never said that about anybody. Don't tell her. She'd be unbearable. She'd be right.\"" },
       LEARN("maud_3", "maud_5"), UP("maud", "Asked about the count")]),
     TOPIC("maud_rope", "\"What's the rope across the shingle for?\"", [
-      Mu("\"Nesting ground. Terns and plovers lay their eggs right on the stones; you can't see them until you've stepped on them.\""),
-      Mu("\"Every spring I put the rope back. Post by post. Same order. Thirty-four years. The posts have names.\" A pause. \"I won't tell you the names. You'd laugh. Everyone laughs at the third post.\""),
+      Mu("\"In spring it's the nesting ground. Eggs right on the stones. In autumn it's where the travelers sleep. Either way, you can't see them until you've stepped on them.\""),
+      Mu("\"Every spring I put the rope back, and every autumn. Post by post. Same order. Thirty-four years. The posts have names.\" A pause. \"I won't tell you the names. You'd laugh. Everyone laughs at the third post.\""),
       { choice: [
         O("\"I won't laugh. What's the third post called?\"", [Mu("\"...Gerald.\" You don't laugh. It is very nearly the hardest thing you have ever done. Maud watches you not laughing, and nods, satisfied."), UP("maud", "Didn't laugh at Gerald")]),
         O("\"I'll walk round it. Promise.\"", [Mu("\"Good. That's all anybody needs to do. It's amazing how few do it.\"")])] },
@@ -347,7 +352,7 @@ TALK("maud", {
   chat: [
     { t: "\"Low tide at dawn. That's the whole secret. Everything else is patience.\"", learn: LEARN("maud_like_1") },
     "\"The birds were here first. We're the visitors with notebooks.\"",
-    "\"Mind the rope. Mind the stones. Mind the eggs you can't see.\"",
+    "\"Mind the rope. Mind the stones. Mind the ones you can't see.\"",
     { t: "\"Dogs off the lead on the Spit. I don't hate dogs. I hate what they're for, in May.\"", learn: LEARN("maud_dislike_2") },
     "\"Oatcakes. Always oatcakes in a hide. They don't rustle.\""],
   bye: "\"I'll walk slowly.\""
@@ -360,7 +365,7 @@ CARDS("maud", {
   tiers: { low: ["\"A card. With a bird on it?\" She checks. \"No. Lovely anyway.\""], mid: ["\"I don't play. But this is a pretty thing. Thank you.\""],
     high: ["\"Too good for a woman who doesn't play.\" She keeps it anyway, in the notebook, flat as a pressed flower."], top: ["She looks at it a long while. \"I'll give it to Hedda one day, when she's old and I'm older.\""] },
 });
-SMALL("maud", { card: ["\"Somebody left it in the hide. A card, between the boards. Birds don't play.\""], coins: ["\"For the bus. You walked here. Next time, walk slower.\""], thing: ["\"Found on the tide line. It isn't a bird. You have it.\""] });
+SMALL("maud", { card: ["\"Somebody left it in the hide. A card, between the boards. Birds don't play.\""], coins: ["\"For Wilf's cart, going back. He won't take it. Offer.\""], thing: ["\"Found on the tide line. It isn't a bird. You have it.\""] });
 // Ortsfassung (T.placeTalk, 94-town-b.js): die Grundfassung spielt morgens am Möwenpfahl des Spit; nachmittags in der Vogelhütte ein eigenes Gespräch
 STORY.talkHome.maud_day2 = ["w_spit_wreck"];
 if (T.placeTalk) T.placeTalk("maud", "w_bird_hide", {
@@ -384,7 +389,7 @@ if (T.placeTalk) T.placeTalk("maud", "w_bird_hide", {
         ME("\"What are you counting today?\""),
         Mu("\"Everything that lands,\" she whispers. \"Redshank, dunlin, two curlew, and one heron who doesn't count, because he's asleep.\" A pause. \"He counts. I'm being unkind.\"")])] }],
   hello: [
-    { w: F("ws_spoonbill_seen"), n: "Maud looks round as you duck into the hide, and her eyes are smiling before her mouth.", t: "\"Our friend,\" she whispers. \"Sit. The heron's back.\"" },
+    { w: F("ws_maud_seen"), n: "Maud shuffles along the bench to make room as you duck into the hide, without taking her eyes off the water.", t: "\"There you are,\" she whispers. \"Sit. The heron's back.\"" },
     { n: "Maud has her binoculars up. She raises one finger without lowering them: wait. Then a tick in the notebook.", t: "\"...Dunlin. Hello,\" she whispers, to you or to the bird." }]
 });
 
@@ -409,10 +414,10 @@ scene("ws_pools", { steps: [VIEW,
 
 // ── Heddas Reaktion (eingehängt in talk_hedda_*) ──
 scene("werft_hedda_bird", { steps: [
-  ME("\"Hedda. I saw a bird on the Spit. A sandpiper, brick red, with a bill like a little spoon.\""),
+  ME("\"Hedda. I saw a bird. A sandpiper, brick red, with a bill like a little spoon.\""),
   Hd("\"No you didn't.\" Instantly. \"Spoon-billed sandpipers are critically endangered and breed in Chukotka. CHUKOTKA. That's the other side of the WORLD.\""),
   N("You describe it: the sweep of the bill through the water, the red, the dunlins. Hedda's face goes through disbelief, fury and something that looks almost like grief, very fast."),
-  Hd("\"...That's a spoon-billed sandpiper.\" Very small. \"You saw a spoon-billed sandpiper. And I've been out on that Spit every week since I got here.\""),
+  Hd("\"...That's a spoon-billed sandpiper.\" Very small. \"You saw a spoon-billed sandpiper. And I've been out LOOKING, every week, since I got here.\""),
   { choice: [
     { text: "\"I promised the person who told me I wouldn't say where.\"", steps: [
       ME("\"I promised the person who told me I wouldn't say where.\""),
@@ -420,8 +425,8 @@ scene("werft_hedda_bird", { steps: [
       N("She takes out her tally book, finds a new page, and writes at the top, in capitals: SPOON-BILLED SANDPIPER. Then, smaller: seen by Rowan. Confirmed by me, because I believe him. Then she underlines it twice."),
       Hd("\"That's the first bird in this book I didn't see myself. Don't let it go to your head. It's a very good bird.\""),
       AFF("hedda", 3, "Saw a spoon-billed sandpiper and kept the secret")] },
-    { text: "\"Maud told me where. On the seaward side, at first light.\"", steps: [
-      ME("\"Maud told me where. On the seaward side, at first light.\""),
+    { text: "\"Maud told me where. On the Spit, the seaward side, at first light.\"", steps: [
+      ME("\"Maud told me where. On the Spit, the seaward side, at first light.\""),
       Hd("\"MAUD told you?\" Hedda goes white, then red. \"Maud Pengelly told you a secret, and you're telling me.\" She shuts her tally book with a snap. \"Don't. Don't do that. Not with her.\""),
       Hd("\"...But thank you for telling me you saw it. That part I'm glad of.\""),
       AFF("hedda", 1, "Told me about the spoon-billed sandpiper"), AFF("maud", -2, "Told Hedda where the bird was")] }] },
@@ -455,8 +460,12 @@ TALK("edda", {
       Ed("\"You should name things after what beat you. Then you visit them every morning, and they make honey.\""),
       LEARN("edda_5"), UP("edda", "Asked about the hive names")]),
     TOPIC("edda_weather", "\"Is it going to rain?\"", [
-      Ed("\"Listen.\" You listen. The hum is a little lower than before, a little closer. \"They are coming home early. In an hour, rain. Imogen's flags will go up in fifty minutes. She is always ten minutes behind my bees.\""),
-      LEARN("edda_4")]),
+      // ihre Vorhersage stimmt immer: sie liest den Wetterplan (STORY.weather.at)
+      { when: (s) => RAINBY(s, 90) && s.minutes < 1140, say: "edda", text: "\"Listen.\" You listen. The hum is a little lower than before, a little closer. \"They are coming home early. In an hour, rain. Imogen's flags will go up in fifty minutes. She is always ten minutes behind my bees.\"" },
+      { when: (s) => RAINBY(s, 90) && s.minutes >= 1140, say: "edda", text: "\"Yes.\" She lays one hand flat on the nearest hive. \"They are packed in tight at the door and nobody is fanning. In an hour. Walk quickly.\"" },
+      { when: (s) => !RAINBY(s, 90) && RAINBY(s, 360), say: "edda", text: "\"Not yet.\" She watches the hive door for a minute by her own counting. \"They are still going out, but not far. Rain, but later. Take a hat.\"" },
+      { when: (s) => !RAINBY(s, 360), say: "edda", text: "\"No.\" She doesn't look at the sky at all. \"They go out light and come home heavy, and nobody is in a hurry. Six hours, dry. After that, ask me again.\"" },
+      LEARN("edda_4")], { repeat: true, time: 4, when: (s) => !WET(s) }),
     TOPIC("edda_sell", "\"Do you sell queens?\"", [
       Ed("\"No.\" Very plainly. \"A queen is not owned. She is lent, and she comes home. I have lent queens to farms across the island. Every one came home.\""),
       LEARN("edda_2")]),
@@ -489,7 +498,7 @@ TALK("edda", {
       { flag: "ws_queen_home" }, AFF("edda", 3, "Brought my queen home"), AFF("trixie", 1, "Took Edda's queen home properly")],
       { when: (s) => !!(s.flags || {}).ws_queen_back && ((s.items || {})["Queen Cage"] || 0) > 0 && !(s.flags || {}).ws_queen_home, noEcho: false }),
     TOPIC("edda_told", "\"Finnian has something to tell you. He asked me to come with him.\"", [
-      N("Finnian comes out of the house and stands in front of his aunt with his gloved hands clenched. He tells her. It takes a long time and a lot of 'ah, well' and one pen, taken out of his jumper pocket and held up like evidence."),
+      N("Finnian comes out of the house and stands in front of his aunt with his gloved hands clenched. He tells her. It takes a long time and a lot of 'ah, well' and one pen, taken out of his sweater pocket and held up like evidence."),
       Ed("\"I know.\""),
       Fi("\"You... what?\""),
       Ed("\"Since your first week. The pen in your pocket. Dr. Aydın's label. I can read, Finnian.\" She takes his gloved hand, very simply. \"Why do you think you have never lifted a frame?\""),
@@ -548,18 +557,18 @@ TALK("finnian", {
       N("Finnian takes half a step back, though you haven't moved."),
       Fi("\"Ah, I would, I would, only there's the ledger, and the gloves are only for jars, and I've a thing.\" He laughs. Nothing was funny."),
       LEARN("finnian_dislike_2"), DOWN("finnian", "Pushed me toward the hives")]),
-    TOPIC("finn_secret", "\"What's the pen in your jumper pocket?\"", [
+    TOPIC("finn_secret", "\"What's the pen in your sweater pocket?\"", [
       N("Finnian's hand goes to the pocket before he can stop it. For a while he doesn't answer. Then he takes it out and puts it on the table between you: an injector pen with Dr. Aydın's label on it."),
       Fi("\"I'm allergic.\" Very quiet. No laugh at all. \"To bees. Badly. One sting and I'd need that, and then the doctor, and then the ferry home.\""),
       Fi("\"She took me in when nobody else would. Mom couldn't. Dad wouldn't. Aunt Edda said 'send him', just that, two words. I'll not let her down by being the nephew who can't go near the bees.\""),
       { choice: [
-        O("\"You should tell her. I'll come with you, if you want.\"", [Fi("\"...Would you?\" He turns the pen over and over. \"Not today. Soon. When I've the words. Would you really come?\""), ME("\"Really.\""), { flag: "ws_finn_told" }, AFF("finnian", 2, "Offered to come with me")]),
+        O("\"You should tell her. I'll come with you, if you want.\"", [Fi("\"...Would you?\" He turns the pen over and over. \"Not today. Soon. When I've the words. Would you really come?\""), ME("\"Really.\""), AFF("finnian", 2, "Offered to come with me")]),
         O("\"Your secret's safe with me.\"", [Fi("\"Thanks.\" He puts the pen back. \"Thanks. That's... yeah.\""), AFF("finnian", 1, "Kept my secret")])] },
-      { flag: "ws_finn_secret" }, LEARN("finnian_secret", "finnian_5"),
+      { flag: "ws_finn_secret" }, { run: (s) => { s.vars.ws_finn_day = s.day; } }, LEARN("finnian_secret", "finnian_5"),
       NOTE("finnian", "Badly allergic to bee stings; carries a pen from Dr. Aydın's. Hasn't told his aunt.")], { when: AFF_("finnian", 4), noEcho: true }),
     TOPIC("finn_tell_now", "\"Are you ready to tell Edda?\"", [
       Fi("\"...I am. I think I am. Will you come out with me? She'll be at the hives. I'll stand on the path.\""), { flag: "ws_finn_told" }],
-      { when: (s) => !!(s.flags || {}).ws_finn_secret && !(s.flags || {}).ws_finn_told }),
+      { when: (s) => !!(s.flags || {}).ws_finn_secret && !(s.flags || {}).ws_finn_told && s.day > ((s.vars || {}).ws_finn_day || 0) }),
     TOPIC("finn_deck", "\"Do you play?\"", [
       Fi("\"Dogs! Good boys, the lot of them. Loyal and slow and, and this is the important bit, no wings.\" He grins. \"I talk to them while I play. They listen better than the bees.\""),
       DECK("finnian"), LEARN("finnian_deck")]),
@@ -567,13 +576,13 @@ TALK("finnian", {
   chat: [
     "\"Aunt Edda says I've the patience of a queen. I think she means I lie about a lot.\"",
     "\"Honey? Love it. On toast. A long way from where it was made.\"",
-    { t: "\"Cold mornings are the best. No bees. Just me and the jars and a bit of frost.\"", learn: LEARN("finnian_like_3") },
+    { t: "\"Cold mornings are the best. No bees. Just me and the jars and a bit of mist.\"", learn: LEARN("finnian_like_3") },
     { t: "\"Wasps as well, before you ask. Not a fan. I'm not a fan of anything with a back end like that.\"", learn: LEARN("finnian_dislike_3") }],
   bye: "\"See you, Finnian.\""
 });
 GIFT("finnian", { love: {
     pencil: [4, ["\"A pencil! A proper one!\" He tries it on the corner of a label. \"Oh, that's soft. That's lovely. I'll draw you something with it. Not a bee.\""]],
-    pin: [3, ["\"A rabbit in a party hat!\" He pins it straight onto his jumper. \"No wings. Perfect.\""]] },
+    pin: [3, ["\"A rabbit in a party hat!\" He pins it straight onto his sweater. \"No wings. Perfect.\""]] },
   hate: { feather: [0, ["\"Ah, a feather.\" He holds it at arm's length. \"Flying things. I'll, ah... I'll give it to Aunt Edda for the smoker.\""]] } });
 CARDS("finnian", {
   tiers: { low: ["\"For me? Ah, you're very good.\""], mid: ["\"That's a good card, that is. Look at the art on it!\""],
@@ -638,7 +647,7 @@ TALK("odhran", {
       Od("\"Ah, they do. I feed them the bait the fish turn their noses up at. Which is all of it.\" He tosses a scrap; a gull takes it out of the air. \"Somebody ought to enjoy it.\""),
       LEARN("odhran_5"), UP("odhran", "Noticed the gulls")]),
     TOPIC("odhran_tea", "\"I'd love a cup of tea.\"", [
-      Od("\"Now there's a sentence.\" He pours with ceremony. It is strong enough to stand a spoon in. \"Fish can wait. They do.\""),
+      Od("\"Now there's a sentence.\" He pours with ceremony. It comes out nearly black, and smells very slightly of bait. \"Fish can wait. They do.\""),
       LEARN("odhran_like_1"), UP("odhran", "Had a cup of tea with me"), { time: 15 }]),
     TOPIC("odhran_gadget", "\"Have you tried a fish finder? They're cheap now.\"", [
       Od("\"A fish finder.\" He considers it with great courtesy. \"And what would I do with a fish, once it was found? No, no. Let them keep their privacy.\""),

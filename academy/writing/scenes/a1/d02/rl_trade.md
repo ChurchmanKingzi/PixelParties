@@ -20,7 +20,7 @@ Merrick, der Marktschreier, will Guardian Beast Shu, die Ratte, für sein Tierkr
 - Merrick Sloane (`met_merrick`): Marktschreier, Kartonhändler, „honest man“. Er spielt den Ochsen nie, aus Prinzip. Sein Gerücht: Tamsins Möwe hat eine Karte mit einer Ratte.
 - Die Kette:
   - Inês (Café Cantrip) tauscht Cheese gegen Coffee oder Tea; Tea will niemand.
-  - Greta Holm (Holm Photographic, vierzig Jahre Klassenfotos) tauscht gegen Cute Camera, eine Sackgasse.
+  - Greta Holm (Holm Photographic, alle Klassenfotos der Academy) tauscht gegen Cute Camera, eine Sackgasse.
   - Hob Penhallow, mit Glasauge „Nelson“: Der Arzt hat ihm den Kaffee verboten. Er nimmt Coffee oder zwei Tokens; lässt Rowan Ashton verhandeln, reicht einer.
   - Old Tamsin und ihre Möwe Admiral: Crying Seagulls gegen die Ratte. Der Admiral pickt Ashton an den Kragen.
 - Fehlversuche werden nicht gezählt. Wer eine Karte tauschen will, die im Rallye-Deck steckt, muss sie vorher herausnehmen.
@@ -35,10 +35,10 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~1844 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (5, zusammen ~1845 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `rl_trade` — 97h-rally-trade.js:59 · ~617 Wörter
 - `rl_tr_ines` — 97h-rally-trade.js:106 · ~334 Wörter
-- `rl_tr_greta` — 97h-rally-trade.js:137 · ~229 Wörter
+- `rl_tr_greta` — 97h-rally-trade.js:137 · ~230 Wörter
 - `rl_tr_hob` — 97h-rally-trade.js:166 · ~334 Wörter
 - `rl_tr_tamsin` — 97h-rally-trade.js:197 · ~330 Wörter
 

@@ -29,8 +29,8 @@ Ein Blick, ein Gedanke.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~91 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_viktor_wall` — 71-q-viktor.js:709 · ~91 Wörter
+**Code-Szenen** (1, zusammen ~94 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_viktor_wall` — 71-q-viktor.js:713 · ~94 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

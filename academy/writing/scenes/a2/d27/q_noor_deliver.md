@@ -31,8 +31,8 @@ Vigo kaum Worte, Werkstattgeräusche; Ansel rostiges Lachen. Noor bleibt genau.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1199 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_noor_deliver` — 71-q-noor.js:509 · ~1199 Wörter
+**Code-Szenen** (1, zusammen ~1238 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_noor_deliver` — 71-q-noor.js:514 · ~1238 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

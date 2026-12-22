@@ -13,7 +13,7 @@ status: ok
 # Teobalt und die Ausladeordnung
 
 ## Kurzfassung
-Vor der Steuerhaustür fragt ein Junge mit Klemmbrett Rowan, in welcher Reihenfolge das Gepäck von Bord geht; er stellt sich als Teobalt Fullington vor, hat eine Liste mit drei Punkten (Ausladeordnung, sein verschwundener Tacker, ein vertraulicher dritter) und gibt Rowan eine Kopie. Im Gespräch: warum Listen, sein Ziel fürs Jahr, die vier Tintenfarben, sein Deck, ein Spiel am Donnerstag. Auf der Insel misst er den Quad in Schritten ab, erzählt vom Zimmerdokument und Park Jun-hos elf Kommentaren und will die Bungalows der Commons auflisten; vor den Placements nimmt er eine Herausforderung an, wenn die Zeit reicht.
+Vor der Steuerhaustür fragt ein Junge mit Klemmbrett Rowan, in welcher Reihenfolge das Gepäck von Bord geht; er stellt sich als Teobalt Fullington vor, hat eine Liste mit drei Punkten (Ausladeordnung, sein verschwundener Tacker, ein vertraulicher dritter) und gibt Rowan eine Kopie. Im Gespräch: warum Listen, sein Ziel fürs Jahr, die vier Tintenfarben, sein Deck, ein Spiel am Donnerstag. Auf der Insel misst er den Quad in Schritten ab, erzählt vom Zimmerdokument und seinen neunzehn Kommentaren für Park Jun-ho und will die Bungalows der Commons auflisten; vor den Placements nimmt er eine Herausforderung an, wenn die Zeit reicht.
 
 ## Festgelegt
 - Teobalt Fullington: dunkelblaues Haar in ordentlichen Spitzen, langer roter Mantel bis zum Kragen zugeknöpft, Klemmbrett, Ersatzstift hinterm Ohr, Seiten in vier Tintenfarben liniert. Rowan lernt ihn kennen (`met_teobalt`) auf der Fähre oder spätestens auf dem Quad („The Wildcard: the one name on the passenger list in ink … Teobalt Fullington, Rare Hall.“).
@@ -25,7 +25,7 @@ Vor der Steuerhaustür fragt ein Junge mit Klemmbrett Rowan, in welcher Reihenfo
 - Farbcode (`teobalt_x_color_code`, `chat_teobalt_x`, wirkt in `tf_notice`): Teal Sorgen, Orange gewöhnlich, Violett gelöst, Grau unentschieden – „the whole of the island“ ist grau. Rowan war grau, „At present you are orange.“ Mit „Start with the pier“ gibt Rowan ihm eine Methode (Aff +3, PIER auf neuer Seite).
 - Deck (`deck_teobalt`): Order of Tusca, Kontrolle; Hatusbal verbietet das Mischen, jede Tuscan-Karte fügt eine Klausel hinzu. Rowan zählt die Liste auswendig auf (Teobalt weiß `rowan_x_reads_decks`; bei „On a screen“ auch `rowan_x_plays_online`).
 - Spiel am Donnerstag (`teobalt_thursday`, `teobalt_x_game_thursday`): „This one“ – Tag 4.
-- Insel (`isle_teobalt`, Quad): Rare Hall bis zur Wegkreuzung 212 Schritte (`teobalt_x_paces`). Er teilt sein Zimmer in Rare Hall mit Park Jun-ho; dessen Zimmerdokument (nur Überschriften) hat Teobalt binnen einer Stunde mit elf nummerierten Kommentaren zurückgegeben, neun davon hat Jun-ho übernommen (wie `isle_junho` und die Bibel: Jun-ho schreibt, Teobalt kommentiert nummeriert); Version drei vor dem Abendessen, später Version vier (`teobalt_x_roommate_junho`, `rel_junho_teobalt`, wirkt in `tf_advice`). Rowan nennt Bungalow 7; Teobalt will die Commons-Bungalows auflisten, „how much of it the rules know about“ (`teobalt_x_bungalow_list`); kennt Rowan Maisies Werkbank, erfährt Teobalt `maisie_1`. Nach den Placements kennt er Rowans Ergebnis (`rowan_x_placement_record`, Dome 2). `isle_teobalt_done` wirkt in `tf_notice`.
+- Insel (`isle_teobalt`, Quad): Rare Hall bis zur Wegkreuzung 212 Schritte (`teobalt_x_paces`). Er teilt sein Zimmer in Rare Hall mit Park Jun-ho; dessen Zimmerdokument (nur Überschriften) hat Teobalt binnen einer Stunde mit neunzehn nummerierten Kommentaren zurückgegeben, neun davon hat Jun-ho übernommen (wie `isle_junho` und die Bibel: Jun-ho schreibt, Teobalt kommentiert nummeriert); Version drei vor dem Abendessen, später Version vier (`teobalt_x_roommate_junho`, `rel_junho_teobalt`, wirkt in `tf_advice`). Dass Rowan in Bungalow 7 wohnt, weiß er aus der Verlesung; Teobalt will die Commons-Bungalows auflisten, „how much of it the rules know about“ (`teobalt_x_bungalow_list`); kennt Rowan Maisies Werkbank, erfährt Teobalt `maisie_1`. Nach den Placements kennt er Rowans Ergebnis (`rowan_x_placement_record`, Dome 2). `isle_teobalt_done` wirkt in `tf_notice`.
 - Herausforderung (`chal_teobalt`) nur bis 13:00: „Three things. A game is thirty minutes …“; nach dem Spiel bestreitet er bei Niederlage den Sonnenstand („Eleven degrees“). Danach `chal_teobalt_done`, ein zweites Spiel lehnt er ab.
 
 ## Ton
@@ -39,13 +39,13 @@ Höflich-pedantische Komik mit großer Wärme: Teobalt redet in nummerierten Pun
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~3237 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (6, zusammen ~3234 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_teobalt` — 37-bridge.js:837 · ~717 Wörter
 - `deck_teobalt` — 37-bridge.js:1231 · ~284 Wörter
 - `chat_teobalt` — 37-bridge.js:1052 · ~1162 Wörter
 - `teobalt_list` — 37-bridge.js:978 · ~218 Wörter
-- `isle_teobalt` — 37-bridge.js:2342 · ~674 Wörter
-- `chal_teobalt` — 46-isle-challenge.js:445 · ~182 Wörter
+- `isle_teobalt` — 37-bridge.js:2342 · ~671 Wörter
+- `chal_teobalt` — 46-isle-challenge.js:446 · ~182 Wörter
 
 **Auslöser:**
 - Platz `ferry_bridge` (teobalt) → `ferry_teobalt`
@@ -146,7 +146,7 @@ Höflich-pedantische Komik mit großer Wärme: Teobalt redet in nummerierten Pun
   - „"About item two." Hold out the stapler you found in the lounge.“ (nur wenn found_stapler && !stapler_returned)
   - „"Who would take a stapler?"“ (nur wenn !stapler_returned && !found_stapler)
 - `isle_teobalt` Auswahl [wenn nicht isle_teobalt_done]
-  - „"Eleven. Is that a declaration of war?"“ → Affection teobalt +1 (Asked about the comments)
+  - „"Nineteen. Is that a declaration of war?"“ → Affection teobalt +1 (Asked about the comments)
   - „"How many of the eleven did he take?"“ → Affection teobalt +2 (Asked for the number)
   - „"It sounds as if they've given you a roommate exactly like you."“ → Affection teobalt +2 (Saw the resemblance)
 - `isle_teobalt` Auswahl [wenn nicht isle_teobalt_done]
@@ -178,21 +178,21 @@ Höflich-pedantische Komik mit großer Wärme: Teobalt redet in nummerierten Pun
 - lernt teobalt kennen (Teobalt Fullington) — wenn nicht isle_teobalt_done (`isle_teobalt`)
 - Rowan erfährt teobalt_x_paces („He paces out distances and writes them down: Rare Hall to the middle of the Quad is 212 p…“) — wenn nicht isle_teobalt_done (`isle_teobalt`)
 - Rowan erfährt teobalt_x_roommate_junho („He shares a room in Rare Hall with Park Jun-ho, and sent Jun-ho's room document back with…“) — wenn nicht isle_teobalt_done (`isle_teobalt`)
-- Haltung teobalt→junho +1 (Took his eleven comments well) — wenn nicht isle_teobalt_done (`isle_teobalt`)
+- Haltung teobalt→junho +1 (Took his nineteen comments well) — wenn nicht isle_teobalt_done (`isle_teobalt`)
 - +rel_junho_teobalt — wenn nicht isle_teobalt_done (`isle_teobalt`)
 - teobalt erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn nicht isle_teobalt_done › wenn placement_won (`isle_teobalt`)
 - teobalt erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn nicht isle_teobalt_done › wenn placement_done && !placement_won (`isle_teobalt`)
-- teobalt erfährt von Rowan rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“) — wenn nicht isle_teobalt_done (`isle_teobalt`)
 - +isle_teobalt_done — wenn nicht isle_teobalt_done (`isle_teobalt`)
-- Notiz teobalt: „Shares a room in Rare Hall with Park Jun-ho, whose room document he sent back with eleven…“ — wenn nicht isle_teobalt_done (`isle_teobalt`)
+- Notiz teobalt: „Shares a room in Rare Hall with Park Jun-ho, whose room document he sent back with ninete…“ — wenn nicht isle_teobalt_done (`isle_teobalt`)
 
-**Figuren (Anzahl Redezeilen):** teobalt (114), baylee (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** teobalt (113), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `teobalt_x_unloading_order` („He asked the captain three times about the unloading order, the third…“) → `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“)
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `teobalt_teal_noticed` → Logik in 93-talk-g3.js
 - `chat_teobalt_1` → `teobalt_stapler` (Tag 1, „Teobalts Tacker kommt zurück“)
+- weiß `teobalt_5` („He is the eldest of six and ran the household calendar from the age o…“) → `q_teobalt_start` (Tag 15–25, „The Thing That Can't Be Scheduled I – Ein Teller für den Ratssaal“)
 - `chat_teobalt_2` → `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“)
 - `chat_teobalt_x` → `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“)
 - `teobalt_thursday` → Freetime teobalt

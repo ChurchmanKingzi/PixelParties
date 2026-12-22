@@ -14,12 +14,12 @@ status: ok
 # Riffgang unter dem Cliff Path
 
 ## Kurzfassung
-Nach dem Abendessen kommt Viktor mit Stiefeln und ohne Seil auf den Steg und nickt nach Westen. Geht Rowan mit, wandern sie bei Ebbe im Mondlicht über das Riff unter dem Cliff Path; Viktor zeigt, dass die offizielle Karte das Riff hundert Meter falsch hat. Schweigen oder nach seiner Karte fragen bringt Vertrauen; „Who are you looking for?“ beendet den Gang früh.
+Nach dem Abendessen kommt Viktor mit Stiefeln und abgeblendeter Lampe, ohne Seil, auf den Steg und nickt nach Westen. Geht Rowan mit, wandern sie bei Ebbe im Dunkeln über das Riff (der Mond geht an diesen Abenden erst später auf) unter dem Cliff Path; Viktor zeigt, dass die offizielle Karte das Riff hundert Meter falsch hat. Schweigen oder nach seiner Karte fragen bringt Vertrauen; „Who are you looking for?“ beendet den Gang früh.
 
 ## Festgelegt
-- Nur mit `umb_rope_held` und `umb_wants_more`, ohne `viktor_trust`, Tag 9–14 außer 13, abends 19:30–21:00 in den Commons, höchstens einmal je Abend, nicht nach zweimal Hinterhergehen.
+- Nur mit `umb_rope_held` und `umb_wants_more`, ohne `viktor_trust`, Tag 9–14 außer 13, abends 19:30–21:00 in den Commons, höchstens einmal je Abend, nicht nach zweimal Hinterhergehen, nur an Abenden ohne Regen in den nächsten drei Stunden.
 - „Not tonight.“ → Viktor geht allein (Angebot an einem späteren Abend erneut).
-- Weg: unter Spectral Tower auf den Cliff Path, über Eisensprossen hinab aufs Riff. Viktor hält die amtliche Karte gegen den Mond: etwa hundert Meter Abweichung. "They drew it from the boat. You can't draw a reef from a boat." → `viktor_x_reef_map`. Fall-Erzählung "The Sealstone Steps, fifty-nine" (vier Schwestern, der vierte Korb kam voll zurück).
+- Weg: unter Spectral Tower auf den Cliff Path, über Eisensprossen hinab aufs Riff. Viktor hält die amtliche Karte an die Lampe: etwa hundert Meter Abweichung. "They drew it from the boat. You can't draw a reef from a boat." → `viktor_x_reef_map`. Fall-Erzählung "The Sealstone Steps, fifty-nine" (vier Schwestern, der vierte Korb kam voll zurück).
 - Schweigend mitgehen → +2, `umb_second_walk`. „Show me where your map has it right.“ → seine handgezeichnete Karte, "Nobody's asked to see it." +2, `umb_second_walk`. „Who are you looking for, Viktor?“ → "Tide's turning." −1, Fehltritt (`vars.umb_trust_extra` +2), `umb_walk_early`; früher Rückweg, Viktor biegt zum Zeltplatz ab; Hinterhergehen → "Don't." `umb_followed` +1, −2.
 - Vollständiger Gang zählt als zweite Unternehmung; Vertrauensprüfung. Steht `viktor_trust`: "Twice now. … <Tag>. Dusk. The falls. The ledge over the water." → `umb_journal_invite`, `vars.umb_journal_day` (nächster Tag; im Handgelenk-Fall frühestens Tag 20; nie Tag 13 oder 20).
 - Zurück 23:40 ("twenty to twelve"), direkt Schlaf.
@@ -33,8 +33,8 @@ Stille Nachtwanderung, fast meditativ; das Glück liegt im Nicht-Reden. Viktor t
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~522 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_second_walk` — 57-arc1-rope.js:757 · ~522 Wörter
+**Code-Szenen** (1, zusammen ~577 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_second_walk` — 57-arc1-rope.js:767 · ~577 Wörter
 
 **Auslöser:**
 - Ereignis `umb_second_walk` → `umb_second_walk` 19:30–21:00, wiederholbar

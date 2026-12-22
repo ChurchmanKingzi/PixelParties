@@ -32,8 +32,8 @@ Noor genau, ohne Triumph; der Satz über das Wiederverlieren am Ende.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~652 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_noor_table` — 71-q-noor.js:382 · ~652 Wörter
+**Code-Szenen** (1, zusammen ~641 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_noor_table` — 71-q-noor.js:386 · ~641 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

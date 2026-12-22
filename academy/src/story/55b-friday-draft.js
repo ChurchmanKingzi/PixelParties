@@ -18,6 +18,7 @@
 const W = STORY.world;
 const WH = (cond, step) => Object.assign({}, step, { when: cond });
 const ME = (t) => ({ say: "rowan", text: t });
+const ROUTE = (id) => (s) => !!(STORY.romance && STORY.romance.route(s) === id);   // Partnerin (42b-romance-route.js)
 const TO = (m) => ({ run: (s) => { if (s.minutes < m) s.minutes = m; } });
 const RICH = (s) => (s.coins || 0) >= 150;
 // Rowans eigener Abend (fnd.js): S.fnd.cur bleibt bis zum Heimweg stehen, S.fnd.history trägt record/top/dropped (O-029)
@@ -125,6 +126,11 @@ scene("fd_sign", {
     WH((s) => !!s.flags.fd_eve_find && RICH(s), { say: "nathan", text: "\"You FOUND it? You found it! I didn't ask how. I'm not asking how. Was it Tomi?\"" }),
     WH((s) => !!s.flags.fd_eve_find && !RICH(s), { say: "nathan", text: "\"You didn't find it.\" Not a question. Then, fast: \"The rail's better anyway. You get to see everybody's mistakes. Mostly mine.\"" }),
     { text: "Around him, the rest of what Dex's bag will turn into your pod: [[inya|a girl with a bunny keychain]], already sitting, chin on her fist; [[tomi|a boy]] flipping through a binder of prices; [[kenji|a boy with headphones round his neck]], who has not looked up." },
+    // im Battle Team (bt_induction, 55e-captains-choice.js) ist Kenji seit ein paar Tagen Rowans Teamkollege
+    WH((s) => !!s.flags.team_pick, { say: "kenji", text: "\"Vance.\" He still doesn't look up, but one finger lifts off the deck box. \"I've logged tonight as practice. Three rounds, forty-eight cards. You should log it too. Dom checks.\"" }),
+    // Inya-Route: der letzte gewöhnliche Abend, und sie sitzt im selben Pod
+    WH(ROUTE("inya"), { text: "Inya hasn't said anything either. One foot has hooked the chair next to hers and pulled it out by a hand's width." }),
+    WH(ROUTE("inya"), { say: "inya", text: "\"He said table four.\" To the box of pencils. \"This is table two. I checked.\"" }),
     { text: "And three people from town who look like they have been coming every Friday since before you were born: [[hob|an old fisherman with a glass eye]] and [[ola|a busker in patched overalls]]," },
     { text: "and [[laszlo|a man in a waistcoat with a ring on every finger]], shuffling a deck very fast." },
     WH(RICH, { think: "A hundred and fifty at the counter. Forty-eight cards I keep. Here goes." }),
@@ -175,6 +181,9 @@ scene("fd_walk", {
     { show: "nathan" },
     { text: "The last cart up the hill left at nine. So you walk: the harbor road, the lamps doubled in the black water, the smell of diesel and fried dough, a dog asleep across the doorway of the bait shop." },
     { text: "Nathan talks the whole way. His picks, in order, with commentary. Which ones were mistakes (none of them, he has decided). His brothers, all three, and what each of them would have drafted, and why each of them would have been wrong." },
+    WH(ROUTE("inya"), { show: "inya" }),
+    WH(ROUTE("inya"), { text: "Inya walks on your other side with her picks in a paper bag. Halfway along the harbor her hand comes out of the hoodie pocket and turns up in yours. She is looking at the boats." }),
+    WH(ROUTE("inya"), { say: "inya", text: "\"Pick nine wasn't a mistake,\" she tells Nathan, past you. \"Pick nine was a cry for help.\" And then, not to Nathan: \"I had a good Friday. Don't write it down.\"" }),
     WH((s) => !!s.flags.fd_railed, { say: "nathan", text: "\"And you watched the whole thing! From the RAIL! Like a scout! Did you see the fisherman? Did you see what he did to me? He did it so NICELY.\"" }),
     WH((s) => !s.flags.fd_railed, { say: "nathan", text: "\"And the fisherman! Did you play the fisherman? He beat me so NICELY. He said 'good game, son' and I almost cried. He has a glass eye. I think the glass eye is the good one.\"" }),
     WH(VSN(true), { say: "nathan", text: "\"And YOU beat me. Then you shook my hand like a dad at a bank. I'm going to remember that handshake forever.\"" }),
@@ -188,6 +197,8 @@ scene("fd_walk", {
     WH((s) => !!s.flags.team_pick, { say: "nathan", text: "\"And you're on the BATTLE TEAM. My roommate. I tell people. I tell people who didn't ask. I told the guard on the ferry dock, and he hadn't asked either.\"" }),
     { time: 15 },
     { bg: "main_street" },
+    WH(ROUTE("inya"), { text: "At the corner of the avenue she lets go. Livvie is outside the last fry stand with two paper cones and an expression. \"She's splitting the bill to the chip,\" says Inya. \"Go. I'm faster than both of you.\"" }),
+    WH(ROUTE("inya"), { exit: "inya" }),
     { text: "Up the avenue, past the closed shutters and the one café still open, the hill getting steeper. Nathan gets quieter as it gets steeper, which you have never seen happen before." },
     { text: "Then, halfway up, unprompted, at about half his usual volume:" },
     { say: "nathan", text: "\"This is the best month I've ever had. You know that? Ever. Out of all of them.\" He kicks a pebble ahead of him and follows it. \"And you're all right. For a guy who never talks.\"" },

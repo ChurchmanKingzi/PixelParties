@@ -32,8 +32,8 @@ Still, früh, fast ohne Worte. Baylee sagt in der ganzen Szene höchstens dreize
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~253 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_baylee_start` — 71-q-baylee.js:156 · ~253 Wörter
+**Code-Szenen** (1, zusammen ~254 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_baylee_start` — 71-q-baylee.js:156 · ~254 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_baylee_start` → `q_baylee_start` 06:30–08:00

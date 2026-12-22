@@ -190,19 +190,23 @@ scene("q_viktor_start", {
       OPT(`Read the note.`, []),
       OPT(`"What does the note say?"`, [VK(`"Read it. It isn't private."`), VK(`A pause. "It's worse than private. It's a deadline."`)])
     ] },
-    N("V. — One face. FROM LIFE: not a photograph, not from memory. On the critique wall by five o'clock, Thursday, the day before finals. After that I grade whatever is pinned up. You can do this. — F."),
+    N("V. — One face. FROM LIFE: not a photograph, not from memory. On the critique wall by five o'clock on the Thursday before finals. After that I grade whatever is pinned up. You can do this. — F."),
     { flag: "q_viktor_note" },
     VK(`"Felix runs the studio. GD140. Visual Language of a Card."`),
     VK(`A pause. "The one I go to."`),
     VK(`"Every Hero has a face. I hand in the ground and an oval. Three times now."`),
     LEARN("viktor_9", "viktor_13"),
     { choice: [
-      OPT(`"What happens if the oval's still empty on Thursday?"`, [VK(`"An F. My second this term."`), VK(`A pause. "Two's probation. A name on a list in the Chancellor's office."`),
+      OPT(`"What happens if the oval's still empty by finals?"`, [VK(`"An F. My second this term."`), VK(`A pause. "Two's probation. A name on a list in the Chancellor's office."`),
         { think: "He says it the way he'd say the tide's out." }, LEARN("viktor_5")]),
       OPT(`"Why can't you draw faces?"`, [VK(`"Faces move."` + " He looks at the window, where there's nothing to see but his own lamp."), VK(`"Ground holds still. That's the trick."`)])
     ] },
     VK(`"Mm."`),
     N("The lamp hums. Somewhere below, a door. He turns the pencil end over end, slowly, the way you'd count something."),
+    // Bruch aus Akt 1 (59-arc1-door.js): einmal ausgesprochen, dann die Bitte
+    { when: AND(F("viktor_cut_off"), F("umb_told_tavita")), ...VK(`"You told Tavita."` + " He says it the way he'd read a height off a map.") },
+    { when: AND(F("viktor_cut_off"), F("umb_told_tavita")), ...VK(`A pause. "I haven't looked at you since."`) },
+    { when: AND(F("viktor_cut_off"), NF("umb_told_tavita")), ...VK(`"I stopped taking you along." He frowns at the pencil. "This isn't that. There's no rope in it."`) },
     VK(`"You'd have to sit still."`),
     VK(`A pause. "And I'd have to look at you."`),
     { think: "That isn't an answer to anything I asked. Or it's the answer to the thing before." },
@@ -227,7 +231,7 @@ scene("q_viktor_start", {
     ] },
     VK(`"Don't tell Ed."`),
     N("He turns back to the oval. When you look back from the door, the lamp is still on and he's still looking at it, as if it were a place he hasn't got to yet."),
-    NOTE("viktor", "Can't draw faces: hands in a finished background and an empty oval. Felix gave him a last deadline, Thursday before finals. I'm sitting for him."),
+    NOTE("viktor", "Can't draw faces: hands in a finished background and an empty oval. Felix gave him a last deadline, the Thursday before finals. I'm sitting for him."),
     { time: 25 }
   ]
 });
@@ -542,7 +546,7 @@ scene("q_viktor_felix", {
     VK(`"I don't."`),
     SAY("felix", `"I know. That's the assignment under the assignment."` + " He smiles, slowly. " + `"What color is the ground today?"`),
     N("Viktor draws for a while. Then, without looking up, as if it costs him exactly one coin:"),
-    VK(`"Gray. Gray-green where it's wet."` + " A pause. " + `"I spent four months on an ice sheet with a survey crew. Nobody's face out there. Everybody's in a hood."` + " A pause. " + `"I got good at boots."`),
+    VK(`"Gray. Gray-green where it's wet."` + " A pause. " + `"The ice sheet. Four months, with the survey crew. Nobody's face out there. Everybody's in a hood."` + " A pause. " + `"I got good at boots."`),
     LEARN("viktor_4"),
     SAY("felix", `"There it is."`),
     N("He doesn't help. He doesn't touch the pencil. When he goes, he puts a hand on Viktor's shoulder for a second, and Viktor lets him."),
@@ -619,13 +623,13 @@ const VERDICT_A = [
   N("Felix looks at the drawing. Then at you. Then at the drawing. He does it three times, slowly, as if he were checking one against the other, which he is."),
   SAY("felix", `"First face you've drawn."` + " A pause. " + `"It's still a survey."` + " He touches the corner of the paper, not the face. " + `"It's also him."`),
   SAY("felix", `"Somebody's been talking to Eloise."`, { when: (s) => LK.hasColor(s) }),
-  SAY("felix", `"Distinction. I'm writing it down before I can change my mind, and I won't."`),
+  SAY("felix", `"An A. I'm writing it down before I can change my mind, and I won't."`),
   N("He pins it on the critique wall himself, where Viktor's empty oval used to be, between somebody's dragon and somebody's Hero in armor."),
   N("Viktor takes a folded sheet out of his folder and holds it out to you. And for once, while he does it, he's looking at you. Not at the window. Not at the horizon. You."),
   VK(`"The contours. Yours."`),
   { item: "Viktor's Survey" },
   LK.end("A"), SET("q_viktor_end", "A"), LEARN("felix_x_q_verdict"), AFF(ID, 3, "Sat for his first face"),
-  NOTE("viktor", "Drew his first face from life: mine. Felix gave it a distinction. He gave me the contour study.")
+  NOTE("viktor", "Drew his first face from life: mine. Felix gave it an A. He gave me the contour study.")
 ];
 const VERDICT_B = [
   LK.photo(),
@@ -692,7 +696,7 @@ scene("q_viktor_oval", {
       OPT(`"I'm sorry."`, [
         VK(`"You sat. I didn't draw."`, { when: NOT(NEVER_SAT) }), VK(`A pause. "That's mine."`, { when: NOT(NEVER_SAT) }),
         VK(`"Not your F."`, { when: NEVER_SAT }), VK(`A pause. "My oval."`, { when: NEVER_SAT })]),
-      OPT(`Say nothing, and stand there with him.`, [N("He stands next to you for a while, which from Viktor is most of a conversation."), AFF(ID, 1, "Stood with him")])
+      OPT(`Say nothing, and stand there with him.`, [N("He stands next to you for a while. Neither of you is waiting for anything."), AFF(ID, 1, "Stood with him")])
     ] },
     N("He takes a folded sheet out of the flat folder and gives it to you.", { when: (s) => !!LK.study(s) }),
     VK(`"Keep this. It's the part I could do."`, { when: (s) => !!LK.study(s) }),
@@ -718,7 +722,7 @@ scene("q_viktor_wall", {
     { label: "old" },
     { fx: async (C, S) => LK.open(S, { mode: "wall", caption: "A card background, finished to the last ledge: the cliff path below the Spectral Tower. In the middle, where the face should be, an oval with nothing in it. In the corner: V. HALE." }) },
     { when: (s) => !RUN(s), think: "Every ledge of the cliff path is in it. The face isn't." },
-    { when: RUN, think: "His old sheet. Thursday, Felix said." }
+    { when: RUN, think: "His old sheet. The Thursday before finals, Felix said." }
   ]
 });
 
@@ -810,7 +814,7 @@ scene("q_viktor_photo_ask", {
 scene("q_viktor_alone_ask", {
   steps: [ME("\"Did Felix see the drawing? I missed it.\""),
       { when: (s) => V(s, "q_viktor_end") === "B", jump: "b" },
-      VK(`"He saw it."` + " A pause. " + `"Distinction."` + " He says it like the name of a minor road."),
+      VK(`"He saw it."` + " A pause. " + `"An A."` + " He says it like the name of a minor road."),
       VK(`"He said it's still a survey. And that it's also you."`),
       N("He takes a folded sheet out of his folder and gives it to you, and looks at you while he does it."),
       { item: "Viktor's Survey" }, AFF(ID, 1, "Sat for his first face"),

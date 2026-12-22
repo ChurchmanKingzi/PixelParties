@@ -60,10 +60,10 @@ scene("date_inya", {
   steps: [
     { flag: "date_inya_met" },
     { show: "inya" },
-    { text: "Inya finds you the moment the morning is your own. She has a notebook open in one hand and a pencil behind her ear, and she does not say hello." },
+    { text: "Inya finds you the moment the afternoon is your own. She has a notebook open in one hand and a pencil behind her ear, and she does not say hello." },
     { say: "inya", text: "\"Free time started four minutes ago. You've wasted four minutes. I've made a list.\"" },
     { say: "inya", text: "\"Everything on this island you can do on a Friday before a mixer, ranked. We're doing the top three. Then the fire. Then the plank.\"" },
-    { say: "inya", text: "\"I said Friday. Friday is all of it, not just the fire. You'd have wasted the whole day.\"" },
+    { say: "inya", text: "\"I said Friday. Friday is all of it, not just the fire. You'd have wasted the whole afternoon.\"" },
     LEARN("rowan_x_mixer_date"),
     { choice: [
       { text: "\"What's number one?\"", steps: [
@@ -170,8 +170,8 @@ scene("date_marit", {
         ME("\"You said you're quiet when nobody's watching. What do you do?\""),
         { say: "marit", text: "\"Did I? Slander! I was clearly *in character* —\"" },
         { text: "You wait. She looks at the empty seats, and then at you." },
-        { say: "marit", text: "\"…I make tea and I talk to it.\" The ordinary voice, quick and low. \"It doesn't answer, which is restful. Don't tell anybody. It would ruin me.\"" },
-        NOTE("marit", "When nobody is watching she makes tea and talks to it: 'It doesn't answer, which is restful.'"),
+        { say: "marit", text: "\"…I make tea and I talk to it.\" The ordinary voice, quick and low. \"It doesn't answer, which makes one of us. Don't tell anybody. It would ruin me.\"" },
+        NOTE("marit", "When nobody is watching she makes tea and talks to it: 'It doesn't answer, which makes one of us.'"),
         AFF("marit", 2, "Remembered, and asked gently") ] },
       { text: "Help her stack the chairs.", steps: [
         { text: "You put the chairs back, one on another, the way the stage crew leaves them. She watches you do it as if it were the end of a very good play." },

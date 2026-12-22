@@ -228,7 +228,8 @@ const IDEA_STEPS = (late) => [
   late ? N("Maisie has the studio table's control board across her knees and a soldering iron in its stand beside her. She clears a corner of the bench for you with her elbow.")
     : N("On the porch of bungalow four the workbench has been cleared right down to the wood, which you have never seen before. Laid out on it in a row: the studio table's control board, a coil of wire, three dead projector lamps, and one card, face up."),
   late ? N("On top of the board lies a single card, face up: Debt-O-Tron Model Scrap Plow.") : N("Debt-O-Tron Model Scrap Plow. A gray box of a robot on tracks, with a plow blade, a face and two arms."),
-  MA(`"Every Creature on this island stands still, love. Have you noticed? They stand there and flicker, and when one attacks, it slides. Like a cardboard cutout on a string."`),
+  MA(`"Every Creature on every table on this island stands still, love. Have you noticed? They stand there and flicker, and when one attacks, it slides. Like a cardboard cutout on a string."`),
+  MA(`"The big ones over the arena don't count. That's a film, is that. Somebody pressed play. I mean one that walks 'cause you've told it to, in a game."`),
   MA(`"It's not the light. It's the pictures. The table shows every Creature as one picture, because nobody ever drew the ones in between."`),
   { choice: [
     OPT(`"The ones in between?"`, [
@@ -240,7 +241,7 @@ const IDEA_STEPS = (late) => [
   ] },
   MA(`"Three things. A table that switches fast enough. A light bright enough. And somebody who can draw a walk."`),
   N("She taps the card."),
-  MA(`"And the first Creature that ever moves on this island is going to be mine. The Scrap Plow. He's got a face, and arms. You want summat with arms for a first go."`),
+  MA(`"And the first Creature that ever gets up and walks across a table is going to be mine. The Scrap Plow. He's got a face, and arms. You want summat with arms for a first go."`),
   LEARN("maisie_x_q_inbetween", "maisie_x_q_plow_first", "maisie_3"),
   MA(`"For the switching, a projector motor. An old one, the film sort, with a shutter wheel on it. Nobody's made one in forty year."`),
   MA(`"Solder. The good stuff, on the red reel. And eyes for the table: card scanners. Dead's fine, I'll wake 'em. Somebody on this island keeps dead ones, I'd put money on it."`),
@@ -290,16 +291,16 @@ const STEP_TXT = (s) => WREN(s) && JUNHO(s) ? "Then it takes a step. A real one:
 scene("q_maisie_night", {
   steps: [
     { show: "maisie" },
-    { when: (s) => s.location !== "broadcast_studio", ...N((s) => s.location === "commons_room" ? "A knock on the door of bungalow seven. Maisie, goggles pushed up, a torch in her teeth that she takes out to talk."
-      : INDOORS(s) ? "Maisie puts her head round the door, goggles pushed up, a torch in her teeth that she takes out to talk."
-      : "Maisie finds you in the dark at a trot, goggles pushed up, a torch in her teeth that she takes out to talk.") },
+    { when: (s) => s.location !== "broadcast_studio", ...N((s) => s.location === "commons_room" ? "A knock on the door of bungalow seven. Maisie, goggles pushed up, a flashlight in her teeth that she takes out to talk."
+      : INDOORS(s) ? "Maisie puts her head round the door, goggles pushed up, a flashlight in her teeth that she takes out to talk."
+      : "Maisie finds you in the dark at a trot, goggles pushed up, a flashlight in her teeth that she takes out to talk.") },
     { when: (s) => s.location !== "broadcast_studio", ...MA(`"Rowan. Studio. Bring your hands."`) },
     { when: (s) => s.location !== "broadcast_studio", goto: "broadcast_studio", travel: 8 },
     { show: "maisie" },
     N("The studio at night: the monitors dark, the ON AIR lamp dark, one work light on a stand. The studio table has its side panel off and its insides on show."),
     N(PARTS_TXT),
     { when: PLANT, ...N("A fat gray cable runs from the table to a hatch in the floor and down to the plant under the domes. Helical's padlock hangs open on the hatch.") },
-    { when: NOT(PLANT), ...N("The cable runs out under the door to the junction box between the domes, which is not where it's meant to go. It has blown Keoni's fuse on the porch twice this week, Maisie says, cheerfully.") },
+    { when: NOT(PLANT), ...N("The cable runs out under the door to the junction box between the domes, which is not where it's meant to go. She has blown Keoni's fuse on the porch twice this week, she says, cheerfully, so now it's the domes' turn.") },
     { when: AND(WREN, JUNHO), ...N("Above the bench Wren's eight sheets are pinned in a row, in Jun-ho's order, every rivet going the same way.") },
     { when: AND(WREN, NOT(JUNHO)), ...N("Above the bench Wren's eight sheets are pinned in a row, in the order they came out of the folder.") },
     { when: NOT(WREN), ...N("Above the bench, three sheets in Maisie's own hand: the Scrap Plow standing, leaning, standing. The treads are drawn very well. The rest is a spanner with ambitions.") },
@@ -309,7 +310,7 @@ scene("q_maisie_night", {
     { sfx: "elem_lightning" },
     N("Then a crack like a cap gun from the side panel, and everything goes dark."),
     MA(`"Fuse." In the dark she sounds delighted. "Two steps, love. TWO STEPS."`),
-    N("Her torch comes on. She has the side panel open before your eyes catch up, and a cartridge fuse between her fingers, black at one end."),
+    N("Her flashlight comes on. She has the side panel open before your eyes catch up, and a cartridge fuse between her fingers, black at one end."),
     MA(`"It wants projector four for the full walk, and more than this little lad lets through." She holds up the fuse. "So I bridge it. One minute. One run. Then I put it back like it never happened."`),
     N("She already has a bit of copper wire in her other hand."),
     { choice: [
@@ -365,7 +366,7 @@ scene("q_maisie_night", {
     N("She puts the copper wire down on the bench, very deliberately, where you can see it."),
     MA(`"Right. Then I build a limiter. A box that lets through what the table needs and not a drop more."` ),
     MA(`"Half bright. All the way." She's already in the drawer under the desk for a brass box. "Hold the torch, love. Steady. That's it."`),
-    N("You hold the torch. She solders. Somewhere near midnight the Scrap Plow stands up again at half brightness, takes a step, and another, and walks the whole length of the glass and doesn't stop."),
+    N("You hold the flashlight. She solders. Somewhere near midnight the Scrap Plow stands up again at half brightness, takes a step, and another, and walks the whole length of the glass and doesn't stop."),
     MA(`"There." Quietly. "There he goes."`),
     AFF(ID, 3, "Told me no, and why"),
     LEARN("maisie_x_q_limiter", "maisie_like_7"),
@@ -500,7 +501,7 @@ scene("q_maisie_show", {
     { when: F("q_maisie_tomi_yes"), think: "I told him he'd get his half. I didn't need to." },
     AFF(ID, 3, "The Scrap Plow walked"),
     TELL(ID, "rowan_x_q_maisie_show"),
-    NOTE(ID, "Her Scrap Plow walked on The Top Deck, live: the first Creature that ever moved on the island. She put her hand through it. \"Not yet.\""),
+    NOTE(ID, "Her Scrap Plow walked on The Top Deck, live: the first Creature that ever walked across a duel table. She put her hand through it. \"Not yet.\""),
     NOTE("bex", "Lost her words on air for a whole sentence when Maisie's Scrap Plow walked."),
     ...ENDING,
     { time: 15 }
@@ -574,9 +575,9 @@ scene("q_maisie_gani_mood", {
 scene("q_maisie_show_prep", {
   steps: [
     { show: "maisie" },
-    N("Maisie is flat on her back under the studio table with the side panel off and a torch in her teeth. She takes it out to talk."),
+    N("Maisie is flat on her back under the studio table with the side panel off and a flashlight in her teeth. She takes it out to talk."),
     MA(`"Can't stop, love. Gani's had me count the lamps twice and he's still not happy, so it's a normal day."`),
-    { when: (s) => NIGHT(s) === "why", ...MA(`"Limiter's on. Half bright, all the way. Gani tapped the box and said nowt, which from Gani is a medal."`) },
+    { when: (s) => NIGHT(s) === "why", ...MA(`"Limiter's on. Half bright, all the way. Gani tapped the box and said nowt, so I'm having that as praise."`) },
     MA(`"Bex wants you in the chair by half six. On air at seven. Bring your deck and your best face, it's the telly."`),
     { when: TOMI_BDAY, ...MA(`"And it's Tomi's birthday. He's raffling on the boardwalk at half six and I'll miss the draw. He says he'll save us the end of it."`) },
     { flag: "q_maisie_prep_told" },

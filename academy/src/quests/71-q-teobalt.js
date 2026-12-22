@@ -39,7 +39,7 @@
 //     früh platzt in Bungalow 2 ein Rohr (q_teobalt_pipe): Haupthahn finden, bis zu zwei Helfer holen (Baylee ab 20, Tobias ab 35, Maisie
 //     getroffen und ab 25, Silas immer, aber erst ab zehn), umplanen (STORY.rota.replan). Ratssitzung Donnerstag 15:30 (Octavia leitet):
 //     mit Teobalts Zahlen (Budgetseite gelesen) Ventil und Dachpappe bewilligt, sonst vertagt. Freitag: Ventil abholen, einbauen (Silas).
-//   Rückkehr (q_teobalt_return, Freitag ab 20:15 mit dem Postboot; OPEN O-283): grau im Gesicht, will den Ordner; „Sit down. Eat.“, Mamas
+//   Rückkehr (q_teobalt_return, Freitag ab 20:15; Kapitän Stroud holt ihn mit einer Extrafahrt, freitags fährt sonst keine Fähre): grau im Gesicht, will den Ordner; „Sit down. Eat.“, Mamas
 //     Küche; die Haken, die Rückseite in Rowans Schrift (STORY.rota.back), bei Fehlern erst der formale Grund, dann die Einsicht; „She's
 //     stable. It's managed.“ und auf Nachfrage mehr. Andenken „Teobalt's Duty Roster“ („VANCE: OFF DUTY, PERMANENTLY“), QUEST.finish
 //     (Skill „On the List“). KEIN harter Fehlschlag in den drei Tagen.
@@ -209,7 +209,9 @@ scene("q_teobalt_start", {
       OPT("\"How's home? You never say.\"", []),
       OPT("\"Who taught you to make lists like that?\"", [TB(`"Nobody. Necessity." He chases a bean round the plate. "Which is a person, at home. You'd like her."`)])
     ] },
-    TB(`"Home." He says it as if checking the spelling. "Six of us. One bathroom. I ran the calendar from when I was ten: crayons, a color each, a rota for the bathroom in ten-minute blocks. It worked. It still works; my brother Luc runs it now and claims he's improved it."`),
+    { when: NOT((s) => KNOWS(s, "teobalt_5")), ...TB(`"Home." He says it as if checking the spelling. "Six of us. One bathroom. I ran the calendar from when I was ten: crayons, a color each, a rota for the bathroom in ten-minute blocks. It worked. It still works; my brother Luc runs it now and claims he's improved it."`) },
+    // die Kreide-Rota kennt Rowan schon (37-bridge.js, 44-teobalt-freddie.js)
+    { when: (s) => KNOWS(s, "teobalt_5"), ...TB(`"Home." He says it as if checking the spelling. "You've heard about the bathroom. What people don't ask is what became of the rota. It's still on the door. It grew into a calendar, a color each. My brother Luc runs it now and claims he's improved it."`) },
     TB(`"Nobody has asked me that since the ferry." He looks at the empty plate as if it might have done it. "Thank you. For the plate, and the question. I'll take the plate back myself; that's a separate item."`),
     { flag: "teobalt_e2_done" }, LEARN("teobalt_5", "teobalt_x_q_crayon_calendar"),
     AFF(ID, 3, "Brought him supper unasked, and asked about home"),
@@ -237,7 +239,7 @@ scene("q_teobalt_t1", {
     N("Monia Hall at this hour is all echo. The chair store at the back is a cupboard with a door that sticks and twenty-six folding chairs inside, leaning on each other like tired people."),
     { when: (s) => s.minutes <= MIN(7, 55), jump: "ok" },
     N((s) => `It's already ${Math.floor(s.minutes / 60) === 8 ? "after eight" : "nearly eight"}. Somebody has started without you: six chairs are out in a crooked row, and the lecturer, in early, is unfolding a seventh himself and looking at the door.`),
-    N("You do the other fourteen. The row is straight when you leave it. It's just not the row you were asked for."),
+    N("You do the other thirteen. The row is straight when you leave it. It's just not the row you were asked for."),
     SET("q_teobalt_r1", 1), RO.tick("t1", "half"),
     { time: 20 }, { end: true },
     { label: "ok" },
@@ -347,7 +349,7 @@ scene("q_teobalt_apology", {
   steps: [
     { when: (s) => s.day === T(s, "apol_day") && s.location === "commons_room", text: "A knock on the door of Bungalow 7: three knocks, evenly spaced. When you open it Teobalt is on the step with the rota in one hand and a sheet of lined paper in the other, already numbered." },
     { when: (s) => s.day === T(s, "apol_day") && s.location !== "commons_room", text: (s) => (s.location === "commons_kitchen" ? "The kitchen door opens and Teobalt comes in" : s.location === "commons_laundry" ? "The laundry door opens and Teobalt comes in" : "Teobalt comes along the row") + " at exactly walking pace, the rota in one hand and a sheet of lined paper in the other, already numbered. He stops in front of you the way you'd stop at a door you meant to knock on." },
-    { when: (s) => s.day !== T(s, "apol_day"), text: "Teobalt has a sheet of lined paper in his hand that has been folded and unfolded so often it has gone soft." },
+    { when: (s) => s.day !== T(s, "apol_day"), text: "Teobalt has a sheet of lined paper in his hand that has been folded and unfolded so often that it opens by itself." },
     { show: "teobalt" },
     { when: (s) => s.day !== T(s, "apol_day"), say: "teobalt", text: "\"I came to your door last night. You weren't in. I've had a night to improve it, which I've resisted.\"" },
     TB(`"I owe you an apology. It's in three parts. Please don't stop me; I've numbered them."`),
@@ -419,10 +421,10 @@ scene("q_teobalt_teal", {
     N("He puts the pen down. He puts the ruler on top of the pen, parallel."),
     TB(`"The colors are my brothers and sisters. A private joke; they each got a temperament when I was ten and running the calendar in crayon. Orange is Luc. Luc has a history." A very small smile. "The others would want a say in how I describe them."`),
     TB(`"Teal isn't a temperament." He looks at the window, where there's nothing but the reflection of the room. "Teal was my sister. The second of the six. A year younger than me."`),
-    TB(`"She was seven. It was meningitis. She was ill on a Tuesday and she was gone on the Thursday, and in between there wasn't anything on the calendar that was any use at all."`),
-    TB(`"She turned up. To everything. She was seven and she'd be standing at the door with her shoes on before anyone had said we were going anywhere." He lines up the ruler again, though it hasn't moved. "So: worries, and people who turn up. It's the same color. Nobody ever notices the teal."`),
+    TB(`"She was nine. It was meningitis. She was ill on a Tuesday and she was gone on the Thursday, and in between there wasn't anything on the calendar that was any use at all."`),
+    TB(`"She turned up. To everything. She was nine and she'd be standing at the door with her shoes on before anyone had said we were going anywhere." He lines up the ruler again, though it hasn't moved. "So: worries, and people who turn up. It's the same color. Nobody ever notices the teal."`),
     { choice: [
-      OPT("\"I noticed.\"", [TB(`"You did." He writes nothing down. That's how you know it landed.`)]),
+      OPT("\"I noticed.\"", [TB(`"You did." He writes nothing down. The pen stays where it is.`)]),
       OPT("Don't say anything. Sit with him.", [N("You sit. The kettle clicks off across the room and somebody whose turn it is gets up for it. After a while he lets out a breath he seems to have been holding since the ferry.")])
     ] },
     LEARN("teobalt_x_q_teal_sister", "teobalt_x_orange_luc"), TELL(ID, "rowan_x_q_knows_teal"),
@@ -441,7 +443,7 @@ scene("q_teobalt_teal", {
     N("He says it with a period at the end, and you hear the door in it. He picks the pen back up."),
     { label: "end" },
     { flag: "q_teobalt_teal" }, AFF(ID, 3, "Asked why teal"),
-    NOTE(ID, "Teal was his sister: the second of six, a year younger. She died at seven. He uses her color for worries, and for people who turn up."),
+    NOTE(ID, "Teal was his sister: the second of six, a year younger. She died at nine. He uses her color for worries, and for people who turn up."),
     QUEST.stage(ID, 4), SET("q_teobalt_s4", (s) => s.day + 1),
     { time: 30 }
   ]
@@ -497,6 +499,8 @@ scene("q_teobalt_call", {
     { show: "teobalt" },
     N("The chamber, every lamp on. Teobalt sits where he sat with Mama's plate, and in front of him is a sheet with fourteen names down the side, each with one line beside it, and most of the lines have been crossed out."),
     TB(`"Rowan." He doesn't get up. "My mother's had a relapse. My father can't manage the four younger ones on his own; he's tried for two days and he hasn't told me until tonight, which is— that's the part I'm angry about. The ferry goes tomorrow at twelve. I'll be back Friday."`),
+    // Freitags fährt keine Fähre (nur Mi/Sa): Kapitän Stroud macht seinetwegen eine Extrafahrt; aufgelöst in q_teobalt_return
+    TB(`"There is no ferry on a Friday. I rang Captain Stroud to confirm that, and he said there would be one on this Friday." He straightens the sheet. "I told him it isn't on the timetable. He said he'd never met a timetable that got seasick, and that he'd fetch me at seven."`),
     { when: (s) => s.day === 44, say: "teobalt", text: "\"Friday's papers I'll sit on Monday. The Academy has agreed, in writing; I asked before I sat down.\" Of course he did." },
     TB(`"I'm distributing my week. Fourteen people, one thing each. Nobody has to do much." He looks at the sheet. "Mr. Whisper is on a camping weekend he's invented. Mr. Abernathy doesn't answer his door. Three of them are the same person, I've just noticed. I've never made a list that doesn't work."`),
     { show: "octavia" },
@@ -547,13 +551,13 @@ scene("q_teobalt_dawn", {
     // In Bungalow 7 (Ereignis gleich nach dem Aufwachen) klopft er; sonst kommt er Rowan auf dem Weg entgegen
     { when: (s) => s.location === "commons_room", text: "A knock at the door of Bungalow 7, two short raps. Teobalt is on the step with one bag over his shoulder and the gray binder under his arm. The ferry isn't until twelve. He is going down to the dock now anyway, because he goes everywhere early." },
     { when: (s) => s.location !== "commons_room", text: "Teobalt comes up the path toward you with one bag over his shoulder and the gray binder under his arm. The ferry isn't until twelve. He is going down to the dock now anyway, because he goes everywhere early." },
-    TB(`"Rowan. Good. I looked for you last night and didn't find you." Very fast, very level. "My mother's had a relapse. I'll be back Friday. I made a plan for fourteen people last night and it fell over."`),
+    TB(`"Rowan. Good. I looked for you last night and didn't find you." Very fast, very level. "My mother's had a relapse. I'll be back Friday; Captain Stroud is making a crossing for me that isn't on the timetable. I made a plan for fourteen people last night and it fell over."`),
     TB(`"Half of this is yours, if you'll have it. The other half I've given to Miss Brandt, Miss Njord and Jun-ho."`),
     { choice: [ OPT("\"I'll have it.\"", []) ] },
     TB(`"Wednesday and Thursday I'll ring at five. The post window." He takes half the pages out and gives you the binder. "The council is Thursday at half past three. Read the budget first."`),
     { run: (s) => takeHalf(s), _h: ["q_teobalt_half_dawn"] }, { item: ITEM },
     LEARN("teobalt_x_q_called_home"), AFF(ID, 2, "Took half his list"),
-    N("Then he goes down the hill toward the harbor at exactly walking pace, binder-less, and doesn't look back, which is how you know he wanted to."),
+    N("Then he goes down the hill toward the harbor at exactly walking pace, binder-less. At the bend he nearly looks back."),
     { exit: "teobalt" },
     { talk: true, time: 5 }, { end: true },
     { label: "dock" },
@@ -563,7 +567,7 @@ scene("q_teobalt_dawn", {
     { goto: "ferry_dock", travel: 10 },
     { show: "teobalt" },
     N("Teobalt is on the dock with one bag, the gray binder under his arm and the ferry's gangplank behind him."),
-    TB(`"My mother's had a relapse. I'll be back Friday." Very fast, very level. "I made a plan for fourteen people last night and it fell over. Half of this is yours, if you'll have it. The other half I've given to Miss Brandt, Miss Njord and Jun-ho."`),
+    TB(`"My mother's had a relapse. I'll be back Friday; Captain Stroud is making a crossing for me that isn't on the timetable." Very fast, very level. "I made a plan for fourteen people last night and it fell over. Half of this is yours, if you'll have it. The other half I've given to Miss Brandt, Miss Njord and Jun-ho."`),
     { choice: [ OPT("\"I'll have it.\"", []) ] },
     TB(`"Wednesday and Thursday I'll ring at five. The post window." He takes half the pages out and gives you the binder. "The council is Thursday at half past three. Read the budget first."`),
     { run: (s) => takeHalf(s), _h: ["q_teobalt_half_dock"] }, { item: ITEM },
@@ -575,11 +579,11 @@ scene("q_teobalt_dawn", {
     { time: 15 }, { end: true },
     { label: "fred" },
     N("Freddie stands at the end of the dock until the Second Chance is a smudge. She doesn't wave. When she turns round she isn't shouting, and there's nothing in capitals anywhere in her voice."),
-    FR(`"He picked you. He's never picked anyone."`),
-    { flag: "q_teobalt_fred" }, LEARN("freddie_x_q_he_picked_you"),
+    FR(`"He went looking for you first. Before he asked any of the others. He doesn't go looking for people. He puts them on a list."`),
+    { flag: "q_teobalt_fred" },
     { time: 15 }, { end: true },
     { label: "mama" },
-    N("Somebody on the row shouts that Mama wants you in her kitchen. Now, she said, which from Mama is a whole speech."),
+    N("Somebody on the row shouts that Mama wants you in her kitchen. Now, she said, and she isn't going to say it twice."),
     { goto: "commons_kitchen", travel: 10 },
     { show: "odalys" },
     MA(`"Ay, there you are." Mama, with a gray binder held against her apron like a tray. "The clipboard boy went on the noon boat. His mother. He sat in my kitchen at seven this morning and did not eat and left you this." She puts it in your hands. "Half. The other half he gave to the girl with the megaphone, and the thin one with the glasses who I am going to feed, and his roommate. He said you would know what to do. I said you would know better than him. He did not argue, which is how I knew."`),
@@ -616,7 +620,8 @@ scene("q_teobalt_j_d1_boiler", {
   steps: [
     N((s) => `The boiler, the book, the dial. ${RO.read(s.day)}. You write the whole line, date, time, reading, initials, the way the cover says.`),
     RO.write((s) => INIT(s) + ". " + LNAME(s).charAt(0).toUpperCase() + ".", (s) => RO.read(s.day)), SET("q_teobalt_read1", (s) => RO.read(s.day)),
-    N("There's no second line under yours this time. Nobody is coming down the hill in twenty minutes to check."),
+    N("There's no second line under yours this time. Nobody is coming down the hill in twenty minutes to check.", { when: F("q_teobalt_log_seen") }),
+    N("Nobody is going to come and check it. It has your initials on it.", { when: NF("q_teobalt_log_seen") }),
     DONE("d1_boiler"), { time: 10 }
   ]
 });
@@ -697,7 +702,7 @@ scene("q_teobalt_j_d2_clock", {
   background: "gym", endAt: "@stay",
   steps: [
     N("The gym scoreboard is four minutes slow, exactly as the folder says. A new battery from the cupboard, and you wait by the open door for the chapel bell to set it by."),
-    N("Somebody's left a note taped under the scoreboard in teal: THANK YOU. It's dated last term. He's been doing this for a while."),
+    N("Somebody's left a note taped under the scoreboard in teal: THANK YOU. It's dated the first week of term. He's been doing this since he got here."),
     DONE("d2_clock"), { time: 20 }
   ]
 });
@@ -893,7 +898,7 @@ scene("q_teobalt_j_d2_council", {
         OC(`"The valve and the felt are funded. The laundry machine is not this term." A beat. "That was well put."`),
         SET("q_teobalt_funded", "valve_felt")]),
       OPT("Lead with the laundry machine.", [
-        ME(`"Laundry machine two. Six hundred and ten. Thirty people, one machine that works."`),
+        ME(`"Laundry machine two. Six hundred and ten. Eighteen people, two machines, and one of them eats socks and stops when it feels like it."`),
         N("Twenty minutes of argument about socks. The valve gets mentioned at minute nineteen, by you, quickly."),
         OC(`"The valve is funded. The rest will come back next term."`),
         SET("q_teobalt_funded", "valve")]),
@@ -938,9 +943,9 @@ scene("q_teobalt_ring1", {
     TB(`"Rowan. It's me. I have three minutes on this card." A line full of wind and somebody small crying in the background. "The boiler this morning. What was the reading?"`),
     { choice: [
       OPT("Read him the number from the book.", [ME((s) => `"${V(s, "q_teobalt_read1") || RO.read(D1(s))} bar."`), TB(`"Thank you." You can hear him write it down on a mountain.`), SET("q_teobalt_ring1", "pass")], { when: (s) => RO.state(s, "d1_boiler") === "done" }),
-      OPT("\"About one and a half.\"", [TB(`"About." A silence. "I'll take about, this once. It isn't about to the boiler."`), SET("q_teobalt_ring1", "soft")], { when: (s) => RO.state(s, "d1_boiler") === "done" }),
+      OPT("\"About one and a half.\"", [TB(`"One and a half." You can hear the pencil hover. "I'll write a small question mark after it. The boiler won't have one."`), SET("q_teobalt_ring1", "soft")], { when: (s) => RO.state(s, "d1_boiler") === "done" }),
       OPT("\"I didn't get to it this morning.\"", [TB(`"Right." A pause. "Thank you for saying so. Tomorrow, then."`), SET("q_teobalt_ring1", "pass")], { when: (s) => RO.state(s, "d1_boiler") !== "done" }),
-      OPT("\"It was fine.\"", [TB(`"Fine." He doesn't write anything down. "Fine isn't a number, Rowan."`), SET("q_teobalt_ring1", "fail")], { when: (s) => RO.state(s, "d1_boiler") !== "done" })
+      OPT("\"It was fine.\"", [TB(`"Fine." You can hear him not writing it down. "There's a column for the reading, Rowan. It's empty."`), SET("q_teobalt_ring1", "fail")], { when: (s) => RO.state(s, "d1_boiler") !== "done" })
     ] },
     TB(`"Tomorrow, five o'clock. I have to go; my father's trying to cook."`),
     { mapTo: AT_WINDOW },   // drinnen am Postschalter bleiben (der Platz „campus_store“ liegt an der Außentür)
@@ -959,11 +964,11 @@ scene("q_teobalt_ring2", {
     N((s) => V(s, "q_teobalt_funded") === "none" ? "You tell him: deferred to Monday. You hadn't read the figures." : V(s, "q_teobalt_funded") === "valve" ? "You tell him: the valve, funded. The rest next term." : V(s, "q_teobalt_funded") ? "You tell him: valve and felt funded, the machine not this term." : "You tell him the council's still to come, or came without you."),
     TB(`"Thank you." Then: "Anything else? Anything at all?"`),
     { when: (s) => !!RO.burstAt(s), choice: [
-      OPT("\"A pipe burst in Bungalow 2 this morning. It's handled.\"", [TB(`"A pipe." Very calmly, which is how you know. "Handled how?"`), N((s) => "You tell him: the main shut under Mama's steps, " + (V(s, "q_teobalt_fix") && V(s, "q_teobalt_fix") !== "LEAVE" ? "who's fixing it, " : "nobody to fix it yet, ") + "what you moved, and what you've left. He doesn't interrupt once."), TB(`"Good." A long breath down the line. "That's— good. That isn't in any of my plans."`), SET("q_teobalt_ring2", "pass")]),
+      OPT("\"A pipe burst in Bungalow 2 this morning. It's handled.\"", [TB(`"A pipe." Very calmly. At his end somebody small asks him something and, for once, doesn't get an answer. "Handled how?"`), N((s) => "You tell him: the main shut under Mama's steps, " + (V(s, "q_teobalt_fix") && V(s, "q_teobalt_fix") !== "LEAVE" ? "who's fixing it, " : "nobody to fix it yet, ") + "what you moved, and what you've left. He doesn't interrupt once."), TB(`"Good." A long breath down the line. "That's— good. That isn't in any of my plans."`), SET("q_teobalt_ring2", "pass")]),
       OPT("\"Nothing to report.\"", [TB(`"Good. Good." He sounds relieved, and you feel the lie sit down somewhere behind your ribs.`), SET("q_teobalt_ring2", "fail")])
     ] },
     { when: (s) => !RO.burstAt(s), text: "There's nothing else. He sounds as if he doesn't believe it, and then as if he wants to." },
-    TB(`"Friday, the evening boat. I won't ring tomorrow. I'll just come."`),
+    TB(`"Tomorrow evening, then. Captain Stroud still means it; I rang him twice to give him the chance not to. I won't ring you tomorrow. I'll just come."`),
     { mapTo: AT_WINDOW },   // drinnen am Postschalter bleiben (der Platz „campus_store“ liegt an der Außentür)
     { time: 10 }
   ]
@@ -974,9 +979,9 @@ scene("q_teobalt_return", {
   background: "@view", endAt: "commons_kitchen",
   steps: [
     { show: "teobalt" },
-    { when: (s) => s.day === D3(s) && s.minutes < MIN(21), text: "Teobalt comes up from the evening boat with his bag still on his shoulder and the color gone out of his face, gray as the binder. He has walked straight from the dock to wherever you are, as if you were on the way." },
-    { when: (s) => s.day === D3(s) && s.minutes >= MIN(21), text: "Teobalt finds you with his bag still on his shoulder and the color gone out of his face, gray as the binder. The evening boat was in a while ago; he has been looking for you since, as if you were on the way." },
-    { when: (s) => s.day !== D3(s), text: "Teobalt finds you. He's been back since last night; he looks as if he hasn't slept since the mountain." },
+    { when: (s) => s.day === D3(s) && s.minutes < MIN(21), text: "A while ago you heard the horn of the Second Chance, one short blast, on a Friday, when there is no ferry. Now Teobalt comes up from the dock with his bag still on his shoulder and the color gone out of his face, gray as the binder. He has walked straight to wherever you are, as if you were on the way." },
+    { when: (s) => s.day === D3(s) && s.minutes >= MIN(21), text: "Teobalt finds you with his bag still on his shoulder and the color gone out of his face, gray as the binder. The Second Chance put him ashore a while ago, him and nobody else; he has been looking for you since, as if you were on the way." },
+    { when: (s) => s.day !== D3(s), text: "Teobalt finds you. He's been back since Friday night; he looks as if he hasn't slept since the mountain." },
     TB(`"Rowan. The folder. May I—"`),
     { choice: [
       OPT("\"Sit down. Eat first.\"", []),
@@ -1020,16 +1025,19 @@ scene("q_teobalt_return", {
     LEARN("teobalt_x_mother_ms", "teobalt_x_relapse_fifteen"),
     { label: "more2" },
     TB(`"This time she can stand. She was cross with me for coming. My father cooked twice; none of us will speak of it." He breathes out. "Luc's running the calendar. He's added a color. I've decided not to have an opinion."`),
-    TB(`"And I didn't make a plan for here. I gave it to you." He says it as if he's surprised by the sentence. "It's the first time I've come back from anything and not been afraid of what I'd find."`),
-    { when: HALF, say: "teobalt", text: "\"I rang twice. There's a telephone on the boat.\" He makes a face at himself. \"I didn't use it.\"" },
-    { when: FULL, say: "teobalt", text: "\"I didn't ring. There's a telephone on the boat.\" He makes a face at himself. \"I stood next to it for an hour.\"" },
+    { when: NOT(HALF), ...TB(`"And I didn't make a plan for here. I gave it to you." He says it as if he's surprised by the sentence. "It's the first time I've come back from anything and not been afraid of what I'd find."`) },
+    { when: HALF, ...TB(`"I gave half of it to you, and half to three people I could check." He turns the spoon until it's parallel with the table edge. "I was afraid the whole way across. Of your half, mostly. It was the wrong half to be afraid of. Next time I'd do it the other way round."`) },
+    TB(`"Captain Stroud came over for one passenger. I offered to pay for the crossing. I had worked it out." He looks into the bowl. "He said he's been one head short since Wednesday, and he doesn't sleep on it."`),
+    { when: HALF, say: "teobalt", text: "\"I'd rung twice already. There's a telephone on the boat.\" He makes a face at himself. \"I didn't use it. That's progress, of a kind.\"" },
+    { when: FULL, say: "teobalt", text: "\"I didn't ring. There's a telephone on the boat.\" He makes a face at himself. \"I stood next to it the whole way across.\"" },
     LEARN("teobalt_x_q_didnt_ring"),
-    N("He takes a sheet out of the back pocket of the binder: the rota for this week, the one you pinned up. He tears off the bottom strip, neatly, along a ruler that he doesn't have, and writes on it in teal, and gives it to you."),
+    N("He takes a sheet out of the back pocket of the binder: next week's rota, the spare copy, with your name in teal at the foot of it. He tears off the bottom strip, neatly, along a ruler that he doesn't have, and writes on it in teal, and gives it to you."),
     N((s) => `${SUR(s)}: OFF DUTY, PERMANENTLY.`),
     TB(`"You're still on call." The corner of his mouth moves. "That's a different color."`),
     { item: KEEP }, { item: ITEM, n: -1 }, RO.offDuty(),
     { flag: "q_teobalt_returned" }, SET("q_teobalt_rday", (s) => s.day), TELL(ID, "rowan_x_q_off_duty"), LEARN("teobalt_x_q_off_duty"),
-    NOTE(ID, "Came back on the Friday boat. His mother is stable. He read your back page, found an excuse for you, and noticed it was the one he uses on himself."),
+    { when: F("q_teobalt_excuse"), ...NOTE(ID, "Came back on Friday evening; Captain Stroud made an extra crossing just for him. His mother is stable. He read your back page, found an excuse for you, and noticed it was the one he uses on himself.") },
+    { when: NOT(F("q_teobalt_excuse")), ...NOTE(ID, "Came back on Friday evening; Captain Stroud made an extra crossing just for him. His mother is stable. The back page was still blank. He looked at it for a long time.") },
     AFF(ID, 5, "Ran his list for three days"),
     QUEST.finish(ID),
     { time: 45 }
@@ -1039,7 +1047,9 @@ scene("q_teobalt_return", {
 scene("q_teobalt_after", {
   steps: [
     ME(`"About the folder…"`),
-    TB(`"Yes." He's had it back for days; it's been on his desk, open at the last page, the whole time. "I read your page. I've read it a number of times. It counts. You wrote it down."`),
+    TB(`"Yes." He's had it back for days; it's been on his desk, open at the last page, the whole time.`),
+    { when: (s) => RO.back(s).length > 0, ...TB(`"I read your page. I've read it a number of times. It counts. You wrote it down."`) },
+    { when: (s) => !RO.back(s).length, ...TB(`"Three days, and nothing on the back page. I looked twice. I kept thinking it was stuck to another one."`) },
     N((s) => `He tears the bottom strip off this week's rota and writes on it in teal: ${SUR(s)}: OFF DUTY, PERMANENTLY.`),
     TB(`"She's stable, since you'll ask. It's managed. You can ask me properly some evening. I'll answer properly."`),
     { item: KEEP }, { when: HAS(ITEM), item: ITEM, n: -1 }, RO.offDuty(),
@@ -1145,7 +1155,7 @@ W.events.push(
   { day: (s) => AT_STAGE(6)(s) ? D1(s) : null, at: "12:00", short: "Teobalt's ferry", title: "Teobalt goes home on the noon ferry", place: "ferry_dock", known: AT_STAGE(6) },
   { day: (s) => AT_STAGE(6)(s) && RO.mine(s, "d2_council") ? D2(s) : null, at: "15:30", short: "Council (for Teobalt)",
     title: "Thursday council: sit for Teobalt. Item four, the Commons repair budget", place: "council_room", known: AT_STAGE(6) },
-  { day: (s) => AT_STAGE(6)(s) ? D3(s) : null, at: "20:15", short: "Teobalt back", title: "Teobalt comes back on the evening boat", place: "ferry_dock", known: AT_STAGE(6) }
+  { day: (s) => AT_STAGE(6)(s) ? D3(s) : null, at: "20:15", short: "Teobalt back", title: "Teobalt comes back: Captain Stroud is making an extra crossing for him", place: "ferry_dock", known: AT_STAGE(6) }
 );
 
 // ═══════════════ Morgens: Termine abrechnen, Stufen weiterschalten, Verfall (STORY.earlyWake; liefert nie eine Weckzeit) ═══════════════

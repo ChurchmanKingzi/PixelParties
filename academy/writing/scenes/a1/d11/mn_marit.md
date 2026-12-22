@@ -33,10 +33,10 @@ Die laute Marit wird im Dunkeln leise; zärtlich, zurückhaltend, mit kurzen Mom
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~854 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `mn_p_marit` — 54-movie-night.js:205 · ~225 Wörter
-- `mn_dark_marit` — 54-movie-night.js:566 · ~474 Wörter
-- `mn_walk_marit` — 54-movie-night.js:893 · ~155 Wörter
+**Code-Szenen** (3, zusammen ~850 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `mn_p_marit` — 54-movie-night.js:206 · ~225 Wörter
+- `mn_dark_marit` — 54-movie-night.js:597 · ~470 Wörter
+- `mn_walk_marit` — 54-movie-night.js:971 · ~155 Wörter
 
 **Auslöser:**
 - Platz `student_lounge` (marit) → `mn_p_marit`
@@ -84,5 +84,5 @@ Die laute Marit wird im Dunkeln leise; zärtlich, zurückhaltend, mit kurzen Mom
 **Figuren (Anzahl Redezeilen):** marit (20)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- nirgends (noch)
+- `mn_marit_quiet` → Logik in 93-talk-g3.js
 <!-- GEN:END -->

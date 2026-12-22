@@ -284,7 +284,7 @@ scene("cup_practice", { steps: [
   ] },
   { label: "rduel" },
   SAY("rana", "\"Fine. You're the board that has to hold.\" She deals you in. \"I go first. You've got five turns. Still standing when your sixth would start, my swarm's a turn slow.\""),
-  SAY("rana", "\"Then I fix it. That's the whole game.\""),
+  SAY("rana", "\"Then I fix it. Either way I find out.\""),
   { duel: "cup_test_rana", opponent: "rana", opponentName: "Rana Marika", mustWin: false, goal: { survive: 5, foe: { first: true } },
     onWin: [SET("cp_rd", "held")], onLose: [SET("cp_rd", "broke")] },
   PLAYED("rana"),
@@ -395,9 +395,11 @@ scene("cupwk_row", { steps: [
 // ═══════════════ Driftwood Cove: Inya versteckt sich (Tag 19–24, abends) ═══════════════
 const VB_WON = F("beach_vb_won"), VB_LOST = F("beach_vb_lost");
 const CAN_PLAY = AND((s) => V(s).duelw_day_inya !== s.day, (s) => V(s).duelw_no_inya !== s.day);
+// das an Tag 1 zugesagte Spiel, noch nicht eingelöst (wie INYA_OWED in 93-talk-g1.js)
+const OWED = AND(F("inya_rematch_promised"), NF("inya_steps_game"), (s) => !(V(s).duelw_day_inya >= 2));
 const PLAY_OPTS = [
-  OPT("\"Deal me in. Whatever the usual is.\"", [], { goto: "play", when: AND(CAN_PLAY, NF("inya_rematch_promised")) }),
-  OPT("\"You still owe me our game.\"", [], { goto: "play", when: AND(CAN_PLAY, F("inya_rematch_promised")) })
+  OPT("\"Deal me in. Whatever the usual is.\"", [], { goto: "play", when: AND(CAN_PLAY, NOT(OWED)) }),
+  OPT("\"You still owe me our game.\"", [], { goto: "play", when: AND(CAN_PLAY, OWED) })
 ];
 const TEASE = OPT("\"Bell. That's my rock.\"", [SET("cupwk_c", "tease"),
   SAY("inya", "\"It's a big beach. Find your own rock.\" She moves over anyway, exactly enough.")], { goto: "tease" });
@@ -631,10 +633,10 @@ scene("inya_just_bell", { steps: [
     OPT("\"Nobody's going to say that. I've watched you play.\"", [
       SAY("inya", "\"They'll say it.\" A shrug. \"Now they'll be wrong. That's the difference.\"")], { hint: "Honest" }),
     OPT("Pass her a stick for the fire. Say nothing.", [
-      N("She puts it on the fire without a word, which from her is most of a paragraph."),
+      N("She puts it on the fire without a word, and moves the deck box over so that there is room for your elbow."),
       AFF("inya", 1, "Passed me a stick and didn't talk")]),
     OPT("\"You could've had carpets. Nobody would've said a word to your face.\"", [
-      SAY("inya", "\"To my face.\" Flat. \"That's the whole problem, Vance.\""),
+      SAY("inya", "\"To my face.\" Flat. \"Say that again, Vance. Slowly.\""),
       AFF("inya", -1, "Thought 'not to my face' was good enough")])
   ] },
   N("She opens the deck box, takes out two cards without having to look for them, and holds them out between two fingers."),

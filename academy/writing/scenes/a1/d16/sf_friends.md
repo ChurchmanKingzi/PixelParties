@@ -23,6 +23,7 @@ Spätabends auf den Stufen von Bungalow 4 strickt Fiona bei Kerzenlicht einen la
 - Die Lektionen sind abgeschlossen: Pause, Kerze, im Türrahmen stehen. Mit `sf_sammy_spoke` war „die Stimme“ die letzte Lektion, die Sammy sich am Ladder Board selbst beigebracht hat; mit `sf_defend_hushed` will er beim nächsten Mal Nummer 31 sagen, „Nobody's to stop me“ (ohne Groll).
 - Fiona allein zu Rowan (Sammy holt Shortbread, „the tin, not the iron“): Sammy sagt ihr jeden Morgen beim Frühstück in der anderen Stimme guten Morgen und meint nichts damit. Genau darum hat sie das Meer auf der Überfahrt gebeten; „It came from the wrong bungalow.“ Sie sagt es ihm nicht, sie strickt es hinein. Hält Rowan schweigend die Wolle: mit `fiona_knows_laundromat` „Sheets. My aunt's laundromat.“
 - Sammy: Zu Hause hat er einmal gezählt, wer aufsieht, wenn er reinkommt – meist niemand. Hier sind es zwei: Fiona und Tobias (der so tut, als sähe er zur Tür). Rowan lässt sich mitzählen oder nennt mit `met_dmitri` auch Dmitri, der das Verandalicht von Bungalow 6 die ganze Nacht anlässt (dann vier).
+- Fiona-Route: zwei Stellen lesen, dass Rowan ihr Partner ist.
 - Sammy und Fiona sind enge Freunde. Setzt `sf_stage` = 4 (Ende des Strangs).
 
 ## Ton
@@ -34,8 +35,8 @@ Warm, still, späte Stunde; trockener Galgenhumor als Zärtlichkeit („Like a h
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~677 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `sf_friends` — 43-sammy-fiona.js:505 · ~677 Wörter
+**Code-Szenen** (1, zusammen ~758 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `sf_friends` — 43-sammy-fiona.js:509 · ~758 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` (fiona) → `sf_friends`
@@ -74,7 +75,7 @@ Warm, still, späte Stunde; trockener Galgenhumor als Zärtlichkeit („Like a h
 - Notiz fiona: „Sammy says good morning to her every day and means nothing by it, which is exactly what s…“
 - $sf_stage = 4
 
-**Figuren (Anzahl Redezeilen):** fiona (22), sammy (17), maisie (1)
+**Figuren (Anzahl Redezeilen):** fiona (24), sammy (17), maisie (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - $sf_stage → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“), `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“), `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“)

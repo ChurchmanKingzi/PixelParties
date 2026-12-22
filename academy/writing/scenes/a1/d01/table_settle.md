@@ -37,7 +37,7 @@ Leise Diplomatie mit kleiner Triumphpointe; Noor trocken-genau mit einem Hauch F
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~460 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `table_settle` — 11-11-ferry-lounge.js:326 · ~460 Wörter
+- `table_settle` — 11-11-ferry-lounge.js:327 · ~460 Wörter
 
 **Auslöser:**
 - aufgerufen von `ferry_gideon` in `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“)

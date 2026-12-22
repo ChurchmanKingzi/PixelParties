@@ -33,8 +33,8 @@ Leise, ein einziges Zögern; „Yes.“ kommt ihr zu schnell, wenn Rowan mitgeht
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~534 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_noor_choice` — 71-q-noor.js:453 · ~398 Wörter
-- `q_noor_quiet_mood` — 71-q-noor.js:639 · ~136 Wörter
+- `q_noor_choice` — 71-q-noor.js:457 · ~398 Wörter
+- `q_noor_quiet_mood` — 71-q-noor.js:645 · ~136 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_noor_post_placement` in Freetime noor

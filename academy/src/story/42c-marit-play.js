@@ -57,9 +57,9 @@ scene("marit_rehearsal", { steps: [
   { text: "Marit comes at you across the grass at a run, holding a script over her head in both hands. It is bound with garden string, and the string has a bow on it." },
   { say: "marit", text: "\"**REHEARSAL!** The Little Theater! The whole company! Well — most of the company. Some of the company is a sheet of tin.\"" },
   { text: "She turns the script round so that you can read the cover: THE SECOND STORM CLOUD. A doomed romance of the far north, in one act. By M. Solberg." },
-  { when: CAST, say: "marit", text: "\"You've been the **BROODING STRANGER** since the ferry. Today you find out what he *does*.\" Ordinary: \"Mostly he stands there. You'll be wonderful.\"" },
-  { when: TURNED_DOWN, say: "marit", text: "\"You turned the part down on the ferry. Very politely. I never recast, so it waited for you.\" Ordinary: \"I'm asking again, properly. It's a real play now.\"" },
-  { when: NEVER_ASKED, say: "marit", text: "\"There's a part! A *lead!* The **BROODING STRANGER**, and it's had your face on it since the day I met you!\" Ordinary: \"I'm asking properly. It's a real play.\"" },
+  { when: CAST, say: "marit", text: "\"You've been the **BROODING STRANGER** since the ferry. Today you find out what he *does*.\" She thinks about it. \"Mostly he stands there. You'll be wonderful.\"" },
+  { when: TURNED_DOWN, say: "marit", text: "\"You turned the part down on the ferry. Very politely. I never recast, so it waited for you. I'm asking again, properly. It's a real play now.\"" },
+  { when: NEVER_ASKED, say: "marit", text: "\"There's a part! A *lead!* The **BROODING STRANGER**, and it's had your face on it since the day I met you!\" The script comes down to where you can see all of her face. \"I'm asking properly. It's a real play.\"" },
   LEARN("marit_x_storm_cloud_play", "marit_2"),
   { choice: [
     { text: "\"Lead the way, director.\"", steps: [
@@ -68,11 +68,11 @@ scene("marit_rehearsal", { steps: [
       AFF("marit", 1, "Called me director") ] },
     { text: "\"What does a brooding stranger actually do?\"", steps: [
       ME("\"What does a brooding stranger actually do?\""),
-      { say: "marit", text: "\"He *arrives!* Out of the weather! Then he broods, and the whole village falls in love with him, and then he **LEAVES!**\" Ordinary: \"It's easier to show you.\"" } ] },
+      { say: "marit", text: "\"He *arrives!* Out of the weather! Then he broods, and the whole village falls in love with him, and then he **LEAVES!**\" She gives up. \"It's easier to show you.\"" } ] },
     { text: "\"Not today, Marit. Another afternoon?\"", steps: [
       ME("\"Not today, Marit. Another afternoon?\""),
-      { when: (s) => s.day < 18, say: "marit", text: "\"Tomorrow, then! Three o'clock! The tin will wait!\" Ordinary: \"I'll come and find you. That's not a threat. It's a little bit a threat.\"" },
-      { when: (s) => s.day >= 18, say: "marit", text: "\"Then the Stranger learns it on the day! Sunday the twenty-first, noon, the Little Theater!\" Ordinary: \"Bold. I'll bring you a script.\"" },
+      { when: (s) => s.day < 18, say: "marit", text: "\"Tomorrow, then! Three o'clock! The tin will wait! And I'll come and find you. That's not a threat. It's a little bit a threat.\"" },
+      { when: (s) => s.day >= 18, say: "marit", text: "\"Then the Stranger learns it on the day! Sunday the twenty-first, noon, the Little Theater!\" And over her shoulder, already leaving: \"Bold. I'll bring you a script.\"" },
       { run: (s) => { V(s).marit_reh_skip = s.day; } },
       NOTE("marit", "Came to fetch Rowan for a rehearsal of her play, The Second Storm Cloud. He asked for another afternoon."),
       { time: 4 },
@@ -81,15 +81,15 @@ scene("marit_rehearsal", { steps: [
   { goto: "theatre", travel: 15 },
   { text: "The Little Theater on a working afternoon: a gray northern sky drying on a flat against the back wall, a stepladder, and a row of chairs across the stage, standing in for a whole village." },
   { text: "[[cas|A boy with a microphone clipped to his collar]] sits at a card table in the wings with the prompt book open. Sammy sits in the back row in the long black coat, giving notes to nobody." },
-  { when: F("date_marit_met"), say: "marit", text: "\"Our *second* rehearsal! The first one was a dune.\" Ordinary: \"Nobody comes to the second one. That's how you know it's a real society.\"" },
-  { when: NF("date_marit_met"), say: "marit", text: "\"You *came!*\" Ordinary: \"Nobody comes to a rehearsal they were invited to on the grass. That's how you know it's a real society.\"" },
+  { when: F("date_marit_met"), say: "marit", text: "\"Our *second* rehearsal! The first one was a dune. Nobody comes to the second one. That's how you know it's a real society.\"" },
+  { when: NF("date_marit_met"), say: "marit", text: "\"You *came!* Nobody comes to a rehearsal they were invited to on the grass. That's how you know it's a real society.\"" },
   LEARN("marit_like_5"),
   { say: "marit", text: "\"**THE COMPANY!** Cas is the Herald, the village, the weather and the prompt! Sammy is our Dark Stranger in the revue, so he's here as a *consultant!*\"" },
   { when: NF("met_cas"), ...MET("cas", "Caspian \"Cas\" Abernathy") },
   SAY("cas", "\"And the Stranger's in the building, folks. Hands in his pockets, eyes on the exits. Early signs are good.\""),
   { say: "sammy", text: "\"Two strangers in one society.\" Very low. Then, ordinary and a little worried: \"Is that allowed? Fiona says a room only holds one.\"" },
   { say: "marit", text: "\"The **PLOT!** A village at the top of the map, the last week before the dark. The first storm cloud brings the winter. The *second* brings — him.\"" },
-  { say: "marit", text: "\"The village calls him the second storm cloud, because he came in behind the first. So you're the *title*.\" Ordinary: \"Don't let it go to your head. It's a small village.\"" },
+  { say: "marit", text: "\"The village calls him the second storm cloud, because he came in behind the first. So you're the *title*.\" She straightens your collar, which was straight. \"Don't let it go to your head. It's a small village.\"" },
   { say: "marit", text: "\"And the Lantern Girl keeps the light on the hill. That's me. Nobody has ever once looked at her properly. Then a stranger walks in out of the weather, and *looks*.\"" },
   SAY("cas", "\"Synopsis in under a minute. A personal best from Solberg. The Herald has nothing to add.\""),
   { say: "marit", text: "\"Your entrance! Cas shakes the tin, that's the thunder, and you come in upstage, out of the storm. **GO!**\"" },
@@ -102,11 +102,11 @@ scene("marit_rehearsal", { steps: [
       AFF("marit", 1, "Played along, fully") ] },
     { text: "Just walk on, as yourself.", steps: [
       { text: "You walk on as yourself, hands in your pockets, and stop where a cross of tape on the boards tells you to." },
-      { say: "marit", text: "\"*Yes.* Don't act. Nobody believes a stranger who acts.\" Ordinary: \"It's annoying how good that was.\"" },
+      { say: "marit", text: "\"*Yes.* Don't act. Nobody believes a stranger who acts.\" And to Cas, behind her hand: \"It's annoying how good that was.\"" },
       AFF("marit", 1, "Didn't act") ] },
     { text: "\"Sammy. How do I brood?\"", steps: [
       ME("\"Sammy. How do I brood?\""),
-      { say: "sammy", text: "\"Chin down. One eye. Think about something you'll never get back.\" Very low. Then, ordinary: \"Or about lunch. Fiona says it's the same face.\"" },
+      { say: "sammy", text: "\"Chin down. One eye. Think about something you'll never get back.\" Very low. He gives it some thought. \"Or about lunch. Fiona says it's the same face.\"" },
       { text: "You think about lunch. Marit claps once, very loudly, and writes something in the margin of her script." },
       FEEL("sammy", "rowan", 1, "Asked him how to brood") ] }
   ] },
@@ -126,18 +126,18 @@ scene("marit_rehearsal", { steps: [
   { say: "marit", text: "\"Scene three! A game of cards by lantern light!\" Two decks come out of her jacket. \"She challenges him to cards, because that's how the north says hello.\"" },
   { when: GOOD, say: "marit", text: (s) => "\"You're " + NUM(LINE(s)) + " on the sheet and I'm " + NUM(MLINE(s)) + ", so I've written it true: the Stranger wins. The back row would never believe anything else.\"" },
   { when: NOT(GOOD), say: "marit", text: "\"The script says the Stranger wins. I've seen the sheet, darling. So has everybody. So he wins by a gust of wind! Cas does the wind. My cards go into the snow.\"" },
-  { say: "marit", text: "\"I've stacked both decks. It's theater; nobody has to actually win.\" Ordinary: \"The Lantern Girl loses everything she loves by turn six. That part I don't have to rehearse.\"" },
+  { say: "marit", text: "\"I've stacked both decks. It's theater; nobody has to actually win. The Lantern Girl loses everything she loves by turn six. That part I don't have to rehearse.\"" },
   { choice: [
     { text: "\"Stack them so she wins. It's her play.\"", steps: [
       ME("\"Stack them so she wins. It's her play.\""),
-      { say: "marit", text: "\"The Lantern Girl, *winning?*\" She stares at you. Ordinary: \"…Nobody's ever written me a win. Not even me.\" Then: \"**DENIED!** It's a *tragedy!*\"" },
+      { say: "marit", text: "\"The Lantern Girl, *winning?*\" She stares at you, and for a second she isn't playing anybody. \"…Nobody's ever written me a win. Not even me.\" Then: \"**DENIED!** It's a *tragedy!*\"" },
       AFF("marit", 2, "Offered me the win") ] },
     { text: "Shuffle the stacked deck, very carefully.", steps: [
       { text: "You shuffle the stacked deck as carefully as you can without unstacking it. Marit watches your hands the way the front row will." },
       { say: "marit", text: "\"*Beautiful.* A man shuffling with no intention whatsoever. That's acting, that is.\"" } ] }
   ] },
   { say: "marit", text: "\"And at the very end, at the last coach over the pass before the snow shuts the road, the Stranger speaks. **ONE LINE!** In the whole play!\"" },
-  { say: "marit", text: "\"I've written it eleven times. They were all mine. It ought to be yours.\" Ordinary: \"Say what he'd say. I'll write it down.\"" },
+  { say: "marit", text: "\"I've written it eleven times. They were all mine. It ought to be yours. Say what he'd say. I'll write it down.\"" },
   { choice: [
     { text: LINES[0], steps: [ ME(LINES[0]), { set: { marit_storm_line: 1 } },
       { say: "marit", text: "\"A *promise!* At a *coach stop!* The back row will weep into its scarves!\" She writes it on the inside of her wrist." } ] },
@@ -154,7 +154,7 @@ scene("marit_rehearsal", { steps: [
       { text: "She shows you the thumbs. Then she shows you again, more slowly, because the first time you were both laughing too hard to see." },
       AFF("marit", 1, "Said yes to the kiss") ] },
     { text: "\"Let's do the bow.\"", steps: [ ME("\"Let's do the bow.\""), { set: { marit_storm_kiss: 2 } },
-      { say: "marit", text: "\"The **BOW!** Restraint! Very northern!\" Ordinary: \"Thank you for saying. Really. Most people just do whatever's in the script.\"" },
+      { say: "marit", text: "\"The **BOW!** Restraint! Very northern!\" Then her hands come down from the collar. \"Thank you for saying. Really. Most people just do whatever's in the script.\"" },
       AFF("marit", 1, "Said what he wanted") ] }
   ] },
   { text: "You run it from the top three times. Cas does the thunder, the village and the wind, and once, with real tenderness, a sheep." },
@@ -177,10 +177,10 @@ scene("marit_rehearsal", { steps: [
       AFF("marit", 2, "Stacked the chairs in the quiet") ] },
     { text: "\"You're a good director. The quiet bits too.\"", steps: [
       ME("\"You're a good director. The quiet bits too.\""),
-      { say: "marit", text: "\"The quiet bits are Cas.\" Too fast. Then, ordinary: \"…No. Thank you. I'll take it. I'm putting it in the notebook, with your name on it.\"" },
+      { say: "marit", text: "\"The quiet bits are Cas.\" Too fast. She puts the chair down. \"…No. Thank you. I'll take it. I'm putting it in the notebook, with your name on it.\"" },
       AFF("marit", 1, "Praised the quiet bits") ] }
   ] },
-  { say: "marit", text: "\"Sunday the twenty-first. Noon. A matinee, the day after the Cup, when everybody will need cheering up.\" Ordinary: \"I've invited exactly the people who'll be kind.\"" },
+  { say: "marit", text: "\"Sunday the twenty-first. Noon. A matinee, the day after the Cup, when everybody will need cheering up. I've invited exactly the people who'll be kind.\"" },
   { flag: "marit_reh_done" },
   NOTE("marit", "Rehearsed The Second Storm Cloud with Rowan in the Little Theater: he is the Brooding Stranger, she the Lantern Girl. Matinee on Sunday the twenty-first, at noon."),
   { time: 110 }
@@ -193,7 +193,7 @@ scene("marit_matinee", { steps: [
   { say: "marit", text: "\"**HALF-HOUR CALL!**\" It is a fifteen-minute call. \"The house is *in!* Seven people! **SEVEN!** One of them has brought a *notebook!*\"" },
   { when: NOT(REH), say: "marit", text: "\"You never came to a rehearsal.\" She presses a rolled script into your hand. \"Good. Nothing to forget. Strangers carry letters; read it off the page.\"" },
   { when: NOT(REH), ...LEARN("marit_x_storm_cloud_play") },
-  { when: REH, say: "marit", text: "\"Entrance ready? Line ready? *Face* ready?\" She checks your face. Ordinary: \"Face is ready. It always is. It's annoying.\"" },
+  { when: REH, say: "marit", text: "\"Entrance ready? Line ready? *Face* ready?\" She checks your face. \"Face is ready. It always is. It's annoying.\"" },
   { choice: [
     { text: "\"Lead the way.\"", steps: [
       ME("\"Lead the way.\""),
@@ -238,7 +238,7 @@ scene("marit_matinee", { steps: [
   { when: NOT(GOOD), say: "marit", text: "\"He plays like a man who has lost a **THOUSAND** times, and will lose a thousand more, and comes back *every single* —\" Aside, to the stalls: \"(Like me. Look it up.)\"" },
   { choice: [
     { text: "Play it as written.", steps: [
-      { when: GOOD, text: "The Stranger wins, as written, in four turns. The Lantern Girl loses everything she loves by turn six and dies of it, beautifully, across the crate." },
+      { when: GOOD, text: "The Stranger wins, as written. The Lantern Girl loses everything she loves by turn six and dies of it, beautifully, across the crate." },
       { when: NOT(GOOD), text: "Cas does the wind with his whole chest. The Lantern Girl's cards go up into the air and come down all over the stage, and the Stranger wins by weather." },
       { when: NOT(GOOD), say: "marit", text: "\"*CHEATED* by the **NORTH!**\" Flat on her back among the cards. Ordinary, to the ceiling: \"It's the only way either of us wins anything.\"" } ] },
     { text: "Play the wrong card on purpose, so she wins.", steps: [
@@ -317,7 +317,7 @@ scene("marit_matinee", { steps: [
       AFF("marit", 2, "Sat with me in the empty house") ] },
     { text: "\"Same time next week?\"", steps: [
       ME("\"Same time next week?\""),
-      { say: "marit", text: "\"A **SEASON!**\" She is up at once, arms wide. Then, sitting back down, ordinary: \"…Yes. Please. Same time.\"" },
+      { say: "marit", text: "\"A **SEASON!**\" She is up at once, arms wide. Then she sits back down. \"…Yes. Please. Same time.\"" },
       AFF("marit", 1, "Asked for a season") ] },
     { text: "Help her strike the set.", steps: [
       { text: "You start on the village. She watches you carry the first two chairs, and then gets up and takes the other end of the crate." },
@@ -347,7 +347,7 @@ scene("marit_matinee_missed", { steps: [
       AFF("marit", -2, "Forgot the matinee") ] },
     { text: "Say nothing. Hold out your hand for the script.", steps: [
       { text: "You hold out your hand. After a moment she puts the script in it." },
-      { say: "marit", text: "\"Keep it.\" Ordinary. \"Learn the line. I'll find another Sunday.\"" },
+      { say: "marit", text: "\"Keep it.\" She lets go of it one finger at a time. \"Learn the line. I'll find another Sunday.\"" },
       AFF("marit", -1, "Missed the matinee") ] }
   ] },
   { flag: "marit_matinee_missed" },
@@ -359,17 +359,17 @@ scene("marit_matinee_missed", { steps: [
 scene("marit_open_rehearsal", { steps: [
   { show: "marit" },
   { text: "Marit comes down the path with a script held over her head like a torch. It is bound with garden string." },
-  { when: CAST, say: "marit", text: "\"**FIRST REHEARSAL!** The Little Theater, *now!* The Brooding Stranger is called!\" Ordinary: \"That's you. You said yes on the ferry. I wrote it down.\"" },
-  { when: TURNED_DOWN, say: "marit", text: "\"**FIRST REHEARSAL!** And you said you'd rather watch, so — *watch!*\" Ordinary: \"A rehearsal with nobody in the seats is just people talking loudly in a shed.\"" },
-  { when: NEVER_ASKED, say: "marit", text: "\"**FIRST REHEARSAL!** I need a body in the seats, and you've got one!\" Ordinary: \"Free entry. Terrible tea. It's a very good deal.\"" },
+  { when: CAST, say: "marit", text: "\"**FIRST REHEARSAL!** The Little Theater, *now!* The Brooding Stranger is called!\" She points, in case there are others. \"That's you. You said yes on the ferry. I wrote it down.\"" },
+  { when: TURNED_DOWN, say: "marit", text: "\"**FIRST REHEARSAL!** And you said you'd rather watch, so — *watch!* A rehearsal with nobody in the seats is just people talking loudly in a shed.\"" },
+  { when: NEVER_ASKED, say: "marit", text: "\"**FIRST REHEARSAL!** I need a body in the seats, and you've got one! Free entry. Terrible tea. It's a very good deal.\"" },
   { choice: [
     { text: "\"Lead the way.\"", steps: [
       ME("\"Lead the way.\""),
       { say: "marit", text: "\"**EXCELSIOR!**\" She is already walking. \"That means upward. The theater's downhill. Don't think about it.\"" } ] },
     { text: "\"Not today, Marit.\"", steps: [
       ME("\"Not today, Marit.\""),
-      { when: (s) => s.day < 13, say: "marit", text: "\"Tomorrow, then! Same hour! The weather in my play is very patient.\" Ordinary: \"It's a sheet of tin. It's got nowhere to be.\"" },
-      { when: (s) => s.day >= 13, say: "marit", text: "\"Then the Stranger stays a *rumor!*\" Ordinary: \"That's allowed. Rumors are half the play anyway.\"" },
+      { when: (s) => s.day < 13, say: "marit", text: "\"Tomorrow, then! Same hour! The weather in my play is very patient. It's a sheet of tin. It's got nowhere to be.\"" },
+      { when: (s) => s.day >= 13, say: "marit", text: "\"Then the Stranger stays a *rumor!*\" She tries it out again under her breath, and brightens. \"Rumors are half the play anyway.\"" },
       { run: (s) => { V(s).marit_open_skip = s.day; } },
       { time: 3 },
       { end: true } ] }
@@ -390,7 +390,7 @@ scene("marit_open_rehearsal", { steps: [
       AFF("marit", 1, "Played the Stranger at the first rehearsal") ] },
     { text: "Just walk on, as yourself.", steps: [
       { text: "You walk on with your hands in your pockets and stop on the cross of tape." },
-      { say: "marit", text: "\"*Yes.* Don't act. Nobody believes a stranger who acts.\" Ordinary: \"Annoying. That was annoyingly good.\"" },
+      { say: "marit", text: "\"*Yes.* Don't act. Nobody believes a stranger who acts.\" She writes something down, crossly. \"That was annoyingly good.\"" },
       AFF("marit", 1, "Played the Stranger at the first rehearsal") ] }
   ] },
   { when: NOT(CAST), text: "You take a seat in the back row, two along from Sammy. Marit plays the Lantern Girl to an empty patch of stage, and Cas reads the Stranger off the prompt book in a voice like a weather forecast." },
@@ -398,11 +398,11 @@ scene("marit_open_rehearsal", { steps: [
   { when: NOT(CAST), choice: [
     { text: "Go up and do the entrance.", steps: [
       { text: "Cas shakes the tin. You walk on out of the thunder, stop on the cross of tape, and look at the village of chairs." },
-      { say: "marit", text: "\"…*There* he is.\" Ordinary: \"Sorry. Go back to your seat. I only needed to see it once.\"" },
+      { say: "marit", text: "\"…*There* he is.\" There isn't a single capital in it. \"Sorry. Go back to your seat. I only needed to see it once.\"" },
       AFF("marit", 1, "Stood in for the Stranger") ] },
     { text: "\"I'm the audience. I'm staying put.\"", steps: [
       ME("\"I'm the audience. I'm staying put.\""),
-      { say: "marit", text: "\"*Fair!* The house is always right.\" Ordinary: \"Clap at the end, though. It's in your contract.\"" } ] }
+      { say: "marit", text: "\"*Fair!* The house is always right. Clap at the end, though. It's in your contract.\"" } ] }
   ] },
   { text: "The run goes on to the end. Cas does the thunder, the wind and, once, with feeling, a sheep. At the curtain Sammy claps very slowly, as if it were a verdict." },
   { text: "Toward supper the company goes: Cas with the tin under his arm, Sammy last, checking over his shoulder that his exit was seen." },
@@ -414,7 +414,7 @@ scene("marit_open_rehearsal", { steps: [
       AFF("marit", 1, "Stayed to stack the chairs") ] },
     { text: "\"Same time next week?\"", steps: [
       ME("\"Same time next week?\""),
-      { say: "marit", text: "\"*Next week!* A **SEASON!**\" Ordinary: \"Don't say things like that to a director. She'll hold you to them.\"" } ] }
+      { say: "marit", text: "\"*Next week!* A **SEASON!**\" The chair she is holding stops in midair. \"Don't say things like that to a director. She'll hold you to them.\"" } ] }
   ] },
   { flag: "marit_open_reh_done" },
   { when: CAST, ...NOTE("marit", "Ran the first rehearsal of The Second Storm Cloud in the Little Theater, with Rowan as the Brooding Stranger, Cas on thunder and Sammy in the back row.") },

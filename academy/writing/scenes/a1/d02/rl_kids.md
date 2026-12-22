@@ -31,8 +31,8 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~915 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_kids` — 97d-rally-kids.js:57 · ~915 Wörter
+**Code-Szenen** (1, zusammen ~935 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `rl_kids` — 97d-rally-kids.js:57 · ~935 Wörter
 
 **Auslöser:**
 - Platz `harbor` (leo) → `rl_kids`
@@ -60,7 +60,7 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 - lernt leo kennen (Leo Ruiz) — wenn nicht RL.has(s, ID) › wenn nicht !RL.open(s, ID) › wenn !K(s).met › wenn !MET_(s, "leo")
 - lernt luz kennen (Luz Ruiz) — wenn nicht RL.has(s, ID) › wenn nicht !RL.open(s, ID) › wenn !K(s).met › wenn !MET_(s, "luz")
 
-**Figuren (Anzahl Redezeilen):** luz (26), leo (15), ashton (4), victoria (4)
+**Figuren (Anzahl Redezeilen):** luz (27), leo (16), ashton (4), victoria (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

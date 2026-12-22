@@ -33,12 +33,12 @@ Ruhige Detektivarbeit, Tobias' Kodex: niemanden in die Enge treiben.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~1165 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (5, zusammen ~1229 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_tobias_trail` — 71-q-tobias.js:569 · ~70 Wörter
-- `q_tobias_wall` — 71-q-tobias.js:580 · ~288 Wörter
-- `q_tobias_stair` — 71-q-tobias.js:592 · ~301 Wörter
-- `q_tobias_bram` — 71-q-tobias.js:604 · ~255 Wörter
-- `q_tobias_with` — 71-q-tobias.js:618 · ~251 Wörter
+- `q_tobias_wall` — 71-q-tobias.js:580 · ~304 Wörter
+- `q_tobias_stair` — 71-q-tobias.js:592 · ~317 Wörter
+- `q_tobias_bram` — 71-q-tobias.js:604 · ~271 Wörter
+- `q_tobias_with` — 71-q-tobias.js:618 · ~267 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_tobias_trail` → `q_tobias_trail` 08:30–15:00
@@ -86,6 +86,6 @@ Ruhige Detektivarbeit, Tobias' Kodex: niemanden in die Enge treiben.
 - `q_tobias_w1` → Logik in 71-q-tobias.js
 - `q_tobias_w2` → Logik in 71-q-tobias.js
 - `q_tobias_deduced` → Logik in 71-q-tobias.js
-- `q_tobias_c_stair` → Logik in 71-q-tobias.js
+- `q_tobias_c_stair` → `q_tobias_form` (Tag 22–93, „Keeley XI – Ein Schlüssel in der Tasche“), Logik in 71-q-tobias.js
 - `q_tobias_c_bram` → Logik in 71-q-tobias.js
 <!-- GEN:END -->

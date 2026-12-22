@@ -33,9 +33,9 @@ Livvie knapp und flach wie eine abgelesene Zahl, „Ta“, „I'd not“, „Mom
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~616 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_livvie_start` — 71-q-livvie.js:185 · ~534 Wörter
-- `q_livvie_sheet` — 71-q-livvie.js:230 · ~82 Wörter
+**Code-Szenen** (2, zusammen ~674 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_livvie_start` — 71-q-livvie.js:187 · ~592 Wörter
+- `q_livvie_sheet` — 71-q-livvie.js:234 · ~82 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_livvie_start` → `q_livvie_start` 09:30–17:00
@@ -90,7 +90,7 @@ Livvie knapp und flach wie eine abgelesene Zahl, „Ta“, „I'd not“, „Mom
 - +q_livvie_sheet_seen (`q_livvie_sheet`)
 - Rowan erfährt livvie_x_q_kind_column („Along the bottom of her sheet she keeps a strip of names: everybody who gave her somethin…“) (`q_livvie_sheet`)
 
-**Figuren (Anzahl Redezeilen):** livvie (15), cati (4)
+**Figuren (Anzahl Redezeilen):** livvie (16), cati (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `livvie_2` („She is here on a one-year scholarship and has to find next year's tui…“) → `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), Freetime livvie

@@ -37,12 +37,12 @@ Lebhaft, warm, voller Fotografen-Sprache und Selbstironie; kleine Pausen, die si
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~2749 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (5, zusammen ~2745 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_pippa` — 33a-pippa-georgie.js:287 · ~213 Wörter
 - `deck_pippa` — 32-deck-b.js:9 · ~245 Wörter
-- `chat_pippa` — 33a-pippa-georgie.js:734 · ~1613 Wörter
+- `chat_pippa` — 33a-pippa-georgie.js:736 · ~1609 Wörter
 - `isle_pippa` — 32-deck-b.js:1294 · ~520 Wörter
-- `chal_pippa` — 46-isle-challenge.js:430 · ~158 Wörter
+- `chal_pippa` — 46-isle-challenge.js:431 · ~158 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` (pippa) → `ferry_pippa`
@@ -77,7 +77,7 @@ Lebhaft, warm, voller Fotografen-Sprache und Selbstironie; kleine Pausen, die si
 - `pg_two_people` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"Did you get that?" Ask Pippa, not her.“]
 - weiß `pippa_2` („She has appointed herself Georgie Santa's big sister and checks she h…“) ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"Does she always tell people how old you are?"“]; `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“); `pippa_darkroom` (Tag 18, „Die Dunkelkammer“); Freetime pippa [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wen…]; +1
 - `met_pippa` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +8
-- `pippa_photographed` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“) [Option „Hold out your hand for the camera.“]; Freetime pippa [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wen…]
+- `pippa_photographed` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“) [Option „Hold out your hand for the camera.“]; Freetime pippa [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wen…]; System 96-church.js [wenn HELPER(s) === "pippa" && V(s, "tut_h_pippa") === 3 && !tut_pippa…]; +1
 
 **Entscheidungen des Spielers:**
 - `ferry_pippa` Auswahl [wenn nicht !pg_met]
@@ -97,14 +97,14 @@ Lebhaft, warm, voller Fotografen-Sprache und Selbstironie; kleine Pausen, die si
   - „"And the ones you don't like?"“ → Rowan erfährt pippa_x_sharp_focus („She photographs people she dislikes very sharply: perfect focus is the meanest thing she …“)
 - `chat_pippa` Auswahl [wenn nicht chat_pippa_1&&chat_pippa_2&&chat_pippa_3&&chat_pippa_x&&(deck_known_pippa||dec…]
   - „"Georgie's lucky. Everybody needs someone that handy around."“ → +chat_pippa_cold_2
-  - „"Since this morning is quick, for a sister."“ → Rowan erfährt pippa_6 („She has three younger brothers at home in Ambermouth and misses being needed.“)
+  - „"Since the harbor is quick, for a sister."“ → Rowan erfährt pippa_6 („She has three younger brothers at home in Ambermouth and misses being needed.“)
   - „"Does she get a vote?"“ → Rowan erfährt pippa_6 („She has three younger brothers at home in Ambermouth and misses being needed.“)
 - `chat_pippa` Auswahl [wenn nicht chat_pippa_1&&chat_pippa_2&&chat_pippa_3&&chat_pippa_x&&(deck_known_pippa||dec…]
   - „"They'll have lost every shoe by Friday."“
   - „"Being needed is a hard thing to leave at home."“ → Affection pippa +1 (Saw past the joke)
 - `chat_pippa` Auswahl [wenn nicht chat_pippa_1&&chat_pippa_2&&chat_pippa_3&&chat_pippa_x&&(deck_known_pippa||dec…]
   - „"Georgie's lucky. Everybody needs someone that handy around."“ → +chat_pippa_cold_2
-  - „"Since this morning is quick, for a sister."“ → Rowan erfährt pippa_6 („She has three younger brothers at home in Ambermouth and misses being needed.“)
+  - „"Since the harbor is quick, for a sister."“ → Rowan erfährt pippa_6 („She has three younger brothers at home in Ambermouth and misses being needed.“)
   - „"Does she get a vote?"“ → Rowan erfährt pippa_6 („She has three younger brothers at home in Ambermouth and misses being needed.“)
 - `chat_pippa` Auswahl [wenn nicht chat_pippa_1&&chat_pippa_2&&chat_pippa_3&&chat_pippa_x&&(deck_known_pippa||dec…]
   - „"They'll have lost every shoe by Friday."“

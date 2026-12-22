@@ -29,8 +29,8 @@ Gekränkt, aber als Bit verpackt.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~156 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `marit_matinee_missed` — 42c-marit-play.js:333 · ~156 Wörter
+**Code-Szenen** (1, zusammen ~165 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `marit_matinee_missed` — 42c-marit-play.js:333 · ~165 Wörter
 
 **Auslöser:**
 - Ereignis `pp_marit_missed` → `marit_matinee_missed`

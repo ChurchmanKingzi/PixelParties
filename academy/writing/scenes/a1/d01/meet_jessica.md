@@ -19,7 +19,7 @@ Am Heck sitzt Jessica Montclair kerzengerade im Liegestuhl neben drei Lederschat
 - Aussehen (Kanon): lange goldene Locken, kleine goldene Krone mit rotem und blauem Stein, blaue Augen, Schönheitsfleck unter dem linken Auge, feine Goldkette mit Schwalbenanhänger, Ringe an drei Fingern; sitzt vollkommen aufrecht und still. Die Hand bleibt auf der kleinsten der drei Schatullen (Schmuck, „Jewels.“). Rowan lernt sie kennen (`met_jessica`), an Bord oder spätestens auf der Insel („You were read out on the Quad“).
 - Eröffnung: schlicht („I only came over to say that“, `jessica_plain`, Aff +2), Witz über Leiche (Aff +1) oder Anmach-Zeile (`jessica_cheesy`, Aff −2: „I have been addressed that way four times this morning. By the same boy.“ – danach „That makes five.“).
 - Jessica weiß `rowan_x_no_jacket` und `rowan_x_bungalow7`; sie selbst wohnt im Spectral Tower, zweiter Stock, Blick auf den Vulkan (`jessica_x_spectral_tower`). „The letter is a snob … mine congratulated my family.“
-- Ashton (an der Reling, 30 Fuß entfernt) redet an ihr vorbei; Jessica −1 zu Ashton. Jessica erzählt immer selbst: „we were one season in the city, last spring. I ended it by letter. … He is not a bad man. He is a rehearsed one.“ (`jessica_ex_known`, Rowan weiß `jessica_x_dated_ashton`, `jessica_x_ended_by_letter`, `jessica_x_ashton_rehearsed`; wirkt in `meet_ashton`, `meet_cas`, `tod_night`). Überfahrt: „four hours and ten minutes“; sie hat Stunde, Schiffsseite und Stuhl geplant (`jessica_said_planned`).
+- Ashton (an der Reling, 30 Fuß entfernt) redet an ihr vorbei; Jessica −1 zu Ashton. Jessica erzählt immer selbst: „we were one season in the city, last spring. I ended it by letter. … He is not a bad man. He is a rehearsed one.“ (`jessica_ex_known`, Rowan weiß `jessica_x_dated_ashton`, `jessica_x_ended_by_letter`, `jessica_x_ashton_rehearsed`; wirkt in `meet_ashton`, `meet_cas`, `tod_night`). Überfahrt: „twelve hours and ten minutes“; sie hat Stunde, Schiffsseite und Stuhl geplant (`jessica_said_planned`).
 - Fragt sie, wer Rowan verabschiedet hat: ehrlich → Jessica weiß `rowan_x_aunt_dee`, `rowan_x_laundromat_work` („Write to her … A letter can be kept.“); mit gefundenem Seesack (`found_duffel`) zitiert er das Etikett „CALL HER WHEN YOU LAND“.
 - Bleibt Rowan sitzen (`jessica_sat`, wirkt in Truth or Dare): „I don't chase … I should like to know someone crossed the room on purpose.“ (`jessica_want`).
 - Ashtons Gruß (`ashton_sent_hello`) überbringt Rowan als „hello, or nothing“; Antwort: „Tell him nothing.“ (`jessica_got_hello`).
@@ -44,12 +44,12 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~3989 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (5, zusammen ~4000 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_jessica` — 35-stern-a.js:13 · ~1542 Wörter
-- `deck_jessica` — 35-stern-a.js:410 · ~341 Wörter
-- `chat_jessica` — 35-stern-a.js:213 · ~1371 Wörter
+- `deck_jessica` — 35-stern-a.js:410 · ~340 Wörter
+- `chat_jessica` — 35-stern-a.js:213 · ~1383 Wörter
 - `isle_jessica` — 35-stern-a.js:1653 · ~635 Wörter
-- `chal_jessica` — 46-isle-challenge.js:695 · ~100 Wörter
+- `chal_jessica` — 46-isle-challenge.js:696 · ~100 Wörter
 
 **Auslöser:**
 - Platz `ferry_stern` (jessica) → `ferry_jessica`
@@ -150,7 +150,7 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
   - „"I won't say a word. To either of you."“ (nur wenn !ABOARD(s))
 - `chat_jessica` Auswahl [wenn nicht chat_jessica_1 && (chat_jessica_2 || !(FMET("jessica")(s) || isle_jessica_done…]
   - „"That swallow on your chain. Was it chosen for today?"“ (nur wenn !chat_jessica_1) → Rowan erfährt jessica_like_3 („Compliments on a specific choice (a piece, a phrase, a play)“); Affection jessica +2 (Noticed it was chosen); Rowan erfährt jessica_x_swallow_charm („Her swallow charm was her grandmother's: swallows come back.“); Rowan erfährt …
-  - „Ask about the caskets.“ (nur wenn !chat_jessica_2 && (FMET("jessica")(s) || isle_jessica_done)) → Rowan erfährt jessica_x_guards_caskets („She will not let her three caskets out of her hand, let alone into the luggage cage.“); Rowan erfährt jessica_x_practices_jokes („She is practicing making small jokes.“); +chat_jessica_2; Notiz jessica: „Will not put t…
+  - „Ask about the caskets.“ (nur wenn !chat_jessica_2 && (FMET("jessica")(s) || isle_jessica_done)) → Rowan erfährt jessica_x_guards_caskets („She will not let her three caskets out of her hand, let alone into the luggage cage.“); Rowan erfährt jessica_x_practices_jokes („She makes very small jokes and then checks whether they have landed.“); +chat_jessica_2;…
   - „"Why a card academy? You don't look like someone who was short of places to go."“ (nur wenn !chat_jessica_3) → Rowan erfährt jessica_x_off_the_list („She came to the Academy to do something that was not on her family's list.“), jessica_x_commentary_track („She is on the Auxiliary track, studying commentary.“); +chat_jessica_3; Notiz jessica: „Came here to do something…
   - „"You said you planned this crossing down to the chair. Do you plan everything like that?"“ (nur wenn !chat_jessica_x && jessica_said_planned) → Rowan erfährt jessica_2 („She plans outings — picnics, harbor walks, dinners — with the care other students give to…“); Affection jessica +2 (Asked what she loves); +chat_jessica_x; Notiz jessica: „Plans outings with the care other people give deck lists, but…
   - „"Ashton tells it the other way round. He says he ended it."“ (nur wenn !chat_jessica_4 && ashton_says_ended && jessica_ex_known) → jessica erfährt von Rowan ashton_x_says_he_ended („He claims that he was the one who ended it with Jessica.“); Affection jessica +1 (Did not take sides); +chat_jessica_4; Notiz jessica: „Lets Ashton keep his version of how it ended. She kept the draft of the …
@@ -204,6 +204,7 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
 **Figuren (Anzahl Redezeilen):** jessica (126), nathan (2), ashton (1), baylee (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- weiß `jessica_x_ended_by_letter` („She says she ended it with Ashton, by letter.“) → `jessica_tea` (Tag 2–5, „Tee mit Jessica auf der Spectral Terrace“)
 - `jessica_ex_known` → `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `chat_jessica_offered` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), Freetime jessica, Logik in 35-stern-a.js

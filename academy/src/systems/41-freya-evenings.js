@@ -347,9 +347,9 @@ scene("freya_visit1", {
 scene("freya_visit2", {
   steps: [
     { show: "trixie" },
-    { text: "Bungalow 2's porch is dark tonight. Only Trixie is on it, cross-legged under the eaves with a torch, explaining something to the bee hotel." },
+    { text: "Bungalow 2's porch is dark tonight. Only Trixie is on it, cross-legged under the eaves with a flashlight, explaining something to the bee hotel." },
     LEARN("trixie_1"),
-    { say: "trixie", alias: FALIAS.trixie, text: "\"Oh! It's you! Good.\" The torch swings round. \"She's round the back, on the steps. She said if it's you, send you round. If it's anyone else, she's dead.\"" },
+    { say: "trixie", alias: FALIAS.trixie, text: "\"Oh! It's you! Good.\" The flashlight swings round. \"She's round the back, on the steps. She said if it's you, send you round. If it's anyone else, she's dead.\"" },
     { say: "trixie", alias: FALIAS.trixie, text: "\"Are you nervous, or just walking? Your face does the same thing for both.\" A gap-toothed beam. \"Never mind. The bees say good luck.\"" },
     NOTE("trixie", "Asks blunt, kind questions, like whether you are nervous or just walking."),
     LEARN("trixie_8"),
@@ -399,6 +399,7 @@ scene("freya_visit2", {
       ] }
     ] },
     { say: "freya", text: "The candle has burned down to a stub. \"I should like to kiss you goodnight, Rowan. Only that, tonight.\"" },
+    { when: (s)=>!!s.flags["tod_kissed_freya"], say: "freya", text: "\"The last one belonged to Fiona's bottle. This one would be mine.\"" },
     { say: "freya", text: "\"You may say no, and I will like you exactly as much. Possibly more. It is rare.\"" },
     NOTE("freya", "Asks before she kisses anybody, and means it when she says no is fine."),
     LEARN("freya_x_asks_first"),
@@ -647,14 +648,14 @@ scene("freya_morning", {
     { text: "Gray light. The small, tidy noise of the sea. A blanket that smells of wool and aniseed, on a bunk that was not built for anyone your height, let alone two." },
     { text: "Freya is already up, sitting on the end of the bunk in her shirt and tie, the braid redone. A steel flask is in her hand, and her face has gone cool and level again, giving nothing away." },
     { say: "freya", text: "\"Coffee.\" It is not a question. She fills the cap and holds it out." },
-    NOTE("freya", "Keeps black coffee in a steel flask, strong enough to stand a spoon in."),
+    NOTE("freya", "Keeps black coffee in a steel flask, and pours it without asking."),
     { text: "Through the window, down on the beach, a small voice is counting. \"Twenty-nine. Thirty. Thirty-one…\"" },
     NOTE("hedda", "Counts the gulls every morning at half past five."),
     LEARN("hedda_5"),
     { say: "freya", text: "\"Hedda is doing the gulls. When she reaches the end, she comes in for her notebook. You have perhaps four minutes. Or you may stay, and be counted.\"" },
     { choice: [
       { text: "Take the coffee and stay.", steps: [
-        { text: "You take it. She says nothing about last night, and neither do you. You drink coffee strong enough to stand a spoon in, side by side, and watch the window go from gray to pale." },
+        { text: "You take it. She says nothing about last night, and neither do you. You drink coffee that could take the varnish off the bunk, side by side, and watch the window go from gray to pale." },
         { say: "freya", text: "\"This is the best part,\" she says eventually, to the window. \"Do not tell anybody. They will all want some.\"" },
         LEARN("freya_like_6"),
         NOTE("freya", "Calls coffee in the quiet morning \"the best part\", and asked him not to tell anybody."),
@@ -725,7 +726,7 @@ scene("freya_nathan", {
   steps: [
     { flag: "freya_nathan_done" },
     { goto: "commons_room", travel: 2 },
-    { text: "Bungalow 7 is three doors along. The row is still asleep. You open the door as quietly as a door can be opened." },
+    { text: "Bungalow 7 is five doors along. The row is still asleep. You open the door as quietly as a door can be opened." },
     { show: "nathan" },
     { text: "Nathan is sitting bolt upright on his bunk, fully dressed, hair already up, with the look of somebody who has been waiting since a quarter to six." },
     { show: "baylee" },
@@ -1246,7 +1247,8 @@ scene("freya_end", {
     { jump: "after" },
     // (b) geküsst
     { label: "kiss" },
-    { say: "freya", text: "\"One kiss, on a step, by a jam jar.\" She holds up a single finger, like a tally. \"I said it was exactly the right size. I did not know it was the whole size.\"" },
+    { when: (s)=>!s.flags["tod_kissed_freya"], say: "freya", text: "\"One kiss, on a step, by a jam jar.\" She holds up a single finger, like a tally. \"I said it was exactly the right size. I did not know it was the whole size.\"" },
+    { when: (s)=>!!s.flags["tod_kissed_freya"], say: "freya", text: "\"Two kisses.\" Two fingers go up, and then she folds one of them down again. \"The first was a dare; that one belongs to the bottle. So: one, on a step, by a jam jar. I said it was exactly the right size. I did not know it was the whole size.\"" },
     { say: "freya", text: "\"That is fine. Where I am from, a good short story beats a bad long one. The winters are long enough already.\"" },
     { text: "She tips her glass to you, an inch, the way you greet somebody across a crowded room." },
     NOTE("freya", "When he ended it after one kiss, she called it a good short story: \"exactly the right size\" turned out to be the whole size."),
@@ -1255,6 +1257,7 @@ scene("freya_end", {
     { label: "nights" },
     { text: "Freya considers this for exactly as long as it takes to finish her glass, which, for her, is not long." },
     { say: "freya", text: "\"Then the standing offer sits down.\" The faintest gleam. \"It was a good offer. A short bunk, an excellent blanket, and nobody to tell, because nobody knew.\"" },
+    { when: (s)=>HEARD(s, "trixie", "rowan_x_slept_with_freya") && !HEARD(s, "hedda", "rowan_x_slept_with_freya"), say: "freya", text: "\"Nearly nobody. Trixie knew. She has told a beetle, and the beetle has been very discreet.\"" },
     { when: (s)=>HEARD(s, "hedda", "rowan_x_slept_with_freya"), say: "freya", text: "\"Nearly nobody. Hedda will have to stop counting you with the gulls. She will miss it; it was her favorite number.\"" },
     { say: "freya", text: "\"The coffee stays. If you pass at six, there is a cup in the flask for a friend. It is only the bunk that has retired.\"" },
     NOTE("freya", "When he ended their nights, she retired the standing offer with a straight face and kept the morning coffee for him, as a friend."),

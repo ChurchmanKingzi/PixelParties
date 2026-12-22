@@ -32,10 +32,10 @@ Maisie im Laufschritt, begeistert und ein wenig gefährlich, „love“, „summ
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~1547 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (3, zusammen ~1617 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_maisie_start` — 71-q-maisie.js:168 · ~611 Wörter
-- `q_maisie_idea` — 71-q-maisie.js:262 · ~479 Wörter
-- `q_maisie_idea_talk` — 71-q-maisie.js:263 · ~457 Wörter
+- `q_maisie_idea` — 71-q-maisie.js:263 · ~514 Wörter
+- `q_maisie_idea_talk` — 71-q-maisie.js:264 · ~492 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_maisie_start` → `q_maisie_start` 08:30–10:30
@@ -104,14 +104,14 @@ Maisie im Laufschritt, begeistert und ein wenig gefährlich, „love“, „summ
 - Notiz maisie: „The studio table died on camera. Gani gave her until after midterms: "Fix it. Don't impro…“ — wenn SHOW(s) - (V(s, "q_maisie_d0") || s.day) > 13 (`q_maisie_start`)
 - Notiz gani: „Stage manager and projection chief; the studio's projectors are his too. Projector four h…“ (`q_maisie_start`)
 - Notiz bex: „Booked you live on The Top Deck against Maisie, on the studio table, once it's fixed.“ (`q_maisie_start`)
-- Rowan erfährt maisie_x_q_inbetween („She says the island's Creatures only stand and flicker because nobody ever drew the pictu…“), maisie_x_q_plow_first („The first Creature that ever moves on the island was to be her own Debt-O-Tron Model Scra…“), maisie_3 („She wants to make a hologram solid enough to touch, and talks about it as a matter of whe…“) (`q_maisie_idea`)
+- Rowan erfährt maisie_x_q_inbetween („She says the Creatures on the island's duel tables only stand and flicker because nobody …“), maisie_x_q_plow_first („The first Creature that ever walks across a duel table was to be her own Debt-O-Tron Mode…“), maisie_3 („She wants to make a hologram solid enough to touch, and talks about it as a matter of whe…“) (`q_maisie_idea`)
 - +q_maisie_idea_seen (`q_maisie_idea`)
 - Notiz maisie: „Wants the island's first walking Creature to be her own Scrap Plow. Needs a motor, solder…“ (`q_maisie_idea`)
-- Rowan erfährt maisie_x_q_inbetween („She says the island's Creatures only stand and flicker because nobody ever drew the pictu…“), maisie_x_q_plow_first („The first Creature that ever moves on the island was to be her own Debt-O-Tron Model Scra…“), maisie_3 („She wants to make a hologram solid enough to touch, and talks about it as a matter of whe…“) (`q_maisie_idea_talk`)
+- Rowan erfährt maisie_x_q_inbetween („She says the Creatures on the island's duel tables only stand and flicker because nobody …“), maisie_x_q_plow_first („The first Creature that ever walks across a duel table was to be her own Debt-O-Tron Mode…“), maisie_3 („She wants to make a hologram solid enough to touch, and talks about it as a matter of whe…“) (`q_maisie_idea_talk`)
 - +q_maisie_idea_seen (`q_maisie_idea_talk`)
 - Notiz maisie: „Wants the island's first walking Creature to be her own Scrap Plow. Needs a motor, solder…“ (`q_maisie_idea_talk`)
 
-**Figuren (Anzahl Redezeilen):** maisie (41), bex (6), gani (5)
+**Figuren (Anzahl Redezeilen):** maisie (43), bex (6), gani (5)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `maisie_3` („She wants to make a hologram solid enough to touch, and talks about i…“) → Freetime maisie

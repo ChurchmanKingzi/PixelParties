@@ -405,7 +405,7 @@ scene("q_inya_back", {
     IN("\"You knocked. Then you didn't.\" It isn't a question. \"The second one was better.\"", { when: (s) => !!V(s, "q_inya_amend") && !HOSTED(s) && F("q_inya_knocked")(s) }),
     IN("\"You left these for me, Rowan. Come in. He'll want to see you.\"", { when: (s) => !!V(s, "q_inya_amend") && HOSTED(s) }),
     N("At dusk Inya comes down the row and stops in front of you with her hands in her hoodie pocket.", { when: (s) => !V(s, "q_inya_amend") }),
-    IN("\"Three days. You walked past three days and you didn't tell anyone. Livvie checked. She's thorough.\"", { when: (s) => !V(s, "q_inya_amend") && !HOSTED(s) }),
+    IN("\"Three days. You walked past three days and you didn't tell anyone. I'd know by now. This row couldn't keep a rabbit to itself.\"", { when: (s) => !V(s, "q_inya_amend") && !HOSTED(s) }),
     IN("\"Rowan. You haven't told anyone. Thank you. Will you help me with him tonight?\"", { when: (s) => !V(s, "q_inya_amend") && HOSTED(s) }),
     IN("\"Fine. Get in. I need hands.\"", { when: NOT(HOSTED) }),
     { bg: "commons_room" }, { show: "inya", for: 3 },
@@ -606,7 +606,9 @@ scene("q_inya_dusk", { steps: [
   IN("\"People bowed at me on the boardwalk today. Three of them.\" She drops a dandelion leaf in front of him. \"He doesn't bow. That's why he's my favorite.\"",
     { when: (s) => !HOSTED(s) && F("inya_name_out")(s) && s.day <= 26 && NF("q_inya_name_line")(s) }),
   IF((s) => !HOSTED(s) && F("inya_name_out")(s) && s.day <= 26, { flag: "q_inya_name_line" }),
-  IN("\"Livvie carried him this morning, for the sheets. She didn't ask what was under the hoodie. She's going to ask.\"", { when: AND(SHEETS_MISSED, UP("livvie"), NOT(HOSTED)) }),
+  IN("\"Livvie carried him this morning, for the sheets. She didn't ask what was under the hoodie. She's going to ask.\"", { when: AND(SHEETS_MISSED, UP("livvie"), NOT(HOSTED), (s) => VIS(s) < 3) }),
+  // ab dem dritten Füttern (q_inya_dusk3) weiß Livvie Bescheid
+  IN("\"Livvie carried him this morning, for the sheets. She's got him down as laundry.\"", { when: AND(SHEETS_MISSED, UP("livvie"), NOT(HOSTED), (s) => VIS(s) >= 3) }),
   IN("\"I carried him this morning for the sheets, on my own. Mama never looked.\"", { when: AND(SHEETS_MISSED, OR(NOT(UP("livvie")), HOSTED)) }),
   IF(SHEETS_MISSED, { flag: "q_inya_sheets_alone" }), IF(SHEETS_MISSED, { flag: "q_inya_sheets_told" }),
   // eine Bettwäsche-Nacht nach der Knobelei: nur noch ein Satz, je Wochentag anders
@@ -675,7 +677,7 @@ scene("q_inya_sheets", {
     N("He moves his boots out from under your bed without being asked, and goes back to the catalog.", { when: UP("baylee") }),
     N("Bungalow seven is empty. Nathan's socks are on every surface. Inya slides the crate under your bed with her foot and arranges two of the socks in front of it, for cover.", { when: NOT(UP("baylee")) }),
     N("Through the wall you hear Mama on the row, singing, and the cart, and the slap of sheets.", { when: SH_MON }),
-    N("Through the wall you hear Mama in six, then five, singing, and the slap of sheets. She gets to three at twenty past nine. You know because Inya says so, under her breath, at twenty past nine.", { when: NOT(SH_MON) }),
+    N("Through the wall you hear Mama in five, then four, singing, and the slap of sheets. She gets to three at twenty past nine. You know because Inya says so, under her breath, at twenty past nine.", { when: NOT(SH_MON) }),
     N("At twenty to nine Inya carries him home. At twenty to ten Mama does seven, and finds nothing under your bed but a sock that isn't yours.", { when: SH_MON }),
     N("At ten, when the cart has gone squeaking off to the laundry, Inya carries him home.", { when: NOT(SH_MON) }),
     FEEL("baylee", "inya", 1, "Kept quiet about the rabbit"),

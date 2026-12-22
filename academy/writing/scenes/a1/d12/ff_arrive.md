@@ -21,6 +21,7 @@ An der Cove empfängt Freya jeden Gast „like a head of state“ und prüft den
 - Die Cove: Pyramide aus gebleichten Stämmen, mannshoch; Funken, mehr Sterne als bekannt.
 - Mit `ff_cup`: „Accepted. Enter.“ Freya +1. Ohne: Trixie überreicht ein Marmeladenglas mit schlecht gemalter weißer Ziege; Rowan ist der Erste damit; „There is a very long song about that goat.“ (`ff_jar`, `freya_x_sings_loud`).
 - Begrüßungszeile je nach Freya-Stand (porch regular / Luftkuss / „My Vance!“ bei offenem Geheimnis / warmer Blick, den Hedda lesen kann / „My friend from the porch who says no and means it“). „Twelve days on the island and I am running its calendar.“ „Drink, or don't. Nobody asks twice.“
+- Partnerin: Trixie sagt Rowan, warum sie fehlt (Inya: Sand im Deckkasten; Fiona: Karte mit schwarzem Rand, „the candle is lit until one“; Marit: heiser von der Movie Night; Pippa: hat endlich die leere Dunkelkammer). Mit `freya_ended` grüßt Freya ihn als den, der es ihr ins Gesicht gesagt hat.
 - Trinken → `ff_drinks` +1, `freya_x_aniseed_spirit` („licorice and bad decisions“). „Water for me, for now.“ → `ff_water` (gilt für den ganzen Abend), `freya_like_2`; Hedda füllt aus dem Krug.
 - Regel-Frage wie an der Pit (nur mit `freya_7`, nüchtern bis ca. 20:45) → `freya_x_the_rule`, `ff_rule_asked`.
 - Cas kennt alle Namen und korrigiert jeden. Erstes Mal, dass Rowan den Jahrgang ohne Uniform sieht.
@@ -35,8 +36,8 @@ Feierlich-übermütig, Freya als Gastgeberin mit Pomp; viel Licht, Lärm und Cha
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~597 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_arrive` — 55-first-friday.js:276 · ~597 Wörter
+**Code-Szenen** (1, zusammen ~792 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ff_arrive` — 55-first-friday.js:279 · ~792 Wörter
 
 **Auslöser:**
 - Ereignis `ff_enter` → `ff_arrive`, Tag 12 20:25–23:10
@@ -53,9 +54,7 @@ Feierlich-übermütig, Freya als Gastgeberin mit Pomp; viel Licht, Lärm und Cha
 - `ff_arrived` ← (Motor/Hülle oder nie gesetzt)
 - `ff_attended` ← (Motor/Hülle oder nie gesetzt)
 - `ff_cup` ← `ff_cup` (Tag 12, „Der Blechbecher“)
-- `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [über bf_dance › Option „Find Freya.“ › wenn !(s.flags || {})[k] › wen…]
 - `freya_ended` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
-- `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_kissed` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) [über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1…]
 - `freya_open_secret` ← `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“)
 - weiß `freya_7` („She has one rule she has never broken, and will tell you what it is i…“) ← Freetime freya [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn ni…]
@@ -74,7 +73,7 @@ Feierlich-übermütig, Freya als Gastgeberin mit Pomp; viel Licht, Lärm und Cha
 - +ff_jar — wenn nicht s.minutes >= 1335 › wenn nicht s.minutes >= 1275 && s.minutes < 1300 › wenn !ff_cup
 - Rowan erfährt freya_x_sings_loud („She sings loudly and without shyness, including a very long song from home about a fisher…“) — wenn nicht s.minutes >= 1335 › wenn nicht s.minutes >= 1275 && s.minutes < 1300 › wenn !ff_cup
 
-**Figuren (Anzahl Redezeilen):** freya (13)
+**Figuren (Anzahl Redezeilen):** freya (14), trixie (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `ff_water` → `ff_toasts` (Tag 12, „Freyas Toasts“), Logik in 55-first-friday.js

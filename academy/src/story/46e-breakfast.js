@@ -180,12 +180,22 @@ scene("bf_4", {
   steps: [
     { music: "friends" },
     AT("07:10"),
-    N("Thursday, ten past seven. The kitchen is quiet in a way it has not been yet: cups, forks, and the kind of silence you get at a table where half of the people were somewhere else at midnight."),
+    N("The kitchen is quiet in a way it has not been yet: cups, forks, and the kind of silence you get at a table where half of the people were somewhere else at midnight. Even the radio has been turned down to a mumble."),
     SAY("odalys", "\"Sit.\" She doesn't shout it. \"Some of you have sand in the cuffs. I found it on the floor at one in the morning. I don't ask. I count jars.\""),
     SAY("odalys", "\"Nine jars from my pantry. They were on the beach. They come back washed.\""),
+    // „Maybe nothing, yet“ (bf_3): Mama wollte wissen, was Rowan auf der Club Fair gesehen hat
+    { when: (s) => !!s.flags.bf3_club_none, say: "odalys", text: "\"Mijo. Trixie talks to me about this fair for an hour. From you I have nothing.\" A corn cake lands on your plate. \"You said you would come and tell me. So.\"" },
+    { when: (s) => !!s.flags.bf3_club_none, choice: [
+      { text: "\"I'm still thinking about it.\"", steps: [
+        ME("\"I'm still thinking about it.\""),
+        SAY("odalys", "\"Good. Thinking is a thing.\" The spoon taps your plate. \"But you think here, where I can see it.\"") ] },
+      { text: "\"I haven't got anything to tell you yet.\"", hint: "Honest", steps: [
+        ME("\"I haven't got anything to tell you yet.\""),
+        SAY("odalys", "\"And you say so, and you do not make up a story.\" A second corn cake. \"Next time you bring me one small thing. The color of a tablecloth. Anything.\""),
+        AFF("odalys", 1, "Didn't make up a story for her") ] }
+    ] },
     // Wer fehlt: Viktor (Nachtweg)
-    N("A place at the end of the bench is covered with a tea towel and a fork laid on top, like a lid."),
-    SAY("odalys", "\"Viktor Hale left at six. Walked out in the dark, with a rope. Back by noon, he says. He says that every time.\""),
+    SAY("odalys", "\"Viktor Hale left at six, in the dark, with a rope.\" She is knotting two corn cakes into a tea towel while she says it, hard, as if the towel had gone with him. \"Back by noon, he says. He says that every time.\""),
     // Baylee und die Kuh
     SAY("nathan", "\"BAYLEE TALKED TO A COW!\" He has his fork in the air like a flag. \"All night! I wasn't there for the fire thing, so I heard everything! He said 'not that gate'!\""),
     SAY("baylee", "\"Daisy.\" He turns a page of the paper. \"Her name's Daisy. Yup.\""),
@@ -195,7 +205,7 @@ scene("bf_4", {
     WITNESS(AT4, "baylee_x_daisy_sleep_talk"),
     // Dmitri / Freya
     N("Dmitri has come in on time, which is the first of three surprises. The second is that he's awake. The third is that he's drinking tea instead of coffee, and offering it to Freya."),
-    SAY("freya", "\"I was escorted home by a lighthouse.\" She takes the tea. \"I jumped into black water in front of eleven people, and was brought to my door by a boy in a long coat, who said nothing.\""),
+    SAY("freya", "\"I was escorted home by a lighthouse.\" She takes the tea. \"I jumped into black water in front of everybody I now have to eat breakfast with, and was brought to my door by a boy with a thermos, who had checked that it was still there.\""),
     SAY("dmitri", "\"I was on my way anyway.\" He sits. His chair makes no sound. \"It's the night shift.\""),
     SAY("freya", "\"My dignity is perfectly fine, thank you. The water, however, was not.\""),
     // Regel eins: Trixie will wissen
@@ -242,11 +252,11 @@ scene("bf_4", {
     AT("07:25"),
     // Eloise besucht
     N("A knock on the open door, very polite, three taps, as if the door might be asleep. A girl in a paint-stiff smock leans in, and does not seem to know she has been seen."),
-    { when: NMT("eloise"), say: "eloise", alias: "Girl in the paint-stiff smock", text: "\"Hello. Sorry. The wall in here is the yellow I wanted, at half past seven. It's only that color for about eleven minutes. May I look at it?\"" },
-    { when: MT("eloise"), say: "eloise", text: "\"Hello. Sorry. The wall in here is the yellow I wanted, at half past seven. It's only that color for about eleven minutes. May I look at it?\"" },
+    { when: NMT("eloise"), say: "eloise", alias: "Girl in the paint-stiff smock", text: "\"Hello. Sorry. The wall in here is the yellow I wanted, at half past seven. It's only that color until the sun gets over the laundry. May I look at it?\"" },
+    { when: MT("eloise"), say: "eloise", text: "\"Hello. Sorry. The wall in here is the yellow I wanted, at half past seven. It's only that color until the sun gets over the laundry. May I look at it?\"" },
     { when: NMT("eloise"), ...MET("eloise", "Eloise Lafayette") },
     SAY("odalys", "\"Look. Eat. In that order.\""),
-    SAY("eloise", "\"Is it Tuesday?\""),
+    SAY("eloise", "\"Wednesday,\" she tells the wall, contentedly, as if it had asked."),
     SAY("nathan", "\"It's Thursday!\""),
     SAY("eloise", "\"Oh.\" She takes the plate and sits down on the nearest chair, which is Fiona's neighbor. \"That explains the light.\""),
     N("She studies Fiona for a moment, without any shame."),
@@ -283,12 +293,12 @@ scene("bf_4", {
     SAY("hedda", "\"Rules and Judging at half past twelve. Ms. Kirishima.\" She says it like a prayer, and takes a very small bite. \"The rubric is eleven pages.\""),
     { when: (s) => !!s.flags.jessica_card_got, say: "nathan", text: "\"You got a card! On cream paper! In my bungalow! Who's Jessica, and why does she have a Thursday?!\"" },
     { when: (s) => !!s.flags.jessica_card_got, think: "Tea at four on the Spectral Terrace. Somebody has to bring the manners." },
-    { when: (s) => !!s.flags.tod_pippa_golden_hour, think: "Tea at four. Then twenty to six, with the light going gold on somebody's camera. And that question I haven't been asked yet." },
+    { when: (s) => !!s.flags.tod_pippa_golden_hour, think: "Six o'clock today, with the light going gold on somebody's camera. And that question I haven't been asked yet." },
     AT("07:40"),
     SAY("odalys", "\"Plates. Sink.\" She taps the rim of the pan. \"Nobody goes up the hill with a face like that. Fix the face. Then go.\""),
     LEARN("teobalt_x_wood_list"),
     AT("07:45"),
-    N("The screen door slaps, the row is bright, and the whole Commons spills out onto the boardwalk in front of bungalow one. You have a good hour before the bell.")
+    N("Nobody hurries. They leave in ones and twos, squinting, some of them with the cup still in their hand. You end up on the boardwalk in front of bungalow one, in very bright sun, with a good hour before the bell.")
   ]
 });
 
@@ -300,10 +310,9 @@ scene("bf_5", {
   steps: [
     { music: "friends" },
     AT("07:10"),
-    N("Friday, ten past seven. The kitchen has a good-news smell, cinnamon in the corn cakes and coffee with something in it. The whole table is there, and it is, for once, louder at both ends."),
+    N("You can smell Friday from the boardwalk: cinnamon in the corn cakes, and something in the coffee that is not usually in the coffee. Inside, the table is louder at both ends than it has been all week."),
     SAY("odalys", "\"Sit! Everyone! It is Friday! In my kitchen, on Fridays, we say one good thing. One. From this week. And the spoon listens.\""),
     // Wer fehlt: Tomi
-    N("One seat is conspicuously empty, and the plate in front of it is already clean."),
     SAY("odalys", "\"Tomi ate standing, at six, and left with a clipboard. He says the bonfire will not run itself.\" She sniffs. \"Nobody ever told him that.\""),
     // Dmitri ist wach
     SAY("dmitri", "\"It's Friday, and I'm awake.\" He looks at his mug as if it had made a promise. \"I haven't actually been to bed.\""),
@@ -360,12 +369,12 @@ scene("bf_5", {
     AT("07:30"),
     // Baylee berichtet (Teobalt am Strand)
     { when: TFS(3), say: "baylee", text: "\"Beach at half past six. A man with a clipboard, a girl with a towel.\" He drinks his coffee. \"They were both wet by seven. I left them to it.\"" },
-    { when: (s) => !TFS(3)(s), say: "baylee", text: "\"Beach at half past six. Teobalt, the clipboard man. Standing at the edge, looking at the water.\" He drinks. \"Like it owed him an answer.\"" },
+    { when: (s) => !TFS(3)(s), say: "baylee", text: "\"Beach. Half past six. Clipboard man.\" He drinks his coffee. \"No clipboard.\"" },
     // Viktor
     N("Viktor has the corner seat and a charcoal stick, and is drawing a stack of firewood from memory, with a ruler, on the back of a napkin."),
-    SAY("viktor", "\"Mm.\" He holds it up. \"Eleven logs per bundle. A friend of mine says he counts eleven. He never counts twelve.\""),
-    SAY("leona", "\"What happened to the twelfth?\""),
-    SAY("viktor", "\"The Case of the Twelfth Log.\" He adds a small x, in the corner. \"Closed.\""),
+    SAY("leona", "\"Go on. Who's under it?\""),
+    SAY("viktor", "\"Mm.\" He adds a log. \"Nobody. It's wood.\""),
+    N("Leona keeps an eye on that napkin for the rest of breakfast, with growing suspicion."),
     // Wahl 2: Mixer-Haltung
     SAY("odalys", "\"And tonight!\" She slaps the spoon down. \"Wood at six. The fire at a quarter to seven. Everybody comes! Everybody dances! Even the ones who say they do not!\""),
     { when: (s) => (s.flags && s.flags.bf4_wood_yes), say: "hedda", text: "\"The volunteers are noted. In the right column.\"" },
@@ -394,7 +403,7 @@ scene("bf_5", {
     LEARN("odalys_x_good_thing_friday"),
     WITNESS(AT5, "odalys_x_good_thing_friday"),
     AT("07:45"),
-    N("The screen door bangs, and the whole Commons spills out onto the boardwalk in front of bungalow one. You have a good hour before the bell, and a stack of napkins in your pocket.")
+    N("Nobody gets up. It lasts about a minute, eighteen people not getting up, and then Baylee starts stacking plates and it is over. You take yours to the sink, and your napkins out to the boardwalk in front of bungalow one. A good hour before the bell.")
   ]
 });
 })(defineWorld, defineScene);

@@ -109,8 +109,8 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (18, zusammen ~7051 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `or_s_fountain` — 51-orientation-tours.js:508 · ~1246 Wörter
+**Code-Szenen** (18, zusammen ~7052 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `or_s_fountain` — 51-orientation-tours.js:508 · ~1247 Wörter
 - `or_s_arcade` — 51-orientation-tours.js:685 · ~505 Wörter
 - `or_s_library` — 51-orientation-tours.js:725 · ~488 Wörter
 - `or_s_arena` — 51-orientation-tours.js:761 · ~804 Wörter

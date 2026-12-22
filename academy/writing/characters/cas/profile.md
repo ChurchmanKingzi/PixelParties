@@ -15,7 +15,7 @@ Cas ist der beste natürliche Play-by-Play-Sprecher des Jahrgangs und redet, als
 - **„folks“ und „the box“ sind verbraucht.** Fast jede Sendezeile der Freetime hat „folks“, „the box“ steht in rund vierzig Zeilen. Regel: „folks“ höchstens einmal je Rede, „the box“ höchstens einmal je Szene, manche Szenen ganz ohne. Je näher Rowan ihm ist, desto seltener beides.
 - **Tic (Bibel: höchstens einmal je Szene, meist gar nicht):** die eigene Peinlichkeit in der dritten Person, während sie passiert („Unforced error from Abernathy“, `meet_cas`; „And he's gone red. Abernathy, replaying it now in his head“, `chat_cas`). Die Formel „Unforced error from Abernathy“ ist dreimal gesetzt (Bibel, Fähre, Lagerfeuer): nicht mehr wörtlich.
 - **Die offene Hand.** Er übergibt Szenen „to an invisible colleague“; die Hand senkt sich, wenn er ernst wird („The open hand comes down onto his knee.“, `isle_cas`). Als Regieanweisung, nicht in jeder Szene.
-- **Das Hängenbleiben.** Bibel: auf b und m, eine halbe Sekunde. Die Freetime-Zeilen (`93-talk-g3.js`, `96-trade.js`) sind auf b/m umgestellt („It's m-mine“, „B-but I don't need a script“); offen nur noch „G-good game“ im geschlossenen Ladder-Modul (`50l-ladder-lines.js`). Neue Zeilen nur auf b/m („B-Bex“, „m-mine“), und nur ohne die Sendestimme, nie mehr als einmal je Szene. Nie spöttisch ausschreiben; ein Bindestrich, keine Wiederholungsketten.
+- **Das Hängenbleiben.** Bibel: auf b und m, eine halbe Sekunde. Die Freetime-Zeilen (`93-talk-g3.js`, `96-trade.js`) sind auf b/m umgestellt („It's m-mine“, „B-but I don't need a script“), ebenso Ladder, Kartengeschenke, kleine Geschenke und Fundstücke (`50l-ladder-lines.js`, `49-card-gifts.js`, `49d-small-gift-lines.js`, `48-finds.js`). Neue Zeilen nur auf b/m („B-Bex“, „m-mine“), und nur ohne die Sendestimme, nie mehr als einmal je Szene. Nie spöttisch ausschreiben; ein Bindestrich, keine Wiederholungsketten.
 - **Bilder aus dem Rundfunk und vom Fluss:** Ansage, Wiederholung, Studio, Kabel, Sendepause; Boote, Schleuse, Gezeiten. „A boat is a sentence that knows where it's going“ steht schon zweimal (`talk_cas_post_placement`, `amb_cas`): nicht wieder.
 - **Anrede für Rowan:** auf Sendung „the Wildcard“ (selten „the man in the rain jacket“), auf der Tafel „Vance, R.“; ohne die Stimme „Rowan“ („Good night, Rowan.“). Lehrkräfte mit Titel („Ms. Laurent“), Teobalt sagt „Mr. Abernathy“ zu ihm.
 - **Er sagt NIE:** das Wort „stammer“ über sich (bis Trusted); etwas Grausames über einen Spieler; „shut up“ oder „be quiet“ zu jemandem; er macht keine Stimmen anderer nach (er beschreibt, er imitiert nicht).
@@ -116,7 +116,7 @@ Kennenlernen ist **nicht sicher** (`met_cas` prüfen; die Fähre ist optional). 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
 - `cas_habit` [habit] narrating his own embarrassment as it occurs — *möglich*: `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht met_cas]; `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht chat_cas_1 && chat_cas_2 && (chat_cas_3 || ASHORE(s)) && !chat_cas_d…]
-- `cas_x_anime` [hobby] He studies sports anime for their commentators, whom he considers criminally underused. — *möglich*: Freetime bex [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+- `cas_x_anime` [hobby] He studies sports anime for their commentators, whom he considers criminally underused. — *möglich*: Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn nicht !!s.flags[seen] && !!s.fla…]
 - `cas_x_commentary_track` [history] He is on the Auxiliary track, studying commentary. — *möglich*: `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht met_cas]; `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht isle_cas_done › wenn !met_cas]; Freetime cas [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
 - `cas_x_dad_listened` [family] His father, the lock-keeper, listened to his boat calls from the far gate and remarked on them at tea. — *möglich*: `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht chat_cas_1 && chat_cas_2 && (chat_cas_3 || ASHORE(s)) && !chat_cas_d…]
 - `cas_x_dorm` [history] He lives in Rare Hall. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
@@ -205,7 +205,7 @@ After the first collapse the administration wants calm voices, and his is the ca
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("cas", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (65):
+- Quellen (69):
   - +2 `meet_cas` (Tag 1, „Cas kommentiert das Heck“) „Joined the broadcast“ [wenn nicht met_cas › Option „"Who's winning?"“]
   - +1 `meet_cas` (Tag 1, „Cas kommentiert das Heck“) „Asked the obvious thing“ [wenn nicht met_cas › Option „"Is that microphone plugged into anything?"“]
   - +2 `meet_cas` (Tag 1, „Cas kommentiert das Heck“) „Gave him the real story“ [wenn nicht met_cas › Option „"One season in the city, last spring. It ended by …]
@@ -255,6 +255,9 @@ After the first collapse the administration wants calm voices, and his is the ca
   - +1 Freetime cas „Played along with the clocks“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - -1 Freetime cas „Wanted me loud in quiet hours“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - +2 Freetime cas „Liked my broadcast“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
+  - +1 Freetime cas „Asked how his game went“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
+  - +1 Freetime cas „Was kind about the weather“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
+  - -1 Freetime cas „Said nobody needs his commentary“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - -1 Freetime cas „Called his progress a low bar“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - +2 Freetime cas „Took his seconds seriously“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - +1 Freetime cas „Took his idea seriously“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
@@ -262,6 +265,7 @@ After the first collapse the administration wants calm voices, and his is the ca
   - +1 Freetime cas „Gave him a match to call“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - -1 Freetime cas „Told me to rest my voice“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - +1 Freetime cas „Asked, and got the real answer“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
+  - +1 Freetime cas „Asked what he was looking forward to“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - -1 Freetime cas „Cut me off“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - +1 Freetime cas „Sent him toward the water“ [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
   - +2 Freetime cas „Sat with him in the quiet“ [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
@@ -298,7 +302,7 @@ After the first collapse the administration wants calm voices, and his is the ca
 Änderungen in Szenen:
 - Haltung cas→rafa +1 (Said he did not mind the commentary) — `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht isle_cas_done › Option „"And he doesn't mind? Th…]
 - Haltung cas→teobalt +1 (Teobalt praised his commentary after beating him) — `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]
-- Haltung bex→cas +1 (Caught one of her references) — Freetime bex [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn…]
+- Haltung bex→cas +1 (Caught one of her references) — Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn nicht !!s.fl…]
 
 ### Flags rund um Caspian "Cas" Abernathy (gesetzt → gelesen)
 

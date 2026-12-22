@@ -32,8 +32,8 @@ Ruhiger, erschöpfter; das Gewicht jedes Spiels ist allen bewusst.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1268 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `placement_r3` — 14-14-day1-commons.js:651 · ~1268 Wörter
+**Code-Szenen** (1, zusammen ~1341 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `placement_r3` — 14-14-day1-commons.js:652 · ~1341 Wörter
 
 **Auslöser:**
 - aufgerufen von `pl_call3` in `pl_call3` (Tag 1, „Aufruf zu Runde 3“)
@@ -44,6 +44,7 @@ Ruhiger, erschöpfter; das Gewicht jedes Spiels ist allen bewusst.
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `pl_r2_late` ← `pl_fetch2` (Tag 1, „Zeynep holt Rowan zu Runde 2“)
 - `pl_r3_late` ← `pl_fetch3` (Tag 1, „Zeynep holt Rowan zu Runde 3“)
+- weiß `maisie_x_humming_box` („She warned the staff that the junction box at Dome 2 hums flat, and n…“) ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_maisie_seen]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“); Freetime maisie [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn ni…]
 - $pl_end3 ← (Motor/Hülle oder nie gesetzt)
 - $pl_phase ← (Motor/Hülle oder nie gesetzt)
 - $placement_r3 ← (Motor/Hülle oder nie gesetzt)
@@ -115,7 +116,7 @@ Ruhiger, erschöpfter; das Gewicht jedes Spiels ist allen bewusst.
 - +placement_winless — wenn PL_W(s, 3) === 0
 - … und 1 weitere
 
-**Figuren (Anzahl Redezeilen):** hana (38), zeynep (5), baylee (3), dmitri (3), hedda (3), leona (3), maisie (3), nathan (3), sammy (3), trixie (3)
+**Figuren (Anzahl Redezeilen):** hana (38), trixie (7), maisie (5), zeynep (5), baylee (3), dmitri (3), hedda (3), leona (3), nathan (3), sammy (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `baylee_deck` („Plays Big Stomp! (Gigantisaurs).“) → `q_tobias_leo_back` (Tag 21–92, „Keeley IX – LEO in Filzstift“)

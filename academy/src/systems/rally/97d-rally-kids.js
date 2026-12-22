@@ -75,7 +75,7 @@ scene("rl_kids", { steps: [
   LE("\"It's Skill Test! Like at Ms. Ames's club. You get eighteen cards in your hand—\""),
   LZ("\"—you build your board, you feed the Recycler what you don't want—\""),
   LE("\"—you press Ready, and then you FIGHT.\""),
-  LZ("\"One against one. You against one of us. Beat us and you get the marble.\" She pats a jam jar with a single pink marble rolling around inside it. \"Lose and you can play again. Lose again and you can play again. We've got all evening.\""),
+  LZ("\"One against one. You against one of us. Beat us and you get the marble.\" She pats a jam jar with a single pink marble rolling around inside it. \"Lose and it's fifteen minutes on your sheet and you can play again. Lose again and it's fifteen more. We've got all evening.\""),
   LE("\"We've got till bedtime.\""),
   LZ("\"Bedtime's a scam.\""),
   VI("\"I have played Skill Test once.\" Victoria studies the fish crate. \"I came eighth out of eight. I learned a great deal about the other seven.\""),
@@ -83,7 +83,7 @@ scene("rl_kids", { steps: [
   LE("\"Who's he?\""),
   LZ("\"He's shiny.\" Luz looks at the collar with real respect. \"Not as shiny as me.\""),
   // Wer spielt? Erstes Mal: Münzwurf aus Luz' Schuh
-  LE("\"I'm playing.\""), LZ("\"No, I'M playing.\""), LE("\"You played the last team!\""), LZ("\"The last team didn't COUNT, they were Academy babies.\""),
+  LE("\"I'm playing.\""), LZ("\"No, I'M playing.\""), LE((s) => RL.marbles(s) ? "\"You played the last team!\"" : "\"You played the test game!\""), LZ((s) => RL.marbles(s) ? "\"The last team didn't COUNT, they were Academy babies.\"" : "\"The test game didn't COUNT, it was against YOU.\""),
   N("Luz takes off a sneaker, shakes a coin out of it and flips it onto the crate. Leo calls heads before it lands, then tails, then heads again."),
   { run: (s) => { const a = K(s); a.kid = Math.random() < 0.5 ? "leo" : "luz"; a.met = 1; } },
   { when: (s) => KID(s) === "leo", say: "leo", text: "\"HEADS! Heads! I said heads first! Everyone heard!\"" },

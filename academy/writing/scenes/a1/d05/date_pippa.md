@@ -50,7 +50,7 @@ Weich, goldenes Licht, verlegen; Pippa redet über Licht wie über Freunde. Der 
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
-- `met_georgie` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht isle_georgie_done]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; +11
+- `met_georgie` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht isle_georgie_done]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; +12
 - `pippa_gh_done` ← `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“)
 - `tod_pippa_golden_hour` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Pippa.“ › wenn !tod_asked_pippa && !tod_dared_pippa › …]
 - weiß `pippa_1` („She photographs everything on her grandfather's old film camera; noth…“) ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“)
@@ -83,5 +83,5 @@ Weich, goldenes Licht, verlegen; Pippa redet über Licht wie über Freunde. Der 
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `date_pippa_met` → `bf_crowd` (Tag 5, „Die anderen Wohnheime kommen“)
-- `date_pippa_photo` → `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Logik in 54-movie-night.js
+- `date_pippa_photo` → `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Logik in 54-movie-night.js, Logik in 96-church.js, Logik in 96-lanes.js
 <!-- GEN:END -->

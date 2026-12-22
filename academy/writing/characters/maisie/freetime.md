@@ -123,7 +123,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | day2 | 2 | `Grund` `chuck_workshop` `quad` `gym` `harbor` `commons_beach` | 58 | 22 | 0 | **0** | 4 Fakten |
 | classes | 3, 5 | `Grund` | 14 | 5 | 0 | **0** | 3 Fakten |
 | club_fair | 3–4 | `Grund` | 14 | 4 | 0 | **0** | 4 Fakten |
-| bonfire | 5–6 | `Grund` | 10 | 0 | 0 | **0** | 2 Fakten |
+| bonfire | 5–6 | `Grund` | 13 | 3 | 0 | **0** | 2 Fakten |
 | town | 6–7 | `Grund` | 13 | 5 | 0 | **0** | 2 Fakten |
 | beach | 7 | `Grund` | 12 | 3 | 0 | **0** | 3 Fakten |
 | week2 | ab 8 | `Grund` | 15 | 5 | 1 | **0** | 3 Fakten |
@@ -134,7 +134,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:3939` (16 Zeilen):
+`93-talk-g1.js:4015` (16 Zeilen):
 
 - [UPK()] \"Oh, and … , love. I've written it on me hand.\" She shows you. It is written in solder.
 - [(s) => s.minutes >= 420 && s.minutes < 660] \"Mornings I'm round the back of the Design Lab, at the Founder's workshop. He lets me sort his drawer of bits. It's a very big drawer.\"

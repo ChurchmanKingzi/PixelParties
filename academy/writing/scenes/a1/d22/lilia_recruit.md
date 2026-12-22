@@ -32,8 +32,8 @@ Ein Wetterumschwung: das Idol für die Reihe, für EINEN Satz das echte Gesicht 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1850 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lilia_recruit` — 55e-captains-choice.js:107 · ~1850 Wörter
+**Code-Szenen** (1, zusammen ~1891 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `lilia_recruit` — 55e-captains-choice.js:107 · ~1891 Wörter
 
 **Auslöser:**
 - Ereignis `lilia_recruit` → `lilia_recruit` 17:30–21:00
@@ -68,5 +68,5 @@ Ein Wetterumschwung: das Idol für die Reihe, für EINEN Satz das echte Gesicht 
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `lilia_e1_done` → `bt_induction` (Tag 23–26, „Aufnahme ins Battle Team“), Logik in 55e-captains-choice.js
-- `lilia_recruited` → Logik in 42c-sunny-route.js, Logik in 55e-captains-choice.js, Logik in 55j-cup-week.js
+- `lilia_recruited` → Logik in 42c-sunny-route.js, Logik in 55e-captains-choice.js, Logik in 55j-cup-week.js, Logik in 93-talk-g2.js, Logik in 93-talk-g3.js
 <!-- GEN:END -->

@@ -36,9 +36,9 @@ Schulkomödie mit kleinem moralischem Gewicht; Ed trägt den Lacher, Ashdown die
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~498 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_lore10_bell` — 57-arc1-rope.js:660 · ~50 Wörter
-- `umb_cover` — 57-arc1-rope.js:672 · ~448 Wörter
+**Code-Szenen** (2, zusammen ~488 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_lore10_bell` — 57-arc1-rope.js:667 · ~50 Wörter
+- `umb_cover` — 57-arc1-rope.js:679 · ~438 Wörter
 
 **Auslöser:**
 - Ereignis `umb_lore10_bell` → `umb_lore10_bell`, Tag 10 08:40–09:05

@@ -6,10 +6,12 @@
 // der erste Unterricht (Lore & History 09:00, Table Practicum 12:30), das Bonfire am Freitag (nur Anspielung), die Rallye von gestern aus neuem Blickwinkel.
 // Neutral gehalten: Rowans eigene Einladung kann schon da sein oder noch kommen; nichts vom Abend selbst; nichts über den Geist der Spuknacht (nur Eberharts schlechte Nacht, vage).
 // Rallye-Plätze nie fest: SD.rank(id, s) (Team der Figur), SD.RANK(s) (Rowans Team); lesbar von Platz 1 bis 12. Eberhart und Magnus bemerken beide, dass Eberhart sich um einen Schritt verzählt.
-// Zeitliche Vorsicht: Fiona hat beim Frühstück (07:10–07:45) ihre Karten noch nicht verteilt; wer eine hat, hat sie „heute früh“ bzw. „seit sie kam“, nie mit fester Uhrzeit.
+// Zeitliche Vorsicht: Beim Frühstück (07:10–07:45) reicht Fiona sieben Karten den Tisch hinunter (hier: Inya); Ashton, Marit usw. bekommen sie danach von Hand, nie mit fester Uhrzeit.
+// „Candor required / Refusals honored“ vergleichen nur Noor (sd3-c) und Tobias (sd3-a); alle anderen reagieren auf etwas anderes.
 (function (world, scene) {
 const SD = STORY.sd, T = SD.say, ME = SD.me;
 const N = (text, o) => Object.assign({ text }, o || {});
+const SPOKE = (id) => (s) => !!((s && s.scenesDone) || {})["sd_" + id + "_2_ev"];   // Rowan hat am Abend von Tag 2 mit der Figur gesprochen
 const ORD = (n) => ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth"][n] || (n + "th");
 
 // ═══════════ Victoria: Bank am Rand des Quad, Mittwochsband ═══════════
@@ -25,7 +27,7 @@ SD.scene("victoria", 3, "fh", [
     ] },
     { text: "\"Nervous about class?\"", steps: [
       ME("\"Nervous about class?\""),
-      T("victoria", "\"I would use another word. I do not know the room, it holds thirty-eight of us, and names are called aloud.\" She turns the timetable a quarter inch. \"I have practiced answering at the correct size. Pippa listened to eleven and said the ninth. I shall use the ninth.\"")
+      T("victoria", "\"I would use another word. I know the room, and I know the end of the row. I do not know them with names called aloud.\" She turns the timetable a quarter inch. \"I have practiced answering at the correct size. Pippa listened to twelve and said the ninth. I shall use the ninth.\"")
     ] },
     { text: "Sit at the other end of the bench.", steps: [
       N("You sit at the other end. She moves the parasol exactly one inch toward herself, which, you realize, is how she says thank you."),
@@ -43,12 +45,12 @@ SD.scene("ashton", 3, "fh", [
   { choice: [
     { text: "\"Are you going?\"", steps: [
       ME("\"Are you going?\""),
-      T("ashton", "\"One doesn't decline a card with black edges, Vance. One frames it, or one attends it.\" He smooths the pocket. \"'Candor required,' it says. I've spent a decade being called an open book. It's rather alarming to be taken at my word.\""),
-      T("ashton", "\"'Refusals honored,' though.\" A small, private smile. \"I find I'm warming to that clause.\"")
+      T("ashton", "\"One doesn't decline a card with black edges, Vance. One frames it, or one attends it.\" He smooths the pocket. \"It says to bring something to sit on. I have never in my life been asked to bring a seat. I own four cushions, and none of them has met sand.\""),
+      T("ashton", "\"The blue one, I think.\" A small, private smile. \"It has the least to lose.\"")
     ] },
     { text: "\"What's in the letter?\"", steps: [
       ME("\"What's in the letter?\""),
-      T("ashton", "\"The first lecture, in full, in advance.\" He seems pleased. \"I've written it from rumor and architecture. If the Professor says otherwise, I shall add a postscript and blame him.\""),
+      T("ashton", "\"The first lecture, in full, in advance.\" He seems pleased. \"I've written it from rumor and architecture. If the Professor says otherwise, I shall add a postscript and blame her.\""),
       T("ashton", "\"She'll give it an eight for ambition and a four for facts. It's the usual split.\"")
     ] },
     { text: "\"Anything planned for Friday?\"", steps: [
@@ -62,17 +64,17 @@ SD.scene("ashton", 3, "fh", [
 // ═══════════ Marit: oben auf den Stufen der Bibliothek, die Stimme ist zurück ═══════════
 SD.scene("marit", 3, "fh", [
   N("Marit stands on the second step of the library with her notebook held open at arm's length, as if the page were a balcony. Two steps below, Eloise sits drawing the stair rail with a pencil stub and has, it appears, been cast as the stalls."),
-  T("marit", "\"**ROWAN VANCE!** The voice has RETURNED from exile!\" She flings an arm at the pigeons. Ordinary: \"I tested it on a gull at six-fifteen. The gull left. That's a rave. I promised you the whole thing, so: the front row is that step. Eloise has the left.\""),
+  T("marit", (s) => "\"**ROWAN VANCE!** " + (SPOKE("marit")(s) ? "The voice has RETURNED from exile!" : "I lost my voice to a MAGPIE, and I have won it BACK!") + "\" She flings an arm at the pigeons. Ordinary: \"I tested it on a gull at six-fifteen. The gull left. That's a rave. " + (SPOKE("marit")(s) ? "I promised you the whole thing, so: the" : "The") + " front row is that step. Eloise has the left.\""),
   T("marit", "She opens the notebook flat and reads, to the pigeons and to you. \"**THE DARKEST SECRETS OF EVERYONE ON THIS ISLAND.**\" Ordinary: \"Black envelope, wax, a rule about candor. I've read it to them nine times. They stayed for all nine. That's an ovation.\""),
   { choice: [
     { text: "\"Nervous about tonight?\"", steps: [
       ME("\"Nervous about tonight?\""),
       T("marit", "\"**NERVOUS?** I am a PROFESSIONAL!\" A beat; the arm comes down. Ordinary: \"A bit. It's the one stage with no script. I like to know my cue.\""),
-      T("marit", "\"But there's a line on the card I like better than the rest. 'Refusals honored.'\" She shuts the notebook. Ordinary: \"Nobody's ever put that on an invitation to me. I'm going. I want to see who does the honoring.\"")
+      T("marit", "\"**TEN O'CLOCK, BY FIRELIGHT!** That's a cue, at least.\" She shuts the notebook. Ordinary: \"Fiona brought it to the door herself and waited while I read it. She didn't say a word. That's how you do an entrance. I'm taking notes tonight.\"")
     ] },
     { text: "\"Ready for the first lecture?\"", steps: [
       ME("\"Ready for the first lecture?\""),
-      T("marit", "\"**THIRTY-EIGHT NAMES, CALLED ALOUD!** Thirty-eight entrances, and I intend to review every one.\" Ordinary: \"And then mine. I'll say 'here' once. Properly. It's the shortest monologue I've ever loved.\"")
+      T("marit", "\"**ONE WOMAN! ONE STAGE! NO INTERMISSION!**\" Ordinary: \"She had four minutes at Orientation, she spent three of them reading out a book list, and nobody coughed. *Nobody.* I'd kill for that. I'm bringing the notebook for her, not for the history.\"")
     ] },
     { text: "Applaud.", steps: [
       N("You clap, once. Marit bows to the pigeons first, then to you. Below her, Eloise looks up at the sound and says, kindly, \"Orange,\" and goes back to the rail."),
@@ -136,8 +138,8 @@ SD.scene("magnus", 3, "fh", [
   { choice: [
     { text: "\"Did Fiona send you a black card?\"", steps: [
       ME("\"Did Fiona send you a black card?\""),
-      T("magnus", "\"No.\" Fast. \"Beaumont-Lyle got one. He read it aloud in the lift. Twice. By the stack she's carrying, a dozen, give or take. I'm outside the dozen.\""),
-      T("magnus", "\"I'd have put my odds of going at point three.\" The tablet lowers an inch. \"I'm calibrating how I feel about not finding out.\"")
+      T("magnus", "\"No.\" Fast. \"Beaumont-Lyle got one. He read it aloud in the elevator. Twice. It isn't a long ride.\""),
+      T("magnus", "\"I'd put my odds of being asked at point three.\" The tablet lowers an inch. \"So the model was right. I'm calibrating how I feel about that.\"")
     ] },
     { text: "\"Ready for the first lecture?\"", steps: [
       ME("\"Ready for the first lecture?\""),
@@ -191,7 +193,7 @@ SD.scene("inya", 3, "fh", [
   { choice: [
     { text: "\"Are you going to Fiona's thing tonight?\"", steps: [
       ME("\"Are you going to Fiona's thing tonight?\""),
-      T("inya", "\"It says 'Candor required. Refusals honored.' Those two sentences fight each other.\" She counts on her fingers without noticing. \"I've read it four times. It's in the notebook under 'things that will cost something'. It's a long list tonight.\""),
+      T("inya", "\"Ten o'clock. I'd put ten o'clock down for sleeping.\" She counts on her fingers without noticing. \"If it ends at midnight, that's two hours I don't get back. It's in the notebook under 'things that will cost something'. It's a long list tonight.\""),
       T("inya", "\"I'm going. I'm not nervous.\" Her ears have gone slightly red. \"That's the lap. Not me.\"")
     ] },
     { text: "\"Ready for the first class?\"", steps: [

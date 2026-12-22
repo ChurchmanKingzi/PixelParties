@@ -30,8 +30,8 @@ Leicht, Vorfreude und Nerven.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~305 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `wake_5` — 46d-wake.js:133 · ~305 Wörter
+**Code-Szenen** (1, zusammen ~324 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `wake_5` — 46d-wake.js:151 · ~324 Wörter
 
 **Auslöser:**
 - aufgerufen von `wake_up` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)

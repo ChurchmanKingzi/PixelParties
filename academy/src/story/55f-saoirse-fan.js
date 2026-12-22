@@ -229,7 +229,7 @@ scene("sfan_verdict", {
     IF((s) => LOST(s) && T(s) > 0, SAO((s) => "\"" + CAP(WORDS(T(s))) + " turns, and I wasn't bored for one of them. You've no idea how rare that is.\"")),
     // und dann die Freude, laut
     IF(WON, SAO("\"Ah, that's lovely. That's the loveliest thing that's happened to me all week, and I've had a grand week.\" She means it. You have never seen anybody so pleased to lose.")),
-    IF(WON, SAO("\"Lilia beats me. Dom nearly does, once a term, and writes it up for a week. And now a gray collar still smelling of the ferry.\"")),
+    IF(WON, SAO("\"Lilia beats me. Dom nearly does, and he's very sweet about it, he sends me the notes. And now a gray collar still smelling of the ferry.\"")),
     IF(WON, NOTE("saoirse", "You beat her at her own table in your first weeks. She was more delighted about it than you were.")),
     IF(LOST, SAO("\"That was a lovely game. I mean it, now. I don't say it.\"")),
     IF(LOST, NOTE("saoirse", "Beat you in your first game against her, and talked about your play for days afterward anyway.")),

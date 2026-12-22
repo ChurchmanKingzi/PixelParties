@@ -62,12 +62,12 @@ function line(id, s, ctx){
   const L = LINES()[id] || DEF, dest = to(s, id, ctx.lid), v = V(s), k = "fw_" + id, n = v[k] || 0;
   v[k] = n + 1;
   const ok = (t) => t && (t.indexOf("{to}") < 0 || !!dest);
-  let pool = [];
+  let pool = [], i = n;   // i: Zähler innerhalb des Vorrats, sonst käme die dritte to-Zeile nie dran (n % 3 ist dort nie 2)
   if (ctx.duel) pool = (L.duel || DEF.duel).filter(ok);
-  if (!pool.length && dest && n % 3 !== 2) pool = (L.to || DEF.to).filter(ok);
-  if (!pool.length) pool = (L.plain || DEF.plain).filter(ok);
+  if (!pool.length && dest && n % 3 !== 2) { pool = (L.to || DEF.to).filter(ok); i = n - Math.floor(n / 3); }
+  if (!pool.length) { pool = (L.plain || DEF.plain).filter(ok); i = dest ? Math.floor(n / 3) : n; }
   if (!pool.length) pool = DEF.plain;
-  const t = pool[n % pool.length];
+  const t = pool[i % pool.length];
   return t.replace("{to}", dest || "");
 }
 STORY.farewell = { line, to, DEF };

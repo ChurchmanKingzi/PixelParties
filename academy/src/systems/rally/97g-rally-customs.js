@@ -173,7 +173,7 @@ scene("rl_customs", { steps: [
   { when: Z(z => (z.solved || 0) === 1), say: "kerensa", text: "\"One crate cleared. One to go. I kept your place.\"" },
   { choice: [
     { text: "Take the papers.", hint: "Puzzle", goto: "go" },
-    { text: "\"We'll come back.\"", steps: [{ say: "kerensa", text: "\"The crates are not going anywhere until six. Neither, legally, am I.\"" }] }] },
+    { text: "\"We'll come back.\"", steps: [{ say: "kerensa", text: "\"The crates are not going anywhere until the last team is in. Neither, legally, am I.\"" }] }] },
   { end: true },
   { label: "go" },
   RL.CLOCK(true),
@@ -204,11 +204,11 @@ scene("rl_customs", { steps: [
   { text: "Kerensa ties the two tickets together with a length of string and hangs them on a nail with all the others. Then she opens a drawer marked UNCLAIMED." },
   { say: "kerensa", text: "\"A marble.\" She weighs it before she hands it over, because of course she does. \"Nine grams. Pearl. Declared as: earned.\"" },
   RL.MARBLE(ID),
-  { say: "kerensa", text: "\"You read the way I weigh. All of it, once, properly.\" From her, that is a medal. \"The committee left cards for the winners. Unclaimed, as of now. Choose.\"" },
+  { say: "kerensa", text: "\"You read the way I weigh. All of it, once, properly.\" She lets that stand for exactly one second. \"The committee left cards for the winners. Unclaimed, as of now. Choose.\"" },
   ...RL.PICK({ prompt: "Three cards in brown paper, each with a weighed tag. Pick one for your rally box." }),
   RL.TOKENS(2, "From Kerensa: \"A refund. You overpaid. You didn't.\""),
-  { say: "victoria", text: "\"You looked at the numbers first. I would have done the same.\" A small pause. \"I would have been slower.\"" },
-  { say: "ashton", text: "\"I'd have charmed the purser and saved us the arithmetic. But this was very nearly as stylish.\"" },
+  { say: "victoria", text: "\"You looked at the numbers first. Most people looked at the string.\"" },
+  { say: "ashton", text: "\"Nobody lies in the big number, do they? They lie in the dull little one underneath.\" He catches Victoria looking at him. \"What? One picks things up.\"" },
   { run: (s) => { const z = SS(s); z.wins = 1; z.res = ""; } },
 ] });
 })(defineWorld, defineScene);

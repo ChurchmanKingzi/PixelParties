@@ -123,7 +123,7 @@ scene("lw_terr", { steps: [
   ...pick([
     N("Halfway down the Duel Terraces, under a striped awning, [[livvie|a thin girl with a clipboard]] is standing over two second-years and a disputed Spell. She reads the card aloud, reads the rule aloud and points with her pencil. One of them pays her a coin. So does the other. Neither looks happy, which seems to be the point."),
     N("[[livvie|A thin girl with a clipboard]] is walking the unranked end of the Terraces table by table, the way a waitress walks a café: a glance at each board, a mark on the sheet, on to the next. Somebody calls \"Judge!\" and she is there before the word is finished."),
-    N("Two first-years are arguing about whether a Hero that was never placed can be targeted. [[livvie|A pale girl in a mended gold jacket]] slides between them with her pencil up, like a hand in class. \"Unranked table, so the house rules are the rulebook. Page forty. Out loud, both of you.\""),
+    N("Two first-years are arguing about whether a Hero that was never placed can be targeted. [[livvie|A pale girl in a mended gold jacket]] slides between them with her pencil up, like a hand in class. \"Unranked table, so the house rules are the rulebook. Page twelve. Out loud, both of you.\""),
     N("A money game on the bottom terrace has drawn a little crowd. At the end of the table [[livvie|a thin girl with a clipboard]] stands with her arms folded and her pencil behind one ear, watching hands, not faces.")
   ], "lw_terr"),
   ...UNMET,
@@ -176,17 +176,17 @@ const SHIFT_TXT = {
     T("dex", "\"I heard that,\" says Dex, from the back room.")],
   pawn_sort: [
     N("In the back of Second Draw, among the clocks and the diving helmet, [[livvie|a thin girl with a clipboard]] has somebody's whole collection laid out on a card table in neat columns, a price penciled above each one."),
-    T("livvie", "\"Somebody's grandad. Forty years of boosters and not one sleeve.\" She lifts a card by its very edges. \"I'm being careful with them. Somebody should have been.\"")],
+    T("livvie", "\"Somebody's grandad. Twenty-five years of boosters and not one sleeve.\" She lifts a card by its very edges. \"I'm being careful with them. Somebody should have been.\"")],
   spa: [
     N("In the Campus Spa, [[livvie|a pale girl in a mended cardigan]] is folding towels into perfect squares and stacking them in towers of ten. The steam has put a little color in her face."),
     T("selene", "\"Look at that, a bit of pink,\" Ms. Vasquez says, delighted. \"Ten more minutes in the steam and she'll look like a person who eats.\""),
     T("livvie", "\"Which pile are the hand towels?\" She does not look round.")],
   playtest: [
     N("At Wren's long table in the Design Lab, [[livvie|a thin girl with a pencil]] is playtesting somebody else's prototype and writing on the back of every card she plays: a number, an arrow, a question mark."),
-    T("livvie", "\"Twelve SC to break somebody's game for them. Best money on the island.\" She slides a card across. \"This costs two too little. They'll find out in about four turns.\""),
+    T("livvie", "\"Twelve SC to break somebody's game for them. Not the best money on the island. The easiest.\" She slides a card across. \"This costs two too little. They'll find out in about four turns.\""),
     LEARN("livvie_4")],
   stream_crew: [
-    N("Behind the cameras in the Broadcast Studio, [[livvie|a pale girl with a crew lanyard]] is coiling a cable over her elbow and hand, the proper way, loop after even loop."),
+    N("Behind the cameras in the Broadcast Studio, [[livvie|a pale girl with a crew lanyard]] is coiling a cable over-under, the proper way, loop after even loop."),
     T("bex", "\"Best cable coiler we've had,\" Bex says into a headset, to nobody. \"Somebody feed that girl after. I mean it.\""),
     T("livvie", "\"Crew shift till eight. Nobody looks at the crew.\" A sideways look. \"That's half the pay.\"")],
   bar: [
@@ -196,6 +196,18 @@ const SHIFT_TXT = {
   draft_floor: [
     N("The Friday Night Draft has filled the Sleeve & Binder to the walls. [[livvie|A pale girl with a clipboard]] is the floor helper: collecting wrappers, counting packs, fetching the judge whenever a hand goes up."),
     T("livvie", "\"Floor help doesn't need a ticket. Legs and a pencil.\" A look at the judge's black lanyard, quick and hungry. \"One day the ticket.\"")],
+};
+// Antwort auf „How's the shift?“: je Arbeitsort eine, zwei Wochen lang nur einmal
+const SHIFT_HOW = {
+  ferry: "\"Wet, and paid.\" She checks the rope behind you as if you might have untied it. \"Everybody's in a hurry to get off a boat. Nobody ever looks at who's holding it.\"",
+  nets: "\"Three sisters, four versions of every story, one net.\" The needle doesn't slow down. \"I'm paid for the net. The stories are extra, and they're not charging.\"",
+  grounds: "\"Green.\" She looks at her hands. \"It doesn't come off. I'm thinking of calling it a manicure.\"",
+  card_shop: "\"Forty-one people have asked if we've got the good packs.\" Flat. \"I say they're all good. It's true for one in twelve.\"",
+  pawn_sort: "\"You find out what people need money for.\" She turns a ring over and puts it in the right tray. \"Mostly it's the same three things.\"",
+  spa: "\"Warm.\" She says it as if it were a number in the good column. \"They don't take anything off for warm. I asked.\"",
+  playtest: "\"I'm being paid to lose on purpose and say why.\" The corner of her mouth goes up. \"Some people do it for nothing.\"",
+  bar: "\"Paid.\" A beat. \"That's how it is. Paid.\"",
+  draft_floor: "\"Eleven wrappers under one chair.\" She holds up the bag. \"There was a coin in one. I handed it in. I'm telling you so somebody knows.\"",
 };
 for (const r of SHIFTS) {
   const id = r[0], k = "lw_shift_seen_" + id;
@@ -214,8 +226,8 @@ for (const r of SHIFTS) {
         T("livvie", "\"It's my shift. Get your own.\" Then, because it is good business: \"There's another slip on the board Monday. I'll show you which one's worth it.\""),
         AFF("livvie", 1, "Offered to help on my shift"), { flag: "lw_aff_help" } ], when: (s) => !s.flags.lw_aff_help },
       { text: "\"How's the shift?\"", steps: [
-        ME("\"How's the shift?\""),
-        T("livvie", "\"Paid.\" A beat. \"That's how it is. Paid.\"") ] },
+        ME("\"How's the shift?\""), { run: (s) => { V(s)["lw_how_" + id] = s.day; } },
+        T("livvie", SHIFT_HOW[id] || "\"Paid.\" A beat. \"That's how it is. Paid.\"") ], when: (s) => !V(s)["lw_how_" + id] || s.day - V(s)["lw_how_" + id] > 13 },
       { text: "Leave her to her work.", steps: [{ think: "She's working. I'll leave her be." }] }
     ] },
     { time: 5 },

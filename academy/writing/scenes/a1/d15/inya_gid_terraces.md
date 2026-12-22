@@ -32,8 +32,8 @@ Kühl, Stich unter Höflichkeit; Gideon ruhig, Inya gereizt.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~589 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `inya_gid_terraces` — 55g-victims-weave2.js:261 · ~589 Wörter
+**Code-Szenen** (1, zusammen ~586 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `inya_gid_terraces` — 55g-victims-weave2.js:270 · ~586 Wörter
 
 **Auslöser:**
 - Ereignis `pp_inya_gid_terraces` → `inya_gid_terraces` 16:00–18:00

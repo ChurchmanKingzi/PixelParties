@@ -42,8 +42,8 @@ Leise Bibliotheksszene, langsames Tempo, Fund durch genaues Hinsehen; kein Gruse
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~678 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_yearbook` — 56-arc1-closed.js:384 · ~495 Wörter
-- `umb_courier` — 56-arc1-closed.js:429 · ~183 Wörter
+- `umb_yearbook` — 56-arc1-closed.js:391 · ~495 Wörter
+- `umb_courier` — 56-arc1-closed.js:436 · ~183 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

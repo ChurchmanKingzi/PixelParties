@@ -5,6 +5,8 @@
 // nächste Figur (auch im Text des Gegenstands, Pockets › Bag). Die Kette erzählt nebenbei eine Geschichte: Die Siegerin des ersten
 // Island Open hat ihren Preis nie abgeholt. Ende: Old Tamsin bekommt den versiegelten Umschlag; Rowan erhält den Preis, „Champion,
 // the Stormbringer“, Gathering Storm, Chain Lightning, Bottled Lightning, Kazena als Stained Rare (fünf Karten), die Champion's Medal (einmalig), den Sleeve „stormdraw“ und viel Zuneigung (Tamsin +5, Sal +3).
+// Das erste Island Open (vor fünfzig Jahren) war ein RUMMY-Turnier mit gewöhnlichen Karten: Das Spiel ist höchstens dreißig Jahre alt
+// (writing/README.md), Tamsin hat es nie gespielt. Die Sturmkarten hat der alte Bürgermeister später dazugelegt, als das Open auf das Spiel umstieg.
 //   1 Luz (gibt für eine übrige Foil-Kopie ab Uncommon) → Swirl Marble      7 Cas (Honey Cough Drops) → Midnight Tape
 //   2 Wynn, Arcade-Preistheke (Swirl Marble) → Trex Plush                    8 Ox, Fischmarkt (Midnight Tape) → Auction Gavel
 //   3 Leo (Trex Plush) → Fan Card                                             9 Bürgermeister Pelletier (Auction Gavel) → First Open Program
@@ -131,7 +133,7 @@ scene("chain_8", { steps: [
   ME("\"Somebody recorded this in the church at one in the morning. Then there's an auction bell.\""),
   N("Ox listens to ten seconds of it on the little tape player Cas lent you. His face goes the color of a boiled crab, from the neck up."),
   SAY("tomasz", "\"That is a GULL. That is a gull on the organ. Everybody knows gulls get into the church. Give me that.\" He pockets the tape. He doesn't give it back. He doesn't deny it again either."),
-  SAY("tomasz", "\"You want something for it. Everybody wants something. FINE.\" He takes an old gavel from under the counter, the handle polished black. \"Forty years of going, going, gone. They gave me a new one. You know the card? Bill, the Angry Auctioneer? That's me. I've been told.\""),
+  SAY("tomasz", "\"You want something for it. Everybody wants something. FINE.\" He takes an old gavel from under the counter, the handle polished black. \"Twenty-five years of going, going, gone. They gave me a new one. You know the card? Bill, the Angry Auctioneer? That's me. I've been told.\""),
   SAY("tomasz", "\"The Mayor wants this gavel for his Swap Cup. Every year he asks. Every year I say no. You take it to him. Then I didn't say yes.\""),
   LEARN("tomasz_1"),
   ...SWAP(8, "tomasz", ["Bill, the Angry Auctioneer", "Market Crash", "Teal Fishing Rod", "Strong Ox Headbutt"])
@@ -141,7 +143,8 @@ scene("chain_9", { steps: [
   ME("\"Ox sent you his old gavel. For the Swap Cup.\""),
   SAY("augustin", "\"THE gavel!\" He bangs it once on the nearest table, which is not his. \"Going, going! A historic object for a historic occasion! Every Swap Cup from now on will be opened with this! Photograph!\""),
   N("There is a photograph. You are in it. So is the gavel, held aloft."),
-  SAY("augustin", "\"I must give you something in return, as is proper. From the town hall archive, the very first Island Open program! I was going to read from it at this year's Open, but it's a sad story, really. The champion never collected her prize.\""),
+  SAY("augustin", "\"I must give you something in return, as is proper. From the town hall archive, the very first Island Open program! Fifty years old! They played rummy, then; the game came later and took over the name.\""),
+  SAY("augustin", "\"I was going to read from it at this year's Open, but it's a sad story, really. The champion never collected her prize.\""),
   SAY("augustin", "\"The photographs that day were taken by young Margarethe Holm. Her very first commission! She'll want it. Holm Photographic, on the harbor. Tell her the mayor sends his regards.\""),
   LEARN("augustin_2"),
   ...SWAP(9, "augustin", ["Field Standard", "Performance", "Live Show", "Cute Camera"])
@@ -151,7 +154,7 @@ scene("chain_10", { steps: [
   ME("\"The Mayor says you took the photographs at the first Island Open.\""),
   SAY("greta", "\"PHOTOGRAPHS, HOLM.\" She reads the credit on the back of the program and something in her face goes very far away. \"I was twenty-two. I had one roll of film and a borrowed camera and I was terrified of the flash.\""),
   SAY("greta", "\"I've never had a copy of this program. Thank you.\" She goes into the back without another word and comes out with a print still smelling of fixer. \"From the negative. The final. Best photograph I took that year, and nobody ever bought one.\""),
-  N("Two players at one table, a crowd in the dark behind them. The winner is a young woman with tattoos down to her fingers, and on the back of her chair sits a gull."),
+  N("Two players at one table, a crowd in the dark behind them. One deck of ordinary cards between them. The winner is a woman in a sailor's jersey, with tattoos down to her fingers, and on the back of her chair sits a gull."),
   SAY("greta", "\"The judge, there in the corner, with all that hair? Salvatore Benedetti. The barber. He had hair, then. Ask him about the prize. He always went quiet when anybody asked about the prize.\""),
   ...SWAP(10, "greta", ["Cute Camera", "Pillar of Light", "Reflection", "Arcane Eyes"])
 ] });
@@ -159,9 +162,12 @@ scene("chain_10", { steps: [
 scene("chain_11", { steps: [
   ME("\"Greta Holm says you judged this final.\""),
   N("Sal takes the photograph to the window. The opera on the record player goes on alone for a while."),
-  SAY("sal", "\"Best game I ever watched. She was down to nothing. Three cards, no board. And then the storm came in, turn after turn, and she won it on the last draw.\" He taps the gull. \"She played with that bird on her chair the whole time. Nobody dared say a word.\""),
-  SAY("sal", "\"She sailed the next morning, before the prize-giving. Signed on a tanker. The captain wouldn't wait. The old mayor gave me the prize to keep for her, sealed. Fifty years it's been in this drawer.\" He takes it out: yellowed paper, red wax, FOR THE CHAMPION, TO BE COLLECTED IN PERSON."),
-  SAY("sal", "\"I'm seventy-one. My knees don't go to the harbor anymore. You take it. Find her.\" He looks at the photograph again, at the gull. \"Funny. Bird like that. You'd think there was only one on the island.\""),
+  SAY("sal", "\"Best game of rummy I ever watched. There was a storm over the harbor, the shutters banging, half the lamps out. She was a mile behind. And she won it on the last draw.\" He taps the gull. \"She played with that bird on her chair the whole time. Nobody dared say a word.\""),
+  SAY("sal", "\"She sailed the next morning, before the prize-giving. Signed on a tanker. The captain wouldn't wait.\""),
+  SAY("sal", "\"The old mayor gave me the prize to keep for her, sealed. Twenty years later, when the Open changed over to your game, he borrowed it back, put something in and sealed it again. He never told me what.\""),
+  SAY("sal", "\"Fifty years, more or less, it's been in this drawer.\" He takes it out: yellowed paper, red wax, FOR THE CHAMPION, TO BE COLLECTED IN PERSON."),
+  SAY("sal", "\"She came back in the end. They always do. I should have walked it down to the harbor that same day, and I was ashamed I hadn't written, and then it was next year, and next year. Now I say it's my knees.\""),
+  SAY("sal", "\"You take it.\" He puts the envelope in your hands. \"Look on the benches.\" He looks at the photograph again, at the gull. \"Funny. Bird like that. You'd think there was only one on the island.\""),
   LEARN("sal_1"),
   ...SWAP(11, "sal", ["Challenge", "The Egg of God", "Suspicious Monster", "Harpyformer Choir"]),
   AFF("sal", 1, "Carried the photograph to him")
@@ -170,10 +176,12 @@ scene("chain_11", { steps: [
 scene("chain_12", { steps: [
   ME("\"Tamsin? I think this is yours. It's been waiting fifty years.\""),
   N("Old Tamsin looks at the envelope for a long time. The Admiral looks at it too, from her shoulder, and then at you, with one hard yellow eye."),
-  SAY("tamsin", "\"Collected in person.\" Her laugh is mostly pipe smoke. \"That old fool Sal. Kept it, did he? I told him to give it to the first kid who'd carry it.\""),
-  SAY("tamsin", "\"I won that tournament, boy. Last draw. A storm in my hand and a gull on my chair. And at five the next morning I was on a tanker for Valparaíso because the captain said he wouldn't wait, and he didn't. Everybody here thinks that's one of my stories.\""),
-  N("She breaks the wax with a tattooed thumb. Inside, wrapped in tissue gone the color of tea: a brass medal with a lightning bolt on it, and a little stack of five cards in stiff old sleeves, held together with a perished rubber band."),
-  SAY("tamsin", "\"The winner's five. First prints, every one, the storm cards I won it with. They gave the champion the best copies on the island.\" She fans them so the light runs across them, stained like old church glass. None of them looks like anything you've seen in a pack."),
+  SAY("tamsin", "\"Collected in person.\" Her laugh is mostly pipe smoke. \"That old fool Sal. Kept it, did he? I've sat on this bench every day for years. He could have asked.\""),
+  SAY("tamsin", "\"I won that tournament, boy. Rummy, fifty-two cards, before anybody dreamed up your game. Last draw. A storm on the shutters and a gull on my chair.\""),
+  SAY("tamsin", "\"And at five the next morning I was on a tanker for Valparaíso because the captain said he wouldn't wait, and he didn't. Everybody here thinks that's one of my stories.\""),
+  N("She breaks the wax with a tattooed thumb. Inside, wrapped in tissue gone the color of tea: a brass medal with a lightning bolt on it, and a little stack of five cards in stiff old sleeves, held together with a perished rubber band. On top, a note in an old man's hand: THE GAME HAS CHANGED. THE CHAMPION HASN'T."),
+  SAY("tamsin", "\"Well, that's not rummy.\" She squints. \"That's your game. The old mayor's doing. First prints, every one, by the look of the corners, and he picked storms. He remembered the weather, then.\""),
+  N("She fans them so the light runs across them, stained like old church glass. None of them looks like anything you've seen in a pack."),
   SAY("tamsin", "\"I've got the Admiral and a bench. You've got a deck called a storm. Don't argue.\""),
   { item: "Sealed Prize Envelope", n: -1 },
   // Spielgestalter 6.12.2026: am Ende der Kette ein Stapel aus fünf Stained Rares (alle mit Motiv-Maske, data/subject-masks.json)
@@ -181,12 +189,12 @@ scene("chain_12", { steps: [
   N("Then she leans forward and hangs the medal round your neck herself, ribbon and all, as if there were a crowd. The Admiral screams once, approvingly."),
   { item: "Champion's Medal" },
   { run: (s) => { try { if (window.PPSleeveBox) window.PPSleeveBox.give("stormdraw"); } catch (e) {} } },
-  N("Folded in the bottom of the envelope, never used: a card sleeve printed with a storm cloud, Stormdraw, the champion's sleeve of the first Island Open."),
+  N("Folded in the bottom of the envelope, never used: a card sleeve printed with a storm cloud, Stormdraw, made for a champion who never came to collect it."),
   SAY("tamsin", "\"Now go and tell Sal. And tell him all my stories are true. Every one.\""),
   { run: (s) => { s.vars.chain = 12; } }, { flag: "chain_done" },
   AFF("tamsin", 5, "Brought her the prize she never collected"), AFF("sal", 3, "Found the champion at last"),
   LEARN("tamsin_3", "tamsin_4"),
-  NOTE("tamsin", "She won the first Island Open on the last draw, with a gull on her chair, and shipped out the next morning. You brought her the prize, fifty years late; she gave it to you."),
+  NOTE("tamsin", "She won the first Island Open, at rummy, on the last draw, with a gull on her chair, and shipped out the next morning. You brought her the prize, fifty years late; she gave it to you."),
   NOTE("sal", "He judged the first Island Open and kept the champion's prize in his drawer for fifty years, until you carried it to Old Tamsin."),
   { time: 20 }
 ] });

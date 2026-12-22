@@ -33,7 +33,7 @@ Stiller Morgen, präzise Komik der Pedanterie; die Kanzlerin trägt die Szene mi
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~290 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_vicar_walk` — 56-arc1-closed.js:199 · ~290 Wörter
+- `umb_vicar_walk` — 56-arc1-closed.js:202 · ~290 Wörter
 
 **Auslöser:**
 - Ereignis `umb_vicar_walk` → `umb_vicar_walk` 07:00–07:40

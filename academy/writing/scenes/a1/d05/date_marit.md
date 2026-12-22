@@ -32,8 +32,8 @@ Theatralisch laut mit einem leisen, verletzlichen Kern; das Date kreist um Marit
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~878 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `date_marit` — 52b-mixer-dance.js:140 · ~419 Wörter
+**Code-Szenen** (3, zusammen ~880 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `date_marit` — 52b-mixer-dance.js:140 · ~421 Wörter
 - `date_dance_marit` — 52b-mixer-dance.js:357 · ~233 Wörter
 - `date_after_marit` — 52b-mixer-dance.js:513 · ~226 Wörter
 
@@ -53,7 +53,7 @@ Theatralisch laut mit einem leisen, verletzlichen Kern; das Date kreist um Marit
   - „Say nothing. Just bow.“ → $marit_line = 3
 - `date_marit` Auswahl
   - „"What are you like when nobody's watching?"“ (nur wenn !KNOWS(s, "marit_8")) → Notiz marit: „Admitted, in her ordinary voice, that when nobody is watching she is quieter, and talks t…“; Affection marit +2 (Asked gently, and waited)
-  - „"You said you're quiet when nobody's watching. What do you do?"“ (nur wenn KNOWS(s, "marit_8")) → Notiz marit: „When nobody is watching she makes tea and talks to it: 'It doesn't answer, which is restf…“; Affection marit +2 (Remembered, and asked gently)
+  - „"You said you're quiet when nobody's watching. What do you do?"“ (nur wenn KNOWS(s, "marit_8")) → Notiz marit: „When nobody is watching she makes tea and talks to it: 'It doesn't answer, which makes on…“; Affection marit +2 (Remembered, and asked gently)
   - „Help her stack the chairs.“ → Affection marit +1 (Stayed to stack chairs)
   - „"Again. From the top."“ → Affection marit +1 (Played along, fully)
 - `date_dance_marit` Auswahl

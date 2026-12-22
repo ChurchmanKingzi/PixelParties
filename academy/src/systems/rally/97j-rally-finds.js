@@ -87,7 +87,7 @@ scene("rl_tip_yusuf", { steps: [
     { text: "\"It says 'Change'.\"", steps: [{ say: "yusuf", text: "\"It says FAIR, nearly. 'Change' is what people read when they want something to happen.\" He writes 1016. \"Still. You looked.\"" }] }] },
   { say: "yusuf", text: "\"For the reading.\" From his waistcoat pocket, a brass rally coin. \"The committee left me one to give a team that was useful. You were useful, approximately.\"" },
   TIP("yusuf"), RL.TOKENS(1, "From Dr. Aydın, for a reading."),
-  { say: "victoria", text: "\"He wrote it down to the decimal. I like him.\"" },
+  { say: "victoria", text: "\"He wrote it down exactly as it was. I like him.\"" },
 ] });
 
 // Hesper: fürs Höflichsein

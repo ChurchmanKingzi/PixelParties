@@ -8,11 +8,12 @@
 // AUF DER KARTE (fest, Kanon ab hier)
 //   · Im Regieraum des Broadcast Studio (campus_east__1), rechts neben dem Schreibtisch mit dem Rechner: ein grauer Turm mit
 //     Beschriftungsband „TOP DECK ARCHIVE“, kleinem Bildschirm und einer roten Aufnahmelampe. Auf ihm liegen alle Folgen von
-//     „The Top Deck“ seit Bex' erstem Jahr; der Stream schreibt jeden Abend um sieben auf denselben Rechner.
+//     „The Top Deck“ seit Bex' erstem Jahr; die Sendung läuft dienstags und freitags, an den übrigen Abenden streamt Bex für den Chat, und alles
+//     schreibt ab halb sieben auf denselben Rechner.
 //   · Zustände: 0 vor der Löschung (Bildschirm grün, Lampe an, wenn gestreamt wird), 1 gelöscht und weiter bespielt (Bildschirm leer,
 //     „0 EPISODES“), 2 angehalten (Bex streamt nicht mehr, Lampe aus, Zettel „DO NOT RECORD“), 3 bei Professor Helical (der Platz
 //     ist leer bis auf die Staubkante), 4 zurück (Bildschirm zeigt die geretteten Folgen).
-// DIE RECHNUNG: Jede Sendung (18:30, Bex: „half past six“) seit der Löschnacht schreibt über gelöschte Folgen. k = Zahl der Abende vom Tag nach der Löschnacht
+// DIE RECHNUNG: Jeder Abend (Sendung oder Chat, ab 18:30, Bex: „half past six“) seit der Löschnacht schreibt über gelöschte Folgen. k = Zahl der Abende vom Tag nach der Löschnacht
 //   (base) bis zum Anhalten (der Abend des Anhaltens zählt, wenn erst nach 18:30 angehalten wurde). Gerettet: RATE[k] Prozent von TOTAL
 //   Folgen (ohne Anhalten und ohne Helical: nichts). Werte sind Annahme (OPEN.md).
 //
@@ -69,7 +70,7 @@ const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eig
 scene("varchive_look", {
   steps: [
     N("A gray tower on the floor of the control room, humming, with a strip of label tape across the front: TOP DECK ARCHIVE. DO NOT UNPLUG. DO NOT EVEN LOOK AT THE PLUG.", { when: ST(0) }),
-    N("Its little screen counts the shows in green, every episode since the first. Every evening at half past six, when the stream goes live, a red lamp on top comes on and stays on until the sign-off.", { when: ST(0) }),
+    N("Its little screen counts the shows in green, every episode since the first. Every evening at half past six, show or no show, a red lamp on top comes on, and stays on for as long as Bex sits at the desk talking to somebody.", { when: ST(0) }),
     N("The gray tower with the label tape, TOP DECK ARCHIVE. The little screen says 0 EPISODES in green, very calmly, as if that were a number like any other.", { when: ST(1) }),
     N((s) => "Every evening at half past six the red lamp on top still comes on. That makes " + (WORDS[k(s)] || String(k(s))) + " since the screen went empty.", { when: (s) => ST(1)(s) && k(s) > 0 }),
     N("The gray tower is dark, and somebody has taped a sheet of paper over the red lamp: DO NOT RECORD. NOT EVEN ME. —B.", { when: ST(2) }),

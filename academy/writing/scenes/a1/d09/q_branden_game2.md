@@ -30,8 +30,8 @@ Verschwörerisch, so leise wie Branden eben kann (nicht sehr). Der Streich ist h
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~439 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_branden_game2` — 71-q-branden.js:278 · ~439 Wörter
+**Code-Szenen** (1, zusammen ~441 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_branden_game2` — 71-q-branden.js:278 · ~441 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_branden_evening1` in Freetime branden

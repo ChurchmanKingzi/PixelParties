@@ -33,7 +33,7 @@ Rowan spricht Inya am Tischende an, solange sie auf ihr Spiel gegen Gideon warte
 - Bankspiel um Zimtschnecken (ab sechs Smug Coins, einmal) → `inya_rematch`, `inya_rolls`, dann Nachbesprechung (`post_inya`): hat Rowan gewonnen, hätte sie die Bombe in Zug fünf zünden sollen; Rowan hätte Bubbles töten sollen statt der Haressassins; sie schreibt eine Zeile auf ihren Handrücken. Hat sie gewonnen: ihre Bombe nahm drei von Rowans Heroes mit, „Rabbits turn ninety degrees at full speed.“
 - Deck (`deck_inya`): Hop and Pop – Bubbles als Kern, Cute Bunny, Cheering Rabbit, Town Guard, Haressassins, Alice, Bunny Bombs, Deepsea Idol, Thicket. Wer „easy on the bunnies“ gehen will, wird angefaucht. Rowan liest das Deck laut; Inya weiß jetzt, dass er Decks liest.
 - Langes Gespräch (`chat_inya`, auch später in der Freizeit): neun Kaninchen zu Hause (zwei Lops, fünf gefleckte, ein Zwerg, Colonel – ein 15-Pfund-Giant, der beim Lernen auf ihren Füßen und zu Hause auf ihrer Deckbox sitzt); eine Nachbarin versorgt sie nach laminierter Liste. Will einen Profi-Platz, „Earned … in my own name“ (weicht bei „Your own name?“ aus). Schreibt jede Niederlage als eine Zeile auf, vier Notizbücher. Der Name Inya wie die Karte „Card Game Player Inya“: „Same name. I don't play it. Don't care.“ (zu schnell; Hoodie-Ärmel über die Knöchel). Wer fragt, ob sie Junge verkauft (−1), oder nachbohrt beim Namen (−1), verliert Punkte. Rowan kann ihr erzählen, dass er Niederlagen im Kopf nachspielt oder nicht schläft.
-- An Land (`isle_inya`): Bungalow 3, Hasen-Wimpelkette über der Tür, drei Betten (eins hinter einem aufgehängten Laken, eins mit Krankenhausecken und Tabelle in der Schranktür); Inyas Bett an der Tür, Hoodies „in an order“, vier Notizbücher, kleines Radio, Tüte Karotten. „It's the best room I've ever had. Don't tell the tower.“ Sie mag es laut. Reaktionen: Gideon trug ihren Duffel bis an diese Tür und sagte „Miss Bell“ (`ferry_inya_won`); sie prüft Rowans Hände nach den Koffern (`ferry_table_lost`); sah Gideon mit Rowans Duffel vorbeigehen (`ferry_table_won`); trug selbst die vier Koffer, ließ keinen Träger (`ferry_inya_lost`). Kennt Rowans Placement-Ergebnis, wenn es schon feststeht.
+- An Land (`isle_inya`): Bungalow 3, Hasen-Wimpelkette über der Tür, drei Betten (eins hinter einem aufgehängten Laken, eins mit Krankenhausecken und Tabelle in der Schranktür); Inyas Bett an der Tür, Hoodies „in an order“, vier Notizbücher, kleines Radio, Tüte Karotten. „It's the best room I've ever had. Don't tell the tower.“ Sie mag es laut. Reaktionen: Gideon trug ihren Rucksack bis an diese Tür und sagte „Miss Bell“ (`ferry_inya_won`); sie prüft Rowans Hände nach den Koffern (`ferry_table_lost`); sah Gideon mit Rowans Duffel vorbeigehen (`ferry_table_won`); trug selbst die vier Koffer, ließ keinen Träger (`ferry_inya_lost`). Kennt Rowans Placement-Ergebnis, wenn es schon feststeht.
 - Duell an Land (`chal_inya`, bis 13:00, einmal; auf dem Bett ausgeteilt): abgelehnt, wenn Rowan das Bankspiel gewann („A real table, I said“); mit `inya_shut_out` nur „Don't handle me“; nach `rowan_beat_inya` „I'm having that back“.
 
 ## Ton
@@ -49,11 +49,11 @@ Inya trägt: kurze, scharfe Sätze, Stolz als Panzer, darunter blitzartig Jünge
 ## Aus dem Code
 
 **Code-Szenen** (6, zusammen ~4101 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_inya` — 33-lounge-a.js:482 · ~1321 Wörter
-- `deck_inya` — 33-lounge-a.js:978 · ~304 Wörter
-- `post_inya` — 33-lounge-a.js:1033 · ~224 Wörter
-- `chat_inya` — 33-lounge-a.js:790 · ~1035 Wörter
-- `isle_inya` — 33-lounge-a.js:2966 · ~776 Wörter
+- `ferry_inya` — 33-lounge-a.js:485 · ~1321 Wörter
+- `deck_inya` — 33-lounge-a.js:981 · ~304 Wörter
+- `post_inya` — 33-lounge-a.js:1036 · ~224 Wörter
+- `chat_inya` — 33-lounge-a.js:793 · ~1035 Wörter
+- `isle_inya` — 33-lounge-a.js:2969 · ~776 Wörter
 - `chal_inya` — 46-isle-challenge.js:231 · ~441 Wörter
 
 **Auslöser:**

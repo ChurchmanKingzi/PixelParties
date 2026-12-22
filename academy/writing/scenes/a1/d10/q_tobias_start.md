@@ -31,9 +31,9 @@ Tobias liest zweimal und sagt wenig. Cati laut und warm, dann weg. Keine Rührun
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~1044 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_start` — 71-q-tobias.js:291 · ~735 Wörter
-- `q_tobias_cufflinks` — 71-q-tobias.js:343 · ~309 Wörter
+**Code-Szenen** (2, zusammen ~1056 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_tobias_start` — 71-q-tobias.js:291 · ~741 Wörter
+- `q_tobias_cufflinks` — 71-q-tobias.js:343 · ~315 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_tobias_start` → `q_tobias_start` 14:00–16:45

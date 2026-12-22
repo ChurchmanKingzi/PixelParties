@@ -30,8 +30,8 @@ Nervös, laut, erste Turnierluft.
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~2222 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_checkin` — 55h-freshman-cup.js:466 · ~421 Wörter
-- `cup_r1` — 55h-freshman-cup.js:485 · ~1801 Wörter
+- `cup_checkin` — 55h-freshman-cup.js:467 · ~421 Wörter
+- `cup_r1` — 55h-freshman-cup.js:486 · ~1801 Wörter
 
 **Auslöser:**
 - Ereignis `cup_checkin` → `cup_checkin`, Tag 19 09:00–10:20

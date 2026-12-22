@@ -29,7 +29,7 @@ STORY.duelTalk.lines = STORY.duelTalk.lines || {};
 //    Schlüsselkarten aus DATA.people[id].deck.key bzw. den ersten vier Einträgen von decks.DECKS.<id>.gist, Lieblingskarten aus
 //    cast.CAST.<id>.gifts „Card: …“). h Helden · a Start-Fähigkeiten (nicht schon im Main Deck) · m Main Deck · p Potion Deck ·
 //    k Schlüsselkarten · f Lieblingskarten; Zahlen = Stellen in CG_N. Nach Deckänderungen neu erzeugen (Erzeuger im Bericht).
-const CG_N = ["Ingo, Investor of Evil","Orthos, the Loyal Guard Dog","Alice, the Puppeteer Girl","Summoning Magic","Wealth","Toughness","Destruction Magic","Alchemy","Beer","Book of Doom","Cute Cheese","Dark Gear","Divine Gift of the Guardian","Loyal Bone Dog","Loyal Hountriever","Loyal Labradoodle","Loyal Pinpom","Loyal Rottweiler","Loyal Shepherd","Loyal Terrier","Magnetic Glove","Performance","The Yeeting","Wheels","Elixir of Quickness","Magic Lamp","Magnetic Potion","Monster in a Bottle","Resuscitation Potion","Legendary Explorer Dajan","Xiong, the Bamboo Guardian","Taio, the Sun Fencer","Adventurousness","Biomancy","Thieving","Amazing Finding","Cool Repair","Earth-Shattering Hammer, Relic of Deri","Fighting","Golden Ankh","Hammer Throw","Heavy Hit","Legendary Sword of a Barbarian King","Quick Attack","Relic in the Sky","Shattered Trident, Treasure of the Deepsea","Sky Archeologist","Spirit of the Barbarian Sword","Spirit of the Super-Killing Knife","Super-Killing Knife, the Tool of Liquidation","The Sun Sword","Thieving Strike","Treasure Chest","Treasure Hunter's Backpack","Weapon Collecting Wight","Cooldin, King of Coolness","Victorica, the Eternal Empress","Wisdom","Divine Gift of Fire","Eraser Beam","Golden Wings","Goldify","Leadership","Magic Mirror","Mana Mining","Pollution Piranha","Pollution Spewer","Pyroblast","Rain of Arrows","Rain of Death","Reincarnation","Shard of Chaos","Tea","The Great Clock Tower \"Big Gwen\"","Rakah, the Loan Shark","Kit, the Shark Researcher","Serket, Dread of the Desert","Creativity","Cannibalism","Terror","Aggressive Town Guard","Blow of the Venom Snake","Deepsea Idol","Doctor Fester","Greatmaw Shark","Greatmaw Siren","Hardy Slime","Harpyformer Choir","Infected Greatmaw","Infinitely Reproducing Slime","Occultism","Thicket","Güldefaber, the King of Dwarfs","Alex, Trainer of Heroes","Alchemic Journal","Divine Gift of the Deepsea","Field Standard","Giga Steroids","Gigantisaur Ankylos","Gigantisaur Brachion","Gigantisaur Chimera","Gigantisaur King Trex","Gigantisaur Pteranos","Gigantisaur Raptoren","Gigantisaur Spinor","Gigantisaur Stegon","Gigantisaur Stomp","Gigantisaur Triceras","Juice","Rocket Sneeze","Smuggler's Pier","The Great Wall of Deri","Training","Klaus, the Cult Leader","Silent Water Mizune","Rafflesia, the Poison Princess","Magic Arts","Support Magic","Decay Magic","Frost Breaker","Ice Sculpture Garden","Icebolt","Icy Grave","Mischief Invasion","Mischief Militia - Banner Bearer","Mischief Militia - Bear Rider","Mischief Militia - Chilly Dog","Mischief Militia - Chilly Wizard","Mischief Militia - Heli Troopers","Mischief Militia - SnowItAll","Mischief Militia - Thaw Blader","Sculpture Guards","Sculpture Theft","Snowstorm Mischief","The White Army","Willy, the Valiant Leprechaun","Codumbus, the Clueless Voyager","Zwei, the Lucky Thief","Pillage","Accidental Dodge","Buttap","Cloud Pillow","Haressassin","Luck","Pocket Catapult","Scavenging Crane","Smug Coin","The Oracle of Heaven","Thebinxan War Counselor","Time Tyrant","Luna Pele, the Flame Dancer","Barker, the Monster Tamer","Singing","Angry Cheese","Boiling Oil","Candlestick Squire","Coffee","Dance of the Flame Pillars","Dichotomy of Luna and Tempeste","Fireshield","Goff, the Burnbringer","Gon, the Frostbringer","Grunge Harpyformer","Heart of the Mountain","Heat Wave","Luna Kiai","Mountain Tear River","Outbreak","Waitress","Calamitusk, the Chaorc War Chief","Chaorc Cannon Fodder","Chaorc Corpse Cannibal","Chaorc Friendly Fireballer","Chaorc Interception","Chaorc Pyre Grill Master","Chaorc Rider Warg","Chaorc Ruin Mourner","Chosen Sacrifice","Fireball","Suspicious Monster","Madaga, the Forsaken Seafarer","Champion, the Stormbringer","Attack","Begin the Race!","Crocodile Race Boat","Declare the Winner","Eager Oarsman","Frog Race Boat","Navigation","Race Boat Captain","Snake Race Boat","Whale Race Boat","Bloom, the Maniacal Botanist","Pes'zet, the Plague Bringer","Idol of Crestina","Inventing","Klaus' Mom","Paraseed","Paraseed Control","Paraseed Greenhouse","Paraseed Zombie","Plant Golem","Poison Pollen","Poisoned Well","Sickly Cheese","Stowaway","The Warlord's Bite","Toxic Fumes","Venom Infusion","Cute Princess Mary","Kazena, the Storming Rebel","Charme","Crushing Defeat","Cute Crown","Cute Hydra","Embodiment of Biseria","Golden Bananas","Hell Fox","Pure Advantage Camel","Cute Nerd Magenta","Layn, Defender of Deri","Glass of Marbles","Mystery Box","Ska Harpyformer","Steam Dwarf Brewer","Steam Dwarf Diver","Steam Dwarf Dragon Pilot","Steam Dwarf Engineer","Steam Dwarf Exterminator","Steam Dwarf Miner","Bottled Flame","Bottled Lightning","Tsu'Ki, the Lunatic Princess","Shu'Chaku, the Blood Moon Projection","Fern, the Ship Slave","Trade","Heal","Lunar Eclipse","Lunatic Cycle - Crescent Moon","Lunatic Cycle - Full Moon","Lunatic Cycle - Gibbous Moon","Lunatic Cycle - Half Moon","Lunatic Cycle - New Moon","Lunatic Golem","Lunatic Hawk","Play Money","Junshi, the Tactical Genius","Kasperov, the King of Kings [B]","Tharx, the Never-Losing General","Learning","Bishop of Kings [B]","Bishop of Kings [W]","Board of Kings","Castling","Knight of Kings [B]","Knight of Kings [W]","Pawn Chain","Pawn Sacrifice","Pawn of Kings [B]","Pawn of Kings [W]","Queen of Kings [B]","Queen of Kings [W]","Rook of Kings [B]","Rook of Kings [W]","Toras, Master of all Weapons","Boris, the Guardian of Blackport","Blade of the Frostbringer","Breaking Strike","Club of Gobbo","Critical Strike","Glass Sword","Muscle Training","Phalanx Pike","Sacred Hammer of the Volcano","Shield of Death","Warhorse","Whirlwind Strike","Logan, the Investment Monkee","Rool, the Troll Guard","Bamboo Shield","Cheeky Monkee","Criminal Monkee","Golden Apple","Magic Ruby","Mimic","Nimble Monkee","Non-Fungible Monkee","Resilient Monkee","Thep, the Court Scribe","Necromancy","Sandy Blob","Soul Shard Ib","Soul Shard Ka","Soul Shard Khet","Soul Shard Ren","Soul Shard Sekhem","Soul Shard Shut","Acid Vial","Beato, the Butterfly Witch","Hulijing, the Foxdemon","Nomu, Wanderer of Worlds","Diplomacy","Clausss, the No-Nonsense Cultist","Cool Rescuer Monia","Dream Dust","Dream World Portal","Dream World Switcheroo","Healing Melody","Smug Mastermind Antonia","Wolflesia, the Canine Flower","Elana, the Rocky Rebel","Asriel, the Sapling Sacrificer","Bouldor Demon","Guardian of Teocuilatl","Herbithorn Demon","Hydrogen Demon","Infernous Demon","Serpentous Demon","Temple of Sacrifice","Afflicted Pests","Afflicted Vermin","Aquatic Arrows","Booby Trap","Cactus Creature","Cosmic Skeleton","Defending the Gate","Mummy Maker Machine","Noble Mummy Guards","Spider Avalanche","Telekinesis","Ushabti of the Great Pharaoh","Water Golem","Fiedel, the Mercenary Mage","Saya, the Plant Princess","Divine Gift of Biseria","Frost Rune","Heart of Ice","Iceage","Instant Cryo Stasis","Mischief Militia - Colored Snow","The Master's Plan","Elixir of Cold","Healing Potion","Petrifying Potion","Smoke Vial","Cute Starlet Megu","Fun-Fun Circus Clown","Fun-Fun Circus Director","Fun-Fun Circus Elephant","Fun-Fun Circus Strongman","Rubin, the Dragoneer Champion","Resistance","Black-Thorn Dragon","Blue-Ice Dragon","Burning Finger","Dragolfin","Flaming Dragonegg","Green Dragoneer","Icy Dragonegg","Red Dragoneer","Shimmering Dragonegg","Sorbereus, the Adapting Dragon","Victory Phoenix Cannon","Mao, the Vengeful Guardian","Guardian Beast Gou","Guardian Beast Hou","Guardian Beast Hu","Guardian Beast Ji","Guardian Beast Long","Guardian Beast Ma","Guardian Beast She","Guardian Beast Tu","Guardian Beast Yang","Guardian Beast Zhu","The First Circle of Hell","Tears of Creation","Alleria, the Queen of Spiders","Sabrina, the Psychic Witch","Premonition","Boots of Hermes","Box Spider","Brain Spider","Crimson Skull Spider","Diamond Spider","Flooding","Glass Wall","Jumper Spider","Jumpscare","Masterpiece","See through the Ruse","Spider Dance","Spider Hive","Spider Silk Bridge","Spike Trap","Toxic Trap","Trapping","Maya, the Nature Fairy","Friendship","Elven Archer","Elven Druid","Elven Forager","Elven Leader","Elven Rider","Psychic Scout","Snow Cannon","Future Tech Gunslinger Riffel","Visionary Genius Heinz","Don Quisto, the Gold Seeker","Blueprints","Future Tech Battery","Future Tech Copy Device","Future Tech Database","Future Tech Drone","Future Tech Fists","Future Tech Gun","Future Tech Jetpack","Future Tech Lamp","Future Tech Mech","Future Tech Organnon","Future Tech Prototypes","Iterative Testing","Misfire","Mysterious Core","The Core's Awakening","Krates, the Smartass","Koperniko, the Stargazer","Kassaran, Seer of Everything","Aurora Borealis","Brilliant Idea","Holy Cheese","Magic Hammer","Nerdy Cheese","Teleportal","Bubbles, the Bouncy Bunny","Bunny Bombs","Cannon Tower","Cheering Rabbit","Cute Bunny","Skull Necklace","Teal Fishing Rod","Winged Haressassin","Teocuilatl, the Embodiment of Gods","Homerun!","Strong Shield","The Hands of Big Gwen","Vampiric Sword","Sparrow, the Bumbling Buffoon","Stealth","Barkeeper","Philosopher's Stone","Potion Juggler","Stranglehold","The Brewer's Blade","Elixir of Immortality","Elixir of Strength","Flashbang","Life Serum","Poison Vial","Sword in a Bottle","Garius, the Great Reformer","3-Headed Giant","Field Cannon","Fruit Bat, Nosferapple","Inconspicuous Lawn Gnome","Lamenting Knight","Mr. Jiggles","Pinaxolotl","Shapeshift","Skeleton Archer","Wise Village Elder","Future Tech Bazooka","Future Tech Escape Device","Future Tech Laser Cannon","Darion, the Blood-Crazy Groundskeeper","Cecilia, the Harrowing Crusader","Bluff","Crusader's Arm-Cannon","Crusader's Cutlass","Crusader's Flintlock","Gravedigger's Shovel","Motharch Squire","Shield of Life","Wanted Poster","Enigma, the Seller of Secrets","Lilly, the Charming Infiltrator","Gabby, the Boarding Broad","Cell Escape","Gather Intel","Infiltration","Informant","Live Show","Love Shot","Mine! Mine! Mine!","Secret Entrance","Mary Crestmas","Arthor, the King of Blackport","Divinity","Accusation","Crystal Well","Distracting Crystal","Intrude","Laser Volley","Letter of Misinformations","Loot the Leftovers","Magic Amber","Mana Absorbing Crystal","No Retreat!","Rain of Spores","Silence","Slow","Spreading Rumor","Weakening Crystal","Potion of Greed","Nicolas, the Hidden Alchemist","Bamboo Staff","Fire Bomb","Metal Harpyformer","Bill, the Angry Auctioneer","Ghuanjun, the Undead Martial Artist","Challenge","Divine Gift of Coolness","Ferocious Tiger Kick","Initiation Ritual","Jump in the River","Slippery Fridge","Strong Ox Headbutt","Tool Freezer","Kent, the Indebted Apprentice","Debt-O-Tron Damage Fees","Debt-O-Tron Model Backup Duplicator","Debt-O-Tron Model Loan Shredder","Debt-O-Tron Model Missing Parts","Debt-O-Tron Model Money Printer","Debt-O-Tron Model Scrap Plow","MOE Bomb","Secret Lab Entrance","Cute Annoyance Mini","Cute Bird","Cute Cat","Cute Dog","Cute Phoenix","Divine Gift of Balance","Forceful Revival","Frolake","Grave Worm","Gravedigger Slap","Populated Island Turtle","Hive's Crown","Sparkfly Architect","Sparkfly Attendant","Sparkfly Queen","Sparkfly Worker","Rha'Bi, the Living Skeleton","Vacarn, the Dark Goblin Necromancer","Styx, the Gate to the Spirit World","Magic Arrows","Raise the Minions!","Skeleton Death Knight","Skeleton Healer","Skeleton Mage","Skeleton Necromancer","Skeleton Priest","Skeleton Reaper","Skeleton Wizard","The Bonegrinder","Treasure Skeleton","Winged Skeleton","Censpartan War Counselor","Cykyran War Counselor","Gorinthian War Counselor","Harpthenean War Counselor","Minocrete War Counselor","War Chest","War Council Gathering Place","Baaliel, the Demon General","Archer of Teocuilatl","Basketskull","Doom Clock","Doom Prophecy","Ferocious Jaguar Warrior","Swift Eagle Warrior","Warrior of Teocuilatl","Dante, the Wanderer of Hell","Feral, the Fortress Breaker","Madame Guillotine, the Great Equalizer","Cataclysm","Reality Crack","The Eighth Circle of Hell","The Fifth Circle of Hell","The Fourth Circle of Hell","The Second Circle of Hell","The Seventh Circle of Hell","The Sixth Circle of Hell","The Third Circle of Hell","Damus, the Prophet of Apocalypse","Pseudonia, the Skill Devourer","Armageddon","Ifrit","Cloud in a Bottle","Pinta, the Singing Ship","Tempeste Moana, the Rain Singer","Alice, the Transfer Student","Angler Angel","Sentient Bomb Golems","Soul Transmigration Ritual","Assault Eagle","Bomb Mite","Doomed Pirate","Golden Ladybug","Gravedigger","Sky Shaman","Spearman","Stellan, the Calm Cat","Cloudy Slime","Cute Camera","Cuteness Sensor","Fiery Slime","Icy Slime","Martyry","Shadowy Slime","Shiny Slime","Slime Rancher","Sparky Slime","Splashy Slime","Bow Sniper Darge","Treasure Huntress Semi","Angelfeather Arrow","Archer","Arrow Slit","Bomb Arrow","Flame Arrow","Golden Arrow","Poisoned Arrow","Racket Arrow","Rainbow's Arrow","Zamorin, the Spice Rajah","Kerthwack, the Reality Breaker","Secret Blue Spice","Secret Golden Spice","Secret Green Spice","Secret Red Spice","Secret Spice Jar","Elixir of Recovery","Horn in a Bottle","Planet in a Bottle","Bakhm, the Desert Digger","Cybug ANTS","Cybug BEE","Cybug CENTIPEDE","Cybug LADYBUG","Cybug LOCUST","Cybug RHINOCEROS","Cybug SCARAB","Excavator Bucket","Magic Amethyst","Troop Annihilation","Arnold, the Maximum Lotl","Escape","Natas, the Master of Hell","Anti Magic Shield","Divine Punishment","Drowned Remains","Off Duty","Rusty Touch","Shamanic Curse","Storm Ring","Reiza, the Chief Tormentor","Zsos'Ssar, the Serpent Warlord","Locke, the Unseen Saboteur","Blade of the Swamp Witch","Stinky Stables","Teppes, the Deepsea Vampire","Siphem, the Deepsea Demon","Dark Deepsea God","Deepsea Bats","Deepsea Jack O' Lantern","Deepsea Monstrosity","Deepsea Mummy","Deepsea Pirate","Deepsea Primordium","Deepsea Werewolf","Deepsea Witch","The Sacred Jewel","Von Pixmarck, the Iron Chancellor","George, the Mad Tyrant King","Nero Zira, the Mastermind","Capture","Powder Keg","Great Detective Doq","Timeless King Zi","Friedhelm, the Misled Avenger","Cool Cheese","Hunting","I Found You!","Massacre","Surefire Shot","Hel, the Bound Specter","Slippery Ice","Slippery Narw","Slippery Pengu","Slippery Polar","Slippery Skates","Slippery Snobbit","Slippery Snowman","Slippery Spikeblock","Slippery Whoolmoth","Johanna, Crusader of Light","Kappa Sword Slash","Kirin Firebreath","Rebelliokai Backup Bakus","Rebelliokai Camouflaged Kappa","Rebelliokai Courtly Kirin","Rebelliokai Kind Kitsune","Rebelliokai Oblivious Oni","Rebelliokai Terror Tengu","Rebelliokai Timid Tanuki","Tanuki Escape","Tengu Windstorm","Diamond, the Keeper of Peace","Broghan, the Frozen Guardian of the North","Xal, the Animated Armor","Dead Guardian","Regeneration","Spiky Armor","Stoneskin","Hatusbal, the Leader of Tusca","Forbidden Zone","Staff of the Teleporter","Tuscan Aristocrat","Tuscan Artist","Tuscan Mystic","Tuscan Prisoner","Archibald, the Archmage","Tempeste, the Weather Fairy","The Final Trial","Trial of Annoyance","Trial of Coolness","Trial of Dominance","Trial of Knowledge","Trial of Loyalty","Andras, the Human Weapon","Sid, the King of Thieves","Ancient Tech Infinite Energy Core","Kohta, the Silent Observer","Bomblebee","Bomblebee Cluster","Burning Fuse","Carpet Bomblebee","Dive Bomblebee","Time Bomblebee","Null, the Mage Slayer","Interference","Fans in High Positions","Lovely Teddy","Rosie, the School Idol","Tazune, the Angry Hot-Blood","Bomb Berserker Bartas","Luna, the Flame Fairy","Explosion","Firewall","Last Resort","Phoenix Bombardment","Phoenix Tackle","Unreasonable Anger","Tri Fecta, the Puppet Master","Omikron, the Faceless Illusionist","Create Illusion","Tri Ad, the Puppet Mistress","Idej Lord Daiyo","Idej Lord Nobunakin","Idej Lord Todugawin","Idej Blade - Gensui","Idej Blade - Hakai","Idej Blade - Manabi","Idej Blade - Naosu","Idej Projection","Idej Projector","Idej Sword - Kogarasu","Idej Sword - Muras","Idej Sword - Onima","Ida, the Adept of Destruction","Fire Bolts","Flame Avalanche","Skull Carpet Bombing","Vena, the Bounty Huntress","Charm of Balance"];
+const CG_N = ["Ingo, Investor of Evil","Orthos, the Loyal Guard Dog","Alice, the Puppeteer Girl","Summoning Magic","Wealth","Toughness","Destruction Magic","Alchemy","Beer","Book of Doom","Cute Cheese","Dark Gear","Divine Gift of the Guardian","Loyal Bone Dog","Loyal Hountriever","Loyal Labradoodle","Loyal Pinpom","Loyal Rottweiler","Loyal Shepherd","Loyal Terrier","Magnetic Glove","Performance","The Yeeting","Wheels","Elixir of Quickness","Magic Lamp","Magnetic Potion","Monster in a Bottle","Resuscitation Potion","Legendary Explorer Dajan","Xiong, the Bamboo Guardian","Taio, the Sun Fencer","Adventurousness","Biomancy","Thieving","Amazing Finding","Cool Repair","Earth-Shattering Hammer, Relic of Deri","Fighting","Golden Ankh","Hammer Throw","Heavy Hit","Legendary Sword of a Barbarian King","Quick Attack","Relic in the Sky","Shattered Trident, Treasure of the Deepsea","Sky Archeologist","Spirit of the Barbarian Sword","Spirit of the Super-Killing Knife","Super-Killing Knife, the Tool of Liquidation","The Sun Sword","Thieving Strike","Treasure Chest","Treasure Hunter's Backpack","Weapon Collecting Wight","Cooldin, King of Coolness","Victorica, the Eternal Empress","Wisdom","Divine Gift of Fire","Eraser Beam","Golden Wings","Goldify","Leadership","Magic Mirror","Mana Mining","Pollution Piranha","Pollution Spewer","Pyroblast","Rain of Arrows","Rain of Death","Reincarnation","Shard of Chaos","Tea","The Great Clock Tower \"Big Gwen\"","Rakah, the Loan Shark","Kit, the Shark Researcher","Serket, Dread of the Desert","Creativity","Cannibalism","Terror","Aggressive Town Guard","Blow of the Venom Snake","Deepsea Idol","Doctor Fester","Greatmaw Shark","Greatmaw Siren","Hardy Slime","Harpyformer Choir","Infected Greatmaw","Infinitely Reproducing Slime","Occultism","Thicket","Güldefaber, the King of Dwarfs","Alex, Trainer of Heroes","Alchemic Journal","Divine Gift of the Deepsea","Field Standard","Giga Steroids","Gigantisaur Ankylos","Gigantisaur Brachion","Gigantisaur Chimera","Gigantisaur King Trex","Gigantisaur Pteranos","Gigantisaur Raptoren","Gigantisaur Spinor","Gigantisaur Stegon","Gigantisaur Stomp","Gigantisaur Triceras","Juice","Rocket Sneeze","Smuggler's Pier","The Great Wall of Deri","Training","Klaus, the Cult Leader","Silent Water Mizune","Rafflesia, the Poison Princess","Magic Arts","Support Magic","Decay Magic","Frost Breaker","Ice Sculpture Garden","Icebolt","Icy Grave","Mischief Invasion","Mischief Militia - Banner Bearer","Mischief Militia - Bear Rider","Mischief Militia - Chilly Dog","Mischief Militia - Chilly Wizard","Mischief Militia - Heli Troopers","Mischief Militia - SnowItAll","Mischief Militia - Thaw Blader","Sculpture Guards","Sculpture Theft","Snowstorm Mischief","The White Army","Willy, the Valiant Leprechaun","Codumbus, the Clueless Voyager","Zwei, the Lucky Thief","Pillage","Accidental Dodge","Buttap","Cloud Pillow","Haressassin","Luck","Pocket Catapult","Scavenging Crane","Smug Coin","The Oracle of Heaven","Thebinxan War Counselor","Time Tyrant","Luna Pele, the Flame Dancer","Barker, the Monster Tamer","Singing","Angry Cheese","Boiling Oil","Candlestick Squire","Coffee","Dance of the Flame Pillars","Dichotomy of Luna and Tempeste","Fireshield","Goff, the Burnbringer","Gon, the Frostbringer","Grunge Harpyformer","Heart of the Mountain","Heat Wave","Luna Kiai","Mountain Tear River","Outbreak","Waitress","Calamitusk, the Chaorc War Chief","Chaorc Cannon Fodder","Chaorc Corpse Cannibal","Chaorc Friendly Fireballer","Chaorc Interception","Chaorc Pyre Grill Master","Chaorc Rider Warg","Chaorc Ruin Mourner","Chosen Sacrifice","Fireball","Suspicious Monster","Madaga, the Forsaken Seafarer","Champion, the Stormbringer","Attack","Begin the Race!","Crocodile Race Boat","Declare the Winner","Eager Oarsman","Frog Race Boat","Navigation","Race Boat Captain","Snake Race Boat","Whale Race Boat","Bloom, the Maniacal Botanist","Pes'zet, the Plague Bringer","Idol of Crestina","Inventing","Klaus' Mom","Paraseed","Paraseed Control","Paraseed Greenhouse","Paraseed Zombie","Plant Golem","Poison Pollen","Poisoned Well","Sickly Cheese","Stowaway","The Warlord's Bite","Toxic Fumes","Venom Infusion","Cute Princess Mary","Kazena, the Storming Rebel","Charme","Crushing Defeat","Cute Crown","Cute Hydra","Embodiment of Biseria","Golden Bananas","Hell Fox","Pure Advantage Camel","Cute Nerd Magenta","Layn, Defender of Deri","Glass of Marbles","Mystery Box","Ska Harpyformer","Steam Dwarf Brewer","Steam Dwarf Diver","Steam Dwarf Dragon Pilot","Steam Dwarf Engineer","Steam Dwarf Exterminator","Steam Dwarf Miner","Bottled Flame","Bottled Lightning","Tsu'Ki, the Lunatic Princess","Shu'Chaku, the Blood Moon Projection","Fern, the Ship Slave","Trade","Heal","Lunar Eclipse","Lunatic Cycle - Crescent Moon","Lunatic Cycle - Full Moon","Lunatic Cycle - Gibbous Moon","Lunatic Cycle - Half Moon","Lunatic Cycle - New Moon","Lunatic Golem","Lunatic Hawk","Play Money","Junshi, the Tactical Genius","Kasperov, the King of Kings [B]","Tharx, the Never-Losing General","Learning","Bishop of Kings [B]","Bishop of Kings [W]","Board of Kings","Castling","Knight of Kings [B]","Knight of Kings [W]","Pawn Chain","Pawn Sacrifice","Pawn of Kings [B]","Pawn of Kings [W]","Queen of Kings [B]","Queen of Kings [W]","Rook of Kings [B]","Rook of Kings [W]","Toras, Master of all Weapons","Boris, the Guardian of Blackport","Blade of the Frostbringer","Breaking Strike","Club of Gobbo","Critical Strike","Glass Sword","Muscle Training","Phalanx Pike","Sacred Hammer of the Volcano","Shield of Death","Warhorse","Whirlwind Strike","Logan, the Investment Monkee","Rool, the Troll Guard","Bamboo Shield","Cheeky Monkee","Criminal Monkee","Golden Apple","Magic Ruby","Mimic","Nimble Monkee","Non-Fungible Monkee","Resilient Monkee","Thep, the Court Scribe","Necromancy","Sandy Blob","Soul Shard Ib","Soul Shard Ka","Soul Shard Khet","Soul Shard Ren","Soul Shard Sekhem","Soul Shard Shut","Acid Vial","Beato, the Butterfly Witch","Hulijing, the Foxdemon","Nomu, Wanderer of Worlds","Diplomacy","Clausss, the No-Nonsense Cultist","Cool Rescuer Monia","Dream Dust","Dream World Portal","Dream World Switcheroo","Healing Melody","Smug Mastermind Antonia","Wolflesia, the Canine Flower","Elana, the Rocky Rebel","Asriel, the Sapling Sacrificer","Bouldor Demon","Guardian of Teocuilatl","Herbithorn Demon","Hydrogen Demon","Infernous Demon","Serpentous Demon","Temple of Sacrifice","Afflicted Pests","Afflicted Vermin","Aquatic Arrows","Booby Trap","Cactus Creature","Cosmic Skeleton","Defending the Gate","Mummy Maker Machine","Noble Mummy Guards","Spider Avalanche","Telekinesis","Ushabti of the Great Pharaoh","Water Golem","Fiedel, the Mercenary Mage","Saya, the Plant Princess","Divine Gift of Biseria","Frost Rune","Heart of Ice","Iceage","Instant Cryo Stasis","Mischief Militia - Colored Snow","The Master's Plan","Elixir of Cold","Healing Potion","Petrifying Potion","Smoke Vial","Cute Starlet Megu","Fun-Fun Circus Clown","Fun-Fun Circus Director","Fun-Fun Circus Elephant","Fun-Fun Circus Strongman","Rubin, the Dragoneer Champion","Resistance","Black-Thorn Dragon","Blue-Ice Dragon","Burning Finger","Dragolfin","Flaming Dragonegg","Green Dragoneer","Icy Dragonegg","Red Dragoneer","Shimmering Dragonegg","Sorbereus, the Adapting Dragon","Victory Phoenix Cannon","Mao, the Vengeful Guardian","Guardian Beast Gou","Guardian Beast Hou","Guardian Beast Hu","Guardian Beast Ji","Guardian Beast Long","Guardian Beast Ma","Guardian Beast She","Guardian Beast Tu","Guardian Beast Yang","Guardian Beast Zhu","The First Circle of Hell","Tears of Creation","Alleria, the Queen of Spiders","Sabrina, the Psychic Witch","Premonition","Boots of Hermes","Box Spider","Brain Spider","Crimson Skull Spider","Diamond Spider","Flooding","Glass Wall","Jumper Spider","Jumpscare","Masterpiece","See through the Ruse","Spider Dance","Spider Hive","Spider Silk Bridge","Spike Trap","Toxic Trap","Trapping","Maya, the Nature Fairy","Friendship","Elven Archer","Elven Druid","Elven Forager","Elven Leader","Elven Rider","Psychic Scout","Snow Cannon","Future Tech Gunslinger Riffel","Visionary Genius Heinz","Don Quisto, the Gold Seeker","Blueprints","Future Tech Battery","Future Tech Copy Device","Future Tech Database","Future Tech Drone","Future Tech Fists","Future Tech Gun","Future Tech Jetpack","Future Tech Lamp","Future Tech Mech","Future Tech Organnon","Future Tech Prototypes","Iterative Testing","Misfire","Mysterious Core","The Core's Awakening","Krates, the Smartass","Koperniko, the Stargazer","Kassaran, Seer of Everything","Aurora Borealis","Brilliant Idea","Holy Cheese","Magic Hammer","Nerdy Cheese","Teleportal","Bubbles, the Bouncy Bunny","Bunny Bombs","Cannon Tower","Cheering Rabbit","Cute Bunny","Skull Necklace","Teal Fishing Rod","Winged Haressassin","Teocuilatl, the Embodiment of Gods","Homerun!","Strong Shield","The Hands of Big Gwen","Vampiric Sword","Sparrow, the Bumbling Buffoon","Stealth","Barkeeper","Philosopher's Stone","Potion Juggler","Stranglehold","The Brewer's Blade","Elixir of Immortality","Elixir of Strength","Flashbang","Life Serum","Poison Vial","Sword in a Bottle","Garius, the Great Reformer","3-Headed Giant","Field Cannon","Fruit Bat, Nosferapple","Inconspicuous Lawn Gnome","Lamenting Knight","Mr. Jiggles","Pinaxolotl","Shapeshift","Skeleton Archer","Wise Village Elder","Future Tech Bazooka","Future Tech Escape Device","Future Tech Laser Cannon","Darion, the Blood-Crazy Groundskeeper","Cecilia, the Harrowing Crusader","Bluff","Crusader's Arm-Cannon","Crusader's Cutlass","Crusader's Flintlock","Gravedigger's Shovel","Motharch Squire","Shield of Life","Wanted Poster","Enigma, the Seller of Secrets","Lilly, the Charming Infiltrator","Gabby, the Boarding Broad","Cell Escape","Gather Intel","Infiltration","Informant","Live Show","Love Shot","Mine! Mine! Mine!","Secret Entrance","Mary Crestmas","Arthor, the King of Blackport","Divinity","Accusation","Crystal Well","Distracting Crystal","Intrude","Laser Volley","Letter of Misinformations","Loot the Leftovers","Magic Amber","Mana Absorbing Crystal","No Retreat!","Rain of Spores","Silence","Slow","Spreading Rumor","Weakening Crystal","Potion of Greed","Nicolas, the Hidden Alchemist","Bamboo Staff","Fire Bomb","Metal Harpyformer","Bill, the Angry Auctioneer","Ghuanjun, the Undead Martial Artist","Challenge","Divine Gift of Coolness","Ferocious Tiger Kick","Initiation Ritual","Jump in the River","Slippery Fridge","Strong Ox Headbutt","Tool Freezer","Kent, the Indebted Apprentice","Debt-O-Tron Damage Fees","Debt-O-Tron Model Backup Duplicator","Debt-O-Tron Model Loan Shredder","Debt-O-Tron Model Missing Parts","Debt-O-Tron Model Money Printer","Debt-O-Tron Model Scrap Plow","MOE Bomb","Secret Lab Entrance","Cute Annoyance Mini","Cute Bird","Cute Cat","Cute Dog","Cute Phoenix","Divine Gift of Balance","Forceful Revival","Frolake","Grave Worm","Gravedigger Slap","Populated Island Turtle","Hive's Crown","Sparkfly Architect","Sparkfly Attendant","Sparkfly Queen","Sparkfly Worker","Rha'Bi, the Living Skeleton","Vacarn, the Dark Goblin Necromancer","Styx, the Gate to the Spirit World","Magic Arrows","Raise the Minions!","Skeleton Death Knight","Skeleton Healer","Skeleton Mage","Skeleton Necromancer","Skeleton Priest","Skeleton Reaper","Skeleton Wizard","The Bonegrinder","Treasure Skeleton","Winged Skeleton","Censpartan War Counselor","Cykyran War Counselor","Gorinthian War Counselor","Harpthenean War Counselor","Minocrete War Counselor","War Chest","War Council Gathering Place","Baaliel, the Demon General","Archer of Teocuilatl","Basketskull","Doom Clock","Doom Prophecy","Ferocious Jaguar Warrior","Swift Eagle Warrior","Warrior of Teocuilatl","Dante, the Wanderer of Hell","Feral, the Fortress Breaker","Madame Guillotine, the Great Equalizer","Cataclysm","Reality Crack","The Eighth Circle of Hell","The Fifth Circle of Hell","The Fourth Circle of Hell","The Second Circle of Hell","The Seventh Circle of Hell","The Sixth Circle of Hell","The Third Circle of Hell","Damus, the Prophet of Apocalypse","Pseudonia, the Skill Devourer","Armageddon","Ifrit","Cloud in a Bottle","Pinta, the Singing Ship","Tempeste Moana, the Rain Singer","Alice, the Transfer Student","Angler Angel","Sentient Bomb Golems","Soul Transmigration Ritual","Assault Eagle","Bomb Mite","Doomed Pirate","Golden Ladybug","Gravedigger","Sky Shaman","Spearman","Stellan, the Calm Cat","Cloudy Slime","Cute Camera","Cuteness Sensor","Fiery Slime","Icy Slime","Martyry","Shadowy Slime","Shiny Slime","Slime Rancher","Sparky Slime","Splashy Slime","Bow Sniper Darge","Treasure Huntress Semi","Angelfeather Arrow","Archer","Arrow Slit","Bomb Arrow","Flame Arrow","Golden Arrow","Poisoned Arrow","Racket Arrow","Rainbow's Arrow","Zamorin, the Spice Rajah","Kerthwack, the Reality Breaker","Secret Blue Spice","Secret Golden Spice","Secret Green Spice","Secret Red Spice","Secret Spice Jar","Elixir of Recovery","Horn in a Bottle","Planet in a Bottle","Bakhm, the Desert Digger","Cybug ANTS","Cybug BEE","Cybug CENTIPEDE","Cybug LADYBUG","Cybug LOCUST","Cybug RHINOCEROS","Cybug SCARAB","Excavator Bucket","Magic Amethyst","Troop Annihilation","Arnold, the Maximum Lotl","Escape","Natas, the Master of Hell","Anti Magic Shield","Divine Punishment","Drowned Remains","Off Duty","Rusty Touch","Shamanic Curse","Storm Ring","Reiza, the Chief Tormentor","Zsos'Ssar, the Serpent Warlord","Locke, the Unseen Saboteur","Blade of the Swamp Witch","Stinky Stables","Teppes, the Deepsea Vampire","Siphem, the Deepsea Demon","Dark Deepsea God","Deepsea Bats","Deepsea Jack O' Lantern","Deepsea Monstrosity","Deepsea Mummy","Deepsea Pirate","Deepsea Primordium","Deepsea Werewolf","Deepsea Witch","The Sacred Jewel","Von Pixmarck, the Iron Chancellor","George, the Mad Tyrant King","Nero Zira, the Mastermind","Capture","Powder Keg","Great Detective Doq","Timeless King Zi","Friedhelm, the Misled Avenger","Cool Cheese","Hunting","I Found You!","Massacre","Surefire Shot","Hel, the Bound Specter","Slippery Ice","Slippery Narw","Slippery Pengu","Slippery Polar","Slippery Skates","Slippery Snobbit","Slippery Snowman","Slippery Spikeblock","Slippery Whoolmoth","Johanna, Crusader of Light","Kappa Sword Slash","Kirin Firebreath","Rebelliokai Backup Bakus","Rebelliokai Camouflaged Kappa","Rebelliokai Courtly Kirin","Rebelliokai Kind Kitsune","Rebelliokai Oblivious Oni","Rebelliokai Terror Tengu","Rebelliokai Timid Tanuki","Tanuki Escape","Tengu Windstorm","Diamond, the Keeper of Peace","Broghan, the Frozen Guardian of the North","Xal, the Animated Armor","Dead Guardian","Regeneration","Spiky Armor","Stoneskin","Hatusbal, the Leader of Tusca","Forbidden Zone","Staff of the Teleporter","Tuscan Aristocrat","Tuscan Artist","Tuscan Mystic","Tuscan Prisoner","Archibald, the Archmage","Tempeste, the Weather Fairy","The Final Trial","Trial of Annoyance","Trial of Coolness","Trial of Dominance","Trial of Knowledge","Trial of Loyalty","Andras, the Human Weapon","Sid, the King of Thieves","Ancient Tech Infinite Energy Core","Kohta, the Silent Observer","Bomblebee","Bomblebee Cluster","Burning Fuse","Carpet Bomblebee","Dive Bomblebee","Time Bomblebee","Null, the Mage Slayer","Interference","Fans in High Positions","Lovely Teddy","Rosie, the School Idol","Tazune, the Angry Hot-Blood","Bomb Berserker Bartas","Luna, the Flame Fairy","Explosion","Firewall","Last Resort","Phoenix Bombardment","Phoenix Tackle","Unreasonable Anger","Tri Fecta, the Puppet Master","Omikron, the Faceless Illusionist","Create Illusion","Tri Ad, the Puppet Mistress","Idej Lord Daiyo","Idej Lord Nobunakin","Idej Lord Todugawin","Idej Blade - Gensui","Idej Blade - Hakai","Idej Blade - Manabi","Idej Blade - Naosu","Idej Projection","Idej Projector","Idej Sword - Kogarasu","Idej Sword - Muras","Idej Sword - Onima","Ida, the Adept of Destruction","Fire Bolts","Flame Avalanche","Skull Carpet Bombing","Vena, the Bounty Huntress","Charm of Balance","Thalia, the Fun Fairy","Cute Wings","Heart-Shaped Bow, the Final Proof of Cuteness","Light Ball","Magic Cobalt","Magic Emerald","Magic Sapphire","Moonlight Butterfly","Pink Sky","Shooting Star","Magic Topaz"];
 const CG_DECKS = {
   anni: {h:[0,1,2],a:[3,4,5,6],m:[7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23],p:[24,25,26,27,28],k:[1,0,2,15],f:[1,18,19]},
   ashdown: {h:[29,30,31],a:[32,33,34],m:[35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,4,54],p:[],k:[29,30,31,37],f:[]},
@@ -96,7 +96,7 @@ const CG_DECKS = {
   thandi: {h:[298,732,733],a:[],m:[141,397,39,236,429,442,194,108,62,116,351,146,724,443,117,734,5,52,735,736,737,738,739,57],p:[],k:[734,739,738,737],f:[734,739]},
   tobias: {h:[740,741,93],a:[351,34,112],m:[742,182,141,520,657,38,39,41,108,20,271,272,43,273,404,525,5,52,4,23],p:[],k:[740,741,93],f:[741,740]},
   trixie: {h:[743,2,75],a:[77,447],m:[80,744,745,746,747,10,82,6,748,39,142,20,687,68,3,91,749,52,23],p:[],k:[744,747,748],f:[744]},
-  victoria: {h:[150,750,310],a:[6,152,751,77],m:[266,669,81,269,58,38,39,20,43,451,72,52,4,23,276],p:[],k:[],f:[]},
+  victoria: {h:[298,209,786],a:[211,62,397],m:[626,427,537,437,787,270,39,282,60,236,307,788,789,504,654,116,790,791,283,792,796,793,794,634,795,117,52],p:[],k:[793,282,283],f:[793]},
   viktor: {h:[300,645,114],a:[116,112,289,79],m:[32,319,320,322,9,323,324,10,325,6,39,20,326,327,218,68,328,3,329,52,330],p:[],k:[645,300,114],f:[]},
   vivienne: {h:[345,484,485],a:[488,34],m:[435,211,752,38,39,282,142,41,490,491,753,116,492,43,754,493,152,3,52],p:[],k:[211,491,490,493],f:[345,152]},
   willas: {h:[780,756,625],a:[38,32],m:[7,8,141,11,6,58,781,782,39,121,430,20,762,67,404,362,23],p:[453,24,26,28],k:[780,362,6,762],f:[]},
@@ -124,7 +124,7 @@ const CG_DECKS = {
 //     rel     eine Figur, die Rowan gerade folgt (follow_<x>), ist ihr zuwider (OPINION(id, x) ≤ −2)
 //     rank    cfg.rank (Elitäre): Rowan hatte höchstens einen Placement-Sieg und Zuneigung unter 4 (Ladder: PLACEMENT(s).wins)
 //     busy    an manchen Tagen keine Lust (fester Würfel aus Figur und Tag, cfg.busy Prozent, Standard 15; nie bei der ersten Frage)
-//     yes     Zusage (cfg.yesUp, wenn Rowan in den Placements mehr Siege hatte als die Figur) → optional Wette (cfg.bet, WAGER aus
+//     yes     Zusage (cfg.yesUp, wenn Rowan auf der Tafel über der Figur steht) → optional Wette (cfg.bet, WAGER aus
 //             05-helpers.js; nie mit Georgie/Branden; „plain“ heißt jetzt: um den Tischpreis) → Tischpreis (DP_ASK, siehe
 //             TISCHPREIS unten und in 05-helpers.js: immer, außer eine vereinbarte Wette verspricht schon Greifbares) → Wahl
 //             „You're on.“ / „Actually... I'll sit this one out.“ (ZURÜCKZIEHEN unten: Malus, für heute abgesagt) → Duell
@@ -243,6 +243,7 @@ function CG_LINES(s, id) {
   const v = s.vars || {}, n = v.cg_card, r = v.cg_rar, kind = v.cg_kind, tier = CG_TIER[r] || "low", k = (s.day || 0) + (v.cg_prev || 0), L = CG_DATA(id) || {};
   const exact = L.rarity && L.rarity[r + "|" + n]; if (exact) return [exact, null];
   const isHero = CG_DECKS[id].h.some(i => CG_N[i] === n);
+  if ((v.cg_prev || 0) > 0) return [CG_TIERLINE(id, tier, k), null];   // zweites Exemplar derselben Karte: nicht noch einmal die Kartenzeile
   const own = (L.key || {})[n] || (L.hero || {})[n] || null;
   const special = own || (kind === "key" ? (isHero ? CG_GEN.hero : CG_GEN.key) : kind === "hero" ? CG_GEN.hero : null);
   if (special) return [special, (tier === "high" || tier === "top") ? CG_TIERLINE(id, tier, k) : null];
@@ -254,10 +255,10 @@ function cgiftScene(id) {
   const name = "cgift_" + id; if (STORY.scenes[name]) return name;
   const UI = () => typeof window !== "undefined" && !!window.PPCardGift;
   const picked = (s) => !!(s.vars.cg_card && s.vars.cg_rar);
-  const line = (i) => (s) => CG_LINES(s, id)[i] || "";
+  const line = (i) => (s) => { const t = CG_LINES(s, id)[i]; return (typeof t === "function" ? t(s) : t) || ""; };   // Zeile darf (s) => Text sein (Jessicas Anrede)
   const dyn = (f, extra) => [Object.assign({ when: (s) => picked(s) && !!f(s) && CG_SAYS(f(s)), say: id, text: f }, extra || {}),
     Object.assign({ when: (s) => picked(s) && !!f(s) && !CG_SAYS(f(s)), text: f }, extra || {})];
-  const after = (s) => { const L = CG_DATA(id); return (L && L.after) || ""; };
+  const after = (s) => { const L = CG_DATA(id); return (s.vars.cg_first === 1 && L && L.after) || ""; };   // nur beim ersten Geschenk
   const L0 = CG_DATA(id) || {};
   scene(name, { steps: [
     { run: (s) => { delete s.vars.cg_card; delete s.vars.cg_rar; } },
@@ -310,6 +311,11 @@ const DW_AFF = (s, id) => (s.vars || {})["aff_" + id] || 0;
 const DW_WD = (s) => ((s.day - 1) % 7);   // 0 = Montag
 const DW_HASH = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) % 9973; return h; };
 const DW_FOLLOW = (s, id) => Object.keys(s.flags || {}).filter(k => k.indexOf("follow_") === 0 && s.flags[k]).map(k => k.slice(7)).find(f => f !== id && OPINION(s, id, f) <= -2) || null;
+// Absage „rank“ („Climb a little. Then ask.“): nur solange Rowan nicht höher steht als am Anfang (Startzeile; Magnus' Tausch an Tag 2 zählt
+// als Aufstieg) und die Figur auf der Tafel über ihm steht
+const DW_LOW = (s, id) => { const Lr = STORY.ladder; if (!Lr || !Lr.my || !Lr.rankOn) return true;
+  const me = Lr.my(s), o = Lr.rank(s, id), sw = (s.vars || {}).or_swap, start = Array.isArray(sw) ? sw[1] : Lr.rankOn(s, "rowan", 1);
+  return (!start || me >= start) && (!o || o < me); };
 function DW_VERDICT(s, id) {
   const c = DW_DATA(id), m = s.minutes, v = s.vars || {}, f = s.flags || {}, d = s.duels || {};
   if (v["duelw_day_" + id] === s.day || (s.day === 1 && f["chal_" + id + "_done"])) return "again";
@@ -325,7 +331,7 @@ function DW_VERDICT(s, id) {
   if ((c.staff === true || c.town || DW_STAFF(id)) && DW_AFF(s, id) < (typeof c.need === "number" ? c.need : 3)) return "staff";
   if (DW_AFF(s, id) < (typeof c.cold === "number" ? c.cold : -4)) return "cold";
   if (DW_FOLLOW(s, id)) return "rel";
-  if (c.rank && f.placement_done && PLACEMENT(s).wins <= 1 && DW_AFF(s, id) < 4) return "rank";
+  if (c.rank && f.placement_done && PLACEMENT(s).wins <= 1 && DW_LOW(s, id) && DW_AFF(s, id) < 4) return "rank";
   if (v["duelw_asked_" + id] && DW_HASH(id + "|" + s.day) % 100 < (typeof c.busy === "number" ? c.busy : 15)) return "busy";
   return "yes";
 }
@@ -347,8 +353,8 @@ const DW_GEN = {
   lose: "\"Good game. Better luck next time.\"",
 };
 const DW_NO_TODAY = { staff: 1, cold: 1, rel: 1, rank: 1, busy: 1, never: 1, chuck: 1 };   // feste Absagen: Option für heute weg
-// Zusage: yesUp (Rowan hatte mehr Placement-Siege), yesNight (ab 21:00), sonst yes (Varianten je Tag)
-const DW_UP = (id) => (s) => !!s.flags.placement_done && PL_IDS.indexOf(id) >= 0 && PLACEMENT(s).wins > PL_WINS(s, id, 3);
+// Zusage: yesUp (Rowan steht auf der Tafel über der Figur; die Tafel hängt ab Tag 2), yesNight (ab 21:00), sonst yes (Varianten je Tag)
+const DW_UP = (id) => (s) => { const Lr = STORY.ladder; if (s.day < 2 || !s.flags.placement_done || !Lr || !Lr.my) return false; const o = Lr.rank(s, id); return !!o && Lr.my(s) < o; };
 const DW_LATE = (s) => s.minutes >= 1260 || s.minutes < 420;
 function DW_YES(c, id, one, get, lines) {
   const alts = []; if (c.yesUp) alts.push([DW_UP(id), c.yesUp]); if (c.yesNight) alts.push([DW_LATE, c.yesNight]);
@@ -453,7 +459,12 @@ function DP_ANNOUNCE(s) {
   const v = s.vars, id = v.dp_id, nm = "[[" + id + "|Your opponent]]", what = DP_WHAT(v);
   // Georgie (Spielgestalter 9.12.2026): darf um Preise spielen, aber mit ausdrücklicher Begründung — die Satzung verbietet ihr Einsätze
   // (georgie_x_no_stakes: unter sechzehn kein Pfand), keinen Preis, den sie selbst vorher festlegt und den ihr niemand nehmen kann.
+  // Vollfassung nur vor dem ersten Spiel, danach kurz.
+  if (id === "georgie" && v.duelw_n_georgie > 0) return nm + " puts the prize out beside the board before the first card: " + what + ", yours if you win. \"Still not a stake,\" she tells the board. You put up nothing.";
   if (id === "georgie") return nm + " puts the prize out beside the board before the first card: " + what + ", yours if you win. \"It isn't a stake,\" she says, very exactly, before you can ask. \"Under sixteen I'm not allowed to bet. A prize is different. I choose it first, and nobody can win anything off me. I looked it up.\" You put up nothing.";
+  // Branden (Spielgestalter 22.12.2026): spielt um Preise, obwohl er es offiziell nicht darf; er pfeift auf die Regel. Rowan setzt auch hier nichts.
+  if (id === "branden" && v.duelw_n_branden > 0) return nm + " slaps the prize down beside the board before the first card: " + what + ", yours if you win. \"You didn't see this,\" he says, much too loudly. You put up nothing.";
+  if (id === "branden") return nm + " slaps the prize down beside the board before the first card: " + what + ", yours if you win. \"Technically this isn't allowed,\" he says, before you can ask. \"Under sixteen you're not meant to play for anything. I've read the rule. It's a rule for people who LOSE.\" He checks over his shoulder for a grown-up all the same. You put up nothing.";
   if (DP_KIDS.has(id)) return nm + " puts the prize out beside the board before the first card: " + what + ", yours if you win. Nobody plays a kid for money, so you put up nothing.";
   const lead = v.dp_top ? "On top of that, " + nm + " puts up table stakes: " : nm + " names the stakes: ";
   if (v.dp_stake) return lead + what + " to you if you win, " + DP_W(v.dp_stake) + " from you if you lose.";
@@ -496,11 +507,11 @@ const DP_BACK_LINE = {
   tobias: "\"Right.\" Level, and colder for it. \"You asked, I said yes, you walked. Ain't forgetting that.\"",
   livvie: "\"Oh. That's all right.\" Flat. \"I'll just put the hour I set aside back where I found it.\"",
   hedda: "\"You're WITHDRAWING? After the terms were on the table?\" Fierce. \"That's noted. That is officially noted.\"",
-  trixie: "\"Oh! Okay!\" A flicker of disappointment, then she spots something in the grass. \"That's fine. More time for the beetle.\"",
+  trixie: "\"Oh! Okay!\" A flicker of disappointment, then something very small lands on her sleeve. \"That's fine. More time for the beetle.\"",
   leona: "\"All right.\" Mild. She agrees with it. \"You didn't want to risk it. That's sensible, I suppose.\"",
   dmitri: "\"Pity.\" Very dry. \"I had woken up for it.\"",
   maisie: "\"Oh, you're having me on.\" She shoves her cards back in the tin. \"Right. Fair enough. Your loss, love.\"",
-  viktor: "He looks at you for a long moment, then past you, at the water. \"Rough ground ahead, so you turned back. People do.\"",
+  viktor: "He looks at you for a long moment, then past you, at the way you came. \"Rough ground ahead, so you turned back. People do.\"",
   sammy: "\"Oh.\" Normal speed, normal voice, a little hurt. \"That's... fine. I had an entrance planned. It'll keep.\"",
   eberhart: "\"You withdraw.\" A short silence. \"Then the challenge was not serious. I will remember this.\"",
   mikoto: "\"Oh! No, that's, that's fine, really, I wasn't...\" A bright, helpless giggle. \"Sorry. I'd shuffled already. It's fine!\"",
@@ -509,21 +520,25 @@ const DP_BACK_LINE = {
   cas: "\"And the challenger folds before the opening hand!\" Then, in his own voice: \"Ouch, Rowan. Another time.\"",
   rafa: "\"No worries.\" Easy. \"The pot can wait. It usually tastes better for it.\"",
   marit: "\"And the challenger LEAVES the stage, ladies and gentlemen!\" Then, quietly, ordinary: \"That was a bit cold of you, you know.\"",
-  eloise: "\"Oh.\" She drifts back to the light on the water. \"That's all right. The cards weren't in a hurry.\"",
+  eloise: "\"Oh.\" She is already looking at the light behind your shoulder. \"That's all right. The cards weren't in a hurry.\"",
   noor: "\"Withdrawing after the terms is permitted.\" Deadpan. \"Not admired. Permitted.\"",
   sunny: "\"Oh, come ON! You can't call the game and then sit on the bench!\" She shakes her head, half laughing. \"Weak, Rowan. Weak.\"",
   pippa: "\"Oh! Okay.\" She lowers the camera she had half raised. \"I had a good angle, too. Another time.\"",
   victoria: "\"You have changed your mind.\" She states it plainly. \"Then the cards were shuffled for nothing.\"",
   georgie: "\"Oh.\" Very quietly. \"That's okay.\" She tucks Ember back under her arm. \"Maybe tomorrow?\"",
   jessica: "\"Oh dear.\" Warm, beautifully finished, and with no warmth in it at all. \"One doesn't ask a lady to the table and then leave her sitting at it.\"",
-  anni: "\"You issued a challenge and withdrew it after the terms.\" Crisp. \"That isn't against any rule. It is poor form.\"",
+  anni: "\"You issued a challenge and withdrew it after the terms.\" Crisp. \"That is against no rule. It is poor form.\"",
   ashton: "\"Cold feet, old thing?\" The drawl is lazy; the look isn't. \"How very disappointing. I'd told people.\"",
   gideon: "\"Of course.\" Very softly. \"You counted the cost and found it too high. I should have expected that.\"",
-  magnus: "\"You're withdrawing. Noted.\" He taps the tablet. \"In my numbers that's a forfeit, Rowan. One-nil.\"",
+  magnus: "\"You're withdrawing. Noted.\" He taps the tablet. \"In my numbers that's a forfeit, Vance. One-nil.\"",
   freddie: "\"Aw! Okay!\" She wrings out her hair. \"More lengths for me, then. Ask me again tomorrow!\"",
   branden: "\"You're SCARED.\" Delighted, then offended. \"Technically that's a forfeit. I'm counting it. I'm counting it as a WIN.\"",
   odalys: "\"Ay, so much fuss for nothing!\" She flaps the dish towel at you. \"Go on, shoo. The pot needs me more than you do.\"",
   chuck: "\"Ha! Just as well, just as well.\" He looks honestly relieved. \"I never liked a game that was for something. Come by and play me for a biscuit.\"",
+  merrick: "\"Backing out! At MY stall! Terrible for business!\" He is already waving the next customer in. \"Next time, my friend!\"",
+  wilf: "\"Right you are, young'un.\" He squares the deck. \"Parsnip won't go through a gate she doesn't fancy, neither.\"",
+  edda: "\"So.\" She closes the deck, without hurry. \"A bee that turns round at the door had a reason. Come when you have none.\"",
+  odhran: "\"Not biting today?\" His eyes crinkle, and he reaches for the thermos. \"You're in good company. Tea?\"",
 };
 const DP_BACK_GEN = {
   proud: "\"I see.\" A pause just long enough to be noticed. \"Do let me know when you've found your nerve.\"",
@@ -567,7 +582,7 @@ const DP_UP_YES_LINE = {
   sunny: "\"YES. Double!\" She slaps the table. \"Now we're actually playing.\"",
   ashton: "\"Double? How marvelously reckless of you, old thing.\" A lazy smile. \"Done.\"",
   magnus: "\"Double. Your expected loss just doubled too.\" He taps the tablet. \"Accepted.\"",
-  jessica: "\"Double.\" A gracious inclination of the head. \"How generous of you, Rowan.\"",
+  jessica: (s) => "\"Double.\" A gracious inclination of the head. \"How generous of you, " + JV(s) + ".\"",
   gideon: "\"Double, then.\" Very softly. \"Do try to make it worth it.\"",
   eberhart: "\"Double.\" He inclines his head, once. \"Accepted.\"",
   cas: "\"And the challenger RAISES, folks!\" He grins. \"Double it is.\"",
@@ -579,6 +594,10 @@ const DP_UP_NO_LINE = {
   chuck: "\"Double? Good heavens, no.\" He shakes his head. \"I'm not even sure about the first lot.\"",
   trixie: "\"Hmm, no.\" She's already looking at the grass again. \"That's too many coins. Coins are heavy.\"",
   viktor: "He looks at the coins, then at you. \"No. What we said is enough.\"",
+  merrick: "\"DOUBLE? With MY overheads? No! No, no, no!\" A finger goes up. \"But ask me again! I love being asked!\"",
+  wilf: "\"Double? Nay, young'un. What we said'll do. I've a pony to feed.\"",
+  edda: "\"No.\" She does not look up from the cards. \"One jar is one jar.\"",
+  odhran: "\"Ah, no. Raise the stakes and folk start playing to win.\" He looks sorry for them. \"What we said is grand.\"",
   eloise: "\"Oh, no.\" She drifts a little further from the table. \"That's too much for one game.\"",
 };
 const DP_UP_YES_GEN = {
@@ -721,7 +740,7 @@ CGL["inya"] = {
   tiers: { low: ["\"Hm.\" She checks the corners. \"Good condition. Fine. Thanks. I'm not going easy on you for it.\""],
     mid: ["\"What's this for?\" Suspicious, then not. \"...It's a really nice copy. Thanks. Still beating you.\""],
     high: ["\"You're bribing me.\" She is already sleeving it. \"It won't work. Thank you. It won't work.\""],
-    top: ["\"Rowan.\" For once she has nothing quick to say. \"Nobody gives that away. I'll — thank you. Rematch whenever you want. Forever.\""] },
+    top: ["\"Vance.\" For once she has nothing quick to say. \"Nobody gives that away. I'll — thank you. Rematch whenever you want. Forever.\""] },
   key: { "Bubbles, the Bouncy Bunny": "\"Bubbles!\" Flat, factual: \"Best Hero ever printed. She takes the hits meant for the little ones and bounces back. Fight me about it.\"",
     "Alice, the Puppeteer Girl": "\"Alice. She hits harder for every bunny that's stayed alive since my last turn. So nobody touches the bunnies. Thanks.\"",
     "Bunny Bombs": "\"Bunny Bombs! It ticks every turn, yours and mine, and when it goes it takes the board with it. Race me now. I dare you.\"",
@@ -764,8 +783,8 @@ CGL["freya"] = {
 };
 CGL["fiona"] = {
   tiers: { low: ["\"A gift.\" She inclines her head, as if receiving a condolence. \"How thoughtful. It will die beautifully, I promise.\""],
-    mid: ["\"It shines.\" A long pause. \"I don't usually care for things that shine. I'll make an exception. Thank you.\""],
-    high: ["\"You realize what this is.\" Very low. \"People have been buried with less.\" The corner of her mouth goes. \"Thank you, Rowan.\""],
+    mid: ["\"It shines.\" A long pause. \"I do not usually care for things that shine. I shall make an exception. Thank you.\""],
+    high: ["\"You realize what this is.\" Very low. \"People have been buried with less.\" The corner of her mouth goes. \"Thank you, Rowan Vance.\""],
     top: ["\"Oh—\" Her voice jumps an octave before she can stop it. She clears her throat and finds the low one again. \"That was nothing. Thank you. This is... exquisite.\""] },
   key: { "Serpentous Demon": "\"The Serpentous.\" Each word placed like a candle. \"When it dies, a Hydrogen takes its place. Nothing on the wheel stays dead. That is rather the point.\"",
     "Hydrogen Demon": "\"Hydrogen. It dies, a Herbithorn comes. It arrives, one of your Heroes freezes.\" A slow nod. \"The wheel turns.\"",
@@ -778,17 +797,17 @@ CGL["fiona"] = {
 CGL["tobias"] = {
   tiers: { low: ["\"Cheers.\" He looks it over the way he looks at everything. \"Two coins, on a good day. Dead cheap. Worth more given than sold.\""],
     mid: ["\"That's a fair copy.\" He doesn't put it away at once. \"Twelve, maybe fifteen in town. You know that. Never stopped you giving it.\""],
-    high: ["\"You don't hand this to a bloke like me.\" Level. \"Somebody'll say I took it.\" A beat. \"Let them. Thank you, Rowan.\""],
+    high: ["\"You don't hand this to a bloke like me.\" Level. \"Somebody'll say I took it.\" A beat. \"Let them. Cheers, Vance.\""],
     top: ["\"I won't sell it.\" He holds it the way you hold something you are not sure you're allowed to. \"Ever. That's a promise, and I ain't made many.\""] },
   key: { "Andras, the Human Weapon": "\"Andras.\" Something like approval. \"Hits whatever's in front of him till it stops moving. No speeches. Cheers.\"",
     "Sid, the King of Thieves": "\"Sid.\" The corner of his mouth moves. \"King of Thieves. Looks through your deck before the game and takes the best of it. Fitting, yeah?\"",
     "Alex, Trainer of Heroes": "\"Alex. Trains the others up. Every crew needs somebody who teaches. Cheers.\"" },
 };
 CGL["livvie"] = {
-  tiers: { low: ["\"What do I owe you?\" She has already worked it out. \"Nothing, you'll say. Fine. I'll owe you a sleeve. A good one.\""],
-    mid: ["\"That's a twelve-coin copy, Rowan.\" Flat, eyes down. \"I'll take it as a trade I haven't paid for yet. That's allowed.\""],
-    high: ["\"No. I can't—\" She looks at it a while longer than she means to. \"I'm writing it down. You'll get it back in some form. Probably soup.\""],
-    top: ["\"I don't take charity.\" Very quiet. \"So it isn't. It's a debt, and I'll pay it, and it'll take me years.\" A small sideways look. \"Thank you.\""] },
+  tiers: { low: ["\"Yes. Thank you.\" No hesitation at all; it is in her deck box before you have let go of the idea. \"Worth about two. I had a gap exactly that size.\""],
+    mid: ["\"That's a twelve-coin copy, Rowan.\" Flat, eyes down, and already sleeving it. \"Thank you. I'm not saying the number to be rude. I just like knowing it.\""],
+    high: ["\"Thank you.\" At once. Then she looks at it a while longer than she means to. \"I know what that sells for. So do you.\" The pencil comes out. \"It goes down as kind.\""],
+    top: ["\"Thank you.\" Very quiet, and for once there is no sum after it. She turns to the back of the clipboard, to a short column, and writes one line at the top. \"I won't need to look that one up.\""] },
   key: { "Crystal Well": "\"Crystal Well.\" Almost a smile. \"Cooldin puts it down on turn one. Then I hand you presents. You'll hate every one.\"",
     "Mary Crestmas": "\"Mary. She draws a card for every present I give away. Best economy on the island.\"",
     "Arthor, the King of Blackport": "\"Arthor. Every Spell he casts, you lose a card. Cheap and rude. My favorite combination.\"" },
@@ -857,7 +876,7 @@ CGL["maisie"] = {
 CGL["viktor"] = {
   tiers: { low: ["\"Mm. Thanks.\""],
     mid: ["\"That's a good one.\" He looks at it the way he would look at a map. \"Somebody'll want to know where I got it. I'll say the north road.\""],
-    high: ["\"You shouldn't carry this around.\" Flat. \"The Hollin Reach case, sixty-one: a man killed for a deck box with less in it. Nobody ever found the box.\" A pause. \"Thanks.\""],
+    high: ["\"You shouldn't carry this around.\" Flat. \"The Hollin Reach case, eleven years back: a man killed for a deck box with less in it. Nobody ever found the box.\" A pause. \"Thanks.\""],
     top: ["\"Mm.\" A long pause, longer than usual. \"Thank you.\" From him, that is a speech."] },
   key: { "Bakhm, the Desert Digger": "\"Bakhm.\" He nods slowly. \"Digs traps into the support zones. You walk over the ground and it goes off. Good ground.\"",
     "Nomu, Wanderer of Worlds": "\"Nomu. Wanders. Draws more than he should and keeps all of it. No hand limit.\" A pause. \"I'd like that.\"",
@@ -869,7 +888,7 @@ CGL["sammy"] = {
   tiers: { low: ["\"For me?\" Normal speed, sweet flat vowels; then he winces and tries again, lower. \"I mean: the darkness accepts your offering. ...Thank you, Rowan.\""],
     mid: ["\"This is...\" He had a sentence ready and loses it. \"This is really nice. Sorry. I had something better prepared.\""],
     high: ["\"You have given me a weapon.\" Low, slow, almost ominous. Then, normally: \"Seriously, though, this is amazing. Thank you.\""],
-    top: ["\"I...\" He forgets the voice entirely. \"Nobody's ever given me anything like this. I'm going to keep it forever. And show everyone. Mostly keep it.\""] },
+    top: ["\"I...\" He forgets the voice entirely. \"I had a line for this. Number nineteen. It's about a grave.\" He looks at the card, and at you. \"Can I just say thank you?\""] },
   key: { "Natas, the Master of Hell": "\"Natas.\" He tries for ominous and nearly gets there. \"The Master of Hell. He gives up his draw for a fresh Master's Plan every turn. Nothing you play will ever... sorry. That was a lot.\"",
     "The Master's Plan": "\"The Master's Plan. Once a turn, I cancel one card you play.\" Very softly: \"Which one, Rowan? Which one?\" He winces. \"Too much?\"",
     "Rusty Touch": "\"Rusty Touch. It cancels an Artifact, and you still pay for it.\" Apologetic. \"It's mean. It's really good.\"" },
@@ -890,7 +909,7 @@ CGL["mikoto"] = {
   tiers: { low: ["\"For me? Oh! Oh, thank you, that's—\" A bright, helpless giggle. \"Sorry! Sorry. Thank you. I'll check it twice and put it in.\""],
     mid: ["\"It's so shiny!\" He giggles, then looks worried. \"Are you sure? You can say if you're not sure. I won't be upset. I'll be a little upset.\""],
     high: ["\"Oh no, it's too nice, I'll bend it.\" He holds it flat on both palms. \"I won't bend it. Thank you. Thank you so much.\""],
-    top: ["\"I can't — this is—\" The giggle comes and tips over into something wobblier. \"Sorry. I'm fine. I'm really happy. Thank you, Rowan.\""] },
+    top: [(s) => "\"I can't — this is—\" The giggle comes and tips over into something wobblier. \"Sorry. I'm fine. I'm really happy. Thank you, " + (s.flags.mikoto_rowrow ? "Row-Row" : "Rowan") + ".\""] },
   key: { "The Bonegrinder": "\"The Bonegrinder! When my skeletons die it deletes them for a card each. Which sounds sad. It isn't! They want to help.\"",
     "Raise the Minions!": "\"Raise the Minions! Three skeletons back from the discard pile at once! They always come back. I check every one, out loud.\"",
     "Skeleton Priest": "\"Skeleton Priest! He casts a little Destruction Spell out of the discard pile every turn. He's very devout. For a skeleton.\"",
@@ -920,9 +939,9 @@ CGL["junho"] = {
     "Maya, the Nature Fairy": "\"Maya. Each Creature I place makes a target sturdier. A small, correct effect.\"" },
 };
 CGL["cas"] = {
-  tiers: { low: ["\"And Abernathy receives the card! A clean handoff, folks, a lovely bit of sportsmanship.\" Then, ordinary: \"Th-thank you, Rowan.\""],
+  tiers: { low: ["\"And Abernathy receives the card! A clean handoff, folks, a lovely bit of sportsmanship.\" Then, ordinary: \"Thank you, Rowan. I m-mean it.\""],
     mid: ["\"Oh, the crowd likes that! A shiny one, right down the middle!\" Off-mic: \"Really. Thank you.\""],
-    high: ["\"Abernathy is speechless, ladies and gentlemen, and that does not happen.\" Quietly, catching on a consonant: \"Th-that's too kind.\""],
+    high: ["\"Abernathy is speechless, ladies and gentlemen, and that does not happen.\" Quietly, catching on a consonant: \"You're b-being too kind.\""],
     top: ["\"I don't—\" No microphone voice at all. \"I don't have a call for this. Thank you. Really. I'll keep it on my desk.\""] },
   key: { "Whale Race Boat": "\"The Whale Race Boat! When its Hero acts, everybody else on the board takes a splash, more for every passenger. Big wake on that one!\"",
     "Frog Race Boat": "\"The Frog Race Boat! First hit each turn gets stronger for everyone else aboard. Hop, hop, and over the line!\"",
@@ -951,7 +970,7 @@ CGL["marit"] = {
   tiers: { low: ["\"A gift! Presented before witnesses!\" She bows to an imaginary back row. Then, quietly: \"Thanks, Rowan. Really.\""],
     mid: ["\"It sparkles! Ladies and gentlemen, it SPARKLES!\" Aside, ordinary: \"That's a good copy. You didn't have to.\""],
     high: ["\"I shall treasure it until the end of my days, or the end of the run, whichever comes first!\" Quietly: \"No, really. Thank you.\""],
-    top: ["\"Oh—\" No projection at all, for once. \"Nobody's ever given me something like that.\" She clears her throat and finds the stage voice. \"The critics are speechless!\""] },
+    top: ["\"Oh—\" No projection at all, for once. She turns her back on the audience, whoever it is today, and looks at the card for a good ten seconds. \"I'm not reacting,\" she says, quite quietly. \"This is just my face.\""] },
   key: { "Cute Phoenix": "\"The Phoenix!\" She throws both arms up. \"It rises from everything that ever died! And I am ALWAYS one turn away from it!\"",
     "Cute Bird": "\"The Bird! When it dies I can call the Phoenix straight into its place. A tragic death, followed by a triumphant return. Every night!\"",
     "Cute Cat": "\"The Cat! It walks into the discard pile the moment it arrives and takes three more cards with it. A cameo, but what a cameo!\"" },
@@ -996,9 +1015,9 @@ CGL["sunny"] = {
 };
 CGL["pippa"] = {
   tiers: { low: ["\"Oh, for me? Thank you! You've got such a good giving face, did you know? Very honest light.\""],
-    mid: ["\"Look at the foil! It goes all blue at the edge.\" She holds it up to the sky. \"Thank you, Rowan. I love it.\""],
+    mid: ["\"Look at the foil! It goes all blue at the edge.\" She holds it up to the light. \"Thank you, Rowan. I love it.\""],
     high: ["\"Rowan! That's far too nice!\" She clutches it, then laughs. \"I'm keeping it. Obviously. I'm not mad.\""],
-    top: ["\"Oh.\" For once she has no joke ready. \"That's really, really kind.\" Then, softer: \"Nobody gives me things. I'm usually behind the camera.\""] },
+    top: ["\"Oh.\" She lifts the camera, looks at you through it, and lowers it again without taking the picture. \"I'll remember that one myself,\" she says. \"I hardly ever do that.\""] },
   key: { "Alice, the Puppeteer Girl": "\"Alice! She hits harder for every slime that's been sitting around since last turn. So I just let them sit. Lazy and deadly, like me.\"",
     "Stellan, the Calm Cat": "\"Stellan! When you hit him, little slimes jump out of my hand. He's so calm about it. Look at his face!\"",
     "Barker, the Monster Tamer": "\"Barker! He starts the game with a Creature already out. A head start. Very polite.\"",
@@ -1009,10 +1028,13 @@ CGL["victoria"] = {
   tiers: { low: ["\"Thank you.\" She studies the picture first, at length. \"It has a pleasing composition. I shall play it early.\""],
     mid: ["\"How kind.\" She tilts it, watching the foil. \"The light becomes it. I shall put it near the front of my deck, where the lovely ones go.\""],
     high: ["\"This is a very beautiful thing to give someone.\" She says it simply, as a fact. \"I am grateful. I shall tell my sister you were generous.\""],
-    top: ["\"Oh.\" A long silence, which is only her thinking. \"I have never held anything lovelier. I shall not play it. I shall look at it. Thank you.\""] },
-  hero: { "Luna Pele, the Flame Dancer": "\"Luna Pele. She is dancing, you see, in the picture. That is why I chose her.\"",
-    "Null, the Mage Slayer": "\"Null. He looks very tired. I find that sympathetic.\"",
-    "Elana, the Rocky Rebel": "\"Elana. Her hair is beautifully drawn.\"" },
+    top: ["\"Oh.\" A long silence, which is only her thinking. \"I have never held anything lovelier. I shall look at it for some days first. Then I shall play it. Thank you.\""] },
+  key: { "Moonlight Butterfly": "\"The Moonlight Butterfly.\" She holds it a little away from the lamp, so the silver can come up. \"I have several. I had not seen this one. The left wing is a shade cooler.\"",
+    "Golden Apple": "\"The Golden Apple. It is a very good gold.\" A calm blink. \"It also borrows a Hero from the other person. I always give the Hero back.\"",
+    "Magic Ruby": "\"A Ruby.\" She turns it until the red catches. \"It makes a Hero stop and stand still for a turn. I would stop too, if someone showed me that red.\"" },
+  hero: { "Beato, the Butterfly Witch": "\"Beato. The butterflies have made a ring around her, and she stands quite still so as not to spoil it. I do the same with pigeons.\"",
+    "Cute Princess Mary": "\"Princess Mary. The wings take up nearly the whole picture, and she has simply left them the room. I admire that.\"",
+    "Thalia, the Fun Fairy": "\"Thalia. She has let off fireworks in a library. The books are quite unharmed. I check each time.\"" },
   learnAny: LEARN("victoria_like_3"),
 };
 CGL["georgie"] = {
@@ -1026,12 +1048,12 @@ CGL["georgie"] = {
     "Asriel, the Sapling Sacrificer": "\"Asriel. He sacrifices the egg the turn it comes down: a shot of damage, and the egg breaks on my turn straight away.\" A pause. \"My dad says he's why my dragons come so early.\"",
     "Shimmering Dragonegg": "\"A Shimmering egg.\" She goes pink. \"They pay gold when they hatch. They're the prettiest ones. Thank you.\"" },
   hero: { "Luna Pele, the Flame Dancer": "\"Luna Pele. She dances, and fire goes everywhere.\" Very quietly: \"I like her.\"" },
-  after: "She does not put it in her deck box. She puts it in a second, smaller box of its own, where a few other cards already lie, kept apart and safe.",
+  after: "She does not put it in with the others. She puts it in a second, smaller box, where a few cards already lie. \"Those are for when it matters,\" she tells Ember, not you.",
   learnAny: LEARN("georgie_8"),
   learn: { "Asriel, the Sapling Sacrificer": LEARN("georgie_x_dad_says"), "Icy Dragonegg": LEARN("georgie_like_7") },
 };
 CGL["jessica"] = {
-  tiers: { low: ["\"How lovely.\" It is impossible to tell which of its meanings she intends. Then she smiles, and it is the nice one. \"Thank you, Rowan.\""],
+  tiers: { low: [(s) => "\"How lovely.\" It is impossible to tell which of its meanings she intends. Then she smiles, and it is the nice one. \"Thank you, " + JV(s) + ".\""],
     mid: ["\"That is a thoughtful choice.\" She considers the card, not its shine. \"You noticed what I play. People usually notice what I wear. Thank you.\""],
     high: ["\"Now that is a gesture.\" She lets the silence sit until it is warm. \"I shall have to think of something equally considered. Give me a week.\""],
     top: ["\"Oh, my.\" For once the finish slips, and she sounds her age. \"That is extraordinary. Thank you. I mean it in the plain way.\""] },
@@ -1044,7 +1066,7 @@ CGL["jessica"] = {
 CGL["anni"] = {
   tiers: { low: ["\"Thank you. That is correct of you.\" She hesitates. \"I mean: kind. It is kind. I will record it.\""],
     mid: ["\"This is a generous copy.\" Faster: \"Gifts between students are permitted under the house rules, I have checked, so I may accept it. Thank you.\""],
-    high: ["\"That is too much. The rules don't say so, but it is.\" She holds it very straight. \"Thank you, Rowan. Truly.\""],
+    high: ["\"That is too much. The rules do not say so, but it is.\" She holds it very straight. \"Thank you, Mr. Vance. Truly.\""],
     top: ["\"I...\" She becomes very precise, very fast. \"I accept, I am grateful, I shall keep it in its sleeve and its box and never play it in a damp room. Thank you.\""] },
   key: { "Orthos, the Loyal Guard Dog": "\"Orthos.\" The formality slips a little. \"When he summons a Loyal Creature, a second one comes from hand for free. They never go anywhere alone. Good dog.\"",
     "Ingo, Investor of Evil": "\"Ingo. Gold for every Creature that lands. It is an orderly kind of income.\"",
@@ -1095,7 +1117,7 @@ CGL["freddie"] = {
     top: ["\"I'm going to cry, and nobody will know, because I'm going straight in the sea.\" She holds it up high, out of splash range. \"THANK you!\""] },
   key: { "Silent Water Mizune": "\"Mizune! He does everything. I just hold the cards and he wins. Honestly, he should be enrolled, not me.\"",
     "Water Golem": "\"A Water Golem! It's a big angry puddle. I love big angry puddles.\"",
-    "Aquatic Arrows": "\"Aquatic Arrows! None of my Heroes can cast them properly. I play them anyway. They look so gorgeous in my hand!\"" },
+    "Aquatic Arrows": "\"Aquatic Arrows! Mizune can cast them, but then they're *gone*. So mostly I hold them. They look so gorgeous in my hand!\"" },
   hero: { "Kit, the Shark Researcher": "\"Kit! She researches SHARKS. That's a job! I'm going to have that job.\"",
     "Madaga, the Forsaken Seafarer": "\"Madaga! He sailed off and never came back. Brave or lost. Probably both.\"" },
   learn: { "Silent Water Mizune": LEARN("freddie_x_mizune"), "Aquatic Arrows": LEARN("freddie_x_aquatics_for_looks") },
@@ -1117,7 +1139,7 @@ CGL["branden"] = {
 // ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // HERAUSFORDERN: Zeilen je Figur (STORY.duelTalk.lines[id]); Strings = Zeilen der Figur (beginnt der Text nicht mit einem
 // Anführungszeichen: Erzähltext). Felder (alle optional außer yes/no/win/lose; Arrays = Varianten, eine je Tag):
-//   ask (Rowans Frage) · yes · yesUp (Rowan hatte mehr Placement-Siege) · yesNight (ab 21:00) · no (Absage; gilt auch für
+//   ask (Rowans Frage) · yes · yesUp (Rowan steht auf der Tafel über ihr) · yesNight (ab 21:00) · no (Absage; gilt auch für
 //   busy/cold/staff/rank/never, wenn diese fehlen) · win (Rowan gewinnt) · lose (Rowan verliert) · again · night · class ·
 //   supper · cup · day (cfg.dayOff) · rank · rel · chuck · table (Erzählzeile vor dem Duell)
 //   Steuerung: busy (Prozent, Standard 15) · cold (Zuneigung, unter der sie ablehnt; Standard −4) · need (Staff/Stadt: nötige
@@ -1130,23 +1152,36 @@ const DWL = STORY.duelTalk.lines;
 const DW_INYA_HERO = (s) => (CG_DECK(s).heroes || []).indexOf("Card Game Player Inya") >= 0;
 const DW_BET = (n, o) => Object.assign({ prize: { coins: n }, stake: { coins: n } }, o);
 Object.assign(DWL, {
-  nathan: { yes: "\"A GAME! Yes! Ten on it? I'm betting on myself. I always bet on myself.\"",
+  nathan: { yes: ["\"A GAME! Yes! Ten on it? I'm betting on myself. I always bet on myself.\"", "\"YES! Ten coins! I've got ten coins! I've got *exactly* ten coins!\"",
+      "\"Finally, somebody asks ME! Ten on it, or I'm telling everyone you were scared.\""],
     bet: DW_BET(10, { take: "\"Ten on it.\"", plain: "\"Just the table stakes.\"", leave: "\"Actually, maybe later.\"",
       yes: ["\"YES. Easiest money I'll never see.\""], plainYes: ["\"Fine! Small stakes! Mostly glory!\""], no: ["\"Later! Hold me to it!\""] }),
     no: "\"Can't, can't, I've got a thing, and the thing is watching me. Tomorrow! Tomorrow I'm all yours.\"",
-    win: "\"They didn't line up! They NEVER line up!\" He flings himself back in the chair. \"Rematch. Not now. Soon. Rematch.\"",
-    lose: "\"THEY LINED UP! Did you see that? Did everyone see that? Rowan, tell people. Tell everyone.\"" },
-  baylee: { yes: "\"...Sure.\" He is already shuffling. \"Slow, though. I play slow.\"", no: "\"Not today.\" A long pause. \"Sorry. Tired.\"",
-    win: "\"Good game.\" He means it. \"You were quick. Before the big one came.\"", lose: "\"King Trex.\" He nods at the board. \"Takes a while. Gets there.\"" },
+    win: ["\"They didn't line up! They NEVER line up!\" He flings himself back in the chair. \"Rematch. Not now. Soon. Rematch.\"",
+      "\"Who taught you that? Was it Baylee? BAYLEE, did you teach him that?\" Baylee, if he can hear it, doesn't answer. \"It was Baylee.\"",
+      "\"Okay. Okay. Okay.\" He breathes out. \"That was so good. I'm furious. That was SO good.\""],
+    lose: ["\"THEY LINED UP! Did you see that? Did everyone see that? Rowan, tell people. Tell everyone.\"",
+      "\"All those counselors! One plan!\" He stands on the chair to say it. \"They've never agreed on ANYTHING before!\"",
+      "\"I won? I won. I WON.\" He looks round for somebody to tell, and there's only you. \"You'll do. I WON.\""] },
+  baylee: { yes: ["\"...Sure.\" He is already shuffling. \"Slow, though. I play slow.\"", "\"Yup.\" He clears a space with one forearm. \"Take your time. I will.\"",
+      "\"All right.\" A long pause. \"Early turns are yours. The big ones like to sleep in.\""], no: "\"Not today.\" A long pause. \"Sorry. Tired.\"",
+    win: ["\"Good game.\" He means it. \"You were quick. Before the big one came.\"", "\"Huh.\" He looks at his side of the board, where it's gone quiet. \"Fair. Meteor got here early.\"",
+      "\"That was fast.\" He isn't put out. \"Fast's good. I'm not built for it.\""],
+    lose: ["\"King Trex.\" He nods at the board. \"Takes a while. Gets there.\"", "\"They got up.\" He sounds pleased for them. \"Good game. You want some water?\"", "\"Takes them a while.\" A slow smile. \"Then it doesn't.\""] },
   ed: { yes: "\"Heck yes! Let's go! What're we playing for? Doesn't matter. Let's go!\"", busy: 10,
     no: "\"Aw, can't, I'm halfway to something. Tell you what: tomorrow, first thing. Unless I'm stuck up a cliff.\"",
     win: "\"Ha! Never saw it coming. Never do! That's half the fun.\"", lose: "\"Payday! Logan, you beautiful bank. Good game, Rowan!\"" },
-  inya: { yes: "\"Finally.\" She is already cutting. \"Loser buys the cinnamon rolls. Ten coins. Or are you scared?\"",
+  inya: { yes: ["\"Finally.\" She is already cutting. \"Loser buys the cinnamon rolls. Ten coins. Or are you scared?\"",
+      "\"I changed two cards last night and I need a victim.\" She sits. \"Ten coins. Loser buys the rolls.\"", "\"The deck's been shuffled since breakfast. I was starting to feel stupid.\" She holds up all ten fingers. \"Coins. For the rolls.\""],
     yesUp: "\"You're above me on the board.\" Flat. \"Not for long. Loser buys the rolls. Ten coins. Sit.\"", busy: 5, affEach: true,
     bet: DW_BET(10, { take: "\"Ten. You're buying.\"", plain: "\"Just the table stakes.\"", leave: "\"Another time.\"", yes: ["\"Ha. Shuffle.\""], plainYes: ["\"Coward. Fine. Shuffle.\""], no: ["\"Hm. Your loss.\""],
       prize: { coins: 10, text: "Inya counts ten Smug Coins into your hand, scowling. \"The big rolls. Not the small ones.\"" } }),
     no: "\"Not now. I'm tuning. Tonight on the steps, maybe. Or tomorrow.\"",
-    win: "\"Ugh.\" Four seconds of sulk; she laughs before it's finished. \"Rematch. Tomorrow. Don't you dare say no.\"", lose: "\"Ha!\" One word: \"Rabbits.\"",
+    win: ["\"Ugh.\" Four seconds of sulk; she laughs before it's finished. \"Rematch. Tomorrow. Don't you dare say no.\"",
+      "\"No. No, no, no.\" She goes through her hand again, as if a rabbit might have come back. \"...Fine. That was good. I hate that it was good.\"",
+      "\"One turn. ONE turn, and I had you.\" She shows you the card. She did. \"Remember that I showed you that.\""],
+    lose: ["\"Ha!\" One word: \"Rabbits.\"", "\"And hop.\" She squares the deck with both thumbs. \"Don't sulk. I sulk. We can't both do it.\"",
+      "\"You watched the big bunny. Everybody watches the big bunny.\" She grins. \"It's always the small ones.\""],
     // Rowan bringt ihren eigenen Hero mit (Bibel inya_8): stiller Hinweis vor dem Reveal, nie ein Wort über Ähnlichkeit oder Herkunft
     table: [
       { when: (s) => DW_INYA_HERO(s) && !s.flags.inya_saw_her_card, text: "You set out your three Heroes. Inya's eyes stop on one of them, Card Game Player Inya, and stay there a beat longer than a glance. Her thumb finds the end of one mint tail." },
@@ -1157,12 +1192,12 @@ Object.assign(DWL, {
     ] },
   rana: { yes: "\"Why?\" A beat. \"...Fine. Sit. Don't take forever.\"", no: "\"Busy. I'm building. Ask me later.\"",
     win: "\"You got lucky on the—\" She stops and checks the board. \"No. That was right. Annoyingly right.\"",
-    lose: "\"Called it from turn two.\" Almost happy. \"Again sometime. You're worth testing against.\"" },
+    lose: "\"Called it early.\" Almost happy. \"Again sometime. You're worth testing against.\"" },
   freya: { yes: "\"Mm. A game.\" She sets the book on her chest. \"Loser buys the next round. Ten coins. Or the usual table stakes, which are cheaper.\"",
     bet: DW_BET(10, { take: "\"Ten. I'm buying either way.\"", plain: "\"The usual table stakes.\"", leave: "\"Another time.\"", yes: ["\"Good man.\""], plainYes: ["\"How wholesome. Deal them.\""], no: ["\"Pity. Ask again when you're thirsty.\""] }),
     no: "\"Not now. I am doing nothing, and I am very busy at it.\"",
     win: "\"Well played.\" A slow smile. \"I will drink to it later. You can be there or not.\"", lose: "\"Mm. Frozen solid. You will thaw by supper.\"" },
-  fiona: { yes: "\"A game.\" She lets the word sit. \"Very well. Sit down, and do not hold back. I'll know.\"", no: "\"Not today. The wheel is resting.\"",
+  fiona: { yes: "\"A game.\" She lets the word sit. \"Very well. Sit down, and do not hold back. I will know.\"", no: "\"Not today. The wheel is resting.\"",
     win: "\"You beat the wheel.\" A long pause. \"It will turn again. It always does.\"", lose: "\"Nothing on my side stays dead.\" Deadpan. \"I did mention.\"" },
   tobias: { yes: "\"Go on, then.\" He squares the deck in one quick movement. \"No money off you. Ain't playing friends for money. A spare card off me, though, so it's worth your while.\"", stakes: { kind: "card", stake: false }, no: "\"Not today. Got graft on.\" Level. \"A real one. Moving boxes.\"",
     win: "\"Fair.\" He nods. \"You saw Sid coming. Ain't many do.\"", lose: "\"Sid had your best card before turn one. You never saw.\" Almost apologetic. \"It's what he does.\"" },
@@ -1183,13 +1218,17 @@ Object.assign(DWL, {
     win: "\"Well played.\" Dry, warm. \"You may tell people. They will not believe you.\"", lose: "\"Full moon.\" Very quietly pleased. \"It comes round eventually.\"" },
   maisie: { yes: "\"Go on, then! Let's see if the machine runs.\" She clears a spot on the bench with her elbow.", no: "\"Can't, love, I've got a motor in bits and it's sulking. Tomorrow?\"",
     win: "\"Ha! Damage fees got me. They always do. Brilliant, though, weren't it?\"", lose: "\"It RAN! Did you see it run? Ta for the game, love.\"" },
-  viktor: { yes: "\"Mm.\" He takes his deck from the bottom of his bag. \"Sure.\"", no: "\"Not today.\" He looks at the horizon. \"Weather's turning.\"",
+  viktor: { yes: "\"Mm.\" He takes his deck from the bottom of his bag. \"Sure.\"", no: "\"Not today.\" He looks past you. \"Weather's turning.\"",
     win: "\"Mm. You read the ground.\"", lose: "\"Trap was under the sand.\" A shrug. \"Usually is.\"" },
   sammy: { yes: "\"You dare challenge—\" He hears himself and drops it. \"Sorry. Yes. I'd love to. Sit down.\"", busy: 5,
     no: "\"I can't, I'm so sorry. I've promised somebody something. Another day? Please ask another day.\"",
     win: "\"You let nothing through.\" He blinks. \"No, wait, that's my line. Good game, Rowan.\"", lose: "\"Nothing resolved.\" Very softly, very pleased. Then, normally: \"Sorry. That's just how it goes.\"" },
-  eberhart: { yes: "\"Yes.\" He sets the deck square. \"Properly, please. No clowning.\"", no: "\"Not today. I train at this hour.\"", affEach: true,
-    win: "\"Good.\" A short nod. \"Your timing was correct. I will study it. A rematch, when you allow.\"", lose: "\"You attacked a beat early.\" Exact, not unkind. \"Twice. Otherwise well played.\"" },
+  eberhart: { yes: ["\"Yes.\" He sets the deck square. \"Properly, please. No clowning.\"", "\"I was going to ask you.\" He draws the second chair out for you by its back. \"Sit straight. One plays better.\"",
+      "\"One moment.\" Ten riffles, one cut, ten riffles. \"Now.\""], no: "\"Not today. I train at this hour.\"", affEach: true,
+    win: ["\"Good.\" A short nod. \"Your timing was correct. I will study it. A rematch, when you allow.\"", "\"I held one card too long.\" He shows it to you. \"You knew that I would. Good.\"",
+      "\"That was honest work.\" He is already laying the last turn out again, with your cards. \"Show me. From here.\""],
+    lose: ["\"You attacked a beat early.\" Exact, not unkind. \"Twice. Otherwise well played.\"", "\"You were watching my hand. One watches the board.\" A pause. \"The hand is only my problem.\"",
+      "\"You did not give up when it was already lost. That is the part one cannot teach.\""] },
   mikoto: { yes: "\"Oh! A game! Yes, okay, but I check everything out loud, is that all right? It's all right? Okay!\"", no: "\"Ah — not right now, sorry, sorry! I promised to help someone. Tomorrow? Tomorrow!\"",
     win: "\"You got me! I checked everything and you still got me.\" A giggle. \"That's fair! That's so fair.\"", lose: "\"They came back! They always come back.\" He beams. \"Sorry. Good game!\"" },
   teobalt: { yes: "\"Certainly. Three things: we keep time, we call our triggers, and the loser tidies. Agreed?\"", no: "\"Regrettably not. I have a meeting, then a second meeting about the first.\"",
@@ -1197,10 +1236,10 @@ Object.assign(DWL, {
     win: [{ say: "teobalt", text: (s) => s.flags.tf_race_done
       ? "\"Well swum.\" He says it first, through his teeth, and then you can watch him do the arithmetic. \"The light was — no. After breakfast.\" He breathes out. \"Well played, Rowan.\""
       : "\"That one doesn't count. You had the light, the clock ran slow, and the order of play —\" He hears himself and stops. \"I shall apologize for this in about an hour. Not yet.\"" }],
-    lose: "\"Turn fifteen.\" He checks his watch. \"Everything accounted for.\"" },
+    lose: "\"Final turn.\" He checks his watch. \"Everything accounted for.\"" },
   junho: { yes: "\"Yes. I'll note any misplays as a courtesy.\" A pause. \"That isn't a threat. It's feedback.\"", no: "\"Not now. I'm revising a card. It's nearly finished. It is never finished.\"",
-    win: "\"Good game. Observation: your sequencing on turn four was correct. I had not considered it.\"", lose: "\"Good game. Proposed adjustment: hold your removal one turn longer.\" Earnest. \"Only a suggestion.\"" },
-  cas: { yes: "\"And the challenge is accepted! The boats are in the water, ladies and gentlemen!\"", no: "\"Abernathy regrets.\" Ordinary voice, catching on a consonant: \"S-sorry. I'm due somewhere. Another day?\"",
+    win: "\"Good game. Observation: your sequencing in the middle of the game was correct. I had not considered it.\"", lose: "\"Good game. Proposed adjustment: hold your removal one turn longer.\" Earnest. \"Only a suggestion.\"" },
+  cas: { yes: "\"And the challenge is accepted! The boats are in the water, ladies and gentlemen!\"", no: "\"Abernathy regrets.\" Ordinary voice, catching on a consonant: \"I'm m-meant to be somewhere. Another day?\"",
     win: "\"And Vance takes it on the line! A fine race, folks, a fine race.\"", lose: "\"Abernathy crosses first! The crowd goes — well, the crowd is you. Thanks, Rowan.\"" },
   rafa: { yes: "\"Sure thing, friend. Pull up a chair. Just keep an eye on the time for me; I've got something resting.\"", no: "\"Not right now. Got something on the stove, and it won't stir itself. Come by later.\"",
     win: "\"Ha! Too much salt, on my part. Good game.\"", lose: "\"There it is. A pinch at a time and then, boom, too hot to handle.\"" },
@@ -1209,7 +1248,7 @@ Object.assign(DWL, {
   eloise: { yes: "\"Oh, a game.\" She looks at the light. \"Yes. The table will look lovely in a minute.\"", no: "\"Not now, I think. I'm in the middle of looking at something.\"",
     win: "\"Did I lose? Oh. I wasn't looking at that part. It was a beautiful game, though.\"", lose: "\"Did I win?\" Mild surprise. \"How did I do that? I'll have to look again.\"" },
   noor: { yes: "\"Yes. At some point I shall tell you the turn you lose on. Do not take it personally.\"", no: "\"Not today. I have rulings to write up.\"",
-    win: "\"Well played.\" Precise. \"I counted wrong by one. I'll find out why.\"", lose: "\"Turn nine, as stated.\" A small nod. \"Good game.\"" },
+    win: "\"Well played.\" Precise. \"I counted wrong by one. I shall find out why.\"", lose: "\"On the turn I named.\" A small nod. \"Good game.\"" },
   sunny: { yes: "\"Ha! Yes! Let's go, no warm-up!\"", no: "\"Can't, I'm off for a swim. Come with! No? Tomorrow, then!\"", busy: 10,
     win: "\"Ha! Good one! I slid right off the edge!\"", lose: "\"Whoosh! Everything everywhere! Good game, legend.\"" },
   pippa: { yes: "\"Ooh, yes! Just don't watch me while I play, I go to pieces.\"", no: "\"I can't, I'm chasing the light. Tomorrow? Pinky promise.\"",
@@ -1223,18 +1262,23 @@ Object.assign(DWL, {
     win: "\"Well played.\" Gracious, and a degree cooler. \"I ran out of patience before you ran out of answers. That's rare.\"",
     lose: "\"Teocuilatl.\" A pleasant smile. \"You had nothing left. People rarely do, by then.\"" },
   anni: { yes: "\"Yes. Correctly, please: we announce every step.\"", no: "\"Not now. I am on my way somewhere, and I said I would be on time.\"",
-    win: "\"Well played. I missed a trigger on turn six. I'll note it.\"", lose: "\"Formation held.\" A small, satisfied nod. \"Thank you for the game.\"" },
+    win: "\"Well played. I missed one of my own triggers. I will note which.\"", lose: "\"Formation held.\" A small, satisfied nod. \"Thank you for the game.\"" },
   ashton: { yes: "\"A duel, old thing? How bracing. Sit down. I'll try to make it look effortless.\"", no: "\"Not today, I'm afraid. I'm terribly busy being seen elsewhere.\"", rank: true,
     win: "\"Well. That was a clever line.\" Plainly, forgetting the drawl: \"Really clever. Again sometime.\"", lose: "\"Pollution, old thing. Everybody suffers. I just planned for it.\"" },
   gideon: { yes: "\"Of course.\" Soft. \"Shall we make it interesting? Twenty coins. Or the usual table stakes, if you would rather keep it small.\"", rank: true,
     bet: DW_BET(20, { take: "\"Twenty.\"", plain: "\"The table stakes.\"", leave: "\"Another time.\"", yes: ["\"Good.\""], plainYes: ["\"As you like.\""], no: ["\"As you like.\""] }),
     no: "\"Not today. I have a prior engagement.\" He does not say with whom.",
     win: "\"Better play.\" He says it as if it costs him. \"I'll remember it.\"", lose: "\"You attacked first.\" Softly. \"People always do.\"" },
-  magnus: { yes: "\"Yes. Now. Sit.\" He is already logging it on the tablet.", yesUp: "\"You're ahead of me on the board. Point-something of a placement.\" Clipped. \"Sit. Let's fix that.\"",
+  magnus: { yes: ["\"Yes. Now. Sit.\" He is already logging it on the tablet.", "\"Good. I've kept the next half hour free, in case.\" He doesn't say in case of what. \"Sit, Vance.\"",
+      "\"Do you want data, or do you want a game?\" He's shuffling already. \"It's the same thing. Sit.\""], yesUp: { say: "magnus", text: (s) => s.day <= 2 ? "\"You're ahead of me on the board. Point-something of a placement.\" Clipped. \"Sit. Let's fix that.\"" : "\"You're ahead of me on the board. I've looked at it from several angles.\" Clipped. \"Sit. Let's fix that.\"" },
     busy: 5, affEach: true, no: "\"Not now. I'm mid-analysis. Tomorrow. I'll hold you to it.\"",
     // Wochendeck (09-magnus-decks.js): ein Sieg Rowans wirft das Deck ab dem nächsten Morgen aus der Rotation
-    win: [{ say: "magnus", text: (s) => "\"Noted.\" A tight, careful politeness. \"Good game, Vance. That was " + MG_DECK(s).name + "'s last game. It goes back in the box tonight.\"" }],
-    lose: [{ say: "magnus", text: (s) => "\"Logged.\" He doesn't look up, but he is smiling at the tablet. \"" + MG_DECK(s).name + " holds at " + MG_DECK(s).wr + ". Good game, Vance.\"" }] },
+    win: [{ say: "magnus", text: (s) => "\"Noted.\" A tight, careful politeness. \"Good game, Vance. That was " + MG_DECK(s).name + "'s last game. It goes back in the box tonight.\"" },
+      { say: "magnus", text: (s) => "\"I see.\" He reads the board again from your side of the table. \"That's " + MG_DECK(s).name + " finished, then. I'll have something better by morning. Good game, Vance.\"" },
+      { say: "magnus", text: (s) => "\"One result isn't a trend.\" He deletes something all the same. \"" + MG_DECK(s).name + " is out. I don't keep a deck that's lost to you. Good game.\"" }],
+    lose: [{ say: "magnus", text: (s) => "\"Logged.\" He doesn't look up, but he is smiling at the tablet. \"" + MG_DECK(s).name + " holds at " + MG_DECK(s).wr + ". Good game, Vance.\"" },
+      { say: "magnus", text: (s) => "\"As projected.\" He turns the tablet around so that you can read the column. \"" + MG_DECK(s).name + ", " + MG_DECK(s).wr + ". Keep the number, if it helps.\"" },
+      { say: "magnus", text: (s) => "\"Your middle turns are better. I've noted it.\" It sounds like a warning. \"" + MG_DECK(s).name + " is better still. " + MG_DECK(s).wr + ". Good game.\"" }] },
   freddie: { yes: "\"A GAME! Yes! Hang on, I'm dripping. Okay, I'm still dripping. Let's go!\"", no: "\"Can't! I'm doing my lengths! Twenty more! Then maybe!\"",
     win: "\"FACT: I LOST! That was BRILLIANT!\" She means every word. \"Well swum, Rowan. Mizune was having a day. Even Mizune has days.\"", lose: "\"Mizune did it! I just held the cards!\"" },
   branden: { yes: "\"A *challenge*? From you? Accepted! Technically I accepted before you finished asking.\"", busy: 5, no: "\"Can't. I'm busy. Very busy. Champion stuff.\"",
@@ -1244,7 +1288,7 @@ Object.assign(DWL, {
   tomi: { never: true, no: "\"Me? I don't play, friend. I hold the book.\" He grins. \"Want odds on somebody else? Friend price.\"" },
   // ── übrige Studierende ──
   zeynep: { yes: "\"Yes. One game. I will explain the ruling afterwards, if you need one.\"", no: "\"Not today. I have the tables to set up for tomorrow.\"",
-    win: "\"Well played. That was correct.\" A pause. \"So was mine, until turn seven.\"", lose: "\"The lords held.\" Dry. \"They usually do.\"" },
+    win: "\"Well played. That was correct.\" A pause. \"So was mine, until the turn before last.\"", lose: "\"The lords held.\" Dry. \"They usually do.\"" },
   willas: { yes: "\"You? Ha! Go on, then. Don't cry when it's over by turn six.\"", no: "\"Not today, kid. Got my own mess to sort.\"",
     win: "\"Burned myself out.\" A grunt. Ninety seconds later: \"...That was good. Well played. Don't make a thing of it.\"", lose: "\"Over by the crisis phase. Told you.\"" },
   bex: { yes: "\"Breaking news: first-year challenges Calloway! Sit down, I'm commentating.\"", no: "\"Can't, I'm on air soon. Watch the show!\"",
@@ -1258,7 +1302,7 @@ Object.assign(DWL, {
   priya: { yes: "\"Yes. One game, and play it properly.\"", no: "\"Not now. I'm training.\"",
     win: "\"Good. You took the right line.\" A breath. \"I'll find mine next time.\"", lose: "\"One shot a turn.\" Level. \"It adds up.\"" },
   wren: { yes: "\"Oh, yes, please. I want to see what your Creatures do to each other.\"", no: "\"Mm? Not now, I'm in the middle of an interaction. It's very strange.\"",
-    win: "\"You won? Oh, good. Did you see what happened on turn five, though? Wasn't it odd?\"", lose: "\"They hit each other.\" Delighted. \"They always do, in the end.\"" },
+    win: "\"You won? Oh, good. Did you see what happened in the middle, though? Wasn't it odd?\"", lose: "\"They hit each other.\" Delighted. \"They always do, in the end.\"" },
   shirin: { yes: "\"A game? Yes! Sit. Is that your deck? It is. Show me nothing, I'll guess.\"", no: "\"Not now, I'm late, I'm always late. Tomorrow, yes?\"",
     win: "\"Ah! You chose right! Who taught you that? Nobody? Good.\"", lose: "\"Which one of the three, I asked, and you chose.\" She laughs. \"Everyone chooses.\"" },
   imara: { yes: "\"Yes. Give me a moment to count my hand.\" She counts it aloud.", no: "\"Not today. I have club money to count.\"",
@@ -1292,7 +1336,7 @@ Object.assign(DWL, {
   brant: { yes: "\"Sure, first-year.\" He grins a beat early. \"Let's see what you've got worth taking.\"", no: "\"Nah. Not today. Bored of you already.\"", busy: 30,
     win: "\"Lucky.\" Sullen. \"Don't get used to it.\"", lose: "\"Ate your whole board.\" He laughs first, so others will. \"Good game, eh?\"" },
   // ── Staff und Stadt ──
-  chuck: { need: 0, stakes: { stake: false }, yes: "\"A game! Now that's a fine idea. Sit, sit. No ante from you, mind. I'll put something up myself, for the fun of the thing.\"",
+  chuck: { need: 0, stakes: { stake: false }, yes: "\"A game! Now that's a fine idea. Sit, sit. No ante from you. I'll put something up myself, for the fun of the thing.\"",
     chuck: "\"Not yet, not yet. You've only just washed up. Come and find me on a Monday afternoon some time, when the half-door's open.\"",
     no: "\"Not today, friend. I'm in the middle of a story, and it's a long one.\"",
     win: "\"Ha! Beaten by a first-year. I'll tell that story wrong for years.\"", lose: "\"Cute little things, aren't they?\" A twinkle. \"Nobody believes it till it's too late.\"" },
@@ -1317,6 +1361,17 @@ Object.assign(DWL, {
   josie: { town: true, need: 3, yes: "\"Sure, kid. One game. Small stakes.\"", no: "\"Not now. Busy.\" She is suddenly very interested in a glass.",
     win: "\"Not bad, hill kid.\"", lose: "\"Old list. Muscle memory.\" A wry rasp. \"Never goes away.\"" },
 });
+// Eigene Fassungen der Absagen (sonst DW_GEN) für Figuren mit festen Stimmregeln: Mundart, keine Kurzformen, wortkarg
+for (const [id, o] of Object.entries({
+  tobias: { again: "\"We was at it once today already. Tomorrow, yeah?\"", placed: "\"You was across from me in the domes this morning. That's today done. Tomorrow.\"", night: "\"Ain't playing at this hour. Go to bed, Vance.\"", class: "\"Bell ain't gone yet. Find me after.\"", cup: "\"Not while the Cup's on. Them lot's watching every table. After.\"" },
+  maisie: { again: "\"We've had our game today, love. Let the poor deck cool down. Tomorrow.\"", placed: "\"We've already had one in the domes, love. Tomorrow, eh? Give us time to find what broke.\"", night: "\"At this hour? I can hardly see me own hands, love. Daylight.\"", class: "\"Lessons first, love. I've been told. Twice.\"", cup: "\"Not while the Cup's on, love. After. I'll have it all oiled by then.\"" },
+  noor: { again: "\"We have played today. I would like to think about it before we play again. Tomorrow.\"", placed: "\"We have met once today, in the domes, and it was recorded. Tomorrow I should be glad to.\"", night: "\"It is late, and I make worse rulings when I am tired. Ask me in daylight.\"", class: "\"There is a class. I intend to be on time for it, and so should you.\"", cup: "\"Not during the Cup. Ask me when it is over, and I shall say yes.\"" },
+  victoria: { again: "\"We have played today.\" She looks quite content about it. \"I am still thinking about that one. Tomorrow I shall have finished.\"", placed: "\"We played this morning, in the dome. I remember the light. Once is enough for one day.\"", night: "\"I cannot see the colors properly at this hour. Please ask me in daylight.\"", class: "\"A class comes first. After that I do one other thing. It could be this.\"", cup: "\"Not during the Cup. There is already a great deal to look at.\"" },
+  anni: { again: "\"We have already played today. I have the time written down. Tomorrow, gladly.\"", placed: "\"We have met in the domes today. One game is a record. Two would be a habit. Tomorrow.\"", night: "\"It is nearly lights-out, Mr. Vance. I would have to report both of us.\"", class: "\"There is a class. Ask me after the bell, and not in the corridor.\"", cup: "\"Not during the Cup. The tables are assigned. Ask me when it is over.\"" },
+  eberhart: { again: "\"One game today. It was enough to think about. Tomorrow.\"", placed: "\"We have played today, in the domes. I am still correcting it. Tomorrow.\"", night: "\"No. At this hour one sleeps. A tired hand learns the wrong thing.\"", class: "\"After the lesson. One does not arrive late.\"", cup: "\"Not during the Cup. Afterward, yes.\"" },
+  viktor: { again: "\"Once a day.\" A pause. \"Ground needs to settle.\"", placed: "\"Did that this morning. Domes.\" He looks at the door. \"Tomorrow.\"", night: "\"Too dark.\" He means the cards. Probably.", class: "\"There's a class.\" He sounds sorry about it. \"After.\"", cup: "\"Too many people.\" He looks at the stands. \"When it's over.\"" },
+  santangel: { again: "\"We have played today, Vance. Once is a lesson. Twice is a habit.\"", cup: "\"During the Cup you play the Cup.\"", night: "\"At this hour I do not play. I sit and regret. Good night, Vance.\"" },
+})) if (DWL[id]) Object.assign(DWL[id], o);
 DWL.jessica.rank = "\"Perhaps once you've found your feet on the board. I do like a game to be a game.\"";
 DWL.ashton.rank = "\"I'd love to, old thing, but people would talk. Climb a few rungs and ask me again.\"";
 DWL.gideon.rank = "\"I don't play the bottom of the board for practice.\" Courteous to the point of insult. \"Climb a little. Then ask.\"";

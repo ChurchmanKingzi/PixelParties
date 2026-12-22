@@ -26,7 +26,7 @@ kind: freetime
   - Alle Stufen: Rallye ist Pflicht und schon erzählt; hier nicht vorgreifen.
   - Ab F, abends: das Rallyeblatt mit den Murmeln. "I am keeping the sheet. Somebody drew the marbles very badly. I find I like that." Option: "Want me to sign it?" → AFF +1 „Asked before writing on her things“; ohne Frage einfach schreiben (wenn als Aktion angeboten) −1.
 - **classes** (Tag 3, 5)
-  - S: wie heute (Voice and Stage, die Minute).
+  - S: wie heute (Tag 3: Ashdowns Namensliste, Delgados „Nothing to fix“; Tag 5: Voice and Stage Presence vom Vortag, die Minute; Casting One).
   - F: Ms. Laurent und „a different program“. "Ms. Laurent says I am a different program. I asked which channel. She laughed. I have decided it was kind."
   - Fr: das Vorsprechen. "I was admitted for describing a match. The old gentleman on the panel asked one question and then said yes." Option: "What did he ask?" → LEARN neu (Vorschlag) `victoria_x_chuck_cloak` (Chuck fragte nach der „wirklichen“ Farbe eines Umhangs; Bibel-Geheimnis, Teil ohne Deutung), AFF +1.
   - T: wie Fr.
@@ -107,12 +107,12 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | post_placement | 1 | `Grund` | 19 | 7 | 1 | **0** | 20 Fakten |
 | evening1 | 1 | `Grund` | 12 | 4 | 0 | **0** | 8 Fakten |
 | day2 | 2 | `Grund` `cafeteria` `boutique` | 34 | 12 | 1 | **0** | 7 Fakten |
-| classes | 3, 5 | `Grund` | 12 | 3 | 0 | **0** | 7 Fakten |
+| classes | 3, 5 | `Grund` | 14 | 3 | 0 | **0** | 7 Fakten |
 | club_fair | 3–4 | `Grund` | 9 | 3 | 0 | **0** | 6 Fakten |
 | bonfire | 5–6 | `Grund` | 11 | 5 | 1 | **0** | 9 Fakten |
-| town | 6–7 | `Grund` | 10 | 4 | 0 | **0** | 5 Fakten |
+| town | 6–7 | `Grund` | 13 | 4 | 0 | **0** | 5 Fakten |
 | beach | 7 | `Grund` | 11 | 4 | 0 | **0** | 5 Fakten |
-| week2 | ab 8 | `Grund` | 8 | 2 | 0 | **0** | 4 Fakten |
+| week2 | ab 8 | `Grund` | 7 | 2 | 0 | **0** | 4 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | **fehlt** | | | | | |
 | ambient | — | `Grund` | 6 | 0 | 0 | **0** | 4 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -120,14 +120,15 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:3371` (8 Zeilen):
+`93-talk-g3.js:3463` (9 Zeilen):
 
+- [immer] \"The Freshman Cup is on the nineteenth. The Top Deck is to have a second desk for the outer tables, with first-years on the microphone. Ms. Laurent has asked …
 - [immer] victoria … victoria … \"Pippa has written it on tomorrow's card already: … + e.when + … + e.where +
 - [immer] \"It is nearly four. The fountain changes its mind at the top at four; the wind comes off the hill. I like to be there for it. You may be there also, at a quar…
 - [immer] \"Pippa is in town until six, photographing Main Street. She will come back with three rolls and no lunch. I have put a roll for her in my bag. A bread roll.\"…
-- [immer] eberhart … eberhart … \"Mr. Düsterwald is walking the avenue. He does not talk, and he carries things. I find both qualities restful in a person.\"
+- [immer] eberhart … eberhart … \"Mr. Düsterwald is walking the avenue. He does not talk, and he carries things. I find that a very good order to do things in.\"
 - [immer] \"Good morning. Today's ribbon is … ][DOW(s)] +
-- [immer] \"The printed sheet has my name in a very small font. I find that correct. A small font is restful. Nobody shouts a name in a small font.\"
+- [immer] \"The printed sheet has my name in a very small font. I find that correct. Nobody shouts a name in a small font.\"
 - [immer] \"Evening. The card for tomorrow is being written. I am waiting for it with my hands folded. That is the correct way to wait for a letter.\"
 - [immer] \"Good day.\" Her eyes rest just beside you. \"Nothing has changed. I mention it because it pleases me.\"
 

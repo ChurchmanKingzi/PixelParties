@@ -34,8 +34,8 @@ Leise, zärtlich, komisch; die erste echte Nähe unter den Mitbewohnern. Musik �
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~461 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `first_night` — 14-14-day1-commons.js:1191 · ~461 Wörter
+**Code-Szenen** (1, zusammen ~462 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `first_night` — 14-14-day1-commons.js:1194 · ~462 Wörter
 
 **Auslöser:**
 - Ereignis `pp_first_night` → `first_night`, Tag 1

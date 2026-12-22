@@ -23,7 +23,7 @@ Viktor hat von Ed (zweimal) von der Geisterwache gehört und geht in der Nacht t
 - Kanon: Viktor ist in der Nacht von Tag 22 auf jedem Pfad im Haus; das wandernde Licht der Geisterwache ist seine Lampe.
 
 ## Ton
-Trockener Humor ("Ed told me. Twice."), Komplizenschaft.
+Trockener Humor ("Ed told me. He was out of breath."), Komplizenschaft.
 
 ## Offene Fäden
 - keine
@@ -31,8 +31,8 @@ Trockener Humor ("Ed told me. Twice."), Komplizenschaft.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~87 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_gw_viktor` — 58-arc1-inside.js:707 · ~87 Wörter
+**Code-Szenen** (1, zusammen ~91 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_gw_viktor` — 58-arc1-inside.js:712 · ~91 Wörter
 
 **Auslöser:**
 - Ereignis `umb_gw_viktor` → `umb_gw_viktor`, Tag 22 15:00–20:30

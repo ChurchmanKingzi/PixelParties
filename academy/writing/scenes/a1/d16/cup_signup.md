@@ -31,8 +31,8 @@ Lebendig, Lampen über den Terraces, alle testen Decks.
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~527 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_signup` — 55h-freshman-cup.js:351 · ~362 Wörter
-- `cup_signup_late` — 55h-freshman-cup.js:371 · ~165 Wörter
+- `cup_signup` — 55h-freshman-cup.js:352 · ~362 Wörter
+- `cup_signup_late` — 55h-freshman-cup.js:372 · ~165 Wörter
 
 **Auslöser:**
 - Ereignis `cup_signup` → `cup_signup`, Tag 16 18:25–21:15
@@ -61,6 +61,6 @@ Lebendig, Lampen über den Terraces, alle testen Decks.
 **Figuren (Anzahl Redezeilen):** zeynep (17), rox (0)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `cup_registered` → Logik in 55h-freshman-cup.js, Logik in 55j-cup-week.js
+- `cup_registered` → Logik in 55h-freshman-cup.js, Logik in 55j-cup-week.js, Logik in 93-talk-g2.js
 - `cup_declined` → `cup_roster` (Tag 19, „KABOOM, Inya“), `cup_practice` (Tag 16, „Practice Night“), Logik in 55h-freshman-cup.js, Logik in 55j-cup-week.js
 <!-- GEN:END -->

@@ -315,7 +315,7 @@ scene("rl_draft", { background: "card_shop", steps: [
   WH((s) => !DR.ready(), { end: true }),
   { prompt: "One attempt only. Lose against Mika and this station is gone for your team.", choice: [
     { text: "Sit down. One sitting, one game.", hint: "No second try", steps: [ME("\"Deal. One sitting.\""), { say: "dex", text: "\"Good. Sit.\"" }] },
-    { text: "Not yet.", steps: [ME("\"Not yet.\""), { say: "dex", text: "\"Table'll be here. So will Mika. She's not going anywhere. She has a stool.\"" }, { end: true }] },
+    { text: "Not yet.", steps: [ME("\"Not yet.\""), { say: "dex", text: "\"Table'll be here. So will Mika. She says she's not asleep. Don't test it.\"" }, { end: true }] },
   ] },
   { show: ["dex", "ashton"], for: 1 },
   { text: "Dex slits the shrink wrap on twelve packs with one long pass of a box cutter. Ashton takes the seat to your left before anyone can argue." },
@@ -352,7 +352,7 @@ scene("rl_draft", { background: "card_shop", steps: [
     { show: "victoria" },
     { say: "victoria", text: "\"You won. I would like to look at your cards later, if you do not mind. Only the pictures.\"" },
     { show: "ashton" },
-    { say: "ashton", text: "\"Well played, old thing. I'd have won faster, of course. You won more charmingly.\"" },
+    { say: "ashton", text: "\"A plain pile that wants one thing beats a lovely pile that wants five. Nobody believes it until they've lost with the lovely pile.\" He hears himself. \"Well played, old thing.\"" },
   ], [
     WH(() => !!dErr(), ST("build")),
     WH(() => !!dErr(), { say: "dex", text: "\"That never got going. Doesn't count.\" He waves at the table. \"Sit back down when you're ready. Same decks.\"" }),
@@ -372,7 +372,7 @@ scene("rl_draft", { background: "card_shop", steps: [
   { label: "redeal" },
   { text: "The back table has been cleared. Your half-finished pile is gone. Dex is riffling a fresh stack of shrink-wrapped packs like a deck of cards." },
   { say: "dex", text: "\"You got up. Seat went cold, so I swept it.\" He doesn't look up. \"An unfinished sitting doesn't count. Not as a loss, not as a pile. New packs, new table.\"" },
-  { say: "mika", text: "\"Only a finished game counts.\" One eye opens. \"You lost time, though. The clock on the square doesn't care about Dex's table.\"" },
+  { say: "mika", text: "\"Only a finished game counts.\" One eye opens. \"You lost nothing. Except the pile.\" The eye closes. \"It was a nice pile.\"" },
   { run: (s) => { RL.sst(s, "draft").told = 1; } },
   { jump: "ask" },
 
@@ -436,7 +436,7 @@ scene("rl_swap", { background: "harbor", steps: [
   { say: "josie", text: "\"Tuesday the Mulligan rests.\" She doesn't get up. \"The town still wanted a station, so the station's the step. Sit on the other crate, uphill kid.\"" },
   { say: "josie", text: "\"Here's the game. You play my deck.\" She pushes one stack across. \"I play yours. The one the rally handed you, with whatever you've stuffed into it since.\"" },
   { say: "josie", text: "\"Easiest way to find out what you built is to sit across from it. Beat your own deck with mine and you get a marble.\"" },
-  { say: "josie", text: "\"Lose, and you sit back down whenever you like. I'm not going anywhere.\"" },
+  { say: "josie", text: "\"Lose, and the town clerk puts a quarter of an hour on your sheet. I don't charge a thing. You just sit back down.\"" },
   { show: "victoria" },
   { say: "victoria", text: "\"I have looked at her cards. There is a great deal of beer in them.\"" },
   { say: "josie", text: "\"It's a bar, kid.\"" },
@@ -446,9 +446,9 @@ scene("rl_swap", { background: "harbor", steps: [
   { run: (s) => { RL.sst(s, "swap").seen = 1; } },
 
   { label: "ask" },
-  { prompt: "Josie plays your rally deck, you play hers. You can come back as often as you like.", choice: [
+  { prompt: "Josie plays your rally deck, you play hers. You can come back after a loss, but every loss adds 15 minutes to your rally time.", choice: [
     { text: "Swap decks and play.", hint: "Duel", steps: [ME("\"Deal.\""), { say: "josie", text: "\"Cut.\" She slides your rally deck to her side of the crate and looks at it the way a mechanic looks at an engine." }] },
-    { text: "Later.", steps: [ME("\"Later.\""), { say: "josie", text: "\"Crate's not going anywhere. Neither am I.\"" }, { end: true }] },
+    { text: "Later.", steps: [ME("\"Later.\""), { say: "josie", text: "\"Take your time. I've got a crate, a view and a day off.\"" }, { end: true }] },
   ] },
   { fx: "rl:josie" },
   { run: (s) => { const t = RL.sst(s, "swap"); t.tries = (t.tries || 0) + 1; } },
@@ -461,7 +461,7 @@ scene("rl_swap", { background: "harbor", steps: [
     { show: "victoria" },
     { say: "victoria", text: "\"You played her cards as if they were yours. I could not have done that. I lose very efficiently with my own.\"" },
     { show: "ashton" },
-    { say: "ashton", text: "\"Not bad at all. You'd have had it two turns sooner with my line, but who's counting.\" He is." },
+    { say: "ashton", text: "\"Most people swap the cards and go on playing their own plan. You swapped the plan.\" A pause. He looks almost caught. \"So I've read. Somewhere.\"" },
   ], [
     WH(() => !!dErr(), { say: "josie", text: "\"That never got started. Doesn't count. Crate's still here.\"" }),
     WH(() => !!dErr(), { end: true }),

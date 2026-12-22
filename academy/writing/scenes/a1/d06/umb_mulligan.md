@@ -40,8 +40,8 @@ Hafenbar-Atmosphäre mit Shanties; Josie trägt mit trockener Härte, Viktor mit
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~629 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_mulligan` — 56-arc1-closed.js:598 · ~629 Wörter
+**Code-Szenen** (1, zusammen ~628 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_mulligan` — 56-arc1-closed.js:611 · ~628 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

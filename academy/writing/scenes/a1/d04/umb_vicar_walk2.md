@@ -33,7 +33,7 @@ Wiederholung als Pointe; kurz, kühl, ein Hauch Anerkennung für Frühaufsteher.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~165 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_vicar_walk2` — 56-arc1-closed.js:226 · ~165 Wörter
+- `umb_vicar_walk2` — 56-arc1-closed.js:229 · ~165 Wörter
 
 **Auslöser:**
 - Ereignis `umb_vicar_walk2` → `umb_vicar_walk2` 07:00–07:40

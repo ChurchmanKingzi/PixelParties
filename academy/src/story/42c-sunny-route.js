@@ -552,7 +552,7 @@ scene("sunny_reef", { steps: [
   N("You follow the edge down a hand at a time. Pinch, blow, click. Three meters. Five. At seven the reef wall is beside you, all fans and ledges, with small bright fish going about their business in it."),
   N("Below you Freddie drifts along the foot of the wall with her rubber notebook, drawing a fan coral in six lines."),
   N("You are not counting. You notice that you are not counting, that nothing in your chest is arguing, and that you could stay a while longer."),
-  { think: "Thirty-four seconds on a wall. That was this week." },
+  { think: "I forgot to count. I never forget to count." },
   N("When you look round, Sunny is not right above you. She is three meters off along the wall, watching from the side, and has left you the reef to yourself."),
   N("At the surface she pushes her mask up and lets out a long breath, as though she had done the dive herself."),
   SU("\"I let you have the edge. Did you see me letting you? That was so hard. That was the hardest thing I've done all week.\""),

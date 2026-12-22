@@ -29,8 +29,8 @@ Kurz, bildhaft, staunend; Nathans Übermut als Schlusspointe.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~93 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `deck_lighthouse` — 10-10-ferry-deck.js:436 · ~93 Wörter
+**Code-Szenen** (1, zusammen ~94 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `deck_lighthouse` — 10-10-ferry-deck.js:436 · ~94 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` → `deck_lighthouse`

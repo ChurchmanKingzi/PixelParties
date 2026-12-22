@@ -31,8 +31,8 @@ Laut, schief, herzlich. Freya ist die Bühne, alle anderen sind Chor; Sammys Mom
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~368 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_song` — 52-bonfire.js:203 · ~368 Wörter
+**Code-Szenen** (1, zusammen ~374 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `bf_song` — 52-bonfire.js:224 · ~374 Wörter
 
 **Auslöser:**
 - Ereignis `bf_song` → `bf_song`, Tag 5 19:50–20:15

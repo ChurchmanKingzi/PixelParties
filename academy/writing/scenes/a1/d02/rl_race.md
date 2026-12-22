@@ -30,8 +30,8 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~649 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_race` — 97e-rally-harbor.js:96 · ~649 Wörter
+**Code-Szenen** (1, zusammen ~701 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `rl_race` — 97e-rally-harbor.js:97 · ~701 Wörter
 
 **Auslöser:**
 - Platz `harbor` (abel) → `rl_race`
@@ -52,7 +52,7 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - lernt abel kennen (Captain Abel Stroud) — wenn nicht RL.has(s, "race") › wenn nicht !RL.open(s, "race") › wenn nicht sst(s, "race").seen › wenn !FL(s).…
 
-**Figuren (Anzahl Redezeilen):** abel (19), victoria (4), ashton (3)
+**Figuren (Anzahl Redezeilen):** abel (20), victoria (4), ashton (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

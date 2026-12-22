@@ -30,8 +30,8 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~495 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_swap` — 97a-rally-shop.js:422 · ~495 Wörter
+**Code-Szenen** (1, zusammen ~519 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `rl_swap` — 97a-rally-shop.js:422 · ~519 Wörter
 
 **Auslöser:**
 - Platz `bar` (josie) → `rl_swap`
@@ -40,7 +40,7 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 - nichts
 
 **Entscheidungen des Spielers:**
-- „Josie plays your rally deck, you play hers. You can come back as often as you like.“ [wenn nicht RL.has(s, "swap") › wenn nicht !RL.open(s, "swap")]
+- „Josie plays your rally deck, you play hers. You can come back after a loss, but every loss adds 15 minutes to your rally time.“ [wenn nicht RL.has(s, "swap") › wenn nicht !RL.open(s, "swap")]
   - „Swap decks and play.“
   - „Later.“
 - „One card from Josie's shoebox goes into your rally box.“ [wenn nicht RL.has(s, "swap") › wenn nicht !RL.open(s, "swap") › Sieg › wenn (st(s).offer …]

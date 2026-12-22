@@ -400,12 +400,12 @@ scene("q_ashton_rose", {
     AS("\"It's the sunset. It does this to everybody.\"", { when: (s) => V(s, "q_ashton_alone") !== 1 && s.minutes >= 17 * 60 + 30 }),
     { jump: "knife" },
     { label: "told" },
-    N("He sees the wet newspaper in your hand and stops. He doesn't perform anything at all."),
+    N("He sees the wet newsletter in your hand and stops. He doesn't perform anything at all."),
     AS("\"I had a whole speech for this. I've been working on it since you told me. It was very good.\""),
     AS("\"I've lost all of it.\""),
     N("You hold it out to him."),
     { label: "knife" },
-    N("He takes it out of the newspaper as if it might go off. Then, out of habit, his hand goes inside his jacket for the little silver knife."),
+    N("He takes it out of the newsletter as if it might go off. FLOWER ROTA, says the page, and under it, SERMON: ON PATIENCE. Then, out of habit, his hand goes inside his jacket for the little silver knife."),
     N("He turns the stem in his fingers, looking for thorns. Two, small as fingernail clippings. He looks for a while longer."),
     AS("\"There's nothing to take off.\""),
     { choice: [
@@ -421,10 +421,10 @@ scene("q_ashton_rose", {
     N("He holds out the knife, handle first. It's no longer than his finger, silver gone soft with polishing, and very sharp."),
     AS("\"Take it. I shan't need it for this one.\""),
     { choice: [
-      OPT("Take the knife.", [N("You take it. It's warm from his pocket.")]),
+      OPT("Take the knife.", [N("You take it. It weighs about as much as a teaspoon, and there's a thread of green caught in the hinge from last night's rose.")]),
       OPT("\"I can't take that.\"", [
         AS("\"You can and you will. I've just made a speech, and I don't make them twice.\""),
-        N("You take it. It's warm from his pocket.")])
+        N("You take it. It weighs about as much as a teaspoon, and there's a thread of green caught in the hinge from last night's rose.")])
     ] },
     AS("\"Use it on somebody else's roses.\""),
     N("He puts the yellow rose in his buttonhole, looks down at it, and leaves it there."),

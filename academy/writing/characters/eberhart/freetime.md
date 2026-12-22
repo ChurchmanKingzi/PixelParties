@@ -111,11 +111,11 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 36 | 9 | 1 | **0** | 13 Fakten |
 | evening1 | 1 | `Grund` | 14 | 5 | 0 | **0** | 9 Fakten |
-| day2 | 2 | `Grund` `gym` `main_gate` `rare_lobby` | 52 | 21 | 1 | **0** | 4 Fakten |
-| classes | 3, 5 | `Grund` | 17 | 10 | 1 | **0** | 5 Fakten |
+| day2 | 2 | `Grund` `gym` `main_gate` `rare_lobby` | 53 | 21 | 2 | **0** | 4 Fakten |
+| classes | 3, 5 | `Grund` | 18 | 10 | 1 | **0** | 5 Fakten |
 | club_fair | 3–4 | `Grund` | 11 | 4 | 0 | **0** | 6 Fakten |
 | bonfire | 5–6 | `Grund` | 14 | 7 | 0 | **0** | 6 Fakten |
-| town | 6–7 | `Grund` | 10 | 4 | 0 | **0** | 3 Fakten |
+| town | 6–7 | `Grund` | 11 | 4 | 0 | **0** | 3 Fakten |
 | beach | 7 | `Grund` | 8 | 3 | 1 | **0** | 3 Fakten |
 | week2 | ab 8 | `Grund` | 15 | 4 | 0 | **0** | 6 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | **fehlt** | | | | | |
@@ -125,11 +125,11 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:183` (11 Zeilen):
+`93-talk-g3.js:196` (11 Zeilen):
 
 - [immer] eberhart … eberhart … + CAP(e.what) + … + e.when + … + e.where + … He says it like a weather report. \"I mention it. What you do with it is yours.\"
-- [immer] \"Good morning. I have been up since five. That is not a reproach, … . It is only the time.\"
-- [immer] \"Coach Delgado has the Battle Team in the Great Arena until six. The door is shut. If one stands correctly, one can hear the cards through it.\"
+- [immer] \"Good morning. I have been up since … half past four … . That is not a reproach, … . It is only the time.\"
+- [immer] ), (s) => !s.flags.team_pick), t: … Coach Delgado has the Battle Team in the Great Arena until six. The stands are open. If one sits correctly, one can hear th…
 - [immer] \"Mann is off the island again. At weekends she plays for money.\" A small pause. \"Her name stays at the top of the board without her. That is also a kind of …
 - [immer] \"The gate shuts at ten. I will check it. You need not; I mention it so that you know somebody does.\"
 - [immer] \"Yamaguchi's skeletons get up again every time. I have stopped finding it unfair. I have not stopped finding it slow.\"
@@ -164,6 +164,7 @@ Fehlende Stufen: tod (es gilt dann die jüngste frühere Stufe).
 
 - `knows:eberhart_x_chairs_low` „He thinks the chairs in the domes are too low, and told the floor judge so.“ in `talk_eberhart_post_placement`
 - `knows:eberhart_x_scouts_first` „Before he challenges anyone, he watches their games and writes down what he see…“ in `talk_eberhart_day2`
+- `knows:eberhart_6` „His roommate calls him by a cutesy nickname, and he has asked him to stop every…“ in `talk_eberhart_day2@rare_lobby`
 - `knows:eberhart_x_bad_at_lore` „He is bad at Lore & History: he told Prof. Ashdown that the story on a card is …“ in `talk_eberhart_classes`
 - `knows:eberhart_x_dry_humor` „He makes very dry jokes, and it takes a moment to notice them.“ in `talk_eberhart_beach`
 <!-- GEN:END -->

@@ -30,7 +30,7 @@ Panorama des Jahrgangs, kurze, pointierte Tischszenen.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (29, zusammen ~1008 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (29, zusammen ~1011 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `plw1_nathan-hedda` — 47-placement-afternoon.js · ~15 Wörter
 - `plw1_baylee-trixie` — 47-placement-afternoon.js · ~20 Wörter
 - `plw1_tobias-ed` — 47-placement-afternoon.js · ~23 Wörter
@@ -48,7 +48,7 @@ Panorama des Jahrgangs, kurze, pointierte Tischszenen.
 - `plw1_sunny-rafa` — 47-placement-afternoon.js · ~12 Wörter
 - `plw1_pippa-victoria` — 47-placement-afternoon.js · ~13 Wörter
 - `plw1_teobalt-cas` — 47-placement-afternoon.js · ~27 Wörter
-- `plw1_georgie-magnus` — 47-placement-afternoon.js:710 · ~131 Wörter
+- `plw1_georgie-magnus` — 47-placement-afternoon.js:715 · ~131 Wörter
 - `pla1_baylee-trixie` — 47-placement-afternoon.js · ~77 Wörter
 - `pla1_gideon-livvie` — 47-placement-afternoon.js · ~55 Wörter
 - `pla1_leona-dmitri` — 47-placement-afternoon.js · ~55 Wörter
@@ -59,7 +59,7 @@ Panorama des Jahrgangs, kurze, pointierte Tischszenen.
 - `pla1_eloise-mikoto` — 47-placement-afternoon.js · ~31 Wörter
 - `pla1_georgie-magnus` — 47-placement-afternoon.js · ~23 Wörter
 - `pla1_teobalt-cas` — 47-placement-afternoon.js · ~44 Wörter
-- `pla1_freya-viktor` — 47-placement-afternoon.js · ~118 Wörter
+- `pla1_freya-viktor` — 47-placement-afternoon.js · ~121 Wörter
 
 **Auslöser:**
 - Platz `trial_dome` (nathan) → `plw1_nathan-hedda`

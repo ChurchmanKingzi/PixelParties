@@ -1,7 +1,7 @@
 ---
 id: q_freddie_start
 title: Every Creature in the Sea I – Drei leere Seiten
-day: 8-70
+day: 8-50
 time: "13:00"
 block: Nachmittag / Tide Pools
 strand: side
@@ -17,7 +17,7 @@ status: neu
 Bei den Tide Pools sitzt Freddie mit dem Skizzenbuch auf den Knien und zeichnet nicht. Hinten im Buch sind drei Seiten leer bis auf einen Titel und das, was man ihr erzählt hat: The Mermaid's Doily (Hob), A Ghost in a Red Scarf (Bess Kalloways Vater), Grass That Ducks (die Schwimmerin mit der Stoppuhr). Wüsste sie wo, wäre sie längst drin; sie kann schwimmen, nicht fragen. Sie leiht Rowan das Buch: Rowan fragt, sie taucht.
 
 ## Festgelegt
-- Start der Quest „Every Creature in the Sea“ (70-quests.js): 50 Zuneigung, Tag 8–70, nie an Tag 12, 19, 20, 23, 26, 27, 47; Ereignis 13:00–16:30 an den Tide Pools, nur wenn Freddie laut Tagesplan dort ist und es nicht nass ist. In Sunny-Läufen sperrt der Rahmen den Start ab Tag 26 (Freddie ist Opfer). `QUEST.begin`, Stufe 1.
+- Start der Quest „Every Creature in the Sea“ (70-quests.js): 50 Zuneigung, Tag 8–50 (die Sturmnacht soll vor der Ausgangssperre ab Tag 67 liegen), nie an Tag 12, 19, 20, 23, 26, 27, 47; Ereignis 13:00–16:30 an den Tide Pools, nur wenn Freddie laut Tagesplan dort ist und es nicht nass ist. In Sunny-Läufen sperrt der Rahmen den Start ab Tag 26 (Freddie ist Opfer). `QUEST.begin`, Stufe 1.
 - Rowan bekommt den Gegenstand „Freddie's Sketchbook“ (Pockets › Sketchbook: Notizen je Seite mit Quelle, Widersprüche sichtbar; geschlossenes Modul `STORY.seabook`, 71-q-freddie-book.js).
 - Im Buch stehen schon CRAB (SQUATTER) und GERALD (STARFISH, RUDE). Die drei Titel in Großbuchstaben; Freddie war nach dem Mittag an der Boje und sah „just sand“.
 - Freddie: „Don't tell me how sure you are. I'll go anyway.“ Falsch geraten kostet nur einen Schwimmgang. Sie hat eine Ersatzmaske; Rowan soll oben treiben und zusehen.

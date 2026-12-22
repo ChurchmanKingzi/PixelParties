@@ -33,7 +33,7 @@ Gedämpft, unangenehm nah an Tag 26, aber ohne Vorzeichen.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~565 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `inya_gid_lunch` — 55g-victims-weave2.js:391 · ~565 Wörter
+- `inya_gid_lunch` — 55g-victims-weave2.js:400 · ~565 Wörter
 
 **Auslöser:**
 - Ereignis `pp_inya_gid_lunch` → `inya_gid_lunch` 12:00–13:30

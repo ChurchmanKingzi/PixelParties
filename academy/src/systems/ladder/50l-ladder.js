@@ -57,7 +57,7 @@ const N = (text, o) => Object.assign({ text }, o || {});
 const ME = (text) => ({ say: "rowan", text });
 const WEEK = (d) => Math.floor((d - 1) / 7);               // Tag 1 ist ein Montag
 const DOW = (s) => (s.day - 1) % 7;
-const RW = (n) => n >= 100 ? "a hundred and " + WORDS(n - 100) : WORDS(n);
+const RW = (n) => n > 100 ? "a hundred and " + WORDS(n - 100) : n === 100 ? "a hundred" : WORDS(n);
 
 // ═════════════════════ DIE TAFEL ═════════════════════
 // Startzeilen der benannten Oberstufe (Zeile 1 Lilia, 2 Saoirse, das Battle Team oben, dann nach Spielstärke mit Lücken)
@@ -118,7 +118,7 @@ const STR = {
   georgie: 200, branden: 150, magnus: 140, fiona: 135, gideon: 130, inya: 120, rana: 115, eberhart: 110, junho: 90, noor: 85, ashton: 85,
   dmitri: 85, freya: 80, tobias: 80, livvie: 80, teobalt: 75, mikoto: 75, sammy: 70, tomi: 70, viktor: 65, jessica: 55, hedda: 55,
   pippa: 50, sunny: 50, leona: 50, maisie: 50, trixie: 50, rafa: 50, cas: 50, nathan: 45, ed: 45, anni: 45, baylee: 35, eloise: 35,
-  victoria: 25, marit: 15
+  freddie: 60, victoria: 25, marit: 15
 };
 // Marit ist DIE schwächste Spielerin (Spielgestalter 9.12.2026). Victoria will gar nicht „gut“ spielen, ist aber mit ihrer geduldigen
 // Art gegen ungeduldige Spieler fast unschlagbar (Rallye-Ende: schlägt Sunny, 97t-rally-teams.js). EDGE gilt nur in dieser Paarung.
@@ -147,7 +147,7 @@ function ANON(line) {
 const WINP = (a, b) => Math.pow(a, 3) / (Math.pow(a, 3) + Math.pow(b, 3));
 
 // ═════════════════════ NPC-RANKED (Morgenlauf) ═════════════════════
-const NO_SIM = new Set(["rowan", "lilia", "zeynep"]);
+const NO_SIM = new Set(["rowan", "lilia", "zeynep", "tomi"]);   // Tomi spielt außer beim Friday Night Draft keine Duelle
 const FORMS = [];
 // Form einer Figur an Tag d (FORM oben): { str, lose, win } aus allen eingetragenen Funktionen
 function formOf(s, id, d) {
@@ -227,7 +227,7 @@ function moves(s) {
 // ═════════════════════ RANKED: REGELN ═════════════════════
 const OPEN = (s) => s.day > 2 || (s.day === 2 && s.minutes >= HM("08:05"));
 const HAS = (id) => { const D = STORY.duelTalk || {}; return D.hasDeck ? D.hasDeck(id) : false; };
-const SPOKEN = { inya: "Inya Bell", junho: "Park Jun-ho" };
+const SPOKEN = { inya: "Inya Bell", junho: "Park Jun-ho", freddie: "Freddie Camara" };
 const FORMAL = (id) => SPOKEN[id] || String(((STORY.world.cast || {})[id] || {}).name || id).replace(/\s*\(.*?\)/g, "").replace(/\s*"[^"]*"/g, "").replace(/\s+/g, " ").trim();
 const NEED = (line) => line <= 8 ? 5 : line <= 20 ? 3 : 0;
 // Campus-Gelände: alle Orte der Region „academy“ plus Campus-Räume ohne eigene Karte; Fähre, Stadt, Küste, Wildnis zählen nicht.
@@ -332,11 +332,12 @@ const own = (id, k) => { const L = LL(id); return k === "stamp" ? (L.stamp || nu
 const RTX = (s, k) => { const r = RL()[V(s).lr_ref] || RL().zeynep || {}; return r[k] || ""; };
 const RNAME = (r) => String(((STORY.world.cast || {})[r] || {}).name || r);
 const RALIAS = (r) => (RL()[r] || {}).alias || (typeof DATA !== "undefined" && DATA.alias && DATA.alias[r]) || "Referee";
+const LAND = "The Duel Terraces step down the hillside under the striped awnings. ";   // nur vor dem ersten gestempelten Spiel
 // Ankunft am Tisch, Kennenlernen, Eröffnung und Regeln, je Schiedsrichter eine kleine Szene (aus der Ranked-Szene aufgerufen)
 for (const r of Object.keys(RL())) {
   const R = RL()[r], say = (text, o) => Object.assign({ say: r, alias: RALIAS(r), text }, o || {});
   const steps = [
-    { show: r }, N(R.table),
+    { show: r }, N((s) => (V(s).lad_n ? "" : LAND) + R.table),
     say(R.meet, { when: (s) => !(s.flags || {})["met_" + r] }), Object.assign(MET(r, RNAME(r)), { when: (s) => !(s.flags || {})["met_" + r] }),
     say((s) => { const o = V(s).lr_opp; return o ? R.open(lineName(s, "rowan"), lineName(s, o), MY(s), LINE(s, o)).replace(/\.\.(?!\.)/g, ".") : R.duty; }),
     ...(R.rules ? R.rules.map(x => say(x, { when: (s) => !s.flags.lad_rules }))
@@ -374,18 +375,26 @@ const postCase = (s, id) => { const lid = planLid(s, id);
   if (lid === "duel_terraces") return "here";
   if (lid || s.minutes >= HM("21:15")) return "go";
   return DICE(s, "post" + id) % 2 ? "talk" : "stay"; };
+// Allgemeine Zeilen; eigene je Figur in 50l-ladder-lines.js unter post { won, lost, again, good, gloat, next }. Die Zeilen in *_LINE nur, wenn
+// das Spiel die Zeilen auf der Tafel getauscht hat (vars.lad_post_mv: 1 Rowan ist aufgestiegen, -1 er hat seine verloren).
 const POST_WON = [   // Rowan hat gewonnen (die Figur spricht)
-  "\"Still going over that last turn.\" A rueful look back at the steps. \"Good game, Vance.\"",
-  "\"I'll have that line back, you know.\" Said without heat. \"Not today. But I will.\"",
+  "\"Still going over that last turn.\" A rueful look back at the steps. \"Good game.\"",
   "\"You played that cleaner than I did.\" A shrug. \"Annoying. Good game.\""];
+const POST_WON_LINE = ["\"I'll have that line back, you know.\" Said without heat. \"Not today. But I will.\""];
 const POST_LOST = [  // Rowan hat verloren
   "\"Good game. You made me work for it.\"",
-  "\"You nearly had me in the middle there.\" A grin. \"Nearly.\"",
-  "\"Next time you'll want it back. I'd want it back.\""];
+  "\"You nearly had me in the middle there.\" A grin. \"Nearly.\""];
+const POST_LOST_LINE = ["\"You'll want that line back. I'd want it back.\""];
 const POST_AGAIN = [
   "\"Still here. Still thinking about that game.\"",
   "\"I'm watching the next lot.\" A nod at the tables. \"Somebody's about to blunder. I can feel it.\""];
-const postLine = (s, id) => { const w = V(s).lad_post_w === 1, L = w ? POST_WON : POST_LOST; return L[DICE(s, "pl" + id) % L.length]; };
+const POST_GOOD = [
+  "\"It was, wasn't it.\" A quick, real smile. \"Again sometime.\"",
+  "\"Yeah. It was.\" Something in the shoulders comes down an inch.",
+  "\"I'd play that one again tomorrow.\""];
+const post = (id, k) => (LL(id).post || {})[k] || null;
+const postLine = (s, id) => { const w = V(s).lad_post_w === 1, mv = V(s).lad_post_mv || 0, own1 = post(id, w ? "won" : "lost"); if (own1) return own1;
+  const L = w ? POST_WON.concat(mv === 1 ? POST_WON_LINE : []) : POST_LOST.concat(mv === -1 ? POST_LOST_LINE : []); return L[DICE(s, "pl" + id) % L.length]; };
 const goLine = (s, id) => { const F = STORY.farewell; let t = null;
   try { if (F && F.line) t = F.line(id, s, { lid: planLid(s, id) }); } catch (e) {}
   return t || "\"Right. I'm off.\" A nod back at the Terraces. \"Good game.\""; };
@@ -404,12 +413,13 @@ function AFTER_GAME(id) {
       await CUT.start({ map: "campus_west", at: POST_R, face: 1, actors: [{ id: sp(), at: POST_O, face: -1 }] }); } },
     { when: isK("go"), say: id, text: (s) => goLine(s, id) },
     { when: isK("talk"), say: id, text: (s) => postLine(s, id) },
+    { when: isK("talk"), run: (s) => { V(s).lad_post_seen = id + "|" + s.day; } },   // danach angesprochen: POST_AGAIN, nicht dieselbe Zeile
     { when: isK("talk"), choice: [
-      { text: "\"Good game.\"", steps: [AFF(id, 1, "You were a good sport after a ranked game"), { say: id, text: "\"It was, wasn't it.\" A quick, real smile. \"Again sometime.\"" }] },
-      { text: "\"I had it the whole time.\"", when: won, steps: [{ when: () => KEEN(id), say: id, text: "\"Course you did.\" A dry look. \"Enjoy it while it lasts.\"" },
-        Object.assign(AFF(id, -1, "You gloated after a ranked game"), { when: () => !KEEN(id) }), { when: () => !KEEN(id), say: id, text: "\"Right.\" A little flatter than before. \"Well done, I suppose.\"" }] },
+      { text: "\"Good game.\"", steps: [AFF(id, 1, "You were a good sport after a ranked game"), { say: id, text: post(id, "good") || ((s) => POST_GOOD[DICE(s, "pg" + id) % POST_GOOD.length]) }] },
+      { text: "\"I had it the whole time.\"", when: won, steps: [{ when: () => KEEN(id), say: id, text: post(id, "gloat") || "\"Of course you did.\" A dry look. \"Enjoy it while it lasts.\"" },
+        Object.assign(AFF(id, -1, "You gloated after a ranked game"), { when: () => !KEEN(id) }), { when: () => !KEEN(id), say: id, text: post(id, "gloat") || "\"Right.\" A little flatter than before. \"Well done, I suppose.\"" }] },
       { text: "\"Next time it's mine.\"", when: (s) => !won(s), steps: [Object.assign(AFF(id, 1, "You took a ranked loss like a rival"), { when: () => KEEN(id) }),
-        { when: () => KEEN(id), say: id, text: "\"Good. I'd be bored otherwise.\"" }, { when: () => !KEEN(id), say: id, text: "\"Ha. We'll see.\"" }] },
+        { when: () => KEEN(id), say: id, text: post(id, "next") || "\"Good. I'd be bored otherwise.\"" }, { when: () => !KEEN(id), say: id, text: post(id, "next") || "\"Ha. We'll see.\"" }] },
       { text: "Just nod and keep walking.", steps: [] } ] },
     { when: isK("talk"), talk: true, time: 1 }
   ];
@@ -426,11 +436,14 @@ function playScene(id) {
       if (!(v.lad_sw || []).length) v.lad_l0 = me;
       v.lad_sw = (v.lad_sw || []).concat([[me, o, s.day, won ? "rowan" : id, won ? id : "rowan"]]); v.ladder = o; v.lr_moved = won ? 1 : -1;
     }
+    v.lad_post_mv = v.lr_moved;
     booked(s, id, won, moved && won);
   } });
+  // Ab Tag 3 steht eine zweite Tafel auf dem Vorplatz der Terraces (99y-ladder-terraces.js)
+  const where = (s) => s.day >= 3 ? "behind you on the forecourt" : "far up the hill, faint,";
   const result = [
-    { when: (s) => V(s).lr_moved === 1, text: (s) => RTX(s, "stamp") + " Far up the hill, faint, the board clatters: two rows only. You are line " + RW(MY(s)) + " now." },
-    { when: (s) => V(s).lr_moved === -1, text: (s) => "The stamp comes down, and far up the hill the board clatters, two rows only: theirs and yours. You are line " + RW(MY(s)) + " now." },
+    { when: (s) => V(s).lr_moved === 1, text: (s) => RTX(s, "stamp") + " The board clatters, " + where(s) + " two rows only. You are line " + RW(MY(s)) + " now." },
+    { when: (s) => V(s).lr_moved === -1, text: (s) => "The stamp comes down, and " + where(s) + " the board clatters, two rows only: theirs and yours. You are line " + RW(MY(s)) + " now." },
     { when: (s) => !V(s).lr_moved && V(s).lr_won === 1, text: (s) => RTX(s, "stamp") + " Nothing moves on the board: you were above them, and you still are. A line defended." },
     { when: (s) => !V(s).lr_moved && V(s).lr_won !== 1, text: (s) => RTX(s, "stamp") + " Nothing moves on the board: they were above you already, and they've defended it." },
     { run: (s) => { delete V(s).lr_moved; delete V(s).lr_won; delete V(s).lr_opp; } }
@@ -443,12 +456,16 @@ function playScene(id) {
     { when: (s) => s.location !== "duel_terraces", goto: "duel_terraces" },
     ...Object.keys(RL()).map(r => ({ when: (s) => V(s).lr_ref === r, scene: "ladref_open_" + r })),
     { flag: "lad_rules" },
-    ...DP_ASK(id, K, [], { ranked: true }),   // Ablehnen = nur ohne Nebeneinsatz (49-card-gifts.js, RANKED)
+    ...DP_ASK(id, K, [], Object.assign({}, ((STORY.duelTalk && STORY.duelTalk.lines[id]) || {}).stakes || {}, { ranked: true })),   // Ablehnen = nur ohne Nebeneinsatz (49-card-gifts.js, RANKED)
     { when: (s) => V(s).dp_back === 1, jump: "back" },
     { duel: K, opponent: id, opponentName: FORMAL(id), mustWin: false,
-      onWin: [N("The last card goes down. Your opponent looks at the board state for a moment longer than they need to, then signs second, under your name."),
+      onWin: [N((s) => { const nm = "[[" + id + "|Your opponent]]", E = [
+          "The last card goes down. " + nm + " looks at the board state for a moment longer than anybody needs to, then signs second, under your name.",
+          "The last Hero across the table is gone. You sign first. The ledger goes round, and " + nm + " signs on the line under yours.",
+          "It ends a turn sooner than you expected. " + nm + " waits while you sign, then takes the pen out of your hand and does the same."];
+          return E[DICE(s, "end" + id) % E.length]; }),
         { run: (s) => { V(s).lr_won = 1; V(s).lad_post_w = 1; } }, swap(true), ...result, ...after("lost"), ...DP_PAY(id, true), NOTE(id, "Lost a stamped ranked game to you on the Terraces.")],
-      onLose: [N((s) => "You sign second, under their name. " + RTX(s, "blot")),
+      onLose: [N((s) => "You sign second, under [[" + id + "|your opponent]]'s name. " + RTX(s, "blot")),
         { run: (s) => { V(s).lr_won = 0; V(s).lad_post_w = 0; } }, swap(false), ...result, ...after("won"), ...DP_PAY(id, false), NOTE(id, "Beat you in a stamped ranked game on the Terraces.")] },
     { time: 30 },
     ...AFTER_GAME(id),
@@ -634,6 +651,9 @@ scene("lad_board", {
     { time: 2 }
   ]
 });
+// Hintergrund: die Tafel, vor der Rowan steht (Uhrturm oder Vorplatz der Terraces, 99y-ladder-terraces.js)
+Object.defineProperty(STORY.scenes.lad_board, "background", { configurable: true, enumerable: true, get() { const st = (typeof S !== "undefined" && S) || null;
+  return st && st.location === "duel_terraces" ? "duel_terraces" : "quad"; } });
 if (STORY.scenes.or_board_read) {                           // die Tafel an Tag 2 (50-orientation.js) zeigt am Ende die Reichweite
   const st = STORY.scenes.or_board_read.steps, i = st.findIndex(x => x && x.time != null && Object.keys(x).length === 1);
   st.splice(i < 0 ? st.length : i, 0, { scene: "lad_range" });
@@ -660,7 +680,7 @@ STORY.ladder = { board, rank, rankOn, line: lineName, my: MY, booked, grow, surn
       const nm = "ladpost_" + id, seen = "lad_post_seen";
       scene(nm, { steps: [
         { when: (s) => V(s)[seen] !== id + "|" + s.day, say: id, text: (s) => postLine(s, id) },
-        { when: (s) => V(s)[seen] === id + "|" + s.day, say: id, text: (s) => POST_AGAIN[DICE(s, "pa" + id) % POST_AGAIN.length] },
+        { when: (s) => V(s)[seen] === id + "|" + s.day, say: id, text: post(id, "again") || ((s) => POST_AGAIN[DICE(s, "pa" + id) % POST_AGAIN.length]) },
         { run: (s) => { V(s)[seen] = id + "|" + s.day; } },
         { talk: true, time: 1 } ] });
       const on = (s) => { const v = V(s); return v.lad_post === id && v.lad_post_d === s.day && s.minutes < (v.lad_post_to || 0); };

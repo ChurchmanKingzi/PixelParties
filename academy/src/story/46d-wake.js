@@ -29,26 +29,44 @@ const DREAMS = {
   5: "Everybody is dancing, and you have been told the steps and cannot remember who told you. Chalk footprints lead off across the sand. They are all yours. They all go different ways.",
   6: "Smoke on your sleeve, the sound of a guitar with three chords in it, and, very far away, a bell that rings once and thinks better of it."
 };
+// Ab Tag 7: der Reihe nach, damit sich in Akt 1 kaum einer wiederholt
 const DREAM_FALLBACK = [
+  "Mama Odalys is judging a match with the spoon. You have lost, she says, but you have eaten, so it counts as a draw.",
+  "A tournament on the ferry. Every time you shuffle, the whole boat leans, and forty people say \"oooh\" and slide politely to the left.",
+  "You are at the top of the ladder. It is an actual ladder. There is nothing up there but a gull, and it would like to see your paperwork.",
+  "Somebody has put your deck through the wash at Aunt Dee's. It comes out one size smaller, neatly folded, and smelling of lemons.",
+  "A rabbit in full armor asks you the way to the station. You don't know it. You give directions anyway, and worry about them for the rest of the dream.",
+  "The board over the till in the Mess says CHEF'S GAMBLE: YOU. There is a very long line.",
+  "Nathan has brothers, and in the dream they are all Nathan.",
+  "The clock tower counts to twelve, loses its place, and starts again. Nobody minds. Everybody gets an extra hour, and spends it on toast.",
+  "An exam in which every question is the same card, and every answer is why. You do rather well.",
   "A long white corridor of lockers, every one of them a card shop. You are very late for something, and cheerfully so.",
   "The sea, the sea, and somewhere in it a laundromat with the dryers going. Aunt Dee waves with a folded towel.",
   "You are holding a hand of cards you cannot read, and everyone at the table is being very patient with you."
 ];
-const dream = (s) => DREAMS[WD(s)] || DREAM_FALLBACK[WD(s) % 3];
+const dream = (s) => DREAMS[WD(s)] || DREAM_FALLBACK[Math.max(0, WD(s) - 7) % DREAM_FALLBACK.length];
+// Schlafsätze: sechs Fassungen der Reihe nach (vars.night_n zählt die Nächte seit der zweiten)
+const NI = (i) => (s) => !!s.flags["pp_day2_note"] && ((V(s).night_n || 0) % 6) === i;
 
 scene("night_rest", {
   steps: [
     // Die erste Nacht (Tag 1 auf 2) behält ihren Wortlaut (Glocke, Kettensäge); die übrigen Nächte stehen unten
     { when: (s) => !s.flags["pp_day2_note"], text: "You sleep. Somewhere on the island a bell rings. Somewhere on the row, a chainsaw, friendly, goes on." },
-    { when: (s) => !!s.flags["pp_day2_note"] && WD(s) % 3 === 0, show: "nathan" },
-    { when: (s) => !!s.flags["pp_day2_note"] && WD(s) % 3 === 0, text: "You sleep. Across the room Nathan snores, a friendly chainsaw at a great distance." },
-    Object.assign(LEARN("nathan_2"), { when: (s) => !!s.flags["pp_day2_note"] && WD(s) % 3 === 0 }),
-    { when: (s) => !!s.flags["pp_day2_note"] && WD(s) % 3 === 1, text: "You sleep. All night long the surf breathes under the stilts." },
-    { when: (s) => !!s.flags["pp_day2_note"] && WD(s) % 3 === 2, text: "You sleep. Once, somewhere on the row, a door bangs; then there is nothing but the sea." },
+    { when: NI(0), show: "nathan" },
+    { when: NI(0), text: "You sleep. Across the room Nathan snores, a friendly chainsaw at a great distance." },
+    Object.assign(LEARN("nathan_2"), { when: NI(0) }),
+    { when: NI(1), text: "You sleep. All night long the surf breathes under the stilts." },
+    { when: NI(2), text: "You sleep. Once, somewhere on the row, a door bangs; then there is nothing but the sea." },
+    { when: NI(3), text: "You sleep. Outside, the palms go on shuffling until morning, and never deal." },
+    { when: NI(4), text: "You sleep. At some point Baylee says something reassuring to a cow, and whatever the cow answers, it settles him." },
+    { when: NI(5), text: "You sleep. A gecko chirps under the eaves, thinks it over, and chirps again." },
     // der Traumsplitter, nur ab der zweiten Nacht und nur einmal je Morgen
     { when: (s) => !!s.flags["pp_day2_note"], text: (s) => "…" + dream(s) },
     // auf der Spuknacht (Tag 2 auf 3) entfällt es: haunt_light weckt um 02:50 mit dem Kichern (60-hookup-haunting.js)
-    { when: (s) => !!s.flags["pp_day2_note"] && !(STORY.haunting && STORY.haunting.due(s)), text: "Somewhere before dawn the dark goes thin. A floorboard, a breath, a gull trying out one note. Then the dark is thick again, and you let it be." }
+    { when: (s) => !!s.flags["pp_day2_note"] && !(STORY.haunting && STORY.haunting.due(s)), text: (s) => ["Somewhere before dawn the dark goes thin. A floorboard, a breath, a gull trying out one note. Then the dark is thick again, and you let it be.",
+      "Around four a boat goes out, very slowly, with one lamp. You hear it before you know you're awake, and you're gone again before it is.",
+      "Once you wake because it is quiet. Then the fan ticks, and that was all it wanted."][(V(s).night_n || 0) % 3] },
+    { when: (s) => !!s.flags["pp_day2_note"], run: (s) => { V(s).night_n = (V(s).night_n || 0) + 1; } }
   ]
 });
 
@@ -125,7 +143,7 @@ scene("wake_4", {
       ] }
     ] },
     { when: (s) => !EARLY(s), text: "Baylee's bed is made, tight as a drum. Outside, a mug is put down on the boardwalk rail, once, firmly, which is how Baylee says good morning." },
-    { when: (s) => !EARLY(s), text: "Out in the corridor Mama Odalys's bell goes once. Nathan is already through the door; you follow, still tying a shoe." },
+    { when: (s) => !EARLY(s), text: "You are still tying a shoe when Mama Odalys's bell goes. Nathan has already left, come back for you, and left again." },
     ...AFTER()
   ]
 });
@@ -159,7 +177,7 @@ scene("wake_5", {
     ] },
     { when: (s) => !EARLY(s), text: "Baylee comes in from the doorway with two mugs, puts one on your trunk and does not say what it is for. It is hot, it is black, and it is just what you needed." },
     Object.assign(LEARN("baylee_x_leaves_coffee"), { when: (s) => !EARLY(s) }),
-    { when: (s) => !EARLY(s), text: "Out in the corridor Mama Odalys's bell goes once. Nathan is already through the door; you follow, mug in hand." },
+    { when: (s) => !EARLY(s), text: "This morning it is Baylee who gets to the door first, without appearing to hurry. Nathan has gone back for his other shoe, twice. Mama's bell finds the three of you on the boardwalk with one mug between you." },
     ...AFTER()
   ]
 });

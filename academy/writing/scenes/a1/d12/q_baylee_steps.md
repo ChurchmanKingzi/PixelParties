@@ -34,9 +34,9 @@ Rein gewaschene Stille nach dem Sturm, Arbeit mit den Händen, ein einziger Satz
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~612 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_baylee_steps` — 71-q-baylee.js:588 · ~107 Wörter
-- `q_baylee_steps_farm` — 71-q-baylee.js:607 · ~505 Wörter
+**Code-Szenen** (2, zusammen ~617 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_baylee_steps` — 71-q-baylee.js:590 · ~107 Wörter
+- `q_baylee_steps_farm` — 71-q-baylee.js:609 · ~510 Wörter
 
 **Auslöser:**
 - aufgerufen von `sleep` in `sleep` (täglich, „Schlafen und Aufwachen“)

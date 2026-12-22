@@ -33,7 +33,7 @@ Sonnig und albern: Freddie ist nass, begeistert und schnell, das Spiel ist ein V
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~289 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `chal_freddie` — 46-isle-challenge.js:352 · ~289 Wörter
+- `chal_freddie` — 46-isle-challenge.js:353 · ~289 Wörter
 
 **Auslöser:**
 - aufgerufen von `isle_freddie` in `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“)

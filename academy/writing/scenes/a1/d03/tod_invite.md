@@ -17,7 +17,7 @@ status: ok
 Fiona verteilt unter dem schwarzen Schirm schwarz geränderte Einladungen auf der Bungalow-Reihe, aber nur an ausgesuchte Leute (sie geht an manchen Veranden vorbei; der Stapel ist dünner als beim Frühstück, wo sie schon sieben am Tisch verteilt hat, siehe `bf_3`) und bringt Rowan seine an die Stufen von Bungalow 7, wo Baylee einen Stuhl repariert. Branden will auch eine (sein Grund: der ganze Tower redet seit gestern Abend davon, Georgie hat gefragt, und er hat am Küchenfenster mitgehört; Fiona: „Word has been out since yesterday evening, which is what comes of consulting three people discreetly“) und wird freundlich, aber fest abgewiesen; Baylee übernimmt ihn für den Abend. Rowan sagt zu oder will „nur zusehen“.
 
 ## Festgelegt
-- Termin: Tag 3 (`vars.tod_day` = 3, gesetzt von `tod_invite_hook`), morgens 07:00–08:25 vor Bungalow 7 (Ereignis `pp_tod_invite` und Figuren Fiona/Branden/Baylee), sonst nachmittags 16:45–18:00 nur über die Figuren (vorher ist Fiona bei `sf_shadow` auf dem Quad). Morgen- und Nachmittagstext unterscheiden sich nur im Eingangsbild („Early morning“ / „Late afternoon“) und in Baylees Schlusszeilen („One hand. Then breakfast. Then lectures.“ nur morgens). Wer beide Fenster verpasst, bekommt die Ersatzszene `tod_invite_found`.
+- Termin: Tag 3 (`vars.tod_day` = 3, gesetzt von `tod_invite_hook`), morgens 07:00–08:25 vor Bungalow 7 (Ereignis `pp_tod_invite` und Figuren Fiona/Branden/Baylee), sonst nachmittags 16:45–18:00 nur über die Figuren (vorher ist Fiona bei `sf_shadow` auf dem Quad). Morgen- und Nachmittagstext unterscheiden sich nur im Eingangsbild („Early morning“ / „Late afternoon“) und in Baylees Schlusszeilen („One hand. Then lectures.“ nur morgens). Wer beide Fenster verpasst, bekommt die Ersatzszene `tod_invite_found`.
 - Einladungstext wörtlich: *Miss F. Blackwood requests the pleasure of your company at the Bonfire Pit, ten o'clock tonight, for Truth or Dare, at which the darkest secrets of everyone on this island will be uncovered.* Darunter: *Candor required. Refusals honored. Adults only. Bring something to sit on. Leave at home anything you could not bear to be asked.*
 - Rowan kennt Fiona hier immer (`met_fiona` setzt das Pflicht-`welcome_supper` an Tag 1); die frühere Vorstellungsfassung (`tod_fiona_new`, „Fiona Blackwood. Bungalow four.“) ist gestrichen (OPEN O-003).
 - Mit `fiona_funeral_home`: Das Briefpapier stammt aus dem Bestattungsgeschäft, die Mutter schickt es „by the ream“.
@@ -36,8 +36,8 @@ Gotisch-förmlich und trocken komisch: Fiona setzt jede Silbe wie eine Kerze, Br
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1119 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tod_invite` — 42-truth-or-dare.js:171 · ~1119 Wörter
+**Code-Szenen** (1, zusammen ~1117 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `tod_invite` — 42-truth-or-dare.js:171 · ~1117 Wörter
 
 **Auslöser:**
 - aufgerufen von `tod_invite_hook` in `tod_invite_hook` (Tag 3, „Einladung zu Truth or Dare (Auslöser)“)
@@ -45,7 +45,7 @@ Gotisch-förmlich und trocken komisch: Fiona setzt jede Silbe wie eine Kerze, Br
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `fiona_funeral_home` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [über ferry_fiona › wenn nicht met_fiona › wenn !(chat_fiona_ferry_1 &…]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen › Option „"That is a very good pin, Fiona. Where di…]
 - `met_branden` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn nicht met_branden]; `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn nicht isle_branden_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl_enc_branden]; +3
-- `met_georgie` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht isle_georgie_done]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; +11
+- `met_georgie` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht isle_georgie_done]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; +12
 
 **Entscheidungen des Spielers:**
 - Auswahl

@@ -210,7 +210,7 @@ scene("q_noor_start", {
         { think: "She's still looking at the photograph." } ])
     ] },
     N("She takes a fresh notebook out of her bag, folds a sheet out of the back of it, and writes across the top in the neatest hand on the island: THE ISLAND FINAL. Then four short paragraphs, from memory, without hesitating once."),
-    NO(`"The cards. Arthor, Thieving Strike, Controlled Attack, the Golden Ankh. I know them; everybody in Rare Hall knows them. A file is not a ruling. Anyone may keep a file."`),
+    NO(`"The cards. Arthor, Thieving Strike, Controlled Attack, the Golden Ankh. Finalists hand in a list, and the lists are printed. Mr. Stahl's had one Attack for Toras in it that night, four times over: the Strike. A file is not a ruling. Anyone may keep a file."`),
     NO(`"You come into town more than I do. If anyone talks about that night, write down who said it and what they said, in their words, not yours. I shall do the rest."`),
     { item: CASE }, RU.add("cards"),
     N("Pockets, Case Notes: a folded sheet with four card texts on it, and a great deal of room underneath.", { when: (s) => !V(s, "q_noor_case_seen") }),
@@ -299,7 +299,7 @@ scene("q_noor_photo", {
     { show: "maeve" },
     ME(`"Could I see the photograph behind the bar? Close up?"`),
     N("Maeve looks at you for a long moment, then at the photograph."),
-    MV(`"People look at it. Twelve years, people look at it. Nobody's asked to see it."`),
+    MV(`"Mind the nail. It's hung there twelve years. I think it's holding the wall up."`),
     N("She lifts it off its nail with both hands and lays it face up on the bar between two beer rings, and wipes the glass with her sleeve first."),
     N("Close to, it is sharper than you expected. The corner table under the lamps. Ansel standing, hand on his chin, eyes shut. Merrick halfway out of his chair. And Vigo, nearest the camera, with his cards fanned toward it the way a tired man holds them: five cards in plain gray sleeves, and one in red."),
     MV(`"Took it myself. Ansel thinking. Nobody else on this island ever stood still long enough to be photographed."`),
@@ -314,13 +314,17 @@ scene("q_noor_photo", {
 // Vigo: nur richtig angegangen
 const VIGO_TALKS = [
   N("Vigo doesn't look at you. For a while he says nothing at all, and then he talks, quietly, to his hands."),
-  VG(`"Hm. The final."`),
+  // Rowan kennt sein Geheimnis schon (vigo_secret, 96-lanes.js, vg_secret): dann trägt er ihm nicht noch einmal nur den Einwand vor
+  VG(`"Hm. The final."`, { when: NOT(KN("vigo_secret")) }),
+  VG(`"Hm. The final. You know how it ends. I told you." He turns one hand over and looks at the palm. "She wants what I saw. So. What I saw."`, { when: KN("vigo_secret") }),
   VG(`"He had two cards. I counted. I always count, start of the turn, before I touch anything. In the forge you count the tongs before you pick one up."`),
   VG(`"And the King triggers on every Spell. Additional Action or not. The card does not say 'unless.' Ansel said the Spell did not count. The Spell counts."`),
-  VG(`"I lost on it. I went home." A long breath through the nose. "That is all I say about it. To you, because you asked about the work first."`),
+  VG(`"I lost on it. I went home." A long breath through the nose. "That is all I say about it. To you, because you asked about the work first."`, { when: NOT(KN("vigo_secret")) }),
+  VG(`"That she can have. Two cards, and the King." A long breath through the nose. "Page forty she finds herself, or she does not find it. You do not help her."`, { when: KN("vigo_secret") }),
   RU.add("vigo"), LEARN("vigo_x_q_count"),
   AFF("vigo", 1, "Asked about the work first"),
-  { think: "Two cards at the start of his turn. He counted before he moved anything." }
+  { think: "Two cards at the start of his turn. He counted before he moved anything." },
+  { when: KN("vigo_secret"), think: "And the rest I keep. Noor gets there on her own, or it isn't a ruling." }
 ];
 scene("q_noor_vigo_no", {
   steps: [
@@ -369,7 +373,7 @@ scene("q_noor_courier", {
   steps: [
     N("The bound volumes of the Caldera Courier run along the west wall, one fat spine a year, each a little paler than the next. Twelve years back the paper was mostly fixtures, and the week of the island final has a quarter column on page four:"),
     N("STAHL'S KING STRIPS SLOANE; JUDGE PRUITT RULES FOR THE MARKET MAN. \"A packed Ash and Ante saw Toras, wielded by local smith V. Stahl, open the deciding turn with a crushing Heavy Hit, before Arthor's famous discard was ruled void by veteran judge A. Pruitt.\""),
-    { think: "Heavy Hit. Not Thieving Strike. Heavy Hit takes no cards." },
+    { think: "Heavy Hit. There wasn't one on the list Noor copied out. And Heavy Hit takes no cards." },
     { think: "But somebody swung first, and the Courier saw it too." },
     RU.add("courier"), LEARN("rowan_x_q_courier"),
     { time: 15 }
@@ -431,7 +435,7 @@ scene("q_noor_table", {
     N("One card in Merrick's hand when the King casts. Nothing owed. The Ankh stays where it is."),
     NO(`"Yes." She says it plainly, as a finding. "One card. Nothing owed."`),
     { label: "after" },
-    N("She closes the notebook over the pencil, which is how you know that what comes next is serious."),
+    N("She closes the notebook over the pencil."),
     NO(`"So Mr. Pruitt's decision was correct, and his reason was not. Arthor answers every Spell he casts; the words 'additional Action' do not change that. And Mr. Stahl had the rule right and the count wrong."`),
     NO(`"Everyone in that photograph was a little right. Only one of them lost anything."`),
     { flag: "q_noor_table_done" }, SET_READY, QUEST.stage(ID, 3), SET("q_noor_sit", (s) => s.day),
@@ -493,6 +497,7 @@ const DELIVER_VIGO = [
   NO((s) => V(s, "q_noor_req") === "merrick" ? `"By Mr. Sloane, and then by Mr. Pruitt."` : `"By Mr. Pruitt."`),
   N("The hammer stops halfway through a blow. For a moment the only sound is the forge breathing."),
   N("Noor holds out the two folded sheets. Vigo wipes his hands on the apron, twice, takes his spectacles out of his top pocket and reads the whole thing, slowly, with his lips moving very slightly at the card names. Then he lays it on the anvil and puts the tongs on top of it, so it won't blow away."),
+  N("He looks up once, over her shoulder, at you. You shake your head: not from me. He nods, very slightly.", { when: AND(KN("vigo_secret"), F("met_vigo")) }),
   VG(`"I know." He says it to the anvil. "I've known for twelve years."`),
   NO(`"Then you have known longer than anyone."`),
   N("Vigo looks at her for a long time, the way he looks at iron to see whether it is ready."),
@@ -521,7 +526,7 @@ scene("q_noor_deliver", {
     N((s) => DOW(s.day) === SUN ? "Ansel is on his bench by the mill door with his cap over his eyes, not asleep." : "Inside the mill the stones are still and the dust hangs in the light from the door. Ansel is oiling a gear."),
     NO(`"Mr. Pruitt. You asked. I have reviewed it."`),
     N("She reads it to him, the whole thing, in the same voice. Ansel listens with his head on one side, as if it were weather."),
-    N("When she is done he doesn't say anything. He goes into the cottage, and comes back with an envelope gone soft and yellow with handling, and sits down with it on his knee."),
+    N("When she is done he doesn't say anything. He goes into the cottage, and comes back with a yellow envelope, its corners worn round, and sits down with it on his knee."),
     AN(`"Twelve years I couldn't open this, because I'd be alone with what it said." He turns it over once. "Now I've a second opinion in my hand. Two can't both be wrong the same way."`),
     N("He opens it with his thumb. The paper inside is typed, a single page. He reads it, and then he reads it again, and then he hands it to Noor."),
     N("THE RULES COMMITTEE · RE: YOUR LETTER OF THE 14TH · The discard was not owed: the opponent held one card when the effect applied. The card is returned. The Committee notes that the King's effect applies to every Spell he casts, including one that counts as an additional Action."),
@@ -578,7 +583,7 @@ scene("q_noor_end", {
     { when: (s) => ROUTE(s) !== "ansel", text: "Ansel takes a soft yellow envelope out of his coat, open now, and lays it on the table in front of Vigo without a word. Vigo reads it with his spectacles on, and nods once, and gives it back." },
     AN(`"Your young judge came up the hill and read hers to me. I opened mine with it in my other hand." He tucks the envelope away. "Right and wrong at once. That's judging."`, { when: (s) => ROUTE(s) !== "ansel" }),
     { show: "merrick" },
-    N("Merrick, who has been quiet for nearly a minute, which is a record, stands up with his mug."),
+    N("Merrick's hands have been lying flat on the table all this time, like two people waiting for a bus. Now he stands up with his mug."),
     MK(`"My friends! The island final! Twelve years ago, at this very table!" The room groans. "Two cards in my hand, the Ankh and a Beer. Toras swings, my friend, and takes the Beer. Then the King, and the big man says 'Discard' —"`),
     N("He stops, and looks across the room at the bench by the window."),
     MK(`"— and I had one card. So I owed nothing. Yes?"`),
@@ -594,8 +599,8 @@ scene("q_noor_end", {
     N("Noor looks at the hook for a long moment. Then she takes her teacup, not the pot, and hangs the cup on it by its handle, exactly level, and the corner table starts a slow clap, mostly to annoy Maeve."),
     { when: (s) => ROUTE(s) === "alone", jump: "alone" },
     { label: "give" },
-    N("Later, when the room has forgotten about it, Noor slides two sheets across the table to you: a fair copy of the ruling, in the neatest hand on the island, and at the bottom, under her signature, a second line."),
-    N((s) => "N. Al-Sayed, Judge. And under it, in the same hand: Witness: " + INIT(s) + ". " + LNAME(s) + "."),
+    N("Later, when the room has forgotten about it, Noor slides two sheets across the table to you: a fair copy of the ruling, in the neatest hand on the island. At the bottom, under her signature, there is one more word, Witness, and a ruled line with nothing on it."),
+    N("She turns her pen round and offers it to you, cap off. You sign. She checks it the way she checks a deck list, and blots it."),
     NO(`"Yours. A ruling with nobody to see it read is only an opinion." She holds out her other hand, palm up. "And my notes, please. A file goes back to the person who opened it."`),
     { item: KEEP }, { item: CASE, n: -1 },
     TELL(ID, "rowan_x_q_witness"), LEARN("rowan_x_q_witness", "noor_x_q_hook"),
@@ -622,8 +627,9 @@ scene("q_noor_after", {
     NO(`"You were not." A finding, not a complaint. "Mr. Stahl and Mr. Pruitt sat at the same end of the table. Mr. Sloane told it right, once, and looked at me to check. Ms. Tolland hung a hook for my teacup. One ruling instead of five nights."`, { when: (s) => !!END_DAY(s) }),
     NO(`"There was no Sunday left for it. The term saw to that." A finding, not a complaint. "Mr. Stahl went up the hill on a weekday, on his own. Ms. Tolland has hung a hook for my teacup, I am told. One ruling instead of five nights."`, { when: (s) => !END_DAY(s) }),
     { when: (s) => !!(s.flags || {}).q_noor_carry, text: "\"Mr. Stahl carried the bearing up to the mill himself the next morning. I am told it turns.\"" },
-    N((s) => "She takes two folded sheets out of her rulebook: a fair copy of the ruling, and at the bottom, under her signature: Witness: " + INIT(s) + ". " + LNAME(s) + "."),
-    NO(`"I wrote your name before I knew you would not be there. I have decided that it still applies. You saw the cards played."`),
+    N("She takes two folded sheets out of her rulebook: a fair copy of the ruling, and at the bottom, under her signature, the word Witness and a ruled line with nothing on it."),
+    NO(`"I ruled that line before I knew you would not be there. I have decided that it still applies. You saw the cards played."`),
+    N("She holds out her pen, cap off, until you've signed."),
     NO(`"And my notes, please. A file goes back to the person who opened it."`, { when: HAS(CASE) }),
     { item: KEEP }, { when: HAS(CASE), item: CASE, n: -1 },
     TELL(ID, "rowan_x_q_witness"), LEARN("rowan_x_q_witness", "noor_x_q_hook"),

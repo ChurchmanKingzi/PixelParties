@@ -30,14 +30,15 @@ Trocken, unerbittlich höflich; Zeynep ist nicht außer Atem, „which is someho
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~109 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pl_fetch2` — 47-placement-afternoon.js:243 · ~109 Wörter
+**Code-Szenen** (1, zusammen ~138 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `pl_fetch2` — 47-placement-afternoon.js:245 · ~138 Wörter
 
 **Auslöser:**
 - Ereignis `pl_fetch2` → `pl_fetch2`, Tag 1
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `pl_r2_called` ← `pl_call2` (Tag 1, „Aufruf zu Runde 2“) [wenn nicht PL_HERE(s) › Option „"Tell them I'm on my way."“]; `pl_call2` (Tag 1, „Aufruf zu Runde 2“) [wenn PL_HERE(s) › Option „"One more minute."“]
+- `pl_zey_put2` ← `pl_call2` (Tag 1, „Aufruf zu Runde 2“) [wenn PL_HERE(s) › Option „"One more minute."“]
 
 **Entscheidungen des Spielers:**
 - keine
@@ -49,7 +50,7 @@ Trocken, unerbittlich höflich; Zeynep ist nicht außer Atem, „which is someho
 - Rowan erfährt hana_dislike_7 („Lateness“) — wenn PL_HERE(s)
 - zeynep, hana bezeugen rowan_x_late_placement („He came late to a placement round, and Ms. Kirishima wrote it down.“) — wenn PL_HERE(s)
 
-**Figuren (Anzahl Redezeilen):** zeynep (2)
+**Figuren (Anzahl Redezeilen):** zeynep (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `pl_r2_late` → `placement_r2` (Tag 1, „Placement Runde 2“), `placement_r3` (Tag 1, „Placement Runde 3“)

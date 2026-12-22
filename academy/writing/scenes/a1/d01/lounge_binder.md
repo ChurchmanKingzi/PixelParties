@@ -32,8 +32,8 @@ Neugierig-heimlich, mit trockenem Humor über die ständig korrigierten Preise; 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~153 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lounge_binder` — 11-11-ferry-lounge.js:170 · ~153 Wörter
+**Code-Szenen** (1, zusammen ~137 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `lounge_binder` — 11-11-ferry-lounge.js:171 · ~137 Wörter
 
 **Auslöser:**
 - Platz `ferry_lounge` → `lounge_binder`
@@ -41,6 +41,7 @@ Neugierig-heimlich, mit trockenem Humor über die ständig korrigierten Preise; 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
+- `saw_beasts` ← `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“) [wenn !(table_resolved) › wenn !(saw_counter)]
 
 **Entscheidungen des Spielers:**
 - keine

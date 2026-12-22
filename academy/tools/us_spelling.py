@@ -1,6 +1,7 @@
 # Britische → amerikanische Schreibweise in allen Spieltexten (Wunsch des Autors: durchgehend amerikanisch,
 # außer bei Figuren mit ausdrücklich britischem Akzent: BRIT = Figuren, deren Rede britisch bleibt (Maisie: „broad and northern“,
-# „Me dad“, „Me mum“; Tobias: Saltgate, Spielgestalter 8.12.2026, Mundart siehe writing/characters/tobias/profile.md).
+# „Me dad“, „Me mum“; Tobias: Saltgate, Spielgestalter 8.12.2026, Mundart siehe writing/characters/tobias/profile.md;
+# Wilf: breites Yorkshire, Spielgestalter 22.12.2026: Britisch genau dann, wenn eine Figur den Dialekt konsistent spricht).
 # Erzähltext über sie wird trotzdem umgestellt: In ihren Zeilen bleibt nur die Rede in Anführungszeichen britisch.
 # Als Zeile einer BRIT-Figur gilt: { say: "<id>", … }, SAY("<id>", …) / SAY("<id>")(…), T("<id>", …), ["<id>", …] (Tupel),
 # und Objekte mit Schlüssel <id> ("<id>": { … }, lines["<id>"] = { … }; Ladder- und Geschenkzeilen).
@@ -12,7 +13,7 @@ import re, sys, json, glob, os
 
 DRY = '--dry' in sys.argv
 os.chdir(os.path.dirname(os.path.abspath(__file__)) + '/..')
-BRIT = {'maisie', 'tobias'}
+BRIT = {'maisie', 'tobias', 'wilf'}
 
 def build_map():
     m = {}

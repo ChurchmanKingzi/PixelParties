@@ -34,11 +34,11 @@ Still, trocken, beinahe zärtlich ohne ein weiches Wort. Die nasse Hand ist das 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~1242 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_gideon_end` — 71-q-gideon.js:496 · ~525 Wörter
-- `q_gideon_after` — 71-q-gideon.js:497 · ~357 Wörter
-- `q_gideon_phone` — 71-q-gideon.js:505 · ~137 Wörter
-- `q_gideon_sunday` — 71-q-gideon.js:577 · ~223 Wörter
+**Code-Szenen** (4, zusammen ~1249 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_gideon_end` — 71-q-gideon.js:499 · ~525 Wörter
+- `q_gideon_after` — 71-q-gideon.js:500 · ~364 Wörter
+- `q_gideon_phone` — 71-q-gideon.js:508 · ~137 Wörter
+- `q_gideon_sunday` — 71-q-gideon.js:580 · ~223 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_gideon_end` → `q_gideon_end` 19:20–22:45
@@ -52,6 +52,7 @@ Still, trocken, beinahe zärtlich ohne ein weiches Wort. Die nasse Hand ist das 
 - aufgerufen von `talkw_gideon_club_fair` in Freetime gideon
 - aufgerufen von `talkw_gideon_bonfire` in Freetime gideon
 - aufgerufen von `talkw_gideon_town` in Freetime gideon
+- aufgerufen von `talkw_gideon_town@card_shop` in Freetime gideon
 - aufgerufen von `talkw_gideon_beach` in Freetime gideon
 - aufgerufen von `talkw_gideon_week2` in Freetime gideon
 - aufgerufen von `talkw_gideon_tod` in Freetime gideon

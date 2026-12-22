@@ -29,7 +29,7 @@ Erster großer Nerven-Test.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~979 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_f8_a` — 55h-freshman-cup.js:833 · ~979 Wörter
+- `cup_f8_a` — 55h-freshman-cup.js:834 · ~979 Wörter
 
 **Auslöser:**
 - Ereignis `cup_f8_a_in` → `cup_f8_a`, Tag 20 13:40–15:00

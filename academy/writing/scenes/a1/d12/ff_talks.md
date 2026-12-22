@@ -36,14 +36,14 @@ Episodisch, je Figur ein kurzes, eigenes Klangbild; warm und lustig, mit kleinen
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (7, zusammen ~1390 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_t_freya` — 55-first-friday.js:331 · ~272 Wörter
-- `ff_t_trixie` — 55-first-friday.js:379 · ~131 Wörter
-- `ff_t_hedda` — 55-first-friday.js:408 · ~149 Wörter
-- `ff_t_sunny` — 55-first-friday.js:440 · ~155 Wörter
-- `ff_t_saoirse` — 55-first-friday.js:471 · ~296 Wörter
-- `ff_t_cas` — 55-first-friday.js:517 · ~207 Wörter
-- `ff_t_sammy` — 55-first-friday.js:554 · ~180 Wörter
+**Code-Szenen** (7, zusammen ~1396 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ff_t_freya` — 55-first-friday.js:341 · ~268 Wörter
+- `ff_t_trixie` — 55-first-friday.js:389 · ~131 Wörter
+- `ff_t_hedda` — 55-first-friday.js:418 · ~159 Wörter
+- `ff_t_sunny` — 55-first-friday.js:450 · ~155 Wörter
+- `ff_t_saoirse` — 55-first-friday.js:481 · ~296 Wörter
+- `ff_t_cas` — 55-first-friday.js:527 · ~207 Wörter
+- `ff_t_sammy` — 55-first-friday.js:564 · ~180 Wörter
 
 **Auslöser:**
 - Platz `beach_cove` (freya) → `ff_t_freya`
@@ -58,6 +58,7 @@ Episodisch, je Figur ein kurzes, eigenes Klangbild; warm und lustig, mit kleinen
 - `ff_arrived` ← (Motor/Hülle oder nie gesetzt)
 - `ff_lectured` ← `ff_lecture` (Tag 12, „Freya eine Predigt halten“)
 - weiß `freya_7` („She has one rule she has never broken, and will tell you what it is i…“) ← Freetime freya [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn ni…]
+- `ff_cup` ← `ff_cup` (Tag 12, „Der Blechbecher“)
 - `sf_lesson_glad` ← `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
 
 **Entscheidungen des Spielers:**
@@ -112,7 +113,7 @@ Episodisch, je Figur ein kurzes, eigenes Klangbild; warm und lustig, mit kleinen
 - +ff_t_sammy — wenn nicht !!ff_t_sammy (`ff_t_sammy`)
 - Rowan erfährt sammy_x_practice_glad („Fiona sent him to Freya's beach party to practice looking glad.“) — wenn nicht !!ff_t_sammy (`ff_t_sammy`)
 
-**Figuren (Anzahl Redezeilen):** saoirse (8), freya (7), hedda (7), sunny (7), cas (6), trixie (5), sammy (5)
+**Figuren (Anzahl Redezeilen):** hedda (10), saoirse (8), freya (7), sunny (7), cas (6), trixie (5), sammy (5)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `freya_x_the_rule` („Her one rule, never broken: never the first time when she is drunk, a…“) → `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), `ff_dawn` (Tag 13, „Freya im Morgenwasser“)

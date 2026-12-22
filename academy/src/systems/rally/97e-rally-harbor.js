@@ -74,7 +74,7 @@ const raceDuel = () => RL.DUEL({ duel: "rl_race", opponent: "abel", deckId: "rl_
     { say: "abel", text: "\"In before the bell! That's a race, that is. One a year, and this year somebody won it properly.\"" },
     { say: "abel", text: "\"Here.\" He fishes in his coat and presses something cool and round into your palm. \"Blue, like the bay. Don't lose it in the bay.\"" },
     RL.MARBLE("race"),
-    { say: "ashton", text: "\"Quick work, Vance. I'd have been quicker, of course, but nobody likes a show-off.\"" },
+    { say: "ashton", text: "\"He's right about not playing it safe, you know. Every turn you spend hiding from those boats, he launches another. One simply has to—\" Ashton notices he is explaining. \"Quick work, Vance.\"" },
     { say: "victoria", text: "\"I counted your turns as well. Captain Stroud is correct.\"" },
     { say: "abel", text: "\"And a card from the race purse, because the purse is mine and I say so.\"" },
     ...RL.PICK({ prompt: "Captain Stroud fans three cards out like a winning hand of cribbage." }),
@@ -88,9 +88,10 @@ const raceDuel = () => RL.DUEL({ duel: "rl_race", opponent: "abel", deckId: "rl_
     { when: (s) => last(s, "race").reason === "goal_missed", say: "abel", text: "\"Bell's gone! Still racing out there, but the race is over. That's the trouble with races.\"" },
     { when: (s) => !last(s, "race").won && !last(s, "race").err && last(s, "race").reason !== "goal_missed", text: "The last of your Heroes goes down. A Whale Race Boat noses past the finish, very pleased with itself." },
     { when: (s) => !last(s, "race").won && !last(s, "race").err && last(s, "race").reason !== "goal_missed", say: "abel", text: "\"Sunk! Don't look like that. Joke number three is about sinking, and nobody laughs at that one either.\"" },
-    { when: (s) => (sst(s, "race").tries || 0) === 1, say: "victoria", text: "\"You were still faster than I would have been. I am not certain that helps.\"" },
+    { when: (s) => (sst(s, "race").tries || 0) === 1, say: "victoria", text: "\"Captain Stroud holds the watch in his left hand and his jokes in the right. I do not think he is cheating. I am not certain that helps.\"" },
     { when: (s) => (sst(s, "race").tries || 0) >= 2, say: "victoria", text: "\"His boats do the same thing every time. They go in a line. You might go faster in a line.\"" },
-    { say: "abel", text: "\"Stopwatch resets for free. Any time you like. The sea's not going anywhere, and neither am I.\"" }],
+    { when: (s) => !!last(s, "race").err, say: "abel", text: "\"That one never left the jetty, so it never happened. Row again when you're ready.\"" },
+    { when: (s) => !last(s, "race").err, say: "abel", text: "\"The clerk'll put a quarter of an hour on your sheet for that. My stopwatch resets for free. Row again when you're ready.\"" }],
 });
 
 scene("rl_race", { background: "harbor", steps: [
@@ -147,10 +148,10 @@ const holdDuel = () => RL.DUEL({ duel: "rl_hold", opponent: "dunstan", opponentN
     { when: (s) => last(s, "hold").won, text: "Dunstan stares at the board for a long moment. Then he knocks on the table, twice, and listens." },
     { when: (s) => last(s, "hold").won, say: "dunstan", text: "\"You were meant to float. Not to sink me.\" Something that might be a smile. \"She says that'll do.\"" },
     { when: (s) => !last(s, "hold").won, text: "Dunstan sets his cards face down, very gently, like planks on a trestle. Somehow you are still standing." },
-    { when: (s) => !last(s, "hold").won, say: "dunstan", text: "\"" + Cap(turnWord(HOLD_N)) + " turns, and still afloat.\" He knocks on the table, twice. \"Hear that? Rings like a bell. Dry in the heart.\"" },
+    { when: (s) => !last(s, "hold").won, say: "dunstan", text: "\"" + Cap(turnWord(HOLD_N)) + " turns, and still afloat.\" He looks you over the way he looks over a plank. \"Dry in the heart, then.\"" },
     { say: "dunstan", text: "\"Here.\" He takes a marble out of his apron pocket, black glass with a slow purple swirl in it, and turns it once in the light before he hands it over. \"Ballast. Every boat needs some.\"" },
     RL.MARBLE("hold"),
-    { say: "victoria", text: "\"That was the deck that sank three teams before us. I heard them say so on the road.\"" },
+    { say: "victoria", text: "\"I counted your Heroes after every one of his turns. I was prepared for none. It was never none.\"" },
     { say: "ashton", text: "\"Survived, Vance. Not won, survived. I shan't tell anyone the difference.\"" },
     { say: "dunstan", text: "\"Rally box. Take one. Good wood.\"" },
     ...RL.PICK({ prompt: "Dunstan lays three cards on the trestle, squared up like planks." }),
@@ -158,10 +159,11 @@ const holdDuel = () => RL.DUEL({ duel: "rl_hold", opponent: "dunstan", opponentN
     { say: "dunstan", text: "\"Go on. She's got twelve years of waiting in her. She can wait for you as well.\"" }],
   onLose: [LAST("hold"), { when: (s) => !last(s, "hold").err, ...RL.MISS("hold") },
     { when: (s) => !last(s, "hold").err, text: (s) => "Your last Hero goes under on your " + ord(Math.max(1, last(s, "hold").turns || 1)) + " turn. Dunstan does not gloat. He sweeps the cards together and taps them square on the trestle." },
-    { say: "dunstan", text: (s) => (last(s, "hold").turns || 0) >= HOLD_N - 1 ? "\"Close. Wet in the heart still. Come back when you're dry.\"" : "\"Sank like a sandwich pretending to be a tree.\" He doesn't explain that. \"Again, when you're ready.\"" },
+    { when: (s) => !last(s, "hold").err, say: "dunstan", text: (s) => (last(s, "hold").turns || 0) >= HOLD_N - 1 ? "\"Close. Wet in the heart still. Come back when you're dry.\"" : "\"Sank like a sandwich pretending to be a tree.\" He doesn't explain that. \"Again, when you're ready.\"" },
     { when: (s) => (sst(s, "hold").tries || 0) === 1, say: "ashton", text: "\"Defending was never your strength, Vance. Or was it? I wasn't watching closely. I was watching me in the window.\"" },
     { when: (s) => (sst(s, "hold").tries || 0) >= 2, say: "victoria", text: "\"He does two things for every one of yours. You do not have to keep up. You only have to still be there.\"" },
-    { say: "dunstan", text: "\"No charge. The sea doesn't keep a tab.\"" }],
+    { when: (s) => !!last(s, "hold").err, say: "dunstan", text: "\"That one never left the slip. No charge.\"" },
+    { when: (s) => !last(s, "hold").err, say: "dunstan", text: "\"The sea doesn't keep a tab. The clerk does. Quarter of an hour, on your sheet.\"" }],
 });
 
 scene("rl_hold", { steps: [
@@ -175,7 +177,7 @@ scene("rl_hold", { steps: [
   { when: (s) => !FL(s).met_dunstan, ...MET("dunstan", "Dunstan Keel") },
   { when: (s) => !FL(s).met_dunstan, ...LEARN("dunstan_1", "dunstan_habit") },
   { when: (s) => !!FL(s).met_dunstan, say: "dunstan", text: "\"Rally.\" He knocks on the card table twice and listens. \"Thought so.\"" },
-  { say: "dunstan", text: "\"Launch day, this is. For the rally, anyway. She's not going anywhere.\" A nod at the hull. \"A hull's not a boat till she's taken a sea. So I'm the sea.\"" },
+  { say: "dunstan", text: "\"Launch day, this is. For the rally, anyway. She knows it's pretend.\" A nod at the hull. \"A hull's not a boat till she's taken a sea. So I'm the sea.\"" },
   { label: "rules" },
   { say: "dunstan", text: "\"You'll play my own deck. The one I play of an evening. But today I'm the sea, and the sea doesn't play fair.\"" },
   { say: "dunstan", text: "\"The sea goes first. And every time it comes at you, it comes twice: two Actions, every Action Phase. You get your one.\"" },
@@ -191,7 +193,7 @@ scene("rl_hold", { steps: [
   { label: "ask" },
   { prompt: "The tin box sits open on the trestle.", choice: [
     { text: "\"Launch her.\"", steps: [
-      { say: "dunstan", text: "\"Right.\" He knocks once on the hull as he passes, for luck or for listening. \"Bail.\"" },
+      { say: "dunstan", text: "\"Right.\" He lays a hand flat on the hull as he passes. \"Bail.\"" },
       { when: (s) => !FIRST_DRINK(), text: "He sets two brass washers beside his deck, one for each Action, and deals himself in first. The sea's turn." },
       // Getränk „First Round“ (drinks.js): Rowan beginnt trotzdem (server.js academyFirstPlayer); die zwei Actions der See bleiben
       { when: () => FIRST_DRINK(), text: "He sets two brass washers beside his deck, reaches to deal himself in first, and stops. He sniffs. \"Sunrise soda. Hamish's flag drink.\" He pushes the deck across to you. \"Fair's fair. You go first. The washers stay.\"" },
@@ -201,7 +203,7 @@ scene("rl_hold", { steps: [
       { say: "dunstan", text: "\"She's waited twelve years. She'll wait for you.\"" }] }] },
   { end: true },
   { label: "done" },
-  { say: "dunstan", text: "\"Still floating?\" He knocks on the card table, twice. \"Good. Go and float somewhere else.\"" },
+  { say: "dunstan", text: "\"Still floating?\" He doesn't look up from the plane. \"Good. Go and float somewhere else.\"" },
   { end: true },
   { label: "full" },
   { say: "dunstan", text: "\"Your sheet's full. Off you go, then. Good wood takes time; rallies don't.\"" },

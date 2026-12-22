@@ -296,10 +296,12 @@ W.events.push({ id: "job_umb_card", scene: "job_umb_card", from: "07:00", to: "2
 
 // ═══════════════ DIE ZEHN CAMPUS-JOBS DER BIBEL (curriculum.JOBS; Lohn und Schichten von dort) ═══════════════
 // Schichtzeiten: Morning 06:30–10:00, Midday 11:30–14:00, Afternoon 14:00–18:00, Evening 18:00–22:00, Night 22:00–23:30.
-// Jede Schicht kostet zwei bis drei Stunden. Abwechslung über VARS (je Erledigung die nächste Fassung).
-const VARS = (id, list) => {
-  const out = [];
-  list.forEach((steps, i) => { out.push({ when: (s) => J.n(s, id) % list.length === i, jump: "v" + i }); });
+// Jede Schicht kostet zwei bis drei Stunden. Abwechslung über VARS: die Fassungen aus `first` (Vorfälle, Wahlen) kommen je EINMAL der
+// Reihe nach, danach laufen die kurzen, ereignislosen aus `later` im Kreis (ohne `later`: `first` im Kreis).
+const VARS = (id, first, later) => {
+  const out = [], n = first.length, m = (later || []).length, list = first.concat(later || []);
+  const at = (k) => k < n || !m ? k % n : n + (k - n) % m;
+  list.forEach((steps, i) => { out.push({ when: (s) => at(J.n(s, id)) === i, jump: "v" + i }); });
   list.forEach((steps, i) => { out.push({ label: "v" + i }, ...steps, { jump: "vend" }); });
   out.push({ label: "vend" });
   return out;
@@ -339,6 +341,13 @@ scene("job_kitchen", { steps: [
        { text: "\"Do you still play?\"", steps: [ME("\"Do you still play?\""), SAY("odalys", "\"I play every day. This is the long game, mijo.\" She taps the pot. \"Everybody comes back to the table.\""), AFF1("odalys", "asked about her game")] },
        { text: "Laugh, and keep stirring.", steps: [N("You laugh. She laughs louder, and the pot does not catch.")] }
      ] }]
+  ], [
+    [N("Potatoes this time. You peel, she sings, and somewhere in the third bolero you notice that you are peeling in time."),
+     SAY("odalys", "\"Thinner, mijo. I want the potato. You are giving me the peel and keeping the potato.\"")],
+    [N("You set out plates, clear plates, wash plates. The line is very loud, and then, all at once, it is sitting down and chewing."),
+     SAY("odalys", "\"Listen.\" She holds up the spoon. \"That. That is the sound I cook for.\"")],
+    [N("She leaves you alone with the sofrito, turns her back, and does not look around once. You can tell from her shoulders that she is listening to the pan."),
+     SAY("odalys", "\"Now the peppers.\" You already have them in your hand. She sings the next line a little louder.")]
   ]),
   { time: 150 },
   N("By the end of it your hands smell of garlic and your apron has a history. Mama fills a plate for you and stands over you until it is empty."),
@@ -360,18 +369,25 @@ scene("job_card_shop", { steps: [
   ...VARS("card_shop", [
     [SAY("dex", "\"Set, then color, then alphabetical. Anything with a gold border goes in the tray by my elbow. Don't price. Don't think. Sort.\""),
      N("Commons go by in thousands. After the first box your fingers know the sets before your eyes do; after the third you could sort them in your sleep, and some of the time you nearly are."),
-     N("Near the bottom of box four there is a card with a gold border, tucked behind a Common as if somebody had hidden it there on purpose."),
+     N("Box four is wrong. Somebody has already sorted it, beautifully, every card in line, into the wrong set. From the outside nobody would ever know. Putting it right would take an hour."),
      { choice: [
-       { text: "Put it in the tray by his elbow.", steps: [N("You put it in the tray. Dex looks at it, then at you, for a long moment."), SAY("dex", "\"Depends who's asking. But if anybody was asking, I'd say you'll do.\""), AFF1("dex", "put the gold card in the tray")] },
-       { text: "Show it to him and ask what it's worth.", steps: [ME("\"What's this one worth?\""), SAY("dex", "\"More than you're getting paid today.\" He drops it in the tray. \"Ask me again when you've sorted ten thousand.\"")] }
+       { text: "Tip it out and start box four again.", steps: [N("You tip it out and start again. It takes the hour. Dex walks past twice and says nothing both times."), SAY("dex", "\"Depends who's asking. But if anybody was asking, I'd say you'll do.\""), AFF1("dex", "re-sorted a box nobody would have checked")] },
+       { text: "Show him, and ask if it matters.", steps: [ME("\"This whole box is in the wrong set. Does it matter?\""), SAY("dex", "\"To the box? No.\" He turns one card over. \"To Mika, who sorted it? Also no. To me.\" He writes AGAIN on the lid and hands you the marker. \"So you've got the first word of the job right.\"")] }
      ] }],
-    [SAY("dex", "\"Counter today. Mika's at the ferry. Somebody wants to sell you a binder, you call me. Somebody wants to sell you a story, you call me twice.\""),
+    [SAY("dex", "\"Counter today. Mika's in the stockroom, asleep on the good box. Let her. Somebody wants to sell you a binder, you call me. Somebody wants to sell you a story, you call me twice.\""),
      N("The shop runs itself mostly: kids buying single boosters with exact change, a Second-Year asking for sleeves in a color the shop has never stocked, a man in good shoes who looks at every display case and buys nothing."),
      N("Near closing a boy slides a whole binder across the counter and asks how much you'll give him for it, quickly, before he changes his mind."),
      { choice: [
        { text: "Call Dex, twice.", steps: [N("Dex comes out of the back, looks at the boy, looks at the binder, and talks him out of selling it in under a minute."), SAY("dex", "\"Kid's mother will thank me. Kid won't.\" He sounds pleased with you. \"Good call.\""), AFF1("dex", "called him over the binder")] },
        { text: "Tell the boy to sleep on it.", steps: [ME("\"Sleep on it. If you still want to sell it tomorrow, it'll still be here.\""), N("The boy goes, hugging the binder. From the back room, a low grunt that might be approval.")] }
      ] }]
+  ], [
+    [N("Box after box. Neither of you says the names of the sets out loud anymore. He holds up a finger, you slide him the stack."),
+     SAY("dex", "\"Slip says ten thousand.\" He looks at the wall of boxes, which is no smaller. \"I stopped counting. Don't tell the boxes.\"")],
+    [N("Counter. Four boosters, one pack of sleeves, and a long talk with a First-Year about which of two identical playmats is the lucky one."),
+     SAY("dex", "\"The one he paid for,\" says Dex, when the door has closed.")],
+    [N("The price gun jams. You unjam it. It jams. Somewhere in the second box the two of you come to an understanding, you and the price gun."),
+     SAY("dex", "\"That thing's older than you are. Say please.\"")]
   ]),
   { time: 180 },
   ...J.PAYLINE("card_shop", "dex", "\"Twenty-five.\" He counts it once. \"And something from the gold tray. Don't tell Mika I let you pick.\"", "\"Twenty-five.\" He counts it once. \"Same time next week, if the boxes haven't eaten you.\""),
@@ -391,7 +407,11 @@ scene("job_grounds", { steps: [
   MET("silas", "Mr. Grieve"),
   { when: (s) => J.n(s, "grounds") === 0, jump: "first" },
   { when: (s) => DOW(s) === 6, jump: "clock" },
-  { jump: "work" },
+  { when: NF("job_silas_labels"), jump: "work" },
+  // danach drei ereignislose Fassungen im Wechsel
+  { when: (s) => J.n(s, "grounds") % 3 === 0, jump: "leaves" },
+  { when: (s) => J.n(s, "grounds") % 3 === 1, jump: "pots" },
+  { jump: "fence" },
   { label: "first" },
   SAY("silas", "\"Seedlings want potting. Paths want raking. Neither wants talking to.\""),
   { choice: [
@@ -400,14 +420,33 @@ scene("job_grounds", { steps: [
   ] },
   { jump: "end" },
   { label: "clock" },
+  { when: F("job_clock_wound"), jump: "clock2" },
+  { flag: "job_clock_wound" },
   SAY("silas", "\"Sunday. Clock wants winding.\""),
   N("He takes you up the Clock Tower with a crank the length of your arm. Inside, the works tick like a slow heart; the crank turns seventy-two times, and he counts every one under his breath."),
   N("On the beam above the escapement somebody, long ago, has pinned a playing card with a nail through it: an old Common, faded to the color of tea."),
   SAY("silas", "\"Founder's. For luck. Don't touch it.\" A beat. \"Not my business who put it there.\""),
   { jump: "end" },
+  { label: "clock2" },
+  SAY("silas", "\"Sunday.\" He already has the crank over his shoulder."),
+  N("Seventy-two turns. He leaves the counting to you now, and only moves his lips. The old card on its nail hangs over the pair of you and gives nothing away."),
+  { jump: "end" },
+  { label: "leaves" },
+  N("The east path wants raking. You rake, he follows with the barrow, and neither of you says a thing until it's done."),
+  SAY("silas", "\"That'll do her till the wind turns.\""),
+  { jump: "end" },
+  { label: "pots" },
+  N("Clay pots to scrub, stacks of them. One has a thumbprint baked into the rim, a small one. He takes it out of your hands and stands it back on the shelf by itself."),
+  SAY("silas", "\"I'll not use that one.\""),
+  { jump: "end" },
+  { label: "fence" },
+  N("You carry the oil can along the fence line. At the post you mended he stops, puts his weight against it, and walks on."),
+  SAY("silas", "\"Hm.\" It's as near as he comes to a reference."),
+  { jump: "end" },
   { label: "work" },
+  { flag: "job_silas_labels" },
   N("The seed trays are labeled with old Commons cut in half and pushed into the soil, the names facing out, so that the parsley grows under Paraseed and the beans under Jungle Wall. Somebody thought this was very funny once."),
-  SAY("silas", "\"Students.\" He says it the way other people say weather. \"Labels last longer than they do.\""),
+  SAY("silas", "\"Students.\" He tests one with his thumb. It doesn't budge. \"Labels last longer than they do.\""),
   N("You carry the oil can along the fence line behind him while he checks every post by hand. He finds a loose one and gives it to you to mend."),
   { label: "end" },
   { time: 150 },
@@ -423,19 +462,30 @@ J.add({ id: "bar", color: "green", title: "GLASS-WASHING · THE MULLIGAN", by: "
   cards: ["Beer", "Barkeeper", "Waitress", "Juice", "Coffee", "Steam Dwarf Brewer"],
   site: [{ map: "harbour__1", tx: 8, ty: 5, lid: "bar", label: "Behind the bar (glass-washing shift)", when: AND((s) => DOW(s) !== 1, IN("18:00", "22:00")) }],
   scene: "job_bar", status: () => "Evenings behind the bar at The Mulligan, not Tuesdays." });
+// War Rowan am letzten Freitag beim Friday Night Draft (fnd.js, Flag fnd_played_<Tag>)?
+const LASTDRAFT = (s) => { const d = s.day - (((s.day - 5) % 7 + 7) % 7 || 7); return !!(s.flags || {})["fnd_played_" + d]; };
 scene("job_bar", { steps: [
   N("Josie lifts the flap in the bar for you without looking up from the glass she's polishing, which is how she says hello."),
-  SAY("josie", "\"Sink's there. Glasses come to you; you don't go to them. And you don't hear anything.\""),
+  ...J.PAYLINE("bar", "josie", "\"Sink's there. Glasses come to you; you don't go to them. And you don't hear anything.\"",
+    "\"Sink.\" She tips her head at it. \"It's been asking for you.\""),   // Einweisung nur bei der ersten Schicht
   ...VARS("bar", [
     [N("Fishermen, off-duty staff, strangers in good shoes. They talk across you as if you were the sink."),
      N("Two men at the end of the bar are settling a bet on last Friday's draft, loudly, over a card one of them swears was played out of turn."),
      { choice: [
        { text: "Keep washing.", steps: [N("You keep washing. Josie slides a clean glass back to you, which is either a test or a compliment."), AFF1("josie", "heard nothing")] },
-       { text: "Tell them what you saw at the draft.", steps: [ME("\"It was played in turn. I was two tables over.\""), N("Both men look at you, then at Josie."), SAY("josie", "\"The sink was talking.\" Flat. \"The sink doesn't talk.\""), N("The argument resumes without you. Josie doesn't mention it again, and doesn't need to.")] }
+       { text: "Tell them what the card says.", when: (s) => !LASTDRAFT(s), steps: [ME("\"It's a Reaction. You can play it on anybody's turn. It says so on the card.\""), N("Both men look at you, then at Josie."), SAY("josie", "\"The sink can read.\" Flat. \"The sink doesn't read out loud.\""), N("The argument resumes without you. Josie doesn't mention it again, and doesn't need to.")] },
+       { text: "Tell them what you saw at the draft.", when: (s) => LASTDRAFT(s), steps: [ME("\"It was played in turn. I was two tables over.\""), N("Both men look at you, then at Josie."), SAY("josie", "\"The sink was talking.\" Flat. \"The sink doesn't talk.\""), N("The argument resumes without you. Josie doesn't mention it again, and doesn't need to.")] }
      ] }],
     [SAY("josie", "\"Barrel. Cellar. The red one, not the blue one. Do not ask me what's in the blue one.\""),
      N("In the cellar the red barrel is on top of the blue one, of course. By the time you have both of them the right way round, the house drinks on the board upstairs have started to make sense: The Mulligan, Top Deck, Last Call. Somebody here names drinks like a card player."),
      SAY("josie", "\"Took you long enough.\" She's almost smiling. \"Most people come up with the blue one.\"")]
+  ], [
+    [N("Glasses come, glasses go. The card game at the corner table is in its fifth round, and nobody at it seems to remember what they were playing for."),
+     SAY("josie", "\"Pride,\" says Josie, to no one in particular. \"It's always pride by the fifth. Wash.\"")],
+    [N("The red barrel again. You know how it wants to be held by now: shoulder under, half a turn, mind the third step."),
+     SAY("josie", "\"Quicker.\" She taps it without looking. \"And still not a word about the blue one. Good.\"")],
+    [N("A quiet one. Josie polishes the bar from the one end, you wipe it down from the other, and you meet in the middle without having said a word."),
+     SAY("josie", "\"Best conversation I've had all week.\"")]
   ]),
   { time: 180 },
   ...J.PAYLINE("bar", "josie", "\"Twenty-two.\" A pause, and a card turned face down on the bar. \"Somebody paid their tab with this. They won't be back for it.\"", "\"Twenty-two.\" She slides it across without looking up. \"You heard nothing. Good.\""),
@@ -451,7 +501,8 @@ J.add({ id: "spa", color: "yellow", title: "TOWEL ATTENDANT · CAMPUS SPA", by: 
   scene: "job_spa", status: () => "Afternoons or evenings at the Campus Spa." });
 scene("job_spa", { steps: [
   N("[[selene|The woman at the spa door]] looks you up and down, slowly, the way she looks at everything."),
-  SAY("selene", "\"Mm. Towels in pyramids. Exact pyramids. People should feel that someone cared, and not see who.\""),
+  ...J.PAYLINE("spa", "selene", "\"Mm. Towels in pyramids. Exact pyramids. People should feel that someone cared, and not see who.\"",
+    "\"Mm. There you are. The pyramids have been leaning.\""),   // Einweisung nur bei der ersten Schicht
   ...VARS("spa", [
     [N("You fold towels into pyramids until your pyramids are exact, scrub the cedar tubs, and top up the buckets. People come and go and forget you are there."),
      N("Two upperclassmen in the hot pool are rebuilding a deck out loud, card by card, and arguing about one slot."),
@@ -462,6 +513,13 @@ scene("job_spa", { steps: [
      ] }],
     [N("A slow evening. The steam makes everything quiet. [[selene|She]] shows you how to fold a towel into a swan, then into a rabbit, then back into a towel, without a single crease left behind."),
      SAY("selene", "\"Everybody shuffles. The good ones shuffle so you can't tell where they were.\" She smooths the rabbit flat. \"Like this.\"")]
+  ], [
+    [N("Towels, tubs, cedar buckets. You find that you have stopped measuring the pyramids. Your hands know the angle."),
+     SAY("selene", "\"Mm. Now you are folding. Before, you were building.\"")],
+    [N("Somebody has left a wet towel on the bench, twisted into what may once have been a swan. [[selene|The woman at the spa door]] considers it for some time."),
+     SAY("selene", "\"It drowned,\" she says at last, very softly, and hands it to you for the basket.")],
+    [N("The steam is so thick that the guests are only voices. One of them has been explaining the same combo for twenty minutes, to somebody who left after ten."),
+     SAY("selene", "\"Let him, cariño.\" Low, beside your ear. \"Every time he tells it, it gets a little more true.\"")]
   ]),
   { time: 150 },
   ...J.PAYLINE("spa", "selene", "\"Sixteen. And a little something for your deck, because you didn't talk to the guests.\"", "\"Sixteen. The towels thank you, cariño. They are the only ones who will.\""),
@@ -495,6 +553,13 @@ scene("job_lifeguard", { steps: [
      ] }],
     [N("A quiet shift. The pool throws wobbling light up onto the roof. [[sunny|The lifeguard]] talks about everything as if it were sport, including your deck, which she rates by the length of the pool."),
      SAY("sunny", "\"It's a sprinter. Fast off the blocks. You need one card that's a distance swimmer, for when the race goes long.\"")]
+  ], [
+    [N("The shallow end is full of people who can't agree whose turn it is on the float. You keep the whistle between your teeth the whole time and don't need it once."),
+     SAY("sunny", "\"See that? That's PRESENCE. You can't train presence! I mean, you can. It's mostly shoulders.\"")],
+    [N("You skim leaves off the water, hang up the rings, and count heads whenever [[sunny|the lifeguard]] yells \"COUNT!\", which she does at random, to keep you sharp."),
+     SAY("sunny", "\"Correct! Or you made that up with total confidence, which is also a skill!\"")],
+    [N("One single swimmer, doing lengths, for the entire shift. [[sunny|The lifeguard]] does the commentary under her breath."),
+     SAY("sunny", "\"And he TURNS. Unbelievable. He was at that end, folks, and now he is going to be at this end.\"")]
   ]),
   { time: 150 },
   ...J.PAYLINE("lifeguard", "sunny", "\"Eighteen, and one from my spares box. It's waterproof! It isn't. Don't test that.\"", "\"Eighteen! Nobody drowned! That's a perfect shift, that's literally the whole job!\""),
@@ -510,7 +575,8 @@ J.add({ id: "stream_crew", color: "yellow", title: "CREW SHIFT · THE TOP DECK",
   scene: "job_stream_crew", status: () => "Broadcast nights: Tuesday or Friday, 6:30 PM." });
 scene("job_stream_crew", { steps: [
   N("The ON AIR lamp is still dark. [[bex|A girl in a headset]] is everywhere at once, a headset round her neck and a marker behind each ear."),
-  SAY("bex", "\"FRESH CREW. Can you coil a cable? Over-under, not round your elbow, I will cry. Camera two is yours, it pulls left, love it anyway.\""),
+  ...J.PAYLINE("stream_crew", "bex", "\"FRESH CREW. Can you coil a cable? Over-under, not round your elbow, I will cry. Camera two is yours, it pulls left, love it anyway.\"",
+    "\"MY CREW. You know where the cables are. Camera two's in a mood, be nice to it.\""),   // Einweisung nur bei der ersten Schicht
   ...VARS("stream_crew", [
     [N("The show goes out live: the week's Ladder, a segment on the Battle Team's training that is mostly Bex guessing, and a viewer duel played on the desk under a camera that you are holding."),
      N("At the decisive turn the player's hand covers the card. You have one second to choose."),
@@ -522,6 +588,13 @@ scene("job_stream_crew", { steps: [
      N("You find it. You also log every tape in the box, because nobody else ever has."),
      SAY("bex", "\"You LOGGED them.\" Off-mic, tired, suddenly gentle. \"Nobody logs them. Thank you. Seriously.\""),
      AFF1("bex", "logged the tapes")]
+  ], [
+    [N("Your tape log has a second page now, in [[bex|the headset girl]]'s handwriting, with small skulls next to the tapes nobody should ever play. The show goes out without a hitch, which makes everybody nervous."),
+     SAY("bex", "\"Nothing broke. Nothing BROKE. Don't say it out loud. Oh no. I said it out loud.\"")],
+    [N("You hold camera two through the Ladder, the deck talk and nine minutes of viewer mail. The pull to the left is in your wrists by now; you lean against it without thinking."),
+     SAY("bex", "\"That is the smoothest that thing has EVER moved. It's never going to let me touch it again.\"")],
+    [N("Cables out, cables in. Somewhere between the two there is a live show, which you mostly see as the back of somebody's head."),
+     SAY("bex", "\"Was that good?\" She pulls the headset down around her neck, hoarse. \"It felt good. I never know till I've slept.\"")]
   ]),
   { time: 150 },
   ...J.PAYLINE("stream_crew", "bex", "\"Twenty-five, plus a card from the giveaway pile, because we never actually do the giveaway.\"", "\"Twenty-five. Same time next broadcast. Bring your cable hands.\""),
@@ -537,7 +610,8 @@ J.add({ id: "playtest", color: "yellow", title: "PLAYTESTERS · DESIGN LAB", by:
   scene: "job_playtest", status: () => "The Design Lab, any afternoon or evening." });
 scene("job_playtest", { steps: [
   N("[[wren|A woman at the long table]] in the Design Lab is talking to a card. She notices you a full sentence later."),
-  SAY("wren", "\"Oh. A tester. Good. Sit. Play this. Don't tell me if you like it. Tell me what you did.\""),
+  ...J.PAYLINE("playtest", "wren", "\"Oh. A tester. Good. Sit. Play this. Don't tell me if you like it. Tell me what you did.\"",
+    "\"Oh. You. Good. That chair knows you.\" She pushes a card across. \"Same question.\""),   // Einweisung nur bei der ersten Schicht
   { when: (s) => s.day >= 61 && s.day <= 75, text: "Across the room Livvie is running her own contest table with nobody at it, and looking at your chair as if it were a crime." },
   ...VARS("playtest", [
     [N("The prototype is a Spell that copies the last Spell your opponent played, with the cost written in pencil and crossed out twice. You play it three times in three games."),
@@ -548,6 +622,13 @@ scene("job_playtest", { steps: [
      ] }],
     [N("Tonight it's a Creature with two different texts depending on which way up it lands. You play six games and lose five, all to the same opponent: a Second-Year who keeps landing it the right way up."),
      SAY("wren", "\"Is he cheating, or is the card?\" To the card, not to you. \"It's the card.\"")]
+  ], [
+    [N("This one is an Artifact with no text on it at all. You play it anyway, for an hour, and find that you and your opponent have both been treating it as a very small shield."),
+     SAY("wren", "\"So that's what you are.\" She writes it on the card. \"You could have said.\"")],
+    [N("Six versions of the same Potion, each one a single number apart from the next. By the fourth game you can't tell which is which, and you say so."),
+     SAY("wren", "\"Good. I can't either.\" Five of them go into a drawer, one at a time. \"Sorry,\" she tells the drawer.")],
+    [N("It's the copying Spell again, with yet another cost in pencil. This time it's out of your hand by turn two, and you only notice afterward."),
+     SAY("wren", "\"What did you do? No. I saw.\" To the card, almost inaudible: \"Look at you. Running.\"")]
   ]),
   { time: 150 },
   { when: (s) => J.n(s, "playtest") === 0, text: "[[wren|The designer]] pays in coins, a cup of noodles from the lab kettle, and one of the cards from her proper deck, not a prototype, because she says testers should be paid in real things." },
@@ -565,7 +646,8 @@ J.add({ id: "ferry", color: "yellow", title: "UNLOADING THE FERRY", by: "abel", 
   scene: "job_ferry", status: () => "Ferry dock, Wednesday or Saturday morning, 7 AM." });
 scene("job_ferry", { steps: [
   N("The ferry noses in against the dock with a long groan of fenders. Captain Stroud is on the gangway with a clipboard, giving the weather as a greeting."),
-  SAY("abel", "\"Wind's southwest, sea's slight, and you're head number six. Crates to the cart, sacks to the store, luggage to the owners, mail to Cati, and mind the green crates.\""),
+  ...J.PAYLINE("ferry", "abel", "\"Wind's southwest, sea's slight, and you're head number six. Crates to the cart, sacks to the store, luggage to the owners, mail to Cati, and mind the green crates.\"",
+    "\"Wind's in the west, sea's behaving, and there's my head number six! Same drill as ever. Mind the green ones.\""),   // Einweisung nur bei der ersten Schicht
   { when: (s) => DOW(s) === 2, text: "Somewhere up the hill a bell rings for first class. Not for you, this morning." },
   ...VARS("ferry", [
     [N("Crates of boosters, sacks of rice, a box of sleeves addressed to the Sleeve & Binder, and one green crate stenciled PRIZE SUPPORT · DO NOT DROP · DO NOT SHAKE · DO NOT ASK."),
@@ -576,6 +658,13 @@ scene("job_ferry", { steps: [
     [N("Visiting parents today, with luggage for a month. A father in a blazer wants to know which of the crates contains his daughter's new deck, and whether it is the good one."),
      SAY("abel", "\"They're all the good one, sir!\" Under his breath, to you: \"Joke number two. He'll laugh on the way back.\""),
      N("He does, on the way back.")]
+  ], [
+    [N("Rice, mail, a crate of lemons, eleven trunks. You fall into step with the deckhands: take, turn, set down."),
+     SAY("abel", "\"Joke number one! Why did the crate cross the dock?\" He waits until you have both arms full. \"You carried it.\"")],
+    [N("A light load: flour, mail, a stack of flat boxes for the Sleeve & Binder. You finish early and sit on a bollard with your hands steaming."),
+     SAY("abel", "\"Crates right, heads right.\" He ticks his clipboard with real contentment. \"That's all I ask of a morning.\"")],
+    [N("A heavy load. On the second trip the deckhands ask if you're all right. On the fifth they've stopped asking and just hand you the next one."),
+     SAY("abel", "\"Joke number five. What's heavier than a crate of boosters?\" He pats the one in front of you. \"That.\"")]
   ]),
   { time: 150 },
   ...J.PAYLINE("ferry", "abel", "\"Thirty, the best honest money on the island. And a card from the loose-card bucket; the mail always sheds a few, and nobody ever claims them.\"", "\"Thirty, the best honest money on the island. Wednesday or Saturday, head number six. The ferry doesn't wait.\""),
@@ -591,8 +680,10 @@ J.add({ id: "orderly", color: "yellow", title: "VOLUNTEER ORDERLY · THE INFIRMA
   site: [{ map: "campus_sw__0", tx: 14, ty: 6, lid: "infirmary", label: "Report to Nurse Moreau (orderly shift)", when: IN("14:00", "23:30") }],
   scene: "job_orderly", status: () => "The Infirmary, afternoons to late." });
 scene("job_orderly", { steps: [
-  N("Nurse Moreau hands you a stack of clean sheets and explains what she is doing while she does it, as if you were a patient and she wanted you to be calm."),
-  SAY("camille", "\"Sheets, then trays, then you sit with bed four. He won't ask for anything. That's why someone sits with him.\""),
+  { when: (s) => J.n(s, "orderly") === 0, text: "Nurse Moreau hands you a stack of clean sheets and explains what she is doing while she does it, as if you were a patient and she wanted you to be calm." },
+  { when: (s) => J.n(s, "orderly") > 0, text: "Nurse Moreau has the clean sheets ready for you. She looks at your face first, and only then hands them over." },
+  ...J.PAYLINE("orderly", "camille", "\"Sheets, then trays, then you sit with bed four. He won't ask for anything. That's why someone sits with him.\"",
+    "\"Sheets, then trays. You know where the kettle is.\""),   // Einweisung nur bei der ersten Schicht
   ...VARS("orderly", [
     [N("Bed four is a Second-Year with a sprained ankle and a binder he can't reach. You hand it to him. He shows you every card in it, one by one, and tells you where he got each of them."),
      { choice: [
@@ -600,7 +691,14 @@ scene("job_orderly", { steps: [
        { text: "Offer to play him one-handed.", steps: [N("You play him one-handed on the tray table. He wins, and is so pleased that the nurse lets it go on past lights-out.")] }
      ] }],
     [N("A slow shift: trays, sheets, a kettle. The door to the back ward stays shut, and the nurse's eyes go to it, every so often, and away again."),
-     SAY("camille", "\"When did you last sleep properly?\" She asks it the way other people ask the time. \"Go home after this. That's an order from a nurse.\"")]
+     SAY("camille", "\"When did you last sleep properly?\" It turns out she has been taking your pulse for the last half minute. \"Go home after this. That's an order from a nurse.\"")]
+  ], [
+    [N("Sheets off, sheets on. You've picked up the corner fold she uses, the one that stays. She runs two fingers along it as she passes."),
+     SAY("camille", "\"Did you eat before you came?\" She reads the answer off your face. \"There's soup. You'll sit down for it, please.\"")],
+    [N("You sit with a First-Year who has a fever and wants the rules of the game read out loud, all of them, from the beginning. You get as far as the turn order."),
+     SAY("camille", "\"Asleep,\" she says quietly, from the door. \"Everybody gets as far as the turn order.\"")],
+    [N("You fold, you stack, you boil water that nobody turns out to need. The ward smells of soap and clean cotton."),
+     SAY("camille", "\"This is how it looks when it goes well.\" She straightens a pillow that was straight. \"It always feels a little like waiting.\"")]
   ]),
   { time: 150 },
   ...J.PAYLINE("orderly", "camille", "\"Fifteen. It pays badly; I'm sorry. And somebody left this on the windowsill when they were discharged. I think they meant it for whoever came next.\"", "\"Fifteen. It pays badly; I'm sorry. Go home and sleep. That's an order from a nurse.\""),

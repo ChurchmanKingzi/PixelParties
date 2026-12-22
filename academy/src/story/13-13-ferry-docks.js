@@ -143,10 +143,13 @@ scene("ferry_docks", {
     { say: "inya", text: "\"I'm fine.\" She does not look back. \"Don't say anything. I'll see you on the sand.\"" },
     { jump: "end_18" },
     { label: "next_20" },
-    { say: "inya", text: "\"Bunkhouse three. Bunkhouse number three. Come and find me on the beach.\"" },
+    { say: "inya", text: "\"Bungalow three. Number *three*. Come and find me on the beach.\"" },
     LEARN("inya_x_dorm"),
     { text: "She says it fast, like a challenge." },
-    { say: "inya", text: "\"I want that game.\"" },
+    // Hat Rowan an Bord schon gegen sie gespielt, will sie nicht „das“ Spiel, sondern das nächste.
+    { when: (s)=>!s.flags["rowan_beat_inya"] && !s.flags["rowan_lost_to_inya"] && !s.flags["flag_inya_played"], say: "inya", text: "\"I want that game.\"" },
+    { when: (s)=>!!s.flags["rowan_beat_inya"] && !s.flags["flag_inya_played"], say: "inya", text: "\"I want my rematch.\"" },
+    { when: (s)=>!!s.flags["flag_inya_played"] || (!s.flags["rowan_beat_inya"] && !!s.flags["rowan_lost_to_inya"]), say: "inya", text: "\"I want another one.\"" },
     { label: "end_18" },
     { exit: "inya" },
     { label: "next_17" },
@@ -158,7 +161,7 @@ scene("ferry_docks", {
       text: "The gangway is steeper than it looked. The planks ring, one after another, under your feet, and the rail is warm from the sun. Halfway down you stop, for no reason, and look back at the ship."
     },
     {
-      text: "The Second Chance is not very big. She has a funnel with a chip in it, a lifeboat painted twice in two different blues, and a line of washing hung from the stern. You have been on her for two and a half hours, and you are going to miss her."
+      text: "The Second Chance is not very big. She has a funnel with a chip in it, a lifeboat painted twice in two different blues, and a line of washing hung from the stern. You have been on her for one night and one morning, and you are going to miss her."
     },
     {
       say: "abel",
@@ -216,7 +219,8 @@ scene("ferry_docks", {
     { enter: "sunny" },
     { text: "At the far side of the pier a dripping figure with red hair, green algae and diving goggles on her forehead is hauling herself up a ladder, grinning." },
     { text: "A towel-wrapped lifeguard is hauling after her and shouting something about \"a *week* of nothing but breaststroke.\"" },
-    { say: "freddie", text: "\"ROWAN! JACKETLESS! IT WAS EIGHT AND A HALF MINUTES! I TOLD YOU!\"" },
+    { say: "freddie", text: "\"ROWAN! JACKET MAN! IT WAS EIGHT AND A HALF MINUTES! I TOLD YOU!\"" },
+    { text: "She takes the gold jacket off your arm without breaking stride, and drips on it." },
     LEARN("freddie_x_breath_claim"),
     { say: "sunny", text: "\"Seven and a half, you absolute liar.\"" },
     { exit: "freddie" },
@@ -265,12 +269,19 @@ scene("dock_consequences", {
     { jump: "end_1" },
     { label: "next_2" },
     { when: (s)=>!(!!s.flags["ferry_inya_won"]), jump: "next_3" },
+    // Rowan kennt Inya: Dann hat ferry_docks Gideon mit dem Rucksack schon gezeigt; hier nur noch, wie sie es genießt.
+    { when: (s)=>!s.flags["met_inya"], jump: "won_stranger" },
+    { show: ["inya", "tomi"] },
+    { text: "Further down the jetty Inya has dropped to a stroll, so that it will take longer. She is eating a cinnamon roll. Tomi, passing, pays somebody out of a pocket binder." },
+    { jump: "won_end" },
+    { label: "won_stranger" },
     { when: (s)=>!s.flags["met_gideon"], show: ["gideon", "inya"] },
     { when: (s)=>!s.flags["met_gideon"], text: "Down the jetty a pale boy in white gloves is walking behind a small girl with mint-green hair and a single rucksack, which he is carrying." },
     { when: (s)=>!!s.flags["met_gideon"], show: ["gideon", "inya"] },
     { when: (s)=>!!s.flags["met_gideon"], text: "Down the jetty Gideon is walking behind a small girl with mint-green hair and a single rucksack, which he is carrying." },
     { show: "tomi" },
     { text: "She is eating a cinnamon roll. He has the look of a man who has lost a bet and intends never to mention it. Tomi, passing, pays somebody out of a pocket binder." },
+    { label: "won_end" },
     LEARN("inya_x_beat_gideon_ferry"),
     { jump: "end_1" },
     { label: "next_3" },
@@ -289,7 +300,7 @@ scene("dock_consequences", {
     { label: "next_5" },
     { when: (s)=>!(!!s.flags["ferry_table_denied"]), jump: "next_6" },
     { show: "inya" },
-    { text: "Down the jetty a small girl with mint-green hair is walking alone, deck box clamped to her chest, looking at nobody." },
+    { text: "Down the jetty [[inya|a small girl with mint-green hair]] is walking alone, deck box clamped to her chest, looking at nobody." },
     { when: (s)=>!s.flags["met_gideon"], show: "gideon" },
     { when: (s)=>!s.flags["met_gideon"], text: "A little way ahead, a pale boy in white gloves strides up the planks with his hands entirely free and four matched cases being rolled behind him on a cart by an upper-year. Nobody carries anything. It is, somehow, worse." },
     { when: (s)=>!!s.flags["met_gideon"], show: "gideon" },
@@ -301,7 +312,7 @@ scene("dock_consequences", {
     { jump: "end_1" },
     { label: "next_6" },
     { show: "inya" },
-    { text: "Down the jetty a small girl with mint-green hair is staggering under two matched cases, with two more waiting behind her on the planks." },
+    { text: "Down the jetty [[inya|a small girl with mint-green hair]] is staggering under two matched cases, with two more waiting behind her on the planks." },
     LEARN("inya_x_lost_gideon_ferry"),
     { when: (s)=>!s.flags["met_gideon"], show: ["gideon", "tomi"] },
     { when: (s)=>!s.flags["met_gideon"], text: "She lets nobody take one. A pale boy in white gloves walks ahead of her with his hands entirely free. Tomi, paying out his book, does not look at her." },
@@ -400,7 +411,7 @@ scene("dock_cases_lost", {
     { when: (s)=>!((!!!s.flags["nathan_carried"]&&!!!s.flags["baylee_carried"])), jump: "next_9" },
     { show: "inya" },
     {
-      text: "Beside you, a small girl with mint-green hair has been walking all the way up the avenue as well, a few steps behind, with her hands in her hoodie pockets. She stops at the tower door."
+      text: "Beside you, [[inya|a small girl with mint-green hair]] has been walking all the way up the avenue as well, a few steps behind, with her hands in her hoodie pockets. She stops at the tower door."
     },
     { say: "inya", text: "\"I'd have been carrying those.\" Quietly. \"If you hadn't asked.\"" },
     { say: "rowan", text: "\"I know.\"" },
@@ -422,6 +433,11 @@ scene("dock_cases_lost", {
 
 scene("dock_to_quad", {
   steps: [
+    // Nach verlorener Fährtisch-Wette war Rowan schon mit den Koffern oben am Tower: Er kommt den Hügel herunter, nicht noch einmal vom Pier durchs Tor.
+    { when: (s)=>!!s.flags["ferry_table_lost"], text: "The way back down the hill is shorter than the way up. With nothing in your hands your arms keep trying to float. Below you, between the palms, the last of the crowd from the pier is trickling in under white arcades." },
+    { when: (s)=>!!s.flags["ferry_table_lost"], time: 8 },
+    { when: (s)=>!!s.flags["ferry_table_lost"], scene: "quad_address" },
+    { when: (s)=>!!s.flags["ferry_table_lost"], end: true },
     { goto: "main_gate", travel: 8 },
     { text: "The road climbs from the pier between tall palms. At its top the main gate stands open: two pillars of dark brick with lamps on top, a brass plaque set into the left-hand one, and an iron arch fanned out above the gates like a hand of cards, each card holding a colored gem." },
     { text: "Beyond it a sandy path runs between more palms to a white building with a red roof." },
@@ -439,7 +455,7 @@ scene("quad_address", {
     { when: (s)=>!(!!s.flags["ferry_table_lost"]), jump: "next_2" },
     { show: "vicar" },
     {
-      text: "You come up through the rear colonnade at a stagger, soaked in sweat, arms trembling, just as a tall woman on the steps is finishing her first sentence. Nobody turns round. You slide into the back of the crowd like a coat onto a hook."
+      text: "You come in through the rear colonnade at a stagger, soaked in sweat, arms trembling, just as a tall woman comes out onto the steps of the clock tower. Nobody turns round. You slide into the back of the crowd like a coat onto a hook."
     },
     { label: "next_2" },
     { label: "end_1" },
@@ -459,7 +475,7 @@ scene("quad_address", {
     },
     { show: "vicar" },
     {
-      text: "In front of the tower, a tall woman in a navy suit stands completely still. Gray-streaked braids coiled high, reading glasses on a silver chain. She waits for silence, and gets it in about four seconds."
+      text: "In front of the tower, a tall woman in a navy suit stands completely still. Gray-streaked braids coiled high, reading glasses on a silver chain. She waits for silence, and it comes at once, from the front of the crowd to the back."
     },
     { say: "vicar", text: "\"Good morning.\"" },
     { text: "Thirty-eight new heartbeats, all in tempo." },
@@ -748,7 +764,7 @@ scene("commons_march", {
     },
     {
       say: "odalys",
-      text: "\"…He always sends the good lot.\" Very quietly, to the fish. \"Twenty-two years, and he's never once said a thing. Not one word.\""
+      text: "\"…He always sends the good lot.\" Very quietly, to the fish. \"Six years, and he's never once said a thing. Not one word.\""
     },
     LEARN("abel_3", "odalys_x_waits_for_abel"),
     FEEL("odalys", "abel", 1, "He sent her the good snapper again."),
@@ -835,9 +851,9 @@ scene("bungalow_seven_first", {
   steps: [
     { goto: "commons_room", travel: 3 },
     {
-      text: "Bungalow 7 is the last one on the row, a narrow box of weathered boards on stilts, with a single step and a teal door that squeaks. You push it open."
+      text: "Bungalow 7 is the last one on the row that anybody sleeps in, a narrow box of weathered boards on stilts, with a single step and a teal door that squeaks. You push it open."
     },
-    { text: "A long plank room that smells of paint and old salt. Two iron beds stand side by side along the left-hand wall, one under an deep-blue blanket and one under a brick-red one, each with a trunk at its foot." },
+    { text: "A long plank room that smells of paint and old salt. Two iron beds stand side by side along the left-hand wall, one under a deep-blue blanket and one under a brick-red one, each with a trunk at its foot." },
     { text: "The third bed, under a teal blanket, has the right-hand wall to itself, below a window with teal shutters and the sea in it. A desk and a stool sit under the window; a faded tournament poster with a golden cup hangs over the left-hand beds." },
     { text: "A wardrobe and a tall mirror on the back wall, a surfboard somebody left behind leaning against it, a few playing cards scattered on the boards. A ceiling fan that ticks on every fourth turn." },
     { text: "Nobody's things are in it yet. Not a sock." },
@@ -986,10 +1002,10 @@ scene("bungalow_seven_first", {
     { say: "nathan", text: "\"Also I snore! So you know!\"" },
     WITNESS(["rowan", "baylee"], "nathan_2"),
     { say: "baylee", text: "\"How loud?\"" },
-    { say: "nathan", text: "\"LOUD! My mom says it's like living next to a chainsaw. A friendly chainsaw!\"" },
+    { say: "nathan", text: "\"LOUD!\"" },
     { text: "Baylee looks at the length of the room, then at his own bed, as if measuring the distance." },
     {
-      text: "There is a trunk at the foot of your bed. You open it. Inside is a folded letter in Aunt Dee's handwriting. You do not open it yet."
+      text: "There is a trunk at the foot of your bed for whatever you own. You unzip the duffel. On top of everything, where you would find it first, lies a letter in Aunt Dee's handwriting that you did not pack. You do not open it yet."
     },
     { think: "I live here now. This is where I live." },
     { text: "Nathan turns to his corner and tips an entire duffel out onto his blanket. Baylee unpacks exactly four things, a folded blanket, a framed photograph, a tin of liniment and a coiled lasso, and sets each of them on his trunk like a very small altar." },

@@ -18,7 +18,7 @@ Auf einer Fensterbank der Lounge, mit einem halben Meter Abstand rundum, liest N
 
 ## Festgelegt
 - Noor Al-Sayed: ruhig, blauer Hijab mit kleiner goldener Hammer-Brosche (Richterhammer), schwarze Jacke (Auxiliary, Judging- und Refereeing-Zweig), Rare Hall. Liest, bis der Satz zu Ende ist, bevor sie reagiert; beendet jeden Satz bewusst („arrive at the full stop on purpose“); „To be precise —“, schließt das Buch über dem Bleistift, bevor sie etwas Ernstes sagt. Gibt Urteile nur, wenn sie gefragt wird.
-- Die Charter: neun Artikel, Handbook eingebunden, abgegriffenes Blau; sie schrieb im März an den Registrar und bekam sie mit der Rückfrage, ob sie sicher sei. Artikel sieben (Konflikte) hat vier Sätze, jeder doppeldeutig. Rowan kann zugeben, keine Zeile gelesen zu haben – sie leiht ihm das Buch bis zum Anleger, außer Artikel sieben (+2).
+- Die Charter: neun Artikel, Handbook eingebunden, abgegriffenes Blau; sie schrieb im März an den Registrar und bekam sie mit der Rückfrage, ob sie sicher sei. Artikel sieben (Schulden) hat zwei Sätze, jeder doppeldeutig. Rowan kann zugeben, keine Zeile gelesen zu haben – sie leiht ihm das Buch bis zum Anleger, außer Artikel sieben (+2).
 - Der halbe Meter: sie hat zwei Jungen mit Taschen an der Treppe den Aushang über freizuhaltende Gänge zitiert; seither „the girl who quotes notices“. Setzt Rowan sich in den halben Meter, erzählt sie von ihrer Zimmergenossin Sunniva Aldane (die auf der Reling oben stand) (+3).
 - Mit `ship_knows_wildcard` nennt sie Rowan „the entrant in ink“ – sie las die Liste zweimal.
 - Nach dem Outing bei offenem Tisch fragt sie, ob Rowan gefragt wurde, bevor Gideon ihn zur Bedingung machte: „One cannot bind a third party by pointing at him.“
@@ -40,13 +40,13 @@ Trocken, gemessen, juristisch präzise; feine Ironie („Otherwise the gulls wou
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~3422 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_noor` — 34-lounge-b.js:468 · ~1050 Wörter
-- `deck_noor` — 34-lounge-b.js:810 · ~237 Wörter
-- `post_noor` — 34-lounge-b.js:845 · ~255 Wörter
-- `chat_noor` — 34-lounge-b.js:625 · ~1123 Wörter
-- `isle_noor` — 34-lounge-b.js:1974 · ~595 Wörter
-- `chal_noor` — 46-isle-challenge.js:463 · ~162 Wörter
+**Code-Szenen** (6, zusammen ~3437 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_noor` — 34-lounge-b.js:470 · ~1055 Wörter
+- `deck_noor` — 34-lounge-b.js:812 · ~248 Wörter
+- `post_noor` — 34-lounge-b.js:847 · ~254 Wörter
+- `chat_noor` — 34-lounge-b.js:627 · ~1123 Wörter
+- `isle_noor` — 34-lounge-b.js:1986 · ~595 Wörter
+- `chal_noor` — 46-isle-challenge.js:464 · ~162 Wörter
 
 **Auslöser:**
 - Platz `ferry_lounge` (noor) → `ferry_noor`
@@ -88,7 +88,7 @@ Trocken, gemessen, juristisch präzise; feine Ironie („Otherwise the gulls wou
   - „"You're the only person in this room who isn't watching the table. I'm Rowan."“ (nur wenn !table_resolved)
 - `ferry_noor` Auswahl [wenn nicht met_noor]
   - „"Three times. Is it that hard, or that good?"“
-  - „"Conflicts. You could have carried that over to the table an hour ago."“ (nur wenn !table_resolved) → Rowan erfährt noor_x_rules_when_asked („She gives rulings only when someone asks her for one.“)
+  - „"Debts. There's a boy over there playing for luggage. You could have carried that across an hour ago."“ (nur wenn !table_resolved) → Rowan erfährt noor_x_rules_when_asked („She gives rulings only when someone asks her for one.“)
   - „"I haven't read a line of it. I should probably say so now."“ → Rowan erfährt noor_like_6 („People who admit a mistake plainly“); Affection noor +2 (Admitted it plainly)
 - `ferry_noor` Auswahl [wenn nicht met_noor › wenn nicht !(rowan_singled_out && !table_resolved)]
   - „"No. I found out on the stairs, along with everyone else."“ → Rowan erfährt noor_x_rules_when_asked („She gives rulings only when someone asks her for one.“); Affection noor +1 (Answered straight)
@@ -131,7 +131,7 @@ Trocken, gemessen, juristisch präzise; feine Ironie („Otherwise the gulls wou
   - „"Which of the three was hardest?"“ → Affection noor +1 (Made her joke)
   - „"Say something in one of the others! What does 'judge' sound like?"“
   - „"Is that why you finish every sentence?"“ → Rowan erfährt noor_x_full_stops („She finishes every sentence on purpose; corrected in three languages, she learned to arri…“); Affection noor +2 (Heard how she speaks)
-  - „"That sounds lonely, at eleven."“ → Affection noor +2 (Saw past the order)
+  - „"That sounds lonely."“ → Affection noor +2 (Saw past the order)
 - `chat_noor` Auswahl [wenn nicht chat_noor_1 && chat_noor_2 && chat_noor_3 && (chat_noor_x || !(s.day===1 && s.…]
   - „"Don't take it personally. Nobody ever likes the referee."“ → Rowan erfährt noor_dislike_7 („Contempt for judges“); Affection noor -1 (Said nobody likes the referee)
   - „Sit down in the half-meter.“ → Rowan erfährt noor_x_roommate_sunny („Her roommate is Sunniva Aldane.“); Affection noor +3 (Sat in the half-meter)

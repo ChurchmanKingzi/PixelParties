@@ -92,7 +92,7 @@ if (RC && RC.add) {
 // Petra: das Register der öffentlichen Kartentische
 J.add({ id: "c_town_register", color: "green", title: "REGISTER OF PUBLIC CARD TABLES", by: "petra", pay: 15, from: 3,
   place: "The Town Hall, Market Square", hours: "Mon–Fri 9 AM–5 PM, Sat 9 AM–noon",
-  slip: "VOLUNTEER WANTED · THE TOWN REGISTER OF PUBLIC CARD TABLES (GAMES OF SKILL) WAS LAST REVISED IN 1987 · SOMEONE WHO PLAYS, AND CAN DESCRIBE A PLACE · 15 SC · P. NYQVIST, TOWN CLERK. Typed, and signed in violet ink.",
+  slip: "VOLUNTEER WANTED · THE TOWN REGISTER OF PUBLIC CARD TABLES (GAMES OF SKILL) WAS LAST REVISED IN 2003 · SOMEONE WHO PLAYS, AND CAN DESCRIBE A PLACE · 15 SC · P. NYQVIST, TOWN CLERK. Typed, and signed in violet ink.",
   need: F("met_petra"), needText: "At the bottom: APPLY AT THE CLERK'S DESK. I haven't introduced myself at the Town Hall yet.",
   cards: ["Board of Kings", "Blueprints", "Field Standard", "Trial of Knowledge", "Thep, the Court Scribe"],
   give: [{ item: "Lilac Index Cards" }],
@@ -101,7 +101,7 @@ J.add({ id: "c_town_register", color: "green", title: "REGISTER OF PUBLIC CARD T
 scene("c_town_register", { steps: [
   N("Petra Nyqvist has the register open before you've closed the door: a ledger bound in green cloth, its spine mended twice with bookbinder's tape."),
   Q("petra", "Register of Public Tables, Games of Skill. Forty-one entries. I suspect eleven of them are now a launderette, a garden, or the sea."),
-  N("She reads them out one by one. You say which ones still have a table, and who sits at it. The fish shop with the card table in the back is now Maeve's tavern. The table on the old jetty went in the storm of 1994. The churchyard wall is still a churchyard wall."),
+  N("She reads them out one by one. You say which ones still have a table, and who sits at it. The fish shop with the card table in the back is now Maeve's tavern. The table on the old jetty went in the storm of 2009. The churchyard wall is still a churchyard wall."),
   Q("petra", "Entry forty-two. The best table in town. In your opinion, which is not an official category. Describe it."),
   { choice: [
     O("Sal's window table at the barber's.", [MEQ("The little table in Sal's window. You can see the whole of Main Street over your opponent's shoulder, and he sings when you make a good play. And when you make a bad one."),
@@ -115,7 +115,7 @@ scene("c_town_register", { steps: [
   Q("petra", "Thank you. It is correct now. That is the best thing a register can be."),
   NOTE("petra", "Keeps the town's Register of Public Card Tables. You helped her bring it up to date, and wrote entry forty-two."),
   { time: 90 },
-  N("She pays from a cash box with a receipt, in triplicate, and adds a card from a drawer labeled CONFISCATED, 1987."),
+  N("She pays from a cash box with a receipt, in triplicate, and adds a card from a drawer labeled CONFISCATED, 2003."),
   ...J.PAY("c_town_register")
 ] });
 
@@ -219,7 +219,8 @@ scene("c_lost_bucket", { steps: [
     O("\"Pin it to the board, in case they come back.\"", [MEQ("Pin it to the Job Board. In case they come back."), Q("cati", "They won't. But it's a nice thought. It can have a pin.")])
   ] },
   { time: 90 },
-  Q("cati", "Twelve, from the mail budget, which is the size of a sandwich. And a card from the bucket that nobody claimed, plus whatever the sleeve rep left last week. And a stamp. Write to somebody."),
+  Q("cati", "Twelve, from the mail budget, which is the size of a sandwich. Plus whatever the sleeve rep left last week. And a stamp. Write to somebody."),
+  N("She turns the bucket over to put it away. One last card is stuck to the bottom. She peels it off and gives it to you, as if that settled it."),
   ...J.PAY("c_lost_bucket")
 ] });
 
@@ -246,7 +247,8 @@ scene("c_coffee_name", { steps: [
   ] },
   N("A Second-Year comes in and orders the new one by its new name before the chalk is even dry, and Inês tells him the story of how it got it, slightly improved."),
   { time: 45 },
-  Q("ines", "Ten coins. A bag of the beans, for your room. A cup for the road. And a card. My regulars leave them under the saucers; I call it the tip jar."),
+  Q("ines", "Ten coins. A bag of the beans, for your room. A cup for the road."),
+  N("There is a card under your saucer. By the time you look up she is already serving somebody else."),
   ...J.PAY("c_coffee_name")
 ] });
 
@@ -261,14 +263,14 @@ J.add({ id: "c_binder_value", color: "green", title: "SECOND PAIR OF EYES · ONE
   scene: "c_binder_value", status: () => "The Sleeve & Binder, any afternoon but Monday." });
 scene("c_binder_value", { steps: [
   N("A small old woman in a church hat sits very upright on the stool by the counter. In front of her is a red binder with a cracked spine, and in front of the binder is Dex, not touching it."),
-  Q("dex", "Her husband's. Forty years of Friday nights. She wants to know what it's worth, and she wants somebody who isn't me to tell her too. Smart woman."),
+  Q("dex", "Her husband's. Twenty-five years of Friday nights. She wants to know what it's worth, and she wants somebody who isn't me to tell her too. Smart woman."),
   N("You turn the pages slowly. Mostly Commons, loved and sleeved twice. A few Uncommons. And on the last page, one foil, with not a scratch on it, as if it had never once been played."),
   Q("dex", "Go on. Price the foil. Out loud."),
   { choice: [
     O("Name a fair price, the real one.", [N("You name it. It's a lot. The old woman's hand goes to her hat."), Q("dex", "That's the number. I'd have said the same. Within a coin."), AFF1("dex", "named the honest price")]),
     O("\"Before the price: was this the card he played most, or never?\"", [MEQ("Before I say a price: did he play this one? It's never been played."),
-      N("The old woman smiles for the first time. \"Never. He said it was too good to risk. He played the other thirty-nine every Friday for forty years.\""),
-      Q("dex", "And that's why you ask about the forty, not the one."), N("He says it to the old woman, but he is looking at you."), AFF2("dex", "asked about the forty, not the one")])
+      N("The old woman smiles for the first time. \"Never. He said it was too good to risk. He played the other fifty-nine every Friday for twenty-five years.\""),
+      Q("dex", "And that's why you ask about the fifty-nine, not the one."), N("He says it to the old woman, but he is looking at you."), AFF2("dex", "asked about the fifty-nine, not the one")])
   ] },
   N("In the end she sells nothing. She takes the binder home under her arm, and Dex looks happier about that than about any sale you have ever seen him make."),
   Q("dex", "Nobody walked out unhappy. That's a good trade. Twenty, and a box of sleeves from the back. The good ones. Don't spread it around."),
@@ -418,21 +420,21 @@ scene("c_rules_dispute", { steps: [
 
 // ═══════════════ Woche 6 ═══════════════
 // Dorrit: Decklisten der Kinder korrigieren
-J.add({ id: "c_deck_homework", color: "green", title: "MARKING · DECK LISTS FROM THE TOP CLASS", by: "dorrit", pay: 12, from: 36,
+J.add({ id: "c_deck_homework", color: "green", title: "MARKING · DECK LISTS FROM THE SCHOOL", by: "dorrit", pay: 12, from: 36,
   place: "The schoolhouse, Church Hill", hours: "Mon–Fri, 3–6 PM",
-  slip: "MARKING HELP WANTED · 24 DECK LISTS (HOMEWORK) FROM THE TOP CLASS · RED PENCIL PROVIDED · OPINIONS ABOUT CHILDREN'S DECKS MUST BE KIND AND CORRECT, IN THAT ORDER · 12 SC · D. AMES. The handwriting is the kind that marks other handwriting.",
+  slip: "MARKING HELP WANTED · 11 DECK LISTS (HOMEWORK) FROM THE WHOLE SCHOOL · RED PENCIL PROVIDED · OPINIONS ABOUT CHILDREN'S DECKS MUST BE KIND AND CORRECT, IN THAT ORDER · 12 SC · D. AMES. The handwriting is the kind that marks other handwriting.",
   need: F("met_dorrit"), needText: "D. AMES, the schoolhouse. I haven't met the teacher yet.",
   cards: ["Lesson in the Arts", "Learning", "Tobi, the Average Student", "Crum, the Class Pet", "Jenny, the Class Fairy"],
   give: [{ item: "Box of Red Pens" }, { item: "Gold Star Stickers" }],
   site: [{ map: "church_hill", tx: 52, ty: 42, lid: "w_church", label: "The schoolhouse: mark the deck lists", when: AND(MOFR, IN("15:00", "18:00")) }],
   scene: "c_deck_homework", status: () => "The schoolhouse on Church Hill, weekdays after school." });
 scene("c_deck_homework", { steps: [
-  N("Ms. Ames hands you a red pencil the way other people hand you a sword. Twenty-four deck lists are stacked on the desk, written in pencil, crayon and, in one case, felt tip on a paper napkin."),
-  Q("dorrit", "Homework: build a deck of forty and write one sentence about why. Mark the why. Anybody can copy a deck. And why?"),
+  N("Ms. Ames hands you a red pencil the way other people hand you a sword. Eleven deck lists are stacked on the desk, written in pencil, crayon and, in one case, felt tip on a paper napkin."),
+  Q("dorrit", "Homework: build a deck of sixty and write one sentence about why. Mark the why. Anybody can copy a deck. And why?"),
   N("Most of them are lovely and terrible. One is twelve copies of the same cute Creature and the sentence \"because I love him.\" One is a perfect list copied from a tournament program, every card a Rare, and the sentence \"my brother says.\""),
   { prompt: "The perfect list and the twelve copies. How do you mark them?", choice: [
     O("Higher mark for the twelve copies. That one's their own.", [N("You give the twelve copies a star and write: \"Now find him some friends.\" You give the perfect list a question: \"Which one would YOU take out?\""),
-      Q("dorrit", "And why?"), MEQ("Because one of them knows why they built it."), Q("dorrit", "Good. That's the whole of teaching, and I've done it for twenty-six years."), AFF2("dorrit", "marked the why, not the cards")]),
+      Q("dorrit", "And why?"), MEQ("Because one of them knows why they built it."), Q("dorrit", "Good. That's the whole of teaching, and I've done it for nine years."), AFF2("dorrit", "marked the why, not the cards")]),
     O("Higher mark for the perfect list. It would win.", [N("You give the perfect list full marks."), Q("dorrit", "And why?"), MEQ("It would win."),
       Q("dorrit", "So would his brother.") , N("She doesn't change your mark, but she adds a question underneath it in her own red pencil.")])
   ] },
@@ -465,7 +467,8 @@ scene("c_fathers_deck", { steps: [
     O("\"What was he like?\"", [MEQ("What was he like?"), Q("ezekiel", "Slow. Patient. Cheated at cribbage, never at cards."), N("A pause."), Q("ezekiel", "He'd have liked you. He liked people who asked."), AFF1("ezekiel", "asked about his father")])
   ] },
   { time: 90 },
-  Q("ezekiel", "Ten. Two candles for your room, so you can sit up late with a book like a proper person. And a card from his box. He'd want it played, not kept."),
+  Q("ezekiel", "Ten. And two candles, so you can sit up late with a book like a proper person."),
+  N("Then one card from his father's box, face down in your palm. He closes your fingers over it. \"Played,\" he says. \"Not kept.\""),
   ...J.PAY("c_fathers_deck")
 ] });
 
@@ -576,7 +579,7 @@ scene("c_hero_fitting", { steps: [
 const SLV = [
   { who: "A fisherman with a deck full of sea Creatures and a soft spot for octopus.", ok: "Deep blue, with a ripple.", opts: ["Deep blue, with a ripple.", "Bright pink, with hearts.", "Plain black."] },
   { who: "A Second-Year girl with a fire deck so aggressive it frightens her own Heroes.", ok: "Ember orange, with a hard edge.", opts: ["Soft green, like moss.", "Ember orange, with a hard edge.", "Deep blue, with a ripple."] },
-  { who: "An old man who plays the same control deck he played forty years ago, and wants it to look like it still matters.", ok: "Plain black.", opts: ["Plain black.", "Ember orange, with a hard edge.", "Gold foil, very loud."] },
+  { who: "An old man who plays the same control deck he played twenty-five years ago, and wants it to look like it still matters.", ok: "Plain black.", opts: ["Plain black.", "Ember orange, with a hard edge.", "Gold foil, very loud."] },
 ];
 J.add({ id: "c_sleeve_match", color: "green", title: "A FITTING FOR THREE DECKS", by: "aurele", pay: 15, from: 57,
   place: "Maison Topdeck, Main Street", hours: "Tue–Sat, 9 AM–5 PM",
@@ -596,7 +599,8 @@ scene("c_sleeve_match", { steps: [
   { when: (s) => V(s, "c_slv_ok") < 3, say: "aurele", alias: ALIAS("aurele"), text: "\"Mostly. Mostly is a beginning.\"" },
   N("Before you leave he takes a strip of silk from the remnant basket, cuts it in one movement, and folds it into your hand."),
   { time: 60 },
-  Q("aurele", "Fifteen. Two packets of sleeves from the samples. The silk, for your neck. And a card. Clients pay in cards sometimes. I do not play. I like to look at them."),
+  Q("aurele", "Fifteen. Two packets of sleeves from the samples. The silk, for your neck."),
+  N("He finds a card among the samples, holds it at arm's length to look at the picture, and lays it on the silk. \"A client,\" he says. \"I do not play.\""),
   ...J.PAY("c_sleeve_match")
 ] });
 
@@ -637,14 +641,14 @@ J.add({ id: "c_dead_letters", color: "green", title: "DEAD LETTERS · FORTY YEAR
   scene: "c_dead_letters", status: () => "The post office in the Old Lanes, weekdays or Saturday morning." });
 scene("c_dead_letters", { steps: [
   N("Clementine has a tea chest open on the counter, full of envelopes: yellowed, stamped, re-stamped, and stamped again RETURN TO SENDER, SENDER UNKNOWN."),
-  Q("clementine", "Forty years of them, dear. Addresses that aren't there anymore. People who aren't there anymore. And half of them rattle."),
+  Q("clementine", "Forty years of them, dear. Addresses that aren't there anymore. People who aren't there anymore. And the newer half rattle."),
   N("They do. Birthday cards with a Pixel Parties card tucked inside. A Hero mailed to a grandson. A Rare, with a note: \"You were right about this one.\""),
-  N("One envelope is addressed in a careful old hand to THE CARD TABLE, BAKERY, WELL COURT. Postmarked 1979."),
+  N("One envelope is addressed in a careful old hand to THE CARD TABLE, BAKERY, WELL COURT. Postmarked 1999."),
   { choice: [
     O("\"That's Bram's bakery. Take it to him.\"", [MEQ("That's the bakery at Well Court. Bram's. His father had the card table there, didn't he?"),
-      Q("clementine", "Well Court! Of course. They renumbered the lane in eighty-one and nobody told the post. Nobody ever tells the post."),
+      Q("clementine", "Well Court! Of course. They renumbered the lane in ninety-eight and nobody told the post. Nobody ever tells the post."),
       N("She sets it aside on a shelf of its own, with a label in tiny perfect letters: DELIVER BY HAND."), AFF2("clementine", "read the address properly")]),
-    O("\"File it. Nobody's going to claim it now.\"", [MEQ("File it. Nobody's going to claim it after forty years."), Q("clementine", "Somebody always claims it, dear. Eventually. That's what the chest is for.")])
+    O("\"File it. Nobody's going to claim it now.\"", [MEQ("File it. Nobody's going to claim it after all this time."), Q("clementine", "Somebody always claims it, dear. Eventually. That's what the chest is for.")])
   ] },
   N("By closing the chest is a third emptier, and there is a pile of envelopes marked DELIVER BY HAND, and Clementine is humming."),
   { time: 120 },
@@ -688,7 +692,7 @@ J.add({ id: "c_busking", color: "green", title: "BUSKING PARTNER · YOU DEAL, I 
   site: [{ map: "market", tx: 51, ty: 38, lid: "w_market", label: "The bandstand: deal for Ola's songs", when: MARKET_DAY }],
   scene: "c_busking", status: () => "The bandstand on the Market Square, Wednesday or Saturday morning." });
 scene("c_busking", { steps: [
-  N("Ola sits on the bandstand steps with her guitar and an upturned hat. You get a stool, a deck of forty cards, and one rule: whoever drops a coin in the hat cuts the deck, and you turn the top card."),
+  N("Ola sits on the bandstand steps with her guitar and an upturned hat. You get a stool, a deck of sixty cards, and one rule: whoever drops a coin in the hat cuts the deck, and you turn the top card."),
   Q("ola", "Every card's got a song. You just have to listen hard enough... and then make it up."),
   N("A fisherman turns up a Shanty Harpyformer, and Ola does four verses about a ship that is also a choir. A small girl turns up a Cute Bunny, and Ola sings so softly the whole market leans in."),
   N("Then an old man in a tweed cap cuts the deck and you turn up Salute to the Fallen. The square goes quiet."),
@@ -726,7 +730,8 @@ scene("c_flavor_cards", { steps: [
   { when: (s) => V(s, "c_ice_ok") < 3, ...AFF1("xavi", "tasted for him") },
   N("Then he leans over the counter and, very seriously, tells you the secret of his best flavor, which is salt, and writes it on a cone sleeve."),
   { time: 45 },
-  Q("xavi", "Ten. One shave ice for now. The fig ripple, written down, for your friend who cooks; don't let him change the salt. And a card. Customers leave them in the tip jar. I don't know why. I love it."),
+  Q("xavi", "Ten! One shave ice, for now. The fig ripple, for your friend who cooks. He doesn't touch the salt."),
+  N("A card slides out of the tip jar with the coins. Xavi looks at it, looks at you, and gives you a thumbs-up on its behalf."),
   ...J.PAY("c_flavor_cards")
 ] });
 
@@ -743,7 +748,7 @@ J.add({ id: "c_guestbook", color: "green", title: "THE GUESTBOOK · THIRTY YEARS
 scene("c_guestbook", { steps: [
   N("The guestbook is as thick as a family Bible. Every few pages a card has been slipped between the leaves, and beside each one, a guest has written their name and where they were going next."),
   Q("elowen", "Thirty years. Name, card, date, next port. In this ledger. Neat. Don't lick the pencil."),
-  N("A sailor bound for Valparaíso left a Tarleinn. A honeymoon couple left two halves of a torn card, one on each page. A man who stayed one night in 1997 left a Rare and wrote only: \"Couldn't sleep. Thank you.\""),
+  N("A sailor bound for Valparaíso left a Tarleinn. A honeymoon couple left two halves of a torn card, one on each page. A man who stayed one night in 2004 left a Rare and wrote only: \"Couldn't sleep. Thank you.\""),
   N("On the inside of the back cover, in light pencil, there are columns of tiny numbers: little tallies, like scores, that go on for years."),
   { choice: [
     O("Ask about the pencil numbers.", [MEQ("What are the little numbers in the back?"),
@@ -752,7 +757,8 @@ scene("c_guestbook", { steps: [
       Q("elowen", "You don't pry. Most people pry. Their luggage always has the most stickers."), AFF2("elowen", "didn't pry")])
   ] },
   { time: 120 },
-  Q("elowen", "Fifteen. A postcard a guest left and never posted; I don't post other people's postcards, but you may keep it. Sleeves somebody forgot in Room 3. And a card from the duplicates. Some guests leave the same one twice. I never tell them."),
+  Q("elowen", "Fifteen. A postcard a guest left and never posted; I don't post other people's postcards, but you may keep it. And sleeves somebody forgot in Room 3."),
+  N("Two copies of the same card have slipped out of the back of the book, a year apart, same guest. She puts one back and pushes the other across the desk to you."),
   ...J.PAY("c_guestbook")
 ] });
 
@@ -815,7 +821,7 @@ scene("c_card_trades", { steps: [
 // Hesper: die Antwort aus Leith (Kette nach der Fernpartie)
 J.add({ id: "c_hesper_reply", color: "green", title: "THE REPLY FROM LEITH", by: "hesper", pay: 12, from: 85, up: DONE("c_hesper_post"),
   place: "Quigley & Daughter, Main Street", hours: "Mon–Sat, 9 AM–5:30 PM",
-  slip: "THE REPLY HAS COME · MOVE THIRTY · COME AND SEE, YOU STUCK THE STAMP ON · 12 SC · H. QUIGLEY. The Q has been written three times, each one more excited than the last.",
+  slip: "THE REPLY HAS COME · COME AND SEE, YOU STUCK THE STAMP ON · 12 SC · H. QUIGLEY. The Q has been written three times, each one more excited than the last.",
   cards: ["Declare the Winner", "Secret Spell Book", "Tushu, the Knowledge Keeper", "Reunion", "Homecoming"],
   give: [{ sleeve: ["threads-of-fate", "detective-board"] }, { item: "Fine Fountain Pen" }],
   site: [{ map: "town_north", tx: 21, ty: 46, lid: "main_street", label: "Quigley & Daughter: read the reply from Leith", when: MAIN }],
@@ -824,7 +830,7 @@ scene("c_hesper_reply", { steps: [
   N("Hesper is waiting with the postcard in both hands, unopened, which is impossible for a postcard. She has simply not let herself turn it over."),
   Q("hesper", "I waited for you. You stuck the stamp on."),
   { when: (s) => V(s, "c_hes_move") === 1, text: "She turns it over. The move from Leith: a desperate attack, exactly as you said it would come. Hesper's board was ready for it. It's over in two moves. She has won the game." },
-  { when: (s) => V(s, "c_hes_move") === 2, text: "She turns it over. Your attack worked, mostly. The game went on for nineteen more postcards and ended, on this one, in a draw that both of them were obviously delighted with." },
+  { when: (s) => V(s, "c_hes_move") === 2, text: "She turns it over. Your attack worked, mostly. The game went on for a few more postcards and ended, on this one, in a draw that both of them were obviously delighted with." },
   { when: (s) => V(s, "c_hes_move") !== 1 && V(s, "c_hes_move") !== 2, text: "She turns it over. The Spell from March came too late. The game is lost, gracefully, in the handwriting of somebody who enjoyed every week of it." },
   N("Under the move, in smaller writing, there is a postscript. Hesper reads it, and goes very still."),
   Q("hesper", "'P.S. Saw your Imogen in Edinburgh at Easter. She asked after you. She didn't know if she was allowed to.'"),
@@ -943,7 +949,8 @@ scene("c_street_cup", { steps: [
     O("\"Flip a coin.\"", [MEQ("Flip a coin."), N("You flip a coin. It rolls under the bench. All three of them spend five minutes under the bench, and come out friends.")])
   ] },
   { prompt: "And the card under Nell's knee?", choice: [
-    O("\"Nell. Knee.\"", [MEQ("Nell. Knee."), N("Nell lifts her knee without a word. There is a card under it. She looks at you with enormous respect."), Q("nell", "Nobody ever checks the knee."), AFF1("nell", "checked the knee")]),
+    O("\"Nell. Knee. Again.\"", [MEQ("Nell. Knee. Again."), N("Nell lifts her knee. There is a card under it. She doesn't even pretend to be surprised."), Q("nell", "You ALWAYS check the knee. I'm going to need another knee."), AFF1("nell", "checked the knee")], { when: (s) => !!(s.flags || {}).tut_nell_knee }),
+    O("\"Nell. Knee.\"", [MEQ("Nell. Knee."), N("Nell lifts her knee without a word. There is a card under it. She looks at you with enormous respect."), Q("nell", "Nobody ever checks the knee."), AFF1("nell", "checked the knee")], { when: (s) => !(s.flags || {}).tut_nell_knee }),
     O("Pretend not to see.", [N("You pretend not to see. Nell wins the next round, beams at you, and quietly gives the card back to Leo at the end, as if that had been the plan all along.")])
   ] },
   N("The championship ends in a three-way draw, which all three of them declare a victory. The pigeon does not attend the ceremony."),
@@ -1005,7 +1012,8 @@ scene("c_fake_foils", { steps: [
   { when: (s) => V(s, "c_fake_ok") < 3, say: "dot", alias: ALIAS("dot"), text: "\"Good enough for Form 12. I'll take them to Dex for a second look. Two pairs of eyes. That's procedure.\"" },
   NOTE("dot", "You helped her spot counterfeit foils sold to children on Main Street. She means to meet the seller at the Saturday ferry, with Gladys."),
   { time: 60 },
-  Q("dot", "Eighteen. A misprint card from the evidence locker that's been there since before my time; nobody will ever claim it, it's printed upside down. A pack from the confiscated stock, sealed and genuine, I checked. And a card for your trouble."),
+  Q("dot", "Eighteen. A misprint card from the evidence locker that's been there since before my time; nobody will ever claim it, it's printed upside down. A pack from the confiscated stock, sealed and genuine, I checked."),
+  N("She has you sign for both. On the form there is a third line, already filled in: ONE CARD, FOR TROUBLE."),
   ...J.PAY("c_fake_foils")
 ] });
 
@@ -1053,7 +1061,8 @@ scene("c_jar_back", { steps: [
   FEEL("farida", "ezekiel", 1, "noticed he hadn't come"), AFF1("farida", "checked on her regular"),
   NOTE("farida", "Noticed when the sexton, Ezekiel Marsh, stopped coming for his Friday tea. You took it up to him: it was his knee."),
   { time: 20 },
-  Q("farida", "Fifteen. And from the tin under the stall, two cards: one from Merrick's IOUs, and one Mr. Marsh paid me with years ago and I never had the heart to play."),
+  Q("farida", "Fifteen. And this. Mr. Marsh paid me with it, years ago, and I never had the heart to play it."),
+  N("She thinks, goes back to the tin under the stall, and adds one of Merrick's on top."),
   ...J.PAY("c_jar_for_ezekiel")
 ] });
 

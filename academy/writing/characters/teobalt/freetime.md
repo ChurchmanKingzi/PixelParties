@@ -129,10 +129,10 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | post_placement | 1 | `Grund` | 41 | 7 | 2 | **0** | 15 Fakten |
 | evening1 | 1 | `Grund` | 12 | 5 | 0 | **0** | 5 Fakten |
 | day2 | 2 | `Grund` `rare_lobby` | 27 | 6 | 1 | **0** | 7 Fakten |
-| classes | 3, 5 | `Grund` | 12 | 5 | 0 | **0** | 4 Fakten |
-| club_fair | 3–4 | `Grund` | 17 | 7 | 0 | **0** | 6 Fakten |
-| bonfire | 5–6 | `Grund` | 17 | 9 | 0 | **0** | 7 Fakten |
-| town | 6–7 | `Grund` | 14 | 5 | 0 | **0** | 6 Fakten |
+| classes | 3, 5 | `Grund` | 18 | 5 | 1 | **0** | 4 Fakten |
+| club_fair | 3–4 | `Grund` | 19 | 7 | 0 | **0** | 6 Fakten |
+| bonfire | 5–6 | `Grund` | 18 | 9 | 0 | **0** | 7 Fakten |
+| town | 6–7 | `Grund` | 16 | 5 | 0 | **0** | 6 Fakten |
 | beach | 7 | `Grund` | 11 | 4 | 0 | **0** | 3 Fakten |
 | week2 | ab 8 | `Grund` | 16 | 5 | 0 | **0** | 5 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | **fehlt** | | | | | |
@@ -142,13 +142,12 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:816` (10 Zeilen):
+`93-talk-g3.js:840` (9 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … + e.what + … + e.when + … + e.where + … He taps the clipboard. \"It's on the rota. Everything is on the rota.\"
 - [immer] \"Council session this afternoon, two till five, in the chamber. Open to any student. … Thursdays are petitions and rulings. … Mondays are the agenda. … Nobody…
 - [immer] \"Jun-ho is in the student lounge until ten, rearranging the board games by complexity. He says it's a kindness. The lounge hasn't been consulted.\"
-- [immer] \"Mornings, I'm in the library until eleven. Third table from the window; it gets the light at a quarter past nine. I've timed it. Item: worth knowing.\"
-- [immer] \"Room inspection on the fourteenth. Tell bungalow seven: corners. It's always the corners. And under the beds.\"
+- [immer] \"Before the bell, I'm in the library. Third table from the window; it gets the light at a quarter past eight. I've timed it. Item: worth knowing.\"
 - [immer] \"Evening. The Rare common room has a rota for the kettle. It works. I'm told that's unusual. I'm told that in a tone.\"
 - [immer] teobalt_teal_noticed … \"Still teal.\" He points the pen at you, kindly. \"Teal is a column, not a criticism.\"
 - [immer] \"Item: somebody nominated me for first-year representative. I suspect Pilar. I filled in a second form to say I was surprised.\" A pause. \"The ballot is … to…
@@ -181,4 +180,5 @@ Fehlende Stufen: tod (es gilt dann die jüngste frühere Stufe).
 - `knows:hedda_4` „She starts a new petition roughly every week and actually collects the signatur…“ in `talk_teobalt_post_placement`
 - `knows:maisie_x_talks_to_machines` „She talks to machines like animals: pats a mended lamp and says good morning to…“ in `talk_teobalt_post_placement`
 - `knows:teobalt_x_teal` „He color-codes the people on his lists, and Rowan is teal.“ in `talk_teobalt_day2`
+- `knows:teobalt_x_unexplained_list` „He keeps a list of everything nobody at the Academy has explained yet; at the t…“ in `talk_teobalt_classes`
 <!-- GEN:END -->

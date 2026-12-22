@@ -22,7 +22,7 @@ Unter der einzigen trockenen Markise am Heck sitzt Victoria Capulet mit Spitzens
 - Ihre Schwester Ophelia ist Zweitjährige und wartet am Pier (`victoria_said_sister`, `victoria_8`); Ophelia schreibt nichts, was nicht stimmt; wer unfreundlich ist, bei dem soll Victoria ihren Namen sagen (`victoria_x_ophelia_protects`); Ophelia sagt „Meaning what?“ aus Zuneigung (`ophelia_habit`). Victoria setzte die Akademie gegen die Familie durch, indem sie neun Tage kein Mittagessen aß (`victoria_x_refused_lunch`). „You won't have to manage on your own“ kränkt sie („I am managing on my own.“).
 - Victoria weiß `rowan_x_no_jacket`, `rowan_x_bungalow7`. Sie wohnt in Rare Hall, Zimmer 203 („I have not seen the room. I have seen the number.“, `victoria_x_rare_hall`).
 - Stilles Sitzen (`victoria_sat`): elf Minuten, Rowans Hände sind dabei ruhig – „You did not fill them. Thank you.“
-- `chat_victoria`: Sie schaut auf die Stelle, wo das Kielwasser zum Meer wird: „It is not a line. It is a decision.“ (`victoria_x_watches_wake`); ein vorgetäuschtes „There, it just went“ durchschaut sie (Aff −1). Rowan erzählt ggf. vom Waschsalon (`rowan_x_laundromat_work`; ein einzelner Schuh in der Trommel). Vier Seefahrten, einmal etwas im Wasser: eine einzelne Zitrone, elf Minuten angeschaut, „the best thing I have seen at sea“ (`victoria_x_lemon`). Bänder: eine Farbe pro Wochentag, heute Montag; zweimal falsche Farbe, „I do not discuss the Thursday“ (`victoria_6`). Schirm „for the sun, and in case the sea tries anything“ (`victoria_x_parasol`).
+- `chat_victoria`: Sie schaut auf die Stelle, wo das Kielwasser zum Meer wird: „It is not a line. It is a decision.“ (`victoria_x_watches_wake`); ein vorgetäuschtes „There, it just went“ durchschaut sie (Aff −1). Rowan erzählt ggf. vom Waschsalon (`rowan_x_laundromat_work`; ein einzelner Schuh in der Trommel). Vier Seefahrten, einmal etwas im Wasser: eine einzelne Zitrone, sieben Minuten angeschaut, „the best thing I have seen at sea“ (`victoria_x_lemon`). Bänder: eine Farbe pro Wochentag, heute Montag; zweimal falsche Farbe, „I do not discuss the Thursday“ (`victoria_6`). Schirm „for the sun, and in case the sea tries anything“ (`victoria_x_parasol`).
 - Deck: Pretty Things – Moonlight Butterfly, Cute Bird, Rainbow's Arrow, Angelfeather Arrow, Gems, Heal, Healing Melody, Golden Apple, Magic Ruby; nach Schönheit gewählt, „Each card is a small window“ (`victoria_like_3`). Rowan sagt laut, es habe keinen Motor und keinen Finisher; sie findet es „perfectly accurate“.
 - Spiel: Fragt Rowan an Bord, sagt sie „After we dock. At a table.“ (`victoria_game_after_docks`, `victoria_dislike_3`: kein Spiel in der Menge).
 - Insel (`isle_victoria`, Schattenbank am Rand des Quad): Tageskarte von ihrer Zimmergenossin „Miss Lund“ (Pippa; `victoria_5`, `victoria_x_roommate_pippa`): ROOM. BENCH (the one in the shade). LUNCH — I'll fetch you. BENCH again, if you like. 6:00 SUPPER. „P. writes tomorrow's tonight.“ Pippa fragte, was sie gern darauf hätte (Victoria +2 zu Pippa, wenn Rowan danach fragt).
@@ -39,12 +39,12 @@ Still, langsam, genau; Komik entsteht aus Victorias wörtlicher Logik und den la
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~3743 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_victoria` — 35-stern-a.js:933 · ~1085 Wörter
+**Code-Szenen** (5, zusammen ~3748 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_victoria` — 35-stern-a.js:933 · ~1086 Wörter
 - `deck_victoria` — 35-stern-a.js:1342 · ~393 Wörter
-- `chat_victoria` — 35-stern-a.js:1087 · ~1494 Wörter
+- `chat_victoria` — 35-stern-a.js:1087 · ~1498 Wörter
 - `isle_victoria` — 35-stern-a.js:1806 · ~541 Wörter
-- `chal_victoria` — 46-isle-challenge.js:527 · ~230 Wörter
+- `chal_victoria` — 46-isle-challenge.js:528 · ~230 Wörter
 
 **Auslöser:**
 - Platz `ferry_stern` (victoria) → `ferry_victoria`

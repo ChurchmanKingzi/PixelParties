@@ -44,10 +44,11 @@ scene("lounge_watch", {
     { label: "next_4" },
     { label: "end_3" },
     {
-      text: "A freckled deckhand on his break, a mug of tea in one hand and a deck of cards in the other, says, \"Go on, then. One. I've got eleven minutes.\""
+      text: "A freckled deckhand on his break, a mug of tea in one hand and a deck of cards in the other, jerks his chin at the brass plate. \"Crew champion, three years running. Purser's got it in writing. One game. I've got eleven minutes.\""
     },
     { show: "gideon" },
-    { text: "Gideon inclines his head a quarter of an inch. \"How kind.\"" },
+    { text: "Gideon inclines his head a quarter of an inch. \"Then you have a standing. Do sit.\"" },
+    { when: (s)=>!!s.flags["gideon_rule_stated"], text: "At the end of the table [[inya|the girl with the bunny clip]] opens her mouth, shuts it again, and goes slowly pink." },
     { text: "You find a spot at the rail of the crowd where you can see both hands." },
     { text: "The deckhand leads with everything he has: an Attack on turn one, another on turn two, a Creature behind it. Gideon does nothing. He builds." },
     { text: "A single Guardian Beast, two, then a third, set one beside the other like fence posts. The deckhand commits again on turn three and the board blinks." },
@@ -130,7 +131,7 @@ scene("lounge_galley", {
     { jump: "choiceend_1" },
     { label: "choiceend_1" },
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_6" },
-    { say: "nathan", text: "\"A ROLL! Rowan, do you have three coins? Mine are in my trunk, and my trunk is in the hold. I have… a button.\"", mood: "happy" },
+    { say: "nathan", text: "\"A ROLL! Rowan, do you have three coins? I had FOUR, and I bet them. I have… a button.\"", mood: "happy" },
     LEARN("nathan_like_2", "nathan_x_no_coins"),
     { when: (s)=>!(!!s.flags["follow_baylee"]), jump: "next_8" },
     { say: "baylee", text: "\"No.\"" },
@@ -177,7 +178,7 @@ scene("lounge_binder", {
     },
     LEARN("tomi_1"),
     {
-      text: "You find, tucked into the back pocket, a small notebook. On the first page: a column of initials and numbers. G.P. 3–0. Then, next to it, in smaller letters: *never first. counters. 3 for 3.*"
+      text: (s)=>{ const n = s.flags["saw_beasts"] ? 4 : 3; return "You find, tucked into the back pocket, a small notebook. On the first page: a column of initials and numbers. G.P. " + n + "–0. Then, next to it, in smaller letters: *never first. counters. " + n + " for " + n + ".*"; }
     },
     LEARN("tomi_x_scouting_notes", "gideon_5"),
     { text: "You close it. It is not yours, and you have a conscience, or at least a very strict aunt." },
@@ -221,7 +222,7 @@ scene("table_vouch", {
           goto: "opt_6"
         },
         {
-          text: "\"Never mind my standing. She's waited twenty minutes and she's beaten three people. That should be enough for anyone.\"",
+          text: "\"Never mind my standing. She's waited since breakfast and she's beaten three people. That should be enough for anyone.\"",
           goto: "opt_7"
         }
       ]
@@ -257,7 +258,7 @@ scene("table_vouch", {
     { label: "opt_7" },
     {
       say: "rowan",
-      text: "\"Never mind my standing. She's waited twenty minutes and she's beaten three people. That should be enough for anyone.\""
+      text: "\"Never mind my standing. She's waited since breakfast and she's beaten three people. That should be enough for anyone.\""
     },
     {
       say: "gideon",

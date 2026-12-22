@@ -34,8 +34,8 @@ Leise Komödie über einen Mann, der Gefühle als Sicherheitsdaten führt. Teoba
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1060 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tf_notice` — 44-teobalt-freddie.js:55 · ~1060 Wörter
+**Code-Szenen** (1, zusammen ~1064 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `tf_notice` — 44-teobalt-freddie.js:55 · ~1064 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` (teobalt) → `tf_notice`
@@ -55,7 +55,6 @@ Leise Komödie über einen Mann, der Gefühle als Sicherheitsdaten führt. Teoba
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - Rowan erfährt teobalt_x_clipboard („He carries a clipboard.“)
-- teobalt erfährt von Rowan rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“) — wenn nicht !met_teobalt › wenn !isle_teobalt_done
 - teobalt erfährt von Rowan rowan_x_bungalow7 („He lives in Bungalow 7 in the Commons with Nathan and Baylee.“) — wenn !met_teobalt
 - lernt teobalt kennen (Teobalt Fullington) — wenn !met_teobalt
 - Notiz teobalt: „Lives in Rare Hall.“ — wenn !met_teobalt

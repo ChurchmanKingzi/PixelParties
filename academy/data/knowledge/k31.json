@@ -91,68 +91,68 @@
    "key": "cas_x_stage_minute",
    "scene": "talk_cas_classes",
    "file": "93-talk-g3.js",
-   "day": 3,
+   "day": 5,
    "from": "08:00",
-   "to": "14:30",
+   "to": "19:00",
    "how": "told",
    "learner": "rowan",
-   "cond": "or day 5 until 19:00",
-   "note": "told on day 3 or day 5 (both variants)"
+   "cond": "when D5",
+   "note": "told on day 5"
   },
   {
    "key": "cas_x_stage_minute",
    "scene": "talk_cas_classes",
    "file": "93-talk-g3.js",
-   "day": 3,
+   "day": 5,
    "from": "08:00",
-   "to": "14:30",
+   "to": "19:00",
    "how": "told",
    "learner": "rowan",
-   "cond": "option \"What did Ms. Laurent say?\"; or day 5 until 19:00"
+   "cond": "option \"What did Ms. Laurent say?\""
   },
   {
    "key": "marit_x_silent_minute",
    "scene": "talk_cas_classes",
    "file": "93-talk-g3.js",
-   "day": 3,
+   "day": 5,
    "from": "08:00",
-   "to": "14:30",
+   "to": "19:00",
    "how": "seen",
    "learner": "cas",
-   "cond": "when D3"
+   "cond": "when D5"
   },
   {
    "key": "marit_x_silent_minute",
    "scene": "talk_cas_classes",
    "file": "93-talk-g3.js",
-   "day": 3,
+   "day": 5,
    "from": "08:00",
-   "to": "14:30",
+   "to": "19:00",
    "how": "told",
    "learner": "rowan",
-   "cond": "when D3"
+   "cond": "when D5"
   },
   {
    "key": "victoria_x_silent_minute",
    "scene": "talk_cas_classes",
    "file": "93-talk-g3.js",
-   "day": 3,
+   "day": 5,
    "from": "08:00",
-   "to": "14:30",
+   "to": "19:00",
    "how": "seen",
    "learner": "cas",
-   "cond": "when D3"
+   "cond": "when D5"
   },
   {
    "key": "victoria_x_silent_minute",
    "scene": "talk_cas_classes",
    "file": "93-talk-g3.js",
-   "day": 3,
+   "day": 5,
    "from": "08:00",
-   "to": "14:30",
+   "to": "19:00",
    "how": "told",
    "learner": "rowan",
-   "cond": "when D3"
+   "cond": "when D5"
   },
   {
    "key": "cas_dislike_2",
@@ -1325,23 +1325,23 @@
    "key": "marit_x_silent_minute",
    "scene": "talk_marit_classes",
    "file": "93-talk-g3.js",
-   "day": 3,
+   "day": 5,
    "from": "08:00",
-   "to": "14:30",
+   "to": "19:00",
    "how": "told",
    "learner": "rowan",
-   "cond": "when D3"
+   "cond": "when D5"
   },
   {
    "key": "marit_x_silent_minute",
    "scene": "talk_marit_classes",
    "file": "93-talk-g3.js",
-   "day": 3,
+   "day": 5,
    "from": "08:00",
-   "to": "14:30",
+   "to": "19:00",
    "how": "told",
    "learner": "rowan",
-   "cond": "day 3; option \"What's the hardest part of the silent minute?\""
+   "cond": "day 5; option \"What's the hardest part of the silent minute?\""
   },
   {
    "key": "eloise_x_theater_banner",
@@ -1509,7 +1509,7 @@
    "to": "10:00",
    "how": "told",
    "learner": "rowan",
-   "cond": "day 6; option \"What was the truer thing? The one you weren't going to say.\""
+   "cond": "day 6; option \"What was the truer thing? The one you didn't say.\""
   },
   {
    "key": "junho_x_napkin_redesign",
@@ -1793,22 +1793,22 @@
    "scene": "talk_noor_bonfire",
    "file": "93-talk-g3.js",
    "day": 5,
-   "from": "19:00",
+   "from": "20:15",
    "to": "23:59",
    "how": "told",
    "learner": "rowan",
-   "cond": "when D5"
+   "cond": "day 5, once the firelight duels have been played"
   },
   {
    "key": "noor_x_declined_rulings",
    "scene": "talk_noor_bonfire",
    "file": "93-talk-g3.js",
    "day": 5,
-   "from": "19:00",
+   "from": "20:15",
    "to": "23:59",
    "how": "told",
    "learner": "rowan",
-   "cond": "day 5; option \"Why decline the two?\""
+   "cond": "day 5, once the firelight duels have been played; option \"Why decline the two?\""
   },
   {
    "key": "sunny_x_medal_table",
@@ -2076,12 +2076,12 @@
    "key": "pippa_x_silent_minute",
    "scene": "talk_pippa_classes",
    "file": "93-talk-g3.js",
-   "day": 3,
+   "day": 5,
    "from": "08:00",
-   "to": "14:30",
+   "to": "19:00",
    "how": "told",
    "learner": "rowan",
-   "cond": "or day 5 until 19:00"
+   "cond": "when D5"
   },
   {
    "key": "victoria_x_looks_beside",
@@ -3391,23 +3391,23 @@
    "key": "cas_x_stage_minute",
    "scene": "talk_victoria_classes",
    "file": "93-talk-g3.js",
-   "day": 3,
+   "day": 5,
    "from": "08:00",
-   "to": "14:30",
+   "to": "19:00",
    "how": "told",
    "learner": "rowan",
-   "cond": "when D3"
+   "cond": "when D5"
   },
   {
    "key": "cas_x_stage_minute",
    "scene": "talk_victoria_classes",
    "file": "93-talk-g3.js",
-   "day": 3,
+   "day": 5,
    "from": "08:00",
-   "to": "14:30",
+   "to": "19:00",
    "how": "seen",
    "learner": "victoria",
-   "cond": "when D3"
+   "cond": "when D5"
   },
   {
    "key": "victoria_3",
@@ -3435,12 +3435,12 @@
    "key": "victoria_x_silent_minute",
    "scene": "talk_victoria_classes",
    "file": "93-talk-g3.js",
-   "day": 3,
+   "day": 5,
    "from": "08:00",
-   "to": "14:30",
+   "to": "19:00",
    "how": "told",
    "learner": "rowan",
-   "cond": "when D3"
+   "cond": "when D5"
   },
   {
    "key": "eloise_x_theater_banner",

@@ -626,10 +626,12 @@ scene("chat_georgie", {
         NOTE("georgie", "Likes the part of a tournament after the last handshake, when people share sandwiches."),
         { time: 3 }
       ] },
-      { text: "\"Have you met Branden? Flame-orange hair, about ten?\"", when: (s)=>!!s.flags["met_branden"]&&!s.flags["chat_georgie_4"], steps: [
-        { say: "rowan", text: "\"Have you met Branden? Flame-orange hair, about ten?\"" },
-        { say: "georgie", text: "\"…Yes.\" Barely audible. \"He's at every nationals. Since I was eleven.\"" },
-        { say: "georgie", text: "\"He asks me for a game every time. In the corridor, usually. Once in a lift.\" She thinks about it. \"He's very good. He plays as if the game might run away if he doesn't hurry.\"" },
+      { text: (s)=> s.flags["georgie_said_after"] ? "\"Does Branden ask you every year?\"" : "\"Have you met Branden? Flame-orange hair, about ten?\"", when: (s)=>!!s.flags["met_branden"]&&!s.flags["chat_georgie_4"], steps: [
+        { when: (s)=>!!s.flags["georgie_said_after"], say: "rowan", text: "\"Does Branden ask you every year?\"" },
+        { when: (s)=>!!s.flags["georgie_said_after"], say: "georgie", text: "\"At every nationals. Every single one.\" Barely audible." },
+        { when: (s)=>!s.flags["georgie_said_after"], say: "rowan", text: "\"Have you met Branden? Flame-orange hair, about ten?\"" },
+        { when: (s)=>!s.flags["georgie_said_after"], say: "georgie", text: "\"…Yes.\" Barely audible. \"He's at every nationals. Every single one.\"" },
+        { say: "georgie", text: "\"He asks me for a game every time. In the corridor, usually. Once in an elevator.\" She thinks about it. \"He's very good. He plays as if the game might run away if he doesn't hurry.\"" },
         LEARN("georgie_9"),
         { choice: [
           { text: "\"Has he ever beaten you?\"", steps: [
@@ -792,7 +794,7 @@ scene("chat_pippa", {
         { say: "rowan", text: "\"You talk about Georgie like family.\"" },
         { say: "pippa", text: "\"Do I? Good.\"" },
         { text: "She pats one of her bulging pockets without looking. Something in it is unmistakably a squashed bread roll." },
-        { say: "pippa", text: "\"For later. She'll say she had tea. Tea is a drink.\" A shrug. \"Since the harbor this morning. I've decided I'm her older sister. It's not up for discussion.\"" },
+        { say: "pippa", text: "\"For later. She'll say she had tea. Tea is a drink.\" A shrug. \"Since the harbor. I've decided I'm her older sister. It's not up for discussion.\"" },
         LEARN("pippa_2"),
         { choice: [
           { text: "\"Georgie's lucky. Everybody needs someone that handy around.\"", steps: [
@@ -802,8 +804,8 @@ scene("chat_pippa", {
             { say: "pippa", text: "\"Yes. I'm very handy. Ask anyone.\" The grin arrives a little late." },
             { flag: "chat_pippa_cold_2" }
           ] },
-          { text: "\"Since this morning is quick, for a sister.\"", steps: [
-            { say: "rowan", text: "\"Since this morning is quick, for a sister.\"" },
+          { text: "\"Since the harbor is quick, for a sister.\"", steps: [
+            { say: "rowan", text: "\"Since the harbor is quick, for a sister.\"" },
             { say: "pippa", text: "\"I've had practice. Three little brothers, at home. You learn to spot the one who hasn't eaten and isn't going to say.\"" },
             LEARN("pippa_6"),
           ] },
@@ -842,7 +844,7 @@ scene("chat_pippa", {
         { show: "georgie" },
         { text: "Without looking, she takes a squashed bread roll out of one of her bulging pockets and puts it down on the rope beside Georgie, the way you would put down a coaster." },
         { say: "georgie", text: "\"I had tea.\"" },
-        { say: "pippa", text: "\"Tea is a drink, Georgie.\" Back to you. \"Since the harbor this morning. I've decided I'm her older sister. It's not up for discussion.\"" },
+        { say: "pippa", text: "\"Tea is a drink, Georgie.\" Back to you. \"Since the harbor. I've decided I'm her older sister. It's not up for discussion.\"" },
         LEARN("pippa_2"),
         { say: "georgie", text: "\"I can hear you.\"" },
         { say: "pippa", text: "\"Good. Now you've been told.\"" },
@@ -854,8 +856,8 @@ scene("chat_pippa", {
             { say: "pippa", text: "\"Yes. I'm very handy. Ask anyone.\" The grin arrives a little late." },
             { flag: "chat_pippa_cold_2" }
           ] },
-          { text: "\"Since this morning is quick, for a sister.\"", steps: [
-            { say: "rowan", text: "\"Since this morning is quick, for a sister.\"" },
+          { text: "\"Since the harbor is quick, for a sister.\"", steps: [
+            { say: "rowan", text: "\"Since the harbor is quick, for a sister.\"" },
             { say: "pippa", text: "\"I've had practice. Three little brothers, at home. You learn to spot the one who hasn't eaten and isn't going to say.\"" },
             LEARN("pippa_6"),
           ] },

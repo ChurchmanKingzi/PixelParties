@@ -30,9 +30,9 @@ Kein Gespräch über Gefühle; Taten statt Entschuldigung.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~255 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (2, zusammen ~263 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_inya_amends` — 71-q-inya.js:378 · ~85 Wörter
-- `q_inya_back` — 71-q-inya.js:398 · ~170 Wörter
+- `q_inya_back` — 71-q-inya.js:398 · ~178 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_inya_back` → `q_inya_back` 18:30–21:30, wiederholbar

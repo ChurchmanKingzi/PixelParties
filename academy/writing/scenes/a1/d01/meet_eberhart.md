@@ -38,11 +38,11 @@ Knapp, förmlich, deutsch geprägte Satzstellung, ohne Smalltalk; trockene Komik
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~2206 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_eberhart` — 32-deck-b.js:1013 · ~715 Wörter
-- `chat_eberhart` — 32-deck-b.js:1148 · ~744 Wörter
+**Code-Szenen** (4, zusammen ~2215 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_eberhart` — 32-deck-b.js:1013 · ~718 Wörter
+- `chat_eberhart` — 32-deck-b.js:1148 · ~750 Wörter
 - `isle_eberhart` — 32-deck-b.js:1431 · ~580 Wörter
-- `chal_eberhart` — 46-isle-challenge.js:551 · ~167 Wörter
+- `chal_eberhart` — 46-isle-challenge.js:552 · ~167 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` (eberhart) → `ferry_eberhart`
@@ -141,7 +141,7 @@ Knapp, förmlich, deutsch geprägte Satzstellung, ohne Smalltalk; trockene Komik
 - Rowan erfährt eberhart_x_no_betting („He does not bet.“) — wenn nicht met_eberhart › wenn ship_knows_wildcard (`ferry_eberhart`)
 - eberhart erfährt von Rowan rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) — wenn nicht met_eberhart › wenn ship_knows_wildcard (`ferry_eberhart`)
 - eberhart erfährt von Rowan rowan_x_no_jacket („He arrived without a red jacket; his was issued on the island.“) — wenn nicht met_eberhart › wenn !ship_knows_wildcard (`ferry_eberhart`)
-- Rowan erfährt eberhart_1 („He trains to a written regimen pinned square to his wall: five in the morning, every day.“), eberhart_x_paces („He measures distances in paces: the ferry deck is forty-one round, Rare Hall to the domes…“) — wenn nicht met_eberhart (`ferry_eberhart`)
+- Rowan erfährt eberhart_1 („He trains to a written regimen pinned square to his wall: five in the morning, every day.“), eberhart_x_paces („He measures distances in paces: the ferry deck is a hundred and twelve round, Rare Hall t…“) — wenn nicht met_eberhart (`ferry_eberhart`)
 - Rowan erfährt eberhart_3 („He says no to nearly every invitation, politely, and means nothing unfriendly by it.“) — wenn nicht met_eberhart (`ferry_eberhart`)
 - +eberhart_ferry_met — wenn nicht met_eberhart (`ferry_eberhart`)
 - +chat_eberhart_done — wenn chat_eberhart_1 && chat_eberhart_2 && (!chat_mikoto_offered || chat_eberhart_3) (`chat_eberhart`)
@@ -150,7 +150,7 @@ Knapp, förmlich, deutsch geprägte Satzstellung, ohne Smalltalk; trockene Komik
 - Rowan erfährt eberhart_habit („a short, correct bow of the head in place of hello, thank you or goodbye“) — wenn nicht isle_eberhart_done › wenn !met_eberhart (`isle_eberhart`)
 - Rowan erfährt eberhart_x_dorm („He lives in Rare Hall.“) — wenn nicht isle_eberhart_done › wenn !met_eberhart (`isle_eberhart`)
 - lernt eberhart kennen (Eberhart von Düsterwald) — wenn nicht isle_eberhart_done (`isle_eberhart`)
-- Rowan erfährt eberhart_x_paces („He measures distances in paces: the ferry deck is forty-one round, Rare Hall to the domes…“), eberhart_x_chairs_low („He thinks the chairs in the domes are too low, and told the floor judge so.“) — wenn nicht isle_eberhart_done (`isle_eberhart`)
+- Rowan erfährt eberhart_x_paces („He measures distances in paces: the ferry deck is a hundred and twelve round, Rare Hall t…“), eberhart_x_chairs_low („He thinks the chairs in the domes are too low, and told the floor judge so.“) — wenn nicht isle_eberhart_done (`isle_eberhart`)
 - eberhart erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn nicht isle_eberhart_done › wenn placement_won (`isle_eberhart`)
 - eberhart erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn nicht isle_eberhart_done › wenn placement_lost (`isle_eberhart`)
 - Notiz eberhart: „Carried the Rare Hall trunks in by himself. Walks round the Hall's cat and says it is not…“ — wenn nicht isle_eberhart_done (`isle_eberhart`)
@@ -162,6 +162,7 @@ Knapp, förmlich, deutsch geprägte Satzstellung, ohne Smalltalk; trockene Komik
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `eberhart_shuffle_owed` → Freetime eberhart, Logik in 71-q-eberhart.js
+- weiß `eberhart_6` („His roommate calls him by a cutesy nickname, and he has asked him to …“) → Freetime eberhart
 - weiß `eberhart_x_chairs_low` („He thinks the chairs in the domes are too low, and told the floor jud…“) → Freetime eberhart
 - `isle_eberhart_done` → Freetime eberhart
 <!-- GEN:END -->

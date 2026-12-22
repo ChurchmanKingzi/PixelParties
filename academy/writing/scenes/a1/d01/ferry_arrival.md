@@ -61,14 +61,14 @@ Großer, warmer Ensemble-Moment mit Kamerafahrt über das Deck: jede Gruppe ein 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (7, zusammen ~8480 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (7, zusammen ~8478 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_arrival` — 39-arrival.js:3 · ~583 Wörter
 - `arrival_hub` — 39-arrival.js:73 · ~196 Wörter
 - `arrival_bow` — 39-arrival.js:213 · ~1455 Wörter
 - `arrival_stairs` — 39-arrival.js:452 · ~2038 Wörter
 - `arrival_stern` — 39-arrival.js:822 · ~1742 Wörter
-- `arrival_mid` — 39-arrival.js:1188 · ~1850 Wörter
-- `arrival_finale` — 39-arrival.js:1549 · ~616 Wörter
+- `arrival_mid` — 39-arrival.js:1189 · ~1848 Wörter
+- `arrival_finale` — 39-arrival.js:1550 · ~616 Wörter
 
 **Auslöser:**
 - Ereignis `ferry_arrival` → `ferry_arrival`, Tag 1 10:25
@@ -92,7 +92,7 @@ Großer, warmer Ensemble-Moment mit Kamerafahrt über das Deck: jede Gruppe ein 
 - `viktor_notch` ← `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor › Option „Look where the third line points. "Wh…]
 - $aff_baylee ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [über dock_consequences › wenn nicht !(ferry_table_lost) › Option „Acc…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn $placement_r3 === id › Sieg]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn $placement_r3 === id › Niederl…]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „Between Nathan and Baylee.“]; +82
 - $aff_ed ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed › Option „"I can see it. Would you mind coming back…]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed › Option „"That's a very long drop. Does that hand …]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed › Option „"A hole you can walk down into. Are they …]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed › Option „"Rowan. And I'd rather you didn't fall in…]; +70
-- $aff_nathan ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [über dock_consequences › wenn nicht !(ferry_table_lost) › Option „Acc…]; `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !(ferry_table_won)]; +119
+- $aff_nathan ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [über dock_consequences › wenn nicht !(ferry_table_lost) › Option „Acc…]; `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !(ferry_table_won)]; +122
 - `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn !(inya_has_tip)]
 - `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn nicht !(inya_has_tip)]
 - `ferry_table_lost` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Niederlage]
@@ -162,11 +162,12 @@ Großer, warmer Ensemble-Moment mit Kamerafahrt über das Deck: jede Gruppe ein 
 - `met_tomi` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), +4
 - `met_noor` → `meet_noor` (Tag 1, „Noor und Artikel sieben“), `umb_noor_note` (Tag 18, „Charter Reading Group: Artikel 4, Anmerkung 2“), Logik in 00-world.js
 - `met_livvie` → `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), Logik in 00-world.js, +3
-- `eloise_time_kept` → `meet_eloise` (Tag 1, „Eloise malt den Salon“)
+- `eloise_time_kept` → `meet_eloise` (Tag 1, „Eloise malt den Salon“), Freetime eloise
 - `met_marit` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_eloise` (Tag 1, „Eloise malt den Salon“), `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“), `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“), +6
 - `met_sunny` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_sunny` (Tag 1, „Sunny auf der Reling“), `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), `talk_sunny_advice` (Tag 9, „Sunny gibt Rat“), `talk_sunny_brochure` (Tag 12, „Das Gesicht für die Broschüre“), +6
 - `met_freddie` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `meet_sunny` (Tag 1, „Sunny auf der Reling“), `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), `row_b4` (Tag 1, „Die Veranda von Bungalow 4“), +9
 - `freddie_jumped` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_sunny` (Tag 1, „Sunny auf der Reling“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“)
+- `freddie_held_jacket` → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), Logik in 71-q-freddie.js, Logik in 93-talk-g2.js, Logik in 93-talk-sd2-d.js, Logik in 93-talk-sd3-b.js
 - `met_jessica` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Logik in 00-world.js, +1
 - `met_ashton` → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `meet_sunny` (Tag 1, „Sunny auf der Reling“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), Logik in 00-world.js, +1
 - `met_victoria` → `meet_victoria` (Tag 1, „Victoria unter dem Sonnenschirm“), Logik in 00-world.js
@@ -176,5 +177,5 @@ Großer, warmer Ensemble-Moment mit Kamerafahrt über das Deck: jede Gruppe ein 
 - `met_branden` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“), `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“), `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), Logik in 00-world.js
 - `met_rana` → `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“), `meet_rana` (Tag 1, „Rana auf der Eisentreppe“), Logik in 00-world.js, Logik in 93-talk-g1.js
 - `met_teobalt` → `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“), `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“), `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“), `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“), `tf_coda` (Tag 10–26, „Bahnen in der Bucht“), `bf_wood` (Tag 5, „Holz für das Feuer“), +9
-- `pippa_photographed` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“), `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Logik in 52b-mixer-dance.js, Logik in 54-movie-night.js
+- `pippa_photographed` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“), `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Logik in 52b-mixer-dance.js, Logik in 54-movie-night.js, Logik in 96-church.js, +1
 <!-- GEN:END -->

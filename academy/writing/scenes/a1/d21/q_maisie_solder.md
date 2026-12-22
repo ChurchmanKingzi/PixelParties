@@ -33,7 +33,7 @@ Jede Figur in ihrer eigenen Stimme: Merrick Marktschreier mit plötzlichem Flüs
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~50 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_maisie_solder` — 71-q-maisie.js:266 · ~50 Wörter
+- `q_maisie_solder` — 71-q-maisie.js:267 · ~50 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

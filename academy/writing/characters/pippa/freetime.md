@@ -27,7 +27,7 @@ kind: freetime
 | day2 (T2) | Stranger | Tafel, Orientation | (vorhanden) | — |
 | | F | Orientation-Zählen mit Victoria | "Thirty-one times I moved. She did zero. I've decided zero is a kind of genius." | „"What did you get of the Chancellor?"“ → „Everybody looking, nobody at her.“; AFF +1 |
 | | Fr | selten erreichbar (nur mit Fähre + Brunnen + Linsendeckel) | "You looked at the board like you were reading a letter. I didn't take it. Some faces you just keep." | „"Why didn't you take it?"“ → `pippa_x_not_on_film` vertiefen; AFF +1 |
-| classes (T3/5) | Stranger | Stage Presence, Top Deck | (vorhanden) | — |
+| classes (T3/5) | Stranger | T3 Ashdown „Of what?“, T5 Stage Presence vom Donnerstag, Top Deck | (vorhanden) | — |
 | | F | Ms. Laurents Minute | "I'm going for fifty-five on Friday. Victoria says I should look just next to the audience. She would know." | „"I'll sit in the second row and look next to you."“ → AFF +1 „Offered to help with the minute“ |
 | | Fr | nach ToD, nah | "Without the camera I don't know what my face is doing. Is it doing something now?" | „"It's doing fine."“ (+1) / „"Yes."“ (Tease, +1) |
 | club_fair (T3–4) | Stranger | Stall von 20 Metern | (vorhanden) | — |
@@ -106,12 +106,12 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | post_placement | 1 | `Grund` | 25 | 6 | 2 | **0** | 17 Fakten |
 | evening1 | 1 | `Grund` | 14 | 4 | 1 | **0** | 10 Fakten |
 | day2 | 2 | `Grund` `main_street` `rare_lobby` | 26 | 9 | 0 | **0** | 6 Fakten |
-| classes | 3, 5 | `Grund` | 11 | 4 | 0 | **0** | 5 Fakten |
+| classes | 3, 5 | `Grund` | 15 | 6 | 0 | **0** | 5 Fakten |
 | club_fair | 3–4 | `Grund` | 10 | 3 | 0 | **0** | 4 Fakten |
 | bonfire | 5–6 | `Grund` | 15 | 8 | 0 | **0** | 5 Fakten |
 | town | 6–7 | `Grund` | 16 | 7 | 0 | **0** | 5 Fakten |
 | beach | 7 | `Grund` | 9 | 3 | 0 | **0** | 6 Fakten |
-| week2 | ab 8 | `Grund` | 25 | 8 | 0 | **0** | 7 Fakten |
+| week2 | ab 8 | `Grund` | 23 | 8 | 0 | **0** | 7 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 16 | 3 | 0 | **0** | 8 Fakten |
 | ambient | — | `Grund` | 6 | 0 | 0 | **0** | 3 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -119,7 +119,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:3058` (10 Zeilen):
+`93-talk-g3.js:3145` (10 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … + e.what + … + e.when + … + e.where +
 - [immer] \"Georgie's on the Quad, by the fountain, beating somebody very politely. If you go past, don't watch too hard. She stops when people watch.\"
@@ -129,7 +129,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] pippa_own_darkroom … \"The darkroom's booked by second-years most nights. I've got rolls in a shoebox under the bed waiting their turn. They're very patient. I…
 - [immer] pippa_own_darkroom … \"The new room works! Two rolls last night and nobody knocked. The tap only does the brown thing on Mondays now. I think it misses Mr. Gri…
 - [immer] \"Saw you on the board this morning! Well. Your name. … It's up in the bit where people stop and point. … It's in the bit where people are still deciding. … Th…
-- [immer] \"Rowan! Don't move — no, it's fine, I've got that one already.\"
+- [immer] \"Rowan! Don't — oh, you've moved. Everybody moves when I say it. I should start saying 'carry on'.\"
 - [immer] \"Hang on — don't move.\" She doesn't lift the camera. She just looks, for rather a long time, and you find you haven't moved.
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)

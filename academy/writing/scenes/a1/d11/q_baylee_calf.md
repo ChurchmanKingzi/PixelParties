@@ -20,7 +20,7 @@ Um zwanzig nach acht reißt eine Bö die Vorderhürde vom Pferch, und Lyta steht
 - Das Treiben ist ein Logik-Rätsel (Pfeiltasten/WASD oder Tippen/Klicken auf die Karte: ein Schritt in Richtung der Stelle) im geschlossenen Modul 71-q-baylee-herd.js (`STORY.herd.play`): Lyta weicht aus, zu nah bricht sie geradeaus aus, frontal auf das Tor scheut sie mit dem Wind nach Osten, ins Tor geht sie nur längs der Wand. Die Regel steht vorher in einer Erzählzeile (ausweichen auf zwei Schritte, ausbrechen ganz nah). Hattie hält die Scheunentür (Figur in der Tür, die Kachel ist für Rowan gesperrt) und tritt beim Sieg zur Seite. Ab Schritt 14 Flut am Steg, ab Schritt 24 eine Hürde vor der Scheune. Mit jedem Gatter lösbar; geradeaus von Süden nur mit dem Karren-Gatter.
 - Kein hartes Scheitern: nach drei Fällen (Graben oder weggelaufen) oder 60 Schritten trägt Baylee sie hinein, er war schon im Graben, bevor Rowan da war (`q_baylee_calf` = 2, Fakt `baylee_x_ditch`). Gewonnen: 1 (+3 Baylee, mit Graben +2).
 - Ist Rowan um 20:20 nicht auf dem Hof oder kommt später: q_baylee_calf_late (Hattie: „She went in the ditch. He went in after her.“).
-- q_baylee_wrap (Stelle an Hatties Küchentür oder direkt nach calf_late): Kakao, das Gewitter zieht ab, „The water's been at the barn steps … Morning's soon enough.“ – „Half four.“ Heimweg, Schlaf. Stufe 3.
+- q_baylee_wrap (Stelle an Hatties Küchentür oder direkt nach calf_late): Kakao, das Gewitter zieht ab, „The water's been at the barn steps … Morning's soon enough.“ – „Half past four.“ Heimweg, Schlaf. Stufe 3.
 
 ## Ton
 Das Rätsel ist still und konzentriert mitten im Lärm; Hattie brüllt Anweisungen, Baylee sagt drei Wörter. In der Küche löst sich alles in Wärme und Müdigkeit.
@@ -31,10 +31,10 @@ Das Rätsel ist still und konzentriert mitten im Lärm; Hattie brüllt Anweisung
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~495 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_baylee_calf` — 71-q-baylee.js:514 · ~297 Wörter
-- `q_baylee_calf_late` — 71-q-baylee.js:555 · ~81 Wörter
-- `q_baylee_wrap` — 71-q-baylee.js:567 · ~117 Wörter
+**Code-Szenen** (3, zusammen ~496 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_baylee_calf` — 71-q-baylee.js:516 · ~297 Wörter
+- `q_baylee_calf_late` — 71-q-baylee.js:557 · ~81 Wörter
+- `q_baylee_wrap` — 71-q-baylee.js:569 · ~118 Wörter
 
 **Auslöser:**
 - aufgerufen von `q_baylee_tick` in `q_baylee_storm` (Tag 11–69, „Before the Storm III – Fünf Aufgaben, drei Paar Hände“)

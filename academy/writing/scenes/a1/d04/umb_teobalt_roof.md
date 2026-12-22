@@ -31,7 +31,7 @@ Klein, präzise, komisch durch Ernst; die Rarity-Theorie ist Teobalts Schultersc
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~150 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_teobalt_roof` — 56-arc1-closed.js:355 · ~150 Wörter
+- `umb_teobalt_roof` — 56-arc1-closed.js:362 · ~150 Wörter
 
 **Auslöser:**
 - aufgerufen von `umb_fence` in `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“)
@@ -53,4 +53,5 @@ Klein, präzise, komisch durch Ernst; die Rarity-Theorie ist Teobalts Schultersc
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `teobalt_x_measured_umbra` („He measured Umbra House's roofline with a pencil at arm's length, thr…“) → `umb_fence_teobalt` (Tag 4–7, „Teobalt am Tor von Umbra House“)
+- weiß `teobalt_x_unexplained_list` („He keeps a list of everything nobody at the Academy has explained yet…“) → Freetime teobalt
 <!-- GEN:END -->

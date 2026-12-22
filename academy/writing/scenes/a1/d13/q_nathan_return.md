@@ -36,7 +36,7 @@ Erleichterung mit Nathans Lautstärke; im leisen Fall ein kurzer, unbehaglicher 
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~644 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_nathan_return` — 71-q-nathan.js:713 · ~644 Wörter
+- `q_nathan_return` — 71-q-nathan.js:726 · ~644 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_nathan_return` → `q_nathan_return` 18:30–23:00, wiederholbar

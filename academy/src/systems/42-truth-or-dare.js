@@ -209,7 +209,7 @@ scene("tod_invite", {
       ] },
       { text: "\"Truth or Dare. Isn't that for sleepovers?\"", steps: [
         { say: "rowan", text: "\"Truth or Dare. Isn't that for sleepovers?\"" },
-        { say: "fiona", text: "\"At a sleepover it is played by twelve-year-olds in sleeping bags, with a torch.\"" },
+        { say: "fiona", text: "\"At a sleepover it is played by twelve-year-olds in sleeping bags, with a flashlight.\"" },
         { say: "fiona", text: "\"Tonight it will be played by adults, beside a fire, with a bottle. I expect the difference to become apparent at about midnight.\"" }
       ] }
     ] },
@@ -262,7 +262,7 @@ scene("tod_invite", {
       ] }
     ] },
     { text: "She moves on up the row with the parasol and the envelopes. Behind you Branden is already dealing, very fast, and explaining the rules to Baylee, who knows them." },
-    { when: (s)=>s.minutes < 720, say: "baylee", text: "\"One hand. Then breakfast. Then lectures.\"" },
+    { when: (s)=>s.minutes < 720, say: "baylee", text: "\"One hand. Then lectures.\"" },
     { when: (s)=>s.minutes < 720, say: "branden", text: "\"*Two* hands.\"" },
     { time: 12 }
   ]
@@ -757,13 +757,15 @@ scene("tod_night", {
     { text: "Fiona says nothing at all. She looks at the rock a moment longer than the fire needs, and then away." },
     WITNESS(["rowan", "fiona"], "tobias_x_knows_flowers"),
     NOTE("tobias", "Refused to say who has been leaving flowers on bungalow four's porch, which means he knows."),
-    { text: "Tobias spins and gets Freya, which the whole circle agrees is fate showing off. She picks dare, as she always does, and when he cannot think of one she dares herself, out loud: to run into the sea and back, and then to sit next to him dripping. That is not how the rules work, and nobody minds." },
+    { when: (s)=>!s.flags["tod_freya_swam"], text: "Tobias spins and gets Freya, which the whole circle agrees is fate showing off. She picks dare, as she always does, and when he cannot think of one she dares herself, out loud: to run into the sea and back, and then to sit next to him dripping. That is not how the rules work, and nobody minds." },
+    { when: (s)=>!!s.flags["tod_freya_swam"], text: "Tobias spins and gets Freya, which the whole circle agrees is fate showing off. She is only just dry. She picks dare, as she always does, and when he cannot think of one she dares herself: the sea, again, because the first time she was thinking about the rocks, and then to sit next to him dripping." },
     WITNESS(["rowan", "fiona", "sammy", "tobias", "hedda", "maisie", "leona", "jessica", "ashton", "pippa", "marit", "inya"], "freya_x_always_dare"),
     { say: "tobias", text: "\"Can't.\" Perfectly calm. \"Working.\"" },
     { say: "freya", text: "\"You said that LAST time! Working at what?\"" },
     { say: "tobias", text: "\"…Sitting.\"" },
     REL("freya", "tobias"),
-    { text: "She runs into the black water anyway, shrieking once, comes back streaming, and sits down beside him so close that his sleeve gets the worst of it. Tobias does not move. He looks at the wet sleeve as if he were filing it for later." },
+    { when: (s)=>!s.flags["tod_freya_swam"], text: "She runs into the black water anyway, shrieking once, comes back streaming, and sits down beside him so close that his sleeve gets the worst of it. Tobias does not move. He looks at the wet sleeve as if he were filing it for later." },
+    { when: (s)=>!!s.flags["tod_freya_swam"], text: "Ashton moves his shoes. It is quicker this time, straight in and straight out, and there is no shriek; she says it only works once a night. Then she sits down beside Tobias so close that his sleeve gets the worst of it. He looks at the wet sleeve as if he were filing it for later." },
     // unerreichbar seit TOD_DAY = 3 (Reserve, falls der Tag wandert)
     { when: TOD_FS, text: "Wringing out her braid, Freya glances at you, purely to see whether you are looking. You are, or you look as if you aren't, and she seems to approve of either." },
     { text: "Later the bottle gives Ashton Sammy, who picks dare in his lowest voice, and Ashton dares him to walk round the circle \"as if you own it, old thing\". Sammy does, coat swirling, and it is honestly rather good — right up until a log takes his ankle." },
@@ -925,10 +927,12 @@ scene("tod_night", {
         { when: (s)=>!s.flags["tod_inya_over"] && !s.flags["tod_kissed_inya"] && !!s.flags["tod_named_inya"], say: "inya", text: "\"You said you'd thought about it.\" Her chin is up and her ears are scarlet. \"I dare you to stop thinking.\"" },
         { when: (s)=>!s.flags["tod_inya_over"] && (!!s.flags["tod_kissed_inya"] || !!s.flags["tod_named_inya"]), choice: [
           { text: "Kiss her.", steps: [
-            { text: "Halfway across the sand you meet her coming the other way, because of course she does not wait. It is longer than the first one, and less crooked, and somewhere in the middle of it she laughs against your mouth, as though she has just won something." },
+            { when: (s)=>!s.flags["tod_kissed_inya"], text: "Halfway across the sand you meet her coming the other way, because of course she does not wait. It is a little crooked, and longer than either of you had planned, and somewhere in the middle of it she laughs against your mouth, as though she has just won something." },
+            { when: (s)=>!!s.flags["tod_kissed_inya"], text: "Halfway across the sand you meet her coming the other way, because of course she does not wait. It is longer than the first one, and less crooked, and somewhere in the middle of it she laughs against your mouth, as though she has just won something." },
             { say: "freya", text: "\"*Draw!*\" Delighted. \"That's a draw! Nobody passed!\"" },
             { say: "inya", text: "\"Draws are stupid.\" Breathless, not moving away quite yet. \"…Fine. Two cocoas.\"" },
-            NOTE("inya", "Dared Rowan, in their duel by dare, to kiss her again on his own account. He did; she called it a draw."),
+            Object.assign(NOTE("inya", "Dared Rowan, in their duel by dare, to kiss her again on his own account. He did; she called it a draw."), { when: (s)=>!!s.flags["tod_kissed_inya"] }),
+            Object.assign(NOTE("inya", "Dared Rowan, in their duel by dare, to stop thinking about it and kiss her. He did; she called it a draw."), { when: (s)=>!s.flags["tod_kissed_inya"] }),
             WITNESS(["fiona", "sammy", "tobias", "freya", "hedda", "maisie", "leona", "jessica", "ashton", "pippa", "marit", "inya"], "rowan_x_tod_kiss_inya"),
             AFF("inya", 3, "Didn't pass"),
             { flag: "tod_kissed_inya" },
@@ -1162,6 +1166,7 @@ scene("tod_night", {
       ] },
       { text: "\"My aunt leaves the laundromat light on when I'm out. Same thing, I think.\"", when: (s)=>!!s.flags["fiona_knows_laundromat"], hint: "From the ferry", steps: [
         { say: "rowan", text: "\"My aunt leaves the laundromat light on when I'm out. Same thing, I think.\"" },
+        { flag: "tod_laundromat_light" },
         WITNESS(["fiona", "sammy", "tobias", "freya", "hedda", "maisie", "leona", "jessica", "ashton", "pippa", "marit", "inya"], "rowan_x_laundromat_light", "rowan_x_aunt_dee"),
         { say: "fiona", text: "\"The same thing exactly.\" She looks at you across the jam jars for a long moment. \"Then we are both of us kept lit for. Children of clean linen.\"" },
         AFF("fiona", 2, "Kept lit for, too")
@@ -1179,7 +1184,7 @@ scene("tod_night", {
     { text: "Somebody's phone lights up on the sand: midnight. Fiona looks round the circle." },
     { text: "Maisie is asleep on Leona's shoulder, and Leona is letting her. Freya is flat on her back, naming the stars wrongly and on purpose. Hedda and Ashton are arguing, very quietly, about kippers. Marit is reciting something to the sea, under her breath, for once." },
     { when: (s)=>!!s.flags["tod_jessica_sand"], text: "Jessica is still sitting in the sand in her silk, with her shoes beside her, and has not mentioned the folding chair once." },
-    { text: "Inya has fallen asleep sitting bolt upright, cross-legged, hood up, with the deck box in her lap. The sea seems to be doing for her whatever it is that keeps her awake everywhere else." },
+    { text: "Inya has fallen asleep sitting bolt upright, cross-legged, hood up, with the deck box in her lap. Whatever it is that keeps her awake everywhere else, the sea seems to be dealing with it." },
     { say: "fiona", text: "\"It is midnight. In every account I have read, this is the hour at which the game becomes indecent.\"" },
     { text: "Maisie snores, once, delicately." },
     { say: "fiona", text: "\"I see.\" A long pause. \"Literature has lied to me again.\"" },
@@ -1423,6 +1428,7 @@ scene("tod_turn", {
             { choice: [
               { text: "\"Swim. Now. To the rocks and back.\"", steps: [
                 { say: "rowan", text: "\"Swim. Now. To the rocks and back.\"" },
+                { flag: "tod_freya_swam" },   // Tobias' Runde (tod_night) weiß dann, dass sie schon im Wasser war
                 { say: "freya", text: "\"*Finally.* A dare for a grown woman.\"" },
                 { show: "fiona" },
                 { text: "She is out of her boots, jacket and tie before Fiona has finished saying \"the sea is very dark\", and runs into it in her shirt with a shriek of pure joy." },
@@ -1753,7 +1759,7 @@ scene("tod_turn", {
                   ] },
                   { text: "\"What was the last thing?\"", steps: [
                     { say: "rowan", text: "\"What was the last thing?\"" },
-                    { say: "tobias", text: "\"One question, Vance.\" Not a flicker of heat in it. The calm is the warning." },
+                    { say: "tobias", text: "\"One question, Vance.\" Not a flicker of heat in it. He has already turned his bottle cap over and started looking at somebody else." },
                     AFF("tobias", -2, "Fished for more"),
                     { flag: "tod_pried_tobias" }
                   ] }
@@ -1997,6 +2003,7 @@ scene("tod_turn", {
                 { say: "freya", text: "\"He was emptied by *me*.\" Proudly, from the sand." },
                 { say: "jessica", text: "\"As I said. Excellent company.\" A small pause. \"He is a terrible gossip, and he has never once been wrong.\"" },
                 { when: (s)=>!!s.flags["tod_kissed_bottle"], say: "jessica", text: "\"And he has been kissed once already tonight, by a gentleman. It has quite gone to his head.\"" },
+                { flag: "tod_bottle_named" },   // gelesen in lunch_4 (46g): Jessicas Satz über Bertrand
                 { text: "Fiona tries the name over under her breath, gravely, and finds that it fits." },
                 WITNESS(["rowan", "fiona", "sammy", "tobias", "freya", "hedda", "maisie", "leona", "ashton", "pippa", "marit", "inya"], "jessica_6"),
                 NOTE("jessica", "Named the bottle at Fiona's fire Bertrand, on a dare, and gave him a history: 'a terrible gossip, and never once wrong'."),
@@ -2332,11 +2339,17 @@ scene("tod_maisie_fix", {
 // sagt Rowan dann wieder ab, ist es vorbei (pippa_gh_off).
 const GH_ON_CAMPUS = (s)=>{ try { const P = STORY.places; let m = P.mapOf(s.location);
   if (!m && typeof CMAP !== "undefined" && CMAP && CMAP.placeOf) m = CMAP.placeOf(s.location); return !m || P.regionOfMap(m) === "academy"; } catch (e) { return true; } };
+// Erster Anlauf: -1 nach dem Korb beim Mittagessen, 1 nach dem Ja zum Mixer, 0 sonst
+const GH_NEW = (n)=>(s)=>{ const v = s.vars || {}; if (v["pippa_gh_again"]) return false;
+  return (s.flags["romance_declined_pippa"] ? -1 : v["mixer_date"] === "pippa" ? 1 : 0) === n; };
 scene("pippa_golden_hour", {
   steps: [
     { show: "pippa" },
     { when: (s)=>!((s.vars && s.vars["pippa_gh_again"]) || 0), text: "Pippa arrives at a half-run with the camera round her neck, checking the sky over her shoulder as if it might leave without her." },
-    { when: (s)=>!((s.vars && s.vars["pippa_gh_again"]) || 0), say: "pippa", text: "\"Six o'clock! Golden hour! You said I'm in it, and I've come to collect.\" Then, fast: \"If you've changed your mind, that's fine. Totally fine. I'll photograph a gull.\"" },
+    // Mixer-Frage vom Mittag (42b-romance-route.js): Absage, Zusage oder gar nicht gefragt
+    { when: GH_NEW(0), say: "pippa", text: "\"Six o'clock! Golden hour! You said I'm in it, and I've come to collect.\" Then, fast: \"If you've changed your mind, that's fine. Totally fine. I'll photograph a gull.\"" },
+    { when: GH_NEW(-1), say: "pippa", text: "\"Six o'clock.\" Not very loudly. \"Golden hour. You said yes to this one last night, and lunch was a different question. So I thought, that still counts. If you want it to.\" She checks the sky. \"I photographed the gull already. It's done. There's no gull.\"" },
+    { when: GH_NEW(1), say: "pippa", text: "\"Six o'clock! Golden hour! You said I'm in it, and I've come to collect.\" Then, fast: \"I know it's you and me tomorrow as well. This isn't tomorrow. This is the one from the fire. I'm not using them up, there's two.\"" },
     // Nachholtermin (O-073): nach „another day“ kommt sie an einem der Tage 6–10 noch genau einmal
     { when: (s)=>((s.vars && s.vars["pippa_gh_again"]) || 0) >= 1, text: "Pippa turns up at a half-run again, camera round her neck, and stops a careful three steps away, as if you might bolt." },
     { when: (s)=>((s.vars && s.vars["pippa_gh_again"]) || 0) >= 1, say: "pippa", text: "\"You said another day. This is another day. I checked the sky twice.\" A breath. \"Last time I'll ask. Promise. I'm not a gull.\"" },

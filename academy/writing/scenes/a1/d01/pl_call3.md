@@ -31,13 +31,15 @@ Wie `pl_call2`, eine Spur müder.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~114 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pl_call3` — 47-placement-afternoon.js:267 · ~114 Wörter
+**Code-Szenen** (1, zusammen ~143 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `pl_call3` — 47-placement-afternoon.js:270 · ~143 Wörter
 
 **Auslöser:**
 - Ereignis `pl_call3` → `pl_call3`, Tag 1
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `pl_tomi_put2` ← `pl_call2` (Tag 1, „Aufruf zu Runde 2“) [wenn nicht PL_HERE(s) › Option „"Tell them I'm on my way."“]
+- `pl_zey_put2` ← `pl_call2` (Tag 1, „Aufruf zu Runde 2“) [wenn PL_HERE(s) › Option „"One more minute."“]
 - $pl_called3 ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
@@ -51,7 +53,7 @@ Wie `pl_call2`, eine Spur müder.
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - keine
 
-**Figuren (Anzahl Redezeilen):** tomi (2), zeynep (2)
+**Figuren (Anzahl Redezeilen):** tomi (3), zeynep (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `pl_r3_called` → `pl_fetch3` (Tag 1, „Zeynep holt Rowan zu Runde 3“)

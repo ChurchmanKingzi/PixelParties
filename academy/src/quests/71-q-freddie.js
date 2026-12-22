@@ -9,7 +9,7 @@
 // KEIN Questlog, keine Toasts. Kalender nur für feste Termine (die Nacht nach dem Sturm, der Morgen am Strand, der erste Vormittag an
 // der Boje); sonst erinnert Freddie im Gespräch („When are we diving?“) und das Skizzenbuch zeigt, was Rowan gehört hat.
 //
-// WANN: Tag 8–70 (ab den Job-Aushängen, Freddies Tagesplan mit Kasse steht), nicht an BLOCK-Tagen. Start bei den Tide Pools 13:00–16:30,
+// WANN: Tag 8–50 (ab den Job-Aushängen, Freddies Tagesplan mit Kasse steht; später läge die Sturmnacht in der Ausgangssperre ab Tag 67), nicht an BLOCK-Tagen. Start bei den Tide Pools 13:00–16:30,
 //   Freddie laut Tagesplan dort, trocken. In Sunny-Läufen ist Freddie Opfer: der Rahmen sperrt den Start ab Tag 26 bis memories_back_freddie;
 //   eine laufende Quest schützt sie (STORY.quest.protects). Freddie ist nie Wirt; keine Visitor-Fassung nötig.
 // ABLAUF
@@ -123,7 +123,7 @@ const NUMW = ["zero", "one", "two", "three", "four", "five", "six", "seven", "ei
 // Sperrtage (Lehren aus den ersten Quests): Ladder-Ruf, Cup, Sturm, die Nacht an der Tür und der Morgen danach, Zwischenprüfungen
 const BLOCK = new Set([12, 19, 20, 23, 26, 27, 47]);
 const NEXT_OK = (d) => { while (BLOCK.has(d)) d++; return d; };
-const START_OK = (s) => s.day >= 8 && s.day <= 70 && !BLOCK.has(s.day) && UP(ID)(s);
+const START_OK = (s) => s.day >= 8 && s.day <= 50 && !BLOCK.has(s.day) && UP(ID)(s);
 // Tage, an denen ein fester Abend trocken bleibt (weather.js DRY und feste Ereignisse): dort keinen Sturm buchen
 const NOSTORM = new Set([5, 6, 7, 12, 13, 18, 24, 25]);
 // Nächte mit fester Szene der Hauptgeschichte (Viktors Ruinen-Nacht, 58-arc1-inside.js umb_ruins_ask/go: Tag 15, sonst 17, 22:00 bis zum
@@ -141,7 +141,7 @@ Q.def(ID, {
   window: START_OK,
   cheat: (s) => {
     if (s.day < 8) s.day = 9;
-    while (!START_OK(s) && s.day < 70) s.day++;
+    while (!START_OK(s) && s.day < 50) s.day++;
     s.minutes = MIN(13, 30);
     s.flags = s.flags || {}; s.vars = s.vars || {};
     s.flags.met_freddie = true;
@@ -600,7 +600,7 @@ scene("q_freddie_night", {
     FR(`"She waved," Freddie whispers. "Rowan. She WAVED."`),
     N("Then the scarf folds back on itself, and the red goes down into the black, and there's only sand at the bottom of the green room, and the lantern humming."),
     FR(`"FACT: I don't know any facts about that. I don't know a single fact." She is laughing and crying at the same time and doesn't seem to mind which. "That's the first time that's ever happened to me."`),
-    N("She draws it by lantern light on the step, with you holding the lantern and her tongue between her teeth. A GHOST IN A RED SCARF. Underneath: SHE WAVED. DEFINITE. The text box she leaves empty for a long time, pencil hovering. Then, very small: WAVES."),
+    N("She draws it by lantern light on the step, with you holding the lantern and her nose almost on the page. A GHOST IN A RED SCARF. Underneath: SHE WAVED. DEFINITE. The text box she leaves empty for a long time, pencil hovering. Then, very small: WAVES."),
     SEE("fish_blanket_octopus"), DRAW(2),
     QUEST.stage(ID, 3), SET("q_freddie_nday", null), SET("q_freddie_p2day", (s) => s.day),
     AFF(ID, 3, "Saw the ghost in the red scarf"),
@@ -746,7 +746,7 @@ scene("q_freddie_beach", {
     N("After a while the dark dot lets go of the buoy and starts back: a long, easy crawl, splashing far too much, the way she always swims. She doesn't look up on the way in. She never does."),
     { show: "freddie" },
     N("She stands up in the shallows, pushes the mask up onto her forehead, and sees you."),
-    N("She stops. The water runs off her. For a moment she doesn't say anything at all, which you have never seen."),
+    N("She stops. The water runs off her."),
     FR(`"Oh," she says. Not loud.`),
     { choice: [
       OPT(`"Well swum."`, [N("She laughs, once, a bit wet. \"That's not how it works. Nobody lost.\"")]),
@@ -758,7 +758,7 @@ scene("q_freddie_beach", {
     FR(`"I told you that. About nobody waiting on the beach. I didn't think you'd kept it. Nobody keeps what I say; there's too much of it." She wipes her nose with the back of her hand. "You kept it."`, { when: AND(NF("tf_together"), KN("freddie_x_nobody_waited")) }),
     FR(`"Teobalt waits for the lanes. That's the lanes; he's got a watch, he loves it." She wipes her nose with the back of her hand. "Nobody's ever waited for the other bit. The bit where I'm just out there, and nobody's counting, and I come in."`, { when: F("tf_together") }),
     N("She sits down next to you on the sand, dripping on everything, and opens the book on her knees. The three pages, finished. And then she turns past them to a fresh page and gets out the waterproof pen."),
-    N("She draws for a while, with her tongue between her teeth and her shoulder turned so you can't see. Then she tears the page out, slowly, along the stitching, which you would have bet money she'd never do to that book."),
+    N("She draws for a while, with her shoulder turned so you can't see. Then she tears the page out, slowly, along the stitching, which you would have bet money she'd never do to that book."),
     N("It's you. As a card. Six lines, an octopus sitting on a beach with all eight arms folded, holding a towel in one of them. Title bar, in capitals: YOU (DEFINITE). Cost: none. Text box: WAITS ON THE BEACH."),
     FR(`"It doesn't do anything else. It doesn't need to." She pushes it into your hands. "It's waterproof. In case you're stupid about it. Not that you would be."`),
     ...DRAWING_STEPS,

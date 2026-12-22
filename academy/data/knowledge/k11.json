@@ -135,7 +135,7 @@
   "mikoto_x_nice_list": {
    "who": "mikoto",
    "cat": "habit",
-   "text": "He keeps a 'nice list' in his notebook, a page for each person, and reads it every night.",
+   "text": "The back of his notebook is a 'nice list' of things that went well, in ink, with a page for each person; he reads it every night. The front is a list of things that might go wrong.",
    "deep": false
   },
   "mikoto_x_waits_lights_out": {
@@ -249,7 +249,7 @@
   "teobalt_x_bonfire_on_time": {
    "who": "teobalt",
    "cat": "opinion",
-   "text": "He was moved that the Commons bonfire ran to schedule within four minutes without a rota.",
+   "text": "He was moved that the Commons bonfire ran to schedule within four minutes although nobody had read his rota.",
    "deep": false
   },
   "teobalt_x_sign_out_book": {
@@ -945,7 +945,7 @@
   "victoria_x_lets_ophelia_believe": {
    "who": "victoria",
    "cat": "relation",
-   "text": "She lets her sister Ophelia believe she has not seen her 'being somewhere near', and has for eleven years: 'It is a gift.'",
+   "text": "She lets her sister Ophelia believe she has not seen her 'being somewhere near', and has for eight years: 'It is a gift.'",
    "deep": true
   },
   "victoria_x_as_long_as_liked": {

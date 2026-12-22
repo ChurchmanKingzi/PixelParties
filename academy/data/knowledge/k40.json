@@ -28,7 +28,7 @@
    "who": "rowan",
    "cat": "event",
    "deep": false,
-   "text": "He told Mama Odalys he had eaten breakfast when he hadn't."
+   "text": "He told Mama Odalys he had finished his lunch when he hadn't."
   }
  },
  "sources": [
@@ -79,7 +79,7 @@
    "day": 3,
    "how": "seen",
    "learner": "odalys",
-   "cond": "Option „I ate.“ (You didn't.)",
+   "cond": "Option „Say you finished it. (You didn't.)“",
    "note": "k40: Malus-Option, die Figur merkt es sich"
   }
  ],

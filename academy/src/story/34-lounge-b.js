@@ -51,7 +51,7 @@ scene("ferry_magnus", {
       ] },
       { text: "\"Who's winning over there? You seem to be the only one keeping score.\"", when: (s)=>!s.flags["table_resolved"], steps: [
         { say: "rowan", text: "\"Who's winning over there? You seem to be the only one keeping score.\"" },
-        { say: "magnus", alias: "Boy with a tablet", text: "\"The gloves. Three games, three wins, eleven point three turns a game.\" The thumb stops. \"You'd know that if you kept a log. You don't keep a log. You never have.\"" },
+        { say: "magnus", alias: "Boy with a tablet", text: "\"The gloves. Three games, three wins, nine point four turns a game.\" The thumb stops. \"You'd know that if you kept a log. You don't keep a log. You never have.\"" },
         { say: "rowan", text: "\"Have we met?\"" },
         { say: "magnus", alias: "Boy with a tablet", text: "\"Forty-one times.\" He turns the tablet round. Beside the morning's games is the online ladder, top ten, the fifth row marked in red. Fifth: Best_Tarleinn. Sixth: Prospero_GG." },
         { think: "That's my handle. That's me, in red." }
@@ -145,7 +145,7 @@ scene("ferry_magnus", {
         { say: "rowan", text: "\"All right. Let's play.\"" },
         { text: "He has cleared the bench between you before you have finished the sentence. The tablet goes face up beside his deck, recording." },
         { text: "You take out your deck and set the three Heroes face up on the vinyl. The cards are so new that they cling to one another; you have to thumb them apart." },
-        { say: "magnus", text: "\"Nicolas. Tarleinn. Semi.\" Not a question. \"Nine Destruction Magic, six Leadership, three Gathering Storm, two Yeeting, two Cataclysm. The Qualifier list, as registered.\" He has not touched the tablet. He does not need it for this. \"You have not changed a card.\"" },
+        { say: "magnus", text: "\"Nicolas. Tarleinn. Semi.\" Not a question. \"Nine Destruction Magic, six Leadership, two Gathering Storm, two Yeeting, two Cataclysm. The Qualifier list, as registered.\" He has not touched the tablet. He does not need it for this. \"You have not changed a card.\"" },
         { choice: [
           { text: "\"I couldn't. That's the prize: they print the winning list, card for card.\"", steps: [
             { say: "rowan", text: "\"I couldn't. That's the prize: they print the winning list, card for card.\"" },
@@ -254,19 +254,20 @@ scene("chat_magnus", {
         { say: "magnus", text: "\"Off the ladder. I take the three best lists of the week and look for what all three lose to.\" He does not look up. \"It is not creativity. It is arithmetic.\"" },
         { say: "magnus", text: "\"I dropped the last one yesterday. Its win rate fell under fifty-eight. I am not married to cardboard.\"" },
         LEARN("magnus_2"),
-        { say: "magnus", text: "\"And you?\" The green eyes come up, quick. \"Do you pick by the numbers?\"" },
+        { when: (s)=>!s.flags["magnus_said_superstition"], say: "magnus", text: "\"And you.\" The green eyes come up, quick. \"You do not pick at all. Forty-one games, one list, not a card changed. I assumed there was a reason.\"" },
+        { when: (s)=>!!s.flags["magnus_said_superstition"], say: "magnus", text: "\"And you.\" The green eyes come up, quick. \"One list, not a card changed. I have it filed under superstition. I would accept a better heading.\"" },
         { choice: [
-          { text: "\"No. Same deck for two years. I've never changed it.\"", steps: [
-            { say: "rowan", text: "\"No. Same deck for two years. I've never changed it.\"" },
+          { text: "\"No reason. It's the same deck I've had for two years.\"", when: (s)=>!s.flags["magnus_said_superstition"], steps: [
+            { say: "rowan", text: "\"No reason. It's the same deck I've had for two years.\"" },
             TELL("magnus", "rowan_x_one_deck"),
-            { say: "magnus", text: "\"*Never.*\" The stylus stops. \"That is not a strategy. That is a superstition.\"" },
+            { say: "magnus", text: "\"*No reason.*\" The stylus stops. \"That is not a strategy. That is a superstition.\"" },
             LEARN("magnus_dislike_3"),
             { say: "rowan", text: "\"It's been fifth for two years.\"" },
             { say: "magnus", text: "\"I am aware of where it has been.\" He makes a note of it, hard. \"Thank you. That is deeply unhelpful.\"" },
             { flag: "magnus_said_superstition" }
           ] },
-          { text: "\"Sometimes. Mostly I play what I understand.\"", steps: [
-            { say: "rowan", text: "\"Sometimes. Mostly I play what I understand.\"" },
+          { text: "\"I understand it. That's all, really.\"", steps: [
+            { say: "rowan", text: "\"I understand it. That's all, really.\"" },
             { say: "magnus", text: "\"Understand.\" He writes the word on the tablet and looks at it. \"I shall have to find out what that means in practice.\"" },
             AFF("magnus", 1, "Answered honestly")
           ] },
@@ -301,7 +302,7 @@ scene("chat_magnus", {
             { say: "rowan", text: "\"Nice shoes. Do they ever get worn a second time?\"" },
             { say: "magnus", text: "\"Not to an event.\"" },
             { text: "He considers the toes, which are spotless." },
-            { say: "magnus", text: "\"Afterwards they go in a box with the date on the lid. I have eleven boxes. I have not decided what they are for yet.\"" }
+            { say: "magnus", text: "\"Afterwards they go in a box with the date on the lid. I have nine boxes. I have not decided what they are for yet.\"" }
           ] },
           { text: "\"You called one deck for two years a superstition.\"", when: (s)=>!!s.flags["magnus_said_superstition"], steps: [
             { say: "rowan", text: "\"You called one deck for two years a superstition.\"" },
@@ -312,12 +313,12 @@ scene("chat_magnus", {
           ] },
           { text: "\"And when you lose in them?\"", steps: [
             { say: "rowan", text: "\"And when you lose in them?\"" },
-            { say: "magnus", text: "\"They go back in the box. The box goes on the stack. I have brought eleven boxes.\"" },
+            { say: "magnus", text: "\"They go back in the box. The box goes on the stack. I have brought nine boxes.\"" },
             LEARN("magnus_5"),
-            { say: "rowan", text: "\"That's eleven losses you've packed for.\"" },
-            { say: "magnus", text: "\"That is eleven *events*.\" A pause. \"It is a pessimistic packing list. Yes.\"" },
+            { say: "rowan", text: "\"That's nine losses you've packed for.\"" },
+            { say: "magnus", text: "\"That is nine *events*.\" A pause. \"It is a pessimistic packing list. Yes.\"" },
             AFF("magnus", 1, "Did his sums for him"),
-            NOTE("magnus", "Packed eleven boxes of sneakers for the term.")
+            NOTE("magnus", "Packed nine boxes of sneakers for the term.")
           ] },
           { text: "\"They're good shoes.\"", steps: [
             { say: "rowan", text: "\"They're good shoes.\"" },
@@ -394,17 +395,18 @@ scene("deck_magnus", {
     { say: "magnus", text: "\"Whatever the data says.\" A glance at the tablet. \"One-Two-Punch. Ghuanjun, Bill, Elana. Win rate fifty-nine point four.\"" },
     { text: "Your eyes go to the stylus in his hand, and stay there, and your voice comes out low and fast." },
     { say: "rowan", text: "\"…Ferocious Tiger Kick, Blow of the Venom Snake, Whirlwind Strike. Three Attacks a turn, the second and third with a bonus. Stun. Discard. Poison.\"" },
-    { say: "rowan", text: "\"First turn can't kill. Stranglehold and the Sun Sword next turn. Jump in the River keeps the one attacker alive.\" A breath. \"One Hero deep. Every Attack announced.\"" },
-    { say: "magnus", text: "\"You have looked at the same lists I have.\"" },
+    { say: "rowan", text: "\"First turn can't kill. Stranglehold and the Sun Sword next turn. Jump in the River keeps the one attacker alive. One Hero deep. Every Attack announced.\"" },
+    { say: "magnus", text: "\"One point one Heroes deep. Elana finishes one game in ten.\" It has come out before he could stop it. \"Otherwise, yes. You have looked at the same lists I have.\"" },
     { say: "rowan", text: "\"Everyone has. It's the best list on the ladder this week.\"" },
     { say: "magnus", text: "\"…It is.\" He does not say anything else for a moment. Then, carefully: \"It is a clean list. It is not a deck I *love*.\"" },
     LEARN("magnus_x_no_loved_deck"),
     { choice: [
-      { text: "\"I've kept the same deck for two years. Changing every week sounds exhausting.\"", steps: [
+      { text: "\"I've kept the same deck for two years. Changing every week sounds exhausting.\"", when: (s)=>!s.flags["magnus_said_superstition"], steps: [
         { say: "rowan", text: "\"I've kept the same deck for two years. Changing every week sounds exhausting.\"" },
-        { say: "magnus", text: "\"Two years.\"" },
+        { say: "magnus", text: "\"Two years. I know. I have it on file.\"" },
         { text: "He looks at you as one looks at a coupon that expired some time ago." },
         { say: "magnus", text: "\"That is not a deck. That is a superstition with sleeves on.\"" },
+        { flag: "magnus_said_superstition" },
       ] },
       { text: "\"Does it have to be?\"", steps: [
         { say: "rowan", text: "\"Does it have to be?\"" },
@@ -445,7 +447,7 @@ scene("post_magnus", {
     { end: true },
     { label: "lost" },
     { text: "Magnus makes a clean note on the tablet, reads it, and makes it again, neater." },
-    { say: "magnus", text: "\"Casual, ferry, unofficial. It did not count.\" But there is a look on his face that is not quite a smile. \"Your Storm was well timed.\"" },
+    { say: "magnus", text: "\"It did not count.\" But there is a look on his face that is not quite a smile. \"Your Storm was well timed.\"" },
     { say: "rowan", text: "\"You hit me three times a turn. I had one turn to answer.\"" },
     { say: "magnus", text: "\"And yet you did not hurry.\" He looks up. \"I would very much like to understand how you do that.\"" },
     { choice: [
@@ -502,8 +504,8 @@ scene("ferry_noor", {
         { say: "rowan", text: "\"And which way is it?\"" },
         { say: "noor", alias: "Girl with a rulebook", text: "\"I shall tell you after the fourth reading.\" A very faint, very dry smile. \"I find that it repays attention.\"" }
       ] },
-      { text: "\"Conflicts. You could have carried that over to the table an hour ago.\"", when: (s)=>!s.flags["table_resolved"], steps: [
-        { say: "rowan", text: "\"Conflicts. You could have carried that over to the table an hour ago.\"" },
+      { text: "\"Debts. There's a boy over there playing for luggage. You could have carried that across an hour ago.\"", when: (s)=>!s.flags["table_resolved"], steps: [
+        { say: "rowan", text: "\"Debts. There's a boy over there playing for luggage. You could have carried that across an hour ago.\"" },
         { say: "noor", alias: "Girl with a rulebook", text: "\"Nobody at that table has asked for a ruling. A judge who rules unasked is only a person with opinions and a heavy book.\"" },
         LEARN("noor_x_rules_when_asked"),
         { say: "rowan", text: "\"And if somebody asked?\"" },
@@ -639,7 +641,7 @@ scene("chat_noor", {
             { say: "rowan", text: "\"Where are you from originally, if you don't mind me asking? Your English is so precise.\"" },
             { say: "noor", text: "\"From a city in the south, by way of a port in the north.\"" },
             { text: "She answers it like a form she has filled in many times." },
-            { say: "noor", text: "\"People usually ask that second, after the judging. You asked it first. I am not sure yet what that tells me.\"" },
+            { say: "noor", text: "\"People usually ask that second, after the judging. You have kept to the order. I am not sure yet what that tells me.\"" },
           ] },
           { text: "\"I've never met anybody who wanted that.\"", steps: [
             { say: "rowan", text: "\"I've never met anybody who wanted that.\"" },
@@ -721,7 +723,7 @@ scene("chat_noor", {
         { say: "noor", text: "\"When I was eleven. We had moved countries. I had two new languages to learn, and at the club on the corner they played this game.\"" },
         { say: "noor", text: "\"I learned all three in the same two years. The rules were the only one of the three that had been written down in full.\"" },
         LEARN("noor_6"),
-        { say: "noor", text: "\"My grandmother used to say that a promise is only as good as the person who can say what it meant. I decided to be that person. I was eleven; it seemed manageable.\"" },
+        { say: "noor", text: "\"My grandmother used to say that a promise is only as good as the person who can say what it meant. I decided to be that person. It seemed manageable, at that height.\"" },
         LEARN("noor_x_grandmother_promise"),
         { choice: [
           { text: "\"Which of the three was hardest?\"", steps: [
@@ -742,8 +744,8 @@ scene("chat_noor", {
             LEARN("noor_x_full_stops"),
             AFF("noor", 2, "Heard how she speaks")
           ] },
-          { text: "\"That sounds lonely, at eleven.\"", steps: [
-            { say: "rowan", text: "\"That sounds lonely, at eleven.\"" },
+          { text: "\"That sounds lonely.\"", steps: [
+            { say: "rowan", text: "\"That sounds lonely.\"" },
             { say: "noor", text: "\"It was orderly.\"" },
             { say: "noor", text: "\"Those are sometimes the same thing. I did not expect you to know that.\"" },
             AFF("noor", 2, "Saw past the order")
@@ -816,10 +818,10 @@ scene("deck_noor", {
     LEARN("noor_5"),
     { text: "Your mouth has started moving half a second before your voice does." },
     { say: "rowan", text: "\"…Doom Prophecy fetches the Clock with three counters on it. Only she takes them off. Eagle Warrior, Jaguar Warrior — enter by removing one. Basketskull, a fistful off, turned into damage.\"" },
-    { say: "rowan", text: "\"Warrior of Teocuilatl spends them as shields. Archers shoot when one lands.\" A breath. \"Twentieth one falls on whoever she's picked. Right. Right.\"" },
-    { say: "noor", text: "\"…You have said that in the correct order.\"" },
+    { say: "rowan", text: "\"Warrior of Teocuilatl spends them as shields. Archers shoot when one lands. Twentieth one falls on whoever she's picked. Right. Right.\"" },
+    { say: "noor", text: "\"…You have said that in the correct order. One correction. *Anybody* may take them off. It is only that nobody else packs the means.\"" },
     { say: "rowan", text: "\"Transparent, and nearly impossible to interrupt. It's the most honest threat in the format.\"" },
-    { say: "noor", text: "\"Thank you.\" The corner of her mouth moves, once. \"I have been trying to say that for two years.\"" },
+    { say: "noor", text: "\"Thank you.\" The corner of her mouth moves, once. \"I shall quote you. With the date.\"" },
     { choice: [
       { text: "\"You could tell them the wrong turn, just once. Keep them guessing.\"", steps: [
         { say: "rowan", text: "\"You could tell them the wrong turn, just once. Keep them guessing.\"" },
@@ -866,7 +868,7 @@ scene("post_noor", {
     { end: true },
     { label: "lost" },
     { say: "noor", text: "\"The Doom Clock reached twenty on turn nine.\" A faint, almost mischievous pause. \"I believe I mentioned that it would.\"" },
-    { say: "rowan", text: "\"You did. I knew it was coming and I still couldn't stop it. Every counter I tried to remove, you took back.\"" },
+    { say: "rowan", text: "\"You did. I knew it was coming and I still couldn't stop it. I just couldn't finish you before it did.\"" },
     { say: "noor", text: "\"That is the value of notice. It does not help the person who receives it.\"" },
     { choice: [
       { text: "\"That's the best advertisement for a deck I've ever heard.\"", steps: [
@@ -1161,7 +1163,7 @@ scene("chat_livvie", {
         LEARN("livvie_x_budget_week"),
         { when: (s)=>(s.day===1 && s.minutes<645), say: "livvie", text: "\"I'm in the Commons myself. Bungalow three, with an Inya Bell and a Rana Marika, whoever they turn out to be.\"" },
         { when: (s)=>(s.day===1 && s.minutes<645), ...LEARN("livvie_x_dorm") },
-        { when: (s)=>!(s.day===1 && s.minutes<645), say: "livvie", text: "\"That's from before I knew the Commons meals were in the price, mind. Take twenty off. I'm still cross about the twenty, in a good way.\"" },
+        { when: (s)=>!(s.day===1 && s.minutes<645), say: "livvie", text: "\"That's from before I knew the Commons meals were in the price. Take twenty off. I'm still cross about the twenty, in a good way.\"" },
         { when: (s)=>!!s.flags["met_inya"] && (s.day===1 && s.minutes<645), say: "rowan", text: "\"Inya Bell's the one from the card table. Bunny clip.\"" },
         { when: (s)=>!!s.flags["met_inya"] && (s.day===1 && s.minutes<645), say: "livvie", text: "\"…The one who's been at the lad in gloves all morning.\" A pause, while a sum is done. \"Right. Earplugs. I'll price earplugs.\"" },
         { when: (s)=>!!s.flags["met_inya"] && (s.day===1 && s.minutes<645), ...TELL("livvie", "inya_x_ferry_gideon") },
@@ -1186,7 +1188,7 @@ scene("chat_livvie", {
           ] },
           { text: "\"That's worth something. What do I owe you for it?\"", when: (s)=>(s.coins||0)>=1, steps: [
             { say: "rowan", text: "\"That's worth something. What do I owe you for it?\"" },
-            { say: "livvie", text: "\"…One coin.\" She sounds startled. \"Nobody asks. They just take it and say ta.\"" },
+            { say: "livvie", text: "\"…One coin.\" She sounds startled. \"Nobody asks. They just take it and say thanks.\"" },
             { coins: -1 },
             { text: "You put a Smug Coin on the clipboard. She writes it into the column at once, and the column looks pleased." },
             { say: "livvie", text: "\"Transactions I can do.\" A very small, very real smile." },
@@ -1222,11 +1224,11 @@ scene("chat_livvie", {
             { say: "rowan", text: "\"Hungry as in — ?\"" },
             { say: "livvie", text: "\"As in a figure of speech.\" A little too quickly. \"It's a design term. Ask anyone in a gold jacket.\"" }
           ] },
-          { text: "\"Hungry? Have you eaten today? I've got a roll in my pocket.\"", steps: [
-            { say: "rowan", text: "\"Hungry? Have you eaten today? I've got a roll in my pocket.\"" },
+          { text: "\"Hungry? Have you eaten today? I could get you something.\"", when: (s)=>!s.flags["livvie_fed"], steps: [
+            { say: "rowan", text: "\"Hungry? Have you eaten today? I could get you something.\"" },
             { say: "livvie", text: "\"I've eaten.\"" },
             { text: "A little too quickly, and with a smile that has been used before." },
-            { say: "livvie", text: "\"It's a design term. Keep the roll. You'll want it at four.\"" },
+            { say: "livvie", text: "\"It's a design term. Keep your coins. You'll want them at four.\"" },
           ] },
           { text: "\"Then I'd like to see the next one before it goes on a receipt.\"", steps: [
             { say: "rowan", text: "\"Then I'd like to see the next one before it goes on a receipt.\"" },
@@ -1246,7 +1248,7 @@ scene("chat_livvie", {
       ] },
       { text: "\"I'll let you get back to your sums.\"", steps: [
         { say: "rowan", text: "\"I'll let you get back to your sums.\"" },
-        { say: "livvie", text: "\"They'll not have moved. But thank you. For asking things.\"" },
+        { say: "livvie", text: "\"They won't have moved. But thank you. For asking things.\"" },
         { end: true }
       ] }
     ] },
@@ -1274,8 +1276,8 @@ scene("mutter_livvie", {
     { when: (s)=>!!s.flags["deck_known_livvie"], end: true },
     { text: "You have stopped looking at her. Your voice is flat and very fast." },
     { say: "rowan", text: "\"…Crystal Well. A gift a turn. Crystals break Spell levels, shuffling, Hero effects, until you pay to get rid of them. Letter of Misinformations takes the best two cards.\"" },
-    { say: "rowan", text: "\"Mary draws for every gift. Slow, Magic Amber, Spreading Rumor strip the rest of the hand. Laser Volley asks for what's left.\" A breath. \"No board. Heroes like glass.\"" },
-    { say: "livvie", text: "\"…That's all of it.\" Her voice has gone quite small. \"Nobody has ever said all of it.\"" },
+    { say: "rowan", text: "\"Mary draws for every gift. Slow, Magic Amber, Spreading Rumor strip the rest of the hand. Laser Volley asks for what's left. No board. Heroes like glass.\"" },
+    { say: "livvie", text: "\"…That's all of it.\" Her voice has gone quite small. \"You didn't even charge me.\"" },
     { say: "rowan", text: "\"It's a gift economy. With teeth.\"" },
     { say: "livvie", text: "\"…That's what I call it.\" A tiny, tired smile. \"Don't tell anyone I do.\"" },
     AFF("livvie", 2, "Knew her deck"),
@@ -1287,13 +1289,13 @@ scene("post_livvie", {
   steps: [
     DECK("livvie"),
     { when: (s)=>s.duels["ferry_livvie"] !== "won", jump: "lost" },
-    { text: "Livvie counts the ten Smug Coins out twice, each coin with great precision." },
+    { text: "Livvie squares the empty purse against the edge of her deck box before she says anything." },
     { say: "livvie", text: "\"Your Gathering Storm broke a Crystal I handed you. Did you notice?\"" },
     { say: "rowan", text: "\"I noticed. I played around the Well by not taking the first one. It cost me tempo.\"" },
     { say: "livvie", text: "\"That's the intended counter.\" She looks, unexpectedly, impressed. \"Nobody works it out. They all take the gift.\"" },
     { jump: "after" },
     { label: "lost" },
-    { text: "Livvie takes your ten Smug Coins and then, half a second later, hands five of them back without looking at you." },
+    { text: "Livvie squares her deck before she says anything. The five coins she handed back are not going to be mentioned, evidently." },
     { say: "livvie", text: "\"The Crystal Well gave you a Crystal on turn one, and you used it to break my own Spell level.\"" },
     { say: "rowan", text: "\"That was the whole plan. Turn your own present against you.\"" },
     { say: "livvie", text: "\"Nobody does that.\" To the clipboard. \"It was quite clever.\" She writes that down as well." },
@@ -1320,12 +1322,19 @@ scene("ferry_junho", {
     { when: (s)=>!!s.flags["met_junho"], jump: "again" },
     { text: "Halfway along the window wall a boy in a gold jacket, its blue collar pressed perfectly flat, has propped a tablet against a row of five identical deck boxes. There is a stylus tucked behind his ear. He is not drawing. He is typing a line, deleting it, and typing it again." },
     { text: "Every so often he looks across at the brass plate on the card table, the way a doctor looks at a rash." },
-    { say: "junho", alias: "Boy with a row of boxes", text: "\"Excuse me. You're the edge case.\"" },
+    { when: (s)=>!!s.flags["rowan_singled_out"], say: "junho", alias: "Boy with a row of boxes", text: "\"Excuse me. You're the edge case.\"" },
+    { when: (s)=>!s.flags["rowan_singled_out"], say: "junho", alias: "Boy with a row of boxes", text: "\"Excuse me. You haven't played at that table. I need somebody who hasn't.\"" },
     { text: "He straightens the row of boxes, which was straight." },
-    { say: "junho", alias: "Boy with a row of boxes", text: "\"I mean that precisely, not rudely. The plate on that table says WINNER STAYS. Two words. This morning they have been read four different ways, and one of the ways was you.\"" },
+    { when: (s)=>!s.flags["rowan_singled_out"], say: "junho", alias: "Boy with a row of boxes", text: "\"The plate on it says WINNER STAYS. Two words. This morning they have been read four different ways, by people who all sat down thinking there was one.\"" },
+    { when: (s)=>!!s.flags["rowan_singled_out"], say: "junho", alias: "Boy with a row of boxes", text: "\"I mean that precisely, not rudely. The plate on that table says WINNER STAYS. Two words. This morning they have been read four different ways, and one of the ways was you.\"" },
     { choice: [
-      { text: "\"I've been called worse today. What are you doing to it?\"", steps: [
+      { text: "\"I've been called worse today. What are you doing to it?\"", when: (s)=>!!s.flags["rowan_singled_out"], steps: [
         { say: "rowan", text: "\"I've been called worse today. What are you doing to it?\"" },
+        { say: "junho", alias: "Boy with a row of boxes", text: "\"Rewriting it. Nobody asked me to. That is usually when a thing most needs it.\"" },
+        LEARN("junho_5")
+      ] },
+      { text: "\"What are you doing to it?\"", when: (s)=>!s.flags["rowan_singled_out"], steps: [
+        { say: "rowan", text: "\"What are you doing to it?\"" },
         { say: "junho", alias: "Boy with a row of boxes", text: "\"Rewriting it. Nobody asked me to. That is usually when a thing most needs it.\"" },
         LEARN("junho_5")
       ] },
@@ -1342,7 +1351,9 @@ scene("ferry_junho", {
       ] }
     ] },
     { text: "He turns the tablet round. It is a clean drawing of the plate: the same lettering, the same four screws, and more words." },
-    { say: "junho", alias: "Boy with a row of boxes", text: "\"Version four. 'The winner keeps the seat. Whoever has waited longest plays next. Nothing is at stake unless both agree.' Would you read it as the person it happened to?\"" },
+    { say: "junho", alias: "Boy with a row of boxes", text: "\"Version four. 'The winner keeps the seat. Whoever has waited longest plays next. Nothing is at stake unless both agree.'\"" },
+    { when: (s)=>!!s.flags["rowan_singled_out"], say: "junho", alias: "Boy with a row of boxes", text: "\"Would you read it as the person it happened to?\"" },
+    { when: (s)=>!s.flags["rowan_singled_out"], say: "junho", alias: "Boy with a row of boxes", text: "\"Would you read it as somebody who has never sat there?\"" },
     LEARN("junho_x_rewrote_plate"),
     { choice: [
       { text: "\"'Whoever has waited longest.' Who decides that? Nobody queues at a card table. They stand round it two deep.\"", steps: [
@@ -1385,10 +1396,9 @@ scene("ferry_junho", {
     { choice: [
       { text: "\"Go on.\"", steps: [
         { say: "rowan", text: "\"Go on.\"" },
-        { when: (s)=>!!s.flags["rowan_singled_out"], say: "junho", text: "\"When he pointed at you, you put your hand on your left pocket, and you have put it back there eight times since. Everyone can see which pocket matters. I would move the deck, or move the hand.\"" },
-        { when: (s)=>!s.flags["rowan_singled_out"], say: "junho", text: "\"You came down those stairs with your hand on your left pocket, and you have put it back there eight times since. Everyone can see which pocket matters. I would move the deck, or move the hand.\"" },
-        TELL("junho", "rowan_x_checks_pocket"),
-        { text: "You take your hand off your pocket. You had not known it was there again." },
+        { when: (s)=>!!s.flags["rowan_singled_out"], say: "junho", text: "\"When he pointed at you, you looked at the stairs. You are still looking at them. Anyone can find the exit by looking at you. I would use it, or I would turn round.\"" },
+        { when: (s)=>!s.flags["rowan_singled_out"], say: "junho", text: "\"You came down those stairs, and part of you is still standing on them. Anyone can find the exit by looking at you. I would use it, or I would turn round.\"" },
+        { text: "You take your eyes off the stairs. You had not known they were there again." },
         { say: "junho", text: "\"That landed harder than I intended. I can't tell which part did it. Would you tell me?\"" },
         { choice: [
           { text: "\"It was useful. I just thought nobody had noticed.\"", steps: [
@@ -1448,8 +1458,8 @@ scene("chat_junho", {
         { say: "junho", text: "\"Color is function. Red removes things. Blue draws. Green makes resources. Yellow is whatever actually wins.\"" },
         LEARN("junho_2"),
         { choice: [
-          { text: "\"Mine are all in one shoebox. I just sort of know where things are.\"", steps: [
-            { say: "rowan", text: "\"Mine are all in one shoebox. I just sort of know where things are.\"" },
+          { text: "\"Mine all live in one box. I just sort of know where things are.\"", steps: [
+            { say: "rowan", text: "\"Mine all live in one box. I just sort of know where things are.\"" },
             { say: "junho", text: "\"One box.\"" },
             { text: "Politely pained." },
             { say: "junho", text: "\"Unlabeled?\" He does not wait for the answer. \"That is — a choice. I will try not to think about it. I will think about it.\"" },
@@ -1630,7 +1640,7 @@ scene("ferry_eloise", {
       { text: "\"How long do you need? I'm not good at being looked at.\"", steps: [
         { say: "rowan", text: "\"How long do you need? I'm not good at being looked at.\"" },
         { say: "eloise", alias: "Girl in a red beret", text: "\"Oh, nobody's looking at *you*, honey. I'm looking at what the light's doing. You're only where it's happening.\"" },
-        { text: "It is, somehow, the most restful thing anybody has said to you since the harbor. You stay where the light is happening until the brush lifts." },
+        { text: "It is, somehow, the kindest thing anybody has said to you since the harbor. You stay where the light is happening until the brush lifts." },
         AFF("eloise", 1, "Stayed anyway")
       ] }
     ] },
@@ -1738,7 +1748,8 @@ scene("chat_eloise", {
       { text: "\"Everyone else at a window is looking at the island. You've got your back to it.\"", when: (s)=>!s.flags["chat_eloise_1"] && ABOARD(s), steps: [
         { say: "rowan", text: "\"Everyone else at a window is looking at the island. You've got your back to it.\"" },
         { say: "eloise", text: "\"I did the island already.\"" },
-        { text: "She turns back one enormous page. The island fills it edge to edge, dark and steep, far too big for the paper. Out of the real window it is still a small blue shape on the line of the sea." },
+        { text: "She turns back one enormous page. The island fills it edge to edge, dark and steep, far too big for the paper. Out of the real window it is still a small blue shape on the line of the sea.", when: (s)=>s.minutes < 540 },
+        { text: "She turns back one enormous page. The island fills it edge to edge, dark and steep, far too big for the paper. Out of the real window it is about as big as a hand.", when: (s)=>s.minutes >= 540 },
         { say: "eloise", text: "\"That's how big it is. Not out there. Out there it's a thumbnail. *In here.*\" She taps her chest with the brush and leaves a mark on her jacket that she does not notice." },
         { say: "eloise", text: "\"I paint what a thing's doing, not what it looks like. That one's pulling. Everybody on this boat is leaning at it and pretending they aren't.\"" },
         LEARN("eloise_8"),
@@ -1799,7 +1810,7 @@ scene("chat_eloise", {
           { text: "\"A float's a long way from here.\"", when: ASHORE, steps: [
             { say: "rowan", text: "\"A float's a long way from here.\"" },
             { say: "eloise", text: "\"A float's only a painting that goes past you, instead of you going past it.\"" },
-            { say: "eloise", text: "\"This morning I was the one going past. The whole way across, on the boat.\" She sounds quietly delighted by it. \"I kept waving at things.\"" },
+            { say: "eloise", text: "\"On the boat I was the one going past. The whole way across.\" She sounds quietly delighted by it. \"I kept waving at things.\"" },
             AFF("eloise", 1, "Got her talking of home")
           ] },
           { text: "\"Do you miss it?\"", steps: [
@@ -1854,7 +1865,8 @@ scene("chat_eloise", {
             { say: "rowan", text: "\"Marit's your roommate? She's loud.\"" },
             TELL("eloise", "marit_x_loud"),
             { say: "eloise", text: "\"Loud's good. Loud is nearly always a warm color.\"" },
-            { say: "eloise", text: "\"She opened the window before I'd asked, and then she shouted at a gull. I was right about orange. I'm usually right about orange.\"" },
+            { when: (s)=>!s.flags["isle_eloise_done"], say: "eloise", text: "\"She opened the window before I'd asked, and then she shouted at a gull. I was right about orange. I'm usually right about orange.\"" },
+            { when: (s)=>!!s.flags["isle_eloise_done"], say: "eloise", text: "\"I was right about orange. I'm usually right about orange.\"" },
             FEEL("eloise", "marit", 1, "Heard she was loud: \"nearly always a warm color\""),
             { flag: "rel_eloise_marit" },
             AFF("eloise", 2, "Brought her a color")
@@ -1862,7 +1874,7 @@ scene("chat_eloise", {
           { text: "\"What color's 'Eloise'?\"", steps: [
             { say: "rowan", text: "\"What color's 'Eloise'?\"" },
             { say: "eloise", text: "\"Oh, I can't see my own. It's like trying to look at your own eye.\"" },
-            { say: "eloise", text: "\"It felt gray this morning, coming up the gangway. Gray-green. That might be why I noticed you.\"" },
+            { say: "eloise", text: "\"It felt gray, coming up the gangway at the harbor. Gray-green. That might be why I noticed you.\"" },
             AFF("eloise", 2, "Asked for her color")
           ] },
         ] },
@@ -1922,8 +1934,8 @@ scene("isle_magnus", {
         { say: "magnus", text: "\"Probably is not a —\" He stops himself, which looks like an effort. \"Thank you. I'll note that you said it before the result.\"" },
         AFF("magnus", 1, "Said it beforehand")
       ] },
-      { text: "\"Want to see a card trick while you wait? Somebody showed me one on the ferry.\"", steps: [
-        { say: "rowan", text: "\"Want to see a card trick while you wait? Somebody showed me one on the ferry.\"" },
+      { text: (s)=> KNOWS(s, "sunny_x_card_tricks") ? "\"Want to see a card trick while you wait? A girl on the stern showed me one.\"" : "\"Want to see a card trick while you wait?\"", steps: [
+        { say: "rowan", text: (s)=> KNOWS(s, "sunny_x_card_tricks") ? "\"Want to see a card trick while you wait? A girl on the stern showed me one.\"" : "\"Want to see a card trick while you wait?\"" },
         { say: "magnus", text: "\"No.\"" },
         { text: "Too fast, and then corrected, like a typo." },
         { say: "magnus", text: "\"No, thank you. I have seen all of them. Several hundred times, from the wrong side of the table.\" The thumb comes down on the next door, a little harder than it needs to." },
@@ -2185,10 +2197,10 @@ scene("isle_junho", {
       { text: "\"I'll be easy to find. Start at the bottom.\"", steps: [
         { say: "rowan", text: "\"I'll be easy to find. Start at the bottom.\"" },
         { say: "junho", text: "\"That is efficient. I think it was also a joke with something under it. I can't tell what. You needn't say.\"" },
-        { say: "junho", text: "\"For reference: the bottom is the only position on a list from which every change is an improvement. I find that restful to think about. I have never been allowed to try it.\"" },
+        { say: "junho", text: "\"For reference: the bottom is the only position on a list from which every change is an improvement. I think about that more than I should. I have never been allowed to try it.\"" },
         LEARN("junho_x_never_bottom"),
         AFF("junho", 2, "Let him see under the joke"),
-        NOTE("junho", "Has never been at the bottom of a list, and thinks it sounds restful.")
+        NOTE("junho", "Has never been at the bottom of a list, and thinks about it more than he should.")
       ] },
       { text: "\"Want a hand? I'll label the rest for you.\"", steps: [
         { say: "rowan", text: "\"Want a hand? I'll label the rest for you.\"" },
@@ -2203,17 +2215,17 @@ scene("isle_junho", {
         AFF("junho", 1, "Saved the boxes")
       ] },
     ] },
-    { when: (s)=>!KNOWS(s, "junho_x_room_doc"), say: "junho", text: "\"I have met my roommate, a Teobalt Fullington. I had drafted a document for our room, headings only. He returned it within the hour, with eleven numbered comments.\"" },
-    { when: (s)=>KNOWS(s, "junho_x_room_doc"), say: "junho", text: "\"An update on the room document. My roommate, a Teobalt Fullington, returned it within the hour, with eleven numbered comments.\"" },
+    { when: (s)=>!KNOWS(s, "junho_x_room_doc"), say: "junho", text: "\"I have met my roommate, a Teobalt Fullington. I had drafted a document for our room, headings only. He returned it within the hour, with nineteen numbered comments.\"" },
+    { when: (s)=>KNOWS(s, "junho_x_room_doc"), say: "junho", text: "\"An update on the room document. My roommate, a Teobalt Fullington, returned it within the hour, with nineteen numbered comments.\"" },
     LEARN("junho_x_roommate_teobalt", "junho_x_room_doc"),
     TELL("teobalt", "junho_x_room_doc"),
     { text: "He straightens the boxes, which were straight." },
     { say: "junho", text: "\"I have never been so content. I did not know that it would feel like this. I've made a note to find out why.\"" },
-    FEEL("junho", "teobalt", 2, "Answered his room document with eleven numbered comments"),
+    FEEL("junho", "teobalt", 2, "Answered his room document with nineteen numbered comments"),
     { flag: "isle_junho_done" },
     CHAL_ASK("junho", "Leave him to the index."),
     { flag: "rel_junho_teobalt" },
-    NOTE("junho", "Is drafting a surname index for the ladder board. His roommate Teobalt answered his room document with eleven numbered comments, and he has never been so content."),
+    NOTE("junho", "Is drafting a surname index for the ladder board. His roommate Teobalt answered his room document with nineteen numbered comments, and he has never been so content."),
     { time: 5 },
     { end: true },
     { label: "again" },

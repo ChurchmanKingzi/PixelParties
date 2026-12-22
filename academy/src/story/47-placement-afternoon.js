@@ -64,7 +64,7 @@
 // Neue Flags: pl_w<r>_<key> / pl_a<r>_<key> (Zuschau- bzw. Danach-Szene gesehen), pl_enc_<id> (Begegnung gespielt), pl_has_locust /
 //   pl_locust_back / pl_locust_zeynep, pl_rana_build, pl_rana_santangel, pl_rana_hands, pl_georgie_bench, pl_hana_brace, pl_hana_chairs,
 //   pl_zeynep_q, pl_zeynep_deck, pl_zeynep_tin, pl_rox_asked, pl_branden_after, pl_ed_bird, pl_hedda_signed, pl_hedda_signed2, pl_saw_ledger,
-//   pl_nathan_rana, pl_pippa_photo, pl1_tomi_seen, pl_r2_called/pl_r3_called, pl_r2_late/pl_r3_late. Vars: pl_phase, pl_end1/2/3, pl_called2/3, pl_enc, pl_wt_<id> (Minute des letzten Zusehens).
+//   pl_nathan_rana, pl_pippa_photo, pl1_tomi_seen, pl_r2_called/pl_r3_called, pl_r2_late/pl_r3_late, pl_tomi_put2/pl_zey_put2 (beim zweiten Aufruf Tomi bzw. Zeynep vertröstet; gelesen in pl_fetch2, pl_call3). Vars: pl_phase, pl_end1/2/3, pl_called2/3, pl_enc, pl_wt_<id> (Minute des letzten Zusehens).
 
 // Ein Ort ohne Kartenplatz für „in Dome 2“ (PL_IN setzt ihn): so bleibt Rowan nach dem Gespräch im Dome stehen.
 if (STORY.world && STORY.world.locations) {
@@ -221,6 +221,7 @@ scene("pl_call2", {
         ME("\"Tell them I'm on my way.\""),
         T("tomi", "\"On your way is a direction, not a speed!\""),
         { text: "And he is gone again, the way he came." },
+        { flag: "pl_tomi_put2" },
         { flag: "pl_r2_called" } ] }
     ] },
     { end: true },
@@ -235,6 +236,7 @@ scene("pl_call2", {
       { text: "\"One more minute.\"", steps: [
         ME("\"One more minute.\""),
         { say: "zeynep", text: "\"A minute is sixty seconds, Mr. Vance. Thirty-seven people are sitting down. I am counting them.\"" },
+        { flag: "pl_zey_put2" },
         { flag: "pl_r2_called" } ] }
     ] }
   ]
@@ -257,7 +259,8 @@ scene("pl_fetch2", {
     PL_OUT,
     { show: "zeynep" },
     { text: "Zeynep appears at your elbow, the ledger strapped shut under her arm." },
-    { say: "zeynep", text: "\"Sixty seconds was some time ago, Mr. Vance. Eighteen tables are playing. Yours is waiting. So is Ms. Kirishima, and she is writing it down.\"" },
+    { when: (s)=>!s.flags["pl_zey_put2"], say: "zeynep", text: "\"The right building, Mr. Vance, and the wrong side of the door. Eighteen tables are playing. Yours is waiting. So is Ms. Kirishima, and she is writing it down.\"" },
+    { when: (s)=>!!s.flags["pl_zey_put2"], say: "zeynep", text: "\"Sixty seconds was some time ago, Mr. Vance. Eighteen tables are playing. Yours is waiting. So is Ms. Kirishima, and she is writing it down.\"" },
     LEARN("hana_dislike_7"),
     WITNESS(["zeynep", "hana"], "rowan_x_late_placement"),
     { scene: "placement_r2" }
@@ -278,7 +281,8 @@ scene("pl_call3", {
         { scene: "placement_r3" } ] },
       { text: "\"Tell them I'm on my way.\"", steps: [
         ME("\"Tell them I'm on my way.\""),
-        T("tomi", "\"I told them that last time! They wrote it down!\""),
+        T("tomi", "\"I told them that last time! They wrote it down!\"", { when: (s)=>!!s.flags["pl_tomi_put2"] }),
+        T("tomi", "\"That's what people say who AREN'T! I've got money on you, Wildcard!\"", { when: (s)=>!s.flags["pl_tomi_put2"] }),
         { flag: "pl_r3_called" } ] }
     ] },
     { end: true },
@@ -291,7 +295,8 @@ scene("pl_call3", {
       { text: "Go in.", steps: [ { scene: "placement_r3" } ] },
       { text: "\"One more minute.\"", steps: [
         ME("\"One more minute.\""),
-        { say: "zeynep", text: "\"You said that last time, Mr. Vance.\" A pause. \"No. You didn't. I am counting anyway.\"" },
+        { when: (s)=>!!s.flags["pl_zey_put2"], say: "zeynep", text: "\"You said that last time, Mr. Vance. I have the time written down.\"" },
+        { when: (s)=>!s.flags["pl_zey_put2"], say: "zeynep", text: "\"The last round has exactly as many minutes in it as the others, Mr. Vance. None of them are spare.\"" },
         { flag: "pl_r3_called" } ] }
     ] }
   ]
@@ -782,7 +787,7 @@ AFTER("pla1_teobalt-cas", { show: ["teobalt", "cas"],
 AFTER("pla1_freya-viktor", { show: ["freya", "viktor"],
   next: { freya: [MET("freya", "Freya Nordlicht"), ["freya", "\"Vance. We are paired. I read the board.\" She turns a page. \"I will tell you what I play when we sit down. Not before. I have a rule about it.\""], LEARN("freya_x_announces_deck")] },
   full: ["{^freya} is reading on the low wall in front of Dome 2, in the one patch of shade, as if the afternoon had been arranged around her. A few yards off, {viktor} sits with a sketchbook on his knee, drawing the ground under her feet.",
-    ["viktor", "\"She told me first. Snow.\" A long pause. \"Then she did exactly what she said. Most people lie about their decks. It was restful.\""], FEEL("viktor", "freya", 1, "She told him her deck first and then did exactly that"), LEARN("freya_x_placement_r1", "viktor_x_placement_r1", "freya_x_announces_deck", "viktor_x_sketches"),
+    ["viktor", "\"She told me first. Snow.\" A long pause. \"Then she did exactly what she said. Most people lie about their decks. Saves a lot of map, that.\""], FEEL("viktor", "freya", 1, "She told him her deck first and then did exactly that"), LEARN("freya_x_placement_r1", "viktor_x_placement_r1", "freya_x_announces_deck", "viktor_x_sketches"),
     ["freya", "\"I watched your hands across the dome, Vance.\" She turns a page. \"They are very good hands, when they are still.\""], LEARN("freya_4"), TELL("freya", "rowan_x_hands_shake"),
     { choice: [
       { text: "\"And when they aren't?\"", steps: [ ME("\"And when they aren't?\""), T("freya", "\"Then they are interesting.\""), N("She looks up at last, and holds it a second longer than she needs to.") ] },
@@ -1221,7 +1226,11 @@ scene("pl1_ashton", {
       { text: "\"The draw has a sense of humor.\"", steps: [
         ME("\"The draw has a sense of humor.\""),
         { say: "ashton", text: "\"The draw has a sense of theater. I respect it. I resent it, but I respect it.\"" } ] },
-      { text: "\"Look at the cards, not the faces.\"", steps: [
+      { text: "\"Did you see any of the cards at all?\"", when: (s)=>!s.flags["isle_ashton_done"], steps: [
+        ME("\"Did you see any of the cards at all?\""),
+        { say: "ashton", text: "\"I held several.\" A rueful look at the deck. \"No. I looked at the face. Every turn. I knew I would, and I sat down anyway.\"" },
+        LEARN("ashton_x_eyes_jessica") ] },
+      { text: "\"Look at the cards, not the faces.\"", when: (s)=>!!s.flags["isle_ashton_done"], steps: [
         ME("\"Look at the cards, not the faces.\""),
         { say: "ashton", text: "\"Somebody wise said that.\" A slow, delighted smile. \"Clearly unbearable.\" Then, quieter: \"I looked at the face. Every turn. I knew I would.\"" },
         LEARN("ashton_x_eyes_jessica"),
@@ -1283,11 +1292,11 @@ scene("pl1_fiona", {
     ...PAIRED("fiona", [MET("fiona", "Fiona Blackwood"), ["fiona", "\"Mr. Vance. The board has chosen us for each other. I approve of the board.\""]]),
     { when: (s)=>!!s.flags["pl1_fiona_seen"], jump: "again" },
     N("In the deepest shade on the lawn {fiona} is standing perfectly still, which on a day this hot is a kind of performance."),
-    { when: UN("fiona"), say: "fiona", alias: AL.fiona, text: "\"Fiona Blackwood.\" Low and slow, a candle on every syllable. \"You are the Wildcard. You finished before the rest of us had finished our first breath.\"" },
+    { when: UN("fiona"), say: "fiona", alias: AL.fiona, text: "\"Fiona Blackwood.\" Low and slow, as if reading it off a stone. \"You are the Wildcard. You finished before the rest of us had finished our first breath.\"" },
     Object.assign(TELL("fiona", "rowan_x_fast_deck"), { when: UN("fiona") }),
     Object.assign(LEARN("fiona_1"), { when: UN("fiona") }),
     MET("fiona", "Fiona Blackwood"),
-    { say: "fiona", text: (s) => "\"My first was " + (MT(s, "sammy") ? "Mr. Counts" : "a boy in a long coat") + ". He thanked me for beating him.\" A pause, placed like a candle. \"I have never been thanked for a funeral before. I found I rather liked it.\"" },
+    { say: "fiona", text: (s) => "\"My first was " + (MT(s, "sammy") ? "Mr. Counts" : "a boy in a long coat") + ". He thanked me for beating him.\" She lets that stand a moment in the sun, where it looks uncomfortable. \"I have never been thanked for a funeral before. I found I rather liked it.\"" },
     FEEL("fiona", "sammy", 1, "He thanked her for beating him, and she rather liked it"),
     LEARN("fiona_x_placement_r1", "sammy_x_placement_r1", "fiona_habit"),
     { choice: [
@@ -1518,7 +1527,7 @@ scene("pl2_nathan", {
     { say: "nathan", text: "\"TWO AND OH! Me! The camera girl from Rare Hall! She kept waving at her camera, so I kept waving at it too, and I STILL won! Is that sportsmanship? I think that's sportsmanship!\"" },
     LEARN("nathan_x_placement_r2", "pippa_x_placement_r2", "pippa_x_camera"),
     { when: (s)=>!PL_POSTED(s, 3), say: "nathan", text: "\"And nobody knows who's next. Zeynep's got the face on again. I asked her twice. She stamped me twice.\" Both hands now say RECORDED." },
-    { when: (s)=>PL_POSTED(s, 3) && Y3(s) === "nathan", say: "nathan", text: "\"And it's US! Roommate derby! The feature table! I've told everybody! Baylee's going to sit in the middle of the bench so it's fair!\"" },
+    { when: (s)=>PL_POSTED(s, 3) && Y3(s) === "nathan", say: "nathan", text: "\"And it's US! Roommate derby! The feature table! I've told everybody! Baylee was going to sit in the middle of the bench so it's fair, and now he's got his OWN game! He says he'll listen!\"" },
     Object.assign(TELL("nathan", "rowan_x_placement_r2"), { when: (s)=>PL_POSTED(s, 3) && Y3(s) === "nathan" }),
     { when: (s)=>PL_POSTED(s, 3) && Y3(s) === "nathan", think: "Of course it's Nathan." },
     { when: (s)=>PL_POSTED(s, 3) && Y3(s) === "baylee", say: "nathan", text: "\"And you've got BAYLEE! Ha! Good luck! He's a mountain! I've got Bell, which is also bad, but differently!\"" },
@@ -1558,12 +1567,12 @@ scene("pl2_baylee", {
     { say: "baylee", text: "\"Two and oh.\" A long pause. \"Lafayette girl told me the color of every card. Didn't think I'd win, after that.\"" },
     LEARN("baylee_x_placement_r2", "eloise_x_placement_r2", "eloise_habit"),
     { when: (s)=>PL_POSTED(s, 3) && Y3(s) === "baylee", say: "baylee", text: "\"Us, then.\" A longer pause. \"…Good.\"" },
-    { when: (s)=>PL_POSTED(s, 3) && Y3(s) === "nathan", say: "baylee", text: "\"Nathan says sit in the middle of the bench. So it's fair.\" He thinks about that for a while. \"I'll sit at the end.\"" },
+    { when: (s)=>PL_POSTED(s, 3) && Y3(s) === "nathan", say: "baylee", text: "\"Nathan had me down for the middle of the bench. So it's fair.\" He thinks about that for a while. \"Got my own table. Suits me. I'll hear it.\"" },
     Object.assign(LEARN("baylee_dislike_1"), { when: (s)=>PL_POSTED(s, 3) && Y3(s) === "nathan" }),
     { when: (s)=>W2(s) < 2, say: "baylee", text: "\"Last one counts the same as the first.\" He says it as if he had read it somewhere, and agreed with it." },
     { choice: [
       { text: "Sit down next to him.", steps: [
-        { text: (s) => { const n = LIVE_IN(s, 2, 2).length; return "You sit. The dome is warm against your back. " + (n ? "Inside it, " + WORDS(n) + (n === 1 ? " table murmurs" : " tables murmur") + "." : "Inside it, nothing murmurs at all any more.") + " Neither of you says anything for a while, and it is the most restful conversation you have had all day."; } },
+        { text: (s) => { const n = LIVE_IN(s, 2, 2).length; return "You sit. The dome is warm against your back. " + (n ? "Inside it, " + WORDS(n) + (n === 1 ? " table murmurs" : " tables murmur") + "." : "Inside it, nothing murmurs at all any more.") + " Neither of you says anything for a while, and it is the best conversation you have had all day."; } },
         LEARN("baylee_like_1"),
         AFF("baylee", 1, "Sat a while") ] },
       { text: "Leave him be." }
@@ -1713,7 +1722,8 @@ scene("pl2_maisie", {
     MET("maisie", "Maisie Voltage"),
     { say: "maisie", text: (s) => { const g = PL_GAME(s, "maisie", 2); return "\"One up, one down. Lost to the little lad, then beat " + (g ? NM(s, g.opp) : "somebody") + ". Robots paid off for once. First time in history.\""; } },
     LEARN("maisie_x_placement_r1", "maisie_x_placement_r2", "maisie_4"),
-    { say: "maisie", text: "\"It's still humming flat, this. Nobody listens to the girl in overalls till the lights go.\"" },
+    { when: (s)=>!s.flags["pl1_maisie_seen"], say: "maisie", text: "\"It's humming flat, this. I told 'em this morning. Nobody listens to the girl in overalls till the lights go.\"" },
+    { when: (s)=>!!s.flags["pl1_maisie_seen"], say: "maisie", text: "\"Found your hum, any road. Loose earth, and it's been loose years.\" She holds up a screw with no thread left on it. \"Told the judge. She's written it down. Writing it down never tightened owt, love.\"" },
     LEARN("maisie_x_humming_box"),
     { time: 2 }
   ]
@@ -1723,7 +1733,7 @@ scene("pl2_leona", {
   steps: [
     PL_OUT,
     { show: "leona" },
-    ...PAIRED("leona", [MET("leona", "Leona"), ["leona", "\"We're paired. Last round. You'll forget my face before the end of it. Everybody does; it's restful.\""], LEARN("leona_x_people_forget_her")]),
+    ...PAIRED("leona", [MET("leona", "Leona"), ["leona", "\"We're paired. Last round. You'll forget my face before the end of it. Everybody does. I've stopped taking it personally; it's too useful.\""], LEARN("leona_x_people_forget_her")]),
     { text: "A girl you are almost sure you have seen before is sitting on the bench by the path with a satchel and a paperback. You could not describe her to anyone." },
     LEARN("leona_x_people_forget_her"),
     { when: UN("leona"), say: "leona", alias: AL.leona, text: "\"Leona. Bungalow four. We may have met. People often aren't sure.\"" },
@@ -1808,26 +1818,26 @@ AFTER("pl2_jessica", { show: ["jessica"],
     { when: (s)=>X2(s) !== "jessica", say: "jessica", alias: AL.jessica, text: (s) => "\"" + (MT(s, "branden") ? "Mr. Sunflower" : "The child from my floor") + " explained every one of his turns to me as he made them. I have never been so thoroughly informed of my own defeat.\"" }, Object.assign(LEARN("jessica_x_placement_r2", "branden_x_placement_r2", "branden_x_plays_standing"), { when: (s)=>X2(s) !== "jessica" })],
   short: ["jessica", "\"One more round, Mr. Vance. I intend to be respectable in it.\""] });
 AFTER("pl2_fiona", { show: ["fiona"],
-  full: [{ when: (s)=>X2(s) === "fiona" && R2W(s), say: "fiona", alias: AL.fiona, text: "\"You threw my demons away, Mr. Vance, and they did not come back.\" She considers it. \"Rude of them. I am deciding whether to forgive them.\"" }, Object.assign(LEARN("fiona_4"), { when: (s)=>X2(s) === "fiona" && R2W(s) }),
-    { when: (s)=>X2(s) === "fiona" && !R2W(s), say: "fiona", alias: AL.fiona, text: "\"Things that are thrown away come back, Mr. Vance.\" A pause, placed like a candle. \"I did warn you. It is not a threat. It is a deck.\"" }, Object.assign(LEARN("fiona_4"), { when: (s)=>X2(s) === "fiona" && !R2W(s) }),
+  full: [{ when: (s)=>X2(s) === "fiona" && R2W(s), say: "fiona", alias: AL.fiona, text: "\"I have had a word with my demons, Mr. Vance. They say that the discard pile was comfortable, and that nobody called them.\" She considers it. \"Both are true. That is the worst of it.\"" }, Object.assign(LEARN("fiona_4"), { when: (s)=>X2(s) === "fiona" && R2W(s) }),
+    { when: (s)=>X2(s) === "fiona" && !R2W(s), say: "fiona", alias: AL.fiona, text: "\"You looked so pleased, Mr. Vance, each time I threw one of my own demons away.\" She folds her hands. \"I did not like to spoil it. One has so few pleasures in broad daylight.\"" }, Object.assign(LEARN("fiona_4"), { when: (s)=>X2(s) === "fiona" && !R2W(s) }),
     { when: (s)=>X2(s) !== "fiona", say: "fiona", alias: AL.fiona, text: "\"The child from the Tower beat me.\" A pause, placed with care. \"He was very loud about it, which I found I respected. The dead are seldom loud.\"" }, Object.assign(FEEL("fiona", "branden", 1, "He beat her loudly, which she respected"), { when: (s)=>X2(s) !== "fiona" }), Object.assign(LEARN("fiona_x_placement_r2", "fiona_habit"), { when: (s)=>X2(s) !== "fiona" })],
   short: ["fiona", "\"I am still in the shade. One round more, and then the shade may have me.\""] });
 AFTER("pl2_freya", { show: ["freya"],
   full: [N("{^freya} is reading on the low wall in front of Dome 2 again, as if nothing had happened, which for her may be the case.", { when: (s) => !!s.flags["pla1_freya-viktor"] }),
     N("{^freya} is reading on the low wall in front of Dome 2, in the one patch of shade, as if nothing had happened, which for her may be the case.", { when: (s) => !(s.flags["pla1_freya-viktor"]) }),
-    { when: R2W, say: "freya", alias: AL.freya, text: "\"Hm.\" She does not look up from the book. \"Your hands shake while you are thinking, and not while you are winning. I wrote that down.\"" }, Object.assign(TELL("freya", "rowan_x_hands_shake"), { when: R2W }),
-    { when: (s)=>!R2W(s), say: "freya", alias: AL.freya, text: "\"Snow wins in the end, Vance. It always does, where I come from.\" She turns a page. \"You stopped shaking around turn four. That part was good.\"" }, Object.assign(LEARN("freya_x_northern_home"), { when: (s)=>!R2W(s) }), Object.assign(TELL("freya", "rowan_x_hands_shake"), { when: (s)=>!R2W(s) })],
+    { when: R2W, say: "freya", alias: AL.freya, text: "\"Somebody asked me what to watch for, against you.\" She does not look up from the book. \"I said the hands. They will learn nothing from the hands. You hold your breath when you have drawn the good one. That I kept.\"" }, Object.assign(TELL("freya", "rowan_x_hands_shake"), { when: R2W }),
+    { when: (s)=>!R2W(s), say: "freya", alias: AL.freya, text: "\"Where I come from nobody gloats until the road is dug out.\" She turns a page. \"You stopped shaking around turn four, Vance. That part was good. I was almost sorry about the rest.\"" }, Object.assign(LEARN("freya_x_northern_home"), { when: (s)=>!R2W(s) }), Object.assign(TELL("freya", "rowan_x_hands_shake"), { when: (s)=>!R2W(s) })],
   short: ["freya", "\"Still reading. Still nothing happens. Still restful.\""] });
 AFTER("pl2_tobias", { show: ["tobias"],
   full: [N("{^tobias} is back on the low wall by the bags, hood up.", { when: (s) => !!s.flags["pl1_tobias_seen"] }),
     N("{^tobias} sits on the low wall beside a heap of other people's bags, hood up, watching them the way a dog watches a gate.", { when: (s) => !(s.flags["pl1_tobias_seen"]) }),
-    { when: R2W, say: "tobias", alias: AL.tobias, text: "\"Fair's fair.\" One short nod, the kind you give a man who has paid for his round. \"You stop shaking once you've drawn. Ain't many do.\"" }, Object.assign(TELL("tobias", "rowan_x_hands_shake"), { when: R2W }),
-    { when: (s)=>!R2W(s), say: "tobias", alias: AL.tobias, text: "\"Nothing personal.\" He does not get up. \"Sid just likes shiny things. Yours ain't even shiny. That's the funny part.\"" }, Object.assign(LEARN("tobias_deck"), { when: (s)=>!R2W(s) }), Object.assign(TELL("tobias", "rowan_x_prize_deck"), { when: (s)=>!R2W(s) })],
+    { when: R2W, say: "tobias", alias: AL.tobias, text: "\"Ain't sulking. Going back over it.\" He shifts a bag along, about a hand's width. \"You stop shaking once you've drawn. Ain't many do.\"" }, Object.assign(TELL("tobias", "rowan_x_hands_shake"), { when: R2W }),
+    { when: (s)=>!R2W(s), say: "tobias", alias: AL.tobias, text: "\"Good deck, that. Dead plain, but it ain't soft.\" He shifts a bag along to make room on the wall. \"All them commons. Sid never knew where to look first.\"" }, Object.assign(LEARN("tobias_deck"), { when: (s)=>!R2W(s) }), Object.assign(TELL("tobias", "rowan_x_prize_deck"), { when: (s)=>!R2W(s) })],
   short: ["tobias", "\"Still watching the bags.\""] });
 AFTER("pl2_noor", { show: ["noor"],
   full: ["{^noor} stands at the back of Dome 2 with her rulebook under her arm, reading the room the way she reads a page: to the end before reacting.", LEARN("noor_x_reads_twice"),
     { when: R2W, say: "noor", alias: AL.noor, text: "\"Your sequencing on the fourth turn was correct, Mr. Vance. I said so at the table. I am saying it again, now that it cannot sound like comfort.\"" },
-    { when: (s)=>!R2W(s), say: "noor", alias: AL.noor, text: "\"To be precise, you were one card short, not one card wrong.\" Quietly. \"I would rather lose to the second than beat the first.\"" }, Object.assign(LEARN("noor_habit"), { when: (s)=>!R2W(s) })],
+    { when: (s)=>!R2W(s), say: "noor", alias: AL.noor, text: "\"I have been back over your last turn, Mr. Vance. To be precise, I have been back over it twice.\" Quietly. \"With the cards you held there was no better line. You may stop looking for one.\"" }, Object.assign(LEARN("noor_habit"), { when: (s)=>!R2W(s) })],
   short: ["noor", "\"One round more. Then the arithmetic, which is the part I like.\""] });
 AFTER("pl2_anni", { show: ["anni"],
   full: ["{^anni} sits on the back bench of Dome 1 with her rule booklet open, the red pen parallel to the spine.",
@@ -1978,7 +1988,7 @@ for (const [key, , , , full, short] of R3T) { const [a, b] = key.split("-"); WAT
 // Die übrigen Paare der Runden 2 und 3 (nicht in R2T/R3T): je Paarung ein FESTER Tisch, beim Laden über alle Äste von PL_TABLE so
 // gewählt, dass sich in keinem Ast zwei Spiele einen Tisch teilen (frei = nicht Rowans, nicht Georgies, nicht aus R2T/R3T). So sitzen
 // wirklich alle 38 an den zwanzig Tischen, und der Bildschirm im Dome (pl_screen1/2) zeigt nur Tische, an denen jemand sitzt.
-// Zuschau-Szene: eine von drei kurzen allgemeinen Fassungen (fester Index aus dem Schlüssel).
+// Zuschau-Szene: zwei Sätze, je Figur ihr Spielhabitus (HABIT).
 const PL_BRANCHES = (() => { const out = [];
   for (const r1 of ["W", "L"]) for (const x of PL_POOL2[r1]) for (const r2 of ["W", "L"]) {
     const w = (r1 === "W" ? 1 : 0) + (r2 === "W" ? 1 : 0); for (const y of PL_POOL3(x, w)) out.push({ r1, x, r2, y, r3: "W" }); }
@@ -1997,12 +2007,43 @@ for (const [r, T] of [[2, R2T], [3, R3T]]) {
     if (t) FIX[r][key] = t.split(",").map(Number); else console.warn("Placement: kein fester Tisch für", r, key);
   }
 }
-const PLAIN = [
-  [(a, b) => "{^" + a + "} and {" + b + "} are deep in their game, elbows on the felt. Neither of them looks up when you stop at the end of the table.", "A card goes down. Then, after a long time, another one."],
-  [(a, b) => "At this table {" + a + "} is thinking and {" + b + "} is waiting, and then the other way round. A floor judge drifts past, looks, and drifts on.", "Nobody here is in a hurry. It is the kind of game that ends in the last ten minutes or not at all."],
-  [(a, b) => "{^" + a + "} plays a card and sits back. {^" + b + "} leans in and reads it twice, lips moving slightly.", "The felt between them is crowded now, and neither of them is willing to say who is winning."]];
-for (const r of [2, 3]) for (const key of Object.keys(FIX[r])) { const [a, b] = key.split("-"), v = PLAIN[(a.length + b.length) % 3];
-  WATCH("plw" + r + "_" + key, a, b, [v[0](a, b), v[1]], "{^" + a + "} and {" + b + "} are still at it.", 3); }
+// Spielhabitus je Figur: [in Runde 2, in Runde 3]. Eine allgemeine Partie setzt zwei davon zusammen, so ist jedes Paar an seinem Spiel zu erkennen.
+const HABIT = {
+  ed: ["{^ed} has tipped his hat back and is talking to his cards under his breath, as if they were horses."],
+  teobalt: ["{^teobalt} says \"I have considered it\" before every turn, lays the card exactly parallel to the last one, and clicks his pen."],
+  viktor: ["{^viktor} looks at the board for a long time, as one looks at weather, and then moves one thing."],
+  sammy: ["{^sammy} turns each card over at half speed, for the look of it, and once gets the cuff of his coat caught under the deck.",
+    "{^sammy} holds his hand of cards like a man with a secret. Every so often he forgets, and his lips simply count."],
+  livvie: ["{^livvie} keeps her discards squared to the edge of the felt, and writes something down whenever nobody has moved.",
+    "{^livvie} counts her gold with one finger, twice, before she lets go of any of it."],
+  hedda: ["{^hedda} is kneeling on her chair to reach the far side of the table, and tells her cards how well they are doing.",
+    "{^hedda} has pushed her sleeves up. Whenever she loses a card she says sorry to it, and to nobody else."],
+  noor: ["{^noor} names each card as she plays it, quietly, in full, and waits until it has been heard.",
+    "{^noor} keeps one hand flat on her rulebook and does not open it. It seems to be enough to know where it is."],
+  maisie: ["{^maisie} hums over the board while she works something out, and stops humming when she has it.",
+    "{^maisie} plays with both elbows out and one eye shut, as if the board had a bolt loose somewhere."],
+  anni: ["{^anni} has her cards in two exact rows, and straightens the second row although nobody has touched it.",
+    "{^anni} reaches for the red pen beside her deck, stops herself, and plays the card instead."],
+  freya: ["{^freya} plays with one finger in a closed book, to keep the place.",
+    "{^freya} lets the other side think, sigh and reconsider, and then does something very short."],
+  tobias: ["{^tobias} keeps his cards low and watches the hands across the table, never the face.",
+    "{^tobias} lays each card down without a sound, and takes his fingers off it last of all."],
+  trixie: ["{^trixie} bounces in her chair until it is her turn, and then holds her breath right through it.",
+    "{^trixie} gives every card a small wave on its way to the discard pile."],
+  fiona: ["{^fiona} lowers every card as if into a grave, and then checks, quickly, whether that was a good play.",
+    "{^fiona} has laid out her discard pile with great care. She looks at it more often than at her hand."],
+  jessica: ["", "{^jessica} turns each card with two fingers and does not look down to see where it has landed. It has landed straight."],
+  freddie: ["", "{^freddie} holds one card up to the light between turns, admires it, and puts it back in her hand."],
+  magnus: ["", "{^magnus} has the next card half out of his hand while the last one is still being read."],
+  dmitri: ["", "{^dmitri} closes his eyes between turns, and opens them at exactly the right moment, every time."],
+  leona: ["", "{^leona} plays so quietly that a floor judge has to look twice before noticing that there are two people at this table."],
+  baylee: ["", "{^baylee} moves his cards the way other people move eggs."],
+  inya: ["", "{^inya} slaps each card down flat, and has her eyes on the next one before the sound is back from the roof."],
+  pippa: ["", "{^pippa} keeps tilting her head to see the table from the side, and then remembers that it is her turn."]
+};
+const STILL = [(a, b) => "{^" + a + "} and {" + b + "} are still at it.", (a, b) => "{^" + a + "} is thinking now, and {" + b + "} is waiting. It was the other way round before.", (a, b) => "The board between {" + a + "} and {" + b + "} has changed. Nobody has given an inch."];
+for (const r of [2, 3]) for (const key of Object.keys(FIX[r])) { const [a, b] = key.split("-"), h = (id) => (HABIT[id] || [])[r - 2] || (HABIT[id] || [])[0] || "{^" + id + "} does not look up when you stop at the end of the table.";
+  WATCH("plw" + r + "_" + key, a, b, [h(a), h(b)], STILL[(a.length + b.length) % 3](a, b), 3); }
 scene("plw3_georgie-branden", { steps: [
   { show: ["georgie", "branden"], for: 3 }, WATCHED("georgie", "branden"),
   { when: (s)=>!!s.flags["plw3_georgie-branden"], jump: "again" },
@@ -2059,13 +2100,13 @@ AFTER("pla3_junho-teobalt", { show: ["teobalt", "junho"],
 // Rowans Gegner der dritten Runde, gleich danach (ein Satz zum Spiel)
 const R3OPP = {
   nathan: ["\"I'm two and one and the one is YOU, so it doesn't count, it's a family loss!\"", "\"THREE AND OH! I beat my own ROOMMATE! I'm telling everybody! In a good way!\""],
-  baylee: ["\"Good game.\" A long pause. \"Sky's yours.\"", "\"…Sorry.\" A long, flat, farm-country pause. \"Good game, though. Three and oh. Didn't think.\""],
+  baylee: ["\"Ma'll ask who won.\" A long pause. \"I'll tell her weather.\"", "\"…Three and oh.\" He looks at his hands as if they had done it without asking. \"Didn't think. Nathan's going to yell.\""],
   leona: ["\"You beat me in the last round. You deserved to. I played my average.\"", "\"I beat you in the last round. I'm not entirely sure how. You may have been tired.\""],
-  dmitri: ["\"You beat me fairly.\" He pulls the blanket closer. \"The moon was not up. That is my excuse, and it is astronomy.\"", "\"Twenty minutes on the clock, and I waited nineteen.\" The faintest smile. \"It is the only thing insomnia teaches.\""],
-  maisie: ["\"There's the bill. Same as me dad's van. Good game, love.\"", "\"Paid it off! First time in history! Don't tell me dad.\""],
+  dmitri: ["\"I have looked. It is still daylight.\" He pulls the blanket closer. \"Ask me again after midnight. Then we will both be playing.\"", "\"Two wins, and I was awake for one of them. I will not say which.\" The blanket goes up an inch. \"You should try not sleeping. It makes one very patient.\""],
+  maisie: ["\"Repossessed, I were. Robots and all.\" She's grinning about it. \"Come by the porch sometime, love. Show me how you got the wheels off.\"", "\"There's a robot left over. I've never had owt left over.\" She turns the card round, as if there might be a bill on the back. \"Good game, love. I mean it.\""],
   hedda: ["\"The Pre-Winners' Final. You won it. It turns out it was the Not-Winners' Final, which is exactly my point.\"", "\"I won the Pre-Winners' Final! Against YOU! I'm keeping the name.\""],
-  trixie: ["\"You got the queen again! She's not upset. I asked her.\"", "\"Buzz, buzz, BANG! Sorry! Sorry. That's my one. I'm keeping it.\""],
-  sammy: ["\"Well played.\" The low voice. Then the ordinary one: \"No, really. That was good.\"", "\"I won.\" In his ordinary voice, astonished. \"As foretold. I foretold it about four seconds ago.\""] };
+  trixie: ["\"You got the queen again! She's not upset. I asked her.\"", "\"That's my one! One whole win! I've told the fly from the table. She's ever so pleased for me.\""],
+  sammy: ["\"Defeat becomes me.\" The low voice, one hand on his lapel. Then the ordinary one: \"I've had that ready since lunch. Good game.\"", "\"I haven't got a line for winning.\" In his ordinary voice. \"I've got eleven for losing. I'll have to sit down and write one.\""] };
 scene("pl3_opp", {
   steps: [
     PL_OUT,
@@ -2227,7 +2268,7 @@ scene("pl_final", {
     Object.assign(LEARN("rana_x_placement"), { when: (s)=>s.duels["placement_rana"] === "won" }),
     { when: (s)=>s.duels["placement_rana"] !== "won", think: "Rana won her last. Two in three for her, and one of them was me. She'll remember the loss in the middle longer than either." },
     Object.assign(LEARN("rana_x_placement"), { when: (s)=>s.duels["placement_rana"] !== "won" }),
-    { text: "The benches empty for the last time, slower now. People stop in the doorway and look back at the twenty tables, as if they might do something else. From the lawn come the sounds of the afternoon winding down: a laugh, a chair scraped back, the Tower collecting its people." },
+    { text: "The benches empty for the last time, slower now. People stop in the doorway and look back at the ten dark tables, as if they might do something else. From the lawn come the sounds of the afternoon winding down: a laugh, a chair scraped back, the Tower collecting its people." },
     { text: "Ms. Kirishima has stayed behind. She is folding up the judges' chairs along the wall herself, one at a time, left-handed." },
     LEARN("hana_3"),
     { think: "Supper's at six, at Mama Odalys's. Until then the island is mine, and for once nobody is going to look at my hands." },
@@ -2274,7 +2315,8 @@ scene("pl3_branden", {
     PL_OUT,
     { when: UN("branden"), say: "branden", alias: AL.branden, text: "\"I'm Branden Sunflower and I'm NOT TALKING ABOUT IT.\"" },
     MET("branden", "Branden Sunflower"),
-    { say: "branden", text: "\"She said SORRY. Ten times now! And this one COUNTED!\"" },
+    { when: (s)=>!s.flags["pla3_georgie-branden"], say: "branden", text: "\"She said SORRY. Ten times now! And this one COUNTED!\"" },
+    { when: (s)=>!!s.flags["pla3_georgie-branden"], say: "branden", text: "\"It says PROVISIONAL.\" He has his rank card in both hands, very close to his face. \"That means it's not finished. That means it can go UP.\"" },
     LEARN("branden_4", "georgie_habit"),
     { say: "branden", text: "\"Two and one, though. Two and one's GOOD. For somebody ancient it'd be amazing.\"" },
     LEARN("branden_x_placement", "branden_x_ancient"),
@@ -2296,9 +2338,9 @@ scene("pl3_ashton", {
     PL_OUT,
     { when: UN("ashton"), say: "ashton", alias: AL.ashton, text: "\"Ashton Beaumont-Lyle. You'll know the name. If you don't, nobody does.\"" },
     MET("ashton", "Ashton Beaumont-Lyle"),
-    { say: "ashton", text: "\"One and two, Vance. I lost the two best-dressed games on the island and won the dullest one.\"" },
+    { say: "ashton", text: "\"'Provisional,'\" he reads off his card, holding it at arm's length, like a wine. \"One and two, and the island calls me *provisional*. I have been called worse, Vance, but only by people who had met me.\"" },
     LEARN("ashton_x_placement"),
-    { say: "ashton", text: "\"The last one I looked at the cards the whole time.\" He considers his rose. \"It was very dull, and I loved it.\"" },
+    { when: (s)=>!s.flags["pla3_ashton-viktor"], say: "ashton", text: "\"The last one I looked at the cards the whole time.\" He considers his rose. \"It was very dull, and I loved it.\"" },
     { when: (s)=>!!s.flags["placement_won"], say: "ashton", text: "\"And you won yours. Of course you did. I shall want it turn by turn, the next time I catch you, with the hesitations left in.\"" },
     { when: (s)=>!!s.flags["placement_lost"], say: "ashton", text: "\"And yours went against you. It will have been the room, not the cards. Rooms pass, Vance. I have lost in some excellent ones.\"" },
     TELL("ashton", "rowan_x_placement_record"),

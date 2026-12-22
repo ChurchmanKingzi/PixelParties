@@ -37,7 +37,7 @@ Klar, kühl, leise; Freya nüchtern und sparsam, ein stiller Sonnenaufgang als L
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~715 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_dawn` — 55-first-friday.js:1030 · ~715 Wörter
+- `ff_dawn` — 55-first-friday.js:1042 · ~715 Wörter
 
 **Auslöser:**
 - Platz `commons_shore` (freya) → `ff_dawn`
@@ -67,7 +67,7 @@ Klar, kühl, leise; Freya nüchtern und sparsam, ein stiller Sonnenaufgang als L
 - +ff_dawn_done
 - Rowan erfährt freya_x_the_rule („Her one rule, never broken: never the first time when she is drunk, and never with anyone…“) — wenn !!ff_door_fail
 - Rowan erfährt freya_x_the_rule („Her one rule, never broken: never the first time when she is drunk, and never with anyone…“) — wenn nicht !!ff_door_fail › wenn !!ff_door_hedda
-- Affection freya +1 (Laughed with her about the torch) — wenn nicht !!ff_door_fail › wenn !!ff_door_hedda
+- Affection freya +1 (Laughed with her about the flashlight) — wenn nicht !!ff_door_fail › wenn !!ff_door_hedda
 
 **Figuren (Anzahl Redezeilen):** freya (17)
 

@@ -42,13 +42,13 @@ Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ern
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~3918 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_ashton` — 35-stern-a.js:455 · ~1248 Wörter
-- `deck_ashton` — 35-stern-a.js:831 · ~233 Wörter
+**Code-Szenen** (6, zusammen ~3923 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_ashton` — 35-stern-a.js:455 · ~1244 Wörter
+- `deck_ashton` — 35-stern-a.js:831 · ~238 Wörter
 - `post_ashton` — 35-stern-a.js:873 · ~359 Wörter
 - `chat_ashton` — 35-stern-a.js:660 · ~1164 Wörter
 - `isle_ashton` — 35-stern-a.js:1730 · ~635 Wörter
-- `chal_ashton` — 46-isle-challenge.js:669 · ~279 Wörter
+- `chal_ashton` — 46-isle-challenge.js:670 · ~283 Wörter
 
 **Auslöser:**
 - Platz `ferry_stern` (ashton) → `ferry_ashton`
@@ -220,5 +220,6 @@ Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ern
 - `ashton_advised` → `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Logik in 42-truth-or-dare.js
 - weiß `ashton_x_nothing_heard` („He holds that when Jessica sends back 'nothing', she has heard someth…“) → Freetime ashton
 - weiß `ashton_x_received` („Jessica 'received' the compliment he sent her through Rowan after the…“) → Freetime ashton
+- `isle_ashton_done` → `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
 - `ashton_owed_word` → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), Freetime jessica
 <!-- GEN:END -->

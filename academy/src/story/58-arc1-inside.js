@@ -73,7 +73,7 @@ const SAY = (id, text, o) => Object.assign({ say: id, alias: AL[id], text }, o |
 const ME = (text) => ({ say: "rowan", text });
 const W_ = (when, st) => Object.assign({}, st, { when });
 // Rückkehr nach Mitternacht: Uhr auf h:m, Kalendertag weiter, falls die Szene noch vor Mitternacht stand; Müdigkeit merken
-const BACK = (h, m) => ({ run: (s) => { if (s.minutes >= 720) s.day += 1; s.minutes = HM(h, m); s.vars.umb_tired_day = s.day; } });
+const BACK = (h, m) => ({ run: (s) => { if (s.minutes >= 720) s.day += 1; s.minutes = HM(h, m); s.vars.umb_tired_day = s.day; s.vars.umb_tired_h = h; } });
 // Warten bis h:m (nur am Abend; nie über Mitternacht zurück)
 const UNTIL = (h, m) => ({ run: (s) => { if (s.minutes >= 720 && s.minutes < HM(h, m)) s.minutes = HM(h, m); } });
 
@@ -96,7 +96,9 @@ scene("umb_ruins_ask", {
         ME(`"I'll hold the lamp."`),
         SAY("viktor", `"Ten. Behind five." He looks at your shoes. "Boots. A sweater; it's cold up there by three. Nothing that rattles."`),
         SAY("viktor", `"Don't tell Ed."`),
-        { flag: "umb_ruins_yes" }, { run: (s) => { s.vars.umb_ruins_day = s.day; } } ] },
+        // Zeichnen geht nur trocken: Viktor hat die Nacht nach dem Himmel gewählt (nicht, wenn eine Quest das Wetter schon gebucht hat)
+        { flag: "umb_ruins_yes" }, { run: (s) => { s.vars.umb_ruins_day = s.day;
+          try { const b = s.vars.wx_book || []; if (!b.some((w) => w[0] === s.day || w[0] === s.day + 1)) { STORY.weather.book(s, s.day, 21, 24, "clear"); STORY.weather.book(s, s.day + 1, 0, 7, "clear"); } } catch (e) {} } } ] },
       { text: "\"What can you see at night that you can't see by day?\"", when: NF("umb_ruins_q"), steps: [
         { flag: "umb_ruins_q" },
         ME(`"What can you see at night that you can't see by day?"`),
@@ -222,7 +224,7 @@ scene("umb_ruins_night", {
     { text: "At the first gray he kicks earth over the fire, puts the pot back exactly where it was, and pushes the tube of tracings in behind the woodpile in the lean-to, beside something wrapped in oilcloth that he doesn't explain." },
     SAY("viktor", `"Go down by the beach path, not the Quad." A pause. "The big proctor walks the Quad with a lantern."`),
     { bg: "commons_beach" },
-    { text: "You get back to the row at twenty to six, as the sea goes from black to pewter. Nobody on the boardwalk sees you come in except a crab, which disapproves." },
+    { text: "You get back to the row at twenty to six, as the sea goes from black to pewter. Nobody on the boardwalk sees you come in except one very early gull, which tells everybody." },
     BACK(5, 40),
     { goto: "commons_room", travel: 0 },
     { scene: "sleep" }
@@ -248,7 +250,7 @@ scene("umb_teobalt_list", {
     SAY("teobalt", `"Nine years of locks and paint, Rowan. On a house that nobody may go into."`),
     SAY("teobalt", `"And this year, under it, a new line in different ink. RESTORATION WORKS. No figure. Just: to be met by the Founder, personally." He lets that sit. "The scaffolding has no file either."`),
     LEARN("teobalt_x_no_umbra_file"),
-    W_((s) => V(s, "or_umbra_pick") === "rarity", SAY("teobalt", `"You asked the right question on Tuesday, on the tour. Why name a house after the top of the table and then shut it." He writes. "I've been asking it since."`)),
+    W_((s) => V(s, "or_umbra_pick") === "rarity", SAY("teobalt", `"You asked the right question on our second day, on the tour. Why name a house after the top of the table and then shut it." He writes. "I've been asking it since."`)),
     { text: "He writes it on his list: a separate sheet, folded behind everything else in the box file. The list is long, you can see that much. This isn't near the top of it." },
     LEARN("teobalt_x_unexplained_list"),
     { choice: [
@@ -286,7 +288,7 @@ scene("umb_ashdown_after", {
     W_(AT("faculty_wing"), { text: "She goes on sorting rubbings while she talks, so that she never quite has to look at you." }),
     { text: "Her pencil is stuck through her hair. The pale scar across the back of her left hand shows each time she lifts something to the light." },
     LEARN("ashdown_4"),
-    W_(F("umb_tariq_told"), SAY("ashdown", `"You asked for a survey report that is in conservation." A slide goes into its slot. "Mr. Tariq is very conscientious. He tells me when anyone asks for anything from that shelf."`)),
+    W_(F("umb_tariq_told"), SAY("ashdown", `"You asked for a survey report that is in conservation." A slide goes into its slot. "Mr. Aziz, at the archive, is very conscientious. He tells me when anyone asks for anything from that shelf."`)),
     W_(AND(F("umb_ashdown_hale"), NF("umb_tariq_told")), SAY("ashdown", `"You asked me a question at the field section." A pause. "In front of half the section."`)),
     SAY("ashdown", `"Some things are in conservation because they are fragile." She lowers a lid, very gently. "Some because the people are."`),
     SAY("ashdown", `"That is not a threat." She meets your eyes, briefly, for the first time. "It's the most honest sentence I've said this week."`),
@@ -315,7 +317,7 @@ scene("umb_ashdown_after", {
         SAY("ashdown", `"Yes." Then, carefully, like somebody putting a foot onto ice: "Mr. Hale is in my class."`),
         AFF("ashdown", -1, "Said that name to her"), { flag: "umb_named_viktor_ashdown" },
         W_(LECT, { show: "ed" }),
-        W_(LECT, { text: "On the bottom step Ed, waiting for you with his hat in his hand, has heard every word. Ed tells Viktor everything. Usually twice." }),
+        W_(LECT, { text: "On the bottom step Ed, waiting for you with his hat in his hand, has heard every word. Ed tells Viktor everything." }),
         W_(AND(LECT, TRUST), AFF("viktor", -2, "Said his name to Professor Ashdown")),
         W_(AND(LECT, NF("viktor_trust")), AFF("viktor", -1, "Said his name to Professor Ashdown")) ] }
     ] },
@@ -426,7 +428,7 @@ scene("umb_scullery", {
     SAY("viktor", `"Touch nothing that moves." Low. "Look at anything you like."`),
     { bg: "umbra_kitchen" },
     { text: "Through the kitchen into the house, and within ten steps you understand what whoever boarded it up must have understood too: nothing here is broken. The floors are level. The plaster is whole. The doors hang true." },
-    { think: "And the men outside haven't been in. There's scaffolding on every wall and not one bootprint in this dust." },
+    { think: "And the men outside haven't been in. Scaffolding up the whole front, and not one builder's boot in this dust. Two people's, though, over and over. One set is Viktor's." },
     { think: "Structural damage. I've lived in buildings with more damage than this. I've lived above one." },
     { text: "It isn't damage. It's a pause. An October nine years gone, held exactly where somebody let go of it." },
     { label: "rooms" },
@@ -492,9 +494,10 @@ scene("umb_scullery", {
     { text: "The main stair goes up in two flights. Viktor steps over the third stair without looking at it." },
     SAY("viktor", `"Third one talks."`),
     { text: "The corridor on the second floor runs the whole length of the house. Numbered doors, one to eight, and every one of them standing open on its own small room." },
-    { text: "A made bed. A stripped bed. A postcard of somebody's home harbor tucked into a mirror frame. A sock over the back of a chair. A window with its curtain tied back, the one you saw from outside, and through the boards, stars." },
+    { text: "A made bed. A stripped bed. A postcard of somebody's home harbor tucked into a mirror frame. A sock over the back of a chair. A window with its curtain drawn, and round the edges of it, boards." },
     { text: "Viktor doesn't go into any of them. He's been. He walks to the end of the corridor and stops, and you stop beside him." },
     { text: "The last door is shut. A brass numeral, 9. Its own lock, a heavy old one. And at head height, on the varnish, a pale patch the size of a hand." },
+    { think: "Eight rooms, and none of them had the curtain. The one you can see from outside, still tied back. It has to be behind this." },
     { text: "Worn there by a hand. Pressed flat against the wood so many times that the shine has gone." },
     SAY("viktor", `"Every room but that one."`),
     { flag: "umb_saw_room9_door" },
@@ -522,7 +525,7 @@ scene("umb_scullery", {
 
     // ── Heimweg (Viktor nimmt immer den Bogen über die Sternwarte) ──
     { label: "home" },
-    SAY("viktor", `"Down by the observatory, not the Quad." A pause. "The big proctor walks the Quad with a lantern."`),
+    SAY("viktor", `"Down by the observatory, not the Quad." A pause. "Lantern."`),
     { text: "He takes you the long way round: behind the observatory, through the pines, down along the library's back wall. He doesn't say another word until the row, where he stops at the foot of the steps of five." },
     W_(AND(F("umbra_entered"), NF("umb_took")), SAY("viktor", `"You didn't take anything." It isn't a question. "Good."`)),
     W_(F("umb_took"), SAY("viktor", `"You put it back." He looks at your hands. "Keep them in your pockets next time."`)),
@@ -556,7 +559,7 @@ scene("umb_ed_two_ask", {
         SAY("ed", `"Keep off the RIDGE. We'll be on the PATH." He thinks about it. "The path's NEAR the ridge."`) ], goto: "ask" },
       { text: "\"Not today, Ed.\"", steps: [
         ME(`"Not today, Ed."`),
-        SAY("ed", `"Another day, then!" Not dented in the least. "I'll tell you about it either way. Twice."`),
+        SAY("ed", `"Another day, then!" Not dented in the least. "I'll tell you about it either way. With the HAT."`),
         { flag: "umb_ed_two_no" } ] }
     ] },
     W_(AND(F("umb_ed_two_yes"), TRUST, NF("viktor_cut_off")), { show: "viktor" }),
@@ -588,7 +591,9 @@ scene("umb_ed_two", {
     SAY("trixie", `"Oh, hello, darling!" To a beetle the size of her thumb, green as enamel, on a fence post. "Look at you. Look at your little legs."`),
     SAY("ed", `"Is it dangerous?" With real hope. A beat. "The house, I mean. Not the beetle."`),
     { text: "Ed sets off along the fence at a jog, rattling nothing, which for Ed is an act of great restraint. On the north side, by a post, he stops dead." },
-    SAY("ed", `"Somebody's been IN." He points at a square of chain-link closed with green garden wire. "Look! Somebody cut it and wired it SHUT again. Neat, too."`),
+    W_(F("umb_fence_cut_ed"), SAY("ed", `"There it IS! The wire door! It's STILL there!" He points at the square of chain-link closed with green garden wire, as proud as if he'd planted it. "I've thought about it every single DAY."`)),
+    W_(NF("umb_fence_cut_ed"), SAY("ed", `"Somebody's been IN." He points at a square of chain-link closed with green garden wire. "Look! Somebody cut it and wired it SHUT again. Neat, too."`)),
+    W_(AND(F("umb_fence_cut_seen"), NF("umb_fence_cut_ed"), NF("umbra_entered")), { think: "I knew it was there. I never told Ed. This is why." }),
     LEARN("ed_x_expedition_two"), WITNESS(["tomi", "trixie"], "ed_x_expedition_two"),
     W_(F("umbra_entered"), { think: "I know exactly whose wire that is. I've been through it." }),
     W_(AND(F("umb_viktor_asked_ed"), NF("umbra_entered")), { think: "'The fence on the north side. Keep him off it.'" }),
@@ -710,7 +715,7 @@ scene("umb_gw_viktor", {
     { flag: "umb_gw_b_asked" },
     { show: "viktor" },
     { text: "Viktor is on the steps of five, rewinding a rope that doesn't need rewinding." },
-    SAY("viktor", `"Your roommate's holding a ghost watch." A pause. "Ed told me. Twice."`),
+    SAY("viktor", `"Your roommate's holding a ghost watch." A pause. "Ed told me. He was out of breath."`),
     SAY("viktor", `"I'm going up tonight anyway. Ten." He looks at the rope, not at you. "You could watch them watch me."`),
     { choice: [
       { text: "\"I'll keep watch for you.\"", steps: [ ME(`"I'll keep watch for you."`), SAY("viktor", `"Behind the observatory, then. Half past nine."`), { flag: "umb_gw_b" } ] },
@@ -773,11 +778,16 @@ scene("umb_ghost_watch", {
         SAY("nathan", `"A NIGHT JANITOR." Horrified and delighted at once. "That's WORSE."`),
         { text: "Tavita looks at you for a long, mild moment over the rim of his cup, and says nothing at all." },
         { flag: "umb_covered_ghost" },
-        W_(TRUST, AFF("viktor", 1, "Covered for the light (Ed told him, twice)")) ] },
+        W_(TRUST, AFF("viktor", 1, "Covered for the light (Ed told him)")) ] },
       { text: "Join the theories.", steps: [
-        SAY("nathan", `"It's the professor. The one who never came back. He's up there looking for his—" He doesn't know what. "His HOMEWORK."`),
+        SAY("nathan", `"It's a PROFESSOR. It's always a professor. He's up there looking for his—" He doesn't know what. "His HOMEWORK."`),
+        W_(JOURNAL, { think: "He's guessing. He has no idea what he's just said." }),
         { choice: [
-          { text: "\"He's still marking it. Nine years of essays.\"", steps: [
+          { text: "\"Then he should be allowed to finish it.\"", when: JOURNAL, steps: [
+            ME(`"Then he should be allowed to finish it."`),
+            SAY("nathan", `"Yeah." Nathan lowers the pan. "Yeah. That's fair. Okay, everybody, nobody scream at him. He's WORKING."`),
+            AFF("nathan", 1, "Was nice about the ghost") ] },
+          { text: "\"He's still marking it. Nine years of essays.\"", when: NF("viktor_journal_seen"), steps: [
             ME(`"He's still marking it. Nine years of essays."`),
             { text: "Nathan laughs so hard he has to put the pan down. Sammy writes it down, in case it turns out to be useful later. Fiona, very nearly, smiles." },
             AFF("nathan", 2, "Built a ghost with him") ] },
@@ -929,7 +939,7 @@ scene("umb_storm", {
         SAY("viktor", `"She sends socks." A pause. "Good socks."`),
         LEARN("viktor_x_mother_socks"), AFF("viktor", 1, "Asked about his mother") ] },
       { text: "Make the cocoa. Don't talk.", steps: [
-        { text: "You slip out to the stove. Mama already has two mugs waiting, cocoa thick enough to stand a spoon in, and nods at you once, the way she nods at a pan that's doing what it should." },
+        { text: "You slip out to the stove. Mama already has two mugs waiting, cocoa with the skin still on, and nods at you once, the way she nods at a pan that's doing what it should." },
         { text: "You put one by his elbow. He drinks half of it without noticing, which was the point." },
         AFF("viktor", 1, "Brought cocoa and didn't talk") ] }
     ] },

@@ -17,7 +17,7 @@ status: ok
 Rowan wacht um acht Uhr an der Bugreling der Fähre auf, sieht Caldera Key auftauchen und erinnert sich an Laundromat, Online-Ladder, Wildcard-Sieg, Preisdeck und Uniformregeln. Nathan und Baylee sprechen ihn an; je nach Vorstellung erfahren sie (nur bei vollem Namen), dass er „Vance, R. — Wildcard“ von der Passagierliste ist. Danach geht Rowan mit ihnen in die Lounge zum Kartentisch, macht mit ihnen einen Schiffsrundgang oder bleibt allein an der Reling.
 
 ## Festgelegt
-- Fähre „Second Chance“ (Kapitän Stroud über Lautsprecher): ab Festland 22:30 am Vorabend, neuneinhalb Stunden Überfahrt; Anlegen 10:40, „Reef's in the way, so we go round the long side“. „Thirty-eight new heads aboard, I counted twice.“ Kaffee in der Lounge. Uhr über der Lounge-Tür: acht Uhr.
+- Fähre „Second Chance“ (Kapitän Stroud über Lautsprecher): ab Festland 22:30 am Vorabend, beim Aufwachen neuneinhalb Stunden unterwegs; Anlegen 10:40, „Reef's in the way, so we go round the long side“. „Thirty-eight new heads aboard, I counted twice.“ Kaffee in der Lounge. Uhr über der Lounge-Tür: acht Uhr.
 - Rowan hat die Nacht auf einer Bank unter einem Rettungsboot verbracht und an der Reling gedöst; Kakao von seinem „last of your real money“ (im Socken stecken trotzdem noch ein paar Festland-Scheine, auf der Insel wertlos).
 - Rowans Hintergrund (sicher): vor zwei Wochen noch im Laundromat von Aunt Dee, Online-Name „Best_Tarleinn“, Top Ten der Online-Ladder, Sieger des Wildcard Qualifier („the last open seat of the year“). Hat nie an einem echten Tisch vor Menschen gespielt.
 - Deck „Gather That Storm“: 74 Karten inkl. drei Heroes und sechs Start-Abilities, Preis des Qualifiers, per Kurier ins Laundromat, Karte für Karte wie registriert („down to the last Tea“); alles Commons im Preisdruck (kein Foil). Sonst besitzt Rowan keine Karten. Box in der Tasche seiner alten Regenjacke.
@@ -43,8 +43,8 @@ Ruhiger, sinnlicher Einstieg in zweiter Person mit leiser Selbstironie, dann bri
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1744 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_prologue` — 10-10-ferry-deck.js:3 · ~1744 Wörter
+**Code-Szenen** (1, zusammen ~1741 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_prologue` — 10-10-ferry-deck.js:3 · ~1741 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

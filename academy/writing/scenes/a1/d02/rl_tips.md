@@ -32,9 +32,9 @@ Kleine, warme Stadtporträts.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~651 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (4, zusammen ~652 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `rl_tip_sal` — 97j-rally-finds.js:64 · ~133 Wörter
-- `rl_tip_yusuf` — 97j-rally-finds.js:77 · ~213 Wörter
+- `rl_tip_yusuf` — 97j-rally-finds.js:77 · ~214 Wörter
 - `rl_tip_hesper` — 97j-rally-finds.js:94 · ~158 Wörter
 - `rl_tip_imogen` — 97j-rally-finds.js:109 · ~147 Wörter
 

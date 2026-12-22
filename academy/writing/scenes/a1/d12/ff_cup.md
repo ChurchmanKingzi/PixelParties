@@ -30,7 +30,7 @@ Ein Satz Requisite, ein trockener Gedanke („Bring a cup, she said. Here's a cu
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~47 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_cup` — 55-first-friday.js:145 · ~47 Wörter
+- `ff_cup` — 55-first-friday.js:148 · ~47 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
@@ -47,5 +47,5 @@ Ein Satz Requisite, ein trockener Gedanke („Bring a cup, she said. Here's a cu
 **Figuren (Anzahl Redezeilen):** —
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `ff_cup` → `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“), Logik in 55-first-friday.js
+- `ff_cup` → `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“), `ff_talks` (Tag 12, „Gespräche an der Cove“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), Logik in 55-first-friday.js
 <!-- GEN:END -->

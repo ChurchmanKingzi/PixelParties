@@ -10,7 +10,7 @@ kind: profile
 ## Kern
 Freddie Camara ist das Mädchen, das kopfüber über der Heckreling hängt und einen Rochen bestimmen will, bevor jemand sie bittet, herunterzukommen. Das Meer war zu Hause ihr einziger eigener Ort: ein Haus mit fünf Brüdern, ein Bad, kein Plan, nur Gedränge. Im Wasser war sie die, die schwimmen konnte, und niemand kam hinterher. Auf der Insel zeichnet sie jedes Meerestier als Karte, schwimmt lieber, als dass sie geht, und erzählt allen alles, sodass es nichts mehr zu wagen gibt. Antrieb: entscheiden, was ein Tier *tut*, statt aufzuschreiben, was es getan hat. Darunter, leise: dass einmal jemand am Strand auf sie wartet.
 
-> **Bibel fehlt.** `cast.CAST.freddie` existiert nicht. Ein vollständiger Entwurf in Bibelform liegt außerhalb des Repos (Scratchpad `chars/freddie_cast.json`). Bis er übernommen ist, gelten diese Datei, die `freddie_x_*`-Fakten und der Spieltext.
+> Grundlage: Bibel `cast.CAST.freddie` in `academy/pa-data.json`. Diese Datei **vertieft** die Bibel und wiederholt sie nicht; bei Widerspruch gilt die Bibel (Kanon: `plot.CANON`).
 
 ## Stimme
 - **Laut, schnell, mit Ausrufen.** Lautstärke schreibt der Code in GROSSBUCHSTABEN („THREE.“, „NOBODY times me!“, „I can draw UNDERWATER now“), Betonung kursiv („a *ray*“, „a *scrum*“). Höchstens ein Großwort je Box, sonst schreit der Text nur noch.
@@ -30,7 +30,7 @@ Freddie Camara ist das Mädchen, das kopfüber über der Heckreling hängt und e
 - Ärger (jemand macht sich über Baylee im Flachwasser lustig): "Oi. He's in the sea and you're on the sand. That makes him braver than you by about four meters."
 - Verlegenheit (Teobalt, `tf_together`): "He wrote 'well swum' in his notebook and underlined it twice. I didn't know you could blush underwater. You can. I checked."
 - Freude: "FACT: a cuttlefish can change color in under a second. I just changed color, too. Look at me. Moray has a COST."
-- Über ihr Deck: "Mizune does the winning. I do the Aquatic Spells, which none of my Heroes can cast, but look at them. LOOK at them. They're gorgeous in my hand."
+- Über ihr Deck: "Mizune does the winning. I do the Aquatic Spells. He could cast them, but then they're gone, so I don't. LOOK at them. They're gorgeous in my hand."
 - Über Karten: "I can draw a crab in six lines. I can't make it cost anything. Teobalt says a crab is a one, plus something you were going to throw away. He's right. It's horrible."
 - Wenn Rowan weiß, dass niemand am Strand wartete (`freddie_x_nobody_waited`): "You're standing exactly where nobody used to. It's fine. It's better than fine. I'm going to go in now, and you're going to still be there."
 - Wenn Rowan nach der Familie fragt (Friend): "Mom's the loudest. Then me. Then the boys, in order of height. The sea was the only room in the house with a lock, and the lock was that they couldn't swim."
@@ -71,7 +71,7 @@ Freddie Camara ist das Mädchen, das kopfüber über der Heckreling hängt und e
   - Neoprenhälfte, Handtuch an die Reling geknotet; sie zieht sich ohne Umstände an der Reling um („Five brothers, Rowan“).
   - Moray, the Eel With Opinions (nicht Burned, weil nass; nicht Frozen, weil Aal).
   - Oktopus: drei Herzen, Gläser, verlässt jedes Becken. „I want to decide what it does. That's a much better job.“
-  - Fährduell: Bei Rowans Sieg schenkt sie ihm Aquatic Arrows (`freddie_gave_arrows`) oder er lehnt ab (`freddie_gift_refused`).
+  - Fährduell: Bei Rowans Sieg schenkt sie ihm Aquatic Arrows (`freddie_gave_arrows`, ohne Wahl).
   - Am Heck: Rowan kann ihr den Sprung ausreden (`freddie_talked_down`) oder sie springt (`freddie_jumped`).
 - **Ankunft (`ferry_arrival`):** Sprung vom Heck nur mit `freddie_jumped`; Sunny springt nach; Reg. 401 (`freddie_x_reg_401`).
 - **Insel (`isle_freddie`, `chal_freddie`):** Einsiedlerkrebs unter Bungalow 4; Flachwasser hinter der Reihe.
@@ -108,7 +108,7 @@ Freddie Camara ist das Mädchen, das kopfüber über der Heckreling hängt und e
 
 ### Auftritte in erzählten Szenen (33)
 
-- Tag 1 08:00 · `ferry_freddie` (character/optional, 87 Zeilen) — Kopfüber über der Heckreling hängt Freddie Camara, Algen im nassen roten Haar, und will von Rowan wissen, ob das da unten ein Rochen ist – er ist es, und sie z…
+- Tag 1 08:00 · `ferry_freddie` (character/optional, 86 Zeilen) — Kopfüber über der Heckreling hängt Freddie Camara, Algen im nassen roten Haar, und will von Rowan wissen, ob das da unten ein Rochen ist – er ist es, und sie z…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 13 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 11:00 · `isle_freddie` (character/optional, 26 Zeilen) — In den Untiefen hinter der Bungalowreihe taucht Freddie mit einem Einsiedlerkrebs in den Händen auf und legt ihn Rowan in die Hand (wenn er will). Sie zeichnet…
 - Tag 1 11:00 · `chal_freddie` (character/optional, 10 Zeilen) — Rowan fordert Freddie, die hinter der Bungalow-Reihe im Flachwasser taucht, vor den Placements zu einem Spiel heraus. Sie spielt sofort, im nassen Sand, um ein…
@@ -116,10 +116,10 @@ Freddie Camara ist das Mädchen, das kopfüber über der Heckreling hängt und e
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 12 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
 - Tag 2–3 19:00 · `tf_notice` (side/optional, 4 Zeilen) — Nach dem Abendessen kniet Teobalt an den Stelzen von Bungalow 4 und listet, was auf der Bungalow-Reihe nicht ganz regelkonform ist. Am rechten Rand seiner List…
 - Tag 3 07:10 · `bf_3` (frame/mandatory, 6 Zeilen) — Der Morgen nach der Rallye: Mama Odalys füttert fast alle Commons, die Rallye-Tafel hängt an der Schranktür, Tomi und Nathan rechnen ab, Freddie kommt als Besu…
-- Tag 5–7 06:30 · `tf_beach` (side/optional, 21 Zeilen) — Um zwanzig vor sieben sitzt Teobalt mit Ausrüstung an der Wasserkante, während Freddie zur Boje und zurück schwimmt. Je nach Rowans Rat bleibt er und stoppt ih…
+- Tag 5–7 06:30 · `tf_beach` (side/optional, 23 Zeilen) — Um zwanzig vor sieben sitzt Teobalt mit Ausrüstung an der Wasserkante, während Freddie zur Boje und zurück schwimmt. Je nach Rowans Rat bleibt er und stoppt ih…
 - Tag 5 20:05 · `bf_dance` (spine/skippable, 3 Zeilen) — Nach dem Singen tragen Rafa und Baylee ein Bankett auf ausgehängten Bungalowtüren heran, Ed spielt seine drei Akkorde, Jessica holt ihre Geige, Tobias erkennt …
 - Tag 7–9 20:30 · `tf_choice` (side/optional, 9 Zeilen) — An der Bonfire Pit sitzt Teobalt am Rand des Lichts und sieht über das Feuer zu Freddie. Er hat erkannt, dass sein Gold die Farbe ihrer Jacke ist, und nennt zw…
-- Tag 8–70 13:00 · `q_freddie_start` (side/skippable, 12 Zeilen) — Bei den Tide Pools sitzt Freddie mit dem Skizzenbuch auf den Knien und zeichnet nicht. Hinten im Buch sind drei Seiten leer bis auf einen Titel und das, was ma…
+- Tag 8–50 13:00 · `q_freddie_start` (side/skippable, 12 Zeilen) — Bei den Tide Pools sitzt Freddie mit dem Skizzenbuch auf den Knien und zeichnet nicht. Hinten im Buch sind drei Seiten leer bis auf einen Titel und das, was ma…
 - Tag 9–70 · `q_freddie_chart` (side/skippable, 6 Zeilen) — Mit Hespers Inselkarte sagt Rowan Freddie an, wo das Deckchen liegt: Peillinien durch je zwei Landmarken, ein Kreuz ins Wasser. Freddie taucht am nächsten ruhi…
 - Tag 10–26 06:30 · `tf_coda` (side/optional, 5 Zeilen) — Ein Morgen in der Bucht, nachdem Teobalt und Freddie zusammengefunden haben: Entweder schwimmt Teobalt schon in Freddies Seilbahnen und sie stoppen sich gegens…
 - Tag 10–70 07:00 · `q_freddie_dive1` (side/skippable, 8 Zeilen) — Am ruhigen Morgen setzt Freddie Rowan ihre Ersatzmaske auf; Rowan hält sich an ihrer orangen Schwimmboje fest und sieht hinunter, Freddie taucht. Ist das Kreuz…
@@ -200,13 +200,13 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `freddie_x_reg_401` [event] After her jump, Captain Abel gave her a talking-to about Regulation 401. — *möglich*: `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“) [wenn nicht isle_freddie_done › wenn freddie_jumped]
 - `freddie_x_swam_round` [event] She swam all the way round Caldera Key before breakfast, a little over three hours, and came in by the back door of the Commons kitchen for plantain. — **sicher**: `bf_3` (Tag 3, „Frühstück, Mittwoch (Rally-Nachlese)“)
 - `freddie_x_week1_rise` [event] On the first weekly sheet she went up, beating a second-year on the Terraces (Mizune did it again). — *möglich*: Freetime freddie [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s))]
-- `freddie_x_aquatics_for_looks` [opinion] She plays Aquatic Spells none of her Heroes can cast, because they look gorgeous in her hand. — *möglich*: `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)
+- `freddie_x_aquatics_for_looks` [opinion] She can cast her Aquatic Spells and hardly ever does, because they look gorgeous in her hand. — *möglich*: `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)
 - `freddie_x_loudest_animal` [opinion] She maintains that the loudest animal in the sea is herself. — *möglich*: `tf_coda` (Tag 10–26, „Bahnen in der Bucht“) [wenn tf_together]
 - `freddie_x_prefers_commons` [opinion] She finds the Spectral Tower too quiet (a man pours your water, carpet everywhere) and comes down to the Commons for the noise and Mama's food. — *möglich*: Freetime freddie [wenn nicht !!s.flags[k] › Option „"Aren't you due at the Tower for dinner?"“]; Freetime freddie [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"What's the T…]
-- `freddie_x_q_he_picked_you` [opinion] She walked Teobalt to the ferry when he went home, and told Rowan quietly afterwards that he had picked Rowan, and had never picked anyone. — *möglich*: `q_teobalt_call` (Tag 30–44, „The Thing That Can't Be Scheduled VI – Der Anruf“) [wenn nicht s.minutes >= MIN(12) › wenn s.minutes >= MIN(11) › wenn UP("freddie"…]; `q_teobalt_call` (Tag 30–44, „The Thing That Can't Be Scheduled VI – Der Anruf“)
+- `freddie_x_q_he_picked_you` [opinion] She walked Teobalt to the ferry when he went home, and told Rowan quietly afterwards that he had picked Rowan, and had never picked anyone. — *möglich*: `q_teobalt_call` (Tag 30–44, „The Thing That Can't Be Scheduled VI – Der Anruf“)
 - `freddie_want` [want, tief] To draw every creature in the sea as a card and decide what each one does — and, though she would laugh if you said it, somebody waiting on the beach when she comes out. — **offen**
 - `freddie_x_nobody_waited` [want, tief] Nobody ever waited on the beach for her at home; that was the point of the sea. She would quite like somebody to. — *möglich*: `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) [Option „"Wait here." Go round the fire to Freddie.“]; `q_freddie_beach` (Tag 16–90, „Every Creature in the Sea VIII – Waits on the Beach“)
-- `freddie_x_q_blank_pages` [want] Three pages at the back of her waterproof sketchbook were blank but for a title: the Mermaid's Doily, a Ghost in a Red Scarf and Grass That Ducks. People told her about them; nobody told her what or where. — *möglich*: `q_freddie_start` (Tag 8–70, „Every Creature in the Sea I – Drei leere Seiten“)
+- `freddie_x_q_blank_pages` [want] Three pages at the back of her waterproof sketchbook were blank but for a title: the Mermaid's Doily, a Ghost in a Red Scarf and Grass That Ducks. People told her about them; nobody told her what or where. — *möglich*: `q_freddie_start` (Tag 8–50, „Every Creature in the Sea I – Drei leere Seiten“)
 - `freddie_fear` [fear, tief] Quiet rooms, sums, and the sea staying hers alone for good. — **offen**
 - `freddie_like_1` [like] Being timed properly, with every length counted — *möglich*: `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“) [Option „Count her honestly, and say the number.“]
 - `freddie_like_2` [like] Having her sea facts written down — **offen**
@@ -228,7 +228,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `freddie_dislike_6` [dislike] Being told to ask permission first — **offen**
 - `freddie_x_winifred` [dislike] Her full name is Winifred Camara, and she answers to anything but Winifred. — *möglich*: `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) [wenn nicht met_freddie]; `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“) [wenn nicht isle_freddie_done › wenn !met_freddie]; `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“) [wenn !met_freddie]; `tf_coda` (Tag 10–26, „Bahnen in der Bucht“) [wenn nicht tf_together › wenn !met_freddie]; Freetime freddie [wenn !s.flags["met_" + id]]; +1
 - `freddie_secret` [secret, tief] Freddie has no secrets in the ordinary sense; she tells everybody everything, which is why nobody bothers to dare her. She grew up in a crowded house by a gray harbor, the only daughter among five brothers, seven under one roof with one bathroom and no rota, only a scrum. Her mother is the loudest person she knows and had one rule for every fight: give it an hour. In that house nothing was ever hers alone except the sea. The boys could not swim far, so nobody followed her out, and nobody waited on the beach when she came back. Her brothers counted her long swims out loud and cheated, skipping the sevens, so she has never known how far she can really go. That is why she means to swim round the island in her first week, and then round the other way.
-She came to the Academy for Game Design because she wants to decide what a creature does instead of writing down what it did. She plays Aquatic because it is beautiful: Silent Water Mizune wins her games while she 'just holds the cards', and she keeps Aquatic Spells none of her Heroes can cast because they look gorgeous in her hand. She cannot balance a card and is not ashamed of it.
+She came to the Academy for Game Design because she wants to decide what a creature does instead of writing down what it did. She plays Aquatic because it is beautiful: Silent Water Mizune wins her games while she 'just holds the cards', and she keeps Aquatic Spells she hardly ever casts, because they look gorgeous in her hand. She cannot balance a card and is not ashamed of it.
 Contradiction: the loudest girl on the island spends her best hours underwater, where nobody can hear her, humming. She thinks she wants the sea to herself; what she wants is somebody on the shore. Teobalt, who times her swims properly and writes her facts down in gold ink, is the first person who has done both, and she is teaching him in return how to lose: loudly, at once, and then breakfast. — **offen**
 - `freddie_deck` [deck] Plays Aquatic (Silent Water Mizune). — **offen**
 - `freddie_x_deck` [deck] Her deck leans on Silent Water Mizune; she says Mizune does everything. — *möglich*: `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_freddie_seen]
@@ -265,7 +265,7 @@ Contradiction: the loudest girl on the island spends her best hours underwater, 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("freddie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (73):
+- Quellen (76):
   - +2 `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) „Looked where she pointed“ [wenn nicht met_freddie › Option „"I can't see anything. I think that's the shad…]
   - +1 `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) „Asked straight“ [wenn nicht met_freddie › Option „"Should you be hanging off the stern like that…]
   - +3 `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) „Helped without making it weird“ [wenn nicht met_freddie › Option „"I'm Rowan. I can hold your jacket, if you wan…]
@@ -295,8 +295,8 @@ Contradiction: the loudest girl on the island spends her best hours underwater, 
   - +1 `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) „Mentioned the rota“ [Option „"Teobalt, tell her about the bathroom rota."“ › wenn chat_teobalt_2 && …]
   - +1 `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) „Sent him over“ [Option „"Ask her to teach you. Lanes and all. You time her, she times you."“]
   - +2 `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) „Told me straight“ [Option „"Wait here." Go round the fire to Freddie.“]
-  - +2 `q_freddie_start` (Tag 8–70, „Every Creature in the Sea I – Drei leere Seiten“) „Offered to do the asking“ [Option „"Lend me the book. I'll do the asking."“]
-  - +1 `q_freddie_start` (Tag 8–70, „Every Creature in the Sea I – Drei leere Seiten“) „Offered to help with the blank pages“ [Option „"You tell me what you heard, I'll find out the rest."“]
+  - +2 `q_freddie_start` (Tag 8–50, „Every Creature in the Sea I – Drei leere Seiten“) „Offered to do the asking“ [Option „"Lend me the book. I'll do the asking."“]
+  - +1 `q_freddie_start` (Tag 8–50, „Every Creature in the Sea I – Drei leere Seiten“) „Offered to help with the blank pages“ [Option „"You tell me what you heard, I'll find out the rest."“]
   - +1 `q_freddie_chart` (Tag 9–70, „Every Creature in the Sea II – Die Kreuzpeilung“) „Worked out where the doily might be“ [wenn nicht !f(s) › wenn nicht !LAST(s, "chart")]
   - +1 `q_freddie_dive1` (Tag 10–70, „Every Creature in the Sea III – The Mermaid's Doily“) „Went in with her, even when it was wrong“ [wenn nicht V(s, "q_freddie_dok") === 1]
   - +3 `q_freddie_dive1` (Tag 10–70, „Every Creature in the Sea III – The Mermaid's Doily“) „Found the Mermaid's Doily“ [wenn V(s, "q_freddie_dok") === 1]
@@ -309,6 +309,9 @@ Contradiction: the loudest girl on the island spends her best hours underwater, 
   - +5 `q_freddie_beach` (Tag 16–90, „Every Creature in the Sea VIII – Waits on the Beach“) „Waited on the beach“
   - +2 `q_freddie_beach` (Tag 16–90, „Every Creature in the Sea VIII – Waits on the Beach“) „Did the asking for the blank pages“
   - +1 `sunfred_gull` (Tag 21–26, „Die Möwe“) „Asked what the card does“ [Option „"What does the gull card do?"“]
+  - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - -1 System 50l-ladder.js „You gloated after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
+  - +1 System 50l-ladder.js „You took a ranked loss like a rival“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
   - +1 Freetime freddie „Looked in the pool“ [wenn nicht !!s.flags[k] › Option „"What's in the pool?"“]
   - -1 Freetime freddie „Wanted to flip the starfish“ [wenn nicht !!s.flags[k] › Option „"What's in the pool?"“ › Option „"Here, I'll …]
   - -1 Freetime freddie „Called me Winifred“ [wenn nicht !!s.flags[k] › Option „"Nice to meet you, Winifred."“ › wenn /Winifr…]
@@ -333,10 +336,7 @@ Contradiction: the loudest girl on the island spends her best hours underwater, 
   - -1 Freetime freddie „Told me to stay out of the sea“ [wenn nicht !!s.flags[k] › Option „"Fire makes people kind?"“ › Option „"Stay ou…]
   - +1 Freetime freddie „Asked what I'll draw“ [wenn nicht !!s.flags[k] › Option „"What will you draw first?"“]
   - -1 Freetime freddie „Brushed off the octopus“ [wenn nicht !!s.flags[k] › Option „"It's a fish market, Freddie. What did you th…]
-  - +2 Freetime freddie „Agreed to the swim“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Two days and…]
-  - -1 Freetime freddie „Said I'd drown“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Round the wh…]
-  - +1 Freetime freddie „Looked at the drawings“ [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › Option „"Show me the …]
-  - … und 3 weitere
+  - … und 6 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -363,7 +363,7 @@ Contradiction: the loudest girl on the island spends her best hours underwater, 
 - Haltung freddie→teobalt +2 (Learned he keeps a gold column about her) — `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) [Option „"Wait here." Go round the fire to Freddie.“]
 - Haltung teobalt→freddie +2 (She wrote in his format: lanes, tomorrow) — `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) [Option „"Wait here." Go round the fire to Freddie.“]
 - Haltung teobalt→freddie +2 (She counted his mornings and told him to get in) — `tf_coda` (Tag 10–26, „Bahnen in der Bucht“) [wenn nicht tf_together]
-- Haltung freddie→teobalt +2 (He sat on the beach nine mornings timing her) — `tf_coda` (Tag 10–26, „Bahnen in der Bucht“) [wenn nicht tf_together]
+- Haltung freddie→teobalt +2 (He sat on the beach every morning timing her) — `tf_coda` (Tag 10–26, „Bahnen in der Bucht“) [wenn nicht tf_together]
 - Haltung freddie→teobalt +1 (He came back and apologized in four numbered items) — `tf_race` (Tag 12–26, „Teobalt verliert ein Rennen“)
 - Haltung freddie→tomi +1 (He was gracious about losing to her) — `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_freddie_seen]
 - Haltung bex→freddie +1 (Caught one of her references) — Freetime bex [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn…]
@@ -375,9 +375,8 @@ Contradiction: the loudest girl on the island spends her best hours underwater, 
 - `deck_skipped_freddie` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → nirgends gelesen
 - `flag_freddie_game` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `chal_freddie` (Tag 1, „Duell mit Freddie im Flachwasser“)
 - `freddie_gave_arrows` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → nirgends gelesen
-- `freddie_gift_refused` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → nirgends gelesen
 - `freddie_go_game` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)
-- `freddie_held_jacket` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), Logik in 71-q-freddie.js, Logik in 93-talk-g2.js, +2
+- `freddie_held_jacket` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), Logik in 71-q-freddie.js, Logik in 93-talk-g2.js, +2
 - `freddie_jumped` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_sunny` (Tag 1, „Sunny auf der Reling“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), +1
 - `freddie_said_brothers` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)
 - `freddie_said_design` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)

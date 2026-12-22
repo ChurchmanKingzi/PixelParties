@@ -32,10 +32,10 @@ Vorabend-Wuseln, freundlich und geschäftig; Freya noch souverän-nüchtern, Hed
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~672 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_pit_freya` — 55-first-friday.js:164 · ~374 Wörter
-- `ff_pit_hedda` — 55-first-friday.js:192 · ~143 Wörter
-- `ff_pit_trixie` — 55-first-friday.js:220 · ~155 Wörter
+**Code-Szenen** (3, zusammen ~668 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ff_pit_freya` — 55-first-friday.js:167 · ~370 Wörter
+- `ff_pit_hedda` — 55-first-friday.js:195 · ~143 Wörter
+- `ff_pit_trixie` — 55-first-friday.js:223 · ~155 Wörter
 
 **Auslöser:**
 - Platz `bonfire_pit` (freya) → `ff_pit_freya`

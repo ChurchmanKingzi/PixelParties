@@ -181,7 +181,7 @@ scene("q_baylee_start", {
     BA("\"Hattie's hay's down.\""),
     N("You wait. With Baylee there's usually more, if you wait. He tips his head up the island instead, past the roofs of the town, toward the fields where a windmill stands with its sails tied."),
     N("Hattie, you gather, is whoever farms up there.", { when: NF("met_hattie") }),
-    BA("\"Three mornings.\" A pause. \"Half four.\""),
+    BA("\"Three mornings.\" A pause. \"Half past four.\""),
     N("He doesn't ask. He looks at you, and that's the asking."),
     { choice: [
       OPT("\"I'll be up.\"", [
@@ -362,9 +362,11 @@ scene("q_baylee_storm", {
 });
 
 // ── Phase 1: die Aufgaben (Stellen auf der Karte) ──
+// je Phase des Sturms nur einmal am Abend (q_baylee_worse = zuletzt erzählte Phase)
 const WORSE = [
-  N("Lightning, close: for a heartbeat everything is white and flat as a photograph.", { when: (s) => GALE(s) === 1 }),
-  N("The wind has changed its voice. It doesn't gust anymore; it leans, all of it, all the time.", { when: (s) => GALE(s) === 2 })
+  N("Lightning, close: for a heartbeat everything is white and flat as a photograph.", { when: (s) => GALE(s) === 1 && !(V(s, "q_baylee_worse") >= 1) }),
+  N("The wind has changed its voice. It doesn't gust anymore; it leans, all of it, all the time.", { when: (s) => GALE(s) === 2 && !(V(s, "q_baylee_worse") >= 2) }),
+  SET("q_baylee_worse", (s) => Math.max(V(s, "q_baylee_worse") || 0, GALE(s)))
 ];
 scene("q_baylee_t_hay", {
   background: "@view",
@@ -575,7 +577,7 @@ scene("q_baylee_wrap", {
     HA("\"Well. We're alive, and the barn's standing.\""),
     N("Toward ten the thunder goes off east over the sea, grumbling, and the rain comes straight down instead of sideways."),
     HA("\"The water's been at the barn steps. Lifted them both, I shouldn't wonder. Morning's soon enough.\""),
-    BA("\"Half four.\""),
+    BA("\"Half past four.\""),
     { run: (s) => { s.minutes = Math.max(s.minutes + 20, MIN(22)); } },
     N("You walk home with Baylee down the lane, through puddles up to the ankle, and neither of you says anything, and that's fine."),
     { goto: "commons_beach", travel: 0 },
@@ -610,7 +612,7 @@ scene("q_baylee_steps_farm", {
     SET("q_baylee_hm", (s) => (s.flags || {}).met_hattie ? 1 : 0),
     { show: "baylee" },
     N("The water has been at the barn. The two wooden steps up to the door have lifted clean off their stringers and lie crooked in the mud, like teeth knocked loose."),
-    N("Baylee sets the first step back, kneels on it, and holds the hammer out to you, handle first."),
+    N("Baylee sets the first step back, kneels on it, turns the hammer round in his hand, and waits for you to take it."),
     N("You swing. The nail goes in crooked, the step rocks, your boots skate in the mud, and the next blow goes wide."),
     // der Rat: Baylees neun Wörter an diesem Morgen (QUESTS.md: „in etwa neun Worten“); sonst sagt er nichts
     BA("\"Plant your feet first. Then let the weather come.\""),
@@ -840,7 +842,7 @@ OPTS.baylee = [
   { text: "\"Is the storm still coming?\"", when: (s) => AT_STAGE(1)(s) && s.day < T_(s),
     steps: [ME("\"Is the storm still coming?\""),
       BA((s) => s.day === T_(s) - 1 ? "\"Tomorrow.\" A pause. \"Evening.\"" : STORMDAY(s)),
-      BA("\"Half four.\"", { when: (s) => !!T_(s) && KOF(s, s.day + 1) >= 1 && KOF(s, s.day + 1) <= 3 }),
+      BA("\"Half past four.\"", { when: (s) => !!T_(s) && KOF(s, s.day + 1) >= 1 && KOF(s, s.day + 1) <= 3 }),
       { talk: true, time: 1 }] },
   { text: "\"Tonight, then?\"", when: (s) => AT_STAGE(1)(s) && s.day === T_(s) && s.minutes < MIN(17),
     steps: [ME("\"Tonight, then?\""), BA("\"Six.\" He looks at the sky. \"Bring your hands.\""), { talk: true, time: 1 }] },
