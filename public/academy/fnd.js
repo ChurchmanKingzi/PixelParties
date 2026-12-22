@@ -438,7 +438,7 @@
     kenji: { greeting: "GL HF.", victory: "Sixty-forty. GG.", defeat: "Huh. Run it back?", heroKilled: "Noted." },
     tomi: { greeting: "Quick game, I have cards to sell after.", victory: "Drafted for resale, still won. Business.", defeat: "Lost the game, kept the foil. Net positive.", heroKilled: "That one was worth money!" },
     dex: { greeting: "I'm just here to make eight. Don't make it weird.", victory: "You took the shiny one, second pick. I saw.", defeat: "Good. Keep doing that.", heroKilled: "Mm." },
-    hob: { greeting: "Sit down, sit down. I've picked nothing but boats and trouble.", victory: "And in she comes, with a full net!", defeat: "Sunk. Lovely bit of sailing, mind.", heroKilled: "Man overboard!" },
+    hob: { greeting: "Sit down, sit down. I've picked nothing but boats and trouble.", victory: "And in she comes, with a full net!", defeat: "Sunk. Lovely bit of sailing.", heroKilled: "Man overboard!" },
     tomasz: { greeting: "LOT ONE! ONE GAME OF CARDS! WHO'LL START ME?", victory: "SOLD! To ME!", defeat: "GONE! Fair price!", heroKilled: "WRONG! That was a GOOD one!" },
     ola: { greeting: "No setlist tonight. I'm sight-reading.", victory: "And that's the encore.", defeat: "Good set. Yours, I mean.", heroKilled: "There goes the bass line." },
     laszlo: { greeting: "A deck nobody has seen, not even me. Interesting.", victory: "You see? Something small.", defeat: "I should have stopped one card ago. I always should.", heroKilled: "I had a feeling about that one." },

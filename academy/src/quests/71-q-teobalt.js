@@ -239,7 +239,7 @@ scene("q_teobalt_t1", {
     N("Monia Hall at this hour is all echo. The chair store at the back is a cupboard with a door that sticks and twenty-six folding chairs inside, leaning on each other like tired people."),
     { when: (s) => s.minutes <= MIN(7, 55), jump: "ok" },
     N((s) => `It's already ${Math.floor(s.minutes / 60) === 8 ? "after eight" : "nearly eight"}. Somebody has started without you: six chairs are out in a crooked row, and the lecturer, in early, is unfolding a seventh himself and looking at the door.`),
-    N("You do the other fourteen. The row is straight when you leave it. It's just not the row you were asked for."),
+    N("You do the other thirteen. The row is straight when you leave it. It's just not the row you were asked for."),
     SET("q_teobalt_r1", 1), RO.tick("t1", "half"),
     { time: 20 }, { end: true },
     { label: "ok" },
@@ -349,7 +349,7 @@ scene("q_teobalt_apology", {
   steps: [
     { when: (s) => s.day === T(s, "apol_day") && s.location === "commons_room", text: "A knock on the door of Bungalow 7: three knocks, evenly spaced. When you open it Teobalt is on the step with the rota in one hand and a sheet of lined paper in the other, already numbered." },
     { when: (s) => s.day === T(s, "apol_day") && s.location !== "commons_room", text: (s) => (s.location === "commons_kitchen" ? "The kitchen door opens and Teobalt comes in" : s.location === "commons_laundry" ? "The laundry door opens and Teobalt comes in" : "Teobalt comes along the row") + " at exactly walking pace, the rota in one hand and a sheet of lined paper in the other, already numbered. He stops in front of you the way you'd stop at a door you meant to knock on." },
-    { when: (s) => s.day !== T(s, "apol_day"), text: "Teobalt has a sheet of lined paper in his hand that has been folded and unfolded so often it has gone soft." },
+    { when: (s) => s.day !== T(s, "apol_day"), text: "Teobalt has a sheet of lined paper in his hand that has been folded and unfolded so often that it opens by itself." },
     { show: "teobalt" },
     { when: (s) => s.day !== T(s, "apol_day"), say: "teobalt", text: "\"I came to your door last night. You weren't in. I've had a night to improve it, which I've resisted.\"" },
     TB(`"I owe you an apology. It's in three parts. Please don't stop me; I've numbered them."`),
@@ -620,7 +620,8 @@ scene("q_teobalt_j_d1_boiler", {
   steps: [
     N((s) => `The boiler, the book, the dial. ${RO.read(s.day)}. You write the whole line, date, time, reading, initials, the way the cover says.`),
     RO.write((s) => INIT(s) + ". " + LNAME(s).charAt(0).toUpperCase() + ".", (s) => RO.read(s.day)), SET("q_teobalt_read1", (s) => RO.read(s.day)),
-    N("There's no second line under yours this time. Nobody is coming down the hill in twenty minutes to check."),
+    N("There's no second line under yours this time. Nobody is coming down the hill in twenty minutes to check.", { when: F("q_teobalt_log_seen") }),
+    N("Nobody is going to come and check it. It has your initials on it.", { when: NF("q_teobalt_log_seen") }),
     DONE("d1_boiler"), { time: 10 }
   ]
 });
@@ -942,9 +943,9 @@ scene("q_teobalt_ring1", {
     TB(`"Rowan. It's me. I have three minutes on this card." A line full of wind and somebody small crying in the background. "The boiler this morning. What was the reading?"`),
     { choice: [
       OPT("Read him the number from the book.", [ME((s) => `"${V(s, "q_teobalt_read1") || RO.read(D1(s))} bar."`), TB(`"Thank you." You can hear him write it down on a mountain.`), SET("q_teobalt_ring1", "pass")], { when: (s) => RO.state(s, "d1_boiler") === "done" }),
-      OPT("\"About one and a half.\"", [TB(`"About." A silence. "I'll take about, this once. It isn't about to the boiler."`), SET("q_teobalt_ring1", "soft")], { when: (s) => RO.state(s, "d1_boiler") === "done" }),
+      OPT("\"About one and a half.\"", [TB(`"One and a half." You can hear the pencil hover. "I'll write a small question mark after it. The boiler won't have one."`), SET("q_teobalt_ring1", "soft")], { when: (s) => RO.state(s, "d1_boiler") === "done" }),
       OPT("\"I didn't get to it this morning.\"", [TB(`"Right." A pause. "Thank you for saying so. Tomorrow, then."`), SET("q_teobalt_ring1", "pass")], { when: (s) => RO.state(s, "d1_boiler") !== "done" }),
-      OPT("\"It was fine.\"", [TB(`"Fine." He doesn't write anything down. "Fine isn't a number, Rowan."`), SET("q_teobalt_ring1", "fail")], { when: (s) => RO.state(s, "d1_boiler") !== "done" })
+      OPT("\"It was fine.\"", [TB(`"Fine." You can hear him not writing it down. "There's a column for the reading, Rowan. It's empty."`), SET("q_teobalt_ring1", "fail")], { when: (s) => RO.state(s, "d1_boiler") !== "done" })
     ] },
     TB(`"Tomorrow, five o'clock. I have to go; my father's trying to cook."`),
     { mapTo: AT_WINDOW },   // drinnen am Postschalter bleiben (der Platz „campus_store“ liegt an der Außentür)

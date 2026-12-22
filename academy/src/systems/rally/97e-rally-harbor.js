@@ -88,7 +88,7 @@ const raceDuel = () => RL.DUEL({ duel: "rl_race", opponent: "abel", deckId: "rl_
     { when: (s) => last(s, "race").reason === "goal_missed", say: "abel", text: "\"Bell's gone! Still racing out there, but the race is over. That's the trouble with races.\"" },
     { when: (s) => !last(s, "race").won && !last(s, "race").err && last(s, "race").reason !== "goal_missed", text: "The last of your Heroes goes down. A Whale Race Boat noses past the finish, very pleased with itself." },
     { when: (s) => !last(s, "race").won && !last(s, "race").err && last(s, "race").reason !== "goal_missed", say: "abel", text: "\"Sunk! Don't look like that. Joke number three is about sinking, and nobody laughs at that one either.\"" },
-    { when: (s) => (sst(s, "race").tries || 0) === 1, say: "victoria", text: "\"You were still faster than I would have been. I am not certain that helps.\"" },
+    { when: (s) => (sst(s, "race").tries || 0) === 1, say: "victoria", text: "\"Captain Stroud holds the watch in his left hand and his jokes in the right. I do not think he is cheating. I am not certain that helps.\"" },
     { when: (s) => (sst(s, "race").tries || 0) >= 2, say: "victoria", text: "\"His boats do the same thing every time. They go in a line. You might go faster in a line.\"" },
     { when: (s) => !!last(s, "race").err, say: "abel", text: "\"That one never left the jetty, so it never happened. Row again when you're ready.\"" },
     { when: (s) => !last(s, "race").err, say: "abel", text: "\"The clerk'll put a quarter of an hour on your sheet for that. My stopwatch resets for free. Row again when you're ready.\"" }],
@@ -148,7 +148,7 @@ const holdDuel = () => RL.DUEL({ duel: "rl_hold", opponent: "dunstan", opponentN
     { when: (s) => last(s, "hold").won, text: "Dunstan stares at the board for a long moment. Then he knocks on the table, twice, and listens." },
     { when: (s) => last(s, "hold").won, say: "dunstan", text: "\"You were meant to float. Not to sink me.\" Something that might be a smile. \"She says that'll do.\"" },
     { when: (s) => !last(s, "hold").won, text: "Dunstan sets his cards face down, very gently, like planks on a trestle. Somehow you are still standing." },
-    { when: (s) => !last(s, "hold").won, say: "dunstan", text: "\"" + Cap(turnWord(HOLD_N)) + " turns, and still afloat.\" He knocks on the table, twice. \"Hear that? Rings like a bell. Dry in the heart.\"" },
+    { when: (s) => !last(s, "hold").won, say: "dunstan", text: "\"" + Cap(turnWord(HOLD_N)) + " turns, and still afloat.\" He looks you over the way he looks over a plank. \"Dry in the heart, then.\"" },
     { say: "dunstan", text: "\"Here.\" He takes a marble out of his apron pocket, black glass with a slow purple swirl in it, and turns it once in the light before he hands it over. \"Ballast. Every boat needs some.\"" },
     RL.MARBLE("hold"),
     { say: "victoria", text: "\"I counted your Heroes after every one of his turns. I was prepared for none. It was never none.\"" },
@@ -193,7 +193,7 @@ scene("rl_hold", { steps: [
   { label: "ask" },
   { prompt: "The tin box sits open on the trestle.", choice: [
     { text: "\"Launch her.\"", steps: [
-      { say: "dunstan", text: "\"Right.\" He knocks once on the hull as he passes, for luck or for listening. \"Bail.\"" },
+      { say: "dunstan", text: "\"Right.\" He lays a hand flat on the hull as he passes. \"Bail.\"" },
       { when: (s) => !FIRST_DRINK(), text: "He sets two brass washers beside his deck, one for each Action, and deals himself in first. The sea's turn." },
       // Getränk „First Round“ (drinks.js): Rowan beginnt trotzdem (server.js academyFirstPlayer); die zwei Actions der See bleiben
       { when: () => FIRST_DRINK(), text: "He sets two brass washers beside his deck, reaches to deal himself in first, and stops. He sniffs. \"Sunrise soda. Hamish's flag drink.\" He pushes the deck across to you. \"Fair's fair. You go first. The washers stay.\"" },
@@ -203,7 +203,7 @@ scene("rl_hold", { steps: [
       { say: "dunstan", text: "\"She's waited twelve years. She'll wait for you.\"" }] }] },
   { end: true },
   { label: "done" },
-  { say: "dunstan", text: "\"Still floating?\" He knocks on the card table, twice. \"Good. Go and float somewhere else.\"" },
+  { say: "dunstan", text: "\"Still floating?\" He doesn't look up from the plane. \"Good. Go and float somewhere else.\"" },
   { end: true },
   { label: "full" },
   { say: "dunstan", text: "\"Your sheet's full. Off you go, then. Good wood takes time; rallies don't.\"" },

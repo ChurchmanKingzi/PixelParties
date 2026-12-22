@@ -227,7 +227,7 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
 - `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
 - `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
 - `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
-- `rowan_x_ff_door` After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her t… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
+- `rowan_x_ff_door` After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her f… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
 - `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn ni…]
 - `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime sammy [wenn nicht !!s.flags[k]]
 
@@ -235,7 +235,7 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("sammy", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (109):
+- Quellen (117):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
@@ -306,7 +306,7 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn V(s)["cup_o" + r] === id › Sieg]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn V(s)["cup_o" + r] === id › Niederlage]
   - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
-  - … und 39 weitere
+  - … und 47 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -362,7 +362,7 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
 - Haltung fiona→sammy +1 (Stood beside her when Gideon started) — `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) [wenn sf_defend_hushed]
 - Haltung sammy→dmitri +1 (Noticed Dmitri keeps the porch light on all night) — `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“) [Option „"Count Dmitri as well. He's awake for every one of …]
 - Haltung sammy→ashton +1 (Argued with me as if I counted) — `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“)
-- … +4
+- … +11
 
 ### Flags rund um Sammy Counts (gesetzt → gelesen)
 
@@ -371,10 +371,12 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
 - `ff_t_sammy` ← `ff_talks` (Tag 12, „Gespräche an der Cove“) → `ff_talks` (Tag 12, „Gespräche an der Cove“), Logik in 55-first-friday.js
 - `fw_sammy_cup` ← Freetime sammy → Logik in 93-talk-g2.js
 - `fw_sammy_cupwon` ← Freetime sammy → Logik in 93-talk-g2.js
+- `fw_sammy_dinner` ← Freetime sammy → Logik in 93-talk-g2.js
 - `rel_ashton_sammy` ← `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“) → nirgends gelesen
 - `rel_sammy_dmitri` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
 - `rel_sammy_fiona` ← `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“), +1 → nirgends gelesen
 - `rel_sammy_tobias` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → nirgends gelesen
+- `sammy_dinner_promised` ← Freetime tobias → Logik in 93-talk-g2.js
 - `sammy_ferry_cleat` ← `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) → nirgends gelesen
 - `sammy_ferry_line` ← `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) → nirgends gelesen
 - `sammy_ferry_met` ← `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) → `row_b6` (Tag 1, „Die Veranda von Bungalow 6“)

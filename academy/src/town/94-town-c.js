@@ -160,9 +160,9 @@ TALK("hob", {
       NOTE("hob", "Lost his eye falling from the lighthouse gallery, not to a shark. Silas Grieve found him and never told.")], { when: AFF_("hob", 5), noEcho: true }),
   ],
   chat: [
-    "\"Caught a shark here once. With a spoon. Hungry spoon.\"",
-    "\"Nelson says it'll bite at dusk. Nelson's never wrong. Nelson's glass.\"",
-    "\"Patience is bait for the sea. And for people.\"",
+    "\"Had a lobster follow me home once. Knocked and everything. Forty percent true, that.\"",
+    "\"Nelson doesn't like the look of that cloud. Nelson's looking the other way, but he doesn't like it.\"",
+    "\"Sold a net this morning. Biggest thing I've let get away all week.\"",
     "\"Mermaids knit, you know. Lace, on the bottom of the bay. Nobody believes an old man about lace.\"",
     { t: "\"Tangled line's the devil's knitting.\"", learn: LEARN("hob_dislike_2") },
     { t: "\"A cold pipe. Gave up the tobacco years ago. Kept the pipe. Keeps my mouth busy between stories.\"", learn: LEARN("hob_like_3") }],
@@ -430,8 +430,8 @@ TALK("tamsin", {
       NOTE("tamsin", "Hints that all her wildest stories are true, including the light in the north and something under Gull Rock.")], { when: AFF_("tamsin", 5), noEcho: true }),
   ],
   chat: [
-    "\"The Admiral says you're all right. The Admiral's been wrong twice.\"",
-    "\"There's a light in the north at the turn of the year. Ships don't talk about it.\"",
+    "\"The Admiral stole a sandwich off the mayor this morning. I didn't see it. I was eating half.\"",
+    "\"Slept in worse than this coat. Slept in half of this coat, once. Somebody else had the other half.\"",
     { t: "\"Pipe tobacco. The good stuff, from the mainland. Nobody brings it anymore.\"", learn: LEARN("tamsin_like_2") },
     "\"Sit, if you're sitting. Go, if you're going. Don't hover. The Admiral hates a hoverer.\"",
     "\"Weather's turning. Admiral knows. Admiral's always first.\""],
@@ -453,7 +453,7 @@ TALK("greta", {
     G("\"Greta Holm. Every wedding and every wreck in this town since my father put the camera down, and every class photo the Academy ever took. I know what you will look like at fifty.\""),
     LEARN("greta_2"), MET("greta", "Margarethe \"Greta\" Holm")],
   hello: [
-    { w: READY, n: "Greta holds two prints up to the window, one in each hand, before she says a word.", t: "\"Two days. Not one. Film does not hurry. They're ready.\"" },
+    { w: READY, n: "Greta holds two prints up to the window, one in each hand, before she says a word.", t: "\"They're ready. Hold them by the edges.\"" },
     { n: "Greta holds a print up to the light before she looks at you.", t: "\"Mm. Good afternoon.\"" }],
   topics: [
     TOPIC("greta_film", "\"Do you develop film?\"", [
@@ -492,7 +492,7 @@ TALK("greta", {
   ],
   chat: [
     "\"Not bad. The horizon's crooked. Keep it crooked.\"",
-    "\"Two days. Not one. Film does not hurry.\"",
+    "\"A boy brought me forty pictures of his own thumb. I printed the best one.\"",
     "\"Every class photo the Academy ever took. I know what you'll look like at fifty. Better than now.\"",
     { t: "\"Fingerprints on a negative are forever. Wash your hands. Then wash them again.\"", learn: LEARN("greta_dislike_3") },
     "\"Mm.\" She holds your face up to the light, metaphorically. \"Good bones.\""],
@@ -517,7 +517,7 @@ TALK("marisol", {
     M("\"Marisol. Odalys feeds you at six. I feed you at eleven. Neither of us tells.\""),
     LEARN("marisol_1"), MET("marisol", "Marisol Ortega")],
   hello: [
-    { w: (s) => s.minutes >= 1320 || s.minutes < 120, n: "It's late. The Noodle Bar is the only light on the quay. Marisol is ladling broth for a row of tired faces.", t: "\"After midnight, the rumors come out. Sit. Listen. Eat.\"" },
+    { w: (s) => s.minutes >= 1320 || s.minutes < 120, n: "It's late. The Noodle Bar is the only light on the quay. Marisol is ladling broth for a row of tired faces.", t: "\"After ten, the rumors come out. Sit. Listen. Eat.\"" },
     { w: (s) => TAB(s) > 0, n: "Marisol points the ladle at a chalk slate by the hatch. Your name is on it.", t: "\"No rush. Eat first. Pay when you can.\"" },
     { n: "Marisol is chopping scallions at a speed that should not be legal.", t: "\"You eaten? You haven't eaten. Sit.\"" }],
   topics: [
@@ -540,7 +540,7 @@ TALK("marisol", {
       M("\"Once a month we cook for each other and say it's terrible. It's never terrible.\""),
       LEARN("marisol_3", "marisol_like_1")]),
     TOPIC("mar_rumor", "\"Heard anything interesting tonight?\"", [
-      M("\"After midnight, everybody talks.\" The ladle points down the quay. \"Somebody with a gold tooth was buying cards off a barefoot kid. And Room 7 at the Anchor had its light on, for once. Make of it what you like.\""),
+      M("\"What I heard? I heard plenty.\" The ladle points down the quay. \"Somebody with a gold tooth was buying cards off a barefoot kid. And Room 7 at the Anchor had its light on, for once. Make of it what you like.\""),
       LEARN("marisol_4", "marisol_x_room7_light")], { when: (s) => s.minutes >= 1320 || s.minutes < 120 }),
     TOPIC("mar_tobias", "\"Tobias from the Commons eats here, right?\"", [
       M("\"Tobias.\" She softens. \"Eats like someone counting meals. I give him the big bowl and charge him for the small one. Don't tell him.\""),

@@ -114,7 +114,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | bonfire | 5–6 | `Grund` | 13 | 6 | 0 | **0** | 6 Fakten |
 | town | 6–7 | `Grund` | 19 | 8 | 0 | **0** | 8 Fakten |
 | beach | 7 | `Grund` | 12 | 6 | 0 | **0** | 3 Fakten |
-| week2 | ab 8 | `Grund` | 15 | 8 | 0 | **0** | 8 Fakten |
+| week2 | ab 8 | `Grund` | 14 | 8 | 0 | **0** | 8 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | **fehlt** | | | | | |
 | ambient | — | `Grund` | 4 | 0 | 0 | **0** | 1 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -122,8 +122,9 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:2322` (8 Zeilen):
+`93-talk-g3.js:2324` (9 Zeilen):
 
+- [immer] \"Chuck has an open door on Mondays from three, behind the Design Lab. Tea and a story. Facts not guaranteed. I'm going for the light in his workshop. It's ver…
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … Somebody told me something like weather today: … + e.when + … + e.where + … She shows you. It is mostly a color.
 - [immer] victoria … boutique … victoria … \"Victoria's in the boutique on Main Street until five, looking at ribbons. She'll know which one by four. She always knows wh…
 - [immer] \"Marit's at the studio tonight, reacting. She practiced in our room. The mirror's still recovering.\"

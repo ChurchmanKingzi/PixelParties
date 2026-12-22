@@ -787,7 +787,7 @@ AFTER("pla1_teobalt-cas", { show: ["teobalt", "cas"],
 AFTER("pla1_freya-viktor", { show: ["freya", "viktor"],
   next: { freya: [MET("freya", "Freya Nordlicht"), ["freya", "\"Vance. We are paired. I read the board.\" She turns a page. \"I will tell you what I play when we sit down. Not before. I have a rule about it.\""], LEARN("freya_x_announces_deck")] },
   full: ["{^freya} is reading on the low wall in front of Dome 2, in the one patch of shade, as if the afternoon had been arranged around her. A few yards off, {viktor} sits with a sketchbook on his knee, drawing the ground under her feet.",
-    ["viktor", "\"She told me first. Snow.\" A long pause. \"Then she did exactly what she said. Most people lie about their decks. It was restful.\""], FEEL("viktor", "freya", 1, "She told him her deck first and then did exactly that"), LEARN("freya_x_placement_r1", "viktor_x_placement_r1", "freya_x_announces_deck", "viktor_x_sketches"),
+    ["viktor", "\"She told me first. Snow.\" A long pause. \"Then she did exactly what she said. Most people lie about their decks. Saves a lot of map, that.\""], FEEL("viktor", "freya", 1, "She told him her deck first and then did exactly that"), LEARN("freya_x_placement_r1", "viktor_x_placement_r1", "freya_x_announces_deck", "viktor_x_sketches"),
     ["freya", "\"I watched your hands across the dome, Vance.\" She turns a page. \"They are very good hands, when they are still.\""], LEARN("freya_4"), TELL("freya", "rowan_x_hands_shake"),
     { choice: [
       { text: "\"And when they aren't?\"", steps: [ ME("\"And when they aren't?\""), T("freya", "\"Then they are interesting.\""), N("She looks up at last, and holds it a second longer than she needs to.") ] },
@@ -1292,11 +1292,11 @@ scene("pl1_fiona", {
     ...PAIRED("fiona", [MET("fiona", "Fiona Blackwood"), ["fiona", "\"Mr. Vance. The board has chosen us for each other. I approve of the board.\""]]),
     { when: (s)=>!!s.flags["pl1_fiona_seen"], jump: "again" },
     N("In the deepest shade on the lawn {fiona} is standing perfectly still, which on a day this hot is a kind of performance."),
-    { when: UN("fiona"), say: "fiona", alias: AL.fiona, text: "\"Fiona Blackwood.\" Low and slow, a candle on every syllable. \"You are the Wildcard. You finished before the rest of us had finished our first breath.\"" },
+    { when: UN("fiona"), say: "fiona", alias: AL.fiona, text: "\"Fiona Blackwood.\" Low and slow, as if reading it off a stone. \"You are the Wildcard. You finished before the rest of us had finished our first breath.\"" },
     Object.assign(TELL("fiona", "rowan_x_fast_deck"), { when: UN("fiona") }),
     Object.assign(LEARN("fiona_1"), { when: UN("fiona") }),
     MET("fiona", "Fiona Blackwood"),
-    { say: "fiona", text: (s) => "\"My first was " + (MT(s, "sammy") ? "Mr. Counts" : "a boy in a long coat") + ". He thanked me for beating him.\" A pause, placed like a candle. \"I have never been thanked for a funeral before. I found I rather liked it.\"" },
+    { say: "fiona", text: (s) => "\"My first was " + (MT(s, "sammy") ? "Mr. Counts" : "a boy in a long coat") + ". He thanked me for beating him.\" She lets that stand a moment in the sun, where it looks uncomfortable. \"I have never been thanked for a funeral before. I found I rather liked it.\"" },
     FEEL("fiona", "sammy", 1, "He thanked her for beating him, and she rather liked it"),
     LEARN("fiona_x_placement_r1", "sammy_x_placement_r1", "fiona_habit"),
     { choice: [
@@ -1572,7 +1572,7 @@ scene("pl2_baylee", {
     { when: (s)=>W2(s) < 2, say: "baylee", text: "\"Last one counts the same as the first.\" He says it as if he had read it somewhere, and agreed with it." },
     { choice: [
       { text: "Sit down next to him.", steps: [
-        { text: (s) => { const n = LIVE_IN(s, 2, 2).length; return "You sit. The dome is warm against your back. " + (n ? "Inside it, " + WORDS(n) + (n === 1 ? " table murmurs" : " tables murmur") + "." : "Inside it, nothing murmurs at all any more.") + " Neither of you says anything for a while, and it is the most restful conversation you have had all day."; } },
+        { text: (s) => { const n = LIVE_IN(s, 2, 2).length; return "You sit. The dome is warm against your back. " + (n ? "Inside it, " + WORDS(n) + (n === 1 ? " table murmurs" : " tables murmur") + "." : "Inside it, nothing murmurs at all any more.") + " Neither of you says anything for a while, and it is the best conversation you have had all day."; } },
         LEARN("baylee_like_1"),
         AFF("baylee", 1, "Sat a while") ] },
       { text: "Leave him be." }
@@ -1733,7 +1733,7 @@ scene("pl2_leona", {
   steps: [
     PL_OUT,
     { show: "leona" },
-    ...PAIRED("leona", [MET("leona", "Leona"), ["leona", "\"We're paired. Last round. You'll forget my face before the end of it. Everybody does; it's restful.\""], LEARN("leona_x_people_forget_her")]),
+    ...PAIRED("leona", [MET("leona", "Leona"), ["leona", "\"We're paired. Last round. You'll forget my face before the end of it. Everybody does. I've stopped taking it personally; it's too useful.\""], LEARN("leona_x_people_forget_her")]),
     { text: "A girl you are almost sure you have seen before is sitting on the bench by the path with a satchel and a paperback. You could not describe her to anyone." },
     LEARN("leona_x_people_forget_her"),
     { when: UN("leona"), say: "leona", alias: AL.leona, text: "\"Leona. Bungalow four. We may have met. People often aren't sure.\"" },
@@ -1819,7 +1819,7 @@ AFTER("pl2_jessica", { show: ["jessica"],
   short: ["jessica", "\"One more round, Mr. Vance. I intend to be respectable in it.\""] });
 AFTER("pl2_fiona", { show: ["fiona"],
   full: [{ when: (s)=>X2(s) === "fiona" && R2W(s), say: "fiona", alias: AL.fiona, text: "\"I have had a word with my demons, Mr. Vance. They say that the discard pile was comfortable, and that nobody called them.\" She considers it. \"Both are true. That is the worst of it.\"" }, Object.assign(LEARN("fiona_4"), { when: (s)=>X2(s) === "fiona" && R2W(s) }),
-    { when: (s)=>X2(s) === "fiona" && !R2W(s), say: "fiona", alias: AL.fiona, text: "\"You looked so pleased, Mr. Vance, each time I threw one of my own demons away.\" A pause, placed like a candle. \"I did not like to spoil it. One has so few pleasures in broad daylight.\"" }, Object.assign(LEARN("fiona_4"), { when: (s)=>X2(s) === "fiona" && !R2W(s) }),
+    { when: (s)=>X2(s) === "fiona" && !R2W(s), say: "fiona", alias: AL.fiona, text: "\"You looked so pleased, Mr. Vance, each time I threw one of my own demons away.\" She folds her hands. \"I did not like to spoil it. One has so few pleasures in broad daylight.\"" }, Object.assign(LEARN("fiona_4"), { when: (s)=>X2(s) === "fiona" && !R2W(s) }),
     { when: (s)=>X2(s) !== "fiona", say: "fiona", alias: AL.fiona, text: "\"The child from the Tower beat me.\" A pause, placed with care. \"He was very loud about it, which I found I respected. The dead are seldom loud.\"" }, Object.assign(FEEL("fiona", "branden", 1, "He beat her loudly, which she respected"), { when: (s)=>X2(s) !== "fiona" }), Object.assign(LEARN("fiona_x_placement_r2", "fiona_habit"), { when: (s)=>X2(s) !== "fiona" })],
   short: ["fiona", "\"I am still in the shade. One round more, and then the shade may have me.\""] });
 AFTER("pl2_freya", { show: ["freya"],

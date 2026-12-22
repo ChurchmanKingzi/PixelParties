@@ -197,7 +197,7 @@ SD.scene("junho", 3, "fh", [
   T("junho", "\"Rowan.\" No greeting for the board, none for the tablet. \"Nothing new here until Monday. I am reading it again for the typography.\""),
   T("junho", (s) => {
     const r = RK(s);
-    const t = r === 1 ? "first. I wrote 'one sample' beside it and underlined 'one'." : r && r <= 3 ? ORD(r) + ". I wrote 'one sample' beside it." : r && r <= 9 ? ORD(r) + ". With no adjectives, which I find restful." : r ? ORD(r) + ". With no adjectives. It is a measurement, not a verdict." : "in the middle, with no adjectives.";
+    const t = r === 1 ? "first. I wrote 'one sample' beside it and underlined 'one'." : r && r <= 3 ? ORD(r) + ". I wrote 'one sample' beside it." : r && r <= 9 ? ORD(r) + ". With no adjectives. It read very well." : r ? ORD(r) + ". With no adjectives. It is a measurement, not a verdict." : "in the middle, with no adjectives.";
     return (SPOKE("junho")(s) ? "\"The Rally patch notes now have" : "\"I have written patch notes for the Rally. They have") + " three lines under 'Things That Went Well'. Maisie contributed the third: 'Nobody got lost.' I put the Herrings in the appendix: " + t + "\"";
   }),
   ME("\"Three lines is progress.\""),

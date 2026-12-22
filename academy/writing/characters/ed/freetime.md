@@ -126,10 +126,10 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:1099` (9 Zeilen):
+`93-talk-g2.js:1100` (9 Zeilen):
 
 - [UPK()] "Did you hear? …! Is it dangerous? It's probably not dangerous. I'm going anyway!"
-- [(s) => s.minutes >= 420 && s.minutes < 660] "Morning! I'm working on my list! It's got nineteen things on it now! Four are ticked!"
+- [(s) => s.minutes >= 420 && s.minutes < 660] "Morning! I'm working on my list! It's onto the back of the page! I'm going to need a second page!"
 - [(s) => s.minutes >= 720 && s.minutes < 840] "I'm going to the arcade in town at lunch. There's a claw machine I think is rigged. I'm going to find out HOW rigged."
 - [AND(AFTN, SUNNY_)] "There's a WINDOW for the rocks past the cove! After they stop being too hot and before they start being underwater! It's about nine minutes! I've hit it once!"
 - [immer] "I played a second-year with spiders on the Terraces! I lost! It was GREAT! He had a spider that ate my monkey!"

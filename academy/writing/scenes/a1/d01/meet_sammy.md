@@ -35,8 +35,8 @@ Liebevoll-komisch, mit einem Schuss Melancholie: Sammy will geheimnisvoll sein u
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~1645 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_sammy` — 38-rows.js:841 · ~666 Wörter
+**Code-Szenen** (3, zusammen ~1644 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_sammy` — 38-rows.js:841 · ~665 Wörter
 - `chat_sammy_ferry` — 38-rows.js:957 · ~840 Wörter
 - `chal_sammy` — 46-isle-challenge.js:164 · ~139 Wörter
 

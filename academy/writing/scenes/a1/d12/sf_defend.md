@@ -38,8 +38,8 @@ Kurze, spitze Konfrontation unter vielen Zuschauern, dann ein stiller, warmer Na
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~968 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `sf_defend` — 43-sammy-fiona.js:378 · ~968 Wörter
+**Code-Szenen** (1, zusammen ~971 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `sf_defend` — 43-sammy-fiona.js:378 · ~971 Wörter
 
 **Auslöser:**
 - aufgerufen von `sf_defend_hook` in `sf_defend_hook` (Tag 12, „Fiona verteidigen (Auslöser)“)

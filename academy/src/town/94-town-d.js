@@ -123,7 +123,7 @@ GIFT("fergus", { love: { shell: [3, ["\"A shell! I'll put it on the mantel with 
   hate: { star: [0, ["\"A glow star! Ha! For... the ceiling?\" He looks at the beams. \"Rosalind won't have it. She'll say it's not character.\""]] } });
 GIFT("rosalind", { love: { pencil: [4, ["\"A pencil.\" She tests the point on the corner of the ledger. \"Good lead. Thank you.\" It joins three others in a perfectly straight row."]], key: [3, ["\"A key.\" She checks it against every hook on the board, out of habit. \"Not ours. Good. I'll keep it.\""]] },
   hate: { bottlecap: [0, ["\"A bottle cap.\" She files it in the bin. \"Thank you.\""]] } });
-CARDS("fergus", { tiers: { low: ["\"For me? To you!\" He raises a glass."], mid: ["\"Now that's a pudding of a card!\""], high: ["\"You'll have supper free tonight. Don't tell Rosalind.\" From the back: \"I heard.\""], top: ["\"I...\" Fergus Mallory, lost for a story. \"To you. Just to you.\""] },
+CARDS("fergus", { tiers: { low: ["\"For me? To you!\" He raises a glass."], mid: ["\"Now that's a pudding of a card!\""], high: ["\"You'll have supper free tonight. Don't tell Rosalind.\" From the back: \"I heard.\""], top: ["He puts the card up on the shelf behind the bar, between the good whiskey and his wedding picture, and moves the whiskey along to make room. \"To you. Just to you.\""] },
   key: { "Barkeeper": "\"A Barkeeper! That's me! Well, that's Hamish. That's all of us.\"", "Grand Feast": "\"A Grand Feast! That's Saturday at the Anchor!\"" },
   hero: { "Fairy Queen Crestina, the Creation Fairy": "\"Crestina! Makes something out of nothing. Like Rosalind with the books.\"" } });
 DUEL("fergus", { need: 1, yes: "\"After pudding! Sit! Loser buys the cocoa.\"", no: "\"Supper rush! Four plates, two arms! Later!\"",
@@ -165,7 +165,7 @@ TALK("gus", {
       Gu("\"ED.\" Pure joy. \"Ed tried to fix a cabinet with chewing gum and a bobby pin, and it WORKED. Kid's a menace. Kid's a natural.\""),
       LEARN("gus_like_2")], { when: F("met_ed") }),
     TOPIC("gus_solder", "\"You look stuck. Can I help?\"", [
-      Gu("\"Out of solder. Middle of a rewire, and she's half-open, and I'm out.\" He looks at you hopefully. \"Hob down the quay has the good stuff. Lead-free, sixty-forty. If you're going that way.\""),
+      Gu("\"Out of solder. Middle of a rewire, and she's half-open, and I'm out.\" He looks at you hopefully. \"Hob down the quay has the good stuff. The old kind, sixty-forty. If you're going that way.\""),
       { flag: "t8_gus_solder" }, NOTE("gus", "Ran out of solder in the middle of a rewire. Hob at the tackle shop sells it.")], { when: (s) => !s.flags.t8_gus_solder }),
     TOPIC("gus_solder_done", "Hand him the reel of solder wire.", [
       TAKE("Solder Wire"),

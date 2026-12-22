@@ -35,7 +35,7 @@ Feierlich-mütterlich mit Augenzwinkern; Odalys trägt den Moment, Teobalt ist g
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~490 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_light` — 52-bonfire.js:122 · ~490 Wörter
+- `bf_light` — 52-bonfire.js:124 · ~490 Wörter
 
 **Auslöser:**
 - Ereignis `bf_light` → `bf_light`, Tag 5 18:45–19:20

@@ -37,7 +37,7 @@ Feierlich-übermütig, Freya als Gastgeberin mit Pomp; viel Licht, Lärm und Cha
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~792 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_arrive` — 55-first-friday.js:278 · ~792 Wörter
+- `ff_arrive` — 55-first-friday.js:279 · ~792 Wörter
 
 **Auslöser:**
 - Ereignis `ff_enter` → `ff_arrive`, Tag 12 20:25–23:10

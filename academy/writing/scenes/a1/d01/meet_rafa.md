@@ -35,10 +35,10 @@ Ruhig, warm, unaufgeregt; Rafa trägt die Szene mit kurzen, bestimmten Sätzen u
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~2639 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_rafa` — 36-stern-b.js:1347 · ~727 Wörter
-- `chat_rafa` — 36-stern-b.js:1467 · ~829 Wörter
-- `isle_rafa` — 36-stern-b.js:1822 · ~619 Wörter
+**Code-Szenen** (4, zusammen ~2684 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_rafa` — 36-stern-b.js:1331 · ~772 Wörter
+- `chat_rafa` — 36-stern-b.js:1456 · ~829 Wörter
+- `isle_rafa` — 36-stern-b.js:1811 · ~619 Wörter
 - `chal_rafa` — 46-isle-challenge.js:402 · ~464 Wörter
 
 **Auslöser:**
@@ -76,7 +76,8 @@ Ruhig, warm, unaufgeregt; Rafa trägt die Szene mit kurzen, bestimmten Sätzen u
 
 **Entscheidungen des Spielers:**
 - `ferry_rafa` Auswahl [wenn nicht met_rafa]
-  - „"A cocoa. Some time before midnight."“ → Affection rafa +2 (Said what was wrong)
+  - „"Something from the hatch. It was mostly warm."“ (nur wenn RAFA_ATE(s)) → Affection rafa +2 (Said what was wrong)
+  - „"A cocoa. Some time before midnight."“ (nur wenn !RAFA_ATE(s)) → Affection rafa +2 (Said what was wrong)
   - „"I'm fine, thanks."“
   - „"Is this official? You don't look like crew."“ → Affection rafa +1 (Asked, then took the mug)
 - `ferry_rafa` Auswahl [wenn nicht met_rafa › Option „"What do I owe you?"“]
@@ -149,7 +150,7 @@ Ruhig, warm, unaufgeregt; Rafa trägt die Szene mit kurzen, bestimmten Sätzen u
 - Haltung rafa→odalys +1 (She took his onions seriously) — wenn nicht isle_rafa_done (`isle_rafa`)
 - +isle_rafa_done — wenn nicht isle_rafa_done (`isle_rafa`)
 
-**Figuren (Anzahl Redezeilen):** rafa (80), odalys (4), baylee (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** rafa (81), odalys (4), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `rafa_fed_rowan` → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), Freetime rafa

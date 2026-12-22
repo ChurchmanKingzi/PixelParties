@@ -30,8 +30,8 @@ Ein stiller Witz am Ende, ohne Wort von Tobias.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~337 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_form` — 71-q-tobias.js:931 · ~66 Wörter
+**Code-Szenen** (4, zusammen ~360 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_tobias_form` — 71-q-tobias.js:931 · ~89 Wörter
 - `q_tobias_lapsed_talk` — 71-q-tobias.js:980 · ~83 Wörter
 - `q_tobias_cold_talk` — 71-q-tobias.js:993 · ~57 Wörter
 - `q_tobias_leo_pryor` — 71-q-tobias.js:1005 · ~131 Wörter

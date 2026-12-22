@@ -106,7 +106,7 @@ Marit ist die lauteste Person der Insel, und zwar mit Absicht: Sie macht aus jed
   - sieben identische Clip-Sets
   - Teobalt reparierte ihren Fensterladen.
 - **Flags, auf die Text reagieren MUSS:** `marit_cast_rowan` (Rolle), `flag_marit_game` (Storm-Bringer), `marit_knows_stagefright`, `tod_named_marit`/`tod_kissed_marit`/`tod_marit_turn_warm`, `tod_marit_hushed`, `romance_marit` bzw. `romance_declined_marit`, `date_kiss_marit`, `date_marit_quiet`, `mn_marit_toomuch`, `mn_marit_shoulder`, `marit_reh_done`, `marit_matinee_done` bzw. `marit_matinee_missed`.
-- **Gesetzt, aber nirgends gelesen (Anknüpfungspunkte):** `talk_marit_maybe` (Club Fair „maybe“: eine spätere Probe kann den „maybe in very large letters“ einlösen), `marit_gave_coins`/`marit_collection_returned`, `chal_marit_no`, `deck_skipped_marit`, `bf_danced_marit`, `mn_marit_shoulder`, `rel_ashton_marit`, `rel_eloise_marit`, `romance_marit`, `romance_declined_marit`.
+- **Gesetzt, aber nirgends gelesen (Anknüpfungspunkte):** `talk_marit_maybe` (Club Fair „maybe“: eine spätere Probe kann den „maybe in very large letters“ einlösen), `marit_gave_coins`, `chal_marit_no`, `deck_skipped_marit`, `bf_danced_marit`, `mn_marit_shoulder`, `rel_ashton_marit`, `rel_eloise_marit`, `romance_marit`, `romance_declined_marit`.
 - Ohne Route: erste Probe der Society (`marit_open_rehearsal`, Tag 9–13) mit Rowan als Stranger oder Publikum (hintere Reihe, nie Reihe C). Nach dem Mixer: „Act Three got a standing ovation … From me. Sitting down.“; Route: „LEADING MAN“; abgelehnt: „The critics were divided!“
 - **Quest „Name a Set“ (Mikoto):** Lieblingskarte Harpyformer Choir („nobody in it is the lead“), Vorschlag „Behold: Everyone.“ (`marit_x_set_choir`).
 
@@ -123,7 +123,7 @@ Marit ist die lauteste Person der Insel, und zwar mit Absicht: Sie macht aus jed
 
 ### Auftritte in erzählten Szenen (36)
 
-- Tag 1 08:00 · `meet_marit` (character/optional, 117 Zeilen) — Auf einem Poller am Heck rezitiert Marit Solberg mit unsichtbarem Schwert für die Möwen, begrüßt Rowan als „AUDIENCE!“ und „BROODING STRANGER“, gründet für ihn…
+- Tag 1 08:00 · `meet_marit` (character/optional, 116 Zeilen) — Auf einem Poller am Heck rezitiert Marit Solberg mit unsichtbarem Schwert für die Möwen, begrüßt Rowan als „AUDIENCE!“ und „BROODING STRANGER“, gründet für ihn…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 8 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 10:40 · `ferry_docks` (spine/mandatory, 3 Zeilen) — Kapitän Stroud zählt alle von Bord, Rowan betritt den Steg und lernt Cati von der Post kennen. Auf dem Quad begrüßt Kanzlerin Vicar den Jahrgang, Octavia Sterl…
 - Tag 1 13:56 · `pl_r1_watch` (spine/optional, 3 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
@@ -409,7 +409,6 @@ She flirts first, fast and as a production — declarations, nicknames, a staged
 - `deck_skipped_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) → nirgends gelesen
 - `flag_marit_game` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) → `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - `marit_cast_rowan` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) → `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `mn_marit` (Tag 11, „Neben Marit im Kino“), Freetime marit, +2
-- `marit_collection_returned` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) → nirgends gelesen
 - `marit_gave_coins` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) → nirgends gelesen
 - `marit_go_game` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) → `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“)
 - `marit_knows_stagefright` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“), `marit_matinee` (Tag 21, „Die Matinee“) → `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Freetime marit, Logik in 42c-marit-play.js

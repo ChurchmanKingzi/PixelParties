@@ -240,7 +240,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
 - `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
 - `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
-- `rowan_x_ff_door` After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her t… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
+- `rowan_x_ff_door` After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her f… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
 - `rowan_x_q_maisie_booked` Bex booked him live on The Top Deck against Maisie, on the studio table once Maisie had fixed it: a whole gam… — `q_maisie_start` (Tag 21–56, „Ordinary Light I – Der Tisch stirbt“)
 - `rowan_x_q_maisie_dont` The night before the show he only said "Don't" when Maisie bridged the fuse. She did it anyway, and projector… — `q_maisie_night` (Tag 29–65, „Ordinary Light III – Die Probenacht“) [wenn nicht !NIGHT(s) › wenn NIGHT(s) === "dont"]
 - `rowan_x_q_maisie_lamp` The night before the show he held the work light while Maisie bridged the fuse, and projector four burned. — `q_maisie_night` (Tag 29–65, „Ordinary Light III – Die Probenacht“) [wenn nicht !NIGHT(s) › wenn NIGHT(s) === "held"]
@@ -253,7 +253,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("maisie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (74):
+- Quellen (76):
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
   - +1 `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) „Fair question, fairly asked“ [wenn nicht met_maisie › Option „"Are you allowed to take the ship apart?"“]
@@ -281,7 +281,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Knew when to hush“ [Option „Toward Maisie.“ › wenn !tod_asked_maisie && !tod_dared_maisie › wenn ni…]
   - +2 `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) „Let me fix summat“ [über tod_turn › Option „Toward Maisie.“ › wenn !tod_asked_maisie && !tod_dared_…]
   - +1 `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“) „Chose her ledger“ [über lt4_love › wenn !ASK(s) › Option „Pick Maisie's: a spring.“]
-  - +1 `mf_toaster_bench` (Tag 9–14, „Maisie baut den Dunkel-Toaster“) „Tested the sensor for me“ [Option „Hold the head torch while she tests it.“]
+  - +1 `mf_toaster_bench` (Tag 9–14, „Maisie baut den Dunkel-Toaster“) „Tested the sensor for me“ [Option „Hold the headlamp while she tests it.“]
   - -1 `mf_toaster_bench` (Tag 9–14, „Maisie baut den Dunkel-Toaster“) „Said I should just buy one“ [Option „"Wouldn't it be easier to just buy her one?"“]
   - +1 `mf_toaster_gift` (Tag 15–22, „Die Übergabe des Toasters“) „Smothered it and didn't flap“ [Option „Drop the fire blanket over it.“]
   - -1 `mf_toaster_gift` (Tag 15–22, „Die Übergabe des Toasters“) „Blew on a spark“ [Option „Blow the spark out.“]
@@ -322,9 +322,9 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
   - +1 Freetime maisie „Held the screwdriver“ [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn nicht !!s.fl…]
   - +1 Freetime maisie „Asked if it was safe“ [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn nicht !!s.fl…]
   - -1 Freetime maisie „Touched the bench mid-solder“ [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn nicht !!s.fl…]
-  - +1 Freetime maisie „Asked about her dad“ [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn nicht !!s.fl…]
-  - -1 Freetime maisie „Called the helmet junk“ [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn nicht !!s.fl…]
-  - … und 4 weitere
+  - +1 Freetime maisie „Held the palm tree still“ [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn nicht !!s.fl…]
+  - +1 Freetime maisie „Kept lookout for Mama“ [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn nicht !!s.fl…]
+  - … und 6 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

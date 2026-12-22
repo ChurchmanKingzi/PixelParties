@@ -207,7 +207,7 @@ scene("rl_customs", { steps: [
   { say: "kerensa", text: "\"You read the way I weigh. All of it, once, properly.\" She lets that stand for exactly one second. \"The committee left cards for the winners. Unclaimed, as of now. Choose.\"" },
   ...RL.PICK({ prompt: "Three cards in brown paper, each with a weighed tag. Pick one for your rally box." }),
   RL.TOKENS(2, "From Kerensa: \"A refund. You overpaid. You didn't.\""),
-  { say: "victoria", text: "\"You looked at the numbers first. I would have done the same.\" A small pause. \"I would have been slower.\"" },
+  { say: "victoria", text: "\"You looked at the numbers first. Most people looked at the string.\"" },
   { say: "ashton", text: "\"Nobody lies in the big number, do they? They lie in the dull little one underneath.\" He catches Victoria looking at him. \"What? One picks things up.\"" },
   { run: (s) => { const z = SS(s); z.wins = 1; z.res = ""; } },
 ] });

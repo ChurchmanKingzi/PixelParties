@@ -33,8 +33,8 @@ Gewicht ohne Pathos; Training wie für alle.
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~1216 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bt_induction` — 55e-captains-choice.js:299 · ~981 Wörter
-- `bt_ind_fetch` — 55e-captains-choice.js:273 · ~235 Wörter
+- `bt_induction` — 55e-captains-choice.js:300 · ~981 Wörter
+- `bt_ind_fetch` — 55e-captains-choice.js:274 · ~235 Wörter
 
 **Auslöser:**
 - Ereignis `bt_induction` → `bt_induction` 14:40–17:50

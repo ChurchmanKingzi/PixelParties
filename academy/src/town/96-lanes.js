@@ -524,7 +524,7 @@ TALK("vigo", {
                 { coins: -w.coins }, ...Object.entries(w.need).map(([n, k]) => TAKE(n, k)),
                 { run: (s) => { s.vars["cr_day_" + id] = s.day; } },
                 Vg("\"Hm. Day after tomorrow. Not before. Good work does not hurry.\""),
-                NOTE(id, "Vigo is making " + w.item.toLowerCase() + " for [[" + id + "|them]].")] },
+                NOTE(id, "Vigo is making " + (/s$/.test(w.item) ? "a pair of " : "a ") + w.item.toLowerCase() + " for [[" + id + "|them]].")] },
               { text: "\"I'll come back when I have everything.\"", steps: [ME("\"I'll come back when I have everything.\""),
                 Vg("\"Hm. Bar iron from me. Brass and silver wire, Merrick has a crate on ferry days. Sand, the Headland.\" He rubs out nothing on the wall. \"I will remember the drawing.\""), LEARN("vigo_4")] }] }] }; }),
         { text: "\"Never mind.\"", steps: [ME("\"Never mind.\""), Vg("\"Hm. When you know, you will know.\"")] }] }],
@@ -625,7 +625,7 @@ const GIVE_SC = {
     N("She unwraps it: a handle of drawn silver over a brass core, curved to match the other one exactly, with two small rivets. She lifts the little cup down from the shelf and holds the new handle against the stub. It fits."),
     { say: "ines", text: "\"Vigo.\" Not a question. \"That old bear. He never speaks to anyone, and he made this.\"" },
     N("She sets the cup on the shelf, both handles on, and after a long moment turns it around. LISBOA faces the room."),
-    { say: "ines", text: "\"There.\" She takes her glasses off and wipes them. \"Thirty years. It took a boy from the ferry.\"" },
+    { say: "ines", text: "\"There.\" She takes her glasses off and wipes them. \"Twenty-seven years. It took a boy from the ferry.\"" },
     { say: "ines", text: "\"Sit. I am making you a coffee, and I am drawing something better than a sword in it, and you will drink it while it is hot.\"" }],
 };
 for (const [id, steps] of Object.entries(GIVE_SC)) {

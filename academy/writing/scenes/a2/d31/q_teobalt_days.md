@@ -32,29 +32,29 @@ Kurz, handfest, jede Szene ein Bild; Teobalts Spuren überall (Zettel, Linien, F
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (16, zusammen ~839 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_teobalt_j_d1_boiler` — 71-q-teobalt.js:618 · ~40 Wörter
-- `q_teobalt_j_d1_chairs` — 71-q-teobalt.js:627 · ~24 Wörter
-- `q_teobalt_j_d1_crates` — 71-q-teobalt.js:634 · ~70 Wörter
-- `q_teobalt_j_d1_mama` — 71-q-teobalt.js:649 · ~60 Wörter
-- `q_teobalt_j_d1_late` — 71-q-teobalt.js:659 · ~43 Wörter
-- `q_teobalt_j_d2_boiler` — 71-q-teobalt.js:666 · ~51 Wörter
-- `q_teobalt_j_d2_bread` — 71-q-teobalt.js:681 · ~32 Wörter
-- `q_teobalt_j_d2_ladder` — 71-q-teobalt.js:689 · ~84 Wörter
-- `q_teobalt_j_d2_clock` — 71-q-teobalt.js:700 · ~60 Wörter
-- `q_teobalt_j_d2_laundry` — 71-q-teobalt.js:708 · ~44 Wörter
-- `q_teobalt_j_p_bed` — 71-q-teobalt.js:715 · ~31 Wörter
-- `q_teobalt_j_d3_boiler` — 71-q-teobalt.js:722 · ~19 Wörter
-- `q_teobalt_j_d3_order` — 71-q-teobalt.js:730 · ~65 Wörter
-- `q_teobalt_j_d3_valve` — 71-q-teobalt.js:738 · ~43 Wörter
-- `q_teobalt_j_d3_fit` — 71-q-teobalt.js:748 · ~117 Wörter
-- `q_teobalt_j_d3_rota` — 71-q-teobalt.js:762 · ~56 Wörter
+**Code-Szenen** (16, zusammen ~853 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_teobalt_j_d1_boiler` — 71-q-teobalt.js:618 · ~54 Wörter
+- `q_teobalt_j_d1_chairs` — 71-q-teobalt.js:628 · ~24 Wörter
+- `q_teobalt_j_d1_crates` — 71-q-teobalt.js:635 · ~70 Wörter
+- `q_teobalt_j_d1_mama` — 71-q-teobalt.js:650 · ~60 Wörter
+- `q_teobalt_j_d1_late` — 71-q-teobalt.js:660 · ~43 Wörter
+- `q_teobalt_j_d2_boiler` — 71-q-teobalt.js:667 · ~51 Wörter
+- `q_teobalt_j_d2_bread` — 71-q-teobalt.js:682 · ~32 Wörter
+- `q_teobalt_j_d2_ladder` — 71-q-teobalt.js:690 · ~84 Wörter
+- `q_teobalt_j_d2_clock` — 71-q-teobalt.js:701 · ~60 Wörter
+- `q_teobalt_j_d2_laundry` — 71-q-teobalt.js:709 · ~44 Wörter
+- `q_teobalt_j_p_bed` — 71-q-teobalt.js:716 · ~31 Wörter
+- `q_teobalt_j_d3_boiler` — 71-q-teobalt.js:723 · ~19 Wörter
+- `q_teobalt_j_d3_order` — 71-q-teobalt.js:731 · ~65 Wörter
+- `q_teobalt_j_d3_valve` — 71-q-teobalt.js:739 · ~43 Wörter
+- `q_teobalt_j_d3_fit` — 71-q-teobalt.js:749 · ~117 Wörter
+- `q_teobalt_j_d3_rota` — 71-q-teobalt.js:763 · ~56 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- nichts
+- `q_teobalt_log_seen` ← `q_teobalt_tasks` (Tag 16–33, „The Thing That Can't Be Scheduled II – Teal bekommt Termine“)
 
 **Entscheidungen des Spielers:**
 - `q_teobalt_j_d1_crates` Auswahl

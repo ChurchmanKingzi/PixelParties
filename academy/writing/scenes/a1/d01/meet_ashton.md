@@ -42,13 +42,13 @@ Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ern
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~3919 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (6, zusammen ~3923 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_ashton` — 35-stern-a.js:455 · ~1244 Wörter
 - `deck_ashton` — 35-stern-a.js:831 · ~238 Wörter
 - `post_ashton` — 35-stern-a.js:873 · ~359 Wörter
 - `chat_ashton` — 35-stern-a.js:660 · ~1164 Wörter
 - `isle_ashton` — 35-stern-a.js:1730 · ~635 Wörter
-- `chal_ashton` — 46-isle-challenge.js:670 · ~279 Wörter
+- `chal_ashton` — 46-isle-challenge.js:670 · ~283 Wörter
 
 **Auslöser:**
 - Platz `ferry_stern` (ashton) → `ferry_ashton`

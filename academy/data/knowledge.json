@@ -28488,7 +28488,7 @@
      "to": "10:40",
      "how": "told",
      "learner": "rowan",
-     "cond": "option \"Forty-one paces at five in the morning. What does that look like?\"",
+     "cond": "option \"A hundred and twelve paces at five in the morning. What does that look like?\"",
      "note": "Zeit geschätzt (Fährüberfahrt)"
     },
     {
@@ -28950,7 +28950,7 @@
      "to": "10:40",
      "how": "told",
      "learner": "rowan",
-     "cond": "option \"Forty-one paces at five in the morning. What does that look like?\"",
+     "cond": "option \"A hundred and twelve paces at five in the morning. What does that look like?\"",
      "note": "Zeit geschätzt (Fährüberfahrt)"
     }
    ]
@@ -58282,7 +58282,7 @@
      "to": "10:40",
      "how": "seen",
      "learner": "eberhart",
-     "cond": "option \"Forty-one paces at five in the morning. What does that look like?\" > option \"Take out your deck and shuffle.\"",
+     "cond": "option \"A hundred and twelve paces at five in the morning. What does that look like?\" > option \"Take out your deck and shuffle.\"",
      "note": "Zeit geschätzt (Fährüberfahrt)"
     },
     {
@@ -67838,7 +67838,7 @@
      "to": "10:40",
      "how": "told",
      "learner": "rowan",
-     "cond": "option \"Forty-one paces at five in the morning. What does that look like?\"",
+     "cond": "option \"A hundred and twelve paces at five in the morning. What does that look like?\"",
      "note": "Zeit geschätzt (Fährüberfahrt)"
     }
    ],
@@ -67889,7 +67889,7 @@
   "eberhart_x_paces": {
    "who": "eberhart",
    "cat": "habit",
-   "text": "He measures distances in paces: the ferry deck is forty-one round, Rare Hall to the domes six hundred and ten.",
+   "text": "He measures distances in paces: the ferry deck is a hundred and twelve round, Rare Hall to the domes six hundred and ten.",
    "deep": false,
    "how": "",
    "sources": [
@@ -72582,7 +72582,7 @@
   "jessica_x_practices_jokes": {
    "who": "jessica",
    "cat": "habit",
-   "text": "She is practicing making small jokes.",
+   "text": "She makes very small jokes and then checks whether they have landed.",
    "deep": false,
    "how": "",
    "sources": [
@@ -78155,7 +78155,7 @@
   "victoria_x_counts": {
    "who": "victoria",
    "cat": "habit",
-   "text": "She counts what she looks at, such as the forty-one palm trees on the nearest slope, because she wishes to know.",
+   "text": "She counts what she looks at, such as the fifty-three palm trees on the nearest slope, because she wishes to know.",
    "deep": false,
    "how": "",
    "sources": [
@@ -106040,7 +106040,7 @@
   "rowan_x_held_torch": {
    "who": "rowan",
    "cat": "event",
-   "text": "He held the torch while Bex rethreaded the jammed reel at movie night.",
+   "text": "He held the flashlight while Bex rethreaded the jammed reel at movie night.",
    "deep": false,
    "how": "",
    "sources": [
@@ -106250,7 +106250,7 @@
   "rowan_x_ff_door": {
    "who": "rowan",
    "cat": "event",
-   "text": "After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her torch stopped them, and Trixie said so loudly enough for the whole row to hear.",
+   "text": "After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her flashlight stopped them, and Trixie said so loudly enough for the whole row to hear.",
    "deep": false,
    "how": "",
    "sources": [
@@ -106447,7 +106447,7 @@
   "rowan_x_ff_door_hedda": {
    "who": "rowan",
    "cat": "event",
-   "text": "After Freya's First Friday, Freya (very drunk, and no stranger to him) tried to carry him off into bungalow 2; Hedda met them at the door with a torch and declared the evening over by rota, and Freya fell asleep on the threshold mid-sentence.",
+   "text": "After Freya's First Friday, Freya (very drunk, and no stranger to him) tried to carry him off into bungalow 2; Hedda met them at the door with a flashlight and declared the evening over by rota, and Freya fell asleep on the threshold mid-sentence.",
    "deep": false,
    "how": "",
    "sources": [
@@ -115916,7 +115916,7 @@
   "felix_x_q_verdict": {
    "who": "felix",
    "cat": "event",
-   "text": "He gave Viktor's first face from life a distinction: 'It's still a survey. It's also him.'",
+   "text": "He gave Viktor's first face from life an A: 'It's still a survey. It's also him.'",
    "deep": false,
    "how": "",
    "sources": [],

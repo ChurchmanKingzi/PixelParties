@@ -486,7 +486,7 @@ scene("q_dmitri_dawn", {
     LEARN("dmitri_8", "dmitri_x_slept_while_watched"),
     DM("\"And that.\" He points at the morning with his chin. \"So it is not a rumor.\""),
     N("He holds out a hand for the notebook and reads your page, all of it, twice. Only times. No names."),
-    DM((s) => SEVEN(s) ? "\"Seven kept the rule.\" He closes the book on his thumb. \"Seven is a very boring seven. It is the most restful thing on this row.\"" : "\"You kept the rule.\" He closes the book on his thumb. \"Nobody keeps the rule the first time. Not even me.\""),
+    DM((s) => SEVEN(s) ? "\"Seven kept the rule.\" He closes the book on his thumb. \"Seven is a very boring seven. I could write it in the dark.\"" : "\"You kept the rule.\" He closes the book on his thumb. \"Nobody keeps the rule the first time. Not even me.\""),
     N("Then he finds the card, still on the step where it fell, and picks up the pencil, and writes on the empty line without stopping: WHEN IT WAKES, DRAW A CARD."),
     DM("\"Somebody who wakes up should bring something back with them.\" He holds the card out at arm's length, in the daylight, where everything of his looks like homework. This doesn't. \"Otherwise, what was the sleep for?\""),
     LEARN("dmitri_x_last_line"),

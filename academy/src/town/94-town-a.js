@@ -174,7 +174,7 @@ GIFT("ravi", { love: {
   hate: { pencil: [-1, ["\"A pencil.\" He holds it like a dead fish. \"For what, writing corrections? Checking my facts?\"", "He puts it behind his ear anyway. \"Hurtful. Useful, but hurtful.\""], LEARN("ravi_dislike_1")] } });
 CARDS("ravi", {
   tiers: { low: ["\"A card! For me! In public! Somebody write this down.\""], mid: ["\"Oh, that one's got a shine. I'll play it where people can see it.\""],
-    high: ["\"Oh. OH. That's a showstopper. I'm going to make an entrance with this.\""], top: ["\"I don't... I haven't got a line for this.\" For once, he means it. \"Thank you.\""] },
+    high: ["\"Oh. OH. That's a showstopper. I'm going to make an entrance with this.\""], top: ["He puts down the milk jug, walks all the way around the counter, and shakes your hand with both of his. Then he goes back behind it and makes you a coffee with a star on it, and it's a real star, with five points."] },
   key: { "Stormkissed Waflav": "\"Stormkissed! The first costume change. Every great show needs one.\"", "Voice in your Head": "\"Voice in your Head! The whisper campaign. Perfect. You know me too well.\"" },
   hero: { "Waflav, the Metamorphing Monstrosity": "\"Waflav! The star of the show. Never the same twice, like any good rumor.\"" },
 });
@@ -395,7 +395,7 @@ GIFT("tinka", { love: {
   hate: { ribbon: [0, ["\"A ribbon. A nice, neat, blue ribbon.\" She looks at it the way she looks at beige.", "\"I'll give it to Aurèle. He likes neat. I'll set fire to the ends first.\""]] } });
 CARDS("tinka", {
   tiers: { low: ["\"For my deck? Sweet! It's going straight in, I don't care what it does.\""], mid: ["\"Ooh, shiny. Rough decks need one shiny thing. Thanks!\""],
-    high: ["\"You're nuts. Giving that away? Nuts. I love it. Thank you!\""], top: ["\"I'm not crying. It's the gum. It's very strong gum.\""] },
+    high: ["\"You're nuts. Giving that away? Nuts. I love it. Thank you!\""], top: ["She takes the gum out. You have never seen her take the gum out. \"Come here Saturday,\" she says. \"I'm making you a hat. Don't argue. I've already seen your head.\""] },
   key: { "Glass Sword": "\"Glass Sword! Hits once, breaks, everybody cries. My favorite.\"", "Spiky Armor": "\"Spiky Armor. You hit me, you hit yourself. Like a safety pin.\"" },
   hero: { "Mirjam, the Fallen Cute Angel": "\"Mirjam! Gets angrier every time she gets hurt. Can't be healed. Relatable.\"" },
 });
@@ -604,8 +604,8 @@ TALK("sal", {
     Sl("\"Salvatore Benedetti. Sal. Barber, philosopher, and the reason half of Port Mulligan pays full price.\""),
     LEARN("sal_1", "sal_2"), MET("sal", "Salvatore \"Sal\" Benedetti")],
   hello: [
-    { w: (s) => (s.vars || {}).duelw_w_sal > 0, n: "Sal sees you and throws up both hands, scissors and comb included.", t: "\"The ASSASSIN returns! Sit, sit. Revenge is the only good reason to lose twice, and I am ready to lose... never again.\"" },
-    { w: AFF_("sal", 4), n: "Sal waves the scissors at the chair.", t: "\"Ah, my friend! A beard without care is a confession, but you are clean. Bravo. Sit anyway.\"" },
+    { w: (s) => (s.vars || {}).duelw_w_sal > 0, n: "Sal sees you and throws up both hands, scissors and comb included.", t: "\"The ASSASSIN returns! Sit, sit. I have practiced. I have practiced on the baker, the priest and my own reflection.\"" },
+    { w: AFF_("sal", 4), n: "Sal waves the scissors at the chair.", t: "\"Ah, the Commons! Bravo. Sit. You need nothing, and I will do it beautifully.\"" },
     { n: "The radio is playing something with a great deal of dying in it. Sal is singing along at full volume.", t: "\"Ah! A customer! Or a victim. Same chair.\"" }],
   topics: [
     TOPIC("sal_opera", "\"What's the opera?\"", [
@@ -643,8 +643,8 @@ TALK("sal", {
       NOTE("sal", "Keeps a book of every game he has lost at his window: nine in twenty-five years. You are the tenth.")], { when: (s) => (s.vars || {}).duelw_w_sal > 0, noEcho: true }),
   ],
   chat: [
-    "\"Revenge is the only good reason to lose twice.\"",
-    "\"A beard without care is a confession.\"",
+    "\"The mayor wants it short for the speech. I tell him, shorten the speech.\"",
+    "\"Today, the baritone dies in the second act. I close early. Out of respect.\"",
     "\"Sit! You play while you wait!\"",
     { t: "\"Almond biscuits. If you ever want a barber to love you. Almond.\"" },
     "\"Bravo. Again? Bravo.\""],
@@ -661,7 +661,7 @@ CARDS("sal", {
   hero: { "Tharx, the Never-Losing General": "\"Tharx! Never losing. Like me, almost. Nine times in twenty-five years, but who counts?\"", "Garius, the Great Reformer": "\"Garius! A reformer! He takes the old one and gives you a new one, same size. Like a good barber.\"", "Teocuilatl, the Embodiment of Gods": "\"Teocuilatl. A god who takes your sacrifice and pays you in gold. Finally, a god who understands business.\"" },
 });
 DUEL("sal", { need: 0, busy: 10, affEach: true, yes: "\"SIT! If you win, the shave is free. You will not win.\"", no: "\"Not now, I have a beard in the chair. A terrible beard. It needs me.\"",
-  win: "\"Bravo! BRAVO!\" He stands and applauds you. \"Again? Revenge is the only good reason to lose twice!\"", lose: "\"Ha! Summon, sacrifice, summon bigger. Like a good sauce. Again tomorrow?\"" });
+  win: "\"Bravo! BRAVO!\" He stands and applauds you. \"Again? No, no, first the shave. A bargain is a bargain.\"", lose: "\"Ha! Summon, sacrifice, summon bigger. Like a good sauce. Again tomorrow?\"" });
 SMALL("sal", { card: ["\"Take it! I have four. A barber needs only three of anything.\""], coins: ["\"A tip. From the barber, to the customer. The world upside down. Take it.\""], thing: ["\"For you. A little something. Don't tell my other customers.\""] });
 }
 

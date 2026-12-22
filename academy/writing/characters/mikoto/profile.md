@@ -237,7 +237,7 @@ Why the makers' major. He is not there for mechanics; he is there because the na
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("mikoto", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (105):
+- Quellen (106):
   - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Laughed with him“ [wenn nicht met_mikoto › Option „"It's a little bit funny. I'm Rowan. And the gu…]
   - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Asked if he was all right“ [wenn nicht met_mikoto › Option „"Don't apologize to the gull. I'm Rowan. Are yo…]
   - +1 `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) „Stayed after the laugh“ [wenn nicht met_mikoto › Option „"Am I on it?"“]
@@ -308,7 +308,7 @@ Why the makers' major. He is not there for mechanics; he is there because the na
   - -1 Freetime mikoto „Said I could change rooms“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - +1 Freetime mikoto „Listened to the cup story“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - +2 Freetime mikoto „Offered to look for him on the board“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
-  - … und 35 weitere
+  - … und 36 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

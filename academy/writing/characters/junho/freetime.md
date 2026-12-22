@@ -137,7 +137,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:1119` (8 Zeilen):
+`93-talk-g3.js:1120` (8 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … An observation: … + e.when + … + e.where +
 - [immer] \"Teobalt is in the library. Third table from the window. He says it gets the best light in the building. I checked. He's right, which I find very slightly ann…

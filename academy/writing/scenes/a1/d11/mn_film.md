@@ -38,7 +38,7 @@ Gemütliches, lautes Gemeinschaftskino mit vielen kleinen Pointen; Marit und Bex
 **Code-Szenen** (3, zusammen ~1572 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `mn_film` — 54-movie-night.js:416 · ~1425 Wörter
 - `mn_dark_alone` — 54-movie-night.js:957 · ~109 Wörter
-- `mn_walk_alone` — 54-movie-night.js:1083 · ~38 Wörter
+- `mn_walk_alone` — 54-movie-night.js:1086 · ~38 Wörter
 
 **Auslöser:**
 - Ereignis `mn_lights` → `mn_film`, Tag 11 19:58–21:30
@@ -73,7 +73,7 @@ Gemütliches, lautes Gemeinschaftskino mit vielen kleinen Pointen; Marit und Bex
   - „Feed her a line: "And the parrot is the real captain!"“ → +mn_fed_line; Affection marit +1 (Gave her a good line); Rowan erfährt marit_like_2 („Being given a good line (and credit)“), marit_6 („She keeps a notebook of other people's best lines and credits them when she reuses them.“); Haltung inya→rowan -1 (Egged Ma…
   - „Let the room deal with it.“
 - `mn_film` Auswahl [wenn nicht SEAT(s) === id]
-  - „Get up and hold the torch for her.“
+  - „Get up and hold the flashlight for her.“
   - „Stay where you are.“
 - `mn_film` „The parrot. Real or not?“
   - „"Real. Nobody can fake that much contempt."“ → +mn_parrot_real
@@ -103,7 +103,7 @@ Gemütliches, lautes Gemeinschaftskino mit vielen kleinen Pointen; Marit und Bex
 - +mn_reel_helped (`mn_film`)
 - Affection bex +2 (Helped her fix the reel in the dark) (`mn_film`)
 - Rowan erfährt bex_like_5 („Technical help with the rig“) (`mn_film`)
-- bex erfährt von Rowan rowan_x_held_torch („He held the torch while Bex rethreaded the jammed reel at movie night.“) (`mn_film`)
+- bex erfährt von Rowan rowan_x_held_torch („He held the flashlight while Bex rethreaded the jammed reel at movie night.“) (`mn_film`)
 - Rowan erfährt tomi_x_three_rules („His uncle's three rules: never lie about the condition, never lie about the price, and lo…“) — wenn !!mn_bet_void (`mn_film`)
 - Affection tomi -1 (Tried to fix his book) — wenn !!mn_bet_void (`mn_film`)
 

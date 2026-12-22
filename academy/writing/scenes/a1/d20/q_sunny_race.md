@@ -39,7 +39,7 @@ Weite, stille Bucht, wenige Worte, Rowans Arm als einzige Sprache. Das Ende blei
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~2112 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_sunny_race` — 71-q-sunny.js:656 · ~2112 Wörter
+- `q_sunny_race` — 71-q-sunny.js:658 · ~2112 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_sunny_race` → `q_sunny_race` 05:30–06:30, wiederholbar

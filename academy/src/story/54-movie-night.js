@@ -513,7 +513,7 @@ scene("mn_film", {
     { time: 5 }, TO(1243),
     { text: "Halfway through a duel on a yardarm the picture judders, smears sideways, and goes white. The projector makes a sound like a bicycle chain coming off. The room groans." },
     { show: "bex" },
-    SAY("bex", "\"BREAKING: nobody panic. Thirty seconds.\" A torch clicks on at the back, wobbles, and goes out. \"Twenty seconds, if somebody holds a torch.\""),
+    SAY("bex", "\"BREAKING: nobody panic. Thirty seconds.\" A flashlight clicks on at the back, wobbles, and goes out. \"Twenty seconds, if somebody holds a flashlight.\""),
     SAY("bex", "\"Pattern blue. Everybody stay in your seats.\""),
     // Die Einzige im Raum, die Bex' Evangelion-Anspielung erkennt: Inya (Bibel inya_7, aufgewachsen in Hotels bei Turnieren und Conventions)
     { show: "inya" },
@@ -527,20 +527,20 @@ scene("mn_film", {
     FEEL("bex", "inya", 1, "Caught her Evangelion reference at Movie Night"),
     { when: ON("bex"), jump: "reel_bex" },
     { choice: [
-      { text: "Get up and hold the torch for her.", hint: "Help", steps: [
-        { text: "You pick your way to the back over legs and cushions, find the torch by touch, and hold it where she points." }
+      { text: "Get up and hold the flashlight for her.", hint: "Help", steps: [
+        { text: "You pick your way to the back over legs and cushions, find the flashlight by touch, and hold it where she points." }
       ], goto: "reel_fix" },
       { text: "Stay where you are.", steps: [
         { text: "Somebody at the back gets up to help. It takes two minutes, a lot of swearing in a whisper, and a round of applause when the picture comes back." }
       ], goto: "reel_on" }
     ] },
     { label: "reel_bex" },
-    { text: "You are already beside her. You pick up the torch before she has finished asking." },
+    { text: "You are already beside her. You pick up the flashlight before she has finished asking." },
     { label: "reel_fix" },
     { flag: "mn_reel_helped" },
     { text: "The film has jumped its sprockets and folded itself into a little gray accordion. Bex's hands go in like a surgeon's: gate open, loop out, sprockets, loop, gate shut. \"Light. Left. LEFT. Your other left. Perfect.\"" },
     { text: "The picture comes back mid-swing, the room cheers the projector more than the hero, and Bex sits back on her heels." },
-    SAY("bex", "\"Sources confirm: you hold a torch like a pro.\" Quieter: \"Thanks. Most people just shout 'focus'.\""),
+    SAY("bex", "\"Sources confirm: you hold a flashlight like a pro.\" Quieter: \"Thanks. Most people just shout 'focus'.\""),
     AFF("bex", 2, "Helped her fix the reel in the dark"),
     LEARN("bex_like_5"),
     TELL("bex", "rowan_x_held_torch"),
@@ -982,6 +982,9 @@ scene("mn_walk_marit", {
     { goto: "main_gate", travel: 0 }
   ]
 });
+// Kann Inya Rowan morgen ranked fordern? Höchstens zwanzig Zeilen Abstand, sieben Tage seit dem letzten Spiel gegen sie (50l-ladder.js)
+const MN_INYA_NEAR = (s) => { const L = STORY.ladder, a = L && L.rank(s, "inya"), b = L && L.my(s), d = (s.vars || {}).lad_vs_inya;
+  return !!a && !!b && Math.abs(a - b) <= 20 && (d == null || s.day + 1 - d >= 7); };
 scene("mn_walk_inya", {
   steps: [
     { bg: "night_path", show: "inya" },
@@ -992,7 +995,7 @@ scene("mn_walk_inya", {
     WH((s) => !!s.flags.mn_inya_overboard, { text: "She nods once, the way she would at a table when the other player concedes a point she was right about." }),
     { bg: "commons_beach" },   // angekommen an der Bungalow-Reihe
     WH((s) => !!s.flags.mn_inya_teased, { text: "She walks the whole way without saying anything at all, and goes up the steps of bungalow 3 without a good night." }),
-    WH((s) => !s.flags.mn_inya_teased, SAY("inya", "\"Ranked tomorrow. You're within twenty. Don't be nice about it.\" And she goes up the steps of bungalow 3 two at a time.")),
+    WH((s) => !s.flags.mn_inya_teased, SAY("inya", (s) => (MN_INYA_NEAR(s) ? "\"Ranked tomorrow. You're within twenty." : "\"Terraces tomorrow. Bring the deck.") + " Don't be nice about it.\" And she goes up the steps of bungalow 3 two at a time.")),
     { time: 10 },
     { goto: "commons_beach", travel: 0 }
   ]

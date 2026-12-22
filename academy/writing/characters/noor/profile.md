@@ -146,7 +146,7 @@ Noor ist die Person der Insel, die einen Satz zu Ende liest, bevor sie antwortet
 
 **Stammdaten (Bibel):** 19 J. · **weiblich (she/her)** · CM · rare R202 · Deck „Countdown (Doom Clock)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (34)
+### Auftritte in erzählten Szenen (35)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 5 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_watch` (spine/optional, 3 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
@@ -173,7 +173,7 @@ Noor ist die Person der Insel, die einen Satz zu Ende liest, bevor sie antwortet
 - Tag 21–49 12:00 · `q_noor_choice` (side/skippable, 11 Zeilen) — Ab dem Fertig-Tag liest Noor Rowan das Urteil vor, ohne aufs Blatt zu sehen: Ansels Entscheidung richtig, seine Begründung falsch; Vigo hatte die Regel richtig…
 - Tag 27–56 10:00 · `q_noor_deliver` (side/skippable, 16 Zeilen) — Weg Vigo: In der Schmiede liest Vigo das Urteil mit Brille, legt die Zange darauf. „I know. I've known for twelve years.“ – „Then you have known longer than an…
 - Tag 28–63 19:00 · `q_noor_end` (side/skippable, 7 Zeilen) — Am Sonntag nach der Übergabe sitzen Vigo und Ansel zum ersten Mal seit zwölf Jahren am selben Ende des Stammtischs und verlieren langsam dieselbe Partie. Ist d…
-- Kurzauftritte (1–2 Zeilen): `pl_r3_watch`, `or_umbra`, `or_tour_rare_tower_talks`, `lunch_4`, `lunch_4_tables`, `bf_dance`, `umb_field`, `cup_watch`, `umb_star_fig`
+- Kurzauftritte (1–2 Zeilen): `pl_r3_watch`, `or_umbra`, `or_tour_rare_tower_talks`, `lunch_4`, `lunch_4_tables`, `rj101_d4`, `bf_dance`, `umb_field`, `cup_watch`, `umb_star_fig`
 
 ### Kennenlernen (`met_noor`)
 

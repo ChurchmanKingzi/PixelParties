@@ -169,7 +169,7 @@ SD.scene("leona", 3, "fh", [
 
 SD.scene("sammy", 3, "fh", [
   N("Sammy stands in the narrow shade at the end of the row, the long coat buttoned to the throat, the numbered notebook open in one hand and a pencil in the other. He is not writing. He is counting something on the roof of bungalow six, under his breath."),
-  T("sammy", "\"Rowan Vance.\" Low, slow, from under the fringe. Then, ordinary: \"Sorry. I can't stop. Two hundred and six tiles. It was two hundred and five yesterday. I think one of us is wrong.\""),
+  T("sammy", "\"Rowan Vance.\" Low, slow, from under the bangs. Then, ordinary: \"Sorry. I can't stop. Two hundred and six tiles. It was two hundred and five yesterday. I think one of us is wrong.\""),
   { choice: [
     { text: "\"Did one of the black cards find you?\"", steps: [
       ME("\"Did one of the black cards find you?\""),

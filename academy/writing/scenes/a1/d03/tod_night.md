@@ -49,10 +49,10 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~14419 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (3, zusammen ~14428 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `tod_night` — 42-truth-or-dare.js:293 · ~8658 Wörter
-- `tod_turn` — 42-truth-or-dare.js:1247 · ~5648 Wörter
-- `tod_maisie_fix` — 42-truth-or-dare.js:2312 · ~113 Wörter
+- `tod_turn` — 42-truth-or-dare.js:1248 · ~5657 Wörter
+- `tod_maisie_fix` — 42-truth-or-dare.js:2313 · ~113 Wörter
 
 **Auslöser:**
 - aufgerufen von `tod_night_hook` in `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“)
@@ -163,7 +163,7 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 - `tod_night` Auswahl
   - „Push your own jam jar an inch toward hers, and say nothing.“ → Affection fiona +2 (Said nothing, kindly)
   - „"Thank you. That was the best one tonight."“ → Affection fiona +2 (Thanked me plainly)
-  - „"My aunt leaves the laundromat light on when I'm out. Same thing, I think."“ (nur wenn fiona_knows_laundromat) → 12 Anwesende bezeugen rowan_x_laundromat_light („His aunt leaves the laundromat light on when he is out.“), rowan_x_aunt_dee („He was raised by his Aunt Dee above her laundromat.“); Affection fiona +2 (Kept lit for, too)
+  - „"My aunt leaves the laundromat light on when I'm out. Same thing, I think."“ (nur wenn fiona_knows_laundromat) → +tod_laundromat_light; 12 Anwesende bezeugen rowan_x_laundromat_light („His aunt leaves the laundromat light on when he is out.“), rowan_x_aunt_dee („He was raised by his Aunt Dee above her laundromat.“); Affection fiona +2 (Kept lit for, too)
   - „"So you do say 'Mom'."“ (nur wenn fiona_slip) → Affection fiona -1 (Teased the voice)
 - `tod_turn` Auswahl [Option „Toward Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › wenn nicht $tod_pick…]
   - „"Somebody just asked."“ → Affection sammy +2 (Asked, and noticed)
@@ -263,6 +263,7 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 - weiß `inya_3` („She keeps a tally of every loss in the back of a notebook, with one l…“) → `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), Freetime inya
 - `tod_sammy_asked_fiona` → `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“), Freetime sammy
 - `tod_asked_blackport` → Freetime fiona
+- `tod_laundromat_light` → `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“), Logik in 52-bonfire.js
 - `tod_fiona_secret` → `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“), `date_fiona` (Tag 5, „Das Date mit Fiona“), Freetime freya, Freetime hedda, Freetime maisie, Freetime fiona, +2
 - `tod_asked_sammy` → Freetime sammy
 - `tod_pried_sammy` → Freetime sammy
@@ -281,6 +282,5 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 - `tod_pried_tobias` → Freetime tobias
 - `tod_dared_tobias` → Freetime tobias
 - `tod_asked_ashton` → Freetime ashton
-- `tod_dared_ashton` → Freetime ashton
-- … und 10 weitere
+- … und 11 weitere
 <!-- GEN:END -->

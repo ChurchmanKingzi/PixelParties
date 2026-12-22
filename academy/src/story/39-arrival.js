@@ -1169,7 +1169,7 @@ scene("arrival_stern", {
     {
       say: "victoria",
       alias: "Girl with a parasol",
-      text: "\"Forty-one.\" She turns her head, slowly. \"I was counting the palm trees on the nearest slope. There are forty-one. I wished to know. Victoria Capulet.\""
+      text: "\"Fifty-three.\" She turns her head, slowly. \"I was counting the palm trees on the nearest slope. There are fifty-three. I wished to know. Victoria Capulet.\""
     },
     LEARN("victoria_x_counts"),
     {
@@ -1425,7 +1425,7 @@ scene("arrival_mid", {
     },
     { say: "rowan", text: "\"Rowan. How am I doing?\"" },
     { say: "teobalt", text: (s) => ({ first: "\"You are first. It is alphabetical. It is not a merit.\"", front: "\"You are near the front. It is alphabetical. It is not a merit.\"",
-      middle: "\"You are in the middle. It is alphabetical. It is the most restful place on a list.\"", end: "\"You are near the end. It is alphabetical. It is nothing personal.\"",
+      middle: "\"You are in the middle. It is alphabetical. Nobody has ever complained about the middle.\"", end: "\"You are near the end. It is alphabetical. It is nothing personal.\"",
       last: "\"You are last. It is alphabetical. It is nothing personal.\"" })[ALPHA(s).where] },
     { label: "end_19" },
     { when: (s)=>!s.flags["met_leona"], show: "leona" },

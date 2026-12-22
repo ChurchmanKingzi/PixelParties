@@ -38,8 +38,8 @@ Laut, nass, komisch: eine echte Fischauktion mit Kinderspielgeld.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~766 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_auction` — 97k-rally-auction.js:153 · ~766 Wörter
+**Code-Szenen** (1, zusammen ~767 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `rl_auction` — 97k-rally-auction.js:153 · ~767 Wörter
 
 **Auslöser:**
 - Ereignis `rl_auction_call` → `rl_auction`, Tag 2

@@ -34,10 +34,10 @@ Spröde, knapp, sehr leise Verletzlichkeit; Inya trägt die Szene mit Ein-Wort-S
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~750 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (3, zusammen ~756 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `mn_p_inya` — 54-movie-night.js:241 · ~203 Wörter
 - `mn_dark_inya` — 54-movie-night.js:677 · ~411 Wörter
-- `mn_walk_inya` — 54-movie-night.js:985 · ~136 Wörter
+- `mn_walk_inya` — 54-movie-night.js:988 · ~142 Wörter
 
 **Auslöser:**
 - Platz `student_lounge` (inya) → `mn_p_inya`
@@ -84,7 +84,7 @@ Spröde, knapp, sehr leise Verletzlichkeit; Inya trägt die Szene mit Ein-Wort-S
 - Affection inya +2 (Didn't make a thing of it) — wenn AF(s, "inya") >= 5 › wenn KNOWS(s, "inya_5") (`mn_dark_inya`)
 - +mn_inya_overboard — wenn AF(s, "inya") >= 5 › wenn KNOWS(s, "inya_5") (`mn_dark_inya`)
 
-**Figuren (Anzahl Redezeilen):** inya (19)
+**Figuren (Anzahl Redezeilen):** inya (21)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `mn_inya_teased` → Logik in 93-talk-g1.js

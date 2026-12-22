@@ -405,7 +405,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Mittag**
 
-- 12:30 [Rules & Judging, erste Stunde (Ms. Kirishima)](scenes/a1/d04/rj101_d4.md) `spine` `mandatory` — Classroom 2B: Ms. Kirishima, Tafel „A JUDGE DOES NOT HAVE AN OPINION“. Fall: ein Spieler berührt das Deck des Gegners; Rowan antwortet (Wahl, richtig = Uhr anhalten, +1 Hana). Sie korrigiert am Ende ihre eigene Wortwahl. STUB.
+- 12:30 [Rules & Judging, erste Stunde (Ms. Kirishima)](scenes/a1/d04/rj101_d4.md) `spine` `mandatory` — Classroom 2B: Ms. Kirishima, Tafel „A JUDGE DOES NOT HAVE AN OPINION“. Fall: ein Spieler berührt das Deck des Gegners; Rowan antwortet (Wahl, richtig = Uhr anhalten, +1 Hana). Zweiter Fall, gespielt: Nathan zieht „aus Versehen“ zwei Karten statt einer und mischt sie vor Aufregung in die Hand; Rowan ist der Gegner (Wahl: Hand heben, eine zurücklegen lassen, schweigen). Noor nennt die Regel. Am Ende korrigiert Hana ihre eigene Wortwahl.
 **Nachmittag**
 
 - 14:00 [Ende des Unterrichts, Tag 4 (Classroom 2B)](scenes/a1/d04/end_4.md) `frame` `mandatory` — Classroom 2B leert sich; Nathan hat „round“ statt „turn“ gedacht, Baylee schreibt das Wort in sein Notizbuch. Der Nachmittag gehört Rowan.

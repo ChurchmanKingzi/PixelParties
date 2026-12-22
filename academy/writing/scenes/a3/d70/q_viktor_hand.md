@@ -31,9 +31,9 @@ Felix langsam und warm, nimmt sich Zeit; ein leiser Höhepunkt ohne Jubel. Vikto
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~442 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_viktor_hand` — 71-q-viktor.js:650 · ~369 Wörter
-- `q_viktor_alone_ask` — 71-q-viktor.js:814 · ~73 Wörter
+**Code-Szenen** (2, zusammen ~444 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_viktor_hand` — 71-q-viktor.js:650 · ~370 Wörter
+- `q_viktor_alone_ask` — 71-q-viktor.js:814 · ~74 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_viktor_hand` → `q_viktor_hand` 15:30–19:00
@@ -74,9 +74,9 @@ Felix langsam und warm, nimmt sich Zeit; ein leiser Höhepunkt ohne Jubel. Vikto
 - likeness_seen  — wenn nicht PHOTO(s) === "taken" (`q_viktor_hand`)
 - likeness_end A — wenn nicht PHOTO(s) === "taken" (`q_viktor_hand`)
 - set q_viktor_end — wenn nicht PHOTO(s) === "taken" (`q_viktor_hand`)
-- Rowan erfährt felix_x_q_verdict („He gave Viktor's first face from life a distinction: 'It's still a survey. It's also him.'“) — wenn nicht PHOTO(s) === "taken" (`q_viktor_hand`)
+- Rowan erfährt felix_x_q_verdict („He gave Viktor's first face from life an A: 'It's still a survey. It's also him.'“) — wenn nicht PHOTO(s) === "taken" (`q_viktor_hand`)
 - Affection viktor +3 (Sat for his first face) — wenn nicht PHOTO(s) === "taken" (`q_viktor_hand`)
-- Notiz viktor: „Drew his first face from life: mine. Felix gave it a distinction. He gave me the contour …“ — wenn nicht PHOTO(s) === "taken" (`q_viktor_hand`)
+- Notiz viktor: „Drew his first face from life: mine. Felix gave it an A. He gave me the contour study.“ — wenn nicht PHOTO(s) === "taken" (`q_viktor_hand`)
 - likeness_photo  — wenn PHOTO(s) === "taken" (`q_viktor_hand`)
 - likeness_seen  — wenn PHOTO(s) === "taken" (`q_viktor_hand`)
 - likeness_end B — wenn PHOTO(s) === "taken" (`q_viktor_hand`)

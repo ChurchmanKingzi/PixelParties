@@ -44,6 +44,7 @@ const say = (id) => (text, o) => Object.assign({ say: id, text }, o || {});
 const N = (text, o) => Object.assign({ text }, o || {});
 const B = say("bray"), D = say("dorrit");
 const V = (s, k) => (s.vars || {})[k] || 0;
+const WETNOW = (s) => { try { return !!(STORY.weather && STORY.weather.wet && STORY.weather.wet(s)); } catch (e) { return false; } };
 const PIPPA_SHOT = (s) => ["pippa_photographed", "tod_pippa_photo", "date_pippa_photo", "mn_pippa_shot_by_rowan"].some(k => !!(s.flags || {})[k]);   // Rowan hat Pippa schon fotografiert
 const R = STORY.reward;
 
@@ -471,10 +472,11 @@ scene("tut_session", { steps: [
     O("\"You're brilliant with them, Willas. Honestly. Thank you. Really, thank you.\"", [{ say: "willas", text: "\"Alright, ALRIGHT. Pack it in.\" He is suddenly very busy with the chalk crate." }, LEARN("willas_dislike_6")])] },
   { flag: "tut_willas3" }, { jump: "pay" },
   { label: "willas6" },
-  N("It is raining when the club ends, the hard sideways rain the island does in the afternoons. Nell looks at the door, then at the rain, then pulls her jacket over her head."),
+  { when: WETNOW, text: "It is raining when the club ends, the hard sideways rain the island does in the afternoons. Nell looks at the door, then at the rain, then pulls her jacket over her head." },
+  { when: (s) => !WETNOW(s), text: "It is late when the club ends, and there is a cold wind coming up off the bay. Nell looks at the door, then at the long dark hill, then does up the one button her jacket has left." },
   { say: "willas", text: "\"Oi. Fairweather. Where d'you live? Right. Come on.\" He takes off his jacket, hands it to her without looking, and walks her the whole way down the hill in his shirtsleeves." },
-  N("He comes back twenty minutes later, soaked to the skin, and tells nobody, and you don't either."),
-  AFF("willas", 2, "Saw him walk Nell home in the rain"), LEARN("willas_8", "willas_3"), { flag: "tut_willas6" }, { jump: "pay" },
+  N((s) => "He comes back twenty minutes later, " + (WETNOW(s) ? "soaked to the skin" : "blue around the mouth, still in his shirtsleeves") + ", and tells nobody, and you don't either."),
+  AFF("willas", 2, "Saw him walk Nell home"), LEARN("willas_8", "willas_3"), { flag: "tut_willas6" }, { jump: "pay" },
   // Lohn: jede Sitzung SC und eine Schulkarte; nach 4 und 8 Sitzungen mehr; nach 12 das Halbjahresturnier
   { label: "pay" },
   D((s) => V(s, "tut_n") === 1 ? "\"The club has a helper's fund. It is a biscuit tin. Here.\" Coins, and a card from the club's prize box, and two spares from the swap pile. \"Same time next week. You'll come.\" It is not a question." : ["\"Same time next week. Two from the swap pile; the children insist.\"", "\"Six out of ten for the drawing. Ten for turning up. Two from the swap pile.\"", "\"Good afternoon. They talk about you at lunch. Mostly kindly. Take two from the swap pile.\""][V(s, "tut_n") % 3]),
@@ -594,14 +596,14 @@ TALK("bray", {
     TOPIC("bray_secret", "\"Is there a card up there you've been looking for?\"", [
       N("He doesn't answer at once. He takes off his glasses, folds them, puts them in his cassock pocket, and takes them out again."),
       B("\"My father. Fintan Bray. He sailed from this harbor in 1999 and never came back. His name's on the memorial, third from the bottom.\""),
-      B("\"He left a card in the plate the morning he went. It's up there somewhere, and I've been vicar here for eleven years, and I've never been able to make myself look.\" A small, crooked smile. \"Will you hold the torch?\""),
+      B("\"He left a card in the plate the morning he went. It's up there somewhere, and I've been vicar here for eleven years, and I've never been able to make myself look.\" A small, crooked smile. \"Will you hold the flashlight?\""),
       { choice: [
         O("\"Yes. Now, if you like.\"", [
-          N("The sacristy attic is a long slope of dust and roof beams, full of tea chests. You hold the torch. He reads the dates on the backs of the cards out loud, one by one, in a voice that gets quieter as the years get closer."),
+          N("The sacristy attic is a long slope of dust and roof beams, full of tea chests. You hold the flashlight. He reads the dates on the backs of the cards out loud, one by one, in a voice that gets quieter as the years get closer."),
           N("It is in the last tea chest, in an envelope that says only BRAY, 1999. He opens it on his knee. The card inside is a Homecoming."),
           B("\"Ah, Dad.\" Very softly. Then, because he cannot help himself: \"You might have picked something with a better track record.\""),
           N("He sits there for a long time. Then he hums, the last bar of something, and puts the envelope inside his cassock, over his heart."),
-          B("\"There was another one in the envelope. His mate's, I'd guess; they went out together. It ought to go to whoever held the torch.\""),
+          B("\"There was another one in the envelope. His mate's, I'd guess; they went out together. It ought to go to whoever held the flashlight.\""),
           { card: "Triumphant Return", rarity: "prismatic", from: "bray" },
           LEARN("bray_secret", "bray_x_homecoming"), AFF("bray", 4, "Found his father's card with him"), { flag: "t8_bray_secret" },
           NOTE("bray", "His father Fintan sailed in 1999 and never came back. You found the card he left in the collection plate together: a Homecoming."),

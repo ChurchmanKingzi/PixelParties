@@ -63,7 +63,7 @@ const TH = (t) => ({ think: t });
 const TO = (m) => ({ run: (s) => { if (s.minutes < m) s.minutes = m; } });
 const AL = { vicar: "Woman in a navy suit", chuck: "Old man with a sailor's tan", josie: "Woman with red hair", tariq: "Young man with cotton gloves",
   shirin: "Girl at the tutor desk", teobalt: "Boy with a clipboard", ed: "Boy in a battered hat", viktor: "Man with a compass", leona: "Girl with a satchel",
-  ashdown: "Woman in a field vest", baylee: "Very tall boy in a straw hat", nathan: "Spiky-haired boy", tomi: "Boy in a yellow bandana", junho: "Boy with a neat fringe",
+  ashdown: "Woman in a field vest", baylee: "Very tall boy in a straw hat", nathan: "Spiky-haired boy", tomi: "Boy in a yellow bandana", junho: "Boy with neat bangs",
   freddie: "Girl with goggles on her head", trixie: "Girl with cupped hands", livvie: "Girl with a clipboard", dmitri: "Boy under a blanket", hedda: "Girl with a scrubbing brush",
   noor: "Girl with a rulebook", fiona: "Girl in black lace", inya: "Girl with the bunny clip", teo: "Boy with a clipboard" };
 const ALIAS = (id) => (typeof DATA !== "undefined" && DATA.alias && DATA.alias[id]) || AL[id] || "Somebody";
@@ -276,7 +276,7 @@ scene("umb_fence", {
     WH(UMB_WORKMEN, N("There are men on it: a radio on the top lift playing something with a lot of accordion, one man on the roof laying slates one at a time, two more passing a window frame up hand to hand. Nobody looks down at the path. Behind the house a white van stands on a rutted service track that goes away north.")),
     WH(NOT(UMB_WORKMEN), N("Nobody is on it now. The radio stands silent on the top lift, the tools are under a tarp, and a cement mixer sleeps with its mouth to the ground. Behind the house a rutted service track goes away north, where the crew's van comes and goes.")),
     N("On the side the scaffolding hasn't reached, every window is still boarded: nailed from the outside, in neat rows, by somebody who took his time."),
-    N("The walls are plumb. There isn't a crack in the stucco that you can find, and you look. The roofline runs dead straight from chimney to gable."),
+    N("The walls are plumb. There isn't a crack in the mortar that you can find, and you look. The roofline runs dead straight from chimney to gable."),
     N("Upstairs, between two boards, there is a gap the width of a hand, and through it, a curtain. It's still tied back, as if somebody meant to come up later and draw it."),
     N("The old chain-link fence still leans all the way round, hung with rusted DANGER · UNSAFE STRUCTURE signs, and wherever it sags somebody has clipped a new steel site panel to it."),
     N("On the corner, a builder's board: RIDGE PROPERTY · RESTORATION WORKS · NO UNAUTHORIZED ENTRY. On the old gate, older than the board, a notice in a plastic sleeve: STRUCTURAL DAMAGE · NO ENTRY · BY ORDER. No date. No signature."),
@@ -454,7 +454,7 @@ scene("umb_conservation", {
   background: "library",
   steps: [
     { flag: "umb_catalog_seen" },
-    N("The card catalog is a wall of little oak drawers with brass handles, each with a label in a hand that changes every few decades. HAB to HAM. You pull it."),
+    N("The card catalog is a wall of little oak drawers with brass handles, each with a label in a hand that changes every couple of years. HAB to HAM. You pull it."),
     N("Between HALDANE and HALLORAN, one card, typed, the corners soft with handling:"),
     N("HALE, A. — Surface mosaics of the interior (survey report, 40 pp.) — IN CONSERVATION (Card Archive)."),
     WH(SHIRIN_HERE, SAY("shirin", "From the tutor desk, without looking up from somebody else's probability homework: \"In conservation means ask Tariq. Tariq means ask Professor Ashdown. Ask me what that means and I'll tell you it's above my desk.\"")),
@@ -708,7 +708,7 @@ scene("umb_pawn", {
           { text: "Leave it there.", steps: [N("He's already back at the ring. As far as he's concerned you've gone.")] }
         ] } ] },
       { text: "Look through the card trays.", steps: [
-        N("Bent cards, played cards, cards with somebody's initials on the back in biro. Nothing astonishing today. Most days, you suspect, nothing is.") ] },
+        N("Bent cards, played cards, cards with somebody's initials on the back in ballpoint. Nothing astonishing today. Most days, you suspect, nothing is.") ] },
       { text: "Leave.", steps: [] }
     ] },
     N("The bell over the door rings behind you. The cloth over the cabinet doesn't move."),

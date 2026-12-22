@@ -45,7 +45,7 @@ Laut, schnell, sonnig und völlig unverstellt; Sunny trägt die Szene mit Tempo 
 - `deck_sunny` — 36-stern-b.js:360 · ~284 Wörter
 - `post_sunny` — 36-stern-b.js:408 · ~357 Wörter
 - `chat_sunny` — 36-stern-b.js:184 · ~1141 Wörter
-- `isle_sunny` — 36-stern-b.js:1592 · ~587 Wörter
+- `isle_sunny` — 36-stern-b.js:1581 · ~587 Wörter
 - `chal_sunny` — 46-isle-challenge.js:375 · ~98 Wörter
 
 **Auslöser:**
@@ -203,6 +203,7 @@ Laut, schnell, sonnig und völlig unverstellt; Sunny trägt die Szene mit Tempo 
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `sunny_x_card_tricks` („She can flip half a deck into the air and catch every card behind her…“) → `meet_magnus` (Tag 1, „Magnus, Nummer sechs“)
+- weiß `sunny_3` („She tells people she likes them the moment she decides it — and tells…“) → Freetime noor
 - `sunny_said_likes` → `sunny_stand` (Tag 20, „Where do I stand“)
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `flag_sunny_game` → Freetime sunny

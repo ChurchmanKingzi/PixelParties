@@ -347,9 +347,9 @@ scene("freya_visit1", {
 scene("freya_visit2", {
   steps: [
     { show: "trixie" },
-    { text: "Bungalow 2's porch is dark tonight. Only Trixie is on it, cross-legged under the eaves with a torch, explaining something to the bee hotel." },
+    { text: "Bungalow 2's porch is dark tonight. Only Trixie is on it, cross-legged under the eaves with a flashlight, explaining something to the bee hotel." },
     LEARN("trixie_1"),
-    { say: "trixie", alias: FALIAS.trixie, text: "\"Oh! It's you! Good.\" The torch swings round. \"She's round the back, on the steps. She said if it's you, send you round. If it's anyone else, she's dead.\"" },
+    { say: "trixie", alias: FALIAS.trixie, text: "\"Oh! It's you! Good.\" The flashlight swings round. \"She's round the back, on the steps. She said if it's you, send you round. If it's anyone else, she's dead.\"" },
     { say: "trixie", alias: FALIAS.trixie, text: "\"Are you nervous, or just walking? Your face does the same thing for both.\" A gap-toothed beam. \"Never mind. The bees say good luck.\"" },
     NOTE("trixie", "Asks blunt, kind questions, like whether you are nervous or just walking."),
     LEARN("trixie_8"),
@@ -1257,6 +1257,7 @@ scene("freya_end", {
     { label: "nights" },
     { text: "Freya considers this for exactly as long as it takes to finish her glass, which, for her, is not long." },
     { say: "freya", text: "\"Then the standing offer sits down.\" The faintest gleam. \"It was a good offer. A short bunk, an excellent blanket, and nobody to tell, because nobody knew.\"" },
+    { when: (s)=>HEARD(s, "trixie", "rowan_x_slept_with_freya") && !HEARD(s, "hedda", "rowan_x_slept_with_freya"), say: "freya", text: "\"Nearly nobody. Trixie knew. She has told a beetle, and the beetle has been very discreet.\"" },
     { when: (s)=>HEARD(s, "hedda", "rowan_x_slept_with_freya"), say: "freya", text: "\"Nearly nobody. Hedda will have to stop counting you with the gulls. She will miss it; it was her favorite number.\"" },
     { say: "freya", text: "\"The coffee stays. If you pass at six, there is a cup in the flask for a friend. It is only the bunk that has retired.\"" },
     NOTE("freya", "When he ended their nights, she retired the standing offer with a straight face and kept the morning coffee for him, as a friend."),

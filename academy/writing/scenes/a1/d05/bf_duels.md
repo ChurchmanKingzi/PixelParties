@@ -35,7 +35,7 @@ Spielerischer Wettkampf mit Volksfest-Lärm; Gideons Auftritt bringt Kälte in d
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1369 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_duels` — 52-bonfire.js:271 · ~1369 Wörter
+- `bf_duels` — 52-bonfire.js:273 · ~1369 Wörter
 
 **Auslöser:**
 - Ereignis `bf_duels` → `bf_duels`, Tag 5 20:15–21:00

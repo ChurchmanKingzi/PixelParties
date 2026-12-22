@@ -33,9 +33,9 @@ Vorabend-Wuseln, freundlich und geschäftig; Freya noch souverän-nüchtern, Hed
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~668 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_pit_freya` — 55-first-friday.js:166 · ~370 Wörter
-- `ff_pit_hedda` — 55-first-friday.js:194 · ~143 Wörter
-- `ff_pit_trixie` — 55-first-friday.js:222 · ~155 Wörter
+- `ff_pit_freya` — 55-first-friday.js:167 · ~370 Wörter
+- `ff_pit_hedda` — 55-first-friday.js:195 · ~143 Wörter
+- `ff_pit_trixie` — 55-first-friday.js:223 · ~155 Wörter
 
 **Auslöser:**
 - Platz `bonfire_pit` (freya) → `ff_pit_freya`

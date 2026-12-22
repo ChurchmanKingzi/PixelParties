@@ -51,12 +51,12 @@ Zügige Abfolge vieler kleiner Ankünfte: Staunen, nervöse Komik, Verwaltung mi
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (9, zusammen ~5348 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (9, zusammen ~5355 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_docks` — 13-13-ferry-docks.js:3 · ~1275 Wörter
 - `dock_consequences` — 13-13-ferry-docks.js:265 · ~442 Wörter
 - `dock_cases_lost` — 13-13-ferry-docks.js:332 · ~508 Wörter
 - `dock_to_quad` — 13-13-ferry-docks.js:434 · ~152 Wörter
-- `quad_address` — 13-13-ferry-docks.js:451 · ~1170 Wörter
+- `quad_address` — 13-13-ferry-docks.js:451 · ~1177 Wörter
 - `quad_jacket` — 13-13-ferry-docks.js:644 · ~249 Wörter
 - `commons_march` — 13-13-ferry-docks.js:706 · ~337 Wörter
 - `commons_arrival` — 13-13-ferry-docks.js:795 · ~350 Wörter

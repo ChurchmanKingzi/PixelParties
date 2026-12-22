@@ -55,8 +55,8 @@ Ein triumphaler, warmer Abend auf dem Marktplatz, der vom Kupfer- ins Blaulicht 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1672 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_finale` — 97t-rally-teams.js:686 · ~1672 Wörter
+**Code-Szenen** (1, zusammen ~1691 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `rl_finale` — 97t-rally-teams.js:692 · ~1691 Wörter
 
 **Auslöser:**
 - Ereignis `rl_finale_call` → `rl_finale`, Tag 2
@@ -93,7 +93,7 @@ Ein triumphaler, warmer Abend auf dem Marktplatz, der vom Kupfer- ins Blaulicht 
 - Affection victoria +2 (Won the Town Rally's Gauntlet board beside you)
 - Affection ashton +2 (Herrings together)
 
-**Figuren (Anzahl Redezeilen):** augustin (11), petra (11), ashton (7), victoria (7), gideon (5), tomi (4), georgie (2), sunny (2)
+**Figuren (Anzahl Redezeilen):** augustin (11), petra (11), ashton (8), victoria (7), gideon (5), tomi (4), georgie (2), sunny (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

@@ -34,8 +34,8 @@ Ruhige Beobachtung, Detail für Detail wie an einer Küste; leiser Humor in den 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~303 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `row_boardwalk` — 14-14-day1-commons.js:3 · ~303 Wörter
+**Code-Szenen** (1, zusammen ~302 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `row_boardwalk` — 14-14-day1-commons.js:3 · ~302 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` → `row_boardwalk`

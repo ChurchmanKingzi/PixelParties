@@ -708,7 +708,7 @@ scene("q_victoria_bex_cut", {
     MET("bex", "Bex Calloway"),
     ME("\"The clip of Victoria they played in the common room. Was that yours?\""),
     BX(`"Was it MINE." She takes the headset off, which you have never seen her do. "Storm. That's my cut. The pull from the open day last spring, with my jump at second nineteen and my fade at the end. I took it down after nine hours. Nine. I put it in DEAD AIR."`),
-    BX(`"Somebody downloaded it in those nine hours and sat on it for a year like a dragon on a very small, very cruel egg."`),
+    BX(`"Somebody downloaded it in those nine hours and sat on it all summer like a dragon on a very small, very cruel egg."`),
     BX(`"New account. No name. Somebody who was on this island last spring, Storm. Not a first-year. That's all I've got, and it's making me want to throw a chair."`),
     FL("c_cut"), LEARN("bex_x_q_cut"),
     { talk: true, time: 3 }

@@ -49,8 +49,8 @@ Langsam aufgebaute Spannung, die in Menschlichkeit statt Schrecken auflöst; Sil
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~2048 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_door` — 59-arc1-door.js:341 · ~2048 Wörter
+**Code-Szenen** (1, zusammen ~2044 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_door` — 59-arc1-door.js:341 · ~2044 Wörter
 
 **Auslöser:**
 - Platz `old_observatory` (viktor) → `umb_door`

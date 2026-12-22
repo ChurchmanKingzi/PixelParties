@@ -28,8 +28,8 @@ Jovial, mit kleinem Hintergedanken.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~35 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_mayor` — 97t-rally-teams.js:460 · ~35 Wörter
+**Code-Szenen** (1, zusammen ~116 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `rl_mayor` — 97t-rally-teams.js:462 · ~116 Wörter
 
 **Auslöser:**
 - Platz `w_market` (augustin) → `rl_mayor`
@@ -41,9 +41,9 @@ Jovial, mit kleinem Hintergedanken.
 - keine
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- keine
+- +rl_mayor_met
 
-**Figuren (Anzahl Redezeilen):** augustin (1)
+**Figuren (Anzahl Redezeilen):** augustin (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

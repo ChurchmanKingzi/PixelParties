@@ -244,7 +244,7 @@ TALK("dot", {
   ],
   chat: [
     "\"Lost, stolen, or borrowed by someone who forgot to ask. Three forms.\"",
-    "\"Gladys and I have seen everything on this island twice.\"",
+    "\"Two parking tickets this year. One cart, one pony. The pony contested it.\"",
     "\"Missing form? Then it didn't happen. Then it did, and I need a form for that.\"",
     { t: "\"Order. Not glamorous. Works.\"", learn: LEARN("dot_like_1") },
     "\"Mind the cobbles, they're loose by the chemist's.\""],
@@ -330,7 +330,7 @@ TALK("nell", {
       Nl("\"Don't tell Gran. Don't tell Dot. Don't tell nobody. You're the first person I told who didn't laugh.\""),
       LEARN("nell_x_ferry_tin"),
       { choice: [
-        BUY("Put five Smug Coins in the tin.", 5, [Nl("\"...Why'd you do that?\" She stares at the coins like they might be a trick. \"Okay. Okay. I'm not crying. It's the wind.\""), AFF("nell", 3, "Put coins in her ferry tin")]),
+        BUY("Put five Smug Coins in the tin.", 5, [Nl("\"...Why'd you do that?\" She stares at the coins like they might be a trick. \"Okay. Okay. I'm counting it as found.\""), AFF("nell", 3, "Put coins in her ferry tin")]),
         O("\"I won't tell anyone.\"", [Nl("\"Better not. I know where all your stuff is.\""), AFF("nell", 1, "Kept her secret")])] },
       { flag: "t8_nell_secret" }, NOTE("nell", "Is saving for the ferry to the mainland to look for her mother. Nobody else knows.")], { when: (s) => AFFD(s, "nell") >= 5 && !s.flags.t8_nell_snitched, noEcho: true }),
   ],

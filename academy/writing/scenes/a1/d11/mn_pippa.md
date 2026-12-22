@@ -38,7 +38,7 @@ Schüchtern, warm, leise komisch (Pippa verheddert sich in ihren Sätzen); der V
 **Code-Szenen** (3, zusammen ~785 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `mn_p_pippa` — 54-movie-night.js:269 · ~211 Wörter
 - `mn_dark_pippa` — 54-movie-night.js:747 · ~453 Wörter
-- `mn_walk_pippa` — 54-movie-night.js:1000 · ~121 Wörter
+- `mn_walk_pippa` — 54-movie-night.js:1003 · ~121 Wörter
 
 **Auslöser:**
 - Platz `student_lounge` (pippa) → `mn_p_pippa`

@@ -44,10 +44,10 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~3988 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (5, zusammen ~4000 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_jessica` — 35-stern-a.js:13 · ~1542 Wörter
 - `deck_jessica` — 35-stern-a.js:410 · ~340 Wörter
-- `chat_jessica` — 35-stern-a.js:213 · ~1371 Wörter
+- `chat_jessica` — 35-stern-a.js:213 · ~1383 Wörter
 - `isle_jessica` — 35-stern-a.js:1653 · ~635 Wörter
 - `chal_jessica` — 46-isle-challenge.js:696 · ~100 Wörter
 
@@ -150,7 +150,7 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
   - „"I won't say a word. To either of you."“ (nur wenn !ABOARD(s))
 - `chat_jessica` Auswahl [wenn nicht chat_jessica_1 && (chat_jessica_2 || !(FMET("jessica")(s) || isle_jessica_done…]
   - „"That swallow on your chain. Was it chosen for today?"“ (nur wenn !chat_jessica_1) → Rowan erfährt jessica_like_3 („Compliments on a specific choice (a piece, a phrase, a play)“); Affection jessica +2 (Noticed it was chosen); Rowan erfährt jessica_x_swallow_charm („Her swallow charm was her grandmother's: swallows come back.“); Rowan erfährt …
-  - „Ask about the caskets.“ (nur wenn !chat_jessica_2 && (FMET("jessica")(s) || isle_jessica_done)) → Rowan erfährt jessica_x_guards_caskets („She will not let her three caskets out of her hand, let alone into the luggage cage.“); Rowan erfährt jessica_x_practices_jokes („She is practicing making small jokes.“); +chat_jessica_2; Notiz jessica: „Will not put t…
+  - „Ask about the caskets.“ (nur wenn !chat_jessica_2 && (FMET("jessica")(s) || isle_jessica_done)) → Rowan erfährt jessica_x_guards_caskets („She will not let her three caskets out of her hand, let alone into the luggage cage.“); Rowan erfährt jessica_x_practices_jokes („She makes very small jokes and then checks whether they have landed.“); +chat_jessica_2;…
   - „"Why a card academy? You don't look like someone who was short of places to go."“ (nur wenn !chat_jessica_3) → Rowan erfährt jessica_x_off_the_list („She came to the Academy to do something that was not on her family's list.“), jessica_x_commentary_track („She is on the Auxiliary track, studying commentary.“); +chat_jessica_3; Notiz jessica: „Came here to do something…
   - „"You said you planned this crossing down to the chair. Do you plan everything like that?"“ (nur wenn !chat_jessica_x && jessica_said_planned) → Rowan erfährt jessica_2 („She plans outings — picnics, harbor walks, dinners — with the care other students give to…“); Affection jessica +2 (Asked what she loves); +chat_jessica_x; Notiz jessica: „Plans outings with the care other people give deck lists, but…
   - „"Ashton tells it the other way round. He says he ended it."“ (nur wenn !chat_jessica_4 && ashton_says_ended && jessica_ex_known) → jessica erfährt von Rowan ashton_x_says_he_ended („He claims that he was the one who ended it with Jessica.“); Affection jessica +1 (Did not take sides); +chat_jessica_4; Notiz jessica: „Lets Ashton keep his version of how it ended. She kept the draft of the …

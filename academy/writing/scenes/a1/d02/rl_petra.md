@@ -29,8 +29,8 @@ Trocken-pedantisch.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~59 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_petra` — 97t-rally-teams.js:455 · ~59 Wörter
+**Code-Szenen** (1, zusammen ~124 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `rl_petra` — 97t-rally-teams.js:455 · ~124 Wörter
 
 **Auslöser:**
 - Platz `w_market` (petra) → `rl_petra`
@@ -44,7 +44,7 @@ Trocken-pedantisch.
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - keine
 
-**Figuren (Anzahl Redezeilen):** petra (3)
+**Figuren (Anzahl Redezeilen):** petra (5)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

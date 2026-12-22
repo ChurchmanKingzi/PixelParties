@@ -166,7 +166,7 @@ scene("rl_auction", { steps: [
   { show: ["inya", "magnus", "livvie"], for: 1 },
   N((s) => "The hall is full: the Gulls by the ice chest, " + who(s, "inya") + " perfectly still; the Marlins at the front, " + who(s, "magnus") + " on his tablet; the Eels by the door, " + who(s, "livvie") + " with her clipboard up."),
   { show: "jessica", for: 1 },
-  N((s) => "The Crabs, the Oysters, a dozen others. " + Who(s, "jessica") + " stands by a pillar with her parasol furled, as if the auction were a concert."),
+  N((s) => "The Crabs, the Oysters, half a dozen others. " + Who(s, "jessica") + " stands by a pillar with her parasol furled, as if the auction were a concert."),
   A("\"I've been to Sotheby's, Vance. This is louder. I love it.\" He leans in. \"Ask me about anybody. I've been watching people since I was four.\""),
   V("", { text: (s) => "\"I shall count the tokens.\" She counts them twice. \"We have " + WORD(RL.tokens(s)) + ". You may ask me what I notice. I notice a great deal.\"" }),
   { when: (s) => RL.tokens(s) === 0, say: "ashton", text: "\"No tokens. Then we watch, darling, and look rich. It's what my family does best.\"" },

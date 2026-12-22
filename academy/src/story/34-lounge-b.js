@@ -1163,7 +1163,7 @@ scene("chat_livvie", {
         LEARN("livvie_x_budget_week"),
         { when: (s)=>(s.day===1 && s.minutes<645), say: "livvie", text: "\"I'm in the Commons myself. Bungalow three, with an Inya Bell and a Rana Marika, whoever they turn out to be.\"" },
         { when: (s)=>(s.day===1 && s.minutes<645), ...LEARN("livvie_x_dorm") },
-        { when: (s)=>!(s.day===1 && s.minutes<645), say: "livvie", text: "\"That's from before I knew the Commons meals were in the price, mind. Take twenty off. I'm still cross about the twenty, in a good way.\"" },
+        { when: (s)=>!(s.day===1 && s.minutes<645), say: "livvie", text: "\"That's from before I knew the Commons meals were in the price. Take twenty off. I'm still cross about the twenty, in a good way.\"" },
         { when: (s)=>!!s.flags["met_inya"] && (s.day===1 && s.minutes<645), say: "rowan", text: "\"Inya Bell's the one from the card table. Bunny clip.\"" },
         { when: (s)=>!!s.flags["met_inya"] && (s.day===1 && s.minutes<645), say: "livvie", text: "\"…The one who's been at the lad in gloves all morning.\" A pause, while a sum is done. \"Right. Earplugs. I'll price earplugs.\"" },
         { when: (s)=>!!s.flags["met_inya"] && (s.day===1 && s.minutes<645), ...TELL("livvie", "inya_x_ferry_gideon") },
@@ -1396,8 +1396,8 @@ scene("ferry_junho", {
     { choice: [
       { text: "\"Go on.\"", steps: [
         { say: "rowan", text: "\"Go on.\"" },
-        { when: (s)=>!!s.flags["rowan_singled_out"], say: "junho", text: "\"When he pointed at you, you looked at the stairs. You have looked at them eight times since. Anyone can find the exit by looking at you. I would use it, or I would turn round.\"" },
-        { when: (s)=>!s.flags["rowan_singled_out"], say: "junho", text: "\"You came down those stairs, and you have looked back at them eight times since. Anyone can find the exit by looking at you. I would use it, or I would turn round.\"" },
+        { when: (s)=>!!s.flags["rowan_singled_out"], say: "junho", text: "\"When he pointed at you, you looked at the stairs. You are still looking at them. Anyone can find the exit by looking at you. I would use it, or I would turn round.\"" },
+        { when: (s)=>!s.flags["rowan_singled_out"], say: "junho", text: "\"You came down those stairs, and part of you is still standing on them. Anyone can find the exit by looking at you. I would use it, or I would turn round.\"" },
         { text: "You take your eyes off the stairs. You had not known they were there again." },
         { say: "junho", text: "\"That landed harder than I intended. I can't tell which part did it. Would you tell me?\"" },
         { choice: [
@@ -1640,7 +1640,7 @@ scene("ferry_eloise", {
       { text: "\"How long do you need? I'm not good at being looked at.\"", steps: [
         { say: "rowan", text: "\"How long do you need? I'm not good at being looked at.\"" },
         { say: "eloise", alias: "Girl in a red beret", text: "\"Oh, nobody's looking at *you*, honey. I'm looking at what the light's doing. You're only where it's happening.\"" },
-        { text: "It is, somehow, the most restful thing anybody has said to you since the harbor. You stay where the light is happening until the brush lifts." },
+        { text: "It is, somehow, the kindest thing anybody has said to you since the harbor. You stay where the light is happening until the brush lifts." },
         AFF("eloise", 1, "Stayed anyway")
       ] }
     ] },
@@ -2197,10 +2197,10 @@ scene("isle_junho", {
       { text: "\"I'll be easy to find. Start at the bottom.\"", steps: [
         { say: "rowan", text: "\"I'll be easy to find. Start at the bottom.\"" },
         { say: "junho", text: "\"That is efficient. I think it was also a joke with something under it. I can't tell what. You needn't say.\"" },
-        { say: "junho", text: "\"For reference: the bottom is the only position on a list from which every change is an improvement. I find that restful to think about. I have never been allowed to try it.\"" },
+        { say: "junho", text: "\"For reference: the bottom is the only position on a list from which every change is an improvement. I think about that more than I should. I have never been allowed to try it.\"" },
         LEARN("junho_x_never_bottom"),
         AFF("junho", 2, "Let him see under the joke"),
-        NOTE("junho", "Has never been at the bottom of a list, and thinks it sounds restful.")
+        NOTE("junho", "Has never been at the bottom of a list, and thinks about it more than he should.")
       ] },
       { text: "\"Want a hand? I'll label the rest for you.\"", steps: [
         { say: "rowan", text: "\"Want a hand? I'll label the rest for you.\"" },

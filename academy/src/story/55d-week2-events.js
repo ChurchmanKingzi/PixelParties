@@ -160,7 +160,7 @@ scene("rep_leaflets", {
   background: "@view",
   steps: [
     { show: ["teobalt"] },
-    N("At the foot of the clock tower someone has set up a folding table, squared it to the paving, and weighted a stack of leaflets with a teal stapler. The leaflets say FULLINGTON · 1. THE COMMONS BOILER · 2. THE SECOND LAUNDRY MACHINE · 3. THE GYM CLOCK · 4. ASK ME."),
+    N("At the foot of the clock tower someone has set up a folding table, squared it to the paving, and weighted a stack of leaflets with a teal stapler. The leaflets say FULLINGTON · 1. THE COMMONS BOLIER · 2. THE SECOND LAUNDRY MACHINE · 3. THE GYM CLOCK · 4. ASK ME."),
     N("Beside them lies a sign-up sheet ruled into colored columns, and behind the table stands Teobalt, holding out a leaflet to a passing second-year with the arm of a man who has practiced holding out leaflets."),
     SAY("teobalt", (s) => (s.flags || {}).met_teobalt
       ? "\"Rowan. Good. Two things. One: a leaflet. Two: the sheet. You may take either, both, or neither, in that order of preference.\""

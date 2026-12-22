@@ -297,7 +297,7 @@ G("bex", {
       "\"Aw. You know what that is? That's a scoop with no ratings. Love it anyway.\"" ],
     mid: [ "\"Is this a bribe? Because it's working. ...No, I know it isn't. That's what's weird. Thanks, Storm.\"",
       "\"Now that's got some sparkle. You're getting a nicer nickname on air. Not much nicer. A bit nicer.\"" ],
-    high: [ "\"Okay, off the record?\" She actually switches the mic pack off. \"That's really kind. Nobody gives me stuff that isn't a tip. Thank you.\"" ],
+    high: [ "\"Okay, off the record?\" She actually switches the mic pack off. \"This isn't going in the segment. This one's just mine. Thank you.\"" ],
     top: [ "\"I'm not putting this on the stream.\" She means it, which is new. \"Some things are just mine.\" She holds it a while without saying anything clever." ]
   },
   key: {
@@ -377,7 +377,7 @@ G("lucas", {
   tiers: {
     low: [ "\"Oh — for me?\" He crouches a little, so you're level. \"Thank you. No rush, I mean — I'm glad. Thank you.\"",
       "\"That's kind.\" He looks at it a long time, like someone who has been asked what he would like and actually waited for. \"Thank you.\"" ],
-    mid: [ "\"That's a lovely copy.\" A plaster on his thumb catches the light. \"I've never changed a card in this deck. I think — I think I'd change one for this.\"",
+    mid: [ "\"That's a lovely copy.\" A bandage on his thumb catches the light. \"I've never changed a card in this deck. I think — I think I'd change one for this.\"",
       "\"You chose it for me.\" He says it slowly, like a ruling. \"Thank you. People don't, usually.\"" ],
     high: [ "\"I can't —\" He stops himself, very gently. \"No. I'll say what I mean. I'd like to keep it. Thank you.\"" ],
     top: [ "\"That's —\" Very tall, very quiet, and entirely lost for a moment. \"I'd like to keep this. I'm saying it out loud. I'd like it. Thank you.\"" ]
@@ -489,7 +489,7 @@ G("shirin", {
     mid: [ "\"That's gorgeous. You didn't have to — no, stop, I'm accepting it. Accepting things is a skill. I'm practicing.\"",
       "\"A card I play! You've been watching my games. That makes you a better student than half my study group.\"" ],
     high: [ "\"Wait, wait.\" She actually stops talking. \"This is a lot. Thank you. I'm going to be weird about it for a day, and then fine.\"" ],
-    top: [ "\"I don't —\" Fast, warm, and suddenly out of words. \"Nobody gives the tutor anything. That's the job. Thank you. Really.\"" ]
+    top: [ "\"I don't —\" Fast, warm, and suddenly out of words. She goes through the whole ring of index cards, and there isn't one for this. \"I'll write a new one,\" she says. \"Tonight. Thank you, azizam.\"" ]
   },
   key: {
     "I Found You!": "\"I Found You! It reads your hand like an exam paper. Good question, wrong answer, I hit you.\"",
@@ -751,7 +751,7 @@ G("josie", {
 
 G("dex", {
   tiers: {
-    low: [ "\"Near mint.\" He checks the corners without meaning to. \"I'd give you two for it, and you're giving it me for nothing. Kids.\" He keeps it.",
+    low: [ "\"Near mint.\" He checks the corners without meaning to. \"I'd give you two for it, and you're giving it to me for nothing. Kids.\" He keeps it.",
       "\"Thanks, son. Goes in the sixty, not the binder. That's where cards earn their keep.\"" ],
     mid: [ "\"Nice copy. Clean edges.\" A grunt that might be a thank-you. \"You'd get store credit for this, you know. ...Appreciated.\"",
       "\"Don't tell me what it cost you. Thanks. Bacon roll's on me Saturday.\"" ],

@@ -239,7 +239,7 @@ TALK("elowen", {
     TOPIC("elowen_lastpage", "\"The guestbook's nearly full.\"", [
       N("Mrs. Trask turns to the back of the guestbook. The last page is filled, every line, in eight different hands, and you had breakfast with every one of them."),
       E("\"That's the last page.\" She looks at it for a long time. \"I always said, when the book was full, I'd sell up. The stairs are getting longer. The rooms aren't.\""),
-      E("\"There's a man from the mainland who wants the house for holiday flats. He'd throw the book in a skip. He told me so, smiling, as if it were a kindness.\""),
+      E("\"There's a man from the mainland who wants the house for vacation apartments. He'd throw the book in a dumpster. He told me so, smiling, as if it were a kindness.\""),
       { choice: [
         O("\"Then start a second book.\"", [E("\"A second book.\" She says it as if testing a stair. \"Thirty more years. I'd be ninety-one.\" A pause. \"My mother was ninety-four. Stubborn woman.\""), UP("elowen", "Told her to start a second book")]),
         O("\"Give the book to someone who'd keep it.\"", [E("\"I've thought about that.\" She looks at you over her glasses, and doesn't say anything else.")])] },

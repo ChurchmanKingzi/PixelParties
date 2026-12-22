@@ -32,7 +32,7 @@ Melancholisch-weich, ein kurzer Moment des Abseitsstehens ohne Vorwurf.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~113 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_wall` — 52-bonfire.js:554 · ~113 Wörter
+- `bf_wall` — 52-bonfire.js:557 · ~113 Wörter
 
 **Auslöser:**
 - Ereignis `bf_wall` → `bf_wall`, Tag 5 19:40–22:10

@@ -425,7 +425,7 @@ TALK("kerensa", {
         O("\"Nothing much.\"", [Ke("\"Two point three kilograms of nothing much.\" She writes it on a tag and ties it to your strap. \"Interesting.\"")])] }]),
     TOPIC("kerensa_ledger", "\"What's that column in your ledger?\"", [
       N("The ledger of unclaimed parcels has the usual columns: date, weight, sender, addressee. And a last one, in her own small hand, headed: WHO IT WAS REALLY FOR."),
-      Ke("\"Sometimes you can tell.\" She runs a finger down it. \"A parcel for the lighthouse keeper's late wife, posted by her sister who doesn't know. That one I took to the grave. To the actual grave. Ezekiel helped.\""),
+      Ke("\"Sometimes you can tell.\" She runs a finger down it. \"A parcel for the old harbor pilot's late wife, posted by her sister who doesn't know. That one I took to the grave. To the actual grave. Ezekiel helped.\""),
       LEARN("kerensa_4"), UP("kerensa", "Asked about the last column")]),
     TOPIC("kerensa_shake", "\"Can I give one a shake, to guess what's inside?\"", [
       N("Kerensa's hand comes down flat on the parcel before yours gets anywhere near it."),

@@ -52,7 +52,8 @@ const SG_POOL = (id) => (STORY.duelPrize && STORY.duelPrize.pool) ? STORY.duelPr
 function SG_THINGS(id) {
   const F = STORY.finds; if (!F || !F.TRINKETS) return [];
   const g = (F.GIFTS || {})[id] || {}, any = (F.LOVE_ANY || {})[id], skip = new Set([].concat(Object.keys(g.love || {}), Object.keys(g.hate || {}), any ? [any[0]] : []));
-  return Object.keys(F.TRINKETS).filter(t => !skip.has(t));
+  // Lavastein und Schlüssel nur selbst finden: ihre Beschenkten (Ed, Silas) fragen nach dem Krater und nach Umbra House
+  return Object.keys(F.TRINKETS).filter(t => !skip.has(t) && t !== "pebble" && t !== "key");
 }
 // Was es heute wäre: { kind: "coins"|"card"|"thing"|"pack", n, card, item }
 function SG_WHAT(s, id) {

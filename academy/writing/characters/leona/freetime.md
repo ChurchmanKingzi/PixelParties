@@ -127,11 +127,11 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:5142` (11 Zeilen):
+`93-talk-g1.js:5156` (11 Zeilen):
 
 - [(s) => !!s.flags["leona_e1_done"]] leona_e1_done … \"Rowan.\" She says it first this time, before you can. That seems to be the point.
 - [UPK()] + CAP(UP(s).t) + … Mild. \"I thought you'd want to know. People usually do, afterwards.\"
-- [(s) => WEEKDAY(s) && s.day >= 5 && s.minutes < 840] \"Fourth row, second from the wall. Professor Santángel has called on me once. He had to look at the sheet first.\" A pause. \"I found that very restful.\"
+- [(s) => WEEKDAY(s) && s.day >= 5 && s.minutes < 840] \"Fourth row, second from the wall. Professor Santángel has called on me once. He had to look at the sheet first.\" A pause. \"I thought that went well.\"
 - [(s) => !(WEEKDAY(s) && s.day >= 3) && s.minutes >= 480 && s.minutes < 840 && s.location !…] \"I'm usually at the café in Port Mulligan in the mornings. The window table. You can see who gets off every cart.\"
 - [(s) => WEEKDAY(s) && s.minutes >= 840 && s.minutes < 1080 && s.location !== "lighthouse"] lighthouse … \"Afternoons I'm at the lighthouse on Mulligan Point. The keeper's log hangs on a hook by the door. Nobody minds if you read it.\"
 - [(s) => s.minutes >= 1080 && s.minutes < 1320 && s.location !== "library"] \"Evenings I'm in the Library, in the local history corner. It's very quiet. Nobody looks there.\"

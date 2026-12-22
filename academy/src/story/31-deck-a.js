@@ -263,7 +263,7 @@ scene("chat_nathan", {
       { text: "\"That notebook. Evidence of what?\"", when: (s)=>!s.flags["chat_nathan_3"], steps: [
         { say: "rowan", text: "\"That notebook. Evidence of what?\"" },
         { say: "nathan", text: "\"You SAW that?\" He puts a hand flat over the pocket. \"You can't just see the notebook. You've got to earn the notebook.\"" },
-        { text: "He holds out for nearly four seconds." },
+        { text: "He holds out for the length of one gull." },
         { say: "nathan", text: "\"Fine, ONE page. Three majors, right? Red, gold, black. And thirty-eight of us came over on the boat. The captain said it, he counted twice. Thirty-eight doesn't go into three! So where do the other two go?\"" },
         LEARN("nathan_6"),
         { choice: [
@@ -344,7 +344,7 @@ scene("shop_nathan", {
       { text: "\"I read decklists the way other people count sheep.\"", steps: [
         { say: "rowan", text: "\"I read decklists the way other people count sheep.\"" },
         WITNESS(["nathan", "baylee"], "rowan_x_reads_decks"),
-        { say: "nathan", text: "\"That's the saddest thing I ever heard, and I respect it so much.\"" },
+        { say: "nathan", text: "\"That's TERRIBLE.\" He puts a hand on his heart. \"I respect it so much.\"" },
         { say: "baylee", text: "\"Does it work?\"" },
         { say: "rowan", text: "\"No. I just end up awake, with opinions.\"" },
         { say: "nathan", text: "\"That's ME! That's me every night! Rowan, we're the SAME!\"" },
@@ -598,7 +598,7 @@ scene("chat_baylee", {
           { text: "\"Huh. Well, good luck with it.\"", steps: [
             { say: "rowan", text: "\"Huh. Well, good luck with it.\"" },
             { say: "baylee", text: "\"Yup.\"" },
-            { text: "He nods, once, as if a gate had been shut. Nothing more seems to be coming through it." }
+            { text: "He nods, once, and goes back to looking at the water. That was the whole conversation, and he seems to have found it a good size." }
           ] }
         ] },
         { flag: "chat_baylee_2" },
@@ -660,7 +660,7 @@ scene("chat_baylee", {
             TELL("baylee", "rowan_x_slept_on_deck"),
             { say: "baylee", text: "\"Your deck box was sliding out of your pocket. Put it back. Didn't seem right to wake you for it.\"" },
             LEARN("baylee_x_tucked_bag"),
-            { think: "He was looking after me hours before he knew my name. And he reports it like closing a gate." },
+            { think: "He was looking after me hours before he knew my name. And he reports it like the weather." },
             { say: "rowan", text: "\"Thank you.\"" },
             { say: "baylee", text: "\"It was sliding.\"" },
             AFF("baylee", 2, "Said thank you")
@@ -1441,7 +1441,7 @@ scene("chat_viktor", {
     { choice: [
       { text: "\"The rope, the compass, the boots. You didn't learn any of that at a card table.\"", when: (s)=>!s.flags["chat_viktor_1"], steps: [
         { say: "rowan", text: "\"The rope, the compass, the boots. You didn't learn any of that at a card table.\"" },
-        { say: "viktor", text: "\"Ice, one year. Then desert. Survey crews.\"" },
+        { say: "viktor", text: "\"Ice, one winter. Then desert. Survey crews.\"" },
         LEARN("viktor_4"),
         { say: "viktor", text: "\"You carry poles for people with degrees. You learn where not to put your feet.\"" },
         { choice: [

@@ -126,7 +126,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:637` (12 Zeilen):
+`93-talk-g2.js:638` (12 Zeilen):
 
 - [(s) => !!(STORY.quest && STORY.quest.done(s, "inya"))] )), t: ` … He holds a hand out, palm up, to check.
 - [UPK()] "…. Nathan's told everybody already. Thought I'd say it quieter."

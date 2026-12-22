@@ -158,7 +158,7 @@ scene("q_ed_start", {
     ED(`"THE BELL UNDER THE SEA. Hob told me, the man with the glass eye. Then a kraken came into it and I lost the thread."`),
     ED(`"STILL WARM. That's Tomi. He bet me five coins I'd never find it. He won't say where. He says information is inventory."`),
     ED(`"THE ORGAN. Mr. Grieve. He pulled me off the cliff path by my belt and said, 'You want danger, go and hear the organ.' Then he wouldn't say another word. He's good at that."`),
-    N("The fourth cross is on the west coast, at the Gull Stacks. It has no words at all, and the red has been gone over so many times the paper there has gone soft. His thumb passes over it and doesn't stop."),
+    N("The fourth cross is on the west coast, at the Gull Stacks. It has no words at all, and the red has been gone over so many times that it has come through on the other side. His thumb passes over it and doesn't stop."),
     { choice: [
       OPT(`"What's the fourth one?"`, [
         ED(`"That one's last." Bright, quick. "Last one's last. That's how lists WORK, Rowan."`),
@@ -440,7 +440,7 @@ const CLIMB = [
   ED(`"Dare ya."`),
   N("You take it. It's warm from his pocket."),
   { item: KNIFE },
-  N("He ticks the cross on the map that night. Tomi tells you the next day that he did it standing on his bunk with his tongue out, in pencil, and then sat down on the edge of the bunk and didn't say anything for a whole hour."),
+  N("He ticks the cross on the map that night. Tomi tells you the next day that he did it standing on his bunk, holding his breath, in pencil, and then sat down on the edge of the bunk and didn't say anything for a whole hour."),
   TICK("stacks"),
   AFF(ID, 5, "Held the rope at the Gull Chimney"),
   LEARN("ed_x_q_scared", "ed_x_q_knife"),

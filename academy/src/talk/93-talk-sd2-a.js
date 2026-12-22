@@ -133,7 +133,7 @@ SD.scene("leona", 2, "ev", [
     ] },
     { text: "\"Near the bottom of the board. Doesn't that bother you?\"", steps: [
       ME("\"Near the bottom of the board. Doesn't that bother you?\""),
-      T("leona", (s) => "\"No.\" Mild. \"Nobody remembers who came " + RK("leona")(s) + ". It's restful.\""),
+      T("leona", (s) => "\"No.\" Mild. \"Nobody remembers who came " + RK("leona")(s) + ". I counted on it.\""),
     ] }
   ] }
 ]);

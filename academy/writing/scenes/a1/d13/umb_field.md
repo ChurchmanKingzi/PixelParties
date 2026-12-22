@@ -47,8 +47,8 @@ Sonniger Ausflug mit Schulkomik (Felix und die Farbe, Pippas Kamera), unter dem 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1579 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_field` — 57-arc1-rope.js:1047 · ~1579 Wörter
+**Code-Szenen** (1, zusammen ~1586 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_field` — 57-arc1-rope.js:1047 · ~1586 Wörter
 
 **Auslöser:**
 - Ereignis `umb_field` → `umb_field`, Tag 13 10:30–11:10

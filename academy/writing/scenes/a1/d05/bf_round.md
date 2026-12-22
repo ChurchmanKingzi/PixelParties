@@ -36,8 +36,8 @@ Leise, intim, mit kleinen Stichen unter Lachern. Die Muschel als Prüfung, was R
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~539 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_round` — 52-bonfire.js:448 · ~539 Wörter
+**Code-Szenen** (1, zusammen ~559 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `bf_round` — 52-bonfire.js:450 · ~559 Wörter
 
 **Auslöser:**
 - Ereignis `bf_round` → `bf_round`, Tag 5 21:55–22:10
@@ -46,6 +46,7 @@ Leise, intim, mit kleinen Stichen unter Lachern. Die Muschel als Prüfung, was R
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
 - `bf_embers_done` ← (Motor/Hülle oder nie gesetzt)
+- `tod_laundromat_light` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"My aunt leaves the laundromat light on when I'm out. Same th…]
 
 **Entscheidungen des Spielers:**
 - Auswahl

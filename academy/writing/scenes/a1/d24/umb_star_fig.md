@@ -50,8 +50,8 @@ Schöne, stille Nacht mit leiser Komik (Georgie, Noor, Pippa), in die ein einzig
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~2140 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_stargazing` — 59-arc1-door.js:98 · ~2120 Wörter
+**Code-Szenen** (2, zusammen ~2144 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_stargazing` — 59-arc1-door.js:98 · ~2124 Wörter
 - `umb_star_fig` — 59-arc1-door.js:269 · ~20 Wörter
 
 **Auslöser:**
@@ -103,7 +103,7 @@ Schöne, stille Nacht mit leiser Komik (Georgie, Noor, Pippa), in die ein einzig
 - Rowan erfährt dmitri_x_star_log („On the stargazing night he wrote down 22:40 for a window lit on the north ridge, and 23:2…“) — über umb_star_fig › wenn nicht !!(s.flags || {})[k] (`umb_stargazing`)
 - Pippa-Foto „Star trails over the north ridge, with one hard point of la…“ — über umb_star_fig › wenn nicht !!(s.flags || {})[k] (`umb_stargazing`)
 
-**Figuren (Anzahl Redezeilen):** viktor (15), pippa (6), dmitri (3), georgie (2), noor (2), tavita (2)
+**Figuren (Anzahl Redezeilen):** viktor (15), pippa (6), dmitri (5), georgie (2), noor (2), tavita (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_door_pact` → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)

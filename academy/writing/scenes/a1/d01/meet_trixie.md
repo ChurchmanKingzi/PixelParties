@@ -37,8 +37,8 @@ Atemlos, warm und herzlich-komisch; Trixie trägt die Szene mit ununterbrochener
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~1500 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_trixie` — 37-bridge.js:1733 · ~776 Wörter
+**Code-Szenen** (3, zusammen ~1498 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_trixie` — 37-bridge.js:1733 · ~774 Wörter
 - `chat_trixie_ferry` — 37-bridge.js:1846 · ~529 Wörter
 - `chal_trixie` — 46-isle-challenge.js:69 · ~195 Wörter
 

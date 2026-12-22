@@ -1799,7 +1799,7 @@ scene("ferry_trixie", {
       { text: "\"Tired. That's the third thing it does.\"", steps: [
         { say: "rowan", text: "\"Tired. That's the third thing it does.\"" },
         { say: "trixie", text: "\"Oh, tired! I never think of tired. I don't really get it till I fall over.\"" },
-        { say: "trixie", text: "\"You want to sit down next to something busy. That's what I do. It's lovely and restful, watching somebody else work.\"" }
+        { say: "trixie", text: "\"You want to sit down next to something busy. That's what I do. It's lovely, watching somebody else be busy.\"" }
       ] },
       { text: "\"A bit of both, honestly.\"", hint: "Honest", steps: [
         { say: "rowan", text: "\"A bit of both, honestly.\"" },
@@ -1827,7 +1827,7 @@ scene("ferry_trixie", {
     { scene: "chat_trixie_ferry" },
     { end: true },
     { label: "again" },
-    { say: "trixie", text: "\"Rowan! Belinda, it's Rowan! Slowly, mind. She's having a wash.\"" },
+    { say: "trixie", text: "\"Rowan! Belinda, it's Rowan! Slowly. She's having a wash.\"" },
     { choice: [
       { text: "\"How are the two of you getting on?\"", when: (s)=>!s.flags["chat_trixie_ferry_done"], steps: [
         { say: "rowan", text: "\"How are the two of you getting on?\"" },

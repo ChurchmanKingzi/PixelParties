@@ -131,7 +131,7 @@ scene("lounge_galley", {
     { jump: "choiceend_1" },
     { label: "choiceend_1" },
     { when: (s)=>!(!!s.flags["follow_nathan"]), jump: "next_6" },
-    { say: "nathan", text: "\"A ROLL! Rowan, do you have three coins? Mine are in my trunk, and my trunk is in the hold. I have… a button.\"", mood: "happy" },
+    { say: "nathan", text: "\"A ROLL! Rowan, do you have three coins? I had FOUR, and I bet them. I have… a button.\"", mood: "happy" },
     LEARN("nathan_like_2", "nathan_x_no_coins"),
     { when: (s)=>!(!!s.flags["follow_baylee"]), jump: "next_8" },
     { say: "baylee", text: "\"No.\"" },

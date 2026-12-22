@@ -276,7 +276,7 @@ scene("rl_start", { steps: [
   { fx: "fadeout", ms: 500 },
   { goto: "w_market", travel: 0, run: (s) => { s.minutes = Math.max(s.minutes, RL.START); } },
   { fx: "fadein", ms: 500 },
-  N((s) => (s.minutes > 962 ? "A few minutes past four on the Market Square, just in time: the mayor is only now clearing his throat." : "Four o'clock on the Market Square.") + " Striped awnings, gulls on the stone needle, and thirty-eight first-years in every color of collar, milling about between the stalls like a shoal that hasn't decided which way to turn."),
+  N((s) => (s.minutes > 962 ? "A few minutes past four on the Market Square, just in time: the mayor is only now clearing his throat." : "Four o'clock on the Market Square.") + " Striped awnings, gulls on the stone needle, and thirty-seven first-years in every color of collar, milling about between the stalls like a shoal that hasn't decided which way to turn."),
   SHOW("tomi", 1),
   N((s) => "Somebody has wheeled a blackboard out of the Town Hall and ruled it into twelve columns. " + (met(s, "tomi") ? "Tomi, of all people, is" : "A boy in a yellow bandana is") + " chalking a row of empty circles under each one."),
   SHOW("augustin", 1),
@@ -373,10 +373,10 @@ const vtState = (s) => {
   const n = mine(s), t = RL.tokens(s), f = failedName(s), a = AUC(s);
   if (n >= RL.NEED - 1) return "\"Four marbles. One more, and then the square. I have counted them three times, which is once more than necessary.\"";
   if (f && !(s.vars || {}).rl_tv_f) { s.vars.rl_tv_f = 1; return "\"The " + f + " is closed to us now. It says so on the sheet: there is a line through it.\" She looks at the line. \"I do not mind. I mind a little.\""; }
-  if (n === 2 && !a.done && !RL.failed(s, "auction")) return "\"After the next marble it will be six o'clock, and six o'clock is the fish auction. We have " + WORD(t) + " token" + (t === 1 ? "" : "s") + ". I do not know what fish cost.\"";
+  if (n === 2 && !a.done && !RL.failed(s, "auction")) return "\"After the next marble it will be six o'clock, and six o'clock is the fish auction. We have " + (t ? WORD(t) : "no") + " token" + (t === 1 ? "" : "s") + ". I do not know what fish cost.\"";
   if (n === 0) return "\"It is " + clockLine(s) + ". We have no marbles. That is the correct number to have at the start.\"";
   return ["\"It is " + clockLine(s) + ", and we have " + WORD(n) + " marble" + (n === 1 ? "" : "s") + ". The " + (n === 1 ? "marble is" : "marbles are") + " in my pocket. I check on them.\"",
-    "\"" + WORD(t).replace(/^./, c => c.toUpperCase()) + " token" + (t === 1 ? "" : "s") + ". Mr. Beaumont-Lyle wished to tip somebody with one. I have taken them into my care.\""][(s.day + n + t) % 2];
+    t === 0 ? "\"We have no tokens. That is also a number. I have written it down.\"" : "\"" + WORD(t).replace(/^./, c => c.toUpperCase()) + " token" + (t === 1 ? "" : "s") + ". Mr. Beaumont-Lyle wished to tip somebody with one. I have taken them into my care.\""][(s.day + n + t) % 2];
 };
 const vtHint = (s) => {
   const d = pickOpen(s, "rl_tv_i");
@@ -418,7 +418,7 @@ const atHint = (s) => {
   const d = pickOpen(s, "rl_ta_i");
   if (!d) return "\"Nothing left on the sheet for us. We could stand on the square and look heroic. I'm very good at that.\"";
   const host = hostName(d.host), pl = placeName(d.place);
-  const nm = String(d.name || "next one"); return "\"" + (/^the /i.test(nm) ? nm.replace(/^the/i, "The") : "The " + nm) + ". " + (host ? "If I know this town, and I've known it for six hours, that's " + host + "'s." : "Somebody in town is sitting on that marble.") + (pl ? " Somewhere round " + pl + "." : "") + (d.note ? " " + d.note : "") + "\"";
+  const nm = String(d.name || "next one"); return "\"" + (/^the /i.test(nm) ? nm.replace(/^the/i, "The") : "The " + nm) + ". " + (host ? "If I know this town, and I've known it since four o'clock, that's " + host + "'s." : "Somebody in town is sitting on that marble.") + (pl ? " Somewhere round " + pl + "." : "") + (d.note ? " " + d.note : "") + "\"";
 };
 const AT_CHAR = [
   "\"I watched every replay from the placements, you know. Every single one. Don't tell anyone. I have a reputation for not trying.\"",
@@ -453,12 +453,18 @@ scene("rl_tomi", { steps: [
   ] },
 ] });
 scene("rl_petra", { steps: [
-  PETRA("\"The register is open. You do not need to look at it. It is looking at you.\"", { alias: "Clerk with a braid crown" }),
+  PETRA("\"The register is open. You do not need to look at it. It is looking at you.\"", { alias: "Clerk with a braid crown", when: (s) => mine(s) < RL.NEED - 1 }),
+  PETRA("\"Four marbles. I have entered four marbles.\" She turns the register around so you can read it, which she has not done for anybody else. \"There is room on the line for one more.\"", { alias: "Clerk with a braid crown", when: (s) => mine(s) >= RL.NEED - 1 }),
+  PETRA("\"The auction has been entered. The fishmonger spelled it one way and I spelled it the right way. The next line is yours, when you have something to put on it.\"", { alias: "Clerk with a braid crown", when: (s) => !!AUC(s).done && mine(s) < RL.NEED - 1 }),
   { when: (s) => !s.flags.pass_got, say: "petra", alias: DA().petra, text: "\"If you were going to ask about an Island Pass: after the rally. Every team that finishes gets one, from the council. I have them in a box. Finish first.\"", alias: "Clerk with a braid crown" },
   { when: (s) => !!s.flags.pass_got, say: "petra", alias: DA().petra, text: "\"Your pass will have to wait for its next stamp. Finish first.\"", alias: "Clerk with a braid crown" },
 ] });
 scene("rl_mayor", { steps: [
-  MAYOR("\"Ah! A Herring! Splendid, splendid. Two hands, one deck!\" He dabs his forehead. \"Between you and me, the breakwater is in a shocking state. If you happen to win, do mention it to the Academy.\"", { alias: "Man with a chain of office" }),
+  MAYOR("\"Ah! A Herring! Splendid, splendid. Two hands, one deck!\" He dabs his forehead. \"Between you and me, the breakwater is in a shocking state. If you happen to win, do mention it to the Academy.\"", { alias: "Man with a chain of office", when: (s) => !s.flags.rl_mayor_met }),
+  MAYOR("\"The Herrings again! How does it go? No, don't tell me, I must be impartial.\" He leans in. \"Is it going well, though?\"", { when: (s) => !!s.flags.rl_mayor_met && !AUC(s).done && mine(s) < RL.NEED - 1 }),
+  MAYOR("\"I opened the auction, you know. Well, I waved at it. Ox says one more wave like that and I own a hundredweight of cod.\"", { when: (s) => !!s.flags.rl_mayor_met && !!AUC(s).done && mine(s) < RL.NEED - 1 }),
+  MAYOR("\"FOUR marbles!\" The chain of office jumps. He looks around and lowers his voice. \"I have three speeches ready, one for each outcome. I should very much like to use the long one.\"", { when: (s) => !!s.flags.rl_mayor_met && mine(s) >= RL.NEED - 1 }),
+  { flag: "rl_mayor_met" },
 ] });
 
 // ═══════════ Rivalen ═══════════
@@ -754,7 +760,8 @@ scene("rl_finale", { steps: [
   { when: RANK(2, 3), say: "ashton", alias: DA().ashton, text: "\"A podium. My family has stood on podiums for two hundred years, Vance, but always for horses.\"" },
   { when: RANK(2, 3), say: "victoria", alias: DA().victoria, text: "\"We are on the board in the middle of the top. I like it there. It is easy to find.\"" },
   { when: RANK(4, 12), say: "augustin", alias: DA().augustin, text: (s) => "\"And in " + ORD(s.rally.rank) + " place, the Herrings! Who came home, which is the main thing, and with a story, which is the other main thing!\"" },
-  { when: RANK(4, 12), say: "ashton", alias: DA().ashton, text: "\"Middle of the table. I'll tell Clemmie we came first in style.\"" },
+  { when: RANK(4, 9), say: "ashton", alias: DA().ashton, text: "\"Middle of the table. I'll tell Clemmie we came first in style.\"" },
+  { when: RANK(10, 12), say: "ashton", alias: DA().ashton, text: "\"Somebody has to hold the bottom of the table up, Vance. It's structural. I'll tell Clemmie it was structural.\"" },
   { when: RANK(4, 12), say: "victoria", alias: DA().victoria, text: "\"I won my game.\" She seems to think this settles a great deal. \"I shall remember the rest less clearly, on purpose.\"" },
   SHOW("inya", 1, (s) => RL.rank(s) !== 1 && RL.standings(s)[0].k === "inya"),
   { when: (s) => RL.rank(s) !== 1, say: "augustin", alias: DA().augustin, text: (s) => "\"And the winners: the " + RL.FISH[RL.standings(s)[0].k] + "!\" The square roars. Somewhere, " + (RL.standings(s)[0].k === "inya" ? "Inya Bell says \"Rude\" in a tone that means the opposite." : "a team that isn't yours is being hoisted onto shoulders.") },

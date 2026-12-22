@@ -441,7 +441,7 @@ const END_STEPS = (late) => [
   { show: "gideon" },
   { when: (s) => GF.count(s) === 0, jump: "none" },
   { when: (s) => COLD(s) || NOTICE(s), jump: "cold" },
-  late ? N("Gideon looks at you for a moment as if deciding where to begin, and then begins at the end, the way he always does.")
+  late ? N("Gideon finishes the page he is on, marks it, and closes the book before he looks up. He has clearly been expecting you, and has clearly decided not to say so.")
     : N((s) => DUE(s) === RECEPTION ? "The reception is over. The quartet is packing its cases, the silent attendant is collecting glasses, and the last white jackets are going down in the elevator in fours. Gideon is at the far balustrade with a glass of water he hasn't touched, and the look of a man who has been very polite for two hours to somebody he owes."
       : s.minutes > MIN(19, 40) ? (MR(s) ? "Gideon is at his end of the marble bar with a glass of water he hasn't touched. It's done; you can tell by the way he's sitting, which is very straight." : "Gideon is at his end of the marble bar with a glass of water he hasn't touched. The call is over; you can tell by the way he's sitting, which is very straight.")
       : MR(s) ? "Gideon comes out through the terrace door at twenty past seven with the look of a man who has just been one floor down, in a guest suite, being very polite to somebody he owes."
@@ -643,7 +643,7 @@ const B1 = (id) => (s) => BONDN(s, id) >= 1;
 OPTS.nathan = [
   { text: ASK, when: ASKABLE("nathan"), steps: ANSWER("nathan", B1("nathan"),
     [NA(`"I'd tell them you're my roommate! And then I'd sort of run out." He looks genuinely upset about it. "I don't know you that well yet, Rowan. I'm WORKING on it."`)],
-    [NA(`"A STRANGER? Easy. One: he snores. Not like me. Like a kettle that's thinking about it. And he eats two breakfasts, which, fine, so do I."`),
+    [NA(`"A STRANGER? Easy. One: he snores. The KETTLE, Rowan. I TOLD you about the kettle. And he eats two breakfasts, which, fine, so do I."`),
      NA(`"Two, and put this in big letters: best friend, me. Nathan Whisper. Bungalow seven, top bunk."`),
      N("He thinks. You can see him thinking; it moves his whole face.", { when: (s) => BONDN(s, "nathan") >= 2 }),
      NA(`"Three. He's nice to me when nobody's looking. That's not for the stranger. That's for you."`, { when: (s) => BONDN(s, "nathan") >= 2 })],

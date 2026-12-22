@@ -561,7 +561,7 @@
   "eberhart_x_paces": {
    "who": "eberhart",
    "cat": "habit",
-   "text": "He measures distances in paces: the ferry deck is forty-one round, Rare Hall to the domes six hundred and ten.",
+   "text": "He measures distances in paces: the ferry deck is a hundred and twelve round, Rare Hall to the domes six hundred and ten.",
    "deep": false
   }
  },
@@ -3594,7 +3594,7 @@
    "to": "10:40",
    "how": "told",
    "learner": "rowan",
-   "cond": "option \"Forty-one paces at five in the morning. What does that look like?\"",
+   "cond": "option \"A hundred and twelve paces at five in the morning. What does that look like?\"",
    "note": "Zeit geschätzt (Fährüberfahrt)"
   },
   {
@@ -3606,7 +3606,7 @@
    "to": "10:40",
    "how": "told",
    "learner": "rowan",
-   "cond": "option \"Forty-one paces at five in the morning. What does that look like?\"",
+   "cond": "option \"A hundred and twelve paces at five in the morning. What does that look like?\"",
    "note": "Zeit geschätzt (Fährüberfahrt)"
   },
   {
@@ -3618,7 +3618,7 @@
    "to": "10:40",
    "how": "told",
    "learner": "rowan",
-   "cond": "option \"Forty-one paces at five in the morning. What does that look like?\"",
+   "cond": "option \"A hundred and twelve paces at five in the morning. What does that look like?\"",
    "note": "Zeit geschätzt (Fährüberfahrt)"
   },
   {
@@ -3630,7 +3630,7 @@
    "to": "10:40",
    "how": "seen",
    "learner": "eberhart",
-   "cond": "option \"Forty-one paces at five in the morning. What does that look like?\" > option \"Take out your deck and shuffle.\"",
+   "cond": "option \"A hundred and twelve paces at five in the morning. What does that look like?\" > option \"Take out your deck and shuffle.\"",
    "note": "Zeit geschätzt (Fährüberfahrt)"
   },
   {

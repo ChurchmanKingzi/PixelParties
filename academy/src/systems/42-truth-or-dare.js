@@ -209,7 +209,7 @@ scene("tod_invite", {
       ] },
       { text: "\"Truth or Dare. Isn't that for sleepovers?\"", steps: [
         { say: "rowan", text: "\"Truth or Dare. Isn't that for sleepovers?\"" },
-        { say: "fiona", text: "\"At a sleepover it is played by twelve-year-olds in sleeping bags, with a torch.\"" },
+        { say: "fiona", text: "\"At a sleepover it is played by twelve-year-olds in sleeping bags, with a flashlight.\"" },
         { say: "fiona", text: "\"Tonight it will be played by adults, beside a fire, with a bottle. I expect the difference to become apparent at about midnight.\"" }
       ] }
     ] },
@@ -1166,6 +1166,7 @@ scene("tod_night", {
       ] },
       { text: "\"My aunt leaves the laundromat light on when I'm out. Same thing, I think.\"", when: (s)=>!!s.flags["fiona_knows_laundromat"], hint: "From the ferry", steps: [
         { say: "rowan", text: "\"My aunt leaves the laundromat light on when I'm out. Same thing, I think.\"" },
+        { flag: "tod_laundromat_light" },
         WITNESS(["fiona", "sammy", "tobias", "freya", "hedda", "maisie", "leona", "jessica", "ashton", "pippa", "marit", "inya"], "rowan_x_laundromat_light", "rowan_x_aunt_dee"),
         { say: "fiona", text: "\"The same thing exactly.\" She looks at you across the jam jars for a long moment. \"Then we are both of us kept lit for. Children of clean linen.\"" },
         AFF("fiona", 2, "Kept lit for, too")
@@ -1183,7 +1184,7 @@ scene("tod_night", {
     { text: "Somebody's phone lights up on the sand: midnight. Fiona looks round the circle." },
     { text: "Maisie is asleep on Leona's shoulder, and Leona is letting her. Freya is flat on her back, naming the stars wrongly and on purpose. Hedda and Ashton are arguing, very quietly, about kippers. Marit is reciting something to the sea, under her breath, for once." },
     { when: (s)=>!!s.flags["tod_jessica_sand"], text: "Jessica is still sitting in the sand in her silk, with her shoes beside her, and has not mentioned the folding chair once." },
-    { text: "Inya has fallen asleep sitting bolt upright, cross-legged, hood up, with the deck box in her lap. The sea seems to be doing for her whatever it is that keeps her awake everywhere else." },
+    { text: "Inya has fallen asleep sitting bolt upright, cross-legged, hood up, with the deck box in her lap. Whatever it is that keeps her awake everywhere else, the sea seems to be dealing with it." },
     { say: "fiona", text: "\"It is midnight. In every account I have read, this is the hour at which the game becomes indecent.\"" },
     { text: "Maisie snores, once, delicately." },
     { say: "fiona", text: "\"I see.\" A long pause. \"Literature has lied to me again.\"" },
@@ -1758,7 +1759,7 @@ scene("tod_turn", {
                   ] },
                   { text: "\"What was the last thing?\"", steps: [
                     { say: "rowan", text: "\"What was the last thing?\"" },
-                    { say: "tobias", text: "\"One question, Vance.\" Not a flicker of heat in it. The calm is the warning." },
+                    { say: "tobias", text: "\"One question, Vance.\" Not a flicker of heat in it. He has already turned his bottle cap over and started looking at somebody else." },
                     AFF("tobias", -2, "Fished for more"),
                     { flag: "tod_pried_tobias" }
                   ] }

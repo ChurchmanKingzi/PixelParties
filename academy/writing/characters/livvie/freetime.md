@@ -108,7 +108,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 24 | 6 | 1 | **0** | 10 Fakten |
 | evening1 | 1 | `Grund` | 11 | 4 | 0 | **0** | 3 Fakten |
-| day2 | 2 | `Grund` `job_board` `cafeteria` `gym` `commons_beach` `commons_kitchen` | 50 | 19 | 0 | **0** | 7 Fakten |
+| day2 | 2 | `Grund` `job_board` `cafeteria` `gym` `commons_beach` `commons_kitchen` | 52 | 19 | 0 | **0** | 7 Fakten |
 | classes | 3, 5 | `Grund` | 16 | 5 | 0 | **0** | 2 Fakten |
 | club_fair | 3–4 | `Grund` | 12 | 4 | 0 | **0** | 2 Fakten |
 | bonfire | 5–6 | `Grund` | 24 | 8 | 0 | **0** | 6 Fakten |
@@ -127,7 +127,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [(s) => !!(STORY.quest && STORY.quest.done(s, "inya"))] \"Quick thing. The rota behind Mama's. Somebody swapped Wednesday and Thursday in pencil and didn't initial it.\" A small sideways look. \"I've initialed it fo…
 - [UPK()] \"Quick thing — … .\" Eyes down. \"I'm only telling you because telling's free.\"
 - [(s) => s.minutes >= 420 && s.minutes < 660] \"Job board's open eight till eleven. The good slips go in the first ten minutes. After that it's glass-washing.\"
-- [immer] \"A rank's worth nothing on its own. A rank with the Freshman Cup on the end of it is worth four hundred SC. I've done the sums.\"
+- [(s) => s.day < 20] \"A rank's worth nothing on its own. A rank with the Freshman Cup on the end of it is worth four hundred SC. I've done the sums.\"
 - [AFTN] \"It's warm. Warm's free.\" A pause. \"I'm enjoying it while it's free.\"
 - [MET_("tomi")] \"Tomi's binder pays a coin a dozen for commons. That's under. Don't tell him I told you. Do tell him.\"
 - [(s) => s.minutes >= 1200 && s.minutes < 1290] \"I'm on Mama's sink from eight. She pays in leftovers. Best rate on the island.\"

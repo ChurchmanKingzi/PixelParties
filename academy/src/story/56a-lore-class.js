@@ -133,7 +133,7 @@ scene("lore1_frame", {
     TO(HM("10:16")),
 
     N("Click. The third: \"The awakening of something in the deepest parts of the oceans.\""),
-    SAY("ashdown", "\"Episode three. The awakening of something, in the deepest parts of the oceans. The sources are unusually reticent as to what. I find that restful.\""),
+    SAY("ashdown", "\"Episode three. The awakening of something, in the deepest parts of the oceans. The sources are unusually reticent as to what. One learns to be grateful.\""),
     SAY("freddie", "\"SOMETHING?!\" A pair of goggles shoots up from the back rows. \"What KIND of something?! How deep?! Is it bigger than a whale?\" A pause. \"It's bigger than a whale. Is it? I'll draw it both ways.\""),
     SAY("ashdown", "\"Miss Camara, if I knew, I would be insufferable. Sit down, please, before it wakes up.\""),
 

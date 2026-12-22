@@ -23,7 +23,7 @@ scene("row_boardwalk", {
     },
     LEARN("tomi_1", "ed_x_forbidden_map"),
     {
-      text: "Bungalow 6 has a thermos and a blanket and a long black coat, hung on a peg, over a pair of very worn hiking boots."
+      text: "Bungalow 6 has a thermos, a blanket, and an empty peg labeled COAT in careful capitals, over a pair of very worn hiking boots."
     },
     LEARN("dmitri_1", "sammy_1"),
     { text: "Bungalow 8, at the end, is the laundry. It smells of detergent, and of home." },
@@ -265,7 +265,7 @@ const PL_OPP = {
   fiona: { full: "Fiona Blackwood",
     look: "A pale girl in black lace sits down opposite with the slowness of a funeral arriving. Her lipstick is black. So, you suspect, is her deck.",
     lookMet: "Fiona sits down opposite with the slowness of a funeral arriving.",
-    pre: ["\"How fitting that we should meet over a table.\" A pause, placed like a candle. \"Tables are where things are laid out.\"", LEARN("fiona_1", "fiona_habit", "fiona_deck")],
+    pre: ["\"How fitting that we should meet over a table.\" She lays her deck on it with both hands. \"Tables are where things are laid out.\"", LEARN("fiona_1", "fiona_habit", "fiona_deck")],
     win: ["\"You threw my demons away, and they did not come back.\" She considers it. \"Rude of them. Well played.\"", LEARN("fiona_4")],
     lose: ["\"Things that are thrown away come back, Mr. Vance.\" For a moment her voice jumps an octave, and she hauls it down again. \"I did warn you.\"", LEARN("fiona_4", "fiona_x_real_voice")] },
   hedda: { full: "Hedda Njord",
@@ -592,7 +592,7 @@ scene("placement_duel", {
     Object.assign(LEARN("zeynep_like_2"), { when: (s)=>s.duels["placement_rana"] === "won" }),
     MET("zeynep", "Zeynep"),
     MET("rana", "Rana Marika"),
-    { think: "Eight minutes and a stamp. It's almost like playing online. Online doesn't sit on benches and watch your hands." },
+    { think: "Four minutes and a stamp. It's almost like playing online. Online doesn't sit on benches and watch your hands." },
     MET("hana", "Ms. Kirishima"),
     MET("rox", "Coach Delgado"),
     // Gegner der zweiten Runde schon jetzt auslosen: er steht in der Pause auf der Tafel und auf dem Vorplatz (47-placement-afternoon.js)
@@ -1050,9 +1050,8 @@ scene("welcome_supper", {
       text: "From bungalow 5: Ed is leaning back on two legs of his chair, drawing the island on a napkin. Tomi is already trading something under the table, quietly, with Livvie. The third place on their bench is empty."
     },
     LEARN("ed_4", "tomi_1"),
-    {
-      text: "From bungalow 6: Sammy, silent at people. Tobias, eating like someone who counts meals. Dmitri, wide awake when everyone else is fading."
-    },
+    { when: (s)=>!s.flags["supper_quiet_end"], text: "From bungalow 6: Sammy, silent at people. Tobias, eating like someone who counts meals. Dmitri, wide awake when everyone else is fading." },
+    { when: (s)=>!!s.flags["supper_quiet_end"], text: "From bungalow 6: you, tonight, and three boys pretending not to be pleased about it." },
     LEARN("tobias_x_counts_meals", "dmitri_1"),
     { think: "Eighteen of us, and a swimmer from the tower. Nineteen names. I'm going to be here for two hundred and ten days." },
     { say: "odalys", text: "\"House rules!\"" },

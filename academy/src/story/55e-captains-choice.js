@@ -147,7 +147,8 @@ scene("lilia_recruit", { background: "@view", steps: [
   SAY("bex", "\"Chat, we are LIVE from the bungalow row, and you will not BELIEVE who —\""),
   SAY("lilia", "\"Bex. Not tonight, please.\" Warm, without turning her head. \"Thank you so much.\""),
   N("[[bex|The girl in the headset]] lowers the phone. Nobody on the row has ever seen her lower the phone."),
-  N("Halfway down, [[keoni|Keoni]] is kneeling at a loose board with his tool roll. Lilia says something to him. He takes the pencil out of his mouth and points it, without a word, at bungalow 7."),
+  IF((s) => s.day !== 23, N("Halfway down, [[keoni|Keoni]] is kneeling at a loose board with his tool roll. Lilia says something to him. He takes the pencil out of his mouth and points it, without a word, at bungalow 7.")),
+  IF((s) => s.day === 23, N("Halfway down, [[keoni|Keoni]] is up his ladder with a shutter under one arm. Lilia says something to him. He has no hand free, so he points with his chin, without a word, at bungalow 7.")),
   N("On the steps of bungalow 7, Nathan is telling Baylee something about a crab."),
   SAY("nathan", "\"— and the THING is, Baylee, the thing about the CLAW is —\""),
   N("He stops. In the middle of the sentence, with his mouth still open on the next word. As far as anybody on the row can remember, it is the first time. Baylee looks at him, then at the boardwalk, and puts his plate down."),
@@ -196,7 +197,7 @@ scene("lilia_recruit", { background: "@view", steps: [
   LEARN("lilia_x_saoirse_rates_you"),
   N("The smile is still there. It has nothing to do with what she says next."),
   SAY("lilia", "\"What were you afraid of?\""),
-  N("She waits. She doesn't help. Behind her, nobody so much as moves a plate."),
+  N((s) => "She waits. She doesn't help. Behind her, nobody " + (s.day === 23 ? "lets go of a shutter." : "so much as moves a plate.")),
   { choice: [
     OPT("\"Being watched. Getting it wrong where people could see.\"", [
       N("She listens to the whole of it. When you stop, she waits a moment longer, in case there is more."),

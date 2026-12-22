@@ -124,7 +124,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 24 | 6 | 1 | **0** | 7 Fakten |
 | evening1 | 1 | `Grund` | 20 | 8 | 1 | **0** | 3 Fakten |
-| day2 | 2 | `Grund` `commons_room` `cafeteria` `gym` `commons_beach` `commons_kitchen` `bonfire_pit` | 66 | 24 | 1 | **0** | 2 Fakten |
+| day2 | 2 | `Grund` `commons_room` `cafeteria` `gym` `commons_beach` `commons_kitchen` `bonfire_pit` | 67 | 24 | 1 | **0** | 2 Fakten |
 | classes | 3, 5 | `Grund` | 22 | 5 | 0 | **0** | 2 Fakten |
 | club_fair | 3–4 | `Grund` | 22 | 5 | 0 | **0** | 3 Fakten |
 | bonfire | 5–6 | `Grund` | 26 | 5 | 0 | **0** | 3 Fakten |

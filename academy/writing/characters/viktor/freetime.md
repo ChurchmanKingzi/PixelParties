@@ -137,7 +137,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:1990` (12 Zeilen):
+`93-talk-g2.js:1991` (12 Zeilen):
 
 - [VK_CUT] "Mm." He folds the map shut, with the pencil still inside it, and waits for you to be somewhere else.
 - [VK_CUT] He looks at you for about as long as it takes to read a signpost. Then he goes back to his compass. "Mm."

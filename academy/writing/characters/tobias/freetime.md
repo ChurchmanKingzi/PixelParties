@@ -136,7 +136,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:2844` (8 Zeilen):
+`93-talk-g2.js:2859` (8 Zeilen):
 
 - [UPK()] "…." A level look. "Thought you'd want it."
 - [(s) => s.minutes >= 420 && s.minutes < 660] "Laundry, before the bell. Them machines are free at this hour. Mostly." … "Laundry, mornings. Them machines are free before eleven. Mostly."

@@ -34,8 +34,8 @@ Ruhige Tischkomödie zweier Exzentriker; Leonas milde Präzision gegen Viktors W
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~761 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_inquest` — 57-arc1-rope.js:962 · ~761 Wörter
+**Code-Szenen** (1, zusammen ~768 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_inquest` — 57-arc1-rope.js:962 · ~768 Wörter
 
 **Auslöser:**
 - Platz `commons_kitchen` (leona) → `umb_inquest`

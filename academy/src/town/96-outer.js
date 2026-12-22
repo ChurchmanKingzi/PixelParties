@@ -215,12 +215,12 @@ TALK("jory", {
 });
 GIFT("jory", { love: {
     key: [4, ["He turns the old key over twice, looking for his own initials scratched on the bow. They aren't there. \"Not mine. Good. I'll keep it anyway. A key ought to have somebody.\""]],
-    pencil: [3, ["\"A pencil.\" He sharpens it on the spot with a penknife. \"Ledger's had a biro in it since spring. Felt like a lie.\""]] },
+    pencil: [3, ["\"A pencil.\" He sharpens it on the spot with a penknife. \"Ledger's had a ballpoint in it since spring. Felt like a lie.\""]] },
   hate: { feather: [0, ["\"Gull feather.\" He holds it like a summons. \"Hob ties flies with these. Give it him.\""]] } });
 CARDS("jory", {
   tiers: { low: ["\"Noted.\" He writes it down. \"In the ledger. Under 'received'.\""], mid: ["\"That's a sound card. Sound as a good keel.\""],
-    high: ["\"...That's too good for an old man on a crate.\" He puts it away very carefully all the same."], top: ["He looks at it for a long time. \"Mother would have liked you. She'd have cheated you at Snap, mind.\""] },
-  key: { "Von Pixmarck, the Iron Chancellor": "\"The Chancellor. Never lifts a hand. Sends the bill at the end of the day.\" A pause. \"My sort of man.\"", "Spearman": "\"Spearman. Stands at the door. Something of yours stirs, and he's had it.\"", "Shield of Death": "\"Hits back when you hit me. I'll not start it, mind. I never start it.\"" },
+    high: ["\"...That's too good for an old man on a crate.\" He puts it away very carefully all the same."], top: ["He looks at it for a long time. \"Mother would have liked you. She'd have cheated you at Snap, but she'd have liked you.\""] },
+  key: { "Von Pixmarck, the Iron Chancellor": "\"The Chancellor. Never lifts a hand. Sends the bill at the end of the day.\" A pause. \"My sort of man.\"", "Spearman": "\"Spearman. Stands at the door. Something of yours stirs, and he's had it.\"", "Shield of Death": "\"Hits back when you hit me. I'll not start it. I never start it.\"" },
   hero: { "Boris, the Guardian of Blackport": "\"Boris. Nothing leaves his side of the table. Not a card. Not a boat.\"", "Stellan, the Calm Cat": "\"Stellan. Sits still. Knock him and three more come out of the shed.\"" },
 });
 DUEL("jory", { need: 1, yes: "\"Sit, then. I'll not attack first. Don't take it personally.\"", no: "\"Not now. I've three boats to write down.\"",
@@ -365,7 +365,7 @@ CARDS("maud", {
   tiers: { low: ["\"A card. With a bird on it?\" She checks. \"No. Lovely anyway.\""], mid: ["\"I don't play. But this is a pretty thing. Thank you.\""],
     high: ["\"Too good for a woman who doesn't play.\" She keeps it anyway, in the notebook, flat as a pressed flower."], top: ["She looks at it a long while. \"I'll give it to Hedda one day, when she's old and I'm older.\""] },
 });
-SMALL("maud", { card: ["\"Somebody left it in the hide. A card, between the boards. Birds don't play.\""], coins: ["\"For the bus. You walked here. Next time, walk slower.\""], thing: ["\"Found on the tide line. It isn't a bird. You have it.\""] });
+SMALL("maud", { card: ["\"Somebody left it in the hide. A card, between the boards. Birds don't play.\""], coins: ["\"For Wilf's cart, going back. He won't take it. Offer.\""], thing: ["\"Found on the tide line. It isn't a bird. You have it.\""] });
 // Ortsfassung (T.placeTalk, 94-town-b.js): die Grundfassung spielt morgens am Möwenpfahl des Spit; nachmittags in der Vogelhütte ein eigenes Gespräch
 STORY.talkHome.maud_day2 = ["w_spit_wreck"];
 if (T.placeTalk) T.placeTalk("maud", "w_bird_hide", {
@@ -498,7 +498,7 @@ TALK("edda", {
       { flag: "ws_queen_home" }, AFF("edda", 3, "Brought my queen home"), AFF("trixie", 1, "Took Edda's queen home properly")],
       { when: (s) => !!(s.flags || {}).ws_queen_back && ((s.items || {})["Queen Cage"] || 0) > 0 && !(s.flags || {}).ws_queen_home, noEcho: false }),
     TOPIC("edda_told", "\"Finnian has something to tell you. He asked me to come with him.\"", [
-      N("Finnian comes out of the house and stands in front of his aunt with his gloved hands clenched. He tells her. It takes a long time and a lot of 'ah, well' and one pen, taken out of his jumper pocket and held up like evidence."),
+      N("Finnian comes out of the house and stands in front of his aunt with his gloved hands clenched. He tells her. It takes a long time and a lot of 'ah, well' and one pen, taken out of his sweater pocket and held up like evidence."),
       Ed("\"I know.\""),
       Fi("\"You... what?\""),
       Ed("\"Since your first week. The pen in your pocket. Dr. Aydın's label. I can read, Finnian.\" She takes his gloved hand, very simply. \"Why do you think you have never lifted a frame?\""),
@@ -557,7 +557,7 @@ TALK("finnian", {
       N("Finnian takes half a step back, though you haven't moved."),
       Fi("\"Ah, I would, I would, only there's the ledger, and the gloves are only for jars, and I've a thing.\" He laughs. Nothing was funny."),
       LEARN("finnian_dislike_2"), DOWN("finnian", "Pushed me toward the hives")]),
-    TOPIC("finn_secret", "\"What's the pen in your jumper pocket?\"", [
+    TOPIC("finn_secret", "\"What's the pen in your sweater pocket?\"", [
       N("Finnian's hand goes to the pocket before he can stop it. For a while he doesn't answer. Then he takes it out and puts it on the table between you: an injector pen with Dr. Aydın's label on it."),
       Fi("\"I'm allergic.\" Very quiet. No laugh at all. \"To bees. Badly. One sting and I'd need that, and then the doctor, and then the ferry home.\""),
       Fi("\"She took me in when nobody else would. Mom couldn't. Dad wouldn't. Aunt Edda said 'send him', just that, two words. I'll not let her down by being the nephew who can't go near the bees.\""),
@@ -576,13 +576,13 @@ TALK("finnian", {
   chat: [
     "\"Aunt Edda says I've the patience of a queen. I think she means I lie about a lot.\"",
     "\"Honey? Love it. On toast. A long way from where it was made.\"",
-    { t: "\"Cold mornings are the best. No bees. Just me and the jars and a bit of frost.\"", learn: LEARN("finnian_like_3") },
+    { t: "\"Cold mornings are the best. No bees. Just me and the jars and a bit of mist.\"", learn: LEARN("finnian_like_3") },
     { t: "\"Wasps as well, before you ask. Not a fan. I'm not a fan of anything with a back end like that.\"", learn: LEARN("finnian_dislike_3") }],
   bye: "\"See you, Finnian.\""
 });
 GIFT("finnian", { love: {
     pencil: [4, ["\"A pencil! A proper one!\" He tries it on the corner of a label. \"Oh, that's soft. That's lovely. I'll draw you something with it. Not a bee.\""]],
-    pin: [3, ["\"A rabbit in a party hat!\" He pins it straight onto his jumper. \"No wings. Perfect.\""]] },
+    pin: [3, ["\"A rabbit in a party hat!\" He pins it straight onto his sweater. \"No wings. Perfect.\""]] },
   hate: { feather: [0, ["\"Ah, a feather.\" He holds it at arm's length. \"Flying things. I'll, ah... I'll give it to Aunt Edda for the smoker.\""]] } });
 CARDS("finnian", {
   tiers: { low: ["\"For me? Ah, you're very good.\""], mid: ["\"That's a good card, that is. Look at the art on it!\""],

@@ -170,8 +170,8 @@ scene("date_marit", {
         ME("\"You said you're quiet when nobody's watching. What do you do?\""),
         { say: "marit", text: "\"Did I? Slander! I was clearly *in character* —\"" },
         { text: "You wait. She looks at the empty seats, and then at you." },
-        { say: "marit", text: "\"…I make tea and I talk to it.\" The ordinary voice, quick and low. \"It doesn't answer, which is restful. Don't tell anybody. It would ruin me.\"" },
-        NOTE("marit", "When nobody is watching she makes tea and talks to it: 'It doesn't answer, which is restful.'"),
+        { say: "marit", text: "\"…I make tea and I talk to it.\" The ordinary voice, quick and low. \"It doesn't answer, which makes one of us. Don't tell anybody. It would ruin me.\"" },
+        NOTE("marit", "When nobody is watching she makes tea and talks to it: 'It doesn't answer, which makes one of us.'"),
         AFF("marit", 2, "Remembered, and asked gently") ] },
       { text: "Help her stack the chairs.", steps: [
         { text: "You put the chairs back, one on another, the way the stage crew leaves them. She watches you do it as if it were the end of a very good play." },

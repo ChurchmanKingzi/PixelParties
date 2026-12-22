@@ -31,8 +31,8 @@ Kinderjubel, Baylee wortkarg und genau.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~432 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_leo_back` — 71-q-tobias.js:818 · ~432 Wörter
+**Code-Szenen** (1, zusammen ~434 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_tobias_leo_back` — 71-q-tobias.js:818 · ~434 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_tobias_leo` → `q_tobias_leo_back` 10:00–18:30

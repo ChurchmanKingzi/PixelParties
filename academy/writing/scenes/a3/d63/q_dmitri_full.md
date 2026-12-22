@@ -35,9 +35,9 @@ Die Wache ist das Herz: nichts passiert, und genau das ist das Geschenk. Kein Ki
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~1918 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (3, zusammen ~1916 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_dmitri_full` — 71-q-dmitri.js:381 · ~1178 Wörter
-- `q_dmitri_dawn` — 71-q-dmitri.js:478 · ~592 Wörter
+- `q_dmitri_dawn` — 71-q-dmitri.js:478 · ~590 Wörter
 - `q_dmitri_step` — 71-q-dmitri.js:529 · ~148 Wörter
 
 **Auslöser:**

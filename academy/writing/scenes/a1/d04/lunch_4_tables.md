@@ -45,14 +45,14 @@ Alle Tische haben eine Pointe und eine leise Stelle (Nathans Schweigen, Fionas K
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (9, zusammen ~3404 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (9, zusammen ~3403 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `lt4_nathan` — 46g-lunch.js:197 · ~638 Wörter
 - `lt4_love` — 46g-lunch.js:227 · ~0 Wörter
 - `lt4_love_fiona` — 46g-lunch.js:235 · ~319 Wörter
 - `lt4_love_inya` — 46g-lunch.js:251 · ~329 Wörter
 - `lt4_love_marit` — 46g-lunch.js:266 · ~307 Wörter
 - `lt4_love_pippa` — 46g-lunch.js:282 · ~378 Wörter
-- `lt4_love_none` — 46g-lunch.js:297 · ~293 Wörter
+- `lt4_love_none` — 46g-lunch.js:297 · ~292 Wörter
 - `lt4_commons` — 46g-lunch.js:311 · ~518 Wörter
 - `lt4_far` — 46g-lunch.js:333 · ~622 Wörter
 

@@ -33,9 +33,9 @@ Knobeln ohne Pfeil; Bex laut, schnell, verletzt. Pippa und Trixie je ein Satz Hi
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (7, zusammen ~1330 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (7, zusammen ~1329 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_victoria_phone` — 71-q-victoria.js:406 · ~145 Wörter
-- `q_victoria_bex_cut` — 71-q-victoria.js:705 · ~119 Wörter
+- `q_victoria_bex_cut` — 71-q-victoria.js:705 · ~118 Wörter
 - `q_victoria_pippa` — 71-q-victoria.js:640 · ~76 Wörter
 - `q_victoria_trixie` — 71-q-victoria.js:649 · ~103 Wörter
 - `q_victoria_camille` — 71-q-victoria.js:672 · ~167 Wörter

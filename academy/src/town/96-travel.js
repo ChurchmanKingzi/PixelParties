@@ -205,7 +205,7 @@ TALK("petra", {
       N("Petra takes the pass in both hands and turns the pages slowly, checking each stamp against something only she can see."),
       ...RIDS.flatMap(payPage),
       P("\"And that is the last page.\" She closes the pass and holds it for a moment longer than she needs to.", { when: fullDue }),
-      { when: fullDue, say: "petra", text: () => "\"" + WORDS(ALL.length).charAt(0).toUpperCase() + WORDS(ALL.length).slice(1) + " booths. The postman took eleven years. Twenty years ago the council set this aside for whoever came next.\"" },
+      { when: fullDue, say: "petra", text: () => "\"" + WORDS(ALL.length).charAt(0).toUpperCase() + WORDS(ALL.length).slice(1) + " booths. The postman took eleven years. The day he finished, the council set this aside for whoever came next.\"" },
       Object.assign(RW.cards([[["Tarleinn the Traveler"], "BIG"], [["Tarleinn's Floating Island"], "BIG"]], { from: "petra" }), { when: fullDue }),
       { when: fullDue, coins: 150 },
       Object.assign(AFF("petra", 3, "Filled the whole Island Pass"), { when: fullDue }),
@@ -244,7 +244,7 @@ TALK("petra", {
       LEARN("petra_like_1", "petra_dislike_1")]),
     TOPIC("petra_secret", "\"Petra, have you been to all these places?\"", [
       N("Petra takes off her half-moon glasses and lets them hang on their cord. For a while there is only the clock in the bell turret, a little late."),
-      { say: "petra", text: () => "\"I have stamped " + WORDS(ALL.length) + " booths in other people's passes. I have seen eleven of them.\"" },
+      { say: "petra", text: () => "\"I have checked the stamps of " + WORDS(ALL.length) + " booths in other people's passes. I have seen eleven of the booths.\"" },
       P("\"I have never been further than Gate Hill. I walk up there, I look at the road going on, and I walk back. Roads without an end in sight do something to my stomach.\""),
       P("\"The Glass Crater is register number one. The first entry. I would like to see it once, and stamp my own pass there.\" She puts the glasses back on. \"Next year.\""),
       LEARN("petra_secret", "petra_fear", "petra_want"), AFF("petra", 2, "Asked the real question"),

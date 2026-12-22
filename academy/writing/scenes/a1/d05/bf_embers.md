@@ -37,7 +37,7 @@ Ausklang, leise und müde, „loud with other people's quiet“. Kleine Gesten s
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~455 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_embers` — 52-bonfire.js:510 · ~455 Wörter
+- `bf_embers` — 52-bonfire.js:513 · ~455 Wörter
 
 **Auslöser:**
 - Ereignis `bf_embers` → `bf_embers`, Tag 5 22:10–22:45

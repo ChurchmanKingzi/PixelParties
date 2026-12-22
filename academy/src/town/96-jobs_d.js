@@ -352,6 +352,8 @@ add({ id: "d_referee", title: "REFEREE WANTED · SUNDAYS AT THE MILL", by: "anse
 scene("job_d_referee", { steps: [
   N("On an upturned flour barrel by the mill door, two children are playing for a bag of flour that sits between them like a trophy. [[ansel|The miller]] stands in the doorway with his arms folded, looking anywhere else."),
   SAY("ansel", "\"They play. You rule. I grind.\" He doesn't move. He isn't grinding."),
+  // Nach Noors Quest „The Ruling“ ist der alte Fall geklärt; der Zettel stammt noch von vorher
+  { when: (s) => !!(STORY.quest && STORY.quest.done(s, "noor")), text: "The slip is still pinned to the door frame. He has crossed out NEVER AGAIN one last time, in ink, and written NOT YET next to it." },
   N("It goes well for twenty minutes. Then, on the same breath, both children shout the name of a Spell, and both slap a card down."),
   SAY("leo", "\"I SAID IT FIRST!\""), SAY("luz", "\"You said it SECOND, but LOUDER!\""),
   N("Behind you, very quietly, the miller makes a sound like a man who has stood between two players at a table before, twelve years ago, with half the town watching."),
@@ -793,15 +795,15 @@ scene("job_d_water_sail", { steps: [
 
 // ═══════════════ Tag 78 · Odhran: die Leinen hüten ═══════════════
 add({ id: "d_watch", title: "MIND MY LINES", by: "odhran", pay: 12, from: 78,
-  place: "The end of the breakwater, by the Commons", hours: "mornings, 6–10 AM",
-  slip: "WANTED · A PATIENT PERSON TO MIND MY LINES FOR ONE HOUR WHILE I SEE THE DOCTOR ABOUT MY KNEE · THE FISH WILL NOT BOTHER YOU · AFTER, A GAME, AND TEA · 12 SC · O. VAIL, THE BREAKWATER. A small, hopeful fish is drawn at the bottom.",
+  place: "The end of the breakwater, by the Commons", hours: "Thursdays, 6–10 AM",
+  slip: "WANTED · A PATIENT PERSON TO MIND MY LINES FOR ONE HOUR ON THURSDAY WHILE I SEE THE DOCTOR ABOUT MY KNEE · THE FISH WILL NOT BOTHER YOU · AFTER, A GAME, AND TEA · 12 SC · O. VAIL, THE BREAKWATER. A small, hopeful fish is drawn at the bottom.",
   cards: ["Teal Fishing Rod", "Angler Angel", "Deepsea Encounter", "Deepsea Siren", "Deepsea Witch"],
   give: [{ item: "Tin of Sardines" }, { pack: "signature" }, { clothes: "shoes_waders", name: "Odhran's old fishing waders" }],
-  site: [{ map: "breakwater", tx: 43, ty: 29, lid: "w_breakwater_end", label: "Mind Odhran's lines", when: IN("06:00", "10:00") }],
-  scene: "job_d_watch", status: () => "The end of the breakwater, any morning, 6–10 AM." });
+  site: [{ map: "breakwater", tx: 43, ty: 29, lid: "w_breakwater_end", label: "Mind Odhran's lines", when: AND(ON(3), IN("06:00", "10:00")) }],
+  scene: "job_d_watch", status: () => "The end of the breakwater, Thursday, 6–10 AM." });
 scene("job_d_watch", { steps: [
   N("At the end of the breakwater [[odhran|the old angler]] has three rods propped against the bollards, three lines in the water, and a flask of tea. He shows you the rods as if introducing old friends."),
-  SAY("odhran", "\"This one's for the bass. This one's for the bream. This one's for whoever turns up. None of them have turned up in forty-one years, mind. But they might be running late.\""),
+  SAY("odhran", "\"This one's for the bass. This one's for the bream. This one's for whoever turns up. None of them have turned up in forty-one years. But they might be running late.\""),
   N("He limps off up the breakwater. You sit. The water slaps the stones. The gulls eye the bait tin."),
   N("After half an hour, the tip of the middle rod twitches. Then again."),
   { choice: [
@@ -814,7 +816,7 @@ scene("job_d_watch", { steps: [
     onWin: [SAY("odhran", "\"Beaten! Lovely. Lovely game. More tea.\"")],
     onLose: [SAY("odhran", "\"Ah, the deep ones came through for me at the end. They usually do. More tea?\"")] },
   { time: 180 },
-  SAY("odhran", "\"Twelve, and a tin of sardines; they're the only fish I've ever brought home. And a pack the doctor's receptionist gave me for minding her nephew. I only play the one deck.\""),
+  SAY("odhran", "\"Twelve, and a tin of sardines; they're the only fish I've ever brought home. And a pack the pharmacist gave me, for minding his counter while he looked for his glasses. I only play the one deck.\""),
   N("From the tackle box, between the hooks and the cheese, he takes a card in a twist of wax paper, puts it in your shirt pocket and pats it."),
   AFF1("odhran", "minded his lines"),
   ...J.PAY("d_watch")

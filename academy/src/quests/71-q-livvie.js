@@ -816,7 +816,7 @@ OPTS.cati = [
   { text: "\"Is there a cheaper way to get coins off the island?\"", when: (s) => OPEN_(s) && NF("q_livvie_crew_hint")(s),
     steps: [ME("\"Is there a cheaper way to get coins off the island?\""),
       CA(`"Off the record? There's no record." She leans on the grille. "The Second Chance's crew get shore leave in town, and town takes coins. Captain Stroud pays them in Bucks. So on a boat morning, at the bottom of the gangway, they'll swap. Three coins for two Bucks."`),
-      CA(`"Only as much as they mean to drink ashore, mind. A hundred and fifty Bucks a boat, about. And only down there while she's tied up. Up here it's the Academy's rule and my window."`),
+      CA(`"Only as much as they mean to drink ashore. A hundred and fifty Bucks a boat, about. And only down there while she's tied up. Up here it's the Academy's rule and my window."`),
       CA(`"You didn't hear it from me. I'm on the lines that morning. I hear everything."`),
       { flag: "q_livvie_crew_hint" }, LEARN("cati_x_q_crew"),
       { talk: true, time: 2 }] },

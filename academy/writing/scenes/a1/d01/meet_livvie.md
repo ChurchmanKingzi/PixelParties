@@ -41,12 +41,12 @@ Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (7, zusammen ~3699 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (7, zusammen ~3698 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_livvie` — 34-lounge-b.js:889 · ~1113 Wörter
 - `deck_livvie` — 34-lounge-b.js:1263 · ~52 Wörter
 - `mutter_livvie` — 34-lounge-b.js:1274 · ~104 Wörter
 - `post_livvie` — 34-lounge-b.js:1288 · ~193 Wörter
-- `chat_livvie` — 34-lounge-b.js:1054 · ~1250 Wörter
+- `chat_livvie` — 34-lounge-b.js:1054 · ~1249 Wörter
 - `isle_livvie` — 34-lounge-b.js:2076 · ~574 Wörter
 - `chal_livvie` — 46-isle-challenge.js:262 · ~413 Wörter
 

@@ -663,7 +663,7 @@ scene("chat_leona_ferry", {
           { text: "\"Why five minutes fast?\"", steps: [
             { say: "rowan", text: "\"Why five minutes fast?\"" },
             { say: "leona", text: "\"Because the person who comes in late is the person everybody looks at. I prefer to be there already.\"" },
-            { say: "leona", text: "\"Nobody remembers who was in a room first. Try it. It is very restful.\"" },
+            { say: "leona", text: "\"Nobody remembers who was in a room first. Try it. You would be surprised what people say next.\"" },
             LEARN("leona_x_always_early"),
             AFF("leona", 1, "Asked a small exact question")
           ] },
@@ -842,7 +842,7 @@ scene("ferry_sammy", {
   steps: [
     { when: (s)=>!!s.flags["met_sammy"], jump: "again" },
     { text: "The fore deck has three benches bolted to it and all the wind there is. Beyond the last bench, alone at the rail, a slight boy in a long black coat is brooding at the horizon." },
-    { text: "It is a good brood: chin down, one eye lost under a black fringe, a silver cuff on one ear. It would be better if the coat were not flying straight out behind him like a flag, and better still if one corner of it were not hooked fast on a deck cleat." },
+    { text: "It is a good brood: chin down, one eye lost under black bangs, a silver cuff on one ear. It would be better if the coat were not flying straight out behind him like a flag, and better still if one corner of it were not hooked fast on a deck cleat." },
     LEARN("sammy_1"),
     { text: "He tugs at it without looking down, the way you would tug a dog's lead. The cleat keeps it." },
     { say: "sammy", alias: "Boy in a long black coat", text: "\"The sea —\" Low, slow, ominous. Then he sees you, and his voice jumps an octave into something ordinary and rather sweet: \"Oh. Hello. Sorry. I'm not stuck.\"" },
@@ -2045,7 +2045,7 @@ scene("chat_row_b6", {
     { choice: [
       { text: "Stay by Sammy at the edge of the shade.", when: (s)=>!s.flags["chat_sammy_done"], steps: [
         { show: "sammy" },
-        { text: "You stand at the edge of the shade with Sammy. There is a line of sweat along his hairline, under the fringe. He is ignoring it with everything he has." },
+        { text: "You stand at the edge of the shade with Sammy. There is a line of sweat along his hairline, under the bangs. He is ignoring it with everything he has." },
         LEARN("sammy_dislike_4"),
         { choice: [
           { text: "\"Do you keep that coat on all the time?\"", when: (s)=>!s.flags["chat_sammy_1"] && !s.flags["chat_sammy_ferry_2"], steps: [

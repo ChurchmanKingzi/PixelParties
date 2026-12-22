@@ -34,9 +34,9 @@ Still, trocken, beinahe zärtlich ohne ein weiches Wort. Die nasse Hand ist das 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~1242 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (4, zusammen ~1249 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_gideon_end` — 71-q-gideon.js:499 · ~525 Wörter
-- `q_gideon_after` — 71-q-gideon.js:500 · ~357 Wörter
+- `q_gideon_after` — 71-q-gideon.js:500 · ~364 Wörter
 - `q_gideon_phone` — 71-q-gideon.js:508 · ~137 Wörter
 - `q_gideon_sunday` — 71-q-gideon.js:580 · ~223 Wörter
 

@@ -249,7 +249,7 @@ Why the Auxiliary. He signed up for the event-staff track the day he read what i
 - `rowan_x_movie_night` He came to the first Movie Night in the Student Lounge. — `mn_film` (Tag 11, „Der Piratenfilm“) [wenn SEAT(s) === id]
 - `rowan_x_held_tomis_tin` He held Tomi's cash tin in the dark at movie night and gave it back untouched. — `mn_tomi` (Tag 11, „Neben Tomi im Kino“)
 - `rowan_x_called_tomi_crook` He joked at movie night that Tomi's friend price was a crook's price. — `mn_tomi` (Tag 11, „Neben Tomi im Kino“) [Option „"Friend price, crook price. Same thing?"“]
-- `rowan_x_ff_door` After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her t… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
+- `rowan_x_ff_door` After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her f… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
 - `rowan_x_lilia_offer` The captain came to him herself, alone and on foot, on a weekday evening, and offered him her Captain's Choic… — **sicher** `lilia_recruit` (Tag 22–25, „Captain's Choice: Lilia kommt zur Reihe“)
 - `rowan_x_cup_top8` Rowan made the Freshman Cup's top eight and played on the arena stage. — `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) [wenn SEED(s) > 0]
 - `rowan_x_cup_final` Rowan reached the final of the Freshman Cup. — `cup_f8_b` (Tag 20, „Halbfinale“) [wenn nicht !f(s) › wenn DU(s, "cup_sf")]

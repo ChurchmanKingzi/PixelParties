@@ -74,6 +74,8 @@ STORY.factText.rowan_x_shell_story = (s) => { const f = s.flags || {};
 STORY.factText.rowan_x_bonfire_log = (s) => (s.flags || {}).bf_log2 ? "He carried two logs and a drinks crate down to the Bonfire Mixer; Baylee called him a show-off and then thanked him." : null;
 
 // ══ Beat 1: Holz und Grill (18:00) ══
+// am Mittwoch bei Truth or Dare schon vom Licht im Waschsalon erzählt (42-truth-or-dare.js)?
+const BF_TOLD = (s) => !!s.flags["tod_laundromat_light"];
 scene("bf_wood", {
   background: "bonfire_pit",
   steps: [
@@ -251,7 +253,7 @@ scene("bf_song", {
       { text: "Go over and stand with the boy at the edge of the light.", steps: [
         { text: "You go and stand beside him in the cold sand. He stays very still, then whispers out of the side of his mouth, in a perfectly ordinary voice." },
         SAY("sammy", "\"Are you being mysterious too? We could be mysterious together. It's more efficient.\""),
-        { text: "You are mysterious together for one whole song. It is, honestly, quite restful." },
+        { text: "You are mysterious together for one whole song. It is, honestly, the most fun you have had standing still." },
         AFF("sammy", 1, "Stood with me at the edge")] }
     ] },
     { time: 20 }
@@ -470,9 +472,10 @@ scene("bf_round", {
     SAY("odalys", "\"Rowan. Mijo.\" She nods at it. \"Your turn.\""),
     { choice: [
       { text: "Tell them about the light in the laundromat.", steps: [
+        Object.assign(ME("\"Some of you had the short version on Wednesday.\""), { when: BF_TOLD }),
         ME("\"My aunt Dee runs a laundromat. We live over it.\" The shell is heavier than it looks. \"When I'm out, she leaves the light on downstairs. All night, every night, until I'm home. Costs her a fortune.\""),
         ME("\"It's on now, probably.\""),
-        { text: "Nobody says anything, which is the rule, and which is also, it turns out, the right answer. Across the fire Fiona has gone very still. Mama Odalys looks at you for a long moment over the top of the pot." },
+        { text: (s) => "Nobody says anything, which is the rule, and which is also, it turns out, the right answer. Across the fire Fiona " + (BF_TOLD(s) ? "nods, once, like somebody hearing a hymn she knows" : "has gone very still") + ". Mama Odalys looks at you for a long moment over the top of the pot." },
         SAY("odalys", "\"Good. Now we know who to write to.\""),
         WITNESS(ALL, "rowan_x_laundromat_light", "rowan_x_aunt_dee"),
         { flag: "bf_shell_light" }, AFF("odalys", 2, "Told the shell about his aunt's light"), FEEL("fiona", "rowan", 1, "The light left on for him")] },

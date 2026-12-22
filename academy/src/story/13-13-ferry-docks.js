@@ -475,7 +475,7 @@ scene("quad_address", {
     },
     { show: "vicar" },
     {
-      text: "In front of the tower, a tall woman in a navy suit stands completely still. Gray-streaked braids coiled high, reading glasses on a silver chain. She waits for silence, and gets it in about four seconds."
+      text: "In front of the tower, a tall woman in a navy suit stands completely still. Gray-streaked braids coiled high, reading glasses on a silver chain. She waits for silence, and it comes at once, from the front of the crowd to the back."
     },
     { say: "vicar", text: "\"Good morning.\"" },
     { text: "Thirty-eight new heartbeats, all in tempo." },

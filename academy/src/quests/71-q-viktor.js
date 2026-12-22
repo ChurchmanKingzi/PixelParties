@@ -546,7 +546,7 @@ scene("q_viktor_felix", {
     VK(`"I don't."`),
     SAY("felix", `"I know. That's the assignment under the assignment."` + " He smiles, slowly. " + `"What color is the ground today?"`),
     N("Viktor draws for a while. Then, without looking up, as if it costs him exactly one coin:"),
-    VK(`"Gray. Gray-green where it's wet."` + " A pause. " + `"I spent four months on an ice sheet with a survey crew. Nobody's face out there. Everybody's in a hood."` + " A pause. " + `"I got good at boots."`),
+    VK(`"Gray. Gray-green where it's wet."` + " A pause. " + `"The ice sheet. Four months, with the survey crew. Nobody's face out there. Everybody's in a hood."` + " A pause. " + `"I got good at boots."`),
     LEARN("viktor_4"),
     SAY("felix", `"There it is."`),
     N("He doesn't help. He doesn't touch the pencil. When he goes, he puts a hand on Viktor's shoulder for a second, and Viktor lets him."),
@@ -623,13 +623,13 @@ const VERDICT_A = [
   N("Felix looks at the drawing. Then at you. Then at the drawing. He does it three times, slowly, as if he were checking one against the other, which he is."),
   SAY("felix", `"First face you've drawn."` + " A pause. " + `"It's still a survey."` + " He touches the corner of the paper, not the face. " + `"It's also him."`),
   SAY("felix", `"Somebody's been talking to Eloise."`, { when: (s) => LK.hasColor(s) }),
-  SAY("felix", `"Distinction. I'm writing it down before I can change my mind, and I won't."`),
+  SAY("felix", `"An A. I'm writing it down before I can change my mind, and I won't."`),
   N("He pins it on the critique wall himself, where Viktor's empty oval used to be, between somebody's dragon and somebody's Hero in armor."),
   N("Viktor takes a folded sheet out of his folder and holds it out to you. And for once, while he does it, he's looking at you. Not at the window. Not at the horizon. You."),
   VK(`"The contours. Yours."`),
   { item: "Viktor's Survey" },
   LK.end("A"), SET("q_viktor_end", "A"), LEARN("felix_x_q_verdict"), AFF(ID, 3, "Sat for his first face"),
-  NOTE("viktor", "Drew his first face from life: mine. Felix gave it a distinction. He gave me the contour study.")
+  NOTE("viktor", "Drew his first face from life: mine. Felix gave it an A. He gave me the contour study.")
 ];
 const VERDICT_B = [
   LK.photo(),
@@ -814,7 +814,7 @@ scene("q_viktor_photo_ask", {
 scene("q_viktor_alone_ask", {
   steps: [ME("\"Did Felix see the drawing? I missed it.\""),
       { when: (s) => V(s, "q_viktor_end") === "B", jump: "b" },
-      VK(`"He saw it."` + " A pause. " + `"Distinction."` + " He says it like the name of a minor road."),
+      VK(`"He saw it."` + " A pause. " + `"An A."` + " He says it like the name of a minor road."),
       VK(`"He said it's still a survey. And that it's also you."`),
       N("He takes a folded sheet out of his folder and gives it to you, and looks at you while he does it."),
       { item: "Viktor's Survey" }, AFF(ID, 1, "Sat for his first face"),

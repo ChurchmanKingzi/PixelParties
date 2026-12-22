@@ -94,6 +94,6 @@ Kleine Alltagsbilder, trocken; Rowan lernt Teobalts Ordnung beim Tun (die Bodenr
 **Figuren (Anzahl Redezeilen):** teobalt (7)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `q_teobalt_log_seen` → Logik in 71-q-teobalt.js
+- `q_teobalt_log_seen` → `q_teobalt_days` (Tag 31–47, „The Thing That Can't Be Scheduled VII – Die Liste“), Logik in 71-q-teobalt.js
 - `q_teobalt_checked` → Logik in 71-q-teobalt.js
 <!-- GEN:END -->

@@ -342,9 +342,9 @@ TALK("ophelia", "classes", {
     { when: DAY(3), ...LEARN("rox_x_weak_legs") },
     { when: DAY(5), say: "ophelia", text: (s) => "\"Card Design with the Founder " + (s.minutes < 630 ? "this morning. He tells stories." : "this morning, if you went. He tells stories.") + " Write down the exercises; forget the stories.\"" },
     { when: DAY(5), ...LEARN("chuck_1") },
-    "\"The second-floor tap in Rare Hall has been dripping since August. I fixed it this morning. Nobody asked who did. Good.\"",
+    "\"The second-floor faucet in Rare Hall has been dripping since August. I fixed it this morning. Nobody asked who did. Good.\"",
     LEARN("ophelia_6", "ophelia_like_2"),
-    NOTE("ophelia", "Fixed a dripping tap in Rare Hall herself, and was pleased that nobody asked who did it."),
+    NOTE("ophelia", "Fixed a dripping faucet in Rare Hall herself, and was pleased that nobody asked who did it."),
     { choice: [
       { text: "\"You fix taps?\"", steps: [
         "\"Somebody has to. The porter's form takes nine days. A washer takes four minutes.\"",
@@ -357,7 +357,7 @@ TALK("ophelia", "classes", {
       { text: "\"I won't mention it.\"", steps: [
         "\"Good.\"",
         N("She almost smiles. Almost."),
-        AFF("ophelia", 1, "You didn't make a fuss about the tap."),
+        AFF("ophelia", 1, "You didn't make a fuss about the faucet."),
       ] },
     ] },
   ],
@@ -437,7 +437,7 @@ TALK("ophelia", "bonfire", {
 });
 TALK("ophelia", "town", {
   main: [
-    { when: HERE("ophelia", "town"), text: "Ophelia is coming down Main Street with a string bag: a tin of soup, a card of darning thread, a paper twist of tap washers." },
+    { when: HERE("ophelia", "town"), text: "Ophelia is coming down Main Street with a string bag: a tin of soup, a card of darning thread, a paper twist of faucet washers." },
     { when: HERE("ophelia", "town"), ...LEARN("ophelia_6") },
     { when: HERE("ophelia", "town"), say: "ophelia", text: "\"Washers are cheaper on the quay side. Everything is cheaper on the quay side except the fish.\"" },
     { when: (s) => !HERE("ophelia", "town")(s), say: "ophelia", text: "\"Town. I went at nine and I'm back. Washers are cheaper on the quay side, if you ever need washers.\"" },
@@ -963,7 +963,7 @@ TALK("saoirse", "club_fair", {
       { text: "\"What does she look for?\"", steps: ["\"Ask her. I've been asking for three years and she just smiles at me.\""] },
       { text: "\"Got another apple?\"", steps: [
         N("She produces one from a jacket pocket, polishes it on her rash vest and lobs it to you underhand."),
-        "\"Good catch. That's a point in your favor. I don't keep the points, mind.\"",
+        "\"Good catch. That's a point in your favor. I don't keep the points.\"",
         { choice: [
           { text: "\"Who does keep them?\"", steps: ["\"The captain. In her head. Terrifying, isn't it?\" She bites her apple, delighted."] },
           { text: "\"You'll cut your feet on this grass, you know. The store sells sandals.\"", steps: [

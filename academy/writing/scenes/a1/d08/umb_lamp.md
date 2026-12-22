@@ -35,8 +35,8 @@ Langsame, ehrliche Arbeitsszene; Silas wortkarg und genau, prüft durch Nicht-Pr
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~687 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_lamp` — 57-arc1-rope.js:504 · ~687 Wörter
+**Code-Szenen** (1, zusammen ~713 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_lamp` — 57-arc1-rope.js:504 · ~713 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

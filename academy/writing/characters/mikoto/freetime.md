@@ -121,7 +121,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | evening1 | 1 | `Grund` | 12 | 4 | 0 | **0** | 10 Fakten |
 | day2 | 2 | `Grund` `design_lab` `main_gate` `rare_lobby` | 44 | 17 | 0 | **0** | 4 Fakten |
 | classes | 3, 5 | `Grund` | 17 | 9 | 1 | **0** | 5 Fakten |
-| club_fair | 3–4 | `Grund` | 13 | 5 | 0 | **0** | 4 Fakten |
+| club_fair | 3–4 | `Grund` | 14 | 6 | 0 | **0** | 4 Fakten |
 | bonfire | 5–6 | `Grund` | 16 | 8 | 0 | **0** | 4 Fakten |
 | town | 6–7 | `Grund` | 12 | 5 | 0 | **0** | 3 Fakten |
 | beach | 7 | `Grund` | 13 | 6 | 0 | **0** | 2 Fakten |

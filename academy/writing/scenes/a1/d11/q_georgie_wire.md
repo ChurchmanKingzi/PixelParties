@@ -33,9 +33,9 @@ Still und genau; das Wort „friend“ wird nicht kommentiert, nur gezählt. Cat
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~786 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_georgie_wire` — 71-q-georgie.js:515 · ~663 Wörter
-- `q_georgie_late` — 71-q-georgie.js:568 · ~123 Wörter
+**Code-Szenen** (2, zusammen ~790 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_georgie_wire` — 71-q-georgie.js:515 · ~665 Wörter
+- `q_georgie_late` — 71-q-georgie.js:568 · ~125 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_georgie_wire` → `q_georgie_wire` 16:30–16:58

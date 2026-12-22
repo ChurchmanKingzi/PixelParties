@@ -32,7 +32,7 @@ Geschäftiges, komisches Vorspiel. Jede Figur in einem Satz, Baylees Wortkarghei
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~560 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_wood` — 52-bonfire.js:77 · ~560 Wörter
+- `bf_wood` — 52-bonfire.js:79 · ~560 Wörter
 
 **Auslöser:**
 - Ereignis `bf_wood` → `bf_wood`, Tag 5 18:00–18:45

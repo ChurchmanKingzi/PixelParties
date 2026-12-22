@@ -44,7 +44,7 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (8, zusammen ~5979 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (8, zusammen ~5995 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `freya_evening` — 41-freya-evenings.js:166 · ~93 Wörter
 - `freya_visit1` — 41-freya-evenings.js:215 · ~1147 Wörter
 - `freya_visit2` — 41-freya-evenings.js:347 · ~591 Wörter
@@ -52,7 +52,7 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 - `freya_visit3` — 41-freya-evenings.js:512 · ~828 Wörter
 - `freya_again` — 41-freya-evenings.js:860 · ~1350 Wörter
 - `freya_night_again` — 41-freya-evenings.js:1027 · ~535 Wörter
-- `freya_end` — 41-freya-evenings.js:1198 · ~999 Wörter
+- `freya_end` — 41-freya-evenings.js:1198 · ~1015 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` (freya) → `freya_evening`
@@ -82,6 +82,7 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 - `freya_open_secret` ← `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“)
 - $freya_night_day ← (Motor/Hülle oder nie gesetzt)
 - hat gehört `hedda:rowan_x_slept_with_freya` ← (Motor/Hülle oder nie gesetzt)
+- hat gehört `trixie:rowan_x_slept_with_freya` ← (Motor/Hülle oder nie gesetzt)
 - weiß `freya_x_unread_ending` („She has never read the end of the book she keeps over her face, thoug…“) ← (Motor/Hülle oder nie gesetzt)
 - weiß `rowan_x_slept_with_freya` („He sometimes spends the night with Freya in Bungalow 2; both say it i…“) ← (Motor/Hülle oder nie gesetzt)
 
@@ -222,7 +223,7 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 - Notiz hedda: „Paints protest banners and dries them on the porch rail of bungalow 2.“ — über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1080 › wenn nicht $freya_day === s.day › … (`freya_again`)
 - … und 21 weitere
 
-**Figuren (Anzahl Redezeilen):** freya (158), hedda (14), trixie (11), nathan (1)
+**Figuren (Anzahl Redezeilen):** freya (159), hedda (14), trixie (11), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `hedda_5` („She counts the birds on the island every morning and keeps the figure…“) → Freetime hedda

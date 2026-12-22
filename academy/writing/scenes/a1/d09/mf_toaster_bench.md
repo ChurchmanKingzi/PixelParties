@@ -16,7 +16,7 @@ status: neu
 Abends auf der Veranda von Bungalow 4 baut Maisie den Toaster, den sie Fiona am Truth-or-Dare-Feuer versprochen hat: einer, der nur im Dunkeln toastet. Fiona „spezifiziert“. Rowan findet die beiden zusammen.
 
 ## Festgelegt
-- Zweier-Begegnung über die LATER-Reihen in `90-people.js`, Tage 9–14, 21:00, nur nach `tod_attended`; Flag `mf_toaster_bench`, Fakt `maisie_x_dark_toaster`.
+- Zweier-Begegnung über die LATER-Reihen in `90-people.js`, Tage 9–14, 21:00, nur nach `tod_attended`; Flag `mf_toaster_bench`, Tag in `vars.mf_toaster_day`, Fakt `maisie_x_dark_toaster`.
 - Rowans Wahl bringt kleine Zuneigung (±1) bei Maisie bzw. Fiona.
 - Löst Maisies Versprechen aus `tod_night` ein (früher O-064).
 - Auf Fionas Route (`romance_route` = fiona) zusätzlich: Der Toaster bekommt zwei Schlitze („It means I like toast, Maisie.“).
@@ -42,7 +42,7 @@ Warme Bastelkomik in zwei Stimmen: Maisie ländlich-britisch, Fiona gotisch-för
 
 **Entscheidungen des Spielers:**
 - Auswahl
-  - „Hold the head torch while she tests it.“ → Affection maisie +1 (Tested the sensor for me)
+  - „Hold the headlamp while she tests it.“ → Affection maisie +1 (Tested the sensor for me)
   - „"Why does it matter if somebody's watching?"“ → Affection fiona +1 (Asked the client, not the builder)
   - „"Wouldn't it be easier to just buy her one?"“ → Affection maisie -1 (Said I should just buy one)
   - „Leave them to their project.“ → +mf_toaster_bench

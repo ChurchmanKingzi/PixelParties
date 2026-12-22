@@ -276,7 +276,38 @@ scene("rj101_d4", {
         { flag: "rj101_person" }
       ] }
     ] },
-    N("She works through two more cases, a card that did not say what its owner thought it said and a pair of players with one rulebook between them. By the third, half the room is writing in the same small, square hand. Hers, you realize, is contagious."),
+    // Zweiter Fall: Nathan und Rowan spielen ihn vor
+    N("For the second case she moves a desk into the middle of the room, sets two chairs to it, and reads two names off her list without looking at either of you. One is yours. The other is Nathan's."),
+    SAY("hana", "\"Mr. Whisper. The card you have just played says: draw one card. Please draw two.\""),
+    SAY("nathan", "\"On PURPOSE?\""),
+    SAY("hana", "\"By accident. Convincingly, please.\""),
+    N("Nathan draws two cards by accident. It is the least convincing thing anybody has ever done. Then, out of pure nerves, he shuffles them into his hand, and you watch the color leave his face as he works out what that means."),
+    SAY("hana", "\"Now nobody at this table knows which card is the extra one. That was not in my notes, Mr. Whisper. It is better.\" She turns to you. \"Mr. Vance. You are his opponent. What do you do?\""),
+    { choice: [
+      { text: "Put your hand up. \"Judge.\"", hint: "By the book", steps: [
+        ME("\"Judge.\""),
+        N("Your hand goes up. It is a strange thing to do to a friend, even for a grade. Nathan looks at it the way people look at a storm flag."),
+        SAY("hana", "\"Good. That hand is not an accusation, and it protects him as well. If you had said nothing, and he had won, he would have wondered about it for a year.\""),
+        SAY("nathan", "\"I would! I'd wonder about it for TWO!\""),
+        AFF("hana", 1, "Called a judge on a friend")
+      ] },
+      { text: "\"Just put one back, Nathan. It's fine.\"", hint: "Friendly", steps: [
+        ME("\"Just put one back, Nathan. It's fine.\""),
+        SAY("nathan", "\"Which one?\""),
+        N("It is a very good question. He fans his hand out toward you, and you find that you don't know, either. Neither does the room."),
+        SAY("hana", "\"You have just made a ruling, Mr. Vance. It was quick, it was kind, and it cannot be carried out. This is why there are judges.\"")
+      ] },
+      { text: "Say nothing. It's Nathan.", hint: "Loyal", steps: [
+        N("You look at the desk. So does Nathan. It goes on for some time, and it is remarkable how loud two people looking at a desk can be."),
+        SAY("hana", "\"Mr. Whisper has one card too many, and now he has a friend who knows it. That is two people with a problem.\" She waits until you look up. \"It was well meant. Write that down, too. Most of them are.\"")
+      ] }
+    ] },
+    SAY("noor", "\"The hand is shown to both players,\" Noor says, from the second row, in the voice of somebody reading a label. \"One card is taken from it by chance and shuffled back into the deck. To be precise: by chance, and not by preference. Nobody at the table is permitted to be clever about it.\""),
+    SAY("hana", "\"Correct. And after that?\""),
+    N("Nobody knows. Even Noor turns back a page. Then, very quietly, for him:"),
+    SAY("nathan", "\"…Say sorry?\""),
+    SAY("hana", "\"That is not in the rulebook, Mr. Whisper.\" She considers it. \"Do it anyway.\""),
+    N("The last case is a pair of players with one rulebook between them. By then, half the room is writing in the same small, square hand. Hers, you realize, is contagious."),
     SAY("hana", "\"Terminology is not decoration. It is the only thing between a ruling and a fight. We will learn the words. I would ask you to learn them correctly, rather than quickly.\""),
     SAY("hana", "\"A correction to my own phrasing a moment ago: not 'decision', but 'ruling'. A judge issues rulings. Thank you.\" She says it as if she is thanking somebody for a favor. Nobody in the room dares breathe."),
     { run: (s) => { s.minutes = Math.max(s.minutes, HM("13:50")); } }

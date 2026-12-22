@@ -628,7 +628,7 @@ scene("cup_r4", { steps: [
     return w === 3 ? "Last round. Three and nothing. Win, and you're one of the two unbeaten. Lose, and you are probably still in." :
       w === 2 ? "Last round. Two and one. This is the bubble: win and you're in the eight. Lose and you watch tomorrow from the stands." :
       w === 1 ? "Last round. One and two. The top eight are gone, mathematically. What is left is pride, which is heavier than it sounds." :
-      "Last round. Nothing and three. Nobody in the room is watching your table, which is restful, in its way."; }),
+      "Last round. Nothing and three. Nobody in the room is watching your table, which is a kind of present, in its way."; }),
   ...BLOCK(4),
   AT("14:40"),
   N("Around you the last tables finish one by one. At table one, Georgie signs her fourth slip without looking up, and the scouts on the gallery write."),

@@ -33,8 +33,8 @@ Müde, warm, Mama bestimmt. Teobalt zählt keine Minuten. Kein großes Wort; das
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~874 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_teobalt_return` — 71-q-teobalt.js:977 · ~778 Wörter
-- `q_teobalt_after` — 71-q-teobalt.js:1046 · ~96 Wörter
+- `q_teobalt_return` — 71-q-teobalt.js:978 · ~778 Wörter
+- `q_teobalt_after` — 71-q-teobalt.js:1047 · ~96 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_teobalt_return` → `q_teobalt_return`

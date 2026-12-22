@@ -128,7 +128,7 @@ scene("lt3_commons", { steps: [
   T("sammy", `Another low thought, hardly more than breath: "…And the coat. Is the coat too much? For a fire? It'll be warm. By the fire."`),
   T("tobias", `"It's a coat. Ain't a crime." A beat. "Saw worse in the Home. Fella wore a bin liner to his own birthday."`),
   { choice: [
-    { text: "\"The coat's part of the fire.\"", steps: [ME(`"The coat's part of the fire."`), T("sammy", `He goes very pink under the fringe. "Thank you." Ordinary. Then, low, with immense dignity: "It was always going to be."`), AFF("sammy", 1, "Stood up for the coat")] },
+    { text: "\"The coat's part of the fire.\"", steps: [ME(`"The coat's part of the fire."`), T("sammy", `He goes very pink under the bangs. "Thank you." Ordinary. Then, low, with immense dignity: "It was always going to be."`), AFF("sammy", 1, "Stood up for the coat")] },
     { text: "\"You'll cook in it. Take it off for an hour.\"", steps: [ME(`"You'll cook in it. Take it off for an hour."`), T("sammy", `Stricken. "An hour." Ordinary, small: "I don't know what I'd do with my hands."`), T("tobias", `"Hold a cup."`), T("sammy", `"…A cup."`)] } ] },
   N("Under the table, a hand in a striped blanket pushes a lidless cup of something black and steaming across the bench to your tray. A single spoon stands in it, without help."),
   T("dmitri", `One eye, barely open: "Tea. Nine minutes."`),
@@ -264,7 +264,7 @@ scene("lt4_love_inya", { steps: [
 ] });
 
 scene("lt4_love_marit", { steps: [
-  T("marit", `"TEMPO AND RESOURCE! A TRAGEDY IN THREE CURRENCIES!" [[marit|Marit]] is on her feet at the Rare Hall bench, fork aloft, and the tables on both sides have gone quiet to watch."`),
+  T("marit", `"TEMPO AND RESOURCE! A TRAGEDY IN THREE CURRENCIES!" [[marit|Marit]] is on her feet at the Rare Hall bench, fork aloft, and the tables on both sides have gone quiet to watch.`),
   T("marit", `"Act One: the hero has three actions, a handful of Gold and a hand of cards! The audience knows he is going to spend all of them! He is going to spend ALL of them!"`),
   T("noor", `"The lecture was ninety minutes," says [[noor|Noor]], dry as a ruled line. "The tragedy is considerably shorter."`),
   T("marit", `"I'M CUTTING FOR TIME!"`),
@@ -304,7 +304,7 @@ scene("lt4_love_none", { steps: [
     { text: "Pick Fiona's two-column ledger.", steps: [ME(`"I'm using Fiona's. What was spent, what was owed."`), T("fiona", `Very slowly, without looking up: "One's flattered."`), { flag: "lt4_ledger_fiona" }, AFF("fiona", 1, "Chose her ledger")] },
     { text: "Pick Leona's: date, time, place, who saw.", steps: [ME(`"Leona's. Date, time, place, who saw."`), T("leona", `Mild. "Witnesses are optional." She considers it. "I'd keep them."`), { flag: "lt4_ledger_leona" }, AFF("leona", 1, "Chose her ledger")] },
     { text: "Pick Maisie's: a spring.", steps: [ME(`"Maisie's. With a spring."`), T("maisie", `She lights up like a bulb on a good connection. "He's got it! Aye — he's got it. Give it a month and it'll bounce to the right page by itself."`), { flag: "lt4_ledger_maisie" }, AFF("maisie", 1, "Chose her ledger")] } ] },
-  T("fiona", `"I observe," says Fiona, "that nobody has said anything about Santángel's hands. He turned the ring when he spoke of the second currency. One does not do that unless one has lost something to it."`), T("leona", `"Mild. The ring is a World Championship finalist's." A pause. "You're probably right."`),
+  T("fiona", `"I observe," says Fiona, "that nobody has said anything about Santángel's hands. He turned the ring when he spoke of the second currency. One does not do that unless one has lost something to it."`), T("leona", `"The ring is a World Championship finalist's." A pause. "You're probably right."`),
   LEARN("fiona_x_ring_theory")
 ] });
 
@@ -443,7 +443,7 @@ scene("lt5_far", { steps: [
     { text: "\"Seven. Let people have a run.\"", steps: [ME(`"Seven. Let people have a run."`), T("noor", `A pause, a small frown. "Seven is defensible. It is above the median." She writes it. "I shall note that the dissent was recorded."`), { run: (s) => { s.vars.lt5_noor_clause = 7; } }, { flag: "lt5_noor_clause" }, LEARN("noor_x_plank_clause")] },
     { text: "\"No cap. Goodwill's the whole point.\"", steps: [ME(`"No cap. Goodwill's the whole point."`), T("noor", `A very long silence. "That," says Noor, "is the single most optimistic sentence I have heard this week." She does not write it down. She does not cross anything out either.`), { run: (s) => { s.vars.lt5_noor_clause = 0; } }] } ] },
   T("victoria", `"I have read of bonfires," says [[victoria|Victoria]], one thing at a time, "in fourteen novels. In twelve of them, somebody is kissed. In two, somebody is rescued from the sea. I shall prepare for both."`),
-  T("sunny", `[[sunny|Sunny]] is already laughing, in the middle of the sentence, before she's finished it: "Well, I can do the sea one!`),
+  T("sunny", `[[sunny|Sunny]] is already laughing, in the middle of the sentence, before she's finished it: "Well, I can do the sea one!"`),
   T("sunny", `"Knee-deep and no further after dark, that's the rule, and it's not mine, it's the one from the Coralhaven beach where I learned to — knee-deep!" She holds a hand flat at her own knee. "Past that, it's me you answer to."`),
   T("victoria", `"I shall remember the knee."`),
   T("junho", `[[junho|Jun-ho]], very evenly, to the napkin: "An observation: no one has specified the dancing. A proposed adjustment: a count. Three beats, then three beats, then a turn. Version zero point two."`),

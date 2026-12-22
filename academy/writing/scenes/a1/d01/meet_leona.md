@@ -36,9 +36,9 @@ Leise, mild, trocken – Leonas Witz ist so unbewegt, dass Rowan erst eine Sekun
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~2057 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (4, zusammen ~2061 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_leona` — 38-rows.js:540 · ~667 Wörter
-- `chat_leona_ferry` — 38-rows.js:649 · ~903 Wörter
+- `chat_leona_ferry` — 38-rows.js:649 · ~907 Wörter
 - `leona_books_ferry` — 38-rows.js:807 · ~182 Wörter
 - `chal_leona` — 46-isle-challenge.js:137 · ~305 Wörter
 

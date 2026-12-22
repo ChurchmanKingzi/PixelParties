@@ -1421,7 +1421,7 @@ scene("chat_tomi", {
           { text: "\"Where does the chain end?\"", steps: [
             { say: "rowan", text: "\"Where does the chain end?\"" },
             { text: "For once he does not answer at the speed of the question." },
-            { say: "tomi", text: "\"Ground floor.\" A beat. \"A flat, I mean. No stairs. For somebody who's done enough of them.\"" },
+            { say: "tomi", text: "\"Ground floor.\" A beat. \"An apartment, I mean. No stairs. For somebody who's done enough of them.\"" },
             LEARN("tomi_x_ground_floor"),
             { say: "tomi", text: "\"That's a lot of binders from here.\" And the patter is back, as if it had only stepped out for air. \"So. Sleeves?\"" },
             AFF("tomi", 1, "Asked where it ends")
@@ -1656,7 +1656,7 @@ scene("chat_anni", {
           ] },
           { text: "\"What was the best thing anybody tried to get past him?\"", steps: [
             { say: "rowan", text: "\"What was the best thing anybody tried to get past him?\"" },
-            { say: "anni", text: "\"Forty-one tortoises. In a cello case.\" Without a flicker. \"The man had a very good suit and a letter from an orchestra. The orchestra was real. He was not in it.\"" },
+            { say: "anni", text: "\"Twenty-three tortoises. In a cello case.\" Without a flicker. \"The man had a very good suit and a letter from an orchestra. The orchestra was real. He was not in it.\"" },
             { say: "rowan", text: "\"What gave him away?\"" },
             { say: "anni", text: "\"The cello case had air holes.\" The corner of her mouth moves, and is corrected. \"My father says the charming ones never think about the tortoises.\"" },
             AFF("anni", 2, "Asked for the story")
@@ -1916,7 +1916,7 @@ scene("table_rowan_vs_inya", {
         { say: "inya", text: "\"I win.\" As if testing it. \"I win. I actually — I beat the Wildcard.\"" },
         { say: "gideon", text: "\"So you have.\"" },
         {
-          text: "He stands, and in the same motion takes up his gloves. It is the first time all morning that he has looked entirely sure of himself."
+          text: "He stands, and in the same motion takes up his gloves. It is the first time all morning that he has looked entirely awake."
         },
         {
           say: "gideon",

@@ -34,7 +34,7 @@ Großes Ensemble im Vorbeigehen, jede Figur mit einem Auftrittsbild. Leicht, fes
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~659 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_crowd` — 52-bonfire.js:168 · ~659 Wörter
+- `bf_crowd` — 52-bonfire.js:170 · ~659 Wörter
 
 **Auslöser:**
 - Ereignis `bf_crowd` → `bf_crowd`, Tag 5 19:20–20:15

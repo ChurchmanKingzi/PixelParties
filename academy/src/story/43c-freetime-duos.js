@@ -29,7 +29,7 @@ scene("mf_toaster_bench", {
   background: "commons_beach",
   steps: [
     { when: F("mf_toaster_bench"), end: true },
-    { text: "Past nine, and the row is dark between its porch lamps. The lamp on bungalow 4 is off. Only Maisie's bench is lit, by a head torch aimed at a toaster in eleven pieces." },
+    { text: "Past nine, and the row is dark between its porch lamps. The lamp on bungalow 4 is off. Only Maisie's bench is lit, by a headlamp aimed at a toaster in eleven pieces." },
     { show: ["maisie", "fiona"] },
     { text: "Fiona sits on the top step behind her, in the dark she prefers, both hands folded on the handle of a closed parasol. She has the air of a client." },
     { say: "maisie", text: "\"Rowan! Come and see. Out of a skip by the harbour, this, and nowt wrong with it but its manners.\"" },
@@ -41,8 +41,8 @@ scene("mf_toaster_bench", {
     { when: FROUTE, say: "maisie", text: "\"And she wants two slots, love. I said what for, two? She went ever so quiet. In the dark. I know what that means.\"" },
     { when: FROUTE, say: "fiona", text: "\"It means I like toast, Maisie.\"" },
     { choice: [
-      { text: "Hold the head torch while she tests it.", steps: [
-        { text: "She hands you the torch, drops in a slice of bread and pushes the lever. You lean in to see. The toaster clicks, appears to consider you, and pops the bread straight back up, as white as it went in." },
+      { text: "Hold the headlamp while she tests it.", steps: [
+        { text: "She hands you the flashlight, drops in a slice of bread and pushes the lever. You lean in to see. The toaster clicks, appears to consider you, and pops the bread straight back up, as white as it went in." },
         { say: "maisie", text: "\"Ha! See that? It knew you were looking. That's the sensor working, that is.\" She takes the torch back. \"Ta, love. Best test I've had all week.\"" },
         AFF("maisie", 1, "Tested the sensor for me")
       ] },
@@ -60,16 +60,16 @@ scene("mf_toaster_bench", {
       ] },
       { text: "Leave them to their project.", steps: [
         { text: "You leave them to it. Halfway down the boardwalk you hear the toaster click, and Maisie say \"Oh, you absolute article,\" with great affection." },
-        { flag: "mf_toaster_bench" },
+        { flag: "mf_toaster_bench" }, { run: (s) => { s.vars.mf_toaster_day = s.day; } },
         { time: 5 },
         { end: true }
       ] }
     ] },
-    { say: "maisie", text: "\"Fortnight, give or take. And a fire, give or take.\"" },
+    { say: "maisie", text: "\"A week, give or take. And a fire, give or take.\"" },
     { say: "fiona", text: "\"I shall wait. Waiting is the family trade.\"" },
     NOTE("maisie", "Is building Fiona's dark toaster at her porch bench at night, out of one she found in a skip. Fiona is 'consulting'."),
     NOTE("fiona", "Has given Maisie three rules for her toaster: it does not toast while watched, it rings once when done, and it is black."),
-    { flag: "mf_toaster_bench" },
+    { flag: "mf_toaster_bench" }, { run: (s) => { s.vars.mf_toaster_day = s.day; } },
     { time: 15 }
   ]
 });

@@ -215,7 +215,7 @@ const POOLS = {
   steps: [
     L("You sit on the warm top step of Monia Hall, between two columns, and watch the path down to the Quad.", SUN),
     L("The name plate by the door catches the light: MONIA HALL, and under it, smaller, two words in somebody's handwriting: Thank you. Who to, it doesn't say.", DAY),
-    L("The steps are worn hollow in the middle by years of people sitting exactly where you are. You sit a little to the left, out of respect."),
+    L("The steps are already a little polished in the middle, where everybody sits, which is exactly where you are. You sit a little to the left, out of respect."),
     L("From up here you can see the clock tower, a slice of the Quad and the back of everybody's head. It's a good spot for nothing in particular.", AND(DRY, DAY)),
     L("The stone is still cool from the night. Somewhere inside a door is propped, and the hall breathes out floor polish.", TOD("dawn", "morning")),
     L("Afternoon sun on the steps. You close your eyes for a bit, and the Quad goes on without needing you.", AND(SUN, TOD("afternoon"))),

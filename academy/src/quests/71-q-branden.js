@@ -198,7 +198,7 @@ function AFTER(n) {
   // ── der Zettel ──
   if (n === 1) steps.push(
     N("He pulls a page from a school notebook out of his sleeve, folded in four, and flattens it on the table with both hands."),
-    BR("\"Turn sheet. A NEW one. For this.\" He writes GAME ONE at the top, in capitals, with his tongue out."),
+    BR("\"Turn sheet. A NEW one. For this.\" He writes GAME ONE at the top, in capitals, so hard that the pencil squeaks."),
     { when: IS(1, "met"), choice: [
       OPT("\"Where did it go wrong?\"", [
         N("He frowns at the cards for a long time, which for Branden is eleven seconds."),

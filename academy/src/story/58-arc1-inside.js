@@ -224,7 +224,7 @@ scene("umb_ruins_night", {
     { text: "At the first gray he kicks earth over the fire, puts the pot back exactly where it was, and pushes the tube of tracings in behind the woodpile in the lean-to, beside something wrapped in oilcloth that he doesn't explain." },
     SAY("viktor", `"Go down by the beach path, not the Quad." A pause. "The big proctor walks the Quad with a lantern."`),
     { bg: "commons_beach" },
-    { text: "You get back to the row at twenty to six, as the sea goes from black to pewter. Nobody on the boardwalk sees you come in except a crab, which disapproves." },
+    { text: "You get back to the row at twenty to six, as the sea goes from black to pewter. Nobody on the boardwalk sees you come in except one very early gull, which tells everybody." },
     BACK(5, 40),
     { goto: "commons_room", travel: 0 },
     { scene: "sleep" }
@@ -288,7 +288,7 @@ scene("umb_ashdown_after", {
     W_(AT("faculty_wing"), { text: "She goes on sorting rubbings while she talks, so that she never quite has to look at you." }),
     { text: "Her pencil is stuck through her hair. The pale scar across the back of her left hand shows each time she lifts something to the light." },
     LEARN("ashdown_4"),
-    W_(F("umb_tariq_told"), SAY("ashdown", `"You asked for a survey report that is in conservation." A slide goes into its slot. "Mr. Tariq is very conscientious. He tells me when anyone asks for anything from that shelf."`)),
+    W_(F("umb_tariq_told"), SAY("ashdown", `"You asked for a survey report that is in conservation." A slide goes into its slot. "Mr. Aziz, at the archive, is very conscientious. He tells me when anyone asks for anything from that shelf."`)),
     W_(AND(F("umb_ashdown_hale"), NF("umb_tariq_told")), SAY("ashdown", `"You asked me a question at the field section." A pause. "In front of half the section."`)),
     SAY("ashdown", `"Some things are in conservation because they are fragile." She lowers a lid, very gently. "Some because the people are."`),
     SAY("ashdown", `"That is not a threat." She meets your eyes, briefly, for the first time. "It's the most honest sentence I've said this week."`),
@@ -525,7 +525,7 @@ scene("umb_scullery", {
 
     // ── Heimweg (Viktor nimmt immer den Bogen über die Sternwarte) ──
     { label: "home" },
-    SAY("viktor", `"Down by the observatory, not the Quad." A pause. "The big proctor walks the Quad with a lantern."`),
+    SAY("viktor", `"Down by the observatory, not the Quad." A pause. "Lantern."`),
     { text: "He takes you the long way round: behind the observatory, through the pines, down along the library's back wall. He doesn't say another word until the row, where he stops at the foot of the steps of five." },
     W_(AND(F("umbra_entered"), NF("umb_took")), SAY("viktor", `"You didn't take anything." It isn't a question. "Good."`)),
     W_(F("umb_took"), SAY("viktor", `"You put it back." He looks at your hands. "Keep them in your pockets next time."`)),

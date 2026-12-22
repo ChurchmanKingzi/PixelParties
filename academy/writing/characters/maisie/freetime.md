@@ -123,7 +123,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | day2 | 2 | `Grund` `chuck_workshop` `quad` `gym` `harbor` `commons_beach` | 58 | 22 | 0 | **0** | 4 Fakten |
 | classes | 3, 5 | `Grund` | 14 | 5 | 0 | **0** | 3 Fakten |
 | club_fair | 3–4 | `Grund` | 14 | 4 | 0 | **0** | 4 Fakten |
-| bonfire | 5–6 | `Grund` | 10 | 0 | 0 | **0** | 2 Fakten |
+| bonfire | 5–6 | `Grund` | 13 | 3 | 0 | **0** | 2 Fakten |
 | town | 6–7 | `Grund` | 13 | 5 | 0 | **0** | 2 Fakten |
 | beach | 7 | `Grund` | 12 | 3 | 0 | **0** | 3 Fakten |
 | week2 | ab 8 | `Grund` | 15 | 5 | 1 | **0** | 3 Fakten |

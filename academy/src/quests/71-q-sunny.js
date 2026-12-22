@@ -273,6 +273,7 @@ scene("q_sunny_start", {
         SU("\"…Deal. Never alone. It's my own rule; I say it forty times a day.\" She holds out a wet hand, and you shake on it."),
         AFF("sunny", 1, "Made me promise")]),
       OPT("\"I can't row.\"", [
+        { flag: "q_sunny_cant_row" },
         SU("\"Then you'll learn by Sunday. Captain Stroud's got a tender and a day off, and he likes me.\""),
         AFF("sunny", 1, "Told me straight")], { hint: "Honest" }),
       OPT("\"Why me?\"", [
@@ -301,10 +302,11 @@ scene("q_sunny_abel", {
     AB("\"One rower, one swimmer.\" He counts you both with a finger. \"Two. I can steer by two.\""),
     AB("\"Captain Abel Stroud. I brought you over, lad. You won't remember; everybody's green on the ferry.\"", { when: NOT(MT("abel")), alias: "The captain" }),
     IF(NOT(MT("abel")), MET("abel", "Captain Abel Stroud")),
-    SU("\"Morning, Captain! He can't row. I told him you're the best there is.\"", { when: NOT(HOSTED) }),
+    SU("\"Morning, Captain! He can't row. I told him you're the best there is.\"", { when: (s) => !HOSTED(s) && !!s.flags["q_sunny_cant_row"] }),
+    SU("\"Morning, Captain! I haven't asked him if he can row. I thought you'd just look at him and know.\"", { when: (s) => !HOSTED(s) && !s.flags["q_sunny_cant_row"] }),
     N("Sunny waits until he has finished counting before she says good morning.", { when: HOSTED }),
     SU("\"Good morning, Captain. He can't row yet. I told him you would teach him.\"", { when: HOSTED }),
-    AB("\"Can't row.\" He looks at you, then at the tender, fondly. \"I'll not lend her to a man who can't hold a line.\""),
+    AB((s) => (!HOSTED(s) && !s.flags["q_sunny_cant_row"] ? "\"He can't row.\"" : "\"Can't row.\"") + " He looks at you, then at the tender, fondly. \"I'll not lend her to a man who can't hold a line.\""),
     N("He sends you out alone to the green buoy and back, and stands on the quay with his hands behind his back."),
     { choice: [
       OPT("Fix your eyes on the stern and the quay behind it, and pull even.", [

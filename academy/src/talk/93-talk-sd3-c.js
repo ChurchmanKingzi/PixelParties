@@ -49,7 +49,7 @@ SD.scene("trixie", 3, "fh", [
     { text: "\"Did you get one of Fiona's black envelopes?\"", steps: [
       ME("\"Did you get one of Fiona's black envelopes?\""),
       T("trixie", "\"No!\" Cheerful, and then a notch more careful. \"I'm a bit disappointed, to be honest. That's allowed. I'll have it for a minute, here, by this post.\" She does, visibly, for about as long as it takes to say it. \"There. Done. Now I can be glad for whoever's going.\""),
-      T("trixie", "\"Take a jumper if you're going. It gets cold at the fire once it's properly dark, and nobody ever thinks of it till they're shivering.\""),
+      T("trixie", "\"Take a sweater if you're going. It gets cold at the fire once it's properly dark, and nobody ever thinks of it till they're shivering.\""),
     ] },
     { text: "\"Nervous about the first lesson?\"", steps: [
       ME("\"Nervous about the first lesson?\""),

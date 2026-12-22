@@ -125,21 +125,21 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 23 | 6 | 2 | **0** | 11 Fakten |
 | evening1 | 1 | `Grund` | 12 | 6 | 0 | **0** | 4 Fakten |
-| day2 | 2 | `Grund` `cafeteria` `gym` `student_lounge` `theatre` `commons_beach` | 49 | 23 | 0 | **0** | 2 Fakten |
-| classes | 3, 5 | `Grund` | 18 | 7 | 1 | **0** | 3 Fakten |
-| club_fair | 3–4 | `Grund` | 16 | 5 | 0 | **0** | 4 Fakten |
-| bonfire | 5–6 | `Grund` | 17 | 7 | 0 | **0** | 2 Fakten |
-| town | 6–7 | `Grund` | 18 | 8 | 0 | **0** | 1 Fakten |
-| beach | 7 | `Grund` | 15 | 6 | 0 | **0** | 3 Fakten |
-| week2 | ab 8 | `Grund` | 16 | 4 | 0 | **0** | 3 Fakten |
-| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 17 | 3 | 0 | **0** | 1 Fakten |
+| day2 | 2 | `Grund` `cafeteria` `gym` `student_lounge` `theatre` `commons_beach` | 53 | 25 | 0 | **0** | 2 Fakten |
+| classes | 3, 5 | `Grund` | 22 | 9 | 1 | **0** | 3 Fakten |
+| club_fair | 3–4 | `Grund` | 20 | 7 | 0 | **0** | 4 Fakten |
+| bonfire | 5–6 | `Grund` | 21 | 9 | 0 | **0** | 2 Fakten |
+| town | 6–7 | `Grund` | 22 | 10 | 0 | **0** | 1 Fakten |
+| beach | 7 | `Grund` | 19 | 8 | 0 | **0** | 3 Fakten |
+| week2 | ab 8 | `Grund` | 20 | 6 | 0 | **0** | 3 Fakten |
+| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 21 | 5 | 0 | **0** | 1 Fakten |
 | ambient | — | `Grund` | 3 | 0 | 0 | **0** | 4 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
 | week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | **keine eigenen** | | | | |
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:2388` (9 Zeilen):
+`93-talk-g2.js:2389` (9 Zeilen):
 
 - [UPK()] "…." Low and slow, like a prophecy. Then, ordinary: "It's on the noticeboard. I just wanted to say it like that."
 - [(s) => s.minutes >= 840 && s.minutes < 1080] "Afternoons I'm usually in the student lounge. The corner with the bad lamp." Low: "It's very atmospheric."

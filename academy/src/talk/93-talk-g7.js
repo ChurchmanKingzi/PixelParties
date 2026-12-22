@@ -1547,7 +1547,7 @@ scene("talk_blum_town", {
   steps: [
     ...HEAD("blum", "talk_blum_town", MEET.blum),
     { text: "In a corner of Café Cantrip, Dr. Blum sits with a coffee, a croissant and a notebook, attending to none of the three." },
-    { say: "blum", text: "\"Saturday! A croissant with an expected value of exactly one croissant. Very restful. Everything else this week had a variance.\"" },
+    { say: "blum", text: "\"Saturday! A croissant with an expected value of exactly one croissant. Everything else this week had a variance.\"" },
     { say: "blum", text: "\"Are you going to the Night Market tonight? It opens at six on the old customs yard. I'm told there's a fortune-teller. I'd love to ask her about her error bars.\"" },
     ...ENDR("blum", "talk_blum_town", ["\"Still one croissant. Remarkably stable.\""])
   ]

@@ -36,8 +36,8 @@ Leise, kontrollierte Trauer hinter Strenge; Ashdown trägt, sieht Rowan kaum an.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~456 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_ashdown_after` — 58-arc1-inside.js:278 · ~456 Wörter
+**Code-Szenen** (1, zusammen ~459 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_ashdown_after` — 58-arc1-inside.js:278 · ~459 Wörter
 
 **Auslöser:**
 - Ereignis `umb_ashdown_after` → `umb_ashdown_after`, Tag 17 10:30–11:30

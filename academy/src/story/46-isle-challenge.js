@@ -673,14 +673,14 @@ scene("chal_ashton", { steps: CHAL("ashton", {
   table: "He spreads a silk handkerchief on the grass before he will kneel on it, and deals with the rose still in his lapel.",
   rules: [ { duel: true, steps: [
     "\"A game? Now?\" The deck stops mid-square. \"Vance, you are a lifesaver. If they call Beaumont halfway through, I shall concede with enormous grace, and you will tell everybody I was winning.\"",
-    { when: (s)=>!!s.flags["flag_ashton_game"], say: "ashton", text: "\"No stake from you, as before. I find I like playing you for nothing of yours. It is very restful.\"" } ],
+    { when: (s)=>!!s.flags["flag_ashton_game"], say: "ashton", text: "\"No stake from you, as before. I find I like playing you for nothing of yours. One so seldom gets to.\"" } ],
     haggle: [ { text: "\"Shall we make it interesting?\"", answers: [
       { when: (s)=>!!s.flags["flag_ashton_game"], steps: [
         "\"With you? Certainly not.\" He looks very pleased. \"You I play for nothing of yours. It is the one luxury I have that nobody bought me.\"", LEARN("ashton_8") ] },
       { steps: [ "\"Interesting.\" He tastes the word. \"Very well. If you win, a Booster Pack. I have a drawer of them; they breed.\"",
       LEARN("ashton_5"),
           "\"If I win, you tell the young lady on the chair that I played beautifully. In those words. Not 'well'. *Beautifully.*\"", LEARN("ashton_x_eyes_jessica") ],
-        counter: { take: "\"A pack against a compliment. Done.\"", leave: "\"Let's keep it restful.\"",
+        counter: { take: "\"A pack against a compliment. Done.\"", leave: "\"Then for the sheer beauty of it.\"",
           prize: { pack: 1, text: "He produces a Booster Pack from an inside pocket, still sealed, and hands it over with a small bow from the knees." },
           stake: { flag: "ashton_owed_word" },
           noteWin: "Lost a game to you on the lawn, and paid a Booster Pack for it with a bow.",

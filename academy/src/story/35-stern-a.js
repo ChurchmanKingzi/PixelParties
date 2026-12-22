@@ -295,7 +295,7 @@ scene("chat_jessica", {
         ] },
         { say: "jessica", text: "\"I ought to say that I could manage with one.\" A very small, dry smile. \"But I find that I cannot decide which one.\"" },
         { say: "rowan", text: "\"Is that a joke?\"" },
-        { say: "jessica", text: "\"A very small one. I am practicing them. It is said to be good for a person.\"" },
+        { say: "jessica", text: "\"It is an admission. The two are often mistaken for one another.\" The corner of her mouth moves, very slightly. \"You may laugh. I believe that was the idea.\"" },
         LEARN("jessica_x_practices_jokes"),
         { flag: "chat_jessica_2" },
         NOTE("jessica", "Will not put the caskets in the luggage cage, and cannot decide which of the three she could manage without."),
@@ -1063,7 +1063,7 @@ scene("ferry_victoria", {
       { text: "Sit beside her, watch the wake, and say nothing at all.", when: (s)=>!s.flags["victoria_sat"], steps: [
         { text: "You sit on the left. The wake unrolls behind the ship, white and then less white and then gone. The awning snaps once. A gull hangs over the flagstaff and thinks about something." },
         { text: "Nobody asks you anything. Nobody is waiting for you to be clever. It occurs to you that your hands, on your knees, are perfectly steady." },
-        { say: "victoria", text: "\"That was eleven minutes. You did not fill them. Thank you.\"" },
+        { say: "victoria", text: "\"That was a long time. You did not fill it. Thank you.\"" },
         LEARN("victoria_like_4"),
         AFF("victoria", 2, "Sat without talking"),
         { flag: "victoria_sat" },

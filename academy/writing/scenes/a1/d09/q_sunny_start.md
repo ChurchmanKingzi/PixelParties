@@ -49,7 +49,7 @@ Sunnys Tempo, das an einer einzigen Zahl stockt. Komik der Lüge, dann Ernst ohn
   - „Say nothing. Eat your eggs.“
 - Auswahl
   - „"Deal. And no more swimming it alone."“ → Affection sunny +1 (Made me promise)
-  - „"I can't row."“ → Affection sunny +1 (Told me straight)
+  - „"I can't row."“ → +q_sunny_cant_row; Affection sunny +1 (Told me straight)
   - „"Why me?"“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
@@ -68,4 +68,5 @@ Sunnys Tempo, das an einer einzigen Zahl stockt. Komik der Lüge, dann Ernst ohn
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `sunny_x_shoulder` („Her shoulder went at seventeen: a torn labrum, two surgeries, and her…“) → `sunny_hold` (Tag 23–25, „Zu viel“)
+- `q_sunny_cant_row` → `q_sunny_abel` (Tag 14–73, „Forty Seconds II – Abels Beiboot“)
 <!-- GEN:END -->

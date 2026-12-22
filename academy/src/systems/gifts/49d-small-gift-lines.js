@@ -74,9 +74,9 @@ STORY.smallGift.lines["maisie"] = {
           "\"Here, love, catch.\" She doesn't throw it, thank goodness. \"Little something. Off you go.\""]
 };
 STORY.smallGift.lines["fiona"] = {
-  card:  ["\"A spare. We're all only borrowing cards until the end, really.\" A perfectly placed pause. \"So borrow this one.\"",
+  card:  ["\"A spare. We are all only borrowing cards until the end, really.\" A perfectly placed pause. \"So borrow this one.\"",
           "\"Take it. I have three, and one of them was starting to haunt me.\""],
-  coins: ["\"Coins for the ferryman.\" A beat. \"Or the Campus Store. It's less final.\"",
+  coins: ["\"Coins for the ferryman.\" A beat. \"Or the Campus Store. It is less final.\"",
           "\"A few coins. You cannot take them with you.\" A small, dark smile. \"So spend them now.\""],
   thing: ["\"I brought you an offering.\" She almost keeps a straight face. \"It's a present. Take it.\""]
 };
@@ -257,7 +257,7 @@ STORY.smallGift.lines["anni"] = {
 STORY.smallGift.lines["ashton"] = {
   card:  ["\"A spare, old thing. I collect copies the way other people collect regrets.\" A flourish. \"Keep it.\"",
           "\"I have three of these and a reputation for generosity to keep up. Take it before I remember to be ruthless.\""],
-  coins: ["\"Coffee money. Good coffee, mind. Don't argue, it's unbecoming.\" He presses the coins on you and strolls off."],
+  coins: ["\"Coffee money. Good coffee. Don't argue, it's unbecoming.\" He presses the coins on you and strolls off."],
   thing: ["\"I was saving this for someone devastatingly attractive.\" A beat. \"They weren't in. Here.\"",
           "\"A little present, old thing. No rose today. I'm pacing myself.\""]
 };

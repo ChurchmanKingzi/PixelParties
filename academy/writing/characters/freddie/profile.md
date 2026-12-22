@@ -71,7 +71,7 @@ Freddie Camara ist das Mädchen, das kopfüber über der Heckreling hängt und e
   - Neoprenhälfte, Handtuch an die Reling geknotet; sie zieht sich ohne Umstände an der Reling um („Five brothers, Rowan“).
   - Moray, the Eel With Opinions (nicht Burned, weil nass; nicht Frozen, weil Aal).
   - Oktopus: drei Herzen, Gläser, verlässt jedes Becken. „I want to decide what it does. That's a much better job.“
-  - Fährduell: Bei Rowans Sieg schenkt sie ihm Aquatic Arrows (`freddie_gave_arrows`) oder er lehnt ab (`freddie_gift_refused`).
+  - Fährduell: Bei Rowans Sieg schenkt sie ihm Aquatic Arrows (`freddie_gave_arrows`, ohne Wahl).
   - Am Heck: Rowan kann ihr den Sprung ausreden (`freddie_talked_down`) oder sie springt (`freddie_jumped`).
 - **Ankunft (`ferry_arrival`):** Sprung vom Heck nur mit `freddie_jumped`; Sunny springt nach; Reg. 401 (`freddie_x_reg_401`).
 - **Insel (`isle_freddie`, `chal_freddie`):** Einsiedlerkrebs unter Bungalow 4; Flachwasser hinter der Reihe.
@@ -108,7 +108,7 @@ Freddie Camara ist das Mädchen, das kopfüber über der Heckreling hängt und e
 
 ### Auftritte in erzählten Szenen (33)
 
-- Tag 1 08:00 · `ferry_freddie` (character/optional, 87 Zeilen) — Kopfüber über der Heckreling hängt Freddie Camara, Algen im nassen roten Haar, und will von Rowan wissen, ob das da unten ein Rochen ist – er ist es, und sie z…
+- Tag 1 08:00 · `ferry_freddie` (character/optional, 86 Zeilen) — Kopfüber über der Heckreling hängt Freddie Camara, Algen im nassen roten Haar, und will von Rowan wissen, ob das da unten ein Rochen ist – er ist es, und sie z…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 13 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 11:00 · `isle_freddie` (character/optional, 26 Zeilen) — In den Untiefen hinter der Bungalowreihe taucht Freddie mit einem Einsiedlerkrebs in den Händen auf und legt ihn Rowan in die Hand (wenn er will). Sie zeichnet…
 - Tag 1 11:00 · `chal_freddie` (character/optional, 10 Zeilen) — Rowan fordert Freddie, die hinter der Bungalow-Reihe im Flachwasser taucht, vor den Placements zu einem Spiel heraus. Sie spielt sofort, im nassen Sand, um ein…
@@ -375,7 +375,6 @@ Contradiction: the loudest girl on the island spends her best hours underwater, 
 - `deck_skipped_freddie` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → nirgends gelesen
 - `flag_freddie_game` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `chal_freddie` (Tag 1, „Duell mit Freddie im Flachwasser“)
 - `freddie_gave_arrows` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → nirgends gelesen
-- `freddie_gift_refused` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → nirgends gelesen
 - `freddie_go_game` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“) → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“)
 - `freddie_held_jacket` ← `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) → `ferry_freddie` (Tag 1, „Freddie und der Rochen im Kielwasser“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), Logik in 71-q-freddie.js, Logik in 93-talk-g2.js, +2
 - `freddie_jumped` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_sunny` (Tag 1, „Sunny auf der Reling“), `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), +1

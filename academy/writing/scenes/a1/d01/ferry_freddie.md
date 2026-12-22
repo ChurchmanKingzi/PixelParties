@@ -20,7 +20,7 @@ Kopfüber über der Heckreling hängt Freddie Camara, Algen im nassen roten Haar
 - Winifred Camara, „Freddie. I answer to anything but Winifred.“ (`freddie_x_winifred`); 19 Jahre (`freddie_x_nineteen`, nur bei Nachfrage). Rowan lernt sie kennen (`met_freddie`). Game Design, erstes Jahr – „That's what the gold's for“ (`freddie_x_game_design`, `freddie_said_design`); sie will jedes Meerestier als Karte zeichnen; wasserfestes Notizbuch mit Gummieinband und dicker Bleistift (`freddie_x_notebook`).
 - Hält Rowan ihren Blazer (`freddie_held_jacket`), zieht sie sich ungeniert den Neopren über („Five brothers, Rowan“), er wird rot; sie nennt ihn danach „Jacket man“ (wirkt in `isle_freddie` und Freetime). Fünf Brüder (`freddie_x_five_brothers`, `freddie_said_brothers`): drei ältere, zwei jüngere, ein Bad für sieben, „the sea was … all hers“ (`freddie_x_sea_her_own`).
 - Sie will die Insel noch diese Woche umschwimmen, dann andersherum (`freddie_x_swim_island`): Rowan sagt zu (`freddie_swim_in`, „Slowly“), übernimmt das Handtuch oder fragt nach Erlaubnis – „I find it's best not to ask until afterwards“ (`freddie_x_asks_afterwards`).
-- Spiel auf den nassen Planken (`flag_freddie_game`, wirkt in `chal_freddie`): Deck Aquatic um Silent Water Mizune („Best-looking boy in the whole game“). Gewinnt Rowan, schenkt sie ihm Aquatic Arrows (`freddie_gave_arrows`) – oder er lehnt ab (`freddie_gift_refused`); ihre Lösung für das Deck: „Bigger crabs.“ Sie hält Rowans Gathering Storm hoch: „It's a *Common*.“ (Freddie weiß Rowans Deck; ohne frühere Bemerkung erfährt sie `rowan_x_prize_deck`; setzt `rowan_commons_seen`).
+- Spiel auf den nassen Planken (`flag_freddie_game`, wirkt in `chal_freddie`): Deck Aquatic um Silent Water Mizune („Best-looking boy in the whole game“). Gewinnt Rowan, schenkt sie ihm Aquatic Arrows (`freddie_gave_arrows`, ohne Wahl); ihre Lösung für das Deck: „Bigger crabs.“ Sie hält Rowans Gathering Storm hoch: „It's a *Common*.“ (Freddie weiß Rowans Deck; ohne frühere Bemerkung erfährt sie `rowan_x_prize_deck`; setzt `rowan_commons_seen`).
 - Deck-Lesung: Rowan bemerkt laut, dass Mizune die drei Aquatic Arrows wirken könnte und sie damit viel öfter gewänne; Freddie: „But if I *cast* it, it's *gone*“ – „They look gorgeous *in my hand*!“ (`freddie_x_aquatics_for_looks`). „Framed on a wall“ kränkt sie.
 - `chat_freddie`: zuerst Oktopusse (drei Herzen, öffnen Gläser, verlassen jedes Becken; `freddie_x_octopus`); im Notizbuch eine Krabbe mit Hut. Erste fertige Karte: „Moray, the Eel With Opinions“, nicht verbrennbar, nicht einfrierbar (`freddie_x_moray`); „Fix her“ kränkt sie. Rechnen kann sie nicht, sie sucht jemanden in Gold, der gut mit Zahlen ist (`freddie_x_bad_at_sums`). Spectral Tower, eine Suite mit eigenem Bett – „I think they've muddled me with somebody. My portfolio was crabs.“ (`freddie_x_spectral_suite`, `chat_freddie_1`).
 - Kennt Rowan Sunny: Freddie und Sunny wollten denselben Eimer und schwimmen morgen bei Tagesanbruch zwei Kilometer um die Wette (`freddie_x_races_sunny`, `chat_freddie_4`, wirkt in `meet_sunny`); Freddie will Sunny „for a *bit*“ glauben lassen, sie gewinne. Freddie schielt auf den Sprung vom Heck (`freddie_x_eyes_the_drop`) und merkt, dass Sunny sie beobachtet.
@@ -38,11 +38,11 @@ Sonnig, sprudelnd, körperlich und ganz ohne Scham; Freddie trägt die Szene mit
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~2828 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_freddie` — 36-stern-b.js:910 · ~1028 Wörter
-- `deck_freddie` — 36-stern-b.js:1218 · ~305 Wörter
-- `post_freddie` — 36-stern-b.js:1272 · ~516 Wörter
-- `chat_freddie` — 36-stern-b.js:1070 · ~979 Wörter
+**Code-Szenen** (4, zusammen ~2806 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_freddie` — 36-stern-b.js:901 · ~1027 Wörter
+- `deck_freddie` — 36-stern-b.js:1209 · ~305 Wörter
+- `post_freddie` — 36-stern-b.js:1263 · ~496 Wörter
+- `chat_freddie` — 36-stern-b.js:1061 · ~978 Wörter
 
 **Auslöser:**
 - Platz `ferry_stern` (freddie) → `ferry_freddie`
@@ -117,9 +117,6 @@ Sonnig, sprudelnd, körperlich und ganz ohne Scham; Freddie trägt die Szene mit
 - `post_freddie` Auswahl
   - „"Yours are better to look at."“
   - „"Mine are built to win. Yours are built to be looked at. Both work."“
-- `post_freddie` Auswahl [wenn s.duels["ferry_freddie"] === "won"]
-  - „"You know my Heroes can cast that one."“ → +freddie_gave_arrows
-  - „"Keep your fish. Your deck needs all the looking at it can get."“ → +freddie_gift_refused
 - `chat_freddie` Auswahl [wenn nicht !!(chat_freddie_1 && chat_freddie_2 && chat_freddie_3) && !chat_freddie_done ›…]
   - „"Can I see the notebook?"“ → Affection freddie +3 (Looked through the notebook)
   - „"Octopuses. Sure. Anyway."“
@@ -167,12 +164,13 @@ Sonnig, sprudelnd, körperlich und ganz ohne Scham; Freddie trägt die Szene mit
 - kennt Deck von freddie (`post_freddie`)
 - freddie erfährt von Rowan rowan_deck („Plays Gather That Storm!.“) (`post_freddie`)
 - freddie erfährt von Rowan rowan_x_prize_deck („His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and un…“) — wenn !rowan_commons_seen (`post_freddie`)
+- +freddie_gave_arrows — wenn s.duels["ferry_freddie"] === "won" (`post_freddie`)
 - +rowan_commons_seen (`post_freddie`)
 - +deck_remark_freddie (`post_freddie`)
 - Affection freddie +1 (Talked it through) (`post_freddie`)
 - +chat_freddie_done — wenn !!(chat_freddie_1 && chat_freddie_2 && chat_freddie_3) && !chat_freddie_done (`chat_freddie`)
 
-**Figuren (Anzahl Redezeilen):** freddie (87), baylee (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** freddie (86), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `freddie_held_jacket` → `isle_freddie` (Tag 1, „Freddie und der Einsiedlerkrebs“), Logik in 71-q-freddie.js, Logik in 93-talk-g2.js, Logik in 93-talk-sd2-d.js, Logik in 93-talk-sd3-b.js

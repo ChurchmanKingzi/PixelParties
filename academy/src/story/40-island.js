@@ -15,7 +15,7 @@ L.commons_laundry = {
 scene("laundry_fold", {
   steps: [
     { text: "A basket of somebody's dry washing has been left on the folding table with a note pinned to it: BACK IN FIVE. The ink is old enough to have faded." },
-    { text: "A rota is chalked on a slate by the door. BUNGALOW 2: MON. BUNGALOW 3: TUE. Somebody has added, in a different hand, BUNGALOW 5: WHENEVER TOMI SAYS, and somebody else has crossed that out twice." },
+    { text: "A rota is chalked on a slate by the door. BUNGALOW 2: MON. BUNGALOW 3: TUE. Somebody has already added, in chalk still damp, BUNGALOW 5: WHENEVER TOMI SAYS. Somebody else has already crossed it out." },
     LEARN("tomi_x_bungalow5"),
     { text: "Your hands are folding before you have decided anything. Shirts in thirds. Towels in halves and halves again. A fitted sheet, which defeats most people and has never once defeated you." },
     { think: "Nobody is watching my hands. They don't shake at all." },

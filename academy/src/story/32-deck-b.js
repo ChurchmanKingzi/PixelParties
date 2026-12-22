@@ -102,7 +102,7 @@ scene("ferry_mikoto", {
       ] },
       { text: "\"Number fourteen. How long is this list?\"", steps: [
         { say: "rowan", text: "\"Number fourteen. How long is this list?\"" },
-        { say: "mikoto", text: "\"Forty-one. Forty-two; I added 'it is the wrong boat' on the gangway. It's the right boat. I asked three people.\"" },
+        { say: "mikoto", text: "\"Thirty-six. Thirty-seven; I added 'it is the wrong boat' on the gangway. It's the right boat. I asked three people.\"" },
         { say: "rowan", text: "\"And how many have come true?\"" }
       ] },
       { text: "\"Am I on it?\"", steps: [
@@ -185,8 +185,8 @@ scene("ferry_mikoto", {
     { label: "again" },
     { when: (s)=>!!s.flags["mikoto_sandwich"], text: "Mikoto has his back to the rail and his elbows in, like a goalkeeper, although the cheese roll is long gone. On the rail behind him the gull is pretending not to mind." },
     { when: (s)=>!s.flags["mikoto_sandwich"], text: "Mikoto is standing exactly where you left him, on neither the chain nor the yellow line. The gull has moved a foot closer along the rail." },
-    { when: (s)=>!!s.flags["mikoto_rowrow"], say: "mikoto", text: "\"Row-Row! Hello. She's still watching me. I think she wants pudding.\"" },
-    { when: (s)=>!s.flags["mikoto_rowrow"], say: "mikoto", text: "\"Rowan! Hello. She's still watching me. I think she wants pudding.\"" },
+    { when: (s)=>!!s.flags["mikoto_rowrow"], say: "mikoto", text: "\"Row-Row! Hello. She's still watching me. I think she wants dessert.\"" },
+    { when: (s)=>!s.flags["mikoto_rowrow"], say: "mikoto", text: "\"Rowan! Hello. She's still watching me. I think she wants dessert.\"" },
     { time: 5 },
     { when: (s)=>!s.flags["flag_mikoto_game"], say: "mikoto", text: "\"Would you — would you like a game? You don't have to. I'll understand. I'll apologize all the way through, I should say that now.\"" },
     { when: (s)=>!!s.flags["flag_mikoto_game"] && !!s.flags["chat_mikoto_done"], end: true },
@@ -731,7 +731,7 @@ scene("chat_branden", {
           ] },
           { text: "\"Saying sorry is the bad part?\"", steps: [
             { say: "rowan", text: "\"Saying sorry is the bad part?\"" },
-            { say: "branden", text: "\"It's the WORST part! You can't be properly beaten by somebody who says sorry! You can't even be *cross*!\"" },
+            { say: "branden", text: "\"It's the WORST part! You can't be properly beaten by somebody who says sorry! You can't even be *mad*!\"" },
             LEARN("branden_dislike_4"),
             { say: "branden", text: "\"…I'm cross anyway. I've practiced.\"" }
           ] }
@@ -824,7 +824,7 @@ scene("chat_branden", {
             { say: "branden", text: "\"Nemesises don't have to be the same *age*! You can't just *say* things like that!\"" }
           ] }
         ] },
-        { say: "branden", text: "\"Every nationals I ask her for a game. In the corridor. At the hotel breakfast. Once in a lift, between floors.\"" },
+        { say: "branden", text: "\"Every nationals I ask her for a game. In the corridor. At the hotel breakfast. Once in an elevator, between floors.\"" },
         { text: "He holds up nine fingers, considers them, and folds them all away again." },
         { say: "branden", text: "\"Friendlies. Friendlies don't count.\"" },
         LEARN("branden_4"),
@@ -1115,7 +1115,7 @@ scene("ferry_eberhart", {
         { say: "eberhart", text: "\"There is only one way. Every day. What one does it at matters less than people think.\"" }
       ] }
     ] },
-    { say: "eberhart", text: "\"I train at five. This deck is forty-one paces round. I measured it at six, before the others came up.\"" },
+    { say: "eberhart", text: "\"I train at five. This deck is a hundred and twelve paces round. I measured it at six, before the others came up.\"" },
     LEARN("eberhart_1", "eberhart_x_paces"),
     { text: "He glances at the trunks, which are now beyond criticism, and settles beside them at something like parade rest. The wind does nothing at all to his hair." },
     { say: "eberhart", text: "\"If you have a question, ask it. I do not make conversation. This is not unfriendliness.\"" },
@@ -1181,7 +1181,7 @@ scene("chat_eberhart", {
         { time: 2 }
       ] },
       { text: "Ask what his mornings look like.", when: (s)=>!s.flags["chat_eberhart_2"], steps: [
-        { when: FMET("eberhart"), say: "rowan", text: "\"Forty-one paces at five in the morning. What does that look like?\"" },
+        { when: FMET("eberhart"), say: "rowan", text: "\"A hundred and twelve paces at five in the morning. What does that look like?\"" },
         { when: (s)=>!FMET("eberhart")(s), say: "rowan", text: "\"You look like somebody who trains before anybody else is up. What does that look like?\"" },
         { say: "eberhart", text: "\"Running. Then strength. Then forty minutes with the deck: shuffle, cut, deal, and again. The hands must do it without me.\"" },
         { say: "rowan", text: "\"Forty minutes of shuffling.\"" },
@@ -1511,15 +1511,15 @@ scene("isle_branden", {
     { when: (s)=>!!s.flags["isle_branden_done"], jump: "later" },
     { text: "On the lawn before the Trial Domes the first-years with the white-and-gold collars are waiting to be called, and are doing it quietly, a careful distance apart. All but one." },
     { text: "A boy of perhaps ten, with flame-orange hair standing up in spikes and a jacket three sizes too big, is walking along the stone curb of the path with his arms out, counting." },
-    { when: (s)=>!s.flags["met_branden"], say: "branden", alias: "Flame-haired kid", text: "\"Forty-one, forty-two — YOU! You're the Wildcard! They read you out! Your jacket *fits*! Mine's *enormous*, do you want to swap? No. Technically I need it.\"" },
+    { when: (s)=>!s.flags["met_branden"], say: "branden", alias: "Flame-haired kid", text: "\"Eighty-eight, eighty-nine — YOU! You're the Wildcard! They read you out! Your jacket *fits*! Mine's *enormous*, do you want to swap? No. Technically I need it.\"" },
     { when: (s)=>!s.flags["met_branden"], ...TELL("branden", "rowan_x_wildcard") },
     { when: (s)=>!s.flags["met_branden"], say: "branden", alias: "Flame-haired kid", text: "\"Branden Sunflower. National champion. Ten and under. Two years running. I'm ten and three quarters and I'm the youngest one here, so everybody else is ancient. You're ancient.\"" },
     { when: (s)=>!s.flags["met_branden"], ...LEARN("branden_1", "branden_x_ten") },
     { when: (s)=>!s.flags["met_branden"], say: "rowan", text: "\"Rowan. Nineteen.\"" },
     { when: (s)=>!s.flags["met_branden"], ...TELL("branden", "rowan_x_age_19") },
     { when: (s)=>!s.flags["met_branden"], say: "branden", alias: "Flame-haired kid", text: "\"*Nineteen.* You're holding up very well.\"" },
-    { when: (s)=>!!s.flags["met_branden"] && !!s.flags["branden_prank_buddy"], say: "branden", text: "\"Forty-one, forty-two — TIMEKEEPER! You've got a *jacket*! Time me! No, don't, there's nothing to time, that's the whole *problem*.\"" },
-    { when: (s)=>!!s.flags["met_branden"] && !s.flags["branden_prank_buddy"], say: "branden", text: "\"Forty-one, forty-two — Jacketless! You're not jacketless! They *fixed* you. That's the only interesting thing that's happened for an *hour*.\"" },
+    { when: (s)=>!!s.flags["met_branden"] && !!s.flags["branden_prank_buddy"], say: "branden", text: "\"Eighty-eight, eighty-nine — TIMEKEEPER! You've got a *jacket*! Time me! No, don't, there's nothing to time, that's the whole *problem*.\"" },
+    { when: (s)=>!!s.flags["met_branden"] && !s.flags["branden_prank_buddy"], say: "branden", text: "\"Eighty-eight, eighty-nine — Jacketless! You're not jacketless! They *fixed* you. That's the only interesting thing that's happened for an *hour*.\"" },
     MET("branden", "Branden Sunflower"),
     { text: "He hops off the curb and lands with both feet together, to nobody's applause." },
     { say: "branden", text: "\"They don't call ANY of us till half past one, and then it's *everybody* at once, and till then the big ones have all the tables. I've been here since for ever and I'm not allowed a lifebuoy and nobody will play me first for practice because they're all *concentrating*.\"" },

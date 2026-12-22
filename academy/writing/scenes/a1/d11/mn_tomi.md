@@ -40,7 +40,7 @@ Geschäftsmäßig trocken mit einem warmen Kern; Tomi trägt die Szene mit Buchh
 **Code-Szenen** (3, zusammen ~668 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `mn_p_tomi` — 54-movie-night.js:298 · ~228 Wörter
 - `mn_dark_tomi` — 54-movie-night.js:805 · ~324 Wörter
-- `mn_walk_tomi` — 54-movie-night.js:1014 · ~116 Wörter
+- `mn_walk_tomi` — 54-movie-night.js:1017 · ~116 Wörter
 
 **Auslöser:**
 - Platz `student_lounge` (tomi) → `mn_p_tomi`

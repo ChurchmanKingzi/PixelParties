@@ -122,7 +122,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | classes | 3, 5 | `Grund` | 18 | 4 | 0 | **0** | 2 Fakten |
 | club_fair | 3–4 | `Grund` | 18 | 6 | 0 | **0** | 6 Fakten |
 | bonfire | 5–6 | `Grund` | 22 | 6 | 0 | **0** | 7 Fakten |
-| town | 6–7 | `Grund` | 17 | 5 | 0 | **0** | 2 Fakten |
+| town | 6–7 | `Grund` | 19 | 5 | 0 | **0** | 2 Fakten |
 | beach | 7 | `Grund` | 18 | 4 | 0 | **0** | 3 Fakten |
 | week2 | ab 8 | `Grund` | 19 | 3 | 0 | **0** | 5 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 15 | 3 | 0 | **0** | 1 Fakten |
@@ -132,7 +132,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:1555` (14 Zeilen):
+`93-talk-g2.js:1556` (14 Zeilen):
 
 - [UPK()] "Inside information, Wildcard: …. Free of charge." A wink. "First one's always free."
 - [(s) => s.minutes >= 660 && s.minutes < 840] "Lounge, eleven till two. That's where the binder lives. Bring your spares and your patience."
@@ -141,7 +141,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [LADDER] "Book's got you at …, give or take a bad Tuesday." He rubs a number out and writes in one very near it. "I'd take the give."
 - [AFTN] "Cold drinks go up a coin at two o'clock, Wildcard. Class lets out, everybody's thirsty, nobody's counting." A shrug. "Market forces. I didn't invent them. I j…
 - [(s) => s.day >= 8 && s.day < 19] "Freshman Cup's on the nineteenth. Four hundred to the winner and a line on the arena wall. The book's already open."
-- [(s) => s.day >= 4 && !!s.flags["met_livvie"]] met_livvie … "Livvie checked my book last night. Found three coins I'd lost since the ferry, charged me one, and told me the other two were 'tuition'." A grin.…
+- [(s) => s.day >= 4 && !!s.flags["met_livvie"]] met_livvie … "Livvie does my book on Sundays now. She's drawn a red ring round one word on page two." He turns the binder so you can see it. "The word is 'prob…
 - [(s) => s.day >= 4] "Free sample: a real Alpha common went on the mainland last year for more than a Commons kid's whole tuition." He lets that land. "The rest of the story costs …
 - [(s) => s.day >= 8] "Rumor of the week, half price: my quiet roommate's a treasure hunter. Mud to the knee, maps in the pack, gold in the ruins." A shrug. "I don't believe it. I'm…
 - [(s) => !!s.flags["maisie_table"] && !(STORY.quest && STORY.quest.running(s, "maisie"))] maisie_table … )), t: ` … He pats the binder.

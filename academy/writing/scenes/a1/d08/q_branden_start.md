@@ -33,9 +33,9 @@ Laut, schnell, in Großbuchstaben, und darunter die kleine, schnelle Angst („G
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~993 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_branden_start` — 71-q-branden.js:227 · ~648 Wörter
-- `q_branden_game1` — 71-q-branden.js:268 · ~345 Wörter
+**Code-Szenen** (2, zusammen ~997 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_branden_start` — 71-q-branden.js:227 · ~650 Wörter
+- `q_branden_game1` — 71-q-branden.js:268 · ~347 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_branden_start` → `q_branden_start` 14:00–16:30

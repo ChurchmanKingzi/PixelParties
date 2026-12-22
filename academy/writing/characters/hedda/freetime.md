@@ -142,7 +142,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [UPK()] \"Reminder: … .\" A leaflet is already on its way to your hand. \"It's on the leaflet. Everything is on a leaflet.\"
 - [(s) => HE_BIRDS(s) && MORN(s)] \"The gulls are counted. All except the one that won't hold still. I've given him a name. It's a stern name.\"
 - [immer] \"Twenty places either way, that's the ladder rule. I've read the rule. I've read the APPENDIX. Nobody reads the appendix.\"
-- [(s) => s.day >= 3] \"Judge Circle, Mondays at seven, Seminar Room 2B. Bring a ruling you got wrong. I'm bringing three, and one of them was somebody else's.\"
+- [(s) => s.day >= 9] \"Judge Circle, Mondays at seven. We spent the whole of the last one on whether a Creature that's asleep can be surprised. I spoke for it. It was asleep, so so…
 - [(s) => !!s.flags["met_trixie"] && s.minutes >= 840 && s.minutes < 1140] met_trixie … \"Trixie's usually in the greenhouse in the afternoons. If you can't see her, listen for the humming. Some of it is the bees.\"
 - [AFTN] \"It's hot. The gulls are standing in the shade of the boats. The gulls have more sense than the Tower, and I'm prepared to say so on a banner.\"
 - [(s) => s.minutes >= 1110 && s.minutes < 1320] \"Laundry. The second machine eats socks. I've drafted a motion. It's a sock motion.\"
@@ -162,7 +162,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | town | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
 | beach | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
 | tod | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
-| Woche 2 (Tag 8–14) | week2 + Vorrat | week2 + Vorrat | week2 + Vorrat | week2 + Vorrat |
+| Woche 2 (Tag 8–14) | week2 + 1 Tageszeilen | week2 + 1 Tageszeilen | week2 + 1 Tageszeilen | week2 + 1 Tageszeilen |
 | Woche 3 (Tag 15–21) | — | — | — | — |
 | Woche 4 bis Aktende (Tag 22–26) | — | — | — | — |
 

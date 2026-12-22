@@ -36,8 +36,8 @@ Träumerisch und zart, mit leiser Komik aus Eloises Abschweifungen und Farbvergl
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~2608 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_eloise` — 34-lounge-b.js:1618 · ~703 Wörter
+**Code-Szenen** (4, zusammen ~2607 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_eloise` — 34-lounge-b.js:1618 · ~702 Wörter
 - `chat_eloise` — 34-lounge-b.js:1710 · ~1173 Wörter
 - `isle_eloise` — 34-lounge-b.js:2240 · ~559 Wörter
 - `chal_eloise` — 46-isle-challenge.js:492 · ~173 Wörter

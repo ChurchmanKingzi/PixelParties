@@ -112,7 +112,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | bonfire | 5–6 | `Grund` | 11 | 5 | 1 | **0** | 9 Fakten |
 | town | 6–7 | `Grund` | 13 | 4 | 0 | **0** | 5 Fakten |
 | beach | 7 | `Grund` | 11 | 4 | 0 | **0** | 5 Fakten |
-| week2 | ab 8 | `Grund` | 8 | 2 | 0 | **0** | 4 Fakten |
+| week2 | ab 8 | `Grund` | 7 | 2 | 0 | **0** | 4 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | **fehlt** | | | | | |
 | ambient | — | `Grund` | 6 | 0 | 0 | **0** | 4 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -120,14 +120,15 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:3461` (8 Zeilen):
+`93-talk-g3.js:3463` (9 Zeilen):
 
+- [immer] \"The Freshman Cup is on the nineteenth. The Top Deck is to have a second desk for the outer tables, with first-years on the microphone. Ms. Laurent has asked …
 - [immer] victoria … victoria … \"Pippa has written it on tomorrow's card already: … + e.when + … + e.where +
 - [immer] \"It is nearly four. The fountain changes its mind at the top at four; the wind comes off the hill. I like to be there for it. You may be there also, at a quar…
 - [immer] \"Pippa is in town until six, photographing Main Street. She will come back with three rolls and no lunch. I have put a roll for her in my bag. A bread roll.\"…
-- [immer] eberhart … eberhart … \"Mr. Düsterwald is walking the avenue. He does not talk, and he carries things. I find both qualities restful in a person.\"
+- [immer] eberhart … eberhart … \"Mr. Düsterwald is walking the avenue. He does not talk, and he carries things. I find that a very good order to do things in.\"
 - [immer] \"Good morning. Today's ribbon is … ][DOW(s)] +
-- [immer] \"The printed sheet has my name in a very small font. I find that correct. A small font is restful. Nobody shouts a name in a small font.\"
+- [immer] \"The printed sheet has my name in a very small font. I find that correct. Nobody shouts a name in a small font.\"
 - [immer] \"Evening. The card for tomorrow is being written. I am waiting for it with my hands folded. That is the correct way to wait for a letter.\"
 - [immer] \"Good day.\" Her eyes rest just beside you. \"Nothing has changed. I mention it because it pleases me.\"
 

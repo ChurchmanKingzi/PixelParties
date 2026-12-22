@@ -48,7 +48,7 @@ scene("ferry_prologue", {
     { text: "At the bottom, in smaller print: \"Rank is where you start. It is not where you finish.\"" },
     { think: "Red jacket, gray collar. Competitive Play, and the bottom rung. Fine. I've started from lower." },
     { text: "Yours will be issued on arrival, the letter says. The others received theirs in the post a month ago." },
-    { text: "The deck around you is filling up: duffel bags, deck boxes, thirty-odd people your age in stiff new jackets, mostly red, some gold, a few black, each with a collar of white-and-gold, blue or gray." },
+    { text: "The deck around you is filling up: duffel bags, deck boxes, thirty-odd people your age in stiff new jackets, red and gold and black, each with a collar of white-and-gold, blue or gray." },
     { text: "Every one of them is a stranger. You are the only person on deck in a rain jacket, and the only one who looks like it." },
     { text: "A loudspeaker crackles above the wheelhouse." },
     {
@@ -409,7 +409,7 @@ scene("deck_collars", {
   steps: [
     { text: "You lean against a bollard and count collars." },
     {
-      text: "Jackets first, because they are easy: red for Competitive Play, the biggest share, perhaps fifteen of them. Nearly as many gold for Game Design, who carry sketchbooks. As many black for Auxiliary, who carry clipboards and look as if they are already running something."
+      text: "Jackets first, because they are easy: red for Competitive Play, the biggest share, perhaps fifteen of them. Ten or so gold for Game Design, who carry sketchbooks. About as many black for Auxiliary, who carry clipboards and look as if they are already running something."
     },
     {
       text: "Then collars, which are the interesting part. The white-and-gold ones, Spectral, stand a little apart from the others without seeming to try. The blue ones, Rare, are scattered through the crowd. The gray ones, the Commons, hold their bags in both arms."
@@ -436,7 +436,7 @@ scene("deck_collars", {
 scene("deck_lighthouse", {
   steps: [
     {
-      text: "You borrow the captain's trick of squinting at the horizon, and there it is: a white pencil stroke on the cliff south of the bay. The lighthouse."
+      text: "You squint at the horizon the way sailors do in films, and there it is: a white pencil stroke on the cliff south of the bay. The lighthouse."
     },
     {
       text: "Beyond it, as the ferry swings its nose, you catch a second tower on the cliff and a thin white line of beach with a row of tiny roofs along it. The Commons, if the rumors are true. They look like a row of sugar cubes."

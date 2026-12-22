@@ -30,10 +30,10 @@ Octavia ökonomisch, ein „Noted.“; Imara genau, warm, „Show me the receipt
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~823 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_teobalt_j_d2_council` — 71-q-teobalt.js:882 · ~421 Wörter
-- `q_teobalt_ring1` — 71-q-teobalt.js:934 · ~167 Wörter
-- `q_teobalt_ring2` — 71-q-teobalt.js:954 · ~235 Wörter
+**Code-Szenen** (3, zusammen ~839 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_teobalt_j_d2_council` — 71-q-teobalt.js:883 · ~421 Wörter
+- `q_teobalt_ring1` — 71-q-teobalt.js:935 · ~183 Wörter
+- `q_teobalt_ring2` — 71-q-teobalt.js:955 · ~235 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_teobalt_ring1` → `q_teobalt_ring1` 17:00–20:00

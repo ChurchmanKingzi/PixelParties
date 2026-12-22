@@ -106,7 +106,7 @@ SD.scene("junho", 2, "ev", [
       T("junho", "\"Walking was free, so I counted it anyway, for myself. Two thousand one hundred and six steps between the first station and the second. It is the only line on the page with no failures.\""),
     ] },
   ] },
-  T("junho", "\"Thank you for stopping. I would like to finish this before the light changes. It is changing.\"")
+  T("junho", "\"Thank you for stopping. I would like to finish this before the porch lamp goes on. It changes the reading.\"")
 ]);
 
 // ═══════════ Branden: die Tafel im nassen Sand ═══════════
@@ -166,9 +166,9 @@ SD.scene("cas", 2, "ev", [
       ME("\"Can I hear the tape?\""),
       T("cas", "\"Off air: It's mostly Branden. B-Branden and a gull. I'd keep it, though.\""),
     ] },
-    { text: "\"Do the sunset.\"", hint: "Request", steps: [
-      ME("\"Do the sunset.\""),
-      T("cas", "The recorder comes up. \"And the sun goes down on Caldera Key, folks, a deserved one, a clean entry behind the palms. In the foreground, the Wildcard, looking like a man who has been asked to describe a sunset.\""),
+    { text: "\"Do the moon.\"", hint: "Request", steps: [
+      ME("\"Do the moon.\""),
+      T("cas", "The recorder comes up. \"And that's the moon over Caldera Key, folks, or the place where the moon would be if it had read the program. In the foreground, the Wildcard, looking up like a man who has been told there'd be a show.\""),
     ] },
     { text: "\"You called the whole route out loud?\"", steps: [
       ME("\"You called the whole route out loud?\""),

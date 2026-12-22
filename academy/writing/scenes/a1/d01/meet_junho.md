@@ -38,10 +38,10 @@ Präzise, freundlich-sachliche Komik aus Jun-hos technischer Sprache für Gefüh
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~2609 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_junho` — 34-lounge-b.js:1320 · ~922 Wörter
+**Code-Szenen** (4, zusammen ~2607 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_junho` — 34-lounge-b.js:1320 · ~919 Wörter
 - `chat_junho` — 34-lounge-b.js:1446 · ~919 Wörter
-- `isle_junho` — 34-lounge-b.js:2167 · ~611 Wörter
+- `isle_junho` — 34-lounge-b.js:2167 · ~612 Wörter
 - `chal_junho` — 46-isle-challenge.js:479 · ~157 Wörter
 
 **Auslöser:**
@@ -123,7 +123,7 @@ Präzise, freundlich-sachliche Komik aus Jun-hos technischer Sprache für Gefüh
   - „"I'll let you get back to the index."“ (nur wenn !ABOARD(s))
 - `isle_junho` Auswahl [wenn nicht isle_junho_done]
   - „"Maybe making you look is the point."“ → Affection junho +2 (Argued with the design)
-  - „"I'll be easy to find. Start at the bottom."“ → Rowan erfährt junho_x_never_bottom („He has never been at the bottom of a list, and thinks it sounds restful.“); Affection junho +2 (Let him see under the joke); Notiz junho: „Has never been at the bottom of a list, and thinks it sounds restful.“
+  - „"I'll be easy to find. Start at the bottom."“ → Rowan erfährt junho_x_never_bottom („He has never been at the bottom of a list, and thinks it sounds restful.“); Affection junho +2 (Let him see under the joke); Notiz junho: „Has never been at the bottom of a list, and thinks about it more than he should.“
   - „"Want a hand? I'll label the rest for you."“ → Rowan erfährt junho_dislike_1 („Sloppy templating“)
   - „"Your boxes are six inches from a fountain."“ → Affection junho +1 (Saved the boxes)
 - `isle_junho` Auswahl [wenn nicht isle_junho_done › wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal…]

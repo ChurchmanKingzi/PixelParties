@@ -33,9 +33,9 @@ Gespannt, leise, Tobias ganz in seinem Handwerk.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~648 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_yard` — 71-q-tobias.js:719 · ~529 Wörter
-- `q_tobias_pages_told` — 71-q-tobias.js:963 · ~119 Wörter
+**Code-Szenen** (2, zusammen ~651 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_tobias_yard` — 71-q-tobias.js:719 · ~533 Wörter
+- `q_tobias_pages_told` — 71-q-tobias.js:963 · ~118 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_tobias_yard` → `q_tobias_yard` 22:15–23:15

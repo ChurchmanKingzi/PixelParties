@@ -29,8 +29,8 @@ Bang, dann Erlösung oder freundliche Enttäuschung.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~1796 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_r4` — 55h-freshman-cup.js:625 · ~1375 Wörter
+**Code-Szenen** (2, zusammen ~1799 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `cup_r4` — 55h-freshman-cup.js:625 · ~1378 Wörter
 - `cup_cut` — 55h-freshman-cup.js:666 · ~421 Wörter
 
 **Auslöser:**

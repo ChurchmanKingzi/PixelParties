@@ -387,7 +387,7 @@ scene("or_season", {
     AT(HM("08:05")),
     // Wie Rowan zu Nathan kommt (Spielgestalter 7.12.2026: „es fehlt eine kurze Einführung, wie Rowan sich zu Nathan gesellt“)
     { when: (s) => !!s.flags["or_season_late"] && !!s.flags["met_nathan"], text: "You come up onto the Quad at Nathan's pace, which is a run, and he steers you through the crowd by the sleeve to the Commons, packed together at the foot of the clock tower steps. Baylee moves half a step and there is room for you." },
-    { when: (s) => !s.flags["or_season_late"] && !!s.flags["met_nathan"], text: "Five past eight. The Commons have drifted back together at the foot of the clock tower steps. Nathan spots you, waves with his whole arm, and hauls you into the gap beside him by the sleeve." },
+    { when: (s) => !s.flags["or_season_late"] && !!s.flags["met_nathan"], text: "The Commons have drifted back together at the foot of the clock tower steps. Nathan spots you, waves with his whole arm, and hauls you into the gap beside him by the sleeve." },
     N("At five past eight a man in a black turtleneck walks up the steps of the clock tower, turns around under the board and waits. He has no notes. The Quad goes quiet in rings, from the steps outward."),
     MET("santangel", "Prof. Santángel"),
     SAY("santangel", "\"Santángel. Competitive Play.\" He doesn't raise his voice; he doesn't have to. \"Season one is open. From this moment, ranked play counts.\""),
@@ -606,7 +606,7 @@ scene("or_hall", {
     { label: "late" },
     { flag: "or_hall_partial" },
     { set: { or_seat: "back" } },
-    N("Mr. Grieve opens the back door a hand's width, looks at you for exactly as long as it takes to be sure you know you're late, and lets you in. The strip lights hum. Thirty-six first-years in the front rows; nobody turns around except the people who always do."),
+    N("Mr. Grieve opens the back door a hand's width, looks at you for exactly as long as it takes to be sure you know you're late, and lets you in. The fluorescent lights hum. Thirty-five first-years in the front rows; nobody turns around except the people who always do."),
     N("You stand against the back wall beside [[sunny|a tall, sun-browned girl]], who is taking notes standing up, and wait for a gap to sit down in."),
     LEARN("sunny_7"),
     { when: (s) => s.minutes < T_SIGN, text: "Down in the pit the Chancellor is reading something aloud from a small book, steadily, article after article." },

@@ -36,7 +36,7 @@ Trocken und zärtlich; die Komik kommt aus Fionas Ernst. Kein Omen: Es geht um e
 **Code-Szenen** (3, zusammen ~999 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `mn_p_fiona` — 54-movie-night.js:390 · ~224 Wörter
 - `mn_dark_fiona` — 54-movie-night.js:910 · ~389 Wörter
-- `mn_walk_fiona` — 54-movie-night.js:1046 · ~386 Wörter
+- `mn_walk_fiona` — 54-movie-night.js:1049 · ~386 Wörter
 
 **Auslöser:**
 - aufgerufen von `mn_bg_sf` in `mn_background` (Tag 11, „Jun-ho, Mikoto, Fiona und Sammy im Publikum“)

@@ -138,7 +138,7 @@ SD.scene("sammy", 2, "ev", [
 
 // ═══════════ Eloise: Farben und Notizen auf der Hand ═══════════
 SD.scene("eloise", 2, "ev", [
-  { text: "Eloise sits cross-legged in the sand with a panel the size of a playing card propped on one knee, painting the last of the light with a brush that has maybe four hairs left. Her free hand is covered in small colored notes." },
+  { text: "Eloise sits cross-legged in the sand with a panel the size of a playing card propped on one knee, painting the last lit window on the row with a brush that has maybe four hairs left. Her free hand is covered in small colored notes." },
   T("eloise", "\"Oh — the berry. Rowan.\" She doesn't look up. \"Stand just there. No, I've lost it. Stay anyway, you're a good color to have near.\""),
   T("eloise", (s) => "She holds out her palm. In careful orange: ANCHOVIES — " + PL(TR("eloise", s)).toUpperCase() + ". \"Sammy wrote it so I'd know what we were. I thought we'd done well. Leona said that was the wrong word, but she smiled, so I kept it.\""),
   T("eloise", "\"The red marble at the auction was the best part. The inside of a cherry. I wanted to look at it for an hour, honey, and a man with a bell kept saying it was for points.\""),

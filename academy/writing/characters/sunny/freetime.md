@@ -125,7 +125,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | bonfire | 5–6 | `Grund` | 9 | 2 | 0 | **0** | 4 Fakten |
 | town | 6–7 | `Grund` | 18 | 6 | 0 | **0** | 4 Fakten |
 | beach | 7 | `Grund` | 9 | 3 | 0 | **0** | 4 Fakten |
-| week2 | ab 8 | `Grund` | 13 | 5 | 0 | **0** | 4 Fakten |
+| week2 | ab 8 | `Grund` | 12 | 5 | 0 | **0** | 4 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | **fehlt** | | | | | |
 | ambient | — | `Grund` | 4 | 0 | 0 | **0** | 2 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -133,8 +133,9 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:2882` (19 Zeilen):
+`93-talk-g3.js:2884` (20 Zeilen):
 
+- [immer] \"Inter-dorm swim meet on the seventeenth! Pool, warm-up two-thirty, relays at twenty to four. Commons need a fourth for the relay. Just saying. Just looking a…
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … Heads up: … + e.when + … + e.where +
 - [immer] \"Two k done before breakfast! Pool was empty. Just me and the line on the bottom. Best conversation I've had all day.\"
 - [immer] \"Swim squad this afternoon, Wednesday, at the pool! Bring a towel and no dramas. I've got a whistle and I'm not afraid to use it.\"

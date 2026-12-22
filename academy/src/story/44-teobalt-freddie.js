@@ -56,8 +56,8 @@ scene("tf_notice", {
   background: "commons_shore",   // hinter der Bungalow-Reihe, an den Stelzen von Bungalow 4
   steps: [
     { text: "Supper is over and the light has gone thin and amber. Behind the bungalow row, at the stilts of bungalow 4, somebody in a long red coat buttoned to the collar is kneeling in the sand." },
-    { when: (s)=>!!s.flags["met_teobalt"], text: "Teobalt. He has a clipboard, a torch, a folding ruler and a pen behind one ear, and he is following an orange extension cord down off the porch of bungalow 4 and in under the boards, with the air of a man taking a pulse." },
-    { when: (s)=>!s.flags["met_teobalt"], text: "A boy with dark-blue hair in neat spikes. He has a clipboard, a torch, a folding ruler and a pen behind one ear, and he is following an orange extension cord down off the porch of bungalow 4 and in under the boards, like a man taking a pulse." },
+    { when: (s)=>!!s.flags["met_teobalt"], text: "Teobalt. He has a clipboard, a flashlight, a folding ruler and a pen behind one ear, and he is following an orange extension cord down off the porch of bungalow 4 and in under the boards, with the air of a man taking a pulse." },
+    { when: (s)=>!s.flags["met_teobalt"], text: "A boy with dark-blue hair in neat spikes. He has a clipboard, a flashlight, a folding ruler and a pen behind one ear, and he is following an orange extension cord down off the porch of bungalow 4 and in under the boards, like a man taking a pulse." },
     LEARN("teobalt_x_clipboard"),
     { when: (s)=>!s.flags["met_teobalt"], jump: "intro" },
     { when: (s)=>!!s.flags["isle_teobalt_done"], say: "teobalt", text: "\"Rowan. Good evening. You will remember that nobody has listed the bungalows. I am listing them.\"" },

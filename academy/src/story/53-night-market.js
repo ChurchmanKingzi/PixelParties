@@ -208,11 +208,11 @@ scene("nm_last_cart", {
     { when: F("nm_cart_home"), end: true },
     { when: (s) => s.location !== "main_street", goto: "main_street", travel: 4 },
     { text: "Up the hill the church clock is working itself up to the half hour. All over the market people look at the backs of their hands." },
-    { text: "At the bottom of Main Street the last cart is waiting under a lamp: two benches, a canvas roof, the tractor ticking. The porter stands at the tailboard with the sign-out book, reading names aloud in the voice of a man who has done this every Saturday for thirty years." },
+    { text: "At the bottom of Main Street the last cart is waiting under a lamp: two benches, a canvas roof, the tractor ticking. The porter stands at the tailboard with a copy of the sign-out page, reading names aloud in the voice of a man who has done this every Saturday for thirty years." },
     { choice: [
       { text: "Get on the last cart.", steps: [
         { run: (s) => { if (s.minutes < HM(21, 30)) s.minutes = HM(21, 30); } },
-        { text: "Half past nine. Nathan is asleep against Ed's shoulder with a paper bag of fried dough in his lap. Trixie sits with her head tipped right back, watching the moths go round the cart lamp. Inya has the rabbit on her knee and is not discussing it." },
+        { text: "Nearly half past nine. Nathan is asleep against Ed's shoulder with a paper bag of fried dough in his lap. Trixie sits with her head tipped right back, watching the moths go round the cart lamp. Inya has the rabbit on her knee and is not discussing it." },
         { text: "At twenty-nine minutes past, Livvie comes round the corner at a run, apron rolled under her arm, and swings up onto the tailboard as the tractor moves." },
         SAY("livvie", "\"Thirty minutes. Four streets.\" Breathless, and quite pleased. \"I said I'd timed it.\""),
         SAY("tomi", "\"Forty-one out, forty-one back.\" Tomi, counting heads against his ledger. \"Assuming Nathan counts as one. He's arguable.\""),
@@ -329,7 +329,7 @@ function put(lid, map, id, spot, sc, open) {
   objs.push({ id: key + "_m", sprite: id, scene: sc, spot: [map, spot[0], spot[1]], free: true, label: name, when: (s) => !!open(s) && !!(s.flags || {})["met_" + id] });
 }
 scene("nm_fig_teobalt", { steps: [
-  { say: "teobalt", alias: AL.teobalt, text: (s) => (!s.flags.nm_cart_home && !s.flags.nm_town_day6 && !s.flags.nm_lanterns_done) ? "\"Forty-one out.\" He checks the page. \"You weren't one of them. Then you're already home, and I don't need to count you.\"" : s.flags.nm_cart_home ? "\"Forty-one out. Forty-one back, nearly.\" He looks down the road. \"I'll wait till ten. Somebody always runs.\"" : "\"You came back on foot.\" He writes it down. \"I'm only counting. Tavita's the one who minds.\"" },
+  { say: "teobalt", alias: AL.teobalt, text: (s) => (!s.flags.nm_cart_home && !s.flags.nm_town_day6 && !s.flags.nm_lanterns_done) ? "\"Forty-one out.\" He checks the page. \"You weren't one of them. Then you're already home, and I don't need to count you.\"" : s.flags.nm_cart_home ? "\"Forty-one out. Forty-one back.\" He looks down the road. \"I'll wait till ten anyway. It says ten on the notice.\"" : "\"You came back on foot.\" He writes it down. \"I'm only counting. Tavita's the one who minds.\"" },
   { time: 2 }] });
 scene("nm_fig_tavita", { steps: [
   { say: "tavita", alias: AL.tavita, text: "\"Bed.\" Not unkindly. The lantern swings on toward the Quad. \"Everyone on my list in their own bed by morning. You are on my list.\"" },
