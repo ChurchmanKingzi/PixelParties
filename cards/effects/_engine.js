@@ -13597,7 +13597,8 @@ class GameEngine {
     }
     // ★ Ruling 1.12.2026 (Golden Apple „unaffected by your other cards and effects"): jeder Nicht-Schaden-Effekt des Kontrolleurs (Max-HP, Entfernen, Abwurf,
     // Kontrolle, Ability anlegen …) verpufft an einem Helden, den die Kontrolle gegen dessen eigene Karten schützt (`eigeneWirkungPralltAb`).
-    if (!opts.piercing && this.wirkungPralltAbAmHelden(hero, opts)) {
+    // `opts.ohneKontrollSchutz` (Arms Trade): die Wirkung trifft die KARTE in der Support Zone, nicht den Helden — die Kontrolle schützt sie nur, wenn sie die Zonen nennt (`heroZonenGeschuetzt`, fragt der Aufrufer).
+    if (!opts.piercing && !opts.ohneKontrollSchutz && this.wirkungPralltAbAmHelden(hero, opts)) {
       this.log('hero_effect_blocked', { hero: this._heroLabel(hero), effectType, source: opts.source?.name || opts.source || null, reason: 'charmed' });
       return true;
     }
@@ -34593,6 +34594,8 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Ablauf (alle Zeiten in `opts`): `nachWahlMs` (Standard 100) Pause nach der zweiten Wahl → `play_spy_highlight` markiert BEIDE gewählten Karten für beide Spieler, `halteMs` (450) lang →
    * `play_spy_flight`: beide Karten VERLASSEN ihre Hand sofort (die übrigen Handkarten rücken nach, Zustand folgt dem Ereignis), fliegen von ihrem Platz zu ihrem NEUEN Platz am Ende der
    * Zielhand (`flugMs`, 800) und erscheinen dort bei der Landung. Ursprungsbesitzer, Instanzen und Herkunftsmarken wandern wie beim Klauen mit.
+   * Danach (Spielgestalter 22.12.2026): JEDE Richtung ist ein „card added from your hand to your opponent's hand" — erst wenn BEIDE Karten liegen (die Hände sind fertig), feuert
+   * `onCardTransferredToOppHand` je Karte (Letter of Misinformations, Mary Crestmas), der Spieler am Zug zuerst.
    * @returns {Promise<{ traded: boolean, a?: string, b?: string }>} `a` = Karte, die `pa` bekam, `b` = Karte, die `pb` bekam
    */
   async actionTradeHandCards(pa, idxB, pb, idxA, opts = {}) {
@@ -34644,11 +34647,22 @@ this._deathWatch = (this._deathWatchStack || []).length
       } else inst = this._trackCard(e.name, toPi, ZONES.HAND);
       inst.originalOwner = e.herkunft;
       this._setHandSlotOrigin(toPi, e.name, e.herkunft, neuerPlatz);
+      return { inst, neuerPlatz };
     };
-    einfuegen(A, pa, eA);
-    einfuegen(B, pb, eB);
+    const lA = einfuegen(A, pa, eA);
+    const lB = einfuegen(B, pb, eB);
     this.log('hand_trade', { a: gs.players[pa].username, b: gs.players[pb].username, aGot: eA.name, bGot: eB.name, by: opts.sourceName || 'Hand Trade' });
     this.sync();
+    const gaben = [
+      { fromPi: pa, toPi: pb, e: eB, l: lB, fromHandIdx: idxA },
+      { fromPi: pb, toPi: pa, e: eA, l: lA, fromHandIdx: idxB },
+    ].sort((x, y) => (y.fromPi === gs.activePlayer) - (x.fromPi === gs.activePlayer));
+    for (const g of gaben) {
+      await this.runHooks(HOOKS.ON_CARD_TRANSFERRED_TO_OPP_HAND, {
+        fromPi: g.fromPi, toPi: g.toPi, cardName: g.e.name, transferredCardName: g.e.name, originalOwner: g.e.herkunft,
+        fromHandIdx: g.fromHandIdx, toHandIdx: g.l.neuerPlatz, transferredInstId: g.l.inst?.id, source: opts.sourceName || null, _skipReactionCheck: true,
+      });
+    }
     return { traded: true, a: eA.name, b: eB.name };
   }
 

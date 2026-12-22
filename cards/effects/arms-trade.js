@@ -8,15 +8,15 @@
 //  es gilt der volle Base-Wert aus `data/cards.json` — nie `getEffectiveCardData`. Kartentext von „Cost" auf „base Cost" geschärft.
 //
 //  Ablauf (`onPlay`):
-//   1. Kandidaten: jedes umhängbare Equip (`istUmhaengbaresEquip`: kein Token, nicht `immovable`, Skript-Grenzen via `darfAn`) an einem ANDEREN lebenden Helden
-//      der Brettseite des Anwenders, den `pi` kontrolliert (Quelle = Held, den du kontrollierst), wenn der Anwender es aufnehmen kann (lebend, nicht Frozen/Charmed
-//      = `heroCanBeEquipped`, freie Basis-Zone bzw. Equip-Stapel bei Darion). Ein übernommener Held auf der Gegnerseite ist (noch) keine Quelle: der gemeinsame
-//      Umhänge-Baustein `fuehreUmhaengenAus` arbeitet innerhalb EINER Brettseite.
+//   1. Kandidaten: jedes umhängbare Equip (`istUmhaengbaresEquip`: kein Token, nicht `immovable`, Skript-Grenzen via `darfAn`) an einem ANDEREN lebenden Helden,
+//      den `pi` gerade kontrolliert, wenn der Anwender es aufnehmen kann (lebend, nicht Frozen, Übernahme erlaubt Ausrüsten = `heroCanBeEquipped`, freie Basis-Zone
+//      bzw. Equip-Stapel bei Darion). Spielgestalter 22.12.2026: Karten in den Zonen ÜBERNOMMENER Heroes sind Quelle und Ziel wie die der eigenen — außer die
+//      Kontrollkarte macht die Zonen „unaffected" (Charme Lv3, `heroZonenGeschuetzt`). Ein abgetretener eigener Hero zählt nicht.
 //   2. Wahl des Equips (`promptEffectTarget`, grün; bei genau einem Kandidaten automatisch), dann — nur bei mehr als einer freien Zone des Anwenders — die Zone.
 //      Abbruch nur VOR der ersten Wahl (Karte bleibt auf der Hand). Resistance des Quellhelden („unequip") fängt das Abnehmen ab: Karte verbraucht, nichts bewegt, kein Gold.
 //   3. „Only 1 per turn": HOPT (`arms-trade`) ab der Bestätigung der Wahl, auch bei Fizzle/Negation (`onFizzledPlay`); `spellPlayCondition` graut die Karte danach aus.
 //   4. Umhängen über den gemeinsamen Baustein (`fuehreUmhaengenAus` in `_equip-shared.js`: Leave-/Enter-/On-Play-Haken, `_isMove`, Equip-Fenster mit dem Wirker als
-//      Ausrüstendem), Flug der Ausrüstung vom alten zum neuen Träger (`play_card_transfer`).
+//      Ausrüstendem) bzw. zwischen den Brettseiten über `engine.actionTransferAttachment` (der Kartenbesitzer bleibt), Flug der Ausrüstung vom alten zum neuen Träger (`play_card_transfer`).
 //   5. Gold: `actionGainGold(pi, Base-Cost)` NACH dem Umhängen (nur, wenn es wirklich bewegt wurde); Kosten 0 → keine Meldung.
 //  Zusatzaktion: `inherentAction` als FUNKTION je Held: Support Magic ≥ 2 (`heroSchoolLevel`, Blanking zählt). Die Karte bleibt ohne sie spielbar (kostet dann die Aktion).
 //  Bild und Klang: `play_arms_trade { owner, heroIdx, toHeroIdx, amount }` (`public/app-fx-115.jsx`): grüne Pixel-„$" steigen über dem ALTEN Träger auf; `gold_gain`.
@@ -60,10 +60,12 @@ function kandidaten(engine, pi, nutzer) {
   const kontrolle = engine.kontrolleurVonHeld(nutzer.seite, nutzer.heroIdx);
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || !istUmhaengbaresEquip(engine, inst)) continue;
-    if (engine.physicalSide(inst) !== nutzer.seite || inst.heroIdx === nutzer.heroIdx) continue;   // „another Hero", gleiche Brettseite (gemeinsamer Baustein)
-    const quelle = engine.gs.players[nutzer.seite]?.heroes?.[inst.heroIdx];
+    const quellSeite = engine.physicalSide(inst);
+    if (quellSeite === nutzer.seite && inst.heroIdx === nutzer.heroIdx) continue;   // „another Hero"
+    const quelle = engine.gs.players[quellSeite]?.heroes?.[inst.heroIdx];
     if (!quelle?.name || !(quelle.hp > 0)) continue;
-    if (engine.kontrolleurVonHeld(nutzer.seite, inst.heroIdx) !== pi || kontrolle !== pi) continue;   // „a Hero you control"
+    if (engine.kontrolleurVonHeld(quellSeite, inst.heroIdx) !== pi || kontrolle !== pi) continue;   // „a Hero you control"
+    if (engine.heroZonenGeschuetzt(quellSeite, inst.heroIdx)) continue;   // Charme Lv3: „It and its Support Zones are unaffected"
     if (!darfAn(engine, inst, nutzer.seite, nutzer.heroIdx)) continue;
     const freie = freieZonen(engine, nutzer, inst);
     if (freie.length === 0) continue;
@@ -179,16 +181,20 @@ module.exports = {
       const srcHeroIdx = inst.heroIdx, srcSlot = inst.zoneSlot;
       const cost = baseCost(engine, inst.name);   // vor dem Umhängen: voller Base-Wert, nie ein verringerter
 
-      // Resistance des Quellhelden („unequip") fängt das Abnehmen ab.
-      if (await engine.heroNonDamageEffectBlocked(quellSeite, srcHeroIdx, 'unequip', { sourceOwner: pi, source: CARD_NAME })) {
+      // Resistance des Quellhelden („unequip") fängt das Abnehmen ab. Golden Apple & Co. („That Hero is unaffected …") schützen nur den Hero, nicht seine Ausrüstung.
+      if (await engine.heroNonDamageEffectBlocked(quellSeite, srcHeroIdx, 'unequip', { sourceOwner: pi, source: CARD_NAME, ohneKontrollSchutz: true })) {
         engine.log('arms_trade_blocked', { player: ps.username, card: inst.name });
         return;
       }
 
       // ── 3. Animation: $ über dem alten Träger + Flug der Ausrüstung (gleichzeitig) ──
       engine._broadcastEvent(EVENT, { owner: quellSeite, heroIdx: srcHeroIdx, toHeroIdx: nutzer.heroIdx, amount: cost, duration: ANIM_MS });
-      await fuehreUmhaengenAus(engine, [{ inst, owner: quellSeite, srcHeroIdx, srcSlot, destHeroIdx: nutzer.heroIdx, destSlot: platz }],
-        { anleger: pi, quelle: CARD_NAME, logType: 'arms_trade_move' });
+      if (quellSeite === nutzer.seite) {
+        await fuehreUmhaengenAus(engine, [{ inst, owner: quellSeite, srcHeroIdx, srcSlot, destHeroIdx: nutzer.heroIdx, destSlot: platz }],
+          { anleger: pi, quelle: CARD_NAME, logType: 'arms_trade_move' });
+      } else {   // zwischen den Brettseiten (übernommener Hero ↔ eigener Hero)
+        await engine.actionTransferAttachment(inst, nutzer.seite, nutzer.heroIdx, platz, { sourceName: CARD_NAME, quiet: true, anleger: pi, sourceOwner: pi, animDuration: 600 });
+      }
       // Der Rest der Animation (die $ steigen noch) läuft ohne Wartezeit weiter; das Gold fällt, wenn die Ausrüstung angekommen ist.
 
       // ── 4. Gold = voller Base-Cost ──

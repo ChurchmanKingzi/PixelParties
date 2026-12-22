@@ -12130,7 +12130,7 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
       hoptReserved = false;
       // ★★ v1349: Aktiveffekt genutzt (Madame Guillotine & Co.).
       await room.engine.meldeAktivEffekt({
-        kind: 'ability', playerIdx: pi, heroIdx, cardName: abilityName, zoneIdx, zoneKind, isActionCost: false,
+        kind: 'ability', playerIdx: pi, heroIdx, heroOwner, cardName: abilityName, zoneIdx, zoneKind, isActionCost: false,
       });
       // Gefeuert — auch wenn die Karte den Schlüssel danach wieder
       // freigibt, weil sie mehrere Nutzungen pro Runde hat (Lethes
@@ -13235,7 +13235,7 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
     // Universal action-resolved hook (see doPlaySpell for rationale).
     // ★★ v1349: Aktiveffekt genutzt (Madame Guillotine & Co.).
     await room.engine.meldeAktivEffekt({
-      kind: 'ability', playerIdx: pi, heroIdx, cardName: abilityName, zoneIdx, zoneKind, isActionCost: true,
+      kind: 'ability', playerIdx: pi, heroIdx, heroOwner, cardName: abilityName, zoneIdx, zoneKind, isActionCost: true,
     });
     await room.engine.runHooks('onAnyActionResolved', {
       actionType: 'ability_activation', playerIdx: pi, abilityName, heroIdx, heroOwner,

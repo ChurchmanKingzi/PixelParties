@@ -27,8 +27,13 @@
 //    nacheinander (jede Lab einmal pro Zug). BRICHT der Spieler eine Lab ab („No" oder die Zusatznutzung selbst abgebrochen), bietet
 //    KEINE weitere Lab derselben Nutzung mehr eine an (`gs._labKette`, Schluessel `_aktivId` der Meldung). Eine bereits verbrauchte
 //    Lab (dieser Zug) wird uebersprungen, ohne die Kette zu beenden.
-//    Nur der Traeger selbst: geliehene Abilities (Lizbeth/Smugbeth) und
-//    uebernommene Helden zaehlen nicht ("that Hero's Inventing Ability").
+//    Nur der Traeger selbst: geliehene Abilities (Lizbeth/Smugbeth) zaehlen
+//    nicht ("that Hero's Inventing Ability").
+//  ④ KONTROLLE (Spielgestalter 22.12.2026: „Soll wirken, solange man den Hero
+//    aktuell gerade kontrolliert, egal, wer der ursprüngliche Besitzer ist"):
+//    das Angebot bekommt, wer den Traeger in diesem Moment kontrolliert und
+//    dessen Inventing benutzt — auch an einem uebernommenen Gegnerhelden, egal
+//    wem die Lab gehoert. Wer den Traeger nicht kontrolliert, bekommt nichts.
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
@@ -57,9 +62,10 @@ module.exports = {
       if (!lab || lab.zone !== 'support' || lab.faceDown) return;
       const engine = ctx._engine;
       const gs = engine.gs;
-      const feld = ctx.cardHeroOwner ?? ctx.cardOwner;            // Brettseite des Traegers
-      const pi = ctx.cardController ?? ctx.cardOwner;             // Kontrolleur der Lab
-      if (ctx.heroIdx !== lab.heroIdx || ctx.playerIdx !== pi || feld !== pi) return;   // nur die eigene Inventing des Traegers
+      const feld = engine.physicalSide(lab);                      // Brettseite des Traegers
+      const pi = ctx.playerIdx;                                   // wer die Inventing benutzt hat
+      if (ctx.heroIdx !== lab.heroIdx || (ctx.heroOwner ?? pi) !== feld) return;   // nur die Inventing des Traegers
+      if (engine.kontrolleurVonHeld(feld, lab.heroIdx) !== pi) return;             // ④ nur, wer den Traeger gerade kontrolliert
       const hoptKey = `${CARD_NAME}:${lab.id}`;
       if (gs.hoptUsed?.[`${hoptKey}:${pi}`] === gs.turn) return;
       // ③ Kette: hat eine Lab dieser Nutzung abgebrochen, bietet keine weitere etwas an
@@ -68,15 +74,15 @@ module.exports = {
 
       // Der genutzte Stapel: `ctx.cardName` ist hier die Lab selbst (Hook-Kontext), der Name der genutzten Ability steht nicht
       // im Kontext — er folgt aus Held + Zone der Meldung (`zoneIdx`; Ability Zone, sonst Support-Zonen-Stapel wie bei Xal).
-      const ps = gs.players[pi];
+      const ps = gs.players[feld];
       // W73a: `(heroIdx, zoneIdx)` gilt nur MIT der Zonenart — Ability Zone 0 und Support Zone 0 tragen dieselbe Nummer (vorher hielt die Lab ein Training in Support Zone 0 fuer die Inventing in Ability Zone 0).
       const zoneKind = ctx.zoneKind === 'support' ? 'support' : 'ability';
       const abSlot = zoneKind === 'ability' ? ps.abilityZones?.[lab.heroIdx]?.[ctx.zoneIdx] : null;
-      const supSlot = zoneKind === 'support' && engine.heroAcceptsAbilitiesInSupport(pi, lab.heroIdx) ? ps.supportZones?.[lab.heroIdx]?.[ctx.zoneIdx] : null;
+      const supSlot = zoneKind === 'support' && engine.heroAcceptsAbilitiesInSupport(feld, lab.heroIdx) ? ps.supportZones?.[lab.heroIdx]?.[ctx.zoneIdx] : null;
       if ((abSlot || supSlot || [])[0] !== ABILITY) return;   // eine andere Ability wurde genutzt
       const level = (zoneKind === 'ability' ? abSlot : supSlot).length;
       const abInst = engine.cardInstances.find(c =>
-        c.owner === pi && c.heroIdx === lab.heroIdx && c.name === ABILITY && c.zone === zoneKind && c.zoneSlot === ctx.zoneIdx);
+        c.owner === feld && c.heroIdx === lab.heroIdx && c.name === ABILITY && c.zone === zoneKind && c.zoneSlot === ctx.zoneIdx);
       if (!abInst) return;
       const script = loadCardEffect(ABILITY);
       if (!script?.onFreeActivate) return;
@@ -99,7 +105,7 @@ module.exports = {
       // ★ W82 (Sinister Idol, Al): auch die Zusatznutzung öffnet das Kettenfenster für Ability-Aktivierungen (Idol, Ragnarock & Co.) samt Surprise-Fenster — sie ist laut Text keine NEUE
       // Aktivierung (die Tagessperre der Ability bleibt unberührt), wird aber „use it an additional time": ein Aktivierungsereignis, auf das Reaktionen antworten dürfen. Stufe danach neu gelesen,
       // Kosten = Stufe beim Aktivieren (`kostenStufe`), gesenkte Stufe = Pflicht-Auflösung. Negiert: die Zusatznutzung ist geschehen (Lab-Stempel gesetzt), die Ability wirkt nicht.
-      const fenster = await engine.abilityAktivierungsFenster({ pi, heroIdx: lab.heroIdx, heroOwner: pi, slotHeroIdx: lab.heroIdx, zoneIdx: ctx.zoneIdx, zoneKind, abilityName: ABILITY, level, inst: abInst });
+      const fenster = await engine.abilityAktivierungsFenster({ pi, heroIdx: lab.heroIdx, heroOwner: feld, slotHeroIdx: lab.heroIdx, zoneIdx: ctx.zoneIdx, zoneKind, abilityName: ABILITY, level, inst: abInst });
       if (!gs.hoptUsed) gs.hoptUsed = {};
       if (fenster.negated) {
         gs.hoptUsed[`${hoptKey}:${pi}`] = gs.turn;

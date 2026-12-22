@@ -59,6 +59,11 @@
 //    to the activator's pile (the card came out
 //    of MY deck). Cards returning to the
 //    activator's own hand keep the default.
+//
+//  • Eigener Boris (Spielgestalter 22.12.2026: erlaubt):
+//    Boris verhindert, dass der GEGNER sich Karten holt.
+//    Mein eigenes Geschenk ist keine Karte des Gegners —
+//    die Karte bleibt spielbar und die Gabe kommt an.
 // ═══════════════════════════════════════════
 
 const CARD_NAME    = 'Birthday Present';

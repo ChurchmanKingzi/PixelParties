@@ -13,6 +13,7 @@
 //  3. TAUSCH (`engine.actionTradeHandCards`): 0,1 s nach der Wahl des zweiten Spielers werden BEIDE gewählten Karten für beide Spieler markiert (450 ms), dann verlassen beide gleichzeitig ihre Hand
 //     (die übrigen Handkarten rücken sofort nach) und fliegen von ihrem Platz zu ihrem neuen Platz am Ende der Zielhand; dazu dunkle Partikel. Die Karten behalten ihren Ursprungsbesitzer (wie beim
 //     Klauen: Ablage/Deck gehen dorthin zurück). Ein Tausch ist KEIN Klauen: keine „card taken from opponent"-Hooks (Lilly …).
+//     Er gibt aber JEDEM Spieler eine Karte aus der Hand des anderen (Spielgestalter 22.12.2026): Letter of Misinformations und Mary Crestmas lösen nach dem fertigen Tausch aus, auf beiden Seiten.
 //  • Sperren: ist EINER der beiden Spieler von der Gegnerhand ausgesperrt (Slow, Spreading Rumor, At the Source of the Light), kann keine Karte zur Hand hinzufügen (Hand-Sperre) oder gilt der
 //    Erste-Runden-Schutz, entfällt der ganze Tausch (nie nur eine Richtung). Reaktionsfenster („Ambush the Scout" auf das Zugreifen der Hand) öffnen je Richtung VOR den Wahlen; negiert eines, entfällt der Tausch.
 //  • Mehrere Spione tauschen je Zugbeginn mehrfach. Die Kreatur ruht, solange sie negiert/eingefroren/betäubt ist.

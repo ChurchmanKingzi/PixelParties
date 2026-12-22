@@ -416,7 +416,7 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
   // ★ Welle 10 (Al, R3 / A02-deepsea-16): „1 or more cards" ist EIN Ereignis. Gibt ein Effekt mehrere Kreaturen auf einmal zurück
   // (Dark Deepsea God), sammelt der Aufrufer sie über `opts.batch` und feuert den Hook EINMAL mit `fireReturnedBatch`.
   if (Array.isArray(opts.batch)) {
-    opts.batch.push({ ownerIdx, cardName, inst, heroIdx, slotIdx, seite });
+    opts.batch.push({ ownerIdx, cardName, inst, heroIdx, slotIdx, seite, returnedBy: opts.sourceOwner });
     engine.sync();
     await engine._delay(250);
     return { returned: true };
@@ -436,6 +436,7 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
     // bounce-place / deepsea-swap paths where the inst IS reset first.
     fromHeroIdxs: [heroIdx], fromZoneSlots: [slotIdx],
     ...(seite !== ownerIdx ? { fromOwners: [seite] } : {}),   // Styx 28.9.
+    ...(typeof opts.sourceOwner === 'number' ? { returnedBy: opts.sourceOwner } : {}),   // WER zurückgibt (Siphem: „whenever YOU return"); fehlt das Feld, war es der Hand-Besitzer selbst
     by: sourceName, _skipReactionCheck: true,
   });
 
@@ -461,6 +462,7 @@ async function fireReturnedBatch(engine, batch, sourceName) {
       ownerIdx, returnedCards: es.map(e => e.cardName), returnedInsts: es.map(e => e.inst),
       fromHeroIdxs: es.map(e => e.heroIdx), fromZoneSlots: es.map(e => e.slotIdx),
       ...(fromOwners.some(o => o !== ownerIdx) ? { fromOwners } : {}),
+      ...(typeof es[0].returnedBy === 'number' ? { returnedBy: es[0].returnedBy } : {}),
       by: sourceName, _skipReactionCheck: true,
     });
   }
@@ -1201,15 +1203,25 @@ async function promptOptionalOnSummon(ctx, title, message, opts = {}) {
  *  keine (Als Ruling 9.10.) und bleiben dann draussen.
  *  `opts.ohneLeihgabe`: per Succubus & Co. GELIEHENE Kreaturen (`stolenBy`) bleiben draussen —
  *  sie stehen in der Zone eines GEGNERISCHEN Helden, Castle/Shapeshift sprechen aber von
- *  „Kreatur in einer Zone deiner/ihrer Helden" und schicken die Karte auf die Hand. */
+ *  „Kreatur in einer Zone deiner/ihrer Helden" und schicken die Karte auf die Hand.
+ *  `opts.heldenZonen` (Shapeshift, „a Creature in one of your Heroes' Support Zones"; Spielgestalter 22.12.2026): es zählt, wessen HELD die Zone hält — auch ein
+ *  übernommener Gegnerheld samt der Kreaturen, die dort stehen; nicht: die Zonen eines abgetretenen eigenen oder eines fremden Helden und die von Charme Lv3
+ *  („its Support Zones are unaffected", `heroZonenGeschuetzt`). Fremde Kreaturen darin nur, wenn mein Effekt sie treffen und auf meine Hand legen darf (Boris). */
 function ownSupportCreatures(engine, pi, opts = {}) {
   const { hasCardType, isArtifactCreature } = require('./_hooks');
   const cardDB = engine._getCardDB();
   const out = [];
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support') continue;
-    if ((inst.controller ?? inst.owner) !== pi) continue;
     if (inst.faceDown) continue;
+    if (opts.heldenZonen) {
+      const seite = engine.physicalSide(inst);
+      if (engine.kontrolleurVonHeld(seite, inst.heroIdx) !== pi || engine.heroZonenGeschuetzt(seite, inst.heroIdx)) continue;
+      if (engine.kartenBesitzerVon(inst) !== pi && engine.isBorisBlocked({ stealsOpponentCards: true }, pi)) continue;
+      if (inst.stolenBy != null || engine.kontrolleurVon(inst) !== pi) {
+        if (engine.kreaturGeschuetztVor({ name: opts.quelle || '', owner: pi }, inst, 'move', { gerichtet: true, nurSicher: true }).geschuetzt) continue;
+      }
+    } else if ((inst.controller ?? inst.owner) !== pi) continue;
     if (opts.ohneLeihgabe && inst.stolenBy != null) continue;
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
     if (!cd || !hasCardType(cd, 'Creature')) continue;
