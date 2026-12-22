@@ -32,7 +32,7 @@ Kurz, bildhaft, ein wenig komisch (der Traktor, der Hafen „like a dropped plat
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~162 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `nm_cart_out` — 53-night-market.js:51 · ~162 Wörter
+- `nm_cart_out` — 53-night-market.js:54 · ~162 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

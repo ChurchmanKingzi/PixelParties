@@ -444,15 +444,21 @@ Szenen (170): `trade_do` `trade_post` `trade_k_inya` `trade_k_willas` `trade_k_a
 
 ## `96-travel.js`
 
-REISEN AUF DER INSEL (Runde 7, Spielgestalter 6.12.2026): „Quick Travel … an eine kleine Quest und einen NPC samt Ort binden“; „Das Stempelheft … für alle Orte auf der Insel, dafür wird die Default-Schnellreise rausgenommen … nur draußen, nur außerhalb von Cutscenes/wichtigen Ereignissen, und nur, wenn der Karren verfügbar ist.“ Die Inselkarte ist nur noch Ansicht (_tail.html openMap,
+REISEN AUF DER INSEL (Runde 7, Spielgestalter 6.12.2026): „Quick Travel … an eine kleine Quest und einen NPC samt Ort binden“; „Das Stempelheft … für alle Orte auf der Insel, dafür wird die Default-Schnellreise rausgenommen … nur draußen, nur außerhalb von Cutscenes/wichtigen Ereignissen, und nur, wenn der Karren verfügbar ist.“ (Verfügbar ist er seit dem 22.12.2026 fast immer, siehe 2.) Die Inse…
 
-Szenen (7): `dprize_petra` `dprize_wilf` `talk_petra_day2` `talk_wilf_day2` `lw_hob` `lw_dunstan` `cart_ride`
+Szenen (6): `dprize_petra` `dprize_wilf` `talk_petra_day2` `talk_wilf_day2` `cart_finn_meet` `cart_ride`
 
 ## `96-travelers.js`
 
 DURCHREISENDE (Runde 7, Spielgestalter 6.12.2026): „Statt einen festen Platz zu haben, wo ein Gegner sitzt, wäre eine Reihe von Plätzen, wo täglich insgesamt *mindestens ein Gegner* sitzt, besser. Der Pool muss dann natürlich relativ groß sein.“ · POOL: 32 Reisende (je einer pro Deck der Freitags-Drafts, public/campaign/decks/academy_fnd_*.txt; Stärke = Stufe des Decks:
 
 Szenen (33): `trav_hendrik` `trav_meena` `trav_bertil` `trav_cyril` `trav_mei` `trav_juniper` `trav_quentin` `trav_rufus` `trav_odile` `trav_kasimir` `trav_winifred` `trav_matthias` `trav_peg` `trav_zsofia` `trav_cuthbert` `trav_lotte` `trav_pascal` `trav_dag` `trav_linfeng` `trav_hester` `trav_heinrich` `trav_rosa` `trav_sven` `trav_nesta` `trav_celeste` … +8
+
+## `96-wilf-spares.js`
+
+═══════════════ GESCHLOSSENES MODUL: „The Spares Box“ (Wilfs großer Auftrag; Lohn: Jahreskarte für den Inselkarren) ═══════════════ Spielgestalter 22.12.2026: „Später kann man bei ihm eine Mission annehmen, um ihm einen Gefallen zu tun (z. B. Ersatzteile für ihn zu besorgen, aber NICHT den Karren zu reparieren, der ja immer funktionieren soll), was dauerhaft diese Kosten entfernt, quasi eine
+
+Szenen (3): `wsp_ash` `wsp_oak` `wsp_wagon`
 
 ## `99y-ladder-terraces.js`
 

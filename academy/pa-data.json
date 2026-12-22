@@ -36997,6 +36997,12 @@
      "tilt": "Any flying Creature on your side of the table."
     },
     "bonds": {
+     "wilf": {
+      "label": "colleagues",
+      "text": "They went halves on the island cart. Finnian takes the honey round between nine and midnight, when no bee is awake to follow it, and gives people a ride for ten Smug Coins a head.",
+      "public": true,
+      "from": 0
+     },
      "edda": {
       "label": "family",
       "text": "His aunt and his teacher. He would sooner be stung than disappoint her, which is the problem.",
@@ -37022,14 +37028,14 @@
       "Midday": "w_beekeeper",
       "Afternoon": "honey_hollow__0",
       "Evening": "honey_hollow__0",
-      "Night": "honey_hollow__0"
+      "Night": "w_gate_hill"
      },
      "weekend": {
       "Morning": "w_market",
       "Midday": "w_beekeeper",
       "Afternoon": "honey_hollow__0",
       "Evening": "honey_hollow__0",
-      "Night": "honey_hollow__0"
+      "Night": "w_gate_hill"
      }
     }
    },
@@ -38094,7 +38100,7 @@
      "Hop on, young'un. Mind the crates.",
      "Road's long enough for one game, if you shuffle while we roll."
     ],
-    "intro": "The island's carter, who drives the pony cart between the farms, the town and the far places with deliveries, and takes passengers who do not mind sitting on the crates.",
+    "intro": "The island's carter, who drives the pony cart between the farms, the town and the far places with deliveries, and takes passengers for ten Smug Coins a head if they do not mind sitting on the crates.",
     "traits": [
      {
       "id": "wilf_1",
@@ -38118,7 +38124,7 @@
      },
      {
       "id": "wilf_5",
-      "text": "He drives two delivery runs a day, one in the morning and one in the afternoon, and stops for nobody in a thunderstorm.",
+      "text": "He takes passengers for ten Smug Coins a head, from six in the morning until nine at night, in any weather; from nine until midnight his partner Finnian Roe has the reins.",
       "how": "Ask when he drives."
      }
     ],
@@ -38142,6 +38148,12 @@
      "A tin of saddle soap"
     ],
     "bonds": {
+     "finnian": {
+      "label": "colleagues",
+      "text": "Finnian bought half the cart. Wilf has the days, Finnian has the nights, with Edda's gray pony Drone in the shafts so that Parsnip can sleep.",
+      "public": true,
+      "from": 0
+     },
      "petra": {
       "label": "friends",
       "text": "He describes the roads for her register and offers her a seat every year; she always says next year.",

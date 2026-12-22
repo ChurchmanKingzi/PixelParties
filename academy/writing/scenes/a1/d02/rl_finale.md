@@ -14,7 +14,7 @@ status: ok
 # Gauntlet und Siegerehrung der Town Rally
 
 ## Kurzfassung
-Mit der fünften Murmel laufen die Herrings auf dem Market Square ein, und Petra stempelt die Zeit. Im Gauntlet verliert Ashton gegen Georgie, Victoria schlägt Sunny, und Rowan spielt eine echte Partie gegen Gideon. Bis 20:30 kommen alle Teams herein. Dann verliest der Bürgermeister die Platzierungen, Petra stellt die Island Passes aus, Rowan setzt den ersten Stempel, und Tomi tauscht übrige Tokens.
+Mit der fünften Murmel laufen die Herrings auf dem Market Square ein, und Petra stempelt die Zeit. Im Gauntlet verliert Ashton gegen Georgie, Victoria schlägt Sunny, und Rowan spielt eine echte Partie gegen Gideon. Bis 20:30 kommen alle Teams herein. Dann verliest der Bürgermeister die Platzierungen, Petra stellt die Island Passes aus, und Rowan setzt den ersten Stempel. Wilf Kettering fährt mit dem Inselkarren vor und bietet die Fahrten an, und Tomi tauscht übrige Tokens.
 
 ## Festgelegt
 **Auf jedem Pfad:**
@@ -35,7 +35,8 @@ Mit der fünften Murmel laufen die Herrings auf dem Market Square ein, und Petra
 | 7–12 | 15 SC |
 
 - Bei Platz eins ruft Tomi „ELEVEN TO ONE!“, und Ashton muss „Clemmie a second letter“ schreiben.
-- Island Pass von Petra Nyqvist (`met_petra`, `petra_1/2/7`, Flag `pass_got`): Das Heft ist aus einem fehlgedruckten Kartenbogen gefaltet. Cover nach Wahl (`vars.rl_cover`): Tarleinn the Traveler, Nicolas the Hidden Alchemist, Treasure Huntress Semi oder schlicht. Der erste Stempel kommt aus der Bude am Market Square; volle Seiten zahlen sich im Town Hall aus, für ferne Seiten braucht man Wilf Kettering's Karren.
+- Island Pass von Petra Nyqvist (`met_petra`, `petra_1/2/7`, Flag `pass_got`): Das Heft ist aus einem fehlgedruckten Kartenbogen gefaltet. Cover nach Wahl (`vars.rl_cover`): Tarleinn the Traveler, Nicolas the Hidden Alchemist, Treasure Huntress Semi oder schlicht. Der erste Stempel kommt aus der Bude am Market Square; volle Seiten zahlen sich im Town Hall aus. Den zweiten Stempel (Main Gate) schenkt Petra dazu: „You arrived on this island through the Main Gate, and I have the paperwork to prove it.“
+- Wilf Kettering (`met_wilf`, `wilf_1/5`) hält mit Parsnip vor dem Preistisch: zehn Smug Coins pro Kopf, zu jedem gestempelten Ort, jedes Stempelhäuschen ist Haltestelle. Sechs bis neun Uhr abends fährt er, von neun bis Mitternacht sein Partner Finnian Roe mit dem Honig. Ab hier ist der Inselkarren frei (`96-travel.js`), ohne weitere Quest.
 - Übrige Tokens tauscht Tomi gegen Glass Marble (2), Tiny Lighthouse (3), Lava Glass Shard (4) oder 3 SC pro Stück.
 - Abschluss:
   - Flags `rl_done` und `town_shops_open`; Victoria und Ashton folgen nicht mehr. Das Rallye-Deck „Town Rally“ und alle gewonnenen Karten gehören jetzt Rowan.
@@ -49,14 +50,14 @@ Ein triumphaler, warmer Abend auf dem Marktplatz, der vom Kupfer- ins Blaulicht 
 - Die Rivalität mit Gideon (sein Notizbuch).
 - Ashtons verborgene Stärke („better than he wanted anyone to see“).
 - Georgie als Nationalmeisterin.
-- Island Pass: Stempelsammlung, Wilfs Karren.
+- Island Pass: Stempelsammlung. Wilfs Karren; später sein großer Auftrag „The Spares Box“ mit der Jahreskarte (`96-wilf-spares.js`, ab Tag 12).
 - Victoria und Ashton als Freunde; Clemmie.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1691 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_finale` — 97t-rally-teams.js:692 · ~1691 Wörter
+**Code-Szenen** (1, zusammen ~1871 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `rl_finale` — 97t-rally-teams.js:692 · ~1871 Wörter
 
 **Auslöser:**
 - Ereignis `rl_finale_call` → `rl_finale`, Tag 2
@@ -64,7 +65,6 @@ Ein triumphaler, warmer Abend auf dem Marktplatz, der vom Kupfer- ins Blaulicht 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `follow_ashton` ← (Motor/Hülle oder nie gesetzt)
 - `follow_victoria` ← (Motor/Hülle oder nie gesetzt)
-- `lw_heard` ← System 96-travel.js [wenn nicht !open(s) › Option „"I heard you can get an Island Pass her…]; System 96-travel.js [wenn nicht !open(s) › Option „"What happened to the cart?"“ › wenn (o…]
 - `or_arena_answered` ← `or_tour_stations` (Tag 2, „Die Commons-Tour mit Tavita von Brunnen bis Tor“) [Option „"Best view of the stage is from the top. Ask anyone who's pai…]
 - `pass_got` ← System 96-travel.js [wenn nicht !open(s) › Option „"I heard you can get an Island Pass her…]
 - `rl_done` ← (Motor/Hülle oder nie gesetzt)
@@ -90,10 +90,13 @@ Ein triumphaler, warmer Abend auf dem Marktplatz, der vom Kupfer- ins Blaulicht 
 - lernt petra kennen (Petra Nyqvist) — wenn !pass_got
 - Rowan erfährt petra_1 („She issues the Island Pass: a stamp book printed on the backs of misprinted card sheets f…“), petra_2 („She cut every stamp in the pass herself from linoleum, one for each place on the island, …“), petra_7 („She had little roofed stamp booths put up across the island, one to each corner of it (a …“)
 - Notiz petra: „Gave every rally finisher an Island Pass. Full pages pay a card at the Town Hall; the who…“
+- lernt wilf kennen (Wilf Kettering) — wenn !met(s, "wilf")
+- Rowan erfährt wilf_1 („His pony is called Parsnip, is twenty-two years old and knows every road on the island be…“), wilf_5 („He takes passengers for ten Smug Coins a head, from six in the morning until nine at nigh…“)
+- Notiz wilf: „Drives you from any road to any place stamped in your Island Pass for ten Smug Coins a he…“
 - Affection victoria +2 (Won the Town Rally's Gauntlet board beside you)
 - Affection ashton +2 (Herrings together)
 
-**Figuren (Anzahl Redezeilen):** augustin (11), petra (11), ashton (8), victoria (7), gideon (5), tomi (4), georgie (2), sunny (2)
+**Figuren (Anzahl Redezeilen):** petra (12), augustin (11), ashton (9), victoria (7), gideon (5), wilf (5), tomi (4), georgie (2), sunny (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

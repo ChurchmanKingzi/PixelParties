@@ -211,7 +211,7 @@ RL.fx("rl:final", async () => {
 });
 
 // ═══════════ Start: Market Square, Losziehung, Regeln ═══════════
-const MAYOR = SAY("augustin"), PETRA = SAY("petra"), TOMI = SAY("tomi");
+const MAYOR = SAY("augustin"), PETRA = SAY("petra"), WILF = SAY("wilf"), TOMI = SAY("tomi");
 // Wo Rowan um 15:50 steht: Academy, Stadt oder anderswo (Region aus 95-places.js)
 const REGION = (s) => { try { const P = STORY.places; let m = P.mapOf(s.location);
   if (!m && typeof CMAP !== "undefined" && CMAP && CMAP.placeOf) m = CMAP.placeOf(s.location); return (m && P.regionOfMap(m)) || null; } catch (e) { return null; } };
@@ -783,14 +783,28 @@ scene("rl_finale", { steps: [
     { text: "\"Treasure Huntress Semi.\"", steps: [{ run: (s) => { s.vars.rl_cover = "Treasure Huntress Semi"; } }, PETRA("\"Good. A pass is a treasure map, if you fill it in properly.\"")] },
     { text: "\"Leave it plain.\"", steps: [{ run: (s) => { s.vars.rl_cover = ""; } }, PETRA("\"Plain. A man who wants the stamps to speak for him. I approve.\"")] },
   ] },
-  { when: (s) => !s.flags.pass_got, run: (s) => { if (!s.pass || !s.pass.st) s.pass = { st: {}, paid: {}, day: s.day }; s.pass.paid = s.pass.paid || {}; s.pass.cover = s.vars.rl_cover || ""; s.pass.day = s.day; s.flags.pass_got = true; s.flags.lw_heard = true; } },
+  { when: (s) => !s.flags.pass_got, run: (s) => { if (!s.pass || !s.pass.st) s.pass = { st: {}, paid: {}, day: s.day }; s.pass.paid = s.pass.paid || {}; s.pass.cover = s.vars.rl_cover || ""; s.pass.day = s.day; s.flags.pass_got = true; } },
   { when: (s) => !!s.flags.pass_got && !!s.pass && !Object.keys(s.pass.st || {}).length, say: "petra", alias: DA().petra, text: "\"The first frame is the Market Square. The booth is there, by the needle: a little roof, a violet pad, the stamp on a chain. You stamp it yourself. Do not smudge it.\"" },
   LEARN("petra_1", "petra_2", "petra_7"),
   NOTE("petra", "Gave every rally finisher an Island Pass. Full pages pay a card at the Town Hall; the whole pass pays more."),
   SHOW(["victoria", "ashton"], 1, (s) => !!s.flags.pass_got && !!s.pass && !Object.keys(s.pass.st || {}).length),
   { when: (s) => !!s.flags.pass_got && !!s.pass && !Object.keys(s.pass.st || {}).length, text: "You walk over to the booth with Victoria and Ashton at your shoulders. Half the square watches you do it, which is ridiculous, and which you find you don't mind." },
   { fx: "rl:stamp" },
-  { when: (s) => !!s.pass && !!(s.pass.st || {}).w_market, say: "petra", alias: DA().petra, text: "\"There. You exist. Fill a page and bring it to me at the Town Hall: the council pays for full pages. For the far pages you will want Wilf Kettering's cart, when it has four wheels.\"" },
+  { when: (s) => !!s.pass && !!(s.pass.st || {}).w_market, say: "petra", alias: DA().petra, text: "\"There. You exist. Fill a page and bring it to me at the Town Hall: the council pays for full pages.\"" },
+  { when: (s) => !!s.pass && (s.pass.st || {}).main_gate == null, say: "petra", alias: DA().petra, text: "\"And a second one, on the house. You arrived on this island through the Main Gate, and I have the paperwork to prove it.\" THUNK." },
+  { when: (s) => !!s.pass && !!s.pass.st && s.pass.st.main_gate == null, run: (s) => { s.pass.st.main_gate = s.day; } },
+  // ── Wilf fährt mit dem Inselkarren vor (96-travel.js; Spielgestalter 22.12.2026: „direkt nach der Rallye“) ──
+  N("Hooves on the cobbles, in no hurry whatsoever. The crowd parts for a pony cart stacked with crates. A chestnut pony stops exactly in front of the prize table, looks at the mayor, and yawns."),
+  SHOW("wilf", 1),
+  { when: (s) => !met(s, "wilf"), say: "wilf", alias: DA().wilf, text: "\"Evening, young'uns. Wilf Kettering. I'm the island cart. Well, Parsnip's the cart. I'm the bit that talks.\"" },
+  { when: (s) => met(s, "wilf"), say: "wilf", text: "\"Evening, young'un! Parsnip said you'd come home. I had a coin on it with her. I owe her a carrot.\"" },
+  X((s) => !met(s, "wilf"), MET("wilf", "Wilf Kettering")),
+  WILF("\"Now you've a pass, you've a ride. Ten Smug Coins a head, and me and Parsnip'll take you to any place you've a stamp for. Stand at one of Petra's booths and wave.\""),
+  WILF("\"Six in the morning till nine at night, that's us. Nine till midnight it's young Finnian, my partner. He's out with the honey any road, once the bees are abed, so he picks up whoever's about.\""),
+  A("\"A timetable that ends at midnight.\" Ashton puts a hand on his heart. \"Vance, this island has just become civilized.\""),
+  WILF("\"It's a cart, lad. You'll be sat on turnips.\""),
+  LEARN("wilf_1", "wilf_5"),
+  NOTE("wilf", "Drives you from any road to any place stamped in your Island Pass for ten Smug Coins a head, from six in the morning. From nine until midnight his partner Finnian Roe has the reins. Every stamp booth is a stop."),
   // ── Rest-Münzen am Preistisch ──
   { when: (s) => tok(s) > 0, say: "tomi", alias: DA().tomi, text: (s) => "\"Leftover tokens! The council's prize table takes them, tonight only.\" Tomi taps a tray of oddments: glass marbles, souvenir lighthouses, splinters of crater glass. \"You've got " + WORD(tok(s)) + ". What'll it be?\"" },
   { label: "swap" },

@@ -15,7 +15,7 @@
 //   Tag 36:  d_referee (Ansel, Windmühle, sonntags; nur nach mill_fixed), d_cows (Hattie, Hof), d_oru (Madame Oru, Night Market)
 //   Tag 43:  d_shearing (Morwenna, nur Zettel, mit Baylee; High Meadow), d_jory (Jory, Blue Boatshed)
 //   Tag 50:  d_labels (Finnian und Edda, Honey Hollow), d_route (Wilf, Gate Hill → Foothills → River Run → Works Road; nur nach
-//            cart_ok), d_menu (Marisol, Noodle Bar)
+//            pass_got), d_menu (Marisol, Noodle Bar)
 //   Tag 57:  d_ships (Halvard, nur Zettel; Cliff Walk → seine Tür auf den Terraces), d_sketches (Ilse, nur Zettel; Cliff Walk)
 //   Tag 64:  d_cup (Imogen, Harbor Cup samstags), d_smoker (Finnian, Bienenstöcke), d_toll (Petra, Zollhäuschen an der Toll Bridge)
 //   Tag 71:  d_cabinet (Gus, Coin-Op Cove), d_cellar (Rosalind, Drowned Anchor)
@@ -505,7 +505,7 @@ scene("job_d_labels", { steps: [
   ...J.PAY("d_labels")
 ] });
 
-// ═══════════════ Tag 50 · Wilf (nach cart_ok): Kartenpost auf der langen Runde ═══════════════
+// ═══════════════ Tag 50 · Wilf (mit Island Pass): Kartenpost auf der langen Runde ═══════════════
 const DROPS = [
   { map: "foothills", tx: 21, ty: 22, lid: "w_ranger_lodge", label: "Leave the card mail at the Ranger's Lodge", who: "the ranger",
     text: "The Ranger's Lodge is shut, but the hut book lies open on the porch table with a pencil on a string. You sign it, write 'card mail, from Wilf', and leave the parcel under the bench. Under the pencil, an envelope: 'FOR THE CARRIER. — C. DUNNE.' Inside, a card." },
@@ -514,9 +514,9 @@ const DROPS = [
   { map: "works_road", tx: 47, ty: 27, lid: "w_works_gatehouse", label: "Hand the card mail in at the gatehouse", who: "the gatekeeper",
     text: "At the gatehouse a hatch opens before you knock. A gloved hand takes the parcel, a rubber stamp comes down on your palm (RECEIVED), and the hatch closes. A moment later it opens again, and a card is slid out to you, face down, very correctly." },
 ];
-add({ id: "d_route", title: "CARD MAIL · THE LONG ROUND", by: "wilf", pay: 25, from: 50, up: F("cart_ok"),
+add({ id: "d_route", title: "CARD MAIL · THE LONG ROUND", by: "wilf", pay: 25, from: 50, up: F("pass_got"),
   place: "Wilf's cart on Gate Hill, then the Foothills, the River Run and the Works Road", hours: "pick up 8–11 AM; deliveries 8 AM–7 PM",
-  slip: "CARRIER WANTED · CARD MAIL FOR THE FAR END OF THE ISLAND, WHERE PARSNIP WON'T GO (HILLS) · THREE PARCELS, ONE DAY'S WALK · 25 SC AND A CARD AT EVERY DOOR · W. KETTERING, GATE HILL. A hoofprint for a signature.",
+  slip: "CARRIER WANTED · CARD MAIL FOR THE FAR END OF THE ISLAND · THREE DOORS IN ONE DAY, WHICH IS TWO MORE THAN MY TIMETABLE ALLOWS · 25 SC AND A CARD AT EVERY DOOR · W. KETTERING, GATE HILL. A hoofprint for a signature.",
   cards: ["Wheels", "Hammer Horse", "Warhorse", "Tharxian Horse", "Perilous Journey"],
   give: [{ cards: [[["Expedition", "Disgruntled Forest Warden"], "JOB"], [["Mountain Tear River", "Teal Fishing Rod"], "JOB"], [["Unguarded Gate", "Guard Change"], "JOB"]] },
     { clothes: "wilf_neckerchief", name: "A carter's red neckerchief from Wilf" }],
@@ -529,7 +529,7 @@ add({ id: "d_route", title: "CARD MAIL · THE LONG ROUND", by: "wilf", pay: 25, 
     return "Still to deliver: " + DROPS.filter((d, i) => !BIT("d_route_m", i)(s)).map(d => d.who).join(", ") + "."; } });
 scene("job_d_route_pick", { steps: [
   N("[[wilf|The carter]] is sitting on the tailboard of his cart while an ancient pony eats something it shouldn't. He has three brown-paper parcels ready, tied with red string."),
-  SAY("wilf", "\"Now then, young'un. Card mail. Ranger's Lodge up the Foothills, the angler's hut on the River Run, and the gatehouse on the Works Road. Parsnip won't do the hills. Says it's in her contract.\""),
+  SAY("wilf", "\"Now then, young'un. Card mail. Ranger's Lodge up the Foothills, the angler's hut on the River Run, and the gatehouse on the Works Road. Parsnip'll take folk out there, but she'll not stand about at three doors in one day. Says it's in her contract.\""),
   SAY("wilf", "\"Folk out there order cards by post and wait weeks. Every door's good for a card back; they'll not take summat for nowt. Mind you keep the horses, if there's horses. I collect 'em.\""),
   { set: { d_route_m: 0 } }, J.STAGE("d_route", 1),
   { time: 10 }

@@ -179,7 +179,7 @@ scene("fd_walk", {
     { flag: "fd_walked" },
     TO(1280),
     { show: "nathan" },
-    { text: "The last cart up the hill left at nine. So you walk: the harbor road, the lamps doubled in the black water, the smell of diesel and fried dough, a dog asleep across the doorway of the bait shop." },
+    { text: "The shuttle up the hill stopped at nine, and Nathan won't hear of the night cart. \"You can't sit down after a night like this!\" So you walk: the harbor road, the lamps doubled in the black water, the smell of diesel and fried dough, a dog asleep across the doorway of the bait shop." },
     { text: "Nathan talks the whole way. His picks, in order, with commentary. Which ones were mistakes (none of them, he has decided). His brothers, all three, and what each of them would have drafted, and why each of them would have been wrong." },
     WH(ROUTE("inya"), { show: "inya" }),
     WH(ROUTE("inya"), { text: "Inya walks on your other side with her picks in a paper bag. Halfway along the harbor her hand comes out of the hoodie pocket and turns up in yours. She is looking at the boats." }),

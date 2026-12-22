@@ -30,7 +30,8 @@ const BOT = async ({ maxIter, DAYS }) => {
     const R = STORY.rally;
     if (R && S.rally && R.live(S) && S.flags.rl_done !== true) {            // Rallye: Stadtuhr, fünf Murmeln, Finale, Siegerehrung
       const r = R.st(S); R.ORDER.slice(0, R.NEED).forEach((id, i) => { r.m[id] = i + 1; }); r.pen = r.pen || 30; R.keep(S); r.phase = 'done';
-      Object.assign(S.flags, { town_shops_open: true, rl_done: true, follow_victoria: false, follow_ashton: false });
+      Object.assign(S.flags, { town_shops_open: true, rl_done: true, follow_victoria: false, follow_ashton: false, pass_got: true, met_petra: true, met_wilf: true });
+      S.pass = { st: { w_market: S.day, main_gate: S.day }, paid: {}, day: S.day, cover: '' };   // Island Pass aus rl_finale: damit fährt der Inselkarren (96-travel.js)
       S.minutes = Math.max(S.minutes, R.END); S.location = 'w_market'; window.__ev.push('cheat rally'); return true;
     }
     return false;

@@ -37,7 +37,7 @@ Jahrmarktsleicht und komisch (Ringe „like a sheep“, der Hase „like a priso
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~631 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `nm_band` — 53-night-market.js:119 · ~631 Wörter
+- `nm_band` — 53-night-market.js:122 · ~631 Wörter
 
 **Auslöser:**
 - Ereignis `nm_band` → `nm_band`, Tag 6 19:15–20:30
