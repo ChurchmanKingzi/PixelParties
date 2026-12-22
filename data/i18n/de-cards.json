@@ -765,7 +765,7 @@
 },
 "Deepsea Monstrosity": {
 "name": "Tiefsee-Monstrosität",
-"effect": "Du darfst eine \"Tiefsee\"-Kreatur, die in diesem Zug nicht beschworen wurde, aus einer Unterstützungszone deiner Helden auf deine Hand nehmen, um diese Kreatur in dieselbe Unterstützungszone zu platzieren. Wenn du diese Kreatur beschwörst, darfst du eine deiner anderen \"Tiefsee\"-Kreaturen im Spiel wählen. Nimm sie zurück auf deine Hand. Dann aktiviert diese Kreatur den Beschwörungseffekt jener Kreatur, als wäre er ihr eigener.\nDu kannst nur 1 \"Tiefsee-Monstrosität\" pro Zug beschwören."
+"effect": "Du darfst eine \"Tiefsee\"-Kreatur, die in diesem Zug nicht beschworen wurde, aus einer Unterstützungszone deiner Helden auf deine Hand nehmen, um diese Kreatur in dieselbe Unterstützungszone zu platzieren. Wenn du diese Kreatur beschwörst, darfst du eine deiner anderen \"Tiefsee\"-Kreaturen im Spiel wählen, außer \"Tiefsee-Monstrosität\". Nimm sie zurück auf deine Hand. Dann aktiviert diese Kreatur den Beschwörungseffekt jener Kreatur, als wäre er ihr eigener.\nDu kannst nur 1 \"Tiefsee-Monstrosität\" pro Zug beschwören."
 },
 "Deepsea Mummy": {
 "name": "Tiefsee-Mumie",
