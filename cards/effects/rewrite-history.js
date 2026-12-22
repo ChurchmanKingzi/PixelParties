@@ -61,6 +61,7 @@ function kandidaten(engine, pi, maxLevel) {
     const level = engine.effectiveCardLevel(cd, pi, { pileSide: 'discard' });
     if (level > maxLevel) continue;
     if (!zoneFrei(gs, e.side, e.heroIdx, e.zoneSlot, engine, pi, e.name)) continue;
+    if (!engine.platzierbar(e.name, pi, { seite: e.side, heroIdx: e.heroIdx, quelle: 'discard' })) continue;   // Platzier-Regel (`engine.platzierbar`): Beschränkungen und Pflichtkosten der Creature gelten
     out.push({ eintrag: e, level });
   }
   return out;
@@ -139,6 +140,8 @@ module.exports = {
       }
 
       const e = wahl.eintrag;
+      // `mode: 'revive'` löst keine Beschwörungs-Effekte aus und bezahlt darum selbst nichts — die Pflichtkosten der Creature gelten trotzdem (Platzier-Regel).
+      if (!(await engine.platzKosten(name, e.side, e.heroIdx, e.zoneSlot, pi, CARD_NAME, { quelle: 'discard' }))) { gs._spellCancelled = true; return; }
       const idx = (ps.discardPile || []).indexOf(name);
       if (idx < 0 || !zoneFrei(gs, e.side, e.heroIdx, e.zoneSlot, engine, pi, name)) { gs._spellCancelled = true; return; }
 

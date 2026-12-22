@@ -139,7 +139,7 @@ function ablehnungsgrund(engine, pi, seite, heroIdx, name) {
   if (ps.summonLocked) return 'summon_locked';
   if (engine._eintrittsLimitErreicht(name, pi)) return 'play_limit';
   if (engine.nurEinerSchonKontrolliert(pi, name)) return 'only_control_1';
-  if (!engine.isCreatureSummonable(name, seite, heroIdx, { beschwoerer: pi })) return 'cannot_summon';
+  if (!engine.platzierbar(name, pi, { seite, heroIdx })) return 'cannot_summon';
   return null;
 }
 
@@ -263,6 +263,8 @@ async function platzieren(engine, pi, seite, heroIdx, name, pile, opts = {}) {
   const hero = gs.players[seite]?.heroes?.[heroIdx];
   if (!ps || !hero?.name || hero.hp <= 0 || hero.heldKreatur) return null;
   if (ablehnungsgrund(engine, pi, seite, heroIdx, name)) return null;
+  const kosten = await engine.platzKosten(name, seite, heroIdx, -1, pi, opts.source, { quelle: pile });   // Platzier-Regel: Pflichtkosten der Creature VOR der Entnahme; Abbruch = nichts verändert
+  if (!kosten) return null;
   const taken = await engine.takeFromPile(pi, pile, name, { source: opts.source, shuffle: pile === 'deck' });
   if (!taken) return null;
   engine._pileFlight(pi, taken.name, pile, 'hero', {
@@ -276,7 +278,7 @@ async function platzieren(engine, pi, seite, heroIdx, name, pile, opts = {}) {
   // Einsatz-Hook der Kreatur selbst („When you play/summon this Creature") — wie jede Platzierung (`actionPlaceCreature`).
   await engine.runHooks('onPlay', {
     _onlyCard: inst, playedCard: skriptSicht(inst), cardName: taken.name, zone: 'support', heroIdx, zoneSlot: -1,
-    _isPlacement: true, _summonedFromPile: pile, _skipReactionCheck: true,
+    ...kosten, _isPlacement: true, _summonedFromPile: pile, _skipReactionCheck: true,
   });
   engine.sync();
   return inst;

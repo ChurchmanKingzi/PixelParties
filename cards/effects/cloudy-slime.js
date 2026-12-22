@@ -63,10 +63,9 @@ module.exports = {
       if (eligibleCards.length === 0) { await engine.summonEffektFizzelt(ctx.card, 'Cloudy Slime', { playerIdx: pi, grund: 'no_target' }); return; }
 
       // Find ALL free support zones across all own heroes. When a
-      // candidate name is passed, the per-Hero filter consults the
-      // Creature's `canSummon` rule with `_bypassBeforeSummon: true`
-      // (placement skips `beforeSummon`, so cards like King Trex
-      // re-apply their strict per-Hero archetype rule).
+      // candidate name is passed, the per-Hero filter asks the
+      // Platzier-Regel (`engine.platzierbar`): die eigenen Bedingungen
+      // und Pflichtkosten der Creature gelten.
       // ★ W22a (Al, 20.10.2026, „Hero you control": „Nur der aktuelle Kontrolleur, inklusive eines temporaeren Kontrolleurs"): die Helden, die `pi` KONTROLLIERT
       // (`heroesControlledBy`) — ein an den Gegner abgegebener eigener Held (dauerhaft oder temporaer) wird dem Besitzer nicht angeboten, ein uebernommener Held der
       // Gegenspalte seinem Kontrolleur (Zone traegt `owner` = Brettseite; Platzierung unten seitenfremd, wie `actionPlaceCreature` mit `heldSeite`).
@@ -75,7 +74,7 @@ module.exports = {
         for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
           if (!hero?.name) continue;   // Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden
           if (forCardName
-              && !engine.isCreatureSummonable(forCardName, physOwner, hi, { _bypassBeforeSummon: true })) continue;
+              && !engine.platzierbar(forCardName, pi, { seite: physOwner, heroIdx: hi })) continue;
           const supZones = gs[physOwner]?.supportZones?.[hi] || [];
           for (let s = 0; s < kreaturZonenZahl(supZones); s++) { // Base zones only
             if ((supZones[s] || []).length === 0) {
@@ -88,7 +87,7 @@ module.exports = {
           const { canShareInto } = require('./_alice-shared');
           for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
             if (!hero?.name) continue;
-            if (!engine.isCreatureSummonable(forCardName, physOwner, hi, { _bypassBeforeSummon: true })) continue;
+            if (!engine.platzierbar(forCardName, pi, { seite: physOwner, heroIdx: hi })) continue;
             for (let s = 0; s < kreaturZonenZahl(gs[physOwner]?.supportZones?.[hi]); s++) {
               if (!canShareInto(engine, pi, hi, s, forCardName, physOwner)) continue;
               const tiefe = ((gs[physOwner]?.supportZones?.[hi] || [])[s] || []).length;
@@ -169,6 +168,8 @@ module.exports = {
 
         // Execute placement
         const cardName = selected.cardName;
+        const kosten = await engine.platzKosten(cardName, zone.owner, zone.heroIdx, zone.slotIdx, pi, 'Cloudy Slime');   // Platzier-Regel: Pflichtkosten der Creature VOR der Entnahme; Abbruch = nichts verändert
+        if (!kosten) { if (engine.isCpuPlayer(pi) || engine._inMctsSim || engine._fastMode) ohneZone.add(cardName); continue; }
         // W24d (N4-11): die Kopie mit wirksamer Stufe 0 (nicht blind die erste gleichnamige).
         let idx = ps.hand.findIndex((n, i2) => n === cardName && cardDB[n]
           && engine.effectiveCardLevel(cardDB[n], pi, { handIdx: i2 }) === 0);
@@ -204,8 +205,8 @@ module.exports = {
         engine._broadcastEvent('play_zone_animation', { type: 'wind', owner: feld, heroIdx: hi, zoneSlot: si });
 
         // Fire on-summon hooks
-        await engine.runHooks('onPlay', { _onlyCard: inst, playedCard: inst, cardName, zone: 'support', heroIdx: hi, zoneSlot: si });
-        await engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: 'support', toHeroIdx: hi });
+        await engine.runHooks('onPlay', { ...kosten, _onlyCard: inst, playedCard: inst, cardName, zone: 'support', heroIdx: hi, zoneSlot: si });
+        await engine.runHooks('onCardEnterZone', { ...kosten, enteringCard: inst, toZone: 'support', toHeroIdx: hi });
 
         engine.sync();
         break;

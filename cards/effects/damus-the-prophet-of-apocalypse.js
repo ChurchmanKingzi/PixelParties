@@ -46,7 +46,7 @@ function freieZonen(engine, pi) {
   // uebernommene Helden der Gegenspalte (Zone traegt `owner`), ein
   // abgegebener eigener Held dagegen nicht.
   // W62a: + Zone einer GLEICHNAMIGEN Ifrit (Alice-Teilung) — `beschwoerZonenFuer`.
-  return engine.beschwoerZonenFuer(pi, IFRIT, { nachKontrolle: true, namedHeroesOnly: true });
+  return engine.beschwoerZonenFuer(pi, IFRIT, { nachKontrolle: true, namedHeroesOnly: true, platzAus: 'hand' });   // Platzier-Regel (`engine.platzierbar`): Beschränkungen und Pflichtkosten der Creature gelten
 }
 
 module.exports = {

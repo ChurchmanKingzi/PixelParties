@@ -99,8 +99,8 @@ function freeStellanSlots(ps, heroIdx) {
  * ★ W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Platzierungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): Stellans Zonen fuer `name` —
  * freie, und mit Alice-Teilung des Kontrolleurs die Zone einer GLEICHNAMIGEN Creature (geteilte zuerst). `engine.beschwoerZonenFuer`.
  */
-function zonenFuer(engine, pi, feld, heroIdx, name) {
-  return engine.beschwoerZonenFuer(pi, name, { seite: feld, heroIdx, nurBasis: true, namedHeroesOnly: true });
+function zonenFuer(engine, pi, feld, heroIdx, name, platzAus = 'hand') {
+  return engine.beschwoerZonenFuer(pi, name, { seite: feld, heroIdx, nurBasis: true, namedHeroesOnly: true, platzAus });   // Platzier-Regel (`engine.platzierbar`): Beschränkungen und Pflichtkosten der Creature gelten
 }
 
 /**
@@ -162,7 +162,7 @@ async function runStellanEffect(ctx) {
   const teilt = require('./_alice-shared').sharingActive(gs, pi);   // W63a: Alice-Teilung — die Zahl freier Zonen begrenzt dann nicht mehr
   // W63a: nur Namen, fuer die Stellan eine Zone hat (frei oder geteilt)
   const handEligible = levelZeroCreatureNames(engine, pi, engine.handUndVorratListe(pi)).filter(cn => zonenFuer(engine, pi, feld, heroIdx, cn).length > 0);
-  const deckEligible = levelZeroCreatureNames(engine, pi, ps.mainDeck).filter(cn => zonenFuer(engine, pi, feld, heroIdx, cn).length > 0);
+  const deckEligible = levelZeroCreatureNames(engine, pi, ps.mainDeck).filter(cn => zonenFuer(engine, pi, feld, heroIdx, cn, 'deck').length > 0);
   if (freeSlots.length === 0 && !teilt) return false;
   if (handEligible.length === 0 && deckEligible.length === 0) return false;
 

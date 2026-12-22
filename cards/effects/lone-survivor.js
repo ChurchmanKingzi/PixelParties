@@ -68,7 +68,7 @@ function zonenFuer(engine, pi, cardName) {
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
     if (!h?.name || h.hp <= 0) continue;
     if (engine.isSupportZoneLocked(physOwner, hi, { source: CARD_NAME, cardName, via: 'place' })) continue;
-    if (cardName && !engine.isCreatureSummonable(cardName, physOwner, hi, { beschwoerer: pi })) continue;
+    if (cardName && !engine.platzierbar(cardName, pi, { seite: physOwner, heroIdx: hi, quelle: 'discard' })) continue;
     for (let si = 0; si < kreaturZonenZahl(engine.gs.players[physOwner]?.supportZones?.[hi]); si++) {
       if (engine.supportSlotBelegt(physOwner, hi, si)) continue;
       out.push({ owner: physOwner, heroIdx: hi, slotIdx: si, label: `${h.name} — Slot ${si + 1}` });
@@ -127,7 +127,7 @@ module.exports = {
       if (!ziel) return { cancelled: true };
     }
 
-    const hookExtras = await engine.platzKosten(gewaehlt, ziel.owner, ziel.heroIdx, ziel.slotIdx, pi, CARD_NAME);   // Pflicht-Kosten der Creature gelten normal; Abbruch = Karte unverbraucht
+    const hookExtras = await engine.platzKosten(gewaehlt, ziel.owner, ziel.heroIdx, ziel.slotIdx, pi, CARD_NAME, { quelle: 'discard' });   // Pflicht-Kosten der Creature gelten normal; Abbruch = Karte unverbraucht
     if (!hookExtras) return { cancelled: true };
 
     // ③ Platzieren ueber die Stapel-Schicht (Flug aus der Ablage, Sperren,

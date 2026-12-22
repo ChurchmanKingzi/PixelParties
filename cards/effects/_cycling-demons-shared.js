@@ -411,7 +411,7 @@ function buildDemonHooks(cardName) {
         // Loop breaker + per-turn cap: the cycle cannot place a demon
         // name that already arrived this turn.
         if (wasDemonSummonedThisTurn(gs, pi, successor)) return;
-        if (ps.summonLocked) return;
+        if (!engine.platzierbar(successor, pi, { seite, heroIdx: death.heroIdx, quelle: 'deck' })) return;   // Platzier-Regel (`engine.platzierbar`): Beschränkungen und Pflichtkosten der Creature gelten
 
         // Need a copy in the deck. The deck array is `mainDeck` (NOT
         // `deck`, which doesn't exist on player state).

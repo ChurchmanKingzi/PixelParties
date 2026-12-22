@@ -265,8 +265,8 @@ async function runStellinEffect(ctx) {
       if (!platzOk(engine, pi, seite, heroIdx, slot, cardName)) continue;   // W63a: frei oder (Alice) geteilt
       // Beschwoerungskosten der Kreatur (`beforeSummon`: Opfer, Tribut …) zahlen —
       // `actionPlaceCreature` fuehrt sie nicht aus (A07-04).
-      if (!(await engine._runBeforeSummon(cardName, pi, heroIdx,
-        seite !== pi ? { heldSeite: seite } : {}, slot))) continue;
+      const hookExtras = await engine.platzKosten(cardName, seite, heroIdx, slot, pi, CARD_NAME);
+      if (!hookExtras) continue;
       if (!engine._rxQuelleFuer(ps, cardName)) continue;   // Hand oder Crestinas Vorrat
       if (!platzOk(engine, pi, seite, heroIdx, slot, cardName)) continue;   // Kosten koennen den Platz belegt haben (W63a: frei oder geteilt)
       const res = await engine.actionPlaceCreature(cardName, pi, heroIdx, slot, {
@@ -274,6 +274,7 @@ async function runStellinEffect(ctx) {
         source: 'hand',
         sourceName: CARD_NAME,
         countAsSummon: false,
+        hookExtras,
         animationType: 'summon',
       });
       if (res?.inst) placed++;

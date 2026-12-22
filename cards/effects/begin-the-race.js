@@ -30,7 +30,7 @@ const MAX_LEVEL = 0;
 
 /** Zonen, in die `cardName` bei diesem Helden gelegt werden kann (frei oder, Alice, geteilt). */
 function zonenFuer(engine, pi, h, cardName) {
-  return engine.beschwoerZonenFuer(pi, cardName, { seite: h.physOwner, heroIdx: h.heroIdx });
+  return engine.beschwoerZonenFuer(pi, cardName, { seite: h.physOwner, heroIdx: h.heroIdx, platzAus: 'deck' });
 }
 
 /** Lv-0-Kreaturen im Deck, die bei diesem Helden platzierbar sind — entdoppelt, alphabetisch. */
@@ -45,7 +45,6 @@ function kandidaten(engine, pi, h) {
     const cd = db[cn];
     if (!cd || !isSummonablePileCreature(cd)) continue;
     if (engine.effectiveCardLevel(cd, pi) > MAX_LEVEL) continue;
-    if (engine.nurEinerSchonKontrolliert(pi, cn) || engine._eintrittsLimitErreicht(cn, pi)) continue;
     if (zonenFuer(engine, pi, h, cn).length === 0) continue;
     out.push({ name: cn, source: 'deck' });
   }

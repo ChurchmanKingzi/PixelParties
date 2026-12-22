@@ -126,6 +126,8 @@ module.exports = {
         const slot = findFreeSlot();
         if (slot < 0) return false;
         const psp = eng.gs.players[cpuIdx];
+        const kosten = await eng.platzKosten(opt.name, cpuIdx, heroIdx, slot, cpuIdx, 'Barker, the Monster Tamer', { quelle: opt.source === 'hand' ? 'hand' : 'deck' });
+        if (!kosten) return false;
         if (opt.source === 'hand') {
           const idx = psp.hand.indexOf(opt.name);
           if (idx >= 0) eng.takeFromPileSync(psp, 'hand', idx);   // Rollout: SIMULIERTE Engine
@@ -136,8 +138,8 @@ module.exports = {
         const inst = eng._trackCard(opt.name, cpuIdx, 'support', heroIdx, slot);
         inst.counters.isPlacement = 1;
         psp._creaturesSummonedThisTurn = (psp._creaturesSummonedThisTurn || 0) + 1;
-        await eng.runHooks('onPlay', { ...(opt.source === 'hand' ? {} : eng.deckHookExtras()), _onlyCard: inst, playedCard: inst, cardName: opt.name, zone: 'support', heroIdx, zoneSlot: slot, _skipReactionCheck: true });
-        await eng.runHooks('onCardEnterZone', { ...(opt.source === 'hand' ? {} : eng.deckHookExtras()), enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx });
+        await eng.runHooks('onPlay', { ...kosten, ...(opt.source === 'hand' ? {} : eng.deckHookExtras()), _onlyCard: inst, playedCard: inst, cardName: opt.name, zone: 'support', heroIdx, zoneSlot: slot, _skipReactionCheck: true });
+        await eng.runHooks('onCardEnterZone', { ...kosten, ...(opt.source === 'hand' ? {} : eng.deckHookExtras()), enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx });
         return true;
       };
       try {
@@ -177,13 +179,12 @@ module.exports = {
       // mehrere MB Müll je Hook-Auslösung, dazu synchrone E/A im Event-Loop.
       const cardDB = require('./_card-db').getCardDB();
 
-      // Find all Lv <=1 Creatures in hand and deck. Per-Creature
-      // `canSummon` filter (`_bypassBeforeSummon: true`) is applied
-      // against THIS Hero (the placement is fixed to `heroIdx`) —
-      // placement skips `beforeSummon`, so cards like King Trex
-      // re-apply their strict per-Hero archetype rule.
-      const canPlaceOnHere = (name) =>
-        engine.isCreatureSummonable(name, pi, heroIdx, { _bypassBeforeSummon: true });
+      // Find all Lv <=1 Creatures in hand and deck. Platzier-Regel
+      // (Spielgestalter 22.12.2026, `engine.platzierbar`): die eigenen
+      // Bedingungen, Beschränkungen und Pflichtkosten der Creature
+      // gelten auch hier, geprüft gegen DIESEN Helden (`heroIdx`).
+      const canPlaceOnHere = (name, quelle) =>
+        engine.platzierbar(name, pi, { heroIdx, quelle });
       // Effective level — Whoolmoth-style hand-active reducers
       // collapse the printed level, so the Lv≤1 gate uses the live
       // number rather than the static DB row.
@@ -192,7 +193,7 @@ module.exports = {
       // ★ 12.11. (Al: „Effekte, die Karten aus der Hand benutzen, auch aus der Extra-Hand“): Hand + Crestinas Vorrat.
       for (const name of engine.handUndVorratListe(pi)) {
         const c = cardDB[name];
-        if (c && isSummonablePileCreature(c) && effLvl(c) <= 1 && canPlaceOnHere(name)) {
+        if (c && isSummonablePileCreature(c) && effLvl(c) <= 1 && canPlaceOnHere(name, 'hand')) {
           if (!eligibleCards.some(e => e.name === name && e.source === 'hand')) {
             eligibleCards.push({ name, source: 'hand' });
           }
@@ -200,7 +201,7 @@ module.exports = {
       }
       for (const name of (ps.mainDeck || [])) {
         const c = cardDB[name];
-        if (c && isSummonablePileCreature(c) && effLvl(c) <= 1 && canPlaceOnHere(name)) {
+        if (c && isSummonablePileCreature(c) && effLvl(c) <= 1 && canPlaceOnHere(name, 'deck')) {
           if (!eligibleCards.some(e => e.name === name && e.source === 'deck')) {
             eligibleCards.push({ name, source: 'deck' });
           }
@@ -306,6 +307,14 @@ module.exports = {
 
         // Execute: remove from source, place into support zone
         const cardName = selected.cardName;
+        // Platzier-Regel: Pflichtkosten der Creature VOR der Entnahme. Abbruch: ein Mensch wählt neu; ein Automat bekommt die Karte nicht noch einmal angeboten.
+        const kosten = await engine.platzKosten(cardName, pi, heroIdx, zielZone.slotIdx, pi, 'Barker, the Monster Tamer', { quelle: selected.source === 'hand' ? 'hand' : 'deck' });
+        if (!kosten) {
+          rueckspruenge++;
+          if (automatAntwortet() || rueckspruenge > MAX_RUECKSPRUENGE) eligibleCards = eligibleCards.filter(e => e.name !== cardName);
+          if (eligibleCards.length === 0) return;
+          continue;
+        }
         if (selected.source === 'hand') {
           const handQuelle = engine._rxQuelleFuer(ps, cardName);   // Hand oder Crestinas Vorrat
           if (handQuelle) engine.rxNimm(ps, handQuelle);
@@ -331,8 +340,8 @@ module.exports = {
 
         engine._broadcastEvent('summon_effect', { owner: pi, heroIdx, zoneSlot: zielZone.slotIdx, cardName });
 
-        await engine.runHooks('onPlay', { ...(selected.source === 'hand' ? {} : engine.deckHookExtras()), _onlyCard: inst, playedCard: inst, cardName, zone: 'support', heroIdx, zoneSlot: zielZone.slotIdx });
-        await engine.runHooks('onCardEnterZone', { ...(selected.source === 'hand' ? {} : engine.deckHookExtras()), enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx });
+        await engine.runHooks('onPlay', { ...kosten, ...(selected.source === 'hand' ? {} : engine.deckHookExtras()), _onlyCard: inst, playedCard: inst, cardName, zone: 'support', heroIdx, zoneSlot: zielZone.slotIdx });
+        await engine.runHooks('onCardEnterZone', { ...kosten, ...(selected.source === 'hand' ? {} : engine.deckHookExtras()), enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx });
 
         engine.sync();
         break;

@@ -108,6 +108,7 @@ module.exports = {
       source: 'hand',   // die Karte verlässt die Hand erst, wenn die Platzierung feststeht: abgelehnt bleibt sie dort, negiert (Off Duty) legt die Engine sie weg
       skipPileTransfer: true,
       sourceName: CARD_NAME,
+      ohneBedingung: true,   // „ignoring its summoning condition"
       animationType: 'none',
       fireHooks: true,
     });

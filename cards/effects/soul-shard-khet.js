@@ -142,7 +142,7 @@ module.exports = {
       const placeRes = await engine.summonFromDiscard(pi, pi, chosenName, chosenHost.heroIdx, chosenHost.slotIdx, {
         source: CARD_NAME, flug: false,
         heldSeite: chosenHost.owner,   // Kontrolle statt Seite (Styx 28.9.)
-        summonOpts: { isPlacement: true, alsBeschwoerung: true },   // summon as an additional Action: Beschwörungs-Voraussetzungen (Spirit-Ausrüstung) gelten (NECRO-02, Spielgestalter-Entscheidung 17.11.2026)
+        summonOpts: { isPlacement: true },
         hookExtras: { _summonedBySoulShard: true, _isNormalSummon: false },
       });
       if (!placeRes) return;

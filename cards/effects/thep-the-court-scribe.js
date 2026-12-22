@@ -40,7 +40,7 @@ const CARD_NAME = 'Thep, the Court Scribe';
 
 /** W63a: Zonen von Thep fuer `name` — freie, und mit Alice-Teilung die Zone einer GLEICHNAMIGEN Soul Shard (geteilte zuerst; `engine.beschwoerZonenFuer`). */
 function zonenFuer(engine, pi, feld, heroIdx, name) {
-  return engine.beschwoerZonenFuer(pi, name, { seite: feld, heroIdx, nurBasis: true, namedHeroesOnly: true });
+  return engine.beschwoerZonenFuer(pi, name, { seite: feld, heroIdx, nurBasis: true, namedHeroesOnly: true, platzAus: 'discard' });
 }
 
 module.exports = {

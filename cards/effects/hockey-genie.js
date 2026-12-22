@@ -28,7 +28,7 @@ const NEG_BUFF = 'hockey_genie_negated';
 const ANIM_MS = 900;
 
 /** Kandidaten der Ablage (entdoppelt, sortiert), passend für Zone (`feld`, `heroIdx`). */
-function kandidaten(engine, pi, feld, heroIdx) {
+function kandidaten(engine, pi, feld, heroIdx, genie) {
   const db = engine._getCardDB();
   const gesehen = new Set();
   const out = [];
@@ -40,7 +40,7 @@ function kandidaten(engine, pi, feld, heroIdx) {
     if (!engine.darfAusAblageAufsFeld(name)) continue;
     if (engine.effectiveCardLevel(cd, pi, { pileSide: 'discard' }) > MAX_LEVEL) continue;
     if (engine.isSupportZoneLocked(feld, heroIdx, { source: CARD_NAME, cardName: name, via: 'place' })) continue;
-    if (!engine.isCreatureSummonable(name, feld, heroIdx)) continue;
+    if (!engine.platzierbar(name, pi, { seite: feld, heroIdx, quelle: 'discard', abgang: genie })) continue;
     gesehen.add(name);
     out.push({ name, source: 'discard' });
   }
@@ -58,7 +58,7 @@ module.exports = {
     const pi = engine.kontrolleurVon(inst);
     if (engine.gs.players[pi]?.summonLocked) return false;
     if (typeof engine.pileOutAllowed === 'function' && !engine.pileOutAllowed(pi, 'discard', { sourceOwner: pi })) return false;   // Ablage-Sperren (Knight of Kings [B] …)
-    return kandidaten(engine, pi, engine.physicalSide(inst), inst.heroIdx).length > 0;
+    return kandidaten(engine, pi, engine.physicalSide(inst), inst.heroIdx, inst).length > 0;
   },
 
   /** CPU: die Kreatur mit der höchsten Stufe (dann dem längsten Namen) zurückholen. */
@@ -85,7 +85,7 @@ module.exports = {
     const ps = gs.players[pi];
 
     // ① + ② Kandidaten und Wahl — noch ohne Opfer
-    const karten = kandidaten(engine, pi, feld, heroIdx);
+    const karten = kandidaten(engine, pi, feld, heroIdx, inst);
     if (karten.length === 0) return false;
     const wahl = await engine.promptGeneric(pi, {
       type: 'cardGallery', title: CARD_NAME, source: CARD_NAME,
@@ -96,9 +96,9 @@ module.exports = {
     const name = wahl.cardName;
 
     // Beschwörungskosten der Karte (z. B. Opfer) — Abbruch lässt alles unberührt (Muster The Master's Key)
-    const kostenOk = await engine._runBeforeSummon(name, pi, heroIdx, { _isNormalSummon: false, ...(feld !== pi ? { heldSeite: feld } : {}) }, slot);
-    if (!kostenOk) return false;
-    engine.takeTributeSummonExtras(name, pi);
+    const hookExtras = await engine.platzKosten(name, feld, heroIdx, slot, pi, CARD_NAME, { quelle: 'discard', abgang: inst });   // der Genie selbst ist kein Opfer dafür
+    if (!hookExtras) return false;
+    // (Opfer-Stempel der Kosten stehen schon in `hookExtras`.)
 
     // ③ Opfer
     engine._broadcastEvent('play_zone_animation', { type: 'hockey_wish', owner: feld, heroIdx, zoneSlot: slot });
@@ -113,7 +113,7 @@ module.exports = {
 
     // ④ Platzieren in dieselbe Zone, negiert für den Rest des Zuges
     const res = await engine.actionPlaceCreature(name, pi, heroIdx, slot, {
-      source: 'discard', sourceName: CARD_NAME, countAsSummon: false, animationType: 'summon',
+      source: 'discard', sourceName: CARD_NAME, countAsSummon: false, hookExtras, animationType: 'summon',
       negateEffects: true, ...(feld !== pi ? { heldSeite: feld } : {}),
     });
     if (res?.inst) {

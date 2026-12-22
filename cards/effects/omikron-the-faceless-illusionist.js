@@ -85,18 +85,15 @@ module.exports = {
 
     // ── Step 1: gallery of implemented creatures (excluding already-used names) ──
     //
-    // Per-Hero `canSummon` filter (with `_bypassBeforeSummon: true`)
-    // honors each Creature's gating rule against THIS Omikron's Hero
-    // (the placement is fixed to `heroIdx`). Placement doesn't run
-    // `beforeSummon`, so cards like King Trex re-apply their strict
-    // per-Hero archetype rule — no Gigantisaur-occupied Hero when the
-    // auto-sacrifice can't run.
+    // Platzier-Regel (`engine.platzierbar`, Spielgestalter 22.12.2026): auch
+    // eine Kopie muss die eigenen Bedingungen der Creature erfüllen und ihre
+    // Pflichtkosten bezahlen, geprüft gegen DIESEN Helden (`heroIdx`).
 
     const galleryCards = Object.values(cardDB)
       // Artifact Creatures (feste Beschwoerungsbedingungen) und Powder Keg (Gegnerseite) nie: Omikron platziert direkt, die Engine-Riegel greifen nicht.
       .filter(cd => hasCardType(cd, 'Creature') && !isArtifactCreature(cd) && isOwnSideSummonableCreature(cd, cd.name) && !hasCardType(cd, 'Token') && cd.subtype !== 'Token' && !!loadCardEffect(cd.name))
       .filter(cd => !usedNames.has(cd.name))
-      .filter(cd => engine.isCreatureSummonable(cd.name, feld, heroIdx, { _bypassBeforeSummon: true, beschwoerer: pi }))
+      .filter(cd => engine.platzierbar(cd.name, pi, { seite: feld, heroIdx, quelle: 'omikron' }))
       // W62a: ohne freie Zone nur Namen, deren Zone (Alice-Teilung) die Illusion aufnimmt
       .filter(cd => engine.beschwoerZonenFuer(pi, cd.name, { seite: feld, heroIdx, namedHeroesOnly: true }).length > 0)
       .sort((a, b) => a.name.localeCompare(b.name))
@@ -131,6 +128,8 @@ module.exports = {
 
     // ── Step 3: place the illusion ───────────────────────────────────────
 
+    const kosten = await engine.platzKosten(chosenName, feld, heroIdx, destSlot, pi, CARD_NAME, { quelle: 'omikron' });   // Pflichtkosten der Creature; Abbruch = nichts passiert
+    if (!kosten) return false;
     engine.zoneEintragen(feld, heroIdx, destSlot, chosenName, pi);
     const inst = engine._trackCard(chosenName, feld, 'support', heroIdx, destSlot);
     if (feld !== pi) engine.markiereSeitenfremd(inst, pi);   // Styx 28.9.
@@ -183,7 +182,7 @@ module.exports = {
     await engine.runHooks('onCardEnterZone', {
       enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx,
       _bypassDeadHeroFilter: true,
-      _isPlacement: true,
+      _isPlacement: true, ...kosten,
     });
 
     engine.sync();

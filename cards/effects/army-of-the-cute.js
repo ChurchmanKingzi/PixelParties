@@ -41,11 +41,12 @@ const CARD_NAME = 'Army of the Cute';
  *  Wings" EVERY Creature it summons counts as Cute, so any Creature
  *  qualifies. (`heroIdx == null` → no Wings context, printed-Cute only.) */
 // Als Befund 29.9.: `hs` = Brettseite des Nutzers (geliehener Held), Standard `pi`.
-function isArmyPick(engine, cd, pi, heroIdx, hs = pi) {
+function isArmyPick(engine, cd, pi, heroIdx, hs = pi, quelle = 'hand') {
   // Platziert wird direkt (Splice/_trackCard) — die zentralen Riegel greifen nicht, also hier filtern.
   if (!cd || !isSummonablePileCreature(cd, cd.name)) return false;
   // W5b-B3 (Al, Welle 5): „You can only control 1 …" gilt auch beim Platzieren – schon kontrolliert = nicht wählbar.
   if (engine?.nurEinerSchonKontrolliert?.(pi, cd.name)) return false;
+  if (engine?.platzierbar && !engine.platzierbar(cd.name, pi, { seite: hs, heroIdx: heroIdx ?? -1, quelle })) return false;   // Platzier-Regel (`engine.platzierbar`): Beschränkungen und Pflichtkosten der Creature gelten
   if (isCuteCreatureCard(cd)) return true;   // Name zaehlt (Al, Welle 9, Q24)
   return heroIdx != null && heroIdx >= 0 && heroHasCuteWings(engine, hs, heroIdx);
 }
@@ -104,7 +105,7 @@ function cuteGallery(engine, pi, heroIdx, hs = pi) {
   if (!ablageAusgangGesperrt(engine, pi)) {
     for (const name of (ps.discardPile || [])) {
       const cd = cardDB[name];
-      if (isArmyPick(engine, cd, pi, heroIdx, hs)) {
+      if (isArmyPick(engine, cd, pi, heroIdx, hs, 'discard')) {
         const level = engine.effectiveCardLevel(cd, pi, { pileSide: 'discard' });
         out.push({ name, level, source: 'discard' });
       }
@@ -227,7 +228,7 @@ module.exports = {
       // v1364: Name und gewaehlte Quelle bleiben paarweise zusammen.
       const _paare = result.selectedCards
         .map((n, i) => ({ n, q: selectedIndices ? (gallery[selectedIndices[i]]?.source || null) : null }))
-        .filter(p => typeof p.n === 'string' && isArmyPick(engine, cardDB[p.n], pi, heroIdx, hs));
+        .filter(p => typeof p.n === 'string' && isArmyPick(engine, cardDB[p.n], pi, heroIdx, hs, p.q || 'hand'));
       const chosen = _paare.map(p => p.n);
       const totalLvl = selectedIndices
         ? selectedIndices.reduce((s, i) => s + (gallery[i]?.level || 0), 0)   // stufe-ok: Galerieeintrag einer Kreatur (Stufe schon effektiv)
@@ -282,6 +283,11 @@ module.exports = {
           idx = src === 'hand' ? handIdxFuer() : (ps.discardPile || []).indexOf(name);
         }
         if (idx < 0) continue; // copy gone (race) — skip
+        // Platzier-Regel: Pflichtkosten der Creature VOR der Entnahme; Abbruch = diese Karte bleibt, wo sie ist.
+        const kosten = await engine.platzKosten(name, hs, heroIdx, slot, pi, CARD_NAME, { quelle: src });
+        if (!kosten) continue;
+        idx = src === 'hand' ? handIdxFuer() : (ps.discardPile || []).indexOf(name);   // die Zahlung kann die Stapel verschoben haben
+        if (idx < 0) continue;
         // v1389: Ablage über die EINE Stelle (Sperre, Lethe, Signal).
         let ab = null;
         if (src === 'hand') engine.rxNimm(ps, qHand);
@@ -307,7 +313,7 @@ module.exports = {
         });
         engine.sync(); // this Creature pops in now (one-by-one)
 
-        const extras = { _summonedFromArmyOfTheCute: true, _skipReactionCheck: true, ...ablageExtras };
+        const extras = { ...kosten, _summonedFromArmyOfTheCute: true, _skipReactionCheck: true, ...ablageExtras };
         await engine.runHooks('onPlay', {
           _onlyCard: inst, playedCard: inst, cardName: name,
           zone: 'support', heroIdx, zoneSlot: slot, ...extras,

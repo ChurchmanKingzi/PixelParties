@@ -256,7 +256,7 @@ function freeZonesAll(engine, pi) {
   return out;
 }
 
-/** Galerie-Eintraege aus Hand UND Deck (eindeutig je Name+Quelle). */
+/** Galerie-Eintraege aus Hand UND Deck (eindeutig je Name+Quelle). `opts.platz` = { seite?, heroIdx? }: die Karte wird PLATZIERT — nur, was dort platziert werden darf (`engine.platzierbar`). */
 function collectHandAndDeck(engine, pi, filter, opts = {}) {
   const ps = engine.gs.players[pi];
   if (!ps) return [];
@@ -269,6 +269,7 @@ function collectHandAndDeck(engine, pi, filter, opts = {}) {
     const key = `${source}:${name}`;
     if (seen.has(key)) return;
     seen.add(key);
+    if (opts.platz && !engine.platzierbar(name, pi, { ...opts.platz, quelle: source })) return;   // Platzier-Regel (`engine.platzierbar`): Beschränkungen und Pflichtkosten der Creature gelten
     out.push({ name, source });
   };
   // ★ 12.11. (Al: „Effekte, die Karten aus der Hand benutzen, auch aus der Extra-Hand“): Hand + Crestinas Vorrat.

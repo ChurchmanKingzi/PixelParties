@@ -14,9 +14,9 @@
 //
 //  ── Legale Kreatur (`kandidaten`) ──
 //  Karte vom Typ Creature in der Hand (eine Artifact Creature ist dort ein Artifact), AKTUELLE Stufe der Handkopie (Handrabatte, Castle … zählen) = Quellstufe, und ihre EIGENEN Bedingungen
-//  sind erfüllt: `engine.isCreatureSummonable` (Skript-`canSummon`: Opfer müssen zahlbar sein, Limits wie „You can only control 1", Zusatznamen), „You can only control 1" / Spiel-Limit
-//  des Platzierers UND des Zonenbesitzers (`nurEinerSchonKontrolliert`), Beschwörungssperre. Da es ein PLACE-Effekt ist (kein Summon, keine Aktion), zählen die Helden-Voraussetzungen NICHT:
-//  Ability-Stufen/Schulen des Helden, Aktionsfähigkeit, Helden-Ausrüstung der Spirits (`_ohneHeldenBedingung`). Pflichtkosten der Karte („Sacrifice … to summon this Creature") werden
+//  sind erfüllt: `engine.platzierbar` (Skript-`canSummon`: Opfer müssen zahlbar sein, Limits wie „You can only control 1", Zusatznamen), „You can only control 1" / Spiel-Limit
+//  des Platzierers UND des Zonenbesitzers (`nurEinerSchonKontrolliert`), Beschwörungssperre. Da es ein PLACE-Effekt ist (kein Summon, keine Aktion), zählen NICHT:
+//  Ability-Stufen/Schulen des Helden und seine Aktionsfähigkeit. Die Helden-Ausrüstung der Spirits zählt (Platzier-Regel, Spielgestalter 22.12.2026: `engine.platzierbar`). Pflichtkosten der Karte („Sacrifice … to summon this Creature") werden
 //  vor dem Auftritt bezahlt (`engine.zahleEffektBeschwoerKosten`, wie Monster in a Bottle / Necromancy); sie sind abbrechbar — dann fällt die Kreatur aus der Wahl und es wird neu gewählt.
 //
 //  ── Auflösung (`onSurpriseActivate`) ──
@@ -60,6 +60,7 @@ function freieZonen(engine, pi, name) {
     for (const { physOwner, heroIdx } of engine.heroesControlledBy(gegner)) {
       if (!engine.zonenRechtAmHeld(pi, physOwner, heroIdx)) continue;
       if (engine.isSupportZoneLocked(physOwner, heroIdx, { source: CARD_NAME, cardName: name, via: 'place' })) continue;
+      if (!engine.platzierbar(name, pi, { seite: physOwner, heroIdx })) continue;   // Platzier-Regel (`engine.platzierbar`): Beschränkungen und Pflichtkosten der Creature gelten
       const zonen = gs.players[physOwner]?.supportZones?.[heroIdx] || [];
       for (let si = 0; si < kreaturZonenZahl(zonen); si++) {
         if ((zonen[si] || []).length === 0) out.push({ heroIdx, slotIdx: si, owner: physOwner, ownerIdx: physOwner, gegner });
@@ -83,9 +84,7 @@ function kandidaten(engine, pi, stufe, ausser = null) {
     if (!cd || cd.cardType !== 'Creature') return;                    // eine Artifact Creature ist in der Hand ein Artifact
     if (ausser && ausser.has(name)) return;
     if (engine.aktuelleStufe(cd, pi, { handIdx: i }) !== stufe) return;
-    if (engine.nurEinerSchonKontrolliert(pi, name)) return;           // der Platzierer prüft `actionPlaceCreature` selbst — hier schon, damit nichts bezahlt wird, was nicht landen darf
-    if (!engine.isCreatureSummonable(name, pi, -1, { _ohneHeldenBedingung: true })) return;   // eigene Bedingungen der Kreatur (Opfer zahlbar, Limits), ohne Helden-Voraussetzung
-    if (freieZonen(engine, pi, name).length === 0) return;
+    if (freieZonen(engine, pi, name).length === 0) return;            // Zone frei UND alle eigenen Bedingungen der Kreatur dort erfüllt (`platzierbar`: Opfer zahlbar, Limits, Helden-Ausrüstung der Spirits)
     out.push(i);
   });
   return out;

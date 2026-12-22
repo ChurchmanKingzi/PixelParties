@@ -88,7 +88,7 @@ function ablageKreaturen(engine, pi, maxLevel = null) {
 /** Freie Zonen (Held unter Kontrolle von `pi` — lebend, handlungsunfähig oder tot —, auch auf der Gegenseite; Alice-geteilte Zonen), in die `name` gelegt werden darf. */
 function freieZonen(engine, pi, name) {
   return engine.beschwoerZonenFuer(pi, name, { nachKontrolle: true })   // auch Zonen handlungsunfähiger und toter Helden (Spielgestalter 16.12.2026: „place“ braucht keinen lebenden Helden)
-    .filter(z => engine.isCreatureSummonable(name, z.owner ?? pi, z.heroIdx, { beschwoerer: pi }));
+    .filter(z => engine.platzierbar(name, pi, { seite: z.owner ?? pi, heroIdx: z.heroIdx, quelle: 'discard' }));
 }
 
 const kannHand = (engine, pi) => {
@@ -196,7 +196,7 @@ async function stufeRitual(engine, pi, inst) {
     if (!ziel) return false;
   }
   const seite = ziel.owner ?? pi;   // Kontrolle statt Seite
-  const hookExtras = await engine.platzKosten(name, seite, ziel.heroIdx, ziel.slotIdx, pi, CARD_NAME);   // Pflicht-Kosten der Creature (Blue-Ice Dragon …) gelten normal
+  const hookExtras = await engine.platzKosten(name, seite, ziel.heroIdx, ziel.slotIdx, pi, CARD_NAME, { quelle: 'discard' });   // Pflicht-Kosten der Creature (Blue-Ice Dragon …) gelten normal
   if (!hookExtras) return false;
   bezahle(inst, STUFEN.ritual);
   zeigeMarker(engine, inst, STUFEN.ritual, -1);

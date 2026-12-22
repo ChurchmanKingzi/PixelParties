@@ -39,7 +39,7 @@ module.exports = {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     if (eligiblePawns(engine, pi).length === 0) return false;
-    return collectHandAndDeck(engine, pi, isOfKingsCreatureData).length > 0;
+    return collectHandAndDeck(engine, pi, isOfKingsCreatureData, { platz: {} }).length > 0;
   },
 
   onHeroEffect: (ctx) => wirke(ctx),
@@ -80,7 +80,7 @@ async function wirke(ctx) {
       await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' });   // v1360
       return;
     }
-    const entries = collectHandAndDeck(engine, pi, isOfKingsCreatureData);
+    const entries = collectHandAndDeck(engine, pi, isOfKingsCreatureData, { platz: { heroIdx: zone.heroIdx } });
     if (entries.length === 0) { await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'no_target' }); return; }   // v1360
     const pick = await pickFromHandOrDeck(engine, pi, entries, {
       title: CARD_NAME, auto: true, cancellable: false,

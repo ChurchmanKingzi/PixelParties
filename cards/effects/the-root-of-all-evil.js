@@ -51,7 +51,7 @@ function zonenFuer(engine, pi, cardName) {
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
     if (!h?.name) continue;
     if (engine.isSupportZoneLocked(physOwner, hi, { source: CARD_NAME, cardName, via: 'place' })) continue;
-    if (cardName && !engine.isCreatureSummonable(cardName, physOwner, hi, { beschwoerer: pi })) continue;
+    if (cardName && !engine.platzierbar(cardName, pi, { seite: physOwner, heroIdx: hi, quelle: 'discard' })) continue;
     for (let si = 0; si < kreaturZonenZahl(engine.gs.players[physOwner]?.supportZones?.[hi]); si++) {
       if (engine.supportSlotBelegt(physOwner, hi, si)) continue;
       out.push({ owner: physOwner, heroIdx: hi, slotIdx: si, label: `${h.name} — Slot ${si + 1}` });
@@ -60,7 +60,7 @@ function zonenFuer(engine, pi, cardName) {
   // W63a (Al, 22.10.2026): mit Alice-Teilung zaehlt auch die Zone einer GLEICHNAMIGEN Creature als „free" — geteilte Zone zuerst, dann die erste leere.
   return require('./_alice-shared').mitGeteilten(engine, pi, cardName, out, { source: CARD_NAME, livingHeroesOnly: false, namedHeroesOnly: true },
     z => !engine.isSupportZoneLocked(z.owner, z.heroIdx, { source: CARD_NAME, cardName, via: 'place' })
-      && (!cardName || engine.isCreatureSummonable(cardName, z.owner, z.heroIdx, { beschwoerer: pi })));
+      && (!cardName || engine.platzierbar(cardName, pi, { seite: z.owner, heroIdx: z.heroIdx, quelle: 'discard' })));
 }
 
 module.exports = {
@@ -110,7 +110,7 @@ module.exports = {
       if (!ziel) return false;
     }
 
-    const hookExtras = await engine.platzKosten(gewaehlt, ziel.owner, ziel.heroIdx, ziel.slotIdx, pi, CARD_NAME);   // Pflicht-Kosten der Creature gelten normal
+    const hookExtras = await engine.platzKosten(gewaehlt, ziel.owner, ziel.heroIdx, ziel.slotIdx, pi, CARD_NAME, { quelle: 'discard' });   // Pflicht-Kosten der Creature gelten normal
     if (!hookExtras) return false;
 
     // Necromancy-Animation auf der Ziel-Zone, dann erst platzieren (wie bei der Necromancy-Ability).

@@ -91,8 +91,7 @@ module.exports = {
   activeIn: ['hand'],
   requiresTarget: true,
   opponentCannotReact: true,   // Kettenfenster der Karte selbst (Engine)
-  cannotBeNegated: true,       // Brett-Waechter / Spell-Schilde (Engine)
-  attackErsetzbar: true,       // Spielgestalter 22.12.2026: Future Tech Doomsday Bomb am eigenen Helden ERSETZT auch diese Attack (Engine `_attackErsetzen`)
+  cannotBeNegated: true,       // Brett-Waechter / Spell-Schilde (Engine); auch Future Tech Doomsday Bomb am eigenen Helden zündet nicht (Spielgestalter 22.12.2026: „Assault gewinnt hier")
 
   reduceCardLevel(cardData, engine, ownerIdx, inst) {
     if (!cardData || cardData.name !== CARD_NAME) return 0;

@@ -22,6 +22,20 @@ const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Steam Dwarf Engineer';
 
+/**
+ * Darf `name` (Deck) den Platz des geopferten Engineers einnehmen? Nur die weiteren OPFER sind geschenkt („If that Creature would require additional sacrifices, negate those
+ * sacrifices"); alle anderen Beschränkungen gelten (Spielgestalter 22.12.2026, `engine.platzierbar`): Sperren, „You can only control 1", Bedingungen ohne Kosten, Helden-Ausrüstung.
+ */
+function darfErsetzen(engine, pi, inst, name) {
+  const script = loadCardEffect(name);
+  const seite = engine.physicalSide(inst);
+  if (typeof script?.beforeSummon !== 'function') return engine.platzierbar(name, pi, { seite, heroIdx: inst.heroIdx, quelle: 'deck', abgang: inst });
+  // Kreatur mit eigenen Beschwörungskosten: ihr `canSummon` fragt nach den Opfern, die hier entfallen — nur die übrigen Riegel prüfen.
+  if (script.summonOnlyViaOwnEffect || script.summonOnlyFromHand) return false;   // Ifrit: nie aus dem Deck (A03-futuretech-05)
+  return !engine.getSummonBlockedFor(pi, name) && !engine.nurEinerSchonKontrolliert(pi, name, inst) && !engine.zusatzNameSperrt(pi, name)
+    && engine.beschwoerHeldBedingungOk(name, seite, inst.heroIdx, pi);
+}
+
 module.exports = attachSteamEngine({
   creatureEffect: true,
 
@@ -46,7 +60,8 @@ module.exports = attachSteamEngine({
     const curHp = inst.counters?.currentHp ?? cd?.hp ?? 0;
     if (curHp <= 0) return false;
 
-    const ps = gs.players[ctx.cardOwner];
+    const pi = ctx.cardOwner;
+    const ps = gs.players[pi];
     if (!ps?.mainDeck?.length) return false;
 
     const cardDB = engine._getCardDB();
@@ -54,7 +69,7 @@ module.exports = attachSteamEngine({
       const dcd = cardDB[deckCard];
       if (!dcd) continue;
       if (!isSummonablePileCreature(dcd, dcd.name)) continue;
-      if (loadCardEffect(deckCard)?.summonOnlyFromHand) continue;   // Ifrit: nie aus dem Deck (A03-futuretech-05)
+      if (!darfErsetzen(engine, pi, inst, deckCard)) continue;
       const dMax = dcd.hp || 0;
       if (dMax > 0 && dMax <= curHp) return true;
     }
@@ -81,7 +96,7 @@ module.exports = attachSteamEngine({
       const dcd = cardDB[deckCard];
       if (!dcd) continue;
       if (!isSummonablePileCreature(dcd, dcd.name)) continue;
-      if (loadCardEffect(deckCard)?.summonOnlyFromHand) continue;   // Ifrit: nie aus dem Deck (A03-futuretech-05)
+      if (!darfErsetzen(engine, pi, inst, deckCard)) continue;
       const dMax = dcd.hp || 0;
       if (dMax <= 0 || dMax > curHp) continue;
       countMap[deckCard] = (countMap[deckCard] || 0) + 1;

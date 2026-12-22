@@ -86,7 +86,7 @@ module.exports = {
 
       // Need a free Support Zone on Klaus — W63a (Al, 22.10.2026): oder, mit Alice-Teilung, die Zone einer GLEICHNAMIGEN Creature (je Karte unten geprueft;
       // geteilte Zone zuerst, dann die erste leere: `engine.beschwoerZonenFuer`).
-      const zonenFuer = (name) => engine.beschwoerZonenFuer(pi, name, { seite: feld, heroIdx, nurBasis: true, namedHeroesOnly: true });
+      const zonenFuer = (name) => engine.beschwoerZonenFuer(pi, name, { seite: feld, heroIdx, nurBasis: true, namedHeroesOnly: true, platzAus: 'hand' });   // PLATZIER-REGEL (engine.platzierbar): Pflichtkosten und Beschränkungen der Creature gelten
 
       // Eligible Creatures: in hand, type Creature, level < spell level.
       const cardDB = engine._getCardDB();

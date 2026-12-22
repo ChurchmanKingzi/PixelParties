@@ -73,6 +73,7 @@ function eligibleFromDeck(engine, pi, nestInst = null) {
     const skript = loadCardEffect(cn);
     // W16d (C03-11): „cannot be summoned from anywhere, except your hand" (Ifrit) - das Nest beschwört aus dem Deck.
     if (skript?.summonOnlyFromHand) continue;
+    if (nestInst && !engine.platzierbar(cn, pi, { seite: engine.physicalSide(nestInst), heroIdx: nestInst.heroIdx, quelle: 'deck', abgang: nestInst })) continue;   // Platzier-Regel; das Nest selbst ist kein Opfer dafür
     // W16d (C03-19): eine Mehrzonen-Kreatur (Land Sharks: „occupies 3 Support Zones") braucht ihre weiteren Zonen FREI - der
     // eigene Platz (hier das Nest) zählt mit, die Nachbarn nicht, wenn sie belegt sind.
     if (skript?.multiZone && nestInst) {

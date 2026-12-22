@@ -1255,12 +1255,7 @@ function mitAbgang(engine, inst, fn) {
  * `_festeZone` sagt Karten mit eigenem Platzierungsweg (Dark Deepsea God, 500 Piranhas, Plant Golem …), dass die Zone feststeht (CARD_API „Feste Zone").
  */
 function ersatzErlaubt(engine, pi, name, abgang = null, ort = null) {
-  const skript = loadCardEffect(name);
-  if (skript?.summonOnlyViaOwnEffect) return false;                  // „You cannot summon this Creature, except with its own effect" (Elven Rider) — Platzieren ist Beschwören
-  if (ort?.ausDeck && skript?.summonOnlyFromHand) return false;
-  if (engine.getSummonBlockedFor(pi, name)) return false;
-  if (engine.nurEinerSchonKontrolliert(pi, name, abgang)) return false;
-  return mitAbgang(engine, abgang, () => engine.isCreatureSummonable(name, ort?.seite ?? pi, ort?.heroIdx ?? -1, { _festeZone: true, beschwoerer: pi }));
+  return engine.platzierbar(name, pi, { seite: ort?.seite ?? pi, heroIdx: ort?.heroIdx ?? -1, quelle: ort?.ausDeck ? 'deck' : 'hand', abgang });
 }
 
 /**
@@ -1292,7 +1287,7 @@ function eligibleSwapReplacements(engine, pi, bouncedInst, maxLevel) {
     const lvl = engine.effectiveCardLevel(cd, pi, i < swapHandLaenge ? { handIdx: i } : {});
     if (lvl > maxLevel) continue;
     // Sperren (Z6: auch Teil-Sperren wie Greatmaw Remora, Grinning Cat), „only 1", Kosten/Bedingungen der Karte.
-    if (!ersatzErlaubt(engine, pi, n, bouncedInst)) continue;
+    if (!ersatzErlaubt(engine, pi, n, bouncedInst, bouncedInst ? { seite: engine.physicalSide(bouncedInst), heroIdx: bouncedInst.heroIdx } : null)) continue;
     seen.add(n);
     out.push({ name: n, source: 'hand', cost: lvl });
   }
@@ -1326,7 +1321,7 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
     return null;
   }
   // Z6 (A02-24): Teil-Sperre (Remora „except Greatmaw", Grinning Cat) ebenso; dazu „only 1" und unbezahlbare Bedingungen.
-  if (!ersatzErlaubt(engine, pi, newCardName, bouncedInst)) {
+  if (!ersatzErlaubt(engine, pi, newCardName, bouncedInst, { seite: engine.physicalSide(bouncedInst), heroIdx: bouncedInst.heroIdx })) {
     engine.log('swap_blocked', {
       card: newCardName, by: sourceName || 'Swap', reason: 'summonBlocked',
     });

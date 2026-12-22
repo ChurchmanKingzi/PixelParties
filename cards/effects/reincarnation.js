@@ -61,7 +61,7 @@ function getCreatureZones(engine, gs, pi, bezahlt, name = null) {
   // W63a: mit `name` kommt die Alice-Teilung dazu (`engine.beschwoerZonenFuer`): die Zone einer GLEICHNAMIGEN Creature braucht keine freie Zone —
   // vor dem Bezahlen genuegen die 2 freien Zonen fuer die Tokens; geteilte Zonen stehen vorn.
   const opts = { nachKontrolle: true, namedHeroesOnly: true };   // auch Zonen gefallener Helden (Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden)
-  const alle = () => (name ? engine.beschwoerZonenFuer(pi, name, opts) : engine.getFreeSupportZones(pi, opts));
+  const alle = () => (name ? engine.beschwoerZonenFuer(pi, name, { ...opts, platzAus: 'discard' }) : engine.getFreeSupportZones(pi, opts));
   if (bezahlt) return alle();
   if (ownFree < FREE_ZONES_FOR_REVIVE) return [];
   return alle().filter(z => z.shared || z.owner !== pi || (z.slotIdx < 3 ? ownFree >= FREE_ZONES_FOR_RESTORE : true));
@@ -108,7 +108,7 @@ function getRestoreCandidates(ps, cardDB, engine, pi) {
       ? engine.effectiveCardLevel(cd, pi, { pileSide: 'discard' })
       : (cd.level || 0); // stufe-ok: Kreatur, kein Spell (nur Kreaturen)
     if (lvl > MAX_CREATURE_LEVEL) continue;
-    if (engine && pi != null && !engine.isCreatureSummonable(name, pi)) continue;
+    if (engine && pi != null && !engine.platzierbar(name, pi, { quelle: 'discard' })) continue;
     counts[name] = (counts[name] || 0) + 1;
   }
   return counts;

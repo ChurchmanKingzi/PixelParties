@@ -219,7 +219,7 @@ module.exports = {
       const zonen = engine.beschwoerZonenFuer(pi, gefunden, { heroIdx });
       let platziert = false, negiert = false;
       let bedingungOffen = false;
-      const kannHier = zonen.length > 0 && engine.isCreatureSummonable(gefunden, pi, heroIdx);
+      const kannHier = zonen.length > 0 && engine.platzierbar(gefunden, pi, { heroIdx, quelle: 'deck' });
       if (zonen.length > 0 && !kannHier) bedingungOffen = true;
 
       // Die Creature fliegt aus der Mitte weiter — entweder an ihren

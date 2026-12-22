@@ -5,8 +5,12 @@
 //  from discard with 1HP into a free Support Zone.
 // ═══════════════════════════════════════════
 
-const { kreaturZonenZahl } = require('./_hooks');
 const { _checkCardinalWin, _setCardinalImmune } = require('./_cardinal-shared');
+
+/** Zonen, in die `name` aus der Ablage platziert werden darf: freie, mit Alice-Teilung auch die einer GLEICHNAMIGEN Creature (die zuerst); Platzier-Regel über `platzAus`. */
+function zonenFuer(engine, pi, name) {
+  return engine.beschwoerZonenFuer(pi, name, { namedHeroesOnly: true, platzAus: 'discard' });
+}
 
 module.exports = {
   creatureEffect: true,
@@ -39,20 +43,10 @@ module.exports = {
       if (!engine.darfAusAblageAufsFeld(cn)) return false;   // v1389
       const cd = cardDB[cn];
       return cd && cd.cardType === 'Creature'
-          && engine.effectiveCardLevel(cd, pi, { pileSide: 'discard' }) <= 3;
+          && engine.effectiveCardLevel(cd, pi, { pileSide: 'discard' }) <= 3
+          && zonenFuer(engine, pi, cn).length > 0;
     }))];
-    if (eligibleNames.length === 0) return false;
-
-    // Must have 1+ free Support Zone
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      const hero = ps.heroes[hi];
-      if (!hero?.name) continue;   // Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden
-      for (let zi = 0; zi < kreaturZonenZahl(ps.supportZones[hi]); zi++) {
-        if (((ps.supportZones[hi] || [])[zi] || []).length === 0) return true;
-      }
-    }
-    // W62a: oder (Alice-Teilung) die Zone einer GLEICHNAMIGEN Creature fuer eine der Karten
-    return eligibleNames.some(cn => engine.beschwoerZonenFuer(pi, cn, { namedHeroesOnly: true }).some(z => z.shared));
+    return eligibleNames.length > 0;
   },
 
   async onCreatureEffect(ctx) {
@@ -73,6 +67,7 @@ module.exports = {
       const cd = cardDB[cn];
       if (!cd || cd.cardType !== 'Creature') continue;
       if (engine.effectiveCardLevel(cd, pi, { pileSide: 'discard' }) > 3) continue;
+      if (zonenFuer(engine, pi, cn).length === 0) continue;
       seen.add(cn);
       galleryCards.push({ name: cn, source: 'discard' });
     }
@@ -94,27 +89,8 @@ module.exports = {
     const discardIdx = ps.discardPile.indexOf(chosenName);
     if (discardIdx < 0) return false;
 
-    // Pick a free Support Zone — per-Hero `canSummon` filter
-    // (`_bypassBeforeSummon: true`) honors each Creature's gating
-    // rule. This is a placement that skips `beforeSummon`, so cards
-    // like King Trex re-apply their strict per-Hero archetype rule
-    // (no Gigantisaur-occupied Hero when auto-sacrifice can't run).
-    let freeZones = [];
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      const hero = ps.heroes[hi];
-      if (!hero?.name) continue;
-      if (!engine.isCreatureSummonable(chosenName, pi, hi, { _bypassBeforeSummon: true })) continue;
-      for (let zi = 0; zi < kreaturZonenZahl(ps.supportZones[hi]); zi++) {
-        if (((ps.supportZones[hi] || [])[zi] || []).length === 0) {
-          freeZones.push({ heroIdx: hi, slotIdx: zi });
-        }
-      }
-    }
-    // W62a: + Zonen gleichnamiger Creatures (Alice-Teilung), hinter den freien
-    for (const z of engine.beschwoerZonenFuer(pi, chosenName, { namedHeroesOnly: true })) {
-      if (z.shared && engine.isCreatureSummonable(chosenName, pi, z.heroIdx, { _bypassBeforeSummon: true })) freeZones.push({ heroIdx: z.heroIdx, slotIdx: z.slotIdx, shared: true, label: z.label });
-    }
-    freeZones = require('./_alice-shared').geteiltZuerst(freeZones);   // W63a (Al, 22.10.2026): erst die geteilte Zone, DANN die erste leere
+    // Pick a free Support Zone (geteilte Zone per Alice zuerst, W63a)
+    const freeZones = zonenFuer(engine, pi, chosenName);
     if (freeZones.length === 0) return false;
 
     let destHeroIdx, destSlot;
@@ -136,6 +112,8 @@ module.exports = {
     if (destHeroIdx == null || destSlot == null) return false;
 
     // Place the creature
+    const kosten = await engine.platzKosten(chosenName, pi, destHeroIdx, destSlot, pi, 'Cardinal Beast Xuanwu', { quelle: 'discard' });   // Platzier-Regel: Pflichtkosten der Creature VOR der Entnahme; Abbruch = nichts verändert
+    if (!kosten) return false;
     // v1389: Entnahme über die EINE Ablage-Stelle (Sperre, Lethe).
     const ab = await engine.ablageEntnahme(pi, pi, chosenName, { source: 'Cardinal Beast Xuanwu' });
     if (!ab) return false;
@@ -146,7 +124,7 @@ module.exports = {
     inst.counters.currentHp = 1;   // engine-direkt-ok: Startwerte der frisch platzierten Kreatur („its current and max HP become 1")
     inst.counters.maxHp = 1;   // engine-direkt-ok: wie oben
     inst.counters._xuanwuRevived = true; // Visual indicator (blue tint)
-    const ablageExtras = engine.ablageLandung(inst, ab, 'place');   // Lethe, SC, Signal
+    const ablageExtras = { ...kosten, ...engine.ablageLandung(inst, ab, 'place') };   // Lethe, SC, Signal
 
     // Track creature summon
     engine.zaehleBeschwoerung(pi);   // Welle 10 (Q47): zentraler Zaehler, jede Platzierung zaehlt

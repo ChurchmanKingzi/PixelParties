@@ -82,7 +82,7 @@ function deckKandidaten(engine, gs, pi, heroIdx) {
     if (!cd || !isSummonablePileCreature(cd, name)) continue;
     if (engine.effectiveCardLevel(cd, pi) > 3) continue;
     if (getFreeZonesForHero(gs, pi, heroIdx, engine, name).length === 0) continue;
-    if (!engine.isCreatureSummonable(name, pi, heroIdx)) continue;
+    if (!engine.platzierbar(name, pi, { heroIdx, quelle: 'deck' })) continue;
     out.push(name);
   }
   return out;
@@ -171,7 +171,7 @@ module.exports = {
         if (!cd || !isSummonablePileCreature(cd, name)) continue;
         const lvl = engine.effectiveCardLevel(cd, pi);
         if (lvl > 3) continue;
-        if (!engine.isCreatureSummonable(name, pi, userHeroIdx)) continue;
+        if (!engine.platzierbar(name, pi, { heroIdx: userHeroIdx, quelle: 'deck' })) continue;
         if (getFreeZonesForHero(gs, pi, userHeroIdx, engine, name).length === 0) continue;   // W63a: Zone je Karte (frei oder geteilt)
         countMap[name] = (countMap[name] || 0) + 1;
         effLevels[name] = lvl;
@@ -222,26 +222,24 @@ module.exports = {
         destZone = (zonePick && userZonesFuer.find(z => z.heroIdx === zonePick.heroIdx && z.slotIdx === zonePick.slotIdx)) || userZonesFuer[0];
       }
 
+      // ── Pflichtkosten der Creature (Tribute …) VOR der Entnahme: Abbruch = nichts verändert, die Karte bleibt im Deck ──
+      const kosten = await engine.platzKosten(creatureName, pi, destZone.heroIdx, destZone.slotIdx, pi, 'Living Illusion', { quelle: 'deck' });
+      if (!kosten) { gs._spellCancelled = true; return; }
+
       // ── Remove one copy from the deck and shuffle ──
-      const _taken_deckIdx = await engine.deckEntnahme(ps,  creatureName, { source: 'living-illusion' });   // v820: Stapel-Schicht
-      if (_taken_deckIdx) {
-      }
+      if (!(await engine.deckEntnahme(ps, creatureName, { source: 'living-illusion' }))) return;   // v820: Stapel-Schicht
 
       // Deck-search reveal animation
       engine._broadcastEvent('deck_search_add', { cardName: creatureName, playerIdx: pi });
       engine.log('deck_search', { player: ps.username, card: creatureName, by: 'Living Illusion' });
 
       // ── Summon the creature (full lifecycle) ──
-      // beforeSummon runs FIRST for tribute summons (Dragon Pilot etc.)
-      // and will abort the summon if the sacrifice can't be paid; we
-      // already pre-filtered such cases via isCreatureSummonable above,
-      // but the engine re-checks as a safety net.
       const placeResult = await engine.summonCreatureWithHooks(
         creatureName, pi, destZone.heroIdx, destZone.slotIdx,
         {
           source: 'Living Illusion', skipReactionCheck: false,
-          isPlacement: true,
-          hookExtras: { _summonedBy: 'Living Illusion', ...engine.deckHookExtras() },
+          isPlacement: true, _kostenGezahlt: true,
+          hookExtras: { _summonedBy: 'Living Illusion', ...kosten, ...engine.deckHookExtras() },
         },
       );
       // Apply the shared blue illusion tint to the summoned creature —

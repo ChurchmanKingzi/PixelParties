@@ -153,7 +153,8 @@ module.exports = {
 
     // Beschwoerungskosten der Kreatur (`beforeSummon`: Opfer, Tribut …) zahlen —
     // `actionPlaceCreature` fuehrt sie nicht aus (A07-04).
-    if (!(await engine._runBeforeSummon(chosenName, pi, heroIdx, {}, slotNow))) return false;
+    const hookExtras = await engine.platzKosten(chosenName, pi, heroIdx, slotNow, pi, CARD_NAME);
+    if (!hookExtras) return false;
     if (!engine._rxQuelleFuer(ps, chosenName)) return false;   // Hand oder Crestinas Vorrat
     if ((ps.supportZones?.[heroIdx]?.[slotNow] || []).length > 0 && !require('./_alice-shared').canShareInto(engine, pi, heroIdx, slotNow, chosenName)) return false;   // Kosten koennen den Platz belegt haben (W63a: ausser geteilt)
 
@@ -164,6 +165,7 @@ module.exports = {
       source: 'hand',
       sourceName: CARD_NAME,
       countAsSummon: false,
+      hookExtras,
       animationType: 'summon',
       // W16d (A07-27): „negate its effects" gilt wie bei Necromancy/The Master's Key schon für den Einsatz-Effekt
       // (Soul-Shard-Texte: „effects don't get negated when summoned by Necromancy") – Negation VOR den Eintritts-Hooks.

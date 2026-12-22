@@ -280,7 +280,7 @@ module.exports = {
       }
       const res = await engine.placeFromPile(pi, 'deck', gewaehlt, heroIdx, slotIdx, {
         source: CARD_NAME, ...(zielSeite !== pi ? { heldSeite: zielSeite } : {}),
-        placeOpts: { mitKosten: true }, hookExtras: { _festeZone: true },
+        hookExtras: { _festeZone: true },
       });
       const neu = res?.inst || res;
       if (!neu) {

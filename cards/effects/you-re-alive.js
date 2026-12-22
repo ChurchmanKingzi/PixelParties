@@ -48,7 +48,7 @@ function maxLevelFuer(engine, hs, heroIdx) {
 
 /** Freie Support Zones DES Helden für diese Karte (Alice-Teilung: geteilte zuerst): [{ heroIdx, slotIdx, label, shared? }]. */
 function freieZonen(engine, pi, hs, heroIdx, name) {
-  return engine.beschwoerZonenFuer(pi, name, { seite: hs, heroIdx, nurBasis: true, namedHeroesOnly: true })
+  return engine.beschwoerZonenFuer(pi, name, { seite: hs, heroIdx, nurBasis: true, namedHeroesOnly: true, platzAus: 'discard' })
     .map(z => ({ heroIdx, slotIdx: z.slotIdx, label: z.label, ...(z.shared ? { shared: true, stackDepth: z.stackDepth } : {}) }));
 }
 

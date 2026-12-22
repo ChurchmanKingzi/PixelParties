@@ -127,8 +127,8 @@ module.exports = {
     },
   },
 
-  // ★ Spielgestalter 22.12.2026: „die Attack an sich wird negiert, nicht nur ihre Effekte am Ziel. Doomsday Bomb *ersetzt* effektiv die Attack" — auch Midnight Assault und Ultimate Destroyer
-  // Punch. Engine-Tor `_attackErsetzen`: nach der Zielwahl, vor jeder Wirkung. „Cannot be negated" (Surefire Shot) bleibt unberührt.
+  // ★ Spielgestalter 22.12.2026: „die Attack an sich wird negiert, nicht nur ihre Effekte am Ziel. Doomsday Bomb *ersetzt* effektiv die Attack" — auch Ultimate Destroyer
+  // Punch. Engine-Tor `_attackErsetzen`: nach der Zielwahl, vor jeder Wirkung. „Cannot be negated" (Surefire Shot, Midnight Assault) gewinnt: die Bombe zündet dann gar nicht.
   ersetztAttack: (engine, inst, { quelle, ziele }) => zuenden(engine, inst, quelle, ziele),
 };
 

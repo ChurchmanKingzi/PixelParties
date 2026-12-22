@@ -124,7 +124,7 @@ function taugliche(engine, gs, pi, heroIdx, hpVorher, opts = {}) {
       if (source === 'deck' && sc?.summonOnlyFromHand) continue;                      // Ifrit: „cannot be summoned from anywhere, except your hand"
       if ((gs.summonBlocked || []).includes(name)) continue;
       if (engine._eintrittsLimitErreicht?.(name, pi)) continue;                       // „You can only play 1 X per turn"
-      if (engine.nurEinerSchonKontrolliert?.(pi, name)) continue;                     // „You can only control 1 X"
+      if (engine.nurEinerSchonKontrolliert?.(pi, name) || engine.getSummonBlockedFor(pi, name)) continue;                     // „You can only control 1 X"
       if (!eigenerPlatz(name) && !engine.isCreatureSummonable(name, pi, heroIdx, { _bypassBeforeSummon: true })) continue;   // DDG: Tribut zahlbar wird im echten Zustand geprüft (`gottMoeglich`)   // Helden-Voraussetzung, `canSummon` (inkl. zahlbarer Opfer)
       if (eigenerPlatz(name)) {
         // DDG: Landeplatz = Zone eines Tributs in den Zonen des Anwenders (im echten Zustand vorab gerechnet, s. `imOpferZustand`).
@@ -333,7 +333,7 @@ async function waehle(engine, gs, pi, heroIdx, hero, hpVorher) {
       const extras = engine.takeTributeSummonExtras(name, pi);
       engine._verwerfeSummonKosten();                                    // wir legen ihn selbst (kein `beforeSummon`-Lauf mit eigener Manifest-Animation)
       if (!k || k.cardName !== name || k.data?.heroIdx == null) continue;
-      return { name, source, extras, selbstGelegt: false, eigenerPlatz: true,
+      return { name, source, extras: { ...extras, _kostenGezahlt: true }, selbstGelegt: false, eigenerPlatz: true,
         zone: { heroIdx: k.data.heroIdx, slotIdx: k.data.slotIdx } };
     }
 

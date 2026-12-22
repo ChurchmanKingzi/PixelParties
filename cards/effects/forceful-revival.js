@@ -72,6 +72,7 @@ function _userHasFreeSupportSlot(ps, heroIdx) {
  * Creature; -1 = keiner. Ohne `name` nur die freie Zone (Vorpruefung ohne Kartenwahl: `_userHasFreeSupportSlot` oder irgendein Kandidat teilt).
  */
 function _userSlotFor(engine, ps, pi, hs, heroIdx, name) {
+  if (name && !engine.platzierbar(name, pi, { seite: hs, heroIdx, quelle: 'discard' })) return -1;   // Platzier-Regel (`engine.platzierbar`): Beschränkungen und Pflichtkosten der Creature gelten
   const sup = ps?.supportZones?.[heroIdx] || [];
   // W63a (Al, 22.10.2026: „erst die geteilte Zone, sofern Alices Effekt aktiv ist, DANN die erste leere"): die Zone bestimmt der Zauber selbst —
   // zuerst die geteilte Zone einer gleichnamigen Creature, sonst die erste freie.
@@ -82,7 +83,7 @@ function _userSlotFor(engine, ps, pi, hs, heroIdx, name) {
   return sup.findIndex(sl => (sl || []).length === 0);
 }
 function _userHasSlotFor(engine, ps, pi, hs, heroIdx, namen) {
-  return _userHasFreeSupportSlot(ps, heroIdx) || namen.some(n => _userSlotFor(engine, ps, pi, hs, heroIdx, n) >= 0);
+  return namen.some(n => _userSlotFor(engine, ps, pi, hs, heroIdx, n) >= 0);
 }
 
 module.exports = {

@@ -93,6 +93,7 @@ module.exports = {
       // Creature down to ≤ maxLevel, and the cap should respect that.
       // Deck reads don't get Lethe stamps (those only apply to discard /
       // deleted piles), so no `pileSide` here.
+      const wirte = (ctx.cardHeroOwner ?? pi) === pi && Number.isInteger(heroIdx) && heroIdx >= 0 ? [heroIdx] : (ps.heroes || []).map((h, hi) => hi).filter(hi => ps.heroes[hi]?.name);
       const seen = new Set();
       const galleryCards = [];
       for (const cn of (ps.mainDeck || [])) {
@@ -100,6 +101,7 @@ module.exports = {
         const cd = cardDB[cn];
         if (!cd || !isSummonablePileCreature(cd)) continue;
         if (engine.effectiveCardLevel(cd, pi) > maxLevel) continue;
+        if (!wirte.some(hi => engine.platzierbar(cn, pi, { heroIdx: hi, quelle: 'deck' }))) continue;   // Platzier-Regel (`engine.platzierbar`): Beschränkungen und Pflichtkosten der Creature gelten
         seen.add(cn);
         galleryCards.push({ name: cn, source: 'deck' });
       }
@@ -136,11 +138,8 @@ module.exports = {
 
       // ── Step 2: pick a free support zone ────────────────────────────
       //
-      // Per-Hero `canSummon` filter (with `_bypassBeforeSummon: true`)
-      // honors each Creature's gating rule. This is a placement that
-      // doesn't run the Creature's `beforeSummon`, so cards like King
-      // Trex re-apply their strict per-Hero archetype rule — no
-      // Gigantisaur-occupied Hero when the auto-sacrifice can't run.
+      // Platzier-Regel (Spielgestalter 22.12.2026, `engine.platzierbar`): die
+      // eigenen Bedingungen und Pflichtkosten der Creature gelten je Held.
 
       let freeZones = [];
       // W16g (S01-15): „a free Support Zone of THE USER“ — nur die Zonen des wirkenden Helden (wie Create Secret Room:
@@ -150,7 +149,7 @@ module.exports = {
         if (nurNutzer && hi !== heroIdx) continue;
         const h = ps.heroes[hi];
         if (!h?.name || h.hp <= 0) continue;
-        if (!engine.isCreatureSummonable(chosenName, pi, hi, { _bypassBeforeSummon: true })) continue;
+        if (!engine.platzierbar(chosenName, pi, { heroIdx: hi, quelle: 'deck' })) continue;
         for (let si = 0; si < kreaturZonenZahl(ps.supportZones?.[hi]); si++) {
           if ((ps.supportZones?.[hi]?.[si] || []).length === 0) {
             freeZones.push({ heroIdx: hi, slotIdx: si, label: `${h.name} — Slot ${si + 1}` });
@@ -162,7 +161,7 @@ module.exports = {
       for (const z of engine.beschwoerZonenFuer(pi, chosenName, { livingHeroesOnly: true })) {
         if (!z.shared) continue;
         if (nurNutzer && z.heroIdx !== heroIdx) continue;
-        if (!engine.isCreatureSummonable(chosenName, pi, z.heroIdx, { _bypassBeforeSummon: true })) continue;
+        if (!engine.platzierbar(chosenName, pi, { heroIdx: z.heroIdx, quelle: 'deck' })) continue;
         freeZones.push({ heroIdx: z.heroIdx, slotIdx: z.slotIdx, shared: true, label: z.label });
       }
 
@@ -189,6 +188,8 @@ module.exports = {
 
       // ── Step 3: remove from deck, reveal, place ──────────────────────
 
+      const kosten = await engine.platzKosten(chosenName, pi, destHeroIdx, destSlot, pi, CARD_NAME, { quelle: 'deck' });   // Platzier-Regel: Pflichtkosten der Creature VOR der Entnahme; Abbruch = nichts verändert
+      if (!kosten) { gs._spellCancelled = true; return; }
       const _taken_deckIdx = await engine.deckEntnahme(ps,  chosenName, { source: CARD_NAME });   // v820: Stapel-Schicht
       if (!_taken_deckIdx) { gs._spellCancelled = true; return; };
 
@@ -220,11 +221,11 @@ module.exports = {
       await engine.runHooks('onPlay', {
         _onlyCard: inst, playedCard: inst, cardName: chosenName, zone: 'support', heroIdx: destHeroIdx, zoneSlot: destSlot,
         _skipReactionCheck: true, _bypassDeadHeroFilter: true, _isPlacement: true,
-        ...engine.deckLandung(inst, _taken_deckIdx),
+        ...kosten, ...engine.deckLandung(inst, _taken_deckIdx),
       });
       // Fire enter-zone hooks (Ingo, Maya, Layn, Summoning Circle, etc.)
       await engine.runHooks('onCardEnterZone', {
-        enteringCard: inst, toZone: 'support', toHeroIdx: destHeroIdx, ...engine.deckLandung(inst, _taken_deckIdx),   // v1393
+        enteringCard: inst, toZone: 'support', toHeroIdx: destHeroIdx, ...kosten, ...engine.deckLandung(inst, _taken_deckIdx),   // v1393
       });
 
       // Lock summoning for rest of turn

@@ -42,7 +42,7 @@ module.exports = {
     if (kind === 'generic' && payload?.type === 'confirm' && payload?.title === CARD_NAME) {
       // Lohnt nur, wenn ein Ersatz aus Hand/Deck bereitsteht.
       const pi = engine._cpuPlayerIdx;
-      return collectHandAndDeck(engine, pi, isOfKingsCreatureData).length > 0;
+      return collectHandAndDeck(engine, pi, isOfKingsCreatureData, { platz: {} }).length > 0;
     }
     return ofKingsCpuAnswer(engine, kind, payload);
   },
@@ -73,7 +73,7 @@ module.exports = {
       // Vorab: gibt es ueberhaupt ein zweites Opfer und irgendeinen Ersatz?
       const pseudoCtx = { cardOwner: pi, card: null, cardName: CARD_NAME, cardHeroIdx: inst.heroIdx };
       if (!engine.canSatisfySacrifice(pi, spec, null)) return;
-      if (collectHandAndDeck(engine, pi, isOfKingsCreatureData).length === 0) return;
+      if (collectHandAndDeck(engine, pi, isOfKingsCreatureData, { platz: {} }).length === 0) return;
 
       const yes = await engine.promptGeneric(pi, {
         type: 'confirm', title: CARD_NAME,
@@ -99,7 +99,7 @@ module.exports = {
       const _z0 = ps.supportZones?.[secondVictim.heroIdx]?.[secondVictim.zoneSlot];
       if (Array.isArray(_z0) && _z0.length > 0) { await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' }); return; }   // v1360
       const fam = familyName(secondVictim.name);
-      const entries = collectHandAndDeck(engine, pi, cd => isOfKingsCreatureData(cd) && familyName(cd.name) !== fam);
+      const entries = collectHandAndDeck(engine, pi, cd => isOfKingsCreatureData(cd) && familyName(cd.name) !== fam, { platz: { heroIdx: secondVictim.heroIdx } });
       if (entries.length === 0) { await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'no_target' }); return; }   // v1360
       const pick = await pickFromHandOrDeck(engine, pi, entries, {
         title: CARD_NAME, auto: true, cancellable: false,

@@ -49,13 +49,12 @@ module.exports = {
       // mehrere MB Müll je Hook-Auslösung, dazu synchrone E/A im Event-Loop.
       const cardDB = require('./_card-db').getCardDB();
 
-      // Find lv 0 Creatures in discard pile. Per-Creature `canSummon`
-      // filter (`_bypassBeforeSummon: true`) is applied against THIS
-      // Hero (the placement is fixed to `heroIdx`) — placement skips
-      // `beforeSummon`, so cards like King Trex re-apply their strict
-      // per-Hero archetype rule.
+      // Find lv 0 Creatures in discard pile. Platzier-Regel
+      // (`engine.platzierbar`): die eigenen Bedingungen und Pflichtkosten
+      // der Creature gelten, geprüft gegen DIESEN Helden (`heroIdx`).
+      const kostenAbgelehnt = new Set();   // Automat: Kosten nicht bezahlt → nicht noch einmal anbieten
       const canPlaceOnHere = (name) =>
-        engine.isCreatureSummonable(name, feld, heroIdx, { _bypassBeforeSummon: true, beschwoerer: pi });
+        !kostenAbgelehnt.has(name) && engine.platzierbar(name, pi, { seite: feld, heroIdx, quelle: 'discard' });
       const eligibleCards = [];
       const seen = new Set();
       for (const name of (ps.discardPile || [])) {
@@ -141,6 +140,8 @@ module.exports = {
 
         // Execute placement — remove from discard pile
         const cardName = selected.cardName;
+        const kosten = await engine.platzKosten(cardName, feld, heroIdx, zone.slotIdx, pi, 'Shadowy Slime', { quelle: 'discard' });   // Platzier-Regel: Pflichtkosten der Creature VOR der Entnahme; Abbruch = nichts verändert
+        if (!kosten) { if (engine.isCpuPlayer(pi) || engine._inMctsSim || engine._fastMode) kostenAbgelehnt.add(cardName); continue; }
         // v1389: Entnahme über die EINE Ablage-Stelle (Sperre, Lethe).
         const ab = await engine.ablageEntnahme(pi, pi, cardName, { source: 'shadowy-slime' });
         if (!ab) { await engine.summonEffektFizzelt(ctx.card, 'Shadowy Slime', { stumm: true }); return; }   // W24d (N4-14): Ablage-Entnahme verweigert (Sperre)
@@ -154,7 +155,7 @@ module.exports = {
         if (feld !== pi) engine.markiereSeitenfremd(inst, pi);
         inst.counters.isPlacement = 1;
         engine.zaehleBeschwoerung(pi);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
-        const ablageExtras = engine.ablageLandung(inst, ab, 'place');   // Lethe, SC, Signal
+        const ablageExtras = { ...kosten, ...engine.ablageLandung(inst, ab, 'place') };   // Lethe, SC, Signal
 
         engine.log('placement', { card: cardName, by: 'Shadowy Slime', from: 'discard', heroIdx, zoneSlot: si });
 

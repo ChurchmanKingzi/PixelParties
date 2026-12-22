@@ -45,7 +45,7 @@ function summonableForSomeHero(engine, pi, name) {
   // uebernommene Helden der Gegenspalte, geprueft ueber ihre physische Adresse.
   for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
     if (!hero?.name) continue;   // Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden
-    if (engine.isCreatureSummonable(name, physOwner, hi)) return true;
+    if (engine.platzierbar(name, pi, { seite: physOwner, heroIdx: hi, quelle: 'deck' })) return true;
   }
   return false;
 }
@@ -112,7 +112,7 @@ async function doLadderSearch(engine, pi, sacLevel) {
   if ((ps.mainDeck || []).indexOf(chosenName) < 0) return;
 
   // Zones where this Creature is actually summonable (per-Hero canSummon).
-  const placeable = engine.beschwoerZonenFuer(pi, chosenName, zonenOpts).filter(z => engine.isCreatureSummonable(chosenName, z.owner, z.heroIdx));
+  const placeable = engine.beschwoerZonenFuer(pi, chosenName, { ...zonenOpts, platzAus: 'deck' });
   if (placeable.length === 0) return;
 
   let dest = placeable[0];

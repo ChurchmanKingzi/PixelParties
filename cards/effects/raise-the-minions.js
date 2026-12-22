@@ -55,6 +55,7 @@ function getFreeSupportZonesForHero(ps, heroIdx) {
  * liegen („Creatures with identical names … share 1 Support Zone"). W63a (Al): GETEILTE zuerst, dann die freien. Ohne `name` nur die freien.
  */
 function zonenFuerHeld(engine, ps, pi, heroIdx, name) {
+  if (name && !engine.platzierbar(name, pi, { heroIdx, quelle: 'discard' })) return [];   // PLATZIER-REGEL (engine.platzierbar): Pflichtkosten und Beschränkungen der Creature gelten
   const frei = getFreeSupportZonesForHero(ps, heroIdx);
   if (!name || !ps.heroes?.[heroIdx]?.name) return frei;
   const { canShareInto } = require('./_alice-shared');
@@ -83,7 +84,7 @@ module.exports = {
     const skelette = findSkeletonsInDiscard(ps, engine);
     if (skelette.length === 0) return false;
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      if (getFreeSupportZonesForHero(ps, hi).length > 0) return true;
+      if (!engine && getFreeSupportZonesForHero(ps, hi).length > 0) return true;
       if (engine && skelette.some(c => zonenFuerHeld(engine, ps, pi, hi, c.name).length > 0)) return true;   // W62a: geteilte Zone (Alice)
     }
     return false;

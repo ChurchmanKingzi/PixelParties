@@ -20,8 +20,8 @@ const FAELLE = [
   ['dorf', 'Rioting Village sperrt die zweite Attack nur vom Brett, nie aus einer Hand; die Anzeige stimmt mit dem Server überein', { eigeneHand: '1010', gegnerHand: '1010', brett: '1101' }],
   ['dorfReaktion', 'Reaction-Attacks (Decapitating Strike) zählen als Attack und fallen unter Rioting Villages Grenze', {
     frei: { angebot: true, gezaehlt: 1 }, gesperrt: { angebot: false, gezaehlt: 1 }, ohneDorf: { angebot: true, gezaehlt: 2 }, eigene: [false, true] }],
-  ['bombe', 'Future Tech Doomsday Bomb ersetzt jede Attack ihres Trägers vollständig, nur „cannot be negated" (Surefire Shot) nicht', {
-    ochse: ERSETZT, ochseOhne: { ...ERSETZT, bomben: 1, hand: 1, schaden: 200 }, beute: ERSETZT, mitternacht: ERSETZT, punch: ERSETZT, surefire: { ...ERSETZT, bomben: 1, schaden: 200 } }],
+  ['bombe', 'Future Tech Doomsday Bomb ersetzt jede Attack ihres Trägers vollständig, nur „cannot be negated" (Surefire Shot, Midnight Assault) nicht', {
+    ochse: ERSETZT, ochseOhne: { ...ERSETZT, bomben: 1, hand: 1, schaden: 200 }, beute: ERSETZT, mitternacht: { ...ERSETZT, bomben: 1, bird: '', schaden: 0 }, punch: ERSETZT, surefire: { ...ERSETZT, bomben: 1, schaden: 200 } }],
   ['bombeTraeger', 'Future Tech Doomsday Bomb liegt nur einmal in der Ablage, auch wenn ihr Träger in der Explosion fällt', [[2, false, 0], [2, true, 0]]],
   // Phase danach / negierende Karte gespielt
   ['nachtraeglich', 'Zusatzaktion mit nachträglicher Bedingung kostet negiert die Action, eine vorher feststehende nicht', {

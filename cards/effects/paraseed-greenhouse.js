@@ -177,11 +177,12 @@ async function pflanzen(engine, pi) {
   engine.sync();
   await engine._delay(520);
 
-  await engine.actionPlaceCreature(gewaehlt, pi, zone.heroIdx, zone.slotIdx, {
+  const gelegt = await engine.actionPlaceCreature(gewaehlt, pi, zone.heroIdx, zone.slotIdx, {
     source: 'deck', sourceName: CARD_NAME, animationType: 'poison_splash',
     hookExtras: engine.deckHookExtras(),   // v1393
     heldSeite: zone.owner,   // Kontrolle statt Seite (Styx 28.9.)
   });
+  if (!gelegt) engine.returnToPile(engine.gs.players[pi], 'deck', gewaehlt);   // abgelehnt (Beschwörungssperre …): Karte zurück
   engine.shuffleDeck(pi, 'main');
   await syncParaseedPoison(engine, zone.owner, zone.heroIdx);
   engine.sync();

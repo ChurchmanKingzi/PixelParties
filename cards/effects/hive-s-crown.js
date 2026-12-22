@@ -372,6 +372,7 @@ module.exports = {
       placeRes = await engine.actionPlaceCreature(QUEEN_NAME, pi, sacHeroIdx, sacZoneSlot, {
         source: 'deck',
         sourceName: CARD_NAME,
+        ohneBedingung: true,   // „You cannot summon this Creature, except by the effect of ‚Hive's Crown'": genau dieser Weg
         countAsSummon: true,
         animationType: 'summon',
         fireHooks: true,

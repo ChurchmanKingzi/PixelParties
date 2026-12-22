@@ -70,7 +70,7 @@ function kandidaten(engine, pi) {
     const cd = cardDB[name];
     if (!cd || cd.cardType !== 'Creature' || !isSummonablePileCreature(cd, name)) return;
     if (!engine.darfAusAblageAufsFeld(name)) return;
-    if (engine.nurEinerSchonKontrolliert?.(pi, name)) return;
+    if (!engine.platzierbar(name, pi, { quelle: source })) return;   // PLATZIER-REGEL (engine.platzierbar): Pflichtkosten und Beschränkungen der Creature gelten
     const level = engine.effectiveCardLevel(cd, pi, { pileSide: source });
     const alt = proName.get(name);
     if (!alt || level < alt.level) proName.set(name, { name, level, source });   // gleiche Stufe: die zuerst gesehene (Ablage) bleibt // stufe-ok: Kreatur, kein Spell (Galerie trägt die wirksame Stufe der Kreatur)
@@ -82,7 +82,7 @@ function kandidaten(engine, pi) {
 
 /** Freie Zonen auf allen Helden, die `pi` kontrolliert (auch KO), ohne die bereits eingeplanten. */
 function freieZonen(engine, pi, name, geplant) {
-  return engine.beschwoerZonenFuer(pi, name, { nachKontrolle: true, source: CARD_NAME })
+  return engine.beschwoerZonenFuer(pi, name, { nachKontrolle: true, source: CARD_NAME, platzAus: 'discard' })
     .filter(z => !geplant.some(g => (g.zone.owner ?? pi) === (z.owner ?? pi) && g.zone.heroIdx === z.heroIdx && g.zone.slotIdx === z.slotIdx));
 }
 

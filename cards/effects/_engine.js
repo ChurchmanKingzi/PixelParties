@@ -20295,9 +20295,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ── HELDEN-VORAUSSETZUNG DER BESCHWÖRUNG (Spielgestalter-Entscheidung 17.11.2026, NECRO-02) ─────
     // „Restriktionen wie die der Spirits … gelten IMMER, egal, von wo eine Creature beschworen wird": „This Creature can only be summoned by a Hero equipped with …" ist ein
     // Skript-`canPlayWithHero`; der Handweg prüft es in `validateActionPlay`, JEDE Effekt-Beschwörung hier. Beschwörer = `controller`, sonst die Feldseite; der Held ist der Held der
-    // Landezone. Ausgenommen: Platzieren (`isPlacement`, keine Beschwörung — Q9) und Wiederbelebung/Eigenplatzierung (`skipBeforeSummon`/`skipHooks`, wie bei der Beschwörungssperre oben);
-    // die Wege, die als Beschwörung zählen und `isPlacement` nur für die Reaktionsfenster setzen (Soul Shard Ka/Khet), melden sich mit `alsBeschwoerung: true`.
-    if ((!opts.isPlacement || opts.alsBeschwoerung) && !opts.skipBeforeSummon && !opts.skipHooks && !this.beschwoerHeldBedingungOk(cardName, playerIdx, heroIdx, opts.controller ?? playerIdx)) {
+    // Landezone. Auch beim Platzieren (`isPlacement`; Spielgestalter 22.12.2026, hebt Q9 auf). Ausgenommen: Wiederbelebung/Eigenplatzierung (`skipBeforeSummon`/`skipHooks`, wie bei
+    // der Beschwörungssperre oben).
+    if (!opts.skipBeforeSummon && !opts.skipHooks && !this.beschwoerHeldBedingungOk(cardName, playerIdx, heroIdx, opts.controller ?? playerIdx)) {
       this.log('summon_blocked', { card: cardName, reason: 'hero_condition', heroIdx });
       return false;
     }
@@ -20964,7 +20964,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * beschworen wird." Die HELDEN-seitige Voraussetzung einer Kreatur („This Creature can only be summoned by a Hero equipped with …": die sieben Spirits der WAW-Reihe) steht im
    * Skript als `canPlayWithHero` — der Handweg fragt sie über `validateActionPlay`. Diese Methode ist dieselbe Frage für JEDEN Beschwörungsweg (Necromancy, Monster in a Bottle,
    * Psychic Scout, Pinaxolotl, Stellin, Skullmael's Greatsword, Soul Shards …): sie wird von `isCreatureSummonable` (Zielangebote), `canHeroSummon`/`eligibleSummonZones`
-   * (Zonenlisten) und `_summonSperrenOk` (der Hub, Sicherheitsnetz) gerufen. Gilt nur für Beschwörungen — Platzieren („place") ist keine Beschwörung und umgeht sie (Q9).
+   * (Zonenlisten) und `_summonSperrenOk` (der Hub, Sicherheitsnetz) gerufen. ★ Spielgestalter 22.12.2026: gilt auch beim PLATZIEREN (`platzierbar`; hebt Q9 auf).
    * @param {number} feldSeite  Brettseite des beschwörenden Helden (dort landet die Kreatur)
    * @param {number} [beschwoerer] der Spieler, der beschwört (Kontrolleur); Standard: der Kontrolleur des Helden
    */
@@ -20999,10 +20999,11 @@ this._deathWatch = (this._deathWatchStack || []).length
   async zahleEffektBeschwoerKosten(cardName, feldSeite, heroIdx, slotIdx, o = {}) {
     const beschwoerer = o.controller ?? feldSeite;
     if (!this.beschwoerHeldBedingungOk(cardName, feldSeite, heroIdx, beschwoerer)) return { ok: false, extras: {}, selbstGelegt: null };
+    const bezahlt = { _kostenGezahlt: true };   // Beleg für `actionPlaceCreature`: Bedingungen geprüft, Kosten bezahlt — dort nicht noch einmal
     const script = loadCardEffect(cardName);
     const cd = this._getCardDB()[cardName];
     const { nurUnterBedingungBeschwoerbar } = require('./_summon-eligibility');
-    if (typeof script?.beforeSummon !== 'function' || !cd || !nurUnterBedingungBeschwoerbar(cd, cardName)) return { ok: true, extras: {}, selbstGelegt: null };
+    if (typeof script?.beforeSummon !== 'function' || !cd || !nurUnterBedingungBeschwoerbar(cd, cardName)) return { ok: true, extras: bezahlt, selbstGelegt: null };
     const kernOpts = {
       source: o.source || null, _nurKosten: true,
       ...(beschwoerer !== feldSeite ? { controller: beschwoerer } : {}),
@@ -21010,18 +21011,42 @@ this._deathWatch = (this._deathWatchStack || []).length
     };
     const ok = await this._beschwoerungKostenVorAuftritt(cardName, feldSeite, heroIdx, slotIdx, kernOpts);
     if (!ok) return { ok: false, extras: {}, selbstGelegt: kernOpts._selbstGelegt || null };
-    return { ok: true, gezahlt: true, extras: this.takeTributeSummonExtras(cardName, beschwoerer, kernOpts.hookExtras), selbstGelegt: null };
+    return { ok: true, gezahlt: true, extras: { ...this.takeTributeSummonExtras(cardName, beschwoerer, kernOpts.hookExtras), ...bezahlt }, selbstGelegt: null };
   }
 
   /**
-   * Pflicht-Kosten einer Creature bezahlen, die ein Effekt gleich in eine FESTE Zone legt („alle Kosten und Bedingungen müssen normal bezahlt/erfüllt werden!", 22.12.2026).
-   * Für Platzier-Effekte, die vor ihrer Animation zahlen lassen wollen; sonst genügt `actionPlaceCreature(…, { mitKosten: true })`.
-   * @returns {Promise<object|null>} `null` = abgebrochen/unzulässig, nichts bezahlt; sonst die `hookExtras` für `actionPlaceCreature` (leer bei Karten ohne Pflichtbedingung).
+   * ★ PLATZIER-REGEL (Spielgestalter 22.12.2026: „Auch ‚place'-Effekte erfordern noch immer Kosten wie Tribute (z. B. Blue-Ice Dragon, Foresta) und umgehen nicht Beschränkungen
+   * wie ‚You can only control 1' oder ‚You can only summon this card while X is true'."): Darf ein fremder Effekt `cardName` JETZT unter diesen Helden platzieren? EINE Stelle für
+   * Angebot (Galerien, Zonenlisten: `beschwoerZonenFuer(…, { platzAus })`), Spielbarkeit und Sicherung (`actionPlaceCreature`, `platzKosten`). Geprüft werden Beschwörungssperren,
+   * „You can only control 1"/„1 per turn", die eigenen Bedingungen und die Bezahlbarkeit der Pflichtkosten (`canSummon`), die Helden-Voraussetzung der Spirits, „except with its own
+   * effect" und „except your hand". NICHT geprüft wird, was nur die Aktion des Helden betrifft (Level, Status, Aktionssperre): „place" braucht keinen handlungsfähigen Helden.
+   * Ausgenommen sind nur Texte, die es sagen („ignoring its summoning condition/restrictions": Creepy Villager, Guardian's Appearance) — die fragen hier nicht.
+   * @param {object} [o]  { seite (Brettseite, Standard `pi`), heroIdx (-1 = irgendein Held), quelle ('hand' | 'deck' | 'discard' | 'deleted' …, Standard 'hand'),
+   *                        abgang (Instanz, die für diesen Effekt gerade das Brett verlässt: weder Opfer noch „control 1") }
    */
-  async platzKosten(cardName, feldSeite, heroIdx, slotIdx, controller, source = null) {
-    const k = await this.zahleEffektBeschwoerKosten(cardName, feldSeite, heroIdx, slotIdx, { source, controller, hookExtras: { _festeZone: true } });
+  platzierbar(cardName, pi, o = {}) {
+    const { seite = pi, heroIdx = -1, quelle = 'hand', abgang = null } = o;
+    const script = loadCardEffect(cardName);
+    if (script?.summonOnlyViaOwnEffect) return false;
+    if (quelle !== 'hand' && script?.summonOnlyFromHand) return false;
+    if (this.getSummonBlockedFor(pi, cardName)) return false;
+    if (this.nurEinerSchonKontrolliert(pi, cardName, abgang) || this._eintrittsLimitErreicht(cardName, pi)) return false;
+    const frage = () => this.isCreatureSummonable(cardName, seite, heroIdx, { _festeZone: true, beschwoerer: pi });
+    return abgang ? require('./_deepsea-shared').mitAbgang(this, abgang, frage) : frage();
+  }
+
+  /**
+   * Bedingungen prüfen und Pflicht-Kosten einer Creature bezahlen, die ein Effekt gleich in eine FESTE Zone legt (Platzier-Regel, siehe `platzierbar`). `actionPlaceCreature` macht
+   * das von selbst; hier für Effekte, die vor ihrer Animation (oder vor dem eigenen Opfer) zahlen lassen, und für Karten, die ihre Kreatur selbst ins Zonen-Array legen.
+   * @param {object} [o]  { quelle, abgang } wie bei `platzierbar`
+   * @returns {Promise<object|null>} `null` = abgebrochen/unzulässig, nichts bezahlt; sonst die `hookExtras` für `actionPlaceCreature` bzw. die eigenen Eintritts-Hooks.
+   */
+  async platzKosten(cardName, feldSeite, heroIdx, slotIdx, controller, source = null, o = {}) {
+    if (!this.platzierbar(cardName, controller, { ...o, seite: feldSeite, heroIdx })) return null;
+    const zahlen = () => this.zahleEffektBeschwoerKosten(cardName, feldSeite, heroIdx, slotIdx, { source, controller, hookExtras: { _festeZone: true } });
+    const k = await (o.abgang ? require('./_deepsea-shared').mitAbgang(this, o.abgang, zahlen) : zahlen());
     if (!k.ok) return null;
-    return k.gezahlt ? { ...k.extras, _festeZone: true } : {};
+    return { ...k.extras, _festeZone: true };
   }
 
   isCreatureSummonable(cardName, playerIdx, heroIdx = -1, ctxExtras = {}) {
@@ -21032,7 +21057,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (this.zusatzNameSperrt(_b, cardName)) return false;   // W73c: ein Zusatzname (Shroomasaur) belegt das „only 1"
       // Spielgestalter-Entscheidung 17.11.2026: die Helden-Voraussetzung der Beschwörung („can only be summoned by a Hero equipped with …", Spirits) gilt auf JEDEM Weg,
       // nicht nur beim Spielen aus der Hand — mit Held: dieser Held; ohne Held (`heroIdx < 0`, Kartenfrage): mindestens ein kontrollierter Held erfüllt sie.
-      if (script?.canPlayWithHero && !ctxExtras._ohneHeldenBedingung) {
+      if (script?.canPlayWithHero) {
         if (heroIdx >= 0) {
           if (!this.beschwoerHeldBedingungOk(cardName, playerIdx, heroIdx, _b)) return false;
         } else if (!this.heroesControlledBy(_b).some(h => h.hero.hp > 0 && this.beschwoerHeldBedingungOk(cardName, h.physOwner, h.heroIdx, _b))) return false;
@@ -26722,6 +26747,12 @@ this._deathWatch = (this._deathWatchStack || []).length
         ...(placeOpts.heldSeite != null ? { heldSeite: placeOpts.heldSeite } : {}),
       });
       return res?.inst || null;
+    }
+    // Platzier-Regel vor der Entnahme (wie `summonFromDeck`): Abbruch der Kosten lässt den Stapel unberührt.
+    if (!placeOpts.ohneBedingung && !placeOpts.hookExtras?._kostenGezahlt) {
+      const bezahlt = await this.platzKosten(cardName, placeOpts.heldSeite ?? pi, heroIdx, slotIdx, pi, placeOpts.sourceName, { quelle: pile });
+      if (!bezahlt) return null;
+      placeOpts.hookExtras = { ...(placeOpts.hookExtras || {}), ...bezahlt };
     }
     const taken = await this.takeFromPile(pi, pile, cardName, { ...opts, shuffle: pile === 'deck' });
     if (!taken) return null;
@@ -36548,11 +36579,14 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     }
 
-    // ★ Spielgestalter 22.12.2026: „alle Kosten und Bedingungen müssen normal bezahlt/erfüllt werden!" — `opts.mitKosten`: die Pflicht-Kosten der Karte („You can only summon this
+    // ★ PLATZIER-REGEL (Spielgestalter 22.12.2026, siehe `platzierbar`): Bedingungen und Beschränkungen der Karte gelten, die Pflicht-Kosten („You can only summon this
     // Creature by sacrificing …") werden VOR jeder Entnahme bezahlt; Abbruch = `null`, nichts verändert. Karten ohne Pflichtbedingung merken nichts davon. `_festeZone`: die Zone
-    // gibt der Effekt vor (Dark Deepsea God, 500 Piranhas zahlen nur, gelegt wird hier). Aufrufer mit „ignoring its summoning condition" setzen die Option nicht.
-    if (opts.mitKosten) {
-      const _bezahlt = await this.platzKosten(cardName, feld, heroIdx, slotIdx, playerIdx, opts.sourceName);
+    // gibt der Effekt vor (Dark Deepsea God, 500 Piranhas zahlen nur, gelegt wird hier). Ausgenommen: `ohneBedingung` („ignoring its summoning condition"; die Karte, die genau
+    // diese Kreatur bringt: Hive's Crown, Piggyfication), schon bezahlt (`hookExtras` aus `platzKosten`), und die Karte, die sich SELBST legt (`selfPlacement` bzw. aus dem eigenen
+    // `beforeSummon`: `source: 'external'`, `sourceName` = die Karte).
+    const _legtSichSelbst = opts.selfPlacement || (opts.source === 'external' && opts.sourceName === cardName);
+    if (!_legtSichSelbst && !opts.ohneBedingung && !opts.hookExtras?._kostenGezahlt) {
+      const _bezahlt = await this.platzKosten(cardName, feld, heroIdx, slotIdx, playerIdx, opts.sourceName, { quelle: opts.source || 'hand' });
       if (!_bezahlt) {
         this.log('placement_blocked', { card: cardName, by: opts.sourceName || 'Placement', reason: 'condition' });
         return null;
@@ -37147,13 +37181,16 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Nicht geprueft wird, ob ein HELD die Karte beschwoeren DARF (Level, Status, Aktionssperre: `canHeroSummon` /
    * `eligibleSummonZones`) und nichts Kartenspezifisches (`canSummon`, Opferkosten: `isCreatureSummonable`).
    *
+   * AUSNAHME `opts.platzAus: 'hand' | 'deck' | 'discard' | …` (Herkunft der Karte): der Aufrufer PLATZIERT — dann bleiben nur Zonen, in die die Platzier-Regel die Karte
+   * laesst (`platzierbar`: Pflichtkosten bezahlbar, „You can only control 1", „can only summon … while …"). Jeder Platzier-Effekt mit fremder Karte setzt das.
+   *
    * @param {number} playerIdx   Beschwoerer (Kontrolleur)
    * @param {string} cardName    Name der Karte (Alice-Teilung gilt nur fuer IDENTISCHE Namen)
    * @param {object} [opts]      wie `getFreeSupportZones`; zusaetzlich `heroIdx` (nur dieser Held der Brettseite `seite`, Standard
    *                             `playerIdx`) und `nachKontrolle` (Standard `false`: nur die eigene Spalte)
    */
   beschwoerZonenFuer(playerIdx, cardName, opts = {}) {
-    const { heroIdx = null, seite = null, ...rest } = opts;
+    const { heroIdx = null, seite = null, platzAus = null, ...rest } = opts;
     const feld = seite ?? playerIdx;
     // ★ W63a: `seite` ≠ Beschwoerer = ein Held der GEGENspalte, den `playerIdx` kontrolliert (uebernommen/geliehen): das Zonenrecht des Spaltenbesitzers
     // (W21a, „dauerhaft abgegebener Held") gilt hier nicht — der Aufrufer nennt den Helden ausdruecklich (`heroIdx`), wie bisher ohne Kontrollpruefung
@@ -37161,6 +37198,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     const fremd = feld !== playerIdx;
     const alle = this.getFreeSupportZones(feld, { ...rest, ...(fremd ? { _nachKontrolle: true } : {}), shareableFor: cardName || undefined, sharer: playerIdx });
     let nachHeld = heroIdx == null ? alle : alle.filter(z => z.heroIdx === heroIdx && (z.owner ?? feld) === feld);
+    if (platzAus && cardName && nachHeld.length) {
+      const jeHeld = new Map();
+      nachHeld = nachHeld.filter(z => {
+        const k = `${z.owner ?? feld}:${z.heroIdx}`;
+        if (!jeHeld.has(k)) jeHeld.set(k, this.platzierbar(cardName, playerIdx, { seite: z.owner ?? feld, heroIdx: z.heroIdx, quelle: platzAus }));
+        return jeHeld.get(k);
+      });
+    }
     // ★ W63a (Al): GETEILTE Zonen vor den freien — wer die Zone selbst bestimmt (Pinta, Slimes, CPU …), nimmt zuerst die geteilte Zone, dann die erste leere.
     return nachHeld.some(z => z.shared) ? [...nachHeld.filter(z => z.shared), ...nachHeld.filter(z => !z.shared)] : nachHeld;
   }
@@ -47149,6 +47194,18 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ W66b (Al, 23.10.2026: „Mischen vor dem Commit ist selbst ein Verstoß"): bei der Beschwörung (Kosten-Wahl kann noch abbrechen) wird NICHT in der Entnahme gemischt, sondern erst
     // NACH der letzten Abbruchstelle (unten); ein Abbruch legt die Karte exakt an ihre Stelle zurück (`deckRueckgabe` mit Index) — das Deck bleibt unverändert.
     const mischen = opts.shuffle !== false;
+    // Platzieren: Bedingungen und Pflichtkosten der Creature VOR Entnahme, Mischen und Auftritt (Platzier-Regel, `platzierbar`); Abbruch = nichts verändert.
+    if (mode === 'place') {
+      const hx = { ...(opts.placeOpts?.hookExtras || {}), ...(opts.hookExtras || {}) };
+      if (!opts.placeOpts?.ohneBedingung && !hx._kostenGezahlt) {
+        const name = typeof what === 'number' ? this.gs.players[this._resolvePi(pi)]?.mainDeck?.[what] : what;
+        const bezahlt = name ? await this.platzKosten(name, feld, heroIdx, slotIdx, pi, opts.source, { quelle: 'deck' }) : null;
+        if (!bezahlt) return null;
+        Object.assign(hx, bezahlt);
+        if (typeof what === 'number' && this.gs.players[this._resolvePi(pi)]?.mainDeck?.[what] !== name) what = name;   // die Zahlung hat das Deck verschoben
+      }
+      opts = { ...opts, hookExtras: hx };
+    }
     const ab = await this.deckEntnahme(pi, what, { source: opts.source, shuffle: mode === 'place' ? mischen : false, _kostenVorlauf: mode !== 'place' });
     if (!ab) return null;
     // ★ W64a: Kosten (beforeSummon) VOR Vor-Animation und Flug (siehe `_beschwoerungKostenVorAuftritt`); nur die Beschwoerung (nicht das Platzieren) hat Kosten.
@@ -50026,12 +50083,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     return true;
   }
 
-  /** „Cannot be negated" gilt für diese Attack (Skript-Flag der Karte bzw. Marke an der Quelle: Clash of Champions). `attackErsetzbar`: trotzdem ersetzbar (Midnight Assault, Entscheidung 22.12.2026). */
+  /** „Cannot be negated" gilt für diese Attack (Skript-Flag der Karte bzw. Marke an der Quelle: Clash of Champions). Schützt auch vor dem Ersetzen durch Future Tech Doomsday Bomb (Midnight Assault, Entscheidung 22.12.2026: „Assault gewinnt hier"). */
   attackNichtNegierbar(quelle) {
     if (!quelle) return false;
     if (quelle.unnegierbareAttack) return true;
-    const s = loadCardEffect(quelle.name);
-    return !!s?.cannotBeNegated && !s.attackErsetzbar;
+    return !!loadCardEffect(quelle.name)?.cannotBeNegated;
   }
 
   /**
