@@ -53005,7 +53005,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       // ★ 16.11.2026 (zentrales Kettenfenster, `_reaktionGespielt`): am BASISGLIED einer eingesetzten Hand-Reaction (`_zentral`) sind die Karten, die dieses Ereignis schon über ihren Hand-/Surprise-Hook
       // bedient haben (Cute Camera, Front Soldier: `hooks.onReactionPlayed`; Reverse Trap: `surpriseReactionPlayedTrigger`), nicht noch einmal anzubieten — kein Doppelangebot. Tiefer in der Kette gelten sie normal.
       const _zentralBasis = chain.length === 1 && chain[0]?._zentral === true;
-      if (_zentralBasis && chain[0].owner === pi) continue;   // 16.11.2026: auf die eigene eingesetzte Reaction antwortet nur der Gegner (kein Selbstangebot, z. B. Divine Gift of Edge)
+      // 16.11.2026: auf die eigene eingesetzte Reaction antwortet nur der Gegner (kein Selbstangebot, z. B. Divine Gift of Edge). ★ Spielgestalter 22.12.2026 (The Core's Awakening auf Escape Device,
+      // Anti-Magnet, Invisibility Cloak: „Soll möglich sein"): Handkarten mit `reagiertAufEigeneReaktion: true` sind die Ausnahme. Cute Camera mit +3 schließt die Kette (`extra.ohneReaktion`): kein Fenster, auch nicht für sie.
+      const _eigeneBasis = _zentralBasis && chain[0].owner === pi;
       // ★ Spielgestalter-Entscheidung 17.11.2026 (ARW-01): das Pfeil-Fenster NACH der Zielwahl (`_pfeilFensterNachZielwahl`) bietet am Basisglied NUR Pfeile an (`isArrow`, Magic Topaz) und Ausruestungen,
       // die einen Pfeil spielen (`spieltPfeile`: Bow of the Hunt Goddess) — alle uebrigen Reaktionen auf die Attack hatten ihr Fenster schon beim Ausspielen. Ab dem ersten Pfeil gilt die Kette normal
       // (Arrow Slit, Gegenreaktionen auf den Pfeil, weitere Pfeile).
@@ -53025,6 +53027,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const script = loadCardEffect(cardName);
         if (!script?.isReaction) continue;
         if (_nurPfeile && !script.isArrow) continue;   // 17.11.2026 (ARW-01): Pfeil-Fenster nach der Zielwahl
+        if (_eigeneBasis && !script.reagiertAufEigeneReaktion) continue;
         if (_zentralBasis && script.hooks && typeof script.hooks.onReactionPlayed === 'function') continue;   // 16.11.2026: schon über `onReactionPlayed` gefragt
         if (chain[0]?._imFlug && chain[0].owner === pi && cardName === chain[0].cardName && !!_av === chain[0]._imFlug.ausVorrat && hi === chain[0]._imFlug.idx) continue;   // 16.11.2026: die gerade gespielte Kopie (noch in der Hand)
 
@@ -53152,7 +53155,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Als Vorgabe 29.9.: Zonen nach KONTROLLE (`_getAllSurpriseEntries`),
       // auch am geliehenen Helden; `seite` = Brettseite der Zone.
       for (const sEntry of this._getAllSurpriseEntries(pi)) {
-        if (_nurPfeile) break;   // 17.11.2026 (ARW-01): Pfeil-Fenster nach der Zielwahl
+        if (_nurPfeile || _eigeneBasis) break;   // 17.11.2026 (ARW-01): Pfeil-Fenster nach der Zielwahl
         if (sEntry.isBakhmSlot) continue;
         const shi = sEntry.heroIdx;
         const sSeite = sEntry.seite ?? pi;
@@ -53188,7 +53191,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // ★ W21a (Al, 20.10.2026: „nur der aktuelle Kontrolleur"): angeboten wird dem KONTROLLEUR des Helden (`heroesControlledBy`): ein an den Gegner
       // abgegebener eigener Held fehlt, ein vom Spieler kontrollierter Gegnerheld zaehlt (Seite `seite` = Brettspalte; Bedingung/Kosten laufen ueber `pi`).
       for (const { physOwner: hSeite, heroIdx: hhi, hero } of this.heroesControlledBy(pi)) {
-        if (_nurPfeile) break;   // 17.11.2026 (ARW-01): Pfeil-Fenster nach der Zielwahl
+        if (_nurPfeile || _eigeneBasis) break;   // 17.11.2026 (ARW-01): Pfeil-Fenster nach der Zielwahl
         if (!hero?.name || hero.hp <= 0) continue;
         if (eligibleByName.has(hero.name)) continue;
         const hScript = this.heroScript(hero);
@@ -53212,7 +53215,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Der Link traegt `fromCreature` und `creatureInstId`; `creatureReactionResolve(engine, pi, chain, myIndex, inst)` loest ihn auf,
       // `payActivationCost(engine, pi, chainCtx, inst)` (optional, `false` = nicht bezahlt) stempelt z. B. die Rundengrenze.
       for (const cInst of this.cardInstances) {
-        if (_nurPfeile) break;   // 17.11.2026 (ARW-01): Pfeil-Fenster nach der Zielwahl
+        if (_nurPfeile || _eigeneBasis) break;   // 17.11.2026 (ARW-01): Pfeil-Fenster nach der Zielwahl
         if (cInst.zone !== ZONES.SUPPORT || cInst.faceDown) continue;
         if ((cInst.controller ?? cInst.owner) !== pi) continue;
         if (eligibleByName.has(cInst.name)) continue;
@@ -53234,7 +53237,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Eine AUSRUESTUNG an einem Helden, den `pi` kontrolliert, deren Skript `isEquipReaction` + `equipReactionCondition(gs, pi, engine,
       // chainCtx, inst)` traegt, nimmt am selben Fenster teil — ohne Handkarte, wie die Board-Creature-Reaktion darueber. Je NAME ein Angebot
       // (die erste taugliche Kopie). Fuer Helden ohne solche Ausruestung laeuft die Schleife ohne Wirkung durch (nur Skript-Abfragen).
-      for (const { physOwner: eSeite, heroIdx: eHi } of this.heroesControlledBy(pi)) {
+      for (const { physOwner: eSeite, heroIdx: eHi } of (_eigeneBasis ? [] : this.heroesControlledBy(pi))) {
         const _eBenutzt = new Set();   // Darion: gleichnamige Ausruestung im Stapel — die erste TAUGLICHE Kopie zaehlt (nicht immer die erste Instanz)
         for (const slot of (this.gs.players[eSeite]?.supportZones?.[eHi] || [])) {
           const eNamen = Array.isArray(slot) ? slot : (slot ? [slot] : []);
