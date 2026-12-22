@@ -38774,7 +38774,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       return _ft ? await this._zielwahlAbschliessen(playerIdx, validTargets, config, [_ft.id]) : [];
     }
     // ★ Definitely not Andras: keine Zielwahl für Attacks eines Helden mit `trefferAlle` (siehe `_trefferAlleAuto`).
-    { const _auto = await this._trefferAlleAuto(playerIdx, validTargets, config); if (_auto) return _auto; }
+    // Trockenläufe (`_waehlbarProbe`, `_sondeListe`, `_nurListe`) NICHT über diesen Umweg: sie verlangen, dass der Kern SYNCHRON bis zu seiner Markierung läuft (der Aufrufer liest
+    // das Ergebnis direkt nach dem Aufruf) — schon das `await` eines sofort `null` liefernden async-Aufrufs schob ihn hinter das Lesen (Future Tech Fists war nie aktivierbar).
+    if (!config?._waehlbarProbe && !config?._sondeListe && !config?._nurListe) { const _auto = await this._trefferAlleAuto(playerIdx, validTargets, config); if (_auto) return _auto; }
     // ★ INFIGHTING: die erste Wahl einer Creature im laufenden Effekt wird gemerkt (`festesZiel`) — Wiederholungen gehen automatisch gegen sie (Weiche im Kern).
     const fz = this._infightingAktiv(playerIdx);
     const ergebnis = await this._promptEffectTargetKern(playerIdx, validTargets, config);
@@ -64256,7 +64258,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       //   protectsCreatureFromDamage(engine, inst, source, pi, heroIdx)
       // Der Schutz haengt damit am Helden, nicht an der Kreatur —
       // faellt er, faellt der Schutz im selben Moment.
-      {
+      // Spielgestalter 22.12.2026: „take no damage" ist eine Schutz-Immunität wie Time Bomblebees „cannot take damage" — unreduzierbarer Schaden
+      // (Acid Vial & Co., `e.durchschlagSchutz`) und Idas Zauberschaden (`e.ignoreUnaffected`) schlagen sie durch.
+      if (!e.durchschlagSchutz && !e.ignoreUnaffected) {
         let geschuetzt = false;
         for (let p = 0; p < 2 && !geschuetzt; p++) {
           const sp = this.gs.players[p];
