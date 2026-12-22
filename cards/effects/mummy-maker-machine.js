@@ -50,7 +50,7 @@ module.exports = {
     if (!oppPs) return false;
     for (let hi = 0; hi < (oppPs.heroes || []).length; hi++) {
       const hero = oppPs.heroes[hi];
-      if (!hero?.name || hero.hp <= 0) continue;
+      if (!hero?.name) continue;   // Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden
       const supportZones = oppPs.supportZones[hi] || [];
       if (supportZones.some(slot => (slot || []).includes('Mummy Token'))) continue;
       if (!supportZones.slice(0, 3).some(slot => (slot || []).length === 0)) continue;
@@ -72,7 +72,7 @@ module.exports = {
     if (!actPs) return false;
     for (let hi = 0; hi < (actPs.heroes || []).length; hi++) {
       const hero = actPs.heroes[hi];
-      if (!hero?.name || hero.hp <= 0) continue;
+      if (!hero?.name) continue;
       const supportZones = actPs.supportZones[hi] || [];
       const hasMummy = supportZones.some(slot => (slot || []).includes('Mummy Token'));
       if (hasMummy) continue;
@@ -97,7 +97,7 @@ module.exports = {
     const kandidaten = [];
     for (let hi = 0; hi < (actPs.heroes || []).length; hi++) {
       const hero = actPs.heroes[hi];
-      if (!hero?.name || hero.hp <= 0) continue;
+      if (!hero?.name) continue;
       const supportZones = actPs.supportZones[hi] || [];
       const hasMummy = supportZones.some(slot => (slot || []).includes('Mummy Token'));
       if (hasMummy) continue;

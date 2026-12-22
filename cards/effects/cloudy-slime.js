@@ -73,7 +73,7 @@ module.exports = {
       const getFreeZones = (forCardName = null) => {
         const zones = [];
         for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
-          if (!hero?.name || hero.hp <= 0) continue;
+          if (!hero?.name) continue;   // Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden
           if (forCardName
               && !engine.isCreatureSummonable(forCardName, physOwner, hi, { _bypassBeforeSummon: true })) continue;
           const supZones = gs[physOwner]?.supportZones?.[hi] || [];
@@ -87,7 +87,7 @@ module.exports = {
         if (forCardName) {
           const { canShareInto } = require('./_alice-shared');
           for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
-            if (!hero?.name || hero.hp <= 0) continue;
+            if (!hero?.name) continue;
             if (!engine.isCreatureSummonable(forCardName, physOwner, hi, { _bypassBeforeSummon: true })) continue;
             for (let s = 0; s < 3; s++) {
               if (!canShareInto(engine, pi, hi, s, forCardName, physOwner)) continue;

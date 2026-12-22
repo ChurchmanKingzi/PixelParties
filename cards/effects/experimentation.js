@@ -21,7 +21,7 @@
 
 const { hasCardType, heldSeite } = require('./_hooks');
 const { oberste, haltenImZentrum, umdrehenImZentrum, gibFrei, obenOderUnten, cpuBehaeltOben } = require('./_deck-top-shared');
-const { spielweg, spieleKostenlos } = require('./_free-artifact-shared');
+const { spielweg, spieleKostenlos, fizzleOhnePlatz } = require('./_free-artifact-shared');
 
 const CARD_NAME = 'Experimentation';
 const HOPT_KEY = 'experimentation';
@@ -71,6 +71,7 @@ module.exports = {
       try {
         // „If it is an Artifact, play it immediately without paying its Cost, if possible." — kein „may": keine Rückfrage.
         if (istArtifact && spielweg(engine, pi, top)) gespielt = await spieleKostenlos(engine, pi, top, { source: CARD_NAME, key });
+        else if (istArtifact) await fizzleOhnePlatz(engine, pi, top, CARD_NAME);
         // „Otherwise, put it on top or bottom of your deck (your choice)." — jede Karte, die nicht gespielt wurde (kein Artifact, unspielbar, abgebrochen).
         if (!gespielt) lage = await obenOderUnten(engine, pi, top, { source: CARD_NAME });
       } finally {

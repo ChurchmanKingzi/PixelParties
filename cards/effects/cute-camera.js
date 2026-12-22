@@ -13,7 +13,7 @@
 //  Kette): Hook `onReactionPlayed` (Bauform Front Soldier, Weg ③;
 //  CARD_API „FRONT SOLDIER"). Die Kamera wird angeboten, wenn der
 //  GEGNER in IRGENDEINEM Hand-Reaktionsfenster eine Reaction
-//  (Spell/Attack/Artifact – keine Creature) spielt, und negiert sie
+//  (Spell/Artifact) spielt, und negiert sie
 //  (`_reactionNegated`). Kosten 4 Gold (+3: der Gegner kann nicht
 //  reagieren – dann ohne `onReactionPlayed` für die Kamera selbst).
 //
@@ -24,10 +24,22 @@
 //  jede vom Gegner gespielte Reaction, wo immer ein Fenster sie meldet (`_reaktionGespielt`, auch die sieben Fenster ohne Quelle).
 //  Front Soldier und Reverse Trap kannten die Bedingung nie. Kein Doppelangebot: am zentralen Kettenfenster wird die Kamera nicht
 //  noch einmal gefragt (`_zentralBasis`, siehe `_reaktionGespielt`).
+//
+//  ★ Spielgestalter 22.12.2026: „a Reaction Spell or Artifact" ist wörtlich zu nehmen — nur Spells und Artifacts, in BEIDEN Wegen.
+//  Reaction-Potions (Cloud in a Bottle), -Creatures und -Attacks negiert die Kamera nicht (`istSpellOderArtifact`).
 // ═══════════════════════════════════════════
+
+const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Cute Camera';
 const EXTRA = 3;
+
+/** Zählt diese gespielte Reaction als „Reaction Spell or Artifact"? Gefragt wird die Kartendatei, sonst der gemeldete Kartentyp. */
+function istSpellOderArtifact(engine, cardName, cardType) {
+  const cd = engine?._getCardDB?.()[cardName];
+  if (cd) return hasCardType(cd, 'Spell') || hasCardType(cd, 'Artifact');
+  return cardType === 'Spell' || cardType === 'Artifact';
+}
 
 module.exports = {
   isReaction: true,
@@ -49,7 +61,7 @@ module.exports = {
       const pi = ctx.cardOriginalOwner;
       if (ctx.reactionOwner == null || ctx.reactionOwner === pi) return;   // nur Reaktionen des GEGNERS
       if (ctx._reactionNegated) return;                                     // schon negiert (andere Kamera / Front Soldier)
-      if (ctx.reactionCardType === 'Creature') return;                      // Text: „Reaction Spell or Artifact"
+      if (!istSpellOderArtifact(engine, ctx.reactionCardName, ctx.reactionCardType)) return;   // Text: „Reaction Spell or Artifact"
       // Spielgestalter-Entscheidung 16.11.2026: jede Reaction des Gegners zählt, auch wenn die Quelle des Fensters unbekannt ist oder nicht dem Kamerabesitzer gehört
       // (die frühere W26a-Bedingung `ctx.sourceOwner === pi` entfällt, siehe Kopfkommentar).
       const inst = ctx.card;
@@ -119,7 +131,8 @@ module.exports = {
     if (!chainCtx?.chain || chainCtx.chain.length < 1) return false;
     const lastLink = chainCtx.chain[chainCtx.chain.length - 1];
     // Must be a non-initial card owned by the opponent
-    return !lastLink.isInitialCard && lastLink.owner !== pi;
+    return !lastLink.isInitialCard && lastLink.owner !== pi
+      && istSpellOderArtifact(engine, lastLink.cardName, lastLink.cardType);
   },
 
   // Not proactively activatable (reaction only)

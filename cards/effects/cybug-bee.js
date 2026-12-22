@@ -59,6 +59,7 @@ module.exports = {
     // Hand-locked controllers can't fulfil "add the card to your
     // hand instead" — refuse to prompt so cost isn't wasted.
     if (gs.players[ownerIdx]?.handLocked) return false;
+    if (engine?.borisHidesOpponentSide?.(ownerIdx)) return false;   // Boris: seine gesuchte Karte kann nicht auf unsere Hand
     return hasCybugFuel(gs, ownerIdx, FUEL_CARD);
   },
 

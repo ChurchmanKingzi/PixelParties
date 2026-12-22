@@ -11316,7 +11316,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
   // aktivieren darf nur, wer die Kreatur gerade kontrolliert (`controller ?? owner`) – der Besitzer einer gestohlenen Kreatur und der Brettinhaber einer seitenfremd beschworenen
   // nicht. Ausnahme bleibt der Kartentext „either player may spend an Action" (`anyPlayer`, The Creepy Clown of Heaven).
   if (!anyPlayer && (inst.controller ?? inst.owner) !== pi) return false;
-  const actHero = anyPlayer ? room.engine.anyPlayerActorHero(pi) : heroIdx;
+  const actHero = anyPlayer ? room.engine.anyPlayerActorHero(pi, { auchHandlungsunfaehig: !_spyZugriff }) : heroIdx;
   if (anyPlayer && actHero == null
       && !(_spyZugriff && !loadCardEffect(inst.counters?._effectOverride || creatureName)?.creatureActionCost)) return false;   // Spy: ein freier Effekt braucht keinen Akteur
   const actHeroOwner = anyPlayer ? pi : (charmedOwner ?? pi);

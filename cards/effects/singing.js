@@ -134,8 +134,8 @@ function _getBorrowableCreatures(engine, gs, pi, level, held) {
       const script = loadCardEffect(effectName);
       if (!script?.creatureEffect || typeof script.onCreatureEffect !== 'function') continue;
 
-      // Summoning sickness — same rule the standard HOPT path enforces.
-      if (inst.turnPlayed === (gs.turn || 0)) continue;
+      // Summoning sickness — same rule the standard path enforces, Haste included (Spielgestalter 22.12.2026: „Creatures mit Haste sind wählbar").
+      if (engine.beschwoerungsSchlaf(inst, pi)) continue;
 
       // Original owner already HOPT'd this creature — no double-dip.
       const hoptKey = `creature-effect:${inst.id}`;
@@ -182,7 +182,7 @@ function _getOwnSingableCreatures(engine, gs, pi, level, held) {
       const script = loadCardEffect(effectName);
       if (!script?.creatureEffect || typeof script.onCreatureEffect !== 'function') continue;
 
-      if (inst.turnPlayed === (gs.turn || 0)) continue;
+      if (engine.beschwoerungsSchlaf(inst, pi)) continue;
       if (!_einsetzbar(engine, pi, inst, script, held)) continue;
 
       results.push({ inst, script, hostName: host.name, level: cd.level, isOwn: true }); // stufe-ok: Kreatur, kein Spell (geliehene Kreatur)

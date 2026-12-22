@@ -79,6 +79,8 @@ module.exports = {
 
   oncePerGame: true,
   oncePerGameKey: TRIAL_KEYS[CARD_NAME],
+  // Auch eine negierte/fizzelnde Prüfung ist abgelegt (Spielgestalter 22.12.2026): der Riegel „keine weiteren Attacks/Spells" gilt, und sie zählt für The Final Trial.
+  onFizzledPlay: ({ gs, pi }) => { stampTrialLock(gs, pi); },
 
   // Die Dauerwirkung haengt an der abgelegten Karte, nicht an der
   // Hand. In der Hand darf sie NICHT wirken, sonst waere sie schon

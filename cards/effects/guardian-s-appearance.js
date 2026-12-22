@@ -33,7 +33,7 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps) return false;
     // Need at least one Guardian Beast Creature in hand AND a free
-    // Support slot on at least one alive Hero.
+    // Support slot on at least one Hero — dead or alive (Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden).
     // ★ 12.11. (Al: „Effekte, die Karten aus der Hand benutzen, auch aus der Extra-Hand“): Hand + Crestinas Vorrat.
     const handListe = engine ? engine.handUndVorratListe(pi) : (ps.hand || []);
     const hasGBInHand = handListe.some(isGuardianBeastCreature);
@@ -41,7 +41,7 @@ module.exports = {
     // Kontrolle statt Seite (Styx 28.9.) — „any Hero you control".
     // W62a: mit Alice-Teilung zaehlt auch die Zone einer GLEICHNAMIGEN Bestie (`beschwoerZonenFuer`, je Karte).
     return [...new Set(handListe.filter(isGuardianBeastCreature))]
-      .some(n => engine.hatBeschwoerZone(pi, n, { nachKontrolle: true, livingHeroesOnly: true }));
+      .some(n => engine.hatBeschwoerZone(pi, n, { nachKontrolle: true, namedHeroesOnly: true }));
   },
 
   hooks: {
@@ -76,10 +76,10 @@ module.exports = {
       if (!pickHand.cardName) return;
       const beastName = pickHand.cardName;
 
-      // Step 2: pick a free zone on one of the caster's alive heroes.
+      // Step 2: pick a free zone on one of the caster's heroes (dead or alive).
       // Kontrolle statt Seite (Styx 28.9.) — alle Helden, die der
       // Wirker kontrolliert; jede Zone traegt `owner` (physische Seite).
-      const zones = engine.beschwoerZonenFuer(pi, beastName, { nachKontrolle: true, livingHeroesOnly: true });   // W62a: + geteilte Zonen (Alice)
+      const zones = engine.beschwoerZonenFuer(pi, beastName, { nachKontrolle: true, namedHeroesOnly: true });   // W62a: + geteilte Zonen (Alice)
       if (zones.length === 0) return;
       const promptCtx = engine._createContext(ctx.card, {});
       const slotPick = await promptCtx.promptZonePick(zones, {

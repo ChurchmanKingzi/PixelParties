@@ -118,9 +118,13 @@ module.exports = {
     // resolving hand-index. `getResolvingHandIndex` returns the
     // index that matches `ps._resolvingCard` (name + nth), and
     // `_findHandInstanceAt` looks up the tracked inst at that index.
-    const resolveHi = _getResolvingHandIndex(ps);
-    if (resolveHi < 0) return { cancelled: true };
-    const inst = engine._findHandInstanceAt(pi, resolveHi);
+    // Gratis aus dem DECK gespielt (Sky Archeologist, Experimentation; `_free-artifact-shared`): es gibt keine Handkarte, die Instanz bringt der Aufrufer mit.
+    let inst = engine._gratisArtifactInst?.name === CARD_NAME ? engine._gratisArtifactInst : null;
+    if (!inst) {
+      const resolveHi = _getResolvingHandIndex(ps);
+      if (resolveHi < 0) return { cancelled: true };
+      inst = engine._findHandInstanceAt(pi, resolveHi);
+    }
     if (!inst) return { cancelled: true };
 
     await engine.placeArea(pi, inst);

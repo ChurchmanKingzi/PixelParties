@@ -67,6 +67,11 @@ module.exports = {
     if (!ops || (ops.mainDeck || []).length === 0) return false;
     // Balloons: Infiltration greift in das Deck des Gegners — der Spieler kann gegen diese Ability geschützt sein (Einsatz verbraucht, Wirkung entfällt).
     if (await engine.spielerBetroffenFenster(oi)) { engine.log('infiltration_fizzle', { player: ps.username, reason: 'player_unaffected' }); engine.sync(); return true; }
+    // Boris (Spielgestalter 22.12.2026): kein Zug aus seinem Deck — meist schon an der Aktivierung gesperrt (`stealsOpponentCards`), hier für Wege, die daran vorbeigehen.
+    if (engine.borisHidesOpponentSide(pi)) {
+      await engine.borisGreiftEin(pi, { art: 'hand', quelle: CARD_NAME });
+      engine.log('infiltration_fizzle', { player: ps.username, reason: 'boris' }); engine.sync(); return true;
+    }
 
     if (level >= 2) return _activateLv2or3(engine, gs, pi, oi, ps, ops, level);
     return _activateLv1(engine, gs, pi, oi, ps, ops);

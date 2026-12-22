@@ -45,6 +45,7 @@ function stehlbareIndizes(engine, pi) {
   if (!ops) return [];
   if (gs.firstTurnProtectedPlayer === oi) return [];
   if (engine.handZugangGesperrt(pi)) return [];
+  if (engine.borisHidesOpponentSide(pi)) return [];   // Boris: seine Karten kommen nicht auf unsere Hand — es bleibt nur das Abwerfen
   return engine._handIndizesOhneAufloesende(ops);
 }
 

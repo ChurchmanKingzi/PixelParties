@@ -441,6 +441,7 @@ function sammleKreatur(engine, pi, perm, inst) {
     if (!perm._pendingCreatures.some(pc => pc.name === inst.name && pc.heroIdx === inst.heroIdx && pc.zoneSlot === inst.zoneSlot)) {
       perm._pendingCreatures.push({
         name: inst.name,
+        instId: inst.id,
         heroIdx: inst.heroIdx,
         zoneSlot: inst.zoneSlot,
         pile: pile === 'offen' ? null : pile,
@@ -468,6 +469,9 @@ function sammleKreatur(engine, pi, perm, inst) {
 // Helden gebundene Kreatur (`gebunden`, Bonded Companion) ohne lebenden Helden, (c) die Karte liegt nicht mehr in ihrem Stapel (Extra Life, Bone Dog & Co. haben sie schon zurueckgeholt),
 // (d) eine Moana-Creature (`moana`) ohne Moana-Effekt im Spiel (Spielgestalter 22.12.2026).
 function kreaturLebensfaehig(engine, pi, c) {
+  // (e) Spielgestalter 22.12.2026: die Creature ist schon auf eigene Weise zurückgekehrt (Cute Phoenix hat ihre 2 Karten bezahlt, Bone Dog, Extra Life) — das Elixir wird dafür nicht
+  // verbraucht, auch wenn eine ANDERE Kopie desselben Namens in der Ablage liegt. Lehnt der Spieler ab (oder fehlen die Handkarten), löst es ganz normal aus.
+  if (c.instId && engine.nachTodZurueckgekehrt(c.instId)) return false;
   const seite = c.seite ?? pi;
   if (c.moana && !moanaEffektImSpiel(engine)) return false;
   if (c.pile) {

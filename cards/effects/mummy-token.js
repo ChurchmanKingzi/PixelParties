@@ -40,7 +40,7 @@ module.exports = {
     // Need at least 1 opponent hero with free support zone and no Mummy Token
     for (let hi = 0; hi < (oppPs.heroes || []).length; hi++) {
       const hero = oppPs.heroes[hi];
-      if (!hero?.name || hero.hp <= 0) continue;
+      if (!hero?.name) continue;   // Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden
       const supportZones = oppPs.supportZones[hi] || [];
       const hasMummy = supportZones.some(slot => (slot || []).includes('Mummy Token'));
       if (hasMummy) continue;
@@ -61,7 +61,7 @@ module.exports = {
     const kandidaten = [];
     for (let hi = 0; hi < (oppPs.heroes || []).length; hi++) {
       const hero = oppPs.heroes[hi];
-      if (!hero?.name || hero.hp <= 0) continue;
+      if (!hero?.name) continue;
       const supportZones = oppPs.supportZones[hi] || [];
       const hasMummy = supportZones.some(slot => (slot || []).includes('Mummy Token'));
       if (hasMummy) continue;

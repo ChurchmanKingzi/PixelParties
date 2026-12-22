@@ -82,9 +82,9 @@ function eligibleCharmeHeroes(engine, pi) {
 }
 
 /**
- * Heroes that can host a fresh Cute Familiar end-of-turn revive —
- * alive (NO frozen/stun gate, since it's a placement not a play),
- * Charme ≥ 2, and at least one free Support Zone slot.
+ * Heroes that can host a fresh Cute Familiar end-of-turn placement —
+ * Charme ≥ 2 and at least one free Support Zone slot. No alive/frozen/
+ * stun gate (Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden, sein Zustand ist egal).
  */
 function eligibleReviveHosts(engine, pi) {
   if (!engine.gs.players[pi]) return [];
@@ -92,7 +92,7 @@ function eligibleReviveHosts(engine, pi) {
   // Kontrolle statt Seite (Styx 28.9.): „a Hero you control" — auch
   // uebernommene Helden der Gegenspalte. Eintrag: { owner, heroIdx }.
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
-    if (!h?.name || h.hp <= 0) continue;
+    if (!h?.name) continue;
     const hps = engine.gs.players[physOwner];
     if (schoolLevelMitSupport(engine, 'Charme', physOwner, hi) < REQUIRED_CHARME) continue;   // W4a: harte Negierung -> Stufe 0
     const sup = hps.supportZones?.[hi] || [];

@@ -166,6 +166,7 @@ module.exports = {
       // (Al 15.9.). „Infiltration" sagt dagegen „ADD" und laesst es.
       // W78 (Al, Antwort 11): das Ziehen läuft durch dieselben Ziehfenster wie jedes Ziehen (Hand-/Zieh-Sperre, Cybug Centipede, Handlimit-Wächter) — wie Cell Escape.
       // Die Karte bleibt spielbar (der Zug mit dem Gegnerhelden ist ihr eigentlicher Nutzen); unter einer Zieh-Sperre entfällt nur der Zug.
+      // Boris beim Gegner verhindert ebenfalls nur den Zug (Spielgestalter 22.12.2026, in `zieheAusGegnerDeck`).
       await zieheAusGegnerDeck(engine, pi, 1, { source: CARD_NAME });
 
       // ── Build opp-Hero target list ───────────────────
