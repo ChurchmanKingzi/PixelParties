@@ -373,22 +373,10 @@ const TOKEN_STATE_KEYS = ['_cardDataOverride', '_effectOverride', 'maxHp', 'biom
 
 // ── Tempeste Moanas Equipment-/Attachment-Creatures (Spielgestalter 22.12.2026) ──
 // Ein Artefakt/Zauber, das nur durch Moanas Effekt als Creature zaehlt (`_moanaCreature`), ist ohne diesen Effekt keine Creature mehr — die Wiederbelebung
-// bietet es darum nur an, solange beim Aufloesen noch ein Moana-Effekt im Spiel ist: ein lebender Held (beide Seiten) mit Moanas Effekt als eigenem
-// (`heroEffectIdentity`) oder gewonnenem (Pseudonia, `gainedEffectNames`). Pseudonias Aufnahme laeuft an denselben Einloesepunkten zuerst
+// bietet es darum nur an, solange beim Aufloesen noch ein Moana-Effekt wirkt (`moanaAktiv`: eigener oder von Night/Pseudonia gewonnener Effekt, beide Seiten,
+// Traeger lebt und ist nicht stumm). Pseudonias Aufnahme laeuft an denselben Einloesepunkten zuerst
 // (`hookPriority`, `beforeHeroRevive`), ein im selben Schlag aufgenommener Moana-Effekt zaehlt also schon.
-const MOANA = 'Tempeste Moana, the Rain Singer';
-function moanaEffektImSpiel(engine) {
-  const spieler = engine.gs.players || [];
-  for (let p = 0; p < spieler.length; p++) {
-    const helden = spieler[p]?.heroes || [];
-    for (let hi = 0; hi < helden.length; hi++) {
-      const h = helden[hi];
-      if (!h?.name || h.hp <= 0) continue;
-      if (engine.heroEffectIdentity(p, hi) === MOANA || engine.gainedEffectNames(p, hi).includes(MOANA)) return true;
-    }
-  }
-  return false;
-}
+const { moanaAktiv: moanaEffektImSpiel } = require('./_moana-shared');
 
 function captureTokenState(inst) {
   const c = inst?.counters;

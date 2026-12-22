@@ -9,7 +9,7 @@
 // active effects, Ascension, and the targeting engine.
 
 const { loadCardEffect } = require('./_loader');
-const { PHASES, getCleansableStatuses, hasCardType, baseCardName } = require('./_hooks');
+const { PHASES, getCleansableStatuses, hasCardType, baseCardName, kreaturPlaetze, kreaturZonenZahl } = require('./_hooks');
 // `hasCardType(cd, 'Creature')` statt `cd.cardType === 'Creature'` ueberall dort,
 // wo es um Karten AUF DEM FELD geht: eine Artifact Creature (Powder Keg,
 // Pollution Spewer, die Debt-O-Trons) ist in einer Support Zone eine Creature
@@ -3379,11 +3379,8 @@ function pickHeroForEquip(engine, pi, cardName, cardData, nurHelden = null) {
     if (script?.canEquipToHero && !script.canEquipToHero(gs, pi, hi, engine)) continue;
     // Nur mit Zielheld-Rabatt bezahlbar → nur diese Helden (planArtifactPlay).
     if (Array.isArray(nurHelden) && !nurHelden.includes(hi)) continue;
-    const zones = ps.supportZones?.[hi] || [[], [], []];
-    let hasFree = false;
-    for (let z = 0; z < 3; z++) {
-      if ((zones[z] || []).length === 0) { hasFree = true; break; }
-    }
+    // Grundzonen; mit Tempeste Moana (die Karte zählt dann als Creature) auch Inselzonen — der Server nimmt mit `zoneSlot: -1` den ersten dieser Plätze.
+    let hasFree = require('./_moana-shared').anlegePlaetze(engine, pi, hi, cardName).length > 0;
     // Darion: der Equip-Stapel des Helden nimmt weitere Ausruestung auf, auch ohne freie Zone.
     if (!hasFree && engine.equipPflichtPlatz(pi, hi, cardName) >= 0) hasFree = true;
     if (hasFree) eligible.push(hi);
@@ -3525,12 +3522,8 @@ function pickHeroForArtifactCreature(engine, pi, nurHelden = null) {
   const eligible = [];
   for (let hi = 0; hi < 3; hi++) {
     if (nurHelden && !nurHelden.includes(hi)) continue;
-    const zones = ps.supportZones?.[hi] || [[], [], []];
-    let hasFree = false;
-    for (let z = 0; z < 3; z++) {
-      if ((zones[z] || []).length === 0) { hasFree = true; break; }
-    }
-    if (hasFree) eligible.push(hi);
+    // Artifact Creatures stehen auch auf Inselzonen (`kreaturPlaetze`).
+    if (kreaturPlaetze(ps.supportZones?.[hi]).some(z => (ps.supportZones?.[hi]?.[z] || []).length === 0)) eligible.push(hi);
   }
   if (!eligible.length) return -1;
   return eligible[Math.floor(Math.random() * eligible.length)];
@@ -4838,7 +4831,7 @@ function maybeSetCrossSideHint(engine, cpuIdx, cardName) {
       const h = oppPs.heroes[hi];
       if (!h?.name || h.hp <= 0) continue;
       const zones = oppPs.supportZones?.[hi] || [[], [], []];
-      for (let s = 0; s < 3; s++) {
+      for (const s of kreaturPlaetze(zones)) {
         if ((zones[s] || []).length === 0) {
           if (!best || h.hp > best.hp) best = { heroIdx: hi, slotIdx: s, hp: h.hp };
           break;
@@ -4932,7 +4925,7 @@ function listEligibleHeroesForActionCardRoh(engine, pi, cardData, handIdx) {
     if (cardData.cardType === 'Creature') {
       const zones = ps.supportZones?.[hi] || [[], [], []];
       let freeCount = 0;
-      for (let z = 0; z < 3; z++) {
+      for (const z of kreaturPlaetze(zones)) {   // auch Inselzonen
         if ((zones[z] || []).length === 0) freeCount++;
       }
       // W62a: Alice-Teilung — die Zone einer GLEICHNAMIGEN Creature zaehlt als Landeplatz (wie beim Hand-Weg).
@@ -5385,7 +5378,7 @@ function pickCreatureZoneSlot(engine, pi, heroIdx, cardName) {
   const ps = engine.gs.players[pi];
   const zones = ps.supportZones?.[heroIdx] || [[], [], []];
   const free = [];
-  for (let z = 0; z < 3; z++) {
+  for (const z of kreaturPlaetze(zones)) {   // auch Inselzonen
     if ((zones[z] || []).length === 0) free.push(z);
   }
   // Als Befund (Deepsea-Fundamentaldiagnose): Die Tausch-Beschwörung
@@ -5538,7 +5531,7 @@ function pickBouncePlacementSlot(engine, pi, heroIdx, cardName) {
       for (const t of (script.getBouncePlacementTargets(engine.gs, pi, engine) || [])) {
         if (!t || t.heroIdx !== heroIdx) continue;
         const z = t.slotIdx;
-        if (z >= 0 && z < 3 && !cands.includes(z)) cands.push(z);
+        if (z >= 0 && z < kreaturZonenZahl(ps.supportZones?.[heroIdx]) && !cands.includes(z)) cands.push(z);
       }
     } catch { /* Ziel-Liste ist optional — Fallback unten */ }
   }
@@ -13012,7 +13005,8 @@ function evaluateStateRoh(engine, cpuIdx) {
   }
   const slotBasis = (owner, hi, z) => (brettNeu && brettWerte.get(`${owner}|${hi}|${z}`)) || SLOT_BASE;
   for (let hi = 0; hi < 3; hi++) {
-    for (let z = 0; z < 3; z++) {
+    const _zonen = Math.max(kreaturZonenZahl(ps.supportZones?.[hi]), kreaturZonenZahl(opp.supportZones?.[hi]));   // Inselzonen zählen mit
+    for (let z = 0; z < _zonen; z++) {
       const ownSlot = slotCountsForOwner(ps.supportZones?.[hi]?.[z]) ? (ps.supportZones[hi][z] || []) : [];
       const oppSlot = slotCountsForOwner(opp.supportZones?.[hi]?.[z]) ? (opp.supportZones[hi][z] || []) : [];
       if (ownSlot.length > 0) {
@@ -13422,7 +13416,7 @@ function evaluateStateRoh(engine, cpuIdx) {
       if (h?.name && h.hp > 0) n++;
     }
     for (let hi = 0; hi < (player.heroes || []).length; hi++) {
-      for (let z = 0; z < 3; z++) {
+      for (const z of kreaturPlaetze(player.supportZones?.[hi])) {
         const slot = player.supportZones?.[hi]?.[z] || [];
         if (slot.length > 0) n++;
       }
