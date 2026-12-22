@@ -21700,6 +21700,10 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
 .pp-cer-zeile-text { min-width: 0; flex: 1 1 auto; }
 .pp-cer-zeile-titel { display: block; font-size: 10.24px; line-height: 14px; color: #fad54a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pp-cer-zeile-beschr { display: block; font-size: 10.24px; line-height: 14px; color: #9aa3b6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Bauchbinde beim Ueberfahren (Belohnungszeile, app-fx-54.jsx): Ellipse aus, der Text laeuft (JS, ganze Pixel im 30-Hz-Takt) und wird in `.pp-cer-lauf` verschoben */
+.pp-cer-lauf { display: inline-block; white-space: nowrap; will-change: transform; }
+.pp-cer-zeile.is-laufen .pp-cer-zeile-titel, .pp-cer-zeile.is-laufen .pp-cer-zeile-beschr { text-overflow: clip; }
+.pp-cer-zeile:hover { cursor: default; }
 .pp-cer-zeile-betrag { display: flex; align-items: center; gap: 4px; flex: none; font-size: 20.48px; line-height: 28px; color: #fad54a; }
 .pp-cer-zeile-betrag img, .pp-cer-summe img { width: 24px; height: 24px; image-rendering: pixelated; }
 .pp-cer-band { display: inline-block; margin-left: 6px; padding: 0 4px; font-size: 10.24px; line-height: 12px; color: #12101f; background: #66d9ff; vertical-align: top; }
