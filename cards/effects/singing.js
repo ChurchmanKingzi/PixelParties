@@ -19,21 +19,19 @@
 //  apply: Singing cannot make a Creature act
 //  that couldn't act on its own.
 //
-//  Direct parallel to Charme Lv1 (which borrows
-//  an opponent's ABILITY) — same fake-context
-//  trick: a shim instance owned by the borrower
-//  is handed to the borrowed creature's
-//  `onCreatureEffect`, so every "your hand /
-//  your discard / your hero / your support"
-//  reference inside the effect resolves to the
-//  borrower's side. The original creature stays
-//  physically on its owner's side and is NOT
-//  HOPT-claimed (matches Charme's "use" without
-//  spending the opponent's slot — the opponent
-//  could in theory still activate it on their
-//  turn, but in practice the effect was just
-//  resolved this round and there's no value
-//  left to extract).
+//  Der geliehene Effekt läuft wie bei Lovely Teddy / Spirit of the
+//  Forbidden Grimoire auf der ECHTEN Kreatur: nur für seine Dauer gilt
+//  sie als vom Singing-Spieler kontrolliert (`engine._leiheKontrolle`,
+//  „as if you controlled it"), ausgeführt über
+//  `engine.reactivateCreatureEffect(…, { borrowed: true, abbrechbar: true })`.
+//  Früher lief er auf einer Schatten-Instanz (`zone: 'borrow'`): alles,
+//  was die Kreatur selbst betrifft, verpuffte („Sacrifice this
+//  Creature" als Kosten), und Effekte, die sich selbst auf dem Brett
+//  suchen, waren gar nicht wählbar.
+//
+//  Effekte, die eine AKTION kosten (`creatureActionCost`), sind nur
+//  wählbar, wenn der singende Held sie bezahlen kann (in der Main Phase:
+//  eine Zusatzaktion für Aktivierungen) — sie wird dann verbraucht.
 //
 //  Filter chain (must all hold for a Creature
 //  to be borrowable):
@@ -67,53 +65,50 @@ const { hasCardType }    = require('./_hooks');
 
 const CARD_NAME = 'Singing';
 
-let _borrowSeq = 0;
-function _makeBorrowInst(realInst, borrowerIdx) {
-  // The shim instance flips OWNERSHIP fields to the borrower (so
-  // `ctx.cardOwner`, `ctx.cardController` resolve to us — making
-  // every "your hand / your discard / your hero" reference inside
-  // the borrowed effect route to OUR side, matching the card text
-  // "use its active effect as if you controlled it") but anchors
-  // EVERY position field to the REAL creature's location on the
-  // opponent's side. That makes `play_zone_animation` events fired
-  // off `ctx.cardHeroOwner` / `ctx.cardHeroIdx` / `ctx.card.zoneSlot`
-  // emanate from the BORROWED CREATURE itself — not from the
-  // Singing user's hero.
-  //
-  // `zone: 'borrow'` (a synthetic value) deliberately steers the
-  // engine's `_createContext` charm-block away from misidentifying
-  // a charmed-borrower-side hero as the resolved host. The block
-  // only fires for `'support' | 'ability' | 'hero'` zones, so a
-  // synthetic zone leaves `effectiveHeroOwner = inst.heroOwner = oi`
-  // (the creature's actual owner) for animation purposes.
-  //
-  // `counters` is shallow-copied from the real creature so reads
-  // like Cute Hydra's `headCounter`, Phoenix's revive flags, etc.
-  // see the real values. Mutations on the shim never reach the
-  // original creature — borrowed effects don't permanently alter
-  // the opponent's instance.
-  return {
-    id: `singing-borrow-${Date.now()}-${++_borrowSeq}`,
-    name: realInst.name,
-    owner: borrowerIdx,
-    controller: borrowerIdx,
-    heroOwner: realInst.owner,
-    zone: 'borrow',
-    heroIdx: realInst.heroIdx,
-    zoneSlot: realInst.zoneSlot,
-    counters: { ...(realInst.counters || {}) },
-    faceDown: false,
-    turnPlayed: -1,
-    getHook: () => null,
-    isActiveIn: () => true,
+/**
+ * Die Kreatur gilt bis zum Aufruf der Rückgabe als von `pi` kontrolliert; ihre Brettseite bleibt. `_leiheKontrolle` deckt den Normalfall ab;
+ * steht eine Kreatur dauerhaft auf der Seite ihres Kontrolleurs statt ihres Besitzers (Plant Golem & Co.), wird die Brettseite hier in `owner` festgehalten.
+ */
+function _leihen(engine, inst, pi) {
+  if (engine.kontrolleurVon(inst) === pi) return () => {};
+  const undo = engine._leiheKontrolle(inst, pi);
+  if (undo) return undo;
+  const alt = { owner: inst.owner, controller: inst.controller, stolenBy: inst.stolenBy, stolenFromOwner: inst.stolenFromOwner };
+  inst.owner = engine.physicalSide(inst);
+  inst.stolenBy = pi;
+  inst.stolenFromOwner = alt.controller ?? alt.owner;
+  inst.controller = pi;
+  return () => {
+    for (const k of ['stolenBy', 'stolenFromOwner']) { if (alt[k] === undefined) delete inst[k]; else inst[k] = alt[k]; }
+    inst.owner = alt.owner;
+    inst.controller = alt.controller;
   };
+}
+
+/** Zusatzaktion, mit der der singende Held einen Effekt mit Aktionskosten bezahlt (Singing wirkt nur in der Main Phase) — `null`, wenn es keine gibt. */
+function _aktionsGeber(engine, pi, held) {
+  if (engine.areActionsBlocked(pi)) return null;
+  return engine.findAdditionalActionForCategory(pi, 'ability_activation', held.heroIdx, held.heroOwner) || null;
+}
+
+/** Die eigenen Bedingungen der Kreatur, gelesen aus der Sicht des Singing-Spielers („as if you controlled it"). */
+function _einsetzbar(engine, pi, inst, script, held) {
+  if (engine.isCreatureEffectSuppressed(inst)) return false;       // negated / nulled / frozen / stunned …
+  if (engine.isCreatureActiveEffectLocked(inst)) return false;     // W14b (Q152): Unwanted Audience sperrt den aktiven Effekt
+  if (inst.counters?._effectLockedTurn === engine.gs.turn) return false;   // „in any way" gesperrt (Spirit of the Forbidden Grimoire)
+  if (script.creatureActionCost && !_aktionsGeber(engine, pi, held)) return false;
+  if (typeof script.canActivateCreatureEffect !== 'function') return true;
+  const zurueck = _leihen(engine, inst, pi);
+  try {
+    return !!script.canActivateCreatureEffect(engine._createContext(inst, { event: 'singingProbe', _borrowedUse: true }));
+  } catch { return false; } finally { zurueck(); }
 }
 
 /**
  * All opponent creatures that pass the borrow filter for the given
  * activation level. Returns objects shaped for the option picker.
  */
-function _getBorrowableCreatures(engine, gs, pi, level) {
+function _getBorrowableCreatures(engine, gs, pi, level, held) {
   const oi = engine.opponentOf(pi);
   const ops = gs.players[oi];
   if (!ops) return [];
@@ -139,11 +134,6 @@ function _getBorrowableCreatures(engine, gs, pi, level) {
       const script = loadCardEffect(effectName);
       if (!script?.creatureEffect || typeof script.onCreatureEffect !== 'function') continue;
 
-      // Effects-suppressed gate (same predicate the engine uses).
-      const c = inst.counters || {};
-      if (c.negated || c.nulled || c.frozen || c.stunned) continue;
-      if (engine.isCreatureActiveEffectLocked(inst)) continue;   // W14b (Q152): Unwanted Audience sperrt den aktiven Effekt
-
       // Summoning sickness — same rule the standard HOPT path enforces.
       if (inst.turnPlayed === (gs.turn || 0)) continue;
 
@@ -151,25 +141,7 @@ function _getBorrowableCreatures(engine, gs, pi, level) {
       const hoptKey = `creature-effect:${inst.id}`;
       if (gs.hoptUsed?.[hoptKey] === gs.turn) continue;
 
-      // Borrower-side activation precondition. The probe runs against
-      // a borrow-shim of the real instance — `owner`/`controller` flipped
-      // to the BORROWER, position fields anchored to the real creature.
-      // This makes hand-content gates (Country Harpyformer's "needs
-      // Adventurousness in hand", any future "needs X in hand" creature)
-      // read the SINGING USER's hand, not the original owner's, matching
-      // the wording "use its active effect as if you controlled it" —
-      // including the resource pool the effect demands. The actual
-      // execution further down also runs against the same shim, so the
-      // probe and the run agree on what's playable.
-      let canActivate = true;
-      if (script.canActivateCreatureEffect) {
-        try {
-          const probeShim  = _makeBorrowInst(inst, pi);
-          const probeCtx   = engine._createContext(probeShim, { event: 'singingBorrowProbe' });
-          canActivate = !!script.canActivateCreatureEffect(probeCtx);
-        } catch { canActivate = false; }
-      }
-      if (!canActivate) continue;
+      if (!_einsetzbar(engine, pi, inst, script, held)) continue;
 
       results.push({ inst, script, hostName: host.name, level: cd.level, isOwn: false }); // stufe-ok: Kreatur, kein Spell (geliehene Kreatur)
     }
@@ -185,7 +157,7 @@ function _getBorrowableCreatures(engine, gs, pi, level) {
 // check is intentionally omitted: "additional" means the Creature can
 // have already used its own activation this turn and Singing still
 // triggers an extra resolution. Singing itself is still HOPT.
-function _getOwnSingableCreatures(engine, gs, pi, level) {
+function _getOwnSingableCreatures(engine, gs, pi, level, held) {
   const ps = gs.players[pi];
   if (!ps) return [];
   const cardDB = engine._getCardDB();
@@ -210,19 +182,8 @@ function _getOwnSingableCreatures(engine, gs, pi, level) {
       const script = loadCardEffect(effectName);
       if (!script?.creatureEffect || typeof script.onCreatureEffect !== 'function') continue;
 
-      const c = inst.counters || {};
-      if (c.negated || c.nulled || c.frozen || c.stunned) continue;
-      if (engine.isCreatureActiveEffectLocked(inst)) continue;   // W14b (Q152)
       if (inst.turnPlayed === (gs.turn || 0)) continue;
-
-      let canActivate = true;
-      if (script.canActivateCreatureEffect) {
-        try {
-          const probeCtx = engine._createContext(inst, { event: 'meguSingingProbe' });
-          canActivate = !!script.canActivateCreatureEffect(probeCtx);
-        } catch { canActivate = false; }
-      }
-      if (!canActivate) continue;
+      if (!_einsetzbar(engine, pi, inst, script, held)) continue;
 
       results.push({ inst, script, hostName: host.name, level: cd.level, isOwn: true }); // stufe-ok: Kreatur, kein Spell (geliehene Kreatur)
     }
@@ -235,9 +196,10 @@ function _isMeguHosted(gs, pi, heroIdx) {
 }
 
 function _getAllSingableCreatures(engine, gs, pi, heroIdx, level, feld = pi) {
-  const opponents = _getBorrowableCreatures(engine, gs, pi, level);
+  const held = { heroIdx, heroOwner: feld };
+  const opponents = _getBorrowableCreatures(engine, gs, pi, level, held);
   if (!_isMeguHosted(gs, feld, heroIdx)) return opponents;
-  return opponents.concat(_getOwnSingableCreatures(engine, gs, pi, level));
+  return opponents.concat(_getOwnSingableCreatures(engine, gs, pi, level, held));
 }
 
 module.exports = {
@@ -296,9 +258,9 @@ module.exports = {
     // them as part of its standard free-activate rollback (HOPT
     // released, no animation on Singing, no opponent reveal).
     const targets = candidates.map(c => ({
-      id: `equip-${c.inst.owner}-${c.inst.heroIdx}-${c.inst.zoneSlot}`,
+      id: `equip-${engine.physicalSide(c.inst)}-${c.inst.heroIdx}-${c.inst.zoneSlot}`,
       type: 'equip',
-      owner: c.inst.owner,
+      owner: engine.physicalSide(c.inst),
       heroIdx: c.inst.heroIdx,
       slotIdx: c.inst.zoneSlot,
       cardName: c.inst.name,
@@ -332,7 +294,7 @@ module.exports = {
     if (!selectedIds || selectedIds.length === 0) return false;
     const targetId = selectedIds[0];
     const picked = candidates.find(c =>
-      `equip-${c.inst.owner}-${c.inst.heroIdx}-${c.inst.zoneSlot}` === targetId
+      `equip-${engine.physicalSide(c.inst)}-${c.inst.heroIdx}-${c.inst.zoneSlot}` === targetId
     );
     if (!picked) return false;
 
@@ -343,9 +305,15 @@ module.exports = {
     // the prompt window (rare but cheap to verify).
     const stillThere = engine.cardInstances.find(c => c.id === realInst.id);
     if (!stillThere || stillThere.zone !== 'support' || stillThere.faceDown) return false;
-    const c = stillThere.counters || {};
-    if (c.negated || c.nulled || c.frozen || c.stunned) return false;
-    if (engine.isCreatureActiveEffectLocked(stillThere)) return false;   // W14b (Q152)
+    const held = { heroIdx: ctx.cardHeroIdx, heroOwner: feld };
+    if (!_einsetzbar(engine, pi, stillThere, script, held)) return false;
+
+    // Aktionskosten der Kreatur zahlt der singende Held (Lovely Teddy / Spy in the Enemy's Camp: ein eigener Held) — VOR dem Effekt, bei Abbruch zurück.
+    let aktionInst = null;
+    if (script.creatureActionCost) {
+      aktionInst = engine.consumeAdditionalAction(pi, _aktionsGeber(engine, pi, held));
+      if (!aktionInst) return false;
+    }
 
     engine.log(picked.isOwn ? 'singing_megu_own' : 'singing_borrow', {
       player: gs.players[pi].username, hero: hero.name,
@@ -381,7 +349,7 @@ module.exports = {
       },
     };
     engine._broadcastEvent('summon_effect', {
-      owner: realInst.owner,
+      owner: engine.physicalSide(realInst),
       heroIdx: realInst.heroIdx,
       zoneSlot: realInst.zoneSlot,
       cardName: realInst.name,
@@ -389,58 +357,21 @@ module.exports = {
     await engine._delay(200);
 
     // ── Run the effect ─────────────────────────────────────────────
-    // Megu's own-creature path runs against the REAL instance — the
-    // creature already belongs to us, so context fields (cardOwner,
-    // cardController, cardHeroIdx) resolve correctly on first principles
-    // and the effect's own counter mutations land on the live card
-    // (Cute Hydra heads, etc.). The standard `creature-effect:${id}`
-    // HOPT key is left untouched: "additional time" means Singing's
-    // resolution does not consume the Creature's own once-per-turn
-    // activation — Singing itself is still HOPT for the Singing slot.
-    //
-    // Opponent path uses the borrow-shim: ownership flipped to the
-    // borrower so cardOwner-driven reads route to OUR side, while
-    // animation fields stay anchored to the opponent's board. The
-    // real creature is untouched — no HOPT-claim on its instance, no
-    // zone shuffle.
+    // Eigene (Megu) wie gegnerische Kreaturen laufen über denselben Weg wie jede geliehene/geschenkte Nutzung (`reactivateCreatureEffect`):
+    // echte Instanz, Kontrolle für die Dauer des Effekts beim Singing-Spieler, Kreatur als Quelle, `afterCreatureEffect`, Bleed.
+    //   • `borrowed`: das eigene Einmal-Limit der Kreatur wird weder verlangt noch verbraucht („an additional time"; Singing hat sein eigenes).
+    //   • `abbrechbar`: der Spieler darf die Zielwahl des Effekts noch abbrechen — dann nimmt der Server auch Singing zurück.
     let result;
-    if (picked.isOwn) {
-      const realCtx = engine._createContext(realInst, {});
-      try {
-        result = await script.onCreatureEffect(realCtx);
-      } catch (err) {
-        console.error(`[Singing/Megu] own onCreatureEffect threw for ${realInst.name}:`, err.message);
-        result = false;
-      }
-    } else {
-      const fakeInst = _makeBorrowInst(realInst, pi);
-      const fakeCtx  = engine._createContext(fakeInst, {});
-      try {
-        result = await script.onCreatureEffect(fakeCtx);
-      } catch (err) {
-        console.error(`[Singing] borrowed onCreatureEffect threw for ${realInst.name}:`, err.message);
-        result = false;
-      }
-      // M02-24: Verschiebt der Effekt die Kreatur selbst in die Surprise Zone
-      // („move this Creature … into the Hero's Surprise Zone", Pure Advantage Camel & Co.),
-      // landet die Zonenänderung auf der Schatten-Instanz; die Zonen-Arrays der Brettseite
-      // sind aber schon umgeschrieben. Die echte Instanz folgt, sonst bleibt eine
-      // Geister-Instanz „im Support" zurück (zählt z. B. bei Massacre mit).
-      const echt = engine.cardInstances.find(c => c.id === realInst.id);
-      if (echt && echt.zone === 'support') {
-        if (fakeInst.zone === 'surprise') {
-          echt.zone = 'surprise';
-          echt.heroIdx = fakeInst.heroIdx;
-          echt.zoneSlot = fakeInst.zoneSlot;
-          echt.faceDown = true;
-          echt.knownToOpponent = true;
-          engine._resetCreatureForSurpriseZone(echt);
-        } else if (fakeInst.faceDown) {   // Bakhm-Platz: verdeckt an Ort und Stelle
-          echt.faceDown = true;
-          echt.knownToOpponent = true;
-          engine._resetCreatureForSurpriseZone(echt);
-        }
-      }
+    const zurueck = _leihen(engine, realInst, pi);
+    try {
+      result = await engine.reactivateCreatureEffect(realInst, pi, { borrowed: true, abbrechbar: true });
+      if (engine.nimmOpferFizzle()) result = true;   // Kosten bezahlt, Wirkung verpufft: verbraucht (wie die normale Aktivierung)
+    } catch (err) {
+      console.error(`[Singing] borrowed onCreatureEffect threw for ${realInst.name}:`, err.message);
+      result = false;
+    } finally {
+      zurueck();
+      if (result === false && aktionInst) engine.restoreAdditionalAction(aktionInst);
     }
 
     engine.sync();

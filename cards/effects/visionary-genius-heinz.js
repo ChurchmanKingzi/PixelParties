@@ -114,6 +114,7 @@ module.exports = {
     // Karte) kommen aus `actionDiscardHandCard` selbst — der frühere
     // eigene Broadcast + 120-ms-Stagger ist entfallen.
     let discarded = 0;
+    await engine.abwurfStapel(pi, picked.length, { source: CARD_NAME }, async () => {   // EIN Vorgang (Cute Bunny)
     for (const { cardName, handIndex } of picked) {
       // Re-resolve the index — a chained hook between picks could
       // have shifted the hand. Fall back to first-by-name.
@@ -129,6 +130,7 @@ module.exports = {
       if (!ok) continue;
       discarded++;
     }
+    });
     if (discarded === 0) return false;
 
     // Breathing room before the draws so the client commits the

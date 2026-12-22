@@ -61,6 +61,7 @@ function zurueckholbare(engine, pi) {
     if (inst.zone !== 'support') continue;
     if ((inst.controller ?? inst.owner) !== oppIdx) continue;
     if ((inst.originalOwner ?? inst.owner) !== pi) continue;
+    if (inst.faceDown || !hasCardType(engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name], 'Creature')) continue;   // nur Creatures — keine Ausrüstung, keine Flüche
     // Kardinalbestien & Co. lassen sich von nichts anfassen — sie
     // wuerden in `actionTransferCreature` ohnehin abprallen, sollen
     // die Option aber auch nicht kuenstlich am Leben halten.

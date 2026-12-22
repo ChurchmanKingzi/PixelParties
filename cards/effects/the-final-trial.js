@@ -19,14 +19,10 @@
 //  `hasPlayedTrial` aus `_trials-shared.js`, damit die Schluesselliste
 //  nur an einer Stelle steht.
 //
-//  ── „first Action you perform this turn" ── Das Spiel kennt EINE
-//  Hauptaktion je Runde; wer sie verbraucht hat, steht in
-//  `ps.heroesActedThisTurn` (bei Rundenbeginn geleert, von jeder
-//  echten Aktion befuellt). Leer heisst also: noch keine Aktion
-//  verbraucht. Freie und zusaetzliche Aktionen schreiben dort
-//  ABSICHTLICH nicht hinein — sie sind in der Sprache dieses Spiels
-//  keine „Action", und der Kartentext meint dieselbe Sprache.
-//  Dieselbe Abfrage nutzt die Engine in `hasSpendableActionFor`.
+//  ── „first Action you perform this turn" ── Spielgestalter-Entscheidung
+//  16.11.2026: Zusatzaktionen zaehlen mit. `ps.heroesActedThisTurn` kennt
+//  nur die Hauptaktion; `ps._actionsPlayedThisTurn` zaehlt JEDE Aktion des
+//  Zuges (wie Mission of the Light Brigade).
 //
 //  ── Warum `spellPlayCondition` und nicht nur eine Pruefung in
 //  `onPlay` ── Beides. Die Bedingung haelt die Karte gar nicht erst
@@ -62,9 +58,11 @@ function allTrialsPlayed(ps) {
   return TRIAL_NAMES.every(n => hasPlayedTrial(ps, n));
 }
 
-/** Noch keine Aktion diese Runde verbraucht? */
-function isFirstActionOfTurn(ps) {
-  return (ps?.heroesActedThisTurn || []).length === 0;
+/** Noch keine Aktion diesen Zug — auch keine Zusatzaktion? */
+function isFirstActionOfTurn(ps, turn) {
+  // Necromancy beschwoert „as an additional Action", meldet das aber nicht ueber `onAnyActionResolved` — daher ihr eigener Zugstempel.
+  if (ps?._necromancyLockedToHero && ps._necromancyLockedToHero.turn === turn) return false;
+  return (ps?.heroesActedThisTurn || []).length === 0 && (ps?._actionsPlayedThisTurn || 0) === 0;
 }
 
 module.exports = {
@@ -83,7 +81,7 @@ module.exports = {
   spellPlayCondition(gs, pi) {
     const ps = gs?.players?.[pi];
     if (!ps) return false;
-    if (!isFirstActionOfTurn(ps)) return false;
+    if (!isFirstActionOfTurn(ps, gs.turn)) return false;
     return allTrialsPlayed(ps);
   },
 
@@ -98,7 +96,7 @@ module.exports = {
       // Zweite Pruefung bei der Aufloesung — „has no effect unless".
       // Kein `_spellCancelled`: die Karte fizzelt und wird abgelegt,
       // sie wird nicht zurueckgenommen.
-      if (!isFirstActionOfTurn(ps)) {
+      if (!isFirstActionOfTurn(ps, gs.turn)) {
         engine.log('final_trial_fizzle', { player: ps.username, reason: 'not_first_action' });
         return;
       }

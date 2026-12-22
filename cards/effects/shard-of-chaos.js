@@ -189,6 +189,7 @@ module.exports = {
 
     // Sort indices descending to splice safely
     const sortedIndices = selectedCards.map(s => s.handIndex).filter(i => i >= 0).sort((a, b) => b - a);
+    await engine.abwurfStapel(pi, sortedIndices.length, { source: 'Shard of Chaos', deleteMode: true }, async () => {   // EIN Vorgang (Cute Bunny)
     for (const idx of sortedIndices) {
       const cn = ps.hand[idx];
       if (!cn) continue;
@@ -199,7 +200,9 @@ module.exports = {
       deletedNames.push(cn);
       engine.takeFromPileSync(ps, 'hand', idx);
       engine.legeInStapel(engine.handKartenBesitzerPs(ps, cn), 'deleted', cn);   // W3/W5a: Stapel des permanenten Besitzers
+      engine._abwurfMitzaehlen(pi);
     }
+    });
 
     engine.log('shard_delete', { player: ps.username, deleted: deletedNames });
     engine.sync();
