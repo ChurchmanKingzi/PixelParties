@@ -9677,10 +9677,9 @@ verschachtelte Auflösungen sich nicht gegenseitig freigeben.
 `promptEffectTarget` und `promptGeneric` lesen ihn und überschreiben
 `cancellable`. Hoch- und runterzählen gehört in ein `try/finally`.
 
-**`forcesSingleTargetAny` wird von Friedhelm nicht mehr gesetzt.** Die
-Engine-Leser (`promptMultiTarget`, `actionAoeHit`) kennen die Flagge
-weiterhin; die Karte nimmt sie nicht mehr in Anspruch, und gespielte
-AoE-Karten treffen normal alle Ziele.
+**Friedhelm hat KEINE Ein-Ziel-Grenze** (Kartentext geändert): aus dem
+Deck gespielte AoE-Karten treffen normal alle Ziele. Die frühere Flagge
+`forcesSingleTargetAny` gibt es nicht mehr.
 
 **„Can never perform more than 1 Action per turn" — Zusatzaktionen
 zählen mit.** Vorhandener Engine-Vertrag: `hero._maxActionsPerTurn = 1`
@@ -10621,8 +10620,7 @@ am Spell-Skript. Bartas fragt es ab und verzichtet dann auf sein
 Zweitziel. **Jede Karte mit diesem Satz im Text braucht das Flag** — die
 Klausel beschreibt keinen Zustand, sondern wehrt fremde Effekte ab.
 Nicht zu verwechseln mit der Gegenrichtung (Helden-Flaggen, die eine
-Auswahl auf 1 KAPPEN): `singleTargetAttack`, `forcesSingleTarget`,
-`forcesSingleTargetAny`.
+Auswahl auf 1 KAPPEN): `singleTargetAttack`, `forcesSingleTarget`.
 
 **Zugende** über die Terror-Mechanik (`_terrorForceEndTurn` +
 `_terrorForceEndSource`). Animationen aus der vorhandenen
@@ -26642,7 +26640,7 @@ Drei Aufträge von Al. Tests `docs/niche-tests/repro/W71/a-03-future-tech-lamp-h
 ### 2) Cute Hydra: X+1 Head Counter
 * `cute-hydra.js` `hooks.onPlay`: `gained = discarded + HEAD_BONUS` (`HEAD_BONUS = 1`; Kartentext „place that many Head Counters +1 on it"). Alle Beschwörungswege (Hand, Rettung „would be deleted" als Zusatzaktion, Beschwörung aus Ablage/Deck) laufen durch denselben `onPlay`; keine Sonderfälle. Wurde nichts abgeworfen (unmöglich über `canSummon`), gibt es keine Counter.
 * Die Schadenswahl (`onCreatureEffect`) liest `counters.headCounter` - „bis zu so viele verschiedene Ziele wie Head Counter" nutzt also X+1; das Badge (`×N`) und der Tooltip lesen dieselbe Zahl. Log `cute_hydra_head_counters` trägt `gained`, `discarded`, `total`. Pflicht-/Klick-Abwurf-Texte nennen das „plus 1".
-* **Ein-Ziel-Flaggen des Helden (Befund 31.10.):** `promptMultiTarget` wendet Toras' `singleTargetAttack`, Idas `forcesSingleTarget` und Friedhelms `forcesSingleTargetAny` nur auf Attacks/Zauber an. Der EFFEKT einer Kreatur in der Spalte (Hydra: bis zu N Ziele) bleibt unberührt (`isCreatureSource`, `cardInstance.heroIdx` einer Kreatur ist nur ihre Spalte); von einer Kreatur GEWIRKTE Zauber (Demon's Gate, `_creatureCasterForSource`) behalten die Flagge ihres Gastgeber-Helden. Vorher traf die Hydra in Toras' Spalte nur 1 Ziel.
+* **Ein-Ziel-Flaggen des Helden (Befund 31.10.):** `promptMultiTarget` wendet Toras' `singleTargetAttack` und Idas `forcesSingleTarget` nur auf Attacks/Zauber an. Der EFFEKT einer Kreatur in der Spalte (Hydra: bis zu N Ziele) bleibt unberührt (`isCreatureSource`, `cardInstance.heroIdx` einer Kreatur ist nur ihre Spalte); von einer Kreatur GEWIRKTE Zauber (Demon's Gate, `_creatureCasterForSource`) behalten die Flagge ihres Gastgeber-Helden. Vorher traf die Hydra in Toras' Spalte nur 1 Ziel.
 * **CPU:** `cpuResponse` (Typ `forceDiscardCancellable`) rechnet `currentHeads = Abwürfe + HEAD_BONUS` und hört auf, sobald das die brauchbaren Ziele deckt (zwei Pflichtabwürfe sind immer drin); der Prompt trägt `controllerIdx`, damit die CPU auf Sitz 1 die Ziele der GEGENSEITE zählt (vorher `_cpuPlayerIdx`). Die Rettungs-Bestätigung wird jetzt auch bei `{cancelled}`/`{confirmed:false}` als Ablehnung gelesen.
 * Kein Karteneintrag in `cards.json` geändert (der Text sagte schon „+1"): Skriptfehler, deshalb `Bugfix-Note`.
 

@@ -107,7 +107,7 @@ const SZENEN = {
     };
     return { sperre: await lauf(false), atta: await lauf(true) };
   },
-  // Blind Destruction von Ida trifft genau einen gewählten Helden.
+  // Blind Destruction von Ida trifft genau einen gewählten Helden; Friedhelm (aus dem Deck) trifft alle.
   blindIda: async () => {
     const lauf = async (ida) => {
       const t = szene({ handA: ['Blind Destruction'], phase: 3, abilA: { 0: n('Destruction Magic', 3) } });
@@ -116,7 +116,11 @@ const SZENEN = {
       waehle(t, /hero-1-1/); await spiele(t, 'Blind Destruction');
       return [zone(t, 1, 0)[0], zone(t, 1, 1)[0]];
     };
-    return { ida: await lauf(true), sonst: await lauf(false) };
+    const f = szene({ deckA: ['Blind Destruction', 'Bird'], phase: 3, abilA: { 0: n('Destruction Magic', 3) } });
+    held(f, 'Friedhelm, the Misled Avenger', 0); stelle(f, 'The Sun Sword', 1, 0, 0); stelle(f, 'The Sun Sword', 1, 1, 0);
+    antworten(f, [/Friedhelm/, karteAus('Blind Destruction')]);
+    await H.doActivateHeroEffect(f.room, 0, { heroIdx: 0 });
+    return { ida: await lauf(true), sonst: await lauf(false), friedhelm: [zone(f, 1, 0)[0], zone(f, 1, 1)[0], f.ps.mainDeck.includes('Blind Destruction')] };
   },
   // Cataclysm: „While there is an Area in play, this Spell's level becomes 0" — egal, wo die Karte liegt, und nie doppelt.
   cataclysm: async () => {

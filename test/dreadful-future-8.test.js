@@ -27,7 +27,7 @@ test('Surprise Party legt in die Zonen des übernommenen Wirkers', () => assert.
 test('Deepsea Encounter: der Spieler wählt, welche Creature zurückkehrt', () => assert.deepEqual(E.encounter, { angebot: [['equip-0-0-0', 'equip-0-0-1']], zonen: ['Bird', 'Deepsea Pirate'], hand: ['Deepsea Witch'] }));
 test('Shooting Star: Deck-Suchsperre greift nicht; von Atta gewirkt wird die Karte gelöscht', () => assert.deepEqual(E.shootingStar, {
   sperre: { hand: ['Bird'], ablage: ['Shooting Star', 'Wheels'], geloescht: [] }, atta: { hand: ['Bird'], ablage: ['Wheels'], geloescht: ['Shooting Star'] } }));
-test('Blind Destruction von Ida trifft einen gewählten Helden', () => assert.deepEqual(E.blindIda, { ida: ['The Sun Sword', ''], sonst: ['', ''] }));
+test('Blind Destruction: von Ida ein gewählter Held, von Friedhelm alle', () => assert.deepEqual(E.blindIda, { ida: ['The Sun Sword', ''], sonst: ['', ''], friedhelm: ['', '', false] }));
 test('Cataclysm hat mit Area überall Stufe 0', () => assert.deepEqual(E.cataclysm, { ohne: 3, ablage: 0, deck: 0, hand: 0 }));
 test('Armageddon trifft Creatures, keine Pollution Tokens', () => assert.deepEqual(E.armageddon, { bird: 70, zonen: ['Bird', 'Pollution Token'] }));
 test('Meditation liest die Support Magic des Wirkers', () => assert.deepEqual(E.meditationWirker, { uebernommen: true, eigener: false }));

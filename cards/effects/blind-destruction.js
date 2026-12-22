@@ -114,9 +114,9 @@ module.exports = {
       const betroffen = betroffeneHelden(engine, ctx.cardHeroOwner ?? pi, casterHeroIdx);   // Als Befund 29.9.: „except the user“ = Brettseite des Wirkers
       if (betroffen.length === 0) { gs._spellCancelled = true; return; }
 
-      // Ida / Friedhelm („never hit more than 1 target"): EIN gewählter Held statt aller (wie Cataclysm, Armageddon). Die Wahl öffnet die Reaktionsfenster selbst.
+      // Ida („never hit more than 1 target"): EIN gewählter Held statt aller (wie Cataclysm, Armageddon). Die Wahl öffnet die Reaktionsfenster selbst.
       const wf = engine.heroFlagsLive(ctx.cardHeroOwner ?? pi, casterHeroIdx);
-      const einzel = !!(wf?.forcesSingleTarget || wf?.forcesSingleTargetAny);
+      const einzel = !!wf?.forcesSingleTarget;
       if (einzel) {
         const t = await ctx.promptDamageTarget({
           side: 'any', types: ['hero'], damageType: 'destruction_spell', baseDamage: DAMAGE_JE_ARTEFAKT,

@@ -97,7 +97,7 @@ function schlagQuelle(pi, feld, heroIdx) {
 /** Wie viele Ziele muss die Wahl liefern? N — hoechstens 1, wenn der Traeger nie mehr als 1 Ziel mit einer Attack treffen darf (Toras: `singleTargetAttack`). */
 function waehlGrenze(engine, feld, heroIdx, n) {
   const f = engine.heroFlagsLive?.(feld, heroIdx);
-  return (f?.singleTargetAttack || f?.forcesSingleTargetAny) ? Math.min(n, 1) : n;
+  return f?.singleTargetAttack ? Math.min(n, 1) : n;
 }
 
 /**

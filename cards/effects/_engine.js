@@ -6953,7 +6953,7 @@ class GameEngine {
           : (effectiveController ?? cardInstance.owner ?? -1);
         const casterHeroIdx = cardInstance.heroIdx ?? -1;
         // ★ Als Befund 31.10. (Cute Hydra: „die CPU greift trotz mehrerer Head Counters nur EIN Ziel an"): die Ein-Ziel-Flaggen des Helden
-        // (Toras „never more than 1 target with an Attack", Idas Destruction Spells, Friedhelms Aktivierung) gelten fuer seine ATTACKS und
+        // (Toras „never more than 1 target with an Attack", Idas Destruction Spells) gelten fuer seine ATTACKS und
         // ZAUBER. Der EFFEKT einer Kreatur in seiner Spalte (Hydra: „up to as many different targets as Head Counters") ist keins von beidem —
         // `cardInstance.heroIdx` einer Kreatur ist nur die Spalte, in der sie liegt. Ein Zauber, den eine Kreatur wirkt (Demon's Gate,
         // `_creatureCasterForSource`), behaelt die Flagge seines Gastgeber-Helden.
@@ -6964,15 +6964,10 @@ class GameEngine {
           : null;
         const forceSingleByIda = !!(casterHeroFlag?.forcesSingleTarget
           && config.damageType === 'destruction_spell');
-        // ★ v935 (Friedhelm): dieselbe Begrenzung, aber TYPUNABHAENGIG
-        // und nur fuer die EINE Aufloesung, die der Held angestossen hat
-        // („that Attack or Spell cannot affect more than 1 target").
-        // Idas Flagge bleibt auf Destruction Spells beschraenkt.
-        const forceSingleAny = !!casterHeroFlag?.forcesSingleTargetAny;
         const forceSingleByToras = !!casterHeroFlag?.singleTargetAttack;
         // ★ W76a (Al, Bartas & Co.): der Zweitzielwurf trifft EIN weiteres Ziel („you may choose a second target … to hit") — kein „up to N" (Fireball, Explosion, Magic Arrows,
         // Pyroblast, Dance …). Und das schon getroffene Ziel ist ausgeschlossen (`gs._spellExcludeTargets`, siehe unten) — bisher ignorierte dieser Wähler die Liste.
-        const maxCap = (forceSingleByToras || forceSingleByIda || forceSingleAny || gs._zweitzielWurf || _infightingMehr)
+        const maxCap = (forceSingleByToras || forceSingleByIda || gs._zweitzielWurf || _infightingMehr)
           ? 1
           : (config.max || targets.length);
         const max = Math.min(maxCap, targets.length);
@@ -26325,7 +26320,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * ★ W8: Hero-Stempel in `gs.heroFlags` lesen. Die PASSIVEN Stempel (Idas/Toras' „can never hit more than 1 target",
    * Naos Überheilung) setzt das Heldenskript beim Spielstart; sie ruhen aber bei Frost/Betäubung/Negation des Helden — der Leser
    * fragt den Zustand (Stempel statt Abfrage, W7a). Gibt bei ruhendem Helden eine Kopie OHNE die passiven Flaggen zurück;
-   * aktivierungsgebundene Flaggen (Friedhelms `forcesSingleTargetAny`, Monias Schutz) bleiben unberührt.
+   * aktivierungsgebundene Flaggen (Monias Schutz) bleiben unberührt.
    */
   heroFlagsLive(pi, heroIdx) {
     const f = this.gs.heroFlags?.[`${pi}-${heroIdx}`];
@@ -64729,11 +64724,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Auto-generate singleTargetPrompt for Destruction Spells when Ida's
     // forcesSingleTarget is active and no explicit prompt was provided.
     let singleTargetPrompt = config.singleTargetPrompt || null;
-    // v935: `forcesSingleTargetAny` (Friedhelm) gilt fuer JEDEN Typ —
-    // Idas `forcesSingleTarget` weiter nur fuer Destruction Spells.
-    if ((heroFlags?.forcesSingleTargetAny
-         || (heroFlags?.forcesSingleTarget && damageType === 'destruction_spell'))
-        && !singleTargetPrompt) {
+    if (heroFlags?.forcesSingleTarget && damageType === 'destruction_spell' && !singleTargetPrompt) {
       singleTargetPrompt = {
         title: sourceName,
         description: `Deal ${damage} damage to a single target.`,
@@ -64742,8 +64733,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         cancellable: false,
       };
     }
-    const isSingleTarget = !!((heroFlags?.forcesSingleTarget || heroFlags?.forcesSingleTargetAny)
-      && singleTargetPrompt);
+    const isSingleTarget = !!(heroFlags?.forcesSingleTarget && singleTargetPrompt);
 
     if (isSingleTarget) {
       const prompt = singleTargetPrompt;
