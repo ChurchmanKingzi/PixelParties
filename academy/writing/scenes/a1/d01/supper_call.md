@@ -40,9 +40,9 @@ Laut, warm, chaotisch-gemütlich; ein Ensemble-Abend, an dem „nothing remotely
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~2583 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (3, zusammen ~2578 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `supper_call` — 14-14-day1-commons.js:687 · ~74 Wörter
-- `welcome_supper` — 14-14-day1-commons.js:701 · ~2060 Wörter
+- `welcome_supper` — 14-14-day1-commons.js:701 · ~2055 Wörter
 - `supper_dishes` — 14-14-day1-commons.js:1154 · ~449 Wörter
 
 **Auslöser:**

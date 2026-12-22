@@ -158,7 +158,7 @@ scene("ferry_docks", {
       text: "The gangway is steeper than it looked. The planks ring, one after another, under your feet, and the rail is warm from the sun. Halfway down you stop, for no reason, and look back at the ship."
     },
     {
-      text: "The Second Chance is not very big. She has a funnel with a chip in it, a lifeboat painted twice in two different blues, and a line of washing hung from the stern. You have been on her for two and a half hours, and you are going to miss her."
+      text: "The Second Chance is not very big. She has a funnel with a chip in it, a lifeboat painted twice in two different blues, and a line of washing hung from the stern. You have been on her for one night and one morning, and you are going to miss her."
     },
     {
       say: "abel",
@@ -422,6 +422,11 @@ scene("dock_cases_lost", {
 
 scene("dock_to_quad", {
   steps: [
+    // Nach verlorener Fährtisch-Wette war Rowan schon mit den Koffern oben am Tower: Er kommt den Hügel herunter, nicht noch einmal vom Pier durchs Tor.
+    { when: (s)=>!!s.flags["ferry_table_lost"], text: "The way back down the hill is shorter than the way up. With nothing in your hands your arms keep trying to float. Below you, between the palms, the last of the crowd from the pier is trickling in under white arcades." },
+    { when: (s)=>!!s.flags["ferry_table_lost"], time: 8 },
+    { when: (s)=>!!s.flags["ferry_table_lost"], scene: "quad_address" },
+    { when: (s)=>!!s.flags["ferry_table_lost"], end: true },
     { goto: "main_gate", travel: 8 },
     { text: "The road climbs from the pier between tall palms. At its top the main gate stands open: two pillars of dark brick with lamps on top, a brass plaque set into the left-hand one, and an iron arch fanned out above the gates like a hand of cards, each card holding a colored gem." },
     { text: "Beyond it a sandy path runs between more palms to a white building with a red roof." },
@@ -439,7 +444,7 @@ scene("quad_address", {
     { when: (s)=>!(!!s.flags["ferry_table_lost"]), jump: "next_2" },
     { show: "vicar" },
     {
-      text: "You come up through the rear colonnade at a stagger, soaked in sweat, arms trembling, just as a tall woman on the steps is finishing her first sentence. Nobody turns round. You slide into the back of the crowd like a coat onto a hook."
+      text: "You come in through the rear colonnade at a stagger, soaked in sweat, arms trembling, just as a tall woman comes out onto the steps of the clock tower. Nobody turns round. You slide into the back of the crowd like a coat onto a hook."
     },
     { label: "next_2" },
     { label: "end_1" },
@@ -748,7 +753,7 @@ scene("commons_march", {
     },
     {
       say: "odalys",
-      text: "\"…He always sends the good lot.\" Very quietly, to the fish. \"Twenty-two years, and he's never once said a thing. Not one word.\""
+      text: "\"…He always sends the good lot.\" Very quietly, to the fish. \"Six years, and he's never once said a thing. Not one word.\""
     },
     LEARN("abel_3", "odalys_x_waits_for_abel"),
     FEEL("odalys", "abel", 1, "He sent her the good snapper again."),
@@ -835,9 +840,9 @@ scene("bungalow_seven_first", {
   steps: [
     { goto: "commons_room", travel: 3 },
     {
-      text: "Bungalow 7 is the last one on the row, a narrow box of weathered boards on stilts, with a single step and a teal door that squeaks. You push it open."
+      text: "Bungalow 7 is the last one on the row that anybody sleeps in, a narrow box of weathered boards on stilts, with a single step and a teal door that squeaks. You push it open."
     },
-    { text: "A long plank room that smells of paint and old salt. Two iron beds stand side by side along the left-hand wall, one under an deep-blue blanket and one under a brick-red one, each with a trunk at its foot." },
+    { text: "A long plank room that smells of paint and old salt. Two iron beds stand side by side along the left-hand wall, one under a deep-blue blanket and one under a brick-red one, each with a trunk at its foot." },
     { text: "The third bed, under a teal blanket, has the right-hand wall to itself, below a window with teal shutters and the sea in it. A desk and a stool sit under the window; a faded tournament poster with a golden cup hangs over the left-hand beds." },
     { text: "A wardrobe and a tall mirror on the back wall, a surfboard somebody left behind leaning against it, a few playing cards scattered on the boards. A ceiling fan that ticks on every fourth turn." },
     { text: "Nobody's things are in it yet. Not a sock." },

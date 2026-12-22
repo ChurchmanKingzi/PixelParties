@@ -22,7 +22,7 @@ Rowan wacht im Bungalow neben Nathan und Baylee auf; Nathan bittet ihn, auf der 
 - Mamas Glocke: einmal, aus Messing, „with twelve years of authority behind it“, also ist Odalys seit zwölf Jahren Hausmutter. Frühstück ist Hausregel und Pflicht („BREAKFAST! Nobody skips it!“). Ort ist die Küche in Bungalow 1 (`commons_kitchen`).
 - Essen: Kaffee, gebratene Kochbananen, schwarze Bohnen, Rührei aus einer Pfanne „the size of a car tire“, warmes Brot, Honig („Old bees. They don't do names.“).
 - Am Tisch sitzen alle Commons-First-Years außer Viktor und Dmitri. Freddie ist nicht da, sie gehört zum Tower. Viktor ist „out before the sun, again. Up a mountain“; für ihn steht ein Teller unter dem Geschirrtuch. Nathan: „He said there's a path past the waterfall!“
-- Dmitris Becher steht umgedreht. Er kommt um 07:20 im langen schwarzen Mantel („I've come to investigate the rumor.“ … „Confirmed. It's bright, and everyone's loud.“). Alle am Tisch bezeugen `dmitri_x_no_mornings`.
+- Dmitris Becher steht umgedreht. Er kommt um 07:20 in seiner gestreiften Decke („I've come to investigate the rumor.“ … „Confirmed. It's bright, and everyone's loud.“). Alle am Tisch bezeugen `dmitri_x_no_mornings`.
 - Figurenmomente:
   - Hedda fragt, ob die Eier vom Hof oder aus der Fabrik kommen, und isst dann alle.
   - Trixie will wissen, wie die Bienen heißen.

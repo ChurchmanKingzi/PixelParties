@@ -30,8 +30,8 @@ Slapstick mit Herz; das Geschenk zurück ist der leise Moment.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~451 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `mf_toaster_gift` — 43c-freetime-duos.js:77 · ~451 Wörter
+**Code-Szenen** (1, zusammen ~470 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `mf_toaster_gift` — 43c-freetime-duos.js:77 · ~470 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` (maisie) → `mf_toaster_gift`

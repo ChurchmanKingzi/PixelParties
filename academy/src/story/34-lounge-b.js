@@ -502,8 +502,8 @@ scene("ferry_noor", {
         { say: "rowan", text: "\"And which way is it?\"" },
         { say: "noor", alias: "Girl with a rulebook", text: "\"I shall tell you after the fourth reading.\" A very faint, very dry smile. \"I find that it repays attention.\"" }
       ] },
-      { text: "\"Conflicts. You could have carried that over to the table an hour ago.\"", when: (s)=>!s.flags["table_resolved"], steps: [
-        { say: "rowan", text: "\"Conflicts. You could have carried that over to the table an hour ago.\"" },
+      { text: "\"Debts. There's a boy over there playing for luggage. You could have carried that across an hour ago.\"", when: (s)=>!s.flags["table_resolved"], steps: [
+        { say: "rowan", text: "\"Debts. There's a boy over there playing for luggage. You could have carried that across an hour ago.\"" },
         { say: "noor", alias: "Girl with a rulebook", text: "\"Nobody at that table has asked for a ruling. A judge who rules unasked is only a person with opinions and a heavy book.\"" },
         LEARN("noor_x_rules_when_asked"),
         { say: "rowan", text: "\"And if somebody asked?\"" },
@@ -639,7 +639,7 @@ scene("chat_noor", {
             { say: "rowan", text: "\"Where are you from originally, if you don't mind me asking? Your English is so precise.\"" },
             { say: "noor", text: "\"From a city in the south, by way of a port in the north.\"" },
             { text: "She answers it like a form she has filled in many times." },
-            { say: "noor", text: "\"People usually ask that second, after the judging. You asked it first. I am not sure yet what that tells me.\"" },
+            { say: "noor", text: "\"People usually ask that second, after the judging. You have kept to the order. I am not sure yet what that tells me.\"" },
           ] },
           { text: "\"I've never met anybody who wanted that.\"", steps: [
             { say: "rowan", text: "\"I've never met anybody who wanted that.\"" },
@@ -1448,8 +1448,8 @@ scene("chat_junho", {
         { say: "junho", text: "\"Color is function. Red removes things. Blue draws. Green makes resources. Yellow is whatever actually wins.\"" },
         LEARN("junho_2"),
         { choice: [
-          { text: "\"Mine are all in one shoebox. I just sort of know where things are.\"", steps: [
-            { say: "rowan", text: "\"Mine are all in one shoebox. I just sort of know where things are.\"" },
+          { text: "\"Mine all live in one box. I just sort of know where things are.\"", steps: [
+            { say: "rowan", text: "\"Mine all live in one box. I just sort of know where things are.\"" },
             { say: "junho", text: "\"One box.\"" },
             { text: "Politely pained." },
             { say: "junho", text: "\"Unlabeled?\" He does not wait for the answer. \"That is — a choice. I will try not to think about it. I will think about it.\"" },
@@ -1799,7 +1799,7 @@ scene("chat_eloise", {
           { text: "\"A float's a long way from here.\"", when: ASHORE, steps: [
             { say: "rowan", text: "\"A float's a long way from here.\"" },
             { say: "eloise", text: "\"A float's only a painting that goes past you, instead of you going past it.\"" },
-            { say: "eloise", text: "\"This morning I was the one going past. The whole way across, on the boat.\" She sounds quietly delighted by it. \"I kept waving at things.\"" },
+            { say: "eloise", text: "\"On the boat I was the one going past. The whole way across.\" She sounds quietly delighted by it. \"I kept waving at things.\"" },
             AFF("eloise", 1, "Got her talking of home")
           ] },
           { text: "\"Do you miss it?\"", steps: [
@@ -1862,7 +1862,7 @@ scene("chat_eloise", {
           { text: "\"What color's 'Eloise'?\"", steps: [
             { say: "rowan", text: "\"What color's 'Eloise'?\"" },
             { say: "eloise", text: "\"Oh, I can't see my own. It's like trying to look at your own eye.\"" },
-            { say: "eloise", text: "\"It felt gray this morning, coming up the gangway. Gray-green. That might be why I noticed you.\"" },
+            { say: "eloise", text: "\"It felt gray, coming up the gangway at the harbor. Gray-green. That might be why I noticed you.\"" },
             AFF("eloise", 2, "Asked for her color")
           ] },
         ] },

@@ -147,7 +147,7 @@ SD.scene("marit", 2, "ev", [
 // ═══════════ Gideons Team: Eels (Livvie steht in der Küche) ═══════════
 SD.scene("gideon", 2, "ev", [
   { text: "Gideon sits apart on the dry side of the fire ring, gloves on, notebook shut on one knee, watching the flames the way other people watch an opponent's hand." },
-  T("gideon", (s) => "\"Mr. Vance.\" He does not turn his head. \"" + CAP(ORD(SD.rank("gideon", s))) + ". No failed attempt, no wasted token. I am told it is traditional to enjoy it.\""),
+  T("gideon", (s) => "\"Mr. Vance.\" He does not turn his head. \"" + CAP(ORD(SD.rank("gideon", s))) + ". No failed attempt, no wasted token. Miss Thana and Miss Al-Sayed voted to mark it down here. I was outvoted, two to one.\""),
   T("gideon", (s) => DUEL(s) === "W"
     ? "\"And you beat me, in front of the whole town.\" He squares the notebook on his knee. \"I have decided to be interested in that, rather than anything else.\""
     : DUEL(s) === "L"

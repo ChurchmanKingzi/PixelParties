@@ -116,7 +116,7 @@ Kennenlernen ist **nicht sicher** (`met_cas` prüfen; die Fähre ist optional). 
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
 - `cas_habit` [habit] narrating his own embarrassment as it occurs — *möglich*: `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht met_cas]; `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht chat_cas_1 && chat_cas_2 && (chat_cas_3 || ASHORE(s)) && !chat_cas_d…]
-- `cas_x_anime` [hobby] He studies sports anime for their commentators, whom he considers criminally underused. — *möglich*: Freetime bex [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+- `cas_x_anime` [hobby] He studies sports anime for their commentators, whom he considers criminally underused. — *möglich*: Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn nicht !!s.flags[seen] && !!s.fla…]
 - `cas_x_commentary_track` [history] He is on the Auxiliary track, studying commentary. — *möglich*: `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht met_cas]; `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht isle_cas_done › wenn !met_cas]; Freetime cas [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
 - `cas_x_dad_listened` [family] His father, the lock-keeper, listened to his boat calls from the far gate and remarked on them at tea. — *möglich*: `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht chat_cas_1 && chat_cas_2 && (chat_cas_3 || ASHORE(s)) && !chat_cas_d…]
 - `cas_x_dorm` [history] He lives in Rare Hall. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
@@ -298,7 +298,7 @@ After the first collapse the administration wants calm voices, and his is the ca
 Änderungen in Szenen:
 - Haltung cas→rafa +1 (Said he did not mind the commentary) — `meet_cas` (Tag 1, „Cas kommentiert das Heck“) [wenn nicht isle_cas_done › Option „"And he doesn't mind? Th…]
 - Haltung cas→teobalt +1 (Teobalt praised his commentary after beating him) — `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]
-- Haltung bex→cas +1 (Caught one of her references) — Freetime bex [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn…]
+- Haltung bex→cas +1 (Caught one of her references) — Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn nicht !!s.fl…]
 
 ### Flags rund um Caspian "Cas" Abernathy (gesetzt → gelesen)
 

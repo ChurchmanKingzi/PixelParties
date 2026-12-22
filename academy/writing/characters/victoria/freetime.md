@@ -110,7 +110,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | classes | 3, 5 | `Grund` | 12 | 3 | 0 | **0** | 7 Fakten |
 | club_fair | 3–4 | `Grund` | 9 | 3 | 0 | **0** | 6 Fakten |
 | bonfire | 5–6 | `Grund` | 11 | 5 | 1 | **0** | 9 Fakten |
-| town | 6–7 | `Grund` | 10 | 4 | 0 | **0** | 5 Fakten |
+| town | 6–7 | `Grund` | 13 | 4 | 0 | **0** | 5 Fakten |
 | beach | 7 | `Grund` | 11 | 4 | 0 | **0** | 5 Fakten |
 | week2 | ab 8 | `Grund` | 8 | 2 | 0 | **0** | 4 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | **fehlt** | | | | | |
@@ -120,7 +120,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:3371` (8 Zeilen):
+`93-talk-g3.js:3400` (8 Zeilen):
 
 - [immer] victoria … victoria … \"Pippa has written it on tomorrow's card already: … + e.when + … + e.where +
 - [immer] \"It is nearly four. The fountain changes its mind at the top at four; the wind comes off the hill. I like to be there for it. You may be there also, at a quar…

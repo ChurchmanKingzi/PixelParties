@@ -37,9 +37,9 @@ Sanfte Sportreporter-Komik in voller Baritonlage, im Wechsel mit kurzen, langsam
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~2491 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (4, zusammen ~2489 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_cas` — 35-stern-a.js:1394 · ~931 Wörter
-- `chat_cas` — 35-stern-a.js:1516 · ~844 Wörter
+- `chat_cas` — 35-stern-a.js:1516 · ~842 Wörter
 - `isle_cas` — 35-stern-a.js:1867 · ~501 Wörter
 - `chal_cas` — 46-isle-challenge.js:508 · ~215 Wörter
 

@@ -111,7 +111,7 @@ scene("job_bellows", { steps: [
   { when: (s) => J.n(s, "bellows") >= 2 && !(s.flags || {}).tower_key, jump: "key" },
   { jump: "pay" },
   { label: "key" },
-  SAY("bray", "\"Three evenings now you've kept me in wind. Here.\" He takes a long iron key off a nail behind the console. \"The bell tower. The last ringer moved to the mainland and took the bells' good temper with him; nobody's rung them in years. But the view still works.\""),
+  SAY("bray", "\"Three evenings now you've kept me in wind. Here.\" He takes a long iron key off a nail behind the console. \"The bell tower. Ezekiel rings from the bottom, on a rope; nobody's been up to look the bell in the face for years. But the view still works.\""),
   SAY("bray", "\"Go up when the church is open. Mind the seventh step, it has opinions. And please don't ring anything.\""),
   { item: "Bell Tower Key" }, { flag: "tower_key" },
   NOTE("bray", "Gave you the key to the bell tower of St. Brannoc's after three evenings on the organ bellows."),
@@ -144,8 +144,8 @@ scene("job_nets", { steps: [
     [SAY("ada", "\"The gale of the year the harbor wall broke. Whole fleet came in at once, every net on the island torn.\""),
      SAY("bess", "\"And half the Academy came down the hill to haul boats! In their good jackets!\""),
      N("One of the students, it seems, lost his whole deck over the side that night. The sisters netted it back out of the harbor the next morning, card by card, and dried them on this green."),
-     SAY("ada", "\"Forty-one cards.\""), SAY("bess", "\"Forty.\""),
-     SAY("constance", "\"Thirty-nine. He had lost one in a bet the night before.\""),
+     SAY("ada", "\"Sixty-one cards.\""), SAY("bess", "\"Sixty.\""),
+     SAY("constance", "\"Fifty-nine. He had lost one in a bet the night before.\""),
      { choice: [
        { text: "\"What happened to him?\"", steps: [ME("\"What happened to the student?\""), SAY("constance", "\"He teaches up there now.\" The faintest smile. \"Don't tell him we told you. He still thinks nobody saw him cry.\""), AFF1("constance", "listened to the end")] },
        { text: "\"You dried every card on the grass?\"", steps: [ME("\"You dried every single card on the grass?\""), SAY("bess", "\"Between two nets, weighted with stones. They came out flat as a vicar.\""), AFF1("bess", "liked the story")] }
@@ -158,6 +158,18 @@ scene("job_nets", { steps: [
        { text: "\"The poor mayor.\"", steps: [ME("\"The poor mayor.\""), SAY("ada", "\"Poor mayor!\" Outraged. \"He has a chain. Nobody with a chain is poor.\"")] }
      ] },
      SAY("constance", "\"Fact: the marquee is still in the Town Hall cellar. Rolled up. Smelling of fish.\"")]
+  ], [
+    [SAY("ada", "\"It was a Friday.\""),
+     SAY("bess", "\"It was a Wednesday, and you had the wrong shoes on.\""),
+     N("You have missed the beginning of this one. Nobody goes back for you, and after an hour of knots it turns out not to matter."),
+     SAY("constance", "\"It was a Monday. There was washing out.\"")],
+    [N("There's a new tear in the seine you could row a boat through. Nobody says which boat did it. Three pairs of eyebrows go up in the direction of the quay."),
+     SAY("bess", "\"I'm not naming names, dear.\""),
+     SAY("ada", "\"Ox.\""),
+     SAY("bess", "\"I was NOT naming him!\"")],
+    [N("For once nobody argues. Four needles go in and out, the gulls keep their distance, and the knots come out of your fingers by themselves."),
+     SAY("bess", "\"Peaceful, isn't it?\""),
+     SAY("ada", "\"It was.\"")]
   ]),
   { time: 115 },
   N("By nine o'clock your fingers are raw and the seine has no holes in it you could put a fist through."),
@@ -440,7 +452,8 @@ J.add({ id: "draft_floor", color: "green", title: "FRIDAY NIGHT DRAFT · FLOOR H
   scene: "job_draft_floor", status: () => "Friday, 6 PM, at the Sleeve & Binder." });
 scene("job_draft_floor", { steps: [
   N("At the back of the Sleeve & Binder [[juno|a woman in a judge's vest]] is laying out boosters in rows so straight they look ironed. A stopwatch hangs round her neck."),
-  SAY("juno", "\"Rules. You hand out packs. You post the pairings. You do not play, you do not rule, and you do not have opinions about anybody's picks. If something happens, you fetch me. That's the job.\""),
+  ...J.PAYLINE("draft_floor", "juno", "\"Rules. You hand out packs. You post the pairings. You do not play, you do not rule, and you do not have opinions about anybody's picks. If something happens, you fetch me. That's the job.\"",
+    "\"You know the rules. They haven't changed. Packs are on the left.\""),   // Einweisung nur bei der ersten Schicht
   ...J.VARS("draft_floor", [
     [N("Thirty players, three packs each, the sound of foil tearing like rain. You post pairings, sweep wrappers, and refill the water jug twice."),
      N("In round two a player at table four waves you over, furious: his opponent has a card on the table that, he swears, wasn't in any pack at their pod."),
@@ -451,6 +464,13 @@ scene("job_draft_floor", { steps: [
     [N("A quiet night: two pods, no drama, and a final that goes long enough for Juno to start the stopwatch and stand beside the table without a word until the turn is played."),
      N("Afterward she shows you how to sort the returned pack wrappers by set, for the shop's records, and how to read a pick sheet upside down from across a table."),
      SAY("juno", "\"Judging is ninety percent standing still in the right place. The other ten is being right. You're getting the ninety.\"")]
+  ], [
+    [N("Packs out, pairings up, wrappers swept. Somebody asks you if his deck is legal, and you have your mouth open before you remember."),
+     SAY("juno", "\"I saw that.\" From across the room, without looking up. \"I also saw you close it again. Good.\"")],
+    [N("The last match goes to time. The judge stands beside the table like a lamppost, and after a minute you notice that you're standing exactly the same way."),
+     SAY("juno", "\"Weight on both feet. You'll last longer.\"")],
+    [N("Nobody calls for a judge all evening. She checks the pairings, the wrappers and the stopwatch, and then she checks them again."),
+     SAY("juno", "\"A whole Friday without a ruling.\" She clicks the stopwatch off. \"I don't trust it.\"")]
   ]),
   { time: 180 },
   ...J.PAYLINE("draft_floor", "juno", "\"Twenty-five from the shop. And one from the prize support, because there's always one left over and the shop pretends not to notice.\"", "\"Twenty-five from the shop. Prize support goes to players, not helpers. Once was a gift; twice would be a habit.\""),
@@ -466,7 +486,8 @@ J.add({ id: "pawn_sort", color: "green", title: "CARDS TO SORT · SECOND DRAW", 
   scene: "job_pawn_sort", status: () => "Second Draw Pawn & Loan, Tuesday to Saturday, 10 AM–4 PM." });
 scene("job_pawn_sort", { steps: [
   N("[[proprietor|The man with the jeweler's loupe]] sets three shoeboxes on the counter, then a lamp, then a pair of cotton gloves."),
-  SAY("proprietor", "\"An estate. Sort them by set, then by condition. Mint, played, loved. 'Loved' is a polite word for ruined.\""),
+  ...J.PAYLINE("pawn_sort", "proprietor", "\"An estate. Sort them by set, then by condition. Mint, played, loved. 'Loved' is a polite word for ruined.\"",
+    "\"Another estate. By set, then by condition. You remember what 'loved' means.\""),   // Einweisung nur bei der ersten Schicht
   ...J.VARS("pawn_sort", [
     [N("The cards smell of somebody's attic. Halfway down the second box, between two Commons, is a card with a foil border, in better condition than anything else in the box."),
      { choice: [
@@ -479,6 +500,13 @@ scene("job_pawn_sort", { steps: [
        { text: "\"Isn't that one for sale?\"", steps: [ME("\"Isn't that one for sale?\""), SAY("proprietor", "\"Nine hundred Smug Coins.\" Which is to say, no. For once he doesn't look at the price he's just quoted, and you don't ask again."), AFF1("proprietor", "let it go")] },
        { text: "Say nothing, and start on the next box.", steps: [N("You start on the next box. After a while, without looking up, he pushes a cup of tea across the counter toward you.")] }
      ] }]
+  ], [
+    [N("Three shoeboxes, and all of it loved. You sort for hours to the ticking of other people's watches."),
+     SAY("proprietor", "\"Eleven Smug Coins, the lot.\" He puts the last lid back on far more carefully than the price deserves.")],
+    [N("Mint, played, played, loved, mint. Once you hesitate, and a gloved finger comes across the counter and moves the card one pile to the left."),
+     SAY("proprietor", "\"Three Smug Coins.\" That, it appears, is the difference between played and loved.")],
+    [N("Whoever owned these kept them in envelopes, one for every set, all labeled in the same green ink. There's hardly anything left to sort, and neither of you hurries."),
+     SAY("proprietor", "\"Nothing to correct.\" It's the first thing he has said in an hour, and there is no number in it.")]
   ]),
   { time: 180 },
   ...J.PAYLINE("pawn_sort", "proprietor", "\"Twenty Smug Coins.\" He counts them out in two neat stacks. \"And a card from the 'loved' pile. It has been loved. It can be loved some more.\"", "\"Twenty Smug Coins.\" He counts them out in two neat stacks. \"The 'loved' pile stays with me this time. It is in no hurry.\""),
@@ -504,7 +532,7 @@ SEARCH.forEach((p, k) => scene("job_deck_search" + k, { steps: [
   { run: (s) => { s.vars.job_deck_seen = V(s, "job_deck_seen") | (1 << k); } },
   { when: (s) => deckAt(s) !== k, text: p.text + " No deck box." },
   { when: (s) => deckAt(s) === k, text: p.text + " And, wedged where nobody would look unless they were looking, a blue deck box with a sticker of a dragon on the lid." },
-  { when: (s) => deckAt(s) === k, text: "You open it, just to be sure. Forty cards, carefully sleeved, and right at the back, in a sleeve of its own, one very old card with a pencil heart drawn on the back." },
+  { when: (s) => deckAt(s) === k, text: "You open it, just to be sure. Sixty cards, carefully sleeved, and right at the back, in a sleeve of its own, one very old card with a pencil heart drawn on the back." },
   { when: (s) => deckAt(s) === k, item: "Blue Deck Box" },
   { when: (s) => deckAt(s) === k, run: (s) => J.setStage(s, "lost_deck", 1) },
   { time: 10 }

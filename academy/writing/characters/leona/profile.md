@@ -105,6 +105,7 @@ Leona ist die Figur, die man nicht bemerkt, und genau dafür ist sie da. Sie ist
   - `leona_book` / `wager_isle_leona_won`: Rowan gewann die Wette auf dem Schiff, sie empfahl „The Murder of Roger Ackroyd“. Anknüpfung: Hat er es gelesen? (Woche 2.)
   - `leona_book_owed` / `wager_isle_leona_lost`: Rowan schuldet ihr einen Bericht, wo er falsch geraten hat. Anknüpfung: Sie fragt einmal sachlich nach, ab Friendly.
   - `leona_asked_form`: Rowan fragte nach dem Formular. Anknüpfung: Sie erinnert sich, gibt nichts zu.
+  - `leona_asked_in`: Rowan fragte nach den Placements in der Library, wie sie hereingekommen ist („You asked how I got in, on the first day.“).
   - `leona_rule_asked` (Freetime): Rowan fragte nach einer Regel; spätere Szene kann die nächste Regel nachliefern.
   - `chal_leona_no`: Er lehnte ihr Duell ab; später bietet sie es nicht noch einmal an, er muss fragen.
 - **Gelesene Flags, die stimmen müssen:** `leona_said_face`, `leona_said_novels`, `leona_said_knox`, `leona_told_b4`, `tod_asked_leona` / `tod_pried_leona` / `tod_dared_leona`, `umb_inquest_public` / `_private` / `_other`.
@@ -136,7 +137,7 @@ Leona ist die Figur, die man nicht bemerkt, und genau dafür ist sie da. Sie ist
 - Tag 1 15:13 · `placement_r3` (spine/mandatory, 3 Zeilen) — Die letzte Runde: elf Schritte von der Tür zum Stuhl. Rowans Gegnerin oder Gegner kommt aus der Commons-Reihe oder deren Umfeld (Nathan, Baylee, Leona, Dmitri,…
 - Tag 1 18:00 · `supper_call` (spine/mandatory, 3 Zeilen) — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, …
 - Tag 3 07:10 · `bf_3` (frame/mandatory, 3 Zeilen) — Der Morgen nach der Rallye: Mama Odalys füttert fast alle Commons, die Rallye-Tafel hängt an der Schranktür, Tomi und Nathan rechnen ab, Freddie kommt als Besu…
-- Tag 3–19 19:30 · `umb_inquest` (main/optional, 8 Zeilen) — Nach dem Abendessen sitzen Viktor und Leona am Ende von Mamas langer Tafel, ein Salzstreuer zwischen ihnen wie eine Schachuhr: Er erzählt alte ungelöste Fälle,…
+- Tag 3–19 19:30 · `umb_inquest` (main/optional, 10 Zeilen) — Nach dem Abendessen sitzen Viktor und Leona am Ende von Mamas langer Tafel, ein Salzstreuer zwischen ihnen wie eine Schachuhr: Er erzählt alte ungelöste Fälle,…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 24 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Tag 4–26 08:00 · `umb_fence` (main/optional, 4 Zeilen) — Rowan steigt den Kammweg hinauf zum Bauzaun um Umbra House: Gerüst an der Südfront, Bautrupp, vernagelte Fenster, ein zurückgebundener Vorhang, ein frisch geöl…
 - Tag 4 11:15 · `lunch_4_tables` (frame/branch, 6 Zeilen) — Bei Nathan und Baylee wird die Feuerregel geprüft: Hat Rowan am Vortag „alles“ versprochen, fordert Nathan es ein. Bei der Kandidatin aus Truth or Dare (oder o…
@@ -159,7 +160,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - `leona_habit` [habit] answering a personal question with a small factual one of her own. The one subject on which she volunteers anything is detective fiction: there the mildness warms by a single degree, and she quotes Knox's rules or a Christie plot exactly and briefly, like a timetable. COMMON habit (whenever it fits, and it fits often): she applies Knox's ten rules for a fair detective story to ordinary life — a timetable, a menu, an excuse, a card's rules text, a rumor, a ferry delay — quoting the rule by number, exactly and briefly, and then judging the everyday thing as if it were a novel that had to play fair ('Rule eight. Every clue must be shown to the reader. This menu does not show the prices.'). It is the nearest she comes to a joke, and she does not smile at it — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn nicht met_leona › Option „"How did you get in? Which qualifier?"“]
 - `leona_x_always_early` [habit] She keeps her watch fast so that she is always in the room first; nobody remembers who was there first. — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [über ferry_leona › wenn nicht met_leona › wenn !(chat_leona_ferry_1 && chat_leo…]
-- `leona_x_anime` [hobby] She watches only mystery anime and judges them by Knox's rules; she treats Umineko as the longest argument ever made about them. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"] === i › wenn nicht …]; Freetime bex [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+- `leona_x_anime` [hobby] She watches only mystery anime and judges them by Knox's rules; she treats Umineko as the longest argument ever made about them. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"] === i › wenn nicht …]; Freetime bex [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]; Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn !!s.flags[k] › wenn nicht !!s.va…]
 - `leona_x_cafe_window` [habit] On town Saturdays she takes the window table at Café Cantrip from nine, to watch who gets off the carts. — *möglich*: Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn nicht !!s.fl…]
 - `leona_x_counts_exits` [habit] She counts the ways out of every place she stays, 'for not needing them'. — *möglich*: `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !(chat_maisie_done && chat_fiona_done && chat_leona_done) || ["maisie", "f…]; Freetime leona [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn nicht !!s.fl…]
 - `leona_x_design_major` [history] She studies Game Design and wears the gold jacket, collar buttoned exactly as issued. — *möglich*: `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn nicht met_leona]
@@ -396,8 +397,8 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 - Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 - Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
-- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
-- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn !!s.flags[k]…]
+- Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn !!s.flags[k]…]
 - Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 - Haltung bex→leona +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 
@@ -405,6 +406,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - `chal_leona_no` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → nirgends gelesen
 - `leona_asked_form` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → Freetime leona, Logik in 93-talk-g1.js
+- `leona_asked_in` ← Freetime leona → Freetime leona, Logik in 93-talk-g1.js
 - `leona_book` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → Freetime leona
 - `leona_book_owed` ← `meet_leona` (Tag 1, „Leona am Musterplan“) → Freetime leona
 - `leona_echoed` ← Freetime leona → Freetime leona, Logik in 93-talk-g1.js

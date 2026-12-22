@@ -53,7 +53,7 @@
 //   (45-days.js), S.drink (drinks.js); STORY.moon.*.
 // NEUE FLAGS: q_dmitri_told, q_dmitri_watched, q_dmitri_tea (Wache: den Rest Tee getrunken), q_dmitri_woke, q_dmitri_blanket, q_dmitri_noon, q_dmitri_miss_told (false = Nachricht
 //   ausstehend), q_dmitri_lapsed, q_dmitri_lapsed_told, q_dmitri_after_told; Vars q_dmitri_d0, q_dmitri_n1..3 (Abende der Nächte),
-//   q_dmitri_try, q_dmitri_r1..3 (met|won|late|lost|alone), q_dmitri_alone, q_dmitri_seen, q_dmitri_tonight, q_dmitri_go (hinübergegangen), q_dmitri_cup,
+//   q_dmitri_knocks (so oft hat er schon geklopft), q_dmitri_try, q_dmitri_r1..3 (met|won|late|lost|alone), q_dmitri_alone, q_dmitri_seen, q_dmitri_tonight, q_dmitri_go (hinübergegangen), q_dmitri_cup,
 //   q_dmitri_mday/q_dmitri_mkind (Morgen danach: vigil|step|missed|tired), q_dmitri_mst (Phase des verschlafenen Morgens), q_dmitri_miss (retry|alone), q_dmitri_tday/q_dmitri_tmin
 //   (Müdigkeit), q_dmitri_fday (Ende), q_dmitri_lapsed.
 // NEUE FAKTEN: data/knowledge/k79-q-dmitri.json.
@@ -109,6 +109,7 @@ const START_OK = (s) => !START_BLOCK.has(s.day) && UP(ID)(s) && !!PLAN(s.day);
 const NN = (s) => V(s, "q_dmitri_n" + STG(s)) || 0;                      // Abend der nächsten Nacht (Stufe 1–3)
 const GO = (s) => V(s, "q_dmitri_go") === 1;
 const KNOCK = (s) => (V(s, "q_dmitri_try") || 0) >= 1;
+const KNOCKED = (s) => (V(s, "q_dmitri_knocks") || 0) >= 1;   // er hat in einer früheren Nacht schon geklopft
 const CUP = (id) => (s) => V(s, "q_dmitri_cup") === id;
 const AWAKE = (s) => !!V(s, "q_dmitri_cup");
 const TONIGHT = (s) => Math.min(3, Math.max(1, Number(V(s, "q_dmitri_tonight")) || 1));   // Stufe der laufenden Nacht
@@ -237,7 +238,9 @@ scene("q_dmitri_night", {
     N((s) => ["", "At a quarter to three a small lamp comes on next door. Through the gap in the shutters it lays one thin gold line across the floor.",
       "At a quarter to three the lamp next door comes on. Its gold line crosses the floor and stops, very precisely, at the foot of your bed.",
       "At a quarter to three the lamp comes on next door, though tonight it hardly needs to. The moon has already laid the stripes of the shutters across the floor, and the gold line lies down among them."][TONIGHT(s)], { when: AWAKE }),
-    N("A moment later, very softly, two knocks on the shutter. He said he wouldn't. He has decided you are owed one.", { when: AND(AWAKE, KNOCK) }),
+    // Zugesagt hat er das Klopfen nur im Gespräch über die verpasste Nacht (q_dmitri_miss_told, OPTS unten)
+    N("A moment later, very softly, one knock on the shutter. He said he would. Once.", { when: AND(AWAKE, KNOCK, F("q_dmitri_miss_told")) }),
+    N("A moment later, very softly, two knocks on the shutter. He said he wouldn't. He has decided you are owed one.", { when: AND(AWAKE, KNOCK, NF("q_dmitri_miss_told")) }),
     // geweckt: zweiter Versuch derselben Phase
     // jede Klopfnacht ihr eigener Text (Phase der Nacht)
     N((s) => ["", "Two knocks on the shutter, very soft. Then a third, softer still, as if apologizing for the first two.",
@@ -246,9 +249,13 @@ scene("q_dmitri_night", {
     N((s) => ["", "You surface slowly. Outside, somebody is standing in the dark with a lamp held low so that it won't shine in.",
       "You surface slowly. Outside, the lamp is held low again, turned carefully away from the window.",
       "You surface slowly. Outside, somebody is standing in the full moon with a lamp he doesn't need."][TONIGHT(s)], { when: NOT(AWAKE) }),
-    DM((s) => ["", "\"Rowan.\" Barely louder than the surf. \"I said I would knock once. That was three times. I am breaking my rules for you.\"",
-      "\"Rowan.\" Barely louder than the surf. \"It is me again, breaking the same rule. It gets easier every time, which worries me.\"",
-      "\"Rowan.\" Barely louder than the surf. \"Full moon. I would not knock for anything less.\""][TONIGHT(s)], { when: NOT(AWAKE) }),
+    // was er sagt, richtet sich danach, ob er schon einmal geklopft hat (vars.q_dmitri_knocks) und was er zugesagt hatte
+    DM((s) => "\"Rowan.\" Barely louder than the surf. " + (TONIGHT(s) === 3
+        ? (KNOCKED(s) ? "\"Full moon. For this one I would have knocked anyway.\"" : "\"Full moon. I would not knock for anything less.\"")
+      : KNOCKED(s) ? "\"It is me again, breaking the same rule. It gets easier every time, which worries me.\""
+      : F("q_dmitri_miss_told")(s) ? "\"I said I would knock once. That was three times. I am breaking my rules for you.\""
+      : "\"I said I do not knock. That was three times. I am breaking my rules for you.\""), { when: NOT(AWAKE) }),
+    { when: KNOCK, ...SET("q_dmitri_knocks", (s) => (V(s, "q_dmitri_knocks") || 0) + 1) },
     { choice: [
       OPT("Get up and go next door.", [
         N((s) => ["", "You find yesterday's shirt by feel and ease the door so it doesn't stick. It sticks anyway, and then gives.",

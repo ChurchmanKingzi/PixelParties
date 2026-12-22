@@ -442,6 +442,9 @@ const CR = STORY.crafted = {
 };
 STORY.bondStage = (id, s) => { if (!s || !(s.flags || {})["bond_" + id]) return null; const w = WISHES[id]; return w && w.romance && DATA.people[id] && DATA.people[id].romance ? "Something More" : "Best Friends"; };
 
+// Noors Urteil (71-q-noor.js): vorgelesen (ab da kein alter Groll mehr) bzw. Quest zu Ende (Vigo geht mittwochs hinauf)
+const NOOR_TOLD = (s) => !!V(s, "q_noor_delivered") || NOOR_DONE(s);
+const NOOR_DONE = (s) => !!(STORY.quest && STORY.quest.done && STORY.quest.done(s, "noor"));
 TALK("vigo", {
   meet: [
     N("The smithy is dark and hot and smells of coal. A bald man as big as a doorway stands at the anvil with a gray beard tucked into a scorched leather apron, turning a glowing hook with a pair of tongs. He does not look up until the hook has gone from orange to gray."),
@@ -476,7 +479,12 @@ TALK("vigo", {
       N("The hammer stops halfway through a blow. The room is suddenly very quiet."),
       Vg("\"No.\""),
       N("You wait. He does not elaborate. Eventually the hammer comes down again, harder than before."),
-      LEARN("vigo_2", "vigo_dislike_3"), DOWN("vigo", "Mentioned the windmill")], { noEcho: false }),
+      LEARN("vigo_2", "vigo_dislike_3"), DOWN("vigo", "Mentioned the windmill")], { when: NOT(NOOR_TOLD) }),
+    // nach Noors Quest „The Ruling“ (71-q-noor.js): Vigo und Ansel spielen mittwochs
+    TOPIC("vg_mill2", "\"Do you ever go up to the windmill?\"", [
+      N("The hammer does not stop. It lands exactly where the last blow landed."),
+      Vg("\"Wednesdays.\" He turns the iron over. \"Twelve years I thought that hill was steep. Hm. It is a hill.\"")],
+      { when: NOOR_DONE }),
     TOPIC("vg_final", "\"Did you ever play seriously?\"", [
       Vg("\"Hm. The island final. Twelve years ago. Toras, every weapon I owned. I lost it on a ruling.\""),
       Vg("\"A ruling about the King. Whether my Spell made him owe me a card. The judge said no. I said yes. I went home.\""),
@@ -498,7 +506,11 @@ TALK("vigo", {
       Vg("\"No.\" Very quietly. \"Ansel was right. It is in the rulebook, page forty. I found it three days later.\""),
       Vg("\"Twelve years I have not said it. Every year I wait, the hill to the windmill gets steeper.\" He puts the spectacles back on. \"Do not tell Maeve. She would make me walk up it tonight.\""),
       LEARN("vigo_secret"), AFF("vigo", 2, "Heard the truth about the final"), NOTE("vigo", "The ruling that cost him the island final was right. He has never told the miller, Ansel.")],
-      { when: AFF_("vigo", 6), noEcho: true }),
+      { when: AND(AFF_("vigo", 6), NOT(NOOR_TOLD)), noEcho: true }),
+    TOPIC("vg_secret2", "\"Was the ruling in the final really wrong?\"", [
+      Vg("\"No. Ansel was right. Page forty.\" He says it the way he says the price of a bar. \"I knew for twelve years. It was heavier before I said it.\""),
+      LEARN("vigo_secret"), NOTE("vigo", "The ruling that cost him the island final was right. He knew for twelve years, and has told Ansel so.")],
+      { when: AND(AFF_("vigo", 6), NOOR_DONE, (s) => !KNOWS(s, "vigo_secret")) }),
     // Schmiedestücke
     TOPIC("vg_order", "\"I need something made. For one person.\"", [
       Vg("\"Hm.\" He puts down the hammer and looks at you properly. \"Who for. And what.\""),
@@ -574,6 +586,7 @@ for (const [id, steps] of Object.entries(WISH_SC)) {
   scene("cr_wish_" + id, { steps: [...steps, { flag: "cr_wish_" + id }, LEARN(id + "_want"),
     NOTE(id, "Would love " + w.wish + ". Vigo Stahl in the Old Lanes makes things like that, once."), { time: 5 }] });
 }
+const PIPPA_SHOT = (s) => ["pippa_photographed", "tod_pippa_photo", "date_pippa_photo", "mn_pippa_shot_by_rowan"].some(k => !!(s.flags || {})[k]);   // Rowan hat sie schon fotografiert
 const GIVE_SC = {
   pippa: [
     N("You find Pippa at the lighthouse at the end of the afternoon, when the light goes gold and long and she can't help herself. She is photographing a gull that refuses to cooperate."),
@@ -583,9 +596,11 @@ const GIVE_SC = {
     N("She pulls the yellow sock off the lens and fits the cap on. It goes on with a click so soft and so exact that you both laugh at the same time."),
     { say: "pippa", text: "\"How did you... Who made... Rowan, it's got the H.\" Her voice goes. \"It's got the H.\"" },
     N("For a while she just holds the camera against her chest with both hands. Then she takes the cap off again, very carefully, and holds the camera out to you."),
-    { say: "pippa", text: "\"Take one of me. Please. I never... There aren't any. Of me.\"" },
+    { when: (s) => !PIPPA_SHOT(s), say: "pippa", text: "\"Take one of me. Please. I never... There aren't any. Of me.\"" },
+    { when: (s) => PIPPA_SHOT(s), say: "pippa", text: "\"Take one of me. Please. I know, there's one already. But I want one with the cap in it. So I remember which day it was.\"" },
     N("Through the viewfinder she is gold and freckled and a little blurry at the edges, laughing at something she won't say. You press the shutter. The camera makes the sound of a door closing on exactly the right moment."),
-    { say: "pippa", text: "\"I'll develop that one myself.\" She takes the camera back and does not let go of your hand straight away. \"Nobody else gets to see it first.\"" }],
+    { say: "pippa", text: "\"I'll develop that one myself.\" She takes the camera back and does not let go of your hand straight away. \"Nobody else gets to see it first.\"" },
+    { flag: "pippa_photographed" }],
   baylee: [
     N("Early morning on the shore below the Commons, the sea flat and pink. Baylee is sitting on an upturned boat with a bag of bread crusts, and every gull on the beach knows it."),
     ME("\"Baylee. Here.\""),

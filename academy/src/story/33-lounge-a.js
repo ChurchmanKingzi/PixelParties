@@ -5,6 +5,7 @@
 const ABOARD = (s) => ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0;
 const ASHORE = (s) => !ABOARD(s);
 const FMET = (id) => (s) => ABOARD(s) || !!(s.scenesDone && s.scenesDone["ferry_" + id]);   // auf der Fähre kennengelernt
+const GID_COVE = (s) => !!(s.flags["ferry_table_won"] || s.flags["ferry_inya_won"]);   // Gideon hat Rowans bzw. Inyas Gepäck an Tag 1 selbst in die Commons getragen
 scene("ferry_gideon", {
   steps: [
     { when: (s)=>!!s.flags["lounge_seen"], jump: "seen" },
@@ -234,7 +235,7 @@ scene("chat_gideon", {
           { text: "\"Forty minutes early for a ferry. What did you do with them?\"", steps: [
             { say: "rowan", text: "\"Forty minutes early for a ferry. What did you do with them?\"" },
             { say: "gideon", text: "\"Chose the stool. Read the plate. Watched who came aboard, and in what order, and who carried whose bag.\"" },
-            { say: "gideon", text: "\"I can tell you which of them arrived together and which only pretended not to know each other.\" He does not offer to. \"It is a short crossing. One ought to arrive knowing something.\"" },
+            { say: "gideon", text: "\"I can tell you which of them arrived together and which only pretended not to know each other.\" He does not offer to. \"It is a single night's crossing. One ought to arrive knowing something.\"" },
             LEARN("gideon_x_watches_rooms")
           ] },
           { text: "\"It looks like a lonely position.\"", steps: [
@@ -385,8 +386,9 @@ scene("chat_gideon", {
         { say: "gideon", text: "\"The cove.\"" },
         { text: "He says it with great precision, as if holding the word at arm's length." },
         { when: ABOARD, say: "gideon", text: "\"Nothing at first hand. Nobody aboard has set foot on the island. I merely read what I am sent, which most people do not.\"" },
-        { when: ASHORE, say: "gideon", text: "\"Nothing at first hand. I have not been down there. I merely read what I am sent, which most people do not.\"" },
-        { say: "gideon", text: "\"A beach, eight bungalows, a woman with a spoon. It sounds, I confess, extremely dull.\" A beat. \"It is also the only part of the Academy that cannot be seen from the Tower. The plans are quite clear on the point.\"" },
+        { when: (s)=>ASHORE(s) && !GID_COVE(s), say: "gideon", text: "\"Nothing at first hand. I have not been down there. I merely read what I am sent, which most people do not.\"" },
+        { when: (s)=>ASHORE(s) && GID_COVE(s), say: "gideon", text: "\"As much as one sees from the path, with somebody else's luggage in one's hand. The rest I read. I read what I am sent, which most people do not.\"" },
+        { say: "gideon", text: (s)=>"\"A beach, eight bungalows, a woman with a spoon. It " + (ASHORE(s) && GID_COVE(s) ? "looked" : "sounds") + ", I confess, extremely dull.\" A beat. \"It is also the only part of the Academy that cannot be seen from the Tower. The plans are quite clear on the point.\"" },
         LEARN("gideon_2", "gideon_x_blind_spots"),
         { choice: [
           { text: "\"You don't like not being able to see.\"", steps: [
@@ -417,7 +419,8 @@ scene("chat_gideon", {
           ] },
         ] },
         { flag: "chat_gideon_x" },
-        NOTE("gideon", "Has read everything about the Commons and never seen it. Dislikes anywhere he cannot see the whole of."),
+        Object.assign(NOTE("gideon", "Has read everything about the Commons and never seen it. Dislikes anywhere he cannot see the whole of."), { when: (s)=>!(ASHORE(s) && GID_COVE(s)) }),
+        Object.assign(NOTE("gideon", "Has read everything about the Commons and seen it once, from the path, carrying a bag. Dislikes anywhere he cannot see the whole of."), { when: (s)=>ASHORE(s) && GID_COVE(s) }),
         { time: 2 },
       ] },
       { text: "Turn the talk to his cards.", when: (s)=>!s.flags["deck_known_gideon"], steps: [
@@ -742,7 +745,7 @@ scene("ferry_inya", {
     { label: "o_won" },
     { say: "inya", text: "\"I won.\"" },
     { text: "She says it as if testing whether it is true." },
-    { say: "inya", text: "\"I WON. Four cases, and he's got to carry them, and — you told me. You told me how.\"" },
+    { say: "inya", text: "\"I WON. One bag, and he's got to carry it, and — you told me. You told me how.\"" },
     { say: "rowan", text: "\"You waited. That was the hard part.\"" },
     { say: "inya", text: "\"Rude. Accurate, but rude.\" A tiny, fierce grin. \"Thank you.\"" },
     LEARN("inya_habit"),
@@ -1155,9 +1158,9 @@ scene("ferry_tomi", {
       { text: "\"What's the book on the table?\"", when: (s)=>!s.flags["table_resolved"], steps: [
         { say: "rowan", text: "\"What's the book on the table?\"" },
         { flag: "tomi_quoted_odds" },
-        { when: (s)=>!s.flags["bet_gideon"] && !s.flags["bet_inya"], say: "tomi", text: "\"Gideon three and oh. The girl's the longshot, and she's getting longer. Ten-coin limit, even money. You in?\"" },
-        { when: (s)=>!!s.flags["bet_gideon"], say: "tomi", text: "\"Gideon three and oh, the girl's still the longshot, and you're down for ten on Gideon. One bet a head. I don't take seconds.\"" },
-        { when: (s)=>!!s.flags["bet_inya"], say: "tomi", text: "\"Gideon three and oh, the girl's still the longshot, and you're down for ten against him. One bet a head. I don't take seconds.\"" },
+        { when: (s)=>!s.flags["bet_gideon"] && !s.flags["bet_inya"], say: "tomi", text: (s)=>"\"Gideon " + (s.flags["saw_beasts"] ? "four" : "three") + " and oh. The girl's the longshot, and she's getting longer. Ten-coin limit, even money. You in?\"" },
+        { when: (s)=>!!s.flags["bet_gideon"], say: "tomi", text: (s)=>"\"Gideon " + (s.flags["saw_beasts"] ? "four" : "three") + " and oh, the girl's still the longshot, and you're down for ten on Gideon. One bet a head. I don't take seconds.\"" },
+        { when: (s)=>!!s.flags["bet_inya"], say: "tomi", text: (s)=>"\"Gideon " + (s.flags["saw_beasts"] ? "four" : "three") + " and oh, the girl's still the longshot, and you're down for ten against him. One bet a head. I don't take seconds.\"" },
         { choice: [
           { text: "Put ten Smug Coins on Gideon.", when: (s)=>((s.coins||0)>=10) && !s.flags["bet_gideon"] && !s.flags["bet_inya"], steps: [
             { coins: -10 },
@@ -2005,7 +2008,7 @@ scene("table_challenge_gideon", {
         { when: (s)=>!!s.flags["met_inya"], text: "At the end of the table Inya has not moved. She is staring at Gideon's empty side of the felt, and her knuckles are white on her deck box." },
         { when: (s)=>!(s.flags["inya_shut_out"] && !s.flags["inya_forgave"]), text: "Then, very slightly, without looking at you, she nods. Once." },
         { when: (s)=>!!s.flags["inya_shut_out"] && !s.flags["inya_forgave"], text: "She feels you looking, and looks away." },
-        { text: "Only now, with the cards face down, do your hands begin to shake. You put them under the table. Nobody notices: half the room is looking at Nathan, and the other half at Gideon, who is looking at nothing at all." },
+        { text: "Your hands, which stopped somewhere in the middle of the game without telling you, start again. This time you leave them on the table. Nobody notices: half the room is looking at Nathan, and the other half at Gideon, who is looking at nothing at all." },
         { flag: "ferry_table_won" },
         WITNESS(["gideon", "inya", "tomi", "anni", "magnus", "junho", "eloise", "noor", "livvie", "nathan"], "rowan_x_ferry_table"),
         { flag: "table_resolved" },
@@ -2150,10 +2153,10 @@ scene("table_inya_vs_gideon", {
     { say: "inya", text: "\"Rude. Accurate.\"" },
     LEARN("inya_habit"),
     { text: "She is not smiling. She is shaking all over." },
-    { say: "inya", text: "\"Four cases, Pryce.\"" },
-    { say: "gideon", text: "\"Four cases.\"" },
+    { say: "inya", text: "\"One bag, Pryce.\"" },
+    { say: "gideon", text: "\"One bag.\"" },
     {
-      text: "And he stands, and does it without ceremony: he takes off his jacket, folds it, and starts looking for his luggage."
+      text: "And he stands, and does it without ceremony: he takes off his jacket, folds it, and asks her, quite civilly, which one is hers."
     },
     { show: "nathan" },
     { text: "The saloon explodes. Nathan: \"THE LITTLE ONE! THE LITTLE ONE!\"" },

@@ -121,7 +121,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:3456` (9 Zeilen):
+`93-talk-g1.js:3499` (9 Zeilen):
 
 - [(s) => !!(STORY.quest && STORY.quest.done(s, "inya"))] \"Tuesday's mine. The rabbit. He doesn't talk, and he doesn't ask for deck advice.\" A pause. \"Best one on the row.\"
 - [UPK()] + CAP(UP(s).t) + … Flat. \"Don't make me say it twice.\"
@@ -131,7 +131,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [(s) => !!s.flags["met_inya"] && s.minutes >= 840 && s.minutes < 1080] met_inya … \"Bell's at the arcade, probably. Losing to a machine and calling it practice.\"
 - [(s) => s.minutes >= 1290] \"Bungalow Three, the porch, after nine. One lamp, nobody talking. Bring a deck or don't come.\"
 - [immer] \"Everybody on this island plays the same twelve cards in a different order and calls it a deck.\" A pause. \"Whatever.\"
-- [(s) => WEEKDAY(s) && s.minutes >= 840 && s.minutes < 1080] \"Battle Team's in the Arena till six. Don't go and stand at the door. Everybody does. It's embarrassing.\"
+- [(s) => WEEKDAY(s) && s.minutes >= 840 && s.minutes < 1080 && !s.flags.team_pick] \"Battle Team's in the Arena till six. Don't go and hang over the rail. Everybody does. It's embarrassing.\"
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)
 

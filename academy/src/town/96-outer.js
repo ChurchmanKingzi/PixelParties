@@ -21,7 +21,8 @@
 //   Königin: Trixie erzählt vom Schwarm (eingehängt in talk_trixie_*, ws_trixie_swarm) → Edda leiht die Königin (Gegenstand
 //     „Queen Cage“, ws_queen_out) → Gewächshaus-Stelle (ws_queen_lent, Var ws_queen_day) → frühestens sieben Tage später
 //     zurückholen (ws_queen_back, PPDex.mark("bug", "bee_queen", { g: true })) → Edda (ws_queen_home, QUEST-Karte).
-//   Finnian: Geheimnis ab Zuneigung 4 (ws_finn_secret) → „Tell her“ (ws_finn_told) → Eddas Antwort (ws_edda_knew).
+//   Finnian: Geheimnis ab Zuneigung 4 (ws_finn_secret, Var ws_finn_day) → frühestens am nächsten Tag „Are you ready to tell Edda?“
+//   (ws_finn_told) → Eddas Antwort (ws_edda_knew).
 //   Odhran: Geheimnis ab Zuneigung 5 (ws_odhran_bait); Quest „The First Fish“ (falsches Köderrezept, Glückshaken) vorgemerkt.
 // Neue Gegenstände: Boat Bay Key, Queen Cage (sprites-items.js); Trinket Lucky Hook (sprites-trinkets.js); Käfer bee_queen
 //   (sprites-bugs.js, story: true); Vogel spoonbill_sandpiper (sprites-birds.js, find "maud").
@@ -409,10 +410,10 @@ scene("ws_pools", { steps: [VIEW,
 
 // ── Heddas Reaktion (eingehängt in talk_hedda_*) ──
 scene("werft_hedda_bird", { steps: [
-  ME("\"Hedda. I saw a bird on the Spit. A sandpiper, brick red, with a bill like a little spoon.\""),
+  ME("\"Hedda. I saw a bird. A sandpiper, brick red, with a bill like a little spoon.\""),
   Hd("\"No you didn't.\" Instantly. \"Spoon-billed sandpipers are critically endangered and breed in Chukotka. CHUKOTKA. That's the other side of the WORLD.\""),
   N("You describe it: the sweep of the bill through the water, the red, the dunlins. Hedda's face goes through disbelief, fury and something that looks almost like grief, very fast."),
-  Hd("\"...That's a spoon-billed sandpiper.\" Very small. \"You saw a spoon-billed sandpiper. And I've been out on that Spit every week since I got here.\""),
+  Hd("\"...That's a spoon-billed sandpiper.\" Very small. \"You saw a spoon-billed sandpiper. And I've been out LOOKING, every week, since I got here.\""),
   { choice: [
     { text: "\"I promised the person who told me I wouldn't say where.\"", steps: [
       ME("\"I promised the person who told me I wouldn't say where.\""),
@@ -420,8 +421,8 @@ scene("werft_hedda_bird", { steps: [
       N("She takes out her tally book, finds a new page, and writes at the top, in capitals: SPOON-BILLED SANDPIPER. Then, smaller: seen by Rowan. Confirmed by me, because I believe him. Then she underlines it twice."),
       Hd("\"That's the first bird in this book I didn't see myself. Don't let it go to your head. It's a very good bird.\""),
       AFF("hedda", 3, "Saw a spoon-billed sandpiper and kept the secret")] },
-    { text: "\"Maud told me where. On the seaward side, at first light.\"", steps: [
-      ME("\"Maud told me where. On the seaward side, at first light.\""),
+    { text: "\"Maud told me where. On the Spit, the seaward side, at first light.\"", steps: [
+      ME("\"Maud told me where. On the Spit, the seaward side, at first light.\""),
       Hd("\"MAUD told you?\" Hedda goes white, then red. \"Maud Pengelly told you a secret, and you're telling me.\" She shuts her tally book with a snap. \"Don't. Don't do that. Not with her.\""),
       Hd("\"...But thank you for telling me you saw it. That part I'm glad of.\""),
       AFF("hedda", 1, "Told me about the spoon-billed sandpiper"), AFF("maud", -2, "Told Hedda where the bird was")] }] },
@@ -553,13 +554,13 @@ TALK("finnian", {
       Fi("\"I'm allergic.\" Very quiet. No laugh at all. \"To bees. Badly. One sting and I'd need that, and then the doctor, and then the ferry home.\""),
       Fi("\"She took me in when nobody else would. Mom couldn't. Dad wouldn't. Aunt Edda said 'send him', just that, two words. I'll not let her down by being the nephew who can't go near the bees.\""),
       { choice: [
-        O("\"You should tell her. I'll come with you, if you want.\"", [Fi("\"...Would you?\" He turns the pen over and over. \"Not today. Soon. When I've the words. Would you really come?\""), ME("\"Really.\""), { flag: "ws_finn_told" }, AFF("finnian", 2, "Offered to come with me")]),
+        O("\"You should tell her. I'll come with you, if you want.\"", [Fi("\"...Would you?\" He turns the pen over and over. \"Not today. Soon. When I've the words. Would you really come?\""), ME("\"Really.\""), AFF("finnian", 2, "Offered to come with me")]),
         O("\"Your secret's safe with me.\"", [Fi("\"Thanks.\" He puts the pen back. \"Thanks. That's... yeah.\""), AFF("finnian", 1, "Kept my secret")])] },
-      { flag: "ws_finn_secret" }, LEARN("finnian_secret", "finnian_5"),
+      { flag: "ws_finn_secret" }, { run: (s) => { s.vars.ws_finn_day = s.day; } }, LEARN("finnian_secret", "finnian_5"),
       NOTE("finnian", "Badly allergic to bee stings; carries a pen from Dr. Aydın's. Hasn't told his aunt.")], { when: AFF_("finnian", 4), noEcho: true }),
     TOPIC("finn_tell_now", "\"Are you ready to tell Edda?\"", [
       Fi("\"...I am. I think I am. Will you come out with me? She'll be at the hives. I'll stand on the path.\""), { flag: "ws_finn_told" }],
-      { when: (s) => !!(s.flags || {}).ws_finn_secret && !(s.flags || {}).ws_finn_told }),
+      { when: (s) => !!(s.flags || {}).ws_finn_secret && !(s.flags || {}).ws_finn_told && s.day > ((s.vars || {}).ws_finn_day || 0) }),
     TOPIC("finn_deck", "\"Do you play?\"", [
       Fi("\"Dogs! Good boys, the lot of them. Loyal and slow and, and this is the important bit, no wings.\" He grins. \"I talk to them while I play. They listen better than the bees.\""),
       DECK("finnian"), LEARN("finnian_deck")]),

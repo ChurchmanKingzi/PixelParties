@@ -481,14 +481,16 @@ scene("bf_embers", {
   steps: [
     flagAll("bf_embers_done"),
     { text: "By ten past ten the fire has fallen in on itself. Nobody puts more wood on. The embers are the good part now, low and orange and loud with other people's quiet." },
-    { when: NF("bf_freya_invite"), text: "The Tower goes up the path in threes, because somebody up there has a rule about it. Rare Hall goes in one loud knot. Freya is lying on her back in the sand with the bottle on her chest, conducting the stars." },
+    { when: AND(NF("bf_freya_invite"), NF("bf_danced_freya")), text: "The Tower goes up the path in threes, because somebody up there has a rule about it. Rare Hall goes in one loud knot. Freya is lying on her back in the sand with the bottle on her chest, conducting the stars." },
     { when: F("bf_freya_invite"), text: "The Tower goes up the path in threes, because somebody up there has a rule about it. Rare Hall goes in one loud knot. Freya sits on her crate with a glass of water, sober as a lighthouse, watching you over the rim." },
+    // getanzt, aber keine Einladung: sie hatte seit der zweiten Strophe nur Wasser (bf_dance_freya in 52b-mixer-dance.js)
+    { when: AND(NF("bf_freya_invite"), F("bf_danced_freya")), text: "The Tower goes up the path in threes, because somebody up there has a rule about it. Rare Hall goes in one loud knot. Freya sits on her crate with a glass of water, sober as a lighthouse, while Hedda feels her forehead for the third time and finds nothing to do." },
     // Mit Romance-Route gehört die Glut dem Date (date_after in 52b-mixer-dance.js)
     { when: (s) => !!(STORY.romance && STORY.romance.route(s)) && !!(s.flags || {}).bf_dance_done && !(s.flags || {}).date_after_done, scene: "date_after" },
     { when: F("date_after_done"), end: true },
     { choice: [
       { text: "Go up the row with Freya.", when: F("bf_freya_invite"), steps: [ { scene: "bf_freya_door" } ] },
-      { text: "Help Hedda and Trixie get Freya home.", when: NF("bf_freya_invite"), steps: [
+      { text: "Help Hedda and Trixie get Freya home.", when: AND(NF("bf_freya_invite"), NF("bf_danced_freya")), steps: [
         { text: "It takes three of you: Hedda at one elbow, counting the glasses out loud, Trixie at the other, and you at the back, steering. Freya sings the whole way up the row, the fisherman and the goat, all the verses." },
         { goto: "commons_beach", travel: 3 },
         { text: "At the steps of bungalow two she stops, turns, and looks at you as if you were several people, all of them nice." },

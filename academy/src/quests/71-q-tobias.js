@@ -38,7 +38,7 @@
 //          Flag q_tobias_pages); erst damit gibt es die Übergabe-Optionen. Danach Schlaf.
 //   6→7    Übergabe ab N+1 (sieben Tage): Gesprächsoption bei Dex, Mika oder Dot. Enzo gibt Leos Deck und alles „Gefundene“ zurück
 //          (STORY.glasscase.clear). Verpasst: Tobias gibt es Dex selbst (hand = "self").
-//   7      Leo zurück (Tag ≥ H, wo Leo steht): Box mit dem Filzstift-LEO, er will sofort spielen; ohne kleinen Gigantisaur kein King
+//   7      Leo zurück (Tag ≥ H, wo Leo steht): das Deck lose, Leo zählt es in seine Box mit dem Filzstift-LEO, er will sofort spielen; ohne kleinen Gigantisaur kein King
 //          Trex. Kennt Rowan Baylees Deck: Baylee holen, er gibt Leo wortlos einen (Deck leo_trex). Optional ein Spiel ohne Einsatz.
 //   Post   Montag P (gesperrt: Dienstag; Ersatz der Tag danach) 14:00–16:45 am Campus Store: die Postanweisung, drei Zeilen („For the trip. Go on. — T.“),
 //          danach „Rest's spoken for“; am Morgen darauf (frühestens nach dem Nell-Abend, nie auf dem Pryor-Weg) liegt in Nells Dose mehr
@@ -818,12 +818,12 @@ scene("q_tobias_hand_dot", {
 scene("q_tobias_leo_back", {
   steps: [
     SET("q_tobias_leo_back", "with"), SET("q_tobias_leo_t", (s) => s.day * 1440 + s.minutes),
-    N("Tobias catches you up before you've said a word, a deck box under his arm, and nods at the twins."),
+    N("Tobias catches you up before you've said a word, a deck in one fist with two rubber bands round it, and nods at the twins."),
     { show: ["tobias", "leo", "luz"] },
-    N("Leo sees you first, and then he sees the box in Tobias's hand, the box with LEO on it in felt pen, and he stops being a person and becomes a noise."),
+    N("Leo sees you first, and then he sees what's in Tobias's hand, and the dinosaur on the top card, and he stops being a person and becomes a noise."),
     LE(`"That's MY—"`),
-    LU(`"—that's his BOX, that's his actual box, Leo, open it, open it—"`),
-    N("Everything is there. King Trex and King Trex, the Qinglong, the big Demon, fifty-six others."),
+    LU(`"—that's his DECK, that's his actual deck, Leo, count it, count it—"`),
+    N("Out of Leo's jacket comes the empty box with LEO on it in felt pen. He counts the cards back into it out loud. Everything is there. King Trex and King Trex, the Qinglong, the big Demon, fifty-six others."),
     N("Tobias puts the blue marble in last, on top, without a word.", { when: (s) => !((s.items || {})["Leo's Blue Marble"] > 0) }),
     N("Tobias looks at you. You put the blue marble in last, on top, and he gives you a look that might be approval.", { when: (s) => (s.items || {})["Leo's Blue Marble"] > 0 }),
     { when: (s) => (s.items || {})["Leo's Blue Marble"] > 0, item: "Leo's Blue Marble", n: -1 },
@@ -855,7 +855,7 @@ scene("q_tobias_leo_back", {
       OPT("\"Another day. Go and show your dad.\"", [N("They go off at a run, the box held between them like a trophy, the way you'd carry something that might still get away.")])
     ] },
     AFF("leo", 3, "Got his deck back"), AFF("luz", 2, "Got his deck back"),
-    NOTE("leo", "Got his deck back, in the box with LEO on it, and his blue marble too."),
+    NOTE("leo", "Got his deck back, counted it into the box with LEO on it, and his blue marble too."),
     { when: F("q_tobias_baylee"), ...NOTE("leo", "Baylee gave him a Gigantisaur Triceras without a word, so his King Trex can come out.") },
     { when: F("q_tobias_baylee"), ...LEARN("baylee_x_q_gave_leo") },
     TO(`"Kid's sorted." He watches them go. "That's one."`),
@@ -980,7 +980,7 @@ const LOANBACK = [
 scene("q_tobias_lapsed_talk", {
   steps: [
     { show: "tobias" },
-    TO(`"Vance." A nod. "Sorted it. The kid's got his box back, and the bloke with the sunglasses had a boring conversation. Keeley's got her trip."`),
+    TO(`"Vance." A nod. "Sorted it. The kid's got his deck back, and the bloke with the sunglasses had a boring conversation. Keeley's got her trip."`),
     TO(`"You was busy. Ain't nothing owed either way, yeah?"`, { when: NOT(OWED) }),
     TO(`"You was busy. Ain't nothing owed now, neither."`, { when: OWED }),
     ...LOANBACK,
@@ -1048,7 +1048,7 @@ const REMIND = (s) => {
   if (st === 6 && !F("q_tobias_pages")(s)) return `"Going back to the bloke's shed on my own tonight. Quicker, and nobody to mind."`;
   if (st === 6) return `"Copy wants reading by somebody the quay listens to. Dex, or the girl in his shop, or Pryor. Your pick, Vance."`;
   if (st === 7 && !V(s, "q_tobias_post")) return `"Post, ${WHEN(s, D(s, "P"))}, Cati's window. After your classes. I need your hand for the writing."`;
-  if (st === 7) return `"Kid's box wants handing back. He's about town of a weekend, him and his sister."`;
+  if (st === 7) return `"Kid's deck wants handing back. He's about town of a weekend, him and his sister."`;
   return null;
 };
 OPTS.tobias = [

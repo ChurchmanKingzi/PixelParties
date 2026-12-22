@@ -85,7 +85,7 @@ scene("mf_toaster_gift", {
     { when: (s) => !s.flags["mf_toaster_bench"], say: "maisie", text: "\"Rowan! You're just in time. Fiona's toaster, love. Fortnight's work, at night, out of a skip. Black, belled and shy.\"" },
     { say: "maisie", text: "\"Hold that a sec.\" A fire blanket, folded, into your arms. \"Just in case. It's always just in case.\"" },
     { say: "fiona", text: "\"The candle must go out.\" Low. \"Or nothing will happen.\"" },
-    { text: "Fiona bends and blows out her own candle. Nobody on the row has ever seen her do that in company." },
+    { text: (s) => "Fiona bends and blows out her own candle. " + (((s.vars || {}).sf_stage || 0) >= 2 ? "The last time she did that on this porch it was a lesson. Tonight nobody is being taught." : "Nobody on the row has ever seen her do that in company.") },
     { text: "In the dark the toaster ticks. Then it hums. Then it smells, faintly and then not faintly at all, of toast." },
     { text: "The bell rings once, small and clear. A spark jumps out of the slot, with a thread of smoke behind it." },
     { choice: [

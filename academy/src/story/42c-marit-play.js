@@ -238,7 +238,7 @@ scene("marit_matinee", { steps: [
   { when: NOT(GOOD), say: "marit", text: "\"He plays like a man who has lost a **THOUSAND** times, and will lose a thousand more, and comes back *every single* —\" Aside, to the stalls: \"(Like me. Look it up.)\"" },
   { choice: [
     { text: "Play it as written.", steps: [
-      { when: GOOD, text: "The Stranger wins, as written, in four turns. The Lantern Girl loses everything she loves by turn six and dies of it, beautifully, across the crate." },
+      { when: GOOD, text: "The Stranger wins, as written. The Lantern Girl loses everything she loves by turn six and dies of it, beautifully, across the crate." },
       { when: NOT(GOOD), text: "Cas does the wind with his whole chest. The Lantern Girl's cards go up into the air and come down all over the stage, and the Stranger wins by weather." },
       { when: NOT(GOOD), say: "marit", text: "\"*CHEATED* by the **NORTH!**\" Flat on her back among the cards. Ordinary, to the ceiling: \"It's the only way either of us wins anything.\"" } ] },
     { text: "Play the wrong card on purpose, so she wins.", steps: [

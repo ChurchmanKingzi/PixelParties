@@ -31,8 +31,8 @@ Lampenfieber, Wärme, ein leiser Moment hinter dem Vorhang.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1720 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `marit_matinee` — 42c-marit-play.js:190 · ~1720 Wörter
+**Code-Szenen** (1, zusammen ~1717 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `marit_matinee` — 42c-marit-play.js:190 · ~1717 Wörter
 
 **Auslöser:**
 - Ereignis `pp_marit_matinee` → `marit_matinee`, Tag 21 11:15–12:00

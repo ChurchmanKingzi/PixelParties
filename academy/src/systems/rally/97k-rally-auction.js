@@ -36,7 +36,7 @@ RL.station({ id: "auction", name: "Fish Auction", place: "fish_market", host: "t
 
 // ═══════════ Zustand der Auktion ═══════════
 // a = RL.sst(s, "auction"): lot (1|2), p (Preis), lead (Bieter-ID oder ""), c (Rufe 0–3), j (Rowan ist bei diesem Los gesprungen),
-//   used: { freya, jessica } (einmalige Gebote), who/line (Rivalengebot dieser Runde), sold (Los zugeschlagen), lot1 / won / done, paid
+//   lot1j (bei Los 1 gesprungen), used: { freya, jessica } (einmalige Gebote), who/line (Rivalengebot dieser Runde), sold (Los zugeschlagen), lot1 / won / done, paid
 const AU = (s) => RL.sst(s, "auction");
 const LOTS = { 1: "A crate of cards for the rally box", 2: "The lava-glass marble" };
 // Rivalen in fester Reihenfolge; bid(a) → neues Gebot oder 0. Höchstens einer bietet pro Runde.
@@ -173,7 +173,7 @@ scene("rl_auction", { steps: [
   // ── Los 1: Kiste mit Karten ──
   OX("\"Lot one! A crate from the council's cupboard: cards for your rally box! Two of them, your choice when you win! Who'll start me? Anybody start me?\""),
   ...LOT(1),
-  { run: (s) => { const a = AU(s); a.lot1 = a.lead || ""; a.lot1p = a.p; } },
+  { run: (s) => { const a = AU(s); a.lot1 = a.lead || ""; a.lot1p = a.p; a.lot1j = a.j ? 1 : 0; } },
   { fx: "rl:call" },
   { when: (s) => AU(s).lot1 === "rowan", say: "tomasz", text: (s) => "\"SOLD! To the Herrings, for " + WORD(AU(s).p) + "!\" The mallet comes down so hard the dish on the block jumps." },
   { when: (s) => AU(s).lot1 === "rowan", run: (s) => { const p = AU(s).p; RL.st(s).tok = Math.max(0, RL.tokens(s) - p); }, text: (s) => "You count " + WORD(AU(s).lot1p) + " brass tokens into Ox's enormous palm. He opens the crate for you: Commons, smelling faintly of herring." },

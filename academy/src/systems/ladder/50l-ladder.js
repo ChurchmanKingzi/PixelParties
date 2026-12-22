@@ -375,7 +375,7 @@ const postCase = (s, id) => { const lid = planLid(s, id);
   if (lid || s.minutes >= HM("21:15")) return "go";
   return DICE(s, "post" + id) % 2 ? "talk" : "stay"; };
 const POST_WON = [   // Rowan hat gewonnen (die Figur spricht)
-  "\"Still going over that last turn.\" A rueful look back at the steps. \"Good game, Vance.\"",
+  "\"Still going over that last turn.\" A rueful look back at the steps. \"Good game.\"",
   "\"I'll have that line back, you know.\" Said without heat. \"Not today. But I will.\"",
   "\"You played that cleaner than I did.\" A shrug. \"Annoying. Good game.\""];
 const POST_LOST = [  // Rowan hat verloren

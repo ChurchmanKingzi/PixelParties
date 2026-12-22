@@ -204,7 +204,7 @@ Why the Auxiliary. The bargain was one year at the Academy; nobody said which ma
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("rafa", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (68):
+- Quellen (69):
   - +1 `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) „Brought the plates scraped“ [Option „Scrape the next stack and carry it over.“]
   - +2 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Said what was wrong“ [wenn nicht met_rafa › Option „"A cocoa. Some time before midnight."“]
   - +1 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Asked, then took the mug“ [wenn nicht met_rafa › Option „"Is this official? You don't look like crew."“]
@@ -257,6 +257,7 @@ Why the Auxiliary. The bargain was one year at the Academy; nobody said which ma
   - -1 Freetime rafa „Ate on the way“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - -1 Freetime rafa „Rushed him at the grill“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - +2 Freetime rafa „Took the tongs so he could eat“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
+  - +1 Freetime rafa „Liked the fire“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - +1 Freetime rafa „Wanted a skewer“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - +1 Freetime rafa „Asked what it was for“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - +1 Freetime rafa „Bought him something off the list“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]

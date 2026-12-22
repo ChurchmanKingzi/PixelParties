@@ -25,7 +25,7 @@ Im Steuerhaus der Fähre zählt Kapitän Abel Stroud Rowan ohne sich umzudrehen 
 - Hat Rowan Teobalt kennengelernt und von der Ausladeordnung gehört, bestätigt Abel: dreimal gefragt, beim dritten Mal mit Diagramm; „He'll be running something by Christmas. Probably me.“
 - Karten: spielt nur einmal im Jahr an Land, mit dem Spaßdeck Race Boats, und verliert („Ask me in May“, `abel_game_may`). Sagt Rowan ehrlich, er habe nie an einem echten Tisch gespielt und die Hände zitterten, erfährt Abel `rowan_x_plays_online`, `rowan_x_first_table`, `rowan_x_hands_shake` und zeigt seine eigene zitternde Hand beim Anlegen (`abel_knows_hands`, Rowan weiß `abel_x_hands_shake`).
 - Snapper: Unter der Plane eine Kiste Snapper für Mrs Fuentes (Mama Odalys, Commons-Küche) – „No message. Just — it's good snapper.“ (`abel_told_snapper`). Bietet Rowan das Tragen an, bekommt er die Kiste (`has_snapper`, wirkt in `ferry_docks`); sonst trägt sie „one of the lads“. Neckt Rowan wegen Mrs Fuentes, wird Abel rot und gekränkt (Aff −1); Rowan ahnt `abel_7` (er will ihr seit Jahren etwas sagen).
-- Warum er zählt (`abel_t_count`): „Lists are paper … I count who is.“ Einmal einer zu viel (ein Cellist auf der falschen Fähre), nie einer zu wenig auf See; „for four hours you're mine, lad“.
+- Warum er zählt (`abel_t_count`): „Lists are paper … I count who is.“ Einmal einer zu viel (ein Cellist auf der falschen Fähre), nie einer zu wenig auf See; „for one night you're mine, lad“.
 - Läuft Baylee mit (`follow_baylee`), tauschen er und Abel einen Krempengruß (gegenseitig +1); Nathan jubelt darüber.
 
 ## Ton

@@ -120,7 +120,7 @@ Tomi ist der Buchmacher und Händler der Commons: Er sitzt auf der Stufe von Bun
 - Tag 1 13:56 · `pl_r1_opponents` (spine/optional, 10 Zeilen) — Zwischen Runde 1 und 2 stehen die fertigen Spielerinnen und Spieler vor und in den Domes. Rowan spricht mit Rox, Rana, Tomi, Hedda, Inya, Ed und anderen; Natha…
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 9 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
 - Tag 1 18:00 · `supper_call` (spine/mandatory, 3 Zeilen) — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, …
-- Tag 1 · `meet_tomi` (character/optional, 125 Zeilen) — Auf der Lehne einer Lounge-Bank führt Tomi das Wettbuch des Schiffs – auch auf Rowan. Rowan kann auf den Tisch wetten, für drei Smug Coins Gideons Spielweise k…
+- Tag 1 · `meet_tomi` (character/optional, 128 Zeilen) — Auf der Lehne einer Lounge-Bank führt Tomi das Wettbuch des Schiffs – auch auf Rowan. Rowan kann auf den Tisch wetten, für drei Smug Coins Gideons Spielweise k…
 - Tag 2 07:00 · `day2_morning` (spine/mandatory, 4 Zeilen) — Rowan wacht im Bungalow neben Nathan und Baylee auf; Nathan bittet ihn, auf der Ladder-Tafel nach seiner Zeile zu sehen, weil er es selbst nicht kann. Mamas Gl…
 - Tag 2 11:00 · `or_tour_stations` (spine/mandatory, 7 Zeilen) — Am Brunnen teilen sich die drei Häuser auf; die Commons bekommen Tavita Leota, der jeden Namen aufruft („Seventeen of eighteen“, Hale fehlt). Die Quad-Runde en…
 - Tag 2 11:10 · `or_umbra` (main/mandatory, 5 Zeilen) — Letzte Station der Quad-Runde: Tavita dreht die Commons-Gruppe nach Norden. Auf dem Grat steht Umbra House, halb eingerüstet. Tavita nennt es „Building site. K…
@@ -152,7 +152,7 @@ Tomi ist der Buchmacher und Händler der Commons: Er sitzt auf der Stufe von Bun
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
 - `tomi_habit` [habit] 'Friend price' — which is the same as the price — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht met_tomi]; `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht isle_tomi_done › wenn !met_tomi]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the foot of th…]; `mn_tomi` (Tag 11, „Neben Tomi im Kino“) [Option „Buy a bag of popcorn. (2 coins)“ › wenn !mn_popcorn && (s.coins || 0) >…]; +1
-- `tomi_x_anime` [hobby] He studies the gambling anime for tells and rates Kaiji as a business course. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"] === i › wenn nicht …]
+- `tomi_x_anime` [hobby] He studies the gambling anime for tells and rates Kaiji as a business course. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"] === i › wenn nicht …]; Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn !!s.flags[k] › wenn nicht !!s.va…]
 - `tomi_x_backs_inya` [relation] He put two coins of his own on Inya against Gideon, off the book, because she is a gray collar. — *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"What's the book on the table?"“ › wenn !table_resolved › Option „"Who'…]
 - `tomi_x_bike_trade` [history] His best trade was a cereal-box promo for a bike; the bike became his first binder. — *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn !(chat_tomi_1 && chat_tomi_2 && chat_tomi_3 && chat_tomi_x && (deck_known_…]
 - `tomi_x_bungalow5` [history] He lives in Bungalow 5 of the Commons and trades from its step. — *möglich*: `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht isle_tomi_done]; `laundry_fold` (Tag 1, „Fremde Wäsche falten“); `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn !s.flags["met_" + id]]
@@ -369,7 +369,7 @@ Why the Auxiliary. He signed up for the event-staff track the day he read what i
 - Haltung bex→tomi +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 - Haltung bex→tomi +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 - Haltung bex→tomi +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
-- Haltung bex→tomi +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→tomi +1 (Caught one of her references) — Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn !!s.flags[k]…]
 - Haltung bex→tomi +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 
 ### Flags rund um Tomás "Tomi" Reyes (gesetzt → gelesen)

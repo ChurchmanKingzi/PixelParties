@@ -81,7 +81,7 @@ Inya klingt in der Freetime wie eine Spielerin zwischen zwei Partien: Lage zuers
 - [ ] **`mn_inya_overboard` wird nach Tag 11 nie gelesen:** Woche 2 (Tag 12–14) eine Zeile, die das Versprechen prüft („You kept it in there. I checked with Livvie. She doesn't know anything. Good.“).
 - [ ] **`date_kiss_inya` / `romance_inya` ohne Freetime-Echo:** eine sachliche Zeile je Woche (ab Tag 6), z. B. „Bench, after supper. That's not a date. It's a debrief.“
 - [ ] **`inya_cocoa_owed` nach Tag 5:** wird nur bis zum Date eingelöst; ohne Date bleibt die Schuld ewig offen → Woche 2 Option „"Cocoa. Now."“ mit `-flag`.
-- [ ] **`inya_rematch_promised` ohne Auflösung:** das versprochene Ladder-Spiel hat keine Szene. Woche 2/3: Option „"Our game. Today."“ → Duell (Ranked), danach Notizbuchzeile; nach zweitem Aufschub endgültig −2 und keine weitere Bitte.
+- [ ] **`inya_rematch_promised`:** Jedes Spiel gegen sie ab Tag 2 löst es ein („That game you owed me. … Paid.“, `inya_game_paid`); eine eigene Szene für das versprochene Ladder-Spiel fehlt noch. Woche 2/3: Option „"Our game. Today."“ → Duell (Ranked), danach Notizbuchzeile; nach zweitem Aufschub endgültig −2 und keine weitere Bitte.
 - [ ] **`told_inya_nerves`, `chal_inya_no`, `inya_rematch_offered` ungelesen:** je eine Zeile in post_placement/day2 („Your hands. Still?“ / „You turned me down on my own bed. I've counted it.“).
 - [ ] **`inya_x_hero_first` (offen):** nur als Kartenmoment in einem Freundschaftsduell mit der Karte in Rowans Deck; Erzähltext beschreibt den Tell, nicht die Bedeutung.
 - [ ] **Admiral Buttons (`inya_6`, offen):** Woche 3, Friend, Commons-Strand am Abend; vorher Rasse/Namen-Widerspruch zu `date_inya` klären.
@@ -116,10 +116,10 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | day2 | 2 | `Grund` `duel_terraces` `cafeteria` `arcade` `commons_beach` | 47 | 16 | 0 | **0** | 4 Fakten |
 | classes | 3, 5 | `Grund` | 22 | 10 | 0 | **0** | 2 Fakten |
 | club_fair | 3–4 | `Grund` | 15 | 8 | 0 | **0** | 3 Fakten |
-| bonfire | 5–6 | `Grund` | 14 | 2 | 0 | **0** | 4 Fakten |
+| bonfire | 5–6 | `Grund` | 15 | 2 | 0 | **0** | 4 Fakten |
 | town | 6–7 | `Grund` | 14 | 2 | 0 | **0** | 4 Fakten |
 | beach | 7 | `Grund` | 17 | 11 | 0 | **0** | 2 Fakten |
-| week2 | ab 8 | `Grund` | 20 | 3 | 1 | **0** | 2 Fakten |
+| week2 | ab 8 | `Grund` | 21 | 3 | 1 | **0** | 2 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 23 | 6 | 0 | **0** | 3 Fakten |
 | ambient | — | `Grund` | 4 | 0 | 0 | **0** | 5 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | 3 Vorrat-Zeilen | | | | |
@@ -127,17 +127,17 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:2261` (14 Zeilen):
+`93-talk-g1.js:2297` (14 Zeilen):
 
 - [(s) => !!(STORY.quest && STORY.quest.done(s, "inya")) && !(STORY.quest.hosted(s, "inya") …] )) && !(STORY.quest.hosted(s, … ) && !(s.flags || {}).memories_back_inya), t: … Commodore did six hops this morning. Six. I wrote it down.\" A short look. \"Do…
-- [UPK()] + CAP(UP(s).t) + … A short look. \"Be there. Don't be early. Early is showing off.\"
+- [UPM("inya")] ), t: (s) => … + CAP(UP(s, … .\" A short look. \"Be there. Don't be early. Early is showing off.\"
 - [LADDER] \"You're at … . Challenge up, never down. Down is for people who want to feel nice about themselves.\"
 - [(s) => s.minutes >= 840 && s.minutes < 1080] \"I'm usually at the arcade in town in the afternoons. There's a cabinet nobody's beaten.\" A beat. \"Yet.\"
 - [(s) => s.minutes >= 1140] \"Steps of bungalow three after supper. Bring a deck if you want to lose properly.\"
 - [immer] \"A rabbit's teeth never stop growing.\" In the flat voice other people keep for tax law. \"That isn't relevant. I just thought you should know.\"
 - [AFTN] \"It's hot. Rabbits hate heat.\" A pause. \"I'm not a rabbit. I still hate it.\"
 - [(s) => s.day >= 4 && s.day <= 60] \"There are wild ones in the dunes behind the row. Dusk, and first thing. Brown, white scut.\" A short look. \"Don't go and look at them. There's a buzzard tha…
-- [(s) => WEEKDAY(s) && s.minutes >= 840 && s.minutes < 1080] \"The Battle Team's in the Great Arena till six. Nobody gets in. I've looked through the door twice.\" A pause. \"Three times.\"
+- [(s) => WEEKDAY(s) && s.minutes >= 840 && s.minutes < 1080 && !s.flags.team_pick] \"The Battle Team's in the Great Arena till six. The stands are open. I've been twice.\" A pause. \"Three times.\"
 - [(s) => s.day >= 7 && !!s.flags["met_rana"]] met_rana … \"Rana re-sleeved her Cybugs black. Black on black. She thinks nobody notices.\" A short look. \"I noticed.\"
 - [(s) => s.day >= 21 && s.day <= 26 && !!s.flags["inya_name_out"] && !s.flags["inya_e2_done…] inya_name_out … inya_e2_done … cupwk_late_ok … ) >= 1, t: (s) => … + WORDS(INYA_DIP(s, … .\" She doesn't look up from the notebook. \"It's a dip. Dips end.\"
 - [(s) => s.day >= 21 && s.day <= 26 && !!(s.flags["inya_e2_done"] || s.flags["cupwk_late_ok…] inya_e2_done … cupwk_late_ok … ) >= 1, t: (s) => … + WORDS(INYA_DIP(s, … + (INYA_DIP(s, … ) <= 0 ? … + CAP(WORDS(INYA_DIP(s, … ) + … A short look. \"That's not…

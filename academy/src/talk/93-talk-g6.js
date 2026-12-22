@@ -436,14 +436,16 @@ const CHAT = {
     { when: AT6("baraka", "pool"), t: "\"No running on the deck. I'm saying it to you so I don't have to say it to them.\"" },
     { when: (s) => WHERE("baraka", s) !== "pool", t: "\"Hot again. The first-years drink coffee and wonder why they faint. It's the coffee.\"" },
     { when: RANKED, t: (s) => "\"" + UP(RANKWORDS(s)) + " on the board, is it? Ranks move. Bodies move slower. Don't play six hours straight.\"" },
-    "\"Half your year sits in the arena stands in the afternoons, watching the Battle Team. Sit up straight while you watch. Your back is listening.\"",
+    { when: (s) => !s.flags.team_pick, t: "\"Half your year sits in the arena stands in the afternoons, watching the Battle Team. Sit up straight while you watch. Your back is listening.\"" },
+    { when: (s) => !!s.flags.team_pick, t: "\"Half your year sits in the arena stands in the afternoons, watching you train. Sit up straight while they watch. Your back is listening. So is Coach Delgado.\"" },
   ],
   sebastian: [
     TIP("c", (x) => Q(x.t) + " A single dimple. " + Q(x.p || "I mention it so that nobody can say they weren't told.")),
     "\"The council sits on Mondays and Thursdays at two, in the chamber. Any student may attend. Almost none do, which is how the rest of us get our way.\"",
     "\"A calm day. Nobody has asked me for anything that isn't in the rules.\"",
     { when: RANKED, t: (s) => "\"" + UP(RANKWORDS(s)) + ". A respectable place to start from, and an even better one to leave.\"" },
-    "\"The Battle Team's practice is closed. The stands are not. Sit in the stands, Wildcard. Being seen to watch is half of being seen.\"",
+    { when: (s) => !s.flags.team_pick, t: "\"The Battle Team's practice is closed. The stands are not. Sit in the stands, Wildcard. Being seen to watch is half of being seen.\"" },
+    { when: (s) => !!s.flags.team_pick, t: "\"The captain's own pick. The council was delighted to hear of it.\" The dimple. \"Afterward. One prefers to be delighted beforehand, but I'm told she has never in her life filled in a form.\"" },
   ],
   felix: [
     { when: (s) => s.minutes >= 900 && s.minutes < 1080, t: "\"The light's gone yellow. It does that at four. Everything looks like an old photograph for twenty minutes.\"" },
@@ -502,7 +504,8 @@ const CHAT = {
     "\"Board's clattering again. Somebody moved. Not you.\" The early laugh. \"Relax. It's a joke.\"",
     "\"Gray collars on the terraces again. It's a free country. It isn't a free table.\"",
     TIP("c", (x) => "\"Big week, isn't it? " + x.t + " Don't be late. People notice who's late.\" He would know."),
-    "\"The Battle Team doesn't need a stall at a fair. It doesn't need anything. That's the point of it.\"",
+    { when: (s) => !s.flags.team_pick, t: "\"The Battle Team doesn't need a stall at a fair. It doesn't need anything. That's the point of it.\"" },
+    { when: (s) => !!s.flags.team_pick, t: "\"Captain's pick. Nice pin.\" His eyes stay on it half a second too long. \"What'd that run you? Relax. Everything runs somebody something.\"" },
     "\"Nice deck box. Where'd you get it?\" He doesn't wait. \"Never mind. I'll find out.\"",
   ],
   chuck: [
@@ -1014,7 +1017,7 @@ TALK("gani", "club_fair", [
   SAY("gani", "\"Demonstrations at half past three. A hundred and forty people, one portable table, and an extension cord I don't trust.\" Into the headset: \"Standing by.\" To you: \"Don't trip on my crosses. They're there so nobody trips.\"", AT6("gani", "fair")),
   { when: AT6("gani", "fair"), ...LEARN("gani_habit") },
   SAY("gani", "\"The fair went fine. The extension cord held.\" He pats a coil of it on his shoulder. \"I've thanked it. You laugh. It held.\"", (s) => WHERE("gani", s) !== "fair"),
-  SAY("gani", "\"Friday's the bonfire. No rig, no lights, just fire. My night off. Fire never drops a cue.\"", (s) => WHERE("gani", s) !== "fair" && s.day <= 5),
+  SAY("gani", (s) => "\"" + (s.day === 5 ? "Tonight's" : "Friday's") + " the bonfire. No rig, no lights, just fire. My night off. Fire never drops a cue.\"", (s) => WHERE("gani", s) !== "fair" && s.day <= 5),
 ], ["\"Mind the crosses.\""]);
 
 TALK("gani", "town", [
@@ -1698,7 +1701,7 @@ TALK("chuck", "classes", [
 
 TALK("chuck", "club_fair", [
   TXT("Chuck drifts through the Club Fair with his mug, signing up for everything: the astronomy club, the gardening club, a first-year's petition, twice, in two different inks.", AT6("chuck", "fair")),
-  SAY("chuck", "\"When Tarleinn and I crossed the Sandlands—no, stay, this is relevant—we had one canteen and a deck of forty. Guess which one we rationed.\""),
+  SAY("chuck", "\"When Tarleinn and I crossed the Sandlands—no, stay, this is relevant—we had one canteen and a deck of sixty. Guess which one we rationed.\""),
   { think: "Tarleinn. My online handle. He can't possibly know that. He's just telling a story." },
   LEARN("chuck_x_tarleinn"),
   SAY("chuck", "He waits, delighted, for an answer you don't have. \"Exactly! Clubs are just like that.\" And he is off before you can ask how.", AT6("chuck", "fair")),

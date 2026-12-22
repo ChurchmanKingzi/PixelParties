@@ -120,7 +120,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | day2 | 2 | `Grund` `fish_market` `harbor` `rare_lobby` | 34 | 11 | 1 | **0** | 3 Fakten |
 | classes | 3, 5 | `Grund` | 10 | 3 | 0 | **0** | 3 Fakten |
 | club_fair | 3–4 | `Grund` | 10 | 4 | 0 | **0** | 3 Fakten |
-| bonfire | 5–6 | `Grund` | 14 | 7 | 0 | **0** | 7 Fakten |
+| bonfire | 5–6 | `Grund` | 15 | 8 | 0 | **0** | 7 Fakten |
 | town | 6–7 | `Grund` | 14 | 5 | 0 | **0** | 5 Fakten |
 | beach | 7 | `Grund` | 14 | 9 | 0 | **0** | 4 Fakten |
 | week2 | ab 8 | `Grund` | 13 | 5 | 0 | **0** | 5 Fakten |
@@ -131,7 +131,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:1677` (8 Zeilen):
+`93-talk-g3.js:1695` (8 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … + CAP(e.what) + … + e.when + … + e.where +
 - [immer] \"Supper's at Mama's from six till seven-thirty. She's doing beans. She's always doing beans. That's not a complaint; that's a religion.\"

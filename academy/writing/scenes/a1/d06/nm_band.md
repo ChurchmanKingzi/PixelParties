@@ -18,7 +18,7 @@ Die Blaskapelle spielt, Pippa liegt mit der Kamera rücklings auf dem Pflaster, 
 
 ## Festgelegt
 - Auf jedem Pfad: Blaskapelle aus vier Spielern mit drei Melodien, die sie „as often as possible“ spielen. Pippa liegt mitten unter den Laternen flach auf dem Pflaster, Kamera senkrecht nach oben; Leute steigen über sie.
-- Inya (Alias „small dark-haired girl“) gewinnt am Ringwurfstand den Plüschhasen, „the big prize. Nobody's had the rabbit tonight“; sie behauptet, ihn nicht zu behalten, und behält ihn offensichtlich. Rowan und Tomi sind Zeugen (`inya_x_plush_rabbit`) — außer in der Pippa-Fassung, in der Rowan es nicht sieht. Tomi macht das Buch („Inya at evens“) und sagt „the book pays out on Bell“ (Inya Bell).
+- Inya (Alias „a small girl with mint-green hair“) gewinnt am Ringwurfstand den Plüschhasen, „the big prize. Nobody's had the rabbit tonight“; sie behauptet, ihn nicht zu behalten, und behält ihn offensichtlich. Rowan und Tomi sind Zeugen (`inya_x_plush_rabbit`) — außer in der Pippa-Fassung, in der Rowan es nicht sieht. Tomi macht das Buch („Inya at evens“) und sagt „the book pays out on Bell“ (Inya Bell).
 - Wette (10 SC): Inya trifft mit Ring zwei und drei, Rowan bekommt 20 SC ausgezahlt → `nm_bet_inya`, Inya +1. Tomi notiert Rowans Namen „very small“.
 - Selbst werfen (3 SC): alle drei daneben (der dritte auf dem Fuß des Standbesitzers); Inya: „You're throwing with your shoulder. It's the wrist.“ und gewinnt den Hasen mit fremden Ringen → `nm_rings`, Inya +1.
 - Neben Pippa legen: „Don't move. You're in the corner of this one.“ → Pippa-Foto `nm_pippa_cobbles` (Laternen von unten, Rowans Schulter in einer Ecke), Pippa +1.
@@ -35,8 +35,8 @@ Jahrmarktsleicht und komisch (Ringe „like a sheep“, der Hase „like a priso
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~338 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `nm_band` — 53-night-market.js:117 · ~338 Wörter
+**Code-Szenen** (1, zusammen ~340 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `nm_band` — 53-night-market.js:117 · ~340 Wörter
 
 **Auslöser:**
 - Ereignis `nm_band` → `nm_band`, Tag 6 19:15–20:30

@@ -31,7 +31,7 @@ Ruhepunkt zwischen den Beats, ein Atemzug Stimmung.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~126 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_sit` — 52-bonfire.js:539 · ~126 Wörter
+- `bf_sit` — 52-bonfire.js:541 · ~126 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

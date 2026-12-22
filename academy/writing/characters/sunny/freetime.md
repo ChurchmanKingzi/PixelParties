@@ -120,7 +120,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | post_placement | 1 | `Grund` | 20 | 5 | 1 | **0** | 15 Fakten |
 | evening1 | 1 | `Grund` | 19 | 8 | 1 | **0** | 8 Fakten |
 | day2 | 2 | `Grund` `rare_lobby` | 21 | 10 | 0 | **0** | 5 Fakten |
-| classes | 3, 5 | `Grund` | 14 | 4 | 0 | **0** | 4 Fakten |
+| classes | 3, 5 | `Grund` | 15 | 4 | 0 | **0** | 4 Fakten |
 | club_fair | 3–4 | `Grund` | 9 | 3 | 1 | **0** | 8 Fakten |
 | bonfire | 5–6 | `Grund` | 9 | 2 | 0 | **0** | 4 Fakten |
 | town | 6–7 | `Grund` | 18 | 6 | 0 | **0** | 4 Fakten |
@@ -133,13 +133,13 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:2800` (19 Zeilen):
+`93-talk-g3.js:2828` (19 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … Heads up: … + e.when + … + e.where +
 - [immer] \"Two k done before breakfast! Pool was empty. Just me and the line on the bottom. Best conversation I've had all day.\"
 - [immer] \"Swim squad this afternoon, Wednesday, at the pool! Bring a towel and no dramas. I've got a whistle and I'm not afraid to use it.\"
 - [immer] \"Noor's in the library till six. If you need a ruling, that's where it lives. Knock on the table, not the book. She hates it when you knock on the book.\"
-- [immer] \"Coach Delgado's got the Battle Team in the Great Arena till six. Door's shut. I stood outside once and listened. It sounds like a very polite war.\"
+- [immer] ), (s) => !s.flags.team_pick), t: … Coach Delgado's got the Battle Team in the Great Arena till six. Stands are open. I sat in once with my eyes shut and liste…
 - [immer] \"Six o'clock, five lengths of your cove! Two hundred meters point to point. Come and count. If you lose count, I'm adding two.\"
 - [immer] \"Saw your line on the board. … Up there with the quick ones. Don't get comfy; comfy's slow. … Plenty of board above you. That's not bad news. That's a lane.
 - [immer] , 2), (s) => !(STORY.romance && STORY.romance.route(s))), t: … Rowan! Lane four's yours. I don't save lanes. So.\"

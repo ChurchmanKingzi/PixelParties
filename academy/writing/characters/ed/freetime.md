@@ -115,7 +115,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | day2 | 2 | `Grund` `commons_beach` `cafeteria` `gym` `beach_cove` `main_street` | 59 | 20 | 1 | **0** | 2 Fakten |
 | classes | 3, 5 | `Grund` | 24 | 5 | 0 | **0** | 2 Fakten |
 | club_fair | 3–4 | `Grund` | 21 | 3 | 0 | **0** | 4 Fakten |
-| bonfire | 5–6 | `Grund` | 28 | 9 | 0 | **0** | 2 Fakten |
+| bonfire | 5–6 | `Grund` | 29 | 9 | 0 | **0** | 2 Fakten |
 | town | 6–7 | `Grund` | 24 | 6 | 0 | **0** | 3 Fakten |
 | beach | 7 | `Grund` | 24 | 4 | 0 | **0** | 2 Fakten |
 | week2 | ab 8 | `Grund` | 29 | 8 | 0 | **0** | 3 Fakten |
@@ -126,7 +126,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:1070` (9 Zeilen):
+`93-talk-g2.js:1075` (9 Zeilen):
 
 - [UPK()] "Did you hear? …! Is it dangerous? It's probably not dangerous. I'm going anyway!"
 - [(s) => s.minutes >= 420 && s.minutes < 660] "Morning! I'm on our steps till eleven, working on my list. It's got nineteen things on it now! Four are ticked!"

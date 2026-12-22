@@ -82,5 +82,5 @@ Faul und neckend, am Tisch flach und genau; sie lobt nur, was Rowan wirklich get
 **Figuren (Anzahl Redezeilen):** saoirse (27), rox (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `saoirse_fan` → Logik in 55f-saoirse-fan.js, Logik in 93-talk-g4.js, Logik in 93-talk-g5.js
+- `saoirse_fan` → `bt_induction` (Tag 23–26, „Aufnahme ins Battle Team“), Logik in 55f-saoirse-fan.js, Logik in 93-talk-g4.js, Logik in 93-talk-g5.js
 <!-- GEN:END -->

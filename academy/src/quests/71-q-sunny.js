@@ -137,6 +137,8 @@ const NEXT_SLOT = (s) => { if (!AT_STAGE(2)(s) || TN(s) >= MAXN) return null; le
 // Zeiten (Sekunden): ihre alte Zeit (umgerechnet), der Alleingang, Start (Minuten: mit Noors Stillwasser 06:12, sonst 06:05)
 const OLD = 1420, SOLO = 1460;
 const AT = (s) => V(s, "q_sunny_at") || (F("q_sunny_tide")(s) ? 372 : 365);
+// Startzeit in Worten; mit gerechneter Strömung je Sturm-Verschiebung sechs Minuten später (q_sunny_race, Zweig storm)
+const AT_PAST = (s) => AT(s) === 365 ? "Five past six" : cap(WORDS(AT(s) - 360)) + " minutes past six";
 const HHMM = (m) => WORDS(Math.floor(m / 60)) + " " + (m % 60 < 10 ? "oh-" + WORDS(m % 60) : WORDS(m % 60));
 const SHPEN = (s) => { const x = SH(s); return x <= 0 ? 0 : x === 1 ? 4 : 10; };
 const BASE = (s) => SOLO - Math.min(24, GAIN(s)) + SHPEN(s) - (F("q_sunny_tide")(s) ? 8 : 0);
@@ -665,7 +667,7 @@ scene("q_sunny_race", {
     N("At the top of the slip stands a girl you don't know, very upright, with a clipboard, a pencil, and a stopwatch on a ribbon.", { when: AND(UP("noor"), NOT(NOOR_KNOWN)) }),
     NO("\"Noor Al-Sayed. Her roommate. Today, her timekeeper.\"", { when: AND(UP("noor"), NOT(NOOR_KNOWN)) }),
     IF(AND(UP("noor"), NOT(NOOR_KNOWN)), MET("noor", "Noor Al-Sayed")),
-    NO((s) => "\"The start list.\" She holds it up. One name: S. ALDANE. \"" + (F("q_sunny_tide")(s) ? "Twelve minutes past six" : "Five past six") + ", by my watch and yours. We set them together. Now, please.\"", { when: UP("noor") }),
+    NO((s) => "\"The start list.\" She holds it up. One name: S. ALDANE. \"" + AT_PAST(s) + ", by my watch and yours. We set them together. Now, please.\"", { when: UP("noor") }),
     N("You set the watches together, hers and Sunny's, to the second.", { when: UP("noor") }),
     // Baylee mit dem Handtuch
     { show: "baylee", when: UP("baylee") },
@@ -865,7 +867,7 @@ scene("q_sunny_race", {
       + ". I'm going to hate every one of them, and every hour in them, and I'm telling you now so you know it isn't about you.\""; }, { when: NOT(HOSTED) }),
     N("She looks at the swell for a long time, quite still.", { when: HOSTED }),
     SU("\"Next Saturday, then. There is time.\"", { when: HOSTED }),   // als Wirt erst ab Tag 27: immer eine Woche
-    SU("\"Noor's redone the sums already. Six eighteen. She did them in bed. In pen.\"", { when: AND(F("q_sunny_tide"), UP("noor")) }),
+    SU((s) => "\"Noor's redone the sums already. " + cap(HHMM(AT(s))) + ". She did them in bed. In pen.\"", { when: AND(F("q_sunny_tide"), UP("noor")) }),
     { flag: "q_sunny_postponed" },
     N("She goes up the shingle at a walk, which for Sunny is a kind of shouting.", { when: NOT(HOSTED) }),
     N("She goes up the shingle at a walk.", { when: HOSTED }),

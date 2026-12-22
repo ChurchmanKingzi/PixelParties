@@ -100,7 +100,7 @@ scene("day2_breakfast", {
     SAY("odalys", "She taps the upturned mug. \"And this one is Dmitri. He is coming. Dmitri is always coming.\""),
     // Dmitri kommt zu spät
     AT("07:20"),
-    N("At twenty past seven the door opens, and Dmitri comes in sideways, still in his long black coat, eyes very nearly closed."),
+    N("At twenty past seven the door opens, and Dmitri comes in sideways, still wrapped in his striped blanket, eyes very nearly closed."),
     SAY("dmitri", "\"I've come to investigate the rumor.\""),
     N("Mama turns his mug over and fills it without looking up. He drinks half of it standing."),
     SAY("dmitri", "\"Confirmed. It's bright, and everyone's loud.\""),

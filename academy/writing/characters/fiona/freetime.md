@@ -176,14 +176,14 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:4479` (13 Zeilen):
+`93-talk-g1.js:4522` (13 Zeilen):
 
 - [UPK()] + CAP(UP(s).t) + … A pause, placed with care. \"I mention it so that nobody can say they were not warned.\"
 - [(s) => s.minutes >= 1080 && s.minutes < 1260] \"I am usually in the Library after six, in the corner by the old atlases. It is the only dark corner on this island.\"
 - [AFTN] \"The sun again.\" Low and slow. \"It is very persistent. I admire that in a thing, if not in a sun.\"
 - [(s) => s.minutes >= 1260] \"The candle is lit and the row is quiet. This is the best hour, Rowan Vance. Do not spend it on me.\"
 - [immer] \"The ladder is only a list of names in order.\" A slow tilt of the head. \"Every churchyard has one.\"
-- [immer] \"I lost a game today to a deck that does nothing but return things to the hand.\" A pause. \"It felt like being tidied away.\"
+- [immer] \"I lost a game to a deck that does nothing but return things to the hand.\" A pause. \"It felt like being tidied away.\"
 - [MET_("sammy")] \"Mr. Counts is usually ten steps behind me. If you are looking for him, turn round.\"
 - [MORN] \"Good morning.\" As if confirming a rumor. \"I am told they happen every day here.\"
 - [(s) => s.day >= 9 && !!s.flags["met_maisie"]] met_maisie … \"Maisie has rewired our kettle so that it sings when it boils. Nobody asked it to sing.\" A pause. \"It sings in a minor key, at least.\"

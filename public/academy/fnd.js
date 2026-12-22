@@ -405,7 +405,7 @@
 
   // ── Sprüche (amerikanische Schreibweise; Rowans Sieg = true) ──
   const LINES = {
-    dex: ["Good. You built the forty that go round the card. Keep doing that.", "Second pick, you took the shiny one. I saw. Don't."],
+    dex: ["Good. You built the sixty that go round the card. Keep doing that.", "Second pick, you took the shiny one. I saw. Don't."],
     mika: ["Huh. You read the pass, not the cards. Most people never notice there's a pass.", "Sorry. The dogs were hungry."],
     tomi: ["Lost the game, kept the foil. Net positive. That's called business.", "I drafted for resale and still beat you. Don't feel bad. ...Feel a little bad."],
     kenji: ["Huh. Pick nine, you took the one that fits. I didn't log that. Run it back?", "Sixty-forty matchup. You were the forty. GG."],

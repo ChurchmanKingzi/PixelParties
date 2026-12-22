@@ -32,8 +32,8 @@ Gewicht ohne Pathos; Training wie für alle.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~1190 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bt_induction` — 55e-captains-choice.js:299 · ~955 Wörter
+**Code-Szenen** (2, zusammen ~1216 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `bt_induction` — 55e-captains-choice.js:299 · ~981 Wörter
 - `bt_ind_fetch` — 55e-captains-choice.js:273 · ~235 Wörter
 
 **Auslöser:**
@@ -43,6 +43,7 @@ Gewicht ohne Pathos; Training wie für alle.
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `bt_practice_seen` ← `bt_practice` (Tag 2, „Das Battle Team stellt sich vor“)
 - `lilia_e1_done` ← `lilia_recruit` (Tag 22–25, „Captain's Choice: Lilia kommt zur Reihe“) [Option „"Being watched. Getting it wrong where people could see."“]
+- `saoirse_fan` ← `sfan_spark` (Tag 2–20, „Saoirses Funke: das erste Spiel“)
 - `met_willas` ← `bt_practice` (Tag 2, „Das Battle Team stellt sich vor“); Freetime willas [wenn !s.flags["met_" + id]]; Freetime willas [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn !s.flags[…]
 
 **Entscheidungen des Spielers:**
@@ -71,8 +72,8 @@ Gewicht ohne Pathos; Training wie für alle.
 - lernt willas kennen (Willas Tann) (`bt_ind_fetch`)
 - Rowan erfährt willas_x_made_sure („When Rowan did not turn up to his first practice on his own, Willas came and fetched him:…“) (`bt_ind_fetch`)
 
-**Figuren (Anzahl Redezeilen):** rox (11), willas (7), saoirse (5), lilia (4), kenji (2), priya (2), dom (1)
+**Figuren (Anzahl Redezeilen):** rox (11), willas (7), saoirse (6), lilia (4), kenji (2), priya (2), dom (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `team_pick` → `fd_walk` (Tag 26, „Heimweg mit Nathan“), Logik in 42c-sunny-route.js, Logik in 55e-captains-choice.js, Logik in 93-talk-g4.js, Logik in 93-talk-g5.js
+- `team_pick` → `fd_walk` (Tag 26, „Heimweg mit Nathan“), Logik in 42c-sunny-route.js, Logik in 55e-captains-choice.js, Logik in 93-talk-g1.js, Logik in 93-talk-g3.js, Logik in 93-talk-g4.js, +2
 <!-- GEN:END -->

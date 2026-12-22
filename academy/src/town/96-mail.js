@@ -24,7 +24,8 @@
 //   die einem neuen Dee-Brief Zeilen anhängen darf (71-q-livvie.js: Dee merkt den Monat ohne Postanweisung).
 //   STORY.post.nextFerry(tag), STORY.post.waiting(s) (abholbereit), STORY.post.roll(s) (Pakete würfeln, aus der Szene sleep).
 // ZUSTAND: s.post = { box: [eingehend], out: [{ topic, kind, sent, dep, at }], log: [{ d, t, l }], sent: { thema: n }, n, last,
-//   home (Bucks nach Hause geschickt), rolled (letzter Würfeltag), deeAt (nächster Dee-Brief), deeN, asks: [tag, n] }.
+//   home (Bucks nach Hause geschickt), rolled (letzter Würfeltag), deeAt (nächster Dee-Brief), deeN, asks: [tag, n],
+//   seen { card, out, in, lout, lin, parcel, money } (wie oft Catis Handgriff schon beschrieben wurde: einmal voll, dann kurze Fassungen) }.
 // GELD (Spielgestalter 10.12.2026; STYLE.md Regel 14): SC gelten nur auf der Insel, draußen heißt Geld „Bucks“. Umgetauscht wird nur
 //   per Postanweisung (Catis Schalter oder der Postschalter am Hafen, wo Tomi und Tobias ihre schicken). Herein: 1 Buck = 1 SC.
 //   Hinaus: 2 SC je Buck, bei Cati mit Zuneigung ≥ 40 1,75, ≥ 60 1,5 (sie rundet zu Rowans Gunsten); höchstens 100 Bucks je Person
@@ -187,7 +188,7 @@ P.roll = (s) => {
   }
   // Dees Postkarte ab Tag 10 und Briefe alle 14 Tage
   if (s.day >= 8 && !p.deePc) { p.deePc = 1; P.send(s, { type: "dee", kind: "card", at: nextFerry(10), title: "a laundromat with a striped awning", tease: true, flag: "dee_pc1", log: true,
-    cati: ["\"Postcard for the Wildcard.\" She doesn't hand it over; she turns it around and reads it to you, as she does every postcard on the island.", "\"'Rowan. Your aunt says eat something. Love, D.'\" She lowers it. \"I agree with your aunt.\""], lines: [] }); p.deeAt = nextFerry(24); }
+    cati: ["\"Postcard for the Wildcard.\" She doesn't hand it over. She turns it around and clears her throat.", "\"'Rowan. Your aunt says eat something. Love, D.'\" She lowers it. \"I agree with your aunt.\""], lines: [] }); p.deeAt = nextFerry(24); }
   if (p.deeAt) while (p.deeAt + 14 < s.day) p.deeAt = nextFerry(p.deeAt + 14);   // alter Spielstand: nicht alle verpassten Briefe auf einmal
   if (p.deeAt && s.day >= p.deeAt - 3 && !(p.box || []).some(e => e.type === "deeL")) {
     const k = p.deeN = (p.deeN || 0) + 1, L = DEE_LETTERS[(k - 1) % DEE_LETTERS.length].slice(), e = { type: "deeL", kind: "letter", at: p.deeAt, title: "a letter from Aunt Dee", lines: L, log: true };
@@ -199,6 +200,47 @@ P.roll = (s) => {
   const old = p.box.filter(e => e.at < s.day);
   if (old.length) p.note = "A slip of paper has been pushed under the door in square capitals: " + (old.some(e => e.kind === "parcel") ? "PARCEL" : old.length > 1 ? "POST (" + old.length + ")" : "POST") + " FOR VANCE · WINDOW · C. Cati lives on the Old Row; she must have come past on her way home.";
 };
+
+// Catis feste Handgriffe: die volle Fassung einmal, danach kurze im Wechsel. Zähler in s.post.seen: card (irgendeine Karte vorgelesen),
+// out/in (Karte ab/an), lout/lin (Brief ab/an), parcel, money. TX liest nur, SEEN zählt danach weiter.
+const seenN = (s, k) => ((RO(s) || {}).seen || {})[k] || 0;
+const TX = (k, first, list, key) => (s) => !seenN(s, key || k) ? first : list[seenN(s, k) % list.length];
+const SEEN = (...ks) => ({ run: (s) => { const p = ST(s), o = (p.seen = p.seen || {}); for (const k of ks) o[k] = (o[k] || 0) + 1; } });
+const CARD_OUT = TX("out", "You hand it over. Cati doesn't stamp it. She turns it around and reads it out loud, the way she reads every postcard on the island.", [
+  "You hand it over. Cati has it turned around before it has properly left your fingers.",
+  "Cati holds the card at arm's length, finds the beginning, and raises her voice a little for the benefit of the store.",
+  "You hand it over picture side up. It makes no difference. She reads the other side first and stamps it afterward."], "card");
+const CARD_IN = TX("in", "Cati doesn't hand it over. She turns it around and reads it to you, as she reads every postcard on the island.", [
+  "You hold out your hand. Cati ignores the hand and reads.",
+  "Cati props it against the brass scale, picture side to you, and reads it off the back.",
+  "Cati has been keeping this one on top. She clears her throat."], "card");
+const LET_SCALE = TX("lout", "Cati lays the envelope on her brass scale without looking at the address, waits for the needle to settle, and writes a number in a small notebook nobody asked her to keep.", [
+  "The envelope goes on the brass scale. The needle settles. The number goes in the notebook.",
+  "On the scale, off the scale, into the notebook. Cati is quicker at it than the needle is.",
+  "Cati weighs the envelope with one hand and turns the radio down with the other."]);
+const LET_SAY = TX("lout", "She doesn't ask what makes the difference. She never asks. \"Sealed things are none of my business. That's the whole job.\"", [
+  "The stamp comes down. \"Gone. Nobody saw it, least of all me.\"",
+  "She turns it face down on the pile. \"And if you forgot to sign it, it's too late now.\"",
+  "A look over the top of the scale. \"You're an easy one, Wildcard. Some of them come back at noon and want it out of the sack again.\""]);
+const LET_IN = TX("lin", "Cati hands it over without so much as a glance at the back. She has never opened a letter in her life.", [
+  "Cati slides it across to you face down.",
+  "Cati holds it out by one corner and studies the ceiling until you've taken it.",
+  "It's across the counter before you've finished asking."]);
+const PARCEL_IN = TX("parcel", "A parcel in brown paper, too much tape, and string tied in the laundromat knot nobody else can undo. Cati weighs it before she lets go of it.", [
+  "A parcel: brown paper, that knot, tape on top of the tape. Cati sets it on the scale and makes you wait for the needle.",
+  "Another parcel from home. Cati heaves it onto the scale, reads off the needle and pushes it across to you with her elbow.",
+  "Brown paper and string. One end of the knot has been picked at, a little. Cati looks you straight in the eye and weighs it."]);
+const PARCEL_SAY = TX("parcel", "Your aunt tapes like she's expecting a storm.", [
+  "Sign here. A name, please, not a squiggle.", "My back says three.", "If there's toffee in it, I'm on the Old Row all evening. I'm only mentioning it."]);
+const MONEY_IN = [
+  (n) => "\"Money order from the mainland. Coming in, it's one for one.\" She counts " + n + " Smug Coins onto the counter. \"Going out, it's another story.\"",
+  (n) => "\"Money order.\" She counts out " + n + " Smug Coins in short stacks. \"Count them after me. I won't be hurt.\"",
+  (n) => "\"Green slip for you.\" " + n.charAt(0).toUpperCase() + n.slice(1) + " Smug Coins come across under her flat hand. \"Put them away before you're out of the door.\"",
+  (n) => "\"And one for one, " + n + ".\" She lines the coins up along the edge of the counter. \"Somebody's had a good week at the machines.\""];
+const MONEY_THINK = TX("money", "She doesn't have it to spare. She never has it to spare.", [
+  "I could write to Aunt Dee and tell her to stop. She'd only send more.",
+  "These go in the other pocket. Not the one for booster packs.",
+  "That's a lot of other people's sheets."]);
 
 // ── Szenen ──
 scene("post_cati", { steps: [
@@ -252,7 +294,7 @@ scene("post_write", { steps: [
   { when: (s) => !s.vars.pw_topic, end: true },
   { text: (s) => TOPIC[s.vars.pw_topic].write(s) },
   // Postkarte: Cati liest vor (auch die ausgehende). Brief: Cati wiegt ihn.
-  { when: (s) => s.vars.pw_kind === "card", text: "You hand it over. Cati doesn't stamp it. She turns it around and reads it out loud, the way she reads every postcard on the island." },
+  { when: (s) => s.vars.pw_kind === "card", text: CARD_OUT }, { when: (s) => s.vars.pw_kind === "card", ...SEEN("card", "out") },
   { when: (s) => s.vars.pw_kind === "card", say: "cati", text: (s) => TOPIC[s.vars.pw_topic].card(s) },
   { when: (s) => s.vars.pw_kind === "card", ...LEARN("cati_2", "cati_habit") },
   { when: (s) => s.vars.pw_kind === "letter" && (s.coins || 0) >= 4 + P.cost(s, 5) && P.room(s) >= 5, prompt: "Put a money order in with it?", choice: [
@@ -265,8 +307,9 @@ scene("post_write", { steps: [
   { when: (s) => !!s.vars.pw_money && !s.flags.post_rate_seen, say: "cati", text: "\"Island coins are no good past the arch, so it goes as a money order. Two coins a Buck going out, a hundred Bucks a head a month. The Academy's rule, not mine.\" She fills in the green form without looking up. \"Coming in, it's one for one. Funny, that.\"" },
   { when: (s) => !!s.vars.pw_money && !s.flags.post_rate_seen, flag: "post_rate_seen" },
   { when: (s) => !!s.vars.pw_money && P.rate(s) < 2, say: "cati", text: "\"I round in your favor. Don't tell anybody. They'll all want to be my friend.\"" },
-  { when: (s) => s.vars.pw_kind === "letter", text: "Cati lays the envelope on her brass scale without looking at the address, waits for the needle to settle, and writes a number in a small notebook nobody asked her to keep." },
-  { when: (s) => s.vars.pw_kind === "letter", say: "cati", text: (s) => "\"" + (s.vars.pw_money ? "Twenty-six" : "Eighteen") + " grams.\" She doesn't ask what makes the difference. She never asks. \"Sealed things are none of my business. That's the whole job.\"" },
+  { when: (s) => s.vars.pw_kind === "letter", text: LET_SCALE },
+  { when: (s) => s.vars.pw_kind === "letter", say: "cati", text: (s) => "\"" + (s.vars.pw_money ? "Twenty-six" : "Eighteen") + " grams.\" " + LET_SAY(s) },
+  { when: (s) => s.vars.pw_kind === "letter", ...SEEN("lout") },
   { when: (s) => s.vars.pw_kind === "letter", ...LEARN("cati_7") },
   { when: (s) => s.vars.pw_kind === "letter" && !!s.vars.pw_money, ...LEARN("rowan_x_short_money") },
   // bezahlen und abschicken
@@ -314,7 +357,8 @@ scene("post_pickup", { steps: [
       else (c.lines = c.lines || []).push(D(ps));
     } } },
   { when: (s) => !cur(s), jump: "done" },
-  { when: (s) => C("card")(s) && !cur(s).tease, text: (s) => "A postcard: " + (cur(s).title || "a picture of somewhere rainy") + ". Cati doesn't hand it over. She turns it around and reads it to you, as she reads every postcard on the island." },
+  { when: (s) => C("card")(s) && !cur(s).tease, text: (s) => "A postcard: " + (cur(s).title || "a picture of somewhere rainy") + ". " + CARD_IN(s) },
+  { when: C("card"), ...SEEN("card", "in") },
   { when: lineAt("cati", 0), say: "cati", text: lineTx("cati", 0) },
   { when: lineAt("cati", 1), say: "cati", text: lineTx("cati", 1) },
   { when: lineAt("cati", 2), say: "cati", text: lineTx("cati", 2) },
@@ -322,9 +366,11 @@ scene("post_pickup", { steps: [
   { when: lineAt("cati", 4), say: "cati", text: lineTx("cati", 4) },
   { when: lineAt("cati", 5), say: "cati", text: lineTx("cati", 5) },
   { when: (s) => C("card")(s), ...LEARN("cati_2", "cati_habit") },
-  { when: C("letter"), text: (s) => cur(s).env ? cur(s).env : (cur(s).type === "trade" ? "A stiff envelope with a mainland postmark." : "A blue envelope addressed in block capitals that lean uphill.") + " Cati hands it over without so much as a glance at the back. She has never opened a letter in her life." },
-  { when: C("parcel"), text: "A parcel in brown paper, too much tape, and string tied in the laundromat knot nobody else can undo. Cati weighs it before she lets go of it." },
-  { when: C("parcel"), say: "cati", text: () => "\"" + pick(["Two kilos four hundred", "One kilo nine hundred", "Two kilos and a bit", "One kilo six hundred"]) + ". Your aunt tapes like she's expecting a storm.\"" },
+  { when: C("letter"), text: (s) => cur(s).env ? cur(s).env : (cur(s).type === "trade" ? "A stiff envelope with a mainland postmark." : "A blue envelope addressed in block capitals that lean uphill.") + " " + LET_IN(s) },
+  { when: C("letter"), ...SEEN("lin") },
+  { when: C("parcel"), text: PARCEL_IN },
+  { when: C("parcel"), say: "cati", text: (s) => "\"" + pick(["Two kilos four hundred", "One kilo nine hundred", "Two kilos and a bit", "One kilo six hundred"]) + ". " + PARCEL_SAY(s) + "\"" },
+  { when: C("parcel"), ...SEEN("parcel") },
   { when: C("parcel"), ...LEARN("cati_7") },
   { when: C("parcel"), text: (s) => { const c = cur(s), L = [];
     if (c.card) L.push("a card in a sandwich bag"); if (c.pack) L.push("a booster pack Mr. Okafor must have dug out from behind his counter");
@@ -341,8 +387,9 @@ scene("post_pickup", { steps: [
   { when: lineAt("lines", 7), text: lineTx("lines", 7) },
   // Beilagen
   { when: (s) => !!(cur(s) && cur(s).coins), run: (s) => { s.coins = (s.coins || 0) + cur(s).coins; } },
-  { when: (s) => !!(cur(s) && cur(s).coins && cur(s).type !== "trade"), say: "cati", text: (s) => "\"Money order from the mainland. Coming in, it's one for one.\" She counts " + WORDS(cur(s).coins) + " Smug Coins onto the counter. \"Going out, it's another story.\"" },
-  { when: (s) => !!(cur(s) && cur(s).coins && cur(s).type !== "trade"), think: "She doesn't have it to spare. She never has it to spare." },
+  { when: (s) => !!(cur(s) && cur(s).coins && cur(s).type !== "trade"), say: "cati", text: (s) => MONEY_IN[seenN(s, "money") ? 1 + seenN(s, "money") % 3 : 0](WORDS(cur(s).coins)) },
+  { when: (s) => !!(cur(s) && cur(s).coins && cur(s).type !== "trade"), think: true, text: MONEY_THINK },
+  { when: (s) => !!(cur(s) && cur(s).coins && cur(s).type !== "trade"), ...SEEN("money") },
   { when: (s) => !!(cur(s) && cur(s).card), cards: (s) => [[cur(s).card[0], 1, cur(s).card[1] || "common"]] },
   { when: (s) => !!(cur(s) && cur(s).pack), item: "Booster Pack" },
   { when: (s) => !!(cur(s) && cur(s).recipe && !(STORY.recipes && STORY.recipes.has(s, cur(s).recipe))), text: (s) => { const r = STORY.recipes && STORY.recipes.list[cur(s).recipe]; return "Folded in with it, on an index card: " + (r ? r.name : "a recipe") + ", in Aunt Dee's uphill hand. Rafa will want to see this."; } },

@@ -574,8 +574,9 @@ add({ id: "d_ships", title: "TALLY KEEPER · ONE MORNING", pay: 15, from: 57,
   status: (s) => J.stage(s, "d_ships") === 0 ? "Keep the tally of ships at the Lookout Terrace on the Cliff Walk, 7 AM–noon." : "Bring the tally book back to Halvard's house on the Terraces (the door with a ship's bell)." });
 scene("job_d_ships_watch", { steps: [
   N("Beside the coin telescope, wrapped in oilcloth and held together by a rubber band, is a tally book thirty years thick. A pencil is tied to it. The newest page has today's date ruled at the top in a precise, old-fashioned hand."),
-  N("Each column has a ship name. The ferry. Ox's boat. The mail boat. A mainland freighter whose containers carry the Pixel Parties logo, crossing once a fortnight with the new sets."),
-  N("You watch the sea. The ferry goes out: one stroke. Ox's boat comes in: one stroke. Then a long, empty hour of gray water, gulls and wind."),
+  N("Each column has a ship name. The ferry. Ox's boat. The doctor's boat. A mainland freighter whose containers carry the Pixel Parties logo, crossing once a fortnight with the new sets."),
+  { when: ON(2, 5), text: "You watch the sea. The ferry comes in: one stroke. Ox's boat comes in: one stroke. Then a long, empty hour of gray water, gulls and wind." },
+  { when: (s) => !ON(2, 5)(s), text: "You watch the sea. No ferry today, so her column gets a dash. Ox's boat comes in: one stroke. Then a long, empty hour of gray water, gulls and wind." },
   { choice: [
     { text: "Put a coin in the telescope. Just one.", steps: [{ coins: -1 }, { set: { d_ship_coin: 1 } }, N("The telescope swallows your coin with a clunk and shows you nothing but black. On the brass, someone has scratched forty-one little strokes, in the same hand as the tally book. You add a forty-second, very small, in pencil.")] },
     { text: "Keep your eyes on the horizon.", steps: [N("You keep watching. Just before noon, low on the horizon, the card freighter comes out of the haze with its container stacks like a deck of cards on edge. You give it its stroke.")] }

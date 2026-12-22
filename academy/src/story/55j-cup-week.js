@@ -395,9 +395,11 @@ scene("cupwk_row", { steps: [
 // ═══════════════ Driftwood Cove: Inya versteckt sich (Tag 19–24, abends) ═══════════════
 const VB_WON = F("beach_vb_won"), VB_LOST = F("beach_vb_lost");
 const CAN_PLAY = AND((s) => V(s).duelw_day_inya !== s.day, (s) => V(s).duelw_no_inya !== s.day);
+// das an Tag 1 zugesagte Spiel, noch nicht eingelöst (wie INYA_OWED in 93-talk-g1.js)
+const OWED = AND(F("inya_rematch_promised"), NF("inya_steps_game"), (s) => !(V(s).duelw_day_inya >= 2));
 const PLAY_OPTS = [
-  OPT("\"Deal me in. Whatever the usual is.\"", [], { goto: "play", when: AND(CAN_PLAY, NF("inya_rematch_promised")) }),
-  OPT("\"You still owe me our game.\"", [], { goto: "play", when: AND(CAN_PLAY, F("inya_rematch_promised")) })
+  OPT("\"Deal me in. Whatever the usual is.\"", [], { goto: "play", when: AND(CAN_PLAY, NOT(OWED)) }),
+  OPT("\"You still owe me our game.\"", [], { goto: "play", when: AND(CAN_PLAY, OWED) })
 ];
 const TEASE = OPT("\"Bell. That's my rock.\"", [SET("cupwk_c", "tease"),
   SAY("inya", "\"It's a big beach. Find your own rock.\" She moves over anyway, exactly enough.")], { goto: "tease" });

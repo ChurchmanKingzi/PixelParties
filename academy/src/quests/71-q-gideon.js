@@ -211,9 +211,10 @@ scene("q_gideon_confront", {
       : `"Mr. Vance." Courteous. "Residents and their guests. You have the look of a man with a question."`),
     { choice: [
       OPT("Say it here, in front of the terrace.", [
-        ME(`"You've been asking Nathan about me. And buying things from Tomi."`),
+        ME((s) => `"You've been asking Nathan about me.${F("q_gideon_tomi")(s) ? " And buying things from Tomi." : ""}${F("q_gideon_anni")(s) ? " And Anni has your hours in her book." : ""}"`),
         GI(`"Mr. Whisper," pleasantly, and just loud enough for the nearest loungers, "will tell anybody anything, at volume, before they've finished asking. I asked him whether the cove sleeps well. He told me about you. I could hardly stop him."`),
-        GI(`"And Mr. Reyes sells everything that isn't nailed down, and a few things that are. If I bought anything from him, Mr. Vance, it was a rumor about the price of sleeves."`),
+        GI(`"And Mr. Reyes sells everything that isn't nailed down, and a few things that are. If I bought anything from him, Mr. Vance, it was a rumor about the price of sleeves."`, { when: F("q_gideon_tomi") }),
+        GI(`"And Miss Brandt writes down everybody, Mr. Vance. It's what the book is for. I'd be offended to be left out."`, { when: AND(F("q_gideon_anni"), NF("q_gideon_tomi")) }),
         N("Somebody at the next table laughs. Gideon smiles at you, very kindly, the way one smiles at a player who has just shown his hand."),
         { think: "Flawless. He won't give an inch with anyone listening. Another evening, then, and not in front of the whole Tower." },
         { flag: "q_gideon_denied" }, SET("q_gideon_deny", (s) => s.day),

@@ -982,7 +982,7 @@ scene("umb_inquest", {
         N("Viktor puts his cup down. When he speaks, it is very quickly, for him."),
         SAY("viktor", "\"The Harrowdale schoolhouse. Seventy-one. Shut after a tremor, everybody out. Six weeks later the roof came in on a Sunday, with nobody under it. Damage is damage. Sometimes it waits.\""),
         N("There is a pause, the length of a salt cellar."),
-        SAY("leona", "\"That isn't how the Harrowdale case goes.\" Mild, even, quite certain. \"You told it right last week. In your version the caretaker was under the roof, and the roof had help.\""),
+        SAY("leona", (s) => "\"That isn't how the Harrowdale case goes.\" Mild, even, quite certain. \"You told it right " + (s.day < 8 ? "the first time" : "last week") + ". In your version the caretaker was under the roof, and the roof had help.\""),
         N("Viktor looks at her for a second as if she were a cliff he had misjudged. Then he gets up, takes his cup to Mama's sink, washes it, and goes out without a word."),
         LEARN("leona_x_noticed_viktor_lie"),
         WH(F("umb_fence_seen"), TELL("leona", "rowan_x_umbra_fence")),

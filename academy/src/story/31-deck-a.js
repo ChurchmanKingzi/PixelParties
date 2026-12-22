@@ -315,7 +315,7 @@ scene("shop_nathan", {
   steps: [
     { say: "nathan", text: "\"SIX different dudes! Censpartan, Cykyran, Gorinthian, Harpthenean, Minocrete, Thebinxan, I can say them ALL, I practiced in the shower! You play one a turn and every dude is better for every OTHER dude on the table. It's basically Thanksgiving!\"" },
     LEARN("nathan_deck"),
-    { text: "Rowan's eyes have drifted out of focus. His lips are moving a half-second ahead of his voice." },
+    { text: "Your eyes have drifted out of focus. Your lips are moving a half-second ahead of your voice." },
     { say: "rowan", text: "\"…One of each at a time. Each one stronger per Counselor out. War Chest pays for the Gathering Place, so the new one acts the turn it lands.\"" },
     { say: "rowan", text: "\"Three or four out and the board does everything. Stuns. Doubled shots. Gold cannon.\" A breath. \"Over-commits every game. One sweep and the whole table goes at once. Right. *Right.*\"" },
     WITNESS(["nathan", "baylee"], "rowan_x_reads_decks"),
@@ -714,7 +714,7 @@ scene("deck_baylee", {
 scene("mutter_baylee", {
   steps: [
     { when: (s)=>!!s.flags["deck_known_baylee"], end: true },
-    { text: "Rowan's eyes have gone somewhere a long way off. He talks to it, low and quick." },
+    { text: "Your eyes have gone somewhere a long way off. You talk to it, low and quick." },
     { say: "rowan", text: "\"…Güldefaber, Kit, Alex. Training. Performance. Stack the Summoning Magic until one Hero can call a Gigantisaur. Four Chimeras to close. Stomp each turn for every Hero beside a giant. Pier keeps the hand full.\" A beat. \"Slow. Honest. Heroes sit there for turns.\"" },
     TELL("baylee", "rowan_x_reads_decks"),
     { say: "baylee", text: "\"…Yup.\" A very long pause. \"You've seen it.\"" },
@@ -1137,8 +1137,8 @@ scene("deck_ed", {
         { end: true }
       ] }
     ] },
-    { when: ABOARD, text: "Rowan has stopped listening to the joke. His eyes are on the sea and his voice drops to a rapid undertone." },
-    { when: ASHORE, text: "Rowan has stopped listening to the joke. His eyes are on nothing in particular and his voice drops to a rapid undertone." },
+    { when: ABOARD, text: "You have stopped listening to the joke. Your eyes are on the sea and your voice drops to a rapid undertone." },
+    { when: ASHORE, text: "You have stopped listening to the joke. Your eyes are on nothing in particular and your voice drops to a rapid undertone." },
     { say: "rowan", text: "\"…Gold in, Monkee out. Cheeky hits, Nimble free, Resilient free. Non-Fungible pays when it comes and when it goes. Wealth. Treasure Chest. Golden Bananas.\"" },
     { say: "rowan", text: "\"Real money goes onto Logan as Invest Counters, rolls over, deletes a Hero at end of turn. Smug Coin. Bamboo Shield.\" He frowns. \"Logan's the smallest Hero on the table. Freeze him and the bank stops. Right.\"" },
     { say: "ed", text: "\"Did he just say freeze my banker?\" He waves a hand in front of your face, with interest. \"Rowan? Can people DO that? He's not blinking.\"" },
@@ -1221,7 +1221,7 @@ scene("deck_georgie", {
         { end: true }
       ] }
     ] },
-    { text: "Rowan has gone very still. When he speaks it is to the middle distance, soft and fast." },
+    { text: "You have gone very still. When you speak it is to the middle distance, soft and fast." },
     { say: "rowan", text: "\"…Icy, Flaming, Shimmering eggs. Free, 1 HP. Worthless unless they break on your own turn. Asriel sacrifices one the turn it lands. Occultism, a hundred to anything.\"" },
     { say: "rowan", text: "\"Or they go into Green Dragoneer. Every sacrifice-summon, Rubin fires a Destruction Spell on top. Black-Thorn Dragon, and neither can be touched by Spells.\"" },
     { say: "rowan", text: "\"Ten Summoning Magic, because nobody starts with it. Luna turns burns into cards.\" A breath. \"Tight. Never wastes a trigger.\"" },
@@ -1629,7 +1629,7 @@ scene("isle_ed", {
     { when: (s)=>!!s.flags["placement_done"]&&!s.flags["placement_won"], say: "ed", text: "\"Hey, I could see your table from mine! Every round! Didn't go your way, huh. I forgot to keep score of mine. There was a bird in the dome.\"" },
     { when: (s)=>!!s.flags["placement_done"]&&!s.flags["placement_won"], ...TELL("ed", "rowan_x_placement_record") },
     { text: "He shifts his grip, and a small landslide of bark comes down past you. For a moment he is quiet, looking out over the roofs at the water." },
-    { say: "ed", text: "\"It's hot, though. Real hot. My horse would hate it. And tonight's the first night of my life I won't be able to hear a cow. Do you think that's going to be loud or quiet?\"" },
+    { say: "ed", text: "\"It's hot, though. Real hot. My horse would hate it. Last night was the first night of my life I couldn't hear a cow, and the engine covered for it. Tonight's the real one. Do you think that's going to be loud or quiet?\"" },
     LEARN("ed_x_never_away"),
     { choice: [
       { text: "\"Loud. The sea doesn't stop.\"", steps: [
@@ -1644,7 +1644,7 @@ scene("isle_ed", {
       ] }
     ] },
     { say: "ed", text: "\"Mama says supper's at six, and anybody who's up a tree at six doesn't get any. So that's my deadline. I've never had a deadline before!\"" },
-    NOTE("ed", "Was up a palm tree behind the bungalow row on his first afternoon. Has never spent a night out of earshot of a cow."),
+    NOTE("ed", "Was up a palm tree behind the bungalow row on his first afternoon. Had never spent a night out of earshot of a cow before the ferry."),
     { flag: "isle_ed_done" },
     CHAL_ASK("ed", "Leave him up the tree."),
     { time: 5 },

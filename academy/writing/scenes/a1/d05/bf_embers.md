@@ -20,8 +20,9 @@ Um zehn nach zehn ist das Feuer in sich zusammengefallen; der Tower geht in Drei
 - Ereignis an der Bonfire Pit, Tag 5, 22:10–22:45; setzt `bf_embers_done`, `bf_attended`.
 - Mit Route und nach `bf_dance` (ohne `date_after_done`): weiter in `date_after` (→ `date_after_<id>`); hier endet die Szene.
 - Mit `bf_freya_invite`: Freya sitzt nüchtern auf ihrer Kiste mit einem Glas Wasser, „sober as a lighthouse“; einzige Wahl „Go up the row with Freya“ → `bf_freya_door`.
+- Mit `bf_danced_freya` ohne Einladung: Freya sitzt ebenso nüchtern auf der Kiste, Hedda fühlt ihr zum dritten Mal die Stirn; die Wahl, sie heimzubringen, entfällt.
 - Sonst liegt Freya mit der Flasche auf der Brust im Sand und dirigiert die Sterne. Wahl:
-  - Freya mit Hedda und Trixie heimbringen (`bf_walked_freya`; sie singt den Fischer und die Ziege): „You didn't try anything … I'll find out who you are and buy you a drink.“ Trixie stellt Wasser und einen Zettel mit Biene ans Bett.
+  - Freya mit Hedda und Trixie heimbringen (`bf_walked_freya`; sie singt den Fischer und die Ziege): „You didn't try anything … I'll buy you a drink.“ Trixie stellt Wasser und einen Zettel mit Biene ans Bett.
   - Mit Tobias Asche über die Glut rechen: „Proper ending, that story.“; Odalys: „Somebody raised the both of you.“
   - Bei Dmitri unter der Decke sitzen: „The fire went down at fourteen minutes past ten … Everybody will get home.“; bis die drei Tower-Laternen über den Pfad sind.
   - Zurück nach Bungalow 7: Die Kleider riechen nach Rauch.
@@ -30,13 +31,13 @@ Um zehn nach zehn ist das Feuer in sich zusammengefallen; der Tower geht in Drei
 Ausklang, leise und müde, „loud with other people's quiet“. Kleine Gesten statt großer Worte.
 
 ## Offene Fäden
-- Freya ohne Einladung ist hier betrunken und kennt Rowan angeblich nicht („I'll find out who you are“) – das widerspricht dem Pflicht-Kennenlernen in Truth or Dare, möglichen Veranda-Besuchen und `bf_dance_freya`, wo sie seit der zweiten Strophe nüchtern ist (auch nach „Not tonight“ oder Nein).
+- keine
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~403 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_embers` — 52-bonfire.js:479 · ~403 Wörter
+**Code-Szenen** (1, zusammen ~455 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `bf_embers` — 52-bonfire.js:479 · ~455 Wörter
 
 **Auslöser:**
 - Ereignis `bf_embers` → `bf_embers`, Tag 5 22:10–22:45
@@ -44,13 +45,14 @@ Ausklang, leise und müde, „loud with other people's quiet“. Kleine Gesten s
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
+- `bf_danced_freya` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [Option „Find Freya.“ › wenn !(s.flags || {})[k]]
 - `bf_freya_invite` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [über bf_dance › Option „Find Freya.“ › wenn !(s.flags || {})[k] › wen…]
 - `date_after_done` ← `date_after` (Tag 5, „Nach dem Feuer mit dem Date (Verteiler)“)
 
 **Entscheidungen des Spielers:**
 - Auswahl
   - „Go up the row with Freya.“ (nur wenn !!(s.flags || {})[k])
-  - „Help Hedda and Trixie get Freya home.“ (nur wenn !(s.flags || {})[k]) → rowan, hedda, trixie bezeugen rowan_x_walked_freya („After the Bonfire Mixer he helped Hedda and Trixie get Freya home to …“), trixie_x_water_for_freya („After the Bonfire Mixer she left Freya a glass of water and a note wi…“); Rowan erfährt freya_x_bonfire_s…
+  - „Help Hedda and Trixie get Freya home.“ (nur wenn f.every(g => g(s))) → rowan, hedda, trixie bezeugen rowan_x_walked_freya („After the Bonfire Mixer he helped Hedda and Trixie get Freya home to …“), trixie_x_water_for_freya („After the Bonfire Mixer she left Freya a glass of water and a note wi…“); Rowan erfährt freya_x_bonfire_s…
   - „Help Tobias rake the ash over the embers.“ → Affection tobias +1 (Raked the ash with me); Affection odalys +1 (Helped put the fire to bed)
   - „Sit with the boy under the blanket and watch the last of it.“ → Affection dmitri +1 (Sat with me at the embers)
   - „Go back to bungalow 7.“

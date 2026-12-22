@@ -262,7 +262,7 @@ scene("tod_invite", {
       ] }
     ] },
     { text: "She moves on up the row with the parasol and the envelopes. Behind you Branden is already dealing, very fast, and explaining the rules to Baylee, who knows them." },
-    { when: (s)=>s.minutes < 720, say: "baylee", text: "\"One hand. Then breakfast. Then lectures.\"" },
+    { when: (s)=>s.minutes < 720, say: "baylee", text: "\"One hand. Then lectures.\"" },
     { when: (s)=>s.minutes < 720, say: "branden", text: "\"*Two* hands.\"" },
     { time: 12 }
   ]
@@ -925,10 +925,12 @@ scene("tod_night", {
         { when: (s)=>!s.flags["tod_inya_over"] && !s.flags["tod_kissed_inya"] && !!s.flags["tod_named_inya"], say: "inya", text: "\"You said you'd thought about it.\" Her chin is up and her ears are scarlet. \"I dare you to stop thinking.\"" },
         { when: (s)=>!s.flags["tod_inya_over"] && (!!s.flags["tod_kissed_inya"] || !!s.flags["tod_named_inya"]), choice: [
           { text: "Kiss her.", steps: [
-            { text: "Halfway across the sand you meet her coming the other way, because of course she does not wait. It is longer than the first one, and less crooked, and somewhere in the middle of it she laughs against your mouth, as though she has just won something." },
+            { when: (s)=>!s.flags["tod_kissed_inya"], text: "Halfway across the sand you meet her coming the other way, because of course she does not wait. It is a little crooked, and longer than either of you had planned, and somewhere in the middle of it she laughs against your mouth, as though she has just won something." },
+            { when: (s)=>!!s.flags["tod_kissed_inya"], text: "Halfway across the sand you meet her coming the other way, because of course she does not wait. It is longer than the first one, and less crooked, and somewhere in the middle of it she laughs against your mouth, as though she has just won something." },
             { say: "freya", text: "\"*Draw!*\" Delighted. \"That's a draw! Nobody passed!\"" },
             { say: "inya", text: "\"Draws are stupid.\" Breathless, not moving away quite yet. \"…Fine. Two cocoas.\"" },
-            NOTE("inya", "Dared Rowan, in their duel by dare, to kiss her again on his own account. He did; she called it a draw."),
+            Object.assign(NOTE("inya", "Dared Rowan, in their duel by dare, to kiss her again on his own account. He did; she called it a draw."), { when: (s)=>!!s.flags["tod_kissed_inya"] }),
+            Object.assign(NOTE("inya", "Dared Rowan, in their duel by dare, to stop thinking about it and kiss her. He did; she called it a draw."), { when: (s)=>!s.flags["tod_kissed_inya"] }),
             WITNESS(["fiona", "sammy", "tobias", "freya", "hedda", "maisie", "leona", "jessica", "ashton", "pippa", "marit", "inya"], "rowan_x_tod_kiss_inya"),
             AFF("inya", 3, "Didn't pass"),
             { flag: "tod_kissed_inya" },
@@ -1997,6 +1999,7 @@ scene("tod_turn", {
                 { say: "freya", text: "\"He was emptied by *me*.\" Proudly, from the sand." },
                 { say: "jessica", text: "\"As I said. Excellent company.\" A small pause. \"He is a terrible gossip, and he has never once been wrong.\"" },
                 { when: (s)=>!!s.flags["tod_kissed_bottle"], say: "jessica", text: "\"And he has been kissed once already tonight, by a gentleman. It has quite gone to his head.\"" },
+                { flag: "tod_bottle_named" },   // gelesen in lunch_4 (46g): Jessicas Satz über Bertrand
                 { text: "Fiona tries the name over under her breath, gravely, and finds that it fits." },
                 WITNESS(["rowan", "fiona", "sammy", "tobias", "freya", "hedda", "maisie", "leona", "ashton", "pippa", "marit", "inya"], "jessica_6"),
                 NOTE("jessica", "Named the bottle at Fiona's fire Bertrand, on a dare, and gave him a history: 'a terrible gossip, and never once wrong'."),

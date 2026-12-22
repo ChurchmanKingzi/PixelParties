@@ -124,7 +124,7 @@ const CG_DECKS = {
 //     rel     eine Figur, die Rowan gerade folgt (follow_<x>), ist ihr zuwider (OPINION(id, x) ≤ −2)
 //     rank    cfg.rank (Elitäre): Rowan hatte höchstens einen Placement-Sieg und Zuneigung unter 4 (Ladder: PLACEMENT(s).wins)
 //     busy    an manchen Tagen keine Lust (fester Würfel aus Figur und Tag, cfg.busy Prozent, Standard 15; nie bei der ersten Frage)
-//     yes     Zusage (cfg.yesUp, wenn Rowan in den Placements mehr Siege hatte als die Figur) → optional Wette (cfg.bet, WAGER aus
+//     yes     Zusage (cfg.yesUp, wenn Rowan auf der Tafel über der Figur steht) → optional Wette (cfg.bet, WAGER aus
 //             05-helpers.js; nie mit Georgie/Branden; „plain“ heißt jetzt: um den Tischpreis) → Tischpreis (DP_ASK, siehe
 //             TISCHPREIS unten und in 05-helpers.js: immer, außer eine vereinbarte Wette verspricht schon Greifbares) → Wahl
 //             „You're on.“ / „Actually... I'll sit this one out.“ (ZURÜCKZIEHEN unten: Malus, für heute abgesagt) → Duell
@@ -254,7 +254,7 @@ function cgiftScene(id) {
   const name = "cgift_" + id; if (STORY.scenes[name]) return name;
   const UI = () => typeof window !== "undefined" && !!window.PPCardGift;
   const picked = (s) => !!(s.vars.cg_card && s.vars.cg_rar);
-  const line = (i) => (s) => CG_LINES(s, id)[i] || "";
+  const line = (i) => (s) => { const t = CG_LINES(s, id)[i]; return (typeof t === "function" ? t(s) : t) || ""; };   // Zeile darf (s) => Text sein (Jessicas Anrede)
   const dyn = (f, extra) => [Object.assign({ when: (s) => picked(s) && !!f(s) && CG_SAYS(f(s)), say: id, text: f }, extra || {}),
     Object.assign({ when: (s) => picked(s) && !!f(s) && !CG_SAYS(f(s)), text: f }, extra || {})];
   const after = (s) => { const L = CG_DATA(id); return (L && L.after) || ""; };
@@ -310,6 +310,11 @@ const DW_AFF = (s, id) => (s.vars || {})["aff_" + id] || 0;
 const DW_WD = (s) => ((s.day - 1) % 7);   // 0 = Montag
 const DW_HASH = (str) => { let h = 7; for (const c of str) h = (h * 31 + c.charCodeAt(0)) % 9973; return h; };
 const DW_FOLLOW = (s, id) => Object.keys(s.flags || {}).filter(k => k.indexOf("follow_") === 0 && s.flags[k]).map(k => k.slice(7)).find(f => f !== id && OPINION(s, id, f) <= -2) || null;
+// Absage „rank“ („Climb a little. Then ask.“): nur solange Rowan nicht höher steht als am Anfang (Startzeile; Magnus' Tausch an Tag 2 zählt
+// als Aufstieg) und die Figur auf der Tafel über ihm steht
+const DW_LOW = (s, id) => { const Lr = STORY.ladder; if (!Lr || !Lr.my || !Lr.rankOn) return true;
+  const me = Lr.my(s), o = Lr.rank(s, id), sw = (s.vars || {}).or_swap, start = Array.isArray(sw) ? sw[1] : Lr.rankOn(s, "rowan", 1);
+  return (!start || me >= start) && (!o || o < me); };
 function DW_VERDICT(s, id) {
   const c = DW_DATA(id), m = s.minutes, v = s.vars || {}, f = s.flags || {}, d = s.duels || {};
   if (v["duelw_day_" + id] === s.day || (s.day === 1 && f["chal_" + id + "_done"])) return "again";
@@ -325,7 +330,7 @@ function DW_VERDICT(s, id) {
   if ((c.staff === true || c.town || DW_STAFF(id)) && DW_AFF(s, id) < (typeof c.need === "number" ? c.need : 3)) return "staff";
   if (DW_AFF(s, id) < (typeof c.cold === "number" ? c.cold : -4)) return "cold";
   if (DW_FOLLOW(s, id)) return "rel";
-  if (c.rank && f.placement_done && PLACEMENT(s).wins <= 1 && DW_AFF(s, id) < 4) return "rank";
+  if (c.rank && f.placement_done && PLACEMENT(s).wins <= 1 && DW_LOW(s, id) && DW_AFF(s, id) < 4) return "rank";
   if (v["duelw_asked_" + id] && DW_HASH(id + "|" + s.day) % 100 < (typeof c.busy === "number" ? c.busy : 15)) return "busy";
   return "yes";
 }
@@ -347,8 +352,8 @@ const DW_GEN = {
   lose: "\"Good game. Better luck next time.\"",
 };
 const DW_NO_TODAY = { staff: 1, cold: 1, rel: 1, rank: 1, busy: 1, never: 1, chuck: 1 };   // feste Absagen: Option für heute weg
-// Zusage: yesUp (Rowan hatte mehr Placement-Siege), yesNight (ab 21:00), sonst yes (Varianten je Tag)
-const DW_UP = (id) => (s) => !!s.flags.placement_done && PL_IDS.indexOf(id) >= 0 && PLACEMENT(s).wins > PL_WINS(s, id, 3);
+// Zusage: yesUp (Rowan steht auf der Tafel über der Figur; die Tafel hängt ab Tag 2), yesNight (ab 21:00), sonst yes (Varianten je Tag)
+const DW_UP = (id) => (s) => { const Lr = STORY.ladder; if (s.day < 2 || !s.flags.placement_done || !Lr || !Lr.my) return false; const o = Lr.rank(s, id); return !!o && Lr.my(s) < o; };
 const DW_LATE = (s) => s.minutes >= 1260 || s.minutes < 420;
 function DW_YES(c, id, one, get, lines) {
   const alts = []; if (c.yesUp) alts.push([DW_UP(id), c.yesUp]); if (c.yesNight) alts.push([DW_LATE, c.yesNight]);
@@ -521,7 +526,7 @@ const DP_BACK_LINE = {
   anni: "\"You issued a challenge and withdrew it after the terms.\" Crisp. \"That isn't against any rule. It is poor form.\"",
   ashton: "\"Cold feet, old thing?\" The drawl is lazy; the look isn't. \"How very disappointing. I'd told people.\"",
   gideon: "\"Of course.\" Very softly. \"You counted the cost and found it too high. I should have expected that.\"",
-  magnus: "\"You're withdrawing. Noted.\" He taps the tablet. \"In my numbers that's a forfeit, Rowan. One-nil.\"",
+  magnus: "\"You're withdrawing. Noted.\" He taps the tablet. \"In my numbers that's a forfeit, Vance. One-nil.\"",
   freddie: "\"Aw! Okay!\" She wrings out her hair. \"More lengths for me, then. Ask me again tomorrow!\"",
   branden: "\"You're SCARED.\" Delighted, then offended. \"Technically that's a forfeit. I'm counting it. I'm counting it as a WIN.\"",
   odalys: "\"Ay, so much fuss for nothing!\" She flaps the dish towel at you. \"Go on, shoo. The pot needs me more than you do.\"",
@@ -569,7 +574,7 @@ const DP_UP_YES_LINE = {
   sunny: "\"YES. Double!\" She slaps the table. \"Now we're actually playing.\"",
   ashton: "\"Double? How marvelously reckless of you, old thing.\" A lazy smile. \"Done.\"",
   magnus: "\"Double. Your expected loss just doubled too.\" He taps the tablet. \"Accepted.\"",
-  jessica: "\"Double.\" A gracious inclination of the head. \"How generous of you, Rowan.\"",
+  jessica: (s) => "\"Double.\" A gracious inclination of the head. \"How generous of you, " + JV(s) + ".\"",
   gideon: "\"Double, then.\" Very softly. \"Do try to make it worth it.\"",
   eberhart: "\"Double.\" He inclines his head, once. \"Accepted.\"",
   cas: "\"And the challenger RAISES, folks!\" He grins. \"Double it is.\"",
@@ -780,17 +785,17 @@ CGL["fiona"] = {
 CGL["tobias"] = {
   tiers: { low: ["\"Cheers.\" He looks it over the way he looks at everything. \"Two coins, on a good day. Dead cheap. Worth more given than sold.\""],
     mid: ["\"That's a fair copy.\" He doesn't put it away at once. \"Twelve, maybe fifteen in town. You know that. Never stopped you giving it.\""],
-    high: ["\"You don't hand this to a bloke like me.\" Level. \"Somebody'll say I took it.\" A beat. \"Let them. Thank you, Rowan.\""],
+    high: ["\"You don't hand this to a bloke like me.\" Level. \"Somebody'll say I took it.\" A beat. \"Let them. Cheers, Vance.\""],
     top: ["\"I won't sell it.\" He holds it the way you hold something you are not sure you're allowed to. \"Ever. That's a promise, and I ain't made many.\""] },
   key: { "Andras, the Human Weapon": "\"Andras.\" Something like approval. \"Hits whatever's in front of him till it stops moving. No speeches. Cheers.\"",
     "Sid, the King of Thieves": "\"Sid.\" The corner of his mouth moves. \"King of Thieves. Looks through your deck before the game and takes the best of it. Fitting, yeah?\"",
     "Alex, Trainer of Heroes": "\"Alex. Trains the others up. Every crew needs somebody who teaches. Cheers.\"" },
 };
 CGL["livvie"] = {
-  tiers: { low: ["\"What do I owe you?\" She has already worked it out. \"Nothing, you'll say. Fine. I'll owe you a sleeve. A good one.\""],
-    mid: ["\"That's a twelve-coin copy, Rowan.\" Flat, eyes down. \"I'll take it as a trade I haven't paid for yet. That's allowed.\""],
-    high: ["\"No. I can't—\" She looks at it a while longer than she means to. \"I'm writing it down. You'll get it back in some form. Probably soup.\""],
-    top: ["\"I don't take charity.\" Very quiet. \"So it isn't. It's a debt, and I'll pay it, and it'll take me years.\" A small sideways look. \"Thank you.\""] },
+  tiers: { low: ["\"Yes. Thank you.\" No hesitation at all; it is in her deck box before you have let go of the idea. \"Worth about two. I had a gap exactly that size.\""],
+    mid: ["\"That's a twelve-coin copy, Rowan.\" Flat, eyes down, and already sleeving it. \"Thank you. I'm not saying the number to be rude. I just like knowing it.\""],
+    high: ["\"Thank you.\" At once. Then she looks at it a while longer than she means to. \"I know what that sells for. So do you.\" The pencil comes out. \"It goes down as kind.\""],
+    top: ["\"Thank you.\" Very quiet, and for once there is no sum after it. She turns to the back of the clipboard, to a short column, and writes one line at the top. \"I won't need to look that one up.\""] },
   key: { "Crystal Well": "\"Crystal Well.\" Almost a smile. \"Cooldin puts it down on turn one. Then I hand you presents. You'll hate every one.\"",
     "Mary Crestmas": "\"Mary. She draws a card for every present I give away. Best economy on the island.\"",
     "Arthor, the King of Blackport": "\"Arthor. Every Spell he casts, you lose a card. Cheap and rude. My favorite combination.\"" },
@@ -1036,7 +1041,7 @@ CGL["georgie"] = {
   learn: { "Asriel, the Sapling Sacrificer": LEARN("georgie_x_dad_says"), "Icy Dragonegg": LEARN("georgie_like_7") },
 };
 CGL["jessica"] = {
-  tiers: { low: ["\"How lovely.\" It is impossible to tell which of its meanings she intends. Then she smiles, and it is the nice one. \"Thank you, Rowan.\""],
+  tiers: { low: [(s) => "\"How lovely.\" It is impossible to tell which of its meanings she intends. Then she smiles, and it is the nice one. \"Thank you, " + JV(s) + ".\""],
     mid: ["\"That is a thoughtful choice.\" She considers the card, not its shine. \"You noticed what I play. People usually notice what I wear. Thank you.\""],
     high: ["\"Now that is a gesture.\" She lets the silence sit until it is warm. \"I shall have to think of something equally considered. Give me a week.\""],
     top: ["\"Oh, my.\" For once the finish slips, and she sounds her age. \"That is extraordinary. Thank you. I mean it in the plain way.\""] },
@@ -1049,7 +1054,7 @@ CGL["jessica"] = {
 CGL["anni"] = {
   tiers: { low: ["\"Thank you. That is correct of you.\" She hesitates. \"I mean: kind. It is kind. I will record it.\""],
     mid: ["\"This is a generous copy.\" Faster: \"Gifts between students are permitted under the house rules, I have checked, so I may accept it. Thank you.\""],
-    high: ["\"That is too much. The rules don't say so, but it is.\" She holds it very straight. \"Thank you, Rowan. Truly.\""],
+    high: ["\"That is too much. The rules don't say so, but it is.\" She holds it very straight. \"Thank you, Mr. Vance. Truly.\""],
     top: ["\"I...\" She becomes very precise, very fast. \"I accept, I am grateful, I shall keep it in its sleeve and its box and never play it in a damp room. Thank you.\""] },
   key: { "Orthos, the Loyal Guard Dog": "\"Orthos.\" The formality slips a little. \"When he summons a Loyal Creature, a second one comes from hand for free. They never go anywhere alone. Good dog.\"",
     "Ingo, Investor of Evil": "\"Ingo. Gold for every Creature that lands. It is an orderly kind of income.\"",
@@ -1122,7 +1127,7 @@ CGL["branden"] = {
 // ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 // HERAUSFORDERN: Zeilen je Figur (STORY.duelTalk.lines[id]); Strings = Zeilen der Figur (beginnt der Text nicht mit einem
 // Anführungszeichen: Erzähltext). Felder (alle optional außer yes/no/win/lose; Arrays = Varianten, eine je Tag):
-//   ask (Rowans Frage) · yes · yesUp (Rowan hatte mehr Placement-Siege) · yesNight (ab 21:00) · no (Absage; gilt auch für
+//   ask (Rowans Frage) · yes · yesUp (Rowan steht auf der Tafel über ihr) · yesNight (ab 21:00) · no (Absage; gilt auch für
 //   busy/cold/staff/rank/never, wenn diese fehlen) · win (Rowan gewinnt) · lose (Rowan verliert) · again · night · class ·
 //   supper · cup · day (cfg.dayOff) · rank · rel · chuck · table (Erzählzeile vor dem Duell)
 //   Steuerung: busy (Prozent, Standard 15) · cold (Zuneigung, unter der sie ablehnt; Standard −4) · need (Staff/Stadt: nötige
@@ -1235,7 +1240,7 @@ Object.assign(DWL, {
     bet: DW_BET(20, { take: "\"Twenty.\"", plain: "\"The table stakes.\"", leave: "\"Another time.\"", yes: ["\"Good.\""], plainYes: ["\"As you like.\""], no: ["\"As you like.\""] }),
     no: "\"Not today. I have a prior engagement.\" He does not say with whom.",
     win: "\"Better play.\" He says it as if it costs him. \"I'll remember it.\"", lose: "\"You attacked first.\" Softly. \"People always do.\"" },
-  magnus: { yes: "\"Yes. Now. Sit.\" He is already logging it on the tablet.", yesUp: "\"You're ahead of me on the board. Point-something of a placement.\" Clipped. \"Sit. Let's fix that.\"",
+  magnus: { yes: "\"Yes. Now. Sit.\" He is already logging it on the tablet.", yesUp: { say: "magnus", text: (s) => s.day <= 2 ? "\"You're ahead of me on the board. Point-something of a placement.\" Clipped. \"Sit. Let's fix that.\"" : "\"You're ahead of me on the board. I've looked at it from several angles.\" Clipped. \"Sit. Let's fix that.\"" },
     busy: 5, affEach: true, no: "\"Not now. I'm mid-analysis. Tomorrow. I'll hold you to it.\"",
     // Wochendeck (09-magnus-decks.js): ein Sieg Rowans wirft das Deck ab dem nächsten Morgen aus der Rotation
     win: [{ say: "magnus", text: (s) => "\"Noted.\" A tight, careful politeness. \"Good game, Vance. That was " + MG_DECK(s).name + "'s last game. It goes back in the box tonight.\"" }],

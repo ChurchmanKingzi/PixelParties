@@ -509,7 +509,7 @@ scene("q_nathan_order", {
         SAY("nathan", "\"It'll be quiet, though, won't it? Tavita does things QUIET.\" He tries to look pleased about that. It doesn't stick.") ]),
       OPT("\"Bex. The Top Deck. You read it out yourself.\"", [
         SET("q_nathan_route", "bex"),
-        SAY("nathan", "\"ON THE TOP DECK?\" He has to stand up. \"I've heard EVERY episode. I've never seen her face. I don't know what her face IS.\""),
+        SAY("nathan", "\"ON THE TOP DECK?\" He has to stand up. \"I've heard EVERY episode. I've seen that studio through the GLASS. I waved for a whole MINUTE.\""),
         SAY("nathan", "\"Me. Reading. Out loud. On air.\" He looks at the page, at the capitals, at the red. \"…I could read that. I could read THAT.\"") ]),
       OPT("\"Brant himself. Under the Charter.\"", [
         SET("q_nathan_route", "charter"),
@@ -572,7 +572,7 @@ scene("q_nathan_air", {
     N("The ON AIR lamp over the studio door is red. Nathan is standing in front of it with the notebook held against his chest in both arms, very straight, like somebody waiting to be knighted."),
     SAY("nathan", "\"I've got it memorized. I've got it memorized and I'm going to READ it anyway, because that's the POINT.\" He is whispering, which for Nathan is a normal voice."),
     N("The lamp goes dark. The door opens. Bex looks down at him from inside, cat ears and headset, and Nathan stops breathing entirely."),
-    SAY("nathan", "\"You've got a FACE.\" Horrified, delighted. \"I mean — of course you've got a face. I've just never — I've heard every episode. EVERY episode. Even the one where the mic was in the kettle.\""),
+    SAY("nathan", "\"You're LIFE-SIZE.\" Horrified, delighted. \"I mean — of course you're life-size. I've just never — not from HERE — I've heard every episode. EVERY episode. Even the one where the mic was in the kettle.\""),
     SAY("bex", "\"That was a good one.\" She steps aside. \"In you come, loud kid. Sit where the tape is. Read like you're telling me.\""),
     { time: 10 },
     N("The lamp goes red again. Bex does thirty seconds of the week in her own voice, fast and funny, and then turns the second microphone toward Nathan and doesn't say anything at all, which is the most generous thing you have ever seen her do."),
@@ -888,7 +888,7 @@ scene("q_nathan_air_heard", {
   background: "@view",
   steps: [
     { show: "nathan" },
-    SAY("nathan", "\"You MISSED it!\" Not cross. There isn't room in him for cross. \"I was ON. On the TOP DECK. She's got a FACE, Rowan. And cat ears. Headset ones.\""),
+    SAY("nathan", "\"You MISSED it!\" Not cross. There isn't room in him for cross. \"I was ON. On the TOP DECK. INSIDE the glass, Rowan. There's TAPE on the floor for where you sit, and I sat on it.\""),
     SAY("nathan", "\"I read the whole page and I didn't stop once. She didn't say anything the whole time. She just turned the other microphone round at me and LISTENED.\""),
     SAY("nathan", "\"She said come back.\" He hugs the notebook. \"She said she doesn't say that. I've heard every episode. She DOESN'T.\""),
     { choice: [

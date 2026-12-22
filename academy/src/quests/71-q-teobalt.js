@@ -697,7 +697,7 @@ scene("q_teobalt_j_d2_clock", {
   background: "gym", endAt: "@stay",
   steps: [
     N("The gym scoreboard is four minutes slow, exactly as the folder says. A new battery from the cupboard, and you wait by the open door for the chapel bell to set it by."),
-    N("Somebody's left a note taped under the scoreboard in teal: THANK YOU. It's dated last term. He's been doing this for a while."),
+    N("Somebody's left a note taped under the scoreboard in teal: THANK YOU. It's dated the first week of term. He's been doing this since he got here."),
     DONE("d2_clock"), { time: 20 }
   ]
 });
@@ -963,7 +963,7 @@ scene("q_teobalt_ring2", {
       OPT("\"Nothing to report.\"", [TB(`"Good. Good." He sounds relieved, and you feel the lie sit down somewhere behind your ribs.`), SET("q_teobalt_ring2", "fail")])
     ] },
     { when: (s) => !RO.burstAt(s), text: "There's nothing else. He sounds as if he doesn't believe it, and then as if he wants to." },
-    TB(`"Friday, the evening boat. I won't ring tomorrow. I'll just come."`),
+    TB(`"Friday, the evening mail boat. I won't ring tomorrow. I'll just come."`),
     { mapTo: AT_WINDOW },   // drinnen am Postschalter bleiben (der Platz „campus_store“ liegt an der Außentür)
     { time: 10 }
   ]
@@ -974,8 +974,8 @@ scene("q_teobalt_return", {
   background: "@view", endAt: "commons_kitchen",
   steps: [
     { show: "teobalt" },
-    { when: (s) => s.day === D3(s) && s.minutes < MIN(21), text: "Teobalt comes up from the evening boat with his bag still on his shoulder and the color gone out of his face, gray as the binder. He has walked straight from the dock to wherever you are, as if you were on the way." },
-    { when: (s) => s.day === D3(s) && s.minutes >= MIN(21), text: "Teobalt finds you with his bag still on his shoulder and the color gone out of his face, gray as the binder. The evening boat was in a while ago; he has been looking for you since, as if you were on the way." },
+    { when: (s) => s.day === D3(s) && s.minutes < MIN(21), text: "Teobalt comes up from the evening mail boat with his bag still on his shoulder and the color gone out of his face, gray as the binder. He has walked straight from the dock to wherever you are, as if you were on the way." },
+    { when: (s) => s.day === D3(s) && s.minutes >= MIN(21), text: "Teobalt finds you with his bag still on his shoulder and the color gone out of his face, gray as the binder. The mail boat was in a while ago; he has been looking for you since, as if you were on the way." },
     { when: (s) => s.day !== D3(s), text: "Teobalt finds you. He's been back since last night; he looks as if he hasn't slept since the mountain." },
     TB(`"Rowan. The folder. May I—"`),
     { choice: [
@@ -1029,7 +1029,7 @@ scene("q_teobalt_return", {
     TB(`"You're still on call." The corner of his mouth moves. "That's a different color."`),
     { item: KEEP }, { item: ITEM, n: -1 }, RO.offDuty(),
     { flag: "q_teobalt_returned" }, SET("q_teobalt_rday", (s) => s.day), TELL(ID, "rowan_x_q_off_duty"), LEARN("teobalt_x_q_off_duty"),
-    NOTE(ID, "Came back on the Friday boat. His mother is stable. He read your back page, found an excuse for you, and noticed it was the one he uses on himself."),
+    NOTE(ID, "Came back on the Friday mail boat. His mother is stable. He read your back page, found an excuse for you, and noticed it was the one he uses on himself."),
     AFF(ID, 5, "Ran his list for three days"),
     QUEST.finish(ID),
     { time: 45 }
@@ -1145,7 +1145,7 @@ W.events.push(
   { day: (s) => AT_STAGE(6)(s) ? D1(s) : null, at: "12:00", short: "Teobalt's ferry", title: "Teobalt goes home on the noon ferry", place: "ferry_dock", known: AT_STAGE(6) },
   { day: (s) => AT_STAGE(6)(s) && RO.mine(s, "d2_council") ? D2(s) : null, at: "15:30", short: "Council (for Teobalt)",
     title: "Thursday council: sit for Teobalt. Item four, the Commons repair budget", place: "council_room", known: AT_STAGE(6) },
-  { day: (s) => AT_STAGE(6)(s) ? D3(s) : null, at: "20:15", short: "Teobalt back", title: "Teobalt comes back on the evening boat", place: "ferry_dock", known: AT_STAGE(6) }
+  { day: (s) => AT_STAGE(6)(s) ? D3(s) : null, at: "20:15", short: "Teobalt back", title: "Teobalt comes back on the evening mail boat", place: "ferry_dock", known: AT_STAGE(6) }
 );
 
 // ═══════════════ Morgens: Termine abrechnen, Stufen weiterschalten, Verfall (STORY.earlyWake; liefert nie eine Weckzeit) ═══════════════

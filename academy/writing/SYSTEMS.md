@@ -288,7 +288,7 @@ Keine eigenen Szenen (Daten/Helfer).
 
 ## `92-farewell-lines.js`
 
-Abschiedszeilen je Figur für das geschlossene Modul 92-farewell.js (Abschied bei Zeitschwelle). Story-Autoren müssen diese Datei NICHT lesen. Format: id: { to: [3 Zeilen mit {to} = Zielwendung samt Präposition: „home“, „to bed“, „to the Library“, „back to my room“ …], plain: [2 ohne Ziel], duel: [1 nach einem Duell im selben Gespräch] }. Neue Figuren: hier einen Eintrag in ihrer Stimme anlegen.
+Abschiedszeilen je Figur für das geschlossene Modul 92-farewell.js (Abschied bei Zeitschwelle). Story-Autoren müssen diese Datei NICHT lesen. Format: id: { to: [3 Zeilen mit {to} = Zielwendung samt Präposition: „home“, „to bed“, „to the Library“, „back to my room“ …], plain: [2 ohne Ziel], duel: [1 nach einem Duell im selben Gespräch, passend zu Sieg wie Niederlage] }. {to} nur in der Rede („back…
 
 Keine eigenen Szenen (Daten/Helfer).
 

@@ -51,7 +51,7 @@ Schnelle Bühnenszene vor Publikum: Gideons gedrechselte Kälte gegen Inyas scha
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1471 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lounge_first` — 33-lounge-a.js:2198 · ~1471 Wörter
+- `lounge_first` — 33-lounge-a.js:2201 · ~1471 Wörter
 
 **Auslöser:**
 - aufgerufen von `ferry_prologue` in `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
@@ -110,6 +110,7 @@ Schnelle Bühnenszene vor Publikum: Gideons gedrechselte Kälte gegen Inyas scha
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `lounge_seen` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `inya_finds_rowan` (Tag 1, „Inya holt sich ihren Gegner“), `inya_rolls` (Tag 1, „Zimtschnecken mit Inya“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `nathan_lounge_learned` → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“)
+- `gideon_rule_stated` → `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“)
 - `rowan_singled_out` → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_anni` (Tag 1, „Anni und das rote Register“), `inya_rolls` (Tag 1, „Zimtschnecken mit Inya“), `meet_noor` (Tag 1, „Noor und Artikel sieben“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), +2
 - `told_wildcard` → `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `meet_sunny` (Tag 1, „Sunny auf der Reling“)
 - `ship_knows_wildcard` → `bridge_list` (Tag 1, „Die Passagierliste am Ruderhaus“), `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“), `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“), +6

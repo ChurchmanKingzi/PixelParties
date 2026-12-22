@@ -127,7 +127,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | day2 | 2 | `Grund` `commons_room` `cafeteria` `gym` `commons_beach` `commons_kitchen` `bonfire_pit` | 62 | 24 | 1 | **0** | 2 Fakten |
 | classes | 3, 5 | `Grund` | 18 | 5 | 0 | **0** | 2 Fakten |
 | club_fair | 3–4 | `Grund` | 18 | 5 | 0 | **0** | 3 Fakten |
-| bonfire | 5–6 | `Grund` | 20 | 5 | 0 | **0** | 3 Fakten |
+| bonfire | 5–6 | `Grund` | 21 | 5 | 0 | **0** | 3 Fakten |
 | town | 6–7 | `Grund` | 17 | 4 | 1 | **0** | 1 Fakten |
 | beach | 7 | `Grund` | 21 | 5 | 0 | **0** | 3 Fakten |
 | week2 | ab 8 | `Grund` | 18 | 4 | 0 | **0** | 2 Fakten |
@@ -138,13 +138,14 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:142` (13 Zeilen):
+`93-talk-g2.js:142` (14 Zeilen):
 
 - [(s) => !!(STORY.quest && STORY.quest.done(s, "inya"))] )), t: `
 - [UPK()] "ROWAN! …! I'm telling EVERYONE! I've told four people already and one of them was a gull!"
 - [(s) => MORN(s) && KNOWS(s, "baylee_1")] baylee_1 … "Baylee's been up since four-thirty. He fixed something. He won't say what." Suspicious. "I think it was me."
 - [LADDER] "You're at …! Ranked counts! Every game! I played four yesterday and lost three, but the fourth was AMAZING!"
-- [immer] "Still no sighting of Lilia Mann. Her chair's still empty. The plot THICKENS, Rowan. It's practically soup."
+- [NF("lilia_recruited")] lilia_recruited … "Still no sighting of Lilia Mann. Her chair's still empty. The plot THICKENS, Rowan. It's practically soup."
+- [F("lilia_recruited")] lilia_recruited … "Lilia Mann is REAL. She knew my NAME." He shows you the notebook. "Page twelve. I've crossed out the question mark. In PEN."
 - [(s) => s.minutes >= 1050 && s.minutes < 1170] "Supper! Mama's doing the thing with the beans! You know the thing! Nobody knows the thing! It's a SECRET thing!"
 - [(s) => s.minutes >= 600 && s.minutes < 840] "I'm going up to the Terraces after this! Come and watch me lose! No — WIN! Come and watch me win! Same thing, different face!"
 - [AFTN] "It's SO HOT. Baylee says it's 'fine'. Baylee says everything's fine. He'd say a volcano was fine. He'd fix the volcano."

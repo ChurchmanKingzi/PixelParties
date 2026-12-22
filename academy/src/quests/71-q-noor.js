@@ -314,13 +314,17 @@ scene("q_noor_photo", {
 // Vigo: nur richtig angegangen
 const VIGO_TALKS = [
   N("Vigo doesn't look at you. For a while he says nothing at all, and then he talks, quietly, to his hands."),
-  VG(`"Hm. The final."`),
+  // Rowan kennt sein Geheimnis schon (vigo_secret, 96-lanes.js, vg_secret): dann trägt er ihm nicht noch einmal nur den Einwand vor
+  VG(`"Hm. The final."`, { when: NOT(KN("vigo_secret")) }),
+  VG(`"Hm. The final. You know how it ends. I told you." He turns one hand over and looks at the palm. "She wants what I saw. So. What I saw."`, { when: KN("vigo_secret") }),
   VG(`"He had two cards. I counted. I always count, start of the turn, before I touch anything. In the forge you count the tongs before you pick one up."`),
   VG(`"And the King triggers on every Spell. Additional Action or not. The card does not say 'unless.' Ansel said the Spell did not count. The Spell counts."`),
-  VG(`"I lost on it. I went home." A long breath through the nose. "That is all I say about it. To you, because you asked about the work first."`),
+  VG(`"I lost on it. I went home." A long breath through the nose. "That is all I say about it. To you, because you asked about the work first."`, { when: NOT(KN("vigo_secret")) }),
+  VG(`"That she can have. Two cards, and the King." A long breath through the nose. "Page forty she finds herself, or she does not find it. You do not help her."`, { when: KN("vigo_secret") }),
   RU.add("vigo"), LEARN("vigo_x_q_count"),
   AFF("vigo", 1, "Asked about the work first"),
-  { think: "Two cards at the start of his turn. He counted before he moved anything." }
+  { think: "Two cards at the start of his turn. He counted before he moved anything." },
+  { when: KN("vigo_secret"), think: "And the rest I keep. Noor gets there on her own, or it isn't a ruling." }
 ];
 scene("q_noor_vigo_no", {
   steps: [
@@ -493,6 +497,7 @@ const DELIVER_VIGO = [
   NO((s) => V(s, "q_noor_req") === "merrick" ? `"By Mr. Sloane, and then by Mr. Pruitt."` : `"By Mr. Pruitt."`),
   N("The hammer stops halfway through a blow. For a moment the only sound is the forge breathing."),
   N("Noor holds out the two folded sheets. Vigo wipes his hands on the apron, twice, takes his spectacles out of his top pocket and reads the whole thing, slowly, with his lips moving very slightly at the card names. Then he lays it on the anvil and puts the tongs on top of it, so it won't blow away."),
+  N("He looks up once, over her shoulder, at you. You shake your head: not from me. He nods, very slightly.", { when: AND(KN("vigo_secret"), F("met_vigo")) }),
   VG(`"I know." He says it to the anvil. "I've known for twelve years."`),
   NO(`"Then you have known longer than anyone."`),
   N("Vigo looks at her for a long time, the way he looks at iron to see whether it is ready."),

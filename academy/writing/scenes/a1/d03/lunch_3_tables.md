@@ -19,7 +19,7 @@ Je nach Platz erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan und Baylee 
 ## Festgelegt
 - **`lt3_nathan`:**
   - Nathans „Mess Bracket“ (acht Gerichte, drei Runden). Rowan wählt Fish Pie, Chef's Gamble oder „Whichever one doesn't need a bracket“ (Nathan +1 bei den ersten beiden; Baylee: „Pie's fine.“).
-  - Nathan hat keine Geheimnisse mehr („I've told every one I ever had to somebody inside an hour.“, `nathan_x_no_secrets_left`) und geht nicht zu Truth or Dare. Er lässt sich versprechen: „Every word. Tomorrow at lunch.“ → Flag `lt3_nathan_promise` (Nathan +1); Gegenwahl „Depends what's said.“
+  - Nathan hat keine Geheimnisse mehr („I've told every one I ever had to somebody inside an hour.“, `nathan_x_no_secrets_left`) und ist nicht zu Truth or Dare eingeladen (er hat die Karte von Tobias abgeschrieben und tut fast gleichgültig). Er lässt sich versprechen: „Every word. Tomorrow at lunch.“ → Flag `lt3_nathan_promise` (Nathan +1); Gegenwahl „Depends what's said.“
   - Baylee wickelt die Hälfte seines Essens für Branden ein (`baylee_x_saves_lunch`; Baylee +1, wenn Rowan fragt oder sein Brötchen dazulegt).
 - **`lt3_love`** (Tag 3 noch keine Kandidatin; Bungalow 3):
   - Livvie schneidet vierzehn nummerierte Sitzmatten aus Wachstuch (dreizehn nach Fionas Zahl und eine Reserve; `livvie_x_sit_upon`), verleiht sie gratis („Repeat business.“). Rowan bekommt Nummer sieben.
@@ -43,11 +43,11 @@ Vier Tischszenen mit je einem eigenen Witz und einer stilleren Stelle (Branden-P
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~1898 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lt3_nathan` — 46g-lunch.js:69 · ~501 Wörter
+**Code-Szenen** (4, zusammen ~1922 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `lt3_nathan` — 46g-lunch.js:69 · ~522 Wörter
 - `lt3_love` — 46g-lunch.js:93 · ~368 Wörter
 - `lt3_commons` — 46g-lunch.js:116 · ~450 Wörter
-- `lt3_far` — 46g-lunch.js:141 · ~579 Wörter
+- `lt3_far` — 46g-lunch.js:141 · ~582 Wörter
 
 **Auslöser:**
 - aufgerufen von `lunch_3` in `lunch_3` (Tag 3, „Mittagessen in der Mess (Mittwoch)“)

@@ -80,7 +80,7 @@ TALK("yusuf", {
         O("\"It said it might be something rare.\"", [Y("\"The internet says everything is rare. That is how it sells you things.\" He goes back to his barometer."), LEARN("yusuf_dislike_3"), DOWN("yusuf", "Self-diagnosed from the internet")])] }]),
     TOPIC("yusuf_camille", "\"Nurse Moreau says chamomile helps.\"", [
       Y("\"Chamomile does nothing. Tell Nurse Moreau I said so. She enjoys it.\""),
-      Y("\"We have been friends for twenty years and at war about chamomile for nineteen. I check her orders twice. She checks mine three times. It is the healthiest relationship on the island.\""),
+      Y("\"We have been friends for two years and at war about chamomile for all of it. I check her orders twice. She checks mine three times. It is the healthiest relationship on the island.\""),
       LEARN("yusuf_2")]),
     TOPIC("yusuf_oru", "\"Have you ever had your cards read by Madame Oru?\"", [
       Y("\"No.\" Flat. \"She tells people the cards say rest and drink water. I tell them the same thing, and I have a degree.\""),

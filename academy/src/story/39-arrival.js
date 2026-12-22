@@ -279,7 +279,7 @@ scene("arrival_bow", {
     {
       text: "You look. A line of tiny weathered bungalows is strung along the curve of the cove, like a necklace of matchboxes."
     },
-    { say: "baylee", text: "\"That's us. That's the last one. Seven.\"" },
+    { say: "baylee", text: "\"That's us. Second from the end. Seven.\"" },
     { say: "rowan", text: "\"How can you tell?\"" },
     { say: "baylee", text: "\"It's the one that looks like it's trying not to be noticed.\"" },
     LEARN("baylee_like_1"),

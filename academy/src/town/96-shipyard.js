@@ -480,7 +480,8 @@ const LOTS = [
   { k: "curio", out: "a hatbox with a dent in the lid and a FRAGILE sticker on upside down.", g: 297, dec: "hat", v: 8, tags: ["pretty", "box"], items: ["Monocle", "Snow Globe", "Tin Soldier"], inside: "no hat. Something small, wrapped in tissue paper." },
   { k: "dud", out: "a box in gold paper with a red ribbon, heavy, with a tag that says DON'T OPEN TILL CHRISTMAS.", g: 2211, dec: "gift", v: 0, tags: ["pretty", "box"], inside: "a house brick, wrapped in a tea towel. On the brick, in marker: MERRY CHRISTMAS, GERALD." },
   { k: "dud", out: "a crate stenciled MACHINE PARTS with a picture of a cog.", g: 3940, dec: "machine parts", v: 0, tags: ["box"], inside: "machine parts, exactly as declared: forty-one assorted cogs, none of which fit anything on the island." },
-  { k: "dud", out: "a shoebox tied with pink ribbon and covered in felt-pen hearts.", g: 420, dec: "letters", v: 0, tags: ["paper", "pretty"], inside: "letters. Two hundred of them, all to the same person, none of them sent. You read one line and put the lid back on." },
+  { k: "dud", out: "a shoebox tied with pink ribbon and covered in felt-pen hearts.", g: 420, dec: "letters", v: 0, tags: ["paper", "pretty"], inside: "letters. Two hundred of them, all to the same person, none of them sent. You read one line and put the lid back on.",
+    seen: "letters. Two hundred of them, all to the same person, none of them sent. {N} reads one line and puts the lid back on." },
 ];
 // Mitbieter: [Id, Stadt/Schule, Art, Gebot-Zeile, Gewinn-Zeile] – {N} Name, {p} Gebot in Worten
 const BIDDERS = [
@@ -490,7 +491,7 @@ const BIDDERS = [
   ["tomasz", "town", "gamble", "{N} can't help himself. \"{p}! GOING ONCE...\" Kerensa looks at him. \"Sorry. {p}.\"", "{N} tears it open on the spot, roaring."],
   ["constance", "town", "calc", "{N} raises her knitting needle an inch. \"{p}.\"", "{N} pays and puts it in her basket, under the wool."],
   ["hesper", "town", "paper", "\"{p},\" says {n}, eyes on the handwriting rather than the parcel.", "{N} pays and reads the address label all the way back to her chair."],
-  ["gus", "town", "box", "{N} shoots a hand up. \"{p}! What's in it? Doesn't matter! {p}!\"", "{N} whoops."],
+  ["gus", "town", "box", "{N} shoots a hand up. \"{p}! What's in it? Doesn't matter! {p}!\"", "{N} whoops, and has it open before he sits down."],
   ["juno", "school", "calc", "{N} does a sum on the back of her hand. \"{p}.\"", "{N} pays without a flicker. Fourth-years don't flicker."],
   ["hamish", "school", "gamble", "{N} grins. \"{p}. For the bar. Everything's for the bar.\"", "{N} pays in coins that smell of lime."],
   ["ravi", "school", "cheap", "{N} nudges the bid up. \"{p}, and that's my coffee money.\"", "{N} pays and looks at the parcel as if it owes him a latte."],
@@ -503,6 +504,7 @@ const BIDDERS = [
   ["magnus", "school", "bluff", "{N} raises a hand like a king acknowledging a peasant. \"{p}.\"", "{N} pays as if he were doing the room a favor."],
   ["imara", "school", "calc", "{N} tilts her head at the parcel, then at Kerensa. \"{p}.\"", "{N} pays and carries it out like evidence."],
 ];
+const OPENS = ["tomasz", "gus"];   // machen das Paket an Ort und Stelle auf; bei allen anderen erfährt Rowan den Inhalt nicht
 const BID = {}; for (const b of BIDDERS) BID[b[0]] = b;
 const rng = (seed0) => { let seed = Math.imul(seed0 ^ 0x9E3779B9, 0x85EBCA6B) ^ (seed0 >>> 13); return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
 const shuffle = (a, r) => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -573,7 +575,9 @@ const AU_SETTLE = (s) => {
   const live = a.bid.filter(id => a.cap[id] >= Math.max(1, a.p)).sort((x, y) => a.cap[y] - a.cap[x]);
   if (!live.length) { a.res = "Nobody bids. \"Unsold.\" Kerensa puts it back on the shelf for next month, without comment."; return; }
   const w = live[0], second = live[1] ? a.cap[live[1]] : 0, price = Math.max(a.p, Math.min(a.cap[w], second + 1), 1);
-  a.res = (w !== a.ld && a.ld ? fill(BID[w][3], s, w, price) + " " : "") + "\"Sold, for " + WORDS(price) + ".\" " + fill(BID[w][4], s, w, price) + " Inside: " + lot.inside;
+  a.res = (w !== a.ld && a.ld ? fill(BID[w][3], s, w, price) + " " : "") + "\"Sold, for " + WORDS(price) + ".\" " + fill(BID[w][4], s, w, price);
+  if (OPENS.indexOf(w) < 0) return;
+  a.res += " Inside: " + fill(lot.seen || lot.inside, s, w, price);
   if (lot.v >= 10) a.res2 = "Hm. That one was worth having.";
   else if (lot.v === 0) a.res2 = "Just as well I let it go.";
 };

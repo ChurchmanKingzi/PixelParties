@@ -100,7 +100,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | club_fair | 3–4 | `Grund` | 21 | 3 | 0 | **0** | 1 Fakten |
 | bonfire | 5–6 | `Grund` | 21 | 3 | 0 | **0** | 1 Fakten |
 | town | 6–7 | `Grund` | 27 | 7 | 0 | **0** | 5 Fakten |
-| beach | 7 | `Grund` | 24 | 5 | 0 | **0** | 4 Fakten |
+| beach | 7 | `Grund` | 26 | 5 | 0 | **0** | 4 Fakten |
 | week2 | ab 8 | `Grund` | 25 | 6 | 0 | 1 | 4 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 1 | 0 | 0 | **0** | 1 Fakten |
 | ambient | — | `Grund` | 5 | 0 | 0 | **0** | 3 Fakten |
@@ -109,7 +109,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:223` (10 Zeilen):
+`93-talk-g4.js:232` (10 Zeilen):
 
 - [immer] georgie_egg_asked … Shimmering Dragonegg … ), GE(` … Very quickly, as if it didn't matter:
 - [immer] georgie_egg_gideon … )(s), GE(` … A small pause. … `), GE(`She folds her hands round Ember. … `), AFF( … Lost my egg

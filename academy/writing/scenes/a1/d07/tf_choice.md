@@ -36,13 +36,14 @@ Warmer Feuerabend, leise Spannung, dann eine öffentliche, unbeholfene, sehr sü
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1134 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tf_choice` — 44-teobalt-freddie.js:433 · ~1134 Wörter
+**Code-Szenen** (1, zusammen ~1166 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `tf_choice` — 44-teobalt-freddie.js:435 · ~1166 Wörter
 
 **Auslöser:**
 - Platz `bonfire_pit` (teobalt) → `tf_choice`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `bf_tf_dance` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)
 - `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht met_marit]; `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht isle_marit_done › wenn !met_marit]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +6
 - `tf_left_towel` ← `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) [wenn !tf_helped && !tf_talk › Option „Let him go.“]
 - `tf_sums` ← `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“)
@@ -69,7 +70,7 @@ Warmer Feuerabend, leise Spannung, dann eine öffentliche, unbeholfene, sehr sü
 - Notiz teobalt: „Cannot swim in the sea. He swims in pools, because pools have lanes.“
 - $tf_stage = 4
 
-**Figuren (Anzahl Redezeilen):** teobalt (18), freddie (9), baylee (1), marit (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** teobalt (19), freddie (9), baylee (1), marit (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `tf_together` → `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“), `tf_coda` (Tag 10–26, „Bahnen in der Bucht“), `q_freddie_beach` (Tag 16–90, „Every Creature in the Sea VIII – Waits on the Beach“)

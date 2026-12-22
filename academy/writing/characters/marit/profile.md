@@ -275,7 +275,7 @@ She flirts first, fast and as a production — declarations, nicknames, a staged
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("marit", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (137):
+- Quellen (138):
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Stopped to listen“ [wenn nicht met_marit › Option „"Too much for whom? The gulls were following it.…]
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Gave an honest note“ [wenn nicht met_marit › Option „"A bit. Promises aren't gray."“]
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Asked what happens next“ [wenn nicht met_marit › Option „"What happens in that hour? You stopped before t…]
@@ -346,7 +346,7 @@ She flirts first, fast and as a production — declarations, nicknames, a staged
   - +1 `mn_marit` (Tag 11, „Neben Marit im Kino“) „Let her lean on him in the dark“ [wenn !mn_marit_toomuch && (AF(s, "marit") >= 6 || !!tod_kissed_marit || !!tod_n…]
   - +1 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Called me director“ [Option „"Lead the way, director."“]
   - +1 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Played along, fully“ [Option „Brood. Chin down, collar up, a long look at the village.“]
-  - … und 67 weitere
+  - … und 68 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

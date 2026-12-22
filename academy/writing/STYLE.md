@@ -198,7 +198,7 @@ INYA: "Don't give me a way out. I hate a way out." She is already up on her knee
 ~ Dusk on the row. The sea has gone the color of pewter, and the porch lamps come on one by one down the boardwalk.   (57-arc1-rope.js:134)
 VIKTOR: "Anyone here not afraid of heights," he says, to nobody, to the rope, "and bad at asking questions?"
 TAVITA: "That's not a ghost." A sip. "Ghosts don't need matches."                                                  (58-arc1-inside.js:776)
-VIKTOR: "I drew that." Very quietly. A pause. "I was nine. I sent it in a letter."                                 (59-arc1-door.js:420)
+VIKTOR: "I drew that." Very quietly. A pause. "I was ten. I sent it in a letter."                                 (59-arc1-door.js:420)
 ```
 
 **Abend / Nacht** – gedämpft, gemütliche Stille, ein kleines Geständnis, der Witz wird sanft (`first_night`, `ff_swim`):

@@ -1518,7 +1518,7 @@ scene("pl2_nathan", {
     { say: "nathan", text: "\"TWO AND OH! Me! The camera girl from Rare Hall! She kept waving at her camera, so I kept waving at it too, and I STILL won! Is that sportsmanship? I think that's sportsmanship!\"" },
     LEARN("nathan_x_placement_r2", "pippa_x_placement_r2", "pippa_x_camera"),
     { when: (s)=>!PL_POSTED(s, 3), say: "nathan", text: "\"And nobody knows who's next. Zeynep's got the face on again. I asked her twice. She stamped me twice.\" Both hands now say RECORDED." },
-    { when: (s)=>PL_POSTED(s, 3) && Y3(s) === "nathan", say: "nathan", text: "\"And it's US! Roommate derby! The feature table! I've told everybody! Baylee's going to sit in the middle of the bench so it's fair!\"" },
+    { when: (s)=>PL_POSTED(s, 3) && Y3(s) === "nathan", say: "nathan", text: "\"And it's US! Roommate derby! The feature table! I've told everybody! Baylee was going to sit in the middle of the bench so it's fair, and now he's got his OWN game! He says he'll listen!\"" },
     Object.assign(TELL("nathan", "rowan_x_placement_r2"), { when: (s)=>PL_POSTED(s, 3) && Y3(s) === "nathan" }),
     { when: (s)=>PL_POSTED(s, 3) && Y3(s) === "nathan", think: "Of course it's Nathan." },
     { when: (s)=>PL_POSTED(s, 3) && Y3(s) === "baylee", say: "nathan", text: "\"And you've got BAYLEE! Ha! Good luck! He's a mountain! I've got Bell, which is also bad, but differently!\"" },
@@ -1558,7 +1558,7 @@ scene("pl2_baylee", {
     { say: "baylee", text: "\"Two and oh.\" A long pause. \"Lafayette girl told me the color of every card. Didn't think I'd win, after that.\"" },
     LEARN("baylee_x_placement_r2", "eloise_x_placement_r2", "eloise_habit"),
     { when: (s)=>PL_POSTED(s, 3) && Y3(s) === "baylee", say: "baylee", text: "\"Us, then.\" A longer pause. \"…Good.\"" },
-    { when: (s)=>PL_POSTED(s, 3) && Y3(s) === "nathan", say: "baylee", text: "\"Nathan says sit in the middle of the bench. So it's fair.\" He thinks about that for a while. \"I'll sit at the end.\"" },
+    { when: (s)=>PL_POSTED(s, 3) && Y3(s) === "nathan", say: "baylee", text: "\"Nathan had me down for the middle of the bench. So it's fair.\" He thinks about that for a while. \"Got my own table. Suits me. I'll hear it.\"" },
     Object.assign(LEARN("baylee_dislike_1"), { when: (s)=>PL_POSTED(s, 3) && Y3(s) === "nathan" }),
     { when: (s)=>W2(s) < 2, say: "baylee", text: "\"Last one counts the same as the first.\" He says it as if he had read it somewhere, and agreed with it." },
     { choice: [
@@ -1808,26 +1808,26 @@ AFTER("pl2_jessica", { show: ["jessica"],
     { when: (s)=>X2(s) !== "jessica", say: "jessica", alias: AL.jessica, text: (s) => "\"" + (MT(s, "branden") ? "Mr. Sunflower" : "The child from my floor") + " explained every one of his turns to me as he made them. I have never been so thoroughly informed of my own defeat.\"" }, Object.assign(LEARN("jessica_x_placement_r2", "branden_x_placement_r2", "branden_x_plays_standing"), { when: (s)=>X2(s) !== "jessica" })],
   short: ["jessica", "\"One more round, Mr. Vance. I intend to be respectable in it.\""] });
 AFTER("pl2_fiona", { show: ["fiona"],
-  full: [{ when: (s)=>X2(s) === "fiona" && R2W(s), say: "fiona", alias: AL.fiona, text: "\"You threw my demons away, Mr. Vance, and they did not come back.\" She considers it. \"Rude of them. I am deciding whether to forgive them.\"" }, Object.assign(LEARN("fiona_4"), { when: (s)=>X2(s) === "fiona" && R2W(s) }),
-    { when: (s)=>X2(s) === "fiona" && !R2W(s), say: "fiona", alias: AL.fiona, text: "\"Things that are thrown away come back, Mr. Vance.\" A pause, placed like a candle. \"I did warn you. It is not a threat. It is a deck.\"" }, Object.assign(LEARN("fiona_4"), { when: (s)=>X2(s) === "fiona" && !R2W(s) }),
+  full: [{ when: (s)=>X2(s) === "fiona" && R2W(s), say: "fiona", alias: AL.fiona, text: "\"I have had a word with my demons, Mr. Vance. They say that the discard pile was comfortable, and that nobody called them.\" She considers it. \"Both are true. That is the worst of it.\"" }, Object.assign(LEARN("fiona_4"), { when: (s)=>X2(s) === "fiona" && R2W(s) }),
+    { when: (s)=>X2(s) === "fiona" && !R2W(s), say: "fiona", alias: AL.fiona, text: "\"You looked so pleased, Mr. Vance, each time I threw one of my own demons away.\" A pause, placed like a candle. \"I did not like to spoil it. One has so few pleasures in broad daylight.\"" }, Object.assign(LEARN("fiona_4"), { when: (s)=>X2(s) === "fiona" && !R2W(s) }),
     { when: (s)=>X2(s) !== "fiona", say: "fiona", alias: AL.fiona, text: "\"The child from the Tower beat me.\" A pause, placed with care. \"He was very loud about it, which I found I respected. The dead are seldom loud.\"" }, Object.assign(FEEL("fiona", "branden", 1, "He beat her loudly, which she respected"), { when: (s)=>X2(s) !== "fiona" }), Object.assign(LEARN("fiona_x_placement_r2", "fiona_habit"), { when: (s)=>X2(s) !== "fiona" })],
   short: ["fiona", "\"I am still in the shade. One round more, and then the shade may have me.\""] });
 AFTER("pl2_freya", { show: ["freya"],
   full: [N("{^freya} is reading on the low wall in front of Dome 2 again, as if nothing had happened, which for her may be the case.", { when: (s) => !!s.flags["pla1_freya-viktor"] }),
     N("{^freya} is reading on the low wall in front of Dome 2, in the one patch of shade, as if nothing had happened, which for her may be the case.", { when: (s) => !(s.flags["pla1_freya-viktor"]) }),
-    { when: R2W, say: "freya", alias: AL.freya, text: "\"Hm.\" She does not look up from the book. \"Your hands shake while you are thinking, and not while you are winning. I wrote that down.\"" }, Object.assign(TELL("freya", "rowan_x_hands_shake"), { when: R2W }),
-    { when: (s)=>!R2W(s), say: "freya", alias: AL.freya, text: "\"Snow wins in the end, Vance. It always does, where I come from.\" She turns a page. \"You stopped shaking around turn four. That part was good.\"" }, Object.assign(LEARN("freya_x_northern_home"), { when: (s)=>!R2W(s) }), Object.assign(TELL("freya", "rowan_x_hands_shake"), { when: (s)=>!R2W(s) })],
+    { when: R2W, say: "freya", alias: AL.freya, text: "\"Somebody asked me what to watch for, against you.\" She does not look up from the book. \"I said the hands. They will learn nothing from the hands. You hold your breath when you have drawn the good one. That I kept.\"" }, Object.assign(TELL("freya", "rowan_x_hands_shake"), { when: R2W }),
+    { when: (s)=>!R2W(s), say: "freya", alias: AL.freya, text: "\"Where I come from nobody gloats until the road is dug out.\" She turns a page. \"You stopped shaking around turn four, Vance. That part was good. I was almost sorry about the rest.\"" }, Object.assign(LEARN("freya_x_northern_home"), { when: (s)=>!R2W(s) }), Object.assign(TELL("freya", "rowan_x_hands_shake"), { when: (s)=>!R2W(s) })],
   short: ["freya", "\"Still reading. Still nothing happens. Still restful.\""] });
 AFTER("pl2_tobias", { show: ["tobias"],
   full: [N("{^tobias} is back on the low wall by the bags, hood up.", { when: (s) => !!s.flags["pl1_tobias_seen"] }),
     N("{^tobias} sits on the low wall beside a heap of other people's bags, hood up, watching them the way a dog watches a gate.", { when: (s) => !(s.flags["pl1_tobias_seen"]) }),
-    { when: R2W, say: "tobias", alias: AL.tobias, text: "\"Fair's fair.\" One short nod, the kind you give a man who has paid for his round. \"You stop shaking once you've drawn. Ain't many do.\"" }, Object.assign(TELL("tobias", "rowan_x_hands_shake"), { when: R2W }),
-    { when: (s)=>!R2W(s), say: "tobias", alias: AL.tobias, text: "\"Nothing personal.\" He does not get up. \"Sid just likes shiny things. Yours ain't even shiny. That's the funny part.\"" }, Object.assign(LEARN("tobias_deck"), { when: (s)=>!R2W(s) }), Object.assign(TELL("tobias", "rowan_x_prize_deck"), { when: (s)=>!R2W(s) })],
+    { when: R2W, say: "tobias", alias: AL.tobias, text: "\"Ain't sulking. Going back over it.\" He shifts a bag along, about a hand's width. \"You stop shaking once you've drawn. Ain't many do.\"" }, Object.assign(TELL("tobias", "rowan_x_hands_shake"), { when: R2W }),
+    { when: (s)=>!R2W(s), say: "tobias", alias: AL.tobias, text: "\"Good deck, that. Dead plain, but it ain't soft.\" He shifts a bag along to make room on the wall. \"All them commons. Sid never knew where to look first.\"" }, Object.assign(LEARN("tobias_deck"), { when: (s)=>!R2W(s) }), Object.assign(TELL("tobias", "rowan_x_prize_deck"), { when: (s)=>!R2W(s) })],
   short: ["tobias", "\"Still watching the bags.\""] });
 AFTER("pl2_noor", { show: ["noor"],
   full: ["{^noor} stands at the back of Dome 2 with her rulebook under her arm, reading the room the way she reads a page: to the end before reacting.", LEARN("noor_x_reads_twice"),
     { when: R2W, say: "noor", alias: AL.noor, text: "\"Your sequencing on the fourth turn was correct, Mr. Vance. I said so at the table. I am saying it again, now that it cannot sound like comfort.\"" },
-    { when: (s)=>!R2W(s), say: "noor", alias: AL.noor, text: "\"To be precise, you were one card short, not one card wrong.\" Quietly. \"I would rather lose to the second than beat the first.\"" }, Object.assign(LEARN("noor_habit"), { when: (s)=>!R2W(s) })],
+    { when: (s)=>!R2W(s), say: "noor", alias: AL.noor, text: "\"I have been back over your last turn, Mr. Vance. To be precise, I have been back over it twice.\" Quietly. \"With the cards you held there was no better line. You may stop looking for one.\"" }, Object.assign(LEARN("noor_habit"), { when: (s)=>!R2W(s) })],
   short: ["noor", "\"One round more. Then the arithmetic, which is the part I like.\""] });
 AFTER("pl2_anni", { show: ["anni"],
   full: ["{^anni} sits on the back bench of Dome 1 with her rule booklet open, the red pen parallel to the spine.",
@@ -2059,13 +2059,13 @@ AFTER("pla3_junho-teobalt", { show: ["teobalt", "junho"],
 // Rowans Gegner der dritten Runde, gleich danach (ein Satz zum Spiel)
 const R3OPP = {
   nathan: ["\"I'm two and one and the one is YOU, so it doesn't count, it's a family loss!\"", "\"THREE AND OH! I beat my own ROOMMATE! I'm telling everybody! In a good way!\""],
-  baylee: ["\"Good game.\" A long pause. \"Sky's yours.\"", "\"…Sorry.\" A long, flat, farm-country pause. \"Good game, though. Three and oh. Didn't think.\""],
+  baylee: ["\"Ma'll ask who won.\" A long pause. \"I'll tell her weather.\"", "\"…Three and oh.\" He looks at his hands as if they had done it without asking. \"Didn't think. Nathan's going to yell.\""],
   leona: ["\"You beat me in the last round. You deserved to. I played my average.\"", "\"I beat you in the last round. I'm not entirely sure how. You may have been tired.\""],
-  dmitri: ["\"You beat me fairly.\" He pulls the blanket closer. \"The moon was not up. That is my excuse, and it is astronomy.\"", "\"Twenty minutes on the clock, and I waited nineteen.\" The faintest smile. \"It is the only thing insomnia teaches.\""],
-  maisie: ["\"There's the bill. Same as me dad's van. Good game, love.\"", "\"Paid it off! First time in history! Don't tell me dad.\""],
+  dmitri: ["\"I have looked. It is still daylight.\" He pulls the blanket closer. \"Ask me again after midnight. Then we will both be playing.\"", "\"Two wins, and I was awake for one of them. I will not say which.\" The blanket goes up an inch. \"You should try not sleeping. It makes one very patient.\""],
+  maisie: ["\"Repossessed, I were. Robots and all.\" She's grinning about it. \"Come by the porch sometime, love. Show me how you got the wheels off.\"", "\"There's a robot left over. I've never had owt left over.\" She turns the card round, as if there might be a bill on the back. \"Good game, love. I mean it.\""],
   hedda: ["\"The Pre-Winners' Final. You won it. It turns out it was the Not-Winners' Final, which is exactly my point.\"", "\"I won the Pre-Winners' Final! Against YOU! I'm keeping the name.\""],
-  trixie: ["\"You got the queen again! She's not upset. I asked her.\"", "\"Buzz, buzz, BANG! Sorry! Sorry. That's my one. I'm keeping it.\""],
-  sammy: ["\"Well played.\" The low voice. Then the ordinary one: \"No, really. That was good.\"", "\"I won.\" In his ordinary voice, astonished. \"As foretold. I foretold it about four seconds ago.\""] };
+  trixie: ["\"You got the queen again! She's not upset. I asked her.\"", "\"That's my one! One whole win! I've told the fly from the table. She's ever so pleased for me.\""],
+  sammy: ["\"Defeat becomes me.\" The low voice, one hand on his lapel. Then the ordinary one: \"I've had that ready since lunch. Good game.\"", "\"I haven't got a line for winning.\" In his ordinary voice. \"I've got eleven for losing. I'll have to sit down and write one.\""] };
 scene("pl3_opp", {
   steps: [
     PL_OUT,

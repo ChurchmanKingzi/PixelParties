@@ -119,7 +119,7 @@ scene("nm_band", {
   steps: [
     { flag: "nm_band_done" },
     { text: "The brass band has settled the argument: four players, three tunes, and they intend to get through all three as often as possible. Under the lanterns Pippa is lying flat on her back on the cobbles with the camera pointed straight up, and people step politely over her." },
-    { text: "At the ring-toss stall a small crowd has gathered round [[inya|a small dark-haired girl]] who is throwing wooden rings at a field of bottles with the expression of someone settling a debt. [[tomi|The boy with the ledger]] is taking bets on her." },
+    { text: "At the ring-toss stall a small crowd has gathered round [[inya|a small girl with mint-green hair]] who is throwing wooden rings at a field of bottles with the expression of someone settling a debt. [[tomi|The boy with the ledger]] is taking bets on her." },
     SAY("tomi", "\"Inya at evens to take the rabbit. The rabbit is the big prize. Nobody's had the rabbit tonight.\""),
     { choice: [
       { text: "Put ten Smug Coins on Inya.", when: (s) => (s.coins || 0) >= 10, steps: [
@@ -267,7 +267,10 @@ scene("nm_soup", {
     SAY("odalys", "\"Now. What did you buy? Show me. I will tell you how much you were robbed.\""),
     { when: F("nm_printing"), text: "You show her the card in the knitting script. She holds it at arm's length, then up to the light, then gives it back." },
     { when: F("nm_printing"), say: "odalys", text: "\"Six? For a card you cannot read?\" A pause. \"Good. That is cheap for a secret.\"" },
-    { when: NF("nm_printing"), say: "odalys", text: "\"Nothing? A sensible boy.\" She sounds very slightly disappointed. \"Next time bring me back a lime from the green stall. Not from the man with the hat.\"" },
+    // talk_odalys_limes: Er hat morgens gefragt, ob sie etwas braucht (talk_odalys_town, 93-talk-g7.js); Limetten gibt es nicht zu kaufen
+    { when: AND(F("nm_printing"), F("talk_odalys_limes")), say: "odalys", text: "\"And my limes?\" She looks at your empty hands and lifts the ladle before you can speak. \"I know. The lanterns. Next Saturday.\"" },
+    { when: AND(NF("nm_printing"), F("talk_odalys_limes")), say: "odalys", text: "\"Nothing? And my limes?\" She looks at your empty hands and lifts the ladle before you can speak. \"I know. The lanterns. Everybody forgets a lime for a lantern. Next Saturday.\"" },
+    { when: AND(NF("nm_printing"), NF("talk_odalys_limes")), say: "odalys", text: "\"Nothing? A sensible boy.\" She sounds very slightly disappointed. \"Next time bring me back a lime from the green stall. Not from the man with the hat.\"" },
     LEARN("odalys_x_limes"), AFF("odalys", 1, "Came back on the cart"),
     { time: 15 }
   ]

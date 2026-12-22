@@ -26,7 +26,7 @@ Rowan setzt sich auf den Hocker gegenüber Gideon, der ihm Fragen stellt, bevor 
 - Ist Nathan dabei: „That's the glove guy!“ – Gideon nimmt ihm das übel (−1).
 - Menü am Tisch (solange offen): selbst spielen → `table_challenge_gideon`; für Inya bürgen → `table_vouch`; Inya spielen (nicht nach `inya_accepted_rowan`; mit `inya_shut_out` ohne Vergebung spielt Inya nur „For the table“) → `table_rowan_vs_inya`; „second table“ (nur mit `noor_ruled`) → `table_settle`.
 - Deck (`deck_gideon`): Guardians of the Treasure Cave (Guardian Beasts Ma, Hou, Hu; Zhu; First Circle of Hell). Mit `saw_beasts` erkennt Rowan es aus dem Spiel gegen den Deckhelfer (+2); über die Schulter schauen lehnt Gideon scharf ab. Rowan murmelt die Schwäche des Decks vor sich hin („It only breaks if something lands in your pile and nothing is there to delete it“) – Gideon weiß nun, dass Rowan Decks liest. `deck_known_gideon` (oder `deck_skipped_gideon`).
-- Langes Gespräch (`chat_gideon`, auch an späteren Tagen über die Freizeit): erster an Bord, vierzig Minuten vor allen („A table that nobody is at is merely furniture“ / „A position“); Handschuhe aus „Manners“, nicht wegen der Haut; spielte zuerst aus einem Buch, dann durch Verlieren; liest Gesichter, genießt nur den Moment, bevor der Gegner versteht. Rowan kann ihm anvertrauen, dass er online gelernt hat (`gideon_knows_online`, Gideon verspricht Schweigen), den Waschsalon nennen oder schweigen. Gideon kennt die Cove nur aus Plänen: sie ist der einzige Teil der Akademie, den man vom Tower nicht sieht; Rowan kann ihn in die Cove einladen (`gideon_invited`, +3: „People do not, as a rule, invite me to things“).
+- Langes Gespräch (`chat_gideon`, auch an späteren Tagen über die Freizeit): erster an Bord, vierzig Minuten vor allen („A table that nobody is at is merely furniture“ / „A position“); Handschuhe aus „Manners“, nicht wegen der Haut; spielte zuerst aus einem Buch, dann durch Verlieren; liest Gesichter, genießt nur den Moment, bevor der Gegner versteht. Rowan kann ihm anvertrauen, dass er online gelernt hat (`gideon_knows_online`, Gideon verspricht Schweigen), den Waschsalon nennen oder schweigen. Gideon kennt die Cove nur aus Plänen (hat er Rowans oder Inyas Gepäck hinuntergetragen, auch vom Weg aus): sie ist der einzige Teil der Akademie, den man vom Tower nicht sieht; Rowan kann ihn in die Cove einladen (`gideon_invited`, +3: „People do not, as a rule, invite me to things“).
 - An Land (`isle_gideon`, Trial-Domes-Vorplatz vor den Placements): Gideon steht abseits der Spectral-Erstklässler. Löst ein: Duffel selbst zur Tür getragen und die Cove vom Weg aus gesehen (`ferry_table_won`); Koffer unbeschädigt, Rowan klagte nicht am Hügel (`ferry_table_lost`); er trug Inyas Duffel mit Hase am Reißverschluss an acht Veranden vorbei (`ferry_inya_won`); Inya trug alle vier Koffer und wies den Träger ab (`ferry_inya_lost`); jeder trug sein eigenes (`ferry_table_settled`). Um halb zwei werden alle achtunddreißig Erstklässler gemeinsam aufgerufen; er liest die öffentliche Ergebnisliste und sucht Rowans Namen zuerst. Fragt Rowan nach Nervosität: er richtet die Handschuhe („nervous of whoever is holding the ruler“). Ohne Einladung: in der Aussicht aus Suite fünf „There is nobody in it whom I know.“ Zweiter Besuch: kleines schwarzes Notizbuch.
 - Duell an Land (`chal_gideon`, bis 13:00, nur einmal): Gideon spielt nie ohne Einsatz – zehn oder zwanzig Smug Coins, Georgies Shimmering Dragonegg gegen seinen prismatischen Guardian Beast Long (nur mit `georgie_gave_egg`) oder eine ehrliche Antwort zu einer Frage seiner Wahl (`gideon_owed_answer` bei Niederlage). Gewinnt er das Ei: `gideon_has_georgie_egg`.
 
@@ -43,11 +43,11 @@ Gideon trägt alles: gedrechselte, kühle Höflichkeit, jede Frage ein Verhör, 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~4351 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_gideon` — 33-lounge-a.js:8 · ~1191 Wörter
-- `deck_gideon` — 33-lounge-a.js:438 · ~277 Wörter
-- `chat_gideon` — 33-lounge-a.js:211 · ~1505 Wörter
-- `isle_gideon` — 33-lounge-a.js:2837 · ~687 Wörter
+**Code-Szenen** (5, zusammen ~4383 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_gideon` — 33-lounge-a.js:9 · ~1191 Wörter
+- `deck_gideon` — 33-lounge-a.js:441 · ~277 Wörter
+- `chat_gideon` — 33-lounge-a.js:212 · ~1537 Wörter
+- `isle_gideon` — 33-lounge-a.js:2840 · ~687 Wörter
 - `chal_gideon` — 46-isle-challenge.js:600 · ~691 Wörter
 
 **Auslöser:**
@@ -62,6 +62,7 @@ Gideon trägt alles: gedrechselte, kühle Höflichkeit, jede Frage ein Verhör, 
 - aufgerufen von `talkw_gideon_club_fair` in Freetime gideon
 - aufgerufen von `talkw_gideon_bonfire` in Freetime gideon
 - aufgerufen von `talkw_gideon_town` in Freetime gideon
+- aufgerufen von `talkw_gideon_town@card_shop` in Freetime gideon
 - aufgerufen von `talkw_gideon_beach` in Freetime gideon
 - aufgerufen von `talkw_gideon_week2` in Freetime gideon
 - aufgerufen von `talkw_gideon_tod` in Freetime gideon
@@ -161,7 +162,7 @@ Gideon trägt alles: gedrechselte, kühle Höflichkeit, jede Frage ein Verhör, 
   - „"Why the white gloves?"“ (nur wenn !chat_gideon_2) → Rowan erfährt gideon_1 („He wears white gloves at all times except when shuffling.“), gideon_x_gloves_reason („He says the gloves are manners: clean hands for touching things that belong to other peop…“); +chat_gideon_2; Notiz gideon: „Wears white gloves out …
   - „"You plainly have more questions for me. Go on and ask."“ (nur wenn !chat_gideon_3) → Rowan erfährt gideon_x_learned_from_book („He learned the game from a book, and then from losing to people who had not read it.“), gideon_4 („He asks a great many questions about other students and remembers every answer.“); +chat_gideon_3; Notiz gideon: „Ask…
   - „Ask whether he ever actually enjoys it.“ (nur wenn !chat_gideon_4) → gideon erfährt von Rowan rowan_x_quiet_face („His face is quiet and very hard to read.“); +chat_gideon_4; Notiz gideon: „Reads faces while he waits. What he enjoys is the moment before an opponent understands.“
-  - „"You called the Commons 'the cove'. What do you know about it that I don't?"“ (nur wenn !chat_gideon_x && gideon_said_cove) → Rowan erfährt gideon_2 („He refers to the Commons as 'the cove' and never sets foot in it of his own accord; a deb…“), gideon_x_blind_spots („He dislikes any place he cannot see into, like the Commons, which is hidden from the Towe…“); +chat_gideon_x; Notiz g…
+  - „"You called the Commons 'the cove'. What do you know about it that I don't?"“ (nur wenn !chat_gideon_x && gideon_said_cove) → Rowan erfährt gideon_2 („He refers to the Commons as 'the cove' and never sets foot in it of his own accord; a deb…“), gideon_x_blind_spots („He dislikes any place he cannot see into, like the Commons, which is hidden from the Towe…“); +chat_gideon_x
   - „Turn the talk to his cards.“ (nur wenn !deck_known_gideon)
   - „"I'll leave you to your cards, Gideon."“
 - `isle_gideon` Auswahl [wenn nicht isle_gideon_done]
@@ -216,7 +217,7 @@ Gideon trägt alles: gedrechselte, kühle Höflichkeit, jede Frage ein Verhör, 
 - +isle_gideon_done — wenn nicht isle_gideon_done (`isle_gideon`)
 - Rowan erfährt gideon_8 („He keeps a small black notebook in his inside pocket and writes in it after conversations.“) — wenn isle_gideon_done (`isle_gideon`)
 
-**Figuren (Anzahl Redezeilen):** gideon (152), inya (3), baylee (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** gideon (154), inya (3), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)

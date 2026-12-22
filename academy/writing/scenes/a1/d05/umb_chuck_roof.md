@@ -21,6 +21,7 @@ Rowan fragt Chuck nach Umbra House (nach Card Design an Tag 5 oder nach einer St
 - „The roof looks fine from the ridge.“ → "Then the men are doing a good job." Lachen, das die Augen nicht erreicht; chuck −1, `umb_chuck_pressed`.
 - „Who's it for, when it's done?“ → Chuck sieht Rowan einmal richtig an ("The look a man gives a card he hasn't decided about"): "For whoever's ready. … Not you. Not yet. You can't even spell 'opponent'. Nobody can." → `umb_chuck_forwhom` (fehlt in der Flagliste im Kopf der Datei).
 - „Show me the typo.“ → die Karte mit "each opponet", vierzigtausend Stück gedruckt: "I keep it to stay humble. It hasn't worked." chuck +1, `umb_chuck_typo`.
+- Nach der Story Hour (`umb_chuck_roof_sh`, Werkstatt) geht Chuck nicht weg: Er dreht sich zur Schiffsuhr und zieht sie auf, bis Rowan geht. Im Design Lab nimmt er die Kiste und geht, die Tür beißt ihn.
 - Chuck gibt zu, dass er die Arbeiten bezahlt ("as if he'd remembered he was paying for it"). Wer eingeladen wird, bleibt offen; Rowan ist „not yet“ ready (kein Versprechen).
 
 ## Ton
@@ -32,8 +33,8 @@ Ein Riss im Komödianten, eine Sekunde lang; dann sofort wieder Chucks warme Lau
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~360 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_chuck_roof` — 56-arc1-closed.js:554 · ~360 Wörter
+**Code-Szenen** (1, zusammen ~449 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_chuck_roof` — 56-arc1-closed.js:559 · ~449 Wörter
 
 **Auslöser:**
 - aufgerufen von `umb_design_class` in `umb_design_class` (Tag 5, „Card Design mit Mr. Kaboom“)

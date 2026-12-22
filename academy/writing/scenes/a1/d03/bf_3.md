@@ -36,7 +36,7 @@ Der Morgen nach der Rallye: Mama Odalys füttert fast alle Commons, die Rallye-T
 Leicht, laut, Mama am Takt; jeder am Tisch bekommt eine kleine Pointe, aber nichts wiederholt die Gags von Tag 2 (Eier, Honig, Eds Worst Case, Tomis Spanner). Der Teaser auf Truth or Dare bleibt ein Bild; die Einladungen gehen nur an ausgesuchte Personen, nie an ‚jeden Bungalow‘.
 
 ## Offene Fäden
-- `bf3_seat_*` und `bf3_club_*` sind gesetzt, aber noch nicht gelesen: Lore-Stunde (`umb_rollcall`) könnte Rana oder Nathan nebenan sitzen lassen; Club Fair (`sf_shadow`, später Überarbeitung) kann `bf3_club_none` aufgreifen.
+- `bf3_seat_nathan` und `bf3_seat_rana` liest die Lore-Stunde (`umb_rollcall`, `lore1_frame`: wer neben Rowan sitzt). `bf3_club_*` ist gesetzt, aber noch nicht gelesen: Club Fair (`sf_shadow`, später Überarbeitung) kann `bf3_club_none` aufgreifen.
 - Tomis Murmel kann später wieder auftauchen (Lavaglas aus dem Krater).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
@@ -75,5 +75,6 @@ Leicht, laut, Mama am Takt; jeder am Tisch bekommt eine kleine Pointe, aber nich
 **Figuren (Anzahl Redezeilen):** odalys (11), nathan (10), hedda (9), freddie (6), fiona (4), tomi (4), leona (3), maisie (3), rana (3), tobias (3), trixie (3), inya (2), sammy (2), viktor (2), ed (1), livvie (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- nirgends (noch)
+- `bf3_seat_nathan` → `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“)
+- `bf3_seat_rana` → `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“), `lore1_frame` (Tag 3, „Lore & History, Stunde 1 – Überblick: Spiel, Liga, Academy, Pixel Planet“), Logik in 56a-lore-class.js
 <!-- GEN:END -->

@@ -760,7 +760,7 @@ scene("q_victoria_stop", {
   steps: [
     { show: "bex" },
     ME("\"Stop streaming. Tonight. Helical can get your archive back, but only if nothing else gets written over it.\""),
-    BX(`"Stop streaming?" She looks at you as if you'd suggested she stop breathing, recreationally. "Do you know what you're asking? Every night I'm not on, somebody else is. Every night I'm dark, the chat finds another chat. That's how it works. That's ALL it works."`),
+    BX(`"Stop streaming?" She looks at you as if you'd suggested she stop breathing, recreationally. "Do you know what you're asking? Tuesdays and Fridays are the show. The other five it's me and the chat. Every night I'm dark, the chat finds another chat. That's how it works. That's ALL it works."`),
     { choice: [
       OPT("\"Every night you're on, there's less of the old show to get back. Helical said so.\"", [
         N("She says nothing for a long time, which, for Bex, is a kind of noise."),

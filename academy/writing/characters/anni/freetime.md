@@ -98,7 +98,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | Stufe | Tage | Fassungen (Orte) | Zeilen der Figur | Optionen | mit Wissensbedingung | mit Affection-Bedingung | Lernt Rowan |
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 21 | 4 | 0 | **0** | 4 Fakten |
-| evening1 | 1 | `Grund` | 13 | 6 | 0 | **0** | 3 Fakten |
+| evening1 | 1 | `Grund` | 14 | 6 | 0 | **0** | 3 Fakten |
 | day2 | 2 | `Grund` `spectral_lobby` `library` `spa` | 76 | 17 | 0 | **0** | 3 Fakten |
 | classes | 3, 5 | `Grund` | 17 | 3 | 0 | **0** | 2 Fakten |
 | club_fair | 3–4 | `Grund` | 18 | 5 | 0 | **0** | 6 Fakten |
@@ -113,7 +113,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:928` (8 Zeilen):
+`93-talk-g4.js:942` (8 Zeilen):
 
 - [immer] ` + CAP(e.txt) + `, ` + e.when + `. ` + CAP(e.det) + `. … I am telling you so that somebody in the Commons has it correctly.
 - [immer] "The Judge Circle meets on Mondays at seven, Seminar Room 2B. Bring a ruling you got wrong." A pause. "Everyone has one. The ones who say they have not usually…

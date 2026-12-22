@@ -32,8 +32,8 @@ Ruhiger, erschöpfter; das Gewicht jedes Spiels ist allen bewusst.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1268 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `placement_r3` — 14-14-day1-commons.js:651 · ~1268 Wörter
+**Code-Szenen** (1, zusammen ~1267 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `placement_r3` — 14-14-day1-commons.js:651 · ~1267 Wörter
 
 **Auslöser:**
 - aufgerufen von `pl_call3` in `pl_call3` (Tag 1, „Aufruf zu Runde 3“)

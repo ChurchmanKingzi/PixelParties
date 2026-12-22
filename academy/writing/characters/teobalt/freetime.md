@@ -129,8 +129,8 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | post_placement | 1 | `Grund` | 41 | 7 | 2 | **0** | 15 Fakten |
 | evening1 | 1 | `Grund` | 12 | 5 | 0 | **0** | 5 Fakten |
 | day2 | 2 | `Grund` `rare_lobby` | 27 | 6 | 1 | **0** | 7 Fakten |
-| classes | 3, 5 | `Grund` | 12 | 5 | 0 | **0** | 4 Fakten |
-| club_fair | 3–4 | `Grund` | 17 | 7 | 0 | **0** | 6 Fakten |
+| classes | 3, 5 | `Grund` | 14 | 5 | 0 | **0** | 4 Fakten |
+| club_fair | 3–4 | `Grund` | 19 | 7 | 0 | **0** | 6 Fakten |
 | bonfire | 5–6 | `Grund` | 17 | 9 | 0 | **0** | 7 Fakten |
 | town | 6–7 | `Grund` | 14 | 5 | 0 | **0** | 6 Fakten |
 | beach | 7 | `Grund` | 11 | 4 | 0 | **0** | 3 Fakten |
@@ -142,7 +142,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:816` (10 Zeilen):
+`93-talk-g3.js:831` (10 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … + e.what + … + e.when + … + e.where + … He taps the clipboard. \"It's on the rota. Everything is on the rota.\"
 - [immer] \"Council session this afternoon, two till five, in the chamber. Open to any student. … Thursdays are petitions and rulings. … Mondays are the agenda. … Nobody…

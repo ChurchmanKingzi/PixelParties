@@ -250,7 +250,7 @@ Her route is gentle and odd: she asks him to pose, forgets he is there, and then
   - +1 Freetime eloise „Asked what was on my hand“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - -1 Freetime eloise „Suggested a notebook“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - +1 Freetime eloise „Asked about the mosaic“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
-  - -1 Freetime eloise „Called it a blank card“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
+  - -1 Freetime eloise „Called it just broken“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - +1 Freetime eloise „Asked what three would look like“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - -1 Freetime eloise „Moved her banner“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - +1 Freetime eloise „Noticed the letters“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]

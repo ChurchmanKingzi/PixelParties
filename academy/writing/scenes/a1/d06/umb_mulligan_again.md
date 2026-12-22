@@ -31,7 +31,7 @@ Ein Augenblick stiller Gesellschaft.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~74 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_mulligan_again` — 56-arc1-closed.js:658 · ~74 Wörter
+- `umb_mulligan_again` — 56-arc1-closed.js:668 · ~74 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

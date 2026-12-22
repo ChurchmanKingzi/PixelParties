@@ -35,11 +35,11 @@ Drei Temperaturen: Tavita ruhig und groß, Bex schnell und großzügig (sie scha
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (7, zusammen ~1995 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (7, zusammen ~2003 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_nathan_tavita` — 71-q-nathan.js:535 · ~198 Wörter
 - `q_nathan_bex` — 71-q-nathan.js:553 · ~176 Wörter
 - `q_nathan_air` — 71-q-nathan.js:568 · ~410 Wörter
-- `q_nathan_air_heard` — 71-q-nathan.js:887 · ~125 Wörter
+- `q_nathan_air_heard` — 71-q-nathan.js:887 · ~133 Wörter
 - `q_nathan_challenge` — 71-q-nathan.js:597 · ~358 Wörter
 - `q_nathan_charter` — 71-q-nathan.js:643 · ~453 Wörter
 - `q_nathan_stall` — 71-q-nathan.js:856 · ~275 Wörter
@@ -149,6 +149,6 @@ Drei Temperaturen: Tavita ruhig und groß, Bex schnell und großzügig (sie scha
 - `q_nathan_bex_booked` → `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“), Logik in 71-q-nathan.js
 - `q_nathan_aired` → `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“), Logik in 71-q-nathan.js
 - `q_nathan_challenged` → `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“), Logik in 71-q-nathan.js
-- `q_nathan_won` → `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“), Logik in 71-q-nathan.js
-- `q_nathan_lost` → Logik in 71-q-nathan.js
+- `q_nathan_won` → `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“), Logik in 71-q-livvie.js, Logik in 71-q-nathan.js
+- `q_nathan_lost` → Logik in 71-q-livvie.js, Logik in 71-q-nathan.js
 <!-- GEN:END -->

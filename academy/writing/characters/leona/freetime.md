@@ -113,21 +113,21 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 27 | 11 | 1 | **0** | 12 Fakten |
 | evening1 | 1 | `Grund` | 11 | 4 | 1 | **0** | 4 Fakten |
-| day2 | 2 | `Grund` `cafe` `cafeteria` `gym` `lighthouse` `library` | 61 | 24 | 2 | **0** | 3 Fakten |
-| classes | 3, 5 | `Grund` | 20 | 8 | 2 | **0** | 3 Fakten |
-| club_fair | 3–4 | `Grund` | 19 | 8 | 1 | **0** | 3 Fakten |
-| bonfire | 5–6 | `Grund` | 19 | 8 | 1 | **0** | 3 Fakten |
-| town | 6–7 | `Grund` | 20 | 10 | 2 | **0** | 3 Fakten |
-| beach | 7 | `Grund` | 19 | 8 | 1 | **0** | 4 Fakten |
-| week2 | ab 8 | `Grund` | 26 | 11 | 1 | **0** | 3 Fakten |
-| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 23 | 8 | 1 | **0** | 2 Fakten |
+| day2 | 2 | `Grund` `cafe` `cafeteria` `gym` `lighthouse` `library` | 62 | 24 | 2 | **0** | 3 Fakten |
+| classes | 3, 5 | `Grund` | 22 | 8 | 2 | **0** | 3 Fakten |
+| club_fair | 3–4 | `Grund` | 20 | 8 | 1 | **0** | 3 Fakten |
+| bonfire | 5–6 | `Grund` | 20 | 8 | 1 | **0** | 3 Fakten |
+| town | 6–7 | `Grund` | 21 | 10 | 2 | **0** | 3 Fakten |
+| beach | 7 | `Grund` | 20 | 8 | 1 | **0** | 4 Fakten |
+| week2 | ab 8 | `Grund` | 27 | 11 | 1 | **0** | 3 Fakten |
+| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 24 | 8 | 1 | **0** | 2 Fakten |
 | ambient | — | `Grund` | 7 | 0 | 0 | **0** | 3 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
 | week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | **keine eigenen** | | | | |
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:5063` (9 Zeilen):
+`93-talk-g1.js:5108` (9 Zeilen):
 
 - [(s) => !!s.flags["leona_e1_done"]] leona_e1_done … \"Rowan.\" She says it first this time, before you can. That seems to be the point.
 - [UPK()] + CAP(UP(s).t) + … Mild. \"I thought you'd want to know. People usually do, afterwards.\"
@@ -136,7 +136,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [(s) => s.minutes >= 1080 && s.minutes < 1320] \"Evenings I'm in the Library, in the local history corner. It's very quiet. Nobody looks there.\"
 - [immer] \"The middle of the ladder is a good place to watch the rest of it from.\" A pause. \"Nobody watches back.\"
 - [LE_NOVELS] \"Knox's second rule: no supernatural agencies.\" Mild. \"This island tests it daily.\"
-- [immer] \"Somebody left a deck on a table in the Library today. I didn't touch it.\" A pause. \"I noted the time.\"
+- [immer] \"Somebody left a deck on a table in the Library. I didn't touch it.\" A pause. \"I noted the time.\"
 - [AFTN] \"It's warm.\" Mild. \"I don't mind. I'm told I don't mind most things.\"
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)

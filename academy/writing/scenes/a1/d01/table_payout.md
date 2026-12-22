@@ -34,7 +34,7 @@ Kurze, trockene Abrechnung; Tomi geschäftsmäßig-charmant.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~129 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `table_payout` — 11-11-ferry-lounge.js:479 · ~129 Wörter
+- `table_payout` — 11-11-ferry-lounge.js:480 · ~129 Wörter
 
 **Auslöser:**
 - aufgerufen von `table_settle` in `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“)

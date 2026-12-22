@@ -621,7 +621,7 @@
   "baylee_x_walked_branden": {
    "who": "baylee",
    "cat": "event",
-   "text": "On the night of Fiona's Truth or Dare he walked Branden up to the Tower and played him cards till nine; Branden beat him twice, fairly.",
+   "text": "On the night of Fiona's Truth or Dare he walked Branden up to the Tower and played him cards till half past nine; Branden beat him twice, fairly (Branden says four).",
    "deep": false
   },
   "nathan_x_not_invited_tod": {
@@ -5750,7 +5750,7 @@
    "scene": "talk_gideon_town",
    "file": "93-talk-g4.js",
    "day": 6,
-   "from": "10:00",
+   "from": "17:00",
    "to": "13:00",
    "how": "told",
    "learner": "rowan",
@@ -5899,7 +5899,7 @@
    "scene": "talk_magnus_town",
    "file": "93-talk-g4.js",
    "day": 6,
-   "from": "10:00",
+   "from": "17:00",
    "to": "13:00",
    "how": "told",
    "learner": "rowan",
@@ -5910,7 +5910,7 @@
    "scene": "talk_magnus_town",
    "file": "93-talk-g4.js",
    "day": 6,
-   "from": "10:00",
+   "from": "17:00",
    "to": "13:00",
    "how": "told",
    "learner": "rowan",

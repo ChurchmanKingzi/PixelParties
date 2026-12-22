@@ -725,7 +725,7 @@ scene("freya_nathan", {
   steps: [
     { flag: "freya_nathan_done" },
     { goto: "commons_room", travel: 2 },
-    { text: "Bungalow 7 is three doors along. The row is still asleep. You open the door as quietly as a door can be opened." },
+    { text: "Bungalow 7 is five doors along. The row is still asleep. You open the door as quietly as a door can be opened." },
     { show: "nathan" },
     { text: "Nathan is sitting bolt upright on his bunk, fully dressed, hair already up, with the look of somebody who has been waiting since a quarter to six." },
     { show: "baylee" },

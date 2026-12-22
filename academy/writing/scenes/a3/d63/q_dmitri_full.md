@@ -36,9 +36,9 @@ Die Wache ist das Herz: nichts passiert, und genau das ist das Geschenk. Kein Ki
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~1910 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_dmitri_full` — 71-q-dmitri.js:373 · ~1176 Wörter
-- `q_dmitri_dawn` — 71-q-dmitri.js:470 · ~586 Wörter
-- `q_dmitri_step` — 71-q-dmitri.js:521 · ~148 Wörter
+- `q_dmitri_full` — 71-q-dmitri.js:380 · ~1176 Wörter
+- `q_dmitri_dawn` — 71-q-dmitri.js:477 · ~586 Wörter
+- `q_dmitri_step` — 71-q-dmitri.js:528 · ~148 Wörter
 
 **Auslöser:**
 - aufgerufen von `q_dmitri_night` in `q_dmitri_dark` (Tag 49–88, „The Card at Three O'Clock II – Kein Mond“)

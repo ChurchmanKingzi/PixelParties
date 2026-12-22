@@ -113,7 +113,7 @@ scene("ferry_jessica", {
     { choice: [
       { text: "\"And now you're both on the same boat.\"", steps: [
         { say: "rowan", text: "\"And now you're both on the same boat.\"" },
-        { say: "jessica", text: "\"For four hours and ten minutes. I have been counting them down in a ladylike manner.\"" }
+        { say: "jessica", text: "\"For twelve hours and ten minutes. I have been counting them down in a ladylike manner.\"" }
       ] },
       { text: "\"Does it bother you? Him, over there, doing that?\"", steps: [
         { say: "rowan", text: "\"Does it bother you? Him, over there, doing that?\"" },
@@ -123,7 +123,7 @@ scene("ferry_jessica", {
     ] },
     { say: "jessica", text: "\"I planned this crossing rather carefully, you see. The hour, the side of the ship with the light, this chair. The one thing I neglected to plan was the rest of the passenger list.\"" },
     { flag: "jessica_said_planned" },
-    { say: "jessica", text: "\"But you have let me talk, which is either manners or strategy.\" She turns to you properly. \"Did anyone see you off this morning, Mr. Vance?\"" },
+    { say: "jessica", text: "\"But you have let me talk, which is either manners or strategy.\" She turns to you properly. \"Did anyone see you off last night, Mr. Vance?\"" },
     { choice: [
       { text: "\"My aunt. She runs a laundromat. Two weeks ago I was still folding sheets in it.\"", hint: "Honest", steps: [
         { say: "rowan", text: "\"My aunt. She runs a laundromat. Two weeks ago I was still folding sheets in it.\"" },
@@ -1130,7 +1130,7 @@ scene("chat_victoria", {
             { say: "victoria", text: "\"One. That is the interesting number.\"" }
           ] }
         ] },
-        { say: "victoria", text: "\"I have made four crossings by sea, counting this morning's. Three were only sea. Once there was something in the water that had no business there.\"" },
+        { say: "victoria", text: "\"I have made four crossings by sea, counting the one that brought us here. Three were only sea. Once there was something in the water that had no business there.\"" },
         { flag: "victoria_said_something" },
         { when: (s)=>!s.flags["chat_victoria_cold_1"], ...AFF("victoria", 2, "Asked about her view") },
         { flag: "chat_victoria_1" },
@@ -1520,8 +1520,8 @@ scene("chat_cas", {
     { choice: [
       { text: "\"That microphone lead doesn't go anywhere. Why wear it?\"", when: (s)=>!s.flags["chat_cas_1"], steps: [
         { say: "rowan", text: "\"That microphone lead doesn't go anywhere. Why wear it?\"" },
-        { when: ABOARD, say: "cas", text: "\"The official line is practice. Four hours of open water, no script, no producer. You'll not find a better rehearsal room.\"" },
-        { when: ASHORE, say: "cas", text: "\"The official line is practice. Four hours of open water this morning, no script, no producer. You'll not find a better rehearsal room, and I've not taken it off since.\"" },
+        { when: ABOARD, say: "cas", text: "\"The official line is practice. Twelve hours of open water, no script, no producer. You'll not find a better rehearsal room.\"" },
+        { when: ASHORE, say: "cas", text: "\"The official line is practice. Twelve hours of open water, no script, no producer. You'll not find a better rehearsal room, and I've not taken it off since.\"" },
         { say: "cas", text: "\"I want to call a world final one day. Somebody has to, and whoever it is began by talking to nobody on a boat.\"" },
         LEARN("cas_x_world_final"),
         { choice: [
@@ -1576,13 +1576,13 @@ scene("chat_cas", {
           ] },
           { text: "\"So this ferry is a busman's holiday.\"", when: ABOARD, steps: [
             { say: "rowan", text: "\"So this ferry is a busman's holiday.\"" },
-            { say: "cas", text: "\"This ferry is the biggest thing I have ever called. One funnel, open sea, four hours. I've been wanting to say 'she's making good way' since the harbor, and now I've said it. Thank you.\"" },
+            { say: "cas", text: "\"This ferry is the biggest thing I have ever called. One funnel, open sea, twelve hours. I've been wanting to say 'she's making good way' since the harbor, and now I've said it. Thank you.\"" },
             LEARN("cas_like_3"),
             AFF("cas", 1, "Let him say it")
           ] },
           { text: "\"So the ferry was a busman's holiday.\"", when: ASHORE, steps: [
             { say: "rowan", text: "\"So the ferry was a busman's holiday.\"" },
-            { say: "cas", text: "\"That ferry was the biggest thing I have ever called. One funnel, open sea, four hours. I'd been wanting to say 'she's making good way' since the harbor, and I said it. Twice.\"" },
+            { say: "cas", text: "\"That ferry was the biggest thing I have ever called. One funnel, open sea, twelve hours. I'd been wanting to say 'she's making good way' since the harbor, and I said it. Twice.\"" },
             LEARN("cas_like_3"),
             AFF("cas", 1, "Let him say it")
           ] }

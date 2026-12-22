@@ -119,7 +119,7 @@ Kennenlernen ist **nicht sicher** (`met_junho` prüfen). Affection reicht in Akt
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
 - `junho_habit` [habit] announcing a small change in his own behavior as a numbered 'patch' — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht met_junho]; `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht isle_junho_done › wenn nicht met_junho]; Freetime junho [wenn !s.flags["met_" + id]]; Freetime junho [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn !(s.flag…]; Freetime junho [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]; +1
-- `junho_x_anime` [hobby] He watches the anime about making anime and keeps a list of small improvements for each episode. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"] === i › wenn nicht …]
+- `junho_x_anime` [hobby] He watches the anime about making anime and keeps a list of small improvements for each episode. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"] === i › wenn nicht …]; Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn !!s.flags[k] › wenn nicht !!s.va…]
 - `junho_x_bad_volleyball` [skill] He is terrible at volleyball, and stayed to the end anyway. — *möglich*: Freetime junho [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
 - `junho_x_board_ambition` [plan] Asked whether he worked for the ladder board, he said 'not yet', and does not know why. — *möglich*: Freetime junho [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
 - `junho_x_board_index` [plan] He is drafting a surname index for the ladder board. — *möglich*: `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht isle_junho_done]; Freetime junho [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
@@ -192,7 +192,7 @@ Plot use: he reads rules text the way Noor reads the Charter. Shown one of the u
 - `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime junho [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wen…]
 - `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — Freetime junho [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wen…]
 - `eloise_x_theater_banner` She painted the theater club's banner at the Club Fair instead of joining anything; her letters are not level. — Freetime junho [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wen…]
-- `teobalt_x_bonfire_on_time` He was moved that the Commons bonfire ran to schedule within four minutes without a rota. — Freetime junho [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wen…]
+- `teobalt_x_bonfire_on_time` He was moved that the Commons bonfire ran to schedule within four minutes although nobody had read his rota. — Freetime junho [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wen…]
 - `mikoto_x_skeleton_sleeves` He bought sleeves with skeletons on them in town and asked three times whether they were tournament-legal. — Freetime junho [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wen…]
 
 ### Affection zu Rowan
@@ -295,7 +295,7 @@ Plot use: he reads rules text the way Noor reads the Charter. Shown one of the u
 - Haltung bex→junho +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 - Haltung bex→junho +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 - Haltung bex→junho +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
-- Haltung bex→junho +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→junho +1 (Caught one of her references) — Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn !!s.flags[k]…]
 - Haltung bex→junho +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 
 ### Flags rund um Park Jun-ho (gesetzt → gelesen)

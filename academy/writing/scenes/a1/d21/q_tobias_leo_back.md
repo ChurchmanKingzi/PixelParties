@@ -14,7 +14,7 @@ status: neu
 # Keeley IX – LEO in Filzstift
 
 ## Kurzfassung
-Leo bekommt sein Deck in der Box mit der Murmel zurück und will sofort spielen, kann King Trex aber nicht beschwören. Kennt Rowan Baylees Deck, holt er Baylee, der Leo wortlos eine Gigantisaur Triceras gibt. Optional ein Spiel ohne Einsatz.
+Tobias bringt Leo sein Deck lose zurück (gestohlen war nur der Inhalt); Leo zählt es in seine Box, die Murmel kommt obendrauf. Er will sofort spielen, kann King Trex aber nicht beschwören. Kennt Rowan Baylees Deck, holt er Baylee, der Leo wortlos eine Gigantisaur Triceras gibt. Optional ein Spiel ohne Einsatz.
 
 ## Festgelegt
 - Ab dem Tag nach der Übergabe: Gespräch mit Leo (talkMood) oder Ereignis am Hafen/Main Street, wo Leo steht; Tobias kommt dazu.
@@ -31,8 +31,8 @@ Kinderjubel, Baylee wortkarg und genau.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~406 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_leo_back` — 71-q-tobias.js:818 · ~406 Wörter
+**Code-Szenen** (1, zusammen ~432 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_tobias_leo_back` — 71-q-tobias.js:818 · ~432 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_tobias_leo` → `q_tobias_leo_back` 10:00–18:30
@@ -57,7 +57,7 @@ Kinderjubel, Baylee wortkarg und genau.
 - set q_tobias_leo_t
 - Affection leo +3 (Got his deck back)
 - Affection luz +2 (Got his deck back)
-- Notiz leo: „Got his deck back, in the box with LEO on it, and his blue marble too.“
+- Notiz leo: „Got his deck back, counted it into the box with LEO on it, and his blue marble too.“
 - Notiz leo: „Baylee gave him a Gigantisaur Triceras without a word, so his King Trex can come out.“ — wenn !!(s.flags || {})[k]
 - Rowan erfährt baylee_x_q_gave_leo („He gave Leo a Gigantisaur Triceras without a word, so Leo's King Trex can come out.“) — wenn !!(s.flags || {})[k]
 

@@ -23,7 +23,7 @@ Am Bug hängt ein Junge mit Cowboyhut an einer Hand über dem Meer und will in d
 - Über Viktor: fragte den Mann mit dem Seil am Bug, ob es zum Klettern sei – „Mm.“ (`ed_said_rope_man`).
 - `chat_ed`: 3000 Acres, eine Straße; abgeworfen von vier Pferden, einem Bullen, einem Scheunendach und einer Ziege (heißt jetzt Rock), nie von seinem Pferd Pickles (`ed_x_bucked_off`); „half rope“, andere Hälfte „Hat!“; will jeden auf dem Schiff kennen (`ed_x_wants_to_know_everyone`). Der Hut gehörte seinem (älteren) Bruder, „Rule one. Nobody touches the hat.“ (`ed_1`, `ed_8`, `ed_dislike_5`); Rowans Vorschlag eines Kinnriemens kränkt ihn (`ed_hat_grab`, Ed −1); er würde dem Hut „into wherever“ nachspringen (`ed_x_would_chase_hat`). Brüche: Schlüsselbein zweimal, Handgelenk, Knöchel, Rippe, drei Zehen; die Mutter stellt die Gipse ins Regal, „wall of fame“ (`ed_x_wall_of_fame`); Krankenschwester zu Hause gibt Lollies (`ed_x_clinic_nurse`); Ed weiß von Rowans gesprungenem Handydisplay (`rowan_x_cracked_phone`). Er schreibt der Mutter jeden Sonntag.
 - Deck: Monkee Rodeo („Two e's!“; Gold gewinnen weckt Monkees, Cheeky/Nimble/Non-Fungible; Banker-Hero Logan mit Invest Counters). Rowan betet den Plan herunter und nennt die Schwäche: „Freeze him and the bank stops.“ (Ed weiß `rowan_x_reads_decks`). Fährspiel (`flag_ed_game`): bei Rowans Sieg schenkt Ed ihm seine Glückskarte „Smug Coin“, einmal gefaltet, aus dem Hutband (`ed_gave_smug_coin`, sonst `ed_gift_refused`); Ed kennt danach Rowans Deck.
-- Insel (`isle_ed`): Stiefel stehen unten an der Palme, Ed barfuß oben; sieht „All eight roofs“ der Bucht und einen Pfad hinter dem letzten Bungalow in die Bäume, der nicht wieder herauskommt; Mama Odalys sagte „no“, bevor er zu Ende fragen konnte, und gab ihm einen Keks. Heute ist die erste Nacht seines Lebens ohne Kuhgeräusche (`ed_x_never_away`). Abendessen um sechs bei Mama, „anybody who's up a tree at six doesn't get any“. Nach den Placements kommentiert er Rowans Bilanz (`rowan_x_placement_record`).
+- Insel (`isle_ed`): Stiefel stehen unten an der Palme, Ed barfuß oben; sieht „All eight roofs“ der Bucht und einen Pfad hinter dem letzten Bungalow in die Bäume, der nicht wieder herauskommt; Mama Odalys sagte „no“, bevor er zu Ende fragen konnte, und gab ihm einen Keks. Die Nacht auf der Fähre war die erste seines Lebens ohne Kuh in Hörweite (der Motor hat es überdeckt), heute kommt die erste richtige (`ed_x_never_away`). Abendessen um sechs bei Mama, „anybody who's up a tree at six doesn't get any“. Nach den Placements kommentiert er Rowans Bilanz (`rowan_x_placement_record`).
 - Herausforderung auf der Insel (`chal_ed_done`): Spiel bäuchlings im Sand, Wette: Golden Bananas (er hat drei, Tomi findet zwei zu viel); Rowans Sieg bringt die Karte (`wager_isle_ed_won`).
 - Mit Nathan/Baylee an Bord: „that's a ranch thing, right?“ – Baylee: „It's a fence thing.“
 
@@ -40,12 +40,12 @@ Am Bug hängt ein Junge mit Cowboyhut an einer Hand über dem Meer und will in d
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~3592 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (6, zusammen ~3600 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_ed` — 31-deck-a.js:788 · ~1108 Wörter
 - `deck_ed` — 31-deck-a.js:1119 · ~255 Wörter
 - `post_ed` — 31-deck-a.js:1152 · ~365 Wörter
 - `chat_ed` — 31-deck-a.js:953 · ~1038 Wörter
-- `isle_ed` — 31-deck-a.js:1583 · ~615 Wörter
+- `isle_ed` — 31-deck-a.js:1583 · ~623 Wörter
 - `chal_ed` — 46-isle-challenge.js:320 · ~211 Wörter
 
 **Auslöser:**
@@ -169,8 +169,8 @@ Am Bug hängt ein Junge mit Cowboyhut an einer Hand über dem Meer und will in d
 - lernt ed kennen (Ed Venture) — wenn nicht isle_ed_done (`isle_ed`)
 - ed erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn nicht isle_ed_done › wenn placement_won (`isle_ed`)
 - ed erfährt von Rowan rowan_x_placement_record („How Rowan did in the placements (his record and provisional rank).“) — wenn nicht isle_ed_done › wenn placement_done&&!placement_won (`isle_ed`)
-- Rowan erfährt ed_x_never_away („Before the island he had never spent a night out of earshot of a cow.“) — wenn nicht isle_ed_done (`isle_ed`)
-- Notiz ed: „Was up a palm tree behind the bungalow row on his first afternoon. Has never spent a nigh…“ — wenn nicht isle_ed_done (`isle_ed`)
+- Rowan erfährt ed_x_never_away („Before the ferry he had never spent a night out of earshot of a cow.“) — wenn nicht isle_ed_done (`isle_ed`)
+- Notiz ed: „Was up a palm tree behind the bungalow row on his first afternoon. Had never spent a nigh…“ — wenn nicht isle_ed_done (`isle_ed`)
 - +isle_ed_done — wenn nicht isle_ed_done (`isle_ed`)
 
 **Figuren (Anzahl Redezeilen):** ed (124), baylee (1), nathan (1)

@@ -48,10 +48,10 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~14255 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tod_night` — 42-truth-or-dare.js:293 · ~8494 Wörter
-- `tod_turn` — 42-truth-or-dare.js:1243 · ~5648 Wörter
-- `tod_maisie_fix` — 42-truth-or-dare.js:2306 · ~113 Wörter
+**Code-Szenen** (3, zusammen ~14305 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `tod_night` — 42-truth-or-dare.js:293 · ~8544 Wörter
+- `tod_turn` — 42-truth-or-dare.js:1245 · ~5648 Wörter
+- `tod_maisie_fix` — 42-truth-or-dare.js:2309 · ~113 Wörter
 
 **Auslöser:**
 - aufgerufen von `tod_night_hook` in `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“)
@@ -130,7 +130,7 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
   - „"Go and put your hand in the sea. Out past the rocks, where it's dark."“ → Rowan erfährt inya_x_grips_deckbox („When she is tense she clamps her deck box to her chest in both hands.“)
   - „"Pass. You win. I'll buy the cocoa."“ → Rowan erfährt inya_dislike_1 („Being let win, or 'going easy'“); Affection inya -1 (Handed me a win); +inya_cocoa_owed; +tod_inya_over
 - `tod_night` Auswahl [Option „"Dare."“ › wenn !tod_inya_over && (tod_kissed_inya || tod_named_inya)]
-  - „Kiss her.“ → Notiz inya: „Dared Rowan, in their duel by dare, to kiss her again on his own account. He did; she cal…“; 12 Anwesende bezeugen rowan_x_tod_kiss_inya („At Fiona's Truth or Dare he asked Inya, on Freya's dare, and she kiss…“); Affection inya +3 (Didn't pass); …
+  - „Kiss her.“ → 12 Anwesende bezeugen rowan_x_tod_kiss_inya („At Fiona's Truth or Dare he asked Inya, on Freya's dare, and she kiss…“); Affection inya +3 (Didn't pass); +tod_kissed_inya; +tod_inya_kiss2; +tod_inya_draw
   - „"Tomorrow. Not with eleven people watching."“ → Affection inya +2 (Wants it without an audience); +tod_inya_tomorrow; +tod_inya_draw
   - „"Pass."“ → +inya_cocoa_owed
 - `tod_night` Auswahl [Option „"Dare."“ › wenn !tod_inya_over && !tod_kissed_inya && !tod_named_inya]
@@ -281,5 +281,5 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 - `tod_dared_tobias` → Freetime tobias
 - `tod_asked_ashton` → Freetime ashton
 - `tod_dared_ashton` → Freetime ashton
-- … und 9 weitere
+- … und 10 weitere
 <!-- GEN:END -->

@@ -376,7 +376,7 @@ scene("deck_sunny", {
         { end: true }
       ] }
     ] },
-    { text: "Rowan's mouth moves before his voice does, low and quick." },
+    { text: "Your mouth moves before your voice does, low and quick." },
     { say: "rowan", text: "\"…Pengu, Polar, Snobbit, Snowman. Skates for an extra slide. Spikeblock. Whoolmoth once every Hero has a creature.\"" },
     { say: "rowan", text: "\"Every Slippery slides into the neighboring Hero each turn, and every slide does something. Ingo gets paid per slide.\"" },
     { say: "rowan", text: "A beat. \"But nothing slides before her next turn, and half of them have the health of a paper cup. Kill them on my turn and the slide never happens. One at a time, mind; a sweep just eats a Deepsea Idol. Right.\"" },
@@ -825,7 +825,7 @@ scene("deck_marit", {
         { end: true }
       ] }
     ] },
-    { text: "Rowan has put one hand over his mouth. Behind it his voice is a steady, level murmur." },
+    { text: "You have put one hand over your mouth. Behind it your voice is a steady, level murmur." },
     { say: "rowan", text: "\"…Cute Bird in front. It dies, she discards two, a Phoenix comes off the deck. Cats mill three. Dog comes back out of the pile. Skull Necklace pays on the way down. Glass of Marbles. Gravedigger Slap for every differently named Creature in the pile.\" A breath. \"Right. *Right.*\"" },
     TELL("marit", "rowan_x_reads_decks"),
     { say: "marit", text: "\"Is he — is he doing a *monologue?* He's doing a **monologue!** About *my deck!*\"" },
@@ -1236,9 +1236,9 @@ scene("deck_freddie", {
         { end: true }
       ] }
     ] },
-    { text: "Rowan has stopped listening to her and started on the sea." },
+    { text: "You have stopped listening to her and started on the sea." },
     { say: "rowan", text: "\"…Mizune sends a Surprise to the discard, draws a card. Water Golem for the Surprise. Frolake draws two. Land Sharks, Narwhal, Diver Helmet. Aquatic Shield.\"" },
-    { say: "rowan", text: "\"Aquatic Arrows. Aquatic Spear.\" He stops. \"Aquatic Arrows is Destruction Magic. Mizune hasn't got Destruction Magic. None of your Heroes have.\"" },
+    { say: "rowan", text: "\"Aquatic Arrows. Aquatic Spear.\" You stop. \"Aquatic Arrows is Destruction Magic. Mizune hasn't got Destruction Magic. None of your Heroes have.\"" },
     TELL("freddie", "rowan_x_reads_decks"),
     { say: "freddie", text: "\"…\"" },
     { text: "A very long, very serene pause." },

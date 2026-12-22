@@ -2,8 +2,8 @@
 // TAGES-DIALOGE TAG 3 (Mittwoch, erster Schultag), FREIE STUNDE 07:45–08:50, GRUPPE B (Pläne: 91u-plans-d3.js; Bausteine: 93-talk-sd.js; Vorlage: 93-talk-sd2-d.js).
 // Figuren: dmitri, freddie (nasse Haare, Ufer; Gast, wohnt im Spectral Tower), viktor, rana, mikoto (alle Commons-Küste), freya (Feuerstelle), sunny (Bootshaus), junho (Job Board).
 // Jede Szene: eine Erzählzeile, Rede, eine Auswahl über das Thema (Truth or Dare heute Abend / erster Unterricht / Mixer am Freitag bzw. Club-Fair-Flyer), kurzer Abschluss.
-// Wissensstand der Figuren: Fiona hat beim Frühstück (bf_3) nur den schwarz geränderten Stapel gezeigt und „letters to deliver“ gesagt; wer im Kreis ist, rät aus ihrem Blick
-//   (Freya, Inya), wer nicht, ist erleichtert, neidisch oder zählt. Nichts von dem, was am Abend selbst geschieht; kein Wort über Roll-Call-Details, Clubs oder Dates.
+// Wissensstand der Figuren: Fiona hat beim Frühstück (bf_3) sieben schwarz geränderte Karten offen den Tisch hinuntergereicht (Hedda, Leona, Maisie, Tobias, Inya, Freya, Sammy);
+//   den Rest trägt sie danach aus. Wer nicht im Kreis ist, ist erleichtert, neidisch oder zählt. Nichts von dem, was am Abend selbst geschieht; kein Wort über Roll-Call-Details, Clubs oder Dates.
 // Tabu: der Geist der Spuknacht. Rowans Platz in der Rallye nur über SD.RANK(s) (Junho), nie fest.
 (function (world, scene) {
 const SD = STORY.sd, T = SD.say, ME = SD.me;
@@ -91,9 +91,9 @@ SD.scene("viktor", 3, "fh", [
 SD.scene("rana", 3, "fh", [
   { text: "Rana is at the last flat rock of the shore with her back to the stone, laying a hand of cards face-down in a row beside her. Each one sits exactly a thumb's width from the next. A sleeve of salt crackers keeps the wind off the end of the row." },
   T("rana", "\"…You made it a landmark.\" She doesn't look up. \"I said don't. Sit if you're sitting.\""),
-  T("rana", "\"Bell watched the stack beside Blackwood's saucer all through breakfast, like a cat watching a fish. She's on it. I know because she pretended not to care.\" A card moves a thumb's width left. \"She'll read it out loud. To practice not being nervous. It's loud.\""),
+  T("rana", "\"Bell's had hers since breakfast. Black edge, wax. She put it under her plate and pretended not to care, like a cat pretending not to see a fish.\" A card moves a thumb's width left. \"Now she reads it out loud. To practice not being nervous. It's loud.\""),
   ME("\"Is she nervous?\""),
-  T("rana", "\"She says she's prepared. She's been prepared since six. That's a lot of prepared.\""),
+  T("rana", "\"She says she's prepared. She's been prepared since the toast. That's a lot of prepared.\""),
   { choice: [
     { text: "\"Are you getting one?\"", steps: [
       ME("\"Are you getting one?\""),
@@ -145,7 +145,7 @@ SD.scene("freya", 3, "fh", [
   { choice: [
     { text: "\"Fiona's cards. Are you on the list?\"", steps: [
       ME("\"Fiona's black cards. Are you on the list?\""),
-      T("freya", "\"She did not look at me once at breakfast. That is how I know I'm on it. People who are not on a list get looked at.\" The eye closes. \"The hour will be late. Before ten I am a poor sport. After ten I am a hazard. If she chose well, she has done her research.\""),
+      T("freya", "\"She sent mine down the table without once looking at me. That is how I knew it was meant. A courtesy gets looked at.\" The eye closes. \"The hour will be late. Before ten I am a poor sport. After ten I am a hazard. If she chose well, she has done her research.\""),
       T("freya", "\"Sit where I can see you, Vance. It is not an order. It is a seating preference.\""),
     ] },
     { text: "\"Lore and History at nine. Going?\"", steps: [

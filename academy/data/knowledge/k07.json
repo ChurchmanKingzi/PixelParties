@@ -285,7 +285,7 @@
   "dmitri_x_quay_all_night": {
    "who": "dmitri",
    "cat": "history",
-   "text": "He came on the night train and sat on a bollard on the quay all night, watching, until the ferry left.",
+   "text": "He came on the night train a night too early and sat on a bollard on the quay, watching, until the ferry left the next evening.",
    "deep": false
   },
   "rowan_x_hides_hand": {
@@ -297,7 +297,7 @@
   "rowan_x_paused_gangway": {
    "who": "rowan",
    "cat": "event",
-   "text": "On the morning of the ferry he stopped at the foot of the gangway, as if the boat might still say no.",
+   "text": "On the evening the ferry left he stopped at the foot of the gangway, as if the boat might still say no.",
    "deep": false
   },
   "rowan_x_freddie_jump": {
@@ -2126,7 +2126,7 @@
    "to": "10:25",
    "how": "seen",
    "learner": "dmitri",
-   "note": "am Kai um 6:19 beobachtet; Fähre, geschätzt"
+   "note": "am Kai um 21:19 beobachtet; Fähre, geschätzt"
   },
   {
    "key": "rowan_x_paused_gangway",
@@ -2137,7 +2137,7 @@
    "to": "10:25",
    "how": "seen",
    "learner": "dmitri",
-   "note": "am Kai um 6:19 beobachtet; Fähre, geschätzt"
+   "note": "am Kai um 21:19 beobachtet; Fähre, geschätzt"
   },
   {
    "key": "dmitri_x_quay_all_night",
@@ -2148,7 +2148,7 @@
    "to": "10:25",
    "how": "told",
    "learner": "rowan",
-   "cond": "Option \"You were watching the quay at six in the morning?\"",
+   "cond": "Option \"You were watching the quay that closely?\"",
    "note": "dmitri_like_5 erschlossen; Fähre, geschätzt"
   },
   {
@@ -2160,7 +2160,7 @@
    "to": "10:25",
    "how": "told",
    "learner": "rowan",
-   "cond": "Option \"You were watching the quay at six in the morning?\"",
+   "cond": "Option \"You were watching the quay that closely?\"",
    "note": "dmitri_like_5 erschlossen; Fähre, geschätzt"
   },
   {

@@ -174,9 +174,9 @@ const GIFTS = {
   trixie: { love: { flower: [4, ["\"Oh, it's an island orchid! It's dead, but it's pressed, so it's sort of still here, isn't it? It's going in my beetle book. Next to the beetles. They'll like it.\""], LEARN("trixie_like_4")] },
     hate: { pin: [0, ["\"A pin. Like, for pinning? Sorry. Collectors pin beetles right through the middle. I know it's a rabbit. I still can't.\""]] } },
   inya: { love: { pin: [5, ["\"A rabbit in a party hat. A RABBIT in a PARTY HAT.\"", "It is on her jacket before you have finished holding it out.", "\"Say it's cute and I'll beat you in four turns. It's cute.\""], LEARN("inya_x_rabbit_things")] },
-    hate: { ribbon: [0, ["\"Is this for my hair? Rowan. Rowan, look at me. Do I look like a ribbon person?\""]] } },
+    hate: { ribbon: [0, ["\"Is this for my hair? Vance. Vance, look at me. Do I look like a ribbon person?\""]] } },
   livvie: { love: { pencil: [4, ["\"Two inches left in it. Most people bin a pencil at four.\"", "She tucks it behind her ear.", "\"I'll get it down to one. Thanks.\""], LEARN("livvie_x_pencil_to_the_end")] },
-    hate: { token: [-1, ["\"An arcade token. That's money that only works in one building.\"", "She turns it over, does the sum, and puts it back in your hand.", "\"And I'm never in that building. Thank you, though.\""]] } },
+    hate: { token: [0, ["\"An arcade token. That's money that only works in one building.\"", "She turns it over, does the sum, and pockets it anyway.", "\"And I'm never in that building. Somebody always is, though. Thank you.\""]] } },
   rana: { love: { die: [4, ["She rolls it once on her palm. A five.", "\"Good. Dice don't go easy on anyone. Not once in their whole lives.\""], LEARN("rana_x_trusts_dice")] },
     hate: { pin: [-1, ["\"A pin. I've had enough of people's pins this week. Priya's, mostly. Keep it.\""], LEARN("rana_dislike_3")] } },
   maisie: { love: { bottlecap: [4, ["\"Ooh, crimped tin! They don't make 'em like that now, it's all ring-pulls and plastic. That's going on the switch panel, it's exactly the right size.\""], LEARN("maisie_like_3")],
@@ -240,7 +240,7 @@ const GIFTS = {
   gideon: { love: { key: [3, ["He weighs it on his palm.", "\"Every key is a question somebody forgot to ask. I'll keep it until I know what the question was.\""], LEARN("gideon_x_keeps_keys")] },
     hate: { bottlecap: [-1, ["\"A bottle cap. Found on the ground, I assume.\" He does not take it. \"How thrifty. No, thank you.\""], LEARN("gideon_dislike_2")] } },
   magnus: { love: { token: [3, ["\"Coin-Op Cove has a cabinet nobody's topped since it opened. I've checked the board.\"", "\"This goes toward that. Thanks.\""], LEARN("magnus_x_arcade_board")] },
-    hate: { die: [0, ["\"A die. Pure noise. You can't chart a die, Rowan. That's the whole problem with it.\""]] } },
+    hate: { die: [0, ["\"A die. Pure noise. You can't chart a die, Vance. That's the whole problem with it.\""]] } },
   freddie: { love: { shell: [4, ["\"Ooh, empty AND unbroken. That's the hard kind.\"", "\"It goes in the line on my windowsill, between the big whelk and the little one. Largest to smallest.\""], LEARN("freddie_x_shells")] },
     hate: { key: [0, ["\"A key? Keys sink. I've lost four off the pier already. You hang on to it.\""]] } },
   branden: { love: { pebble: [5, ["\"Is it LAVA? Is it ACTUAL LAVA?\"", "It is lava. He is beside himself.", "\"This is the best thing anybody ever gave me. I'm keeping it forever. Or till I find a bigger one.\""], LEARN("branden_like_1")] },
@@ -304,20 +304,25 @@ const NEUTRAL = {
   candle: "\"A candle stub. For the next power cut. Thanks.\"",
 };
 const NO_GIFT = new Set(["rowan", "marrow", "lilia"]);
+// Abgelehnte Stücke, die Rowan laut Text behält (sie geben es zurück oder nehmen es gar nicht erst): kein Abzug, zählt nicht als verschenkt
+const BACK = new Set(["hedda:die", "trixie:pin", "rana:pin", "leona:token", "tobias:ribbon", "dmitri:token", "baylee:token", "eberhart:die", "sunny:candle",
+  "victoria:die", "georgie:token", "jessica:token", "gideon:bottlecap", "freddie:key", "branden:ribbon", "hana:token", "santangel:flower", "ashdown:pebble",
+  "helical:token", "willas:ribbon", "priya:token", "ophelia:ribbon", "zeynep:pencil"]);
 const canGive = (s, id) => !!s && !NO_GIFT.has(id) && hasAny(s) && (s.vars || {})["gift_day_" + id] !== s.day && !(s.flags || {})["follow_" + id];
 const lines = (id, arr) => arr.map(l => typeof l === "function" ? { say: id, text: l } : l.charAt(0) === "\"" ? { say: id, text: ADDRFIX(id, l) } : { text: l });
 function reaction(id, t) {
   const T = TRINKETS[t], g = GIFTS[id] || {}, love = (g.love || {})[t], hate = (g.hate || {})[t], any = LOVE_ANY[id] && LOVE_ANY[id][0] === t ? LOVE_ANY[id] : null;
   const kind = love || any ? "love" : hate ? "hate" : "ok";
+  const back = kind === "hate" && BACK.has(id + ":" + t);
   const steps = [
     { text: "You dig the " + T.name.toLowerCase() + " out of your pocket and hold it out." },
-    { run: (s) => { const k = T.name; s.items[k] = Math.max(0, (s.items[k] || 0) - 1); if (!s.items[k]) delete s.items[k];
-      s.vars["gift_day_" + id] = s.day; s.vars.gifts_given = (s.vars.gifts_given || 0) + 1; s.flags["gift_" + id + "_" + t] = true;
+    { run: (s) => { const k = T.name; if (!back) { s.items[k] = Math.max(0, (s.items[k] || 0) - 1); if (!s.items[k]) delete s.items[k]; }
+      s.vars["gift_day_" + id] = s.day; if (!back) s.vars.gifts_given = (s.vars.gifts_given || 0) + 1; s.flags["gift_" + id + "_" + t] = true;
       (s.giftLog = s.giftLog || []).push([t, id, s.day, kind]); if (s.giftLog.length > 60) s.giftLog.shift(); } },
   ];
   if (love) { steps.push(...lines(id, love[1]), AFF(id, love[0], "Loved the " + T.name.toLowerCase() + " you gave"), NOTE(id, "Lit up at the " + T.name.toLowerCase() + " you gave.")); if (love[2]) steps.push(love[2]); }
   else if (any) steps.push({ say: id, text: LOVE_LINE }, AFF(id, any[1], "Loved the " + T.name.toLowerCase() + " you gave"), NOTE(id, "Lit up at the " + T.name.toLowerCase() + " you gave."));
-  else if (hate) { steps.push(...lines(id, hate[1])); if (hate[0]) steps.push(AFF(id, hate[0], "Did not care for the " + T.name.toLowerCase())); steps.push(NOTE(id, "Was not taken with the " + T.name.toLowerCase() + " you gave.")); if (hate[2]) steps.push(hate[2]); }
+  else if (hate) { steps.push(...lines(id, hate[1])); if (back) steps.push({ text: "The " + T.name.toLowerCase() + " goes back in your pocket." }); if (hate[0]) steps.push(AFF(id, hate[0], "Did not care for the " + T.name.toLowerCase())); steps.push(NOTE(id, "Was not taken with the " + T.name.toLowerCase() + " you gave.")); if (hate[2]) steps.push(hate[2]); }
   else steps.push({ say: id, text: ADDRFIX(id, NEUTRAL[t]) }, AFF(id, 1, "A little present"));
   return steps;
 }

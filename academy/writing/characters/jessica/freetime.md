@@ -107,13 +107,13 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:544` (7 Zeilen):
+`93-talk-g4.js:558` (7 Zeilen):
 
 - [immer] ` + CAP(e.txt) + `, ` + e.when + `, ` + JV(s) + `: ` + e.det + `. … I like to know things before they happen. It saves arriving surprised.
 - [immer] ), JE((s) => ` … + WHERE(s, "georgie") +
 - [immer] "Ranked play is very like a dinner party, … . Everybody wishes to be seated slightly higher than they deserve, and nobody may say so."
 - [immer] jessica_calls_rowan … "Rowan. Good. I have been saving a remark about Mr. Prospero's graph, and it is no use to me unheard."
-- [immer] "The Tower talks of nothing but the Battle Team, and nobody in the Tower is on it." A delicate shrug. "Weekdays at three in the Great Arena, I'm told. … . The …
+- [immer] "The Tower talks of nothing but the Battle Team, and nobody on the first-year floor is on it." A delicate shrug. "Weekdays at three in the Great Arena, I'm tol…
 - [immer] ), JE((s) => ` … + WHERE(s, "ashton") +
 - [immer] "It is going to be a beautiful evening. I have decided so, and I am rarely contradicted by evenings."
 

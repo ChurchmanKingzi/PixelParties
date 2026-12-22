@@ -315,11 +315,11 @@ scene("tf_beach", {
     { label: "landing" },
     { show: "freddie" },
     { text: "Freddie wades out of the shallows, shoves the goggles up into her hair, and stops dead at the sight of him." },
-    { say: "freddie", text: "\"Is that a STOPWATCH? Teobalt! Are you *timing* me?\"" },
+    { say: "freddie", text: "\"Is that a STOPWATCH? At this HOUR? Teobalt! Are you timing the *morning* ones too?\"" },
     { when: (s)=>!!s.flags["tf_helped"], say: "teobalt", text: "\"Yes.\" His eyes go, once, to the orange line on the clipboard. \"Eleven minutes and forty seconds, to the buoy and back. There was a current.\"" },
     { when: (s)=>!!s.flags["tf_talk"], say: "teobalt", text: "\"Yes. I did not plan to. That is, I planned not to plan to.\" He holds out the stopwatch like evidence. \"Eleven minutes and forty seconds.\"" },
     { when: (s)=>!!s.flags["tf_stayed"], say: "teobalt", text: "\"I was surveying the stilts.\" A pause. \"Eleven minutes and forty seconds. To the buoy and back.\"" },
-    { say: "freddie", text: "\"NOBODY times me! Sunny times me but she rounds *down*. My brothers used to count out loud, and they *cheated*, they skipped the sevens.\"" },
+    { say: "freddie", text: "\"Nobody times me *properly*! Sunny times me but she rounds *down*. My brothers used to count out loud, and they *cheated*, they skipped the sevens.\"" },
     { flag: "freddie_said_brothers" },
     NOTE("freddie", "Her brothers used to count her swims out loud, and cheated."),
     WITNESS(["rowan", "teobalt"], "freddie_x_brothers_cheated", "sunny_x_times_freddie"),
@@ -342,6 +342,7 @@ scene("tf_beach", {
     { text: "Teobalt writes it down. Freddie watches him do it with her mouth slightly open." },
     { say: "freddie", text: "\"Are you writing that *down*?\"" },
     { say: "teobalt", text: "\"Yes. It is accurate information.\"" },
+    { when: (s)=>!!s.flags["bf_tf_dance"], say: "freddie", text: "\"He wrote the DANCE down too, Rowan! At the mixer! With the *time*!\"" },
     { say: "freddie", text: "\"Nobody writes down my facts.\" Much more quietly. \"They say 'mm' and go and have breakfast.\"" },
     NOTE("teobalt", "Writes down Freddie's sea facts, as accurate information."),
     NOTE("freddie", "Loves being timed properly. Says nobody ever writes down her facts."),
@@ -404,7 +405,8 @@ scene("tf_beach", {
     { choice: [
       { text: "\"Teobalt. He was here.\"", steps: [
         { say: "rowan", text: "\"Teobalt. He was here.\"" },
-        { say: "freddie", text: "\"*Teobalt?* Clipboard Teobalt?\" She shades her eyes. A long red figure is going away up the beach in a very straight line. \"He timed me and then he *ran away*?\"" },
+        { when: (s)=>!s.flags["bf_tf_dance"], say: "freddie", text: "\"*Teobalt?* At *this* hour?\" She shades her eyes. A long red figure is going away up the beach in a very straight line. \"He timed me and then he *ran away*?\"" },
+        { when: (s)=>!!s.flags["bf_tf_dance"], say: "freddie", text: "\"*Teobalt?* At *this* hour?\" She shades her eyes. A long red figure is going away up the beach in a very straight line. \"He danced with me in front of the whole BEACH, and now he *runs away*?\"" },
         { say: "rowan", text: "\"He walked. Quite fast. In a straight line.\"" },
         { text: "Freddie laughs, all of it at once, at a volume that would go at the top of anybody's scale." },
         { flag: "tf_freddie_knows_towel" },
@@ -450,6 +452,7 @@ scene("tf_choice", {
     { text: "He tilts the clipboard to the fire. In this light the gold ink is the exact gold of her jacket." },
     { say: "teobalt", text: "\"It took me a week to notice. I chose it without noticing. I did not know I could do anything without noticing.\"" },
     NOTE("teobalt", "Chose gold ink for his column on Freddie without noticing it is the gold of her jacket."),
+    { when: (s)=>!!s.flags["bf_tf_dance"], say: "teobalt", text: "\"We danced on Friday. I had put it down for one chorus. It lasted three.\" He squares the clipboard on his knee. \"One dance is an event. It is not an arrangement.\"" },
     { say: "teobalt", text: "\"There are two difficulties. One: she swims alone. She told me the water was the one place that was all hers, right to the edges.\"" },
     LEARN("teobalt_habit"),
     { say: "teobalt", text: "\"A person with one thing that is entirely hers should not have somebody standing on the beach every morning with a stopwatch, wanting.\"" },
@@ -560,10 +563,12 @@ scene("tf_coda", {
     { show: "freddie", for: 3 },
     { text: "Twenty to seven on the boardwalk behind the bungalow row. The cove is gray and glassy, and out at the buoy a red head is going round in a long, unhurried crawl." },
     { when: (s)=>TF(s) === 0 && !!s.flags["met_teobalt"], text: "At the waterline, on a folding stool, sits Teobalt Fullington of Rare Hall, in a long red coat buttoned to the collar, holding a stopwatch. He is a long way from Rare Hall." },
-    { when: (s)=>TF(s) === 0 && !!s.flags["met_teobalt"] && !!s.flags["met_freddie"], think: "That's Freddie out there. I didn't know those two knew each other." },
+    { when: (s)=>TF(s) === 0 && !!s.flags["met_teobalt"] && !!s.flags["met_freddie"] && !!s.flags["bf_tf_dance"], think: "That's Freddie out there. They danced at the mixer. He wrote it on the rota first." },
+    { when: (s)=>TF(s) === 0 && !!s.flags["met_teobalt"] && !!s.flags["met_freddie"] && !s.flags["bf_tf_dance"], think: "That's Freddie out there. I didn't know those two knew each other." },
     { when: (s)=>TF(s) === 0 && !s.flags["met_teobalt"], text: "At the waterline, on a folding stool, sits a boy with dark-blue hair in neat spikes, in a long red coat buttoned to the collar, holding a stopwatch and a clipboard." },
     Object.assign(LEARN("teobalt_x_clipboard"), { when: (s)=>TF(s) === 0 && !s.flags["met_teobalt"] }),
-    { when: (s)=>TF(s) > 0, text: "At the waterline, on a folding stool, sits a long red coat buttoned to the collar, holding a stopwatch. From the look of the sand round the stool, it has been sitting there a good many mornings." },
+    { when: (s)=>TF(s) > 0 && !(TF(s) >= 4 && s.flags["tf_left_towel"]), text: "At the waterline, on a folding stool, sits a long red coat buttoned to the collar, holding a stopwatch. From the look of the sand round the stool, it has been sitting there a good many mornings." },
+    { when: (s)=>TF(s) >= 4 && !!s.flags["tf_left_towel"], text: "At the waterline, on a folding stool, sits a long red coat buttoned to the collar, holding a stopwatch. It has come down off the boardwalk at last." },
     { when: (s)=>!!s.flags["met_teobalt"], say: "teobalt", text: "\"Rowan. Good morning. Please look at this. I need a second reader; I do not trust the first.\"" },
     { when: (s)=>!s.flags["met_teobalt"], say: "teobalt", alias: "Boy with a clipboard", text: "\"Good morning. Forgive me; you will do. I need a second reader, and I do not trust the first. Teobalt Fullington, Rare Hall.\"" },
     { when: (s)=>!s.flags["met_teobalt"], say: "rowan", text: "\"Rowan Vance. Bungalow seven.\"" },
@@ -572,12 +577,13 @@ scene("tf_coda", {
     Object.assign(LEARN("teobalt_x_dorm"), { when: (s)=>!s.flags["met_teobalt"] }),
     MET("teobalt", "Teobalt Fullington"),
     { text: "He holds out the clipboard. Across the top of the page, over his four neat inks, somebody has written in a fat, soft pencil, in capitals:" },
-    { text: "TEOBALT. YOU HAVE BEEN THERE NINE MORNINGS. I COUNTED. IF YOU ARE GOING TO TIME ME YOU CAN JOLLY WELL GET IN. 06:40 TOMORROW. I WILL DO YOU LANES. — F." },
-    { say: "teobalt", text: "\"She has written in my format.\" He says it with something close to awe. \"She numbered the mornings.\"" },
+    // ab Stufe 3 weiß Rowan (tf_beach), dass Freddie ihn erst seit Kurzem sieht: dann keine Zahl
+    { text: (s)=>"TEOBALT. YOU HAVE BEEN THERE " + (TF(s) >= 3 ? "EVERY MORNING THIS WEEK" : "NINE MORNINGS") + ". I COUNTED. IF YOU ARE GOING TO TIME ME YOU CAN JOLLY WELL GET IN. 06:40 TOMORROW. I WILL DO YOU LANES. — F." },
+    { say: "teobalt", text: "\"She has written in my format.\" He says it with something close to awe. \"She counted the mornings.\"" },
     FEEL("teobalt", "freddie", 2, "She counted his mornings and told him to get in"),
-    NOTE("freddie", "Counted the nine mornings Teobalt sat on the beach timing her, and told him to get in."),
+    NOTE("freddie", "Counted the mornings Teobalt sat on the beach timing her, and told him to get in."),
     LEARN("freddie_x_teaching_teobalt"),
-    FEEL("freddie", "teobalt", 2, "He sat on the beach nine mornings timing her"),
+    FEEL("freddie", "teobalt", 2, "He sat on the beach every morning timing her"),
     { choice: [
       { text: "\"Are you going to get in?\"", steps: [
         { say: "rowan", text: "\"Are you going to get in?\"" },
@@ -585,7 +591,7 @@ scene("tf_coda", {
       ] },
       { text: "\"'Lanes'?\"", steps: [
         { say: "rowan", text: "\"'Lanes'?\"" },
-        { say: "teobalt", text: "\"I swim adequately in a pool with lanes. I told her so, on the fourth morning. The sea has none.\" A pause. \"She appears to have taken it as a commission.\"" }
+        { say: "teobalt", text: (s)=>"\"I swim adequately in a pool with lanes. I told her so, on the " + (TF(s) >= 3 ? "other" : "fourth") + " morning. The sea has none.\" A pause. \"She appears to have taken it as a commission.\"" }
       ] }
     ] },
     { text: "He turns the page. On the back, in the middle, in gold, there is one word: YES. Underneath it, smaller, in brackets: (BRING SPARE WATCH.)" },

@@ -392,7 +392,7 @@ scene("umb_door", {
     ] },
     // 4. Die Tür geht auf
     { text: "A key turns in the lock. From the inside." },
-    { text: "The door opens." },
+    { text: "Slow steps go back across the boards, and something with springs takes a man's weight. Then the door swings open by itself." },
     { show: "silas" },
     { when: MT("silas"), text: "Mr. Grieve is sitting on a made-up camp bed under the eaves, his storm lantern turned low on the desk, his cap held in both hands between his knees. He does not get up." },
     { when: UN("silas"), text: "[[silas|An old man with a gray beard and an oilskin coat]] is sitting on a made-up camp bed under the eaves, a storm lantern turned low on the desk, his cap held in both hands between his knees. He does not get up." },
@@ -412,7 +412,7 @@ scene("umb_door", {
     { when: F("umb_lied_silas_boy"), say: "silas", text: "\"And you told me once you'd not been out with him.\" No heat in it at all. \"I remember what I'm told. It's a habit.\"" },
     { when: AND(F("umb_lied_silas_lock"), NF("umb_lied_silas_boy")), say: "silas", text: "\"And you told me once the padlock wasn't you.\" No heat in it at all. \"I remember what I'm told. It's a habit.\"" },
     { when: AND(F("umb_lied_silas"), NF("umb_lied_silas_lock"), NF("umb_lied_silas_boy")), say: "silas", text: "\"And you told me once the lens was done, back and front.\" No heat in it at all. \"I remember what I'm told. It's a habit.\"" },
-    { when: AND(F("umb_reached_ring"), NF("umb_lied_silas")), say: "silas", text: "\"And you're the one reached for my ring at the fence.\" A small nod, as if filing it. \"Well. You're here now.\"" },
+    { when: AND(F("umb_reached_ring"), NF("umb_lied_silas")), say: "silas", text: "\"And you're the one reached for my ring at the light.\" A small nod, as if filing it. \"Well. You're here now.\"" },
     { when: AND(S14, NF("umb_lied_silas"), NF("umb_reached_ring")), say: "silas", text: "\"And you polished my lens and didn't use your sleeve.\" To you, briefly. \"Hm.\"" },
     { when: F("umb_ghost_was_us"), say: "silas", text: "\"Monday last you had a lamp lit downstairs while half the Commons stood on the Quad with a frying pan.\" Something that might be a smile goes into the beard and doesn't come out. \"I was on the stair. I counted them.\"" },
     // 6. Der Blick
@@ -425,7 +425,7 @@ scene("umb_door", {
     { text: "In the corner, in capitals that slope downhill and get bigger as they go: VIKTOR." },
     // 7. Viktor
     { text: "Viktor doesn't go in. He stands with the toes of his boots exactly on the line of the threshold, as if it were the edge of something." },
-    SAY("viktor", "\"I drew that.\" Very quietly. A pause. \"I was nine. I sent it in a letter.\""),
+    SAY("viktor", "\"I drew that.\" Very quietly. A pause. \"I was ten. I sent it in a letter.\""),
     LEARN("viktor_x_drawing_room9"),
     WITNESS(["silas"], "viktor_x_drawing_room9"),
     SAY("silas", "\"He pinned it the day it came.\" Mr. Grieve is looking at the drawing, not at either of you. \"Showed it to the whole house. Said the hat was wrong. Said he'd buy one like it.\""),
@@ -469,7 +469,7 @@ scene("umb_door", {
     LEARN("silas_x_sunday"),
     WITNESS(["viktor"], "silas_x_sunday"),
     NOTE("silas", "Sat in room 9 of Umbra House with the lamp low. Asked you and Viktor to the lighthouse on Sunday, after he winds the clock: 'Ask me then. Ask me straight.'"),
-    NOTE("viktor", "A drawing he made at nine hangs over the desk in room 9."),
+    NOTE("viktor", "A drawing he made at ten hangs over the desk in room 9."),
     { when: F("umb_suggested_silas"), say: "silas", text: "\"And somebody told you to come and ask me in daylight, didn't they.\" To Viktor, but with a glance your way. \"Your friend had the right of it.\"" },
     { when: F("umb_suggested_silas"), text: "Viktor doesn't ask how he knows. You don't either. On this island the keeper seems to hear things the way the lighthouse sees ships." },
     { when: F("umb_lied_silas"), say: "silas", text: "\"You too.\" To you, plainly. \"Bring the truth this time. It's lighter to carry.\"" },

@@ -6,6 +6,7 @@
 // Themen (je Figur zwei oder drei): Fionas schwarz geränderte Karten (Truth or Dare heute Abend; im Kreis: Hedda, Maisie, Leona, Sammy, Tobias; nicht im Kreis: Livvie, Ed, Rafa),
 // der erste Unterricht (09:00 Lore & History, Ashdown ruft die Namen von Papier; 12:30 Table Practicum), der Mixer am Freitag, die Club-Fair-Flyer (nur erwähnt).
 // Rowans eigene Einladung ist offen (kann schon da sein oder noch kommen): nur „the black-edged cards“, nie „deine Karte“. Fiona liefert gerade Haus für Haus aus (07:00–08:25).
+// Beim Frühstück (bf_3) gingen sieben Karten offen den Tisch hinunter: Hedda, Leona, Maisie, Tobias, Inya, Freya, Sammy. Rana, Livvie, Ed, Rafa haben keine.
 // Livvie zählte beim Frühstück zwölf Karten im Stapel (elf Gäste plus Rowan); das gilt nur als ihre Schätzung. Nichts über den Abend selbst, nichts über das rosa Licht der Nacht.
 // Rallye-Nachlese: bewusst nicht (steht in bf_3 und sd_<id>_2_ev). Sammys neue Zeilennummer: 40 (38 steht in sd_sammy_2_ev).
 (function (world, scene) {
@@ -20,12 +21,12 @@ SD.scene("hedda", 3, "fh", [
   { choice: [
     { text: "\"Did one of Fiona's cards find you?\"", steps: [
       ME("\"Did one of Fiona's cards find you?\""),
-      T("hedda", "\"Under the door at six. Black wax.\" She slides it out from inside the ledger cover: thick card, black edge, a little bent, as if it had been held a good deal. \"'Candor required. Refusals honored.' It's a decent clause. I'd have drafted it shorter.\""),
+      T("hedda", "\"Down the table, between the toast and the jam. You saw it land.\" She slides it out from inside the ledger cover: thick card, black edge, already a little bent, as if it had been held a good deal. \"'Bring something to sit on.' I'm bringing the ledger.\""),
       T("hedda", "\"I'm going.\" Mild, almost surprised at it. \"Somebody should count the questions. I haven't checked the rules yet, and I should.\" She puts the card away, and does not check anything."),
     ] },
     { text: "\"Ashdown at nine. Ready?\"", steps: [
       ME("\"Ashdown at nine. Ready?\""),
-      T("hedda", "\"I wrote three questions for him last night.\" She frowns at the sand. \"They were good. I read them again this morning and I couldn't remember what they were for.\" A small, baffled breath. \"It'll come back. It always comes back.\""),
+      T("hedda", "\"I wrote three questions for her last night.\" She frowns at the sand. \"They were good. I read them again this morning and I couldn't remember what they were for.\" A small, baffled breath. \"It'll come back. It always comes back.\""),
     ] },
     { text: "\"And Friday? The grill?\"", steps: [
       ME("\"And Friday? The grill?\""),
@@ -43,7 +44,7 @@ SD.scene("livvie", 3, "fh", [
   { choice: [
     { text: "\"Did Fiona's cards come by yet?\"", steps: [
       ME("\"Did Fiona's cards come by yet?\""),
-      T("livvie", "\"A dozen, by the edge of the stack. I counted it from the butter dish.\" The cloth squeaks. \"Inya will have one by now. Rana will ask if it's a bill. I'd guess there's none for me, and I've put that down as fine.\""),
+      T("livvie", "\"A dozen, by the edge of the stack. I counted it from the butter dish.\" The cloth squeaks. \"Seven went down the table, and Inya had hers over the toast. Rana asked her if it was a bill. There's none for me, and I've put that down as fine.\""),
       T("livvie", "\"A fire full of strangers is a counter with no till.\" Eyes on the plate. \"I'd rather have the till.\" A small sideways look. \"That was a joke. Mostly.\""),
     ] },
     { text: "\"What's Mama saying about Friday?\"", steps: [
@@ -113,7 +114,7 @@ SD.scene("tobias", 3, "fh", [
     ] },
     { text: "\"First proper day of classes.\"", steps: [
       ME("\"First proper day of classes.\""),
-      T("tobias", "\"Sit in a room while a bloke reads names off a list.\" Flat. \"I was never one for lists. Never liked who was holding them.\" A shrug. \"Thirty-eight names, one pen. Somebody'll nick it by Friday.\""),
+      T("tobias", "\"Sit in a room while some professor reads names off a list, ain't it.\" Flat. \"I was never one for lists. Never liked who was holding them.\" A shrug. \"Thirty-eight names, one pen. Somebody'll nick it by Friday.\""),
     ] },
     { text: "\"Is that Maisie's parkin?\"", steps: [
       ME("\"Is that Maisie's parkin?\""),
@@ -156,7 +157,7 @@ SD.scene("leona", 3, "fh", [
     ] },
     { text: "\"Nervous about the first lecture?\"", steps: [
       ME("\"Nervous about the first lecture?\""),
-      T("leona", "\"No.\" Mild. \"Professor Ashdown calls the roll from paper, I'm told. A roll call is Rule one in practice. Everyone is mentioned early, so nobody can claim afterward that they weren't there.\" A pause. \"I'll listen to how he says the odd names.\""),
+      T("leona", "\"No.\" Mild. \"Professor Ashdown calls the roll from paper, I'm told. A roll call is Rule one in practice. Everyone is mentioned early, so nobody can claim afterward that they weren't there.\" A pause. \"I'll listen to how she says the odd names.\""),
     ] },
     { text: "\"And the mixer on Friday?\"", steps: [
       ME("\"And the mixer on Friday?\""),
@@ -172,8 +173,8 @@ SD.scene("sammy", 3, "fh", [
   { choice: [
     { text: "\"Did one of the black cards find you?\"", steps: [
       ME("\"Did one of the black cards find you?\""),
-      T("sammy", "\"It found me.\" Low, to the roof. Ordinary: \"Fiona put it in my hand herself. 'Mr. Counts.' I said 'hello.' That was my whole speech.\""),
-      T("sammy", "\"I've been preparing since six. Three dark phrases, four pauses and one cheerful backup.\" Low, grave: \"The backup is classified.\" Ordinary: \"It's for if somebody says 'sweet'.\""),
+      T("sammy", "\"It found me.\" Low, to the roof. Ordinary: \"Last one down the table, and she bowed to me. I have a bow. I've practiced it. I said 'thank you' to the marmalade.\""),
+      T("sammy", "\"I've been preparing since breakfast. Three dark phrases, four pauses and one cheerful backup.\" Low, grave: \"The backup is classified.\" Ordinary: \"It's for if somebody says 'sweet'.\""),
     ] },
     { text: "\"Looking forward to class?\"", steps: [
       ME("\"Looking forward to class?\""),

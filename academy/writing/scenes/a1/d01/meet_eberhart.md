@@ -38,9 +38,9 @@ Knapp, förmlich, deutsch geprägte Satzstellung, ohne Smalltalk; trockene Komik
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~2206 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (4, zusammen ~2209 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_eberhart` — 32-deck-b.js:1013 · ~715 Wörter
-- `chat_eberhart` — 32-deck-b.js:1148 · ~744 Wörter
+- `chat_eberhart` — 32-deck-b.js:1148 · ~747 Wörter
 - `isle_eberhart` — 32-deck-b.js:1431 · ~580 Wörter
 - `chal_eberhart` — 46-isle-challenge.js:551 · ~167 Wörter
 

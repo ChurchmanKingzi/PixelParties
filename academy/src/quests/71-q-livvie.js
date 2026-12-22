@@ -96,6 +96,8 @@ const UP = (id) => (s) => !(s.flags || {})[id + "_hollowed"] && NOT_HOST(id)(s);
 const MET_ = (id) => (s) => !!(s.flags || {})["met_" + id];
 const BONDN = (s, id) => { try { return BOND(s, id); } catch (e) { return 1; } };
 const KN = (k) => (s) => KNOWS(s, k);
+// Nathans Charter-Weg (71-q-nathan.js): Rowan spielte selbst gegen Brant (gewonnen/verloren) bzw. saß auf Nathans Bank
+const CH_WON = AND(F("q_nathan_rowan_plays"), F("q_nathan_won")), CH_LOST = AND(F("q_nathan_rowan_plays"), F("q_nathan_lost")), CH_BENCH = AND(F("q_nathan_nathan_plays"), OR(F("q_nathan_won"), F("q_nathan_lost")));
 const RECEIPT = "Livvie's Receipt";
 const DAYS_ = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const DOW = (d) => ((d - 1) % 7 + 7) % 7;                       // 0 = Montag (Tag 1), 2 = Mittwoch, 5 = Samstag
@@ -273,19 +275,21 @@ scene("q_livvie_brant", {
     SAY("lucas", `"That's a Charter challenge, then." Lucas Brennan has come down from the floor judge's stool with his clipboard against his chest. "Said out loud, by name. It wants a witness. Miss Thana can't be one; she's a party." He clears his throat. "So it's me. No rush."`),
     MET("lucas", "Lucas Brennan"),
     N((s) => "The Charter wants the ante said, too: his eight hundred, against " + ANTE(s) + "."),
-    BR((s) => `"${RANKNAME(s)}." He looks at you properly for the first time, the way you'd look at a price tag. ${V(s, "q_livvie_ante_card") ? `"That ${V(s, "q_livvie_ante_card")}. I'll borrow that."` : `"Coins, then. A hundred. Commons always pays in coins."`} The early laugh. "Fine. Sit down."`),
+    // Stand Rowan (oder Nathan mit Rowan auf der Bank) schon einmal unter dem Charter gegen ihn (71-q-nathan.js)?
+    BR((s) => `${CH_WON(s) ? `"You again." For once the laugh doesn't come early. It doesn't come at all.` : CH_LOST(s) ? `"${RANKNAME(s)}. Again." He holds his hand out, palm up, as if he could wait for it. "You like giving me things."`
+      : CH_BENCH(s) ? `"Whisper's bench-warmer." He looks at the crowd, not at you. "Standing up all by yourself."` : `"${RANKNAME(s)}." He looks past you, at who's watching, and only then at you.`} ${V(s, "q_livvie_ante_card") ? `"That ${V(s, "q_livvie_ante_card")}. I'll borrow that."` : `"Coins, then. A hundred. Commons always pays in coins."`}${CH_WON(s) ? " He sits." : " The early laugh."} "Fine. Sit down."`),
     LI(`"I'll not take his money." Quietly, to you, while Brant shuffles. Then she looks at the roll on the table, and at you. "If you win it, it's not his. Prize money's not a gift. It's a result."`),
     { duel: "q_livvie_charter", arena: "dueltisch", opponent: "brant", opponentName: "Brant Kessler", deckId: "brant_charter", mustWin: false,
       onWin: [{ show: ["livvie", "brant"], for: 4 }, { flag: "q_livvie_won" }, SET("q_livvie_payday", (s) => s.day),
-        N("Brant looks at the table for a long time after it ends. Then at the crowd. Then at the roll, which turns out, when he picks it up and weighs it in his hand, to be mostly paper."),
+        N("Nobody cheers. The tables simply go back to being noisy, one after another, as if somebody had opened a window. Brant picks up the roll and weighs it in his hand, and up close it turns out to be mostly paper."),
         BR(`"You'll have it tonight." Not to you; to the table. "Rare Hall. Nine o'clock."`),
         N("He goes up the steps one at a time."),
         { exit: "brant" },
         AFF(ID, 2, "Played him for it"),
         NOTE(ID, "Watched you win the Charter Duel against Brant for his eight hundred. \"Prize money's not a gift. It's a result.\"")],
       onLose: [{ show: ["livvie", "brant"], for: 3 }, { flag: "q_livvie_lost" }, PAY_ANTE,
-        N((s) => "It isn't close at the end. Brant's Chaorcs come in a wave and keep coming. He holds out his hand, and the Charter means you put " + ANTE(s) + " in it."),
-        BR(`"Good game, Commons." He means it as a bruise.`),
+        N((s) => "He finishes it the way he does everything, with more on the table than anybody needs. The Charter was said out loud, so you lay down " + ANTE(s) + ", next to the roll. He pockets both without counting either."),
+        BR(`"Pleasure, Commons." He is already looking at the next table.`),
         { exit: "brant" },
         { show: "livvie" },
         N("Livvie says nothing at all. She blows for the next game."),

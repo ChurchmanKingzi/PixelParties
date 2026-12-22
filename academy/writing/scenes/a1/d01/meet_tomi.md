@@ -44,11 +44,11 @@ Schnelle Händler-Patter, warm und komisch, mit kurzen Momenten, in denen das Gr
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~3895 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_tomi` — 33-lounge-a.js:1059 · ~1913 Wörter
-- `deck_tomi` — 33-lounge-a.js:1445 · ~232 Wörter
-- `chat_tomi` — 33-lounge-a.js:1293 · ~1052 Wörter
-- `isle_tomi` — 33-lounge-a.js:3051 · ~604 Wörter
+**Code-Szenen** (5, zusammen ~3901 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_tomi` — 33-lounge-a.js:1062 · ~1919 Wörter
+- `deck_tomi` — 33-lounge-a.js:1448 · ~232 Wörter
+- `chat_tomi` — 33-lounge-a.js:1296 · ~1052 Wörter
+- `isle_tomi` — 33-lounge-a.js:3054 · ~604 Wörter
 - `chal_tomi` — 46-isle-challenge.js:309 · ~94 Wörter
 
 **Auslöser:**
@@ -94,6 +94,7 @@ Schnelle Händler-Patter, warm und komisch, mit kurzen Momenten, in denen das Gr
 - `rowan_commons_seen` ← `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `georgie_game` (Tag 1, „Fährspiel gegen Georgie“) [Option „Play her.“]; `meet_magnus` (Tag 1, „Magnus, Nummer sechs“) [Option „"All right. Let's play."“ › wenn !flag_magnus_played]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_li…]; +2
 - `rowan_lost_to_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Niederlage]
 - `rowan_singled_out` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
+- `saw_beasts` ← `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“) [wenn !(table_resolved) › wenn !(saw_counter)]
 - `saw_counter` ← `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“) [wenn !(table_resolved) › wenn !(saw_counter)]; `lounge_binder` (Tag 1, „Tomis Tauschordner und das Notizbuch“); `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [Option „"You said you lost at the lounge table. What happened down th…]
 - `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
 - `table_resolved` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]; +3
@@ -203,7 +204,7 @@ Schnelle Händler-Patter, warm und komisch, mit kurzen Momenten, in denen das Gr
 - Notiz tomi: „Trades from the step of bungalow 5, and has opened a book on which limb his roommate brea…“ — wenn nicht isle_tomi_done (`isle_tomi`)
 - +isle_tomi_done — wenn nicht isle_tomi_done (`isle_tomi`)
 
-**Figuren (Anzahl Redezeilen):** tomi (125), livvie (4), anni (1), baylee (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** tomi (128), livvie (4), anni (1), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `tomi_anni_odds` → `meet_anni` (Tag 1, „Anni und das rote Register“)

@@ -31,7 +31,7 @@ Klein, präzise, komisch durch Ernst; die Rarity-Theorie ist Teobalts Schultersc
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~150 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_teobalt_roof` — 56-arc1-closed.js:355 · ~150 Wörter
+- `umb_teobalt_roof` — 56-arc1-closed.js:359 · ~150 Wörter
 
 **Auslöser:**
 - aufgerufen von `umb_fence` in `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“)

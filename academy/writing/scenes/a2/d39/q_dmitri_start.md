@@ -33,7 +33,7 @@ Leise, genau, nachtwach. Dmitri in ganzen Sätzen ohne Kurzformen, trocken, ohne
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~538 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_dmitri_start` — 71-q-dmitri.js:181 · ~538 Wörter
+- `q_dmitri_start` — 71-q-dmitri.js:182 · ~538 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_dmitri_start` → `q_dmitri_start` 19:00–23:00

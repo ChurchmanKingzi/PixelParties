@@ -93,8 +93,10 @@ Der warme Höhepunkt des Abends: viel Ensemble, viel Komik, ein überraschend st
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `ed_9` („He signed Guitar No. 6 out of the music room for the Bonfire Mixer an…“) → `music_room_visit` (Tag 2–26, „Der Musikraum“)
+- `bf_tf_dance` → `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“), `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“), `tf_coda` (Tag 10–26, „Bahnen in der Bucht“)
+- `bf_danced_freya` → `bf_embers` (Tag 5, „Glut“)
 - `bf_danced_sunny` → Logik in 42c-sunny-route.js
-- `bf_freya_invite` → `bf_embers` (Tag 5, „Glut“)
+- `bf_freya_invite` → `bf_embers` (Tag 5, „Glut“), Freetime freya
 - `freya_invited` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `bf_freya_door` (Tag 5, „Mit Freya die Reihe hinauf“)
 - `freya_v2` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `bf_freya_door` (Tag 5, „Mit Freya die Reihe hinauf“)
 - `freya_not_yet` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), Logik in 41-freya-evenings.js

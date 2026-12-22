@@ -1865,7 +1865,7 @@ scene("amb_arena_banners", {
   steps: [
     { text: "Three long banners hang over the mouth of the players' tunnel, one for each unbeaten year: PIXEL ACADEMY · BATTLE TEAM, and a year stitched in gold." },
     { text: "The newest has a second line under the year, in smaller gold thread: CAPT. L. MANN." },
-    { think: "Three years without a loss, and her name on the last one. And nobody's even here to see it but me." },
+    { think: "Three years without a loss, and her name on the last one. The whole team trains right under it, and not one of them looks up." },
     LEARN("lilia_1", "lilia_x_captain"),
     NOTE("lilia", "Captain of the Battle Team through its unbeaten years; her name is stitched on the newest banner in the Great Arena."),
     { time: 2 }

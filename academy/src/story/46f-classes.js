@@ -68,7 +68,7 @@ const PARTNER_LINES = {
   fiona: [
     { text: "Five to nine. Fiona is waiting on the path with her bag over one shoulder and her watch held up between two fingers, as if it has disappointed her." },
     SAY("fiona", "\"Rowan Vance. You are not late. You are three minutes from being late, which is the same thing wearing a better coat.\""),
-    SAY("fiona", "\"Design Lab. Come. I want to see what Mr. Kaboom does with eighty people and no instructions.\" She starts walking, and she does not check that you follow. She knows.")
+    SAY("fiona", "\"Design Lab. Come. I want to see what Mr. Kaboom does with thirty-eight people and no instructions.\" She starts walking, and she does not check that you follow. She knows.")
   ],
   marit: [
     { text: "Five to nine. A shout from three hundred yards: \"VANCE! HEY!\" Marit takes the last of the distance at a trot, a drumstick in one hand like a baton, a bagel in the other." },
@@ -216,7 +216,7 @@ scene("cp101_d4", {
     SAY("santangel", "\"Every turn is a transaction. Three currencies: actions, Gold, cards. You will keep a ledger for every game you play this term. If you cannot tell me where your resources went, you did not play. You were played.\""),
     N("He caps the pen. Nobody has coughed for forty seconds."),
     SAY("santangel", "\"I call on you by your place on the ladder. It is the only fair order I know that nobody argues with. Let us start at the bottom.\""),
-    { text: "A pause, long enough for every one of the hundred-odd first-years to find out where the bottom is." },
+    { text: "A pause, long enough for every one of the thirty-eight first-years to find out where the bottom is." },
     SAY("santangel", (s) => { const m = (STORY.ladder && STORY.ladder.my) ? STORY.ladder.my(s) : 0; return m ? "\"Vance. Row " + m + ". Tell me what a turn costs.\"" : "\"Vance. You are not on the ladder yet, which is a position of sorts. Tell me what a turn costs.\""; }),
     { choice: [
       { text: "\"Everything you did not do instead.\"", hint: "Sharp", steps: [
@@ -254,15 +254,17 @@ scene("rj101_d4", {
       { text: "\"Stop the clock.\"", hint: "Procedure", steps: [
         ME("\"Stop the clock.\""),
         SAY("hana", "\"Yes.\" She almost smiles; the corner of her mouth thinks about it. \"Stop. Call it. And only then ask what happened. In that order, every time. Thank you, Mr. Vance.\""),
-        AFF("hana", 1, "Right order")
+        AFF("hana", 1, "Right order"), { flag: "rj101_clock" }
       ] },
       { text: "\"Ask what happened.\"", hint: "Kind", steps: [
         ME("\"Ask what happened.\""),
-        SAY("hana", "\"A good second step. Not a first.\" She taps the case. \"The facts do not change while we collect them, but the table does. Stop it first.\"")
+        SAY("hana", "\"A good second step. Not a first.\" She taps the case. \"The facts do not change while we collect them, but the table does. Stop it first.\""),
+        { flag: "rj101_asked" }
       ] },
       { text: "\"Check who did it.\"", hint: "Quick", steps: [
         ME("\"Check who did it.\""),
-        SAY("hana", "\"No.\" Not unkindly. \"A judge does not begin with a person. A judge begins with an event. The person comes later, and is usually innocent.\" She makes a small, fair mark.")
+        SAY("hana", "\"No.\" Not unkindly. \"A judge does not begin with a person. A judge begins with an event. The person comes later, and is usually innocent.\" She makes a small, fair mark."),
+        { flag: "rj101_person" }
       ] }
     ] },
     N("She works through two more cases, a card that did not say what its owner thought it said and a pair of players with one rulebook between them. By the third, half the room is writing in the same small, square hand. Hers, you realize, is contagious."),

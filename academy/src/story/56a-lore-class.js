@@ -35,6 +35,7 @@ const AL = { ashdown: "Woman in a field vest", hedda: "Girl with a scrubbing bru
   tobias: "Broad boy in a gray hoodie", fiona: "Girl in black lace", freddie: "Girl with goggles on her head", maisie: "Girl in welding goggles" };
 const SAY = (id, text, extra) => Object.assign({ say: id, alias: AL[id], text }, extra || {});
 const HALL_BG = "lecture_hall";
+const FRONT = (s) => F("bf3_seat_rana")(s) && !F("umb_lore_late")(s);   // zweite Reihe links neben Rana (bf_3), sonst weiter hinten
 
 scene("lore1_frame", {
   background: HALL_BG,
@@ -43,7 +44,8 @@ scene("lore1_frame", {
     TO(HM("09:12")),
     N("The lights go down for the slides. The first one is a title in white on black, LH101, and under it, smaller: THE GAME · ITS PEOPLE · ITS WORLD."),
     SAY("ashdown", "\"Three levels. Please write that down; it will be on the exam in a form you won't recognize.\" A click, and the title becomes a list. \"One: the game itself. Where it came from, and how a pile of printed cards turned into something people cross oceans for.\""),
-    WH(MT("nathan"), N("Next to you Nathan has written THREE and drawn a crab beside it. The crab has a clipboard.")),
+    WH(FRONT, N("Next to you Rana has written THREE and underlined it once, so hard that the pencil comes through on the next page.")),
+    WH((s) => MT("nathan")(s) && !F("bf3_seat_rana")(s) && !F("umb_lore_late")(s), N("Next to you Nathan has written THREE and drawn a crab beside it. The crab has a clipboard.")),
     SAY("ashdown", "\"Two: the organized game. Tournaments, the league, the professional scene, and this Academy, which is by now part of the history it teaches. I don't love that, but it is true.\""),
     N("Click. A third line, and she reads it in the voice of someone reading out the terms of a warranty."),
     SAY("ashdown", "\"Three: the world the cards show. Its Heroes, its peoples, its history. This level is on the syllabus at the express request of Mr. Kaboom, who lives in that world almost as thoroughly as he lives in this one.\""),
@@ -118,8 +120,8 @@ scene("lore1_frame", {
     SAY("ashdown", "\"Episode two. A heist. The greatest thieves in the world, a cruel mage, and a house full of his schemes and traps. I will say only that both sides cheated, and that the thieves, in the end, did not come out of it as thieves.\""),
     SAY("tobias", "\"Greatest thieves in the world, yeah?\" From the back, low, with no hand raised. \"Smash and grab. That's my deck, that is. Never heard it put so grand.\""),
     SAY("ashdown", "\"Mr. Crowe, the thieves had a plan. The plan did not last long. What came after is for another week.\""),
-    WH(MT("fiona"), N("Two rows ahead of you the stillest person in the hall has stopped being still. Fiona's pen is down and both her hands are flat on the desk.")),
-    WH(UN("fiona"), N("Two rows ahead of you the stillest person in the hall has stopped being still. A girl in black lace has put her pen down, and both her hands are flat on the desk.")),
+    WH(MT("fiona"), N((s) => (FRONT(s) ? "Across the aisle from you" : "Two rows ahead of you") + " the stillest person in the hall has stopped being still. Fiona's pen is down and both her hands are flat on the desk.")),
+    WH(UN("fiona"), N((s) => (FRONT(s) ? "Across the aisle from you" : "Two rows ahead of you") + " the stillest person in the hall has stopped being still. A girl in black lace has put her pen down, and both her hands are flat on the desk.")),
     SAY("fiona", "\"Professor.\" The deep voice is level, and very quiet. \"They went in for the White Eye. Sid's crew.\""),
     SAY("ashdown", "\"They did, Miss Blackwood.\" A fraction of a pause; she has not expected anybody to know the name of the stone. \"You know your notebooks.\""),
     SAY("fiona", "\"I know this one.\" Nothing more, for a moment. \"By heart.\""),

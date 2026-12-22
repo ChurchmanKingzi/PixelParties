@@ -215,7 +215,7 @@
    "to": "13:30",
    "how": "seen",
    "learner": "rowan",
-   "note": "Megaphon, Banner, Bienenhotel, Flaschen vor Bungalow 2; zuzuordnen ab dem Abendessen (Bungalow-Nummern); Uhrzeit geschätzt (Commons-Vormittag vor den Placements)"
+   "note": "Megaphon, Banner, Flaschen vor Bungalow 2; zuzuordnen ab dem Abendessen (Bungalow-Nummern); Uhrzeit geschätzt (Commons-Vormittag vor den Placements)"
   },
   {
    "key": "hedda_3",
@@ -226,18 +226,7 @@
    "to": "13:30",
    "how": "seen",
    "learner": "rowan",
-   "note": "Megaphon, Banner, Bienenhotel, Flaschen vor Bungalow 2; zuzuordnen ab dem Abendessen (Bungalow-Nummern); Uhrzeit geschätzt (Commons-Vormittag vor den Placements)"
-  },
-  {
-   "key": "trixie_2",
-   "scene": "row_boardwalk",
-   "file": "14-14-day1-commons.js",
-   "day": 1,
-   "from": "11:00",
-   "to": "13:30",
-   "how": "seen",
-   "learner": "rowan",
-   "note": "Megaphon, Banner, Bienenhotel, Flaschen vor Bungalow 2; zuzuordnen ab dem Abendessen (Bungalow-Nummern); Uhrzeit geschätzt (Commons-Vormittag vor den Placements)"
+   "note": "Megaphon, Banner, Flaschen vor Bungalow 2; zuzuordnen ab dem Abendessen (Bungalow-Nummern); Uhrzeit geschätzt (Commons-Vormittag vor den Placements)"
   },
   {
    "key": "freya_2",
@@ -248,7 +237,7 @@
    "to": "13:30",
    "how": "seen",
    "learner": "rowan",
-   "note": "Megaphon, Banner, Bienenhotel, Flaschen vor Bungalow 2; zuzuordnen ab dem Abendessen (Bungalow-Nummern); Uhrzeit geschätzt (Commons-Vormittag vor den Placements)"
+   "note": "Megaphon, Banner, Flaschen vor Bungalow 2; zuzuordnen ab dem Abendessen (Bungalow-Nummern); Uhrzeit geschätzt (Commons-Vormittag vor den Placements)"
   },
   {
    "key": "livvie_x_spreadsheet",

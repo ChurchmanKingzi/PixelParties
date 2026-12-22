@@ -33,7 +33,7 @@ Abels ruhige Inselmundart, Zählen, Geduld; ein Ruderunterricht ohne Drama.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~704 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_sunny_abel` — 71-q-sunny.js:290 · ~704 Wörter
+- `q_sunny_abel` — 71-q-sunny.js:292 · ~704 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_sunny_abel` → `q_sunny_abel` 05:30–06:30, wiederholbar

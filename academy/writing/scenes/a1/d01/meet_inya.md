@@ -49,11 +49,11 @@ Inya trägt: kurze, scharfe Sätze, Stolz als Panzer, darunter blitzartig Jünge
 ## Aus dem Code
 
 **Code-Szenen** (6, zusammen ~4101 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_inya` — 33-lounge-a.js:482 · ~1321 Wörter
-- `deck_inya` — 33-lounge-a.js:978 · ~304 Wörter
-- `post_inya` — 33-lounge-a.js:1033 · ~224 Wörter
-- `chat_inya` — 33-lounge-a.js:790 · ~1035 Wörter
-- `isle_inya` — 33-lounge-a.js:2966 · ~776 Wörter
+- `ferry_inya` — 33-lounge-a.js:485 · ~1321 Wörter
+- `deck_inya` — 33-lounge-a.js:981 · ~304 Wörter
+- `post_inya` — 33-lounge-a.js:1036 · ~224 Wörter
+- `chat_inya` — 33-lounge-a.js:793 · ~1035 Wörter
+- `isle_inya` — 33-lounge-a.js:2969 · ~776 Wörter
 - `chal_inya` — 46-isle-challenge.js:231 · ~441 Wörter
 
 **Auslöser:**

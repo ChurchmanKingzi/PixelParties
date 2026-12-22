@@ -18,7 +18,7 @@ Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um d
 
 ## Festgelegt
 - Duell `cup_r4`. 4 Siege = Setzplatz 2 (statt Ashton fällt raus), 3 Siege = Setzplatz 8, sonst draußen (`vars.cup_seed`).
-- Setzliste: Georgie, Gideon, Magnus, Inya, Eberhart, Fiona, Noor, Ashton. Georgie 4–0; Fiona gewinnt ihr viertes.
+- Setzliste: Georgie, Gideon, Magnus, Inya, Eberhart, Fiona, Noor, Ashton. Georgie 4–0; Fiona gewinnt ihr drittes (3–1).
 
 ## Ton
 Bang, dann Erlösung oder freundliche Enttäuschung.

@@ -56,7 +56,7 @@ Ein triumphaler, warmer Abend auf dem Marktplatz, der vom Kupfer- ins Blaulicht 
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1672 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_finale` — 97t-rally-teams.js:675 · ~1672 Wörter
+- `rl_finale` — 97t-rally-teams.js:678 · ~1672 Wörter
 
 **Auslöser:**
 - Ereignis `rl_finale_call` → `rl_finale`, Tag 2

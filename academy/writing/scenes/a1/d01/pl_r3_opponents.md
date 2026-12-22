@@ -17,7 +17,7 @@ status: ok
 Nach Runde 3 warten alle auf die Karten. Rowans letzter Gegner kommentiert das Spiel, Rana und Nathan nennen ihre Bilanzen, Inya kommt auf ihn zu. Nach den Rangkarten treffen sich auf dem Rasen Georgie, Branden, Ashton und Jessica.
 
 ## Festgelegt
-- `pl3_opp`: der Gegner aus Runde 3 (Nathan „It's a family loss!“, Hedda „Pre-Winners' Final“, Sammy „As foretold“ usw.).
+- `pl3_opp`: der Gegner aus Runde 3 (Nathan „It's a family loss!“, Hedda „Pre-Winners' Final“, Sammy „Defeat becomes me“ usw.; andere Zeilen als direkt am Tisch, `PL_OPP`).
 - Rana: „One and two. Reyes in the last.“ (nach Sieg Rowans) bzw. „Two and one. Bell got me in the middle.“ Tomi: „Oh and three! … Retired.“; Jun-ho und Teobalt sind Mitbewohner.
 - Nathan (falls nicht Gegner): „Bell got me! … TWO AND ONE, Rowan!“
 - Inya (Begegnung ab +7, `pl_enc_inya`): drei Siege; ihr Notizbuch über verlorene Spiele (`inya_3`).
@@ -32,8 +32,8 @@ Erschöpfte Bilanz, leicht feierlich; die Danach-Szenen schon gelöst.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (9, zusammen ~1120 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pl3_opp` — 47-placement-afternoon.js:2069 · ~247 Wörter
+**Code-Szenen** (9, zusammen ~1204 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `pl3_opp` — 47-placement-afternoon.js:2069 · ~331 Wörter
 - `pl3_rana` — 47-placement-afternoon.js:2081 · ~68 Wörter
 - `pl3_tomi` — 47-placement-afternoon.js:2095 · ~36 Wörter
 - `pl3_nathan` — 47-placement-afternoon.js:2108 · ~37 Wörter

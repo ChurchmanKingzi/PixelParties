@@ -72,7 +72,7 @@ Klein und menschlich: Jeder hat einen eigenen Grund, sich zu schämen oder zu sc
 - aufgerufen von `talkw_eve_trixie_beach` in Freetime eve
 - aufgerufen von `talkw_eve_trixie_week2` in Freetime eve
 - aufgerufen von `talkw_ed_post_placement` in Freetime ed
-- … und 147 weitere
+- … und 148 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - nichts

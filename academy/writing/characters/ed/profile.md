@@ -145,7 +145,7 @@ Ed Venture kommt von der Lazy V Ranch auf der Hochebene. Er heißt wirklich so u
 - Tag 10 15:00 · `ed_exped1` (side/mandatory, 8 Zeilen) — An den Tide Pools wagt Ed seine erste Expedition zum Blowhole. Rowan hält seinen Gürtel, zählt die Wellen, lässt ihn gehen (Ed schürft sich das Knie, Viktor zi…
 - Tag 13–25 08:00 · `q_nathan_leads` (side/optional, 5 Zeilen) — Solange der Fall offen ist, kann Rowan acht Leute fragen, jeweils als Gesprächsoption bei der Figur, wo immer sie gerade steht. Wer leise und mit Respekt fragt…
 - Tag 16–18 07:00 · `umb_ed_two_ask` (main/skippable, 5 Zeilen) — Ed stürmt morgens die Stufen von Bungalow 7 hinauf: Expedition Nummer zwei geht nach Umbra House, bei Tageslicht, um drei hinter der Sternwarte, „We just LOOK“…
-- Tag 16–18 14:30 · `umb_ed_two` (main/skippable, 9 Zeilen) — Ed (mit geborgtem Seil), Tomi (neutral, aber mit Wettbuch) und Trixie (mit Einmachglas) ziehen mit Rowan bei Tag zu Umbra House. Ed findet die mit Gartendraht …
+- Tag 16–18 14:30 · `umb_ed_two` (main/skippable, 10 Zeilen) — Ed (mit geborgtem Seil), Tomi (neutral, aber mit Wettbuch) und Trixie (mit Einmachglas) ziehen mit Rowan bei Tag zu Umbra House. Ed findet die mit Gartendraht …
 - Tag 28–120 13:00 · `q_ed_hunt` (side/skippable, 79 Zeilen) — Rowan holt Hinweise bei denen, von denen Ed die Kreuze hat (Hob, Tomi, Mr. Grieve), sagt Ed den Ort an und trifft ihn dort an einem Nachmittag. Mit Seil und Se…
 - Tag 28–75 14:00 · `q_ed_start` (side/skippable, 17 Zeilen) — Am Nachmittag sitzt Ed in der Driftwood Cove auf einem Treibholzstamm und klettert auf nichts: Er hat die Karte von der Wand über seiner Koje genommen und scha…
 - Tag 31–140 13:00 · `q_ed_edge` (side/skippable, 38 Zeilen) — Hinter dem Schild DANGER · UNFENCED CLIFF EDGE sitzt ein alter Eisenring im Fels, darunter spaltet sich die Klippe zu einem Kamin bis zum Sims der Möwen. Ed ma…
@@ -164,7 +164,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - `ed_habit` [habit] asking, with real hope, whether something is dangerous — **sicher**: `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !(met_ed)]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed › Option „"I can see it. Would you mind coming back over the …]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Join the crowd at th…]; Freetime ed [wenn nicht !!s.flags[k]]
 - `ed_x_ahead_of_viktor` [relation] Viktor told him to stop following him, so now Ed goes ahead of him; Viktor has started carrying a second water bottle. — *möglich*: Freetime ed [wenn nicht !!s.flags[k] › Option „"Does Viktor mind you following him?"“]; Freetime viktor [wenn nicht !!s.flags[k] › Option „"Ed says you're best friends now."“]
-- `ed_x_anime` [hobby] He loves any anime with a map, a cliff and a gunslinger, and thinks Vash the Stampede is a role model. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"] === i › wenn nicht …]
+- `ed_x_anime` [hobby] He loves any anime with a map, a cliff and a gunslinger, and thinks Vash the Stampede is a role model. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"] === i › wenn nicht …]; Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn !!s.flags[k] › wenn nicht !!s.va…]
 - `ed_x_bandaged` [body] He came aboard with a fresh bandage on his left hand, from a gull at the harbor ('I started it'). — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „Ask about the bandage on his left hand.“ › wenn !chat_ed_x]
 - `ed_x_blowhole_expedition` [plan] His Expedition Number One goes to the blowhole past the tide pools on the second Wednesday at three, at low water, with Viktor, Tomi and Trixie. — *möglich*: `ed_exped1` (Tag 10, „Eds erste Blowhole-Expedition“) [wenn nicht V(s, "ed_exp1_whoom") === s.day]; `ed_exped1` (Tag 10, „Eds erste Blowhole-Expedition“) [wenn V(s, "ed_exp1_whoom") === s.day]; Freetime ed [wenn nicht !!s.flags[k] › wenn !f(s)]; Freetime ed [wenn nicht !!s.flags[k] › wenn s.day > 10 || (s.day === 10 && s.minutes >= 1005…]; Freetime tomi [wenn nicht !!s.flags[k] › wenn nicht f.every(g => g(s)) › wenn !f(s)]; +1
 - `ed_x_bucked_off` [history] He has been bucked off four horses, a bull, a barn roof and a goat, but never by Pickles, his own horse. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [Option „"Lazy V Ranch. What's it like up there?"“ › wenn !chat_ed_1]
@@ -181,7 +181,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `ed_x_loses_jacket` [habit] He lost his jacket twice before the ferry had even left the harbor. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed]
 - `ed_x_lucky_card` [history] He kept a folded Smug Coin card in his hat band as a lucky charm from the day he left home. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [über ferry_ed › wenn met_ed › Option „"Sure, let's play. On a bench, with both …]
 - `ed_x_map_colours` [hobby] On his hand-drawn island map red marks a fence, blue a place he has been, and purple a place he was told not to go, and went; one red mark on the ridge still has no blue. — *möglich*: `lunch_5_tables` (Tag 5, „Die Mittagstische am Freitag“) [Option „Ask Ed about the map.“]
-- `ed_x_never_away` [history] Before the island he had never spent a night out of earshot of a cow. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht isle_ed_done]
+- `ed_x_never_away` [history] Before the ferry he had never spent a night out of earshot of a cow. — *möglich*: `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht isle_ed_done]
 - `ed_x_q_brother` [family] He has an older brother called Cody, who 'would have gone down' the chimney at the Gull Stacks on the first day. — *möglich*: `q_ed_hunt` (Tag 28–120, „The Last Red Cross II – Drei Fragezeichen“) [wenn nicht COUNT3(s) < 3]
 - `ed_x_q_cody` [history, tief] His older brother Cody went first at everything and never got hurt, until a bull fell on him at a county fair. Cody was nineteen; Ed was thirteen and holding his jacket. — *möglich*: `q_ed_edge` (Tag 31–140, „The Last Red Cross III – Der Kamin“) [wenn nicht !!(s.flags || {})[k]]
 - `ed_x_q_four_crosses` [plan] Four crosses on his map had no tick: three places he had only heard of (a bell under the sea, something still warm, an organ), and one at the Gull Stacks he would not talk about. — *möglich*: `q_ed_start` (Tag 28–75, „The Last Red Cross I – Vier Kreuze“)
@@ -375,7 +375,7 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
 - Haltung bex→ed +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 - Haltung bex→ed +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 - Haltung bex→ed +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
-- Haltung bex→ed +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→ed +1 (Caught one of her references) — Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn !!s.flags[k]…]
 - Haltung bex→ed +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 
 ### Flags rund um Ed Venture (gesetzt → gelesen)
@@ -419,6 +419,7 @@ He rooms with Viktor Hale, who is the real thing, and trails him into the jungle
 - `umb_ed_two_no` ← `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) → Logik in 93-talk-g2.js
 - `umb_ed_two_q` ← `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) → nirgends gelesen
 - `umb_ed_two_yes` ← `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) → Logik in 58-arc1-inside.js
+- `umb_fence_cut_ed` ← `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“) → `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“)
 - `umb_viktor_asked_ed` ← `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“) → `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“)
 - `wager_isle_ed_won` ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) → nirgends gelesen
 

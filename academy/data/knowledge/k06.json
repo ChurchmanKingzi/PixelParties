@@ -4144,18 +4144,6 @@
    "note": "geschätzt"
   },
   {
-   "key": "trixie_2",
-   "scene": "chat_row_b2",
-   "file": "37-bridge.js",
-   "day": 1,
-   "from": "10:40",
-   "to": "22:00",
-   "how": "told",
-   "learner": "rowan",
-   "cond": "Frage nach Bienen zu Hause",
-   "note": "geschätzt"
-  },
-  {
    "key": "rowan_x_wildcard",
    "scene": "isle_rana",
    "file": "37-bridge.js",

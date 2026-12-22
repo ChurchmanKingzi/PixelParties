@@ -32,7 +32,7 @@ Kurz, handfest, jede Szene ein Bild; Teobalts Spuren überall (Zettel, Linien, F
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (16, zusammen ~835 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (16, zusammen ~839 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_teobalt_j_d1_boiler` — 71-q-teobalt.js:614 · ~40 Wörter
 - `q_teobalt_j_d1_chairs` — 71-q-teobalt.js:623 · ~24 Wörter
 - `q_teobalt_j_d1_crates` — 71-q-teobalt.js:630 · ~70 Wörter
@@ -41,7 +41,7 @@ Kurz, handfest, jede Szene ein Bild; Teobalts Spuren überall (Zettel, Linien, F
 - `q_teobalt_j_d2_boiler` — 71-q-teobalt.js:662 · ~51 Wörter
 - `q_teobalt_j_d2_bread` — 71-q-teobalt.js:677 · ~32 Wörter
 - `q_teobalt_j_d2_ladder` — 71-q-teobalt.js:685 · ~84 Wörter
-- `q_teobalt_j_d2_clock` — 71-q-teobalt.js:696 · ~56 Wörter
+- `q_teobalt_j_d2_clock` — 71-q-teobalt.js:696 · ~60 Wörter
 - `q_teobalt_j_d2_laundry` — 71-q-teobalt.js:704 · ~44 Wörter
 - `q_teobalt_j_p_bed` — 71-q-teobalt.js:711 · ~31 Wörter
 - `q_teobalt_j_d3_boiler` — 71-q-teobalt.js:718 · ~19 Wörter

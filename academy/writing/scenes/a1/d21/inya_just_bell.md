@@ -33,7 +33,7 @@ Ruhig, trocken, warm; Inya sachlich, ein kleiner Witz zum Schluss (Rana glaubt, 
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~570 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `inya_just_bell` — 55j-cup-week.js:607 · ~570 Wörter
+- `inya_just_bell` — 55j-cup-week.js:609 · ~570 Wörter
 
 **Auslöser:**
 - Ereignis `inya_just_bell` → `inya_just_bell` 19:45–21:45

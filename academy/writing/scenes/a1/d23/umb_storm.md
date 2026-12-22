@@ -39,7 +39,7 @@ Gemeinschaftliches Chaos voller Wärme, dann ein stilles Kammerspiel zwischen Zw
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1002 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_storm` — 58-arc1-inside.js:870 · ~1002 Wörter
+- `umb_storm` — 58-arc1-inside.js:872 · ~1002 Wörter
 
 **Auslöser:**
 - Ereignis `umb_storm` → `umb_storm`, Tag 23 18:45–21:00

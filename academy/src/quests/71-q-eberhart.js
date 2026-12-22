@@ -415,7 +415,7 @@ scene("q_eberhart_m2", {
     ...RESTED,
     N("Ten minutes' shuffling, watched. Today he corrects you only once, by touching the back of his own wrist."),
     { time: 10 },
-    EB("\"Yesterday, standing. Today, finishing. The same weight on my side. You end it by your eighth turn, or it ends itself.\""),
+    EB("\"The first morning, standing. Today, finishing. The same weight on my side. You end it by your eighth turn, or it ends itself.\""),
     EB("\"Under weight most people hurry. Hurrying is only falling forwards.\""),
     { choice: [
       OPT("Look at the clock over the door, then back at the mat.", [N("Ten past five. Eight turns isn't much. He sees you count, and says nothing, which from him is encouragement.")]),

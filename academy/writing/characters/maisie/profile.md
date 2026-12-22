@@ -131,7 +131,7 @@ Maisie ist neunzehn, Table Tech auf dem Auxiliary-Track und die Tochter von Dere
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
 - `maisie_habit` [habit] asking 'hold that a sec' and handing over whatever she is carrying — *möglich*: `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) [wenn nicht met_maisie]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [über tod_turn › Option „Toward Maisie.“ › wenn !tod_asked_maisie && !tod_dared_…]; `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) [wenn nicht !!s.flags[P + "_done"] › wenn nicht s.minutes > 780]; Freetime maisie [wenn !s.flags["met_" + id]]; Freetime maisie [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn nicht !!s.fl…]
-- `maisie_x_anime` [hobby] She watches any anime where somebody builds something out of scrap, and shouts at the engineering. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"] === i › wenn nicht …]
+- `maisie_x_anime` [hobby] She watches any anime where somebody builds something out of scrap, and shouts at the engineering. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"] === i › wenn nicht …]; Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn !!s.flags[k] › wenn nicht !!s.va…]
 - `maisie_x_asks_first` [habit] She tries not to mend other people's things unasked, ever since next door's doorbell came back playing three tunes. — *möglich*: `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) [über ferry_maisie › wenn nicht met_maisie › wenn !(chat_maisie_ferry_1 && chat_…]
 - `maisie_x_auntie_brenda` [family] She once set fire to her Auntie Brenda's caravan awning, and names her prototypes after her. — *möglich*: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Maisie.“ › wenn !tod_asked_maisie && !tod_dared_maisie › wenn ni…]
 - `maisie_x_clubs` [hobby] She joined the AV crew and theater lights, and fixed The Top Deck's projector at the Club Fair for a crew badge. — *möglich*: Freetime maisie [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn nicht !!s.fl…]
@@ -377,8 +377,8 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - Haltung bex→maisie +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 - Haltung bex→maisie +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 - Haltung bex→maisie +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
-- Haltung bex→maisie +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
-- Haltung bex→maisie +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→maisie +1 (Caught one of her references) — Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn !!s.flags[k]…]
+- Haltung bex→maisie +1 (Caught one of her references) — Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn !!s.flags[k]…]
 - Haltung bex→maisie +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 - Haltung bex→maisie +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 

@@ -60,10 +60,10 @@ scene("date_inya", {
   steps: [
     { flag: "date_inya_met" },
     { show: "inya" },
-    { text: "Inya finds you the moment the morning is your own. She has a notebook open in one hand and a pencil behind her ear, and she does not say hello." },
+    { text: "Inya finds you the moment the afternoon is your own. She has a notebook open in one hand and a pencil behind her ear, and she does not say hello." },
     { say: "inya", text: "\"Free time started four minutes ago. You've wasted four minutes. I've made a list.\"" },
     { say: "inya", text: "\"Everything on this island you can do on a Friday before a mixer, ranked. We're doing the top three. Then the fire. Then the plank.\"" },
-    { say: "inya", text: "\"I said Friday. Friday is all of it, not just the fire. You'd have wasted the whole day.\"" },
+    { say: "inya", text: "\"I said Friday. Friday is all of it, not just the fire. You'd have wasted the whole afternoon.\"" },
     LEARN("rowan_x_mixer_date"),
     { choice: [
       { text: "\"What's number one?\"", steps: [

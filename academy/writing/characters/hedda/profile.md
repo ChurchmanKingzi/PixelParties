@@ -264,7 +264,7 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
 - `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
 - `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
 - `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
-- `rowan_x_walked_freya` After the Bonfire Mixer he helped Hedda and Trixie get Freya home to bungalow 2, and didn't try anything. — `bf_embers` (Tag 5, „Glut“) [Option „Help Hedda and Trixie get Freya home.“ › wenn !(s.flags || {}…]
+- `rowan_x_walked_freya` After the Bonfire Mixer he helped Hedda and Trixie get Freya home to bungalow 2, and didn't try anything. — `bf_embers` (Tag 5, „Glut“) [Option „Help Hedda and Trixie get Freya home.“ › wenn f.every(g => g(…]
 - `rowan_x_ff_lectured` He lectured Freya about her drinking. — `ff_lecture` (Tag 12, „Freya eine Predigt halten“) [wenn !ff_dawn_done]
 - `rowan_x_ff_swam_out` At Freya's night swim he swam out past the rocks in the dark, and Sunny fetched him back. — `ff_swim` (Tag 12, „Nachtschwimmen im Leuchten“) [wenn nicht s.vars.ff_voice === "freya"]
 - `rowan_x_ff_door` After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her t… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
@@ -392,7 +392,7 @@ Plot: she is the island's best naturalist by accident. She counts birds. She is 
 - Haltung hedda→nathan -1 (He celebrated at full volume in a dome while others were st…) — `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_hedda_seen]
 - Haltung vicar→hedda -1 (Asked about Umbra House in front of the hall) — `or_hall` (Tag 2, „Orientation in der Monia Hall“)
 - Haltung hedda→rowan +1 (Kept Freya in water) — `bf_song` (Tag 5, „Singen am Feuer“) [Option „Sit beside Freya's log and hand her a glass of wate…]
-- Haltung hedda→rowan +1 (Helped get Freya home) — `bf_embers` (Tag 5, „Glut“) [Option „Help Hedda and Trixie get Freya home.“ › wenn !(s.f…]
+- Haltung hedda→rowan +1 (Helped get Freya home) — `bf_embers` (Tag 5, „Glut“) [Option „Help Hedda and Trixie get Freya home.“ › wenn f.eve…]
 - Haltung hedda→rowan -1 (Swam out past the rocks after drinking) — `ff_swim` (Tag 12, „Nachtschwimmen im Leuchten“) [wenn nicht s.vars.ff_voice === "freya"]
 - Haltung hedda→rowan -3 (Let Freya pull him in when she was too drunk to keep her ru…) — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take h…]
 - Haltung hedda→rafa +1 (Brought her a tray and asked what she eats first) — Freetime hedda [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id]…]

@@ -112,7 +112,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | classes | 3, 5 | `Grund` | 12 | 5 | 0 | **0** | 5 Fakten |
 | club_fair | 3–4 | `Grund` | 9 | 3 | 0 | **0** | 6 Fakten |
 | bonfire | 5–6 | `Grund` | 13 | 6 | 0 | **0** | 6 Fakten |
-| town | 6–7 | `Grund` | 16 | 8 | 0 | **0** | 8 Fakten |
+| town | 6–7 | `Grund` | 17 | 8 | 0 | **0** | 8 Fakten |
 | beach | 7 | `Grund` | 12 | 6 | 0 | **0** | 3 Fakten |
 | week2 | ab 8 | `Grund` | 15 | 8 | 0 | **0** | 8 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | **fehlt** | | | | | |
@@ -122,7 +122,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:2262` (8 Zeilen):
+`93-talk-g3.js:2286` (8 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … Somebody told me something like weather today: … + e.when + … + e.where + … She shows you. It is mostly a color.
 - [immer] victoria … boutique … victoria … \"Victoria's in the boutique on Main Street until five, looking at ribbons. She'll know which one by four. She always knows wh…

@@ -30,8 +30,8 @@ Leise, gemütlich, ein Abklingen des Tages; Nathan trägt, Baylee ist Geräusch.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1214 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bedtime` — 45b-bedtime.js:105 · ~1214 Wörter
+**Code-Szenen** (1, zusammen ~1242 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `bedtime` — 45b-bedtime.js:106 · ~1242 Wörter
 
 **Auslöser:**
 - aufgerufen von `sleep` in `sleep` (täglich, „Schlafen und Aufwachen“)
@@ -75,7 +75,7 @@ Leise, gemütlich, ein Abklingen des Tages; Nathan trägt, Baylee ist Geräusch.
 - +bt_n_best — wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) === k…
 - +bt_n_mom — wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) === k › wenn nicht TOPIC(s) === k…
 
-**Figuren (Anzahl Redezeilen):** nathan (34), baylee (1)
+**Figuren (Anzahl Redezeilen):** nathan (35), baylee (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `bt_n_porch` → Logik in 45b-bedtime.js

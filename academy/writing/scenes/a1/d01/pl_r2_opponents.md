@@ -31,12 +31,12 @@ Wärmer und persönlicher als Pause 1; Ranas Verletzlichkeit steht im Zentrum.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (29, zusammen ~3208 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (29, zusammen ~3287 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `pl2_rox` — 47-placement-afternoon.js:595 · ~105 Wörter
 - `pl2_rana` — 47-placement-afternoon.js:1437 · ~313 Wörter
 - `pl2_inya` — 47-placement-afternoon.js:1490 · ~60 Wörter
-- `pl2_nathan` — 47-placement-afternoon.js:1513 · ~244 Wörter
-- `pl2_baylee` — 47-placement-afternoon.js:1552 · ~125 Wörter
+- `pl2_nathan` — 47-placement-afternoon.js:1513 · ~256 Wörter
+- `pl2_baylee` — 47-placement-afternoon.js:1552 · ~130 Wörter
 - `pl2_tomi` — 47-placement-afternoon.js:1575 · ~143 Wörter
 - `pl2_livvie` — 47-placement-afternoon.js:1609 · ~124 Wörter
 - `pl2_hedda` — 47-placement-afternoon.js:1634 · ~121 Wörter
@@ -54,10 +54,10 @@ Wärmer und persönlicher als Pause 1; Ranas Verletzlichkeit steht im Zentrum.
 - `pl2_magnus` — 47-placement-afternoon.js · ~26 Wörter
 - `pl2_ashton` — 47-placement-afternoon.js · ~33 Wörter
 - `pl2_jessica` — 47-placement-afternoon.js · ~114 Wörter
-- `pl2_fiona` — 47-placement-afternoon.js · ~98 Wörter
-- `pl2_freya` — 47-placement-afternoon.js · ~60 Wörter
-- `pl2_tobias` — 47-placement-afternoon.js · ~50 Wörter
-- `pl2_noor` — 47-placement-afternoon.js · ~64 Wörter
+- `pl2_fiona` — 47-placement-afternoon.js · ~116 Wörter
+- `pl2_freya` — 47-placement-afternoon.js · ~83 Wörter
+- `pl2_tobias` — 47-placement-afternoon.js · ~58 Wörter
+- `pl2_noor` — 47-placement-afternoon.js · ~77 Wörter
 - `pl2_anni` — 47-placement-afternoon.js · ~61 Wörter
 - `pl2_pippa` — 47-placement-afternoon.js:1841 · ~429 Wörter
 - `pl2_freddie` — 47-placement-afternoon.js:1899 · ~221 Wörter

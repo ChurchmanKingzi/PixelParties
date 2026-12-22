@@ -3,7 +3,7 @@
 // Je eine einmalige Szene sd_<figur>_3_fh für nathan, trixie, tomi, pippa, jessica, gideon, anni, noor, cas. Jede Szene: eine Erzählzeile, eine Themenwahl
 // (Truth or Dare heute Abend / der erste Unterricht / der Mixer am Freitag bzw. die Rallye-Rolle), danach ein kurzer Abschluss.
 // Gelesen wird nur, was Rowan bis zum Frühstück von Tag 3 sicher weiß (46e-breakfast.js bf_3, 50-orientation.js: Stundenplan „first bell at twenty to nine“, Ashdowns „Two pencils“,
-// Delgados Praktikum): Fionas schwarz geränderte Karten kennt jeder vom Frühstückstisch; wer im Kreis ist (tod_night: Pippa, Jessica), hat seine Karte, die anderen
+// Delgados Praktikum): Fionas schwarz geränderte Karten kennt jeder vom Frühstückstisch; wer im Kreis ist (tod_night: Pippa, Jessica), hat seine Karte eben erst, nach dem Frühstück, von Hand bekommen, die anderen
 // zählen, lästern oder sind erleichtert. Ob Rowans Einladung schon da ist, ist offen: die Szenen sagen nur „black envelopes“. Nichts vom Abend selbst.
 // Der erste Unterricht (umb_rollcall, 56-arc1-closed.js) wird nur erwartet, nie vorweggenommen: kein Wort über den Aufruf, Heftführung oder Ashdowns Register außer „Namen werden aufgerufen“.
 // Abgestimmt untereinander: Tomi verkauft heute Bleistifte (Nathan hat vier, drei davon von ihm: „bulk price, which is the price“); Trixie hat den Gangplatz erbeten und bringt den Käfer
@@ -98,7 +98,7 @@ SD.scene("pippa", 3, "fh", [
   { choice: [
     { text: "\"Did you get a black envelope?\"", steps: [
       ME("\"Did you get a black envelope?\""),
-      T("pippa", "\"It was on my door at the Rare Hall before I was up. Wax and everything, and my name in that long slope.\" She winds the film on a little further than she has to. \"'Candor required.' I read it four times. I'm good at watching. I'm not sure I'm any good at being the one who's watched.\""),
+      T("pippa", "\"She brought it to the Rare Hall gate just now, by hand. Wax and everything, and my name in that long slope.\" She winds the film on a little further than she has to. \"'Candor required.' I read it four times. I'm good at watching. I'm not sure I'm any good at being the one who's watched.\""),
       T("pippa", "\"Does one bring a camera? It doesn't say don't.\" The grin arrives a little late. \"It's a practical question. The light by a fire is very kind to people. It has nothing to do with being brave.\""),
     ] },
     { text: "\"Ready for the first lesson?\"", steps: [
@@ -123,7 +123,7 @@ SD.scene("jessica", 3, "fh", [
   { choice: [
     { text: "\"Did a black envelope find you?\"", steps: [
       ME("\"Did a black envelope find you?\""),
-      T("jessica", "\"By hand, at the Tower door, before breakfast.\" Composure, perfectly applied. \"'Candor required. Refusals honored.' Miss Blackwood has written the only two sentences in the island's correspondence that I wholly approve of. I intend to make use of the second.\""),
+      T("jessica", "\"By hand, at the Tower door, not half an hour ago.\" Composure, perfectly applied. \"Black wax, a black border, and paper one could be buried in. Miss Blackwood keeps the only stationery on this island that I wholly approve of. I have accepted. I was rather looking forward to declining.\""),
       T("jessica", "\"It is a rare skill, Mr. Vance, to decline with good grace. Almost nobody practices it. I have practiced since I was six.\""),
     ] },
     { text: "\"What do you expect from Lore and History?\"", steps: [
@@ -159,7 +159,7 @@ SD.scene("gideon", 3, "fh", [
     ] },
     { text: "\"What about Friday's mixer?\"", steps: [
       ME("\"What about Friday's mixer?\""),
-      T("gideon", "\"A fire on a beach, with music, and nobody in charge of it.\" Distaste, perfectly mannered. \"An unstructured room is a room in which everyone is on trial. I shall attend. I shall stand where the light fails, and be extremely civil.\""),
+      T("gideon", "\"A fire on a beach, with music, and nobody in charge of it.\" Distaste, perfectly mannered. \"An unstructured room is a room in which everyone is on trial. If I attend, it will be where the light fails, and I shall be extremely civil.\""),
       T("gideon", "\"It is the correct place from which to observe. You are welcome to join me, Mr. Vance, provided you are not enjoying yourself too visibly.\""),
     ] }
   ] },

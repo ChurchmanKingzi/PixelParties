@@ -126,7 +126,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | day2 | 2 | `Grund` `card_shop` `main_gate` `student_lounge` `rare_lobby` | 45 | 18 | 0 | **0** | 6 Fakten |
 | classes | 3, 5 | `Grund` | 13 | 5 | 0 | **0** | 5 Fakten |
 | club_fair | 3–4 | `Grund` | 15 | 7 | 0 | **0** | 7 Fakten |
-| bonfire | 5–6 | `Grund` | 11 | 2 | 0 | **0** | 6 Fakten |
+| bonfire | 5–6 | `Grund` | 12 | 2 | 0 | **0** | 6 Fakten |
 | town | 6–7 | `Grund` | 11 | 3 | 1 | **0** | 7 Fakten |
 | beach | 7 | `Grund` | 11 | 4 | 0 | **0** | 8 Fakten |
 | week2 | ab 8 | `Grund` | 17 | 10 | 0 | **0** | 9 Fakten |
@@ -137,7 +137,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:1096` (8 Zeilen):
+`93-talk-g3.js:1111` (8 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … An observation: … + e.when + … + e.where +
 - [immer] \"Teobalt is in the library until eleven. Third table from the window. He says it gets the light at a quarter past nine. I checked. He's right, which I find ve…

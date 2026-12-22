@@ -124,7 +124,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | day2 | 2 | `Grund` `boathouse` `lighthouse` `rare_lobby` | 38 | 13 | 0 | **0** | 6 Fakten |
 | classes | 3, 5 | `Grund` | 11 | 3 | 0 | **0** | 5 Fakten |
 | club_fair | 3–4 | `Grund` | 11 | 4 | 0 | **0** | 7 Fakten |
-| bonfire | 5–6 | `Grund` | 13 | 6 | 0 | **0** | 7 Fakten |
+| bonfire | 5–6 | `Grund` | 14 | 7 | 0 | **0** | 7 Fakten |
 | town | 6–7 | `Grund` | 13 | 5 | 0 | **0** | 5 Fakten |
 | beach | 7 | `Grund` | 9 | 3 | 0 | **0** | 5 Fakten |
 | week2 | ab 8 | `Grund` | 17 | 8 | 0 | **0** | 6 Fakten |
@@ -135,7 +135,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:1387` (8 Zeilen):
+`93-talk-g3.js:1404` (8 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … Coming up, folks: … + e.when + … + e.where +
 - [immer] \"Rafa's down in Mama's kitchen till six. If you walk past, he'll feed you. That's not a warning. It's a forecast.\"

@@ -148,7 +148,7 @@ scene("q_ed_start", {
   steps: [
     QUEST.begin(ID), QUEST.stage(ID, 1), SET("q_ed_d0", (s) => s.day),
     { show: "ed" },
-    N("Ed is sitting on a bleached driftwood trunk at the top of the beach with a sheet of paper spread across his knees. There is curled tape at its corners. It is the map from over his bunk."),
+    N("Ed is sitting on a bleached driftwood trunk at the top of the beach with a sheet of paper spread across his knees. There is curled tape at its corners. It is the big map from over his bunk, the one that's all crosses."),
     N("He isn't climbing anything. He isn't even looking at the headland. He is looking at the map, the way other people look at a hand of cards."),
     ED(`"Rowan! C'mere. Sit. You have to see this, it's the most important piece of paper on the island."`),
     N("Red crosses on everything marked DANGER, and a tick beside nearly every one: the rope bridge, the lava tubes, the cliff path, a dozen places you've never been. Four crosses have no tick."),

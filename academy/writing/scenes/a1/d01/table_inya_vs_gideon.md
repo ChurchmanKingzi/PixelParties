@@ -21,7 +21,7 @@ Inya hat sich ihren Platz verdient (durch einen Sieg über Rowan oder durch sein
 - Inya quadriert ihr Deck zweimal, „as if she had learned that from watching him“.
 - Rowans Wahl vorher: Gideons Spielweise verraten (nur mit `saw_counter` oder wenn er es ihr schon gesagt hat: „He never attacks first … Make him come to you.“; Inya erfährt Gideons Stil, `inya_has_tip`, Inya +3), zu Geduld raten (`told_inya_patience`, +1) oder Glück wünschen („I don't need luck. …Thanks.“, +1).
 - Der Ausgang hängt allein an `inya_has_tip`:
-  - Mit Tipp (`ferry_inya_won`, Inya +5): Inya baut eine Wand aus Hasen und greift nicht an, bis Gideon in Zug neun ungeduldig zuerst angreift; ihr Konter mit Bunny Bombs lässt die Lichter flackern. Gideon: „…How interesting.“ und sieht dabei Rowan an – er vermutet, dass Rowan ihr den Tipp gab. Inya: „Rude. Accurate.“ / „Four cases, Pryce.“ Gideon zieht ohne Aufhebens die Jacke aus und sucht sein Gepäck; er muss Inyas Gepäck tragen. Gideon hält Inya seither für jemanden, der ihn am eigenen Tisch ausgewartet hat (+1). Nathan: „THE LITTLE ONE!“
+  - Mit Tipp (`ferry_inya_won`, Inya +5): Inya baut eine Wand aus Hasen und greift nicht an, bis Gideon in Zug neun ungeduldig zuerst angreift; ihr Konter mit Bunny Bombs lässt die Lichter flackern. Gideon: „…How interesting.“ und sieht dabei Rowan an – er vermutet, dass Rowan ihr den Tipp gab. Inya: „Rude. Accurate.“ / „One bag, Pryce.“ Gideon zieht ohne Aufhebens die Jacke aus und fragt sie höflich, welche ihre ist; er muss Inyas eine Tasche tragen. Gideon hält Inya seither für jemanden, der ihn am eigenen Tisch ausgewartet hat (+1). Nathan: „THE LITTLE ONE!“
   - Ohne Tipp (`ferry_inya_lost`): Inya greift in Zug eins an, Gideons Konter in Zug drei und fünf; Rowan lernt Gideons Stil durch Zusehen. „Four cases. The Spectral Tower. Do try to keep up.“ Inya weint nicht, verlässt wortlos den Salon Richtung Vorderdeck; sie muss Gideons vier Koffer tragen und grollt ihm (−1). Hat Rowan zuvor gegen sie verloren, denkt er, dass sie sich den Platz fair verdient und vor allen verloren hat.
 - Zeugen: Rowan, Gideon, Inya, Tomi, Anni, Magnus, Junho, Eloise, Noor, Livvie (bei Sieg auch Nathan). `table_resolved` → `table_payout`; ~25 Minuten.
 - `told_inya_patience` ändert den Spielausgang nicht (wird erst in `ferry_docks` gelesen).
@@ -36,8 +36,8 @@ Rowan als Zuschauer mit Herzklopfen; langsame, zählende Prosa (Zug drei, vier, 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~419 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `table_inya_vs_gideon` — 33-lounge-a.js:2072 · ~419 Wörter
+**Code-Szenen** (1, zusammen ~422 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `table_inya_vs_gideon` — 33-lounge-a.js:2075 · ~422 Wörter
 
 **Auslöser:**
 - aufgerufen von `table_vouch` in `table_vouch` (Tag 1, „Rowan bürgt für Inya“)
@@ -74,7 +74,7 @@ Rowan als Zuschauer mit Herzklopfen; langsame, zählende Prosa (Zug drei, vier, 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `inya_has_tip` → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
 - `told_inya_patience` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
-- `ferry_inya_won` → `table_payout` (Tag 1, „Tomi zahlt die Wetten aus“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), +4
+- `ferry_inya_won` → `table_payout` (Tag 1, „Tomi zahlt die Wetten aus“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), +5
 - `ferry_inya_lost` → `table_payout` (Tag 1, „Tomi zahlt die Wetten aus“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `table_default` (Tag 1, „Gideon schließt den Tisch“), +3
 - `table_resolved` → `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“), `table_vouch` (Tag 1, „Rowan bürgt für Inya“), `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“), `bridge_overlook` (Tag 1, „Von der Brückennock über das Schiff“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), +11
 <!-- GEN:END -->

@@ -106,7 +106,7 @@ scene("ferry_abel", {
     { choice: [
       { text: "\"Trunks without their owners?\"", steps: [
         { say: "rowan", text: "\"Trunks without their owners?\"" },
-        { say: "abel", text: "\"Some go home early. It's October finds them out, mostly. They cross on a Tuesday with one small bag, and the trunk follows on the Friday, and I carry it down the plank myself. It's the least.\"" },
+        { say: "abel", text: "\"Some go home early. It's October finds them out, mostly. They cross on a Wednesday with one small bag, and the trunk follows on the Saturday, and I carry it down the plank myself. It's the least.\"" },
         LEARN("abel_6"),
         { say: "abel", text: "\"You'll not be one. I can generally tell.\"" },
         { say: "rowan", text: "\"How?\"" },
@@ -293,7 +293,7 @@ scene("ferry_abel", {
           ] },
           { text: "\"Thirty-eight people you've never met. Why take it so personally?\"", steps: [
             { say: "rowan", text: "\"Thirty-eight people you've never met. Why take it so personally?\"" },
-            { say: "abel", text: "\"Because for four hours you're mine, lad.\"" },
+            { say: "abel", text: "\"Because for one night you're mine, lad.\"" },
             { say: "abel", text: "\"After the gangway you belong to the Academy, and heaven help the pair of you. But between the harbor wall and that pier there is nobody to count you but me. So I count.\"" },
             LEARN("abel_want"),
             { text: "It is the only thing he has said all morning that did not end in a laugh." },
@@ -2208,8 +2208,8 @@ scene("chat_row_b2", {
             { say: "trixie", text: "\"My dad does! Edge of the moor! Forty hives on a hillside, and a bee hotel under the eaves, which is for the ones with no home.\" She rattles it off without drawing breath." },
             LEARN("trixie_5"),
             { say: "trixie", text: "\"I say good morning to the bees and they say it back. Mostly. In their own way.\"" },
-            { say: "trixie", text: "\"It's too quiet here without a hive. I'm going to put a hotel under the bungalow roof. If you've got a spare plank, I'll love you forever.\"" },
-            LEARN("trixie_x_needs_hive", "trixie_2"),
+            { say: "trixie", text: "\"It's too quiet here without a hive. I'm putting a hotel up under the bungalow roof, and I've only got the one plank. If you've got a spare, I'll love you forever.\"" },
+            LEARN("trixie_x_needs_hive"),
             { choice: [
               { text: "\"I'll keep an eye out for a plank.\"", steps: [
                 { say: "rowan", text: "\"I'll keep an eye out for a plank.\"" },

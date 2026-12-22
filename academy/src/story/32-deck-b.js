@@ -77,7 +77,7 @@ scene("ferry_mikoto", {
       ] },
       { text: "\"I'm Rowan. What was in it?\"", steps: [
         { say: "rowan", text: "\"I'm Rowan. What was in it?\"" },
-        { say: "mikoto", alias: "Apologetic boy", text: "\"Egg. Egg and a bit of cress. I made it at four this morning, in case the boat had nothing.\"" },
+        { say: "mikoto", alias: "Apologetic boy", text: "\"Egg. Egg and a bit of cress. I made it before we left, in case the boat had nothing.\"" },
         { text: "The gull lifts the top slice, considers, and eats the cress as well." },
         { say: "mikoto", alias: "Apologetic boy", text: "\"I didn't think they ate cress.\"" },
         { say: "rowan", text: "\"This one does.\"" }
@@ -1193,7 +1193,7 @@ scene("chat_eberhart", {
         { say: "eberhart", text: "\"Show me. Shuffle.\"" },
         { choice: [
           { text: "Take out your deck and shuffle.", steps: [
-            { text: "You take the deck out. You have done this ten thousand times, at a desk, at three in the morning. Here, with somebody watching, your fingers go stupid on the second riffle and a card turns its face up to the sky." },
+            { text: "You take the deck out. You have done this every night for two weeks, at a folding table, for an audience of dryers. Here, with somebody watching, your fingers go stupid on the second riffle and a card turns its face up to the sky." },
             TELL("eberhart", "rowan_x_hands_shake"),
             { say: "eberhart", text: "\"Stop.\"" },
             { text: "He says it quietly. He picks the card up, squares it into your deck and hands the deck back." },
@@ -1393,7 +1393,7 @@ scene("isle_mikoto", {
       ] },
       { text: "\"He carried your trunk before you could ask. I'd say the room's going to be all right.\"", steps: [
         { say: "rowan", text: "\"He carried your trunk before you could ask. I'd say the room's going to be all right.\"" },
-        { say: "mikoto", text: "\"He did, didn't he? And up the gangway this morning as well. That's twice. Once could have been a mistake.\"" },
+        { say: "mikoto", text: "\"He did, didn't he? And up the gangway last night as well. That's twice. Once could have been a mistake.\"" },
         FEEL("mikoto", "eberhart", 1, "Eberhart carried his trunk a second time"),
         LEARN("mikoto_x_nice_list"),
         { say: "mikoto", text: "\"I'm putting it on the other list.\" He turns the notebook over and opens it from the back. \"That's the nice one. It's short. It's getting longer.\"" },

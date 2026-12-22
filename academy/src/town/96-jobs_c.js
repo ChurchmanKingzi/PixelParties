@@ -418,21 +418,21 @@ scene("c_rules_dispute", { steps: [
 
 // ═══════════════ Woche 6 ═══════════════
 // Dorrit: Decklisten der Kinder korrigieren
-J.add({ id: "c_deck_homework", color: "green", title: "MARKING · DECK LISTS FROM THE TOP CLASS", by: "dorrit", pay: 12, from: 36,
+J.add({ id: "c_deck_homework", color: "green", title: "MARKING · DECK LISTS FROM THE SCHOOL", by: "dorrit", pay: 12, from: 36,
   place: "The schoolhouse, Church Hill", hours: "Mon–Fri, 3–6 PM",
-  slip: "MARKING HELP WANTED · 24 DECK LISTS (HOMEWORK) FROM THE TOP CLASS · RED PENCIL PROVIDED · OPINIONS ABOUT CHILDREN'S DECKS MUST BE KIND AND CORRECT, IN THAT ORDER · 12 SC · D. AMES. The handwriting is the kind that marks other handwriting.",
+  slip: "MARKING HELP WANTED · 11 DECK LISTS (HOMEWORK) FROM THE WHOLE SCHOOL · RED PENCIL PROVIDED · OPINIONS ABOUT CHILDREN'S DECKS MUST BE KIND AND CORRECT, IN THAT ORDER · 12 SC · D. AMES. The handwriting is the kind that marks other handwriting.",
   need: F("met_dorrit"), needText: "D. AMES, the schoolhouse. I haven't met the teacher yet.",
   cards: ["Lesson in the Arts", "Learning", "Tobi, the Average Student", "Crum, the Class Pet", "Jenny, the Class Fairy"],
   give: [{ item: "Box of Red Pens" }, { item: "Gold Star Stickers" }],
   site: [{ map: "church_hill", tx: 52, ty: 42, lid: "w_church", label: "The schoolhouse: mark the deck lists", when: AND(MOFR, IN("15:00", "18:00")) }],
   scene: "c_deck_homework", status: () => "The schoolhouse on Church Hill, weekdays after school." });
 scene("c_deck_homework", { steps: [
-  N("Ms. Ames hands you a red pencil the way other people hand you a sword. Twenty-four deck lists are stacked on the desk, written in pencil, crayon and, in one case, felt tip on a paper napkin."),
-  Q("dorrit", "Homework: build a deck of forty and write one sentence about why. Mark the why. Anybody can copy a deck. And why?"),
+  N("Ms. Ames hands you a red pencil the way other people hand you a sword. Eleven deck lists are stacked on the desk, written in pencil, crayon and, in one case, felt tip on a paper napkin."),
+  Q("dorrit", "Homework: build a deck of sixty and write one sentence about why. Mark the why. Anybody can copy a deck. And why?"),
   N("Most of them are lovely and terrible. One is twelve copies of the same cute Creature and the sentence \"because I love him.\" One is a perfect list copied from a tournament program, every card a Rare, and the sentence \"my brother says.\""),
   { prompt: "The perfect list and the twelve copies. How do you mark them?", choice: [
     O("Higher mark for the twelve copies. That one's their own.", [N("You give the twelve copies a star and write: \"Now find him some friends.\" You give the perfect list a question: \"Which one would YOU take out?\""),
-      Q("dorrit", "And why?"), MEQ("Because one of them knows why they built it."), Q("dorrit", "Good. That's the whole of teaching, and I've done it for twenty-six years."), AFF2("dorrit", "marked the why, not the cards")]),
+      Q("dorrit", "And why?"), MEQ("Because one of them knows why they built it."), Q("dorrit", "Good. That's the whole of teaching, and I've done it for nine years."), AFF2("dorrit", "marked the why, not the cards")]),
     O("Higher mark for the perfect list. It would win.", [N("You give the perfect list full marks."), Q("dorrit", "And why?"), MEQ("It would win."),
       Q("dorrit", "So would his brother.") , N("She doesn't change your mark, but she adds a question underneath it in her own red pencil.")])
   ] },
@@ -688,7 +688,7 @@ J.add({ id: "c_busking", color: "green", title: "BUSKING PARTNER · YOU DEAL, I 
   site: [{ map: "market", tx: 51, ty: 38, lid: "w_market", label: "The bandstand: deal for Ola's songs", when: MARKET_DAY }],
   scene: "c_busking", status: () => "The bandstand on the Market Square, Wednesday or Saturday morning." });
 scene("c_busking", { steps: [
-  N("Ola sits on the bandstand steps with her guitar and an upturned hat. You get a stool, a deck of forty cards, and one rule: whoever drops a coin in the hat cuts the deck, and you turn the top card."),
+  N("Ola sits on the bandstand steps with her guitar and an upturned hat. You get a stool, a deck of sixty cards, and one rule: whoever drops a coin in the hat cuts the deck, and you turn the top card."),
   Q("ola", "Every card's got a song. You just have to listen hard enough... and then make it up."),
   N("A fisherman turns up a Shanty Harpyformer, and Ola does four verses about a ship that is also a choir. A small girl turns up a Cute Bunny, and Ola sings so softly the whole market leans in."),
   N("Then an old man in a tweed cap cuts the deck and you turn up Salute to the Fallen. The square goes quiet."),

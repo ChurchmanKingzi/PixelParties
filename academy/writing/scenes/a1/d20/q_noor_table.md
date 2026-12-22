@@ -33,7 +33,7 @@ Noor genau, ohne Triumph; der Satz über das Wiederverlieren am Ende.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~652 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_noor_table` — 71-q-noor.js:382 · ~652 Wörter
+- `q_noor_table` — 71-q-noor.js:386 · ~652 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

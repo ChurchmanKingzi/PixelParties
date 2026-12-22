@@ -17,7 +17,7 @@ Rowan geht den geflickten Plattenweg der Commons einmal ganz ab und liest an den
 
 ## Festgelegt
 - Aktion „Walk the boardwalk“ auf `commons_beach`, nur Tag 1 (wiederholbar; die Münzen nur einmal, `found_path_coins`, +3 Smug Coins). Setzt `walked_boardwalk`.
-- Bungalow 2: Megafon, nasse Banner „WHAT IS IN THE SAUSAGE“, Bienenhotel, leere Flaschen auf der Stufe (Hedda, Trixie, Freya).
+- Bungalow 2: Megafon, nasse Banner „WHAT IS IN THE SAUSAGE“, ein Brett mit Bohrlöchern und dem Schild „HOTEL (SOON)“ (Trixies Bienenhotel hängt erst am Abend, `talk_trixie_evening1`), leere Flaschen auf der Stufe (Hedda, Trixie, Freya).
 - Bungalow 3: Hasen-Wimpel; durchs Fliegengitter eine Tabelle im Kleiderschrank (Livvie) und ein Bett hinter einem aufgehängten Laken (Rana).
 - Bungalow 4: Werkbank mit unerlaubtem Lötkolben (Maisie), daneben kleiner schwarzer Schirm und eine nie angezündete Kerze (Fiona).
 - Bungalow 5: Schild „TRADES — ASK TOMI“ und eine Inselkarte mit rot eingekreisten verbotenen Orten (Ed).
@@ -34,8 +34,8 @@ Ruhige Beobachtung, Detail für Detail wie an einer Küste; leiser Humor in den 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~293 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `row_boardwalk` — 14-14-day1-commons.js:3 · ~293 Wörter
+**Code-Szenen** (1, zusammen ~303 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `row_boardwalk` — 14-14-day1-commons.js:3 · ~303 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` → `row_boardwalk`
@@ -47,7 +47,7 @@ Ruhige Beobachtung, Detail für Detail wie an einer Küste; leiser Humor in den 
 - keine
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Rowan erfährt hedda_1 („She carries a megaphone and uses it at breakfast.“), hedda_3 („There are protest banners drying on the porch rail of her bungalow most days.“), trixie_2 („There is a bee hotel under the eaves of her bungalow, and she says good morning to it.“), freya_2 („Her empty bottles are lined up along the bungalow step like trophies.“)
+- Rowan erfährt hedda_1 („She carries a megaphone and uses it at breakfast.“), hedda_3 („There are protest banners drying on the porch rail of her bungalow most days.“), freya_2 („Her empty bottles are lined up along the bungalow step like trophies.“)
 - Rowan erfährt livvie_x_spreadsheet („She keeps a spreadsheet, on paper, pinned inside her wardrobe.“), rana_x_sheet_wall („She has walled off her bed in Bungalow 3 with a sheet hung from the rafters.“)
 - Rowan erfährt maisie_1 („She has a workbench of projector parts on her bungalow porch, running off an extension co…“)
 - Rowan erfährt tomi_1 („He runs the unofficial Commons trade binder and knows every price on the island.“), ed_x_forbidden_map („He has taped a map of the island to the bungalow railing with every forbidden place circl…“)

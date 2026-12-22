@@ -1509,7 +1509,7 @@
    "to": "10:00",
    "how": "told",
    "learner": "rowan",
-   "cond": "day 6; option \"What was the truer thing? The one you weren't going to say.\""
+   "cond": "day 6; option \"What was the truer thing? The one you didn't say.\""
   },
   {
    "key": "junho_x_napkin_redesign",
@@ -1793,22 +1793,22 @@
    "scene": "talk_noor_bonfire",
    "file": "93-talk-g3.js",
    "day": 5,
-   "from": "19:00",
+   "from": "20:15",
    "to": "23:59",
    "how": "told",
    "learner": "rowan",
-   "cond": "when D5"
+   "cond": "day 5, once the firelight duels have been played"
   },
   {
    "key": "noor_x_declined_rulings",
    "scene": "talk_noor_bonfire",
    "file": "93-talk-g3.js",
    "day": 5,
-   "from": "19:00",
+   "from": "20:15",
    "to": "23:59",
    "how": "told",
    "learner": "rowan",
-   "cond": "day 5; option \"Why decline the two?\""
+   "cond": "day 5, once the firelight duels have been played; option \"Why decline the two?\""
   },
   {
    "key": "sunny_x_medal_table",

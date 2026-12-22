@@ -44,7 +44,7 @@ Schnell, frech, popkulturell; Bex trägt die Szene mit Schlagzeilen-Witz, hinter
 - aufgerufen von `mn_film` in `mn_film` (Tag 11, „Der Piratenfilm“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- weiß `bex_like_10` („Fate/Zero, her favorite anime of all time (she will defend Kiritsugu …“) ← Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"] === i › w…]
+- weiß `bex_like_10` („Fate/Zero, her favorite anime of all time (she will defend Kiritsugu …“) ← Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"] === i › w…]; Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn !!s.flags[k] › wenn ni…]
 
 **Entscheidungen des Spielers:**
 - `mn_p_bex` Auswahl [Option „Sit at the projector table with Bex.“ › wenn !SEAT(s)]

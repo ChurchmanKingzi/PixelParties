@@ -464,7 +464,7 @@
       px: ["................", "................", "....KKKKKKKK....", "....KFFFAFFK....", "....KFFFAFXK....", "....KFFFAFFK....", "..KKKKKKKKKKKK..", "..KffFFFAFFFBK..",
         "..KFFFFFAFFFBK..", "..KAAAAAAAAABK..", "..KFFFFFAFFFBK..", "..KFWWWFAFFFBK..", "..KFFFFFAFFFBK..", "..KBBBBBBBBBBK..", "..KKKKKKKKKKKK..", "................"] },
     blue_deck_box: { name: "Blue Deck Box", kind: 'curio', use: "A lost deck. It goes back to the Lost and Found at the Campus Store.",
-      text: "A scuffed blue deck box with a sticker star on the lid. Forty cards inside, and somebody's whole week.",
+      text: "A scuffed blue deck box with a sticker star on the lid. Sixty cards inside, and somebody's whole week.",
       px: ["................", "................", "................", ".....KKKKKK.....", "....KWWWWWWK....", "...KKKKKKKKKK...", "...KIDDDDDDUK...", "...KKKKKKKKKK...",
         "...KDVVVVVVuK...", "...KVVKKKKVuK...", "...KVVKEEKVuK...", "...KVVKKKKVuK...", "...KVVVVVVVuK...", "...KuuuuuuuuK...", "...KKKKKKKKKK...", "................"] },
   });

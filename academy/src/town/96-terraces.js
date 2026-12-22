@@ -232,12 +232,12 @@ TALK("elowen", {
       E("\"Seven till nine, for people staying. I cook it myself, with Bram's bread. Toast, eggs, tea. If you want avocado there's a café on Main Street that'll do it to you.\""),
       LEARN("elowen_4")], { when: NF("sv_bf_told") }),
     TOPIC("elowen_sea", "\"Have you always lived by the sea?\"", [
-      E("\"Twenty years a stewardess on the mainland ferries. Night crossings, mostly. Drunks, brides, and one bishop who was both.\""),
+      E("\"Ten years a stewardess on the mainland ferries. Night crossings, mostly. Drunks, brides, and one bishop who was both.\""),
       N("While she talks she takes a paper napkin from the stack and folds it, without looking, into a swan. She puts it on the desk in front of you."),
       E("\"I can still do that in a force eight. The ferry taught me two things: fold the napkins, and never ask a passenger why they're crossing.\""),
       LEARN("elowen_5"), UP("elowen", "Asked about the ferries")]),
     TOPIC("elowen_lastpage", "\"The guestbook's nearly full.\"", [
-      N("Mrs. Trask turns to the back of the guestbook. The last page is filled, every line, in eight different hands, and three of them you had breakfast with."),
+      N("Mrs. Trask turns to the back of the guestbook. The last page is filled, every line, in eight different hands, and you had breakfast with every one of them."),
       E("\"That's the last page.\" She looks at it for a long time. \"I always said, when the book was full, I'd sell up. The stairs are getting longer. The rooms aren't.\""),
       E("\"There's a man from the mainland who wants the house for holiday flats. He'd throw the book in a skip. He told me so, smiling, as if it were a kindness.\""),
       { choice: [

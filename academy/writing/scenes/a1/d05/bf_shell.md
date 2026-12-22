@@ -56,5 +56,5 @@ Andächtig-komisch: die Stille um die Muschel, Baylees Kürze gegen Nathans Endl
 **Figuren (Anzahl Redezeilen):** odalys (2), baylee (1), hedda (1), nathan (1), rafa (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `bf_nathan_heard` → `bf_ghost` (Tag 5, „Fionas Geistergeschichte“)
+- `bf_nathan_heard` → `bf_ghost` (Tag 5, „Fionas Geistergeschichte“), Freetime nathan
 <!-- GEN:END -->

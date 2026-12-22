@@ -36,9 +36,9 @@ Gideon liest langsam, wie eine Partie im Nachhinein. Jeder Einwand ist ein Satz 
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~523 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_gideon_draft` — 71-q-gideon.js:310 · ~449 Wörter
-- `q_gideon_book` — 71-q-gideon.js:295 · ~51 Wörter
-- `q_gideon_cold_mood` — 71-q-gideon.js:281 · ~23 Wörter
+- `q_gideon_draft` — 71-q-gideon.js:311 · ~449 Wörter
+- `q_gideon_book` — 71-q-gideon.js:296 · ~51 Wörter
+- `q_gideon_cold_mood` — 71-q-gideon.js:282 · ~23 Wörter
 
 **Auslöser:**
 - aufgerufen von `terracebook_read` in System 71-q-gideon-book.js
@@ -52,6 +52,7 @@ Gideon liest langsam, wie eine Partie im Nachhinein. Jeder Einwand ist ein Satz 
 - aufgerufen von `talkw_gideon_club_fair` in Freetime gideon
 - aufgerufen von `talkw_gideon_bonfire` in Freetime gideon
 - aufgerufen von `talkw_gideon_town` in Freetime gideon
+- aufgerufen von `talkw_gideon_town@card_shop` in Freetime gideon
 - aufgerufen von `talkw_gideon_beach` in Freetime gideon
 - aufgerufen von `talkw_gideon_week2` in Freetime gideon
 - aufgerufen von `talkw_gideon_tod` in Freetime gideon

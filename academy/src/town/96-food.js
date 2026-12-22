@@ -384,10 +384,9 @@ scene("fd_bake_commons", { steps: [
 { const X = say("tomasz");
 scene("fd_smoke_intro", { steps: [
   X("\"The shed at the end of Fishers' Row? MINE. Afternoons. Oak chips, a little beech, twenty hours of smoke.\" He kisses his fingers. \"Fish goes in cheap. Comes out EXPENSIVE.\""),
-  X("\"You bring me fish, I smoke it. Two coins a fish for the smoke. Tomorrow you pick it up, and I buy it back for much more than raw. Everybody wins. Except the fish.\""),
+  X("\"The boats bring it, I smoke it. One night! Tomorrow it costs double, and they buy it back from me, the same men, and say THANK you. Everybody wins. Except the fish.\""),
   X("\"Herring, mackerel, the little ones: kippers. The good ones: fillet. The rare ones: in a box, with a ribbon, for the mayor.\" He leans in. \"Hob loves kippers. Old Tamsin too. Marisol buys fillet for her broth. Never tell Hedda what's in the shed.\""),
   LEARN("tomasz_x_smokehouse", "gw_fd_kippers_hob", "gw_fd_kippers_tamsin", "gw_fd_fillet_marisol"),
-  { text: "(Fishing on the island is still to come; any raw fish you carry can go into Ox's smoker in the afternoons.)" },
 ] });
 scene("fd_smoke", { steps: [
   X((s) => readyBatches(s).length ? "\"YOURS! Out of the smoke this morning. Look at the color. Look at it.\"" : "\"Smoke's going. What have you got?\""),

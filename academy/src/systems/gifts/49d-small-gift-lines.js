@@ -268,7 +268,10 @@ STORY.smallGift.lines["gideon"] = {
   thing: ["\"A small token. Consider it an investment in our acquaintance.\""]
 };
 STORY.smallGift.lines["magnus"] = {
-  card:  ["\"Spare. Don't read anything into it. I'm still ahead of you on the ladder.\""],
+  // nach der Tafel (STORY.ladder): steht Rowan über ihm, sagt er das auch
+  card:  [(s) => { const L = STORY.ladder, o = L && L.rank ? L.rank(s, "magnus") : null; return o && L.my(s) < o
+    ? "\"Spare. Don't read anything into it. You're ahead of me on the ladder. The word I'd use is 'currently'.\""
+    : "\"Spare. Don't read anything into it. I'm still ahead of you on the ladder.\""; }],
   coins: ["\"Here. Consider it a handicap. Statistically, you need it.\"",
           "\"Coins. Don't look at me like that. It's an investment in a better rematch.\""],
   thing: ["\"Take it. I'd rather beat you at full strength.\" He checks his tablet. \"That's all.\""]

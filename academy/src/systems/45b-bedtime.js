@@ -49,6 +49,7 @@ const RALLY_DONE = (s) => TODAY(s) === 2 && !!(RLY() && RLY().done && RLY().done
 const RALLY_RANK = (s) => { try { return RLY().rank(s); } catch (e) { return 0; } };
 const RANKED = (s) => (V(s).lad_day || 0) === TODAY(s);
 const RANKED_WON = (s) => RANKED(s) && (V(s).lad_w || 0) > (V(s).bt_w0 || 0);
+const SAW_EV = (s) => !!(s.scenesDone && s.scenesDone.sd_nathan_2_ev);
 const MYROW = (s) => { try { return STORY.ladder && STORY.ladder.my ? STORY.ladder.my(s) : 0; } catch (e) { return 0; } };
 const METS = (s) => Object.keys(s.flags || {}).filter(k => k.indexOf("met_") === 0 && s.flags[k]).length;
 const FRESH = (s) => (V(s).bt_d0 === TODAY(s));                          // Morgenstand dieses Tages ist gemerkt
@@ -106,7 +107,7 @@ scene("bedtime", {
   steps: [
     // 1. Heimweg
     { when: (s) => !HOME(s), clear: true },
-    { when: (s) => !HOME(s) && ROW(s) && FREYA_TONIGHT(s), text: "You go down the steps of bungalow 2 into the dark. Behind you a glass is lifted, briefly, in salute. Bungalow 7 is three doors along." },
+    { when: (s) => !HOME(s) && ROW(s) && FREYA_TONIGHT(s), text: "You go down the steps of bungalow 2 into the dark. Behind you a glass is lifted, briefly, in salute. Bungalow 7 is five doors along." },
     // Rowan sitzt schon auf der eigenen Veranda (Zeitvertreib, 48i-idle.js: STORY.idle.sitting)
     { when: (s) => !HOME(s) && ROW(s) && !FREYA_TONIGHT(s) && PORCH(s), text: (s) => LATE(s) ? "The row is dark from end to end. You get up off the step; the door of bungalow 7 is right behind you." : "The porch lamps along the row are going out, one by one. You get up off the step; the door is right behind you." },
     { when: (s) => !HOME(s) && ROW(s) && !FREYA_TONIGHT(s) && !PORCH(s), text: (s) => LATE(s) ? "The row is dark from end to end. You count the doors to bungalow 7 by feel." : "Bungalow 7 is a few doors along the row. One by one, the porch lamps are going out." },
@@ -130,7 +131,7 @@ scene("bedtime", {
     // 3. Nathan
     { when: (s) => NATHAN_IN(s) && !NATHAN_UP(s) && !LATE(s), text: "Nathan is asleep, flat on his back, snoring like a friendly chainsaw at a great distance." },
     { when: NATHAN_UP, show: "nathan" },
-    { when: (s) => NATHAN_UP(s) && !TOPIC(s), say: "nathan", text: (s) => ["\"Rowan! You're back! Night! I mean: hello, and then night!\"", "\"Night, Rowan.\" He is already under the sheet, with the notebook on his chest like a cat.", "\"Lights in five,\" Nathan announces, to nobody, with great authority. He has never once turned them off himself."][TODAY(s) % 3] },
+    { when: (s) => NATHAN_UP(s) && !TOPIC(s), say: "nathan", text: (s) => ["\"Rowan! You're back! Night! I mean: hello, and then night!\"", "\"Night, Rowan.\" He is already under the sheet, with the notebook on his chest like a cat.", "\"Lights in five,\" Nathan announces, to nobody, with great authority. It is never five."][TODAY(s) % 3] },
     { when: T("porch"), jump: "porch" },
     { when: T("rally"), jump: "rally" },
     { when: T("rkw"), jump: "rkw" },
@@ -168,11 +169,13 @@ scene("bedtime", {
 
     { label: "rally" },
     { flag: "bt_n_rally" },
-    { say: "nathan", text: "\"How did your team DO? Mine got lost twice and the second time it was on purpose, because there was a dog.\"" },
+    // Abendszene im Gemeinschaftsraum (93-talk-sd2-a.js) schon gespielt: Nathan hat von seiner Rallye erzählt, aber nie nach Rowans gefragt.
+    { when: SAW_EV, say: "nathan", text: "\"Wait. WAIT. I read you my whole RALLY and I never asked about YOURS! How did the Herrings DO? We got lost twice. The second time was on purpose. There was a dog.\"" },
+    { when: (s) => !SAW_EV(s), say: "nathan", text: "\"How did your team DO? Mine got lost twice and the second time it was on purpose, because there was a dog.\"" },
     { when: (s) => RALLY_RANK(s) === 1, say: "rowan", text: "\"We won.\"" },
     { when: (s) => RALLY_RANK(s) === 1, say: "nathan", text: "\"You WON? You won the RALLY? On the FIRST DAY?\" He lies back flat on his bunk as if shot. \"I'm telling my mom. She's going to put it on the fridge. Not you. The fact.\"" },
     { when: (s) => RALLY_RANK(s) !== 1, say: "rowan", text: (s) => "\"" + (RALLY_RANK(s) > 0 && RALLY_RANK(s) <= 3 ? "Near the top. Not first." : "Somewhere in the middle. We got all five marbles.") + "\"" },
-    { when: (s) => RALLY_RANK(s) !== 1, say: "nathan", text: "\"All five! We got four and a half. The half was a marble somebody had painted. It counts in my heart.\"" },
+    { when: (s) => RALLY_RANK(s) !== 1, say: "nathan", text: "\"We got all five! One of them we got TWICE, because I dropped it. It counts double in my heart.\"" },
     { jump: "review" },
 
     { label: "rkw" },

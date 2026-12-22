@@ -35,7 +35,7 @@ Schnell, kampflustig, Inya trägt die Szene mit knappen, trotzigen Sätzen; Ehrg
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~129 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `inya_rematch` — 11-11-ferry-lounge.js:414 · ~129 Wörter
+- `inya_rematch` — 11-11-ferry-lounge.js:415 · ~129 Wörter
 
 **Auslöser:**
 - aufgerufen von `ferry_inya` in `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)

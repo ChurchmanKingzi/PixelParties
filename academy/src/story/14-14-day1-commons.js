@@ -7,9 +7,9 @@ scene("row_boardwalk", {
     },
     { text: "You walk its whole length, and learn the row the way you learn a coastline: by its details." },
     {
-      text: "Bungalow 2 has a megaphone on its porch rail and a line of wet banners drying beside it, the letters running into each other: WHAT IS IN THE SAUSAGE. A bee hotel under its eaves is humming. A row of empty bottles stands along the step like trophies."
+      text: "Bungalow 2 has a megaphone on its porch rail and a line of wet banners drying beside it, the letters running into each other: WHAT IS IN THE SAUSAGE. A plank with a row of holes drilled in it is drying under the eaves, labeled HOTEL (SOON). A row of empty bottles stands along the step like trophies."
     },
-    LEARN("hedda_1", "hedda_3", "trixie_2", "freya_2"),
+    LEARN("hedda_1", "hedda_3", "freya_2"),
     {
       text: "Bungalow 3 has bunny bunting over the door. Through the screen you glimpse a spreadsheet pinned inside a wardrobe and, in the far corner, a bed hidden behind a sheet someone has hung from the rafters like a wall."
     },
@@ -286,8 +286,8 @@ const PL_OPP = {
     win: ["\"Well played.\" The low voice. Then the ordinary one, soft and flat-voweled: \"No, really. That was good.\"", LEARN("sammy_x_two_voices")],
     lose: ["\"I won.\" In his ordinary voice, astonished. He clears his throat and tries again, low: \"As foretold.\"", LEARN("sammy_x_two_voices")] },
   nathan: { full: "Nathan Whisper",
-    look: "Nathan comes in through the dome door at a trot and stops dead when he sees who is sitting at the table.",
-    lookMet: "Nathan comes in through the dome door at a trot and stops dead when he sees who is sitting at the table.",
+    look: "Nathan comes in through the dome door at a trot with both arms in the air, to a cheer that he is supplying himself.",
+    lookMet: "Nathan comes in through the dome door at a trot with both arms in the air, to a cheer that he is supplying himself.",
     pre: ["\"ROWAN! It's ME! Bungalow seven, table one! My six old guys hate you already!\"", { say: "hana", text: "\"Mr. Whisper. Indoor voice.\"" }, LEARN("nathan_deck", "nathan_1")],
     win: ["\"Okay. OKAY. That's fine.\" He shakes your hand far too hard. \"I'm telling everybody my roommate's a monster, though. In a good way.\""],
     lose: ["\"I BEAT THE —\" Ms. Kirishima looks at him. He finishes in a very loud whisper: \"I beat the Wildcard.\""] },
@@ -308,7 +308,7 @@ const PL_OPP = {
     lookMet: "Dmitri sits down opposite, blanket and all, and blinks at the dome lights as if they owed him money.",
     pre: ["\"My deck waits for the full moon.\" Slowly, as if each word were being paid for. \"It is broad daylight. We will see.\"", LEARN("dmitri_4", "dmitri_deck")],
     win: ["\"The moon was not up.\" He pulls the blanket closer. \"That is my excuse, and it is astronomy.\""],
-    lose: ["\"Twenty minutes on the clock, and I waited nineteen.\" The faintest smile. \"It is the only thing insomnia teaches.\"", LEARN("dmitri_x_insomnia")] },
+    lose: ["\"You hurried. I waited.\" The faintest smile. \"It is the only thing insomnia teaches.\"", LEARN("dmitri_x_insomnia")] },
   maisie: { full: "Maisie Voltage",
     look: "A freckled girl in overalls sits down opposite, pushes a pair of welding goggles up into her hair and gives the holo-table a sharp, professional look.",
     lookMet: "Maisie sits down opposite, pushes her welding goggles up into her hair and gives the holo-table a sharp, professional look.",
@@ -1043,7 +1043,7 @@ scene("welcome_supper", {
     { text: "From bungalow 4: Maisie is taking the pepper mill apart. Fiona, in black lace, is saying grace in a very deep voice. Leona, ordinary, pleasant, forgettable, has chosen the seat nearest the door." },
     LEARN("maisie_2", "fiona_1", "fiona_x_says_grace", "leona_x_overlooked", "leona_x_seat_by_door"),
     {
-      text: "From bungalow 5: Ed is leaning back on two legs of his chair asking Mama which part of the island is forbidden. Tomi is already trading something under the table, quietly, with a boy you do not recognize. The third place on their bench is empty."
+      text: "From bungalow 5: Ed is leaning back on two legs of his chair asking Mama which part of the island is forbidden. Tomi is already trading something under the table, quietly, with Livvie. The third place on their bench is empty."
     },
     LEARN("ed_4", "tomi_1"),
     {

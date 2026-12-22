@@ -143,7 +143,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - `pippa_habit` [habit] breaking off mid-sentence because she has seen a shot ('hang on — don't move') — *möglich*: `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the middle of …]; `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [über isle_pippa › wenn nicht isle_pippa_done › wenn CHAL_PRE(s) && !!s.flags["m…]; Freetime pippa [wenn !s.flags["met_" + id]]; Freetime pippa [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn !(s.flag…]; Freetime pippa [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]; +1
 - `pippa_x_all_faces` [plan] She meant to photograph all thirty-eight first-years on film before the ferry docked. — *möglich*: `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“)
-- `pippa_x_anime` [hobby] With three little brothers, she knows Pokémon, the volleyball anime and the pirate one whether she wanted to or not. — *möglich*: Freetime bex [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+- `pippa_x_anime` [hobby] With three little brothers, she knows Pokémon, the volleyball anime and the pirate one whether she wanted to or not. — *möglich*: Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn nicht !!s.flags[seen] && !!s.fla…]
 - `pippa_x_asks_first` [habit] She always asks before she takes someone's photograph. — **sicher**: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); *möglich*: `mn_pippa` (Tag 11, „Neben Pippa im Kino“); `mn_pippa` (Tag 11, „Neben Pippa im Kino“) [Option „"No pictures. Just watch the film."“]; Freetime eloise [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]; Freetime eloise [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
 - `pippa_x_camera` [hobby] She carries a camera everywhere and labels its gear with her name. — *möglich*: `stern_wake` (Tag 1, „Am Kielwasser – Pippas Objektivdeckel“) [wenn nicht !(!found_lenscap)]; `stern_cage` (Tag 1, „Der Gepäckkäfig am Heck“); `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht pl2_nathan_done]; +2
 - `pippa_x_cute_camera` [history] Her first-ever pulled card was a Cute Camera; she built the whole slime deck around it. — *möglich*: `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) [Option „"There'll be a Cute Camera in there somewhere. For the deck, or for you…]
@@ -383,7 +383,7 @@ PLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry 
 - Haltung fiona→pippa +1 (Described her kindly, as a photograph) — `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Pippa.“ › wenn !tod_asked_pippa && !tod_dare…]
 - Haltung pippa→nathan +1 (He waved at her camera to keep it company during their game) — `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht pl_enc_pippa]
 - Haltung eloise→pippa +1 (Pippa asked before photographing her) — Freetime eloise [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id,…]
-- Haltung bex→pippa +1 (Caught one of her references) — Freetime bex [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn…]
+- Haltung bex→pippa +1 (Caught one of her references) — Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn nicht !!s.fl…]
 
 ### Flags rund um Pippa Lund (gesetzt → gelesen)
 
@@ -393,10 +393,10 @@ PLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry 
 - `cr_wish_pippa` ← System 96-lanes.js → nirgends gelesen
 - `date_kiss_pippa` ← `date_pippa` (Tag 5, „Das Date mit Pippa“) → nirgends gelesen
 - `date_pippa_met` ← `date_pippa` (Tag 5, „Das Date mit Pippa“) → `bf_crowd` (Tag 5, „Die anderen Wohnheime kommen“), `date_pippa` (Tag 5, „Das Date mit Pippa“)
-- `date_pippa_photo` ← `date_pippa` (Tag 5, „Das Date mit Pippa“) → `date_pippa` (Tag 5, „Das Date mit Pippa“), `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Logik in 54-movie-night.js
+- `date_pippa_photo` ← `date_pippa` (Tag 5, „Das Date mit Pippa“) → `date_pippa` (Tag 5, „Das Date mit Pippa“), `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Logik in 54-movie-night.js, Logik in 96-church.js, +1
 - `deck_skipped_pippa` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“)
 - `georgie_hello_pippa` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
-- `mn_pippa_shot_by_rowan` ← `mn_pippa` (Tag 11, „Neben Pippa im Kino“) → `mn_pippa` (Tag 11, „Neben Pippa im Kino“)
+- `mn_pippa_shot_by_rowan` ← `mn_pippa` (Tag 11, „Neben Pippa im Kino“) → `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Logik in 96-church.js, Logik in 96-lanes.js
 - `mn_pippa_shot_rowan` ← `mn_pippa` (Tag 11, „Neben Pippa im Kino“) → `mn_pippa` (Tag 11, „Neben Pippa im Kino“)
 - `mn_pippa_victoria` ← `mn_pippa` (Tag 11, „Neben Pippa im Kino“) → `mn_pippa` (Tag 11, „Neben Pippa im Kino“)
 - `pippa_film` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) → nirgends gelesen
@@ -407,7 +407,7 @@ PLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry 
 - `pippa_own_darkroom` ← `pippa_meter_room` (Tag 23–25, „Der alte Zählerraum“) → Logik in 55i-inya-pippa.js, Logik in 93-talk-g3.js
 - `pippa_photo_given` ← `pippa_darkroom` (Tag 18, „Die Dunkelkammer“) → nirgends gelesen
 - `pippa_photo_promised` ← `pippa_lenscap` (Tag 1, „Pippa bekommt ihren Objektivdeckel zurück“) → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pippa_darkroom` (Tag 18, „Die Dunkelkammer“)
-- `pippa_photographed` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“), Freetime pippa → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“), `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Logik in 52b-mixer-dance.js, +1
+- `pippa_photographed` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“), Freetime pippa, +2 → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“), `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Logik in 52b-mixer-dance.js, +3
 - `pippa_said_behind` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) → nirgends gelesen
 - `pippa_said_brothers` ← `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“) → nirgends gelesen
 - `pippa_said_fire_film` ← Freetime pippa → Freetime pippa
@@ -422,7 +422,7 @@ PLAYER-CRUSH (CORE 9.8): Pippa has `crush: rowan`. She noticed him on the ferry 
 - `tod_named_pippa` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Freetime pippa, Logik in 42-truth-or-dare.js
 - `tod_pippa_golden_hour` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `bf_4` (Tag 4, „Frühstück, Donnerstag (nach Truth or Dare)“), `date_pippa` (Tag 5, „Das Date mit Pippa“), Freetime pippa, +1
 - `tod_pippa_known` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
-- `tod_pippa_photo` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“), `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Freetime pippa, +2
+- `tod_pippa_photo` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `pippa_golden_hour` (Tag 4, „Golden Hour mit Pippa“), `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Freetime pippa, +4
 - `umb_pippa_lied` ← `umb_plate` (Tag 25, „Pippas Abzug mit dem Fensterstrich“) → `umb_plate` (Tag 25, „Pippas Abzug mit dem Fensterstrich“)
 - `umb_pippa_quiet` ← `umb_plate` (Tag 25, „Pippas Abzug mit dem Fensterstrich“) → `umb_plate` (Tag 25, „Pippas Abzug mit dem Fensterstrich“)
 - `umb_star_eye_pippa` ← `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) → nirgends gelesen

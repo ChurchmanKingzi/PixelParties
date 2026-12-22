@@ -195,7 +195,7 @@ scene("bf_4", {
     WITNESS(AT4, "baylee_x_daisy_sleep_talk"),
     // Dmitri / Freya
     N("Dmitri has come in on time, which is the first of three surprises. The second is that he's awake. The third is that he's drinking tea instead of coffee, and offering it to Freya."),
-    SAY("freya", "\"I was escorted home by a lighthouse.\" She takes the tea. \"I jumped into black water in front of eleven people, and was brought to my door by a boy in a long coat, who said nothing.\""),
+    SAY("freya", "\"I was escorted home by a lighthouse.\" She takes the tea. \"I jumped into black water in front of eleven people, and was brought to my door by a boy with a thermos, who had checked that it was still there.\""),
     SAY("dmitri", "\"I was on my way anyway.\" He sits. His chair makes no sound. \"It's the night shift.\""),
     SAY("freya", "\"My dignity is perfectly fine, thank you. The water, however, was not.\""),
     // Regel eins: Trixie will wissen

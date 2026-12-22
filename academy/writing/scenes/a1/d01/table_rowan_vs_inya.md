@@ -38,7 +38,7 @@ Angespannte Schaukampf-Stimmung, der Salon als Menge um einen Straßenkampf; Iny
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~501 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `table_rowan_vs_inya` — 33-lounge-a.js:1782 · ~501 Wörter
+- `table_rowan_vs_inya` — 33-lounge-a.js:1785 · ~501 Wörter
 
 **Auslöser:**
 - aufgerufen von `ferry_gideon` in `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“)

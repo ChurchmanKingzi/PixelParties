@@ -29,7 +29,6 @@ Spielerischer Wettkampf mit Volksfest-Lärm; Gideons Auftritt bringt Kälte in d
 
 ## Offene Fäden
 - Gideon bleibt bis nach der Geistergeschichte am Rand (`bf_ghost`, `bf_figures`).
-- Inya wird hier als „small, dark-haired girl in a red jacket“ beschrieben; sonst (Bibel, ToD) hat sie mint-grüne Haare in zwei Zöpfen und einen Hoodie.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code

@@ -119,7 +119,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 
 - `branden_habit` [habit] announcing a rule he has just made up ('That's a rule. It's *my* rule') — *möglich*: `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [über ferry_branden › wenn met_branden › Option „"Do you want a game, Branden?"“…]; `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [über isle_branden › wenn nicht isle_branden_done › wenn CHAL_PRE(s) && !!s.flag…]; Freetime branden [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
 - `branden_x_ancient` [tic] He calls anyone older than him 'ancient'. — *möglich*: `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl_enc_branden › Option „"After the placements. If there's time."“]; `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“); Freetime branden [wenn !s.flags["met_" + id]]
-- `branden_x_anime` [hobby] His anime are Pokémon, Black Clover and Dr. Stone, which he quotes as a legal defense. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"] === i › wenn nicht …]; Freetime bex [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+- `branden_x_anime` [hobby] His anime are Pokémon, Black Clover and Dr. Stone, which he quotes as a legal defense. — *möglich*: Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"] === i › wenn nicht …]; Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn !!s.flags[k] › wenn nicht !!s.va…]; Freetime bex [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
 - `branden_x_cares_georgie` [relation] He pretends not to care what Georgie Santa says about him, and very much does. — *möglich*: `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn met_branden › wenn met_georgie && !branden_asked_georgie]; `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn nicht (chat_branden_1 || !branden_said_champion) && (chat_branden_2 || !FM…]
 - `branden_x_dorm` [history] He lives in the Spectral Tower. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
 - `branden_x_dragon_sleeve` [relation] Georgie lent him a dragon sleeve; he is keeping it so that she has to ask for it back. — *möglich*: Freetime branden [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
@@ -285,7 +285,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - Haltung bex→branden +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 - Haltung bex→branden +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 - Haltung bex→branden +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
-- Haltung bex→branden +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
+- Haltung bex→branden +1 (Caught one of her references) — Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn !!s.flags[k]…]
 - Haltung bex→branden +1 (Caught one of her references) — Freetime bex [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn…]
 - Haltung bex→branden +1 (Caught one of her references) — Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"]…]
 

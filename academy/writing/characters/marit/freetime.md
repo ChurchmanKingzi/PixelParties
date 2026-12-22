@@ -121,10 +121,10 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | day2 | 2 | `Grund` `main_gate` `cafeteria` `broadcast_studio` | 34 | 12 | 0 | **0** | 3 Fakten |
 | classes | 3, 5 | `Grund` | 13 | 4 | 0 | **0** | 4 Fakten |
 | club_fair | 3–4 | `Grund` | 11 | 4 | 0 | **0** | 4 Fakten |
-| bonfire | 5–6 | `Grund` | 16 | 7 | 0 | **0** | 5 Fakten |
+| bonfire | 5–6 | `Grund` | 22 | 7 | 0 | **0** | 5 Fakten |
 | town | 6–7 | `Grund` | 15 | 8 | 0 | **0** | 3 Fakten |
 | beach | 7 | `Grund` | 9 | 3 | 0 | **0** | 4 Fakten |
-| week2 | ab 8 | `Grund` | 19 | 3 | 0 | **0** | 3 Fakten |
+| week2 | ab 8 | `Grund` | 23 | 4 | 0 | **0** | 3 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 12 | 3 | 0 | **0** | 5 Fakten |
 | ambient | — | `Grund` | 6 | 0 | 0 | **0** | 2 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -132,7 +132,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:1951` (12 Zeilen):
+`93-talk-g3.js:1970` (12 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … **COMING SOON!** … + CAP(e.when) + … + CAP(e.where) + … Ordinary: \"I read the noticeboard so other people don'…
 - [immer] \"The Top Deck's live tonight at seven! I'm *reacting* from the second row!\" Ordinary: \"If you come, sit where the camera can't see you. It finds me anyway. …

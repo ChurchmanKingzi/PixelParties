@@ -36,7 +36,7 @@ scene("ferry_maisie", {
         AFF("maisie", 2, "Held the cage")
       ] }
     ] },
-    { say: "maisie", alias: "Girl in welding goggles", text: "\"Hold that a sec.\" Two screws and a washer land in your palm, warm from hers. \"Don't drop 'em. The sea's had enough off me today, it had my good pencil at the gangway.\"" },
+    { say: "maisie", alias: "Girl in welding goggles", text: "\"Hold that a sec.\" Two screws and a washer land in your palm, warm from hers. \"Don't drop 'em. The sea's had enough off me, it had my good pencil at the gangway.\"" },
     LEARN("maisie_habit"),
     { say: "maisie", alias: "Girl in welding goggles", text: "\"Maisie Voltage. Table tech — black jacket, oil and all.\" She tugs at an oily lapel, then nods at you. \"And you've not got one at all.\"" },
     LEARN("maisie_x_table_tech"),
@@ -460,7 +460,7 @@ scene("chat_fiona_ferry", {
       ] },
       { text: "\"Gray collar. So you're in the bungalows as well?\"", when: (s)=>!s.flags["chat_fiona_ferry_3"], steps: [
         { say: "rowan", text: "\"Gray collar. So you're in the bungalows as well?\"" },
-        { say: "fiona", text: "\"Bungalow four. With three strangers. I have packed a length of black lace for the window, and I am prepared to negotiate.\"" },
+        { say: "fiona", text: "\"Bungalow four. With two strangers. I have packed a length of black lace for the window, and I am prepared to negotiate.\"" },
         LEARN("fiona_x_dorm"),
         { choice: [
           { text: "\"What if they like sunlight?\"", steps: [
@@ -472,7 +472,7 @@ scene("chat_fiona_ferry", {
           { text: "\"What are you hoping they'll be like?\"", steps: [
             { say: "rowan", text: "\"What are you hoping they'll be like?\"" },
             { say: "fiona", text: "\"Quiet. Kind. Not frightened.\"" },
-            { say: "fiona", text: "\"People who will say good morning and mean nothing whatever by it. It is a great deal to ask of three strangers. I have brought shortbread, in case it helps.\"" },
+            { say: "fiona", text: "\"People who will say good morning and mean nothing whatever by it. It is a great deal to ask of two strangers. I have brought shortbread, in case it helps.\"" },
             LEARN("fiona_x_shortbread", "fiona_9")
           ] }
         ] },
@@ -1375,15 +1375,15 @@ scene("ferry_dmitri", {
     MET("dmitri", "Dmitri Volkov"),
     { flag: "dmitri_ferry_met" },
     { say: "rowan", text: "\"Rowan Vance.\"" },
-    { say: "dmitri", text: "\"You are the one with no jacket. You came along the quay at nineteen minutes past six and stopped at the foot of the gangway. As if the boat might still say no.\"" },
+    { say: "dmitri", text: "\"You are the one with no jacket. You came along the quay at nineteen minutes past nine and stopped at the foot of the gangway. As if the boat might still say no.\"" },
     LEARN("dmitri_habit"),
     TELL("dmitri", "rowan_x_no_jacket", "rowan_x_paused_gangway"),
     { choice: [
-      { text: "\"You were watching the quay at six in the morning?\"", steps: [
-        { say: "rowan", text: "\"You were watching the quay at six in the morning?\"" },
-        { say: "dmitri", text: "\"I was watching it at four. At four it is interesting. There was a fox.\"" },
+      { text: "\"You were watching the quay that closely?\"", steps: [
+        { say: "rowan", text: "\"You were watching the quay that closely?\"" },
+        { say: "dmitri", text: "\"I had been watching it since the night before. At four in the morning it is interesting. There was a fox.\"" },
         LEARN("dmitri_x_quay_all_night", "dmitri_like_5"),
-        { say: "dmitri", text: "\"By six there are only students.\"" },
+        { say: "dmitri", text: "\"By evening there are only students.\"" },
         AFF("dmitri", 1, "Asked what he saw")
       ] },
       { text: "\"I thought it might. Say no.\"", hint: "Honest", steps: [
@@ -1393,8 +1393,8 @@ scene("ferry_dmitri", {
         { say: "dmitri", text: "\"This one came. You are on it. The rest is weather.\"" },
         AFF("dmitri", 2, "Answered honestly")
       ] },
-      { text: "\"You were on the quay at six. Don't you sleep?\"", steps: [
-        { say: "rowan", text: "\"You were on the quay at six. Don't you sleep?\"" },
+      { text: "\"You were awake on the quay, and you're awake now. Don't you sleep?\"", steps: [
+        { say: "rowan", text: "\"You were awake on the quay, and you're awake now. Don't you sleep?\"" },
         { say: "dmitri", text: "\"Constantly. In small coins. Never a note.\"" },
         LEARN("dmitri_8"),
         AFF("dmitri", 1, "Didn't call him lazy")
@@ -1487,9 +1487,9 @@ scene("chat_dmitri_ferry", {
         { flag: "chat_dmitri_ferry_1" },
         { time: 3 }
       ] },
-      { text: "\"You clocked me at six nineteen. How long had you been on that quay?\"", when: (s)=>!s.flags["chat_dmitri_ferry_2"], steps: [
-        { say: "rowan", text: "\"You clocked me at six nineteen. How long had you been on that quay?\"" },
-        { say: "dmitri", text: "\"Since the night train. The waiting room was locked, so I sat on a bollard.\"" },
+      { text: "\"You clocked me at nine nineteen. How long had you been on that quay?\"", when: (s)=>!s.flags["chat_dmitri_ferry_2"], steps: [
+        { say: "rowan", text: "\"You clocked me at nine nineteen. How long had you been on that quay?\"" },
+        { say: "dmitri", text: "\"Since the night train. Not last night's. The one before. The waiting room was locked, so I sat on a bollard.\"" },
         { say: "dmitri", text: "\"It is not a hardship. I am awake then in any case.\"" },
         LEARN("dmitri_x_quay_all_night", "dmitri_1"),
         { say: "rowan", text: "\"Every night?\"" },
@@ -1520,7 +1520,7 @@ scene("chat_dmitri_ferry", {
             AFF("dmitri", 2, "Understood at once")
           ] }
         ] },
-        NOTE("dmitri", "From a port at the top of the map. Awake all night, every night; sat on the quay from the night train until the ferry."),
+        NOTE("dmitri", "From a port at the top of the map. Awake all night, every night; sat on the quay from the night train until the ferry, a night and a day later."),
         { flag: "chat_dmitri_ferry_2" },
         { time: 3 }
       ] },

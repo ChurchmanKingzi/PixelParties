@@ -125,7 +125,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | evening1 | 1 | `Grund` | 16 | 6 | 1 | **0** | 5 Fakten |
 | day2 | 2 | `Grund` `commons_shore` `cafeteria` `gym` `job_board` `commons_laundry` | 55 | 22 | 0 | **0** | 5 Fakten |
 | classes | 3, 5 | `Grund` | 19 | 7 | 0 | **0** | 4 Fakten |
-| club_fair | 3–4 | `Grund` | 13 | 4 | 0 | **0** | 3 Fakten |
+| club_fair | 3–4 | `Grund` | 14 | 4 | 0 | **0** | 3 Fakten |
 | bonfire | 5–6 | `Grund` | 19 | 8 | 1 | **0** | 4 Fakten |
 | town | 6–7 | `Grund` | 15 | 6 | 1 | **0** | 4 Fakten |
 | beach | 7 | `Grund` | 18 | 9 | 0 | **0** | 2 Fakten |
@@ -137,7 +137,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:886` (9 Zeilen):
+`93-talk-g1.js:910` (9 Zeilen):
 
 - [UPK()] \"Reminder: … .\" A leaflet is already on its way to your hand. \"It's on the leaflet. Everything is on a leaflet.\"
 - [(s) => HE_BIRDS(s) && MORN(s)] \"Forty gulls on the beach this morning, give or take the one that won't hold still. I've given him a name. It's a stern name.\"

@@ -32,7 +32,7 @@ Vorfreude und Nervosität vor dem Abend, ohne dass der Abend verraten wird.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~228 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lunch_5` — 46g-lunch.js:359 · ~228 Wörter
+- `lunch_5` — 46g-lunch.js:360 · ~228 Wörter
 
 **Auslöser:**
 - aufgerufen von `wd_b_5` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)
@@ -47,7 +47,10 @@ Vorfreude und Nervosität vor dem Abend, ohne dass der Abend verraten wird.
   - „[[fiona|Fiona]] has the Bungalow 4 table, with [[maisie|Maisie]] and [[leona|Leona]]. The parasol is furled. She is ver…“ (nur wenn ROUTE(s) === id)
   - „[[marit|Marit]] is at the Rare Hall bench, muttering lines at a plate of fish. [[rafa|The boy in the chef's bandana]] s…“ (nur wenn ROUTE(s) === id)
   - „[[pippa|Pippa]] is at the Rare Hall bench with the camera in her lap, and [[victoria|Victoria]] beside her, who has lai…“ (nur wenn ROUTE(s) === id)
-  - „[[fiona|Fiona]], [[inya|Inya]], [[marit|Marit]] or [[pippa|Pippa]]: whoever it is, she's standing at the end of the ben…“ (nur wenn !!ASK(s))
+  - „[[fiona|Fiona]] is standing at the end of the Bungalow 4 bench, trying to look as though she isn't waiting.“ (nur wenn ASK(s) === id)
+  - „[[inya|Inya]] is standing at the end of the Bungalow 3 bench, trying to look as though she isn't waiting.“ (nur wenn ASK(s) === id)
+  - „[[marit|Marit]] is standing at the end of the Rare Hall bench, trying to look as though she isn't waiting.“ (nur wenn ASK(s) === id)
+  - „[[pippa|Pippa]] is standing at the end of the Rare Hall bench, trying to look as though she isn't waiting.“ (nur wenn ASK(s) === id)
   - „The Bungalow 3 table by the window: [[inya|Inya]], [[livvie|Livvie]] and [[rana|Rana]], with a small mountain of crepe …“ (nur wenn !ROUTE(s) && !ASK(s))
   - „[[tomi|The boy in the yellow bandana]] has a ledger open on the Bungalow 5 table, [[ed|the boy in the battered hat]] is…“
   - „The Rare Hall bench has become a committee: [[teobalt|the boy with the clipboard]] at the head, [[noor|the girl with th…“

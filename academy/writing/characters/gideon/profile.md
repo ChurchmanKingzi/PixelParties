@@ -74,7 +74,8 @@ Gideon ist neunzehn, trägt weiße Handschuhe und den Namen einer Firma, die es 
   - `talk_gideon_classes`: Sammy „hearse“.
   - `talk_gideon_club_fair`: Rep-Nominierung, „boy from Rare Hall with a clipboard“.
   - `talk_gideon_bonfire` / `bf_*`: Inya auf der Planke geschlagen; Rand des Lichts bei Fionas Geistergeschichte.
-  - `talk_gideon_town`: Sanctioned, Pryce & Hallam im Kleingedruckten.
+  - `talk_gideon_town@card_shop` (Tag 6, 14–18 Uhr): Sanctioned (Viertelfinale 14, Halbfinale 15, Magnus verliert das Finale, vorbei ab 17 Uhr), Pryce & Hallam im Kleingedruckten. Die Grundfassung `talk_gideon_town` spielt auf den Terrassen und der Tower-Terrasse: Vorschau vor 14 Uhr, danach Rückblick, „One learns more from a stool than from a chair.“, „I congratulated the old man.“
+  - `sd_gideon_2_ev`: sitzt am Commons-Feuer, weil Livvie und Noor ihn zwei zu eins überstimmt haben (nicht aus eigenem Antrieb); am Strandtag darum „By night, from the edge of the light.“
   - `talk_gideon_beach`: schreibt sonntags dem Vater, „He is well.“
   - `talk_gideon_week2`: drei Kopien des Zettels; „the person who holds the file is never the one in it“.
   - `sf_defend` (Tag 12): verhöhnt „the cove's witch“.
@@ -109,7 +110,7 @@ Gideon ist neunzehn, trägt weiße Handschuhe und den Namen einer Firma, die es 
 - Tag 1 · `lounge_watch` (spine/optional, 3 Zeilen) — Solange der Tisch noch offen ist und Rowan Gideons Muster noch nicht aus Tomis Notizbuch kennt, sieht er zu, wie Gideon einen Deckmatrosen in fünf Zügen auskon…
 - Tag 1 · `table_vouch` (spine/skippable, 7 Zeilen) — Rowan tritt an Gideons Tisch und will für „Inya Bell“ sprechen. Hat er an Bord schon einen Spectral-Erstsemester geschlagen, akzeptiert Gideon die Bürgschaft u…
 - Tag 1 · `table_settle` (spine/branch, 3 Zeilen) — Mit Noors Charta-Auslegung im Rücken baut Rowan aus zwei Bänken, einer Reisetasche und einer Jacke einen zweiten Tisch an der Kombüse und fordert Gideon öffent…
-- Tag 1 · `meet_gideon` (character/optional, 152 Zeilen) — Rowan setzt sich auf den Hocker gegenüber Gideon, der ihm Fragen stellt, bevor Rowan welche stellen kann (Regenjacke, Cove), seine Tischregel erklärt und ihn b…
+- Tag 1 · `meet_gideon` (character/optional, 154 Zeilen) — Rowan setzt sich auf den Hocker gegenüber Gideon, der ihm Fragen stellt, bevor Rowan welche stellen kann (Regenjacke, Cove), seine Tischregel erklärt und ihn b…
 - Tag 1 · `table_rowan_vs_inya` (spine/branch, 8 Zeilen) — Gideon räumt den Tisch „for the demonstration“, und Rowan spielt vor dem halben Schiff gegen Inya – mit zitternden Händen, was sie sofort sieht. Gewinnt Rowan,…
 - Tag 1 · `table_challenge_gideon` (spine/branch, 10 Zeilen) — Rowan setzt sich selbst Gideon gegenüber, um das Gepäck: vier Koffer gegen einen Duffel. Gewinnt er, räumt er Gideons ganze Wächterbestien-Reihe auf einmal ab …
 - Tag 1 · `table_inya_vs_gideon` (spine/branch, 3 Zeilen) — Inya hat sich ihren Platz verdient (durch einen Sieg über Rowan oder durch seine Fürsprache) und spielt Gideon um die vier Koffer, Rowan zwei Bänke entfernt. K…
@@ -132,7 +133,7 @@ Gideon ist neunzehn, trägt weiße Handschuhe und den Namen einer Firma, die es 
 - Tag 20 15:30 · `cup_f8_b` (main/optional, 3 Zeilen) — Halbfinale (1–1, das Duell entscheidet). In der Pause der leere Stuhl mit „L. MANN“; Inya setzt sich nach ihrem Halbfinale neben Rowan, wenn er sie an der Tür …
 - Tag 20 16:40 · `cup_f8_c` (main/optional, 3 Zeilen) — Finale: Spiel 1 in Zug sechs verloren, weil Rowan den Counter hielt; Spiel 2 gewonnen; das Duell ist Spiel 3. Preisverleihung um 17:30. Gideon zerbricht im Gan…
 - Tag 23–25 12:00 · `inya_gid_lunch` (side/optional, 5 Zeilen) — Mittag in der Mensa. Gideon setzt sich dazu und spricht über Inyas Hand am Bleistift und eine Organisatorin auf dem Festland mit denselben Händen. Wer ihn dana…
-- Tag 28–60 18:00 · `q_gideon_confront` (side/skippable, 28 Zeilen) — Rowan setzt die Spuren zusammen und stellt Gideon abends auf der Spectral-Terrasse. Die Terrasse ist abends nie leer. Vor Zeugen leugnet Gideon makellos und la…
+- Tag 28–60 18:00 · `q_gideon_confront` (side/skippable, 29 Zeilen) — Rowan setzt die Spuren zusammen und stellt Gideon abends auf der Spectral-Terrasse. Die Terrasse ist abends nie leer. Vor Zeugen leugnet Gideon makellos und la…
 - Tag 29–62 18:00 · `q_gideon_draft` (side/skippable, 12 Zeilen) — Rowan fragt Leute, was sie einem Fremden über ihn erzählen würden; jede Antwort wird eine Karteikarte. Abends sitzt Gideon im Lesesaal der Library unter der gr…
 - Tag 31–63 19:20 · `q_gideon_end` (side/skippable, 17 Zeilen) — Sonntagabend nach dem Anruf (ab Tag 61: nach der Übergabe im sechsten Stock; Sonntag 63 erst nach dem Empfang auf der Terrasse, ab 21:20) kommt Gideon auf die …
 - Kurzauftritte (1–2 Zeilen): `table_default`, `pl_r1_watch`, `pl_r3_watch`, `or_lunch_tables`, `bt_fetch`, `or_tour_rare_tower_talks`, `bf_figures`, `bf_duels`, `q_nathan_ways`, `cup_practice`, `cup_roster`, `cup_watch`, `q_livvie_brant`
@@ -213,7 +214,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `gideon_fear` [fear, tief] Being found out as a debtor's son and a spy — and, worse, as someone nobody would miss. — **offen**
 - `gideon_like_1` [like] Being underestimated and then acknowledged — **offen**
 - `gideon_like_2` [like] Information offered freely — **offen**
-- `gideon_like_3` [like] Good manners, pressed clothes — *möglich*: `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › wenn nicht gideon_first_done › Option „"And you're for the t…]
+- `gideon_like_3` [like] Good manners, pressed clothes — *möglich*: `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › wenn nicht gideon_first_done › Option „"And you're for the t…]; Freetime gideon [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
 - `gideon_like_4` [like] Being beaten by better play (he respects it and hates that he does) — *möglich*: Freetime gideon [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
 - `gideon_like_5` [like] Being treated decently when he has given no reason — **offen**
 - `gideon_like_6` [like] Discretion — *möglich*: Freetime gideon [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
@@ -265,7 +266,7 @@ Canon v2: he still spies for Marrow (on Inya, Viktor, Chuck, the Umbra recruitme
 
 - Start: **3** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("gideon", n)` prüft den Zuwachs ab Start (n = Zielwert − 3).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 3.
-- Quellen (94):
+- Quellen (97):
   - +1 `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) „Answered plainly“ [wenn lounge_seen › wenn nicht gideon_first_done › Option „"They never sent one.…]
   - +2 `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) „Heard the real question“ [wenn lounge_seen › wenn nicht gideon_first_done › Option „"Is that a casual que…]
   - +1 `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) „Saw the arrangement“ [wenn lounge_seen › wenn nicht gideon_first_done › wenn nicht table_resolved › O…]
@@ -336,7 +337,7 @@ Canon v2: he still spies for Marrow (on Inya, Viktor, Chuck, the Umbra recruitme
   - -1 Freetime gideon „Recommended fun to me“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
   - +1 Freetime gideon „Watched without commenting“ [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
   - +1 Freetime gideon „Paid the debt honestly“ [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"] === i › wenn nicht …]
-  - … und 24 weitere
+  - … und 27 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -410,7 +411,7 @@ Canon v2: he still spies for Marrow (on Inya, Viktor, Chuck, the Umbra recruitme
 - `gideon_owed_answer` ← `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) → Logik in 93-talk-g4.js
 - `gideon_owed_asked` ← Freetime gideon → Logik in 93-talk-g4.js
 - `gideon_owed_paid` ← Freetime gideon → Logik in 93-talk-g4.js
-- `gideon_rule_stated` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) → nirgends gelesen
+- `gideon_rule_stated` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) → `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“)
 - `gideon_said_cove` ← `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“)
 - `gideon_scouts_rowan` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) → nirgends gelesen
 - `gideon_talked` ← `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) → `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“)

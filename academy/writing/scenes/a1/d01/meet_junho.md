@@ -98,7 +98,7 @@ Präzise, freundlich-sachliche Komik aus Jun-hos technischer Sprache für Gefüh
   - „"Leave the plate a minute. I've a question about the boxes."“ (nur wenn !chat_junho_done)
   - „"Then go back to six."“
 - `chat_junho` Auswahl [wenn nicht (chat_junho_1 || !(FMET("junho")(s) || isle_junho_done)) && (chat_junho_2 || !…]
-  - „"Mine are all in one shoebox. I just sort of know where things are."“ → Rowan erfährt junho_dislike_5 („Unlabeled things“)
+  - „"Mine all live in one box. I just sort of know where things are."“ → Rowan erfährt junho_dislike_5 („Unlabeled things“)
   - „"And the clear ones?"“
   - „"What happens when a card does two things?"“ → Affection junho +3 (Found the fault)
   - „"That's the tidiest thing I've seen all day."“ → Affection junho +1 (Liked the system)

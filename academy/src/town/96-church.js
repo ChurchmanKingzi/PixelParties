@@ -44,6 +44,7 @@ const say = (id) => (text, o) => Object.assign({ say: id, text }, o || {});
 const N = (text, o) => Object.assign({ text }, o || {});
 const B = say("bray"), D = say("dorrit");
 const V = (s, k) => (s.vars || {})[k] || 0;
+const PIPPA_SHOT = (s) => ["pippa_photographed", "tod_pippa_photo", "date_pippa_photo", "mn_pippa_shot_by_rowan"].some(k => !!(s.flags || {})[k]);   // Rowan hat Pippa schon fotografiert
 const R = STORY.reward;
 
 // ── Registrierung ──
@@ -453,8 +454,10 @@ scene("tut_session", { steps: [
   { say: "pippa", text: "\"Hold still. One. Two. Leo, your FACE. Okay. Got it.\"" },
   { choice: [
     O("Hold out your hand for the camera. \"Now you. With them.\"", [N("She looks at the camera in your hand as if you'd picked up a baby by one leg. Then she sits down in the middle of the three of them, very straight, and doesn't know what to do with her hands."),
-      { say: "pippa", text: "\"Nobody ever... okay. Okay. Press it all the way down. Don't, don't look at me like that, just press it.\"" }, AFF("pippa", 2, "Took her picture with the children"), LEARN("pippa_like_2", "pippa_3")]),
-    O("\"Get one of me teaching. For my mom.\"", [{ say: "pippa", text: "\"Ha. Yes. Point at the blackboard and look wise. No, wiser.\"" }])] },
+      { when: NOT(PIPPA_SHOT), say: "pippa", text: "\"Nobody ever... okay. Okay. Press it all the way down. Don't, don't look at me like that, just press it.\"" },
+      { when: PIPPA_SHOT, say: "pippa", text: "\"Again? With them, though. That's... okay. Okay. All the way down, you know how. Don't, don't look at me like that, just press it.\"" },
+      { flag: "pippa_photographed" }, AFF("pippa", 2, "Took her picture with the children"), LEARN("pippa_like_2", "pippa_3")]),
+    O("\"Get one of me teaching. For my aunt.\"", [{ say: "pippa", text: "\"Ha. Yes. Point at the blackboard and look wise. No, wiser.\"" }])] },
   { flag: "tut_pippa3" }, { jump: "pay" },
   { label: "pippa6" },
   N("Pippa hands you a print, still smelling faintly of fixer. It's you, at the long table, leaning toward Nell. Nell is explaining something. You look like you're listening with your whole body."),
@@ -566,7 +569,7 @@ TALK("bray", {
         O("\"Play me something loud.\"", [N("He climbs into the organ loft without a word, pulls out every stop he has, and plays a Bach toccata at a volume that makes the hymn books jump in the racks. The windows hum. It is glorious."), B("\"There. Now you've been to church.\""), UP("bray", "Asked for something loud"), LEARN("bray_like_2"), { time: 10 }]),
         O("\"Can I try? Just pull a couple of the knobs?\"", [B("\"The stops? Ah.\" A small, polite flinch, like a man watching someone pick up his reading glasses by the lenses. \"Better not. They're older than both of us put together, and twice as temperamental.\""), DOWN("bray", "Wanted to play with the organ stops"), LEARN("bray_dislike_2")])] }]),
     TOPIC("bray_bellows", "\"The organ sounds a bit... wheezy.\"", [
-      B("\"Wheezy. You're very kind. It sounds like a goat with a bad chest. The bellows leak, and the electric blower died in 1987, God rest it.\""),
+      B("\"Wheezy. You're very kind. It sounds like a goat with a bad chest. The bellows leak, and the electric blower died at Easter, God rest it.\""),
       B("\"So I put a notice on the Academy Job Board: a few coins to pump the bellows while I practice. Students come down, pump, complain, and go away with very strong arms.\""),
       LEARN("bray_3", "bray_fear"),
       NOTE("bray", "Pays students from the Job Board to pump the leaky organ bellows while he practices.")]),
@@ -713,7 +716,7 @@ CARDS("dorrit", {
     "Tobi, the Average Student": "\"Tobi. Average on his own. Four of him add up. That's a lesson, by the way, not a card.\"" },
   hero: { "Jenny, the Class Fairy": "\"Jenny. The class fairy. I always wanted one. I got Leo.\"" },
 });
-DUEL("dorrit", { need: 2, yes: "\"A game. Fine. I'll explain every move as I make it. You'll find that annoying. Good.\"", no: "\"Not now. Marking. Twenty-two essays on 'My Favorite Fish'. Eleven are about Leo's goldfish.\"",
+DUEL("dorrit", { need: 2, yes: "\"A game. Fine. I'll explain every move as I make it. You'll find that annoying. Good.\"", no: "\"Not now. Marking. Eleven essays on 'My Favorite Fish'. Six are about Leo's goldfish.\"",
   win: "\"Well played. I'd give that a nine. The one is for gloating, which you were about to do.\"", lose: "\"And that's why you count your Abilities before you attack. Write that down.\"" });
 SMALL("dorrit", { card: ["\"Confiscated. Leo was trading it for a biscuit. It's yours now; you can't be bribed with biscuits. Probably.\""], coins: ["\"Helper's fund. It's a biscuit tin. Don't argue.\""], thing: ["\"Lost property. Nobody has claimed it in a month. That makes it a prize.\""] });
 

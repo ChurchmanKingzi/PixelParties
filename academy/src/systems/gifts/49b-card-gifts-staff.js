@@ -752,7 +752,7 @@ G("josie", {
 G("dex", {
   tiers: {
     low: [ "\"Near mint.\" He checks the corners without meaning to. \"I'd give you two for it, and you're giving it me for nothing. Kids.\" He keeps it.",
-      "\"Thanks, son. Goes in the forty, not the binder. That's where cards earn their keep.\"" ],
+      "\"Thanks, son. Goes in the sixty, not the binder. That's where cards earn their keep.\"" ],
     mid: [ "\"Nice copy. Clean edges.\" A grunt that might be a thank-you. \"You'd get store credit for this, you know. ...Appreciated.\"",
       "\"Don't tell me what it cost you. Thanks. Bacon roll's on me Saturday.\"" ],
     high: [ "\"Son, I'd name you a price on that, and it'd be a good one.\" He doesn't. \"So I'm going to say thank you instead, which costs me more.\"" ],

@@ -31,7 +31,7 @@ Kleine Alltagsszene, warm und komisch; das Essen als Trost nach der Nacht.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~122 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lounge_galley` — 11-11-ferry-lounge.js:101 · ~122 Wörter
+- `lounge_galley` — 11-11-ferry-lounge.js:102 · ~122 Wörter
 
 **Auslöser:**
 - Platz `ferry_lounge` → `lounge_galley`

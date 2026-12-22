@@ -33,17 +33,17 @@ Ansel langsam, mit Pausen; Merrick laut, einmal flüsternd; Maeve trocken; Vigo 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (10, zusammen ~1698 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (10, zusammen ~1929 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_noor_ansel` — 71-q-noor.js:227 · ~361 Wörter
 - `q_noor_merrick` — 71-q-noor.js:257 · ~221 Wörter
 - `q_noor_maeve` — 71-q-noor.js:286 · ~102 Wörter
 - `q_noor_photo` — 71-q-noor.js:297 · ~195 Wörter
-- `q_noor_photo_look` — 71-q-noor.js:829 · ~70 Wörter
-- `q_noor_vigo_no` — 71-q-noor.js:325 · ~61 Wörter
-- `q_noor_vigo_hook` — 71-q-noor.js:337 · ~203 Wörter
-- `q_noor_vigo_wall` — 71-q-noor.js:347 · ~191 Wörter
-- `q_noor_vigo_bearing` — 71-q-noor.js:357 · ~183 Wörter
-- `q_noor_courier` — 71-q-noor.js:367 · ~111 Wörter
+- `q_noor_photo_look` — 71-q-noor.js:834 · ~70 Wörter
+- `q_noor_vigo_no` — 71-q-noor.js:329 · ~61 Wörter
+- `q_noor_vigo_hook` — 71-q-noor.js:341 · ~280 Wörter
+- `q_noor_vigo_wall` — 71-q-noor.js:351 · ~268 Wörter
+- `q_noor_vigo_bearing` — 71-q-noor.js:361 · ~260 Wörter
+- `q_noor_courier` — 71-q-noor.js:371 · ~111 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_ansel_day2` in Freetime ansel
@@ -93,7 +93,7 @@ Ansel langsam, mit Pausen; Merrick laut, einmal flüsternd; Maeve trocken; Vigo 
 - ruling courier (`q_noor_courier`)
 - Rowan erfährt rowan_x_q_courier („He read the Courier's report of the island final in the bound volumes in the Library. It …“) (`q_noor_courier`)
 
-**Figuren (Anzahl Redezeilen):** vigo (17), ansel (10), merrick (6), maeve (4)
+**Figuren (Anzahl Redezeilen):** vigo (23), ansel (10), merrick (6), maeve (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_noor_ansel` → Logik in 71-q-noor-ruling.js, Logik in 71-q-noor.js

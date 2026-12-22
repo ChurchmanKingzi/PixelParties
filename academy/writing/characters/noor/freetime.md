@@ -123,9 +123,9 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | post_placement | 1 | `Grund` | 19 | 5 | 1 | **0** | 12 Fakten |
 | evening1 | 1 | `Grund` | 13 | 4 | 1 | **0** | 9 Fakten |
 | day2 | 2 | `Grund` `rare_lobby` | 23 | 7 | 2 | **0** | 4 Fakten |
-| classes | 3, 5 | `Grund` | 10 | 3 | 0 | **0** | 3 Fakten |
+| classes | 3, 5 | `Grund` | 11 | 3 | 0 | **0** | 3 Fakten |
 | club_fair | 3–4 | `Grund` | 12 | 7 | 0 | **0** | 5 Fakten |
-| bonfire | 5–6 | `Grund` | 13 | 7 | 0 | **0** | 6 Fakten |
+| bonfire | 5–6 | `Grund` | 14 | 7 | 0 | **0** | 6 Fakten |
 | town | 6–7 | `Grund` | 13 | 6 | 0 | **0** | 3 Fakten |
 | beach | 7 | `Grund` | 10 | 4 | 0 | **0** | 5 Fakten |
 | week2 | ab 8 | `Grund` | 11 | 4 | 0 | **0** | 3 Fakten |
@@ -136,7 +136,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:2550` (9 Zeilen):
+`93-talk-g3.js:2575` (9 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … For the record: … + e.when + … + e.where +
 - [immer] \"Judge Circle tonight, seven o'clock, Seminar Room 2B. Bring a ruling you got wrong. Everybody has one by Monday. That is not a criticism. It is a statistic.\"

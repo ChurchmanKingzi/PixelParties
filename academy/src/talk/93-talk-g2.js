@@ -145,7 +145,9 @@ const P_NATHAN = [
   { when: UPK(), t: (s) => `"ROWAN! ${CAP(UP(s).t)}! I'm telling EVERYONE! I've told four people already and one of them was a gull!"` },
   { when: (s) => MORN(s) && KNOWS(s, "baylee_1"), t: `"Baylee's been up since four-thirty. He fixed something. He won't say what." Suspicious. "I think it was me."` },
   { when: LADDER, t: (s) => `"You're at ${LADDER(s)}! Ranked counts! Every game! I played four yesterday and lost three, but the fourth was AMAZING!"` },
-  `"Still no sighting of Lilia Mann. Her chair's still empty. The plot THICKENS, Rowan. It's practically soup."`,
+  { when: NF("lilia_recruited"), t: `"Still no sighting of Lilia Mann. Her chair's still empty. The plot THICKENS, Rowan. It's practically soup."` },
+  // nach der Anwerbung (55e-captains-choice.js, lilia_recruit): er hat sie gesehen, und sie kannte seinen Namen
+  { when: F("lilia_recruited"), t: `"Lilia Mann is REAL. She knew my NAME." He shows you the notebook. "Page twelve. I've crossed out the question mark. In PEN."` },
   { when: (s) => s.minutes >= 1050 && s.minutes < 1170, t: `"Supper! Mama's doing the thing with the beans! You know the thing! Nobody knows the thing! It's a SECRET thing!"` },
   { when: (s) => s.minutes >= 600 && s.minutes < 840, t: `"I'm going up to the Terraces after this! Come and watch me lose! No — WIN! Come and watch me win! Same thing, different face!"` },
   { when: AFTN, t: `"It's SO HOT. Baylee says it's 'fine'. Baylee says everything's fine. He'd say a volcano was fine. He'd fix the volcano."` },
@@ -476,26 +478,29 @@ TALK("nathan", "club_fair", [
       SAY("nathan", `"Of what's UP there, Rowan." He points straight up, at a perfectly ordinary gull. "That, for a start."`),
       LEARN("nathan_6"),
       NOTE("nathan", "Believes in aliens, and has joined the astronomy club to collect evidence.") ]),
-    OPT(`"Bonfire on Friday?"`, { when: (s) => s.day <= 5, steps: [
+    OPT(`"Bonfire on Friday?"`, { when: (s) => s.day <= 4, steps: [
       SAY("nathan", `"FRIDAY! Wood at six! I'm carrying the BIG logs! Baylee's carrying the bigger logs! Mama's carrying the shell!"`) ] })
   ] }
 ], FW("nathan"));
 
 TALK("nathan", "bonfire", [
   SAY("nathan", `"ROWAN! FIRE! Actual fire! I lost on the plank twice and I'm demanding a third rematch, which is a re-rematch-match!"`, { when: BONF_ON }),
-  SAY("nathan", `"And Mama's got a shell, and whoever holds it tells a true story and NOBODY interrupts. Nobody. Not even me. I don't know if I'll survive it."`, { when: BONF_ON }),
+  SAY("nathan", `"And Mama's got a shell, and whoever holds it tells a true story and NOBODY interrupts. Nobody. Not even me. I don't know if I'll survive it."`, { when: AND(BONF_ON, T(0, 1260)) }),
   SAY("nathan", `"My voice is gone. I'm whispering. THIS is me whispering."`, { when: NOT(BONF_ON) }),
   NAR(`It is not.`, { when: NOT(BONF_ON) }),
   // bf_stayed_away (bf_wall, 52-bonfire.js): Rowan blieb dem Feuer fern (erledigt O-031)
   SAY("nathan", `"You weren't THERE. Mama counted heads at the fire and you weren't one. You stayed IN? On FIRE night?" A pause. "That's allowed. I'm just saying I counted too."`, { when: AND(NOT(BONF_ON), F("bf_stayed_away")) }),
-  SAY("nathan", `"Did you hear my shell story? About my brothers and the canoe? It went on a bit. Mama had to take the shell off me."`, { when: AND(NOT(BONF_ON), NF("bf_stayed_away")) }),
+  SAY("nathan", `"Did you hear my shell story? About my brothers and the canoe? It went on a bit. Mama had to take the shell off me."`, { when: AND(NOT(BONF_ON), NF("bf_stayed_away"), NF("bf_nathan_heard")) }),
+  // bf_nathan_heard (bf_shell, 52-bonfire.js): Rowan ist die ganze Geschichte über sitzen geblieben
+  SAY("nathan", `"You heard ALL of it! The canoe AND the goat! Mama had to take the shell off me, and you were STILL sitting there!"`, { when: AND(NOT(BONF_ON), NF("bf_stayed_away"), F("bf_nathan_heard")) }),
   SAY("nathan", `"So you missed my shell story. About my brothers and the canoe. It went on a bit. Mama had to take the shell off me."`, { when: AND(NOT(BONF_ON), F("bf_stayed_away")) }),
   Object.assign(LEARN("nathan_x_shell_story", "nathan_3"), { when: NOT(BONF_ON) }),
   { choice: [
-    OPT(`"Tell me the canoe story."`, [
+    // erst nach dem Feuer (vorher ist von einem Kanu noch nirgends die Rede), und nur, wenn Rowan sie nicht schon ganz gehört hat
+    OPT(`"Tell me the canoe story."`, { when: AND(NOT(BONF_ON), NF("bf_nathan_heard")), steps: [
       SAY("nathan", `"Okay, so there's four of us and one canoe and a lake, and — no. NO. It's a shell story. You need a shell. I'll find you a shell."`),
       LEARN("nathan_3"),
-      AFF("nathan", 1, "Wanted the canoe story") ]),
+      AFF("nathan", 1, "Wanted the canoe story") ] }),
     OPT(`"How much do you owe Tomi now?"`, [
       SAY("nathan", `"Owe is a strong word! Tomi says six. I say a rematch. We've agreed to disagree, loudly, which is how I agree with everybody."`),
       LEARN("nathan_4"),
@@ -916,7 +921,7 @@ TALK("baylee", "club_fair", [
             LEARN("baylee_dislike_1"),
             AFF("baylee", -1, "Wanted to bring a crowd to my lesson") ])
         ] } ]),
-    OPT(`"Bonfire on Friday?"`, { when: (s) => s.day <= 5, steps: [
+    OPT(`"Bonfire on Friday?"`, { when: (s) => s.day <= 4, steps: [
       SAY("baylee", `"Wood at six." A pause. "Willas said bring a lot. I'll bring a lot."`) ] })
   ] }
 ], FW("baylee"));
@@ -1042,10 +1047,10 @@ TALK("baylee", "week2", [
 ]);
 
 TALK("baylee", "tod", [
-  SAY("baylee", `"Walked the kid up to the Tower." A pause. "Played him cards till nine. He beat me twice."`),
+  SAY("baylee", `"Walked the kid up to the Tower." A pause. "Played him cards till half past nine. Says he won four." A longer one. "Two."`),
   LEARN("baylee_x_walked_branden"),
   FEEL("baylee", "branden", 1, "Spent the evening playing cards with him"),
-  SAY("baylee", `"Didn't let him." A longer pause. "He just did."`),
+  SAY("baylee", `"Didn't let him." He thinks about it. "He just did."`),
   SAY("baylee", `"Heard you lot laughing, from the path. Sounded like a good one."`),
   TELL("baylee", "rowan_x_at_truth_or_dare"),
   { choice: [
@@ -1321,7 +1326,7 @@ TALK("ed", "classes", [
   SAY("ed", `"First real class! Professor Ashdown said the ruins are 'outside the syllabus.' OUTSIDE! That's where all the good stuff is!"`, { when: D(3) }),
   Object.assign(LEARN("ed_want"), { when: D(3) }),
   SAY("ed", `"Coach made me run a lap of the dome for being late. I was late because I found a crab. Big one. I put him back."`, { when: NOT(D(3)) }),
-  SAY("ed", `"Also there's homework. Probability. I read the first question nine times. Can I look at yours? Not copy. Look."`),
+  SAY("ed", `"Also there's homework. Probability! For NEXT Tuesday! It hasn't even started! I read the first question nine times. Can I look at yours? Not copy. Look."`),
   { choice: [
     OPT(`"You can look. Not copy."`, [
       NAR(`He looks for a very long time, mouthing the numbers.`),
@@ -1357,19 +1362,22 @@ TALK("ed", "club_fair", [
       FEEL("viktor", "ed", 1, "Carries a second water bottle for him"),
       NOTE("ed", "Viktor told him to stop following him; now Ed goes ahead of him instead."),
       NOTE("viktor", "Has started carrying a second water bottle. Ed thinks it is for him.") ]),
-    OPT(`"Bonfire on Friday?"`, { when: (s) => s.day <= 5, steps: [
+    OPT(`"Bonfire on Friday?"`, { when: (s) => s.day <= 4, steps: [
       SAY("ed", `"Wood at six! Fire at quarter to seven! Firelight duels! A ghost story! Is it dangerous? It's a little bit dangerous. It's FIRE."`) ] })
   ] }
 ], FW("ed"));
 
+const ED_TOLD = AND(D(5), OR(F("bf_ghost_done"), T(1315, 1440)));
 TALK("ed", "bonfire", [
   SAY("ed", `"Fiona's doing a ghost story later! A real one, from where she grew up! Is it far? Is it dangerous?"`, { when: AND(BONF_ON, T(0, 1300)) }),
   Object.assign(LEARN("fiona_x_ghost_story"), { when: AND(BONF_ON, T(0, 1300)) }),
   SAY("ed", `"And I've eaten four hot dogs, and Rafa keeps giving me more. I think he thinks I'm the fire."`, { when: BONF_ON }),
-  SAY("ed", `"Fiona's ghost story! With a PROPER ending! I slept great. In a scared way."`, { when: OR(NOT(BONF_ON), T(1300, 1440)) }),
-  Object.assign(LEARN("fiona_x_ghost_story"), { when: OR(NOT(BONF_ON), T(1300, 1440)) }),
-  SAY("ed", `"Then I fell asleep in the sand and woke up with a crab on my hat. Didn't take off the hat. Took off the crab. Priorities."`, { when: NOT(BONF_ON) }),
-  Object.assign(LEARN("ed_1"), { when: NOT(BONF_ON) }),
+  // Fiona erzählt an Tag 5 ab 21:40 (bf_ghost, 52-bonfire.js); geschlafen hat Ed erst am Morgen von Tag 6
+  SAY("ed", `"Fiona's ghost story! With a PROPER ending! I'm not sleeping tonight. I'm keeping my boots ON."`, { when: ED_TOLD }),
+  SAY("ed", `"Fiona's ghost story! With a PROPER ending! I slept great. In a scared way."`, { when: NOT(D(5)) }),
+  Object.assign(LEARN("fiona_x_ghost_story"), { when: OR(NOT(D(5)), ED_TOLD) }),
+  SAY("ed", `"Then I fell asleep in the sand and woke up with a crab on my hat. Didn't take off the hat. Took off the crab. Priorities."`, { when: NOT(D(5)) }),
+  Object.assign(LEARN("ed_1"), { when: NOT(D(5)) }),
   { choice: [
     OPT(`"Slow down on the hot dogs."`, { when: BONF_ON, steps: [
       SAY("ed", `"Can't. Rafa's watching. He looks so happy when I eat. It'd be cruel."`),
@@ -1380,7 +1388,7 @@ TALK("ed", "bonfire", [
           OPT(`"Fair. Pace yourself, then."`, [
             SAY("ed", `"I'm pacing! This IS the pace!"`) ])
         ] } ] }),
-    OPT(`"Did the story scare you?"`, { when: OR(NOT(BONF_ON), T(1300, 1440)), steps: [
+    OPT(`"Did the story scare you?"`, { when: NOT(D(5)), steps: [
       SAY("ed", `"Nah." A pause. "Bit. The bit with the door. I kept my boots on all night, in case I had to go and check."`),
       AFF("ed", 1, "Asked if I was scared"),
         { choice: [
@@ -1805,7 +1813,7 @@ TALK("tomi", "club_fair", [
       { time: 15 } ] }),
     OPT(`"Pilar must like you."`, { when: NOT(FAIR_ON), steps: [
       SAY("tomi", `"Pilar likes things on time. I'm a thing on time."`) ] }),
-    OPT(`"Book on the bonfire?"`, { when: (s) => s.day <= 5, steps: [
+    OPT(`"Book on the bonfire?"`, { when: (s) => s.day <= 4, steps: [
       SAY("tomi", `"Small bets on the firelight plank, Friday from quarter past eight. Nobody loses more than a skewer." A grin. "Except Nathan. Nathan loses socks."`) ] })
   ] }
 ], POOL("tomi", P_TOMI));
@@ -2177,7 +2185,7 @@ TALK("viktor", "club_fair", [
             SAY("viktor", `"Then I'd have two." A long pause. "I walk on my own. It isn't personal."`),
             AFF("viktor", -1, "Offered to walk with me") ])
         ] } ]),
-    OPT(`"Going to the bonfire?"`, { when: (s) => s.day <= 5, steps: [
+    OPT(`"Going to the bonfire?"`, { when: (s) => s.day <= 4, steps: [
       SAY("viktor", `"Friday." A pause. "Fire on a beach, at night, with the tide coming in at ten." He checks the compass. "I'll be there."`) ] })
   ] }
 ], FW("viktor"));
@@ -2631,7 +2639,7 @@ TALK("sammy", "club_fair", [
       SAY("sammy", `"Don't —" Very quietly. "Don't tell anyone that. It's true, but don't."`),
       LEARN("sammy_10"),
       NOTE("sammy", "Is good at the unglamorous side of crew work, chair plans and cable runs, and hides it because it isn't mysterious.") ]),
-    OPT(`"Going to the bonfire on Friday?"`, { when: (s) => s.day <= 5, steps: [
+    OPT(`"Going to the bonfire on Friday?"`, { when: (s) => s.day <= 4, steps: [
       SAY("sammy", `"I'm going to stand at the edge of the light." Low. "Where the figure at the edge of the light always stands." Ordinary: "Is that a cliché? It might be a cliché."`) ] })
   ] }
 ], POOL("sammy", P_SAMMY));
@@ -3099,7 +3107,7 @@ TALK("tobias", "club_fair", [
     OPT(`"You should start a boxing club."`, [
       SAY("tobias", `"Who'd come?" He thinks. "Ed. Ed'd come, and get hit, and say thank you. Dead nice, Ed." A rare, crooked half-smile. "Might be worth it."`),
       AFF("tobias", 1, "Suggested a boxing club") ]),
-    OPT(`"Going to the bonfire?"`, { when: (s) => s.day <= 5, steps: [
+    OPT(`"Going to the bonfire?"`, { when: (s) => s.day <= 4, steps: [
       SAY("tobias", `"Friday." A pause. "Fires on a beach. Tower kids and us skint lot." A level look. "I'll be there."`) ] })
   ] }
 ], POOL("tobias", P_TOBIAS));
@@ -3526,7 +3534,7 @@ TALK("dmitri", "club_fair", [
       TELL("dmitri", "rowan_x_astronomy_club"),
       AFF("dmitri", 1, "Joined the astronomy club"),
       { flag: "talk_dmitri_astronomy" } ] }),
-    OPT(`"Bonfire on Friday?"`, { when: (s) => s.day <= 5, steps: [
+    OPT(`"Bonfire on Friday?"`, { when: (s) => s.day <= 4, steps: [
       SAY("dmitri", `"A fire at night on a beach." A pause. "Yes. That is my kind of party. It starts at the right time."`) ] }),
     OPT(`"Will you be looking for anything in particular?"`, [
       SAY("dmitri", `"The moon." Simply. "It is the only thing on this island that keeps my hours. My deck waits for it. So do I. I am good at waiting. It is the only thing insomnia teaches."`),
@@ -3869,7 +3877,7 @@ TALK("freddie", "day2@spectral_terrace", [
 
 TALK("freddie", "classes", [
   ...PREB(PRE3),
-  SAY("freddie", `"First design class! They gave us a blank frame and said 'a Creature'. I drew a hermit crab. The girl with ink on her fingers said 'cost?' I said 'a shell'."`, { when: D(3) }),
+  SAY("freddie", `"First design class is FRIDAY and I've started already! Blank frame, one Creature. I drew a hermit crab. The girl with ink on her fingers said 'cost?' I said 'a shell'."`, { when: D(3) }),
   Object.assign(LEARN("freddie_x_crab_card"), { when: D(3) }),
   SAY("freddie", `"Card design with Chuck! He looked at my crab and said, 'Ah, a squatter.' That's EXACTLY it. Nobody else got that he's a squatter."`, { when: NOT(D(3)) }),
   Object.assign(LEARN("freddie_x_crab_card"), { when: NOT(D(3)) }),
@@ -3922,7 +3930,7 @@ TALK("freddie", "club_fair", [
       NOTE("freddie", "Stays under a little longer each time the lifeguard counts, 'to keep her interested'.") ]),
     OPT(`"When does the swim squad train?"`, [
       SAY("freddie", `"Mornings, early, at the pool. Sunny says six thirty. I said the sea's open all night. She wrote something down."`) ]),
-    OPT(`"Coming to the bonfire?"`, { when: (s) => s.day <= 5, steps: [
+    OPT(`"Coming to the bonfire?"`, { when: (s) => s.day <= 4, steps: [
       SAY("freddie", `"Friday at the Commons pit! Wouldn't miss it. If I get the talking shell I'm telling them about the octopus again."`) ] })
   ] }
 ], POOL("freddie", P_FREDDIE));
