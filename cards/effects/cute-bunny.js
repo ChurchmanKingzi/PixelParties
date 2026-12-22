@@ -15,14 +15,12 @@
 //  2. DRAW-ON-BATCH (while Bunny is in SUPPORT)
 //     — same trigger condition, BUT only when
 //     the batch was driven "through an effect":
-//     draw 1 card. The engine's
-//     `onForcedDiscardBatchEnd` hook is fired
-//     ONLY by `actionPromptForceDiscard` (which
-//     covers all card-driven cost / effect
-//     discards) and NOT by `enforceHandLimit`
-//     (which is the rule-driven hand cleanup),
-//     so the "through an effect" qualifier maps
-//     cleanly to "this hook fired".
+//     draw 1 card. Der Regel-Abwurf am Zugende
+//     (Handlimit) meldet sich mit
+//     `_handLimitRegel: true`: er ist kein Effekt
+//     und zieht nichts — die BESCHWÖRUNG aus der
+//     Hand (1.) bietet er aber an (Spielgestalter
+//     22.12.2026; ihr Text verlangt keinen Effekt).
 //
 //  Wiring notes:
 //    • Engine carries the per-batch and per-
@@ -99,10 +97,9 @@ module.exports = {
       const zone = ctx.card?.zone;
 
       // ── Effect 2: while in support, draw 1 ───────────────────────
-      // No cancel option — passive draw. The "through an effect"
-      // qualifier is satisfied by the hook's existence (engine
-      // doesn't fire it for hand-limit cleanups).
+      // No cancel option — passive draw. „through an effect": der Regel-Abwurf am Zugende zählt nicht.
       if (zone === 'support') {
+        if (ctx._handLimitRegel) return;
         await ctx.drawCards(pi, 1);
         engine.log('cute_bunny_draw', { player: ps.username, batchCount: myCount });
         engine.sync();

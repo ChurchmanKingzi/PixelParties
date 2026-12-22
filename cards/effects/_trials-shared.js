@@ -35,7 +35,9 @@
 //     `ps._attackSpellLockedTurn = gs.turn`, das die Engine in
 //     `validateActionPlay` abfragt. Der Riegel wird auch dann
 //     gestempelt, wenn der Effekt ins Leere lief — die Pruefung war
-//     trotzdem abgelegt.
+//     trotzdem abgelegt. Ebenso bei einer NEGIERTEN Prüfung (Spielgestalter
+//     22.12.2026, `onFizzledPlay` der fünf Karten): Riegel und Zählung für
+//     The Final Trial gelten auch dann.
 //     ★ `The Final Trial` traegt diesen Riegel NICHT: sein Text
 //     nennt ihn nicht, er hat stattdessen die Erste-Aktion-Bedingung.
 // ═══════════════════════════════════════════

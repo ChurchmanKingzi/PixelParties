@@ -78,10 +78,10 @@ module.exports = {
     // ★ W22a (Al, 20.10.2026, „Hero you control": „Nur der aktuelle Kontrolleur, inklusive eines temporaeren Kontrolleurs"): Helden, die `pi` kontrolliert
     // (nicht der abgegebene eigene Held, dafuer der uebernommene der Gegenspalte).
     const hasFreeZone = engine && engine.heroesControlledBy ? engine.heroesControlledBy(pi).some(({ physOwner, heroIdx: hi, hero: h }) =>
-      h?.name && h.hp > 0 &&
+      h?.name &&   // auch gefallene Helden, wie die Zonenwahl unten (Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden)
       (gs.players[physOwner]?.supportZones?.[hi] || []).some(slot => (slot || []).length === 0),
     ) : (ps.heroes || []).some((h, hi) =>
-      h?.name && h.hp > 0 &&
+      h?.name &&
       (ps.supportZones?.[hi] || []).some(slot => (slot || []).length === 0),
     );
     if (hasFreeZone) return true;

@@ -39,7 +39,7 @@ module.exports = {
 
       const plaetze = [];
       for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
-        if (!hero?.name || hero.hp <= 0) continue;
+        if (!hero?.name) continue;   // auch gefallene Helden (Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden)
         const z = ersteFreieZone(engine, physOwner, hi);
         if (z >= 0) plaetze.push({ side: physOwner, heroIdx: hi, slot: z });
       }

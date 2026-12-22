@@ -27,7 +27,8 @@
 //  „The equipped Hero cannot summon any Creatures except 'Cute' Creatures": Equip-Hook `canPlayCard` (wie bei Cute Princess Mary, nur an der Ausrüstung statt am Helden; die Krone
 //  stempelt sich dafür `counters.treatAsEquip` wie die Idej-Schwerter — nur markierte Ausrüstung wird gefragt):
 //  die Engine fragt ihn für JEDE Spielbarkeit — Ausgrauen im Client, `validateActionPlay` beim Beschwören aus der Hand. Spells, Attacks, Abilities und Artifacts bleiben
-//  unberührt. Gilt für das Beschwören aus der HAND durch den Träger; Beschwörungen durch Karteneffekte (Living Illusion, Wiederbelebung …) sind keine Plays des Helden.
+//  unberührt. ★ Spielgestalter 22.12.2026: gilt für JEDE Beschwörung durch den Träger, auch per Effekt (Necromancy, Monster in a Bottle, Calamitusk …): derselbe Filter als
+//  `darfKreaturBeschwoeren`, gefragt in `heroMeetsLevelReq`. Nur „place"-Effekte (Living Illusion, Teal Fishing Rod …) beschwören nicht MIT dem Helden und bleiben frei.
 //
 //  ── Bild und Klang ──────────────────────────────────────────────────────
 //  `play_zone_animation` `crown_flutter` (Pixelart, Brett-Animation am Platz der Krone, Hülle `ppSalve`; Vorlage: das Kartenbild — die goldene Krone mit den beiden weißen Flügeln):
@@ -100,6 +101,10 @@ module.exports = {
   canPlayCard(gs, playerIdx, heroIdx, cardData, engine) {
     if (!cardData || !hasCardType(cardData, 'Creature')) return true;
     return anyName(cardData, (n) => hasCuteInName(n)) || heroHasCuteWings(engine, playerIdx, heroIdx);
+  },
+  /** Dieselbe Regel für Effekt-Beschwörungen durch den Träger (`engine.heldBeschwoerSperre`). */
+  darfKreaturBeschwoeren(engine, seite, heroIdx, cardData) {
+    return this.canPlayCard(engine.gs, seite, heroIdx, cardData, engine);
   },
 
   hooks: {

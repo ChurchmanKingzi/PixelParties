@@ -45,13 +45,13 @@ module.exports = {
     // Must have 1+ free Support Zone
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
       const hero = ps.heroes[hi];
-      if (!hero?.name || hero.hp <= 0) continue;
+      if (!hero?.name) continue;   // Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden
       for (let zi = 0; zi < 3; zi++) {
         if (((ps.supportZones[hi] || [])[zi] || []).length === 0) return true;
       }
     }
     // W62a: oder (Alice-Teilung) die Zone einer GLEICHNAMIGEN Creature fuer eine der Karten
-    return eligibleNames.some(cn => engine.beschwoerZonenFuer(pi, cn, { livingHeroesOnly: true }).some(z => z.shared));
+    return eligibleNames.some(cn => engine.beschwoerZonenFuer(pi, cn, { namedHeroesOnly: true }).some(z => z.shared));
   },
 
   async onCreatureEffect(ctx) {
@@ -101,7 +101,7 @@ module.exports = {
     let freeZones = [];
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
       const hero = ps.heroes[hi];
-      if (!hero?.name || hero.hp <= 0) continue;
+      if (!hero?.name) continue;
       if (!engine.isCreatureSummonable(chosenName, pi, hi, { _bypassBeforeSummon: true })) continue;
       for (let zi = 0; zi < 3; zi++) {
         if (((ps.supportZones[hi] || [])[zi] || []).length === 0) {
@@ -110,7 +110,7 @@ module.exports = {
       }
     }
     // W62a: + Zonen gleichnamiger Creatures (Alice-Teilung), hinter den freien
-    for (const z of engine.beschwoerZonenFuer(pi, chosenName, { livingHeroesOnly: true })) {
+    for (const z of engine.beschwoerZonenFuer(pi, chosenName, { namedHeroesOnly: true })) {
       if (z.shared && engine.isCreatureSummonable(chosenName, pi, z.heroIdx, { _bypassBeforeSummon: true })) freeZones.push({ heroIdx: z.heroIdx, slotIdx: z.slotIdx, shared: true, label: z.label });
     }
     freeZones = require('./_alice-shared').geteiltZuerst(freeZones);   // W63a (Al, 22.10.2026): erst die geteilte Zone, DANN die erste leere

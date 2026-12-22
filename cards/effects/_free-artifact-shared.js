@@ -26,7 +26,10 @@
 //                   Ablage/Gelöscht/Deck/Hand des Diebs wie im Kettenfenster bestimmt; `keepInHand`: Hand) → `afterArtifactUsed`,
 //                   `onAnyActionResolved`, ggf. Zugende (`_spellEndsTurn`).
 //                   Bricht der Spieler die Zielwahl ab oder meldet das `resolve` `aborted`/`cancelled`, liegt die Karte wieder OBEN im Deck.
-//    • NICHT spielbar (bleiben im Deck): Reaction ohne `proactivePlay`, Surprise, Area, Artifact Creatures (feste Beschwörungsbedingungen), `neverPlayable`,
+//    • AREA (Smuggler's Pier) und Artifact Creatures, die sich selbst auf einen gewählten Platz legen (Powder Keg: `placesOnOpponentBoard`) → spielbar wie ein
+//                   normales Artifact (Spielgestalter 22.12.2026: „beides erlauben"). Ist der Platz dafür nicht frei (eigene Area Zone / eine Support Zone eines
+//                   gegnerischen Helden), sind sie nicht spielbar; der Aufrufer zeigt das sichtbare Fizzeln (`fizzleOhnePlatz`).
+//    • NICHT spielbar (bleiben im Deck): Reaction ohne `proactivePlay`, Surprise, die übrigen Artifact Creatures (feste Beschwörungsbedingungen), `neverPlayable`,
 //      Boomerangs Artifact-Sperre, Hand-/Zieh-/Stapel-/Beschwörungs-/Such-Sperren der Karte, das kartenseitige Spielbarkeits-Tor (`canPlayWithHero`,
 //      `canActivate`), eine Zielkarte ohne gültiges Ziel, Item Lock ohne Handkarte zum Löschen.
 // ═══════════════════════════════════════════
@@ -74,9 +77,9 @@ function spielweg(engine, pi, name) {
 
   // Alles Weitere: Normal (auch Reaction mit `proactivePlay`).
   if (!script) return null;
-  if (hasCardType(cd, 'Creature')) return null;   // Artifact Creatures: feste Beschwörungsbedingungen
+  if (hasCardType(cd, 'Creature') && !script.placesOnOpponentBoard) return null;   // Artifact Creatures: feste Beschwörungsbedingungen (Powder Keg legt sich selbst)
   const unterarten = (cd.subtype || '').toLowerCase().split('/').map(t => t.trim());
-  if (unterarten.some(t => t === 'surprise' || t === 'area' || t === 'creature')) return null;
+  if (unterarten.includes('surprise')) return null;
   if (unterarten.includes('reaction') && !script.proactivePlay) return null;
 
   // Das kartenseitige Spielbarkeits-Tor, gegen ALLE eigenen Helden (gesperrt ist die Karte nur, wenn sie bei keinem spielbar wäre).
@@ -105,6 +108,20 @@ function spielweg(engine, pi, name) {
     return 'artifact';
   }
   return typeof script.resolve === 'function' ? 'artifact' : null;
+}
+
+/**
+ * Area bzw. selbst platzierte Artifact Creature, die nur am fehlenden Platz (oder einer Area-Sperre) scheitert: sichtbar fizzeln (Spielgestalter 22.12.2026). Andere unspielbare
+ * Artifacts (Reaction …) zeigen nichts. Gibt true zurück, wenn gefizzelt wurde; die Karte bleibt oben im Deck.
+ */
+async function fizzleOhnePlatz(engine, pi, name, source) {
+  const cd = engine._getCardDB()[name];
+  const script = loadCardEffect(name);
+  if (!cd || !script || !hasCardType(cd, 'Artifact') || spielweg(engine, pi, name)) return false;
+  const area = (cd.subtype || '').toLowerCase().split('/').some(t => t.trim() === 'area');
+  if (!area && !script.placesOnOpponentBoard) return false;
+  await engine.zeigeFizzle(name, { playerIdx: pi, grund: 'no_zone', log: true });
+  return true;
 }
 
 /** Equipment: Platz wählen (Karte liegt in der Mitte), Flug aus der Mitte auf den Platz, anlegen. */
@@ -178,6 +195,8 @@ async function spieleNormal(engine, pi, name, key, source) {
   if (!(await engine.takeFromPile(pi, 'deck', 0, { source }))) return false;
   engine.log('free_artifact_played', { player: ps.username, card: name, as: 'artifact', by: source });
   engine._trackTerrorResolvedEffect?.(pi, name);
+  // Eine Area legt sich als INSTANZ aufs Brett (`placeArea`); von der Hand kommt sie hier nicht.
+  const areaInst = (engine._getCardDB()[name]?.subtype || '').toLowerCase() === 'area' ? engine._trackCard(name, pi, 'deck', -1, -1) : null;
   const zurueck = () => { engine.returnToPile(pi, 'deck', name, 0); engine.sync(); };   // unverrichtet zurück oben aufs Deck
 
   // ③ Kettenfenster + Wirkung (Gratis-Scope erst für die Wirkung selbst: die Reaktionen des Spielers sind nicht gratis)
@@ -188,7 +207,8 @@ async function spieleNormal(engine, pi, name, key, source) {
       cardName: name, owner: pi, cardType: 'Artifact', goldCost: 0,
       resolve: async () => engine.kostenlosSpielen(pi, async () => {
         if (zielend) await engine.gateVorZielen(pi, name, selectedIds, validTargets);
-        return script.resolve ? await script.resolve(engine, pi, selectedIds, validTargets) : undefined;
+        engine._gratisArtifactInst = areaInst;
+        try { return script.resolve ? await script.resolve(engine, pi, selectedIds, validTargets) : undefined; } finally { engine._gratisArtifactInst = null; }
       }),
     });
   } catch (err) {
@@ -197,6 +217,7 @@ async function spieleNormal(engine, pi, name, key, source) {
   }
   await engine._delay(100);
 
+  if (areaInst && areaInst.zone !== 'area') engine._untrackCard(areaInst.id);   // negiert/abgebrochen: die Karte ist wieder nur ein Stapeleintrag
   const rr = kette.resolveResult;
   if (engine.nimmOpferFizzle?.() && rr) { delete rr.aborted; delete rr.cancelled; }   // gerettetes Opfer: fizzelt, ist aber gespielt
   if (!kette.negated && (rr?.aborted || rr?.cancelled)) { zurueck(); return false; }
@@ -259,4 +280,4 @@ async function spieleKostenlos(engine, pi, name, opts = {}) {
     : await spieleNormal(engine, pi, name, key, source);
 }
 
-module.exports = { spielweg, spieleKostenlos };
+module.exports = { spielweg, spieleKostenlos, fizzleOhnePlatz };

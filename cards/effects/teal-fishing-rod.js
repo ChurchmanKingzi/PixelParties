@@ -49,20 +49,20 @@ function kandidaten(engine, pi) {
     .map(([name, count]) => ({ name, source: 'discard', count }));
 }
 
-/** Freie Plaetze lebender Helden, die `pi` kontrolliert, auf denen diese Creature liegen darf. */
+/** Freie Plaetze der Helden, die `pi` kontrolliert, auf denen diese Creature liegen darf — auch gefallener (Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden). */
 function zonenFuer(engine, pi, cardName) {
   const out = [];
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
-    if (!h?.name || h.hp <= 0) continue;
+    if (!h?.name) continue;
     if (engine.isSupportZoneLocked(physOwner, hi, { source: CARD_NAME, cardName, via: 'place' })) continue;
     if (cardName && !engine.isCreatureSummonable(cardName, physOwner, hi, { _bypassBeforeSummon: true })) continue;
     for (let si = 0; si < 3; si++) {
       if (engine.supportSlotBelegt(physOwner, hi, si)) continue;
-      out.push({ owner: physOwner, heroIdx: hi, slotIdx: si, label: `${h.name} — Slot ${si + 1}` });
+      out.push({ owner: physOwner, heroIdx: hi, slotIdx: si, label: `${h.name}${h.hp <= 0 ? ' (KO)' : ''} — Slot ${si + 1}` });
     }
   }
   // W63a (Al, 22.10.2026): mit Alice-Teilung zaehlt auch die Zone einer GLEICHNAMIGEN Creature als „free" — geteilte Zone zuerst, dann die erste leere.
-  return require('./_alice-shared').mitGeteilten(engine, pi, cardName, out, { source: CARD_NAME },
+  return require('./_alice-shared').mitGeteilten(engine, pi, cardName, out, { source: CARD_NAME, livingHeroesOnly: false, namedHeroesOnly: true },
     z => !engine.isSupportZoneLocked(z.owner, z.heroIdx, { source: CARD_NAME, cardName, via: 'place' })
       && (!cardName || engine.isCreatureSummonable(cardName, z.owner, z.heroIdx, { _bypassBeforeSummon: true })));
 }

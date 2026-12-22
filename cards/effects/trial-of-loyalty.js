@@ -84,6 +84,8 @@ module.exports = {
   blockedBySearchLock: true,
   oncePerGame: true,
   oncePerGameKey: TRIAL_KEYS[CARD_NAME],
+  // Auch eine negierte/fizzelnde Prüfung ist abgelegt (Spielgestalter 22.12.2026): der Riegel „keine weiteren Attacks/Spells" gilt, und sie zählt für The Final Trial.
+  onFizzledPlay: ({ gs, pi }) => { stampTrialLock(gs, pi); },
 
   // Vorderer Riegel — die Runde muss Trial-oder-nichts sein.
   // Anders als bei Coolness/Dominance KEINE zusaetzliche

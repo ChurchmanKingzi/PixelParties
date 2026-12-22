@@ -78,6 +78,7 @@ function levelMaxNCreatureNames(engine, pi, hand, maxLevel, heroIdx = -1) {
     // „regardless of its level" — nur das LEVEL entfaellt; die kartenseitigen
     // Beschwoerungstore (`canSummon`: Gigantisaurier, Guardian Beasts …) gelten (A07-04).
     if (heroIdx >= 0 && !engine.isCreatureSummonable(cn, pi, heroIdx)) continue;
+    if (heroIdx >= 0 && engine.heldBeschwoerSperre(pi, heroIdx, cd)) continue;   // Cute Crown/Mary: „cannot summon any Creatures except …" (nur das LEVEL entfällt)
     if (heroIdx >= 0 && zonenFuer(engine, pi, heroIdx, cn).length === 0) continue;   // W63a: frei oder (Alice) geteilt
     out.push(cn);
   }

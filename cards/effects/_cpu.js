@@ -9414,6 +9414,9 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
         if (oppPool.length > 0) pool = oppPool;
       }
     } catch { /* ignore — fall through to uniform pick */ }
+    // „place"-Effekte bieten auch Zonen gefallener Helden an (Spielgestalter 22.12.2026) — die CPU nimmt sie nur, wenn sonst keine bleibt.
+    const poolLebend = pool.filter(zz => (engine.gs.players[zz.owner ?? zz.ownerIdx ?? cpuIdx]?.heroes?.[zz.heroIdx]?.hp ?? 1) > 0);
+    if (poolLebend.length > 0) pool = poolLebend;
     // W63a (Al, 22.10.2026: „erst die geteilte Zone, sofern Alices Effekt aktiv ist, DANN die erste leere"): die CPU nimmt eine geteilte Zone vor den freien.
     const poolGeteilt = pool.filter(zz => zz.shared);
     if (poolGeteilt.length > 0) pool = poolGeteilt;

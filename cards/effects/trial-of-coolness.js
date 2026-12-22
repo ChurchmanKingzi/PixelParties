@@ -89,6 +89,8 @@ module.exports = {
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   oncePerGame: true,
   oncePerGameKey: ONCE_PER_GAME_KEY,
+  // Auch eine negierte/fizzelnde Prüfung ist abgelegt (Spielgestalter 22.12.2026): der Riegel „keine weiteren Attacks/Spells" gilt, und sie zählt für The Final Trial.
+  onFizzledPlay: ({ gs, pi }) => { stampTrialLock(gs, pi); },
 
   // Pre-resolution gates:
   //   • At least one eligible target must exist.

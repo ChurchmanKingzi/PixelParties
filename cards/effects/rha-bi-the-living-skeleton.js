@@ -127,7 +127,7 @@ function moeglicheZiele(engine, pi) {
   const out = [];
   for (let hi = 0; hi < helden.length; hi++) {
     const h = helden[hi];
-    if (!h?.name || h.hp <= 0) continue;
+    if (!h?.name) continue;   // auch gefallene Helden (Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden); den Schaden beim Einsammeln bekommen nur lebende
     if (schonGewaehlt(engine, pi, hi)) continue;          // ★ je ZUG, s.o.
     if (freierSlot(engine, gegner, hi) < 0) continue;
     out.push({ id: `hero-${gegner}-${hi}`, type: 'hero', owner: gegner, heroIdx: hi, cardName: h.name });
@@ -204,6 +204,7 @@ module.exports = {
     let wenigste = Infinity;
     for (const t of ziele) {
       const h = engine?.gs?.players?.[t.owner]?.heroes?.[t.heroIdx];
+      if (h && h.hp <= 0) continue;   // gefallene Helden nur, wenn sonst keiner bleibt (kein Schaden mehr moeglich)
       const hp = h?.hp ?? Infinity;
       if (hp < wenigste) { wenigste = hp; bestes = t; }
     }

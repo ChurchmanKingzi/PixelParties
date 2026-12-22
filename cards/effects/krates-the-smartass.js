@@ -76,6 +76,10 @@ module.exports = {
     const kp = gs.players[k];
     if (!ps || !kp || gs.result) return false;
     if (engine.handZugangGesperrt(k)) return false;       // der Krates-Spieler darf keine Karten auf die Hand nehmen
+    if (engine.borisHidesOpponentSide(k)) {               // Boris beim Suchenden: seine Karten kommen nicht auf Krates' Hand — die Suche läuft normal
+      await engine.borisGreiftEin(k, { art: 'hand', quelle: CARD_NAME });
+      return false;
+    }
 
     const cardDB = engine._getCardDB();
     const spec = opts?.searchSpec || artFilter(cardDB, firstName);

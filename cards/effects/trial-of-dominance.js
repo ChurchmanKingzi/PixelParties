@@ -80,6 +80,8 @@ module.exports = {
 
   oncePerGame: true,
   oncePerGameKey: ONCE_PER_GAME_KEY,
+  // Auch eine negierte/fizzelnde Prüfung ist abgelegt (Spielgestalter 22.12.2026): der Riegel „keine weiteren Attacks/Spells" gilt, und sie zählt für The Final Trial.
+  onFizzledPlay: ({ gs, pi }) => { stampTrialLock(gs, pi); },
 
   // Symmetric Attack/Spell lock (mirrors Trial of Coolness): the turn
   // must be Trial-or-nothing — refuse if an Attack/Spell already ran.

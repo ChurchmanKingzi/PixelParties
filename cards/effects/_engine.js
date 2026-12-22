@@ -10344,6 +10344,10 @@ class GameEngine {
     const src = (quelle && typeof quelle === 'object') ? quelle : { name, ...(typeof owner === 'number' ? { owner } : {}) };
     // ★ 17.12.2026 (Balloons): ein Effekt einer gegnerischen SURPRISE/ABILITY auf diese Kreatur — Hand-Reaktionen („would be affected by an opponent's Surprise or Ability") dürfen sie schützen.
     if (await this.kreaturSAFenster(inst)) return false;
+    if (this._rxLauf?.length) {   // Trefferfenster einer laufenden Surprise/Reaction
+      await this._rxTrefferFenster([this._rxKreaturZiel(inst)], name ? src : null, { dealsDamage: false });
+      if (this.creatureHasEffectImmunity(inst)) return false;
+    }
     // B2/E9: Cosmic Malfunction hat diese Karte/diesen Effekt für den Zug negiert — kein Schutzfenster, der Effekt prallt ab.
     if (this.cdMalfunctionSchutz(inst, src, opts)) {
       this.log('cd_malfunction_shield', { victim: inst.name, source: name || 'effect', effectType: art });
@@ -10727,6 +10731,20 @@ class GameEngine {
             return { dealt: 0, cancelled: true, effectImmune: true };
           }
           }
+        }
+      }
+    }
+
+    // ── Trefferfenster einer laufenden Surprise/Reaction (`_rxTrefferFenster`): Hand-Reaktionen nach dem Surprise-Fenster, wie beim Flächenschlag. ──
+    if (this._rxLauf?.length && target && target.hp > 0 && amount > 0 && source && !IMMUNITY_SKIP_TYPES.has(type)) {
+      const rfOwner = this._findHeroOwner(target);
+      const rfIdx = rfOwner >= 0 ? (this.gs.players[rfOwner]?.heroes || []).indexOf(target) : -1;
+      if (rfIdx >= 0) {
+        await this._rxTrefferFenster([{ type: 'hero', owner: rfOwner, heroIdx: rfIdx, cardName: target.name }], source,
+          { damageType: type, schaden: amount, cannotBeNegated: opts?.cannotBeNegated === true });
+        if (this.hasEffectImmunity(rfOwner, rfIdx, source)) {
+          this.log('effect_immunity', { hero: target?.name, source: source?.name || null });
+          return { dealt: 0, cancelled: true, effectImmune: true };
         }
       }
     }
@@ -12507,6 +12525,9 @@ class GameEngine {
     // bedeutet, dass der Effekt den Helden nie erreicht hat.
     const _immHeroIdx = targetOwner >= 0
       ? (this.gs.players[targetOwner]?.heroes || []).indexOf(target) : -1;
+    if (!_u && _immHeroIdx >= 0 && this._rxLauf?.length && source && !opts.isSacrifice && !opts.eigenerAbgang) {   // Trefferfenster einer laufenden Surprise/Reaction (`_rxTrefferFenster`)
+      await this._rxTrefferFenster([{ type: 'hero', owner: targetOwner, heroIdx: _immHeroIdx, cardName: target.name }], source, { dealsDamage: false });
+    }
     if (!_u && _immHeroIdx >= 0 && this.hasEffectImmunity(targetOwner, _immHeroIdx, source)) {
       this.log('effect_immunity', {
         hero: this._heroLabel(target), source: source?.name || null,
@@ -13551,7 +13572,7 @@ class GameEngine {
     // Spielgestalter-Entscheidung 16.11.2026: eine Effekt-Immunität dieser Auflösung (Future Tech Escape Device, Castling, Man-Eater Birds …: „Negate all effects … on that Hero")
     // gilt für ALLE Effekte auf den Helden, auch die ohne Schaden und Status (Max-HP-Gewinn, Fähigkeiten abwerfen/tauschen, Kontrolle, Ausrüstung …) — auch ein hilfreicher eigener Zauber
     // (Divine Gift of Sacrifice) kann die Reaktion auslösen. `defeat` prüft `actionDefeatHero` selbst (Rückgabe `effectImmune`); `piercing` (Exorcism Decay 2) geht durch.
-    if (!opts.piercing && effectType !== 'defeat') await this.heroAffectWindow(heroOwner, heroIdx);   // „Affected"-Fenster (17.11.2026): auch Effekte ohne Zielwahl (Divine Gift of Sacrifice mit nur einem Empfänger, Anhänge …)
+    if (!opts.piercing && effectType !== 'defeat') await this.heroAffectWindow(heroOwner, heroIdx, opts.source ?? null);   // „Affected"-Fenster (17.11.2026): auch Effekte ohne Zielwahl (Divine Gift of Sacrifice mit nur einem Empfänger, Anhänge …)
     if (!opts.piercing && effectType !== 'defeat' && this.hasEffectImmunity(heroOwner, heroIdx, opts.source ?? null)) {
       this.log('hero_effect_blocked', { hero: this._heroLabel(hero), effectType, source: opts.source?.name || opts.source || this._currentResolvingSpellName(), reason: 'effect_immunity' });
       return true;
@@ -16431,7 +16452,7 @@ class GameEngine {
       try {
         if (script.abilityShieldResolve) await script.abilityShieldResolve(this, zielPi, q, info);
       } catch (err) {
-        console.error(`[BlessingReaction] ${cardName} threw:`, err.message);
+        this._rxFehler(`BlessingReaction`, cardName, err);
       } finally {
         this._inBlessingReaction = false;
       }
@@ -17632,7 +17653,7 @@ class GameEngine {
                   { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite ?? pi });
               }
             } catch (err) {
-              console.error(`[HeroDefeatWindow:${variante}] ${cardName} threw:`, err.message);
+              this._rxFehler(`HeroDefeatWindow:${variante}`, cardName, err);
             }
             await this._rxAufgeloest(ps, cardName, rxCast.casterIdx, { heroOwner: rxCast.casterSeite ?? pi });
             this.sync();
@@ -17715,7 +17736,7 @@ class GameEngine {
                 { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite ?? pi });
             }
           } catch (err) {
-            console.error(`[HeroRevivedWindow] ${cardName} threw:`, err.message);
+            this._rxFehler(`HeroRevivedWindow`, cardName, err);
           }
           await this._rxAufgeloest(ps, cardName, rxCast.casterIdx, { heroOwner: rxCast.casterSeite ?? pi });
           this.sync();
@@ -17804,7 +17825,7 @@ class GameEngine {
           lebt = !!(await script.heroDefeatedResolve(this, pi, info, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite ?? pi }));
         }
       } catch (err) {
-        console.error(`[HeroDefeatedReaction] ${cardName} threw:`, err.message);
+        this._rxFehler(`HeroDefeatedReaction`, cardName, err);
       } finally {
         this._inHeroDefeatedReaction = false;
       }
@@ -17869,7 +17890,7 @@ class GameEngine {
           await script.boardSentToDiscardResolve(this, ownerIdx, info, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite ?? ownerIdx });
         }
       } catch (err) {
-        console.error(`[BoardSentToDiscardReaction] ${cardName} threw:`, err.message);
+        this._rxFehler(`BoardSentToDiscardReaction`, cardName, err);
       } finally {
         this._inBoardDiscardReaction = false;
       }
@@ -18641,6 +18662,7 @@ class GameEngine {
       // Loyal Bone Dog) wird VOR den Todes-Triggern anderer Karten (Loyal Shepherd, Terrier …) aufgelöst; sie sehen den Platz dann belegt.
       if (cardInstance._reviveAfterDeath?.sofort && toZone === ZONES.DISCARD) {
         const _sofortRev = cardInstance._reviveAfterDeath;
+        _sofortRev.instId = cardInstance.id;
         delete cardInstance._reviveAfterDeath;
         _sofortWiederbelebt = !!(await this._wiederbelebungNachTod(_sofortRev));
       }
@@ -18743,6 +18765,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // `_wiederbelebungNachTod` nimmt sie dort wieder heraus.
     if (fromZone === ZONES.SUPPORT && cardInstance._reviveAfterDeath && toZone === ZONES.DISCARD) {
       const _rev = cardInstance._reviveAfterDeath;
+      _rev.instId = cardInstance.id;
       delete cardInstance._reviveAfterDeath;
       if (_rev.nachEffekt) {
         // Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): ein geopferter Träger von Extra Life kehrt erst NACH dem Effekt zurück, der das Opfer
@@ -21156,7 +21179,7 @@ this._deathWatch = (this._deathWatchStack || []).length
               await script.creatureMovedResolve(this, pi, info, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite ?? pi });
             }
           } catch (err) {
-            console.error(`[CreatureMovedWindow] ${cardName} threw:`, err.message);
+            this._rxFehler(`CreatureMovedWindow`, cardName, err);
           }
           await this._rxAufgeloest(ps, cardName, rxCast.casterIdx, { heroOwner: rxCast.casterSeite ?? pi });
           this.sync();
@@ -21261,7 +21284,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           try {
             if (script.creatureLeftBoardResolve) await script.creatureLeftBoardResolve(this, pi, info, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite ?? pi });
           } catch (err) {
-            console.error(`[CreatureLeftBoardWindow] ${cardName} threw:`, err.message);
+            this._rxFehler(`CreatureLeftBoardWindow`, cardName, err);
           }
           await this._rxAufgeloest(ps, cardName, rxCast.casterIdx, { heroOwner: rxCast.casterSeite ?? pi });
           this.sync();
@@ -21375,7 +21398,7 @@ this._deathWatch = (this._deathWatchStack || []).length
                   await script[cfg.res](this, pi, info, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite ?? pi });
                 }
               } catch (err) {
-                console.error(`[${cfg.log}] ${cardName} threw:`, err.message);
+                this._rxFehler(`${cfg.log}`, cardName, err);
               }
             };
             if (cfg.kette) {
@@ -22574,6 +22597,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   /**
    * Klick-Schleifen mit offener Anzahl („discard any number"): nur ZÄHLEN. Die Abwürfe laufen einzeln wie ohne Klammer (`onDiscard` sofort, Hammer Horse je Karte); danach meldet
    * `onForcedDiscardBatchEnd` die Summe (Cute Bunny). In einer offenen Abwurf-Klammer zählt schon diese.
+   * `opts.handLimitRegel`: der Regel-Abwurf am Zugende (Handlimit) — der Hook trägt `_handLimitRegel: true` („through an effect"-Zuhörer lassen ihn aus).
    */
   async mitAbwurfZaehlung(playerIdx, opts, fn) {
     if ((this.gs._batchDiscardDepth || 0) > 0 || this.gs._abwurfZaehlung) return fn();
@@ -22586,6 +22610,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (summe > 0) {
         await this.runHooks('onForcedDiscardBatchEnd', {
           playerIdx, source: opts?.source, deleteMode: !!opts?.deleteMode, count: summe, countByPlayer: zaehlung, _skipReactionCheck: true,
+          ...(opts?.handLimitRegel ? { _handLimitRegel: true } : {}),
         });
       }
     }
@@ -23171,7 +23196,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           });
         }
         this.log('hand_limit_' + pile, { player: ps.username, card: cardName });
-        if (deleteMode) this._abwurfMitzaehlen(playerIdx);
+        this._abwurfMitzaehlen(playerIdx);
         // Welle 12 (Q93, Al: „NUR Karteneffekte, nicht das Hand-Size-Limit."): der Regel-Abwurf (kein `deleteMode`) ist kein „by an effect" —
         // `_handLimitRegel` lässt Glass of Marbles stumm; das Pollution-Löschen (`deleteMode`) bleibt ein Karteneffekt.
         await this.runHooks(hookName, { playerIdx, cardName, discardedCardName: cardName, _fromHand: true, _handLimitRegel: !deleteMode, _skipReactionCheck: true, ...(deleteMode ? {} : { discardPileOwner: pileOwner }) });
@@ -23232,7 +23257,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // on its way to the discard pile, so it shouldn't trigger an extra delete.
     const effectiveHand = handSizeWithoutResolving(ps);   // v1288
     if (effectiveHand > maxSize) {
-      // Löschen durch Pollution ist ein Karteneffekt: 2 oder mehr Karten auf einmal zählen für Cute Bunny. Der Regel-Abwurf am Zugende (kein `deleteMode`) bleibt außen vor.
+      // Löschen durch Pollution ist ein Karteneffekt: 2 oder mehr Karten auf einmal zählen für Cute Bunny (Beschwörung und Ziehen). Der Regel-Abwurf am Zugende zählt nur für ihre Beschwörung (`handLimitRegel`).
       await this.mitAbwurfZaehlung(playerIdx, { source: 'Pollution', deleteMode: true },
         () => this.enforceHandLimit(playerIdx, { maxSize, deleteMode: true, title: 'Pollution' }));
     }
@@ -31922,7 +31947,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Enforce hand size limit — regulärer Rundenende-Check; Big Gwens
         // Area-Bypass gilt hier ausdrücklich NICHT (nur der Pollution-
         // Sofort-Abwurf wird von ihr ausgesetzt).
-        await this.enforceHandLimit(this.gs.activePlayer, { context: 'endOfTurn' });
+        // Spielgestalter 22.12.2026: wirft man dabei 2 oder mehr Karten ab, darf sich Cute Bunny aus der Hand beschwören („when you discard … 2 or more cards at the same time").
+        await this.mitAbwurfZaehlung(this.gs.activePlayer, { source: 'Hand Limit', handLimitRegel: true },
+          () => this.enforceHandLimit(this.gs.activePlayer, { context: 'endOfTurn' }));
         // ── Veraltete END-Phase abweisen (8.8.) ──
         // `Promise.race` kann einen haengenden Hook nur ABHAENGEN, nicht
         // abbrechen — die Zeitsperre lehnt ab, der Hook selbst laeuft
@@ -34566,6 +34593,14 @@ this._deathWatch = (this._deathWatchStack || []).length
       return { stolen: [], cancelled: false, fizzled: true };
     }
 
+    // Boris (Spielgestalter 22.12.2026): „Your opponent cannot add any cards originally owned by you to their hand" — zentral, auch für Effekte, die sich nicht vorab sperren lassen
+    // (Salt Worm, Thieving Strike): nur der Klau entfällt, Boris zeigt sich.
+    if (this.borisHidesOpponentSide(pi)) {
+      await this.borisGreiftEin(pi, { art: 'hand', quelle: opts.sourceName });
+      this.log('hand_steal_blocked', { by: opts.sourceName || 'Hand Steal', reason: 'boris' });
+      return { stolen: [], cancelled: false, fizzled: true };
+    }
+
     // ★ Z4 (R02-07): Eine Karte, die der Gegner GERADE SPIELT (Reaktionsfenster mitten in seiner Aufloesung), liegt bis zum
     // Ende der Aufloesung noch in `oppPs.hand`, ist aber keine Handkarte mehr — sie ist nicht stehlbar und zaehlt nicht mit.
     const oppStehlbar = this._handIndizesOhneAufloesende(oppPs);
@@ -37095,6 +37130,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
   }
 
+  /** Ist die gefallene Creature mit dieser Instanz-Id über `_reviveAfterDeath` schon zurückgekehrt (Cute Phoenix, Loyal Bone Dog, Extra Life)? Gefragt vom Elixir of Immortality. */
+  nachTodZurueckgekehrt(instId) {
+    return !!this._nachTodZurueck?.has(instId);
+  }
+
   /**
    * ★★ v1360 — WIEDERBELEBUNG NACH DEM TOD („_reviveAfterDeath"), an EINER
    * Stelle fuer beide Todeswege. Bisher lebte sie nur im Schadens-Batch:
@@ -37213,6 +37253,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!reviveResult?.inst) this.returnToPile(_pileOwner, 'deleted', _ausGeloescht.name, _ausGeloescht.idx);
         else if (_pileOwner !== (reviveResult.inst.controller ?? reviveResult.inst.owner)) reviveResult.inst.originalOwner = _pileOwner;
       }
+      if (reviveResult?.inst && reviveAfterDeath.instId) (this._nachTodZurueck || (this._nachTodZurueck = new Set())).add(reviveAfterDeath.instId);
       if (reviveResult?.inst && !fireHooks) await this._runReviveHook(reviveResult.inst);
       if (reviveResult?.inst && reviveAfterDeath.bypassSummoningSickness) {
         if (!reviveResult.inst.counters) reviveResult.inst.counters = {};
@@ -41093,15 +41134,18 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Gegenreaktions-Fenster („when your opponent plays a Reaction": Cute Camera, Front Soldier, Reverse Trap). Negiert: keine Umleitung, die Karte liegt in der Ablage, Kosten bleiben bezahlt.
       // Ein anderer Umleiter auf der Hand darf danach noch angeboten werden (wie im Post-Target-Hub).
       if (await this._reaktionGespielt(targetOwnerIdx, cardName, _cardData?.cardType, { casterIdx: plan.casterIdx, casterSeite: plan.casterSeite, sourceOwner: this._rxQuellBesitzer(sourceCard) })) { this.sync(); continue; }
-      if (_nurNegation) { this.log('redirect_blocked', { source: sourceCard?.name, reason: 'cannotBeRedirected', card: cardName }); this.sync(); continue; }   // nutzlose Aktivierung: bezahlt, keine Umleitung
+      if (_nurNegation) { this._rxRahmenZu(null, cardName, targetOwnerIdx); this.log('redirect_blocked', { source: sourceCard?.name, reason: 'cannotBeRedirected', card: cardName }); this.sync(); continue; }   // nutzlose Aktivierung: bezahlt, keine Umleitung
 
       // ③ Die Umleitung wirkt (Wahl des Gegners, Bilder, Log).
       this._inRedirectWindow = true;
       let result;
       try {
         result = await script.onRedirect(this, targetOwnerIdx, selected, validTargets, config, sourceCard, plan);
+      } catch (err) {
+        if (!err?._reaktionNegiert) throw err;
       } finally {
         this._inRedirectWindow = _fensterVorher;
+        this._rxRahmenZu(null, cardName, targetOwnerIdx);
       }
       if (!result?.redirectTo) { this.sync(); continue; } // die Umleitung ist verpufft (kein Ziel mehr) — Karte und Kosten sind verbraucht
 
@@ -44473,11 +44517,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       const _spVorher = this._surpriseLauf;
       // W46a: der Träger-Held der Surprise (`entry.heroIdx`/`heroOwner`, falls der Eintrag ihn nennt) ist „der Angreifer" der Surprise-Zielwahl — Retourkutschen-Surprises (Spike Trap, Booby Trap …) brauchen ihn.
       if (entry.name && entry.ownerIdx != null) this._surpriseLauf = { inst: { name: entry.name, owner: entry.ownerIdx, controller: entry.ownerIdx, heroIdx: entry.heroIdx ?? -1, ...(entry.heroOwner != null ? { heroOwner: entry.heroOwner } : {}), zone: 'surprise' }, steuerer: entry.ownerIdx, cur: this._currentEffectSource, act: this._activationSource };
+      const _rahmen = this._rxRahmenAuf(entry.name, entry.ownerIdx, { casterIdx: entry.heroIdx, seiten: [entry.heroOwner] });
       try {
         await entry.execute(this);
       } catch (err) {
-        console.error('[Engine] deferred surprise error:', err.message);
-      } finally { this._surpriseLauf = _spVorher; }
+        if (!err?._reaktionNegiert) console.error('[Engine] deferred surprise error:', err.message);
+      } finally { this._surpriseLauf = _spVorher; this._rxRahmenZu(_rahmen); }
     }
   }
 
@@ -44816,7 +44861,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           if (result && result.nachTreffer && typeof result.nachTreffer.karte === 'string') nachTreffer = result.nachTreffer;
         }
       } catch (err) {
-        console.error(`[PreDamageReaction] ${cardName} threw:`, err.message);
+        this._rxFehler(`PreDamageReaction`, cardName, err);
       } finally {
         this._inPreDamageReaction = false;
       }
@@ -44998,7 +45043,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           }
         }
       } catch (err) {
-        console.error(`[OppPreDamageReaction] ${cardName} threw:`, err.message);
+        this._rxFehler(`OppPreDamageReaction`, cardName, err);
       } finally {
         this._inPreDamageReaction = false;
       }
@@ -45167,7 +45212,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           if (typeof result?.multiplier === 'number') multiplier = result.multiplier;   // W51c (nur FRUEHES Fenster)
         }
       } catch (err) {
-        console.error(`[CreaturePreDamageReaction] ${cardName} threw:`, err.message);
+        this._rxFehler(`CreaturePreDamageReaction`, cardName, err);
       } finally {
         this._inCreaturePreDamageReaction = false;
       }
@@ -45321,7 +45366,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           if (typeof result?.amountOverride === 'number') amountOverride = result.amountOverride;
         }
       } catch (err) {
-        console.error(`[OppCreaturePreDamageReaction] ${cardName} threw:`, err.message);
+        this._rxFehler(`OppCreaturePreDamageReaction`, cardName, err);
       } finally {
         this._inCreaturePreDamageReaction = false;
       }
@@ -45496,7 +45541,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           saved = !!result?.saved;
         }
       } catch (err) {
-        console.error(`[CreaturePreDefeatReaction] ${cardName} threw:`, err.message);
+        this._rxFehler(`CreaturePreDefeatReaction`, cardName, err);
       } finally {
         this._inCreaturePreDefeatReaction = false;
       }
@@ -46173,7 +46218,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             await script.creaturesDefeatedResolve(this, ownerIdx, defeated, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite ?? ownerIdx });
           }
         } catch (err) {
-          console.error(`[CreaturesDefeatedReaction] ${cardName} threw:`, err.message);
+          this._rxFehler(`CreaturesDefeatedReaction`, cardName, err);
         } finally {
           this._inCreaturesDefeatedReaction = false;
         }
@@ -46222,7 +46267,127 @@ this._deathWatch = (this._deathWatchStack || []).length
     return { name, owner: Number.isInteger(o) ? o : undefined, heroIdx: Number.isInteger(q.heroIdx) ? q.heroIdx : -1, cardType: q.cardType || this._getCardDB()[name]?.cardType || null };
   }
 
+  // ═══════════════════════════════════════════════════════════════
+  //  TREFFERFENSTER FÜR SURPRISES UND REACTIONS (Spielgestalter 22.12.2026)
+  // ═══════════════════════════════════════════════════════════════
+  // „MOE Shield gegen Booby Trap: Soll angeboten werden und ist vermutlich eine größere Fehlerklasse als nur diese beiden Karten."
+  // Eine Surprise/Reaction trifft oft ein FESTES Ziel (den Angreifer) — ohne Zielwahl und ohne Flächenschlag öffnete sich dafür nie das Post-Target-Fenster, also blieben MOE Shield,
+  // Anti Magic Shield, Test Flight, Divine Gift of Rain, Future Tech Escape Device … auf der Hand liegen. Zentral statt je Karte: solange eine Surprise/Reaction auflöst, liegt ihr Rahmen auf
+  // `_rxLauf`; trifft sie über ein Wirkungs-Primitiv (Schaden, Status, Zerstören, `heroNonDamageEffectBlocked`, `kreaturBetroffen`) ein GEGNERISCHES Ziel, für das in dieser Auflösung noch
+  // kein Fenster lief (`rahmen.gesehen`), geht es hier vor der ersten Wirkung auf. Negiert eine Reaktion die Karte, bricht `ReaktionNegiert` den Rest ihres Skripts ab (gefangen am Rahmen).
+
+  /** Beginnt den Auflösungs-Rahmen einer Surprise/Reaction. */
+  _rxRahmenAuf(name, owner, extra = {}) {
+    if (this._inMctsSim || this._fastMode || !name || !isSeat(this, owner)) return null;
+    if (!this._rxLauf) this._rxLauf = [];
+    if (this._rxLauf.length >= 40) this._rxLauf.shift();   // Sicherung gegen einen Weg ohne Rahmen-Ende
+    const rahmen = { nr: (this._rxRahmenNr = (this._rxRahmenNr || 0) + 1), name, owner, seiten: new Set([owner, ...(extra.seiten || [])].filter(s => isSeat(this, s))),
+      inst: extra.inst || null, casterIdx: extra.casterIdx ?? -1, gesehen: new Set(), negiert: false, cur: this._currentEffectSource, act: this._activationSource };
+    this._rxLauf.push(rahmen);
+    return rahmen;
+  }
+
+  /** Beendet einen Rahmen (Objekt) bzw. den obersten der Karte `name` von `owner`; Immunitäten aus seinem Fenster enden mit ihm (die der äußeren Auflösung bleiben). */
+  _rxRahmenZu(rahmen, name, owner) {
+    const st = this._rxLauf;
+    if (!st?.length) return;
+    let i = -1;
+    for (let k = st.length - 1; k >= 0; k--) if (rahmen ? st[k] === rahmen : (st[k].name === name && st[k].owner === owner)) { i = k; break; }
+    if (i < 0) return;
+    const nrn = new Set(st.splice(i).map(r => r.nr));
+    if (this.gs._effectImmunities?.length) this.gs._effectImmunities = this.gs._effectImmunities.filter(e => !nrn.has(e.rahmen));
+  }
+
+  /** Der laufende Rahmen, zu dem diese Quelle gehört (Name + Seite). Ohne Quelle: der oberste, solange in ihm kein innerer Effekt begonnen hat. */
+  _rxRahmenFuer(quelle) {
+    const st = this._rxLauf;
+    if (!st?.length || this._inMctsSim) return null;
+    if (quelle == null) {
+      const r = st[st.length - 1];
+      return (r.cur === this._currentEffectSource && r.act === this._activationSource) ? r : null;
+    }
+    const name = typeof quelle === 'string' ? quelle : (quelle.name || quelle.cardName);
+    const seiten = typeof quelle === 'string' ? null : [quelle.controller, quelle.owner].filter(s => isSeat(this, s));
+    for (let k = st.length - 1; k >= 0; k--) {
+      if (st[k].name === name && (!seiten?.length || seiten.some(s => st[k].seiten.has(s)))) return st[k];
+    }
+    return null;
+  }
+
+  _rxZielKey(t) {
+    if (t.type === 'hero') return `h-${t.owner}-${t.heroIdx}`;
+    const inst = t.cardInstance || t._cardInstance || t.inst;
+    return inst ? `k-${this.physicalSide(inst)}-${inst.heroIdx}-${inst.zoneSlot}` : `k-${t.owner}-${t.heroIdx}-${t.slotIdx ?? -1}`;
+  }
+
+  /** Ziel-Adresse einer Kreatur für das Trefferfenster. */
+  _rxKreaturZiel(inst) {
+    return { type: 'creature', owner: this.physicalSide(inst), heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst };
+  }
+
+  /**
+   * Trefferfenster der laufenden Surprise/Reaction (siehe oben). Tut nichts, wenn `quelle` nicht zu einem laufenden Rahmen gehört oder die Ziele schon gefragt wurden.
+   * Danach prüft der Aufrufer wie gewohnt die Effekt-Immunität seines Ziels. Wirft `ReaktionNegiert`, wenn die Karte negiert ist.
+   * @param {Array} ziele  { type: 'hero'|'creature', owner (Brettseite), heroIdx, slotIdx, cardName, cardInstance }
+   */
+  async _rxTrefferFenster(ziele, quelle, opts = {}) {
+    if (this._inMctsSim || this._fastMode || this.gs.result) return;
+    const rahmen = this._rxRahmenFuer(quelle);
+    if (!rahmen) return;
+    if (rahmen.negiert) throw this._rxNegiertFehler(rahmen);   // ein Zwischen-`catch` hat den ersten Abbruch geschluckt: die Karte tut trotzdem nichts mehr
+    const offen = (ziele || []).filter(t => t && this.zielSeite(t) !== rahmen.owner && !rahmen.gesehen.has(this._rxZielKey(t)));
+    if (offen.length === 0) return;
+    for (const t of offen) rahmen.gesehen.add(this._rxZielKey(t));
+    const src = rahmen.inst || ((quelle && typeof quelle === 'object' && quelle.name) ? quelle : { name: rahmen.name, owner: rahmen.owner, controller: rahmen.owner, heroIdx: rahmen.casterIdx, zone: 'hand' });
+    const sa = this._saScope();   // Balloons: dasselbe Ziel nicht noch einmal im „Affected"-Fenster dieser Surprise anbieten
+    if (sa && sa.cardName === rahmen.name) for (const t of offen) if (t.type === 'hero') this._affectGesehen(t.owner, t.heroIdx, true, sa);
+    // Das Fenster steht für sich: es liegt oft MITTEN in einem Fenster des getroffenen Zaubers (Sperren, Negations-Marken und Immunitäten der äußeren Auflösung bleiben unberührt).
+    const vorher = { r: this._inPostTargetReaction, w: this._inPostTargetWindow, ganz: this.gs._negationWhole };
+    const alt = new Set(this.gs._effectImmunities || []);
+    this._inPostTargetReaction = false;
+    this._inPostTargetWindow = true;
+    let res = null;
+    try {
+      res = await this._checkPostTargetHandReactions(offen, src, {
+        nurTreffer: true, innererRahmen: true, damageType: opts.damageType, dealsDamage: opts.dealsDamage !== false,
+        ...(opts.schaden > 0 ? { schaden: opts.schaden } : {}), ...(opts.cannotBeNegated ? { cannotBeNegated: true } : {}),
+      });
+      if (res?.effectNegated) await this.negationsBilder(src, offen, res, { ohneZauberBilder: true });
+    } finally {
+      this._inPostTargetReaction = vorher.r;
+      this._inPostTargetWindow = vorher.w;
+      if (vorher.ganz === undefined) delete this.gs._negationWhole; else this.gs._negationWhole = vorher.ganz;
+      for (const e of (this.gs._effectImmunities || [])) if (!alt.has(e)) e.rahmen = rahmen.nr;
+    }
+    if (res?.effectNegated) {
+      rahmen.negiert = true;
+      this.log('reaction_effect_negated', { card: rahmen.name, player: this.gs.players[rahmen.owner]?.username });
+      throw this._rxNegiertFehler(rahmen);
+    }
+  }
+
+  _rxNegiertFehler(rahmen) {
+    const err = new Error(`${rahmen.name} was negated`);
+    err._reaktionNegiert = true;
+    return err;
+  }
+
+  /** Meldet einen Skriptfehler einer Reaction; der gewollte Abbruch einer negierten Karte ist keiner. */
+  _rxFehler(ort, cardName, err) {
+    if (err?._reaktionNegiert) return;
+    console.error(`[${ort}] ${cardName} threw:`, err.message);
+  }
+
   async _reaktionGespielt(ownerIdx, cardName, cardType, extra = {}) {
+    const negiert = await this._reaktionGespieltKern(ownerIdx, cardName, cardType, extra);
+    // Ab hier löst die Reaction auf (Ende: `_rxAufgeloest` bzw. `_rxRahmenZu` des Fensters). Reaction-Creatures beschwören sich nur.
+    if (!negiert && cardType !== 'Creature') {
+      this._rxRahmenAuf(cardName, ownerIdx, { casterIdx: extra.casterIdx, seiten: [extra.casterSeite] });
+    }
+    return negiert;
+  }
+
+  async _reaktionGespieltKern(ownerIdx, cardName, cardType, extra = {}) {
     if (this._inMctsSim) return false;
     // ★ Spielgestalter-Entscheidung 16.11.2026: Einmal-Limits sind mit dem BEGINN der Aktivierung verbraucht — die Reaction ist hier ausgespielt (Kosten bezahlt), ihr Gegenreaktions-Fenster noch
     // nicht offen. Ein Skript mit Rundengrenze, die es sonst erst in seiner Wirkung stempelt (Core Explosion, Pawn Chain, Future Tech Escape Device, Bamboo Shield …), meldet sie ueber
@@ -46914,7 +47079,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           await script.creatureDefeatedResolve(this, ownerIdx, deathInfo, source, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite ?? ownerIdx });
         }
       } catch (err) {
-        console.error(`[CreatureDefeatedReaction] ${cardName} threw:`, err.message);
+        this._rxFehler(`CreatureDefeatedReaction`, cardName, err);
       } finally {
         this._inCreatureDefeatedReaction = false;
       }
@@ -47094,6 +47259,8 @@ this._deathWatch = (this._deathWatchStack || []).length
           if (script.afterDamageResolve) {
             _angelegt = await script.afterDamageResolve(this, reactorIdx, target, targetHeroIdx, source, amount, type, _wahl ? { ...opts, _wahl } : opts);
           }
+        } catch (err) {
+          if (!err?._reaktionNegiert) throw err;
         } finally {
           this._inAfterDamageReaction = false;
         }
@@ -47314,7 +47481,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             await script.afterCreatureDamageResolve(this, ownerIdx, creatureInst, source, amount, type, opts);
           }
         } catch (err) {
-          console.error(`[AfterCreatureDamageReaction] ${cardName} threw:`, err.message);
+          this._rxFehler(`AfterCreatureDamageReaction`, cardName, err);
         } finally {
           this._inAfterCreatureDamageReaction = false;
         }
@@ -47496,7 +47663,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           await script.resourcePhaseResolve(this, playerIdx);
         }
       } catch (err) {
-        console.error(`[ResourcePhaseReaction] ${cardName} threw:`, err.message);
+        this._rxFehler(`ResourcePhaseReaction`, cardName, err);
       } finally {
         this._inResourcePhaseReaction = false;
       }
@@ -47584,7 +47751,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         try {
           if (script.potionDrawReactionResolve) await script.potionDrawReactionResolve(this, playerIdx);
         } catch (err) {
-          console.error(`[PotionDrawReaction] ${cardName} threw:`, err.message);
+          this._rxFehler(`PotionDrawReaction`, cardName, err);
         } finally {
           this._inPotionDrawReaction = false;
         }
@@ -47705,7 +47872,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           await script.postSummonReactionResolve(this, summoningPi, summonedInst, summonHookCtx);
         }
       } catch (err) {
-        console.error(`[PostSummonReaction] ${cardName} threw:`, err.message);
+        this._rxFehler(`PostSummonReaction`, cardName, err);
       } finally {
         this._inPostSummonReaction = false;
       }
@@ -47932,8 +48099,9 @@ this._deathWatch = (this._deathWatchStack || []).length
             await script.creatureDamageBatchResolve(this, pi, entries);
           }
         } catch (err) {
-          console.error(`[CreatureDamageBatchReaction] ${cardName} threw:`, err.message);
+          this._rxFehler('CreatureDamageBatchReaction', cardName, err);
         } finally {
+          this._rxRahmenZu(null, cardName, pi);
           this._inCreatureDamageBatchReaction = false;
         }
 
@@ -48101,7 +48269,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           cancelOp = !!(await script.cdMovementReactionResolve(this, victimOwner, victim, source, effectType));
         }
       } catch (err) {
-        console.error(`[CdMovementReaction] ${cardName} threw:`, err.message);
+        this._rxFehler(`CdMovementReaction`, cardName, err);
       } finally {
         this._inCdMovementReaction = false;
       }
@@ -48231,7 +48399,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           await script.oppActionPhaseReactionResolve(this, reactorIdx);
         }
       } catch (err) {
-        console.error(`[OppActionPhaseReaction] ${cardName} threw:`, err.message);
+        this._rxFehler(`OppActionPhaseReaction`, cardName, err);
       } finally {
         this._inOppActionPhaseReaction = false;
       }
@@ -49588,8 +49756,11 @@ this._deathWatch = (this._deathWatchStack || []).length
    * @param {number} heroSeite  Brettseite des Helden
    * @returns {Promise<void>}
    */
-  async heroAffectWindow(heroSeite, heroIdx) {
+  async heroAffectWindow(heroSeite, heroIdx, quelle = null) {
     if (this._inMctsSim || this._fastMode) return;
+    if (this._rxLauf?.length && this.gs.players[heroSeite]?.heroes?.[heroIdx]?.hp > 0) {   // Trefferfenster einer laufenden Surprise/Reaction (Frost Rune friert den Angreifer ein …)
+      await this._rxTrefferFenster([{ type: 'hero', owner: heroSeite, heroIdx, cardName: this.gs.players[heroSeite].heroes[heroIdx].name }], quelle, { dealsDamage: false });
+    }
     if (this._inPostTargetWindow || this._inPostTargetReaction) return;
     // Der äußere Attack/Spell-/Kreatur-Rahmen (wie bisher) UND, falls gerade eine gegnerische Surprise/Ability wirkt (Frost Rune mitten in einem Zauber), deren eigener Zweig (`sa`: nur Balloons & Co.,
     // `surpriseAbilityReaktion`) — nacheinander, je ein Fenster.
@@ -49663,7 +49834,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       targetedHeroesAlle = targetedHeroesAlle.filter(t => !(t?.type === 'hero' && !(this.gs.players[t.owner]?.heroes?.[t.heroIdx]?.hp > 0)));
     }
     // „Affected"-Fenster (`heroAffectWindow`): ein Held, für den dieses Fenster in der laufenden Auflösung schon lief (Zielwahl, Fläche), bekommt kein zweites.
-    if (!opts.affect) for (const t of (targetedHeroesAlle || [])) if (t?.type === 'hero') this._affectGesehen(t.owner, t.heroIdx, true);
+    if (!opts.affect && !opts.innererRahmen) for (const t of (targetedHeroesAlle || [])) if (t?.type === 'hero') this._affectGesehen(t.owner, t.heroIdx, true);
     // ★ v1368: `opts.ausZielwahl` — die Liste kann Kreaturen enthalten;
     // nur Reaktionen mit `postTargetKreaturWahl` sehen sie (siehe unten).
     let targetedHeroes = targetedHeroesAlle;
@@ -49671,9 +49842,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _gesammelt = [];   // v1368: Umlenkungen (`newTargets`) aller Reaktionen
     // Effekt-Immunitaeten gelten fuer GENAU EINE Aufloesung. Ein neues
     // Zielfenster heisst: die vorige ist vorbei.
-    if (this.gs._effectImmunities?.length && !opts.affect) this.gs._effectImmunities = this.gs._effectImmunities.filter(e => e.ueberFenster);   // Welle 6b: Surprise-Immunitäten (`ueberFenster`) bleiben; das „Affected"-Fenster (`opts.affect`) beginnt keine neue Auflösung
+    if (this.gs._effectImmunities?.length && !opts.affect && !opts.innererRahmen) this.gs._effectImmunities = this.gs._effectImmunities.filter(e => e.ueberFenster);   // Welle 6b: Surprise-Immunitäten (`ueberFenster`) bleiben; das „Affected"-Fenster (`opts.affect`) beginnt keine neue Auflösung
     if (!targetedHeroes || targetedHeroes.length === 0) return null;
     if (this._inPostTargetReaction) return null;
+    if (!opts.affect) {   // Trefferfenster einer laufenden Surprise/Reaction: für diese Ziele ist es hiermit gelaufen
+      const _rf = this._rxRahmenFuer(sourceCard || undefined);
+      if (_rf && sourceCard) for (const t of targetedHeroesAlle) if (t) _rf.gesehen.add(this._rxZielKey(t));
+    }
 
     // v818: Brettkarten zuerst (Castling, Rook of Kings [B]) — sie
     // gewaehren Immunitaeten fuer genau diese Aufloesung.
@@ -49968,6 +50143,8 @@ this._deathWatch = (this._deathWatchStack || []).length
               { damageType, dealsDamage, casterIdx: isArtifact ? null : castingHeroIdx, casterSeite: castingSeite });
           }
           if (!opts.cannotBeNegated) this._merkeGanzeNegation(script, resolveResult);   // Z7b (bei 'cannot be negated' verfaellt die Negation, s. unten)
+        } catch (err) {
+          if (!err?._reaktionNegiert) throw err;
         } finally {
           this._inPostTargetReaction = false;
         }
@@ -50420,6 +50597,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   async _rxAufgeloest(ps, cardName, casterIdx, opts = {}) {
     const pi = this._rxOwnerIdx(ps, '_rxAufgeloest');
     if (pi < 0) return;
+    this._rxRahmenZu(null, cardName, pi);
     if (typeof casterIdx !== 'number' || casterIdx < 0) return;
     const cd = this._getCardDB()[cardName];
     const typ = cd?.cardType;
@@ -51576,7 +51754,10 @@ this._deathWatch = (this._deathWatchStack || []).length
       // W43a: die aufloesende Surprise ist die Quelle ihrer eigenen Zielwahlen (Taunt von Hardy Slime/Horror Clown: die Surprise zählt nach ihrem cardType als Attack/Spell/Creature effect — `_tauntQuelleFuer`).
       const _spVorher = this._surpriseLauf;
       this._surpriseLauf = { inst: _sicht, steuerer, cur: this._currentEffectSource, act: this._activationSource };
-      try { result = await script.onSurpriseActivate(ctx, sourceInfo); } finally { this._surpriseLauf = _spVorher; }
+      const _rahmen = this._rxRahmenAuf(cardName, steuerer, { inst: _sicht, casterIdx: heroIdx, seiten: [playerIdx, _sicht.owner, _sicht.controller] });
+      try { result = await script.onSurpriseActivate(ctx, sourceInfo); }
+      catch (err) { if (!err?._reaktionNegiert) throw err; }   // im Trefferfenster negiert (MOE Shield …): der Rest der Surprise entfällt
+      finally { this._surpriseLauf = _spVorher; this._rxRahmenZu(_rahmen); }
       this._merkeGanzeNegation(script, result);   // Z7b
     }
     // W47a: Pfeile/Magic Topaz, die das Kettenfenster „performs" einer Attack-Surprise (Bluff) bewaffnet hat, fallen nach der Auflösung (idempotent, wie `alsAttackKette`).
@@ -53580,6 +53761,8 @@ this._deathWatch = (this._deathWatchStack || []).length
             let result;
             // Pfeilsalve (nur Darstellung): hat der Angreifer Pfeile an der Kette, haelt das Schild die Standard-Animationen der Attack zurueck (`_arrows-shared.js`).
             const _pfeilSchild = (link.isInitialCard && link.cardType === 'Attack') ? require('./_arrows-shared').pfeilSchildOeffnen(this, chain, link) : null;
+            const _rahmen = (link.isInitialCard || link._zentral || link.cardType === 'Creature') ? null
+              : this._rxRahmenAuf(link.cardName, link.owner, { casterIdx: link.casterHeroIdx, seiten: [link.heroOwner] });
             try {
               result = await link.resolve(chain, i);
               // W16d (A09-09): Nachaufloesung am Glied (Arrow Slit: zweite Aktivierung unmittelbar nach der ersten).
@@ -53588,11 +53771,12 @@ this._deathWatch = (this._deathWatchStack || []).length
               this._rxResolvingOwner = _vorherAufloeser;
               this._rxResolvingCard = _vorherKarte;
               this._rxResolvingLink = _vorherGlied;
+              if (_rahmen) this._rxRahmenZu(_rahmen);
               if (_pfeilSchild) require('./_arrows-shared').pfeilSchildSchliessen(this, _pfeilSchild);
             }
             if (link.isInitialCard) link.resolveResult = result;
           } catch (err) {
-            console.error(`[Engine] Chain resolve failed for "${link.cardName}":`, err.message);
+            if (!err?._reaktionNegiert) console.error(`[Engine] Chain resolve failed for "${link.cardName}":`, err.message);
           }
         }
 
@@ -58737,13 +58921,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           // `onPlay` / `onStatusApplied`, which are bypassed for
           // pre-existing puzzle-mode boards — so we re-derive the
           // condition live here too).
-          const frozenChillyDogHasteLift = inst.counters?.frozen
-            && instCtrlForCD === playerIdx
-            && this._isChillyDogActiveFor(playerIdx);
-          const hasSummoningSickness = inst.turnPlayed === (this.gs.turn || 0)
-            && !this.gs.skillTest   // Skill Test: in der Round beschworene Creatures dürfen sofort handeln
-            && !inst.counters?._hasHaste
-            && !frozenChillyDogHasteLift;
+          const hasSummoningSickness = this.beschwoerungsSchlaf(inst, playerIdx);
 
           // Soft HOPT per creature instance
           const hoptKey = `creature-effect:${inst.id}`;
@@ -58831,7 +59009,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           if (!isMainPhase) continue;
         }
 
-        const hasSummoningSickness = inst.turnPlayed === (this.gs.turn || 0) && !this.gs.skillTest && !_spyZugriff;   // (die Kreatur ist nicht meine: kein Beschwörungs-Schlaf, wie bei `activatableByAnyPlayer`)
+        const hasSummoningSickness = !_spyZugriff && this.beschwoerungsSchlaf(inst, playerIdx);   // (die Kreatur ist nicht meine: kein Beschwörungs-Schlaf, wie bei `activatableByAnyPlayer`)
         const hoptKey = `creature-effect:${inst.id}`;
         const exhausted = this.gs.hoptUsed?.[hoptKey] === this.gs.turn;
         let canActivate = !exhausted && !hasSummoningSickness;
@@ -58863,7 +59041,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // (`creatureActionCost`). Ausgefuehrt von `doActivateCreatureEffect` mit
     // `charmedOwner` = Gegenseite, aber ohne Kontrollwechsel.
     if (oppPs) {
-      const actHero = this.anyPlayerActorHero(playerIdx);
+      const actHero = this.anyPlayerActorHero(playerIdx, { auchHandlungsunfaehig: true });
       for (const inst of this.cardInstances) {
         if (inst.zone !== 'support' || inst.faceDown) continue;
         if (this.physicalSide(inst) !== oi || inst.stolenBy === playerIdx) continue;
@@ -58901,18 +59079,35 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * Beschwörungs-Schlaf: darf diese Kreatur ihren aktiven Effekt JETZT noch nicht benutzen, weil sie in diesem Zug beschworen wurde? Die EINE Regel für jeden Weg, der einen
+   * Kreatureffekt auslöst (eigene/übernommene Kreaturen, Singing): „Haste" (`counters._hasHaste`: Garius, Vacarn, Forceful Revival …), Chilly Dog (eine gefrorene Kreatur von
+   * `pi`) und der Skill Test heben sie auf.
+   * @param {object} inst · @param {number} [pi] wer den Effekt benutzt (Standard: Kontrolleur)
+   */
+  beschwoerungsSchlaf(inst, pi = inst.controller ?? inst.owner) {
+    if (inst.turnPlayed !== (this.gs.turn || 0) || this.gs.skillTest || inst.counters?._hasHaste) return false;
+    return !(inst.counters?.frozen && (inst.controller ?? inst.owner) === pi && this._isChillyDogActiveFor(pi));
+  }
+
+  /**
    * Welcher EIGENE Held fuehrt die Aktion aus, wenn ein Spieler eine fremde
    * Kreatur per `activatableByAnyPlayer` aktiviert (The Creepy Clown of
    * Heaven)? Der erste lebende Held, der Aktionen ausfuehren darf; `null`,
    * wenn keiner kann (dann gibt es auch keine Aktion zu bezahlen).
+   * `opts.auchHandlungsunfaehig` („either player may spend an Action", Spielgestalter 22.12.2026: „beides erlauben"): kann keiner handeln (alle Frozen, Stunned …),
+   * bezahlt der erste lebende Held trotzdem — der Clown auf der Gegenseite ist dann genauso benutzbar wie der eigene (dessen Wirt ebenfalls nichts können muss).
    */
-  anyPlayerActorHero(pi) {
+  anyPlayerActorHero(pi, opts = {}) {
     const ps = this.gs.players[pi];
     for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
       const h = ps.heroes[hi];
       if (!h?.name || h.hp <= 0) continue;
       if (!this.canHeroPerformAction(pi, hi)) continue;
       return hi;
+    }
+    if (opts.auchHandlungsunfaehig) {
+      const lebend = (ps?.heroes || []).findIndex(h => h?.name && h.hp > 0);
+      if (lebend >= 0) return lebend;
     }
     return null;
   }
@@ -61008,6 +61203,30 @@ this._deathWatch = (this._deathWatchStack || []).length
     return this._heroMeetsLevelReqRoh(playerIdx, heroIdx, cardData, opts);
   }
 
+  /**
+   * „This Hero / the equipped Hero cannot summon any Creatures except …" (Cute Princess Mary, Cute Crown): verbietet der Held auf der Brettseite `seite` (oder eine offene
+   * Ausrüstung an ihm) das Beschwören dieser Kreatur? Skript-Vertrag `darfKreaturBeschwoeren(engine, seite, heroIdx, cardData)`. Gefragt in `heroMeetsLevelReq`, der EINEN
+   * Frage „kann dieser Held die Kreatur beschwören" aller Beschwörungswege (Spielgestalter 22.12.2026: „es darf KEINE Nicht-Cute-Creature per Necromancy beschworen werden").
+   * „place" fragt keine Heldenstufe und bleibt frei; Artifact Creatures werden gespielt, nicht beschworen (Handweg: `canPlayCard`).
+   */
+  heldBeschwoerSperre(seite, heroIdx, cardData) {
+    if (cardData?.cardType !== 'Creature') return false;
+    const ps = this.gs.players[seite];
+    const hero = ps?.heroes?.[heroIdx];
+    if (!hero?.name) return false;
+    const hs = this.heroScript(hero);
+    if (hs?.darfKreaturBeschwoeren && !this.isHeroPassiveDormant(seite, heroIdx) && !hs.darfKreaturBeschwoeren(this, seite, heroIdx, cardData)) return true;
+    for (const [si, slot] of (ps.supportZones?.[heroIdx] || []).entries()) {
+      for (const name of slot || []) {
+        const es = loadCardEffect(name);
+        if (!es?.darfKreaturBeschwoeren) continue;
+        const inst = this.cardInstances.find(c => c.name === name && c.owner === seite && c.zone === 'support' && c.heroIdx === heroIdx && c.zoneSlot === si);
+        if (inst && !inst.faceDown && !es.darfKreaturBeschwoeren(this, seite, heroIdx, cardData)) return true;
+      }
+    }
+    return false;
+  }
+
   _heroMeetsLevelReqRoh(playerIdx, heroIdx, cardData, opts = {}) {
     const ps = this.gs.players[playerIdx];
     const hero = ps?.heroes?.[heroIdx];
@@ -61048,6 +61267,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
       return false;
     }
+    if (this.heldBeschwoerSperre(playerIdx, heroIdx, cardData)) return false;   // Cute Crown / Cute Princess Mary: „cannot summon any Creatures except …"
     let rawLevel = this._spielRohStufe(playerIdx, heroIdx, cardData, opts);   // eine Rechnung für Spielbarkeit UND Wisdom-Kosten (s. dort)
     if (rawLevel <= 0 && !cardData.spellSchool1) return true;
 
@@ -62674,7 +62894,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // „ALLE Effekte" wirklich alle sind und nicht nur der Schaden.
     // BEWUSST ohne `opts.source`-Vorbedingung: die meisten Statuswege
     // reichen ihre Quelle gar nicht mit (Divine Gift of Fire).
-    if (!schutzAus) await this.heroAffectWindow(playerIdx, heroIdx);   // „Affected"-Fenster (17.11.2026): auch Status ohne Zielwahl
+    if (!schutzAus) await this.heroAffectWindow(playerIdx, heroIdx, opts.source ?? null);   // „Affected"-Fenster (17.11.2026): auch Status ohne Zielwahl
     if (!schutzAus && this.hasEffectImmunity(playerIdx, heroIdx, opts.source)) {
       this.log('effect_immunity', { hero: hero.name, status: statusName });
       return;
@@ -64711,7 +64931,16 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (targetedTargets.length > 0) {
         const firstSource = entries.find(e => e.source)?.source || null;
         // `nachmeldung`: Reaktionen, die die ganze Karte negieren (MOE Shield), kommen hier nur dran, wenn die Karte sie noch nicht angeboten bekam (Schaden ohne eigenes Zielfenster).
-        const _nachRes = await this._checkPostTargetHandReactions(targetedTargets, firstSource, { nachmeldung: true });
+        // Kreaturen, die eine laufende Surprise/Reaction ohne Zielfenster trifft: ihr Trefferfenster (negiert die GANZE Karte, `_rxTrefferFenster`) steht für dieses Nachfenster.
+        const _rf = (this._rxLauf?.length && firstSource) ? this._rxRahmenFuer(firstSource) : null;
+        const _rfZiele = _rf ? entries.filter(e => !e.cancelled && e.inst).map(e => this._rxKreaturZiel(e.inst)) : [];
+        const _rfNeu = !!_rf && entries.every(e => !e.isStatusDamage && e.source?.name === firstSource.name)
+          && _rfZiele.some(t => this.zielSeite(t) !== _rf.owner && !_rf.gesehen.has(this._rxZielKey(t)));
+        if (_rfNeu) {
+          await this._rxTrefferFenster(_rfZiele, firstSource, { damageType: entries[0].type, ...(entries.every(e => e.amount === entries[0].amount) ? { schaden: entries[0].amount } : {}) });
+          for (const e of entries) if (e.inst && !e.cancelled && this.creatureHasEffectImmunity(e.inst)) e.cancelled = true;
+        }
+        const _nachRes = _rfNeu ? null : await this._checkPostTargetHandReactions(targetedTargets, firstSource, { nachmeldung: true });
         if (_nachRes?.effectNegated) {
           // Die Karte wurde HIER negiert: ihr Schaden faellt aus, und ihre uebrige Wirkung prallt an diesen Kreaturen ab. Frueher wurde das Ergebnis verworfen — die Reaktion war bezahlt, der Schaden kam trotzdem.
           await this.negationsBilder(firstSource, targetedTargets, _nachRes, { ohneZauberBilder: true });
@@ -65781,6 +66010,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Loyal Bone Dog) wird VOR den Todes-Triggern anderer Karten (Loyal Shepherd, Terrier …) aufgelöst; sie sehen den Platz dann belegt.
     if (e.inst._reviveAfterDeath?.sofort) {
       const _sofortRev = e.inst._reviveAfterDeath;
+      _sofortRev.instId = e.inst.id;
       e.inst._reviveAfterDeath = null;
       await this._wiederbelebungNachTod(_sofortRev);
     }
@@ -65812,6 +66042,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // "the Creature was actually killed and then revived, NOT
     // protected".
     const reviveAfterDeath = e.inst._reviveAfterDeath;
+    if (reviveAfterDeath) reviveAfterDeath.instId = e.inst.id;
     if (reviveAfterDeath && !(e.inst.name && hasCardType(this.getEffectiveCardData(e.inst) || {}, 'Token'))) reviveAfterDeath.ziel = _creatureDest;   // wo die Karte gelandet ist (s. `_wiederbelebungNachTod`)
     // ── EINLOESUNG DES ANSPRUCHS (v679b) ────────────────────────
     // Laeuft nach ALLEN Todeslistenern und nach dem Untracking —

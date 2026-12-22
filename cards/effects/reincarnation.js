@@ -60,7 +60,7 @@ function getCreatureZones(engine, gs, pi, bezahlt, name = null) {
   // W4b: sind die 2 Tokens schon bezahlt (vor dem Reaktionsfenster), zaehlt nur noch, was FREI geblieben ist.
   // W63a: mit `name` kommt die Alice-Teilung dazu (`engine.beschwoerZonenFuer`): die Zone einer GLEICHNAMIGEN Creature braucht keine freie Zone —
   // vor dem Bezahlen genuegen die 2 freien Zonen fuer die Tokens; geteilte Zonen stehen vorn.
-  const opts = { nachKontrolle: true, livingHeroesOnly: true };
+  const opts = { nachKontrolle: true, namedHeroesOnly: true };   // auch Zonen gefallener Helden (Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden)
   const alle = () => (name ? engine.beschwoerZonenFuer(pi, name, opts) : engine.getFreeSupportZones(pi, opts));
   if (bezahlt) return alle();
   if (ownFree < FREE_ZONES_FOR_REVIVE) return [];

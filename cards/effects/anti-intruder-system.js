@@ -185,7 +185,8 @@ async function beimZiehen(engine, pi, cardName) {
   // Gegenreaktionsfenster: eine negierte Karte liegt in der Ablage, ohne Wirkung.
   if (await engine._reaktionGespielt(pi, cardName, cardData?.cardType, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite, goldCost: cost })) { engine.sync(); return; }
 
-  await wirkung(engine, pi);
+  try { await wirkung(engine, pi); }
+  catch (err) { if (!err?._reaktionNegiert) throw err; }   // im Trefferfenster negiert (`_rxTrefferFenster`)
   await engine._rxAufgeloest(ps, cardName, rxCast.casterIdx, { heroOwner: rxCast.casterSeite });
   engine.sync();
 }
