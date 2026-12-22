@@ -271,7 +271,7 @@ async function eigenerTod(ctx) {
     description: `${CARD_NAME} was destroyed — choose any target to take ${SCHADEN} damage.`,
     confirmLabel: `💥 Detonate! (${SCHADEN})`,
     confirmClass: 'btn-danger',
-    cancellable: true,
+    cancellable: false,   // pflichtwahl: „choose a target and deal 150 damage to it" — kein „may"
     maxTotal: 1,
   });
   if (!ziel) return;

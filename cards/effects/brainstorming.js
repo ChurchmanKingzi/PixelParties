@@ -57,7 +57,7 @@ module.exports = {
   spellPlayCondition(gs, pi, engine) {
     // Distracting Crystal fuer JEDEN Weg (auch Leih-/Kopierwege wie Skeleton Wizard, Dajan, Tuscan Mystic, die nur diese Bedingung lesen).
     if (engine && require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi)) return false;
-    return namensGruppen(gs, pi).length > 0;
+    return (gs.players[pi]?.mainDeck || []).length > 0 && namensGruppen(gs, pi).length > 0;   // „Search your deck": ohne Deck nicht spielbar
   },
 
   // „This counts as an additional Action."

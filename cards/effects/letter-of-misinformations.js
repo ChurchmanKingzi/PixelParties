@@ -198,7 +198,7 @@ module.exports = {
         });
         engine.log('letter_take', { player: ps.username, card: cardName });
         await engine.runHooks('onCardAddedToHand', {
-          playerIdx: pi, card: inst, cardName,
+          playerIdx: pi, card: inst, cardName, vonStapel: 'gegnerHand',
           source: CARD_NAME, _skipReactionCheck: true,
         });
         engine.sync();

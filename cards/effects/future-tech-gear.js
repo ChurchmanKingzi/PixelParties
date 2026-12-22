@@ -119,6 +119,8 @@ async function ausloesen(ctx) {
       // ★ W16b (A03-futuretech-08, Text „… via an effect"): das Pflicht-Ziehen der Ressourcen-Phase (`_isResourceDraw`) ist kein Effekt-Ziehen —
       // es mahlt nichts und verbraucht die Rundensperre nicht (Konvention wie Cute Meanie Melissa / Dirty Smuggler).
       if (ctx._isResourceDraw) return;
+      // „from their deck": eine Karte, die nachweislich woanders herkommt (Gelöscht-Stapel, Brett, Hand, Deck eines anderen), zählt nicht (`vonStapel`, CARD_API). Das Potion Deck ist „their deck".
+      if (ctx.vonStapel && ctx.vonStapel !== 'deck' && ctx.vonStapel !== 'potionDeck') return;
       if (!istDieVorderste(engine, ctx.card, owner)) return;
 
       // „The first time every turn" — EINE Sperre fuer beide Wege.

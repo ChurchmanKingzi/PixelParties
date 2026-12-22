@@ -291,8 +291,10 @@ module.exports = {
 
       // ── Tier 3+: double current & max HP of Creatures YOU summon ──
       // Kontrolle statt Seite (Styx 28.9.): „you summon" = Kontrolleur.
+      // Tempeste Moana: das angelegte Equip/Attachment wird erst durch ihre eigene Meldung (`_moanaSummon`) als Creature beschworen — genau die zählt, nicht das Anlegen davor.
+      const alsKreatur = hasCardType(engine.getEffectiveCardData(entering) || cd, 'Creature') && (!entering.counters?._moanaCreature || !!ctx._moanaSummon);
       if (n >= 3
-        && hasCardType(cd, 'Creature')
+        && alsKreatur
         && (entering.controller ?? entering.owner) === pi
         && !ctx._isMove) {
         const curMax = entering.counters?.maxHp ?? (cd.hp || 0);

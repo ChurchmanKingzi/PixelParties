@@ -14,7 +14,12 @@
 
 const CARD_NAME = 'Rain of Spores';
 
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');
+
 module.exports = {
+  // „you cannot interact with your opponent's hand": unter der eigenen Sperre nicht spielbar (nicht erst stumm zurückkehren).
+  spellPlayCondition: (gs, pi) => !gegnerHandGesperrt(gs, pi),
+
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;

@@ -34,6 +34,12 @@ module.exports = {
   creatureEffect: true,
   requiresTarget: false,
 
+  // „discard up to as many cards as there are …": ohne Kopie in der Ablage oder ohne Handkarte gibt es nichts zu tun — gar nicht erst anbieten.
+  canActivateCreatureEffect(ctx) {
+    const gs = ctx._engine.gs;
+    return (gs.players[ctx.cardOwner]?.hand || []).length > 0 && zaehleInAblage(gs, ctx.cardOwner, CARD_NAME) > 0;
+  },
+
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
     const gs = engine.gs;

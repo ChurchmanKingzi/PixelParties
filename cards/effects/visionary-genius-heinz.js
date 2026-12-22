@@ -95,7 +95,7 @@ module.exports = {
     // Defensive — every selected card should share the same name
     // (the client enforced the lock), but verify.
     const targetName = result.selectedCards[0].cardName;
-    const picked = result.selectedCards.filter(s => s.cardName === targetName);
+    const picked = result.selectedCards.filter(s => s.cardName === targetName).slice(0, MAX_DISCARDS);
     if (picked.length === 0) return false;
 
     // Sort descending so each splice doesn't shift remaining indices.

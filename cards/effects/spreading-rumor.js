@@ -50,7 +50,12 @@ const { baseCardName } = require('./_hooks');
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 const CARD_NAME = 'Spreading Rumor';
 
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');
+
 module.exports = {
+  // „you cannot interact with your opponent's hand": unter der eigenen Sperre nicht spielbar (nicht erst stumm zurückkehren).
+  spellPlayCondition: (gs, pi) => !gegnerHandGesperrt(gs, pi),
+
   // ★ Spielgestalter 14.12.2026: die Wahl „Zusatzaktion (Sperre) / normale Aktion" bleibt auch als erste Aktion der Action Phase (`onPlay`).
   freiwilligeZusatzaktion: true,
   // CPU: wie bisher immer als Zusatzaktion zählen lassen (mit Sperre) — die Frage kommt nur, wenn danach noch eine Aktion nutzbar wäre (Ruling Al 26.10.).

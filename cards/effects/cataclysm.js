@@ -18,8 +18,6 @@
 //  flame impacts on every target.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
-
 const CARD_NAME = 'Cataclysm';
 const DAMAGE    = 100;
 
@@ -71,7 +69,7 @@ module.exports = {
         if (inst.zone !== 'support') continue;
         if (inst.faceDown) continue;
         const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // „all targets": auch Puppets
         creatureTargets.push(inst);
       }
 

@@ -41,7 +41,7 @@
 //  dann faellt der gesamte Schaden ohne Pause dazwischen.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, heldSeite } = require('./_hooks');
 
 const CARD_NAME = 'Blind Destruction';
 const DAMAGE_JE_ARTEFAKT = 50;
@@ -94,6 +94,12 @@ module.exports = {
   },
 
   /** Spielbar, sobald irgendwo ausserhalb des Wirkers Ausruestung liegt. */
+  /** „except the user": trägt nur der Wirker selbst Ausrüstung, kann ER die Karte nicht spielen. */
+  canPlayWithHero(gs, pi, heroIdx, _cd, engine) {
+    if (!engine) return true;
+    return betroffeneHelden(engine, heldSeite(gs, pi, heroIdx), heroIdx).length > 0;   // Brettseite des Wirkers (auch eines geliehenen)
+  },
+
   spellPlayCondition(gs, pi, engine) {
     if (!engine) return true;
     for (let p = 0; p < (gs.players || []).length; p++) {

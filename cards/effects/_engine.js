@@ -15759,7 +15759,7 @@ class GameEngine {
     if (inst === false) return null;
     if (opts.von === 'deck') {
       await this.runHooks(HOOKS.ON_CARD_ADDED_TO_HAND, {
-        playerIdx: pi, card: inst, cardName, addedCard: inst, addedCardName: cardName,
+        playerIdx: pi, card: inst, cardName, addedCard: inst, addedCardName: cardName, ...(opts.vonStapel ? { vonStapel: opts.vonStapel } : {}),
       });
       this.noteDeckTutor(pi, cardName, opts.source || null, opts.searchSpec || null);
       if (!opts.ohneZugangsFenster) this.noteHandZugangAusStapel(pi, cardName, { pile: 'deck', source: opts.source || null });   // W72a: Control Monitors
@@ -26855,7 +26855,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const inst = this._trackCard(taken.name, pi, ZONES.HAND);
     this._pileFlight(pi, taken.name, pile, 'hand', { toHandIdx: ps.hand.length - 1, finalHandSize: ps.hand.length });
     this._autoRevealOnEnterHand(pi, ps.hand.length - 1, taken.name);
-    await this.runHooks(HOOKS.ON_CARD_ADDED_TO_HAND, { playerIdx: pi, card: inst, cardName: taken.name, addedCard: inst, addedCardName: taken.name });
+    await this.runHooks(HOOKS.ON_CARD_ADDED_TO_HAND, { playerIdx: pi, card: inst, cardName: taken.name, addedCard: inst, addedCardName: taken.name, vonStapel: pile });
     this.sync();
     return true;
   }
@@ -34411,6 +34411,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ps = this.gs?.players?.[playerIdx];
     if (!ps || !cardName) return;
     const m = ps._freeArtifactNames = ps._freeArtifactNames || {};
+    this._nullpreisGewaehrt = (this._nullpreisGewaehrt || 0) + 1;
     m[cardName] = nurEinmal ? Math.max(1, Number(m[cardName]) || 0) : (Number(m[cardName]) || 0) + 1;
   }
 
@@ -34420,6 +34421,20 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!m?.[cardName]) return;
     const rest = (Number(m[cardName]) || 1) - 1;
     if (rest > 0) m[cardName] = rest; else delete m[cardName];
+  }
+
+  /**
+   * Klammer um das Spielen eines Artefakts für den NEGIERTEN Fall: `stand = nullpreisStand(pi, name)` vor der Kette, `nullpreisNachNegation(pi, name, stand)` danach. Gespielt ist gespielt —
+   * der Nullpreis dieser Karte ist eingelöst und bleibt nicht für die nächste gleichnamige stehen. Was die negierende Karte währenddessen NEU gewährt (Misfire), bleibt bestehen.
+   */
+  nullpreisStand(playerIdx, cardName) {
+    return { vorher: Number(this.gs?.players?.[playerIdx]?._freeArtifactNames?.[cardName]) || 0, gewaehrt: this._nullpreisGewaehrt || 0 };
+  }
+  nullpreisNachNegation(playerIdx, cardName, stand) {
+    if (!stand?.vorher) return;
+    const neu = (this._nullpreisGewaehrt || 0) > stand.gewaehrt;
+    this.verbraucheNullpreis(playerIdx, cardName);
+    if (neu) this.gewaehreNullpreis(playerIdx, cardName, { nurEinmal: true });
   }
 
   consumeFreeArtifact(playerIdx, cardName) {

@@ -172,6 +172,7 @@ module.exports = {
         ownerIdx: pi, returnedCards: [...namen], returnedInsts: [...insts],
         fromHeroIdxs: heroIdxs, fromZoneSlots: slots,
         by: CARD_NAME, _skipReactionCheck: true,
+        _bypassDeadHeroFilter: true,   // „before the Hero is defeated": auch der fallende Held (0 HP) selbst meldet die Rückkehr seiner Karten (Blood Moon under the Sea …)
       });
     }
     engine.sync();

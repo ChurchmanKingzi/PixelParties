@@ -50,19 +50,18 @@ module.exports = {
    *                        cardName, chooserIdx }
    */
   blocksTargeting(gs, engine, info) {
+    // „your discard pile" = Ablage dessen, der den Helden (und damit die Jetpack) kontrolliert — nicht die der Brettseite.
+    const kopien = zaehleInAblage(gs, engine?.kontrolleurVonHeld ? engine.kontrolleurVonHeld(info.heroOwner, info.heroIdx) : info.heroOwner, CARD_NAME);
     // NUR Attacken. Der Kartentyp entscheidet; ohne Katalogeintrag gibt
     // es keine Stufe und damit keine Entscheidung (Lehre aus Escape
     // Device, 21.8.).
     // W27a (Al, 21.10.2026): als Attack geltende Heldeneffekte (Broghan & Co.) und Gegenstandseffekte (Bamboo Staff, Crusader's …) sind IMMER Level 0.
     if (info?.treatedAsLevel != null && info.damageType === 'attack') {   // nur Attacks (Alice = Spell, `destruction_spell`, bleibt außen vor)
-      return info.treatedAsLevel <= zaehleInAblage(gs, info.heroOwner, CARD_NAME);
+      return info.treatedAsLevel <= kopien;
     }
     const src = info?.sourceData;
     if (!src || src.cardType !== 'Attack') return false;
 
-    // Der Schutz gehoert dem Besitzer der Jetpack — das ist der Held,
-    // an dem sie haengt.
-    const kopien = zaehleInAblage(gs, info.heroOwner, CARD_NAME);
     // Al, Welle 9 (Q18): auch bei 0 Kopien gilt „Stufe ≤ Anzahl“ (0 ≤ 0).
     return (src.level || 0) <= kopien;   // stufe-ok: nur Attacks (cardType Attack), keine Spells
   },

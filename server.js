@@ -9589,6 +9589,8 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // Die Prüfung gehört auf den SERVER, nicht nur in die CPU: ein
   // manipulierter Client könnte den Zug sonst genauso schicken.
   if (loadCardEffect(cardName)?.neverPlayable) return false;
+  // Boris beim Gegner: Artefakte, die Ziele übernehmen oder Karten stehlen (Dark Gear …), sind gesperrt — der Client graut sie aus, hier die Durchsetzung.
+  if (room.engine.isBorisBlocked(loadCardEffect(cardName), pi)) return false;
 
   // ── ZIEH-LOCK AUCH FÜR ARTEFAKTE DURCHSETZEN (1.8.) ────────────────
   // `blockedByDrawLock` wird in `validateActionPlay` geprüft — Artefakte
@@ -9744,6 +9746,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
         });
       }
 
+      const _nullpreis = room.engine.nullpreisStand(pi, cardName);
       const chainResult = await room.engine.executeCardWithChain({
         cardName, owner: pi, cardType: 'Artifact', goldCost: cost,
         chosenHero: isEquip ? { owner: placementOwner, heroIdx } : null,   // W74b: der Held, dem die Ausruestung angelegt wird
@@ -9786,6 +9789,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
         },
       });
 
+      if (chainResult.negated) room.engine.nullpreisNachNegation(pi, cardName, _nullpreis);
       if (chainResult.negated) room.engine.verbraucheArtefaktRabatt(pi);   // „the next Artifact you play": auch eine negierte Karte war das nächste Artefakt
       if (chainResult.negated) await room.engine.routeNegatedInitialCard(pi, cardName, chainResult, handIndex);
     } catch (err) {
@@ -9911,6 +9915,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
         }
       }
 
+      const _nullpreis = room.engine.nullpreisStand(pi, cardName);
       const chainResult = await room.engine.executeCardWithChain({
         cardName, owner: pi, cardType: 'Artifact', goldCost: cost,
         chosenHero: isEquip ? { owner: placementOwner, heroIdx } : null,   // W74b: der Held, dem die Ausruestung angelegt wird
@@ -10035,6 +10040,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
         // Hand. Erst entnehmen, dann routen — sonst laege sie doppelt
         // (Hand UND Ablage).
         const _negHandIdx = entnimmHandkarte();
+        room.engine.nullpreisNachNegation(pi, cardName, _nullpreis);
         room.engine.verbraucheArtefaktRabatt(pi);   // auch eine negierte Karte war „the next Artifact you play"
         await room.engine.routeNegatedInitialCard(pi, cardName, chainResult, _negHandIdx);   // Flug startet an ihrem echten Handplatz
       }
@@ -14083,6 +14089,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
     return true;
   }
   let chainResult;
+  const _nullpreis = room.engine.nullpreisStand(pi, potionName);
   let _effektT0 = 0;
   try {
     chainResult = await room.engine.executeCardWithChain({
@@ -14222,6 +14229,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
   // deshalb dauerhaft gratis. Nicht bei negiert/abgebrochen (oben
   // zurueckgebucht).
   if (cardType === 'Artifact') room.engine.verbraucheArtefaktRabatt(pi);   // Shu'Chaku: auch zielende und negierte Artefakte sind „the next Artifact you play"
+  if (cardType === 'Artifact' && chainResult.negated) room.engine.nullpreisNachNegation(pi, potionName, _nullpreis);
   if (cardType === 'Artifact' && !chainResult.negated) {
     room.engine.verbraucheNullpreis(pi, potionName);
     if (!script.manualGoldCost) room.engine.consumeFreeArtifact(pi, potionName);
@@ -14955,6 +14963,8 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
   // Die Prüfung gehört auf den SERVER, nicht nur in die CPU: ein
   // manipulierter Client könnte den Zug sonst genauso schicken.
   if (loadCardEffect(cardName)?.neverPlayable) return false;
+  // Boris beim Gegner: Artefakte, die Ziele übernehmen oder Karten stehlen (Dark Gear …), sind gesperrt — der Client graut sie aus, hier die Durchsetzung.
+  if (room.engine.isBorisBlocked(loadCardEffect(cardName), pi)) return false;
 
   // ── ZIEH-LOCK AUCH FÜR ARTEFAKTE DURCHSETZEN (1.8.) ────────────────
   // `blockedByDrawLock` wird in `validateActionPlay` geprüft — Artefakte
@@ -15096,6 +15106,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
       for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
       return true;
     }
+    const _nullpreis = room.engine.nullpreisStand(pi, cardName);
     let chainResult;
     try {
       chainResult = await room.engine.executeCardWithChain({
@@ -15138,6 +15149,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
     if (!chainResult.negated) _markOncePerGamePotion(ps, script, cardName);
 
     if (!chainResult.negated) room.engine.verbraucheNullpreis(pi, cardName);
+    else room.engine.nullpreisNachNegation(pi, cardName, _nullpreis);   // gespielt ist gespielt: auch negiert eingelöst
     if (!chainResult.negated && !script.manualGoldCost) room.engine.consumeFreeArtifact(pi, cardName);
     if (cost > 0 && !script.manualGoldCost && !chainResult.negated) await room.engine._payCardCost(pi, cost, { cardName });
     room.engine.goldAnkerSchliessen(pi, cardName);   // Kent-Ruling 2.12.2026: Zahlungsanker auch bei Negation schliessen

@@ -495,7 +495,7 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
 
   if (newInst) {   // Ankhota: eine gelöschte Kreatur kam nie auf die Hand
     await engine.runHooks('onCardAddedToHand', {
-      playerIdx: pi, card: newInst, cardName,
+      playerIdx: pi, card: newInst, cardName, vonStapel: zone,
       source: sourceName, _skipReactionCheck: true,
     });
     // Capture Net auf die EIGENE Seite: „returned … to your hand" (Siphem, Teppes, Blood Moon); eine Karte von der Gegnerseite ist keine Rückgabe (prüft der Baustein).
@@ -532,7 +532,7 @@ async function _stackSpitzeAufHand(engine, pi, targetInst, sourceName) {
   });
   if (newInst) {
     await engine.runHooks('onCardAddedToHand', {
-      playerIdx: pi, card: newInst, cardName,
+      playerIdx: pi, card: newInst, cardName, vonStapel: 'coolnessStack',
       source: sourceName, _skipReactionCheck: true,
     });
   }

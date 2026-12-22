@@ -75,6 +75,7 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 const { hasCardType, heroCanBeEquipped } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { equipDestinations } = require('./_orchestra-shared');
+const { getResolvingHandIndex } = require('./_hand-resolve');
 const {
   istFutureTech, waehleAusNamen, setzeAblageAlias, loescheAblageAlias, ablageNamen,
 } = require('./_future-tech-shared');
@@ -238,6 +239,25 @@ function kopierbareNamen(engine, pi) {
   }
 }
 
+/**
+ * `fn()` im Zustand, in dem die Kopie wirken wird: die gewählte Karte liegt schon wieder im Deck (nicht mehr in der Ablage), und das Copy Device in der Hand trägt ihren Namen
+ * („This Artifact's name … become that Artifact's") — so zählt die Battery nur die übrigen Kopien und nimmt sich nicht selbst als Ziel, und Database sieht die Kopie im Deck.
+ */
+function nachDemMischen(ps, n, fn) {
+  const alt = { discardPile: ps.discardPile, mainDeck: ps.mainDeck, hand: ps.hand, creationZone: ps.creationZone, _resolvingCard: ps._resolvingCard };
+  const spielt = ps._resolvingCard?.name === CARD_NAME ? ps._resolvingCard : null;
+  const feld = (spielt ? spielt.fromCreation : !(alt.hand || []).includes(CARD_NAME) && (alt.creationZone || []).includes(CARD_NAME)) ? 'creationZone' : 'hand';
+  const platz = alt.discardPile.indexOf(n);
+  const eigen = spielt ? getResolvingHandIndex(ps) : (alt[feld] || []).indexOf(CARD_NAME);
+  // engine-direkt-ok: Annahme-Zustand für eine Spielbarkeitsfrage, gleich darunter vollständig zurückgestellt
+  ps.discardPile = alt.discardPile.filter((_, i) => i !== platz);
+  ps.mainDeck = [...(alt.mainDeck || []), n];   // engine-direkt-ok: Annahme-Zustand (s. oben)
+  ps[feld] = (alt[feld] || []).map((x, i) => (i === eigen ? n : x));
+  ps._resolvingCard = null;
+  try { return fn(); }
+  finally { Object.assign(ps, alt); }
+}
+
 /** Eine einzelne Kandidatenprüfung — herausgezogen, damit der Riegel oben lesbar bleibt. */
 function pruefeKandidat(engine, gs, ps, pi, cardDB, n) {
   {
@@ -270,7 +290,7 @@ function pruefeKandidat(engine, gs, ps, pi, cardDB, n) {
     if (typeof sk.resolve !== 'function') return false;
     if (typeof sk.canActivate === 'function') {
       try {
-        if (!sk.canActivate(gs, pi, engine)) return false;
+        if (!nachDemMischen(ps, n, () => sk.canActivate(gs, pi, engine))) return false;
       } catch { return false; }
     }
     return true;

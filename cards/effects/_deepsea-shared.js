@@ -1203,6 +1203,8 @@ function ownSupportCreatures(engine, pi, opts = {}) {
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     if (opts.needsLevel && isArtifactCreature(cd)) continue;
+    // Blackport Soldier #55: „unaffected by your other cards and effects" — auch das Zurücknehmen durch Deepsea Castle/Shapeshift.
+    if (opts.quelle && engine._boardGuardsCreatureOwn(inst, pi, { owner: pi, name: opts.quelle })) continue;
     // W20b (Al, 20.10.2026: Opfer-Zonen-Regel für jede Beschwörung/Platzierung, die über das Entfernen EINER Karte eine Zone freimacht):
     // `zoneLeerNachRueckgabe` = nur Kreaturen, deren Rückgabe ihre Zone ganz leert (kein Alice-Stapel; `atomicSwap` überschriebe sonst den Mitbewohner).
     if (opts.zoneLeerNachRueckgabe && !engine.zoneFreiNachKostenzahlung(engine.physicalSide(inst), inst.heroIdx, inst.zoneSlot, inst)) continue;
@@ -1249,7 +1251,7 @@ function ersatzErlaubt(engine, pi, name, abgang = null, ort = null) {
  */
 function eligibleSwapReplacements(engine, pi, bouncedInst, maxLevel) {
   const excludeName = bouncedInst?.name;
-  const { hasCardType } = require('./_hooks');
+  const { hasCardType, sameCardName } = require('./_hooks');
   const ps = engine.gs.players[pi];
   if (!ps) return [];
   const cardDB = engine._getCardDB();
@@ -1261,7 +1263,7 @@ function eligibleSwapReplacements(engine, pi, bouncedInst, maxLevel) {
   for (let i = 0; i < swapKopien.length; i++) {
     const n = swapKopien[i];
     if (seen.has(n)) continue;
-    if (n === excludeName) continue;
+    if (sameCardName(n, excludeName || '')) continue;   // Pawn of Kings [W]/[B]: derselbe Name
     const cd = cardDB[n];
     if (!cd || !isSummonablePileCreature(cd)) continue;
     // Effective level — per-slot offsets + active `reduceCardLevel`

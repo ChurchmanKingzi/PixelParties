@@ -528,7 +528,7 @@ async function runMainEffect(ctx, engine, gs, pi, oi, inst) {
       player: ps.username, fromOpp: oppPs.username, card: name,
     });
     await engine.runHooks('onCardAddedToHand', {
-      playerIdx: pi, card: newInst, cardName: name,
+      playerIdx: pi, card: newInst, cardName: name, vonStapel: 'gegnerDeck',
       source: CARD_NAME, _skipReactionCheck: true,
     });
     engine.sync();

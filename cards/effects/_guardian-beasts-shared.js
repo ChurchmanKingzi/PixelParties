@@ -404,7 +404,7 @@ async function promptAndDeleteFromBothDiscards(ctx, opts = {}) {
       const versuch = (opts._versuch || 0) + 1;
       if (versuch >= 3) return null;
       return promptAndDeleteFromBothDiscards(ctx, { ...opts, _versuch: versuch,
-        description: (opts.description || '') + ' (That selection would leave the Creature unable to activate - choose again.)' });
+        description: (opts.description || '').replace(opts.validateHinweis || '\u0000', '') + (opts.validateHinweis || ' (That selection would leave the Creature unable to activate - choose again.)') });
     }
   }
 
