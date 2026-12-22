@@ -1429,8 +1429,9 @@
     }
     return core;
   }
-  // Text-Ebenen in Leinwand-Auflösung: Tinte (alpha > 100) in Zeilengruppen
-  function inkLayers(maskCv, K, kindOf, gap, clearRects, minusCv, pad) {
+  // Text-Ebenen in Leinwand-Auflösung: Tinte (alpha > 100) in Zeilengruppen. `deck` > 0: je Gruppe zusätzlich die Fläche jeder Abdeckung (alpha > 0),
+  // um `deck` Pixel erweitert (`lay.cover`) — dort liegt im Basisbild die gedruckte Schrift samt Rand (siehe `coverPlate`).
+  function inkLayers(maskCv, K, kindOf, gap, clearRects, minusCv, pad, deck) {
     const W = GW * K, H = GH * K, [c, g] = cv2d(W, H, true);
     g.imageSmoothingEnabled = K !== 5; g.imageSmoothingQuality = 'high'; g.drawImage(maskCv, 0, 0, W, H);
     if (minusCv) { g.globalCompositeOperation = 'destination-out'; g.drawImage(minusCv, 0, 0, W, H); g.globalCompositeOperation = 'source-over'; }
@@ -1449,8 +1450,63 @@
       const [cv, cx] = cv2d(w, h);
       out.push({ kind: kindOf(gi, a), x0: x0 - pd, y0: a - pd, w, h, U: K, list: Int16Array.from(list), gy0: 0, gh: h, cv, cx, im: cx.createImageData(w, h), data: null });
       out[out.length - 1].data = out[out.length - 1].im.data; out[out.length - 1].d32 = new Uint32Array(out[out.length - 1].data.buffer);
+      if (deck > 0 && x1 >= x0) {
+        const R = deck, qx0 = x0 - R, qy0 = a - R, qw = x1 - x0 + 1 + 2 * R, qh = b - a + 1 + 2 * R;
+        if (qx0 >= 0 && qy0 >= 0 && qx0 + qw <= W && qy0 + qh <= H) {
+          const any = new Uint8Array(qw * qh), hz = new Uint8Array(qw * qh), m = new Uint8Array(qw * qh);
+          for (let y = 0; y < qh; y++) for (let x = 0; x < qw; x++) if (d[((qy0 + y) * W + qx0 + x) * 4 + 3] > 0) any[y * qw + x] = 1;
+          for (let y = 0; y < qh; y++) for (let x = 0; x < qw; x++) { let v = 0; for (let k = Math.max(0, x - R); k <= Math.min(qw - 1, x + R) && !v; k++) v = any[y * qw + k]; hz[y * qw + x] = v; }
+          for (let y = 0; y < qh; y++) for (let x = 0; x < qw; x++) { let v = 0; for (let k = Math.max(0, y - R); k <= Math.min(qh - 1, y + R) && !v; k++) v = hz[k * qw + x]; m[y * qw + x] = v; }
+          out[out.length - 1].cover = { x0: qx0, y0: qy0, w: qw, h: qh, m };
+        }
+      }
     });
     return out;
+  }
+  /**
+   * Deckfläche unter einer Textebene eines Artifacts (`lay.cover`): das Basisbild druckt Name, Kosten und Werte in seiner eigenen Farbe (Artifact:
+   * Dunkelrot). Die Ebene malt ihre Schrift aus der K-Maske; verkleinert (K = 2, glatt auf Gerätepixel) ist sie an den Rändern dünner und teils durchsichtig,
+   * und die rote Zahl darunter schimmerte als zweite Zahl durch (Als Befund 22.12.2026, Future Tech Fists Uncommon). Die Deckfläche übermalt die gedruckte
+   * Schrift samt Rand mit der Plattenfarbe — je Pixel die des nächsten Plattenpixels im Basisbild (pixelgenau, kein Weichzeichnen) — und liegt UNTER dem
+   * Raster-Effekt und der Schrift der Ebene.
+   */
+  function coverPlate(lay, img, K) {
+    const cv = lay.cover; if (!cv || !img || !img.naturalWidth) return;
+    // Suchbereich: Deckfläche plus Rand (P: Periode des 2x2-Plattenrasters, ein Kunstpixel = K), an der Kartenkante beschnitten
+    const P = 2 * K, M = 4 * P, f = img.naturalWidth / (GW * K);
+    const bx0 = Math.max(0, cv.x0 - M), by0 = Math.max(0, cv.y0 - M), bx1 = Math.min(GW * K, cv.x0 + cv.w + M), by1 = Math.min(GH * K, cv.y0 + cv.h + M);
+    const w = bx1 - bx0, h = by1 - by0, ox = cv.x0 - bx0, oy = cv.y0 - by0;
+    if (w <= cv.w || h <= cv.h || bx1 * f > img.naturalWidth + 1 || by1 * f > img.naturalHeight + 1) return;
+    const [c, g] = cv2d(w, h, true); g.imageSmoothingEnabled = false;
+    g.drawImage(img, bx0 * f, by0 * f, w * f, h * f, 0, 0, w, h);
+    const d = g.getImageData(0, 0, w, h).data, src = new Int32Array(w * h).fill(-1), q = new Int32Array(w * h);
+    let qh = 0, qt = 0;
+    const inside = (x, y) => x >= ox && y >= oy && x < ox + cv.w && y < oy + cv.h && cv.m[(y - oy) * cv.w + x - ox] === 1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (!inside(x, y)) { const p = y * w + x; src[p] = p; q[qt++] = p; }
+    if (!qt) return;
+    // Helligkeit der Platte aus den tintenfreien Plattenpixeln direkt am Rand: `markLightPlates` misst zwischen den Buchstaben und sah dort die gedruckte
+    // Tinte mit — die Kostenplatte galt dann als dunkel, und helles Silber stand auf der nun sauberen hellen Platte unlesbar.
+    let lum = 0, nl = 0;
+    for (let k = 0; k < qt; k++) { const x = q[k] % w, y = (q[k] / w) | 0; if (x < ox - 2 || y < oy - 2 || x >= ox + cv.w + 2 || y >= oy + cv.h + 2) continue; const s4 = q[k] * 4; lum += .299 * d[s4] + .587 * d[s4 + 1] + .114 * d[s4 + 2]; nl++; }
+    if (nl) lay.dark = lum / nl / 255 > .66;
+    while (qh < qt) {   // nächstes Plattenpixel je Deckpixel (Breitensuche von allen Plattenpixeln aus)
+      const p = q[qh++], x = p % w, y = (p / w) | 0;
+      if (x > 0 && src[p - 1] < 0) { src[p - 1] = src[p]; q[qt++] = p - 1; }
+      if (x < w - 1 && src[p + 1] < 0) { src[p + 1] = src[p]; q[qt++] = p + 1; }
+      if (y > 0 && src[p - w] < 0) { src[p - w] = src[p]; q[qt++] = p - w; }
+      if (y < h - 1 && src[p + w] < 0) { src[p + w] = src[p]; q[qt++] = p + w; }
+    }
+    const [oc, og] = cv2d(cv.w, cv.h), im = og.createImageData(cv.w, cv.h), o32 = new Uint32Array(im.data.buffer);
+    // Je Deckpixel das nächste Plattenpixel derselben Zeile im Abstand ganzer Rasterperioden (gleiche Lage im Dither, das Muster läuft durch; senkrecht
+    // läge bald der Plattenrahmen); sonst das nächste überhaupt
+    const per = (x, y) => { for (let k = 1; k <= 4; k++) for (const dx of [-k * P, k * P]) { const X = x + dx; if (X >= 0 && X < w && !inside(X, y)) return y * w + X; } return -1; };
+    for (let y = 0; y < cv.h; y++) for (let x = 0; x < cv.w; x++) {
+      if (!cv.m[y * cv.w + x]) continue;
+      const pp = per(x + ox, y + oy), s = (pp >= 0 ? pp : src[(y + oy) * w + x + ox]) * 4;
+      o32[y * cv.w + x] = sn(d[s], d[s + 1], d[s + 2]);
+    }
+    og.putImageData(im, 0, 0);
+    lay.plateCv = oc; lay.px0 = cv.x0; lay.py0 = cv.y0;
   }
   function stampRects(K) { return [[683, 984, 67, 66]]; }
   /** Textebenen auf hellem Grund (gelbe Artefakt-Karten): `dark` — die Effektfarben werden abgedunkelt, sonst wäre heller Text (Silber, Gold, Weiss) auf Pergament unlesbar.
@@ -1470,10 +1526,14 @@
   function buildView(core, img, K) {
     const sp = core.sp, W = GW * K, H = GH * K, CR = root.CardRender;
     const noText = !!FX[sp.fx].noText;   // Effekt ohne eigene Text-Ebenen (Prismatic): Name/Werte/Regeltext bleiben das Basisbild
-    const nameL = noText ? [] : inkLayers(core.masks.name, K, (gi, y) => (gi === 0 && y < 150 * K / 5 ? 'name' : 'stats'), 14, stampRects(K), null, sp.fx === 'umbra' ? K : 0);
+    // Deckfläche unter Name/Werten (coverPlate) — nur Artifacts: ihre Schrift ist gedruckt ohne Kontur (dunkelrot auf heller Platte), die Fläche nimmt also nur
+    // die alte Tinte weg; bei anderen Karten bliebe sonst die gedruckte Kontur nicht stehen. Umbra hat seinen eigenen Kontursaum.
+    const deck = !core.full && FX[sp.fx].textFull && sp.fx !== 'umbra' && (core.masks.type === 'artifact' || core.masks.type === 'artifactCreature') ? 2 : 0;
+    const nameL = noText ? [] : inkLayers(core.masks.name, K, (gi, y) => (gi === 0 && y < 150 * K / 5 ? 'name' : 'stats'), 14, stampRects(K), null, sp.fx === 'umbra' ? K : 0, deck);
     const bodyL = sp.body ? inkLayers(core.masks.body, K, () => 'body', 40, null, core.masks.name) : [];
     const layers = nameL.concat(bodyL);
     markLightPlates(layers, img, K);
+    if (deck) for (const lay of nameL) coverPlate(lay, img, K);
     if (sp.fx === 'umbra') for (const lay of layers) umbraLayerPre(lay, img, K);
     const view = { K, W, H, layers, layers0: layers, cut: null, rim: null };
     if (sp.cut) {
@@ -1528,6 +1588,9 @@
     if (!core.st && FX[sp.fx].prep) { core.st = FX[sp.fx].prep(E); }
     const st = core.st;
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H);
+    // 0) Deckflächen über der gedruckten Schrift heller Platten (coverPlate) — unter Raster-Effekt und Schrift der Ebene
+    g.imageSmoothingEnabled = false;
+    for (const l of view.layers) if (l.plateCv) g.drawImage(l.plateCv, l.px0, l.py0);
     // 1) Raster-Effekt
     const gb = gridBuf(), o = gb.o32; o.fill(0);
     if (!FX[sp.fx].textFull) for (const l of view.layers) l.d32.fill(0);
