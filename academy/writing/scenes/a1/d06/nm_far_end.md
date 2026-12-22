@@ -35,7 +35,7 @@ Stiller werdend am Rand des Lärms, dann sofort wieder Jahrmarkt; Ed und Marit t
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~322 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `nm_far_end` — 53-night-market.js:173 · ~322 Wörter
+- `nm_far_end` — 53-night-market.js:176 · ~322 Wörter
 
 **Auslöser:**
 - Ereignis `nm_far_end` → `nm_far_end`, Tag 6 20:00–21:10

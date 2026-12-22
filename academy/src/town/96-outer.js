@@ -137,6 +137,7 @@ PUT("edda", "w_beekeeper", ["honey_hollow", 44, 21], AND(NOT(WET), OR(H("07:00",
 PUT("edda", "w_beekeeper", ["honey_hollow__0", 8, 5], AND(WET, H("08:00", "18:00")));                          // Regen: Bienen und Edda daheim
 PUT("finnian", "w_beekeeper", ["honey_hollow__0", 5, 5], H("09:00", "13:00"));                                 // Gläser, Etiketten, Bücher
 PUT("finnian", "w_beekeeper", ["honey_hollow", 28, 24], AND(NOT(WET), H("14:00", "17:00")));                   // am Brunnen, weit weg von den Stöcken
+PUT("finnian", "w_gate_hill", ["harbor_road", 49, 31], H("21:00", "24:00"));                                    // Nachtfahrer des Inselkarrens (96-travel.js), wartet auf dem Gate Hill
 PUT("odhran", "w_breakwater_end", ["breakwater", 44, 28], AND(H("05:30", "11:30"), NOT(WX("storm"))));         // am Ende der Mole
 
 // ═══════════ Jory Penhallow, Blue Boatshed ═══════════
@@ -365,7 +366,7 @@ CARDS("maud", {
   tiers: { low: ["\"A card. With a bird on it?\" She checks. \"No. Lovely anyway.\""], mid: ["\"I don't play. But this is a pretty thing. Thank you.\""],
     high: ["\"Too good for a woman who doesn't play.\" She keeps it anyway, in the notebook, flat as a pressed flower."], top: ["She looks at it a long while. \"I'll give it to Hedda one day, when she's old and I'm older.\""] },
 });
-SMALL("maud", { card: ["\"Somebody left it in the hide. A card, between the boards. Birds don't play.\""], coins: ["\"For Wilf's cart, going back. He won't take it. Offer.\""], thing: ["\"Found on the tide line. It isn't a bird. You have it.\""] });
+SMALL("maud", { card: ["\"Somebody left it in the hide. A card, between the boards. Birds don't play.\""], coins: ["\"For Wilf's cart, going back. Put it toward it. And don't let him sing.\""], thing: ["\"Found on the tide line. It isn't a bird. You have it.\""] });
 // Ortsfassung (T.placeTalk, 94-town-b.js): die Grundfassung spielt morgens am Möwenpfahl des Spit; nachmittags in der Vogelhütte ein eigenes Gespräch
 STORY.talkHome.maud_day2 = ["w_spit_wreck"];
 if (T.placeTalk) T.placeTalk("maud", "w_bird_hide", {
@@ -535,13 +536,18 @@ DUEL("edda", { need: 1, yes: "\"Sit. We play slowly here. The bees are listening
   win: "\"Before the crown.\" She nods. \"You understood the difference. Good.\"", lose: "\"After the crown. Now you know.\"" });
 SMALL("edda", { card: ["\"This was in the honey money. People pay in strange things. Take it.\""], coins: ["\"For carrying. Everything here is carried by somebody.\""], thing: ["\"From the hollow. The bees did not want it. Perhaps you do.\""] });
 
+const CART = T.ON(/^harbor_road$/), NOCART = (s) => !CART(s);   // nachts am Inselkarren (96-travel.js) statt in Honey Hollow
 TALK("finnian", {
   meet: [
+    { when: CART, scene: "cart_finn_meet" },
+    { when: CART, jump: "menu" },
     N("In the farmhouse kitchen a lanky young man with a cloud of red curls is writing labels at the table: LIME-BLOSSOM, in beautiful lettering, over and over. He is wearing thick leather gloves, indoors, to write."),
     Fi("\"Ah, hello! Customer? Visitor? Lost? Two of three, I'd say.\" A laugh that arrives before the joke is finished.", { alias: "Red-haired lad in leather gloves" }),
     Fi("\"Finnian. Roe. Edda's nephew, sent out from the mainland to learn the trade. I do the jars. I'm brilliant at the jars.\""),
     LEARN("finnian_1", "finnian_3"), MET("finnian", "Finnian Roe")],
   hello: [
+    { w: AND(CART, F("ws_edda_knew")), n: "Finnian is sitting on the box of the cart with no gloves on, drawing the gray pony by the light of the lamp. The pony is asleep, which helps.", t: "\"Night cart's open! Hold still a second. Not you, Drone, you're perfect.\"" },
+    { w: CART, n: "Finnian is stacking honey crates under the lamp on the back of Wilf's cart. A gray pony dozes in the shafts.", t: "\"Night cart's open! Where to? Or did you come for the conversation? Drone's no use at all.\"" },
     { w: F("ws_edda_knew"), n: "Finnian is at the window with his sketchbook and, for the first time since you've known him, no gloves on.", t: "\"Look at that! Hands! I'd forgotten I had them. Aunt Edda says I'm to draw the new queen. From in here.\"" },
     { n: "Finnian looks up from a stack of jars.", t: "\"Ah, they're grand, the bees. Grand. Lovely from here.\"" }],
   topics: [
@@ -556,7 +562,11 @@ TALK("finnian", {
     TOPIC("finn_frame", "\"Want to come and help me lift a frame?\"", [
       N("Finnian takes half a step back, though you haven't moved."),
       Fi("\"Ah, I would, I would, only there's the ledger, and the gloves are only for jars, and I've a thing.\" He laughs. Nothing was funny."),
-      LEARN("finnian_dislike_2"), DOWN("finnian", "Pushed me toward the hives")]),
+      LEARN("finnian_dislike_2"), DOWN("finnian", "Pushed me toward the hives")], { when: NOCART }),
+    TOPIC("finn_cart", "\"Why do you drive at night?\"", [
+      Fi("\"The honey. You load a crate in daylight, and half the hollow's round your ears wanting it back. After dark they're all at home.\" His hand goes to his sweater pocket and stays there. \"So nobody has to, ah. Wave them off.\""),
+      Fi("\"And it's quiet. The inn, the café, the school, and home by midnight. I get to see the whole island with nothing flying in it.\""),
+      N("He says it lightly, and checks the sky anyway.")], { when: F("cart_night_met") }),
     TOPIC("finn_secret", "\"What's the pen in your sweater pocket?\"", [
       N("Finnian's hand goes to the pocket before he can stop it. For a while he doesn't answer. Then he takes it out and puts it on the table between you: an injector pen with Dr. Aydın's label on it."),
       Fi("\"I'm allergic.\" Very quiet. No laugh at all. \"To bees. Badly. One sting and I'd need that, and then the doctor, and then the ferry home.\""),
@@ -568,7 +578,7 @@ TALK("finnian", {
       NOTE("finnian", "Badly allergic to bee stings; carries a pen from Dr. Aydın's. Hasn't told his aunt.")], { when: AFF_("finnian", 4), noEcho: true }),
     TOPIC("finn_tell_now", "\"Are you ready to tell Edda?\"", [
       Fi("\"...I am. I think I am. Will you come out with me? She'll be at the hives. I'll stand on the path.\""), { flag: "ws_finn_told" }],
-      { when: (s) => !!(s.flags || {}).ws_finn_secret && !(s.flags || {}).ws_finn_told && s.day > ((s.vars || {}).ws_finn_day || 0) }),
+      { when: (s) => NOCART(s) && !!(s.flags || {}).ws_finn_secret && !(s.flags || {}).ws_finn_told && s.day > ((s.vars || {}).ws_finn_day || 0) }),
     TOPIC("finn_deck", "\"Do you play?\"", [
       Fi("\"Dogs! Good boys, the lot of them. Loyal and slow and, and this is the important bit, no wings.\" He grins. \"I talk to them while I play. They listen better than the bees.\""),
       DECK("finnian"), LEARN("finnian_deck")]),

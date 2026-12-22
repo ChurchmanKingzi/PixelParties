@@ -133,7 +133,7 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
 - aufgerufen von `or_tour` in `or_tour` (Tag 2, „Tour-Steuerung und Pause bis zur Arena“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_tavita` ← `or_hall` (Tag 2, „Orientation in der Monia Hall“); System 50l-ladder.js [wenn !(s.flags || {})["met_" + r]]; `nm_missed` (Tag 6, „Zu Fuß heim, Tavita am Pförtchen“); Freetime tavita [wenn !s.flags["met_" + id]]
+- `met_tavita` ← `or_hall` (Tag 2, „Orientation in der Monia Hall“); System 50l-ladder.js [wenn !(s.flags || {})["met_" + r]]; `nm_missed` (Tag 6, „Zu Fuß heim, Tavita am Pförtchen“); `nm_missed` (Tag 6, „Zu Fuß heim, Tavita am Pförtchen“) [Option „Wave for Wilf's night cart. (10 Smug Coins)“ › wenn !!pass_go…]; +1
 - `or_charter_signed` ← `or_hall` (Tag 2, „Orientation in der Monia Hall“)
 - `or_fetched` ← `or_fetch` (Tag 2, „Nathan oder der Wagen holt Rowan zur Tour“)
 - `or_tour_started` ← (Motor/Hülle oder nie gesetzt)

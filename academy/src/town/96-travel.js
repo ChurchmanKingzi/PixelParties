@@ -1,7 +1,7 @@
 <script>/* 96-travel.js */
 // REISEN AUF DER INSEL (Runde 7, Spielgestalter 6.12.2026): „Quick Travel … an eine kleine Quest und einen NPC samt Ort binden“;
 // „Das Stempelheft … für alle Orte auf der Insel, dafür wird die Default-Schnellreise rausgenommen … nur draußen, nur außerhalb von
-// Cutscenes/wichtigen Ereignissen, und nur, wenn der Karren verfügbar ist.“ Die Inselkarte ist nur noch Ansicht (_tail.html openMap,
+// Cutscenes/wichtigen Ereignissen, und nur, wenn der Karren verfügbar ist.“ (Verfügbar ist er seit dem 22.12.2026 fast immer, siehe 2.) Die Inselkarte ist nur noch Ansicht (_tail.html openMap,
 // map-panel.js rideRow); gereist wird ausschließlich mit Wilf Ketterings Inselkarren über STORY.travel (diese Datei).
 //
 // 1. INSELPASS (Petra Nyqvist, Stadtschreiberin im Rathaus, market__19, Mo–Fr 9–17, Sa 9–12; wohnt market__30):
@@ -14,18 +14,19 @@
 //    auf der Inselkarte) und Reiter „Pass“ in den Pockets (window.PPPocketsExtra, trinkets-ui.js).
 //    Folgequest „Dienstweg“ (Petra fährt einmal selbst mit Wilf zum Glass Crater und stempelt ihren eigenen Pass; ihr Geheimnis/
 //    Wunsch, Bibel petra_secret/petra_want) ist NUR vorgemerkt, nicht gebaut.
-// 2. INSELKARREN (Wilf Kettering, Fuhrmann, Bauernhaus harbor_road__0 am Gate Hill, Pony „Parsnip“):
-//    Quest „The Lost Wheel“: der Karren steht mit drei Rädern an der Stelle abandoned_cart (harbor_road 50,31). Flags lw_heard
-//    (davon gehört), lw_start (Auftrag), lw_wheel (Rad von Dunstan Keel, Werft), lw_grease (Achsfett von Hob), cart_ok (repariert).
-//    Gegenstände: „Wilf's Wheels Card“ (Pfand für Dunstan), „Elm Cart Wheel“, „Tin of Axle Grease“, „Hob's Sealed Move“ (Hobs Zug
-//    in der Fernpartie mit Wilf). Hob/Dunstan: Themen werden in ihre Gesprächsszenen talk_hob_day2 / talk_dunstan_day2 eingehängt
-//    (injectTopic; Dunstan baut Agent „Werft“ – fehlt seine Szene, gibt es eine Stelle in seiner Werkstatt shipyard__5).
-//    Fahrten (STORY.travel.ride): von jedem Ort DRAUSSEN zu jedem gestempelten Häuschen-Ort (einer je Karte) mit mindestens zwei Kartenwechseln Abstand,
-//    max(5, 2,5 × Kartenwechsel) Minuten (zu Fuß ≈ 3,5 je Wechsel plus der Weg). Kostenlos: Wilf zahlt die Reparatur mit
-//    freier Fahrt zurück; Smug Coins sind knapp (Spielgestalter: mehr Einnahmen, nicht mehr Ausgaben) – Grenze sind Fahrplan,
-//    Wetter und Sperren. Karren 07–21 Uhr, nicht bei Gewitter, nicht während der Lieferfahrten (1–2 am Tag, runsOf).
-//    Sperren zentral: STORY.travel.blocked(s) → Grund oder null. Erweiterbar: STORY.travel.FLAGS[flag] = "Grund" (gesperrt,
-//    solange das Flag gesetzt ist) und STORY.travel.block(key, (s) => Grund|null) (z. B. Schnitzeljagd, Platzierungen, Pflichttour).
+// 2. INSELKARREN (Wilf Kettering, Fuhrmann, Bauernhaus harbor_road__0 am Gate Hill, Pony „Parsnip“; Umbau 22.12.2026, Spielgestalter:
+//    „direkt nach der Rallye“, „10 SC pro Person“, „bis Mitternacht“, „first and foremost ein Quality of Life-Feature … möglichst
+//    weitflächig vorhanden“):
+//    FREI ab dem Island Pass (Flag pass_got: Siegerehrung der Rallye, rl_finale, wo Wilf selbst vorfährt, oder Petra im Rathaus). Keine
+//    Freischalt-Quest mehr; der Karren fährt IMMER und ist nie kaputt.
+//    Preis: FARE (10) Smug Coins je Kopf (Rowan und wer mitläuft, following()); mit der Jahreskarte (Flag cart_ticket, Lohn der Quest
+//    „The Spares Box“, 96-wilf-spares.js) dauerhaft nichts, auch nicht für Begleiter.
+//    Fahrer: 06–21 Uhr Wilf mit Parsnip, 21–24 Uhr sein Geschäftspartner Finnian Roe (96-outer.js) mit Eddas Schimmel „Drone“: er
+//    fährt nachts den Honig aus (nach Einbruch der Dunkelheit kommt keine Biene hinterher) und nimmt Leute mit.
+//    Fahrten (STORY.travel.ride): von jedem Ort DRAUSSEN zu jedem gestempelten Häuschen auf einer anderen Karte, max(5, 2,5 ×
+//    Kartenwechsel) Minuten, bei jedem Wetter. Aufrufen: gestempeltes Häuschen (= Haltestelle), Inselkarte (Knopf und Zeile je Ort).
+//    Sperren zentral und nur für Pflicht-Ereignisse: STORY.travel.blocked(s) → Grund oder null. Erweiterbar: STORY.travel.FLAGS[flag]
+//    = "Grund" (gesperrt, solange das Flag gesetzt ist) und STORY.travel.block(key, (s) => Grund|null) (z. B. Rallye, Sturmnacht).
 // Fahrt-Animation: Pixel-Leinwand über der Bühne (Zelle = Figurenpixel pxScale, 30 Bilder/s, ganzzahlig), Hufe/Räder/Ankunft mit Ton.
 (function (world, scene) {
 const T = STORY.town8, PL = STORY.places, RW = STORY.reward;
@@ -38,8 +39,6 @@ const dowOf = (day) => ((day - 1) % 7 + 7) % 7;
 
 // ═══════════ Figuren: Cast, Personen-Fenster, Sprites, Decks ═══════════
 const cast = { petra: { name: "Petra", portrait: "petra", sprite: "petra", color: "#7e41ba" }, wilf: { name: "Wilf", portrait: "wilf", sprite: "wilf", color: "#a89370" } };
-// Dunstan Keel baut Agent „Werft“; bis seine Datei geladen ist, nur ein Platzhalter im Cast (wird von dort überschrieben)
-if (!(STORY.world.cast || {}).dunstan) cast.dunstan = { name: "Dunstan", portrait: "dunstan", sprite: "dunstan", color: "#405f8c" };
 world({ cast });
 if (typeof DATA !== "undefined") {
   DATA.px = DATA.px || []; for (const id of ["petra", "wilf"]) if (DATA.px.indexOf(id) < 0) DATA.px.push(id);
@@ -117,21 +116,18 @@ const fullDue = (s) => !!passOf(s) && allPaid(s) && !F("pass_full")(s);
 const closest = (s) => { let best = null; for (const r of RIDS) { if (pageDone(s, r)) continue; const miss = BYREG[r].length - countIn(s, r); if (!best || miss < best[1]) best = [r, miss]; } return best; };
 
 // ═══════════ Fahrplan des Karrens ═══════════
-const hsh = (n) => { let h = Math.imul((n + 0x9e37) >>> 0, 2654435761) >>> 0; h ^= h >>> 15; h = Math.imul(h, 2246822519) >>> 0; h ^= h >>> 13; return h >>> 0; };
-// Lieferfahrten: vormittags (Start 9:00–10:20, 60–90 min), außer sonntags auch nachmittags (Start 14:00–15:30)
-const runsOf = (day) => { const h = hsh(day * 7 + 3), out = []; const a = 540 + (h % 9) * 10; out.push([a, a + 60 + ((h >>> 5) % 4) * 10]);
-  if (dowOf(day) !== 6) { const b = 840 + ((h >>> 9) % 10) * 10; out.push([b, b + 60 + ((h >>> 14) % 4) * 10]); } return out; };
-const onRun = (s) => runsOf(s.day).find(([a, b]) => s.minutes >= a && s.minutes < b) || null;
+const FARE = 10, HOURS = [360, 1440], NIGHT_FROM = 1260;      // Smug Coins je Kopf; Fahrzeit 06:00–24:00; ab 21:00 fährt Finnian
+const driverOf = (s) => s.minutes >= NIGHT_FROM ? "finnian" : "wilf";
+const heads = () => { try { return 1 + following().length; } catch (e) { return 1; } };
+const fareOf = (s) => F("cart_ticket")(s) ? 0 : FARE * heads();
 const storm = (s) => { try { return !!(STORY.weather && STORY.weather.is && STORY.weather.is(s, "storm")); } catch (e) { return false; } };
-const HOURS = [420, 1260];
-const cartFree = (s) => s.minutes >= HOURS[0] && s.minutes < HOURS[1] && !onRun(s) && !storm(s);
-const hm = (m) => { m = ((m % 1440) + 1440) % 1440; const h = Math.floor(m / 60), mi = m % 60; return (h < 10 ? "0" : "") + h + ":" + (mi < 10 ? "0" : "") + mi; };
+const wet = (s) => { try { return !!(STORY.weather && STORY.weather.is && (STORY.weather.is(s, "storm") || STORY.weather.is(s, "rain"))); } catch (e) { return false; } };
 
 // ═══════════ Wo Petra und Wilf sind ═══════════
 PUT("petra", "w_townhall", ["market__19", 3, 11], OR(AND(MOFR, H("09:00", "17:00")), AND(WDAYS(SAT), H("09:00", "12:00"))));   // an der Schreibmaschine
-// Wilf: vor der Reparatur am liegengebliebenen Karren (8–19 Uhr), danach dort, wann immer der Karren frei ist; abends im Bauernhaus
-PUT("wilf", "w_gate_hill", ["harbor_road", 49, 31], OR(AND(NF("cart_ok"), H("08:00", "19:00")), AND(F("cart_ok"), cartFree)));
-PUT("wilf", "w_gate_hill", ["harbor_road__0", 5, 5], OR(AND(NF("cart_ok"), H("19:00", "22:00")), AND(F("cart_ok"), H("21:00", "22:30")), AND(F("cart_ok"), storm, H("07:00", "21:00"))));
+// Wilf: von sechs bis neun am Karren auf dem Gate Hill (bei Gewitter in der Küche, der Karren fährt trotzdem), danach Feierabend
+PUT("wilf", "w_gate_hill", ["harbor_road", 49, 31], AND(H("06:00", "21:00"), NOT(storm)));
+PUT("wilf", "w_gate_hill", ["harbor_road__0", 5, 5], OR(H("21:00", "22:30"), AND(storm, H("06:00", "21:00"))));
 
 // ═══════════ Petra Nyqvist, Town Hall ═══════════
 { const P = say("petra");
@@ -197,8 +193,9 @@ TALK("petra", {
       P("\"There. You exist. The other stamps are out there in booths, one to each corner of the island: a little roof, a violet pad, and the stamp on a chain so nobody walks off with it. Find the booth, stamp the frame yourself, and do not smudge it.\""),
       P("\"Fill a page and bring it to me: the council pays for full pages, a card for every one.\""),
       P("\"Fill the whole pass and the council pays considerably more. It has happened once in twenty years. He was a postman.\""),
-      P("\"For the far pages you will want Wilf Kettering's cart. When it has four wheels. Last I heard it had three.\""),
-      { flag: "lw_heard" }, LEARN("petra_1", "petra_2", "petra_7"),
+      P("\"And a second one, on the house. You arrived on this island through the Main Gate, and I have the paperwork to prove it.\" THUNK."),
+      { run: (s) => { const p = initPass(s); if (p.st.main_gate == null) p.st.main_gate = s.day; } },
+      P("\"The booths are also where the cart stops. Wilf Kettering, ten Smug Coins a head, to any place you have a stamp for. After nine in the evening it is the beekeeper's nephew who drives. It runs until midnight.\""), LEARN("petra_1", "petra_2", "petra_7"),
       NOTE("petra", "Issued your Island Pass. Full pages pay a card at the Town Hall; the whole pass pays more.")], { when: NF("pass_got"), hint: "Island Pass" }),
     TOPIC("petra_show", "Show her your Island Pass.", [
       { run: (s) => { s.vars.pass_now = 0; } },
@@ -279,59 +276,29 @@ SMALL("petra", { card: ["\"This came in a box of misprints from the Print Works.
 
 // ═══════════ Wilf Kettering und Parsnip, Gate Hill ═══════════
 { const Wf = say("wilf");
-const HOUSE = T.ON(/^harbor_road__0$/), HILL = (s) => !HOUSE(s);   // abends (und bei Sturm) sitzt er in seiner Küche, Karren und Pony sind nicht dabei
+const HOUSE = T.ON(/^harbor_road__0$/), HILL = (s) => !HOUSE(s);   // abends (und bei Gewitter) sitzt er in seiner Küche
 const DAYTIME = (s) => s.minutes < 720 ? "Morning" : s.minutes < 1080 ? "Afternoon" : "Evening";
 TALK("wilf", {
   meet: [
-    { when: AND(HOUSE, NF("cart_ok")), text: "The farmhouse kitchen smells of harness oil and onions. A long old man sits at the table, a battered straw hat on the chair beside him, playing patience by lamplight." },
-    { when: AND(HILL, NF("cart_ok")), text: "On the verge at the top of Gate Hill a pony cart leans on three wheels, its load roped under a tarp. A chestnut pony grazes in the ditch with the patience of a monument." },
-    { when: AND(HILL, NF("cart_ok")), text: "On the tailboard a long old man in a battered straw hat is playing patience, slowly, with a carrot tucked behind his ear." },
-    { when: F("cart_ok"), text: "A pony cart stands on the verge at the top of Gate Hill. On the tailboard a long old man in a straw hat is playing patience." },
-    Wf("\"Evening, young'un. Shut the door, you'll let the warm out. Cart's up on the hill, resting. I'm down here, doing the same.\"", { when: HOUSE, alias: "Old carter in a straw hat" }),
-    Wf((s) => "\"" + DAYTIME(s) + ", young'un. Don't mind the cart. She's resting. So's Parsnip. So am I.\"", { when: HILL, alias: "Old carter in a straw hat" }),
+    { when: HOUSE, text: "The farmhouse kitchen smells of harness oil and onions. A long old man sits at the table, a battered straw hat on the chair beside him, playing patience by lamplight." },
+    { when: HILL, text: "A pony cart stands on the verge at the top of Gate Hill. A chestnut pony grazes beside it with the patience of a monument, and on the tailboard a long old man in a straw hat is playing patience, a carrot tucked behind his ear." },
+    Wf((s) => "\"" + DAYTIME(s) + ", young'un. Shut the door, you'll let the warm out.\"", { when: HOUSE, alias: "Old carter in a straw hat" }),
+    Wf((s) => "\"" + DAYTIME(s) + ", young'un. Where to? Or are you only looking? Looking's free.\"", { when: HILL, alias: "Old carter in a straw hat" }),
     Wf("\"Wilf Kettering. I'm the island cart. Well, Parsnip's the cart. I'm the bit that talks.\""),
     MET("wilf", "Wilf Kettering"), LEARN("wilf_1")],
   hello: [
-    { w: AND(HOUSE, NF("cart_ok"), HAS("Elm Cart Wheel"), HAS("Tin of Axle Grease")), n: "Wilf looks at what you're carrying, and puts his cards down for once.", t: "\"Well, look at that. Bring it up the hill in the morning, young'un. I'll not do an axle by lamplight.\"" },
-    { w: AND(HOUSE, NF("cart_ok")), n: "Wilf has his boots off and his patience laid out on the kitchen table, between the teapot and the onions.", t: (s) => F("lw_start")(s) ? "\"Any luck with that wheel, young'un? No hurry. Hurry's what broke her.\"" : "\"Evening. There's tea in the pot, if you don't mind it stewed.\"" },
-    { w: AND(F("lw_start"), NF("cart_ok")), n: "Wilf looks up from his patience. Parsnip does not.", t: "\"Any luck with that wheel, young'un? No hurry. Hurry's what broke her.\"" },
-    { w: (s) => F("cart_ok")(s) && storm(s), n: "Rain hammers on the farmhouse roof. Wilf is oiling a harness by the stove; Parsnip's stall door bangs in the wind.", t: "\"Not today, young'un. Parsnip doesn't do thunder, and nor do I.\"" },
-    { w: AND(HOUSE, F("cart_ok")), n: "Wilf sits at the kitchen table in his socks, rubbing oil into a strap.", t: "\"Parsnip's abed, and I'm near enough. Cart's out again at seven, young'un.\"" },
-    { w: F("cart_ok"), n: "Parsnip lifts her head from the verge. Wilf gathers his patience game into one neat pile.", t: "\"Where to, young'un? Wave from any road and we'll come.\"" },
-    { n: "Wilf moves a card from one pile to another, considers it, and moves it back.", t: (s) => "\"" + DAYTIME(s) + ".\"" }],
+    { w: AND(HOUSE, storm), n: "Rain hammers on the farmhouse roof. Wilf is oiling a harness by the stove, with his oilskin on already.", t: "\"Filthy out. Wave if you need us, mind. Parsnip can't abide thunder, so I sing to her. You'll wish it were only thunder.\"" },
+    { w: HOUSE, n: "Wilf sits at the kitchen table in his socks, rubbing oil into a strap.", t: "\"Parsnip's abed, and I'm near enough. Young Finnian's got the cart till midnight. We're out again at six, young'un.\"" },
+    { w: F("cart_ticket"), n: "Parsnip lifts her head from the verge. Wilf doesn't reach for the coin tin.", t: "\"There's our ticket-holder. Where to, young'un?\"" },
+    { n: "Parsnip lifts her head from the verge. Wilf gathers his patience game into one neat pile.", t: "\"Where to, young'un? Wave from any road and we'll come.\"" }],
   topics: [
-    TOPIC("wilf_wheel", "\"What happened to the cart?\"", [
-      Wf("\"Lost a wheel on the hill. Felt her go, then watched it overtake us. Last I saw, it were rolling into the mill stream like it had summat to do.\""),
-      Wf("\"Found it down at the toll bridge in four pieces. A wheel in four pieces is nowt but firewood.\""),
-      Wf("\"I can't leave our Parsnip and the load on the verge, and my back won't carry a wheel. So here I sit, playing patience. Right game for it.\"", { when: HILL }),
-      Wf("\"Our Parsnip's stood up there by the load, and she'll not leave it. I come down for my supper and go back up in the morning. My back won't carry a wheel. So I play patience.\"", { when: HOUSE }),
-      { choice: [
-        O("\"I could fetch what you need.\"", [
-          Wf("\"Would you, young'un? That's right good of you. Here's the list. A wheel from Dunstan Keel at the shipyard; he made the last one. And axle grease from Hob Penhallow's on the harbor.\""),
-          Wf("\"Dunstan'll want paying, and I've nowt to give him while the deliveries are stuck. Take him this.\""),
-          N("He takes a card from a waistcoat pocket, worn white at the corners: Wheels."),
-          Wf("\"Wheels for a wheel. He'll laugh. Tell him I want it back.\""),
-          GET("Wilf's Wheels Card"), { flag: "lw_start" }, { flag: "lw_heard" }, LEARN("wilf_3"),
-          NOTE("wilf", "His cart lost a wheel on Gate Hill. He needs a new wheel from Dunstan Keel at the shipyard and axle grease from Hob's shop.")]),
-        O("\"Sorry, not today.\"", [Wf("\"Road'll still be here. So will we.\"")])] }], { repeat: true, when: AND(NF("lw_start"), NF("cart_ok")), noEcho: false }),
-    TOPIC("wilf_fix", "Give him the wheel and the grease.", [
-      TAKE("Elm Cart Wheel"), TAKE("Tin of Axle Grease"),
-      Wf("\"Well, look at that. Elm hub, ash rim, oak spokes. That's Dunstan all over, that is. He'll have grumbled the whole while.\""),
-      N("Wilf jacks up the axle with a fence post and a stone, greases the arm thick and black, and swings the wheel onto it while you hold the cart steady."),
-      { fx: async () => { await TR.repairSfx(); } },
-      N("Three knocks of the mallet on the linchpin. Parsnip looks round for the first time, as if she has heard something worth looking at."),
-      { when: HAS("Hob's Sealed Move"), text: "You hand him the folded paper from Hob. Wilf breaks the seal of candle wax and reads it at arm's length." },
-      Object.assign(Wf("\"'Blackstache attacks.' Two weeks he's been sat on that, the old pirate, waiting on my cart. Right. Tell him Tarleinn takes the long way round.\""), { when: HAS("Hob's Sealed Move") }),
-      Object.assign(TAKE("Hob's Sealed Move"), { when: HAS("Hob's Sealed Move") }),
-      Wf("\"Now then. There's a seat for you on this cart as long as me and Parsnip are on the road. Nowt to pay. You paid it in walking.\""),
-      Wf("\"Rules are simple. Wave from any road, outdoors, and we'll come, seven in the morning till nine at night. Not in a thunderstorm, mind, and not when we're out on the deliveries.\""),
-      Wf("\"And I only take folk to places they've been. That's what Petra's pass is for. Saves me getting lost on some other body's account.\""),
-      Wf("\"Here. A spare from my pockets. Every cart wants a card for the road.\""),
-      RW.card(["Wheels", "Warhorse", "Hammer Horse", "Tharxian Horse", "Expedition", "Tarleinn's Floating Island"], { table: "QUEST", from: "wilf" }),
-      { flag: "cart_ok" }, AFF("wilf", 3, "Got the cart rolling again"), LEARN("wilf_5"),
+    TOPIC("wilf_fare", "\"How does it work, riding with you?\"", [
+      Wf("\"Stand at one of Petra's stamp booths and wave. Any road'll do, come to that, so long as you're outdoors. Ten Smug Coins a head, wherever it is.\""),
+      Wf("\"I only take folk to places they've been. That's what Petra's pass is for. Saves me getting lost on some other body's account.\""),
+      Wf("\"Six in the morning till nine at night, that's me and Parsnip. I've parcels to drop and all, but they've never minded waiting.\""),
+      Wf("\"Nine till midnight it's young Finnian, from Honey Hollow. We went halves on this cart. He takes the honey round after dark, when there's no bee awake to follow it home. He'll take you and all.\""),
       { when: NF("pass_got"), say: "wilf", text: "\"No pass yet? Petra Nyqvist at the Town Hall, on the Market Square. Ask nicely, young'un, and write in ink.\"" },
-      NOTE("wilf", "You got his cart rolling again: free rides from any road to any place stamped in your Island Pass, 07:00 to 21:00, not in a storm, not during his delivery runs.")],
-      { when: AND(HILL, HAS("Elm Cart Wheel"), HAS("Tin of Axle Grease"), NF("cart_ok")), noEcho: true, hint: "The Lost Wheel", time: 20 }),
+      LEARN("wilf_5"), NOTE("wilf", "Drives you from any road to any place stamped in your Island Pass for ten Smug Coins a head, from six in the morning. From nine until midnight his partner Finnian Roe has the reins.")]),
     TOPIC("wilf_parsnip", "\"How old is Parsnip?\"", [
       Wf("\"Twenty-two. She knows every road on this island better than I do. I hold the reins for the look of it.\""),
       Wf("\"What do you reckon, lass? Is the young'un all right?\" He waits. Parsnip flicks one ear. \"She says you'll do.\""),
@@ -354,15 +321,16 @@ TALK("wilf", {
       Wf("\"Every one. Over tea, slow. She writes it all down in violet. The ash fields took three cups.\""),
       Wf("\"Every year I offer her a seat. Every year she says next year. One of these years I'll stop asking, and then she'll come, just you watch.\""),
       LEARN("wilf_4")], { when: F("pass_got") }),
-    TOPIC("wilf_runs", "\"When are you out on deliveries?\"", [
-      Wf("\"Morning run, round about half past nine, and an afternoon run after two. Sundays only the morning. Parsnip keeps Sunday.\""),
-      Wf("\"Rest of the day we're about. Seven till nine.\"")], { when: F("cart_ok"), repeat: true, time: 1 }),
+    TOPIC("wilf_finnian", "\"How did you and Finnian end up partners?\"", [
+      Wf("\"He walked up this hill one night with forty jars of honey in a wheelbarrow. Forty. I heard him clinking from my bed.\""),
+      Wf("\"Cart stood idle after dark and Parsnip needs her sleep. So he bought in for half, and he brings his aunt's gray. Drone, he's called. Edda named him. 'He eats and he does nothing.' It's slander, is that.\""),
+      Wf("\"He's a good lad. Drives like he's carrying eggs. Never once seen him stop at a hive, mind. Drops the crate at the gate and off.\"")], { when: OR(F("met_finnian"), (s) => ((s.vars || {}).cart_rides || 0) >= 3) }),
     TOPIC("wilf_secret", "\"Who taught you to read cards so fast?\"", [
       N("Wilf turns a card over in his big brown fingers for a while before he answers."),
       Wf("\"Nobody. I couldn't read till I were forty. Our granddaughter wanted the cards read out, and I couldn't, and she were too little to know why.\""),
       Wf("\"So I learned. From the text boxes. 'Draw three cards and discard one.' That's my first sentence. She's grown now, over on the mainland. I've told her nowt.\""),
       LEARN("wilf_secret"), AFF("wilf", 2, "He told you how he learned to read"),
-      NOTE("wilf", "Learned to read at forty from the text boxes of Pixel Parties cards, for his granddaughter.")], { when: AND(AFF_("wilf", 4), F("cart_ok")), noEcho: true })],
+      NOTE("wilf", "Learned to read at forty from the text boxes of Pixel Parties cards, for his granddaughter.")], { when: AFF_("wilf", 4), noEcho: true })],
   chat: [
     "\"Long straight road, a full nosebag and somebody to talk to. That's the whole of happiness, young'un.\"",
     { t: "\"Bring Parsnip an apple one day and you'll have a friend for life. She's not proud.\"", learn: LEARN("wilf_like_1") },
@@ -374,7 +342,7 @@ TALK("wilf", {
 GIFT("wilf", { love: {
     ribbon: [4, ["\"A ribbon! That's for Parsnip's forelock, that is. She'll be the smartest pony on the island, and she knows it already.\""]],
     flower: [3, ["\"Lovely. Parsnip'll eat it the moment my back's turned, mind. That's a compliment, in pony.\""]] },
-  hate: { bottlecap: [0, ["\"A bottle top. That's how punctures start, young'un, and I've had my fill of wheels this year.\"", "He drops it in a pocket anyway, to keep it off the road."]] } });
+  hate: { bottlecap: [0, ["\"A bottle top. That's how punctures start, young'un, and I've only the four wheels.\"", "He drops it in a pocket anyway, to keep it off the road."]] } });
 CARDS("wilf", {
   tiers: { low: ["\"For the collection? Ta, young'un. Every card's a mile on the road.\""], mid: ["\"Oh, that's a good 'un. Into the waistcoat it goes.\""],
     high: ["\"Steady on. That's a proper card. I'll have to drive you somewhere twice.\""], top: ["\"Young'un.\" He takes his hat off. \"I've nowt to say. I'll think of something by Thursday.\""] },
@@ -391,25 +359,6 @@ DUEL("wilf", { need: 0, yes: "\"A game? Go on, then. You shuffle while I see to 
 SMALL("wilf", { card: ["\"Spare from my pockets. It's not a horse, so I can part with it.\""], coins: ["\"Somebody tipped me for a parcel I never delivered. Rightly yours, I reckon.\""], thing: ["\"Found this on the road this morning. Parsnip stopped for it, so it must be something.\""] });
 }
 
-// ═══════════ The Lost Wheel: Hob (Achsfett) und Dunstan (Rad) ═══════════
-scene("lw_hob", { steps: [
-  { say: "hob", text: "\"Owe him? Owe HIM? Wilf Kettering owes ME a move. Two weeks I've been sitting on mine, waiting for his cart.\"" },
-  { say: "hob", text: "\"We play by post, see. One move a week, on the cart. Ten years now. Board's in my back room under a tea towel so the cat can't move anything.\"" },
-  { text: "He fetches a flat tin from under the counter. AXLE GREASE, says the lid, and under it, in pencil, WILF." },
-  GET("Tin of Axle Grease"),
-  { say: "hob", text: "\"And take this. My move.\" He folds a paper twice and seals it with a drip of candle wax. \"Don't you read it. Nelson will know.\"" },
-  GET("Hob's Sealed Move"), { flag: "lw_grease" }, AFF("hob", 1, "Carried his move to Wilf"), { time: 6 },
-] });
-scene("lw_dunstan", { steps: [
-  { say: "dunstan", text: "\"Wilf's wheel.\" He puts down his plane. \"Knew it. Told him in March there was a crack in the nave. Told him slowly.\"" },
-  { text: "You hold out Wilf's Wheels card. Dunstan reads the text box the way other people read a letter." },
-  { say: "dunstan", text: "\"'Draw three, discard one.' That's boatbuilding, that is. Three planks, and you keep the one that's honest.\"" },
-  { say: "dunstan", text: "\"There's a spare up in the loft. Made it for him two winters back, for when this happened. Elm hub. It's happened.\"" },
-  { text: "He comes down the ladder with a cart wheel over his shoulder, pale and new, and rolls it to you across the shavings." },
-  TAKE("Wilf's Wheels Card"), GET("Elm Cart Wheel"),
-  { say: "dunstan", text: "\"Tell him I'm keeping his card till he pays for the last one. He'll know what I mean.\"" },
-  { flag: "lw_wheel" }, { time: 15 },
-] });
 // Themen in fremde Gesprächsszenen einhängen: vor dem Ausstieg ins Menü, und das Menü erscheint auch, wenn nur dieses Thema offen ist
 const injectTopic = (sid, topic) => {
   const sc = STORY.scenes[sid]; if (!sc || !Array.isArray(sc.steps)) return false;
@@ -421,9 +370,6 @@ const injectTopic = (sid, topic) => {
   if (gate) { const w = gate.when; gate.when = (s) => w(s) && !topic.opt.when(s); }
   sc._inj[topic.key] = true; return true;
 };
-const HOB_T = { key: "lw_hob", opt: TOPIC("lw_hob", "\"Wilf Kettering says you owe him a tin of axle grease.\"", [{ scene: "lw_hob" }], { when: AND(F("lw_start"), NF("lw_grease"), NF("cart_ok")), hint: "The Lost Wheel" }) };
-const DUN_T = { key: "lw_dunstan", opt: TOPIC("lw_dunstan", "\"Wilf Kettering's cart lost a wheel on Gate Hill.\"", [{ scene: "lw_dunstan" }], { when: AND(F("lw_start"), NF("lw_wheel"), NF("cart_ok"), HAS("Wilf's Wheels Card")), hint: "The Lost Wheel" }) };
-injectTopic("talk_hob_day2", HOB_T); injectTopic("talk_dunstan_day2", DUN_T);
 
 // ═══════════ Fahrt mit dem Karren (Szene) ═══════════
 let rideTo = null;
@@ -431,11 +377,39 @@ const pickBy = (s, list) => list[((s.day || 0) * 7 + Math.floor((s.minutes || 0)
 const HOP = ["\"Hop on, young'un. Mind the crates.\"", "\"Up you get. Parsnip's been hoping it'd be you.\"", "\"Right you are. Sit on the sacks, they're softer than they look.\"", "\"Somewhere nice? Parsnip likes somewhere nice.\""];
 const ROAD = ["\"Shuffle while we roll, if you like. Road's long enough for one game.\"", "\"See that gate? Petra's got it as number two hundred and six. She's never opened it.\"",
   "\"Parsnip says left. Parsnip's always right about left.\"", "\"Lovely day for it. Any day's a lovely day for it, mind.\"", "\"Hold tight on the hill. She likes to show off on the hill.\""];
+const HOP_WET = ["\"Under the tarp with you, young'un. It only leaks at your end.\"", "\"Up you get, quick. Parsnip says this is nowt but a heavy dew.\""];
+const ROAD_WET = ["\"If I start singing, it's for the pony.\"", "\"Rain's good for the wheels. Swells the wood. That's what I tell the passengers, any road.\""];
+const HOP_N = ["\"Up you come! Mind the jars. If it's sticky, it was sticky before you sat on it.\"", "\"Evening, passenger! Honey on the left, humans on the right.\"", "\"Ah, company! Drone's a lovely listener, but he's no talker.\""];
+const ROAD_N = ["\"Hear that? Nothing. Not a buzz on the whole island. Best hours of the day, these.\"", "\"Every hive on Caldera Key's asleep, and I'm wide awake. That's not a coincidence, that's a career.\"",
+  "\"Jars for the inn, jars for the café, and one for Mama Odalys that I'm not to tell anyone is for her.\"", "\"Drone knows the way. I've the reins so I've something to do with my hands.\"", "\"Look at that sky. You'd want about four hundred dots of white and a very small brush.\""];
+const DAYRIDE = (s) => driverOf(s) === "wilf", NIGHTRIDE = (s) => !DAYRIDE(s);
+// Finnian als Nachtfahrer vorstellen (erste Nachtfahrt oder erstes Ansprechen am Karren, talk_finnian_day2 in 96-outer.js)
+scene("cart_finn_meet", { steps: [
+  { when: NF("met_finnian"), text: "A lamp comes swinging along the dark road, and behind it Wilf's cart, with a gray pony in the shafts and a lanky young man with a cloud of red curls on the box. He is wearing thick leather gloves." },
+  { when: NF("met_finnian"), say: "finnian", alias: "Red-haired lad in leather gloves", text: "\"Night cart! Same cart, different pony, better-looking driver.\" The laugh arrives before the joke is finished. \"Finnian Roe. Wilf has the days. I've the nights.\"" },
+  { when: F("met_finnian"), text: "A lamp comes swinging along the dark road, and behind it Wilf's cart, with a gray pony in the shafts and Finnian Roe on the box, a scarf up to his ears." },
+  { when: F("met_finnian"), say: "finnian", text: "\"Ah, it's yourself! Didn't Wilf say? We went halves on the cart. He has the days, I've the nights.\"" },
+  { say: "finnian", text: "\"Honey travels after dark. Load a crate of it in daylight and half the hollow comes along to get it back.\" He tucks one gloved hand into his sleeve. \"At night there's not a bee in the sky. Grand, it is.\"" },
+  { say: "finnian", text: "\"Same as by day: ten a head, anywhere you've a stamp for. I turn in at midnight. This is Drone, by the way. He's heard what my aunt says about him.\"" },
+  MET("finnian", "Finnian Roe"), { flag: "cart_night_met" },
+  NOTE("finnian", "Went halves with Wilf Kettering on the island cart: he takes the honey round between nine and midnight, when no bee is awake, and gives people a ride."),
+] });
 scene("cart_ride", { steps: [
-  { say: "wilf", text: (s) => pickBy(s, HOP) },
+  { when: () => isInside(), text: "You step outside and wave down the road." },
+  { when: AND(DAYRIDE, NF("met_wilf")), text: "You wave. A pony cart comes round the bend at no speed at all, with a chestnut pony in the shafts and a long old man in a straw hat on the box." },
+  { when: AND(DAYRIDE, NF("met_wilf")), say: "wilf", alias: "Old carter in a straw hat", text: "\"Wilf Kettering. And that's Parsnip. She does the work, I do the talking. Ten a head, anywhere you've a stamp for, and mind the crates.\"" },
+  { when: AND(DAYRIDE, NF("met_wilf")), flag: "cart_first" }, Object.assign(MET("wilf", "Wilf Kettering"), { when: AND(DAYRIDE, NF("met_wilf")) }),
+  { when: AND(NIGHTRIDE, NF("cart_night_met")), scene: "cart_finn_meet" },
+  { when: AND(DAYRIDE, NOT(F("cart_first"))), say: "wilf", text: (s) => pickBy(s, wet(s) ? HOP_WET : HOP) },
+  { when: AND(NIGHTRIDE, F("cart_night_met")), say: "finnian", text: (s) => pickBy(s, HOP_N) },
   { fx: async () => { await TR.anim(); } },
-  { say: "wilf", text: (s) => pickBy(s, ROAD) },
-  { text: () => "Parsnip stops at " + (rideTo ? placeName(rideTo) : "the side of the road") + " without being told. Wilf tips his straw hat, and the cart creaks off on its round." },
+  { when: AND(DAYRIDE, (s) => TR.spares && TR.spares.hintDue(s)), say: "wilf", text: "\"Come and find me on Gate Hill when you've a minute, young'un, in the daylight. There's a favor I'd ask, and it's not a small 'un.\"" },
+  { when: AND(DAYRIDE, (s) => TR.spares && TR.spares.hintDue(s)), flag: "wsp_hint" },
+  { when: DAYRIDE, say: "wilf", text: (s) => pickBy(s, wet(s) ? ROAD_WET : ROAD) },
+  { when: NIGHTRIDE, say: "finnian", text: (s) => pickBy(s, ROAD_N) },
+  { when: DAYRIDE, text: () => "Parsnip stops at " + (rideTo ? placeName(rideTo) : "the side of the road") + " without being told. Wilf tips his straw hat, and the cart creaks off on its round." },
+  { when: NIGHTRIDE, text: () => "Drone stops at " + (rideTo ? placeName(rideTo) : "the side of the road") + ". Finnian lifts one glove, the jars clink, and the lamp goes swaying off down the road." },
+  { when: F("cart_first"), run: (s) => { delete s.flags.cart_first; } },
 ] });
 
 // ═══════════ STORY.travel: Sperren, Fahrten, Fenster ═══════════
@@ -448,23 +422,21 @@ TR.block = (key, fn) => { TR.rules = TR.rules.filter(r => r[0] !== key); TR.rule
 TR.block("tour", (s) => s.day === 2 && F("or_tour_started")(s) && !F("or_tour_done")(s) && !F("or_tour_left")(s) ? "Not in the middle of the orientation tour." : null);
 TR.block("placements", (s) => { const ph = (s.vars || {}).pl_phase; return ph && ph !== "done" ? "Not between placement games. They could call you any minute." : null; });
 TR.block("day1", (s) => s.day <= 1 ? "Not on your first day." : null);
-TR.unlocked = (s) => F("cart_ok")(s);
-TR.runsOf = runsOf; TR.free = cartFree;
+// Sturmnacht auf Tuttles Hof (71-q-baylee-herd.js): da wird jede Hand gebraucht, und die Straßen gehören dem Wasser
+TR.block("herd", (s) => { try { return STORY.herd && STORY.herd.night && STORY.herd.night(s) ? "Not tonight. The roads around the farm are under water, and Hattie needs every hand she's got." : null; } catch (e) { return null; } });
+TR.unlocked = (s) => F("pass_got")(s);
+TR.FARE = FARE; TR.fare = fareOf; TR.driver = driverOf;
 // Gründe, warum gerade gar nicht gefahren wird (ohne Ziel); s = Spielstand, ui = auch die Lage der Oberfläche prüfen
 TR.blocked = (s, ui) => {
   const g = G(); s = s || (g && g.S); if (!s) return "Not now.";
-  if (!F("cart_ok")(s)) return F("lw_heard")(s) || F("lw_start")(s) ? "Wilf's cart has lost a wheel. It is standing on the verge at Gate Hill." : "There is no way there but on foot.";
-  if (!F("pass_got")(s)) return "Wilf only drives to places in your Island Pass. Petra Nyqvist issues them at the Town Hall.";
+  if (!F("pass_got")(s)) return "Wilf's cart only goes to places stamped in your Island Pass, and you don't have one yet.";
   if (ui !== false && g) {
     if (g.busy || g.introHold || (g.CMAP && g.CMAP.cutActive)) return "Not now.";
-    if (g.CMAP && g.CMAP.A && g.CMAP.A.inside) return "The cart can't come indoors. Step outside first.";
   }
   for (const [flag, why] of Object.entries(TR.FLAGS)) if ((s.flags || {})[flag]) return why;
   for (const [, fn] of TR.rules) { let why = null; try { why = fn(s); } catch (e) { why = null; } if (why) return why; }
   if (ui !== false) { try { if (typeof hasPending === "function" && hasPending()) return "Not now. Something is about to happen here."; } catch (e) {} }
-  if (storm(s)) return "Wilf doesn't drive in a thunderstorm. Parsnip hates thunder.";
-  if (s.minutes < HOURS[0] || s.minutes >= HOURS[1]) return "Wilf drives from seven in the morning until nine at night.";
-  const run = onRun(s); if (run) return "Wilf is out on his " + (run[0] < 720 ? "morning" : "afternoon") + " delivery run until " + hm(run[1]) + ".";
+  if (s.minutes < HOURS[0] || s.minutes >= HOURS[1]) return "The cart runs from six in the morning until midnight.";
   return null;
 };
 // Kartenabstand (Kartenwechsel über die Ränder) zwischen zwei Außenkarten
@@ -477,8 +449,13 @@ const adj = () => { if (ADJ) return ADJ; const g = G(); if (!g || !g.CMAP || !g.
 const hops = (a, b) => { a = baseMap(a); b = baseMap(b); if (a === b) return 0; const A = adj(); if (!A || !A[a]) return 99; const seen = { [a]: 0 }, q = [a];
   while (q.length) { const x = q.shift(); for (const y of A[x] || []) if (seen[y] == null) { seen[y] = seen[x] + 1; if (y === b) return seen[y]; q.push(y); } } return 99; };
 const rideMin = (h) => Math.max(5, Math.round(h * 2.5));
-const hereMap = () => { const g = G(); try { return g.CMAP.A && !g.CMAP.A.inside ? g.CMAP.A.id : null; } catch (e) { return null; } };
+// Auch aus einem Gebäude heraus (Türen kosten nichts): gerechnet wird ab der Außenkarte davor (baseMap)
+const isInside = () => { const g = G(); try { return !!g.CMAP.A.inside; } catch (e) { return false; } };
+const hereMap = () => { const g = G(); try { return g.CMAP.A ? g.CMAP.A.id : null; } catch (e) { return null; } };
 const mapOfPlace = (id) => { const g = G(); try { return g.CMAP.placeOf(id) || null; } catch (e) { return null; } };
+const SCn = (n) => n + " Smug Coin" + (n === 1 ? "" : "s");
+const fareText = (s) => { const n = heads(), f = fareOf(s); return F("cart_ticket")(s) ? "Your season ticket covers you" + (n > 1 ? " and everybody with you" : "") + "." : SCn(FARE) + " a head" + (n > 1 ? ", so " + SCn(f) + " for the " + WORDS(n) + " of you" : "") + "."; };
+const poorText = (s, f) => "The ride costs " + SCn(f) + (heads() > 1 ? " for the " + WORDS(heads()) + " of you" : "") + ". You have " + (s.coins || 0) + ".";
 TR.check = (id) => {
   const g = G(), s = g && g.S; if (!s) return { ok: false, why: "Not now." };
   const why = TR.blocked(s); if (why) return { ok: false, why };
@@ -487,15 +464,17 @@ TR.check = (id) => {
   if (!isStamped(s, id)) return { ok: false, why: "Not in your Island Pass yet. Wilf only drives you to places you have stamped." };
   const to = mapOfPlace(id), from = hereMap(); if (!to || !from) return { ok: false, why: "Not from here." };
   try { const zr = typeof zoneRule === "function" ? zoneRule() : null; if (zr && !zr.ok(to)) return { ok: false, why: zr.say }; } catch (e) {}
-  const h = hops(from, to); if (h <= 1) return { ok: false, why: "That's close enough to walk." };
+  const h = hops(from, to); if (h < 1) return { ok: false, why: "That's right here." };
   if (h >= 99) return { ok: false, why: "There is no road there from here." };
-  return { ok: true, min: rideMin(h), hops: h };
+  const fare = fareOf(s);
+  if ((s.coins || 0) < fare) return { ok: false, poor: true, min: rideMin(h), hops: h, fare, why: poorText(s, fare) };
+  return { ok: true, min: rideMin(h), hops: h, fare };
 };
 // Zeile unter der Ortsbeschreibung der Inselkarte (map-panel.js rideRow): null = keine Zeile
 TR.mapRow = (id) => {
-  const g = G(), s = g && g.S; if (!s || !(F("lw_heard")(s) || F("lw_start")(s) || F("cart_ok")(s))) return null;
+  const g = G(), s = g && g.S; if (!s || !TR.unlocked(s)) return null;
   if (id === s.location) return null;
-  const r = TR.check(id); return r.ok ? { ok: true, label: "Ride Wilf's cart · about " + r.min + " min" } : { ok: false, why: r.why };
+  const r = TR.check(id); return r.ok ? { ok: true, label: "Ride the cart · about " + r.min + " min · " + (r.fare ? r.fare + " SC" : "free") } : { ok: false, why: r.why };
 };
 TR.ride = async (id) => {
   const g = G(); if (!g || !g.S) return;
@@ -505,10 +484,11 @@ TR.ride = async (id) => {
     await conversation(async () => {
       await playScene("cart_ride", true);
       S.walk = null;
+      if (r.fare) { mutate(s => { s.coins = Math.max(0, (s.coins || 0) - r.fare); }); }   // die Münz-Meldung zeigt die Oberfläche von selbst
       await travel(id, r.min, true);
       mutate(s => { s.vars.cart_rides = (s.vars.cart_rides || 0) + 1; });
       const sc = arriveScene(); if (sc) await playScene(sc, true);
-    }, ["wilf"]);
+    }, [driverOf(g.S)]);
   } catch (e) { console.error("[Reise] Fahrt:", e); }
   rideTo = null;
 };
@@ -537,7 +517,8 @@ TR.repairSfx = async () => {   // Achse hoch, Fett, Rad drauf, drei Schläge auf
 const C = { ink: "#7e41ba", inkL: "#b278ed", paper: "#ebdcc1", paperD: "#ccb799", frame: "#a89370", line: "#12101f", gold: "#fbc86a",
   skyDay: "#7bbeea", skyDusk: "#ca874e", skyNight: "#291f3d", hill: "#29663f", hillN: "#1a4128", grass: "#5b9438", grassN: "#1a4128", road: "#b29466", roadN: "#393123",
   rut: "#886c44", post: "#6e4421", wood: "#9d612f", woodD: "#6e4421", rim: "#27180c", spoke: "#e0c085", pony: "#b06746", ponyD: "#5a341a", blaze: "#ebdcc1",
-  harness: "#b5171c", straw: "#e0c085", skin: "#c7855b", hair: "#393123", shirt: "#405f8c", tarp: "#3a5a25", cloud: "#e6e6e6", sun: "#f8ca21", white: "#ffffff" };
+  harness: "#b5171c", straw: "#e0c085", skin: "#c7855b", hair: "#393123", shirt: "#405f8c", tarp: "#3a5a25", cloud: "#e6e6e6", sun: "#f8ca21", white: "#ffffff",
+  gray: "#a5b0c0", grayD: "#59606e", red: "#cf5f00", moon: "#ebdcc1", star: "#ccb799", skyWet: "#7e7d9b", drop: "#89abdc", glow: "#886c44" };
 const ICON = {
   academy: ["...##...", "..####..", "..#++#..", "..#++#..", ".######.", ".#.##.#.", ".#.##.#.", "########"],
   town: ["...##...", "..#..#..", "...##...", "########", "...##...", "#..##..#", ".#.##.#.", "..####.."],
@@ -567,7 +548,7 @@ const stampCanvas = (r) => { const [c, g] = canvasOf(16, 16); px(g, 2, 1, 12, 14
 // Davor stehen und Aktion (Leertaste / Klick auf die Stelle) → TR.booth(id): mit Pass und ungestempelt beim allerersten Stempel ein
 // kurzer Ablauf über der Karte (TR.stampAnim: Rowans Hand drückt den Stempel aufs Kissen und in den Pass; Ton bei jedem Schritt),
 // danach nur Ton und Meldung mit Stempelbild; ohne Pass
-// bzw. schon gestempelt ein Satz in der Kartentextbox (CMAP.say). Alte Spielstände: S.pass.st bleibt, wie es ist.
+// ein Satz in der Kartentextbox (CMAP.say); schon gestempelt: Haltestelle, das Karrenfenster öffnet sich (22.12.2026). Alte Spielstände: S.pass.st bleibt, wie es ist.
 // Technik: window.ppWorldPatches (_tail.html, vor CalderaMap.create) trägt die Sprites (eigene Leinwand in ometa[11], Nachtfassung in
 // ometaP[4]) und je Ort ein Objekt samt gesperrter Fußzelle in die Weltdaten ein – so bleibt das Häuschen auch in Karten, die andere
 // Dateien zur Laufzeit neu setzen (Werft: leere Helling). Die Stelle davor liefert window.ppSpotProviders; ihr Karo (über dem Dach)
@@ -656,7 +637,7 @@ TR.booth = (id) => {
   const s = g.S, title = "Stamp booth · " + placeName(id);
   const line = (t) => { try { g.CMAP.say(title, t, true); } catch (e) {} };
   if (!F("pass_got")(s)) return line("A card on the booth reads ISLAND PASS HOLDERS. You need a pass first: Petra Nyqvist issues them at the Town Hall on the Market Square.");
-  if (isStamped(s, id)) return line("The " + placeName(id) + " frame in your pass is already violet. One stamp per place. Petra would notice a second.");
+  if (isStamped(s, id)) return TR.openCart();        // gestempelt: das Häuschen ist die Haltestelle des Karrens
   // Der Ablauf über der Karte nur beim allerersten Stempel (Spielgestalter 6.12.2026: „bei 105 Stempeln wird die sonst sehr schnell
   // sehr ätzend“); danach nur das Aufsetzen als Ton und die Meldung mit dem Stempelbild.
   if (countAll(s) > 0) { snd("draw", .2, .8); snd("heavy_impact", .24, 1.6, 120); snd("ui_click", .28, .7, 180); stampNow(id); try { refresh(); } catch (e) {} return; }
@@ -813,7 +794,7 @@ TR.stampAnim = (id) => new Promise((resolve) => {
   let done = false, hit = false, last = -1; const t0 = performance.now();
   const doHit = () => { if (hit) return; hit = true; stampNow(id);
     const s = G().S, n = countIn(s, r), tot = BYREG[r].length, tx = document.getElementById("ppStampTx");
-    if (tx) tx.textContent = "THUNK. " + nm + " is in your pass: " + regName(r) + ", " + n + " / " + tot + ". From now on it's just stamp and go."; };
+    if (tx) tx.textContent = "THUNK. " + nm + " is in your pass: " + regName(r) + ", " + n + " / " + tot + ". From now on it's just stamp and go, and Wilf's cart stops at every booth you've stamped."; };
   const finish = () => { if (done) return; done = true; doHit(); document.removeEventListener("keydown", key, true); snd("placement", .3, 1.1); o.hidden = true; o.innerHTML = ""; resolve(); };
   const key = (e) => { if (e.key === " " || e.key === "Enter" || e.key === "Escape") { e.preventDefault(); e.stopPropagation(); finish(); } };
   document.addEventListener("keydown", key, true);
@@ -852,23 +833,12 @@ if (hasDOM) {
       const on = isStamped(s, id), live = has && !on;
       // ty − 0,5: das Karo (engine.js zeichnet es 20 px über der Stelle) steht neben dem Wimpel über dem Dach; erreichbar bleibt die
       // Stelle von vorn (auch aus der Zellmitte), von der Seite und von hinten
-      out.push({ id: "stamp:" + id + (live ? "" : on ? ":on" : ":no"), label: live ? "Stamp your Island Pass" : "Stamp booth", map, tx, ty: ty - 0.5, hidden: !live, act: () => TR.booth(id) });
+      out.push({ id: "stamp:" + id + (live ? "" : on ? ":on" : ":no"), label: live ? "Stamp your Island Pass" : on && has ? "Wave for the cart" : "Stamp booth", map, tx, ty: ty - 0.5, hidden: !live, act: () => TR.booth(id) });
     }
     return out;
   });
 }
-// Takt: Dunstans Thema einhängen, sobald seine Szene geladen ist (früher stempelte hier der Pass beim Betreten)
-const tick = () => { if (!TR._dun && G()) TR._dun = injectTopic("talk_dunstan_day2", DUN_T); };
-if (hasDOM && typeof setInterval === "function") setInterval(tick, 700);
-// Rückfall, solange Dunstan keine eigene Gesprächsszene hat: eine Stelle in seiner Werkstatt (shipyard__5, an der Hobelbank)
-if (hasDOM) {
-  window.ppSpotProviders = window.ppSpotProviders || [];
-  window.ppSpotProviders.push(() => {
-    const g = G(), s = g && g.S; if (!s || STORY.scenes.talk_dunstan_day2) return [];
-    if (!DUN_T.opt.when(s)) return [];
-    return [{ id: "lw:dunstan", label: "Ask about a cart wheel", map: "shipyard__5", tx: 5, ty: 8, act: () => conversation(async () => { await (typeof playTalk === "function" ? playTalk("lw_dunstan") : playScene("lw_dunstan", true)); }, ["dunstan"]) }];
-  });
-}
+TR.injectTopic = injectTopic;       // für die Quest „The Spares Box“ (96-wilf-spares.js)
 
 // ═══════════ Fenster: Inselpass und Karren ═══════════
 const CSS = ".ppPass{max-width:760px}.ppPass .pp-sub{color:var(--dim);margin:0 0 8px}.ppPass .pp-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}" +
@@ -905,22 +875,23 @@ TR.openPass = (back) => {
     const b = document.getElementById("ppBack"); if (b) b.onclick = () => back(); };
   draw();
 };
-// Karrenfenster: Lage, Fahrplan, gestempelte Ziele mit Fahrzeit
-const cartIcon = () => { const [c, g] = canvasOf(32, 16); drawCart(g, 1, 2, 0, false); return c; };
+// Karrenfenster: Lage, Preis, gestempelte Ziele mit Fahrzeit
+const cartIcon = () => { const [c, g] = canvasOf(32, 16); const s0 = G(); drawCart(g, 1, 2, 0, false, !!(s0 && s0.S && driverOf(s0.S) === "finnian")); return c; };
 TR.openCart = (back) => {
   const g = G(); if (!g || !g.S) return; ensureCss();
   try { unlockAudio(); sfx("ui_prompt_open", .35); } catch (e) {}
   const s = g.S, o = document.getElementById("overlay"); o.hidden = false;
-  const why = TR.blocked(s), runs = runsOf(s.day).map(([a, b]) => hm(a) + "–" + hm(b)).join(" and ");
-  let h = "<div class=\"ppCart ppPass\"><h2>Wilf's cart</h2><div id=\"pbody\"><span id=\"ppCartIc\"></span>";
-  h += "<p>" + (why ? e_(why) : "Wilf and Parsnip are about. Pick a place and wave.") + "</p>";
-  if (F("cart_ok")(s)) {
-    h += "<p class=\"pp-sub\">Free for you. Drives 07:00–21:00, not in a thunderstorm. Delivery runs today: " + runs + ".</p>";
+  const why = TR.blocked(s), night = driverOf(s) === "finnian", fare = fareOf(s), poor = !why && (s.coins || 0) < fare;
+  let h = "<div class=\"ppCart ppPass\"><h2>" + (night ? "The night cart" : "Wilf's cart") + "</h2><div id=\"pbody\"><span id=\"ppCartIc\"></span>";
+  h += "<p>" + (why ? e_(why) : poor ? e_(poorText(s, fare)) : night ? "Finnian and Drone are about. Pick a place and wave." : "Wilf and Parsnip are about. Pick a place and wave.") + "</p>";
+  if (TR.unlocked(s)) {
+    h += "<p class=\"pp-sub\">" + e_(fareText(s)) + " Runs 06:00–24:00, in any weather.</p>";
+    const note = TR.spares && TR.spares.note ? TR.spares.note(s) : ""; if (note) h += "<p class=\"pp-sub\">" + e_(note) + "</p>";
     const rows = []; for (const r of RIDS) for (const id of BYREG[r]) if (isStamped(s, id) && id !== s.location) { const c = TR.check(id); rows.push([r, id, c]); }
     if (!rows.length) h += "<p class=\"note\">No stamped places to ride to yet.</p>";
     let last = null;
     for (const [r, id, c] of rows) { if (r !== last) { h += "<h3>" + e_(regName(r)) + "</h3>"; last = r; }
-      h += "<div class=\"pp-row\"><span>" + e_(placeName(id)) + (c.ok ? " <span class=\"w\">about " + c.min + " min</span>" : " <span class=\"w\">" + e_(c.why) + "</span>") + "</span>" + (c.ok ? "<button data-ppride=\"" + id + "\">Ride</button>" : "") + "</div>"; }
+      h += "<div class=\"pp-row\"><span>" + e_(placeName(id)) + (c.ok || c.poor ? " <span class=\"w\">about " + c.min + " min</span>" : " <span class=\"w\">" + e_(c.why) + "</span>") + "</span>" + (c.ok ? "<button data-ppride=\"" + id + "\">Ride</button>" : "") + "</div>"; }
   }
   h += "</div><p>" + (back ? "<button id=\"ppBack\">◀ Island map</button> " : "") + "<button id=\"ovok\">Close</button></p></div>";
   o.innerHTML = h;
@@ -933,7 +904,7 @@ TR.openCart = (back) => {
 // Knöpfe im Fenster der Inselkarte (_tail.html openMap)
 TR.mapButtons = () => { const g = G(), s = g && g.S; if (!s) return ""; let h = "";
   if (passOf(s)) h += "<button id=\"trPass\">Island Pass</button> ";
-  if (F("lw_heard")(s) || F("lw_start")(s) || F("cart_ok")(s)) h += "<button id=\"trCart\">Wilf's cart</button> ";
+  if (TR.unlocked(s)) h += "<button id=\"trCart\">Wilf's cart</button> ";
   return h; };
 TR.bindMapButtons = (o, close) => {
   const back = () => { try { openMap(); } catch (e) { close(); } };
@@ -950,11 +921,13 @@ TR.stamps = { REG, BYREG, ALL, isStamped, countIn, countAll };
 
 // ═══════════ Fahrt-Animation: Pixel-Leinwand über der Bühne ═══════════
 // 128 × 48 Zellen; Zelle = Figurenpixel der Gesprächsbühne (pxScale), ganzzahlig; 30 Bilder/s; Klick oder Taste überspringt.
-function drawCart(g, ox, oy, f, big) {
+function drawCart(g, ox, oy, f, big, night) {
   // Ladefläche mit Plane, Kutschbock mit Wilf (Strohhut) und Rowan, Rad mit Speichen (4 Stellungen), Pony mit Trab (2 Stellungen)
   const bob = big && (f >> 2) % 2 ? 1 : 0, y0 = oy + bob;
   px(g, ox + 1, y0 + 5, 14, 4, C.wood); px(g, ox + 1, y0 + 9, 14, 1, C.woodD); px(g, ox + 2, y0 + 2, 9, 3, C.tarp); px(g, ox + 2, y0 + 2, 9, 1, C.hill);
-  px(g, ox + 11, y0 + 1, 1, 2, C.straw); px(g, ox + 10, y0 + 2, 3, 1, C.straw); px(g, ox + 11, y0 + 3, 1, 2, C.skin);       // Wilf
+  const PO = night ? C.gray : C.pony, PD = night ? C.grayD : C.ponyD;
+  if (night) { px(g, ox + 10, y0 + 1, 3, 2, C.red); px(g, ox + 11, y0 + 3, 1, 2, C.skin); px(g, ox + 10, y0 + 5, 3, 1, C.straw); px(g, ox + 15, y0 + 3, 1, 1, C.woodD); px(g, ox + 15, y0 + 4, 2, 2, C.gold); }   // Finnian (rote Locken), Laterne
+  else { px(g, ox + 11, y0 + 1, 1, 2, C.straw); px(g, ox + 10, y0 + 2, 3, 1, C.straw); px(g, ox + 11, y0 + 3, 1, 2, C.skin); }   // Wilf
   px(g, ox + 13, y0 + 2, 1, 1, C.hair); px(g, ox + 13, y0 + 3, 1, 2, C.skin);                                               // Rowan
   const wx = ox + 5, wy = oy + 10; px(g, wx - 1, wy - 3, 3, 1, C.rim); px(g, wx - 1, wy + 3, 3, 1, C.rim); px(g, wx - 3, wy - 1, 1, 3, C.rim); px(g, wx + 3, wy - 1, 1, 3, C.rim);
   px(g, wx - 2, wy - 2, 1, 1, C.rim); px(g, wx + 2, wy - 2, 1, 1, C.rim); px(g, wx - 2, wy + 2, 1, 1, C.rim); px(g, wx + 2, wy + 2, 1, 1, C.rim);
@@ -962,11 +935,11 @@ function drawCart(g, ox, oy, f, big) {
   px(g, wx, wy, 1, 1, C.woodD);
   // Deichsel und Pony
   px(g, ox + 15, y0 + 7, 3, 1, C.woodD);
-  const p = ox + 17, py = oy + 3; px(g, p + 1, py + 3, 9, 4, C.pony); px(g, p + 1, py + 6, 9, 1, C.ponyD); px(g, p + 8, py, 2, 4, C.pony); px(g, p + 9, py - 1, 4, 2, C.pony);
-  px(g, p + 12, py, 1, 1, C.blaze); px(g, p + 8, py - 1, 1, 3, C.ponyD); px(g, p, py + 3, 1, 3, C.ponyD); px(g, p + 4, py + 3, 1, 4, C.harness); px(g, p + 10, py - 1, 1, 1, C.line);
+  const p = ox + 17, py = oy + 3; px(g, p + 1, py + 3, 9, 4, PO); px(g, p + 1, py + 6, 9, 1, PD); px(g, p + 8, py, 2, 4, PO); px(g, p + 9, py - 1, 4, 2, PO);
+  px(g, p + 12, py, 1, 1, C.blaze); px(g, p + 8, py - 1, 1, 3, PD); px(g, p, py + 3, 1, 3, PD); px(g, p + 4, py + 3, 1, 4, C.harness); px(g, p + 10, py - 1, 1, 1, C.line);
   const tr = big ? (f >> 2) % 2 : 0;
-  if (tr) { px(g, p + 1, py + 7, 1, 3, C.ponyD); px(g, p + 4, py + 7, 1, 2, C.ponyD); px(g, p + 7, py + 7, 1, 3, C.ponyD); px(g, p + 9, py + 7, 1, 2, C.ponyD); }
-  else { px(g, p + 2, py + 7, 1, 2, C.ponyD); px(g, p + 3, py + 7, 1, 3, C.ponyD); px(g, p + 8, py + 7, 1, 2, C.ponyD); px(g, p + 10, py + 7, 1, 3, C.ponyD); }
+  if (tr) { px(g, p + 1, py + 7, 1, 3, PD); px(g, p + 4, py + 7, 1, 2, PD); px(g, p + 7, py + 7, 1, 3, PD); px(g, p + 9, py + 7, 1, 2, PD); }
+  else { px(g, p + 2, py + 7, 1, 2, PD); px(g, p + 3, py + 7, 1, 3, PD); px(g, p + 8, py + 7, 1, 2, PD); px(g, p + 10, py + 7, 1, 3, PD); }
 }
 TR.anim = () => new Promise((resolve) => {
   if (!hasDOM) return resolve();
@@ -976,7 +949,9 @@ TR.anim = () => new Promise((resolve) => {
   const [c, g] = canvasOf(CW, CH);
   c.style.cssText = "position:fixed;z-index:45;image-rendering:pixelated;width:" + CW * cell + "px;height:" + CH * cell + "px;left:" + Math.round(R.left + (R.width - CW * cell) / 2) + "px;top:" + Math.round(R.top + (R.height - CH * cell) / 2) + "px;box-shadow:0 0 0 3px #12101f,0 0 0 6px #fbc86a,0 0 0 9px #12101f;cursor:pointer";
   document.body.appendChild(c);
-  const g0 = G(), m = g0 && g0.S ? g0.S.minutes : 720, dusk = m >= 1080, sky = dusk ? C.skyDusk : C.skyDay, hill = dusk ? C.hillN : C.hill, grass = C.grass, road = C.road;
+  const g0 = G(), m = g0 && g0.S ? g0.S.minutes : 720, night = m >= NIGHT_FROM, dusk = !night && m >= 1080, rain = !!(g0 && g0.S && wet(g0.S)),
+    sky = night ? C.skyNight : rain ? C.skyWet : dusk ? C.skyDusk : C.skyDay, hill = night || dusk ? C.hillN : C.hill, grass = night ? C.grassN : C.grass, road = night ? C.roadN : C.road,
+    rut = night ? C.rim : C.rut, post = night ? C.rim : C.post, tuft = night ? C.grass : C.hill;
   const HILL = []; for (let x = 0; x < CW * 2; x++) HILL.push(Math.round(4 + 3 * Math.sin(x / 9) + 2 * Math.sin(x / 4.3)));
   let done = false, last = -1; const t0 = performance.now();
   const finish = () => { if (done) return; done = true; c.remove(); document.removeEventListener("keydown", key, true); snd("placement", .45, .9); resolve(); };
@@ -991,14 +966,18 @@ TR.anim = () => new Promise((resolve) => {
       last = f;
       const roll = f < FR - 14 ? f : FR - 14, out = f >= FR - 14 ? (f - (FR - 14)) * 4 : 0;
       px(g, 0, 0, CW, CH, sky);
-      if (!dusk) { px(g, 104, 5, 6, 6, C.sun); } else px(g, 100, 14, 8, 4, C.sun);
-      const cl = (Math.floor(roll / 6)) % (CW + 30); px(g, 30 - cl + CW, 7, 12, 2, C.cloud); px(g, 33 - cl + CW, 5, 6, 2, C.cloud); px(g, 70 - cl, 9, 10, 2, C.cloud);
+      if (night) { if (!rain) { px(g, 105, 5, 4, 6, C.moon); px(g, 104, 6, 6, 4, C.moon); for (let i = 0; i < 14; i++) if ((i + (f >> 4)) % 5) px(g, (i * 37 + 9) % CW, 2 + (i * 11) % 13, 1, 1, C.star); } }
+      else if (rain) { /* keine Sonne */ } else if (!dusk) px(g, 104, 5, 6, 6, C.sun); else px(g, 100, 14, 8, 4, C.sun);
+      const cl = (Math.floor(roll / 6)) % (CW + 30); if (!night) { px(g, 30 - cl + CW, 7, 12, 2, C.cloud); px(g, 33 - cl + CW, 5, 6, 2, C.cloud); px(g, 70 - cl, 9, 10, 2, C.cloud); }
       for (let x = 0; x < CW; x++) { const hgt = HILL[(x + Math.floor(roll / 3)) % HILL.length]; px(g, x, 22 - hgt, 1, hgt + 1, hill); }
-      px(g, 0, 23, CW, 25, grass); px(g, 0, 33, CW, 9, road); px(g, 0, 33, CW, 1, C.rut); px(g, 0, 41, CW, 1, C.rut);
-      for (let x = -(roll * 2) % 12; x < CW; x += 12) px(g, x, 37, 5, 1, C.rut);
-      for (let x = -(roll * 2) % 40; x < CW; x += 40) { px(g, x, 25, 2, 7, C.post); px(g, x - 3, 26, 40, 1, C.post); }
-      for (let x = -(roll * 2) % 17; x < CW; x += 17) px(g, x, 44, 3, 2, C.hill);
-      drawCart(g, 34 + out, 21, f, true);
+      px(g, 0, 23, CW, 25, grass); px(g, 0, 33, CW, 9, road); px(g, 0, 33, CW, 1, rut); px(g, 0, 41, CW, 1, rut);
+      for (let x = -(roll * 2) % 12; x < CW; x += 12) px(g, x, 37, 5, 1, rut);
+      for (let x = -(roll * 2) % 40; x < CW; x += 40) { px(g, x, 25, 2, 7, post); px(g, x - 3, 26, 40, 1, post); }
+      for (let x = -(roll * 2) % 17; x < CW; x += 17) px(g, x, 44, 3, 2, tuft);
+      // Lichtkegel der Laterne auf der Straße (Raster statt Alpha)
+      if (night) for (let y = 33; y < 42; y++) for (let x = 44; x < 82; x++) { const dx = (x - 63) / 19, dy = (y - 36) / 5, d = dx * dx + dy * dy; if (d < 1 && dith(x, y, Math.round((1 - d) * 12))) px(g, x + out, y, 1, 1, C.glow); }
+      drawCart(g, 34 + out, 21, f, true, night);
+      if (rain) for (let i = 0; i < 26; i++) { const x = (i * 29 + 7 - f) % CW, y = (i * 17 + f * 3) % CH; px(g, (x + CW) % CW, y, 1, 3, C.drop); }
       if (f < FR - 14 && f % 8 === 0) snd("ui_click", .28, (f >> 3) % 2 ? .55 : .7);
       if (f === FR - 14) snd("draw", .3, .7);
     }

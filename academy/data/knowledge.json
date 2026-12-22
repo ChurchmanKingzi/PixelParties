@@ -55884,7 +55884,7 @@
   "wilf_5": {
    "who": "wilf",
    "cat": "trait",
-   "text": "He drives two delivery runs a day, one in the morning and one in the afternoon, and stops for nobody in a thunderstorm.",
+   "text": "He takes passengers for ten Smug Coins a head, from six in the morning until nine at night, in any weather; from nine until midnight his partner Finnian Roe has the reins.",
    "deep": false,
    "how": "Ask when he drives.",
    "sources": []
@@ -123239,6 +123239,13 @@
    "text": "He sold Finnian the pen in his pocket, and both of them pretend in front of her that it is for something else.",
    "public": false
   },
+  "finnian>wilf": {
+   "v": 1,
+   "from": 0,
+   "label": "colleagues",
+   "text": "They went halves on the island cart. Finnian takes the honey round between nine and midnight, when no bee is awake to follow it, and gives people a ride for ten Smug Coins a head.",
+   "public": true
+  },
   "finnian>edda": {
    "v": 4,
    "from": 0,
@@ -123405,6 +123412,13 @@
    "from": 0,
    "label": "friends",
    "text": "He describes every road on the island for her register, and every year he offers her a seat on the cart. Every year she says next year.",
+   "public": true
+  },
+  "wilf>finnian": {
+   "v": 1,
+   "from": 0,
+   "label": "colleagues",
+   "text": "Finnian bought half the cart. Wilf has the days, Finnian has the nights, with Edda's gray pony Drone in the shafts so that Parsnip can sleep.",
    "public": true
   },
   "wilf>petra": {

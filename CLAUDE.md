@@ -101,6 +101,7 @@ Spielernamen: Rowans Vor- und Nachname wählt der Spieler. Texte schreiben „Ro
 * Freyas Abende: `41-freya-evenings.js` — `STORY.freya.visits/nights/tier/slept/openSecret/friendsOnly/tonight`.
 * Truth or Dare (Fionas Abend, Tag 3): `42-truth-or-dare.js` — `STORY.tod.day/invited/attended/skipped/tonight/route`; Routenwahl `STORY.romance` (`42b-romance-route.js`).
 * Rallye: `97-rally.js`, `97a…97t` — `STORY.rally.done/live/rank/marbles/tokens`.
+* Inselkarren (Schnellreise; Spielgestalter 22.12.2026: frei ab der Siegerehrung der Rallye, 10 SC pro Person, 06:00–24:00, ab 21:00 fährt Finnian Roe; Ziel ist jeder gestempelte Ort, jedes gestempelte Häuschen ist Haltestelle; der Karren ist nie kaputt): `96-travel.js` — `STORY.travel.unlocked/fare/driver/check/ride/openCart/blocked/injectTopic`, Sperren während einer Szene oder Quest über `block(id, fn)` bzw. `FLAGS`. Neue Außenkarten brauchen ein Stempelhäuschen. Wilfs großer Auftrag „The Spares Box“ (Lohn: Jahreskarte `cart_ticket`, alle Fahrten frei): `96-wilf-spares.js` — `STORY.travel.spares.on/missing/done/hintDue/note`.
 * Schlafenszeit (Heimweg, Nathan/Baylee, Tagesrückblick): `45b-bedtime.js` — Abende enden wie bisher mit `{ scene: "sleep" }`.
 * Hook-Up Haunting (erstes Rätsel): `60-hookup-haunting.js` — `STORY.haunting.due/morning`.
 * Abschied bei Zeitschwelle (Figur sagt tschüss und geht sichtbar weg, wenn ein Gespräch über ihre Zeit läuft): `92-farewell.js`, `92-farewell-lines.js` (Zeilen je Figur) — läuft von selbst; neue Figuren bekommen einen Eintrag in `92-farewell-lines.js`.

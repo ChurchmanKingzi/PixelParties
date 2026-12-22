@@ -17,6 +17,7 @@
 //   nm_last_cart 21:10–21:30 in der Stadt: der letzte Karren ab Main Street. Mitfahren (nm_cart_home) oder bleiben.
 //   nm_missed    ab 21:31 in der Stadt, ohne Karren: Fußweg über die Hafenstraße, Tor zu, Tavita mit der Laterne am
 //                Pförtchen: keine Ausgangssperre (Spielgestalter 6.12.2026), seine eine freie Warnung gilt dem Heimweg allein im Dunkeln (tavita_habit „First one’s free“); keine Suppe mehr.
+//                Mit Island Pass alternativ der Nachtkarren (Finnian Roe, 96-travel.js; 10 SC): ohne Fußweg keine Warnung.
 //   nm_soup      nach dem Karren, 21:45–22:30 in Mamas Küche: „If you are on it, there is soup“ (talk_odalys_town).
 // Figuren: die Gesprächsdateien setzen den Markt (18:00–21:30). Hier nur: Teobalt mit dem Buch am Tor (21:40–22:00, nach dem
 //   Karren; wer zu Fuß vor zehn ankommt, bekommt „You came back on foot“) und Tavita am Tor (nach nm_missed; Ankunft frühestens
@@ -39,6 +40,8 @@ const IN_TOWN = (s) => TOWN.indexOf(s.location) >= 0;
 const AL = { livvie: "Girl in a big apron", mika: "Young woman with teal hair", tomi: "Boy with a ledger", inya: "Small girl with a rabbit", marit: "Girl with a lantern", fiona: "Girl in black lace",
   cas: "Boy with a microphone", ed: "Boy in a battered hat", pippa: "Girl lying on the cobbles", trixie: "Girl looking up", nathan: "Nathan", teobalt: "Boy with a clipboard",
   tavita: "Huge boy with a lantern badge", odalys: "Woman with a wooden spoon", sammy: "Boy in a long black coat" };
+// Fahrpreis des Inselkarrens (96-travel.js; mit Jahreskarte nichts)
+const NIGHTFARE = (s) => { try { return STORY.travel.fare(s); } catch (e) { return 10; } };
 const SAY = (id, text, o) => Object.assign({ say: id, alias: AL[id], text }, o || {});
 const clk = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60, H = h % 12 || 12; return H + (mm ? ":" + (mm < 10 ? "0" : "") + mm : " o'clock"); };
 
@@ -244,7 +247,9 @@ scene("nm_missed", {
         { time: 35 }] },
       { text: "Take the shore path. It looks shorter.", steps: [
         { text: "It is shorter on paper. In the dark it is rocks, then wet sand, then rocks again, and once a wave you did not see comes all the way up to your knees. You arrive with one shoe full of the sea." },
-        { flag: "nm_shore_path" }, { time: 30 }] }
+        { flag: "nm_shore_path" }, { time: 30 }] },
+      { text: "Wave for Wilf's night cart. (10 Smug Coins)", when: (s) => !!s.flags.pass_got && (s.coins || 0) >= NIGHTFARE(s), steps: [
+        { run: (s) => { s.coins = Math.max(0, (s.coins || 0) - NIGHTFARE(s)); } }], goto: "nightcart" }
     ] },
     { goto: "main_gate", travel: 0 },
     { when: (s) => s.minutes < HM(22, 0), run: (s) => { s.minutes = HM(22, 4); } },
@@ -274,6 +279,26 @@ scene("nm_missed", {
     ] },
     { flag: "nm_gate_warned" }, LEARN("rowan_x_missed_cart"),
     NOTE("tavita", "Let you in at the small door after you missed the last cart from the Night Market and walked home alone in the dark: no slip for the hour, but your one free warning for the road. He remembers who has had theirs."),
+    { time: 5 },
+    { end: true },
+    // Nachtkarren (96-travel.js: Finnian Roe fährt 21–24 Uhr): kein Fußweg, darum auch keine Warnung für den Weg
+    { label: "nightcart" },
+    { when: NF("cart_night_met"), scene: "cart_finn_meet" },
+    { when: F("cart_night_met"), say: "finnian", text: "\"Up you come! Mind the jars. Half the town's just gone up the hill on a tractor, and you waited for the good cart.\"" },
+    { fx: async () => { try { await STORY.travel.anim(); } catch (e) {} } },
+    { time: 20 },
+    { goto: "main_gate", travel: 0 },
+    { when: (s) => s.minutes < HM(22, 0), run: (s) => { s.minutes = HM(22, 4); } },
+    { text: "The gate is shut, both towers dark. Drone stops in front of it as if somebody had moved it there to annoy him. Behind the bars a brass storm lantern comes swinging down the avenue, carried by somebody very large." },
+    { show: "tavita" },
+    { when: NF("met_tavita"), text: "[[tavita|A huge boy with a lantern badge]] lifts the lantern, looks at the cart, looks at you, and unlocks the small door in the big one." },
+    { when: MT("tavita"), text: "Tavita lifts the lantern, looks at the cart, looks at you, and unlocks the small door in the big one." },
+    SAY("tavita", "\"Have you eaten?\" He waits for a real answer. Then he nods to Finnian. \"You took the cart. Good. Nobody should walk that road alone at night.\""),
+    LEARN("tavita_x_have_you_eaten"),
+    { when: NF("met_tavita"), say: "tavita", alias: AL.tavita, text: "\"Tavita. Head proctor. Big gate shuts at ten, the small door is mine. No slip for coming home late. You are grown.\"" },
+    MET("tavita", "Tavita Leota"),
+    { text: "Finnian passes a jar of honey through the bars without being asked. Tavita puts it in his coat without being surprised." },
+    SAY("tavita", "\"Bed.\" He holds the door until you are through it. \"Mama's kitchen is dark. She waited.\""),
     { time: 5 }
   ]
 });
