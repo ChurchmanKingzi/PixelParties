@@ -1959,7 +1959,36 @@ function DeckBuilder({ campaign } = {}) {
               </label>}
             </div>
 
-            <div style={{ flex: 1 }} />
+            {/* Eigene Decks direkt in der linken Spalte (statt freier Flaeche zwischen IMPORT und NEW DECK): zum Wechseln muss die Liste oben nicht mehr
+                aufgeklappt werden. Dieselben Eintraege und derselbe Wechsel wie im ausgeklappten Dropdown (nur EIGENE Decks: normale, Cubes, gedraftete;
+                Starter-/Structure-Decks bleiben im Dropdown). Scrollt, wenn es viele sind. */}
+            {(() => {
+              const eintrag = (d, i, symbol, farbe) => {
+                const v = isDeckLegal(d); const hasChanges = unsaved[d.id];
+                return (
+                  <div key={d.id} role="button" className={'deck-list-item' + (i === activeIdx && !isSampleMode ? ' active' : '')}
+                    title={d.name} onClick={() => { setActiveIdx(i); setSampleActive(-1); }}>
+                    {symbol ? <span style={{ color: farbe, fontSize: 10 }}>{symbol}</span> : (d.isDefault ? <span style={{ color: '#fad54a', fontSize: 10 }}>★</span> : null)}
+                    <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.name}{hasChanges ? ' *' : ''}</span>
+                    <span style={{ fontSize: 8, color: v.legal ? 'var(--success)' : 'var(--danger)' }}>{v.legal ? '✓' : '✗'}</span>
+                  </div>
+                );
+              };
+              const normale = decks.map((d, i) => ({ d, i })).filter(e => !isCubeDeck(e.d) && e.d.mode !== 'drafted');
+              const cubes = decks.map((d, i) => ({ d, i })).filter(e => isCubeDeck(e.d));
+              const gedraftet = decks.map((d, i) => ({ d, i })).filter(e => e.d.mode === 'drafted');
+              const kopf = (text, farbe) => <div style={{ padding: '6px 8px 4px', fontSize: 9, color: farbe || 'var(--text2)', fontWeight: 700, borderTop: '1px solid var(--bg4)', marginTop: 4 }}>{text}</div>;
+              return (
+                <div className="deck-list-kompakt" style={{ flex: 1, minHeight: 0, overflowY: 'auto', borderTop: '1px solid var(--bg4)', marginTop: 4 }}>
+                  <div className="orbit-font" style={{ padding: '6px 8px 4px', fontSize: 9, color: 'var(--text2)', fontWeight: 700 }}>{kampagne ? 'ACADEMY DECKS' : 'YOUR DECKS'}</div>
+                  {normale.map(({ d, i }) => eintrag(d, i))}
+                  {cubes.length > 0 && kopf('CUBES')}
+                  {cubes.map(({ d, i }) => eintrag(d, i, '🧊', '#b3d8f9'))}
+                  {gedraftet.length > 0 && kopf('🏆 DRAFTED DECKS', '#fad54a')}
+                  {gedraftet.map(({ d, i }) => eintrag(d, i, '🏆', '#fad54a'))}
+                </div>
+              );
+            })()}
 
             {/* New Deck / New Cube */}
             <button className="btn" style={{ margin: '8px 8px 4px', padding: 6, fontSize: 10 }} onClick={neuesDeck}>+ NEW DECK</button>
