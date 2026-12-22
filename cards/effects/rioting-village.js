@@ -40,7 +40,12 @@
 //  ── ② „NO MORE THAN 1 ATTACK PER TURN" ───────────────────────────
 //  `ps.attacksPlayedThisTurn` fuehrt der Server ohnehin. Die Sperre
 //  haengt an `blocksCardPlay` — dem Area-Gegenstueck zu `canPlayCard`
-//  (v1086 neu, siehe CARD_API).
+//  (v1086 neu, siehe CARD_API); die Engine fragt sie nur, solange die
+//  Karte auf dem Brett liegt (`brettSperrtKarte`), nicht auf der Hand.
+//  ★ Spielgestalter 22.12.2026: Reaction-Attacks (Decapitating Strike …)
+//  „sollten zählen" — bei erreichtem Limit gesperrt, gespielt zählen sie
+//  selbst mit; die eigene, noch auflösende Attack zählt schon. Aktivierte
+//  Attack-Surprises zählen, werden aber nie gesperrt (W47a).
 //
 //  ── ③ RECOIL ─────────────────────────────────────────────────────
 //  „half the damage DEALT" — es zaehlt der WIRKLICH angekommene
