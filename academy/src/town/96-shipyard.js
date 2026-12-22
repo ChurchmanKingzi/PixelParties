@@ -220,8 +220,8 @@ WK.topic("tomasz", TOPIC("ws_ox_pitch", "\"Dunstan needs pitch for the seams.\""
 { const Co = say("constance"), Ad = say("ada"), Be = say("bess");
 WK.topic("constance", TOPIC("ws_co_sail", "\"Dunstan needs sailcloth for the Academy boat.\"", [
   Ad("\"Dunstan Keel! He's alive, then!\""),
-  Co("\"Father's canvas. In the net loft. Forty years.\" Constance doesn't look up from her net. \"He lost to me at the Harbor Cup. I won it. Nobody wrote it down.\""),
-  Be("\"She did win it, mind.\""), Ad("\"She did.\""),
+  Co("\"Father's canvas. In the net loft. Forty years.\" Constance doesn't look up from her net. \"Dunstan lost to me at the Harbor Cup.\""),
+  Be("\"She's beaten better, mind.\""), Ad("\"She has.\""),
   Co("\"Two things. Mend a net with us. Then answer me one question about the game. Then we sew.\""),
   N("They sit you on an upturned crate and give you a net needle. For an hour you knot mesh while the three of them argue about a wedding in 1987 across you, and none of them loses the thread."),
   { time: 60 },

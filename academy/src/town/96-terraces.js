@@ -138,7 +138,7 @@ scene("sv_secret", { steps: [
   E("\"Thirty years of travelers.\" She doesn't look up. \"Left against right. Every card a guest left me, and I play them all, eventually. Somebody ought to.\""),
   E("\"The book is winning.\" She taps the columns. \"It's been winning since 1998. I'm not sure who that makes me.\""),
   { choice: [
-    O("\"Can I watch one?\"", [N("She deals. You watch a woman from 1994 who left a Shipwrecked lose, slowly and honorably, to a man from 2011 who left nothing but a Tea and a very good joke in the margin."),
+    O("\"Can I watch one?\"", [N("She deals. You watch a woman from 1999 who left a Shipwrecked lose, slowly and honorably, to a man from 2011 who left nothing but a Tea and a very good joke in the margin."),
       E("\"He was a dentist.\" A small, dry smile. \"He never knew he'd beaten her. I'll write and tell him.\""), UP("elowen", "Watched her play the guestbook")]),
     O("\"Why don't you ever play a guest?\"", [E("\"Because they leave.\" She turns a card over. \"The book doesn't. Mind your feet on the way up, the seventh stair has opinions.\"")])] },
   E("\"Here.\" She takes a card from the right-hand pages and holds it out. \"This one's lost for eleven years running. It'll do better with somebody who plays in daylight.\""),
@@ -165,7 +165,7 @@ const book = (s) => Array.isArray((s.vars || {}).sv_book) ? s.vars.sv_book : [];
 const TVN = (id) => { const t = STORY.travelers && STORY.travelers.byId && STORY.travelers.byId[id]; return t ? t.name + " (" + t.from + ")" : id; };
 scene("sv_guestbook", { steps: [
   N("The guestbook lies open on the desk: a fat ledger bound in green cloth, gone soft at the corners. Thirty years of names in thirty years of handwriting, and between the pages, cards, one for nearly every name."),
-  { when: (s) => !book(s).length, text: "None of the recent names mean anything to you yet. Somebody from Lyon in 1991 has drawn a very small, very good lighthouse." },
+  { when: (s) => !book(s).length, text: "None of the recent names mean anything to you yet. Somebody from Lyon in 1999 has drawn a very small, very good lighthouse." },
   { when: (s) => book(s).length > 0, text: (s) => "Your breakfast companions, in their own hands: " + book(s).map(TVN).join("; ") + "." },
   { when: (s) => book(s).length > 0 && book(s).length < 8, text: (s) => "The last page has " + WORDS(8 - book(s).length) + " line" + (8 - book(s).length === 1 ? "" : "s") + " left on it." },
   { when: NF("sv_book_read"), flag: "sv_book_read" },

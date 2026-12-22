@@ -57,7 +57,7 @@ const pool = () => { try { if (STORY.reward && STORY.reward.pool) return STORY.r
 
 // ── Wer bietet an ──
 const COLLECTORS = [
-  { k: "ashworth", who: "Mr. P. Ashworth", town: "Lindmouth", ad: "Gentleman collector, forty years in the hobby, seeks", back: "\"With compliments. I trust the card arrives as described. Mine did. P. Ashworth (Mr.)\"" },
+  { k: "ashworth", who: "Mr. P. Ashworth", town: "Lindmouth", ad: "Gentleman collector, twenty-five years in the hobby, seeks", back: "\"With compliments. I trust the card arrives as described. Mine did. P. Ashworth (Mr.)\"" },
   { k: "tillybo", who: "Tilly and Bo", town: "Grayford", ad: "WE WANT (pleese)", back: "\"THANK YOU!!! Bo wanted to keep yours but I said a deal is a deal. From Tilly (and Bo).\"" },
   { k: "gullclub", who: "the Gull and Anchor Card Club", town: "Port Selby", ad: "Club secretary, on behalf of the members, wishes to acquire", back: "\"Received with thanks and minuted. The members voted to send this one in a double sleeve. Hon. Sec., G&A Card Club.\"" },
   { k: "reyes", who: "J. Reyes", town: "Hallow Mill", ad: "Night-shift player, slow replies, honest trades. Looking for", back: "\"Sorry it took a while. Nights. Good luck at the Academy, everyone here is jealous. J.\"" },
@@ -325,7 +325,7 @@ const TLINES = {
   "nathan": {"offer": "\"Trade! Yes! Your {want}, my {give}, same rarity, done. It's better for you, no offense. Or for me. One of us.\"", "done": "\"Ha! My old guys are gonna argue about the {want} all night. That's a compliment. To the card, not you.\""},
   "rana": {"offer": "\"Your {want}. My {give}. Same rarity. Yes or no?\"", "done": "\"Fine. Good.\" She is already slotting the {want} between two bugs. \"It chains off the ants. Not that you asked. Whatever.\""},
   "teobalt": {"offer": "\"Three things. One: I'd like your {want}. Two: I offer my {give}. Three: same rarity, as the rules require.\"", "done": "\"Excellent. I'll log it: date, cards, rarity. Purely for the record. You may request a copy of the record.\""},
-  "viktor": {"offer": "\"Your {want}. I'd give the {give} for it. Same rarity.\" A long pause. \"Found that one under a jetty. It wants to move on.\"", "done": "\"Mm.\" He turns the {want} over twice. \"Man in Gull Reach traded his whole binder for one card, '91. They found the binder.\""},
+  "viktor": {"offer": "\"Your {want}. I'd give the {give} for it. Same rarity.\" A long pause. \"Found that one under a jetty. It wants to move on.\"", "done": "\"Mm.\" He turns the {want} over twice. \"Man in Gull Reach traded his whole binder for one card, '04. They found the binder.\""},
   "noor": {"offer": "\"I would propose your {want} for my {give}. Same rarity, as the trade rules require, so neither of us has grounds to appeal.\"", "done": "\"Then it is settled, and fairly. To be precise, it was settled the moment you let go of the card.\""},
   "pippa": {"offer": "\"Ooh, okay: your {want} for my {give}? Same rarity, I promise, I checked it under the lamp.\"", "done": "\"Hang on — don't move — okay. Got it. You, holding my {give} like it might bite. That one's going on the wall.\""},
   "sunny": {"offer": "\"Swap? Your {want} for my {give}, same rarity, no dramas. Shake on it.\"", "done": "\"Sorted! The {want} is gonna slide all over the place. Nice doing business with you, wildcard.\""},

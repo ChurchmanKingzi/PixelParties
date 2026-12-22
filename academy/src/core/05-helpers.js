@@ -88,7 +88,8 @@
 //     keine Glücksspiel-Exzesse: höchstens etwa zwanzig Münzen; Rowan zahlt nie, was er nicht hat (Münzen nie unter 0), und
 //     verliert eine Karte nur, wenn er diese Kopie besitzt UND es ausdrücklich so vereinbart hat. Mit Georgie und Branden
 //     (minderjährig) nie Einsätze und nie Geld; Georgie darf um einen Kartenpreis spielen, den sie selbst festlegt, mit ausdrücklicher
-//     Begründung im Text (DP_ANNOUNCE, Spielgestalter 9.12.2026). Tomi hält Wetten, spielt aber selbst nicht — außer beim Friday
+//     Begründung im Text (DP_ANNOUNCE, Spielgestalter 9.12.2026). Branden spielt ebenfalls um einen Kartenpreis: offiziell darf er
+//     das nicht, er pfeift auf die Regel (Spielgestalter 22.12.2026). Tomi hält Wetten, spielt aber selbst nicht — außer beim Friday
 //     Night Draft (er draftet für den Wiederverkauf, schnappt Rares statt ein starkes Deck zu bauen). Technik: CHAL-Felder
 //     prize/stake/haggle (unten), außerhalb von CHAL WAGER(id, key, …). Bisher: Inselduelle 46-isle-challenge.js (Livvie,
 //     Gideon, Tobias, Leona, Ashton, Ed, Trixie, Fiona, Rafa; Hedda um die Unterschrift), Fähre ferry_magnus. Ältere Fähren-

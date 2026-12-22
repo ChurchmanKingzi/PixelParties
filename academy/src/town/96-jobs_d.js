@@ -79,7 +79,7 @@ scene("job_d_crate", { steps: [
   N("Outside the tackle shop a wooden crate sits on a bed of wet net, dripping. Stenciled on its side, half scraped off: …ILEY CARD CO. · FRAGILE. [[hob|The old man with the glass eye]] is sitting on it."),
   SAY("hob", "\"Came up off the bar at dawn. Forty fathoms. No, fifteen. A crate, anyway, and a crate full of cards, and nobody in the harbor knows a Common from a cod.\""),
   N("Inside: sleeved cards in rotten boxes, loose cards stuck together, and one tin box that kept the sea out. You lay everything on the net in three piles: dry, savable, gone."),
-  SAY("hob", "\"There was a ship called the Bonny Kate went down off the bar with a whole card shop's stock aboard. Ninety years ago. Or it fell off a mainland ferry last Tuesday. Either way, it's a good story.\""),
+  SAY("hob", "\"There was a ship called the Bonny Kate went down off the bar with a whole card shop's stock aboard. Twenty years ago. Or it fell off a mainland ferry last Tuesday. Either way, it's a good story.\""),
   N("In the tin box, under a layer of wax paper, is one card in a hard case. Its foil still catches the light. Hob's good eye is on you, and so, somehow, is the other one."),
   { choice: [
     { text: "\"This one's worth real money, Hob. Keep it.\"", steps: [ME("\"This one is worth real money. Keep it somewhere dry.\""),
@@ -132,8 +132,8 @@ scene("job_d_tamsin", { steps: [
   N("[[tamsin|The old woman on the harbor bench]] has a green glass bottle in her lap, crusted with barnacles. A gull in a very upright posture stands beside her like a butler."),
   SAY("tamsin", "\"Sit. The Admiral won't peck. Today.\" She pulls a curl of paper from the bottle. \"Fifty-one years I've played one game of cards with somebody I've never met. By bottle. One move a year, if the currents are kind.\""),
   SAY("tamsin", "\"My eyes have gone small. The move's written small. Read it to me.\""),
-  N("The paper is a hand-drawn board: three Heroes on each side, cards in pencil, and in fresh ink at the bottom: 'Pinta, the Singing Ship. Your move, whoever you are. — S.'"),
-  SAY("tamsin", "\"Pinta! The cheek of it.\" She laughs until the Admiral looks embarrassed. \"Now. What do I answer?\""),
+  N("The paper is a hand-drawn table: two hands of ordinary cards in pencil, one face up and one face down, and in fresh ink at the bottom: 'Queen of hearts. Your move, whoever you are. — S.'"),
+  SAY("tamsin", "\"The queen! The cheek of it.\" She laughs until the Admiral looks embarrassed. \"Now. What do I answer?\""),
   { choice: [
     { text: "\"Something patient. Make them wait another year.\"", steps: [ME("\"Something patient. Hold back, and make them wait another year to see what you're doing.\""),
       SAY("tamsin", "\"Patient. At eighty-eight.\" She snorts. \"All right. You're right. It's the only advantage I've got left: I've got more years of waiting in me than they think.\""), { set: { d_pick: 1 } }] },
@@ -521,7 +521,7 @@ add({ id: "d_route", title: "CARD MAIL · THE LONG ROUND", by: "wilf", pay: 25, 
 scene("job_d_route_pick", { steps: [
   N("[[wilf|The carter]] is sitting on the tailboard of his cart while an ancient pony eats something it shouldn't. He has three brown-paper parcels ready, tied with red string."),
   SAY("wilf", "\"Now then, young'un. Card mail. Ranger's Lodge up the Foothills, the angler's hut on the River Run, and the gatehouse on the Works Road. Parsnip won't do the hills. Says it's in her contract.\""),
-  SAY("wilf", "\"Folk out there order cards by post and wait weeks. Every door's good for a card back; they always give one. Mind you keep the horses, if there's horses. I collect 'em.\""),
+  SAY("wilf", "\"Folk out there order cards by post and wait weeks. Every door's good for a card back; they'll not take summat for nowt. Mind you keep the horses, if there's horses. I collect 'em.\""),
   { set: { d_route_m: 0 } }, J.STAGE("d_route", 1),
   { time: 10 }
 ] });
@@ -532,7 +532,7 @@ DROPS.forEach((d, i) => scene("job_d_route_" + i, { steps: [
 ] }));
 scene("job_d_route_done", { steps: [
   SAY("wilf", "\"All three? Up hill and down? Well, I'll go to the foot of our stairs.\" He counts out coins from a tin that once held toffees."),
-  SAY("wilf", "\"Twenty-five. One off my own pile; there's a horse on it, so it's a good one. And have this; it's a carter's neckerchief, red, so the gulls know you're working.\""),
+  SAY("wilf", "\"Twenty-five. One off my own pile; there's a horse on it, so it's a good 'un. And have this and all; it's a carter's neckerchief, red, so the gulls know you're working.\""),
   AFF1("wilf", "walked the long round"),
   ...J.PAY("d_route")
 ] });
@@ -691,9 +691,9 @@ add({ id: "d_toll", title: "INVENTORY · THE OLD TOLL HUT", by: "petra", pay: 15
 scene("job_d_toll", { steps: [
   N("The toll hut hasn't taken a coin in years. [[petra|The town clerk]] unlocks it with a key from a ring of forty, and hands you a clipboard ruled into columns."),
   SAY("petra", "\"Everything. Furniture, ledgers, nails. The council wants to know what we own before somebody sells it by accident.\""),
-  N("Chair, one. Stove, one, cold. Ledgers, eleven. And in the oldest ledger a table of tolls in faded brown ink: 'Walker, nothing. Barrow, one penny. Cart, one Common card. Coach and four, one Rare.'"),
-  SAY("petra", "\"Cards.\" She reads it twice. \"The bridge was paid for in cards. For forty years. That explains the tin.\""),
-  N("The tin is under the floorboard. Inside: a few hundred very old Commons, a handful of Rares, and a list of every cart that crossed, in the same brown ink."),
+  N("Chair, one. Stove, one, cold. Ledgers, eleven. And in the last ledger, under the printed tolls, a second table in faded brown ink: 'Walker, nothing. Bicycle, one penny. Van, one Common card. Mainland coach, one Rare.'"),
+  SAY("petra", "\"Cards.\" She reads it twice. \"The last keeper took his tolls in cards. For eleven years. That explains the tin.\""),
+  N("The tin is under the floorboard. Inside: a few hundred old Commons, a handful of Rares, and a list of every van that crossed, in the same brown ink."),
   { choice: [
     { text: "List every card, one by one.", steps: [N("You list every card. It takes three hours. Petra stamps every page as you finish it, twice, in two colors."), SAY("petra", "\"A complete inventory.\" She looks at it as some people look at sunsets."), AFF1("petra", "made a complete inventory")] },
     { text: "Write 'one tin of old cards' and move on.", steps: [N("You write 'one tin, old cards, approx. 300'. Petra reads it over your shoulder and says nothing, then quietly adds a column of her own, and spends the afternoon on it herself.")] }
@@ -714,11 +714,11 @@ add({ id: "d_cabinet", title: "CABINET NINE EATS CARDS", by: "gus", pay: 15, fro
 scene("job_d_cabinet", { steps: [
   N("[[gus|The arcade owner]] has pulled cabinet nine away from the wall. She is an old card-pack dispenser, glossy red, with a holo-pod in her forehead and a coin slot shaped like a smile."),
   SAY("gus", "\"She takes your coin, she sings, she gives you a pack. Mostly. Lately she sings, and keeps the pack, and sometimes eats the card you were showing her to be friendly. In you go.\""),
-  N("Behind her, in the dust: forty years of swallowed things. Tokens. A hair clip. Sixteen loose cards from the first print run. And, jammed in the feed roller, a whole sealed pack with a coffee stain."),
-  N("Wedged behind the roller is one more card, a first edition, with a name on the back in a child's ballpoint: PROPERTY OF G. PALLINO, AGE 8."),
+  N("Behind her, in the dust: thirty years of swallowed things. Tokens. A hair clip. Sixteen loose cards from the first print run. And, jammed in the feed roller, a whole sealed pack with a coffee stain."),
+  N("Wedged behind the roller is one more card, a first edition, with a name on the back in fierce ballpoint: PROPERTY OF G. PALLINO, AGE 16."),
   { choice: [
     { text: "Give him the card with his own name on it.", steps: [N("You crawl out and hand it to him. Gus goes completely still."),
-      SAY("gus", "\"She ate it in nineteen… I was eight. I cried for a week. I bought her, years later, to find it.\" He doesn't explain why he never looked behind her. \"Huh. She kept it safe.\""), AFF1("gus", "gave him back the card she ate")] },
+      SAY("gus", "\"She ate it the summer the game came out. I was sixteen. I cried for a week. Don't tell anybody that. I bought her, years later, to find it.\" He doesn't explain why he never looked behind her. \"Huh. She kept it safe.\""), AFF1("gus", "gave him back the card she ate")] },
     { text: "Hand him everything in one pile.", steps: [N("You hand everything over in one dusty pile. Gus sorts through it, humming, until he finds the ballpoint name. He stops humming."),
       SAY("gus", "\"Oh. Oh, you old girl.\" He pats the cabinet. You leave the two of them alone for a minute.")] }
   ] },
@@ -740,7 +740,7 @@ scene("job_d_cellar", { steps: [
   N("[[rosalind|The innkeeper]] leads you down narrow stairs into a cellar of barrels and cobwebs. In the corner, under a tarpaulin, is a heavy card table with brass corners and a green baize top gone gray."),
   SAY("rosalind", "\"Smugglers' table. Fergus says. Fergus says a lot.\" She pulls the tarp off. \"Up the stairs, into the back room. Friday games start next week.\""),
   N("Tipping it onto its side to get it up the stairs, the baize top shifts. Underneath, in a hidden tray: a deck of cards, bound with string, and a ledger in a code of card names."),
-  SAY("fergus", "\"I TOLD you!\" From the top of the stairs. [[fergus|The innkeeper's husband]] has appeared from nowhere, delighted. \"Smugglers! My grandfather's grandfather! Or somebody's!\""),
+  SAY("fergus", "\"I TOLD you!\" From the top of the stairs. [[fergus|The innkeeper's husband]] has appeared from nowhere, delighted. \"Smugglers! My father! Or somebody's!\""),
   SAY("rosalind", "\"Or somebody's.\""),
   { choice: [
     { text: "\"Take the ledger to the customs house. Declare it.\"", steps: [ME("\"Shouldn't this go to the customs house? To be declared?\""),

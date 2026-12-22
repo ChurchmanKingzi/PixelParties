@@ -176,7 +176,7 @@ const SHIFT_TXT = {
     T("dex", "\"I heard that,\" says Dex, from the back room.")],
   pawn_sort: [
     N("In the back of Second Draw, among the clocks and the diving helmet, [[livvie|a thin girl with a clipboard]] has somebody's whole collection laid out on a card table in neat columns, a price penciled above each one."),
-    T("livvie", "\"Somebody's grandad. Forty years of boosters and not one sleeve.\" She lifts a card by its very edges. \"I'm being careful with them. Somebody should have been.\"")],
+    T("livvie", "\"Somebody's grandad. Twenty-five years of boosters and not one sleeve.\" She lifts a card by its very edges. \"I'm being careful with them. Somebody should have been.\"")],
   spa: [
     N("In the Campus Spa, [[livvie|a pale girl in a mended cardigan]] is folding towels into perfect squares and stacking them in towers of ten. The steam has put a little color in her face."),
     T("selene", "\"Look at that, a bit of pink,\" Ms. Vasquez says, delighted. \"Ten more minutes in the steam and she'll look like a person who eats.\""),

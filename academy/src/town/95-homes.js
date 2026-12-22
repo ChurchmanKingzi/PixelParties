@@ -199,7 +199,7 @@ add("tamsin", "breakwater__0", "Old Tamsin's Boatshed", { spot: [9, 5], up: "06:
   away: "Old Tamsin's boatshed is padlocked. She'll be on her bench at the harbor, with the Admiral." });
 add("greta", "shipyard__2", "The Holm House", { spot: [8, 7], up: "07:00", bed: "23:00",
   eve: ["The Holm house has prints drying on a line across the kitchen and a red bulb burning somewhere below. Greta studies one print through her loupe, frowning at a shadow.",
-    "Greta is sorting forty years of class photographs into boxes by year. One box has a year written on it and nothing inside."],
+    "Greta is sorting the Academy's class photographs into boxes, one box to a year. One box has a year written on it and nothing inside."],
   day: "Greta is home for lunch, a fresh print pinned to the kitchen curtain to dry in the light.",
   sleep: "The Holm house is dark, apart from the faint red glow of the darkroom bulb in the cellar window. She never turns it off.",
   away: "Nobody answers at the Holm house. Greta will be at Holm Photographic on the harbor." });

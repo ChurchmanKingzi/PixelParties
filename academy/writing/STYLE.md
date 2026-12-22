@@ -244,16 +244,18 @@ Hinweis; entscheidend ist, ob zwei Stellen auf demselben Weg liegen (`node tools
 
 ## 6. Harte Regeln (gebündelt)
 
-1. **Amerikanische Schreibweise** in allen Kampagnentexten (color, gray, center, apologize, traveling, defense), außer in der Rede der
-   **zwei britischen Ausnahmen** Maisie und Tobias. Prüfen: `python3 academy/tools/us_spelling.py --dry` (`CLAUDE.md`; `05-helpers.js`,
-   SCHREIBWEISE). Erzähltext über beide bleibt amerikanisch. Die beiden klingen **nie gleich** und teilen sich kein Merkmal
+1. **Amerikanische Schreibweise** in allen Kampagnentexten (color, gray, center, apologize, traveling, defense), außer in der Rede von
+   Figuren, die **konsistent** einen britischen Dialekt sprechen: zurzeit Maisie, Tobias und Wilf (Spielgestalter 22.12.2026; README). Prüfen: `python3 academy/tools/us_spelling.py --dry` (`CLAUDE.md`; `05-helpers.js`,
+   SCHREIBWEISE). Erzähltext über sie bleibt amerikanisch. Maisie und Tobias klingen **nie gleich** und teilen sich kein Merkmal
    (Spielgestalter 8.12.2026):
    - **Maisie:** breit, warm, ländlich-nördlich, redselig: „love“, „ta“, „aye“, „owt/nowt/summat“, „I were“, „me dad“, „champion“,
      „sound“, „an' all“, „mind“; Mundart-Apostrophe erlaubt („an'“).
    - **Tobias (Saltgate):** hart, städtisch, knapp: „you/we was“, „never“ für „didn't“, „ain't“, „them cards“, Subjekt weglassen;
      graft, grass, skint, mug, bent, dodgy, posh, mither, „dead easy“, cheers, „yeah?“, „son“ zu reichen Jungen. Jeder ganze Satz
      trägt mindestens ein, höchstens zwei Merkmale; ganze Wörter, keine Apostroph-Mundart. Einzelheiten: `characters/tobias/profile.md`.
-   - **Inselmundart** (dritte, eigene Ausnahme; Spielgestalter 9.12.2026): Einheimische und Seeleute — Silas („island burr“), Captain
+   - **Wilf Kettering:** breites Yorkshire, gemächlich: „young'un“, „nowt“, „summat“, „I were“, „our Parsnip“, „and all“,
+     „right good“. Er darf mit Maisie Wörter teilen, nie aber ihre Anreden („love“, „ta, love“) oder ihr Tempo.
+   - **Inselmundart** (eigene, eigene Ausnahme; Spielgestalter 9.12.2026): Einheimische und Seeleute — Silas („island burr“), Captain
      Abel, Hob und Jory Penhallow (Cornwall), Finnian (irisch). Nur Satzbau und Wortwahl: Verneinung hinter dem Hilfsverb („I'll not“,
      „you'd not“), „have“ ohne „got“ („I've a right“, „I've three boats“), „the both of you“, „lad/lass“, „wee“, „folk“, „mark you“;
      Finnian „grand“, „jumper“, „Da/Mam“. Schreibweise bleibt **amerikanisch**. Nie Maisies („aye“, „love“ als Anrede, „owt“, „I were“,
@@ -271,7 +273,8 @@ Hinweis; entscheidend ist, ob zwei Stellen auf demselben Weg liegen (`node tools
    Erwachsenen; die beiden sind davon ganz ausgenommen, auch von Andeutungen und von Kleidung wie `swim`, `sleep`, `underwear`, `evening`
    bei Georgie (`system.NO_SKIN`); nie Einsätze und nie Geld mit ihnen. Georgie (ein Mädchen, she/her) darf um einen Kartenpreis
    spielen, den sie selbst vorher festlegt; die Szene sagt ausdrücklich, warum das kein Einsatz ist (`DP_ANNOUNCE`, `49-card-gifts.js`).
-   Branden spielt ohne Preis (`05-helpers.js`, ALTER, DOWNTIME-PREISE). Die Welt schützt
+   Branden spielt auch um einen Kartenpreis, obwohl er es offiziell nicht darf; er pfeift auf die Regel (Spielgestalter
+   22.12.2026; `05-helpers.js`, ALTER, DOWNTIME-PREISE). Die Welt schützt
    sie sichtbar: Baylee bringt Branden vor Truth or Dare zum Tower („"Grown-ups." / "I'm practically —" / "Nope."“, `42-truth-or-dare.js:292`).
 5. **Intimität:** warm und sinnlich erlaubt, explizit nie: bei Sex Abblende mit einer Zeile, Einwilligung ausdrücklich, ein Nein wird sofort
    und freundlich angenommen (Bibel, INTIMACY; `41-freya-evenings.js:79`). Romanceable sind vorerst nur Inya, Marit, Fiona, Pippa (Truth or Dare, Tag 3) und Sunny als späte fünfte Option (Tag 20/21, nur ohne

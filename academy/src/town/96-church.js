@@ -12,7 +12,7 @@
 //      Kind ab jetzt diese Kopie (STORY.cardGift.upgrade → S.npcDeckUp, der Server setzt sie im Duell ein); sonst wandert sie in die
 //      Kastenspiele der Kinder (So 11–12:30 spielen Leo, Luz und Nell am Kasten, Szene cb_kids). Nach 4/10/20/35 gespendeten Kopien
 //      bringt Bray alte Drucke vom Dachboden der Sakristei (Karten, die Seeleute vor großen Fahrten in den Klingelbeutel gelegt haben):
-//      QUEST, QUEST, BIG, BIG. Brays Geheimnis (Zuneigung 6, 20 Spenden): die Suche nach der Karte seines Großvaters (Homecoming).
+//      QUEST, QUEST, BIG, BIG. Brays Geheimnis (Zuneigung 6, 20 Spenden): die Suche nach der Karte seines Vaters (Homecoming).
 //      Zustand: vars.cb_n (Kopien), cb_day/cb_today, cb_up_<kind>, cb_box (letzte Kastenkarten), cb_res (letzte Spende). Flags: cb_r1–cb_r4.
 //   2. DER GLOCKENTURM: Tür an der Turmecke (church_hill, tower_foot). Nur mit dem Schlüssel (Flag tower_key oder Gegenstand „Bell Tower
 //      Key“; den gibt Agent „Brett“ nach den Orgelbalg-Jobs). Oben: das beste Fernrohr der Stadt (Szene bt_top, mit den Durchreisenden
@@ -189,14 +189,14 @@ scene("cb_box", { steps: [
   { jump: "done" },
   { label: "r1" },
   { show: "bray" },
-  B("\"Here, while you're at it.\" Reverend Bray comes down the aisle with a shoebox under one arm, blowing dust off the lid. \"The sacristy attic. A hundred years of cards that sailors left in the collection plate before a long voyage. For luck, you understand.\""),
+  B("\"Here, while you're at it.\" Reverend Bray comes down the aisle with a shoebox under one arm, blowing dust off the lid. \"The sacristy attic. Nearly thirty years of cards that sailors left in the collection plate before a long voyage. It used to be pennies. For luck, you understand.\""),
   B("\"The children can't use these, they're too old and too strange. But somebody who fills the box ought to have one. Go on. Take the one that looks back at you.\""),
   R.card(ATTIC, { table: "QUEST", from: "bray" }), { flag: "cb_r1" }, LEARN("bray_4"), MET("bray", "Rev. Lorcan Bray"),
   NOTE("bray", "Gives you old cards from the sacristy attic when you keep the card box by the church door filled."),
   { jump: "done" },
   { label: "r2" },
   { show: "bray" },
-  B("\"Another one from the attic.\" He turns it over in his gloved fingers before he gives it up. \"Dated on the back, 1931, in a hand like a wave. Whoever he was, he came home. I asked the memorial.\""),
+  B("\"Another one from the attic.\" He turns it over in his gloved fingers before he gives it up. \"Dated on the back, 2002, in a hand like a wave. Whoever he was, he came home. I asked the memorial.\""),
   R.card(ATTIC, { table: "QUEST", from: "bray" }), { flag: "cb_r2" },
   { jump: "done" },
   { label: "r3" },
@@ -300,7 +300,7 @@ scene("bt_top", { steps: [
       { time: 2 }], goto: "look" },
     { text: "Head back down.", steps: [] },
   ] },
-  { when: (s) => !s.flags.bt_card, text: "On the way down, where the stair turns, a card is wedged into a crack in the mortar at eye height, its corner bleached white by eighty summers. You work it loose. Someone left it up here for luck, a long time ago, and the luck seems to be yours now." },
+  { when: (s) => !s.flags.bt_card, text: "On the way down, where the stair turns, a card is wedged into a crack in the mortar at eye height, its corner bleached white by twenty summers. You work it loose. Someone left it up here for luck, a long time ago, and the luck seems to be yours now." },
   Object.assign({ when: (s) => !s.flags.bt_card }, R.card(["Glimpse of the Future", "Shooting Star", "Crying Seagulls", "Aurora Borealis", "Pillar of Light"], { table: "QUEST" })),
   { when: (s) => !s.flags.bt_card, flag: "bt_card" },
   { time: 5 },
@@ -585,23 +585,23 @@ TALK("bray", {
         O("\"Six minutes is perfect. I'll come on Sunday.\"", [B("\"Bring a wet coat. A full church on a wet Sunday is the finest smell in Christendom.\""), UP("bray", "Promised to come on Sunday"), LEARN("bray_like_1")]),
         O("\"Thanks, Father.\" You say it the way people say it to someone's grandad.", [B("\"Lorcan's grand. Reverend, if you must.\" Light, but he means it. \"'Father' in that voice means 'old man', and I'm saving that one for when I'm old.\""), DOWN("bray", "Called him Father, like an old man"), LEARN("bray_dislike_4")])] }]),
     TOPIC("bray_attic", "\"Where do the old cards from the attic come from?\"", [
-      B("\"Sailors. For a hundred years, men going out on a long voyage left a card in the collection plate. For luck. The ones who came home took theirs back, mostly.\""),
+      B("\"Sailors. For a hundred years, men going out on a long voyage left a penny in the collection plate. For luck. Then the game came along, and it was cards. The ones who came home took theirs back, mostly.\""),
       B("\"The ones that are still up there...\" He polishes his glasses on his cassock for rather a long time. \"Well. They're still up there.\""),
       LEARN("bray_4")], { when: (s) => !!s.flags.cb_r1 }),
     TOPIC("bray_secret", "\"Is there a card up there you've been looking for?\"", [
       N("He doesn't answer at once. He takes off his glasses, folds them, puts them in his cassock pocket, and takes them out again."),
-      B("\"My grandfather. Fintan Bray. He sailed from this harbor in 1952 and never came back. His name's on the memorial, third from the bottom.\""),
+      B("\"My father. Fintan Bray. He sailed from this harbor in 1999 and never came back. His name's on the memorial, third from the bottom.\""),
       B("\"He left a card in the plate the morning he went. It's up there somewhere, and I've been vicar here for eleven years, and I've never been able to make myself look.\" A small, crooked smile. \"Will you hold the torch?\""),
       { choice: [
         O("\"Yes. Now, if you like.\"", [
           N("The sacristy attic is a long slope of dust and roof beams, full of tea chests. You hold the torch. He reads the dates on the backs of the cards out loud, one by one, in a voice that gets quieter as the years get closer."),
-          N("It is in the last tea chest, in an envelope that says only BRAY, 1952. He opens it on his knee. The card inside is a Homecoming."),
-          B("\"Ah, Grandad.\" Very softly. Then, because he cannot help himself: \"You might have picked something with a better track record.\""),
+          N("It is in the last tea chest, in an envelope that says only BRAY, 1999. He opens it on his knee. The card inside is a Homecoming."),
+          B("\"Ah, Dad.\" Very softly. Then, because he cannot help himself: \"You might have picked something with a better track record.\""),
           N("He sits there for a long time. Then he hums, the last bar of something, and puts the envelope inside his cassock, over his heart."),
           B("\"There was another one in the envelope. His mate's, I'd guess; they went out together. It ought to go to whoever held the torch.\""),
           { card: "Triumphant Return", rarity: "prismatic", from: "bray" },
-          LEARN("bray_secret", "bray_x_homecoming"), AFF("bray", 4, "Found his grandfather's card with him"), { flag: "t8_bray_secret" },
-          NOTE("bray", "His grandfather Fintan sailed in 1952 and never came back. You found the card he left in the collection plate together: a Homecoming."),
+          LEARN("bray_secret", "bray_x_homecoming"), AFF("bray", 4, "Found his father's card with him"), { flag: "t8_bray_secret" },
+          NOTE("bray", "His father Fintan sailed in 1999 and never came back. You found the card he left in the collection plate together: a Homecoming."),
           { time: 40 }]),
         O("\"Another day. When you're ready.\"", [B("\"When I'm ready.\" He laughs, not unkindly. \"That's what I've been saying since 2013. But thank you.\"")])] }],
       { when: (s) => AFFD(s, "bray") >= 6 && V(s, "cb_n") >= 20 && !!s.flags.cb_r1, repeat: false }),

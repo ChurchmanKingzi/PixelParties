@@ -221,11 +221,11 @@ TALK("ada", { meet: KAL_MEET("ada"), hello: KAL_HELLO, topics: [GOSSIP, TEA, MAY
     LEARN("ada_x_backgammon_only")]),
   TOPIC("ada_secret", "\"Ada, you keep looking at Constance like you want to say something.\"", [
     N("Ada waits until Constance has gone to rinse a net at the steps. Then she leans in, needle still moving."),
-    Ad("\"She won it. The town's Academy tournament. Sixty-five years ago. First woman ever. Beat a boy from up the hill in the final, three games straight.\""),
+    Ad("\"She won it. The town's rummy tournament. Sixty-five years ago, long before this game of yours. First woman ever. Beat a boy from up the hill in the final, three games straight.\""),
     Ad("\"And nobody wrote it down. The book in the town hall has a gap that year. They said the ink ran out. The ink didn't run out. They didn't want a fisherman's daughter in the book.\""),
     Ad("\"She says it's the town's problem, not hers.\" Ada's needle stabs the net. \"It's MY problem. I still mind. Somebody ought to have a picture. Old Holm took everybody's picture in those days.\""),
     LEARN("ada_x_constance_win", "constance_x_won_tournament"), { flag: "t8_ada_secret" }, AFF("ada", 2, "Listened about Constance's win"),
-    NOTE("ada", "Constance won the town's Academy tournament sixty-five years ago and nobody recorded it. Ada still minds. Old Holm, Greta's father, may have taken a photograph.")], { when: AFF_("ada", 3), noEcho: true }),
+    NOTE("ada", "Constance won the town's rummy tournament sixty-five years ago and nobody recorded it. Ada still minds. Old Holm, Greta's father, may have taken a photograph.")], { when: AFF_("ada", 3), noEcho: true }),
   TOPIC("ada_done", "\"The mayor's putting up a plaque for Constance.\"", [
     Ad("\"A PLAQUE?\" The net slides off her knees. \"In the town hall? With her name on it? Spelled right?\""),
     Ad("\"Sixty-five years.\" She dabs her eyes with the corner of her headscarf. \"It was a Tuesday, you know. The final. Constance says Tuesday too. That's the only date we've ever agreed on.\""),
@@ -246,10 +246,10 @@ TALK("bess", { meet: KAL_MEET("bess"), hello: KAL_HELLO, topics: [GOSSIP, TEA, M
   TOPIC("bess_rain", "\"Where do you sit when it rains?\"", [
     Be("\"Under the fish market roof. Ox shouts the prices and we shout them back wrong.\""), LEARN("bess_4")]),
   TOPIC("bess_secret", "\"Do you ever play Constance?\"", [
-    Be("\"Play her?\" Bess laughs over her knitting, at herself. \"I TAUGHT her. Sixty years ago, under this roof, with my father's deck of ordinary cards. Rummy, in those days; the new game came much later.\""),
+    Be("\"Play her?\" Bess laughs over her knitting, at herself. \"I TAUGHT her. Seventy-odd years ago, under our father's roof, with his deck of ordinary cards. Rummy, in those days; the new game came much later.\""),
     Be("\"And I've never beaten her since. Not once. She was eleven and she beat me the second game and she's never stopped.\" She doesn't sound sorry. \"Best thing I ever did, teaching her. Worst thing for my record.\""),
     LEARN("bess_x_taught_constance"), AFF("bess", 2, "Asked about teaching Constance"),
-    NOTE("bess", "Taught Constance to play sixty years ago and has never beaten her since.")], { when: AFF_("bess", 4), noEcho: true })],
+    NOTE("bess", "Taught Constance to play cards more than seventy years ago and has never beaten her since.")], { when: AFF_("bess", 4), noEcho: true })],
   chat: ["\"It was raining, so Tuesday.\"", "\"Sit. Hold this. No, the other end.\"", "\"Nets and webs, dear. Same knots.\"",
     { t: "\"Don't interrupt, dear. That's my job.\"", learn: LEARN("bess_dislike_3") }], bye: "\"Thank you, ladies.\"" });
 
@@ -414,7 +414,7 @@ TALK("tamsin", {
       LEARN("tamsin_like_1"), AFF("tamsin", 3, "Brought the bench loaf"), { flag: "t8_tamsin_loaf" }], { when: HAS("Bench Loaf"), noEcho: true }),
     TOPIC("tam_deck", "\"Do you play cards?\"", [
       Tm("\"Your game?\" The pipe comes out. \"It's younger than my knees, dear. I'm eighty-eight.\""),
-      Tm("She holds up her hand; there's a ring on it. \"Last hand I played was on a ship's deck sixty years ago, ordinary cards, against a man with a ring on every finger. Won this one off his little finger.\" The pipe goes back in. \"Better stories than any deck, me.\""),
+      Tm("She holds up her hand; there's a ring on it. \"Best hand I ever played was on a ship's deck sixty years ago, ordinary cards, against a man with a ring on every finger. Won this one off his little finger.\" The pipe goes back in. \"Better stories than any deck, me.\""),
       LEARN("tamsin_x_last_game")]),
     // Die Kreidetafel „Bay Crossing“ im Bootshaus (71-q-sunny-board.js, STORY.crossing): ihr Rekord, 1956, mit siebzehn
     TOPIC("tam_crossing", "\"Is that you on the board in the boathouse? Twenty-three oh-two?\"", [
@@ -450,7 +450,7 @@ TALK("greta", {
   meet: [
     N("In the window of Holm Photographic, a slender woman with a white bob and a black turtleneck is holding a strip of negatives up to the light. A loupe hangs on a cord round her neck. Her fingers are stained brown with fixer."),
     G("\"Not bad. The horizon's crooked. Keep it crooked.\" She's talking about the negative, not you. Probably.", { alias: "Photographer with a loupe" }),
-    G("\"Greta Holm. Film, prints, and every Academy class photo for forty years. I know what you will look like at fifty.\""),
+    G("\"Greta Holm. Forty years of this town's weddings and wrecks, and every class photo the Academy ever took. I know what you will look like at fifty.\""),
     LEARN("greta_2"), MET("greta", "Margarethe \"Greta\" Holm")],
   hello: [
     { w: READY, n: "Greta holds two prints up to the window, one in each hand, before she says a word.", t: "\"Two days. Not one. Film does not hurry. They're ready.\"" },
@@ -472,7 +472,7 @@ TALK("greta", {
     TOPIC("greta_deck", "\"Do you play?\"", [
       G("\"Shadows and light. A camera that catches people reacting. You'd be surprised how much a face gives away when it doesn't know it's being looked at.\""),
       DECK("greta"), LEARN("greta_deck")]),
-    TOPIC("greta_search", "\"Did your father photograph the town's Academy tournament? About sixty-five years ago?\"", [
+    TOPIC("greta_search", "\"Did your father photograph the town's old rummy tournament? About sixty-five years ago?\"", [
       G("\"My father photographed everything. Weddings, wrecks, tournaments.\" She takes off the loupe. \"Why that one?\""),
       ME("\"Constance Kalloway won it. Nobody wrote it down.\""),
       G("\"...No. No, they wouldn't have.\" She looks at the back room, at a wall of shoeboxes labeled in faded pencil. \"Give me two days. Not one. If he was there, the negative is there. And then I'll print it twice. Once for her. Once for whoever needs reminding.\""),
@@ -493,7 +493,7 @@ TALK("greta", {
   chat: [
     "\"Not bad. The horizon's crooked. Keep it crooked.\"",
     "\"Two days. Not one. Film does not hurry.\"",
-    "\"Every class photo for forty years. I know what you'll look like at fifty. Better than now.\"",
+    "\"Every class photo the Academy ever took. I know what you'll look like at fifty. Better than now.\"",
     { t: "\"Fingerprints on a negative are forever. Wash your hands. Then wash them again.\"", learn: LEARN("greta_dislike_3") },
     "\"Mm.\" She holds your face up to the light, metaphorically. \"Good bones.\""],
   bye: "\"Thanks, Ms. Holm.\""
@@ -536,7 +536,7 @@ TALK("marisol", {
       M("\"Finish the bowl.\" Not loud. Worse than loud."),
       LEARN("marisol_dislike_1", "marisol_like_3"), DOWN("marisol", "Left food in the bowl")], { when: F("t8_mar_ate"), noEcho: true }),
     TOPIC("mar_odalys", "\"Do you know Mama Odalys?\"", [
-      M("\"Thirty years. She feeds you at six, properly. I feed you at eleven, badly. We do not tell each other's students.\""),
+      M("\"Twelve years, since the day she lit that stove. She feeds you at six, properly. I feed you at eleven, badly. We do not tell each other's students.\""),
       M("\"Once a month we cook for each other and say it's terrible. It's never terrible.\""),
       LEARN("marisol_3", "marisol_like_1")]),
     TOPIC("mar_rumor", "\"Heard anything interesting tonight?\"", [
@@ -562,7 +562,7 @@ TALK("marisol", {
     TOPIC("mar_sleeves", "Hand her the faded sleeves László gave you.", [
       TAKE("László's Old Sleeves"),
       N("A bundle of old card sleeves, gone yellow, held together with a rubber band that snaps when she touches it. On the top one, in faded ink: L.V."),
-      M("\"He SENT them? Thirty years, and he sends a boy.\" She laughs until she has to hold on to the counter. Then she stops, and slides the sleeves one by one over the cards of her deck, very carefully."),
+      M("\"He SENT them? Twenty-eight years, and he sends a boy.\" She laughs until she has to hold on to the counter. Then she stops, and slides the sleeves one by one over the cards of her deck, very carefully."),
       M("\"They fit. Of course they fit. Tell him...\" The ladle wavers. \"Tell him nothing. He'll know.\""),
       AFF("marisol", 4, "Brought László's sleeves"), LEARN("marisol_x_sleeves_fit"), { flag: "t8_marisol_sleeves" }], { when: HAS("László's Old Sleeves"), noEcho: true }),
   ],

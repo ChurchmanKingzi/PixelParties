@@ -102,7 +102,7 @@ CARDS("ines", {
   tiers: { low: ["\"For me? Filho, I will put it behind the grinder with the others. Obrigada.\""],
     mid: ["\"Oh, that is a pretty one.\" She holds it to the window. \"Pretty is not the same as good. This is both. Obrigada.\""],
     high: ["\"You cannot give a woman like me a card like this. I will play it on Sunday and remember you every turn. Thank you.\""],
-    top: ["\"Filho.\" She sits down, which she never does. \"Thirty years ago I would have traded a final for this. Today I only say thank you.\""] },
+    top: ["\"Filho.\" She sits down, which she never does. \"Twenty-seven years ago I would have traded a final for this. Today I only say thank you.\""] },
   key: { "Sacrifice to Divinity": "\"Sacrifice to Divinity. You give up something small, and something enormous happens. That is the whole of my deck. And of my life.\"",
     "Wisdom": "\"Wisdom! I have eight already. Now nine. Too much wisdom is impossible; ask anybody over fifty.\"",
     "Martyry": "\"Martyry. Somebody aims at me, and it lands on them. Like a customer who asks for the Wi-Fi.\"" },
@@ -203,7 +203,7 @@ TALK("aurele", {
   topics: [
     TOPIC("aurele_photos", "Ask about the framed photographs in the fitting room.", [
       N("Champions on great televised stages, each one in a jacket or a cape cut so well you notice the person first."),
-      A("\"Mine. All of them. Thirty years I dressed the finals for the television.\" A pause. \"Most of them could not tie a scarf.\""),
+      A("\"Mine. All of them. Fifteen years I dressed the finals for the television.\" A pause. \"Most of them could not tie a scarf.\""),
       LEARN("aurele_1"),
       { choice: [
         O("\"They all look like they're standing taller than they are.\"", [A("\"Yes.\" The quickest yes you will ever hear from him. \"That is the job. Posture first. Cloth second.\""), LEARN("aurele_like_1"), UP("aurele", "Understood what his costumes did")]),
@@ -265,10 +265,10 @@ TALK("aurele", {
       LEARN("aurele_x_tinka_best"), NOTE("aurele", "Privately thinks Tinka is the best hatmaker he has ever trained. Would never tell her.")], { when: AFF_("aurele", 2) }),
     TOPIC("aurele_secret", "Ask about the garment bag on the back rail that never goes in the window.", [
       N("A long black garment bag, older than the others, hangs alone on the back rail. He watches you notice it."),
-      A("\"That is a costume.\" He unzips it a hand's width: midnight-blue silk, silver thread at the cuffs. \"For a final, decades ago. The player wore it for three rounds, and walked out in the middle of the fourth, and nobody ever saw them again.\""),
+      A("\"That is a costume.\" He unzips it a hand's width: midnight-blue silk, silver thread at the cuffs. \"For a final, twenty years ago. The player wore it for three rounds, and walked out in the middle of the fourth, and nobody ever saw them again.\""),
       A("\"I kept it. One does not hang a ghost in a shop window.\" He zips it shut. \"You did not see that. But you may know it.\""),
       LEARN("aurele_x_vanished_costume"), { flag: "t8_aurele_secret" }, AFF("aurele", 2, "Trusted with the costume in the back"),
-      NOTE("aurele", "Keeps the costume of a player who vanished in the middle of a final decades ago. Never puts it in the window.")], { when: AFF_("aurele", 5), noEcho: true }),
+      NOTE("aurele", "Keeps the costume of a player who vanished in the middle of a final twenty years ago. Never puts it in the window.")], { when: AFF_("aurele", 5), noEcho: true }),
   ],
   chat: [
     "\"Color is not loud. Beige is loud.\"",
@@ -635,12 +635,12 @@ TALK("sal", {
       Sl("\"Tonight, I put it on, I open the window, and the whole of Main Street cries. Grazie. Grazie mille.\""),
       AFF("sal", 4, "Brought him an opera record"), LEARN("sal_like_1")], { when: HAS("Opera Record"), noEcho: true }),
     TOPIC("sal_book", "\"You said you'd write something?\"", [
-      N("Sal fetches a small leather notebook from under the till and opens it on the card table. Inside, in careful old-fashioned script, a handful of entries: dates, names, a line each. Nine of them, in forty years."),
-      Sl("\"Every game I have lost at this window. Nine. In forty years.\" He uncaps a fountain pen. \"Now ten.\""),
+      N("Sal fetches a small leather notebook from under the till and opens it on the card table. Inside, in careful old-fashioned script, a handful of entries: dates, names, a line each. Nine of them, in twenty-five years."),
+      Sl("\"Every game I have lost at this window. Nine. In twenty-five years.\" He uncaps a fountain pen. \"Now ten.\""),
       N("He writes today's date, and your name, and under it, after some thought: CORAGGIO."),
       Sl("\"Courage. Revenge is the only good reason to lose twice. I will have mine.\""),
       LEARN("sal_x_loss_book"), AFF("sal", 3, "Became the tenth entry in his book"), { flag: "t8_sal_book" },
-      NOTE("sal", "Keeps a book of every game he has lost at his window: nine in forty years. You are the tenth.")], { when: (s) => (s.vars || {}).duelw_w_sal > 0, noEcho: true }),
+      NOTE("sal", "Keeps a book of every game he has lost at his window: nine in twenty-five years. You are the tenth.")], { when: (s) => (s.vars || {}).duelw_w_sal > 0, noEcho: true }),
   ],
   chat: [
     "\"Revenge is the only good reason to lose twice.\"",
@@ -658,7 +658,7 @@ CARDS("sal", {
   tiers: { low: ["\"For me? Grazie! It goes in, it gets sacrificed, it is honored.\""], mid: ["\"Bello! A beautiful card for an ugly deck. Grazie.\""],
     high: ["\"Madonna. You give this to a barber? Your mother raised you with a big heart and no sense. Grazie!\""], top: ["\"I...\" Sal Benedetti, speechless, for the first time in forty years. \"...Grazie. Grazie.\""] },
   key: { "The Egg of God": "\"The Egg! You sacrifice a little one, you wait one night, and out comes a cannon. Like a good sauce. Patience, then glory.\"", "Suspicious Monster": "\"Suspicious! Like my customers when I take out the razor. Bravo, a beautiful little beast.\"", "Field Cannon": "\"Three hundred damage, every turn! This is not a card, this is an aria. Grazie!\"", "Cute Cheese": "\"Cheese! Every good table has cheese. You find the Creature, you put it down, basta.\"", "Archer of Teocuilatl": "\"The Archer! One goes in the fire, one comes out with a bow. And he pays for himself! A Neapolitan archer.\"" },
-  hero: { "Tharx, the Never-Losing General": "\"Tharx! Never losing. Like me, almost. Nine times in forty years, but who counts?\"", "Garius, the Great Reformer": "\"Garius! A reformer! He takes the old one and gives you a new one, same size. Like a good barber.\"", "Teocuilatl, the Embodiment of Gods": "\"Teocuilatl. A god who takes your sacrifice and pays you in gold. Finally, a god who understands business.\"" },
+  hero: { "Tharx, the Never-Losing General": "\"Tharx! Never losing. Like me, almost. Nine times in twenty-five years, but who counts?\"", "Garius, the Great Reformer": "\"Garius! A reformer! He takes the old one and gives you a new one, same size. Like a good barber.\"", "Teocuilatl, the Embodiment of Gods": "\"Teocuilatl. A god who takes your sacrifice and pays you in gold. Finally, a god who understands business.\"" },
 });
 DUEL("sal", { need: 0, busy: 10, affEach: true, yes: "\"SIT! If you win, the shave is free. You will not win.\"", no: "\"Not now, I have a beard in the chair. A terrible beard. It needs me.\"",
   win: "\"Bravo! BRAVO!\" He stands and applauds you. \"Again? Revenge is the only good reason to lose twice!\"", lose: "\"Ha! Summon, sacrifice, summon bigger. Like a good sauce. Again tomorrow?\"" });

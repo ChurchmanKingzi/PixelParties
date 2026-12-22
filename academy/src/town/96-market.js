@@ -142,7 +142,7 @@ TALK("merrick", {
     SHUT("mk_shut", "Ask to buy a box.", [
       Mk("\"Can't, my friend! Can't! The Academy pays me to shout, not to sell, until the big hunt is done. So I shout.\" He shouts something about the weather, for practice. \"After the hunt! Boxes, crates, wonders! Twenty-five coins!\"")]),
     TOPIC("mk_where", "\"Where do the boxes come from?\"", [
-      Mk("\"House clearances on the mainland! Somebody's uncle collected cards for forty years, the family wants the room back, and I buy the lot by the pallet. Sealed! Unsorted! Unseen!\""),
+      Mk("\"House clearances on the mainland! Somebody's uncle collected cards for twenty-five years, the family wants the room back, and I buy the lot by the pallet. Sealed! Unsorted! Unseen!\""),
       Mk("\"They come over on the morning ferry. Wednesday and Saturday. That's why it's a ferry day, my friend. The ferry brings the mystery.\""),
       LEARN("merrick_2")]),
     TOPIC("mk_junk", "\"Isn't it mostly junk, though?\"", [

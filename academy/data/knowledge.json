@@ -49394,7 +49394,7 @@
   "aurele_secret": {
    "who": "aurele",
    "cat": "secret",
-   "text": "He still keeps the costume of a player who vanished in the middle of a final decades ago, and he never hangs it in the window.",
+   "text": "He still keeps the costume of a player who vanished in the middle of a final twenty years ago, and he never hangs it in the window.",
    "deep": true,
    "how": "",
    "sources": []
@@ -49802,7 +49802,7 @@
   "sal_secret": {
    "who": "sal",
    "cat": "secret",
-   "text": "He keeps a book of every game he has lost in the window. In forty years it has nine entries.",
+   "text": "He keeps a book of every game he has lost in the window. In twenty-five years it has nine entries.",
    "deep": true,
    "how": "",
    "sources": []
@@ -51274,7 +51274,7 @@
   "ada_secret": {
    "who": "ada",
    "cat": "secret",
-   "text": "Her eldest sister Constance was the first woman to win the town's Academy tournament. Nobody wrote it down, and Ada still minds.",
+   "text": "Her eldest sister Constance was the first woman to win the town's old rummy tournament, sixty-five years ago. Nobody wrote it down, and Ada still minds.",
    "deep": true,
    "how": "",
    "sources": []
@@ -51370,7 +51370,7 @@
   "bess_secret": {
    "who": "bess",
    "cat": "secret",
-   "text": "She taught Constance to play, sixty years ago, and has never beaten her since.",
+   "text": "She taught Constance to play rummy, more than seventy years ago, and has never beaten her at any card game since.",
    "deep": true,
    "how": "",
    "sources": []
@@ -51474,7 +51474,7 @@
   "constance_secret": {
    "who": "constance",
    "cat": "secret",
-   "text": "In her youth she was the first woman to win the town's Academy tournament. Nobody wrote it down.",
+   "text": "In her youth, sixty-five years ago, she was the first woman to win the town's rummy tournament, played with ordinary cards long before Pixel Parties. Nobody wrote it down.",
    "deep": true,
    "how": "",
    "sources": []
@@ -52446,7 +52446,7 @@
   "greta_2": {
    "who": "greta",
    "cat": "trait",
-   "text": "She has taken the Academy's class photos for forty years.",
+   "text": "She has taken every class photo the Academy ever had, and the town's weddings and wrecks for forty years.",
    "deep": false,
    "how": "Ask to see the archive.",
    "sources": []
@@ -52670,7 +52670,7 @@
   "bray_4": {
    "who": "bray",
    "cat": "trait",
-   "text": "The sacristy attic holds a hundred years of cards that sailors left in the collection plate before a long voyage, for luck.",
+   "text": "The sacristy attic holds nearly thirty years of cards that sailors left in the collection plate before a long voyage, for luck; before the game existed it was pennies.",
    "deep": false,
    "how": "Keep the card box filled.",
    "sources": []
@@ -52790,7 +52790,7 @@
   "bray_secret": {
    "who": "bray",
    "cat": "secret",
-   "text": "His grandfather sailed from Port Mulligan and never came back; his name is on the seamen's memorial. The card the old man left in the collection plate before that last voyage is still somewhere in the sacristy attic, and Bray has never been able to make himself look for it.",
+   "text": "His father Fintan sailed from Port Mulligan in 1999 and never came back; his name is on the seamen's memorial. The card he left in the collection plate before that last voyage is still somewhere in the sacristy attic, and Bray has never been able to make himself look for it.",
    "deep": true,
    "how": "",
    "sources": []
@@ -53502,7 +53502,7 @@
   "maeve_secret": {
    "who": "maeve",
    "cat": "secret",
-   "text": "The house-rule nights began the winter her father died. He played one deck for forty years, and she could not bear to watch anybody else play their own, so she made a night where nobody does. His deck is still behind the bar, rubber-banded, and she has never played it.",
+   "text": "The house-rule nights began the winter her father died. He played one deck for twenty years, and she could not bear to watch anybody else play their own, so she made a night where nobody does. His deck is still behind the bar, rubber-banded, and she has never played it.",
    "deep": true,
    "how": "",
    "sources": []
@@ -112259,7 +112259,7 @@
   "sal_x_loss_book": {
    "who": "sal",
    "cat": "habit",
-   "text": "He keeps a leather book of every game he has lost at his window: nine in forty years, before Rowan.",
+   "text": "He keeps a leather book of every game he has lost at his window: nine in twenty-five years, before Rowan.",
    "deep": true,
    "how": "",
    "sources": [
@@ -112322,7 +112322,7 @@
   "clementine_x_never_opened": {
    "who": "clementine",
    "cat": "trait",
-   "text": "She has handled every booster on the island for forty years without opening one, and can tell a foil by its weight.",
+   "text": "She has handled every booster on the island for twenty-five years without opening one, and can tell a foil by its weight.",
    "deep": false,
    "how": "",
    "sources": [
@@ -112721,7 +112721,7 @@
   "ada_x_constance_win": {
    "who": "ada",
    "cat": "history",
-   "text": "Constance won the town's Academy tournament sixty-five years ago; the town book has a gap that year, and Ada still minds.",
+   "text": "Constance won the town's rummy tournament sixty-five years ago, long before Pixel Parties; the town book has a gap that year, and Ada still minds.",
    "deep": true,
    "how": "",
    "sources": [
@@ -112763,7 +112763,7 @@
   "constance_x_won_tournament": {
    "who": "constance",
    "cat": "history",
-   "text": "Constance was the first woman to win the town's Academy tournament, beating a boy from the hill three games straight.",
+   "text": "Constance was the first woman to win the town's rummy tournament, beating a boy from the hill three games straight.",
    "deep": true,
    "how": "",
    "sources": [
@@ -112805,7 +112805,7 @@
   "bess_x_taught_constance": {
    "who": "bess",
    "cat": "history",
-   "text": "Bess taught Constance to play sixty years ago and has never beaten her since.",
+   "text": "Bess taught Constance to play rummy more than seventy years ago and has never beaten her since.",
    "deep": true,
    "how": "",
    "sources": [
@@ -112868,7 +112868,7 @@
   "tamsin_x_last_game": {
    "who": "tamsin",
    "cat": "history",
-   "text": "Tamsin has never played the game, which is younger than her knees; her last hand of ordinary cards was on a ship's deck sixty years ago, when she won a ring off her opponent's little finger.",
+   "text": "Tamsin has never played the game, which is younger than her knees; her best hand of ordinary cards was on a ship's deck sixty years ago, when she won a ring off her opponent's little finger.",
    "deep": false,
    "how": "",
    "sources": [
@@ -115959,7 +115959,7 @@
   "bray_x_homecoming": {
    "who": "bray",
    "cat": "family",
-   "text": "His grandfather Fintan Bray sailed from Port Mulligan in 1952 and never came back; the card he left in the collection plate that morning was a Homecoming.",
+   "text": "His father Fintan Bray sailed from Port Mulligan in 1999 and never came back; the card he left in the collection plate that morning was a Homecoming.",
    "deep": true,
    "how": "",
    "sources": [],

@@ -257,7 +257,7 @@ TALK("maeve", {
       DECK("maeve"), LEARN("maeve_deck")]),
     TOPIC("mv_secret", "\"Whose deck is that behind the bar? The one with the rubber band.\"", [
       N("Maeve follows your eyes to the shelf under the till: an old deck, soft at the corners, held together with a red rubber band gone stiff with age."),
-      Mv("\"My father's.\" She taps the slate twice and doesn't write anything. \"Forty years he played that deck. Same deck. Every night, at that corner table.\""),
+      Mv("\"My father's.\" She taps the slate twice and doesn't write anything. \"Twenty years he played that deck. Same deck. Every night, at that corner table.\""),
       Mv("\"The winter he died I couldn't watch anybody play their own deck the way he played his. So I made the nights where nobody does. Singleton. Swap. Nobody gets to sit there loving their own cards.\""),
       Mv("\"I've never played it.\" A pause. \"One day. When I can get through a game without needing a minute in the back.\""),
       LEARN("maeve_secret", "maeve_want"), AFF("maeve", 2, "Asked about her father's deck"), NOTE("maeve", "The house-rule nights began the winter her father died. His deck is behind the bar; she has never played it.")],

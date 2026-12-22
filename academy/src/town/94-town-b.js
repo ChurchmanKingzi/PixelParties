@@ -156,7 +156,7 @@ TALK("clementine", {
       LEARN("clementine_dislike_1", "clementine_dislike_3"),
       C("\"Paper tape. String. Sealing wax, if you're civilized. Hesper sells it. Hesper is a dear.\"")]),
     TOPIC("clem_boosters", "\"Have you ever opened one of the boosters that come through?\"", [
-      C("\"Never. Not one, in forty years.\" She lifts a sealed booster from the ferry crate and weighs it on one palm. \"Eighteen grams. That one has a foil. Don't ask me how I know.\""),
+      C("\"Never. Not one, in twenty-five years.\" She lifts a sealed booster from the ferry crate and weighs it on one palm. \"Eighteen grams. That one has a foil. Don't ask me how I know.\""),
       C("\"Tampering with the mail starts with curiosity, dear. I am the least curious woman on this island.\" She is lying, and very slightly pleased about it."),
       LEARN("clementine_x_never_opened")]),
     TOPIC("clem_hob", "\"Can I help? You look busy.\"", [
@@ -476,7 +476,7 @@ TALK("augustin", {
       LEARN("augustin_dislike_3", "ada_4")]),
     TOPIC("aug_photo_plaque", "Show him the old tournament photograph from Greta's archive.", [
       N("He takes it. Young Constance Kalloway, very straight-backed, a trophy in one hand, the old town hall behind her. On the back, in Greta's pencil: the year, and WINNER."),
-      A("\"But this is... the town's Academy tournament. She WON it? Constance Kalloway?\" He turns it over again. \"It's not in the book. The book has a gap that year.\""),
+      A("\"But this is... the old town tournament. The rummy. She WON it? Constance Kalloway?\" He turns it over again. \"It's not in the book. The book has a gap that year.\""),
       A("\"A first! The first woman! And nobody wrote it down!\" You can see him finding the speech in his head. \"A plaque. In the town hall. With a ceremony. With a PHOTOGRAPH.\""),
       { choice: [
         O("\"Maybe a quiet plaque. She hates a fuss.\"", [A("\"A quiet plaque.\" It visibly pains him. \"...A quiet plaque. With a very short speech. Very short. Three minutes.\""), AFF("augustin", 1, "Talked him into a quiet plaque"), { flag: "t8_mayor_quiet" }]),
