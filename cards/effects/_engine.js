@@ -42875,8 +42875,18 @@ this._deathWatch = (this._deathWatchStack || []).length
     return this._isCreatureSourcedLink(this._currentEffectSource);
   }
 
-  darkOceanBlocksReaction(pi, chain) {
+  /**
+   * ★ Spielgestalter 22.12.2026: „Auf Beschwörungen kann unter Dark Ocean ganz normal reagiert werden, aber nicht auf On-Summon-Effekte." Die BESCHWÖRUNG selbst (auch platzieren) ist kein Effekt der
+   * Creature: das Beschwörungs-Glied einer Kette und die Beschwörungsfenster ohne Kette (`opts.beschwoerung`: `onCreatureSummoned`, Surprise-on-Summon) bleiben offen — auch wenn der Effekt einer
+   * gegnerischen Creature platziert hat. Alles, was die Creature danach TUT (Zielwahl, Schaden, Status ihres On-Summon-Effekts), läuft über die Fenster mit ihr als Quelle und bleibt zu.
+   */
+  _istBeschwoerungsGlied(link) {
+    return !!link && link.isInitialCard === true && link.cardType === 'Creature' && !link.isSurpriseActivation;
+  }
+
+  darkOceanBlocksReaction(pi, chain, opts = {}) {
     if (!this.isDarkOceanActive()) return false;
+    if (chain?.length ? this._istBeschwoerungsGlied(chain[chain.length - 1]) : opts.beschwoerung === true) return false;
     if (this.spielerIstVonAreasAusgenommen(pi)) return false;   // ★ W82 (Shipwrecked): „you … are unaffected by Areas" — Dark Ocean sperrt ihn nicht
     // Bevorzugt das oberste Kettenglied. Ist die Kette leer (hook-
     // getriebenes Fenster), zaehlt die gerade aufloesende Karte.
@@ -43780,6 +43790,8 @@ this._deathWatch = (this._deathWatchStack || []).length
           && !script[triggerFlag](this.gs, playerIdx, entry.heroIdx, triggerInfo, this, seite)) continue;
 
       const canActivateOpts = entry.isBakhmSlot ? { isBakhmSlot: true } : { reaktor: playerIdx };
+      // Dark Ocean: auf die Beschwörung (auch Platzieren, nicht Umsetzen) darf man reagieren (`darkOceanBlocksReaction`).
+      if (triggerFlag === 'surpriseSummonTrigger' || (triggerFlag === 'surpriseCreatureEnterSupportTrigger' && !triggerInfo?.isMove)) canActivateOpts.beschwoerung = true;
       // ★ W78 (Bounce Trap: „… this Surprise's level becomes 0"): eine Surprise darf für DIESEN Auslöser Stufe 0 verlangen (`surpriseLevelZero`, dieselbe Signatur wie der typisierte Auslöser).
       try { if (typeof script.surpriseLevelZero === 'function' && script.surpriseLevelZero(this.gs, playerIdx, entry.heroIdx, triggerInfo, this, seite)) canActivateOpts.stufeNull = true; } catch (err) { console.error(`[surpriseLevelZero] ${entry.cardName}:`, err.message); }
       if (!this._canHeroActivateSurprise(seite, entry.heroIdx, entry.cardName, canActivateOpts)) continue;
@@ -51226,7 +51238,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // W25a (N1-12, Al 21.10.2026: „Ocean verhindert Surprises (cannot react to)"): unter Dark Ocean oeffnet KEIN Surprise-Fenster gegen den Effekt einer
     // GEGNERISCHEN Kreatur (wie bei den Hand-Reaktionen, Ruling 5.8.; die Hand-Fenster pruefen die Sperre selbst, `spellInHand` bleibt unberuehrt).
     // Surprises gegen Attacks/Spells (oberstes Glied keine Kreatur) bleiben unberuehrt. EINE Stelle fuer alle Surprise-Fenster.
-    if (!opts.spellInHand && this.isDarkOceanActive() && this.darkOceanBlocksReaction(reaktor, null)) return false;
+    if (!opts.spellInHand && this.isDarkOceanActive() && this.darkOceanBlocksReaction(reaktor, null, { beschwoerung: opts.beschwoerung === true })) return false;
     const ps = this.gs.players[playerIdx];
     const hero = ps?.heroes?.[heroIdx];
     if (!hero?.name || (hero.hp <= 0 && !opts.zielTot)) return false;   // `zielTot`: der Gefallene selbst wirkt (Fans in High Positions)
@@ -52991,7 +53003,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Dark Ocean: kein Reagieren auf Effekte GEGNERISCHER Creatures.
       // Prueft das OBERSTE Kettenglied, damit spaetere Nicht-Creature-
       // Glieder wieder beantwortbar sind (Als Ruling 5.8.).
-      if (this.darkOceanBlocksReaction(pi, chain)) continue;
+      if (this.darkOceanBlocksReaction(pi, chain, { beschwoerung: hookName === 'onCreatureSummoned' })) continue;
 
       // Collect every eligible reaction, DEDUPED BY CARD NAME — so a
       // player holding two Angelfeather Arrows + one Flame Arrow sees
