@@ -54,6 +54,10 @@
 //  deshalb weiter, solange derselbe Spell laeuft;
 //  abgeraeumt wird hier.
 //
+//  Wird die Aura selbst als Creature (Tempeste Moana)
+//  vom selben Spell besiegt, blockt und zahlt sie
+//  trotzdem (`wardGefallen`).
+//
 //  Drei Zeitpunkte, weil `afterSpellResolved`
 //  NICHT feuert, wenn der Spell unterwegs negiert
 //  wird (dann traegt `gs._spellNegatedByEffect`).
@@ -158,6 +162,14 @@ module.exports = {
   },
   attachmentHosts(gs, pi, engine) {
     return attachmentHostsFor(gs, pi, engine, hostOpts());
+  },
+
+  // Die Aura wurde als Creature (Tempeste Moana) von DEMSELBEN Spell besiegt, den sie fuer den Hero negiert hat: sie liegt schon in der Ablage, die 2 Karten
+  // gibt es trotzdem (Spielgestalter 22.12.2026; `_spellSchildGefallen` in _engine.js).
+  async wardGefallen(engine, eintrag) {
+    engine.log('energy_aura_spent', { player: engine.gs.players[eintrag.spieler]?.username, spell: eintrag.spell });
+    await engine.actionDrawCards(eintrag.spieler, 2, { source: CARD_NAME });
+    engine.sync();
   },
 
   hooks: {

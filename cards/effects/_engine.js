@@ -3537,6 +3537,10 @@ class GameEngine {
       hookCtx._moniaAufgeraeumt = true;
       require('./_monia-shared').angeboteBeenden(this.gs, { fuerZweitwurf: !hookCtx.isSecondCast });
     }
+    if (this.gs._gefalleneSpellSchilde?.length > 0) {   // Energy Aura als besiegte Creature (Tempeste Moana)
+      if (hookName === 'afterSpellResolved' && hookCtx?.spellName) await this._gefalleneSpellSchildeAbrechnen(hookCtx.spellName);
+      else if (hookName === 'onTurnEnd' || hookName === 'onTurnStart') await this._gefalleneSpellSchildeAbrechnen(null);
+    }
     // ★ W8 (Al, 15.10.2026): Bonded-Companion-Pool beim Ende des Ruhens neu verknüpfen (Statuswechsel, Phasen-/Zugbeginn).
     if (hookName === 'onStatusApplied' || hookName === 'onStatusRemoved' || hookName === 'onPhaseStart' || hookName === 'onTurnStart') {
       // (synchron prüfen, nur bei Arbeit `await`en - ein unbedingtes `await` verschöbe die Hook-Zeitpunkte, auf die sich z. B. der
@@ -9400,8 +9404,44 @@ class GameEngine {
         });
         return true;
       }
+      // Der Schild, den DIESER Spell als Kreatur besiegt hat (Tempeste Moana), wirkt am Hero fuer den Rest des Spells weiter.
+      const gefallen = stapelSpell && (this.gs._gefalleneSpellSchilde || []).find(r => r.seite === owner && r.heroIdx === heroIdx && r.spell === spell);
+      if (gefallen) {
+        if (!gefallen.verbraucht) {
+          gefallen.verbraucht = true;
+          this.log('spell_ward_block', { hero: this._heroLabel(target), ward: gefallen.name, spell });
+          this._broadcastEvent('play_zone_animation', { type: 'gold_sparkle', owner, heroIdx, zoneSlot: -1 });
+        }
+        return true;
+      }
     } catch { /* defensiv: im Zweifel kein Schutz */ }
     return false;
+  }
+
+  /**
+   * Spielgestalter 22.12.2026 (Energy Aura als Creature unter Tempeste Moana, ein Flaechen-Spell trifft Traeger UND Aura): „Ja, man soll ziehen, und der
+   * Schaden/Effekt am Hero soll durch die Aura ganz normal verhindert werden." Besiegt der gerade aufloesende Spell eine `heroSpellWard`-Karte, wird sie hier
+   * gemerkt (Aufruf in der Todes-Verarbeitung): `heroSpellWardBlocks` blockt weiter, ausgezahlt wird nach der Aufloesung (`wardGefallen(engine, eintrag)` der Karte).
+   */
+  _spellSchildGefallen(inst, sourceName) {
+    const spell = this._currentResolvingSpellName();
+    if (!spell || spell !== sourceName || inst.counters?._wardSettled || !loadCardEffect(inst.name)?.heroSpellWard) return;
+    (this.gs._gefalleneSpellSchilde ||= []).push({
+      name: inst.name, seite: inst.controller ?? inst.owner, heroIdx: inst.heroIdx, spell,
+      spieler: this.effektiveSeiten(inst).controller ?? inst.owner, verbraucht: inst.counters?._wardSpentOn === spell,
+    });
+  }
+
+  /** Gemerkte gefallene Spell-Schilde abrechnen: die von `spell` (nach seiner Aufloesung) bzw. alle (`null`, Zugwechsel: negierte Spells melden sich nicht). */
+  async _gefalleneSpellSchildeAbrechnen(spell) {
+    const alle = this.gs._gefalleneSpellSchilde;
+    const faellig = alle.filter(r => spell == null || r.spell === spell);
+    if (faellig.length === 0) return;
+    this.gs._gefalleneSpellSchilde = alle.filter(r => !faellig.includes(r));
+    for (const r of faellig) {
+      const fn = loadCardEffect(r.name)?.wardGefallen;
+      if (r.verbraucht && typeof fn === 'function') await fn(this, r);
+    }
   }
 
   /**
@@ -42089,6 +42129,19 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * Spielgestalter 22.12.2026 („bei jeder Wahl das Kartenbild links an der … Box drangeklebt"): jede Zonenwahl zeigt links die Karte, die platziert wird — die im
+   * Prompt genannte Kreatur, sonst die Titelkarte. Ein vom Aufrufer gesetztes `showCardLeft` geht vor; ein `previewCardName` einer anderen Karte bleibt rechts.
+   */
+  _zonenBildLinks(promptData) {
+    if (!promptData || promptData.type !== 'zonePick' || promptData.showCardLeft) return promptData;
+    const kreatur = require('./_cpu').kreaturAusZonenPrompt(this, promptData);
+    if (kreatur) return kreatur === promptData.previewCardName ? promptData : { ...promptData, showCardLeft: kreatur };
+    if (promptData.previewCardName) return promptData;
+    const titel = String(promptData.title || '').split(' — ')[0].trim();
+    return this._getCardDB()[titel] ? { ...promptData, showCardLeft: titel } : promptData;
+  }
+
+  /**
    * ★ Spielgestalter 20.12.2026: die Wahl zwischen FREIEN Support Zones DESSELBEN Helden entfällt — die linkeste freie gilt. Präzisierungen (selber Tag):
    *  • Ist eine Wahl ohnehin nötig — mehrere Helden zur Wahl ODER eine geteilte Zone (`z.shared`: Alice, the Transfer Student, mit schon bestehendem Stack der Creature) —, bleibt die Abfrage
    *    UNVERÄNDERT: dann sind ALLE freien Zonen wählbar (bei Alice samt dem bestehenden Stack), nicht nur die linkeste.
@@ -42135,6 +42188,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ist die Frage „diese Surprise aktivieren?". Wer selbst ein linkes
     // Bild setzt, behaelt es.
     promptData = this._surpriseBildLinks(promptData);
+    promptData = this._zonenBildLinks(promptData);
 
     // ★ Als Befund 2.10. (Priest of Luna / Booby Trap, gilt fuer ALLE Creatures): JEDE Reaktions-Abfrage (Surprise-Aktivierung
     // oder Hand-Reaktion) setzt voraus, dass der Gegner schon GESEHEN hat, welche Karte gerade wirkt. Zentral hier statt an den
@@ -66029,6 +66083,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Helden beschworene Kreaturen liegen beim Brettbesitzer (`owner`).
     const physicalSide = this.physicalSide(e.inst);
     const ps = this.gs.players[physicalSide];
+    this._spellSchildGefallen(e.inst, e.source?.name);
     this.log('creature_destroyed', { card: e.inst.name, by: e.source?.name || e.type, owner: e.inst.owner, heroIdx: e.inst.heroIdx, zoneSlot: e.inst.zoneSlot });
     // Store death info before cleanup. `instId` lets on-death listeners
     // match the dying instance precisely (Hell Fox self-detect, etc.) —
