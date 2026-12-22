@@ -5615,7 +5615,7 @@
     "hp": 50,
     "atk": null,
     "cost": null,
-    "effect": "You may add a \"Deepsea\" Creature that was not summoned this turn from one of your Heroes' Support Zones to your hand to place this Creature into the same Support Zone. When you summon this Creature, you may choose one of your other \"Deepsea\" Creatures in play. Add it back to your hand. Then, this Creature activates that Creature's on-summon effect as if it was its own.\nYou can only summon 1 \"Deepsea Monstrosity\" per turn.",
+    "effect": "You may add a \"Deepsea\" Creature that was not summoned this turn from one of your Heroes' Support Zones to your hand to place this Creature into the same Support Zone. When you summon this Creature, you may choose one of your other \"Deepsea\" Creatures in play, except \"Deepsea Monstrosity\". Add it back to your hand. Then, this Creature activates that Creature's on-summon effect as if it was its own.\nYou can only summon 1 \"Deepsea Monstrosity\" per turn.",
     "archetype": "Deepsea",
     "setID": "PP DRF",
     "banned": "",

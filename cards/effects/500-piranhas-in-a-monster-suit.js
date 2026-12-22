@@ -107,7 +107,7 @@ async function _zahleKosten(ctx) {
     description: 'Choose an opponent Creature to defeat. The Piranhas takes its slot.',
     confirmLabel: '🐟 Devour!',
     confirmClass: 'btn-danger',
-    cancellable: true,
+    cancellable: true, cpuZahlt: !!ctx._festeZone,
     exclusiveTypes: true,
     maxPerType: { equip: 1 },
   });
@@ -204,6 +204,8 @@ module.exports = {
 
     const kosten = ctx._summonKosten || await _zahleKosten(ctx);
     if (!kosten) return false;
+    // „… into the same Support Zone" (Shapeshift, Deepsea Castle, Garius …): die Zone steht fest, der Effekt legt die Karte dorthin (Spielgestalter 22.12.2026).
+    if (ctx._festeZone) { _stampHopt(gs, pi); return true; }
     const { victimName, destHi, vSeite } = kosten;
     let destSlot = kosten.destSlot;
     const ops = gs.players[vSeite];

@@ -78,7 +78,7 @@ module.exports = {
   // ★ Al 20.12.2026: solange der Gegner durch die Erste-Runden-Immunität geschützt ist, ist die Karte UNSPIELBAR (seine Zonen sind kein Ziel) — Ausnahme von der
   // Entscheidung 16.11.2026 („nutzlose Aktivierungen erlaubt“): eine Beschwörung in eine gegnerische Zone hat dann gar keinen Platz. Der Verpuff-Zweig in `onPlay` bleibt
   // als Rückfall für Wege, die `canSummon` nicht fragen (Beschwörung durch Effekte).
-  canSummon: (ctx) => !ctx._engine.ersterZugGeschuetzt(ctx._engine.opponentOf(ctx.cardOwner), ctx.cardOwner)
+  canSummon: (ctx) => ctx._festeZone || !ctx._engine.ersterZugGeschuetzt(ctx._engine.opponentOf(ctx.cardOwner), ctx.cardOwner)
     && oppFreeZones(ctx._engine, ctx.cardOwner).length > 0,
 
   /**
@@ -106,6 +106,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const oppIdx = engine.opponentOf(pi);
       if ((inst.controller ?? inst.owner) === oppIdx) return;   // liegt schon beim Gegner
+      if (ctx._festeZone) return;   // „… into the same Support Zone" (Shapeshift, Deepsea Castle, Garius …): bleibt dort (Spielgestalter 22.12.2026)
       // ★ Spielgestalter-Entscheidung 16.11.2026: „Nutzlose" Aktivierungen sind erlaubt — gegen den Erste-Runden-Geschuetzten ist die Karte spielbar, das Hinlegen in seine Zone verpufft
       // (die Karte ist gespielt/bezahlt und geht in die Ablage, nichts liegt beim Gegner). Frueher: `blockedByFirstTurnProtection` = unspielbar.
       if (engine.ersterZugGeschuetzt(oppIdx, pi)) {

@@ -2509,7 +2509,8 @@ class GameEngine {
 
     // Cancellable → decline (return empty), unless puzzle CPU is the
     // recipient (which falls through to the mandatory-pick logic).
-    if (!puzzleAutoFire && config.cancellable) return [];
+    // `cpuZahlt`: Pflicht-Kosten einer Creature, die ein Effekt gerade in seine feste Zone legt — die Vorleistung (Opfer, Rücknahme) ist oft schon erbracht, ablehnen wäre reiner Verlust.
+    if (!puzzleAutoFire && config.cancellable && !config.cpuZahlt) return [];
 
     // Mandatory → honour `minRequired` / `maxTotal` so multi-pick prompts
     // (Gathering Storm forces opp to pick 3, sacrifice prompts force N
@@ -20294,10 +20295,16 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!opts.skipBeforeSummon && !opts._kostenGezahlt) {   // W64a: `_kostenGezahlt` — die Pile-Wege haben `beforeSummon` schon VOR ihrer Animation gefragt
       // Styx 28.9.: auf eine fremde Feldseite beschworen (`controller`) —
       // der Beschwoerer zahlt, der Held steht auf `playerIdx` (Feldseite).
-      const _fremd = opts.controller != null && opts.controller !== playerIdx;
-      const ok = await this._runBeforeSummon(cardName, _fremd ? opts.controller : playerIdx, heroIdx,
-        _fremd ? { ...(opts.hookExtras || {}), heldSeite: playerIdx } : opts.hookExtras, zoneSlot);
-      if (!ok) return null;
+      // Karten, die sich in `beforeSummon` SELBST legen (Dark Deepsea God, 500 Piranhas), melden `_placementConsumedByCard` und liefern `false`: kein Abbruch. Die gelegte
+      // Instanz ist das Ergebnis (`selbstGelegt`) — sonst bucht der Aufrufer die Karte zurück und sie ist doppelt da (Divine Gift of the Deepsea, Garius).
+      const _kosten = { ...opts, _nurKosten: true };
+      if (!(await this._beschwoerungKostenVorAuftritt(cardName, playerIdx, heroIdx, zoneSlot, _kosten))) {
+        const _selbst = _kosten._selbstGelegt;
+        if (!_selbst) return null;
+        this._auftrittSchrittNachKosten('summonCreatureWithHooks');
+        if (typeof opts._vorHooks === 'function') await opts._vorHooks(_selbst, _selbst.zoneSlot);
+        return { inst: _selbst, actualSlot: _selbst.zoneSlot, selbstGelegt: true };
+      }
     }
     this._auftrittSchrittNachKosten('summonCreatureWithHooks');   // ★ W65a: Kosten sind bezahlt, ab hier kein Abbruch mehr -> Auftritt vor der Landung
 
@@ -20911,7 +20918,18 @@ this._deathWatch = (this._deathWatchStack || []).length
     };
     const ok = await this._beschwoerungKostenVorAuftritt(cardName, feldSeite, heroIdx, slotIdx, kernOpts);
     if (!ok) return { ok: false, extras: {}, selbstGelegt: kernOpts._selbstGelegt || null };
-    return { ok: true, extras: this.takeTributeSummonExtras(cardName, beschwoerer, kernOpts.hookExtras), selbstGelegt: null };
+    return { ok: true, gezahlt: true, extras: this.takeTributeSummonExtras(cardName, beschwoerer, kernOpts.hookExtras), selbstGelegt: null };
+  }
+
+  /**
+   * Pflicht-Kosten einer Creature bezahlen, die ein Effekt gleich in eine FESTE Zone legt („alle Kosten und Bedingungen müssen normal bezahlt/erfüllt werden!", 22.12.2026).
+   * Für Platzier-Effekte, die vor ihrer Animation zahlen lassen wollen; sonst genügt `actionPlaceCreature(…, { mitKosten: true })`.
+   * @returns {Promise<object|null>} `null` = abgebrochen/unzulässig, nichts bezahlt; sonst die `hookExtras` für `actionPlaceCreature` (leer bei Karten ohne Pflichtbedingung).
+   */
+  async platzKosten(cardName, feldSeite, heroIdx, slotIdx, controller, source = null) {
+    const k = await this.zahleEffektBeschwoerKosten(cardName, feldSeite, heroIdx, slotIdx, { source, controller, hookExtras: { _festeZone: true } });
+    if (!k.ok) return null;
+    return k.gezahlt ? { ...k.extras, _festeZone: true } : {};
   }
 
   isCreatureSummonable(cardName, playerIdx, heroIdx = -1, ctxExtras = {}) {
@@ -26544,18 +26562,19 @@ this._deathWatch = (this._deathWatchStack || []).length
     // v1393: Deck ueber die EINE Stelle (summonFromDeck, mode 'place').
     if (pile === 'deck') {
       const res = await this.summonFromDeck(pi, cardName, heroIdx, slotIdx, {
-        mode: 'place', source: opts.source || placeOpts.sourceName, placeOpts,
+        mode: 'place', source: opts.source || placeOpts.sourceName, placeOpts, hookExtras: opts.hookExtras || placeOpts.hookExtras,
         ...(placeOpts.heldSeite != null ? { heldSeite: placeOpts.heldSeite } : {}),
       });
       return res?.inst || null;
     }
     const taken = await this.takeFromPile(pi, pile, cardName, { ...opts, shuffle: pile === 'deck' });
     if (!taken) return null;
+    let _negiert = false;
     const inst = await this.actionPlaceCreature(taken.name, pi, heroIdx, slotIdx, {
-      ...placeOpts, source: pile, skipPileTransfer: true,
+      ...placeOpts, source: pile, skipPileTransfer: true, beiNegation: () => { _negiert = true; },
       _flugStarter: () => this._pileFlight(pi, taken.name, pile, 'support', { toHeroIdx: heroIdx, toSlotIdx: slotIdx }),   // Flug erst nach dem Platzierungs-Fenster
     });
-    if (!inst) this.returnToPile(pi, pile, taken.name);
+    if (!inst && !_negiert) this.returnToPile(pi, pile, taken.name);   // negiert: schon weggelegt (Off Duty)
     return inst;
   }
 
@@ -29977,12 +29996,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       } finally {
         if (angebot.ladung?.haupt) { if (_hauptVorher) this.gs._hauptaktionsSpiel = _hauptVorher; else delete this.gs._hauptaktionsSpiel; }
       }
-      if (!placeResult) {
+      if (!placeResult || placeResult.selbstGelegt) {
         // Self-place inside beforeSummon (DDG bounce-place, 500
         // Piranhas tribute) — the card is already on the board, no
         // refund. Otherwise the cost was refused / cancelled and we
         // return the card to hand.
-        if (ps._placementConsumedByCard === cardName) {
+        if (placeResult?.selbstGelegt || ps._placementConsumedByCard === cardName) {
           delete ps._placementConsumedByCard;
           this.log('immediate_action', { hero: hero.name, card: cardName, cardType: 'Creature', by: config.title, selfPlaced: true });
         } else {
@@ -36322,6 +36341,18 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     }
 
+    // ★ Spielgestalter 22.12.2026: „alle Kosten und Bedingungen müssen normal bezahlt/erfüllt werden!" — `opts.mitKosten`: die Pflicht-Kosten der Karte („You can only summon this
+    // Creature by sacrificing …") werden VOR jeder Entnahme bezahlt; Abbruch = `null`, nichts verändert. Karten ohne Pflichtbedingung merken nichts davon. `_festeZone`: die Zone
+    // gibt der Effekt vor (Dark Deepsea God, 500 Piranhas zahlen nur, gelegt wird hier). Aufrufer mit „ignoring its summoning condition" setzen die Option nicht.
+    if (opts.mitKosten) {
+      const _bezahlt = await this.platzKosten(cardName, feld, heroIdx, slotIdx, playerIdx, opts.sourceName);
+      if (!_bezahlt) {
+        this.log('placement_blocked', { card: cardName, by: opts.sourceName || 'Placement', reason: 'condition' });
+        return null;
+      }
+      opts = { ...opts, hookExtras: { ...(opts.hookExtras || {}), ..._bezahlt } };
+    }
+
     const source = opts.source || 'hand';
     const sourceName = opts.sourceName || 'Placement';
     // ★ 12.11. (Al: „Effekte, die Karten aus der Hand benutzen — hier: platzieren —, greifen auch auf die Extra-Hand zu“): liegt die Karte nicht in der Hand, wohl aber in Crestinas
@@ -36359,6 +36390,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
       if (kette?.negated) {
         await this._negatedPlacementRoute(cardName, playerIdx, source, opts, kette);
+        // Die Karte liegt jetzt schon an ihrem Ziel (Off Duty: Deck). Wer sie selbst entnommen hat, darf sie bei `null` NICHT noch einmal zurücklegen.
+        if (typeof opts.beiNegation === 'function') opts.beiNegation();
         return null;
       }
     }
@@ -37682,7 +37715,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         description: spec.description || defaultDesc,
         confirmLabel: spec.confirmLabel || '🗡️ Sacrifice!',
         confirmClass: spec.confirmClass || 'btn-danger',
-        cancellable,
+        cancellable, cpuZahlt: !!ctx._festeZone,
         // Beschriftung des Abbruchknopfs, wenn Abbrechen hier etwas anderes heißt als „das Spiel abbrechen" (Temple of Sacrifice im Hauptaktions-Fall: „No Sacrifice").
         ...(spec.cancelLabel ? { cancelLabel: spec.cancelLabel } : {}),
         // `maxCount` caps how many Creatures the player may pick. When
@@ -46907,10 +46940,10 @@ this._deathWatch = (this._deathWatchStack || []).length
       _flugStarten();
       if (typeof opts.flug === 'number' && opts.flug > 0) { this.sync(); await this._delay(opts.flug); }
     }
-    let res;
+    let res, _negiert = false;
     if (mode === 'place') {
       res = await this.actionPlaceCreature(ab.name, pi, heroIdx, slotIdx, {
-        sourceName: opts.source || 'Placement', ...(opts.placeOpts || {}),
+        beiNegation: () => { _negiert = true; }, sourceName: opts.source || 'Placement', ...(opts.placeOpts || {}),
         ...(_flugSpaeter ? { _flugStarter: _flugStarten } : {}),
         source: 'deck', skipPileTransfer: true,
         hookExtras: this.deckHookExtras(opts.hookExtras || {}),
@@ -46919,7 +46952,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     } else {
       res = await this.summonCreatureWithHooks(ab.name, feld, heroIdx, slotIdx, kernOpts);
     }
-    if (!res?.inst) { this.deckRueckgabe(ab); return null; }
+    if (!res?.inst) { if (!_negiert) this.deckRueckgabe(ab); return null; }   // negiert: schon weggelegt (Off Duty)
     this.deckLandung(res.inst, ab);
     this.sync();
     return res;
@@ -47009,9 +47042,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ok) {
       const bps = this.gs.players[_beschwoerer];
       if (bps && bps._placementConsumedByCard === cardName) {
-        delete bps._placementConsumedByCard;
         const neu = this.cardInstances.filter(c => !_vorher.has(c.id) && c.name === cardName && c.zone === ZONES.SUPPORT).pop();
-        if (neu) kernOpts._selbstGelegt = neu;
+        if (neu) { delete bps._placementConsumedByCard; kernOpts._selbstGelegt = neu; }
+        else if (!kernOpts._nurKosten) delete bps._placementConsumedByCard;   // `_nurKosten`: die Marke wertet der Aufrufer aus (Karte verbraucht, aber nicht gelandet)
       }
     }
     return ok;

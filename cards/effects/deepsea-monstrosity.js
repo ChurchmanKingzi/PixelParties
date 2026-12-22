@@ -4,7 +4,8 @@
 //
 //  Signature Deepsea bounce-placement.
 //  On-summon (optional): pick one of your
-//  OTHER Deepsea Creatures in play. Return it
+//  OTHER Deepsea Creatures in play (never a
+//  "Deepsea Monstrosity"). Return it
 //  to hand, then activate its on-summon effect
 //  as if it was this Creature's own.
 //
@@ -25,6 +26,7 @@
 //  creatures). 1 per turn.
 // ═══════════════════════════════════════════
 
+const { baseCardName } = require('./_hooks');
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const {
   inherentActionIfBounceable,
@@ -84,6 +86,7 @@ module.exports = {
         if ((inst.controller ?? inst.owner) !== pi) continue;
         if (inst.id === selfInst.id) continue;
         if (!anyName(inst, (n) => isDeepseaCreature(n, engine, inst))) continue;
+        if (anyName(inst, (n) => baseCardName(n) === CARD_NAME)) continue;   // „except "Deepsea Monstrosity"" (Spielgestalter 22.12.2026)
         candidates.push(inst);
       }
       if (candidates.length === 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm

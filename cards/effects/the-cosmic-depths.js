@@ -300,6 +300,7 @@ module.exports = {
     // "summoned by a Cosmic card" (Invader) accept the placement.
     // Without these the canSummon gallery filter would let Invader in
     // but `beforeSummon` would then reject and the summon would fizzle.
+    const vorher = new Set(engine.cardInstances.map(i => i.id));
     const beforeOk = await engine._runBeforeSummon(chosenName, activator, heroPick.heroIdx, {
       _summonedByCosmic: true,
       _summonedBy: CARD_NAME,
@@ -314,11 +315,11 @@ module.exports = {
       // the negation never lands and reactions never fire.
       if (ps._placementConsumedByCard === chosenName) {
         delete ps._placementConsumedByCard;
-        const matches = engine.cardInstances.filter(i =>
-          i.name === chosenName && i.zone === 'support'
-          && (i.controller ?? i.owner) === activator
-        );
-        inst = matches[matches.length - 1] || null;
+        // Die NEUE Instanz (500 Piranhas liegt beim Gegner). Die Karte kommt aus dem Deck, also muss sie dort auch weg.
+        inst = engine.cardInstances.filter(i => !vorher.has(i.id) && i.name === chosenName && i.zone === 'support').pop() || null;
+        await engine.deckEntnahme(ps, chosenName, { source: CARD_NAME });
+        engine.sync();
+        if (!inst) return true;   // Karte verbraucht, aber nicht gelandet
       } else {
         // Cost cancelled / unpayable — fizzle cleanly. Shuffle stays
         // paid (HOPT remains consumed); same policy as `no_target`.

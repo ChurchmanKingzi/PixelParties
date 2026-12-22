@@ -522,12 +522,10 @@ async function tryBouncePlace(ctx) {
   // target is nonsensical. No-op.
   if (ctx._monstrosityCopy) return true;
 
-  // Shapeshift / Deepsea Castle swap context: the caller is already
-  // handling the bounce-out and placement. Skip bounce-place entirely
-  // so the player isn't prompted to pick ANOTHER Creature to bounce on
-  // top of the swap's own bounced target. Returning true lets the
-  // swap's atomicSwap proceed to place this Creature directly.
-  if (ctx._isSwap) return true;
+  // ★ Der Tausch („You may add a "Deepsea" Creature … to your hand to place this Creature") ist der EIGENE Spielweg der Karte aus der Hand. Beschwört oder platziert sie
+  // ein EFFEKT (Garius, Reincarnation, Forceful Revival, Call of the Deepsea, The Cosmic Depths …), kommt sie einfach in dessen Zone: keine Tauschfrage. Die Marken eines
+  // gerade laufenden Handspiels (`_requested…Slot`) gehören einer anderen Karte und bleiben unangetastet.
+  if (ctx._isNormalSummon !== true) return true;
 
   // ★ W4b: die Rueckgabe des Bewohners ist schon VOR dem Kettenfenster erfolgt (`payBouncePlace` als `paySummonCost`) —
   // jetzt nur noch landen (oder, ohne Tausch, normal beschwoeren).
@@ -859,7 +857,7 @@ async function payBouncePlace(ctx) {
   const pi = ctx.cardOwner;
   const ps = gs.players[pi];
   const cardName = ctx.cardName;
-  if (ctx._monstrosityCopy || ctx._isSwap) return { kind: 'none' };
+  if (ctx._monstrosityCopy || ctx._isSwap || ctx._isNormalSummon !== true) return { kind: 'none' };   // Effektbeschwörung: kein Tausch (s. `tryBouncePlace`)
 
   // Marken bleiben stehen: `tryBouncePlace` raeumt sie nach dem Fenster ab.
   const bounceReq = ps._requestedBouncePlaceSlot || null;
@@ -908,6 +906,7 @@ async function payBouncePlace(ctx) {
     !!loadCardEffect(bouncedName)?.locksSummonsWhenBouncedSameTurn &&
     (bouncedInst.turnPlayed || 0) >= (gs.turn || 0);
   engine.haltePlatzFuerTausch(seite, heroIdx, slotIdx);
+  engine._zaehleTribut();   // Drowned Remains: „… by sacrificing or returning one or more Creatures to their hand" — der Tausch zahlt mit einer Rückgabe
 
   // (A) Bewohner aus dem Platz, (D) seinen Namen auf die Hand.
   // Vampire on Fire: das Hand-Zugangs-Tor VOR der ersten Zustandsänderung fragen (die gebouncte Kreatur steht noch sichtbar an ihrem Platz); ein Ersatz gilt für den späteren `handZugangFenster`.
@@ -1237,13 +1236,46 @@ function ownSupportCreatures(engine, pi, opts = {}) {
 }
 
 /**
+ * Führt `fn` aus, während `inst` für Opfer- und Tributwahlen schon als Abgang zählt (`engine.kreaturImAbgang`): die Kreatur, die ein Effekt gerade aus ihrer Zone nimmt
+ * (Shapeshift, Deepsea Castle, Deepsea Encounter …), kann nicht zugleich das Opfer für ihren Ersatz sein.
+ */
+function mitAbgang(engine, inst, fn) {
+  if (!inst) return fn();
+  const alt = engine._opferInZahlungIds;
+  const zurueck = () => { engine._opferInZahlungIds = alt; };
+  engine._opferInZahlungIds = new Set([...(alt || []), inst.id]);
+  let res;
+  try { res = fn(); } catch (err) { zurueck(); throw err; }
+  if (res && typeof res.then === 'function') return res.finally(zurueck);
+  zurueck();
+  return res;
+}
+
+/**
+ * Darf ein Effekt `name` JETZT in die Zone von `abgang` legen („… place a Creature … into the same Support Zone": Shapeshift, Deepsea Castle, Deepsea Encounter, Divine Gift of
+ * the Deepsea, Garius)? Eine Stelle für Angebot, Spielbarkeit und Sicherung: Beschwörungssperren, „You can only control 1" (`abgang` selbst zählt nicht mehr) und die eigenen
+ * Bedingungen/Kosten der Karte (`canSummon`; `abgang` ist kein Opfer mehr, siehe `mitAbgang`).
+ * `ort` = { seite, heroIdx } der Zone, wenn auch deren Held-Bedingungen gelten sollen (Garius); `ausDeck: true`, wenn der Ersatz aus dem Deck kommt (Ifrit: nur aus der Hand).
+ * `_festeZone` sagt Karten mit eigenem Platzierungsweg (Dark Deepsea God, 500 Piranhas, Plant Golem …), dass die Zone feststeht (CARD_API „Feste Zone").
+ */
+function ersatzErlaubt(engine, pi, name, abgang = null, ort = null) {
+  const skript = loadCardEffect(name);
+  if (skript?.summonOnlyViaOwnEffect) return false;                  // „You cannot summon this Creature, except with its own effect" (Elven Rider) — Platzieren ist Beschwören
+  if (ort?.ausDeck && skript?.summonOnlyFromHand) return false;
+  if (engine.getSummonBlockedFor(pi, name)) return false;
+  if (engine.nurEinerSchonKontrolliert(pi, name, abgang)) return false;
+  return mitAbgang(engine, abgang, () => engine.isCreatureSummonable(name, ort?.seite ?? pi, ort?.heroIdx ?? -1, { _festeZone: true, beschwoerer: pi }));
+}
+
+/**
  * Different-named Creatures in hand with level ≤ maxLevel. Also filters out
  * Creatures whose `canSummon` gate rejects the current state — this is what
  * prevents Shapeshift / Castle from letting a tribute-summon Creature
  * (Dragon Pilot, Dark Deepsea God, etc.) appear as a swap target when the
- * player couldn't actually pay its cost.
+ * player couldn't actually pay its cost. `bouncedInst`: die Kreatur, die getauscht wird.
  */
-function eligibleSwapReplacements(engine, pi, excludeName, maxLevel) {
+function eligibleSwapReplacements(engine, pi, bouncedInst, maxLevel) {
+  const excludeName = bouncedInst?.name;
   const { hasCardType } = require('./_hooks');
   const ps = engine.gs.players[pi];
   if (!ps) return [];
@@ -1263,15 +1295,8 @@ function eligibleSwapReplacements(engine, pi, excludeName, maxLevel) {
     // hooks (Whoolmoth, etc.) flow through here.
     const lvl = engine.effectiveCardLevel(cd, pi, i < swapHandLaenge ? { handIdx: i } : {});
     if (lvl > maxLevel) continue;
-    // canSummon gate — e.g. Dragon Pilot / DDG's sacrifice-or-tribute
-    // requirement. isCreatureSummonable returns true when no script
-    // defines canSummon, so plain Creatures pass through untouched.
-    if (typeof engine.isCreatureSummonable === 'function'
-        && !engine.isCreatureSummonable(n, pi)) continue;
-    // Z6 (A02-24): Teil-Beschwoerungssperren (Greatmaw Remora „except Greatmaw", Grinning Cat)
-    // sperren auch den Tausch - dasselbe Handkarten-Gate wie beim Ausspielen.
-    if (typeof engine.getSummonBlocked === 'function'
-        && engine.getSummonBlocked(pi).includes(n)) continue;
+    // Sperren (Z6: auch Teil-Sperren wie Greatmaw Remora, Grinning Cat), „only 1", Kosten/Bedingungen der Karte.
+    if (!ersatzErlaubt(engine, pi, n, bouncedInst)) continue;
     seen.add(n);
     out.push({ name: n, source: 'hand', cost: lvl });
   }
@@ -1286,6 +1311,8 @@ function eligibleSwapReplacements(engine, pi, excludeName, maxLevel) {
  * The caller has already validated the pick; this function doesn't
  * re-check level / name gates.
  *
+ * `null` = nicht getauscht, nichts bezahlt (gesperrt oder Kosten der neuen Creature abgebrochen). `{ negiert: true }` = die Rücknahme wurde negiert, es bleibt alles stehen.
+ * `{ platzierungNegiert: true }` = die alte Creature ist auf der Hand, die neue wurde negiert (Off Duty).
  * @returns {Promise<{newInst:object, bouncedLevel:number}|null>}
  */
 async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
@@ -1302,8 +1329,8 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
     });
     return null;
   }
-  // Z6 (A02-24): Teil-Sperre (Remora „except Greatmaw", Grinning Cat) ebenso.
-  if (engine.getSummonBlocked?.(pi).includes(newCardName)) {
+  // Z6 (A02-24): Teil-Sperre (Remora „except Greatmaw", Grinning Cat) ebenso; dazu „only 1" und unbezahlbare Bedingungen.
+  if (!ersatzErlaubt(engine, pi, newCardName, bouncedInst)) {
     engine.log('swap_blocked', {
       card: newCardName, by: sourceName || 'Swap', reason: 'summonBlocked',
     });
@@ -1322,17 +1349,14 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
 
   // Pre-placement gate: run the incoming Creature's `beforeSummon` hook
   // so sacrifice / tribute costs (Dragon Pilot, Dark Deepsea God, etc.)
-  // are paid BEFORE the swap commits. Returning false aborts the swap —
-  // either the player cancelled the cost prompt, or the card placed
-  // itself and took over the summon (DDG sets _placementConsumedByCard
-  // and returns false; we don't want to double-place on top of that).
+  // are paid BEFORE the swap commits. Returning false aborts the swap
+  // (the player cancelled the cost prompt).
   //
-  // The `_isSwap` flag is read by `tryBouncePlace` (the Deepsea
-  // creatures' beforeSummon) so it skips its own bounce-place prompt —
-  // the swap's bounce-out is already happening via the caller.
+  // ★ Spielgestalter 22.12.2026: „Die eingetauschte Creature soll … immer in exakt derselben Support Zone landen, in der die weggetauschte Creature war." `_festeZone`
+  // sagt das Karten, die sich sonst selbst legen (Dark Deepsea God, 500 Piranhas): sie zahlen nur, gelegt wird unten. Die getauschte Creature ist kein Opfer (`mitAbgang`).
   if (typeof engine._runBeforeSummon === 'function') {
-    const ok = await engine._runBeforeSummon(newCardName, pi, bouncedHeroIdx,
-      { _isSwap: true, ...(seite !== pi ? { heldSeite: seite } : {}) });   // Styx 28.9.
+    const ok = await mitAbgang(engine, bouncedInst, () => engine._runBeforeSummon(newCardName, pi, bouncedHeroIdx,
+      { _isSwap: true, _festeZone: true, ...(seite !== pi ? { heldSeite: seite } : {}) }));   // Styx 28.9.
     if (!ok) {
       engine.log('swap_blocked', {
         card: newCardName, by: sourceName || 'Swap', reason: 'beforeSummon',
@@ -1345,6 +1369,23 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
   if (!(await engine.kreaturBetroffen(bouncedInst, 'move', { name: sourceName || '', owner: pi }, { sourceOwner: pi, detail: 'bounce' }))) {
     engine.log('swap_blocked', { card: newCardName, by: sourceName || 'Swap', reason: 'creature protection' });
     return { negiert: true };
+  }
+
+  // Off Duty & Co.: auch dieser Tausch ist eine Platzierung und damit eine Beschwörung (wie `actionPlaceCreature`). Die Rückgabe steht im Text vor dem Platzieren und bleibt:
+  // die alte Creature geht auf die Hand, die neue ist negiert (W4b: „das ursprüngliche auf der Hand landen und das neue negiert").
+  if (!engine._inMctsSim && engine._placementReactorHeld(pi)) {
+    const aeussereKette = engine._inReactionCheck;
+    let kette;
+    try {
+      kette = await engine.executeCardWithChain({ cardName: newCardName, owner: pi, cardType: 'Creature', goldCost: 0, resolve: null, isPlacement: true });
+    } finally { engine._inReactionCheck = aeussereKette; }
+    if (bouncedInst.zone !== 'support') return { negiert: true };
+    if (kette?.negated) {
+      const q = engine._rxQuelleFuer(ps, newCardName);
+      await returnSupportCreatureToHand(engine, bouncedInst, sourceName, { toPlayer: pi, sourceOwner: pi, kosten: true });   // Schutzfenster lief oben schon
+      if (q) await engine._negatedPlacementRoute(newCardName, pi, 'hand', q.ausVorrat ? { _ausVorrat: true } : {}, kette);
+      return { platzierungNegiert: true, bouncedLevel };
+    }
   }
 
   // (A) Remove bounced creature name from its support slot.
@@ -1440,6 +1481,7 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
     _skipReactionCheck: true,
     _bypassDeadHeroFilter: landedOnDeadHero2,
     _viaBouncePlace: true,
+    _festeZone: true,
   });
   await engine.runHooks('onCardEnterZone', {
     enteringCard: newInst, toZone: 'support', toHeroIdx: bouncedHeroIdx,
@@ -1551,6 +1593,8 @@ module.exports = {
   markSummonedPerTurnLimit,
   ownSupportCreatures,
   eligibleSwapReplacements,
+  ersatzErlaubt,
+  mitAbgang,
   atomicSwap,
   resetPerTurnSummons,
   promptOptionalOnSummon,

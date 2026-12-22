@@ -50,7 +50,7 @@ function kandidaten(engine, pi, feld, heroIdx, deckel) {
     const cd = db[name];
     if (!cd || cd.cardType !== 'Creature') continue;
     if (engine.effectiveCardLevel(cd, pi, { pileSide: 'discard' }) > deckel) continue;
-    if (!engine.isCreatureSummonable(name, feld, heroIdx, { _bypassBeforeSummon: true, beschwoerer: pi })) continue;
+    if (!engine.isCreatureSummonable(name, feld, heroIdx, { _festeZone: true, beschwoerer: pi })) continue;
     gesehen.add(name);
     out.push({ name, source: 'discard' });
   }
@@ -120,7 +120,7 @@ module.exports = {
       await engine._delay(800);
 
       const res = await engine.summonFromDiscard(pi, pi, name, hi, slot, {
-        mode: 'place', source: CARD_NAME,
+        mode: 'place', source: CARD_NAME, placeOpts: { mitKosten: true, hookExtras: { _festeZone: true } },   // Pflicht-Kosten zahlen, Zone steht fest
         ...(feld !== pi ? { heldSeite: feld } : {}),
       });
       engine.log('undurdle_place', {
