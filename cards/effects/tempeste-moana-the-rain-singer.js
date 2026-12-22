@@ -32,6 +32,9 @@
 //    und gerade als Creature zaehlen. Ziel: ein beliebiges Ziel (Held
 //    oder Creature, beide Seiten). Mit 0 solcher Creatures nicht
 //    aktivierbar.
+//  • Ende: wirkt kein Moana-Effekt mehr (tot, Frozen, Stunned, Negated …,
+//    auch kein zweiter und kein geerbter), werden alle erweckten Creatures
+//    wieder gewöhnliche Equips/Attachments (`_moana-shared.js`).
 //  • Zusatzzonen (Flying Island, Gigalopolis): als Creatures dürfen sie
 //    dorthin, solange Moana aktiv ist — Regeln und Räumen in
 //    `_moana-shared.js` (Spielgestalter 22.12.2026).

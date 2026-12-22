@@ -67,6 +67,47 @@ const SZENEN = {
     await lege(t, 2, 0); await lege(t, 2, 1);
     return { insel: !!(await lege(t, 0, 3)), grund: !!(await lege(t, 0, 0)) };
   },
+  // Alle Instanzen des Effekts aus → gewöhnliche Equips (keine HP, keine Status, keine Niederlage), auch in Grundzonen; eine zweite wirkende Instanz hält sie wach.
+  moanaEnde: async () => {
+    const lauf = async (was) => {
+      const t = moanaBrett();
+      await lege(t, 0, 3); await lege(t, 2, 0);
+      const da = () => t.e.cardInstances.filter(c => c.name === EQ && c.zone === 'support').sort((a, b) => a.heroIdx - b.heroIdx);
+      if (was === 'zweite') held(t, 1, 0, MOANA);
+      if (was === 'geerbt') { t.e.grantHeroEffect(1, 1, MOANA); await t.e.finishGainedHeroEffects(1, 1); }
+      if (was === 'beideAus') { held(t, 1, 0, MOANA); t.pb.heroes[0].statuses.negated = { appliedTurn: 3, appliedBy: 0 }; }
+      if (was === 'geerbtAus') { t.e.grantHeroEffect(1, 1, MOANA); await t.e.finishGainedHeroEffects(1, 1); t.pb.heroes[1].statuses.stunned = { appliedTurn: 3, appliedBy: 0 }; }
+      const b = da()[1]; b.counters.poisoned = 1; b.counters.poisonStacks = 2; b.counters.currentHp = 30;
+      if (was === 'pseudonia') held(t, 0, 2, 'Pseudonia, the Skill Devourer');
+      if (was === 'pseudonia') await t.e.actionDealDamage({ name: 'Fireball', owner: 1, controller: 1, heroIdx: 0 }, t.ps.heroes[1], 999, 'destruction_spell');
+      else t.ps.heroes[1].statuses.frozen = { appliedTurn: 3, duration: 2 };
+      await leerlauf(t);
+      const nachher = da().map(c => { const cd = t.e.getEffectiveCardData(c) || t.e._getCardDB()[c.name]; return [cd.cardType, c.counters.currentHp ?? null, !!c.counters.poisoned, c.zoneSlot].join('|'); });
+      delete t.ps.heroes[1].statuses.frozen; await leerlauf(t);
+      return { nachher, wiederWach: da().filter(c => c.counters._moanaCreature).length, ablage: t.ps.discardPile.filter(c => c === EQ).length };
+    };
+    const out = {}; for (const w of ['allein', 'zweite', 'geerbt', 'beideAus', 'geerbtAus', 'pseudonia']) out[w] = await lauf(w);
+    return out;
+  },
+  // Die CPU sieht die Inselzonen: Equips mit Moana (ohne nicht), Creatures immer.
+  cpuInsel: async () => {
+    const CPU = require('../cards/effects/_cpu.js')._test;
+    const lauf = async (moana) => {
+      const t = moanaBrett();
+      t.ps.heroes[2].hp = 0; for (let s = 0; s < 3; s++) if (!t.ps.supportZones[1][s].length) stelle(t, 'Bird', 0, 1, s);
+      if (!moana) t.ps.heroes[1].statuses.negated = { appliedTurn: 3, appliedBy: 1 };
+      const db = t.e._getCardDB();
+      const hi = CPU.pickHeroForEquip(t.e, 0, EQ, db[EQ]);
+      const ok = hi >= 0 && await lege(t, hi, -1);
+      return { hi, liegt: ok ? zonen(t)[3] : '' };
+    };
+    // Attachment ohne vorgegebenen Platz (so spielt es die CPU): alle Grundzonen voll → Inselzone.
+    const a = moanaBrett(['Bird', 'Bird'], { phase: 3, handA: ['Light Ball'] });
+    for (const hi of [1, 2]) for (let s = 0; s < 3; s++) stelle(a, 'Bird', 0, hi, s);
+    await H.doPlaySpell(a.room, 0, { cardName: 'Light Ball', handIndex: 0, heroIdx: 0 });
+    const t = moanaBrett();
+    return { attachment: zonen(a)[3], mit: await lauf(true), ohne: await lauf(false), creature: CPU.pickCreatureZoneSlot(t.e, 0, 0, 'Bird') >= 3 };
+  },
   // Cloud Pillow: ausgegraut, wenn alles schon „Cloudy" ist.
   pillow: async () => {
     const t = szene({ handA: ['Cloud Pillow'] }); const i = stelle(t, 'Bird', 0, 0, 0);

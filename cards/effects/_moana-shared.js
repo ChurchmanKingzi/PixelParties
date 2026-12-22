@@ -1,7 +1,8 @@
 'use strict';
 // ═══════════════════════════════════════════
-//  SHARED HELPER: Tempeste Moana × Kreaturen-Zusatzzonen
-//  (Flying Island in the Sky, Gigalopolis)
+//  SHARED HELPER: Tempeste Moana — wann ihr Effekt wirkt, was mit ihren
+//  „erweckten“ Creatures geschieht, wenn er endet, und die Kreaturen-
+//  Zusatzzonen (Flying Island in the Sky, Gigalopolis)
 //
 //  Spielgestalter 22.12.2026: „Wenn Tempeste Moana im Spiel ist, können Equips
 //  und Attachments auch als Creatures gelten. In dem Fall dürfen sie in die
@@ -16,15 +17,24 @@
 //    nur das Erste: es ist kein Anlegen, das Moana mitzählt. Wer eine Zone für
 //    ein Equip/Attachment sucht, fragt `anlegeZonenZahl` / `anlegePlaetze`;
 //    `safePlaceInSupport` prüft es noch einmal. Grundzonen kommen zuerst.
-//  • Räumen: `anmelden(engine)` (bei jedem `sync` und jedem Leerlauf) reiht das
-//    Umziehen als Nach-Ketten-Aktion ein — nie mitten in einer Auflösung.
+//  • Ende des Effekts (Spielgestalter 22.12.2026, zweite Vorgabe): Sind ALLE
+//    Instanzen von Moanas Effekt ausgeschaltet, werden alle dadurch erweckten
+//    Creatures wieder gewöhnliche Equips/Attachments (`zurueckverwandeln`: HP,
+//    Status, Buffs und Level als Creature fallen weg; keine Niederlage, keine
+//    Haken). Kommt der Effekt später zurück, erwachen sie nicht von selbst neu —
+//    er zählt nur Karten, die dann angelegt werden.
+//  • Danach das Räumen der Zusatzzonen. Beides reiht `anmelden(engine)` (bei
+//    jedem `sync` und jedem Leerlauf) als Nach-Ketten-Aktion ein — nie mitten in
+//    einer Auflösung: ein Flächenschlag trifft Moana und ihre Creatures zugleich,
+//    und Pseudonia darf den Effekt der gefallenen Moana noch übernehmen.
 //  • „Aktiv" heißt: der Träger des Effekts lebt und sein Heldeneffekt ist nicht
 //    stumm (Frozen, Stunned, Negated … — `_isHeroEffectSilenced`), dieselbe
-//    Bedingung, unter der Moanas Haken selbst läuft. Seite und Kontrolle sind
-//    egal („any Hero").
+//    Bedingung, unter der Moanas Haken selbst läuft. EINE wirkende Instanz
+//    genügt: eine zweite Moana, Night/Pseudonia mit geerbtem Effekt, eine als
+//    Ausrüstung angelegte Moana. Seite und Kontrolle sind egal („any Hero").
 // ═══════════════════════════════════════════
 
-const { ZONES, hasCardType } = require('./_hooks');
+const { ZONES, STATUS_EFFECTS, hasCardType } = require('./_hooks');
 
 const MOANA = 'Tempeste Moana, the Rain Singer';
 const MAX_PRO_ZUG = 2;
@@ -105,8 +115,38 @@ function zuRaeumen(engine) {
   });
 }
 
+/** Erweckte Creatures (auf jedem Platz), die keine mehr sind, weil kein Moana-Effekt mehr wirkt. */
+function zuVerwandeln(engine) {
+  const liste = engine.cardInstances.filter(c => c.zone === ZONES.SUPPORT && c.counters?._moanaCreature && !c.counters._dying);
+  return liste.length > 0 && !moanaAktiv(engine) ? liste : [];
+}
+
+/** Aus erweckten Creatures werden wieder gewöhnliche Equips/Attachments: alles, was nur eine Creature hat, fällt weg. */
+async function zurueckverwandeln(engine) {
+  const liste = zuVerwandeln(engine);
+  for (const inst of liste) {
+    const c = inst.counters;
+    for (const key of Object.keys(STATUS_EFFECTS)) {
+      if (!c[key]) continue;
+      engine._kreaturStatusLoeschen(inst, key);   // engine-direkt-ok: die Karte ist keine Creature mehr, ihre Creature-Status enden mit
+      delete c[key + 'Unhealable'];
+    }
+    for (const buff of Object.keys(c.buffs || {})) {
+      if (buff !== 'anti_magic_enchanted') await engine.actionRemoveCreatureBuff(inst, buff, { forceClear: true });   // Anti Magic Enchantment liegt auf dem ARTEFAKT
+    }
+    delete c._moanaCreature;
+    delete c._cardDataOverride;
+    delete c.currentHp;
+    delete c.maxHp;
+    delete c.level;   // stufe-ok: Kreaturen-Level-Zähler auf dem Brett, kein Spell
+    engine.log('moana_creature_ende', { card: inst.name });
+  }
+  if (liste.length > 0) engine.sync();
+}
+
 /** Räumt die Zusatzzonen: gleicher Held, erste freie Grundzone (Darion: sein Equip-Stapel), sonst Ablage (keine Niederlage). */
 async function raeumen(engine) {
+  await zurueckverwandeln(engine);
   const liste = zuRaeumen(engine).sort((a, b) => a.zoneSlot - b.zoneSlot);
   for (const inst of liste) {
     if (inst.zone !== ZONES.SUPPORT || !(inst.zoneSlot >= BASIS)) continue;
@@ -144,7 +184,7 @@ async function raeumen(engine) {
 /** Reiht das Räumen ein, wenn etwas zu räumen ist (höchstens einmal zugleich). */
 function anmelden(engine) {
   if (engine._moanaRaeumenFn && (engine._postChainActions || []).includes(engine._moanaRaeumenFn)) return;
-  if (engine._moanaRaeumtGerade || zuRaeumen(engine).length === 0) return;
+  if (engine._moanaRaeumtGerade || (zuVerwandeln(engine).length === 0 && zuRaeumen(engine).length === 0)) return;
   const fn = async () => {
     engine._moanaRaeumtGerade = true;
     try { await raeumen(engine); } finally { engine._moanaRaeumtGerade = false; }
@@ -153,4 +193,4 @@ function anmelden(engine) {
   engine.queuePostChainAction(fn);
 }
 
-module.exports = { MOANA, MAX_PRO_ZUG, istEquipOderAnhaengsel, moanaAktiv, restImZug, neueKarteDarf, anlegeZonenZahl, anlegePlaetze, moanaInselOffen, zuRaeumen, raeumen, anmelden };
+module.exports = { MOANA, MAX_PRO_ZUG, istEquipOderAnhaengsel, moanaAktiv, restImZug, neueKarteDarf, anlegeZonenZahl, anlegePlaetze, moanaInselOffen, zuVerwandeln, zurueckverwandeln, zuRaeumen, raeumen, anmelden };
