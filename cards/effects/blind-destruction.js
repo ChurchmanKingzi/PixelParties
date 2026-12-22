@@ -54,8 +54,7 @@ function ausruestungAm(engine, pi, heroIdx) {
     if (inst.owner !== pi || inst.heroIdx !== heroIdx) continue;
     if (inst.faceDown) continue;
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-    if (!cd || !hasCardType(cd, 'Artifact')) continue;
-    if (!engine.isEquipInZone(inst.name, inst)) continue;
+    if (!engine.istEquipArtifact(inst) && !(cd && hasCardType(cd, 'Artifact') && engine.isEquipInZone(inst.name, inst))) continue;   // auch ein als Artifact angelegter Hero
     out.push(inst);
   }
   return out;

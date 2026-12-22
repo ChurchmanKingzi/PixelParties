@@ -34,6 +34,15 @@ function platzFuer(engine, pi, name, quelle) {
 }
 
 /** Build deduplicated gallery entries for eligible deck + hand creatures. */
+/** Preis je Stufe: der Grundpreis der Karte samt Rabatten und Aufschlägen (Play Money, Rusting Crystal …). Ohne `handIdx` die billigste Kopie der Hand. */
+function preisJeStufe(engine, pi, handIdx) {
+  if (!engine) return COST_PER_LEVEL;
+  const preis = (i) => engine.artifactPlayCost(pi, CARD_NAME, i).cost;
+  if (handIdx != null) return preis(handIdx);
+  const kopien = (engine.gs.players[pi]?.hand || []).map((n, i) => (n === CARD_NAME ? preis(i) : null)).filter(p => p != null);
+  return kopien.length ? Math.min(...kopien) : preis(-1);
+}
+
 function buildCreatureGallery(ps, cardDB, engine, pi) {
   const entries = new Map(); // name → {name, source, level}
   const effLvl = (cd) => (engine?.effectiveCardLevel
@@ -75,12 +84,9 @@ module.exports = {
     // fuer Stufe >= 1 - sie sperrt die Karte unter der Goldsperre daher nicht mehr ganz, sondern laesst nur noch Stufe 0 zu.
     // W4a (F03-13, Al: "Wenn die Kosten fuer lv 0 0 sind, ja."): Auch OHNE Goldsperre ist die Karte unter 10 Gold spielbar,
     // sobald eine waehlbare Kreatur effektiv Stufe 0 hat (Gesamtkosten 0). Kosten > 0 bleiben an Gold gebunden.
-    const hatStufe0 = !!engine && buildCreatureGallery(ps, engine._getCardDB(), engine, pi).some(e => e.level === 0); // stufe-ok: Kreatur, kein Spell (Kreaturen aus Deck/Hand)
-    if (ps.goldLocked) {
-      if (!hatStufe0) return false;
-    } else
-    // Player needs at least 10 gold (level 1 minimum cost) - es sei denn, eine Stufe-0-Kreatur kostet nichts - and a free support zone
-    if ((ps.gold || 0) < COST_PER_LEVEL && !hatStufe0) return false;
+    // Preis je Stufe und Bezahlbarkeit über den Preisweg der Engine (Rabatte, Aufschläge, Kents Kredit, Goldsperre).
+    const je = preisJeStufe(engine, pi);
+    if (engine && !buildCreatureGallery(ps, engine._getCardDB(), engine, pi).some(e => engine.canAffordGold(pi, e.level * je, CARD_NAME))) return false; // stufe-ok: Kreatur, kein Spell
     // ★ W22a (Al, 20.10.2026, „Hero you control": „Nur der aktuelle Kontrolleur, inklusive eines temporaeren Kontrolleurs"): Helden, die `pi` kontrolliert
     // (nicht der abgegebene eigene Held, dafuer der uebernommene der Gegenspalte).
     const hasFreeZone = engine && engine.heroesControlledBy ? engine.heroesControlledBy(pi).some(({ physOwner, heroIdx: hi, hero: h }) =>
@@ -113,14 +119,15 @@ module.exports = {
 
     let gallery = buildCreatureGallery(ps, cardDB, engine, pi);
     // G1 (A09-11): Goldsperre - nur Auswahlen mit Gesamtkosten 0 (Stufe 0) sind waehlbar
-    if (ps.goldLocked) gallery = gallery.filter(e => e.level === 0); // stufe-ok: Kreatur, kein Spell (Kreaturen aus Deck/Hand)
+    const je = preisJeStufe(engine, pi, require('./_hand-resolve').getResolvingHandIndex(ps));
+    gallery = gallery.filter(e => engine.canAffordGold(pi, e.level * je, CARD_NAME)); // stufe-ok: Kreatur, kein Spell (Kreaturen aus Deck/Hand)
     if (gallery.length === 0) return { cancelled: true };
 
     const creaturePick = await engine.promptGeneric(pi, {
       type: 'cardGallery',
       cards: gallery,
       title: CARD_NAME,
-      description: `Choose a level ${MAX_LEVEL} or lower Creature (cost: 10 × its level).`,
+      description: `Choose a level ${MAX_LEVEL} or lower Creature (cost: ${je} × its level).`,
       confirmLabel: '✨ Summon as Illusion!',
       confirmClass: 'btn-info',
       cancellable: true,
@@ -132,10 +139,10 @@ module.exports = {
     // Effective level — matches what the gallery shows the player (a
     // rebated Whoolmoth presented as Lv0 should also cost 0 gold).
     const level      = chosenCd ? engine.effectiveCardLevel(chosenCd, pi) : 0;
-    const goldCost   = level * COST_PER_LEVEL;
+    const goldCost   = level * je;
 
     // Verify the player can afford it
-    if ((ps.gold || 0) < goldCost || (goldCost > 0 && ps.goldLocked)) return { cancelled: true };   // G1 (A09-11): Goldsperre
+    if (!engine.canAffordGold(pi, goldCost, CARD_NAME)) return { cancelled: true };   // G1 (A09-11): Goldsperre
 
     // ── Step 2: pick a free support zone ────────────────────────────────
     // Place can target ANY of the player's Heroes' Support Zones —

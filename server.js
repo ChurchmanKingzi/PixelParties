@@ -10380,6 +10380,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   try {
     gs._gewirkteStufe = {
       cardName, turn: gs.turn, pi,
+      fighting: require('./cards/effects/_hooks').heroFightingLevel(room.engine, heroOwner, heroIdx),   // Gobbo: Stand beim Spielen
       level: room.engine.effectiveCardLevel(cardData, pi, { heroIdx, handIdx: fromCreation ? undefined : handIndex }),
     };
   } catch { delete gs._gewirkteStufe; }
@@ -14101,7 +14102,9 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
   let _effektT0 = 0;
   try {
     chainResult = await room.engine.executeCardWithChain({
-      cardName: potionName, owner: pi, cardType, goldCost: goldCost || 0,
+      cardName: potionName, owner: pi, cardType,
+      // Karten mit eigener Kostenrechnung nennen dem Reaktionsfenster ihren WIRKLICHEN Preis (Key, Rusty Touch, Tool Freezer).
+      goldCost: script.manualGoldCost ? room.engine.eigenerArtefaktPreis(pi, potionName, goldCost || 0, selectedIds, validTargets) : (goldCost || 0),
       // W74b (Flesh-Eating Swarm Trap): waehlt der Trank genau EINEN Helden (und sonst nichts), ist das der gewaehlte Held.
       chosenHero: (() => {
         const ids = Array.isArray(selectedIds) ? selectedIds : [];

@@ -317,7 +317,7 @@ module.exports = {
       const name = helHero._helEffectArtifactName;
       const cardDB = engine._getCardDB();
       const cd = name ? cardDB[name] : null;
-      const cost = cd ? (cd.cost || 0) : 0;
+      const cost = cd ? engine.artifactPlayCost(pi, name, undefined, { heroIdx: helHeroIdx, heroOwner: feld }).cost : 0;   // „by paying its Cost“: samt Rabatten und Aufschlaegen (Fern, Rusting Crystal …)
 
       const doDefeat = async (reason) => {
         engine.log('hel_upkeep_defeat', {

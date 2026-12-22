@@ -391,7 +391,7 @@ module.exports = {
     const skipNegate = summonedScript?.bypassNecromancyNegation === true;
     const hostHero = hps.heroes?.[heroIdx];
     let vacarnBypass = false;
-    if (hostHero?.name === 'Vacarn, the Dark Goblin Necromancer' && hostHero.hp > 0) {
+    if (hostHero && require('./_gained-effects-shared').heldenEffektWirkt(engine, feld, heroIdx, 'Vacarn, the Dark Goblin Necromancer')) {   // auch gewonnen, nie negiert
       const { isSkeletonCreature } = require('./_skeleton-shared');
       if (isSkeletonCreature(creatureName, engine)) vacarnBypass = true;
     }

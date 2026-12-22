@@ -60,15 +60,8 @@
 //    is what flies the full route. Same `play_ram_animation`
 //    event "The Yeeting" uses for its dash.
 //
-//  • Sacrifice timing: destroyCard fires AFTER
-//    the damage lands. Lets the catapulted Creature
-//    stay tracked through phase 1 + phase 2 + the
-//    damage application; only then does
-//    `onCreatureSacrificed` fire and the corpse
-//    routes to discard. The order matches every
-//    other sacrifice-then-payoff card in the
-//    codebase (Loyal Rottweiler, Gigantisaur King
-//    Trex auto-tribute, etc.).
+//  • Das Opfer ist der Preis: es wird VOR dem Schuss bezahlt (`_opferBezahlen`). Wird es gerettet,
+//    verpufft der Effekt (wie bei Occultism).
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Brackle, the Catapulting Turtle';
@@ -114,9 +107,27 @@ const ANIM_TOTAL_MS  = DESTROY_AT_MS + DISCARD_MS;
  *  summoning-sickness filter. Pure read, side-effect-free. */
 function _eligibleSacrificeCandidates(engine, pi, ausser) {
   const turn = engine.gs.turn || 0;
-  return engine.getSacrificableCreatures(pi).filter(c =>
-    c.inst.turnPlayed !== turn && !(ausser && ausser.includes(c.inst.id)),
-  );
+  // Zentraler Opfer-Sammler: ohne unbesiegbare Leihgaben (Deepsea Succubus), mit Hand-Ersatz (Chosen Sacrifice).
+  return engine._collectSacrificeCandidates(pi, { filter: c =>
+    c.inst.turnPlayed !== turn && !(ausser && ausser.includes(c.inst.id)) }, null)
+    .filter(c => !(ausser && ausser.includes(c.inst.id)));
+}
+
+/**
+ * Das Opfer ist der PREIS und wird vor dem Treffer bezahlt. `false`: die Creature wurde gerettet (Barrier of Undying, Pythia …) — der Preis ist nicht bezahlt, der Effekt verpufft.
+ * `skipPileTransfer`: der Katapultflug zeigt den Weg in die Ablage selbst.
+ */
+async function _opferBezahlen(engine, source, inst, ohneFlug) {
+  await engine.runHooks('onCreatureSacrificed', {
+    creature: inst, cardName: inst.name, owner: inst.owner, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, source, _skipReactionCheck: true,
+  });
+  if (inst.zone === 'hand') { engine.handErsatzAblegen(inst); return true; }
+  delete engine.gs._opferFizzle;
+  await engine.actionDestroyCard(source, inst, { isSacrifice: true, ...(ohneFlug ? { skipPileTransfer: true } : {}) });
+  if (!engine.gs._opferFizzle) return true;
+  engine.log('sacrifice_fizzle', { card: CARD_NAME, player: engine.gs.players[source.owner]?.username, reason: 'saved' });
+  engine.sync();
+  return false;
 }
 
 module.exports = {
@@ -177,7 +188,7 @@ module.exports = {
   },
 
   // W40a (Al, 22.10.2026, Punkt 3): `wdh` = Wiederholung durch Idej Sword - Kunagi — „Im Fall von Brackle wäre dafür ein zweites Opfer nötig": die Wiederholung verlangt ein WEITERES Opfer
-  // (`wdh.ausser` = das Opfer des ersten Schlags, das erst NACH dem Schlag abgelegt wird, ist nicht noch einmal wählbar); gibt es keins, findet sie nicht statt und kostet nichts.
+  // (`wdh.ausser` = das Opfer des ersten Schlags ist nicht noch einmal wählbar); gibt es keins, findet sie nicht statt und kostet nichts.
   async onHeroEffect(ctx, wdh) {
     const engine = ctx._engine;
     const gs = engine.gs;
@@ -199,7 +210,12 @@ module.exports = {
       const candidates = _eligibleSacrificeCandidates(engine, pi, wdh && wdh.ausser);
       if (candidates.length === 0) return false;
 
-      const sacTargets = candidates.map(c => ({
+      const sacTargets = candidates.map(c => c._fromHand ? {
+        id: `hand-${c.inst.owner}-${(ps.hand || []).indexOf(c.cardName)}`,
+        type: 'hand', owner: c.inst.owner, handIndex: (ps.hand || []).indexOf(c.cardName), heroIdx: -1, slotIdx: -1,
+        cardName: c.cardName, cardInstance: c.inst,
+        _meta: { maxHp: c.maxHp, level: c.level },   // stufe-ok: Kreatur
+      } : ({
         id: `equip-${c.inst.owner}-${c.inst.heroIdx}-${c.inst.zoneSlot}`,
         type: 'equip',
         owner: c.inst.owner, heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot,
@@ -218,7 +234,7 @@ module.exports = {
         confirmClass: 'btn-warning',
         cancellable: true,
         exclusiveTypes: true,
-        maxPerType: { equip: 1 },
+        maxPerType: { equip: 1, hand: 1 },
         maxTotal: 1,
         minRequired: 1,
         autoConfirm: true,
@@ -235,8 +251,9 @@ module.exports = {
       // interleaved effect could have moved / destroyed / sickness-flipped
       // the Creature between picker render and pick.
       if ((creatureInst.controller ?? creatureInst.owner) !== pi) continue;
-      if (creatureInst.zone !== 'support') continue;
-      if (creatureInst.turnPlayed === gs.turn) continue;
+      const ausHand = creatureInst.zone === 'hand';
+      if (creatureInst.zone !== 'support' && !ausHand) continue;
+      if (!ausHand && creatureInst.turnPlayed === gs.turn) continue;
       if (creatureInst.faceDown) continue;
 
       // Snapshot the damage amount NOW so subsequent damage application
@@ -278,11 +295,7 @@ module.exports = {
       const quelleNeg = { name: CARD_NAME, owner: pi, heroIdx: brackleHeroIdx,
         ...((ctx.cardHeroOwner ?? pi) !== pi ? { heroOwner: ctx.cardHeroOwner } : {}) };
       await engine.zaehleAlsArt('attack', { pi, heroIdx: brackleHeroIdx, heroOwner: ctx.cardHeroOwner ?? pi, name: CARD_NAME });
-      await engine.runHooks('onCreatureSacrificed', {
-        creature: creatureInst, cardName: creatureInst.name, owner: creatureInst.owner,
-        heroIdx: creatureInst.heroIdx, zoneSlot: creatureInst.zoneSlot, source: quelleNeg, _skipReactionCheck: true,
-      });
-      await engine.actionDestroyCard(quelleNeg, creatureInst, { fireCreatureDeath: true });
+      await _opferBezahlen(engine, quelleNeg, creatureInst, false);
       engine.log('brackle_catapult', { player: ps.username, hero: CARD_NAME, sacrificed: creatureInst.name, damage: baseDamage, negated: true });
       engine.sync();
       return true;
@@ -320,12 +333,23 @@ module.exports = {
     if (target.type === 'creature' || target.type === 'equip') {
       catapultEvent.targetZoneSlot = target.slotIdx;
     }
-    engine._broadcastEvent('play_brackle_catapult', catapultEvent);
-    await engine._delay(DAMAGE_LAND_MS);
-
-    // ── Step 5: deal damage as an Attack ─────────────────────────────────
+    // ── Step 4: das Opfer bezahlen (vor dem Schuss: ein gerettetes Opfer laesst den Effekt verpuffen, der Einsatz bleibt verbraucht) ──
+    const ausHand = creatureInst.zone === 'hand';
+    const opferName = creatureInst.name;
     const source = { name: CARD_NAME, owner: pi, heroIdx: brackleHeroIdx,
       ...((ctx.cardHeroOwner ?? pi) !== pi ? { heroOwner: ctx.cardHeroOwner } : {}) };   // Styx 28.9.
+    if (!ausHand) engine._broadcastEvent('play_brackle_catapult', { vorab: true, discardOwner: catapultEvent.discardOwner, cardName: opferName });
+    if (!(await _opferBezahlen(engine, source, creatureInst, !ausHand))) return true;
+    if (ausHand) {   // Handkarte: kein Platz auf dem Brett, von dem sie losfliegen koennte — nur der Einschlag
+      await engine._delay(HOLD_MS);
+      engine._broadcastEvent('play_zone_animation', { type: 'explosion', owner: target.owner, heroIdx: catapultEvent.targetHeroIdx, zoneSlot: catapultEvent.targetZoneSlot ?? -1 });
+      await engine._delay(IMPACT_MS);
+    } else {
+      engine._broadcastEvent('play_brackle_catapult', catapultEvent);
+      await engine._delay(DAMAGE_LAND_MS);
+    }
+
+    // ── Step 5: deal damage as an Attack ─────────────────────────────────
     // W32a (Al, 22.10.2026): der Treffer zählt als Attack — Attack-Reaktionen (Magic Topaz, Arrows …) über die virtuelle Attack-Kette; das Opfer (Kosten) bleibt bezahlt, auch wenn sie den Treffer negiert.
     await engine.alsAttackKette({ name: CARD_NAME, pi, heroIdx: brackleHeroIdx, heroOwner: ctx.cardHeroOwner ?? pi, ziele: [target], wiederhole: () => module.exports.onHeroEffect(ctx, { ausser: [...((wdh && wdh.ausser) || []), creatureInst.id] }), resolve: async () => {
     if (target.type === 'hero') {
@@ -342,44 +366,10 @@ module.exports = {
     return true;
     } });
 
-    // Wait for the IMPACT phase to finish before running the
-    // sacrifice — the explosion at the target plays during this
-    // window, and we want the destroy to land at the moment the
-    // catapulted Creature is about to fly off to the discard pile.
-    // The client's pre-suppressed diff-detector will see the new
-    // discard entry and skip its own animation, leaving our
-    // brackle_catapult overlay's third-phase (target → discard) as
-    // the sole visual flight.
-    await engine._delay(DESTROY_AT_MS - DAMAGE_LAND_MS);
-
-    // ── Step 6: sacrifice the Creature ───────────────────────────────────
-    // Fire ON_CREATURE_SACRIFICED with the live inst BEFORE the destroy
-    // so listeners (Loyal Shepherd-style chain triggers, future
-    // sacrifice-counters) see the right zone + counters. destroyCard
-    // then fires ON_CREATURE_DEATH downstream — sacrificing is a
-    // sub-type of dying.
-    await engine.runHooks('onCreatureSacrificed', {
-      creature: creatureInst,
-      cardName: creatureInst.name,
-      owner: creatureInst.owner,
-      heroIdx: creatureInst.heroIdx,
-      zoneSlot: creatureInst.zoneSlot,
-      source,
-      _skipReactionCheck: true,
-    });
-    // `skipPileTransfer: true` — the catapult animation owns the
-    // corpse's flight from target → discard via the `play_brackle_
-    // catapult` overlay's third phase. Letting actionDestroyCard's
-    // auto-emit fire would overlay a SECOND slot-anchored flight
-    // on top of the catapult arc and double-animate. The card's
-    // dedicated `brackleDiscardSuppressRef` suppression in the
-    // frontend already covers the diff-detector flight.
-    await engine.actionDestroyCard(source, creatureInst, { fireCreatureDeath: true, skipPileTransfer: true });
-
     engine.log('brackle_catapult', {
       player: ps.username,
       hero: CARD_NAME,
-      sacrificed: creatureInst.name,
+      sacrificed: opferName,
       damage: baseDamage,
       target: target.cardName,
     });
@@ -390,7 +380,7 @@ module.exports = {
     // otherwise the engine starts processing the next thing (next
     // hero effect, phase advance, etc.) before the catapult overlay
     // has visibly landed in the discard pile.
-    await engine._delay(ANIM_TOTAL_MS - DESTROY_AT_MS);
+    if (!ausHand) await engine._delay(ANIM_TOTAL_MS - DAMAGE_LAND_MS);
     return true;
   },
 };

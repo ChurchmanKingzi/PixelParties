@@ -164,6 +164,8 @@ module.exports = {
       // Only fire once — first turn ever
       if (ctx.card.counters.barkerUsed) return;
       ctx.card.counters.barkerUsed = 1;
+      // „At the start of your FIRST turn": wer den Effekt spaeter gewinnt (Pseudonia, Initiation Ritual) oder Barker wiederbelebt, hat ihn verpasst.
+      if (ctx._engine.gs._zugNr?.[ctx.cardOwner]?.vorher != null) return;
 
       const engine = ctx._engine;
       const gs = ctx.players;

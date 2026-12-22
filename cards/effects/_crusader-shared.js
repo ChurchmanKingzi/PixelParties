@@ -141,10 +141,13 @@ async function zugEndeKreislauf(ctx, selbstName) {
   const gs = engine.gs;
   const inst = ctx.card;
   if (!inst || inst.zone !== 'support') return;
-  const pi = inst.controller ?? inst.owner;
-  const ps = gs.players[pi];
-  if (!ps) return;
+  // Ausruestung in Zonen eines uebernommenen Heroes wirkt fuer den, der ihn kontrolliert: Zug, Deck und Hand des Kontrolleurs `pi`, Held und Platz auf der Brettseite `feld`.
+  const feld = engine.physicalSide(inst);
   const heroIdx = inst.heroIdx;
+  const pi = engine.kontrolleurVonHeld(feld, heroIdx);
+  const ps = gs.players[pi];
+  const feldPs = gs.players[feld];
+  if (!ps || !feldPs) return;
 
   // „At the end of YOUR turn" — nur im eigenen Zug.
   if (gs.activePlayer !== pi) return;
@@ -156,11 +159,12 @@ async function zugEndeKreislauf(ctx, selbstName) {
   // ── 2) Nachfolger suchen: ein ANDERES Crusader's aus Deck oder Hand ─
   // Ein toter Held bekommt nichts (Als Ruling 11.8.) — und wenn der
   // Platz fehlt, bleibt es beim Abwurf.
-  const hero = ps.heroes?.[heroIdx];
+  const hero = feldPs.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return;
+  if (feld !== pi && !engine.kontrollRechte(feld, heroIdx).ausruesten) return;
   // „You can only equip this card to a "Cecilia, the Harrowing Crusader"": an der aufgestiegenen Damsel Cecilia fallen die Artefakte am Rundenende einfach ab, ein
   // Nachfolger darf nicht an sie (Spielgestalter 22.12.2026).
-  if (!darfAufHeld(gs, pi, heroIdx, engine)) return;
+  if (!darfAufHeld(gs, feld, heroIdx, engine)) return;
 
   const ausDeck = [...new Set((ps.mainDeck || []).filter(
     n => istCrusaderArtefakt(n) && n !== selbstName))];
@@ -189,7 +193,7 @@ async function zugEndeKreislauf(ctx, selbstName) {
   }
   if (!gewaehlt) return;
 
-  const platz = freierPlatz(ps, heroIdx);
+  const platz = freierPlatz(feldPs, heroIdx);
   if (platz < 0) return;
 
   // Aus der Quellzone nehmen — und nur dann weitermachen, wenn das
@@ -207,11 +211,12 @@ async function zugEndeKreislauf(ctx, selbstName) {
   engine._broadcastEvent('card_reveal', { cardName: gewaehlt.name });
   await engine._delay(250);
 
-  const neu = engine.safePlaceInSupport(gewaehlt.name, pi, heroIdx, platz);
+  const neu = engine.safePlaceInSupport(gewaehlt.name, feld, heroIdx, platz);
   if (!neu?.inst) {
     engine.legeInStapel(engine.handKartenBesitzerPs(ps, gewaehlt.name), 'discard', gewaehlt.name);   // W63c: Ablage des permanenten Besitzers
     return;
   }
+  if (feld !== pi) neu.inst.originalOwner = pi;   // Ablage beim Kontrolleur
   await engine.runHooks('onPlay', {
     _onlyCard: neu.inst, playedCard: neu.inst, cardName: gewaehlt.name,
     zone: 'support', heroIdx, zoneSlot: neu.actualSlot,

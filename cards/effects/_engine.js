@@ -4468,6 +4468,7 @@ class GameEngine {
       const _g = hookCtx.leavingCard || hookCtx.card;
       if (_g?.name) require('./_multizone-shared').raeumeZonen(this, _g, { seite: hookCtx.fromOwner ?? this.physicalSide(_g), heroIdx: hookCtx.fromHeroIdx ?? _g.heroIdx, slot: hookCtx.fromZoneSlot ?? _g.zoneSlot });
       require('./_skullmael-shared').abgleichen(this);
+      if (this._ritualErben) this.angelegteHeldenEffekteAbgleichen();
     } else if (hookName === HOOKS.ON_CARD_ENTER_ZONE || hookName === HOOKS.ON_PLAY) {
       const _e = hookCtx?.enteringCard || hookCtx?.playedCard;
       if (_e?.zone === ZONES.SUPPORT) require('./_multizone-shared').belegeZonen(this, _e);
@@ -28314,7 +28315,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps || (ps.creationZone || []).length === 0) return false;
     // W16f (H04-18): "While YOU control this Hero" - Kontrolle statt Spalte: ein gestohlener Crestina öffnet den Vorrat des Diebs,
     // nicht mehr den des Besitzers.
-    for (const { hero } of this.heroesControlledBy(playerIdx)) {
+    for (const { hero, physOwner, heroIdx } of this.heroesControlledBy(playerIdx)) {
       if (hero?.name !== CRESTINA_ASCENDED) continue;
       // tot — ausser `opts.schadensberechnung` und der Tod ist im laufenden
       // Flaechenschlag nur vorgemerkt (Todes-Aufschub 28.9.)
@@ -28322,6 +28323,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (hero.hp <= 0 && hero !== this._heldImKO && !(opts.schadensberechnung && this.heldTodAufgeschoben(hero))) continue;
       const st = hero.statuses || {};
       if (st.frozen || st.stunned || st.webbed || st.negated || st.bound) continue;
+      if (hero.hp > 0 && this._isHeroEffectSilenced(physOwner, heroIdx)) continue;   // Mummy Token, Piggyfied Hero: negiert ohne Status
       return true;
     }
     return false;
@@ -31171,9 +31173,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ Stufen-Regel (16.12.2026): auch der Sofort-Guss merkt die AKTUELLE Stufe seines Spells (`gs._gewirkteStufe`, wie `doPlaySpell`) — Anti Magic (Nicht-Schadens-Tor `_isHeroSpellProtected`),
     // Saya, Klaus, Tarleinn, Iceage lesen sie. Hand-Kopie: `handIdx` (Handrabatte, Ethan); Deck/Ablage/Gelöschte: Flug-Stufe (Castle & Co., kein Handzuschlag).
     const _gewirkteVorher = this.gs._gewirkteStufe;
-    if (cardData.cardType === 'Spell') {
+    if (cardData.cardType === 'Spell' || cardData.cardType === 'Attack') {
       try {
-        this.gs._gewirkteStufe = { cardName, turn: this.gs.turn, pi: playerIdx, level: this.effectiveCardLevel(cardData, playerIdx, fromZone === 'hand' && pool === ps.hand ? { heroIdx, handIdx: poolIndex } : { heroIdx, pileSide: 'flug' }) };
+        this.gs._gewirkteStufe = { cardName, turn: this.gs.turn, pi: playerIdx, fighting: require('./_hooks').heroFightingLevel(this, wirkerSeite, heroIdx), level: this.effectiveCardLevel(cardData, playerIdx, fromZone === 'hand' && pool === ps.hand ? { heroIdx, handIdx: poolIndex } : { heroIdx, pileSide: 'flug' }) };
       } catch { /* ohne Merkzettel: Fallback über effectiveCardLevel */ }
     }
     try {
@@ -34382,6 +34384,18 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * Preis eines Artifacts mit eigener Kostenrechnung (`manualGoldCost`) fuer die gewaehlten Ziele: Grundpreis je Ziel (`goldPerTarget`: Beer, Book of Doom, Cool Presents) oder die Summe
+   * der Zielpreise (`t.cost`: Capture Net, Dark Gear). Kartenpreise, die erst in der Aufloesung entstehen, bleiben beim Grundpreis.
+   */
+  eigenerArtefaktPreis(playerIdx, cardName, grundpreis, selectedIds, validTargets) {
+    const sk = loadCardEffect(cardName);
+    const gewaehlt = (selectedIds || []).map(id => (validTargets || []).find(t => t && t.id === id)).filter(Boolean);
+    if (sk?.goldPerTarget) return grundpreis * gewaehlt.length;
+    const jeZiel = gewaehlt.filter(t => Number.isFinite(t.cost));
+    return jeZiel.length > 0 ? jeZiel.reduce((n, t) => n + t.cost, 0) : grundpreis;
+  }
+
+  /**
    * ★ ARTEFAKT-PREIS AUS EINER HAND (Als Befund 26.9.)
    *
    * Einzige Rechnung fuer „was kostet DIESE Handkarte jetzt?". Vorher
@@ -37577,6 +37591,24 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     fps.supportZones[heroIdx][slotIdx] = [cardName];
     return false;
+  }
+
+  /**
+   * Ein aus der HAND bezahltes Opfer (Chosen Sacrifice & Co.: `sacrificableFromHand`) in die Ablage seines Besitzers legen. Kein ON_CREATURE_DEATH — die Karte war nie auf dem
+   * Brett. `onCreatureSacrificed` feuert der Aufrufer VORHER (Belohnung der Karte vor dem Flug).
+   */
+  handErsatzAblegen(sacInst) {
+    const subPs = this.gs.players[sacInst.owner];
+    const besitzer = this.gs.players[this.kartenBesitzerVon(sacInst)] || subPs;   // W3/W5a: Ablage des permanenten Besitzers
+    const hi = (subPs?.hand || []).indexOf(sacInst.name);
+    this._broadcastEvent('play_pile_transfer', {
+      owner: sacInst.owner, cardName: sacInst.name, from: 'hand', to: 'discard', fromHandIdx: hi >= 0 ? hi : 0,
+    });
+    if (hi >= 0) this.takeFromPileSync(subPs, 'hand', hi);
+    if (besitzer) this.legeInStapel(besitzer, 'discard', sacInst.name);
+    sacInst.zone = 'discard'; sacInst.heroIdx = -1; sacInst.zoneSlot = -1;
+    this._untrackCard(sacInst.id);
+    this.sync();
   }
 
   /** All own non-face-down creatures eligible as tributes right now. */
@@ -42503,6 +42535,48 @@ this._deathWatch = (this._deathWatchStack || []).length
     // 25.10.2026 (Xal-Runde 5): ein gewonnener Xal-Effekt (`abilitiesInSupportZones`) gibt dem Helden die Erlaubnis zurück — Abilities, die seit Xaliburs Abgang nur
     // wegen der Leafagami Snake in seinen Support Zonen liegen und schlafen, gelten wieder. (`syncSupportAbilities` gleicht in beide Richtungen ab.)
     if (offen.length > 0) await this.syncSupportAbilities(pi, heroIdx);
+  }
+
+  /**
+   * „That Hero gains the effect of the Hero equipped to it" (Initiation Ritual): die angelegte Heldenkarte (`counters._ritualErbe`) gibt ihrem Wirt den Effekt, solange sie an ihm
+   * liegt — auch nach einem Umhaengen. Haken laufen ueber die Karte selbst; hier wird nur der NAME am Helden gefuehrt (`gainedEffectNames`), an dem Vertraege und Flaggen haengen.
+   * Abgeglichen beim Anlegen, bei jedem Zonenwechsel und in `sync()`.
+   */
+  angelegteHeldenEffekteAbgleichen() {
+    const soll = new Map();
+    for (const inst of this.cardInstances) {
+      if (!inst.counters?._ritualErbe || inst.zone !== ZONES.SUPPORT || inst.faceDown) continue;
+      const seite = this.physicalSide(inst);
+      const hero = this.gs.players[seite]?.heroes?.[inst.heroIdx];
+      if (!hero?.name || hero.name === inst.name) continue;
+      inst.counters._gainedEffectFor = inst.heroIdx;
+      inst.counters._gainedInited = true;
+      if (!soll.has(hero)) soll.set(hero, new Set());
+      soll.get(hero).add(inst.name);
+    }
+    if (soll.size === 0 && !this._ritualErben) return;
+    this._ritualErben = soll.size > 0;
+    for (const ps of this.gs.players) {
+      for (const hero of ps?.heroes || []) {
+        if (!hero) continue;
+        const ist = hero._ritualEffekte || [];
+        const neu = [...(soll.get(hero) || [])];
+        if (ist.length === 0 && neu.length === 0) continue;
+        for (const n of ist) {
+          if (neu.includes(n)) continue;
+          hero.gainedEffectNames = (hero.gainedEffectNames || []).filter(x => x !== n);
+        }
+        const behalten = ist.filter(n => neu.includes(n));
+        for (const n of neu) {
+          if (behalten.includes(n) || (hero.gainedEffectNames || []).includes(n)) continue;   // schon anders gewonnen: nur einmal
+          (hero.gainedEffectNames = hero.gainedEffectNames || []).push(n);
+          behalten.push(n);
+        }
+        if (behalten.length) hero._ritualEffekte = behalten; else delete hero._ritualEffekte;
+        if (hero.gainedEffectNames && hero.gainedEffectNames.length === 0) delete hero.gainedEffectNames;
+        this._clearHeroScriptCache(hero);
+      }
+    }
   }
 
   /** Gegenstueck: der Effekt geht wieder weg (Fee verlaesst die Zone, Held stirbt …). */
@@ -69370,6 +69444,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   sync() {
     if (this._aborted) return;
+    if (this._ritualErben) this.angelegteHeldenEffekteAbgleichen();
     // v900: Sterbefenster-Diagnose — siehe `_deathWatch` im Todeszweig.
     if ((this._deathWatchStack || []).length && !this._fastMode && todesWacheAn()) {
       // ★ v1129: an ALLE offenen Fenster melden, nicht nur ans innerste.

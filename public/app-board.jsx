@@ -54245,7 +54245,13 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // Brackle, holds there visibly (via the load animation's `forwards`
     // fill), then catapults to the target. Hides the source slot for
     // the full animation so the original render doesn't show through.
-    const onBrackleCatapult = ({ sourceOwner, sourceHeroIdx, sourceZoneSlot, brackleOwner, brackleHeroIdx, targetOwner, targetHeroIdx, targetZoneSlot, targetType, discardOwner, cardName, loadMs, holdMs, fireMs, impactMs, discardMs }) => {
+    const onBrackleCatapult = ({ vorab, sourceOwner, sourceHeroIdx, sourceZoneSlot, brackleOwner, brackleHeroIdx, targetOwner, targetHeroIdx, targetZoneSlot, targetType, discardOwner, cardName, loadMs, holdMs, fireMs, impactMs, discardMs }) => {
+      if (vorab) {   // Das Opfer wird VOR dem Schuss bezahlt: nur den Ablageflug unterdruecken, den der Katapultflug gleich selbst zeigt.
+        const m = brackleDiscardSuppressRef.current, k = `${discardOwner}-${cardName}`;
+        m.set(k, (m.get(k) || 0) + 1);
+        setTimeout(() => { const n = m.get(k) || 0; if (n <= 1) m.delete(k); else m.set(k, n - 1); }, 4000);
+        return;
+      }
       const srcLabel     = ownerLbl(sourceOwner, myIdx);
       const brackleLabel = ownerLbl(brackleOwner, myIdx);
       const tgtLabel     = ownerLbl(targetOwner, myIdx);

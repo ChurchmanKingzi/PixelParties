@@ -74,7 +74,7 @@ module.exports = {
   async chooseAscensionCost(engine, pi, heroIdx, hs) {
     const seite = hs ?? pi;
     const ziele = zahlbar(engine, pi, heroIdx, seite);
-    if (ziele.length < ANZAHL) return null;
+    if (ziele.length < ANZAHL) return [];   // Bedingung erlassen (Divine Awakening, the Throne Robber): nichts zu zahlen (wie Heinz)
     const gewaehlt = await engine.promptEffectTarget(pi, ziele, {
       title: CARD_NAME,
       description: `Choose ${ANZAHL} Artifacts equipped to your other Heroes to send to the discard pile.`,
