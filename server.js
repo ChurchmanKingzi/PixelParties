@@ -10391,7 +10391,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     // Stale-flag safety net — mirror of the engine-side resolution starts:
   // clear a leaked `_spellNegatedByEffect` when an OUTERMOST spell
   // resolution begins (see preDamageMultiTargetWindow's depth-0 notes).
-  if ((gs._spellResolutionDepth || 0) === 0) { delete gs._spellNegatedByEffect; delete gs._negationWhole; delete gs._spellPlacedOnBoard; room.engine._visLog = []; }   // `_spellPlacedOnBoard`: Rest einer Area, die ein Creature-Effekt ins Spiel brachte
+  if ((gs._spellResolutionDepth || 0) === 0) { delete gs._spellNegatedByEffect; delete gs._negationWhole; delete gs._spellPlacedOnBoard; delete gs._spellReturnToHand; room.engine._visLog = []; }   // `_spellPlacedOnBoard`: Rest einer Area, die ein Creature-Effekt ins Spiel brachte
   gs._spellResolutionDepth = (gs._spellResolutionDepth || 0) + 1;
   // Resolving-Spell name stack: paired with the depth counter so
   // `addHeroStatus` / `actionAddBuff` / `_actionHealHeroImpl` can
@@ -10956,6 +10956,13 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     delete gs._ameShieldedHeroes;
     delete gs._ameDeclinedHeroes;
 
+    // „Add this card back to your hand instead …" (Rocket Fist) ist ein Hinzufügen: Vampire on Fire darf antworten und löscht sie stattdessen (Spielgestalter 22.12.2026, `spielkarteKehrtZurueck`).
+    // Die Karte liegt während des Fensters noch auf ihrem Handplatz.
+    let _rueckkehrGeloescht = false;
+    if (gs._spellReturnToHand && !gs._spellPlacedOnBoard && !_buddyTicket?.token) {
+      const _wohin = await room.engine.spielkarteKehrtZurueck(pi, cardName);
+      if (_wohin !== 'hand') { delete gs._spellReturnToHand; _rueckkehrGeloescht = _wohin === 'geloescht'; }
+    }
     const resolveHi = getResolvingHandIndex(ps);
     ps._resolvingCard = null;
     // ★★ v1225: AUSDRUECKLICHER FLUG auch auf dem Zauber-Weg.
@@ -10975,7 +10982,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       room.engine._broadcastEvent('play_pile_transfer', {
         fromOwner: pi, toOwner: spellPileOwner, cardName,
         from: fromCreation ? 'creation' : 'hand',
-        to: ((script && script.deleteOnUse) || _attaLoescht) ? 'deleted' : 'discard',
+        to: ((script && script.deleteOnUse) || _attaLoescht || _rueckkehrGeloescht) ? 'deleted' : 'discard',
         fromHandIdx: resolveHi,
       });
     }
@@ -10999,7 +11006,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
         // Fremde Herkunft (gestohlen, Magic Lamp) → Ablage des
         // URSPRUENGLICHEN Besitzers. Oben vor dem Flug ermittelt, damit
         // Flug und Landung denselben Stapel meinen.
-        if (_attaLoescht) gs.players[spellPileOwner].deletedPile.push(cardName);   // Atta: gelöscht statt abgelegt
+        if (_attaLoescht || _rueckkehrGeloescht) gs.players[spellPileOwner].deletedPile.push(cardName);   // Atta: gelöscht statt abgelegt (Vampire on Fire: statt zurück auf die Hand)
         else gs.players[spellPileOwner].discardPile.push(cardName);
       }
       // ★ INSTANZ IN DER ABLAGE WEITERLEBEN LASSEN (v808, Als Befund 6.9.).

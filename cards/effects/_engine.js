@@ -15541,6 +15541,16 @@ class GameEngine {
     return !!hookCtx.ersetzt;
   }
 
+  /**
+   * Wohin geht eine gespielte Karte, die „add this card back to your hand instead of sending it to your discard pile" sagt (Marke `gs._spellReturnToHand`, Rocket Fist)? Eine Stelle für den Hauptweg
+   * (server.js) und den Sofort-Guss. Spielgestalter 22.12.2026 (Vampire on Fire): „Ja, darf reagieren" — die Rückkehr IST ein Hinzufügen und läuft durch das Hand-Zugangs-Tor.
+   * @returns {Promise<'hand'|'geloescht'|'ablage'>}   'ablage' = Hand-Sperre („cannot … add cards to your hand"): der normale Weg in die Ablage
+   */
+  async spielkarteKehrtZurueck(pi, cardName) {
+    if (this.handZugangGesperrt(pi)) return 'ablage';
+    return await this.handZugangErsatz(pi, cardName, { art: 'spiel', source: cardName }) ? 'geloescht' : 'hand';
+  }
+
   /** Hält ein Gegner der Hand `pi` eine Hand-Reaktion, die ein Hinzufügen ersetzt (Skript-Flag `ersetztHandZugang`)? Billige Vorprüfung für `handZugangErsatz`. */
   _zugangsErsatzHoerer(pi) {
     for (const opp of this.opponentsOf(pi)) {
@@ -30661,6 +30671,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Abbruch in der Zielwahl verraet nichts), bei der CPU sofort (sie
     // hat nichts zu verbergen, und der Auftritt soll der Wirkung vorangehen).
     let _placedVorher = false, _aufsBrett = false;   // v1364
+    let _zurueckVorher = false, _kehrtZurueck = false;   // Rocket Fist
     let _buddyTicket = null;   // W67a: Inyas Fantasy Buddy (gesetzt vor `afterSpellResolved`)
     const _auftritt = this.gussAuftrittBeginnen(cardName, playerIdx);   // v1339: gemeinsamer Helfer
     // Als Vorgabe 29.9.: Wirker-Seite fuer Stufenabfragen (wie doPlaySpell).
@@ -30727,6 +30738,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       // gehen. Jetzt: Stempel des aeusseren Wegs retten, eigenen auswerten.
       _placedVorher = this.gs._spellPlacedOnBoard;
       delete this.gs._spellPlacedOnBoard;
+      _zurueckVorher = this.gs._spellReturnToHand;   // dieselbe Bauart: „back to your hand" (Rocket Fist) gehört DIESEM Guss — sonst kehrte der nächste Spell aus der Hand zurück
+      delete this.gs._spellReturnToHand;
       if (_kettenNegiert) {
         // in der Kette negiert: der Rumpf läuft nie
       } else if (fromZone === 'hand' && pool === ps.hand) {
@@ -30799,6 +30812,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       _aufsBrett = !!this.gs._spellPlacedOnBoard || !!_buddyTicket?.token || inst.zone === ZONES.AREA;   // W67a: Inyas Token ersetzt die Ablage (Karte liegt als Buddy auf dem Brett)
       if (_placedVorher) this.gs._spellPlacedOnBoard = true;
       else delete this.gs._spellPlacedOnBoard;
+      _kehrtZurueck = !!this.gs._spellReturnToHand && !_aufsBrett;
+      if (_zurueckVorher) this.gs._spellReturnToHand = true;
+      else delete this.gs._spellReturnToHand;
       this.gs._spellResolutionDepth = Math.max(0, (this.gs._spellResolutionDepth || 1) - 1);
       if (cardData.cardType === 'Spell') this._popResolvingSpell();
       if (cardData.cardType === 'Spell' || cardData.cardType === 'Attack') this._popResolvingPlay();
@@ -30863,7 +30879,21 @@ this._deathWatch = (this._deathWatchStack || []).length
     // findet die Suche nichts — dann ist sie bereits woanders und wir
     // ruehren sie nicht an. Ohne diese Pruefung laege sie doppelt in
     // der Ablage.
-    if (_aufsBrett) {
+    // Rocket Fist: zurück auf die Hand statt in die Ablage — außer Vampire on Fire löscht sie stattdessen (`_attaLoescht`: derselbe Weg in den Gelöscht-Stapel).
+    let _rueckGeloescht = false;
+    if (_kehrtZurueck) {
+      const _ziel = await this.spielkarteKehrtZurueck(playerIdx, cardName);
+      if (_ziel !== 'hand') { _kehrtZurueck = false; if (_ziel === 'geloescht') _attaLoescht = _rueckGeloescht = true; }
+    }
+    if (_kehrtZurueck || (_rueckGeloescht && opts.bereitsInAblage)) {
+      if (fromZone === 'deck') {   // aus Deck/Ablage gewirkt (Chaos-Diamond): erst jetzt kommt sie auf die Hand; aus der Hand gespielt liegt sie noch dort
+        const _ablIdx = opts.bereitsInAblage ? ps.discardPile.lastIndexOf(cardName) : -1;
+        if (_ablIdx >= 0) this._takeFromPileCore(playerIdx, ps, ps.discardPile, 'discard', _ablIdx, cardName, {});
+        if (_kehrtZurueck) await this.handZugang(playerIdx, cardName, { source: cardName, ohneZugangsFenster: true });
+        else if (_ablIdx >= 0) this.legeInStapel(playerIdx, 'deleted', cardName, { flug: { von: 'discard' }, quelle: cardName });
+        this.sync();
+      }
+    } else if (_aufsBrett) {
       // v1364: die Karte liegt jetzt auf dem Brett (Attachment) — sie
       // verlaesst die Hand ohne Ablage und ohne Stapelflug.
       if (fromZone !== 'deck') {
