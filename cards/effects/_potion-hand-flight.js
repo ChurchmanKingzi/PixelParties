@@ -15,11 +15,21 @@
  */
 const { getResolvingHandIndex } = require('./_hand-resolve');
 
-/** `von` für `play_zone_animation`: Handplatz der gerade aufgelösten Potion (Rückfall: Stapel „Gelöscht"). */
+/** Stapelnamen der Engine → Datenattribut des Clients (`[data-my-<pile>]`, app-board.jsx `vonAufloesen`). */
+const CLIENT_STAPEL = { potionDeck: 'potion-deck', deck: 'deck', discard: 'discard', deleted: 'deleted' };
+
+/** Herkunft einer Potion, die NICHT aus der Hand aufgelöst wird (`loesePotionAus(…, { herkunft })`: Potion Launcher, Tuscan Mystic), sonst null. */
+function herkunft(engine, pi, cardName) {
+  const h = engine._potionHerkunft;
+  return h && h.pi === pi && h.name === cardName ? h : null;
+}
+
+/** `von` für `play_zone_animation`: Handplatz der gerade aufgelösten Potion; vom Trankstapel gespielt (Potion Launcher …) dieser Stapel (Rückfall: Stapel „Gelöscht"). */
 function quelle(engine, pi, cardName) {
   const ps = engine.gs.players[pi];
   const rc = ps?._resolvingCard;
   const hi = rc && !rc.fromCreation && rc.name === cardName ? getResolvingHandIndex(ps) : -1;
+  if (hi < 0) { const h = herkunft(engine, pi, cardName); if (h) return { owner: pi, pile: CLIENT_STAPEL[h.pile] || 'deleted' }; }
   return { owner: pi, pile: 'deleted', ...(hi >= 0 ? { handIdx: hi } : null) };
 }
 
@@ -44,6 +54,17 @@ function fruehAbflug(engine, pi, cardName) {
 function fruehAbflugZuZone(engine, pi, cardName, ziel) {
   const ps = engine.gs.players[pi];
   const rc = ps?._resolvingCard;
+  // Vom Trankstapel gespielt (Potion Launcher, Tuscan Mystic): die Karte fliegt von dort in ihre Zone (sie liegt schon nicht mehr im Stapel; der Aufrufer legt sie danach)
+  const h = (!rc || rc.name !== cardName) ? herkunft(engine, pi, cardName) : null;
+  if (h) {
+    if (h.geflogen) return false;
+    engine._broadcastEvent('play_pile_transfer', {
+      fromOwner: pi, toOwner: ziel.owner, cardName, from: h.pile, to: 'support',
+      toHeroIdx: ziel.heroIdx, toSlotIdx: ziel.slotIdx, landSfx: ziel.landSfx || 'placement',
+    });
+    h.geflogen = true;
+    return true;
+  }
   if (!rc || rc.fromCreation || rc.name !== cardName || rc.fruehFlug != null) return false;
   const hi = getResolvingHandIndex(ps);
   if (hi < 0) return false;
@@ -81,4 +102,4 @@ async function haltBisSichtbar(engine, t0, minMs) {
   if (rest > 0) await engine._delay(rest);
 }
 
-module.exports = { quelle, fruehAbflug, fruehAbflugZuZone, warteMitAbflug, abflugNachDrittel, haltBisSichtbar, HAND_MIN_MS };
+module.exports = { quelle, herkunft, fruehAbflug, fruehAbflugZuZone, warteMitAbflug, abflugNachDrittel, haltBisSichtbar, HAND_MIN_MS };

@@ -26,7 +26,13 @@ const { loadCardEffect } = require('./_loader');
 
 /** Kann die gewaehlte Potion ueberhaupt aufloesen — und wenn ja, wie? */
 async function loesePotionAus(engine, pi, potionName, opts = {}) {
-  const r = await loesePotionAusKern(engine, pi, potionName);
+  // `opts.herkunft` ('potionDeck' | 'deck' | 'discard'): wo die Potion liegt, wenn sie NICHT aus der Hand kommt (Potion Launcher, Tuscan Mystic). Die Animationen, die am Ort der
+  // Potion beginnen (`_potion-hand-flight.js`: Acid Vial, Life Serum, Boulder in a Bottle …), starten dann an diesem Stapel statt am Gelöscht-Stapel (Spielgestalter 22.12.2026).
+  const vorher = engine._potionHerkunft;
+  if (opts.herkunft) engine._potionHerkunft = { pi, name: potionName, pile: opts.herkunft };
+  let r;
+  try { r = await loesePotionAusKern(engine, pi, potionName); }
+  finally { engine._potionHerkunft = vorher; }
   // ★ Spielgestalter 20.12.2026 (Potion Launcher + Magnetic Potion unter Kazenas Sperre): eine Potion, die nicht wirken kann, verpufft SICHTBAR —
   // Aufdeck-Anzeige mit dem Negier-Bild (Glitch, 🚫), Negier-Klang und Logzeile, damit man sieht, dass sie zu Recht fehlschlägt.
   // `opts.ohneFizzleAnzeige`: der Aufrufer zeigt es selbst.

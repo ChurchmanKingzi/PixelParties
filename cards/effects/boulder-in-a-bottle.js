@@ -214,6 +214,9 @@ module.exports = {
       enteringCard: inst, toZone: 'support', toHeroIdx: ziel.heroIdx,
     });
     engine.sync();
+    // Die Potion liegt jetzt auf dem Brett: NICHT verbrauchen. Vom Trankstapel gespielt (Potion Launcher, Tuscan Mystic: `potionBleibtLiegen`) zählt nur dieser
+    // Rückgabewert — `afterPotionUsed` (unten) läuft dort nicht, sonst lag eine zweite Kopie im Gelöscht-Stapel. Aus der Hand: derselbe Ausgang über den `placed`-Zweig in server.js.
+    return { placed: true };
   },
 
   hooks: {

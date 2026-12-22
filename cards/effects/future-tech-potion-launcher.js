@@ -107,7 +107,7 @@ module.exports = {
 
     // „if possible" — fizzelt der Trank, ist die Aktivierung trotzdem
     // verbraucht.
-    const gewirkt = await loesePotionAus(engine, pi, name);
+    const gewirkt = await loesePotionAus(engine, pi, name, { herkunft: 'potionDeck' });   // Animationen der Potion beginnen am Trankstapel
 
     // ★ Gespielte Traenke werden GELOESCHT, nicht abgelegt (Als Regel
     //   21.8.) — samt sichtbarem Weg Trankstapel → Geloeschtes. Beides

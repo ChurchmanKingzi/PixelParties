@@ -127,7 +127,7 @@ module.exports = {
 
       let hatGewirkt = false;
       try {
-        hatGewirkt = await loesePotionAus(engine, pi, gewaehlt);
+        hatGewirkt = await loesePotionAus(engine, pi, gewaehlt, { herkunft: 'potionDeck' });   // Animationen der Potion beginnen am Trankstapel
       } catch (err) {
         // Fizzeln ist ein zulaessiger Ausgang (Als Ruling) — aber es
         // soll nicht still bleiben.

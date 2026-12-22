@@ -127,6 +127,9 @@ module.exports = {
   activeIn: ['support'],
   equipEffect: true,
 
+  // „You can only activate the effect of "Future Tech Fists" once per turn" (W13): auch Future Tech Mecha Pilot Heinz („trigger a second time") bekommt keinen zweiten Lauf angeboten.
+  hartEinmalProZug: true,
+
   canActivateEquipEffect(ctx) {
     const inst = ctx.card;
     if (!inst || inst.zone !== 'support') return false;
