@@ -1200,10 +1200,7 @@ async function promptOptionalOnSummon(ctx, title, message, opts = {}) {
  *  `opts.needsLevel`: der Aufrufer rechnet mit der STUFE der Creature (Deepsea
  *  Castle, Shapeshift: „level <= that Creature's") — Artifact Creatures haben
  *  keine (Als Ruling 9.10.) und bleiben dann draussen.
- *  `opts.ohneLeihgabe`: per Succubus & Co. GELIEHENE Kreaturen (`stolenBy`) bleiben draussen —
- *  sie stehen in der Zone eines GEGNERISCHEN Helden, Castle/Shapeshift sprechen aber von
- *  „Kreatur in einer Zone deiner/ihrer Helden" und schicken die Karte auf die Hand.
- *  `opts.heldenZonen` (Shapeshift, „a Creature in one of your Heroes' Support Zones"; Spielgestalter 22.12.2026): es zählt, wessen HELD die Zone hält — auch ein
+ *  `opts.heldenZonen` (Shapeshift, Deepsea Castle, „a Creature in one of your Heroes' Support Zones"; Spielgestalter 22.12.2026): es zählt, wessen HELD die Zone hält — auch ein
  *  übernommener Gegnerheld samt der Kreaturen, die dort stehen; nicht: die Zonen eines abgetretenen eigenen oder eines fremden Helden und die von Charme Lv3
  *  („its Support Zones are unaffected", `heroZonenGeschuetzt`). Fremde Kreaturen darin nur, wenn mein Effekt sie treffen und auf meine Hand legen darf (Boris). */
 function ownSupportCreatures(engine, pi, opts = {}) {
@@ -1221,7 +1218,6 @@ function ownSupportCreatures(engine, pi, opts = {}) {
         if (engine.kreaturGeschuetztVor({ name: opts.quelle || '', owner: pi }, inst, 'move', { gerichtet: true, nurSicher: true }).geschuetzt) continue;
       }
     } else if ((inst.controller ?? inst.owner) !== pi) continue;
-    if (opts.ohneLeihgabe && inst.stolenBy != null) continue;
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     if (opts.needsLevel && isArtifactCreature(cd)) continue;

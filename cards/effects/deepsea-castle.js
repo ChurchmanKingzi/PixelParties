@@ -46,9 +46,10 @@ const CARD_NAME = 'Deepsea Castle';
 
 // Creatures the activator controls that Deepsea Castle may bounce —
 // excludes any in a Diver-Helmet Hero's Support Zones (those are
-// "unaffected by Areas").
+// "unaffected by Areas"). „one of their Heroes' Support Zones": es zählt, wer den HELD gerade
+// kontrolliert, wie bei Shapeshift (Spielgestalter 22.12.2026; `heldenZonen`).
 function swappableCreatures(engine, pi) {
-  return ownSupportCreatures(engine, pi, { needsLevel: true, ohneLeihgabe: true, zoneLeerNachRueckgabe: true }).filter(inst => !isAreaImmuneInst(engine, inst));
+  return ownSupportCreatures(engine, pi, { needsLevel: true, heldenZonen: true, quelle: CARD_NAME, zoneLeerNachRueckgabe: true }).filter(inst => !isAreaImmuneInst(engine, inst));
 }
 
 // Effective level of a board Creature instance, with all live reducer

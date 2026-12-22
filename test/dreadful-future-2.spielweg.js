@@ -170,6 +170,20 @@ const SZENEN = {
     const ok = await H.doPlaySpell(t.room, 0, { cardName: 'Arms Trade', handIndex: 0, heroIdx: 1, charmedOwner: 1 });
     return { ok: !!ok, b: brett(t, 1)[1], besitzer: i.originalOwner, seite: t.e.physicalSide(i), atk: t.pb.heroes[1].atk, gold: t.ps.gold - gold };
   },
+  // Deepsea Castle tauscht auch beim übernommenen Hero (nicht beim abgetretenen, nicht unter Charme); Blood Moon wirkt an ihm für den, der ihn kontrolliert, aber nicht an einem anderen Helden derselben Spalte.
+  burgUndMond: async () => {
+    const lauf = async (seite, art, mond) => {
+      const t = antworten(szene({ phase: 2, handA: ['Bird'] }), { ids: ['hero-1-0'] });
+      t.gs.areaZones[0].push('Deepsea Castle'); t.e._trackCard('Deepsea Castle', 0, 'area', -1, -1).zone = 'area';
+      stelle(t, 'Deepsea Mummy', seite, 1, 0);
+      if (mond != null) stelle(t, 'Blood Moon under the Sea', mond, 1, 1);
+      if (art) await uebernimm(t, seite, 1, seite === 1 ? 0 : 1, art);
+      const hp = t.pb.heroes[0].hp;
+      const ok = await t.e.activateAreaEffect(0, 0, 'Deepsea Castle'); await t.e._runPostChainActions();
+      return { ok: ok !== false, brett: brett(t, seite)[1].split(',')[0], hand: t.ps.hand.join(), schaden: hp - t.pb.heroes[0].hp };
+    };
+    return { eigen: await lauf(0, null, 0), frei: await lauf(1, 'frei', 1), andereSpalte: await lauf(1, 'frei', 0), charme: await lauf(1, 'charme'), abgetreten: await lauf(0, 'frei') };
+  },
   // Kartentext: Damus platziert aus der Hand.
   damus: async () => ({ text: /place an "Ifrit" Creature from your hand into/.test(require('../data/cards.json').find(c => c.name.startsWith('Damus, the Prophet')).effect) }),
 };

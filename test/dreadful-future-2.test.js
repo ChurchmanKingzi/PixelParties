@@ -49,6 +49,11 @@ const FAELLE = [
     },
   }],
   ['armsTradeHin', 'Arms Trade: auch ein übernommener Hero darf die Ausrüstung tragen; sie bleibt meine Karte', { ok: true, b: 'The Sun Sword,,', besitzer: 0, seite: 1, atk: 70, gold: 14 }],
+  ['burgUndMond', 'Deepsea Castle und Blood Moon under the Sea wirken auch am übernommenen Hero', {
+    eigen: { ok: true, brett: 'Bird', hand: 'Deepsea Mummy', schaden: 50 }, frei: { ok: true, brett: 'Bird', hand: 'Deepsea Mummy', schaden: 50 },
+    andereSpalte: { ok: true, brett: 'Bird', hand: 'Deepsea Mummy', schaden: 0 },
+    charme: { ok: false, brett: 'Deepsea Mummy', hand: 'Bird', schaden: 0 }, abgetreten: { ok: false, brett: 'Deepsea Mummy', hand: 'Bird', schaden: 0 },
+  }],
   ['damus', 'Damus platziert die „Ifrit"-Creature aus der Hand', { text: true }],
 ];
 for (const [fall, text, soll] of FAELLE) test(text, () => { assert.deepEqual(E[fall], soll); });
