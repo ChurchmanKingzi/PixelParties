@@ -47,12 +47,22 @@
 //     Magic Mirror use.
 // ═══════════════════════════════════════════
 
-const { deleteCybugFuel, recoverCybugFuel, hasCybugFuel } = require('./_cybug-shared');
+const { cybugKosten, recoverCybugFuel, hasCybugFuel } = require('./_cybug-shared');
 
 const CARD_NAME = 'Cybug CENTIPEDE';
 const FUEL_CARD = 'Wheels';
 
+/** Greift der Effekt in dieser Lage noch? Vor dem Bezahlen und noch einmal beim Auflösen gefragt. */
+function wirkbar(ctx, sourceInfo) {
+  // Hand-lock guard: a race could lock the hand after the trigger;
+  // no Wheels is wasted on a draw that can't land.
+  return !ctx._engine.gs.players[ctx.cardOwner].handLocked;
+}
+
 module.exports = {
+  // Aktivierungskosten: vor dem Reaktionsfenster bezahlt, bei Negation nicht erstattet (Spielgestalter 22.12.2026).
+  paySurpriseCost: cybugKosten(FUEL_CARD, wirkbar),
+
   isSurprise: true,
   // Surprise zone for the pre-draw interrupt; support zone for the
   // post-activation Creature life (where the death hook fires).
@@ -81,7 +91,7 @@ module.exports = {
   },
 
   /**
-   * Pay the Wheels cost → der Beherrscher zieht dieselbe Anzahl.
+   * Kosten sind bezahlt (`paySurpriseCost`): der Beherrscher zieht dieselbe Anzahl.
    * KEIN Rueckgabewert mit `drawRedirected`: der Gegner zieht nach
    * dem Fenster ganz normal weiter (Balance-Aenderung v517).
    */
@@ -92,18 +102,7 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps) return null;
 
-    // Hand-lock guard — `surpriseBeforeOppDrawTrigger` already
-    // rejects when locked, but a race (Friendship Lv1 etc. locking
-    // mid-prompt) could leave us mismatched. Bail BEFORE paying so
-    // no Wheels is wasted on a redirect that can't land.
-    if (ps.handLocked) return null;
-
-    // Pay cost — `surpriseBeforeOppDrawTrigger` already verified
-    // availability, but a race (another effect just consumed the
-    // Wheels mid-prompt) could leave us empty-handed. Refuse the
-    // redirect cleanly so opp's draw still resolves.
-    const paid = await deleteCybugFuel(engine, pi, FUEL_CARD);
-    if (!paid) return null;
+    if (!wirkbar(ctx, sourceInfo)) return null;
 
     const count = sourceInfo?.count || 0;
     if (count > 0) {

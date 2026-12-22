@@ -14,6 +14,10 @@
 //  "Removing a chosen board card to a pile" rule, extended to
 //  hand→deleted and discard→hand pile flights).
 //
+//  Der Treibstoff sind AKTIVIERUNGSKOSTEN: `paySurpriseCost` bezahlt ihn
+//  vor jedem Gegenfenster (Boots of Hermes …); wird die Surprise negiert,
+//  bleibt er gelöscht (Spielgestalter 22.12.2026).
+//
 //  Centralizing here means a future Cybug Surprise just imports
 //  `deleteCybugFuel` + `recoverCybugFuel` rather than re-duplicating
 //  the hand/deck preference order or the animation broadcast.
@@ -138,8 +142,19 @@ function hasCybugFuel(gs, pi, fuelCardName) {
   return false;
 }
 
+/**
+ * `paySurpriseCost` einer Cybug-Surprise: bezahlt `fuelCardName`. `wirkbar(ctx, sourceInfo)` prüft vorher, ob der Effekt überhaupt noch greifen kann (Lage hat sich
+ * verändert, erzwungene Aktivierung ohne Auslöser) — dann kostet er nichts und entfällt.
+ */
+function cybugKosten(fuelCardName, wirkbar) {
+  return async function paySurpriseCost(ctx, sourceInfo) {
+    if (!wirkbar(ctx, sourceInfo)) return false;
+    return deleteCybugFuel(ctx._engine, ctx.cardOwner, fuelCardName);
+  };
+}
+
 module.exports = {
-  deleteCybugFuel,
+  cybugKosten,
   recoverCybugFuel,
   hasCybugFuel,
 };

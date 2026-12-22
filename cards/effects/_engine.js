@@ -51851,6 +51851,15 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     }
 
+    // Spielgestalter 22.12.2026 (Cybugs: „by deleting 1 …"): Aktivierungskosten einer Surprise — `paySurpriseCost(ctx, sourceInfo)` läuft VOR jedem Gegenfenster (Boots of Hermes, See
+    // through the Ruse, Kette) und wird bei Negation nicht erstattet; `false` = nicht bezahlt → der Effekt entfällt.
+    let kostenOffen = false;
+    if (typeof script.paySurpriseCost === 'function' && inst) {
+      const _kostenCtx = this._createContext(bakhmWirt ? this._leihSicht(inst, playerIdx, heroIdx) : inst, { sourceInfo });
+      try { kostenOffen = (await script.paySurpriseCost(_kostenCtx, sourceInfo)) === false; }
+      catch (err) { kostenOffen = true; console.error(`[Engine] paySurpriseCost for ${cardName} failed:`, err.message); }
+    }
+
     // ★ Z7c: „once per game" bei Surprises (Tharxian Horse) begrenzt die AKTIVIERUNG, nicht das Setzen. ★ Spielgestalter-Entscheidung 16.11.2026: die Aktivierung ist hier BEGONNEN (aufgedeckt,
     // Wisdom-Kosten bezahlt, kein Gegenfenster offen) — ab jetzt ist das Einmal-Limit verbraucht, auch wenn sie danach negiert wird (Boots of Hermes, Front Soldier, Kette …; früher Z7b: ganz
     // negiert = unverbraucht). Beim Auslöser gestempelt (`steuerer`). Die weitere Kopie im selben Fenster/Reaktionsfenster ist damit gesperrt (`_canHeroActivateSurprise`).
@@ -51950,7 +51959,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // Execute the surprise's effect (unless negated)
     let result = null;
-    if (!surpriseNegated && script.onSurpriseActivate && inst) {
+    if (!surpriseNegated && !kostenOffen && script.onSurpriseActivate && inst) {
       // Brain Spider aus einem Bakhm-Slot: der Effekt sieht die Karte beim Anwender (`_leihSicht`), die Instanz bleibt an ihrem echten Platz.
       const _sicht = bakhmWirt ? this._leihSicht(inst, playerIdx, heroIdx) : inst;
       const ctx = this._createContext(_sicht, { sourceInfo });
