@@ -154,6 +154,9 @@ module.exports = {
     if (!(await engine.takeFromPile(ps, 'discard', idx, { source: CARD_NAME }))) return;   // v820: Stapel-Schicht
     engine.legeInStapel(ps, 'deck', CARD_NAME, { mischen: true });   // sendet auch die Misch-Animation
 
+    // Freiwillige Aktivierung: der Gegner darf antworten (Stubborn Getaway — Spielgestalter 22.12.2026). Negiert: kein Schutz, die zurückgemischte Kopie bleibt bezahlt.
+    if (await engine._passivAusloesungNegiert(CARD_NAME, pi, heroIdx)) { engine.sync(); return {}; }
+
     engine._broadcastEvent('play_zone_animation', {
       type: 'shield_bubble', owner: seite, heroIdx, zoneSlot: -1,
     });

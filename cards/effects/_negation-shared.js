@@ -30,7 +30,7 @@ const NEGATION_NAMEN = new Set([
   'Future Tech Escape Device', 'Future Tech Weathercock', 'Ghostly Warning', 'Glass Wall', 'Homerun!', 'Idej Projection',
   'Intrude', 'Invisibility Cloak', 'Key, the Cursed Thief', 'Last Second Escape', 'Local Idol', 'Lunar Eclipse',
   'Magic Mirror', 'Misfire', 'MOE Shield', 'No Retreat!', 'Off Duty', 'Party Crasher', 'Preserving Puppet Vinny',
-  'Ragnarock', 'Reverse Trap', 'Rolling Boulder', 'Rusty Touch', 'Sculpture Guards', 'See through the Ruse', 'Silence',
+  'Ragnarock', 'Reverse Trap', 'Rolling Boulder', 'Rusty Touch', 'Sculpture Guards', 'See through the Ruse', 'Shamanic Curse', 'Silence',
   'Spearman', 'Spike Trap', 'Storm Ring', 'Strong Shield', 'Stubborn Getaway', 'Test Flight', 'Tharxian Horse',
   "The Master's Plan", 'Tool Freezer', 'Unguarded Gate', 'Winged Skeleton', 'Wowhalla, the Hall of the Cool',
 ]);
@@ -44,7 +44,7 @@ const SCHADEN_NAMEN = new Set([
 
 /** Karten, deren Aktivierung einen Attack/Spell UMLEITET („… is redirected to …", Stubborn Getaway). Neue Umleiter: hier eintragen oder im Skript `redirectEffect: true`. */
 const UMLEITUNG_NAMEN = new Set([
-  'Anti-Magnet', 'Challenge', 'Dream World Switcheroo', 'Martyry',
+  'Anti-Magnet', 'Challenge', 'Deepsea Encounter', 'Dream World Switcheroo', 'Martyry',
 ]);
 
 /** Karten, deren Aktivierung den Schaden eines Attacks/Spells SENKT („Reduce / Halve that damage", Stubborn Getaway). Neue Senker: hier eintragen oder im Skript `reductionEffect: true`. */
@@ -78,4 +78,15 @@ function vereiteltAttackSpell(cardName) {
   return !!(s && (s.redirectEffect || s.reductionEffect || s.isSurpriseRedirect || s.isBoardRedirect));
 }
 
-module.exports = { NEGATION_NAMEN, SCHADEN_NAMEN, UMLEITUNG_NAMEN, SENKUNG_NAMEN, istNegationsEffekt, negiertSchaden, vereiteltAttackSpell };
+/**
+ * Negiert/vereitelt das Kettenglied `glied` sein Ziel (das Glied darunter) in DIESER Lage wirklich? Karten, deren Negation an einer Bedingung hängt (Shamanic Curse: nur, wenn die erhöhte Stufe zu hoch
+ * ist), sagen es im Skript: `wuerdeNegieren(engine, zielglied|null)`. Ohne Angabe: ja.
+ */
+function wuerdeGeradeNegieren(engine, glied, ziel) {
+  const s = loadCardEffect(glied?.cardName);
+  if (typeof s?.wuerdeNegieren !== 'function') return true;
+  try { return !!s.wuerdeNegieren(engine, ziel || null); }
+  catch (err) { console.error('[wuerdeNegieren]', glied.cardName, err.message); return true; }
+}
+
+module.exports = { wuerdeGeradeNegieren, NEGATION_NAMEN, SCHADEN_NAMEN, UMLEITUNG_NAMEN, SENKUNG_NAMEN, istNegationsEffekt, negiertSchaden, vereiteltAttackSpell };

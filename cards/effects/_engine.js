@@ -46364,7 +46364,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   /**
    * ★ „Ursache" eines Kettenglieds (Stubborn Getaway, 16.12.2026): der Attack/Spell/Effekt, in dessen Verlauf das Glied entsteht — `quelle` des Fensters, sonst der gerade laufende Effekt
-   * (`_currentEffectSource`, gesetzt von `executeCardWithChain`/Hand-Spielwegen für die Dauer der Auflösung). `{ name, owner, heroIdx, cardType }` oder null. Muss VOR dem Umsetzen
+   * (`_currentEffectSource`, gesetzt von `executeCardWithChain`/Hand-Spielwegen für die Dauer der Auflösung). `{ name, owner, heroIdx, seite?, cardType }` oder null (`seite` = Brettseite des Helden, wenn bekannt). Muss VOR dem Umsetzen
    * der Quelle durch das eigene Fenster gelesen werden.
    */
   _ursacheKurz(quelle) {
@@ -46372,7 +46372,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     const name = q?.cardName || q?.name;
     if (!name) return null;
     const o = q.controller ?? q.owner ?? q.sourceOwner;
-    return { name, owner: Number.isInteger(o) ? o : undefined, heroIdx: Number.isInteger(q.heroIdx) ? q.heroIdx : -1, cardType: q.cardType || this._getCardDB()[name]?.cardType || null };
+    let heroIdx = Number.isInteger(q.heroIdx) ? q.heroIdx : -1;
+    // ★ Befund 22.12.2026 („an Attack or Spell of a Hero you control THAT CAN USE THIS SPELL"): die Fensterquelle nennt oft keinen Helden — dann zählt der Wirker des gerade aufgelösten Wurfs.
+    let seite;
+    // (Gesucht wird der innerste Wurf DIESES Namens: eine Surprise, die gerade auslöst, liegt schon obenauf.)
+    const wirker = [...(this.gs._alsArtWuerfe || [])].reverse().find(a => a?.name === name)
+      || this.gs._resolvingPlayWirker?.[(this.gs._resolvingPlayStack || []).lastIndexOf(name)];
+    if (wirker && Number.isInteger(wirker.heroIdx) && wirker.heroIdx >= 0 && (heroIdx < 0 || heroIdx === wirker.heroIdx)) { heroIdx = wirker.heroIdx; seite = wirker.seite; }
+    return { name, owner: Number.isInteger(o) ? o : undefined, heroIdx, ...(seite != null ? { seite } : {}), cardType: q.cardType || this._getCardDB()[name]?.cardType || null };
   }
 
   // ═══════════════════════════════════════════════════════════════

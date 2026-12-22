@@ -20,7 +20,7 @@
 //  Der Gegner darf selbst wieder mit Unguarded Gate antworten (die Karte steht in der Negations-Liste) — Kette auf Kette, LIFO.
 // ═══════════════════════════════════════════
 
-const { istNegationsEffekt, negiertSchaden } = require('./_negation-shared');
+const { istNegationsEffekt, negiertSchaden, wuerdeGeradeNegieren } = require('./_negation-shared');
 
 const CARD_NAME = 'Unguarded Gate';
 
@@ -38,7 +38,7 @@ module.exports = {
     if (!chain || chain.length < 1) return false;
     const letzte = chain[chain.length - 1];
     if (!letzte || letzte.negated || letzte.owner === pi) return false;           // nur der Gegner negiert „deine" Sachen
-    if (!istNegationsEffekt(letzte.cardName)) return false;
+    if (!istNegationsEffekt(letzte.cardName) || !wuerdeGeradeNegieren(engine, letzte, chain[chain.length - 2])) return false;
     // Eine gerade beschworene Kreatur (Spearman, Winged Skeleton …) negiert mit ihrer Beschwörung nichts — nur Reaktions-/Surprise-/Ausloese-Glieder.
     if (letzte.cardType === 'Creature' && letzte.isInitialCard && !letzte._zentral) return false;
     if (negiertSchaden(letzte.cardName)) return true;                              // „any damage one or more targets would take"

@@ -14,6 +14,40 @@
 // ═══════════════════════════════════════════
 
 /**
+ * Was kostet der Zauber dieses Kettenglieds mit Stufe +1, und kann sein Spieler das decken? (`affordable: false` = er würde negiert.)
+ * @returns {{ newCost: number, oldCost: number, affordable: boolean }}
+ */
+function kostenNachErhoehung(engine, targetLink) {
+  const oppIdx = targetLink.owner;
+  const oppPs = engine.gs.players[oppIdx];
+  const castingHi = targetLink.heroIdx ?? -1;
+  const heroSeite = targetLink.casterOwner ?? oppIdx;
+  const spellName = targetLink.cardName;
+  const spellCd = engine._getCardDB()[spellName];
+  if (!oppPs || !spellCd || !engine.gs.players[heroSeite]?.heroes?.[castingHi]) return { newCost: 0, oldCost: 0, affordable: true };
+  // Neue Wisdom-Kosten bei Stufe +1: ein ZUSCHLAG (`_levelZuschlaege`, wie Ellie) statt eines Heldenstempels. Der Zuschlag liegt NACH allen Senkungen und Setzungen — die Stufe, die der
+  // Zauber gerade WIRKLICH trägt, wird um 1 erhöht (Wisdom-Sweep 26.10.: der frühere Stempel „gedruckte Stufe + 1" sah weder Hand-Rabatte noch Chosen-One-Senkung noch den Kristall und
+  // wurde von der Handkopie-Setzung überschrieben). Hand und Ermäßigungen kommen vom Kontrolleur `oppIdx`, der Held von seiner Brettseite `heroSeite`.
+  const levelQuelle = heroSeite !== oppIdx ? oppIdx : undefined;
+  let newCost;
+  const zuschlag = { pi: oppIdx, heroIdx: castingHi, amount: 1, filter: (cd) => cd?.name === spellName };
+  if (!engine._levelZuschlaege) engine._levelZuschlaege = [];
+  engine._levelZuschlaege.push(zuschlag);
+  try { newCost = engine.getWisdomDiscardCost(heroSeite, castingHi, spellCd, undefined, levelQuelle); }
+  finally { engine._levelZuschlaege = engine._levelZuschlaege.filter(z => z !== zuschlag); }
+  // W5b-B9 (Al, Welle 5): der erhöhte Level kostet bei Wisdom-Helden den Zusatz-Abwurf TATSÄCHLICH.
+  const oldCost = Math.max(0, engine.getWisdomDiscardCost(heroSeite, castingHi, spellCd, undefined, levelQuelle));
+
+  // newCost: -1 means uncoverable (no Wisdom path exists), otherwise the
+  // required extra discards. Spell survives iff the caster CAN cover it
+  // AND has enough hand cards to pay (Gesamtkosten; B9: die Differenz zum Ursprungsgebot wird unten wirklich abgeworfen).
+  const coverable = newCost >= 0;
+  // ★ Z4 (R02-15): der gerade gewirkte Zauber liegt noch in `oppPs.hand`, ist aber keine bezahlbare Handkarte.
+  const affordable = coverable && engine._handIndizesOhneAufloesende(oppPs).length >= newCost;
+  return { newCost, oldCost, affordable };
+}
+
+/**
  * @param {object} engine
  * @param {Array} chain
  * @param {number} targetIndex   Index des Zauber-Kettenglieds
@@ -40,25 +74,7 @@ async function stufeErhoehen(engine, chain, targetIndex, opts = {}) {
     return { status: 'abort', link: targetLink };
   }
 
-  // Neue Wisdom-Kosten bei Stufe +1: ein ZUSCHLAG (`_levelZuschlaege`, wie Ellie) statt eines Heldenstempels. Der Zuschlag liegt NACH allen Senkungen und Setzungen — die Stufe, die der
-  // Zauber gerade WIRKLICH trägt, wird um 1 erhöht (Wisdom-Sweep 26.10.: der frühere Stempel „gedruckte Stufe + 1" sah weder Hand-Rabatte noch Chosen-One-Senkung noch den Kristall und
-  // wurde von der Handkopie-Setzung überschrieben). Hand und Ermäßigungen kommen vom Kontrolleur `oppIdx`, der Held von seiner Brettseite `heroSeite`.
-  const levelQuelle = heroSeite !== oppIdx ? oppIdx : undefined;
-  let newCost;
-  const zuschlag = { pi: oppIdx, heroIdx: castingHi, amount: 1, filter: (cd) => cd?.name === spellName };
-  if (!engine._levelZuschlaege) engine._levelZuschlaege = [];
-  engine._levelZuschlaege.push(zuschlag);
-  try { newCost = engine.getWisdomDiscardCost(heroSeite, castingHi, spellCd, undefined, levelQuelle); }
-  finally { engine._levelZuschlaege = engine._levelZuschlaege.filter(z => z !== zuschlag); }
-  // W5b-B9 (Al, Welle 5): der erhöhte Level kostet bei Wisdom-Helden den Zusatz-Abwurf TATSÄCHLICH.
-  const oldCost = Math.max(0, engine.getWisdomDiscardCost(heroSeite, castingHi, spellCd, undefined, levelQuelle));
-
-  // newCost: -1 means uncoverable (no Wisdom path exists), otherwise the
-  // required extra discards. Spell survives iff the caster CAN cover it
-  // AND has enough hand cards to pay (Gesamtkosten; B9: die Differenz zum Ursprungsgebot wird unten wirklich abgeworfen).
-  const coverable = newCost >= 0;
-  // ★ Z4 (R02-15): der gerade gewirkte Zauber liegt noch in `oppPs.hand`, ist aber keine bezahlbare Handkarte.
-  const affordable = coverable && engine._handIndizesOhneAufloesende(oppPs).length >= newCost;
+  const { newCost, oldCost, affordable } = kostenNachErhoehung(engine, targetLink);
 
   if (opts.animation !== null) {   // `animation: null` = der Aufrufer spielt sein eigenes Bild
     engine._broadcastEvent('play_zone_animation', {
@@ -111,4 +127,4 @@ function kostetteAktion(engine, link, loadCardEffect, hasCardType) {
     && !!engine.hasPayableActionFor?.(link.owner, link.cardName, link.heroIdx ?? -1);
 }
 
-module.exports = { stufeErhoehen, kostetteAktion };
+module.exports = { stufeErhoehen, kostenNachErhoehung, kostetteAktion };
