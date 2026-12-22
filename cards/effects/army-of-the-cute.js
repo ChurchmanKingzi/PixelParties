@@ -300,7 +300,7 @@ module.exports = {
         const inst = engine._trackCard(name, hs, 'support', heroIdx, slot);
         if (hs !== pi) engine.markiereSeitenfremd(inst, pi);
         const ablageExtras = ab ? engine.ablageLandung(inst, ab, 'place') : {};
-        ps._creaturesSummonedThisTurn = (ps._creaturesSummonedThisTurn || 0) + 1;
+        engine.zaehleBeschwoerung(pi, name);
 
         engine._broadcastEvent('summon_effect', {
           owner: hs, heroIdx, zoneSlot: slot, cardName: name,

@@ -498,6 +498,8 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
       playerIdx: pi, card: newInst, cardName,
       source: sourceName, _skipReactionCheck: true,
     });
+    // Capture Net auf die EIGENE Seite: „returned … to your hand" (Siphem, Teppes, Blood Moon); eine Karte von der Gegnerseite ist keine Rückgabe (prüft der Baustein).
+    await engine.meldeRueckgabeAufHand(pi, [{ inst: targetInst, seite: owner, heroIdx: heroIdx ?? -1, slot: zoneSlot, zone }], { returnedBy: pi, by: sourceName, zugangGemeldet: true });
   }
 
   engine.sync();

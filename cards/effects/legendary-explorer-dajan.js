@@ -90,11 +90,8 @@ function _artifactCost(engine, pi, cardName) {
 function _rabatteEinloesen(engine, pi, cardName) {
   const ps = engine.gs.players[pi];
   if (!ps) return;
-  if (ps._freeArtifactNames && ps._freeArtifactNames[cardName]) delete ps._freeArtifactNames[cardName];
-  if (ps._nextArtifactCostReduction) {
-    delete ps._nextArtifactCostReduction;
-    delete ps._nextArtifactCostReductionTurn;
-  }
+  engine.verbraucheNullpreis(pi, cardName);
+  engine.verbraucheArtefaktRabatt(pi);
 }
 
 /** „You can only play 1 X per game" (`oncePerGame` / `oncePerGameKey`): ist diese Karte fuer die Partie schon verbraucht? */

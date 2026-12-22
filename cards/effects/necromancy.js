@@ -370,7 +370,7 @@ module.exports = {
     // and "first-summon-this-turn" gates (Aggressive Town Guard's
     // inherent additional Action, Harpyformer's same gate, etc.) wrongly
     // believe no Creature was summoned yet.
-    ps._creaturesSummonedThisTurn = (ps._creaturesSummonedThisTurn || 0) + 1;
+    engine.zaehleBeschwoerung(pi, creatureName);
 
     // Apply negation until start of controller's next turn — UNLESS the
     // summoned Creature opts out via `bypassNecromancyNegation: true`

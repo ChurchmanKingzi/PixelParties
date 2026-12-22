@@ -60,7 +60,8 @@ async function bounceSkeletonToHand(engine, targetInst) {
   const handPs = gs.players[ktrl];
   if (!boardPs || !handPs) return false;
   engine.zoneEntnehmen(boardPs, targetInst.heroIdx, targetInst.zoneSlot, targetInst.name);
-  await engine.handZugangFenster(handPs, targetInst.name, { von: 'brett', source: CARD_NAME, brettPlatz: { seite, heroIdx: targetInst.heroIdx, slot: targetInst.zoneSlot, art: 'support' }, ...(besitzer !== ktrl ? { originalOwner: besitzer } : {}) });
+  const heroIdx = targetInst.heroIdx, slot = targetInst.zoneSlot;
+  const zurueck = await engine.handZugangFenster(handPs, targetInst.name, { von: 'brett', source: CARD_NAME, brettPlatz: { seite, heroIdx: targetInst.heroIdx, slot: targetInst.zoneSlot, art: 'support' }, ...(besitzer !== ktrl ? { originalOwner: besitzer } : {}) });
   engine._broadcastEvent('play_pile_transfer', {
     fromOwner: seite,
     toOwner: ktrl,
@@ -72,6 +73,7 @@ async function bounceSkeletonToHand(engine, targetInst) {
     toHandIdx: handPs.hand.length - 1,
   });
   engine._untrackCard(targetInst.id);
+  if (zurueck) await engine.meldeRueckgabeAufHand(ktrl, [{ inst: targetInst, seite, heroIdx, slot, zone: 'support' }], { returnedBy: ktrl, by: CARD_NAME });   // Siphem, Teppes, Blood Moon
   return true;
 }
 

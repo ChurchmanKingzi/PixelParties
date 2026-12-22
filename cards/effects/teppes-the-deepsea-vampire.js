@@ -55,6 +55,7 @@ module.exports = {
       // Styx 28.9.: „your hand" = Hand des Kontrolleurs; Teppes selbst
       // steht auf der Brettseite (`cardHeroOwner`).
       if (ctx.ownerIdx !== ctx.cardOwner) return;
+      if (ctx.fromZones && !ctx.fromZones.includes('support')) return;   // „from your Heroes' SUPPORT ZONES": nicht aus Ability-/Surprise-Zonen (Jenny)
       const engine = ctx._engine;
       const gs = engine.gs;
       const pi = ctx.cardOwner;

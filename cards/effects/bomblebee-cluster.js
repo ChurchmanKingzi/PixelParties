@@ -162,7 +162,6 @@ module.exports = {
       // loop), so the engine doesn't reject these summons.
       engine.rxNimm(ps, quelle);
       engine.notePlayedFromHand(pi);
-      ps._creaturesSummonedThisTurn = (ps._creaturesSummonedThisTurn || 0) + 1;
 
       engine._broadcastEvent('card_reveal', { cardName: chosenName, playerIdx: pi });
 

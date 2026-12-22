@@ -285,6 +285,7 @@ module.exports = {
     // Gezählt wird, wenn die Hand des GEGNERS (`ownerIdx`) Karten erhält; die eigene Rückgabe zählt nicht.
     onCardsReturnedToHand: (ctx) => {
       if (ctx.ownerIdx === ctx.cardOwner) return;
+      if (ctx.zugangGemeldet) return;   // dieselbe Karte kam schon über `onCardAddedToHand` (Capture Net …)
       const insts = ctx.returnedInsts || [];
       if ((ctx.returnedCards || []).length === 0) return;
       if (insts.length > 0 && insts.every(i => ctx._engine.isTokenCard(i))) return;

@@ -271,8 +271,7 @@ async function platzieren(engine, pi, seite, heroIdx, name, pile, opts = {}) {
     toHeroIdx: heroIdx, ...(seite !== pi ? { toOwner: seite } : {}), ...(pile === 'hand' ? { fromHandIdx: taken.idx } : {}),
   });
   const inst = erzeugen(engine, pi, seite, heroIdx, taken.name, gs.turn || 0);
-  engine._stempelEintrittsLimit(taken.name, pi);
-  engine.zaehleBeschwoerung(pi);
+  engine.zaehleBeschwoerung(pi, taken.name);
   engine.log('hero_creature_placed', { player: ps.username, hero: hero.name, creature: taken.name, from: pile });
   engine.sync();
   // Einsatz-Hook der Kreatur selbst („When you play/summon this Creature") — wie jede Platzierung (`actionPlaceCreature`).

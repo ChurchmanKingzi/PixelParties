@@ -153,7 +153,7 @@ module.exports = {
       if (inst.zone !== 'support') continue;       // zwischenzeitlich weg (Kette)
       const name = inst.name, slot = inst.zoneSlot, hi = inst.heroIdx;
       await engine.actionMoveCard(inst, 'hand', -1, -1, {
-        source: CARD_NAME, sourceOwner: pi, toPlayer: pi, _bypassDeadHeroFilter: true,
+        source: CARD_NAME, sourceOwner: pi, toPlayer: pi, _bypassDeadHeroFilter: true, rueckgabeStapel: true,
       });
       if (inst.zone !== 'hand') continue;          // blockiert (Immunität o. ä.)
       namen.push(name); insts.push(inst); heroIdxs.push(hi); slots.push(slot);

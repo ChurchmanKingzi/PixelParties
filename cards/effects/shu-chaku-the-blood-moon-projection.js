@@ -28,7 +28,6 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
-const { fireReturnBatchHook } = require('./_deepsea-shared');
 const { areaTargetId } = require('./_targeting-shared');
 
 const CARD_NAME = "Shu'Chaku, the Blood Moon Projection";
@@ -126,13 +125,15 @@ module.exports = {
     for (const inst of chosenInsts) {
       const name = inst.name;
       const vorher = inst.zone;
+      const platz = { inst, seite: engine.physicalSide(inst), heroIdx: inst.heroIdx, slot: inst.zoneSlot, zone: 'support' };
       // Bounce via actionMoveCard — flag _returnToHand routes it to hand.
       inst._returnToHand = true;
-      await engine.actionMoveCard(inst, 'discard');
+      await engine.actionMoveCard(inst, 'discard', -1, -1, { source: CARD_NAME, sourceOwner: pi, rueckgabeStapel: true });
       if (inst.zone === vorher) { delete inst._returnToHand; continue; }   // Bewegung verhindert: kein Rabatt für diese Karte
+      if (inst.zone !== 'hand') continue;   // stattdessen gelöscht (Vampire on Fire …): nicht zurückgekehrt, kein Rabatt, keine Rückgabe
       totalCost += (cardDB[name]?.cost || 0);
       returnedNames.push(name);
-      zurueck.push(inst);
+      zurueck.push(platz);
     }
     if (zurueck.length === 0) return true;
 
@@ -141,7 +142,7 @@ module.exports = {
     ps._nextArtifactCostReductionTurn = gs.turn;
 
     // Fire the batch hook so Teppes / Siphem tally once for the event.
-    await fireReturnBatchHook(engine, pi, returnedNames, zurueck, CARD_NAME);
+    await engine.meldeRueckgabeAufHand(pi, zurueck, { returnedBy: pi, by: CARD_NAME });
 
     engine._broadcastEvent('play_zone_animation', {
       type: 'gold_sparkle', owner: ctx.cardHeroOwner ?? pi, heroIdx: ctx.cardHeroIdx, zoneSlot: -1,   // Styx 28.9.: Brettseite

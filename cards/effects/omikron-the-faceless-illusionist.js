@@ -156,7 +156,7 @@ module.exports = {
     });
 
     // Track summon count
-    ps._creaturesSummonedThisTurn = (ps._creaturesSummonedThisTurn || 0) + 1;
+    engine.zaehleBeschwoerung(pi, chosenName);
 
     // Per-Hero once-per-game: stamp the chosen name onto Omikron's
     // history so subsequent activations of THIS Omikron filter it out.

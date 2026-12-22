@@ -398,11 +398,6 @@ async function reviveFromDiscard(engine, ctx, pi, chosenName) {
     cardName: chosenName,
   });
 
-  // Per-turn summon counter (matches Necromancy's note — direct
-  // summon paths that skip `summonCreatureWithHooks`'s wrapper need
-  // to bump this manually so first-summon-this-turn gates fire).
-  ps._creaturesSummonedThisTurn = (ps._creaturesSummonedThisTurn || 0) + 1;
-
   // onPlay + onCardEnterZone — full hook battery, since the revived
   // Creature is NOT negated. `_summonedFromDiscard` lets archetype
   // triggers (Soul Shards' discard-trigger family) recognize the

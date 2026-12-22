@@ -385,6 +385,14 @@ module.exports = {
         const zielOwner = inst.owner;
         const zielHeroIdx = inst.heroIdx;
 
+        // Vampire on Fire („would add … to their hand. Delete those cards instead"): das Tor VOR dem Flug fragen. Der Schaden bleibt, der Zuwachs („for each card ADDED to your hand") entfällt.
+        const platz = { seite: engine.physicalSide(inst), heroIdx: zielHeroIdx, slot: inst.zoneSlot, art: 'support' };
+        const geloescht = await engine.zugangVorab(pi, inst.name, { source: CARD_NAME, platz });
+        if (geloescht) {
+          await engine.actionMoveCard(inst, 'deleted', -1, -1, { source: 'Vampire on Fire', sourceOwner: engine.opponentOf(pi) });
+          delete inst.counters[MARKE];
+          engine.sync();
+        } else {
         // ── ① Flug ───────────────────────────────────────────────────
         engine._broadcastEvent('play_pile_transfer', {
           fromOwner: zielOwner, toOwner: pi,
@@ -410,6 +418,7 @@ module.exports = {
         engine._addCardToState(inst);
         delete inst.counters[MARKE];   // erst jetzt (Ruling 2.12.2026): solange sie in der Support Zone lag, war sie keine Surprise
         engine.sync();
+        }
 
         // ── ③ Der zugehoerige Held nimmt seine 100 ───────────────────
         const opfer = gs.players[zielOwner]?.heroes?.[zielHeroIdx];
@@ -424,7 +433,7 @@ module.exports = {
         // ── ④ Rha'Bi bekommt SOFORT seine 100 ────────────────────────
         const jetzt = rhabiVon(ctx);
         // ★ Welle 14 (Al, Q7 aus W13b): „Ja, die prallen auch ab." — der Zuwachs des eigenen Helden ist ein Nicht-Schaden-Effekt: Resistance blockt ihn.
-        if (jetzt?.name && jetzt.hp > 0
+        if (!geloescht && jetzt?.name && jetzt.hp > 0
             && !(await engine.heroNonDamageEffectBlocked(ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, 'max_hp', { sourceOwner: pi, source: CARD_NAME, amount: ZUWACHS }))) {
           engine.increaseMaxHp(jetzt, ZUWACHS);
         }

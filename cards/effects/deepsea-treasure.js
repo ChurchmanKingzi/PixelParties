@@ -187,8 +187,7 @@ module.exports = {
         // Vermerk und werden ueber ihren EIGENEN Spielweg gratis gespielt.
 
         // ── Alles andere: Nullpreis-Vermerk (s. Kopf) ────────────
-        ps._freeArtifactNames = ps._freeArtifactNames || {};
-        ps._freeArtifactNames[name] = true;
+        engine.gewaehreNullpreis(pi, name);   // je hinzugefügter Karte: zwei gleichnamige sind beide gratis
         engine.log('deepsea_treasure_free', { player: ps.username, card: name });
         engine.sync();
       }

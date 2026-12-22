@@ -47,7 +47,8 @@ function isRefirable(engine, pi, inst) {
   if (inst.faceDown) return false;
   if (!anyName(inst, (n) => isGuardianBeastCreature(n))) return false;
   if (inst.turnPlayed !== turn) return false;
-  if (inst.counters?.negated || inst.counters?.nulled) return false;
+  // Dieselben Sperren wie bei der normalen Aktivierung: negiert, Frozen, Stunned, Magic Silenced, gesperrte aktive Effekte
+  if (engine.isCreatureEffectSuppressed(inst) || engine.isCreatureActiveEffectLocked(inst) || inst.counters?._effectLockedTurn === turn) return false;
   const script = inst.loadScript ? inst.loadScript() : null;
   if (!script?.creatureEffect || typeof script.onCreatureEffect !== 'function') return false;
   // W7b (A07-18, Al 14.10./15.10.): nur Bestien, deren Effekt auch NACH Maos bezahlten Kosten noch aktivierbar ist (dasselbe
@@ -194,22 +195,13 @@ module.exports = {
       return false;
     }
 
-    // Step 3: fire the chosen Creature's active effect. We call the
-    // script's onCreatureEffect with a fresh context anchored to the
-    // creature inst — same shape the engine uses for normal creature
-    // effects (server.js doActivateCreatureEffect).
-    const script = inst.loadScript();
-    if (typeof script?.onCreatureEffect !== 'function') return false;
-    const fireCtx = engine._createContext(inst, { event: 'maoRefire' });
+    // Step 3: fire the chosen Creature's active effect — über den Standardweg der Engine (Bleed, `afterCreatureEffect`, Quelle, Ankündigung wie bei der normalen Aktivierung).
     // W7b (A07-18, Al 15.10.): Zahlung geleistet, Bestie gewaehlt → der Effekt ist UNABBRECHBAR (Pflichtwahl wie Cold Coffin/Cataclysm):
     // Zielwahlen und Abfragen in der Bestie haben keinen Abbruch-Knopf (`_forceNonCancellable`, v741), die 5 Karten werden nie zurueckgegeben.
-    engine._forceNonCancellable = (engine._forceNonCancellable || 0) + 1;
     try {
-      await script.onCreatureEffect(fireCtx);
+      await engine.reactivateCreatureEffect(inst, pi);
     } catch (err) {
       console.error(`[Mao] re-fire of ${inst.name} threw:`, err.message);
-    } finally {
-      engine._forceNonCancellable--;
     }
 
     // Step 4: negate the Creature until the activator's next turn.

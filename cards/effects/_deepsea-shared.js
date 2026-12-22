@@ -369,7 +369,7 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
   const toHandIdx = (ps.hand || []).length;
   // Ankhota / Bottomless Sand Hole: „deleted instead" — die Karte fliegt in den GELÖSCHT-Stapel ihres Besitzers (`handZugangSync` bucht sie dort ein), nicht auf die Hand.
   // Vampire on Fire: das Tor VOR dem Flug fragen (die Kreatur steht noch an ihrem Platz); ersetzt, fliegt sie in den Gelöscht-Stapel (Entscheidung gilt für den späteren `handZugangFenster`).
-  const _vampir = !engine.ankhotaLoeschtVomBrett(inst) && !engine.isTokenCard?.(inst) && await engine.zugangVorab(ownerIdx, cardName, { inst });
+  const _vampir = !engine.ankhotaLoeschtVomBrett(inst) && !engine.isTokenCard?.(inst) && await engine.zugangVorab(ownerIdx, cardName, { inst, source: sourceName });
   if (_vampir || engine.ankhotaLoeschtVomBrett(inst)) {
     const _bes = engine.kartenBesitzerVon(inst);
     engine._broadcastEvent('play_pile_transfer', {
@@ -396,7 +396,7 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
   if (!engine.tokenAbgang(inst)) {   // W5a: Token verschwindet (echte Karte darunter wird gelöscht), kommt nie auf die Hand
     const _besitzer = engine.kartenBesitzerVon(inst);
     // Welle 12: Handindex-Sperren (Lawn Gnome) wandern mit · W64c: bleibt Eigentum des Besitzers (Platzmarke), auch wenn der Kontrolleur nicht der Besitzer ist
-    await engine.handZugangFenster(ps, cardName, { ohneInstanz: true, vonInst: inst, ...(_vampir ? { flugVorab: true } : {}), ...(_besitzer !== ownerIdx ? { originalOwner: _besitzer } : {}) });
+    await engine.handZugangFenster(ps, cardName, { ohneInstanz: true, vonInst: inst, source: sourceName, ...(_vampir ? { flugVorab: true } : {}), ...(_besitzer !== ownerIdx ? { originalOwner: _besitzer } : {}) });
   }
 
   engine.log('deepsea_return_to_hand', {
@@ -467,24 +467,6 @@ async function fireReturnedBatch(engine, batch, sourceName) {
     });
   }
   for (const e of batch) engine._untrackCard(e.inst.id);
-}
-
-/**
- * Fire onCardsReturnedToHand with a batch of returned instances. Used by
- * Shu'Chaku to signal "N artifacts returned at once" so Teppes / Siphem
- * can tally once per event. Not strictly required for the individual
- * returns inside returnSupportCreatureToHand (which fires its own hook
- * per creature).
- */
-async function fireReturnBatchHook(engine, ownerIdx, returnedCards, returnedInsts, sourceName) {
-  if (!returnedCards || returnedCards.length === 0) return;
-  await engine.runHooks('onCardsReturnedToHand', {
-    ownerIdx,
-    returnedCards: [...returnedCards],
-    returnedInsts: [...(returnedInsts || [])],
-    by: sourceName,
-    _skipReactionCheck: true,
-  });
 }
 
 // ─── The signature bounce-place flow ────────
@@ -661,7 +643,7 @@ async function tryBouncePlace(ctx) {
 
   // (A) Remove bounced Creature's name from the support slot.
   // Vampire on Fire: das Hand-Zugangs-Tor VOR der ersten Zustandsänderung fragen (die gebouncte Kreatur steht noch sichtbar an ihrem Platz); ein Ersatz gilt für den späteren `handZugangFenster`.
-  if (!engine.isTokenCard?.(bouncedInst)) await engine.zugangVorab(pi, bouncedName, { inst: bouncedInst });
+  if (!engine.isTokenCard?.(bouncedInst)) await engine.zugangVorab(pi, bouncedName, { inst: bouncedInst, wirkung: `tausch:${bouncedInst.id}` });
   engine.zoneEntnehmen(fps, bouncedHeroIdx, bouncedSlotIdx, bouncedName);   // Engine-direkt: Zonenbuchung über die Engine
 
   // (B) Place the new Creature's NAME into the same slot AND track a
@@ -676,7 +658,7 @@ async function tryBouncePlace(ctx) {
   // mit `heldSeite`).
   if (seite !== pi) engine.markiereSeitenfremd(newInst, pi);
   newInst.counters.isPlacement = 1;
-  engine.zaehleBeschwoerung(pi);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
+  engine.zaehleBeschwoerung(pi, cardName);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
   newInst.turnPlayed = gs.turn || 0;
   newInst.counters._bouncedFromName = bouncedName;
   newInst.counters._bouncedFromLevel = bouncedLevel;
@@ -725,7 +707,7 @@ async function tryBouncePlace(ctx) {
   // (D) Push the bounced Creature's NAME onto the hand.
   if (!ps.hand) ps.hand = [];
   const toHandIdx = ps.hand.length;
-  if (!engine.tokenAbgang(bouncedInst)) await engine.handZugangFenster(ps, bouncedName, { von: 'brett', ohneInstanz: true, vonInst: bouncedInst, ...(engine.kartenBesitzerVon(bouncedInst) !== pi ? { originalOwner: engine.kartenBesitzerVon(bouncedInst) } : {}) });   // W64c: Hand des Kontrolleurs, Herkunft (Besitzer) bleibt   // W5a: Token verschwindet (echte Karte darunter wird gelöscht), kommt nie auf die Hand
+  if (!engine.tokenAbgang(bouncedInst)) await engine.handZugangFenster(ps, bouncedName, { von: 'brett', ohneInstanz: true, vonInst: bouncedInst, wirkung: `tausch:${bouncedInst.id}`, ...(engine.kartenBesitzerVon(bouncedInst) !== pi ? { originalOwner: engine.kartenBesitzerVon(bouncedInst) } : {}) });   // W64c: Hand des Kontrolleurs, Herkunft (Besitzer) bleibt   // W5a: Token verschwindet (echte Karte darunter wird gelöscht), kommt nie auf die Hand
 
   // (E) Broadcast BOTH pile-transfer animations BEFORE the first sync
   //     so the client sees the "flying cards" events and the new state
@@ -910,11 +892,11 @@ async function payBouncePlace(ctx) {
 
   // (A) Bewohner aus dem Platz, (D) seinen Namen auf die Hand.
   // Vampire on Fire: das Hand-Zugangs-Tor VOR der ersten Zustandsänderung fragen (die gebouncte Kreatur steht noch sichtbar an ihrem Platz); ein Ersatz gilt für den späteren `handZugangFenster`.
-  if (!engine.isTokenCard?.(bouncedInst)) await engine.zugangVorab(pi, bouncedName, { inst: bouncedInst });
+  if (!engine.isTokenCard?.(bouncedInst)) await engine.zugangVorab(pi, bouncedName, { inst: bouncedInst, wirkung: `tausch:${bouncedInst.id}` });
   engine.zoneEntnehmen(fps, heroIdx, slotIdx, bouncedName);   // Engine-direkt: Zonenbuchung über die Engine
   if (!ps.hand) ps.hand = [];
   const toHandIdx = ps.hand.length;
-  if (!engine.tokenAbgang(bouncedInst)) await engine.handZugangFenster(ps, bouncedName, { von: 'brett', ohneInstanz: true, vonInst: bouncedInst, ...(engine.kartenBesitzerVon(bouncedInst) !== pi ? { originalOwner: engine.kartenBesitzerVon(bouncedInst) } : {}) });   // W64c: Hand des Kontrolleurs, Herkunft (Besitzer) bleibt   // W5a: Token verschwindet (echte Karte darunter wird gelöscht), kommt nie auf die Hand
+  if (!engine.tokenAbgang(bouncedInst)) await engine.handZugangFenster(ps, bouncedName, { von: 'brett', ohneInstanz: true, vonInst: bouncedInst, wirkung: `tausch:${bouncedInst.id}`, ...(engine.kartenBesitzerVon(bouncedInst) !== pi ? { originalOwner: engine.kartenBesitzerVon(bouncedInst) } : {}) });   // W64c: Hand des Kontrolleurs, Herkunft (Besitzer) bleibt   // W5a: Token verschwindet (echte Karte darunter wird gelöscht), kommt nie auf die Hand
   engine._broadcastEvent('play_pile_transfer', {
     owner: pi, cardName: bouncedName, from: 'support', to: 'hand',
     ...(seite !== pi ? { fromOwner: seite, toOwner: pi } : {}),
@@ -969,7 +951,7 @@ async function landeNachBounce(ctx, data) {
   newInst.counters = newInst.counters || {};
   if (seite !== pi) engine.markiereSeitenfremd(newInst, pi);
   newInst.counters.isPlacement = 1;
-  engine.zaehleBeschwoerung(pi);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
+  engine.zaehleBeschwoerung(pi, cardName);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
   newInst.turnPlayed = gs.turn || 0;
   newInst.counters._bouncedFromName = bouncedName;
   newInst.counters._bouncedFromLevel = bouncedLevel;
@@ -1381,7 +1363,7 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
 
   // (A) Remove bounced creature name from its support slot.
   // Vampire on Fire: das Hand-Zugangs-Tor VOR der ersten Zustandsänderung fragen (die gebouncte Kreatur steht noch sichtbar an ihrem Platz); ein Ersatz gilt für den späteren `handZugangFenster`.
-  if (!engine.isTokenCard?.(bouncedInst)) await engine.zugangVorab(pi, bouncedName, { inst: bouncedInst });
+  if (!engine.isTokenCard?.(bouncedInst)) await engine.zugangVorab(pi, bouncedName, { inst: bouncedInst, wirkung: `tausch:${bouncedInst.id}` });
   engine.zoneEntnehmen(fps, bouncedHeroIdx, bouncedSlotIdx, bouncedName);   // Engine-direkt: Zonenbuchung über die Engine
 
   // (B) Place new creature name + track a fresh instance.
@@ -1390,7 +1372,7 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
   newInst.counters = newInst.counters || {};
   if (seite !== pi) engine.markiereSeitenfremd(newInst, pi);   // Styx 28.9.: steht beim Gegner, gehoert `pi`
   newInst.counters.isPlacement = 1;
-  engine.zaehleBeschwoerung(pi);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
+  engine.zaehleBeschwoerung(pi, newCardName);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
   newInst.turnPlayed = gs.turn || 0;
   // See clearSwapInheritedStatus's docstring — the swapped-in Creature
   // does not inherit negation/freeze/stun/null from its predecessor.
@@ -1406,7 +1388,7 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
   // (D) Push the bounced creature to hand.
   if (!ps.hand) ps.hand = [];
   const toHandIdx = ps.hand.length;
-  if (!engine.tokenAbgang(bouncedInst)) await engine.handZugangFenster(ps, bouncedName, { von: 'brett', ohneInstanz: true, vonInst: bouncedInst, ...(engine.kartenBesitzerVon(bouncedInst) !== pi ? { originalOwner: engine.kartenBesitzerVon(bouncedInst) } : {}) });   // W64c: Hand des Kontrolleurs, Herkunft (Besitzer) bleibt   // W5a: Token verschwindet (echte Karte darunter wird gelöscht), kommt nie auf die Hand
+  if (!engine.tokenAbgang(bouncedInst)) await engine.handZugangFenster(ps, bouncedName, { von: 'brett', ohneInstanz: true, vonInst: bouncedInst, wirkung: `tausch:${bouncedInst.id}`, ...(engine.kartenBesitzerVon(bouncedInst) !== pi ? { originalOwner: engine.kartenBesitzerVon(bouncedInst) } : {}) });   // W64c: Hand des Kontrolleurs, Herkunft (Besitzer) bleibt   // W5a: Token verschwindet (echte Karte darunter wird gelöscht), kommt nie auf die Hand
 
   // (E) Broadcast BOTH pile-transfers so the two creatures visually
   //     cross mid-flight — bounced support→hand, new hand→support.
@@ -1570,7 +1552,6 @@ module.exports = {
   getBounceableDeepseaCreatures,
   hasBounceableDeepsea,
   returnSupportCreatureToHand,
-  fireReturnBatchHook,
   fireReturnedBatch,
   tryBouncePlace,
   addDeepseaCounters,

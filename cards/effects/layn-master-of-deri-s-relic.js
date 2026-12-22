@@ -220,7 +220,7 @@ module.exports = {
       inst.turnPlayed = gs.turn; // Summoning sickness — placed this turn
       const ablageExtras = { ...kosten, ...engine.ablageLandung(inst, ab, 'place') };   // Lethe, SC, Signal
 
-      ps._creaturesSummonedThisTurn = (ps._creaturesSummonedThisTurn || 0) + 1;
+      engine.zaehleBeschwoerung(pi, chosenName);
 
       engine._broadcastEvent('summon_effect', {
         owner: seite, heroIdx: destHeroIdx, zoneSlot: destSlot, cardName: chosenName,

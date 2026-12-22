@@ -29,7 +29,7 @@
 //
 //  Meine erste Fassung hängte den Rabatt an den Handindex der frisch
 //  nachgezogenen Kopie — falsch. Dafür gibt es jetzt einen eigenen
-//  Mechanismus: `ps._freeArtifactNames[name] = true`.
+//  Mechanismus: `engine.gewaehreNullpreis(pi, name, { nurEinmal: true })` (`ps._freeArtifactNames[name]` = Anzahl).
 //
 //   • Die beiden Kostenrechnungen in server.js ziehen bei einem
 //     Treffer den VOLLEN Grundpreis ab.
@@ -107,8 +107,7 @@ module.exports = {
     // ablehnt oder keine Kopie im Deck hat, spielt die naechste Karte
     // dieses Namens gratis.
     if (!bps) { engine.sync(); return; }
-    bps._freeArtifactNames = bps._freeArtifactNames || {};
-    bps._freeArtifactNames[name] = true;
+    engine.gewaehreNullpreis(besitzer, name, { nurEinmal: true });
 
     // ── Nachschub fuer den Besitzer, wenn er will ──
     if (!(bps.mainDeck || []).includes(name)) { engine.sync(); return; }
@@ -132,8 +131,7 @@ module.exports = {
 
     // Nullpreis auf den NAMEN — siehe Kopf. Gilt fuer jede Kopie, die
     // der Besitzer diese Runde als naechstes davon spielt.
-    if (!bps._freeArtifactNames) bps._freeArtifactNames = {};
-    bps._freeArtifactNames[name] = true;
+    engine.gewaehreNullpreis(besitzer, name, { nurEinmal: true });
     engine.log('misfire_refund', { player: bps.username, card: name, costNow: 0 });
     engine.sync();
   },

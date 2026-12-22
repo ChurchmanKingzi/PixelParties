@@ -205,7 +205,7 @@ module.exports = {
       // Light-blue illusion visual filter
       inst.counters._illusionSummon = true;
 
-      ps._creaturesSummonedThisTurn = (ps._creaturesSummonedThisTurn || 0) + 1;
+      engine.zaehleBeschwoerung(pi, chosenName);
 
       engine._broadcastEvent('summon_effect', {
         owner: pi, heroIdx: destHeroIdx, zoneSlot: destSlot, cardName: chosenName,

@@ -141,7 +141,7 @@ function supportSlotInsts(engine, pi, heroIdx, slotIdx) {
  *   3. Splice, untrack, add to hand (fresh hand inst + sync).
  * @returns {boolean} whether a copy was recalled.
  */
-async function recallAbilityCopy(engine, pi, heroIdx, slotIdx, physOwner = pi) {
+async function recallAbilityCopy(engine, pi, heroIdx, slotIdx, physOwner = pi, zurueck = []) {
   const ps = engine.gs.players[pi];                         // Hand: Kontrolleur
   const slotPs = engine.gs.players[physOwner];              // Ability Zones: Spalte des Helden (W16f, H02-09)
   const slot = slotPs?.abilityZones?.[heroIdx]?.[slotIdx];
@@ -180,7 +180,8 @@ async function recallAbilityCopy(engine, pi, heroIdx, slotIdx, physOwner = pi) {
   engine.zoneEntnehmen(slotPs, heroIdx, slotIdx, name, { art: 'ability', letzte: true });
   if (inst) engine._untrackCard(inst.id);
   // Karte des Vorbesitzers: bei Abwurf/Spiel zurück in dessen Ablage (Konvention „gestohlene Karten gehen zu ihrem Besitzer").
-  await engine.handZugangFenster(ps, name, { von: 'brett', source: CARD_NAME, ...(physOwner !== pi ? { originalOwner: physOwner } : {}), ...(_vampir ? { flugVorab: true } : {}), brettPlatz: { seite: physOwner, heroIdx, slot: slotIdx, art: 'ability' } });
+  const handInst = await engine.handZugangFenster(ps, name, { von: 'brett', source: CARD_NAME, ...(physOwner !== pi ? { originalOwner: physOwner } : {}), ...(_vampir ? { flugVorab: true } : {}), brettPlatz: { seite: physOwner, heroIdx, slot: slotIdx, art: 'ability' } });
+  if (handInst) zurueck.push({ inst: inst || handInst, seite: physOwner, heroIdx, slot: slotIdx, zone: 'ability' });
   return true;
 }
 
@@ -189,24 +190,23 @@ async function recallAbilityCopy(engine, pi, heroIdx, slotIdx, physOwner = pi) {
  * (Cloak of Edge, a real Ability stack under Xalibur). `actionMoveCard`
  * owns the support→hand flight and the leave hooks for this zone.
  */
-async function recallSupportCopy(engine, pi, heroIdx, slotIdx) {
+async function recallSupportCopy(engine, pi, heroIdx, slotIdx, zurueck = []) {
   const ps = engine.gs.players[pi];
   const names = ps?.supportZones?.[heroIdx]?.[slotIdx] || [];
   const insts = supportSlotInsts(engine, pi, heroIdx, slotIdx);
   if (insts.length === 0) return false;
   const top = names[names.length - 1];
   const inst = [...insts].reverse().find(c => c.name === top) || insts[insts.length - 1];
-  await engine.actionMoveCard(inst, 'hand', -1, -1, { source: CARD_NAME, sourceOwner: pi });
-  if (inst.zone !== 'hand') return false; // Move blocked (immovable etc.).
-  engine.sync();
-  return true;
+  return await recallSupportInst(engine, inst, pi, zurueck);
 }
 
 /** Darion: genau diese Karte aus dem Equip-Stapel zurueck auf die Hand (statt der obersten des Platzes). */
-async function recallSupportInst(engine, inst) {
+async function recallSupportInst(engine, inst, pi, zurueck = []) {
   if (!inst || inst.zone !== 'support') return false;
-  await engine.actionMoveCard(inst, 'hand', -1, -1, { source: CARD_NAME, sourceOwner: inst.owner });
+  const platz = { inst, seite: engine.physicalSide(inst), heroIdx: inst.heroIdx, slot: inst.zoneSlot, zone: 'support' };
+  await engine.actionMoveCard(inst, 'hand', -1, -1, { source: CARD_NAME, sourceOwner: pi, rueckgabeStapel: true });
   if (inst.zone !== 'hand') return false; // Move blocked (immovable etc.).
+  zurueck.push(platz);
   engine.sync();
   return true;
 }
@@ -305,13 +305,14 @@ module.exports = {
     const STAGGER_MS = 420;
     let totalRecalled = 0;
     const recallLog = [];
+    const zurueck = [];   // „any number of Abilities": EIN Rückgabe-Ereignis (Siphem)
     for (const plan of slotPlans) {
       let recalled = 0;
       for (let n = 0; n < plan.count; n++) {
         if (totalRecalled > 0) await engine._delay(STAGGER_MS);
         const ok = plan.zone === 'support'
-          ? (plan.insts ? await recallSupportInst(engine, plan.insts[n]) : await recallSupportCopy(engine, pi, plan.heroIdx, plan.slotIdx))
-          : await recallAbilityCopy(engine, pi, plan.heroIdx, plan.slotIdx, plan.physOwner);
+          ? (plan.insts ? await recallSupportInst(engine, plan.insts[n], pi, zurueck) : await recallSupportCopy(engine, pi, plan.heroIdx, plan.slotIdx, zurueck))
+          : await recallAbilityCopy(engine, pi, plan.heroIdx, plan.slotIdx, plan.physOwner, zurueck);
         if (!ok) break; // Slot emptied mid-resolve (defensive).
         recalled++;
         totalRecalled++;
@@ -329,6 +330,7 @@ module.exports = {
       player: ps.username, total: totalRecalled, slots: recallLog,
     });
     engine.sync();
+    await engine.meldeRueckgabeAufHand(pi, zurueck, { returnedBy: pi, by: CARD_NAME });
     await engine._delay(300);
 
     // ── Draw equal count BEFORE locking (the lock would gate the draw). ──

@@ -137,7 +137,7 @@ module.exports = {
         eng.zoneEinsetzen(psp, heroIdx, slot, opt.name, { ersetzen: true });
         const inst = eng._trackCard(opt.name, cpuIdx, 'support', heroIdx, slot);
         inst.counters.isPlacement = 1;
-        psp._creaturesSummonedThisTurn = (psp._creaturesSummonedThisTurn || 0) + 1;
+        eng.zaehleBeschwoerung(cpuIdx, opt.name);
         await eng.runHooks('onPlay', { ...kosten, ...(opt.source === 'hand' ? {} : eng.deckHookExtras()), _onlyCard: inst, playedCard: inst, cardName: opt.name, zone: 'support', heroIdx, zoneSlot: slot, _skipReactionCheck: true });
         await eng.runHooks('onCardEnterZone', { ...kosten, ...(opt.source === 'hand' ? {} : eng.deckHookExtras()), enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx });
         return true;
@@ -334,7 +334,7 @@ module.exports = {
         // and Aggressive Town Guard's first-summon rule must see
         // Barker's placement, even though it happened before the
         // Action Phase.
-        ps._creaturesSummonedThisTurn = (ps._creaturesSummonedThisTurn || 0) + 1;
+        engine.zaehleBeschwoerung(pi, cardName);
 
         engine.log('placement', { card: cardName, by: 'Barker, the Monster Tamer', from: selected.source, heroIdx, zoneSlot: zielZone.slotIdx });
 

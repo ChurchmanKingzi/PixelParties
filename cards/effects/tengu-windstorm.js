@@ -326,6 +326,7 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
     engine.returnToPile(owner, 'hand', inst.name);   // Stapel-Schicht (kein direktes Push)
     engine._trackCard(inst.name, owner, 'hand');
     engine.log('card_added_to_hand', { player: ownerPs.username, card: inst.name, by: 'Homecoming' });
+    if (fromZone === 'support') engine._rueckgabeNachUmleitung(owner, { inst, seite: engine.physicalSide(inst), heroIdx: fromHeroIdx, slot: fromZoneSlot, zone: 'support' }, 'Homecoming');
   } else if (istToken) {
     // W5a (A06-23, Al 14.10.2026): ein Token ist ein legales Ziel, verschwindet aber vollstaendig (kommt nie ins Deck);
     // eine echte Karte darunter (Biomancy-/Boulder-Token) wird gelöscht.

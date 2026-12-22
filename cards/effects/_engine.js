@@ -3493,7 +3493,7 @@ class GameEngine {
     if (hookName === 'onCardsReturnedToHand' && Array.isArray(hookCtx?.returnedInsts) && hookCtx.returnedInsts.some(i => i?._ankhotaGeloescht)) {
       const keep = hookCtx.returnedInsts.map(i => !i?._ankhotaGeloescht);
       const pick = (arr) => Array.isArray(arr) && arr.length === keep.length ? arr.filter((_, k) => keep[k]) : arr;
-      hookCtx = { ...hookCtx, returnedCards: pick(hookCtx.returnedCards), returnedInsts: pick(hookCtx.returnedInsts), fromHeroIdxs: pick(hookCtx.fromHeroIdxs), fromZoneSlots: pick(hookCtx.fromZoneSlots), ...(hookCtx.fromOwners ? { fromOwners: pick(hookCtx.fromOwners) } : {}) };
+      hookCtx = { ...hookCtx, returnedCards: pick(hookCtx.returnedCards), returnedInsts: pick(hookCtx.returnedInsts), fromHeroIdxs: pick(hookCtx.fromHeroIdxs), fromZoneSlots: pick(hookCtx.fromZoneSlots), ...(hookCtx.fromZones ? { fromZones: pick(hookCtx.fromZones) } : {}), ...(hookCtx.fromOwners ? { fromOwners: pick(hookCtx.fromOwners) } : {}) };
       if (!hookCtx.returnedInsts.length) return;
     }
     // 23.10. (Tearing Mountain): das Schutzfenster „would be affected by a card or effect" (Cool Rescuer Monia, Elusive Hind, Warrior of Teocuilatl, Winged Skeleton,
@@ -15583,7 +15583,7 @@ class GameEngine {
   async handZugangErsatz(pi, cardName, o = {}) {
     pi = this._resolvePi(pi);
     if (this._inMctsSim || this._fastMode || !cardName || !this.gs?.players?.[pi] || this.gs.result) return false;
-    const key = `${pi}|${o.source || ''}`;
+    const key = `${pi}|${o.wirkung || o.source || ''}`;   // `wirkung`: eigener Schlüssel, wo dieselbe Karte zwei Wirkungen hat (Deepsea-Tausch / kopierter Effekt der Monstrosity)
     const memo = (this._zugangsErsatzMemo || []).find(m => m.key === key && m.turn === this.gs.turn);
     if (memo) {   // dieselbe Wirkung: die Entscheidung gilt für alle weiteren Karten (auch wenn Vampire on Fire jetzt verbraucht ist)
       // Das Bild der Reaktion spielt auch auf jeder weiteren ersetzten Karte (nicht abgewartet: die Karten werden nacheinander gelöscht).
@@ -15647,7 +15647,7 @@ class GameEngine {
     // Sichtbarkeit: eine Brettkarte, die der Aufrufer schon aus ihrer Zone genommen hat, steht für die Dauer des Fensters (Reaktionswahl, Vampire-Animation) wieder an ihrem Platz — sonst
     // wäre sie sofort weg, bevor ihr Flug beginnt. Danach wird sie wieder entnommen (hier oder vom Aufrufer, je nach Ausgang).
     const platz = vomBrett ? this._brettPlatz(opts) : null;
-    const wirdGefragt = !!platz && !(this._zugangsErsatzMemo || []).some(m => m.key === `${pi}|${opts.source || ''}` && m.turn === this.gs.turn) && this._zugangsErsatzHoerer(pi);
+    const wirdGefragt = !!platz && !(this._zugangsErsatzMemo || []).some(m => m.key === `${pi}|${opts.wirkung || opts.source || ''}` && m.turn === this.gs.turn) && this._zugangsErsatzHoerer(pi);
     const zone = platz && platz.art === 'ability' ? 'ability' : 'support';
     let eingesetzt = false;
     if (wirdGefragt) {   // (Support-Platz schon neu belegt, z. B. Deepsea-Tausch: nicht überlagern — die Aufrufer fragen dort vorab, `zugangVorab`)
@@ -15660,7 +15660,7 @@ class GameEngine {
       : (opts.von === 'deck' || opts.von === 'fremdesDeck') ? { pile: 'deck', owner: _pileBesitzer }
       : opts.von === 'ablage' ? { pile: 'discard', owner: _pileBesitzer }
       : opts.von === 'geloescht' ? { pile: 'deleted', owner: _pileBesitzer } : null;
-    try { ersetzt = await this.handZugangErsatz(pi, cardName, { art, source: opts.source || null, fromOwner: opts.fromOwnerIdx ?? opts.originalOwner ?? null, ziel }); }
+    try { ersetzt = await this.handZugangErsatz(pi, cardName, { art, source: opts.source || null, wirkung: opts.wirkung || null, fromOwner: opts.fromOwnerIdx ?? opts.originalOwner ?? null, ziel }); }
     finally { if (eingesetzt) this.zoneEntnehmen(platz.seite, platz.heroIdx, platz.slot, cardName, { art: zone, letzte: true }); }
     if (!ersetzt) return false;
     const _quelle = vomBrett ? 'support' : opts.von === 'ablage' ? 'discard' : (opts.von === 'deck' || opts.von === 'fremdesDeck') ? 'deck' : opts.von === 'geloescht' ? 'deleted' : 'boardCenter';
@@ -15697,7 +15697,7 @@ class GameEngine {
     if (this._inMctsSim || this._fastMode || !cardName || this._tokenStattKarte(this.gs.players[pi], cardName)) return false;
     const pl = o.platz || (o.inst ? this._brettPlatz({ brettInst: o.inst }) : null);   // `inst` oder `platz` ({ seite, heroIdx, slot, art }): wo die Karte gerade steht (Bild der Reaktion spielt dort)
     const ziel = pl ? { owner: pl.seite, heroIdx: pl.heroIdx, zoneSlot: pl.slot, art: pl.art } : null;
-    return await this.handZugangErsatz(pi, cardName, { art: 'brett', source: o.source || null, fromOwner: o.fromOwner ?? null, ziel });
+    return await this.handZugangErsatz(pi, cardName, { art: 'brett', source: o.source || null, wirkung: o.wirkung || null, fromOwner: o.fromOwner ?? null, ziel });
   }
 
   /**
@@ -15708,6 +15708,36 @@ class GameEngine {
     pi = this._resolvePi(pi);
     if (await this._handZugangErsetzt(pi, cardName, opts)) return null;
     return this.handZugangSync(pi, cardName, opts);
+  }
+
+  /**
+   * ★ „Karte(n) kehren vom Brett auf die Hand zurück" — meldet EIN Rückgabe-Ereignis an `onCardsReturnedToHand` (Siphem, Teppes, Blood Moon under the Sea, Analyzer …). Für die Wege außerhalb des
+   * Deepsea-Bausteins: den zentralen Weg (`_actionMoveCardKern`), Tode mit Umleitung auf die Hand (Homecoming, The White Eye, Shattered Trident) und die Sonderwege (Jenny, Winged Skeleton,
+   * Sparkfly/Capture Net). Gemeldet wird nur, was von der Seite des Hand-Besitzers kommt („from YOUR side of the board": er kontrolliert den Helden der Zone); Tokens und gelöschte Karten zählen nicht.
+   * @param handSeite  wessen Hand die Karten erhält
+   * @param liste      [{ inst, seite, heroIdx, slot, zone }] — der Platz VOR dem Abgang (`zone` 'support' | 'ability' | 'surprise' | 'area' | 'permanent')
+   * @param o.returnedBy  wer sie zurückgibt (Siphem: „whenever YOU return"); fehlt es, der Hand-Besitzer
+   * @param o.zugangGemeldet  der Weg feuert schon `onCardAddedToHand` (Analyzer/Gatherer zählen dann nicht doppelt)
+   */
+  async meldeRueckgabeAufHand(handSeite, liste, o = {}) {
+    const es = (liste || []).filter(e => e?.inst && !e.inst._ankhotaGeloescht && !this.isTokenCard(e.inst)
+      && (e.heroIdx >= 0 ? this.kontrolleurVonHeld(e.seite, e.heroIdx) : e.seite) === handSeite);
+    if (es.length === 0) return;
+    await this.runHooks('onCardsReturnedToHand', {
+      ownerIdx: handSeite, returnedCards: es.map(e => e.inst.name), returnedInsts: es.map(e => e.inst),
+      fromHeroIdxs: es.map(e => e.heroIdx ?? -1), fromZoneSlots: es.map(e => e.slot ?? -1), fromZones: es.map(e => e.zone || ZONES.SUPPORT),
+      ...(es.some(e => e.seite !== handSeite) ? { fromOwners: es.map(e => e.seite) } : {}),
+      ...(typeof o.returnedBy === 'number' ? { returnedBy: o.returnedBy } : {}),
+      ...(o.zugangGemeldet ? { zugangGemeldet: true } : {}),
+      by: o.by || null, _skipReactionCheck: true,
+    });
+  }
+
+  /** Rückgabe durch eine UMLEITUNG (`_returnToHand`: Homecoming, The White Eye, Shattered Trident): mitten im Abgang gemeldet — die Folgen (Blood Moons Zielwahl …) laufen nach der Kette. */
+  _rueckgabeNachUmleitung(handSeite, eintrag, by = null) {
+    const returnedBy = eintrag.inst._returnToHandVon;
+    delete eintrag.inst._returnToHandVon;
+    this.queuePostChainAction(() => this.meldeRueckgabeAufHand(handSeite, [eintrag], { returnedBy, by }));
   }
 
   async handZugang(pi, cardName, opts = {}) {
@@ -18329,7 +18359,9 @@ class GameEngine {
     // abfangen (Spirit of the Shattered Trident), brauchen sie fuer
     // jedes Ziel — Deleted Pile, Deck, Ablage.
     // Homecoming („added back to its ORIGINAL OWNER's hand"): auch ein Abgang, der ohnehin auf eine HAND ginge (Bounce zum Kontrolleur einer gestohlenen Kreatur), landet bei dem BESITZER.
+    let _umgeleitetAufHand = false;
     if (cardInstance._returnToHand && cardInstance._returnToHandBesitzer && toZone === ZONES.HAND) {
+      _umgeleitetAufHand = true;
       delete cardInstance._returnToHand; delete cardInstance._returnToHandBesitzer;
       const _bes = this.kartenBesitzerVon(cardInstance);
       if (Number.isInteger(_bes) && _bes >= 0 && this.gs.players[_bes] && _bes !== (cardInstance.controller ?? cardInstance.owner)) opts = { ...opts, toPlayer: _bes };
@@ -18346,6 +18378,7 @@ class GameEngine {
       toZone    = ZONES.HAND;
       toHeroIdx = -1;
       toSlot    = -1;
+      _umgeleitetAufHand = true;
     }
     // Generic discard→deleted redirect — Vacarn (Skeleton hero text:
     // "Creatures in this Hero's Support Zones that are defeated are
@@ -18905,6 +18938,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ W74c (Wendy): „when you add a card from your side of the board to your hand" — die eine Meldung für den zentralen Weg.
     if (toZone === ZONES.HAND && (fromZone === ZONES.SUPPORT || fromZone === ZONES.ABILITY || fromZone === ZONES.SURPRISE)) {
       await this.runHooks(HOOKS.ON_BOARD_CARD_TO_HAND, { bewegtName: cardInstance.name, bewegteKarte: cardInstance, vonZone: fromZone, vonSeite: _brettSeiteVorher, handSeite: _heimkehr ?? cardInstance.owner, quelleSeite: (typeof opts.sourceOwner === 'number') ? opts.sourceOwner : (typeof opts.source === 'object' && opts.source ? (opts.source.controller ?? opts.source.owner) : undefined), _skipReactionCheck: true });
+    }
+    // „return … to your hand" (Siphem, Teppes, Blood Moon …). Aufrufer, die mehrere Karten als EIN Ereignis melden, setzen `rueckgabeStapel` und melden selbst.
+    if (toZone === ZONES.HAND && cardInstance.zone === ZONES.HAND && fromZone !== ZONES.HAND && fromZone !== ZONES.DISCARD && fromZone !== ZONES.DECK && fromZone !== ZONES.DELETED && !opts.rueckgabeStapel) {
+      const _eintrag = { inst: cardInstance, seite: _brettSeiteVorher, heroIdx: fromHeroIdx, slot: _bakhmVonSlot, zone: fromZone };
+      if (_umgeleitetAufHand) this._rueckgabeNachUmleitung(cardInstance.owner, _eintrag);
+      else await this.meldeRueckgabeAufHand(cardInstance.owner, [_eintrag], { returnedBy: opts.sourceOwner, by: typeof opts.source === 'string' ? opts.source : (opts.source?.name || null) });
     }
     if (cardInstance._buddyAbgang) { delete cardInstance._buddyAbgang; this._untrackCard(cardInstance.id); }   // W64a: Fantasy Buddy → Spell-Karte nur als Name im Stapel
     // W5a: ein Token ohne Karte darunter ist nach dem Abgang nirgends mehr — keine Geister-Instanz im Gelöscht-Stapel.
@@ -19851,16 +19890,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const cardDB = this._getCardDB();
     const cd = cardDB[cardName];
     if (cd && (cd.cardType === 'Creature' || cd.cardType === 'Token')) {
-      this.zaehleBeschwoerung(playerIdx);
-      this._stempelEintrittsLimit(cardName, opts.controller ?? playerIdx);   // Welle 12: „1 pro Zug" zaehlt jeden Eintritt
-      // Guardian Beasts archetype: stamp the per-turn flag so subsequent
-      // Guardian Beast summons in the same turn don't claim the
-      // first-of-turn additional Action. Centralized here so every
-      // summon path (normal hand play, Guardian's Appearance,
-      // Reincarnation tutors, etc.) updates it consistently.
-      if (cd.archetype === 'Guardian Beasts') {
-        ps._guardianBeastSummonedThisTurn = true;
-      }
+      this.zaehleBeschwoerung(opts.controller ?? playerIdx, cardName);
     }
     // Log token placements
     if (cd && (cd.cardType === 'Token')) {
@@ -24587,6 +24617,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     return expiresAtTurn === currentTurn;
   }
 
+  /** Entfernt abgelaufene Gewährungen eines Buffs mit `grants`-Liste; `true`, wenn dadurch keine mehr übrig ist (der ganze Buff endet). */
+  _grantsAblaufen(buffData) {
+    if (!Array.isArray(buffData?.grants) || buffData.grants.length === 0) return false;
+    buffData.grants = buffData.grants.filter(g => !(typeof g.expiresAtTurn === 'number' && g.ownerIdx === this.gs.activePlayer && this.gs.turn >= g.expiresAtTurn));
+    return buffData.grants.length === 0;
+  }
+
   /**
    * Process buff expiry at the start of a turn.
    * Removes buffs whose expiresAtTurn matches the current turn
@@ -24619,6 +24656,10 @@ this._deathWatch = (this._deathWatchStack || []).length
           if (filterEarly === false && buffData.expiresBeforeStatusDamage) continue;
           await this.actionRemoveBuff(hero, pi, hi, buffName, { ablauf: true });
           expired = true;
+        }
+        // Buff mit mehreren Gewährungen (`grants: [{ ownerIdx, expiresAtTurn }]`, Guardian Beast Gou: „until the beginning of your next turn"): jede läuft für sich ab.
+        if (!opts.uebersprungen) for (const [buffName, buffData] of Object.entries(hero.buffs)) {
+          if (this._grantsAblaufen(buffData)) { await this.actionRemoveBuff(hero, pi, hi, buffName, { ablauf: true }); expired = true; }
         }
       }
     }
@@ -24656,6 +24697,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const inst of this.cardInstances) {
       if (inst.zone !== ZONES.SUPPORT || !inst.counters?.buffs) continue;
       for (const [buffName, buffData] of Object.entries(inst.counters.buffs)) {
+        if (!opts.uebersprungen && this._grantsAblaufen(buffData)) {
+          await this.actionRemoveCreatureBuff(inst, buffName, { ablauf: true });
+          expired = true;
+          continue;
+        }
         if (!this._ablaufFaellig(buffData.expiresAtTurn, buffData.expiresForPlayer, currentTurn, activePlayer)) continue;
         if (filterEarly === true && !buffData.expiresBeforeStatusDamage) continue;
         if (filterEarly === false && buffData.expiresBeforeStatusDamage) continue;
@@ -34332,6 +34378,33 @@ this._deathWatch = (this._deathWatchStack || []).length
    * — derselbe Schluessel, den der Server nach onHeroEffect setzt), der
    * Riegel faellt. Vom Server an den drei Artefakt-Zahlstellen gerufen.
    */
+  /** Shu'Chaku („The next Artifact you play this turn has its Cost reduced …"): der Rabatt gilt genau EINEM gespielten Artefakt — auch wenn es negiert wird oder Ziele wählt. */
+  verbraucheArtefaktRabatt(playerIdx) {
+    const ps = this.gs?.players?.[playerIdx];
+    if (!ps) return;
+    delete ps._nextArtifactCostReduction;
+    delete ps._nextArtifactCostReductionTurn;
+  }
+
+  /**
+   * Namensweiter Nullpreis (Misfire, Deepsea Treasure): `ps._freeArtifactNames[name]` ist eine ANZAHL — so viele Karten dieses Namens sind in diesem Zug noch gratis (Deepsea Treasure: „the added
+   * Artifacts" können zwei gleichnamige sein). `nurEinmal`: höchstens eine (Misfire: „the next time you play").
+   */
+  gewaehreNullpreis(playerIdx, cardName, { nurEinmal = false } = {}) {
+    const ps = this.gs?.players?.[playerIdx];
+    if (!ps || !cardName) return;
+    const m = ps._freeArtifactNames = ps._freeArtifactNames || {};
+    m[cardName] = nurEinmal ? Math.max(1, Number(m[cardName]) || 0) : (Number(m[cardName]) || 0) + 1;
+  }
+
+  /** Eine gespielte Karte dieses Namens hat ihren Nullpreis eingelöst. */
+  verbraucheNullpreis(playerIdx, cardName) {
+    const m = this.gs?.players?.[playerIdx]?._freeArtifactNames;
+    if (!m?.[cardName]) return;
+    const rest = (Number(m[cardName]) || 1) - 1;
+    if (rest > 0) m[cardName] = rest; else delete m[cardName];
+  }
+
   consumeFreeArtifact(playerIdx, cardName) {
     const armed = this.freeArtifactArmed(playerIdx);
     if (!armed) return false;
@@ -36443,10 +36516,16 @@ this._deathWatch = (this._deathWatchStack || []).length
    * of Kings (`=== 0`), Chaorc Pyre Grill Master (Opfer > beschworen).
    * Neue Wege, die eine Kreatur aufs Feld bringen und weder `_placeCard` noch
    * `actionPlaceCreature` benutzen, rufen diesen Helfer.
+   * `playerIdx` = der BESCHWÖRER (nicht die Brettseite: über einen übernommenen Helden beschworen zählt beim Kontrolleur), `cardName` = die eingetretene Karte:
+   * sie stempelt zugleich „1 pro Zug/Spiel" (`_stempelEintrittsLimit`) und „erste Guardian Beast dieses Zuges" (nur die ist eine Zusatzaktion).
    */
-  zaehleBeschwoerung(playerIdx) {
+  zaehleBeschwoerung(playerIdx, cardName) {
     const ps = this.gs.players[playerIdx];
-    if (ps) ps._creaturesSummonedThisTurn = (ps._creaturesSummonedThisTurn || 0) + 1;
+    if (!ps) return;
+    ps._creaturesSummonedThisTurn = (ps._creaturesSummonedThisTurn || 0) + 1;
+    if (!cardName) return;
+    this._stempelEintrittsLimit(cardName, playerIdx);
+    if (this._getCardDB()[cardName]?.archetype === 'Guardian Beasts') ps._guardianBeastSummonedThisTurn = true;
   }
 
   /**
@@ -36802,8 +36881,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // beschwoerst", Harpyformer/Aggressive Town Guard, Chaorc). `opts.countAsSummon`
     // wird nicht mehr gelesen (frueher zaehlte nur `true`: Vullary/Stellin/Stellan/
     // Klaus/Master's Key blieben aussen vor, Xuanwu zaehlte von Hand).
-    this.zaehleBeschwoerung(playerIdx);
-    this._stempelEintrittsLimit(cardName, playerIdx);   // Welle 12: „1 pro Zug" zaehlt auch die Platzierung
+    this.zaehleBeschwoerung(playerIdx, cardName);
 
     // Landung des Hand-Flugs abwarten (v700), bevor Poof und Hooks
     // laufen — sonst feuert z.B. Monamis Draw, waehrend die Karte noch
@@ -64250,7 +64328,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     });
     await this._delay(350);
     await this.actionMoveCard(inst, isToken ? ZONES.DELETED : ZONES.HAND, -1, -1, {
-      source: 'support_zones_locked', _skipReactionCheck: true,
+      source: 'support_zones_locked', _skipReactionCheck: true, rueckgabeStapel: true,   // nie wirklich angekommen: keine Rückgabe
     });
     this.sync();
     return true;
@@ -66616,6 +66694,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         }
       }
     }
+    if (_creatureDest === 'hand') this._rueckgabeNachUmleitung(e.inst.originalOwner, { inst: e.inst, seite: physicalSide, heroIdx: e.inst.heroIdx, slot: e.inst.zoneSlot, zone: ZONES.SUPPORT });
     // ★ Welle 10 (Al, Q38 / A06-rebelliokai-03: „Ja, Bone Dog feuert zuerst“): eine „immediately"-Wiederbelebung (`_reviveAfterDeath.sofort`,
     // Loyal Bone Dog) wird VOR den Todes-Triggern anderer Karten (Loyal Shepherd, Terrier …) aufgelöst; sie sehen den Platz dann belegt.
     if (e.inst._reviveAfterDeath?.sofort) {
@@ -67114,6 +67193,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             delete inst._returnToHand;
             discardPs.hand.push(inst.name);
             this.log('card_added_to_hand', { player: discardPs.username, card: inst.name, by: 'Heldentod-Aufraeumen' });
+            this._rueckgabeNachUmleitung(inst.originalOwner, { inst, seite: this.physicalSide(inst), heroIdx: hi, slot: slotIdx, zone: ZONES.SUPPORT });
           } else if (inst._swagdriRouteToDelete || inst.counters?._skulltop) discardPs.deletedPile.push(inst.name);   // Skulltop Castle: markierte Ausrüstung wird gelöscht   // W18a (Swagdri, A04-30): statt Ablage in den Gelöscht-Stapel des Besitzers
           else discardPs.discardPile.push(inst.name);
         }

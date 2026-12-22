@@ -226,7 +226,7 @@ module.exports = {
     // Light-blue illusion visual filter (same as Xuanwu revived creatures)
     inst.counters._illusionSummon = true;
 
-    ps._creaturesSummonedThisTurn = (ps._creaturesSummonedThisTurn || 0) + 1;
+    engine.zaehleBeschwoerung(pi, chosenName);
 
     engine._broadcastEvent('summon_effect', {
       owner: destSeite, heroIdx: destHeroIdx, zoneSlot: destSlot, cardName: chosenName,

@@ -9751,17 +9751,12 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
           // `cardName` mit: nur so greift `selfGoldOverdraft` (Debt-O-Tron
           // Damage Fees darf sich selbst auch aus dem Minus bezahlen).
           // Namensweiten Nullpreis verbrauchen — er gilt nur EINMAL.
-          if (ps._freeArtifactNames && ps._freeArtifactNames[cardName]) {
-            delete ps._freeArtifactNames[cardName];
-          }
+          room.engine.verbraucheNullpreis(pi, cardName);
           // v656: Gratis-Kauf einloesen — der scharfstellende Held
           // bekommt seinen HOPT-Stempel erst JETZT.
           room.engine.consumeFreeArtifact(pi, cardName);
           await room.engine._payCardCost(pi, cost, { cardName });
-          if (costReduction > 0) {
-            delete ps._nextArtifactCostReduction;
-            delete ps._nextArtifactCostReductionTurn;
-          }
+          room.engine.verbraucheArtefaktRabatt(pi);
           // ★ Spielgestalter-Entscheidung 16.11.2026: Erste-Runden-Immunitaet — eine Ausruestung (Future Tech Control Device, Free-Side-Equip) an einen Helden des Geschuetzten wird gespielt und bezahlt,
           // das Anlegen verpufft (Karte in die Ablage). Frueher: `blockedByFirstTurnProtection` machte nur FTCD unspielbar.
           const result = (placementOwner !== pi && room.engine.ersterZugGeschuetzt(placementOwner, pi))
@@ -9791,6 +9786,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
         },
       });
 
+      if (chainResult.negated) room.engine.verbraucheArtefaktRabatt(pi);   // „the next Artifact you play": auch eine negierte Karte war das nächste Artefakt
       if (chainResult.negated) await room.engine.routeNegatedInitialCard(pi, cardName, chainResult, handIndex);
     } catch (err) {
       console.error('[Engine] doPlayArtifact (equip) error:', err.message);
@@ -9964,17 +9960,12 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
           }, !!clickPlaced);
           entnimmHandkarte();
           // Namensweiten Nullpreis verbrauchen — er gilt nur EINMAL.
-          if (ps._freeArtifactNames && ps._freeArtifactNames[cardName]) {
-            delete ps._freeArtifactNames[cardName];
-          }
+          room.engine.verbraucheNullpreis(pi, cardName);
           // v656: Gratis-Kauf einloesen — der scharfstellende Held
           // bekommt seinen HOPT-Stempel erst JETZT.
           room.engine.consumeFreeArtifact(pi, cardName);
           await room.engine._payCardCost(pi, cost, { cardName });
-          if (costReduction > 0) {
-            delete ps._nextArtifactCostReduction;
-            delete ps._nextArtifactCostReductionTurn;
-          }
+          room.engine.verbraucheArtefaktRabatt(pi);
           // Cross-side placement marks the Creature instance owned by
           // the opponent (host side) so all "you control" / sacrifice /
           // buff reads on opp's side count it correctly. `isPlacement:
@@ -10044,6 +10035,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
         // Hand. Erst entnehmen, dann routen — sonst laege sie doppelt
         // (Hand UND Ablage).
         const _negHandIdx = entnimmHandkarte();
+        room.engine.verbraucheArtefaktRabatt(pi);   // auch eine negierte Karte war „the next Artifact you play"
         await room.engine.routeNegatedInitialCard(pi, cardName, chainResult, _negHandIdx);   // Flug startet an ihrem echten Handplatz
       }
     } catch (err) {
@@ -14229,10 +14221,9 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
   // doUseArtifactEffect verbraucht; ein zielendes Artefakt blieb
   // deshalb dauerhaft gratis. Nicht bei negiert/abgebrochen (oben
   // zurueckgebucht).
+  if (cardType === 'Artifact') room.engine.verbraucheArtefaktRabatt(pi);   // Shu'Chaku: auch zielende und negierte Artefakte sind „the next Artifact you play"
   if (cardType === 'Artifact' && !chainResult.negated) {
-    if (ps._freeArtifactNames && ps._freeArtifactNames[potionName]) {
-      delete ps._freeArtifactNames[potionName];
-    }
+    room.engine.verbraucheNullpreis(pi, potionName);
     if (!script.manualGoldCost) room.engine.consumeFreeArtifact(pi, potionName);
   }
 
@@ -15146,16 +15137,11 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
     // ★ Z7: Partie-Stempel der gespielten Karte. Z7b: eine ganz negierte Karte stempelt nicht.
     if (!chainResult.negated) _markOncePerGamePotion(ps, script, cardName);
 
-    if (ps._freeArtifactNames && ps._freeArtifactNames[cardName] && !chainResult.negated) {
-      delete ps._freeArtifactNames[cardName];
-    }
+    if (!chainResult.negated) room.engine.verbraucheNullpreis(pi, cardName);
     if (!chainResult.negated && !script.manualGoldCost) room.engine.consumeFreeArtifact(pi, cardName);
     if (cost > 0 && !script.manualGoldCost && !chainResult.negated) await room.engine._payCardCost(pi, cost, { cardName });
     room.engine.goldAnkerSchliessen(pi, cardName);   // Kent-Ruling 2.12.2026: Zahlungsanker auch bei Negation schliessen
-    if (!chainResult.negated && costReduction > 0) {
-      delete ps._nextArtifactCostReduction;
-      delete ps._nextArtifactCostReductionTurn;
-    }
+    room.engine.verbraucheArtefaktRabatt(pi);   // auch negiert: gespielt ist gespielt (Shu'Chaku)
 
     // Universal "artifact resolved" observer hook. One-shot / targeting
     // Artifacts never enter a board zone, so onCardEnterZone can't see

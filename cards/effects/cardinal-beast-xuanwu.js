@@ -127,7 +127,7 @@ module.exports = {
     const ablageExtras = { ...kosten, ...engine.ablageLandung(inst, ab, 'place') };   // Lethe, SC, Signal
 
     // Track creature summon
-    engine.zaehleBeschwoerung(pi);   // Welle 10 (Q47): zentraler Zaehler, jede Platzierung zaehlt
+    engine.zaehleBeschwoerung(pi, chosenName);   // Welle 10 (Q47): zentraler Zaehler, jede Platzierung zaehlt
 
     engine._broadcastEvent('summon_effect', { owner: pi, heroIdx: destHeroIdx, zoneSlot: destSlot, cardName: chosenName });
     engine.log('xuanwu_revive', { player: ps.username, card: chosenName, hp: 1 });
