@@ -25217,6 +25217,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!Array.isArray(slot) || !slot.includes(inst.name)) return false;           // Karte steht nicht (mehr) in ihrer Zone (Umhaengen/Abgang unterwegs)
       if (this.isCreatureEffectSuppressed(inst)) return false;
     } else {
+      // Stirbt eine erweckte Ausruestung (Tempeste Moana), lauscht sie nach ihrem Abgangs-Haken noch auf den eigenen Tod (`onCreatureDeath`): zurueckgenommen und nicht mehr in der Zone → nie neu buchen.
+      if (inst.counters._atkWeg && !this._stehtNochInZone(inst)) return false;
       delete inst.counters._atkWeg;                                                  // die Karte selbst bucht wieder (Anlegen, eigener Haken)
     }
     inst.counters._atkDyn = true;                                                    // Marke: ab jetzt rechnet der Abgleich diese Instanz nach
@@ -25227,6 +25229,17 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (z.log?.typ) this.log(z.log.typ, { hero: hero.name, ...(z.log.daten || {}), delta: z.betrag - bisher });
     if (!opts.abgleich) this.sync();   // im Abgleich laeuft der Aufrufer (`sync`/`runHooks`) selbst weiter; die Anzeige folgt dem naechsten Abgleich
     return true;
+  }
+
+  /** Liegt GENAU diese Instanz noch in ihrer Support Zone? Gleichnamige Karten auf demselben Platz (Darions Equip-Stapel) zaehlen einzeln: gesucht ist ein Name mehr, als andere Instanzen dort belegen. */
+  _stehtNochInZone(inst) {
+    if (!inst || inst.zone !== ZONES.SUPPORT) return false;
+    const seite = this.physicalSide(inst);
+    const slot = this.gs.players[seite]?.supportZones?.[inst.heroIdx]?.[inst.zoneSlot];
+    if (!Array.isArray(slot)) return false;
+    const andere = this.cardInstances.filter(c => c !== inst && c.name === inst.name && c.zone === ZONES.SUPPORT
+      && c.heroIdx === inst.heroIdx && c.zoneSlot === inst.zoneSlot && this.physicalSide(c) === seite).length;
+    return slot.filter(n => n === inst.name).length > andere;
   }
 
   /**
