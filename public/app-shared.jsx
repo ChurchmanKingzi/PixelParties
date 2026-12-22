@@ -11879,12 +11879,16 @@ function TextBox() {
           // (`data-tb-an`, CSS) — der Rest wird ausgegraut. So liegt die ganze
           // Phasenleiste ueber dem Schleier und nur die genannten Kaesten leuchten.
           let html = el.outerHTML;
+          // `huelle: ['klasse-a', 'klasse-b']` (aeusserster Vorfahr zuerst): der Klon steht im Overlay, Stile, die an Vorfahren haengen (z. B. Hauptmenue-Knoepfe:
+          // `.main-menu-screen .menu-buttons .menu-nav-btn`), wuerden dort nicht greifen. Die Huelle baut diese Vorfahren unsichtbar (`display: contents`) nach.
+          const huelle = typeof h === 'object' && Array.isArray(h.huelle) ? h.huelle : null;
           const an = typeof h === 'object' && Array.isArray(h.an) ? h.an : null;
           if (an && an.length) {
             const kopie = el.cloneNode(true);
             an.forEach(a => kopie.querySelectorAll(a).forEach(n => n.setAttribute('data-tb-an', '1')));
             html = kopie.outerHTML;
           }
+          if (huelle && huelle.length) html = huelle.map((c) => '<div class="' + c + '" style="display:contents">').join('') + html + huelle.map(() => '</div>').join('');
           // Phasenleiste (nicht auf dem Handy — dort ist sie schon so gross wie moeglich): waehrend des Highlights groesser dargestellt
           const phasenleiste = !(window.ppIsPhone && window.ppIsPhone()) && !!(el.closest && (el.matches('.phase-column') || el.closest('.phase-column')));
           const basis = { pulse, vars, handkarte: el !== treffer, phasenleiste, stapel: Number.isFinite(z) ? z : 0, html, ziel: el };
