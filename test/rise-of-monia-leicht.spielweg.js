@@ -83,8 +83,8 @@ const SZENEN = {
       else t.ps.heroes[1].statuses.frozen = { appliedTurn: 3, duration: 2 };
       await leerlauf(t);
       const nachher = da().map(c => { const cd = t.e.getEffectiveCardData(c) || t.e._getCardDB()[c.name]; return [cd.cardType, c.counters.currentHp ?? null, !!c.counters.poisoned, c.zoneSlot].join('|'); });
-      delete t.ps.heroes[1].statuses.frozen; await leerlauf(t);
-      return { nachher, wiederWach: da().filter(c => c.counters._moanaCreature).length, ablage: t.ps.discardPile.filter(c => c === EQ).length };
+      delete t.ps.heroes[1].statuses.frozen; if (was === 'geerbtAus') t.pb.heroes[1].statuses = {}; await leerlauf(t);
+      return { nachher, wiederWach: da().filter(c => c.counters._moanaCreature).map(c => c.counters.currentHp + '|' + c.counters.maxHp), ablage: t.ps.discardPile.filter(c => c === EQ).length };
     };
     const out = {}; for (const w of ['allein', 'zweite', 'geerbt', 'beideAus', 'geerbtAus', 'pseudonia']) out[w] = await lauf(w);
     return out;

@@ -21,8 +21,10 @@
 //    Instanzen von Moanas Effekt ausgeschaltet, werden alle dadurch erweckten
 //    Creatures wieder gewöhnliche Equips/Attachments (`zurueckverwandeln`: HP,
 //    Status, Buffs und Level als Creature fallen weg; keine Niederlage, keine
-//    Haken). Kommt der Effekt später zurück, erwachen sie nicht von selbst neu —
-//    er zählt nur Karten, die dann angelegt werden.
+//    Haken). Sie MERKEN sich aber ihren Creature-Stand (`counters._moanaSchlaf`:
+//    HP, max HP, Level), solange sie auf dem Brett liegen: wirkt wieder irgendein
+//    Moana-Effekt, erwachen sie von selbst (`erwecken`) — mit den HP von vorher.
+//    Das ist kein Anlegen: keine Beschwörung, zählt nicht zu den 2 des Zuges.
 //  • Danach das Räumen der Zusatzzonen. Beides reiht `anmelden(engine)` (bei
 //    jedem `sync` und jedem Leerlauf) als Nach-Ketten-Aktion ein — nie mitten in
 //    einer Auflösung: ein Flächenschlag trifft Moana und ihre Creatures zugleich,
@@ -39,6 +41,7 @@ const { ZONES, STATUS_EFFECTS, hasCardType } = require('./_hooks');
 const MOANA = 'Tempeste Moana, the Rain Singer';
 const MAX_PRO_ZUG = 2;
 const BASIS = 3;
+const CREATURE_HP = 50;
 
 /** Ist diese Karte (laut Kartenwerk) ein Equipment-Artefakt / Attachment-Zauber? */
 function istEquipOderAnhaengsel(cd) {
@@ -134,8 +137,9 @@ async function zurueckverwandeln(engine) {
     for (const buff of Object.keys(c.buffs || {})) {
       if (buff !== 'anti_magic_enchanted') await engine.actionRemoveCreatureBuff(inst, buff, { forceClear: true });   // Anti Magic Enchantment liegt auf dem ARTEFAKT
     }
+    c._moanaSchlaf = { currentHp: c.currentHp, maxHp: c.maxHp, level: c.level };   // stufe-ok: Kreaturen-Level-Zähler auf dem Brett, kein Spell
     delete c._moanaCreature;
-    delete c._cardDataOverride;
+    if (c._cardDataOverride?.name === inst.name) delete c._cardDataOverride;   // eine inzwischen geliehene Identität (Copy Device) bleibt
     delete c.currentHp;
     delete c.maxHp;
     delete c.level;   // stufe-ok: Kreaturen-Level-Zähler auf dem Brett, kein Spell
@@ -144,9 +148,43 @@ async function zurueckverwandeln(engine) {
   if (liste.length > 0) engine.sync();
 }
 
+/** Schlafende Creatures, die ein (wieder) wirkender Moana-Effekt weckt. Wer das Brett verlassen hat, hat seinen Stand verloren. */
+function zuErwecken(engine) {
+  const liste = [];
+  for (const inst of engine.cardInstances) {
+    if (!inst.counters?._moanaSchlaf) continue;
+    if (inst.zone !== ZONES.SUPPORT) delete inst.counters._moanaSchlaf;
+    else if (!inst.counters._cardDataOverride && !inst.counters._dying) liste.push(inst);
+  }
+  return liste.length > 0 && moanaAktiv(engine) ? liste : [];
+}
+
+/** Die Karte zählt ab jetzt als Creature (Erwachen beim Anlegen und Wiedererwachen). */
+function alsCreature(engine, inst, stand = {}) {
+  const c = inst.counters || (inst.counters = {});
+  const cd = engine._getCardDB()[inst.name];
+  c._moanaCreature = true;
+  c._cardDataOverride = { ...cd, cardType: `${cd.cardType}/Creature`, hp: CREATURE_HP, level: 0 };
+  c.maxHp = stand.maxHp ?? CREATURE_HP;   // engine-direkt-ok: Startwerte (Artifact/Spell zählt ab jetzt als Kreatur mit 50 HP bzw. dem gemerkten Stand)
+  c.currentHp = stand.currentHp ?? c.maxHp;   // engine-direkt-ok: wie oben
+  if (stand.level) c.level = stand.level;   // stufe-ok: Kreaturen-Level-Zähler auf dem Brett, kein Spell
+  delete c._moanaSchlaf;
+}
+
+/** Schlafende Creatures erwachen mit ihrem gemerkten Stand (keine Beschwörung, keine Haken). */
+function erwecken(engine) {
+  const liste = zuErwecken(engine);
+  for (const inst of liste) {
+    alsCreature(engine, inst, inst.counters._moanaSchlaf);
+    engine.log('moana_creature_wieder', { card: inst.name });
+  }
+  if (liste.length > 0) engine.sync();
+}
+
 /** Räumt die Zusatzzonen: gleicher Held, erste freie Grundzone (Darion: sein Equip-Stapel), sonst Ablage (keine Niederlage). */
 async function raeumen(engine) {
   await zurueckverwandeln(engine);
+  erwecken(engine);
   const liste = zuRaeumen(engine).sort((a, b) => a.zoneSlot - b.zoneSlot);
   for (const inst of liste) {
     if (inst.zone !== ZONES.SUPPORT || !(inst.zoneSlot >= BASIS)) continue;
@@ -184,7 +222,7 @@ async function raeumen(engine) {
 /** Reiht das Räumen ein, wenn etwas zu räumen ist (höchstens einmal zugleich). */
 function anmelden(engine) {
   if (engine._moanaRaeumenFn && (engine._postChainActions || []).includes(engine._moanaRaeumenFn)) return;
-  if (engine._moanaRaeumtGerade || (zuVerwandeln(engine).length === 0 && zuRaeumen(engine).length === 0)) return;
+  if (engine._moanaRaeumtGerade || (zuVerwandeln(engine).length === 0 && zuErwecken(engine).length === 0 && zuRaeumen(engine).length === 0)) return;
   const fn = async () => {
     engine._moanaRaeumtGerade = true;
     try { await raeumen(engine); } finally { engine._moanaRaeumtGerade = false; }
@@ -193,4 +231,4 @@ function anmelden(engine) {
   engine.queuePostChainAction(fn);
 }
 
-module.exports = { MOANA, MAX_PRO_ZUG, istEquipOderAnhaengsel, moanaAktiv, restImZug, neueKarteDarf, anlegeZonenZahl, anlegePlaetze, moanaInselOffen, zuVerwandeln, zurueckverwandeln, zuRaeumen, raeumen, anmelden };
+module.exports = { MOANA, MAX_PRO_ZUG, istEquipOderAnhaengsel, moanaAktiv, restImZug, neueKarteDarf, anlegeZonenZahl, anlegePlaetze, moanaInselOffen, zuVerwandeln, zurueckverwandeln, alsCreature, zuErwecken, erwecken, zuRaeumen, raeumen, anmelden };
