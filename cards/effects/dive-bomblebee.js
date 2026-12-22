@@ -249,6 +249,13 @@ async function runOpponentDeathPayload(engine, inst, opts = {}) {
 
   await engine._delay(450);
 
+  // Homecoming: zurück auf die Hand statt unters Deck.
+  if (fromZone === 'support' && await engine.sonderwegHeimgeholt(targetInst, { toZone: 'deck', source: { name: CARD_NAME, owner: pi }, sourceOwner: pi })) {
+    engine.log('dive_bomblebee_strike', { player: gs.players[pi]?.username, target: cardName, bypassHopt: !!opts.bypassHopt });
+    engine.sync();
+    return;
+  }
+
   // Fire the leave-zone hook with full canonical payload (mirrors the
   // engine's own death/move paths so equipment scripts that gate on
   // fromOwner/fromHeroIdx/fromZoneSlot run their cleanup correctly).

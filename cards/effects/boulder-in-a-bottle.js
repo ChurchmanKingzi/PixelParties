@@ -117,6 +117,7 @@ module.exports = {
 
   // ★ Engine-Vertrag (v958): diese Karte kommt in keiner Opferauswahl vor.
   cannotBeSacrificed: true,
+  belegtZonen: multizone.BELEGT_STANDARD,   // für das Räumen beim Abgang (`_multizone-shared.raeumeZonen`)
 
   canActivate(gs, playerIdx) {
     const oi = opponentOfGs(gs, playerIdx);

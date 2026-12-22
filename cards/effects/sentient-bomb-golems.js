@@ -118,6 +118,7 @@ module.exports = {
       if (inst.zone !== 'support') return;   // schon von einem Vorgaenger besiegt
       const golems = golemsBei(engine, pi, seite, heroIdx);
       if (golems.length < NOETIG) return;
+      if (!host?.name || engine.heroSideOf(seite, host) !== pi) return;   // „a Hero YOU control": Golems beim gegnerischen Hero (Cute Conversion) explodieren nicht
 
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
       // Drei riesige Explosionen, je eine auf einem Golem.
@@ -132,6 +133,7 @@ module.exports = {
       for (const g of golems) {
         await engine.actionDestroyCard(quelle, g, { sourceName: CARD_NAME });
       }
+      if (golems.some(g => g.zone === 'support' && engine.cardInstances.includes(g))) { engine.sync(); return; }   // „defeat them ALL to …": nicht alle besiegt (unberührbar, gerettet) — kein Schaden
       engine.log('sentient_bomb_golems_detonate', {
         player: ps.username, hero: host?.name, golems: golems.length,
       });

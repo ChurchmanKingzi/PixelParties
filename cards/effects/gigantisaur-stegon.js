@@ -12,6 +12,7 @@
 //    same damage to the attacker as recoil.
 // ═══════════════════════════════════════════
 
+const { resolveAttacker } = require('./_hooks');
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const {
   gigantisaursCanSummon, isGigantisaurCreature,
@@ -70,9 +71,8 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps) return;
 
-      // Per-controller HOPT — one Stegon recoil per turn, shared
-      // across however many Stegons are on the controller's side.
-      const hoptKey = `${HOPT_KEY}:${pi}`;
+      // Spielgestalter 22.12.2026: „Once per turn" gilt je Stegon (Instanz).
+      const hoptKey = `${HOPT_KEY}:${inst.id}`;
       if (gs.hoptUsed?.[hoptKey] === gs.turn) return;
 
       const entries = Array.isArray(ctx.entries) ? ctx.entries : [];
@@ -98,27 +98,13 @@ module.exports = {
         const srcOwner = src.owner ?? src.controller;
         if (srcOwner == null || srcOwner === pi) continue;
 
-        // Identify the attacker — Creature source via `cardInstance`
-        // wrapper (matches Fireshield's pattern) or Hero source via
-        // `(owner, heroIdx)`.
-        const srcInstHint = src.cardInstance
-          || (src.zone === 'support' ? src : null);
-        let attackerKind = null;
-        let attackerInst = null;
-        let attackerHero = null;
-        if (srcInstHint) {
-          const liveInst = engine.cardInstances.find(c => c.id === srcInstHint.id);
-          if (!liveInst || liveInst.zone !== 'support') continue;
-          attackerKind = 'creature';
-          attackerInst = liveInst;
-        } else {
-          const srcHeroIdx = src.heroIdx ?? -1;
-          if (srcHeroIdx < 0) continue;
-          const h = gs.players[srcOwner]?.heroes?.[srcHeroIdx];
-          if (!h?.name || h.hp <= 0) continue;
-          attackerKind = 'hero';
-          attackerHero = h;
-        }
+        // Der Angreifer zentral (`resolveAttacker`): die angreifende Creature selbst (nie ersatzweise ihr Träger-Hero) oder der handelnde Hero, auch ein übernommener
+        // auf der anderen Brettseite. Ist er fort, gibt es keinen Rückstoß.
+        const angreifer = resolveAttacker(engine, src);
+        if (!angreifer) continue;
+        const attackerKind = angreifer.kreatur ? 'creature' : 'hero';
+        const attackerInst = angreifer.kreatur || null;
+        const attackerHero = angreifer.held || null;
 
         // Need ≥1 hand card to pay the discard cost — silently
         // skip otherwise (don't prompt for an impossible cost).

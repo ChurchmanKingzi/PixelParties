@@ -104,7 +104,8 @@ function canSummonMultiZone(ctx, cardName, benoetigt = BELEGT_STANDARD) {
   if (!ps) return false;
 
   if (typeof heroIdx === 'number' && heroIdx >= 0) {
-    return genugZonenFrei(engine, pi, heroIdx, cardName, ctx.card?.id, benoetigt);
+    const seite = ctx.cardHeroOwner ?? engine.heldSeiteFuer(pi, heroIdx);   // Brettseite des Helden (Golden Apple, Mind Control …: die Zonen des ÜBERNOMMENEN Helden zählen)
+    return genugZonenFrei(engine, seite, heroIdx, cardName, ctx.card?.id, benoetigt);
   }
 
   const cardData = engine._getCardDB()[ctx.cardName];
@@ -153,46 +154,51 @@ function claimZones(ctx, logTyp, benoetigt = BELEGT_STANDARD) {
   return true;
 }
 
+/** Wie viele Zonen belegt diese Karte (Anker eingerechnet)? 0 = keine Mehrzonen-Kreatur. `multiZone` („braucht N Zonen") oder `belegtZonen` (Boulder in a Bottle: nimmt, was frei ist). */
+function belegung(inst) {
+  const script = inst ? require('./_loader').loadCardEffect(inst.counters?._effectOverride || inst.name) : null;
+  const n = Number(script?.multiZone || script?.belegtZonen) || 0;
+  return n >= 2 ? n : 0;
+}
+
+function mehrzonenAm(engine, seite, heroIdx, ohneId = null) {
+  return engine.cardInstances.filter(c => c.zone === 'support' && !c.faceDown && c.heroIdx === heroIdx && c.id !== ohneId && c.zoneSlot >= 0
+    && engine.physicalSide(c) === seite && belegung(c) > 0);
+}
+
 /**
- * Beim Verlassen: Platzhalter abraeumen, damit die Plaetze wieder frei
- * werden. Laeuft ueber `onCardLeaveZone` und deckt damit jeden Weg vom
- * Brett ab — Tod, Bounce, Umzug, Ablage durch den Gegner.
- *
- * `fromHeroIdx` ist das saubere Signal; einige Wege tragen es nicht mit.
- * Dann wird ueber alle eigenen Helden nach VERWAISTEN Platzhaltern
- * gesucht: Plaetze, in denen ein Platzhalter steht, obwohl nirgends
- * mehr die Ankerkarte liegt.
+ * ★ Playtest 22.12.2026 — BELEGEN und RÄUMEN gehören zum SPIELFELD, nicht zum Effekt der Kreatur: eine negierte/gefrorene Kreatur belegt ihre Zonen trotzdem (Ruling), und stirbt sie
+ * negiert (oder als Opfer), müssen die Zonen frei werden. Die Hooks der Karte schweigen dann — darum ruft `runHooks` diese zwei Funktionen selbst (Einsatz/Zoneneintritt und `onCardLeaveZone`).
+ * Beim Räumen gehen nur die Marken DIESER Kreatur (Zuordnung von links nach rechts, wie beim Belegen); steht keine weitere Mehrzonen-Kreatur am Helden, alle.
  */
-function releaseZones(ctx, cardName) {
-  const engine = ctx._engine;
-  // Styx 28.9.: Spalte der Kreatur = Brettseite (seitenfremd beschworen).
-  const ps = engine.gs.players[ctx.cardHeroOwner ?? ctx.cardOwner];
-  if (!ps) return false;
+function belegeZonen(engine, inst) {
+  const n = belegung(inst);
+  if (!n || inst.zone !== 'support' || inst.faceDown || !(inst.zoneSlot >= 0)) return;
+  const seite = engine.physicalSide(inst);
+  const ps = engine.gs.players[seite];
+  const sup = ps?.supportZones?.[inst.heroIdx];
+  if (!sup) return;
+  const marken = sup.filter(z => z?.length === 1 && z[0] === ZONE_BLOCKED).length;
+  const anderer = mehrzonenAm(engine, seite, inst.heroIdx, inst.id).reduce((a, c) => a + belegung(c) - 1, 0);
+  if (besetzePlatzhalter(ps, inst.heroIdx, inst.zoneSlot, Math.min(n - 1, n - 1 + anderer - marken)) > 0) engine.sync();
+}
 
-  const raeumen = (heroIdx) => {
-    const sup = ps.supportZones?.[heroIdx];
-    if (!sup) return;
-    for (let z = 0; z < sup.length; z++) {
-      const slot = sup[z] || [];
-      if (slot.length === 1 && slot[0] === ZONE_BLOCKED) sup[z] = [];   // engine-direkt-ok: eigene Sperrmarke räumen
-    }
-  };
-
-  const heroIdx = ctx.fromHeroIdx;
-  if (typeof heroIdx === 'number' && heroIdx >= 0) {
-    raeumen(heroIdx);
-  } else {
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      const sup = ps.supportZones?.[hi] || [];
-      let ankerDa = false;
-      for (let z = 0; z < sup.length; z++) {
-        if ((sup[z] || [])[0] === cardName) { ankerDa = true; break; }
-      }
-      if (!ankerDa) raeumen(hi);
-    }
+function raeumeZonen(engine, inst, { seite, heroIdx, slot }) {
+  const n = belegung(inst);
+  const sup = n ? engine.gs.players[seite]?.supportZones?.[heroIdx] : null;
+  if (!sup) return;
+  let marken = [];
+  for (let z = 0; z < sup.length; z++) if (sup[z]?.length === 1 && sup[z][0] === ZONE_BLOCKED) marken.push(z);
+  if (marken.length === 0) return;
+  const reihe = mehrzonenAm(engine, seite, heroIdx, inst.id).map(c => ({ slot: c.zoneSlot, n: belegung(c) - 1 }));
+  let meine = marken;
+  if (reihe.length > 0) {
+    reihe.push({ slot: slot ?? -1, n: n - 1, ich: true });
+    reihe.sort((a, b) => a.slot - b.slot);
+    for (const r of reihe) { const weg = marken.splice(0, r.n); if (r.ich) meine = weg; }
   }
+  for (const z of meine) sup[z] = [];   // engine-direkt-ok: eigene Sperrmarken räumen
   engine.sync();
-  return true;
 }
 
 /**
@@ -311,11 +317,7 @@ function multiZoneHooks(cardName, opts = {}) {
       if (!(ctx.card.zoneSlot >= 0)) return;
       claimZones(ctx, opts.claimLog);
     },
-    onCardLeaveZone: async (ctx) => {
-      if (ctx.leavingCard?.id !== ctx.card.id) return;
-      if (ctx.fromZone !== 'support') return;
-      releaseZones(ctx, cardName);
-    },
+    // Geräumt wird von der Engine (`raeumeZonen`, aus `runHooks`) — auch wenn die Kreatur negiert ist.
   };
 }
 
@@ -358,7 +360,8 @@ module.exports = {
   genugZonenFrei,
   canSummonMultiZone,
   claimZones,
-  releaseZones,
+  belegeZonen,
+  raeumeZonen,
   besetzePlatzhalter,
   raeumePlatzhalter,
   handleIslandRemoval,

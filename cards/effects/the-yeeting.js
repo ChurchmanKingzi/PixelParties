@@ -148,7 +148,7 @@ module.exports = {
   },
 
   validateSelection(selectedIds) {
-    return selectedIds.length === 1;
+    return selectedIds?.length === 1;
   },
 
   animationType: 'none',
@@ -343,7 +343,8 @@ module.exports = {
       // ergäbe einen Doppelflug; stand er wie früher VOR dem Aufruf, flog
       // die Karte sogar bei einer abgewehrten Zerstörung. Wer eine EIGENE
       // Leichen-Animation besitzt, übergibt `{ skipPileTransfer: true }`.
-      await engine.actionDestroyCard(dmgSource, targetInst);
+      // Starb der Held am Rückstoß, hat das Aufräumen sein Equip/Attachment schon abgelegt — nicht ein zweites Mal.
+      if (engine.cardInstances.includes(targetInst) && targetInst.zone === tgtZoneType) await engine.actionDestroyCard(dmgSource, targetInst);
     }
 
     engine.log('the_yeeting', {

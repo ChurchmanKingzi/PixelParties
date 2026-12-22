@@ -287,7 +287,7 @@ module.exports = {
       showCard: CARD_NAME,
       message: `${CARD_NAME} — ${marker(inst)} Sacrifice Counter${marker(inst) === 1 ? '' : 's'}. Remove how many?`,
       options: stufen.map(s => ({ id: String(s), label: `${s} — ${beschr[s]}` })),
-      cancellable: true,
+      cancellable: true, gerrymanderEligible: true,
     });
     if (!wahl || wahl.cancelled || wahl.optionId == null) return false;
     const s = Number(wahl.optionId);

@@ -150,6 +150,12 @@ async function _zahleKosten(ctx) {
   return { victimName: victim.cardName, destHi, destSlot, vSeite };
 }
 
+/** Handplatz der gerade beschworenen Kopie (die angeklickte), sonst die erste gleichnamige. */
+function handPlatz(ps) {
+  const idx = ps._resolvingCard?.name === FULL_NAME && !ps._resolvingCard.fromCreation ? require('./_hand-resolve').getResolvingHandIndex(ps) : -1;
+  return idx >= 0 ? idx : (ps.hand || []).indexOf(FULL_NAME);
+}
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -221,9 +227,10 @@ module.exports = {
         engine.log('piranhas_ersatzzone', { player: ps.username, target: victimName, slot: ersatz.slotIdx });
         destSlot = ersatz.slotIdx;
       } else {
-        const handIdx0 = ctx._summonedFromPile ? -1 : (ps.hand || []).indexOf(FULL_NAME);   // W66b: aus Ablage/Deck beschworen (Skullmael, Forceful Revival …) kommt sie NICHT von der Hand — keine andere Kopie von dort nehmen
+        const handIdx0 = ctx._summonedFromPile ? -1 : handPlatz(ps);   // W66b: aus Ablage/Deck beschworen (Skullmael, Forceful Revival …) kommt sie NICHT von der Hand — keine andere Kopie von dort nehmen
         if (handIdx0 >= 0) {
           engine.takeFromPileSync(ps, 'hand', handIdx0);
+          ps._resolvingCard = null;   // diese Kopie ist weg: der Server darf keine zweite gleichnamige von der Hand nehmen
           engine.notePlayedFromHand(pi);
         }
         const ablageSeite = engine._consumeHandCardOrigin(pi, FULL_NAME);
@@ -261,9 +268,10 @@ module.exports = {
     // via `_placementConsumedByCard` below). Splice the FIRST
     // matching name; the server's `_resolvingCard` flag pins
     // which copy is the in-flight one.
-    const handIdx = ctx._summonedFromPile ? -1 : (ps.hand || []).indexOf(FULL_NAME);   // W66b (siehe oben)
+    const handIdx = ctx._summonedFromPile ? -1 : handPlatz(ps);   // W66b (siehe oben)
     if (handIdx >= 0) {
       engine.takeFromPileSync(ps, 'hand', handIdx);
+      ps._resolvingCard = null;   // diese Kopie ist weg: der Server darf keine zweite gleichnamige von der Hand nehmen
       engine.notePlayedFromHand(pi);
     }
 

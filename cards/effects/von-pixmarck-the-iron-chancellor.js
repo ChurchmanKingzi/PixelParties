@@ -281,7 +281,7 @@ module.exports = {
       });
       const antwort = await engine.promptGeneric(chooser, {
         type: 'optionPicker', title: CARD_NAME, description: 'You dealt no damage to your opponent\'s targets this turn. Choose an effect (or decline):',
-        options, cancellable: true, showCard: CARD_NAME,
+        options, cancellable: true, showCard: CARD_NAME, gerrymanderEligible: true,
       });
       if (!antwort || antwort.cancelled) return;
       const wahl = antwort.optionId ?? antwort.id;

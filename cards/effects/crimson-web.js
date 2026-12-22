@@ -203,6 +203,7 @@ module.exports = {
     // Als Vorgabe 29.9.: Zone auf der Brettseite (geliehener Held),
     // Ablage beim Kartenbesitzer.
     const zonenSeite = ctx.cardHeroOwner ?? ownerIdx;
+    const wirtHi = engine.surpriseWirt(ctx.card) ?? ownerHi;   // Brain Spider: die Karte liegt in der Surprise Zone eines ANDEREN Heroes
     const attackerOwner = sourceInfo.owner;
     const attackerHi = sourceInfo.heroIdx;
 
@@ -214,11 +215,11 @@ module.exports = {
       const inst0 = ctx.card;
       engine._broadcastEvent('play_zone_animation', {
         type: 'crimson_web', owner: attackerOwner, heroIdx: attackerHi, zoneSlot: -1,
-        von: { owner: zonenSeite, heroIdx: ownerHi, zoneType: 'surprise' },
+        von: { owner: zonenSeite, heroIdx: wirtHi, zoneType: 'surprise' },
         bleibt: false, duration: 2100,
       });
       await engine._delay(1100);
-      if (ownerPs0) engine.zoneEntnehmen(ownerPs0, ownerHi, null, CARD_NAME, { art: 'surprise' });
+      if (ownerPs0) engine.zoneEntnehmen(ownerPs0, wirtHi, null, CARD_NAME, { art: 'surprise' });
       engine.legeInStapel(ctx.cardOriginalOwner ?? zonenSeite, 'discard', CARD_NAME);
       if (inst0) engine._untrackCard(inst0.id);
       engine.log('crimson_web_no_attach', { reason: 'attacker_is_creature', player: ownerPs0?.username });
@@ -236,7 +237,7 @@ module.exports = {
       // blendet dann ueber eine Sekunde aus (Als Vorgabe 26.9.).
       engine._broadcastEvent('play_zone_animation', {
         type: 'crimson_web', owner: attackerOwner, heroIdx: attackerHi, zoneSlot: -1,
-        von: { owner: zonenSeite, heroIdx: ownerHi, zoneType: 'surprise' },
+        von: { owner: zonenSeite, heroIdx: wirtHi, zoneType: 'surprise' },
         bleibt: false, duration: 2100,
       });
       await engine._delay(1100);
@@ -244,7 +245,7 @@ module.exports = {
       // the owner's Surprise Zone and discard (mirrors the engine's
       // default cleanup, which `staysFaceUpOnActivation: true`
       // suppresses).
-      if (ownerPs) engine.zoneEntnehmen(ownerPs, ownerHi, null, CARD_NAME, { art: 'surprise' });
+      if (ownerPs) engine.zoneEntnehmen(ownerPs, wirtHi, null, CARD_NAME, { art: 'surprise' });
       engine.legeInStapel(ctx.cardOriginalOwner ?? zonenSeite, 'discard', CARD_NAME);
       if (inst) engine._untrackCard(inst.id);
       engine.log('crimson_web_fizzle', {
@@ -263,14 +264,14 @@ module.exports = {
     engine._broadcastEvent('play_zone_animation', {
       type: 'crimson_web', owner: attackerOwner,
       heroIdx: attackerHi, zoneSlot: -1,
-      von: { owner: zonenSeite, heroIdx: ownerHi, zoneType: 'surprise' },
+      von: { owner: zonenSeite, heroIdx: wirtHi, zoneType: 'surprise' },
       bleibt: true, duration: 1500,
     });
     await engine._delay(500);
 
     // ── Move the Surprise inst from Surprise Zone → attacker's Support Zone ──
     // Splice the card name from the owner's Surprise Zone.
-    engine.zoneEntnehmen(ownerPs, ownerHi, null, CARD_NAME, { art: 'surprise' });
+    engine.zoneEntnehmen(ownerPs, wirtHi, null, CARD_NAME, { art: 'surprise' });
     // Push the card name into the attacker's free Support Zone slot.
     engine.zoneEinsetzen(attackerPs, attackerHi, freeSlot, CARD_NAME, { ersetzen: true });
 
@@ -291,7 +292,7 @@ module.exports = {
       owner: zonenSeite, cardName: CARD_NAME,
       fromOwner: zonenSeite, toOwner: attackerOwner,
       from: 'surprise', to: 'support',
-      fromHeroIdx: ownerHi,
+      fromHeroIdx: wirtHi,
       toHeroIdx: attackerHi, toSlotIdx: freeSlot,
     });
 

@@ -7,11 +7,10 @@
 //  choose a target and deal 50 damage TIMES the number of cards to it.
 //
 //  Hooks (mirrors Analyzer from the Cosmic Depths' trigger gating):
-//    • `beforeDrawBatch` — fires once per opponent `actionDrawCards`
-//      call, carrying `amount`. Resource-phase auto-draws are gated
-//      out at the engine level (they skip the hook entirely).
-//    • `onCardAddedToHand` / `onCardAddedFromDiscardToHand` — fire
-//      once per added card. Each triggers a separate 50-damage prompt.
+//    • `afterDrawBatch` — einmal je Ziehvorgang eines Effekts (Haupt- und Potion Deck, samt Nomus Zusatzkarte) mit der TATSÄCHLICH
+//      gezogenen Menge; nie das Rundeneinkommen. Verhindertes oder ersetztes Ziehen (Intrude, Philosopher's Stone) zählt so von selbst nicht.
+//    • `onCardAddedToHand` / `onCardAddedFromDiscardToHand` — melden je Karte; die Karten EINES Effekts werden gesammelt.
+//  Ruling (Spielgestalter 22.12.2026): EIN Auslöser je Zieh-/Aufnahme-Vorgang mit 50 × X Schaden (Elixir of Mana mit 3 Spells: ein Treffer mit 150).
 //
 //  Als Ruling (Al 26.10.): „with one of their own effects" — NUR wenn die Quelle des Effekts dem Ziehenden/Aufnehmenden gehört (`ctx.ausloeserBesitzer`,
 //  von der Engine vor der Zuhörer-Runde festgehalten). Zwingt der Demon-Besitzer den Gegner zu ziehen/aufzunehmen (The Sacred Jewel, Pillar of Light,
@@ -43,6 +42,26 @@ function ausloeser(ctx) {
 function eigenerEffektDesZiehenden(ctx) {
   const besitzer = ctx.ausloeserBesitzer;
   return typeof besitzer !== 'number' || besitzer === ctx.playerIdx;
+}
+
+/**
+ * Aufnahmen auf die Hand kommen einzeln an (je Karte ein Hook). Die Karten EINES Effekts (gleiche auslösende Karte) werden gesammelt und nach der laufenden Kette als EIN
+ * Auslöser abgerechnet („50 damage times the number of cards"). „while you control this Creature": der Demon muss dann noch liegen und wirken.
+ */
+function sammeln(ctx) {
+  const engine = ctx._engine;
+  if (engine._inMctsSim || engine._fastMode) return;
+  const inst = ctx.card, pi = ctx.cardOwner;
+  const key = `${ctx.playerIdx}:${ausloeser(ctx) || ''}`;
+  const offen = inst._demonOffen || (inst._demonOffen = {});
+  if (offen[key]) { offen[key].n++; return; }
+  offen[key] = { n: 1 };
+  engine.queuePostChainAction(async () => {
+    const n = offen[key]?.n || 0;
+    delete offen[key];
+    if (!n || inst.zone !== 'support' || !engine.cardInstances.includes(inst) || (inst.controller ?? inst.owner) !== pi || engine.isCreatureEffectSuppressed(inst)) return;
+    await offerDamage(ctx, n);
+  });
 }
 
 async function offerDamage(ctx, multiplier) {
@@ -120,29 +139,20 @@ module.exports = {
   activeIn: ['support'],
 
   hooks: {
-    beforeDrawBatch: async (ctx) => {
-      // Only fires for opp draws (we want THIS Skeleton Demon's
-      // controller to hit the opp who's drawing). The hook fires for
-      // both sides of the game; filter to "the drawer is opp from my
-      // perspective". Resource-phase auto-draws are excluded by the
-      // engine gating and don't reach us.
+    afterDrawBatch: async (ctx) => {
       if (ctx.playerIdx === ctx.cardOwner) return;
       if (!eigenerEffektDesZiehenden(ctx)) return;   // vom Demon-Besitzer erzwungen (Sacred Jewel …): kein Treffer
-      // W16c (A05-21): "times the number of cards" = die tatsaechlich gezogenen Karten - die Ansage wird auf das Deck des Ziehenden gekappt
-      // (kleines Deck / leeres Deck: weniger bzw. kein Schaden; der Hook feuert VOR dem Ziehen).
-      const amount = Math.min(ctx.amount || 0, ctx._engine.gs.players[ctx.playerIdx]?.mainDeck?.length ?? 0);
-      if (amount <= 0) return;
-      await offerDamage(ctx, amount);
+      await offerDamage(ctx, ctx.amount || 0);
     },
     onCardAddedToHand: async (ctx) => {
       if (ctx.playerIdx === ctx.cardOwner) return;
       if (!eigenerEffektDesZiehenden(ctx)) return;
-      await offerDamage(ctx, 1);
+      sammeln(ctx);
     },
     onCardAddedFromDiscardToHand: async (ctx) => {
       if (ctx.playerIdx === ctx.cardOwner) return;
       if (!eigenerEffektDesZiehenden(ctx)) return;
-      await offerDamage(ctx, 1);
+      sammeln(ctx);
     },
   },
 };

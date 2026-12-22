@@ -58,6 +58,8 @@
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 
+const { rueckstossAufKreatur } = require('./_kreatur-wirker-shared');
+
 const CARD_NAME = "Demon's Gate";
 const AS_IF_SCHOOL_LEVEL = 3;
 
@@ -244,33 +246,8 @@ module.exports = {
       _onlyCard: spellInst, _skipReactionCheck: true,
       _viaDemonsGate: true,
     });
-    const origDealDamage = spellCtx.dealDamage;
-    const origDealTrueDamage = spellCtx.dealTrueDamage;
-    const origHealHero = spellCtx.healHero;
-    spellCtx.dealDamage = async (target, amount, type, opts) => {
-      if (target && castingHero && target === castingHero) {
-        return engine.actionDealCreatureDamage(
-          spellInst, gateInst, amount, type || 'other',
-          { sourceOwner: pi, canBeNegated: false },
-        );
-      }
-      return origDealDamage(target, amount, type, opts);   // opts (festesZiel …) durchreichen
-    };
-    spellCtx.dealTrueDamage = async (target, amount, type, opts) => {
-      if (target && castingHero && target === castingHero) {
-        return engine.actionDealTrueDamage(
-          spellInst, gateInst, amount,
-          { ...(opts || {}), type: type || 'other' },
-        );
-      }
-      return origDealTrueDamage(target, amount, type, opts);
-    };
-    spellCtx.healHero = async (target, amount) => {
-      if (target && castingHero && target === castingHero) {
-        return engine.actionHealCreature(spellInst, gateInst, amount);
-      }
-      return origHealHero(target, amount);
-    };
+    // Alles, was der Spell „dem zaubernden Helden" antun würde (Rückstoß, Selbstheilung), trifft die Kreatur — ein vom Spieler als ZIEL gewählter Wirtsheld nicht.
+    rueckstossAufKreatur(engine, spellCtx, { spellInst, kreatur: gateInst, held: castingHero, seite: feld, heroIdx, pi });
 
     // Reset the cancel flag so we can detect a fresh cancellation
     // inside this nested cast (Phoenix Tackle's target prompt etc.).

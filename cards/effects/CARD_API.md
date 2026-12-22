@@ -7955,9 +7955,13 @@ hooks: {
 (sind dessen drei Plaetze frei, eigene Instanz ausgenommen) und
 kartenweit (`cardHeroIdx === -1`, steuert die Ausgrauung auf der Hand).
 
-`multiZoneHooks` liefert drei Hooks: `onPlay` (Platzhalter setzen),
-`onGameStart` (Platzhalter NACHTRAGEN) und `onCardLeaveZone`
-(abraeumen).
+`multiZoneHooks` liefert zwei Hooks: `onPlay` (Platzhalter setzen) und
+`onGameStart` (Platzhalter NACHTRAGEN). Belegen und ABRAEUMEN macht seit
+dem 22.12.2026 die Engine selbst (`runHooks` → `belegeZonen`/
+`raeumeZonen`): die Zonen gehoeren zum Spielfeld, nicht zum negierbaren
+Effekt — auch eine gefrorene oder negierte Kreatur belegt sie und gibt
+sie beim Abgang frei. Erkannt an `multiZone: n` bzw. `belegtZonen: n`
+(nimmt nur, was frei ist: Boulder in a Bottle).
 
 **Warum `onGameStart` dazugehoert (v786, Als Befund 5.9.):** der
 Puzzle-Lader legt Karten direkt in die Support Zones und ueberspringt
@@ -7977,10 +7981,9 @@ Nachhol-Durchlauf eine zweite erzeugt.
 (Statuszeichen, Zonenbelegung, ATK-Zuschlaege), braucht denselben
 Nachtrag ueber `onGameStart` — sonst stimmt sie im Puzzle-Modus nicht.
 
-`onCardLeaveZone` deckt jeden Weg vom Brett ab;
-fehlt `fromHeroIdx`, wird ueber alle eigenen Helden nach VERWAISTEN
-Platzhaltern gesucht — Plaetze mit Platzhalter, in denen nirgends mehr
-die Ankerkarte liegt.
+Abgeraeumt wird bei jedem `onCardLeaveZone` aus einer Support Zone
+(ausser `isTransfer`); stehen mehrere Mehrzonen-Kreaturen am selben
+Helden, gehen nur die Platzhalter der verlassenden.
 
 ### Inselzonen und Mehrzonen-Kreaturen (v787)
 

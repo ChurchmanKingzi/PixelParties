@@ -73,7 +73,7 @@ function betroffene(engine, maxLevel) {
  * Rueckgabe: `{ heim, ktrl }` (Deck-Besitzer / Kontrolleur = Zieher) oder `null` (blieb stehen bzw. wurde von Ankhota GELOESCHT statt zurueckgemischt).
  * `ankhotaVorab` = Ankhotas Loeschung, schon VOR der ersten Bewegung des Zaubers ausgewertet (alle Kreaturen gehen zugleich — reihenfolgeunabhaengig).
  */
-async function insDeck(engine, inst, maxLevel, pi, ankhotaVorab = null) {
+async function insDeck(engine, inst, maxLevel, pi, ankhotaVorab = null, unberuehrt = false) {
   if (!inst || inst.zone !== 'support') return null;
   const gs = engine.gs;
   const kontrolleur = engine.physicalSide(inst);       // Brettseite (nicht der Kontrolleur): eine gestohlene Kreatur liegt weiter beim Besitzer (S03-04)
@@ -91,7 +91,7 @@ async function insDeck(engine, inst, maxLevel, pi, ankhotaVorab = null) {
     type: 'deep_sea_bubbles', owner: kontrolleur, heroIdx, zoneSlot: slotIdx,
   });
 
-  if (inst.counters?._cardinalImmune || engine.kreaturGegnerEffektImmun(inst, pi) || cardinalNameImmun(engine, inst)) {   // W17b: Golden Wings nur gegen den Gegner
+  if (inst.counters?._cardinalImmune || engine.kreaturGegnerEffektImmun(inst, pi) || cardinalNameImmun(engine, inst) || unberuehrt) {   // W17b: Golden Wings nur gegen den Gegner
     engine.log('cardinal_immune_block', { card: cardName, by: CARD_NAME, action: 'shuffle_into_deck' });
     return null;
   }
@@ -106,9 +106,15 @@ async function insDeck(engine, inst, maxLevel, pi, ankhotaVorab = null) {
     }
   }
 
+  // Cosmic Malfunction: „would be moved from your side of the board to anywhere else by an opponent's card" (Playtest 22.12.2026).
+  if (await engine._checkCdMovementHandReactions(inst, { name: CARD_NAME, owner: pi }, 'move')) return null;
+
   // W71b (Al, 25.10.2026): das Zurückmischen ist ein Effekt auf die Kreatur — Schutzfenster (Cool Rescuer Monia & Co.) NACH der Immunität, VOR der ersten Änderung. Ein Angebot je Zauber
   // (Monias Buchführung `gs._moniaAngebote`): angenommen schützt es (W77a) ALLE weiteren Kreaturen dieses Zaubers beider Seiten, abgelehnt fragt nicht noch einmal.
   if (!(await engine.kreaturBetroffen(inst, 'move', { name: CARD_NAME, owner: pi }, { sourceOwner: pi, detail: 'to_deck' }))) return null;
+
+  // Homecoming: heimgeholt statt zurückgemischt (zählt nicht als „shuffled back").
+  if (await engine.sonderwegHeimgeholt(inst, { toZone: 'deck', source: { name: CARD_NAME, owner: pi }, sourceOwner: pi })) return null;
 
   engine._broadcastEvent('play_pile_transfer', {
     fromOwner: kontrolleur, toOwner: heim,
@@ -193,8 +199,10 @@ module.exports = {
       // proDeck[p] = Karten, die in das Deck von p zurueckgingen (mischen); proZieher[p] = Kreaturen, die p KONTROLLIERTE (ziehen).
       const proDeck = {}, proZieher = {};
       const ankhotaVorab = new Map(ziele.map(inst => [inst.id, engine.ankhotaLoeschtVomBrett(inst)]));   // Ankhota: einmal VOR der ersten Bewegung (auch sie selbst geht mit)
+      // Board/Rook of Kings & Co.: einmal VOR der ersten Bewegung gefragt — alle Kreaturen gehen zugleich, die Deckung hängt also nicht an der Reihenfolge.
+      const unberuehrt = new Set(ziele.filter(inst => engine.kreaturUnberuehrtVon(inst, pi, CARD_NAME)).map(inst => inst.id));
       for (const inst of ziele) {
-        const r = await insDeck(engine, inst, maxLevel, pi, ankhotaVorab.get(inst.id));
+        const r = await insDeck(engine, inst, maxLevel, pi, ankhotaVorab.get(inst.id), unberuehrt.has(inst.id));
         if (r != null) {
           proDeck[r.heim] = (proDeck[r.heim] || 0) + 1;
           proZieher[r.ktrl] = (proZieher[r.ktrl] || 0) + 1;

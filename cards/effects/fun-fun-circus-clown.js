@@ -140,7 +140,7 @@ module.exports = {
         { id: 'all', label: '👏 1 on each other Circus Creature',
           description: `Place 1 Applause Counter on each of the ${n} other "Fun-Fun Circus" Creature${n === 1 ? '' : 's'} on the board.` },
       ],
-      cancellable: true,
+      cancellable: true, gerrymanderEligible: true,
     });
     if (!antwort || antwort.cancelled || !antwort.optionId) return false;
 

@@ -77,7 +77,7 @@ module.exports = {
       // Tod), und ein Fehlgriff liesse das Gift stehen. Der Hook
       // feuert ausserdem, BEVOR die Karte ausgebucht ist — die
       // abgehende Instanz wird deshalb uebergangen.
-      await syncAllParaseedPoison(engine, ctx.card.id);
+      await syncAllParaseedPoison(engine, (ctx.leavingCard || ctx.card).id);
     },
 
     // ── Giftschaden frisst zusaetzlich die Obergrenze ────────────

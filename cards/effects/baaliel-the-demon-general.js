@@ -108,7 +108,11 @@ module.exports = {
    */
   grantsInherentActionForCard(gs, playerIdx, heroIdx, cardData, engine) {
     if (!isHornedDemonCreature(cardData)) return false;
-    return !freeSummonUsed(gs, playerIdx, heroIdx);
+    // Die Sperre gilt je KONTROLLEUR (der Stempel unten schreibt `ctx.cardOwner`); `playerIdx` ist hier die Brettseite des Helden. Bei einem übernommenen Baaliel trafen sich
+    // beide Schlüssel nie, und jede weitere Beschwörung war gratis (Playtest 22.12.2026).
+    const hero = gs.players[playerIdx]?.heroes?.[heroIdx];
+    const ktrl = hero && engine?.heroSideOf ? engine.heroSideOf(playerIdx, hero) : playerIdx;
+    return !freeSummonUsed(gs, ktrl, heroIdx);
   },
 
   hooks: {

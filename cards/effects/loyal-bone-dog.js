@@ -52,6 +52,8 @@ const { isSkeletonCreature } = require('./_skeleton-shared');
 const CARD_NAME = 'Loyal Bone Dog';
 
 module.exports = {
+  // Die Karte wird nur abgeworfen, nicht beschworen: kein Hero muss sie wirken können (Playtest 22.12.2026).
+  reaktionOhneWirker: true,
   // Engine flag — surfaces this card in the creature pre-defeat hand
   // reaction window.
   isCreaturePreDefeatReaction: true,

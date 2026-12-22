@@ -23,6 +23,7 @@ const {
 
 const { drawBlockedFor } = require('./_draw-block-shared');
 const { canShareInto, geteiltZuerst } = require('./_alice-shared');
+const { getResolvingHandIndex } = require('./_hand-resolve');
 const CARD_NAME = 'Gigantisaur Raptoren';
 
 /**
@@ -99,7 +100,11 @@ module.exports = {
       const cardDB = engine._getCardDB();
       const buildEligibleHandIndices = () => {
         const out = [];
+        // Die Kopie, die gerade gespielt wird, liegt noch auf der Hand (der Spielweg nimmt sie erst nach den On-Play-Hooks heraus): sie ist nicht wählbar — sonst stand dieselbe
+        // Karte zweimal auf dem Brett (Playtest 22.12.2026).
+        const laufend = getResolvingHandIndex(ps);
         for (let i = 0; i < (ps.hand || []).length; i++) {
+          if (i === laufend) continue;
           const cn = ps.hand[i];
           if (!isGigantisaurCreature(cn, engine)) continue;
           const cd = cardDB[cn];

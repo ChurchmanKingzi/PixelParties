@@ -932,6 +932,12 @@ function isCreatureSource(engine, source) {
  * `null` heißt: kein Angreifer auf dem Brett. Surprises, deren Wirkung den Angreifer braucht, öffnen dann nicht; Surprises, die nur
  * negieren oder anderes tun (Flooding, Crimson Web ohne Anhängen …), fragen diesen Helfer nicht.
  */
+/** Brettseite des handelnden Helden einer Quelle: `heroOwner` (Quelle, umhüllte Quelle oder Karteninstanz) vor `owner` (= Kontrolleur). */
+function angreiferSeite(sourceInfo) {
+  const s = sourceInfo.heroOwner ?? sourceInfo.source?.heroOwner ?? sourceInfo.cardInstance?.heroOwner;
+  return Number.isInteger(s) && s >= 0 ? s : sourceInfo.owner;
+}
+
 function resolveAttacker(engine, sourceInfo) {
   if (!sourceInfo || !engine) return null;
   if (isCreatureSource(engine, sourceInfo)) {
@@ -940,8 +946,10 @@ function resolveAttacker(engine, sourceInfo) {
   }
   const owner = sourceInfo.owner, heroIdx = sourceInfo.heroIdx;
   if (owner == null || owner < 0 || heroIdx == null || heroIdx < 0) return null;
-  const held = engine.gs?.players?.[owner]?.heroes?.[heroIdx];
-  return held?.name && held.hp > 0 ? { held, owner, heroIdx } : null;
+  // Übernommener Angreifer: der Held steht auf der Seite `heroOwner`, `owner` ist sein Kontrolleur (Playtest 22.12.2026: Dornen/Rückstoß trafen den gleich platzierten eigenen Helden).
+  const seite = angreiferSeite(sourceInfo);
+  const held = engine.gs?.players?.[seite]?.heroes?.[heroIdx];
+  return held?.name && held.hp > 0 ? { held, owner: seite, heroIdx } : null;
 }
 
 

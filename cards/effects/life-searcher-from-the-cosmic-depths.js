@@ -249,6 +249,9 @@ module.exports = {
 
     // ── Phase 1: Remove Life-Searcher from board, fire onCardLeaveZone,
     //             shuffle into deck ─────────────────────────────────
+    // Homecoming: sie geht auf die Hand statt ins Deck — nichts wurde zurückgemischt, also kommt auch keine Karte an ihren Platz.
+    if (await engine.sonderwegHeimgeholt(inst, { toZone: 'deck', source: { name: CARD_NAME, owner: pi }, sourceOwner: pi })) { engine.sync(); return true; }
+
     engine.zoneEntnehmen(sps, sameHero, sameSlot, CARD_NAME);
 
     // Suppress damage-number for the disappearing creature.

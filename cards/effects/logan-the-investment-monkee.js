@@ -292,6 +292,7 @@ module.exports = {
         title: CARD_NAME,
         description: `${zaehler} Invest Counter${zaehler === 1 ? '' : 's'} — choose an effect to activate.`,
         cancellable: true,
+        gerrymanderEligible: true,
         options: [
           // Gold-Option nur, wenn der Gewinn nicht gesperrt ist.
           ...(goldGainWouldBeBlocked(engine, pi)

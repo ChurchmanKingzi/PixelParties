@@ -132,7 +132,7 @@ module.exports = {
         title: CARD_NAME, source: CARD_NAME, showCard: CARD_NAME,
         _ceciliaPhase: 'choose', _ceciliaN: N, _ceciliaCard: kartenName,
         description: `${ops.username} declared ${N} Gold.`,
-        options: optionen2, cancellable: true,
+        options: optionen2, cancellable: true, gerrymanderEligible: true,
       });
       wahl = antwort?.optionId || null;
       if (!wahl || !optionen2.some(o => o.id === wahl)) return false;   // Abbruch: unverbraucht

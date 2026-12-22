@@ -113,6 +113,7 @@ async function loeseAus(ctx, inst) {
       type: 'optionPicker', title: CARD_NAME,
       description: 'This Creature took damage and survived. Choose 1 effect:',
       options,
+      gerrymanderEligible: true,
       cancellable: !kannKlauen,   // Pflichtwahl; nur wenn Abwerfen die einzige Moeglichkeit ist, darf man verzichten
     });
     if (!w || w.cancelled || !w.optionId) return;

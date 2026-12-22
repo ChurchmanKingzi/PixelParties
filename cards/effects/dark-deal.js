@@ -30,7 +30,15 @@ const CARD_NAME = 'Dark Deal';
 // lassen — deshalb zusaetzlich der Quelltext (Zielwahl-Aufrufe), je Name gemerkt.
 const ZIELWAHL = /prompt(Damage|Effect|Multi)?Target\s*\(|promptTarget\s*\(|promptZonePick|zonePick/;
 const _zielCache = new Map();
+// Playtest 22.12.2026: entscheidend ist der AKTIVE EFFEKT laut Kartentext, nicht irgendeine Zielwahl im Skript (Beschwörungskosten, On-Summon, Zonenwahl beim Umziehen/Platzieren).
+// Diese Creatures ziehen, suchen, platzieren oder treffen alles — sie wählen kein Ziel. Neue Karten können `effektWaehltZiel: true|false` am Modul setzen.
+const OHNE_ZIEL = new Set(['Afflicted Pests', 'Afflicted Vermin', 'Cactus Creature', 'Mummy Maker Machine', 'Noble Mummy Guards', 'Baby Spider', 'Candlestick Squire', 'Chaorc Friendly Fireballer',
+  'Criminal Monkee', 'Cute Dog', 'Drill Sergeant', 'Ellie, the Class President', 'Embodiment of Aeterna', 'Fun-Fun Circus Clown', 'Gangster Angel', 'Gigantisaur Raptoren', 'Guardian Beast Niu',
+  'Mischief Militia - SnowItAll', 'Nimble Monkee', 'Plant Golem', 'Psychic Scout', 'Skeleton Necromancer', 'Sky Archeologist', 'Slave Trader', 'Smug Mastermind Antonia', 'Sparkfly Queen',
+  'Stellin, the Calm Dictator', 'Swagdri, Forger of Coolness', 'The Root of all Evil', 'Thebinxan War Counselor', 'Thrysh, Robber of Coolness', 'Trident Spirit - Hammer Absorbed', 'Cardinal Beast Xuanwu']);
 function waehltZiel(name, script) {
+  if (typeof script?.effektWaehltZiel === 'boolean') return script.effektWaehltZiel;
+  if (OHNE_ZIEL.has(name)) return false;
   if (script?.requiresTarget) return true;
   if (_zielCache.has(name)) return _zielCache.get(name);
   let ja = false;

@@ -131,6 +131,8 @@ module.exports = {
       const bPs = gs.players[besitzer];
       const sPs = gs.players[seite];
 
+      if (await engine.sonderwegHeimgeholt(inst, { toZone: 'deck', source: { name: CARD_NAME, owner: pi }, sourceOwner: pi })) { engine.sync(); return; }   // Homecoming: zurück auf die Hand statt ans Deckende
+
       const istToken = engine.isTokenCard(inst);   // W5a (S03-05, Al 14.10.2026): ein Token ist ein legales Ziel, verschwindet aber vollstaendig (echte Karte darunter wird gelöscht)
       engine._broadcastEvent('play_pile_transfer', {
         owner: seite, toOwner: besitzer, cardName: inst.name,

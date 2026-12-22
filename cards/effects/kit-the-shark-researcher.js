@@ -255,6 +255,7 @@ module.exports = {
         description: `You revealed ${revealedName}. Choose one effect:`,
         options,
         cancellable: true,
+        gerrymanderEligible: true,
       });
       if (modeChoice && !modeChoice.cancelled && modeChoice.optionId) {
         chosenMode = modeChoice.optionId;

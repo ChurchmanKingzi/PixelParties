@@ -345,6 +345,7 @@ module.exports = {
       description: `Spend ${GOLD_COST} Gold to use one of Vena's effects on ${bounty.hero.name}:`,
       options: optionen,
       cancellable: true,
+      gerrymanderEligible: true,
       _ownerIdx: pi,
     });
     // Abbruch: `false`, damit weder Gold noch das Einmal-pro-Zug faellt.

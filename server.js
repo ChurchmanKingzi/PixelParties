@@ -14597,6 +14597,10 @@ function normalizeValidTargets(validTargets, casterPi, engine, config, cardName)
         validTargets.splice(i, 1);
       }
     }
+    if (typeof casterPi === 'number') {   // Perfect Disguise auf einer Kreatur
+      const weg = engine.verkleideteKreaturen(validTargets, casterPi);
+      for (let i = validTargets.length - 1; i >= 0; i--) if (weg.has(validTargets[i])) validTargets.splice(i, 1);
+    }
   }
   // Non-damage opponent shield filter (The Great Wall of Deri, any
   // future "your Creatures can't be chosen by opp's non-damage

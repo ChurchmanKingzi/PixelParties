@@ -19,7 +19,7 @@
 //       picks up "discard summon" and lets the Skeleton act this turn.
 // ═══════════════════════════════════════════
 
-const { kreaturZonenZahl } = require('./_hooks');
+const { kreaturZonenZahl, heldSeite } = require('./_hooks');
 const {
   isSkeletonCreature,
   findSkeletonsInDiscard,
@@ -54,14 +54,14 @@ function getFreeSupportZonesForHero(ps, heroIdx) {
  * ★ W62a: freie Zonen des Helden PLUS — mit Alice-Teilung des Nutzers — die Zonen, in denen schon nur GLEICHNAMIGE Kreaturen
  * liegen („Creatures with identical names … share 1 Support Zone"). W63a (Al): GETEILTE zuerst, dann die freien. Ohne `name` nur die freien.
  */
-function zonenFuerHeld(engine, ps, pi, heroIdx, name) {
+function zonenFuerHeld(engine, ps, pi, heroIdx, name, seite = pi) {   // `ps`/`seite` = Brettseite des Helden, `pi` = der Spieler
   if (name && !engine.platzierbar(name, pi, { heroIdx, quelle: 'discard' })) return [];   // PLATZIER-REGEL (engine.platzierbar): Pflichtkosten und Beschränkungen der Creature gelten
   const frei = getFreeSupportZonesForHero(ps, heroIdx);
   if (!name || !ps.heroes?.[heroIdx]?.name) return frei;
   const { canShareInto } = require('./_alice-shared');
   const geteilt = [];
   for (let si = 0; si < kreaturZonenZahl(ps.supportZones?.[heroIdx]); si++) {
-    if (!canShareInto(engine, pi, heroIdx, si, name)) continue;
+    if (!canShareInto(engine, seite, heroIdx, si, name)) continue;
     const h = ps.heroes[heroIdx];
     geteilt.push({ heroIdx, slotIdx: si, shared: true, label: `${h.name}${h.hp <= 0 ? ' (KO)' : ''} — Slot ${si + 1} (×${(ps.supportZones[heroIdx][si] || []).length})` });
   }
@@ -99,7 +99,8 @@ module.exports = {
     if (!ps) return false;
     const skelette = findSkeletonsInDiscard(ps, engine);
     if (skelette.length === 0) return false;
-    return skelette.some(c => zonenFuerHeld(engine, ps, pi, heroIdx, c.name).length > 0);   // W62a: frei ODER geteilte Zone (Alice)
+    const seite = heldSeite(gs, pi, heroIdx);   // „free Support Zones of the user": Brettseite des Wirkers (übernommener Held)
+    return skelette.some(c => zonenFuerHeld(engine, gs.players[seite], pi, heroIdx, c.name, seite).length > 0);   // W62a: frei ODER geteilte Zone (Alice)
   },
 
   hooks: {
@@ -111,16 +112,18 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps) { gs._spellCancelled = true; return; }
 
+      const feld = ctx.cardHeroOwner ?? pi;   // Brettseite des Wirkers (übernommener Held); Ablage, Fragen und Kontrolle bleiben beim Spieler
+      const fps = gs.players[feld];
       // Casting-Hero-scoped free zones. This Spell can only place onto
       // the casting Hero's own Support Zones (matches `canPlayWithHero`
       // — the per-Hero gate already refuses casting from a Hero with
       // no free zones, but re-check here as a defensive guard against
       // any race where a zone got filled between gate-check and
       // resolution).
-      const initialHeroZones = getFreeSupportZonesForHero(ps, heroIdx);
+      const initialHeroZones = getFreeSupportZonesForHero(fps, heroIdx);
       // W62a: Build the gallery from discard (deduped by name with counts so the player can revive multiples of the same Skeleton).
       // Nur Skelette, fuer die der Held eine Zone hat (frei, oder — mit Alice-Teilung — die Zone einer gleichnamigen Creature).
-      const inDiscard = findSkeletonsInDiscard(ps, engine).filter(c => zonenFuerHeld(engine, ps, pi, heroIdx, c.name).length > 0);
+      const inDiscard = findSkeletonsInDiscard(ps, engine).filter(c => zonenFuerHeld(engine, fps, pi, heroIdx, c.name, feld).length > 0);
       if (inDiscard.length === 0) { gs._spellCancelled = true; return; }
       const totalAvailable = inDiscard.reduce((n, c) => n + c.count, 0);
       // Cap is bounded by THREE constraints: the card's own MAX (3),
@@ -175,7 +178,7 @@ module.exports = {
       // to the CASTING Hero only (recomputed each iteration since the
       // previous placement just consumed one of them).
       for (const name of accepted) {
-        const zones = zonenFuerHeld(engine, ps, pi, heroIdx, name);   // W62a: + geteilte Zone (Alice)
+        const zones = zonenFuerHeld(engine, fps, pi, heroIdx, name, feld).map(z => (feld !== pi ? { ...z, owner: feld } : z));   // W62a: + geteilte Zone (Alice)
         if (zones.length === 0) continue;
         let zone;
         if (zones.length === 1) {
@@ -196,7 +199,7 @@ module.exports = {
         // empty slot just before the Skeleton appears in it; matches
         // Skeleton Necromancer's existing pacing (800 ms dwell).
         engine._broadcastEvent('play_zone_animation', {
-          type: 'necromancy_summon', owner: pi,
+          type: 'necromancy_summon', owner: feld,
           heroIdx: zone.heroIdx, zoneSlot: zone.slotIdx,
         });
         await engine._delay(800);
@@ -206,7 +209,7 @@ module.exports = {
         // Lethe-Stempel, Flug, Signal). Früher: eigene Entnahme plus
         // Sentinel `source: 'deck'` und Rückbuchung von Hand.
         const placeRes = await engine.summonFromDiscard(pi, pi, name, zone.heroIdx, zone.slotIdx, {
-          mode: 'place', source: CARD_NAME,
+          mode: 'place', source: CARD_NAME, heldSeite: feld,
           placeOpts: { countAsSummon: true, animationType: 'summon', fireHooks: true },
         });
         if (!placeRes?.inst) continue;   // Zone belegt / nicht belebbar — Karte bleibt in der Ablage

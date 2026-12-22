@@ -171,10 +171,14 @@ module.exports = {
       let gemischt = false;
       // Cool Rescuer Monia & Co.: „zurück ins Deck" ist ein Effekt auf die Kreatur (Schutzfenster; negiert → sie bleibt liegen).
       const erlaubt = behalten.zone === 'support'
+        && !engine.kreaturUnberuehrtVon(behalten, pi, CARD_NAME)
+        && !(await engine._checkCdMovementHandReactions(behalten, { name: CARD_NAME, owner: pi }, 'move'))   // Cosmic Malfunction
         && await engine.kreaturBetroffen(behalten, 'move', { name: CARD_NAME, owner: pi }, { sourceOwner: pi, detail: 'shuffle' });
       if (erlaubt && behalten.zone === 'support') {
         const besitzer = engine.kartenBesitzerVon(behalten);
-        if (engine.isTokenCard(behalten)) {
+        if (await engine.sonderwegHeimgeholt(behalten, { toZone: 'deck', source: { name: CARD_NAME, owner: pi }, sourceOwner: pi })) {
+          // Homecoming: zurück auf die Hand statt ins Deck (nichts gemischt)
+        } else if (engine.isTokenCard(behalten)) {
           await engine.actionMoveCard(behalten, 'deleted', -1, -1, { source: CARD_NAME, _skipReactionCheck: true });
           gemischt = true;
         } else if (gs.players[besitzer] && !engine.shuffleBackIntoOwnDeckBlocked(besitzer)) {
