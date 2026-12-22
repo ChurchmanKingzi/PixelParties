@@ -93,8 +93,8 @@ function canHeroSummon(engine, pi, heroIdx, cd, opts = {}) {
  * Alle Plaetze, auf die diese Kreatur regulaer beschworen werden
  * koennte — je EIN Eintrag pro freier Zone eines tauglichen Helden,
  * damit der Spieler waehlen kann wie bei einer normalen Beschwoerung.
- * Nur die Basiszonen 0-2: genau dort sucht `safePlaceInSupport` einen
- * Ersatzplatz, wenn der Wunschplatz besetzt ist.
+ * Auch die Zusatzzonen von „Flying Island in the Sky" (Plätze ab 3, nur
+ * fuer Creatures); `safePlaceInSupport` sucht fuer Creatures denselben Bereich ab.
  *
  * Standard ist `alsAktion: true` — jeder Aufrufer (Albrecht, Ellie,
  * Nimble/Resilient/Criminal Monkee, Golden Ladybug) beschwoert „as an
@@ -127,7 +127,7 @@ function eligibleSummonZones(engine, pi, cardName, opts = {}) {
   for (const { physOwner, heroIdx: hi, hero } of helden) {
     if (!canHeroSummon(engine, pi, hi, cd, { ...pruef, physOwner })) continue;
     const zones = engine.gs.players[physOwner]?.supportZones?.[hi] || [];
-    for (let zi = 0; zi < Math.min(zones.length, 3); zi++) {
+    for (let zi = 0; zi < zones.length; zi++) {
       // v1349: versiegelte Plaetze (Madame Guillotine) zaehlen als belegt.
       if (!engine.supportSlotBelegt(physOwner, hi, zi)) {
         out.push({

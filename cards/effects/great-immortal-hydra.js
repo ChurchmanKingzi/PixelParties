@@ -80,7 +80,7 @@ module.exports = {
     if (!geheilt) { inst.counters._hydraRettung = { turn: gs.turn, n }; return false; }
     if ((inst.counters.currentHp ?? 0) < Math.max(1, max)) inst.counters.currentHp = Math.max(1, max);   // engine-direkt-ok: Selbstwirkung der Kreatur („it is fully healed instead") — nur wenn die Heilung gesperrt war, nicht wenn sie umgekehrt wurde
     // 2. Level +1, 3. Max-HP und aktuelle HP +50
-    await engine.actionChangeLevel(inst, 1);
+    await engine.actionChangeLevel(inst, 1, { selbst: true });
     engine.increaseMaxHp(inst, WACHS_HP, { source: inst });
     engine.log('hydra_regrow', {
       creature: inst.name, owner: inst.owner, rettungen: n + 1, level: engine.kreaturLevelJetzt(inst), maxHp: inst.counters.maxHp, hp: inst.counters.currentHp,

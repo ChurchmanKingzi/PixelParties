@@ -12,6 +12,7 @@
 
 // ─── HELPERS ─────────────────────────────
 
+const { kreaturZonenZahl } = require('./_hooks');
 /**
  * Count a hero's ability level for a given spell school.
  * Mirrors the standard server-side summoning eligibility check.
@@ -36,14 +37,14 @@ function countAbilityLevel(ps, heroIdx, school) {
 }
 
 /**
- * Get free base support zones (slots 0–2) for a specific hero.
+ * Get free support zones for a specific hero (base slots plus Flying Island zones — the summon is always a Creature).
  */
 function getFreeZones(ps, heroIdx, owner) {
   const hero = ps.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return [];
   const zones = [];
   const supZones = ps.supportZones[heroIdx] || [];
-  for (let s = 0; s < 3; s++) {
+  for (let s = 0; s < kreaturZonenZahl(supZones); s++) {
     if ((supZones[s] || []).length === 0) {
       zones.push({ owner, heroIdx, slotIdx: s, label: `${hero.name} — Support ${s + 1}` });   // Styx 28.9.: Seite mitgeben
     }

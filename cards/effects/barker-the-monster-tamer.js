@@ -7,7 +7,7 @@
 //  This is a "placement" (special summon).
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature, hasCardType } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType, kreaturZonenZahl } = require('./_hooks');
 const { canShareInto, geteiltZuerst } = require('./_alice-shared');
 
 module.exports = {
@@ -119,7 +119,7 @@ module.exports = {
     return (async () => {
       const findFreeSlot = () => {
         const sup = ps.supportZones?.[heroIdx] || [];
-        for (let s = 0; s < 3; s++) if ((sup[s] || []).length === 0) return s;
+        for (let s = 0; s < kreaturZonenZahl(sup); s++) if ((sup[s] || []).length === 0) return s;
         return -1;
       };
       const apply = async (eng, opt) => {
@@ -217,7 +217,7 @@ module.exports = {
       const getFreeZones = (cardName = null) => {
         const zones = [];
         const supZones = ps.supportZones[heroIdx] || [];
-        for (let s = 0; s < 3; s++) { // Only base zones (not islands)
+        for (let s = 0; s < kreaturZonenZahl(supZones); s++) {   // samt Zusatzzonen (Flying Island)
           if ((supZones[s] || []).length === 0) {
             zones.push({ heroIdx, slotIdx: s, label: `Support ${s + 1}` });
           } else if (cardName && canShareInto(engine, pi, heroIdx, s, cardName)) {

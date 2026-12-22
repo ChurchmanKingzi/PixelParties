@@ -26,7 +26,7 @@
 //    verschiedenen Namen aus seinem Deck suchen (Mehrfach-Tutor → `_noKrates`).
 // ═══════════════════════════════════════════
 
-const { baseCardName } = require('./_hooks');
+const { baseCardName, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Elusive Hind';
 const DISCARD_COST = 2;
@@ -39,7 +39,7 @@ function oppFreeZones(engine, pi) {
     const h = ops.heroes[hi];
     if (!h?.name || h.hp <= 0) continue;
     if (engine.heroSideOf(oppIdx, h) !== oppIdx) continue;     // ein von mir übernommener Held ist kein „Hero your opponent controls"
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < kreaturZonenZahl(ops.supportZones?.[hi]); si++) {
       if (((ops.supportZones?.[hi] || [])[si] || []).length === 0) out.push({ ownerIdx: oppIdx, heroIdx: hi, slotIdx: si });
     }
   }

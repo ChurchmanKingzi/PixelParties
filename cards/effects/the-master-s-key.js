@@ -28,7 +28,7 @@
 //    (`selfCostReduction`, wie Future Tech Laser Cannon).
 // ═══════════════════════════════════════════
 
-const { hasCardType, isArtifactCreature, isOwnSideSummonableCreature } = require('./_hooks');
+const { hasCardType, isArtifactCreature, isOwnSideSummonableCreature, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = "The Master's Key";
 const STUFE = 3;
@@ -59,7 +59,7 @@ function zonenFuer(engine, pi, cardName) {
     if (engine.isSupportZoneLocked(physOwner, hi, { source: CARD_NAME, cardName, via: 'place' })) continue;
     // Beschwoerungseinschraenkungen (`canSummon`, z.B. benoetigte Opfer) gelten auch hier.
     if (cardName && !engine.isCreatureSummonable(cardName, physOwner, hi)) continue;
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < kreaturZonenZahl(engine.gs.players[physOwner]?.supportZones?.[hi]); si++) {
       if (engine.supportSlotBelegt(physOwner, hi, si)) continue;
       out.push({ owner: physOwner, heroIdx: hi, slotIdx: si, label: `${h.name} — Slot ${si + 1}` });
     }

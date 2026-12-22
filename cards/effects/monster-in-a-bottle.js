@@ -10,7 +10,7 @@
 //  Deleted after use (standard Potion behavior).
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature, hasCardType } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType, kreaturZonenZahl } = require('./_hooks');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const { getCardDB: _getCardDB } = require('./_card-db');
@@ -45,13 +45,13 @@ function canHeroSummon(engine, ps, pi, heroIdx, creatureData, source) {
  */
 function hasFreeZone(ps, heroIdx, engine = null, pi = null, cardName = null) {
   const supZones = ps.supportZones[heroIdx] || [];
-  for (let z = 0; z < 3; z++) {
+  for (let z = 0; z < kreaturZonenZahl(supZones); z++) {
     if ((supZones[z] || []).length === 0) return true;
   }
   // W62a: mit Alice-Teilung zaehlt auch die Zone einer GLEICHNAMIGEN Creature (Landeplatz fuer die Kopie)
   if (engine && cardName && pi != null) {
     const { canShareInto } = require('./_alice-shared');
-    for (let z = 0; z < 3; z++) if (canShareInto(engine, pi, heroIdx, z, cardName)) return true;
+    for (let z = 0; z < kreaturZonenZahl(supZones); z++) if (canShareInto(engine, pi, heroIdx, z, cardName)) return true;
   }
   return false;
 }
@@ -213,7 +213,7 @@ module.exports = {
         if (!engine.isCreatureSummonable(creatureName, pi, hi, { _bypassBeforeSummon: true })) continue;
         const hero = ps.heroes[hi];
         const supZones = ps.supportZones[hi] || [];
-        for (let s = 0; s < 3; s++) {
+        for (let s = 0; s < kreaturZonenZahl(supZones); s++) {
           if ((supZones[s] || []).length === 0) {
             freeZones.push({ heroIdx: hi, slotIdx: s, label: `${hero.name} — Support ${s + 1}` });
           }

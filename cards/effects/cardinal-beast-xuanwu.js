@@ -5,6 +5,7 @@
 //  from discard with 1HP into a free Support Zone.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const { _checkCardinalWin, _setCardinalImmune } = require('./_cardinal-shared');
 
 module.exports = {
@@ -46,7 +47,7 @@ module.exports = {
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
       const hero = ps.heroes[hi];
       if (!hero?.name) continue;   // Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden
-      for (let zi = 0; zi < 3; zi++) {
+      for (let zi = 0; zi < kreaturZonenZahl(ps.supportZones[hi]); zi++) {
         if (((ps.supportZones[hi] || [])[zi] || []).length === 0) return true;
       }
     }
@@ -103,7 +104,7 @@ module.exports = {
       const hero = ps.heroes[hi];
       if (!hero?.name) continue;
       if (!engine.isCreatureSummonable(chosenName, pi, hi, { _bypassBeforeSummon: true })) continue;
-      for (let zi = 0; zi < 3; zi++) {
+      for (let zi = 0; zi < kreaturZonenZahl(ps.supportZones[hi]); zi++) {
         if (((ps.supportZones[hi] || [])[zi] || []).length === 0) {
           freeZones.push({ heroIdx: hi, slotIdx: zi });
         }

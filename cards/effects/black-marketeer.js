@@ -135,6 +135,12 @@ module.exports = {
     return schonBeschworen(engine?.gs, pi);
   },
 
+  /** Klausel 3 stempelt der Eintritt aufs Brett selbst: auch wenn der Einsatz-Effekt unterdrückt ist (The Creepy Clown of Heaven), war es die eine Beschwörung. */
+  beimEintritt(engine, pi) {
+    const ps = engine?.gs?.players?.[pi];
+    if (ps) ps._marketeerSummoned = true;
+  },
+
   /**
    * Klausel 2: einmal je Zug eine Karte recyceln.
    * Die Einmal-je-Zug-Sperre setzt die ENGINE selbst

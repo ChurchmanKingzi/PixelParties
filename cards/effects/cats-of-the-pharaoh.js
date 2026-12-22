@@ -41,7 +41,7 @@
 // ═══════════════════════════════════════════
 
 const { canHeroSummon } = require('./_summon-eligibility');
-const { hasCardType } = require('./_hooks');
+const { hasCardType, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Cats of the Pharaoh';
 
@@ -76,7 +76,7 @@ function freieZonen(engine, pi) {
       if (!canHeroSummon(engine, pi, hi, cd, { alsAktion: true, physOwner })) continue;
     }
     const sz = engine.gs.players[physOwner]?.supportZones?.[hi] || [];
-    for (let zi = 0; zi < 3; zi++) {
+    for (let zi = 0; zi < kreaturZonenZahl(sz); zi++) {
       if ((sz[zi] || []).length === 0) {
         out.push({
           ...(physOwner !== pi ? { owner: physOwner } : {}),

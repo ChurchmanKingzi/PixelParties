@@ -31,6 +31,7 @@
 //  Surprise Zone (re-set).
 // ═══════════════════════════════════════════
 
+const { kreaturPlaetze } = require('./_hooks');
 const { ZONEN_CONFIG, zonenZiele, zonenWahl } = require('./_zonen-ziele-shared');
 
 module.exports = {
@@ -103,7 +104,7 @@ module.exports = {
       if (hasMummy) continue;
       const hasFreeSlot = supportZones.slice(0, 3).some(slot => (slot || []).length === 0);
       if (!hasFreeSlot) continue;
-      kandidaten.push({ heroIdx: hi, heroName: hero.name, frei: [0, 1, 2].filter(si => (supportZones[si] || []).length === 0) });
+      kandidaten.push({ heroIdx: hi, heroName: hero.name, frei: kreaturPlaetze(supportZones).filter(si => (supportZones[si] || []).length === 0) });
     }
 
     if (kandidaten.length === 0) return null;

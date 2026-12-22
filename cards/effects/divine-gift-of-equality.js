@@ -16,6 +16,7 @@
 //  authoritative anchor for the revive.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const SPELL_SCHOOLS = new Set([
   'Destruction Magic', 'Support Magic', 'Magic Arts',
   'Decay Magic', 'Summoning Magic',
@@ -66,7 +67,7 @@ function buildAnyTargetList(engine) {
           id: `hero-${p}-${hi}`, type: 'hero', owner: p, heroIdx: hi, cardName: h.name,
         });
       }
-      for (let z = 0; z < 3; z++) {
+      for (let z = 0; z < kreaturZonenZahl(ps.supportZones?.[hi]); z++) {
         const slot = ps.supportZones?.[hi]?.[z] || [];
         if (slot.length === 0) continue;
         const inst = engine.cardInstances.find(c =>

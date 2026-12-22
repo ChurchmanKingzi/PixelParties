@@ -146,7 +146,9 @@ module.exports = {
   // „You may play this card as an additional Action": nur mit mindestens zwei WEITEREN Karten auf der Hand (sonst nie additional — dann kostet sie die Aktion).
   inherentAction(gs, pi, heroIdx, engine) {
     if (!engine) return false;
-    return andereIndizes(engine, gs.players[pi]).length >= MINDEST_ZUSATZ;
+    // Wird sie über Wisdom gespielt, gehen deren Abwürfe vorher von der Hand ab.
+    const wisdom = heroIdx >= 0 && !engine._wisdomOffen ? Math.max(0, engine.getWisdomDiscardCost(gs._wirkerSeite?.heroOwner ?? pi, heroIdx, engine._getCardDB()[CARD_NAME])) : 0;
+    return andereIndizes(engine, gs.players[pi]).length - wisdom >= MINDEST_ZUSATZ;
   },
 
   // Wirkt die Karte nicht, bleibt sie ausgegraut (Hand tabu oder beide Seiten ohne Karten).
@@ -170,6 +172,9 @@ module.exports = {
       // Erstrunden-Schutz: die Hand des Geschuetzten ist tabu — die Karte ist gespielt, die Wirkung verpufft (Spielgestalter-Entscheidung 16.11.2026: nutzlose Aktivierungen sind erlaubt)
       if (gs.firstTurnProtectedPlayer === oi) { engine.log('live_show_fizzle', { player: ps.username, reason: 'first-turn protection' }); engine.sync(); return; }
       if (!wirkbar(engine, pi, oi)) { gs._spellCancelled = true; return; }
+
+      // Wisdom: die Abwurf-Kosten JETZT zahlen — nach dem Verschenken wäre die Hand leer und die Kosten damit umgangen.
+      await engine.zahleOffeneWisdom(pi);
 
       // Die gespielte Karte JETZT dem Gegner zeigen, nicht erst nach den Abfragen.
       if (gs._pendingCardReveal) engine._firePendingCardReveal();

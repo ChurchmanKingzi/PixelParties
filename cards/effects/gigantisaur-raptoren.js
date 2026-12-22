@@ -15,6 +15,7 @@
 //    currently control.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const {
   gigantisaursCanSummon, isGigantisaurCreature,
   countGigantisaursInSupport,
@@ -60,7 +61,7 @@ function eligibleHostSlots(engine, pi, cardData) {
     // out without Raptoren needing to know either rule itself.
     if (!engine.isCreatureSummonable(cardData.name, pi, hi)) continue;
     const zones = ps.supportZones?.[hi] || [[], [], []];
-    for (let z = 0; z < 3; z++) {
+    for (let z = 0; z < kreaturZonenZahl(zones); z++) {
       if ((zones[z] || []).length === 0) out.push({ heroIdx: hi, slotIdx: z });
       // ★ Al 18.12.2026 (Alice-Teilung bei Effekt-Beschwörungen): auch die Zone einer GLEICHNAMIGEN Creature (Alice, the Transfer Student) zählt — VOR den freien (W63a).
       else if (canShareInto(engine, pi, hi, z, cardData.name)) out.push({ heroIdx: hi, slotIdx: z, shared: true });

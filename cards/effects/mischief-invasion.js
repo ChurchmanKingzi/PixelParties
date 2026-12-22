@@ -30,7 +30,7 @@
 //  Once per turn per player.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, kreaturZonenZahl } = require('./_hooks');
 const {
   ARCHETYPE,
   countFrozenTargets,
@@ -87,7 +87,7 @@ function _enumerateFreeOwnSlots(engine, pi) {
   for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
     if (!hero?.name || hero.hp <= 0) continue;
     const zones = engine.gs.players[physOwner]?.supportZones?.[hi] || [];
-    for (let zi = 0; zi < 3; zi++) {
+    for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
       if ((zones[zi] || []).length === 0) {
         slots.push({ owner: physOwner, heroIdx: hi, slotIdx: zi, label: `${hero.name} — Slot ${zi + 1}` });
       }

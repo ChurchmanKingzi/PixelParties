@@ -40,7 +40,7 @@
 //     placement.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, kreaturZonenZahl } = require('./_hooks');
 const {
   onSlipperyTurnStart,
   slipperyOnMoveGate,
@@ -101,7 +101,7 @@ function adjacentFreeUndefeatedZones(engine, pi, fromHeroIdx, inst = null) {
     // Zonensperre der Spalte (Tri Fecta/Tri Ad, Bonded Companion): dorthin darf nichts gelegt werden (sonst Rueckholung auf die Hand durch `_enforceSupportZoneLock`).
     if (inst && engine.isSupportZoneLocked?.(pi, hi, { source: CARD_NAME, cardName: inst.name, via: 'move', instId: inst.id })) continue;
     const zones = ps.supportZones?.[hi] || [[], [], []];
-    for (let zi = 0; zi < 3; zi++) {
+    for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
       if ((zones[zi] || []).length === 0) {
         out.push({
           owner: pi,

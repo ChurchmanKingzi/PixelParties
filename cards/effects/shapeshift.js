@@ -211,6 +211,7 @@ module.exports = {
       // and we bail out of Shapeshift without logging a swap.
       const swap = await atomicSwap(engine, pi, chosenInst, newName, CARD_NAME);
       if (!swap) { gs._spellCancelled = true; return; }
+      if (swap.negiert) { engine.sync(); return; }   // Cool Rescuer Monia & Co.: Spell ist benutzt, getauscht wird nicht
       engine.log('shapeshift_swap', {
         player: ps.username, bounced: chosenName, placed: newName,
         bouncedLevel: chosenLevel, placedLevel: newLevel,

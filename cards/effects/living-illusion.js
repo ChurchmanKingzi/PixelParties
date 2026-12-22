@@ -37,7 +37,7 @@
 // ═══════════════════════════════════════════
 
 const { placePollutionTokens, countFreeZones, getFreeZones } = require('./_pollution-shared');
-const { hasCardType, isSummonablePileCreature } = require('./_hooks');
+const { hasCardType, isSummonablePileCreature, kreaturZonenZahl } = require('./_hooks');
 const { heldSeite } = require('./_hooks');   // Als Befund 29.9.: Brettseite geliehener Helden
 
 /**
@@ -56,7 +56,7 @@ function getFreeZonesForHero(gs, playerIdx, heroIdx, engine = null, name = null)
   if (!hero?.name || hero.hp <= 0) return [];
   if (engine && name) return engine.beschwoerZonenFuer(playerIdx, name, { heroIdx, nurBasis: true, livingHeroesOnly: true });
   const result = [];
-  for (let si = 0; si < 3; si++) {
+  for (let si = 0; si < kreaturZonenZahl(ps.supportZones?.[heroIdx]); si++) {
     const slot = (ps.supportZones?.[heroIdx] || [])[si] || [];
     if (slot.length === 0) {
       result.push({ heroIdx, slotIdx: si, label: `${hero.name} — Slot ${si + 1}` });
@@ -105,7 +105,7 @@ module.exports = {
   canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
     const ps = gs.players[heldSeite(gs, pi, heroIdx)];
     const supZones = ps?.supportZones?.[heroIdx] || [];
-    for (let z = 0; z < 3; z++) {
+    for (let z = 0; z < kreaturZonenZahl(supZones); z++) {
       if ((supZones[z] || []).length === 0) return true;
     }
     // ★ W63a (Al): mit Alice-Teilung reicht auch die Zone einer GLEICHNAMIGEN Creature — spielbar, sobald eine Deck-Kreatur dort hineinpasst.

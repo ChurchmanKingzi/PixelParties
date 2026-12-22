@@ -91,7 +91,6 @@ function collectFreeZones(engine, pi, cardName) {
   // W62a: mit `cardName` (Alice-Teilung) zählt auch die Zone einer GLEICHNAMIGEN Creature (`beschwoerZonenFuer`).
   const out = [];
   for (const z of engine.beschwoerZonenFuer(pi, cardName, { nachKontrolle: true })) {
-    if (z.slotIdx >= 3) continue;                       // Insel-Zonen wie bisher nicht
     const h = engine.gs.players[z.owner]?.heroes?.[z.heroIdx];
     if (!h?.name) continue;
     const koTag = h.hp <= 0 ? ' (KO)' : '';

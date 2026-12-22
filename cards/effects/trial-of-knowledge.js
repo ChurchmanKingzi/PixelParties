@@ -19,17 +19,12 @@
 //  seine id abgeraeumt (`_untrackCard`, server.js ~7156) — egal, in
 //  welcher Zone die Instanz gerade steht. Das Umzonen war damit
 //  wirkungslos, und die ganze Dauerwirkung existierte nie.
-//  Deshalb legt die Karte eine EIGENE Marker-Instanz im Discard an:
-//  eine zweite Instanz mit eigener id, die der Server nicht kennt und
-//  folglich nicht abraeumt. Sie ist dort aktiv (`activeIn: ['discard',
-//  'deleted']`) und liefert die Reduktion. Damit braucht es
-//  keinen Spielerzustand, der bei jedem Rundenbeginn neu behauptet
-//  werden muesste, und keine Aenderung an der Engine: die vorhandene
-//  Sammelstelle `_applyCardLevelReductions` fragt jede aktive Instanz
-//  nach `reduceCardLevel`, und diese hier ist ab sofort dabei.
-//  `deleted` steht mit in der Liste, weil Karten aus dem Discard
-//  nachtraeglich geloescht werden koennen — die Dauerwirkung soll das
-//  ueberleben.
+//  Eine Marker-Instanz im Discard (bis Dezember 2026) war auch nicht
+//  richtig: holte ein Effekt die Karte von dort zurueck (Relic in the
+//  Sky), ging der Marker mit und die Wirkung endete. „For the rest of
+//  the game" haengt am SPIELER: `ps._spielweiteSenkungen` merkt den
+//  Kartennamen, `_applyCardLevelReductions` fragt dafuer
+//  `spielweiteSenkung` — egal, wo die Karte danach liegt.
 //
 //  ── Warum die Reduktion 99 zurueckgibt und nicht die Kartenstufe ──
 //  Die Engine rechnet `max(0, Stufe − Summe der Reduktionen)`, und die
@@ -47,16 +42,8 @@
 //  • Nur die EIGENE Seite: `reduceCardLevel` wird ohne
 //    `globalReduceCardLevel` nur fuer Instanzen des auswertenden
 //    Spielers gesammelt. Das deckt „Spells YOU play" genau ab.
-//  • Auf der HAND wirkt die Karte nicht — `activeIn` schliesst die
-//    Handzone aus. Erst das Ablegen schaltet die Dauerwirkung frei.
-//
-//  ⚠ BEKANNTE GRENZE: holt ein spaeterer Effekt diese Karte aus dem
-//  Discard zurueck auf die Hand oder ins Deck, endet die Wirkung —
-//  die Instanz ist dort nicht mehr aktiv. Wieder spielbar ist sie
-//  wegen `oncePerGame` aber auch nicht. Bewusst so gelassen: der
-//  Alternativweg (Spielerzustand + Erhoehungssperre in der Engine)
-//  waere ein Eingriff in `effectiveCardLevel` fuer einen Randfall,
-//  den heute keine Karte im Pool herbeifuehrt.
+//  • Auf der HAND oder gemillt wirkt die Karte nicht — erst das Spielen
+//    (`onPlay`) setzt den Merker; negiert setzt sie ihn nie.
 // ═══════════════════════════════════════════
 
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
@@ -82,43 +69,21 @@ module.exports = {
   // Auch eine negierte/fizzelnde Prüfung ist abgelegt (Spielgestalter 22.12.2026): der Riegel „keine weiteren Attacks/Spells" gilt, und sie zählt für The Final Trial.
   onFizzledPlay: ({ gs, pi }) => { stampTrialLock(gs, pi); },
 
-  // Die Dauerwirkung haengt an der abgelegten Karte, nicht an der
-  // Hand. In der Hand darf sie NICHT wirken, sonst waere sie schon
-  // vor dem Spielen aktiv.
-// ★★ HIER LAG DER GRUND, WARUM DIE KARTE „ueberhaupt nichts" TAT
-  // (Als Befund 18.8., zweimal gemeldet).
-  // `activeIn` steuert NICHT nur, wo eine Karte wirkt — `runHooks`
-  // liefert einen Hook ueberhaupt nur an Instanzen aus, die in ihrer
-  // aktuellen Zone aktiv sind. Beim Ausspielen liegt der Spell in der
-  // HAND. Stand `hand` nicht in der Liste, wurde `onPlay` schlicht
-  // uebersprungen: kein Marker, keine Animation, kein Riegel, nichts.
-  // Mein Repro hat den Hook DIREKT gerufen und den Filter damit
-  // umgangen — deshalb war er gruen und die Karte trotzdem tot.
-  // `hand` muss also mit hinein; dass die Karte auf der Hand noch
-  // nicht reduziert, sichert der Zonen-Riegel in `reduceCardLevel`.
-  activeIn: ['hand', 'discard', 'deleted'],
+  // `onPlay` laeuft, waehrend die Karte noch auf der HAND liegt — ohne
+  // `hand` in dieser Liste kaeme der Hook gar nicht an (18.8.).
+  activeIn: ['hand'],
 
   spellPlayCondition(gs, pi) {
     return trialTurnIsClean(gs, pi);
   },
 
   /**
-   * Board-weite Stufen-Absenkung. Die Engine ruft das je aktiver
-   * Instanz des auswertenden Spielers und zieht das Ergebnis von der
-   * bereits erhoehten Stufe ab.
+   * Spielweite Stufen-Absenkung (Engine: `_applyCardLevelReductions`) fuer
+   * den Spieler, der die Karte gespielt hat: „Trial of"-Spells auf 0.
    */
-  reduceCardLevel(cardData, engine, ownerIdx, inst /*, heroIdx, evalOpts */) {
+  spielweiteSenkung(cardData) {
     if (!cardData || !anyName(cardData, (n) => isTrialOfName(n))) return 0;
-    if (!hasCardType(cardData, 'Spell')) return 0;
-    // ★ Nur eine ABGELEGTE Pruefung wirkt. `activeIn` enthaelt seit
-    // v494 auch `hand` — sonst kaeme der `onPlay`-Hook gar nicht an
-    // (siehe Kopf) —, und ohne diesen Riegel wuerde eine Trial of
-    // Knowledge schon auf der HAND alle anderen Pruefungen verbilligen.
-    // Der Text sagt „the levels of all … Spells you play become 0"
-    // ab dem Spielen, nicht ab dem Ziehen.
-    const zone = inst?.zone;
-    if (zone && zone !== 'discard' && zone !== 'deleted') return 0;
-    return ABSOLUTE_ZERO;
+    return hasCardType(cardData, 'Spell') ? ABSOLUTE_ZERO : 0;
   },
 
   hooks: {
@@ -137,23 +102,8 @@ module.exports = {
       // sichtbar an DEN Karten haengt, die sie trifft — und nicht als
       // ein Blitz in der Mitte. `handIdx` sagt dem Client, welche
       // Handkarte gemeint ist.
-      // ★★ HIER LAG DER FEHLER (Als Befund 18.8.: „Trial of Knowledge
-      // tut aktuell scheinbar gar nichts?").
-      // Die Dauerwirkung haengt daran, dass eine AKTIVE Instanz dieser
-      // Karte im Discard steht — `_applyCardLevelReductions` fragt nur
-      // getrackte Instanzen. Der Server legt nach der Aufloesung aber
-      // nur den NAMEN in den Discard und ruft dann
-      // `_untrackCard(inst.id)` (server.js ~7156): die Instanz ist weg,
-      // und damit war die ganze Karte wirkungslos.
-      // Das Umzonen der eigenen Instanz (Muster `ladder-to-the-sky.js`)
-      // hilft NICHT — die wird ueber ihre id entfernt, egal wo sie
-      // steht. Also legen wir eine EIGENE Marker-Instanz im Discard an;
-      // die kennt der Server nicht und raeumt sie nicht weg.
-      // Sie traegt denselben Namen wie der Eintrag, den der Server
-      // gleich in den Discard schiebt — Karte und Instanz decken sich.
-      if (engine.findCards({ owner: pi, zone: 'discard', name: CARD_NAME }).length === 0) {
-        engine._trackCard(CARD_NAME, pi, 'discard', -1, -1);
-      }
+      // Die Dauerwirkung: am Spieler gemerkt (s. Kopf).
+      ps._spielweiteSenkungen = [...new Set([...(ps._spielweiteSenkungen || []), CARD_NAME])];
 
       // ★ Die Partikel haengen an den betroffenen HANDKARTEN — aber
       // ueber ihren NAMEN, nicht ueber den Index: Knowledge verlaesst
@@ -185,10 +135,6 @@ module.exports = {
 
       engine.log('trial_of_knowledge', {
         player: ps.username,
-        // Die Dauerwirkung haengt jetzt an der Marker-Instanz, nicht
-        // mehr an der umgezonten Spielinstanz (`inst` gibt es hier
-        // nicht mehr).
-        anchored: engine.findCards({ owner: pi, zone: 'discard', name: CARD_NAME }).length > 0,
       });
       engine.sync();
     },

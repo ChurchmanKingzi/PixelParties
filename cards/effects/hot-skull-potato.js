@@ -22,7 +22,7 @@
 //     Sonst (kein Angebot möglich, abgelehnt, Zahlung nicht erbracht, Karte nicht in einer eigenen Zone): die Karte wird besiegt und ALLE Ziele des Halters (seine Helden UND
 //     Kreaturen) erleiden 50 + 50 × Counter Schaden. Bild: große Pixelart-Explosion (`hot_potato_blast`).
 // ═══════════════════════════════════════════
-const { hasCardType, PHASES } = require('./_hooks');
+const { hasCardType, PHASES, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Hot Skull Potato';
 const KEY = 'skullCounter';
@@ -40,7 +40,7 @@ function freieGegnerZonen(engine, holder) {
     const h = ops.heroes[hi];
     if (!h?.name || h.hp <= 0) continue;
     if (engine.heroSideOf(oppIdx, h) !== oppIdx) continue;   // Kontrolle statt Seite
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < kreaturZonenZahl(ops.supportZones?.[hi]); si++) {
       if (((ops.supportZones?.[hi] || [])[si] || []).length === 0) out.push({ ownerIdx: oppIdx, heroIdx: hi, slotIdx: si });
     }
   }

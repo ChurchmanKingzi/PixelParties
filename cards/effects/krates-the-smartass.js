@@ -28,6 +28,9 @@
 //      2 Karten → eine für ihn (seine Wahl), die andere an den Suchenden;
 //      3 Karten → eine für ihn, eine (seine Wahl) für den Suchenden, die
 //                 dritte wird gelöscht.
+//  • BORIS beim Suchenden (Spielgestalter 22.12.2026): der Krates-Spieler bekommt
+//    keine Karte. Der Suchende sucht trotzdem bis zu 3 Karten, der Krates-Spieler
+//    wählt EINE davon für die Hand des Suchenden, alle übrigen werden gelöscht.
 //  • Die Karte des Krates-Spielers stammt aus dem Deck des Suchenden
 //    (`originalOwner` = Suchender: Ablage/Gelöscht-Stapel gehen zurück).
 //  • Wirkt nur gegen den GEGNER des Krates-Spielers, solange Krates lebt und
@@ -75,11 +78,9 @@ module.exports = {
     const ps = gs.players[pi];
     const kp = gs.players[k];
     if (!ps || !kp || gs.result) return false;
-    if (engine.handZugangGesperrt(k)) return false;       // der Krates-Spieler darf keine Karten auf die Hand nehmen
-    if (engine.borisHidesOpponentSide(k)) {               // Boris beim Suchenden: seine Karten kommen nicht auf Krates' Hand — die Suche läuft normal
-      await engine.borisGreiftEin(k, { art: 'hand', quelle: CARD_NAME });
-      return false;
-    }
+    // Boris beim Suchenden: keine Karte für den Krates-Spieler, der Rest des Effekts gilt (s. Kopf) — dann ist auch eine gesperrte Hand des Krates-Spielers egal.
+    const boris = engine.borisHidesOpponentSide(k);
+    if (!boris && engine.handZugangGesperrt(k)) return false;   // der Krates-Spieler darf keine Karten auf die Hand nehmen
 
     const cardDB = engine._getCardDB();
     const spec = opts?.searchSpec || artFilter(cardDB, firstName);
@@ -99,8 +100,10 @@ module.exports = {
       kandidaten.push(n);
     }
     const extraMax = Math.min(MAX_CARDS - 1, kandidaten.length);
+    if (boris && extraMax === 0) return false;            // nur eine passende Karte: sie geht ohnehin an den Suchenden
 
     await engine.showTriggeredEffect(CARD_NAME, { playerIdx: k });
+    if (boris) await engine.borisGreiftEin(k, { art: 'hand', quelle: CARD_NAME });
 
     // ── 1. Der Suchende wählt die weiteren Karten (Pflicht, so viele wie möglich) ──
     let extras = [];
@@ -113,7 +116,7 @@ module.exports = {
         selectCount: extraMax,
         minSelect: extraMax,
         title: CARD_NAME,
-        description: `${CARD_NAME} forces you to search for ${extraMax === 1 ? '1 more card' : `${extraMax} more cards`} with different names (${spec.label}) from your deck. They will be revealed to your opponent, who picks what you get.`,
+        description: `${CARD_NAME} forces you to search for ${extraMax === 1 ? '1 more card' : `${extraMax} more cards`} with different names (${spec.label}) from your deck. They will be revealed to your opponent, who picks what you get${boris ? '. The rest will be deleted' : ''}.`,
         confirmLabel: '🔍 Reveal!',
         confirmClass: 'btn-danger',
         cancellable: false,
@@ -155,22 +158,22 @@ module.exports = {
       return (typeof n === 'string' && liste.includes(n)) ? n : liste[0];
     };
 
-    const fuerKrates = await waehle(offen, 'krates-take', offen.length === 1
+    const fuerKrates = boris ? null : await waehle(offen, 'krates-take', offen.length === 1
       ? 'Add this card to your hand.'
       : `${ps.username} had to reveal ${offen.length} cards. Choose 1 to add to YOUR hand${offen.length === 3 ? ' — then you choose which of the others goes to your opponent; the last one is deleted' : '; the other goes to your opponent'}.`);
-    let rest = offen.filter((n, i) => i !== offen.indexOf(fuerKrates));
+    let rest = boris ? offen.slice() : offen.filter((n, i) => i !== offen.indexOf(fuerKrates));
     let fuerSucher = null;
     if (rest.length > 0) {
       fuerSucher = await waehle(rest, 'krates-give',
-        `Choose 1 of these to add to ${ps.username}'s hand${rest.length > 1 ? '. The remaining card is deleted' : ''}.`);
+        `Choose 1 of these to add to ${ps.username}'s hand${rest.length > 1 ? `. The remaining card${rest.length > 2 ? 's are' : ' is'} deleted` : ''}.`);
       rest = rest.filter((n, i) => i !== rest.indexOf(fuerSucher));
     }
-    const geloescht = rest[0] || null;
+    const geloescht = rest;   // ohne Boris höchstens eine, mit Boris bis zu zwei
 
     // ── 3. Ausführen: jede Karte fliegt einzeln aus dem Deck ──
     const nimm = async (name) => !!(await engine.takeFromPile(pi, 'deck', name, { source: CARD_NAME }));
 
-    if (await nimm(fuerKrates)) {
+    if (fuerKrates && await nimm(fuerKrates)) {
       engine._broadcastEvent('card_reveal', { cardName: fuerKrates });
       engine._broadcastEvent('deck_search_add', { cardName: fuerKrates, playerIdx: k });
       // Karte aus dem Deck des Gegners: weder Suche noch „from your deck" (fremdesDeck) —
@@ -190,14 +193,14 @@ module.exports = {
       engine.sync();
       await engine._delay(650);
     }
-    if (geloescht && await nimm(geloescht)) {
-      await engine.actionDeleteFromDeckAnimated(pi, [geloescht], { source: CARD_NAME });
-    }
+    const weg = [];
+    for (const n of geloescht) if (await nimm(n)) weg.push(n);
+    if (weg.length) await engine.actionDeleteFromDeckAnimated(pi, weg, { source: CARD_NAME });
     if (opts?.shuffle) engine.shuffleDeck(pi, 'main');
 
     engine.log('krates_search', {
       player: ps.username, krates: kp.username, offered: offen.slice(),
-      kratesTook: fuerKrates, searcherGot: fuerSucher, deleted: geloescht,
+      kratesTook: fuerKrates, searcherGot: fuerSucher, deleted: weg.join(', ') || null,
     });
     engine.sync();
     return true;

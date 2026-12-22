@@ -59,7 +59,7 @@
 //  Die CPU nimmt die wertvollste wählbare Kreatur (Stufe, HP, ATK); ob sie die Karte spielt, entscheiden ihre Bewertungen (Gold −5 / +5 beim Gegner gegen die Kreatur).
 // ═══════════════════════════════════════════
 
-const { hasCardType, hasNumericCreatureLevel } = require('./_hooks');
+const { hasCardType, hasNumericCreatureLevel, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Betrayal';
 const SCHOOL = 'Magic Arts';
@@ -98,7 +98,7 @@ function freieZonen(engine, hs, heroIdx, pi = null, inst = null) {
   }
   const hero = gs.players[hs]?.heroes?.[heroIdx];
   zonen = [];
-  for (let si = 0; si < 3; si++) {
+  for (let si = 0; si < kreaturZonenZahl(gs.players[hs]?.supportZones?.[heroIdx]); si++) {
     const slot = gs.players[hs]?.supportZones?.[heroIdx]?.[si];
     if (Array.isArray(slot) && slot.length === 0) zonen.push({ heroIdx, slotIdx: si, label: `${hero?.name || 'Hero'} — Slot ${si + 1}` });
   }

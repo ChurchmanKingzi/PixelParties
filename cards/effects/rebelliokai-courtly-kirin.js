@@ -43,6 +43,7 @@
 //      negation visual.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const {
   isRebelliokaiCreature,
   DISCARD_SOURCE_TAG,
@@ -109,7 +110,7 @@ function _findFreeSupportSlot(engine, pi) {
   const tauglich = helden.filter(({ physOwner, heroIdx: hi, hero: h }) => _heroCanSummon(h) && engine.heroMeetsLevelReq(physOwner, hi, cd));
   for (const { physOwner, heroIdx: hi } of tauglich) {
     const zones = engine.gs.players[physOwner]?.supportZones?.[hi] || [[], [], []];
-    for (let zi = 0; zi < 3; zi++) {
+    for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
       if ((zones[zi] || []).length > 0 && canShareInto(engine, pi, hi, zi, CARD_NAME, physOwner)) {
         return { owner: physOwner, heroIdx: hi, slotIdx: zi, shared: true };
       }
@@ -117,7 +118,7 @@ function _findFreeSupportSlot(engine, pi) {
   }
   for (const { physOwner, heroIdx: hi } of tauglich) {
     const zones = engine.gs.players[physOwner]?.supportZones?.[hi] || [[], [], []];
-    for (let zi = 0; zi < 3; zi++) {
+    for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
       if ((zones[zi] || []).length === 0) {
         return { owner: physOwner, heroIdx: hi, slotIdx: zi };
       }

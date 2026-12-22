@@ -20,7 +20,7 @@
 //  (_illusionSummon) as Staff of Illusions.
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature, hasCardType, heldSeite } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType, heldSeite, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Create Illusion';
 
@@ -29,7 +29,7 @@ function deckTeiltZone(engine, pi, heroIdx) {
   if (!engine || !require('./_alice-shared').sharingActive(engine.gs, pi)) return false;
   const { canShareInto } = require('./_alice-shared');
   const namen = new Set(engine.gs.players[pi]?.mainDeck || []);
-  for (let z = 0; z < 3; z++) {
+  for (let z = 0; z < kreaturZonenZahl(engine.gs.players[pi]?.supportZones?.[heroIdx]); z++) {
     const nm = ((engine.gs.players[pi]?.supportZones?.[heroIdx] || [])[z] || [])[0];
     if (nm && namen.has(nm) && canShareInto(engine, pi, heroIdx, z, nm)) return true;
   }
@@ -151,7 +151,7 @@ module.exports = {
         const h = ps.heroes[hi];
         if (!h?.name || h.hp <= 0) continue;
         if (!engine.isCreatureSummonable(chosenName, pi, hi, { _bypassBeforeSummon: true })) continue;
-        for (let si = 0; si < 3; si++) {
+        for (let si = 0; si < kreaturZonenZahl(ps.supportZones?.[hi]); si++) {
           if ((ps.supportZones?.[hi]?.[si] || []).length === 0) {
             freeZones.push({ heroIdx: hi, slotIdx: si, label: `${h.name} — Slot ${si + 1}` });
           }

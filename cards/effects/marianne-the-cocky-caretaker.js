@@ -30,7 +30,7 @@
 //  CPU: Übernahme wird angeboten, sobald es Ziele gibt (alle wählbaren, bis zum Limit); die Zusatz-Beschwörung nutzt der gewöhnliche Beschwörungsweg.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Marianne, the Cocky Caretaker';
 const MAX_ZIELE = 3;
@@ -57,7 +57,7 @@ function freieZonen(engine, ctx, name = null) {
       .map(z => ({ heroIdx, slotIdx: z.slotIdx, label: z.label, ...(z.shared ? { shared: true, stackDepth: z.stackDepth } : {}) }));
   }
   const out = [];
-  for (let z = 0; z < 3; z++) {
+  for (let z = 0; z < kreaturZonenZahl(ps.supportZones?.[heroIdx]); z++) {
     if (!engine.supportSlotBelegt(seite, heroIdx, z)) out.push({ heroIdx, slotIdx: z, label: `${hero.name} — Slot ${z + 1}` });
   }
   return out;

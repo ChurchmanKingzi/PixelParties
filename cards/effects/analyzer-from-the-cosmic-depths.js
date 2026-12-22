@@ -31,6 +31,7 @@
 //  ability's HOPT under its own gs.hoptUsed key.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const {
   addChangeCounters, removeChangeCounters, moveChangeCounters,
   getChangeCounters, allBoardTargets, targetToPromptEntry, geteilteSlotsBeiderSeiten,
@@ -82,7 +83,7 @@ function allFreeSupportSlotsBothSides(engine) {
       const h = ps.heroes[hi];
       if (!h?.name) continue;
       const zones = ps.supportZones?.[hi] || [[], [], []];
-      for (let zi = 0; zi < 3; zi++) {
+      for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
         if ((zones[zi] || []).length === 0) {
           out.push({ owner: pi, heroIdx: hi, slotIdx: zi, heroName: h.name });
         }

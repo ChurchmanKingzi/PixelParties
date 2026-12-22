@@ -32,7 +32,7 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //  ⑤ BILDER (Als Vorgabe): goldene Partikel auf der Egg beim Erscheinen und
 //     beim Ausloesen ihres Effekts — Zonen-Animation `egg_of_god_glow`.
 // ═══════════════════════════════════════════
-const { isSummonablePileCreature } = require('./_hooks');
+const { isSummonablePileCreature, kreaturPlaetze } = require('./_hooks');
 
 const CARD_NAME = 'The Egg of God';
 const TRIBUTES = 1;
@@ -87,9 +87,9 @@ function occupiedDropSlots(gs, pi, engine) {
     : (ps.heroes || []).map((hero, heroIdx) => ({ physOwner: pi, heroIdx, hero }));
   for (const { physOwner, heroIdx: hi } of helden) {
     const zones = gs.players[physOwner]?.supportZones?.[hi] || [];
-    if ([0, 1, 2].some(z => !engine.supportSlotBelegt(physOwner, hi, z))) continue;
+    if (kreaturPlaetze(zones).some(z => !engine.supportSlotBelegt(physOwner, hi, z))) continue;
     if (!heroCanSummonHere(engine, pi, hi, physOwner)) continue;
-    for (const z of [0, 1, 2]) {
+    for (const z of kreaturPlaetze(zones)) {
       if ((zones[z] || []).length === 0) continue;
       // W19a (Al, 19.10.2026): die Zone ist ein Ziel, wenn das 1 Opfer sie ganz leeren kann (genau eine Karte, opferbar).
       if (!engine.zoneLeerbarDurchOpfer(pi, physOwner, hi, z, spec)) continue;
@@ -193,7 +193,7 @@ module.exports = {
     if (allFullDrop) {
       // W19a: die gewaehlte Zielzone ist durch das Pflicht-Opfer leer - dort landet die Karte (sonst der erste freie Platz).
       const frei = (reqSlot && !engine.supportSlotBelegt(heroOwner, heroIdx, reqSlot.slotIdx))
-        ? reqSlot.slotIdx : [0, 1, 2].find(z => !engine.supportSlotBelegt(heroOwner, heroIdx, z));
+        ? reqSlot.slotIdx : kreaturPlaetze(engine.gs.players[heroOwner]?.supportZones?.[heroIdx]).find(z => !engine.supportSlotBelegt(heroOwner, heroIdx, z));
       if (frei == null) return false;
       await engine.actionPlaceCreature(CARD_NAME, pi, heroIdx, frei, {
         source: 'external', sourceName: CARD_NAME, fireHooks: true,

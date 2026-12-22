@@ -6,6 +6,7 @@
 //  ally Hero's free Support Zone.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Slippery Skates';
@@ -205,7 +206,7 @@ module.exports = {
     let summonerFree = 0;
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
       if (!_isSummonerHero(engine, pi, hi)) continue;
-      for (let zi = 0; zi < 3; zi++) {
+      for (let zi = 0; zi < kreaturZonenZahl(ps.supportZones?.[hi]); zi++) {
         if (((ps.supportZones?.[hi] || [])[zi] || []).length === 0) summonerFree++;
       }
     }
@@ -423,7 +424,7 @@ function _getAdjacentFreeZones(ps, heroIdx, engine = null, creatures = null) {
   const gesperrt = (hi, c) => !!(engine && seite >= 0 && engine.isSupportZoneLocked?.(seite, hi, { source: CARD_NAME, cardName: c.name, via: 'move', instId: c.inst?.id }));
   for (const hi of adjacent) {
     if (creatures && creatures.length > 0 && creatures.every(c => gesperrt(hi, c))) continue;
-    for (let zi = 0; zi < 3; zi++) {
+    for (let zi = 0; zi < kreaturZonenZahl(ps.supportZones[hi]); zi++) {
       if (((ps.supportZones[hi] || [])[zi] || []).length === 0) {
         result.push({ heroIdx: hi, slotIdx: zi });
       } else if (engine && creatures) {

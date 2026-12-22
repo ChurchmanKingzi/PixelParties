@@ -127,6 +127,16 @@ module.exports = {
         return;
       }
 
+      // Reaktionsfenster „a Spell that would affect targets you control" (MOE Shield …) — kein Schaden, die getroffenen Creatures stehen fest. Idas Einzelwahl hat es schon geöffnet.
+      if (!(idaEinzel && creatures.length === 1)) {
+        const fenster = await engine.preDamageMultiTargetWindow(ctx.card, creatures.map(i => ({
+          type: 'creature', owner: engine.physicalSide(i), heroIdx: i.heroIdx, slotIdx: i.zoneSlot, cardName: i.name,
+        })), { dealsDamage: false, damageType: 'destruction_spell' });
+        if (fenster?.effectNegated) return;   // der Riegel der Prüfung bleibt (sie ist abgelegt)
+        creatures = creatures.filter(i => i.zone === 'support');
+        if (creatures.length === 0) { engine.sync(); return; }
+      }
+
       // ── Blood-red hearts bloom on every affected Creature ──
       for (const inst of creatures) {
         engine._broadcastEvent('play_zone_animation', {

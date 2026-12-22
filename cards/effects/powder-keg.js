@@ -59,7 +59,7 @@
 //  aggressor rather than the host opponent.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, kreaturZonenZahl } = require('./_hooks');
 const { opponentOfGs } = require('./_opp');
 
 const CARD_NAME = 'Powder Keg';
@@ -97,7 +97,7 @@ function getOppPlacementTargets(gs, pi) {
       if (kontrolle !== oppIdx) continue;
       const supZones = sidePs.supportZones?.[hi] || [];
       const freeSlots = [];
-      for (let si = 0; si < 3; si++) {
+      for (let si = 0; si < kreaturZonenZahl(supZones); si++) {
         if ((supZones[si] || []).length === 0) freeSlots.push(si);
       }
       if (freeSlots.length === 0) continue;
@@ -217,7 +217,7 @@ module.exports = {
       let payoff = 0;
       let count = 0;
       let freeSlots = 0;
-      for (let si = 0; si < 3; si++) {
+      for (let si = 0; si < kreaturZonenZahl(supZones); si++) {
         const slot = supZones[si] || [];
         if (slot.length === 0) { freeSlots++; continue; }
         for (const cn of slot) {
@@ -276,7 +276,7 @@ module.exports = {
     } else {
       freeSlot = -1;
       const supZones = hostPs.supportZones?.[hostHeroIdx] || [];
-      for (let si = 0; si < 3; si++) {
+      for (let si = 0; si < kreaturZonenZahl(supZones); si++) {
         if ((supZones[si] || []).length === 0) { freeSlot = si; break; }
       }
     }

@@ -49,7 +49,7 @@ const {
   isRebelliokaiCreature,
   getDifferentRebelliokaiInDiscard,
 } = require('./_rebelliokai-shared');
-const { PHASES } = require('./_hooks');
+const { PHASES, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Rebelliokai Terror Tengu';
 const MAX_SUMMONS = 3;
@@ -137,7 +137,7 @@ function _totalUsableSummonZones(engine, pi, eligibleNames) {
     });
     if (!heroCanHostSomething) continue;
     const zones = engine.gs.players[physOwner].supportZones?.[hi] || [[], [], []];
-    for (let zi = 0; zi < 3; zi++) {
+    for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
       if ((zones[zi] || []).length === 0) n++;
     }
     // W63a: mit Alice-Teilung nimmt eine Zone mit gleichnamiger Creature die Karte desselben Namens zusaetzlich auf (obere Schranke).

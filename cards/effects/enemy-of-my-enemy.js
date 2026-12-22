@@ -19,7 +19,7 @@
 //  Flüge der Engine (Übernahme-Flug, Flug ins Deck); kein eigenes Sprite.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Enemy of my Enemy';
 const FLUG_MS = 650;      // Flug der Kreatur ins Deck
@@ -44,7 +44,7 @@ function freieZonen(engine, pi) {
   const out = [];
   for (const { hero, physOwner, heroIdx } of engine.heroesControlledBy(pi)) {
     if (physOwner !== pi || !hero?.name || hero.hp <= 0) continue;
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < kreaturZonenZahl(gs.players[pi]?.supportZones?.[heroIdx]); si++) {
       const slot = gs.players[pi]?.supportZones?.[heroIdx]?.[si];
       if (Array.isArray(slot) && slot.length === 0) out.push({ heroIdx, slotIdx: si, label: `${hero.name} — Slot ${si + 1}` });
     }
