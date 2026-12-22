@@ -7,7 +7,7 @@
 //  At the start of owner's turn, gain 1 level.
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature, hasCardType } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType, kreaturZonenZahl } = require('./_hooks');
 
 const { slimeLevelUpHook } = require('./_slime-shared');
 
@@ -77,7 +77,7 @@ module.exports = {
           if (forCardName
               && !engine.isCreatureSummonable(forCardName, physOwner, hi, { _bypassBeforeSummon: true })) continue;
           const supZones = gs[physOwner]?.supportZones?.[hi] || [];
-          for (let s = 0; s < 3; s++) { // Base zones only
+          for (let s = 0; s < kreaturZonenZahl(supZones); s++) { // Base zones only
             if ((supZones[s] || []).length === 0) {
               zones.push({ heroIdx: hi, slotIdx: s, owner: physOwner, label: `${hero.name} — Support ${s + 1}` });
             }
@@ -89,7 +89,7 @@ module.exports = {
           for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
             if (!hero?.name) continue;
             if (!engine.isCreatureSummonable(forCardName, physOwner, hi, { _bypassBeforeSummon: true })) continue;
-            for (let s = 0; s < 3; s++) {
+            for (let s = 0; s < kreaturZonenZahl(gs[physOwner]?.supportZones?.[hi]); s++) {
               if (!canShareInto(engine, pi, hi, s, forCardName, physOwner)) continue;
               const tiefe = ((gs[physOwner]?.supportZones?.[hi] || [])[s] || []).length;
               zones.push({ heroIdx: hi, slotIdx: s, owner: physOwner, shared: true, label: `${hero.name} — Support ${s + 1} (×${tiefe})` });

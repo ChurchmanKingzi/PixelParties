@@ -31,7 +31,7 @@
 //  direct-from-deck summon does.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, kreaturZonenZahl } = require('./_hooks');
 const { canShareInto } = require('./_alice-shared');
 const { deckAusgangGesperrt } = require('./_pfad-shared');
 const {
@@ -44,7 +44,7 @@ const CARD_NAME = 'Argos, the Eye of the Cosmos';
 
 function findArgosFreeSlot(ps, heroIdx) {
   const zones = ps.supportZones?.[heroIdx] || [[], [], []];
-  for (let zi = 0; zi < 3; zi++) {
+  for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
     if ((zones[zi] || []).length === 0) return zi;
   }
   return -1;
@@ -54,7 +54,7 @@ function findArgosFreeSlot(ps, heroIdx) {
 // bei Argos (Brettseite `feld`) als Platz — und zwar VOR der ersten freien (W63a; der Effekt bestimmt die Zone selbst). -1 = kein Platz für `cardName`.
 function argosPlatzFuer(engine, pi, feld, heroIdx, cardName) {
   const zones = engine.gs.players[feld]?.supportZones?.[heroIdx] || [];
-  for (let zi = 0; zi < 3; zi++) {
+  for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
     if ((zones[zi] || []).length > 0 && canShareInto(engine, pi, heroIdx, zi, cardName, feld)) return zi;
   }
   return findArgosFreeSlot(engine.gs.players[feld], heroIdx);

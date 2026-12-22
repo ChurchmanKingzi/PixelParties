@@ -35,7 +35,7 @@
 // ═══════════════════════════════════════════
 
 const { canShareInto, geteiltZuerst } = require('./_alice-shared');
-const { isAttackSpellOrCreatureSource, isCreatureSource, resolveSourceCreature } = require('./_hooks');
+const { isAttackSpellOrCreatureSource, isCreatureSource, resolveSourceCreature, kreaturZonenZahl } = require('./_hooks');
 const { quellStufe } = require('./_quell-stufe');
 const { loadCardEffect } = require('./_loader');
 
@@ -61,7 +61,7 @@ function freieZonen(engine, pi, name) {
       if (!engine.zonenRechtAmHeld(pi, physOwner, heroIdx)) continue;
       if (engine.isSupportZoneLocked(physOwner, heroIdx, { source: CARD_NAME, cardName: name, via: 'place' })) continue;
       const zonen = gs.players[physOwner]?.supportZones?.[heroIdx] || [];
-      for (let si = 0; si < 3; si++) {
+      for (let si = 0; si < kreaturZonenZahl(zonen); si++) {
         if ((zonen[si] || []).length === 0) out.push({ heroIdx, slotIdx: si, owner: physOwner, ownerIdx: physOwner, gegner });
         // ★ Al 18.12.2026 (Alice-Teilung): teilt der GEGNER (Alice, the Transfer Student) seine Zonen, ist die Zone einer gleichnamigen Creature bei ihm
         // ebenfalls ein Landeplatz — er führt die Kreatur (`wirtFuehrt`), also gilt seine Teilung. Geteilte Zonen vorn (W63a).

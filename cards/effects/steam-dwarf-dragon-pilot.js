@@ -1,3 +1,4 @@
+const { kreaturPlaetze } = require('./_hooks');
 const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 // COST-DISCARD-CHANNEL: n/a — Kosten sind Opfer-Kreaturen, kein Handabwurf (v1041)
 // ═══════════════════════════════════════════
@@ -149,7 +150,7 @@ function occupiedDropSlots(gs, pi, engine) {
     : (ps.heroes || []).map((hero, heroIdx) => ({ physOwner: pi, heroIdx, hero }));
   for (const { physOwner, heroIdx: hi } of helden) {
     const zones = gs.players[physOwner]?.supportZones?.[hi] || [];
-    const slots = [0, 1, 2];
+    const slots = kreaturPlaetze(zones);
     if (slots.some(z => (zones[z] || []).length === 0)) continue;   // hat noch Platz
     if (!heroCanSummonHere(engine, pi, hi, physOwner)) continue;
     for (const z of slots) {
@@ -319,7 +320,7 @@ module.exports = {
       const supZones = gs.players[heroOwner]?.supportZones?.[heroIdx] || [];
       // W19a: die gewaehlte Zielzone ist durch die Pflicht-Opfer leer - dort landet die Karte (sonst der erste freie Platz).
       const freedSlot = (reqSlot && (supZones[reqSlot.slotIdx] || []).length === 0)
-        ? reqSlot.slotIdx : [0, 1, 2].find(z => (supZones[z] || []).length === 0);
+        ? reqSlot.slotIdx : kreaturPlaetze(supZones).find(z => (supZones[z] || []).length === 0);
       if (freedSlot == null) return false; // shouldn't happen
       await engine.actionPlaceCreature(CARD_NAME, pi, heroIdx, freedSlot, {
         source: 'external', sourceName: CARD_NAME, fireHooks: true,

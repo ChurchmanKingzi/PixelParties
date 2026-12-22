@@ -40,7 +40,7 @@
 //  hits.
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature, hasCardType } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType, kreaturZonenZahl } = require('./_hooks');
 
 const ATTACHABLE = 'Cute Princess Mary';
 const CARD_NAME  = 'Unsettling Opportunist Vullary';
@@ -48,7 +48,7 @@ const NEGATED_BUFF = 'vullary_negated';
 
 function freeHostSlot(ps, heroIdx) {
   const zones = ps.supportZones?.[heroIdx] || [[], [], []];
-  for (let z = 0; z < 3; z++) {
+  for (let z = 0; z < kreaturZonenZahl(zones); z++) {
     if ((zones[z] || []).length === 0) return z;
   }
   return -1;

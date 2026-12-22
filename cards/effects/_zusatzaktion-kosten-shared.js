@@ -56,6 +56,7 @@
 
 'use strict';
 
+const { kreaturPlaetze } = require('./_hooks');
 const EigenSchaden = require('./_cpu-eigenschaden');
 const { loadCardEffect } = require('./_loader');
 
@@ -345,7 +346,7 @@ function handKarteWirkbar(engine, pi, cd, handIdx, helden) {
     if (!stufeOk) continue;
     if (typ === 'Creature') {
       const zonen = ps?.supportZones?.[heroIdx] || [];
-      const frei = [0, 1, 2].some(z => !zonen[z] || zonen[z].length === 0);
+      const frei = kreaturPlaetze(zonen).some(z => !zonen[z] || zonen[z].length === 0);
       if (!frei) continue;
     }
     return true;

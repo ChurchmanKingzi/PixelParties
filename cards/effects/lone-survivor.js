@@ -26,7 +26,7 @@
 //    beim Zugbeginn).
 //  · Einziger Effekt ist eine Entnahme aus der Ablage → `blockedByPileLock`.
 // ═══════════════════════════════════════════
-const { isSummonablePileCreature, hasCardType } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Lone Survivor';
 const MAX_LEVEL = 3;
@@ -69,7 +69,7 @@ function zonenFuer(engine, pi, cardName) {
     if (!h?.name || h.hp <= 0) continue;
     if (engine.isSupportZoneLocked(physOwner, hi, { source: CARD_NAME, cardName, via: 'place' })) continue;
     if (cardName && !engine.isCreatureSummonable(cardName, physOwner, hi, { _bypassBeforeSummon: true })) continue;
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < kreaturZonenZahl(engine.gs.players[physOwner]?.supportZones?.[hi]); si++) {
       if (engine.supportSlotBelegt(physOwner, hi, si)) continue;
       out.push({ owner: physOwner, heroIdx: hi, slotIdx: si, label: `${h.name} — Slot ${si + 1}` });
     }

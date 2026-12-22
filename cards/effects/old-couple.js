@@ -49,7 +49,7 @@
 //  wird er zurueckgenommen.
 // ═══════════════════════════════════════════
 
-const { hasCardType, hasNumericCreatureLevel, sameCardName, cardVariantTag } = require('./_hooks');
+const { hasCardType, hasNumericCreatureLevel, sameCardName, cardVariantTag, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Old Couple';
 
@@ -88,7 +88,7 @@ function beschwoerbar(engine, pi, heroIdx, name, cd) {
   if (!engine.isCreatureSummonable(name, pi, heroIdx)) return false;  // Karteneigene Schranke
   const zonen = ps?.supportZones?.[heroIdx] || [];
   let frei = false;
-  for (let z = 0; z < 3; z++) if ((zonen[z] || []).length === 0) { frei = true; break; }
+  for (let z = 0; z < kreaturZonenZahl(zonen); z++) if ((zonen[z] || []).length === 0) { frei = true; break; }
   // W62a: oder (Alice-Teilung) die Zone einer GLEICHNAMIGEN Creature — `engine.beschwoerZonenFuer`, dieselbe Auslegung wie der Hand-Weg
   return frei || engine.hatBeschwoerZone(pi, name, { heroIdx, nurBasis: true });
 }

@@ -33,7 +33,7 @@
 // ═══════════════════════════════════════════
 
 const { placePollutionTokens, hasFreeZone, payTokenCost, kostenSchonBezahlt } = require('./_pollution-shared');
-const { hasCardType, hasNumericCreatureLevel } = require('./_hooks');
+const { hasCardType, hasNumericCreatureLevel, kreaturZonenZahl } = require('./_hooks');
 
 // Walk the board for any Creature whose level is ≤ 1. Used both by
 // inherentAction (Main-Phase eligibility) and onPlay (target filtering).
@@ -82,7 +82,7 @@ module.exports = {
     for (const ps of gs.players) {
       if (!ps) continue;
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-        for (let si = 0; si < 3; si++) {
+        for (let si = 0; si < kreaturZonenZahl(ps.supportZones?.[hi]); si++) {
           const slot = ps.supportZones?.[hi]?.[si] || [];
           if (slot.length > 0) return true;
         }

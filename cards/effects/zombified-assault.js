@@ -96,7 +96,7 @@ function zoneFrei(engine, pi, heroIdx, slot, name = null, sharer = pi) {
   if (engine.isSupportZoneLocked(pi, heroIdx, { source: CARD_NAME, via: 'pick' })) return false;
   if (z.length === 0) return true;
   // W62a: mit Alice-Teilung gilt auch die Zone einer GLEICHNAMIGEN Creature (die alte Zone eines Stapels) als Landeplatz.
-  return !!name && slot < 3 && require('./_alice-shared').canShareInto(engine, sharer, heroIdx, slot, name, pi);
+  return !!name && require('./_alice-shared').canShareInto(engine, sharer, heroIdx, slot, name, pi);
 }
 
 /**

@@ -49,7 +49,7 @@
 //  moved so a min-1 cancel doesn't burn the turn's use.
 // ═══════════════════════════════════════════
 
-const { hasCardType, kontrollRechteVon } = require('./_hooks');
+const { hasCardType, kontrollRechteVon, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Guard Change';
 const HOPT_KEY  = 'guard-change';
@@ -98,21 +98,20 @@ function destsFor(engine, pi, inst) {
     if (aSeite === pi && hi === inst.heroIdx) continue;   // "other Heroes"
     if (!heldKontrolliert(engine, pi, pi, hi)) continue;
     const zones = ps.supportZones?.[hi] || [[], [], []];
-    for (let zi = 0; zi < 3; zi++) {
+    for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
       if ((zones[zi] || []).length === 0) out.push({ owner: pi, heroIdx: hi, slotIdx: zi });
     }
   }
   for (const z of engine.getFreeSupportZones(pi, { nachKontrolle: true })) {
     if (z.owner === pi) continue;                           // eigene Spalte oben
     if (aSeite === z.owner && z.heroIdx === inst.heroIdx) continue;
-    if (z.slotIdx >= 3) continue;                           // Insel-Zonen bleiben wie bisher draußen
     out.push({ owner: z.owner, heroIdx: z.heroIdx, slotIdx: z.slotIdx });
   }
   // ★ W63a (Al, 22.10.2026: „Solange der Effekt aktiv ist, kann eine Creature in eine geteilte Zone bewegt werden"): mit Alice-Teilung des Kontrolleurs auch die
   // Zone einer GLEICHNAMIGEN Creature eines ANDEREN Helden (`engine.beschwoerZonenFuer`, nach Kontrolle) — die Creatures teilen sich die Zone. Geteilte Zonen
   // stehen vorn (Al: erst die geteilte Zone, DANN die erste leere).
   const geteilt = engine.beschwoerZonenFuer(pi, inst.name, { nachKontrolle: true })
-    .filter(z => z.shared && z.slotIdx < 3 && !(aSeite === z.owner && z.heroIdx === inst.heroIdx))
+    .filter(z => z.shared && !(aSeite === z.owner && z.heroIdx === inst.heroIdx))
     .map(z => ({ owner: z.owner, heroIdx: z.heroIdx, slotIdx: z.slotIdx, shared: true }));
   // Engine-direkt (2.12.2026): nur Plätze, auf die die Engine das Versetzen zulässt (immovable, „cannot be moved to a different Support Zone",
   // gesperrte Zielspalte, „unaffected by all Spells") — dieselben Sperren wie `actionMoveCard`.

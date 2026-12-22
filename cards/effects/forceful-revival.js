@@ -29,7 +29,7 @@
 //      hit. If it kills the user, that is intended.
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature, hasCardType } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Forceful Revival';
 
@@ -77,7 +77,7 @@ function _userSlotFor(engine, ps, pi, hs, heroIdx, name) {
   // zuerst die geteilte Zone einer gleichnamigen Creature, sonst die erste freie.
   if (name) {
     const { canShareInto } = require('./_alice-shared');
-    for (let s = 0; s < 3; s++) if (canShareInto(engine, pi, heroIdx, s, name, hs)) return s;
+    for (let s = 0; s < kreaturZonenZahl(sup); s++) if (canShareInto(engine, pi, heroIdx, s, name, hs)) return s;
   }
   return sup.findIndex(sl => (sl || []).length === 0);
 }

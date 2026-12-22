@@ -130,7 +130,8 @@ module.exports = {
   canBypassLevelReq(gs, pi, heroIdx, cardData, engine) {
     if (cardData?.name !== CARD_NAME) return false;
     // W4a (Al, Welle 4): unter Ability-Negation (harte Form / Stowaway) hat der Held keinen Zugriff auf Charme.
-    if ((engine || gs._engineRef)?.heroAbilityLevelsBlanked?.(pi, heroIdx)) return false;
+    // Forbidden Curse of Aging negiert genau Charme (`abilityStufeNegiert`).
+    if ((engine || gs._engineRef)?.abilityStufeNegiert?.(pi, heroIdx, 'Charme')) return false;
     const zonen = gs.players[pi]?.abilityZones?.[heroIdx] || [];
     return zonen.some(slot => Array.isArray(slot) && slot[0] === 'Charme');
   },

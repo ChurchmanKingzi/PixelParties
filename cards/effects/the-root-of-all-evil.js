@@ -25,7 +25,7 @@
 //    (`play_pile_transfer`, `deck_to_discard_animation`, einzelne `mill_center_reveal`). Eine auf dem Brett besiegte
 //    Creature bekommt zusaetzlich den schwarzen Nebel `root_evil_mist`; die Beschwoerung zeigt `necromancy_summon`.
 // ═══════════════════════════════════════════
-const { isSummonablePileCreature } = require('./_hooks');
+const { isSummonablePileCreature, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'The Root of all Evil';
 
@@ -52,7 +52,7 @@ function zonenFuer(engine, pi, cardName) {
     if (!h?.name) continue;
     if (engine.isSupportZoneLocked(physOwner, hi, { source: CARD_NAME, cardName, via: 'place' })) continue;
     if (cardName && !engine.isCreatureSummonable(cardName, physOwner, hi, { _bypassBeforeSummon: true })) continue;
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < kreaturZonenZahl(engine.gs.players[physOwner]?.supportZones?.[hi]); si++) {
       if (engine.supportSlotBelegt(physOwner, hi, si)) continue;
       out.push({ owner: physOwner, heroIdx: hi, slotIdx: si, label: `${h.name} — Slot ${si + 1}` });
     }

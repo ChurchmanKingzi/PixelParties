@@ -49,7 +49,7 @@
 //  from the first-pick gallery.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, kreaturZonenZahl } = require('./_hooks');
 const {
   COSMIC_DEPTHS_CREATURES, isCosmicCard,
   canSummonInvaderViaSource,
@@ -180,7 +180,7 @@ function oppFreeSlots(engine, oppIdx) {
     // empty Hero slot (no Hero card at all) is skipped.
     if (!h?.name) continue;
     const zones = ops.supportZones?.[hi] || [[], [], []];
-    for (let zi = 0; zi < 3; zi++) {
+    for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
       if ((zones[zi] || []).length === 0) {
         out.push({ heroIdx: hi, slotIdx: zi });
       }

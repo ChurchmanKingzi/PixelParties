@@ -26,7 +26,7 @@
 //     nicht erfasst.
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature } = require('./_hooks');
+const { isSummonablePileCreature, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME        = 'Psychic Scout';
 const DAMAGE_REDUCTION = 50;
@@ -92,7 +92,7 @@ function freeSlots(engine, feld, heroIdx, name = null, pi = feld) {
   }
   const zones = engine.gs.players[feld]?.supportZones?.[heroIdx] || [];
   const out = [];
-  for (let z = 0; z < 3; z++) if ((zones[z] || []).length === 0) out.push({ owner: feld, heroIdx, slotIdx: z });
+  for (let z = 0; z < kreaturZonenZahl(zones); z++) if ((zones[z] || []).length === 0) out.push({ owner: feld, heroIdx, slotIdx: z });
   return out;
 }
 

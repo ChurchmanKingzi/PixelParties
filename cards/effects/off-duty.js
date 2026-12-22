@@ -37,6 +37,7 @@
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
+const { kostetteAktion } = require('./_level-bump-shared');
 const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Off Duty';
@@ -99,18 +100,9 @@ module.exports = {
     });
 
     // ── Ersatzaktion — nur bei einer ECHTEN Aktion ────────────────
-    if (!ziel.isInitialCard) return;
-    if (ziel.isPlacement) return;   // Platzierung ist keine Aktion
-    const cardDB = engine._getCardDB();
-    const cd = cardDB[ziel.cardName];
-    const script = loadCardEffect(ziel.cardName);
+    const cd = engine._getCardDB()[ziel.cardName];
     if (!cd || !hasCardType(cd, 'Creature')) return;
-    const inhaerent = script
-      ? (typeof script.inherentAction === 'function'
-        ? script.inherentAction(gs, ziel.owner, ziel.heroIdx ?? -1, engine)
-        : script.inherentAction === true)
-      : false;
-    if (inhaerent) return;
+    if (!kostetteAktion(engine, ziel, loadCardEffect, hasCardType)) return;
 
     // NACH der Kette anbieten: waehrend der Aufloesung sperrt der
     // Reaktionsriegel noch jedes Kartenspiel.

@@ -33,6 +33,7 @@
 //    „Defending the Gate\" mitbringt.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const {
   isParaseedCreature, heroHasParaseed, syncParaseedPoison,
@@ -105,7 +106,7 @@ function umzugsZiele(engine, ausserHost, inst = null) {
       // ★ W63a (Al, 22.10.2026: „Solange der Effekt aktiv ist, kann eine Creature in eine geteilte Zone bewegt werden"): mit Alice-Teilung des Zielspielers
       // (bei der Landung wird er Kontrolleur) auch die Zone einer GLEICHNAMIGEN Paraseed — geteilte Zonen stehen vorn.
       if (inst) {
-        for (let si = 0; si < 3; si++) {
+        for (let si = 0; si < kreaturZonenZahl(ps.supportZones[hi]); si++) {
           if (!canShareInto(engine, pi, hi, si, inst, pi)) continue;
           const tiefe = (ps.supportZones[hi][si] || []).length;
           ziele.unshift({

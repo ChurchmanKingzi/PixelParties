@@ -8,7 +8,7 @@
 //  At the start of owner's turn, gain 1 level.
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature, hasCardType } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType, kreaturZonenZahl } = require('./_hooks');
 
 const { slimeLevelUpHook } = require('./_slime-shared');
 
@@ -81,7 +81,7 @@ module.exports = {
         // still ausfallen, obwohl die Slots noch da sind.
         if (!hero?.name) return zones;
         const supZones = hps.supportZones[heroIdx] || [];
-        for (let s = 0; s < 3; s++) { // Base zones only
+        for (let s = 0; s < kreaturZonenZahl(supZones); s++) { // Base zones only
           if ((supZones[s] || []).length === 0) {
             zones.push({ heroIdx, slotIdx: s, label: `${hero.name} — Support ${s + 1}`, ...(feld !== pi ? { owner: feld } : {}) });
           }

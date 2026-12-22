@@ -42,7 +42,7 @@
 // ═══════════════════════════════════════════
 
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
-const { hasCardType } = require('./_hooks');
+const { hasCardType, kreaturZonenZahl } = require('./_hooks');
 const {
   countDistinctLunaticCycle,
   isLunaticCreature,
@@ -125,7 +125,7 @@ function freeZonesFor(engine, pi, creatureName) {
     if (!hero?.name || hero.hp <= 0) continue;
     if (!engine.isCreatureSummonable(creatureName, physOwner, hi, { _bypassBeforeSummon: true })) continue;
     const zonen = engine.gs.players[physOwner]?.supportZones?.[hi] || [];
-    for (let zi = 0; zi < 3; zi++) {
+    for (let zi = 0; zi < kreaturZonenZahl(zonen); zi++) {
       if ((zonen[zi] || []).length === 0) out.push({ owner: physOwner, heroIdx: hi, slotIdx: zi });
     }
   }

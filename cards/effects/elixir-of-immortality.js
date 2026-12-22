@@ -596,7 +596,7 @@ function findeLandeplatz(engine, pi, chosen) {
 
   // ★ W62a: mit Alice-Teilung gilt auch die Zone einer GLEICHNAMIGEN Creature als Landeplatz (W63a: der alte Platz, sonst geteilt vor frei) — `engine.zoneEintragen` legt dazu.
   const { canShareInto } = require('./_alice-shared');
-  const teilbar = (hi, z) => z < 3 && canShareInto(engine, pi, hi, z, chosen.name);
+  const teilbar = (hi, z) => canShareInto(engine, pi, hi, z, chosen.name);
   const origSlot = (ps.supportZones[chosen.heroIdx] || [])[chosen.zoneSlot];   // `undefined` = die Zone gibt es nicht mehr (Inselzone abgebaut) — nicht „frei"
   if (origSlot && (origSlot.length === 0 || teilbar(chosen.heroIdx, chosen.zoneSlot)) && ps.heroes[chosen.heroIdx]?.hp > 0 && canPlaceOn(chosen.heroIdx)) {
     targetHi = chosen.heroIdx;

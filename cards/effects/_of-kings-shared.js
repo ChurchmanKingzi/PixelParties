@@ -26,7 +26,7 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //    [W] nur, solange ein Board of Kings liegt. Das gilt fuer die
 //    Zaehlungen dieser Familie (Als Ruling 6.9., Frage 18).
 // ═══════════════════════════════════════════════════════════════════
-const { hasCardType, isArtifactCreature } = require('./_hooks');
+const { hasCardType, isArtifactCreature, kreaturZonenZahl } = require('./_hooks');
 
 const OF_KINGS = 'of Kings';
 const BOARD  = 'Board of Kings';
@@ -237,13 +237,13 @@ function summonedThisTurn(engine, inst) {
 function freeZonesOfHero(engine, pi, heroIdx, cardName = null, sharer = pi) {
   const out = [];
   // v1349: versiegelte Plaetze (Madame Guillotine) zaehlen als belegt.
-  for (let z = 0; z < 3; z++) if (!engine.supportSlotBelegt(pi, heroIdx, z)) out.push(z);
+  for (let z = 0; z < kreaturZonenZahl(engine.gs.players[pi]?.supportZones?.[heroIdx]); z++) if (!engine.supportSlotBelegt(pi, heroIdx, z)) out.push(z);
   // ★ W62a: mit `cardName` zaehlt — bei Alice-Teilung des Beschwoerers `sharer` — auch die Zone einer GLEICHNAMIGEN Creature.
   // ★ W63a (Al, 22.10.2026: „erst die geteilte Zone, DANN die erste leere"): die geteilten Zonen stehen VOR den freien.
   if (cardName) {
     const { canShareInto } = require('./_alice-shared');
     const geteilt = [];
-    for (let z = 0; z < 3; z++) if (!out.includes(z) && canShareInto(engine, sharer, heroIdx, z, cardName, pi)) geteilt.push(z);
+    for (let z = 0; z < kreaturZonenZahl(engine.gs.players[pi]?.supportZones?.[heroIdx]); z++) if (!out.includes(z) && canShareInto(engine, sharer, heroIdx, z, cardName, pi)) geteilt.push(z);
     return [...geteilt, ...out];
   }
   return out;

@@ -18,6 +18,7 @@
 //    und welches Ziels. „Once per turn": ein Stempel je Spieler und Zug.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const {
   verlaesstBrett, loeschenUndSpielen, cpuBejahen,
 } = require('./_hell-circles-shared');
@@ -53,7 +54,7 @@ module.exports = {
       (gs.players[oi]?.heroes || []).forEach((h, hi) => {
         if (!h?.name) return;
         ziele.push({ owner: oi, heroIdx: hi, zoneSlot: -1, cardName: h.name });
-        for (let z = 0; z < 3; z++) ziele.push({ owner: oi, heroIdx: hi, zoneSlot: z });
+        for (let z = 0; z < kreaturZonenZahl(gs.players[oi].supportZones?.[hi]); z++) ziele.push({ owner: oi, heroIdx: hi, zoneSlot: z });
       });
       engine._broadcastEvent('play_zone_animation', { type: 'fifth_circle_flames', zoneType: 'board', owner: oi, heroIdx: -1, zoneSlot: -1, targets: ziele, duration: 2000 });
       await engine._delay(1300);

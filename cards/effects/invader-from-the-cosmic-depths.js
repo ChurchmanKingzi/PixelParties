@@ -40,7 +40,7 @@
 //  HOPT.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, kreaturZonenZahl } = require('./_hooks');
 const { isCosmicCard, geteilteSlotsBeiderSeiten } = require('./_cosmic-shared');
 
 /**
@@ -83,7 +83,7 @@ function allFreeSupportSlotsBothSides(engine) {
       const h = ps.heroes[hi];
       if (!h?.name) continue;
       const zones = ps.supportZones?.[hi] || [[], [], []];
-      for (let zi = 0; zi < 3; zi++) {
+      for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
         if ((zones[zi] || []).length === 0) {
           out.push({ owner: pi, heroIdx: hi, slotIdx: zi, heroName: h.name });
         }

@@ -20,7 +20,7 @@
 //  · „1 per turn": harte Sperre je Spieler und Zug (`gs.hoptUsed['teal-fishing-rod:<pi>']`), erst nach der
 //    Bestaetigung der Wahl verbraucht — ein Abbruch verbrennt sie nicht.
 // ═══════════════════════════════════════════
-const { isSummonablePileCreature } = require('./_hooks');
+const { isSummonablePileCreature, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Teal Fishing Rod';
 const HOPT = (pi) => `teal-fishing-rod:${pi}`;
@@ -56,7 +56,7 @@ function zonenFuer(engine, pi, cardName) {
     if (!h?.name) continue;
     if (engine.isSupportZoneLocked(physOwner, hi, { source: CARD_NAME, cardName, via: 'place' })) continue;
     if (cardName && !engine.isCreatureSummonable(cardName, physOwner, hi, { _bypassBeforeSummon: true })) continue;
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < kreaturZonenZahl(engine.gs.players[physOwner]?.supportZones?.[hi]); si++) {
       if (engine.supportSlotBelegt(physOwner, hi, si)) continue;
       out.push({ owner: physOwner, heroIdx: hi, slotIdx: si, label: `${h.name}${h.hp <= 0 ? ' (KO)' : ''} — Slot ${si + 1}` });
     }

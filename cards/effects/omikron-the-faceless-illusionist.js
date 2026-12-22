@@ -35,7 +35,7 @@
 //  HOPT enforced by engine (heroEffect: true).
 // ═══════════════════════════════════════════
 
-const { hasCardType, isArtifactCreature, isOwnSideSummonableCreature } = require('./_hooks');
+const { hasCardType, isArtifactCreature, isOwnSideSummonableCreature, kreaturPlaetze } = require('./_hooks');
 
 const CARD_NAME = 'Omikron, the Faceless Illusionist';
 
@@ -56,7 +56,7 @@ module.exports = {
     if ((ps?.supportZones?.[heroIdx] || []).some(slot => (slot || []).length === 0)) return true;
     // W62a: oder (Alice-Teilung) eine Zone, in der schon Kreaturen GLEICHEN Namens liegen — die Illusion einer gleichnamigen Karte teilt sie.
     const engine = ctx._engine;
-    return !!engine && [0, 1, 2].some(si => {
+    return !!engine && kreaturPlaetze(ps?.supportZones?.[heroIdx]).some(si => {
       const nm = ((ps?.supportZones?.[heroIdx] || [])[si] || [])[0];
       return !!nm && require('./_alice-shared').canShareInto(engine, pi, heroIdx, si, nm, ctx.cardHeroOwner ?? pi);
     });

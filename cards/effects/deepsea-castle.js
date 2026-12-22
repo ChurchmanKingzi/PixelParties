@@ -209,6 +209,7 @@ module.exports = {
     // doesn't log a swap that didn't happen.
     const swap = await atomicSwap(engine, activator, chosenInst, newName, CARD_NAME);
     if (!swap) return false;
+    if (swap.negiert) return true;   // Cool Rescuer Monia & Co.: Effekt ist benutzt, getauscht wird nicht
     engine.log('deepsea_castle_swap', {
       player: ps.username, bounced: chosenName, placed: newName,
       bouncedLevel: chosenLevel, placedLevel: newLevel,
