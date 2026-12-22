@@ -26,7 +26,7 @@ kind: freetime
   - Alle Stufen: Rallye ist Pflicht und schon erzählt; hier nicht vorgreifen.
   - Ab F, abends: das Rallyeblatt mit den Murmeln. "I am keeping the sheet. Somebody drew the marbles very badly. I find I like that." Option: "Want me to sign it?" → AFF +1 „Asked before writing on her things“; ohne Frage einfach schreiben (wenn als Aktion angeboten) −1.
 - **classes** (Tag 3, 5)
-  - S: wie heute (Voice and Stage, die Minute).
+  - S: wie heute (Tag 3: Ashdowns Namensliste, Delgados „Nothing to fix“; Tag 5: Voice and Stage Presence vom Vortag, die Minute; Casting One).
   - F: Ms. Laurent und „a different program“. "Ms. Laurent says I am a different program. I asked which channel. She laughed. I have decided it was kind."
   - Fr: das Vorsprechen. "I was admitted for describing a match. The old gentleman on the panel asked one question and then said yes." Option: "What did he ask?" → LEARN neu (Vorschlag) `victoria_x_chuck_cloak` (Chuck fragte nach der „wirklichen“ Farbe eines Umhangs; Bibel-Geheimnis, Teil ohne Deutung), AFF +1.
   - T: wie Fr.
@@ -107,7 +107,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | post_placement | 1 | `Grund` | 19 | 7 | 1 | **0** | 20 Fakten |
 | evening1 | 1 | `Grund` | 12 | 4 | 0 | **0** | 8 Fakten |
 | day2 | 2 | `Grund` `cafeteria` `boutique` | 34 | 12 | 1 | **0** | 7 Fakten |
-| classes | 3, 5 | `Grund` | 12 | 3 | 0 | **0** | 7 Fakten |
+| classes | 3, 5 | `Grund` | 14 | 3 | 0 | **0** | 7 Fakten |
 | club_fair | 3–4 | `Grund` | 9 | 3 | 0 | **0** | 6 Fakten |
 | bonfire | 5–6 | `Grund` | 11 | 5 | 1 | **0** | 9 Fakten |
 | town | 6–7 | `Grund` | 13 | 4 | 0 | **0** | 5 Fakten |
@@ -120,7 +120,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:3400` (8 Zeilen):
+`93-talk-g3.js:3461` (8 Zeilen):
 
 - [immer] victoria … victoria … \"Pippa has written it on tomorrow's card already: … + e.when + … + e.where +
 - [immer] \"It is nearly four. The fountain changes its mind at the top at four; the wind comes off the hill. I like to be there for it. You may be there also, at a quar…

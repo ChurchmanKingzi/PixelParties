@@ -35,11 +35,11 @@ Ophelia knapp, mit Zusammenziehungen, „Meaning what.“; Victoria eben und unb
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~974 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_dont` — 71-q-victoria.js:521 · ~279 Wörter
-- `q_victoria_tell` — 71-q-victoria.js:480 · ~528 Wörter
-- `q_victoria_confess` — 71-q-victoria.js:468 · ~96 Wörter
-- `q_victoria_oph_cold` — 71-q-victoria.js:1011 · ~71 Wörter
+**Code-Szenen** (4, zusammen ~967 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_victoria_dont` — 71-q-victoria.js:523 · ~272 Wörter
+- `q_victoria_tell` — 71-q-victoria.js:482 · ~528 Wörter
+- `q_victoria_confess` — 71-q-victoria.js:470 · ~96 Wörter
+- `q_victoria_oph_cold` — 71-q-victoria.js:1013 · ~71 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_victoria_dont` → `q_victoria_dont` 18:00–21:30, wiederholbar

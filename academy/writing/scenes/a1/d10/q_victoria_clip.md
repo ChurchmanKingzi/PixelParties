@@ -14,7 +14,7 @@ status: neu
 # The Whole Truth – Wer den Clip hochlud
 
 ## Kurzfassung
-Victoria kennt keine Gesichter, aber das Telefon: goldene Hülle, Kratzer, Bulldogge mit Goldkette, Ringe an drei Fingern, lachte zuerst. Bex erkennt ihren eigenen Schnitt vom letzten Frühling. Pippa kennt den Aufkleber, Trixie den, der vor dem Witz lacht. Nennt Rowan Bex den richtigen Namen (Brant), bietet sie einen Handel an: Klage abschwächen oder ihre Frage streichen, Preis ein ungeschnittenes Interview mit Victoria.
+Victoria kennt keine Gesichter, aber das Telefon: goldene Hülle, Kratzer, Bulldogge mit Goldkette, Ringe an drei Fingern (liegt Brant schon auf der Station: keine Ringe, die Hand klopft trotzdem auf die Hülle), lachte zuerst. Bex erkennt ihren eigenen Schnitt vom letzten Frühling. Pippa kennt den Aufkleber, Trixie den, der vor dem Witz lacht. Nennt Rowan Bex den richtigen Namen (Brant), bietet sie einen Handel an: Klage abschwächen oder ihre Frage streichen, Preis ein ungeschnittenes Interview mit Victoria.
 
 ## Festgelegt
 - Name bei Bex nur mit `q_victoria_c_cut` und `q_victoria_c_phone`; Brant als Wahl nur, wenn Rowan ihn kennt oder Trixies Hinweis hat; falscher Name (Cas, Ravi) kostet eine halbe Stunde.
@@ -33,14 +33,14 @@ Knobeln ohne Pfeil; Bex laut, schnell, verletzt. Pippa und Trixie je ein Satz Hi
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (7, zusammen ~1287 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_phone` — 71-q-victoria.js:406 · ~102 Wörter
-- `q_victoria_bex_cut` — 71-q-victoria.js:703 · ~119 Wörter
-- `q_victoria_pippa` — 71-q-victoria.js:638 · ~76 Wörter
-- `q_victoria_trixie` — 71-q-victoria.js:647 · ~103 Wörter
-- `q_victoria_camille` — 71-q-victoria.js:670 · ~167 Wörter
-- `q_victoria_name` — 71-q-victoria.js:719 · ~492 Wörter
-- `q_victoria_ask_interview` — 71-q-victoria.js:418 · ~228 Wörter
+**Code-Szenen** (7, zusammen ~1330 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_victoria_phone` — 71-q-victoria.js:406 · ~145 Wörter
+- `q_victoria_bex_cut` — 71-q-victoria.js:705 · ~119 Wörter
+- `q_victoria_pippa` — 71-q-victoria.js:640 · ~76 Wörter
+- `q_victoria_trixie` — 71-q-victoria.js:649 · ~103 Wörter
+- `q_victoria_camille` — 71-q-victoria.js:672 · ~167 Wörter
+- `q_victoria_name` — 71-q-victoria.js:721 · ~492 Wörter
+- `q_victoria_ask_interview` — 71-q-victoria.js:420 · ~228 Wörter
 
 **Auslöser:**
 - aufgerufen von `q_victoria_menu` in `q_victoria_start` (Tag 10–84, „The Whole Truth – Die Vorladung“)
@@ -106,7 +106,7 @@ Knobeln ohne Pfeil; Bex laut, schnell, verletzt. Pippa und Trixie je ein Satz Hi
 - +q_victoria_deal_on (`q_victoria_ask_interview`)
 - Rowan erfährt bex_x_q_interview_asked („Her price for helping Ophelia was an uncut interview with Victoria on The Top Deck.“) (`q_victoria_ask_interview`)
 
-**Figuren (Anzahl Redezeilen):** bex (19), victoria (12), camille (3), pippa (2), trixie (2)
+**Figuren (Anzahl Redezeilen):** bex (19), victoria (13), camille (3), pippa (2), trixie (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_victoria_deal_on` → Logik in 71-q-victoria.js

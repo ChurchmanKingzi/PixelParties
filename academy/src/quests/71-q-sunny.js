@@ -678,7 +678,7 @@ scene("q_sunny_race", {
     N("On the ridge of the boathouse roof, barefoot, with a mug, sits a red-haired girl you've seen about the harbor.", { when: AND(UP("saoirse"), NOT(MT("saoirse"))) }),
     SAO("\"Go on, so! I've the best seat in the house and I want a show, pet.\"", { when: UP("saoirse") }),
     // Hinausrudern
-    N("You row Sunny out round the point. She sits in the bow with her goggles round her neck and says nothing at all, which is how you know."),
+    N("You row Sunny out round the point. She sits in the bow with her goggles round her neck and says nothing at all."),
     // Noor, Baylee und Saoirse bleiben am Slip: die Bühne gehört an der Landzunge nur Sunny
     { clear: true },
     { bg: "lighthouse" },

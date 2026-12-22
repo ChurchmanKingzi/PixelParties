@@ -126,17 +126,17 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:1075` (9 Zeilen):
+`93-talk-g2.js:1099` (9 Zeilen):
 
 - [UPK()] "Did you hear? …! Is it dangerous? It's probably not dangerous. I'm going anyway!"
-- [(s) => s.minutes >= 420 && s.minutes < 660] "Morning! I'm on our steps till eleven, working on my list. It's got nineteen things on it now! Four are ticked!"
+- [(s) => s.minutes >= 420 && s.minutes < 660] "Morning! I'm working on my list! It's got nineteen things on it now! Four are ticked!"
 - [(s) => s.minutes >= 720 && s.minutes < 840] "I'm going to the arcade in town at lunch. There's a claw machine I think is rigged. I'm going to find out HOW rigged."
-- [AFTN] "It's so hot the rocks past the cove are too hot to climb! I checked! Twice! Once with my hand and once with my whole self!"
+- [AND(AFTN, SUNNY_)] "There's a WINDOW for the rocks past the cove! After they stop being too hot and before they start being underwater! It's about nine minutes! I've hit it once!"
 - [immer] "I played a second-year with spiders on the Terraces! I lost! It was GREAT! He had a spider that ate my monkey!"
 - [(s) => !!s.flags["met_viktor"] && s.minutes >= 420 && s.minutes < 840] met_viktor … "Viktor's usually up at the lighthouse in the mornings. He says he's mapping. I think he's just looking at the sea really hard."
 - [(s) => s.day === 3 && s.minutes >= 630 && !!s.flags["met_viktor"] && !(s.scenesDone || {}…] met_viktor … umb_rollcall … "Lore was WEIRD. Professor Ashdown read the roll and said Viktor's name like it was HOT. Like a pan handle!" He thinks. "He sat at …
 - [ED_EXP] "Expedition Number One! Tide pools, three o'clock …, low water! Bring nothing you mind losing! That's the whole rule!"
-- [(s) => s.minutes >= 1080] "Main Street after supper! There's a man who sells rope by the yard and he lets you try the knots!"
+- [(s) => s.minutes >= 1080] "The rope man on Main Street says if I can tie a monkey's fist with my eyes shut, I get a whole yard for free!" He shuts his eyes and moves his fingers. "I'm p…
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)
 

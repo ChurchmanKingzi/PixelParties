@@ -32,7 +32,7 @@ Entwicklung über Akt 1: Woche 1 sendet er ständig und lernt Stille in Sekunden
 - Friend: entfällt (Tag 2 höchstens Friendly).
 - Trusted: entfällt.
 
-**classes (Tag 3, 5)** — Lage: stille Minute.
+**classes (Tag 3, 5)** — Lage: Tag 3 Table Practicum („It counts as weather“), Tag 5 stille Minute vom Donnerstag.
 - Stranger: (vorhanden) 41, dann 53 Sekunden.
 - Friendly: "Ms. Laurent says the silence isn't empty, it's mine to fill or not. I keep hearing it as a dare." · Option: "Practice it here. I'll count." → Rowan zählt, Cas schafft eine halbe Minute; AFF +2 „Counted for me“, Flag `cas_x_counted_minute` (neu).
 - Friend: (Tag 5 selten erreichbar) "Fifty-three. Then I said 'and the curtain falls'. It wasn't the curtains, really. It was the quiet getting loud." · Option: "What does it sound like, the quiet?" → "Like a b-boat that won't start." LEARN `cas_7`, AFF +1.
@@ -121,11 +121,11 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 26 | 7 | 2 | **0** | 16 Fakten |
 | evening1 | 1 | `Grund` | 16 | 7 | 1 | **0** | 11 Fakten |
-| day2 | 2 | `Grund` `boathouse` `lighthouse` `rare_lobby` | 38 | 13 | 0 | **0** | 6 Fakten |
-| classes | 3, 5 | `Grund` | 11 | 3 | 0 | **0** | 5 Fakten |
+| day2 | 2 | `Grund` `boathouse` `lighthouse` `rare_lobby` | 41 | 13 | 0 | **0** | 6 Fakten |
+| classes | 3, 5 | `Grund` | 16 | 6 | 0 | **0** | 5 Fakten |
 | club_fair | 3–4 | `Grund` | 11 | 4 | 0 | **0** | 7 Fakten |
 | bonfire | 5–6 | `Grund` | 14 | 7 | 0 | **0** | 7 Fakten |
-| town | 6–7 | `Grund` | 13 | 5 | 0 | **0** | 5 Fakten |
+| town | 6–7 | `Grund` | 16 | 7 | 0 | **0** | 5 Fakten |
 | beach | 7 | `Grund` | 9 | 3 | 0 | **0** | 5 Fakten |
 | week2 | ab 8 | `Grund` | 17 | 8 | 0 | **0** | 6 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | **fehlt** | | | | | |
@@ -135,15 +135,15 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:1404` (8 Zeilen):
+`93-talk-g3.js:1416` (8 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … Coming up, folks: … + e.when + … + e.where +
 - [immer] \"Rafa's down in Mama's kitchen till six. If you walk past, he'll feed you. That's not a warning. It's a forecast.\"
 - [immer] \"The Top Deck's live tonight, folks, seven o'clock, from the studio. Ladder predictions, ones to watch, a rules quiz. Bex reads the bottom of the board too. N…
 - [immer] \"Ferry day! The Second Chance comes in mid-morning and goes out at midday. Post, parcels, everybody's shopping from the mainland. I'll be on the pier. Somebod…
-- [immer] \"And at Mulligan Point the lamp's on, folks. One long, two short, every eleven seconds. Reliable as a referee. More reliable than most.\"
+- [immer] \"And out at Mulligan Point the lamp's on, folks. No crowd, no replays, no days off. The longest-running show on the island, and it's never once asked for appl…
 - [immer] \"The board's top line hasn't moved all season, folks. Mann, first, two years running. She's off the island again this weekend, playing for money. The box woul…
-- [immer] \"And from the bottom of the ladder, a brave move by the Wildcard, … holding his line against all comers. … climbing a rung at a time. … The box is keeping an …
+- [immer] + (LINE_OF(s) > 106 ? … : LINE_OF(s) > 40 ? … near the top of the ladder, folks, the Wildcard. The box would like it known that it called his very first match.…
 - [immer] \"Back to you in the studio, folks.\" Off air, quietly: \"Hi. It's nice to see you.\"
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)

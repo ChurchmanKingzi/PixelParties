@@ -75,7 +75,7 @@ G("kenji", {
     mid: [ "\"That's clean. Foil's irrelevant, play-wise, but—\" He keeps looking at it anyway. \"Okay. That's really nice. Thanks.\"",
       "\"You didn't have to. It's going in v10. Okay, v9b. Thanks.\"" ],
     high: [ "\"Wait.\" He actually looks up from his phone. \"That's a lot of card. You sure? Okay. I owe you ten scrims. Minimum.\"" ],
-    top: [ "\"I've opened about four thousand packs and never seen one of these in person.\" It goes into his breast pocket, not the deck. \"I'm not playing it. I'm just... having it. GG, Rowan.\"" ]
+    top: [ "\"I've opened about four thousand packs and never seen one of these in person.\" It goes into his breast pocket, not the deck. \"It goes in tomorrow. Tonight I'm just... having it. GG, Rowan.\"" ]
   },
   key: {
     "Mysterious Core": "\"Core! Three Artifacts straight to the bin on turn one, and everything else counts them. You get it, right? You get the deck.\"",
@@ -276,7 +276,7 @@ G("brant", {
     mid: [ "\"Nobody's ever just handed me one of these.\" The grin slips, then comes back. \"Don't tell anybody. They'll think you're soft. Or that I am.\"",
       "\"Shiny. What do you want for it?\" He waits. You don't name anything. \"...Weird kid.\"" ],
     high: [ "\"What's the catch?\" He turns it over twice, looking for one. \"There's always a catch. ...Fine. Fine. I owe you one. Don't spend it.\"" ],
-    top: [ "\"You know what this is worth?\" His voice has gone small and flat. \"People don't give me things like this. People don't give me things.\" It goes in his inside pocket, not the deck box." ]
+    top: [ "\"You know what this is worth?\" His voice has gone small and flat. \"People don't give me things like this. People don't give me things.\" It goes in his inside pocket. He'll play it. He'll make sure you see it." ]
   },
   key: {
     "Chaorc Ruin Mourner": "\"The Mourner. Everybody wants the Mourner.\" For once he doesn't make a joke of it. \"...Thanks.\"",

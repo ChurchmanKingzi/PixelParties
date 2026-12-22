@@ -233,8 +233,8 @@ scene("q_tobias_e2", {
         SET("q_tobias_e2", "quiet"), AFF(ID, 2, "Kept his mouth shut")
       ], { hint: "Keep his secret" }),
       OPT("\"Next time, take me.\"", [
-        TO(`"Next time's now." From his jacket he takes a card in a clean sleeve and holds it out. "Bunk by the door. Pillow. Don't read the name, then it ain't your business."`),
-        N("Bungalow 5's back window is open a hand's width. It's easier than it should be. Slow breathing in the dark, and somebody talking about horses in his sleep. The bunk by the door. You put the card on the pillow, face down, and come out the way you went in."),
+        TO(`"Next time's now." From his jacket he takes a card in a clean sleeve and holds it out. "Bunk along the back wall. Pillow. Don't read the name, then it ain't your business."`),
+        N("Bungalow 5's back window is open a hand's width. It's easier than it should be. Slow breathing in the dark, and somebody talking about horses in his sleep. By the door, a made-up bed with a coil of rope on it and nobody in it. You put the card on the pillow at the back, face down, and come out the way you went in."),
         TO(`"Never made the floor creak once." Something close to approval. "Somebody taught you something, Vance."`),
         TO(`"Pillows are a good place for things." Level. "People look at their pillow, yeah? Never at who put it there."`),
         SET("q_tobias_e2", "helped"), AFF(ID, 3, "Lent a hand, once")
@@ -401,7 +401,7 @@ const LEO_STORY = [
   { show: ["leo", "luz"] },
   N("The boy has a bandage on his nose and an empty deck box in both hands. On its lid, in thick felt pen, somebody has written LEO. Further down the quay a man with a broom sweeps the same flagstone three times and keeps looking over at them."),
   { choice: [
-    OPT("Go and sit by them.", [N("You sit on the wall, one stone along. Nobody tells you to go away, which with nine-year-olds is a kind of invitation.")]),
+    OPT("Go and sit by them.", [N("You sit on the wall, one stone along. Nobody tells you to go away. The girl moves the bandage tin over to make room.")]),
     OPT("\"Everything all right?\"", [N("The boy shakes his head without looking up. The girl looks at you hard, as if deciding whether you count.")])
   ] },
   LU(`"I'm Luz. He's Leo. It says on the box." She says it as if you're slow. "Ruiz. We're twins. I'm older."`, { when: (s) => !MET_("leo")(s) && !MET_("luz")(s) }),
@@ -554,8 +554,8 @@ const DEDUCE = [
       { time: 30 }, { flag: "q_tobias_wrong" }, { flag: "q_tobias_w1" }
     ], { when: NF("q_tobias_w1"), goto: "deduce" }),
     OPT("\"Somebody off the boats.\"", [
-      TO(`"Boats was out at half nine. Every one of them." He doesn't even have to think about it. "Fishermen don't nick decks off the wall, Vance, they're at sea."`),
-      N("You count the boats off in your head anyway, every mooring you can remember. He's right, and it takes half an hour to prove it to yourself."),
+      TO(`"Two boats was in at half nine, yeah?" He doesn't even have to think about it. "Both crews was stood round Bram's bread with their hands full, and it was them twins handing it out. Never had a hand free between them, Vance."`),
+      N("You go through both crews in your head anyway, man by man and loaf by loaf. He's right, and it takes half an hour to prove it to yourself."),
       { time: 30 }, { flag: "q_tobias_wrong" }, { flag: "q_tobias_w2" }
     ], { when: NF("q_tobias_w2"), goto: "deduce" }),
     OPT("\"The girl who lives over the net loft.\"", [
@@ -994,8 +994,25 @@ scene("q_tobias_cold_talk", {
   steps: [
     { show: "tobias" },
     TO(`"Vance." A nod. Nothing else. He looks past you at something that isn't there.`),
+    // Keeley: einmal, sobald sein Geld wirklich weg ist (POSTDAY); ohne Wärme
+    { when: (s) => V(s, "q_tobias_post") === "alone" && D(s, "P") && s.day > D(s, "P") && NF("q_tobias_cold_said")(s), ...TO(`"Keeley's money's gone, since you never asked. Done it on my own." He's already looking somewhere else.`) },
+    { when: (s) => V(s, "q_tobias_post") === "alone" && D(s, "P") && s.day > D(s, "P"), flag: "q_tobias_cold_said" },
     ...LOANBACK,
     { talk: true, time: 1 }
+  ]
+});
+// Pryor-Weg: Leo hat sein Deck zurück, auf dem Dienstweg (einmal, beim Ansprechen)
+scene("q_tobias_leo_pryor", {
+  steps: [
+    { show: ["leo", "luz"] },
+    LE(`"I got it BACK." The box with LEO on it is under his arm, and he isn't letting go of it to show you. "The policewoman gave it back. In an ENVELOPE. With a FORM."`),
+    LU(`"—and he had to SIGN for it, and he's nine, so Mom had to sign for him signing—"`),
+    LE(`"Sixty cards and a marble. She'd counted. It says so on the form. 'Marble, blue, one.'"`, { when: F("q_tobias_c_stair") }),
+    LE(`"Sixty cards. She'd counted. It says so on the form."`, { when: NF("q_tobias_c_stair") }),
+    LU(`"She won't say who had it. She said it's 'dealt with'." Luz looks up the row, at the stairs over the net loft, and then at you. "Nell doesn't come and sit on the wall anymore."`),
+    { think: "The deck's back. Everybody did exactly what the form said. I still look at my shoes." },
+    { flag: "q_tobias_leo_pryor" },
+    { talk: true, time: 2 }
   ]
 });
 scene("q_tobias_owed", {
@@ -1030,7 +1047,8 @@ STORY.talkMood.push(
   { id: ID, when: (s) => !!s && V(s, "q_tobias_post") === "alone" && OWED(s) && (!V(s, "q_tobias_cold") || s.day > V(s, "q_tobias_cold") + 7) && NF("q_tobias_lapsed")(s), scene: "q_tobias_owed" },
   { id: "nell", when: (s) => !!s && GC.filled(s) > 0 && NF("q_tobias_nell_tin")(s), scene: "q_tobias_nell_tin" },
   // Leo bekommt sein Deck, wo Rowan ihn trifft (Tobias holt Rowan ein); dazu das Ereignis an Hafen und Main Street
-  { id: "leo", when: (s) => !!s && LEO_READY(s), scene: "q_tobias_leo_back" }
+  { id: "leo", when: (s) => !!s && LEO_READY(s), scene: "q_tobias_leo_back" },
+  { id: "leo", when: (s) => !!s && V(s, "q_tobias_leo_back") === "pryor" && s.day >= V(s, "q_tobias_cold") + 2 && NF("q_tobias_leo_pryor")(s), scene: "q_tobias_leo_pryor" }
 );
 
 // ═══════════════ Gesprächsoptionen ═══════════════

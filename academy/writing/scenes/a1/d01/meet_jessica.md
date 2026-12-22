@@ -44,12 +44,12 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~3989 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (5, zusammen ~3988 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_jessica` — 35-stern-a.js:13 · ~1542 Wörter
-- `deck_jessica` — 35-stern-a.js:410 · ~341 Wörter
+- `deck_jessica` — 35-stern-a.js:410 · ~340 Wörter
 - `chat_jessica` — 35-stern-a.js:213 · ~1371 Wörter
 - `isle_jessica` — 35-stern-a.js:1653 · ~635 Wörter
-- `chal_jessica` — 46-isle-challenge.js:695 · ~100 Wörter
+- `chal_jessica` — 46-isle-challenge.js:696 · ~100 Wörter
 
 **Auslöser:**
 - Platz `ferry_stern` (jessica) → `ferry_jessica`
@@ -204,6 +204,7 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
 **Figuren (Anzahl Redezeilen):** jessica (126), nathan (2), ashton (1), baylee (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- weiß `jessica_x_ended_by_letter` („She says she ended it with Ashton, by letter.“) → `jessica_tea` (Tag 2–5, „Tee mit Jessica auf der Spectral Terrace“)
 - `jessica_ex_known` → `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `chat_jessica_offered` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), Freetime jessica, Logik in 35-stern-a.js

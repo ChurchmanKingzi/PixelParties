@@ -103,7 +103,7 @@ Freya ist zwanzig, kommt aus Frostmark hoch im Norden und hat ihr Leben so einge
 - Tag 1 13:56 · `pl_r1_watch` (spine/optional, 4 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
 - Tag 1 14:29 · `placement_r2` (spine/mandatory, 3 Zeilen) — Zweite Runde am selben Feature-Tisch. Je nach Ergebnis gegen Rana spielt Rowan gegen eine von neun festgelegten Gegnerinnen bzw. Gegnern; danach ist er mit 0, …
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 3 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
-- Tag 2–26 22:00 · `freya_evening` (side/optional, 156 Zeilen) — Ab Tag 2 kann Rowan Freya jeden Abend ab 22:00 auf der Veranda bzw. den Hinterstufen von Bungalow 2 besuchen (ein Besuch pro Abend; am Truth-or-Dare-Abend, Tag…
+- Tag 2–26 22:00 · `freya_evening` (side/optional, 158 Zeilen) — Ab Tag 2 kann Rowan Freya jeden Abend ab 22:00 auf der Veranda bzw. den Hinterstufen von Bungalow 2 besuchen (ein Besuch pro Abend; am Truth-or-Dare-Abend, Tag…
 - Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 81 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
 - Tag 4 07:10 · `bf_4` (frame/mandatory, 3 Zeilen) — Der Morgen nach Fionas Feuer: Wer dabei war, ist leise; wer nicht dabei war (Nathan, Trixie), bohrt, und alle Anwesenden antworten mit Regel eins. Mama bringt …
@@ -115,11 +115,11 @@ Freya ist zwanzig, kommt aus Frostmark hoch im Norden und hat ihr Leben so einge
 - Tag 7–26 18:00 · `freya_public` (side/optional, 4 Zeilen) — Beim Commons-Abendessen an Mamas langem Tisch sitzt Freya Rowan gegenüber und lobt vor allen seine Handgelenke. Rowan spielt mit, lenkt auf Mamas Eintopf ab od…
 - Tag 8–26 18:00 · `freya_open` (side/optional, 4 Zeilen) — Beim Abendessen fragt Trixie vor dem ganzen Tisch, ob Rowan jetzt bei ihnen wohnt, "for the honey rota"; Freya bestätigt seelenruhig, dass er manchmal übernach…
 - Tag 12 19:30 · `ff_pit` (character/optional, 10 Zeilen) — Am gewöhnlichen Freitagsfeuer der Commons-Pit (19:30–20:25) stehen Freyas „Staff“: Freya hakt mit Heddas Klemmbrett Becher ab (und nennt, nüchtern, auf Nachfra…
-- Tag 12 20:25 · `ff_arrive` (spine/skippable, 13 Zeilen) — An der Cove empfängt Freya jeden Gast „like a head of state“ und prüft den Becher; ohne Becher gibt es das Ziegen-Glas. Sie schenkt Aquavit ein, Rowan trinkt o…
+- Tag 12 20:25 · `ff_arrive` (spine/skippable, 14 Zeilen) — An der Cove empfängt Freya jeden Gast „like a head of state“ und prüft den Becher; ohne Becher gibt es das Ziegen-Glas. Sie schenkt Aquavit ein, Rowan trinkt o…
 - Tag 12 20:25 · `ff_talks` (character/optional, 7 Zeilen) — An der Cove kann Rowan sieben Figuren ansprechen: Freya (vor dem Trinken oder schon laut), Trixie am leuchtenden Wasser, Hedda mit dem Wasserkrug, die Rettungs…
 - Tag 12 21:15 · `ff_swim` (spine/skippable, 3 Zeilen) — Um Viertel nach neun rennen alle ins schwarze, grün leuchtende Wasser. Geht Rowan hinein, hört er eine Stimme im Dunkeln (Freya, Saoirse oder Sunny) und rät, w…
 - Tag 12 22:00 · `ff_toasts` (spine/skippable, 6 Zeilen) — Um zehn steigt Freya auf den größten Treibholzstamm und bringt drei Toasts aus, jeder größer als der vorige; Rowan trinkt mit, kippt heimlich in den Sand oder …
-- Tag 12 22:50 · `ff_late` (side/skippable, 20 Zeilen) — Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich…
+- Tag 12 22:50 · `ff_late` (side/skippable, 22 Zeilen) — Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich…
 - Tag 13 06:30 · `ff_dawn` (side/optional, 17 Zeilen) — Freya kommt klar und nüchtern aus dem Meer und fragt Rowan, was sie letzte Nacht gesagt hat. Er sagt die Wahrheit über den Vater und den Stuhl und bleibt, scho…
 - Tag 13–105 22:00 · `ff_porch_cold` (side/branch, 5 Zeilen) — Nach dem Fehlschlag an der Tür spielt jeder Abendbesuch auf Freyas Veranda zuerst diese Szene: Freya legt das Buch weg und lässt Rowan sagen, was er zu sagen h…
 - Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `supper_call`, `day2_morning`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `rl_auction`, `or_tour_commons_talks`, `bf_5`, `bf_crowd`, `bf_embers`, `ff_procession`, `ff_lecture`
@@ -276,7 +276,7 @@ Under the noise she is clever, a Mischief Militia player with a real sense of te
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("freya", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (116):
+- Quellen (117):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn $placement_r2 === id › Sieg]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn $placement_r2 === id › Niederlage]
   - +1 `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“) „Checked she was alive“ [wenn nicht met_freya › Option „"Checking you're alive, mostly."“]
@@ -347,7 +347,7 @@ Under the noise she is clever, a Mischief Militia player with a real sense of te
   - +1 `ff_talks` (Tag 12, „Gespräche an der Cove“) „Asked her rule, sober“ [wenn nicht s.minutes >= 1320 › Option „"You said to ask about your rule. Before…]
   - +1 `ff_talks` (Tag 12, „Gespräche an der Cove“) „Admired the party“ [wenn nicht s.minutes >= 1320 › Option „"You did all this in twelve days?"“]
   - -2 `ff_lecture` (Tag 12, „Freya eine Predigt halten“) „Lectured her about drinking at her own party“
-  - … und 46 weitere
+  - … und 47 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -388,7 +388,7 @@ Under the noise she is clever, a Mischief Militia player with a real sense of te
 - `bf_freya_encore` ← `bf_song` (Tag 5, „Singen am Feuer“) → nirgends gelesen
 - `bf_freya_invite` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) → `bf_embers` (Tag 5, „Glut“), Freetime freya
 - `bf_freya_water` ← `bf_song` (Tag 5, „Singen am Feuer“) → nirgends gelesen
-- `bf_walked_freya` ← `bf_embers` (Tag 5, „Glut“) → `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
+- `bf_walked_freya` ← `bf_embers` (Tag 5, „Glut“) → `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), Freetime freya
 - `chal_freya_no` ← `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“) → nirgends gelesen
 - `ff_freya_home` ← `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) → Logik in 55-first-friday.js
 - `ff_pit_seen_freya` ← `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“) → `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“)
@@ -397,11 +397,11 @@ Under the noise she is clever, a Mischief Militia player with a real sense of te
 - `freya_blink_freya` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
 - `freya_blink_rowan` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
 - `freya_book_told` ← `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“) → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“)
-- `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), +5
+- `freya_declined` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), +4
 - `freya_door_open` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
 - `freya_eased` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
 - `freya_ended` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `sunny_stand` (Tag 20, „Where do I stand“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), +7
-- `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), +5
+- `freya_friends` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), +4
 - `freya_invited` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `bf_freya_door` (Tag 5, „Mit Freya die Reihe hinauf“)
 - `freya_kissed` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“), +4
 - `freya_lamp_off` ← `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“) → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“)
@@ -438,7 +438,8 @@ Under the noise she is clever, a Mischief Militia player with a real sense of te
 - `rel_freya_trixie` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
 - `tod_asked_freya` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - `tod_dared_freya` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), Freetime freya
-- `tod_kissed_freya` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → Freetime freya
+- `tod_freya_swam` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
+- `tod_kissed_freya` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), Freetime freya
 - `tod_named_freya` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → nirgends gelesen
 - `tod_pried_freya` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → Freetime freya
 

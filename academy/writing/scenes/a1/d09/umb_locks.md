@@ -40,7 +40,7 @@ Wortkarge Vertrauensprobe unter freiem Himmel; Silas spricht in Wetter und Handg
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~731 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_locks` — 57-arc1-rope.js:574 · ~731 Wörter
+- `umb_locks` — 57-arc1-rope.js:581 · ~731 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

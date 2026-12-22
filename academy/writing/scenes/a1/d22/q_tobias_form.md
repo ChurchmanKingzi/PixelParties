@@ -7,7 +7,7 @@ block: Campus
 strand: side
 duty: skippable
 thread: quest-tobias
-covers: [q_tobias_form, q_tobias_lapsed_talk, q_tobias_cold_talk]
+covers: [q_tobias_form, q_tobias_lapsed_talk, q_tobias_cold_talk, q_tobias_leo_pryor]
 status: neu
 ---
 
@@ -19,7 +19,7 @@ Sind Post und Leo erledigt, findet Rowan in der Jackentasche neben seinen Münze
 ## Festgelegt
 - Ereignis `ev_q_tobias_form` auf dem Campus, frühestens 90 Minuten nach dem letzten der beiden Schritte; Gegenstand „Key to Enzo's Cash Box“, `QUEST.finish` (Skill „Light Fingers“).
 - Verfall (Nell-Abend zweimal verpasst): `QUEST.fail`, Tobias erzählt es (`q_tobias_lapsed_talk`), zahlt das Darlehen zurück und nimmt Leos Murmel mit.
-- Pryor-Weg: eine Woche nur ein Nicken (`q_tobias_cold_talk`); das Darlehen gibt er trotzdem zurück.
+- Pryor-Weg: eine Woche nur ein Nicken (`q_tobias_cold_talk`); das Darlehen gibt er trotzdem zurück. Ist der Posttag vorbei, sagt er einmal, dass Keeleys Geld weg ist. Ab dem zweiten Tag danach erzählen Leo und Luz beim Ansprechen einmal, dass das Deck mit Formular zurückkam; Nell sitzt nicht mehr auf der Mauer (`q_tobias_leo_pryor`).
 
 ## Ton
 Ein stiller Witz am Ende, ohne Wort von Tobias.
@@ -30,10 +30,11 @@ Ein stiller Witz am Ende, ohne Wort von Tobias.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~189 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (4, zusammen ~337 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_tobias_form` — 71-q-tobias.js:931 · ~66 Wörter
 - `q_tobias_lapsed_talk` — 71-q-tobias.js:980 · ~83 Wörter
-- `q_tobias_cold_talk` — 71-q-tobias.js:993 · ~40 Wörter
+- `q_tobias_cold_talk` — 71-q-tobias.js:993 · ~57 Wörter
+- `q_tobias_leo_pryor` — 71-q-tobias.js:1005 · ~131 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_tobias_form` → `q_tobias_form` 08:00–22:30
@@ -61,10 +62,10 @@ Ein stiller Witz am Ende, ohne Wort von Tobias.
 - aufgerufen von `talkw_eve_tobias_bonfire` in Freetime eve
 - aufgerufen von `talkw_eve_tobias_town` in Freetime eve
 - aufgerufen von `talkw_eve_tobias_beach` in Freetime eve
-- … und 2 weitere
+- … und 4 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- nichts
+- `q_tobias_c_stair` ← `q_tobias_trail` (Tag 19–76, „Keeley V – Wo das Deck hinging“)
 
 **Entscheidungen des Spielers:**
 - keine
@@ -74,11 +75,14 @@ Ein stiller Witz am Ende, ohne Wort von Tobias.
 - Rowan erfährt tobias_x_q_key („After Enzo's ledger was handed in, the key to Enzo's cash box turned up in Rowan's pocket…“) (`q_tobias_form`)
 - +q_tobias_loan_back — wenn !!((s.vars || {}).q_tobias_loan) && !(s.flags || {}).q_tobias_loan_back (`q_tobias_lapsed_talk`)
 - +q_tobias_lapsed_told (`q_tobias_lapsed_talk`)
+- +q_tobias_cold_said — wenn V(s, "q_tobias_post") === "alone" && D(s, "P") && s.day > D(s, "P") (`q_tobias_cold_talk`)
 - +q_tobias_loan_back — wenn !!((s.vars || {}).q_tobias_loan) && !(s.flags || {}).q_tobias_loan_back (`q_tobias_cold_talk`)
+- +q_tobias_leo_pryor (`q_tobias_leo_pryor`)
 
-**Figuren (Anzahl Redezeilen):** tobias (5)
+**Figuren (Anzahl Redezeilen):** tobias (6), leo (3), luz (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_tobias_form` → `q_tobias_leo_back` (Tag 21–92, „Keeley IX – LEO in Filzstift“), `q_tobias_post` (Tag 21–80, „Keeley X – For the trip. Go on. — T.“), Logik in 71-q-tobias.js
 - `q_tobias_loan_back` → Logik in 71-q-tobias.js
+- `q_tobias_leo_pryor` → `q_tobias_leo_back` (Tag 21–92, „Keeley IX – LEO in Filzstift“)
 <!-- GEN:END -->

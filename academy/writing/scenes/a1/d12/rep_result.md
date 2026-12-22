@@ -29,7 +29,7 @@ Würdevoll; Gideon verliert mit Titel und Haltung.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~391 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rep_result` — 55d-week2-events.js:260 · ~391 Wörter
+- `rep_result` — 55d-week2-events.js:261 · ~391 Wörter
 
 **Auslöser:**
 - Ereignis `rep_result` → `rep_result`, Tag 12 08:00–12:00

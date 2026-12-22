@@ -22,7 +22,7 @@ Tomi verkauft an der Tür Popcorn „friend price“ und macht ein Buch darauf, 
 - Wettbuch (`tomi_2`): „Before the ship clears the harbor: two to one. After: you put ten, you get fifteen back.“ Ten on before (`mn_bet` = 1) / after (= 2) mit `tomi_x_honest_book` („both sides“), oder „I'll just watch.“ (`mn_bet` = 0). Abrechnung in `mn_film`.
 - Im Dunkeln (`mn_dark_tomi`): er lässt Rowan die Kassette halten, zählt nach, „All there. … I count anyway. That's not about you.“ → Tomi +1, Tomi weiß `rowan_x_held_tomis_tin`, `mn_tomi_tin`. Die Schatztruhe „Paint on washers … a forty-percent chest“.
 - „What's it really worth?“ → „It's ballast. They're going to drown rich.“ Tomi +1, `tomi_like_8`, `tomi_x_prices_happen`.
-- „Who's all this for, Tomi?“ (Aff ≥ 4 oder `tomi_x_ground_floor`) → „Tomorrow's a post Friday. Every second Friday, a money order goes to my gran. Harbor counter, half past eight, before the market.“ (`tomi_6`, Notiz, +2, `mn_tomi_gran`); mit `tomi_x_ground_floor` nennt Rowan die Erdgeschosswohnung, Tomi nickt nur. Tag 12 ist also ein Post-Freitag.
+- „Who's all this for, Tomi?“ (Aff ≥ 4 oder `tomi_x_ground_floor`) → „Tomorrow's a post Friday. Every second Friday, a money order goes to my gran. Harbor counter, after class, before Cati's lot shuts it.“ (`tomi_6`, Notiz, +2, `mn_tomi_gran`); mit `tomi_x_ground_floor` nennt Rowan die Erdgeschosswohnung, Tomi nickt nur. Tag 12 ist also ein Post-Freitag.
 - „Friend price, crook price. Same thing?“ → „Crooks don't write it down. … Both sides.“ Tomi −1, `tomi_dislike_1`, Tomi weiß `rowan_x_called_tomi_crook`, `mn_tomi_crook`; er schweigt bis zum Licht und auf dem Heimweg.
 - Heimweg zu den Commons: „Thirty-one bags. … The Mess man gets a third. I get a third.“; mit `mn_tomi_gran` „That's not public. Public, I price. That, I don't.“ (`tomi_x_public_only`). Tomi wohnt in Bungalow 5: „Night, Wildcard. … You hold a tin all right.“
 - Buch-Frage mit `nm_bet_inya`: „You took Bell at evens at the rings and walked off with twenty. I remember who's lucky.“ … „I adjust.“ (O-030).
@@ -37,10 +37,10 @@ Geschäftsmäßig trocken mit einem warmen Kern; Tomi trägt die Szene mit Buchh
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~667 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `mn_p_tomi` — 54-movie-night.js:297 · ~228 Wörter
-- `mn_dark_tomi` — 54-movie-night.js:774 · ~323 Wörter
-- `mn_walk_tomi` — 54-movie-night.js:936 · ~116 Wörter
+**Code-Szenen** (3, zusammen ~668 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `mn_p_tomi` — 54-movie-night.js:298 · ~228 Wörter
+- `mn_dark_tomi` — 54-movie-night.js:805 · ~324 Wörter
+- `mn_walk_tomi` — 54-movie-night.js:1014 · ~116 Wörter
 
 **Auslöser:**
 - Platz `student_lounge` (tomi) → `mn_p_tomi`

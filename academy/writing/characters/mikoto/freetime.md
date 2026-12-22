@@ -133,7 +133,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:511` (8 Zeilen):
+`93-talk-g3.js:518` (8 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … Oh! Did you know? … + e.when + … + e.where +
 - [immer] eberhart … eberhart … \"Ebi's in the gym till six, if you're looking for him. Sorry. Eberhart. That's a coin. He hits the bag as if it owes him an apology.\"
@@ -169,7 +169,7 @@ Fehlende Stufen: tod (es gilt dann die jüngste frühere Stufe).
 
 - `knows:mikoto_x_fears_real_table` „Top of his list of what could go wrong: his first duel on a real table, with pe…“ in `talk_mikoto_post_placement`
 - `knows:mikoto_x_gull_pemberton` „A gull took his sandwich on the ferry and has followed him ever since; he calls…“ in `talk_mikoto_post_placement`
-- `knows:mikoto_x_nice_list` „He keeps a 'nice list' of things that went well, in ink.“ in `talk_mikoto_post_placement`
+- `knows:mikoto_x_nice_list` „The back of his notebook is a 'nice list' of things that went well, in ink, wit…“ in `talk_mikoto_post_placement`
 - `knows:mikoto_x_private_line` „He has decided there is a line down the middle of Rare Hall 101, for Eberhart's…“ in `talk_mikoto_post_placement`
 - `knows:mikoto_10` „He names cards the way he names people — on the spot, sweetly and somehow right…“ in `talk_mikoto_classes`
 - `knows:mikoto_x_coin_cup` „He puts a coin in Eberhart's cup every time he calls him 'Ebi'.“ in `talk_mikoto_week2`

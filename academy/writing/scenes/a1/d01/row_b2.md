@@ -13,7 +13,7 @@ status: ok
 # Die Veranda von Bungalow 2
 
 ## Kurzfassung
-Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Protestbanner gegen die Wurst im Abendeintopf, Freya liegt mit dem Buch auf dem Gesicht quer über zwei Stühlen, Trixie unterhält sich mit Belinda. Rowan muss sich zu Heddas vierseitigem Flugblatt verhalten und kann danach mit allen dreien reden oder eine Partie vorschlagen.
+Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Protestbanner gegen die Wurst (vor dem Abendessen: die im Eintopf vermutete; danach: es war keine drin, nur ein Brühwürfel, „a stock cube is how it STARTS“), Freya liegt mit dem Buch auf dem Gesicht quer über zwei Stühlen, Trixie unterhält sich mit Belinda. Rowan muss sich zu Heddas vierseitigem Flugblatt verhalten und kann danach mit allen dreien reden oder eine Partie vorschlagen.
 
 ## Festgelegt
 - Hedda, Freya und Trixie wohnen zusammen in Bungalow 2 (`hedda_x_dorm`, `freya_x_dorm`, `trixie_x_dorm`, `hedda_3`); Rowan lernt sie hier spätestens kennen (`met_hedda`, `met_freya`, `met_trixie`). Die Szene merkt sich, wen er schon von der Fähre kennt (`b2_knew_hedda`, `b2_knew_freya`, `b2_knew_trixie`, `b2_saw_petition`), und die Begrüßungen nehmen darauf Bezug (Zeile 27, „civil to my bench“, Belinda erinnert sich an seinen Finger bei `trixie_held_belinda`).

@@ -436,7 +436,7 @@ scene("deck_jessica", {
     { choice: [
       { text: "\"Sorry. I do that. It isn't meant as a verdict.\"", steps: [
         { say: "rowan", text: "\"Sorry. I do that. It isn't meant as a verdict.\"" },
-        { say: "jessica", text: "\"It was not taken as one. It was the first accurate thing anybody has said to me about it.\"" }
+        { say: "jessica", text: "\"It was not taken as one. I was only wondering whom else you have read that quickly today.\"" }
       ] },
       { text: "\"Doesn't it worry you? Everything on Boris?\"", steps: [
         { say: "rowan", text: "\"Doesn't it worry you? Everything on Boris?\"" },
@@ -543,7 +543,7 @@ scene("ferry_ashton", {
       ] },
       { text: "\"Well, she hasn't thrown one overboard.\"", steps: [
         { say: "rowan", text: "\"Well, she hasn't thrown one overboard.\"" },
-        { say: "ashton", text: "\"Two ladies have, this morning, and with admirable aim. You're quite right. By that measure I am positively encouraged.\"" },
+        { say: "ashton", text: "\"Two ladies have, this morning. You're quite right. By that measure I am positively encouraged.\"" },
         AFF("ashton", 1, "Made him laugh")
       ] },
       { text: "\"She told me about the season in the city. And the letter.\"", hint: "From Jessica", when: (s)=>!!s.flags["jessica_ex_known"], steps: [
@@ -850,10 +850,10 @@ scene("deck_ashton", {
     ] },
     { text: "Your eyes go to the middle distance and stay there. You hear yourself start talking, without moving your head." },
     { say: "rowan", text: "\"…Pyroblast, as many targets as he likes. One Pollution Token on his own side for each. Every token shrinks the hand. Victorica lifts one a turn. Piranha is summoned by removing one.\"" },
-    { say: "rowan", text: "\"Spewer fires when one leaves. Rain of Arrows across my whole side.\" A breath. \"Eraser Beam, once a game. Slow start. Zones clog. Power on credit.\"" },
+    { say: "rowan", text: "\"Spewer fires when one leaves. Rain of Arrows across my whole side. Eraser Beam, once a game. Slow start. Zones clog. Power on credit.\"" },
     { say: "ashton", text: "\"On *credit!*\"" },
-    { text: "He is, for a moment, entirely sincere." },
-    { say: "ashton", text: "\"Somebody understands the economics.\"" },
+    { text: "He is, for a moment, entirely wounded." },
+    { say: "ashton", text: "\"On *account*, old thing. Credit is for people one doesn't know.\"" },
     { choice: [
       { text: "\"It's a very beautiful way to lose, if you misjudge the tokens.\"", steps: [
         { say: "rowan", text: "\"It's a very beautiful way to lose, if you misjudge the tokens.\"" },
@@ -1298,7 +1298,7 @@ scene("chat_victoria", {
       { text: "\"The thing in the water that had no business there. What was it?\"", when: (s)=>!s.flags["chat_victoria_x"] && !!s.flags["victoria_said_something"], steps: [
         { say: "rowan", text: "\"The thing in the water that had no business there. What was it?\"" },
         { say: "victoria", text: "\"A lemon.\"" },
-        { say: "victoria", text: "\"It was floating, alone, in the middle of the water. We were a long way from any tree. I looked at it for eleven minutes. I wished to know who had lost it.\"" },
+        { say: "victoria", text: "\"It was floating, alone, in the middle of the water. We were a long way from any tree. I looked at it for seven minutes. I wished to know who had lost it.\"" },
         LEARN("victoria_x_lemon"),
         { choice: [
           { text: "\"Did you find out?\"", steps: [

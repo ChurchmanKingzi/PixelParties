@@ -223,6 +223,7 @@ scene("q_nathan_l_sammy", { steps: [
     OPT("\"That's a good line. What happened, though? Really.\"", [
       SAY("sammy", "\"…You remembered it was a line.\" Ordinary voice, ordinary speed. He looks at the floor. \"The Terraces. The second week. He gave me three commons for my Rare.\""),
       SAY("sammy", "\"He had his hand on my shoulder the whole time. And when it was done, I said thank you.\" He winces. \"I said *thank you*.\""),
+      { think: "Three commons for a Rare, and a hand on the shoulder. Word for word what he did to Mikoto.", when: W2 },
       SAY("sammy", "\"Please don't let Nathan read that out anywhere. I'd rather it was the dark.\""),
       CB.add("sammy"), CB.fix("sammy"), LEARN("sammy_x_traded_out"), AFF("sammy", 2, "Asked for the real voice"),
       NOTE("sammy", "Brant 'traded' him out of his best card on the Terraces in the second week: three commons for his Rare, a hand on his shoulder. Sammy said thank you. He tells people the dark took it.") ]),
@@ -240,7 +241,7 @@ scene("q_nathan_l_sammy", { steps: [
 scene("q_nathan_l_hedda", { steps: [
   { show: "hedda" },
   SAY("hedda", "\"Cards. On the Terraces. Finally somebody asks.\" She produces a clipboard from somewhere about her person. \"Petition. 'End the Terraces Tax.' Read it.\""),
-  N("It is a page of dates in very hard pencil. Three Wednesdays, two Fridays, a Tuesday. A name beside each one. At the bottom there are two signatures: Hedda's, and a small drawing of a bee."),
+  N((s) => "It is a page of dates in very hard pencil. " + (s.day >= 18 ? "Three" : "Two") + " Wednesdays, two Fridays, a Tuesday. A name beside each one. At the bottom there are two signatures: Hedda's, and a small drawing of a bee."),
   SAY("hedda", "\"Every time I've seen him do it, or somebody's told me. Dates and times. Trixie signed. She's the bee.\" Darkly: \"Nobody else will. They say it's just how things are.\""),
   { choice: [
     OPT("Sign it, properly.", [
@@ -300,7 +301,7 @@ scene("q_nathan_l_dex", { steps: [
   { choice: [
     OPT("\"Commons first-years are losing their cards. I'm trying to get them back to them.\"", [
       SAY("dex", "\"Huh.\" He puts the sleeve down. \"That's a reason.\""),
-      SAY("dex", "\"Tuesday before last, a kid tries to sell me a foil Motharch Squire. Lovely card. Name on the sleeve in felt pen: TRIXIE, with a bee.\" He taps the counter. \"He says he's a friend of the owner. Gold chain. Rings.\""),
+      SAY("dex", (s) => "\"" + (s.day >= 20 ? "Friday before last" : "Last Friday") + ", ten minutes before I shut, a kid tries to sell me a foil Motharch Squire. Lovely card. Name on the sleeve in felt pen: TRIXIE, with a bee.\" He taps the counter. \"He says he's a friend of the owner. Gold chain. Rings.\""),
       SAY("dex", "\"I don't buy cards with somebody else's name on. I told him so. He tried to put a booster on account instead.\" Flatly. \"I don't do accounts. Somebody up in the Tower does, I hear.\""),
       CB.add("dex"), { flag: "q_nathan_gid_lead" }, LEARN("dex_x_refused_moth"), AFF("dex", 1, "Asked for the kids, not for the cards"),
       NOTE("dex", "Refused to buy a foil Motharch Squire with TRIXIE on the sleeve from a kid with a gold chain. Doesn't do accounts; 'somebody up in the Tower does'.") ]),
@@ -454,7 +455,19 @@ scene("q_nathan_order", {
         N("He opens his mouth. He shuts it. He looks at the line for a long time."),
         SAY("nathan", "\"I did. I said it first. I said it before he'd finished.\" Quietly. \"That's a bet. That's not a mugging. I can't put a bet on a mugging page.\""),
         CB.cross("rares"), N("He crosses out his own line, one long careful stroke, and doesn't black it out. \"So people can see I was HONEST about it.\""),
-        LEARN("nathan_x_crossed_own_rares"), AFF(ID, 2, "Made me honest about my own line") ]),
+        LEARN("nathan_x_crossed_own_rares"), AFF(ID, 2, "Made me honest about my own line") ], { when: W2 }),
+      OPT("\"You were playing for Mikoto's card. Write that.\"", [
+        N("He stops with the red pen in the air."),
+        SAY("nathan", "\"THAT'S the mugging.\" Slowly, working it out. \"Mikoto's was the mugging. Mine's just the bet I made ABOUT it. I said 'deal' before he'd finished the sentence.\""),
+        CB.cross("rares"), N("He crosses out his own line, one long careful stroke, and squeezes a new one in underneath: MIKOTO — 3 COMMONS FOR 1 RARE — GOT IT BACK."),
+        SAY("nathan", "\"It should say who got it back.\" He looks at the page. \"I'm not writing that part. It'd look like I was showing off.\""),
+        LEARN("nathan_x_crossed_own_rares"), AFF(ID, 2, "Remembered who I was playing for") ], { when: W2 }),
+      OPT("\"How did he get yours, exactly?\"", [
+        SAY("nathan", "\"He had Mikoto's Rare, right, and he goes, 'you want it back, play me for it, two of yours', and I said DEAL. I said it before he'd —\" He stops."),
+        N("He looks at the line for a long time."),
+        SAY("nathan", "\"That's a bet.\" Quietly. \"That's not a mugging. I can't put a bet on a mugging page.\""),
+        CB.cross("rares"), N("He crosses out his own line, one long careful stroke, and doesn't black it out. \"So people can see I was HONEST about it.\""),
+        LEARN("nathan_x_crossed_own_rares"), AFF(ID, 2, "Made me honest about my own line") ], { when: NOT(W2) }),
       OPT("Say nothing. It's his line.", [
         CB.keep("rares"), SAY("nathan", "\"Two Rares. Terraces. Red.\" He goes over the red twice. \"Good.\"") ])
     ] },
@@ -570,7 +583,7 @@ scene("q_nathan_air", {
   steps: [
     { show: ["bex", "nathan"] },
     N("The ON AIR lamp over the studio door is red. Nathan is standing in front of it with the notebook held against his chest in both arms, very straight, like somebody waiting to be knighted."),
-    SAY("nathan", "\"I've got it memorized. I've got it memorized and I'm going to READ it anyway, because that's the POINT.\" He is whispering, which for Nathan is a normal voice."),
+    SAY("nathan", "\"I've got it memorized. I've got it memorized and I'm going to READ it anyway, because that's the POINT.\" He is whispering. Everybody can hear it."),
     N("The lamp goes dark. The door opens. Bex looks down at him from inside, cat ears and headset, and Nathan stops breathing entirely."),
     SAY("nathan", "\"You're LIFE-SIZE.\" Horrified, delighted. \"I mean — of course you're life-size. I've just never — not from HERE — I've heard every episode. EVERY episode. Even the one where the mic was in the kettle.\""),
     SAY("bex", "\"That was a good one.\" She steps aside. \"In you come, loud kid. Sit where the tape is. Read like you're telling me.\""),
@@ -581,7 +594,7 @@ scene("q_nathan_air", {
     IF(HAS("hedda"), SAY("nathan", (s) => "\"And there's a petition. It's got " + (F("q_nathan_hedda_signed")(s) ? "three" : "two") + " signatures, if you count the bee. Hedda counts the bee.\"")),
     SAY("bex", "\"Not one name, and nobody needed one.\" To the room, the island, everyone: \"BREAKING, folks: somebody on the Terraces has been taxing first-years, and the first-years wrote it down. You know where the Row is. So does he.\""),
     { time: 30 },
-    N("Outside, after, the lamp goes off. Nathan sits on the studio step with the notebook on his knees and doesn't say anything for nearly a minute, which may be a record."),
+    N("Outside, after, the lamp goes off. Nathan sits on the studio step with the notebook on his knees and doesn't say anything at all."),
     SAY("bex", "\"Loud kid.\" She has come out with two cans of something fizzy. She gives him one. \"You read that like it was yours. Come back. I mean it, I don't say that.\""),
     SAY("nathan", "\"She means it.\" To you, once she has gone back in. \"She doesn't SAY that. I've heard every episode.\""),
     { flag: "q_nathan_aired" }, SET("q_nathan_ret_day", (s) => s.day + 1), QUEST.stage(ID, 4),
@@ -858,7 +871,7 @@ scene("q_nathan_stall", {
   steps: [
     { show: "nathan" },
     { flag: "q_nathan_stalled" },
-    N("Nathan is waiting for you with the notebook nowhere in sight, which is how you know."),
+    N("Nathan is waiting for you with the notebook nowhere in sight."),
     SAY("nathan", "\"I took it off your shelf. Sorry. It's my notebook.\" He takes a breath. \"And I gave it to Tavita. Myself. On the Quad, with the lantern and everything.\"", { when: ROUTE("tavita") }),
     SAY("nathan", "\"I went to the studio. I stood outside the door for an HOUR.\" A pause. \"The light never went off. So I took it to Tavita instead. Myself.\"", { when: ROUTE("bex") }),
     SAY("nathan", "\"The bench was empty.\" Not loud. \"You can't do a Charter without your witness. I checked. So I took it to Tavita. Myself.\"", { when: AND(ROUTE("charter"), F("q_nathan_challenged"), F("q_nathan_nathan_plays")) }),

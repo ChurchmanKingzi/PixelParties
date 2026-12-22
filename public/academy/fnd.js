@@ -41,9 +41,10 @@
   const TIER = { kenji: 'strong', inya: 'strong', dex: 'strong', gus: 'strong', enzo: 'strong', constance: 'strong', priya: 'strong', fiona: 'strong',
     magnus: 'mid', rana: 'mid', gideon: 'mid', eberhart: 'mid', laszlo: 'mid', ravi: 'mid', hamish: 'mid', ola: 'mid', imogen: 'mid', wynn: 'mid',
     tomi: 'weak', livvie: 'weak', nathan: 'weak', hob: 'weak', tomasz: 'weak', tinka: 'weak', baylee: 'weak', victoria: 'weak' };
+  // Stadtleute, die freitagabends frei sind (Hamish, Tinka, Gus, Enzo, László, Wynn und Ravi arbeiten dann laut Tagesplan, 94-town-0.js); László nur am ersten Abend (55b-friday-draft.js)
   const REGULARS = ['inya', 'kenji', 'tomi', 'nathan'];
-  const TOWN = ['hob', 'tomasz', 'ola', 'laszlo', 'tinka', 'gus', 'enzo', 'imogen', 'hamish', 'constance'];
-  const STUDENTS = ['rana', 'magnus', 'livvie', 'priya', 'gideon', 'eberhart', 'fiona', 'baylee', 'victoria', 'wynn', 'ravi'];
+  const TOWN = ['hob', 'tomasz', 'ola', 'imogen', 'constance'];
+  const STUDENTS = ['rana', 'magnus', 'livvie', 'priya', 'gideon', 'eberhart', 'fiona', 'baylee', 'victoria'];
   const FIRST_NIGHT = ['nathan', 'inya', 'tomi', 'kenji', 'hob', 'ola', 'laszlo'];
   // Stadtleute stehen nicht in W.cast: Namen aus der Bibel (fnd-data.js people), und solange Rowan sie nicht kennt, eine Beschreibung
   const UNMET = { hob: 'An old fisherman with a glass eye', ola: 'A busker in patched overalls', laszlo: 'A man in a waistcoat and rings', gus: 'The man from the arcade',
@@ -206,7 +207,7 @@
       ids = ids.concat(shuffle(STUDENTS.filter(exists), r).sort((a, b) => fond(b) - fond(a)).slice(0, 2));
       ids = ids.slice(0, 7);
     }
-    while (ids.length < 7) { const pad = ['dex', 'gus', 'enzo', 'ravi', 'wynn'].filter(x => exists(x) && ids.indexOf(x) < 0)[0]; if (!pad) break; ids.push(pad); }
+    while (ids.length < 7) { const pad = ['dex'].concat(TOWN).filter(x => exists(x) && ids.indexOf(x) < 0)[0]; if (!pad) break; ids.push(pad); }
     return shuffle(['rowan'].concat(ids), r);   // Dex' Würfelbeutel: Ringordnung am Tisch
   }
   // Gegnerdeck je Figur: ein gemessenes Deck ihrer Stufe aus dem Cube der Woche, nicht kürzlich gesehen, nicht ihr letztes
@@ -237,6 +238,11 @@
   }
   const rarCached = (cur) => (n) => { if (!cur.rar[n]) cur.rar[n] = rarOf(cur.day, n); return cur.rar[n]; };
 
+  // Tomi beim siebten Pick, einmal je Booster: liegt noch etwas Seltenes im Pack oder nicht
+  const TOMI_RARE = ['Seventh pick and still a rare in there? This table is printing money.', 'Somebody passed me a rare at pick seven. Whoever it was, I love you. Commercially.',
+    'That one goes for nine coins on a good day. And you PASSED it.', 'I\'m not saying anything. I\'m just going to take this one very quickly.'];
+  const TOMI_PLAIN = ['I am not drafting, I am investing.', 'If anybody regrets a pick, I buy at half.', 'Is that a crease? Nobody breathe on the cards.',
+    'Nothing over a coin in this one. Pass it on, let it be somebody else\'s problem.', 'You\'re all looking at the pictures. Look at the corners.', 'This one\'s for a customer. The customer is me, on Sunday.', 'Seven picks in and I\'m already up two coins. Ask me how. Don\'t ask me how.'];
   function pick(name) {
     const F = st(), cur = F.cur; if (!cur || cur.stage !== 'draft' || (cur.packs[cur.seats.indexOf('rowan')] || []).indexOf(name) < 0) return;
     const lines = [];
@@ -255,7 +261,8 @@
       cur.seats.forEach((id, s) => {
         const n = chosen[s], r = cur.rar[n] || 'common';
         if (id === 'nathan' && r !== 'common') lines.push([id, 'I GOT A ' + ((C().LABEL || {})[r] || r).toUpperCase() + '! ' + n + '! Is that good? It looks good.']);
-        if (id === 'tomi' && cur.pick % 5 === 2) lines.push([id, ['That one goes for nine coins on a good day. Somebody pass it to me.', 'Seventh pick and still a rare in there? This table is printing money.', 'I am not drafting, I am investing.'][cur.round % 3]]);
+        if (id === 'tomi' && cur.pick === 6) { const good = [n].concat(cur.packs[s]).some(x => ['common', 'uncommon'].indexOf(rar(x) || 'common') < 0), L = good ? TOMI_RARE : TOMI_PLAIN;
+          lines.push([id, L[(Math.floor((cur.day - 5) / 7) * BOOSTERS + cur.round) % L.length]]); }
       });
       const dir = cur.round % 2 === 0 ? 1 : -1, next = new Array(SEATS);
       for (let s = 0; s < SEATS; s++) next[(s + dir + SEATS) % SEATS] = cur.packs[s];
@@ -411,8 +418,18 @@
     kenji: ["Huh. Pick nine, you took the one that fits. I didn't log that. Run it back?", "Sixty-forty matchup. You were the forty. GG."],
     inya: ["Rude. Accurate, but rude. Same seat next Friday.", "Don't look at me like that. You passed me the bunny. That's on you."],
     nathan: ["You draft like an accountant. No offense. It works, which is the offensive part.", "I WON! Somebody write it down! That's a title, right? That's basically a title."],
+    hob: ["Beat fair. It'll be a storm and a broken mast by the time I tell it.", "That's the tide for you. Out, out, out, and then it's in your boots."],
+    tomasz: ["WRONG! ...No. Right! Well played! SOLD!", "GOING! GOING! GONE! Ha! Good game! Eat something!"],
+    ola: ["That went by like a good chorus. I'd listen to it again.", "Oh. It ended on my note. Sorry. Not sorry."],
+    laszlo: ["Something small, something interesting, and then you had me. Thank you, my friend.", "Double? No? Pity. You were due."],
+    constance: ["Well played.", "You drop your stitches late. Sit straighter."],
+    imogen: ["Clear win. I'll log it.", "You sailed into that with every flag up. Read the table."],
+    victoria: ["You won. I have looked for the mistake, and it was mine, and it was early.", "I have won. You had stopped looking at the left side of the table."],
+    gideon: ["You passed me nothing I needed, Mr. Vance. Was that skill, or manners?", "You showed me your deck in the second pack, Mr. Vance. One should not be so generous."],
+    eberhart: ["Correctly played. The third turn especially.", "Your deck was sound. Your hands were in a hurry."],
+    magnus: ["Forty-eight picks is a small sample. Noted, Vance. Well played.", "Sixty-one point two before the first card. You did better than the model, Vance. Not enough."],
   };
-  const GENERIC = { strong: ["Clean. I'll remember that line.", "Draft's a long game. You'll get there."], mid: ["Fair. You had the better curve.", "Close one. My Heroes showed up tonight."], weak: ["I mostly took the pretty ones. Was that the problem?", "Wait, I won? Somebody tell my mom."] };
+  const GENERIC = { strong: ["Clean. I'll remember that line.", "Draft's a long game. You'll get there."], mid: ["Fair. You had the better curve.", "Close one. My Heroes showed up tonight."], weak: ["I mostly took the pretty ones. Was that the problem?", "Wait, I won? With THIS pile?"] };
   const line = (id, won) => (LINES[id] || GENERIC[TIER[id] || 'mid'])[won ? 0 : 1];
   // Sprechblasen im Duell (die Figur spielt ein Draft-Deck, ihre üblichen Sprüche gehören zu ihrem eigenen Deck)
   const BARK = {
@@ -421,6 +438,16 @@
     kenji: { greeting: "GL HF.", victory: "Sixty-forty. GG.", defeat: "Huh. Run it back?", heroKilled: "Noted." },
     tomi: { greeting: "Quick game, I have cards to sell after.", victory: "Drafted for resale, still won. Business.", defeat: "Lost the game, kept the foil. Net positive.", heroKilled: "That one was worth money!" },
     dex: { greeting: "I'm just here to make eight. Don't make it weird.", victory: "You took the shiny one, second pick. I saw.", defeat: "Good. Keep doing that.", heroKilled: "Mm." },
+    hob: { greeting: "Sit down, sit down. I've picked nothing but boats and trouble.", victory: "And in she comes, with a full net!", defeat: "Sunk. Lovely bit of sailing, mind.", heroKilled: "Man overboard!" },
+    tomasz: { greeting: "LOT ONE! ONE GAME OF CARDS! WHO'LL START ME?", victory: "SOLD! To ME!", defeat: "GONE! Fair price!", heroKilled: "WRONG! That was a GOOD one!" },
+    ola: { greeting: "No setlist tonight. I'm sight-reading.", victory: "And that's the encore.", defeat: "Good set. Yours, I mean.", heroKilled: "There goes the bass line." },
+    laszlo: { greeting: "A deck nobody has seen, not even me. Interesting.", victory: "You see? Something small.", defeat: "I should have stopped one card ago. I always should.", heroKilled: "I had a feeling about that one." },
+    constance: { greeting: "Sit.", victory: "Finished.", defeat: "Good. That was good.", heroKilled: "Hm. Pull the thread and see." },
+    imogen: { greeting: "Visibility good. Begin.", victory: "All ashore.", defeat: "Signal received. Well done.", heroKilled: "One down. Steady." },
+    victoria: { greeting: "I have chosen these for their colors. It was not entirely a mistake.", victory: "I have finished now.", defeat: "That was accurate.", heroKilled: "I liked her blue." },
+    gideon: { greeting: "Do sit, Mr. Vance. I have been looking forward to what you took.", victory: "How instructive.", defeat: "I shall remember that one.", heroKilled: "Expensive." },
+    eberhart: { greeting: "Forty-eight cards, and one hour to know them. Begin.", victory: "It is done.", defeat: "Well earned.", heroKilled: "That was the correct target." },
+    magnus: { greeting: "No data on this pile. Yours or mine. Calibrating.", victory: "Within the model.", defeat: "Congratulations. No, really.", heroKilled: "That was the noise." },
   };
   const BARK_TIER = {
     strong: { greeting: "Let's see what you drafted.", victory: "Clean. Good game.", defeat: "Well played. You read that pod right.", heroKilled: "Hm. Didn't see that one." },

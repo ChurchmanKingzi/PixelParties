@@ -462,8 +462,11 @@ scene("sf_defend", {
     { say: "sammy", text: "\"I used the wrong voice.\" Barely audible. \"Sorry. The low one wasn't — it wouldn't come.\"" },
     { say: "fiona", text: "\"You used the right one.\"" },
     { text: "She opens the parasol again, slowly, and holds it so that its shade falls over both of them." },
-    { say: "fiona", text: "\"People defend me from myself, Sammy. Regularly. Nobody has ever defended me from somebody else.\" A pause. \"I find I have no lesson for it.\"" },
-    NOTE("fiona", "Says people defend her from herself, but nobody had ever defended her from somebody else until Sammy."),
+    { when: (s)=>!s.flags["sf_defend_rowan"], say: "fiona", text: "\"People defend me from myself, Sammy. Regularly. Nobody has ever defended me from somebody else.\" A pause. \"I find I have no lesson for it.\"" },
+    { when: (s)=>!!s.flags["sf_defend_rowan"], say: "fiona", text: "\"People defend me from myself. Regularly. Nobody had ever defended me from somebody else, and today it was two in a row.\" A pause. \"I find I have no lesson for it.\"" },
+    { when: (s)=>!!(STORY.romance && STORY.romance.route(s) === "fiona"), text: "The shade is meant for two. She looks at you over Sammy's head, and tilts the handle, and it is meant for three." },
+    { when: (s)=>!s.flags["sf_defend_rowan"], ...NOTE("fiona", "Says people defend her from herself, but nobody had ever defended her from somebody else until Sammy.") },
+    { when: (s)=>!!s.flags["sf_defend_rowan"], ...NOTE("fiona", "Says people defend her from herself, but nobody had ever defended her from somebody else until that day at the ladder board, when Rowan and Sammy both did.") },
     WITNESS(["rowan", "sammy"], "fiona_x_never_defended"),
     FEEL("fiona", "sammy", 2, "Defended her to Gideon in his own voice"),
     { when: (s)=>!!s.flags["sf_defend_room"], say: "sammy", text: "\"Rowan let me.\" To the parasol. \"He moved back. I saw. If he hadn't, I'd have let him do it.\"" },
@@ -502,6 +505,7 @@ scene("sf_defend", {
   ]
 });
 
+const FROUTE = (s)=>!!(STORY.romance && STORY.romance.route(s) === "fiona");   // Fiona ist Rowans Freundin
 scene("sf_friends", {
   background: "commons_beach",
   steps: [
@@ -519,7 +523,9 @@ scene("sf_friends", {
     { say: "fiona", text: "\"For Maisie's projector, certainly.\"" },
     { say: "maisie", text: "\"I HEARD that.\" From inside, cheerful." },
     { say: "sammy", text: "\"Rowan Vance.\" Low and slow, the moment he sees you, and he does not check whether it landed. Then, in the other voice, glad, all over his face: \"Hello! Sit down, there's step.\"" },
-    { say: "fiona", text: "\"Sit, if you are staying. We are discussing the end of all things.\"" },
+    { when: (s)=>!FROUTE(s), say: "fiona", text: "\"Sit, if you are staying. We are discussing the end of all things.\"" },
+    { when: FROUTE, text: "Fiona says nothing. She lifts the wool basket off the step beside her and puts it down on her other side. The place where it stood is exactly as wide as you are." },
+    { when: FROUTE, say: "fiona", text: "\"We are discussing the end of all things. You are in time for it.\"" },
     { say: "sammy", text: "\"And the Cup.\"" },
     { say: "fiona", text: "\"Which is the same thing, with a bracket.\"" },
     { text: "You sit. The wool goes on unwinding off Sammy's hands, black, in the warm dark." },
@@ -558,6 +564,7 @@ scene("sf_friends", {
     { text: "He hands you the skein, very carefully, as though it were alive, and goes in. You hold the wool. Fiona knits on." },
     { say: "fiona", text: "\"He says good morning to me.\" Low, slow, to the needles. \"Every day, at breakfast, in the other voice. He means nothing whatever by it.\"" },
     { say: "fiona", text: "\"I asked the sea for that, on the way over. Somebody who would say good morning and mean nothing by it.\" A pause. \"It came from the wrong bungalow. I find I do not mind.\"" },
+    { when: FROUTE, say: "fiona", text: "\"You say it too. You mean a very great deal by it, and by the time I have recovered, the corn cakes are cold.\" Two stitches. \"I should not like to be without either.\"" },
     LEARN("fiona_x_sammy_good_morning"),
     LEARN("fiona_9"),
     { choice: [

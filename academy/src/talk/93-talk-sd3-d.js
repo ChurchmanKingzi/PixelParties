@@ -11,6 +11,7 @@
 (function (world, scene) {
 const SD = STORY.sd, T = SD.say, ME = SD.me;
 const N = (text, o) => Object.assign({ text }, o || {});
+const SPOKE = (id) => (s) => !!((s && s.scenesDone) || {})["sd_" + id + "_2_ev"];   // Rowan hat am Abend von Tag 2 mit der Figur gesprochen
 const ORD = (n) => ["", "first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth", "eleventh", "twelfth"][n] || (n + "th");
 
 // ═══════════ Victoria: Bank am Rand des Quad, Mittwochsband ═══════════
@@ -26,7 +27,7 @@ SD.scene("victoria", 3, "fh", [
     ] },
     { text: "\"Nervous about class?\"", steps: [
       ME("\"Nervous about class?\""),
-      T("victoria", "\"I would use another word. I do not know the room, it holds thirty-eight of us, and names are called aloud.\" She turns the timetable a quarter inch. \"I have practiced answering at the correct size. Pippa listened to eleven and said the ninth. I shall use the ninth.\"")
+      T("victoria", "\"I would use another word. I know the room, and I know the end of the row. I do not know them with names called aloud.\" She turns the timetable a quarter inch. \"I have practiced answering at the correct size. Pippa listened to twelve and said the ninth. I shall use the ninth.\"")
     ] },
     { text: "Sit at the other end of the bench.", steps: [
       N("You sit at the other end. She moves the parasol exactly one inch toward herself, which, you realize, is how she says thank you."),
@@ -63,7 +64,7 @@ SD.scene("ashton", 3, "fh", [
 // ═══════════ Marit: oben auf den Stufen der Bibliothek, die Stimme ist zurück ═══════════
 SD.scene("marit", 3, "fh", [
   N("Marit stands on the second step of the library with her notebook held open at arm's length, as if the page were a balcony. Two steps below, Eloise sits drawing the stair rail with a pencil stub and has, it appears, been cast as the stalls."),
-  T("marit", "\"**ROWAN VANCE!** The voice has RETURNED from exile!\" She flings an arm at the pigeons. Ordinary: \"I tested it on a gull at six-fifteen. The gull left. That's a rave. I promised you the whole thing, so: the front row is that step. Eloise has the left.\""),
+  T("marit", (s) => "\"**ROWAN VANCE!** " + (SPOKE("marit")(s) ? "The voice has RETURNED from exile!" : "I lost my voice to a MAGPIE, and I have won it BACK!") + "\" She flings an arm at the pigeons. Ordinary: \"I tested it on a gull at six-fifteen. The gull left. That's a rave. " + (SPOKE("marit")(s) ? "I promised you the whole thing, so: the" : "The") + " front row is that step. Eloise has the left.\""),
   T("marit", "She opens the notebook flat and reads, to the pigeons and to you. \"**THE DARKEST SECRETS OF EVERYONE ON THIS ISLAND.**\" Ordinary: \"Black envelope, wax, a rule about candor. I've read it to them nine times. They stayed for all nine. That's an ovation.\""),
   { choice: [
     { text: "\"Nervous about tonight?\"", steps: [
@@ -73,7 +74,7 @@ SD.scene("marit", 3, "fh", [
     ] },
     { text: "\"Ready for the first lecture?\"", steps: [
       ME("\"Ready for the first lecture?\""),
-      T("marit", "\"**THIRTY-EIGHT NAMES, CALLED ALOUD!** Thirty-eight entrances, and I intend to review every one.\" Ordinary: \"And then mine. I'll say 'here' once. Properly. It's the shortest monologue I've ever loved.\"")
+      T("marit", "\"**ONE WOMAN! ONE STAGE! NO INTERMISSION!**\" Ordinary: \"She had four minutes at Orientation, she spent three of them reading out a book list, and nobody coughed. *Nobody.* I'd kill for that. I'm bringing the notebook for her, not for the history.\"")
     ] },
     { text: "Applaud.", steps: [
       N("You clap, once. Marit bows to the pigeons first, then to you. Below her, Eloise looks up at the sound and says, kindly, \"Orange,\" and goes back to the rail."),
@@ -137,8 +138,8 @@ SD.scene("magnus", 3, "fh", [
   { choice: [
     { text: "\"Did Fiona send you a black card?\"", steps: [
       ME("\"Did Fiona send you a black card?\""),
-      T("magnus", "\"No.\" Fast. \"Beaumont-Lyle got one. He read it aloud in the lift. Twice. By the stack she's carrying, a dozen, give or take. I'm outside the dozen.\""),
-      T("magnus", "\"I'd have put my odds of going at point three.\" The tablet lowers an inch. \"I'm calibrating how I feel about not finding out.\"")
+      T("magnus", "\"No.\" Fast. \"Beaumont-Lyle got one. He read it aloud in the elevator. Twice. It isn't a long ride.\""),
+      T("magnus", "\"I'd put my odds of being asked at point three.\" The tablet lowers an inch. \"So the model was right. I'm calibrating how I feel about that.\"")
     ] },
     { text: "\"Ready for the first lecture?\"", steps: [
       ME("\"Ready for the first lecture?\""),

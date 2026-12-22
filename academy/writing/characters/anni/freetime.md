@@ -113,7 +113,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:942` (8 Zeilen):
+`93-talk-g4.js:943` (8 Zeilen):
 
 - [immer] ` + CAP(e.txt) + `, ` + e.when + `. ` + CAP(e.det) + `. … I am telling you so that somebody in the Commons has it correctly.
 - [immer] "The Judge Circle meets on Mondays at seven, Seminar Room 2B. Bring a ruling you got wrong." A pause. "Everyone has one. The ones who say they have not usually…
@@ -122,7 +122,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [immer] "Four places up on the printed sheet. I have underlined it once." A pause. "Twice would be vanity."
 - [immer] ), AN((s) => ` … + WHERE(s, "georgie") +
 - [immer] "On weekdays at five I read the noticeboards in the Rare Hall. All of them, in order." The pen clicks. "Somebody pins a notice upside down at least once a week…
-- [immer] "The Battle Team practices in the Great Arena on weekdays, from three until six. The stands are open." Precisely. "Spectators may not use flash. It is on the n…
+- [immer] "Spectators at Battle Team practice may not use flash. It is on the notice by the Arena doors." Precisely. "I have read the notice. I appear to be the first."
 
 `93-talk-g4.js:83` (1 Zeilen):
 

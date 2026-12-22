@@ -34,7 +34,7 @@ Ein Riss im Komödianten, eine Sekunde lang; dann sofort wieder Chucks warme Lau
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~449 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_chuck_roof` — 56-arc1-closed.js:559 · ~449 Wörter
+- `umb_chuck_roof` — 56-arc1-closed.js:562 · ~449 Wörter
 
 **Auslöser:**
 - aufgerufen von `umb_design_class` in `umb_design_class` (Tag 5, „Card Design mit Mr. Kaboom“)

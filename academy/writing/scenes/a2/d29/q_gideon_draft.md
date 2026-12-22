@@ -36,9 +36,9 @@ Gideon liest langsam, wie eine Partie im Nachhinein. Jeder Einwand ist ein Satz 
 ## Aus dem Code
 
 **Code-Szenen** (3, zusammen ~523 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_gideon_draft` — 71-q-gideon.js:311 · ~449 Wörter
-- `q_gideon_book` — 71-q-gideon.js:296 · ~51 Wörter
-- `q_gideon_cold_mood` — 71-q-gideon.js:282 · ~23 Wörter
+- `q_gideon_draft` — 71-q-gideon.js:313 · ~449 Wörter
+- `q_gideon_book` — 71-q-gideon.js:298 · ~51 Wörter
+- `q_gideon_cold_mood` — 71-q-gideon.js:284 · ~23 Wörter
 
 **Auslöser:**
 - aufgerufen von `terracebook_read` in System 71-q-gideon-book.js

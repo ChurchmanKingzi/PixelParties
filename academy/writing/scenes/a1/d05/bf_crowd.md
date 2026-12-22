@@ -33,20 +33,21 @@ Großes Ensemble im Vorbeigehen, jede Figur mit einem Auftrittsbild. Leicht, fes
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~614 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_crowd` — 52-bonfire.js:152 · ~614 Wörter
+**Code-Szenen** (1, zusammen ~659 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `bf_crowd` — 52-bonfire.js:168 · ~659 Wörter
 
 **Auslöser:**
 - Ereignis `bf_crowd` → `bf_crowd`, Tag 5 19:20–20:15
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `bf4_wood_other` ← `bf_4` (Tag 4, „Frühstück, Donnerstag (nach Truth or Dare)“) [Option „"I'll find something else to bring."“]
 - `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
 - `date_pippa_met` ← `date_pippa` (Tag 5, „Das Date mit Pippa“)
 
 **Entscheidungen des Spielers:**
 - Auswahl
   - „Hold out a hand when Ashton comes past with the bucket.“ → +bf_rose; Affection ashton +1 (Asked for a rose, and wore it)
-  - „Tell Marit that was a proper entrance.“ (nur wenn !(s.flags || {})[k]) → Affection marit +1 (Praised the entrance)
+  - „Tell Marit that was a proper entrance.“ (nur wenn !(s.flags || {})[k]) → Affection marit +1 (Praised the entrance); +bf_praised_marit
   - „Ask Jessica how the other half is looking so far.“ → Affection jessica +1 (Asked how she found us)
   - „Tell Freya the crate is for everybody.“
 
@@ -57,8 +58,8 @@ Großes Ensemble im Vorbeigehen, jede Figur mit einem Auftrittsbild. Leicht, fes
 - Rowan erfährt ashton_1 („He buys roses at the town boutique on account and has given one to every woman in the yea…“)
 - Rowan erfährt freya_1 („She seems aloof and mysterious on first meeting, for about as long as it takes to hand he…“), hedda_x_minds_freya („She counts Freya's glasses and makes her drink a glass of water for each one.“)
 
-**Figuren (Anzahl Redezeilen):** ashton (2), freya (2), jessica (2), marit (2), cas (1), hedda (1), teobalt (1)
+**Figuren (Anzahl Redezeilen):** ashton (2), freya (2), jessica (2), marit (2), cas (1), hedda (1), livvie (1), rafa (1), teobalt (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- nirgends (noch)
+- `bf_praised_marit` → Freetime marit
 <!-- GEN:END -->

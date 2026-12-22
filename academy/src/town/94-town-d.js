@@ -277,7 +277,7 @@ TALK("enzo", {
   topics: [
     TOPIC("enzo_binder", "Look through his binder.", [
       En("\"Three pages tonight. Tomorrow, three different pages. The binder moves, like the tide.\""),
-      { choice: [...SELL, O("\"Just looking.\"", [En("\"Looking is free. Wanting is expensive.\"")])] }], { repeat: true, noEcho: true, hint: "Shop", time: 4 }),
+      { choice: [...SELL, O("\"Just looking.\"", [En("\"Of course. Of course.\" The binder closes, gently, on your page. \"The cards are shy, my friend. They only open for a buyer.\"")])] }], { repeat: true, noEcho: true, hint: "Shop", time: 4 }),
     TOPIC("enzo_haggle", "\"Knock a coin off?\"", [
       En("\"A COIN?\" He clutches his heart. \"My friend, I haggle in tens. A coin is not a haggle. A coin is an insult with small change.\""),
       LEARN("enzo_dislike_3"), DOWN("enzo", "Haggled over a coin")]),
@@ -302,7 +302,7 @@ TALK("enzo", {
       { choice: [
         O("\"Put everything she brought you in a box and leave it at the police station. No name.\"", [
           En("\"The whole box? To the CONSTABLE?\" He looks at you for a long time. Then he laughs, short. \"You're a hard man. Fine. Tomorrow. No name.\""),
-          En("\"And I keep buying from the kid. Things that are hers. Shells. Sea glass. She still gets her ferry money.\""),
+          En("\"And I keep buying from the kid. Things that are hers. Shells. Sea glass. She still gets her coins.\""),
           { flag: "t8_enzo_returned" }, AFF("enzo", -1, "Made him return the cards"), AFF("dot", 2, "A box of stolen cards turned up at the station"),
           NOTE("enzo", "Bought cards from Nell. You made him leave them at the police station; he still buys shells and sea glass from her.")]),
         O("\"Nothing. Just stop buying cards from a twelve-year-old.\"", [En("\"...Fair.\" He puts the sunglasses back on. \"I'll buy her shells. Shells are honest.\""), AFF("enzo", 1, "Let him off with a warning")])] }], { when: (s) => !!s.flags.t8_nell_sweets, noEcho: true }),

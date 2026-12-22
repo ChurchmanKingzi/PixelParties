@@ -66,9 +66,9 @@
     freddie_drawing: { name: "Freddie's Drawing", kind: 'curio', use: "A keepsake. Freddie drew it for you the morning the last three pages of her sketchbook were finished.",
       text: "A card, drawn in six lines of waterproof pen on a page torn out along the stitching: an octopus with all eight arms folded, one of them holding a towel. Title bar, in capitals: YOU (DEFINITE). Cost: none.",
       px: [".KKKKKKKKKKKKKK.", ".KffffffffffffK.", ".KfKKKKKKKKKKfK.", ".KffffffffffffK.", ".KffffKKKKffffK.", ".KfffKffffKfffK.", ".KfffKfKKfKfffK.", ".KfffKffffKfffK.", ".KffKfKfKfKfKfK.", ".KfKffKffKffKfK.", ".KffKfffKfffKfK.", ".KffffffffffffK.", ".KfKKKKKKKKKKfK.", ".KfKffKKfKKffKK.", ".KfKKKKKKKKKKfK.", ".KKKKKKKKKKKKKK."] },
-    // Georgies Zeichnung (Quest „Ember's Wing“, 71-q-georgie.js): Ember mit genähtem Flügel, darunter FOR MY FRIEND
+    // Georgies Zeichnung (Quest „Ember's Wing“, 71-q-georgie.js): Ember mit genähtem Flügel, darunter NOTHING WRONG WITH HER
     georgie_drawing: { name: "Georgie's Dragon Drawing", kind: 'curio', use: "A keepsake. Georgie drew it for you the Thursday she answered her father's telegram herself.",
-      text: "Ember in green pencil, sitting on a table edge with both wings up, the left one with small careful stitches drawn along it. Underneath, in capitals pressed so hard the paper has gone shiny: FOR MY FRIEND.",
+      text: "Ember in green pencil, sitting on a table edge with both wings up, the left one with small careful stitches drawn along it. Underneath, in capitals pressed so hard the paper has gone shiny: NOTHING WRONG WITH HER.",
       px: [".KKKKKKKKKKKKKK.", ".KffffffffffffK.", ".KffffffffdfffK.", ".KffffffffddffK.", ".KffffNNffdNdfK.", ".KfffNKNNfdNNdK.", ".KffNNNNNNNdffK.", ".KfffffNNNNNffK.", ".KffffNNnnNNNfK.", ".KffffNnnnNNfdK.", ".KffffNNNNNNdfK.", ".KfffffNfffNffK.", ".KffffffffffffK.", ".KfuuffuufuufuK.", ".KffffffffffffK.", ".KKKKKKKKKKKKKK."] },
     // Gideons linker Handschuh (Quest „The File“, 71-q-gideon.js): nach dem Sonntagsanruf ausgezogen, Rowan in die Hand gegeben
     // (Text gilt für alle Fassungen: mit Händedruck, kalt ohne, oder erst auf die spätere Nachfrage; Spieltest 15.12.2026)
@@ -506,7 +506,7 @@
     const it = P.items.noor_ruling, base = it.text;
     Object.defineProperty(it, 'text', { enumerable: true, configurable: true, get: () => {
       let w = null; try { if (typeof S !== 'undefined' && S && typeof INIT === 'function' && typeof LNAME === 'function') w = INIT(S) + '. ' + LNAME(S); } catch (e) {}
-      const t = w ? base + ' And under it, in the same hand: Witness: ' + w + '.' : base;
+      const t = w ? base + ' And under it: Witness, and a ruled line, and on the line, in your own hand, ' + w + '.' : base;
       try { return typeof sub === 'function' ? sub(t) : t; } catch (e) { return t; }   // Anzeige des gewählten Namens (sub in _tail.html)
     } });
   })();

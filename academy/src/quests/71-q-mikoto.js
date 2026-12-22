@@ -268,7 +268,7 @@ scene("q_mikoto_bring", { steps: [
   N("You give him the answers one at a time. He writes each into the fourth column before he'll hear the next."),
   ...ASK_IDS.map(id => IF(REACT_SHOWN(id), SAY("mikoto", ASK[id].react))),
   ...ASK_IDS.map(id => IF((s) => SN.brought(s).indexOf(id) >= 0, TELL(ID, ASK[id].fact))),
-  N("He writes the rest without saying anything, which for Mikoto is a kind of shouting.", { when: (s) => SN.brought(s).length > 3 }),
+  N("He writes the rest without saying anything, and rules a line under every single one.", { when: (s) => SN.brought(s).length > 3 }),
   SAY("mikoto", (s) => { const n = SN.count(s); return n >= SN.MAX ? "\"Ten. That's the column. That's the whole column.\""
     : "\"" + cap(WORDS(n)) + ". " + cap(WORDS(SN.MAX - n)) + " more before the page turns.\" He looks at the empty lines as if they might fill in by themselves."; }),
   { time: 10 },
@@ -544,7 +544,7 @@ scene("q_mikoto_pitch_missed", {
     SN.bring(),
     SELF(),
     { flag: "q_mikoto_missed" },
-    N("Mikoto finds you. He has the notebook shut, which is how you know before he says a word."),
+    N("Mikoto finds you. He has the notebook shut."),
     SAY("mikoto", "\"I did it. The pitch. I laughed after the first sentence, and then it went quiet, and I said the rest anyway. And then the name.\""),
     SAY("mikoto", "\"The man from the board left. Mr. Marrow. He's got a voice you have to lean in for. He said 'another meeting' and he went. It was exactly the thing. The top of the list.\"", { when: MARROW }),
     SAY("mikoto", "\"I listened for the pen. In the second row. It didn't come.\"", { when: F("q_mikoto_pen") }),
@@ -588,7 +588,7 @@ scene("q_mikoto_release", {
       OPT("\"Are you going to open it?\"", [
         SAY("mikoto", "\"No. Never. This one stays shut. It's going on the windowsill with the skeletons. They'll like it.\"") ]),
       OPT("Stand next to him and say nothing.", [
-        N("You stand next to him and look at the shelf. He leans about an inch, which for him is a great deal."), AFF(ID, 1, "Stood with me at the shelf") ])
+        N("You stand next to him and look at the shelf. After a while he leans. It's more than an inch, this time."), AFF(ID, 1, "Stood with me at the shelf") ])
     ] },
     SAY("mikoto", "\"I bought two. One for the windowsill.\" He holds the other out. \"One for you. You asked everybody. It's partly yours.\""),
     { item: SN.ITEM },
@@ -607,7 +607,7 @@ scene("q_mikoto_e_trixie", { steps: [
 ] });
 scene("q_mikoto_e_nathan", { steps: [
   { show: "nathan" },
-  SAY("nathan", "\"MIKOTO NAMED A SET. I told my mama on the phone. She said 'who's Mikoto?' and I said 'THE SKELETON GUY', and she said 'oh, him, good for him'.\""),
+  SAY("nathan", "\"MIKOTO NAMED A SET. I told my mom on the phone. She said 'who's Mikoto?' and I said 'THE SKELETON GUY', and she said 'oh, him, good for him'.\""),
   SAY("nathan", "\"And my Choirs are in it.\" Quieter. \"I thought they were from the first box. They're not. Somebody MADE them. For us. That's better, isn't it. That's way better.\""),
   { flag: "q_mikoto_echo_nathan" }, { time: 3 }
 ] });
@@ -624,7 +624,7 @@ scene("q_mikoto_e_eberhart", { steps: [
 ] });
 scene("q_mikoto_e_mikoto", { steps: [
   { show: "mikoto" },
-  SAY("mikoto", "\"People stop me in corridors. Maggie quoted a number at me. Bee-chan gave it a name back. Ebi said one sentence about it, which for Ebi is a speech.\""),
+  SAY("mikoto", "\"People stop me in corridors. Maggie quoted a number at me. Bee-chan gave it a name back. Ebi said a whole sentence about it. With a verb.\""),
   N("He takes a postcard out of the notebook. A gray mountain on the front, North Crown Institute in small print. On the back, in a sharp, slanted hand, one word."),
   SAY("mikoto", "\"'Acceptable.' From Isolde. Ebi says it's the best word she has. She must have seen the back of the pack.\" He turns it over twice. \"She knows my name. It's on the back.\""),
   { flag: "q_mikoto_postcard" }, LEARN("isolde_x_postcard_mikoto"),

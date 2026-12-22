@@ -50,8 +50,8 @@ Schnelle Bühnenszene vor Publikum: Gideons gedrechselte Kälte gegen Inyas scha
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1471 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lounge_first` — 33-lounge-a.js:2201 · ~1471 Wörter
+**Code-Szenen** (1, zusammen ~1470 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `lounge_first` — 33-lounge-a.js:2201 · ~1470 Wörter
 
 **Auslöser:**
 - aufgerufen von `ferry_prologue` in `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
@@ -73,7 +73,7 @@ Schnelle Bühnenszene vor Publikum: Gideons gedrechselte Kälte gegen Inyas scha
 
 **Entscheidungen des Spielers:**
 - „What do you do?“ [wenn nicht inya_waits_nerves]
-  - „"Hold on. I'm not anybody's hurdle. If she wants a game with you, she's earned one by standing there for twenty minutes…“ (nur wenn (!defended_inya_publicly&&!stepped_past_inya))
+  - „"Hold on. I'm not anybody's hurdle. If she wants a game with you, she's earned one by standing there since breakfast."“ (nur wenn (!defended_inya_publicly&&!stepped_past_inya))
   - „"Was I wrong to say it? I'd rather ask you than guess."“ (nur wenn (defended_inya_publicly&&!inya_asked_back))
   - „"At least tell me your name. I'd like to know who I stood up for."“ (nur wenn (defended_inya_publicly&&!met_inya))
   - „"All right. If she's willing, I'll play her. That's easy enough."“ (nur wenn !stepped_past_inya)

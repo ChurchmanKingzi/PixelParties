@@ -24,6 +24,7 @@ Vor dem Ladder Board auf dem Quad spottet Gideon Pryce über „the cove's witch
 - `sf_defend_hushed` („Leave it, Sammy“): Sammy schweigt; er hatte Satz Nummer 31 bereit. Fiona: „You stood next to me … that is the part that counts.“
 - Auf jedem Pfad: Gideon nennt den Mantel „a penance“; Fiona schließt den Schirm: „the bravest garment on this Quad … And we are all going to the same place in the end, Mr Pryce. Some of us are simply dressed for it.“ Gideon: „How resourceful.“ Dann hält sie den Schirm über beide.
 - Marit auf einer Bank: mit `sf_sammy_spoke` will sie Sammy als „DARK STRANGER“ für eine Inszenierung; sonst feiert sie den Raben.
+- Fiona-Route: Am Ende passt unter den Schirm auch Rowan.
 - Setzt REL sammy–fiona (Freunde), `sf_stage` = 3.
 
 ## Ton
@@ -37,8 +38,8 @@ Kurze, spitze Konfrontation unter vielen Zuschauern, dann ein stiller, warmer Na
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~913 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `sf_defend` — 43-sammy-fiona.js:378 · ~913 Wörter
+**Code-Szenen** (1, zusammen ~968 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `sf_defend` — 43-sammy-fiona.js:378 · ~968 Wörter
 
 **Auslöser:**
 - aufgerufen von `sf_defend_hook` in `sf_defend_hook` (Tag 12, „Fiona verteidigen (Auslöser)“)
@@ -76,7 +77,8 @@ Kurze, spitze Konfrontation unter vielen Zuschauern, dann ein stiller, warmer Na
 - Notiz marit: „Wants Sammy, coat and all, as the Dark Stranger in one of her productions.“ — wenn sf_sammy_spoke
 - rowan, sammy, fiona bezeugen marit_2 („She has already founded a drama society and cast people who did not a…“) — wenn sf_sammy_spoke
 - Haltung sammy→marit +1 (Wanted him as her Dark Stranger) — wenn sf_sammy_spoke
-- Notiz fiona: „Says people defend her from herself, but nobody had ever defended her from somebody else …“ — wenn nicht sf_defend_hushed
+- Notiz fiona: „Says people defend her from herself, but nobody had ever defended her from somebody else …“ — wenn nicht sf_defend_hushed › wenn !sf_defend_rowan
+- Notiz fiona: „Says people defend her from herself, but nobody had ever defended her from somebody else …“ — wenn nicht sf_defend_hushed › wenn sf_defend_rowan
 - rowan, sammy bezeugen fiona_x_never_defended („People defend her from herself, but nobody had ever defended her from…“) — wenn nicht sf_defend_hushed
 - Haltung fiona→sammy +2 (Defended her to Gideon in his own voice) — wenn nicht sf_defend_hushed
 - Affection sammy +2 (Gave me the room) — wenn nicht sf_defend_hushed › wenn sf_defend_room
@@ -91,7 +93,7 @@ Kurze, spitze Konfrontation unter vielen Zuschauern, dann ein stiller, warmer Na
 - +rel_sammy_fiona
 - $sf_stage = 3
 
-**Figuren (Anzahl Redezeilen):** sammy (14), fiona (7), gideon (7), marit (3)
+**Figuren (Anzahl Redezeilen):** sammy (14), fiona (8), gideon (7), marit (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `sf_defend_hushed` → `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“)

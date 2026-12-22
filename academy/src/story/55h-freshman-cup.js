@@ -122,7 +122,8 @@ const NM = { georgie: "Georgie", inya: "Inya", gideon: "Gideon", magnus: "Magnus
 const POOLS = {
   1: () => ["leona", "sammy", "trixie", "mikoto"],
   2: (w) => w ? ["noor", "eberhart"] : ["hedda", "tobias"],
-  3: (w) => w === 2 ? ["gideon", "magnus"] : w === 1 ? ["ashton", "sammy", "tobias"] : ["hedda", "trixie", "mikoto", "leona"],
+  // Feste Schlusstabelle (CUT_READ): bei 2–0 kommt Magnus vor Gideon, bei 1–1 nie Ashton (er steht am Ende auf Platz acht, wenn Rowan draußen ist)
+  3: (w) => w === 2 ? ["magnus"] : w === 1 ? ["sammy", "tobias", "mikoto"] : ["hedda", "trixie", "mikoto", "leona"],
   4: (w) => w === 3 ? ["gideon", "magnus"] : w === 2 ? ["ashton"] : w === 1 ? ["nathan"] : ["trixie", "hedda", "mikoto", "leona"]
 };
 const ALLO = ["leona", "sammy", "trixie", "mikoto", "noor", "eberhart", "hedda", "tobias", "gideon", "magnus", "ashton", "nathan"];
@@ -634,8 +635,8 @@ scene("cup_r4", { steps: [
   { show: "fiona" },
   N("In Dome 2 a pale girl in black lace wins her third game, and half the room looks surprised. Her own bungalow, at the rail, does not look surprised at all."),
   { exit: "fiona" },
-  { show: "sammy" },
-  SAY("sammy", "\"Two and two,\" he announces to you, low and doom-laden. Then, in his ordinary voice, delighted: \"Two and TWO! I'm the exact middle of the whole year!\""),
+  IF((s) => V(s).cup_o4 !== "sammy", { show: "sammy" }),
+  IF((s) => V(s).cup_o4 !== "sammy", SAY("sammy", "\"Two and two,\" he announces to you, low and doom-laden. Then, in his ordinary voice, delighted: \"Two and TWO! I'm the exact middle of the whole year!\"")),
   { exit: "sammy" },
   AT("14:55"),
   STEP(6)
@@ -929,6 +930,8 @@ scene("cup_f8_b", { steps: [
 // ═══════════════ Tag 20: Finale und Preis ═══════════════
 const FINAL_INTRO = [N("The final. Game one goes the way finals go in your head at night. Turn six: you hold your counter for a better moment. The better moment never comes."),
   N("Game one, lost. Game two, yours, fast and almost angry. One each. The lamp goes green for the third.")];
+const FIN_G = (s) => { const f = BR(s).fin; return f[0] === "georgie" && f[1] === "gideon" && f[2] === "georgie"; };
+const FIN_I = (s) => { const f = BR(s).fin; return f[0] === "inya" && f[1] === "gideon" && f[2] === "gideon"; };
 scene("cup_f8_c", { steps: [
   AT("16:40"),
   { when: NOT(ALIVE("final")), jump: "watch" },
@@ -938,11 +941,23 @@ scene("cup_f8_c", { steps: [
   N("Behind the green lamp, a boy behind a tripod has taped every turn of it, for a chair with nobody in it."),
   { jump: "prize" },
   { label: "watch" },
-  N((s) => { const f = BR(s).fin;
-    if (f[0] === "georgie" && f[1] === "gideon") return "The final: Georgie Santa against Gideon Pryce, best of three. Georgie wins it two–nil, with the small frown she wears when a thing is going exactly as calculated.";
-    return "The final: " + NM[f[0]] + " against " + NM[f[1]] + ", best of three, and " + NM[f[2]] + " takes it."; }),
-  IF((s) => BR(s).fin[1] === "gideon" && BR(s).fin[2] !== "gideon", N("Gideon does nothing wrong. It is not close. Behind the lamp a boy on a tripod tapes every turn for a chair with nobody in it.")),
-  IF((s) => V(s).cup_seat === "room", SAY("nathan", "\"She's FOURTEEN. When I was fourteen I lost to a VENDING MACHINE.\"")),
+  // Georgie–Gideon (der Regelfall) oder Inya–Gideon (Rowan auf Setzplatz 8 schlägt Georgie und verliert gegen Inya)
+  IF(FIN_G, N("The final: Georgie Santa against Gideon Pryce, best of three. Georgie comes up the steps with her lips moving. Fourteen. She asks the judge whether she may sit, and then she sits, and stops being shy.")),
+  IF(FIN_G, N("Gideon squares his deck to the table's edge and does not offer his hand. Georgie doesn't notice. She is counting his sleeves.")),
+  IF(FIN_G, N("Game one. For six turns he has the better board. On the seventh three eggs open, one after the other, in the order she laid them, and after that he hasn't got a board.")),
+  IF(FIN_G, SAY("vivienne", "\"Did she *count* to that, darling?\"")),
+  IF(FIN_G, SAY("bex", "\"She's been counting since the steps, Vivienne. I think she's still going.\"")),
+  IF(FIN_G, N("In game two he finds the answer he needed in game one. She waits until he has spent it. His gloved hand comes to rest on the edge of the table, and stays there after the lamp has gone out.")),
+  IF(FIN_G, N("Two–nil. Georgie has the small frown she wears when a thing is going exactly as calculated. The noise reaches her a good three seconds late; you can see it arrive.")),
+  IF(FIN_I, N("The final: Inya against Gideon Pryce, best of three. She takes the steps two at a time and is shuffling before the lamp goes green.")),
+  IF(FIN_I, N("Game one is hers, in nine minutes, under a heap of rabbits. The Commons end of the stands makes a noise you can feel through the seat.")),
+  IF(FIN_I, SAY("vivienne", "\"Somebody has just *rushed* a Pryce, darling. I didn't know it was allowed.\"")),
+  IF(FIN_I, N("Game two he takes away from her one card at a time. For every rabbit he has an answer, and he lays each answer down square. The gloved hand on the edge of the table never moves.")),
+  IF(FIN_I, N("The third goes to the last turn. He wins it by one. Inya turns over the top card of her deck, looks at it, and shows it to him: it was the next one.")),
+  IF(FIN_I, SAY("inya", "\"Rude,\" she tells it, quite clearly, into the stage microphone.")),
+  IF((s) => FIN_G(s) || FIN_I(s), N("Behind the lamp a boy at a tripod has taped every turn, for a chair with nobody in it.")),
+  IF((s) => !FIN_G(s) && !FIN_I(s), N((s) => { const f = BR(s).fin; return "The final: " + NM[f[0]] + " against " + NM[f[1]] + ", best of three, and " + NM[f[2]] + " takes it."; })),
+  IF((s) => FIN_G(s) && V(s).cup_seat === "room", SAY("nathan", "\"She's FOURTEEN. When I was fourteen I lost to a VENDING MACHINE.\"")),
   IF((s) => V(s).cup_seat === "maisie", SAY("maisie", "\"Not a wasted card in it. Lovely bit of engineering, that, love.\"")),
   { label: "prize" },
   AT("17:30"),

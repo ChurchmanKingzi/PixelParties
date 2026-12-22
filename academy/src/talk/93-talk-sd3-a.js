@@ -40,7 +40,7 @@ SD.scene("hedda", 3, "fh", [
 
 SD.scene("livvie", 3, "fh", [
   N("Livvie has claimed an upturned crate beside Mama's sink and is drying plates two to a minute, the clipboard wedged against the flour tin so she can read it without turning her head. On the sill sits a stack of fresh pencils, sorted by length."),
-  T("livvie", "\"Rowan. Sorry, eleven plates.\" She waits out the eleventh. \"Notebooks are three coins at the Campus Store, pencils one each, six for four. I priced it before breakfast. Take two to the Lecture Hall. Everybody brings one, and one always snaps.\""),
+  T("livvie", "\"Rowan. Sorry, four more plates.\" She waits out the fourth. \"Notebooks are three coins at the Campus Store, pencils one each, six for four. I priced it before breakfast. Take two to the Lecture Hall. Everybody brings one, and one always snaps.\""),
   { choice: [
     { text: "\"Did Fiona's cards come by yet?\"", steps: [
       ME("\"Did Fiona's cards come by yet?\""),
@@ -71,7 +71,7 @@ SD.scene("ed", 3, "fh", [
     ] },
     { text: "\"Looking forward to the Lecture Hall?\"", steps: [
       ME("\"Looking forward to the Lecture Hall?\""),
-      T("ed", "\"I looked in at the door yesterday.\" He lowers his voice, as if the hall might hear. \"There's a window ledge. A REAL one, wide as a fence rail. I measured it with my hand.\" The bandage demonstrates. \"For research. Don't tell Professor Ashdown.\""),
+      T("ed", "\"I found it yesterday, during the Charter bit.\" He lowers his voice, as if the hall might hear. \"There's a WINDOW LEDGE. A real one, wide as a fence rail. I measured it with my hand on the way out.\" The bandage demonstrates. \"For research. Don't tell Professor Ashdown.\""),
     ] },
     { text: "\"What's that sticking out of your pocket?\"", steps: [
       ME("\"What's that sticking out of your pocket?\""),
@@ -157,7 +157,7 @@ SD.scene("leona", 3, "fh", [
     ] },
     { text: "\"Nervous about the first lecture?\"", steps: [
       ME("\"Nervous about the first lecture?\""),
-      T("leona", "\"No.\" Mild. \"Professor Ashdown calls the roll from paper, I'm told. A roll call is Rule one in practice. Everyone is mentioned early, so nobody can claim afterward that they weren't there.\" A pause. \"I'll listen to how she says the odd names.\""),
+      T("leona", "\"No.\" Mild. \"A history lecture is a mystery told by somebody who has already read the last page.\" A pause. \"I would like to know whether she plays fair. I'll be listening for what she skips.\""),
     ] },
     { text: "\"And the mixer on Friday?\"", steps: [
       ME("\"And the mixer on Friday?\""),

@@ -32,8 +32,8 @@ Lampen, Kartenklackern, Vorfreude; Ranas Einsamkeit als Gegenton.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~1718 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_practice` — 55j-cup-week.js:206 · ~1613 Wörter
+**Code-Szenen** (2, zusammen ~1719 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `cup_practice` — 55j-cup-week.js:206 · ~1614 Wörter
 - `cup_cap_pays` — 55j-cup-week.js:337 · ~105 Wörter
 
 **Auslöser:**

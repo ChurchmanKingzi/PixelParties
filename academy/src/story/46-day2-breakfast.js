@@ -107,7 +107,7 @@ scene("day2_breakfast", {
     WITNESS(AT_TABLE.concat(["dmitri"]), "dmitri_x_no_mornings"),
     N("A mug slides along the table and stops at your elbow, handle turned your way. Baylee doesn't look up from his eggs."),
     LEARN("baylee_x_leaves_coffee"),
-    SAY("nathan", "\"Rowan. Rowan.\" He has stopped eating, which is how you know. \"What if I'm last. What if I'm a hundred and forty-FOUR.\""),
+    SAY("nathan", "\"Rowan. Rowan.\" He has stopped eating, which is how you know. \"The card says PROVISIONAL. What if they counted again. What if I'm a hundred and forty-FOUR.\""),
     { choice: [
       { text: "\"Then the only way is up.\"", steps: [
         ME("\"Then the only way is up.\""),
@@ -120,7 +120,7 @@ scene("day2_breakfast", {
         N("Nathan eats his eggs. He eats them very fast, but he eats them."),
         AFF("odalys", 1, "Backed up the house rule") ] },
       { text: "Say nothing. Drink the coffee.", steps: [
-        N("You drink the coffee. It is strong enough to stand a spoon in. Beside you, Baylee drinks his, at exactly the same speed."),
+        N("You drink the coffee. It arrives like a hand between the shoulder blades. Beside you, Baylee drinks his, at exactly the same speed."),
         SAY("baylee", "\"Good coffee.\""),
         SAY("nathan", "\"That's not an ANSWER, Baylee!\""),
         SAY("baylee", "\"Yup.\""),

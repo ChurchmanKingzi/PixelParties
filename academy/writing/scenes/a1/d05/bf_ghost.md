@@ -33,7 +33,7 @@ Gruselig im besten Lagerfeuer-Sinn, dann ein Lacher als Ventil. Fiona trägt die
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~423 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_ghost` — 52-bonfire.js:382 · ~423 Wörter
+- `bf_ghost` — 52-bonfire.js:413 · ~423 Wörter
 
 **Auslöser:**
 - Ereignis `bf_ghost` → `bf_ghost`, Tag 5 21:40–21:55

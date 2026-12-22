@@ -626,10 +626,12 @@ scene("chat_georgie", {
         NOTE("georgie", "Likes the part of a tournament after the last handshake, when people share sandwiches."),
         { time: 3 }
       ] },
-      { text: "\"Have you met Branden? Flame-orange hair, about ten?\"", when: (s)=>!!s.flags["met_branden"]&&!s.flags["chat_georgie_4"], steps: [
-        { say: "rowan", text: "\"Have you met Branden? Flame-orange hair, about ten?\"" },
-        { say: "georgie", text: "\"…Yes.\" Barely audible. \"He's at every nationals. Since I was eleven.\"" },
-        { say: "georgie", text: "\"He asks me for a game every time. In the corridor, usually. Once in a lift.\" She thinks about it. \"He's very good. He plays as if the game might run away if he doesn't hurry.\"" },
+      { text: (s)=> s.flags["georgie_said_after"] ? "\"Does Branden ask you every year?\"" : "\"Have you met Branden? Flame-orange hair, about ten?\"", when: (s)=>!!s.flags["met_branden"]&&!s.flags["chat_georgie_4"], steps: [
+        { when: (s)=>!!s.flags["georgie_said_after"], say: "rowan", text: "\"Does Branden ask you every year?\"" },
+        { when: (s)=>!!s.flags["georgie_said_after"], say: "georgie", text: "\"At every nationals. Every single one.\" Barely audible." },
+        { when: (s)=>!s.flags["georgie_said_after"], say: "rowan", text: "\"Have you met Branden? Flame-orange hair, about ten?\"" },
+        { when: (s)=>!s.flags["georgie_said_after"], say: "georgie", text: "\"…Yes.\" Barely audible. \"He's at every nationals. Every single one.\"" },
+        { say: "georgie", text: "\"He asks me for a game every time. In the corridor, usually. Once in an elevator.\" She thinks about it. \"He's very good. He plays as if the game might run away if he doesn't hurry.\"" },
         LEARN("georgie_9"),
         { choice: [
           { text: "\"Has he ever beaten you?\"", steps: [

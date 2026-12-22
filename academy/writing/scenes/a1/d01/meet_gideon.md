@@ -27,7 +27,7 @@ Rowan setzt sich auf den Hocker gegenüber Gideon, der ihm Fragen stellt, bevor 
 - Menü am Tisch (solange offen): selbst spielen → `table_challenge_gideon`; für Inya bürgen → `table_vouch`; Inya spielen (nicht nach `inya_accepted_rowan`; mit `inya_shut_out` ohne Vergebung spielt Inya nur „For the table“) → `table_rowan_vs_inya`; „second table“ (nur mit `noor_ruled`) → `table_settle`.
 - Deck (`deck_gideon`): Guardians of the Treasure Cave (Guardian Beasts Ma, Hou, Hu; Zhu; First Circle of Hell). Mit `saw_beasts` erkennt Rowan es aus dem Spiel gegen den Deckhelfer (+2); über die Schulter schauen lehnt Gideon scharf ab. Rowan murmelt die Schwäche des Decks vor sich hin („It only breaks if something lands in your pile and nothing is there to delete it“) – Gideon weiß nun, dass Rowan Decks liest. `deck_known_gideon` (oder `deck_skipped_gideon`).
 - Langes Gespräch (`chat_gideon`, auch an späteren Tagen über die Freizeit): erster an Bord, vierzig Minuten vor allen („A table that nobody is at is merely furniture“ / „A position“); Handschuhe aus „Manners“, nicht wegen der Haut; spielte zuerst aus einem Buch, dann durch Verlieren; liest Gesichter, genießt nur den Moment, bevor der Gegner versteht. Rowan kann ihm anvertrauen, dass er online gelernt hat (`gideon_knows_online`, Gideon verspricht Schweigen), den Waschsalon nennen oder schweigen. Gideon kennt die Cove nur aus Plänen (hat er Rowans oder Inyas Gepäck hinuntergetragen, auch vom Weg aus): sie ist der einzige Teil der Akademie, den man vom Tower nicht sieht; Rowan kann ihn in die Cove einladen (`gideon_invited`, +3: „People do not, as a rule, invite me to things“).
-- An Land (`isle_gideon`, Trial-Domes-Vorplatz vor den Placements): Gideon steht abseits der Spectral-Erstklässler. Löst ein: Duffel selbst zur Tür getragen und die Cove vom Weg aus gesehen (`ferry_table_won`); Koffer unbeschädigt, Rowan klagte nicht am Hügel (`ferry_table_lost`); er trug Inyas Duffel mit Hase am Reißverschluss an acht Veranden vorbei (`ferry_inya_won`); Inya trug alle vier Koffer und wies den Träger ab (`ferry_inya_lost`); jeder trug sein eigenes (`ferry_table_settled`). Um halb zwei werden alle achtunddreißig Erstklässler gemeinsam aufgerufen; er liest die öffentliche Ergebnisliste und sucht Rowans Namen zuerst. Fragt Rowan nach Nervosität: er richtet die Handschuhe („nervous of whoever is holding the ruler“). Ohne Einladung: in der Aussicht aus Suite fünf „There is nobody in it whom I know.“ Zweiter Besuch: kleines schwarzes Notizbuch.
+- An Land (`isle_gideon`, Trial-Domes-Vorplatz vor den Placements): Gideon steht abseits der Spectral-Erstklässler. Löst ein: Duffel selbst zur Tür getragen und die Cove vom Weg aus gesehen (`ferry_table_won`); Koffer unbeschädigt, Rowan klagte nicht am Hügel (`ferry_table_lost`); er trug Inyas Rucksack mit Hase am Reißverschluss die Cove hinauf bis Bungalow 3, vor den Augen der ganzen Reihe (`ferry_inya_won`); Inya trug alle vier Koffer und wies den Träger ab (`ferry_inya_lost`); jeder trug sein eigenes (`ferry_table_settled`). Um halb zwei werden alle achtunddreißig Erstklässler gemeinsam aufgerufen; er liest die öffentliche Ergebnisliste und sucht Rowans Namen zuerst. Fragt Rowan nach Nervosität: er richtet die Handschuhe („nervous of whoever is holding the ruler“). Ohne Einladung: in der Aussicht aus Suite fünf „There is nobody in it whom I know.“ Zweiter Besuch: kleines schwarzes Notizbuch.
 - Duell an Land (`chal_gideon`, bis 13:00, nur einmal): Gideon spielt nie ohne Einsatz – zehn oder zwanzig Smug Coins, Georgies Shimmering Dragonegg gegen seinen prismatischen Guardian Beast Long (nur mit `georgie_gave_egg`) oder eine ehrliche Antwort zu einer Frage seiner Wahl (`gideon_owed_answer` bei Niederlage). Gewinnt er das Ei: `gideon_has_georgie_egg`.
 
 ## Ton
@@ -43,12 +43,12 @@ Gideon trägt alles: gedrechselte, kühle Höflichkeit, jede Frage ein Verhör, 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~4383 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (5, zusammen ~4388 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_gideon` — 33-lounge-a.js:9 · ~1191 Wörter
 - `deck_gideon` — 33-lounge-a.js:441 · ~277 Wörter
 - `chat_gideon` — 33-lounge-a.js:212 · ~1537 Wörter
-- `isle_gideon` — 33-lounge-a.js:2840 · ~687 Wörter
-- `chal_gideon` — 46-isle-challenge.js:600 · ~691 Wörter
+- `isle_gideon` — 33-lounge-a.js:2840 · ~692 Wörter
+- `chal_gideon` — 46-isle-challenge.js:601 · ~691 Wörter
 
 **Auslöser:**
 - Platz `ferry_lounge` (gideon) → `ferry_gideon`

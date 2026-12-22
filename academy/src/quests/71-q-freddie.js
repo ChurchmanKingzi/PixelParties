@@ -9,7 +9,7 @@
 // KEIN Questlog, keine Toasts. Kalender nur für feste Termine (die Nacht nach dem Sturm, der Morgen am Strand, der erste Vormittag an
 // der Boje); sonst erinnert Freddie im Gespräch („When are we diving?“) und das Skizzenbuch zeigt, was Rowan gehört hat.
 //
-// WANN: Tag 8–70 (ab den Job-Aushängen, Freddies Tagesplan mit Kasse steht), nicht an BLOCK-Tagen. Start bei den Tide Pools 13:00–16:30,
+// WANN: Tag 8–50 (ab den Job-Aushängen, Freddies Tagesplan mit Kasse steht; später läge die Sturmnacht in der Ausgangssperre ab Tag 67), nicht an BLOCK-Tagen. Start bei den Tide Pools 13:00–16:30,
 //   Freddie laut Tagesplan dort, trocken. In Sunny-Läufen ist Freddie Opfer: der Rahmen sperrt den Start ab Tag 26 bis memories_back_freddie;
 //   eine laufende Quest schützt sie (STORY.quest.protects). Freddie ist nie Wirt; keine Visitor-Fassung nötig.
 // ABLAUF
@@ -123,7 +123,7 @@ const NUMW = ["zero", "one", "two", "three", "four", "five", "six", "seven", "ei
 // Sperrtage (Lehren aus den ersten Quests): Ladder-Ruf, Cup, Sturm, die Nacht an der Tür und der Morgen danach, Zwischenprüfungen
 const BLOCK = new Set([12, 19, 20, 23, 26, 27, 47]);
 const NEXT_OK = (d) => { while (BLOCK.has(d)) d++; return d; };
-const START_OK = (s) => s.day >= 8 && s.day <= 70 && !BLOCK.has(s.day) && UP(ID)(s);
+const START_OK = (s) => s.day >= 8 && s.day <= 50 && !BLOCK.has(s.day) && UP(ID)(s);
 // Tage, an denen ein fester Abend trocken bleibt (weather.js DRY und feste Ereignisse): dort keinen Sturm buchen
 const NOSTORM = new Set([5, 6, 7, 12, 13, 18, 24, 25]);
 // Nächte mit fester Szene der Hauptgeschichte (Viktors Ruinen-Nacht, 58-arc1-inside.js umb_ruins_ask/go: Tag 15, sonst 17, 22:00 bis zum
@@ -141,7 +141,7 @@ Q.def(ID, {
   window: START_OK,
   cheat: (s) => {
     if (s.day < 8) s.day = 9;
-    while (!START_OK(s) && s.day < 70) s.day++;
+    while (!START_OK(s) && s.day < 50) s.day++;
     s.minutes = MIN(13, 30);
     s.flags = s.flags || {}; s.vars = s.vars || {};
     s.flags.met_freddie = true;
@@ -746,7 +746,7 @@ scene("q_freddie_beach", {
     N("After a while the dark dot lets go of the buoy and starts back: a long, easy crawl, splashing far too much, the way she always swims. She doesn't look up on the way in. She never does."),
     { show: "freddie" },
     N("She stands up in the shallows, pushes the mask up onto her forehead, and sees you."),
-    N("She stops. The water runs off her. For a moment she doesn't say anything at all, which you have never seen."),
+    N("She stops. The water runs off her."),
     FR(`"Oh," she says. Not loud.`),
     { choice: [
       OPT(`"Well swum."`, [N("She laughs, once, a bit wet. \"That's not how it works. Nobody lost.\"")]),

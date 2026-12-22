@@ -32,8 +32,8 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~921 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_draft` — 97a-rally-shop.js:279 · ~921 Wörter
+**Code-Szenen** (1, zusammen ~938 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `rl_draft` — 97a-rally-shop.js:279 · ~938 Wörter
 
 **Auslöser:**
 - Platz `card_shop` (dex) → `rl_draft`

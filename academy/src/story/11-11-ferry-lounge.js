@@ -222,7 +222,7 @@ scene("table_vouch", {
           goto: "opt_6"
         },
         {
-          text: "\"Never mind my standing. She's waited twenty minutes and she's beaten three people. That should be enough for anyone.\"",
+          text: "\"Never mind my standing. She's waited since breakfast and she's beaten three people. That should be enough for anyone.\"",
           goto: "opt_7"
         }
       ]
@@ -258,7 +258,7 @@ scene("table_vouch", {
     { label: "opt_7" },
     {
       say: "rowan",
-      text: "\"Never mind my standing. She's waited twenty minutes and she's beaten three people. That should be enough for anyone.\""
+      text: "\"Never mind my standing. She's waited since breakfast and she's beaten three people. That should be enough for anyone.\""
     },
     {
       say: "gideon",

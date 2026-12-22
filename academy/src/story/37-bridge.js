@@ -13,7 +13,7 @@ scene("ferry_abel", {
     { text: "The man at the wheel is barrel-chested, with a full white beard and a blue bowler hat gone soft with age. His face is the color and texture of a good saddle." },
     { text: "The wheelhouse is warm and bright with brass. He has both hands on the wheel, with his feet planted apart, as if the whole ship were a very large, very slow horse that needed to be reminded who was riding it." },
     { text: "Just inside the door, under a tarpaulin, sits a small crate that smells of ice and harbor." },
-    { say: "abel", alias: "The captain", text: "\"Thirty-seven and — hold on. Thirty-eight! There you are. I counted thirty-seven.\"" },
+    { say: "abel", alias: "The captain", text: "\"Thirty-seven on my third go round, and — hold on. Thirty-eight! There you are. You'll be the one from under the lifeboat.\"" },
     { text: "He does not turn round." },
     { choice: [
       { text: "\"Good morning, Captain.\"", steps: [
@@ -1693,7 +1693,7 @@ scene("chat_freya_ferry", {
         { text: "A long arm comes down. She unscrews the cap, fills it without looking, and holds it out in your general direction." },
         { choice: [
           { text: "Take it.", steps: [
-            { text: "It is scalding, and strong enough to stand a spoon in." },
+            { text: "It is scalding, and it tastes of steel and no nonsense." },
             { say: "freya", text: "\"Wait. We do this properly. A toast.\"" },
             { say: "rowan", text: "\"With coffee?\"" },
             { say: "freya", text: "\"With whatever is in the hand. To whoever bolted this bench to the deck. Nobody has ever thanked him.\"" },
@@ -1984,7 +1984,7 @@ scene("row_b2", {
     { when: (s)=>!!s.flags["b2_knew_hedda"] && !s.flags["hedda_signed"] && !!s.flags["b2_saw_petition"], say: "hedda", text: "\"Vance! The one who wouldn't sign on a boat! Here's an easier one: are you for the sausage or against the sausage?\"" },
     { say: "rowan", text: "\"I — what sausage?\"" },
     { when: (s)=>!s.flags["supper_done"], say: "hedda", alias: "Girl with a paintbrush", text: "\"THE sausage. The one in the stew they're going to serve tonight. Do you know what is in a sausage? Do you? I've brought a leaflet.\"" },
-    { when: (s)=>!!s.flags["supper_done"], say: "hedda", text: "\"THE sausage. The one in the stew you've just eaten. I said 'mostly', and mostly is not an answer. Do you know what is in a sausage? Do you? I've brought a leaflet.\"" },
+    { when: (s)=>!!s.flags["supper_done"], say: "hedda", text: "\"THE sausage. There wasn't one tonight. There was a stock cube, and a stock cube is how it STARTS. Do you know what is in a sausage? Do you? I've brought a leaflet.\"" },
     LEARN("hedda_2"),
     { text: "She has indeed brought a leaflet. It is four pages long." },
     { when: (s)=>!s.flags["b2_knew_freya"], say: "freya", alias: "Girl under a book", text: "\"Hedda.\" The book does not move. \"Let the boy sit down first.\"" },
@@ -2352,14 +2352,14 @@ scene("isle_teobalt", {
     { say: "teobalt", text: "\"Rare Hall to this spot is two hundred and twelve paces. I am drawing up the year, and a year begins with how long it takes to get to it.\"" },
     LEARN("teobalt_x_paces"),
     { say: "teobalt", text: "\"I should tell somebody this. My roommate wrote a document for our room. Headings only: who has the desk by the window, when the lamp goes off, where shoes live.\"" },
-    { say: "teobalt", text: "\"Park Jun-ho. I returned it within the hour. With eleven numbered comments.\"" },
+    { say: "teobalt", text: "\"Park Jun-ho. I returned it within the hour. With nineteen numbered comments.\"" },
     LEARN("teobalt_x_roommate_junho"),
-    FEEL("teobalt", "junho", 1, "Took his eleven comments well"),
+    FEEL("teobalt", "junho", 1, "Took his nineteen comments well"),
     { flag: "rel_junho_teobalt" },
     { choice: [
-      { text: "\"Eleven. Is that a declaration of war?\"", steps: [
-        { say: "rowan", text: "\"Eleven. Is that a declaration of war?\"" },
-        { say: "teobalt", text: "\"I feared he would take it so, for the length of comment one. He read all eleven. He thanked me for comment four, and adopted comment seven *word for word*.\"" },
+      { text: "\"Nineteen. Is that a declaration of war?\"", steps: [
+        { say: "rowan", text: "\"Nineteen. Is that a declaration of war?\"" },
+        { say: "teobalt", text: "\"I feared he would take it so, for the length of comment one. He read all nineteen. He thanked me for comment four, and adopted comment seven *word for word*.\"" },
         { say: "teobalt", text: "\"Nobody has ever thanked me for a comment before. I do not yet know what the feeling is called. I have left a line for it.\"" },
         AFF("teobalt", 1, "Asked about the comments")
       ] },
@@ -2381,10 +2381,7 @@ scene("isle_teobalt", {
     { when: (s)=>!!s.flags["placement_done"] && !s.flags["placement_won"], say: "teobalt", text: "\"Your placement duels, I am told, did not go your way. It is three points. I have asked several people today not to draw a line through three points.\"" },
     { when: (s)=>!!s.flags["placement_done"] && !s.flags["placement_won"], ...TELL("teobalt", "rowan_x_placement_record") },
     { when: (s)=>!s.flags["placement_done"], say: "teobalt", text: "\"The first year is called to the domes at half past one, every hall at once. From this spot it is four minutes at a reasonable pace. I have walked it, so that you need not guess.\"" },
-    { say: "teobalt", text: "\"One question, for the year. Which bungalow are you?\"" },
-    { say: "rowan", text: "\"Seven.\"" },
-    TELL("teobalt", "rowan_x_bungalow7"),
-    { say: "teobalt", text: "\"The Commons. Then you will find out before I do.\" A mark. \"How much goes on down there that is on no form at all?\"" },
+    { say: "teobalt", text: "\"You are bungalow seven. I wrote it down as it was read.\" A mark. \"One question, for the year. How much goes on down there that is on no form at all?\"" },
     { choice: [
       { text: "\"I've hardly unpacked. Ask me in a week.\"", steps: [
         { say: "rowan", text: "\"I've hardly unpacked. Ask me in a week.\"" },
@@ -2408,7 +2405,7 @@ scene("isle_teobalt", {
     { when: (s)=>!!s.flags["teobalt_thursday"], say: "teobalt", text: "\"Thursday stands, by the way. It has its own line now.\"" },
     { flag: "isle_teobalt_done" },
     CHAL_ASK("teobalt", "Leave him to his pacing."),
-    NOTE("teobalt", "Shares a room in Rare Hall with Park Jun-ho, whose room document he sent back with eleven numbered comments."),
+    NOTE("teobalt", "Shares a room in Rare Hall with Park Jun-ho, whose room document he sent back with nineteen numbered comments."),
     { time: 5 },
     { end: true },
     { label: "later" },

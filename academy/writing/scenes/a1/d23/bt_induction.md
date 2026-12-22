@@ -75,5 +75,5 @@ Gewicht ohne Pathos; Training wie für alle.
 **Figuren (Anzahl Redezeilen):** rox (11), willas (7), saoirse (6), lilia (4), kenji (2), priya (2), dom (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `team_pick` → `fd_walk` (Tag 26, „Heimweg mit Nathan“), Logik in 42c-sunny-route.js, Logik in 55e-captains-choice.js, Logik in 93-talk-g1.js, Logik in 93-talk-g3.js, Logik in 93-talk-g4.js, +2
+- `team_pick` → `fd_sign` (Tag 26, „Anmeldung an den hinteren Tischen“), `fd_walk` (Tag 26, „Heimweg mit Nathan“), Freetime willas, Logik in 42c-sunny-route.js, Logik in 55e-captains-choice.js, Logik in 93-talk-g1.js, +4
 <!-- GEN:END -->

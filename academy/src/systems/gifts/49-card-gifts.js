@@ -243,6 +243,7 @@ function CG_LINES(s, id) {
   const v = s.vars || {}, n = v.cg_card, r = v.cg_rar, kind = v.cg_kind, tier = CG_TIER[r] || "low", k = (s.day || 0) + (v.cg_prev || 0), L = CG_DATA(id) || {};
   const exact = L.rarity && L.rarity[r + "|" + n]; if (exact) return [exact, null];
   const isHero = CG_DECKS[id].h.some(i => CG_N[i] === n);
+  if ((v.cg_prev || 0) > 0) return [CG_TIERLINE(id, tier, k), null];   // zweites Exemplar derselben Karte: nicht noch einmal die Kartenzeile
   const own = (L.key || {})[n] || (L.hero || {})[n] || null;
   const special = own || (kind === "key" ? (isHero ? CG_GEN.hero : CG_GEN.key) : kind === "hero" ? CG_GEN.hero : null);
   if (special) return [special, (tier === "high" || tier === "top") ? CG_TIERLINE(id, tier, k) : null];
@@ -257,7 +258,7 @@ function cgiftScene(id) {
   const line = (i) => (s) => { const t = CG_LINES(s, id)[i]; return (typeof t === "function" ? t(s) : t) || ""; };   // Zeile darf (s) => Text sein (Jessicas Anrede)
   const dyn = (f, extra) => [Object.assign({ when: (s) => picked(s) && !!f(s) && CG_SAYS(f(s)), say: id, text: f }, extra || {}),
     Object.assign({ when: (s) => picked(s) && !!f(s) && !CG_SAYS(f(s)), text: f }, extra || {})];
-  const after = (s) => { const L = CG_DATA(id); return (L && L.after) || ""; };
+  const after = (s) => { const L = CG_DATA(id); return (s.vars.cg_first === 1 && L && L.after) || ""; };   // nur beim ersten Geschenk
   const L0 = CG_DATA(id) || {};
   scene(name, { steps: [
     { run: (s) => { delete s.vars.cg_card; delete s.vars.cg_rar; } },
@@ -458,8 +459,11 @@ function DP_ANNOUNCE(s) {
   const v = s.vars, id = v.dp_id, nm = "[[" + id + "|Your opponent]]", what = DP_WHAT(v);
   // Georgie (Spielgestalter 9.12.2026): darf um Preise spielen, aber mit ausdrücklicher Begründung — die Satzung verbietet ihr Einsätze
   // (georgie_x_no_stakes: unter sechzehn kein Pfand), keinen Preis, den sie selbst vorher festlegt und den ihr niemand nehmen kann.
+  // Vollfassung nur vor dem ersten Spiel, danach kurz.
+  if (id === "georgie" && v.duelw_n_georgie > 0) return nm + " puts the prize out beside the board before the first card: " + what + ", yours if you win. \"Still not a stake,\" she tells the board. You put up nothing.";
   if (id === "georgie") return nm + " puts the prize out beside the board before the first card: " + what + ", yours if you win. \"It isn't a stake,\" she says, very exactly, before you can ask. \"Under sixteen I'm not allowed to bet. A prize is different. I choose it first, and nobody can win anything off me. I looked it up.\" You put up nothing.";
   // Branden (Spielgestalter 22.12.2026): spielt um Preise, obwohl er es offiziell nicht darf; er pfeift auf die Regel. Rowan setzt auch hier nichts.
+  if (id === "branden" && v.duelw_n_branden > 0) return nm + " slaps the prize down beside the board before the first card: " + what + ", yours if you win. \"You didn't see this,\" he says, much too loudly. You put up nothing.";
   if (id === "branden") return nm + " slaps the prize down beside the board before the first card: " + what + ", yours if you win. \"Technically this isn't allowed,\" he says, before you can ask. \"Under sixteen you're not meant to play for anything. I've read the rule. It's a rule for people who LOSE.\" He checks over his shoulder for a grown-up all the same. You put up nothing.";
   if (DP_KIDS.has(id)) return nm + " puts the prize out beside the board before the first card: " + what + ", yours if you win. Nobody plays a kid for money, so you put up nothing.";
   const lead = v.dp_top ? "On top of that, " + nm + " puts up table stakes: " : nm + " names the stakes: ";
@@ -523,7 +527,7 @@ const DP_BACK_LINE = {
   victoria: "\"You have changed your mind.\" She states it plainly. \"Then the cards were shuffled for nothing.\"",
   georgie: "\"Oh.\" Very quietly. \"That's okay.\" She tucks Ember back under her arm. \"Maybe tomorrow?\"",
   jessica: "\"Oh dear.\" Warm, beautifully finished, and with no warmth in it at all. \"One doesn't ask a lady to the table and then leave her sitting at it.\"",
-  anni: "\"You issued a challenge and withdrew it after the terms.\" Crisp. \"That isn't against any rule. It is poor form.\"",
+  anni: "\"You issued a challenge and withdrew it after the terms.\" Crisp. \"That is against no rule. It is poor form.\"",
   ashton: "\"Cold feet, old thing?\" The drawl is lazy; the look isn't. \"How very disappointing. I'd told people.\"",
   gideon: "\"Of course.\" Very softly. \"You counted the cost and found it too high. I should have expected that.\"",
   magnus: "\"You're withdrawing. Noted.\" He taps the tablet. \"In my numbers that's a forfeit, Vance. One-nil.\"",
@@ -531,6 +535,10 @@ const DP_BACK_LINE = {
   branden: "\"You're SCARED.\" Delighted, then offended. \"Technically that's a forfeit. I'm counting it. I'm counting it as a WIN.\"",
   odalys: "\"Ay, so much fuss for nothing!\" She flaps the dish towel at you. \"Go on, shoo. The pot needs me more than you do.\"",
   chuck: "\"Ha! Just as well, just as well.\" He looks honestly relieved. \"I never liked a game that was for something. Come by and play me for a biscuit.\"",
+  merrick: "\"Backing out! At MY stall! Terrible for business!\" He is already waving the next customer in. \"Next time, my friend!\"",
+  wilf: "\"Right you are, young'un.\" He squares the deck. \"Parsnip won't go through a gate she doesn't fancy, neither.\"",
+  edda: "\"So.\" She closes the deck, without hurry. \"A bee that turns round at the door had a reason. Come when you have none.\"",
+  odhran: "\"Not biting today?\" His eyes crinkle, and he reaches for the thermos. \"You're in good company. Tea?\"",
 };
 const DP_BACK_GEN = {
   proud: "\"I see.\" A pause just long enough to be noticed. \"Do let me know when you've found your nerve.\"",
@@ -586,6 +594,10 @@ const DP_UP_NO_LINE = {
   chuck: "\"Double? Good heavens, no.\" He shakes his head. \"I'm not even sure about the first lot.\"",
   trixie: "\"Hmm, no.\" She's already looking at the grass again. \"That's too many coins. Coins are heavy.\"",
   viktor: "He looks at the coins, then at you. \"No. What we said is enough.\"",
+  merrick: "\"DOUBLE? With MY overheads? No! No, no, no!\" A finger goes up. \"But ask me again! I love being asked!\"",
+  wilf: "\"Double? Nay, young'un. What we said'll do. I've a pony to feed.\"",
+  edda: "\"No.\" She does not look up from the cards. \"One jar is one jar.\"",
+  odhran: "\"Ah, no. Raise the stakes and folk start playing to win.\" He looks sorry for them. \"What we said is grand.\"",
   eloise: "\"Oh, no.\" She drifts a little further from the table. \"That's too much for one game.\"",
 };
 const DP_UP_YES_GEN = {
@@ -728,7 +740,7 @@ CGL["inya"] = {
   tiers: { low: ["\"Hm.\" She checks the corners. \"Good condition. Fine. Thanks. I'm not going easy on you for it.\""],
     mid: ["\"What's this for?\" Suspicious, then not. \"...It's a really nice copy. Thanks. Still beating you.\""],
     high: ["\"You're bribing me.\" She is already sleeving it. \"It won't work. Thank you. It won't work.\""],
-    top: ["\"Rowan.\" For once she has nothing quick to say. \"Nobody gives that away. I'll — thank you. Rematch whenever you want. Forever.\""] },
+    top: ["\"Vance.\" For once she has nothing quick to say. \"Nobody gives that away. I'll — thank you. Rematch whenever you want. Forever.\""] },
   key: { "Bubbles, the Bouncy Bunny": "\"Bubbles!\" Flat, factual: \"Best Hero ever printed. She takes the hits meant for the little ones and bounces back. Fight me about it.\"",
     "Alice, the Puppeteer Girl": "\"Alice. She hits harder for every bunny that's stayed alive since my last turn. So nobody touches the bunnies. Thanks.\"",
     "Bunny Bombs": "\"Bunny Bombs! It ticks every turn, yours and mine, and when it goes it takes the board with it. Race me now. I dare you.\"",
@@ -772,7 +784,7 @@ CGL["freya"] = {
 CGL["fiona"] = {
   tiers: { low: ["\"A gift.\" She inclines her head, as if receiving a condolence. \"How thoughtful. It will die beautifully, I promise.\""],
     mid: ["\"It shines.\" A long pause. \"I don't usually care for things that shine. I'll make an exception. Thank you.\""],
-    high: ["\"You realize what this is.\" Very low. \"People have been buried with less.\" The corner of her mouth goes. \"Thank you, Rowan.\""],
+    high: ["\"You realize what this is.\" Very low. \"People have been buried with less.\" The corner of her mouth goes. \"Thank you, Rowan Vance.\""],
     top: ["\"Oh—\" Her voice jumps an octave before she can stop it. She clears her throat and finds the low one again. \"That was nothing. Thank you. This is... exquisite.\""] },
   key: { "Serpentous Demon": "\"The Serpentous.\" Each word placed like a candle. \"When it dies, a Hydrogen takes its place. Nothing on the wheel stays dead. That is rather the point.\"",
     "Hydrogen Demon": "\"Hydrogen. It dies, a Herbithorn comes. It arrives, one of your Heroes freezes.\" A slow nod. \"The wheel turns.\"",
@@ -897,7 +909,7 @@ CGL["mikoto"] = {
   tiers: { low: ["\"For me? Oh! Oh, thank you, that's—\" A bright, helpless giggle. \"Sorry! Sorry. Thank you. I'll check it twice and put it in.\""],
     mid: ["\"It's so shiny!\" He giggles, then looks worried. \"Are you sure? You can say if you're not sure. I won't be upset. I'll be a little upset.\""],
     high: ["\"Oh no, it's too nice, I'll bend it.\" He holds it flat on both palms. \"I won't bend it. Thank you. Thank you so much.\""],
-    top: ["\"I can't — this is—\" The giggle comes and tips over into something wobblier. \"Sorry. I'm fine. I'm really happy. Thank you, Rowan.\""] },
+    top: [(s) => "\"I can't — this is—\" The giggle comes and tips over into something wobblier. \"Sorry. I'm fine. I'm really happy. Thank you, " + (s.flags.mikoto_rowrow ? "Row-Row" : "Rowan") + ".\""] },
   key: { "The Bonegrinder": "\"The Bonegrinder! When my skeletons die it deletes them for a card each. Which sounds sad. It isn't! They want to help.\"",
     "Raise the Minions!": "\"Raise the Minions! Three skeletons back from the discard pile at once! They always come back. I check every one, out loud.\"",
     "Skeleton Priest": "\"Skeleton Priest! He casts a little Destruction Spell out of the discard pile every turn. He's very devout. For a skeleton.\"",
@@ -927,9 +939,9 @@ CGL["junho"] = {
     "Maya, the Nature Fairy": "\"Maya. Each Creature I place makes a target sturdier. A small, correct effect.\"" },
 };
 CGL["cas"] = {
-  tiers: { low: ["\"And Abernathy receives the card! A clean handoff, folks, a lovely bit of sportsmanship.\" Then, ordinary: \"Th-thank you, Rowan.\""],
+  tiers: { low: ["\"And Abernathy receives the card! A clean handoff, folks, a lovely bit of sportsmanship.\" Then, ordinary: \"Thank you, Rowan. I m-mean it.\""],
     mid: ["\"Oh, the crowd likes that! A shiny one, right down the middle!\" Off-mic: \"Really. Thank you.\""],
-    high: ["\"Abernathy is speechless, ladies and gentlemen, and that does not happen.\" Quietly, catching on a consonant: \"Th-that's too kind.\""],
+    high: ["\"Abernathy is speechless, ladies and gentlemen, and that does not happen.\" Quietly, catching on a consonant: \"You're b-being too kind.\""],
     top: ["\"I don't—\" No microphone voice at all. \"I don't have a call for this. Thank you. Really. I'll keep it on my desk.\""] },
   key: { "Whale Race Boat": "\"The Whale Race Boat! When its Hero acts, everybody else on the board takes a splash, more for every passenger. Big wake on that one!\"",
     "Frog Race Boat": "\"The Frog Race Boat! First hit each turn gets stronger for everyone else aboard. Hop, hop, and over the line!\"",
@@ -1016,7 +1028,7 @@ CGL["victoria"] = {
   tiers: { low: ["\"Thank you.\" She studies the picture first, at length. \"It has a pleasing composition. I shall play it early.\""],
     mid: ["\"How kind.\" She tilts it, watching the foil. \"The light becomes it. I shall put it near the front of my deck, where the lovely ones go.\""],
     high: ["\"This is a very beautiful thing to give someone.\" She says it simply, as a fact. \"I am grateful. I shall tell my sister you were generous.\""],
-    top: ["\"Oh.\" A long silence, which is only her thinking. \"I have never held anything lovelier. I shall not play it. I shall look at it. Thank you.\""] },
+    top: ["\"Oh.\" A long silence, which is only her thinking. \"I have never held anything lovelier. I shall look at it for some days first. Then I shall play it. Thank you.\""] },
   key: { "Moonlight Butterfly": "\"The Moonlight Butterfly.\" She holds it a little away from the lamp, so the silver can come up. \"I have several. I had not seen this one. The left wing is a shade cooler.\"",
     "Golden Apple": "\"The Golden Apple. It is a very good gold.\" A calm blink. \"It also borrows a Hero from the other person. I always give the Hero back.\"",
     "Magic Ruby": "\"A Ruby.\" She turns it until the red catches. \"It makes a Hero stop and stand still for a turn. I would stop too, if someone showed me that red.\"" },
@@ -1036,7 +1048,7 @@ CGL["georgie"] = {
     "Asriel, the Sapling Sacrificer": "\"Asriel. He sacrifices the egg the turn it comes down: a shot of damage, and the egg breaks on my turn straight away.\" A pause. \"My dad says he's why my dragons come so early.\"",
     "Shimmering Dragonegg": "\"A Shimmering egg.\" She goes pink. \"They pay gold when they hatch. They're the prettiest ones. Thank you.\"" },
   hero: { "Luna Pele, the Flame Dancer": "\"Luna Pele. She dances, and fire goes everywhere.\" Very quietly: \"I like her.\"" },
-  after: "She does not put it in her deck box. She puts it in a second, smaller box of its own, where a few other cards already lie, kept apart and safe.",
+  after: "She does not put it in with the others. She puts it in a second, smaller box, where a few cards already lie. \"Those are for when it matters,\" she tells Ember, not you.",
   learnAny: LEARN("georgie_8"),
   learn: { "Asriel, the Sapling Sacrificer": LEARN("georgie_x_dad_says"), "Icy Dragonegg": LEARN("georgie_like_7") },
 };
@@ -1054,7 +1066,7 @@ CGL["jessica"] = {
 CGL["anni"] = {
   tiers: { low: ["\"Thank you. That is correct of you.\" She hesitates. \"I mean: kind. It is kind. I will record it.\""],
     mid: ["\"This is a generous copy.\" Faster: \"Gifts between students are permitted under the house rules, I have checked, so I may accept it. Thank you.\""],
-    high: ["\"That is too much. The rules don't say so, but it is.\" She holds it very straight. \"Thank you, Mr. Vance. Truly.\""],
+    high: ["\"That is too much. The rules do not say so, but it is.\" She holds it very straight. \"Thank you, Mr. Vance. Truly.\""],
     top: ["\"I...\" She becomes very precise, very fast. \"I accept, I am grateful, I shall keep it in its sleeve and its box and never play it in a damp room. Thank you.\""] },
   key: { "Orthos, the Loyal Guard Dog": "\"Orthos.\" The formality slips a little. \"When he summons a Loyal Creature, a second one comes from hand for free. They never go anywhere alone. Good dog.\"",
     "Ingo, Investor of Evil": "\"Ingo. Gold for every Creature that lands. It is an orderly kind of income.\"",
@@ -1105,7 +1117,7 @@ CGL["freddie"] = {
     top: ["\"I'm going to cry, and nobody will know, because I'm going straight in the sea.\" She holds it up high, out of splash range. \"THANK you!\""] },
   key: { "Silent Water Mizune": "\"Mizune! He does everything. I just hold the cards and he wins. Honestly, he should be enrolled, not me.\"",
     "Water Golem": "\"A Water Golem! It's a big angry puddle. I love big angry puddles.\"",
-    "Aquatic Arrows": "\"Aquatic Arrows! None of my Heroes can cast them properly. I play them anyway. They look so gorgeous in my hand!\"" },
+    "Aquatic Arrows": "\"Aquatic Arrows! Mizune can cast them, but then they're *gone*. So mostly I hold them. They look so gorgeous in my hand!\"" },
   hero: { "Kit, the Shark Researcher": "\"Kit! She researches SHARKS. That's a job! I'm going to have that job.\"",
     "Madaga, the Forsaken Seafarer": "\"Madaga! He sailed off and never came back. Brave or lost. Probably both.\"" },
   learn: { "Silent Water Mizune": LEARN("freddie_x_mizune"), "Aquatic Arrows": LEARN("freddie_x_aquatics_for_looks") },
@@ -1140,23 +1152,36 @@ const DWL = STORY.duelTalk.lines;
 const DW_INYA_HERO = (s) => (CG_DECK(s).heroes || []).indexOf("Card Game Player Inya") >= 0;
 const DW_BET = (n, o) => Object.assign({ prize: { coins: n }, stake: { coins: n } }, o);
 Object.assign(DWL, {
-  nathan: { yes: "\"A GAME! Yes! Ten on it? I'm betting on myself. I always bet on myself.\"",
+  nathan: { yes: ["\"A GAME! Yes! Ten on it? I'm betting on myself. I always bet on myself.\"", "\"YES! Ten coins! I've got ten coins! I've got *exactly* ten coins!\"",
+      "\"Finally, somebody asks ME! Ten on it, or I'm telling everyone you were scared.\""],
     bet: DW_BET(10, { take: "\"Ten on it.\"", plain: "\"Just the table stakes.\"", leave: "\"Actually, maybe later.\"",
       yes: ["\"YES. Easiest money I'll never see.\""], plainYes: ["\"Fine! Small stakes! Mostly glory!\""], no: ["\"Later! Hold me to it!\""] }),
     no: "\"Can't, can't, I've got a thing, and the thing is watching me. Tomorrow! Tomorrow I'm all yours.\"",
-    win: "\"They didn't line up! They NEVER line up!\" He flings himself back in the chair. \"Rematch. Not now. Soon. Rematch.\"",
-    lose: "\"THEY LINED UP! Did you see that? Did everyone see that? Rowan, tell people. Tell everyone.\"" },
-  baylee: { yes: "\"...Sure.\" He is already shuffling. \"Slow, though. I play slow.\"", no: "\"Not today.\" A long pause. \"Sorry. Tired.\"",
-    win: "\"Good game.\" He means it. \"You were quick. Before the big one came.\"", lose: "\"King Trex.\" He nods at the board. \"Takes a while. Gets there.\"" },
+    win: ["\"They didn't line up! They NEVER line up!\" He flings himself back in the chair. \"Rematch. Not now. Soon. Rematch.\"",
+      "\"Who taught you that? Was it Baylee? BAYLEE, did you teach him that?\" Baylee, if he can hear it, doesn't answer. \"It was Baylee.\"",
+      "\"Okay. Okay. Okay.\" He breathes out. \"That was so good. I'm furious. That was SO good.\""],
+    lose: ["\"THEY LINED UP! Did you see that? Did everyone see that? Rowan, tell people. Tell everyone.\"",
+      "\"All those counselors! One plan!\" He stands on the chair to say it. \"They've never agreed on ANYTHING before!\"",
+      "\"I won? I won. I WON.\" He looks round for somebody to tell, and there's only you. \"You'll do. I WON.\""] },
+  baylee: { yes: ["\"...Sure.\" He is already shuffling. \"Slow, though. I play slow.\"", "\"Yup.\" He clears a space with one forearm. \"Take your time. I will.\"",
+      "\"All right.\" A long pause. \"Early turns are yours. The big ones like to sleep in.\""], no: "\"Not today.\" A long pause. \"Sorry. Tired.\"",
+    win: ["\"Good game.\" He means it. \"You were quick. Before the big one came.\"", "\"Huh.\" He looks at his side of the board, where it's gone quiet. \"Fair. Meteor got here early.\"",
+      "\"That was fast.\" He isn't put out. \"Fast's good. I'm not built for it.\""],
+    lose: ["\"King Trex.\" He nods at the board. \"Takes a while. Gets there.\"", "\"They got up.\" He sounds pleased for them. \"Good game. You want some water?\"", "\"Takes them a while.\" A slow smile. \"Then it doesn't.\""] },
   ed: { yes: "\"Heck yes! Let's go! What're we playing for? Doesn't matter. Let's go!\"", busy: 10,
     no: "\"Aw, can't, I'm halfway to something. Tell you what: tomorrow, first thing. Unless I'm stuck up a cliff.\"",
     win: "\"Ha! Never saw it coming. Never do! That's half the fun.\"", lose: "\"Payday! Logan, you beautiful bank. Good game, Rowan!\"" },
-  inya: { yes: "\"Finally.\" She is already cutting. \"Loser buys the cinnamon rolls. Ten coins. Or are you scared?\"",
+  inya: { yes: ["\"Finally.\" She is already cutting. \"Loser buys the cinnamon rolls. Ten coins. Or are you scared?\"",
+      "\"I changed two cards last night and I need a victim.\" She sits. \"Ten coins. Loser buys the rolls.\"", "\"The deck's been shuffled since breakfast. I was starting to feel stupid.\" She holds up all ten fingers. \"Coins. For the rolls.\""],
     yesUp: "\"You're above me on the board.\" Flat. \"Not for long. Loser buys the rolls. Ten coins. Sit.\"", busy: 5, affEach: true,
     bet: DW_BET(10, { take: "\"Ten. You're buying.\"", plain: "\"Just the table stakes.\"", leave: "\"Another time.\"", yes: ["\"Ha. Shuffle.\""], plainYes: ["\"Coward. Fine. Shuffle.\""], no: ["\"Hm. Your loss.\""],
       prize: { coins: 10, text: "Inya counts ten Smug Coins into your hand, scowling. \"The big rolls. Not the small ones.\"" } }),
     no: "\"Not now. I'm tuning. Tonight on the steps, maybe. Or tomorrow.\"",
-    win: "\"Ugh.\" Four seconds of sulk; she laughs before it's finished. \"Rematch. Tomorrow. Don't you dare say no.\"", lose: "\"Ha!\" One word: \"Rabbits.\"",
+    win: ["\"Ugh.\" Four seconds of sulk; she laughs before it's finished. \"Rematch. Tomorrow. Don't you dare say no.\"",
+      "\"No. No, no, no.\" She goes through her hand again, as if a rabbit might have come back. \"...Fine. That was good. I hate that it was good.\"",
+      "\"One turn. ONE turn, and I had you.\" She shows you the card. She did. \"Remember that I showed you that.\""],
+    lose: ["\"Ha!\" One word: \"Rabbits.\"", "\"And hop.\" She squares the deck with both thumbs. \"Don't sulk. I sulk. We can't both do it.\"",
+      "\"You watched the big bunny. Everybody watches the big bunny.\" She grins. \"It's always the small ones.\""],
     // Rowan bringt ihren eigenen Hero mit (Bibel inya_8): stiller Hinweis vor dem Reveal, nie ein Wort über Ähnlichkeit oder Herkunft
     table: [
       { when: (s) => DW_INYA_HERO(s) && !s.flags.inya_saw_her_card, text: "You set out your three Heroes. Inya's eyes stop on one of them, Card Game Player Inya, and stay there a beat longer than a glance. Her thumb finds the end of one mint tail." },
@@ -1167,7 +1192,7 @@ Object.assign(DWL, {
     ] },
   rana: { yes: "\"Why?\" A beat. \"...Fine. Sit. Don't take forever.\"", no: "\"Busy. I'm building. Ask me later.\"",
     win: "\"You got lucky on the—\" She stops and checks the board. \"No. That was right. Annoyingly right.\"",
-    lose: "\"Called it from turn two.\" Almost happy. \"Again sometime. You're worth testing against.\"" },
+    lose: "\"Called it early.\" Almost happy. \"Again sometime. You're worth testing against.\"" },
   freya: { yes: "\"Mm. A game.\" She sets the book on her chest. \"Loser buys the next round. Ten coins. Or the usual table stakes, which are cheaper.\"",
     bet: DW_BET(10, { take: "\"Ten. I'm buying either way.\"", plain: "\"The usual table stakes.\"", leave: "\"Another time.\"", yes: ["\"Good man.\""], plainYes: ["\"How wholesome. Deal them.\""], no: ["\"Pity. Ask again when you're thirsty.\""] }),
     no: "\"Not now. I am doing nothing, and I am very busy at it.\"",
@@ -1198,8 +1223,12 @@ Object.assign(DWL, {
   sammy: { yes: "\"You dare challenge—\" He hears himself and drops it. \"Sorry. Yes. I'd love to. Sit down.\"", busy: 5,
     no: "\"I can't, I'm so sorry. I've promised somebody something. Another day? Please ask another day.\"",
     win: "\"You let nothing through.\" He blinks. \"No, wait, that's my line. Good game, Rowan.\"", lose: "\"Nothing resolved.\" Very softly, very pleased. Then, normally: \"Sorry. That's just how it goes.\"" },
-  eberhart: { yes: "\"Yes.\" He sets the deck square. \"Properly, please. No clowning.\"", no: "\"Not today. I train at this hour.\"", affEach: true,
-    win: "\"Good.\" A short nod. \"Your timing was correct. I will study it. A rematch, when you allow.\"", lose: "\"You attacked a beat early.\" Exact, not unkind. \"Twice. Otherwise well played.\"" },
+  eberhart: { yes: ["\"Yes.\" He sets the deck square. \"Properly, please. No clowning.\"", "\"I was going to ask you.\" He draws the second chair out for you by its back. \"Sit straight. One plays better.\"",
+      "\"One moment.\" Ten riffles, one cut, ten riffles. \"Now.\""], no: "\"Not today. I train at this hour.\"", affEach: true,
+    win: ["\"Good.\" A short nod. \"Your timing was correct. I will study it. A rematch, when you allow.\"", "\"I held one card too long.\" He shows it to you. \"You knew that I would. Good.\"",
+      "\"That was honest work.\" He is already laying the last turn out again, with your cards. \"Show me. From here.\""],
+    lose: ["\"You attacked a beat early.\" Exact, not unkind. \"Twice. Otherwise well played.\"", "\"You were watching my hand. One watches the board.\" A pause. \"The hand is only my problem.\"",
+      "\"You did not give up when it was already lost. That is the part one cannot teach.\""] },
   mikoto: { yes: "\"Oh! A game! Yes, okay, but I check everything out loud, is that all right? It's all right? Okay!\"", no: "\"Ah — not right now, sorry, sorry! I promised to help someone. Tomorrow? Tomorrow!\"",
     win: "\"You got me! I checked everything and you still got me.\" A giggle. \"That's fair! That's so fair.\"", lose: "\"They came back! They always come back.\" He beams. \"Sorry. Good game!\"" },
   teobalt: { yes: "\"Certainly. Three things: we keep time, we call our triggers, and the loser tidies. Agreed?\"", no: "\"Regrettably not. I have a meeting, then a second meeting about the first.\"",
@@ -1207,10 +1236,10 @@ Object.assign(DWL, {
     win: [{ say: "teobalt", text: (s) => s.flags.tf_race_done
       ? "\"Well swum.\" He says it first, through his teeth, and then you can watch him do the arithmetic. \"The light was — no. After breakfast.\" He breathes out. \"Well played, Rowan.\""
       : "\"That one doesn't count. You had the light, the clock ran slow, and the order of play —\" He hears himself and stops. \"I shall apologize for this in about an hour. Not yet.\"" }],
-    lose: "\"Turn fifteen.\" He checks his watch. \"Everything accounted for.\"" },
+    lose: "\"Final turn.\" He checks his watch. \"Everything accounted for.\"" },
   junho: { yes: "\"Yes. I'll note any misplays as a courtesy.\" A pause. \"That isn't a threat. It's feedback.\"", no: "\"Not now. I'm revising a card. It's nearly finished. It is never finished.\"",
-    win: "\"Good game. Observation: your sequencing on turn four was correct. I had not considered it.\"", lose: "\"Good game. Proposed adjustment: hold your removal one turn longer.\" Earnest. \"Only a suggestion.\"" },
-  cas: { yes: "\"And the challenge is accepted! The boats are in the water, ladies and gentlemen!\"", no: "\"Abernathy regrets.\" Ordinary voice, catching on a consonant: \"S-sorry. I'm due somewhere. Another day?\"",
+    win: "\"Good game. Observation: your sequencing in the middle of the game was correct. I had not considered it.\"", lose: "\"Good game. Proposed adjustment: hold your removal one turn longer.\" Earnest. \"Only a suggestion.\"" },
+  cas: { yes: "\"And the challenge is accepted! The boats are in the water, ladies and gentlemen!\"", no: "\"Abernathy regrets.\" Ordinary voice, catching on a consonant: \"I'm m-meant to be somewhere. Another day?\"",
     win: "\"And Vance takes it on the line! A fine race, folks, a fine race.\"", lose: "\"Abernathy crosses first! The crowd goes — well, the crowd is you. Thanks, Rowan.\"" },
   rafa: { yes: "\"Sure thing, friend. Pull up a chair. Just keep an eye on the time for me; I've got something resting.\"", no: "\"Not right now. Got something on the stove, and it won't stir itself. Come by later.\"",
     win: "\"Ha! Too much salt, on my part. Good game.\"", lose: "\"There it is. A pinch at a time and then, boom, too hot to handle.\"" },
@@ -1219,7 +1248,7 @@ Object.assign(DWL, {
   eloise: { yes: "\"Oh, a game.\" She looks at the light. \"Yes. The table will look lovely in a minute.\"", no: "\"Not now, I think. I'm in the middle of looking at something.\"",
     win: "\"Did I lose? Oh. I wasn't looking at that part. It was a beautiful game, though.\"", lose: "\"Did I win?\" Mild surprise. \"How did I do that? I'll have to look again.\"" },
   noor: { yes: "\"Yes. At some point I shall tell you the turn you lose on. Do not take it personally.\"", no: "\"Not today. I have rulings to write up.\"",
-    win: "\"Well played.\" Precise. \"I counted wrong by one. I'll find out why.\"", lose: "\"Turn nine, as stated.\" A small nod. \"Good game.\"" },
+    win: "\"Well played.\" Precise. \"I counted wrong by one. I shall find out why.\"", lose: "\"On the turn I named.\" A small nod. \"Good game.\"" },
   sunny: { yes: "\"Ha! Yes! Let's go, no warm-up!\"", no: "\"Can't, I'm off for a swim. Come with! No? Tomorrow, then!\"", busy: 10,
     win: "\"Ha! Good one! I slid right off the edge!\"", lose: "\"Whoosh! Everything everywhere! Good game, legend.\"" },
   pippa: { yes: "\"Ooh, yes! Just don't watch me while I play, I go to pieces.\"", no: "\"I can't, I'm chasing the light. Tomorrow? Pinky promise.\"",
@@ -1233,18 +1262,23 @@ Object.assign(DWL, {
     win: "\"Well played.\" Gracious, and a degree cooler. \"I ran out of patience before you ran out of answers. That's rare.\"",
     lose: "\"Teocuilatl.\" A pleasant smile. \"You had nothing left. People rarely do, by then.\"" },
   anni: { yes: "\"Yes. Correctly, please: we announce every step.\"", no: "\"Not now. I am on my way somewhere, and I said I would be on time.\"",
-    win: "\"Well played. I missed a trigger on turn six. I'll note it.\"", lose: "\"Formation held.\" A small, satisfied nod. \"Thank you for the game.\"" },
+    win: "\"Well played. I missed one of my own triggers. I will note which.\"", lose: "\"Formation held.\" A small, satisfied nod. \"Thank you for the game.\"" },
   ashton: { yes: "\"A duel, old thing? How bracing. Sit down. I'll try to make it look effortless.\"", no: "\"Not today, I'm afraid. I'm terribly busy being seen elsewhere.\"", rank: true,
     win: "\"Well. That was a clever line.\" Plainly, forgetting the drawl: \"Really clever. Again sometime.\"", lose: "\"Pollution, old thing. Everybody suffers. I just planned for it.\"" },
   gideon: { yes: "\"Of course.\" Soft. \"Shall we make it interesting? Twenty coins. Or the usual table stakes, if you would rather keep it small.\"", rank: true,
     bet: DW_BET(20, { take: "\"Twenty.\"", plain: "\"The table stakes.\"", leave: "\"Another time.\"", yes: ["\"Good.\""], plainYes: ["\"As you like.\""], no: ["\"As you like.\""] }),
     no: "\"Not today. I have a prior engagement.\" He does not say with whom.",
     win: "\"Better play.\" He says it as if it costs him. \"I'll remember it.\"", lose: "\"You attacked first.\" Softly. \"People always do.\"" },
-  magnus: { yes: "\"Yes. Now. Sit.\" He is already logging it on the tablet.", yesUp: { say: "magnus", text: (s) => s.day <= 2 ? "\"You're ahead of me on the board. Point-something of a placement.\" Clipped. \"Sit. Let's fix that.\"" : "\"You're ahead of me on the board. I've looked at it from several angles.\" Clipped. \"Sit. Let's fix that.\"" },
+  magnus: { yes: ["\"Yes. Now. Sit.\" He is already logging it on the tablet.", "\"Good. I've kept the next half hour free, in case.\" He doesn't say in case of what. \"Sit, Vance.\"",
+      "\"Do you want data, or do you want a game?\" He's shuffling already. \"It's the same thing. Sit.\""], yesUp: { say: "magnus", text: (s) => s.day <= 2 ? "\"You're ahead of me on the board. Point-something of a placement.\" Clipped. \"Sit. Let's fix that.\"" : "\"You're ahead of me on the board. I've looked at it from several angles.\" Clipped. \"Sit. Let's fix that.\"" },
     busy: 5, affEach: true, no: "\"Not now. I'm mid-analysis. Tomorrow. I'll hold you to it.\"",
     // Wochendeck (09-magnus-decks.js): ein Sieg Rowans wirft das Deck ab dem nächsten Morgen aus der Rotation
-    win: [{ say: "magnus", text: (s) => "\"Noted.\" A tight, careful politeness. \"Good game, Vance. That was " + MG_DECK(s).name + "'s last game. It goes back in the box tonight.\"" }],
-    lose: [{ say: "magnus", text: (s) => "\"Logged.\" He doesn't look up, but he is smiling at the tablet. \"" + MG_DECK(s).name + " holds at " + MG_DECK(s).wr + ". Good game, Vance.\"" }] },
+    win: [{ say: "magnus", text: (s) => "\"Noted.\" A tight, careful politeness. \"Good game, Vance. That was " + MG_DECK(s).name + "'s last game. It goes back in the box tonight.\"" },
+      { say: "magnus", text: (s) => "\"I see.\" He reads the board again from your side of the table. \"That's " + MG_DECK(s).name + " finished, then. I'll have something better by morning. Good game, Vance.\"" },
+      { say: "magnus", text: (s) => "\"One result isn't a trend.\" He deletes something all the same. \"" + MG_DECK(s).name + " is out. I don't keep a deck that's lost to you. Good game.\"" }],
+    lose: [{ say: "magnus", text: (s) => "\"Logged.\" He doesn't look up, but he is smiling at the tablet. \"" + MG_DECK(s).name + " holds at " + MG_DECK(s).wr + ". Good game, Vance.\"" },
+      { say: "magnus", text: (s) => "\"As projected.\" He turns the tablet around so that you can read the column. \"" + MG_DECK(s).name + ", " + MG_DECK(s).wr + ". Keep the number, if it helps.\"" },
+      { say: "magnus", text: (s) => "\"Your middle turns are better. I've noted it.\" It sounds like a warning. \"" + MG_DECK(s).name + " is better still. " + MG_DECK(s).wr + ". Good game.\"" }] },
   freddie: { yes: "\"A GAME! Yes! Hang on, I'm dripping. Okay, I'm still dripping. Let's go!\"", no: "\"Can't! I'm doing my lengths! Twenty more! Then maybe!\"",
     win: "\"FACT: I LOST! That was BRILLIANT!\" She means every word. \"Well swum, Rowan. Mizune was having a day. Even Mizune has days.\"", lose: "\"Mizune did it! I just held the cards!\"" },
   branden: { yes: "\"A *challenge*? From you? Accepted! Technically I accepted before you finished asking.\"", busy: 5, no: "\"Can't. I'm busy. Very busy. Champion stuff.\"",
@@ -1254,7 +1288,7 @@ Object.assign(DWL, {
   tomi: { never: true, no: "\"Me? I don't play, friend. I hold the book.\" He grins. \"Want odds on somebody else? Friend price.\"" },
   // ── übrige Studierende ──
   zeynep: { yes: "\"Yes. One game. I will explain the ruling afterwards, if you need one.\"", no: "\"Not today. I have the tables to set up for tomorrow.\"",
-    win: "\"Well played. That was correct.\" A pause. \"So was mine, until turn seven.\"", lose: "\"The lords held.\" Dry. \"They usually do.\"" },
+    win: "\"Well played. That was correct.\" A pause. \"So was mine, until the turn before last.\"", lose: "\"The lords held.\" Dry. \"They usually do.\"" },
   willas: { yes: "\"You? Ha! Go on, then. Don't cry when it's over by turn six.\"", no: "\"Not today, kid. Got my own mess to sort.\"",
     win: "\"Burned myself out.\" A grunt. Ninety seconds later: \"...That was good. Well played. Don't make a thing of it.\"", lose: "\"Over by the crisis phase. Told you.\"" },
   bex: { yes: "\"Breaking news: first-year challenges Calloway! Sit down, I'm commentating.\"", no: "\"Can't, I'm on air soon. Watch the show!\"",
@@ -1268,7 +1302,7 @@ Object.assign(DWL, {
   priya: { yes: "\"Yes. One game, and play it properly.\"", no: "\"Not now. I'm training.\"",
     win: "\"Good. You took the right line.\" A breath. \"I'll find mine next time.\"", lose: "\"One shot a turn.\" Level. \"It adds up.\"" },
   wren: { yes: "\"Oh, yes, please. I want to see what your Creatures do to each other.\"", no: "\"Mm? Not now, I'm in the middle of an interaction. It's very strange.\"",
-    win: "\"You won? Oh, good. Did you see what happened on turn five, though? Wasn't it odd?\"", lose: "\"They hit each other.\" Delighted. \"They always do, in the end.\"" },
+    win: "\"You won? Oh, good. Did you see what happened in the middle, though? Wasn't it odd?\"", lose: "\"They hit each other.\" Delighted. \"They always do, in the end.\"" },
   shirin: { yes: "\"A game? Yes! Sit. Is that your deck? It is. Show me nothing, I'll guess.\"", no: "\"Not now, I'm late, I'm always late. Tomorrow, yes?\"",
     win: "\"Ah! You chose right! Who taught you that? Nobody? Good.\"", lose: "\"Which one of the three, I asked, and you chose.\" She laughs. \"Everyone chooses.\"" },
   imara: { yes: "\"Yes. Give me a moment to count my hand.\" She counts it aloud.", no: "\"Not today. I have club money to count.\"",
@@ -1327,6 +1361,17 @@ Object.assign(DWL, {
   josie: { town: true, need: 3, yes: "\"Sure, kid. One game. Small stakes.\"", no: "\"Not now. Busy.\" She is suddenly very interested in a glass.",
     win: "\"Not bad, hill kid.\"", lose: "\"Old list. Muscle memory.\" A wry rasp. \"Never goes away.\"" },
 });
+// Eigene Fassungen der Absagen (sonst DW_GEN) für Figuren mit festen Stimmregeln: Mundart, keine Kurzformen, wortkarg
+for (const [id, o] of Object.entries({
+  tobias: { again: "\"We was at it once today already. Tomorrow, yeah?\"", placed: "\"You was across from me in the domes this morning. That's today done. Tomorrow.\"", night: "\"Ain't playing at this hour. Go to bed, Vance.\"", class: "\"Bell ain't gone yet. Find me after.\"", cup: "\"Not while the Cup's on. Them lot's watching every table. After.\"" },
+  maisie: { again: "\"We've had our game today, love. Let the poor deck cool down. Tomorrow.\"", placed: "\"We've already had one in the domes, love. Tomorrow, eh? Give us time to find what broke.\"", night: "\"At this hour? I can hardly see me own hands, love. Daylight.\"", class: "\"Lessons first, love. I've been told. Twice.\"", cup: "\"Not while the Cup's on, love. After. I'll have it all oiled by then.\"" },
+  noor: { again: "\"We have played today. I would like to think about it before we play again. Tomorrow.\"", placed: "\"We have met once today, in the domes, and it was recorded. Tomorrow I should be glad to.\"", night: "\"It is late, and I make worse rulings when I am tired. Ask me in daylight.\"", class: "\"There is a class. I intend to be on time for it, and so should you.\"", cup: "\"Not during the Cup. Ask me when it is over, and I shall say yes.\"" },
+  victoria: { again: "\"We have played today.\" She looks quite content about it. \"I am still thinking about that one. Tomorrow I shall have finished.\"", placed: "\"We played this morning, in the dome. I remember the light. Once is enough for one day.\"", night: "\"I cannot see the colors properly at this hour. Please ask me in daylight.\"", class: "\"A class comes first. After that I do one other thing. It could be this.\"", cup: "\"Not during the Cup. There is already a great deal to look at.\"" },
+  anni: { again: "\"We have already played today. I have the time written down. Tomorrow, gladly.\"", placed: "\"We have met in the domes today. One game is a record. Two would be a habit. Tomorrow.\"", night: "\"It is nearly lights-out, Mr. Vance. I would have to report both of us.\"", class: "\"There is a class. Ask me after the bell, and not in the corridor.\"", cup: "\"Not during the Cup. The tables are assigned. Ask me when it is over.\"" },
+  eberhart: { again: "\"One game today. It was enough to think about. Tomorrow.\"", placed: "\"We have played today, in the domes. I am still correcting it. Tomorrow.\"", night: "\"No. At this hour one sleeps. A tired hand learns the wrong thing.\"", class: "\"After the lesson. One does not arrive late.\"", cup: "\"Not during the Cup. Afterward, yes.\"" },
+  viktor: { again: "\"Once a day.\" A pause. \"Ground needs to settle.\"", placed: "\"Did that this morning. Domes.\" He looks at the door. \"Tomorrow.\"", night: "\"Too dark.\" He means the cards. Probably.", class: "\"There's a class.\" He sounds sorry about it. \"After.\"", cup: "\"Too many people.\" He looks at the stands. \"When it's over.\"" },
+  santangel: { again: "\"We have played today, Vance. Once is a lesson. Twice is a habit.\"", cup: "\"During the Cup you play the Cup.\"", night: "\"At this hour I do not play. I sit and regret. Good night, Vance.\"" },
+})) if (DWL[id]) Object.assign(DWL[id], o);
 DWL.jessica.rank = "\"Perhaps once you've found your feet on the board. I do like a game to be a game.\"";
 DWL.ashton.rank = "\"I'd love to, old thing, but people would talk. Climb a few rungs and ask me again.\"";
 DWL.gideon.rank = "\"I don't play the bottom of the board for practice.\" Courteous to the point of insult. \"Climb a little. Then ask.\"";

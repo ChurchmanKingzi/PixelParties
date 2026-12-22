@@ -107,13 +107,13 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 28 | 6 | 3 | **0** | 12 Fakten |
 | evening1 | 1 | `Grund` | 16 | 8 | 0 | **0** | 3 Fakten |
-| day2 | 2 | `Grund` `duel_terraces` `cafeteria` `gym` | 37 | 12 | 0 | **0** | 2 Fakten |
+| day2 | 2 | `Grund` `duel_terraces` `cafeteria` `gym` | 36 | 12 | 0 | **0** | 2 Fakten |
 | classes | 3, 5 | `Grund` | 13 | 5 | 0 | **0** | 1 Fakten |
 | club_fair | 3–4 | `Grund` | 14 | 4 | 0 | **0** | 5 Fakten |
-| bonfire | 5–6 | `Grund` | 13 | 5 | 0 | **0** | 3 Fakten |
+| bonfire | 5–6 | `Grund` | 14 | 5 | 0 | **0** | 3 Fakten |
 | town | 6–7 | `Grund` | 13 | 4 | 1 | **0** | 4 Fakten |
 | beach | 7 | `Grund` | 17 | 6 | 0 | **0** | 3 Fakten |
-| week2 | ab 8 | `Grund` | 18 | 6 | 0 | **0** | 4 Fakten |
+| week2 | ab 8 | `Grund` | 17 | 6 | 0 | **0** | 4 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 0 | 0 | 0 | **0** | — |
 | ambient | — | `Grund` | 3 | 0 | 0 | **0** | 2 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -121,10 +121,11 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:3499` (9 Zeilen):
+`93-talk-g1.js:3529` (10 Zeilen):
 
+- [(s) => !!s.flags["team_pick"]] team_pick … \"You're on the same bench as Kenji now.\" She looks at the pin, not at you. \"Then make him stop at two in the morning. He doesn't when I say it.\…
 - [(s) => !!(STORY.quest && STORY.quest.done(s, "inya"))] \"Tuesday's mine. The rabbit. He doesn't talk, and he doesn't ask for deck advice.\" A pause. \"Best one on the row.\"
-- [UPK()] + CAP(UP(s).t) + … Flat. \"Don't make me say it twice.\"
+- [UPK()] + CAP(UP(s).t) +
 - [(s) => s.minutes >= 420 && s.minutes < 660] \"Terraces before eleven. Nobody's up there. Best tables on the island are the ones nobody's sitting at.\"
 - [immer] \"Twenty places up from you there's somebody coasting. Find him. Beat him. Don't tell me about it.\"
 - [AFTN] \"Hot.\" A pause. \"That's all you get.\"

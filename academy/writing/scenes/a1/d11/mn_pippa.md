@@ -29,16 +29,16 @@ Pippa sitzt an der Wand, weil man von dort im Licht der Leinwand die Gesichter s
 Schüchtern, warm, leise komisch (Pippa verheddert sich in ihren Sätzen); der Victoria-Zweig ist eine kleine, still geschluckte Kränkung.
 
 ## Offene Fäden
-- Pippa entwickelt die Fotos „in a week“ (um Tag 18): `mn_rowan_screen` bzw. `mn_pippa_screen` müssen gezeigt werden.
+- Die Fotos „in a week“ zeigt Pippa in der Dunkelkammer an Tag 18 (`pippa_darkroom`), aber nur, wenn Rowan dort ist (Pippa-Route oder `talk_pippa_darkroom`); für alle anderen ist das Versprechen offen.
 - Mit `mn_pippa_victoria` hat Pippa versprochen, Victoria zu fragen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~790 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `mn_p_pippa` — 54-movie-night.js:268 · ~211 Wörter
-- `mn_dark_pippa` — 54-movie-night.js:716 · ~458 Wörter
-- `mn_walk_pippa` — 54-movie-night.js:922 · ~121 Wörter
+**Code-Szenen** (3, zusammen ~785 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `mn_p_pippa` — 54-movie-night.js:269 · ~211 Wörter
+- `mn_dark_pippa` — 54-movie-night.js:747 · ~453 Wörter
+- `mn_walk_pippa` — 54-movie-night.js:1000 · ~121 Wörter
 
 **Auslöser:**
 - Platz `student_lounge` (pippa) → `mn_p_pippa`
@@ -82,5 +82,6 @@ Schüchtern, warm, leise komisch (Pippa verheddert sich in ihren Sätzen); der V
 **Figuren (Anzahl Redezeilen):** pippa (21)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `mn_pippa_shot_by_rowan` → Logik in 96-church.js, Logik in 96-lanes.js
+- `mn_pippa_shot_rowan` → `pippa_darkroom` (Tag 18, „Die Dunkelkammer“)
+- `mn_pippa_shot_by_rowan` → `pippa_darkroom` (Tag 18, „Die Dunkelkammer“), Logik in 96-church.js, Logik in 96-lanes.js
 <!-- GEN:END -->

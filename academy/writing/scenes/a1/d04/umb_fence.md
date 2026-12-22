@@ -44,8 +44,8 @@ Neugieriger Erkundungsgang bei Tageslicht, Komik durch Ed oder Leona; das Haus s
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1444 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_fence` — 56-arc1-closed.js:259 · ~1444 Wörter
+**Code-Szenen** (1, zusammen ~1475 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_fence` — 56-arc1-closed.js:259 · ~1475 Wörter
 
 **Auslöser:**
 - aufgerufen von `umb_fence_ed` in `umb_fence_ed` (Tag 4–7, „Ed wartet am Zaun“)
@@ -72,7 +72,9 @@ Neugieriger Erkundungsgang bei Tageslicht, Komik durch Ed oder Leona; das Haus s
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +umb_fence_seen — wenn nicht !!(s.flags || {})[k]
+- +umb_fence_leona — wenn nicht !!(s.flags || {})[k] › wenn (s.vars || {}).umb_with === id
 - Rowan erfährt rowan_x_umbra_fence („He has walked up to the Umbra House fence.“) — wenn nicht !!(s.flags || {})[k]
+- +umb_fence_leona — wenn !!(s.flags || {})[k] › wenn (s.vars || {}).umb_with === id
 - +umb_fence_rumor — wenn !!(s.flags || {})[k]
 - $umb_with = ""
 - −umb_ed_waiting
@@ -81,6 +83,7 @@ Neugieriger Erkundungsgang bei Tageslicht, Komik durch Ed oder Leona; das Haus s
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_fence_seen` → `umb_fence_teobalt` (Tag 4–7, „Teobalt am Tor von Umbra House“), `umb_locks` (Tag 9–26, „Die Schlösser auf dem Kamm“), `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“), `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“), Logik in 56-arc1-closed.js, Logik in 57-arc1-rope.js, +1
+- `umb_fence_leona` → `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“)
 - `umb_fence_walked` → Logik in 56-arc1-closed.js
 - `umb_fence_cut_seen` → `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“), `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“)
 - `umb_fence_cut_ed` → `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“)

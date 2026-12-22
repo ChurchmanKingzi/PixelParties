@@ -26,6 +26,7 @@ Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier
 - Freya ist Dare-Spielerin und küsst Sammy auf Fionas Dare („the most frightened person“) auf die Stirn. Dann dreht sie auf Rowan: Truth „Who in this circle have you thought about kissing? Since the ferry.“ oder Dare „Kiss somebody in this circle … in front of your grandmother“. Wählbar sind nur Figuren mit angezeigter Zuneigung ≥ 20 (`TOD_OK`), außerdem Flasche/„Nobody“/Pass. Flags `tod_named_<id>` bzw. `tod_kissed_<id>`, dazu `tod_rowan_truth` / `tod_rowan_dare` / `tod_rowan_passed`.
 - Route: Am Ende ruft die Szene `STORY.romance.decide`. Genannt oder geküsst wurde Fiona, Pippa, Marit oder Inya → `vars.tod_route` = id (Kandidatin, Einladung in `mixer_ask`); Freya (casual), Ashton (nicht romanceable), Flasche, Nobody oder Pass → `romance_none` (keine Romance in Akt 1). Hedda, Maisie, Leona und Jessica sitzen im Kreis, stehen aber nicht zur Wahl.
 - Rowans Züge (`tod_turn`, zweimal): Er dreht auf jemanden, die Figur wählt nach eigenem Muster (`TOD_PICK`), Rowan fragt oder stellt eine Aufgabe; Flags `tod_asked_<id>`, `tod_dared_<id>`, Nachhaken `tod_pried_<id>`, Sonderfälle `tod_ashton_betrayed`, `tod_pippa_photo`, `tod_pippa_golden_hour` (Pippa: „Six o'clock. Golden hour.“), `tod_marit_turn_warm`, `tod_jessica_sand` (Jessica sitzt in Seide im Sand), `tod_inya_threw`, `tod_kissed_bottle`. Bei Maisies Dare repariert sie Heddas quietschendes Megafon mit einer Haarnadel (`tod_maisie_fix`, „Told it off“).
+- Freyas Sprung ins Wasser: `tod_freya_swam`; danach ist sie in den späteren Zeilen des Abends nass.
 - Weitere Wahlen in `tod_turn` (ohne neue Flags): Leona (Truth) nennt nach Knox' erster Regel und Christies „least likely person“ Hedda als besten Mörder im Kreis („I don't even kill MOTHS. I put them out in a GLASS.“ / „Nobody would ever check the glass.“). Ashton (Truth, „never make it into a speech“) gesteht Cartoons: Seine elfjährige Schwester Clemmie schickt mit jedem Brief eine Liste (`ashton_x_anime`); Sammy widerspricht ihm über die zweite Staffel der Serie mit dem maskierten Prinzen („You and I are going to have words.“). Jessica (Dare) tauft die Flasche „Bertrand“ („a terrible gossip, and he has never once been wrong“; mit `tod_kissed_bottle`: „kissed once already tonight, by a gentleman“). Im zweiten Zug kann Rowan Tobias noch einmal nach den Blumen fragen: „Ain't my secret, Vance. Nobody likes a grass.“ (Fehlgriff, `tod_pried_tobias`).
 - Zwischenspiel: Tobias passt bei der Frage, wer Blumen an Bungalow 4 bringt (Rowan und Fiona merken, dass er es weiß); Freya springt ins schwarze Wasser; Sammy stolpert über einen Stamm, Tobias fängt ihn; Ashton zwingt Marit zu einer Minute Schweigen (`tod_marit_hushed`, „Don't do that to me again“); Inya zählt als Pferderennen-Kommentatorin 31 von 52 Kaninchenrassen auf.
 - Inya stupst die Flasche zu Rowan: Truth (wen er im Finale am wenigsten treffen will; „You“ → `tod_inya_final`) oder Dare-Duell (`tod_inya_chicken`): Mit dem harten Dare „hand in the sea“ wird Inyas Angst vor tiefem Wasser sichtbar (abbrechen → `inya_cocoa_owed`, `tod_inya_over`; mitgehen → `tod_inya_sea`, „Don't tell anyone“). Ist Inya genannt/geküsst, fordert sie einen (zweiten) Kuss: Kuss → `tod_inya_kiss2`, `tod_inya_draw`; „Tomorrow“ → `tod_inya_tomorrow`, `tod_inya_draw`; Pass → `inya_cocoa_owed`. Die Kakao-Schuld wird am Mixer eingelöst.
@@ -48,10 +49,10 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~14305 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tod_night` — 42-truth-or-dare.js:293 · ~8544 Wörter
-- `tod_turn` — 42-truth-or-dare.js:1245 · ~5648 Wörter
-- `tod_maisie_fix` — 42-truth-or-dare.js:2309 · ~113 Wörter
+**Code-Szenen** (3, zusammen ~14419 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `tod_night` — 42-truth-or-dare.js:293 · ~8658 Wörter
+- `tod_turn` — 42-truth-or-dare.js:1247 · ~5648 Wörter
+- `tod_maisie_fix` — 42-truth-or-dare.js:2312 · ~113 Wörter
 
 **Auslöser:**
 - aufgerufen von `tod_night_hook` in `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“)
@@ -246,7 +247,7 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 - `tod_named_ashton` → Freetime ashton
 - `tod_named_marit` → `mn_marit` (Tag 11, „Neben Marit im Kino“), Freetime marit
 - `tod_named_inya` → Freetime inya
-- `tod_kissed_freya` → Freetime freya
+- `tod_kissed_freya` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), Freetime freya
 - `tod_kissed_pippa` → `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Freetime pippa, Logik in 42-truth-or-dare.js
 - `tod_kissed_marit` → `date_marit` (Tag 5, „Das Date mit Marit“), `mn_marit` (Tag 11, „Neben Marit im Kino“), Freetime marit
 - `tod_kissed_inya` → `date_inya` (Tag 5, „Das Date mit Inya“), Freetime inya

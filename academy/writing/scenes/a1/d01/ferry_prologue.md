@@ -43,8 +43,8 @@ Ruhiger, sinnlicher Einstieg in zweiter Person mit leiser Selbstironie, dann bri
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1744 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_prologue` — 10-10-ferry-deck.js:3 · ~1744 Wörter
+**Code-Szenen** (1, zusammen ~1743 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_prologue` — 10-10-ferry-deck.js:3 · ~1743 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

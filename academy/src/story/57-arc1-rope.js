@@ -469,13 +469,20 @@ scene("umb_wrist", {
 scene("umb_tired", {
   steps: [
     // Seilnacht (TIRED hier) oder eine andere späte Nacht (BACK in 58-arc1-inside.js: Ruinen, Spülküche, Geisterwache)
-    { run: (s) => { s.vars.umb_tired_day = 0; s.vars.umb_tired_x = s.vars.umb_tired_rope ? 1 : 0; s.vars.umb_tired_rope = 0; } },
+    // umb_tired_h: Stunde der Rückkehr (BACK); umb_sock_n: wie oft Nathan den Sockensatz schon gesagt hat
+    { run: (s) => { s.vars.umb_tired_day = 0; s.vars.umb_tired_x = s.vars.umb_tired_rope ? 1 : 0; s.vars.umb_tired_rope = 0;
+      if (s.vars.umb_sock_n == null) s.vars.umb_sock_n = !s.vars.umb_tired_x && s.flags.umb_rope_held ? 1 : 0;
+      if (s.vars.umb_tired_x || s.day % 2 === 0) s.vars.umb_sock_n++; } },
     { when: (s) => !!s.vars.umb_tired_x || s.day % 2 === 0, show: "nathan" },
     { when: (s) => !!s.vars.umb_tired_x, say: "nathan", text: "\"You look like a sock.\" Nathan, from the doorway, with real concern. \"A used one. Did you sleep on the BEACH?\"" },
     { when: (s) => !!s.vars.umb_tired_x, think: "My hands still smell of rope. I'll be yawning in everything today." },
-    { when: (s) => !s.vars.umb_tired_x && s.day % 2 === 0, say: "nathan", text: "\"You look like a sock.\" Nathan, from the top of a heap of blanket. \"A sock somebody WORE.\"" },
+    { when: (s) => !s.vars.umb_tired_x && s.day % 2 === 0 && s.vars.umb_sock_n <= 1, say: "nathan", text: "\"You look like a sock.\" Nathan, from the top of a heap of blanket. \"A sock somebody WORE.\"" },
+    { when: (s) => !s.vars.umb_tired_x && s.day % 2 === 0 && s.vars.umb_sock_n === 2, say: "nathan", text: "\"You're the SOCK again!\" Nathan, from the top of a heap of blanket. He holds up two fingers. \"That's two. That's a PAIR.\"" },
+    { when: (s) => !s.vars.umb_tired_x && s.day % 2 === 0 && s.vars.umb_sock_n > 2, say: "nathan", text: "Nathan looks at you for a while from the top of a heap of blanket. \"I'm not even going to say it,\" he says. \"You know what you look like.\"" },
     { when: (s) => !s.vars.umb_tired_x && s.day % 2 === 1, text: "Baylee puts a mug of coffee on your trunk without a word. Then, after some thought, a second one beside it." },
-    { when: (s) => !s.vars.umb_tired_x, think: "An hour and a bit of sleep. It feels like less, and it is going to feel like less all day." }
+    { when: (s) => !s.vars.umb_tired_x && s.vars.umb_tired_h !== 1, think: "An hour and a bit of sleep. It feels like less, and it is going to feel like less all day." },
+    { when: (s) => !s.vars.umb_tired_x && s.vars.umb_tired_h === 1 && !!s.flags.umbra_entered, think: "Not enough sleep. And my sweater smells of nine-year-old dust. And, very faintly, of marmalade." },
+    { when: (s) => !s.vars.umb_tired_x && s.vars.umb_tired_h === 1 && !s.flags.umbra_entered, think: "Not enough sleep, and pine needles in both socks. Keeping watch is mostly standing." }
   ]
 });
 
@@ -518,7 +525,7 @@ scene("umb_lamp", {
         N("You do the front until it shines, and give the back a lick and a promise. From the window, nobody could tell.")] }
     ] },
     { bg: "keeper_cottage" },
-    N("In the keeper's cottage the kettle has boiled, and the tea he pours is so strong the spoon stands up in it on its own."),
+    N("In the keeper's cottage the kettle has boiled, and the tea he pours is the color of the boat shed."),
     SAY("silas", "\"All of it?\""),
     { when: F("umb_lamp_honest"), jump: "honest" },
     { choice: [
@@ -714,7 +721,6 @@ scene("umb_cover", {
     N("For an hour and a half she reads the Founder's episodes in the voice of a warranty, and twice, when she forgets herself, she talks about the tile-makers as if she'd liked them."),
     { time: 85 },
     { when: F("umb_covered_viktor"), text: "On the way out Ed walks you all the way to the fountain, telling you what you did, twice: once excitedly, and once in order." },
-    { when: F("umb_covered_viktor"), think: "He'll tell Viktor the same way. Twice. Once in order." },
     WH(F("umb_covered_viktor"), AFF("viktor", 2, "Covered for me with her")),
     TRUST,
     { when: NF("umb_covered_viktor"), text: "On the way out Ed walks beside you with his hat over his face. \"I said SLEEPING,\" he says from under it. \"Why did I say sleeping?\"" },
@@ -754,12 +760,16 @@ scene("umb_invite", {
 });
 
 // ═══════════════ S16 · Der zweite Gang (Tag 9–14, Nacht, Riff unter dem Cliff Path) ═══════════════
+// Himmel und Regen über dem Riff (systems/weather.js); der Mond geht an diesen Abenden erst spät auf (systems/moon.js)
+const WXAT = (s, m) => { try { return STORY.weather.at(s.day, s.minutes + m); } catch (e) { return "clear"; } };
+const SKY = (s) => WXAT(s, 0) === "clear";
+const DRYFOR = (s, len) => { for (let m = 0; m <= len && s.minutes + m < 1440; m += 60) if (["rain", "storm"].indexOf(WXAT(s, m)) >= 0) return false; return true; };
 scene("umb_second_walk", {
   background: "commons_beach",   // Viktor kommt auf den Steg (nur in den Commons)
   steps: [
     { run: (s) => { s.vars.umb_walk_day = s.day; } },
     { show: "viktor" },
-    N("After supper Viktor comes out onto the boardwalk with his boots on and no rope. He looks at the tide, then at you, and nods once toward the west. Then he walks."),
+    N("After supper Viktor comes out onto the boardwalk with his boots on, no rope, and a little shuttered lamp hooked to his belt. He looks at the tide, then at you, and nods once toward the west. Then he walks."),
     { choice: [
       { text: "Go with him.", goto: "walk" },
       { text: "Not tonight.", steps: [
@@ -769,10 +779,11 @@ scene("umb_second_walk", {
     { label: "walk" },
     { bg: "cliff_path" },
     { time: 40 },
-    N("Along under Spectral Tower, onto the cliff path, and then down by iron rungs to where the tide has gone out and left the reef standing in the moonlight like a floor somebody forgot to finish."),
+    N("Along under Spectral Tower, onto the cliff path, and then down by iron rungs to where the tide has gone out and left the reef standing in the dark like a floor somebody forgot to finish. Viktor opens the lamp to a slit and hangs it low."),
     { bg: "reef" },
-    N("He doesn't talk. You walk the reef behind him, stepping where he steps. The pools hold the stars and small things that move when your shadow goes over them."),
-    N("Once he stops, takes the folded official map out of his jacket, holds it to the moon, and puts his finger on the line of the reef. Then he points along the real one. They do not agree by about a hundred meters."),
+    { when: SKY, text: "He doesn't talk. You walk the reef behind him, stepping where he steps. The pools hold the stars, and small things that move when your shadow goes over them." },
+    { when: NOT(SKY), text: "He doesn't talk. You walk the reef behind him, stepping where he steps. The lamp finds the pools one at a time, and small things that move when your shadow goes over them." },
+    N("Once he stops, takes the folded official map out of his jacket, holds it to the lamp, and puts his finger on the line of the reef. Then he points along the real one. They do not agree by about a hundred meters."),
     SAY("viktor", "\"They drew it from the boat.\" He folds the map away. \"You can't draw a reef from a boat.\""),
     LEARN("viktor_x_reef_map"),
     SAY("viktor", "\"The Sealstone Steps, fifty-nine.\" Flat, to the sea. \"Four sisters on a reef like this at low water, gathering mussels. Three came back with full baskets. The fourth basket came back too. Full.\""),
@@ -783,7 +794,7 @@ scene("umb_second_walk", {
         AFF("viktor", 2, "Walked the reef without talking"),
         { flag: "umb_second_walk" }] },
       OPT("\"Show me where your map has it right.\"", [
-        N("He looks at you, the bearing look. Then he unfolds his own map, the hand-drawn one, and shows you, by moonlight, a hundred meters of reef in tiny exact pencil."),
+        N("He looks at you, the bearing look. Then he unfolds his own map, the hand-drawn one, and shows you, in the slit of light, a hundred meters of reef in tiny exact pencil."),
         SAY("viktor", "\"There. And there.\" A pause. \"Nobody's asked to see it.\""),
         AFF("viktor", 2, "Asked to see the route"),
         { flag: "umb_second_walk" }]),
@@ -978,7 +989,8 @@ scene("umb_inquest", {
         { when: AND(NF("umb_fence_seen"), (s) => KNOWS(s, "baylee_x_roof_straight")), say: "rowan", text: "\"Except Baylee looked at it from the Quad and said the roof's straight. His words: damage sags.\"" },
         { when: F("umb_yearbook_seen"), say: "rowan", text: "\"And in the library somebody's cut its students out of the yearbook with a blade.\"" },
         N("Leona's mildness goes flat and exact, like a form being filled in."),
-        SAY("leona", "\"A building closed for damage that shows none, and opened again with a paintbrush.\" She almost smiles. \"Knox would call that a clue the reader was meant to see.\""),
+        { when: NF("umb_fence_leona"), ...SAY("leona", "\"A building closed for damage that shows none, and opened again with a paintbrush.\" She almost smiles. \"Knox would call that a clue the reader was meant to see.\"") },
+        { when: F("umb_fence_leona"), ...SAY("leona", "\"I've stood in front of it with him.\" To Viktor. \"Knox's eighth rule: every clue must be shown to the reader.\" She almost smiles. \"They forgot to hide the roof.\"") },
         N("Viktor puts his cup down. When he speaks, it is very quickly, for him."),
         SAY("viktor", "\"The Harrowdale schoolhouse. Seventy-one. Shut after a tremor, everybody out. Six weeks later the roof came in on a Sunday, with nobody under it. Damage is damage. Sometimes it waits.\""),
         N("There is a pause, the length of a salt cellar."),
@@ -1234,7 +1246,7 @@ W.events.push(
   // S16: zweiter Gang nach dem Abendessen (Tag 9–14)
   { id: "umb_second_walk", scene: "umb_second_walk", once: false, from: "19:30", to: "21:00",
     when: (s) => s.day >= 9 && s.day <= 14 && s.day !== 13 && INC(s) && !!s.flags.umb_rope_held && !!s.flags.umb_wants_more && !s.flags.viktor_trust
-      && !s.flags.umb_second_walk && !s.flags.umb_walk_early && V(s, "umb_walk_day") !== s.day && NOFOLLOW(s) && CUT(s)
+      && !s.flags.umb_second_walk && !s.flags.umb_walk_early && V(s, "umb_walk_day") !== s.day && NOFOLLOW(s) && CUT(s) && DRYFOR(s, 180)
       && !(STORY.days && STORY.days.todTonight && STORY.days.todTonight(s)) },
   // S17: am Wasserfall, wenn Rowan dort wartet oder etwas anderes tut
   { id: "umb_journal", scene: "umb_journal", at: "waterfall", from: "17:30", to: "20:30", when: JOURNAL_OPEN },

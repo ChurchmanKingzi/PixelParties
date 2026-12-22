@@ -98,7 +98,7 @@ Keine eigenen Szenen (Daten/Helfer).
 
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ LADDER-MODUL (geschlossen). Story-Autoren müssen diese Datei NICHT lesen. Schnittstelle für Story-Dateien: STORY.ladder.rank(s, id) Zeile einer Figur (oder "rowan") STORY.ladder.my(s) Rowans Zeile
 
-Szenen (271): `ladref_open_zeynep` `ladref_talk_zeynep` `ladref_open_lucas` `ladref_talk_lucas` `ladref_open_tavita` `ladref_talk_tavita` `ladref_open_sebastian` `ladref_talk_sebastian` `ladref_open_imara` `ladref_talk_imara` `ladref_open_thandi` `ladref_talk_thandi` `ladref_open_dom` `ladref_talk_dom` `ladref_open_tariq` `ladref_talk_tariq` `ladref_open_baraka` `ladref_talk_baraka` `ladref_open_pilar` `ladref_talk_pilar` `ladref_open_hana` `ladref_talk_hana` `lad_kiri` `ladr_play_saoirse` `ladr_saoirse` … +246
+Szenen (274): `ladref_open_zeynep` `ladref_talk_zeynep` `ladref_open_lucas` `ladref_talk_lucas` `ladref_open_tavita` `ladref_talk_tavita` `ladref_open_sebastian` `ladref_talk_sebastian` `ladref_open_imara` `ladref_talk_imara` `ladref_open_thandi` `ladref_talk_thandi` `ladref_open_dom` `ladref_talk_dom` `ladref_open_tariq` `ladref_talk_tariq` `ladref_open_baraka` `ladref_talk_baraka` `ladref_open_pilar` `ladref_talk_pilar` `ladref_open_hana` `ladref_talk_hana` `lad_kiri` `ladr_play_saoirse` `ladr_saoirse` … +249
 
 ## `60-hookup-haunting.js`
 

@@ -23,7 +23,7 @@ Bei Nathan und Baylee geht es um die Hausaufgabe (eine Karte fragen, warum man s
 - **`lt5_love_inya`:** Die Serviette mit der Liste; Rana: „Item four's a carrot.“ Livvie legt ein Budget fest. Inya: „After Practicum. Free time starts at two.“ Mit `inya_cocoa_owed`: „You owe me cocoa.“ Wahl „What do I get to pick?“ (die Antwort: der Snack; Inya +1) oder „I'll be there at two.“ (`rana_x_inya_practice`).
 - **`lt5_love_fiona`:** Maisie hat die Streichhölzer versteckt, Leona nennt die Dämmerung um 18:49. Rowan: „My shirt will survive smoke.“ oder „I'm looking forward to it.“ (Fiona +1 bei beidem).
 - **`lt5_love_marit`:** Marit probt am Teller; Rafa füttert sie (`rafa_x_feeds_marit`). Rowan verspricht 14:30 im Little Theater (Marit +1) oder fragt nach seiner Zeile (Marit +1).
-- **`lt5_love_pippa`:** Victoria hat Pippas Weg auf eine Serviette gezeichnet (`victoria_x_gave_map`). Rowan: „Quarter past four. I'll carry the reflector.“ oder „Is it the light, or the pictures?“ (Pippa +1 bei beidem).
+- **`lt5_love_pippa`:** Pippa ist ruhig, Victoria nervös: Sie zeichnet auf eine Serviette ihren eigenen Weg ans Feuer (`victoria_x_gave_map`); auf der Rückseite steht Pippas Weg zu den Tide Pools. Rowan: „Quarter past four. I'll carry the reflector.“ oder „Is it the light, or the pictures?“ (Pippa +1 bei beidem).
 - **`lt5_love_ask`:** Falls die Kandidatin noch gar nicht gefragt hat, trifft sie Rowan hier; danach `{ scene: "mixer_ask" }`.
 - **`lt5_love_none`** (Bungalow 3): Livvies Girlande (einundachtzig Streifen, `livvie_x_garland_strips`); Rowan lädt Rana ans Feuer ein (Rana +1) oder lässt es offen.
 
@@ -31,22 +31,22 @@ Bei Nathan und Baylee geht es um die Hausaufgabe (eine Karte fragen, warum man s
 Nervöse Zärtlichkeit an den Partnertischen, trockener Humor an den übrigen.
 
 ## Offene Fäden
-- `lt5_noor_clause` / `vars.lt5_noor_clause` kann der Abend (`52-bonfire.js`, die Planke) lesen; bisher liest es nichts.
+- keine (`vars.lt5_noor_clause` liest der Abend: Noor sagt ihre Klausel an der Planke mit der gewählten Zahl, `CLAUSE()` in `52-bonfire.js`)
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (10, zusammen ~2750 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lt5_nathan` — 46g-lunch.js:386 · ~416 Wörter
-- `lt5_love` — 46g-lunch.js:446 · ~0 Wörter
-- `lt5_love_inya` — 46g-lunch.js:455 · ~291 Wörter
-- `lt5_love_fiona` — 46g-lunch.js:469 · ~245 Wörter
-- `lt5_love_marit` — 46g-lunch.js:481 · ~245 Wörter
-- `lt5_love_pippa` — 46g-lunch.js:493 · ~284 Wörter
-- `lt5_love_ask` — 46g-lunch.js:504 · ~75 Wörter
-- `lt5_love_none` — 46g-lunch.js:509 · ~265 Wörter
-- `lt5_commons` — 46g-lunch.js:410 · ~477 Wörter
-- `lt5_far` — 46g-lunch.js:426 · ~452 Wörter
+**Code-Szenen** (10, zusammen ~2827 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `lt5_nathan` — 46g-lunch.js:392 · ~421 Wörter
+- `lt5_love` — 46g-lunch.js:453 · ~0 Wörter
+- `lt5_love_inya` — 46g-lunch.js:462 · ~291 Wörter
+- `lt5_love_fiona` — 46g-lunch.js:476 · ~245 Wörter
+- `lt5_love_marit` — 46g-lunch.js:488 · ~245 Wörter
+- `lt5_love_pippa` — 46g-lunch.js:500 · ~356 Wörter
+- `lt5_love_ask` — 46g-lunch.js:513 · ~75 Wörter
+- `lt5_love_none` — 46g-lunch.js:518 · ~265 Wörter
+- `lt5_commons` — 46g-lunch.js:417 · ~477 Wörter
+- `lt5_far` — 46g-lunch.js:433 · ~452 Wörter
 
 **Auslöser:**
 - aufgerufen von `lunch_5` in `lunch_5` (Tag 5, „Mittagessen in der Mess (Freitag)“)
@@ -99,12 +99,12 @@ Nervöse Zärtlichkeit an den Partnertischen, trockener Humor an den übrigen.
 - Rowan erfährt baylee_x_card_arms („His favorite card is a Gigantisaur whose arms are drawn nearly right, which is why he lik…“) (`lt5_nathan`)
 - Rowan erfährt rana_x_inya_practice („She knows Inya has been in the Practicum rooms at six every morning since Tuesday, and sa…“) — über lt5_love › wenn ROUTE(s) === id (`lt5_love_inya`)
 - Rowan erfährt rafa_x_feeds_marit („He sits across from Marit before a performance and does not leave until she has eaten.“) — über lt5_love › wenn ROUTE(s) === id (`lt5_love_marit`)
-- Rowan erfährt victoria_x_gave_map („She drew Pippa's route to the Tide Pools on a napkin and thanked Rowan for asking Pippa t…“) — über lt5_love › wenn ROUTE(s) === id (`lt5_love_pippa`)
+- Rowan erfährt victoria_x_gave_map („She drew her own way to the bonfire on a napkin, and Pippa's way to the Tide Pools on the…“) — über lt5_love › wenn ROUTE(s) === id (`lt5_love_pippa`)
 - Rowan erfährt livvie_x_garland_strips („She cut the crepe-paper garland for the Friday bonfire herself, in eighty-one strips, and…“) — über lt5_love › wenn !ROUTE(s) && !ASK(s) (`lt5_love_none`)
 - Rowan erfährt teobalt_x_wood_count („His list for the Friday bonfire: three cords of driftwood, one plank and forty-one logs, …“) (`lt5_far`)
 
-**Figuren (Anzahl Redezeilen):** baylee (10), nathan (10), inya (10), rana (7), marit (6), victoria (6), tomi (6), noor (6), pippa (5), livvie (4), fiona (4), rafa (4), ed (4), leona (2), maisie (2), viktor (2), sunny (2), teobalt (2), eloise (1), junho (1)
+**Figuren (Anzahl Redezeilen):** baylee (11), nathan (10), inya (10), rana (7), marit (6), victoria (6), tomi (6), noor (6), pippa (5), livvie (4), fiona (4), rafa (4), ed (4), leona (2), maisie (2), viktor (2), sunny (2), teobalt (2), eloise (1), junho (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- nirgends (noch)
+- `lt5_noor_clause` → Logik in 52-bonfire.js
 <!-- GEN:END -->

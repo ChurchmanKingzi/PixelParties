@@ -219,7 +219,8 @@ scene("c_lost_bucket", { steps: [
     O("\"Pin it to the board, in case they come back.\"", [MEQ("Pin it to the Job Board. In case they come back."), Q("cati", "They won't. But it's a nice thought. It can have a pin.")])
   ] },
   { time: 90 },
-  Q("cati", "Twelve, from the mail budget, which is the size of a sandwich. And a card from the bucket that nobody claimed, plus whatever the sleeve rep left last week. And a stamp. Write to somebody."),
+  Q("cati", "Twelve, from the mail budget, which is the size of a sandwich. Plus whatever the sleeve rep left last week. And a stamp. Write to somebody."),
+  N("She turns the bucket over to put it away. One last card is stuck to the bottom. She peels it off and gives it to you, as if that settled it."),
   ...J.PAY("c_lost_bucket")
 ] });
 
@@ -246,7 +247,8 @@ scene("c_coffee_name", { steps: [
   ] },
   N("A Second-Year comes in and orders the new one by its new name before the chalk is even dry, and Inês tells him the story of how it got it, slightly improved."),
   { time: 45 },
-  Q("ines", "Ten coins. A bag of the beans, for your room. A cup for the road. And a card. My regulars leave them under the saucers; I call it the tip jar."),
+  Q("ines", "Ten coins. A bag of the beans, for your room. A cup for the road."),
+  N("There is a card under your saucer. By the time you look up she is already serving somebody else."),
   ...J.PAY("c_coffee_name")
 ] });
 
@@ -465,7 +467,8 @@ scene("c_fathers_deck", { steps: [
     O("\"What was he like?\"", [MEQ("What was he like?"), Q("ezekiel", "Slow. Patient. Cheated at cribbage, never at cards."), N("A pause."), Q("ezekiel", "He'd have liked you. He liked people who asked."), AFF1("ezekiel", "asked about his father")])
   ] },
   { time: 90 },
-  Q("ezekiel", "Ten. Two candles for your room, so you can sit up late with a book like a proper person. And a card from his box. He'd want it played, not kept."),
+  Q("ezekiel", "Ten. And two candles, so you can sit up late with a book like a proper person."),
+  N("Then one card from his father's box, face down in your palm. He closes your fingers over it. \"Played,\" he says. \"Not kept.\""),
   ...J.PAY("c_fathers_deck")
 ] });
 
@@ -596,7 +599,8 @@ scene("c_sleeve_match", { steps: [
   { when: (s) => V(s, "c_slv_ok") < 3, say: "aurele", alias: ALIAS("aurele"), text: "\"Mostly. Mostly is a beginning.\"" },
   N("Before you leave he takes a strip of silk from the remnant basket, cuts it in one movement, and folds it into your hand."),
   { time: 60 },
-  Q("aurele", "Fifteen. Two packets of sleeves from the samples. The silk, for your neck. And a card. Clients pay in cards sometimes. I do not play. I like to look at them."),
+  Q("aurele", "Fifteen. Two packets of sleeves from the samples. The silk, for your neck."),
+  N("He finds a card among the samples, holds it at arm's length to look at the picture, and lays it on the silk. \"A client,\" he says. \"I do not play.\""),
   ...J.PAY("c_sleeve_match")
 ] });
 
@@ -726,7 +730,8 @@ scene("c_flavor_cards", { steps: [
   { when: (s) => V(s, "c_ice_ok") < 3, ...AFF1("xavi", "tasted for him") },
   N("Then he leans over the counter and, very seriously, tells you the secret of his best flavor, which is salt, and writes it on a cone sleeve."),
   { time: 45 },
-  Q("xavi", "Ten. One shave ice for now. The fig ripple, written down, for your friend who cooks; don't let him change the salt. And a card. Customers leave them in the tip jar. I don't know why. I love it."),
+  Q("xavi", "Ten! One shave ice, for now. The fig ripple, for your friend who cooks. He doesn't touch the salt."),
+  N("A card slides out of the tip jar with the coins. Xavi looks at it, looks at you, and gives you a thumbs-up on its behalf."),
   ...J.PAY("c_flavor_cards")
 ] });
 
@@ -752,7 +757,8 @@ scene("c_guestbook", { steps: [
       Q("elowen", "You don't pry. Most people pry. Their luggage always has the most stickers."), AFF2("elowen", "didn't pry")])
   ] },
   { time: 120 },
-  Q("elowen", "Fifteen. A postcard a guest left and never posted; I don't post other people's postcards, but you may keep it. Sleeves somebody forgot in Room 3. And a card from the duplicates. Some guests leave the same one twice. I never tell them."),
+  Q("elowen", "Fifteen. A postcard a guest left and never posted; I don't post other people's postcards, but you may keep it. And sleeves somebody forgot in Room 3."),
+  N("Two copies of the same card have slipped out of the back of the book, a year apart, same guest. She puts one back and pushes the other across the desk to you."),
   ...J.PAY("c_guestbook")
 ] });
 
@@ -815,7 +821,7 @@ scene("c_card_trades", { steps: [
 // Hesper: die Antwort aus Leith (Kette nach der Fernpartie)
 J.add({ id: "c_hesper_reply", color: "green", title: "THE REPLY FROM LEITH", by: "hesper", pay: 12, from: 85, up: DONE("c_hesper_post"),
   place: "Quigley & Daughter, Main Street", hours: "Mon–Sat, 9 AM–5:30 PM",
-  slip: "THE REPLY HAS COME · MOVE THIRTY · COME AND SEE, YOU STUCK THE STAMP ON · 12 SC · H. QUIGLEY. The Q has been written three times, each one more excited than the last.",
+  slip: "THE REPLY HAS COME · COME AND SEE, YOU STUCK THE STAMP ON · 12 SC · H. QUIGLEY. The Q has been written three times, each one more excited than the last.",
   cards: ["Declare the Winner", "Secret Spell Book", "Tushu, the Knowledge Keeper", "Reunion", "Homecoming"],
   give: [{ sleeve: ["threads-of-fate", "detective-board"] }, { item: "Fine Fountain Pen" }],
   site: [{ map: "town_north", tx: 21, ty: 46, lid: "main_street", label: "Quigley & Daughter: read the reply from Leith", when: MAIN }],
@@ -824,7 +830,7 @@ scene("c_hesper_reply", { steps: [
   N("Hesper is waiting with the postcard in both hands, unopened, which is impossible for a postcard. She has simply not let herself turn it over."),
   Q("hesper", "I waited for you. You stuck the stamp on."),
   { when: (s) => V(s, "c_hes_move") === 1, text: "She turns it over. The move from Leith: a desperate attack, exactly as you said it would come. Hesper's board was ready for it. It's over in two moves. She has won the game." },
-  { when: (s) => V(s, "c_hes_move") === 2, text: "She turns it over. Your attack worked, mostly. The game went on for nineteen more postcards and ended, on this one, in a draw that both of them were obviously delighted with." },
+  { when: (s) => V(s, "c_hes_move") === 2, text: "She turns it over. Your attack worked, mostly. The game went on for a few more postcards and ended, on this one, in a draw that both of them were obviously delighted with." },
   { when: (s) => V(s, "c_hes_move") !== 1 && V(s, "c_hes_move") !== 2, text: "She turns it over. The Spell from March came too late. The game is lost, gracefully, in the handwriting of somebody who enjoyed every week of it." },
   N("Under the move, in smaller writing, there is a postscript. Hesper reads it, and goes very still."),
   Q("hesper", "'P.S. Saw your Imogen in Edinburgh at Easter. She asked after you. She didn't know if she was allowed to.'"),
@@ -943,7 +949,8 @@ scene("c_street_cup", { steps: [
     O("\"Flip a coin.\"", [MEQ("Flip a coin."), N("You flip a coin. It rolls under the bench. All three of them spend five minutes under the bench, and come out friends.")])
   ] },
   { prompt: "And the card under Nell's knee?", choice: [
-    O("\"Nell. Knee.\"", [MEQ("Nell. Knee."), N("Nell lifts her knee without a word. There is a card under it. She looks at you with enormous respect."), Q("nell", "Nobody ever checks the knee."), AFF1("nell", "checked the knee")]),
+    O("\"Nell. Knee. Again.\"", [MEQ("Nell. Knee. Again."), N("Nell lifts her knee. There is a card under it. She doesn't even pretend to be surprised."), Q("nell", "You ALWAYS check the knee. I'm going to need another knee."), AFF1("nell", "checked the knee")], { when: (s) => !!(s.flags || {}).tut_nell_knee }),
+    O("\"Nell. Knee.\"", [MEQ("Nell. Knee."), N("Nell lifts her knee without a word. There is a card under it. She looks at you with enormous respect."), Q("nell", "Nobody ever checks the knee."), AFF1("nell", "checked the knee")], { when: (s) => !(s.flags || {}).tut_nell_knee }),
     O("Pretend not to see.", [N("You pretend not to see. Nell wins the next round, beams at you, and quietly gives the card back to Leo at the end, as if that had been the plan all along.")])
   ] },
   N("The championship ends in a three-way draw, which all three of them declare a victory. The pigeon does not attend the ceremony."),
@@ -1005,7 +1012,8 @@ scene("c_fake_foils", { steps: [
   { when: (s) => V(s, "c_fake_ok") < 3, say: "dot", alias: ALIAS("dot"), text: "\"Good enough for Form 12. I'll take them to Dex for a second look. Two pairs of eyes. That's procedure.\"" },
   NOTE("dot", "You helped her spot counterfeit foils sold to children on Main Street. She means to meet the seller at the Saturday ferry, with Gladys."),
   { time: 60 },
-  Q("dot", "Eighteen. A misprint card from the evidence locker that's been there since before my time; nobody will ever claim it, it's printed upside down. A pack from the confiscated stock, sealed and genuine, I checked. And a card for your trouble."),
+  Q("dot", "Eighteen. A misprint card from the evidence locker that's been there since before my time; nobody will ever claim it, it's printed upside down. A pack from the confiscated stock, sealed and genuine, I checked."),
+  N("She has you sign for both. On the form there is a third line, already filled in: ONE CARD, FOR TROUBLE."),
   ...J.PAY("c_fake_foils")
 ] });
 
@@ -1053,7 +1061,8 @@ scene("c_jar_back", { steps: [
   FEEL("farida", "ezekiel", 1, "noticed he hadn't come"), AFF1("farida", "checked on her regular"),
   NOTE("farida", "Noticed when the sexton, Ezekiel Marsh, stopped coming for his Friday tea. You took it up to him: it was his knee."),
   { time: 20 },
-  Q("farida", "Fifteen. And from the tin under the stall, two cards: one from Merrick's IOUs, and one Mr. Marsh paid me with years ago and I never had the heart to play."),
+  Q("farida", "Fifteen. And this. Mr. Marsh paid me with it, years ago, and I never had the heart to play it."),
+  N("She thinks, goes back to the tin under the stall, and adds one of Merrick's on top."),
   ...J.PAY("c_jar_for_ezekiel")
 ] });
 

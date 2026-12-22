@@ -16630,7 +16630,7 @@
       "how": "Lose to her at anything, or watch her race Teobalt."
      }
     ],
-    "secret": "Freddie has no secrets in the ordinary sense; she tells everybody everything, which is why nobody bothers to dare her. She grew up in a crowded house by a gray harbor, the only daughter among five brothers, seven under one roof with one bathroom and no rota, only a scrum. Her mother is the loudest person she knows and had one rule for every fight: give it an hour. In that house nothing was ever hers alone except the sea. The boys could not swim far, so nobody followed her out, and nobody waited on the beach when she came back. Her brothers counted her long swims out loud and cheated, skipping the sevens, so she has never known how far she can really go. That is why she means to swim round the island in her first week, and then round the other way.\nShe came to the Academy for Game Design because she wants to decide what a creature does instead of writing down what it did. She plays Aquatic because it is beautiful: Silent Water Mizune wins her games while she 'just holds the cards', and she keeps Aquatic Spells none of her Heroes can cast because they look gorgeous in her hand. She cannot balance a card and is not ashamed of it.\nContradiction: the loudest girl on the island spends her best hours underwater, where nobody can hear her, humming. She thinks she wants the sea to herself; what she wants is somebody on the shore. Teobalt, who times her swims properly and writes her facts down in gold ink, is the first person who has done both, and she is teaching him in return how to lose: loudly, at once, and then breakfast.",
+    "secret": "Freddie has no secrets in the ordinary sense; she tells everybody everything, which is why nobody bothers to dare her. She grew up in a crowded house by a gray harbor, the only daughter among five brothers, seven under one roof with one bathroom and no rota, only a scrum. Her mother is the loudest person she knows and had one rule for every fight: give it an hour. In that house nothing was ever hers alone except the sea. The boys could not swim far, so nobody followed her out, and nobody waited on the beach when she came back. Her brothers counted her long swims out loud and cheated, skipping the sevens, so she has never known how far she can really go. That is why she means to swim round the island in her first week, and then round the other way.\nShe came to the Academy for Game Design because she wants to decide what a creature does instead of writing down what it did. She plays Aquatic because it is beautiful: Silent Water Mizune wins her games while she 'just holds the cards', and she keeps Aquatic Spells she hardly ever casts, because they look gorgeous in her hand. She cannot balance a card and is not ashamed of it.\nContradiction: the loudest girl on the island spends her best hours underwater, where nobody can hear her, humming. She thinks she wants the sea to herself; what she wants is somebody on the shore. Teobalt, who times her swims properly and writes her facts down in gold ink, is the first person who has done both, and she is teaching him in return how to lose: loudly, at once, and then breakfast.",
     "wants": "To draw every creature in the sea as a card and decide what each one does — and, though she would laugh if you said it, somebody waiting on the beach when she comes out.",
     "fears": "Quiet rooms, sums, and the sea staying hers alone for good.",
     "crush": null,
@@ -23488,7 +23488,7 @@
     "traits": [
      {
       "id": "oru_1",
-      "text": "She reads three-card spreads from the customer's own deck at the night market for two SC.",
+      "text": "She reads three-card spreads from the customer's own deck at the night market for five SC.",
       "how": "Night market."
      },
      {
@@ -31411,7 +31411,7 @@
       "how": "Be inside when he comes to fix something."
      }
     ],
-    "secret": "FUNCTION (use him instead of a nameless dorm helper): STEWARD of the first-year bungalow row, under Mama Odalys as warden. He holds the spare keys to B2–B8, lets in the locked-out, takes REPAIR SLIPS (pink pad: boiler, fuses, shutters, bunks) to Silas's workshop or Chuck's, arranges bed and bungalow changes and the spare cot in B8, keeps the lost-property crate, and knocks for quiet at ten (Mama's house rule; first-years have no curfew, so it is quiet he asks for, not that anyone be in). He writes nobody up: discipline, inspections and slips are Tavita Leota's. He is on the first-year row every afternoon and evening.\nWHO HE IS. A harbor town on a big volcanic island across the sea; a canoe builder's son who can mend anything. Easy, conflict-shy to a fault: he would sooner rebuild a door than tell someone to stop slamming it. A Game Design third-year who makes boxes, trays and tokens and cannot finish a card: three in his studio set have been 'almost' for a year, and his studio-mates Imara and Wren are carrying him. Wound: at fifteen, to avoid an argument, he let his father's half-built canoe go out untested, and a cousin was hurt. Contradiction: the man who fixes everything finishes nothing, because a finished thing can fail.\nSECRET. The boiler folder: thirty-one slips, each stamped 'deferred — budget', the last nine countersigned for the Chancellor's office instead of the council. He cannot read accounts, but he can see that the Commons maintenance money stopped three years ago and nobody will say why. Imara would understand it; he has not shown her, because it would start an argument.\nAFTER DAY 27 the slips from bungalow 7 trouble him{H=@near? (the cold on its steps, the sand)|}: a window that will not stay shut, 'cold — draft?' where he can find none, glassy grit under a bunk. If Baylee asks for the spare cot in B8, Keoni makes it up without asking why. He checks B7's lock last now.",
+    "secret": "FUNCTION (use him instead of a nameless dorm helper): STEWARD of the first-year bungalow row, under Mama Odalys as warden. He holds the spare keys to B2–B8, lets in the locked-out, takes REPAIR SLIPS (pink pad: boiler, fuses, shutters, bunks) to Silas's workshop or Chuck's, arranges bed and bungalow changes and the spare cot in B8, keeps the lost-property crate, and knocks at eleven (Mama's house rule is quiet from ten; he gives the row an hour; first-years have no curfew, so it is quiet he asks for, not that anyone be in). He writes nobody up: discipline, inspections and slips are Tavita Leota's. He is on the first-year row every afternoon and evening.\nWHO HE IS. A harbor town on a big volcanic island across the sea; a canoe builder's son who can mend anything. Easy, conflict-shy to a fault: he would sooner rebuild a door than tell someone to stop slamming it. A Game Design third-year who makes boxes, trays and tokens and cannot finish a card: three in his studio set have been 'almost' for a year, and his studio-mates Imara and Wren are carrying him. Wound: at fifteen, to avoid an argument, he let his father's half-built canoe go out untested, and a cousin was hurt. Contradiction: the man who fixes everything finishes nothing, because a finished thing can fail.\nSECRET. The boiler folder: thirty-one slips, each stamped 'deferred — budget', the last nine countersigned for the Chancellor's office instead of the council. He cannot read accounts, but he can see that the Commons maintenance money stopped three years ago and nobody will say why. Imara would understand it; he has not shown her, because it would start an argument.\nAFTER DAY 27 the slips from bungalow 7 trouble him{H=@near? (the cold on its steps, the sand)|}: a window that will not stay shut, 'cold — draft?' where he can find none, glassy grit under a bunk. If Baylee asks for the spare cot in B8, Keoni makes it up without asking why. He checks B7's lock last now.",
     "wants": "The row warm, dry and getting along — and one finished card with his name on it.",
     "fears": "An argument; and something he signed off as mended giving way under somebody.",
     "crush": null,
@@ -34005,7 +34005,7 @@
      },
      {
       "id": "leo_3",
-      "text": "They run small errands and help with the scavenger hunt.",
+      "text": "They run small errands and help with the Town Rally.",
       "how": "Ask for help."
      },
      {
@@ -34077,7 +34077,7 @@
      },
      {
       "id": "luz_3",
-      "text": "They run small errands and help with the scavenger hunt.",
+      "text": "They run small errands and help with the Town Rally.",
       "how": "Ask for help."
      },
      {
@@ -36738,7 +36738,7 @@
      },
      {
       "id": "maud_2",
-      "text": "Every spring she re-strings the rope round the nesting ground on Sandpiper Spit, post by post, in the same order.",
+      "text": "Every spring, and again every fall, she re-strings the rope round the nesting ground on Sandpiper Spit, post by post, in the same order.",
       "how": "The Job Board."
      },
      {
@@ -38535,7 +38535,7 @@
   },
   "FUNCTIONS": {
    "thandi": "junior warden of Spectral Tower: keeps the sign-out book for Georgie (14) and Branden (10) at the atrium desk (nobody takes the fourteen-year-old off campus or keeps her out after eight, or the ten-year-old after seven, without signing; Thandi countersigns and may refuse)",
-   "keoni": "steward of the first-year bungalow row: spare keys and lock-outs, pink repair slips, bed changes, the lost-property crate, the knock for quiet at ten (Mama Odalys's house rule: quiet from ten) (he writes nobody up; slips stay with Tavita)",
+   "keoni": "steward of the first-year bungalow row: spare keys and lock-outs, pink repair slips, bed changes, the lost-property crate, the knock at eleven (Mama Odalys's house rule is quiet from ten; he gives the row an hour) (he writes nobody up; slips stay with Tavita)",
    "zeynep": "ladder registrar and judge's assistant: ranked results are signed and stamped at her table (Trial Domes, Great Arena, Duel Terraces), she books the domes and takes first call on rules questions at ladder tables",
    "shirin": "Tutor Desk in the Library: matches students to tutors, books carrels and study rooms, runs the study groups before midterms and finals",
    "baraka": "senior student first-aider: infirmary desk at Midday and in the Evening, the ambulance cart, taping at Conditioning class, safety at the pool and for the swim squad",
@@ -92985,7 +92985,7 @@
     "bg": "rare_lobby",
     "night": false,
     "hours": "Front desk staffed by resident advisors Morning to Evening; non-residents sign in.",
-    "sight": "A proper dormitory at last: a four-story sandstone block on the main campus with a blue-carpeted lobby, a wall of brass mailboxes, a noticeboard under glass and a lift that works on alternate days. Blue collars come and go with the briskness of people who have somewhere to be. A trophy shelf displays the inter-dorm shield. It smells of carpet shampoo and microwave popcorn.",
+    "sight": "A proper dormitory at last: a four-story sandstone block on the main campus with a blue-carpeted lobby, a wall of brass mailboxes, a noticeboard under glass and an elevator that works on alternate days. Blue collars come and go with the briskness of people who have somewhere to be. A trophy shelf displays the inter-dorm shield. It smells of carpet shampoo and microwave popcorn.",
     "things": [
      "Sign in as a guest and visit a friend upstairs",
      "Read the Rare Hall noticeboard: floor meetings, quiet hours, ladder leaders by floor",

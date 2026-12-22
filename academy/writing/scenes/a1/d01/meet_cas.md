@@ -41,7 +41,7 @@ Sanfte Sportreporter-Komik in voller Baritonlage, im Wechsel mit kurzen, langsam
 - `ferry_cas` — 35-stern-a.js:1394 · ~931 Wörter
 - `chat_cas` — 35-stern-a.js:1516 · ~842 Wörter
 - `isle_cas` — 35-stern-a.js:1867 · ~501 Wörter
-- `chal_cas` — 46-isle-challenge.js:508 · ~215 Wörter
+- `chal_cas` — 46-isle-challenge.js:509 · ~215 Wörter
 
 **Auslöser:**
 - Platz `ferry_stern` (cas) → `ferry_cas`

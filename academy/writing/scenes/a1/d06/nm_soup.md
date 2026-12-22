@@ -31,7 +31,7 @@ Warm, mütterlich, trocken; Odalys trägt die Szene mit ihrem Imperativ-Englisch
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~221 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `nm_soup` — 53-night-market.js:260 · ~221 Wörter
+- `nm_soup` — 53-night-market.js:282 · ~221 Wörter
 
 **Auslöser:**
 - Ereignis `nm_soup` → `nm_soup`, Tag 6 21:45–22:30

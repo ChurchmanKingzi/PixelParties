@@ -35,7 +35,7 @@ scene("ferry_prologue", {
     { text: "Every one of them is a Common. The prize print always is: no foil, no shimmer, only the plain frame, and a Common plays exactly the same as the shiniest Storm Rare anyone ever pulled from a pack." },
     { text: "The box still smells of new card stock. It has only ever been shuffled at the folding table after closing, with nobody watching but the dryers." },
     {
-      text: "The acceptance letter is still in your bag, folded so often it has gone soft. You know it by heart now, down to the line about Bungalow 7."
+      text: "The acceptance letter is inside your jacket, folded so often it has gone soft. You know it by heart now, down to the line about Bungalow 7."
     },
     { text: "Folded inside the letter, a small canvas pouch: a hundred and forty Smug Coins, one starting purse for every student on the island, each stamped with a smirking little face." },
     { text: "The Academy's own money. Good here, and nowhere else. The few folded notes in your sock, which are every scrap of mainland money you own, are worth exactly nothing past the arch." },

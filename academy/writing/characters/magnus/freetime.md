@@ -91,7 +91,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | club_fair | 3–4 | `Grund` | 27 | 3 | 0 | **0** | 6 Fakten |
 | bonfire | 5–6 | `Grund` | 27 | 4 | 0 | **0** | 6 Fakten |
 | town | 6–7 | `Grund` | 31 | 5 | 0 | **0** | 8 Fakten |
-| beach | 7 | `Grund` | 26 | 4 | 0 | **0** | 6 Fakten |
+| beach | 7 | `Grund` | 28 | 4 | 0 | **0** | 6 Fakten |
 | week2 | ab 8 | `Grund` | 31 | 6 | 0 | **0** | 9 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | **fehlt** | | | | | |
 | ambient | — | `Grund` | 10 | 0 | 0 | **0** | 4 Fakten |
@@ -100,7 +100,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g4.js:1909` (10 Zeilen):
+`93-talk-g4.js:1910` (10 Zeilen):
 
 - [immer] magnus_recalled_echo … "The Nightfall Open. Game three." He doesn't look up from the tablet. "I'd had it on file for a year. I'd stopped expecting anyone else …
 - [immer] ` + CAP(e.txt) + `, ` + e.when + `. ` + CAP(e.det) + `. … I've estimated attendance. I'm usually within four people.

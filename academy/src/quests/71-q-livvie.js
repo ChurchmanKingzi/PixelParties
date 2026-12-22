@@ -208,7 +208,7 @@ scene("q_livvie_start", {
     N("She says it the way you'd say the ferry's on time. She has a pencil in her hand; you don't think she knows she took it out."),
     LI(`"Have you got any work. Any at all." She doesn't lift it at the end; it isn't a question. "I'm not proud. I've not got room for proud."`),
     { choice: [
-      OPT(`"I'll find you work."`, [LI(`"Ta. Anything with a number on it."`)]),
+      OPT(`"I'll find you work."`, [LI(`"Thanks. Anything with a number on it."`)]),
       OPT(`"Let me help with the money."`, [LI(`"Yes. Thank you." No fuss at all; she just says it. "Work's better, though. Work's still there next week."`)]),
       OPT(`"Is there anything else? Not money."`, [LI(`"Not at a window." A look, down, then back. "Later, maybe."`)])
     ] },
@@ -217,6 +217,8 @@ scene("q_livvie_start", {
     LI(`"I know the rule." She puts the pencil behind her ear. "Eight hundred Bucks is sixteen hundred coins and eight months of the window. I've got ten days."`),
     LI(`"The sum's fine. It's the door that's narrow."`),
     { think: "Eight hundred Bucks. Ten days. A door a hundred wide. Somebody on this island knows a way round it. People send money home every week." },
+    N("She takes a plain sheet off the clipboard and writes her answer home standing up, quick and cheerful, two minutes, done. You can read it upside down. FOOD'S GOOD. GOT WORK. TELL DANNY THE TOAST HERE IS NO MATCH FOR THE HOSPITAL'S. XX"),
+    LI(`"It's all true," she says, before you've said anything, and pushes it through the grille.`),
     LI((s) => `"I'm on the Terraces till ${DOW(s.day) === 5 ? "five" : "six"}. Find me if you find anything. Work first."`),
     N("The door of the Campus Store sticks. She shoulders it open and is gone."),
     { exit: "livvie" },
@@ -572,8 +574,8 @@ const END_STEPS = (late) => [
   { when: (s) => C.gid(s) === true && !RES(s).out.gid && RES(s).out.slots > 0, ...LI(`"Mr. Pryce got nothing. The names carried it." She draws a second line through the box with his name in it. "I owe him nothing. That's the best line on the sheet."`) },
   { when: F("livvie_owes_gideon"), ...LI(`"And I owe Gideon Pryce a favor. Later. It's on the sheet, in its own box, with a line round it."`) },
   { when: NF("q_livvie_true"), fx: async (C0, S0) => C.open(S0) },
-  late ? N("Then she takes a sheet of plain paper out of the back of her clipboard: her copy of the letter that went with the money, written at the harbor counter while the boat was in. You've watched her write letters home before: quick and cheerful, two minutes, done. This one runs to both sides.")
-  : N("Then she takes a sheet of plain paper out of the back of her clipboard and writes to her mother, standing at the counter, without stopping. You've watched her write letters home before: quick and cheerful, two minutes, done. This one takes longer."),
+  late ? N("Then she takes a sheet of plain paper out of the back of her clipboard: her copy of the letter that went with the money, written at the harbor counter while the boat was in. The last one you watched her write took two minutes and ended in kisses. This one runs to both sides.")
+  : N("Then she takes a sheet of plain paper out of the back of her clipboard and writes to her mother, standing at the counter, without stopping. The last one you watched her write took two minutes and ended in kisses. This one takes longer."),
   late ? N("She finds the first line with her pencil and reads it to herself. Then, after a moment, to you.") : N("At the end she reads the first line to herself. Then, after a moment, to you."),
   LI(`"'Mom. It's hard here. It's harder than I've been saying. I'm not on my own.'"`),
   N("She looks at it."),
@@ -780,7 +782,7 @@ OPTS.livvie = [
     steps: [ME("\"I made too much.\""),
       N("You hold out the other half of what you've got. It was always going to be two halves."),
       LI(`"I've eaten."`),
-      N("A pause. Then she takes it, and eats it standing up while she adds something in the margin, and doesn't say anything else about it, which is how you know it's working."),
+      N("A pause. Then she takes it, and eats it standing up while she adds something in the margin, and doesn't say anything else about it."),
       { run: (s) => { s.vars.q_livvie_fedday = s.day; s.vars.q_livvie_fedn = (s.vars.q_livvie_fedn || 0) + 1; } },
       { when: (s) => V(s, "q_livvie_fedn") === 1, ...AFF(ID, 1, "Made too much") },
       { talk: true, time: 3 }] },

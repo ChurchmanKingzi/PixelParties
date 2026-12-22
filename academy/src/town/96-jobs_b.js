@@ -25,7 +25,7 @@
 //                Scheuchen: fields 14/43, harbor_road 20/15, honey_hollow 50/43 (je ein Kleidungsstück, Stil nach einem Hero);
 //                Stufe 2: zurück zu Hattie → Flag hattie_hat_owed (+ vars.hattie_hat_day); den Strohhut (clothes.js: hattie_hat) gibt es
 //                ab drei Tage später bei Hattie (Thema hattie_hat in 96-food.js).
-//   nesting      Brutzeit auf Sandpiper Spit bei Maud Pengelly (einmalig, 20 SC). Stufe 0: Maud am Netzgestell (spit 55/31, 7–18 Uhr);
+//   nesting      Herbstzug auf Sandpiper Spit bei Maud Pengelly (einmalig, 20 SC). Stufe 0: Maud am Netzgestell (spit 55/31, 7–18 Uhr);
 //                Stufe 1: vier Pfosten in der richtigen Reihenfolge (Möwenpfahl 10/29 → Steinmann 16/15 → Wrack 22/32 → Gezeitentümpel
 //                12/38), jeweils langsam oder schnell (schnell: ein Vogel fliegt auf); falscher Pfosten: Mauds Pfiff. vars job_rope_i,
 //                job_rope_err. Stufe 2: zurück zu Maud → Flag spit_bird_told (Fundort eines neuen Vogels, den nicht einmal Hedda kennt;
@@ -111,8 +111,8 @@ scene("job_bellows", { steps: [
   { when: (s) => J.n(s, "bellows") >= 2 && !(s.flags || {}).tower_key, jump: "key" },
   { jump: "pay" },
   { label: "key" },
-  SAY("bray", "\"Three evenings now you've kept me in wind. Here.\" He takes a long iron key off a nail behind the console. \"The bell tower. Ezekiel rings from the bottom, on a rope; nobody's been up to look the bell in the face for years. But the view still works.\""),
-  SAY("bray", "\"Go up when the church is open. Mind the seventh step, it has opinions. And please don't ring anything.\""),
+  SAY("bray", "\"Three evenings now you've kept me in wind. Here.\" He ducks into the vestry and comes back with a long iron key. \"The bell tower. Ezekiel rings from the bottom, on a rope; nobody's been up to look the bell in the face for years. But the view still works.\""),
+  SAY("bray", "\"Go up when the church is open. Mind the fifty-third step, it's a liar. And please don't ring anything.\""),
   { item: "Bell Tower Key" }, { flag: "tower_key" },
   NOTE("bray", "Gave you the key to the bell tower of St. Brannoc's after three evenings on the organ bellows."),
   AFF1("bray", "earned the tower key"),
@@ -287,7 +287,8 @@ scene("job_crows_tinka", { steps: [
 scene("job_crows_coat", { steps: [
   N("In Second Draw Pawn & Loan [[proprietor|the man with the jeweler's loupe]] listens to the whole story without looking up from a pocket watch."),
   SAY("proprietor", "\"A tailcoat. Moth-eaten. Formerly the property of a gentleman who conducted the town band.\" A pause. \"Eleven Smug Coins.\""),
-  N("Then, as if remembering something unpleasant: the shop is not selling to students this month, by arrangement with the Academy."),
+  { when: (s) => !(s.flags || {}).town_shops_open, text: "Then, as if remembering something unpleasant: the shop is not selling to students yet, by arrangement with the Academy." },
+  { when: (s) => !!(s.flags || {}).town_shops_open, text: "You tell him Hattie's budget for this is no coins. He looks at the coat. He looks at the moth holes. The loupe closes for a moment." },
   SAY("proprietor", "\"Then it is lent. To the crows.\" He writes it in a ledger, in a column you can't read. \"I will expect it back when they are finished with it.\""),
   { item: "Moth-Eaten Tailcoat" }, { flag: "job_crow_coat" },
   { time: 15 }
@@ -299,7 +300,9 @@ for (const c of CROWS) scene("job_crow_" + c.k, { steps: [
     { text: "The moth-eaten tailcoat.", when: HAS("Moth-Eaten Tailcoat"), steps: [{ item: "Moth-Eaten Tailcoat", n: -1 }, { set: { ["job_crow_coat_on"]: c.k } }, N("The tailcoat goes on with great ceremony. The scarecrow immediately looks like it is about to conduct a band.")] }
   ] },
   { prompt: "And who is it?", choice: STYLE.map(([text, key, res]) => ({ text, steps: [{ set: { ["job_crow_" + c.k + "_style"]: key } }, N(res)] })) },
-  N("The crows watch you finish. One of them says something rude, and then all of them leave."),
+  N((s) => ["The crows watch you finish. One of them says something rude, and then all of them leave.",
+    "Two of the crows leave at once. The third stays, tips its head at the new face, and gives it some thought. Then it goes to tell the others.",
+    "There are no crows to watch you finish. They saw you coming with the clothes, held a short meeting, and left."][Math.min(2, CROWS.filter(x => (s.flags || {})["job_crow_" + x.k]).length)]),
   { flag: "job_crow_" + c.k },
   { run: (s) => { if (CROWS.every(x => (s.flags || {})["job_crow_" + x.k])) J.setStage(s, "scarecrows", 2); } },
   { time: 30 }
@@ -321,8 +324,8 @@ scene("job_crows_done", { steps: [
 ] });
 // Hut als Belohnung: Flag hattie_hat_owed; abholen bei Hattie (96-food.js, Thema hattie_hat), Kleidungsstück hattie_hat.
 
-// ═══════════════ Brutzeit auf Sandpiper Spit (Maud Pengelly) ═══════════════
-J.spitSay = J.spitSay || "\"Something new is nesting out here this year. Small, quick, and not in any book I own. I've seen it twice, at the very end of the day, out by the wreck. Nobody's written it down. Not even that loud girl from the Academy with the tally book.\"";
+// ═══════════════ Herbstzug auf Sandpiper Spit (Maud Pengelly; Tag 1 = 1. September, darum rastende Zugvögel statt Nester) ═══════════════
+J.spitSay = J.spitSay || "\"Something new has stopped here on its way south. Small, quick, and not in any book I own. I've seen it twice, at the very end of the day, out by the wreck. Nobody's written it down. Not even that loud girl from the Academy with the tally book.\"";
 J.spitNote = J.spitNote || "Told you where to look for a new bird on Sandpiper Spit: out by the wreck, at the very end of the day. Nobody has logged it, not even Hedda.";
 const POSTS = [
   { tx: 10, ty: 29, label: "Rope post: the one with the gull on it", text: "The gull on the first post gives you a look of pure contempt and does not move. You loop the rope round the post beneath its feet." },
@@ -330,9 +333,9 @@ const POSTS = [
   { tx: 22, ty: 32, label: "Rope post: by the wreck", text: "Down by the wreck the sand is printed all over with little three-toed feet. You go round the long way, the way the warden showed you." },
   { tx: 12, ty: 38, label: "Rope post: by the tide pools", text: "The last post stands with its feet in the tide pools. The water is coming in. You pull the rope tight and tie it off just as the first wave runs round the post." },
 ];
-J.add({ id: "nesting", color: "green", title: "BREEDING SEASON · SANDPIPER SPIT", by: "maud", pay: 20,
+J.add({ id: "nesting", color: "green", title: "AUTUMN PASSAGE · SANDPIPER SPIT", by: "maud", pay: 20,
   place: "Sandpiper Spit", hours: "daylight, 7 AM–6 PM",
-  slip: "BREEDING SEASON ON THE SPIT · ROPE TO BE RESTRUNG ROUND THE NESTING GROUND · FOUR POSTS · SLOW HANDS ONLY · NO DOGS, NO RUNNERS, NO KITES · 20 SC · M. PENGELLY, WARDEN. A feather is taped to the corner.",
+  slip: "AUTUMN PASSAGE ON THE SPIT · ROPE TO BE RESTRUNG ROUND THE RESTING GROUND · FOUR POSTS · SLOW HANDS ONLY · NO DOGS, NO RUNNERS, NO KITES · 20 SC · M. PENGELLY, WARDEN. A feather is taped to the corner.",
   cards: ["Bird", "Cute Bird", "Crying Seagulls", "Scavenging Crane", "Monster Nest", "Robird", "Golden Wings", "Spider Silk Bridge"],
   site: [
     { stage: 0, map: "spit", tx: 55, ty: 31, lid: "w_spit_wreck", label: "Find the warden by the net rack", when: IN("07:00", "18:00"), scene: "job_spit_brief" },
@@ -348,24 +351,24 @@ scene("job_spit_brief", { steps: [
   MET("maud", "Maud Pengelly"),
   SAY("maud", "\"The sleeves? Shop on Main Street gives me the split ones. The shine keeps dogs off and people curious from a distance, and the birds don't mind it at all. Best fence on the island, and it cost me a thank-you.\""),
   N("In her hatband, tucked in like a feather, is a Common card: Bird. Just Bird. It has seen a lot of weather."),
-  SAY("maud", "\"Four posts round the nesting ground. Start at the one the gull sits on; he's sat there since April and he'll not move for you. Then up to the cairn. Then down to the wreck. The tide pools last, because that's where the water comes in, and you want the rope tight when it does.\""),
-  SAY("maud", "\"And slowly. If a bird gets up off a scrape, it's because you hurried. Every one that gets up is an egg going cold.\""),
+  SAY("maud", "\"Four posts round the resting ground. Start at the one the gull sits on; he's sat there since April and he'll not move for you. Then up to the cairn. Then down to the wreck. The tide pools last, because that's where the water comes in, and you want the rope tight when it does.\""),
+  SAY("maud", "\"And slowly. They're in from the north, with half the world still to go. If a bird gets up, it's because you hurried, and that's ten miles it won't have in the wing when it wants them.\""),
   { set: { job_rope_i: 0, job_rope_err: 0 } }, J.STAGE("nesting", 1),
-  NOTE("maud", "Warden of Sandpiper Spit. Wants the nesting rope restrung: the gull's post, the cairn, the wreck, the tide pools last. Slowly."),
+  NOTE("maud", "Warden of Sandpiper Spit. Wants the rope round the resting birds restrung: the gull's post, the cairn, the wreck, the tide pools last. Slowly."),
   { time: 20 }
 ] });
 POSTS.forEach((p, k) => scene("job_spit_post" + k, { steps: [
   { when: (s) => V(s, "job_rope_i") !== k, jump: "wrong" },
   N(p.text),
   { choice: [
-    { text: "Pay the rope out slowly, eyes on the sand.", steps: [N("Nothing stirs. Out of the corner of your eye you see a little bird sitting tight on her scrape, so well hidden you'd have stepped on her if you'd run."), { time: 20 }] },
+    { text: "Pay the rope out slowly, eyes on the sand.", steps: [N("Nothing stirs. Out of the corner of your eye you see a little bird asleep with her bill under her wing, so well hidden you'd have stepped on her if you'd run."), { time: 20 }] },
     { text: "Get it done quickly.", steps: [N("You hurry. Something small and brown bursts up from the sand almost under your boot, crying, and from far off comes a short, sharp whistle."), { add: { job_rope_err: 1 } }, { time: 8 }] }
   ] },
   { add: { job_rope_i: 1 } },
-  ...(k === POSTS.length - 1 ? [J.STAGE("nesting", 2), N("The rope closes the circle. All round the nesting ground the little sleeve flags turn and flash in the wind.")] : []),
+  ...(k === POSTS.length - 1 ? [J.STAGE("nesting", 2), N("The rope closes the circle. All round the resting ground the little sleeve flags turn and flash in the wind.")] : []),
   { jump: "end" },
   { label: "wrong" },
-  N("You get as far as lifting the rope toward the post when a whistle comes across the sand, short and sharp. The warden is shaking her head. Wrong post: from here the rope would cut straight across the scrapes."),
+  N("You get as far as lifting the rope toward the post when a whistle comes across the sand, short and sharp. The warden is shaking her head. Wrong post: from here the rope would cut straight across the sleepers."),
   { add: { job_rope_err: 1 } }, { time: 5 },
   { label: "end" }
 ] }));
@@ -489,10 +492,10 @@ scene("job_pawn_sort", { steps: [
   ...J.PAYLINE("pawn_sort", "proprietor", "\"An estate. Sort them by set, then by condition. Mint, played, loved. 'Loved' is a polite word for ruined.\"",
     "\"Another estate. By set, then by condition. You remember what 'loved' means.\""),   // Einweisung nur bei der ersten Schicht
   ...J.VARS("pawn_sort", [
-    [N("The cards smell of somebody's attic. Halfway down the second box, between two Commons, is a card with a foil border, in better condition than anything else in the box."),
+    [N("The cards smell of somebody's attic. Halfway down the second box there is a folded page among the cards: a letter, a first name on the outside, that was plainly never sent."),
      { choice: [
-       { text: "Lay it on the counter in front of him.", steps: [N("You lay it on the counter. He looks at it through the loupe for a long time."), SAY("proprietor", "\"Forty Smug Coins.\" He sets it aside. \"You could have kept it. I would have known, but you could have.\""), AFF1("proprietor", "showed him the foil")] },
-       { text: "Slip it into your sleeve.", steps: [N("You slip it into your sleeve. He doesn't look up."), SAY("proprietor", "\"Forty Smug Coins.\" Quietly, to the pocket watch on the counter. You put it back. He makes a note in the ledger in a column you can't read.")] }
+       { text: "Lay it on the counter, still folded.", steps: [N("You lay it on the counter. He looks at the name on the outside for a long time, without the loupe."), SAY("proprietor", "\"Not for sale.\" He puts it in his waistcoat. \"You could have read it. I would have known, but you could have.\""), AFF1("proprietor", "handed him the letter unread")] },
+       { text: "Unfold it and read the first line.", steps: [N("You unfold it. *I should have let you win that one.* He doesn't look up."), SAY("proprietor", "\"Forty Smug Coins a line.\" Quietly, to the pocket watch on the counter. You fold it again. He makes a note in the ledger in a column you can't read.")] }
      ] }],
     [N("The third box isn't an estate. It's a child's collection: a deck box with a name scratched off the lid, and a few dozen Commons sorted by a system nobody else could follow."),
      N("He takes the box from you before you've finished, closes it, and puts it under the counter."),

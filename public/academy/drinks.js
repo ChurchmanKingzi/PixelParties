@@ -39,7 +39,7 @@
     double_or_nothing: 'Two layers that refuse to mix. You feel like raising the stakes on something.',
     top_deck: 'Clear, cold, and minty. For a second the world feels one card more readable.',
     last_call: 'It tastes like the hour after midnight. Nobody is going to count heads tonight. Not yours, anyway.',
-    wild_card: 'The bartender slides it over without a word. It tastes of something. You could not say what.',
+    wild_card: 'No label, and no color you could put a name to. It tastes of something. You could not say what.',
     poker_face: 'Smooth and completely forgettable. Your face feels very, very calm.',
     first_round: 'Bright and sharp, like an alarm clock you were glad to hear. You feel like sitting down at the table before anyone else does.',
     chaser: 'Sweet, dark, and patient. You feel like letting the other side show their hand first.',

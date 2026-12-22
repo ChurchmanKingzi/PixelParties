@@ -30,7 +30,7 @@ Vorfreude.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~235 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `end_5` — 46f-classes.js:339 · ~235 Wörter
+- `end_5` — 46f-classes.js:348 · ~235 Wörter
 
 **Auslöser:**
 - aufgerufen von `wd_b_5` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)

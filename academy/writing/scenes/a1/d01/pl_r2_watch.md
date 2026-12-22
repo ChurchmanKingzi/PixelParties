@@ -30,7 +30,7 @@ Wie Pause 1.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (29, zusammen ~573 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (29, zusammen ~352 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `plw2_nathan-pippa` — 47-placement-afternoon.js · ~17 Wörter
 - `plw2_baylee-eloise` — 47-placement-afternoon.js · ~17 Wörter
 - `plw2_inya-rana` — 47-placement-afternoon.js · ~0 Wörter
@@ -43,23 +43,23 @@ Wie Pause 1.
 - `plw2_magnus-ashton` — 47-placement-afternoon.js · ~20 Wörter
 - `plw2_branden-jessica` — 47-placement-afternoon.js · ~18 Wörter
 - `plw2_branden-fiona` — 47-placement-afternoon.js · ~13 Wörter
-- `plw2_georgie-gideon` — 47-placement-afternoon.js:1408 · ~98 Wörter
+- `plw2_georgie-gideon` — 47-placement-afternoon.js:1417 · ~98 Wörter
 - `pla2_junho-rafa` — 47-placement-afternoon.js · ~32 Wörter
 - `pla2_mikoto-marit` — 47-placement-afternoon.js · ~39 Wörter
 - `pla2_cas-victoria` — 47-placement-afternoon.js · ~36 Wörter
-- `plw2_ed-sammy` — 47-placement-afternoon.js · ~23 Wörter
-- `plw2_livvie-hedda` — 47-placement-afternoon.js · ~18 Wörter
-- `plw2_teobalt-noor` — 47-placement-afternoon.js · ~18 Wörter
-- `plw2_maisie-anni` — 47-placement-afternoon.js · ~23 Wörter
-- `plw2_freya-tobias` — 47-placement-afternoon.js · ~18 Wörter
-- `plw2_viktor-trixie` — 47-placement-afternoon.js · ~11 Wörter
-- `plw2_fiona-viktor` — 47-placement-afternoon.js · ~18 Wörter
-- `plw2_maisie-trixie` — 47-placement-afternoon.js · ~11 Wörter
-- `plw2_ed-trixie` — 47-placement-afternoon.js · ~18 Wörter
-- `plw2_fiona-tobias` — 47-placement-afternoon.js · ~18 Wörter
-- `plw2_freya-fiona` — 47-placement-afternoon.js · ~23 Wörter
-- `plw2_livvie-trixie` — 47-placement-afternoon.js · ~11 Wörter
-- `plw2_teobalt-fiona` — 47-placement-afternoon.js · ~11 Wörter
+- `plw2_ed-sammy` — 47-placement-afternoon.js · ~0 Wörter
+- `plw2_livvie-hedda` — 47-placement-afternoon.js · ~0 Wörter
+- `plw2_teobalt-noor` — 47-placement-afternoon.js · ~0 Wörter
+- `plw2_maisie-anni` — 47-placement-afternoon.js · ~0 Wörter
+- `plw2_freya-tobias` — 47-placement-afternoon.js · ~0 Wörter
+- `plw2_viktor-trixie` — 47-placement-afternoon.js · ~0 Wörter
+- `plw2_fiona-viktor` — 47-placement-afternoon.js · ~0 Wörter
+- `plw2_maisie-trixie` — 47-placement-afternoon.js · ~0 Wörter
+- `plw2_ed-trixie` — 47-placement-afternoon.js · ~0 Wörter
+- `plw2_fiona-tobias` — 47-placement-afternoon.js · ~0 Wörter
+- `plw2_freya-fiona` — 47-placement-afternoon.js · ~0 Wörter
+- `plw2_livvie-trixie` — 47-placement-afternoon.js · ~0 Wörter
+- `plw2_teobalt-fiona` — 47-placement-afternoon.js · ~0 Wörter
 
 **Auslöser:**
 - Platz `trial_dome` (nathan) → `plw2_nathan-pippa`

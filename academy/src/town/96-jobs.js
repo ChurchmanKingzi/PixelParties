@@ -369,12 +369,12 @@ scene("job_card_shop", { steps: [
   ...VARS("card_shop", [
     [SAY("dex", "\"Set, then color, then alphabetical. Anything with a gold border goes in the tray by my elbow. Don't price. Don't think. Sort.\""),
      N("Commons go by in thousands. After the first box your fingers know the sets before your eyes do; after the third you could sort them in your sleep, and some of the time you nearly are."),
-     N("Near the bottom of box four there is a card with a gold border, tucked behind a Common as if somebody had hidden it there on purpose."),
+     N("Box four is wrong. Somebody has already sorted it, beautifully, every card in line, into the wrong set. From the outside nobody would ever know. Putting it right would take an hour."),
      { choice: [
-       { text: "Put it in the tray by his elbow.", steps: [N("You put it in the tray. Dex looks at it, then at you, for a long moment."), SAY("dex", "\"Depends who's asking. But if anybody was asking, I'd say you'll do.\""), AFF1("dex", "put the gold card in the tray")] },
-       { text: "Show it to him and ask what it's worth.", steps: [ME("\"What's this one worth?\""), SAY("dex", "\"More than you're getting paid today.\" He drops it in the tray. \"Ask me again when you've sorted ten thousand.\"")] }
+       { text: "Tip it out and start box four again.", steps: [N("You tip it out and start again. It takes the hour. Dex walks past twice and says nothing both times."), SAY("dex", "\"Depends who's asking. But if anybody was asking, I'd say you'll do.\""), AFF1("dex", "re-sorted a box nobody would have checked")] },
+       { text: "Show him, and ask if it matters.", steps: [ME("\"This whole box is in the wrong set. Does it matter?\""), SAY("dex", "\"To the box? No.\" He turns one card over. \"To Mika, who sorted it? Also no. To me.\" He writes AGAIN on the lid and hands you the marker. \"So you've got the first word of the job right.\"")] }
      ] }],
-    [SAY("dex", "\"Counter today. Mika's at the ferry. Somebody wants to sell you a binder, you call me. Somebody wants to sell you a story, you call me twice.\""),
+    [SAY("dex", "\"Counter today. Mika's in the stockroom, asleep on the good box. Let her. Somebody wants to sell you a binder, you call me. Somebody wants to sell you a story, you call me twice.\""),
      N("The shop runs itself mostly: kids buying single boosters with exact change, a Second-Year asking for sleeves in a color the shop has never stocked, a man in good shoes who looks at every display case and buys nothing."),
      N("Near closing a boy slides a whole binder across the counter and asks how much you'll give him for it, quickly, before he changes his mind."),
      { choice: [
@@ -446,7 +446,7 @@ scene("job_grounds", { steps: [
   { label: "work" },
   { flag: "job_silas_labels" },
   N("The seed trays are labeled with old Commons cut in half and pushed into the soil, the names facing out, so that the parsley grows under Paraseed and the beans under Jungle Wall. Somebody thought this was very funny once."),
-  SAY("silas", "\"Students.\" He says it the way other people say weather. \"Labels last longer than they do.\""),
+  SAY("silas", "\"Students.\" He tests one with his thumb. It doesn't budge. \"Labels last longer than they do.\""),
   N("You carry the oil can along the fence line behind him while he checks every post by hand. He finds a loose one and gives it to you to mend."),
   { label: "end" },
   { time: 150 },
@@ -462,6 +462,8 @@ J.add({ id: "bar", color: "green", title: "GLASS-WASHING · THE MULLIGAN", by: "
   cards: ["Beer", "Barkeeper", "Waitress", "Juice", "Coffee", "Steam Dwarf Brewer"],
   site: [{ map: "harbour__1", tx: 8, ty: 5, lid: "bar", label: "Behind the bar (glass-washing shift)", when: AND((s) => DOW(s) !== 1, IN("18:00", "22:00")) }],
   scene: "job_bar", status: () => "Evenings behind the bar at The Mulligan, not Tuesdays." });
+// War Rowan am letzten Freitag beim Friday Night Draft (fnd.js, Flag fnd_played_<Tag>)?
+const LASTDRAFT = (s) => { const d = s.day - (((s.day - 5) % 7 + 7) % 7 || 7); return !!(s.flags || {})["fnd_played_" + d]; };
 scene("job_bar", { steps: [
   N("Josie lifts the flap in the bar for you without looking up from the glass she's polishing, which is how she says hello."),
   ...J.PAYLINE("bar", "josie", "\"Sink's there. Glasses come to you; you don't go to them. And you don't hear anything.\"",
@@ -471,7 +473,8 @@ scene("job_bar", { steps: [
      N("Two men at the end of the bar are settling a bet on last Friday's draft, loudly, over a card one of them swears was played out of turn."),
      { choice: [
        { text: "Keep washing.", steps: [N("You keep washing. Josie slides a clean glass back to you, which is either a test or a compliment."), AFF1("josie", "heard nothing")] },
-       { text: "Tell them what you saw at the draft.", steps: [ME("\"It was played in turn. I was two tables over.\""), N("Both men look at you, then at Josie."), SAY("josie", "\"The sink was talking.\" Flat. \"The sink doesn't talk.\""), N("The argument resumes without you. Josie doesn't mention it again, and doesn't need to.")] }
+       { text: "Tell them what the card says.", when: (s) => !LASTDRAFT(s), steps: [ME("\"It's a Reaction. You can play it on anybody's turn. It says so on the card.\""), N("Both men look at you, then at Josie."), SAY("josie", "\"The sink can read.\" Flat. \"The sink doesn't read out loud.\""), N("The argument resumes without you. Josie doesn't mention it again, and doesn't need to.")] },
+       { text: "Tell them what you saw at the draft.", when: (s) => LASTDRAFT(s), steps: [ME("\"It was played in turn. I was two tables over.\""), N("Both men look at you, then at Josie."), SAY("josie", "\"The sink was talking.\" Flat. \"The sink doesn't talk.\""), N("The argument resumes without you. Josie doesn't mention it again, and doesn't need to.")] }
      ] }],
     [SAY("josie", "\"Barrel. Cellar. The red one, not the blue one. Do not ask me what's in the blue one.\""),
      N("In the cellar the red barrel is on top of the blue one, of course. By the time you have both of them the right way round, the house drinks on the board upstairs have started to make sense: The Mulligan, Top Deck, Last Call. Somebody here names drinks like a card player."),
@@ -688,7 +691,7 @@ scene("job_orderly", { steps: [
        { text: "Offer to play him one-handed.", steps: [N("You play him one-handed on the tray table. He wins, and is so pleased that the nurse lets it go on past lights-out.")] }
      ] }],
     [N("A slow shift: trays, sheets, a kettle. The door to the back ward stays shut, and the nurse's eyes go to it, every so often, and away again."),
-     SAY("camille", "\"When did you last sleep properly?\" She asks it the way other people ask the time. \"Go home after this. That's an order from a nurse.\"")]
+     SAY("camille", "\"When did you last sleep properly?\" It turns out she has been taking your pulse for the last half minute. \"Go home after this. That's an order from a nurse.\"")]
   ], [
     [N("Sheets off, sheets on. You've picked up the corner fold she uses, the one that stays. She runs two fingers along it as she passes."),
      SAY("camille", "\"Did you eat before you came?\" She reads the answer off your face. \"There's soup. You'll sit down for it, please.\"")],

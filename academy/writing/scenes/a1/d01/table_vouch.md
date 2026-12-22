@@ -54,7 +54,7 @@ Höfliches Duell der Worte; Gideon seidig-abweisend, Rowan ehrlich oder forsch. 
 **Entscheidungen des Spielers:**
 - Auswahl [wenn !(table_resolved) › wenn nicht !(((beat_magnus||beat_georgie)||beat_ashton))]
   - „"I've beaten people of standing aboard this ship this morning, and I'd say she plays at least as well. Take my word for…“
-  - „"Never mind my standing. She's waited twenty minutes and she's beaten three people. That should be enough for anyone."“
+  - „"Never mind my standing. She's waited since breakfast and she's beaten three people. That should be enough for anyone."“
 - Auswahl [wenn !(table_resolved) › wenn !(((beat_magnus||beat_georgie)||beat_ashton))]
   - „"I haven't played anybody yet, if I'm honest. But I'd put my word behind her anyway. She seems to me very good."“
   - „"She's earned a game by standing there. Isn't that enough for a table that says winner stays?"“

@@ -31,7 +31,7 @@ Kurz, unaufgeregt.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~50 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pl_sit` — 47-placement-afternoon.js:321 · ~50 Wörter
+- `pl_sit` — 47-placement-afternoon.js:326 · ~50 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

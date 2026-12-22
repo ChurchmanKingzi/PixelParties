@@ -21,7 +21,7 @@ Nach Runde 3 warten alle auf die Karten. Rowans letzter Gegner kommentiert das S
 - Rana: „One and two. Reyes in the last.“ (nach Sieg Rowans) bzw. „Two and one. Bell got me in the middle.“ Tomi: „Oh and three! … Retired.“; Jun-ho und Teobalt sind Mitbewohner.
 - Nathan (falls nicht Gegner): „Bell got me! … TWO AND ONE, Rowan!“
 - Inya (Begegnung ab +7, `pl_enc_inya`): drei Siege; ihr Notizbuch über verlorene Spiele (`inya_3`).
-- Nach den Karten: Georgie (3–0; „How was the walking in?“ nur mit `georgie_bench_promise` oder bekanntem `georgie_x_minds_walking_in`), Branden (zehnte Entschuldigung Georgies), Ashton, Jessica.
+- Nach den Karten: Georgie (3–0; „How was the walking in?“ nur mit `georgie_bench_promise` oder bekanntem `georgie_x_minds_walking_in`), Branden und Ashton (reagieren auf ihre Rangkarte; die zehnte Entschuldigung bzw. „very dull, and I loved it“ nur, wenn `pla3_georgie-branden` bzw. `pla3_ashton-viktor` nicht lief), Jessica.
 
 ## Ton
 Erschöpfte Bilanz, leicht feierlich; die Danach-Szenen schon gelöst.
@@ -32,16 +32,16 @@ Erschöpfte Bilanz, leicht feierlich; die Danach-Szenen schon gelöst.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (9, zusammen ~1204 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pl3_opp` — 47-placement-afternoon.js:2069 · ~331 Wörter
-- `pl3_rana` — 47-placement-afternoon.js:2081 · ~68 Wörter
-- `pl3_tomi` — 47-placement-afternoon.js:2095 · ~36 Wörter
-- `pl3_nathan` — 47-placement-afternoon.js:2108 · ~37 Wörter
-- `pl3_inya` — 47-placement-afternoon.js:2125 · ~309 Wörter
-- `pl3_georgie` — 47-placement-afternoon.js:2239 · ~158 Wörter
-- `pl3_branden` — 47-placement-afternoon.js:2272 · ~92 Wörter
-- `pl3_ashton` — 47-placement-afternoon.js:2294 · ~102 Wörter
-- `pl3_jessica` — 47-placement-afternoon.js:2309 · ~71 Wörter
+**Code-Szenen** (9, zusammen ~1250 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `pl3_opp` — 47-placement-afternoon.js:2110 · ~331 Wörter
+- `pl3_rana` — 47-placement-afternoon.js:2122 · ~68 Wörter
+- `pl3_tomi` — 47-placement-afternoon.js:2136 · ~36 Wörter
+- `pl3_nathan` — 47-placement-afternoon.js:2149 · ~37 Wörter
+- `pl3_inya` — 47-placement-afternoon.js:2166 · ~309 Wörter
+- `pl3_georgie` — 47-placement-afternoon.js:2280 · ~158 Wörter
+- `pl3_branden` — 47-placement-afternoon.js:2313 · ~119 Wörter
+- `pl3_ashton` — 47-placement-afternoon.js:2336 · ~121 Wörter
+- `pl3_jessica` — 47-placement-afternoon.js:2351 · ~71 Wörter
 
 **Auslöser:**
 - Platz `trial_dome` (baylee) → `pl3_opp`
@@ -69,6 +69,8 @@ Erschöpfte Bilanz, leicht feierlich; die Danach-Szenen schon gelöst.
 - `pl_georgie_bench` ← `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht plw1_georgie-magnus › wenn georgie_bench_promise]; `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn plw1_georgie-magnus › wenn georgie_bench_promise]; `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn nicht plw2_georgie-gideon › wenn georgie_bench_promise]; `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“) [wenn plw2_georgie-gideon › wenn georgie_bench_promise]; +2
 - weiß `georgie_x_minds_walking_in` („Before a duel she minds the walking in, not the game.“) ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht isle_georgie_done]
 - `pl_branden_after` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl_enc_branden › Option „"After the placements. If there's…]
+- `pla3_georgie-branden` ← `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]
+- `pla3_ashton-viktor` ← `pl_r3_watch` (Tag 1, „Pause 3: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]
 - `placement_lost` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) < 2]
 - `placement_won` ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn PL_W(s, 3) >= 2]
 
@@ -121,7 +123,7 @@ Erschöpfte Bilanz, leicht feierlich; die Danach-Szenen schon gelöst.
 - Rowan erfährt jessica_x_placement („She went 2–1 in the placements.“), jessica_x_respectable („She says she was sent to the Academy to be respectable.“) (`pl3_jessica`)
 - Rowan erfährt jessica_x_ashton („She is not as indifferent to Ashton Beaumont-Lyle as she says, and would not tell him so.“) (`pl3_jessica`)
 
-**Figuren (Anzahl Redezeilen):** inya (17), georgie (8), branden (6), ashton (5), nathan (4), jessica (4), baylee (2), dmitri (2), hedda (2), leona (2), maisie (2), sammy (2), trixie (2), rana (2), tomi (2)
+**Figuren (Anzahl Redezeilen):** inya (17), georgie (8), branden (7), ashton (5), nathan (4), jessica (4), baylee (2), dmitri (2), hedda (2), leona (2), maisie (2), sammy (2), trixie (2), rana (2), tomi (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `rana_x_placement` („In the placements she lost to Inya and beat Tomi; her record turned o…“) → Freetime rana

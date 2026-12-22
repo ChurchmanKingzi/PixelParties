@@ -106,13 +106,13 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 | Stufe | Tage | Fassungen (Orte) | Zeilen der Figur | Optionen | mit Wissensbedingung | mit Affection-Bedingung | Lernt Rowan |
 |---|---|---|---|---|---|---|---|
-| post_placement | 1 | `Grund` | 18 | 4 | 1 | **0** | 17 Fakten |
+| post_placement | 1 | `Grund` | 19 | 4 | 1 | **0** | 17 Fakten |
 | evening1 | 1 | `Grund` | 13 | 4 | 1 | **0** | 5 Fakten |
 | day2 | 2 | `Grund` `cafe` `commons_shore` `rare_lobby` | 35 | 13 | 0 | **0** | 5 Fakten |
 | classes | 3, 5 | `Grund` | 12 | 5 | 0 | **0** | 5 Fakten |
 | club_fair | 3–4 | `Grund` | 9 | 3 | 0 | **0** | 6 Fakten |
 | bonfire | 5–6 | `Grund` | 13 | 6 | 0 | **0** | 6 Fakten |
-| town | 6–7 | `Grund` | 17 | 8 | 0 | **0** | 8 Fakten |
+| town | 6–7 | `Grund` | 19 | 8 | 0 | **0** | 8 Fakten |
 | beach | 7 | `Grund` | 12 | 6 | 0 | **0** | 3 Fakten |
 | week2 | ab 8 | `Grund` | 15 | 8 | 0 | **0** | 8 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | **fehlt** | | | | | |
@@ -122,15 +122,15 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:2286` (8 Zeilen):
+`93-talk-g3.js:2322` (8 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … Somebody told me something like weather today: … + e.when + … + e.where + … She shows you. It is mostly a color.
 - [immer] victoria … boutique … victoria … \"Victoria's in the boutique on Main Street until five, looking at ribbons. She'll know which one by four. She always knows wh…
 - [immer] \"Marit's at the studio tonight, reacting. She practiced in our room. The mirror's still recovering.\"
 - [immer] \"The mornings here are a white that's nearly yellow. By ten it's just yellow. I like to be outside before it decides.\"
-- [immer] \"Seven o'clock soon. The sky goes orange, then the plum, then the blue that isn't in my box. I'll be on the Commons beach. I always am, it turns out.\"
-- [immer] \"There's a café on Main Street with a yellow wall that changes temperature at three. If you're in town, go and look at it. Don't tell it I sent you.\"
-- [immer] \"I'm in the middle of the sheet. Victoria says it's a good middle; it has a view both ways. I haven't looked at it since. It's a very gray piece of paper.\"
+- [immer] \"Seven o'clock soon. I've mixed four blues for the last bit and written NO on the lids of three. I'll be on the Commons beach with the fourth.\"
+- [immer] talk_eloise_day2@cafe_seen … )(s)), t: … There's a café on Main Street with a yellow wall that changes temperature at three. If you're in town, go and look at …
+- [immer] \"Mondays, the sheet. I look for my name with my eyes half shut. All the names together make a sort of rain.\" She smiles. \"Mine was in it. I didn't stop to s…
 - [immer] \"Oh. Rowan.\" She tilts her head. \"You're a bit more blue today. That's all right. It suits the hour.\"
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)

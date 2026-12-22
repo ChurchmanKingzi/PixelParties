@@ -34,8 +34,8 @@ Langsam. Eds Sätze ohne Großbuchstaben, bis er von unten schreit. Kein Pathos,
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1726 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_ed_edge` — 71-q-ed.js:451 · ~1726 Wörter
+**Code-Szenen** (1, zusammen ~1730 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_ed_edge` — 71-q-ed.js:451 · ~1730 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

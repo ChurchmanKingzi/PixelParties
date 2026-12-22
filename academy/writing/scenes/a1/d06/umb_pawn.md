@@ -36,7 +36,7 @@ Staubige Ladenatmosphäre, wortkarg; der Pfandleiher ist ein Spieler ohne Eile. 
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~432 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_pawn` — 56-arc1-closed.js:681 · ~432 Wörter
+- `umb_pawn` — 56-arc1-closed.js:684 · ~432 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

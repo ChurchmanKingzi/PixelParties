@@ -16,7 +16,7 @@ status: ok
 Im Steuerhaus der Fähre zählt Kapitän Abel Stroud Rowan ohne sich umzudrehen als den Achtunddreißigsten und verlangt einen „fresh report“ vom Fenster. Danach ein Gesprächsmenü: Anlegezeit, die sechs nummerierten Witze, Karten (Race Boats, „ask me in May“), die Kiste Snapper für Mrs Fuentes, die Rowan hinauftragen kann, und warum er zählt.
 
 ## Festgelegt
-- Auf jedem Pfad dieser Szene: Captain Abel Stroud, Fähre „Second Chance“, 22 Jahre auf der Strecke; weißer Vollbart, weicher blauer Bowler, dreht sich am Rad nie um. Er zählt Köpfe am Klang der Eisentreppe: vorher 37, mit Rowan 38. Rowan stellt sich als Rowan Vance vor (`met_abel`).
+- Auf jedem Pfad dieser Szene: Captain Abel Stroud, Fähre „Second Chance“, 22 Jahre auf der Strecke; weißer Vollbart, weicher blauer Bowler, dreht sich am Rad nie um. Er zählt Köpfe am Klang der Eisentreppe: in dieser dritten Runde bis dahin 37, mit Rowan 38 (zweimal hatte er schon 38 gezählt, Durchsage um acht). Rowan stellt sich als Rowan Vance vor (`met_abel`).
 - Abel hat Rowans Namen selbst mit Tinte unten auf die getippte Passagierliste geschrieben („The one in ink“, „I apologize for the slant“) – er weiß, dass Rowan der Wildcard ist (`rowan_x_wildcard`).
 - „Hundred and forty-four out in September … back in June. Don't spoil my sums“; manche fahren im Oktober mit kleiner Tasche heim, der Koffer folgt freitags (abel_6 nur bei der Nachfrage). Abel hat 22 Jahre aus diesem Fenster geschaut.
 - Abels Reaktionen auf Rowans „Bericht“: Kompass-Zweifel kränkt ihn (Aff −1, „She holds true … I swing her myself, every spring“); Vulkan „smoked like a kettle every morning“; gesteht Rowan Lampenfieber vor dem Pier, erfährt Abel `rowan_x_stage_fright` („Nobody watches anybody on a gangway“); Hut-Bemerkung: der Bowler war zweimal über Bord.
@@ -39,8 +39,8 @@ Polternd-herzlich, Seemannswitz mit Pointe und Pause; Abel trägt die Szene mit 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~2281 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_abel` — 37-bridge.js:10 · ~2080 Wörter
+**Code-Szenen** (2, zusammen ~2291 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_abel` — 37-bridge.js:10 · ~2090 Wörter
 - `abel_jokes` — 37-bridge.js:321 · ~201 Wörter
 
 **Auslöser:**

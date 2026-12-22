@@ -208,10 +208,10 @@ const GIFTS = {
   mikoto: { love: { die: [4, ["\"Bone. A bone die. For a skeleton deck. That's correct. That's exactly correct!\"", "He giggles, then apologizes for giggling, then giggles again.", "\"It's going in my pencil case. In the corner. That's where it goes now.\""], LEARN("mikoto_x_bone_die")] },
     hate: { star: [0, ["\"It glows. In the dark. When I'm trying to sleep. I'm sorry! It's kind! I'll put it in a drawer. It's in a drawer now, in my head.\""]] } },
   teobalt: { love: { pencil: [4, ["\"A real wooden pencil.\"", "He sharpens it with his own sharpener on the spot, then writes ROWAN: PENCIL on a list.", "\"Logged. Thank you.\""], LEARN("teobalt_like_5")] },
-    hate: { die: [-1, ["\"A die. Random numbers.\" He sighs. \"I have enough chaos in my life, Vance. Two hundred volunteers' worth.\""], LEARN("teobalt_dislike_1")] } },
+    hate: { die: [-1, ["\"A die. Random numbers.\" He sighs. \"I have enough chaos in my life, Rowan. Two hundred volunteers' worth.\""], LEARN("teobalt_dislike_1")] } },
   junho: { love: { pencil: [4, ["\"Somebody sharpened this with a knife.\"", "He winces, takes out a proper sharpener and gives it a proper point.", "\"There. Now it's finished. Thank you. I mean it.\""], LEARN("junho_like_7")] },
     hate: { bottlecap: [-1, ["\"What's it from? There's nothing on it. No brand, no date.\" He sets it down, moves it, moves it back.", "\"I'd need a label for it, and I don't know what the label would say.\""], LEARN("junho_dislike_5")] } },
-  cas: { love: { compass: [4, ["\"And Caspian Abernathy is handed a b-brass compass, folks, ferry issue, and he is visibly moved.\"", "The microphone voice switches off.", "\"Th-thanks. I'll keep it by the mic.\""], LEARN("cas_like_3")] },
+  cas: { love: { compass: [4, ["\"And Caspian Abernathy is handed a brass compass, folks, ferry issue, and he is visibly moved.\"", "The microphone voice switches off.", "\"I'll keep it by the m-mic. Thank you.\""], LEARN("cas_like_3")] },
     hate: { token: [0, ["\"Arcade tokens. It's all bleeps in there. Dead air with the lights on.\" A careful smile. \"Thank you, though.\""]] } },
   rafa: { love: { shell: [3, ["\"Oh, that's a good shell. Flat enough to sit.\"", "\"My grandmother kept salt in one like this, by the stove. Now so do I.\""], LEARN("rafa_x_salt_shell")] },
     hate: { feather: [0, ["\"A feather. Lovely. Not near the food, though. Never near the food.\""]] } },
@@ -219,8 +219,8 @@ const GIFTS = {
     hate: { pencil: [0, ["\"A pencil.\" A sad little pause. \"People give me pencils when they want me to write things down instead of saying them. Out loud. Which is my best feature.\""]] } },
   eloise: { love: { seaglass: [4, ["\"It isn't green. Look. It's verdigris going into bottle, with a frost of lead white over it.\"", "She holds it to the light for a long time.", "\"Thank you. I'll paint it before I keep it.\""], LEARN("eloise_like_3")] },
     hate: { star: [0, ["\"It glows the wrong green. Electric. I'm sorry, it's kind of you. I'll keep it in the dark, where it's happy.\""]] } },
-  noor: { love: { compass: [3, ["\"An honest compass. It points the same way whoever is holding it.\"", "\"I have an app for the direction of prayer, but this one doesn't need charging. Thank you, Rowan.\""], LEARN("noor_x_honest_compass")] },
-    hate: { candle: [0, ["\"Open flame in a residence. That's against the housing code.\" A small smile. \"I'll keep it unlit. As a reminder.\""]] } },
+  noor: { love: { compass: [3, ["\"An honest compass. It points the same way whoever is holding it.\"", "\"I have an app for the direction of prayer, but this one does not need charging. Thank you, Rowan.\""], LEARN("noor_x_honest_compass")] },
+    hate: { candle: [0, ["\"Open flame in a residence. That is against the housing code.\" A small smile. \"I shall keep it unlit. As a reminder.\""]] } },
   sunny: { love: { shell: [4, ["\"A swimmer's shell, that is. Picked up at dawn, I bet.\"", "\"It's going on my goggles strap. Don't laugh.\""], LEARN("sunny_like_6")] },
     hate: { candle: [0, ["\"A candle? What do I do with it, sit still and stare at it? Give it to somebody who sits.\""]] } },
   pippa: { love: { seaglass: [4, ["\"Oh, hold it up. No, higher. Against the sky.\"", "Her camera is already out.", "\"Look at that texture! That's going in a picture, and then it's going on my desk. Thank you!\""], LEARN("pippa_like_7")] },
@@ -233,8 +233,8 @@ const GIFTS = {
   // Jessica: „Mr. Vance“, bis Rowan sie um den Vornamen bittet (JV, 05-helpers.js); Zeilen als Funktion, lines() reicht sie durch
   jessica: { love: { flower: [5, ["\"An island orchid. Pressed. By hand.\"", "She lets the silence sit a moment.", (s) => "\"One does not buy this, " + JV(s) + ". One finds it and thinks of someone. Thank you.\""], LEARN("jessica_like_2")] },
     hate: { token: [-1, [(s) => "\"An arcade token.\" A slight cooling. \"Money with a picture on it is still money, " + JV(s) + ". I'd rather you didn't.\""], LEARN("jessica_dislike_7")] } },
-  anni: { love: { flower: [4, ["\"Pressed properly. Flat, dry, no brown at the edges.\"", "She opens the book she is carrying and lays it between two pages, very straight.", "\"Thank you. Don't mention the book.\""]] },
-    hate: { bottlecap: [-1, ["\"Litter.\" She holds it out at arm's length. \"Where did you find it? I'll need the exact bin, so I can report it.\""], LEARN("anni_dislike_3")] } },
+  anni: { love: { flower: [4, ["\"Pressed properly. Flat, dry, no brown at the edges.\"", "She opens the book she is carrying and lays it between two pages, very straight.", "\"Thank you. Do not mention the book.\""]] },
+    hate: { bottlecap: [-1, ["\"Litter.\" She holds it out at arm's length. \"Where did you find it? I will need the exact bin, so that I can report it.\""], LEARN("anni_dislike_3")] } },
   ashton: { love: { pin: [4, ["\"A lapel pin! A rabbit in a party hat! On a Beaumont-Lyle lapel!\"", "He pins it on at once and admires it in a window.", "\"My mother would be appalled. Thank you, Vance, truly.\""], LEARN("ashton_like_3")] },
     hate: { pebble: [-1, ["\"Is that a rock? From outdoors? With dirt still on it?\" A brave smile. \"How thoughtful. I'll put it somewhere very far from my shoes.\""], LEARN("ashton_dislike_5")] } },
   gideon: { love: { key: [3, ["He weighs it on his palm.", "\"Every key is a question somebody forgot to ask. I'll keep it until I know what the question was.\""], LEARN("gideon_x_keeps_keys")] },
@@ -285,7 +285,20 @@ const GIFTS = {
 // Figuren ohne eigene Zeilen, die ein Stück trotzdem besonders mögen (Bibel gifts/likes): [Trinket, AFF]
 const LOVE_ANY = { mika: ["pin", 5], gani: ["token", 5], pilar: ["star", 4], felix: ["seaglass", 4], selene: ["shell", 4], dom: ["die", 3],
   keoni: ["key", 3], tariq: ["pencil", 3], shirin: ["pencil", 3], josie: ["bottlecap", 3], cati: ["shell", 3], tavita: ["candle", 3] };
-const LOVE_LINE = "\"Oh, now that is exactly my kind of thing. Thank you, Rowan. Really.\"";
+const LOVE_LINES = {   // je Figur; Zeilen in Anführungszeichen spricht sie, alle anderen sind Erzähltext
+  mika: ["\"A rabbit in a party hat.\" Both eyes open, all the way, which nobody in the shop has seen for a while.", "It goes on at the front, where people will have to look at it before they look at the prices.", "\"Thank you, sweetheart. Now I've got to be nice to you till Friday.\""],
+  gani: ["\"Good for one play.\" A little yelp, quickly swallowed. \"Okay. There's a cabinet in there with a jingle I am not going to sing. I'm going to go and stand in front of it. Thank you.\""],
+  pilar: ["\"For the clipboard!\" She has already peeled it. Then the sparkle goes off, and what's left is quieter. \"I hand these out all day. Nobody's ever given me one. Thank you, Rowan.\""],
+  felix: ["\"What color would you say?\" You say green. He shakes his head slowly and holds it over one eye.", "\"It's the color of a room just after somebody's left it. Thank you, Rowan. I've been needing that one.\""],
+  selene: ["She doesn't look at it. She holds it to her ear with her eyes closed, for a good deal longer than people do.", "\"It's warm. You've been carrying it in your hand.\" The low laugh. \"Thank you. For the shell, too.\""],
+  dom: ["\"Worn pips. It will not be fair.\" He rolls it six times into his palm and writes down all six. \"I will need a thousand throws to say by how much.\"", "He adjusts his glasses, and for a moment he says nothing at all.", "\"Thank you.\""],
+  keoni: ["\"Ho, look at that. Somebody cut this by hand, ya? See the file marks?\" His thumb goes along the teeth.", "\"No lock for it. No problem, brah. Can build the lock.\""],
+  tariq: ["\"Do you know that this is the only thing I let people bring into the archive?\" He turns it until he finds the tooth marks. \"And somebody chewed it. I'll never find out who. That's going to bother me for weeks. Thank you.\""],
+  shirin: ["\"Is this a pencil? Did somebody sharpen it with a knife? Is it mine now?\" It's already behind her ear, so that's one answered.", "\"Thank you, azizam. I lose four a week. This one I'm going to guard.\""],
+  josie: ["\"Where'd you dig that up?\" She runs a thumb around the crimp.", "\"I must have opened ten thousand of these. Then they quit making them, and nobody asked me.\" It goes in her shirt pocket. \"Thanks, kid.\""],
+  cati: ["\"Is that for me, and is there postage due?\" She laughs, and then she forgets to finish laughing. She's turning it round and round.", "\"We had these on the doorstep at home. I'd forgotten they were pink inside. Thanks, Rowan.\""],
+  tavita: ["\"No open flames in the residences, bro.\" He says it the way he says everything. Then he takes it, very carefully, between two enormous fingers.", "\"So I won't light it. We had one in the window on Sundays, at home. It looked like this in the morning. Thank you.\""],
+};
 const NEUTRAL = {
   shell: "\"A shell. That's sweet of you. It'll live on my windowsill.\"",
   seaglass: "\"Sea glass! I'll keep it. Everybody should have one piece.\"",
@@ -303,6 +316,30 @@ const NEUTRAL = {
   pebble: "\"Lava rock? It weighs nothing. Huh. Thank you.\"",
   candle: "\"A candle stub. For the next power cut. Thanks.\"",
 };
+// Eigene Zeilen für Figuren mit festen Stimmregeln (Mundart, keine Kurzformen, wortkarg): zu jedem Stück eine der vier, NEUTRAL_ONLY zuerst
+const NEUTRAL_OWN = {
+  tobias: ["\"Cheers.\" He weighs it in his palm. \"Two coins, that. Ain't selling it, though.\"", "\"What's this for?\" He waits for the catch. There isn't one. \"Right. Cheers. You never had to.\"", "\"Ain't nobody going to pay for that.\" It goes in his hoodie pocket all the same, and stays there.", "\"You was carrying that about for me?\" He looks at it longer than he needs to. \"Cheers.\""],
+  maisie: ["\"Ooh, ta, love! What's it do?\" She turns it over twice, looking. \"Never mind. I'll have it doing something by Friday.\"", "\"Give it here, love.\" She taps it and listens. \"Nowt loose. Sound, that.\"", "\"For me? You daft thing.\" It goes in the front of her overalls, between the screwdriver and the fuse wire. \"Ta.\"", "\"That's going on the shelf over me bench, love. Everything on that shelf's waiting for a job.\""],
+  noor: ["\"Thank you. I can think of no use for it whatsoever.\" She looks at it again. \"I find that I do not mind.\"", "\"I accept it.\" A small nod. \"That is the whole of the formality, I believe.\"", "\"You carried this about in order to give it away. I shall remember that longer than the object.\"", "\"It will go on the windowsill, where I can see it from the desk.\" A pause. \"My roommate will ask. I shall tell her.\""],
+  victoria: ["\"Thank you.\" She looks at it from above, and then from the side. \"It is best from the side.\"", "\"I did not know that I wanted one.\" She considers it. \"I do not think that I did, before. Thank you.\"", "\"It is smaller than I would have painted it. That is not a complaint. Thank you, Rowan.\"", "\"I shall put it by the window. Things look different there after four.\""],
+  anni: ["\"Thank you. I will write down where it came from.\" A pause. \"Only for myself.\"", "\"That is kind. There is no rule about it at all.\" She sounds faintly surprised.", "\"I have a drawer for things without a category. It is the only one I enjoy opening. Thank you.\"", "\"You did not have to do that, Mr. Vance.\" She straightens it on her palm. \"I am glad that you did.\""],
+  eberhart: ["\"I thank you.\" He turns it over once. \"One does not often receive a thing without a reason.\"", "\"It will go on the shelf. There is one shelf. It has space.\"", "\"Good.\" He puts it in his breast pocket and buttons the pocket. \"Now I must stand straight, or it will break.\"", "\"You found this and thought of me.\" He examines the idea. \"That is courteous.\""],
+  viktor: ["\"Mm.\" He turns it to the light. \"Where'd you find it?\" You tell him. He nods, as if that were the present.", "\"Doesn't weigh much.\" From him, that is praise. It goes in the side pocket of the bag.", "\"Thanks.\" A pause. \"I'll find it in my bag in a month and remember the day.\"", "\"Somebody lost that.\" He closes his hand on it. \"Now it isn't lost.\""],
+  leona: ["\"Thank you.\" Mild. \"People don't usually hand me things without a question attached.\"", "\"You found it, so somebody lost it. I'll keep an eye open for who.\"", "\"That's kind.\" She agrees with it, and it's gone into a pocket before you've seen her hand move.", "\"Rule eight. Every clue has to be shown to the reader.\" She holds it up and looks at it. \"It's only a present. How unusual.\""],
+  dmitri: ["\"For me.\" He holds it inside his sleeve for a moment, as if it might be cold. \"Thank you.\"", "\"I will look at it around three. That is when I look at things properly.\"", "\"It does not do anything. Excellent. Neither do I, before dark.\"", "\"You kept it for me. Then I will also keep it for me.\""],
+  santangel: ["\"What am I supposed to do with this, Vance?\" You don't know. \"Good. At least you don't pretend to.\" He keeps it.", "\"Sentiment.\" He pockets it. \"I said nothing against it.\"", "\"You gave something up without being attacked first. At the table I would call that a weakness.\" A pause. \"This is not the table.\"", "\"Adequate.\" It is the highest mark he gives, and he does not hand the thing back."],
+};
+const NEUTRAL_ONLY = {
+  noor: { pencil: "\"A pencil is never wasted on me. Thank you, Rowan.\"" },
+  eberhart: { pin: "\"A rabbit.\" A long look. \"In a hat. I will not wear it. I will not throw it away, either.\"", compass: "\"North.\" He checks it against something in his head. \"Correct. I will use this in the mornings.\"" },
+  dmitri: { candle: "\"This I can use. A lamp wakes people. A candle does not.\"" },
+  santangel: { pencil: "\"Someone has been thinking with his teeth.\" He puts it with his own. \"I have marked worse papers with worse pencils.\"" },
+  tobias: { die: "\"Bone. Some bloke's lucky one.\" He rolls it on his palm. \"Never was, by the look of it. Cheers.\"" },
+  maisie: { compass: "\"Needle's sticking, that's all, poor love. I'll have the back off it by teatime.\"" },
+  anni: { key: "\"This belongs to a lock.\" She is already thinking about it. \"I shall ask at the porter's lodge. Thank you.\"" },
+  viktor: { feather: "\"Gull.\" A pause. \"Wind was west when it lost that.\" He keeps it." },
+};
+const neutral = (id, t) => (NEUTRAL_ONLY[id] || {})[t] || (NEUTRAL_OWN[id] ? NEUTRAL_OWN[id][TIDS.indexOf(t) % NEUTRAL_OWN[id].length] : NEUTRAL[t]);
 const NO_GIFT = new Set(["rowan", "marrow", "lilia"]);
 // Abgelehnte Stücke, die Rowan laut Text behält (sie geben es zurück oder nehmen es gar nicht erst): kein Abzug, zählt nicht als verschenkt
 const BACK = new Set(["hedda:die", "trixie:pin", "rana:pin", "leona:token", "tobias:ribbon", "dmitri:token", "baylee:token", "eberhart:die", "sunny:candle",
@@ -321,9 +358,9 @@ function reaction(id, t) {
       (s.giftLog = s.giftLog || []).push([t, id, s.day, kind]); if (s.giftLog.length > 60) s.giftLog.shift(); } },
   ];
   if (love) { steps.push(...lines(id, love[1]), AFF(id, love[0], "Loved the " + T.name.toLowerCase() + " you gave"), NOTE(id, "Lit up at the " + T.name.toLowerCase() + " you gave.")); if (love[2]) steps.push(love[2]); }
-  else if (any) steps.push({ say: id, text: LOVE_LINE }, AFF(id, any[1], "Loved the " + T.name.toLowerCase() + " you gave"), NOTE(id, "Lit up at the " + T.name.toLowerCase() + " you gave."));
+  else if (any) steps.push(...lines(id, LOVE_LINES[id]), AFF(id, any[1], "Loved the " + T.name.toLowerCase() + " you gave"), NOTE(id, "Lit up at the " + T.name.toLowerCase() + " you gave."));
   else if (hate) { steps.push(...lines(id, hate[1])); if (back) steps.push({ text: "The " + T.name.toLowerCase() + " goes back in your pocket." }); if (hate[0]) steps.push(AFF(id, hate[0], "Did not care for the " + T.name.toLowerCase())); steps.push(NOTE(id, "Was not taken with the " + T.name.toLowerCase() + " you gave.")); if (hate[2]) steps.push(hate[2]); }
-  else steps.push({ say: id, text: ADDRFIX(id, NEUTRAL[t]) }, AFF(id, 1, "A little present"));
+  else steps.push({ say: id, text: ADDRFIX(id, neutral(id, t)) }, AFF(id, 1, "A little present"));
   return steps;
 }
 // give_<id>: wird von 99-talk-route.js für jede Figur mit Gesprächsstufen angelegt (Option „Give something.“ in talkw_*)

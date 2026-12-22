@@ -75,5 +75,5 @@ Gotische Romantik mit trockenem Witz; langsam, feierlich, nachtschwarz. Fionas e
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `date_fiona_laugh` → `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“)
-- `date_kiss_fiona` → `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“), `fiona_porch_supper` (Tag 18–23, „Abendessen auf der Veranda“)
+- `date_kiss_fiona` → `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“), `fiona_porch_supper` (Tag 18–23, „Abendessen auf der Veranda“), `mn_fiona` (Tag 11, „Neben Fiona im Kino“)
 <!-- GEN:END -->

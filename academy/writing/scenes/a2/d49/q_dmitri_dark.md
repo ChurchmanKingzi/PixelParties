@@ -36,8 +36,8 @@ Sehr still, kalte Bretter, Brandung unter den Stelzen. Dmitri ist hier zu Hause;
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~1268 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_dmitri_night` — 71-q-dmitri.js:225 · ~629 Wörter
-- `q_dmitri_dark` — 71-q-dmitri.js:297 · ~639 Wörter
+- `q_dmitri_night` — 71-q-dmitri.js:226 · ~629 Wörter
+- `q_dmitri_dark` — 71-q-dmitri.js:298 · ~639 Wörter
 
 **Auslöser:**
 - aufgerufen von `sleep` in `sleep` (täglich, „Schlafen und Aufwachen“)

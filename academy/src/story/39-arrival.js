@@ -1038,6 +1038,7 @@ scene("arrival_stern", {
       run: (s,io)=>{ if (io && io.popup) io.popup({ type: 'aff', id: "sunny", n: 1, why: "Was a bad influence, in the best way" }); }
     },
     { flag: "freddie_jumped" },
+    { flag: "freddie_held_jacket" },   // ab jetzt „Jacket man“; die Jacke holt sie sich am Pier zurück (ferry_docks)
     { exit: "freddie" },
     { exit: "sunny" },
     { jump: "choiceend_12" },

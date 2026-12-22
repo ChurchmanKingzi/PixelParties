@@ -23,7 +23,7 @@ Fassung A: Auf den Nordstufen des Quads sitzt ein kleines Publikum in Decken und
 - 22:40: niedriges Licht zwischen zwei Brettern an der Seite ohne Gerüst, wandert Fenster für Fenster durchs Erdgeschoss. Sammy: "It moves like it's looking for something." Fiona: "Ghosts don't look. They wait." Ed: "Can we go UP?" Tavita: "No, Ed."
 - Tavita gießt Kakao für alle: "That's not a ghost. Ghosts don't need matches." → `tavita_x_ghost_matches`, `nathan_x_ghost_watch` (alle Anwesenden Zeugen).
 - „Probably Mr. Grieve, checking the locks.“ (nur wenn Rowan drin war, Wache hielt oder das Tagebuch kennt) → "A NIGHT JANITOR. That's WORSE." Tavita sieht Rowan lange an → `umb_covered_ghost`; mit Vertrauen viktor +1 (Ed erzählt es ihm).
-- Theorien: Nathan: "It's the professor. The one who never came back. He's up there looking for his— His HOMEWORK." → „He's still marking it. Nine years of essays.“ (nathan +2) oder „somebody with a flashlight“ ("A flashlight GHOST.", +1).
+- Theorien: Nathan: "It's a PROFESSOR. It's always a professor. He's up there looking for his— His HOMEWORK." (geraten; niemand auf dem Quad kennt Hales Geschichte) → „He's still marking it. Nine years of essays.“ (nathan +2; nur ohne `viktor_journal_seen`, sonst „Then he should be allowed to finish it.“, +1) oder „somebody with a flashlight“ ("A flashlight GHOST.", +1).
 - Tavita beobachten: Er notiert die Uhrzeit in sein Büchlein, nicht was.
 - 22:52 aus. Nathan: "Total success. Didn't need it ONCE." Tavita bringt alle bis zum Strandpfad; er sieht kein einziges Mal zum Kamm.
 - Kanon: Das Licht ist Viktors Lampe (er sucht im Haus). Tavita weiß, dass es ein Mensch ist, und schreibt Zeiten auf.
@@ -37,8 +37,8 @@ Gemütliche Gruselkomödie unter Freunden, Nathan als Zeremonienmeister, Tavita 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~579 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_ghost_watch` — 58-arc1-inside.js:742 · ~579 Wörter
+**Code-Szenen** (1, zusammen ~611 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_ghost_watch` — 58-arc1-inside.js:745 · ~611 Wörter
 
 **Auslöser:**
 - Ereignis `umb_gw_quad` → `umb_ghost_watch`, Tag 22 22:00–22:45
@@ -47,10 +47,12 @@ Gemütliche Gruselkomödie unter Freunden, Nathan als Zeremonienmeister, Tavita 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `umb_lookout` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „"I'll keep watch."“]
 - `umbra_entered` ← `umb_scullery` (Tag 18–21, „Durch die Spülküche ins Haus“) [Option „"I'm coming in."“]
+- `viktor_journal_seen` ← `umb_journal` (Tag 10–26, „Das Tagebuch am Wasserfall“)
 
 **Entscheidungen des Spielers:**
 - Auswahl [Option „Join the theories.“]
-  - „"He's still marking it. Nine years of essays."“ → Affection nathan +2 (Built a ghost with him)
+  - „"Then he should be allowed to finish it."“ (nur wenn !!(s.flags || {})[k]) → Affection nathan +1 (Was nice about the ghost)
+  - „"He's still marking it. Nine years of essays."“ (nur wenn !(s.flags || {})[k]) → Affection nathan +2 (Built a ghost with him)
   - „"Or it's somebody with a flashlight."“ → Affection nathan +1 (Kept it friendly)
 - Auswahl
   - „"Probably Mr. Grieve, checking the locks."“ (nur wenn f.some(g => g(s))) → +umb_covered_ghost
@@ -64,7 +66,7 @@ Gemütliche Gruselkomödie unter Freunden, Nathan als Zeremonienmeister, Tavita 
 - Rowan erfährt tavita_x_ghost_matches („On the ghost light in Umbra House: 'Ghosts don't need matches.'“)
 - 6 Anwesende bezeugen tavita_x_ghost_matches („On the ghost light in Umbra House: 'Ghosts don't need matches.'“), nathan_x_ghost_watch („He held a ghost watch on the Quad with a frying pan, 'in case', and c…“)
 
-**Figuren (Anzahl Redezeilen):** nathan (6), tavita (3), ed (2), fiona (1), sammy (1), trixie (1), viktor (0)
+**Figuren (Anzahl Redezeilen):** nathan (7), tavita (3), ed (2), fiona (1), sammy (1), trixie (1), viktor (0)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_gw_done` → Logik in 58-arc1-inside.js

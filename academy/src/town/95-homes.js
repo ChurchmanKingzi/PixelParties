@@ -149,7 +149,7 @@ add("tomasz", "shipyard__13", "Ox's House", { spot: [9, 4], up: "04:30", bed: "2
   eve: ["Ox's house is big and bare and smells of the sea. He sits at a table built for somebody half his size, eating a whole smoked mackerel and arguing with the radio about the weather.",
     "Ox has his boots by the stove and his enormous hands in a bowl of hot water. On the sideboard, squared off very carefully, lies a stack of sheet music."],
   day: "Ox is pulling his rubber apron on in the doorway with a heel of bread between his teeth.",
-  sleep: "Ox's house is dark. The fish auction starts at six, and Ox likes to be the first to disagree with it.",
+  sleep: "Ox's house is dark. The fish auction starts at five, and Ox likes to be the first to disagree with it.",
   away: "Nobody answers at Ox's house. Mornings he's at the fish market; afternoons at the smokehouse on Fishermen's Row." });
 add("hob", "fishers_row__10", "The Penhallow House", { spot: [5, 4], up: "06:30", bed: "22:30",
   eve: ["The Penhallow house is crammed with the overflow of the tackle shop: rods in the umbrella stand, a ship in a bottle on every shelf. Hob sits in a creaking armchair with a cold pipe, his glass eye glinting.",

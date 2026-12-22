@@ -32,7 +32,7 @@ Ernst ohne Pathos; Mamas Wärme kommt über Befehle.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~536 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_leg` — 71-q-inya.js:707 · ~536 Wörter
+- `q_inya_leg` — 71-q-inya.js:709 · ~536 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_inya_leg` → `q_inya_leg` 18:30–21:30, wiederholbar

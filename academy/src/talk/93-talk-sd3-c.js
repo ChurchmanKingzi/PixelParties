@@ -24,7 +24,7 @@ SD.scene("nathan", 3, "fh", [
     { text: "\"Nervous about Lore and History?\"", steps: [
       ME("\"Nervous about Lore and History?\""),
       T("nathan", "\"Two PENCILS! She said TWO! I've got FOUR, one at breakfast and three more off Tomi, and when I asked what the bulk price was he said 'the price'!\" He rattles them. \"If it's a test, I'm passing it twice.\""),
-      T("nathan", "\"And when she calls my name I'm saying HERE. Not 'present'. Not 'yes'. HERE.\" He lowers his voice to what he believes is a whisper. \"I practiced on a seagull. It left. I'm choosing to hear that as a pass.\""),
+      T("nathan", "\"AND I've got a question ready! For the end, when they go 'any questions'! It took me all NIGHT!\" He lowers his voice to what he believes is a whisper. \"I'm not telling you what it is. If somebody takes it, I've only got the backup, and the backup's about lunch.\""),
     ] },
     { text: "\"What do you make of Fiona's black envelopes?\"", steps: [
       ME("\"What do you make of Fiona's black envelopes?\""),
@@ -33,7 +33,7 @@ SD.scene("nathan", 3, "fh", [
     ] },
     { text: "\"What's on for Friday?\"", steps: [
       ME("\"What's on for Friday?\""),
-      T("nathan", "\"The MIXER! At the fire! Mama's lighting it herself and Rafa's cooking for the ENTIRE island and there's a DANCE with a different NAME!\" He considers his own feet. \"I can't dance. Nobody's told them yet.\""),
+      T("nathan", "\"The MIXER! At the fire! Mama's lighting it herself and Rafa's cooking for the ENTIRE island and there's DANCING and nobody's said who STARTS!\" He considers his own feet. \"I can't dance. Nobody's told them yet.\""),
       T("nathan", "\"Everybody's going to ask somebody. I'm going to ask the whole row. Hedda says that's not asking, that's a census.\""),
     ] }
   ] },
@@ -43,7 +43,7 @@ SD.scene("nathan", 3, "fh", [
 // ═══════════ Trixie: Flyer an den Laternenpfählen ═══════════
 SD.scene("trixie", 3, "fh", [
   N("Trixie is working her way along the lamp posts with a roll of tape in her teeth and a stack of flyers under one arm, pinning one up at each post, stepping back, and moving it two inches to the left."),
-  T("trixie", "\"Rowan!\" The tape drops, and she catches it without looking. \"Hello! Can you hold this corner? There. CLUB FAIR, half past two, right here, all afternoon! That's eleven posts, and every one of them said yes.\""),
+  T("trixie", "\"Rowan!\" The tape drops, and she catches it without looking. \"Hello! Can you hold this corner? There. CLUB FAIR, half past two, right here, all afternoon! That's fourteen posts, and every one of them said yes.\""),
   T("trixie", "\"I asked for the stack first, so I got it. I was up at six. The gulls were up at five, they're showing off.\" She adds a very small pencil bee to the corner of the flyer in your hand. \"Seven legs. Nobody's noticed yet.\""),
   { choice: [
     { text: "\"Did you get one of Fiona's black envelopes?\"", steps: [
@@ -108,8 +108,8 @@ SD.scene("pippa", 3, "fh", [
     ] },
     { text: "\"When do the Rally pictures come out?\"", steps: [
       ME("\"When do the Rally pictures come out?\""),
-      T("pippa", "\"Tomorrow! The darkroom's Thursdays, two hours, and I've planned every minute.\" The camera goes against her chest, both hands. \"Nathan's teeth first. Then the board. Then the fish auction, from the back, where nobody's looking at me.\""),
-      T("pippa", "\"You were in four frames, by the way. The people in the pictures always see them first. That's a rule. I made it, but it's a rule.\""),
+      T("pippa", "\"Next week! The darkroom's Thursdays, second-years first, and then me: two hours, and I've planned every minute.\" The camera goes against her chest, both hands. \"Nathan's teeth first. Then the board. Then the fish auction, from the back, where nobody's looking at me.\""),
+      T("pippa", "\"You were in four frames, by the way. The people in the pictures always see them first. That one isn't even my rule. That's just manners.\""),
     ] }
   ] },
   T("pippa", "\"Go on, then. Be early.\" The camera comes up again. \"I'd hate to have to photograph your empty chair. It would be a very honest picture.\"")
@@ -159,8 +159,8 @@ SD.scene("gideon", 3, "fh", [
     ] },
     { text: "\"What about Friday's mixer?\"", steps: [
       ME("\"What about Friday's mixer?\""),
-      T("gideon", "\"A fire on a beach, with music, and nobody in charge of it.\" Distaste, perfectly mannered. \"An unstructured room is a room in which everyone is on trial. If I attend, it will be where the light fails, and I shall be extremely civil.\""),
-      T("gideon", "\"It is the correct place from which to observe. You are welcome to join me, Mr. Vance, provided you are not enjoying yourself too visibly.\""),
+      T("gideon", "\"A fire on a beach, with music, and nobody in charge of it.\" Distaste, perfectly mannered. \"An unstructured room is a room in which everyone is on trial. If I attend, it will be for twenty minutes, by the watch, and I shall be extremely civil.\""),
+      T("gideon", "\"Twenty minutes is as long as one can stand on a beach in gloves without being asked about them. You are welcome to join me, Mr. Vance, provided you are not enjoying yourself too visibly.\""),
     ] }
   ] },
   T("gideon", "\"Good morning, Mr. Vance. I find I do not mind that you were early.\" A pause, precisely measured. \"Do not tell anyone. It would damage the arrangement.\"")
@@ -180,7 +180,7 @@ SD.scene("anni", 3, "fh", [
     ] },
     { text: "\"Where are you sitting in Lore and History?\"", steps: [
       ME("\"Where are you sitting in Lore and History?\""),
-      T("anni", "\"Third row, left, on the aisle. It is the row from which one can see the whole room and the door.\" She nods once. \"I recommend it. I have recommended it to eleven people, and one has said thank you.\""),
+      T("anni", "\"Third row, left, on the aisle. It is the row from which one can see the whole room and the door.\" She nods once. \"I recommend it. I have recommended it to nine people, and one has said thank you.\""),
       T("anni", "\"I have fair-copied the timetable and pinned it to the corridor door. Corrections are welcome. I have so far received one, and it was correct, which I did not enjoy as much as I expected.\""),
     ] },
     { text: "\"Are you going to the fire on Friday?\"", steps: [
@@ -243,7 +243,7 @@ SD.scene("cas", 3, "fh", [
     ] },
     { text: "\"What about Friday's fire?\"", steps: [
       ME("\"What about Friday's fire?\""),
-      T("cas", "\"On air: Friday, the fire. A dance with a different name, and a kitchen that has promised me a new verb for the skewers.\" The recorder dips. \"Off air: Rafa did. I haven't had a new verb since the ferry.\""),
+      T("cas", "\"On air: Friday, the fire. Bulbs in the palms, smoke off the pit, and a kitchen that has promised me a new verb for the skewers.\" The recorder dips. \"Off air: Rafa did. I haven't had a new verb since the ferry.\""),
       T("cas", "\"Off air: M-Mama lights it herself. I'd like to be near that. It's the first thing on the island I'm sure I can't describe, and I want to hear it anyway.\""),
     ] }
   ] },

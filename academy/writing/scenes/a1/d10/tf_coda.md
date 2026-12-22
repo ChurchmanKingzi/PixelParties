@@ -31,8 +31,8 @@ Ruhiger Morgen, kleines Glück. Lautstärke von Freddie, Würde von Teobalt; Row
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1018 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tf_coda` — 44-teobalt-freddie.js:558 · ~1018 Wörter
+**Code-Szenen** (1, zusammen ~1073 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `tf_coda` — 44-teobalt-freddie.js:556 · ~1073 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` (teobalt) → `tf_coda`
@@ -84,7 +84,7 @@ Ruhiger Morgen, kleines Glück. Lautstärke von Freddie, Würde von Teobalt; Row
 - $tf_stage = 5
 - +tf_coda_done
 
-**Figuren (Anzahl Redezeilen):** teobalt (12), freddie (5), marit (1)
+**Figuren (Anzahl Redezeilen):** teobalt (14), freddie (5), marit (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `tf_together` → `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“), `q_freddie_beach` (Tag 16–90, „Every Creature in the Sea VIII – Waits on the Beach“)

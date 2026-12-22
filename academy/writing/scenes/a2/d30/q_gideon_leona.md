@@ -31,7 +31,7 @@ Leona beiläufig und präzise; die Frage ist keine. Ihre Uhr zeigt nach innen.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~203 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_gideon_leona` — 71-q-gideon.js:394 · ~203 Wörter
+- `q_gideon_leona` — 71-q-gideon.js:396 · ~203 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_gideon_leona` → `q_gideon_leona` 18:00–21:20

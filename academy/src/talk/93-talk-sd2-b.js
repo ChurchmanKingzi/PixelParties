@@ -40,8 +40,8 @@ SD.scene("fiona", 2, "ev", [
 
 SD.scene("teobalt", 2, "ev", [
   { text: "Teobalt sits on an upturned crate with the clipboard flat across his knees, copying the day out in three colors of ink and plainly running short of violet." },
-  T("teobalt", (s) => "\"Rowan. Good, a witness.\" He does not look up. \"The Squids came " + pl("teobalt")(s) + ". Item: four failed attempts, a quarter hour apiece. Item: the shipyard man counts slowly. Petra spelled Fullington right in the register. I checked twice.\""),
-  ME("\"How many of the four were yours?\""),
+  T("teobalt", "\"Rowan. Good, a witness.\" He does not look up. \"Item: the shipyard man counts slowly. Item: Petra spelled Fullington right in the register. I checked twice. Item: our failed attempts, in order, with causes.\""),
+  ME("\"How many of those were yours?\""),
   T("teobalt", "\"Two.\" Click. \"One was Ed's, but I allowed it, because it happened on a crane. One was mine, which I have written in the wrong color on purpose, so that I keep looking at it.\""),
   { choice: [
     { text: "\"What color was the day?\"", steps: [
@@ -50,7 +50,7 @@ SD.scene("teobalt", 2, "ev", [
     ] },
     { text: "\"You wrote down the crane?\"", steps: [
       ME("\"You wrote down the crane?\""),
-      T("teobalt", "\"Eleven minutes, four rungs from the top.\" A very faint wince. \"For the record. Someone has to be the record, and Ed will not volunteer.\""),
+      T("teobalt", "\"Nineteen minutes, four rungs from the top.\" A very faint wince. \"Ed will tell you nine. He stopped counting rungs when he started waving. Somebody has to be the record.\""),
     ] },
     { text: "Say nothing, and let him finish the page.", steps: [
       { text: "You sit on the sand and say nothing. He finishes a whole line, then another, caps the pen, and glances over at you with something close to relief." },
@@ -62,7 +62,7 @@ SD.scene("teobalt", 2, "ev", [
 
 SD.scene("ed", 2, "ev", [
   { text: "Ed is flat on his back in the sand with his boots up on a driftwood log and the hat tipped over his eyes. A fresh scrape runs the length of one forearm, and he is holding it up to the firelight like a trophy." },
-  T("ed", (s) => "\"ROWAN! Look! CRANE!\" He waves the arm. \"Nine rungs from the top, and the man said 'please come down', and I said 'thank you!' and kept going, and then he said it a third time and I did. We came " + pl("ed")(s) + "! Teobalt says that's 'upper middle'. I say anything with 'place' on the end is a PLACE.\""),
+  T("ed", "\"ROWAN! Look! CRANE!\" He waves the arm. \"Nine rungs from the top, and the man said 'please come down', and I said 'thank you!' and kept going, and then he said it a third time and I did. Teobalt's got it down as a failed attempt. I say if you can see the lighthouse, it didn't FAIL.\""),
   T("ed", "\"And Fiona found us a CHURCHYARD, and said it was the break, and it was the best forty minutes of the whole day. There was a stone with a HORSE on it, Rowan. Pickles would've loved it.\""),
   { choice: [
     { text: "\"Let me see the scrape.\"", steps: [
@@ -105,7 +105,7 @@ SD.scene("georgie", 2, "ev", [
 
 SD.scene("freya", 2, "ev", [
   { text: "Freya has the best seat at the fire: back against a driftwood log, boots toward the coals, a battered steel flask upright in the sand beside her and a paperback face-down on one knee. It is not yet ten, and she is behaving accordingly." },
-  T("freya", (s) => "\"Vance.\" Level. \"The Crabs came " + pl("freya")(s) + ". Three boards, three wins. I won mine badly, which is the only way I play before ten. It still counts.\" She lifts the flask. \"To Captain Abel's stopwatch. May it be wrong in everyone's favor.\""),
+  T("freya", "\"Vance.\" Level. \"I won my board badly, which is the only way I play before ten. It still counts. I was told so by a child with a dragon.\" She lifts the flask. \"To Captain Abel's stopwatch. May it be wrong in everyone's favor.\""),
   { choice: [
     { text: "\"Is that coffee in the flask?\"", steps: [
       ME("\"Is that coffee in the flask?\""),
@@ -125,7 +125,7 @@ SD.scene("freya", 2, "ev", [
 
 SD.scene("marit", 2, "ev", [
   { text: "Marit is sitting very still on a log with her chin on her knees. On anyone else it would be rest. On Marit it is an announcement." },
-  T("marit", (s) => "\"Rowan Vance.\" The ordinary voice, no capitals at all. \"I'm between acts. I spent my whole voice on a magpie at five o'clock and it hasn't come back.\" A breath. \"The Crabs finished " + pl("marit")(s) + ". Three boards, three wins.\""),
+  T("marit", "\"Rowan Vance.\" The ordinary voice, no capitals at all. \"I'm between acts. I spent my whole voice on a magpie at five o'clock and it hasn't come back.\" A breath. \"It was worth it. The magpie stayed for the whole speech.\""),
   T("marit", "She lifts one arm, very slowly. \"**ACT THREE: THE CRABS TAKE THE SQUARE.**\" It is about a quarter of her usual volume. The arm drops. Ordinary: \"That's all I've got tonight. Georgie won the finale for us, and Freya carried the dragon. I narrated.\""),
   { choice: [
     { text: "\"What's the review?\"", steps: [
@@ -154,9 +154,9 @@ SD.scene("gideon", 2, "ev", [
       ? "\"You played turn four as if it were a question.\" He squares the notebook on his knee. \"I took it as one. It was not the sort of loss that is a comment on the loser.\""
       : "\"You and I are owed a game.\" He squares the notebook on his knee. \"The town will have to wait for it.\""),
   { choice: [
-    { text: "\"No failed attempts. How?\"", steps: [
-      ME("\"No failed attempts. How?\""),
-      T("gideon", "\"Miss Thana priced every risk. Miss Al-Sayed read every rule. I chose which ones to take.\" A glove is tugged straight. \"I declined the draft. One does not pay for what cannot be done twice.\""),
+    { text: "\"Did you have any fun at all?\"", steps: [
+      ME("\"Did you have any fun at all?\""),
+      T("gideon", "\"A fishmonger cheered for me.\" A glove is tugged straight. \"He did not know my name, and he had nothing to gain by it. I have been trying since the square to work out what he wanted.\""),
     ] },
     { text: "\"Is it hard being the one to beat?\"", steps: [
       ME("\"Is it hard, being the one everyone wants to beat?\""),
@@ -172,7 +172,7 @@ SD.scene("gideon", 2, "ev", [
 
 SD.scene("noor", 2, "ev", [
   { text: "Noor sits on a flat rock at the edge of the firelight with the Charter open on her knee and a pencil in her hand, tilting the page toward the flames to read." },
-  T("noor", (s) => "\"Rowan.\" She marks her place and closes the book on the pencil. \"The Eels came " + pl("noor")(s) + ". No failed attempts. I should like to call it a rule-bound triumph. It was only a tidy one.\""),
+  T("noor", "\"Rowan.\" She marks her place and closes the book on the pencil. \"A gentleman in the square asked how we had cheated. I told him that we had read the rules. He said that he had suspected something of the kind.\""),
   T("noor", "\"Regulation seven applied to me at last. A token, by the harbor wall, found by my own foot, with two witnesses.\" A small exhale, which in someone else might be a laugh. \"It is the second best thing that has happened to me this week.\""),
   { choice: [
     { text: "\"Was the Gauntlet fair?\"", steps: [
@@ -194,7 +194,7 @@ SD.scene("noor", 2, "ev", [
 // ═══════════ Inyas Team: Eberhart geht um das Feuer ═══════════
 SD.scene("eberhart", 2, "ev", [
   { text: "Eberhart is walking the fire: east side, south side, west, north, at a pace that would be slow for anyone else and is, for him, deliberately slower." },
-  T("eberhart", (s) => "\"Vance.\" He does not stop. \"Fourth lap. I am cooling down. Bell is running the shore, which is also cooling down, in her way. The Gulls came " + pl("eberhart")(s) + ". Two failed attempts. I own one of them: a manifest does not fence back.\""),
+  T("eberhart", "\"Vance.\" He does not stop. \"Fourth lap. I am cooling down. Bell is running the shore, which is also cooling down, in her way. I have a failed attempt to walk off. I lost it to a cargo manifest.\" A quarter lap. \"A manifest does not fence back.\""),
   T("eberhart", "\"Bell wished to be ahead of Pryce. She was not.\" The path bends; so does he. \"I told her exactness is not cheating. She said that is the problem with exactness.\""),
   { choice: [
     { text: "\"Mind if I walk with you?\"", steps: [

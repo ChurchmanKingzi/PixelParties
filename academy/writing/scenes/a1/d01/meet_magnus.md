@@ -21,10 +21,10 @@ Zwei Bänke hinter dem Kartentisch führt ein blonder Junge auf dem Tablet Buch 
 - Ist Nathan dabei: „he's got you in RED!“, Baylee: „It's a ladder.“ – beide wissen dann von Magnus' Akte.
 - Erinnert sich Rowan? Nightfall Open, Spiel drei, Magnus' Lesart in Zug vier kam zu spät (`magnus_recalled`, +3); oder Rowan spielte immer mit ausgeschalteten Namen und sah nur Decks („So I was a list“, −1); oder „Forty-one. You counted.“ – „I filed.“
 - Spiel 38, Zug sieben: Rowan passte, obwohl er gewinnen konnte. Rowans Antwort: Magnus hielt die Antwort, sein Zug-Tempo verriet es („Two years. And it was my *clock*.“, +2); „Most of it isn't thinking“ (abgelegt unter „weather“); oder Rowan gesteht, noch nie an einem echten Tisch gespielt zu haben (Magnus: „I have played six. Six to nil.“, `magnus_knows_no_table`, +2).
-- Spiel an Bord (einmal, `flag_magnus_played`): Magnus nennt Rowans Liste auswendig (Heroes Nicolas, Tarleinn, Semi; neun Destruction Magic, sechs Leadership, drei Gathering Storm, zwei Yeeting, zwei Cataclysm – die Qualifier-Liste, „as registered“, alles Commons; „Cards are not shoes.“; `magnus_saw_print`, `rowan_commons_seen`). Münzen lehnt er ab („Coins are not data“). Optionaler Einsatz: verliert Rowan, schuldet er Magnus in der ersten Woche ein gewertetes Ladder-Spiel, sofort anzunehmen, wann Magnus will (`magnus_ranked_owed`); gewinnt Rowan, verrät Magnus seine Hand in Spiel 38, Zug sieben: Jump in the River, vier Züge gehalten (`magnus_told_hand`). Sieg Rowans: `beat_magnus` („It did not count.“); Niederlage: „Forty-one and one.“
+- Spiel an Bord (einmal, `flag_magnus_played`): Magnus nennt Rowans Liste auswendig (Heroes Nicolas, Tarleinn, Semi; neun Destruction Magic, sechs Leadership, zwei Gathering Storm, zwei Yeeting, zwei Cataclysm – die Qualifier-Liste, „as registered“, alles Commons; „Cards are not shoes.“; `magnus_saw_print`, `rowan_commons_seen`). Münzen lehnt er ab („Coins are not data“). Optionaler Einsatz: verliert Rowan, schuldet er Magnus in der ersten Woche ein gewertetes Ladder-Spiel, sofort anzunehmen, wann Magnus will (`magnus_ranked_owed`); gewinnt Rowan, verrät Magnus seine Hand in Spiel 38, Zug sieben: Jump in the River, vier Züge gehalten (`magnus_told_hand`). Sieg Rowans: `beat_magnus` („It did not count.“); Niederlage: „Forty-one and one.“
 - Magnus' Deck dieser Woche: One-Two-Punch (Ghuanjun, Bill, Elana; 59,4 % Siegquote) – drei Attacks pro Zug, Stun, Discard, Poison; Stranglehold, Sun Sword, Jump in the River; „It is not a deck I *love*.“ Er wählt jede Woche nach den drei besten Listen; das letzte Deck ließ er gestern fallen, als die Quote unter 58 fiel.
 - Nachbesprechung: Rowan baute in Zug eins einen Storm auf, um Magnus zum Festlegen zu zwingen; oder Rowan sagt, er habe sich beeilt, weil Magnus seine Hände sah (Magnus loggt es bewusst nicht).
-- Langes Gespräch (`chat_magnus`, auch später in der Freizeit): Akte mit Listen, Zugreihenfolge, Sekunden pro Zug (Rowan 4,2 s schneller); Spalte WHY voller Fragezeichen, 412 Zellen – Rowan kann eine füllen (+3). Rowans Glücksrate 50,3 % („You are *annoying*“). Rowan spielt seit zwei Jahren dasselbe Deck → „superstition“ (`magnus_said_superstition`). Nach einer Lieblingskarte gefragt, ist er leer – „Ask me again at the end of term.“ Neue Turnschuhe für jedes Event („a pair with no losses in it“), danach in datierte Kartons; elf Kartons mitgebracht; erstes Paar mit Ladder-Gewinn, Saison eins, Platz 64. Warum Rowan: die vier darüber reden; Rowan tippte in zwei Jahren nie ein „gg“. „Sixth is the one underneath the one people have heard of.“ Rowan kann die 41 „gg“ nachholen (+3) oder sagen, er hatte den Chat für alle aus.
+- Langes Gespräch (`chat_magnus`, auch später in der Freizeit): Akte mit Listen, Zugreihenfolge, Sekunden pro Zug (Rowan 4,2 s schneller); Spalte WHY voller Fragezeichen, 412 Zellen – Rowan kann eine füllen (+3). Rowans Glücksrate 50,3 % („You are *annoying*“). Rowan spielt seit zwei Jahren dasselbe Deck → „superstition“ (`magnus_said_superstition`). Nach einer Lieblingskarte gefragt, ist er leer – „Ask me again at the end of term.“ Neue Turnschuhe für jedes Event („a pair with no losses in it“), danach in datierte Kartons; neun Kartons mitgebracht; erstes Paar mit Ladder-Gewinn, Saison eins, Platz 64. Warum Rowan: die vier darüber reden; Rowan tippte in zwei Jahren nie ein „gg“. „Sixth is the one underneath the one people have heard of.“ Rowan kann die 41 „gg“ nachholen (+3) oder sagen, er hatte den Chat für alle aus.
 - An Land (`isle_magnus`, Trial-Domes-Vorplatz): steht in voller Sonne, loggt jede Tür; Dome drei im Schnitt 14 (später 13) Minuten, Dome eins neun; er ist für Dome drei gelost. Das Ladder-Brett auf dem Quad hat Klappen, 106 Namen, morgen 144; ein Rangwechsel „clatters“. Nervös: kalte Hände bei dreißig Grad. Kannte Rowan ihn noch nicht, stellt er sich hier vor; seine Fähren-Rede hält er nicht „on a lawn“.
 - `chal_magnus`: lehnt ab – „When I put you below me, Vance, it will be on the board, and it will clatter.“
 
@@ -40,13 +40,13 @@ Komik der Besessenheit: Magnus spricht in Statistik und Aktenvermerken, höflich
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~3670 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (6, zusammen ~3746 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_magnus` — 34-lounge-b.js:27 · ~1522 Wörter
-- `deck_magnus` — 34-lounge-b.js:390 · ~224 Wörter
-- `post_magnus` — 34-lounge-b.js:425 · ~290 Wörter
-- `chat_magnus` — 34-lounge-b.js:207 · ~1053 Wörter
-- `isle_magnus` — 34-lounge-b.js:1894 · ~481 Wörter
-- `chal_magnus` — 46-isle-challenge.js:655 · ~100 Wörter
+- `deck_magnus` — 34-lounge-b.js:391 · ~251 Wörter
+- `post_magnus` — 34-lounge-b.js:427 · ~287 Wörter
+- `chat_magnus` — 34-lounge-b.js:207 · ~1094 Wörter
+- `isle_magnus` — 34-lounge-b.js:1906 · ~492 Wörter
+- `chal_magnus` — 46-isle-challenge.js:656 · ~100 Wörter
 
 **Auslöser:**
 - Platz `ferry_lounge` (magnus) → `ferry_magnus`
@@ -79,6 +79,7 @@ Komik der Besessenheit: Magnus spricht in Statistik und Aktenvermerken, höflich
 - `rowan_commons_seen` ← `placement_call` (Tag 1, „Aufruf und Runde 1 gegen Rana“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [Option „"Could I look through one of those binders?"“ › Option „"Wher…]; `georgie_game` (Tag 1, „Fährspiel gegen Georgie“) [Option „Play her.“]; `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_li…]; +2
 - `table_resolved` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]; +3
 - `placement_done` ← `pl_final` (Tag 1, „Rangkarten“)
+- weiß `sunny_x_card_tricks` („She can flip half a deck into the air and catch every card behind her…“) ← `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht met_sunny]
 
 **Entscheidungen des Spielers:**
 - `ferry_magnus` Auswahl [wenn nicht met_magnus]
@@ -110,7 +111,7 @@ Komik der Besessenheit: Magnus spricht in Statistik und Aktenvermerken, höflich
   - „"Not right now. I'm still finding my feet."“ (nur wenn !flag_magnus_played)
   - „Leave him to it.“
 - `deck_magnus` Auswahl
-  - „"I've kept the same deck for two years. Changing every week sounds exhausting."“
+  - „"I've kept the same deck for two years. Changing every week sounds exhausting."“ (nur wenn !magnus_said_superstition) → +magnus_said_superstition
   - „"Does it have to be?"“ → Affection magnus +1 (Spoke his language)
   - „"Then why not play one you do?"“ → Affection magnus +1 (Spoke his language)
 - `post_magnus` Auswahl [über ferry_magnus › Option „"All right. Let's play."“ › wenn !flag_magnus_played › wenn n…]
@@ -125,14 +126,14 @@ Komik der Besessenheit: Magnus spricht in Statistik und Aktenvermerken, höflich
   - „"Maybe there isn't a why. Sometimes I just got lucky."“
   - „"It's only a ladder, though. You should go easier on yourself."“ → Rowan erfährt magnus_dislike_2 („'It's only a ladder'“); Affection magnus -1 (Said it was only a ladder)
 - `chat_magnus` Auswahl [wenn nicht chat_magnus_1 && chat_magnus_2 && chat_magnus_3 && chat_magnus_x && !chat_magn…]
-  - „"No. Same deck for two years. I've never changed it."“ → magnus erfährt von Rowan rowan_x_one_deck („He has played the same deck for two years and never changed it.“); Rowan erfährt magnus_dislike_3 („Loyalty to one deck, which he calls superstition“); +magnus_said_superstition
-  - „"Sometimes. Mostly I play what I understand."“ → Affection magnus +1 (Answered honestly)
+  - „"No reason. It's the same deck I've had for two years."“ (nur wenn !magnus_said_superstition) → magnus erfährt von Rowan rowan_x_one_deck („He has played the same deck for two years and never changed it.“); Rowan erfährt magnus_dislike_3 („Loyalty to one deck, which he calls superstition“); +magnus_said_superstition
+  - „"I understand it. That's all, really."“ → Affection magnus +1 (Answered honestly)
   - „"I don't really mind what I play, honestly. Whatever's in the box."“ → Rowan erfährt magnus_dislike_1 („Indifference“); Affection magnus -1 (Didn't mind what he played)
   - „"Forget the numbers a second. Which card do you actually like?"“ → Rowan erfährt magnus_7 („He has never had a favorite card, and looks blank when asked.“); Affection magnus +2 (Asked something new); Notiz magnus: „Has never had a favorite card. Looked blank when asked.“
 - `chat_magnus` Auswahl [wenn nicht chat_magnus_1 && chat_magnus_2 && chat_magnus_3 && chat_magnus_x && !chat_magn…]
   - „"Nice shoes. Do they ever get worn a second time?"“
   - „"You called one deck for two years a superstition."“ (nur wenn magnus_said_superstition) → Affection magnus +2 (Caught him out)
-  - „"And when you lose in them?"“ → Rowan erfährt magnus_5 („He owns a great many pairs of sneakers, most of them unworn.“); Affection magnus +1 (Did his sums for him); Notiz magnus: „Packed eleven boxes of sneakers for the term.“
+  - „"And when you lose in them?"“ → Rowan erfährt magnus_5 („He owns a great many pairs of sneakers, most of them unworn.“); Affection magnus +1 (Did his sums for him); Notiz magnus: „Packed nine boxes of sneakers for the term.“
   - „"They're good shoes."“ → Rowan erfährt magnus_like_5 („New sneakers“); Affection magnus +1 (Noticed the shoes)
 - `chat_magnus` Auswahl [wenn nicht chat_magnus_1 && chat_magnus_2 && chat_magnus_3 && chat_magnus_x && !chat_magn…]
   - „"I had the chat switched off. For everyone. It was never you."“ → magnus erfährt von Rowan rowan_x_chat_off („Online he kept the chat switched off for everyone and never typed a word.“); Affection magnus +2 (It wasn't personal)
@@ -148,7 +149,7 @@ Komik der Besessenheit: Magnus spricht in Statistik und Aktenvermerken, höflich
   - „"I should let you get back to your log."“
 - `isle_magnus` Auswahl [wenn nicht isle_magnus_done]
   - „"You will be. Probably the morning it opens."“ → Affection magnus +1 (Said it beforehand)
-  - „"Want to see a card trick while you wait? Somebody showed me one on the ferry."“ → Rowan erfährt magnus_dislike_5 („Card tricks“)
+  - „sunny_x_card_tricks“ → Rowan erfährt magnus_dislike_5 („Card tricks“)
   - „"You're nervous."“ → Rowan erfährt magnus_x_placement_nerves („He was nervous before his placement duel, with cold hands, and logged it as nervous.“); Affection magnus +2 (Saw it and stayed); Notiz magnus: „Was nervous before his placement duel, and logged it.“
 - `isle_magnus` Auswahl [wenn nicht isle_magnus_done]
   - „"While you're waiting: can I ask you something?"“ (nur wenn !(chat_magnus_done))
@@ -176,7 +177,7 @@ Komik der Besessenheit: Magnus spricht in Statistik und Aktenvermerken, höflich
 - Rowan erfährt magnus_x_board_clatter („He wants to be the reason the ladder board on the Quad clatters.“) — wenn nicht isle_magnus_done (`isle_magnus`)
 - +isle_magnus_done — wenn nicht isle_magnus_done (`isle_magnus`)
 
-**Figuren (Anzahl Redezeilen):** magnus (128), baylee (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** magnus (129), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)

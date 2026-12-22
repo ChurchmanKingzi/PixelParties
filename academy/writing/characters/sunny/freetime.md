@@ -120,7 +120,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | post_placement | 1 | `Grund` | 20 | 5 | 1 | **0** | 15 Fakten |
 | evening1 | 1 | `Grund` | 19 | 8 | 1 | **0** | 8 Fakten |
 | day2 | 2 | `Grund` `rare_lobby` | 21 | 10 | 0 | **0** | 5 Fakten |
-| classes | 3, 5 | `Grund` | 15 | 4 | 0 | **0** | 4 Fakten |
+| classes | 3, 5 | `Grund` | 16 | 4 | 0 | **0** | 4 Fakten |
 | club_fair | 3–4 | `Grund` | 9 | 3 | 1 | **0** | 8 Fakten |
 | bonfire | 5–6 | `Grund` | 9 | 2 | 0 | **0** | 4 Fakten |
 | town | 6–7 | `Grund` | 18 | 6 | 0 | **0** | 4 Fakten |
@@ -133,7 +133,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:2828` (19 Zeilen):
+`93-talk-g3.js:2882` (19 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … Heads up: … + e.when + … + e.where +
 - [immer] \"Two k done before breakfast! Pool was empty. Just me and the line on the bottom. Best conversation I've had all day.\"

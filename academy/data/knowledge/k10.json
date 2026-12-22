@@ -45,7 +45,7 @@
   "hedda_x_fair_stall": {
    "who": "hedda",
    "cat": "event",
-   "text": "Her unapproved stall at the Club Fair was moved twice by the council; she moved it back once and called it a dialogue.",
+   "text": "Her unapproved stall at the Club Fair was moved twice by the council; she moved it back once.",
    "deep": false
   },
   "trixie_x_water_for_freya": {
@@ -1047,7 +1047,7 @@
   "jessica_x_town_with_georgie": {
    "who": "jessica",
    "cat": "relation",
-   "text": "On the town Saturday she took Georgie on the cart, left her in Café Cantrip for an hour and forty minutes while she tried on eleven hats, and bought one, for Georgie.",
+   "text": "On the town Saturday she took Georgie on the cart, left her in Café Cantrip for an hour and forty minutes while she tried on fourteen hats, and bought one, for Georgie.",
    "deep": false
   },
   "georgie_x_beach_with_pippa": {

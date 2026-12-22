@@ -30,7 +30,7 @@ Gemütlicher Nachmittag, kurz.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~31 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_chuck_roof_sh` — 56-arc1-closed.js:593 · ~31 Wörter
+- `umb_chuck_roof_sh` — 56-arc1-closed.js:596 · ~31 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

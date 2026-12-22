@@ -64,6 +64,7 @@ const N12 = (a, b) => (s) => (s.day === 12 && s.minutes >= a) || (b != null && s
 const FF_FS = (s) => !!s.flags.freya_slept && !s.flags.freya_ended;
 const FF_FO = (s) => FF_FS(s) && !!s.flags.freya_open_secret;
 const FF_FN = (s) => !FF_FS(s) && (!!s.flags.freya_declined || !!s.flags.freya_friends || !!s.flags.freya_ended);
+const FF_FE = (s) => FF_FN(s) && !!s.flags.freya_ended;   // hat es beendet (nicht: Nein gesagt)
 const FF_FK = (s) => !FF_FS(s) && !FF_FN(s) && !!s.flags.freya_kissed;
 const FF_FV = (s) => !FF_FS(s) && !FF_FN(s) && !FF_FK(s) && (s.vars.freya_visits || 0) > 0;
 const FF_F0 = (s) => !FF_FS(s) && !FF_FN(s) && !FF_FK(s) && !FF_FV(s);
@@ -71,6 +72,7 @@ const RULE = (s) => KNOWS(s, "freya_x_the_rule");
 // Romance-Route (42b-romance-route.js; wie FHOLD in 41-freya-evenings.js): mit Route oder offener Kandidatin flirtet Freya leiser
 // und wird nie körperlich, auch betrunken nicht: an ihrer Tür bittet sie ihn dann nicht herein (ff_walk, Label „hold“).
 const FF_HOLD = (s) => !!(STORY.romance && (STORY.romance.committed(s) || (STORY.romance.candidate(s) && !STORY.romance.none(s))));
+const FF_R = (s) => (STORY.romance && STORY.romance.route(s)) || "";
 const FF_DATE = (s) => (STORY.romance && STORY.romance.committed(s) && STORY.romance.NAME[STORY.romance.route(s)]) || "somebody";
 const SOBER = (s) => (s.day === 12 && s.minutes < 1245);   // Freya ist bis etwa Viertel vor neun nüchtern genug für die Regel
 
@@ -155,7 +157,7 @@ scene("ff_cup", {
 const RULEASK = { text: "\"You said to ask about your rule. Before a party.\"", when: (s) => KNOWS(s, "freya_7") && !RULE(s) && SOBER(s), steps: [
   ME("\"You said to ask about your rule. Before a party. It's before a party.\""),
   { text: "She looks at you for a long moment, sober and level, and something in her face approves." },
-  { say: "freya", text: "\"So it is.\" She holds up one finger. \"Never the first time when I am drunk. And never with anyone who is.\" A beat. \"That's the whole rule. I've kept it since I was fifteen. Tonight I will be very drunk, Vance, and very charming about it, and it will still be the rule.\"" },
+  { say: "freya", text: "\"So it is.\" She holds up one finger. \"Never the first time when I am drunk. And never with anyone who is.\" A beat. \"I've kept it since I was fifteen. Tonight I will be very drunk, Vance, and very charming about it, and it will still be the rule.\"" },
   LEARN("freya_x_the_rule"),
   TELL("freya", "rowan_x_asked_the_rule"),
   AFF("freya", 1, "Asked her rule, sober"),
@@ -298,13 +300,20 @@ scene("ff_arrive", {
     WH(FF_FK, { say: "freya", text: "\"Vance.\" She kisses the air a careful inch from your cheek, for the benefit of anyone watching, and grins when you notice. She fills your cup. \"Drink, or don't. Nobody asks twice.\"" }),
     WH(FF_FO, { say: "freya", text: "\"My Vance!\" Loud enough for the whole cove. Somebody whoops. She does not care at all, and fills your cup. \"Drink, or don't. Nobody asks twice.\"" }),
     WH(AND(FF_FS, NOT(FF_FO)), { say: "freya", text: "\"Vance.\" Just that, very warmly, and a look that goes on a moment too long for anyone who knows how to read it. Hedda does. She fills your cup. \"Drink, or don't. Nobody asks twice.\"" }),
-    WH(FF_FN, { say: "freya", text: "\"My friend from the porch who says no and means it. My favorite kind.\" She fills your cup. \"Drink, or don't. Nobody here asks twice.\"" }),
+    WH(AND(FF_FN, NOT(FF_FE)), { say: "freya", text: "\"My friend from the porch who says no and means it. My favorite kind.\" She fills your cup. \"Drink, or don't. Nobody here asks twice.\"" }),
+    WH(FF_FE, { say: "freya", text: "\"My friend from the porch.\" She fills your cup right to the brim. \"He finished with me, to my face, and then he came to my party. Do you know how few people can do both?\" To the cup: \"Drink, or don't. Nobody here asks twice.\"" }),
     { choice: [
       { text: "Drink.", steps: [{ add: { ff_drinks: 1 } }, { text: "It is clear, cold, tastes of licorice and bad decisions, and goes down like a lit match." }, LEARN("freya_x_aniseed_spirit")] },
       { text: "\"Water for me, for now.\"", steps: [ME("\"Water for me, for now.\""), { say: "freya", text: "\"Good. People who say when they're done are my second favorite kind.\" She pours it out on the sand, without a flicker, and Hedda fills the cup from a jug." }, LEARN("freya_like_2"), { flag: "ff_water" }] }
     ] },
     WH((s) => SOBER(s) && KNOWS(s, "freya_7") && !RULE(s), { choice: [RULEASK, { text: "Go and find the fire.", steps: [] }] }),
-    { text: "Twelve days into term and it is the first time you have seen most of the year out of uniform. People are learning each other's names, getting them wrong, and being corrected by Cas, who knows all of them." },
+    // Partnerin (STORY.romance): warum sie heute nicht hier ist, sagt Trixie an den Laternen (Sunny ist da)
+    WH((s) => ["inya", "fiona", "marit", "pippa"].indexOf(FF_R(s)) >= 0, { show: "trixie" }),
+    WH((s) => FF_R(s) === "inya", { say: "trixie", text: "\"Your Inya's not coming!\" Trixie, with a lantern in each hand. \"She says it's sand, and it gets in her deck box. I said there's a SWIM as well, and then she said it again, only faster.\"" }),
+    WH((s) => FF_R(s) === "fiona", { say: "trixie", text: "\"Fiona sent regrets!\" Trixie has them in her apron, in an envelope with a black edge. DRIFTWOOD: YES. SINGING: NO. TELL ROWAN VANCE THE CANDLE IS LIT UNTIL ONE. — F. B. \"Isn't it LOVELY? I'm keeping the envelope.\"" }),
+    WH((s) => FF_R(s) === "marit", { say: "trixie", text: "\"Marit's lost her voice!\" Trixie holds up a lantern to see how you take it. \"From the pirates! She told me so herself. She told me for ten MINUTES. She's in bed with a scarf on, and she says you're to remember all of it. With gestures.\"" }),
+    WH((s) => FF_R(s) === "pippa", { say: "trixie", text: "\"Pippa says sorry!\" Trixie, with a lantern in each hand. \"Everybody's HERE, so the darkroom's empty, so she's in it! She says it isn't you, it's the fixer. And could you look at everything twice, once for her.\"" }),
+    { text: "Twelve days into term, and it is the first party on the island that nobody has a sign-up sheet for. Hedda, who has brought one, is going round with it anyway." },
     { time: 5 },
     { end: true },
     // Ankunft mitten im Schwimmen
@@ -838,7 +847,8 @@ scene("ff_walk", {
     WH(FF_FV, { say: "freya", text: "\"My porch boy. Carrying me home. You'll be insufferable about this.\" She tightens the arm round your neck. \"I'll allow it. You go red so well.\"" }),
     WH(FF_FK, { say: "freya", text: "\"You kissed me once on my step, you know. I remember. I'm VERY drunk and I remember.\" A loud whisper. \"It was a good one.\"" }),
     WH(FF_FS, { say: "freya", text: "\"You know the way.\" Into your ear, very pleased with herself. \"You know the way to my door very well. Don't you. Don't you, Vance.\"" }),
-    WH(FF_FN, { say: "freya", text: "\"My friend.\" With great dignity. \"My friend who says no. You're carrying me anyway. That's what friends are. I've decided.\"" }),
+    WH(FF_FE, { say: "freya", text: "\"My friend.\" With great dignity. \"We're finished, you and I, and here you are, carrying me. That's what friends are. I've decided.\"" }),
+    WH(AND(FF_FN, NOT(FF_FE)), { say: "freya", text: "\"My friend.\" With great dignity. \"My friend who says no. You're carrying me anyway. That's what friends are. I've decided.\"" }),
     LEARN("freya_x_flirts_for_fun"),
     { time: 15 },
     { goto: "commons_beach", travel: 0 },
@@ -846,7 +856,7 @@ scene("ff_walk", {
     { text: "And then, halfway along the dark row, she stops in the middle of a sentence and doesn't start the next one." },
     { text: "When she speaks again it isn't the party voice. It is low and slow and has nobody to perform for." },
     { say: "freya", text: "\"Don't let me sit down. If I sit down it gets quiet.\" A long breath. \"My father sits in a chair all winter. Four months. With a bottle and the radio off. Very quiet. Very nice man. Never says a word.\"" },
-    { say: "freya", text: "\"I'm not going to sit in the chair, Vance.\" Almost conversational. \"That's why there's a party. Every Friday. That's the whole reason.\"" },
+    { say: "freya", text: "\"I'm not going to sit in the chair, Vance.\" Almost conversational. \"That's why there's a party. Every Friday.\"" },
     LEARN("freya_fear"),
     NOTE("freya", "Walking home drunk from her First Friday: her father sits in a chair all winter with a bottle, very quiet. 'I'm not going to sit in the chair.'"),
     { choice: [
@@ -901,7 +911,8 @@ scene("ff_walk", {
     ] },
     { label: "friend" },
     { text: "She turns round on the top step and looks at you, swaying gently, entirely friendly." },
-    { say: "freya", text: "\"You said no sober, once. And meant it. I liked that.\" She pats your cheek. \"Good night, friend. Thank you for the walk.\"" },
+    WH(FF_FE, { say: "freya", text: "\"You finished it sober. And to my face. I liked that.\" She pats your cheek. \"Most people just stop coming up the steps. Good night, friend. Thank you for the walk.\"" }),
+    { when: NOT(FF_FE), say: "freya", text: "\"You said no sober, once. And meant it. I liked that.\" She pats your cheek. \"Good night, friend. Thank you for the walk.\"" },
     AFF("freya", 2, "Walked her home"),
     LEARN("freya_like_4"),
     TELL("freya", "rowan_x_ff_walked_freya"),
@@ -981,7 +992,7 @@ scene("ff_door_fail", {
       { text: "\"Then let's get her boots off.\"", steps: [
         ME("\"Then let's get her boots off.\""),
         { set: { ff_door_how: "boots" } },
-        { text: "Hedda considers this for one whole second, which for Hedda is a committee meeting. Then she turns the torch onto the bunk." },
+        { text: "Hedda considers this for one whole second. You can practically hear it being put to a vote. Then she turns the torch onto the bunk." },
         { text: "Between you, you steer Freya the last four steps without waking her. You take the boots. Hedda takes a bottle out of the jacket pocket. Freya informs you both, eyes shut, that you are her favorite staff." },
         { text: "There is already a glass of water on the crate, with a bee drawn on a note under it." },
         LEARN("trixie_x_water_for_freya"),

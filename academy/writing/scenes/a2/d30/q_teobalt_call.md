@@ -33,11 +33,11 @@ Teobalt sehr gleichmäßig, wütend nur auf den Vater, der zwei Tage nichts gesa
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~1308 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_teobalt_fetch` — 71-q-teobalt.js:479 · ~103 Wörter
-- `q_teobalt_call` — 71-q-teobalt.js:494 · ~564 Wörter
-- `q_teobalt_dawn` — 71-q-teobalt.js:544 · ~568 Wörter
-- `q_teobalt_freddie` — 71-q-teobalt.js:601 · ~73 Wörter
+**Code-Szenen** (4, zusammen ~1322 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_teobalt_fetch` — 71-q-teobalt.js:481 · ~103 Wörter
+- `q_teobalt_call` — 71-q-teobalt.js:496 · ~564 Wörter
+- `q_teobalt_dawn` — 71-q-teobalt.js:546 · ~582 Wörter
+- `q_teobalt_freddie` — 71-q-teobalt.js:603 · ~73 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_teobalt_call` → `q_teobalt_fetch`
@@ -76,7 +76,6 @@ Teobalt sehr gleichmäßig, wütend nur auf den Vater, der zwei Tage nichts gesa
 - Affection teobalt +2 (Took half his list) — wenn nicht s.minutes >= MIN(12) › wenn s.minutes >= MIN(11) (`q_teobalt_dawn`)
 - q_teobalt_noon  — wenn nicht s.minutes >= MIN(12) › wenn s.minutes >= MIN(11) (`q_teobalt_dawn`)
 - +q_teobalt_fred — wenn nicht s.minutes >= MIN(12) › wenn s.minutes >= MIN(11) › wenn UP("freddie")(s) && !!(s.flags || {}).met_… (`q_teobalt_dawn`)
-- Rowan erfährt freddie_x_q_he_picked_you („She walked Teobalt to the ferry when he went home, and told Rowan quietly afterwards that…“) — wenn nicht s.minutes >= MIN(12) › wenn s.minutes >= MIN(11) › wenn UP("freddie")(s) && !!(s.flags || {}).met_… (`q_teobalt_dawn`)
 - q_teobalt_half_mama  — wenn s.minutes >= MIN(12) (`q_teobalt_dawn`)
 - Rowan erfährt teobalt_x_q_called_home („His mother had a relapse and his father could not manage the four younger children alone;…“) — wenn s.minutes >= MIN(12) (`q_teobalt_dawn`)
 - +q_teobalt_fred (`q_teobalt_freddie`)

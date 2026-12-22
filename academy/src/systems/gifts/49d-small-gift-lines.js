@@ -136,8 +136,8 @@ STORY.smallGift.lines["dmitri"] = {
   card:  ["\"I have two. My deck needs one.\" He hands over the other. \"That is all the arithmetic required.\"",
           "\"Take it. It is better in a deck than in my blanket.\""],
   coins: ["\"Tea money. Strong tea. You will understand around midnight.\"",
-          "\"Here. Coins. Do not thank me. It is too early for gratitude.\""],
-  thing: ["\"For you. I would explain, but it is before noon.\""]
+          "\"Here. Coins. Do not thank me. Gratitude is tiring for both of us.\""],
+  thing: ["\"For you. I would explain, but I have only so many words before midnight.\""]
 };
 STORY.smallGift.lines["freddie"] = {
   card:  ["\"SPARE! I've got LOADS of these! Well. Two! Take one!\"",
@@ -158,8 +158,8 @@ STORY.smallGift.lines["eberhart"] = {
 };
 STORY.smallGift.lines["mikoto"] = {
   card:  ["\"I have two! Isn't that—\" A helpless giggle. \"Sorry! Sorry. Do you want one? You can have one. Please?\"",
-         "\"Spare card! For you, Wildcard-buddy! Is that a good nickname? It's not, is it. Sorry! Take it!\""],
-  coins: ["\"These are for you, Sparkle— no, sorry, that's not it. I'll find a better name! Take them!\""],
+         (s) => s.flags.mikoto_rowrow ? "\"Spare card! For you, Row-Row! I'm allowed to say it, so I'm saying it. Take it!\"" : "\"Spare card! For you, Wildcard-buddy! Is that a good nickname? It's not, is it. Sorry! Take it!\""],
+  coins: [(s) => s.flags.mikoto_rowrow ? "\"These are for you, Row-Row! They were in the pudding fund. The pudding will understand!\"" : "\"These are for you, Sparkle— no, sorry, that's not it. I'll find a better name! Take them!\""],
   thing: ["\"I got you a thing!\" He laughs, then looks stricken. \"That was a happy laugh. It's a present. It's fine!\""]
 };
 STORY.smallGift.lines["teobalt"] = {
@@ -177,7 +177,7 @@ STORY.smallGift.lines["junho"] = {
 };
 STORY.smallGift.lines["cas"] = {
   card:  ["\"And Abernathy reaches into the binder — a spare copy — he offers it — accepted! Scenes!\" A cough. \"It's yours.\"",
-          "\"I, um. I have two. It s-seems silly to keep both.\" The broadcast voice returns. \"A generous moment, folks.\""],
+          "\"I, um. I have two. It's silly to keep b-both.\" The broadcast voice returns. \"A generous moment, folks.\""],
   coins: ["\"A few coins change hands — and the crowd is on its feet!\" Quieter: \"Really. Keep them.\""],
   thing: ["\"I got you a little something.\" A pause. \"That's it. No commentary. I'm working on it.\""]
 };
@@ -449,7 +449,7 @@ STORY.smallGift.lines["camille"] = {
 };
 STORY.smallGift.lines["chuck"] = {
   card:  ["\"Here. I designed this one on a boat in a storm. Or I dreamt I did. Either way I've a spare, and you should have it.\"",
-          "\"Spare copy! When I was your age I'd have fought a man for one of these.\" He considers. \"Lost, too. Take it.\""],
+          "\"Spare copy! When I was forty-five I'd have fought a man for one of these.\" He considers. \"Lost, too. Take it.\""],
   coins: ["\"Pocket money. Can't have students going hungry on my island. Bad for the brand.\""],
   thing: ["\"Picked this up somewhere between here and the end of a story. It's yours now. Don't ask which story.\""]
 };

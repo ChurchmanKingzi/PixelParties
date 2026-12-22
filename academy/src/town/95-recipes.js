@@ -72,7 +72,7 @@ const ASK = {
     rafa: "\"Haddock, smoked. Leeks, not onions. Good man.\" He reads it again. \"Who wrote it? It's very short.\"", cards: ["Grand Feast", "Barkeeper", "Waitress"] },
   ines: { rid: "ines_tarts", name: "Café Cantrip Custard Tarts", note: "Burnt on top, on purpose, and gone before the first ferry.", min: 2,
     ask: "\"Would you tell me how you make the custard tarts? It's for a cook on campus.\"",
-    lines: [SAY("ines", "\"The tarts.\" She lowers her reading glasses. \"Thirty years I don't give out the tarts. But you asked properly, and you explained your deck at my counter.\""),
+    lines: [SAY("ines", "\"The tarts.\" She lowers her reading glasses. \"I don't give out the tarts. Not to anybody, not since I opened. But you asked properly, and you explained your deck at my counter.\""),
       SAY("ines", "\"The oven is as hot as it goes. Hotter. Tell him to be brave with the oven.\"")],
     rafa: "\"Hot oven, hotter than sense.\" He laughs once. \"I like her already. I've never met her and I like her.\"", cards: ["Coffee", "Tea", "Golden Bananas"] },
   tomasz: { rid: "ox_herring", name: "Ox's Pickled Herring", note: "Vinegar, onion, allspice, and an argument about which herring.", min: 2,

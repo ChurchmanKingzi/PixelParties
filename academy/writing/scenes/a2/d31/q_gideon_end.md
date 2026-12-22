@@ -35,10 +35,10 @@ Still, trocken, beinahe zärtlich ohne ein weiches Wort. Die nasse Hand ist das 
 ## Aus dem Code
 
 **Code-Szenen** (4, zusammen ~1242 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_gideon_end` — 71-q-gideon.js:497 · ~525 Wörter
-- `q_gideon_after` — 71-q-gideon.js:498 · ~357 Wörter
-- `q_gideon_phone` — 71-q-gideon.js:506 · ~137 Wörter
-- `q_gideon_sunday` — 71-q-gideon.js:578 · ~223 Wörter
+- `q_gideon_end` — 71-q-gideon.js:499 · ~525 Wörter
+- `q_gideon_after` — 71-q-gideon.js:500 · ~357 Wörter
+- `q_gideon_phone` — 71-q-gideon.js:508 · ~137 Wörter
+- `q_gideon_sunday` — 71-q-gideon.js:580 · ~223 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_gideon_end` → `q_gideon_end` 19:20–22:45

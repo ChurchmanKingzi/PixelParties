@@ -154,7 +154,7 @@ TALK("hob", {
     TOPIC("hob_secret", "\"How did you really lose the eye?\"", [
       N("Hob takes the cold pipe out of his mouth. It's the first time you've seen him without it."),
       Hb("\"Shark.\" A long pause. \"...Every lad on this island asks. I tell 'em shark. Bigger every year.\""),
-      Hb("\"Truth is, I fell off the lighthouse gallery. Thirty years back, cleaning the lamp for old Grieve's father. Hit the rail on the way down. Silas found me. Silas never told. Not once, not to anybody.\""),
+      Hb("\"Truth is, I fell off the lighthouse gallery, the winter old Grieve's father had his bad chest and somebody had to clean the lamp. Hit the rail on the way down. Silas found me. Silas never told. Not once, not to anybody.\""),
       Hb("\"So you keep it, too. A man's allowed his shark.\""),
       LEARN("hob_x_lighthouse_fall"), { flag: "t8_hob_secret" }, AFF("hob", 2, "Heard the true story of the eye"),
       NOTE("hob", "Lost his eye falling from the lighthouse gallery, not to a shark. Silas Grieve found him and never told.")], { when: AFF_("hob", 5), noEcho: true }),
@@ -259,7 +259,7 @@ TALK("constance", { meet: KAL_MEET("constance"), hello: KAL_HELLO, topics: [GOSS
     Co("\"Kings, swords, and sleeping beauties. An old deck. It wakes up late and ends things.\""),
     DECK("constance"), LEARN("constance_3", "constance_deck"),
     { choice: [
-      O("\"I'd love a game, if you'd ever have me.\"", [Co("\"Play your card, child. The tide won't wait and neither will I.\" From her, that is a yes."), LEARN("constance_like_3"), UP("constance", "Asked her for a game")]),
+      O("\"I'd love a game, if you'd ever have me.\"", [Co("\"Play your card, child. The tide won't wait and neither will I.\" She moves her net bag off the crate."), LEARN("constance_like_3"), UP("constance", "Asked her for a game")]),
       O("\"I'll go easy on you.\"", [Co("\"No.\" One word. It ends the conversation."), LEARN("constance_dislike_2"), DOWN("constance", "Offered to go easy on her")])] }]),
   TOPIC("con_fuss", "\"Is there anything I could do for you?\"", [
     Co("\"No fuss.\" She mends three more knots. \"Tea, if you're going. Not a fuss about the tea.\""), LEARN("constance_dislike_3")]),
@@ -317,7 +317,7 @@ TALK("imogen", {
         O("\"My phone said it'd be sunny all week.\"", [Im("\"Your phone has never been on a boat.\""), DOWN("imogen", "Trusted a weather app")])] }]),
     TOPIC("imo_raise", "Help her raise the morning flags.", [
       N("The halyard is cold and wet. She shows you once: hand over hand, no slack, cleat it like you mean it."),
-      Im("\"Six-oh-two. Two minutes late. Acceptable, for a first time.\" From her, that is warm."),
+      Im("\"Six-oh-two. Two minutes late. Acceptable, for a first time.\""),
       AFF("imogen", 2, "Helped raise the flags at six"), LEARN("imogen_x_six_oh_two")], { when: (s) => s.minutes >= 360 && s.minutes < 390, noEcho: true, time: 10 }),
     TOPIC("imo_row", "\"Can I take a rowboat out?\"", [
       Im("\"Life jacket.\""),
@@ -450,7 +450,7 @@ TALK("greta", {
   meet: [
     N("In the window of Holm Photographic, a slender woman with a white bob and a black turtleneck is holding a strip of negatives up to the light. A loupe hangs on a cord round her neck. Her fingers are stained brown with fixer."),
     G("\"Not bad. The horizon's crooked. Keep it crooked.\" She's talking about the negative, not you. Probably.", { alias: "Photographer with a loupe" }),
-    G("\"Greta Holm. Forty years of this town's weddings and wrecks, and every class photo the Academy ever took. I know what you will look like at fifty.\""),
+    G("\"Greta Holm. Every wedding and every wreck in this town since my father put the camera down, and every class photo the Academy ever took. I know what you will look like at fifty.\""),
     LEARN("greta_2"), MET("greta", "Margarethe \"Greta\" Holm")],
   hello: [
     { w: READY, n: "Greta holds two prints up to the window, one in each hand, before she says a word.", t: "\"Two days. Not one. Film does not hurry. They're ready.\"" },

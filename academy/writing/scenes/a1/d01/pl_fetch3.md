@@ -31,7 +31,7 @@ Knapp, mit leiser Komik.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~66 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pl_fetch3` — 47-placement-afternoon.js:300 · ~66 Wörter
+- `pl_fetch3` — 47-placement-afternoon.js:305 · ~66 Wörter
 
 **Auslöser:**
 - Ereignis `pl_fetch3` → `pl_fetch3`, Tag 1

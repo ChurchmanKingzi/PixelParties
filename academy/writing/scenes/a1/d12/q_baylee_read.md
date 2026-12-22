@@ -32,7 +32,7 @@ Geduld als Freundschaft. Langsam, leise, ohne Witz auf Baylees Kosten; die Pause
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~362 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_baylee_read` — 71-q-baylee.js:676 · ~362 Wörter
+- `q_baylee_read` — 71-q-baylee.js:678 · ~362 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_baylee_read` → `q_baylee_read` 19:00–21:30, wiederholbar

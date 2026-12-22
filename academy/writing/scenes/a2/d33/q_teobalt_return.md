@@ -32,9 +32,9 @@ Müde, warm, Mama bestimmt. Teobalt zählt keine Minuten. Kein großes Wort; das
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~787 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_teobalt_return` — 71-q-teobalt.js:975 · ~711 Wörter
-- `q_teobalt_after` — 71-q-teobalt.js:1042 · ~76 Wörter
+**Code-Szenen** (2, zusammen ~874 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_teobalt_return` — 71-q-teobalt.js:977 · ~778 Wörter
+- `q_teobalt_after` — 71-q-teobalt.js:1046 · ~96 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_teobalt_return` → `q_teobalt_return`
@@ -79,13 +79,14 @@ Müde, warm, Mama bestimmt. Teobalt zählt keine Minuten. Kein großes Wort; das
 - set q_teobalt_rday (`q_teobalt_return`)
 - teobalt erfährt von Rowan rowan_x_q_off_duty („Teobalt has written him off duty, permanently, on a strip of the rota; he is still on cal…“) (`q_teobalt_return`)
 - Rowan erfährt teobalt_x_q_off_duty („When he came back he read Rowan's back page in his folder and gave Rowan a strip of his r…“) (`q_teobalt_return`)
-- Notiz teobalt: „Came back on Friday evening; Captain Stroud made an extra crossing just for him. His moth…“ (`q_teobalt_return`)
+- Notiz teobalt: „Came back on Friday evening; Captain Stroud made an extra crossing just for him. His moth…“ — wenn !!(s.flags || {})[k] (`q_teobalt_return`)
+- Notiz teobalt: „Came back on Friday evening; Captain Stroud made an extra crossing just for him. His moth…“ — wenn !f(s) (`q_teobalt_return`)
 - Affection teobalt +5 (Ran his list for three days) (`q_teobalt_return`)
 - rota_off  (`q_teobalt_after`)
 - +q_teobalt_after (`q_teobalt_after`)
 - Rowan erfährt teobalt_x_q_off_duty („When he came back he read Rowan's back page in his folder and gave Rowan a strip of his r…“) (`q_teobalt_after`)
 
-**Figuren (Anzahl Redezeilen):** teobalt (17), odalys (1)
+**Figuren (Anzahl Redezeilen):** teobalt (20), odalys (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_teobalt_returned` → Logik in 71-q-teobalt.js

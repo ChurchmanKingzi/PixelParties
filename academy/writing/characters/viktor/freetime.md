@@ -137,16 +137,20 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:1955` (8 Zeilen):
+`93-talk-g2.js:1990` (12 Zeilen):
 
-- [UPK()] "…." He checks the compass. "In case."
-- [(s) => s.minutes >= 420 && s.minutes < 840] "Mornings I'm out at the lighthouse on the point. At low water you can see the reef from the rocks under it."
-- [(s) => s.minutes >= 1080] "Evenings I'm usually in the boathouse, mending nets. The lamp there is good for drawing." … "Evenings I'm usually at the end of Mama's long table. The lamp th…
-- [immer] "Wind's backed south." A pause. "Means nothing. I just noticed."
-- [immer] "Rope bridge sways more after noon. The wind comes up the gorge." A pause. "Cross in the morning."
-- [immer] "I went down the ladder again. I didn't play." A long pause. "That's how it works."
-- [MT("ed")] "Ed's usually on the steps of five in the mornings, adding to his list." A pause. "Don't encourage it."
-- [AFTN] "Hot." He looks at the sky the way other people look at a clock. "It'll hold till dark."
+- [VK_CUT] "Mm." He folds the map shut, with the pencil still inside it, and waits for you to be somewhere else.
+- [VK_CUT] He looks at you for about as long as it takes to read a signpost. Then he goes back to his compass. "Mm."
+- [AND(VK_OK, UPK())] "…." He checks the compass. "In case."
+- [(s) => VK_OK(s) && s.minutes >= 420 && s.minutes < 840] "Mornings I'm out at the lighthouse on the point. At low water you can see the reef from the rocks under it."
+- [(s) => VK_OK(s) && s.minutes >= 1080] "Evenings I'm usually in the boathouse, mending nets. The lamp there is good for drawing." … "Evenings I'm usually at the end of Mama's long table. The lamp th…
+- [VK_OK] "Wind's backed south. Means nothing. I just noticed."
+- [VK_OK] "Rope bridge sways more after noon. The wind comes up the gorge. Cross in the morning."
+- [AND(VK_OK, MT("ed"))] )), t: ` … He turns the hand over. A pause.
+- [AND(VK_OK, MT("ed"))] )), t: `
+- [AND(VK_OK, AFTN, SUNNY_, NOT(RAIN_LATER))] He looks at the sky the way other people look at a clock. "It'll hold till dark."
+- [AND(VK_OK, RAIN_LATER)] He looks at the sky the way other people look at a clock. "That won't hold." A nod at your shoes. "Boots."
+- [AND(VK_OK, WET_)] "Steady rain's fine." He turns the map case so that the seam faces down. "It's when it stops and starts that paths move."
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)
 

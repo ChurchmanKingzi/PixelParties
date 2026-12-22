@@ -37,8 +37,8 @@ Probe als Schleife, ruhig und wiederholend; der Schrecken liegt nur in Rowans Ge
 **Code-Szenen** (4, zusammen ~675 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_victoria_list` — 71-q-victoria.js:364 · ~129 Wörter
 - `q_victoria_rehearse` — 71-q-victoria.js:396 · ~357 Wörter
-- `q_victoria_omit` — 71-q-victoria.js:457 · ~61 Wörter
-- `q_victoria_cas` — 71-q-victoria.js:656 · ~128 Wörter
+- `q_victoria_omit` — 71-q-victoria.js:459 · ~61 Wörter
+- `q_victoria_cas` — 71-q-victoria.js:658 · ~128 Wörter
 
 **Auslöser:**
 - aufgerufen von `q_victoria_menu` in `q_victoria_start` (Tag 10–84, „The Whole Truth – Die Vorladung“)

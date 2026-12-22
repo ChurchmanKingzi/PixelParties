@@ -123,7 +123,7 @@ scene("lw_terr", { steps: [
   ...pick([
     N("Halfway down the Duel Terraces, under a striped awning, [[livvie|a thin girl with a clipboard]] is standing over two second-years and a disputed Spell. She reads the card aloud, reads the rule aloud and points with her pencil. One of them pays her a coin. So does the other. Neither looks happy, which seems to be the point."),
     N("[[livvie|A thin girl with a clipboard]] is walking the unranked end of the Terraces table by table, the way a waitress walks a café: a glance at each board, a mark on the sheet, on to the next. Somebody calls \"Judge!\" and she is there before the word is finished."),
-    N("Two first-years are arguing about whether a Hero that was never placed can be targeted. [[livvie|A pale girl in a mended gold jacket]] slides between them with her pencil up, like a hand in class. \"Unranked table, so the house rules are the rulebook. Page forty. Out loud, both of you.\""),
+    N("Two first-years are arguing about whether a Hero that was never placed can be targeted. [[livvie|A pale girl in a mended gold jacket]] slides between them with her pencil up, like a hand in class. \"Unranked table, so the house rules are the rulebook. Page twelve. Out loud, both of you.\""),
     N("A money game on the bottom terrace has drawn a little crowd. At the end of the table [[livvie|a thin girl with a clipboard]] stands with her arms folded and her pencil behind one ear, watching hands, not faces.")
   ], "lw_terr"),
   ...UNMET,
@@ -183,10 +183,10 @@ const SHIFT_TXT = {
     T("livvie", "\"Which pile are the hand towels?\" She does not look round.")],
   playtest: [
     N("At Wren's long table in the Design Lab, [[livvie|a thin girl with a pencil]] is playtesting somebody else's prototype and writing on the back of every card she plays: a number, an arrow, a question mark."),
-    T("livvie", "\"Twelve SC to break somebody's game for them. Best money on the island.\" She slides a card across. \"This costs two too little. They'll find out in about four turns.\""),
+    T("livvie", "\"Twelve SC to break somebody's game for them. Not the best money on the island. The easiest.\" She slides a card across. \"This costs two too little. They'll find out in about four turns.\""),
     LEARN("livvie_4")],
   stream_crew: [
-    N("Behind the cameras in the Broadcast Studio, [[livvie|a pale girl with a crew lanyard]] is coiling a cable over her elbow and hand, the proper way, loop after even loop."),
+    N("Behind the cameras in the Broadcast Studio, [[livvie|a pale girl with a crew lanyard]] is coiling a cable over-under, the proper way, loop after even loop."),
     T("bex", "\"Best cable coiler we've had,\" Bex says into a headset, to nobody. \"Somebody feed that girl after. I mean it.\""),
     T("livvie", "\"Crew shift till eight. Nobody looks at the crew.\" A sideways look. \"That's half the pay.\"")],
   bar: [

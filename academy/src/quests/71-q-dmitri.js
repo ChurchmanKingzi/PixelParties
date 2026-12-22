@@ -12,8 +12,8 @@
 //   ganzer Plan geht: dunkle Nacht (Mondlicht ≤ 3 %) in 1–9 Tagen, danach die nächste Halbmondnacht (erstes Viertel), danach die
 //   nächste Vollmondnacht (Vollmond oder die abnehmende Nacht danach, Licht ≥ 97 %), keine davon an einem gesperrten Abend (BLOCK:
 //   ToD, First Friday, Cup, Bucht-Sturm, Sternennacht bis zur Nacht an der Tür, Zwischenprüfungen, Night of Masks, Gale Warning,
-//   Abschlusswoche; bzw. der Abend davor, weil Rowan am Tag danach müde ist). Praktisch: Start Tag 39–46 (Nächte 48, 55, 62) oder
-//   Tag 67–77 (Nächte 77/78, 83, 92); im ersten Mondumlauf sind alle Halbmondnächte gesperrt. Ein „Nacht“-Tag ist der ABEND, mit dem
+//   Abschlusswoche; bzw. der Abend davor, weil Rowan am Tag danach müde ist). Praktisch: Start Tag 39–46 (Nächte 48, 55, 62); im
+//   ersten Mondumlauf sind alle Halbmondnächte gesperrt, ab Tag 67 gilt die Ausgangssperre (README): keine Nacht nach Tag 66 (LAST_EVE). Ein „Nacht“-Tag ist der ABEND, mit dem
 //   die Nacht beginnt (wie moon.js: die Nacht bis 05:00 gehört zum Vortag); die Uhr zeigt um drei den Tag danach.
 //   Dmitri ist weder Wirt noch Opfer eines Wirts (70-quests.js): keine Visitor-Fassung. Akt 2 läuft im Hintergrund; was die Bibel über
 //   Besuch auf seiner Veranda sagt (dmitri_secret), berührt die Quest bewusst nicht (OPEN O-186).
@@ -101,7 +101,8 @@ const RE_COND = { 1: DARK_RE, 2: HALF, 3: FULL };
 // Abende ohne Quest-Nacht: an diesen Abenden oder am Tag danach ist schon etwas Großes (Liste im Kopf)
 const BLOCK = new Set([2, 3, 11, 12, 18, 19, 22, 23, 24, 25, 26, 27, 46, 47, 53, 54, 60, 102, 103, 104, 105]);
 const START_BLOCK = new Set([12, 19, 23, 26, 27, 47]);
-const OK_EVE = (d) => d >= 8 && d <= 104 && !BLOCK.has(d);
+const LAST_EVE = 66;                                                         // Ausgangssperre ab Tag 67 (README, feste Fakten)
+const OK_EVE = (d) => d >= 8 && d <= LAST_EVE && !BLOCK.has(d);
 const FIND = (cond, from, to) => { for (let d = from; d <= to; d++) if (OK_EVE(d) && cond(d)) return d; return null; };
 const PLAN = (day) => { const n1 = FIND(DARK, day + 1, day + 9); if (!n1) return null;
   const n2 = FIND(HALF, n1 + 1, n1 + 12); if (!n2) return null; const n3 = FIND(FULL, n2 + 1, n2 + 12); return n3 ? [n1, n2, n3] : null; };
@@ -451,8 +452,8 @@ scene("q_dmitri_full", {
     DM("\"Take it. Walk home with something in your hands.\" When you hesitate: \"The next time somebody falls asleep on a porch, somebody else should have the tea. I have the lounge kettle and a bad character. I will survive.\""),
     { show: "dmitri", for: 3 },
     { choice: [
-      OPT("\"Thank you.\"", [N("You take it. It's still faintly warm from his hand, and lighter than it looks.")]),
-      OPT("\"I'll bring it back full.\"", [DM("\"Do that.\" Almost a smile. \"Then it will be your thermos, with my tea in it. That is the best kind.\""), N("You take it. It's still faintly warm from his hand.")])
+      OPT("\"Thank you.\"", [N("You take it. There's a dent in the side exactly where your thumb wants to go.")]),
+      OPT("\"I'll bring it back full.\"", [DM("\"Do that.\" Almost a smile. \"Then it will be your thermos, with my tea in it. That is the best kind.\""), N("You take it. It's a good deal lighter than it looks.")])
     ] },
     { item: "Dmitri's Thermos" },
     LEARN("dmitri_x_gave_thermos"),
@@ -499,8 +500,8 @@ scene("q_dmitri_dawn", {
     DM("\"You left me the last of it.\" He drinks it in one swallow and makes a face. \"Good manners. Bad tea.\" He screws the lid back on and holds the whole thing out to you.", { when: NF("q_dmitri_tea") }),
     DM("\"Keep it. The next time somebody falls asleep on a porch, somebody else should have the tea.\" When you hesitate: \"I have the lounge kettle and a bad character. I will survive.\""),
     { choice: [
-      OPT("\"Thank you.\"", [N("You take it. It's dented on one side, faintly warm, and lighter than it looks.")]),
-      OPT("\"I'll bring it back full.\"", [DM("\"Do that. Then it will be your thermos with my tea in it. That is the best kind.\""), N("You take it. It's dented on one side and faintly warm.")])
+      OPT("\"Thank you.\"", [N("You take it. There's a dent in the side exactly where your thumb wants to go.")]),
+      OPT("\"I'll bring it back full.\"", [DM("\"Do that. Then it will be your thermos with my tea in it. That is the best kind.\""), N("You take it. It's dented on one side, and a good deal lighter than it looks.")])
     ] },
     { item: "Dmitri's Thermos" },
     LEARN("dmitri_x_gave_thermos"),

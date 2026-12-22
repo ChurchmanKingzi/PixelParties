@@ -57,7 +57,9 @@ const POOL = [
   { id: "bertil", name: "Bertil Ahlgren", first: "Bertil", alias: "Man with a sketchbook", from: "Norrvik", tier: "weak", deck: "fnd_weak_04", gap: 10,
     look: "A round man in a flat cap and a brown vest, flour-pale eyebrows, a sketchbook open on his knee full of windmills.",
     bag: "a rucksack with a folding stool strapped to it", line: "Every mill has a voice. Yours squeaks.",
-    story: ["I draw windmills. I have drawn three hundred and twelve. Your island has one, behind the town, and it is a very good one.", "Its sails are tied off. A mill with its sails tied is a mill holding its breath. I would like to hear it breathe out before I die."],
+    story: ["I draw windmills. I have drawn three hundred and twelve. Your island has one, behind the town, and it is a very good one.", (s) => (s.flags || {}).mill_fixed
+      ? "They tell me its sails were tied off until a student carried a bearing up the hill. I came to draw a mill holding its breath, and I am too late. I have never been so pleased to be too late."
+      : "Its sails are tied off. A mill with its sails tied is a mill holding its breath. I would like to hear it breathe out before I die."],
     prize: ["Philosopher's Stone", "Grand Feast", "Plant Golem"],
     hi: "\"Visiting the windmill. The rest of the island came with it. Bertil Ahlgren, from Norrvik.\"",
     again: "\"Ah, it's you. I drew you on the back of number three hundred and nine. You came out quite like a mill.\"",
@@ -66,7 +68,7 @@ const POOL = [
     lose: "\"I won? By accident, I think. The wind was behind me.\" He writes the date in the corner of his page.",
     bye: "\"Oh, I do. It has a mill.\"",
     after: (s) => (s.flags || {}).mill_fixed
-      ? "\"The sails are turning. I stood under them for an hour with the pencil in my hand and did not draw a line. Three hundred and thirteen can wait.\""
+      ? "\"She breathes. I stood under the sails for an hour with the pencil in my hand and did not draw a line. Three hundred and thirteen can wait.\""
       : "\"The sails are still tied. I have drawn them from the north side as well, so that I can say I tried everything except a ladder.\"" },
   { id: "cyril", name: "Cyril Pell", first: "Cyril", alias: "Man in a deerstalker", from: "Bramford", tier: "weak", deck: "fnd_weak_05", gap: 11,
     look: "A thin man in a checked coat and a deerstalker, writing in a notebook and glancing up at everyone who passes, narrowly.",
@@ -179,7 +181,7 @@ const POOL = [
   { id: "peg", name: "Peg Doyle", first: "Peg", alias: "Skipper in a striped jersey", from: "Kinsale", tier: "mid", deck: "fnd_mid_02", gap: 11,
     look: "A leathery woman in a striped jersey and a navy skipper's cap, with a laugh you can hear before you see her.",
     bag: "a duffel bag that smells of diesel and oranges", line: "Wind's free. Everything else costs money.",
-    story: ["Forty-foot ketch, the Saucy Gannet, moored off the breakwater. I've sailed her round three times. Round what? Everything.", "Your harbormaster charged me for a berth I'm not using. I paid him in oranges. He took them. That's my kind of town."],
+    story: ["Forty-foot ketch, the Saucy Gannet, moored off the breakwater. I've sailed her round three times. Round what? Everything.", "Your harbormaster charged me for a berth I'm not using. I paid her in oranges. She weighed them. That's my kind of town."],
     prize: ["Treasure Hunter's Backpack", "Shooting Star", "Golden Apple"],
     hi: "\"Visiting? I'm parked! Peg Doyle, from Kinsale.\"",
     again: "\"Ha! You again! Small island. I've had bigger anchors.\"",
@@ -315,7 +317,7 @@ const POOL = [
     prize: ["Future Tech Jetpack", "Diver Helmet", "Loyal Terrier"],
     hi: "\"Retired! So no, not visiting, working. Nesta Llewellyn, from Cardiff.\"",
     again: "\"You again! Nothing broken? Pity. Come here anyway.\"",
-    yes: "\"Go on, then. Thirty years in an engine room, I've played worse hands in worse light.\"",
+    yes: "\"Go on, then. I learned cards on top of a boiler. I've played worse hands in worse light.\"",
     win: "\"Well, you found the loose bolt.\" She hands you a card, wiped on a clean bit of rag. \"Parts and labor.\"",
     lose: "\"She runs! Always listen for the knock. You had a knock on turn three.\"",
     bye: "\"I am! Half of it rattles. It's heaven.\"",
@@ -335,7 +337,7 @@ const POOL = [
   { id: "bogdan", name: "Bogdan Kasprzak", first: "Bogdan", alias: "Old man with a chess clock", from: "Kraków", tier: "strong", deck: "fnd_strong_08", gap: 12,
     look: "A gray old man with a magnificent mustache, a long red scarf and fingerless gloves, a chess clock poking out of his coat.",
     bag: "a folding board and a clock that ticks louder than any trunk", line: "Your move. It was your move ten seconds ago.",
-    story: ["In Kraków I played chess for money in the park for thirty years. I lost twice. Both times to children.", "Cards are better. In cards, at least the children have to shuffle."],
+    story: ["In Kraków I played chess for money in the park, every day it did not snow. I lost twice. Both times to children.", "Cards are better. In cards, at least the children have to shuffle."],
     prize: ["Unlikely Encounter", "Gigantisaur King Trex", "Strong Ox Headbutt"],
     hi: "\"Visiting, yes. Bogdan Kasprzak, Kraków. You took four seconds to ask.\"",
     again: "\"You're late. We had no appointment. Still.\"",
@@ -418,6 +420,21 @@ const POOL = [
     after: "\"I wrote to the Academy. They sent back a form. 'Purpose of visit.' I wrote: 'To win.' They've sent it back again with the box circled.\"" },
 ];
 const BY = {}; for (const t of POOL) BY[t.id] = t;
+// Geschichte (story[0]/story[1]; eine Zeile darf vom Spielstand abhängen, z. B. Bertils Mühle)
+const TALE = (t, i) => typeof t.story[i] === "function" ? (s) => "\"" + t.story[i](s) + "\"" : "\"" + t.story[i] + "\"";
+// Rowans Frage bei einer späteren Begegnung auf der Bank; die Antwort ist der Nachsatz (after), der auch am Frühstückstisch kommt
+const ASK = {
+  hendrik: "Did the lighthouse fund still balance?", meena: "Any word from the other five?", bertil: "How's the windmill?",
+  cyril: "How is chapter one?", mei: "What did the wind do?", juniper: "Did you get your soil past customs?",
+  quentin: "Any bookings?", rufus: "Did you find your dragon?", odile: "Did you ever tell the sexton?",
+  kasimir: "Been back down to the wrecks?", winifred: "Did you go back to the chapel at the bay?", matthias: "How's the violin?",
+  peg: "Still arguing with the harbor about that berth?", zsofia: "Did you get another clear night?", cuthbert: "Heard anything from the Prior?",
+  lotte: "Is the lighthouse game finished?", pascal: "Did you find out what's in the broth?", dag: "Was it the jellyfish from the drawings?",
+  linfeng: "Is the café still buying tea?", hester: "Did the goat leave you a peg?", heinrich: "Did you get your kettle onto the volcano?",
+  rosa: "Getting any better at vacation?", sven: "Is the big one still on time?", nesta: "What are you fixing now?",
+  celeste: "Did you have your fortune told?", bogdan: "Still only two losses?", tarquin: "I thought you'd left?",
+  jem: "Heard any more from the girl with the guitar?", emre: "Did your cousin let you rest?", ingrid: "Did you get back up the mountain?",
+  ewan: "Is the town beach still missing its flags?", ailsa: "Did the Academy let you in?" };
 const BARK = {
   weak: (t) => ({ greeting: "\"" + t.line + "\"", victory: "\"I won? I won! Write that down somewhere!\"", defeat: "\"Ah well. It was worth the ferry fare.\"", heroKilled: "\"Oh dear. Oh, dear.\"" }),
   mid: (t) => ({ greeting: "\"" + t.line + "\"", victory: "\"Ha! The road provides.\"", defeat: "\"Fair and square. Good game.\"", heroKilled: "\"There goes my plan A.\"" }),
@@ -556,7 +573,9 @@ for (const t of POOL) {
     { when: (s) => !dueledToday(s, t.id), say: id, text: t.again },
     { label: "menu" },
     { choice: [
-      { text: "\"What brings you to the island?\"", when: (s) => !s.flags["tv_story_" + t.id], steps: [Y("\"" + t.story[0] + "\""), Y("\"" + t.story[1] + "\""), { flag: "tv_story_" + t.id }, { time: 6 }], goto: "menu" },
+      { text: "\"What brings you to the island?\"", when: (s) => !s.flags["tv_story_" + t.id], steps: [Y(TALE(t, 0)), Y(TALE(t, 1)), { flag: "tv_story_" + t.id }, { run: (s) => { s.vars["tv_sd_" + t.id] = s.day; } }, { time: 6 }], goto: "menu" },
+      // ab der nächsten Begegnung: wie es weiterging (einmal, hier oder am Frühstückstisch)
+      { text: "\"" + (ASK[t.id] || "How have you been?") + "\"", when: (s) => !!s.flags["tv_story_" + t.id] && !s.flags["tv_after_" + t.id] && s.day > (V(s, "tv_sd_" + t.id) || 0), steps: [Y(t.after), { flag: "tv_after_" + t.id }, { time: 4 }], goto: "menu" },
       { text: "\"Up for a duel?\"", hint: "Duel", when: (s) => !dueledToday(s, t.id), steps: [
         Y(t.yes),
         ...duelSteps(t)], goto: "menu" },
@@ -598,7 +617,7 @@ for (const t of POOL) {
     X((s) => met(s) && been(s), { say: "elowen", text: "\"Room Two, back again. Still with " + t.bag + ".\" The second cup is already on your table. \"Sit.\"" }),
     X(met, { say: id, text: t.again }),
     // noch nicht bekannt (MET zuletzt)
-    X((s) => !met(s) && BFN(s) === 0, { say: "elowen", text: "\"Room Two. Came in on the last cart with " + t.bag + ".\" She says it the way other people say a name. \"I put them down as interesting. Sit.\"" }),
+    X((s) => !met(s) && BFN(s) === 0, { say: "elowen", text: "\"Room Two. Checked in last night with " + t.bag + ".\" With Elowen the luggage comes first; the name can wait. \"I put them down as interesting. Sit.\"" }),
     ...SV_IN.map((f, i) => X((s) => !met(s) && BFN(s) > 0 && (BFN(s) - 1) % SV_IN.length === i, { say: "elowen", text: f(t) })),
     X((s) => !met(s), N(t.look)),
     X((s) => !met(s), { say: id, text: "\"Morning. " + t.name + ". " + cap(t.from) + ".\"" }),
@@ -607,8 +626,9 @@ for (const t of POOL) {
     X((s) => told(s) && after(s), N(t.first + " asks how the cards are treating you, and actually waits for the answer, toast in hand.")),
     X((s) => told(s) && !after(s), { say: id, text: t.after }),
     X(told, { flag: "tv_after_" + t.id }),
-    X((s) => !told(s), { say: id, text: "\"" + t.story[0] + "\"" }),
-    X((s) => !told(s), { say: id, text: "\"" + t.story[1] + "\"" }),
+    X((s) => !told(s), { say: id, text: TALE(t, 0) }),
+    X((s) => !told(s), { say: id, text: TALE(t, 1) }),
+    X((s) => !told(s), { run: (s) => { s.vars["tv_sd_" + t.id] = s.day; } }),
     w({ flag: "tv_story_" + t.id }),
     w({ choice: [
       { text: "\"Want a game before you head out?\"", hint: "Duel", when: (s) => !dueledToday(s, t.id), steps: [

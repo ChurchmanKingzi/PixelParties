@@ -118,34 +118,34 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 25 | 11 | 1 | **0** | 11 Fakten |
 | evening1 | 1 | `Grund` | 11 | 5 | 0 | **0** | 5 Fakten |
-| day2 | 2 | `Grund` `quad` `cafeteria` `gym` `pool` `arcade` | 46 | 18 | 0 | **0** | 3 Fakten |
-| classes | 3, 5 | `Grund` | 14 | 4 | 0 | **0** | 2 Fakten |
-| club_fair | 3–4 | `Grund` | 14 | 6 | 0 | **0** | 6 Fakten |
-| bonfire | 5–6 | `Grund` | 16 | 6 | 0 | **0** | 7 Fakten |
-| town | 6–7 | `Grund` | 13 | 5 | 0 | **0** | 2 Fakten |
-| beach | 7 | `Grund` | 14 | 4 | 0 | **0** | 3 Fakten |
-| week2 | ab 8 | `Grund` | 15 | 3 | 0 | **0** | 5 Fakten |
-| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 11 | 3 | 0 | **0** | 1 Fakten |
+| day2 | 2 | `Grund` `quad` `cafeteria` `gym` `pool` `arcade` | 50 | 18 | 0 | **0** | 3 Fakten |
+| classes | 3, 5 | `Grund` | 18 | 4 | 0 | **0** | 2 Fakten |
+| club_fair | 3–4 | `Grund` | 18 | 6 | 0 | **0** | 6 Fakten |
+| bonfire | 5–6 | `Grund` | 22 | 6 | 0 | **0** | 7 Fakten |
+| town | 6–7 | `Grund` | 17 | 5 | 0 | **0** | 2 Fakten |
+| beach | 7 | `Grund` | 18 | 4 | 0 | **0** | 3 Fakten |
+| week2 | ab 8 | `Grund` | 19 | 3 | 0 | **0** | 5 Fakten |
+| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 15 | 3 | 0 | **0** | 1 Fakten |
 | ambient | — | `Grund` | 6 | 0 | 0 | **0** | 6 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
 | week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | **keine eigenen** | | | | |
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:1531` (14 Zeilen):
+`93-talk-g2.js:1555` (14 Zeilen):
 
 - [UPK()] "Inside information, Wildcard: …. Free of charge." A wink. "First one's always free."
 - [(s) => s.minutes >= 660 && s.minutes < 840] "Lounge, eleven till two. That's where the binder lives. Bring your spares and your patience."
 - [(s) => s.minutes >= 840 && s.minutes < 1080] "Afternoons I'm usually by the pool. Not in it. By it. People trade more when they're damp."
 - [(s) => s.minutes >= 1080 && s.minutes < 1320] "Evenings, the arcade in town. Best odds on the island are on the claw machine. Worst, too. Same machine."
-- [LADDER] "Book's got you at …, give or take a bad Tuesday." He holds the pencil like a cigar. "I'd take the give."
-- [AFTN] "Hot day, Wildcard. Cold drinks go up a coin by two o'clock." A shrug. "Market forces. I didn't invent them. I just read them."
+- [LADDER] "Book's got you at …, give or take a bad Tuesday." He rubs a number out and writes in one very near it. "I'd take the give."
+- [AFTN] "Cold drinks go up a coin at two o'clock, Wildcard. Class lets out, everybody's thirsty, nobody's counting." A shrug. "Market forces. I didn't invent them. I j…
 - [(s) => s.day >= 8 && s.day < 19] "Freshman Cup's on the nineteenth. Four hundred to the winner and a line on the arena wall. The book's already open."
 - [(s) => s.day >= 4 && !!s.flags["met_livvie"]] met_livvie … "Livvie checked my book last night. Found three coins I'd lost since the ferry, charged me one, and told me the other two were 'tuition'." A grin.…
 - [(s) => s.day >= 4] "Free sample: a real Alpha common went on the mainland last year for more than a Commons kid's whole tuition." He lets that land. "The rest of the story costs …
 - [(s) => s.day >= 8] "Rumor of the week, half price: my quiet roommate's a treasure hunter. Mud to the knee, maps in the pack, gold in the ruins." A shrug. "I don't believe it. I'm…
 - [(s) => !!s.flags["maisie_table"] && !(STORY.quest && STORY.quest.running(s, "maisie"))] maisie_table … )), t: ` … He pats the binder.
-- [immer] "Rule of the binder: nobody cheats a Commons kid." Flat and quick, no patter in it. "That's not policy. That's me."
+- [immer] "Rule of the binder: nobody cheats a Commons kid." He squares a stack of sleeves until every edge lines up. "That's not policy. That's me."
 - [(s) => s.day >= 8 && !s.flags["brant_hollowed"] && !(STORY.casebook && STORY.casebook.isR…] brant_hollowed … )), t: `
 - [(s) => !!(STORY.casebook && STORY.casebook.isReturned(s) && STORY.casebook.has(s, "tomi"))] )), t: ` … He pats it.
 

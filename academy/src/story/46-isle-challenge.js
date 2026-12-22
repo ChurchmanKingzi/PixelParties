@@ -275,11 +275,12 @@ scene("chal_livvie", { steps: CHAL("livvie", {
         { when: AFFV("livvie", 6), steps: [
           "\"Twenty's two weeks of breakfasts.\" The pencil stops over the line. \"No. Ten, like I wrote.\"",
           LEARN("livvie_x_budget_week"),
-          "\"But if you win, I'll sleeve your deck. Free. That's not a present. It's advertising.\"", LEARN("livvie_x_sleeving") ],
+          "\"But if you win, I'll sleeve your deck. Free. That's not a present. It's advertising.\"", LEARN("livvie_x_sleeving"),
+          { text: "She pencils SLEEVES, VANCE under the line, very lightly." } ],
           counter: { take: "\"Ten and the sleeves. Deal.\"", leave: "\"Just the ten, then.\"", back: true,
-            prize: { coins: 10, flag: "livvie_owes_sleeves", text: "She counts ten Smug Coins into your hand, then writes SLEEVES, VANCE under the line, and underlines it twice.",
+            prize: { coins: 10, flag: "livvie_owes_sleeves", text: "She counts ten Smug Coins into your hand, then goes over SLEEVES, VANCE in ink, and underlines it twice.",
               note: "Lost a game to you on her step: owes you a set of sleeves for your deck, free, as advertising." },
-            stake: { coins: 10, text: "You pay her ten. She writes it down, then rubs out SLEEVES, R., a little regretfully." } } },
+            stake: { coins: 10, text: "You pay her ten. She writes it down, then rubs out SLEEVES, VANCE, a little regretfully." } } },
         { steps: [ "\"Ten.\" Eyes down. \"I wrote ten before you asked. If I rub it out, the column knows.\"" ] } ] } ],
       steps: [
       "\"Ten a side, like I said.\" Eyes down; the pencil is already over a fresh line.",
@@ -740,6 +741,32 @@ scene("jessica_tea", {
         { say: "jessica", text: "\"Thank you for the game.\" She fills your cup before her own. \"You played to win, and not to be watched. That is rarer on this island than you would think.\"" },
         AFF("jessica", 1, "Played to win, not to be watched"),
         NOTE("jessica", "Beat you over tea on the Spectral Terrace, at the time she had set in writing, and poured your cup first.") ] },
+    { text: "She does not reach for the cards again. Beyond the balustrade the lawns run down to the water, and somewhere below somebody is calling a score. The tea is still hot. That, evidently, is allowed for too." },
+    { choice: [
+      { text: "\"Why in writing? You could have just told me.\"", steps: [
+        { say: "rowan", text: "\"Why in writing? You could have just told me.\"" },
+        { say: "jessica", text: "\"Something said on a lawn belongs to everybody who was on the lawn. A card belongs to the person who keeps it.\" She turns her cup a few degrees by the handle. \"And one cannot say afterwards that one meant something else.\"" },
+        { when: (s)=>KNOWS(s, "jessica_x_ended_by_letter"), say: "jessica", text: "\"I am strict about it. Beginnings in writing. Once, an end.\"" },
+        AFF("jessica", 1, "Asked about the card"),
+        NOTE("jessica", "Why she invites in writing: 'Something said on a lawn belongs to everybody who was on the lawn. A card belongs to the person who keeps it.'")
+      ] },
+      { text: "\"Who usually sits here?\"", steps: [
+        { say: "rowan", text: "\"Who usually sits here?\"" },
+        { say: "jessica", text: "\"Whoever I have arranged for.\" A pause, in which she seems to go through them. \"A coat, quite often. I plan a good many afternoons for other people, Mr. Vance. They are very happy ones. I see them from up here.\"" },
+        LEARN("jessica_x_rarely_invited"),
+        { say: "rowan", text: "\"That's a good chair for a coat.\"" },
+        { say: "jessica", text: "\"It is a dreadful waste of one.\" And she laughs: once, quietly, and looks round to see whether anybody heard." },
+        AFF("jessica", 1, "Asked about the chair")
+      ] },
+      { text: "Pick up the pot and fill her cup.", steps: [
+        { text: "You fill her cup first, turn the handle toward her and set the pot down with the spout to the wall. Your hands do all of it without asking you." },
+        { say: "jessica", text: "\"Somebody taught you that.\"" },
+        { say: "rowan", text: "\"My aunt. She keeps a kettle in the back of the laundromat. A dryer takes forty minutes.\"" },
+        TELL("jessica", "rowan_x_laundromat_work"),
+        { say: "jessica", text: "\"Forty minutes.\" She considers it with what looks very like professional respect. \"Then your aunt has given more people tea than this entire Tower. I should like that said to her, if you write.\"" },
+        AFF("jessica", 1, "Poured the tea properly")
+      ] }
+    ] },
     { say: "jessica", text: "\"Another time, perhaps. I shall send another card.\" The corner of her mouth moves. \"I am fond of the engraver.\"" },
     { flag: "jessica_tea_done" },
     { time: 40 }

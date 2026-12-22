@@ -34,14 +34,15 @@ Ruhige Tischkomödie zweier Exzentriker; Leonas milde Präzision gegen Viktors W
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~731 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_inquest` — 57-arc1-rope.js:951 · ~731 Wörter
+**Code-Szenen** (1, zusammen ~761 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_inquest` — 57-arc1-rope.js:962 · ~761 Wörter
 
 **Auslöser:**
 - Platz `commons_kitchen` (leona) → `umb_inquest`
 - Platz `commons_kitchen` (viktor) → `umb_inquest`
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `umb_fence_leona` ← `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“) [wenn nicht !!(s.flags || {})[k] › wenn (s.vars || {}).umb_with === id]; `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“) [wenn !!(s.flags || {})[k] › wenn (s.vars || {}).umb_with === id]
 - `umb_fence_seen` ← `umb_fence` (Tag 4–26, „Am Zaun von Umbra House“) [wenn nicht !!(s.flags || {})[k]]
 - `umb_rope_held` ← `umb_gorge` (Tag 8, „Nacht an der Hängebrücke“)
 - `umb_yearbook_seen` ← `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“)
@@ -65,7 +66,7 @@ Ruhige Tischkomödie zweier Exzentriker; Leonas milde Präzision gegen Viktors W
 - lernt viktor kennen (Viktor Hale) — wenn nicht V(s, "umb_inq_day") === s.day › wenn nicht V(s, "umb_inq_n") > 1
 - Rowan erfährt leona_x_viktor_cases („Viktor tells her real cases; she tells him which of Knox's rules each one breaks, and the…“) — wenn nicht V(s, "umb_inq_day") === s.day › wenn nicht V(s, "umb_inq_n") > 1
 
-**Figuren (Anzahl Redezeilen):** leona (10), viktor (8)
+**Figuren (Anzahl Redezeilen):** leona (11), viktor (8)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

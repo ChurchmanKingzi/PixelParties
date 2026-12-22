@@ -421,10 +421,10 @@ scene("q_ashton_rose", {
     N("He holds out the knife, handle first. It's no longer than his finger, silver gone soft with polishing, and very sharp."),
     AS("\"Take it. I shan't need it for this one.\""),
     { choice: [
-      OPT("Take the knife.", [N("You take it. It's warm from his pocket.")]),
+      OPT("Take the knife.", [N("You take it. It weighs about as much as a teaspoon, and there's a thread of green caught in the hinge from last night's rose.")]),
       OPT("\"I can't take that.\"", [
         AS("\"You can and you will. I've just made a speech, and I don't make them twice.\""),
-        N("You take it. It's warm from his pocket.")])
+        N("You take it. It weighs about as much as a teaspoon, and there's a thread of green caught in the hinge from last night's rose.")])
     ] },
     AS("\"Use it on somebody else's roses.\""),
     N("He puts the yellow rose in his buttonhole, looks down at it, and leaves it there."),

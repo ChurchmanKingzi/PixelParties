@@ -114,7 +114,7 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 
 **Stammdaten (Bibel):** 18 J. · **weiblich (she/her)** · GD · commons B3 · Deck „Crystal Gifts (Crystals)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (33)
+### Auftritte in erzählten Szenen (34)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 10 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:56 · `pl_r1_watch` (spine/optional, 4 Zeilen) — Während Rowan wartet, spielen an den anderen neunzehn Tischen noch alle Paarungen der Runde 1. Er kann jedem Tisch zusehen (plw1) und, sobald ein Spiel vorbei …
@@ -125,12 +125,12 @@ Livvie ist die Erstsemesterin, die alles zählt, weil sie es sich nicht leisten 
 - Tag 3 11:15 · `lunch_3_tables` (frame/branch, 4 Zeilen) — Je nach Platz erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan und Baylee gibt es ein Gericht-Turnier und das Versprechen, alles vom Feuer zu erzählen. A…
 - Tag 5 11:15 · `lunch_5_tables` (frame/branch, 4 Zeilen) — Bei Nathan und Baylee geht es um die Hausaufgabe (eine Karte fragen, warum man sie liebt) und um Baylees Unbehagen am Wasser. Bei der Partnerin des Mixers (ode…
 - Tag 9–63 20:00 · `q_inya_roomies` (side/skippable, 6 Zeilen) — Nach dem Abendessen in Mamas Küche fragt Livvie Rowan, ob Inya etwas gesagt habe: Sie hält das Fenster bei dieser Hitze geschlossen und steht um fünf auf. Ist …
-- Tag 24–52 14:00 · `q_livvie_start` (side/skippable, 15 Zeilen) — Am Postfenster des Campus Store steht Livvie mit einem offenen Brief und geht nicht weiter. Ihre Mutter hat die Nachtschichten im Pflegeheim verloren, Danny la…
+- Tag 24–52 14:00 · `q_livvie_start` (side/skippable, 16 Zeilen) — Am Postfenster des Campus Store steht Livvie mit einem offenen Brief und geht nicht weiter. Ihre Mutter hat die Nachtschichten im Pflegeheim verloren, Danny la…
 - Tag 27–61 07:00 · `q_livvie_well` (side/skippable, 8 Zeilen) — Ab Questtag 4 grüßt Livvie Rowan mit einer Karte in der Hülle: Sie verkauft den Crystal Well an Tomi für sechzig, er sagt selbst, er sei hundertzehn wert. Rowa…
 - Tag 29–57 10:30 · `q_livvie_faint` (side/skippable, 3 Zeilen) — Hat bis Questtag 5 niemand für Livvies Essen gesorgt (Mama, Rafa oder zweimal Rowans „I made too much“), fällt sie am ersten passenden Morgen von Questtag 6 bi…
 - Tag 33–54 15:00 · `q_livvie_brant` (side/skippable, 6 Zeilen) — An Livvies Unranked-Tischen auf den Terraces wirft Brant Kessler eine Rolle Coins auf ihr Scoresheet: „Eight hundred. You call my games my way till end of term…
 - Tag 34–62 07:00 · `q_livvie_end` (side/skippable, 26 Zeilen) — Der Postschalter am Hafen öffnet an Fährmorgen um sieben. Livvie steht schon mit ihrer Liste da. Das Geld geht in Stücken hinaus: Postanweisungen unter jedem N…
-- Kurzauftritte (1–2 Zeilen): `supper_call`, `table_settle`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `rl_auction`, `or_tour_commons_talks`, `bf_3`, `lunch_4_tables`, `bf_5`, `bf_round`, `nm_lanterns`, `nm_last_cart`, `q_mikoto_asks`, `q_inya_dusk`, `q_inya_hutch`, `inya_bday_cake`, `q_livvie_tin`, `q_mikoto_release`
+- Kurzauftritte (1–2 Zeilen): `supper_call`, `table_settle`, `day2_walk`, `or_tour_stations`, `or_lunch_tables`, `rl_auction`, `or_tour_commons_talks`, `bf_3`, `lunch_4_tables`, `bf_5`, `bf_crowd`, `bf_round`, `nm_lanterns`, `nm_last_cart`, `q_mikoto_asks`, `q_inya_dusk`, `q_inya_hutch`, `inya_bday_cake`, `q_livvie_tin`, `q_mikoto_release`
 
 ### Kennenlernen (`met_livvie`)
 
@@ -256,7 +256,7 @@ Dark turn: the curfew (when the collapses multiply; no fixed day) kills her even
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("livvie", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (73):
+- Quellen (74):
   - +1 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Told her straight“ [wenn nicht met_livvie › Option „"It's my deck. All of it. I keep making sure it…]
   - +3 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Shared my roll“ [wenn nicht met_livvie › Option „"I'm getting one, and I can't manage a whole on…]
   - +3 `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“) „Bought her a roll“ [wenn nicht met_livvie › Option „"Let me buy you one. It's three coins."“ › wenn…]
@@ -314,6 +314,7 @@ Dark turn: the curfew (when the collapses multiply; no fixed day) kills her even
   - -1 Freetime livvie „Said she'd fall over“ [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn nicht !!s.fl…]
   - +1 Freetime livvie „Asked why“ [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn nicht !!s.fl…]
   - +2 Freetime livvie „Offered to pay my postage“ [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn nicht !!s.fl…]
+  - +2 Freetime livvie „Offered to pay my postage“ [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn nicht !!s.fl…]
   - +2 Freetime livvie „Backed my price“ [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn nicht !!s.fl…]
   - -2 Freetime livvie „Undercut her price in front of the dealer“ [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn nicht !!s.fl…]
   - +1 Freetime livvie „Split a drink“ [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn nicht !!s.fl…]
@@ -326,8 +327,7 @@ Dark turn: the curfew (when the collapses multiply; no fixed day) kills her even
   - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
   - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
   - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
-  - +1 System 96-livvie-work.js „Offered to help on my shift“ [wenn nicht V(s)[k] === s.day › Option „"Need a hand?"“ › wenn !lw_aff_help]
-  - … und 3 weitere
+  - … und 4 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 

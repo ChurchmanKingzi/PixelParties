@@ -71,7 +71,7 @@ scene("ferry_mikoto", {
       ] },
       { text: "\"Don't apologize to the gull. I'm Rowan. Are you all right?\"", steps: [
         { say: "rowan", text: "\"Don't apologize to the gull. I'm Rowan. Are you all right?\"" },
-        { say: "mikoto", alias: "Apologetic boy", text: "\"Oh — yes. No. A bit. I'm — thank you for asking, nobody asks.\"" },
+        { say: "mikoto", alias: "Apologetic boy", text: "\"Oh — yes. No. A bit. I'm — thank you. For asking. Sorry.\"" },
         { say: "mikoto", alias: "Apologetic boy", text: "\"It's a very big boat. And a very big sea. And she came at me from the side, which I hadn't planned for.\"" },
         AFF("mikoto", 1, "Asked if he was all right")
       ] },
@@ -343,7 +343,7 @@ scene("chat_mikoto", {
           { text: "\"Mikoto suits you as it is.\"", steps: [
             { say: "rowan", text: "\"Mikoto suits you as it is.\"" },
             { say: "mikoto", text: "\"Oh. Does it?\"" },
-            { say: "mikoto", text: "\"…Nobody's said that either.\"" },
+            { say: "mikoto", text: "\"…I might write that down.\" He thinks about which page." },
             AFF("mikoto", 1, "Liked his real name")
           ] },
           { text: "\"Can I see the page? I want to know what everybody else got.\"", steps: [
@@ -425,10 +425,10 @@ scene("chat_mikoto", {
         { when: (s)=>!s.flags["mikoto_nice_list_snub"] && !!s.flags["mikoto_rowrow"], say: "mikoto", text: "\"…Row-Row.\"" },
         { when: (s)=>!s.flags["mikoto_nice_list_snub"] && !s.flags["mikoto_rowrow"], say: "mikoto", text: "\"…Rowan.\"" },
         { when: (s)=>!s.flags["mikoto_nice_list_snub"], text: "A very small, very surprised voice." },
-        { when: (s)=>!s.flags["mikoto_nice_list_snub"], say: "mikoto", text: "\"Nobody's ever asked about the second one.\"" },
+        { when: (s)=>!s.flags["mikoto_nice_list_snub"], say: "mikoto", text: "\"You went to the back of the book. Everybody stops at the front.\"" },
         { when: (s)=>!s.flags["mikoto_nice_list_snub"], ...AFF("mikoto", 3, "Asked about the second list") },
         { flag: "chat_mikoto_x" },
-        NOTE("mikoto", "Keeps two lists: what could go wrong, and nice things. Nobody had asked about the second one."),
+        NOTE("mikoto", "Keeps two lists: what could go wrong, and nice things. The nice ones start from the back of the notebook."),
         { time: 2 }
       ] },
       { text: "Steer the talk to cards.", when: (s)=>!s.flags["deck_known_mikoto"], steps: [
@@ -989,12 +989,12 @@ scene("post_branden", {
       ] }
     ] },
     // Geschenk nach Rowans Sieg: ein Booster aus dem Ärmel (Turnierpreis der Unter-Zehn).
-    { text: "Then he plunges one arm up the enormous sleeve of his jacket, nearly to the shoulder, and comes out with a booster pack. It is sealed, slightly warm, and has clearly been up there a while." },
-    { say: "branden", text: "\"Here. Ten-and-under prize. They give you a whole box when you win, and I always win, so I've got *loads*.\" He shoves it at you. \"The champion gives the other person something. That's a rule. It's *my* rule.\"" },
+    { text: "Then he plunges one arm up the enormous sleeve of his jacket, nearly to the shoulder, and comes out with a booster pack. It is sealed, slightly warm, and has clearly been up there a while. He throws it at you, hard, and mostly in your direction." },
+    { say: "branden", text: "\"Ten-and-under prize. They give you a whole box when you win, and I always win, so I've got *loads*.\" A sniff. \"The champion gives the other person something. That's a rule. It's *my* rule.\"" },
     LEARN("branden_6", "branden_habit"),
     { choice: [
-      { text: "\"Thanks, Branden. I'll open it on the island.\"", steps: [
-        { say: "rowan", text: "\"Thanks, Branden. I'll open it on the island.\"" },
+      { text: "Get a foot on it before the wind does.", steps: [
+        { text: "You get a foot on it a hand's breadth from the scuppers. When you straighten up with it he has already started looking somewhere else, on purpose." },
         { say: "branden", text: "\"Tell me if there's a fire one in it.\" A pause. \"If there's a fire one I want it back.\"" },
         { item: "Booster Pack", flag: "branden_gave_booster" }
       ] },
@@ -1310,7 +1310,7 @@ scene("isle_pippa", {
     { when: (s)=>!s.flags["pippa_photographed"] && !!s.flags["pippa_owes_portrait"], say: "pippa", text: "\"And before you say it: yes, on the island, I know what I said. This is still a roll that matters. I'm working up to a bad one.\"" },
     MET("pippa", "Pippa Lund"),
     { text: "She rolls over and sits up on the rim, wringing out one cuff that has gone into the fountain without her noticing." },
-    { say: "pippa", text: "\"They've given me a north window. North! Nobody's ever done anything that kind for me on purpose. And a roommate with a parasol, who has asked me, very politely, to stop telling her what the light is doing to her.\"" },
+    { say: "pippa", text: "\"They've given me a north window. North! It's the kindest thing anybody's done for me on purpose. And a roommate with a parasol, who has asked me, very politely, to stop telling her what the light is doing to her.\"" },
     LEARN("pippa_x_dorm", "pippa_x_north_window", "pippa_x_rooms_with_victoria"),
     { say: "pippa", text: "\"But the thing I wanted was this morning. Everybody looked at the Chancellor. I looked at everybody looking. That's the roll.\"" },
     PHOTO("quad_year_looking", "The whole year looking at the Chancellor (a roll of everybody looking)", { who: [], off: true }),
@@ -1339,7 +1339,7 @@ scene("isle_pippa", {
         LEARN("pippa_like_7")
       ] }
     ] },
-    { say: "pippa", text: "\"How's the row? I haven't been down. I hear there's a woman with a ladle and that nobody argues with her.\"" },
+    { say: "pippa", text: "\"How's the row? I haven't been down. I hear there's a woman with a spoon and that nobody argues with her.\"" },
     { say: "rowan", text: "\"Nobody's tried yet.\"" },
     { say: "pippa", text: "\"Good. I'll come down and photograph the first one who does. Tell them to wait for me.\"" },
     NOTE("pippa", "Has a north-facing room in Rare Hall and a roommate with a parasol. Photographed the whole year listening to the Chancellor."),

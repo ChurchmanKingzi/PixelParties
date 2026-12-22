@@ -32,8 +32,8 @@ Leise; Ashton ohne Rolle, ein einziger klarer Dank. Keine Entschuldigung (sein B
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~463 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_ashton_rose` — 71-q-ashton.js:383 · ~463 Wörter
+**Code-Szenen** (1, zusammen ~497 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_ashton_rose` — 71-q-ashton.js:383 · ~497 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_ashton_rose` → `q_ashton_rose` 15:00–20:45, wiederholbar

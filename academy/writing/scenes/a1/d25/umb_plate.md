@@ -14,7 +14,7 @@ status: ok
 # Pippas Abzug mit dem Fensterstrich
 
 ## Kurzfassung
-Am Tag nach der Sternennacht zeigt Pippa ihren entwickelten Abzug: Sternspuren wie Rillen einer Schallplatte über dem Nordkamm und im schwarzen Block des Hauses ein winziger ununterbrochener Lichtstrich. Rowan fragt, welches Gebäude das ist, kauft einen Abzug, bittet sie, ihn nicht herumzuzeigen, oder sagt einfach, dass er schön ist.
+Am Tag nach der Sternennacht zeigt Pippa ihren entwickelten Abzug: Sternspuren wie Rillen einer Schallplatte über dem Nordkamm und im schwarzen Block des Hauses ein einzelner scharfer Lichtpunkt (die Sterne ziehen Striche, die Lampe steht still). Rowan fragt, welches Gebäude das ist, kauft einen Abzug, bittet sie, ihn nicht herumzuzeigen, oder sagt einfach, dass er schön ist.
 
 ## Festgelegt
 - Tag 25, 11:00–22:00 dort, wo Pippa gerade steht (Quad 11–14, Main Street 14–18, Rare-Hall-Lobby 18–22); läuft auch ohne Sternennacht (dann zeigt sie ihn „anybody who will stand still“). Einmal (`umb_plate_done`).
@@ -33,8 +33,8 @@ Helle Tagszene, Pippas Begeisterung trägt; das Licht wird zum hübschen Detail,
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~451 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_plate` — 59-arc1-door.js:282 · ~451 Wörter
+**Code-Szenen** (1, zusammen ~459 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_plate` — 59-arc1-door.js:283 · ~459 Wörter
 
 **Auslöser:**
 - Ereignis `umb_plate` → `umb_plate`, Tag 25 11:00–22:00

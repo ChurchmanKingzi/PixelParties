@@ -120,12 +120,12 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | post_placement | 1 | `Grund` | 27 | 8 | 0 | **0** | 12 Fakten |
 | evening1 | 1 | `Grund` | 11 | 4 | 0 | **0** | 4 Fakten |
 | day2 | 2 | `Grund` `infirmary` `cafeteria` `gym` `greenhouse` `commons_beach` | 57 | 23 | 0 | **0** | 5 Fakten |
-| classes | 3, 5 | `Grund` | 16 | 5 | 0 | **0** | 3 Fakten |
+| classes | 3, 5 | `Grund` | 17 | 5 | 0 | **0** | 3 Fakten |
 | club_fair | 3–4 | `Grund` | 17 | 7 | 0 | **0** | 6 Fakten |
-| bonfire | 5–6 | `Grund` | 15 | 3 | 0 | **0** | 4 Fakten |
+| bonfire | 5–6 | `Grund` | 17 | 3 | 0 | **0** | 4 Fakten |
 | town | 6–7 | `Grund` | 20 | 7 | 1 | **0** | 2 Fakten |
 | beach | 7 | `Grund` | 15 | 6 | 0 | **0** | 1 Fakten |
-| week2 | ab 8 | `Grund` | 40 | 11 | 0 | **0** | 3 Fakten |
+| week2 | ab 8 | `Grund` | 41 | 11 | 0 | **0** | 3 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 0 | 0 | 0 | **0** | — |
 | ambient | — | `Grund` | 4 | 0 | 0 | **0** | 5 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
@@ -133,15 +133,15 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:1608` (10 Zeilen):
+`93-talk-g1.js:1621` (10 Zeilen):
 
 - [UPM("trixie")] ), t: (s) => … Ooh, and … ! I've written it on my hand.\" She shows you. It is written on a leaf. \"Same thing.\"
 - [(s) => MORN(s) && KNOWS(s, "trixie_2")] trixie_2 … \"Good morning! The bee hotel's got a new guest. She checked in at six and she's ever so particular about the end room.\"
-- [(s) => s.minutes >= 780 && s.minutes < 1140] \"I'm off to the greenhouse in a bit. Afternoons are when the hive's chattiest. You can come, if you're slow about it.\"
+- [(s) => s.minutes >= 780 && s.minutes < 1080 && s.location !== "greenhouse"] greenhouse … \"I'm off to the greenhouse in a bit. Afternoons are when the hive's chattiest. You can come, if you're slow about it.\"
 - [AFTN] \"It's so warm the beetles are out in the middle of the day. That's not usual. They look ever so surprised.\"
 - [immer] \"Are you climbing the ladder? Dad says the trick is not looking down.\" A beat. \"I always look down. There's beetles down there.\"
-- [(s) => !!s.flags["met_hedda"] && s.minutes >= 840 && s.minutes < 1080] met_hedda … \"Hedda's usually at the job board in the afternoons, pinning petitions over other petitions. She says that's a dialogue.\"
-- [(s) => EVEN(s) && s.minutes < 1140] \"Supper's at six! I help Mama with the plates if I'm early. She lets me as long as I don't bring anything alive.\"
+- [(s) => !!s.flags["met_hedda"] && s.minutes >= 840 && s.minutes < 1080] met_hedda … \"Hedda's usually at the job board in the afternoons, pinning petitions over other petitions. The ones underneath must feel ever so squashed.\"
+- [(s) => s.minutes >= 840 && s.minutes < 1080] \"Supper's at six! I help Mama with the plates if I'm early. She lets me as long as I don't bring anything alive.\"
 - [immer] \"Somebody on the Terraces was playing spiders. I said hello to every one of them.\" A pause. \"He didn't like that. They did.\"
 - [(s) => s.day >= 11 && !s.flags["brant_hollowed"] && !(STORY.casebook && STORY.casebook.is…] brant_hollowed … \"Sir Dusty's on loan. He's my best Moth. A boy's looking after him.\" A small pause. \"It's been ever such a long day, for a loan.\"
 - [(s) => !!(STORY.casebook && STORY.casebook.isReturned(s) && STORY.casebook.has(s, "moth"))] \"Sir Dusty's home! He's had a bath. Well. A new sleeve. It's the same thing, for a Moth.\"

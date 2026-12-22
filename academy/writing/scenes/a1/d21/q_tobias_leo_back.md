@@ -41,6 +41,7 @@ Kinderjubel, Baylee wortkarg und genau.
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `q_tobias_form` ← `q_tobias_form` (Tag 22–93, „Keeley XI – Ein Schlüssel in der Tasche“)
+- `q_tobias_leo_pryor` ← `q_tobias_form` (Tag 22–93, „Keeley XI – Ein Schlüssel in der Tasche“)
 - weiß `baylee_4` („He knows the real dinosaur behind every Gigantisaur card and what the…“) ← `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"How long have you been playing, Baylee?"“ › wenn !chat_bayle…]; Freetime baylee [wenn nicht !!s.flags[k] › Option „"How did the dinosaurs do?"“]
 - weiß `baylee_deck` („Plays Big Stomp! (Gigantisaurs).“) ← `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn $placement_r3 === id]; `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge"]; `meet_baylee` (Tag 1, „Baylee – Gespräche an der Reling und im Bungalow“) [Option „"What do you run, Baylee? Only if you feel like saying."“ › w…]
 

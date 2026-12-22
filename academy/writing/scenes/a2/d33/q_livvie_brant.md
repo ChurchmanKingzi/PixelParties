@@ -34,11 +34,11 @@ Brant laut, für drei Tische, lacht einen Takt zu früh. Livvie ein Wort, dann d
 ## Aus dem Code
 
 **Code-Szenen** (5, zusammen ~918 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_livvie_brant` — 71-q-livvie.js:247 · ~540 Wörter
-- `q_livvie_prize` — 71-q-livvie.js:304 · ~244 Wörter
-- `q_livvie_lost_mood` — 71-q-livvie.js:419 · ~45 Wörter
-- `q_livvie_brant_mood` — 71-q-livvie.js:429 · ~46 Wörter
-- `q_livvie_quiet_mood` — 71-q-livvie.js:439 · ~43 Wörter
+- `q_livvie_brant` — 71-q-livvie.js:249 · ~540 Wörter
+- `q_livvie_prize` — 71-q-livvie.js:306 · ~244 Wörter
+- `q_livvie_lost_mood` — 71-q-livvie.js:421 · ~45 Wörter
+- `q_livvie_brant_mood` — 71-q-livvie.js:431 · ~46 Wörter
+- `q_livvie_quiet_mood` — 71-q-livvie.js:441 · ~43 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_livvie_brant` → `q_livvie_brant` 15:00–17:40

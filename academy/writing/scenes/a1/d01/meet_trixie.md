@@ -113,5 +113,6 @@ Atemlos, warm und herzlich-komisch; Trixie trägt die Szene mit ununterbrochener
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `trixie_ferry_belinda` → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), Freetime trixie
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `chat_trixie_ferry_2` → `placement_r2` (Tag 1, „Placement Runde 2“), `placement_r3` (Tag 1, „Placement Runde 3“), Logik in 14-14-day1-commons.js
 - `trixie_held_belinda` → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“)
 <!-- GEN:END -->

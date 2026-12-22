@@ -34,7 +34,7 @@ Am Donnerstagabend sitzt Nathan in Bungalow 7 mit allen seinen Karten im Fächer
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~209 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `fd_eve_nathan` — 55b-friday-draft.js:90 · ~209 Wörter
+- `fd_eve_nathan` — 55b-friday-draft.js:91 · ~209 Wörter
 
 **Auslöser:**
 - Ereignis `fd_eve` → `fd_eve_nathan`, Tag 25 19:00–23:29

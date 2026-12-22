@@ -112,32 +112,33 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 20 | 6 | 3 | **0** | 6 Fakten |
 | evening1 | 1 | `Grund` | 11 | 6 | 1 | **0** | 4 Fakten |
-| day2 | 2 | `Grund` `greenhouse` `quad` `cafeteria` `gym` `commons_kitchen` `commons_room` | 56 | 25 | 0 | **0** | 4 Fakten |
-| classes | 3, 5 | `Grund` | 20 | 7 | 0 | **0** | 1 Fakten |
-| club_fair | 3–4 | `Grund` | 21 | 9 | 1 | **0** | 5 Fakten |
-| bonfire | 5–6 | `Grund` | 23 | 10 | 0 | **0** | 2 Fakten |
-| town | 6–7 | `Grund` | 19 | 8 | 0 | **0** | 2 Fakten |
-| beach | 7 | `Grund` | 16 | 6 | 0 | **0** | 4 Fakten |
-| week2 | ab 8 | `Grund` | 20 | 8 | 0 | **0** | 3 Fakten |
-| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 18 | 6 | 0 | **0** | 1 Fakten |
+| day2 | 2 | `Grund` `greenhouse` `quad` `cafeteria` `gym` `commons_kitchen` `commons_room` | 58 | 25 | 0 | **0** | 4 Fakten |
+| classes | 3, 5 | `Grund` | 22 | 7 | 0 | **0** | 1 Fakten |
+| club_fair | 3–4 | `Grund` | 23 | 9 | 1 | **0** | 5 Fakten |
+| bonfire | 5–6 | `Grund` | 25 | 10 | 0 | **0** | 2 Fakten |
+| town | 6–7 | `Grund` | 21 | 8 | 0 | **0** | 2 Fakten |
+| beach | 7 | `Grund` | 19 | 6 | 0 | **0** | 4 Fakten |
+| week2 | ab 8 | `Grund` | 22 | 8 | 0 | **0** | 3 Fakten |
+| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 20 | 6 | 0 | **0** | 1 Fakten |
 | ambient | — | `Grund` | 4 | 0 | 0 | **0** | 3 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
 | week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | **keine eigenen** | | | | |
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:617` (11 Zeilen):
+`93-talk-g2.js:637` (12 Zeilen):
 
-- [(s) => !!(STORY.quest && STORY.quest.done(s, "inya"))] )), t: ` … A pause.
-- [UPK()] "…." A long pause. "Thought you'd want to know."
-- [(s) => s.minutes >= 480 && s.minutes < 840] "Greenhouse, mornings. Seedlings want pricking out." A pause. "Trixie talks to 'em. I don't. They grow either way."
-- [AFTN] "Hot." A long look at the sky. "Rain'd be nice." Another look. "Won't, though. Sky's wrong for it."
-- [immer] "Ladder's like a hill." A pause. "Walk up slow. Don't look back much."
-- [(s) => s.minutes >= 660 && s.minutes < 840] "Nathan's up the Terraces, probably." A pause. "Can hear him from the greenhouse, some days."
-- [(s) => s.minutes >= 1020 && s.minutes < 1140] "Supper's at six. Mama does thirds if you finish seconds." A pause. "I finish seconds."
+- [(s) => !!(STORY.quest && STORY.quest.done(s, "inya"))] )), t: ` … He holds a hand out, palm up, to check.
+- [UPK()] "…. Nathan's told everybody already. Thought I'd say it quieter."
+- [(s) => s.minutes >= 480 && s.minutes < 840] "Greenhouse, mornings. Seedlings want pricking out. Trixie talks to 'em. I don't. They grow either way."
+- [AND(AFTN, SUNNY_, NOT(RAIN_LATER))] "Hot." A long look at the sky. "Rain'd be nice. Won't, though. Sky's wrong for it."
+- [WET_] "Good rain, this." He has taken his hat off for it. "Soft. Gets all the way down to the roots."
+- [immer] "Ladder's like a hill. Walk up slow. Don't look back much."
+- [(s) => s.minutes >= 660 && s.minutes < 840] "Nathan's up the Terraces, probably." He tips his head and listens. "Yup."
+- [(s) => s.minutes >= 1020 && s.minutes < 1140] "Supper's at six." He is already facing the right way.
 - [KN("baylee_4")] baylee_4 … "Saw a Trex on the Terraces." He seems quietly pleased. "Arms still wrong. Always wrong."
-- [(s) => s.minutes >= 1260] "Night." A pause. "Sleep. Board'll still be there."
-- [F("baylee_dawn_fixed")] baylee_dawn_fixed … "Step's holding." A pause. "Good board."
+- [(s) => s.minutes >= 1260] "Late." He goes by the stars, not a clock. "Four-thirty comes round quick."
+- [F("baylee_dawn_fixed")] baylee_dawn_fixed … "Step's holding. Good board."
 - [F("baylee_dawn_sat")] baylee_dawn_sat … "Sun was on time again this morning." A pause. "Thought you'd want to know."
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)

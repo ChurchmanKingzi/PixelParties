@@ -37,7 +37,7 @@ Leise, intim, mit kleinen Stichen unter Lachern. Die Muschel als Prüfung, was R
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~539 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_round` — 52-bonfire.js:417 · ~539 Wörter
+- `bf_round` — 52-bonfire.js:448 · ~539 Wörter
 
 **Auslöser:**
 - Ereignis `bf_round` → `bf_round`, Tag 5 21:55–22:10

@@ -124,21 +124,21 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 24 | 6 | 1 | **0** | 7 Fakten |
 | evening1 | 1 | `Grund` | 20 | 8 | 1 | **0** | 3 Fakten |
-| day2 | 2 | `Grund` `commons_room` `cafeteria` `gym` `commons_beach` `commons_kitchen` `bonfire_pit` | 62 | 24 | 1 | **0** | 2 Fakten |
-| classes | 3, 5 | `Grund` | 18 | 5 | 0 | **0** | 2 Fakten |
-| club_fair | 3–4 | `Grund` | 18 | 5 | 0 | **0** | 3 Fakten |
-| bonfire | 5–6 | `Grund` | 21 | 5 | 0 | **0** | 3 Fakten |
-| town | 6–7 | `Grund` | 17 | 4 | 1 | **0** | 1 Fakten |
-| beach | 7 | `Grund` | 21 | 5 | 0 | **0** | 3 Fakten |
-| week2 | ab 8 | `Grund` | 18 | 4 | 0 | **0** | 2 Fakten |
-| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 16 | 3 | 0 | **0** | 3 Fakten |
+| day2 | 2 | `Grund` `commons_room` `cafeteria` `gym` `commons_beach` `commons_kitchen` `bonfire_pit` | 66 | 24 | 1 | **0** | 2 Fakten |
+| classes | 3, 5 | `Grund` | 22 | 5 | 0 | **0** | 2 Fakten |
+| club_fair | 3–4 | `Grund` | 22 | 5 | 0 | **0** | 3 Fakten |
+| bonfire | 5–6 | `Grund` | 26 | 5 | 0 | **0** | 3 Fakten |
+| town | 6–7 | `Grund` | 21 | 4 | 1 | **0** | 1 Fakten |
+| beach | 7 | `Grund` | 26 | 5 | 0 | **0** | 3 Fakten |
+| week2 | ab 8 | `Grund` | 22 | 4 | 0 | **0** | 2 Fakten |
+| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 20 | 3 | 0 | **0** | 3 Fakten |
 | ambient | — | `Grund` | 4 | 0 | 0 | **0** | 3 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | 1 Vorrat-Zeilen | | | | |
 | week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | 1 Vorrat-Zeilen | | | | |
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:142` (14 Zeilen):
+`93-talk-g2.js:155` (15 Zeilen):
 
 - [(s) => !!(STORY.quest && STORY.quest.done(s, "inya"))] )), t: `
 - [UPK()] "ROWAN! …! I'm telling EVERYONE! I've told four people already and one of them was a gull!"
@@ -148,12 +148,13 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - [F("lilia_recruited")] lilia_recruited … "Lilia Mann is REAL. She knew my NAME." He shows you the notebook. "Page twelve. I've crossed out the question mark. In PEN."
 - [(s) => s.minutes >= 1050 && s.minutes < 1170] "Supper! Mama's doing the thing with the beans! You know the thing! Nobody knows the thing! It's a SECRET thing!"
 - [(s) => s.minutes >= 600 && s.minutes < 840] "I'm going up to the Terraces after this! Come and watch me lose! No — WIN! Come and watch me win! Same thing, different face!"
-- [AFTN] "It's SO HOT. Baylee says it's 'fine'. Baylee says everything's fine. He'd say a volcano was fine. He'd fix the volcano."
+- [AND(AFTN, SUNNY_)] "It's SO HOT. Baylee says it's 'fine'. Baylee says everything's fine. He'd say a volcano was fine. He'd fix the volcano."
 - [(s) => s.minutes >= 1260] "Bed! Not yet! In a minute! Tell me one thing first! Anything! I'll tell the spoon!"
 - [(s) => s.day >= 3 && s.day <= 21] "Tomi says a whole class VANISHED up at Umbra House." Hushed, which for Nathan is a normal voice. "He charged me for the second half. I didn't buy it. I'm SCAR…
 - [(s) => s.day === 23 && !s.flags["umb_ghost_seen"] && !s.flags["umb_ghost_was_us"]] umb_ghost_seen … umb_ghost_was_us … "You MISSED it! Ghost watch, last night, on the Quad! A light in Umbra House, window to window! Tavita came with a flask an…
 - [(s) => s.day >= 11 && s.day <= 25 && !(STORY.quest && STORY.quest.started(s, "nathan"))] )), t: ` … He counts on his fingers.
-- [F("nathan_brant_backed")] nathan_brant_backed … "Brant looked at me in the Mess today. I looked BACK." A pause. "Then I looked at my soup. But first I looked BACK."
+- [AND(F("nathan_brant_backed"), NOT(CASE_BACK))] nathan_brant_backed … "Brant looked at me in the Mess today. I looked BACK." A pause. "Then I looked at my soup. But first I looked BACK."
+- [CASE_BACK] "I nodded at Brant in the Mess. He ALMOST nodded." He holds a finger and thumb a very small distance apart. "That much nod. I wrote it down, but on a normal pa…
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)
 

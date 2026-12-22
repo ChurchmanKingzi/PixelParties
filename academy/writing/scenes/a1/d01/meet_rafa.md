@@ -39,7 +39,7 @@ Ruhig, warm, unaufgeregt; Rafa trägt die Szene mit kurzen, bestimmten Sätzen u
 - `ferry_rafa` — 36-stern-b.js:1347 · ~727 Wörter
 - `chat_rafa` — 36-stern-b.js:1467 · ~829 Wörter
 - `isle_rafa` — 36-stern-b.js:1822 · ~619 Wörter
-- `chal_rafa` — 46-isle-challenge.js:401 · ~464 Wörter
+- `chal_rafa` — 46-isle-challenge.js:402 · ~464 Wörter
 
 **Auslöser:**
 - Platz `ferry_stern` (rafa) → `ferry_rafa`

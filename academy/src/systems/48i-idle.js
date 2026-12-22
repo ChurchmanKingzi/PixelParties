@@ -249,7 +249,7 @@ const POOLS = {
     L("Pages of pairings and table numbers. Somewhere in them is a whole afternoon of shaking hands. You know the feeling.")
   ],
   tea: [
-    L("Tea from the big urn, strong enough to stand a spoon in. You take it to the end of the blue table and drink it slowly, because it's hot, and because you can."),
+    L("Tea from the big urn, which has been on since breakfast and tastes like it. You take it to the end of the blue table and drink it slowly, because it's hot, and because you can."),
     L("You sit at the teal table with your mug. The Mess hums round you: trays, chairs, a laugh that starts at one table and dies out at another."),
     L("The chalkboard over the counter has the day's menu and, scrawled under it, somebody's rulings question. Somebody else has answered it, wrongly. You work out the right answer over your tea."),
     L("Breakfast hour: the smell of toast over everything and every table half full. You've already eaten at Mama's. The tea is just for company.", (c, s) => c.m < 570 && !!((s.flags || {})["wd" + s.day + "_bf"])),

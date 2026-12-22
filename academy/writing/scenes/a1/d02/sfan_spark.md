@@ -31,13 +31,13 @@ Faul und neckend, am Tisch flach und genau; sie lobt nur, was Rowan wirklich get
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~1294 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (6, zusammen ~1295 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `sfan_spark` — 55f-saoirse-fan.js:113 · ~720 Wörter
 - `sfan_spark_arena` — 55f-saoirse-fan.js · ~0 Wörter
 - `sfan_spark_boat` — 55f-saoirse-fan.js · ~0 Wörter
 - `sfan_spark_find` — 55f-saoirse-fan.js · ~0 Wörter
 - `sfan_after` — 55f-saoirse-fan.js:196 · ~79 Wörter
-- `sfan_verdict` — 55f-saoirse-fan.js:216 · ~495 Wörter
+- `sfan_verdict` — 55f-saoirse-fan.js:216 · ~496 Wörter
 
 **Auslöser:**
 - Ereignis `sfan_spark_arena` → `sfan_spark_arena` 15:05–17:30

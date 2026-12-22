@@ -32,8 +32,8 @@ Ed leiser als sonst, aber noch Ed. Das vierte Kreuz ist ein Loch in der Szene: E
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~660 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_ed_start` — 71-q-ed.js:146 · ~660 Wörter
+**Code-Szenen** (1, zusammen ~664 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_ed_start` — 71-q-ed.js:146 · ~664 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_ed_start` → `q_ed_start` 14:00–17:30

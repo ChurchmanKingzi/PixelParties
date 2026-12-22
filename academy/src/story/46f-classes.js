@@ -106,7 +106,7 @@ scene("cp150_d3", {
     { run: (s) => { s.location = "trial_dome"; } },
     AT("12:28"),
     { music: "friends" },
-    N("The Trial Domes: two white bubbles on a stone terrace, with the practice halls behind them, and under the first dome, ten tables with green felt, two chairs at each, and more first-years than chairs, all of whom have discovered that a felt table is very difficult to stand next to."),
+    N("Dome 1 again, and somebody has put it to bed: the projectors dark in their lattice, and green felt laid over all ten holo-tables. Two chairs at each, more first-years than chairs, and all of them have discovered that a felt table is very difficult to stand next to."),
     { show: "rox" },
     N("Coach Delgado sits on a stool in the middle of the floor with a clipboard on her knee. She does not stand. She does not need to."),
     SAY("rox", "\"Sit.\" They sit. \"Table Practicum. Not theory. Nobody here learns how to play. You learn how to sit at a table like somebody who is meant to be there.\""),
@@ -197,7 +197,7 @@ scene("cp150_d3", {
         NOTE("gideon", "Beat you in the first Table Practicum, playing for nothing.")
       ] },
     N("Coach Delgado is at the table again before either of you has stood up, clipboard on her forearm."),
-    SAY("rox", "\"Pryce. Your turns, eleven seconds, every one. Vance. Yours are four, and three of them are your hands.\" She writes."),
+    SAY("rox", "\"Pryce. Your turns, nine seconds, every one. Vance. Yours are four, and three of them are your hands.\" She writes."),
     SAY("rox", "\"Friday, same dome. Bring your own hands.\" She moves on."),
     TH("Ten tables, and both chairs at every one of them saying out loud what they're going to do. It's the strangest thing I've seen on this island, and I've seen a lot of strange things."),
     { run: (s) => { s.minutes = Math.max(s.minutes, HM("13:50")); } }
@@ -205,6 +205,10 @@ scene("cp150_d3", {
 });
 
 // ══════════════ TEMPO & RESOURCE (Tag 4, Lecture Hall) ══════════════
+// Wo steht Rowan am Donnerstag? „up“: seit der Einstufung (Tag 1) aufgestiegen; „low“: Zeile 140 bis 144; sonst „mid“
+const LADW = (s) => { const L = STORY.ladder; if (!L || !L.my) return "low"; const m = L.my(s) || 143;
+  let a = null; try { a = L.rankOn(s, "rowan", 1); } catch (e) {}
+  return a && m < a ? "up" : m >= 140 ? "low" : "mid"; };
 scene("cp101_d4", {
   background: "lecture_hall",
   steps: [
@@ -215,8 +219,13 @@ scene("cp101_d4", {
     N("Professor Santángel comes down the side steps in a black turtleneck, with no papers, no pencil and no hurry. He stops at the board and writes one word on it. LEDGER."),
     SAY("santangel", "\"Every turn is a transaction. Three currencies: actions, Gold, cards. You will keep a ledger for every game you play this term. If you cannot tell me where your resources went, you did not play. You were played.\""),
     N("He caps the pen. Nobody has coughed for forty seconds."),
-    SAY("santangel", "\"I call on you by your place on the ladder. It is the only fair order I know that nobody argues with. Let us start at the bottom.\""),
-    { text: "A pause, long enough for every one of the thirty-eight first-years to find out where the bottom is." },
+    // Rowan ist immer der Erste: unten (0–3 Siege, Zeile 140 und tiefer), aufgestiegen (Ranked seit Tag 2) oder mittendrin
+    { when: (s) => LADW(s) === "low", ...SAY("santangel", "\"I call on you by your place on the ladder. It is the only fair order I know that nobody argues with. Let us start at the bottom.\"") },
+    { when: (s) => LADW(s) === "low", text: "A pause, long enough for every one of the thirty-eight first-years to find out where the bottom is." },
+    { when: (s) => LADW(s) === "up", ...SAY("santangel", "\"I call on you by your place on the ladder. It is the only fair order I know that nobody argues with. Let us start with somebody who has moved this week.\"") },
+    { when: (s) => LADW(s) === "up", text: "A pause, in which thirty-seven first-years are suddenly very glad to have stayed where they were put." },
+    { when: (s) => LADW(s) === "mid", ...SAY("santangel", "\"I call on you by your place on the ladder. The bottom expects me first, and the top expects me last. So let us begin where nobody has prepared.\"") },
+    { when: (s) => LADW(s) === "mid", text: "A pause, long enough for every one of the thirty-eight first-years to count how far they are from the middle." },
     SAY("santangel", (s) => { const m = (STORY.ladder && STORY.ladder.my) ? STORY.ladder.my(s) : 0; return m ? "\"Vance. Row " + m + ". Tell me what a turn costs.\"" : "\"Vance. You are not on the ladder yet, which is a position of sorts. Tell me what a turn costs.\""; }),
     { choice: [
       { text: "\"Everything you did not do instead.\"", hint: "Sharp", steps: [

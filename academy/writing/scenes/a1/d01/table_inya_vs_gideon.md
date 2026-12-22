@@ -30,7 +30,7 @@ Inya hat sich ihren Platz verdient (durch einen Sieg über Rowan oder durch sein
 Rowan als Zuschauer mit Herzklopfen; langsame, zählende Prosa (Zug drei, vier, fünf) bis zum Umschlag. Sieg laut und zittrig, Niederlage still und würdevoll.
 
 ## Offene Fäden
-- Bei `ferry_inya_won` trägt Gideon Inyas Duffel (mit Hase am Reißverschluss) durch die Cove (Rückgriff `isle_gideon`); Gideon ahnt, dass Rowan geholfen hat (`rowan_x_tipped_inya`).
+- Bei `ferry_inya_won` trägt Gideon Inyas Rucksack (mit Hase am Reißverschluss) durch die Cove (Rückgriff `isle_gideon`); Gideon ahnt, dass Rowan geholfen hat (`rowan_x_tipped_inya`).
 - Bei `ferry_inya_lost` trägt Inya die vier Koffer allein zum Tower und lässt keinen Träger helfen (`isle_gideon`); laut Bibel Folgen ab Tag 3 (Inya meidet weiße Kragen).
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->

@@ -37,7 +37,7 @@ Teobalt ist der Mann mit dem Klemmbrett, der sich um Dinge kümmert, die nicht s
 
 ## Geheimnisse
 - **Familie (tief):** Kleine Bergstadt, Ältester von sechs; die Mutter hat Multiple Sklerose, er ist seit zehn der „Projektleiter“ der Familie. Mit fünfzehn hatte sie an einem Tag einen Schub, an dem er „everything under control“ hatte; seitdem traut er keinem Plan ganz und macht nur mehr davon. Auf der Insel weiß es niemand außer Rowan nach der Quest. Gebaut (Quest „The Thing That Can't Be Scheduled“, 15.12.2026): `teobalt_x_mother_ms`, `teobalt_x_relapse_fifteen` erfährt Rowan in `q_teobalt_teal` ab 76 Zuneigung, sonst in `q_teobalt_return` auf Nachfrage; vorher nur „She has a condition. It's managed.“
-- **Die Farben sind Geschwister (privater Witz):** Die Rota-Farben sind nach den Temperamenten seiner Geschwister benannt; Orange ist sein Bruder Luc. **Teal ist kein Temperament** (Spielgestalter 10.12.2026): Es ist seine Schwester Teal, die zweite der sechs, ein Jahr jünger als er, mit sieben an einer Hirnhautentzündung gestorben („ill on a Tuesday and gone on the Thursday“; Festlegung beim Bau der Quest, OPEN O-282). Sie stand immer schon mit Schuhen an der Tür. Er benutzt die Farbe in Gedenken an sie, für Sorgen und für Leute, die tun, was sie gesagt haben; daher „Nobody ever notices the teal“ (`37-bridge.js`). Rowan erfährt es in `q_teobalt_teal` (`teobalt_x_q_teal_sister`, tief; `teobalt_x_orange_luc`). Die übrigen Geschwisterfarben bleiben offen.
+- **Die Farben sind Geschwister (privater Witz):** Die Rota-Farben sind nach den Temperamenten seiner Geschwister benannt; Orange ist sein Bruder Luc. **Teal ist kein Temperament** (Spielgestalter 10.12.2026): Es ist seine Schwester Teal, die zweite der sechs, ein Jahr jünger als er, mit neun an einer Hirnhautentzündung gestorben („ill on a Tuesday and gone on the Thursday“; Festlegung beim Bau der Quest, OPEN O-282). Sie stand immer schon mit Schuhen an der Tür. Er benutzt die Farbe in Gedenken an sie, für Sorgen und für Leute, die tun, was sie gesagt haben; daher „Nobody ever notices the teal“ (`37-bridge.js`). Rowan erfährt es in `q_teobalt_teal` (`teobalt_x_q_teal_sister`, tief; `teobalt_x_orange_luc`). Die übrigen Geschwisterfarben bleiben offen.
 - **„Things I could not fix“ (`teobalt_8`):** private Liste, länger als er zugibt; liegt als letzte Seite im Ordner IN CASE (`q_teobalt_folder`), er blättert schnell weiter. Nach der Quest steht dort auch Rowans Handschrift. Nicht mit der öffentlichen Liste unerklärter Dinge (`teobalt_x_unexplained_list`) verwechseln.
 - **Er bittet nie um Hilfe für sich (`teobalt_7`):** Rowan kann es ab **Friend** bemerken („his lists have everybody's name on them but one“). In `q_teobalt_call` gibt er seine Liste zum ersten Mal ab (an Rowan ganz oder halb).
 - **Freddie** ist kein Geheimnis, nur für ihn selbst eines; alle anderen (Baylee, Marit, Nathan, Jun-ho) sehen es.
@@ -74,7 +74,7 @@ Teobalt ist der Mann mit dem Klemmbrett, der sich um Dinge kümmert, die nicht s
 - Tuba: Schild TUBA, jetzt in der Pförtnerloge mit Etikett PENDING; Besitzer unbekannt (`teobalt_tuba_quest`, offen).
 - Insel: Rare Hall bis Wegkreuz 212 Schritte, Quad-Diagonale 190; Sonnenstreit „Eleven degrees“ nach verlorenem Inselduell (`chal_teobalt`).
 - Placements: 2–1; schlug Cas auf Zeit (lobte dessen Kommentar), Noor (auf eine Formalie, die sie selbst nannte) oder Fiona (auf Geduld); verlor Runde 3 gegen Jun-ho („The table wobbles. My side.“, „I am not insufferable. I am appealing.“). Am Morgen mit Münze geprüft: eben. 14 Notizen von Jun-ho, alle richtig; Entschuldigung 19 Minuten, von Jun-ho gestoppt.
-- Raumdokument mit Jun-ho: Jun-ho hat es geschrieben (nur Überschriften), Teobalt gab es mit elf nummerierten Kommentaren zurück, Jun-ho übernahm neun; v3 vor dem Abendessen Tag 1, v4 am Abend, v7 an Tag 2 mit Abschnitt „Sounds“ (er klickt, Jun-ho summt). Bibel: „version nine“ etwa ab Woche 2.
+- Raumdokument mit Jun-ho: Jun-ho hat es geschrieben (nur Überschriften), Teobalt gab es mit neunzehn nummerierten Kommentaren zurück, Jun-ho übernahm neun; v3 vor dem Abendessen Tag 1, v4 am Abend, v7 an Tag 2 mit Abschnitt „Sounds“ (er klickt, Jun-ho summt). Bibel: „version nine“ etwa ab Woche 2.
 - Commons-Liste AS FOUND · PERMITTED? · BY WHOM (Plakate B2, Maisies Kabel B4, Tomis Binder B5, Laken B3); meldet nichts. Rowan ist teal (`talk_teobalt_row` / `teobalt_x_teal`), auf der Hand am Tag 6 TEAL, im Rare-Hall-Buch „ACTUALLY HERE“.
 - Club Fair: Pilars Klemmbrett „for one minute“, bis fünf, Heddas Megafon mit Quittung, Tabs. Judge Circle „for the minutes“.
 - Bonfire (Tag 5): FIRE ROTA; vier Minuten gesessen; Feuer „within four minutes“ pünktlich („I had a rota. Nobody read it.“); tanzte mit Freddie (`teobalt_x_danced_freddie`).
@@ -116,7 +116,7 @@ Teobalt ist der Mann mit dem Klemmbrett, der sich um Dinge kümmert, die nicht s
 
 ### Auftritte in erzählten Szenen (39)
 
-- Tag 1 08:00 · `meet_teobalt` (character/optional, 114 Zeilen) — Vor der Steuerhaustür fragt ein Junge mit Klemmbrett Rowan, in welcher Reihenfolge das Gepäck von Bord geht; er stellt sich als Teobalt Fullington vor, hat ein…
+- Tag 1 08:00 · `meet_teobalt` (character/optional, 113 Zeilen) — Vor der Steuerhaustür fragt ein Junge mit Klemmbrett Rowan, in welcher Reihenfolge das Gepäck von Bord geht; er stellt sich als Teobalt Fullington vor, hat ein…
 - Tag 1 08:00 · `teobalt_stapler` (character/optional, 11 Zeilen) — Unterszene von `meet_teobalt`: Rowan gibt Teobalt den schweren türkisfarbenen Tacker zurück, den er in der Lounge hinter einem Seesack gefunden hat. Teobalt, d…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 15 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 15:24 · `pl_r3_watch` (spine/optional, 4 Zeilen) — Zuschau- und Danach-Szenen für alle Tische der Runde 3 (viele alternative Paarungen je nach Ast).
@@ -124,21 +124,21 @@ Teobalt ist der Mann mit dem Klemmbrett, der sich um Dinge kümmert, die nicht s
 - Tag 4–5 12:00 · `tf_advice` (side/optional, 26 Zeilen) — Mittags auf dem Quad bittet Teobalt Rowan um vier Minuten für ein „logistisches Problem“: Er hat gemerkt, dass er Freddie mag, und einen Plan für ein zufällige…
 - Tag 4–7 14:00 · `umb_teobalt_roof` (main/optional, 3 Zeilen) — Teobalt peilt den Dachfirst von Umbra House mit dem Bleistift auf Armlänge, dreimal, und findet ihn waagerecht. Kennt Rowan seine Theorie noch nicht, erklärt e…
 - Tag 5–7 06:30 · `tf_beach` (side/optional, 19 Zeilen) — Um zwanzig vor sieben sitzt Teobalt mit Ausrüstung an der Wasserkante, während Freddie zur Boje und zurück schwimmt. Je nach Rowans Rat bleibt er und stoppt ih…
-- Tag 5 18:00 · `bf_wood` (spine/skippable, 3 Zeilen) — Um sechs ist das Ostende der Bucht eine Baustelle: Der Holzstoß wächst, Baylee schleppt Kisten, Teobalt verteilt Holz nach seiner FIRE ROTA, Hedda schrubbt ihr…
+- Tag 5 18:00 · `bf_wood` (spine/skippable, 6 Zeilen) — Um sechs ist das Ostende der Bucht eine Baustelle: Der Holzstoß wächst, Baylee schleppt Kisten, Teobalt verteilt Holz nach seiner FIRE ROTA, Hedda schrubbt ihr…
 - Tag 6 21:40 · `nm_figures` (character/optional, 3 Zeilen) — Nach dem Markt stehen zwei Figuren am Haupttor: Teobalt mit dem Ausgangsbuch (21:40–22:00), der die Rückkehrer zählt, und – nur nach dem Fußweg – Tavita mit de…
 - Tag 7–9 20:30 · `tf_choice` (side/optional, 19 Zeilen) — An der Bonfire Pit sitzt Teobalt am Rand des Lichts und sieht über das Feuer zu Freddie. Er hat erkannt, dass sein Gold die Farbe ihrer Jacke ist, und nennt zw…
-- Tag 9–10 12:00 · `rep_leaflets` (side/optional, 12 Zeilen) — Mittags am Uhrturm verteilt Teobalt seine Wahl-Flugblätter (FULLINGTON · 1. THE COMMONS BOILER …) und bietet Rowan Flugblatt und Helferliste an. Hilft Rowan ei…
-- Tag 10–26 06:30 · `tf_coda` (side/optional, 12 Zeilen) — Ein Morgen in der Bucht, nachdem Teobalt und Freddie zusammengefunden haben: Entweder schwimmt Teobalt schon in Freddies Seilbahnen und sie stoppen sich gegens…
+- Tag 9–10 12:00 · `rep_leaflets` (side/optional, 13 Zeilen) — Mittags am Uhrturm verteilt Teobalt seine Wahl-Flugblätter (FULLINGTON · 1. THE COMMONS BOILER …) und bietet Rowan Flugblatt und Helferliste an. Hilft Rowan ei…
+- Tag 10–26 06:30 · `tf_coda` (side/optional, 14 Zeilen) — Ein Morgen in der Bucht, nachdem Teobalt und Freddie zusammengefunden haben: Entweder schwimmt Teobalt schon in Freddies Seilbahnen und sie stoppen sich gegens…
 - Tag 12–26 06:30 · `tf_race` (side/optional, 7 Zeilen) — Rowan ist Schiedsrichter bei einem Wettschwimmen über eine Bahn. Freddie gewinnt haushoch, Teobalt bestreitet das Ergebnis und stapft im nassen Mantel davon. E…
 - Tag 12–23 12:00 · `umb_teobalt_list` (main/optional, 13 Zeilen) — Teobalt ist neuerdings Delegierter und hat eine Box mit Akten bekommen. Im Council Chamber oder am Brunnen erzählt er Rowan drei Dinge: der Boiler der Commons …
-- Tag 15–25 18:00 · `q_teobalt_start` (side/skippable, 8 Zeilen) — Nach dem Abendessen bei Mama steht ein Teller unter einem Tuch für „the boy from up the hill with the clipboard“. Mama bittet niemanden („Food is not a favor. …
+- Tag 15–25 18:00 · `q_teobalt_start` (side/skippable, 9 Zeilen) — Nach dem Abendessen bei Mama steht ein Teller unter einem Tuch für „the boy from up the hill with the clipboard“. Mama bittet niemanden („Food is not a favor. …
 - Tag 16–33 07:50 · `q_teobalt_tasks` (side/skippable, 7 Zeilen) — Drei kleine Termine mit Uhrzeit, je eine kurze Szene: zwanzig Stühle um 07:50 in Monia Hall (pünktlich bis 07:55; später hat ein Erstsemester schon angefangen)…
 - Tag 19–40 nach dem dritten Termin · `q_teobalt_error` (side/skippable, 20 Zeilen) — Am Morgen nach dem dritten Termin hängt die neue Woche. Teobalt bittet einmal, sie anzusehen („Especially if anything's wrong.“). Im Aushang steht Freddie (CAM…
 - Tag 22–43 ab 18:00 · `q_teobalt_teal` (side/skippable, 9 Zeilen) — Abends im Rare-Aufenthaltsraum fragt Rowan, warum ausgerechnet teal. Die Farben sind seine Geschwister (privater Witz, ein Temperament je Kind, seit er zehn wa…
 - Tag 23–42 beim Ansprechen · `q_teobalt_folder` (side/skippable, 6 Zeilen) — Teobalt zeigt Rowan einen grauen Ringordner, IN CASE auf dem Rücken: Schlüssel, Zuständigkeiten, Telefonnummern, die Reihenfolge der Dinge, das Budget. „In cas…
 - Tag 30–44 19:00 · `q_teobalt_call` (side/skippable, 16 Zeilen) — Dienstagabend holt Freddie Rowan (ohne Freddie: Jun-ho): Teobalt hatte einen Anruf und sitzt im Ratssaal. Die Mutter hatte einen Schub, der Vater schafft die v…
 - Tag 31–46 15:30; 17:00 · `q_teobalt_council` (side/skippable, 12 Zeilen) — Donnerstagsrat: Octavia leitet, Imara mit dem Kassenbuch, Tavita liest die Zettelliste, Pilar führt das Protokoll (alle vier sichtbar), Noor (nicht im Rat) auf…
-- Tag 33–49 20:15 · `q_teobalt_return` (side/skippable, 17 Zeilen) — Freitagabend bringt Kapitän Stroud Teobalt mit einer Extrafahrt zurück (freitags fährt sonst keine Fähre), die Tasche noch auf der Schulter, grau im Gesicht, u…
+- Tag 33–49 20:15 · `q_teobalt_return` (side/skippable, 20 Zeilen) — Freitagabend bringt Kapitän Stroud Teobalt mit einer Extrafahrt zurück (freitags fährt sonst keine Fähre), die Tasche noch auf der Schulter, grau im Gesicht, u…
 - Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `or_umbra`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `rl_teammates`, `umb_fence_teobalt`, `lunch_5_tables`, `bf_figures`, `bf_light`, `bf_crowd`, `bf_dance`, `bf_duels`, `nm_cart_out`, `nm_last_cart`, `rep_result`, `sunfred_count`
 
 ### Kennenlernen (`met_teobalt`)
@@ -175,8 +175,8 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `teobalt_x_q_crayon_calendar` [history] At ten he ran his family's calendar in crayon, a color for each of the six children, with a bathroom rota in ten-minute blocks; his brother Luc runs it now. — *möglich*: `q_teobalt_start` (Tag 15–25, „The Thing That Can't Be Scheduled I – Ein Teller für den Ratssaal“)
 - `teobalt_x_q_in_case` [habit] He keeps a gray binder labeled IN CASE with keys, responsibilities, telephone numbers and the order of things, in case he is hit by a bus; at the back is a sheet titled 'things I could not fix'. — *möglich*: `q_teobalt_folder` (Tag 23–42, „The Thing That Can't Be Scheduled V – Der Ordner“) [Option „"What's the last page?"“]
 - `teobalt_x_q_rota_teal` [habit] He gives people who turn up times on his duty rota, in teal; his rota hangs on Mama's kitchen wall and on the board in the council chamber. — *möglich*: `q_teobalt_start` (Tag 15–25, „The Thing That Can't Be Scheduled I – Ein Teller für den Ratssaal“)
-- `teobalt_x_q_teal_sister` [history, tief] Teal was his sister, the second of the six children and a year younger than him. She died of meningitis at seven. He uses her color for worries and for people who turn up. — *möglich*: `q_teobalt_teal` (Tag 22–43, „The Thing That Can't Be Scheduled IV – Wer teal ist“)
-- `teobalt_x_roommate_junho` [relation] He shares a room in Rare Hall with Park Jun-ho, and sent Jun-ho's room document back with eleven numbered comments; Jun-ho took nine of them. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht isle_teobalt_done]; `tf_advice` (Tag 4–5, „Plan für einen Zufall“) [wenn tf_silent && !rel_junho_teobalt]
+- `teobalt_x_q_teal_sister` [history, tief] Teal was his sister, the second of the six children and a year younger than him. She died of meningitis at nine. He uses her color for worries and for people who turn up. — *möglich*: `q_teobalt_teal` (Tag 22–43, „The Thing That Can't Be Scheduled IV – Wer teal ist“)
+- `teobalt_x_roommate_junho` [relation] He shares a room in Rare Hall with Park Jun-ho, and sent Jun-ho's room document back with nineteen numbered comments; Jun-ho took nine of them. — *möglich*: `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht isle_teobalt_done]; `tf_advice` (Tag 4–5, „Plan für einen Zufall“) [wenn tf_silent && !rel_junho_teobalt]
 - `teobalt_x_rotas` [habit] He draws up rotas for everything: lunch for people who forget it, the bonfire firewood, the sun cream on the beach. — *möglich*: `or_lunch_tables` (Tag 2, „Die fünf Mittagstische“); `bf_wood` (Tag 5, „Holz für das Feuer“); Freetime teobalt [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]; Freetime teobalt [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]; Freetime junho [wenn nicht !!H && !!H.at_ && !!H.place(id, s) && !H.at_(id, lid)(s) › wenn nich…]
 - `teobalt_x_says_miss_camara` [tic] He finds it hard to call Freddie by her first name out loud, and says 'Miss Camara'. — *möglich*: `tf_advice` (Tag 4–5, „Plan für einen Zufall“) [Option „"Who?"“]
 - `teobalt_x_sign_out_book` [habit] On town Saturdays he keeps the sign-out book at the gate with the porter and writes the last-cart and gate times on first-years' hands. — *möglich*: `nm_cart_out` (Tag 6, „Der Karren nach Port Mulligan“) [wenn s.minutes < HM(12, 1)]; `nm_last_cart` (Tag 6, „Der letzte Karren um halb zehn“) [Option „Get on the last cart.“]; Freetime teobalt [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]; Freetime eloise [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
@@ -249,7 +249,7 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
 - `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht isle_teobalt_done › wenn !met_teobalt]; Freetime teobalt [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wen…]; +2
 - `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht met_teobalt]
 - `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [über dock_consequences › wenn nicht !(ferry_table_lost)]
-- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht isle_teobalt_done]; `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“) [wenn nicht !met_teobalt › wenn !isle_teobalt_done]; `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“) [wenn !met_teobalt]; +2
+- `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“) [wenn !met_teobalt]; `tf_coda` (Tag 10–26, „Bahnen in der Bucht“) [wenn nicht tf_together › wenn !met_teobalt]; Freetime teobalt [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wen…]
 - `junho_x_room_doc` Before meeting his roommate he drafted a shared document for their room, headings only. — `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht isle_junho_done]
 - `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht (chat_teobalt_1 || ASHORE(s)) && chat_teobalt_2 && chat_te…]
 - `rowan_x_first_table` He had never played on a physical table in front of people before the placements. — `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht (chat_teobalt_1 || ASHORE(s)) && chat_teobalt_2 && chat_te…]
@@ -279,7 +279,7 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("teobalt", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (78):
+- Quellen (79):
   - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Apologized for not knowing“ [wenn nicht met_teobalt › Option „"No, I'm sorry. I came aboard late, and I don'…]
   - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Saw the difficulty“ [wenn nicht met_teobalt › Option „"Does it come off in an order?"“]
   - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Asked why it matters“ [wenn nicht met_teobalt › Option „"Why does it matter which bag comes off first?…]
@@ -297,7 +297,7 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
   - +2 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Read his deck“ [Option „"A clipboard, four colors of ink, a list for everything. You'd play som…]
   - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Asked about his deck“ [Option „"What do you play, Teobalt? I'd guess it involves procedure."“]
   - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Knew his deck“
-  - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Asked about the comments“ [wenn nicht isle_teobalt_done › Option „"Eleven. Is that a declaration of war?"“]
+  - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Asked about the comments“ [wenn nicht isle_teobalt_done › Option „"Nineteen. Is that a declaration of war?…]
   - +2 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Asked for the number“ [wenn nicht isle_teobalt_done › Option „"How many of the eleven did he take?"“]
   - +2 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Saw the resemblance“ [wenn nicht isle_teobalt_done › Option „"It sounds as if they've given you a roo…]
   - +1 `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) „Gave him a first entry“ [wenn nicht isle_teobalt_done › Option „"A workbench on an extension cord, for a…]
@@ -309,7 +309,8 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
   - +1 `tf_advice` (Tag 4–5, „Plan für einen Zufall“) „Did not flatter me“ [Option „"I'd leave it, Teobalt. It might not go the way the plan says."“]
   - +1 `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) „Asked me to stay“ [wenn !tf_helped && !tf_talk › Option „"Stay. She's nearly in."“]
   - +1 `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) „Mentioned the rota“ [Option „"Teobalt, tell her about the bathroom rota."“ › wenn chat_teobalt_2 && …]
-  - +1 `bf_wood` (Tag 5, „Holz für das Feuer“) „Carried his log without being asked“ [Option „Carry a log down from the stack by the boardwalk.“]
+  - +1 `bf_wood` (Tag 5, „Holz für das Feuer“) „Said he'd carry a log, and carried it“ [Option „Carry a log down from the stack by the boardwalk.“ › wenn !!(s.flags ||…]
+  - +1 `bf_wood` (Tag 5, „Holz für das Feuer“) „Carried his log without being asked“ [Option „Carry a log down from the stack by the boardwalk.“ › wenn !(s.flags || …]
   - -1 `bf_wood` (Tag 5, „Holz für das Feuer“) „Sat on the woodpile“ [Option „Sit on the woodpile and watch the others carry.“]
   - +2 `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) „Gave me a design“ [Option „"Ask her to teach you. Lanes and all. You time her, she times you."“]
   - +1 `tf_choice` (Tag 7–9, „Am Feuer: Teobalts Entscheidung“) „Spoke for me“ [Option „"Wait here." Go round the fire to Freddie.“]
@@ -349,8 +350,7 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
   - -1 Freetime teobalt „Ribbed me about the clipboard“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - +2 Freetime teobalt „Told him to sit down, and meant it“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - -1 Freetime teobalt „Said the fire could look after itself“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
-  - -1 Freetime teobalt „Asked for chaos“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
-  - … und 8 weitere
+  - … und 9 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -387,8 +387,8 @@ WORST TRAIT (author, 8.12.2026): Teobalt is a really bad loser, and he knows it.
 
 Änderungen in Szenen:
 - Haltung junho→teobalt +1 (Heard his roommate works on paper) — `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht (chat_junho_1 || !(FMET("junho")(s) || isle_junh…]
-- Haltung junho→teobalt +2 (Answered his room document with eleven numbered comments) — `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht isle_junho_done]
-- Haltung teobalt→junho +1 (Took his eleven comments well) — `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht isle_teobalt_done]
+- Haltung junho→teobalt +2 (Answered his room document with nineteen numbered comments) — `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“) [wenn nicht isle_junho_done]
+- Haltung teobalt→junho +1 (Took his nineteen comments well) — `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht isle_teobalt_done]
 - Haltung freddie→teobalt +1 (Times her swims properly) — `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“)
 - Haltung freddie→teobalt +1 (Wrote her sea facts down) — `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“)
 - Haltung freddie→teobalt +1 (Kept a towel warm for her in his coat) — `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) [Option „"Did you bring her a towel as well, Teobalt?"“]

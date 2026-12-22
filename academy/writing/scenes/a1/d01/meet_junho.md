@@ -13,17 +13,17 @@ status: ok
 # Jun-ho schreibt die Messingplakette neu
 
 ## Kurzfassung
-Am Fenster der Lounge nennt Jun-ho Rowan „the edge case“: die Plakette „WINNER STAYS“ sei an diesem Morgen auf vier Arten gelesen worden, und er schreibt sie ungefragt neu. Rowan liest seine Fassung als Betroffener gegen, bekommt dafür eine Notiz über seine Hand an der linken Tasche und kann über Hüllenfarben, Notizen als Freundlichkeit und Jun-hos Zimmerdokument reden. An Land sitzt Jun-ho am Brunnen des Quad und entwirft einen Namensindex für das Ladder-Brett.
+Am Fenster der Lounge nennt Jun-ho Rowan „the edge case“: die Plakette „WINNER STAYS“ sei an diesem Morgen auf vier Arten gelesen worden, und er schreibt sie ungefragt neu. Rowan liest seine Fassung als Betroffener gegen, bekommt dafür eine Notiz über seine Blicke zur Treppe und kann über Hüllenfarben, Notizen als Freundlichkeit und Jun-hos Zimmerdokument reden. An Land sitzt Jun-ho am Brunnen des Quad und entwirft einen Namensindex für das Ladder-Brett.
 
 ## Festgelegt
 - Park Jun-ho: goldene Jacke (Game Design), glatt gebügelter blauer Kragen, Rare Hall Zimmer 102; Stylus hinterm Ohr, Tablet, fünf identische Deckboxen in einer geraden Reihe, die er zurechtrückt, obwohl sie gerade sind. Denkt in Versionen und „Patches“ („Patch one: name first, review second.“). Kann Ironie schlecht lesen – „I do better with plainly.“
 - Seine Lesarten der Plakette: Sieger behält den Platz (einzige im Text); wählt den nächsten Gegner; nennt einen Einsatz; nennt eine Bedingung „such as a person on the stairs“. Version vier: „The winner keeps the seat. Whoever has waited longest plays next. Nothing is at stake unless both agree.“
 - Rowans Lektüre: Lücke „Wer hat am längsten gewartet?“ benannt → Version fünf mit „in the order they arrived, which each says aloud“ (`junho_v5`, +3; die Zeile übersteht bis Version neun); „clear“ (+1; zu lang, wird scheitern); „finished“ (+2; ein Wort, das er nirgends an einer Sache findet).
-- Jun-ho weiß, dass Rowan zu den Commons gehört und noch keine Jacke hat. Seine Notiz an Rowan (ablehnbar): Rowan legt die Hand auf die linke Tasche (das Deck), seit dem Outing bzw. seit der Treppe achtmal – Jun-ho weiß von dieser Geste.
+- Jun-ho weiß, dass Rowan zu den Commons gehört und noch keine Jacke hat. Seine Notiz an Rowan (ablehnbar): Rowan hat seit dem Outing bzw. seit er herunterkam achtmal zur Treppe zurückgesehen („Anyone can find the exit by looking at you.“). Die Tasche mit dem Deck bemerken Livvie, Pippa und Georgie, nicht Jun-ho.
 - Ist Nathan dabei: „Can you fix the STAIRS?“, Baylee: „Just the sign, Nathan.“ (beide wissen dann von der neuen Plakette).
 - Später an Bord: Version sieben, kürzer, „I think it is worse“.
 - Langes Gespräch (`chat_junho`): Hüllen nach Funktion – rot entfernt, blau zieht, grün erzeugt Ressourcen, gelb gewinnt, die durchsichtige Box (unklassifiziert) ist die vollste; Karten, die zwei Dinge tun, sind der Fehler im System. Eine genaue Notiz ist für ihn die freundlichste Gabe; seine Mutter führt eine Paukschule, Zeugnisse wurden beim Abendessen vorgelesen („It felt attended to.“). Rowan kann ihm raten, die gute Zeile zuerst zu sagen. Zimmergenosse „a Teobalt“; Jun-ho hat vorab ein gemeinsames Dokument mit Überschriften (Light, Noise, Shelves, Feedback) entworfen. Kennt Rowan Teobalt, erzählt er vom Klemmbrett (`rel_junho_teobalt`). Hat Eloise von den Deckeln erzählt (`eloise_said_lids`): Jun-ho sah ihr Bild lange an, hatte keine Notizen – zum ersten Mal – und schraubte die Deckel zu.
-- An Land (`isle_junho`, Quad-Brunnen: Bronzefigur, die Bronzekarten wirft): Plakette Version neun, auf der Gangway dem Kapitän übergeben („He said 'right', and put it in his pocket.“). Das Ladder-Brett unter dem Uhrturm zeigt 106 Namen der oberen Jahrgänge nach Rang; morgen früh kommt der erste Jahrgang dazu, 144. Jun-ho entwirft einen Index nach Nachnamen. Er war nie am Ende einer Liste und findet das erholsam. Teobalt Fullington gab das Zimmerdokument binnen einer Stunde mit elf nummerierten Kommentaren zurück – „I have never been so content.“ Rowan wurde beim Appell verlesen („Vance, from the roll call“; „Like a full stop“).
+- An Land (`isle_junho`, Quad-Brunnen: Bronzefigur, die Bronzekarten wirft): Plakette Version neun, auf der Gangway dem Kapitän übergeben („He said 'right', and put it in his pocket.“). Das Ladder-Brett unter dem Uhrturm zeigt 106 Namen der oberen Jahrgänge nach Rang; morgen früh kommt der erste Jahrgang dazu, 144. Jun-ho entwirft einen Index nach Nachnamen. Er war nie am Ende einer Liste und findet das erholsam. Teobalt Fullington gab das Zimmerdokument binnen einer Stunde mit neunzehn nummerierten Kommentaren zurück – „I have never been so content.“ Rowan wurde beim Appell verlesen („Vance, from the roll call“; „Like a full stop“).
 - `chal_junho` (bis 13:00, einmal): spielt mit der aktuellen Version seines Decks (die anderen vier Boxen sind ältere Versionen) auf einem gefalteten Taschentuch.
 
 ## Ton
@@ -33,16 +33,16 @@ Präzise, freundlich-sachliche Komik aus Jun-hos technischer Sprache für Gefüh
 - Die neue Plakette liegt beim Kapitän in der Tasche.
 - Jun-hos Namensindex für das Ladder-Brett (nicht eingereicht).
 - Jun-hos „no notes“ zu Eloises Bild; Beziehung zu Teobalt (`rel_junho_teobalt`).
-- Ob Rowan seine Hand-an-der-Tasche-Geste ablegt.
+- Ob Rowan aufhört, den Ausgang zu suchen.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~2542 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_junho` — 34-lounge-b.js:1318 · ~855 Wörter
-- `chat_junho` — 34-lounge-b.js:1436 · ~919 Wörter
-- `isle_junho` — 34-lounge-b.js:2155 · ~611 Wörter
-- `chal_junho` — 46-isle-challenge.js:478 · ~157 Wörter
+**Code-Szenen** (4, zusammen ~2609 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_junho` — 34-lounge-b.js:1320 · ~922 Wörter
+- `chat_junho` — 34-lounge-b.js:1446 · ~919 Wörter
+- `isle_junho` — 34-lounge-b.js:2167 · ~611 Wörter
+- `chal_junho` — 46-isle-challenge.js:479 · ~157 Wörter
 
 **Auslöser:**
 - Platz `ferry_lounge` (junho) → `ferry_junho`
@@ -81,7 +81,8 @@ Präzise, freundlich-sachliche Komik aus Jun-hos technischer Sprache für Gefüh
 
 **Entscheidungen des Spielers:**
 - `ferry_junho` Auswahl [wenn nicht met_junho]
-  - „"I've been called worse today. What are you doing to it?"“ → Rowan erfährt junho_5 („He cannot leave a thing that is ninety-nine per cent right alone.“)
+  - „"I've been called worse today. What are you doing to it?"“ (nur wenn rowan_singled_out) → Rowan erfährt junho_5 („He cannot leave a thing that is ninety-nine per cent right alone.“)
+  - „"What are you doing to it?"“ (nur wenn !rowan_singled_out) → Rowan erfährt junho_5 („He cannot leave a thing that is ninety-nine per cent right alone.“)
   - „"Four ways? I only counted two."“ (nur wenn rowan_singled_out) → Affection junho +1 (Counted with him)
   - „"It's a brass plate. It's been fine for years, hasn't it?"“
 - `ferry_junho` Auswahl [wenn nicht met_junho]
@@ -92,7 +93,7 @@ Präzise, freundlich-sachliche Komik aus Jun-hos technischer Sprache für Gefüh
   - „"It was useful. I just thought nobody had noticed."“ → Affection junho +2 (Took the note)
   - „"The part where you counted. Eight."“ → Affection junho +2 (Told him which line)
 - `ferry_junho` Auswahl [wenn nicht met_junho]
-  - „"Go on."“ → junho erfährt von Rowan rowan_x_checks_pocket („He keeps touching the deck in his pocket, as if checking it is still there.“)
+  - „"Go on."“
   - „"Not today. I've had enough notes for one morning."“ → Affection junho +1 (Was told plainly)
 - `ferry_junho` Auswahl [wenn met_junho]
   - „"Leave the plate a minute. I've a question about the boxes."“ (nur wenn !chat_junho_done)
@@ -148,12 +149,12 @@ Präzise, freundlich-sachliche Komik aus Jun-hos technischer Sprache für Gefüh
 - Rowan erfährt junho_x_board_index („He is drafting a surname index for the ladder board.“) — wenn nicht isle_junho_done (`isle_junho`)
 - Rowan erfährt junho_x_roommate_teobalt („His roommate is Teobalt Fullington.“), junho_x_room_doc („Before meeting his roommate he drafted a shared document for their room, headings only.“) — wenn nicht isle_junho_done (`isle_junho`)
 - teobalt erfährt von Rowan junho_x_room_doc („Before meeting his roommate he drafted a shared document for their room, headings only.“) — wenn nicht isle_junho_done (`isle_junho`)
-- Haltung junho→teobalt +2 (Answered his room document with eleven numbered comments) — wenn nicht isle_junho_done (`isle_junho`)
+- Haltung junho→teobalt +2 (Answered his room document with nineteen numbered comments) — wenn nicht isle_junho_done (`isle_junho`)
 - +isle_junho_done — wenn nicht isle_junho_done (`isle_junho`)
 - +rel_junho_teobalt — wenn nicht isle_junho_done (`isle_junho`)
 - Notiz junho: „Is drafting a surname index for the ladder board. His roommate Teobalt answered his room …“ — wenn nicht isle_junho_done (`isle_junho`)
 
-**Figuren (Anzahl Redezeilen):** junho (94), baylee (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** junho (99), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `junho_v5` → `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), Freetime junho

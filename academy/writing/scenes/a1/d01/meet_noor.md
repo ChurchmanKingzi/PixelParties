@@ -40,13 +40,13 @@ Trocken, gemessen, juristisch präzise; feine Ironie („Otherwise the gulls wou
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~3429 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_noor` — 34-lounge-b.js:468 · ~1055 Wörter
-- `deck_noor` — 34-lounge-b.js:810 · ~237 Wörter
-- `post_noor` — 34-lounge-b.js:845 · ~255 Wörter
-- `chat_noor` — 34-lounge-b.js:625 · ~1125 Wörter
-- `isle_noor` — 34-lounge-b.js:1974 · ~595 Wörter
-- `chal_noor` — 46-isle-challenge.js:463 · ~162 Wörter
+**Code-Szenen** (6, zusammen ~3437 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_noor` — 34-lounge-b.js:470 · ~1055 Wörter
+- `deck_noor` — 34-lounge-b.js:812 · ~248 Wörter
+- `post_noor` — 34-lounge-b.js:847 · ~254 Wörter
+- `chat_noor` — 34-lounge-b.js:627 · ~1123 Wörter
+- `isle_noor` — 34-lounge-b.js:1986 · ~595 Wörter
+- `chal_noor` — 46-isle-challenge.js:464 · ~162 Wörter
 
 **Auslöser:**
 - Platz `ferry_lounge` (noor) → `ferry_noor`
@@ -131,7 +131,7 @@ Trocken, gemessen, juristisch präzise; feine Ironie („Otherwise the gulls wou
   - „"Which of the three was hardest?"“ → Affection noor +1 (Made her joke)
   - „"Say something in one of the others! What does 'judge' sound like?"“
   - „"Is that why you finish every sentence?"“ → Rowan erfährt noor_x_full_stops („She finishes every sentence on purpose; corrected in three languages, she learned to arri…“); Affection noor +2 (Heard how she speaks)
-  - „"That sounds lonely, at eleven."“ → Affection noor +2 (Saw past the order)
+  - „"That sounds lonely."“ → Affection noor +2 (Saw past the order)
 - `chat_noor` Auswahl [wenn nicht chat_noor_1 && chat_noor_2 && chat_noor_3 && (chat_noor_x || !(s.day===1 && s.…]
   - „"Don't take it personally. Nobody ever likes the referee."“ → Rowan erfährt noor_dislike_7 („Contempt for judges“); Affection noor -1 (Said nobody likes the referee)
   - „Sit down in the half-meter.“ → Rowan erfährt noor_x_roommate_sunny („Her roommate is Sunniva Aldane.“); Affection noor +3 (Sat in the half-meter)

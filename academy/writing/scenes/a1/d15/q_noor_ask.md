@@ -33,17 +33,17 @@ Ansel langsam, mit Pausen; Merrick laut, einmal flüsternd; Maeve trocken; Vigo 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (10, zusammen ~1929 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (10, zusammen ~1936 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_noor_ansel` — 71-q-noor.js:227 · ~361 Wörter
 - `q_noor_merrick` — 71-q-noor.js:257 · ~221 Wörter
 - `q_noor_maeve` — 71-q-noor.js:286 · ~102 Wörter
 - `q_noor_photo` — 71-q-noor.js:297 · ~195 Wörter
-- `q_noor_photo_look` — 71-q-noor.js:834 · ~70 Wörter
+- `q_noor_photo_look` — 71-q-noor.js:835 · ~70 Wörter
 - `q_noor_vigo_no` — 71-q-noor.js:329 · ~61 Wörter
 - `q_noor_vigo_hook` — 71-q-noor.js:341 · ~280 Wörter
 - `q_noor_vigo_wall` — 71-q-noor.js:351 · ~268 Wörter
 - `q_noor_vigo_bearing` — 71-q-noor.js:361 · ~260 Wörter
-- `q_noor_courier` — 71-q-noor.js:371 · ~111 Wörter
+- `q_noor_courier` — 71-q-noor.js:371 · ~118 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_ansel_day2` in Freetime ansel

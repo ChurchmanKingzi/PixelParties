@@ -14,7 +14,7 @@ status: ok
 # Sternennacht an der alten Sternwarte
 
 ## Kurzfassung
-Mittwochnacht öffnet der Astronomieklub die Kuppel. Pippa belichtet eine Platte vierzig Minuten über dem Nordkamm, Georgie zählt Sterne, Noor korrigiert, Dmitri führt das Beobachtungslog, Viktor steht an der Nordreling. Um 22:40 geht im Endfenster von Umbra House unter der Traufe ein ruhiges Licht an und bleibt. Mit Viktors Vertrauen entscheidet sich hier, ob Rowan morgen mitgeht („Tomorrow night. I'm coming.“), Viktor an Mr. Grieve verweist, ihn bittet, es zu lassen – oder Tavita Bescheid gibt.
+Mittwochnacht öffnet der Astronomieklub die Kuppel. Pippa belichtet eine Platte vierzig Minuten über dem Nordkamm, Georgie zählt Sterne, Noor korrigiert, Dmitri führt das Beobachtungslog, Viktor steht an der Nordreling. Um 22:40 geht im Endfenster von Umbra House unter der Traufe ein ruhiges Licht an und bleibt. Mit Viktors Vertrauen entscheidet sich hier, ob Rowan morgen mitgeht („I'm coming.“), Viktor an Mr. Grieve verweist, ihn bittet, es zu lassen – oder Tavita Bescheid gibt.
 
 ## Festgelegt
 Auf jedem Pfad (wenn die Szene läuft):
@@ -28,13 +28,13 @@ Vorher je nach Wahl (eine Station): Okular mit Noor und Georgie (Noor: "the ligh
 
 Mit `viktor_trust` (ohne `viktor_cut_off`):
 - Viktor packt die Reling: "That's not me. … I'm here." (`viktor_x_not_him`). Rowan denkt an den blanken Schlüssel 9 bzw. die geölten Scharniere (wenn bekannt).
-- „Tomorrow night. I'm coming.“ → war Rowan drin (`umbra_entered`): "The row's quiet by ten. We go after. Half past ten. Behind here. … Bring nothing that rattles." `umb_door_pact`, +1. Sonst lehnt Viktor ab ("You've kept watch at a shutter. … Not your first time." bzw. "You've never been inside. The first time isn't going to be this."), `umb_door_declined`: "I'll tell you what's behind it. If anything is."
+- Viktor zum Fenster: "Tomorrow night, then." „I'm coming.“ → war Rowan drin (`umbra_entered`): "The row's quiet by ten. We go after. Half past ten. Behind here. … Bring nothing that rattles." `umb_door_pact`, +1. Sonst lehnt Viktor ab ("You've kept watch at a shutter. … Not your first time." bzw. "You've never been inside. The first time isn't going to be this."), `umb_door_declined`: "I'll tell you what's behind it. If anything is."
 - „Ask Mr. Grieve. In daylight.“ → "He'd say no. He'd say it in daylight." `umb_suggested_silas`.
 - „Tell Tavita.“ → "Then don't come." Zurücknehmen (−1) oder wirklich zu Tavita gehen (hat Rowan ihn nach der Hängebrücke belogen, `umb_lied_tavita`, zuerst: "Straight, this time."): "Thank you for telling me, bro. … It's Mr. Grieve's lock. I'll tell Mr. Grieve. Go to bed." → `umb_told_tavita`, `viktor_cut_off` (Viktor sieht Rowan nicht mehr an, für den Rest des Arcs), tavita +1. Rowan liegt wach: "It was the right thing, and he isn't ever going to forgive me for it."
 - „Leave it, Viktor.“ → "Nine years I've left it." `umb_said_leave`. Schweigend daneben stehen → +1.
 - Abschied: mit Pakt "Half past ten."; abgelehnt "I'll tell you. Sunday, maybe. Whenever."
 
-Ohne Vertrauen: Viktor erstarrt nur. „You all right?“ → "Mm."; Pippa auf das Licht hinweisen ("That'll be a line on the plate.", `pippa_x_star_plate`; Viktor sieht Rowan an "like somebody writing down a time"); nur zusehen. Mit `viktor_cut_off`: Viktor spricht nicht mit ihm.
+Ohne Vertrauen: Viktor erstarrt nur. „You all right?“ → "Mm."; Pippa auf das Licht hinweisen ("That'll be a dot on the plate. Everything else up there moves, and that doesn't.", `pippa_x_star_plate`; Viktor sieht Rowan an "like somebody writing down a time"); nur zusehen. Mit `viktor_cut_off`: Viktor spricht nicht mit ihm.
 
 Der Komet darf als Szenerie am Himmel stehen; niemand verbindet ihn mit etwas (hier nicht erwähnt).
 
@@ -50,9 +50,9 @@ Schöne, stille Nacht mit leiser Komik (Georgie, Noor, Pippa), in die ein einzig
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~2134 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_stargazing` — 59-arc1-door.js:98 · ~2114 Wörter
-- `umb_star_fig` — 59-arc1-door.js:268 · ~20 Wörter
+**Code-Szenen** (2, zusammen ~2140 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_stargazing` — 59-arc1-door.js:98 · ~2120 Wörter
+- `umb_star_fig` — 59-arc1-door.js:269 · ~20 Wörter
 
 **Auslöser:**
 - Platz `old_observatory` (pippa) → `umb_star_fig`
@@ -86,7 +86,7 @@ Schöne, stille Nacht mit leiser Komik (Georgie, Noor, Pippa), in die ein einzig
   - „"Forget I said it."“ → Affection viktor -1 (Said 'tell Tavita')
   - „Go down and tell Tavita.“ → Affection tavita +1 (Told him straight); +umb_told_tavita; +viktor_cut_off; Notiz viktor: „You told Tavita about Umbra House. He hasn't looked at you since.“
 - `umb_stargazing` Auswahl [über umb_star_fig › wenn nicht !!(s.flags || {})[k] › wenn nicht !!(s.flags || {})[k] › w…]
-  - „"Tomorrow night. I'm coming."“
+  - „"I'm coming."“
   - „"Ask Mr. Grieve. In daylight."“ → +umb_suggested_silas
   - „"Tell Tavita."“
   - „"Leave it, Viktor."“ → +umb_said_leave
@@ -101,15 +101,15 @@ Schöne, stille Nacht mit leiser Komik (Georgie, Noor, Pippa), in die ein einzig
 - Rowan erfährt rowan_x_saw_room9_light („At the stargazing night he saw a steady lamp come on in Umbra House's end window, high up…“) — über umb_star_fig › wenn nicht !!(s.flags || {})[k] (`umb_stargazing`)
 - Rowan erfährt viktor_x_not_him („On the observatory catwalk, when a lamp came on in Umbra House, he gripped the rail and s…“) — über umb_star_fig › wenn nicht !!(s.flags || {})[k] › wenn !!viktor_trust && !viktor_cut_off (`umb_stargazing`)
 - Rowan erfährt dmitri_x_star_log („On the stargazing night he wrote down 22:40 for a window lit on the north ridge, and 23:2…“) — über umb_star_fig › wenn nicht !!(s.flags || {})[k] (`umb_stargazing`)
-- Pippa-Foto „Star trails over the north ridge, with a short unbroken lin…“ — über umb_star_fig › wenn nicht !!(s.flags || {})[k] (`umb_stargazing`)
+- Pippa-Foto „Star trails over the north ridge, with one hard point of la…“ — über umb_star_fig › wenn nicht !!(s.flags || {})[k] (`umb_stargazing`)
 
-**Figuren (Anzahl Redezeilen):** viktor (14), pippa (6), dmitri (3), georgie (2), noor (2), tavita (2)
+**Figuren (Anzahl Redezeilen):** viktor (15), pippa (6), dmitri (3), georgie (2), noor (2), tavita (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_door_pact` → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
 - `umb_door_declined` → Logik in 59-arc1-door.js
 - `umb_suggested_silas` → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
-- `umb_told_tavita` → `umb_viktor_sunday` (Tag 26, „The keeper was in there“), Logik in 59-arc1-door.js
-- `viktor_cut_off` → `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“), `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“), Logik in 55d-week2-events.js, Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js, Logik in 59-arc1-door.js, +1
+- `umb_told_tavita` → `umb_viktor_sunday` (Tag 26, „The keeper was in there“), `q_viktor_start` (Tag 62–84, „A Face from Life I – Das leere Oval“), Logik in 59-arc1-door.js
+- `viktor_cut_off` → `umb_ed_two_ask` (Tag 16–18, „Expedition Number Two“), `umb_boat` (Tag 15–26, „UMBRA II und Gull Rock“), `q_viktor_start` (Tag 62–84, „A Face from Life I – Das leere Oval“), Logik in 55d-week2-events.js, Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js, +2
 - `umb_said_leave` → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
 <!-- GEN:END -->

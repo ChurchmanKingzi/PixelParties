@@ -147,7 +147,7 @@ const ROWS = (s, a, e) => { const b = FULL(s); if (!b) return "";
 const MYRANK = (s) => rankOf(s, "rowan") || (s.vars || {}).ladder || 143;
 const NATHAN_RANK = (s) => rankOf(s, "nathan") || 120;
 const MAG_RANK = (s) => rankOf(s, "magnus") || 121;
-const RW = (n) => n >= 100 ? "a hundred and " + WORDS(n - 100) : WORDS(n);
+const RW = (n) => n > 100 ? "a hundred and " + WORDS(n - 100) : n === 100 ? "a hundred" : WORDS(n);
 const NEIGH = (s) => { const r = MYRANK(s), b = FULL(s); if (!b) return "";
   const up = b.slot[r - 1], dn = b.slot[r + 1];
   return (up && r - 1 >= 107 ? "Above you: " + (r - 1) + " " + lineOf(s, up) + " " : "") + (dn ? "Below you: " + (r + 1) + " " + lineOf(s, dn) : "Below you: nothing. The board ends with you."); };
@@ -311,7 +311,7 @@ scene("or_board", {
     { choice: [
       { text: "Find Nathan's line for him.", when: MT("nathan"), steps: [
         N((s) => "You find him at " + RW(NATHAN_RANK(s)) + ". You turn around. Nathan opens one eye, reads your face, and opens the other."),
-        SAY("nathan", (s) => "\"" + NATHAN_RANK(s) + "? A HUNDRED AND " + WORDS(NATHAN_RANK(s) - 100).toUpperCase() + "? There are people BELOW me, Rowan!\" He hugs you. He hugs a second-year who happened to be standing there. \"Sorry! Hello!\""),
+        SAY("nathan", (s) => "\"" + NATHAN_RANK(s) + "? A HUNDRED AND " + WORDS(NATHAN_RANK(s) - 100).toUpperCase() + "? It's the SAME as the card! They counted AGAIN and it's the SAME!\" He hugs you. He hugs a second-year who happened to be standing there. \"Sorry! Hello!\""),
         AFF("nathan", 1, "Read the board for him"),
         NOTE("nathan", "Couldn't look at the ladder board himself on the first morning; you read his line for him.") ] },
       { text: "Look for Magnus's line.", when: MT("magnus"), steps: [
@@ -627,7 +627,7 @@ scene("or_hall", {
     AT(T_START),
     N("At nine exactly the Chancellor walks down into the pit. She doesn't use the lectern; she stands beside the dark hologram table with her hands folded, and the hall goes quiet without being asked."),
     SAY("vicar", "\"Good morning. You are the twelfth intake of this Academy. Four years. Three majors. One Ladder.\""),
-    N("From the third row [[ed|a boy in a battered hat]] whoops, once. Nobody joins in. He seems pleased with it anyway."),
+    N("From the Commons rows [[ed|a boy in a battered hat]] whoops, once. Nobody joins in. He seems pleased with it anyway."),
     SAY("vicar", "\"The position is this. We expect two things of you: that you attend, and that you are honest at the table. Everything else we can teach. Those two we cannot.\""),
     LEARN("vicar_habit"),
     SAY("vicar", "\"The island ends, for students, where I say it ends. The wild interior by daylight only, and never alone. Umbra House, on the north ridge, is closed for building works. Keep off.\""),

@@ -86,7 +86,7 @@ Erreichbarkeit: Durch `meet_noor` und `table_settle` liegt Friendly schon an Tag
   - T: "Advisory opinion number one. Rowan Vance: you are permitted to say what you want out loud. I have checked. There is no rule against it." Kein Romanzenangebot. LEARN neu (Vorschlag) `noor_x_advisory_opinions`, AFF +1 „Took the opinion seriously“; Gegenoption "Is that binding?" → "Advisory. Not binding. Which is why you should take it." AFF +1.
 
 ## Lücken und Ideen
-- [ ] `talk_noor_seven` wird gesetzt („come and tell me tomorrow“), aber nie gelesen. Die Abfrage in `classes` (Plan oben) schließt das Versprechen. Der Kanontext von Artikel 7 (`plot.CHARTER`) hat keine ausdrücklichen Ausnahmen und zwei Sätze, nicht „four sentences“ wie in `meet_noor`. Bibel oder Text angleichen.
+- [x] `talk_noor_seven`: eingelöst in `classes` und `club_fair` (Options-Baustein `SEVEN`, `93-talk-g3.js`; Flag `noor_seven_read`), Wortlaut nach `plot.CHARTER`, ohne die zwei Ausnahmen zu benennen. Der Kanontext von Artikel 7 (`plot.CHARTER`) hat keine ausdrücklichen Ausnahmen und zwei Sätze, nicht „four sentences“ wie in `meet_noor`. Bibel oder Text angleichen.
 - [ ] Keine Zeile prüft `BOND`/`BONDV`: Friend- und Trusted-Zeilen fehlen ganz. Mindestens je Woche 2–4 eine Fr-Option und ab Woche 3 die T-Szene (fünfzehn) anlegen.
 - [ ] Woche 3 und 4 haben keine eigenen Zeilen. Freshman Cup (Noor spielt, Tag 19–20), Swim Meet (Tag 17), Reading Group (Tag 18), Study Groups (Tag 22), Squall (Tag 23), Stargazing (Tag 24) sind ungenutzt.
 - [ ] `noor_3` (Kartenladen), `noor_4` (Gebet), `noor_7` (Vater), `noor_9`, `noor_10` (Lucas' Tische), `noor_11` (Richterlog sonntags) sind offen. Oben verteilt auf evening1/classes/Woche 2/Woche 3. `noor_10` und `noor_11` fehlen noch: Sonntagabend-Zeile Woche 2/3 („I am rereading the week. Fourteen calls. One I would make differently.“).
@@ -123,8 +123,8 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | post_placement | 1 | `Grund` | 19 | 5 | 1 | **0** | 12 Fakten |
 | evening1 | 1 | `Grund` | 13 | 4 | 1 | **0** | 9 Fakten |
 | day2 | 2 | `Grund` `rare_lobby` | 23 | 7 | 2 | **0** | 4 Fakten |
-| classes | 3, 5 | `Grund` | 11 | 3 | 0 | **0** | 3 Fakten |
-| club_fair | 3–4 | `Grund` | 12 | 7 | 0 | **0** | 5 Fakten |
+| classes | 3, 5 | `Grund` | 14 | 5 | 0 | **0** | 4 Fakten |
+| club_fair | 3–4 | `Grund` | 15 | 9 | 0 | **0** | 6 Fakten |
 | bonfire | 5–6 | `Grund` | 14 | 7 | 0 | **0** | 6 Fakten |
 | town | 6–7 | `Grund` | 13 | 6 | 0 | **0** | 3 Fakten |
 | beach | 7 | `Grund` | 10 | 4 | 0 | **0** | 5 Fakten |
@@ -136,17 +136,18 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:2575` (9 Zeilen):
+`93-talk-g3.js:2614` (10 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … For the record: … + e.when + … + e.where +
 - [immer] \"Judge Circle tonight, seven o'clock, Seminar Room 2B. Bring a ruling you got wrong. Everybody has one by Monday. That is not a criticism. It is a statistic.\"
 - [immer] \"My roommate is at the pool. She is always at the pool. I have stopped stating it as a location and begun stating it as a condition.\"
 - [immer] ), (s) => !!(STORY.romance && STORY.romance.route(s) === … ) && ((s.vars || {}).sunny_step || 0) >= 1), t: … My roommate now reports your whereabouts to me at …
-- [immer] \"The library from two until six. The third step on the library side is still loose. I have reported it twice. Once is a complaint, twice is a record.\"
+- [immer] \"The library from two until six. You may use the third step again. It has been repaired. I have withdrawn the record, and thanked the carpenter in writing.\"
 - [immer] \"The fountain at this hour is the quietest place on the island. I go there to read the day's rulings back to myself. All of them held. That is a good day.\"
-- [immer] \"Card text beats rule text. Cannot beats can. If you remember only two things from this island, remember those. The third is to read to the end of the sentenc…
+- [immer] \"Two players asked me today whether they had to follow a card they had both misread. I said yes, and then I said, read it again, to the end. They had been arg…
 - [immer] \"The council's Saturday session is closed, the registrar is in town and the library belongs to me and the girl at the tutor desk. We nod. It is the correct am…
 - [immer] \"Rowan.\" A nod that counts as a ruling. \"Nothing has changed since this morning. I checked.\"
+- [immer] \"Rowan.\" She lifts one finger, reads to the full stop, and lowers it. \"Now. Good. You have my attention.\"
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)
 

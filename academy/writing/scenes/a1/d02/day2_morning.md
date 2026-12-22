@@ -56,9 +56,9 @@ Ein warmer, lauter Morgen am langen Tisch, als Ensemble-Komödie: Jede Figur bek
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~1066 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (2, zusammen ~1071 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `day2_morning` — 46-day2-breakfast.js:31 · ~169 Wörter
-- `day2_breakfast` — 46-day2-breakfast.js:52 · ~897 Wörter
+- `day2_breakfast` — 46-day2-breakfast.js:52 · ~902 Wörter
 
 **Auslöser:**
 - aufgerufen von `sleep` in `sleep` (täglich, „Schlafen und Aufwachen“)
@@ -86,7 +86,7 @@ Ein warmer, lauter Morgen am langen Tisch, als Ensemble-Komödie: Jede Figur bek
 **Figuren (Anzahl Redezeilen):** odalys (11), nathan (8), tomi (4), dmitri (3), baylee (2), hedda (2), maisie (2), trixie (2), ed (1), fiona (1), freya (1), inya (1), leona (1), rana (1), sammy (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `pp_day2_note` → `sleep` (täglich, „Schlafen und Aufwachen“), `night_rest` (täglich, „Das Nachtstück (Schlaf, Traum, halbes Aufwachen)“), Logik in 60-hookup-haunting.js
+- `pp_day2_note` → `sleep` (täglich, „Schlafen und Aufwachen“), `night_rest` (täglich, „Das Nachtstück (Schlaf, Traum, halbes Aufwachen)“), Logik in 46d-wake.js, Logik in 60-hookup-haunting.js
 - weiß `baylee_1` („He gets up at half past four every morning because he never learned h…“) → Freetime baylee
 - weiß `odalys_x_house_rules` („Her Commons rules: nobody eats alone, nobody skips breakfast, quiet f…“) → `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“)
 <!-- GEN:END -->

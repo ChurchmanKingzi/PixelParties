@@ -84,7 +84,7 @@ Dmitri ist der Junge unter der gestreiften Decke, der tagsüber nur halb anwesen
   - Decke cremefarben mit violetten Streifen, graue Mütze, goldene GD-Jacke darunter.
   - Ein Ziegel handgeschnittener Karteikarten mit Gummiband steckt in der Deckenfalte.
   - Abends sitzt er in der Lounge im guten Sessel („the good chair“), später auf der Veranda; mittags in der Hängematte.
-  - Tee „strong enough to stand a spoon in“; diese Formel ist schon mehrfach benutzt.
+  - Tee „strong enough to stand a spoon in“; gehört Dmitri allein (vorhanden: `evening1`, der stehende Löffel in `lunch_5`); bei niemandem sonst verwenden, bei ihm nicht noch einmal.
 - **Flags, auf die künftiger Text reagieren MUSS:** `dmitri_ferry_tea` (Teeschuld eingelöst: nicht wieder anbieten, als erledigt behandeln); `talk_dmitri_playtest` (Rowan hat zugesagt, um drei zu testen: ab Woche 2 mindestens eine Nachtszene oder Vorratszeile, die das einlöst); `talk_dmitri_astronomy` (Rowan steht auf der Klubliste: `umb_star_tip` sollte das kennen); `chal_dmitri_no`.
 - **Ungelesene Flags als Anknüpfung:** `chal_dmitri_no` (Nachtduell nachholen), `dmitri_ferry_saw` (Rowan hat bemerkt, dass er drei Freundlichkeiten ausgesucht hat: späterer Rückverweis „You were the one who noticed“), `umb_star_eye_dmitri` (Log geteilt: Woche-4-Zeile), `talk_dmitri_playtest`, `talk_dmitri_astronomy`, `rel_*_dmitri`.
 - **Widersprüche, nicht weiterführen:** Verandalicht (evening1 „Please don't“ gegen `dmitri_x_porch_light`; das frühere „I will leave the porch light on“ aus Woche 2 ist jetzt „I will put out a second cup“). Lesart für neuen Text: Die kleine Lampe über **seiner** Stufe brennt ab Mitternacht, und er schaltet sie selbst ein; was er nicht mag, ist helles Deckenlicht (`dmitri_dislike_4`) und dass andere es für ihn anknipsen. Astronomie: „observatory padlocked … roof of the lab“ (Woche 1) gegen „opens the observatory at ten“ (Tag 24). Lesart: Ab Woche 3 hat der Klub den Schlüssel zur Kuppel (siehe freetime).
@@ -116,7 +116,7 @@ Dmitri ist der Junge unter der gestreiften Decke, der tagsüber nur halb anwesen
 - Tag 3 11:15 · `lunch_3_tables` (frame/branch, 6 Zeilen) — Je nach Platz erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan und Baylee gibt es ein Gericht-Turnier und das Versprechen, alles vom Feuer zu erzählen. A…
 - Tag 6–26 22:30 · `umb_dmitri` (main/optional, 4 Zeilen) — Nachts ist auf der Reihe nur die Veranda von Bungalow 6 hell: Dmitri sitzt unter einer Decke mit Thermoskanne und Notizbuch und hebt eine zweite Tasse ein Stüc…
 - Tag 24 22:00 · `umb_star_fig` (main/optional, 3 Zeilen) — Mittwochnacht öffnet der Astronomieklub die Kuppel. Pippa belichtet eine Platte vierzig Minuten über dem Nordkamm, Georgie zählt Sterne, Noor korrigiert, Dmitr…
-- Tag 39–78 19:00 · `q_dmitri_start` (side/skippable, 16 Zeilen) — Abends im guten Sessel der Student Lounge legt Dmitri seinen Karteikartenstapel aus wie eine Patience. Jede Karte hat eine Minute in der Ecke, nur eine hat 3:0…
+- Tag 39–46 19:00 · `q_dmitri_start` (side/skippable, 16 Zeilen) — Abends im guten Sessel der Student Lounge legt Dmitri seinen Karteikartenstapel aus wie eine Patience. Jede Karte hat eine Minute in der Ecke, nur eine hat 3:0…
 - Tag 49–88 02:45 · `q_dmitri_dark` (side/skippable, 22 Zeilen) — Um Viertel vor drei geht nebenan eine kleine Lampe an. Rowan geht hinüber auf die Veranda von 6, wo die zweite Tasse schon eingeschenkt ist (der Deckel der The…
 - Tag 56–100 02:45 · `q_dmitri_half` (side/skippable, 15 Zeilen) — Der halbe Mond ist nach Mitternacht hinter der Landzunge (Westen) untergegangen; Dmitri hat ihm nachgesehen. Fassung 2 („ONCE PER GAME, AT THREE O'CLOCK: DEFEA…
 - Tag 63–105 02:45 · `q_dmitri_full` (side/skippable, 26 Zeilen) — Vollmond, jeder Bungalow wirft seinen Schatten, eine weiße Straße übers Meer. Rowans eigenes Deck gegen Fassung 3 (Refreshing Night als Stellvertreter: heilen,…
@@ -137,7 +137,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `dmitri_x_dorm` [history] He lives in Bungalow 6 in the Commons, with Sammy and Tobias. — **sicher**: `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); *möglich*: `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [wenn !row_b6_seen]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn !s.flags["met_" + id]]; Freetime sammy [wenn nicht !!s.flags[k]]; Freetime tobias [wenn nicht !!s.flags[k]]
 - `dmitri_x_night_person` [habit] He only comes alive after dark. — *möglich*: `umb_star_tip` (Tag 24, „Dmitris Tipp: klare Nacht“); Freetime dmitri [wenn nicht !s.flags["met_" + id] › wenn at(id, s) === k]; Freetime dmitri [wenn nicht !s.flags["met_" + id] › wenn nicht at(id, s) === k › wenn at(id, s) …]; Freetime dmitri [wenn nicht !!s.flags[k]]
 - `dmitri_x_nine_minute_tea` [habit] His thermos tea is brewed for nine minutes and strong enough to stand a spoon in; he slides a cup to anyone he decides to look after. — *möglich*: `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“) [Option „Drink it.“]
-- `dmitri_x_one_card` [habit] One card in his brick has never worked. He makes it again every week and throws it away; he calls it only 'the last one', and its corner says 3:00 instead of a minute. — *möglich*: `q_dmitri_start` (Tag 39–78, „The Card at Three O'Clock I – Die letzte Karte“); Freetime dmitri [wenn nicht !!s.flags[k] › Option „"Why the times in the corner?"“ › Option „"An…]
+- `dmitri_x_one_card` [habit] One card in his brick has never worked. He makes it again every week and throws it away; he calls it only 'the last one', and its corner says 3:00 instead of a minute. — *möglich*: `q_dmitri_start` (Tag 39–46, „The Card at Three O'Clock I – Die letzte Karte“); Freetime dmitri [wenn nicht !!s.flags[k] › Option „"Why the times in the corner?"“ › Option „"An…]
 - `dmitri_x_plays_after_midnight` [habit] He will not play cards by day; he says he is only worth beating after midnight. — *möglich*: `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) [wenn nicht !!s.flags[P + "_done"]]
 - `dmitri_x_porch_after_fire` [plan] On the night of Fiona's Truth or Dare he told Rowan he would be on his own porch at about midnight, for anyone who needed seeing home. — *möglich*: `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“)
 - `dmitri_x_porch_light` [habit] He leaves bungalow six's porch light on all night. — *möglich*: `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“) [Option „"Count Dmitri as well. He's awake for every one of them."“ › wenn met_d…]
@@ -174,7 +174,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `dmitri_like_3` [like] People who do not ask him to be lively before noon — *möglich*: `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) [wenn nicht met_dmitri › Option „"Sit up and look for yourself."“]; `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [wenn !row_b6_seen › wenn !met_dmitri]
 - `dmitri_like_4` [like] Someone playtesting his cards at three in the morning and telling him the truth — *möglich*: Freetime dmitri [wenn nicht !!s.flags[k] › wenn s.minutes >= 1200 || s.minutes < 330]
 - `dmitri_like_5` [like] Being asked what he saw — *möglich*: `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) [wenn nicht met_dmitri › Option „"You were watching the quay that closely?"“]
-- `dmitri_like_6` [like] Quiet, the sea at night, the moon — *möglich*: `q_dmitri_start` (Tag 39–78, „The Card at Three O'Clock I – Die letzte Karte“)
+- `dmitri_like_6` [like] Quiet, the sea at night, the moon — *möglich*: `q_dmitri_start` (Tag 39–46, „The Card at Three O'Clock I – Die letzte Karte“)
 - `dmitri_like_7` [like] Someone sitting up with HIM for once — *möglich*: `meet_dmitri` (Tag 1, „Dmitri unter der gestreiften Decke“) [über ferry_dmitri › wenn nicht met_dmitri › wenn !(chat_dmitri_ferry_1 && chat_…]; `row_b6` (Tag 1, „Die Veranda von Bungalow 6“) [wenn !(chat_sammy_done && chat_tobias_done && chat_dmitri_done) || ["sammy", "t…]
 - `dmitri_like_8` [like] Dry jokes, returned — *möglich*: Freetime dmitri [wenn nicht !!s.flags[k] › wenn !!s.flags[k] › Option „Take the tea.“ › Option „…]
 - `dmitri_dislike_1` [dislike] Morning roll call — *möglich*: Freetime dmitri [wenn nicht !!s.flags[k] › Option „"Did you want to come?"“ › Option „"Come alon…]
@@ -246,8 +246,8 @@ Why the makers' major. Since the three nights by the radio he has been designing
   - +1 `bf_embers` (Tag 5, „Glut“) „Sat with me at the embers“ [Option „Sit with the boy under the blanket and watch the last of it.“]
   - +1 `umb_dmitri` (Tag 6–26, „Dmitris Nachtlog“) „Took the second cup“ [wenn s.vars.umb_dmitri_n <= 3]
   - +1 `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“) „Sat with him over the log“ [über umb_star_fig › wenn nicht !!(s.flags || {})[k] › wenn !(s.flags || {})[k] …]
-  - +1 `q_dmitri_start` (Tag 39–78, „The Card at Three O'Clock I – Die letzte Karte“) „Said yes to three o'clock“ [Option „"Count me in."“]
-  - +1 `q_dmitri_start` (Tag 39–78, „The Card at Three O'Clock I – Die letzte Karte“) „Promised to be awake at three“ [Option „"I'll be awake."“]
+  - +1 `q_dmitri_start` (Tag 39–46, „The Card at Three O'Clock I – Die letzte Karte“) „Said yes to three o'clock“ [Option „"Count me in."“]
+  - +1 `q_dmitri_start` (Tag 39–46, „The Card at Three O'Clock I – Die letzte Karte“) „Promised to be awake at three“ [Option „"I'll be awake."“]
   - +1 `q_dmitri_dark` (Tag 49–88, „The Card at Three O'Clock II – Kein Mond“) „Defended the card“ [über q_dmitri_night › wenn GO(s) && V(s, "q_dmitri_tonight") === 1 › wenn r.ind…]
   - +2 `q_dmitri_dark` (Tag 49–88, „The Card at Three O'Clock II – Kein Mond“) „Came out at three“ [über q_dmitri_night › wenn GO(s) && V(s, "q_dmitri_tonight") === 1]
   - +1 `q_dmitri_half` (Tag 56–100, „The Card at Three O'Clock III – Halber Mond“) „Said to write the real three o'clock“ [Option „"So make it about that."“]
@@ -336,7 +336,7 @@ Why the makers' major. Since the three nights by the radio he has been designing
 - `q_dmitri_blanket` ← `q_dmitri_full` (Tag 63–105, „The Card at Three O'Clock IV – Vollmond und Wache“) → nirgends gelesen
 - `q_dmitri_noon` ← `q_dmitri_full` (Tag 63–105, „The Card at Three O'Clock IV – Vollmond und Wache“) → Logik in 71-q-dmitri.js
 - `q_dmitri_tea` ← `q_dmitri_full` (Tag 63–105, „The Card at Three O'Clock IV – Vollmond und Wache“) → `q_dmitri_full` (Tag 63–105, „The Card at Three O'Clock IV – Vollmond und Wache“)
-- `q_dmitri_told` ← `q_dmitri_start` (Tag 39–78, „The Card at Three O'Clock I – Die letzte Karte“) → Logik in 71-q-dmitri.js
+- `q_dmitri_told` ← `q_dmitri_start` (Tag 39–46, „The Card at Three O'Clock I – Die letzte Karte“) → Logik in 71-q-dmitri.js
 - `q_dmitri_watched` ← `q_dmitri_full` (Tag 63–105, „The Card at Three O'Clock IV – Vollmond und Wache“) → nirgends gelesen
 - `q_dmitri_woke` ← `q_dmitri_full` (Tag 63–105, „The Card at Three O'Clock IV – Vollmond und Wache“) → Logik in 71-q-dmitri.js
 - `rel_freya_dmitri` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → nirgends gelesen

@@ -34,7 +34,7 @@ Erst einsam und ein wenig unheimlich, dann ruhig-väterlich: Tavita trägt die S
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~408 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `nm_missed` — 53-night-market.js:214 · ~408 Wörter
+- `nm_missed` — 53-night-market.js:236 · ~408 Wörter
 
 **Auslöser:**
 - Ereignis `nm_missed` → `nm_missed`, Tag 6 21:31

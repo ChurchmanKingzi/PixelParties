@@ -30,7 +30,7 @@ Leicht.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~107 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `end_4` — 46f-classes.js:324 · ~107 Wörter
+- `end_4` — 46f-classes.js:333 · ~107 Wörter
 
 **Auslöser:**
 - aufgerufen von `wd_b_4` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)

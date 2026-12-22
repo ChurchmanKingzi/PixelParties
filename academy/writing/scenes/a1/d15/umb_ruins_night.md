@@ -45,7 +45,7 @@ Lange, ruhige Nacht mit Handwerk (Licht, Papier) und einer kleinen Mutprobe der 
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1332 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_ruins_night` — 58-arc1-inside.js:114 · ~1332 Wörter
+- `umb_ruins_night` — 58-arc1-inside.js:116 · ~1332 Wörter
 
 **Auslöser:**
 - Ereignis `umb_ruins_go` → `umb_ruins_night` 21:30–23:25

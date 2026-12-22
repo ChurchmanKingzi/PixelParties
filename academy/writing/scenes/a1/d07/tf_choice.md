@@ -37,7 +37,7 @@ Warmer Feuerabend, leise Spannung, dann eine öffentliche, unbeholfene, sehr sü
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1166 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tf_choice` — 44-teobalt-freddie.js:435 · ~1166 Wörter
+- `tf_choice` — 44-teobalt-freddie.js:433 · ~1166 Wörter
 
 **Auslöser:**
 - Platz `bonfire_pit` (teobalt) → `tf_choice`

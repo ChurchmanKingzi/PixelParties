@@ -163,7 +163,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | post_placement | 1 | `Grund` | 24 | 6 | 2 | **0** | 14 Fakten |
 | evening1 | 1 | `Grund` | 11 | 4 | 1 | **0** | 5 Fakten |
 | day2 | 2 | `Grund` `cafeteria` `gym` `library` `commons_beach` | 43 | 17 | 0 | **0** | 3 Fakten |
-| classes | 3, 5 | `Grund` | 16 | 5 | 0 | **0** | 2 Fakten |
+| classes | 3, 5 | `Grund` | 17 | 5 | 0 | **0** | 2 Fakten |
 | club_fair | 3–4 | `Grund` | 13 | 4 | 0 | **0** | 6 Fakten |
 | bonfire | 5–6 | `Grund` | 16 | 4 | 0 | **0** | 3 Fakten |
 | town | 6–7 | `Grund` | 12 | 3 | 0 | **0** | 1 Fakten |
@@ -176,10 +176,10 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:4522` (13 Zeilen):
+`93-talk-g1.js:4555` (13 Zeilen):
 
 - [UPK()] + CAP(UP(s).t) + … A pause, placed with care. \"I mention it so that nobody can say they were not warned.\"
-- [(s) => s.minutes >= 1080 && s.minutes < 1260] \"I am usually in the Library after six, in the corner by the old atlases. It is the only dark corner on this island.\"
+- [(s) => s.minutes >= 840 && s.minutes < 1260 && s.location !== "library"] \"I am usually in the Library after six, in the corner by the old atlases. It is the only dark corner on this island.\"
 - [AFTN] \"The sun again.\" Low and slow. \"It is very persistent. I admire that in a thing, if not in a sun.\"
 - [(s) => s.minutes >= 1260] \"The candle is lit and the row is quiet. This is the best hour, Rowan Vance. Do not spend it on me.\"
 - [immer] \"The ladder is only a list of names in order.\" A slow tilt of the head. \"Every churchyard has one.\"

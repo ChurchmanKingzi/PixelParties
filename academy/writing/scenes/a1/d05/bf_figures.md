@@ -37,13 +37,13 @@ Einzeiler, Charakterpinselstriche; Humor für die Zwischenzeiten, nur Gideon mit
 ## Aus dem Code
 
 **Code-Szenen** (7, zusammen ~222 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_fig_baylee` — 52-bonfire.js:577 · ~14 Wörter
-- `bf_fig_nathan` — 52-bonfire.js:579 · ~16 Wörter
-- `bf_fig_rafa` — 52-bonfire.js:581 · ~35 Wörter
-- `bf_fig_teobalt` — 52-bonfire.js:585 · ~60 Wörter
-- `bf_fig_odalys` — 52-bonfire.js:590 · ~20 Wörter
-- `bf_fig_eberhart` — 52-bonfire.js:592 · ~17 Wörter
-- `bf_fig_gideon` — 52-bonfire.js:594 · ~60 Wörter
+- `bf_fig_baylee` — 52-bonfire.js:608 · ~14 Wörter
+- `bf_fig_nathan` — 52-bonfire.js:610 · ~16 Wörter
+- `bf_fig_rafa` — 52-bonfire.js:612 · ~35 Wörter
+- `bf_fig_teobalt` — 52-bonfire.js:616 · ~60 Wörter
+- `bf_fig_odalys` — 52-bonfire.js:621 · ~20 Wörter
+- `bf_fig_eberhart` — 52-bonfire.js:623 · ~17 Wörter
+- `bf_fig_gideon` — 52-bonfire.js:625 · ~60 Wörter
 
 **Auslöser:**
 - Platz `bonfire_pit` (baylee) → `bf_fig_baylee`

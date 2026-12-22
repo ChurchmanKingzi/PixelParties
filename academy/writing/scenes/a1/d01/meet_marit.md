@@ -45,7 +45,7 @@ Laut, theatralisch, in Großbuchstaben – und darunter kurze, ehrliche Sätze i
 - `post_marit` — 36-stern-b.js:854 · ~507 Wörter
 - `chat_marit` — 36-stern-b.js:656 · ~917 Wörter
 - `isle_marit` — 36-stern-b.js:1746 · ~651 Wörter
-- `chal_marit` — 46-isle-challenge.js:582 · ~147 Wörter
+- `chal_marit` — 46-isle-challenge.js:583 · ~147 Wörter
 
 **Auslöser:**
 - Platz `ferry_stern` (marit) → `ferry_marit`
@@ -142,7 +142,7 @@ Laut, theatralisch, in Großbuchstaben – und darunter kurze, ehrliche Sätze i
   - „Ask where she learned to project like that.“ (nur wenn !chat_marit_1) → Rowan erfährt marit_3 („She is from a town of four hundred people at the top of the map and was every part in eve…“); Rowan erfährt marit_7 („Winter darkness back home lasts two months, and she taught herself to be loud to get thro…“); Affection marit +2 (Ask…
   - „"Do you narrate everything? Even when it's only gulls?"“ (nur wenn !chat_marit_2) → Rowan erfährt marit_1 („She narrates her own duels aloud, with voices for each Creature.“); +chat_marit_2; Notiz marit: „Narrates to fill the quiet: she cannot stand silence.“
   - „"This drama society you founded this morning. Who's in it?"“ (nur wenn marit_said_society && !chat_marit_3) → Rowan erfährt marit_2 („She has already founded a drama society and cast people who did not audition.“); +chat_marit_3
-  - „"Every part in every play. Is there one you'd still do tomorrow?"“ (nur wenn chat_marit_1 && !chat_marit_x) → Rowan erfährt marit_x_sandwich_destiny („Her favorite piece is 'The Sandwich of Destiny', a nine-minute monologue she wrote at ele…“); Rowan erfährt marit_x_brother („She has a brother; the one monologue she wrote with him is her favorite.“); Affection marit …
+  - „"Every part in every play. Is there one you'd still do tomorrow?"“ (nur wenn chat_marit_1 && !chat_marit_x) → Rowan erfährt marit_x_sandwich_destiny („Her favorite piece is 'The Sandwich of Destiny', a nine-minute monologue she wrote at twe…“); Rowan erfährt marit_x_brother („She has a brother; the one monologue she wrote with him is her favorite.“); Affection marit …
   - „Steer the talk to cards.“ (nur wenn !deck_known_marit)
   - „"I'll let you get back to the gulls."“
 - `isle_marit` Auswahl [wenn nicht isle_marit_done]

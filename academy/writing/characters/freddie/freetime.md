@@ -133,16 +133,17 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:3700` (12 Zeilen):
+`93-talk-g2.js:3754` (13 Zeilen):
 
 - [UPK()] "Ooh! …! Is there water involved? There should always be water involved."
 - [(s) => s.minutes >= 420 && s.minutes < 540] "Morning swim behind the Commons row, twenty to seven, out to the buoy and back! The water's warm and the fish are rude!"
 - [(s) => s.minutes >= 660 && s.minutes < 1020] "I'm at the tide pools till five, most days. There's a starfish called Gerald who's been ignoring me all week."
 - [(s) => s.day >= 8 && DOW(s) !== 6 && s.minutes >= 1020 && s.minutes < 1200] "I'm on the till at the campus store from five! Come and buy something! Not sleeves. Tomi says they're overpriced, and Tomi's always right about sleeves."
-- [AFTN] "Isn't it GORGEOUS? Thirty degrees and the sea's like soup! Lovely soup! Soup with fish in it!"
-- [immer] "I'm in the hundred-and-thirties on the ladder! It's like being a very old lady. I'm enjoying it enormously."
+- [AND(AFTN, WET_)] "It's RAINING! Nobody's in! I've got the WHOLE sea! You're wet already in there, so it doesn't count!"
+- [AND(AFTN, SUNNY_)] "Isn't it GORGEOUS? Thirty degrees and the sea's like soup! Lovely soup! Soup with fish in it!"
+- [immer] "I've made friends with the names either side of mine on the ladder! When one of us goes up, we all wave."
 - [KN("freddie_x_mizune")] freddie_x_mizune … "Mizune won me a game on the Terraces yesterday. I just held the cards. He's very modest about it."
-- [immer] "The Tower's lovely, but it's QUIET. I go down to the Commons for the noise." A conspiratorial lean. "Don't tell the concierge."
+- [immer] "The concierge at the Tower has started leaving a towel by the side door. Just the one. Folded." A conspiratorial lean. "I think it's a truce."
 - [(s) => s.day >= 8 && !(STORY.quest && ((STORY.quest.done && STORY.quest.done(s, "freddie"…] )) || (STORY.quest.running && STORY.quest.running(s, … )))) && !(s.flags || {}).q_freddie_lapsed, t: `
 - [(s) => !!(STORY.quest && STORY.quest.done && STORY.quest.done(s, "freddie"))] )), t: `
 - [(s) => !!(s.scenesDone || {}).sunfred_count] "Sunny counts me every day before supper! She rounds DOWN. It's the only thing wrong with her. Well. The main thing."

@@ -30,8 +30,8 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~905 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_arcade` — 97c-rally-arcade.js:67 · ~905 Wörter
+**Code-Szenen** (1, zusammen ~932 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `rl_arcade` — 97c-rally-arcade.js:67 · ~932 Wörter
 
 **Auslöser:**
 - Platz `arcade` (gus) → `rl_arcade`
@@ -57,7 +57,7 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - lernt gus kennen (Gus Pallino) — wenn nicht RL.has(s, ID) › wenn nicht !RL.open(s, ID) › wenn !A(s).met › wenn !(s.flags || {}).met_gus
 
-**Figuren (Anzahl Redezeilen):** gus (21), victoria (4), ashton (3), wynn (3)
+**Figuren (Anzahl Redezeilen):** gus (21), wynn (5), victoria (4), ashton (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

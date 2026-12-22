@@ -37,7 +37,7 @@ Ausklang, leise und müde, „loud with other people's quiet“. Kleine Gesten s
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~455 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_embers` — 52-bonfire.js:479 · ~455 Wörter
+- `bf_embers` — 52-bonfire.js:510 · ~455 Wörter
 
 **Auslöser:**
 - Ereignis `bf_embers` → `bf_embers`, Tag 5 22:10–22:45
@@ -63,5 +63,5 @@ Ausklang, leise und müde, „loud with other people's quiet“. Kleine Gesten s
 **Figuren (Anzahl Redezeilen):** dmitri (1), freya (1), odalys (1), tobias (1), trixie (0)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `bf_walked_freya` → `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“)
+- `bf_walked_freya` → `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), Freetime freya
 <!-- GEN:END -->

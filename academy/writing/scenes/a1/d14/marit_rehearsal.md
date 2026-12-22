@@ -31,8 +31,8 @@ Theatralisch, komisch und echt flirty; Marit als großzügige Regisseurin.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1522 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `marit_rehearsal` — 42c-marit-play.js:55 · ~1522 Wörter
+**Code-Szenen** (1, zusammen ~1569 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `marit_rehearsal` — 42c-marit-play.js:55 · ~1569 Wörter
 
 **Auslöser:**
 - Ereignis `pp_marit_reh` → `marit_rehearsal` 15:00–17:30, wiederholbar

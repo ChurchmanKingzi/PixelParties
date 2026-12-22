@@ -279,7 +279,7 @@ CARDS("maeve", { tiers: { low: ["\"Hm. Goes on the slate under 'gifts'. Short li
   key: { "Slippery Pengu": "\"Pengu. Start of my turn it slides one seat over and takes a friend along. House rule: you pick where the friend lands.\"", "Guard Change": "\"Guard Change. Everybody up, everybody move. Every slide counts. One, two, three.\"", "Slippery Spikeblock": "\"Spikeblock. Every time it slides, eighty to whoever's sitting across. Goes on the slate.\"", "Leadership": "\"Leadership. Shuffle back, draw fresh. The house always reshuffles.\"" },
   hero: { "Cooldin, King of Coolness": "\"Cooldin. My father's favorite. Don't tell anybody I said that.\"", "Stellan, the Calm Cat": "\"Stellan. The pub cat. Poke him and up to three little ones come out from behind the bar.\"", "Silent Water Mizune": "\"Mizune. Tosses a Surprise and draws for it. Nothing goes to waste in my house.\"" },
   extra: ["Cooldin, King of Coolness"] });
-DUEL("maeve", { need: 2, yes: "\"One game. My table, my rules. Loser wipes it down.\"", no: "\"Bar's three deep, love. Thursday. Come on a Thursday.\"",
+DUEL("maeve", { need: 2, yes: "\"One game. My table, my rules. Loser wipes it down.\"", no: "\"Bar's three deep. Thursday. Come on a Thursday.\"",
   win: "\"Well played.\" She chalks it on the slate under your name. \"Don't make a habit of it.\"", lose: "\"Wet floor! I did put up a sign.\"" });
 SMALL("maeve", { card: ["\"Somebody left this on the corner table. Finders.\""], coins: ["\"Your change from last time. You forgot it. I don't forget.\""], thing: ["\"Lost property. Nobody's claimed it in a month. It's yours now. House rule.\""] });
 
@@ -330,7 +330,7 @@ scene("mv_single", { steps: [
   { when: (s) => !V(s, "mv_opp"), jump: "empty" },
   Mv("\"Singleton. Let's see your deck, then.\" She fans it out across the bar, faster than you can follow, and counts."),
   { label: "check" },
-  { when: (s) => singleBad(s).length > 0, say: "maeve", text: (s) => { const b = singleBad(s); return "\"Two of " + list(b.slice(0, 3)) + (b.length > 3 ? ", and " + WORDS(b.length - 3) + " more doubled up" : "") + ". One of each, love. Abilities you can stack. Nothing else.\""; } },
+  { when: (s) => singleBad(s).length > 0, say: "maeve", text: (s) => { const b = singleBad(s); return "\"Two of " + list(b.slice(0, 3)) + (b.length > 3 ? ", and " + WORDS(b.length - 3) + " more doubled up" : "") + ". One of each. Abilities you can stack. Nothing else.\""; } },
   { when: (s) => singleBad(s).length > 0, choice: [
     { text: "Rework your deck at the end of the bar.", steps: [{ deckEdit: true }], goto: "check" },
     { text: "\"Maybe next Thursday.\"", steps: [ME("\"Maybe next Thursday.\""), Mv("\"Next Thursday. The slate will still say the same thing.\"")], goto: "out" }] },
@@ -470,7 +470,7 @@ TALK("vigo", {
         BUY("Two bars. (16 Smug Coins)", 16, [GET("Bar Iron", 2), Vg("\"Two. Use your legs.\"")]),
         O("\"Not today.\"", [Vg("\"Hm. The iron will wait. It is good at that.\"")])] }], { repeat: true, noEcho: true, hint: "Shop", time: 2, when: (s) => SHOPS_OPEN(s) && SMITHY(s) && !present("vigo", s, "old_lanes__15") }),
     SHUT("vg_shut", "Ask whether he sells anything.", [
-      Vg("\"Hm. The Academy pays the shops to keep the First-Years happy, not to sell to them. Until the hunt is over, I do not sell.\" He goes back to the anvil. \"I can show you how a hook is made. That is free.\"")]),
+      Vg("\"Hm. The Academy pays the shops to keep the First-Years happy, not to sell to them. Until the rally is over, I do not sell.\" He goes back to the anvil. \"I can show you how a hook is made. That is free.\"")]),
     TOPIC("vg_sand", "\"What's the black sand in the trough for?\"", [
       Vg("\"For casting. Brass goes in sand. This sand is from the caldera, washed down to a little beach on the south side of the Headland. It holds a shape like nothing else.\""),
       Vg("\"If you ever want me to cast something, bring me the sand yourself. A bag a day, packed hard. I am too old for the rocks.\""),
@@ -563,7 +563,7 @@ const WISH_SC = {
     N("Pippa's hand goes to the camera around her neck before she has even thought about it. A sock is pulled over the lens: a yellow one, with a hole in the heel."),
     { say: "pippa", text: "\"Honestly? A lens cap.\" She laughs at herself. \"Not a big wish, I know. Opa Henning had a brass one for this camera. It had an H scratched on the rim with a nail. He said it was so the camera would know whose it was.\"" },
     { say: "pippa", text: "\"I dropped it off the harbor wall in Ambermouth when I was fourteen. I watched it go down. I didn't tell anybody. I've used socks ever since.\"" },
-    { say: "pippa", text: "\"Stupid, right? You can buy a plastic one for two pounds. I don't want a plastic one.\"" },
+    { say: "pippa", text: "\"Stupid, right? You can buy a plastic one for two Bucks. I don't want a plastic one.\"" },
     ME("\"It's not stupid.\""), { say: "pippa", text: "\"No?\" She looks at you over the camera, the way she looks at things she means to remember. \"No. Okay. It isn't.\"" }],
   baylee: [
     N("Baylee takes a long time to answer. He looks at his hands, which are folded on his knee like two sleeping animals."),
@@ -574,7 +574,7 @@ const WISH_SC = {
     N("Sal holds the shears up to the window and works them twice. They make a sound like a dog with a bone."),
     { say: "sal", text: "\"On purpose? No. These are shop shears. Mainland. They chew.\" He sniffs. \"My father's pair, in the shop in Naples, closed like a door in a church. Click. Finished. No argument.\"" },
     { say: "sal", text: "\"They went into the ground with him. I asked for that. My mother said I was a fool. I was. I'd do it again.\"" },
-    { say: "sal", text: "\"Nobody makes a pair like that any more. Forty years I've been looking.\" He puts the shop shears down, a little harder than needed." }],
+    { say: "sal", text: "\"Nobody makes a pair like that any more. I've been looking since my father's pair went.\" He puts the shop shears down, a little harder than needed." }],
   ines: [
     N("Inês follows your eyes to the shelf behind the espresso machine: a small silver cup, tarnished, turned so that only its back shows. One side has a handle. The other side has a stub."),
     { say: "ines", text: "\"That is the cup from the final. Runner-up. LISBOA on the front, which is why it faces the wall.\" She dries a saucer that is already dry." },

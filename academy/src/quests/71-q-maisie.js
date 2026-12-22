@@ -228,7 +228,8 @@ const IDEA_STEPS = (late) => [
   late ? N("Maisie has the studio table's control board across her knees and a soldering iron in its stand beside her. She clears a corner of the bench for you with her elbow.")
     : N("On the porch of bungalow four the workbench has been cleared right down to the wood, which you have never seen before. Laid out on it in a row: the studio table's control board, a coil of wire, three dead projector lamps, and one card, face up."),
   late ? N("On top of the board lies a single card, face up: Debt-O-Tron Model Scrap Plow.") : N("Debt-O-Tron Model Scrap Plow. A gray box of a robot on tracks, with a plow blade, a face and two arms."),
-  MA(`"Every Creature on this island stands still, love. Have you noticed? They stand there and flicker, and when one attacks, it slides. Like a cardboard cutout on a string."`),
+  MA(`"Every Creature on every table on this island stands still, love. Have you noticed? They stand there and flicker, and when one attacks, it slides. Like a cardboard cutout on a string."`),
+  MA(`"The big ones over the arena don't count. That's a film, is that. Somebody pressed play. I mean one that walks 'cause you've told it to, in a game."`),
   MA(`"It's not the light. It's the pictures. The table shows every Creature as one picture, because nobody ever drew the ones in between."`),
   { choice: [
     OPT(`"The ones in between?"`, [
@@ -240,7 +241,7 @@ const IDEA_STEPS = (late) => [
   ] },
   MA(`"Three things. A table that switches fast enough. A light bright enough. And somebody who can draw a walk."`),
   N("She taps the card."),
-  MA(`"And the first Creature that ever moves on this island is going to be mine. The Scrap Plow. He's got a face, and arms. You want summat with arms for a first go."`),
+  MA(`"And the first Creature that ever gets up and walks across a table is going to be mine. The Scrap Plow. He's got a face, and arms. You want summat with arms for a first go."`),
   LEARN("maisie_x_q_inbetween", "maisie_x_q_plow_first", "maisie_3"),
   MA(`"For the switching, a projector motor. An old one, the film sort, with a shutter wheel on it. Nobody's made one in forty year."`),
   MA(`"Solder. The good stuff, on the red reel. And eyes for the table: card scanners. Dead's fine, I'll wake 'em. Somebody on this island keeps dead ones, I'd put money on it."`),
@@ -500,7 +501,7 @@ scene("q_maisie_show", {
     { when: F("q_maisie_tomi_yes"), think: "I told him he'd get his half. I didn't need to." },
     AFF(ID, 3, "The Scrap Plow walked"),
     TELL(ID, "rowan_x_q_maisie_show"),
-    NOTE(ID, "Her Scrap Plow walked on The Top Deck, live: the first Creature that ever moved on the island. She put her hand through it. \"Not yet.\""),
+    NOTE(ID, "Her Scrap Plow walked on The Top Deck, live: the first Creature that ever walked across a duel table. She put her hand through it. \"Not yet.\""),
     NOTE("bex", "Lost her words on air for a whole sentence when Maisie's Scrap Plow walked."),
     ...ENDING,
     { time: 15 }
@@ -576,7 +577,7 @@ scene("q_maisie_show_prep", {
     { show: "maisie" },
     N("Maisie is flat on her back under the studio table with the side panel off and a torch in her teeth. She takes it out to talk."),
     MA(`"Can't stop, love. Gani's had me count the lamps twice and he's still not happy, so it's a normal day."`),
-    { when: (s) => NIGHT(s) === "why", ...MA(`"Limiter's on. Half bright, all the way. Gani tapped the box and said nowt, which from Gani is a medal."`) },
+    { when: (s) => NIGHT(s) === "why", ...MA(`"Limiter's on. Half bright, all the way. Gani tapped the box and said nowt, so I'm having that as praise."`) },
     MA(`"Bex wants you in the chair by half six. On air at seven. Bring your deck and your best face, it's the telly."`),
     { when: TOMI_BDAY, ...MA(`"And it's Tomi's birthday. He's raffling on the boardwalk at half six and I'll miss the draw. He says he'll save us the end of it."`) },
     { flag: "q_maisie_prep_told" },

@@ -32,7 +32,7 @@ Vorfreude und Nervosität vor dem Abend, ohne dass der Abend verraten wird.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~228 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lunch_5` — 46g-lunch.js:360 · ~228 Wörter
+- `lunch_5` — 46g-lunch.js:366 · ~228 Wörter
 
 **Auslöser:**
 - aufgerufen von `wd_b_5` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)

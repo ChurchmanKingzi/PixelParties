@@ -40,13 +40,13 @@ Laut, schnell, sonnig und völlig unverstellt; Sunny trägt die Szene mit Tempo 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~3456 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_sunny` — 36-stern-b.js:9 · ~989 Wörter
+**Code-Szenen** (6, zusammen ~3466 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_sunny` — 36-stern-b.js:9 · ~999 Wörter
 - `deck_sunny` — 36-stern-b.js:360 · ~284 Wörter
 - `post_sunny` — 36-stern-b.js:408 · ~357 Wörter
 - `chat_sunny` — 36-stern-b.js:184 · ~1141 Wörter
 - `isle_sunny` — 36-stern-b.js:1592 · ~587 Wörter
-- `chal_sunny` — 46-isle-challenge.js:374 · ~98 Wörter
+- `chal_sunny` — 46-isle-challenge.js:375 · ~98 Wörter
 
 **Auslöser:**
 - Platz `ferry_stern` (sunny) → `ferry_sunny`
@@ -202,6 +202,7 @@ Laut, schnell, sonnig und völlig unverstellt; Sunny trägt die Szene mit Tempo 
 **Figuren (Anzahl Redezeilen):** sunny (120), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- weiß `sunny_x_card_tricks` („She can flip half a deck into the air and catch every card behind her…“) → `meet_magnus` (Tag 1, „Magnus, Nummer sechs“)
 - `sunny_said_likes` → `sunny_stand` (Tag 20, „Where do I stand“)
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `flag_sunny_game` → Freetime sunny

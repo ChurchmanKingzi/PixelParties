@@ -42,7 +42,7 @@ Knapp, förmlich, deutsch geprägte Satzstellung, ohne Smalltalk; trockene Komik
 - `ferry_eberhart` — 32-deck-b.js:1013 · ~715 Wörter
 - `chat_eberhart` — 32-deck-b.js:1148 · ~747 Wörter
 - `isle_eberhart` — 32-deck-b.js:1431 · ~580 Wörter
-- `chal_eberhart` — 46-isle-challenge.js:551 · ~167 Wörter
+- `chal_eberhart` — 46-isle-challenge.js:552 · ~167 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` (eberhart) → `ferry_eberhart`
@@ -162,6 +162,7 @@ Knapp, förmlich, deutsch geprägte Satzstellung, ohne Smalltalk; trockene Komik
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `eberhart_shuffle_owed` → Freetime eberhart, Logik in 71-q-eberhart.js
+- weiß `eberhart_6` („His roommate calls him by a cutesy nickname, and he has asked him to …“) → Freetime eberhart
 - weiß `eberhart_x_chairs_low` („He thinks the chairs in the domes are too low, and told the floor jud…“) → Freetime eberhart
 - `isle_eberhart_done` → Freetime eberhart
 <!-- GEN:END -->

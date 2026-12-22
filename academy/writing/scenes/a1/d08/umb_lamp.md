@@ -19,7 +19,7 @@ Rowan meldet sich mit dem gelben Zettel bei Silas Grieve am Leuchtturm und polie
 ## Festgelegt
 - Silas Grieve: "Grieve. Grounds, and the light." → `met_silas` (Mr. Grieve), `silas_4`. Er schließt mit einem Schlüssel vom Gürtelring auf, drückt Rowan Paraffin und Lappen in die Arme und lässt ihn allein ("Rag, not your sleeve. … Every prism. The back as well as the front. I'll be at the kettle.").
 - Rückseite sorgfältig → `umb_lamp_honest`, Regenbogen über die Galerie; Silas: "Aye. I saw the rainbow. That'll hold." +1. Rückseite geschlampt: zugeben → er macht sie nach dem Tee, +1; „All of it.“ → `umb_lied_silas`, −1 (Silas merkt es).
-- Tee, in dem der Löffel steht. Regal mit sechzig Jahren Logbüchern; das abgegriffenste: "Took off one man, N shore, eleven weeks ashore by his count. Would not let go of a sack of notebooks. Did not charge him." Darüber ein Foto: ein dreizehnjähriger Junge an den Riemen, im Heck ein sehr magerer Mann in einer Decke, dunkles Haar, buschige Augenbrauen. → `silas_x_log_north_shore` (vor 45 Jahren).
+- Tee, so braun wie das Bootshaus. Regal mit sechzig Jahren Logbüchern; das abgegriffenste: "Took off one man, N shore, eleven weeks ashore by his count. Would not let go of a sack of notebooks. Did not charge him." Darüber ein Foto: ein dreizehnjähriger Junge an den Riemen, im Heck ein sehr magerer Mann in einer Decke, dunkles Haar, buschige Augenbrauen. → `silas_x_log_north_shore` (vor 45 Jahren).
 - Fragen vor dem Anfassen: "Asking's half of it." +1. „Is that you?“ → "Thirteen. … Long time." „Who was he?“ → "A man I took off the north shore. He's done well since." Exakt zurückstellen: Silas nickt einmal.
 - Lohn: zwölf Münzen, abgezählt; Unterschrift "S. GRIEVE". Einladung: "There's locks up on the ridge want oiling. The men on the scaffold knock off at three; I go up after … Come an afternoon. Before five. Not after." → `umb_lamp_done`, `vars.umb_lamp_day`.
 - Nicht ausgesprochen: Der Mann im Boot ist der junge Chuck (Kanon: Silas holte ihn mit 13 von den Felsen, vor etwa 45 Jahren, Silas ist 58). Rowan erfährt es nicht.
@@ -35,8 +35,8 @@ Langsame, ehrliche Arbeitsszene; Silas wortkarg und genau, prüft durch Nicht-Pr
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~692 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_lamp` — 57-arc1-rope.js:497 · ~692 Wörter
+**Code-Szenen** (1, zusammen ~687 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_lamp` — 57-arc1-rope.js:504 · ~687 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

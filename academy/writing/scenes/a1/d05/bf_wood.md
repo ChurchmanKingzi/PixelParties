@@ -31,19 +31,21 @@ Geschäftiges, komisches Vorspiel. Jede Figur in einem Satz, Baylees Wortkarghei
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~460 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_wood` — 52-bonfire.js:77 · ~460 Wörter
+**Code-Szenen** (1, zusammen ~560 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `bf_wood` — 52-bonfire.js:77 · ~560 Wörter
 
 **Auslöser:**
 - Ereignis `bf_wood` → `bf_wood`, Tag 5 18:00–18:45
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `bf4_wood_no` ← `bf_4` (Tag 4, „Frühstück, Donnerstag (nach Truth or Dare)“) [Option „Keep your head down. Wood isn't your problem.“]
+- `bf4_wood_yes` ← `bf_4` (Tag 4, „Frühstück, Donnerstag (nach Truth or Dare)“) [Option „"Put my name down for the wood."“]
 - `bf_attended` ← `bf_wall` (Tag 5, „Das Singen durch die Bretterwand“) [Option „Go down after all.“]
 - `met_teobalt` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht met_teobalt]; `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht isle_teobalt_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“) [wenn !met_teobalt]; +7
 
 **Entscheidungen des Spielers:**
 - Auswahl
-  - „Carry a log down from the stack by the boardwalk.“ → +bf_log; Affection teobalt +1 (Carried his log without being asked)
+  - „Carry a log down from the stack by the boardwalk.“ → +bf_log
   - „Take two logs, then go back up with Baylee for a crate.“ → +bf_log; +bf_log2; Affection baylee +2 (Carried a crate with him); Rowan erfährt rowan_x_bonfire_log („He carried his log down to the Bonfire Mixer, as Mama asked everybody to.“)
   - „Sit on the woodpile and watch the others carry.“ → +bf_no_log; Affection teobalt -1 (Sat on the woodpile)
 
@@ -51,7 +53,7 @@ Geschäftiges, komisches Vorspiel. Jede Figur in einem Satz, Baylees Wortkarghei
 - Rowan erfährt teobalt_x_rotas („He draws up rotas for everything: lunch for people who forget it, the bonfire firewood, t…“)
 - Rowan erfährt hedda_x_clean_grill („She fought for one clean grill, never touched by meat, at the Bonfire Mixer, and guarded …“)
 
-**Figuren (Anzahl Redezeilen):** baylee (3), teobalt (3), hedda (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** teobalt (6), baylee (3), hedda (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `bf_log` → `bf_light` (Tag 5, „Mama Odalys zündet das Feuer an“), Logik in 71-q-teobalt-rota.js, Logik in 71-q-teobalt.js

@@ -30,8 +30,8 @@ Komisch-warm, mit dem Nachklang eines langen Abends.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~276 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lunch_4` — 46g-lunch.js:173 · ~276 Wörter
+**Code-Szenen** (1, zusammen ~349 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `lunch_4` — 46g-lunch.js:173 · ~349 Wörter
 
 **Auslöser:**
 - aufgerufen von `wd_b_4` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)
@@ -53,7 +53,7 @@ Komisch-warm, mit dem Nachklang eines langen Abends.
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - keine
 
-**Figuren (Anzahl Redezeilen):** —
+**Figuren (Anzahl Redezeilen):** noor (1), tomi (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

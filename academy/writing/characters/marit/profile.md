@@ -76,7 +76,7 @@ Marit ist die lauteste Person der Insel, und zwar mit Absicht: Sie macht aus jed
 - **Schon erzählt, nie wiederholen** (Tag 1, `meet_marit`):
   - Fähre: Poller, Möwen „a dreadful house“, „gray as a forgotten promise“, BROODING STRANGER/„underdressed“, Theatergruppe bei Sonnenaufgang mit „one gull, on probation“, „too much“-Rekord vier Minuten (Rowan hält fünf).
   - `chat_marit`: die Besetzung „WITHOUT CONSENT“ als BROODING STRANGER in ihrem eigenen Stück „The Second Storm Cloud“ (Flag `marit_cast_rowan`), „He has a *look*“; oder Rowans höfliches Nein („I'd rather watch“, nur `chat_marit_3`): „The part will keep.“
-  - `chat_marit`: „stand next to me … Nobody looks at the person next to me“, 400 Einwohner, der Hund, der weinte, „The Sandwich of Destiny“ (mit elf, neun Minuten; der Rest ist geschuldet „with a real sandwich“), der Bruder spielte den Jungen.
+  - `chat_marit`: „stand next to me … Nobody looks at the person next to me“, 400 Einwohner, der Hund, der weinte, „The Sandwich of Destiny“ (mit zwölf, neun Minuten; der Rest ist geschuldet „with a real sandwich“), der Bruder spielte den Jungen.
   - Spiel am Poller: „a very quiet kind of thunder“, 14 Smug Coins im Blazer gesammelt.
   - `isle_marit`: Schallprobe im Vorhof von Rare Hall, Koffer als Bühne, Suppe für Eloise, „dark at seven, all year, like a shop“, „a SEASON“.
 - **Freetime Woche 1–2:**
@@ -137,6 +137,7 @@ Marit ist die lauteste Person der Insel, und zwar mit Absicht: Sie macht aus jed
 - Tag 5 11:15 · `lunch_5_tables` (frame/branch, 6 Zeilen) — Bei Nathan und Baylee geht es um die Hausaufgabe (eine Karte fragen, warum man sie liebt) und um Baylees Unbehagen am Wasser. Bei der Partnerin des Mixers (ode…
 - Tag 5 14:30 · `date_marit` (side/branch, 23 Zeilen) — Marit holt Rowan zur Probe ins leere Little Theater: Ihr gemeinsamer Auftritt die Düne hinunter wird elfmal geprobt, Rowan bekommt eine Zeile. Beim ersten Tanz…
 - Tag 5 19:10 · `date_marit_dune` (side/branch, 3 Zeilen) — In der Dämmerung kommt Marit mit Laterne und Umhang zu Rowan – einen Augenblick lang sieht sie verängstigt aus, weil sie nicht sicher war, ob er kommt. Dann st…
+- Tag 6 20:00 · `nm_far_end` (spine/skippable, 3 Zeilen) — Am hinteren Ende des Hofs steht Madame Orus violette Markise mit Sternen. Ed kommt strahlend heraus, Marit nach zehn stillen Sekunden, Cas traut sich nicht hin…
 - Tag 8–78 08:00 · `q_mikoto_asks` (side/optional, 3 Zeilen) — Solange Stufe 1 läuft, kann Rowan dreizehn Leute fragen, jeweils als Gesprächsoption bei der Figur („Two questions, for Mikoto“): welche Karte sie lieben und w…
 - Tag 9–13 15:00 · `marit_open_rehearsal` (side/optional, 14 Zeilen) — Die erste Probe von „The Second Storm Cloud“ ohne Romance-Route (Bibel marit_e1). Hat Rowan die Rolle angenommen, spielt er den Stranger; sonst sitzt er in der…
 - Tag 11–90 15:00 · `q_victoria_askers` (side/skippable, 5 Zeilen) — Nathan, Marit und Ravi kommen an je einem Tag an Victorias Bank und fragen nach der Schwester. Rowan kann sie abfangen, bevor die Frage ganz gestellt ist; sons…
@@ -146,7 +147,7 @@ Marit ist die lauteste Person der Insel, und zwar mit Absicht: Sie macht aus jed
 - Tag 14–18 15:00 · `marit_rehearsal` (side/optional, 40 Zeilen) — Marit holt Rowan zur Probe ins Little Theater: Er ist der Brooding Stranger in ihrem Stück „The Second Storm Cloud“. Cas spielt den Herold, Sammy „berät“, Rowa…
 - Tag 21 11:15 · `marit_matinee` (side/mandatory, 28 Zeilen) — Sonntagsvorstellung von „The Second Storm Cloud“ vor sieben Zuschauern. Marit überspielt Rowans zitternde Hände; er kann ihr die Jacke geben, sie gewinnen lass…
 - Tag 21–25 13:30 · `marit_matinee_missed` (side/optional, 5 Zeilen) — Rowan hat die Matinee verpasst. Cas hat den Stranger vom Blatt gelesen; Marit sagt es ihm in der großen Stimme und meint es in der kleinen.
-- Kurzauftritte (1–2 Zeilen): `pl_r3_watch`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `lore1_frame`, `sf_shadow`, `pick_5`, `end_5`, `bf_crowd`, `bf_dance`, `nm_far_end`, `tf_choice`, `tf_coda`, `lilia_gossip`
+- Kurzauftritte (1–2 Zeilen): `pl_r3_watch`, `or_lunch_tables`, `or_tour_rare_tower_talks`, `lore1_frame`, `sf_shadow`, `pick_5`, `end_5`, `bf_crowd`, `bf_dance`, `tf_choice`, `tf_coda`, `lilia_gossip`
 
 ### Kennenlernen (`met_marit`)
 
@@ -169,7 +170,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `marit_x_named_at_tod` [relation] She has thought all day about Rowan saying her name at Truth or Dare, and will not say what she thought. — *möglich*: Freetime marit [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
 - `marit_x_roommate_eloise` [relation] She rooms with Eloise Lafayette in Rare Hall 201, has cast her as the Tragic Artist and brings her soup. — *möglich*: `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht isle_marit_done]; Freetime marit [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
 - `marit_x_rooms_with_eloise` [relation] She shares Rare Hall 201 with Eloise Lafayette, who painted the theater banner for her. — *möglich*: Freetime marit [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
-- `marit_x_sandwich_destiny` [history] Her favorite piece is 'The Sandwich of Destiny', a nine-minute monologue she wrote at eleven. — *möglich*: `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht !!(chat_marit_1 && chat_marit_2 && chat_marit_3 && chat_marit_x) && …]
+- `marit_x_sandwich_destiny` [history] Her favorite piece is 'The Sandwich of Destiny', a nine-minute monologue she wrote at twelve. — *möglich*: `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht !!(chat_marit_1 && chat_marit_2 && chat_marit_3 && chat_marit_x) && …]
 - `marit_x_saved_cushion` [habit] At movie night she keeps the cushion beside her empty, 'saved', and will not say for whom. — *möglich*: `mn_marit` (Tag 11, „Neben Marit im Kino“) [wenn nicht SEAT(s) === "marit" › Option „"Whose is the other cushion?"“ › wenn …]; `mn_marit` (Tag 11, „Neben Marit im Kino“) [wenn nicht !!mn_marit_toomuch › Option „"Who's the cushion for?"“ › wenn !mn_ma…]
 - `marit_x_silent_minute` [skill] In Voice and Stage Presence she stood the silent minute on stage like a statue that has been told a secret. — *möglich*: Freetime cas [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]; Freetime marit [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
 - `marit_x_staged_entrance` [habit] She stages her own entrances, down to waiting behind the rocks for her cue. — **sicher**: `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
@@ -224,7 +225,7 @@ Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf
 - `marit_dislike_4` [dislike] Being ignored — *möglich*: Freetime marit [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
 - `marit_dislike_5` [dislike] Dead silences at a meal — **offen**
 - `marit_dislike_6` [dislike] Anyone mocking a nervous performer — **offen**
-- `marit_dislike_7` [dislike] Promises to come that are not kept — *möglich*: `marit_matinee_missed` (Tag 21–25, „Die verpasste Matinee“)
+- `marit_dislike_7` [dislike] Promises to come that are not kept — *möglich*: `marit_matinee_missed` (Tag 21–25, „Die verpasste Matinee“); Freetime marit [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
 - `marit_secret` [secret, tief] Marit grew up in the far-northern back of beyond, two months of polar night a year, with a fisherman father who does not talk and a brother, Jonas, six years older, who was her entire audience: he clapped for every living-room play. Jonas drowned off a trawler when she was fifteen. She did not get quieter; she got louder, deliberately, as a decision, because the house had gone silent and somebody had to fill it. The persona is not fake — she genuinely adores spectacle and is very good at it — but it is load-bearing. Her wound: she believes that if she stops performing, the silence gets in. Her contradiction: the most extroverted person on the island has never let anyone see her on an ordinary Tuesday. The Cute Phoenix is not a joke to her; a thing that comes back is the only win condition she believes in. Private joke: she keeps seat C-3 in the theater empty at every rehearsal and tells people it is 'reserved for the critics'.
 She flirts first, fast and as a production — declarations, nicknames, a staged 'arc' — and is completely thrown when someone answers the quiet voice instead of the loud one. Her route is about being allowed an interval.
 {H=marit?IN A MARIT RUN (the Visitor wears her from Day 27, HOSTS.marit) this dark turn is not hers to play: the copy runs the Night of Masks to the minute, plays the pageant word-perfect and proposes no game to anyone (it never plays where Rowan can see); the masked question in the theater notes (places) is asked of nobody. Under curfew it keeps the drama society going exactly as she would have, doors locked, every rehearsal on time. Her silence belongs to her return (marit_e4/e5 rest, HOSTS._common.standing).|Dark turn: she adores the Night of Masks (Day 54) and organizes half of it; '{H}' is fascinated by her that night ('you are several people; how?') and she, flattered and teasing, nearly lets a playful quarrel with it turn into a formal challenge (it plays for memories, and says so) — a real danger point Rowan can interrupt. Once the curfew comes she does the bravest thing she knows: she keeps the drama society going under curfew, in the theater, with the doors locked, because frightened people need somewhere to be loud. If someone she loves is taken she stops performing entirely for a while, and that silence should frighten everyone who knows her.} — **offen**
@@ -275,7 +276,7 @@ She flirts first, fast and as a production — declarations, nicknames, a staged
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100 (Romanze: `system.ROMANCE_STAGES`). Im Code: `AFFV("marit", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (138):
+- Quellen (139):
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Stopped to listen“ [wenn nicht met_marit › Option „"Too much for whom? The gulls were following it.…]
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Gave an honest note“ [wenn nicht met_marit › Option „"A bit. Promises aren't gray."“]
   - +2 `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) „Asked what happens next“ [wenn nicht met_marit › Option „"What happens in that hour? You stopped before t…]
@@ -346,7 +347,7 @@ She flirts first, fast and as a production — declarations, nicknames, a staged
   - +1 `mn_marit` (Tag 11, „Neben Marit im Kino“) „Let her lean on him in the dark“ [wenn !mn_marit_toomuch && (AF(s, "marit") >= 6 || !!tod_kissed_marit || !!tod_n…]
   - +1 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Called me director“ [Option „"Lead the way, director."“]
   - +1 `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“) „Played along, fully“ [Option „Brood. Chin down, collar up, a long look at the village.“]
-  - … und 68 weitere
+  - … und 69 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -400,6 +401,7 @@ She flirts first, fast and as a production — declarations, nicknames, a staged
 ### Flags rund um Marit Solberg (gesetzt → gelesen)
 
 - `bf_danced_marit` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) → nirgends gelesen
+- `bf_praised_marit` ← `bf_crowd` (Tag 5, „Die anderen Wohnheime kommen“) → Freetime marit
 - `chal_marit_no` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) → nirgends gelesen
 - `date_kiss_marit` ← `date_marit` (Tag 5, „Das Date mit Marit“) → `marit_matinee` (Tag 21, „Die Matinee“)
 - `date_marit_met` ← `date_marit` (Tag 5, „Das Date mit Marit“) → `marit_rehearsal` (Tag 14–18, „Probe: The Second Storm Cloud“), `date_marit` (Tag 5, „Das Date mit Marit“), `date_marit_dune` (Tag 5, „Der Auftritt auf der Düne“)
@@ -414,7 +416,7 @@ She flirts first, fast and as a production — declarations, nicknames, a staged
 - `marit_matinee_missed` ← `marit_matinee_missed` (Tag 21–25, „Die verpasste Matinee“) → Logik in 42c-marit-play.js, Logik in 93-talk-g3.js
 - `marit_said_society` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) → `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“)
 - `mn_marit_cushion_asked` ← `mn_marit` (Tag 11, „Neben Marit im Kino“) → `mn_marit` (Tag 11, „Neben Marit im Kino“)
-- `mn_marit_quiet` ← `mn_marit` (Tag 11, „Neben Marit im Kino“) → `mn_marit` (Tag 11, „Neben Marit im Kino“)
+- `mn_marit_quiet` ← `mn_marit` (Tag 11, „Neben Marit im Kino“) → `mn_marit` (Tag 11, „Neben Marit im Kino“), Logik in 93-talk-g3.js
 - `mn_marit_shoulder` ← `mn_marit` (Tag 11, „Neben Marit im Kino“) → nirgends gelesen
 - `mn_marit_toomuch` ← `mn_marit` (Tag 11, „Neben Marit im Kino“) → `mn_marit` (Tag 11, „Neben Marit im Kino“)
 - `rel_ashton_marit` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → nirgends gelesen

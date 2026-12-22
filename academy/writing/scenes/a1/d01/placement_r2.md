@@ -33,8 +33,8 @@ Routinierter als Runde 1; die Hände zittern „more politely“. Die Gegner sin
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1581 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `placement_r2` — 14-14-day1-commons.js:611 · ~1581 Wörter
+**Code-Szenen** (1, zusammen ~1624 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `placement_r2` — 14-14-day1-commons.js:612 · ~1624 Wörter
 
 **Auslöser:**
 - aufgerufen von `pl_call2` in `pl_call2` (Tag 1, „Aufruf zu Runde 2“)
@@ -118,7 +118,7 @@ Routinierter als Runde 1; die Hände zittern „more politely“. Die Gegner sin
 - Notiz sammy: „Beat you in round two of the placements.“ — wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn ni…
 - … und 8 weitere
 
-**Figuren (Anzahl Redezeilen):** hana (43), anni (3), fiona (3), freya (3), hedda (3), jessica (3), noor (3), sammy (3), tobias (3), trixie (3), zeynep (3)
+**Figuren (Anzahl Redezeilen):** hana (43), trixie (7), anni (3), fiona (3), freya (3), hedda (3), jessica (3), noor (3), sammy (3), tobias (3), zeynep (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `pl_locust_zeynep` → `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“)

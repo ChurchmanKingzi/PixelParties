@@ -29,7 +29,7 @@ Zuschauer mit Aufgabe, nicht ausgesperrt.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1371 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_watch` — 55h-freshman-cup.js:685 · ~1371 Wörter
+- `cup_watch` — 55h-freshman-cup.js:686 · ~1371 Wörter
 
 **Auslöser:**
 - Ereignis `cup_watch` → `cup_watch`, Tag 19 10:40–14:30

@@ -19,6 +19,7 @@ Donnerstag, Pippas zwei Stunden in der Dunkelkammer des Fotoklubs (Schrank hinte
 ## Festgelegt
 - Tag 18, 15:30–17:00, auf dem Campus, einmal; nur mit Pippa-Route oder `talk_pippa_darkroom` (damit ist dieser Haken eingelöst).
 - Erster Abzug: Pippa am Strand (`pippa_gh_by_rowan`) oder Georgie am Strandtisch.
+- Danach die Bilder der Movie Night: `mn_pippa_shot_by_rowan` (Pippa im Leinwandlicht; „You're first. That's the rule.“) bzw. `mn_pippa_shot_rowan` (Rowans Gesicht; sie behält einen Abzug).
 - War das Foto versprochen (`pippa_photo_promised`), löst Pippa es hier ein: `pippa_photo_given`, Pippa +1 (PROMISES in profile-ui).
 - Auf der Route: Kuss im Rotlicht (Pippa +2) oder Hand halten (+1). Flag `pippa_darkroom_done`; Fakt `pippa_x_darkroom_georgie`.
 - Ort: Das ist die Dunkelkammer des Fotoklubs. Pippas eigene, improvisierte Dunkelkammer im alten Zählerraum der maintenance_tunnels (Bibel, Akt 2: Durchsuchung um Tag 70) richtet sie sich später ein, wenn sie die Tunnel kennt, weil die Klubkammer von Zweitjährigen ausgebucht ist.
@@ -33,13 +34,15 @@ Warm, still, Rotlicht; Georgie trägt die erste Hälfte mit ihrer Schiedsrichter
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1233 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pippa_darkroom` — 55g-victims-weave2.js:84 · ~1233 Wörter
+**Code-Szenen** (1, zusammen ~1413 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `pippa_darkroom` — 55g-victims-weave2.js:84 · ~1413 Wörter
 
 **Auslöser:**
 - Ereignis `pp_pippa_darkroom` → `pippa_darkroom`, Tag 18 15:30–17:00
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `mn_pippa_shot_by_rowan` ← `mn_pippa` (Tag 11, „Neben Pippa im Kino“) [Option „"Only if I get to take one of you."“ › wenn AF(s, "pippa") >=…]
+- `mn_pippa_shot_rowan` ← `mn_pippa` (Tag 11, „Neben Pippa im Kino“) [Option „"Go on."“]
 - `pippa_photo_promised` ← `pippa_lenscap` (Tag 1, „Pippa bekommt ihren Objektivdeckel zurück“) [Option „Give Pippa the lens cap you found.“]
 - weiß `georgie_6` („Her father is a long-haul ferry engineer on the northern routes; she …“) ← `q_georgie_out` (Tag 10–89, „Ember's Wing III – Grün“); Freetime georgie [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.…]
 
@@ -69,7 +72,7 @@ Warm, still, Rotlicht; Georgie trägt die erste Hälfte mit ihrer Schiedsrichter
 - Notiz georgie: „Kept the darkroom clock for Pippa on a Thursday afternoon while Rowan watched the prints …“
 - +pippa_darkroom_done
 
-**Figuren (Anzahl Redezeilen):** pippa (26), georgie (15)
+**Figuren (Anzahl Redezeilen):** pippa (29), georgie (17)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `pippa_darkroom_done` → Logik in 55g-victims-weave2.js, Logik in 55i-inya-pippa.js

@@ -17,6 +17,9 @@
 //                              Alltagsszenen (Notizbuch, Handtuch, „Best thing today“, seine Mutter). Schläft er, schnarcht er.
 //                           4. Rückblick: ein, zwei Gedanken aus dem Tag (Freya, Rallye, Ranked, neue Bekannte, Münzen; sonst ein ruhiger).
 //                           5. Hinlegen (Licht aus).
+//                         Die Pointen (klemmende Tür, Baylee als Möbel, Kettensäge, „Night, fan“) fallen je EINMAL (vars.bt_1_<k>), danach
+//                         wechseln kurze, neutrale Fassungen (PICK, nach Tag). Der Münzgedanke kommt höchstens einmal in sieben Tagen
+//                         (vars.bt_coin_d); ohne eigenen Anlass gibt es nur jeden zweiten Abend einen ruhigen Gedanken.
 //   STORY.bedtime.wake(s) sleep ruft es nach dem Aufwachen: merkt den Stand des Morgens (Bekannte, Münzen) für den Rückblick (vars.bt_m0,
 //                         vars.bt_c0, vars.bt_d0).
 // Der Abend eines Tages: TODAY(s) (nach Mitternacht der Vortag). Gelesen (nur gelesen): STORY.freya, flag freya_water
@@ -55,8 +58,14 @@ const METS = (s) => Object.keys(s.flags || {}).filter(k => k.indexOf("met_") ===
 const FRESH = (s) => (V(s).bt_d0 === TODAY(s));                          // Morgenstand dieses Tages ist gemerkt
 const NEW_NAMES = (s) => FRESH(s) ? METS(s) - (V(s).bt_m0 || 0) : 0;
 const COIN_DIFF = (s) => FRESH(s) ? (s.coins || 0) - (V(s).bt_c0 || 0) : 0;
+const COIN_DUE = (s) => Math.abs(COIN_DIFF(s)) >= 15 && (!V(s).bt_coin_d || V(s).bt_coin_d === TODAY(s) || TODAY(s) - V(s).bt_coin_d >= 7);   // höchstens einmal in sieben Tagen
 const NUM = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const WORD = (n) => NUM[n] || String(n);
+
+// Pointe nur beim ersten Mal, danach wechselnde kurze Fassungen: ONCE(k, erster, liste) als Text, danach MARK(k, wann) als eigener Schritt.
+const PICK = (s, list) => list[TODAY(s) % list.length];
+const ONCE = (k, first, list) => (s) => V(s)["bt_1_" + k] ? PICK(s, list) : first;
+const MARK = (k, when) => ({ when: (s) => !V(s)["bt_1_" + k] && when(s), run: (s) => { V(s)["bt_1_" + k] = 1; } });
 
 // ── Nathans Thema des Abends (höchstens eins, jedes einmal) ──
 const TOPIC = (s) => {
@@ -88,14 +97,26 @@ const THOUGHTS = (s) => {
   if (RANKED(s)) out.push(RANKED_WON(s) ? "A ranked game, stamped and won. Row " + MYROW(s) + ", as of tonight. I'm going to check the board in the morning like an idiot."
     : "A ranked game, lost. The stamp doesn't care how close it was. Neither, I suspect, does the ladder.");
   const n = NEW_NAMES(s); if (n >= 3) out.push(WORD(n).replace(/^./, c => c.toUpperCase()) + " new names today. I'll have them straight by the weekend. Probably.");
-  const c = COIN_DIFF(s);
-  if (c >= 15) out.push("More coins in my pocket than this morning. Aunt Dee would want to know how, and then she'd want half.");
-  else if (c <= -15) out.push("My pockets are lighter than this morning. Aunt Dee would ask what I've got to show for it. Good question.");
-  if (!out.length) out.push(["Another day on Caldera. Under the floor the sea goes on breathing, as if none of it were anything special.",
-    "I keep expecting to wake up above the laundromat, with the dryers going downstairs. I keep not.",
-    "Somewhere up the hill the ladder board is waiting for its morning clatter. So am I, sort of."][TODAY(s) % 3]);
+  if (COIN_DUE(s)) out.push(COIN_TEXT(s));
+  if (!out.length && TODAY(s) % 2) out.push(TODAY(s) === 5
+    ? "I keep expecting to wake up above the laundromat, with the dryers going downstairs. I keep not."
+    : PICK(s, ["Another day on Caldera. Under the floor the sea goes on breathing, as if none of it were anything special.",
+      "Somewhere up the hill the ladder board is waiting for its morning clatter. So am I, sort of.",
+      "I knew the way back without thinking about it. That must have happened at some point. I didn't notice when.",
+      "There's sand in the bed. There is always going to be sand in the bed.",
+      "I'm too tired to think of anything clever. It's quite restful.",
+      "That's the fan. That's the sea. That's whoever lives under the floorboards. I've stopped having to check.",
+      "Tomorrow. I used to say that word differently."]));
   return out.slice(0, 2);
 };
+const COIN_TEXT = (s) => { const cd = V(s).bt_coin_d, first = !cd || cd === TODAY(s) && V(s).bt_coin_n === 1;
+  return COIN_DIFF(s) > 0
+    ? (first ? "More coins in my pocket than this morning. Aunt Dee would want to know how, and then she'd want half."
+      : PICK(s, ["More coins than this morning. I should put some of them somewhere I can't reach.", "I'm up on the day. I've counted it twice, which says more about me than about the coins."]))
+    : (first ? "My pockets are lighter than this morning. Aunt Dee would ask what I've got to show for it. Good question."
+      : PICK(s, ["Lighter pockets than this morning. It went on things. They seemed like good things at the time.", "I spent more than I made today. That sentence sounds better in the dark."])); };
+const COIN_MARK = { when: (s) => COIN_DUE(s) && THOUGHTS(s).indexOf(COIN_TEXT(s)) >= 0 && V(s).bt_coin_d !== TODAY(s),
+  run: (s) => { V(s).bt_coin_n = (V(s).bt_coin_n || 0) + 1; V(s).bt_coin_d = TODAY(s); } };
 const TH = (i) => ({ when: (s) => THOUGHTS(s).length > i, think: true, text: (s) => THOUGHTS(s)[i] || "" });
 
 STORY.bedtime = {
@@ -112,26 +133,39 @@ scene("bedtime", {
     { when: (s) => !HOME(s) && ROW(s) && !FREYA_TONIGHT(s) && PORCH(s), text: (s) => LATE(s) ? "The row is dark from end to end. You get up off the step; the door of bungalow 7 is right behind you." : "The porch lamps along the row are going out, one by one. You get up off the step; the door is right behind you." },
     { when: (s) => !HOME(s) && ROW(s) && !FREYA_TONIGHT(s) && !PORCH(s), text: (s) => LATE(s) ? "The row is dark from end to end. You count the doors to bungalow 7 by feel." : "Bungalow 7 is a few doors along the row. One by one, the porch lamps are going out." },
     { when: (s) => !HOME(s) && !ROW(s) && COMMONS(s), text: "Back across the sand to bungalow 7, shoes in your hand, the sea loud on your left." },
-    { when: (s) => !HOME(s) && !COMMONS(s) && !LATE(s), text: "The day is done with you, even if you are not quite done with it. You walk back down to the Commons the long way, past the lamp posts and the sleeping Quad, and the sea gets louder with every step." },
+    { when: (s) => !HOME(s) && !COMMONS(s) && !LATE(s), text: ONCE("walk", "The day is done with you, even if you are not quite done with it. You walk back down to the Commons the long way, past the lamp posts and the sleeping Quad, and the sea gets louder with every step.",
+      ["You walk back down to the Commons, lamp post by lamp post.", "Down the path to the Commons, with the sea getting louder.", "It is a longer walk back than it was going up.", "You take the path down to the Commons. Your feet know it by now.", "The lamps are lit along the path. You follow them down to the row."]) },
+    MARK("walk", (s) => !HOME(s) && !COMMONS(s) && !LATE(s)),
     { when: (s) => !HOME(s) && !COMMONS(s) && LATE(s), text: "It is well past midnight by the time you get back down to the Commons. The row is dark from end to end; only the surf is still up." },
     { when: (s) => !HOME(s), run: (s) => { V(s).bt_walk = 1; } },
     { when: (s) => !HOME(s), sfx: "footstep" },
     { when: (s) => !HOME(s), goto: "commons_room", travel: 0 },
     { bg: "commons_room" },
-    { when: (s) => !!V(s).bt_walk, text: (s) => "Bungalow 7. The door sticks, as always, and then gives. " + (NATHAN_UP(s) ? "The bulb is still on." : NATHAN_IN(s) || BAYLEE_IN(s) ? "The bulb is off." : "The room is empty and smells of sunscreen.") },
+    { when: (s) => !!V(s).bt_walk, text: (s) => ONCE("door", "Bungalow 7. The door sticks, as always, and then gives.",
+      ["Bungalow 7. The door gives on the second push.", "Bungalow 7. You know by now where to lift the door so that it doesn't scrape.", "Bungalow 7. Some of the beach comes in with you.", "You let yourself into bungalow 7.", "Bungalow 7. The door is in a good mood tonight."])(s) + " " + (NATHAN_UP(s) ? "The bulb is still on." : NATHAN_IN(s) || BAYLEE_IN(s) ? "The bulb is off." : "The room is empty and smells of sunscreen.") },
+    MARK("door", (s) => !!V(s).bt_walk),
     { when: (s) => !!V(s).bt_walk, run: (s) => { delete V(s).bt_walk; } },
 
     // 2. Baylee
     { when: BAYLEE_UP, show: "baylee" },
-    { when: BAYLEE_UP, say: "baylee", text: "\"Night.\" He is already sitting on his bunk with his boots lined up, and he means it as the whole conversation." },
-    { when: (s) => BAYLEE_IN(s) && !BAYLEE_UP(s) && !LATE(s), text: "Baylee is a long shape under a blanket, face to the wall. After ten, Baylee is furniture, and he would be the first to say so, if he were awake to say anything." },
-    { when: (s) => BAYLEE_IN(s) && !BAYLEE_UP(s) && !LATE(s) && TODAY(s) % 3 === 1, text: "He says something into the pillow. It might be \"night\". It might be \"Daisy\"." },
-    Object.assign(LEARN("baylee_8"), { when: (s) => BAYLEE_IN(s) && !BAYLEE_UP(s) && !LATE(s) && TODAY(s) % 3 === 1 }),
+    { when: BAYLEE_UP, say: "baylee", text: ONCE("bup", "\"Night.\" He is already sitting on his bunk with his boots lined up, and he means it as the whole conversation.",
+      ["\"Night.\"", "\"Long day.\" A pause. \"Night.\"", "\"Night.\" He moves his boots an inch, so that you won't trip on them.", "He nods. \"Night.\"", "\"Night, Rowan.\""]) },
+    MARK("bup", BAYLEE_UP),
+    { when: (s) => BAYLEE_IN(s) && !BAYLEE_UP(s) && !LATE(s), text: ONCE("bdown", "Baylee is a long shape under a blanket, face to the wall. After ten, Baylee is furniture, and he would be the first to say so, if he were awake to say anything.",
+      ["Baylee is asleep already, one big hand hanging off the edge of the bunk.", "Baylee is asleep. His boots stand at the foot of the bunk, side by side.", "Baylee is a long shape under a blanket, breathing slowly.", "Baylee sleeps the way he does everything: without a word about it.", "Baylee is asleep, his hat on the bedpost above him."]) },
+    MARK("bdown", (s) => BAYLEE_IN(s) && !BAYLEE_UP(s) && !LATE(s)),
+    { when: (s) => BAYLEE_IN(s) && !BAYLEE_UP(s) && !LATE(s) && !V(s).bt_1_daisy && TODAY(s) % 3 === 1, text: "He says something into the pillow. It might be \"night\". It might be \"Daisy\"." },
+    Object.assign(LEARN("baylee_8"), { when: (s) => BAYLEE_IN(s) && !BAYLEE_UP(s) && !LATE(s) && !V(s).bt_1_daisy && TODAY(s) % 3 === 1 }),
+    MARK("daisy", (s) => BAYLEE_IN(s) && !BAYLEE_UP(s) && !LATE(s) && TODAY(s) % 3 === 1),
+    { when: (s) => BAYLEE_IN(s) && !BAYLEE_UP(s) && !LATE(s) && TODAY(s) % 9 === 8, text: "\"Gate,\" says Baylee, in his sleep, quite calmly, to somebody who has left one open." },
 
     // 3. Nathan
-    { when: (s) => NATHAN_IN(s) && !NATHAN_UP(s) && !LATE(s), text: "Nathan is asleep, flat on his back, snoring like a friendly chainsaw at a great distance." },
+    { when: (s) => NATHAN_IN(s) && !NATHAN_UP(s) && !LATE(s), text: ONCE("snore", "Nathan is asleep, flat on his back, snoring like a friendly chainsaw at a great distance.",
+      ["Nathan is snoring. You hardly hear it anymore.", "Nathan is asleep with the notebook open on his face. It flutters.", "Nathan snores, stops, seems to think about it, and snores again.", "Nathan is asleep with one foot out of the bunk.", "Nathan is asleep, and for once almost quiet.", "Nathan is asleep and explaining something to somebody."]) },
+    MARK("snore", (s) => NATHAN_IN(s) && !NATHAN_UP(s) && !LATE(s)),
     { when: NATHAN_UP, show: "nathan" },
-    { when: (s) => NATHAN_UP(s) && !TOPIC(s), say: "nathan", text: (s) => ["\"Rowan! You're back! Night! I mean: hello, and then night!\"", "\"Night, Rowan.\" He is already under the sheet, with the notebook on his chest like a cat.", "\"Lights in five,\" Nathan announces, to nobody, with great authority. It is never five."][TODAY(s) % 3] },
+    { when: (s) => NATHAN_UP(s) && !TOPIC(s), say: "nathan", text: (s) => ["\"Rowan! You're back! Night! I mean: hello, and then night!\"", "\"Night, Rowan.\" He is already under the sheet, with the notebook on his chest like a cat.", "\"Lights in five,\" Nathan announces, to nobody, with great authority. It is never five.",
+      "\"Night! I had something to tell you and I've forgotten it. It was GOOD, though.\"", "\"Oh good, you're back. I was staying awake to check, and now I can stop.\"", "\"Night, Rowan! Same again tomorrow!\" He thinks about it. \"Different, though.\"", "\"Did you eat? Okay. Night!\""][TODAY(s) % 7] },
     { when: T("porch"), jump: "porch" },
     { when: T("rally"), jump: "rally" },
     { when: T("rkw"), jump: "rkw" },
@@ -240,8 +274,11 @@ scene("bedtime", {
     { label: "review" },
     TH(0),
     TH(1),
-    { when: NATHAN_UP, text: "Nathan clicks off the bulb. \"Night, Rowan. Night, Baylee. Night, fan.\" The fan, being a fan, says nothing." },
-    { when: (s) => !NATHAN_UP(s), text: "You kick off your shoes and lie down. The fan goes on ticking." }
+    COIN_MARK,
+    { when: NATHAN_UP, text: ONCE("fan", "Nathan clicks off the bulb. \"Night, Rowan. Night, Baylee. Night, fan.\" The fan, being a fan, says nothing.",
+      ["The bulb goes off. \"Night, everybody,\" Nathan tells the ceiling.", "\"Night,\" says Nathan, and the bulb goes off.", "Nathan clicks off the bulb and finds his bunk on the second try.", "The bulb goes off. In the dark Nathan drops a pencil and says sorry to it.", "Nathan clicks off the bulb. \"Night, Rowan. Night, Baylee. Night, fan.\"", "Nathan clicks off the bulb and is asleep before he has finished saying so."]) },
+    MARK("fan", NATHAN_UP),
+    { when: (s) => !NATHAN_UP(s), text: (s) => PICK(s, ["You kick off your shoes and lie down. The fan goes on ticking.", "You find your bed by feel and lie down.", "You lie down. Above you the fan goes round.", "You lie down. The surf does the rest.", "You get your shoes off, eventually, and lie down."]) }
   ]
 });
 

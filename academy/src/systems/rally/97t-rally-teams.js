@@ -236,7 +236,7 @@ scene("rl_notice", { steps: [
 // (Ranked lad_played_inya oder Freizeitduell dw_inya), erinnert sie ihn daran; hat er gespielt, hakt sie es ab.
 const PLAYED_INYA = (s) => !!((s.flags || {}).lad_played_inya || ((s.duels || {}).dw_inya));
 const AFTER2 = (s) => !!(s.flags || {}).or_inya_after_two && !PLAYED_INYA(s);
-const AFTER2_LINE = (s) => "\"You said after two.\" Flat. \"" + (s.minutes > 955 ? "It's gone four" : "It's ten to four") + ". I kept the seat opposite till half past three.\"";
+const AFTER2_LINE = (s) => "\"You said after two.\" Flat. \"" + (s.minutes >= 960 ? "It's past four" : s.minutes > 955 ? "It's nearly four" : "It's ten to four") + ". I kept the seat opposite till half past three.\"";
 scene("rl_start", { steps: [
   KN_SNAP,
   { when: (s) => !(s.flags || {}).rl_notice, text: "At ten to four every phone in the first year buzzes at once, a sound like a startled hive." },
@@ -408,7 +408,7 @@ scene("rl_tv", { steps: [
 const atState = (s) => {
   const n = mine(s), t = RL.tokens(s), a = AUC(s);
   if (a.done && a.won) return "\"We bought a marble at a fish auction, Vance. Clemmie will never believe it. I'm writing to her tonight. You'll be in it. Flatteringly.\"";
-  if (a.done && !a.won && RL.failed(s, "auction")) return "\"Lost a fish auction. A Beaumont-Lyle, outbid on a marble by a girl with a clipboard. Never speak of it. Five from the other nine, then.\"";
+  if (a.done && !a.won && RL.failed(s, "auction")) return "\"Lost a fish auction. A Beaumont-Lyle, outbid on a marble by " + ({ inya: "a girl with a bunny clip", jessica: "one lace glove", livvie: "a clipboard" }[a.lead] || "a hall full of fishmongers") + ". Never speak of it. Five from the other nine, then.\"";
   if (n >= 3) return "\"" + WORD(n).replace(/^./, c => c.toUpperCase()) + " marbles. I've stopped pretending not to care, old thing. It's exhausting, caring. How do you all do it?\"";
   if (n === 0 && t > 0) return "\"No marbles yet, but " + WORD(t) + " token" + (t === 1 ? "" : "s") + ". I tried to tip a fisherman with one. Victoria confiscated it. Fair.\"";
   return ["\"" + (n ? WORD(n).replace(/^./, c => c.toUpperCase()) + " marble" + (n === 1 ? "" : "s") : "No marbles yet") + ". We're doing splendidly. I assume. Nobody tells a Herring anything.\"",
@@ -640,16 +640,24 @@ scene("rl_tm_jessica", { steps: [
 ] });
 
 // ── Vier Teams, die stehen bleiben (kurz) ──
+// Schlusszeile je Team: Murmelstand (n) in der Stimme der Figur
+const MARB = (n) => WORD(n) + " marble" + (n === 1 ? "" : "s");
+const MINI_END = {
+  branden: (n) => n ? "\"We've got " + MARB(n) + " and that's a SECRET. You didn't hear it. TRIXIE. They didn't hear it.\"" : "\"No marbles YET. That's called pacing. Runners do it.\"",
+  fiona: (n) => n ? "\"We hold " + MARB(n) + ". They are cold and make a small sound together. I approve of them.\"" : "\"We hold no marbles. One arrives with nothing and one leaves with nothing. In between there is a sheet.\"",
+  tobias: (n) => n ? "\"" + WORD(n).replace(/^./, c => c.toUpperCase()) + ".\" He opens his hand far enough for you to count, closes it, and goes back to watching the street." : "\"None.\" He shows you an empty palm, unbothered, and goes back to watching the street.",
+  sammy: (n) => n ? "\"" + MARB(n).replace(/^./, c => c.toUpperCase()) + ".\" Very low, very slow. Then, most of an octave up: \"Is that good? I think that's good.\"" : "\"We have gathered… nothing.\" Low as a cellar. Then, most of an octave up: \"Yet. We only just sat down.\"",
+};
 const MINI = {
-  branden: [SAY("branden")("\"Herrings! We're the Sprats! We're SMALLER fish but we're FASTER!\" He bounces on his toes. \"The kids at the harbor beat me. Twice. They're NINE.\""), SAY("trixie")("\"Nine and three-quarters. The girl told us. Twice.\"")],
+  branden: [SAY("branden")((s) => "\"Herrings! We're the Sprats! We're SMALLER fish but we're FASTER!\" He bounces on his toes. " + (step(s) ? "\"The kids at the harbor beat me. Twice. They're NINE.\"" : "\"We're doing the kids at the harbor first. They're NINE. It's basically a free marble.\"")), SAY("trixie")("\"Nine and three-quarters. The girl told us. Twice.\"")],
   fiona: [SAY("fiona")("\"The Squids are taking a dignified pause in the churchyard.\" She arranges her lace. \"Ed climbed something. Teobalt wrote it down.\""), SAY("teobalt")("\"For the record. The shipyard man makes you hold out for so many turns. Count them yourself. He counts slowly.\"")],
-  tobias: [SAY("tobias")("\"Groupers.\" Nothing else follows."), SAY("hedda")("\"We are three marbles behind and Rafa has found a bakery.\" Furious. \"It's a very good bakery.\"")],
+  tobias: [SAY("tobias")("\"Groupers.\" Nothing else follows."), SAY("hedda")("\"We are behind schedule and Rafa has found a bakery.\" Furious. \"It's a very good bakery.\"")],
   sammy: [SAY("sammy")("\"The Anchovies are resting.\" He spreads his long black coat over a bollard and sits on it. \"Leona says the customs papers are a mystery novel with one page misprinted. Eloise is drawing the cranes.\""), SAY("leona")("\"Only one line, though.\" Even, mild, a little apologetic. \"Somebody always gets one small thing wrong. I like finding out who, and why.\"")],
 };
 for (const [k, lines] of Object.entries(MINI)) scene("rl_tm_" + k, { steps: [
   { show: RL.TEAMS[k].members.slice(1) },
   ...lines,
-  { say: k, alias: DA()[k], text: (s) => "\"" + (theirs(s, k) ? WORD(theirs(s, k)).replace(/^./, c => c.toUpperCase()) + " marble" + (theirs(s, k) === 1 ? "" : "s") : "No marbles yet") + ". Go on, then. Shoo.\"" },
+  { say: k, alias: DA()[k], text: (s) => MINI_END[k](theirs(s, k)) },
 ] });
 
 // ═══════════ Finale: Team-Gauntlet am Market Square ═══════════

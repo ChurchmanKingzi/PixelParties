@@ -49,7 +49,7 @@ const me = (s) => { try { return INIT(s) + ". " + LNAME(s); } catch (e) { return
 const NOTES = {
   cards: { src: "The cards, copied out by Noor", kept: true,
     text: "Arthor, the King of Blackport: \"Whenever this Hero casts a Spell while your opponent has more than 1 card in their hand, they must discard 1 card of their choice.\" Thieving Strike: \"If a target your opponent controls takes damage from this Attack, you may choose a random card from your opponent's hand and add it to your hand.\" Controlled Attack (a Spell): \"Choose a Hero your opponent controls. You may use that Hero's Abilities and active effect this turn as if you controlled it. This counts as an additional Action.\" Golden Ankh: \"Choose a defeated Hero you control and revive it with 100 HP. At the end of this turn, that Hero is defeated again. That effect cannot be negated.\"",
-    note: "The text is the text. Nothing on the King's card says 'unless'." },
+    note: "The text is the text. Nothing on the King's card says 'unless'. Thieving Strike is the one Attack for Toras on Mr. Stahl's printed list." },
   ansel: { src: "Ansel Pruitt, the judge", kept: true,
     text: "He called it at the table: the discard was void, the Ankh went back to Mr. Sloane's hand, play on. His reason: Controlled Attack counts as an additional Action, so it does not set off the King. He was not sure of the reason, which is why he wrote to the committee.",
     note: "The decision is a fact. The reason is a claim. Test the claim against the card." },
@@ -75,7 +75,7 @@ const NOTES = {
     note: "A red card in Mr. Stahl's hand. It came out of Mr. Sloane's. The Strike happened, and it happened before anybody called the judge." },
   courier: { src: "The Caldera Courier, the week of the final", kept: false,
     text: "\"STAHL'S KING STRIPS SLOANE; JUDGE PRUITT RULES FOR THE MARKET MAN.\" A quarter column. It has Toras swinging a Heavy Hit.",
-    note: "Set aside. Heavy Hit takes no cards. Journalists round." }
+    note: "Set aside. There was no Heavy Hit on Mr. Stahl's list. Journalists round." }
 };
 const ORDER = ["cards", "ansel", "vigo", "maeve", "photo", "merrick_a", "merrick_b", "merrick_c", "courier"];
 const EVID = ["vigo", "maeve", "photo", "merrick_a", "courier"];   // zählt für count (Merrick einmal)

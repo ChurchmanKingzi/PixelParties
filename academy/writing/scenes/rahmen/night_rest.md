@@ -30,8 +30,8 @@ Ruhig, kurz, sinnlich.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~88 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `night_rest` — 46d-wake.js:39 · ~88 Wörter
+**Code-Szenen** (1, zusammen ~178 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `night_rest` — 46d-wake.js:51 · ~178 Wörter
 
 **Auslöser:**
 - aufgerufen von `sleep` in `sleep` (täglich, „Schlafen und Aufwachen“)
@@ -43,7 +43,7 @@ Ruhig, kurz, sinnlich.
 - keine
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
-- Rowan erfährt nathan_2 („He snores, leaves wet towels on other people's beds and eats in his.“) — wenn pp_day2_note && WD(s) % 3 === 0
+- Rowan erfährt nathan_2 („He snores, leaves wet towels on other people's beds and eats in his.“) — wenn pp_day2_note && ((V(s).night_n || 0) % 6) === i
 
 **Figuren (Anzahl Redezeilen):** —
 

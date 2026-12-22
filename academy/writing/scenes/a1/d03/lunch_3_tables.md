@@ -43,8 +43,8 @@ Vier Tischszenen mit je einem eigenen Witz und einer stilleren Stelle (Branden-P
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~1922 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lt3_nathan` — 46g-lunch.js:69 · ~522 Wörter
+**Code-Szenen** (4, zusammen ~1933 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `lt3_nathan` — 46g-lunch.js:69 · ~533 Wörter
 - `lt3_love` — 46g-lunch.js:93 · ~368 Wörter
 - `lt3_commons` — 46g-lunch.js:116 · ~450 Wörter
 - `lt3_far` — 46g-lunch.js:141 · ~582 Wörter
@@ -89,8 +89,8 @@ Vier Tischszenen mit je einem eigenen Witz und einer stilleren Stelle (Branden-P
   - „"Both halves sounded good."“ → Rowan erfährt cas_x_quiet_here („After his announcer's roll-call answer in Lore he adds a small, quiet 'here', and he know…“); Affection cas +1 (Liked the quiet half)
   - „Keep your head in your tray.“
 - `lt3_far` Auswahl
-  - „Add a third nice thing.“ → Rowan erfährt mikoto_x_nice_list („He keeps a 'nice list' of things that went well, in ink.“); Affection mikoto +1 (Added to the nice list)
-  - „"Nineteen's wrong. Nineteen's the nice list."“ → Rowan erfährt mikoto_x_nice_list („He keeps a 'nice list' of things that went well, in ink.“)
+  - „Add a third nice thing.“ → Rowan erfährt mikoto_x_nice_list („The back of his notebook is a 'nice list' of things that went well, in ink, with a page f…“); Affection mikoto +1 (Added to the nice list)
+  - „"Nineteen's wrong. Nineteen's the nice list."“ → Rowan erfährt mikoto_x_nice_list („The back of his notebook is a 'nice list' of things that went well, in ink, with a page f…“)
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - Rowan erfährt nathan_x_no_secrets_left („He says he has no secrets left, because he has told each one to somebody within the hour,…“) (`lt3_nathan`)
@@ -101,5 +101,5 @@ Vier Tischszenen mit je einem eigenen Witz und einer stilleren Stelle (Branden-P
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `lt3_nathan_promise` → `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“)
-- weiß `mikoto_x_nice_list` („He keeps a 'nice list' of things that went well, in ink.“) → Freetime mikoto
+- weiß `mikoto_x_nice_list` („The back of his notebook is a 'nice list' of things that went well, i…“) → Freetime mikoto
 <!-- GEN:END -->

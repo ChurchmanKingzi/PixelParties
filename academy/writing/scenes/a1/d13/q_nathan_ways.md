@@ -35,14 +35,14 @@ Drei Temperaturen: Tavita ruhig und groß, Bex schnell und großzügig (sie scha
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (7, zusammen ~2003 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_nathan_tavita` — 71-q-nathan.js:535 · ~198 Wörter
-- `q_nathan_bex` — 71-q-nathan.js:553 · ~176 Wörter
-- `q_nathan_air` — 71-q-nathan.js:568 · ~410 Wörter
-- `q_nathan_air_heard` — 71-q-nathan.js:887 · ~133 Wörter
-- `q_nathan_challenge` — 71-q-nathan.js:597 · ~358 Wörter
-- `q_nathan_charter` — 71-q-nathan.js:643 · ~453 Wörter
-- `q_nathan_stall` — 71-q-nathan.js:856 · ~275 Wörter
+**Code-Szenen** (7, zusammen ~1988 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_nathan_tavita` — 71-q-nathan.js:548 · ~198 Wörter
+- `q_nathan_bex` — 71-q-nathan.js:566 · ~176 Wörter
+- `q_nathan_air` — 71-q-nathan.js:581 · ~400 Wörter
+- `q_nathan_air_heard` — 71-q-nathan.js:900 · ~133 Wörter
+- `q_nathan_challenge` — 71-q-nathan.js:610 · ~358 Wörter
+- `q_nathan_charter` — 71-q-nathan.js:656 · ~453 Wörter
+- `q_nathan_stall` — 71-q-nathan.js:869 · ~270 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_tavita_evening1` in Freetime tavita

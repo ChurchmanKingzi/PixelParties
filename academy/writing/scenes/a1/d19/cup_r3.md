@@ -17,7 +17,7 @@ status: neu
 Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Blick oder zwei Wörter halten sie; Coaching bringt „Hold.“
 
 ## Festgelegt
-- Duell `cup_r3`, Gegner `vars.cup_o3`; `vars.cup_rana`: steady/coach/choke (Standard laut Bibel: sie verschluckt sich).
+- Duell `cup_r3`, Gegner `vars.cup_o3` (bei 2–0 Magnus, bei 1–1 Sammy, Tobias oder Mikoto, nie Ashton: sonst stimmt die feste Setzliste nicht); `vars.cup_rana`: steady/coach/choke (Standard laut Bibel: sie verschluckt sich).
 
 ## Ton
 Angespannt, still um Ranas Tisch.
@@ -29,7 +29,7 @@ Angespannt, still um Ranas Tisch.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1559 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_r3` — 55h-freshman-cup.js:611 · ~1559 Wörter
+- `cup_r3` — 55h-freshman-cup.js:612 · ~1559 Wörter
 
 **Auslöser:**
 - Ereignis `cup_r3` → `cup_r3`, Tag 19 12:00–15:00

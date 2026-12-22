@@ -139,6 +139,7 @@ Leise, mild, trocken – Leonas Witz ist so unbewegt, dass Rowan erst eine Sekun
 - `leona_said_face` → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“)
 - `leona_said_novels` → Freetime leona, Logik in 93-talk-g1.js
 - `leona_ferry_met` → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“)
+- weiß `leona_1` („Nobody remembers seeing her at any qualifier, and she changes the sub…“) → `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
 - `leona_asked_form` → Freetime leona, Logik in 93-talk-g1.js
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - weiß `maisie_x_talks_to_machines` („She talks to machines like animals: pats a mended lamp and says good …“) → Freetime teobalt

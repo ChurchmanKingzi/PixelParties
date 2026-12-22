@@ -26,7 +26,7 @@
 //   mn_cushion_rowan (Rowan warf das Kissen) · mn_shushed · mn_fed_line · mn_reel_helped · mn_parrot_real / mn_parrot_fake ·
 //   Platz-Szenen: mn_inya_overboard (Inya hat es gesagt), mn_inya_teased, mn_pippa_shot_rowan, mn_pippa_shot_by_rowan,
 //   mn_pippa_victoria, mn_tomi_tin, mn_tomi_gran, mn_tomi_crook, mn_bex_story, mn_bex_gossip, mn_marit_quiet, mn_marit_shoulder,
-//   mn_marit_toomuch, mn_marit_cushion_asked.
+//   mn_marit_toomuch, mn_marit_cushion_asked, mn_fiona_asked, mn_fiona_hand, mn_fiona_film (nur Fiona-Route).
 // Variablen: mn_seat (Platz), mn_bet (Tomis Buch: 1 = Marit ist still, bevor das Schiff aus dem Hafen ist; 2 = danach).
 // Wissen: Fragment data/knowledge/k44.json (neue Fakten mit _x_; Fundstellen für alle LEARN/TELL hier).
 (function(world, scene){
@@ -46,9 +46,9 @@ const NOT = (f) => (s) => !f(s);
 const ROUTE = (id) => (s) => !!(STORY.romance && STORY.romance.route(s) === id);
 // Hat Rowan Pippa schon mit ihrer eigenen Kamera fotografiert (Ankunft/Freetime, Truth or Dare, Mixer-Date)?
 const PIPPA_SHOT = (s) => !!s.flags.pippa_photographed || !!s.flags.tod_pippa_photo || !!s.flags.date_pippa_photo;
-const SEATS = ["marit", "inya", "pippa", "tomi", "bex"];
+const SEATS = ["marit", "inya", "pippa", "tomi", "bex", "fiona"];
 const TO = (m) => ({ run: (s) => { if (s.minutes < m) s.minutes = m; } });   // Uhr mindestens auf m (Film läuft nach Plan, auch bei spätem Kommen)
-const NAME = { marit: "Marit", inya: "Inya", pippa: "Pippa", tomi: "Tomi", bex: "Bex" };
+const NAME = { marit: "Marit", inya: "Inya", pippa: "Pippa", tomi: "Tomi", bex: "Bex", fiona: "Fiona" };
 const ALIAS = { marit: "Girl with orange bows", inya: "Girl with the bunny clip", pippa: "Girl with a camera", tomi: "Boy with a binder",
   bex: "Girl with a cat-eared headset", junho: "Boy with a row of boxes", mikoto: "Apologetic boy", fiona: "Girl in black lace", sammy: "Boy in a long black coat" };
 const SAY = (id, text, extra) => Object.assign({ say: id, alias: ALIAS[id], text }, extra || {});
@@ -56,7 +56,7 @@ const SAY = (id, text, extra) => Object.assign({ say: id, alias: ALIAS[id], text
 // ── Wer wo sitzt (Raum campus_east__5: Leinwand oben in der Mitte, Tür unten; Blick nach Norden) ──
 //   Marit vorn auf dem Boden direkt unter der Leinwand (neben ihr ein leeres Kissen), Inya auf dem grünen Sofa, Pippa rechts an
 //   der Wand, Jun-ho und Mikoto auf dem roten Sofa links, Bex hinten am Tisch mit dem Projektor, Tomi an der Tür mit dem Karton,
-//   Fiona und Sammy (ab sf_stage 2) hinten links auf dem blauen Sofa.
+//   Fiona und Sammy (ab sf_stage 2) hinten links auf dem blauen Sofa; auf der Fiona-Route sitzt Fiona immer dort (mn_p_fiona).
 const ROOM = "campus_east__5";
 const OPEN = (from) => (s) => D11(s) && s.minutes >= from && s.minutes < 1310 && !s.flags.mn_film_done;
 const PEOPLE = [
@@ -67,7 +67,7 @@ const PEOPLE = [
   ["pippa", "mn_p_pippa", 21, 5, OPEN(1170)],
   ["junho", "mn_bg_junho", 2, 5, OPEN(1170)],
   ["mikoto", "mn_bg_mikoto", 3, 5, OPEN(1175)],
-  ["fiona", "mn_bg_sf", 1, 12, AND(OPEN(1185), (s) => SFS(s) >= 2)],
+  ["fiona", "mn_bg_sf", 1, 12, AND(OPEN(1185), (s) => SFS(s) >= 2 || ROUTE("fiona")(s))],
   ["sammy", "mn_bg_sf", 2, 12, AND(OPEN(1185), (s) => SFS(s) >= 2)],
 ];
 for (const [id, sc, x, y, open] of PEOPLE) {
@@ -85,7 +85,7 @@ STORY.movieNight = { PEOPLE, seat: SEAT };
 // Fakt über Rowan mit Text nach Spielverlauf (People-Fenster): wo er saß
 STORY.factText = STORY.factText || {};
 STORY.factText.rowan_x_movie_night = (s) => { const w = (s.vars || {}).mn_seat, N = { marit: "Marit, at the front", inya: "Inya, on the green sofa",
-  pippa: "Pippa, by the wall", tomi: "Tomi, by the door with the popcorn", bex: "Bex, at the projector" };
+  pippa: "Pippa, by the wall", tomi: "Tomi, by the door with the popcorn", bex: "Bex, at the projector", fiona: "Fiona, on the back sofa" };
   return !(s.flags || {}).mn_attended ? null : N[w] ? "He came to the first Movie Night and sat next to " + N[w] + "." : "He came to the first Movie Night and sat on the floor at the back, on his own."; };
 
 // ── Aushang an der Pinnwand (Tag 6–11) ──
@@ -173,6 +173,7 @@ scene("mn_arrive", {
     { jump: "pickback" },
     { label: "pickback" },
     { choice: [
+      { text: "The back sofa. There's a black glove on the cushion next to Fiona.", when: ROUTE("fiona"), steps: [{ set: { mn_seat: "fiona" } }, { text: "Fiona takes the glove off the cushion without turning her head, and you sit down where it was. \"I had it save you a place,\" she says. \"It was getting impatient.\"" }] },
       { text: "Sit on the edge of the projector table.", steps: [{ set: { mn_seat: "bex" } }, { text: "You fold yourself onto the end of the table beside the projector, in the warm draft of its fan." }] },
       { text: "Sit by the door, next to the popcorn.", steps: [{ set: { mn_seat: "tomi" } }, { text: "You sit down on the floor by the door, next to the popcorn box and its keeper." }] },
       { text: "Take the floor at the back, on your own.", steps: [{ set: { mn_seat: "alone" } }, { text: "You sit down on the carpet at the back, with your back against a sofa and nobody's knees in front of you." }] }
@@ -375,13 +376,39 @@ scene("mn_bg_mikoto", {
 });
 scene("mn_bg_sf", {
   steps: [
+    { when: ROUTE("fiona"), scene: "mn_p_fiona" },
+    { when: ROUTE("fiona"), end: true },
     { show: ["fiona", "sammy"] },
     { text: "On the back sofa, in the darkest corner of a dark room, Fiona and Sammy sit side by side in black, like two crows that have come to see a play." },
     SAY("fiona", "\"Sammy is here to study the villain.\" Low and slow. \"Every pirate film has a man in a long coat who is far more interesting than the hero.\""),
     SAY("sammy", "\"I'm studying the coat.\" Then, quickly, in his ordinary voice: \"And the villain.\""),
     { when: (s) => !!s.flags.sf_lesson_glad, ...SAY("fiona", "\"He has also learned to look glad.\" A pause. \"It is his best trick. Do not tell him I said so.\"") },
-    { when: ROUTE("fiona"), text: "Then she inclines her head to you, a quarter of an inch. Sammy sees it, and studies the blank screen very hard." },
     { time: 1 }
+  ]
+});
+// Fiona-Route: eigener Platz auf dem hintersten Sofa (Sammy ist ab sf_stage 2 dabei)
+scene("mn_p_fiona", {
+  steps: [
+    { show: "fiona" },
+    WH((s) => SFS(s) >= 2, { show: ["fiona", "sammy"] }),
+    { when: (s) => !!s.flags.mn_fiona_seen, jump: "again" },
+    { flag: "mn_fiona_seen" },
+    { text: "The back sofa stands in the darkest corner of a dark room. Fiona sits at one end of it, perfectly upright, the parasol across her knees, like somebody who has arrived early for a service and been left in charge." },
+    { when: (s) => !SEAT(s), text: "On the cushion next to her lies a black lace glove, palm up. A second-year comes looking for a seat, sees the glove, and goes to look somewhere else." },
+    { when: (s) => !SEAT(s), ...SAY("fiona", "\"That place is taken,\" she says, when you look at it. \"By you. I had hoped the glove was clear.\"") },
+    WH((s) => SFS(s) >= 2, SAY("sammy", "\"I'm not here,\" says Sammy, from the far arm of the sofa, in the low voice. And in the other: \"I'm studying the villain's coat. I'll look at the coat the whole time. I promise.\"")),
+    { label: "again" },
+    { when: (s) => SEAT(s) === "fiona", jump: "mine" },
+    SEATED_ELSEWHERE("fiona"),
+    { when: (s) => !!SEAT(s), ...SAY("fiona", "\"Then I shall have the back of your head.\" She picks the glove up off the cushion and puts it on. \"It is a good one. Try not to laugh at the wrong moment; I shall see it from here.\"") },
+    { choice: [
+      SIT("fiona", "Sit down where the glove is.", [{ text: "She lifts the glove, and you sit down where it was. She does not move closer. She simply doesn't move away, and rests the parasol across both your knees." }]),
+      WAIT, STAY, LOOK
+    ] },
+    { end: true },
+    { label: "mine" },
+    SAY("fiona", "\"You were gone four minutes. The glove did its best.\""),
+    { choice: [WAIT, { text: "Stretch your legs a minute.", steps: [{ time: 1 }] }] }
   ]
 });
 
@@ -398,6 +425,7 @@ scene("mn_film", {
       { text: "Front, next to Marit.", steps: [{ set: { mn_seat: "marit" } }, { text: "You drop onto the floor beside [[marit|the girl with the orange bows]], on the side away from the empty cushion." }] },
       { text: "The green sofa, next to Inya.", steps: [{ set: { mn_seat: "inya" } }, { text: "You take the gap beside [[inya|the girl with the bunny clip]]. She does not move her deck box. That is the welcome." }] },
       { text: "By the wall, next to Pippa.", steps: [{ set: { mn_seat: "pippa" } }, { text: "You squeeze onto the end of the blue sofa beside [[pippa|the girl with the camera]], who makes a great deal of room very quickly." }] },
+      { text: "The back sofa, next to Fiona.", when: ROUTE("fiona"), steps: [{ set: { mn_seat: "fiona" } }, { text: "There is a black glove on the cushion beside Fiona. She lifts it without looking, and you sit down where it was." }] },
       { text: "By the door, next to the popcorn.", steps: [{ set: { mn_seat: "tomi" } }, { text: "You sit down by the door next to [[tomi|the popcorn boy]] and his box." }] },
       { text: "The projector table.", steps: [{ set: { mn_seat: "bex" } }, { text: "You fold yourself onto the end of the projector table, in the warm draft of its fan." }] },
       { text: "The floor at the back, alone.", steps: [{ set: { mn_seat: "alone" } }, { text: "You sit on the carpet at the back, against a sofa, with nobody's knees in front of you." }] }
@@ -417,7 +445,7 @@ scene("mn_film", {
     WH(ON("bex"), MET("bex", "Bex Calloway")),
     WH(ON("marit"), TELL("marit", "rowan_x_movie_night")), WH(ON("inya"), TELL("inya", "rowan_x_movie_night")),
     WH(ON("pippa"), TELL("pippa", "rowan_x_movie_night")), WH(ON("tomi"), TELL("tomi", "rowan_x_movie_night")),
-    WH(ON("bex"), TELL("bex", "rowan_x_movie_night")),
+    WH(ON("bex"), TELL("bex", "rowan_x_movie_night")), WH(ON("fiona"), TELL("fiona", "rowan_x_movie_night")),
     LEARN("rowan_x_movie_night"),
     { when: (s) => !!s.flags.mn_late, jump: "reel2" },   // zu spät gekommen: der Film läuft schon, Marit ist längst still
     // ── Licht aus (20:00) ──
@@ -463,7 +491,7 @@ scene("mn_film", {
     { text: "On screen the ship clears the harbor, sails filling, the band in the soundtrack going berserk." },
     { when: (s) => !s.flags.mn_cushion_rowan, show: "inya" },
     { when: (s) => !s.flags.mn_cushion_rowan, text: (s) => (s.flags.mn_fed_line ? "[[marit|The girl with the bows]] is on to the parrot's backstory" : "[[marit|The girl with the bows]] is on to the heroine's hat") + " when a cushion comes out of the dark from the direction of the green sofa and hits her squarely in the back of the head." },
-    { when: (s) => !s.flags.mn_cushion_rowan, ...SAY("marit", "\"*Slain,*\" she says, muffled, from the floor. \"By my own *public.*\" And, as promised by the flyer and the calendar, she is silenced.") },
+    { when: (s) => !s.flags.mn_cushion_rowan, ...SAY("marit", "\"*Slain,*\" she says, muffled, from the floor. \"By my own *public.*\" And that, for tonight, is the end of the commentary.") },
     WH((s) => !s.flags.mn_cushion_rowan && ON("inya")(s), { text: "Beside you Inya lowers her throwing arm and looks at the screen as if nothing has happened." }),
     WH((s) => !s.flags.mn_cushion_rowan && ON("inya")(s) && !!s.flags.nm_rings, SAY("inya", "\"Wrist.\" Without looking at you. \"Not shoulder. I told you at the rings.\"")),
     WH((s) => !s.flags.mn_cushion_rowan, LEARN("inya_x_cushion_thrower")),
@@ -479,7 +507,8 @@ scene("mn_film", {
     { text: (s) => "On the green sofa [[inya|the girl with the bunny clip]] says \"Footwork\" in a voice of contempt at every single sword fight." },
     LEARN("inya_x_film_footwork"),
     { when: (s) => SFS(s) >= 2, show: ["fiona", "sammy"] },
-    { when: (s) => SFS(s) >= 2, text: "From the back sofa, very low, Fiona says \"Now: the coat,\" whenever the villain comes on, and Sammy's head comes up like a dog's." },
+    { when: (s) => SFS(s) >= 2 && ON("fiona")(s), text: "Next to you, very low, Fiona says \"Now: the coat,\" whenever the villain comes on, and on the arm of the sofa Sammy's head comes up like a dog's." },
+    { when: (s) => SFS(s) >= 2 && !ON("fiona")(s), text: "From the back sofa, very low, Fiona says \"Now: the coat,\" whenever the villain comes on, and Sammy's head comes up like a dog's." },
     // Die Rolle springt (gegen 20:45)
     { time: 5 }, TO(1243),
     { text: "Halfway through a duel on a yardarm the picture judders, smears sideways, and goes white. The projector makes a sound like a bicycle chain coming off. The room groans." },
@@ -523,6 +552,7 @@ scene("mn_film", {
     { when: ON("pippa"), scene: "mn_dark_pippa" },
     { when: ON("tomi"), scene: "mn_dark_tomi" },
     { when: ON("bex"), scene: "mn_dark_bex" },
+    { when: ON("fiona"), scene: "mn_dark_fiona" },
     { when: (s) => SEAT(s) === "alone" || !SEAT(s), scene: "mn_dark_alone" },
     { time: 10 }, TO(1290),
     // ── Ende (21:40) ──
@@ -558,6 +588,7 @@ scene("mn_film", {
     { when: ON("pippa"), scene: "mn_walk_pippa" },
     { when: ON("tomi"), scene: "mn_walk_tomi" },
     { when: ON("bex"), scene: "mn_walk_bex" },
+    { when: ON("fiona"), scene: "mn_walk_fiona" },
     { when: (s) => SEAT(s) === "alone" || !SEAT(s), scene: "mn_walk_alone" }
   ]
 });
@@ -621,7 +652,7 @@ scene("mn_dark_marit", {
         NOTE("marit", "Keeps the cushion beside her at movie night empty: 'Saved.' She won't say for whom."),
         { jump: "odone" },
         { label: "deep" },
-        SAY("marit", "\"Saved.\" A long pause, long for her. \"For somebody who used to clap at everything I did. In the living room. Every play.\" She stops. \"Not here. That's all. That's the whole sentence.\""),
+        SAY("marit", "\"Saved.\" A long pause, long for her. \"For somebody who used to clap at everything I did. In the living room. Every play.\" She stops. \"Not here. That's all.\""),
         LEARN("marit_x_saved_cushion"),
         NOTE("marit", "The empty cushion is saved for somebody who used to clap at every play she put on in the living room. Not here."),
         AFF("marit", 1, "Asked about the cushion, and let it be"),
@@ -736,7 +767,7 @@ scene("mn_dark_pippa", {
       ] },
       { text: "\"Only if I get to take one of you.\"", when: (s) => AF(s, "pippa") >= 5 || !!s.flags.tod_named_pippa || !!s.flags.tod_kissed_pippa || KNOWS(s, "pippa_x_golden_hour_date") || !!s.flags.tod_pippa_photo, steps: [
         ME("\"Only if I get to take one of you.\""),
-        { text: "She goes completely still, which for Pippa is a very loud thing to do." },
+        { text: "She goes completely still. Even the strap stops swinging." },
         WH(NOT(PIPPA_SHOT), SAY("pippa", "\"Of me?\" A whisper. \"Nobody ever —\" She stops. Then, before she can change her mind, she lifts the strap over her head and puts the camera in your hands. It is heavier than it looks, and warm.")),
         WH(PIPPA_SHOT, SAY("pippa", "\"Of me? Again?\" A whisper. \"You're making a habit of it.\" Then, before she can change her mind, she lifts the strap over her head and puts the camera in your hands.")),
         SAY("pippa", "\"Breathe out. Hold it. Count four. Don't look at me while you count, look at the picture.\""),
@@ -796,7 +827,7 @@ scene("mn_dark_tomi", {
       { text: "\"Who's all this for, Tomi? The tin.\"", when: (s) => AF(s, "tomi") >= 4 || KNOWS(s, "tomi_x_ground_floor"), steps: [
         ME("\"Who's all this for, Tomi? The tin.\""),
         { text: "For a while he doesn't answer. On screen somebody buries the chest, which he plainly thinks is idiotic." },
-        SAY("tomi", "\"Tomorrow's a post Friday.\" Low. \"Every second Friday, a money order goes to my gran. Harbor counter, half past eight, before the market.\""),
+        SAY("tomi", "\"Tomorrow's a post Friday.\" Low. \"Every second Friday, a money order goes to my gran. Harbor counter, after class, before Cati's lot shuts it.\""),
         LEARN("tomi_6"),
         NOTE("tomi", "Every second Friday he sends a money order to his grandmother from the harbor post counter."),
         WH((s) => KNOWS(s, "tomi_x_ground_floor"), ME("\"For the flat. The ground floor.\"")),
@@ -832,7 +863,7 @@ scene("mn_dark_bex", {
             ME("\"Nice dodge. Try again.\""),
             { text: "She looks at you for a long moment. In the projector light her face is all edges." },
             { when: (s) => AF(s, "bex") >= 7, jump: "deep" },
-            SAY("bex", "\"Off the record?\" Very low. \"I like it in here. In the dark everybody's looking the same way, and nobody's looking at you. That's the whole story.\""),
+            SAY("bex", "\"Off the record?\" Very low. \"I like it in here. In the dark everybody's looking the same way, and nobody's looking at you.\" She flicks the reel to keep it honest. \"Not much of a scoop, is it.\""),
             LEARN("bex_x_likes_cinema_dark", "bex_8"),
             AFF("bex", 1, "Didn't let her dodge"),
             { flag: "mn_bex_story" },
@@ -872,6 +903,53 @@ scene("mn_dark_bex", {
         { flag: "mn_bex_gossip" }
       ] }
     ] }
+  ]
+});
+
+// ───────────────────────── Im Dunkeln: Fiona (nur Fiona-Route) ─────────────────────────
+scene("mn_dark_fiona", {
+  steps: [
+    { show: "fiona" },
+    { text: "Fiona has been marking the deaths. She does it under her breath, out of ten, half a second after each body hits the deck." },
+    SAY("fiona", "\"Four. He put a hand out.\" A sword goes in. \"Six. The knees were honest.\""),
+    { text: "Then, on the screen, they bury the first mate at sea. The trumpets stop. Two sailors tip a plank, a white sheet slides over the rail, and somewhere at the front a nose is blown." },
+    { text: "You wait for the number. It doesn't come." },
+    SAY("fiona", "\"They have left his boots on,\" she says instead, very low. \"One takes the boots off. It makes no difference to him. It is for whoever has to stand there and watch.\""),
+    { choice: [
+      { text: "\"What would you have done for him?\"", steps: [
+        ME("\"What would you have done for him?\""),
+        { text: "She turns her head. She looks to see whether it's a joke, and it isn't." },
+        SAY("fiona", "\"Combed his hair. Found him a clean shirt, the good one.\" At once. \"And you go through the pockets, because there's always something, a bit of string or half a biscuit, and you give it to the boy, because the boy'll want —\""),
+        { text: "It has been getting faster, and lighter, and about an octave higher. She hears it. The parasol gets a very straight look." },
+        SAY("fiona", "\"…And then the plank,\" she finishes, from the bottom of the crypt."),
+        LEARN("fiona_like_5", "fiona_x_real_voice"),
+        NOTE("fiona", "At movie night they buried a man at sea with his boots on. She told Rowan how she would have done it, down to what is in the pockets."),
+        AFF("fiona", 2, "Asked how I would have done it"),
+        { flag: "mn_fiona_asked" }
+      ] },
+      { text: "Say nothing. Lay your hand on the sofa, palm up, where the glove was.", steps: [
+        { text: "You don't say anything. You put your hand down on the cushion between you, palm up, the way the glove was lying." },
+        { text: "For most of a reel nothing happens. Then she takes off her own glove, one finger at a time, as if each of them had to be talked into it, and her hand arrives in yours. It is cold, with a knitter's callus on the first finger." },
+        SAY("fiona", "\"It is dark,\" she informs the screen. \"Nobody can be held responsible for anything.\""),
+        NOTE("fiona", "Held Rowan's hand for most of a pirate film, on the grounds that it was dark."),
+        AFF("fiona", 2, "Held out his hand and waited"),
+        { flag: "mn_fiona_hand" }
+      ] },
+      { text: "\"It's only a film, Fiona.\"", hint: "Dry", steps: [
+        ME("\"It's only a film, Fiona.\""),
+        SAY("fiona", "\"And that is only a sheet.\" She squares the parasol on her own knees. \"I am aware, Mr. Vance. I was speaking professionally.\""),
+        { text: "The next corpse gets a two, out loud." },
+        LEARN("fiona_dislike_3"),
+        AFF("fiona", -1, "Told me it was only a film"),
+        { flag: "mn_fiona_film" },
+        { end: true }
+      ] }
+    ] },
+    { text: "On the screen the cabin boy salutes with the wrong hand. Before it slides out of the picture, the sheet very clearly breathes in." },
+    WH((s) => SFS(s) >= 2, SAY("sammy", "\"He's alive,\" whispers Sammy, appalled, from the arm of the sofa.")),
+    WH((s) => SFS(s) < 2, SAY("junho", "\"He's breathing,\" says a voice from the red sofa, deeply upset.")),
+    SAY("fiona", "\"He is new to it,\" says Fiona. \"Eight. For the boy.\""),
+    LEARN("fiona_like_3")
   ]
 });
 
@@ -963,6 +1041,43 @@ scene("mn_walk_bex", {
     { text: "She shoulders the case up the steps of Rare Hall, headset round her neck, reel in her hand like a trophy." },
     { time: 8 },
     { goto: "main_gate", travel: 0 }
+  ]
+});
+scene("mn_walk_fiona", {
+  steps: [
+    { bg: "night_path", show: "fiona" },
+    WH((s) => SFS(s) >= 2, { text: "Sammy goes first, thirty steps ahead, collar up. He has announced that he is scouting. He has also promised, in the other voice, not to look round." }),
+    { text: "Fiona takes your arm down the night path the way one takes an arm: two fingers inside the elbow, and no comment." },
+    SAY("fiona", "\"The man in the long coat was the only person in that film who kept his word.\" She thinks about it. \"Naturally, they drowned him.\""),
+    { when: (s) => !!s.flags.mn_fiona_film, jump: "film" },
+    { text: "Between two lamps, where it is properly dark, she stops walking." },
+    SAY("fiona", "\"But the PARROT!\" Light, quick, and a whole octave too high. \"When it just LOOKED at him! I nearly —\""),
+    { text: "She hears it. She shuts her mouth, walks four steps, and clears her throat." },
+    SAY("fiona", "\"The parrot,\" she says, from the crypt, \"was adequate.\""),
+    LEARN("fiona_6"),
+    { choice: [
+      { text: "Say nothing about it.", steps: [
+        { text: "You say nothing about it. The two fingers inside your elbow become a whole hand, which can't be in the etiquette." },
+        LEARN("fiona_like_6"),
+        AFF("fiona", 1, "Let the parrot pass") ] },
+      { text: "\"It was a very good parrot.\"", steps: [
+        ME("\"It was a very good parrot.\""),
+        SAY("fiona", "\"It WAS.\" It gets out before she can stop it, and this time she leaves it where it is. \"Flip.\"") ] }
+    ] },
+    { jump: "door" },
+    { label: "film" },
+    SAY("fiona", "\"I was short with you.\" It takes her as far as the next lamp. \"People tell me that a thing is only a thing. It is only a costume; it is only a box. You were not to know that. Now you do.\""),
+    ME("\"Now I do. Leave the boots off.\""),
+    { text: "The corner of her mouth goes, a very little. She takes your arm again, two inches higher up." },
+    { label: "door" },
+    { bg: "commons_beach" },   // Bungalow 4
+    { text: "There is a candle in the window of bungalow 4, and a smell of solder, and somebody inside who has just stopped moving in order to hear better." },
+    WH((s) => !!s.flags.date_kiss_fiona, { text: "On the first step she is exactly your height. She seems to have worked that out beforehand. She takes your collar in both hands, sets it straight, and kisses you, briefly, and then once more, because the first one was brief." }),
+    WH((s) => !s.flags.date_kiss_fiona, { text: "On the first step she is exactly your height. She takes your collar in both hands and sets it straight. It was straight already. It takes a good deal longer than a collar takes." }),
+    SAY("fiona", "\"The same pew in two weeks, Rowan Vance. I shall send the glove ahead.\""),
+    { text: "The door closes. Behind it Maisie says, \"Well? Was it a good 'un?\" and Fiona says, in no particular voice at all, \"There was a parrot.\"" },
+    { time: 10 },
+    { goto: "commons_beach", travel: 0 }
   ]
 });
 scene("mn_walk_alone", {

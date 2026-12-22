@@ -525,7 +525,7 @@ scene("q_eberhart_m5", {
   background: "gym",
   steps: [
     { show: "eberhart" },
-    N("The gym smells of floor polish and the sea. Eberhart is at the heavy bag, and he stops in the middle of a combination when he sees you. You have never seen him stop in the middle of anything."),
+    N("The gym smells of floor polish and the sea. Eberhart is at the heavy bag, and he stops in the middle of a combination when he sees you. The bag swings on for a while without him."),
     EB("\"Five. Good.\""),
     ...RESTED,
     { choice: [
@@ -541,9 +541,9 @@ scene("q_eberhart_m5", {
     AT_LEAST(5, 50),
     EB("\"In time. You did not look at me today. You looked at the board. That is the whole of tempo.\"", { when: IS(5, "won", "met") }),
     EB("\"Late, by a little. A little is a turn. Under weight, a turn is everything.\"", { when: IS(5, "late") }),
-    EB("\"Fell. Tempo is the hardest line on the sheet. I fell on it for a month.\"", { when: IS(5, "lost") }),
+    EB("\"Fell. Tempo is the hardest line on the sheet. I fell on it every morning for a week.\"", { when: IS(5, "lost") }),
     WRITE(5),
-    EB("\"Coach Delgado wrote me a sheet like this one, in my second week. I had not asked for it.\" He folds the pencil away. \"I was angry for one day. Then I did it.\""),
+    EB("\"Coach Delgado wrote me a sheet like this one, before I wrote you yours. I had not asked for it.\" He folds the pencil away. \"I was angry for one day. Then I did it.\""),
     LEARN("eberhart_x_harder_regimen"),
     { choice: [
       OPT("\"Is that why you wrote me one?\"", [EB("\"Somebody has to write it down first. I said so.\""), N("He did say so. You didn't think he meant himself.")]),
@@ -770,7 +770,7 @@ OPTS.eberhart = [
   { text: "\"About the wall in the gym…\"", when: (s) => Q.done(s, ID) && s.day > (V(s, "q_eberhart_fday") || 0) && NF("q_eberhart_after_told")(s),
     steps: [ME("\"About the wall in the gym…\""),
       EB("\"It is still there. Both sheets.\" He seems to think that answers the question, and then adds to it. \"Somebody from the Battle Team asked me who Vance was.\""),
-      EB("\"I said: a training partner.\""),
+      EB("\"I said: the second sheet.\" A pause, while he checks it. \"He seemed to understand.\""),
       LEARN("eberhart_x_training_partner"),
       { flag: "q_eberhart_after_told" }, { talk: true, time: 1 }] }
 ];

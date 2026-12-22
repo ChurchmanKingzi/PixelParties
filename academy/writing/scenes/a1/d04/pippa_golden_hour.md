@@ -19,6 +19,7 @@ Rowan löst das Truth-or-Dare-Versprechen ein: Pippa holt ihn am Commons Beach a
 ## Festgelegt
 - Ereignis an tod_day+1 (Tag 4), 17:40–18:30, nur auf dem Campus; Flags `pippa_gh_done`, `pippa_photographed`; Foto `pippa_gh_by_rowan`.
 - „Another day“ beendet es, Pippa −1 (kein Nachholtermin).
+- Die ersten Zeilen richten sich danach, wie es am Feuer zwischen beiden stand (abgelehnt, offen, genannt/geküsst).
 - Pippa fotografiert sich nie selbst; hier fotografiert Rowan sie.
 - Georgie (Spielgestalter 9.12.2026: sichtbar neben Pippa) sitzt mit Sandwich auf der untersten Stufe („She skipped lunch for a library book“); unbekannt stellt Pippa sie vor (`met_georgie`, Georgie Santa). Beim Bild mit Pippa ruft sie „Pippa's in one.“ zum Plüschdrachen. Am Ende „Crusts?“, Pippa nimmt sie mit zum Abendessen im Tower; beide gehen ab. Georgie bleibt aus dem Romantischen heraus.
 
@@ -31,8 +32,8 @@ Warm und flüchtig; das Licht ist die Uhr.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~568 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pippa_golden_hour` — 42-truth-or-dare.js:2338 · ~568 Wörter
+**Code-Szenen** (1, zusammen ~656 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `pippa_golden_hour` — 42-truth-or-dare.js:2344 · ~656 Wörter
 
 **Auslöser:**
 - Ereignis `ev_pippa_golden_hour` → `pippa_golden_hour` 17:40–18:30
@@ -41,6 +42,7 @@ Warm und flüchtig; das Licht ist die Uhr.
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `met_georgie` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht isle_georgie_done]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; +11
 - `pippa_photographed` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; Freetime pippa [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wen…]; System 96-church.js [wenn HELPER(s) === "pippa" && V(s, "tut_h_pippa") === 3 && !tut_pippa…]; System 96-lanes.js
+- `romance_declined_pippa` ← (Motor/Hülle oder nie gesetzt)
 - `tod_pippa_photo` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Pippa.“ › wenn !tod_asked_pippa && !tod_dared_pippa › …]
 - $pippa_gh_again ← (Motor/Hülle oder nie gesetzt)
 
@@ -58,7 +60,7 @@ Warm und flüchtig; das Licht ist die Uhr.
 - lernt georgie kennen (Georgie Santa) — wenn !met_georgie
 - Rowan erfährt pippa_2 („She has appointed herself Georgie Santa's big sister and checks she has eaten.“)
 
-**Figuren (Anzahl Redezeilen):** pippa (14), georgie (2)
+**Figuren (Anzahl Redezeilen):** pippa (16), georgie (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `pippa_gh_off` → Logik in 42-truth-or-dare.js

@@ -1472,7 +1472,7 @@ scene("deck_tomi", {
     { text: "You have stopped listening to the patter. Under your breath, quick and flat:" },
     { say: "rowan", text: "\"…Thieving. Mimic. Deepsea Pirate. Dirty Smuggler. Golden Abomination redirects the income. Key buys the Artifacts out from under you. Smuggler's Pier, so he spends it on the way past. Thieving Strikes, soft hits.\" A beat. \"Answers that cost gold can't be paid for. Gold Trap?\"" },
     TELL("tomi", "rowan_x_reads_decks"),
-    { say: "tomi", text: "\"Three. Whoever built it thought of that. And you're the first person who's ever asked that without wanting to rob me.\"" },
+    { say: "tomi", text: "\"Three. Whoever built it thought of that.\" He turns one binder a few degrees so that you cannot see the prices. \"You'd be a *terrible* customer, Wildcard. Come by often.\"" },
     AFF("tomi", 1, "Understood his plan"),
     DECK("tomi"),
     { flag: "deck_known_tomi" }
@@ -1510,7 +1510,7 @@ scene("ferry_anni", {
       { text: "\"It's been a long morning. Could I be written up tomorrow?\"", steps: [
         { say: "rowan", text: "\"It's been a long morning. Could I be written up tomorrow?\"" },
         { say: "anni", alias: "Girl with a red pen", text: "\"Infractions are not scheduled for convenience.\"" },
-        { text: "Then the level gray eyes come up, and take in the rain jacket, and the one duffel, and whatever your face is doing." },
+        { text: "Then the level gray eyes come up, and take in the rain jacket, and the crease a wooden bench has left down one side of it, and whatever your face is doing." },
         { when: (s)=>!!s.flags["rowan_singled_out"], say: "anni", alias: "Girl with a red pen", text: "\"…You are the one who was pointed at. That is not conduct. Nobody may be written up for being pointed at.\" The pen is capped. \"I have checked.\"" },
         { when: (s)=>!s.flags["rowan_singled_out"], say: "anni", alias: "Girl with a red pen", text: "\"…You are the one the whole ship is talking about. That is not conduct. Nobody may be written up for being talked about.\" The pen is capped. \"I have checked.\"" }
       ] }
@@ -2059,10 +2059,10 @@ scene("table_challenge_gideon", {
     LEARN("gideon_x_squares_deck"),
     { when: (s)=>!!s.flags["ferry_table_won"], think: "I just won a game with people watching. On a real table. And they're still watching." },
     { when: (s)=>!!s.flags["ferry_table_lost"], think: "Four cases. Up a hill. Well. My arms have carried worse than leather." },
-    { text: "Through the saloon windows the island is still only a shape in the haze. There is time yet." },
+    { text: "Through the saloon windows the island is a gray cone on a blue line. There is time yet." },
     { end: true },
     { label: "horn" },
-    { text: "Under your feet the engine note drops a tone, and then another. The saloon windows, which have held nothing but sea all morning, are suddenly full of green." },
+    { text: "Under your feet the engine note drops a tone, and then another. The saloon windows, which have held mostly sea all morning, are suddenly full of green." },
     { name: "Deckhand", text: "\"Island's up! Captain's on the horn any minute! Anyone wants to see her come in, up top!\"" },
     { text: "The room empties upwards like a bath with the plug pulled. Bags are snatched off benches. Gideon puts his deck away as though nothing in the world were hurrying him." },
     { when: (s)=>!!s.flags["ferry_table_won"], say: "nathan", text: "\"ROWAN! You beat the glove guy AND there's an ISLAND! Come ON!\"" },
@@ -2229,7 +2229,7 @@ scene("lounge_first", {
     LEARN("inya_x_grips_deckbox"),
     { say: "inya", alias: "Girl with the bunny clip", text: "\"The plate says winner stays.\"" },
     { say: "gideon", alias: "Boy in white gloves", text: "\"It does.\"" },
-    { say: "inya", alias: "Girl with the bunny clip", text: "\"So I'm next. I've been standing here twenty minutes.\"" },
+    { say: "inya", alias: "Girl with the bunny clip", text: "\"So I'm next. I've been standing here since breakfast.\"" },
     {
       say: "gideon",
       alias: "Boy in white gloves",
@@ -2324,7 +2324,7 @@ scene("lounge_first", {
       prompt: "What do you do?",
       choice: [
         {
-          text: "\"Hold on. I'm not anybody's hurdle. If she wants a game with you, she's earned one by standing there for twenty minutes.\"",
+          text: "\"Hold on. I'm not anybody's hurdle. If she wants a game with you, she's earned one by standing there since breakfast.\"",
           goto: "opt_6",
           when: (s)=>(!!!s.flags["defended_inya_publicly"]&&!!!s.flags["stepped_past_inya"])
         },
@@ -2370,7 +2370,7 @@ scene("lounge_first", {
     { label: "opt_6" },
     {
       say: "rowan",
-      text: "\"Hold on. I'm not anybody's hurdle. If she wants a game with you, she's earned one by standing there for twenty minutes.\""
+      text: "\"Hold on. I'm not anybody's hurdle. If she wants a game with you, she's earned one by standing there since breakfast.\""
     },
     { say: "gideon", alias: "Boy in white gloves", text: "\"How noble. And how entirely beside the point.\"" },
     {
@@ -2852,7 +2852,7 @@ scene("isle_gideon", {
     { when: (s)=>!!s.flags["ferry_table_won"], say: "gideon", text: "\"Your duffel is at your door. I carried it down myself; one pays one's own stakes.\" A pause. \"So I have now seen the cove. From the path. I did not go in.\"" },
     Object.assign(LEARN("gideon_x_pays_stakes"), { when: (s)=>!!s.flags["ferry_table_won"] }),
     { when: (s)=>!!s.flags["ferry_table_lost"], say: "gideon", text: "\"The cases arrived unscuffed. I checked the corners.\" He says it as a compliment, and it very nearly is one. \"You did not complain on the hill. I had allowed for complaining.\"" },
-    { when: (s)=>!!s.flags["ferry_inya_won"], say: "gideon", text: "\"I have carried a duffel with a rabbit on the zip the full length of the cove, past eight porches.\" Not a muscle moves. \"People came out to look. I am told it will have been good for me.\"" },
+    { when: (s)=>!!s.flags["ferry_inya_won"], say: "gideon", text: "\"I have carried a rucksack with a rabbit on the zip up the cove to bungalow three, in front of every porch on the row.\" Not a muscle moves. \"People came out to look. I am told it will have been good for me.\"" },
     { when: (s)=>!!s.flags["ferry_inya_lost"], say: "gideon", text: "\"Miss Bell carried all four cases to the Tower door, and would not let the porter take one.\" He considers the dome in front of him. \"I had not allowed for that. I have made a note.\"" },
     Object.assign(FEEL("gideon", "inya", 1, "Carried all four cases herself and refused the porter"), { when: (s)=>!!s.flags["ferry_inya_lost"] }),
     { when: (s)=>!!s.flags["ferry_table_settled"], say: "gideon", text: "\"Nobody carried anything up the hill but his own.\" The thin smile. \"It was a strange sensation. I find I do not altogether object to it.\"" },
@@ -3011,7 +3011,7 @@ scene("isle_inya", {
       ] },
       { text: "\"The tower has suites.\"", steps: [
         { say: "rowan", text: "\"The tower has suites.\"" },
-        { say: "inya", text: "\"The tower has one person per room and a view of people who aren't them.\" She bites a carrot in half. \"I've got a porch and a woman with a ladle. I win. Want one? They're crunchy. That's the whole pitch.\"" },
+        { say: "inya", text: "\"The tower has one person per room and a view of people who aren't them.\" She bites a carrot in half. \"I've got a porch and a woman with a spoon. I win. Want one? They're crunchy. That's the whole pitch.\"" },
         LEARN("inya_like_3"),
         AFF("inya", 2, "Got offered a carrot")
       ] },
@@ -3058,7 +3058,7 @@ scene("isle_tomi", {
     { text: "Bungalow 5 has a hand-painted sign propped on its step: TRADES — ASK TOMI. Behind the sign, on the step itself, sits a small quick boy in a yellow bandana with a binder open on each knee and a pencil behind each ear." },
     LEARN("tomi_x_bungalow5", "tomi_1"),
     { text: "A map of the island is taped to the railing above him, every forbidden place circled in red." },
-    { when: (s)=>!s.flags["met_tomi"], say: "tomi", alias: "Boy in a yellow bandana", text: "\"Wildcard! Last name on the roll and the only one anybody clapped for. I had a line on that. Don't ask which way.\"" },
+    { when: (s)=>!s.flags["met_tomi"], say: "tomi", alias: "Boy in a yellow bandana", text: "\"Wildcard! Last name on the roll and the only one anybody turned round for. I had a line on that. Don't ask which way.\"" },
     { when: (s)=>!s.flags["met_tomi"], say: "tomi", alias: "Boy in a yellow bandana", text: "\"Tomás Reyes. Tomi. The sign's me. Binders, odds, and whatever I've heard since breakfast. Friend price. Everybody's a friend, the price is the price.\"" },
     Object.assign(LEARN("tomi_habit", "tomi_2"), { when: (s)=>!s.flags["met_tomi"] }),
     { when: (s)=>!!s.flags["met_tomi"], say: "tomi", text: "\"Wildcard! Welcome to head office. Mind the step, the step is the counter.\"" },
@@ -3086,7 +3086,7 @@ scene("isle_tomi", {
       ] },
       { text: "\"Has the sign brought anybody in?\"", steps: [
         { say: "rowan", text: "\"Has the sign brought anybody in?\"" },
-        { say: "tomi", text: "\"Three customers. One of them was Mama Odalys, with the ladle, wanting to know if I was licensed.\"" },
+        { say: "tomi", text: "\"Three customers. One of them was Mama Odalys, with the spoon, wanting to know if I was licensed.\"" },
         { say: "tomi", text: "\"I said I was *supervised*. She said, by whom. I said, by you, as of now.\" He spreads his hands. \"She laughed. So I'm legal. That's how law works on a row.\"" }
       ] },
       { text: "\"Ruined by lunch. What do you do now?\"", steps: [
@@ -3105,7 +3105,7 @@ scene("isle_tomi", {
       CHALLENGE("tomi", "Ask Tomi for a game."),
       { text: "Leave him to the counter.", steps: [
         { say: "rowan", text: "\"I'll leave you to the counter.\"" },
-        { say: "tomi", text: "\"Supper's at six. I've got two to one on fish. Don't tell the ladle.\"" },
+        { say: "tomi", text: "\"Supper's at six. I've got two to one on fish. Don't tell the spoon.\"" },
         LEARN("tomi_2"),
       ] }
     ] },

@@ -39,13 +39,13 @@ Zart, komisch und rührend; Mikoto in Gedankenstrichen, Entschuldigungen und unt
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~4173 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_mikoto` — 32-deck-b.js:52 · ~1268 Wörter
+**Code-Szenen** (6, zusammen ~4184 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_mikoto` — 32-deck-b.js:52 · ~1267 Wörter
 - `deck_mikoto` — 32-deck-b.js:456 · ~250 Wörter
 - `post_mikoto` — 32-deck-b.js:495 · ~420 Wörter
-- `chat_mikoto` — 32-deck-b.js:224 · ~1351 Wörter
+- `chat_mikoto` — 32-deck-b.js:224 · ~1363 Wörter
 - `isle_mikoto` — 32-deck-b.js:1361 · ~695 Wörter
-- `chal_mikoto` — 46-isle-challenge.js:566 · ~189 Wörter
+- `chal_mikoto` — 46-isle-challenge.js:567 · ~189 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` (mikoto) → `ferry_mikoto`
@@ -145,14 +145,14 @@ Zart, komisch und rührend; Mikoto in Gedankenstrichen, Entschuldigungen und unt
   - „"You checked where we're allowed to stand. Do you check everything?"“ (nur wenn !chat_mikoto_1 && FMET("mikoto")(s)) → Rowan erfährt mikoto_x_mother_rules („His mother chose the Academy for him, thinking a place with a lot of rules would suit him…“); +chat_mikoto_1; Notiz mikoto: „His mother thought a place full of rules would suit him. The handbook turned out to be el…“
   - „"Does everybody get a nickname, or only me and the gull?"“ (nur wenn !chat_mikoto_2 && FMET("mikoto")(s)) → Rowan erfährt mikoto_1 („He gives everyone a cutesy nickname and cannot be talked out of any of them.“); Rowan erfährt mikoto_x_why_nicknames („He gives nicknames because a name he made himself is one he cannot get wrong.“); Rowan erfährt mikoto_like_2 („Nick…
   - „Ask what's at the top of his list now.“ (nur wenn !chat_mikoto_3 && (FMET("mikoto")(s) || isle_mikoto_done)) → Rowan erfährt mikoto_x_fears_real_table („Top of his list of what could go wrong: his first duel on a real table, with people round…“); +chat_mikoto_3; Notiz mikoto: „The list is in order of likelihood. His first duel on a real table is at the top.“
-  - „"All those lines are for what goes wrong. Do you keep a list of anything else?"“ (nur wenn chat_mikoto_3 && !chat_mikoto_x) → Rowan erfährt mikoto_x_nice_list („He keeps a 'nice list' of things that went well, in ink.“); Rowan erfährt mikoto_like_6 („Sweet things, hot milk tea“); +chat_mikoto_x; Notiz mikoto: „Keeps two lists: what could go wrong, and nice things. Nobody had asked a…
+  - „"All those lines are for what goes wrong. Do you keep a list of anything else?"“ (nur wenn chat_mikoto_3 && !chat_mikoto_x) → Rowan erfährt mikoto_x_nice_list („The back of his notebook is a 'nice list' of things that went well, in ink, with a page f…“); Rowan erfährt mikoto_like_6 („Sweet things, hot milk tea“); +chat_mikoto_x; Notiz mikoto: „Keeps two lists: what could go wrong, a…
   - „Steer the talk to cards.“ (nur wenn !deck_known_mikoto)
   - „"I'll go and see more of the ship. Good talking to you, Mikoto."“ (nur wenn ["ferry_deck", "ferry_lounge", "ferry_stern", "ferry_bridge"].indexOf(s.location) >= 0)
   - „"I'll let you get on. Good talking to you, Mikoto."“ (nur wenn !ABOARD(s))
 - `isle_mikoto` Auswahl [wenn nicht isle_mikoto_done]
   - „"A line he doesn't know about isn't much of a rule."“ → Affection mikoto +1 (Thought it through with him)
   - „"Don't overthink it. It's only a room, you'll both settle in."“
-  - „"He carried your trunk before you could ask. I'd say the room's going to be all right."“ → Haltung mikoto→eberhart +1 (Eberhart carried his trunk a second time); Rowan erfährt mikoto_x_nice_list („He keeps a 'nice list' of things that went well, in ink.“); Affection mikoto +2 (Made the room sound safe)
+  - „"He carried your trunk before you could ask. I'd say the room's going to be all right."“ → Haltung mikoto→eberhart +1 (Eberhart carried his trunk a second time); Rowan erfährt mikoto_x_nice_list („The back of his notebook is a 'nice list' of things that went well, in ink, with a page f…“); Affection mikoto +2 (Made the room sound safe)
   - „"What did you say back to him?"“ (nur wenn mikoto_said_ebi) → Rowan erfährt eberhart_6 („His roommate calls him by a cutesy nickname, and he has asked him to stop every day since…“)
 - `isle_mikoto` Auswahl [wenn nicht isle_mikoto_done › wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["cha…]
   - „Challenge Mikoto to a duel.“ (nur wenn CHAL_PRE(s) && !!s.flags["met_" + id] && !s.flags["chal_" + id + "_no"])
@@ -200,13 +200,14 @@ Zart, komisch und rührend; Mikoto in Gedankenstrichen, Entschuldigungen und unt
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - weiß `mikoto_x_gull_pemberton` („A gull took his sandwich on the ferry and has followed him ever since…“) → Freetime mikoto
-- `mikoto_rowrow` → `q_mikoto_start` (Tag 8–68, „Name a Set I – Chucks Zettel“), `q_mikoto_column` (Tag 9–78, „Name a Set III – Alle spielen sie schon“), `q_mikoto_release` (Tag 86–210, „Name a Set VI – Set name: M. Yamaguchi“), Freetime mikoto, Logik in 93-talk-g3.js, Logik in 93-talk-sd2-d.js, +1
+- `mikoto_rowrow` → `q_mikoto_start` (Tag 8–68, „Name a Set I – Chucks Zettel“), `q_mikoto_column` (Tag 9–78, „Name a Set III – Alle spielen sie schon“), `q_mikoto_release` (Tag 86–210, „Name a Set VI – Set name: M. Yamaguchi“), Freetime mikoto, Logik in 49-card-gifts.js, Logik in 49d-small-gift-lines.js, +4
 - `mikoto_sandwich` → `q_mikoto_pitch` (Tag 18–79, „Name a Set V – All on One Table“), Freetime mikoto
 - `chat_mikoto_offered` → `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“)
 - `mikoto_gave_dog` → `q_mikoto_column` (Tag 9–78, „Name a Set III – Alle spielen sie schon“)
+- weiß `eberhart_6` („His roommate calls him by a cutesy nickname, and he has asked him to …“) → Freetime eberhart
 - `mikoto_said_ebi` → `meet_eberhart` (Tag 1, „Eberhart – Koffer stapeln, Narbe, Mischen unter Blicken“)
 - `mikoto_owed_nickname` → Freetime mikoto
 - weiß `mikoto_x_fears_real_table` („Top of his list of what could go wrong: his first duel on a real tabl…“) → Freetime mikoto
-- weiß `mikoto_x_nice_list` („He keeps a 'nice list' of things that went well, in ink.“) → Freetime mikoto
+- weiß `mikoto_x_nice_list` („The back of his notebook is a 'nice list' of things that went well, i…“) → Freetime mikoto
 - weiß `mikoto_x_private_line` („He has decided there is a line down the middle of Rare Hall 101, for …“) → Freetime mikoto
 <!-- GEN:END -->

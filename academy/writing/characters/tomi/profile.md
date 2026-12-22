@@ -113,12 +113,13 @@ Tomi ist der Buchmacher und Händler der Commons: Er sitzt auf der Stufe von Bun
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · CM · commons B5 · Deck „(does not play; he only trades)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (47)
+### Auftritte in erzählten Szenen (48)
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 5 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 13:30 · `placement_call` (spine/mandatory, 6 Zeilen) — Um halb zwei werden alle 38 First-Years gleichzeitig zu den Placements gerufen: drei Runden Schweizer System an zwanzig Tischen in zwei Domes. Rowan spielt am …
 - Tag 1 13:56 · `pl_r1_opponents` (spine/optional, 10 Zeilen) — Zwischen Runde 1 und 2 stehen die fertigen Spielerinnen und Spieler vor und in den Domes. Rowan spricht mit Rox, Rana, Tomi, Hedda, Inya, Ed und anderen; Natha…
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 9 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
+- Tag 1 15:13 · `pl_call3` (spine/skippable, 3 Zeilen) — Der Aufruf zur letzten Runde, wie in Runde 2: Glocke bei den Domes oder Tomi, der „not running back a third time“ will.
 - Tag 1 18:00 · `supper_call` (spine/mandatory, 3 Zeilen) — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, …
 - Tag 1 · `meet_tomi` (character/optional, 128 Zeilen) — Auf der Lehne einer Lounge-Bank führt Tomi das Wettbuch des Schiffs – auch auf Rowan. Rowan kann auf den Tisch wetten, für drei Smug Coins Gideons Spielweise k…
 - Tag 2 07:00 · `day2_morning` (spine/mandatory, 4 Zeilen) — Rowan wacht im Bungalow neben Nathan und Baylee auf; Nathan bittet ihn, auf der Ladder-Tafel nach seiner Zeile zu sehen, weil er es selbst nicht kann. Mamas Gl…
@@ -140,7 +141,7 @@ Tomi ist der Buchmacher und Händler der Commons: Er sitzt auf der Stufe von Bun
 - Tag 19 14:10 · `cup_r4` (main/optional, 3 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
 - Tag 20 16:40 · `cup_f8_c` (main/optional, 7 Zeilen) — Finale: Spiel 1 in Zug sechs verloren, weil Rowan den Counter hielt; Spiel 2 gewonnen; das Duell ist Spiel 3. Preisverleihung um 17:30. Gideon zerbricht im Gan…
 - Tag 23–26 07:30 · `lilia_gossip` (main/skippable, 5 Zeilen) — Am Morgen nach der Rekrutierung redet die Insel von nichts anderem; Tomis Fassung ist an drei Stellen falsch. Daneben sendet Cas die Geschichte als Reportage f…
-- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_call2`, `pl_r2_watch`, `pl_call3`, `pl_r3_watch`, `pl_r3_opponents`, `pl_final`, `lounge_first`, `day2_walk`, `or_tour_commons_talks`, `bf_4`, `bf_dance`, `umb_pawn`, `nm_lanterns`, `nm_band`, `nm_far_end`, `nm_last_cart`, `freya_open`, `umb_wrist`, `ed_exped1`, `lilia_recruit`, `q_livvie_well`
+- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_call2`, `pl_r2_watch`, `pl_r3_watch`, `pl_r3_opponents`, `pl_final`, `lounge_first`, `day2_walk`, `or_tour_commons_talks`, `bf_4`, `lunch_4`, `bf_dance`, `umb_pawn`, `nm_lanterns`, `nm_band`, `nm_far_end`, `nm_last_cart`, `freya_open`, `umb_wrist`, `ed_exped1`, `lilia_recruit`, `q_livvie_well`
 
 ### Kennenlernen (`met_tomi`)
 
@@ -378,10 +379,15 @@ Why the Auxiliary. He signed up for the event-staff track the day he read what i
 - `deck_remark_tomi` ← `meet_tomi` (Tag 1, „Tomi und sein Buch“) → nirgends gelesen
 - `deck_skipped_tomi` ← `meet_tomi` (Tag 1, „Tomi und sein Buch“) → `meet_tomi` (Tag 1, „Tomi und sein Buch“)
 - `fullname_tomi` ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
+- `fw_tomi_cup8` ← Freetime tomi → Logik in 93-talk-g2.js
+- `fw_tomi_cupout` ← Freetime tomi → Logik in 93-talk-g2.js
+- `fw_tomi_cupwon` ← Freetime tomi → Logik in 93-talk-g2.js
+- `fw_tomi_route` ← Freetime tomi → Logik in 93-talk-g2.js
 - `lw_q_tomi` ← System 96-livvie-work.js → System 96-livvie-work.js, Logik in 96-livvie-work.js
 - `mn_tomi_crook` ← `mn_tomi` (Tag 11, „Neben Tomi im Kino“) → `mn_tomi` (Tag 11, „Neben Tomi im Kino“)
 - `mn_tomi_gran` ← `mn_tomi` (Tag 11, „Neben Tomi im Kino“) → `mn_tomi` (Tag 11, „Neben Tomi im Kino“)
 - `mn_tomi_tin` ← `mn_tomi` (Tag 11, „Neben Tomi im Kino“) → nirgends gelesen
+- `pl_tomi_put2` ← `pl_call2` (Tag 1, „Aufruf zu Runde 2“) → `pl_call3` (Tag 1, „Aufruf zu Runde 3“)
 - `q_nathan_tomi_open` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → nirgends gelesen
 - `q_nathan_tomi_paid` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → nirgends gelesen
 - `q_nathan_tomi_saw` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → nirgends gelesen

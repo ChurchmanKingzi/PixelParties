@@ -30,8 +30,8 @@ Leicht, trocken; die Angst vor dem Aufruf ist komisch, nicht ernst.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~301 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `wake_4` — 46d-wake.js:102 · ~301 Wörter
+**Code-Szenen** (1, zusammen ~302 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `wake_4` — 46d-wake.js:120 · ~302 Wörter
 
 **Auslöser:**
 - aufgerufen von `wake_up` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)

@@ -71,5 +71,5 @@ Trocken-komisch und knapp: Ashdown trägt die Stunde, mit warmer Schärfe; bei E
 **Figuren (Anzahl Redezeilen):** ashdown (36), fiona (2), hedda (2), marit (2), freddie (1), maisie (1), tobias (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- nirgends (noch)
+- `lore1_done` → Freetime hedda, Freetime trixie, Freetime fiona
 <!-- GEN:END -->

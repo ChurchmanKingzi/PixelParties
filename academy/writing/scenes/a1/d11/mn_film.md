@@ -35,10 +35,10 @@ Gemütliches, lautes Gemeinschaftskino mit vielen kleinen Pointen; Marit und Bex
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~1523 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `mn_film` — 54-movie-night.js:389 · ~1376 Wörter
-- `mn_dark_alone` — 54-movie-night.js:879 · ~109 Wörter
-- `mn_walk_alone` — 54-movie-night.js:968 · ~38 Wörter
+**Code-Szenen** (3, zusammen ~1572 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `mn_film` — 54-movie-night.js:416 · ~1425 Wörter
+- `mn_dark_alone` — 54-movie-night.js:957 · ~109 Wörter
+- `mn_walk_alone` — 54-movie-night.js:1083 · ~38 Wörter
 
 **Auslöser:**
 - Ereignis `mn_lights` → `mn_film`, Tag 11 19:58–21:30
@@ -47,6 +47,7 @@ Gemütliches, lautes Gemeinschaftskino mit vielen kleinen Pointen; Marit und Bex
 - aufgerufen von `mn_p_pippa` in `mn_pippa` (Tag 11, „Neben Pippa im Kino“)
 - aufgerufen von `mn_p_tomi` in `mn_tomi` (Tag 11, „Neben Tomi im Kino“)
 - aufgerufen von `mn_p_bex` in `mn_bex` (Tag 11, „Neben Bex am Projektor“)
+- aufgerufen von `mn_p_fiona` in `mn_fiona` (Tag 11, „Neben Fiona im Kino“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `mn_arrived` ← `mn_arrive` (Tag 11, „Ankunft in der Lounge“)
@@ -62,6 +63,7 @@ Gemütliches, lautes Gemeinschaftskino mit vielen kleinen Pointen; Marit und Bex
   - „Front, next to Marit.“ → $mn_seat = "marit"
   - „The green sofa, next to Inya.“ → $mn_seat = "inya"
   - „By the wall, next to Pippa.“ → $mn_seat = "pippa"
+  - „The back sofa, next to Fiona.“ (nur wenn !!(STORY.romance && STORY.romance.route(s) === id)) → $mn_seat = "fiona"
   - „By the door, next to the popcorn.“ → $mn_seat = "tomi"
   - „The projector table.“ → $mn_seat = "bex"
   - „The floor at the back, alone.“ → $mn_seat = "alone"
@@ -89,6 +91,7 @@ Gemütliches, lautes Gemeinschaftskino mit vielen kleinen Pointen; Marit und Bex
 - pippa erfährt von Rowan rowan_x_movie_night („He came to the first Movie Night in the Student Lounge.“) — wenn SEAT(s) === id (`mn_film`)
 - tomi erfährt von Rowan rowan_x_movie_night („He came to the first Movie Night in the Student Lounge.“) — wenn SEAT(s) === id (`mn_film`)
 - bex erfährt von Rowan rowan_x_movie_night („He came to the first Movie Night in the Student Lounge.“) — wenn SEAT(s) === id (`mn_film`)
+- fiona erfährt von Rowan rowan_x_movie_night („He came to the first Movie Night in the Student Lounge.“) — wenn SEAT(s) === id (`mn_film`)
 - Rowan erfährt rowan_x_movie_night („He came to the first Movie Night in the Student Lounge.“) (`mn_film`)
 - Rowan erfährt marit_x_declaims („She recites and declaims aloud to anything, gulls and ferries included.“) — wenn nicht !!mn_late (`mn_film`)
 - Rowan und 6 Anwesende bezeugen marit_x_movie_narrates („At the first Movie Night she narrated the pirate film to the room unt…“) — wenn nicht !!mn_late (`mn_film`)
@@ -107,5 +110,6 @@ Gemütliches, lautes Gemeinschaftskino mit vielen kleinen Pointen; Marit und Bex
 **Figuren (Anzahl Redezeilen):** bex (6), inya (5), marit (5), tomi (5), junho (1), pippa (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
+- `mn_cushion_rowan` → Logik in 93-talk-g1.js, Logik in 93-talk-g3.js
 - weiß `marit_6` („She keeps a notebook of other people's best lines and credits them wh…“) → Freetime marit
 <!-- GEN:END -->

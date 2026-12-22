@@ -32,8 +32,8 @@ Ruhig, wiederkehrend, gemütlich; ein Ritual mit kleinen Variationen.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~478 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `sleep` — 45-days.js:88 · ~478 Wörter
+**Code-Szenen** (1, zusammen ~676 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `sleep` — 45-days.js:117 · ~676 Wörter
 
 **Auslöser:**
 - Ereignis `pp_day1_bed` → `sleep`, Tag 1

@@ -39,12 +39,12 @@ Ritual und Wiederholung mit kleinen Verschiebungen (jeder Morgen eigene Eingangs
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~2044 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (6, zusammen ~2045 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_eberhart_m1` — 71-q-eberhart.js:365 · ~418 Wörter
 - `q_eberhart_m2` — 71-q-eberhart.js:409 · ~280 Wörter
 - `q_eberhart_m3` — 71-q-eberhart.js:443 · ~352 Wörter
 - `q_eberhart_m4` — 71-q-eberhart.js:482 · ~408 Wörter
-- `q_eberhart_m5` — 71-q-eberhart.js:524 · ~325 Wörter
+- `q_eberhart_m5` — 71-q-eberhart.js:524 · ~326 Wörter
 - `q_eberhart_m6` — 71-q-eberhart.js:564 · ~261 Wörter
 
 **Auslöser:**

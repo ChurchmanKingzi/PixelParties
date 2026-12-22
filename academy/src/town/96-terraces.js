@@ -110,7 +110,7 @@ scene("seaview_sleep", {
     { fx: "fadein", ms: 700 },
     { when: (s) => s.minutes < 330, text: "You wake in the dark before five, for no reason except the house. Downstairs a kettle is already on. On the windowsill the bay is going from black to gray." },
     { when: (s) => s.minutes >= 330, text: "You wake late for a Seaview guest: half past six, and the house has been up for an hour. Toast, lavender, and a radio murmuring the shipping forecast downstairs." },
-    { when: NF("sv_tea_told"), text: "From the kitchen comes the clink of one cup on one saucer. Mrs. Trask takes her tea at five, strong enough to stand a spoon in, and she takes it alone." },
+    { when: NF("sv_tea_told"), text: "From the kitchen comes the clink of one cup on one saucer. Mrs. Trask takes her tea at five, black, and she takes it alone." },
     Object.assign(LEARN("elowen_like_3"), { when: NF("sv_tea_told") }),
     { when: NF("sv_tea_told"), flag: "sv_tea_told" },
     // Post von zu Hause und Wetter wie in sleep (45-days.js)
@@ -187,7 +187,7 @@ TALK("elowen", {
     MET("elowen", "Elowen Trask")],
   hello: [
     { w: (s) => BOOKED(s), n: "Mrs. Trask doesn't look up from her ledger. She nods at the key hook: Room Four's key is gone, because it's yours.", t: "\"You're in. Mind the seventh stair.\"" },
-    { w: (s) => WOKE(s) && s.minutes < HM("07:00"), n: "Mrs. Trask is at the desk already, a cup of tea at her elbow strong enough to stand a spoon in.", t: "\"Breakfast's at seven. Not before. The kettle is for me.\"" },
+    { w: (s) => WOKE(s) && s.minutes < HM("07:00"), n: "Mrs. Trask is at the desk already, a cup of tea at her elbow, as black as the inkwell.", t: "\"Breakfast's at seven. Not before. The kettle is for me.\"" },
     { w: (s) => s.minutes >= HM("21:00"), n: "Mrs. Trask is doing the day's sums by the light of one lamp, pencil moving, lips not.", t: "\"Quiet from ten. That includes the floorboards, so walk on the edges.\"" },
     { n: "Mrs. Trask looks at your shoes first, then at you.", t: "\"Good. You wiped them.\"" }],
   topics: [

@@ -270,6 +270,7 @@ scene("umb_fence", {
     WH(AND(WITH("ed"), NF("umb_ed_waiting")), N("You're past the observatory when somebody comes crashing up the ridge path behind you, hat first.")),
     WH(AND(WITH("ed"), NF("umb_ed_waiting")), SAY("ed", "\"BUDDY! Daylight! Never alone! You were going without me!\" Ed bends over his knees, breathing like a bellows. \"I saw you from the steps. I RAN. Is that it? That's it, isn't it? It's got SCAFFOLDING.\"")),
     WH(WITH("leona"), N("On the ridge path, a little ahead of you, [[leona|a girl with a satchel]] has stopped where the pines give out. She looks round, not surprised.")),
+    WH(WITH("leona"), { flag: "umb_fence_leona" }),   // gelesen in umb_inquest (57): sie kennt das Haus schon
     WH(WITH("leona"), SAY("leona", "\"You too.\" A glance at the house. \"A building closed nine years for damage, and now a crew from the mainland to mend it. I wanted to see what they're mending.\" A pause. \"So far, paint.\"")),
     N("Close to, Umbra House is bigger than it looked from the Quad: three stories of black volcanic stone and a slate roof, and all down the south front a cage of scaffolding, poles and planks and green netting, three lifts high."),
     WH(UMB_WORKMEN, N("There are men on it: a radio on the top lift playing something with a lot of accordion, one man on the roof laying slates one at a time, two more passing a window frame up hand to hand. Nobody looks down at the path. Behind the house a white van stands on a rutted service track that goes away north.")),
@@ -291,6 +292,7 @@ scene("umb_fence", {
     WH(UMB_WORKMEN, N("Up on the top lift the radio is playing accordion again.")),
     WH(WITH("ed"), SAY("ed", "\"BUDDY!\" Ed, arriving from the path at a run. \"Daylight! Never alone! Is it still closed? It's still closed.\"")),
     WH(AND(WITH("ed"), NF("umb_fence_rumor")), SAY("ed", "\"Tomi says they're making it a HOUSE again.\" A whisper, for Ed. \"For the best of the BEST. Black collars! Higher than Spectral!\" He thinks. \"Tomi charged me for that. I think it was worth it.\"")),
+    WH(WITH("leona"), { flag: "umb_fence_leona" }),
     WH(AND(WITH("leona"), NF("umb_fence_rumor")), SAY("leona", "\"You don't hire a mainland crew to mend a straight roof.\" She watches the scaffolding as if it might confess. \"You hire them to get a house ready. The question is for whom.\"")),
     WH(AND(NOT(WITH("ed")), NOT(WITH("leona")), NOT(WITH("teobalt")), NF("umb_fence_rumor")), TH("Nobody does up a house nine years empty for nobody. Somebody is going to live here. Nobody has said who.")),
     { flag: "umb_fence_rumor" },
@@ -339,7 +341,8 @@ scene("umb_fence", {
         WH(WITH("ed"), SAY("ed", "Ed copies you with his own thumb, then with the other thumb, then with both. \"It's either completely fine,\" he reports, \"or I'm doing it wrong.\"")),
         ] , goto: "menu" },
       { text: "Leave it for today.", steps: [
-        N("You take one last look at the curtain behind the boards. It's still tied back. Then you start down the ridge path toward the pines, and the radio follows you a long way.") ] }
+        WH(UMB_WORKMEN, N("You take one last look at the curtain behind the boards. It's still tied back. Then you start down the ridge path toward the pines, and the radio follows you a long way.")),
+        WH(NOT(UMB_WORKMEN), N("You take one last look at the curtain behind the boards. It's still tied back. Then you start down the ridge path toward the pines, and nothing follows you at all.")) ] }
     ] },
     { set: { umb_with: "" } }, { unflag: "umb_ed_waiting" },
     { time: 10 }
@@ -646,9 +649,9 @@ scene("umb_mulligan", {
             N("She reaches up and rings the brass bell over the till, hard. It isn't anywhere near closing. A fisherman at the dartboard turns round, confused. Nobody moves. The bell was for you."),
             AFF("josie", -2, "Asked about Hale"), { flag: "umb_josie_barred" }, { run: (s) => { s.vars.umb_josie_barred_day = s.day; } },
             N("At the end of the bar Viktor has turned his head. He looks at you for a long time: a bearing, taken and written down."),
-            WH(NOT(TRUST), AFF("viktor", -1, "Asked Josie about my father")),
+            WH(NOT(TRUST), AFF("viktor", -1, "Asked Josie about Professor Hale")),
             WH(TRUST, SAY("viktor", "\"You don't ask her.\" Very quietly. \"Ever.\"")),
-            WH(TRUST, AFF("viktor", -2, "Asked Josie about my father")),
+            WH(TRUST, AFF("viktor", -2, "Asked Josie about Professor Hale")),
             N("He leaves money on the saucer, which Josie won't take, and goes out onto the harbor wall without his map. He comes back for the map. He doesn't look at you on the way.") ] },
           { text: "Don't ask.", steps: [
             N("You drink your ginger beer. You look at the dartboard instead."),

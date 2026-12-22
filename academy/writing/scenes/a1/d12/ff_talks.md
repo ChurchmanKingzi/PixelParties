@@ -36,14 +36,14 @@ Episodisch, je Figur ein kurzes, eigenes Klangbild; warm und lustig, mit kleinen
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (7, zusammen ~1390 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ff_t_freya` — 55-first-friday.js:331 · ~272 Wörter
-- `ff_t_trixie` — 55-first-friday.js:379 · ~131 Wörter
-- `ff_t_hedda` — 55-first-friday.js:408 · ~149 Wörter
-- `ff_t_sunny` — 55-first-friday.js:440 · ~155 Wörter
-- `ff_t_saoirse` — 55-first-friday.js:471 · ~296 Wörter
-- `ff_t_cas` — 55-first-friday.js:517 · ~207 Wörter
-- `ff_t_sammy` — 55-first-friday.js:554 · ~180 Wörter
+**Code-Szenen** (7, zusammen ~1386 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ff_t_freya` — 55-first-friday.js:340 · ~268 Wörter
+- `ff_t_trixie` — 55-first-friday.js:388 · ~131 Wörter
+- `ff_t_hedda` — 55-first-friday.js:417 · ~149 Wörter
+- `ff_t_sunny` — 55-first-friday.js:449 · ~155 Wörter
+- `ff_t_saoirse` — 55-first-friday.js:480 · ~296 Wörter
+- `ff_t_cas` — 55-first-friday.js:526 · ~207 Wörter
+- `ff_t_sammy` — 55-first-friday.js:563 · ~180 Wörter
 
 **Auslöser:**
 - Platz `beach_cove` (freya) → `ff_t_freya`

@@ -70,8 +70,8 @@ TALK("yusuf", {
         BUY("Sunscreen. (3 Smug Coins)", 3, [GET("Sunscreen"), Y("\"Good. Apply it before you need it. That is the whole of medicine.\"")]),
         O("\"Just browsing.\"", [Y("\"Browsing is not a symptom. Take your time.\"")])] }], { repeat: true, hint: "Shop", noEcho: true, time: 3, when: SHOPS_OPEN }),
     SHUT("yusuf_shut", "Look at the counter.", [
-      N("The counter is bare except for a jar of honey drops with a paper lid and a note: ACADEMY STUDENTS — AFTER THE HUNT."),
-      Y("\"Your Academy pays us to entertain you, not to sell you aspirin. Its words, not mine.\" He taps the barometer. \"When the hunt is over, the counter is yours. If you are actually ill before then, the infirmary up the hill has my aspirin already. Go there.\"")]),
+      N("The counter is bare except for a jar of honey drops with a paper lid and a note: ACADEMY STUDENTS — AFTER THE RALLY."),
+      Y("\"Your Academy pays us to entertain you, not to sell you aspirin. Its words, not mine.\" He taps the barometer. \"When the rally is over, the counter is yours. If you are actually ill before then, the infirmary up the hill has my aspirin already. Go there.\"")]),
     TOPIC("yusuf_unwell", "\"I've been feeling a bit off. I looked it up and I think I've got...\"", [
       N("He raises one eyebrow. It goes up exactly as far as it needs to."),
       Y("\"You looked it up.\" A pause, prescription-length. \"Ask me how you feel and you will get a bill. Ask me a precise question and you will get a precise answer.\""),
@@ -152,7 +152,7 @@ TALK("clementine", {
         O("Print every letter carefully, like a ransom note made of love.", [C("\"Oh. Oh, that is lovely. Look at your e's.\" She holds the slip up to the window. \"Order. Finally, order.\""), LEARN("clementine_like_2", "clementine_dislike_2"), UP("clementine", "Wrote legibly")]),
         O("Scrawl it fast and slide it back.", [N("She looks at the slip. She looks at you. She reaches up and switches off her hearing aid."), C("\"I'm sorry, dear, I can't hear handwriting like that.\""), LEARN("clementine_4", "clementine_dislike_2"), DOWN("clementine", "Scrawled the order slip")])] }]),
     TOPIC("clem_tape", "Ask about the box of rejected parcels by the door.", [
-      C("\"Plastic tape.\" She says it the way other people say rats. \"And no return address. A parcel without a return address is a parcel that has something to hide, dear.\""),
+      C("\"Plastic tape.\" She nudges the box an inch farther away with one foot. \"And no return address. A parcel without a return address is a parcel that has something to hide, dear.\""),
       LEARN("clementine_dislike_1", "clementine_dislike_3"),
       C("\"Paper tape. String. Sealing wax, if you're civilized. Hesper sells it. Hesper is a dear.\"")]),
     TOPIC("clem_boosters", "\"Have you ever opened one of the boosters that come through?\"", [
@@ -167,7 +167,7 @@ TALK("clementine", {
     TOPIC("clem_secret", "\"You must see an awful lot of postcards.\"", [
       N("She looks over her glasses at you for a long moment. Then she reaches under the counter and brings out a stamp album."),
       C("\"If it's on the outside, dear, it's public. And a postcard is all outside.\" She turns a page. \"I read them. Every one. I know who misses whom and who owes what.\""),
-      C("\"I'll trade you one for a stamp, some day. Today, a free one: every year the inn gets a letter for Room 7. Cash, no return address. Same handwriting for thirty years. Nobody has ever stayed in Room 7.\""),
+      C("\"I'll trade you one for a stamp, some day. Today, a free one: every year the inn gets a letter for Room 7. Cash, no return address. The same handwriting since my first winter behind this counter. Nobody has ever stayed in Room 7.\""),
       LEARN("clementine_x_reads_postcards", "rosalind_4"), { flag: "t8_clem_secret" }, AFF("clementine", 2, "Trusted with what she reads"),
       NOTE("clementine", "Reads every postcard and trades rumors for stamps. Says the inn gets a letter with cash for Room 7 every year.")], { when: AFF_("clementine", 5), noEcho: true }),
   ],
@@ -228,7 +228,7 @@ TALK("dot", {
       LEARN("dot_dislike_3", "enzo_dislike_1")], { when: AFF_("dot", 2) }),
     TOPIC("dot_bell", "Hand her Gladys's brass bell.", [
       TAKE("Brass Bicycle Bell"),
-      N("Dot turns it over. There is a dent in it you'd only know if you'd known it for thirty years."),
+      N("Dot turns it over. Her thumb goes to a dent in the rim without looking for it."),
       D("\"Where did you find it?\""),
       { choice: [
         O("\"On the quay. Near the net loft.\"", [
@@ -413,7 +413,7 @@ const TWIN_TOPICS = (me) => [
     LEARN("leo_2", "luz_2", "sal_3"), AFF("leo", 1, "Brought sweets"), AFF("luz", 1, "Brought sweets"), { flag: "t8_twins_sweets" }], { when: SWEET, noEcho: true, repeat: false }),
   TOPIC(me + "_errand", "\"I hear you two run errands.\"", [
     Le("\"We run ALL the errands.\""), Lz("\"For coins. Or sweets. Or rare cards, even a bad rare card.\""),
-    Le("\"We did the scavenger hunt last year and we found the clue before the students.\""), Lz("\"We found it first. I found it first.\""),
+    Le("\"We did the rally last year and we found a marble before the students.\""), Lz("\"We found it first. I found it first.\""),
     LEARN("leo_3", "luz_3", "leo_like_1")]),
   TOPIC(me + "_nathan", "\"Have you met Nathan from the Commons?\"", [
     Le("\"NATHAN!\""), Lz("\"Nathan is the loudest person up the hill.\""), Le("\"We're louder.\""), Lz("\"We're louder together.\""),
@@ -660,7 +660,8 @@ TALK("juno", {
       J("\"You can call 'Judge!' once. Then you explain yourself to me.\""),
       { choice: [
         O("\"What if I just call it to rattle them?\"", [J("\"Then you're the shady one.\" Her pen hovers over a penalty slip. \"You don't call 'Judge!' to bluff. Ever.\""), LEARN("juno_dislike_1"), DOWN("juno", "Joked about bluffing a judge call")]),
-        O("\"Then I'll make sure I've read the card properly first.\"", [J("\"...Correct answer.\" She looks faintly surprised. \"Anni says that too. Anni is the only person here who reads the rules page. I respect Anni enormously.\""), LEARN("juno_4", "juno_like_2"), UP("juno", "Respected the rules")])] }]),
+        O("\"Then I'll make sure I've read the card properly first.\"", [{ when: (s) => s.day >= 5, ...J("\"...Correct answer.\" She looks faintly surprised. \"Anni says that too. Anni is the only person here who reads the rules page. I respect Anni enormously.\"") }, { when: (s) => s.day >= 5, ...LEARN("juno_4") },
+          { when: (s) => s.day < 5, ...J("\"...Correct answer.\" She looks faintly surprised. \"Say it again in a month, when you're losing.\"") }, LEARN("juno_like_2"), UP("juno", "Respected the rules")])] }]),
     TOPIC("juno_late", "\"Can I sign up for Saturday on the day?\"", [
       J("\"Registration closes at ten. At ten-oh-one you are a spectator. Spectators get to watch. Watching is very educational.\""),
       LEARN("juno_dislike_2")]),
@@ -724,7 +725,7 @@ TALK("ola", {
     TOPIC("ola_request", "Drop a coin in the case and ask for a song.", [
       { coins: -1 },
       { choice: [
-        O("\"Something of Freya's. The northern-lights one.\"", [N("She plays it slower than Freya would, and sadder, and for a moment the whole street is somewhere much colder and much brighter."), Ol("\"Freya taught me that on a porch in the Commons. She'd hate how I play it. She'd say so.\""), LEARN("ola_3", "ola_like_1"), UP("ola", "Asked for Freya's song")]),
+        O("\"Something of Freya's. The northern-lights one.\"", [N("She plays it slower than Freya would, and sadder, and for a moment the whole street is somewhere much colder and much brighter."), Ol("\"Freya taught me that on a porch in the Commons. She'd hate how I play it. She'd say so.\""), LEARN("ola_3", "ola_like_1"), UP("ola", "Asked for Freya's song")], { when: (s) => s.day >= 8 }),
         O("\"That fishing boat one again.\"", [Ol("\"Again?\" A wince on one string. \"Same song twice in a row... the second one's never true. Pick another.\""), LEARN("ola_dislike_2"), DOWN("ola", "Asked for the same song twice")], { when: F("t8_ola_heard") }),
         O("\"Whatever you feel like.\"", [N("She plays something you've never heard. Halfway through, she starts singing it, and the last line goes up like a question."), Ol("\"...that one's new. You're the first. Don't tell anyone it exists.\""), { flag: "t8_ola_heard" }])] }], { repeat: true, noEcho: true, when: (s) => (s.coins || 0) >= 1, hint: "1 SC", time: 6 }),
     TOPIC("ola_film", "Take out your phone to record her playing.", [

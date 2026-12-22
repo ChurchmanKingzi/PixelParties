@@ -48,7 +48,7 @@ Panorama des Jahrgangs, kurze, pointierte Tischszenen.
 - `plw1_sunny-rafa` — 47-placement-afternoon.js · ~12 Wörter
 - `plw1_pippa-victoria` — 47-placement-afternoon.js · ~13 Wörter
 - `plw1_teobalt-cas` — 47-placement-afternoon.js · ~27 Wörter
-- `plw1_georgie-magnus` — 47-placement-afternoon.js:710 · ~131 Wörter
+- `plw1_georgie-magnus` — 47-placement-afternoon.js:715 · ~131 Wörter
 - `pla1_baylee-trixie` — 47-placement-afternoon.js · ~77 Wörter
 - `pla1_gideon-livvie` — 47-placement-afternoon.js · ~55 Wörter
 - `pla1_leona-dmitri` — 47-placement-afternoon.js · ~55 Wörter

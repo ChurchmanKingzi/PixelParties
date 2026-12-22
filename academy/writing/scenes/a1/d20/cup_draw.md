@@ -30,8 +30,8 @@ Bühnenlicht gegen Strandturnier, beides heiter.
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~314 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_draw` — 55h-freshman-cup.js:733 · ~190 Wörter
-- `cup_spoon` — 55h-freshman-cup.js:756 · ~124 Wörter
+- `cup_draw` — 55h-freshman-cup.js:734 · ~190 Wörter
+- `cup_spoon` — 55h-freshman-cup.js:757 · ~124 Wörter
 
 **Auslöser:**
 - Ereignis `cup_draw` → `cup_draw`, Tag 20 09:00–11:30

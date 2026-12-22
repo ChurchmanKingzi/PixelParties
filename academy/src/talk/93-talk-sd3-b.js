@@ -11,6 +11,7 @@ const ORD = (n) => ["", "first", "second", "third", "fourth", "fifth", "sixth", 
 const PL = (n) => (n ? ORD(n) : "somewhere in the middle");                     // Platz als Wort (Sicherung, falls kein Stand vorliegt)
 const RK = (s) => SD.RANK(s) || 0;                                               // Platz von Rowans Team (Herrings)
 const FL = (s) => (s && s.flags) || {};
+const SPOKE = (id) => (s) => !!((s && s.scenesDone) || {})["sd_" + id + "_2_ev"];   // Rowan hat am Abend von Tag 2 mit der Figur gesprochen
 
 // ═══════════ Dmitri: wach seit drei Uhr, am Wasser ═══════════
 SD.scene("dmitri", 3, "fh", [
@@ -30,7 +31,7 @@ SD.scene("dmitri", 3, "fh", [
     ] },
     { text: "\"And Friday? The mixer?\"", steps: [
       ME("\"And Friday? The mixer?\""),
-      T("dmitri", "\"A dance with a different name.\" He considers the thought, and then the sand. \"I will bring the thermos and stand where the light gives out. Rafa will cook. Mama will light it. It is a good arrangement. Everyone has a job.\""),
+      T("dmitri", "\"People who have agreed in advance to enjoy themselves.\" He considers the thought, and then the sand. \"I will bring the thermos and stand where the light gives out. Rafa will cook. Mama will light it. It is a good arrangement. Everyone has a job.\""),
       T("dmitri", "\"If somebody asks me to dance, I will say yes. I have been practicing the face for it.\" He shows you the face. It is, remarkably, almost the same as the other one."),
     ] }
   ] },
@@ -71,7 +72,7 @@ SD.scene("viktor", 3, "fh", [
   { choice: [
     { text: "\"Did you see Fiona's cards?\"", steps: [
       ME("\"Did you see Fiona's cards, at breakfast?\""),
-      T("viktor", "\"Twelve.\" Flat. \"I counted the corners while she talked. She never looked down the end of the bench. So not me.\" A pause. \"Mm.\""),
+      T("viktor", "\"I watched the route, not the cards.\" Flat. \"Down the long side of the table. A turn at the stove. Out by the porch. It never came within a yard of the end of the bench. So not me.\" A pause. \"Mm.\""),
       T("viktor", "\"If anyone asks you to a fire tonight: the tide turns after ten. Sit on the logs, not the sand. Wet sand is how people end up leaving early.\""),
     ] },
     { text: "\"Ready for Lore and History?\"", steps: [
@@ -90,7 +91,9 @@ SD.scene("viktor", 3, "fh", [
 // ═══════════ Rana: das Ende des Strands, Karten auf dem Stein ═══════════
 SD.scene("rana", 3, "fh", [
   { text: "Rana is at the last flat rock of the shore with her back to the stone, laying a hand of cards face-down in a row beside her. Each one sits exactly a thumb's width from the next. A sleeve of salt crackers keeps the wind off the end of the row." },
-  T("rana", "\"…You made it a landmark.\" She doesn't look up. \"I said don't. Sit if you're sitting.\""),
+  T("rana", (s) => SPOKE("rana")(s)
+    ? "\"…You made it a landmark.\" She doesn't look up. \"I said don't. Sit if you're sitting.\""
+    : "\"…This is the end of the beach.\" She doesn't look up. \"People stop before they get here. That's what's good about it. Sit if you're sitting.\""),
   T("rana", "\"Bell's had hers since breakfast. Black edge, wax. She put it under her plate and pretended not to care, like a cat pretending not to see a fish.\" A card moves a thumb's width left. \"Now she reads it out loud. To practice not being nervous. It's loud.\""),
   ME("\"Is she nervous?\""),
   T("rana", "\"She says she's prepared. She's been prepared since the toast. That's a lot of prepared.\""),
@@ -101,11 +104,11 @@ SD.scene("rana", 3, "fh", [
     ] },
     { text: "\"What's the first class like?\"", steps: [
       ME("\"You've done this. What's the first class like?\""),
-      T("rana", "\"Lecture Hall. Third row from the back, on the aisle.\" Like reading a timetable. \"Nobody asks the aisle. The front row gets asked by being there. The very back gets asked because they think they're hiding. I've had a year to check.\""),
+      T("rana", (s) => (FL(s).bf3_seat_rana ? "\"Second row, left. I told you.\"" : "\"Second row, left.\"") + " Like reading a timetable. \"The front row gets asked by being there. The very back gets asked because they think they're hiding. Nobody ever looks at second row, left. I've had a year to check.\""),
     ] },
     { text: "\"Going to the mixer Friday?\"", steps: [
       ME("\"Are you going to the mixer on Friday?\""),
-      T("rana", "\"It's a fire. On a beach. With music.\" Each one a separate charge. \"I'll be at the far end of the sand, where the light gives out. If somebody wants me, they can walk.\" A pause. \"Bring crackers. Don't tell anyone they're mine.\""),
+      T("rana", "\"It's a fire. On a beach. With music.\" Each one a separate charge. \"Mama said it's voluntary. She looked at me for the whole word.\" A pause. \"So I'm going. Bring crackers. Don't tell anyone they're mine.\""),
     ] }
   ] },
   T("rana", "\"Go on.\" She nudges the last card square. \"You're standing in my light.\"")
@@ -115,7 +118,7 @@ SD.scene("rana", 3, "fh", [
 SD.scene("mikoto", 3, "fh", [
   { text: "Mikoto sits on the seawall with his notebook open on his knees and the pencil on its string swinging like a tiny pendulum. Mrs. Pemberton stands on a post two feet away with one eye on the notebook and the other on his lunch bag. It is a standoff, and he is losing it politely." },
   T("mikoto", (s) => "\"" + (FL(s).mikoto_rowrow ? "Row-Row" : "Rowan") + "! Sorry — good morning! Don't move. She's deciding. If you stand very still she thinks you're a post. Which is a promotion for you, honestly.\""),
-  T("mikoto", "\"I've got a list for today. Nineteen things. Seventeen are bad. Fiona's black cards are on it, and the flyers for the Club Fair, and I haven't decided which column either goes in. Tomi has a book on who gets a card. I'm not in it.\""),
+  T("mikoto", "\"I've got a list for today. Nineteen things. Seventeen are bad. Fiona's black cards are on it, and the flyers for the Club Fair, and I haven't decided which column either goes in. Tomi knows who gets a card. He won't say, and he won't take a coin on it. I asked twice. That's worse.\""),
   ME("\"Which column are the cards in?\""),
   T("mikoto", "\"Both. It's a very beautiful black, and I'd like to go nowhere near it. Is that allowed? Sorry. I'm asking the gull.\""),
   { choice: [
@@ -125,7 +128,7 @@ SD.scene("mikoto", 3, "fh", [
     ] },
     { text: "\"The roll call's at nine.\"", steps: [
       ME("\"The roll call's at nine, you know.\""),
-      T("mikoto", "\"Number three, number eleven and number twelve.\" He doesn't need to look. \"What if she says 'Yamaguchi' and the middle comes out wrong, and I say 'here' and it's wrong, and — do you say 'here' or 'present'? Rana says 'here'.\""),
+      T("mikoto", "\"Number three, number nine and number fourteen.\" He doesn't need to look. \"What if she says 'Yamaguchi' and the middle comes out wrong, and I say 'here' and it's wrong, and — do you say 'here' or 'present'? Rana says 'here'.\""),
       ME("\"'Here.' Say it like you mean the chair.\""),
       T("mikoto", "\"Like I mean the chair.\" He writes it down, slowly. \"That's going on the nice list. Sorry. Thank you. Sorry. Both.\""),
     ] },
@@ -141,7 +144,7 @@ SD.scene("mikoto", 3, "fh", [
 SD.scene("freya", 3, "fh", [
   { text: "Freya has the fire pit to herself. It is cold, with the logs ranged around it like a jury. A battered steel flask stands upright in the sand, and a paperback lies face-down over her eyes. It is not yet nine, and she is behaving accordingly." },
   T("freya", "\"Vance.\" The paperback doesn't move. \"I counted your steps from the dune. Forty-one. A man with nowhere to be takes fifty.\""),
-  T("freya", "\"A fire pit by day is a hole that is waiting. I know the feeling.\" The book lifts one inch, and a pale eye assesses you. \"I said I would be here, hearing everything. I am. Ask.\""),
+  T("freya", (s) => "\"A fire pit by day is a hole that is waiting. I know the feeling.\" The book lifts one inch, and a pale eye assesses you. " + (SPOKE("freya")(s) ? "\"I said I would be hearing everything today. I have started early. Ask.\"" : "\"One hears everything from under a book. Nobody lowers their voice. Ask.\"")),
   { choice: [
     { text: "\"Fiona's cards. Are you on the list?\"", steps: [
       ME("\"Fiona's black cards. Are you on the list?\""),
@@ -195,7 +198,7 @@ SD.scene("junho", 3, "fh", [
   T("junho", (s) => {
     const r = RK(s);
     const t = r === 1 ? "first. I wrote 'one sample' beside it and underlined 'one'." : r && r <= 3 ? ORD(r) + ". I wrote 'one sample' beside it." : r && r <= 9 ? ORD(r) + ". With no adjectives, which I find restful." : r ? ORD(r) + ". With no adjectives. It is a measurement, not a verdict." : "in the middle, with no adjectives.";
-    return "\"The Lobsters' report now has three lines under 'Things That Went Well'. Maisie contributed the third: 'Nobody got lost.' I put the Herrings in section three: " + t + "\"";
+    return (SPOKE("junho")(s) ? "\"The Rally patch notes now have" : "\"I have written patch notes for the Rally. They have") + " three lines under 'Things That Went Well'. Maisie contributed the third: 'Nobody got lost.' I put the Herrings in the appendix: " + t + "\"";
   }),
   ME("\"Three lines is progress.\""),
   T("junho", "\"It is. I asked her for a fourth. She said 'we'll see, love.' I have no patch for that.\""),
@@ -206,12 +209,12 @@ SD.scene("junho", 3, "fh", [
     ] },
     { text: "\"Heard about Fiona's cards?\"", steps: [
       ME("\"Heard about Fiona's black cards?\""),
-      T("junho", "\"Mikoto reported a rumor. His source was a book kept by Tomi, who profits from the rumor.\" A beat. \"I rated it plausible. A black border and black ink is a contrast problem. A candle solves it. I am told that is the point.\""),
+      T("junho", "\"Mikoto reported a rumor. His source was Tomi, who declined to comment. Mikoto regards that as confirmation.\" A beat. \"I rated it plausible. A black border and black ink is a contrast problem. A candle solves it. I am told that is the point.\""),
       T("junho", "\"I was not named. Observation: this is a relief. Proposed adjustment: none.\""),
     ] },
     { text: "\"Ready for the first lesson?\"", steps: [
       ME("\"Ready for the first lesson?\""),
-      T("junho", "\"I am told the names are read from a paper list. I approve. A list that cannot be edited mid-sentence is an honest list.\" The tablet tilts one degree. \"I have practiced 'here'. Twice, in the mirror. Teobalt timed it. Two seconds. He says it is correct.\""),
+      T("junho", "\"I am told there will be slides.\" The tablet tilts one degree. \"I have promised Teobalt not to raise my hand about the typefaces. He asked for the whole term.\" A beat. \"We settled on one lecture.\""),
     ] }
   ] },
   T("junho", "\"I would like to finish proofing this before the bell.\" A pause, and a very careful correction: \"It is not an eviction. It is a statement of schedule.\"")

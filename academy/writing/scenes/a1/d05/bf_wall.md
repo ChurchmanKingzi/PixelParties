@@ -32,7 +32,7 @@ Melancholisch-weich, ein kurzer Moment des Abseitsstehens ohne Vorwurf.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~113 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_wall` — 52-bonfire.js:523 · ~113 Wörter
+- `bf_wall` — 52-bonfire.js:554 · ~113 Wörter
 
 **Auslöser:**
 - Ereignis `bf_wall` → `bf_wall`, Tag 5 19:40–22:10
@@ -52,6 +52,6 @@ Melancholisch-weich, ein kurzer Moment des Abseitsstehens ohne Vorwurf.
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `bf_wall_heard` → Logik in 52-bonfire.js
-- `bf_attended` → `bf_wood` (Tag 5, „Holz für das Feuer“), `bf_light` (Tag 5, „Mama Odalys zündet das Feuer an“), `bf_crowd` (Tag 5, „Die anderen Wohnheime kommen“), `bf_song` (Tag 5, „Singen am Feuer“), `bf_duels` (Tag 5, „Duelle im Feuerschein“), `bf_shell` (Tag 5, „Die Muschel“), +12
+- `bf_attended` → `bf_wood` (Tag 5, „Holz für das Feuer“), `bf_light` (Tag 5, „Mama Odalys zündet das Feuer an“), `bf_crowd` (Tag 5, „Die anderen Wohnheime kommen“), `bf_song` (Tag 5, „Singen am Feuer“), `bf_duels` (Tag 5, „Duelle im Feuerschein“), `bf_shell` (Tag 5, „Die Muschel“), +13
 - `bf_stayed_away` → Freetime nathan
 <!-- GEN:END -->

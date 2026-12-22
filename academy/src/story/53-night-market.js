@@ -32,9 +32,11 @@ const MT = (id) => (s) => !!(s.flags || {})["met_" + id];
 const CAP1 = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 const AND = (...f) => (s) => f.every(g => g(s));
 const ME = (text) => ({ say: "rowan", text });
+const NOT = (f) => (s) => !f(s);
+const ROUTE = (id) => (s) => !!(STORY.romance && STORY.romance.route(s) === id);   // Partnerin seit dem Mixer (42b-romance-route.js)
 const TOWN = ["night_market", "main_street", "harbor", "bar", "arcade", "cafe", "card_shop", "fish_market", "pawn_shop", "boutique", "inn"];
 const IN_TOWN = (s) => TOWN.indexOf(s.location) >= 0;
-const AL = { livvie: "Girl in a big apron", mika: "Young woman with teal hair", tomi: "Boy with a ledger", inya: "Small girl with a rabbit", marit: "Girl with a lantern",
+const AL = { livvie: "Girl in a big apron", mika: "Young woman with teal hair", tomi: "Boy with a ledger", inya: "Small girl with a rabbit", marit: "Girl with a lantern", fiona: "Girl in black lace",
   cas: "Boy with a microphone", ed: "Boy in a battered hat", pippa: "Girl lying on the cobbles", trixie: "Girl looking up", nathan: "Nathan", teobalt: "Boy with a clipboard",
   tavita: "Huge boy with a lantern badge", odalys: "Woman with a wooden spoon", sammy: "Boy in a long black coat" };
 const SAY = (id, text, o) => Object.assign({ say: id, alias: AL[id], text }, o || {});
@@ -138,13 +140,31 @@ scene("nm_band", {
         { flag: "nm_rings" }, AFF("inya", 1, "Took my advice on the rings")] },
       { text: "Lie down on the cobbles next to Pippa.", steps: [
         { text: "You lie down beside her. From underneath, the lanterns are a ceiling of paper moons, swaying a little, and the band sounds further away." },
-        SAY("pippa", "\"Oh!\" She doesn't lower the camera. \"Hello. Don't move. You're in the corner of this one.\""),
+        { when: NOT(ROUTE("pippa")), ...SAY("pippa", "\"Oh!\" She doesn't lower the camera. \"Hello. Don't move. You're in the corner of this one.\"") },
+        { when: ROUTE("pippa"), ...SAY("pippa", "\"I knew that was you. You lie down very carefully.\" She doesn't lower the camera, but she comes across the cobbles sideways until her shoulder is against yours. \"Don't move. You're in the corner of this one. I want you in the corner of this one.\"") },
         PHOTO("nm_pippa_cobbles", "The Night Market's lanterns from below, with the edge of Rowan's shoulder in one corner", { who: ["rowan"] }),
         AFF("pippa", 1, "Lay down on the cobbles with me")] },
       { text: "Watch.", steps: [
         { text: "Inya wins the rabbit with her last ring, and refuses to look pleased about it. Tomi pays out with a sigh, as if it were his own money, which it partly is." },
         WITNESS(["rowan", "tomi"], "inya_x_plush_rabbit")] }
     ] },
+    // Partnerin (STORY.romance), am Abend nach dem Mixer
+    { when: ROUTE("inya"), text: "When the crowd has thinned, Inya comes straight across the yard with a plush rabbit nearly as big as her head and pushes it into your arms, ears first." },
+    { when: ROUTE("inya"), ...SAY("inya", "\"Hold him. I need both hands. I'm winning Livvie a teapot.\" She looks at the two of you, the rabbit and you, for slightly too long. \"That's not a present. That's custody. I want him back at the cart.\"") },
+    { when: ROUTE("inya"), ...LEARN("inya_x_plush_rabbit") },
+    { when: ROUTE("fiona"), show: "fiona" },
+    { when: ROUTE("fiona"), text: "Under two hundred lanterns there is one black parasol. It comes through the crowd at a walk, and the crowd makes room for it, and it stops when you are in its shade." },
+    { when: ROUTE("fiona"), ...SAY("fiona", "\"Rowan Vance. Hold this.\" A paper bag, with a candle in it. \"The man guaranteed it for nine hours. I told him that nothing is. We parted on excellent terms.\"") },
+    { when: ROUTE("fiona"), choice: [
+      { text: "Offer her your arm.", steps: [
+        { text: "You offer her your arm. She inspects the angle of it, finds it correct, and takes it. You do one entire round of the yard like that, at the pace of a very small procession, and nobody dares to sell you anything." },
+        AFF("fiona", 1, "Offered his arm, correctly") ] },
+      { text: "\"Too many lanterns for you?\"", steps: [
+        ME("\"Too many lanterns for you?\""),
+        SAY("fiona", "\"Considerably.\" The parasol tips back a little, and all that yellow light comes in under it. \"I find they improve you. I shall bear it for one round of the yard.\"") ] }
+    ] },
+    { when: ROUTE("fiona"), text: "At the skewer stall a voice shouts \"FI! Cart's filling up, love!\" Fiona closes her eyes for a moment. Then she takes back the candle, and presses your fingers once through the paper before she goes." },
+    { when: ROUTE("fiona"), exit: "fiona" },
     { time: 20 }
   ]
 });
@@ -160,6 +180,8 @@ scene("nm_far_end", {
     WITNESS(["rowan", "marit", "cas", "tomi"], "ed_x_fortune"),
     { text: "Then [[marit|a girl with a lantern]] comes out, and for nearly ten seconds says nothing at all. Then she buys a second lantern from the next stall, holds it up, and is Marit again." },
     SAY("marit", "\"*Tragically* vague.\" Delighted. \"She was magnificent. I want her at my funeral.\""),
+    { when: ROUTE("marit"), text: "She looks round, finds you in the crowd, and hangs the second lantern over your fingers by its wire." },
+    { when: ROUTE("marit"), ...SAY("marit", "\"The lead has to carry a *light!* It's in every play ever written!\" Then she stops, and it's only her. \"I'd bought it before I'd thought about it. I just wanted there to be two.\"") },
     WITNESS(["rowan", "ed", "cas", "tomi"], "marit_x_deck_reading"),
     SAY("cas", "\"I'm not going in.\" [[cas|The boy with the microphone]], very quietly, off air. \"What if she says something I can't describe?\""),
     WITNESS(["rowan", "marit"], "cas_x_afraid_of_reading"),

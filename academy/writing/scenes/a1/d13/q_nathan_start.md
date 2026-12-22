@@ -35,7 +35,7 @@ Leise für Nathan, was immer noch laut ist. Ernst unter der Lautstärke; die Ali
 
 **Code-Szenen** (2, zusammen ~963 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_nathan_start` — 71-q-nathan.js:129 · ~634 Wörter
-- `q_nathan_check` — 71-q-nathan.js:356 · ~329 Wörter
+- `q_nathan_check` — 71-q-nathan.js:357 · ~329 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_nathan_start` → `q_nathan_start` 21:00–23:00

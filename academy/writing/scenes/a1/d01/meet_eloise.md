@@ -36,11 +36,11 @@ Träumerisch und zart, mit leiser Komik aus Eloises Abschweifungen und Farbvergl
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~2563 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_eloise` — 34-lounge-b.js:1608 · ~703 Wörter
-- `chat_eloise` — 34-lounge-b.js:1700 · ~1128 Wörter
-- `isle_eloise` — 34-lounge-b.js:2228 · ~559 Wörter
-- `chal_eloise` — 46-isle-challenge.js:491 · ~173 Wörter
+**Code-Szenen** (4, zusammen ~2608 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_eloise` — 34-lounge-b.js:1618 · ~703 Wörter
+- `chat_eloise` — 34-lounge-b.js:1710 · ~1173 Wörter
+- `isle_eloise` — 34-lounge-b.js:2240 · ~559 Wörter
+- `chal_eloise` — 46-isle-challenge.js:492 · ~173 Wörter
 
 **Auslöser:**
 - Platz `ferry_lounge` (eloise) → `ferry_eloise`
@@ -152,7 +152,7 @@ Träumerisch und zart, mit leiser Komik aus Eloises Abschweifungen und Farbvergl
 - +rel_eloise_marit — wenn nicht isle_eloise_done (`isle_eloise`)
 - Notiz eloise: „Painted the clock tower with everyone beneath it tipped back: "it's counting." Keeps her …“ — wenn nicht isle_eloise_done (`isle_eloise`)
 
-**Figuren (Anzahl Redezeilen):** eloise (93), baylee (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** eloise (94), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)

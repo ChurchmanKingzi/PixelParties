@@ -84,6 +84,35 @@ if (typeof window !== "undefined") {
   });
 }
 
+// Rahmenzeilen ohne schnelle Wiederholung: jeder Vorrat läuft der Reihe nach durch (vars.<key>_n zählt, was schon zu lesen war;
+// vars.<key>_i hält die Fassung von heute fest). Ein Eintrag = Liste von Schritten.
+const ROUND = (key, list) => [
+  { run: (s)=>{ const n = s.vars[key + "_n"] || 0; s.vars[key + "_i"] = n % list.length; s.vars[key + "_n"] = n + 1; } },
+  ...list.flatMap((steps, i) => steps.map(st => Object.assign({}, st, { when: (s)=>s.vars[key + "_i"] === i })))
+];
+const MORNINGS = [
+  [{ text: "Morning. The fan ticks on every fourth turn. Nathan is already up and singing somewhere outside; Baylee's bed is made, as if nobody had slept in it." }, LEARN("baylee_1")],
+  [{ text: "You wake to surf and gulls. Baylee has left a mug of coffee on your trunk. With Baylee, that is never an accident." }, LEARN("baylee_x_leaves_coffee")],
+  [{ show: "nathan" }, { text: "Nathan is playing a duel in his sleep and, by the sound of it, losing it politely. When you sit up he says \"good game\", quite clearly, and turns over." }],
+  [{ text: "Something is hammering outside. It is Baylee, two porches down, putting back a board nobody else had noticed was gone." }],
+  [{ text: "You are awake before Nathan, and lie very still so as not to waste it. You get nearly nine minutes." }],
+  [{ text: "Somebody has opened the shutters a hand's width, so that the light falls on the floor and not on your face. Nobody in this room will ever admit to it." }],
+  [{ text: "All three pairs of shoes are lined up by the door in order of size. Nathan's are already tied, so that he can jump into them. He will not be able to jump into them." }],
+  [{ text: "There is a smell of toast and a smell of low tide, and for a while you can't tell which of them got you up." }],
+  [{ show: "nathan" }, { text: "Nathan's bed is empty, and so is his trunk. He is out on the porch, wearing one shirt and holding up three, and asking a gull." }],
+  [{ show: "baylee" }, { text: "The fan has stopped. Baylee is standing on a chair under it with a drop of oil on one finger. It starts again, and on the fourth turn, it ticks. \"Likes to,\" he says, and gets down." }]
+];
+const SUPPERS = [
+  [{ show: ["baylee", "nathan"] }, { text: "Supper at Mama's long table: one pot, a great many elbows, boleros through the static. Nathan tells the whole bench about his day at once. Baylee has seconds, and then thirds." }, LEARN("nathan_1")],
+  [{ show: "hedda" }, { text: "Supper in bungalow 1. Mama Odalys ladles without looking and never misses a bowl. Hedda demands to know what is in the stew. Nobody finds out; it is very good anyway." }, LEARN("hedda_2")],
+  [{ text: "Supper: rice, beans, fried plantain and the radio. Somebody knocks a jug of water down the bench, and Mama Odalys mops it up without once breaking off her humming." }, LEARN("odalys_4")],
+  [{ show: "livvie" }, { text: "Livvie has worked out what the pot costs per head, and tells Mama Odalys. Mama Odalys gives her a second helping, so that the sum comes out wrong." }],
+  [{ show: "ed" }, { text: "With a fork, two beans and a potato, Ed shows the table how he very nearly didn't get home today. Then he eats the potato, which was the cliff." }],
+  [{ show: "trixie" }, { text: "Something small with wings has come in through the screen door, and Trixie holds the whole table still until it has found its own way out. The stew goes lukewarm. Nobody says a word about it." }],
+  [{ show: "leona" }, { text: "It is fish tonight. Leona has propped her book against the water jug and turns the pages with the clean end of her fork. Mama Odalys lets it pass, because the plate is getting emptier." }],
+  [{ show: "rana" }, { text: "Rana comes last, sits at the far end and says nothing. When you look again her bowl is empty, and so is the one Mama Odalys put down next to it without being asked." }]
+];
+
 // Schlafen: Tageswechsel (die alte Fassung in 14-14-day1-commons.js, die Tag 1 mit gameOver beendete, ist entfernt).
 scene("sleep", {
   background: "commons_room",   // Bungalow 7 (dayEnd schickt von überall hierher)
@@ -129,12 +158,8 @@ scene("sleep", {
     { when: (s)=>s.day === 7, say: "baylee", text: "\"Beach. Two o'clock.\" From the doorway, a towel already over one shoulder. A pause. \"Volleyball.\"" },
     { when: (s)=>s.day === 12, say: "nathan", text: "\"Rowan! The board! It does its big clatter at quarter to eight, and I beat a second-year yesterday, a real one! Go and watch me move, I can't look!\"" },
     Object.assign(LEARN("nathan_x_cant_look"), { when: (s)=>s.day === 12 }),
-    { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 0, text: "Morning. The fan ticks on every fourth turn. Nathan is already up and singing somewhere outside; Baylee's bed is made, as if nobody had slept in it." },
-    Object.assign(LEARN("baylee_1"), { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 0 }),
-    { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 1, text: "You wake to surf and gulls. Baylee has left a mug of coffee on your trunk. With Baylee, that is never an accident." },
-    Object.assign(LEARN("baylee_x_leaves_coffee"), { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 1 }),
-    { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 2, show: "nathan" },
-    { when: (s)=>!tfMorning(s) && !DAYNOTE(s) && s.day % 3 === 2, text: "Gray light through the teal shutters, then gold. Nathan sleeps flat on his back with both arms out, like a starfish that has won something." },
+    { when: (s)=>!!tfMorning(s) || DAYNOTE(s), jump: "dawn" },
+    ...ROUND("morn", MORNINGS),
     { label: "dawn" },
     { when: (s)=>!!(STORY.haunting && STORY.haunting.morning(s)), scene: "haunt_morning" },
     // Post von zu Hause (96-mail.js): Pakete würfeln, Dees Briefe einplanen; Zettel unter der Tür, wenn Post bei Cati wartet
@@ -176,14 +201,7 @@ scene("commons_supper", {
     { time: 45 },
     { end: true },
     { label: "plain" },
-    { when: (s)=>s.day % 3 === 0, show: ["baylee", "nathan"] },
-    { when: (s)=>s.day % 3 === 0, text: "Supper at Mama's long table: one pot, a great many elbows, boleros through the static. Nathan tells the whole bench about his day at once. Baylee has seconds, and then thirds." },
-    Object.assign(LEARN("nathan_1"), { when: (s)=>s.day % 3 === 0 }),
-    { when: (s)=>s.day % 3 === 1, show: "hedda" },
-    { when: (s)=>s.day % 3 === 1, text: "Supper in bungalow 1. Mama Odalys ladles without looking and never misses a bowl. Hedda demands to know what is in the stew. Nobody finds out; it is very good anyway." },
-    Object.assign(LEARN("hedda_2"), { when: (s)=>s.day % 3 === 1 }),
-    { when: (s)=>s.day % 3 === 2, text: "Supper: rice, beans, fried plantain and the radio. Somebody knocks a jug of water down the bench, and Mama Odalys mops it up without once breaking off her humming." },
-    Object.assign(LEARN("odalys_4"), { when: (s)=>s.day % 3 === 2 }),
+    ...ROUND("supper", SUPPERS),
     { time: 45 },
     { end: true },
     { label: "again" },

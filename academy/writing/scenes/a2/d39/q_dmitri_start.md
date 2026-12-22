@@ -1,7 +1,7 @@
 ---
 id: q_dmitri_start
 title: The Card at Three O'Clock I – Die letzte Karte
-day: 39-78
+day: 39-46
 time: "19:00"
 block: Abend / Student Lounge
 strand: side
@@ -17,7 +17,7 @@ status: neu
 Abends im guten Sessel der Student Lounge legt Dmitri seinen Karteikartenstapel aus wie eine Patience. Jede Karte hat eine Minute in der Ecke, nur eine hat 3:00 und einen so oft durchgestrichenen Titel, dass das Papier weich ist: „the last one“. Er braucht jemanden, der um drei wach ist und die Wahrheit sagt. Drei Nächte auf seiner Veranda (Bungalow 6): ohne Mond, bei halbem, bei vollem.
 
 ## Festgelegt
-- Start der Quest „The Card at Three O'Clock“ (70-quests.js): 50 Zuneigung, 19:00–23:00 in der Student Lounge, wenn Dmitri laut Tagesplan dort ist; nur wenn der ganze Plan geht (dunkle Nacht in 1–9 Tagen, dann die nächste Halbmond-, dann die nächste Vollmondnacht, keine an einem gesperrten Abend; OPEN O-185). Praktisch Start Tag 39–46 oder 67–77. Dmitri ist weder Wirt noch Opfer: keine Visitor-Fassung.
+- Start der Quest „The Card at Three O'Clock“ (70-quests.js): 50 Zuneigung, 19:00–23:00 in der Student Lounge, wenn Dmitri laut Tagesplan dort ist; nur wenn der ganze Plan geht (dunkle Nacht in 1–9 Tagen, dann die nächste Halbmond-, dann die nächste Vollmondnacht, keine an einem gesperrten Abend; OPEN O-185). Praktisch Start Tag 39–46 (alle Nächte liegen vor der Ausgangssperre ab Tag 67). Dmitri ist weder Wirt noch Opfer: keine Visitor-Fassung.
 - Der Mond wird nicht angezeigt (OPEN O-184), nur Dmitri nennt ihn („There is no moon then, or none worth the name“). Der Kalender trägt „Dmitri, 3 a.m.“ ohne Mond.
 - Er klopft nicht („A man who is asleep has earned it“): Rowan muss wach sein, also als erstes Getränk des Tages Kaffee aus dem Café Cantrip oder den Last Call aus dem Mulligan (drinks.js). Erst beim zweiten Versuch derselben Phase klopft er.
 - Warum der Mond (Pflichtzeile, nicht nur auf Nachfrage): sein Deck zählt die Phasen, also muss die Karte jeden Himmel kennen („A card tested under one sky only learns one sky.“).
@@ -33,7 +33,7 @@ Leise, genau, nachtwach. Dmitri in ganzen Sätzen ohne Kurzformen, trocken, ohne
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~538 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_dmitri_start` — 71-q-dmitri.js:182 · ~538 Wörter
+- `q_dmitri_start` — 71-q-dmitri.js:183 · ~538 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_dmitri_start` → `q_dmitri_start` 19:00–23:00

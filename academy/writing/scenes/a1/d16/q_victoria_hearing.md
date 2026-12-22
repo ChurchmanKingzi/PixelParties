@@ -37,10 +37,10 @@ Feierlich still, eine Stimme zur Zeit; die Bank danach fast ohne Worte.
 ## Aus dem Code
 
 **Code-Szenen** (4, zusammen ~2463 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_victoria_hearing` — 71-q-victoria.js:848 · ~1433 Wörter
-- `q_victoria_after` — 71-q-victoria.js:922 · ~699 Wörter
-- `q_victoria_after_kept` — 71-q-victoria.js:980 · ~144 Wörter
-- `q_victoria_after_missed` — 71-q-victoria.js:994 · ~187 Wörter
+- `q_victoria_hearing` — 71-q-victoria.js:850 · ~1433 Wörter
+- `q_victoria_after` — 71-q-victoria.js:924 · ~699 Wörter
+- `q_victoria_after_kept` — 71-q-victoria.js:982 · ~144 Wörter
+- `q_victoria_after_missed` — 71-q-victoria.js:996 · ~187 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_victoria_hearing` → `q_victoria_hearing` 15:30–16:00

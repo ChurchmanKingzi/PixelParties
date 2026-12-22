@@ -13,7 +13,7 @@ status: ok
 # Tante Dees Brief
 
 ## Kurzfassung
-Rowan öffnet den Brief aus seiner Truhe. Tante Dee ist stolz, macht ihm Mut für den „echten Tisch“ und erinnert ihn ans Anrufen; Rowan muss beim zweiten Lesen kurz an den Ventilator schauen.
+Rowan öffnet den Brief aus seinem Duffel (Dee hat ihn heimlich obenauf gelegt). Tante Dee ist stolz, macht ihm Mut für den „echten Tisch“ und erinnert ihn ans Anrufen; Rowan muss beim zweiten Lesen kurz an den Ventilator schauen.
 
 ## Festgelegt
 - Aktion „Open Aunt Dee's letter“ in `commons_room`, Tag 1, erst nach dem Auspacken (`unpacked_done`), einmalig (`read_letter`), 10 Minuten.

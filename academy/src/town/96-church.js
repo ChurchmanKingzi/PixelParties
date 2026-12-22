@@ -368,8 +368,8 @@ const LESSON = {
       N("Nell's board is clean and quick and good, and there is a card under her knee that is not on the table."),
       { say: "dorrit", text: "\"Hands where I can see them, cards where everyone can see them.\" Ms. Ames does not look up from Leo." },
       { choice: [
-        O("Quietly: \"Play the one under your knee. Face up. Let's see if it's even good.\"", [N("She stares at you. Then she slaps it on the table. You both look at it. It's terrible."), { say: "nell", text: "\"...It looked better under my knee.\" She laughs, properly, for the first time all afternoon." }, { run: (s) => { s.vars.tut_good = "nell"; } }, AFF("nell", 1, "Didn't tell on her")]),
-        O("\"Ms. Ames? Nell's got a card under her knee.\"", [{ say: "nell", text: "\"Snitch.\" She hands it over without looking at you, and doesn't look at you for the rest of the afternoon." }, AFF("nell", -1, "Told on her")])] }] },
+        O("Quietly: \"Play the one under your knee. Face up. Let's see if it's even good.\"", [N("She stares at you. Then she slaps it on the table. You both look at it. It's terrible."), { say: "nell", text: "\"...It looked better under my knee.\" She laughs, properly, for the first time all afternoon." }, { run: (s) => { s.vars.tut_good = "nell"; } }, { flag: "tut_nell_knee" }, AFF("nell", 1, "Didn't tell on her")]),
+        O("\"Ms. Ames? Nell's got a card under her knee.\"", [{ say: "nell", text: "\"Snitch.\" She hands it over without looking at you, and doesn't look at you for the rest of the afternoon." }, { flag: "tut_nell_knee" }, AFF("nell", -1, "Told on her")])] }] },
     { steps: [
       N("Nell builds her board in two minutes flat, wins her side of the table, and starts edging toward the door."),
       { choice: [
@@ -575,7 +575,7 @@ TALK("bray", {
       NOTE("bray", "Pays students from the Job Board to pump the leaky organ bellows while he practices.")]),
     TOPIC("bray_tower", "\"Can I go up the bell tower?\"", [
       B("\"The tower key lives in the vestry, and I lend it to the people who pump my bellows. It's not a rule. It's a bribe.\""),
-      { when: HAS_KEY, say: "bray", text: "\"And you've got it already. Well done. Eighty-one steps. Mind the fifty-third, it's a liar.\"" },
+      { when: HAS_KEY, say: "bray", text: "\"And you've got it already. Well done. Eighty-one steps, if you ever want to check my arithmetic.\"" },
       { when: (s) => !HAS_KEY(s), say: "bray", text: "\"Find the bellows slip on the Job Board. Pump for me, and the best view on the island is yours.\"" },
       LEARN("bray_7")]),
     TOPIC("bray_bell", "\"Who rings the bell?\"", [

@@ -61,9 +61,7 @@ scene("tf_notice", {
     LEARN("teobalt_x_clipboard"),
     { when: (s)=>!s.flags["met_teobalt"], jump: "intro" },
     { when: (s)=>!!s.flags["isle_teobalt_done"], say: "teobalt", text: "\"Rowan. Good evening. You will remember that nobody has listed the bungalows. I am listing them.\"" },
-    { when: (s)=>!s.flags["isle_teobalt_done"], say: "teobalt", text: "\"Rowan. Good evening. Nobody has listed the bungalows, so I am listing them. It is not my dorm. It is, however, a gap. Which bungalow are you?\"" },
-    { when: (s)=>!s.flags["isle_teobalt_done"], say: "rowan", text: "\"Seven.\"" },
-    Object.assign(TELL("teobalt", "rowan_x_bungalow7"), { when: (s)=>!s.flags["isle_teobalt_done"] }),
+    { when: (s)=>!s.flags["isle_teobalt_done"], say: "teobalt", text: "\"Rowan. Good evening. Nobody has listed the bungalows, so I am listing them. It is not my dorm. It is, however, a gap. You are bungalow seven; that much was read aloud.\"" },
     { jump: "page" },
     { label: "intro" },
     { say: "teobalt", alias: "Boy with a clipboard", text: "\"Good evening. You live in this row. May I have your name and your bungalow? It is for the survey.\"" },
@@ -167,7 +165,7 @@ scene("tf_advice", {
   background: "quad",
   steps: [
     { text: "Midday on the Quad. Teobalt is crossing it with his clipboard held level and the pen behind his ear." },
-    { text: "He is not crossing it in a straight line, which in Teobalt looks almost alarming. He is walking in a slight, worried curve, and the curve ends at you." },
+    { text: "He is not crossing it in a straight line. He is walking in a slight, worried curve, and the curve ends at you." },
     { say: "teobalt", text: "\"Rowan. Have you four minutes? I have a problem, and it is a question of logistics.\"" },
     { when: (s)=>!!s.flags["tf_pointed"], say: "teobalt", text: (s)=>{ const n = s.day - (s.vars.tf_day || s.day - 2); return "\"You asked me what the gold was for. I have spent " + (n <= 1 ? "an evening" : n === 2 ? "two evenings" : "three evenings") + " on the question. I have an answer, and I do not care for it.\""; } },
     { when: (s)=>!!s.flags["tf_teased"], say: "teobalt", text: "\"You asked whether I had asked her. I had not. It has since become apparent that writing a thing down is not very nearly the same.\"" },
@@ -587,11 +585,14 @@ scene("tf_coda", {
     { choice: [
       { text: "\"Are you going to get in?\"", steps: [
         { say: "rowan", text: "\"Are you going to get in?\"" },
-        { say: "teobalt", text: "\"I swim adequately in a pool with lanes. The sea has no lanes.\" A pause. \"She says she will do me lanes. I find that I believe her.\"" }
+        // ab Stufe 4 (tf_choice am Feuer) kennt Rowan seine Haltung zum Meer schon
+        { when: (s)=>TF(s) < 4, say: "teobalt", text: "\"I swim adequately in a pool with lanes. The sea has no lanes.\" A pause. \"She says she will do me lanes. I find that I believe her.\"" },
+        { when: (s)=>TF(s) >= 4, say: "teobalt", text: "\"You know my position on the sea.\" A pause. \"She says she will do me lanes. I find that I believe her.\"" }
       ] },
       { text: "\"'Lanes'?\"", steps: [
         { say: "rowan", text: "\"'Lanes'?\"" },
-        { say: "teobalt", text: (s)=>"\"I swim adequately in a pool with lanes. I told her so, on the " + (TF(s) >= 3 ? "other" : "fourth") + " morning. The sea has none.\" A pause. \"She appears to have taken it as a commission.\"" }
+        { when: (s)=>TF(s) >= 4, say: "teobalt", text: "\"The very same. I gave her my objection to the sea in full, on the other morning. Three points.\" He looks at the pencil. \"She appears to have taken it as a commission.\"" },
+        { when: (s)=>TF(s) < 4, say: "teobalt", text: (s)=>"\"I swim adequately in a pool with lanes. I told her so, on the " + (TF(s) >= 3 ? "other" : "fourth") + " morning. The sea has none.\" A pause. \"She appears to have taken it as a commission.\"" }
       ] }
     ] },
     { text: "He turns the page. On the back, in the middle, in gold, there is one word: YES. Underneath it, smaller, in brackets: (BRING SPARE WATCH.)" },

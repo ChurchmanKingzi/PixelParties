@@ -35,8 +35,8 @@ Ruhige Archivkomik (Schubladen, Handschuhe), die in Tariqs einem ernsten Satz ki
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~318 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_conservation` — 56-arc1-closed.js:450 · ~135 Wörter
-- `umb_tariq` — 56-arc1-closed.js:464 · ~183 Wörter
+- `umb_conservation` — 56-arc1-closed.js:453 · ~135 Wörter
+- `umb_tariq` — 56-arc1-closed.js:467 · ~183 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

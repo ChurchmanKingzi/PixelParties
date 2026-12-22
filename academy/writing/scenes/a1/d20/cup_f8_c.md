@@ -17,6 +17,7 @@ status: neu
 Finale: Spiel 1 in Zug sechs verloren, weil Rowan den Counter hielt; Spiel 2 gewonnen; das Duell ist Spiel 3. Preisverleihung um 17:30. Gideon zerbricht im Gang einen Stift. Tomi zahlt offene Wetten nach.
 
 ## Festgelegt
+- Zuschauer sehen das Finale ausgespielt: Georgie–Gideon 2–0 (drei Eier in Zug sieben; Gideons Hand bleibt am Tischrand liegen) oder, wenn Rowan als Achter Georgie schlägt und gegen Inya verliert, Inya–Gideon 1–2.
 - Sieg: 400 SC, Unwarranted Burst of Courage, Flag `freshman_cup_won` (55e setzt daraus `lilia_due`), Rox +1.
 - Fertig vor `sunny_stand` (17:45). `cup_tomi_pays` Tag 20 abends bis 22.
 
@@ -29,9 +30,9 @@ Großes Finale, Bühne, Lichter.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~833 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_f8_c` — 55h-freshman-cup.js:932 · ~748 Wörter
-- `cup_tomi_pays` — 55h-freshman-cup.js:982 · ~85 Wörter
+**Code-Szenen** (2, zusammen ~1119 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `cup_f8_c` — 55h-freshman-cup.js:935 · ~1034 Wörter
+- `cup_tomi_pays` — 55h-freshman-cup.js:997 · ~85 Wörter
 
 **Auslöser:**
 - Ereignis `cup_f8_c` → `cup_f8_c`, Tag 20 15:00–17:45
@@ -66,8 +67,8 @@ Großes Finale, Bühne, Lichter.
 - 11 Anwesende bezeugen rowan_x_cup_won („Rowan won the Freshman Cup; his name is to be painted on the arena wa…“) — wenn CHAMP(s) === "rowan" (`cup_f8_c`)
 - Notiz hana: „Head judge of the Freshman Cup.“ (`cup_f8_c`)
 
-**Figuren (Anzahl Redezeilen):** tomi (7), georgie (4), gideon (3), maisie (1), nathan (1), rox (0)
+**Figuren (Anzahl Redezeilen):** tomi (7), georgie (4), gideon (3), vivienne (2), bex (1), inya (1), maisie (1), nathan (1), rox (0)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `freshman_cup_won` → Logik in 55e-captains-choice.js
+- `freshman_cup_won` → Logik in 55e-captains-choice.js, Logik in 93-talk-g2.js, Logik in 93-talk-g5.js, Logik in 93-talk-g6.js
 <!-- GEN:END -->

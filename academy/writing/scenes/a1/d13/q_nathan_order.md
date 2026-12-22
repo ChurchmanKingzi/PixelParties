@@ -36,8 +36,8 @@ Die stillste Szene der Quest. Nathan sitzt auf seinen Händen; Rowan liest, Nath
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1185 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_nathan_order` — 71-q-nathan.js:386 · ~1185 Wörter
+**Code-Szenen** (1, zusammen ~1368 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_nathan_order` — 71-q-nathan.js:387 · ~1368 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_nathan_order` → `q_nathan_order` 19:00–23:00, wiederholbar
@@ -59,7 +59,9 @@ Die stillste Szene der Quest. Nathan sitzt auf seinen Händen; Rowan liest, Nath
   - „"Keep the card. Lose the name."“ → casebook sammy; Affection nathan +1 (Kept the card and lost the name)
   - „"Leave him out. He asked."“ → casebook sammy
 - Auswahl
-  - „"Nathan. You said 'deal' first. Everyone saw that too."“ → casebook rares; Rowan erfährt nathan_x_crossed_own_rares („He crossed his own two Rares out of the case himself, because he had said 'deal' first: a…“); Affection nathan +2 (Made me honest about my own line)
+  - „"Nathan. You said 'deal' first. Everyone saw that too."“ (nur wenn !!(s.scenesDone || {})[id]) → casebook rares; Rowan erfährt nathan_x_crossed_own_rares („He crossed his own two Rares out of the case himself, because he had said 'deal' first: a…“); Affection nathan +2 (Made me honest about my own line)
+  - „"You were playing for Mikoto's card. Write that."“ (nur wenn !!(s.scenesDone || {})[id]) → casebook rares; Rowan erfährt nathan_x_crossed_own_rares („He crossed his own two Rares out of the case himself, because he had said 'deal' first: a…“); Affection nathan +2 (Remembered who I was playing for)
+  - „"How did he get yours, exactly?"“ (nur wenn !f(s)) → casebook rares; Rowan erfährt nathan_x_crossed_own_rares („He crossed his own two Rares out of the case himself, because he had said 'deal' first: a…“); Affection nathan +2 (Made me honest about my own line)
   - „Say nothing. It's his line.“ → casebook rares
 - Auswahl [wenn CB.has(s, k)]
   - „"Leave Gideon out. He's not who took the cards."“ → casebook gideon
@@ -87,7 +89,7 @@ Die stillste Szene der Quest. Nathan sitzt auf seinen Händen; Rowan liest, Nath
 - set q_nathan_route_day
 - Notiz nathan: „Rowan read him his own notebook and they put it in order: one line a card, capitals, colo…“
 
-**Figuren (Anzahl Redezeilen):** nathan (32)
+**Figuren (Anzahl Redezeilen):** nathan (36)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_nathan_gid_broke` → `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)

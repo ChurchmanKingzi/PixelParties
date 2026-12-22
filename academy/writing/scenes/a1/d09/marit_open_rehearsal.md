@@ -18,7 +18,7 @@ Die erste Probe von „The Second Storm Cloud“ ohne Romance-Route (Bibel marit
 
 ## Festgelegt
 - Nur ohne Route Marit, Tage 9–13; Flag `marit_open_reh_done`, Variable `marit_open_skip`.
-- Zwei Vorratszeilen in POOL.marit danach.
+- Zwei Vorratszeilen in POOL.marit danach; nach der Premiere (Tag 21) zwei weitere für alle ohne Marit-Route.
 
 ## Ton
 Theatralisch, großzügig, laut; Marit als Regisseurin.
@@ -29,8 +29,8 @@ Theatralisch, großzügig, laut; Marit als Regisseurin.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~622 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `marit_open_rehearsal` — 42c-marit-play.js:359 · ~622 Wörter
+**Code-Szenen** (1, zusammen ~647 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `marit_open_rehearsal` — 42c-marit-play.js:359 · ~647 Wörter
 
 **Auslöser:**
 - Ereignis `pp_marit_open_reh` → `marit_open_rehearsal` 15:00–17:30, wiederholbar

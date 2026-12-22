@@ -35,7 +35,7 @@ Ausgelassener Gruppenausflug, Ed als Motor, Tomi als Buchmacher; kurz gefährlic
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~662 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_ed_two` — 58-arc1-inside.js:570 · ~662 Wörter
+- `umb_ed_two` — 58-arc1-inside.js:573 · ~662 Wörter
 
 **Auslöser:**
 - Ereignis `umb_ed_two_fetch` → `umb_ed_two` 14:30–15:15

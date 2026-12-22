@@ -273,7 +273,7 @@ scene("q_victoria_rules", {
     ME("\"How does a disciplinary hearing work? In the Chancellor's office.\""),
     HA(`"Hearing Order, Article four." She does not need to look it up. "Nobody reads Article four. Sit, Mr. Vance. You are asking for Miss Victoria Capulet."`),
     { choice: [
-      OPT("\"How did you know?\"", [HA(`"I am the panel's clerk. I read out the questions. I have read the summons." A beat. "And she has asked me what time it is four times this week, which she has never done. She knows what time it is."`)]),
+      OPT("\"How did you know?\"", [HA((s) => `"I am the panel's clerk. I read out the questions. I have read the summons." A beat. "And she has asked me what time it is four times since ${s.day > D(s, "d0") ? "the summons went out" : "lunch"}, which she has never done. She knows what time it is."`)]),
       OPT("Nod.", [])
     ] },
     HA(`"Normally the panel asks, the complainant asks, everybody interrupts everybody, and the Chancellor stops it when she is bored. For Miss Victoria that room would be impossible. So."`),
@@ -409,7 +409,9 @@ scene("q_victoria_phone", {
     ME("\"Who was holding the telephone? In the common room.\""),
     VI(`"I do not know who. I know the telephone."`),
     VI(`"A gold case. A scratch from the top left corner down toward the camera, about the length of my little finger. On the back, a sticker of a bulldog wearing a gold chain."`),
-    VI(`"The hand that held it had rings on three fingers, and tapped them on the case. He laughed first, before the clip reached the part that was meant to be funny. Then the others laughed."`),
+    // Ist Brant gefallen, hielt es jemand anders von seinem Flur (Kopf: O-325)
+    VI(`"The hand that held it had no rings on it. It tapped the case all the same, as if there ought to be some. He laughed first, before the clip reached the part that was meant to be funny. Then the others laughed."`, { when: BRANT_DOWN }),
+    VI(`"The hand that held it had rings on three fingers, and tapped them on the case. He laughed first, before the clip reached the part that was meant to be funny. Then the others laughed."`, { when: NOT(BRANT_DOWN) }),
     VI(`"I did not look at his face. I do not keep faces. I keep everything else."`),
     FL("c_phone"), LEARN("victoria_x_q_phone"),
     { talk: true, time: 2 }
@@ -538,7 +540,7 @@ scene("q_victoria_dont", {
     { choice: [
       OPT("\"All right. I'll keep her out of it.\"", [
         OP(`"Good." She nods once, as if a box had been ticked. "I'll see the Chancellor tomorrow. Thanks, Vance."`),
-        N("She goes. Her shoulders come down a quarter of an inch, which on Ophelia is a great deal."),
+        N("She goes. Her shoulders come down a quarter of an inch."),
         SET("side", "ophelia"), AFF("ophelia", 2, "Kept her out of it"), { exit: "ophelia" }
       ], { hint: "Ophelia's way" }),
       OPT("\"It's her decision. Not mine. Not yours.\"", [

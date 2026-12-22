@@ -32,8 +32,8 @@ Ed in Hochform, laut und herzlich; Viktors Bitte als leiser Kontrapunkt.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~146 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_ed_two_ask` — 58-arc1-inside.js:540 · ~146 Wörter
+**Code-Szenen** (1, zusammen ~148 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_ed_two_ask` — 58-arc1-inside.js:543 · ~148 Wörter
 
 **Auslöser:**
 - Ereignis `umb_ed_two_ask` → `umb_ed_two_ask` 07:00–09:30

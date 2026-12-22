@@ -34,7 +34,7 @@ Bürokratiekomik mit trockenem Pedanten; Teobalt trägt, Rowan liefert das Stich
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~440 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_teobalt_list` — 58-arc1-inside.js:235 · ~440 Wörter
+- `umb_teobalt_list` — 58-arc1-inside.js:237 · ~440 Wörter
 
 **Auslöser:**
 - Ereignis `umb_teobalt_list` → `umb_teobalt_list` 12:00–17:30
@@ -57,4 +57,5 @@ Bürokratiekomik mit trockenem Pedanten; Teobalt trägt, Rowan liefert das Stich
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_teobalt_list` → Logik in 58-arc1-inside.js
+- weiß `teobalt_x_unexplained_list` („He keeps a list of everything nobody at the Academy has explained yet…“) → Freetime teobalt
 <!-- GEN:END -->

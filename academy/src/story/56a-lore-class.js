@@ -142,7 +142,7 @@ scene("lore1_frame", {
     SAY("maisie", "\"A genius, eh?\" Her goggles are up and her hand is up, with a wrench still in it. \"Hold that a sec. What did they build, love? Owt good?\""),
     SAY("ashdown", "\"You will have to wait for that, Miss Voltage. The journey itself is Monia's.\""),
     TH("Monia. I know the name. Everybody who has ever played this game knows the name. I never thought of her as somebody with a history."),
-    SAY("ashdown", "\"The coolest girl Pixel Planet ever saw. That is the phrase; it is not mine.\" She sounds like someone handing over a document she hasn't signed. \"The word 'cool' appears eleven times a page in the literature around her. I have counted. It is not a historical term.\""),
+    SAY("ashdown", "\"The coolest girl Pixel Planet ever saw. That is the phrase; it is not mine.\" She sounds like someone handing over a document she hasn't signed. \"The word 'cool' appears nine times a page in the literature around her. I have counted. It is not a historical term.\""),
     TO(HM("10:24")),
 
     // ── Ausblick ──

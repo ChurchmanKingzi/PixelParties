@@ -219,6 +219,78 @@
  },
  "sources": [
   {
+   "key": "fiona_like_5",
+   "scene": "mn_dark_fiona",
+   "file": "54-movie-night.js",
+   "day": 11,
+   "from": "20:00",
+   "to": "21:40",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Fiona-Route: Frage nach dem Begräbnis",
+   "note": "k44: Movie Night (Tag 11)"
+  },
+  {
+   "key": "fiona_x_real_voice",
+   "scene": "mn_dark_fiona",
+   "file": "54-movie-night.js",
+   "day": 11,
+   "from": "20:00",
+   "to": "21:40",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Fiona-Route: Frage nach dem Begräbnis",
+   "note": "k44: Movie Night (Tag 11)"
+  },
+  {
+   "key": "fiona_dislike_3",
+   "scene": "mn_dark_fiona",
+   "file": "54-movie-night.js",
+   "day": 11,
+   "from": "20:00",
+   "to": "21:40",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Fiona-Route: „only a film“",
+   "note": "k44: Movie Night (Tag 11)"
+  },
+  {
+   "key": "fiona_like_3",
+   "scene": "mn_dark_fiona",
+   "file": "54-movie-night.js",
+   "day": 11,
+   "from": "20:00",
+   "to": "21:40",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Fiona-Route: außer nach „only a film“",
+   "note": "k44: Movie Night (Tag 11)"
+  },
+  {
+   "key": "fiona_6",
+   "scene": "mn_walk_fiona",
+   "file": "54-movie-night.js",
+   "day": 11,
+   "from": "21:40",
+   "to": "22:10",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Fiona-Route: außer nach „only a film“",
+   "note": "k44: Movie Night (Tag 11)"
+  },
+  {
+   "key": "fiona_like_6",
+   "scene": "mn_walk_fiona",
+   "file": "54-movie-night.js",
+   "day": 11,
+   "from": "21:40",
+   "to": "22:10",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Fiona-Route: nichts zum Papagei gesagt",
+   "note": "k44: Movie Night (Tag 11)"
+  },
+  {
    "key": "bex_habit",
    "scene": "mn_arrive",
    "file": "54-movie-night.js",
@@ -359,6 +431,18 @@
    "to": "22:10",
    "how": "told",
    "learner": "rowan",
+   "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+   "note": "k44: Movie Night (Tag 11)"
+  },
+  {
+   "key": "rowan_x_movie_night",
+   "scene": "mn_film",
+   "file": "54-movie-night.js",
+   "day": 11,
+   "from": "19:00",
+   "to": "22:10",
+   "how": "seen",
+   "learner": "fiona",
    "cond": "optional, je nach Wahl und Stand (siehe Szene)",
    "note": "k44: Movie Night (Tag 11)"
   },

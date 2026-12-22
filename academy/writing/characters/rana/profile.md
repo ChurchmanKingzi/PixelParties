@@ -353,7 +353,7 @@ Dark turn: she despised Brant and still goes pale when he is taken. She understa
 
 ### Flags rund um Rana Marika (gesetzt → gelesen)
 
-- `bf3_seat_rana` ← `bf_3` (Tag 3, „Frühstück, Mittwoch (Rally-Nachlese)“) → `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“), `lore1_frame` (Tag 3, „Lore & History, Stunde 1 – Überblick: Spiel, Liga, Academy, Pixel Planet“), Logik in 56a-lore-class.js
+- `bf3_seat_rana` ← `bf_3` (Tag 3, „Frühstück, Mittwoch (Rally-Nachlese)“) → `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“), `lore1_frame` (Tag 3, „Lore & History, Stunde 1 – Überblick: Spiel, Liga, Academy, Pixel Planet“), Logik in 56a-lore-class.js, Logik in 93-talk-sd3-b.js
 - `chal_rana_no` ← `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) → nirgends gelesen
 - `deck_skipped_rana` ← `meet_rana` (Tag 1, „Rana auf der Eisentreppe“) → nirgends gelesen
 - `fd_rev_rana` ← System 96-market.js → nirgends gelesen

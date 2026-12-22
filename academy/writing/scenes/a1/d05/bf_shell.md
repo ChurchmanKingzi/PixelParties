@@ -33,7 +33,7 @@ Andächtig-komisch: die Stille um die Muschel, Baylees Kürze gegen Nathans Endl
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~444 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_shell` — 52-bonfire.js:338 · ~444 Wörter
+- `bf_shell` — 52-bonfire.js:369 · ~444 Wörter
 
 **Auslöser:**
 - Ereignis `bf_shell` → `bf_shell`, Tag 5 21:00–21:40

@@ -32,8 +32,8 @@ Felix langsam und warm, nimmt sich Zeit; ein leiser Höhepunkt ohne Jubel. Vikto
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~442 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_viktor_hand` — 71-q-viktor.js:646 · ~369 Wörter
-- `q_viktor_alone_ask` — 71-q-viktor.js:810 · ~73 Wörter
+- `q_viktor_hand` — 71-q-viktor.js:650 · ~369 Wörter
+- `q_viktor_alone_ask` — 71-q-viktor.js:814 · ~73 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_viktor_hand` → `q_viktor_hand` 15:30–19:00

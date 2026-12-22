@@ -4,7 +4,7 @@
 
 Legende: **Strang** `main` Hauptplot, `spine` Schuljahr, `side` Nebenplot, `character` Figur, `frame` Rahmen · **Pflicht** `mandatory` Pflicht, `branch` Verzweigung, `skippable` überspringbar, `optional` optional. Bedeutung und Leseregeln: `writing/README.md`.
 
-Karten: 542 · character/branch 5 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 73 · side/skippable 132 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
+Karten: 543 · character/branch 6 · character/optional 60 · character/skippable 2 · frame/branch 4 · frame/mandatory 18 · frame/optional 2 · main/branch 11 · main/mandatory 3 · main/optional 35 · main/skippable 28 · side/branch 15 · side/mandatory 7 · side/optional 73 · side/skippable 132 · spine/branch 20 · spine/mandatory 26 · spine/optional 67 · spine/skippable 34
 
 
 ## Akt 1: Gray Collars (Tag 1–26)
@@ -31,7 +31,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 08:00 [Kapitän Stroud zählt achtunddreißig](scenes/a1/d01/ferry_abel.md) `character` `optional` — Im Steuerhaus der Fähre zählt Kapitän Abel Stroud Rowan ohne sich umzudrehen als den Achtunddreißigsten und verlangt einen „fresh report“ vom Fenster. Danach ein Gesprächsmenü: Anlegezeit, die sechs nummerierten Witze, Karten (Race Boats, „ask me in May“), die Kiste Snapper für Mrs Fuentes, die Rowan hinauftragen kann, und warum er zählt.
 - 08:00 [Rana auf der Eisentreppe](scenes/a1/d01/meet_rana.md) `character` `optional` — Oben an der Eisentreppe vor dem Steuerhaus sitzt eine Blonde mit zwei Zöpfen und roten Schleifen, sagt „No.“ bevor Rowan etwas fragt, und lässt ihn – wenn er nicht drängt – zwei Stufen tiefer sitzen; sie spricht Abels Witz-Pointe leise mit und sagt, sie sei selbst „a word on a list“ gewesen. Später an Bord oder auf der Insel: schweigend daneben sitzen, Collar-Nieten, Bungalow, Deck (über `answer_rana`); auf der Insel sitzt sie auf dem letzten Felsen der Bucht, nach den Placements redet sie knapp über „Repeating year“ und das Spiel gegen Rowan. Eine Herausforderung vor den Domes lehnt sie immer ab.
 - 08:00 [Rana nennt ihr Deck](scenes/a1/d01/answer_rana.md) `character` `optional` — Unterszene von `meet_rana`: Fragt Rowan Rana vorsichtig, was sie spielt („I'm not asking for a game“), nennt sie widerwillig Debug Mode. Rowan zählt die Cybugs und die ungewöhnliche Auffüll-Linie über Troop Annihilation auf, und Rana ist für drei, vier Sekunden schnell, genau und nach vorn gebeugt, bevor sie es merkt. Dann fragt sie zurück, was er spielt.
-- 08:00 [Teobalt und die Ausladeordnung](scenes/a1/d01/meet_teobalt.md) `character` `optional` — Vor der Steuerhaustür fragt ein Junge mit Klemmbrett Rowan, in welcher Reihenfolge das Gepäck von Bord geht; er stellt sich als Teobalt Fullington vor, hat eine Liste mit drei Punkten (Ausladeordnung, sein verschwundener Tacker, ein vertraulicher dritter) und gibt Rowan eine Kopie. Im Gespräch: warum Listen, sein Ziel fürs Jahr, die vier Tintenfarben, sein Deck, ein Spiel am Donnerstag. Auf der Insel misst er den Quad in Schritten ab, erzählt vom Zimmerdokument und Park Jun-hos elf Kommentaren und will die Bungalows der Commons auflisten; vor den Placements nimmt er eine Herausforderung an, wenn die Zeit reicht.
+- 08:00 [Teobalt und die Ausladeordnung](scenes/a1/d01/meet_teobalt.md) `character` `optional` — Vor der Steuerhaustür fragt ein Junge mit Klemmbrett Rowan, in welcher Reihenfolge das Gepäck von Bord geht; er stellt sich als Teobalt Fullington vor, hat eine Liste mit drei Punkten (Ausladeordnung, sein verschwundener Tacker, ein vertraulicher dritter) und gibt Rowan eine Kopie. Im Gespräch: warum Listen, sein Ziel fürs Jahr, die vier Tintenfarben, sein Deck, ein Spiel am Donnerstag. Auf der Insel misst er den Quad in Schritten ab, erzählt vom Zimmerdokument und seinen neunzehn Kommentaren für Park Jun-ho und will die Bungalows der Commons auflisten; vor den Placements nimmt er eine Herausforderung an, wenn die Zeit reicht.
 - 08:00 [Teobalts Tacker kommt zurück](scenes/a1/d01/teobalt_stapler.md) `character` `optional` — Unterszene von `meet_teobalt`: Rowan gibt Teobalt den schweren türkisfarbenen Tacker zurück, den er in der Lounge hinter einem Seesack gefunden hat. Teobalt, der ihn für gestohlen hielt und eine Verdächtigenliste geführt hat, ist erleichtert („You are not on it. You have never been on it.“), weiht Rowan in Punkt drei ein – die unbeanspruchte Tuba – und zahlt zehn Smug Coins Finderlohn.
 **Fähre (Heck)**
 
@@ -70,7 +70,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 - 11:00 [Spaziergang über die Bungalow-Reihe](scenes/a1/d01/row_boardwalk.md) `character` `optional` — Rowan geht den geflickten Plattenweg der Commons einmal ganz ab und liest an den Veranden ab, wer wo wohnt. Unterwegs findet er drei Smug Coins im Sand.
 - 11:00 [Freddie und der Einsiedlerkrebs](scenes/a1/d01/isle_freddie.md) `character` `optional` — In den Untiefen hinter der Bungalowreihe taucht Freddie mit einem Einsiedlerkrebs in den Händen auf und legt ihn Rowan in die Hand (wenn er will). Sie zeichnet ihn, schwärmt von ihrer Suite im Spectral Tower mit eckigem Terrassenpool, den sie gegen die Bucht eintauscht, und spürt Sunnys Zählen im Nacken. Kennt Rowan sie noch nicht, stellt sie sich hier vor; vor den Placements ist danach eine Herausforderung möglich (eigene Karte `chal_freddie`).
-- 11:00 [Die Veranda von Bungalow 2](scenes/a1/d01/row_b2.md) `character` `optional` — Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Protestbanner gegen die Wurst im Abendeintopf, Freya liegt mit dem Buch auf dem Gesicht quer über zwei Stühlen, Trixie unterhält sich mit Belinda. Rowan muss sich zu Heddas vierseitigem Flugblatt verhalten und kann danach mit allen dreien reden oder eine Partie vorschlagen.
+- 11:00 [Die Veranda von Bungalow 2](scenes/a1/d01/row_b2.md) `character` `optional` — Auf der Bungalow-Reihe kommt Rowan an der Veranda von Bungalow 2 vorbei, einem kleinen Kriegsschauplatz aus Bannern, Megafon und Lavendel: Hedda malt ein Protestbanner gegen die Wurst (vor dem Abendessen: die im Eintopf vermutete; danach: es war keine drin, nur ein Brühwürfel, „a stock cube is how it STARTS“), Freya liegt mit dem Buch auf dem Gesicht quer über zwei Stühlen, Trixie unterhält sich mit Belinda. Rowan muss sich zu Heddas vierseitigem Flugblatt verhalten und kann danach mit allen dreien reden oder eine Partie vorschlagen.
 - 11:00 [Mama Odalys in ihrer Küche (Tag 1)](scenes/a1/d01/meet_odalys.md) `character` `optional` — Spricht Rowan an Tag 1 Mama Odalys in der Küche (Bungalow 1) an, schickt der Knoten ihn vor 14:00 und ohne Mittagessen zum Mittagessen (`row_lunch`), beim ersten Mal danach ins Gespräch (`row_mama`). Später steht sie beschäftigt am Herd: Rowan kann schälen, sie fragen, ob sie Karten spielt, oder versprechen, um sechs da zu sein.
 - 11:00 [Duell mit Freddie im Flachwasser](scenes/a1/d01/chal_freddie.md) `character` `optional` — Rowan fordert Freddie, die hinter der Bungalow-Reihe im Flachwasser taucht, vor den Placements zu einem Spiel heraus. Sie spielt sofort, im nassen Sand, um einen Tischpreis; wer verliert, soll halten, was sie als Nächstes vom Grund heraufholt.
 - 11:20 [Die Veranda von Bungalow 4](scenes/a1/d01/row_b4.md) `character` `optional` — Auf der Veranda von Bungalow 4 lötet Maisie an den Eingeweiden eines Projektors, Fiona sitzt mit Kerze und Sonnenschirm im tiefen Schatten, und Leona sitzt so unauffällig auf der Stufe, dass Rowan sie zuerst übersieht. Rowan kann Maisie nach dem Hologramm fragen, Fiona nach der Nadel oder ihrer Mutter, sich zu Leona setzen oder nur grüßen; danach bleibt er bei einer der drei oder fordert eine heraus.
@@ -129,7 +129,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - [Zwanzig Minuten in der Hängematte](scenes/a1/d01/row_hammock.md) `character` `optional` — Rowan legt sich in die Hängematte zwischen Palme und Wegweiser und genießt, dass hier niemand weiß, wer er ist. Beim Aufstehen fällt eine Karte aus dem Netz.
 - [Den Seesack auspacken](scenes/a1/d01/room_unpack.md) `character` `optional` — Rowan packt in Bungalow 7 seinen Seesack aus; es ist schnell erledigt. Ganz unten findet er eine Karte im Sleeve, die Tante Dee ihm heimlich eingepackt hat.
 - [Goldfischen auf dem Bett](scenes/a1/d01/room_goldfish.md) `character` `optional` — Rowan legt sein Deck auf dem Bett aus und spielt eine Starthand gegen niemanden durch. Es beruhigt ihn: der einzige Tisch, an dem seine Hände nicht zittern.
-- [Tante Dees Brief](scenes/a1/d01/room_letter.md) `character` `optional` — Rowan öffnet den Brief aus seiner Truhe. Tante Dee ist stolz, macht ihm Mut für den „echten Tisch“ und erinnert ihn ans Anrufen; Rowan muss beim zweiten Lesen kurz an den Ventilator schauen.
+- [Tante Dees Brief](scenes/a1/d01/room_letter.md) `character` `optional` — Rowan öffnet den Brief aus seinem Duffel (Dee hat ihn heimlich obenauf gelegt). Tante Dee ist stolz, macht ihm Mut für den „echten Tisch“ und erinnert ihn ans Anrufen; Rowan muss beim zweiten Lesen kurz an den Ventilator schauen.
 **Abend**
 
 - [Die erste Nacht in Bungalow 7](scenes/a1/d01/first_night.md) `spine` `mandatory` — Zurück in Bungalow 7 fragt Nathan im Dunkeln, ob Rowan heute Angst hatte. Je nach Antwort gesteht Nathan, dass er immer Angst hat, oder erzählt von seinen drei Brüdern, und Baylee von seinen Kühen. Dann schnarcht Nathan, und Rowan liegt lächelnd wach.
@@ -167,7 +167,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - [Magnus, Nummer sechs](scenes/a1/d01/meet_magnus.md) `character` `optional` — Zwei Bänke hinter dem Kartentisch führt ein blonder Junge auf dem Tablet Buch über die Spiele – und über Rowan: Magnus Prospero, Prospero_GG, seit zwei Jahren Platz sechs der Online-Ladder direkt unter Best_Tarleinn, mit 41 Niederlagen gegen ihn in einer Akte. Er will wissen, warum Rowan in Spiel 38 in Zug sieben passte, spielt ein Spiel, das „nicht zählt“ (wahlweise um ein gewertetes Ladder-Spiel gegen sein Geheimnis), und redet über seine Akte, Decks nach Zahlen und Turnschuhe. Vor den Trial Domes steht er in der Sonne, zählt Türen und lehnt jedes inoffizielle Spiel ab.
 - [Noor und Artikel sieben](scenes/a1/d01/meet_noor.md) `character` `optional` — Auf einer Fensterbank der Lounge, mit einem halben Meter Abstand rundum, liest Noor zum dritten Mal Artikel sieben der Academy Charter. Fragt Rowan sie nach der Plakette, gibt sie das Urteil, das den Weg zu einem „zweiten Tisch“ öffnet; daneben ein angekündigtes Spiel ohne Einsatz und Gespräche über das Richteramt, ihre Bleistift-Fähnchen und ihre Kindheit. An Land sitzt sie auf den Stufen der Bibliothek und hat bemerkt, dass die Kanzlerin der Charter widersprochen hat.
 - [Livvie zählt Zimtschnecken](scenes/a1/d01/meet_livvie.md) `character` `optional` — An der Galley-Luke zählt Livvie auf ihrem Klemmbrett jede verkaufte Zimtschnecke, ohne selbst eine zu kaufen, und bemerkt Rowans Griff an die linke Tasche. Rowan kann ihr eine halbe oder ganze Schnecke ausgeben, nach ihren Preisen fragen, um zehn Münzen gegen sie spielen und über ihre Kartenentwürfe, ihr Budget und ihre Herkunft reden; an Land sitzt sie auf der Stufe von Bungalow 3 und hat gerade erfahren, dass die Commons-Mahlzeiten nichts kosten.
-- [Jun-ho schreibt die Messingplakette neu](scenes/a1/d01/meet_junho.md) `character` `optional` — Am Fenster der Lounge nennt Jun-ho Rowan „the edge case“: die Plakette „WINNER STAYS“ sei an diesem Morgen auf vier Arten gelesen worden, und er schreibt sie ungefragt neu. Rowan liest seine Fassung als Betroffener gegen, bekommt dafür eine Notiz über seine Hand an der linken Tasche und kann über Hüllenfarben, Notizen als Freundlichkeit und Jun-hos Zimmerdokument reden. An Land sitzt Jun-ho am Brunnen des Quad und entwirft einen Namensindex für das Ladder-Brett.
+- [Jun-ho schreibt die Messingplakette neu](scenes/a1/d01/meet_junho.md) `character` `optional` — Am Fenster der Lounge nennt Jun-ho Rowan „the edge case“: die Plakette „WINNER STAYS“ sei an diesem Morgen auf vier Arten gelesen worden, und er schreibt sie ungefragt neu. Rowan liest seine Fassung als Betroffener gegen, bekommt dafür eine Notiz über seine Blicke zur Treppe und kann über Hüllenfarben, Notizen als Freundlichkeit und Jun-hos Zimmerdokument reden. An Land sitzt Jun-ho am Brunnen des Quad und entwirft einen Namensindex für das Ladder-Brett.
 - [Eloise malt den Salon](scenes/a1/d01/meet_eloise.md) `character` `optional` — Unter einem offenen Fenster der Lounge kniet Eloise auf der Bank und malt den Salon als Farbstreifen; sie bittet Rowan, stillzustehen, weil das Licht durch sein Ohr fällt, und zeigt ihm, dass sie ihn als einzigen Menschen im Raum eigens mischen musste – graugrün. Im langen Gespräch geht es um die Insel, ihre Karnevalsfamilie und das Zimmer auf ihrer Hand; an Land malt sie auf dem Quad den Uhrturm, und Rowan kann ihr die Zeit sagen oder sie herausfordern.
 **Insel (Commons)**
 
@@ -233,7 +233,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 15:50 [Auslosung der Rallye-Teams auf dem Market Square](scenes/a1/d02/rl_start.md) `spine` `mandatory` — Um 15:50 holt Inya Rowan ab, von den Terraces, vom Campus oder aus der Stadt, denn sie will die Rallye gewinnen. Auf dem Market Square erklären Bürgermeister Pelletier und Stadtschreiberin Petra die Regeln, und das Los aus dem Hummerkorb macht Rowan zum Herring mit Victoria Capulet und Ashton Beaumont-Lyle. Inya landet bei den Gulls. Tomi verteilt die Rallye-Decks, Victoria bekommt den Laufzettel, und um 16:00 läutet die Glocke.
 ### Tag 2–5 (frei im Zeitraum)
 
-- 16:00 [Tee mit Jessica auf der Spectral Terrace](scenes/a1/d02/jessica_tea.md) `side` `optional` — Jessica löst ihre versprochene schriftliche Einladung ein: Eine gravierte Karte liegt in Bungalow 7 und lädt Rowan für Donnerstag (Tag 4), 16:00, auf die Spectral Terrace. Dort Tee und ein Duell ohne Einsatz; „Not beautifully. Well.“
+- 16:00 [Tee mit Jessica auf der Spectral Terrace](scenes/a1/d02/jessica_tea.md) `side` `optional` — Jessica löst ihre versprochene schriftliche Einladung ein: Eine gravierte Karte liegt in Bungalow 7 und lädt Rowan für Donnerstag (Tag 4), 16:00, auf die Spectral Terrace. Dort Tee, ein Duell ohne Einsatz („Not beautifully. Well.“) und danach ein kurzes Gespräch.
 ### Tag 2
 
 **Rallye**
@@ -374,7 +374,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Vormittag**
 
 - 08:55 [Nathan holt ab (Tag 4)](scenes/a1/d04/pick_4.md) `frame` `mandatory` — Nathan findet Rowan und geht ausnahmsweise nicht, sondern marschiert still vor Angst vor dem Aufruf nach Rang. Baylee hat zum ersten Mal ein Notizbuch dabei.
-- 09:00 [Tempo & Resource, erste Stunde (Santángel)](scenes/a1/d04/cp101_d4.md) `spine` `mandatory` — Lecture Hall: Santángel schreibt „LEDGER“ an die Tafel, erklärt die drei Währungen (Aktionen, Gold, Karten) und ruft nach Ladder-Rang auf, vom untersten an. Rowan wird gefragt, was ein Zug kostet (Wahl). STUB.
+- 09:00 [Tempo & Resource, erste Stunde (Santángel)](scenes/a1/d04/cp101_d4.md) `spine` `mandatory` — Lecture Hall: Santángel schreibt „LEDGER“ an die Tafel, erklärt die drei Währungen (Aktionen, Gold, Karten) und ruft nach Ladder-Rang auf (Wortlaut je nach Rowans Rang: unten, Mitte, oben). Rowan wird gefragt, was ein Zug kostet (Wahl). STUB.
 **Mittag**
 
 - 11:00 [Mittagessen in der Mess (Donnerstag)](scenes/a1/d04/lunch_4.md) `frame` `mandatory` — Das Mittagessen an Tag 4 spielt in der Mess zwischen Tempo & Resource (Santángel, Hauptbuch zu jeder Partie) und Rules & Judging. Die Tafel verspricht Curry („ask at your peril“). Wer am Feuer war (`tod_attended`), hat noch Sand im Schuh; wer nicht, spürt, dass alle anderen irgendwo waren. Rowan wählt einen von vier Plätzen. Hat er eine Kandidatin aus Truth or Dare und wurde noch nicht gefragt, kann sein zweiter Platz bei ihr stehen; dort spielt am Ende `mixer_ask`.
@@ -589,7 +589,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 **Vormittag**
 
 - 11:00 [Name a Set I – Chucks Zettel](scenes/a1/d08/q_mikoto_start.md) `side` `skippable` — Werktags am späten Vormittag im Design Lab bringt Wren Mikoto einen Zettel von Chuck: „THE BOY WITH THE NAMES. TEN DAYS. DON'T MAKE IT SOUND LIKE A CEREAL.“ Mikoto lacht, entschuldigt sich fast zwei Minuten lang und bittet Rowan, „only for the first bit“ dabei zu sein; er meint alle zehn Tage. Er zeigt die drei Spalten seines Notizbuchs, legt eine vierte an (NAMES OTHER PEOPLE GAVE ME, zehn Zeilen) und bittet Rowan, für ihn zu fragen.
-### Tag 8–70 (frei im Zeitraum)
+### Tag 8–50 (frei im Zeitraum)
 
 **Nachmittag / Tide Pools**
 
@@ -668,7 +668,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Bewegung II „Rope“**
 
-- 07:00 [Wie eine gebrauchte Socke](scenes/a1/d09/umb_tired.md) `main` `skippable` — Am Morgen nach einer langen Nacht eine Zeile Müdigkeit. Nach der Seilnacht: Nathan in der Tür findet, Rowan sehe aus wie eine Socke, „A used one. Did you sleep on the BEACH?“ Nach den anderen Nächten (Ruinen, Spülküche, Geisterwache) im Wechsel nach Tag: Nathan „A sock somebody WORE“ oder Baylee stellt wortlos zwei Becher Kaffee hin.
+- 07:00 [Wie eine gebrauchte Socke](scenes/a1/d09/umb_tired.md) `main` `skippable` — Am Morgen nach einer langen Nacht eine Zeile Müdigkeit. Nach der Seilnacht: Nathan in der Tür findet, Rowan sehe aus wie eine Socke, „A used one. Did you sleep on the BEACH?“ Nach den anderen Nächten (Ruinen, Spülküche, Geisterwache) im Wechsel nach Tag: Nathan „A sock somebody WORE“ (beim zweiten Mal „You're the SOCK again! … That's a PAIR.“, danach sagt er es nicht mehr; `vars.umb_sock_n`) oder Baylee stellt wortlos zwei Becher Kaffee hin.
 ### Tag 9–70 (frei im Zeitraum)
 
 **Morgen / The Breakwater**
@@ -725,7 +725,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Bewegung II „Rope“**
 
-- 19:30 [Riffgang unter dem Cliff Path](scenes/a1/d09/umb_second_walk.md) `main` `skippable` — Nach dem Abendessen kommt Viktor mit Stiefeln und ohne Seil auf den Steg und nickt nach Westen. Geht Rowan mit, wandern sie bei Ebbe im Mondlicht über das Riff unter dem Cliff Path; Viktor zeigt, dass die offizielle Karte das Riff hundert Meter falsch hat. Schweigen oder nach seiner Karte fragen bringt Vertrauen; „Who are you looking for?“ beendet den Gang früh.
+- 19:30 [Riffgang unter dem Cliff Path](scenes/a1/d09/umb_second_walk.md) `main` `skippable` — Nach dem Abendessen kommt Viktor mit Stiefeln und abgeblendeter Lampe, ohne Seil, auf den Steg und nickt nach Westen. Geht Rowan mit, wandern sie bei Ebbe im Dunkeln über das Riff (der Mond geht an diesen Abenden erst später auf) unter dem Cliff Path; Viktor zeigt, dass die offizielle Karte das Riff hundert Meter falsch hat. Schweigen oder nach seiner Karte fragen bringt Vertrauen; „Who are you looking for?“ beendet den Gang früh.
 ### Tag 9–63 (frei im Zeitraum)
 
 **Abend**
@@ -830,7 +830,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 14:00 [The Whole Truth – Artikel vier](scenes/a1/d10/q_victoria_rules.md) `side` `skippable` — Ms. Kirishima kennt die Anhörungsordnung auswendig: Nach Artikel vier werden die Fragen schriftlich vorab gestellt und einzeln beantwortet, eine Stimme zur Zeit, ein Begleiter neben der Zeugin, der zwei eigene Fragen einreichen darf. Den Antrag muss Victoria selbst stellen; Rowan schreibt ihn mit ihr oder für sie. Später reicht Rowan bei Ms. Kirishima seine zwei Fragen ein (Pixel-Oberfläche).
 **Nachmittag und Abend / Quad, Broadcast Studio, Mess, Krankenstation**
 
-- 14:00 [The Whole Truth – Wer den Clip hochlud](scenes/a1/d10/q_victoria_clip.md) `side` `skippable` — Victoria kennt keine Gesichter, aber das Telefon: goldene Hülle, Kratzer, Bulldogge mit Goldkette, Ringe an drei Fingern, lachte zuerst. Bex erkennt ihren eigenen Schnitt vom letzten Frühling. Pippa kennt den Aufkleber, Trixie den, der vor dem Witz lacht. Nennt Rowan Bex den richtigen Namen (Brant), bietet sie einen Handel an: Klage abschwächen oder ihre Frage streichen, Preis ein ungeschnittenes Interview mit Victoria.
+- 14:00 [The Whole Truth – Wer den Clip hochlud](scenes/a1/d10/q_victoria_clip.md) `side` `skippable` — Victoria kennt keine Gesichter, aber das Telefon: goldene Hülle, Kratzer, Bulldogge mit Goldkette, Ringe an drei Fingern (liegt Brant schon auf der Station: keine Ringe, die Hand klopft trotzdem auf die Hülle), lachte zuerst. Bex erkennt ihren eigenen Schnitt vom letzten Frühling. Pippa kennt den Aufkleber, Trixie den, der vor dem Witz lacht. Nennt Rowan Bex den richtigen Namen (Brant), bietet sie einen Handel an: Klage abschwächen oder ihre Frage streichen, Preis ein ungeschnittenes Interview mit Victoria.
 ### Tag 10–84 (frei im Zeitraum)
 
 **Nachmittag / Quad (campus_core)**
@@ -921,7 +921,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Nachmittag / Campus Store, Postfenster**
 
-- 16:45 [Ember's Wing IV – Fünfzehn Wörter](scenes/a1/d11/q_georgie_wire.md) `side` `skippable` — Am Donnerstag kommt das Funktelegramm des Vaters an Catis Schalter: NOTHING ABOUT EMBER LAST WEEK, HOW IS SHE. Georgie schreibt die Antwort selbst, zählt die Wörter, die Geld kosten, und zahlt mit dem Geld der nächsten Woche fünf Wörter extra: MY FRIEND FIXED HER STOP. Dann gibt sie Rowan eine Zeichnung von Ember: FOR MY FRIEND.
+- 16:45 [Ember's Wing IV – Fünfzehn Wörter](scenes/a1/d11/q_georgie_wire.md) `side` `skippable` — Am Donnerstag kommt das Funktelegramm des Vaters an Catis Schalter: NOTHING ABOUT EMBER LAST WEEK, HOW IS SHE. Georgie schreibt die Antwort selbst, zählt die Wörter, die Geld kosten, und zahlt mit dem Geld der nächsten Woche fünf Wörter extra: MY FRIEND FIXED HER STOP. Dann gibt sie Rowan eine Zeichnung von Ember: NOTHING WRONG WITH HER.
 ### Tag 11–69 (frei im Zeitraum)
 
 **Abend / Mulligan Fields im Gewitter**
@@ -948,6 +948,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 - 19:30 [Neben Inya im Kino](scenes/a1/d11/mn_inya.md) `character` `branch` — Inya sitzt mit der Deckbox auf dem grünen Sofa, weil Livvie ihr Ranked am Donnerstag verbietet, bis sie einen ganzen Film gesehen hat. Im Dunkeln teilt sie vielleicht Rowans Popcorn; als der Schiffsjunge über Bord geht, krallt sie sich an die Deckbox. Rowan bleibt still da, bietet an, Bescheid zu sagen, oder neckt sie — bei hoher Zuneigung gesteht sie: „I don't do deep water.“
 - 19:30 [Neben Pippa im Kino](scenes/a1/d11/mn_pippa.md) `character` `branch` — Pippa sitzt an der Wand, weil man von dort im Licht der Leinwand die Gesichter sieht. Im Dunkeln fragt sie, ob sie Rowan mit vier Sekunden Belichtung fotografieren darf; er sagt ja, dreht den Spieß um und fotografiert sie mit ihrer eigenen Kamera, lehnt ab oder fragt nach ihrer Mitbewohnerin Victoria.
 - 19:30 [Jun-ho, Mikoto, Fiona und Sammy im Publikum](scenes/a1/d11/mn_background.md) `character` `optional` — Vor dem Film kann Rowan die Randfiguren im Publikum ansprechen: Jun-ho auf dem roten Sofa, der die Brettspiele sortiert hat, den entschuldigenden Mikoto daneben und, ab sf_stage 2, Fiona und Sammy in Schwarz auf dem hinteren Sofa.
+- 19:30 [Neben Fiona im Kino](scenes/a1/d11/mn_fiona.md) `character` `branch` — Nur auf der Fiona-Route: Fiona hält Rowan auf dem hintersten Sofa mit einem schwarzen Handschuh den Platz frei. Im Dunkeln benotet sie Filmtode, bis ein Seebegräbnis kommt und sie zum ersten Mal über das Handwerk ihrer Familie redet. Auf dem Heimweg rutscht ihr die echte Stimme heraus, wegen eines Papageis.
 - 20:00 [Der Piratenfilm](scenes/a1/d11/mn_film.md) `spine` `skippable` — Licht aus: ein schwarz-weißer Piratenfilm mit Modellschiff. Marit kommentiert, bis ein Kissen sie trifft (von Rowan oder von Inya), die Rolle springt und Bex braucht eine Taschenlampe, dann folgt die stille Szene neben dem gewählten Sitznachbarn. Zum Schluss Tomis Wette, der Streit um den Papagei und der Heimweg; wer allein hinten saß, genießt es, dass niemand etwas von ihm will.
 ### Tag 11–69 (frei im Zeitraum)
 
@@ -1375,7 +1376,7 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Abend / Rare Hall, Aufenthaltsraum**
 
-- ab 18:00 [The Thing That Can't Be Scheduled IV – Wer teal ist](scenes/a1/d22/q_teobalt_teal.md) `side` `skippable` — Abends im Rare-Aufenthaltsraum fragt Rowan, warum ausgerechnet teal. Die Farben sind seine Geschwister (privater Witz, ein Temperament je Kind, seit er zehn war); Orange ist Luc, „Luc has a history“. Teal nicht: Teal war seine Schwester, die zweite der sechs, ein Jahr jünger, mit sieben an einer Hirnhautentzündung gestorben, „ill on a Tuesday and gone on the Thursday“. Sie stand immer schon mit Schuhen an der Tür. Darum Sorgen und Leute, die kommen: dieselbe Farbe. „Nobody ever notices the teal.“ Dann die Mutter: „She has a condition. It's managed.“ Ab Trusted mehr: MS, der Mittwoch mit fünfzehn, an dem er alles im Griff hatte.
+- ab 18:00 [The Thing That Can't Be Scheduled IV – Wer teal ist](scenes/a1/d22/q_teobalt_teal.md) `side` `skippable` — Abends im Rare-Aufenthaltsraum fragt Rowan, warum ausgerechnet teal. Die Farben sind seine Geschwister (privater Witz, ein Temperament je Kind, seit er zehn war); Orange ist Luc, „Luc has a history“. Teal nicht: Teal war seine Schwester, die zweite der sechs, ein Jahr jünger, mit neun an einer Hirnhautentzündung gestorben, „ill on a Tuesday and gone on the Thursday“. Sie stand immer schon mit Schuhen an der Tür. Darum Sorgen und Leute, die kommen: dieselbe Farbe. „Nobody ever notices the teal.“ Dann die Mutter: „She has a condition. It's managed.“ Ab Trusted mehr: MS, der Mittwoch mit fünfzehn, an dem er alles im Griff hatte.
 ### Tag 22–93 (frei im Zeitraum)
 
 **Campus**
@@ -1432,12 +1433,12 @@ _Stimmung:_ Sunlit, funny, a little salty. Arrival nerves, cheap food, warm peop
 
 **Bewegung IV „The Door“**
 
-- 22:00 [Sternennacht an der alten Sternwarte](scenes/a1/d24/umb_star_fig.md) `main` `optional` — Mittwochnacht öffnet der Astronomieklub die Kuppel. Pippa belichtet eine Platte vierzig Minuten über dem Nordkamm, Georgie zählt Sterne, Noor korrigiert, Dmitri führt das Beobachtungslog, Viktor steht an der Nordreling. Um 22:40 geht im Endfenster von Umbra House unter der Traufe ein ruhiges Licht an und bleibt. Mit Viktors Vertrauen entscheidet sich hier, ob Rowan morgen mitgeht („Tomorrow night. I'm coming.“), Viktor an Mr. Grieve verweist, ihn bittet, es zu lassen – oder Tavita Bescheid gibt.
+- 22:00 [Sternennacht an der alten Sternwarte](scenes/a1/d24/umb_star_fig.md) `main` `optional` — Mittwochnacht öffnet der Astronomieklub die Kuppel. Pippa belichtet eine Platte vierzig Minuten über dem Nordkamm, Georgie zählt Sterne, Noor korrigiert, Dmitri führt das Beobachtungslog, Viktor steht an der Nordreling. Um 22:40 geht im Endfenster von Umbra House unter der Traufe ein ruhiges Licht an und bleibt. Mit Viktors Vertrauen entscheidet sich hier, ob Rowan morgen mitgeht („I'm coming.“), Viktor an Mr. Grieve verweist, ihn bittet, es zu lassen – oder Tavita Bescheid gibt.
 ### Tag 25
 
 **Bewegung IV „The Door“**
 
-- 11:00 [Pippas Abzug mit dem Fensterstrich](scenes/a1/d25/umb_plate.md) `main` `skippable` — Am Tag nach der Sternennacht zeigt Pippa ihren entwickelten Abzug: Sternspuren wie Rillen einer Schallplatte über dem Nordkamm und im schwarzen Block des Hauses ein winziger ununterbrochener Lichtstrich. Rowan fragt, welches Gebäude das ist, kauft einen Abzug, bittet sie, ihn nicht herumzuzeigen, oder sagt einfach, dass er schön ist.
+- 11:00 [Pippas Abzug mit dem Fensterstrich](scenes/a1/d25/umb_plate.md) `main` `skippable` — Am Tag nach der Sternennacht zeigt Pippa ihren entwickelten Abzug: Sternspuren wie Rillen einer Schallplatte über dem Nordkamm und im schwarzen Block des Hauses ein einzelner scharfer Lichtpunkt (die Sterne ziehen Striche, die Lampe steht still). Rowan fragt, welches Gebäude das ist, kauft einen Abzug, bittet sie, ihn nicht herumzuzeigen, oder sagt einfach, dass er schön ist.
 ### Tag 25–61 (frei im Zeitraum)
 
 **Abend / Mama's Kitchen**
@@ -1597,7 +1598,7 @@ _Stimmung:_ The same sunny school with one note out of tune. Excitement about th
 **Morgen**
 
 - 05:30 [Forty Seconds V – Nur um es zu fühlen](scenes/a2/d35/q_sunny_feel.md) `side` `skippable` — Nach der Rückkehr der echten Sunny (Visitor-Lauf, Sunny war Wirt) fragt Rowan, ob sie sich an die Überquerung erinnert. „Like something I dreamed.“ Am nächsten Morgen schwimmt sie sie noch einmal, ohne Zwischenzeiten, „just to feel it“: 23:51, und kalt den ganzen Weg.
-### Tag 39–78 (frei im Zeitraum)
+### Tag 39–46 (frei im Zeitraum)
 
 **Abend / Student Lounge**
 

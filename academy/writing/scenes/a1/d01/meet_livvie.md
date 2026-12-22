@@ -27,7 +27,7 @@ An der Galley-Luke zählt Livvie auf ihrem Klemmbrett jede verkaufte Zimtschneck
 - Langes Gespräch (`chat_livvie`, auch später in der Freizeit): zeichnet Karten auf Kassenbon-Rückseiten; „Spare Change“ (kostet nichts, bringt beim Sterben eine Smug Coin) ist von ihr, ihr neunjähriger Bruder kopiert sie („His dragons are better“). Erzählt Rowan von den wertlosen Festlandscheinen in seiner Socke, weiß sie, dass er knapp ist. Game Design ist der eigentliche Grund; Handel finanziert das Entwerfen. Arbeitete in ihrer Stadt an der Kasse eines Kartenladens gegen Karten; behielt eine Box unverkäuflicher Karten und baute daraus ein Deck. Sieht sie Rowans Deck, erkennt sie den Qualifier-Druck aus Commons: „the best kind there is“; Hüllen zwei Münzen (`livvie_saw_print`, `rowan_commons_seen`). Budget: eine Woche 90 Smug Coins mit Commons-Frühstück, 110 ohne (Handbook Seite sechs); Ein-Jahres-Stipendium, das zweite Jahr muss sie selbst zahlen („It's a sum, not a sad story.“). Bietet Rowan an, ihr auszuhelfen, nimmt sie an („I'm always short. I'll hold you to that. Thank you.“, +1); bezahlt er die Auskunft mit einer Münze, freut sie sich (+3). „the best cards are designed by someone who's been hungry“ – „Hungry“ spielt sie als Fachbegriff herunter.
 - Bungalow 3 mit Inya Bell und Rana Marika. Hat Rowan Inya schon getroffen, erzählt er es ihr; Livvie hört, Inya habe den Jungen mit Handschuhen den ganzen Morgen bedrängt, und plant Ohrstöpsel (`rel_livvie_inya`).
 - An Land (`isle_livvie`): Stufe von Bungalow 3, Radio im Fenster. Kennt sie Rowan nicht, weiß sie aus ihrer Liste „Vance. Bungalow seven.“ Die Mahlzeiten in Bungalow 1 (Frühstück und Abendessen) sind frei; Mama Odalys gab ihr einen zweiten Teller; die Woche kostet nun 70 statt 90. Inya hat das Radio, Rana „a face on“; man hat ihr das Bett am Fenster gelassen – „I've written it down as nice.“ Mit `livvie_fed`: Die Schnecke steht in der Spalte der Freundlichkeiten, „not the owing one“. „I've eaten“ als Abwehr.
-- `chal_livvie` (bis 13:00, einmal, nur mit mindestens zehn Münzen): zehn a side, verdoppelbar; mit genug Zuneigung bietet sie statt zwanzig an, bei Rowans Sieg sein Deck gratis zu hüllen (`livvie_owes_sleeves`).
+- `chal_livvie` (bis 13:00, einmal, nur mit mindestens zehn Münzen): zehn a side, verdoppelbar; mit genug Zuneigung bietet sie statt zwanzig an, bei Rowans Sieg sein Deck gratis zu hüllen (`livvie_owes_sleeves`; „SLEEVES, VANCE“ mit Bleistift beim Angebot, mit Tinte beim Sieg, ausradiert bei der Niederlage).
 
 ## Ton
 Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“); Komik aus ihrer Buchhaltung über alles, darunter Hunger und Stolz, die nie ausgesprochen werden. Livvie trägt; ehrliche Hilfe nimmt sie dankbar an, nur Mitleid vor Publikum wehrt sie ab.
@@ -41,14 +41,14 @@ Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (7, zusammen ~3693 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_livvie` — 34-lounge-b.js:887 · ~1113 Wörter
-- `deck_livvie` — 34-lounge-b.js:1261 · ~52 Wörter
-- `mutter_livvie` — 34-lounge-b.js:1272 · ~108 Wörter
-- `post_livvie` — 34-lounge-b.js:1286 · ~190 Wörter
-- `chat_livvie` — 34-lounge-b.js:1052 · ~1252 Wörter
-- `isle_livvie` — 34-lounge-b.js:2064 · ~574 Wörter
-- `chal_livvie` — 46-isle-challenge.js:262 · ~404 Wörter
+**Code-Szenen** (7, zusammen ~3699 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_livvie` — 34-lounge-b.js:889 · ~1113 Wörter
+- `deck_livvie` — 34-lounge-b.js:1263 · ~52 Wörter
+- `mutter_livvie` — 34-lounge-b.js:1274 · ~104 Wörter
+- `post_livvie` — 34-lounge-b.js:1288 · ~193 Wörter
+- `chat_livvie` — 34-lounge-b.js:1054 · ~1250 Wörter
+- `isle_livvie` — 34-lounge-b.js:2076 · ~574 Wörter
+- `chal_livvie` — 46-isle-challenge.js:262 · ~413 Wörter
 
 **Auslöser:**
 - Platz `ferry_lounge` (livvie) → `ferry_livvie`
@@ -132,7 +132,7 @@ Leise, schnelle Rechenprosa mit knapper Umgangssprache („Ta“, „I've not“
 - `chat_livvie` Auswahl [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && !chat_livv…]
   - „"You said 'good'. Not 'might be'."“ → Affection livvie +2 (Heard her say 'good')
   - „"Hungry as in — ?"“
-  - „"Hungry? Have you eaten today? I've got a roll in my pocket."“
+  - „"Hungry? Have you eaten today? I could get you something."“ (nur wenn !livvie_fed)
   - „"Then I'd like to see the next one before it goes on a receipt."“ → Affection livvie +2 (Wants to see her cards)
 - `chat_livvie` Auswahl [wenn nicht chat_livvie_1 && chat_livvie_2 && chat_livvie_3 && chat_livvie_x && !chat_livv…]
   - „"There's a drawing in the margin of that clipboard. That isn't a price."“ (nur wenn !chat_livvie_2) → Rowan erfährt livvie_4 („She designs cards on the backs of old receipts and they are startlingly good.“), livvie_x_game_design („She studies Game Design; the trading only pays for the designing.“); +chat_livvie_2; +livvie_said_design; Notiz livvie: „Studies G…

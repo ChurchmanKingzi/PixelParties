@@ -114,33 +114,36 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | post_placement | 1 | `Grund` | 28 | 9 | 4 | **0** | 9 Fakten |
 | evening1 | 1 | `Grund` | 16 | 5 | 2 | **0** | 5 Fakten |
 | day2 | 2 | `Grund` `duel_terraces` `cafeteria` `arcade` `commons_beach` | 47 | 16 | 0 | **0** | 4 Fakten |
-| classes | 3, 5 | `Grund` | 22 | 10 | 0 | **0** | 2 Fakten |
+| classes | 3, 5 | `Grund` | 24 | 10 | 0 | **0** | 2 Fakten |
 | club_fair | 3–4 | `Grund` | 15 | 8 | 0 | **0** | 3 Fakten |
-| bonfire | 5–6 | `Grund` | 15 | 2 | 0 | **0** | 4 Fakten |
+| bonfire | 5–6 | `Grund` | 16 | 2 | 0 | **0** | 4 Fakten |
 | town | 6–7 | `Grund` | 14 | 2 | 0 | **0** | 4 Fakten |
 | beach | 7 | `Grund` | 17 | 11 | 0 | **0** | 2 Fakten |
 | week2 | ab 8 | `Grund` | 21 | 3 | 1 | **0** | 2 Fakten |
-| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 23 | 6 | 0 | **0** | 3 Fakten |
+| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 25 | 6 | 1 | **0** | 3 Fakten |
 | ambient | — | `Grund` | 4 | 0 | 0 | **0** | 5 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | 3 Vorrat-Zeilen | | | | |
 | week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | 3 Vorrat-Zeilen | | | | |
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:2297` (14 Zeilen):
+`93-talk-g1.js:2314` (17 Zeilen):
 
-- [(s) => !!(STORY.quest && STORY.quest.done(s, "inya")) && !(STORY.quest.hosted(s, "inya") …] )) && !(STORY.quest.hosted(s, … ) && !(s.flags || {}).memories_back_inya), t: … Commodore did six hops this morning. Six. I wrote it down.\" A short look. \"Do…
-- [UPM("inya")] ), t: (s) => … + CAP(UP(s, … .\" A short look. \"Be there. Don't be early. Early is showing off.\"
+- [(s) => !!s.flags["team_pick"]] team_pick … \"That pin's crooked.\" She has clearly been waiting to say it. \"You're on the Battle Team, and you still live four doors down and owe me a game.\…
+- [(s) => (s.day === 12 || s.day === 13) && !!s.flags["mn_seat_inya"] && !s.flags["mn_inya_t…] mn_seat_inya … mn_inya_teased … \"Livvie made me tell her the plot, to prove I'd stayed.\" A look, quick, sideways. \"I told her it was mostly bad footwork. I …
+- [(s) => (s.day === 12 || s.day === 13) && !!s.flags["mn_attended"] && !s.flags["mn_seat_in…] mn_attended … mn_seat_inya … mn_cushion_rowan … \"One cushion.\" She holds up one finger. \"I've had four people thank me since breakfast. I should have charge…
+- [(s) => !!(STORY.quest && STORY.quest.done(s, "inya")) && !(STORY.quest.hosted(s, "inya") …] )) && !(STORY.quest.hosted(s, … ) && !(s.flags || {}).memories_back_inya), t: … Commodore did six hops this morning. Six. I wrote it down. Don't tell him. He'l…
+- [UPM("inya")] ), t: (s) => … + CAP(UP(s, … . Be there. Don't be early. Early is showing off.\"
 - [LADDER] \"You're at … . Challenge up, never down. Down is for people who want to feel nice about themselves.\"
 - [(s) => s.minutes >= 840 && s.minutes < 1080] \"I'm usually at the arcade in town in the afternoons. There's a cabinet nobody's beaten.\" A beat. \"Yet.\"
 - [(s) => s.minutes >= 1140] \"Steps of bungalow three after supper. Bring a deck if you want to lose properly.\"
 - [immer] \"A rabbit's teeth never stop growing.\" In the flat voice other people keep for tax law. \"That isn't relevant. I just thought you should know.\"
 - [AFTN] \"It's hot. Rabbits hate heat.\" A pause. \"I'm not a rabbit. I still hate it.\"
-- [(s) => s.day >= 4 && s.day <= 60] \"There are wild ones in the dunes behind the row. Dusk, and first thing. Brown, white scut.\" A short look. \"Don't go and look at them. There's a buzzard tha…
+- [(s) => s.day >= 4 && s.day <= 60] \"There are wild ones in the dunes behind the row. Dusk, and first thing. Brown, white scut. Don't go and look at them. There's a buzzard that looks at them en…
 - [(s) => WEEKDAY(s) && s.minutes >= 840 && s.minutes < 1080 && !s.flags.team_pick] \"The Battle Team's in the Great Arena till six. The stands are open. I've been twice.\" A pause. \"Three times.\"
 - [(s) => s.day >= 7 && !!s.flags["met_rana"]] met_rana … \"Rana re-sleeved her Cybugs black. Black on black. She thinks nobody notices.\" A short look. \"I noticed.\"
 - [(s) => s.day >= 21 && s.day <= 26 && !!s.flags["inya_name_out"] && !s.flags["inya_e2_done…] inya_name_out … inya_e2_done … cupwk_late_ok … ) >= 1, t: (s) => … + WORDS(INYA_DIP(s, … .\" She doesn't look up from the notebook. \"It's a dip. Dips end.\"
-- [(s) => s.day >= 21 && s.day <= 26 && !!(s.flags["inya_e2_done"] || s.flags["cupwk_late_ok…] inya_e2_done … cupwk_late_ok … ) >= 1, t: (s) => … + WORDS(INYA_DIP(s, … + (INYA_DIP(s, … ) <= 0 ? … + CAP(WORDS(INYA_DIP(s, … ) + … A short look. \"That's not…
+- [(s) => s.day >= 21 && s.day <= 26 && !!(s.flags["inya_e2_done"] || s.flags["cupwk_late_ok…] inya_e2_done … cupwk_late_ok … ) >= 1, t: (s) => … + WORDS(INYA_DIP(s, … + (INYA_DIP(s, … ) <= 0 ? … + CAP(WORDS(INYA_DIP(s, … ) +
 - [(s) => s.day <= 26 && !!s.flags["inya_equal"]] inya_equal … \"Rana asked why you get the good carrots.\" She hands you one. \"I said you're the one who didn't let me win anything that week. She said that's …
 - [(s) => s.day >= 20 && s.day <= 26 && !!(s.flags["inya_e2_done"] || s.flags["cupwk_late_ok…] inya_e2_done … cupwk_late_ok … \"Pastries on my step again. From the Tower.\" She eats one. \"I'm keeping the pastry. I'm not keeping the box. Those are differ…
 
@@ -157,7 +160,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | town | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
 | beach | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
 | tod | Grundfassung | Grundfassung (gleich) | Grundfassung (gleich) | Grundfassung (gleich) |
-| Woche 2 (Tag 8–14) | week2 + Vorrat | week2 + Vorrat | week2 + Vorrat | week2 + Vorrat |
+| Woche 2 (Tag 8–14) | week2 + 2 Tageszeilen | week2 + 2 Tageszeilen | week2 + 2 Tageszeilen | week2 + 2 Tageszeilen |
 | Woche 3 (Tag 15–21) | 3 Tageszeilen | 3 Tageszeilen | 3 Tageszeilen | 3 Tageszeilen |
 | Woche 4 bis Aktende (Tag 22–26) | — | — | — | — |
 
@@ -169,6 +172,6 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 - `knows:inya_x_likes_loud` „She likes loud: hearing the whole row from her bed is part of why the bungalow …“ in `talk_inya_post_placement`
 - `knows:inya_x_placement` „She went 3–0 in the placements.“ in `talk_inya_post_placement`
 - `knows:inya_x_rates_rana` „She thinks Rana is better than her gray collar.“ in `talk_inya_post_placement`
-- `knows:inya_x_colonel` „She keeps nine rabbits at home; the biggest is Colonel, a fifteen-pound Giant w…“ in `talk_inya_evening1`
+- `knows:inya_x_colonel` „She keeps nine rabbits at home; the biggest is Colonel, a fifteen-pound Giant w…“ in `talk_inya_evening1`, `talk_inya_tod`
 - `knows:inya_x_rabbit_neighbor` „While she is away a neighbor looks after her rabbits from a laminated two-page …“ in `talk_inya_evening1`
 <!-- GEN:END -->

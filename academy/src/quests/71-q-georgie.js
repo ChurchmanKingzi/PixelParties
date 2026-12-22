@@ -40,7 +40,7 @@
 //   STUFE 3, der Donnerstag q_georgie_wire (Campus Store, 16:30–16:58; Ereignis und Klick auf Georgie am Schalter): Cati gibt das
 //     Telegramm (GEORGIE STOP NOTHING ABOUT EMBER LAST WEEK STOP HOW IS SHE STOP PAPA), Georgie zählt (Geld für zehn Wörter, vom Vater
 //     in datierten Umschlägen mitgegeben): EMBER WING TORN STOP MENDED GREEN STOP ALL WELL STOP (zehn, ohne Namen), und zahlt mit dem
-//     Geld der nächsten Woche fünf Wörter extra: MY FRIEND FIXED HER STOP (fünfzehn). Zeichnung „FOR MY FRIEND“ (Gegenstand),
+//     Geld der nächsten Woche fünf Wörter extra: MY FRIEND FIXED HER STOP (fünfzehn). Zeichnung „NOTHING WRONG WITH HER“ (Gegenstand),
 //     QUEST.finish (Skill „Hatchling“). Verpasst: ab dem Abend Option „Did your dad's telegram come?“ (q_georgie_late): sie hat ohne
 //     Rowan geantwortet, gibt die Zeichnung trotzdem, QUEST.finish. Fragt Rowan eine Woche lang nicht, endet die Quest still als
 //     geschafft (q_georgie_owed), die Option bleibt.
@@ -349,8 +349,9 @@ scene("q_georgie_out", {
     N("Maison Topdeck has a bell on the door and too many hats. The bell goes, and a girl with spiky bleached hair, safety pins in her collar and dressmaking shears on her belt comes out from behind a rail at speed."),
     { when: NF("met_tinka"), jump: "tmeet" },
     TI(`"You again! And you brought a small person. Hello, small person."`),
-    GE(`"I'm fourteen." Not cross; only exact.`),
-    TI(`"Fourteen! Then hello, medium person."`),
+    // Geburtstag an Tag 32 (Bibel, Kalender)
+    GE((s) => `"I'm ${s.day >= 32 ? "fifteen" : "fourteen"}." Not cross; only exact.`),
+    TI((s) => `"${s.day >= 32 ? "Fifteen" : "Fourteen"}! Then hello, medium person."`),
     { jump: "tshow" },
     { label: "tmeet" },
     TI(`"Customers! Hello, I'm Tinka, I sew all the hats. He says no to them first." A nod toward the back, where a very tall, very thin man with a tape measure round his neck inclines his head by one degree. "What can I do for you?"`),
@@ -550,12 +551,12 @@ scene("q_georgie_wire", {
     ] },
     CA(`"Goes up the mast tonight." Cati folds the form into the outgoing box, very straight, the way she does with things that matter. "He'll have it by breakfast, if the ship's near a mast."`),
     N("Georgie takes a folded paper out of the cloth bag and holds it out to you in both hands, the way she lays down a card she's sure of."),
-    N("It's a drawing of Ember in green pencil, sitting on a table edge with both wings up, the left one with small careful stitches drawn along it. Underneath, in capitals, pressed so hard the paper has gone shiny: FOR MY FRIEND."),
+    N("It's a drawing of Ember in green pencil, sitting on a table edge with both wings up, the left one with small careful stitches drawn along it. Underneath, in capitals, pressed so hard the paper has gone shiny: NOTHING WRONG WITH HER."),
     GE(`"It's for you. It's not as good as Pippa's photographs." She considers. "It's more accurate."`),
     ...DRAW_STEPS,
     AFF(ID, 4, "Held the door; came to the window"),
     LEARN("georgie_x_q_friend", "georgie_x_q_drawing", "cati_x_q_wire"),
-    NOTE(ID, "Answered her father's telegram herself at Cati's window, counting every word, and paid next week's money for five more: MY FRIEND FIXED HER STOP. She drew Ember for you: FOR MY FRIEND."),
+    NOTE(ID, "Answered her father's telegram herself at Cati's window, counting every word, and paid next week's money for five more: MY FRIEND FIXED HER STOP. She drew Ember for you: NOTHING WRONG WITH HER."),
     NOTE("cati", "Counted Georgie's reply telegram, fifteen words, without a single joke, and put it in the outgoing box very straight."),
     GE((s) => `"I have to do my correspondence work now." She picks Ember up off the counter. ${V(s, "q_georgie_wat") < MIN(16, 40) ? `"Thank you for coming. You were early." She considers. "Early is allowed."` : `"Thank you for coming at a quarter to five."`}`),
     N("She goes out between the shelves with Ember under one arm, mended wing up, where anybody can see it."),
@@ -570,12 +571,12 @@ scene("q_georgie_late", {
     GE(`"It came." She nods, once. "I answered it. Myself, at the window. Cati only held the pencil while I counted."`),
     GE(`"A quarter to five was the time." Not cross; only exact. Then she looks at Ember, sitting on her knee with both wings up. "It's all right. You were in it anyway."`),
     N("She doesn't say how. She takes a folded paper out of her bag and holds it out to you in both hands."),
-    N("It's a drawing of Ember in green pencil, sitting on a table edge with both wings up, the left one with small careful stitches drawn along it. Underneath, in capitals, pressed so hard the paper has gone shiny: FOR MY FRIEND."),
+    N("It's a drawing of Ember in green pencil, sitting on a table edge with both wings up, the left one with small careful stitches drawn along it. Underneath, in capitals, pressed so hard the paper has gone shiny: NOTHING WRONG WITH HER."),
     GE(`"It's for after." She considers. "It's after."`),
     ...DRAW_STEPS,
     AFF(ID, 2, "Helped mend Ember"),
     LEARN("georgie_x_q_drawing"),
-    NOTE(ID, "Answered her father's telegram without you on Thursday; you weren't at the window at a quarter to five. She gave you a drawing of Ember anyway: FOR MY FRIEND."),
+    NOTE(ID, "Answered her father's telegram without you on Thursday; you weren't at the window at a quarter to five. She gave you a drawing of Ember anyway: NOTHING WRONG WITH HER."),
     { talk: true, time: 2 }
   ]
 });
