@@ -2256,8 +2256,32 @@ function _ppTzKurve(u) {                                          // cubic-bezie
   for (let i = 0; i < 24; i++) { t = (lo + hi) / 2; const bx = 3 * (1 - t) * (1 - t) * t * x1 + 3 * (1 - t) * t * t * x2 + t * t * t; if (bx < u) lo = t; else hi = t; }
   return 3 * (1 - t) * (1 - t) * t * y1 + 3 * (1 - t) * t * t * y2 + t * t * t;
 }
+// Erlaubte Verschiebung: das gezoomte Brett füllt den Kasten immer aus (keine leeren Ränder). `O` = Ursprung der unverzerrten Clip-Box auf dem Bildschirm (offsetLeft/Top kennen keine Transforms).
+function _ppTzRand(bc) {
+  const clip = bc && bc.querySelector(':scope > .board-plane-clip');
+  if (!clip) return null;
+  const bcr = bc.getBoundingClientRect();
+  return { bcr, O: { x: bcr.left + bc.clientLeft + clip.offsetLeft - bc.scrollLeft, y: bcr.top + bc.clientTop + clip.offsetTop - bc.scrollTop }, W: clip.offsetWidth, H: clip.offsetHeight };
+}
+function _ppTzKlemme(R, v) {
+  const klemme = (w, lo, hi) => (lo <= hi ? Math.min(hi, Math.max(lo, w)) : (lo + hi) / 2);
+  return { x: klemme(v.x, R.bcr.right - R.O.x - v.s * R.W, R.bcr.left - R.O.x), y: klemme(v.y, R.bcr.bottom - R.O.y - v.s * R.H, R.bcr.top - R.O.y), s: v.s };
+}
 function _ppTzFahre(bc, nach) {
   const von = window._ppTzAnz || { x: 0, y: 0, s: 1 };
+  // Blickpunkt (unzoomte Clip-Koordinaten): die Mitte der Ziele, beim Herausfahren die der letzten Fahrt. ER wandert gleichmäßig von hier nach dort, der Zoom geschieht um ihn herum — die Zoomstufen sind
+  // grob (ganze Hero-Pixel), eine stufenlos weiterlaufende Verschiebung passte in keinem Zwischenbild dazu: das Ziel sprang beim Stufenwechsel ~100 px in die falsche Richtung und kroch zurück (22.12.2026).
+  const P = window._ppTzP || { x: 0, y: 0 };
+  const A = { x: von.x + von.s * P.x, y: von.y + von.s * P.y }, B = { x: nach.x + nach.s * P.x, y: nach.y + nach.s * P.y };
+  const R = _ppTzRand(bc);
+  const smin = Math.min(von.s, nach.s), smax = Math.max(von.s, nach.s);
+  const zwischen = (f) => {
+    // nächste ganze Zoomstufe NACH OBEN: hinein wird zuerst gezoomt und dann geschwenkt, heraus umgekehrt — so bleibt das Brett immer größer als der Kasten (kein leerer Rand)
+    const roh = von.s + (nach.s - von.s) * f, h0 = window._ppTzH0;
+    const s = von.s === nach.s ? nach.s : Math.min(smax, Math.max(smin, h0 > 0 ? Math.ceil(roh * h0 - 1e-3) / h0 : roh));
+    const v = { x: A.x + (B.x - A.x) * f - s * P.x, y: A.y + (B.y - A.y) * f - s * P.y, s };
+    return R ? _ppTzKlemme(R, v) : v;
+  };
   const ebenen = () => Array.from(bc.querySelectorAll(':scope > .board-plane-clip, :scope > .hero-sprite-huelle'));
   // Ruhewert über die Variablen (EINE Neuberechnung am Ende). Zwischenstufen schreiben `transform` direkt an die zwei Ebenen: eine geänderte Custom Property am Brettkasten ließe den ganzen
   // Teilbaum seinen Stil neu berechnen (jede Stufe ~60 ms bei 6× Drosselung), ein Inline-`transform` fasst nur die beiden Ebenen an.
@@ -2269,8 +2293,7 @@ function _ppTzFahre(bc, nach) {
   };
   const stufe = (v) => {
     // Pixelart: auch die Zwischenbilder der Fahrt liegen auf den Zoomstufen (Hero-Pixel × Zoom = ganze Bildschirmpixel, s. ppTutorialZoom) und auf ganzen Verschiebungen — kein stufenloses Skalieren
-    const h0 = window._ppTzH0;
-    if (h0 > 0) v = { x: Math.round(v.x), y: Math.round(v.y), s: Math.max(1, Math.round(v.s * h0) / h0) };
+    if (window._ppTzH0 > 0) v = { x: Math.round(v.x), y: Math.round(v.y), s: v.s };
     const t = `translate(${v.x.toFixed(1)}px, ${v.y.toFixed(1)}px) scale(${v.s.toFixed(4)})`;
     for (const e of ebenen()) e.style.transform = t;
     window._ppTzAnz = { x: v.x, y: v.y, s: v.s };
@@ -2292,8 +2315,7 @@ function _ppTzFahre(bc, nach) {
     if (k !== letzte) {
       letzte = k;
       if (k >= STUFEN) { ruhe(nach); return; }
-      const f = _ppTzKurve(k / STUFEN);
-      stufe({ x: von.x + (nach.x - von.x) * f, y: von.y + (nach.y - von.y) * f, s: von.s + (nach.s - von.s) * f });
+      stufe(zwischen(_ppTzKurve(k / STUFEN)));
     }
     if (u < 1) window._ppTzRaf = raf(schritt);
   };
@@ -2306,7 +2328,7 @@ function ppTutorialZoomAus() {
     if (!bc || !bc.classList.contains('tut-zoom') || !window._ppTz) return null;
     window._ppTz = null;
     _ppTzFahre(bc, { x: 0, y: 0, s: 1 });
-    return new Promise((fertig) => setTimeout(() => { if (!window._ppTz) { bc.classList.remove('tut-zoom'); window._ppTzH0 = 0; if (window.ppTbDimmerZelle) window.ppTbDimmerZelle(); } fertig(); }, 560));
+    return new Promise((fertig) => setTimeout(() => { if (!window._ppTz) { bc.classList.remove('tut-zoom'); window._ppTzH0 = 0; if (bc._ppZoomWartet && bc._ppCheckNachZoom) bc._ppCheckNachZoom(); if (window.ppTbDimmerZelle) window.ppTbDimmerZelle(); } fertig(); }, 560));
   } catch { return null; }
 }
 // Hero-Pixel (CSS-px, Kommazahl) der Brettreihe der Ziele OHNE Zoom. Gemessen wird nur im unzoomten Zustand (je Fenstergröße/Brettskala gemerkt, beide Reihen); steht der Zoom schon, gilt der gemerkte
@@ -2360,9 +2382,7 @@ function ppTutorialZoom(elemente) {
     const liste = alle.filter(e => clip.contains(e));
     if (!liste.length || alle.some(e => e.closest && e.closest('.phase-column'))) return ppTutorialZoomAus();
     const cur = _ppTzStand(bc);
-    const bcr = bc.getBoundingClientRect();
-    // Ursprung der (unverzerrten) Clip-Box auf dem Bildschirm — offsetLeft/Top kennen keine Transforms
-    const O = { x: bcr.left + bc.clientLeft + clip.offsetLeft - bc.scrollLeft, y: bcr.top + bc.clientTop + clip.offsetTop - bc.scrollTop };
+    const rand = _ppTzRand(bc), bcr = rand.bcr, O = rand.O;
     let bl = Infinity, bt = Infinity, br = -Infinity, bb = -Infinity;
     for (const e of liste) {
       const r = e.getBoundingClientRect();
@@ -2396,13 +2416,11 @@ function ppTutorialZoom(elemente) {
     const Cx = bcr.left + Aw / 2, Cy = oben + Ah / 2, px = (bl + br) / 2, py = (bt + bb) / 2;
     let tx = Cx - O.x - s * (px - O.x), ty = Cy - O.y - s * (py - O.y);
     // das gezoomte Brett soll den Kasten weiter ausfuellen (keine leeren Raender): Kanten begrenzen
-    const W = clip.offsetWidth, H = clip.offsetHeight;
-    const klemme = (v, lo, hi) => (lo <= hi ? Math.min(hi, Math.max(lo, v)) : (lo + hi) / 2);
-    tx = klemme(tx, bcr.right - O.x - s * W, bcr.left - O.x);
-    ty = klemme(ty, bcr.bottom - O.y - s * H, bcr.top - O.y);
-    tx = Math.round(tx); ty = Math.round(ty);                         // ganze Bildschirmpixel: das Raster der Figuren/Sprites verschiebt sich nicht um Bruchteile
+    const T = _ppTzKlemme(rand, { x: tx, y: ty, s });
+    tx = Math.round(T.x); ty = Math.round(T.y);                         // ganze Bildschirmpixel: das Raster der Figuren/Sprites verschiebt sich nicht um Bruchteile
     if (Math.abs(tx - cur.x) < 2 && Math.abs(ty - cur.y) < 2 && Math.abs(s - cur.s) < 0.02) return null;
     window._ppTz = { x: tx, y: ty, s };
+    window._ppTzP = { x: px - O.x, y: py - O.y };
     window._ppTzH0 = h0 > 0 ? h0 : 0;
     if (window.ppTbDimmerZelle) window.ppTbDimmerZelle();
     bc.classList.add('tut-zoom');
@@ -3690,6 +3708,7 @@ const HeroIdleAnims = (() => {
     kopiertHeld: (name) => { const m = kListe && kListe[slug(name)]; return !!(m && !m.sheetUrl && m.kopiert === 'host-hero'); },
   };
 })();
+window.ppFigurenPruefen = () => HeroIdleAnims.markiere();   // Tutorial-Textbox (app-shared.jsx): Zonen sofort neu ansehen, wenn ein Highlight kommt oder geht
 window.HeroIdleAnims = HeroIdleAnims;   // fuer das Vorladen der Tutorial-Helden (app-screens.jsx)
 
 // Die Sprite-Ebene selbst. Ohne `ueber` (Skill Test) letztes Kind von `.board-plane-clip`, direkt hinter `.board-plane` (siehe
@@ -4481,7 +4500,9 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
         }
       }
       // (Kein Einfahren für fremde Zonen: beim Hover fährt nur die Figur DIESER Zone ein — Als Befund 16.11.: „nicht nur diese, sondern auch ihre Nachbarn".)
-      const weg = !rammt && (hover || phasenHover || !!zustand.current.eingeklappt);
+      // Tutorial-Highlight auf dieser Zone (TextBox setzt `data-tb-figur-weg`, app-shared.jsx): die Karte liegt als Klon über dem Schleier, die Figur fährt
+      // ein wie beim Hovern — sonst ragt sie hinter dem Highlight hervor. Gilt auch bei Touch.
+      const weg = !rammt && (hover || phasenHover || !!zustand.current.eingeklappt || zone.hasAttribute('data-tb-figur-weg'));
       if (weg !== st.weg) {
         st.weg = weg;
         // ★ v1452 (Als Vorgabe 27.9.): Hovert man die Heldenkarte, zieht
@@ -56754,6 +56775,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // also nichts zu messen. Nach dem Loslassen laeuft ohnehin ein
       // Render und damit ein voller Durchlauf.
       if (document.body.classList.contains('pp-dragging-card')) return;
+      // Tutorial-Zoom: das Brett ist vergrößert gezeichnet, die projizierte Breite also falsch — der Scrollmodus rastete ein und das Brett verrutschte mitten in der
+      // Kamerafahrt. Gemessen wird, sobald der Zoom vorbei ist (`ppTutorialZoomAus` → `_ppCheckNachZoom`).
+      if (el.classList.contains('tut-zoom')) { el._ppZoomWartet = true; return; }
+      el._ppZoomWartet = false;
 
       // This effect has NO dependency array — check() runs after EVERY
       // render (the turn timer alone re-renders each second). The
@@ -57108,6 +57133,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (checkRaf) return;
       checkRaf = requestAnimationFrame(() => { checkRaf = 0; checkGedrosselt(); });
     };
+    el._ppCheckNachZoom = checkBald;
     // Render-Anlass: nur messen, wenn sich die Struktur-Signatur geaendert
     // hat — ODER wenn der vorige Effekt-Lauf eine anstehende Messung
     // (rAF/Timer von Resize, Nachlauf, Drossel) beim Aufraeumen abbrechen

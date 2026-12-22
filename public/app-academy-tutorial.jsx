@@ -25,7 +25,7 @@ const ACADEMY_TUTORIAL = {
     ['Three Heroes each. Mine are Nicolas, Tarleinn and Semi. Knock out all three on the other side and you win. Lose all three and you get to say "good game" and mean it.', ACT_NICO, ACT_TARL, ACT_SEMI],
     ['A turn goes in order. Main Phase, to set things up. **Action Phase**, for the one big thing. Main Phase again, for whatever\'s left. I\'m up first, so nobody can say I\'m slow. Yet.', ACT_PHASE('Main Phase 1')],
     ['Abilities first. You attach them to a Hero and they stay for good. Each Hero can take **one new Ability per turn**. Put the same one on again and it levels up. Three is the top.', ACT_ABILITY('Destruction Magic')],
-    ['I\'m holding two Destruction Magic, and Tarleinn starts with one. So one today makes level 2, and the other one tomorrow makes level 3. Next turn, I mean. Not tomorrow. *Breathe.*', ACT_DM, ACT_TARL],
+    ['I\'m holding two Destruction Magic, and Tarleinn starts with one. So one this turn makes level 2, and the other one next turn makes level 3. That\'s easy. That\'s *counting*. I can count.', ACT_DM, ACT_TARL],
     ['One goes on Tarleinn. The other one stays in my hand. Do *not* get excited and put it somewhere else.', ACT_DM, ACT_TARL],
   ] },
   alchemy1: { hint: 'Use Nicolas\'s Alchemy: 4 Gold, one Potion.', marks: [ACT_ABILITY('Alchemy')], pages: [

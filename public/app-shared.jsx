@@ -11117,6 +11117,7 @@ function useCardTooltip(opts) {
         try {
           const unterZeiger = document.elementsFromPoint(pos.x, pos.y) || [];
           if (unterZeiger.some(el => el.matches?.(basisSelektor) || el.closest?.(basisSelektor))) return;
+          if (_tbHighlightTipp(pos.x, pos.y)) return;   // Zeiger auf dem Highlight einer Textbox (ragt über die echte Karte hinaus)
         } catch { /* weiter: abraeumen */ }
       }
       setTooltipCard(null);
@@ -11563,6 +11564,30 @@ const TACKLE_VORLAUF_MS = 1300;
 // Tutorials schlucken die Beruehrung (touchstart/touchend, preventDefault) — der Tooltip wird deshalb hier gesetzt, nicht von der Karte.
 // Gilt nur fuer Beruehrungen; Mausklicks blaettern wie bisher (am Desktop gibt es den Hover-Tooltip).
 const _tbKarte = { tip: null, x: 0, y: 0 };
+// ★ Hover (Desktop) und Tipp (Handy) auf das HIGHLIGHT selbst: der Klon nimmt keine Zeigerereignisse an (Klicks und das Mitwachsen der Handkarte gehören dem Original darunter), ist bei Handkarten
+// aber rund 50 % größer als das Original — auf dem überstehenden Teil kam kein Tooltip (Spielgestalter 22.12.2026). Die TextBox legt hier ab, welcher Klon welche Karte zeigt; gefragt wird nach der Lage.
+const _tbHl = { liste: [], x: -1, y: -1 };
+if (typeof window !== 'undefined') window.addEventListener('mousemove', (e) => { _tbHl.x = e.clientX; _tbHl.y = e.clientY; }, { capture: true, passive: true });
+function _tbZielTipp(ziel) {
+  if (!ziel || !ziel.isConnected) return null;
+  if (ziel._ppTip) return ziel._ppTip;
+  if (ziel.querySelectorAll('.board-zone').length > 1) return null;   // ganze Reihe/Seite: gleich groß wie das Original, dort greift der gewöhnliche Hover
+  for (const k of ziel.querySelectorAll('.board-card')) if (k._ppTip) return k._ppTip;
+  return null;
+}
+/** Tooltip-Daten der gehighlighteten Karte an dieser Bildschirmstelle (oberster Klon zuerst) oder null. */
+function _tbHighlightTipp(x, y) {
+  let best = null, bz = -Infinity;
+  for (const h of _tbHl.liste) {
+    const el = document.querySelector(`.textbox-overlay [data-tb-hl-nr="${h.nr}"]`);
+    if (!el) continue;
+    const q = el.getBoundingClientRect();
+    if (x < q.left || x > q.right || y < q.top || y > q.bottom || h.z < bz) continue;
+    const tip = _tbZielTipp(h.ziel);
+    if (tip) { best = tip; bz = h.z; }
+  }
+  return best;
+}
 function _tbKartenTipp(t) {
   const k = t && t.closest && t.closest('.board-card, .hand-slot, .hand-card');
   if (!k) return null;
@@ -11575,9 +11600,10 @@ function _tbKarteHinweisWeg() {
 /** true = die Beruehrung gehoert einer Karte (kein Weiterblaettern). */
 function tbKartenTippEreignis(e) {
   if (e.type === 'touchstart') {
-    const tip = _tbKartenTipp(e.target);
-    if (!tip) { _tbKarte.tip = null; return false; }
     const t = e.touches && e.touches[0];
+    const aufBox = !!(e.target && e.target.closest && e.target.closest('.textbox'));
+    const tip = (t && !aufBox && _tbHighlightTipp(t.clientX, t.clientY)) || _tbKartenTipp(e.target);
+    if (!tip) { _tbKarte.tip = null; return false; }
     _tbKarte.tip = tip; _tbKarte.x = t ? t.clientX : 0; _tbKarte.y = t ? t.clientY : 0;
     window._ppTbTouchAt = Date.now();
     return true;
@@ -11835,6 +11861,23 @@ function TextBox() {
     const rects = [];
     const aufraeumen = [];
     let abgebrochen = false;
+    // Heldenfiguren gehighlighteter Zonen fahren ein wie beim Hovern (Spielgestalter 22.12.2026; app-board.jsx, `data-tb-figur-weg`): der Klon zeigt nur die
+    // Karte, die Figur dahinter ragte sonst hervor. Schon vor der Kamerafahrt gesetzt, damit sie zwischen zwei Seiten mit demselben Ziel nicht auftaucht.
+    const figurZonen = new Set();
+    for (const h of hl) {
+      const sel = typeof h === 'string' ? h : h.selector;
+      if (sel) document.querySelectorAll(sel).forEach(tr => {
+        if (tr.closest('.textbox-overlay')) return;
+        const zone = tr.closest('.board-zone');
+        (zone ? [zone] : [...tr.querySelectorAll('.board-zone')]).forEach(z => figurZonen.add(z));
+      });
+    }
+    figurZonen.forEach(z => z.setAttribute('data-tb-figur-weg', '1'));
+    if (figurZonen.size && window.ppFigurenPruefen) window.ppFigurenPruefen();
+    aufraeumen.push(() => {
+      figurZonen.forEach(z => z.removeAttribute('data-tb-figur-weg'));
+      if (figurZonen.size && window.ppFigurenPruefen) window.ppFigurenPruefen();
+    });
     // ★ Tutorial auf dem Handy: gehighlightete Karten, die das Brett nicht im Ausschnitt hat, holt die Kamera erst ins Bild
     // (app-board.jsx, ppTutorialCamFokus); die Highlight-Klone werden erst NACH der Fahrt vermessen. Waehrenddessen stehen keine
     // Klone der Vorseite mehr da (sie wuerden an alter Stelle haengen). Ohne Fahrt (Desktop, schon sichtbar) misst es sofort wie bisher.
@@ -11939,6 +11982,30 @@ function TextBox() {
     else messen();
     return () => { abgebrochen = true; aufraeumen.forEach(f => f()); document.body.removeAttribute('data-tb-hl'); };
   }, [pages, pageIdx]);
+
+  // Tooltip der gehighlighteten Karte beim Hovern über das Highlight (s. `_tbHl`). Läuft nach den Hover-Ereignissen der echten Karten (mouseenter/-leave kommen vor mousemove) und hat das letzte Wort,
+  // solange der Zeiger auf dem Klon steht; danach gilt wieder, was unter dem Zeiger liegt.
+  _tbHl.liste = highlightRects.map((h, i) => ({ nr: i, ziel: h.ziel, z: h.stapel + (h.hover ? 1000 : 0) + (h.handkarte ? 500 : 0) }));
+  useEffect(() => {
+    if (!opts || !highlightRects.length) return undefined;
+    let an = false;
+    const setzen = (tip) => { if (window._boardTooltipSetter) window._boardTooltipSetter(tip); if (tip) window._boardTooltipLast = tip; };
+    const pruefen = (ziel) => {
+      if (Date.now() - (window._ppTbTouchAt || 0) < 1000) return;   // Fingertipp: `tbKartenTippEreignis`
+      const { x, y } = _tbHl;
+      const tip = x < 0 || (ziel && ziel.closest && ziel.closest('.textbox, .modal-overlay-ueber-textbox')) ? null : _tbHighlightTipp(x, y);
+      if (tip) { an = true; setzen(tip); } else if (an) { an = false; setzen(_tbKartenTipp(ziel)); }
+    };
+    const unterZeiger = () => (_tbHl.x < 0 ? null : document.elementFromPoint(_tbHl.x, _tbHl.y));
+    const zug = (e) => pruefen(e.target);
+    window.addEventListener('mousemove', zug, { passive: true });
+    const warten = setTimeout(() => pruefen(unterZeiger()), 260);   // das Highlight erscheint unter einem ruhenden Zeiger (nach dem Wachsen der Handkarte, .24 s)
+    return () => {
+      clearTimeout(warten);
+      window.removeEventListener('mousemove', zug);
+      if (an) setzen(_tbKartenTipp(unterZeiger()));
+    };
+  }, [opts, pageIdx, highlightRects.length]);
 
   const handleAdvance = useCallback(() => {
     if (!opts || fading || vorlaufRef.current) return;
@@ -12137,7 +12204,7 @@ function TextBox() {
       {highlightRects.map((h, i) => {
         const gedreht = h.flat && (h.drehung != null || h.handkarte);
         const inner = (
-          <div className={'textbox-highlight' + (h.pulse ? ' textbox-highlight-pulse' : '') + (h.handkarte ? ' textbox-highlight-hand' : '') + (h.phasenleiste ? ' textbox-highlight-phase' : '')}
+          <div data-tb-hl-nr={i} className={'textbox-highlight' + (h.pulse ? ' textbox-highlight-pulse' : '') + (h.handkarte ? ' textbox-highlight-hand' : '') + (h.phasenleiste ? ' textbox-highlight-phase' : '')}
             style={{ ...(gedreht
               ? { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', pointerEvents: 'none' }
               : h.flat
