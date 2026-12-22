@@ -107,7 +107,8 @@ module.exports = {
   /** „Add any 2 cards from your discard pile to your hand." */
   async onAscensionBonus(engine, pi) {
     const ps = engine.gs.players[pi];
-    if (!ps || ps.handLocked) return;
+    if (!ps) return;
+    if (await engine.aufstiegsBonusHandGesperrt(pi, CARD_NAME, 'styx_ascension_handlocked')) return;   // Handsperre: sichtbar fizzeln (Spielgestalter 22.12.2026)
     // Anzeige-Reihenfolge EINMAL festlegen (Muster Liberation) — sonst
     // wandert die eben gewaehlte Karte beim naechsten Durchgang.
     const reihenfolge = [...new Set(ps.discardPile || [])].sort((a, b) => a.localeCompare(b));

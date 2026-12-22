@@ -63,11 +63,8 @@ module.exports = {
     if (!ps) return;
 
     // Hand-locked controllers can't search any cards into their hand
-    // this turn — the bonus fizzles silently rather than half-resolving.
-    if (ps.handLocked) {
-      engine.log('beato_ascension_handlocked', { player: ps.username });
-      return;
-    }
+    // this turn — the bonus fizzles VISIBLY rather than half-resolving (Spielgestalter 22.12.2026: sichtbar fizzeln).
+    if (await engine.aufstiegsBonusHandGesperrt(pi, 'Beato, the Eternal Butterfly', 'beato_ascension_handlocked')) return;
 
     const cardDB = engine._getCardDB();
 

@@ -37172,6 +37172,19 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Anzeige mit dem Negier-Bild (Glitch, 🚫, „FIZZLED"), Negier-Klang, Log.
    * Fuer jeden Effekt, der NACH seinem Ausloesen nichts mehr tun kann.
    */
+  /**
+   * Aufstiegs-Bonus, der Karten auf die Hand holt, unter voller Handsperre (`ps.handLocked`, z. B. Kazena „cannot draw or add cards to your hand for the rest
+   * of the turn"): Der Bonus fizzelt SICHTBAR (Aufdeck-Anzeige mit Negier-Bild, Log) statt still zu entfallen — sonst sah es aus, als hätte der Bonus nie
+   * ausgelöst (Spielgestalter 22.12.2026, Future Tech Mecha Pilot Heinz nach Kazena). Gibt true zurück, wenn gesperrt (der Aufrufer bricht dann ab).
+   */
+  async aufstiegsBonusHandGesperrt(pi, cardName, logTyp) {
+    const ps = this.gs.players[pi];
+    if (!ps?.handLocked) return false;
+    this.log(logTyp || 'ascension_bonus_handlocked', { player: ps.username, hero: cardName });
+    await this.zeigeFizzle(cardName, { playerIdx: pi, grund: 'hand_locked' });
+    return true;
+  }
+
   async zeigeFizzle(cardName, opts = {}) {
     if (!cardName) return;
     this._broadcastEvent('card_reveal', {

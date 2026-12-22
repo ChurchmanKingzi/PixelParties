@@ -65,10 +65,7 @@ module.exports = {
     const gs = engine.gs;
     const ps = gs.players[pi];
     if (!ps) return;
-    if (ps.handLocked) {
-      engine.log('dajan_ascension_handlocked', { player: ps.username });
-      return;
-    }
+    if (await engine.aufstiegsBonusHandGesperrt(pi, CARD_NAME, 'dajan_ascension_handlocked')) return;   // Handsperre: sichtbar fizzeln (Spielgestalter 22.12.2026)
     const cardDB = engine._getCardDB();
     const seen = new Set();
     const galleryCards = [];

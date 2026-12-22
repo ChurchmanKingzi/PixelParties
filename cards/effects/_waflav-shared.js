@@ -529,10 +529,7 @@ async function applyStatusOnAscension(engine, pi, cardName, statusName, opts = {
 async function tutorAscendedHeroes(engine, pi, cardName, { from, max = 1 } = {}) {
   const ps = engine.gs.players[pi];
   if (!ps) return 0;
-  if (ps.handLocked) {
-    engine.log('waflav_tutor_handlocked', { player: ps.username, hero: cardName });
-    return 0;
-  }
+  if (await engine.aufstiegsBonusHandGesperrt(pi, cardName, 'waflav_tutor_handlocked')) return 0;   // Handsperre: sichtbar fizzeln (Spielgestalter 22.12.2026)
   const cardDB = engine._getCardDB();
   const pileOf = () => (from === 'discard' ? ps.discardPile : ps.mainDeck) || [];
   const label = from === 'discard' ? 'discard pile' : 'deck';
