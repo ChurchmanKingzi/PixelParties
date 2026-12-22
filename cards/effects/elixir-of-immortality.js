@@ -369,7 +369,26 @@ module.exports = {
 // ueber diese Schluessel statt per Kartenname — jede kuenftige
 // Token-Bauart derselben Form wird damit automatisch richtig
 // wiederbelebt.
-const TOKEN_STATE_KEYS = ['_cardDataOverride', '_effectOverride', 'maxHp', 'biomancyDamage', 'biomancyLevel'];
+const TOKEN_STATE_KEYS = ['_cardDataOverride', '_effectOverride', 'maxHp', 'biomancyDamage', 'biomancyLevel', '_moanaCreature'];
+
+// ── Tempeste Moanas Equipment-/Attachment-Creatures (Spielgestalter 22.12.2026) ──
+// Ein Artefakt/Zauber, das nur durch Moanas Effekt als Creature zaehlt (`_moanaCreature`), ist ohne diesen Effekt keine Creature mehr — die Wiederbelebung
+// bietet es darum nur an, solange beim Aufloesen noch ein Moana-Effekt im Spiel ist: ein lebender Held (beide Seiten) mit Moanas Effekt als eigenem
+// (`heroEffectIdentity`) oder gewonnenem (Pseudonia, `gainedEffectNames`). Pseudonias Aufnahme laeuft an denselben Einloesepunkten zuerst
+// (`hookPriority`, `beforeHeroRevive`), ein im selben Schlag aufgenommener Moana-Effekt zaehlt also schon.
+const MOANA = 'Tempeste Moana, the Rain Singer';
+function moanaEffektImSpiel(engine) {
+  const spieler = engine.gs.players || [];
+  for (let p = 0; p < spieler.length; p++) {
+    const helden = spieler[p]?.heroes || [];
+    for (let hi = 0; hi < helden.length; hi++) {
+      const h = helden[hi];
+      if (!h?.name || h.hp <= 0) continue;
+      if (engine.heroEffectIdentity(p, hi) === MOANA || engine.gainedEffectNames(p, hi).includes(MOANA)) return true;
+    }
+  }
+  return false;
+}
 
 function captureTokenState(inst) {
   const c = inst?.counters;
@@ -427,6 +446,7 @@ function sammleKreatur(engine, pi, perm, inst) {
         pile: pile === 'offen' ? null : pile,
         ...(gebunden ? { gebunden: true } : {}),
         ...(zoneEntfernt ? { zoneEntfernt: true } : {}),
+        ...(inst.counters?._moanaCreature ? { moana: true } : {}),   // nur dank Moanas Effekt eine Creature (`moanaEffektImSpiel`)
         // Nur bei fremdem Besitzer/fremder Brettseite gefuellt (sonst bleibt der Eintrag wie bisher): Stapel-Besitzer, Brettseite und die Kontroll-Identitaet der Instanz
         // (`owner`/`originalOwner`/`controller`/`stolenBy`), die `reviveCreature` an der neuen Instanz wiederherstellt.
         ...((besitzer !== pi || seite !== pi) ? {
@@ -445,9 +465,11 @@ function sammleKreatur(engine, pi, perm, inst) {
 
 // ★ Spielgestalter-Entscheidung 16.11.2026: EINE Lebensfaehigkeitspruefung fuer jede vorgemerkte Kreatur (Schadens- und Zerstoerungstod) — beim Aufloesen. Nicht lebensfaehig
 // = das Elixir loest dafuer nie aus und wird dafuer nicht verbraucht: (a) kein Landeplatz (kein lebender Wirtshelden, keine freie/erlaubte Zone — EOI-03), (b) eine an ihren
-// Helden gebundene Kreatur (`gebunden`, Bonded Companion) ohne lebenden Helden, (c) die Karte liegt nicht mehr in ihrem Stapel (Extra Life, Bone Dog & Co. haben sie schon zurueckgeholt).
+// Helden gebundene Kreatur (`gebunden`, Bonded Companion) ohne lebenden Helden, (c) die Karte liegt nicht mehr in ihrem Stapel (Extra Life, Bone Dog & Co. haben sie schon zurueckgeholt),
+// (d) eine Moana-Creature (`moana`) ohne Moana-Effekt im Spiel (Spielgestalter 22.12.2026).
 function kreaturLebensfaehig(engine, pi, c) {
   const seite = c.seite ?? pi;
+  if (c.moana && !moanaEffektImSpiel(engine)) return false;
   if (c.pile) {
     const bps = engine.gs.players[c.besitzer ?? pi];
     const stapel = c.pile === 'deleted' ? bps?.deletedPile : bps?.discardPile;
