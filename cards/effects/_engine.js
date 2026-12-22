@@ -30885,7 +30885,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   async rammeBisKontakt(ev) {
     const dauer = ev.duration || 1600;
     this._broadcastEvent('play_ram_animation', { ...ev, duration: dauer });
-    const anteil = ev.rueckwaerts ? 0.26 : (ev.trailType === 'fire' ? 0.45 : 0.12);   // Tail Slap: Rückwärts-Rammen prallt bei 26 % auf
+    const anteil = ev.rueckwaerts ? 0.26 : ((ev.trailType === 'fire' || ev.trailType === 'rakete') ? 0.45 : 0.12);   // Tail Slap: Rückwärts-Rammen prallt bei 26 % auf; Raketen-Rammen (Future Tech Fists, app-fx-27/133) wie der Jetpack bei 45 %
     await this._delay(Math.round(dauer * anteil) + 30);
   }
   /**
@@ -67344,12 +67344,12 @@ this._deathWatch = (this._deathWatchStack || []).length
    * (Bodenringe in Heldenfarben, Silhouetten-Flackern), DANN erst beginnt der Dash. Der Kontakt liegt damit `lade` ms nach dem Ereignis; die naechste Wartezeit des Skripts waechst um
    * dieselbe Zeit (Schuld, wird im naechsten `_delay` desselben Atemzugs eingelöst — `rammeBisKontakt` und die Skripte mit `broadcast; await _delay(x)` brauchen keine Aenderung).
    * Skripte, die NACH dem Ramm-Ereignis im selben Atemzug noch Zonen-Animationen senden (Venom Strike, Tiger Kick), warten vorher einmal `await engine._delay(0)`.
-   * KEIN Aufladen: Rueckwaerts-Rammen (Tail Slap), Jetpack (`trailType: 'fire'`), `fire_stars`, Rammer aus einer Support Zone (Kreaturen: `sourceZoneSlot`), ausdruecklich `lade: 0`,
+   * KEIN Aufladen: Rueckwaerts-Rammen (Tail Slap), Jetpack (`trailType: 'fire'`), Raketen-Rammen (`'rakete'`: zündet selbst), `fire_stars`, Rammer aus einer Support Zone (Kreaturen: `sourceZoneSlot`), ausdruecklich `lade: 0`,
    * und der Folgedash derselben Figur binnen 1,8 s (Whirlwind Strike & Co.: einmal aufladen, dann in Serie).
    */
   _rammLadenAnmelden(data) {
     if (!RAMM_LADEN_MS || data.lade != null) return data;                              // abgeschaltet bzw. das Skript legt es selbst fest (0 = nie)
-    if (data.rueckwaerts || data.trailType === 'fire' || data.trailType === 'fire_stars') return data;
+    if (data.rueckwaerts || data.trailType === 'fire' || data.trailType === 'rakete' || data.trailType === 'fire_stars') return data;
     if (data.sourceZoneSlot != null && data.sourceZoneSlot >= 0) return data;          // Kreatur rammt
     if (!(data.sourceHeroIdx >= 0)) return data;
     const key = data.sourceOwner + ':' + data.sourceHeroIdx, jetzt = Date.now();

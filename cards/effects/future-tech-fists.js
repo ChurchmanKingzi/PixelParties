@@ -49,19 +49,23 @@
 //  `hero.baseAtk` — der gedruckte Wert, unbeeinflusst von Vampiric
 //  Sword, Fighting oder sonstigen Buffs. Konvention von Bamboo Staff.
 //
-//  ── Die Faust ──
-//  `punch_impact` mit `metal: true` (Als Vorgabe 21.8.): dieselbe
-//  Animation wie bei Aggressive Town Guard, nur silbrig-metallisch
-//  eingefärbt. Sie läuft je Ziel und VOR dem Schaden — erst der Schlag,
-//  dann die Wirkung.
+//  ── Der Raketen-Rammstoß (Spielgestalter 22.12.2026) ──
+//  Je Ziel rammt der HELD mit Raketenantrieb und Squash & Stretch hinein
+//  (`play_ram_animation`, `trailType: 'rakete'`: Figur in app-fx-27.jsx,
+//  Flamme/Rauch/Einschlag/Klänge in app-fx-133.jsx). Der Schaden fällt im
+//  Kontakt-Moment (`rammeBisKontakt`, 45 % der Dauer); bei mehreren Zielen
+//  startet der nächste Stoß erst, wenn die Figur wieder zu Hause ist.
+//  Ohne Figur (Held ohne Sheet …) fährt die Karte mit demselben Zeitverlauf.
+//  (Vorher: `punch_impact` mit `metal: true` — eine silbrige Faust am Ziel.)
 // ═══════════════════════════════════════════
 
 const { zaehleInAblage } = require('./_future-tech-shared');
 
 const CARD_NAME = 'Future Tech Fists';
 const HARD_KEY = 'future-tech-fists-hard';   // W13 (Rueckfrage 8)
-/** Flugzeit der Faust, bevor der Schaden faellt. */
-const FAUST_MS = 400;
+/** Dauer eines Raketen-Rammstoßes (Zünden, Flug, Einschlag bei 45 %, Rückflug bis 88 %) — siehe `PP_FX27_RAKETE` in app-fx-27.jsx. */
+const RAMM_MS = 1300;
+const HEIM_ANTEIL = 0.88;
 
 /**
  * Konfiguration der Zielwahl (`ctx.promptMultiTarget`): EXAKT `grenze` Ziele (min = max = N), Helden UND Kreaturen beider Seiten, Schadensart 'attack' mit dem Träger als
@@ -202,16 +206,18 @@ module.exports = {
         source: quelle, amount: schaden, type: 'attack', sourceOwner: pi,
       });
       try {
-        for (const ziel of ziele) {
+        for (let zi = 0; zi < ziele.length; zi++) {
+          const ziel = ziele[zi];
           if (!ziel) continue;
 
-          // Silbrige Faust — erst der Schlag, dann die Wirkung.
-          engine._broadcastEvent('punch_impact', {
-            owner: ziel.owner, heroIdx: ziel.heroIdx,
-            zoneSlot: ziel.type === 'hero' ? -1 : ziel.slotIdx,
-            metal: true,
+          // Raketen-Rammstoß des Trägers — der Schaden fällt im Kontakt-Moment (`rammeBisKontakt` wartet bis zum Einschlag, der Rückflug läuft im Client weiter).
+          if (zi > 0) await engine._delay(Math.round(RAMM_MS * (HEIM_ANTEIL - 0.45)));   // der vorige Stoß ist wieder zu Hause
+          await engine.rammeBisKontakt({
+            sourceOwner: feld, sourceHeroIdx: heroIdx,
+            targetOwner: ziel.owner, targetHeroIdx: ziel.heroIdx,
+            targetZoneSlot: ziel.type === 'hero' ? undefined : ziel.slotIdx,
+            cardName: CARD_NAME, duration: RAMM_MS, trailType: 'rakete', durch: false, lade: 0,
           });
-          await engine._delay(FAUST_MS);
 
           if (ziel.type === 'hero') {
             const th = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
