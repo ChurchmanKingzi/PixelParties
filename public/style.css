@@ -17017,41 +17017,29 @@ body[data-rotate-gate] .pp-bg-particles * { animation: none !important; }
 }
 .menu-stat-label { font-size: 11px; letter-spacing: 2px; opacity: .8; }
 .menu-stat-value { font-size: 22px; font-weight: 800; text-shadow: 0 0 10px currentColor; }
-.menu-stat-coin { width: 26px; height: 26px; image-rendering: pixelated; filter: drop-shadow(0 0 4px rgba(250,213,74,.6)); }
+.menu-stat-coin { width: 26px; height: 26px; image-rendering: pixelated; }   /* kein weicher Schein: Pixelart */
 /* ★ v1264: Ecken der Plaketten — dieselbe Form wie die grossen Kaesten,
    auf die 46-px-Plakette verkleinert (Arm 12, Dicke 3 statt 16/4), in
    der Farbe der Plakette (Spielerfarbe bzw. Gold). */
 .menu-stat-badge.pp-eckzier { --eck-farbe: currentColor; --eck-arm: 12px; --eck-abstand: 3px; }
-/* ★ v1264: die Muenze als Glitzerquelle. Die Schicht liegt ueber der
-   Muenze und ragt ein Stueck darueber hinaus; die Funken starten auf
-   ihr und fliegen rundum davon (`ScGlitzer`, app-screens.jsx). */
+/* ★ Muenze mit ruhigem Funkeln (`ScGlitzer`, app-screens.jsx; vorher 22 fliegende Funken): zwei Pixel-Kreuze (zwei 2-px-Balken) an festen Orten der Muenze,
+   die abwechselnd kurz aufblitzen. Nur Deckkraft 0/1 in gehaltenen Bildern (`steps(1, end)`, 30-Hz-Raster) — die Pixel-Pipeline laesst sie unangetastet. */
 .menu-stat-coin-wrap { position: relative; display: inline-flex; flex-shrink: 0; }
-.pp-sc-glitzer { position: absolute; inset: -4px; pointer-events: none; z-index: 1; }
-.pp-sc-glitzer-teil {
-  position: absolute;
-  width: var(--p-size, 4px);
-  height: var(--p-size, 4px);
-  margin: calc(var(--p-size, 4px) / -2) 0 0 calc(var(--p-size, 4px) / -2);
-  /* Pixel-Kreuz statt Quadrat: zwei 2-px-Balken (Kunstpixel) — liest sich als Funkeln, nicht als Staub.
-     ★ W86u2 (Pixelart): Balken als ::before/::after statt Verlauf-Hintergrund, kein `drop-shadow`-Schein, keine Drehung
-     (Groesse `--p-size` ist gerade, siehe `PixelParticles gerade`). */
-  background: none;
-  image-rendering: pixelated;
-  opacity: 0;
-  animation: pp-glitzer-flug var(--p-dur, 1.8s) ease-out var(--p-delay, 0s) infinite;
-  will-change: transform, opacity;
-}
-.pp-sc-glitzer-teil::before, .pp-sc-glitzer-teil::after { content: ''; position: absolute; background: var(--p-color, #fad54a); }
-.pp-sc-glitzer-teil::before { left: 0; right: 0; top: calc(50% - 1px); height: 2px; }
-.pp-sc-glitzer-teil::after { top: 0; bottom: 0; left: calc(50% - 1px); width: 2px; }
-@keyframes pp-glitzer-flug {
-  0%   { opacity: 0; transform: translate(0, 0) scale(.5); }
-  15%  { opacity: var(--p-max, .9); transform: translate(calc(var(--p-dx, 0px) * .25), calc(var(--p-dy, 0px) * .25)) scale(1.5); }
-  60%  { opacity: var(--p-max, .9); }
-  100% { opacity: 0; transform: translate(var(--p-dx, 0px), var(--p-dy, 0px)) scale(.5); }
+.pp-sc-funkeln { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.pp-sc-funkeln i { position: absolute; width: 8px; height: 8px; opacity: 0; animation: pp-sc-funkeln 3.6s linear infinite; }
+.pp-sc-funkeln i::before, .pp-sc-funkeln i::after { content: ''; position: absolute; background: #ffffff; }
+.pp-sc-funkeln i::before { left: 0; right: 0; top: calc(50% - 1px); height: 2px; }
+.pp-sc-funkeln i::after { top: 0; bottom: 0; left: calc(50% - 1px); width: 2px; }
+.pp-sc-funkeln i:nth-child(1) { right: -3px; top: -3px; }
+.pp-sc-funkeln i:nth-child(2) { left: -3px; bottom: -3px; animation-delay: -1.8s; }
+@keyframes pp-sc-funkeln {
+  0%   { opacity: 0; animation-timing-function: steps(1, end); }
+  66.667% { opacity: 1; animation-timing-function: steps(1, end); }
+  72.222% { opacity: 0; animation-timing-function: steps(1, end); }
+  100% { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pp-sc-glitzer-teil { animation: none; opacity: 0; }
+  .pp-sc-funkeln i { animation: none; opacity: 0; }
 }
 /* LOGOUT: gleiche Hoehe wie die Plaketten (10 px Polster + 26 px Zeile). */
 .menu-logout-btn--gross { padding: 10px 26px !important; font-size: 20px !important; line-height: 26px !important; }
@@ -21936,7 +21924,6 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
    kostet nichts Nennenswertes). Dieselbe Schwelle wie der Lite-Block. */
 @media (pointer: coarse) and (max-height: 600px) {
   .pp-lotse-schein { animation: none; opacity: .75; }
-  .pp-sc-glitzer-teil:nth-child(n+11) { display: none; }
   /* Glanzband: die maskierte Dither-Flanke kostet je Band eine Maskenebene (CPU-Kacheln ruckelten) — auf dem Handy nur der Kern, etwas breiter */
   .pp-glanz-band::after { display: none; }
   .pp-glanz-band { --glanz-kern: 2px; }
@@ -25644,6 +25631,8 @@ body.summon-pick .board-zone.board-zone-ability:not(.zone-drag-valid):not(.board
   color: var(--text2); border: 1px solid rgba(255, 255, 255, .18);
 }
 .social-tag--sent { color: var(--accent4, #f9ac20); border-color: rgba(249,172,32,.5); }
+.social-tag--self { color: var(--accent); border-color: currentColor; margin-left: auto; }
+.social-row--self { cursor: default; }
 .social-tag--declined { color: var(--danger); border-color: rgba(252,28,95,.5); }
 .social-invite-hint { padding: 0 16px 6px; font-size: 11px; color: var(--text2); }
 

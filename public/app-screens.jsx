@@ -1265,7 +1265,7 @@ function MenuLeaderboardPanel({ top, height }) {
   // Der Kasten teilt sich zwei Ansichten: Top Players und Who's Online (social.js / app-social.jsx).
   const [tab, setTab] = useState('online');
   useSocial();
-  const counts = socialTabCounts(user.id);
+  const counts = socialTabCounts(user.id, true);   // Hauptmenue: man selbst zaehlt und steht in der Liste
 
   useEffect(() => {
     let alive = true;
@@ -1303,7 +1303,7 @@ function MenuLeaderboardPanel({ top, height }) {
         </div>
         {tab === 'online' ? (
           <div className="menu-side-scroll">
-            <WhosOnlineList meId={user.id} onOpen={socialOpenChat}
+            <WhosOnlineList meId={user.id} selfRow={{ name: user.username, color: user.color }} onOpen={socialOpenChat}
                             onSpectate={(info) => { window._ppPendingSpectate = info; setScreen('play'); }} />
           </div>
         ) : (
@@ -1573,30 +1573,12 @@ const LogoParticles = React.memo(function LogoParticles() {
 });
 
 /**
- * ★ v1264 (Al 22.9.): „das SC-Icon sollte Glitzer-Particles ausstossen."
- * Dieselbe Partikel-Mechanik wie um den Schriftzug, aber als Quelle:
- * die Funken starten auf der Muenze und fliegen rundum davon. Gold- und
- * Weisstoene statt Spielerfarbe — es ist Geld, kein Spielerabzeichen.
- * Die Form (Pixel-Kreuz) und der Takt stehen in style.css
- * (`.pp-sc-glitzer-teil`).
+ * SC-Muenze: ruhiges Pixel-Funkeln (Release-Feinschliff: die 22 fliegenden Funken von v1264 passten nicht zum Stil des Spiels).
+ * Zwei kleine Pixel-Kreuze auf der Muenze, die abwechselnd kurz aufblitzen — feste Orte, harte Bilder im 30-Hz-Raster (`steps`), keine Bewegung,
+ * kein Schein. Form und Takt stehen in style.css (`.pp-sc-funkeln`). Der Name `ScGlitzer` bleibt (Plakette im Hauptmenue und im Spielerprofil-Popup).
  */
-const SC_GLITZER_FARBEN = ['#f7f7ad', '#fad54a', '#ffe469', '#ffffff'];
-// v1289: auch die SC-Plakette im Spielerprofil-Popup glitzert.
 const ScGlitzer = React.memo(function ScGlitzer() {
-  return <PixelParticles
-    anzahl={22}
-    klasse="pp-sc-glitzer"
-    teilchenKlasse="pp-sc-glitzer-teil"
-    gerade
-    radial
-    farben={SC_GLITZER_FARBEN}
-    minGroesse={4}
-    maxGroesse={10}
-    driftX={36}
-    driftY={30}
-    dauerMin={1.1}
-    dauerSpanne={1.2}
-  />;
+  return <span className="pp-sc-funkeln" aria-hidden="true"><i /><i /></span>;
 });
 window.ScGlitzer = ScGlitzer;
 
