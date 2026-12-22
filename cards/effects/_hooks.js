@@ -592,6 +592,15 @@ const BUFF_EFFECTS = {
 // ═══════════════════════════════════════════
 
 /**
+ * Support Zones eines Helden, in denen eine CREATURE liegen darf: die drei Basiszonen und dazu die Zusatzzonen von „Flying Island in the Sky" (Plätze ab 3, „can only be
+ * occupied by Creatures"). Jede eigene Schleife, die einen Platz für eine Creature (auch Creature-Token) sucht oder Creatures zählt, läuft bis `kreaturZonenZahl(zonen)` bzw.
+ * über `kreaturPlaetze(zonen)`; Ausrüstung, Attachments und Nicht-Creature-Tokens bleiben bei 0–2.
+ * @param {Array} zonen `supportZones[heroIdx]` der Brettseite (darf fehlen)
+ */
+function kreaturZonenZahl(zonen) { return Math.max(3, zonen?.length || 0); }
+function kreaturPlaetze(zonen) { return Array.from({ length: kreaturZonenZahl(zonen) }, (_, i) => i); }
+
+/**
  * Check if a card has a specific type.
  * Handles single types ("Creature") and multi-types ("Creature/Token").
  * @param {object} cd - Card data object (from cards.json)
@@ -1291,6 +1300,7 @@ function equipZustandHooks(hooks) {
 }
 
 module.exports = {
+  kreaturZonenZahl, kreaturPlaetze,
   equipZustandHooks,
   heldSeite,
   selbstsenkungZaehlt,

@@ -20,7 +20,7 @@
 //  discard zone (activeIn includes 'discard').
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature, hasCardType } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType, kreaturZonenZahl, kreaturPlaetze } = require('./_hooks');
 const { deckAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME  = 'Staff of Illusions';
@@ -89,7 +89,7 @@ module.exports = {
     if (!engine || !engine.heroesControlledBy) return false;
     const { canShareInto } = require('./_alice-shared');
     const namen = new Set([...(ps.hand || []), ...(ps.mainDeck || [])]);
-    return engine.heroesControlledBy(pi).some(({ physOwner, heroIdx: hi, hero: h }) => h?.name && [0, 1, 2].some(z => {
+    return engine.heroesControlledBy(pi).some(({ physOwner, heroIdx: hi, hero: h }) => h?.name && kreaturPlaetze(gs.players[physOwner]?.supportZones?.[hi]).some(z => {
       const nm = ((gs.players[physOwner]?.supportZones?.[hi] || [])[z] || [])[0];
       return !!nm && namen.has(nm) && canShareInto(engine, pi, hi, z, nm, physOwner);
     }));
@@ -149,7 +149,7 @@ module.exports = {
     for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
       if (!h?.name) continue;
       if (!engine.isCreatureSummonable(chosenName, physOwner, hi, { _bypassBeforeSummon: true })) continue;
-      for (let si = 0; si < 3; si++) {
+      for (let si = 0; si < kreaturZonenZahl(gs.players[physOwner]?.supportZones?.[hi]); si++) {
         if ((gs.players[physOwner]?.supportZones?.[hi]?.[si] || []).length === 0) {
           const dead = h.hp <= 0;
           freeZones.push({

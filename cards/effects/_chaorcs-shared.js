@@ -32,6 +32,7 @@
 //  `_creaturesSummonedThisTurn`.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const CHAORC_ARCHETYPE = 'Chaorcs';
 const CANNON_FODDER = 'Chaorc Cannon Fodder';
 
@@ -84,7 +85,7 @@ function firstFreeSupportSlot(engine, pi, heroIdx, name = null, sharer = pi) {
     return z ? z.slotIdx : -1;
   }
   const zones = engine.gs.players[pi]?.supportZones?.[heroIdx] || [];
-  for (let z = 0; z < 3; z++) {
+  for (let z = 0; z < kreaturZonenZahl(zones); z++) {
     if ((zones[z] || []).length === 0) return z;
   }
   return -1;

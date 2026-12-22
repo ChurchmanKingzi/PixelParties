@@ -38,6 +38,7 @@
 
 const { hasCardType, isOwnSideSummonableCreature } = require('./_hooks');
 const { isCuteCreatureCard } = require('./_cute-shared');
+const { canHeroSummon } = require('./_summon-eligibility');
 
 const CARD_NAME = 'Cute Annoyance Mini';
 
@@ -72,16 +73,16 @@ function getCuteCreaturesInDeck(engine, ps) {
 function eligibleSummonSlots(engine, pi, miniHeroIdx, creatureCd, feld = pi) {
   const ps = engine.gs.players[pi];
   if (!ps) return [];
-  if (ps.summonLocked) return [];
+  // Alle Beschwörungssperren des Beschwörers, auch die namensweiten (Grinning Cat, Greatmaw Remora …)
+  if (ps.summonLocked || engine.getSummonBlockedFor(pi, creatureCd.name)) return [];
   // Kontrolle statt Seite (Styx 28.9.): physische Seite des Helden —
   // Held, Level-Check und Zonen liegen in der Spalte `feld`.
   const fs = engine.gs.players[feld];
   const hero = fs?.heroes?.[miniHeroIdx];
   if (!hero?.name || hero.hp <= 0) return [];
-  if (feld === pi && engine.heroSideOf(feld, hero) !== pi) return [];   // W20c (Al, 20.10.): nur der aktuelle Kontrolleur beschwoert mit dem Helden (abgegebener eigener Held faellt heraus)
-  // Mini herself must still meet the level req for the chosen
-  // creature (the summon is "with this Hero", so Mini is the host).
-  if (!engine.heroMeetsLevelReq(feld, miniHeroIdx, creatureCd)) return [];
+  // „summon it with this Hero as an additional Action": Mini muss handlungsfähig sein (Bound, Frozen …), darf noch Aktionen ausführen (Overflowing Chalice, Duigno …),
+  // gehört gerade `pi` (abgegebener eigener Held fällt heraus) und erfüllt die Stufe.
+  if (!canHeroSummon(engine, pi, miniHeroIdx, creatureCd, { alsAktion: true, physOwner: feld })) return [];
   // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Beschwoerungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): Minis freie Zonen UND — mit
   // Alice-Teilung des Beschwoerers — die Zone einer GLEICHNAMIGEN Creature (`engine.beschwoerZonenFuer`).
   const out = [];
@@ -107,7 +108,7 @@ module.exports = {
     const ps = ctx.players[pi];
     if (!ps) return false;
     if (ps.handLocked) return false;       // tutor adds to hand → locked is wasteful
-    if ((ps.hand?.length || 0) < 1) return false; // cost requires ≥1 discard
+    if ((ps.hand?.length || 0) < 1 && !engine.discardCostWaived(pi)) return false; // cost requires ≥1 discard (Boris erlässt ihn)
     return getCuteCreaturesInDeck(engine, ps).length > 0;
   },
 
@@ -130,13 +131,16 @@ module.exports = {
     return await engine.withDiscardBatch(pi, { source: CARD_NAME }, async () => {
 
     // ── Step 1: pay the tutor discard ──
+    // Eigener Boris: „You may ignore any effects that would force you to discard (including as costs)" — der Effekt läuft dann gratis weiter.
+    const gratis = await engine.borisVerzicht(pi, 1, { source: CARD_NAME });
     const handBefore = ps.hand.length;
-    await engine.actionPromptForceDiscard(pi, 1, {
+    if (!gratis) await engine.actionPromptForceDiscard(pi, 1, {
+      _borisGefragt: true,
       title: CARD_NAME,
       source: CARD_NAME,
       selfInflicted: true,
     });
-    if (ps.hand.length >= handBefore) {
+    if (!gratis && ps.hand.length >= handBefore) {
       // Defensive — discard didn't actually shrink the hand. Fizzle
       // without tutoring (we don't want a free search if a hook
       // intercepted the discard).
@@ -213,7 +217,7 @@ module.exports = {
     }, 0);
     // "You can only control 1 ..." (Phoenix, Familiar): die Beschwoerung wuerde
     // verweigert - den Zusatz nicht anbieten, sonst Abwurfkosten fuer nichts (A04-cute-10).
-    if (spendable < 1 || hostSlots.length === 0 || engine.nurEinerSchonKontrolliert(pi, chosenName)) {
+    if ((spendable < 1 && !engine.discardCostWaived(pi)) || hostSlots.length === 0 || engine.nurEinerSchonKontrolliert(pi, chosenName)) {
       engine.sync();
       return true;
     }
@@ -235,28 +239,25 @@ module.exports = {
     // Pay the second discard. Restrict eligible indices so the
     // just-tutored card itself can't be picked (otherwise the rider
     // would discard the very Creature it's supposed to summon).
-    const eligible = (ps.hand || []).map((_, i) => i).filter(i => i !== tutoredHandIdx);
-    const handBefore2 = ps.hand.length;
-    const result = await engine.promptGeneric(pi, {
-      type: 'forceDiscard',
-      costFor: CARD_NAME,          // ★ v1041: Kosten-Abwurf-Lernkanal
-      costKind: 'tutor',
-      title: CARD_NAME,
-      description: 'Discard 1 card to pay for the additional Summon.',
-      instruction: 'Click a card in your hand to discard it.',
-      eligibleIndices: eligible,
-      cancellable: false,
-    });
-    if (!result?.cardName) {
-      engine.sync();
-      return true;
-    }
-    const ok = /* v1324: Boris darf auch Abwurf-KOSTEN ignorieren — der Effekt laeuft dann ohne Abwurf */ (await engine.borisVerzicht(pi, 1, { source: CARD_NAME })) || await engine.actionDiscardHandCard(pi, result.cardName, result.handIndex, {
-      source: CARD_NAME,
-    });
-    if (!ok || ps.hand.length >= handBefore2) {
-      engine.sync();
-      return true;
+    // Eigener Boris darf auch diese KOSTEN erlassen (vor der Kartenwahl gefragt) — die Beschwörung läuft dann gratis.
+    if (!(await engine.borisVerzicht(pi, 1, { source: CARD_NAME }))) {
+      const eligible = (ps.hand || []).map((_, i) => i).filter(i => i !== tutoredHandIdx);
+      const handBefore2 = ps.hand.length;
+      const result = await engine.promptGeneric(pi, {
+        type: 'forceDiscard',
+        costFor: CARD_NAME,          // ★ v1041: Kosten-Abwurf-Lernkanal
+        costKind: 'tutor',
+        title: CARD_NAME,
+        description: 'Discard 1 card to pay for the additional Summon.',
+        instruction: 'Click a card in your hand to discard it.',
+        eligibleIndices: eligible,
+        cancellable: false,
+      });
+      const ok = !!result?.cardName && await engine.actionDiscardHandCard(pi, result.cardName, result.handIndex, { source: CARD_NAME });
+      if (!ok || ps.hand.length >= handBefore2) {
+        engine.sync();
+        return true;
+      }
     }
 
     // Find the just-tutored card's CURRENT hand index (the second

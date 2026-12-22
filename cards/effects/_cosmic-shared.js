@@ -35,7 +35,7 @@
 // ═══════════════════════════════════════════
 
 const { hatName, hatNameIn, namenIn } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt
-const { hasCardType } = require('./_hooks');
+const { hasCardType, kreaturZonenZahl } = require('./_hooks');
 
 // ─── ARCHETYPE NAMES ────────────────────────
 
@@ -375,7 +375,7 @@ function geteilteSlotsBeiderSeiten(engine, tokenName = INVADER_TOKEN_NAME) {
       const h = ps.heroes[hi];
       if (!h?.name) continue;
       const zones = ps.supportZones?.[hi] || [[], [], []];
-      for (let zi = 0; zi < 3; zi++) {
+      for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
         if ((zones[zi] || []).length > 0 && canShareInto(engine, pi, hi, zi, tokenName, pi)) {
           out.push({ owner: pi, heroIdx: hi, slotIdx: zi, heroName: h.name, shared: true, stackDepth: zones[zi].length });
         }

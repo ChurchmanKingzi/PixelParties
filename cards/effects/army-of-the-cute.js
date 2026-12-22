@@ -30,7 +30,7 @@
 //  Spell to hand, nothing wasted).
 // ═══════════════════════════════════════════
 
-const { hasCardType, isSummonablePileCreature } = require('./_hooks');
+const { hasCardType, isSummonablePileCreature, kreaturZonenZahl } = require('./_hooks');
 const { heroHasCuteWings, isCuteCreatureCard, schoolLevelMitSupport } = require('./_cute-shared');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
@@ -60,7 +60,7 @@ function levelBudget(engine, pi, heroIdx) {
 function freeSlots(ps, heroIdx) {
   const sup = ps.supportZones?.[heroIdx] || [];
   const out = [];
-  for (let s = 0; s < 3; s++) {
+  for (let s = 0; s < kreaturZonenZahl(sup); s++) {
     if ((sup[s] || []).length === 0) out.push(s);
   }
   return out;
@@ -75,7 +75,7 @@ function slotsFor(engine, ps, pi, hs, heroIdx, name) {
   const { canShareInto } = require('./_alice-shared');
   // ★ W63a (Al, 22.10.2026: „erst die geteilte Zone, DANN die erste leere"): geteilte Plaetze VOR den freien.
   const geteilt = [];
-  for (let s = 0; s < 3; s++) {
+  for (let s = 0; s < kreaturZonenZahl(ps.supportZones?.[heroIdx]); s++) {
     if (!out.includes(s) && canShareInto(engine, pi, heroIdx, s, name, hs)) geteilt.push(s);
   }
   return [...geteilt, ...out];

@@ -194,6 +194,9 @@ module.exports = {
       for (const inst of insts) {
         if (inst.zone !== 'support') continue;
         const besitzer = inst.originalOwner != null ? inst.originalOwner : inst.owner;
+        // „Would be affected by a card or effect" (Cool Rescuer Monia & Co.): eine geschützte Creature bleibt stehen und zählt nicht.
+        if (!(await engine.kreaturBetroffen(inst, 'move', { name: CARD_NAME, owner: pi }, { sourceOwner: pi, detail: 'to_deck' }))) continue;
+        if (inst.zone !== 'support') continue;
         const ok = await bounceToDeck(engine, inst, 'top', CARD_NAME, { flightStyle: null, delayMs: 350, flightSfx: 'draw', landSfx: 'placement' });
         // Ankhota / Bottomless Sand Hole: die Creature kam in den GELÖSCHT-Stapel statt ins Deck — sie zählt trotzdem (sie hat das Brett verlassen), der Ansturm kommt dann aus dem Gelöscht-Stapel.
         if (ok && !engine.cardInstances.includes(inst)) { n++; decks.add(besitzer); karten.push({ name: inst.name, deck: besitzer, ...(inst._ankhotaGeloescht ? { geloescht: true } : {}) }); }   // wirklich vom Brett (Instanz ausgetragen)

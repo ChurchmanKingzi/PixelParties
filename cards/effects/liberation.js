@@ -218,10 +218,12 @@ async function bergen(engine, pi, ctx) {
 
 async function befreien(engine, pi) {
   const gs = engine.gs;
+  // Prallt der Zug an einer Kreatur ab (Defending the Gate, Omni-Immunitaet), bleibt nur SIE drueben — die uebrigen kommen trotzdem zurueck.
+  const versucht = new Set();
 
   for (;;) {
     // W63a: die naechste Kreatur MIT Platz (frei oder — Alice-Teilung — geteilt)
-    const offen = zurueckholbare(engine, pi).filter(i => freieZonen(engine, pi, i.name).length > 0);
+    const offen = zurueckholbare(engine, pi).filter(i => !versucht.has(i.id) && freieZonen(engine, pi, i.name).length > 0);
     if (offen.length === 0) break;          // kein Platz mehr — Rest bleibt drueben
     const inst = offen[0];
     const zonen = freieZonen(engine, pi, inst.name);
@@ -236,9 +238,7 @@ async function befreien(engine, pi) {
     const res = await engine.actionTransferCreature(inst, pi, ziel.heroIdx, ziel.slotIdx, {
       sourceName: CARD_NAME,
     });
-    // Prallt der Zug ab (Defending the Gate, Omni-Immunitaet), waere
-    // die Schleife sonst endlos — dann ist hier Schluss.
-    if (res?.success === false) break;
+    if (res?.success === false) versucht.add(inst.id);
   }
 
   gs._spellCancelled = false;

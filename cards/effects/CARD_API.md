@@ -7991,6 +7991,12 @@ Zonen nehmen ausdruecklich Kreaturen auf. Daraus folgen drei Regeln
 
 1. **Ueber die tatsaechliche Zonenzahl laufen, nie ueber die feste 3.**
    `zonenAnzahl(ps, heroIdx)` statt einer Konstanten in jeder Schleife.
+   Seit 22.12.2026 gilt das fuer JEDEN Platz, auf den eine Creature (auch
+   Creature-Token, Artifact Creature) kommt: `kreaturZonenZahl(zonen)` /
+   `kreaturPlaetze(zonen)` aus `_hooks.js`, `safePlaceInSupport`,
+   `getFreeSupportZones`/`beschwoerZonenFuer` (dort zaehlt `nurBasis` fuer
+   Creatures nicht mehr). Ausruestung, Attachments und Nicht-Creature-Tokens
+   bleiben auf 0–2.
 2. **Die Bedingung ist „mindestens N FREIE Zonen", nicht „alle Zonen
    frei".** Sonst waere die Karte an einem Helden MIT Insel
    unbeschwoerbar, obwohl der mehr Platz hat als noetig. Belegt werden
@@ -22276,7 +22282,7 @@ Al hat das Go für die restlichen Fälle gegeben; 39 rote Repros wurden nach den
 | H02-09 Jenny | 1 | „Heroes you permanently control": `engine.heroesControlledBy(pi, { permanentOnly: true })`, Ability-Zonen der Brettseite (`physOwner`), Karten tragen `originalOwner` (Ablage beim Vorbesitzer). Support-Zonen-Abilities (Cloak of Edge) nur an eigenen Helden. Nachprobe `f-h02-09`. |
 | H02-22 Kazena | 3 | Ziehsperre-Teil ist seit Welle 5 grün; offen nur „leeres Deck" (siehe Fragen). |
 | H02-24 Krates | 1 | `_checkOppDeckSearchInterceptors` fragt `heroesControlledBy(Gegner)` statt der Spalte; `holder` = Kontrolleur, `heroOwner` = Brettseite. |
-| H02-25 Layn Master | 1 | Zonen „Heroes you control": `getFreeSupportZones(pi, { nachKontrolle: true })` (Insel-Zonen wie bisher nicht), Platzierung auf der Brettseite mit `markiereSeitenfremd`. Nachprobe `f-h02-25`. |
+| H02-25 Layn Master | 1 | Zonen „Heroes you control": `getFreeSupportZones(pi, { nachKontrolle: true })` (seit 22.12.2026 samt Insel-Zonen), Platzierung auf der Brettseite mit `markiereSeitenfremd`. Nachprobe `f-h02-25`. |
 | H02-29 Kit (Modus C) | 1 | `actionDiscardHandCard(…, { sourceOwner: pi })` → Erstrunden-Schutz und Handinteraktions-Fenster greifen. |
 | H02-30 Koperniko | 1 | Tutor-Strichliste trägt `turn`; Koperniko ignoriert Altbuchungen früherer Züge und Quellen, die weder Spell/Attack noch Artifact sind. Nachprobe `f-h02-30`. |
 | H03-01 Nao | 1 | Überheilung nur, wenn die Quelle keine Kreatur ist (`isCreatureSource`), in `actionHealHero`/`actionHealCreature`. Nachprobe `f-h03-01`. |
@@ -28570,3 +28576,17 @@ Creature/Normal (Summoning Magic Lv1, 50 HP), reine Brett-Karte ohne Hooks: Skri
 * **Kostenlos gespielte Artifacts vom Deck** (Sky Archeologist, Experimentation): auch Areas und Artifact Creatures mit `placesOnOpponentBoard`; ohne freie Zone `fizzleOhnePlatz` (sichtbar, Karte bleibt im Deck).
 * **Trefferfenster für Surprises und Reactions:** trifft eine Surprise/Reaction des Gegners eines meiner Ziele, öffnet die Engine mein Reaktionsfenster (MOE Shield, Anti Magic Shield, Bamboo Shield …) — je Ziel und Auflösung einmal, zentral in `_rxTrefferFenster`; Kartenskripte tun nichts dafür. Wird die Karte negiert, bricht der Rest ihres `resolve` mit einem Fehler `_reaktionNegiert` ab: eigene `catch`-Blöcke um Schadens-/Statusaufrufe müssen ihn weiterreichen.
 * **Boris:** keine seiner Karten kommt auf die gegnerische Hand. Deck-Zug (`_opponent-deck-shared.js`) und Handklau (`actionStealFromHand`) prüfen das zentral; Reaktionen, die nur das tun, fragen `engine.isBorisBlocked` in `reactionCondition` (sie laufen nicht durch die Aktivierungssperre).
+* **Krates gegen Boris:** Der Boris-Spieler sucht bis zu 3 Karten, der Krates-Spieler wählt eine davon für die Hand des BORIS-Spielers, der Rest wird gelöscht.
+
+## Engine-Verträge aus der zweiten Runde „Rise of Monia" (22.12.2026)
+
+* **Ability am Helden negiert** (`negatesHostAbilities`, Forbidden Curse of Aging): `engine.abilityStufeNegiert(seite, heroIdx, name)`; `heroSchoolLevel` & Co. liefern dann 0. Abilities nie roh in `abilityZones` zählen.
+* **Dauerhafte Stufensenkung „for the rest of the game"** (Trial of Knowledge): Skript-Vertrag `spielweiteSenkung(cardData, engine)`; die Engine merkt sich die Karte in `ps._spielweiteSenkungen`, die Wirkung hängt nicht mehr an der Karte in der Ablage.
+* **„You can only summon 1 … per game":** im Skript-Hook `beimEintritt(engine, pi)` stempeln, nicht in `onPlay` — der läuft unter The Creepy Clown of Heaven nicht.
+* **Heilsperre beim Tod:** Ein Held, der beim Tod nicht geheilt werden konnte (`hero._heilsperreBeimTod`), wird von „revive"-Rettungen (Extra Life, Cheat Chair, Fans, Elixir) nicht zurückgeholt.
+* **Bezahlte Rückkehr** (`_reviveAfterDeath`): wird auch eingelöst, wenn die Karte gelöscht statt abgelegt wurde; `controller` bestimmt, unter wessen Kontrolle sie zurückkehrt.
+* **Offene Kosten in Reaktionsfenstern:** `canAffordGold(…, { mitOffenen: true })` zieht das Gold der noch nicht bezahlten Karte ab (`engine._offenesGold`).
+* **„If this was your opponent's Action":** `kostetteAktion` (`_level-bump-shared.js`); auch eine mögliche Zusatzaktion zählt, wenn sie die Hauptaktion genommen hat.
+* **„Its Attacks do not trigger Surprises"** (Heart-Shaped Bow, Phalanx Pike): `engine._angriffOhneSurprises(source, damageType)` — jedes neue Surprise-Fenster fragt es.
+* **`actionChangeLevel`** fragt „would be affected" (Cool Rescuer Monia); `source`/`sourceOwner` mitgeben, `selbst: true` für Effekte der Creature an sich selbst, `silent: true` für reine Buchführung. `atomicSwap` kann deshalb `{ negiert: true }` liefern.
+* **Zwei Abwurf-Kosten einer Karte und Boris:** erst `engine.borisVerzicht(pi, n, { source })` fragen, dann `actionPromptForceDiscard(…, { _borisGefragt: true })`.

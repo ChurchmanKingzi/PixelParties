@@ -23,6 +23,7 @@
 //  sichtbar ins Deck fliegen (Server: `bounceToDeck`-Flüge). Logs `last_second_escape`.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const CARD_NAME = 'Last Second Escape';
 const T_FLUG_MS = 1250;     // spiegelt PP_FX122.T_FLUG (app-fx-122.jsx): ab hier fliegen die Support-Karten, der Held blendet wieder ein
 const REST_MS = 750;        // Einblenden des Helden nach dem letzten Flug
@@ -56,7 +57,7 @@ module.exports = {
     // Alle Karten in den Support Zonen DIESES Helden (Brettseite `seite`): je Platz von unten nach oben, bewegliche zuerst gesammelt
     const insts = [];
     const slots = [];
-    for (let slot = 0; slot < 3; slot++) {
+    for (let slot = 0; slot < kreaturZonenZahl(ps?.supportZones?.[heroIdx]); slot++) {
       const namen = ps?.supportZones?.[heroIdx]?.[slot] || [];
       if (namen.length) slots.push(slot);
     }
@@ -74,6 +75,8 @@ module.exports = {
       if (!engine.cardInstances.includes(inst) || inst.zone !== 'support') continue;   // eine frühere Bewegung (Homecoming, Hook) hat sie schon vom Brett genommen
       const besitzer = engine.kartenBesitzerVon(inst);
       const token = engine.isTokenCard(inst);
+      if (!(await engine.kreaturBetroffen(inst, 'move', { name: CARD_NAME, owner: ownerIdx }, { sourceOwner: ownerIdx, detail: 'to_deck' }))) continue;   // Cool Rescuer Monia & Co. (Equips u. Ä. fragen nicht)
+      if (inst.zone !== 'support') continue;
       const ok = await bounceToDeck(engine, inst, 'top', CARD_NAME, { flightStyle: null, delayMs: 150, flightSfx: 'draw', landSfx: 'placement', sourceOwner: ownerIdx });
       if (ok && !token && Number.isInteger(besitzer)) decks.add(besitzer);
     }

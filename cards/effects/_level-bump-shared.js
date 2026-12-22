@@ -89,13 +89,17 @@ async function stufeErhoehen(engine, chain, targetIndex, opts = {}) {
 
 /**
  * Hat der Zauber seinem Spieler eine AKTION gekostet („If this was your opponent's Action")? Dieselbe Erkennung wie bei Lunar Eclipse /
- * The Master's Plan: nur ein Initial-Kettenglied (aus der Hand gespielt, keine Reaktion) und nur Spell/Attack/Creature ohne `inherentAction`.
+ * The Master's Plan / Off Duty: nur ein Initial-Kettenglied (aus der Hand gespielt, keine Reaktion, keine Platzierung) — eine Ability mit Aktionskosten
+ * oder Spell/Attack/Creature. Eine Karte, die von sich aus Zusatzaktion ist (`inherentAction`), kostet nur dann eine, wenn sie in der Action Phase die noch
+ * offene Hauptaktion genommen hat („Hauptaktion zuerst", 14.12.2026: `engine.gliedNahmHauptaktion`).
  */
 function kostetteAktion(engine, link, loadCardEffect, hasCardType) {
-  if (!link?.isInitialCard) return false;
+  if (!link?.isInitialCard || link.isPlacement) return false;
+  if (link.cardType === 'Ability') return !!loadCardEffect(link.cardName)?.actionCost;
   const cd = engine._getCardDB()[link.cardName];
   if (!cd) return false;
   if (!(hasCardType(cd, 'Spell') || hasCardType(cd, 'Attack') || hasCardType(cd, 'Creature'))) return false;
+  if (engine.gliedNahmHauptaktion?.(link)) return true;
   const sc = loadCardEffect(link.cardName);
   const gs = engine.gs;
   const inherent = sc

@@ -63,6 +63,7 @@
 //    fuer ihre eigene Angriffs-Entprellung benutzt.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const CARD_NAME = "Skullmael's Greatsword";
 
 /** Kam dieser Schaden vom ausgeruesteten Helden, per Attack? */
@@ -87,7 +88,7 @@ function freieZonen(engine, pi, heroIdx, name = null, sharer = pi) {
   }
   const zonen = engine.gs.players[pi]?.supportZones?.[heroIdx] || [];
   const out = [];
-  for (let z = 0; z < 3; z++) if ((zonen[z] || []).length === 0) out.push({ owner: pi, heroIdx, slotIdx: z });
+  for (let z = 0; z < kreaturZonenZahl(zonen); z++) if ((zonen[z] || []).length === 0) out.push({ owner: pi, heroIdx, slotIdx: z });
   return out;
 }
 

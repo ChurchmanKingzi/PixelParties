@@ -98,7 +98,7 @@ function isCuteCreatureInst(engine, inst) {
  * `effectiveSchoolLevelForCaster`, ohne dessen Zauber-Overrides).
  */
 function schoolLevelMitSupport(engine, school, seite, heroIdx) {
-  if (engine.heroAbilityLevelsBlanked(seite, heroIdx)) return 0;
+  if (engine.abilityStufeNegiert(seite, heroIdx, school)) return 0;
   const ps = engine.gs.players[seite];
   return engine.countAbilitiesForSchool(school, [
     ...(ps?.abilityZones?.[heroIdx] || []),

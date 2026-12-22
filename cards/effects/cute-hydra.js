@@ -67,6 +67,7 @@
 //     into discardPile, so we splice and re-push.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const CARD_NAME = 'Cute Hydra';
 const RESCUE_HAND_THRESHOLD = 3;
 const SUMMON_DISCARD_MIN = 2;
@@ -113,7 +114,7 @@ function zaehleGegnerZiele(engine, pi) {
   if (opp) {
     for (const h of (opp.heroes || [])) if (h?.name && h.hp > 0) viableTargets++;
     for (let hi = 0; hi < (opp.heroes || []).length; hi++) {
-      for (let z = 0; z < 3; z++) if ((opp.supportZones?.[hi]?.[z] || []).length > 0) viableTargets++;
+      for (let z = 0; z < kreaturZonenZahl(opp.supportZones?.[hi]); z++) if ((opp.supportZones?.[hi]?.[z] || []).length > 0) viableTargets++;
     }
   }
   return viableTargets;

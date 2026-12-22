@@ -9533,7 +9533,9 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     const _subZ = (cardData.subtype || '').toLowerCase();
     const _legtAb = _subZ === 'equipment' || _subZ.split('/').some(t => t.trim() === 'creature');
     if (_legtAb && !(Number.isInteger(heroIdx) && heroIdx >= 0
-        && Number.isInteger(zoneSlot) && zoneSlot >= -1 && zoneSlot < 3)) return false;
+        && Number.isInteger(zoneSlot) && zoneSlot >= -1
+        // Ausrüstung: Plätze 0–2; Artifact-Creatures auch auf die Zusatzzonen von Flying Island (es gibt den Platz wirklich, geprüft unten an der Brettseite).
+        && zoneSlot < (_subZ === 'equipment' ? 3 : 64))) return false;
   }
   // Z6 (M01-10, S01-19): Namenssperre (Inventing Lv3, Divine Gift of Creation …) auch fuer Ausruestung.
   if (ps._creationLockedNames?.has(baseCardName(cardName))) return false;
@@ -9814,13 +9816,14 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     // For cross-side placement, use opp's supportZones; otherwise own.
     if (!placementPs.supportZones[heroIdx]) placementPs.supportZones[heroIdx] = [[], [], []];
     let finalSlot = zoneSlot;
+    const _plaetze = Math.max(3, placementPs.supportZones[heroIdx].length);   // samt Zusatzzonen (Flying Island, „can only be occupied by Creatures")
     if (finalSlot < 0) {
-      for (let z = 0; z < 3; z++) {
+      for (let z = 0; z < _plaetze; z++) {
         if (!room.engine.supportSlotBelegt(placementOwner, heroIdx, z)) { finalSlot = z; break; }   // v1349: versiegelt = belegt
       }
       if (finalSlot < 0) return false;
     }
-    if (finalSlot < 0 || finalSlot >= 3) return false;
+    if (finalSlot < 0 || finalSlot >= _plaetze) return false;
     if (room.engine.supportSlotBelegt(placementOwner, heroIdx, finalSlot)) return false;   // v1349: versiegelt = belegt
 
     // ── ENTNAHME AUFGESCHOBEN (Als Report 16.8., v414) ──────────────
@@ -11763,6 +11766,8 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
     console.error('[Engine] doActivateCreatureEffect error:', err.message, '\n' + String(err.stack || '').split('\n').slice(1, 4).join('\n'));
   } finally {
     if (_laufPs) delete _laufPs._hauptaktionLaeuft;
+    // Die Auflösung ist zu Ende (nur oberste Ebene): Schutzfenster und Immunitäten gelten je Aktivierung — der zweite gleichnamige Kreatureffekt im Zug fragt neu (Cool Rescuer Monia, Accidental Dodge …).
+    if (!((gs._spellResolutionDepth || 0) > 0)) { try { room.engine.endeEffektImmunitaeten(); } catch { /* reine Buchführung */ } }
     if (_spyUndo) { try { _spyUndo(); delete inst.heroOwner; } catch { /* Rückgabe darf nie werfen */ } room.engine.sync(); }
   }
   for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);

@@ -35,6 +35,7 @@
 //  Ingo / Maya / Pes'zet still see the entry).
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const ARCHETYPE = 'Slippery';
 
@@ -70,7 +71,7 @@ function destinationsFor(engine, pi, inst) {
     const heroLabel = hero?.name
       ? (hero.hp <= 0 ? `${hero.name} (KO)` : hero.name)
       : `Column ${hi + 1}`;
-    for (let zi = 0; zi < 3; zi++) {
+    for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
       if ((zones[zi] || []).length === 0) {
         out.push({
           heroIdx: hi, slotIdx: zi,

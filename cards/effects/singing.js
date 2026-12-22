@@ -35,9 +35,10 @@
 //
 //  Filter chain (must all hold for a Creature
 //  to be borrowable):
-//    • Opponent controls it (`controller ?? owner === oi`).
+//    • Opponent controls it (`controller ?? owner === oi`) — on either
+//      side of the board.
 //    • Face-up (no face-down surprise).
-//    • Card-DB level ≤ activation level.
+//    • CURRENT level ≤ activation level (`kreaturLevelJetzt`).
 //    • Has `creatureEffect: true` and an
 //      `onCreatureEffect` function.
 //    • Not silenced by negated / nulled /
@@ -105,87 +106,42 @@ function _einsetzbar(engine, pi, inst, script, held) {
 }
 
 /**
- * All opponent creatures that pass the borrow filter for the given
- * activation level. Returns objects shaped for the option picker.
+ * Alle Creatures, die `kontrolleur` KONTROLLIERT (gleich, auf welcher Brettseite sie liegen) und deren aktiven Effekt `pi` mit dieser Stufe benutzen darf.
+ * Gerechnet wird mit der AKTUELLEN Stufe (`kreaturLevelJetzt`: Rocky Slime, Unwarranted Burst of Courage …), nicht mit der gedruckten.
+ *
+ * Gegnerische Creatures (Normalfall): ein Effekt, den der Gegner in diesem Zug schon benutzt hat, geht nicht noch einmal.
+ * Eigene (`eigene`, Cute Starlet Megu): „an additional time" — das eigene Einmal-Limit zählt nicht; alles andere (Summoning Sickness, Negation, Frozen …) gilt weiter.
  */
-function _getBorrowableCreatures(engine, gs, pi, level, held) {
-  const oi = engine.opponentOf(pi);
-  const ops = gs.players[oi];
-  if (!ops) return [];
+function _benutzbareKreaturen(engine, gs, pi, kontrolleur, level, held, eigene) {
   const cardDB = engine._getCardDB();
   const results = [];
+  const seiten = [kontrolleur, ...gs.players.map((_, i) => i).filter(i => i !== kontrolleur)];
+  for (const feld of seiten) {
+    const fps = gs.players[feld];
+    for (let hi = 0; hi < (fps?.heroes || []).length; hi++) {
+      const host = fps.heroes[hi];
+      if (!host?.name) continue;
+      for (let zi = 0; zi < (fps.supportZones?.[hi] || []).length; zi++) {
+        if (((fps.supportZones[hi] || [])[zi] || []).length === 0) continue;
+        const inst = engine.kreaturImPlatz(feld, hi, zi).inst;   // Darion: eine Moana-Kreatur kann im Equip-Stapel auch weiter hinten liegen
+        if (!inst || inst.faceDown) continue;
+        if (engine.kontrolleurVon(inst) !== kontrolleur) continue;
 
-  for (let hi = 0; hi < (ops.heroes || []).length; hi++) {
-    const host = ops.heroes[hi];
-    if (!host?.name) continue;
-    for (let zi = 0; zi < (ops.supportZones?.[hi] || []).length; zi++) {
-      const slot = (ops.supportZones[hi] || [])[zi] || [];
-      if (slot.length === 0) continue;
+        const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
+        if (!cd || !hasCardType(cd, 'Creature') || typeof cd.level !== 'number') continue; // stufe-ok: Kreatur, kein Spell (geliehene Kreatur)
+        const stufe = engine.kreaturLevelJetzt(inst);
+        if (stufe > level) continue;
 
-      const inst = engine.kreaturImPlatz(oi, hi, zi).inst;   // Darion: eine Moana-Kreatur kann im Equip-Stapel auch weiter hinten liegen
-      if (!inst || inst.faceDown) continue;
-      if ((inst.controller ?? inst.owner) !== oi) continue; // skip charmed-back / stolen-back
+        const script = loadCardEffect(inst.counters?._effectOverride || inst.name);
+        if (!script?.creatureEffect || typeof script.onCreatureEffect !== 'function') continue;
 
-      const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-      if (!cd || !hasCardType(cd, 'Creature')) continue;
-      if (typeof cd.level !== 'number' || cd.level > level) continue; // stufe-ok: Kreatur, kein Spell (geliehene Kreatur)
+        // Summoning sickness — same rule the standard path enforces, Haste included (Spielgestalter 22.12.2026: „Creatures mit Haste sind wählbar").
+        if (engine.beschwoerungsSchlaf(inst, pi)) continue;
+        if (!eigene && gs.hoptUsed?.[`creature-effect:${inst.id}`] === gs.turn) continue;
+        if (!_einsetzbar(engine, pi, inst, script, held)) continue;
 
-      const effectName = inst.counters?._effectOverride || inst.name;
-      const script = loadCardEffect(effectName);
-      if (!script?.creatureEffect || typeof script.onCreatureEffect !== 'function') continue;
-
-      // Summoning sickness — same rule the standard path enforces, Haste included (Spielgestalter 22.12.2026: „Creatures mit Haste sind wählbar").
-      if (engine.beschwoerungsSchlaf(inst, pi)) continue;
-
-      // Original owner already HOPT'd this creature — no double-dip.
-      const hoptKey = `creature-effect:${inst.id}`;
-      if (gs.hoptUsed?.[hoptKey] === gs.turn) continue;
-
-      if (!_einsetzbar(engine, pi, inst, script, held)) continue;
-
-      results.push({ inst, script, hostName: host.name, level: cd.level, isOwn: false }); // stufe-ok: Kreatur, kein Spell (geliehene Kreatur)
-    }
-  }
-  return results;
-}
-
-// Cute Starlet Megu's passive: this Hero's Singing may also be used on
-// the player's OWN Creatures, activating their effect an "additional
-// time." Same act-restriction filter as the opponent path (summoning
-// sickness, negation, freeze, stun, face-down) — Megu cannot make a
-// Creature act that couldn't act on its own. The owner-side HOPT-used
-// check is intentionally omitted: "additional" means the Creature can
-// have already used its own activation this turn and Singing still
-// triggers an extra resolution. Singing itself is still HOPT.
-function _getOwnSingableCreatures(engine, gs, pi, level, held) {
-  const ps = gs.players[pi];
-  if (!ps) return [];
-  const cardDB = engine._getCardDB();
-  const results = [];
-
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    const host = ps.heroes[hi];
-    if (!host?.name) continue;
-    for (let zi = 0; zi < (ps.supportZones?.[hi] || []).length; zi++) {
-      const slot = (ps.supportZones[hi] || [])[zi] || [];
-      if (slot.length === 0) continue;
-
-      const inst = engine.kreaturImPlatz(pi, hi, zi).inst;   // Darion: eine Moana-Kreatur kann im Equip-Stapel auch weiter hinten liegen
-      if (!inst || inst.faceDown) continue;
-      if ((inst.controller ?? inst.owner) !== pi) continue; // skip stolen-away
-
-      const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-      if (!cd || !hasCardType(cd, 'Creature')) continue;
-      if (typeof cd.level !== 'number' || cd.level > level) continue; // stufe-ok: Kreatur, kein Spell (geliehene Kreatur)
-
-      const effectName = inst.counters?._effectOverride || inst.name;
-      const script = loadCardEffect(effectName);
-      if (!script?.creatureEffect || typeof script.onCreatureEffect !== 'function') continue;
-
-      if (engine.beschwoerungsSchlaf(inst, pi)) continue;
-      if (!_einsetzbar(engine, pi, inst, script, held)) continue;
-
-      results.push({ inst, script, hostName: host.name, level: cd.level, isOwn: true }); // stufe-ok: Kreatur, kein Spell (geliehene Kreatur)
+        results.push({ inst, script, hostName: host.name, level: stufe, isOwn: eigene });
+      }
     }
   }
   return results;
@@ -197,9 +153,9 @@ function _isMeguHosted(gs, pi, heroIdx) {
 
 function _getAllSingableCreatures(engine, gs, pi, heroIdx, level, feld = pi) {
   const held = { heroIdx, heroOwner: feld };
-  const opponents = _getBorrowableCreatures(engine, gs, pi, level, held);
+  const opponents = _benutzbareKreaturen(engine, gs, pi, engine.opponentOf(pi), level, held, false);
   if (!_isMeguHosted(gs, feld, heroIdx)) return opponents;
-  return opponents.concat(_getOwnSingableCreatures(engine, gs, pi, level, held));
+  return opponents.concat(_benutzbareKreaturen(engine, gs, pi, pi, level, held, true));
 }
 
 module.exports = {
@@ -361,17 +317,34 @@ module.exports = {
     // echte Instanz, Kontrolle für die Dauer des Effekts beim Singing-Spieler, Kreatur als Quelle, `afterCreatureEffect`, Bleed.
     //   • `borrowed`: das eigene Einmal-Limit der Kreatur wird weder verlangt noch verbraucht („an additional time"; Singing hat sein eigenes).
     //   • `abbrechbar`: der Spieler darf die Zielwahl des Effekts noch abbrechen — dann nimmt der Server auch Singing zurück.
+    // Davor das Reaktionsfenster auf die Aktivierung — dasselbe wie bei der regulären (server.js `doActivateCreatureEffect`): Spearman, Dark Deal, Gigantisaur Skull ….
+    // Wird sie negiert, ist Singing verbraucht; das Einmal-Limit der geliehenen Kreatur bleibt unberührt, ein bezahlter Aktions-Geber kommt zurück.
     let result;
+    let negiert = false;
     const zurueck = _leihen(engine, realInst, pi);
     try {
-      result = await engine.reactivateCreatureEffect(realInst, pi, { borrowed: true, abbrechbar: true });
+      gs._creatureEffectActivationContext = { activatingInst: realInst, activator: pi, creatureName: realInst.name, heroIdx: realInst.heroIdx };
+      let kette;
+      try {
+        kette = await engine.executeCardWithChain({
+          cardName: realInst.name, owner: pi, heroIdx: realInst.heroIdx, cardType: 'CreatureEffect', goldCost: 0, resolve: null, fromBoard: true,
+        });
+      } finally { delete gs._creatureEffectActivationContext; }
+      negiert = !!kette?.negated;
+      if (negiert) result = true;
+      else {
+        // `ignoreOwnCondition` nach einer Kette: die Bedingung war bei der Aktivierung erfüllt (wie beim regulären Weg, der danach nicht noch einmal fragt).
+        result = await engine.reactivateCreatureEffect(realInst, pi, { borrowed: true, abbrechbar: true, ignoreOwnCondition: !!kette?.chainFormed });
+        if (result === false && kette?.chainFormed && realInst.zone !== 'support') result = true;   // in der Kette verschwunden: Singing ist benutzt
+      }
       if (engine.nimmOpferFizzle()) result = true;   // Kosten bezahlt, Wirkung verpufft: verbraucht (wie die normale Aktivierung)
     } catch (err) {
       console.error(`[Singing] borrowed onCreatureEffect threw for ${realInst.name}:`, err.message);
       result = false;
     } finally {
+      engine.beendeDarkDeal(realInst);   // Dark Deal: die Kontrolle „für diesen Moment" endet mit dem Effekt
       zurueck();
-      if (result === false && aktionInst) engine.restoreAdditionalAction(aktionInst);
+      if ((result === false || negiert) && aktionInst) engine.restoreAdditionalAction(aktionInst);
     }
 
     engine.sync();

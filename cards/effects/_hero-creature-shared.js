@@ -149,7 +149,7 @@ function ablehnungsgrund(engine, pi, seite, heroIdx, name) {
  * Magic Arts level" nicht).
  */
 function schulStufe(engine, school, seite, heroIdx) {
-  if (engine.heroAbilityLevelsBlanked(seite, heroIdx)) return 0;
+  if (engine.abilityStufeNegiert(seite, heroIdx, school)) return 0;
   const ps = engine.gs.players[seite];
   return engine.countAbilitiesForSchool(school, [...(ps?.abilityZones?.[heroIdx] || []), ...engine.heroSupportAbilityStacks(seite, heroIdx)]);
 }

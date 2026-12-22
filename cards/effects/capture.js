@@ -44,7 +44,7 @@
 //  (Flug der Engine).
 // ═══════════════════════════════════════════
 
-const { hasCardType, hasNumericCreatureLevel } = require('./_hooks');
+const { hasCardType, hasNumericCreatureLevel, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Capture';
 const SCHOOL = 'Fighting';
@@ -69,7 +69,7 @@ function freieZonen(gs, hs, heroIdx, engine = null, pi = null, name = null) {
   }
   const hero = gs.players[hs]?.heroes?.[heroIdx];
   const out = [];
-  for (let si = 0; si < 3; si++) {
+  for (let si = 0; si < kreaturZonenZahl(gs.players[hs]?.supportZones?.[heroIdx]); si++) {
     const slot = gs.players[hs]?.supportZones?.[heroIdx]?.[si];
     if (Array.isArray(slot) && slot.length === 0) {
       out.push({ heroIdx, slotIdx: si, label: `${hero?.name || 'Hero'} — Slot ${si + 1}` });

@@ -27,6 +27,7 @@
 //  at the opp's turn-end tick.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const CARD_NAME = 'Gigantisaur Skull';
 
 /**
@@ -121,7 +122,7 @@ module.exports = {
         const ps = gs.players[phi];
         if (!ps) continue;
         for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-          for (let si = 0; si < 3; si++) {
+          for (let si = 0; si < kreaturZonenZahl(ps.supportZones?.[hi]); si++) {
             if (((ps.supportZones?.[hi] || [])[si] || []).length > 0) return true;
           }
         }

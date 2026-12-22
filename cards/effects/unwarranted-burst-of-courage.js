@@ -127,7 +127,7 @@ module.exports = {
       engine._broadcastEvent('play_zone_animation', { type: 'courage_burst', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, stufen: betrag, duration: ANIM_MS });
       await engine._delay(ANIM_ANWENDEN_MS);
       if (inst.zone !== 'support') return;
-      const gewonnen = await engine.levelBisZugende(inst, betrag);
+      const gewonnen = await engine.levelBisZugende(inst, betrag, { source: CARD_NAME, sourceOwner: pi });
       engine.log('unwarranted_burst_of_courage', { player: gs.players[pi]?.username, creature: inst.name, amount: gewonnen, level: engine.kreaturLevelJetzt(inst) });
       await engine._delay(ANIM_MS - ANIM_ANWENDEN_MS);
       engine.sync();

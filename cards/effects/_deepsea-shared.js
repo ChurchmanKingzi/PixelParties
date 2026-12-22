@@ -46,7 +46,7 @@
 
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const { loadCardEffect } = require('./_loader');
-const { isSummonablePileCreature, hasCardType } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType, kreaturZonenZahl } = require('./_hooks');
 
 const DEEPSEA_ARCHETYPE = 'Deepsea';
 
@@ -211,7 +211,7 @@ function getBounceableDeepseaCreatures(engine, playerIdx, opts = {}) {
     if (!sps) continue;
     for (let hi = 0; hi < (sps.heroes || []).length; hi++) {
       if (!_darfHierPlatzieren(engine, playerIdx, side, hi)) continue;
-      for (let si = 0; si < 3; si++) {
+      for (let si = 0; si < kreaturZonenZahl(sps.supportZones?.[hi]); si++) {
         const inst = _bounceableAt(engine, playerIdx, side, hi, si);
         if (!inst) continue;
         if (opts.excludeInstId && inst.id === opts.excludeInstId) continue;
@@ -1327,6 +1327,12 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
       });
       return null;
     }
+  }
+
+  // „Would be affected by a card or effect" (Cool Rescuer Monia & Co.): wird die Rücknahme negiert, findet der ganze Tausch nicht statt — die Karte ist aber benutzt.
+  if (!(await engine.kreaturBetroffen(bouncedInst, 'move', { name: sourceName || '', owner: pi }, { sourceOwner: pi, detail: 'bounce' }))) {
+    engine.log('swap_blocked', { card: newCardName, by: sourceName || 'Swap', reason: 'creature protection' });
+    return { negiert: true };
   }
 
   // (A) Remove bounced creature name from its support slot.

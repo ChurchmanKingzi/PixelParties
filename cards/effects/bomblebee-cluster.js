@@ -36,7 +36,7 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //  re-summons fizzle one at a time as zones fill.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, kreaturZonenZahl } = require('./_hooks');
 const { BOMBLEBEE_NAMES } = require('./_bomblebee-shared');
 
 const CARD_NAME      = 'Bomblebee Cluster';
@@ -59,7 +59,7 @@ function bomblebeeNamesInHand(ps, excludeNames, vorrat = []) {
 
 function findFreeSupportSlot(ps, heroIdx) {
   const zones = (ps.supportZones || [])[heroIdx] || [];
-  for (let z = 0; z < 3; z++) {
+  for (let z = 0; z < kreaturZonenZahl(zones); z++) {
     if ((zones[z] || []).length === 0) return z;
   }
   return -1;

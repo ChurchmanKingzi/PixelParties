@@ -181,7 +181,7 @@ function shareableSupportZones(engine, pi, cardName, opts = {}) {
   for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
     const hero = ps.heroes[hi];
     if (livingOnly && (!hero?.name || hero.hp <= 0)) continue;
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < require('./_hooks').kreaturZonenZahl(ps.supportZones?.[hi]); si++) {
       if (!canShareInto(engine, pi, hi, si, cardName)) continue;
       const depth = stackDepth(engine, pi, hi, si);
       const heroLabel = hero?.name
@@ -353,7 +353,7 @@ function kopienZieleAufloesen(engine, validTargets, ids) {
  */
 function ersterPlatzAufHeld(engine, feld, heroIdx, cardName, sharer = feld) {
   const zonen = engine.gs.players[feld]?.supportZones?.[heroIdx] || [];
-  if (cardName) for (let si = 0; si < 3; si++) {
+  if (cardName) for (let si = 0; si < require('./_hooks').kreaturZonenZahl(zonen); si++) {
     if ((zonen[si] || []).length > 0 && canShareInto(engine, sharer, heroIdx, si, cardName, feld)) return si;
   }
   const anzahl = Math.max(3, zonen.length);

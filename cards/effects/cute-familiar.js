@@ -33,6 +33,7 @@
 //     stamp, and acting on `onTurnEnd` once.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const { kontrolliert } = require('./_double-shared');
 const { schoolLevelMitSupport } = require('./_cute-shared');   // W16c (A04-29)
 
@@ -272,7 +273,7 @@ module.exports = {
       for (const { owner, heroIdx: hi } of hosts) {   // Kontrolle statt Seite (Styx 28.9.)
         const hps = engine.gs.players[owner];
         const sup = hps?.supportZones?.[hi] || [];
-        for (let s = 0; s < 3; s++) {
+        for (let s = 0; s < kreaturZonenZahl(sup); s++) {
           if ((sup[s] || []).length === 0) {
             zones.push({ owner, heroIdx: hi, slotIdx: s, label: `${hps.heroes[hi].name} — Support ${s + 1}` });
           }
@@ -383,7 +384,7 @@ module.exports = {
         for (const { owner, heroIdx: hi } of hosts) {
           const hps = engine.gs.players[owner];
           const sup = hps?.supportZones?.[hi] || [];
-          for (let s = 0; s < 3; s++) {
+          for (let s = 0; s < kreaturZonenZahl(sup); s++) {
             if ((sup[s] || []).length === 0) {
               zones.push({ owner, heroIdx: hi, slotIdx: s, label: `${hps.heroes[hi].name} — Support ${s + 1}` });
             }

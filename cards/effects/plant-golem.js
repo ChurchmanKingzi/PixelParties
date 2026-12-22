@@ -33,6 +33,7 @@
 //    Handkarte nicht aktivierbar.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const CARD_NAME = 'Plant Golem';
 
 function oppFreeZones(engine, pi) {
@@ -45,7 +46,7 @@ function oppFreeZones(engine, pi) {
     // Kontrolle statt Seite (Styx 28.9.): ein von mir uebernommener
     // Gegnerheld ist kein „Hero your opponent controls".
     if (engine.heroSideOf(oppIdx, h) !== oppIdx) continue;
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < kreaturZonenZahl(ops.supportZones?.[hi]); si++) {
       if (((ops.supportZones?.[hi] || [])[si] || []).length === 0) out.push({ ownerIdx: oppIdx, heroIdx: hi, slotIdx: si });
     }
   }

@@ -46,6 +46,8 @@
 // ═══════════════════════════════════════════
 
 const { isPileCreature, hasCardType, baseCardName } = require('./_hooks');
+const { heroAgiert } = require('./_summon-eligibility');
+const { searchBlocked } = require('./_search-shared');
 
 const CARD_NAME      = 'Cute Dog';
 const MIN_TUTOR_LEVEL = 3;
@@ -120,8 +122,7 @@ function getHostHeroes(engine, pi) {
   // Kontrolle statt Seite (Styx 28.9.): alle Helden, die `pi` kontrolliert
   // — auch uebernommene der Gegenspalte. Eintrag: { owner, heroIdx }.
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
-    if (!h?.name || h.hp <= 0) continue;
-    if (h.statuses?.frozen || h.statuses?.stunned) continue;
+    if (!heroAgiert(h)) continue;   // gefallen, Frozen, Stunned, Bound, Webbed … (wie Cute Bunny)
     // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Beschwoerungs-Effekte): freie Zone ODER — mit Alice-Teilung — die Zone eines gleichnamigen Cute Dog.
     if (!engine.hatBeschwoerZone(pi, CARD_NAME, { seite: physOwner, heroIdx: hi, nurBasis: true, namedHeroesOnly: true })) continue;
     if (!engine.heroMeetsLevelReq(physOwner, hi, cd)) continue;
@@ -146,6 +147,9 @@ module.exports = {
     const ps = engine.gs.players[ctx.cardOwner];
     if (!ps) return false;
     if ((ps.hand || []).length === 0) return false;
+    // „add … from your deck to your hand": unter Hand-, Such- oder Deck-Sperre wäre der Abwurf umsonst.
+    if (engine.handZugangGesperrt(ctx.cardOwner) || searchBlocked(engine, ctx.cardOwner)) return false;
+    if (!engine.pileOutAllowed(ctx.cardOwner, 'deck', { sourceOwner: ctx.cardOwner, source: CARD_NAME })) return false;
     return distinctTutorNames(engine, ps).size > 0;
   },
 

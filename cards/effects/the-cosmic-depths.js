@@ -34,7 +34,7 @@
 //  represented on their side.
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature, hasCardType, isArtifactCreature } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType, isArtifactCreature, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'The Cosmic Depths';
 
@@ -86,7 +86,7 @@ function getEligibleHeroesForCreature(engine, pi, cd) {
   for (const { physOwner, heroIdx: hi } of engine.heroesControlledBy(pi)) {
     if (!canHeroSummon(engine, pi, hi, cd, physOwner)) continue;
     const zones = engine.gs.players[physOwner].supportZones?.[hi] || [[], [], []];
-    for (let zi = 0; zi < 3; zi++) {
+    for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
       if ((zones[zi] || []).length === 0) {
         out.push({ owner: physOwner, heroIdx: hi, slotIdx: zi });
       }

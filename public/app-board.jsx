@@ -380,11 +380,18 @@ function equipStapelSlot(sidePs, heroIdx) {
   }
   return -1;
 }
-/** Nimmt dieser Held eine weitere Ausruestung auf? Entweder ein Equip-Stapel (Darion) oder mindestens eine freie Basis-Zone. */
-function equipHeldHatPlatz(sidePs, heroIdx) {
+/** Artifact-Creature (Powder Keg, Magnetic Protopolem …)? Sie wird wie eine Ausruestung gezogen, darf aber als Creature auch auf die Zusatzzonen von Flying Island in the Sky. */
+function istArtefaktKreaturName(name) {
+  const c = CARDS_BY_NAME[name];
+  return !!c && String(c.cardType || '').split('/').some(t => t.trim() === 'Artifact') && String(c.subtype || '').split('/').some(t => t.trim() === 'Creature');
+}
+/** Zahl der Plaetze (0–2, bei Artifact-Creatures samt Inselzonen), die `cardName` bei diesem Helden belegen darf. */
+const equipPlatzZahl = (zones, cardName) => (istArtefaktKreaturName(cardName) ? Math.max(3, zones?.length || 0) : 3);
+/** Nimmt dieser Held eine weitere Ausruestung auf? Entweder ein Equip-Stapel (Darion) oder mindestens eine freie Zone fuer `cardName` (`equipPlatzZahl`). */
+function equipHeldHatPlatz(sidePs, heroIdx, cardName) {
   if (equipStapelSlot(sidePs, heroIdx) >= 0) return true;
   const zones = sidePs?.supportZones?.[heroIdx] || [];
-  for (let z = 0; z < 3; z++) { if ((zones[z] || []).length === 0) return true; }
+  for (let z = 0; z < equipPlatzZahl(zones, cardName); z++) { if ((zones[z] || []).length === 0) return true; }
   return false;
 }
 /** Der Platz, auf den eine Ausruestung bei diesem Helden ohne Zonenwahl faellt: der Equip-Stapel, sonst die erste freie Basis-Zone, sonst -1. */
@@ -43887,7 +43894,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
   /** Erster Platz dieses Helden, auf den `cardName` dazustossen darf. */
   const findShareableSupportSlot = (playerData, heroIdx, cardName) => {
-    for (let z = 0; z < 3; z++) {
+    const plaetze = Math.max(3, (playerData?.supportZones?.[heroIdx] || []).length);   // samt Zusatzzonen (Flying Island)
+    for (let z = 0; z < plaetze; z++) {
       if (canShareSupportSlot(playerData, heroIdx, z, cardName)) return z;
     }
     return -1;
@@ -44066,7 +44074,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   const allSummonSlots = (playerData, heroIdx, cardName) => {
     const out = [];
     const supZones = playerData.supportZones[heroIdx] || [[], [], []];
-    if (cardName) for (let z = 0; z < 3; z++) if (canShareSupportSlot(playerData, heroIdx, z, cardName)) out.push({ slotIdx: z, shared: true });
+    if (cardName) for (let z = 0; z < Math.max(3, supZones.length); z++) if (canShareSupportSlot(playerData, heroIdx, z, cardName)) out.push({ slotIdx: z, shared: true });
     for (let s = 0; s < supZones.length; s++) if (!supZones[s] || supZones[s].length === 0) out.push({ slotIdx: s, shared: false });
     return out;
   };
@@ -45057,7 +45065,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   if (!canPlayHere) continue;
                   const supZones = me.supportZones[hi] || [];
                   let leftmost = -1;
-                  for (let z = 0; z < 3; z++) {
+                  for (let z = 0; z < Math.max(3, supZones.length); z++) {
                     if ((supZones[z] || []).length === 0) { leftmost = z; break; }
                   }
                   if (leftmost >= 0) {
@@ -45071,7 +45079,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   if (!oppHero?.name || oppHero.hp <= 0) continue;
                   const oppSupZones = opp.supportZones?.[hi] || [];
                   let leftmost = -1;
-                  for (let z = 0; z < 3; z++) {
+                  for (let z = 0; z < Math.max(3, oppSupZones.length); z++) {
                     if ((oppSupZones[z] || []).length === 0) { leftmost = z; break; }
                   }
                   if (leftmost >= 0) {
@@ -45135,7 +45143,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 && (!side.nurKontrolle || istKontrollZiel(side.owner, hi));
               if (hostOk) {
                 // Darion: auch ohne freie Zone ein gueltiges Ziel, solange der Held einen Equip-Stapel hat (Auto-Platz = Stapel).
-                if (equipHeldHatPlatz(side.ps, hi)) { targetHero = hi; targetSlot = -1; targetOwner = side.owner; }
+                if (equipHeldHatPlatz(side.ps, hi, cardName)) { targetHero = hi; targetSlot = -1; targetOwner = side.owner; }
               }
             }
           }
@@ -45150,7 +45158,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               const si = parseInt(el.dataset.supportSlot);
               const side = sideFor(el.dataset.supportOwner);
               const isIsland = el.dataset.supportIsland === 'true';
-              if (side && !isIsland && si < 3) { // Can only equip to base zones
+              if (side && (istArtefaktKreaturName(cardName) || (!isIsland && si < 3))) { // Can only equip to base zones (Artifact-Creatures: auch Inselzonen)
                 const hero = side.ps?.heroes?.[hi];
                 const hostOk = hero && hero.name && (!hostAliveNeeded || hero.hp > 0) && bezahlbarAuf(side.owner, hi)
                   && (!side.nurKontrolle || istKontrollZiel(side.owner, hi));
@@ -45658,7 +45666,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             const _hostFree = (sidePs) => [0, 1, 2].some(hi => {
               const h = sidePs?.heroes?.[hi];
               if (!h || !h.name || h.hp <= 0 || h.statuses?.frozen) return false;
-              return equipHeldHatPlatz(sidePs, hi);   // freie Basis-Zone ODER Equip-Stapel (Darion)
+              return equipHeldHatPlatz(sidePs, hi, cardName);   // freie Basis-Zone ODER Equip-Stapel (Darion)
             });
             // Free-side equips also light up the opponent's eligible
             // Heroes (no inherent canEquipToHero restriction).
@@ -45844,7 +45852,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   const h2 = ps2.heroes[hi];
                   if (!h2?.name || h2.hp <= 0) continue;
                   const zones = ps2.supportZones?.[hi] || [];
-                  for (let z = 0; z < 3; z++) {
+                  for (let z = 0; z < Math.max(3, zones.length); z++) {
                     if ((zones[z] || []).length === 0) { hasFree = true; break; }
                   }
                 }
@@ -59778,7 +59786,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               const erlaubt = ((isOpp ? gameState.equipEligibleOppHeroes : gameState.equipEligibleHeroes) || {})[equipPickSrc.cardName];
               if (Array.isArray(erlaubt) && !erlaubt.includes(i)) return true;
             }
-            return !equipHeldHatPlatz(p, i);   // weder freie Basis-Zone noch Equip-Stapel (Darion)
+            return !equipHeldHatPlatz(p, i, equipPickSrc.cardName);   // weder freie Basis-Zone noch Equip-Stapel (Darion)
           })();
           // During heroAction (Coffee, Hu's any-hero variant, …),
           // `canHeroPlayCard` is too strict — it goes through the
@@ -60992,7 +61000,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           // First free base zone (for equip auto-place highlight)
           // ★ Darion: hat der Held einen Equip-Stapel, ist der Stapelplatz das einzige Auto-Ziel (die freien Zonen leuchten nicht).
           let autoSlot = equipStapelSlot(p, i);
-          if (autoSlot < 0) for (let fz = 0; fz < baseCount; fz++) { if (((supZones[i]||[])[fz]||[]).length === 0) { autoSlot = fz; break; } }
+          if (autoSlot < 0) for (let fz = 0; fz < (playDrag?.isEquip ? equipPlatzZahl(supZones[i], playDrag.cardName) : baseCount); fz++) { if (((supZones[i]||[])[fz]||[]).length === 0) { autoSlot = fz; break; } }
           const supportGroup = (
           <div key={i} className="board-hero-group">
             {renderOrder.map((slot, renderIdx) => {
@@ -61267,8 +61275,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               const isOppCrossSideEquipValid = isOpp && _isCrossSideEquipDrag
                 && _eqZielPlatz(z)
                 && !!opp.heroes?.[i]?.name
-                && !isIsland
-                && z < 3;
+                && z < equipPlatzZahl(opp.supportZones?.[i], playDrag.cardName);
               // Free-side equip drag onto the OPP side: every empty base
               // Support Zone of an alive, non-Frozen opp Hero is a valid
               // drop target (server enforces the same alive/not-Frozen
@@ -61280,8 +61287,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 && !!opp.heroes?.[i]?.name && opp.heroes[i].hp > 0
                 && !opp.heroes[i].statuses?.frozen
                 && canHeroHostEquip(opp.heroes[i])   // Als Vorgabe 29.9.: Charme sperrt
-                && !isIsland
-                && z < 3;
+                && z < equipPlatzZahl(opp.supportZones?.[i], playDrag.cardName);
               const isDragValidZone = (isDraggingCreature || isDraggingAttachment)
                 && cards.length === 0 && emptyCanPlayHere
                 && z < ((me.supportZones[i] || []).length || 3)
@@ -61325,7 +61331,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               const isOppKontrollEquipValid = isOpp && !!playDrag?.isEquip
                 && !playDrag.isFreeSideEquip && !playDrag.isCrossSideEquip
                 && (playDrag.kontrollZiele || []).some(k => k.owner === oppIdx && k.heroIdx === i)
-                && _eqZielPlatz(z) && !isIsland && z < 3;
+                && _eqZielPlatz(z) && z < equipPlatzZahl(opp.supportZones?.[i], playDrag.cardName);
               const isDragValidZoneAny = isDragValidZone || isShareDragZone || isOppCrossSideValid || isOppCrossSideEquipValid || isOppFreeSideEquipValid || isOppCharmedSummonValid || isOppKontrollEquipValid;
               // Zonen-Ausgrauen beim Ausruestungs-Drag (Als Vorgaben 17.8.).
               // Bisher dimmte ein Equip-Drag ueberhaupt KEINE Zone — die
@@ -61459,7 +61465,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 && (_csppEqStapel >= 0 ? z === _csppEqStapel : cards.length === 0)
                 && (_csppSide.heroes?.[i]?.hp > 0)
                 && z < ((_csppSide.supportZones?.[i] || []).length || 3)
-                && (!_csppSlotIsEquip || ((!isOpp || _csppSlotIsFreeSideEquip) && !_csppSide.heroes?.[i]?.statuses?.frozen && z < 3
+                && (!_csppSlotIsEquip || ((!isOpp || _csppSlotIsFreeSideEquip) && !_csppSide.heroes?.[i]?.statuses?.frozen && z < equipPlatzZahl(_csppSide.supportZones?.[i], crossSidePlayPick.cardName)
                   && equipHeldErlaubt(gameState, myIdx, crossSidePlayPick.cardName, pi, i)
                   && equipBezahlbarAuf(me, myIdx, crossSidePlayPick.cardName, crossSidePlayPick.card, crossSidePlayPick.handIndex, pi, i)));
               // Creature-originated ram (Bear Rider's dash, etc.) —

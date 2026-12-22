@@ -36,7 +36,7 @@
 //  wrong inside the chained 3-card hand path).
 // ═══════════════════════════════════════════
 
-const { hasCardType, isSummonablePileCreature } = require('./_hooks');
+const { hasCardType, isSummonablePileCreature, kreaturZonenZahl } = require('./_hooks');
 const { pickAusQuellen } = require('./_source-pick-shared');
 
 const CARD_NAME    = 'Stellin, the Calm Dictator';
@@ -58,7 +58,7 @@ function refundTrigger(card) {
 /** First free Support Zone index on `heroIdx`, or -1 if all full. */
 function firstFreeSlot(ps, heroIdx) {
   const zones = ps.supportZones?.[heroIdx] || [[], [], []];
-  for (let z = 0; z < 3; z++) {
+  for (let z = 0; z < kreaturZonenZahl(zones); z++) {
     if ((zones[z] || []).length === 0) return z;
   }
   return -1;
@@ -71,7 +71,7 @@ function totalFreeSlotsOnSide(engine, pi) {
   for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
     if (!hero?.name || hero.hp <= 0) continue;
     const zones = engine.gs.players[physOwner].supportZones?.[hi] || [];
-    for (let z = 0; z < 3; z++) {
+    for (let z = 0; z < kreaturZonenZahl(zones); z++) {
       if ((zones[z] || []).length === 0) n++;
     }
   }

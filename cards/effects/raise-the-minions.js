@@ -19,6 +19,7 @@
 //       picks up "discard summon" and lets the Skeleton act this turn.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const {
   isSkeletonCreature,
   findSkeletonsInDiscard,
@@ -41,7 +42,7 @@ function getFreeSupportZonesForHero(ps, heroIdx) {
   // „place ignores the host Hero entirely".
   if (!hero?.name) return zones;
   const slots = ps.supportZones?.[heroIdx] || [];
-  for (let si = 0; si < 3; si++) {
+  for (let si = 0; si < kreaturZonenZahl(slots); si++) {
     if ((slots[si] || []).length === 0) {
       zones.push({ heroIdx, slotIdx: si, label: `${hero.name}${hero.hp <= 0 ? ' (KO)' : ''} — Slot ${si + 1}` });
     }
@@ -58,7 +59,7 @@ function zonenFuerHeld(engine, ps, pi, heroIdx, name) {
   if (!name || !ps.heroes?.[heroIdx]?.name) return frei;
   const { canShareInto } = require('./_alice-shared');
   const geteilt = [];
-  for (let si = 0; si < 3; si++) {
+  for (let si = 0; si < kreaturZonenZahl(ps.supportZones?.[heroIdx]); si++) {
     if (!canShareInto(engine, pi, heroIdx, si, name)) continue;
     const h = ps.heroes[heroIdx];
     geteilt.push({ heroIdx, slotIdx: si, shared: true, label: `${h.name}${h.hp <= 0 ? ' (KO)' : ''} — Slot ${si + 1} (×${(ps.supportZones[heroIdx][si] || []).length})` });

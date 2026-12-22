@@ -48,7 +48,7 @@ module.exports = {
 
   canActivateHeroEffect(ctx) {
     const ps = ctx.players[ctx.cardOwner];
-    return (ps?.hand || []).length > 0 && (ps?.mainDeck || []).length > 0;
+    return ((ps?.hand || []).length > 0 || !!ctx._engine.discardCostWaived(ctx.cardOwner)) && (ps?.mainDeck || []).length > 0;
   },
 
   async onHeroEffect(ctx) {
@@ -70,7 +70,10 @@ module.exports = {
     // Clients, daher das abgehackte Bild und der zweite Klang.
     // `actionPromptForceDiscard` macht all das an EINER Stelle; der
     // Helfer kann seit v507 auch abbrechen und liefert die Namen.
-    const abgeworfen = await engine.actionPromptForceDiscard(pi, 1, {
+    // Boris (eigener): „You may ignore any effects that would force you to discard cards (including as costs)" — verzichtet er, läuft der Effekt gratis weiter.
+    const gratis = await engine.borisVerzicht(pi, 1, { source: CARD_NAME });
+    const abgeworfen = gratis ? [] : await engine.actionPromptForceDiscard(pi, 1, {
+      _borisGefragt: true,
       costFor: CARD_NAME,          // ★ v1041: Kosten-Abwurf-Lernkanal
       costKind: 'mill',
       source: CARD_NAME,
@@ -89,9 +92,8 @@ module.exports = {
       title: CARD_NAME,
       description: 'Discard a card from your hand to choose a card from your deck to send to the discard pile.',
     });
-    if (!abgeworfen || abgeworfen.length === 0) return false;
-    const discardName = abgeworfen[0];
-    engine.log('magenta_discard', { player: ps.username, discarded: discardName });
+    if (!gratis && (!abgeworfen || abgeworfen.length === 0)) return false;
+    if (!gratis) engine.log('magenta_discard', { player: ps.username, discarded: abgeworfen[0] });
     engine.sync();
 
     if ((ps.mainDeck || []).length === 0) {

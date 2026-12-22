@@ -57,7 +57,7 @@
 // ═══════════════════════════════════════════
 
 const { heldenSperreFrei, heldenSperreFreigeben, heldenSperreSetzen } = require('./_hero-hopt-shared');   // v1275: Heldensperre pro Spieler (Ruling 22.9.)
-const { hasCardType, isSummonablePileCreature, STATUS_EFFECTS } = require('./_hooks');
+const { hasCardType, isSummonablePileCreature, STATUS_EFFECTS, kreaturZonenZahl } = require('./_hooks');
 const { pickAusQuellen } = require('./_source-pick-shared');
 const { getroffenVon } = require('./_affected-shared');   // Als Ruling (Al 26.10.): „affected by an opponent's card or effect" — gemeinsamer Helfer (Quelle ist Pflicht)
 
@@ -89,7 +89,7 @@ function refundTrigger(ctx) {
 function freeStellanSlots(ps, heroIdx) {
   const zones = ps.supportZones?.[heroIdx] || [[], [], []];
   const out = [];
-  for (let z = 0; z < 3; z++) {
+  for (let z = 0; z < kreaturZonenZahl(zones); z++) {
     if ((zones[z] || []).length === 0) out.push(z);
   }
   return out;
