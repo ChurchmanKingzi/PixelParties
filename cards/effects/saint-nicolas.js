@@ -362,7 +362,7 @@ module.exports = {
         engine._broadcastEvent('play_pile_transfer', {
           fromOwner: userPi, toOwner: tgtPi,
           cardName: ctx.potionName,
-          from: 'hand', to: 'hand',
+          from: ctx._reaktion ? 'deleted' : 'hand', to: 'hand',   // als Reaktion gespielt: die Potion liegt schon im Gelöscht-Stapel
           fromHandIdx: ctx.fromHandIndex,
           toHandIdx: handIdx,
         });

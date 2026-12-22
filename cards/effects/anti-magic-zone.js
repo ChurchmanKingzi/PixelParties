@@ -215,6 +215,8 @@ module.exports = {
 
       // Apply to every face-up support Creature, both sides.
       const allInsts = [...engine.cardInstances];
+      // Queen of Kings [B]: der Negationsschutz gilt nach dem Stand vor dem Schlag.
+      await engine.mitSchutzVorab(engine.cardInstances.filter(c => c.zone === 'support'), CARD_NAME, async () => {
       for (const inst of allInsts) {
         if (inst.zone !== 'support') continue;
         if (inst.faceDown) continue;
@@ -222,6 +224,7 @@ module.exports = {
         if (!cd || !hasCardType(cd, 'Creature')) continue;
         await applyToCreature(engine, inst, expiresAtTurn, expiresForPlayer, pi);
       }
+      });
 
       // Stamp the cast's expiry on this card instance — the
       // discard-zone listener below reads it from each AMZ in

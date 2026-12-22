@@ -153,14 +153,14 @@ module.exports = {
       const source = { name: CARD_NAME, owner: oppIdx, heroIdx: -1 };
       engine._broadcastEvent('play_zone_animation', {
         type: 'cosmic_invader_strike',
-        owner: turnPlayerIdx,
+        owner: tgt.owner,
         heroIdx: tgt.kind === 'hero' ? tgt.heroIdx : tgt.heroIdx,
         zoneSlot: tgt.kind === 'hero' ? -1 : tgt.slotIdx,
       });
       await engine._delay(380);
 
       if (tgt.kind === 'hero') {
-        const h = gs.players[turnPlayerIdx]?.heroes?.[tgt.heroIdx];
+        const h = gs.players[tgt.owner]?.heroes?.[tgt.heroIdx];
         if (h && h.hp > 0) {
           await engine.actionDealDamage(source, h, DAMAGE, 'creature');
         }
@@ -182,13 +182,12 @@ module.exports = {
 function ownDamageTargets(engine, pi) {
   const out = [];
   const gs = engine.gs;
-  const ps = gs.players[pi];
-  if (!ps) return out;
+  if (!gs.players[pi]) return out;
 
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    const h = ps.heroes[hi];
+  // `owner` = Brettseite: übernommene Helden und Kreaturen liegen auf der anderen Seite.
+  for (const { physOwner, heroIdx, hero: h } of engine.heroesControlledBy(pi)) {
     if (!h?.name || h.hp <= 0) continue;
-    out.push({ kind: 'hero', owner: pi, heroIdx: hi, ref: h });
+    out.push({ kind: 'hero', owner: physOwner, heroIdx, ref: h });
   }
   const cardDB = engine._getCardDB();
   for (const inst of engine.cardInstances) {
@@ -198,7 +197,7 @@ function ownDamageTargets(engine, pi) {
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     out.push({
-      kind: 'creature', owner: pi, heroIdx: inst.heroIdx,
+      kind: 'creature', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx,
       slotIdx: inst.zoneSlot, ref: inst,
     });
   }

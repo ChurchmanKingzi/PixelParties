@@ -6304,34 +6304,8 @@ playerProfile.registerPlayerProfileRoutes(app, {
   },
 });
 
-/**
- * After a potion resolves, check if any hero on the player's side
- * has a potionLockAfterN flag and the threshold has been met.
- * Generic replacement for hardcoded hero-name checks.
- */
-function checkPotionLock(ps, gs, pi) {
-  ps.potionsUsedThisTurn = (ps.potionsUsedThisTurn || 0) + 1;
-  // Z1 (H03-21): „After YOU have played …" = KONTROLLEUR des Helden (wie `heroSideOf`/`heroesControlledBy`):
-  // alle Helden, die `pi` fuehrt — eigene Spalte ohne die abgegebenen plus uebernommene der Gegenspalte.
-  const spieler = (gs && gs.players) || [ps];
-  for (let seite = 0; seite < spieler.length; seite++) {
-    for (const hero of (spieler[seite]?.heroes || [])) {
-      if (gs?._engineRef?._isHeroPiggyfied?.(seite, (spieler[seite].heroes || []).indexOf(hero))) continue;   // Piggyfied Hero: Heldeneffekt negiert (ohne Status)
-      // ★ W7a (H03-heroes-16, Al): die Sperre ist ein laufender Heldenpassiv — ruht bei Negation, Frost, Betäubung (wie `_isHeroEffectSilenced`).
-      // ★ Welle 13 (Al, Q124): „(even if this Hero gets defeated before then)" — ein in DIESEM Zug gefallener Held (Stempel `_potionLockDiedTurn`
-      // aus dem Heldentod, nur wenn sein Effekt beim Fall wirkte) sperrt trotzdem; ein lebender prüft wie bisher.
-      if (!hero?.name || hero.statuses?.negated || hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.webbed) continue;
-      if (hero.hp <= 0 && !(gs && hero._potionLockDiedTurn === gs.turn)) continue;
-      const kontrolleur = hero.charmedBy ?? hero.permaControlBy ?? seite;
-      if (gs && pi != null ? kontrolleur !== pi : seite !== 0) continue;
-      const heroScript = heroScriptOf(hero);
-      if (heroScript?.potionLockAfterN && ps.potionsUsedThisTurn >= heroScript.potionLockAfterN) {
-        ps.potionLocked = true;
-        return;
-      }
-    }
-  }
-}
+// „After you have played your second Potion during a turn …" (Nicolas): Zählung und Sperre liegen in einem Baustein, den auch die Reaktionsfenster der Engine nutzen.
+const { checkPotionLock } = require('./cards/effects/_potion-lock');
 
 /**
  * Find the current hand index of a resolving card tracked by nth-occurrence.
@@ -9793,6 +9767,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       });
 
       if (chainResult.negated) room.engine.nullpreisNachNegation(pi, cardName, _nullpreis);
+      if (chainResult.negated) room.engine.consumeFreeArtifact(pi, cardName);   // Dajan: auch negiert eingelöst
       if (chainResult.negated) room.engine.verbraucheArtefaktRabatt(pi);   // „the next Artifact you play": auch eine negierte Karte war das nächste Artefakt
       if (chainResult.negated) await room.engine.routeNegatedInitialCard(pi, cardName, chainResult, handIndex);
     } catch (err) {
@@ -10044,6 +10019,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
         // (Hand UND Ablage).
         const _negHandIdx = entnimmHandkarte();
         room.engine.nullpreisNachNegation(pi, cardName, _nullpreis);
+        room.engine.consumeFreeArtifact(pi, cardName);   // Dajan: auch negiert eingelöst
         room.engine.verbraucheArtefaktRabatt(pi);   // auch eine negierte Karte war „the next Artifact you play"
         await room.engine.routeNegatedInitialCard(pi, cardName, chainResult, _negHandIdx);   // Flug startet an ihrem echten Handplatz
       }
@@ -14139,7 +14115,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
           if (_ftAuswahl.ids.length === 0) return {};
           selectedIds = _ftAuswahl.ids;
         }
-        return await script.resolve(room.engine, pi, selectedIds, validTargets, room.engine._takePaidArtifactCost(potionName, pi));
+        return await room.engine.alsEinEffekt(() => script.resolve(room.engine, pi, selectedIds, validTargets, room.engine._takePaidArtifactCost(potionName, pi)));
       } : null,
     });
   } catch (err) {
@@ -14241,6 +14217,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
   // zurueckgebucht).
   if (cardType === 'Artifact') room.engine.verbraucheArtefaktRabatt(pi);   // Shu'Chaku: auch zielende und negierte Artefakte sind „the next Artifact you play"
   if (cardType === 'Artifact' && chainResult.negated) room.engine.nullpreisNachNegation(pi, potionName, _nullpreis);
+  if (cardType === 'Artifact' && chainResult.negated && !script.manualGoldCost) room.engine.consumeFreeArtifact(pi, potionName);   // Dajan: gespielt ist gespielt, auch negiert
   if (cardType === 'Artifact' && !chainResult.negated) {
     room.engine.verbraucheNullpreis(pi, potionName);
     if (!script.manualGoldCost) room.engine.consumeFreeArtifact(pi, potionName);
@@ -14793,7 +14770,7 @@ async function doUsePotion(room, pi, { cardName, handIndex, fromCreation }) {
       chainResult = await room.engine.executeCardWithChain({
         cardName, owner: pi, cardType: 'Potion', goldCost: 0,
         resolve: script.resolve ? async () => {
-          const r = await script.resolve(room.engine, pi, [], []);
+          const r = await room.engine.alsEinEffekt(() => script.resolve(room.engine, pi, [], []));
           if (r !== false) room.engine.announceActiveEffect();
           return r;
         } : null,
@@ -15129,7 +15106,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
         resolve: async () => {
           room.engine.armEffectAnnounce(cardName, pi, 'hand');   // v349
           try {
-            const r = await script.resolve(room.engine, pi, [], [], room.engine._takePaidArtifactCost(cardName, pi));
+            const r = await room.engine.alsEinEffekt(() => script.resolve(room.engine, pi, [], [], room.engine._takePaidArtifactCost(cardName, pi)));
             if (r !== false) room.engine.announceActiveEffect();
             return r;
           } finally {
@@ -15165,7 +15142,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
 
     if (!chainResult.negated) room.engine.verbraucheNullpreis(pi, cardName);
     else room.engine.nullpreisNachNegation(pi, cardName, _nullpreis);   // gespielt ist gespielt: auch negiert eingelöst
-    if (!chainResult.negated && !script.manualGoldCost) room.engine.consumeFreeArtifact(pi, cardName);
+    if (!script.manualGoldCost) room.engine.consumeFreeArtifact(pi, cardName);   // Dajan: auch negiert eingelöst
     if (cost > 0 && !script.manualGoldCost && !chainResult.negated) await room.engine._payCardCost(pi, cost, { cardName });
     room.engine.goldAnkerSchliessen(pi, cardName);   // Kent-Ruling 2.12.2026: Zahlungsanker auch bei Negation schliessen
     room.engine.verbraucheArtefaktRabatt(pi);   // auch negiert: gespielt ist gespielt (Shu'Chaku)

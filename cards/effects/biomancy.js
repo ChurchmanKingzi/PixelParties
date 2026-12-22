@@ -97,7 +97,8 @@ module.exports = {
       // bucht sie dann nicht noch einmal (`ctx.imStapel`). Bestätigt der Spieler, nimmt `placeBiomancyToken` (`vonStapel`) sie wieder vom Stapel und bewegt sie als Token in die Zone. Nur im Hand-Potion-Weg
       // (`ctx.pileOwner` kommt aus `doConfirmPotion`/`doUsePotion`); andere Aufrufer behalten den alten Kraftstrom-Weg.
       let imStapel = false;   // lokal gemerkt: der Hook-Kontext (`ctx`) liefert selbst gesetzte Felder nicht zurück — der Server liest sie über `setFlag`
-      if (ctx.pileOwner != null && gs.players[ctx.pileOwner]) {
+      if (ctx.imStapel) imStapel = ctx.pileOwner != null;   // als Reaktion gespielt: sie liegt schon dort (`_rxPotionAbschluss`)
+      else if (ctx.pileOwner != null && gs.players[ctx.pileOwner]) {
         engine.legeInStapel(ctx.pileOwner, 'deleted', ctx.potionName);
         ctx.setFlag('imStapel', true);
         imStapel = true;

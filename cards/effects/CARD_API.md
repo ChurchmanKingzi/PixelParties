@@ -28689,3 +28689,14 @@ Creature/Normal (Summoning Magic Lv1, 50 HP), reine Brett-Karte ohne Hooks: Skri
 * **Offene Surprise-Creatures** in einer Support Zone zählen beim Abwurf vom Brett als Surprise (Water Golem).
 * **`gs._ablageWartet = { pi, namen }`:** Karten, die gerade nacheinander gewirkt werden und noch in der Ablage warten (Chaos-Diamond); Effekte, die die Ablage leeren, lassen sie liegen.
 * **`onTakeControl`** feuert auch bei vorübergehender Übernahme (`_charm-shared`, Golden Apple, Charme 3).
+
+## ★ Verträge aus dem Community-Set (22.12.2026)
+
+- **`ctx.effektNr`** (Hooks `beforeDrawBatch`, `onCardAddedToHand`, `onCardAddedFromDiscardToHand`, `onHandZugangPerEffekt`, `onCardsReturnedToHand`, `onCardTakenFromOpponent`): dieselbe Nummer = derselbe
+  Effekt. Karten mit „via an effect" zählen damit je Effekt statt je Karte (`handZugangsZaehler` in `_cosmic-shared.js`). Neue Wege, ein Skript auszuführen (`resolve`, Aktivierung), laufen in `engine.alsEinEffekt(fn)`.
+- **`attackAffectsTarget(engine, ziel)`** (Heldenskript, Sorin): welche Ziele die Attacks dieses Heroes überhaupt berühren. Die Engine fragt bei Status, Kontrolle, Zerstören, Besiegen, Entfernen (`angriffBeruehrtNicht`).
+- **`engine.mitSchutzVorab(insts, quelle, fn)`**: Schleife über mehrere Kreaturen (Zerstören, Negieren), bei der Brett- und Negationsschutz nach dem Stand VOR dem Schlag gelten. Schadenslose Flächenschläge öffnen
+  vorher `_checkPostTargetBoardReactions(ziele, quelle, …)` (Rook of Kings [B]) und laufen in `_mitNiederlagenSammler`.
+- **`bypassDeadHeroFilterHooks` / `bypassStatusFilterHooks`** (Kartenskript, Liste von Hook-Namen): nur diese Hooks laufen trotz totem Hero bzw. Status-Sperre; `bypassStatusFilterOnLeave: true` für das eigene Verlassen (Toughness).
+- **`goldStateRule(engine, pi, info)`**: `info.ausgabe` = die Goldänderung war eine Zahlung (Kent).
+- Reaktions-Potions melden sich nach der Auflösung über `afterPotionUsed` mit `imStapel: true`, `_reaktion: true` (und der Karte im Stapel `pileOwner`).

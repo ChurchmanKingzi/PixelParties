@@ -28,6 +28,7 @@ const {
   addChangeCounters, removeChangeCounters, moveChangeCounters,
   getChangeCounters, changeCounterCardsOnSide, ownCosmicCreatures,
   targetToPromptEntry,
+  handZugangsZaehler,
 } = require('./_cosmic-shared');
 
 const { drawBlockedFor } = require('./_draw-block-shared');
@@ -259,37 +260,6 @@ module.exports = {
     return false;
   },
 
-  // ── PASSIVE TRIGGER ──────────────────────────────────────────────
-  //
-  // 1 Change Counter per draw / hand-add EFFECT — NOT per card. See
-  // Analyzer's matching block for the full rationale. Listening to
-  // `beforeDrawBatch` fires once per draw call regardless of card
-  // count, so Elixir of Quickness (3 draws) yields 1 counter.
-  hooks: {
-    beforeDrawBatch: (ctx) => {
-      if (ctx.playerIdx === ctx.cardOwner) return;
-      if ((ctx.amount || 0) <= 0) return;
-      addChangeCounters(ctx._engine, ctx.card, 1);
-    },
-    onCardAddedToHand: (ctx) => {
-      if (ctx.playerIdx === ctx.cardOwner) return;
-      addChangeCounters(ctx._engine, ctx.card, 1);
-    },
-    onCardAddedFromDiscardToHand: (ctx) => {
-      if (ctx.playerIdx === ctx.cardOwner) return;
-      addChangeCounters(ctx._engine, ctx.card, 1);
-    },
-    // ★ Welle 9 (Al, 15.10.2026, A02-deepsea-21): „Ja, das soll zählen" — auch die Rückgabe vom Brett auf die Hand des Gegners per Effekt
-    // (Deepsea-Bounce, Shapeshift, Castle, Encounter, Monstrosity …) ist „adds cards to their hand". Ein Counter je Rückgabe-Ereignis
-    // (`onCardsReturnedToHand`), nicht je Karte. Tokens verschwinden beim Verlassen und landen nie auf der Hand → zählen nicht.
-    // Gezählt wird, wenn die Hand des GEGNERS (`ownerIdx`) Karten erhält; die eigene Rückgabe zählt nicht.
-    onCardsReturnedToHand: (ctx) => {
-      if (ctx.ownerIdx === ctx.cardOwner) return;
-      if (ctx.zugangGemeldet) return;   // dieselbe Karte kam schon über `onCardAddedToHand` (Capture Net …)
-      const insts = ctx.returnedInsts || [];
-      if ((ctx.returnedCards || []).length === 0) return;
-      if (insts.length > 0 && insts.every(i => ctx._engine.isTokenCard(i))) return;
-      addChangeCounters(ctx._engine, ctx.card, 1);
-    },
-  },
+  // ── PASSIVE TRIGGER: 1 Change Counter je Zieh-/Hand-Effekt des Gegners (`_cosmic-shared.js`) ──
+  hooks: handZugangsZaehler(),
 };

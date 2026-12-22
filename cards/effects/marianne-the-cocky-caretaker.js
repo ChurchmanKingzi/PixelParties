@@ -135,7 +135,7 @@ function gewaehren(ctx) {
   const pi = ctx.cardOwner;
   if (engine.gs.activePlayer !== pi) return;
   const marianne = marianneVon(ctx);
-  if (!marianne?.name || marianne.hp <= 0) return;
+  if (!marianne?.name) return;   // auch gefroren oder besiegt: die Erlaubnis besteht laufend und greift, sobald sie wieder handeln kann
   const seite = ctx.cardHeroOwner ?? pi;
   const inst = engine.cardInstances.find(c => c.zone === 'hero' && c.owner === seite && c.heroIdx === ctx.cardHeroIdx);
   if (!inst) return;
@@ -146,6 +146,8 @@ function gewaehren(ctx) {
 
 module.exports = {
   activeIn: ['hero'],
+  bypassStatusFilterHooks: ['onTurnStart'],
+  bypassDeadHeroFilterHooks: ['onTurnStart'],
   heroEffect: true,
   // „take permanent control" — Boris-Sperre (Kontroll-Übernahme) gilt wie bei Molinda.
   takesControlOfTargets: true,

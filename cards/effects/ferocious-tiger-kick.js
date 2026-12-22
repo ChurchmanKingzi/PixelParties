@@ -193,7 +193,7 @@ module.exports = {
       // Heilung nach dem Trinken (mit Blut) bzw. wie bisher direkt (ohne Blut-Ereignis: gleicher Zweig, keine Wartezeit)
       if (blutT0) await engine._delay(Math.max(0, BLUT_HEAL_MS - (Date.now() - blutT0)));
       if (is2nd && dealt > 0 && hero.hp > 0) {
-        const healAmount = Math.min(dealt, hero.maxHp - hero.hp);
+        const healAmount = dealt;   // `actionHealHero` deckelt selbst (Nao darf überheilen)
         if (healAmount > 0) {
           // ★ v1467: ueber `actionHealHero` statt direkt `hero.hp +=` — nur
           // so greifen Heilsperren (Mirjam, Curse of Aging), Heilumkehr

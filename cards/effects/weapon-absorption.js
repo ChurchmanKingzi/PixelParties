@@ -320,7 +320,7 @@ module.exports = {
       type: 'weapon_absorption', owner: seite, heroIdx, zoneSlot: -1,
     });
     await engine._delay(300);
-    await engine.actionHealHero({ name: CARD_NAME, owner: ownerIdx }, target, heal);
+    await engine.actionHealHero({ name: CARD_NAME, owner: ownerIdx, heroIdx, heroOwner: seite }, target, heal);
     engine.log('weapon_absorption', {
       player: ps?.username, hero: heroName, sent, abilities: abilitiesSent, heal,
     });

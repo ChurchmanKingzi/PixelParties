@@ -22,6 +22,8 @@ module.exports = {
       if (ctx.heroIdx !== ctx.cardHeroIdx || (handelnd !== pi && handelnd !== feld)) return;
       hero._actionsThisTurn = Math.max(hero._actionsThisTurn || 0, 1);
     },
+    // Beschwörungen „as an additional Action", die nur diesen Haken melden (Necromancy), zählen genauso.
+    onAdditionalActionUsed: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),
 
     onGameStart: (ctx) => {
       const ps = ctx.gameState.players[ctx.cardOriginalOwner];

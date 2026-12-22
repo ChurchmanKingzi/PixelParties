@@ -82,24 +82,26 @@ module.exports = {
       });
       if (!yes) return;
 
+      // Vor den Kosten stempeln: das zweite Opfer kann selbst ein Pawn sein und denselben Rook auslösen. Nicht bezahlt: Stempel zurück.
+      inst.counters = inst.counters || {};
+      const _stempelVorher = inst.counters._rookTriggerTurn;
+      inst.counters._rookTriggerTurn = gs.turn;
       let secondVictim = null;
       const paid = await engine.resolveSacrificeCost(pseudoCtx, {
         ...spec,
         onResolved: async (_c, picked) => {
           const t = picked?.[0];
-          if (t) secondVictim = { name: t.cardName, heroIdx: t.heroIdx, zoneSlot: t.slotIdx };
+          if (t) secondVictim = { seite: Number.isInteger(t.owner) ? t.owner : pi, name: t.cardName, heroIdx: t.heroIdx, zoneSlot: t.slotIdx };
         },
       });
-      if (!paid || !secondVictim) return;
-      inst.counters = inst.counters || {};
-      inst.counters._rookTriggerTurn = gs.turn;
+      if (!paid || !secondVictim) { inst.counters._rookTriggerTurn = _stempelVorher; return; }
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source: victim });
 
       // v1360: vor der Auswahl pruefen (Opfer gerettet / Platz gefuellt).
-      const _z0 = ps.supportZones?.[secondVictim.heroIdx]?.[secondVictim.zoneSlot];
+      const _z0 = gs.players[secondVictim.seite]?.supportZones?.[secondVictim.heroIdx]?.[secondVictim.zoneSlot];
       if (Array.isArray(_z0) && _z0.length > 0) { await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' }); return; }   // v1360
       const fam = familyName(secondVictim.name);
-      const entries = collectHandAndDeck(engine, pi, cd => isOfKingsCreatureData(cd) && familyName(cd.name) !== fam, { platz: { heroIdx: secondVictim.heroIdx } });
+      const entries = collectHandAndDeck(engine, pi, cd => isOfKingsCreatureData(cd) && familyName(cd.name) !== fam, { platz: { seite: secondVictim.seite, heroIdx: secondVictim.heroIdx } });
       if (entries.length === 0) { await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'no_target' }); return; }   // v1360
       const pick = await pickFromHandOrDeck(engine, pi, entries, {
         title: CARD_NAME, auto: true, cancellable: false,
@@ -107,9 +109,9 @@ module.exports = {
         confirmLabel: '♟ Place!',
       });
       if (!pick) return;
-      const zone = ps.supportZones?.[secondVictim.heroIdx]?.[secondVictim.zoneSlot];
+      const zone = gs.players[secondVictim.seite]?.supportZones?.[secondVictim.heroIdx]?.[secondVictim.zoneSlot];
       if (Array.isArray(zone) && zone.length > 0) { await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' }); return; }   // Zone belegt (Reaktion dazwischen)   // v1360
-      const placed = await placeFromHandOrDeck(engine, pi, pick, secondVictim.heroIdx, secondVictim.zoneSlot, CARD_NAME);
+      const placed = await placeFromHandOrDeck(engine, pi, pick, secondVictim.heroIdx, secondVictim.zoneSlot, CARD_NAME, secondVictim.seite);
       if (!placed) await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'place_refused' });   // v1360
       engine.log('rook_of_kings_replace', { player: ps.username, sacrificed: secondVictim.name, placed: pick.name, from: pick.source, ok: !!placed });
       engine.sync();

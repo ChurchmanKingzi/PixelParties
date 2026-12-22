@@ -63,7 +63,9 @@ async function explodiere(engine, quelle, seite, betrag) {
   let getroffen = 0;
   // ★ v1392: über die EINE Stelle für Mehrfachtreffer.
   const lebend = ziele.filter(z => { const h = engine.gs.players[z.physOwner]?.heroes?.[z.heroIdx]; return h?.name && h.hp > 0; });
-  await engine.dealDamageToTargets(quelle, lebend.map(z => ({ type: 'hero', owner: z.physOwner, heroIdx: z.heroIdx })), {
+  const treffer = lebend.map(z => ({ type: 'hero', owner: z.physOwner, heroIdx: z.heroIdx, cardName: z.hero.name }));
+  await engine._checkPostTargetBoardReactions(treffer, quelle, { dealsDamage: true, damageType: 'creature' });   // Rook of Kings [B]: „would affect more than 1 target"
+  await engine.dealDamageToTargets(quelle, treffer, {
     damage: betrag, damageType: 'creature', hitDelay: 0, surpriseCheck: false, postTargetCheck: false,
     istFlaeche: true,   // alle Helden einer Seite = echter Flächenschlag: Redirecting Aura (Umleitung) wird gefragt
   });

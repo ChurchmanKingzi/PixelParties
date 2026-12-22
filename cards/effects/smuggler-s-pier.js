@@ -66,7 +66,7 @@ const { drawWouldBeBlocked } = require('./_draw-block-shared');
 
 // Z6: waehlbare Zahlstufen (1..maxCards), die nicht von Tuscan Artist negiert werden.
 function _stufen(engine, pi, ps) {
-  const max = Math.min(MAX_CARDS, Math.floor((ps.gold || 0) / GOLD_PER_CARD), (ps.mainDeck || []).length);
+  const max = Math.min(MAX_CARDS, Math.floor(engine.goldBudget(pi) / GOLD_PER_CARD), (ps.mainDeck || []).length);
   const out = [];
   for (let n = 1; n <= max; n++) if (!drawWouldBeBlocked(engine, pi, n)) out.push(n);
   return out;
@@ -150,7 +150,7 @@ module.exports = {
     if (!ps) return false;
     if (ps.handLocked || ps.drawLocked) return false;   // Z6 (A09-13): auch die Zieh-Sperre (Jewel)
     if (ps.goldLocked) return false;                    // Z6 (A09-04): "spend Gold" - Golden Arrow
-    if ((ps.gold || 0) < GOLD_PER_CARD) return false;
+    if (!engine.canAffordGold(pi, GOLD_PER_CARD)) return false;   // samt Kredit (Kent)
     if ((ps.mainDeck || []).length === 0) return false;
     // Z6 (A09-13): Tuscan Artist negiert Zuege von genau 2/3 - die Stufe 1 (oder 4+) bleibt waehlbar.
     if (_stufen(engine, pi, ps).length === 0) return false;
@@ -167,7 +167,7 @@ module.exports = {
     const deckSize = (ps.mainDeck || []).length;
     if (deckSize === 0) return false;
 
-    const goldHave = ps.gold || 0;
+    const goldHave = engine.goldBudget(pi);   // samt Kredit (Kent)
     const maxByGold = Math.floor(goldHave / GOLD_PER_CARD);
     const maxCards = Math.min(MAX_CARDS, maxByGold, deckSize);
     if (maxCards < 1) return false;
@@ -205,7 +205,7 @@ module.exports = {
     // Defensive re-check — async prompt could have interleaved an
     // effect that drained gold or capped the deck. Bail without
     // partial payment if the situation changed underneath us.
-    if ((ps.gold || 0) < cost) return false;
+    if (!engine.canAffordGold(pi, cost)) return false;
     if ((ps.mainDeck || []).length < cards) return false;
 
     await engine._payCardCost(pi, cost);
@@ -307,7 +307,7 @@ module.exports.cpuResponse = function cpuResponse(engine, kind, promptData) {
     const cards = parseInt(String(opt.id).replace('pay-', ''), 10);
     if (!Number.isInteger(cards) || cards < 1) return false;
     const cost = cards * GOLD_PER_CARD;
-    if ((ps.gold || 0) < cost) return false;
+    if (!eng.canAffordGold(cpuIdx, cost)) return false;
     const deck = ps.mainDeck || [];
     if (deck.length < cards) return false;
     // `eng` ist im Rollout die SIMULIERTE Engine, `cpuIdx` der Spieler

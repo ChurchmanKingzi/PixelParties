@@ -31,6 +31,7 @@ function applyBonus(engine, card, hero, ownerIdx, heroIdx, copyIndex) {
 
 module.exports = {
   activeIn: ['ability'],
+  bypassStatusFilterOnLeave: true,   // Rücknahme des Max-HP-Bonus in jedem Heldenzustand (Bonus einer nicht mehr vorhandenen Karte)
   // W16f (M02-08): gedruckt "This Ability cannot be negated." -> `bypassStatusFilter` (Konvention Welle 8: nur mit ausdrücklichem
   // "cannot be negated"). Vergabe beim Anlegen und Rücknahme beim Abgang laufen in jedem Heldenzustand (negiert/gefroren/betäubt);
   // sonst blieb der HP-Bonus einer abgeworfenen Kopie dauerhaft stehen (Kartenbilanz der Stempel) bzw. wurde nie vergeben.

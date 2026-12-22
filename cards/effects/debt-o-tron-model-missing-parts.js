@@ -19,7 +19,7 @@
 const { modelBase, debt } = require('./_debt-o-tron-shared');
 
 const CARD_NAME = 'Debt-O-Tron Model Missing Parts';
-const HOPT_KEY = (pi) => `debt-missing-parts:${pi}`;
+const HOPT_KEY = (inst) => `debt-missing-parts:${inst?.id}`;   // „You may once per turn": je Kopie
 const PER_GOLD = 10;
 
 /** Alle Ziele auf dem Brett — Helden und Kreaturen, beide Seiten.
@@ -52,7 +52,7 @@ function alleZiele(engine) {
   return ziele;
 }
 
-const base = modelBase(CARD_NAME);
+const base = modelBase(CARD_NAME, { oncePerTurn: false });   // kein „only summon 1 … per turn" im Text
 
 module.exports = {
   ...base,
@@ -68,7 +68,7 @@ module.exports = {
     const engine = ctx._engine;
     const gs = engine.gs;
     const pi = ctx.cardOwner;
-    if (!ctx._borrowedUse && gs.hoptUsed?.[HOPT_KEY(pi)] === gs.turn) return false;   // W12 (Q5): geliehene Verwendung ignoriert das Einmal-Limit
+    if (!ctx._borrowedUse && gs.hoptUsed?.[HOPT_KEY(ctx.card)] === gs.turn) return false;   // W12 (Q5): geliehene Verwendung ignoriert das Einmal-Limit
     return debt(gs.players[pi]) > 0;
   },
 
@@ -78,7 +78,7 @@ module.exports = {
     const pi = ctx.cardOwner;
     const ps = gs.players[pi];
     if (!ps) return;
-    if (!ctx._borrowedUse && gs.hoptUsed?.[HOPT_KEY(pi)] === gs.turn) return false;   // W12 (Q5): geliehene Verwendung ignoriert das Einmal-Limit
+    if (!ctx._borrowedUse && gs.hoptUsed?.[HOPT_KEY(ctx.card)] === gs.turn) return false;   // W12 (Q5): geliehene Verwendung ignoriert das Einmal-Limit
 
     const schaden = debt(ps) * PER_GOLD;
     if (schaden <= 0) return false;
@@ -112,7 +112,7 @@ module.exports = {
 
     if (!ctx._borrowedUse) {   // W13 (Al, Rueckfrage 9): geliehene Verwendung verbraucht den Stempel NICHT
       if (!gs.hoptUsed) gs.hoptUsed = {};
-      gs.hoptUsed[HOPT_KEY(pi)] = gs.turn;
+      gs.hoptUsed[HOPT_KEY(ctx.card)] = gs.turn;
     }
 
     // Auftritt erst NACH bestaetigtem Ziel (Muster Book of Doom / Logan).

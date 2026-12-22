@@ -325,8 +325,9 @@ async function pickFromHandOrDeck(engine, pi, entries, promptOpts = {}) {
  * `engine.placeFromPile` (v820): Sperren, Flug vom Deck, Rueckgabe bei
  * Fehlschlag liegen dort.
  */
-async function placeFromHandOrDeck(engine, pi, entry, heroIdx, slotIdx, sourceName) {
-  return engine.placeFromPile(pi, entry.source, entry.name, heroIdx, slotIdx, { source: sourceName, sourceOwner: pi });
+/** `seite` = Brettseite der Zone (die ersetzte Creature kann bei einem Helden der Gegenseite gelegen haben). */
+async function placeFromHandOrDeck(engine, pi, entry, heroIdx, slotIdx, sourceName, seite = pi) {
+  return engine.placeFromPile(pi, entry.source, entry.name, heroIdx, slotIdx, { source: sourceName, sourceOwner: pi, ...(seite !== pi ? { heldSeite: seite } : {}) });
 }
 
 /**

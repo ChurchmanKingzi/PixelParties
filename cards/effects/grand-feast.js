@@ -43,9 +43,10 @@ module.exports = {
     });
   },
 
-  async targetsDefeatedResolve(engine, pi) {
+  async targetsDefeatedResolve(engine, pi, info, { casterIdx, casterSeite } = {}) {
     const gs = engine.gs;
-    const quelle = { name: CARD_NAME, owner: pi, controller: pi, cardType: 'Spell' };
+    const quelle = { name: CARD_NAME, owner: pi, controller: pi, cardType: 'Spell',
+      ...(Number.isInteger(casterIdx) && casterIdx >= 0 ? { heroIdx: casterIdx, heroOwner: casterSeite ?? pi } : {}) };   // Wirker (Nao überheilt)
     const ziele = [];
     for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
       if (!hero?.name || hero.hp <= 0) continue;

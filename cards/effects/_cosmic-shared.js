@@ -385,7 +385,37 @@ function geteilteSlotsBeiderSeiten(engine, tokenName = INVADER_TOKEN_NAME) {
   return out;
 }
 
+/**
+ * „Whenever your opponent draws or adds cards to their hand via an effect, place 1 Change Counter" (Analyzer, Gatherer): 1 Counter je EFFEKT, nicht je Karte. Alle Wege
+ * auf die Hand melden sich hier; `ctx.effektNr` (Engine) sagt, welche Meldungen zu demselben Effekt gehören.
+ */
+function handZugangsZaehler() {
+  const zaehle = (ctx, seite) => {
+    if (seite === ctx.cardOwner) return;
+    if (ctx.effektNr != null && ctx.card._letzterHandEffekt === ctx.effektNr) return;
+    ctx.card._letzterHandEffekt = ctx.effektNr ?? null;
+    addChangeCounters(ctx._engine, ctx.card, 1);
+  };
+  return {
+    beforeDrawBatch: (ctx) => { if ((ctx.amount || 0) > 0) zaehle(ctx, ctx.playerIdx); },   // Ziehen in der Resource Phase feuert diesen Hook nicht
+    onCardAddedToHand: (ctx) => zaehle(ctx, ctx.playerIdx),
+    onCardAddedFromDiscardToHand: (ctx) => zaehle(ctx, ctx.playerIdx),
+    onHandZugangPerEffekt: (ctx) => zaehle(ctx, ctx.playerIdx),   // aufgedeckte und erzeugte Karten (Magic Lamp, Birthday Present …)
+    onCardTakenFromOpponent: (ctx) => { if (ctx.toZone == null || ctx.toZone === 'hand') zaehle(ctx, ctx.takerPi); },   // gestohlene Karten (Secret Entrance, Gather Intel …)
+    // ★ Welle 9 (Al, 15.10.2026, A02-deepsea-21): auch die Rückgabe vom Brett auf die Hand des Gegners per Effekt (Deepsea-Bounce, Shapeshift, Castle …) ist „adds cards
+    // to their hand". Tokens verschwinden beim Verlassen und zählen nicht.
+    onCardsReturnedToHand: (ctx) => {
+      if (ctx.zugangGemeldet) return;   // dieselbe Karte kam schon über `onCardAddedToHand` (Capture Net …)
+      if ((ctx.returnedCards || []).length === 0) return;
+      const insts = ctx.returnedInsts || [];
+      if (insts.length > 0 && insts.every(i => ctx._engine.isTokenCard(i))) return;
+      zaehle(ctx, ctx.ownerIdx);
+    },
+  };
+}
+
 module.exports = {
+  handZugangsZaehler,
   geteilteSlotsBeiderSeiten,
   COSMIC_DEPTHS_CREATURES,
   COSMIC_DEPTHS_ANY,

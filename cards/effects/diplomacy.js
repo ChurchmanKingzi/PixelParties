@@ -165,8 +165,7 @@ module.exports = {
     if (!ps) return false;
 
     const cost = getCost(level, heldenModifier(engine, ctx));
-    if ((ps.gold || 0) < cost) return false;
-    if (cost > 0 && engine.goldSpendBlocked(pi)) return false;   // G1 (A09-11): Goldsperre - "Spend N Gold"
+    if (!engine.canAffordGold(pi, cost)) return false;   // samt Kredit (Kent) und Goldsperre
 
     const maxLv = getMaxCreatureLevel(level);
     const ziele = getEligibleCreatures(engine, pi, maxLv);
@@ -237,7 +236,7 @@ module.exports = {
     // ── Effect resolves ──
 
     // Final gold check
-    if ((ps.gold || 0) < cost || (cost > 0 && engine.goldSpendBlocked(pi))) return false;
+    if (!engine.canAffordGold(pi, cost)) return false;
 
     // Flash the Diplomacy ability zone
     engine._broadcastEvent('ability_activated', {

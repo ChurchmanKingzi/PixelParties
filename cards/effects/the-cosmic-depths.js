@@ -39,6 +39,13 @@
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
+const { deckAusgangGesperrt } = require('./_pfad-shared');
+
+/** Kann `pi` die Area gerade nicht benutzen? Mischsperren (Hatusbal, Distracting Crystal), Decksperre (Knight of Kings [B]), gesperrte (zusätzliche) Aktionen (Kent …). */
+function gesperrt(engine, pi) {
+  return engine.shuffleBackIntoOwnDeckBlocked(pi, { fromHandOrDiscard: true }) || deckAusgangGesperrt(engine, pi)
+    || engine.areActionsBlocked(pi) || engine.zusatzaktionGesperrt(pi);
+}
 const { isSummonablePileCreature, hasCardType, isArtifactCreature, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'The Cosmic Depths';
@@ -179,6 +186,7 @@ module.exports = {
     const ps = engine.gs.players[activator];
     if (!ps) return false;
     if (!(ps.hand || []).length) return false;
+    if (gesperrt(engine, activator)) return false;
     // No need to pre-check "any free slot" separately — the eligible-
     // creatures helper now requires at least one capable hero with a
     // free slot, which subsumes the bare slot check.
@@ -193,7 +201,7 @@ module.exports = {
     const activator = ctx._activator ?? gs.activePlayer;
     if (activator == null || activator < 0) return false;
     const ps = gs.players[activator];
-    if (!ps) return false;
+    if (!ps || gesperrt(engine, activator)) return false;
 
     // ── Step 1: pick the hand card to shuffle back ───────────────────
     const eligibleHandIndices = ps.hand.map((_, i) => i);
@@ -217,6 +225,7 @@ module.exports = {
     engine.returnToPile(ps, 'deck', shuffledName);
     engine.shuffleDeck(activator, 'main');
     engine.log('cosmic_depths_shuffle', { player: ps.username, card: shuffledName });
+    await engine.noteShuffledBack(activator, 1, CARD_NAME);
     engine.sync();
 
     // ── Step 3: build the filtered deck-Creature gallery ─────────────

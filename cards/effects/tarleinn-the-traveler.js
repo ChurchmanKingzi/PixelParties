@@ -55,9 +55,9 @@ const SPELL_SCHOOLS = new Set([
  * contribute its own entry. Two stacks with the same base school
  * collapse to one.
  */
-function distinctSchoolsOnHero(_engine, ps, heroIdx) {
+function distinctSchoolsOnHero(engine, ps, heroIdx) {
   const schools = new Set();
-  const abZones = ps.abilityZones?.[heroIdx] || [];
+  const abZones = engine.abilityStapelListe(engine.gs.players.indexOf(ps), heroIdx).map(e => e.namen);   // auch Support Zones (Xal, Xalibur)
   for (const slot of abZones) {
     if (!slot || slot.length === 0) continue;
     const baseName = slot[0];

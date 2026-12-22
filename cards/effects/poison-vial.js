@@ -49,6 +49,7 @@ module.exports = {
             heroIdx: hi,
             slotIdx: si,
             cardName: slot[0],
+            cardInstance: engine?.cardInstances?.find(c => c.zone === 'support' && !c.faceDown && c.heroIdx === hi && c.zoneSlot === si && engine.physicalSide(c) === pi),   // für den Zielfilter (Board of Kings …)
           });
         }
       }

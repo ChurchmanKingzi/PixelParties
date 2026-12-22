@@ -77,7 +77,7 @@ async function doCure(engine, pi, target, casterHeroIdx, casterSeite = pi) {
   const sourceInst = engine.cardInstances.find(c =>
     c.owner === pi && c.name === 'Cure'
   );
-  const healSource = sourceInst || { name: 'Cure', owner: pi, heroIdx: heroIdxForSource, ...(casterSeite !== pi ? { heroOwner: casterSeite } : {}) };
+  const healSource = (heroIdxForSource < 0 && sourceInst) || { name: 'Cure', owner: pi, heroIdx: heroIdxForSource, ...(casterSeite !== pi ? { heroOwner: casterSeite } : {}) };
 
   if (target.type === 'hero') {
     const hero = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];

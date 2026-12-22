@@ -94,7 +94,9 @@ module.exports = {
       // default "Negated" (which is reserved for Dark Gear et al.).
       // Every targeted creature also gets the purple cosmic spiral.
       let creaturesNulled = 0;
-      for (const inst of engine.cardInstances) {
+      const kreaturen = engine.cardInstances.filter(c => c.zone === 'support');
+      await engine.mitSchutzVorab(kreaturen, 'Null Zone', async () => {   // Queen of Kings [B]: der Schutz gilt nach dem Stand vor dem Schlag
+      for (const inst of kreaturen) {
         if (inst.zone !== 'support') continue;
         if (inst.faceDown) continue;
         const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
@@ -117,6 +119,7 @@ module.exports = {
         });
         creaturesNulled++;
       }
+      });
 
       // Apply the Nulled status to every alive Hero on both sides.
       // The status itself carries expiresAtTurn/expiresForPlayer, and

@@ -128,10 +128,11 @@ module.exports = {
    * gerutscht ist — unabhaengig davon, welcher Zahlungspfad es getan
    * hat. Synchron, wie der Vertrag es verlangt.
    */
-  goldStateRule(engine, playerIdx) {
+  goldStateRule(engine, playerIdx, info = {}) {
     const ps = engine?.gs?.players?.[playerIdx];
     if (!ps || !kentAlive(engine, playerIdx)) return;
-    if ((ps.gold || 0) >= 0) return;
+    // „If you do" = beim AUSGEBEN überzogen. Altschulden (Einkommen zu Zugbeginn, das noch im Minus endet) sperren nicht den ganzen Zug.
+    if (!info.ausgabe || (ps.gold || 0) >= 0) return;
     const turn = engine.gs?.turn || 0;
     if (ps[OVERDREW] === turn) return;
     ps[OVERDREW] = turn;

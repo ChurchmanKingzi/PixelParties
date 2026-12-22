@@ -26,6 +26,7 @@ function zielTrank(gs, chain, pi) {
     if (link.owner === pi || link.negated) continue;
     if (!hasCardType(link, 'Potion')) continue;
     const opp = gs.players[link.owner];
+    if (opp?._potionZaehlZug != null && opp._potionZaehlZug !== gs.turn) return null;   // Zähler stammt aus einem früheren Zug
     if ((opp?.potionsUsedThisTurn || 0) !== 1) return null;   // der ZWEITE Trank dieses Zuges
     return { link, index: i };
   }

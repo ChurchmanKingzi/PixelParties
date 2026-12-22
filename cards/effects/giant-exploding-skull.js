@@ -239,9 +239,12 @@ module.exports = {
         anzahl: opfer.length,
       });
 
+      // „Would affect more than 1 target" (Rook of Kings [B]): das Brett-Fenster wie bei jedem Flächenschlag.
+      await engine._checkPostTargetBoardReactions(opfer.map(i => engine.kreaturZiel(i)), quelle, { dealsDamage: false });
       // ★ Zerstoerungs-Klammer: hier faellt nie nur eine Karte.
       engine.beginDestroyScope(opfer.length, opfer);   // W78: die Opfer sind todgeweiht (Infallible Oracle Pythia darf keines opfern)
       try {
+        await engine.mitSchutzVorab(opfer, quelle, async () => {   // Brett-Schutz (Board of Kings) nach dem Stand vor dem Schlag
         for (const ziel of opfer) {
           // Schon weg: auch eine Kreatur, die ein vorher gesprengter Exploding Skull per Schaden besiegt hat, ist nur aus `cardInstances` ausgetragen (ihre `zone` bleibt 'support') —
           // ohne die Prüfung käme sie ein zweites Mal in die Ablage.
@@ -251,6 +254,7 @@ module.exports = {
             fireCreatureDeath: true,
           });
         }
+        });
       } finally {
         engine.endDestroyScope();
         inst._skullExploding = false;

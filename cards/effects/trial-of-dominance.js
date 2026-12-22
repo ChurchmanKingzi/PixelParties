@@ -157,6 +157,8 @@ module.exports = {
       // ★ v1057 („Enhanced Guard Dog"): Zerstoerungs-Klammer.
       engine.beginDestroyScope(creatures.length, creatures);   // W78: die Opfer sind todgeweiht (Infallible Oracle Pythia darf keines opfern)
       try {
+        // Ein Schlag: Brett-Schutz nach dem Stand davor, alle Niederlagen zusammen gemeldet.
+        await engine.mitSchutzVorab(creatures, source, () => engine._mitNiederlagenSammler(async () => {
         for (const inst of creatures) {
           // Still a live support Creature? (an earlier death-trigger in
           // this same loop could have removed it.)
@@ -165,6 +167,7 @@ module.exports = {
           await engine.actionDestroyCard(source, inst);
           defeated++;
         }
+        }));
       } finally { engine.endDestroyScope(); }
 
       engine.log('trial_of_dominance', { player: ps.username, defeated });

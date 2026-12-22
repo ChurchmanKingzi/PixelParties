@@ -112,6 +112,9 @@ module.exports = {
     return undefined;
   },
 
+  // Die Rückkehr ist mit dem Opfer schon ausgelöst; einzige gedruckte Ausnahme ist Ricks Niederlage. Frost/Betäubung/Negation zu Zugbeginn halten sie nicht auf.
+  bypassStatusFilterHooks: ['onTurnStart'],
+
   hooks: {
     /** ④ Beginn von Ricks nächstem eigenen Zug: Wiederbelebung der Geopferten, die dann noch tot sind. */
     onTurnStart: async (ctx) => {

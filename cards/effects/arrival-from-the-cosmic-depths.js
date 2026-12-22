@@ -55,6 +55,7 @@ const {
   canSummonInvaderViaSource,
 } = require('./_cosmic-shared');
 const { opponentOfGs } = require('./_opp');
+const { deckAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Arrival from the Cosmic Depths';
 const HOPT_PREFIX = 'arrival-from-the-cosmic-depths';
@@ -208,6 +209,7 @@ module.exports = {
   spellPlayCondition(gs, pi, engine) {
     if (!engine) return true;
     if (hoptUsed(gs, pi)) return false;
+    if (deckAusgangGesperrt(engine, pi)) return false;   // Knight of Kings [B]: beide Kreaturen kommen aus dem Deck
     // First half needs a free zone on opp's side (any Hero, even dead).
     if (oppFreeSlots(engine, opponentOfGs(gs, pi)).length === 0) return false;
     // Second half needs an eligible (first, summonable upgrade) pair —

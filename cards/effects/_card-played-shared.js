@@ -85,6 +85,7 @@ function kartenSpielBeobachter(trigger) {
 
     afterPotionUsed: async (ctx) => {
       if (ctx.potionName == null) return;
+      if (ctx._reaktion && schonGezaehlt(ctx, ctx.potionName, ctx.potionOwner)) return;   // Reaktions-Potion: beim Auftritt gezählt
       await trigger(ctx, ctx.potionName, ctx.potionOwner);
     },
 

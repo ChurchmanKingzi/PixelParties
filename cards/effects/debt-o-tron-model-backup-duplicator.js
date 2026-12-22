@@ -121,6 +121,16 @@ module.exports = {
       }
       if (geholt.length === 0) return;
 
+      // Krates, the Smartass & Co.: eine Suche nach genau EINER Karte wird vom Gegner umgebaut (Mehrfach-Suchen nicht, CARD_API „MEHRFACH-TUTOREN").
+      if (treffer.steps === 1 && await engine.interceptDeckSearch(pi, geholt[0].name, {
+        source: CARD_NAME, searchSpec: { label: '"Debt-O-Tron" Artifact', filter: (cd, n) => isDebtOTron(engine, n) && cd?.cardType === 'Artifact' },
+      })) {
+        engine.shuffleDeck(pi);
+        engine.log('debt_backup_duplicator', { player: ps.username, cards: [geholt[0].name], excess: treffer.excess, krates: true });
+        engine.sync();
+        return;
+      }
+
       // Von hinten nach vorn aus dem Deck nehmen, damit die noch
       // ausstehenden `deckIndex` gueltig bleiben.
       for (const k of geholt.slice().sort((a, b) => b.deckIndex - a.deckIndex)) {

@@ -173,6 +173,8 @@ module.exports = {
       if (!hero._maxActionsPerTurn) hero._maxActionsPerTurn = 1;
       hero._actionsThisTurn = Math.max(hero._actionsThisTurn || 0, 1);
     },
+    // Beschwörungen „as an additional Action", die nur diesen Haken melden (Necromancy), zählen genauso.
+    onAdditionalActionUsed: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),
 
     // „can never perform more than 1 Action per turn" — vorhandener
     // Engine-Vertrag, gesetzt wie bei Sol Rym.

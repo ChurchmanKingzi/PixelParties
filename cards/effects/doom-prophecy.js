@@ -126,6 +126,7 @@ module.exports = {
       // ★ W16b (A01-pollution-08, Welle 5 „Karten gehen zum permanenten Besitzer"): die Uhr kam aus MEINEM Deck — in der Gegnerzone
       // bleibt `owner` = Zonen-Besitzer, `originalOwner` = Leger; Ablage/Gelöscht-Stapel lesen den Leger.
       inst.originalOwner = pi;
+      inst.counters._gespieltVon = pi;   // Pawn of Kings [B]: „the player who played them"
       // Als Befund (A01-pollution-07): `placeArea` liest den aufloesenden Zauber
       // vom BESITZER der Area-Zone. Liegt die Uhr beim Gegner, ist dort keiner
       // → die Engine stempelt `_spellPlacedOnBoard` ("der Zauber liegt selbst

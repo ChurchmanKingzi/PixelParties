@@ -73,8 +73,7 @@ module.exports = {
     // (Smuggler's-Pier-artig). Unter Hand-/Zieh-Sperre nicht aktivierbar: weder Gold noch Einmal-Stempel gehen fuer nichts weg.
     if (drawBlockedFor(ctx._engine, ctx.cardOwner)) return false;
     const goldCost = level >= 3 ? 0 : level >= 2 ? 4 : 8;
-    if ((ps.gold || 0) < goldCost) return false;
-    if (goldCost > 0 && ctx._engine.goldSpendBlocked(ctx.cardOwner)) return false;   // G1 (A09-11): Goldsperre - "spend N Gold"
+    if (!ctx._engine.canAffordGold(ctx.cardOwner, goldCost)) return false;   // samt Kredit (Kent) und Goldsperre
     if (ctx._engine.deckLeer(ctx.cardOwner, 'potion')) return false;
     return true;
   },
@@ -102,7 +101,7 @@ module.exports = {
 
     // Pay gold
     if (goldCost > 0) {
-      if ((ps.gold || 0) < goldCost || engine.goldSpendBlocked(pi)) return false; // Safety (G1: auch Goldsperre)
+      if (!engine.canAffordGold(pi, goldCost)) return false; // Safety
       await engine._payCardCost(pi, goldCost);
       engine.log('gold_spent', { player: ps.username, amount: goldCost, reason: 'Alchemy' });
       engine._broadcastEvent('gold_change', { owner: pi, amount: -goldCost });
