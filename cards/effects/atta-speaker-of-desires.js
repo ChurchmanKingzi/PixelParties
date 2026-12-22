@@ -100,7 +100,7 @@ module.exports = {
       const ok = await engine.deleteFromPile(pi, jetzt, name, { source: CARD_NAME });
       const nachher = gs.players.map(p => (p.deletedPile || []).length);
       const pileOwnerPi = nachher.findIndex((n, i) => n > vorher[i]);
-      if (!ok || pileOwnerPi < 0 || (gs.players[pileOwnerPi].deletedPile || []).slice(-1)[0] !== name) {   // gerettet (Ash Worms …) oder nicht gelungen
+      if (!ok || pileOwnerPi < 0 || (gs.players[pileOwnerPi].deletedPile || []).slice(-1)[0] !== name) {   // gerettet (Cute Hydra …) oder nicht gelungen
         heldenSperreFreigeben(gs, HOPT, pi);
         return;
       }

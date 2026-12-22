@@ -12,7 +12,7 @@
 //    Skript-Flag `defeatedCreaturesAreDeleted`; die Engine liest es ueber
 //    `_gefalleneKreaturenGeloescht()` in BEIDEN Todespfaden (Schadens-Batch und
 //    Zerstoerung). Besiegt = in den Geloescht-Stapel des BESITZERS; „deleted from
-//    anywhere"-Rettungen (Ash Worms, `beforeDelete`) greifen dabei.
+//    anywhere"-Effekte (Cute Hydra `beforeDelete`, Ash Worms `onDeletedFromAnywhere`) greifen dabei.
 //  • „At the end of every turn": jeder Zugende (eigenes wie gegnerisches), einmal je
 //    Zug, auch wenn zwei Ghazmas im Spiel sind. „The turn player's deleted
 //    Creatures" = die Kreaturen im Geloescht-Stapel des Spielers, der am Zug war;

@@ -50,7 +50,7 @@ async function deleteCybugFuel(engine, pi, fuelCardName) {
   const handIdx = (ps.hand || []).indexOf(fuelCardName);
   if (handIdx >= 0) {
     // Engine-direkt (2.12.2026): `deleteFromPile` — Flug ab dem Handplatz, Löschstapel des permanenten Besitzers (W63c) UND das
-    // Rettungsfenster „deleted from anywhere" (Cute Hydra, Ash Worms), das der Eigenbau übersprang.
+    // Rettungsfenster „deleted from anywhere" (Cute Hydra), das der Eigenbau übersprang.
     if (!(await engine.deleteFromPile(pi, 'hand', fuelCardName, { handIdx, source: 'Cybug' }))) return false;
     // Untrack the hand inst so its tracked id doesn't leak into a
     // future state read. Find any matching hand inst for `pi` —
