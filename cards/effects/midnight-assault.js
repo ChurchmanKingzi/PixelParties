@@ -111,7 +111,7 @@ module.exports = {
       const gs = engine.gs;
       const pi = ctx.cardOwner;
       const heroIdx = ctx.cardHeroIdx ?? ctx.card?.heroIdx ?? -1;
-      const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, cardType: 'Attack' };
+      const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: ctx.cardHeroOwner ?? pi, cardType: 'Attack' };
 
       await engine.ohneGegnerReaktion(pi, async () => {
         const kandidaten = ziele(engine);
@@ -139,13 +139,13 @@ module.exports = {
           const held = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
           if (!held || held.hp <= 0) return;
           const r = await engine.actionDefeatHero(quelle, held, {
-            unaufhaltsam: true, cannotBeNegated: true, skipDefeatReactions: true,
+            unaufhaltsam: true, cannotBeNegated: true, skipDefeatReactions: true, type: 'attack', heldQuelle: quelle,   // der Held besiegt das Ziel mit einer Attack
           });
           engine.log('midnight_assault', { player: gs.players[pi]?.username, target: held.name, defeated: !!r?.defeated });
         } else {
           const inst = ziel.cardInstance;
           if (!inst || inst.zone !== 'support') return;
-          await engine.actionDestroyCard(quelle, inst, { unaufhaltsam: true, sourceOwner: pi, sourceName: CARD_NAME });
+          await engine.actionDestroyCard(quelle, inst, { unaufhaltsam: true, sourceOwner: pi, sourceName: CARD_NAME, heldQuelle: quelle });
           engine.log('midnight_assault', { player: gs.players[pi]?.username, target: inst.name, defeated: inst.zone !== 'support' });
         }
         engine.sync();

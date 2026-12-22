@@ -187,7 +187,10 @@ module.exports = {
       if (gefunden) {
         const name = ops.mainDeck[idx];
         engine._broadcastEvent('card_reveal', { cardName: name });
-        if (await engine.takeFromPile(ops, 'deck', idx, { source: CARD_NAME, shuffle: true, toHand: true })) {
+        if (await engine.suchkarteAbgefangen(oi, name)) {
+          // Cybug BEE des Wirkers: die gefundene Karte kommt auf SEINE Hand; gefunden ist sie trotzdem.
+          engine.sync();
+        } else if (await engine.takeFromPile(ops, 'deck', name, { source: CARD_NAME, shuffle: true, toHand: true })) {
           engine._broadcastEvent('deck_search_add', { cardName: name, playerIdx: oi });
           await engine.handZugang(ops, name, { von: 'deck', source: CARD_NAME });
           engine.sync();

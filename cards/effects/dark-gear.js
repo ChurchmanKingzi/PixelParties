@@ -84,7 +84,7 @@ function hasOpponentCreatures(engine, playerIdx) {
     if (inst.controller !== playerIdx) continue;
     if (inst.zone !== 'support') continue;
     const origOwner = inst.originalOwner ?? inst.owner;
-    if (origOwner !== playerIdx) return true;
+    if (origOwner !== playerIdx && engine._istKreaturenInstanz(inst)) return true;   // nur Creatures, keine ertauschten Ausrüstungen/Attachments
   }
   return false;
 }

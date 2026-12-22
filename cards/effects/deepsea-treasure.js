@@ -100,9 +100,11 @@ module.exports = {
       const _weg = _ereignis.geloescht.slice();
       const zuNehmen = oben.filter(n => { const k = _weg.indexOf(n); if (k >= 0) { _weg.splice(k, 1); return false; } return true; });   // je gelöschter Kopie fällt eine gleichnamige weg
       const wieviele = Math.min(ANZAHL, zuNehmen.length);
+      let abgefangen = 0;
       for (let i = 0; i < zuNehmen.length; i++) {
         const name = zuNehmen[i];
         if (!name) break;
+        if (await engine.suchkarteAbgefangen(pi, name)) { abgefangen++; continue; }   // Cybug BEE
         if (!(await engine.takeFromPile(ps, 'deck', name, { source: CARD_NAME }))) break;
         const handIdx = handVorher + gezeigt.length;
         engine._broadcastEvent('treasure_reveal', {
@@ -118,7 +120,7 @@ module.exports = {
         engine.sync();
         await engine._delay(VERSATZ_MS);
       }
-      if (gezeigt.length === 0) { gs._spellCancelled = true; return; }
+      if (gezeigt.length === 0) { if (!abgefangen) gs._spellCancelled = true; return; }
       // Die letzte Karte muss noch ankommen, bevor das Menue aufgeht.
       await engine._delay(FLUG_MS - VERSATZ_MS + 120);
 

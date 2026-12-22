@@ -61,7 +61,7 @@ module.exports = {
       if (myEntries.length === 0) return;
 
       // Only trigger if at least one entry has negatable damage
-      const negatableEntries = myEntries.filter(e => e.canBeNegated !== false);
+      const negatableEntries = myEntries.filter(e => e.canBeNegated !== false && !e.cannotBeNegated);
       if (negatableEntries.length === 0) return;
 
       // Once per game check
@@ -138,7 +138,7 @@ module.exports = {
       // Cancel all negatable damage entries targeting this player's creatures
       // True damage (canBeNegated: false) pierces guardian protection
       for (const e of myEntries) {
-        if (e.canBeNegated !== false) e.cancelled = true;
+        if (e.canBeNegated !== false && !e.cannotBeNegated) e.cancelled = true;
       }
 
       // Apply guardian immunity to ALL player's creatures

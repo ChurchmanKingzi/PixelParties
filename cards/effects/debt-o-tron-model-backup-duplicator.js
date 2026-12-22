@@ -133,6 +133,7 @@ module.exports = {
       // haengt der Zug am Ende grundlos nach.
       for (let i = 0; i < geholt.length; i++) {
         const k = geholt[i];
+        if (await engine.suchkarteAbgefangen(pi, k.name, { entnommen: true })) continue;   // Cybug BEE
         engine._broadcastEvent('deck_search_add', { cardName: k.name, playerIdx: pi });
         await engine.handZugang(ps, k.name, { von: 'deck', source: CARD_NAME });
         engine.sync();

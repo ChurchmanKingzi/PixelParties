@@ -4560,6 +4560,8 @@ class GameEngine {
         && hookCtx.toZone === 'support' && hookCtx.enteringCard && !this._surpriseNestingBlocked()) {
       const _anh = hookCtx.enteringCard;
       if (_anh.zone === 'support') await this.fireEquipGained(_anh, { anleger: hookCtx._equipAnleger ?? hookCtx._anhaengselAnleger, isMove: !!hookCtx._isMove, fromOwner: hookCtx._fromOwner, fromHeroIdx: hookCtx._fromHeroIdx, source: hookCtx._equipQuelle });
+      // „places a card into an Area or Support Zone" (Cybug RHINOCEROS): ein Anhängsel liegt danach in der Support Zone.
+      if (_anh.zone === 'support') await this._checkSurpriseOnPlacement(hookCtx._equipAnleger ?? hookCtx._anhaengselAnleger, _anh, 'support');
     }
 
     // ── Eintritts-Fenster „Creature betritt eine Support Zone" (v699).
@@ -12721,7 +12723,7 @@ class GameEngine {
       hero: target, source, heroOwner: targetOwner,
       killerOwner: source?.owner ?? source?.controller ?? -1,
     };
-    await this.runHooks(HOOKS.ON_HERO_KO, { hero: target, source, isSacrifice: !!opts.isSacrifice, hpKosten: !!opts.hpKosten, ...(opts.wirdGeloescht ? { wirdGeloescht: true } : {}), ...(opts.type !== undefined ? { type: opts.type } : {}), _bypassDeadHeroFilter: true });   // W39a: `type: 'attack'` = „besiegt mit einer Attack" (Kohta; Future Tech Bazooka liest es)
+    await this.runHooks(HOOKS.ON_HERO_KO, { hero: target, source, isSacrifice: !!opts.isSacrifice, hpKosten: !!opts.hpKosten, ...(opts.wirdGeloescht ? { wirdGeloescht: true } : {}), ...(opts.type !== undefined ? { type: opts.type } : {}), ...(opts.heldQuelle ? { heldQuelle: opts.heldQuelle } : {}), _bypassDeadHeroFilter: true });   // `heldQuelle`: Attack besiegt OHNE Schaden (wie bei `actionDestroyCard`). W39a: `type: 'attack'` = „besiegt mit einer Attack" (Kohta; Future Tech Bazooka liest es)
     delete this.gs._heroKOContext;
 
     // Ein Hook (Guardian Angel) hat den Tod verhindert — dann gilt der
@@ -15435,6 +15437,8 @@ class GameEngine {
     // Potion Deck" (Philosopher's Stone): jede gespielte ersetzt EINEN Zug.
     count = await this._checkPotionDrawHandReactions(playerIdx, count);
     if (count <= 0) return [];
+    // Vor-Zieh-Fenster der Surprises (Cybug CENTIPEDE) wie in `actionDrawCards`.
+    if ((await this._checkSurpriseBeforeOppDraw(playerIdx, count))?.drawRedirected) return [];
     const drawn = [];
     // Visual pacing — sync EVERY draw (including the last) and wait
     // a short stagger between them so the cards' hand-fly-in
@@ -21697,18 +21701,19 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (kontrolleur === besitzer) return false;
     }
     if (typeof script?.canEquipToHero !== 'function') return true;
-    try { return !!script.canEquipToHero(this.gs, playerIdx, heroIdx, this); }
+    try { return !!script.canEquipToHero(this.gs, playerIdx, heroIdx, this, { ausser: opts.umgehaengt || null }); }   // `ausser`: umgehängte Kopie („only 1 equipped to your Heroes")
     catch { return false; }
   }
 
   /**
    * ★ W14b (Q153): `opts` für `canEquipCardToHero`, wenn eine schon LIEGENDE Ausrüstung `inst` umgehängt wird: eine Gegnerseiten-Ausrüstung
    * (Control Device, `placesOnOpponentBoard`) liegt auf der Seite des Gegners ihres Besitzers (`originalOwner`, sonst der Gegner der Gastgeberseite)
-   * — sie darf weiter nur an Helden, die der Besitzer nicht kontrolliert. Andere Karten: `{}`.
+   * — sie darf weiter nur an Helden, die der Besitzer nicht kontrolliert. `umgehaengt`: die Karte selbst zählt für „only 1 …" nicht mit.
    */
   ausruestOpts(inst) {
-    if (!inst || loadCardEffect(inst.counters?._effectOverride || inst.name)?.placesOnOpponentBoard !== true) return {};
-    return { kartenBesitzer: inst.originalOwner ?? this.opponentOf(inst.owner) };
+    if (!inst) return {};
+    if (loadCardEffect(inst.counters?._effectOverride || inst.name)?.placesOnOpponentBoard !== true) return { umgehaengt: inst };
+    return { umgehaengt: inst, kartenBesitzer: inst.originalOwner ?? this.opponentOf(inst.owner) };
   }
 
   /**
@@ -26704,6 +26709,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const kernOpts = {
       source: opts.source || 'summonFromPile', hookExtras: { _summonedFromPile: pile, ...(opts.hookExtras || {}) },
       alsZusatzaktion: !!opts.alsZusatzaktion,   // v1349
+      ...(pile === 'hand' ? { _fromHand: true } : {}),   // „except your hand" (Ifrit)
       ...(opts.summonOpts || {}),
       ...(feld !== pi ? { controller: pi } : {}),
     };
@@ -35289,7 +35295,23 @@ this._deathWatch = (this._deathWatchStack || []).length
   async interceptDeckSearch(pi, cardName, opts = {}) {
     pi = this._resolvePi(pi);
     if (!(this.gs.players[pi]?.mainDeck || []).includes(cardName)) return false;
+    if (await this.suchkarteAbgefangen(pi, cardName)) return true;
     return await this._checkOppDeckSearchInterceptors(pi, cardName, opts);
+  }
+
+  /**
+   * Surprise-Fenster „your opponent would add a card from their deck to their hand" (Cybug BEE) für Wege, die nicht über `actionAddCardFromDeckToHand` laufen
+   * (dort und in `interceptDeckSearch` steckt es schon). Je Karte VOR der Entnahme rufen; `true` = die Surprise hat die Karte geholt, sie kommt nicht auf die Hand.
+   * `entnommen: true`: die Karte hat das Deck schon verlassen (Birthday Present, Magic Lamp) — sie liegt für das Fenster wieder oben auf und kommt danach zurück.
+   */
+  async suchkarteAbgefangen(pi, cardName, { entnommen = false } = {}) {
+    pi = this._resolvePi(pi);
+    const ps = this.gs.players[pi];
+    if (!ps || !cardName) return false;
+    if (entnommen) this.returnToPile(pi, 'deck', cardName, 0);
+    const weg = !!(await this._checkSurpriseBeforeOppDeckSearch(pi, cardName))?.searchRedirected;
+    if (entnommen && !weg && !this.takeFromPileSync(ps, 'deck', cardName)) return true;   // Stapelsperre: die Karte bleibt im Deck
+    return weg;
   }
 
   /**
@@ -48471,6 +48493,15 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     } catch { /* nie stören */ }
     if (!entries || entries.length < 2) return;
+
+    // „Damage … cannot be negated" (Test Dummy, Gigantisaur Brachion, Club of Gobbo): deren Stempel kommt erst in der Hook-Runde NACH diesem Fenster — hier vorab erfragt.
+    // Skript-Vertrag `schadenUnnegierbar(engine, inst, eintrag) → bool`.
+    for (const inst of this.cardInstances) {
+      if (inst.zone !== ZONES.SUPPORT || inst.faceDown || inst.counters?.negated || inst.counters?.nulled) continue;
+      const script = loadCardEffect(inst.counters?._effectOverride || inst.name);
+      if (typeof script?.schadenUnnegierbar !== 'function' || this.isCardPassiveDormant(inst)) continue;
+      for (const e of entries) if (e?.inst && script.schadenUnnegierbar(this, inst, e)) e.cannotBeNegated = true;
+    }
 
     for (let pi = 0; pi < this.playerCount(); pi++) {
       // Count entries that would actually deal damage to pi's side —

@@ -111,7 +111,7 @@ module.exports = {
 
       let besiegt = false;
       if (held && held.hp > 0) {
-        const r = await engine.actionDefeat(quelle, held, { sourceOwner: pi, reason: CARD_NAME, damageType: 'attack', wirkungsSchutz: true });
+        const r = await engine.actionDefeat(quelle, held, { sourceOwner: pi, reason: CARD_NAME, damageType: 'attack', wirkungsSchutz: true, type: 'attack', heldQuelle: quelle });
         besiegt = !!r?.defeated;
       }
       engine.log('off_with_his_head', { player: ps?.username, target: held?.name || target.cardName, defeated: besiegt });

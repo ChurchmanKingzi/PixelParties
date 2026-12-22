@@ -287,6 +287,12 @@ module.exports = {
       await bieteBeschwoerungAn(ctx, quelle);
     },
 
+    // Held besiegt OHNE Schaden (Midnight Assault, Off with His Head!): kein `afterDamage`, die Attack meldet sich über `heldQuelle`.
+    onHeroKO: async (ctx) => {
+      if (!ctx.card || !ctx.heldQuelle || !vomWirt(ctx, ctx.heldQuelle, 'attack')) return;
+      await bieteBeschwoerungAn(ctx, ctx.heldQuelle);
+    },
+
     // ── Der Wirt besiegt eine CREATURE mit einem Angriff ─────────────
     afterCreatureDamageBatch: async (ctx) => {
       if (!ctx.card || !ctx.entries) return;

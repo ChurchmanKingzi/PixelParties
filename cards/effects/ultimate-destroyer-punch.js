@@ -135,7 +135,7 @@ module.exports = {
         });
         await engine._delay(MONTAGE_MS);
       }
-      await engine.actionDestroyCard(attackSource, inst, { sourceOwner: pi, sourceName: CARD_NAME, fireCreatureDeath: true, skipPileTransfer: fliegt });
+      await engine.actionDestroyCard(attackSource, inst, { sourceOwner: pi, sourceName: CARD_NAME, fireCreatureDeath: true, skipPileTransfer: fliegt, heldQuelle: attackSource });
       const besiegt = inst.zone !== 'support';
       engine.sync();
       if (fliegt) await engine._delay(FLUG_MS - MONTAGE_MS);

@@ -80,6 +80,7 @@ module.exports = {
 
   // Ohne Handkarte mit Deck-Kopie bewirkt der Zauber nichts.
   spellPlayCondition(gs, pi, engine) {
+    if (gs.hoptUsed?.[`iterative-testing:${pi}`] === gs.turn) return false;   // „only 1 per turn": gar nicht erst spielbar (sonst antwortet der Gegner auf nichts)
     return brauchbareHandkarten(gs, pi, engine).length > 0;
   },
 

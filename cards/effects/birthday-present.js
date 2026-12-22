@@ -232,6 +232,7 @@ module.exports = {
     }
 
     for (const name of playerCards) {
+      if (await engine.suchkarteAbgefangen(pi, name, { entnommen: true })) continue;   // Cybug BEE
       await engine.handZugangFenster(ps, name, { source: CARD_NAME });
       engine.noteHandZugangAusStapel(pi, name, { pile: 'deck', source: CARD_NAME });   // W72a: die 2 eigenen Karten kommen aus dem eigenen Deck (Control Monitors)
       // originalOwner defaults to pi (own deck → own hand) — no override.

@@ -15,7 +15,7 @@
 //     Klauen: Ablage/Deck gehen dorthin zurück). Ein Tausch ist KEIN Klauen: keine „card taken from opponent"-Hooks (Lilly …).
 //     Er gibt aber JEDEM Spieler eine Karte aus der Hand des anderen (Spielgestalter 22.12.2026): Letter of Misinformations und Mary Crestmas lösen nach dem fertigen Tausch aus, auf beiden Seiten.
 //  • Sperren: ist EINER der beiden Spieler von der Gegnerhand ausgesperrt (Slow, Spreading Rumor, At the Source of the Light), kann keine Karte zur Hand hinzufügen (Hand-Sperre) oder gilt der
-//    Erste-Runden-Schutz, entfällt der ganze Tausch (nie nur eine Richtung). Reaktionsfenster („Ambush the Scout" auf das Zugreifen der Hand) öffnen je Richtung VOR den Wahlen; negiert eines, entfällt der Tausch.
+//    Erste-Runden-Schutz oder schützt Boris seine Karten, entfällt der ganze Tausch (nie nur eine Richtung). Reaktionsfenster („Ambush the Scout" auf das Zugreifen der Hand) öffnen je Richtung VOR den Wahlen; negiert eines, entfällt der Tausch.
 //  • Mehrere Spione tauschen je Zugbeginn mehrfach. Die Kreatur ruht, solange sie negiert/eingefroren/betäubt ist.
 //  • CPU: bei sichtbaren Karten wählt sie die wertvollste, sonst zufällig.
 // ═══════════════════════════════════════════
@@ -72,6 +72,9 @@ module.exports = {
       if (gs.firstTurnProtectedPlayer === pi || gs.firstTurnProtectedPlayer === oi) { engine.log('spy_trade_blocked', { reason: 'first-turn protection' }); return; }
       if (gegnerHandGesperrt(gs, pi) || gegnerHandGesperrt(gs, oi)) { engine.log('spy_trade_blocked', { reason: 'hand interaction lock' }); return; }
       if (engine.handZugangGesperrt(pi) || engine.handZugangGesperrt(oi)) { engine.log('spy_trade_blocked', { reason: 'hand lock' }); return; }
+      // Boris: „Your opponent cannot add any cards originally owned by you to their hand" — ein Tausch gäbe dem Gegner eine solche Karte, also fällt er ganz aus (Boris zeigt sich).
+      const geblockt = [pi, oi].find(p => engine.borisHidesOpponentSide(p));
+      if (geblockt !== undefined) { await engine.borisGreiftEin(geblockt, { art: 'hand', quelle: CARD_NAME }); engine.log('spy_trade_blocked', { reason: 'boris' }); return; }
 
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
 

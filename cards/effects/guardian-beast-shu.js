@@ -178,9 +178,13 @@ module.exports = {
           source: CARD_NAME,
           reveal: false, // explicit deckSearchReveal at the bottom
         });
-        if (!ok) break;
         ausDeck++;
+        if (!ok) {   // von Cybug BEE abgefangen: die übrigen Kopien kommen trotzdem
+          if ((ps.mainDeck || []).filter(n => n === targetName).length > nachLoeschen.deck - ausDeck) { ausDeck--; break; }
+          continue;
+        }
       } else {
+        if (await engine.suchkarteAbgefangen(sucher, targetName)) { ausDeck++; continue; }   // Cybug BEE
         const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', targetName, { source: CARD_NAME, toHand: true });   // v820: Stapel-Schicht
         if (!_taken_deckIdx) break;
         await engine.handZugang(ps, targetName, { von: 'deck', source: CARD_NAME });   // v1395: jetzt MIT Hand-Instanz (fehlte)

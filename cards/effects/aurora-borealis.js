@@ -170,7 +170,8 @@ module.exports = {
         if (_ereignis.geloescht.includes(name)) continue;
         const idx = (ps.mainDeck || []).indexOf(name);
         if (idx < 0) continue;
-        if (!(await engine.takeFromPile(ps, 'deck', idx, { source: CARD_NAME, shuffle: true, toHand: true }))) continue;
+        if (await engine.suchkarteAbgefangen(pi, name)) continue;   // Cybug BEE
+        if (!(await engine.takeFromPile(ps, 'deck', name, { source: CARD_NAME, shuffle: true, toHand: true }))) continue;
         if (!_ereignis.fensterGezeigt) engine._broadcastEvent('card_reveal', { cardName: name });
         engine._broadcastEvent('deck_search_add', { cardName: name, playerIdx: pi });
         await engine.handZugang(ps, name, { von: 'deck', source: CARD_NAME });

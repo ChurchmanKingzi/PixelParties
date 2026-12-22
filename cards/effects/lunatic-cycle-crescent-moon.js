@@ -47,6 +47,7 @@ module.exports = {
       // The equip's controller, and the EXACT equipped Hero, must be
       // the one that performed the Action.
       if (ctx.playerIdx !== ctx.cardOwner) return;
+      if ((ctx.heroOwner ?? ctx.playerIdx) !== ctx._engine.physicalSide(inst)) return;   // Brettseite: ein übernommener Held am gleichen Platz drüben ist nicht der Träger
       if (ctx.heroIdx == null || ctx.heroIdx !== inst.heroIdx) return;
       // Reentrancy guard — the shuffle/draw below aren't Actions, but
       // be defensive against any nested action resolution.

@@ -38,6 +38,7 @@
 //  represented on their side.
 // ═══════════════════════════════════════════
 
+const { loadCardEffect } = require('./_loader');
 const { isSummonablePileCreature, hasCardType, isArtifactCreature, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'The Cosmic Depths';
@@ -115,6 +116,7 @@ function getEligibleDeckCreatures(engine, pi, ownedLevels, excludeName) {
     if (excludeName && cn === excludeName) continue;
     const cd = cardDB[cn];
     if (!cd || !isSummonablePileCreature(cd)) continue;
+    if (loadCardEffect(cn)?.summonOnlyFromHand) continue;   // Ifrit
     if (ownedLevels.has(cd.level ?? 0)) continue; // stufe-ok: Kreatur, kein Spell (nur Kreaturen)
     // Must be summonable by at least one of the activator's living,
     // unfrozen / unstunned / unbound Heroes with the level + spell

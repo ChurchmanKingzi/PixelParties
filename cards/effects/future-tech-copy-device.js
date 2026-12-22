@@ -74,6 +74,7 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 
 const { hasCardType, heroCanBeEquipped } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const { equipDestinations } = require('./_orchestra-shared');
 const {
   istFutureTech, waehleAusNamen, setzeAblageAlias, loescheAblageAlias, ablageNamen,
 } = require('./_future-tech-shared');
@@ -176,35 +177,29 @@ function kopierKosten(engine, pi, name) {
 }
 
 /**
- * Alle Plätze, an denen die kopierte AUSRÜSTUNG gerade landen könnte.
- *
- * Liest dieselben drei Regeln wie der Server-Weg (`doPlayArtifact`,
- * Equip-Zweig): `heroCanBeEquipped` (tot / eingefroren / bezaubert),
- * ein freier Platz, und die karteneigene `canEquipToHero`-Grenze
- * (Future Tech Gear: nur EINE ausgerüstet). `placesOnOpponentBoard`
- * dreht die Seite um — Control Device sucht beim Gegner.
+ * Alle Plätze, an denen die kopierte AUSRÜSTUNG gerade landen könnte — dieselben Regeln wie beim Ausrüsten aus der Hand: „a Hero you control" nach KONTROLLE statt Brettseite
+ * (übernommene Helden ja, abgegebene nein; `equipDestinations`), ohne Seitenbindung beide Seiten, `placesOnOpponentBoard` (Control Device) beim Gegner. Je Held: ausrüstbar, freier
+ * bzw. Darions Stapelplatz, keine gesperrte Spalte und die karteneigene Grenze (`canEquipCardToHero`: nur EINE Gear, nur EINE Laser Cannon).
  */
 function equipPlaetze(engine, pi, name, sk) {
   const gs = engine.gs;
-  const seite = sk?.placesOnOpponentBoard ? (engine.opponentOf(pi)) : pi;
+  const offen = (seite, hi) => !engine.isSupportZoneLocked?.(seite, hi, { source: 'equip', cardName: name, via: 'equip' });
+  if (!sk?.placesOnOpponentBoard) {
+    const seiten = sk?.equipOwnSideOnly === true ? [pi] : [pi, engine.opponentOf(pi)];
+    return equipDestinations(engine, pi, name, { sides: seiten })
+      .filter(z => offen(z.side, z.heroIdx))
+      .map(z => ({ owner: z.side, heroIdx: z.heroIdx, slotIdx: z.slotIdx }));
+  }
+  const seite = engine.opponentOf(pi);
   const ps = gs.players[seite];
   const out = [];
-  if (!ps) return out;
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    if (!heroCanBeEquipped(ps.heroes[hi])) continue;
-    if (typeof sk?.canEquipToHero === 'function') {
-      try {
-        if (!sk.canEquipToHero(gs, pi, hi, engine)) continue;
-      } catch { continue; }
-    }
+  for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
+    if (!heroCanBeEquipped(ps.heroes[hi]) || !offen(seite, hi)) continue;
+    if (!engine.canEquipCardToHero(name, seite, hi, { kartenBesitzer: pi, kontrolleur: engine.heroSideOf(seite, ps.heroes[hi]) })) continue;
     // Darion: ein Held mit Equip-Stapel nimmt die kopierte Ausruestung NUR im Stapel auf (kein weiterer Platz, keine freie Zone noetig).
     const stapel = engine.equipPflichtPlatz(seite, hi, name);
     if (stapel >= 0) { out.push({ owner: seite, heroIdx: hi, slotIdx: stapel }); continue; }
-    for (let zi = 0; zi < require('./_moana-shared').anlegeZonenZahl(engine, seite, hi, name); zi++) {   // mit Tempeste Moana auch Zusatzzonen
-      if (((ps.supportZones?.[hi] || [])[zi] || []).length === 0) {
-        out.push({ owner: seite, heroIdx: hi, slotIdx: zi });
-      }
-    }
+    for (const zi of require('./_moana-shared').anlegePlaetze(engine, seite, hi, name)) out.push({ owner: seite, heroIdx: hi, slotIdx: zi });   // mit Tempeste Moana auch Zusatzzonen
   }
   return out;
 }
@@ -340,7 +335,8 @@ async function legeAlsAusruestungAn(engine, pi, name, sk) {
       cancellable: false,
     });
     if (r && !r.cancelled && r.heroIdx != null) {
-      ziel = plaetze.find(z => z.heroIdx === r.heroIdx && z.slotIdx === r.slotIdx) || ziel;
+      ziel = plaetze.find(z => z.owner === (r.owner ?? pi) && z.heroIdx === r.heroIdx && z.slotIdx === r.slotIdx)
+        || plaetze.find(z => z.heroIdx === r.heroIdx && z.slotIdx === r.slotIdx) || ziel;
     }
   }
 
@@ -374,7 +370,7 @@ async function legeAlsAusruestungAn(engine, pi, name, sk) {
     zone: 'support', heroIdx: ziel.heroIdx, zoneSlot: actualSlot,
   });
   await engine.runHooks('onCardEnterZone', {
-    enteringCard: inst, toZone: 'support', toHeroIdx: ziel.heroIdx,
+    enteringCard: inst, toZone: 'support', toHeroIdx: ziel.heroIdx, _equipAnleger: pi,
   });
 
   // „You can only play 1 per game" der KOPIERTEN Karte mitführen —

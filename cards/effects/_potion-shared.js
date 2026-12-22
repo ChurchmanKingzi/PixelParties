@@ -87,11 +87,15 @@ async function loesePotionAusKern(engine, pi, potionName) {
   // Ruling, Beispiel Elixir of Recovery bei vollen Helden).
   let ziele = [];
   try { ziele = script.getValidTargets(gs, pi, engine) || []; } catch { ziele = []; }
-  if (!ziele.length) return false;
-
   const cfg = typeof script.targetingConfig === 'function'
     ? script.targetingConfig(gs, pi)
     : (script.targetingConfig || {});
+  if (!ziele.length) {
+    // Ohne wählbare Ziele, aber immer bestätigbar (Potion of Greed: „Draw 2 cards …"): keine Zielwahl nötig, sie wirkt direkt.
+    if (!cfg.alwaysConfirmable) return false;
+    const ergebnis = await script.resolve(engine, pi, [], []);
+    return { gewirkt: true, placed: !!ergebnis?.placed };
+  }
 
   // ★ Die Auswahlregeln der Potion (`maxPerType`, `exclusiveTypes`, `uniqueBy` …) gehören MIT in die Abfrage: vorher stand hier `maxTotal: undefined`, sobald die Potion `maxPerType` hatte
   // (Healing Potion), und die Regeln erreichten den Client nie — der Picker nahm unbegrenzt viele Ziele zugleich, statt beim Klick auf ein anderes Ziel zu WECHSELN.

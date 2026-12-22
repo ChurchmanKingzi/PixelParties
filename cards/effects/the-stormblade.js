@@ -205,13 +205,13 @@ module.exports = {
    * Heroes at a time." — anders als bei Wanted Poster (je Held) zaehlt
    * hier die GANZE eigene Seite.
    */
-  canEquipToHero(gs, playerIdx, heroIdx, engine) {
+  canEquipToHero(gs, playerIdx, heroIdx, engine, opts = {}) {
     // Als Vorgabe 29.9.: „your Heroes" = alle Helden, die der Ausruester
     // gerade kontrolliert, geliehene eingeschlossen (`playerIdx` ist die
     // Spalte des Zielhelden). Nur Anlege-Sperre, kein Abwurfzwang.
     if (engine?.kopienAnKontrolliertenHelden) {
       const ich = heroIdx != null ? engine.kontrolleurVonHeld(playerIdx, heroIdx) : playerIdx;
-      return engine.kopienAnKontrolliertenHelden(ich, c => c.name === CARD_NAME) === 0;
+      return engine.kopienAnKontrolliertenHelden(ich, c => c !== opts.ausser && c.name === CARD_NAME) === 0;
     }
     for (const heldenZonen of (gs.players[playerIdx]?.supportZones || [])) {
       for (const slot of (heldenZonen || [])) {
@@ -236,18 +236,20 @@ module.exports = {
     ...handlungsHooks(async (ctx) => {
       const held = traegerHeld(ctx);
       if (!held) return;
-      if (ctx.playerIdx !== held.owner) return;
-      if (ctx.heroIdx !== held.heroIdx) return;
       const engine = ctx._engine;
+      // Handelnder = Kontrolleur des Trägers; der handelnde Held steht auf der Brettseite der Klinge (ein übernommener Held am gleichen Platz drüben ist nicht der Träger).
+      if (ctx.playerIdx !== held.ich) return;
+      if ((ctx.heroOwner ?? ctx.playerIdx) !== engine.physicalSide(ctx.card)) return;
+      if (ctx.heroIdx !== held.heroIdx) return;
       // ★ v1158: „during YOUR Action Phase" — Phase 3 UND am Zug.
       if (engine.gs.currentPhase !== 3) return;
-      if (engine.gs.activePlayer !== held.owner) return;
+      if (engine.gs.activePlayer !== held.ich) return;
       // ★ v1158: „once per turn" — Einheitszaehler an der Instanz. Erst
       // zaehlen, wenn der Zyklus wirklich lief (leere Hand loest nicht
       // aus, Als Ruling 14.9.).
       const inst = ctx.card;
       if (usesLeft(inst, engine.gs, ZAEHLER) <= 0) return;
-      if (await sturmzyklus(engine, held.owner, 'action', held.owner)) {
+      if (await sturmzyklus(engine, held.ich, 'action', held.ich)) {
         spendUse(inst, engine.gs, ZAEHLER);
       }
     }),
