@@ -57,6 +57,7 @@ module.exports = {
     let anzahl = 0;
     const borisGate = engine.borisStapel(pi, { source: CARD_NAME, skipVoidsEffect: true });   // ★ W74c
     let borisVerzichtet = false;
+    await engine.mitAbwurfZaehlung(pi, { source: CARD_NAME }, async () => {   // EIN Vorgang (Cute Bunny)
     for (let i = 0; i < maximum; i++) {
       if ((ps.hand || []).length === 0) break;
       const wahl = await engine.promptGeneric(pi, {
@@ -84,6 +85,7 @@ module.exports = {
       if (!ok) break;
       anzahl++;
     }
+    });
 
     if (anzahl === 0) return borisVerzichtet;   // W74c: bei Boris-Verzicht ist der Effekt aktiviert (mit 0 Karten)
 

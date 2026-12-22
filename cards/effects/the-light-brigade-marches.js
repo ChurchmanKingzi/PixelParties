@@ -135,6 +135,7 @@ module.exports = {
       let tatsaechlich = 0;
       if (nDel > 0) {
         const absteigend = [...loeschen].sort((a, b) => b.handIndex - a.handIndex);
+        await engine.abwurfStapel(pi, absteigend.length, { source: CARD_NAME, deleteMode: true }, async () => {   // EIN Vorgang (Cute Bunny)
         for (let k = 0; k < absteigend.length; k++) {
           const c = absteigend[k];
           const versatz = k * LB.STAFFEL;
@@ -145,6 +146,7 @@ module.exports = {
           await engine.deleteFromPile(pi, 'hand', c.cardName, { handIdx: idx, source: CARD_NAME, sourceOwner: pi, flug: mitAnimation ? { flugMs: Math.max(500, LB.LEG_KARTEN + LB.LANDUNG - versatz), flightStyle: 'brigade' } : {} });
           if (geloeschtGesamt(engine) > vorher) tatsaechlich++;
         }
+        });
         engine.sync();
         if (mitAnimation) await engine._delay(Math.max(0, LB.LEG_KARTEN - (absteigend.length - 1) * LB.STAFFEL) + LB.PAUSE);
       }

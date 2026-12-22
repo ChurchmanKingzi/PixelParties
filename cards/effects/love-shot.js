@@ -517,6 +517,7 @@ module.exports = {
             await engine.runHooks('afterSpellResolved', {
               spellName: chosenName, spellCardData: chosenCd,
               heroIdx: sel.heroIdx, casterIdx: pi,
+              heroOwner: heroSeite,   // der Angreifer ist der GELIEHENE Held: sonst hielten Heart-Shaped Bow, Blade of the Frostbringer & Co. den gleich nummerierten eigenen Helden für ihn
               damageTargets: uniqueTargets,
               isSecondCast: !!gs._bartasSecondCast,
               _skipReactionCheck: true,
