@@ -421,7 +421,7 @@
     hob: ["Beat fair. It'll be a storm and a broken mast by the time I tell it.", "That's the tide for you. Out, out, out, and then it's in your boots."],
     tomasz: ["WRONG! ...No. Right! Well played! SOLD!", "GOING! GOING! GONE! Ha! Good game! Eat something!"],
     ola: ["That went by like a good chorus. I'd listen to it again.", "Oh. It ended on my note. Sorry. Not sorry."],
-    laszlo: ["Something small, something interesting, and then you had me. Thank you, my friend.", "Double? No? Pity. You were due."],
+    laszlo: ["Something small, something interesting, and then you had me. Thank you, young sir.", "Double? No? Pity. You were due."],
     constance: ["Well played.", "You drop your stitches late. Sit straighter."],
     imogen: ["Clear win. I'll log it.", "You sailed into that with every flag up. Read the table."],
     victoria: ["You won. I have looked for the mistake, and it was mine, and it was early.", "I have won. You had stopped looking at the left side of the table."],

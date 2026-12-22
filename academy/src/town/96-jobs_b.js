@@ -565,7 +565,7 @@ scene("job_enzo_wet", { steps: [
   N("You peel. Some cards come apart clean. Some take their neighbor's ink with them. The good ones go face up on the towel; the lost ones go in a bucket that Enzo doesn't look at."),
   N("Near the bottom of the second box, under the wet, there is a sticker on the cardboard with an address on it that has been very carefully scratched off."),
   { choice: [
-    { text: "\"Where did these come from?\"", steps: [ME("\"Where did these come from?\""), SAY("enzo", "\"From a box, my friend. Which came from a boat. Which came from the sea.\" He smiles warmly and tells you nothing at all. \"Next card, please.\""), { flag: "enzo_wet_asked" }] },
+    { text: "\"Where did these come from?\"", steps: [ME("\"Where did these come from?\""), SAY("enzo", "\"From a box, amico. Which came from a boat. Which came from the sea.\" He smiles warmly and tells you nothing at all. \"Next card, please.\""), { flag: "enzo_wet_asked" }] },
     { text: "Keep peeling.", steps: [N("You keep peeling. After a while Enzo starts humming, and once, at a card you hand him, he lowers his sunglasses to look at it properly."), SAY("enzo", "\"You are a professional. I can always tell a professional. They don't ask.\""), { flag: "enzo_wet_quiet" }, AFF1("enzo", "asked no questions")] }
   ] },
   { time: 120 },
