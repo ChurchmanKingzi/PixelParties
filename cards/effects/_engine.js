@@ -4880,6 +4880,7 @@ class GameEngine {
         // nach der Klammer laufen, sichtbare Nebenwirkungen (Logzeilen,
         // Zaehler) fuer einen Bonus, der nie ankommt.
         if (hookCtx.cannotBeIncreased && delta > 0) return;
+        if (hookCtx._verhindert && hookCtx._kBase !== undefined && delta > 0) return;   // Schaden schon verhindert/negiert (`setAmount(0)`): kein Bonus hebt ihn wieder an, egal wer zuerst lauscht
         hookCtx._flat = (hookCtx._flat || 0) + delta;
         // W50a (Ricochet): Kettenbetrag = Schaden nach REDUKTIONEN, vor Schilden. `opt.schild` markiert einen Abzug, der ein Schild ist
         // (verbrauchbarer Einmal-Schutz): er senkt den Treffer, aber nicht den Kettenbetrag.
@@ -4959,6 +4960,7 @@ class GameEngine {
         if (hookCtx.amount === undefined) return;
         if (hookCtx.cannotBeReduced && val < engine._projectedAmount(hookCtx)) return;
         hookCtx.amount = val;
+        hookCtx._verhindert = val <= 0 && !(opt && opt.kette);   // „no damage"/negiert: auch die Boni nach der Hook-Runde (`_flatBonus`: Niu, Darge) entfallen
         hookCtx._flat = 0;
         hookCtx._mul = 1;
         if (opt && opt.kette) {
@@ -7567,11 +7569,12 @@ class GameEngine {
     Object.defineProperty(e, 'amount', {
       configurable: true, enumerable: true,
       get() { return Math.max(0, Math.ceil(e._base * (e._mul ?? 1)) + (e._flat || 0)); },
-      set(v) { e._base = Math.max(0, v || 0); e._flat = 0; e._mul = 1; },   // absolut: fuer den Kettenbetrag Schild/Negation (ausser `setAmount(v, { kette })`)
+      set(v) { e._base = Math.max(0, v || 0); e._flat = 0; e._mul = 1; e._verhindert = !(v > 0); },   // absolut: fuer den Kettenbetrag Schild/Negation (ausser `setAmount(v, { kette })`)
     });
     e.modifyAmount = (delta, opt) => {
       if (e.cannotBeReduced && delta < 0) return;
       if (e._becomes != null && delta > 0) return;   // nach `becomeAmount` keine Erhoehung mehr
+      if (e._verhindert && delta > 0) return;        // schon verhindert/negiert (wie `ctx.modifyAmount`)
       e._flat += delta;
       if (!(opt && opt.schild)) e._kFlat += delta;   // `schild`: verbrauchbarer Einmal-Schutz, senkt den Treffer, nicht den Kettenbetrag
     };
@@ -7595,6 +7598,7 @@ class GameEngine {
       if (e.cannotBeReduced && v < e.amount) return;
       e.amount = v;
       if (opt && opt.kette) {   // Senkung per absolutem Setzen (Halbieren / Abzug): zaehlt fuer den Kettenbetrag
+        e._verhindert = false;
         if (opt.kette.mul != null) e._kMul *= opt.kette.mul;
         if (opt.kette.flat != null) e._kFlat += opt.kette.flat;
       }
@@ -11154,6 +11158,7 @@ class GameEngine {
         if (buffData.damageMultiplier != null) {
           if (hookCtx.cannotBeNegated && !(buffData.damageMultiplier > 1)) continue;
           if (hookCtx.cannotBeReduced && buffData.damageMultiplier < 1) continue;
+          if (buffData.damageMultiplier === 0) hookCtx._verhindert = true;   // „takes no damage": kein `_flatBonus` darauf
           hookCtx._mul = (hookCtx._mul ?? 1) * buffData.damageMultiplier;
           hookCtx._kMul = (hookCtx._kMul ?? 1) * buffData.damageMultiplier;   // W50a: Buff-Senkung (Cloudy …) zaehlt fuer den Kettenbetrag
         }
@@ -11206,6 +11211,9 @@ class GameEngine {
     // Flat bonus that bypasses buff multipliers (Bow Sniper Darge's
     // per-arrow Attack bonus). Added AFTER the multiplier pass so
     // halving / doubling effects can't touch it.
+    // Verhinderter/negierter Schaden (Gou, Chuck, Bamboo Shield …: `setAmount(0)`, Multiplikator 0) bleibt 0; der Niu-Stoß ist trotzdem verbraucht. Eine normale Senkung auf 0
+    // (Stoneskin −100) nimmt den Bonus dagegen weiter mit.
+    if (hookCtx._verhindert && hookCtx.amount <= 0) hookCtx._flatBonus = 0;
     if (hookCtx._flatBonus && !hookCtx._kettenFolge) hookCtx.amount += hookCtx._flatBonus;
     // `ctx.becomeAmount(n)` („damage becomes N", Shrink): auch Boni, die die Hook-Runde umgehen, koennen den Betrag nicht ueber N heben.
     if (hookCtx._becomesAmount != null && hookCtx.amount > hookCtx._becomesAmount) hookCtx.amount = hookCtx._becomesAmount;
@@ -65278,7 +65286,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // `e.amount = …` waere absolut und backte die gesammelten flat
         // Modifikatoren in die Basis (Punkt vor Strich kaputt).
         const armiert = typeof e.multiplyAmount === 'function';
-        const proxy = { amount: armiert ? e._base : e.amount, type: e.type, cancelled: false, _kettenFolge: !!e.kettenFolge };   // W49a: Ricochet-Folgetreffer ohne Pfeil-Bonus
+        const proxy = { amount: armiert ? e._base : e.amount, type: e.type, cancelled: false, _verhindert: !!e._verhindert, _kettenFolge: !!e.kettenFolge };   // W49a: Ricochet-Folgetreffer ohne Pfeil-Bonus
         const _pfeilVor = proxy.amount;
         applyArrowsBeforeDamage(this, e.source, e.inst, proxy);
         if (armiert) {
@@ -65362,6 +65370,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           if (bd.damageMultiplier != null) {
             if (e.canBeNegated === false && !(bd.damageMultiplier > 1)) continue;   // Als Ruling (Al 26.10., Disruption Ray): unnegierbarer/True Damage nimmt nur ERHOEHENDE Multiplikatoren mit (s. Heldenpfad)
             if (e.cannotBeReduced && bd.damageMultiplier < 1) continue;
+            if (bd.damageMultiplier === 0) e._verhindert = true;   // wie im Heldenpfad
             if (typeof e.multiplyAmount === 'function') { e._mul = (e._mul ?? 1) * bd.damageMultiplier; e._kMul = (e._kMul ?? 1) * bd.damageMultiplier; }   // W50a: Buff-Senkung zaehlt
             else e.amount = Math.ceil(e.amount * bd.damageMultiplier);
           }
@@ -65371,6 +65380,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       const _eRef = (e._kBase !== undefined) ? Math.max(0, Math.ceil(e._kBase * (e._kMul ?? 1)) + (e._kFlat || 0)) : e.amount;
       // PUNKT VOR STRICH: jetzt einmal verrechnen, Eintrag wieder flach.
       this._settleCreatureEntry(e);
+      const _eVerhindert = !!e._verhindert && e.amount <= 0;   // „no damage"/negiert (Gou, Molinda …): kein `_flatBonus` (Niu, Darge), wie im Heldenpfad
+      delete e._verhindert;
+      if (_eVerhindert) e._flatBonus = 0;
       // ★ R5 (Als Ruling Al 26.10.: „Immer Hydra Blood Arrow nach ALLEN anderen Schadens-Modifikatoren!"), Zwilling des Heldenpfads: erst jetzt steht der Endbetrag fest (Hook-Boni, Elixir,
       // Anger, andere Pfeile, Buff-Multiplikatoren am Angreifer und am Ziel) — dazu zählen Niu und Darge (`_flatBonus`), die unten erst NACH den Einmal-Schilden dazukämen: hier vorab
       // eingelöst (der Buff ist danach weg, der spätere Aufruf liefert 0). Hydra setzt den Betrag auf 0 und rechnet das Gift aus dem Endbetrag; die Einmal-Schilde darunter sehen die 0.
@@ -65378,7 +65390,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (e.type === 'attack' && e.inst && e.source?.owner != null && e.source?.heroIdx >= 0
           && require('./_arrows-shared').hydraScharf(this, e.source)) {
         const niuBonus = await this._niuBonusEinloesen(e.source);
-        if (niuBonus > 0) e._flatBonus = (e._flatBonus || 0) + niuBonus;
+        if (niuBonus > 0 && !_eVerhindert) e._flatBonus = (e._flatBonus || 0) + niuBonus;
         const _hz = { type: e.type, amount: e.amount + ((e._flatBonus && !e.kettenFolge) ? e._flatBonus : 0), _unreduzierbar: e.trueDamage === true || e._unreduzierbar === true };
         if (require('./_arrows-shared').applyArrowsZero(this, e.source, e.inst, _hz)) { e.amount = 0; e._flatBonus = 0; }   // sonst: unreduzierbar — nur der Endbetrag fürs Gift wird gemerkt
       }
@@ -65413,7 +65425,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // being on the board).
       if (e.type === 'attack' && e.source?.owner != null && e.source?.heroIdx >= 0) {
         const niuBonus = await this._niuBonusEinloesen(e.source);   // Als Ruling (Al 26.10.): irgendein eigener Held löst ihn ein
-        if (niuBonus > 0) e._flatBonus = (e._flatBonus || 0) + niuBonus;
+        if (niuBonus > 0 && !_eVerhindert) e._flatBonus = (e._flatBonus || 0) + niuBonus;
       }
       // Flat bonus that bypasses multipliers (parity with the hero
       // damage path). Darge's beforeCreatureDamageBatch hook stamps
