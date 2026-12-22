@@ -4027,6 +4027,7 @@ function kreaturAusZonenPrompt(engine, promptData) {
  *  die eigenen freien Zonen der Helden mit dem niedrigsten Beschwörungs-Level; geteilte Zonen und Zonen auf fremden Seiten bleiben. Ist eine
  *  eigene angebotene Zone besetzt, wählt der Prompt eine KARTE (Fun-Fun Circus Clown) oder einen Tauschplatz — dann unverändert. */
 function zonenNachPlatzRegel(engine, pi, promptData, zones) {
+  if (promptData.surpriseZone) return zones;   // Surprise Zones, keine Support Zones (`engine.promptSurpriseZone`)
   try {
     const name = kreaturAusZonenPrompt(engine, promptData);
     const cd = name ? engine._getCardDB()[name] : null;
@@ -15864,5 +15865,5 @@ function cpuHeroWert(engine, pi, hi) {
   } catch { return null; }
 }
 
-module.exports = { cpuHeroWert, CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
+module.exports = { cpuHeroWert, kreaturAusZonenPrompt, CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
   _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos, aktionsPhasePruefPlatz, runActionPhase, runMainPhase, fireCreatureCasts, pickHeroForActionCard, kreaturPlatzNeutral, beschwoerLevel, platzRegelFiltern, zonenNachPlatzRegel, kreaturAusZonenPrompt, cpuPickTargets, negativOhneEigeneZiele } };

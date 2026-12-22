@@ -32,7 +32,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, offeneSupportNamen } = require('./_hooks');
-const { zaehleInAblage } = require('./_future-tech-shared');
+const { zaehleInAblage, ablagePlatz } = require('./_future-tech-shared');
 
 const CARD_NAME = 'Future Tech Weathercock';
 /** Flugdauer Ablage → Deck, bevor die Karte umgebucht wird. */
@@ -133,8 +133,10 @@ module.exports = {
     const seite = opts?.heroOwner ?? pi;   // Brettseite des Traegers (Styx 28.9.)
 
     // ── Preis zahlen: eine Kopie zurück ins Deck ──
-    const idx = (ps.discardPile || []).lastIndexOf(CARD_NAME);
+    // (eine umbenannte Prototypes zählt mit: sie heißt gerade Weathercock und wandert unter ihrem gedruckten Namen ins Deck)
+    const idx = ablagePlatz(gs, pi, CARD_NAME);
     if (idx < 0) return {};
+    const karte = ps.discardPile[idx];
 
     // (Der Auftritt links am Feld kommt vom Reaktionsfenster selbst —
     // der Ausruestungs-Durchgang sendet ihn fuer JEDE Karte, die er
@@ -145,12 +147,12 @@ module.exports = {
     // der Client die Karte noch in der Ablage findet, von der sie
     // startet.
     engine._broadcastEvent('play_pile_transfer', {
-      owner: pi, cardName: CARD_NAME, from: 'discard', to: 'deck',
+      owner: pi, cardName: karte, from: 'discard', to: 'deck',
     });
     await engine._delay(FLUG_MS);
 
     if (!(await engine.takeFromPile(ps, 'discard', idx, { source: CARD_NAME }))) return;   // v820: Stapel-Schicht
-    engine.legeInStapel(ps, 'deck', CARD_NAME, { mischen: true });   // sendet auch die Misch-Animation
+    engine.legeInStapel(ps, 'deck', karte, { mischen: true });   // sendet auch die Misch-Animation
 
     // Freiwillige Aktivierung: der Gegner darf antworten (Stubborn Getaway — Spielgestalter 22.12.2026). Negiert: kein Schutz, die zurückgemischte Kopie bleibt bezahlt.
     if (await engine._passivAusloesungNegiert(CARD_NAME, pi, heroIdx)) { engine.sync(); return {}; }

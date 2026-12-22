@@ -111,7 +111,8 @@ module.exports = {
       if (handIdx >= 0) {
         if (!ps._handLevelOffsetsTransient) ps._handLevelOffsetsTransient = {};
         if (!ps._handLevelOffsetsExpireTurn) ps._handLevelOffsetsExpireTurn = {};
-        ps._handLevelOffsetsTransient[handIdx] = Math.min(ps._handLevelOffsetsTransient[handIdx] || 0, -abzug);
+        // Mehrere Modifier auf derselben Kopie addieren sich (Spielgestalter 22.12.2026).
+        ps._handLevelOffsetsTransient[handIdx] = (ps._handLevelOffsetsTransient[handIdx] || 0) - abzug;
         ps._handLevelOffsetsExpireTurn[handIdx] = gs.turn;
       }
     }

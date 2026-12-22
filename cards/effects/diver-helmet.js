@@ -5,8 +5,8 @@
 //  "The equipped Hero and all cards in its Support
 //   Zones are unaffected by Areas."
 //
-//  This is a PURELY PASSIVE equip — it has no
-//  hooks/active behaviour of its own. The helmet
+//  This is a PURELY PASSIVE equip (its one hook
+//  only re-checks the zone Areas). The helmet
 //  works by every Area card (and the engine, for
 //  engine-level Area rules) consulting
 //  `_diver-helmet-shared.js` and skipping any Hero
@@ -16,8 +16,7 @@
 //  subtype ('Equipment') in server.js
 //  `doPlayArtifact`, not by this module, so no
 //  placement logic is needed here. `isEquip: true`
-//  is declared only so the loader recognises the
-//  module (it has no hooks) and treats it as an
+//  is declared so the loader treats it as an
 //  equip consistently.
 //
 //  When authoring a NEW Area, see CARD_API.md →
@@ -27,6 +26,16 @@
 module.exports = {
   isEquip: true,
   activeIn: ['support'],
+
+  hooks: {
+    // Der Schutz gilt auch nachträglich (Spielgestalter 22.12.2026): Zonen-Wirkungen von Barrel Home / Gigalopolis enden mit dem Anlegen. Die Negation von The Cosmic Depths hebt
+    // die Engine auf (`_areaNegationenAbgleichen`), ATK-Auren gleicht sie ohnehin bei jedem `sync()` ab.
+    onCardEnterZone: async (ctx) => {
+      if (ctx.enteringCard?.id !== ctx.card.id || ctx.toZone !== 'support') return;
+      await require('./_zonen-welt-shared').abgleichen(ctx._engine);
+      ctx._engine.sync();
+    },
+  },
 
   // CPU: Diver Helmet is a binary ON/OFF protection toggle, not a
   // stackable stat stick. `protectiveToggleEquip` tells the CPU equip

@@ -61,7 +61,7 @@ module.exports = {
       // Build unique-name gallery from discard.
       const seen = new Set();
       const gallery = [];
-      for (const n of ps.discardPile) {
+      for (const n of require('./_future-tech-shared').ablageNamen(engine.gs, pi)) {   // umbenannte Prototypes unter ihrem geliehenen Namen
         if (seen.has(baseCardName(n))) continue;
         seen.add(baseCardName(n));
         gallery.push({ name: n, source: 'discard' });

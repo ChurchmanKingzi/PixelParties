@@ -24351,6 +24351,9 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   position: relative;
   z-index: 4;
 }
+/* Karte am LINKEN Rand (Zonenwahl: die Karte, die platziert wird). Auch auf dem Handy sichtbar — dort nur so hoch wie die Box. */
+.panel-zielwahl > .panel-zielwahl-vorschau-links { margin-right: 0; margin-left: calc(-3px - var(--zw-polster-x)); }
+.panel-zielwahl:has(> .panel-zielwahl-vorschau-links) > .panel-zielwahl-griff-l { display: none; }
 .panel-zielwahl-vorschau-rand .card-mini {
   position: absolute;
   top: calc(-3px - var(--zw-polster-y));
@@ -24376,13 +24379,14 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
 }
 /* Rechts liegt jetzt die Karte — der rechte Zieh-Griff entfaellt, der
    linke bleibt. */
-.panel-zielwahl:has(> .panel-zielwahl-vorschau-rand) > .panel-zielwahl-griff-r { display: none; }
+.panel-zielwahl:has(> .panel-zielwahl-vorschau-rand:not(.panel-zielwahl-vorschau-links)) > .panel-zielwahl-griff-r { display: none; }
 /* Niedrige Fenster (Telefon quer): die Helden sind dort nur ~40 px hoch —
    noch dichter, die seitliche Vorschau entfällt (der Titel nennt die
    Karte, der Tooltip bleibt an der Handkarte). */
 @media (max-height: 560px) {
   .first-choice-panel.panel-zielwahl { --zw-polster-y: 5px; --zw-polster-x: 20px; max-width: min(620px, calc(94 * var(--vw))); }
   .panel-zielwahl .panel-zielwahl-vorschau { display: none; }
+  .panel-zielwahl > .panel-zielwahl-vorschau-links { display: block; min-height: 0; }
   .panel-zielwahl .btn { min-height: 0; padding: 4px 10px !important; font-size: 10px !important; }
   /* Als Vorgabe: Text OBEN, Knöpfe DARUNTER (nicht in einer langen Zeile) — mittig, ohne Mittellücke für die Helden (die Box steht fest und wird
      bei Bedarf weggescrollt/-geschoben, siehe unten). */

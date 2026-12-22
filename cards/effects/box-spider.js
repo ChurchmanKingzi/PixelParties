@@ -97,7 +97,7 @@ module.exports = {
       if (!surpriseCounts.has(chosenName)) return;
 
       // Splice from deck, shuffle, place face-down in Surprise Zone.
-      const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', chosenName, { source: CARD_NAME });   // v820: Stapel-Schicht
+      const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', chosenName, { source: CARD_NAME, geheim: true });   // v820: Stapel-Schicht
       if (!_taken_deckIdx) return;
 
       engine.zoneEinsetzen(hps, heroIdx, null, chosenName, { art: 'surprise', ersetzen: true });
@@ -106,29 +106,17 @@ module.exports = {
       // Karte aus As Deck: Ablage/Rueckkehr zu ihm.
       if (feld !== owner) surpriseInst.originalOwner = owner;
 
-      // Per-player deck → Surprise Zone flight. The owner's client
-      // gets the real card image (they just searched for it); the
-      // opponent + spectators see a cardback (per "without showing
-      // it to your opponent"). `_broadcastEvent` would send the same
-      // payload to both sides, so we emit twice with different
-      // `faceDown` flags. Pre-sync flight so the Surprise Zone is
+      // Deck → Surprise Zone flight: the owner sees the real card, everybody
+      // else a cardback WITHOUT the name ("without revealing it").
+      // Pre-sync flight so the Surprise Zone is
       // still empty when the flying card leaves the deck — the
       // engine.sync() after the hook fires lands the card visibly.
-      const ownerSid = gs.players[owner]?.socketId;
-      const oppSid = gs.players[engine.opponentOf(owner)]?.socketId;
-      const basePayload = {
+      require('./_secret-room-shared').flugVerdeckt(engine, owner, {
         owner, cardName: chosenName,
         from: 'deck', to: 'surprise',
         toHeroIdx: heroIdx,
         ...(feld !== owner ? { toOwner: feld } : {}),
-      };
-      if (ownerSid) engine.io.to(ownerSid).emit('play_pile_transfer', basePayload);
-      if (oppSid) engine.io.to(oppSid).emit('play_pile_transfer', { ...basePayload, faceDown: true });
-      if (engine.room?.spectators) {
-        for (const spec of engine.room.spectators) {
-          if (spec.socketId) engine.io.to(spec.socketId).emit('play_pile_transfer', { ...basePayload, faceDown: true });
-        }
-      }
+      });
       // Hold here so the flight animation lands (~700ms) BEFORE we
       // sync the new Surprise Zone state. Without this the diff
       // animator would also try to render the new surprise card

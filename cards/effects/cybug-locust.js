@@ -56,7 +56,7 @@
 //     gefiltert.
 // ═══════════════════════════════════════════
 
-const { deleteCybugFuel, recoverCybugFuel, hasCybugFuel } = require('./_cybug-shared');
+const { cybugKosten, recoverCybugFuel, hasCybugFuel } = require('./_cybug-shared');
 
 const CARD_NAME = 'Cybug LOCUST';
 const FUEL_CARD = "Treasure Hunter's Backpack";
@@ -89,7 +89,21 @@ function freieZonen(gs, pi, heroIdx) {
   return frei;
 }
 
+/** Greift der Effekt in dieser Lage noch? Vor dem Bezahlen und noch einmal beim Auflösen gefragt. */
+function wirkbar(ctx, sourceInfo) {
+  const engine = ctx._engine, pi = ctx.cardOwner;
+  const inst = sourceInfo?.cardInstance;
+  if (!inst || inst.zone !== 'support') return false;
+  if ((inst.controller ?? inst.owner) === pi) return false;   // liegt schon bei uns
+  const seite = ctx.cardHeroOwner ?? pi;   // 29.9.: geliehener Held
+  // Zwischen Auslöser und jetzt kann sich das Brett bewegt haben. Ohne zwei Zonen bliebe die Kreatur ohne Platz.
+  return freieZonen(engine.gs, seite, ctx.cardHeroIdx).length >= benoetigteZonen(engine, seite, ctx.cardHeroIdx, inst.name);
+}
+
 module.exports = {
+  // Aktivierungskosten: vor dem Reaktionsfenster bezahlt, bei Negation nicht erstattet (Spielgestalter 22.12.2026).
+  paySurpriseCost: cybugKosten(FUEL_CARD, wirkbar),
+
   isSurprise: true,
   activeIn: ['surprise', 'support'],
 
@@ -123,7 +137,7 @@ module.exports = {
   },
 
   /**
-   * Kosten zahlen → die Karte auf den Träger umhängen.
+   * Kosten sind bezahlt (`paySurpriseCost`): die Karte auf den Träger umhängen.
    */
   async onSurpriseActivate(ctx, sourceInfo) {
     const engine = ctx._engine;
@@ -133,20 +147,10 @@ module.exports = {
     if (!ps) return null;
 
     const inst = sourceInfo?.cardInstance;
-    if (!inst || inst.zone !== 'support') return null;
-    if ((inst.controller ?? inst.owner) === pi) return null;   // liegt schon bei uns
-
+    if (!wirkbar(ctx, sourceInfo)) return null;
     const traegerHeroIdx = ctx.cardHeroIdx;
     const traegerSeite = ctx.cardHeroOwner ?? pi;   // 29.9.: geliehener Held
     const frei = freieZonen(gs, traegerSeite, traegerHeroIdx);
-    // Erneut prüfen: zwischen Auslöser und jetzt kann sich das Brett
-    // bewegt haben. Ohne zwei Zonen bliebe die Kreatur ohne Platz.
-    if (frei.length < benoetigteZonen(engine, traegerSeite, traegerHeroIdx, inst.name)) return null;
-
-    // Kosten ZUERST. Ist die Kopie zwischenzeitlich weg, scheitert die
-    // Aktivierung sauber und die Karte bleibt beim Gegner.
-    const bezahlt = await deleteCybugFuel(engine, pi, FUEL_CARD);
-    if (!bezahlt) return null;
 
     const ergebnis = await engine.actionTransferAttachment(
       inst, traegerSeite, traegerHeroIdx, frei[0], { sourceName: CARD_NAME, anleger: pi },

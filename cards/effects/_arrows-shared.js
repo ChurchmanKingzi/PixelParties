@@ -274,6 +274,8 @@ function applyArrowsBeforeDamage(engine, source, target, hookCtx) {
   }
 
   // W49a (Ricochet, Folgetreffer): der Betrag steht fest („half as much as the previous one") — der Pfeil-Bonus steckt schon im Vorgaenger.
+  // Verhinderter/negierter Treffer („no damage": `setAmount(0)`, z. B. Guardian Beast Gou) bleibt 0 — außer ein bereitstehender Elixir of Strength schlägt ohnehin durch.
+  if (hookCtx._verhindert && hookCtx.amount <= 0 && !engine._empoweredStrikeHeld(source, hookCtx.type)) flat = 0;
   if (flat && !hookCtx._kettenFolge) {
     hookCtx.amount = Math.max(0, hookCtx.amount + flat);
     if (hookCtx._kBase !== undefined) hookCtx._kBase += flat;   // W50a: Pfeil-Bonus gehoert zur Basis des Kettenbetrags (Ricochet-Kopf)

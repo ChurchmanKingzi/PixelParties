@@ -39,7 +39,7 @@ module.exports = {
     // Build gallery from discard pile — unique names only (1 entry per card name)
     const seen = new Set();
     const gallery = [];
-    for (const name of (ps.discardPile || [])) {
+    for (const name of require('./_future-tech-shared').ablageNamen(gs, pi)) {   // umbenannte Prototypes unter ihrem geliehenen Namen
       if (seen.has(baseCardName(name))) continue;
       seen.add(baseCardName(name));   // W16e (F02-12): Basisname merken ([B]/[W] sind Kosmetik, CARD_API 11.9.)
       gallery.push({ name, source: 'discard' });

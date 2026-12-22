@@ -30,7 +30,7 @@
 //    ausser den hinzugefuegten (bei Namensgleichheit bleibt je hinzugefuegter Karte genau ein Exemplar). Ohne andere Handkarten entfaellt die Wahl.
 //  • Loeschen ist kein Abwurf: Boris und Abwurf-Ersatz greifen nicht. Es FASST aber die Hand des Gegners an: „Ambush the Scout" darf es
 //    negieren (`checkHandInteractionReaction`, verschachtelt). Das Loeschen laeuft ueber `deleteFromPile`
-//    (Rettungs-Fenster wie Ash Worms, Geloescht-Stapel des BESITZERS, Flug).
+//    (Rettungs-Fenster wie Cute Hydra, Geloescht-Stapel des BESITZERS, Flug).
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Control Monitors';

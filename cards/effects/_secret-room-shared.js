@@ -27,7 +27,7 @@
 //  ihr Aufdecken ist ein gewöhnliches Aktivieren). Das heisst im Einzelnen:
 //    • keine `card_reveal`, kein `deckSearchReveal`-Angebot an den Gegner, KEIN `knownToOpponent` an der Karte (der Zustandsversand maskiert sie ihm als „?");
 //    • `takeFromPile` und `handZugangSync` laufen mit `geheim: true`: ihre Logzeilen (`pile_take`, `card_added_to_hand`) tragen dann KEINEN Kartennamen (sie gehen an BEIDE
-//      Spieler); `actionSetSurpriseFromDeck` wird gar nicht benutzt (sein Flug trüge den Namen); die eigenen Logzeilen (`secret_room_set`, `secret_room_hand`) tragen keinen
+//      Spieler); `actionSetSurpriseFromDeck` läuft über `place`; die eigenen Logzeilen (`secret_room_set`, `secret_room_hand`) tragen keinen
 //      Kartennamen;
 //    • die Flüge (`play_pile_transfer`) gehen an den Einsetzenden mit der echten Karte, an alle anderen (Gegner, Zuschauer) verdeckt und OHNE Namen (`flugVerdeckt`);
 //    • die privaten Abfragen (Kartenwahl, Auslöse-Angebot) tragen `_privat: true`: der Zustandsversand schickt ihren Inhalt (Galerie, Karte, Optionen) nur an den
@@ -95,7 +95,8 @@ function flugVerdeckt(engine, placer, daten) {
 async function place(engine, o) {
   // `o.ohneMarke` (Masterpiece, 12.10.): eine ganz GEWÖHNLICHE verdeckte Surprise aus dem Deck — ohne Geheimraum-Marke (kein „add to hand / activate now"-Angebot beim Anvisieren) —,
   // die der Gegner trotzdem nicht sieht (verdeckte Flüge, Logzeile ohne Kartennamen). `o.logTyp`: eigene Logzeile (ohne Kartennamen).
-  const { pi, seite, heroIdx, cardName, source = CARD_NAME, ohneMarke = false, logTyp = 'secret_room_set' } = o;
+  // `o.flugMs`: Wartezeit nach dem Flug (Troop Annihilation legt mehrere im eigenen Takt).
+  const { pi, seite, heroIdx, cardName, source = CARD_NAME, ohneMarke = false, logTyp = 'secret_room_set', flugMs = FLUG_MS } = o;
   const gs = engine.gs;
   const deckPs = gs.players[pi];
   const zonePs = gs.players[seite];
@@ -120,9 +121,9 @@ async function place(engine, o) {
     owner: seite, cardName, from: 'deck', to: 'surprise', toHeroIdx: heroIdx, toSlotIdx: 0,
     ...(seite !== pi ? { fromOwner: pi, toOwner: seite } : {}),
   });
-  engine.log(logTyp, { player: deckPs.username, hero: hero.name });      // KEIN Kartenname
+  engine.log(logTyp, { player: deckPs.username, hero: hero.name, by: source });      // KEIN Kartenname
   engine.sync();
-  await engine._delay(FLUG_MS);
+  if (flugMs > 0) await engine._delay(flugMs);
 
   await engine.runHooks('onCardEnterZone', {
     enteringCard: inst, toZone: 'surprise', toHeroIdx: heroIdx, _skipReactionCheck: true,

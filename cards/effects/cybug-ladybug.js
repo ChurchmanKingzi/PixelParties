@@ -43,7 +43,7 @@
 //     mehrere Cybugs einander nicht auslösen.
 // ═══════════════════════════════════════════
 
-const { deleteCybugFuel, recoverCybugFuel, hasCybugFuel } = require('./_cybug-shared');
+const { cybugKosten, recoverCybugFuel, hasCybugFuel } = require('./_cybug-shared');
 
 const CARD_NAME = 'Cybug LADYBUG';
 const FUEL_CARD = 'Magic Amethyst';
@@ -62,7 +62,15 @@ function alleAbilities(engine) {
   return out;
 }
 
+/** Greift der Effekt in dieser Lage noch? Vor dem Bezahlen und noch einmal beim Auflösen gefragt. */
+function wirkbar(ctx, sourceInfo) {
+  return sourceInfo?.activatorIdx != null && sourceInfo.activatorIdx !== ctx.cardOwner;
+}
+
 module.exports = {
+  // Aktivierungskosten: vor dem Reaktionsfenster bezahlt, bei Negation nicht erstattet (Spielgestalter 22.12.2026).
+  paySurpriseCost: cybugKosten(FUEL_CARD, wirkbar),
+
   isSurprise: true,
   activeIn: ['surprise', 'support'],
 
@@ -86,7 +94,7 @@ module.exports = {
   },
 
   /**
-   * Kosten zahlen → Ability negieren → eine Ability-Kopie abwerfen.
+   * Kosten sind bezahlt (`paySurpriseCost`): Ability negieren → eine Ability-Kopie abwerfen.
    * Die Rückgabe `{ negateEffect: true }` bricht die Aktivierung beim
    * Aufrufer ab.
    */
@@ -96,13 +104,7 @@ module.exports = {
     const pi = ctx.cardOwner;
     const ps = gs.players[pi];
     if (!ps) return null;
-    if (sourceInfo?.activatorIdx == null || sourceInfo.activatorIdx === pi) return null;
-
-    // Kosten ZUERST. Ist die Kopie zwischen Auslöser und jetzt
-    // verschwunden (Rennen), scheitert die Aktivierung sauber und die
-    // Ability läuft normal durch — besser als eine Gratis-Negation.
-    const bezahlt = await deleteCybugFuel(engine, pi, FUEL_CARD);
-    if (!bezahlt) return null;
+    if (!wirkbar(ctx, sourceInfo)) return null;
 
     // Blessing of the Sun: die aktivierte Ability gehört dem Gegner und wird von DIESER Karte betroffen — er darf die Wirkung auf seine Abilities negieren.
     // Gilt dann für den ganzen Effekt: keine Negation der Aktivierung, und auch der Abwurf unten ändert keine Ability des Gegners (Gate in `abilityEntfernungVerhindert`).

@@ -108,6 +108,7 @@ module.exports = {
       const pile = wahl.source;
       if (!karten.some(k => k.name === wahl.cardName && k.source === pile)) break;
       const ok = await engine.deleteFromPile(pi, pile, wahl.cardName, { source: CARD_NAME });
+      if (!ok && !(engine._pileArray(ps, pile) || []).includes(wahl.cardName)) continue;   // hat sich gerettet (Cute Hydra)
       if (!ok) break;
       engine.log('diamond_bonus_delete', { player: ps.username, card: wahl.cardName, from: pile });
     }

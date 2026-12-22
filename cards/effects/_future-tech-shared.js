@@ -86,14 +86,28 @@ const FT_PRAEFIX = 'Future Tech';
  *    `onCardLeaveZone` wäre überschattet.
  *  • Zweite Kopie liegt schon in der Ablage: basis 1, also greift der
  *    Alias erst beim zweiten Eintrag — die Zählung bleibt exakt.
+ *
+ * ★ 22.12.2026: der Alias haftet an DIESER EINEN Karte (`instId`), nicht am
+ * Kartennamen — maßgeblich ist, ob genau ihre Instanz in der Ablage liegt.
+ * Vorher weckte jede weitere gleichnamige Karte den Alias einer ausgerüsteten
+ * Copy Device, und er schlief ein, wenn eine fremde Kopie ging. `basis` gilt nur
+ * noch als Rückfall (Alias ohne Instanz, Spielstand ohne Engine).
  */
 function aktiveAliase(gs, pi) {
   const ps = gs?.players?.[pi];
   const liste = ps?._ftAliase;
   if (!Array.isArray(liste) || liste.length === 0) return [];
   const ablage = ps.discardPile || [];
+  const instanzen = gs._engineRef?.cardInstances;
+  const gezaehlt = {};   // je gedrucktem Namen: nie mehr Aliasse als Kopien im Stapel
   return liste.filter((a) => {
     if (!a || a.turn !== gs.turn) return false;
+    if (a.instId != null && Array.isArray(instanzen)) {
+      const inst = instanzen.find(c => c.id === a.instId);
+      if (!inst || inst.zone !== 'discard' || (inst.originalOwner ?? inst.owner) !== pi) return false;
+      const n = gezaehlt[a.echt] = (gezaehlt[a.echt] || 0) + 1;
+      return ablage.filter(k => k === a.echt).length >= n;
+    }
     if (a.basis == null) return true;               // Altform: wie bisher
     let da = 0;
     for (const k of ablage) if (k === a.echt) da++;
@@ -128,6 +142,45 @@ function zaehleInAblage(gs, pi, name) {
     if (a.echt === name) n--;
   }
   return Math.max(0, n);
+}
+
+/**
+ * ★ Die Ablage so, wie ihre Karten GERADE HEISSEN — parallel zu `discardPile`, je Platz ein Name (Prototypes „change its name to that of any
+ * other card", Copy Device). Spielgestalter 22.12.2026 („Sollte gelten!"): der geliehene Name gilt für JEDE Karte, die Namen in der Ablage liest
+ * (Blueprints, Brainstorming, Infinite Energy Core …), nicht nur für die Zählung des Archetyps. Geändert ist nur der NAME: Kartentyp & Co. liest
+ * man weiter an der gedruckten Karte (`discardPile[i]`). Welche Kopie umbenannt ist, entscheidet dieselbe Zuordnung wie `engine.getDiscardEntries`
+ * (k-ter gleichnamiger Platz = k-te Instanz).
+ */
+function ablageNamen(gs, pi) {
+  const ablage = gs?.players?.[pi]?.discardPile || [];
+  const aliase = aktiveAliase(gs, pi);
+  if (aliase.length === 0) return ablage.slice();
+  const namen = ablage.slice();
+  const belegt = new Set();
+  for (const a of aliase) {
+    const plaetze = [];
+    ablage.forEach((k, i) => { if (k === a.echt) plaetze.push(i); });
+    const inst = (gs._engineRef?.cardInstances || []).filter(c => c.zone === 'discard' && c.name === a.echt && (c.originalOwner ?? c.owner) === pi);
+    let platz = plaetze[inst.findIndex(c => c.id === a.instId)];
+    if (platz === undefined || belegt.has(platz)) platz = plaetze.find(p => !belegt.has(p));
+    if (platz === undefined) continue;
+    belegt.add(platz);
+    namen[platz] = a.als;
+  }
+  return namen;
+}
+
+/**
+ * Platz der Karte, die in der Ablage gerade `name` HEISST: zuerst eine echte (nicht umbenannte) Kopie, sonst eine umbenannte, sonst -1.
+ * Zum Bezahlen/Entnehmen: `engine.takeFromPile(pi, 'discard', platz, …)` — das Ergebnis trägt den GEDRUCKTEN Namen, und nur der wandert weiter
+ * (außerhalb der Ablage gilt der geliehene Name nicht mehr). `filter(gedruckterName)`: weitere Bedingung an die Karte selbst (z. B. „Artifact").
+ */
+function ablagePlatz(gs, pi, name, filter = null) {
+  const ablage = gs?.players?.[pi]?.discardPile || [];
+  const namen = ablageNamen(gs, pi);
+  const passt = (i) => namen[i] === name && (!filter || filter(ablage[i]));
+  const echt = namen.findIndex((n, i) => passt(i) && ablage[i] === name);
+  return echt >= 0 ? echt : namen.findIndex((n, i) => passt(i));
 }
 
 /**
@@ -336,6 +389,8 @@ async function waehleAusNamen(engine, pi, namen, config = {}) {
 module.exports = {
   FT_PRAEFIX,
   zaehleInAblage,
+  ablageNamen,
+  ablagePlatz,
   setzeAblageAlias,
   loescheAblageAlias,
   ablageIdentitaeten,

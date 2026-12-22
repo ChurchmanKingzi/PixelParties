@@ -44,14 +44,32 @@
 //     Hand, ueber `instId` auf GENAU DIESE Kopie gefiltert.
 // ═══════════════════════════════════════════
 
-const { deleteCybugFuel, recoverCybugFuel, hasCybugFuel } = require('./_cybug-shared');
+const { cybugKosten, recoverCybugFuel, hasCybugFuel } = require('./_cybug-shared');
 const { canReviveHero } = require('./_revive-shared');
 
 const CARD_NAME = 'Cybug SCARAB';
 const FUEL_CARD = 'Golden Ankh';
 const REVIVE_HP = 100;
 
+/** Greift der Effekt in dieser Lage noch? Vor dem Bezahlen und noch einmal beim Auflösen gefragt. */
+function wirkbar(ctx, sourceInfo) {
+  const pi = ctx.cardOwner;
+  const zielIdx = sourceInfo?.defeatedHeroIdx;
+  if (zielIdx == null || zielIdx < 0) return false;
+  if ((sourceInfo.defeatedController ?? sourceInfo.defeatedOwner) !== pi) return false;
+  const zielSeite = sourceInfo.defeatedOwner ?? pi;   // 29.9.: Brettseite
+  const gefallen = ctx._engine.gs.players[zielSeite]?.heroes?.[zielIdx];
+  if (!gefallen?.name || gefallen.hp > 0) return false;
+  // Sicherheitsnetz gegen den Fall, dass der Traeger doch der
+  // Gefallene waere — dann gaebe es niemanden, der die Kreatur
+  // aufnimmt.
+  return !(ctx.cardHeroIdx === zielIdx && (ctx.cardHeroOwner ?? pi) === zielSeite);
+}
+
 module.exports = {
+  // Aktivierungskosten: vor dem Reaktionsfenster bezahlt, bei Negation nicht erstattet (Spielgestalter 22.12.2026).
+  paySurpriseCost: cybugKosten(FUEL_CARD, wirkbar),
+
   isSurprise: true,
   activeIn: ['surprise', 'support'],
 
@@ -78,7 +96,7 @@ module.exports = {
   },
 
   /**
-   * Kosten zahlen → den gefallenen Helden mit 100 HP zurueckholen.
+   * Kosten sind bezahlt (`paySurpriseCost`): den gefallenen Helden mit 100 HP zurueckholen.
    */
   async onSurpriseActivate(ctx, sourceInfo) {
     const engine = ctx._engine;
@@ -87,22 +105,10 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps) return null;
 
-    const zielIdx = sourceInfo?.defeatedHeroIdx;
-    if (zielIdx == null || zielIdx < 0) return null;
-    if ((sourceInfo.defeatedController ?? sourceInfo.defeatedOwner) !== pi) return null;
+    if (!wirkbar(ctx, sourceInfo)) return null;
+    const zielIdx = sourceInfo.defeatedHeroIdx;
     const zielSeite = sourceInfo.defeatedOwner ?? pi;   // 29.9.: Brettseite
-    const gefallen = gs.players[zielSeite]?.heroes?.[zielIdx];
-    if (!gefallen?.name || gefallen.hp > 0) return null;
-    // Sicherheitsnetz gegen den Fall, dass der Traeger doch der
-    // Gefallene waere — dann gaebe es niemanden, der die Kreatur
-    // aufnimmt.
-    if (ctx.cardHeroIdx === zielIdx && (ctx.cardHeroOwner ?? pi) === zielSeite) return null;
-
-    // Kosten ZUERST. Ist die Kopie zwischen Auslöser und jetzt
-    // verschwunden, scheitert die Aktivierung sauber und der Held
-    // bleibt gefallen.
-    const bezahlt = await deleteCybugFuel(engine, pi, FUEL_CARD);
-    if (!bezahlt) return null;
+    const gefallen = gs.players[zielSeite].heroes[zielIdx];
 
     const zurueck = await engine.actionReviveHero(zielSeite, zielIdx, REVIVE_HP, {
       source: CARD_NAME,

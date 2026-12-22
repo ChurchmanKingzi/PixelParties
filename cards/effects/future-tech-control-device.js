@@ -40,7 +40,7 @@
 //  knüpft ihn nicht daran.
 // ═══════════════════════════════════════════
 
-const { zaehleInAblage } = require('./_future-tech-shared');
+const { zaehleInAblage, ablagePlatz } = require('./_future-tech-shared');
 
 const CARD_NAME = 'Future Tech Control Device';
 /** Zahl und Takt der Blitze bei der Uebernahme. */
@@ -167,21 +167,21 @@ module.exports = {
       if (!ps) return;
 
       if (zaehleInAblage(gs, pi, CARD_NAME) > 0) {
-        // Eine Kopie aus der eigenen Ablage loeschen — der Preis.
-        const _taken_idx = await engine.takeFromPile(ps, 'discard', CARD_NAME, { source: CARD_NAME, last: true });   // v820: Stapel-Schicht
+        // Eine Kopie aus der eigenen Ablage loeschen — der Preis. Eine umbenannte Prototypes heisst gerade auch so (`ablagePlatz`) und wird unter ihrem gedruckten Namen geloescht.
+        const _taken_idx = await engine.takeFromPile(ps, 'discard', ablagePlatz(gs, pi, CARD_NAME), { source: CARD_NAME });   // v820: Stapel-Schicht
         if (_taken_idx) {
           engine._broadcastEvent('play_pile_transfer', {
-            owner: pi, cardName: CARD_NAME, from: 'discard', to: 'deleted',
+            owner: pi, cardName: _taken_idx.name, from: 'discard', to: 'deleted',
           });
           await engine._delay(420);
-          engine.legeInStapel(ps, 'deleted', CARD_NAME);
+          engine.legeInStapel(ps, 'deleted', _taken_idx.name);
           // ★ Klang zum Loeschen (Als Hinweis 21.8.): der Flug allein
           //   war stumm. Der Loeschklang haengt am LOG-Eintrag
           //   `card_deleted`, nicht an einem `sfx`-Feld des Fluges —
           //   der Client schaltet in seiner Log-Auswertung darauf
           //   (app-shared.jsx ~426). Vorbild `_guardian-beasts-shared`.
           engine.log('card_deleted', {
-            player: ps.username, card: CARD_NAME, by: CARD_NAME,
+            player: ps.username, card: _taken_idx.name, by: CARD_NAME,
           });
           engine.log('ft_control_device_upkeep', {
             player: ps.username, paid: true,

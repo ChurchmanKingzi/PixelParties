@@ -43,11 +43,14 @@
 //     Picker ab, der dieselbe Id zweimal zurückgäbe.
 //     Eine Karte, die schon in einer Surprise Zone liegt, schließt
 //     ihren Namen nicht aus; der Text sagt nichts dazu.
-//   • Gesetzt wird über die neue Primitive
+//   • Gesetzt wird über die Primitive
 //     `engine.actionSetSurpriseFromDeck` — verdeckt, ohne
-//     `card_reveal`. „Ohne sie dem Gegner zu zeigen" ergibt sich
-//     daraus von selbst, weil der Zustandsversand fremde verdeckte
-//     Surprises zu `'?'` maskiert.
+//     `card_reveal`; Flug, Log und Zustand nennen dem Gegner keinen
+//     Namen.
+//   • Wohin jede Surprise kommt, wählt der Spieler (Spielgestalter
+//     22.12.2026), auch die Zones übernommener Heroes
+//     (`engine.freieSurpriseZonen`/`promptSurpriseZone`); bei nur einer
+//     freien Zone ohne Frage.
 //   • Nach dem letzten Setzen wird EINMAL gemischt — die Karten sind
 //     aus dem Deck gesucht.
 // ═══════════════════════════════════════════
@@ -94,21 +97,6 @@ function eigeneKreaturen(engine, pi, ausserInstId) {
     const cd = engine.getEffectiveCardData(c) || cardDB[c.name];   // wirksame Daten (Als Sweep 9.10.)
     return !!(cd && hasCardType(cd, 'Creature'));
   });
-}
-
-/** Freie Surprise Zonen lebender eigener Helden. */
-function freieSurpriseZonen(gs, pi) {
-  const ps = gs.players[pi];
-  const frei = [];
-  for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    if (!hero?.name || hero.hp <= 0) continue;
-    // Kontrolle statt Seite (Styx 28.9.): abgegebene eigene Helden zaehlen nicht.
-    if ((hero.charmedBy ?? hero.permaControlBy ?? pi) !== pi) continue;
-    if (((ps.surpriseZones?.[hi]) || []).length > 0) continue;
-    frei.push(hi);
-  }
-  return frei;
 }
 
 module.exports = {
@@ -197,7 +185,8 @@ module.exports = {
 
     // ── 2. Ebenso viele Surprise Creatures verdeckt aus dem Deck ──
     const cardDB = engine._getCardDB();
-    const zonen = freieSurpriseZonen(gs, pi);
+    if (engine.surprisesLockedFor(pi)) return;   // Arcane Eyes: es darf keine Surprise gesetzt werden — nichts zu fragen
+    const zonen = engine.freieSurpriseZonen(pi);
     const maximal = Math.min(besiegt, zonen.length);
     if (maximal === 0) return;
 
@@ -242,10 +231,13 @@ module.exports = {
       if (!eintrag) continue;
       if (benutzteNamen.has(baseCardName(eintrag.cardName))) continue;   // Namensregel (Basisname)
       // Zonen neu bestimmen: jede Setzung belegt eine.
-      const frei = freieSurpriseZonen(gs, pi);
-      if (frei.length === 0) break;
+      const platz = await engine.promptSurpriseZone(pi, eintrag.cardName, engine.freieSurpriseZonen(pi), {
+        title: CARD_NAME,
+        description: `Choose the Surprise Zone where ${eintrag.cardName} is placed face-down.`,
+      });
+      if (!platz) break;
       const inst = await engine.actionSetSurpriseFromDeck(
-        pi, eintrag.cardName, frei[0], { sourceName: CARD_NAME },
+        pi, eintrag.cardName, platz.heroIdx, { sourceName: CARD_NAME, seite: platz.seite },
       );
       if (!inst) continue;
       benutzteNamen.add(eintrag.cardName);
@@ -265,9 +257,15 @@ module.exports = {
 
   /**
    * CPU: möglichst viele setzen. Bewertet wird nicht — jede Surprise
-   * Creature im Deck ist besser als eine im Deck.
+   * Creature im Feld ist besser als eine im Deck. Platz: ein Hero, der
+   * sie nach Stufe und Schule auch aktivieren kann.
    */
   cpuResponse(engine, kind, payload) {
+    if (kind === 'generic' && payload?.surpriseZone && payload.title === CARD_NAME) {
+      const cd = engine._getCardDB()[payload.showCardLeft];
+      const z = payload.zones.find(x => cd && engine.heroMeetsLevelReq(x.owner, x.heroIdx, cd)) || payload.zones[0];
+      return { owner: z.owner, heroIdx: z.heroIdx, slotIdx: z.slotIdx };
+    }
     if (kind !== 'effectTarget') return undefined;
     const cfg = payload?.config;
     if (!cfg || (cfg.source || cfg.title) !== CARD_NAME) return undefined;
