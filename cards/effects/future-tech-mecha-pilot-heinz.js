@@ -205,6 +205,7 @@ module.exports = {
   async onAscensionBonus(engine, pi, heroIdx /*, hs */) {
     const ps = engine.gs.players[pi];
     if (!ps) return;
+    if (await engine.aufstiegsBonusHandGesperrt(pi, CARD_NAME, 'heinz_bonus_handlocked')) return;   // Handsperre (Kazena …): sichtbar fizzeln (Spielgestalter 22.12.2026)
     const kandidaten = bonusKandidaten(engine, pi);
     if (kandidaten.length === 0) {
       engine.log('heinz_bonus_empty', { player: ps.username });
