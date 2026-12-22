@@ -21,7 +21,7 @@
 //  ── ENTFERNEN VOM BRETT ───────────────────────────────────────────
 //  Das ist ein FREMDER Zugriff auf eine gegnerische Support Zone.
 //  „Defending the Gate" schuetzt davor und wird deshalb ausdruecklich
-//  gefragt (`_isGateShielded`), bevor irgendetwas passiert — die Regel
+//  gefragt (`supportKarteGeschuetzt`), bevor irgendetwas passiert — die Regel
 //  zu Support-Zonen-Effekten verlangt das von jeder Karte, die dort
 //  etwas wegnimmt. Eine fertige „Brett → Deck"-Primitive gibt es nicht
 //  (`actionMoveCard` kennt kein Deck-Ziel), deshalb derselbe Ablauf wie
@@ -110,7 +110,7 @@ module.exports = {
       if (!inst) return;
 
       // „Defending the Gate" schuetzt die Support Zones des Gegners.
-      if (engine._isGateShielded(inst.controller ?? inst.owner)) {
+      if (await engine.supportKarteGeschuetzt(inst, CARD_NAME, pi)) {
         engine.log('destroy_blocked', { card: inst.name, reason: 'Defending the Gate' });
         return;
       }

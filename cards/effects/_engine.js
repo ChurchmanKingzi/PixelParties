@@ -8556,7 +8556,7 @@ class GameEngine {
     // ★ ATT-01/02: EIN Umhaengeweg (`actionTransferAttachment`) statt eines rohen Platztauschs — mit Austritts-/Eintritts-Haken und
     // `attachmentMovedToHost`, damit die Wirkung der Karte (Polymorph-ATK-Bonus, Fluch-ATK-Sperre, Mind-Control-Kontrolle …) mit umzieht.
     const { zoneSlot: _zs, ...restOpts } = opts;
-    const r = await this.actionTransferAttachment(inst, neuOwner, neuHeroIdx, platz, { sourceName: 'Tea', quiet: true, ...restOpts });
+    const r = await this.actionTransferAttachment(inst, neuOwner, neuHeroIdx, platz, { sourceName: 'Tea', quiet: true, ignoreGateShield: true, ...restOpts });   // Folge des gewanderten Status, kein Effekt auf die Karte: kein Tor
     return !!r?.success;
   }
 
@@ -8585,7 +8585,7 @@ class GameEngine {
       }
       return true;
     }
-    return this.sendBoardCardToDiscard(inst, { source: typeof source === 'string' ? { name: source } : source });
+    return this.sendBoardCardToDiscard(inst, { source: typeof source === 'string' ? { name: source } : source, ignoreGateShield: true });   // Folge des geheilten Status
   }
 
   async cleanseAttachmentByKey(key, source, gesperrt) {
@@ -9367,7 +9367,7 @@ class GameEngine {
       const spell = stapelSpell || sourceCardName;
 
       for (const inst of this.cardInstances) {
-        if (inst.zone !== 'support') continue;
+        if (inst.zone !== 'support' || inst.faceDown) continue;
         if (inst.heroIdx !== heroIdx) continue;
         if ((inst.controller ?? inst.owner) !== owner) continue;
         if (!loadCardEffect(inst.name)?.heroSpellWard) continue;
@@ -9446,8 +9446,8 @@ class GameEngine {
       if (hero.hp <= 0) continue;
       if (zielHeld && hero === zielHeld) continue;
       const zones = this.gs.players[physOwner]?.supportZones?.[hi] || [];
-      for (const slot of zones) {
-        if ((slot || []).includes('Light Ball')) return true;
+      for (let si = 0; si < zones.length; si++) {
+        if ((zones[si] || []).includes('Light Ball') && !this.platzVerdeckt(physOwner, hi, si)) return true;
       }
     }
     return false;
@@ -9890,10 +9890,25 @@ class GameEngine {
       }));
   }
 
+  /**
+   * Liegt auf diesem Support-Platz (Brettseite `seite`) eine VERDECKTE Karte (Rha'Bi, Bakhms Slot-Surprise)? Solche Karten haben für niemanden eine Identität:
+   * kein Name, kein Kartentyp, kein Subtyp. Wer Zonen über die Namen in `ps.supportZones` liest, fragt hier; Leser über Instanzen prüfen `inst.faceDown`.
+   */
+  platzVerdeckt(seite, heroIdx, slot) {
+    return this.cardInstances.some(c => c.faceDown && c.zone === ZONES.SUPPORT && c.heroIdx === heroIdx && c.zoneSlot === slot && this.physicalSide(c) === seite);
+  }
+
+  /** Namen der OFFENEN Support-Karten eines Helden (flach, Brettseite `seite`), verdeckte Plätze ausgelassen — s. `platzVerdeckt`. */
+  offeneSupportNamen(seite, heroIdx) {
+    const zonen = this.gs.players[seite]?.supportZones?.[heroIdx] || [];
+    return zonen.flatMap((slot, si) => ((slot || []).length > 0 && !this.platzVerdeckt(seite, heroIdx, si)) ? slot : []);
+  }
+
   supportCardScript(owner, heroIdx, cardName) {
-    const inst = this.cardInstances.find(c =>
-      c.zone === 'support' && c.heroIdx === heroIdx && c.name === cardName
-      && (c.owner === owner || c.controller === owner));
+    const passt = (c) => c.zone === 'support' && c.heroIdx === heroIdx && c.name === cardName
+      && (c.owner === owner || c.controller === owner);
+    const inst = this.cardInstances.find(c => passt(c) && !c.faceDown);
+    if (!inst && this.cardInstances.some(passt)) return null;   // liegt dort nur verdeckt: keine Identität
     return loadCardEffect(inst?.counters?._effectOverride || cardName);
   }
 
@@ -12435,7 +12450,7 @@ class GameEngine {
               if (!script?.lethalProtection) continue;
               const inst = this.cardInstances.find(c =>
                 c.name === cardName && c.owner === targetOwner
-                && c.zone === 'support' && c.heroIdx === heroIdx
+                && c.zone === 'support' && c.heroIdx === heroIdx && !c.faceDown
               );
               if (inst) protectors.push({ inst, script });
             }
@@ -21634,6 +21649,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       });
       return { success: false, equipRestricted: true };
     }
+
+    // Defending the Gate / Cool Birthday Girl Monia: der Gegner hängt eine Support-Karte um (Loot the Princess, Treasure Theft, Secret Spell Book, Cybug LOCUST).
+    if (!opts.ignoreGateShield && await this.supportKarteGeschuetzt(inst, opts.sourceName, opts.sourceOwner ?? opts.anleger)) return { success: false, gateShielded: true };
 
     const cardName = inst.name;
     const srcHeroIdx = inst.heroIdx;
@@ -35757,7 +35775,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const helden = new Set(this.heroesControlledBy(playerIdx).map(h => `${h.physOwner}:${h.heroIdx}`));
     let n = 0;
     for (const inst of (this.cardInstances || [])) {
-      if (!inst || inst.zone !== ZONES.SUPPORT || !passt(inst)) continue;
+      if (!inst || inst.zone !== ZONES.SUPPORT || inst.faceDown || !passt(inst)) continue;
       if (helden.has(`${this.physicalSide(inst)}:${inst.heroIdx}`)) n++;
     }
     return n;
@@ -36187,7 +36205,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const key = _sc?.playLimitKey;
     if (!key) return false;
     if (this.gs.hoptUsed?.[`${key}:${playerIdx}`] === this.gs.turn) return true;
-    return this.cardInstances.some(c => c.name === cardName && c.zone === ZONES.SUPPORT
+    return this.cardInstances.some(c => c.name === cardName && c.zone === ZONES.SUPPORT && !c.faceDown
       && c.turnPlayed === this.gs.turn && (c.controller ?? c.owner) === playerIdx);
   }
 
@@ -36684,6 +36702,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   isChoosableAsCreature(inst, cd) {
+    if (inst?.faceDown && inst.zone === ZONES.SUPPORT) return false;   // verdeckt: keine Identität (`platzVerdeckt`)
     if (cd && hasCardType(cd, 'Creature')) return true;
     if (!inst?.name) return false;
     return !!loadCardEffect(inst.counters?._effectOverride || inst.name)?.choosableAsCreature;
@@ -42750,7 +42769,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * @param {object} [inst] Instanz — nur auf dem Brett zaehlt die Umdeutung
    */
   countsAsAbilityInZone(cardName, inst) {
-    if (inst && inst.zone !== 'support') return false;
+    if (inst && (inst.zone !== 'support' || inst.faceDown)) return false;
     try { return !!loadCardEffect(cardName)?.countsAsAbilityInZone; }
     catch { return false; }
   }
@@ -42775,7 +42794,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   collectSupportZoneAbilities(pi, heroIdx = null) {
     const out = [];
     for (const inst of this.cardInstances) {
-      if (inst.zone !== 'support') continue;
+      if (inst.zone !== 'support' || inst.faceDown) continue;
       if (pi != null && inst.owner !== pi) continue;
       if (heroIdx != null && inst.heroIdx !== heroIdx) continue;
       // v771: ECHTE Abilities in einer Support Zone (Xal, Xalibur)
@@ -43244,6 +43263,20 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (zielInst && require('./_monia-geburtstag-shared').geschuetzt(this, zielInst)) return this._gateQuelleIstGegner(targetOwnerIdx, quelleBesitzer);
     if (this.gs._gateShieldActive !== targetOwnerIdx) return false;
     return this._gateQuelleIstGegner(targetOwnerIdx, quelleBesitzer);   // v1377
+  }
+
+  /**
+   * EINE Frage für jeden Weg, der eine Support-Karte ohne `actionDestroyCard`/`actionMoveCard`/`actionTransferCreature` anfasst (Brett → Hand, Ablegen, Umhängen): öffnet das Tor von
+   * Defending the Gate bzw. Monias Fenster für genau diese Karte und meldet, ob sie für diesen Effekt unbetroffen bleibt. Mehrfach fragen ist unschädlich (Annahme und Ablehnung gelten je Effekt).
+   * @param {number} [quelleOwner] Spieler des wirkenden Effekts; eigene Effekte fragen nie.
+   */
+  async supportKarteGeschuetzt(inst, quellName, quelleOwner) {
+    if (!inst || inst.zone !== ZONES.SUPPORT) return false;
+    const seite = inst.controller ?? inst.owner;
+    await this._triggerGateCheck(seite, quellName || null, quelleOwner, null, inst);
+    if (!this._isGateShielded(seite, quelleOwner, inst)) return false;
+    this.log('move_blocked', { card: inst.name, by: quellName || null, reason: 'Defending the Gate' });
+    return true;
   }
 
   /**
@@ -48992,7 +49025,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   _surpriseReduktionGesperrt(targetInfo, source) {
     for (const inst of this.cardInstances) {
-      if (!inst || inst.zone !== ZONES.SUPPORT) continue;
+      if (!inst || inst.zone !== ZONES.SUPPORT || inst.faceDown) continue;
       let sc = null;
       try { sc = loadCardEffect(inst.name); } catch { sc = null; }
       if (typeof sc?.sperrtSurpriseReduktion !== 'function') continue;
@@ -50340,7 +50373,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             // ihren Namen in den Support Zonen suchte, findet sich unter
             // geliehener Identitaet sonst nicht selbst.
             const rxInst = this.cardInstances.find(c =>
-              c.zone === 'support' && c.heroIdx === hi && c.name === cardName
+              c.zone === 'support' && c.heroIdx === hi && c.name === cardName && !c.faceDown
               && this.physicalSide(c) === seite && !_rxBenutzt.has(c.id)) || null;
             if (rxInst) _rxBenutzt.add(rxInst.id);
             // ★ Override-bewusst (v575): eine Copy Device, die zu einer
@@ -56847,7 +56880,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Tokens, unsichtbare Traegerinstanzen. Gemeinsame Frage fuer Anti Magic Enchantment und Lunatic Hawk.
    */
   istEquipArtifact(inst) {
-    if (!inst || inst.zone !== ZONES.SUPPORT) return false;
+    if (!inst || inst.zone !== ZONES.SUPPORT || inst.faceDown) return false;   // verdeckt: keine Identität (`platzVerdeckt`)
     if (inst.counters?._keinEquip || inst.counters?._gainedEffectOnly) return false;
     const cd = this.getEffectiveCardData(inst) || this._getCardDB()[inst.name];
     if (!cd) return false;
@@ -56857,6 +56890,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   isEquipInZone(cardName, inst) {
+    if (inst?.faceDown && inst.zone === ZONES.SUPPORT) return false;   // verdeckt: keine Identität (`platzVerdeckt`)
     if (inst?.counters?._keinEquip) return false;   // W52a (Al): Tempelunas angehaengte Fee ist ANGEHAENGT, kein Equip/Artifact (trotz `treatAsEquip` als Traeger des Heldeneffekts)
     if (inst?.counters?.treatAsEquip) return true;
     const cd = this._getCardDB()[cardName];
@@ -57136,6 +57170,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           const _kp = this.kreaturImPlatz(seite, hi, si);   // Darion: Kreatur im Equip-Stapel (Moana)
           const inst = _kp.inst;
           if (_kp.stapel && !inst) continue;
+          if (inst?.faceDown) continue;   // verdeckt: keine Identität, also keine Kreatur (`platzVerdeckt`)
           // Eine Karte ohne Instanz gilt wie bisher als Kreatur der Zonenseite.
           if (inst ? this.kontrolleurVon(inst) !== playerIdx : seite !== playerIdx) continue;
           const cd = (inst ? this.getEffectiveCardData(inst) : null) || cardDB[inst ? inst.name : slot[0]];
@@ -57275,6 +57310,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (opts.fenster && zone === ZONES.SUPPORT && !(await this.kreaturBetroffen(inst, 'destroy', opts.source ?? opts.sourceName ?? null, { sourceOwner: opts.sourceOwner, detail: 'discard' }))) return false;
     // W73d (Leafagami Snake): die Ability bleibt liegen, der Kontrolleur zieht — der Abwurf gilt für den Aufrufer (Kosten!) trotzdem als erfolgt.
     if (await this.abilityEntfernungVerhindert(inst, ZONES.DISCARD, opts)) return true;
+    // Defending the Gate / Cool Birthday Girl Monia: eine Karte des GEGNERS schickt eine Support-Karte in die Ablage (Overheat, Pressure Projectile, Exorcism …). Eigene Kosten/Effekte fragen nie.
+    if (zone === ZONES.SUPPORT && !opts.ignoreGateShield
+        && await this.supportKarteGeschuetzt(inst, opts.sourceName || opts.source?.name || (typeof opts.source === 'string' ? opts.source : null), this._gateQuelleVon(opts.source, opts))) return false;
     let welkT0 = 0;   // Sendezeit des Verwelken-Ereignisses (0 = keines gesendet)
     // ★ 16.12.2026 (Homecoming): Fenster VOR dem Vorab-Flug zur Ablage; wird die Karte heimgeholt, fliegt sie nur einmal, vom Brett auf ihren Handplatz.
     if (zone === ZONES.SUPPORT) await this._checkCreatureLeftBoardHandReactions(inst, { fromZone: ZONES.SUPPORT, fromOwner: this.physicalSide(inst), fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot, toZone: 'discard', source: opts.source ?? opts.sourceName ?? null, sourceOwner: opts.sourceOwner });
@@ -57408,7 +57446,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const zonen = ps.supportZones[hi] || [];
       for (let si = 0; si < zonen.length; si++) {
         const slot = zonen[si] || [];
-        if (slot.length === 0) continue;
+        if (slot.length === 0 || this.platzVerdeckt(playerIdx, hi, si)) continue;
         // ★ Darion: ein Platz mit MEHREREN Equips — ein Ziel je Platz, dahinter alle Equips, die den Filter erfuellen (`_erlaubteInstanzen`; die Rueckfrage
         // „welches?" stellt `_disambiguateStackedTargets`).
         const eqAlle = slot.length > 1 ? require('./_equip-stack-shared').equipsAt(this, playerIdx, hi, si) : [];
@@ -60216,7 +60254,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    *  frozen / stunned, not face-down, alive HP). */
   _heroHasSmugbethBoost(playerIdx, heroIdx) {
     for (const inst of this.cardInstances) {
-      if (inst.zone !== 'support') continue;
+      if (inst.zone !== 'support' || inst.faceDown) continue;
       if ((inst.controller ?? inst.owner) !== playerIdx) continue;
       if (inst.heroIdx !== heroIdx) continue;
       const script = loadCardEffect(inst.name);
@@ -60355,7 +60393,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const cardDB = this._getCardDB();
     for (let z = 0; z < supZones.length; z++) {
       const slot = supZones[z] || [];
-      if (slot.length === 0 || slot[0] !== abilityName) continue;
+      if (slot.length === 0 || slot[0] !== abilityName || this.platzVerdeckt(playerIdx, heroIdx, z)) continue;
       const cd = cardDB[slot[0]];
       if (!cd || !hasCardType(cd, 'Ability')) continue;
       return { zoneKind: 'support', slotIdx: z, level: slot.length };
@@ -60377,10 +60415,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     const zonen = ps?.supportZones?.[heroIdx] || [];
     const cardDB = this._getCardDB();
     const out = [];
-    for (const slot of zonen) {
+    for (const [si, slot] of zonen.entries()) {
       if (!slot || slot.length === 0) continue;
       const cd = cardDB[slot[0]];
-      if (!cd || !hasCardType(cd, 'Ability')) continue;
+      if (!cd || !hasCardType(cd, 'Ability') || this.platzVerdeckt(playerIdx, heroIdx, si)) continue;
       out.push([...slot]);
     }
     return out;
@@ -60481,7 +60519,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const slot = sup[z];
         if (!slot || slot.length === 0) continue;
         const cd = db[slot[0]];
-        if (!cd || !hasCardType(cd, 'Ability')) continue;
+        if (!cd || !hasCardType(cd, 'Ability') || this.platzVerdeckt(seite, heroIdx, z)) continue;
         out.push({ art: 'support', slot: z, namen: slot });
       }
     }
@@ -62625,7 +62663,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const db = this._getCardDB();
     for (let z = 0; z < sup.length; z++) {
       const slot = sup[z] || [];
-      if (slot.length > 0 && slot[0] === abilityName && db[abilityName] && hasCardType(db[abilityName], 'Ability')) {
+      if (slot.length > 0 && slot[0] === abilityName && db[abilityName] && hasCardType(db[abilityName], 'Ability') && !this.platzVerdeckt(playerIdx, heroIdx, z)) {
         return { art: 'support', slot: z, level: slot.length };
       }
     }
@@ -66565,7 +66603,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // N3-12 (W24): Beobachter des Abgangs fremder Ausruestung (Skript-Flag `seesEquipLeaveOnHeroDeath`, Spirit of the Shattered Trident:
         // „would be moved from the board to anywhere except your hand … add them back") hoeren den Heldentod-Abgang ebenfalls — gezielt je
         // Beobachter (`_onlyCard`), nicht an alle Lauscher (die obige Meldung gilt bewusst nur dem Abgaenger). Umleitung ueber `inst._returnToHand`.
-        for (const beob of this.cardInstances.filter(c => c.zone === 'support' && c.id !== inst.id && loadCardEffect(c.name)?.seesEquipLeaveOnHeroDeath)) {
+        for (const beob of this.cardInstances.filter(c => c.zone === 'support' && !c.faceDown && c.id !== inst.id && loadCardEffect(c.name)?.seesEquipLeaveOnHeroDeath)) {
           await this.runHooks(HOOKS.ON_CARD_LEAVE_ZONE, {
             _onlyCard: beob, card: beob, leavingCard: inst,
             fromZone: 'support', toZone: 'discard', fromHeroIdx: hi, fromOwner: inst.owner, fromZoneSlot: inst.zoneSlot ?? -1,
@@ -66658,7 +66696,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const NACHWIRKUNGEN = new Set(['blessed_skill', 'second_action_grant', 'calm', 'calm_ready', 'doomed']);   // `doomed`: die ATK-Sperre (Doomed Pirate) bleibt über den Tod hinaus
       if (hero.buffs && typeof hero.buffs === 'object') {
         const bleibtAmHelden = (quelle) => typeof quelle === 'string' && quelle
-          && this.cardInstances.some(c => c.owner === pi && c.zone === 'support'
+          && this.cardInstances.some(c => c.owner === pi && c.zone === 'support' && !c.faceDown
             && c.heroIdx === hi && c.name === quelle);
         let geraeumt = false;
         for (const key of Object.keys(hero.buffs)) {
@@ -69073,7 +69111,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ps = this.gs.players[pi];
     if (!ps) return false;
     for (const inst of this.cardInstances) {
-      if (inst.owner !== pi || inst.zone !== ZONES.SUPPORT) continue;
+      if (inst.owner !== pi || inst.zone !== ZONES.SUPPORT || inst.faceDown) continue;
       if (inst.heroIdx !== heroIdx) continue;
       const script = loadCardEffect(inst.name);
       if (typeof script?.grantsAscensionSkip !== 'function') continue;

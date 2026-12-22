@@ -265,7 +265,7 @@ function istEquipKartenname(cardName) {
 
 /** Liegt `inst` als umhaengbares Equip in einer Support Zone? (nicht `counters.immovable`, kein Token, nicht Tempelunas Fee; `treatAsEquip` = als Equip angelegter Held, Initiation Ritual) */
 function istUmhaengbaresEquip(engine, inst) {
-  if (!inst || inst.zone !== 'support') return false;
+  if (!inst || inst.zone !== 'support' || inst.faceDown) return false;   // verdeckte Karte (Rha'Bi): für niemanden ein Equip
   if (inst.counters?.immovable) return false;
   // W52a (Al, 22.10.2026): Tokens werden NIE umgehaengt („Generell sollten Tokens ausgenommen sein!"); Tempelunas angehaengte Fee ist kein Equip (`_keinEquip`).
   if (engine.isTokenCard(inst)) return false;
@@ -356,6 +356,17 @@ function umhaengZielHelden(engine, inst, opts = {}) {
 async function fuehreUmhaengenAus(engine, plan, opts = {}) {
   const gs = engine.gs;
   const anleger = opts.anleger;
+  // Defending the Gate / Cool Birthday Girl Monia: hängt der GEGNER die Karte um (Slippery Fridge), bleibt eine geschützte liegen; die übrigen wandern.
+  {
+    const frei = [];
+    for (const m of plan) if (!(await engine.supportKarteGeschuetzt(m.inst, opts.quelle, anleger))) frei.push(m);
+    // Tausch: ein Zielplatz, den eine geschützte Karte nun doch nicht räumt, ist belegt — auch dieses Equip bleibt dann liegen (Darions Equip-Stapel nimmt trotzdem auf).
+    const bleibtBelegt = (m) => engine.equipPflichtPlatz(m.owner, m.destHeroIdx, m.inst.name) !== m.destSlot
+      && engine.cardInstances.some(c => c.zone === 'support' && engine.physicalSide(c) === m.owner && c.heroIdx === m.destHeroIdx && c.zoneSlot === m.destSlot && !frei.some(f => f.inst === c));
+    for (let i = frei.findIndex(bleibtBelegt); frei.length < plan.length && i >= 0; i = frei.findIndex(bleibtBelegt)) frei.splice(i, 1);
+    plan = frei;
+    if (plan.length === 0) return;
+  }
   // ★ Darion: alle Equips, die zu EINEM Helden mit geteilter Equip-Zone wandern, kommen in EINEN Platz — der Platz des liegenden Stapels, sonst der des ersten Equips dieses
   // Zuges bei ihm (egal, welche freien Plaetze der Aufrufer vergeben hat). Nur Equips teilen; Anhaengsel behalten ihren Platz.
   {

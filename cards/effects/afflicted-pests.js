@@ -107,8 +107,7 @@ module.exports = {
     const tInst = target.cardInstance;
     const tPs = gs.players[tOwner];
 
-    await engine._triggerGateCheck(tOwner, 'Afflicted Pests');
-    if (engine._isGateShielded(tOwner)) return null;
+    if (await engine.supportKarteGeschuetzt(tInst, 'Afflicted Pests', pi)) return null;   // Defending the Gate, Cool Birthday Girl Monia
 
     // Dark purple swarm animation on the target
     engine._broadcastEvent('play_zone_animation', {

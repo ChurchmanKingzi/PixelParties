@@ -615,6 +615,12 @@ function hasArchetype(cd, name) {
   return !!cd && (cd.archetype === name || cd.archetype2 === name);
 }
 
+/** Namen der OFFENEN Support-Karten eines Helden (flach): verdeckte Karten (Rha'Bi, Bakhm) haben keine Identität — `engine.platzVerdeckt`. */
+function offeneSupportNamen(gs, seite, heroIdx, engine = gs?._engineRef) {
+  if (engine?.offeneSupportNamen) return engine.offeneSupportNamen(seite, heroIdx);
+  return (gs?.players?.[seite]?.supportZones?.[heroIdx] || []).flatMap(slot => slot || []);
+}
+
 function hasCardType(cd, type) {
   if (!cd?.cardType) return false;
   if (cd.cardType === type) return true; // Fast path for single-type cards
@@ -1310,7 +1316,7 @@ module.exports = {
   heroAbilityLevel, heroFightingLevel, scaledByLevel,
   STATUS_EFFECTS, getNegativeStatuses, getCleansableStatuses,
   getParalysisStatuses, getTargetingBlockingStatuses, getStatusDamageSourceNames, BUFF_EFFECTS,
-  hasArchetype, hasCardType, hasSpellSchool, SPELL_SCHOOL_ABILITIES, spellSchoolAbilitiesOn, isArtifactCreature, isPileCreature, hasNumericCreatureLevel, isCreatureNegated,
+  hasArchetype, offeneSupportNamen, hasCardType, hasSpellSchool, SPELL_SCHOOL_ABILITIES, spellSchoolAbilitiesOn, isArtifactCreature, isPileCreature, hasNumericCreatureLevel, isCreatureNegated,
   heroCanBeEquipped,
   kontrollRechteVon,
   KONTROLL_RECHTE,

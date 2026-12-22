@@ -6634,10 +6634,11 @@ function sendGameState(room, playerIdx, extra) {
         try { return room.engine.effectiveCardLevel(cd, pi, { surpriseAufBrett: true }); }   // Al 26.10.: verdeckt liegende Surprise AUF DEM BRETT (Spider Hive senkt nur diese)
         catch { return null; }
       }),
-      supportZones: pi === playerIdx ? ps.supportZones : ps.supportZones.map((heroSlots, hi) => (heroSlots || []).map((slot, si) => {
+      supportZones: ps.supportZones.map((heroSlots, hi) => (heroSlots || []).map((slot, si) => {
         if (!slot || slot.length === 0) return slot;
         const inst = room.engine?.cardInstances.find(c =>
           c.owner === pi && c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === si && c.faceDown
+          && (pi !== playerIdx || c.counters?._rhabiPlaced)   // Rha'Bi: auch der Inhaber der Zone sieht nur die Rückseite
         );
         if (inst?.faceDown && !inst.knownToOpponent) return ['?']; // Unknown face-down: show cardback
         return slot;

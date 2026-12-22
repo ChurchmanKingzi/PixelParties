@@ -155,6 +155,8 @@ async function nimmBeute(engine, pi, hs, heroIdx, nutzer) {
   if (!noch || !istZiel(engine, pi, noch, hs, heroIdx)) { engine.log('loot_the_princess_fizzle', { player: ps.username }); engine.sync(); return false; }
   const freiJetzt = umhaengFreieZonen(engine, hs, heroIdx, { cardName: name, instId: inst.id });
   if (!freiJetzt.includes(slot)) slot = freiJetzt[0];
+  // Defending the Gate / Cool Birthday Girl Monia VOR dem Griff fragen (der Umhängeweg fragt selbst; die Antwort gilt für den ganzen Effekt).
+  if (await engine.supportKarteGeschuetzt(noch, CARD_NAME, pi)) { engine.log('loot_the_princess_blocked', { player: ps.username, card: name }); engine.sync(); return false; }
   engine._broadcastEvent('play_zone_animation', {
     type: 'loot_snatch', owner: vonSeite, heroIdx: vonHeldIdx, zoneSlot: noch.zoneSlot, duration: SNATCH_MS,
     nachOwner: hs, nachHeroIdx: heroIdx,

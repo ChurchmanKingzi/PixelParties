@@ -56,11 +56,8 @@ function freieSlots(ps, heroIdx) {
 }
 
 /** Trägt dieser Held den Namen schon? */
-function schonAngelegt(ps, heroIdx, name) {
-  for (const slot of (ps.supportZones?.[heroIdx] || [])) {
-    if ((slot || []).includes(name)) return true;
-  }
-  return false;
+function schonAngelegt(engine, ps, heroIdx, name) {
+  return engine.offeneSupportNamen(engine.gs.players.indexOf(ps), heroIdx).includes(name);   // verdeckte Karten haben keinen Namen
 }
 
 /**
@@ -78,7 +75,7 @@ function kandidaten(gs, pi, heroIdx, engine, seite = pi) {
     if (!cd || !hasCardType(cd, 'Artifact')) continue;
     if ((cd.subtype || '') !== 'Equipment') continue;   // „equippable"
     if (!imDeck.has(name)) continue;                    // Kopie im Deck noetig
-    if (schonAngelegt(gs.players[seite], heroIdx, name)) continue;
+    if (schonAngelegt(engine, gs.players[seite], heroIdx, name)) continue;
     // ★ W16b (A03-futuretech-12): eine Karte mit geliehener Identität (Copy Device als Gun) liegt unter IHREM Namen in der Zone — „no copies
     // equipped" zählt die wirksame Identität (`_effectOverride`), wie der Aufstiegs-Check (`hasEquipped`).
     if (hasEquipped(engine, seite, heroIdx, name)) continue;

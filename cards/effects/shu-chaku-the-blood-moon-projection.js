@@ -10,7 +10,12 @@
 //
 //  Implementation:
 //    • heroEffect opens an artifact-multi-pick
-//      from support zones on this player's side.
+//      from this player's side of the board: Support
+//      Zones, Areas, permanents and own Surprise
+//      Zones (Spielgestalter 22.12.2026: „your side of
+//      the board" meint jede Zone, z. B. Smuggler's Pier).
+//    • Eine verdeckte Karte in einer Support Zone
+//      (Rha'Bi) hat keinen Kartentyp und ist kein Artifact.
 //    • Each bounced artifact is returned to hand
 //      via the standard onCardLeaveZone / pile-
 //      transfer path (actionMoveCard → hand).
@@ -24,6 +29,7 @@
 
 const { hasCardType } = require('./_hooks');
 const { fireReturnBatchHook } = require('./_deepsea-shared');
+const { areaTargetId } = require('./_targeting-shared');
 
 const CARD_NAME = "Shu'Chaku, the Blood Moon Projection";
 
@@ -31,8 +37,14 @@ function _findOwnArtifactInstances(engine, pi) {
   const cardDB = engine._getCardDB();
   const out = [];
   for (const inst of engine.cardInstances) {
-    if (inst.zone !== 'support') continue;
-    if ((inst.controller ?? inst.owner) !== pi) continue;
+    if (inst.zone === 'support') {
+      if (inst.faceDown) continue;   // verdeckt: keine Identität (Rha'Bi)
+    } else if (inst.zone === 'surprise') {
+      if (inst.owner !== pi || (inst.originalOwner ?? pi) !== pi) continue;   // nur eigene (bekannte) Surprises: Shield of Wisdom
+    } else if (inst.zone === 'permanent') {
+      if (inst.counters?._teleportalUntil != null) continue;   // Teleportal: die Karte wartet nur, sie liegt nicht auf dem Brett
+    } else if (inst.zone !== 'area') continue;
+    if ((inst.controller ?? inst.owner) !== pi || inst.counters?.immovable) continue;
     const cd = cardDB[inst.name];
     // Zaehlt in der Support-Zone als Ability -> kein Artifact-Ziel.
     if (engine.countsAsAbilityInZone(inst.name, inst)) continue;
@@ -40,6 +52,19 @@ function _findOwnArtifactInstances(engine, pi) {
     out.push(inst);
   }
   return out;
+}
+
+/** Ziel-ID und -Typ einer Karte, wie sie der Client für ihre Zone kennt (Support Zone: Brettseite). */
+function zielFuer(engine, inst) {
+  const basis = { owner: inst.owner, heroIdx: -1, cardName: inst.name, cardInstance: inst };
+  if (inst.zone === 'area') {
+    const platz = (engine.gs.areaZones?.[inst.owner] || []).indexOf(inst.name);
+    return platz < 0 ? null : { ...basis, id: areaTargetId(inst.owner, platz), type: 'area', slotIdx: platz };
+  }
+  if (inst.zone === 'permanent') return { ...basis, id: `perm-${inst.owner}-${inst.counters?.permId || inst.id}`, type: 'perm' };
+  if (inst.zone === 'surprise') return { ...basis, id: `surprise-${inst.owner}-${inst.heroIdx}`, type: 'surprise', heroIdx: inst.heroIdx };
+  const seite = engine.physicalSide(inst);
+  return { ...basis, id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, _erlaubteInstanzen: [inst.id] };
 }
 
 module.exports = {
@@ -71,14 +96,11 @@ module.exports = {
     // Engine („welches?", bei „any number" Karte fuer Karte) setzt `cardInstance` und `_zusatzInstanzen` (`engine.gewaehlteInstanzen`). Gelesen wurde vorher nur EINE Karte je Platz.
     const targets = [];
     for (const inst of artifacts) {
-      const id = `equip-${pi}-${inst.heroIdx}-${inst.zoneSlot}`;
-      const schon = targets.find(t => t.id === id);
-      if (schon) { schon._erlaubteInstanzen.push(inst.id); continue; }
-      targets.push({
-        id, type: 'equip', owner: pi,
-        heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
-        cardName: inst.name, cardInstance: inst, _erlaubteInstanzen: [inst.id],
-      });
+      const neu = zielFuer(engine, inst);
+      if (!neu) continue;
+      const schon = targets.find(t => t.id === neu.id);
+      if (schon) { schon._erlaubteInstanzen?.push(inst.id); continue; }
+      targets.push(neu);
     }
     const selectedIds = await engine.promptEffectTarget(pi, targets, {
       title: CARD_NAME,
@@ -93,26 +115,33 @@ module.exports = {
     const chosenInsts = [];
     for (const id of selectedIds) {
       const ziel = targets.find(t => t.id === id);
-      for (const inst of engine.gewaehlteInstanzen(ziel)) if (!chosenInsts.includes(inst)) chosenInsts.push(inst);
+      if (!ziel) continue;
+      for (const inst of (ziel.type === 'equip' ? engine.gewaehlteInstanzen(ziel) : [ziel.cardInstance])) if (!chosenInsts.includes(inst)) chosenInsts.push(inst);
     }
     if (chosenInsts.length === 0) return false;
 
     let totalCost = 0;
     const returnedNames = [];
+    const zurueck = [];
     for (const inst of chosenInsts) {
-      totalCost += (cardDB[inst.name]?.cost || 0);
-      returnedNames.push(inst.name);
+      const name = inst.name;
+      const vorher = inst.zone;
       // Bounce via actionMoveCard — flag _returnToHand routes it to hand.
       inst._returnToHand = true;
       await engine.actionMoveCard(inst, 'discard');
+      if (inst.zone === vorher) { delete inst._returnToHand; continue; }   // Bewegung verhindert: kein Rabatt für diese Karte
+      totalCost += (cardDB[name]?.cost || 0);
+      returnedNames.push(name);
+      zurueck.push(inst);
     }
+    if (zurueck.length === 0) return true;
 
     // Apply / stack cost reduction.
     ps._nextArtifactCostReduction = (ps._nextArtifactCostReduction || 0) + totalCost;
     ps._nextArtifactCostReductionTurn = gs.turn;
 
     // Fire the batch hook so Teppes / Siphem tally once for the event.
-    await fireReturnBatchHook(engine, pi, returnedNames, chosenInsts, CARD_NAME);
+    await fireReturnBatchHook(engine, pi, returnedNames, zurueck, CARD_NAME);
 
     engine._broadcastEvent('play_zone_animation', {
       type: 'gold_sparkle', owner: ctx.cardHeroOwner ?? pi, heroIdx: ctx.cardHeroIdx, zoneSlot: -1,   // Styx 28.9.: Brettseite

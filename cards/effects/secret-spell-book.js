@@ -76,7 +76,7 @@ function artVon(engine, inst) {
 
 /** Ist `inst` von der Übernahme betroffen? */
 function istBetroffen(engine, pi, inst) {
-  if (!inst || (inst.zone !== 'support' && inst.zone !== 'area')) return false;
+  if (!inst || inst.faceDown || (inst.zone !== 'support' && inst.zone !== 'area')) return false;   // verdeckt: keine Identität
   if ((inst.originalOwner ?? inst.owner) !== pi) return false;
   if ((inst.controller ?? inst.owner) === pi) return false;
   if (engine.isOmniImmune(inst, pi) || engine.controlIsLocked(inst)) return false;
@@ -186,6 +186,8 @@ async function uebernimm(engine, pi, inst, ergebnis) {
     }
     return;
   }
+  // Defending the Gate / Cool Birthday Girl Monia: eine geschützte Karte bleibt ganz unberührt — auch kein Kontrollwechsel am Platz.
+  if (await engine.supportKarteGeschuetzt(inst, CARD_NAME, pi)) return;
   const art = artVon(engine, inst);
   // W53a: Nicht-Kreatur-Tokens (W52a) und Tempelunas angehängte Fee werden nie umgesetzt (`actionTransferAttachment` lehnt sie ab) — die Platzfrage entfällt, die Kontrolle wechselt trotzdem.
   const festgesetzt = art !== 'creature' && (engine.isTokenCard(inst) || !!inst.counters?._keinEquip);

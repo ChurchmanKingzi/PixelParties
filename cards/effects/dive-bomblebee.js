@@ -153,8 +153,7 @@ async function runOpponentDeathPayload(engine, inst, opts = {}) {
   // Defending the Gate: support-zone targets only (ability-zone displacement
   // is outside the gate's scope, which protects Support Zone cards).
   if (fromZone === 'support') {
-    await engine._triggerGateCheck(targetInst.controller ?? targetInst.owner, CARD_NAME);
-    if (engine._isGateShielded(targetInst.controller ?? targetInst.owner)) {
+    if (await engine.supportKarteGeschuetzt(targetInst, CARD_NAME, pi)) {   // auch Cool Birthday Girl Monia
       engine.log('dive_bomblebee_blocked', {
         player: gs.players[pi]?.username,
         target: cardName, reason: 'Defending the Gate',

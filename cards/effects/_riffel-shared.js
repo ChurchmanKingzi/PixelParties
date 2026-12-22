@@ -31,7 +31,7 @@ function findBaseRiffel(engine, pi, heroIdx) {
 /** Nach EFFEKTIVER Identitaet (Copy Device legt fremde Namen als Override). */
 function hasEquipped(engine, owner, heroIdx, name, excludeInstId) {
   return engine.cardInstances.some(c =>
-    c.id !== excludeInstId && c.owner === owner && c.zone === 'support'
+    c.id !== excludeInstId && c.owner === owner && c.zone === 'support' && !c.faceDown   // verdeckt: keine Identität
     && c.heroIdx === heroIdx && (c.counters?._effectOverride || c.name) === name);
 }
 

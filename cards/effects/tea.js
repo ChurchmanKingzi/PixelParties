@@ -240,7 +240,7 @@ module.exports = {
         // Kein Umzug → die Regel fuer geheilte Anhaengsel-Status greift:
         // Ablage des urspruenglichen Besitzers, mit Flug.
         if (!umgezogen && inst.zone === 'support') {
-          await engine.sendBoardCardToDiscard(inst, { source: { name: 'Tea' } });
+          await engine.sendBoardCardToDiscard(inst, { source: { name: 'Tea' }, ignoreGateShield: true });
         }
       }
     };
@@ -373,7 +373,7 @@ module.exports = {
         ? await engine.anhaengselUmziehen(inst, secondTarget.owner, secondTarget.heroIdx, { anleger: pi, ...(wunschZone != null ? { zoneSlot: wunschZone } : {}) })
         : false;
       if (!ok && inst.zone === 'support') {
-        await engine.sendBoardCardToDiscard(inst, { source: { name: 'Tea' } });
+        await engine.sendBoardCardToDiscard(inst, { source: { name: 'Tea' }, ignoreGateShield: true });
       } else if (ok) {
         // Der Status am neuen Traeger gehoert jetzt dieser Karte.
         const neuHero = engine.gs.players[secondTarget.owner]?.heroes?.[secondTarget.heroIdx];
