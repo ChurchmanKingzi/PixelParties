@@ -295,6 +295,14 @@
     og.putImageData(im, 0, 0); return out;
   }
 
+  // Welche Blätter ein Sprite mit Blattnummer braucht: [Fassung der Tageszeit, Nachmittagsfassung]. Hat es für eine Tageszeit keine eigene Zeile (Stücke, die der Wirt aus
+  // einem Blatt schneidet, z. B. die Front des Deckshauses der Fähre), zeichnet drawObj es vom Nachmittagsblatt. Nachgesehen wird je Sprite, nie an der Länge der Tabellen:
+  // die wächst, sobald irgendein Modul eine Zeile für ein eigenes Sprite anhängt (Spielgestalter 22.12.2026: morgens fehlten Frontwand und Rettungsboote).
+  function sheetKinds(D, i) {
+    if (!D.ometaP) return [true, false];
+    const own = [0, 1, 2, 3, 4].filter(p => D.ometaP[p] && D.ometaP[p][i]).length;
+    return [own > 0, own < 5];
+  }
   async function create(opt) {
     opt = opt || {};
     const base = opt.base || '', stage = opt.stage; let de = !!opt.german;
@@ -379,7 +387,7 @@
       if (needOf[id]) return needOf[id];
       const m = D.maps[id], a = new Set(), d = new Set(); if (!m) return [[], []];
       const T = tsInfo(id); if (T === undefined) return null;           // das Tileset der Karte wird noch erfragt
-      const add = o => { if (tsHas(T, o[0])) { a.add(T.sheet); return; } const r = D.ometa[o[0]], s = r && r[11]; if (typeof s === 'number' && SH[s]) (o[0] < NBASE ? a : d).add(s); };
+      const add = o => { if (tsHas(T, o[0])) { a.add(T.sheet); return; } const r = D.ometa[o[0]], s = r && r[11]; if (typeof s === 'number' && SH[s]) { const [ph, day] = sheetKinds(D, o[0]); if (ph) a.add(s); if (day) d.add(s); } };
       for (const o of m.objs || []) add(o);
       if (m.states) for (const k of Object.keys(m.states)) for (const o of (m.states[k].drop || []).concat(m.states[k].add || [])) add(o);
       return (needOf[id] = [[...a], [...d]]);
@@ -1542,5 +1550,5 @@
     Object.defineProperties(api, Object.getOwnPropertyDescriptors(cutApi));
     return api;
   }
-  window.CalderaMap = { create, shrink };
+  window.CalderaMap = { create, shrink, sheetKinds };
 })();
