@@ -14,8 +14,12 @@
 //    Wiederholung ist die volle Phase (Ziehen 1, 4 Gold, Phasenende-
 //    Boni); mehrere Directors addieren sich. Nur die EIGENE Phase; eine
 //    negierte Director zaehlt nicht (`isCardEffectActive`).
-//  • ② „another 'Fun-Fun Circus' Creature": nur MEINE (Kontrolleur =
-//    Director-Kontrolleur) — sie kommt auf MEINE Hand.
+//  • ② „another 'Fun-Fun Circus' Creature": JEDE, auch eine des Gegners
+//    (Spielgestalter 22.12.2026) — sie kommt auf die Hand des Director-
+//    Spielers und gehört weiter ihrem wahren Besitzer. Haben beide Spieler
+//    einen Director, wird der aktuelle Zugspieler zuerst gefragt; aktiviert
+//    er, bekommt sein Director die Counter und der andere wird gar nicht
+//    gefragt.
 //  • Zweistufig, jede Stufe optional und nacheinander — jede Stufe wirft ihre
 //    Karte SOFORT ab (Als Vorgabe 29.9.), ohne 500-ms-Glow davor:
 //      1. Abwurf 1 Karte → ALLE Applause Counter der sterbenden Creature
@@ -63,6 +67,40 @@ async function abwerfen(engine, pi, wahl, opts = {}) {
   return !!(await engine.actionDiscardHandCard(pi, wahl.cardName, wahl.handIndex, { source: CARD_NAME, ...opts }));
 }
 
+/**
+ * Die ganze Reaktion EINES Directors (`pi` = sein Kontrolleur) auf den Tod von `tot`.
+ * @returns {Promise<boolean>} true = aktiviert (Stufe 1 bezahlt)
+ */
+async function reagieren(engine, director, pi, tot, toteInst) {
+  const n = zaehler(toteInst);
+
+  // ── Stufe 1: Abwurf → Counter auf den Director ────────────────
+  // Als Vorgabe 29.9.: die gewaehlte Karte wird SOFORT abgeworfen, bevor
+  // die zweite Stufe beginnt. Damit es trotzdem zuegig bleibt: kein
+  // 500-ms-Glow vor dem Abwurf (`_noGlow`) — der Auftritt des Directors
+  // folgt direkt hinter dem Abwurf, und die zweite Frage kommt gleich danach.
+  const wahl1 = await abwurfWaehlen(engine, pi,
+    `${tot.name} was defeated. Discard 1 card to move its ${n} Applause Counter${n === 1 ? '' : 's'} to ${CARD_NAME}?`);
+  if (!wahl1) return false;
+  if (toteInst._deathClaim) return false;   // waehrend der Abfrage weggeschnappt
+  if (!(await abwerfen(engine, pi, wahl1, { _noGlow: true }))) return false;
+  await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source: `director:${tot.instId}` });
+  const bewegt = moveApplause(engine, toteInst, director);
+  engine.log('director_move_applause', {
+    player: engine.gs.players[pi]?.username, from: tot.name, moved: bewegt,
+  });
+
+  // ── Stufe 2: zweiter Abwurf → zurueck auf die Hand ────────────
+  if (toteInst._deathClaim) return true;
+  const wahl2 = await abwurfWaehlen(engine, pi,
+    `Discard a second card to add ${tot.name} back to your hand instead of sending it to the discard pile?`);
+  if (!wahl2 || toteInst._deathClaim) return true;
+  if (!(await abwerfen(engine, pi, wahl2, { _noGlow: true }))) return true;
+  toteInst._deathClaim = { to: 'hand', name: tot.name, owner: pi, by: CARD_NAME };
+  engine.log('director_to_hand', { player: engine.gs.players[pi]?.username, creature: tot.name });
+  return true;
+}
+
 module.exports = {
   activeIn: ['support'],
 
@@ -82,40 +120,28 @@ module.exports = {
       const engine = ctx._engine;
       const director = ctx.card;
       if (!director || director.zone !== 'support') return;
-      const pi = ctx.cardController ?? ctx.cardOwner;
       const tot = ctx.creature;
       if (!tot || tot.instId === director.id) return;
-      if ((tot.controller ?? tot.owner) !== pi) return;        // nur MEINE
+      if (tot._directorGefragt) return;                         // ein anderer Director hat die Runde schon gemacht
       if (!anyName(tot, (n) => istCircus(engine, n))) return;   // Todesdatensatz trägt `zusatzName`
-
       const toteInst = engine.cardInstances.find(c => c.id === tot.instId);
       if (!toteInst || toteInst._deathClaim) return;           // Anspruch schon vergeben
-      const n = zaehler(toteInst);
+      tot._directorGefragt = true;
 
-      // ── Stufe 1: Abwurf → Counter auf den Director ────────────────
-      // Als Vorgabe 29.9.: die gewaehlte Karte wird SOFORT abgeworfen, bevor
-      // die zweite Stufe beginnt. Damit es trotzdem zuegig bleibt: kein
-      // 500-ms-Glow vor dem Abwurf (`_noGlow`) — der Auftritt des Directors
-      // folgt direkt hinter dem Abwurf, und die zweite Frage kommt gleich danach.
-      const wahl1 = await abwurfWaehlen(engine, pi,
-        `${tot.name} was defeated. Discard 1 card to move its ${n} Applause Counter${n === 1 ? '' : 's'} to ${CARD_NAME}?`);
-      if (!wahl1) return;
-      if (toteInst._deathClaim) return;   // waehrend der Abfrage weggeschnappt
-      if (!(await abwerfen(engine, pi, wahl1, { _noGlow: true }))) return;
-      await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source: `director:${tot.instId}` });
-      const bewegt = moveApplause(engine, toteInst, director);
-      engine.log('director_move_applause', {
-        player: engine.gs.players[pi]?.username, from: tot.name, moved: bewegt,
-      });
-
-      // ── Stufe 2: zweiter Abwurf → zurueck auf die Hand ────────────
-      if (toteInst._deathClaim) return;
-      const wahl2 = await abwurfWaehlen(engine, pi,
-        `Discard a second card to add ${tot.name} back to your hand instead of sending it to the discard pile?`);
-      if (!wahl2 || toteInst._deathClaim) return;
-      if (!(await abwerfen(engine, pi, wahl2, { _noGlow: true }))) return;
-      toteInst._deathClaim = { to: 'hand', name: tot.name, owner: pi, by: CARD_NAME };
-      engine.log('director_to_hand', { player: engine.gs.players[pi]?.username, creature: tot.name });
+      // Alle Directors in EINER Runde, der Zugspieler zuerst: aktiviert ein Spieler, wird der andere nicht mehr gefragt.
+      const seite = (c) => (c.id === director.id ? ctx.cardController : null) ?? c.controller ?? c.owner;
+      const directors = engine.cardInstances.filter(c => c.id === director.id
+        || (c.name === CARD_NAME && c.zone === 'support' && !c.faceDown && c.id !== tot.instId && !c._deathResolved && engine.isCardEffectActive(c)));
+      const zugspieler = engine.gs.activePlayer;
+      const reihe = [...new Set(directors.map(seite))].sort((a, b) => (b === zugspieler) - (a === zugspieler));
+      for (const pi of reihe) {
+        let aktiviert = false;
+        for (const d of directors) {
+          if (seite(d) !== pi || d.zone !== 'support' || toteInst._deathClaim) continue;
+          if (await reagieren(engine, d, pi, tot, toteInst)) aktiviert = true;
+        }
+        if (aktiviert) return;
+      }
     },
   },
 };

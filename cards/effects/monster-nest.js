@@ -247,8 +247,8 @@ module.exports = {
      * this one and delete it. This doesn't count as the Creature being
      * defeated."
      *
-     * Nur im EIGENEN Zug — die Kreatur liegt also hoechstens bis zum
-     * Ende der Runde oben, in der sie gelegt wurde.
+     * Am Ende des LAUFENDEN Zugs, auch wenn der Gegner das Nest in seinem
+     * Zug über Singing benutzt hat (Spielgestalter 22.12.2026).
      *
      * Ist die Kreatur inzwischen woanders (gebounct, umgezogen,
      * uebernommen), liegt sie nicht mehr „on top of this one" und wird
@@ -260,7 +260,6 @@ module.exports = {
       const inst = ctx.card;
       if (inst.zone !== ZONES.NESTED) return;
       const pi = inst.controller ?? inst.owner;
-      if (engine.gs.activePlayer !== pi) return;
 
       const oben = nest.coveringInstance(engine, inst);
       if (oben) {

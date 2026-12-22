@@ -168,6 +168,7 @@ module.exports = {
       const summonRes = await engine.summonCreatureWithHooks(
         chosenName, feld, hostHeroIdx, slot,
         {
+          fromHand: true,
           ...(feld !== pi ? { controller: pi } : {}),
           // Skip the post-summon reaction window for these re-summons —
           // the engine helper already guards reentrancy, but this is an
@@ -175,6 +176,11 @@ module.exports = {
           hookExtras: { _skipPostSummonReaction: true, _isClusterSummon: true },
         },
       );
+      if (!summonRes && engine.raeumtNegiert(chosenName)) {   // negiert (Off Duty): die Karte liegt schon an ihrem Ziel, die nächste darf kommen
+        usedNames.add(chosenName);
+        summoned++;
+        continue;
+      }
       if (!summonRes) {
         // Fizzle (zone occupied / beforeSummon refused) — discard the
         // ripped card so we don't lose it silently.

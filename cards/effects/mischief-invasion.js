@@ -431,7 +431,7 @@ module.exports = {
               c.name, chosenSlot.owner, chosenSlot.heroIdx, chosenSlot.slotIdx,
               {
                 source: CARD_NAME,
-                controller: pi,   // Kontrolle statt Seite (Styx 28.9.): Feldseite + Kontrolleur
+                fromHand: true, controller: pi,   // Kontrolle statt Seite (Styx 28.9.): Feldseite + Kontrolleur
                 hookExtras: { _summonedBy: CARD_NAME, _summonedAsAdditional: true },
               },
             );
@@ -440,7 +440,9 @@ module.exports = {
           ps._resolvingCard = prevResolving;
         }
 
-        if (!summonResult?.inst) continue; // beforeSummon refused etc.
+        // Negiert (Off Duty): die Creature liegt schon an ihrem Ziel — die Handkarte ist trotzdem verbraucht (unten ausbuchen), nur ohne Flug und Aktionsmeldung.
+        const negiert = !summonResult?.inst && engine.raeumtNegiert(c.name);
+        if (!summonResult?.inst && !negiert) continue; // beforeSummon refused etc.
 
         // Splice the consumed copy + untrack the hand inst, then play
         // the canonical hand→board flight animation so the visual
@@ -451,6 +453,7 @@ module.exports = {
           ci.owner === pi && ci.zone === 'hand' && ci.name === c.name,
         );
         if (handInst) engine._untrackCard(handInst.id);
+        if (negiert) { engine.sync(); continue; }
         if (realIdx >= 0) {
           engine._broadcastEvent('hand_to_board_fly', {
             ownerIdx: pi, cardName: c.name, handIndex: realIdx,

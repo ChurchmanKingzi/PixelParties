@@ -151,11 +151,17 @@ module.exports = {
 
     let potionCount = 0;
     let totalReturned = 0;
+    // „You cannot draw cards … for the rest of the turn": die Sperre gilt schon, während die Karten zurückgemischt werden (Spielgestalter 22.12.2026) — Zieh-Boni aufs Zurückmischen
+    // (Hatusbal) fallen aus. Nur das eigene Nachziehen des Stabs liegt noch davor.
+    const vorherGesperrt = ps.drawLocked;
+    ps.drawLocked = true;
     if (cardNamesToReturn.length > 0) {
       const mulliganResult = await engine.actionMulliganCards(pi, cardNamesToReturn, selectedSorted.map(s => s.handIndex));
       potionCount = mulliganResult.potionCount || 0;
       totalReturned = mulliganResult.totalReturned || 0;
     }
+
+    ps.drawLocked = vorherGesperrt;
 
     // Bonus +1 always lands on the main-deck pool (same as Leadership
     // Lv3's bonus draw — there's no rules basis for routing it

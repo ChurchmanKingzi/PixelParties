@@ -1650,6 +1650,7 @@ async function tryAscend(engine, helpers, opts = {}) {
   let ascResult = null;
   const actionFn = async () => {
     ascResult = await engine.performAscension(cpuIdx, pick.heroIdx, pick.cardName, pick.handIdx, { fromCreation: pick.fromCreation });
+    if (ascResult?.success) engine._trackTerrorResolvedEffect(cpuIdx, pick.cardName);   // Terror zählt den ausgespielten Ascended Hero (wie `ascend_hero` im Server)
   };
   const committed = await mctsGatedActivation(engine, helpers, `ascend ${pick.cardName}`, actionFn,
     { alwaysCommit: opts.firstOfTurn !== false });

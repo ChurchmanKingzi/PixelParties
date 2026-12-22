@@ -13,7 +13,7 @@
 //  Bauform
 //  ───────
 //  • Das Einnisten ist ein `_deathClaim` mit `to: 'support'` (v679b):
-//    eine BEWEGUNG, kein Summon — kein Ablage-Zwischenstopp, keine
+//    ein „place", dieselbe Creature — kein Ablage-Zwischenstopp, keine
 //    Summoning Sickness, sichtbarer Flug von der Sterbezone in die
 //    neue Zone. Findet sich keine freie Zone beim Toeter, geht die
 //    Paraseed ganz normal auf den Ablagestapel.
@@ -132,11 +132,7 @@ module.exports = {
 
     // ── Zustands-Abgleich ────────────────────────────────────────
     // „While this Creature is in a Hero's Support Zone, that Hero is
-    // Poisoned" ist ein ZUSTAND, kein Ausloeser. Ein Weg fuehrt ohne
-    // Eintritts-Hook in die Zone: der Kadaver-Anspruch unten
-    // (`_deathClaim`) ist per Engine-Entscheidung (v699) eine reine
-    // Bewegung und feuert `onCardEnterZone` ausdruecklich NICHT.
-    // Deshalb gleicht die Karte ihren Zustand zusaetzlich zu jedem
+    // Poisoned" ist ein ZUSTAND, kein Ausloeser. Deshalb gleicht die Karte ihren Zustand zusaetzlich zu jedem
     // Zug- und Phasenbeginn ab.
     onTurnStart: async (ctx) => { await syncAllParaseedPoison(ctx._engine); },
     onPhaseStart: async (ctx) => { await syncAllParaseedPoison(ctx._engine); },

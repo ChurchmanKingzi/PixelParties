@@ -119,12 +119,10 @@ test('Hand gesperrt: nur Gold stehlen', async () => {
   assert.equal(karte.zone, 'support'); assert.equal(t.gs.players[0].gold, 13);
 });
 
-test('Abbruch bei Cecilias Wahl: nichts verbraucht (kein Gold bewegt, kein Zugende, `false` = Einmal-Sperre bleibt frei)', async () => {
+test('Kein Abbruch mehr nach der Goldzahl (Spielgestalter 22.12.2026): eine leere Antwort gilt nicht als Rücktritt, der Effekt läuft durch', async () => {
   const t = neu(); t.antwort.N = 3; t.antwort.wahl = null;
   t.kreatur(1, 0, 0, 'Cute Princess');
-  assert.equal(await S.onHeroEffect(t.ctx()), false);
-  assert.equal(t.gs.players[0].gold, 10); assert.equal(t.gs.players[1].gold, 8);
-  assert.equal(t.advanced.length, 0); assert.equal(t.gs.hoptUsed[t.e.heroHoptKey(CARD, 0)], undefined);
+  assert.equal(await S.onHeroEffect(t.ctx()), true);
 });
 
 test('Server-Haken: Server hält `_heroEffectInProgress`, das Skript löscht ihn vor dem Zugende (sonst blockiert die End Phase)', async () => {

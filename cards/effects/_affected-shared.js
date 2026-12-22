@@ -65,6 +65,13 @@ function getroffenVon(art, ctx, meineSeite, meinHeroIdx, ichSeite) {
   const engine = ctx._engine;
   if (!engine) return null;
 
+  // Übernahme (nur mit `uebernahme: true`, siehe `trefferHooks`): die Meldung kommt NACH dem Wechsel, darum zählt gegen den bisherigen Kontrolleur.
+  if (art === 'onTakeControl') {
+    const platz = ctx.targetType === 'hero' ? (heldenPlatz(engine, ctx.targetHero) || { owner: ctx.originalOwnerPi, heroIdx: ctx.heroIdx }) : null;
+    if (!platz || platz.owner !== meineSeite || platz.heroIdx !== meinHeroIdx) return null;
+    return ctx.controllerPi !== ctx.originalOwnerPi ? ctx.controllerPi : null;
+  }
+
   let zielOwner = null, zielHeroIdx = null, quelle = null;
 
   if (art === 'afterDamage') {
@@ -110,8 +117,39 @@ function getroffenVon(art, ctx, meineSeite, meinHeroIdx, ichSeite) {
   return verursacher;
 }
 
+/** Fügt Hook-Sätze zusammen: gleiche Hook-Namen laufen NACHEINANDER (ein `...a, ...b` würde den ersten überschreiben — `trefferHooks` belegt auch die `QUELLE_ENDE`-Hooks). */
+function hooksVereint(...saetze) {
+  const aus = {};
+  for (const satz of saetze) {
+    for (const [name, fn] of Object.entries(satz)) {
+      const vor = aus[name];
+      aus[name] = vor ? async (ctx) => { await vor(ctx); await fn(ctx); } : fn;
+    }
+  }
+  return aus;
+}
+
 /** Die vier Hook-Namen, damit Karten sie nicht abschreiben. */
 const TREFFER_HOOKS = ['afterDamage', 'afterHeal', 'onStatusApplied', 'afterBuff'];
+
+/**
+ * „Je Karte/Effekt nur einmal" (Spielgestalter 22.12.2026: Heavy Hit = Schaden + Stun = EIN Counter): mehrere Treffer derselben Quelle zählen zusammen, bis eine Karte dieses
+ * Namens zu Ende aufgelöst (bzw. neu aktiviert) ist oder die Phase wechselt.
+ */
+const QUELLE_ENDE = ['afterSpellResolved', 'afterPotionUsed', 'afterArtifactUsed', 'afterCreatureEffect', 'onAnyActionResolved', 'onActiveEffectUsed',
+  'onSurpriseActivated', 'onReactionActivated', 'onPhaseStart'];
+
+/** Name der Quelle eines Treffers, oder '' (manche Status nennen nur ihre Seite). */
+function quellenName(ctx) {
+  const o = ctx.opts || {};
+  const q = ctx.source ?? o.source ?? ctx.sourceName ?? o.sourceName;
+  return (typeof q === 'string' ? q : q?.name) || '';
+}
+
+/** Name der Karte, deren Auflösung `ctx` meldet, oder '' (Phasenwechsel, namenlose Aktion → alles zurücksetzen). */
+function endeName(ctx) {
+  return ctx.spellName || ctx.potionName || ctx.artifactName || ctx.surpriseCardName || ctx.reactionCardName || ctx.cardName || '';
+}
 
 /**
  * Baut den kompletten Hook-Satz fuer „dieser Held wurde vom Gegner
@@ -120,19 +158,34 @@ const TREFFER_HOOKS = ['afterDamage', 'afterHeal', 'onStatusApplied', 'afterBuff
  *
  * @param {(ctx:object) => ({owner:number, heroIdx:number}|null)} holeHeld
  * @param {(ctx:object, verursacher:number) => any} fn
+ * @param {{uebernahme?:boolean}} [opts] `uebernahme`: auch der Kontrollwechsel durch den Gegner zählt („affected by", Golden Apple)
  */
-function trefferHooks(holeHeld, fn) {
+function trefferHooks(holeHeld, fn, opts = {}) {
   const satz = {};
-  for (const art of TREFFER_HOOKS) {
+  for (const ende of QUELLE_ENDE) {
+    satz[ende] = (ctx) => {
+      const gezaehlt = ctx.card?._trefferQuellen;
+      if (!gezaehlt?.length) return;
+      const name = ende === 'onPhaseStart' ? '' : endeName(ctx);
+      ctx.card._trefferQuellen = name ? gezaehlt.filter(n => n && n !== name) : [];
+    };
+  }
+  for (const art of [...TREFFER_HOOKS, ...(opts.uebernahme ? ['onTakeControl'] : [])]) {
     satz[art] = async (ctx) => {
       const held = holeHeld(ctx);
       if (!held) return;
       const verursacher = getroffenVon(art, ctx, held.owner, held.heroIdx, held.ich);
       if (verursacher == null) return;
+      // Dieselbe Karte hat schon gezählt? Ein namenloser Treffer gehört zu der Quelle, die gerade offen ist.
+      const name = quellenName(ctx);
+      const gezaehlt = ctx.card._trefferQuellen || [];
+      if (name ? gezaehlt.includes(name) || gezaehlt.includes('') : gezaehlt.length > 0) return;
+      ctx.card._trefferQuellen = [...gezaehlt, name];
       await fn(ctx, verursacher);
     };
   }
   return satz;
 }
 
-module.exports = { quellenSeite, heldenPlatz, getroffenVon, trefferHooks, TREFFER_HOOKS };
+module.exports = {
+  hooksVereint, quellenSeite, heldenPlatz, getroffenVon, trefferHooks, TREFFER_HOOKS };

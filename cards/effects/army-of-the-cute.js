@@ -301,6 +301,7 @@ module.exports = {
         if (hs !== pi) engine.markiereSeitenfremd(inst, pi);
         const ablageExtras = ab ? engine.ablageLandung(inst, ab, 'place') : {};
         engine.zaehleBeschwoerung(pi, name);
+        if (await engine.eigenLandungNegiert(inst, pi, { fromHand: src === 'hand' })) { placed++; continue; }   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
         engine._broadcastEvent('summon_effect', {
           owner: hs, heroIdx, zoneSlot: slot, cardName: name,

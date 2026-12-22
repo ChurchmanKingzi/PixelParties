@@ -167,6 +167,8 @@ module.exports = {
       await engine._delay(400);
 
       const dmgSource = { name: CARD_NAME, owner: pi, heroIdx, heroOwner: hs };   // Als Befund 29.9.: Brettseite des Wirkers
+      const getroffen = target.type === 'hero' ? gs.players[target.owner]?.heroes?.[target.heroIdx] : target.cardInstance;
+      const koStand = engine.koStand(getroffen);   // auch ein sofort wiederbelebtes Ziel war besiegt
       if (target.type === 'hero') {
         const h = gs.players[target.owner]?.heroes?.[target.heroIdx];
         if (h && h.hp > 0) {
@@ -199,9 +201,9 @@ module.exports = {
       if (aliveBefore) {
         if (target.type === 'hero') {
           const h = gs.players[target.owner]?.heroes?.[target.heroIdx];
-          killedTarget = !h?.name || h.hp <= 0;
+          killedTarget = !h?.name || engine.besiegtSeit(h, koStand);
         } else if (target.cardInstance) {
-          killedTarget = (target.cardInstance.counters?.currentHp ?? 1) <= 0;   // nur wirklich BESIEGT — eine auf die Hand zurückgenommene Creature (Chasing the Legend) zählt nicht
+          killedTarget = (target.cardInstance.counters?.currentHp ?? 1) <= 0 || engine.koStand(target.cardInstance) !== koStand;   // nur wirklich BESIEGT — eine auf die Hand zurückgenommene Creature (Chasing the Legend) zählt nicht
         }
       }
 

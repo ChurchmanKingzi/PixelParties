@@ -78,6 +78,101 @@ function surpriseZiele(engine, pi) {
   return out;
 }
 
+/** Die ganze Wirkung (Zielwahl, Brand, Ablegen, alle Kopien aus Hand und Deck). */
+async function wirken(ctx) {
+  const engine = ctx._engine;
+  const gs = engine.gs;
+  const pi = ctx.cardOwner;
+  const heroIdx = ctx.cardHeroIdx;
+  const heroSeite = ctx.cardHeroOwner ?? pi;
+  const ps = gs.players[pi];
+  const hero = ctx.attachedHero || gs.players[heroSeite]?.heroes?.[heroIdx];
+  if (!ps || !hero?.name || hero.hp <= 0) { gs._spellCancelled = true; return; }
+
+  let ziele = surpriseZiele(engine, pi);
+  if (ziele.length === 0) { gs._spellCancelled = true; return; }
+
+  // ── 1. Zielwahl ──
+  const gewaehlt = await engine.promptEffectTarget(pi, [...ziele, ...ausgegrauteRestkarten(engine, ziele)], {
+    title: CARD_NAME, source: CARD_NAME,
+    description: "Choose a face-down Surprise your opponent controls. It is sent to the discard pile, and every copy in their hand and deck follows.",
+    confirmLabel: '🔥 Burn it!', confirmClass: 'btn-danger',
+    maxTotal: 1, exclusiveTypes: true, maxPerType: { surprise: 1, equip: 1 },
+    cancellable: true,
+  });
+  const id = Array.isArray(gewaehlt) ? gewaehlt[0] : gewaehlt;
+  // Nach der Abfrage neu einsammeln — das Brett kann sich bewegt haben (Reaktionsfenster der Zielwahl).
+  ziele = surpriseZiele(engine, pi);
+  const ziel = id && ziele.find(z => z.id === id);
+  if (!ziel?.cardInstance) {
+    // Von einer Reaktion in der Zielwahl negiert: der Zauber ist gespielt und verbraucht. Sonst echter Abbruch → die Karte bleibt auf der Hand.
+    if (id || gs._spellNegatedByEffect || gs._zielNegiertDurchSchutz) { delete gs._zielNegiertDurchSchutz; engine.sync(); return; }
+    gs._spellCancelled = true;
+    return;
+  }
+  delete gs._zielNegiertDurchSchutz;
+  const inst = ziel.cardInstance;
+  const name = inst.name;
+  const kontrolleur = ziel.controller;
+  const ops = gs.players[kontrolleur];
+
+  // ── 2. Bild: Feuerball, Flammen, Asche ──
+  engine._broadcastEvent('play_zone_animation', {
+    type: 'trap_burn', zoneType: 'board', owner: ziel.owner, heroIdx: -1, zoneSlot: -1, duration: DAUER_MS,
+    targets: [{
+      owner: ziel.owner, heroIdx: ziel.heroIdx,
+      ...(ziel.type === 'surprise' ? { zoneType: 'surprise' } : { zoneSlot: ziel.slotIdx }),
+    }],
+    originOwner: heroSeite, originHeroIdx: heroIdx, originZoneSlot: -1,
+  });
+  await engine._delay(BRAND_MS);
+
+  // ── 3. Ablegen ──
+  const noch = engine.cardInstances.find(c => c.id === inst.id && (c.zone === 'surprise' || c.zone === 'support'));
+  if (!noch) { engine.log('trap_sabotage_fizzle', { player: ps.username }); engine.sync(); return; }
+  const quelle = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: heroSeite };
+  const vorher = noch.zone;
+  if (vorher === 'surprise') {
+    await engine.actionDestroyCard(quelle, noch, { sourceName: CARD_NAME });
+  } else {
+    await engine.sendBoardCardToDiscard(noch, { source: quelle, sourceName: CARD_NAME, sourceOwner: pi });
+  }
+  const abgelegt = noch.zone !== vorher;
+  engine.sync();
+
+  // ── 4. Alle Kopien aus Hand und Deck des Kontrolleurs ──
+  const gleich = (n) => baseCardName(n) === baseCardName(name);
+  let ausHand = 0, ausDeck = 0;
+  if (ops) {
+    // Hand: ein Fenster für alle Kopien; Boris darf den erzwungenen Abwurf ignorieren.
+    const anzahl = (ops.hand || []).filter(gleich).length;
+    let weiter = anzahl > 0;
+    if (weiter && await engine.checkHandInteractionReaction(kontrolleur, 'discard', { byPi: pi, count: anzahl, sourceName: CARD_NAME })) weiter = false;
+    if (weiter && await engine.borisVerzicht(kontrolleur, anzahl, { source: CARD_NAME, sourceOwner: pi })) weiter = false;
+    let waechter = 0;
+    while (weiter && waechter++ < 60) {
+      const idx = (ops.hand || []).findIndex(gleich);
+      if (idx < 0) break;
+      const ok = await engine.actionDiscardHandCard(kontrolleur, ops.hand[idx], idx, { source: CARD_NAME, sourceOwner: pi, _skipHandInteractionCheck: true });
+      if (!ok) break;
+      ausHand++;
+    }
+    // Deck: alle Kopien. ★ Ruling 2.12.2026 (Spielgestalter): das ist ein Mill — über `actionMillCards` (Ziel-Mill), damit `onMill`-Reaktionen
+    // (Mystery Box, Cute Cat, Jean, The Bonegrinder …), Rebelliokai-Umleitung, Stapel-Sperren und Erstzug-Schutz greifen.
+    const treffer = (ops.mainDeck || []).filter(gleich);
+    if (treffer.length > 0) {
+      const gemillt = await engine.actionMillCards(kontrolleur, treffer.length, { targetCardNames: treffer, source: CARD_NAME, sourceOwner: pi, selfInflicted: kontrolleur === pi });
+      ausDeck = gemillt.length;
+    }
+  }
+
+  engine.log('trap_sabotage', {
+    player: ps.username, opponent: ops?.username, card: name, discarded: abgelegt, fromHand: ausHand, fromDeck: ausDeck,
+  });
+  engine.sync();
+  await engine._delay(NACH_MS);
+}
+
 module.exports = {
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
@@ -100,99 +195,8 @@ module.exports = {
   },
 
   hooks: {
-    onPlay: async (ctx) => {
-      const engine = ctx._engine;
-      const gs = engine.gs;
-      const pi = ctx.cardOwner;
-      const heroIdx = ctx.cardHeroIdx;
-      const heroSeite = ctx.cardHeroOwner ?? pi;
-      const ps = gs.players[pi];
-      const hero = ctx.attachedHero || gs.players[heroSeite]?.heroes?.[heroIdx];
-      if (!ps || !hero?.name || hero.hp <= 0) { gs._spellCancelled = true; return; }
-
-      let ziele = surpriseZiele(engine, pi);
-      if (ziele.length === 0) { gs._spellCancelled = true; return; }
-
-      // ── 1. Zielwahl ──
-      const gewaehlt = await engine.promptEffectTarget(pi, [...ziele, ...ausgegrauteRestkarten(engine, ziele)], {
-        title: CARD_NAME, source: CARD_NAME,
-        description: "Choose a face-down Surprise your opponent controls. It is sent to the discard pile, and every copy in their hand and deck follows.",
-        confirmLabel: '🔥 Burn it!', confirmClass: 'btn-danger',
-        maxTotal: 1, exclusiveTypes: true, maxPerType: { surprise: 1, equip: 1 },
-        cancellable: true,
-      });
-      const id = Array.isArray(gewaehlt) ? gewaehlt[0] : gewaehlt;
-      // Nach der Abfrage neu einsammeln — das Brett kann sich bewegt haben (Reaktionsfenster der Zielwahl).
-      ziele = surpriseZiele(engine, pi);
-      const ziel = id && ziele.find(z => z.id === id);
-      if (!ziel?.cardInstance) {
-        // Von einer Reaktion in der Zielwahl negiert: der Zauber ist gespielt und verbraucht. Sonst echter Abbruch → die Karte bleibt auf der Hand.
-        if (id || gs._spellNegatedByEffect || gs._zielNegiertDurchSchutz) { delete gs._zielNegiertDurchSchutz; engine.sync(); return; }
-        gs._spellCancelled = true;
-        return;
-      }
-      delete gs._zielNegiertDurchSchutz;
-      const inst = ziel.cardInstance;
-      const name = inst.name;
-      const kontrolleur = ziel.controller;
-      const ops = gs.players[kontrolleur];
-
-      // ── 2. Bild: Feuerball, Flammen, Asche ──
-      engine._broadcastEvent('play_zone_animation', {
-        type: 'trap_burn', zoneType: 'board', owner: ziel.owner, heroIdx: -1, zoneSlot: -1, duration: DAUER_MS,
-        targets: [{
-          owner: ziel.owner, heroIdx: ziel.heroIdx,
-          ...(ziel.type === 'surprise' ? { zoneType: 'surprise' } : { zoneSlot: ziel.slotIdx }),
-        }],
-        originOwner: heroSeite, originHeroIdx: heroIdx, originZoneSlot: -1,
-      });
-      await engine._delay(BRAND_MS);
-
-      // ── 3. Ablegen ──
-      const noch = engine.cardInstances.find(c => c.id === inst.id && (c.zone === 'surprise' || c.zone === 'support'));
-      if (!noch) { engine.log('trap_sabotage_fizzle', { player: ps.username }); engine.sync(); return; }
-      const quelle = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: heroSeite };
-      const vorher = noch.zone;
-      if (vorher === 'surprise') {
-        await engine.actionDestroyCard(quelle, noch, { sourceName: CARD_NAME });
-      } else {
-        await engine.sendBoardCardToDiscard(noch, { source: quelle, sourceName: CARD_NAME, sourceOwner: pi });
-      }
-      const abgelegt = noch.zone !== vorher;
-      engine.sync();
-
-      // ── 4. Alle Kopien aus Hand und Deck des Kontrolleurs ──
-      const gleich = (n) => baseCardName(n) === baseCardName(name);
-      let ausHand = 0, ausDeck = 0;
-      if (ops) {
-        // Hand: ein Fenster für alle Kopien; Boris darf den erzwungenen Abwurf ignorieren.
-        const anzahl = (ops.hand || []).filter(gleich).length;
-        let weiter = anzahl > 0;
-        if (weiter && await engine.checkHandInteractionReaction(kontrolleur, 'discard', { byPi: pi, count: anzahl, sourceName: CARD_NAME })) weiter = false;
-        if (weiter && await engine.borisVerzicht(kontrolleur, anzahl, { source: CARD_NAME, sourceOwner: pi })) weiter = false;
-        let waechter = 0;
-        while (weiter && waechter++ < 60) {
-          const idx = (ops.hand || []).findIndex(gleich);
-          if (idx < 0) break;
-          const ok = await engine.actionDiscardHandCard(kontrolleur, ops.hand[idx], idx, { source: CARD_NAME, sourceOwner: pi, _skipHandInteractionCheck: true });
-          if (!ok) break;
-          ausHand++;
-        }
-        // Deck: alle Kopien. ★ Ruling 2.12.2026 (Spielgestalter): das ist ein Mill — über `actionMillCards` (Ziel-Mill), damit `onMill`-Reaktionen
-        // (Mystery Box, Cute Cat, Jean, The Bonegrinder …), Rebelliokai-Umleitung, Stapel-Sperren und Erstzug-Schutz greifen.
-        const treffer = (ops.mainDeck || []).filter(gleich);
-        if (treffer.length > 0) {
-          const gemillt = await engine.actionMillCards(kontrolleur, treffer.length, { targetCardNames: treffer, source: CARD_NAME, sourceOwner: pi, selfInflicted: kontrolleur === pi });
-          ausDeck = gemillt.length;
-        }
-      }
-
-      engine.log('trap_sabotage', {
-        player: ps.username, opponent: ops?.username, card: name, discarded: abgelegt, fromHand: ausHand, fromDeck: ausDeck,
-      });
-      engine.sync();
-      await engine._delay(NACH_MS);
-    },
+    // Erst läuft Sabotage ganz durch, dann die „on destroyed“-Effekte der abgelegten Surprise (Aquatic-Serie, Water Golem …; Spielgestalter 22.12.2026).
+    onPlay: (ctx) => ctx._engine.brettAblageAufschieben(() => wirken(ctx)),
   },
 
   /** CPU: mangels Wissen über verdeckte Karten eine zufällige wählbare Surprise; ohne Ziel abbrechen. */

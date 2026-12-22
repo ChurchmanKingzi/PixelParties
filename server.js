@@ -9253,6 +9253,7 @@ async function abilityInSupportAnlegen(room, pi, { cardName, handIndex, heroIdx,
       return true;
     }
     await engine.abilityImSupportBetreten(inst);
+    engine._trackTerrorResolvedEffect(pi, cardName);   // Terror zählt auch angelegte Abilities (Spielgestalter 22.12.2026)
   } catch (err) {
     console.error('[Engine] abilityInSupportAnlegen hooks error:', err.message, err.stack);
   }
@@ -9421,6 +9422,7 @@ async function doPlayAbility(room, pi, { cardName, handIndex, heroIdx, zoneSlot,
 
     await room.engine.runHooks('onPlay', { _onlyCard: inst, playedCard: inst, cardName, zone: 'ability', heroIdx });
     await room.engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: 'ability', toHeroIdx: heroIdx });
+    room.engine._trackTerrorResolvedEffect(pi, cardName);   // Terror zählt auch angelegte Abilities (Spielgestalter 22.12.2026)
   } catch (err) {
     console.error('[Engine] doPlayAbility hooks error:', err.message, err.stack);
   }
@@ -9501,7 +9503,8 @@ async function doPlayAbilityFremd(room, pi, { cardName, handIndex, heroIdx, zone
     // Herkunftsmarke der Handkarte ist jetzt an der Instanz — verbrauchen,
     // sonst gilt eine spaetere gleichnamige Handkarte als fremd.
     if (kartenBesitzer !== pi) engine._consumeHandCardOrigin(pi, cardName);
-    await engine.abilityOrtHooks(inst, ort);   // echte Zone: onPlay + onCardEnterZone; Support Zone: abilityImSupportBetreten
+    await engine.abilityOrtHooks(inst, ort);
+    engine._trackTerrorResolvedEffect(pi, cardName);   // Terror zählt auch angelegte Abilities; die Hooks davor: echte Zone: onPlay + onCardEnterZone; Support Zone: abilityImSupportBetreten
   } catch (err) {
     console.error('[Engine] doPlayAbilityFremd hooks error:', err.message, err.stack);
   }
@@ -13569,7 +13572,7 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
         consumedAdditionalHeroInst = room.engine.consumeAdditionalAction(pi, typeId);
         if (!consumedAdditionalHeroInst) return false;
       }
-    } else if (!isMainPhase) {
+    } else if (!isMainPhase && !chosen.script.heroEffectActionPhase) {
       // Standard hero effect attempted outside Main Phase (Action Phase
       // requested, but the script doesn't opt into actionCost). Deny.
       return false;
@@ -13734,8 +13737,12 @@ async function doActivateDiscardEffect(room, pi, { instId }) {
 async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: heroOwnerParam, instId }) {
   if (!room?.engine || !room.gameState) return false;
   const gs = room.gameState;
-  if (pi !== gs.activePlayer) return false;
-  if (gs.currentPhase !== 2 && gs.currentPhase !== 4) return false;
+  // „You may at any time …" (`equipEffectJederzeit`: Crimson Web): in jeder Phase und im Zug des Gegners, wenn nichts aufgelöst wird; das Skript wird unten geprüft.
+  const _nurJederzeit = pi !== gs.activePlayer || (gs.currentPhase !== 2 && gs.currentPhase !== 4);
+  if (_nurJederzeit) {
+    room.engine._equipJederzeitVon = pi;   // die eigene Aktionsmarke dieser Aktivierung zählt nicht als laufender Effekt
+    try { if ((room.engine._laufendeAktionen?.[pi] || 0) > 1 || !room.engine.equipEffektJederzeitFrei(pi)) return false; } finally { room.engine._equipJederzeitVon = null; }
+  }
   if (gs.potionTargeting) return false;
 
   // ★ Cross-Side (v565): eine eigene Ausruestung kann auf der
@@ -13807,6 +13814,7 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
   // (der Fehler aus v567, hier vorweggenommen).
   const script = loadCardEffect(inst.counters?._effectOverride || cardName);
   if (!script?.equipEffect || !script?.onEquipEffect) return false;
+  if (_nurJederzeit && !script.equipEffectJederzeit) return false;
   // W16e (F01-22): als Ability zaehlende Ausruestung (Cloak of Edge) — The Thing in the Ship sperrt ihren aktiven Effekt auch auf dem Socket-Weg.
   if (script.countsAsAbilityInZone && room.engine.abilityActivationBlocked()) return false;
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): auch auf dem Socket-Weg — gesperrt nur, wenn der Traeger-Held (Kontrolleur `pi`) den Effekt nur gegen Gegner richten koennte.
@@ -19425,6 +19433,7 @@ io.on('connection', (socket) => {
     try {
       const result = await room.engine.performAscension(pi, heroIdx, cardName, handIndex, { fromCreation, heroOwner: hs });
       if (!result.success) return;
+      room.engine._trackTerrorResolvedEffect(pi, cardName);   // Terror (Spielgestalter 22.12.2026): auch ein ausgespielter Ascended Hero zählt
       try { await room.engine._runPostChainActions(); } catch (err) { console.error('[ascend_hero] Nach-Ketten-Aktionen:', err.message); }   // W72a: Aufstiegsbonus „add … from your deck" (Beato, Waflav) → Control-Monitors-Fenster VOR dem Zugende
       // Skip to End Phase if required
       if (result.skipEndPhase) {

@@ -36,6 +36,7 @@
 
 const { hasCardType } = require('./_hooks');
 
+const { zweiterAutoLauf, hoptStempel } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
 const CARD_NAME = 'Firework Cannon';
 const ANIM_MS = 2500;          // = GESAMT_MS in app-fx-94.jsx
 const STUN_NACH_MS = 1450;     // = FINALE_MS: der Stun liegt, wenn das Finale am Ziel zündet
@@ -160,6 +161,7 @@ module.exports = {
       });
       engine.sync();
       await engine._delay(Math.max(0, ANIM_MS - STUN_NACH_MS));
+      await zweiterAutoLauf(engine, inst, hoptStempel(gs, hoptKey, pi), () => module.exports.hooks.afterSpellResolved(ctx));
     },
   },
 };

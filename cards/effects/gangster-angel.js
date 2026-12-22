@@ -208,7 +208,7 @@ module.exports = {
       const feld = ziel.owner ?? pi;   // Kontrolle statt Seite (Styx 28.9.)
       const ergebnis = await engine.summonCreatureWithHooks(
         PARTNER, feld, ziel.heroIdx, ziel.slotIdx,
-        { source: CARD_NAME, ...(feld !== pi ? { controller: pi } : {}) },
+        { source: CARD_NAME, fromHand: true, ...(feld !== pi ? { controller: pi } : {}) },
       );
       if (!ergebnis?.inst) {
         // Abgebrochen (z.B. durch eine Kosten-Abfrage der Zielkarte):

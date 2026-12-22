@@ -26,7 +26,7 @@
 //    Shared-Moduls ihr Gift danach wieder auf.
 // ═══════════════════════════════════════════
 
-const { heroHasParaseed, syncParaseedPoison } = require('./_paraseed-shared');
+const { heroHasParaseed, syncParaseedPoison, steigtGeradeAuf } = require('./_paraseed-shared');
 
 const CARD_NAME = 'Paraseed Control';
 const REVIVE_HP = 100;
@@ -49,6 +49,9 @@ function passenderKO(gs, pi, engine) {
   if (heroIdx < 0) return null;
   if (ko.hero.hp > 0) return null;                    // doch nicht gefallen
   if (engine && !heroHasParaseed(engine, owner, heroIdx)) return null;
+  // Gleiches Zeitfenster wie der Pflichtaufstieg zu „Bloom", the Continent Corruptor: der Zugspieler hat Vorrang (Spielgestalter 22.12.2026) — steigt der Hero in SEINEM Zug auf,
+  // ist diese Karte nicht spielbar.
+  if (seite === gs.activePlayer && steigtGeradeAuf(gs, owner, heroIdx)) return null;
   return { owner, heroIdx, hero: ko.hero };
 }
 

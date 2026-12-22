@@ -133,7 +133,7 @@ async function doDeckAttach(engine, pi, heroIdx, hs = pi, vorgewaehlt = null) {
   }
 
   // Flug Deck → Ability Zone (gebucht mit der Landung); das Anlegen läuft ohne zweiten Flug von der Hand.
-  const _ort = engine.abilityZielOrt(hs, heroIdx, picked);
+  const _ort = await engine.abilityOrtWaehlen(pi, hs, heroIdx, picked);
   await engine.abilityFlugVonStapel(pi, 'deck', picked, hs, heroIdx, _ort);
   const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', picked, { source: CARD_NAME });   // v820: Stapel-Schicht
   if (!_taken_deckIdx) return false;
@@ -143,7 +143,8 @@ async function doDeckAttach(engine, pi, heroIdx, hs = pi, vorgewaehlt = null) {
   // card only lifts the once-per-turn limit ("additional").
   engine.handZugangSync(ps, picked, { von: 'transit', source: CARD_NAME });
   const res = await engine.attachAbilityFromHand(pi, picked, heroIdx, {
-    skipAbilityGivenCheck: true, resistanzGeprueft: true, ...(_ort ? { keinFlug: true } : {}), ...(hs !== pi ? { heroOwner: hs } : {}),
+    skipAbilityGivenCheck: true, resistanzGeprueft: true, ...(_ort ? { keinFlug: true } : {}),
+    ...(_ort?.art === 'support' ? { targetSupportSlot: _ort.slot, targetZoneArt: 'support' } : _ort ? { targetZoneSlot: _ort.slot } : {}), ...(hs !== pi ? { heroOwner: hs } : {}),
   });
   if (!res?.success) {
     // No legal slot — put it back rather than eating the card.

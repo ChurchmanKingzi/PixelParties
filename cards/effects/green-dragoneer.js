@@ -311,7 +311,7 @@ module.exports = {
 
         const res = await engine.summonCreatureWithHooks(
           CARD_NAME, feld, heroIdx, slot,
-          { source: `${CARD_NAME} reaction`, skipBeforeSummon: false, alsZusatzaktion: true,   // v1349
+          { source: `${CARD_NAME} reaction`, fromHand: true, skipBeforeSummon: false, alsZusatzaktion: true,   // v1349
             ...(feld !== pi ? { controller: pi } : {}) },
         );
         if (!res) {

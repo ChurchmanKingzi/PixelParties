@@ -39,6 +39,7 @@
 //    (`physicalSide`), wie bei Hat of Madness.
 // ═══════════════════════════════════════════
 
+const { zweiterAutoLauf, hoptStempel } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
 const CARD_NAME = 'The Hands of Big Gwen';
 const ATK_BONUS = 10;
 
@@ -61,7 +62,7 @@ async function bieteRueckholungAn(ctx, quelle) {
 
   // Ein Angriff = ein Angebot, auch bei mehreren Zielen.
   const marke = `_gwenHandsOffered_${ich.id}`;
-  if (quelle[marke]) return;
+  if (quelle[marke] && !ich.counters?._zweitlauf) return;
   quelle[marke] = true;
 
   // Styx 28.9.: „your discard pile" = Kontrolleur (geliehener Held), nicht die Brettseite.
@@ -116,6 +117,7 @@ async function bieteRueckholungAn(ctx, quelle) {
   });
   engine.sync();
   await engine._delay(560);
+  await zweiterAutoLauf(engine, ich, hoptStempel(gs, hoptKey, pi), () => bieteRueckholungAn(ctx, quelle));
 }
 
 module.exports = {

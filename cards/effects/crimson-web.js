@@ -14,7 +14,7 @@
 //  Mechanics
 //  ─────────
 //   • Trigger: host hero is chosen by an Attack OR Spell (Creature
-//     effects do NOT trigger). Source must be an opponent Hero AND the
+//     effects do NOT trigger), your own ones included. The
 //     attacker must have a free Support Zone for the attach. If the
 //     attacker has no free Support Zone, the Surprise fizzles (goes
 //     to discard via normal Surprise cleanup; no lock is applied).
@@ -33,7 +33,7 @@
 //     Web card is moved to the ORIGINAL OWNER's discard pile.
 //
 //   • Untangle action: the locked Hero's controller may click the
-//     Crimson Web in their Support Zone during their Main Phase. A
+//     Crimson Web in their Support Zone at any time. A
 //     dialogue asks "Discard 1 card to untangle the Crimson Web?".
 //     On confirm, they discard 1 card and the Crimson Web is
 //     removed — the card lands in its original owner's discard
@@ -153,6 +153,7 @@ module.exports = {
   // silence every other equip's activation).
   bypassHostStatusFilter: true,
   equipEffect: true,
+  equipEffectJederzeit: true,   // „You may at any time …": in jeder Phase und im Zug des Gegners (Spielgestalter 22.12.2026)
 
   /**
    * Trigger: host hero is chosen by an Attack or Spell. Source must
@@ -161,8 +162,7 @@ module.exports = {
    */
   surpriseTrigger: (gs, ownerIdx, heroIdx, sourceInfo, engine) => {
     if (!sourceInfo || sourceInfo.owner == null || sourceInfo.owner < 0) return false;
-    // opp source only (Als Vorgabe 29.9.: handelnder Spieler, nicht Seite)
-    if ((sourceInfo.controller ?? sourceInfo.owner) === ownerIdx) return false;
+    // Auch eigene Attacks/Spells: der eigene Angreifer wird gefesselt (Spielgestalter 22.12.2026).
     if (sourceInfo.heroIdx == null || sourceInfo.heroIdx < 0) return false;
     // W16c (A05-25): wirkt eine KREATUR den Zauber (Skeleton Priest/Wizard, Demon's Gate: `_creatureCasterForSource`), ist der Angreifer
     // die Kreatur, nicht der Wirtsheld - das Netz negiert, kann aber an keinen Helden angehaengt werden ("if possible").
@@ -345,6 +345,8 @@ module.exports = {
    */
   // Ruling 2.12.2026: unter Curse of Aging bleibt das Netz liegen — Entwirren nicht angeboten.
   canActivateEquipEffect(ctx) {
+    const ps = ctx._engine.gs.players[ctx.card.controller ?? ctx.card.owner];
+    if ((ps?.hand || []).length === 0) return false;
     return !entwirrenGesperrt(ctx._engine, ctx.card);
   },
 

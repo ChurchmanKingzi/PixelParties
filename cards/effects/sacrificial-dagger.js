@@ -25,6 +25,7 @@
 //     dagger plunge a sacrificed Creature shows — plays on the target.
 // ═══════════════════════════════════════════
 
+const { zweiterAutoLauf, hoptStempel } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
 const CARD_NAME = 'Sacrificial Dagger';
 
 /**
@@ -133,6 +134,7 @@ async function dolchSchlag(ctx, pi, wdh) {
     damage, target: target.cardName || target.type,
   });
   engine.sync();
+  if (!wdh) await zweiterAutoLauf(engine, ctx.card, hoptStempel(gs, hoptKey, pi), () => dolchSchlag(ctx, pi));
 }
 
 module.exports = {

@@ -50,7 +50,7 @@ module.exports = {
     onPlay: async (ctx) => {
       // Self-only — onPlay fires for any played card; gate on this inst.
       if (ctx.playedCard?.id !== ctx.card.id) return;
-      // Must be summoned BY a Cosmic card (literal "Cosmic" in name).
+      // Must be summoned BY a "Cosmic" or "Cosmos" card (Kartentext seit 22.12.2026; „Cosmos" = Argos, the Eye of the Cosmos).
       // The summoning script passes _summonedByCosmic + _summonedBy in
       // hookExtras; we read either as a fallback.
       const byCosmic = ctx._summonedByCosmic

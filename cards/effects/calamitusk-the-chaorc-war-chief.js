@@ -160,11 +160,11 @@ module.exports = {
         // DIESEM Effekt, nicht in den Kosten der beschworenen Karte.
         const summon = await engine.summonCreatureWithHooks(
           chosen.name, feld, calaHi, slot,   // Kontrolle statt Seite (Styx 28.9.): physische Seite des Helden
-          { source: CARD_NAME, ...(feld !== pi ? { controller: pi } : {}), hookExtras: chosen.source === 'deck' ? engine.deckHookExtras({ _tributePaid: true }) : { _tributePaid: true } },
+          { source: CARD_NAME, fromHand: chosen.source !== 'deck', ...(feld !== pi ? { controller: pi } : {}), hookExtras: chosen.source === 'deck' ? engine.deckHookExtras({ _tributePaid: true }) : { _tributePaid: true } },
         );
         if (!summon?.inst) {
           // Placement fizzled — refund the fetched card.
-          if (_deckAb) engine.deckRueckgabe(_deckAb); else pile.push(chosen.name);
+          if (_deckAb) engine.deckRueckgabe(_deckAb); else engine.handkarteZurueck(pi, chosen.name, calaQuelle);   // Hand bzw. Crestinas Vorrat
           engine.sync();
           return;
         }

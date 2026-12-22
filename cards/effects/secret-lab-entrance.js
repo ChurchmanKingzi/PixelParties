@@ -38,6 +38,7 @@
 
 const { loadCardEffect } = require('./_loader');
 
+const { zweiterAutoLauf, hoptStempel } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
 const CARD_NAME = 'Secret Lab Entrance';
 const ABILITY = 'Inventing';
 
@@ -122,6 +123,7 @@ module.exports = {
       gs.hoptUsed[`${hoptKey}:${pi}`] = gs.turn;
       engine.log('secret_lab_extra_use', { player: gs.players[pi]?.username, hero: gs.players[feld]?.heroes?.[lab.heroIdx]?.name });
       engine.sync();
+      await zweiterAutoLauf(engine, lab, hoptStempel(gs, hoptKey, pi), () => module.exports.hooks.onActiveEffectUsed(ctx));
     },
   },
 };

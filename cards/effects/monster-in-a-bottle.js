@@ -288,6 +288,7 @@ module.exports = {
       engine.zaehleBeschwoerung(pi, creatureName);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
       const ablageExtras = ab ? engine.ablageLandung(inst, ab, 'summon') : {};   // Lethe, SC, Signal
 
+      if (await engine.eigenLandungNegiert(inst, pi, { fromHand: creatureSource === 'hand' })) break;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
       engine.log('placement', { card: creatureName, by: 'Monster in a Bottle', from: creatureSource, heroIdx: hi, zoneSlot: si });
 
       // Summon animation

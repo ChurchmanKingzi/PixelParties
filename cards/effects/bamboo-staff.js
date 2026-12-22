@@ -42,6 +42,7 @@
 //      Legendary Sword, etc.) trigger.
 // ═══════════════════════════════════════════
 
+const { zweiterAutoLauf } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
 const CARD_NAME = 'Bamboo Staff';
 
 const FAKE_ATTACK_DATA = {
@@ -225,6 +226,7 @@ module.exports = {
         target: target.cardName, dealt: atk,
       });
       engine.sync();
+      if (!wdh) await zweiterAutoLauf(engine, ctx.card, [ctx.card.counters, '_bambooFiredOnTurn'], () => module.exports.hooks.onCardAddedFromDiscardToHand(ctx));
     },
   },
 };

@@ -166,6 +166,7 @@ async function leere(ctx) {
 
 module.exports = {
   activeIn: ['support'],
+  bypassDeadHeroFilter: true,   // stirbt der Träger am Treffer, wirkt die Rose für diesen Treffer noch (Counter, Dornen, Abschluss; Spielgestalter 22.12.2026)
   // Puzzle-Editor: Bloom Counter per Klick auf die Karte (0–3; bei 4 welkt sie sofort, deshalb nie als Ausgangszustand).
   puzzleCounters: [{ key: 'bloomCounter', label: 'Bloom Counters', icon: '🌹', max: 3 }],
 

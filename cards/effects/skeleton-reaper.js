@@ -129,6 +129,7 @@ module.exports = {
       // dwell to read as "doom is coming" before the kill finishes.
       await engine._delay(isLethal ? 700 : 320);
 
+      const koStand = engine.koStand(inst);
       const hit = await engine.actionDealCreatureDamage(
         sourceCoord, inst, DAMAGE, 'creature',
         { sourceOwner: pi, canBeNegated: true },
@@ -142,7 +143,7 @@ module.exports = {
       // which untracks the instance. If it's gone (or HP <= 0), the
       // kill counts and we offer another fire. Otherwise stop.
       const stillAlive = engine.cardInstances.some(c => c.id === inst.id)
-        && hpOf(engine, inst) > 0;
+        && hpOf(engine, inst) > 0 && !engine.besiegtSeit(inst, koStand);
       if (stillAlive) break;
 
       // W24d (N4-10): Gefroren/Betaeubt/Negiert (oder von der Wirkung vom Brett genommen) unterbricht die Kette

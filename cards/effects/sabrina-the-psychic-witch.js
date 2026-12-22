@@ -60,7 +60,7 @@ function sabrinaKannAktivieren(engine, pi, cn) {
   if (!engine.surpriseAktivierbarJetzt(pi, cn)) return false;
   const sScript = loadCardEffect(cn);
   if (!sScript?.onSurpriseActivate) return false;
-  if (sScript.canTelekinesisActivate === false) return false;
+  if (sScript.canTelekinesisActivate === false || sScript.staysFaceUpOnActivation) return false;   // offen liegen bleibende Surprises brauchen eine echte Surprise Zone
   if (typeof sScript.canTelekinesisActivate === 'function' && !sScript.canTelekinesisActivate(engine, pi)) return false;
   return true;
 }

@@ -182,7 +182,8 @@ module.exports = {
     if (!info?.cardName) return false;
     // Als Vorgabe 29.9.: „meine Seite" = Zonen der Helden, die ich kontrolliere.
     if ((info.zoneController ?? info.zoneOwner) !== ownerIdx) return false;
-    if (info.cardName === CARD_NAME && info.fromHeroIdx === heroIdx && info.zoneOwner === seite) return false;
+    // Nur aus der Surprise Zone kann es dieser Golem selbst sein; ein offener Golem aus der Support Zone ist eine ANDERE Surprise.
+    if (info.cardName === CARD_NAME && info.fromHeroIdx === heroIdx && info.zoneOwner === seite && info.fromZone !== 'support') return false;
     return true;
   },
 

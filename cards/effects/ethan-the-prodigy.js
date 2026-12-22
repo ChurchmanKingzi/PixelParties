@@ -158,7 +158,7 @@ module.exports = {
       const res = await engine.summonCreatureWithHooks(
         CARD_NAME, feld, ziel.heroIdx, ziel.slotIdx,
         {
-          source: CARD_NAME, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), ...(feld !== pi ? { controller: pi } : {}),
+          source: CARD_NAME, fromHand: true, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), ...(feld !== pi ? { controller: pi } : {}),
           // Kontrolle statt Seite (Styx 28.9.): `beforeSummon` sieht als
           // `cardOwner` die Feldseite — der Beschwoerer kommt extra mit.
           hookExtras: { _isNormalSummon: false, ethanKontrolleur: pi },

@@ -81,7 +81,8 @@
 
 const CARD_NAME = 'The Stormblade';
 
-const { trefferHooks } = require('./_affected-shared');
+const { trefferHooks, hooksVereint } = require('./_affected-shared');
+const { zweiterAutoLauf } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
 const { usesLeft, spendUse } = require('./_charges');
 
 // Einheitszaehler fuer „once per turn" (v417). Traeger ist die Instanz.
@@ -226,14 +227,14 @@ module.exports = {
   // „No Retreat!" und Distracting Crystal greifen koennen.
   shufflesFromHandOrDiscardIntoDeck: true,
 
-  hooks: {
+  hooks: hooksVereint(
     // ── 1) Der ausgeruestete Held handelt ──────────────────────────
     // ★ v1156: `onAnyActionResolved` — feuert in JEDEM Aktionspfad, auch
     // fuer inhaerente Zusatzaktionen (Quick Attack), die `onActionUsed`
     // ueberspringt. Heldeneffekte kommen hier nur mit Aktionskosten an.
     // v1157: auch Reaktionen dieses Helden (`_action-shared.js`) — seit
     // v1158 ohnehin nur in der eigenen Action Phase und einmal pro Runde.
-    ...handlungsHooks(async (ctx) => {
+    handlungsHooks(async (ctx) => {
       const held = traegerHeld(ctx);
       if (!held) return;
       const engine = ctx._engine;
@@ -251,6 +252,7 @@ module.exports = {
       if (usesLeft(inst, engine.gs, ZAEHLER) <= 0) return;
       if (await sturmzyklus(engine, held.ich, 'action', held.ich)) {
         spendUse(inst, engine.gs, ZAEHLER);
+        await zweiterAutoLauf(engine, inst, null, () => sturmzyklus(engine, held.ich, 'action', held.ich));
       }
     }),
 
@@ -258,9 +260,9 @@ module.exports = {
     // Alle VIER Wege auf einmal, aus dem gemeinsamen Helfer — Schaden,
     // Heilung, Status und Buff. Die Karte muss die vier Hook-Formen
     // nicht kennen.
-    ...trefferHooks(traegerHeld, async (ctx, verursacher) => {
+    trefferHooks(traegerHeld, async (ctx, verursacher) => {
       const held = traegerHeld(ctx);
       await sturmzyklus(ctx._engine, verursacher, 'hit', held?.owner);
     }),
-  },
+  ),
 };

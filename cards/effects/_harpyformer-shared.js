@@ -45,6 +45,11 @@ function harpyformerInherentAction(gs, pi) {
  *   if (!ok) return false;
  */
 async function harpyformerDiscardCost(engine, pi, abilityName, opts = {}) {
+  // Dark Deal (Spielgestalter 22.12.2026): der BESITZER der Harpy hat aktiviert und wirft ab — der Dark-Deal-Spieler lenkt nur den bezahlten Effekt um. Die Karte ist da schon
+  // gespielt, darum kann der Besitzer den Abwurf nicht mehr zurückziehen.
+  const umgelenkt = (engine.cardInstances || []).find(c => c._darkDealVon === pi);
+  const dunkel = !!umgelenkt;
+  if (dunkel) pi = umgelenkt._darkDealVorher ?? umgelenkt.controller ?? umgelenkt.owner;
   const ps = engine.gs.players[pi];
   if (!ps) return false;
 
@@ -72,8 +77,9 @@ async function harpyformerDiscardCost(engine, pi, abilityName, opts = {}) {
     description: opts.description || `Discard "${abilityName}" to activate this effect.`,
     instruction: `Click a "${abilityName}" in your hand to discard it.`,
     eligibleIndices,
-    cancellable: true,
-  });
+    cancellable: !dunkel,
+  }) || (dunkel ? {} : null);
+  if (dunkel && (result.cancelled || result.cardName !== abilityName)) { result.cancelled = false; result.cardName = abilityName; result.handIndex = eligibleIndices[0]; }
   if (!result || result.cancelled || result.cardName == null) return false;
   // Defensive: only allow the named ability through, in case the
   // client ever sends a different hand index.

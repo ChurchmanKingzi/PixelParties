@@ -216,7 +216,14 @@ function freeSlotOnHero(engine, physOwner, heroIdx, name = null, sharer = null) 
   return -1;
 }
 
+/** Schlüssel des Pflichtaufstiegs zu „Bloom", the Continent Corruptor (`gs._bloomAscendReady`), Brettseite `seite`. */
+function aufstiegsStempel(seite, heroIdx) { return `bloomAscend:${seite}-${heroIdx}`; }
+
+/** Läuft für diesen (gefallenen) Hero gerade der Pflichtaufstieg? */
+function steigtGeradeAuf(gs, seite, heroIdx) { return gs._bloomAscendReady?.[aufstiegsStempel(seite, heroIdx)] === gs.turn; }
+
 module.exports = {
+  aufstiegsStempel, steigtGeradeAuf,
   PARASEED_TOKEN, BLOOM, BLOOM_ASCENDED,
   isParaseedCreature, paraseedsOnHero, countParaseedsOnHero, heroHasParaseed, paraseedWirkt,
   syncParaseedPoison, syncAllParaseedPoison,

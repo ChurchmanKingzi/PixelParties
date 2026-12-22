@@ -248,7 +248,7 @@ module.exports = {
             placed = await engine.summonCreatureWithHooks(
               chosenName, pi, slot.heroIdx, slot.slotIdx,
               {
-                source: CARD_NAME,
+                source: CARD_NAME, fromHand: true,
                 hookExtras: {
                   _summonedBy: CARD_NAME,
                   _summonedAsAdditional: true,
@@ -260,6 +260,17 @@ module.exports = {
           ps._resolvingCard = prevResolving;
         }
 
+        // Negiert (Off Duty): die Creature liegt schon an ihrem Ziel — die Handkarte (und der Effekt) sind trotzdem verbraucht.
+        if (!placed && engine.raeumtNegiert(chosenName)) {
+          if (!ausVorrat) {
+            const wegIdx = ps.hand.indexOf(chosenName);
+            if (wegIdx >= 0) engine.takeFromPileSync(ps, 'hand', wegIdx);
+            const wegInst = engine.cardInstances.find(c => c.owner === pi && c.zone === 'hand' && c.name === chosenName);
+            if (wegInst) engine._untrackCard(wegInst.id);
+          }
+          engine.sync();
+          return;
+        }
         if (!placed) {
           // Summon refused (beforeSummon cancelled, full zone, …).
           // No state to roll back — we never spliced. Re-prompt the

@@ -183,7 +183,7 @@ module.exports = {
     const scoutQuelle = chosenVorrat ? { liste: ps.creationZone, ausVorrat: true, idx: vorratIdx } : null;
     if (scoutQuelle) engine.rxNimm(ps, scoutQuelle); else engine.takeFromPileSync(ps, 'hand', handIdx);
     const kernOpts = {
-      source: CARD_NAME,
+      source: CARD_NAME, fromHand: true,
       ...(feld !== pi ? { controller: pi } : {}),   // Kontrolle statt Seite (Styx 28.9.)
     };
     if (!(await engine._beschwoerungKostenVorAuftritt(chosenName, dest.owner, dest.heroIdx, dest.slotIdx, kernOpts))) {

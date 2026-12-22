@@ -373,13 +373,14 @@ module.exports = {
       });
       await engine._delay(320);
       // „that Hero": der Kopfgeld-Held steht fest — Submerged/Stealth & Co. schuetzen nicht (Als Ruling 9.10.).
+      const stand = engine.koStand(nochDa.hero);
       await engine.actionDealDamage(quelle, nochDa.hero, BOUNTY_DAMAGE, 'hero', { festesZiel: true });
       engine.log('vena_bounty_damage', {
         hunter: ps.username, target: nochDa.hero.name, amount: BOUNTY_DAMAGE,
       });
       // „If this damage defeats the target, choose a new Hero" — nur
       // hier, nicht bei Konfiszieren oder Stun.
-      if ((nochDa.hero.hp || 0) <= 0) {
+      if (engine.besiegtSeit(nochDa.hero, stand)) {   // auch wenn er sofort wiederbelebt wurde
         delete nochDa.hero._bountyBy;
         await bountyWaehlen(engine, pi,
           'The bounty has been collected. Choose a new Hero for Vena\'s effects.');

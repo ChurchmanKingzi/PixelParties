@@ -332,7 +332,7 @@ module.exports = {
     // Das Anlegen verbraucht wie bisher das Anlegen des Helden (v1356, kein „additional"); eine Such-/Hand-Sperre betrifft die Karte nie (W5b-B11).
     const deckIdx = ps.mainDeck.indexOf(chosenAbility);
     if (deckIdx < 0) return true;
-    const ort = engine.abilityZielOrt(pi, targetHeroIdx, chosenAbility);
+    const ort = await engine.abilityOrtWaehlen(pi, pi, targetHeroIdx, chosenAbility);
     if (!ort) {
       engine.log('ska_attach_failed', { player: ps.username, card: chosenAbility });
       engine.sync();

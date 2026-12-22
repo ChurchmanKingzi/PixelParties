@@ -15,9 +15,8 @@
 //  Abfrage; die Karte wird einmal gezeigt, sobald es Opfer gibt.
 //
 //  ── TEIL 2: JEDERZEIT (Heldeneffekt) ───────────────────────────────
-//  Als Ruling (Al, 29.9.): „jederzeit" = Klick auf Sett. Die Engine
-//  erlaubt Heldeneffekte nur in der eigenen Main Phase — das ist die
-//  Grenze dieser Umsetzung. Gratis (`heroEffectActionCost` bleibt aus)
+//  Klick auf Sett, im eigenen Zug in Main und Action Phase
+//  (`heroEffectActionPhase`, Spielgestalter 22.12.2026). Gratis (`heroEffectActionCost` bleibt aus)
 //  und beliebig oft: die Engine-Sperre wird ueber
 //  `ctx._skipHeroEffectHopt` offen gehalten, das Gate ist allein
 //  „gibt es ein Opfer". Opfer = Kreaturen mit dem Necromancy-Stempel
@@ -71,6 +70,7 @@ async function besiege(engine, pi, inst) {
 module.exports = {
   activeIn: ['hero'],
   heroEffect: true,
+  heroEffectActionPhase: true,   // „at any time during your turn": auch in der Action Phase, ohne Action (Spielgestalter 22.12.2026)
   // Client: lila Pixel-Todesflackern um jede Kreatur in Setts Support
   // Zones, solange er lebt und nicht negiert ist (server.js `zoneAuraFuer`).
   supportAura: 'necro_flicker',

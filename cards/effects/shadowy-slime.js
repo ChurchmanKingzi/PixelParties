@@ -161,6 +161,7 @@ module.exports = {
 
         // Mark HOPT as used — successful placement
         engine.gs.hoptUsed[hoptKey] = engine.gs.turn;
+        if (await engine.eigenLandungNegiert(inst, pi)) break;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
         // APPLY SUMMON LOCK — no more creatures this turn
         ctx.lockSummons();

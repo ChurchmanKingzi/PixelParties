@@ -54,7 +54,8 @@ function getOwnedCreatureLevels(engine, pi) {
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     if (isArtifactCreature(cd)) continue;   // kein Level (Als Ruling 9.10.) — taucht in der Stufen-Menge nicht auf
-    levels.add(cd.level ?? 0); // stufe-ok: Kreatur, kein Spell (nur Kreaturen)
+    if (cd.level == null) continue;         // stufe-ok: Kreatur, kein Spell — Tokens ohne Stufe (Invader Token) haben kein Level (Spielgestalter 22.12.2026)
+    levels.add(cd.level); // stufe-ok: Kreatur, kein Spell (nur Kreaturen)
   }
   return levels;
 }
@@ -371,6 +372,7 @@ module.exports = {
       inst = summonRes.inst;
     }
     if (!inst) return true;
+    if (!selbstGelegt && await engine.eigenLandungNegiert(inst, activator)) return true;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
     await engine.actionNegateCreature(inst, CARD_NAME, {
       expiresAtTurn: gs.turn + 1,

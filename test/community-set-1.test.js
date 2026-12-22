@@ -47,3 +47,4 @@ gleich('Cosmic Malfunction antwortet auf Mass Routing', 'malfunction', true);
 gleich('Raptoren beschwört dieselbe Handkarte nicht zweimal', 'raptoren', { feld: 2, hand: 0, inv: [] });
 gleich('Loyal Bone Dog braucht keinen Beschwörer', 'bone', true);
 gleich('Cosmic Manipulation nimmt die Antwort des Clients', 'manipulation', { 2: { hand: ['Heal'], marken: 1 }, 4: { hand: [], marken: 2 } });
+gleich('Aquatic Spear tötet die getroffene Creature nur einmal', 'spear', { ablage: ['Metal Harpyformer'], inv: [] });

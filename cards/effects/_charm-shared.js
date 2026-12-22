@@ -56,6 +56,7 @@ async function temporaereKontrolle(engine, {
   sourceName = 'Control',
   marker = null,              // '_loveShot' | 'onlyFromController' | null
   supportZonesLocked = false, // nur, wenn der Kartentext sie nennt
+  ohneMeldung = false,        // der Aufrufer meldet `onTakeControl` selbst (The Master's Orders)
   fortsetzung = false,        // The Master's Orders: dieselbe Übernahme setzt sich im selben Zug fort (nach einer Status-Immunität) — ①–③ liefen beim Beginn schon, nicht erneut (Resistance nie ein zweites Mal)
 }) {
   const gs = engine.gs;
@@ -123,6 +124,12 @@ async function temporaereKontrolle(engine, {
     target: hero.name, targetOwner: ops.username,
   });
   engine.sync();
+  // Kontrollwechsel melden wie jeder andere Weg (Very Special Prisoner, Charm of Balance …) — vorher blieb er bei Golden Apple, Charme Lv3 und The Sixth Circle stumm.
+  if (!fortsetzung && !ohneMeldung) {
+    await engine.runHooks('onTakeControl', {
+      controllerPi, originalOwnerPi: ownerPi, targetType: 'hero', targetName: hero.name, targetHero: hero, heroIdx, kind: 'charm', sourceName,
+    });
+  }
   return { ok: true };
 }
 

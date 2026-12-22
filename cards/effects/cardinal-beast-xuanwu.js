@@ -128,6 +128,7 @@ module.exports = {
 
     // Track creature summon
     engine.zaehleBeschwoerung(pi, chosenName);   // Welle 10 (Q47): zentraler Zaehler, jede Platzierung zaehlt
+    if (await engine.eigenLandungNegiert(inst, pi)) return true;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
     engine._broadcastEvent('summon_effect', { owner: pi, heroIdx: destHeroIdx, zoneSlot: destSlot, cardName: chosenName });
     engine.log('xuanwu_revive', { player: ps.username, card: chosenName, hp: 1 });

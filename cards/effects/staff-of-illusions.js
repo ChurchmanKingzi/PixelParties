@@ -227,6 +227,11 @@ module.exports = {
     inst.counters._illusionSummon = true;
 
     engine.zaehleBeschwoerung(pi, chosenName);
+    if (await engine.eigenLandungNegiert(inst, pi, { fromHand: !_taken_deckIdx })) {   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
+      ps.summonLocked = true;
+      engine.sync();
+      return {};
+    }
 
     engine._broadcastEvent('summon_effect', {
       owner: destSeite, heroIdx: destHeroIdx, zoneSlot: destSlot, cardName: chosenName,

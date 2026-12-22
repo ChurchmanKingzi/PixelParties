@@ -404,6 +404,9 @@ module.exports = {
       }
     },
 
+    /** Spielgestalter 22.12.2026 („can never perform 2 of the same Spell"): auch ein negierter oder fizzelnder Zauber WURDE gewirkt und sperrt seinen Namen. */
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),
+
     /**
      * THE per-card trigger. Either resolves immediately (single-
      * discard contexts like Magenta's mill, Cool Repair's recover,

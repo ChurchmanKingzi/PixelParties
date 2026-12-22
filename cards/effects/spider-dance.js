@@ -35,15 +35,23 @@ const {
 
 const CARD_NAME = 'Spider Dance';
 
+/** Die geschenkte Beschwörung: ein "Spider" aus der Hand mit einem beliebigen Hero. */
+const beschwoerung = (engine) => ({
+  allowedCardTypes: ['Creature'],
+  cardNameFilter: (name) => isSpiderCreature(name, engine),
+  skipAbilities: true,
+});
+
 module.exports = {
-  // ★ v1119 (Als Liste 15.9.: „VIELE davon haben Search als ihren
-  // einzigen Effekt und muessten entsprechend komplett geblockt und gar
-  // nicht erst aktivierbar sein").
-  //
-  // Grund hier: die Bonus-Beschwoerung haengt an den gesuchten Karten.
-  // Unter einer Deck-Such-Sperre bleibt nichts uebrig, was die Karte
-  // noch tun koennte — sie wird deshalb schon in der Hand ausgegraut.
-  blockedBySearchLock: true,
+  // Unter einer Such-Sperre entfällt nur die Suche: spielbar ist die Karte dann, wenn die Beschwörung eines "Spider" möglich ist (Spielgestalter 22.12.2026).
+  blockedBySearchLock: false,
+
+  spellPlayCondition(gs, pi, engine) {
+    if (!engine || !engine._isSearchBlocked(pi)) return true;
+    if (engine._spiderDancePrueft) return false;   // die Handprüfung unten fragt jede Karte, auch Spider Dance selbst
+    engine._spiderDancePrueft = true;
+    try { return engine.canPerformImmediateActionAnyHero(pi, beschwoerung(engine)); } finally { engine._spiderDancePrueft = false; }
+  },
 
   hooks: {
     onPlay: async (ctx) => {
@@ -71,7 +79,7 @@ module.exports = {
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([name, count]) => ({ name, source: 'deck', count }));
 
-      if (N > 0 && surpriseGallery.length > 0) {
+      if (N > 0 && surpriseGallery.length > 0 && !engine._isSearchBlocked(pi)) {
         const cap = Math.min(N, surpriseGallery.length);
         const pickResult = await engine.promptGeneric(pi, {
           type: 'cardGalleryMulti',
@@ -131,9 +139,7 @@ module.exports = {
         await ctx.performImmediateActionAnyHero({
           title: CARD_NAME,
           description: `You may immediately summon a Spider Creature from your hand with any Hero.`,
-          allowedCardTypes: ['Creature'],
-          cardNameFilter: (name) => isSpiderCreature(name, engine),
-          skipAbilities: true,
+          ...beschwoerung(engine),
           // The bonus summon is optional per card text ("You MAY then
           // immediately summon …") — surface the Cancel/Skip control.
           cancellable: true,

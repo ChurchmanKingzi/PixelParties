@@ -25,6 +25,10 @@
 //    Xalibur liegt an), bleibt alles liegen — die Erlaubnis besteht ja
 //    fort.
 //
+//    Es zählt JEDER Abgang aus der Support Zone des Trägers, auch das
+//    Umhängen auf einen anderen Helden und der Diebstahl (Spielgestalter
+//    22.12.2026) — die Abilities des alten Trägers gehen in die Ablage.
+//
 //    ABLAGE, nicht Loeschung: der Kartentext sagt „discard pile\". Nur
 //    das Loeschen des Helden selbst (Spirit of the Super-Killing Knife)
 //    loescht sie.

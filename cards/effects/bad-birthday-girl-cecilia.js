@@ -24,7 +24,7 @@
 //    (`stealBoardCardToHand`, mit allen Schutzfenstern der Engine: Gate,
 //    Cardinal-Immunität, Leafagami …; nur wählbar, wenn er N zahlen kann UND
 //    die Hand nicht gesperrt ist) ODER „Steal N Gold" (`actionStealGold`).
-//    Abbruch hier lässt die Aktivierung unverbraucht.
+//    Ab der genannten Zahl gibt es kein Zurück mehr (Spielgestalter 22.12.2026).
 //  ⑤ „Immediately end your turn afterwards": Zugende als KARTENEFFEKT
 //    (`turnEndSource`, Tuscan Prisoner hält es auf). Der Server hält während
 //    eines Heldeneffekts `_heroEffectInProgress` gesetzt, das die End Phase
@@ -132,10 +132,9 @@ module.exports = {
         title: CARD_NAME, source: CARD_NAME, showCard: CARD_NAME,
         _ceciliaPhase: 'choose', _ceciliaN: N, _ceciliaCard: kartenName,
         description: `${ops.username} declared ${N} Gold.`,
-        options: optionen2, cancellable: true, gerrymanderEligible: true,
+        options: optionen2, cancellable: false, gerrymanderEligible: true,
       });
-      wahl = antwort?.optionId || null;
-      if (!wahl || !optionen2.some(o => o.id === wahl)) return false;   // Abbruch: unverbraucht
+      wahl = optionen2.some(o => o.id === antwort?.optionId) ? antwort.optionId : optionen2[0].id;   // nicht abbrechbar
     }
 
     // HOPT VOR dem Zugende stempeln (s. Kopf ⑤).

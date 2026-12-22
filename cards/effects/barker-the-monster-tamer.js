@@ -335,6 +335,7 @@ module.exports = {
         // Barker's placement, even though it happened before the
         // Action Phase.
         engine.zaehleBeschwoerung(pi, cardName);
+        if (await engine.eigenLandungNegiert(inst, pi, { fromHand: selected.source === 'hand' })) { engine.sync(); break; }   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
         engine.log('placement', { card: cardName, by: 'Barker, the Monster Tamer', from: selected.source, heroIdx, zoneSlot: zielZone.slotIdx });
 

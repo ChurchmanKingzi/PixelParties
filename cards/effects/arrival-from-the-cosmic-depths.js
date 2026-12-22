@@ -311,6 +311,7 @@ module.exports = {
       const placeRes = await engine.summonCreatureWithHooks(firstName, oi, oppPick.heroIdx, oppPick.slotIdx, {
         source: CARD_NAME,
         isPlacement: true,
+        _stapelBesitzer: pi,   // Spielgestalter 22.12.2026: die Karte gehört dem, aus dessen Deck sie kommt — sie geht später in SEINE Stapel
         hookExtras: {
           _summonedBy: CARD_NAME,
           _summonedByCosmic: true,

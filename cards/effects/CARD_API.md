@@ -3621,6 +3621,7 @@ Defined in `_hooks.js`. Use with `ctx.addStatus()` / `ctx.removeStatus()`.
 
 ### Reihenfolge am Zugbeginn: Status-Ticks zuerst (Spielgestalter-Entscheidung 17.11.2026)
 
+Bei einem übernommenen Helden und bei Kreaturen ticken Brand und Gift im Zug des Spielers, der sie **kontrolliert** (Spielgestalter 22.12.2026).
 Am Beginn des Zuges laufen **zuerst die Status-Ticks** (Statusablauf, Brand `processBurnDamage`, Gift `processPoisonDamage`, danach `afterAllStatusDamage` und der Ablauf der übrigen Buffs), **erst danach** die `onTurnStart`-Hooks der Karten
 (Regeneration, Spell Shackle, Heilungen & Co.). Ein Held mit 50 HP, Regeneration Lv 3 und 2 Gift-Stapeln (60 Schaden) stirbt also am Gift, bevor die Regeneration greift; Spell Shackle schlägt ebenfalls erst nach dem Tick zu.
 Neue Zugbeginn-Effekte gehören an `onTurnStart` (nie vor den Tick); ein Effekt, der VOR den Ticks etwas zurückbringen soll (Teleportation Powder), nutzt `onTurnStartEarly`.
@@ -4704,9 +4705,9 @@ entfaellt: es gibt **keinen Zwischenstopp im Ablagestapel**, weder im
 Zustand noch sichtbar. Eingeloest wird nach allen Todeslistenern und
 nach dem Untracking.
 
-`to: 'support'` ist eine **BEWEGUNG, keine Beschwoerung** (Als Ruling
-31.8.): kein `summonCreatureWithHooks`, also keine on-summon-Effekte
-und **keine Summoning Sickness** — der `turnPlayed` der alten Instanz
+`to: 'support'` ist ein „place", also eine Beschwörung (Spielgestalter 22.12.2026):
+`onCardEnterZone` feuert. Es ist aber dieselbe Creature — kein `summonCreatureWithHooks`,
+**keine Summoning Sickness** — der `turnPlayed` der alten Instanz
 wandert mit, damit Frische-Filter (Alice, Hive's Crown, Singing,
 Bomblebee) die Creature so alt sehen wie zuvor. Die neue Instanz
 bekommt die gedruckten HP („fully heal"); `counters.currentHp` MUSS
@@ -15357,7 +15358,6 @@ neu auf:
 | Cool Cheese | Suche plus EINSCHRAENKUNG — ohne Suche bliebe nur der Nachteil |
 | Holy Cheese | Suche plus ein Vorteil fuer den GEGNER — dito |
 | Bifab, Bridge to Coolness | aus dem Coolness-Stack reine Suche, kostet die Karte |
-| Spider Dance | die Bonus-Beschwoerung haengt an den gesuchten Karten |
 | Tanuki Escape | Rueckmischen + Suche; sonst nur Kosten und Zugende |
 
 **★ BEWUSST NICHT gesperrt** sind Kreaturen, Helden und Abilities, deren
@@ -17198,7 +17198,9 @@ die die vier Hook-Formen kennt:
 
 ```js
 const { trefferHooks } = require('./_affected-shared');
-...trefferHooks(holeHeld, async (ctx, verursacher) => { … })
+...trefferHooks(holeHeld, async (ctx, verursacher) => { … }, { uebernahme: true })   // Übernahmen zählen mit (optional)
+// Mehrere Treffer derselben Karte zählen EINMAL, bis sie aufgelöst ist. Der Satz belegt dafür auch `onAnyActionResolved` & Co.:
+// mit anderen Hook-Sätzen immer über `hooks: hooksVereint(satzA, satzB)` verbinden, nie per `...a, ...b` (überschreibt).
 ```
 
 | Weg | Hook | feuert |
@@ -28672,3 +28674,18 @@ Creature/Normal (Summoning Magic Lv1, 50 HP), reine Brett-Karte ohne Hooks: Skri
 * **Nullpreis bei Negation:** ein negiertes Artefakt ist gespielt und löst seinen Nullpreis ein. Spielwege klammern die Kette mit `nullpreisStand(pi, name)` / `nullpreisNachNegation(pi, name, stand)`; was Misfire währenddessen neu gewährt, bleibt.
 * **Zweite Zielwahl nach einer Reaktion:** hat jemand auf die erste Wahl reagiert (der gepufferte Auftritt `gs._pendingCardReveal` ist raus), darf die nächste Wahl derselben Karte nicht mehr abbrechbar sein (Alluring Light).
 * **Eigene Sperre der Gegnerhand:** Karten, die in die Gegnerhand greifen, fragen `gegnerHandGesperrt` in `spellPlayCondition`, nicht erst in `onPlay` (sonst leuchten sie und kehren stumm zurück).
+
+## Regeln aus dem Community-Set (Spielgestalter 22.12.2026)
+
+* **Echter Besitzer:** eine Karte landet IMMER im Stapel des Spielers, aus dessen Deck sie kommt (`originalOwner`, `engine.kartenBesitzerVon(inst)`), egal auf welcher Seite sie lag.
+* **„If this damage defeats the target":** `const stand = engine.koStand(ziel)` vor dem Schaden, danach `engine.besiegtSeit(ziel, stand)` — nie nur `ziel.hp <= 0`. „revive" (Damsel, Trial of Coolness, Elixir) = war besiegt. „would be defeated, … instead" (Smug Coin, Guardian Angel) = war es nicht: solche Karten mit `onHeroKO` tragen `todErsatz: true`, laufen vor allen anderen Zuhörern und halten den Tod ganz an.
+* **Effekt-Beschwörungen sind negierbar:** `summonCreatureWithHooks` öffnet das Standardfenster; danach fragt der Aufrufer `engine.raeumtNegiert(name)`. Wer die Creature selbst ins Zonen-Array legt, ruft vor den Einsatz-Hooks `engine.eigenLandungNegiert(inst, pi, { fromHand, besitzer })`. `fromHand: true` immer angeben, wenn die Karte aus der Hand kam. „place" umgeht keine kartenspezifischen Sperren (`platzierbar`).
+* **`brettAblageAufschieben(fn)`:** die Fenster „vom Brett in die Ablage geschickt" öffnen erst, wenn `fn` ganz durch ist (Trap Sabotage).
+* **Ability-Stapel wählen:** legt ein Effekt eine Ability mit `customPlacement` (Performance) an, entscheidet der Spieler: `engine.abilityOrtWaehlen(pi, seite, heroIdx, name, opts)`.
+* **Ausrüstungen mit „once per turn", die von selbst auslösen:** nach dem Lauf `await zweiterAutoLauf(engine, inst, stempel, lauf)` (`_zweitlauf-shared.js`, Mecha Pilot Heinz).
+* **`equipEffectJederzeit: true`** („at any time": Crimson Web, auch im Zug des Gegners), **`heroEffectActionPhase: true`** (Heldeneffekt auch in der Action Phase, ohne Action: Sett).
+* **`onNegatedActionLost` `{ playerIdx, cardName }`:** die Action eines Spielers wurde negiert und er hat keinen Ersatz genutzt (Flashbang beendet dann den Zug).
+* **Terror** zählt jede aufgelöste Karte mit eigenem Namen: auch Aufstiege, Hand-Aktivierungen, Reactions, Surprises und angelegte Abilities; wird die Schwelle erst durch das Anlegen erreicht, endet der Zug sofort.
+* **Offene Surprise-Creatures** in einer Support Zone zählen beim Abwurf vom Brett als Surprise (Water Golem).
+* **`gs._ablageWartet = { pi, namen }`:** Karten, die gerade nacheinander gewirkt werden und noch in der Ablage warten (Chaos-Diamond); Effekte, die die Ablage leeren, lassen sie liegen.
+* **`onTakeControl`** feuert auch bei vorübergehender Übernahme (`_charm-shared`, Golden Apple, Charme 3).

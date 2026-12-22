@@ -248,15 +248,15 @@ module.exports = {
       } else {
         const attacker = gs.players[sourceInfo.owner]?.heroes?.[sourceInfo.heroIdx];
         if (attacker && attacker.hp > 0) {
-          const beforeHp = attacker.hp;
           engine._broadcastEvent('play_zone_animation', {
             type: 'explosion', owner: sourceInfo.owner,
             heroIdx: sourceInfo.heroIdx, zoneSlot: -1,
           });
           await engine._delay(200);
           // `festesZiel`: Vergeltung trifft immer den Angreifer (Als Ruling 9.10.).
+          const stand = engine.koStand(attacker);   // auch ein sofort wiederbelebter Angreifer war besiegt
           await ctx.dealDamage(attacker, damage, 'attack', { festesZiel: true });
-          if (beforeHp > 0 && attacker.hp <= 0) attackerDefeated = true;
+          if (engine.besiegtSeit(attacker, stand)) attackerDefeated = true;
         }
       }
     }

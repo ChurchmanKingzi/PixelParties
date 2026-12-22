@@ -98,7 +98,7 @@ async function vonAussenAnlegen(engine, hs, heroIdx, pi, name) {
   if (!engine.canAttachAbilityToHero(pi, name, heroIdx, {
     allowRestricted: true, byEffect: true, ...(hs !== pi ? { heroOwner: hs } : {}),
   })) return false;
-  const ort = engine.abilityZielOrt(hs, heroIdx, name);
+  const ort = await engine.abilityOrtWaehlen(pi, hs, heroIdx, name);
   if (!ort) return false;
   const inst = engine.abilityOrtBelegen(hs, heroIdx, name, ort);
   engine.sync();

@@ -158,6 +158,9 @@ async function zugEndeKreislauf(ctx, selbstName) {
   // Platz fehlt, bleibt es beim Abwurf.
   const hero = ps.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return;
+  // „You can only equip this card to a "Cecilia, the Harrowing Crusader"": an der aufgestiegenen Damsel Cecilia fallen die Artefakte am Rundenende einfach ab, ein
+  // Nachfolger darf nicht an sie (Spielgestalter 22.12.2026).
+  if (!darfAufHeld(gs, pi, heroIdx, engine)) return;
 
   const ausDeck = [...new Set((ps.mainDeck || []).filter(
     n => istCrusaderArtefakt(n) && n !== selbstName))];
@@ -310,6 +313,8 @@ function makeCrusaderArtifact(spec) {
       const hero = target.type === 'hero'
         ? gs.players[target.owner]?.heroes?.[target.heroIdx] : null;
       const hpVorher = hero ? hero.hp : null;
+      const koStand = engine.koStand(hero);
+      let angekommen = 0;
 
       // Zielanker, die jede Animation braucht. `impactSlot: -1` ist die
       // Heldenzone, alles >= 0 eine Support-Zone.
@@ -330,7 +335,7 @@ function makeCrusaderArtifact(spec) {
 
       if (target.type === 'hero') {
         if (hero && hero.hp > 0) {
-          await engine.actionDealDamage(schlagQuelle, hero, ATTACK_DAMAGE, 'attack');
+          angekommen = (await engine.actionDealDamage(schlagQuelle, hero, ATTACK_DAMAGE, 'attack'))?.dealt || 0;
         }
       } else if (target.cardInstance) {
         await engine.actionDealCreatureDamage(
@@ -342,8 +347,9 @@ function makeCrusaderArtifact(spec) {
       return true;
       } });
 
-      const hatSchaden = hero ? (hero.hp < hpVorher) : false;
-      const besiegt = hero ? (hpVorher > 0 && hero.hp <= 0) : false;
+      // Am Schadensergebnis gemessen, nicht an den HP danach: ein sofort wiederbelebter Hero hat Schaden genommen und war besiegt.
+      const hatSchaden = !!hero && angekommen > 0;
+      const besiegt = !!hero && hpVorher > 0 && engine.besiegtSeit(hero, koStand);
 
       await rider(ctx, {
         engine, pi, heroIdx, oppIdx, target, hero,

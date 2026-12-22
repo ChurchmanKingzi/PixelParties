@@ -24,6 +24,7 @@ module.exports = {
   },
 
   activeIn: ['hand', 'support'],
+  todErsatz: true,   // „would be defeated … instead": vor allen anderen Zuhörern, der Held gilt nicht als besiegt
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   oncePerGame: true,

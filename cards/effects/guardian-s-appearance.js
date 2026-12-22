@@ -118,6 +118,10 @@ module.exports = {
           },
         },
       );
+      if (!placeRes && engine.raeumtNegiert(beastName)) {   // negiert (Off Duty): die Karte liegt schon an ihrem Ziel
+        engine.log('guardians_appearance_negated', { player: ps.username, beast: beastName });
+        return;
+      }
       if (!placeRes) {
         // Fizzle — push the beast back to hand to avoid a permanent
         // loss on a placement we couldn't do.

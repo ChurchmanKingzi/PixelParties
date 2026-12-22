@@ -40,6 +40,7 @@ const RB = require('./_race-boat-shared');
 const { handlungsHooks } = require('./_action-shared');
 const { usesLeft, spendUse } = require('./_charges');
 
+const { zweiterAutoLauf } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz
 const CARD_NAME = 'Whale Race Boat';
 const BASIS = 40;
 const PRO_KREATUR = 30;
@@ -78,7 +79,12 @@ async function beiAktion(ctx) {
   // Einmal pro Zug — VOR dem Schaden gestempelt (kein zweiter Ausloeser mitten in der Aufloesung).
   if (usesLeft(t.inst, gs, ZAEHLER) <= 0) return;
   spendUse(t.inst, gs, ZAEHLER);
+  await flutwelle(engine, t);
+  await zweiterAutoLauf(engine, t.inst, null, () => flutwelle(engine, t));
+}
 
+async function flutwelle(engine, t) {
+  const gs = engine.gs;
   const ctrl = t.kontrolleur;
   const n = RB.kreaturenAmHeld(engine, t.seite, t.heroIdx);
   const schaden = BASIS + PRO_KREATUR * n;

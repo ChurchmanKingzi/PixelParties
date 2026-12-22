@@ -24,6 +24,7 @@
 
 const W = require('./_waflav-shared');
 
+const { zweiterAutoLauf, hoptStempel } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
 const CARD_NAME = "Gravedigger's Shovel";
 const MILL = 5;
 
@@ -51,6 +52,7 @@ async function onDefeat(ctx) {
     milled: milled.length,
   });
   engine.sync();
+  await zweiterAutoLauf(engine, inst, hoptStempel(gs, `gravediggers-shovel:${inst.id}`, ctrl), () => onDefeat(ctx));
 }
 
 module.exports = {

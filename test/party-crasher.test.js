@@ -141,8 +141,8 @@ test('Kettenfenster: eine als Aktion gespielte Karte (Attachment-Spell) gibt dem
   chain[0].cardType = 'Spell';
   chain.push({ id: 'b', cardName: CARD, owner: 1, heroIdx: 0, casterHeroIdx: 0, casterOwner: 1, cardType: 'Attack', negated: false });
   await S.resolve(t.e, 1, [], [], chain, 1);
-  assert.equal(t.e._postChainActions.length, 1);
-  await t.e._postChainActions[0]();
+  for (const f of t.e._postChainActions) await f();   // dazu kommt die Meldung der negierten Aktion (`onNegatedActionLost`)
+  assert.equal(t.nachAktion.length, 1);
   assert.equal(t.nachAktion[0][0], 0);
 });
 

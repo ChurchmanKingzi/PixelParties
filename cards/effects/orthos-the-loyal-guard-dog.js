@@ -164,9 +164,10 @@ module.exports = {
 
       const placed = await engine.summonCreatureWithHooks(
         pickedLoyal, feld, ctx.cardHeroIdx, destSlot,
-        { source: CARD_NAME, ...(feld !== pi ? { controller: pi } : {}) },   // Kontrolle statt Seite (Styx 28.9.)
+        { source: CARD_NAME, fromHand: true, ...(feld !== pi ? { controller: pi } : {}) },   // Kontrolle statt Seite (Styx 28.9.)
       );
       if (!placed) {
+        if (engine.raeumtNegiert(pickedLoyal)) { engine.sync(); return; }   // negiert (Off Duty): beschworen, also verbraucht
         engine.handkarteZurueck(pi, pickedLoyal, loyalQuelle, { source: CARD_NAME });
         if (gs.hoptUsed) delete gs.hoptUsed[hoptKey];
         return;

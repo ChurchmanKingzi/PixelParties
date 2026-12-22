@@ -291,7 +291,7 @@ module.exports = {
     const placed = await engine.summonCreatureWithHooks(
       chosenName, feld, slot.heroIdx, slot.slotIdx,   // Kontrolle statt Seite (Styx 28.9.): physische Seite des Helden
       {
-        source: CARD_NAME,
+        source: CARD_NAME, fromHand: true,
         alsZusatzaktion: true,   // "as an additional Action" ist eine Aktion (A04-cute-24)
         ...(feld !== pi ? { controller: pi } : {}),
         hookExtras: {
@@ -302,6 +302,7 @@ module.exports = {
     );
     if (!placed) {
       // Roll back hand if summon failed.
+      if (engine.raeumtNegiert(chosenName)) { engine.sync(); return true; }   // negiert (Off Duty): schon weggelegt
       engine.returnToPile(ps, 'hand', chosenName, summonHandIdx);   // v1394
       engine._trackCard(chosenName, pi, 'hand');
       engine.sync();

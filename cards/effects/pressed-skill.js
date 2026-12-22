@@ -218,12 +218,13 @@ module.exports = {
     // Flug Deck/Ablage → Ability Zone (gebucht mit der Landung); das Anlegen unten läuft dann ohne zweiten Flug von der Hand.
     let ohneHandflug = false;
     if (source === 'deck' || source === 'discard') {
-      const _ort = engine.abilityZielOrt(zielSeite, targetHeroIdx, abilityName, {
+      const _ort = await engine.abilityOrtWaehlen(pi, zielSeite, targetHeroIdx, abilityName, {
         wunschZone: explicitZone >= 0 ? explicitZone : undefined,
         wunschSupport: explicitSupport >= 0 ? explicitSupport : undefined,
         wunschArt: explicitSupport >= 0 ? 'support' : undefined,
       });
       if (_ort) { await engine.abilityFlugVonStapel(pi, source, abilityName, zielSeite, targetHeroIdx, _ort); ohneHandflug = true; }
+      if (_ort) { explicitZone = _ort.art === 'ability' ? _ort.slot : -1; explicitSupport = _ort.art === 'support' ? _ort.slot : -1; }
     }
     if (source === 'deck') {
       const _taken_idx = await engine.takeFromPile(ps, 'deck', abilityName, { source: CARD_NAME });   // v820: Stapel-Schicht

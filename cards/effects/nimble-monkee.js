@@ -129,7 +129,7 @@ module.exports = {
 
         const res = await engine.summonCreatureWithHooks(
           CARD_NAME, ziel.owner, ziel.heroIdx, ziel.slotIdx,
-          { source: `${CARD_NAME} trigger`, alsZusatzaktion: true,   // v1349: ist eine Aktion
+          { source: `${CARD_NAME} trigger`, fromHand: true, alsZusatzaktion: true,   // v1349: ist eine Aktion
             controller: pi },   // Kontrolle statt Seite (Styx 28.9.): Feldseite + Kontrolleur
         );
         if (!res) {

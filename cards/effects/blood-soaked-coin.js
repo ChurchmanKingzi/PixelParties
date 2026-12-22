@@ -196,16 +196,18 @@ module.exports = {
     if (target.type === 'hero') {
       const hero = gs.players[target.owner]?.heroes?.[target.heroIdx];
       if (!hero || hero.hp <= 0) return { cancelled: true };
+      const stand = engine.koStand(hero);   // auch sofort Wiederbelebte waren besiegt
       const result = await engine.actionDealDamage(
         { name: CARD_NAME, owner: pi },
         hero, damage, 'other',
       );
       dealt = result?.dealt || 0;
-      defeated = !hero.name || hero.hp <= 0;
+      defeated = !hero.name || engine.besiegtSeit(hero, stand);
     } else if (target.cardInstance) {
       const inst = engine.cardInstances.find(c => c.id === target.cardInstance.id);
       if (!inst || inst.zone !== 'support') return { cancelled: true };
       const beforeHp = getCreatureHp(engine, inst);
+      const stand = engine.koStand(inst);
       await engine.actionDealCreatureDamage(
         { name: CARD_NAME, owner: pi },
         inst, damage, 'other',
@@ -218,7 +220,7 @@ module.exports = {
       if (stillThere) {
         const afterHp = getCreatureHp(engine, stillThere);
         dealt = Math.max(0, beforeHp - afterHp);
-        defeated = afterHp <= 0;
+        defeated = afterHp <= 0 || engine.besiegtSeit(inst, stand);
       } else {
         dealt = beforeHp;
         defeated = true;

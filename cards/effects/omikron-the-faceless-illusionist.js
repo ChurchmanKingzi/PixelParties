@@ -163,6 +163,8 @@ module.exports = {
     if (!Array.isArray(hero._omikronSummoned)) hero._omikronSummoned = [];
     hero._omikronSummoned.push(chosenName);
 
+    if (await engine.eigenLandungNegiert(inst, pi)) return true;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
+
     engine._broadcastEvent('summon_effect', {
       owner: feld, heroIdx, zoneSlot: destSlot, cardName: chosenName,
     });

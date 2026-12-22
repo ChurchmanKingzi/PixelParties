@@ -67,12 +67,13 @@ module.exports = {
     if (!ps) return;
     if (await engine.aufstiegsBonusHandGesperrt(pi, CARD_NAME, 'dajan_ascension_handlocked')) return;   // Handsperre: sichtbar fizzeln (Spielgestalter 22.12.2026)
     const cardDB = engine._getCardDB();
-    const seen = new Set();
+    // „Any 2 Artifacts": auch zwei Exemplare derselben Karte (Spielgestalter 22.12.2026) — darum bis zu zwei Kacheln je Name.
+    const zahl = {};
     const galleryCards = [];
     for (const n of (ps.mainDeck || [])) {
-      if (seen.has(n)) continue;
+      if ((zahl[n] || 0) >= 2) continue;
       if (!hasCardType(cardDB[n], 'Artifact')) continue;
-      seen.add(n);
+      zahl[n] = (zahl[n] || 0) + 1;
       galleryCards.push({ name: n, source: 'deck' });
     }
     galleryCards.sort((a, b) => a.name.localeCompare(b.name));
@@ -87,7 +88,7 @@ module.exports = {
       minSelect: 1,
       title: 'Ascension Bonus — Treasure Cave',
       source: CARD_NAME,
-      description: `Choose up to ${maxPicks} different Artifact${maxPicks > 1 ? 's' : ''} from your deck to add to your hand.`,
+      description: `Choose up to ${maxPicks} Artifact${maxPicks > 1 ? 's' : ''} from your deck to add to your hand.`,
       confirmLabel: '💎 Claim!',
       confirmClass: 'btn-success',
       cancellable: false,

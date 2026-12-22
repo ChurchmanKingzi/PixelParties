@@ -39,6 +39,7 @@
 
 const { zaehleInAblage } = require('./_future-tech-shared');
 
+const { zweiterAutoLauf, hoptStempel } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
 const CARD_NAME = 'Future Tech Gear';
 const JE_KOPIE = 2;
 /** Wie lange der Auftritt steht, bevor gemahlen wird. */
@@ -164,4 +165,5 @@ async function ausloesen(ctx) {
         milled: (ops?.discardPile || []).length - vorher, requested: menge,
       });
       engine.sync();
+      await zweiterAutoLauf(engine, ctx.card, hoptStempel(gs, 'ft-gear-fired', owner), () => ausloesen(ctx));
 }

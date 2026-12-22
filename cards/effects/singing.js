@@ -261,6 +261,11 @@ module.exports = {
     // the prompt window (rare but cheap to verify).
     const stillThere = engine.cardInstances.find(c => c.id === realInst.id);
     if (!stillThere || stillThere.zone !== 'support' || stillThere.faceDown) return false;
+    // „unaffected by that Ability" (Balloons im Zielfenster): Singing ist benutzt, aber wirkungslos (Spielgestalter 22.12.2026).
+    if (engine.creatureHasEffectImmunity(stillThere)) {
+      engine.log('singing_unaffected', { player: gs.players[pi].username, hero: hero.name, card: realInst.name });
+      return true;
+    }
     const held = { heroIdx: ctx.cardHeroIdx, heroOwner: feld };
     if (!_einsetzbar(engine, pi, stillThere, script, held)) return false;
 

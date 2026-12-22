@@ -199,6 +199,7 @@ module.exports = {
 
         // Mark HOPT as used NOW — successful placement
         engine.gs.hoptUsed[hoptKey] = engine.gs.turn;
+        if (await engine.eigenLandungNegiert(inst, pi, { fromHand: true })) break;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
         // Emit summon effect glow + wind animation
         engine._broadcastEvent('summon_effect', { owner: feld, heroIdx: hi, zoneSlot: si, cardName });

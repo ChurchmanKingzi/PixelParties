@@ -121,7 +121,7 @@ module.exports = {
           if (wahl && typeof wahl.supportSlot === 'number') wunschSupport = wahl.supportSlot;
         }
         // 24.10.: echte Ability Zone ODER Support Zone (Xal, Xalibur); hoechstens EIN Stapel je Ability.
-        const ort = engine.abilityZielOrt(pi, heroIdx, top, { wunschZone: wunsch, wunschSupport, wunschArt: wunschSupport >= 0 ? 'support' : undefined });
+        const ort = await engine.abilityOrtWaehlen(pi, pi, heroIdx, top, { wunschZone: wunsch, wunschSupport, wunschArt: wunschSupport >= 0 ? 'support' : undefined });
         if (ort && oberste(engine, pi) === top) ziel = { heroIdx, ort };
         // ★ Welle 14 (Al, Q5): Resistance blockt das Anlegen per Effekt — vor jeder Kartenbewegung; die Karte geht dann den „Otherwise"-Weg (oben/unten).
         if (ziel && await engine.abilityAnlegenDurchResistanceBlockiert(pi, pi, ziel.heroIdx, CARD_NAME)) ziel = null;

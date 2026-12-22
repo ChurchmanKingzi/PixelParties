@@ -118,7 +118,9 @@ function adjacentFreeUndefeatedZones(engine, pi, fromHeroIdx, inst = null) {
       }
     }
   }
-  return out.some(z => z.shared) ? [...out.filter(z => z.shared), ...out.filter(z => !z.shared)] : out;
+  // Nur, was die Engine auch versetzt (Sperren wie `moveSlipperyCreature`, u. a. „unaffected by all cards and effects").
+  const frei = !inst ? out : out.filter(z => !engine.kreaturVersetzenGesperrt(inst, pi, z.heroIdx, z.slotIdx, { source: { name: CARD_NAME, owner: pi }, sourceOwner: pi, still: true }));
+  return frei.some(z => z.shared) ? [...frei.filter(z => z.shared), ...frei.filter(z => !z.shared)] : frei;
 }
 
 module.exports = {

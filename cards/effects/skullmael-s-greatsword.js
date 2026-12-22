@@ -64,6 +64,7 @@
 // ═══════════════════════════════════════════
 
 const { kreaturZonenZahl } = require('./_hooks');
+const { zweiterAutoLauf, hoptStempel } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
 const CARD_NAME = "Skullmael's Greatsword";
 
 /** Kam dieser Schaden vom ausgeruesteten Helden, per Attack? */
@@ -153,7 +154,7 @@ async function bieteBeschwoerungAn(ctx, quelle) {
 
   // Ein Angriff = ein Angebot, auch wenn er mehrere Ziele umlegt.
   const marke = `_skullmaelOffered_${ich.id}`;
-  if (quelle[marke]) return;
+  if (quelle[marke] && !ich.counters?._zweitlauf) return;
   quelle[marke] = true;
 
   const ps = gs.players[pi];
@@ -235,6 +236,7 @@ async function bieteBeschwoerungAn(ctx, quelle) {
     hero: gs.players[feld]?.heroes?.[heroIdx]?.name,
   });
   engine.sync();
+  await zweiterAutoLauf(engine, ich, hoptStempel(gs, hoptKey, pi), () => bieteBeschwoerungAn(ctx, quelle));
 }
 
 module.exports = {

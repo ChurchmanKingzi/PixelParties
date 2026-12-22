@@ -33,14 +33,12 @@
 
 const {
   BLOOM, countParaseedsOnHero, heroHasParaseed,
+  aufstiegsStempel: stempelKey,   // Stempel, den der KO-Hook setzt und die Bedingung liest
 } = require('./_paraseed-shared');
 
 const CARD_NAME = '"Bloom", the Continent Corruptor';
 const AURA_BONUS = 100;   // v718 Balance (Al 4.9.): war 60
 const ASCEND_HP = 500;
-
-/** Stempel, den der KO-Hook setzt und die Bedingung liest. */
-function stempelKey(pi, heroIdx) { return `bloomAscend:${pi}-${heroIdx}`; }
 
 module.exports = {
   // 'hand': der erzwungene Aufstieg feuert, waehrend die Karte noch

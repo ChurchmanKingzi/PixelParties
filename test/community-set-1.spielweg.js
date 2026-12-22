@@ -205,6 +205,13 @@ const SZENEN = {
     }
     return r;
   },
+  // Aquatic Spear besiegt die Creature mitten im ersten Treffer (Pocket Catapult): sie stirbt nur einmal.
+  spear: async () => {
+    const g = await game({ hand: ['Fire Bolts'], heroes: [{ abil: [DM], sur: 'Aquatic Spear' }] }, { heroes: [{ sup: ['Metal Harpyformer'] }] }, { phase: 3 });
+    g.inst(1, 0, 0).counters.currentHp = 100; g.on(/./, 'equip-1-0-0', { kind: 'target', always: true });
+    await g.run(g.e.processCreatureDamageBatch([{ inst: g.inst(1, 0, 0), amount: 40, type: 'artifact', source: { name: 'Pocket Catapult', owner: 0, heroIdx: 0 }, sourceOwner: 0, canBeNegated: true }])); await g.settle();
+    return { ablage: g.ps[1].discardPile, inv: g.inv };
+  },
 };
 
 (async () => {

@@ -14,6 +14,7 @@
 const { hasCardType } = require('./_hooks');
 const { checkArthorAscension } = require('./_arthor-shared');
 
+const { zweiterAutoLauf, hoptStempel } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
 const CARD_NAME     = 'Legendary Sword of a Barbarian King';
 const ATK_BONUS     = 10;
 const ADDITIONAL_TYPE = 'sword_summon';
@@ -163,6 +164,7 @@ module.exports = {
 
       engine.log('sword_summon_grant', { player: gs.players[pi].username, hero: hero.name });
       engine.sync();
+      if (result?.played) await zweiterAutoLauf(engine, ctx.card, hoptStempel(gs, hoptKey, pi), () => module.exports.hooks.afterSpellResolved(ctx));
     },
   },
 };

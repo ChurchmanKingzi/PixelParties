@@ -273,9 +273,10 @@ module.exports = {
         const seite = ziel.owner ?? pi;   // Kontrolle statt Seite (Styx 28.9.)
         const res = await engine.summonCreatureWithHooks(
           CARD_NAME, seite, ziel.heroIdx, ziel.slotIdx,
-          { source: `${CARD_NAME} trigger`, alsZusatzaktion: true,   // v1349: ist eine Aktion
+          { source: `${CARD_NAME} trigger`, fromHand: true, alsZusatzaktion: true,   // v1349: ist eine Aktion
             ...(seite !== pi ? { controller: pi } : {}) },
         );
+        if (!res && engine.raeumtNegiert(CARD_NAME)) return;   // negiert (Off Duty): die Karte liegt schon an ihrem Ziel
         if (!res) {
           await engine.handZugangFenster(ps, CARD_NAME, { source: CARD_NAME, ohneInstanz: true });
           engine.log('criminal_monkee_fizzle', { player: ps.username, reason: 'place_refused' });

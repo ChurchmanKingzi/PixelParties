@@ -107,8 +107,9 @@ module.exports = {
     if (target.type === 'hero') {
       const tgtHero = gs.players[tgtOwner]?.heroes?.[tgtHeroIdx];
       if (tgtHero && tgtHero.hp > 0) {
+        const stand = engine.koStand(tgtHero);
         await ctx.dealDamage(tgtHero, 50, 'creature');
-        getoetet = !!(tgtHero && tgtHero.hp <= 0);
+        getoetet = engine.besiegtSeit(tgtHero, stand);
       }
     } else if (target.cardInstance) {
       const inst = target.cardInstance;

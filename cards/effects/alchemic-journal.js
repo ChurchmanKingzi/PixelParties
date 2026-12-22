@@ -9,6 +9,15 @@
 // v876: Namensvergleiche ueber den BASISNAMEN (siehe CARD_API).
 const { baseCardName } = require('./_hooks');
 
+const BASIS_KOSTEN = 8;
+const WAHL_KOSTEN = 5;
+
+/** Ist die Suche („pay 5 additional Gold") bezahlbar und sinnvoll? Unter einer Zieh-Sperre genügt eine Potion im Deck, sonst wären Ziehen und Suchen dasselbe. */
+function kannWaehlen(ps) {
+  const namen = new Set((ps.potionDeck || []).map(baseCardName));   // v876
+  return (ps.gold || 0) - BASIS_KOSTEN >= WAHL_KOSTEN && namen.size >= (ps.drawLocked ? 1 : 2);
+}
+
 module.exports = {
   // Spielgestalter-Entscheidung 16.11.2026: wird die gespielte Karte in der Kette NEGIERT, läuft ihr `resolve` nie — das „1 pro Zug"-Limit ist trotzdem verbraucht (Engine: `_noteFizzledPlay`).
   onFizzledPlay: ({ engine, pi }) => { engine.claimHOPT('alchemic-journal', pi); },
@@ -29,6 +38,7 @@ module.exports = {
   canActivate(gs, pi) {
     if (gs.hoptUsed?.[`alchemic-journal:${pi}`] === gs.turn) return false;
     const ps = gs.players[pi];
+    if (ps?.drawLocked && !kannWaehlen(ps)) return false;   // „You cannot draw": nur die Suche bleibt (Spielgestalter 22.12.2026)
     return (ps?.potionDeck || []).length > 0;
   },
 
@@ -40,15 +50,14 @@ module.exports = {
     // commits a mode so cancelling the picker doesn't burn the slot.
     if (gs.hoptUsed?.[`alchemic-journal:${pi}`] === gs.turn) return { cancelled: true };
 
-    const baseCost = 8;
-    const extraGold = (ps.gold || 0) - baseCost;
-
     // Check if "Choose" option is available: 5+ extra gold AND 2+ different potions in deck
-    const uniquePotions = new Set((ps.potionDeck || []).map(baseCardName));   // v876
-    const canChoose = extraGold >= 5 && uniquePotions.size >= 2;
+    const canChoose = kannWaehlen(ps);
 
     let mode = 'draw';
-    if (canChoose) {
+    if (ps.drawLocked) {
+      if (!canChoose) return { cancelled: true };
+      mode = 'choose';
+    } else if (canChoose) {
       const choice = await engine.promptGeneric(pi, {
         type: 'optionPicker',
         title: 'Alchemic Journal',
@@ -68,7 +77,7 @@ module.exports = {
 
     if (mode === 'choose') {
       // Deduct extra 5 gold
-      await engine._payCardCost(pi, 5);
+      await engine._payCardCost(pi, WAHL_KOSTEN);
 
       // Build gallery of unique potions in deck
       const seen = new Set();

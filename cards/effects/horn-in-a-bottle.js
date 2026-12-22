@@ -7,6 +7,8 @@
 //  animation → draw replacements.
 // ═══════════════════════════════════════════
 
+const { drawBlockedFor, drawWouldBeBlocked } = require('./_draw-block-shared');
+
 module.exports = {
   // Mischt aus HAND bzw. ABLAGE ins eigene Deck zurueck. Von
   // Distracting Crystal gesperrt und von Hatusbal, the Leader of
@@ -18,7 +20,9 @@ module.exports = {
 
   // Distracting Crystal fuer JEDEN Weg (auch Leih-/Kopierwege wie Skeleton Wizard, Dajan, Tuscan Mystic, die nur diese Bedingung lesen).
   canActivate(gs, pi, engine) {
-    return !(engine && require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi));
+    if (!engine) return true;
+    if (drawBlockedFor(engine, pi)) return false;   // „You cannot draw": nicht spielbar (Spielgestalter 22.12.2026)
+    return !require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi);
   },
   // W64b: kein `deferBroadcast` mehr — der Auftritt kommt zentral (`commitAppearance()` unten).
 
@@ -57,7 +61,7 @@ module.exports = {
     const result = await engine.promptGeneric(pi, {
       type: 'handPick',
       title: 'Horn in a Bottle',
-      description: `Select any number of cards to shuffle back into your deck. You'll draw that many + 1.`,
+      description: `Select any number of cards to shuffle back into your deck. You'll draw that many + 1.${drawWouldBeBlocked(engine, pi, 2) ? ' Tuscan Artist negates drawing 2 or 3 cards: with 1 or 2 selected, nothing happens.' : ''}`,
       eligibleIndices,
       maxSelect: eligibleIndices.length,
       minSelect: 0,
@@ -76,6 +80,12 @@ module.exports = {
     // Ausserhalb des Blocks, weil das Protokoll unten beides zeigt:
     // die AUSWAHL (`count`) und das, was wirklich zurueckging.
     let totalReturned = 0;
+    // Tuscan Artist negiert den ganzen Effekt, nicht nur das Ziehen: die gewählten Karten bleiben auf der Hand (Spielgestalter 22.12.2026).
+    if (drawWouldBeBlocked(engine, pi, count + 1)) {
+      engine.log('tuscan_artist_negate', { card: 'Tuscan Artist', player: gs.players[engine.opponentOf(pi)]?.username, blocked: count + 1, deck: 'main' });
+      engine.sync();
+      return true;
+    }
 
     if (count > 0) {
       // Sort indices descending so splicing doesn't shift later indices

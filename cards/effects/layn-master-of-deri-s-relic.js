@@ -221,6 +221,7 @@ module.exports = {
       const ablageExtras = { ...kosten, ...engine.ablageLandung(inst, ab, 'place') };   // Lethe, SC, Signal
 
       engine.zaehleBeschwoerung(pi, chosenName);
+      if (await engine.eigenLandungNegiert(inst, pi)) { placedCount++; continue; }   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
       engine._broadcastEvent('summon_effect', {
         owner: seite, heroIdx: destHeroIdx, zoneSlot: destSlot, cardName: chosenName,

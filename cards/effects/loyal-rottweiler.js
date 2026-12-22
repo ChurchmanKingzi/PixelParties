@@ -179,6 +179,8 @@ module.exports = {
     engine.shuffleDeck(pi, 'main');
     engine._broadcastEvent('deck_search_add', { cardName: loyalName, playerIdx: pi });
 
+    if (await engine.eigenLandungNegiert(placedInst, pi)) return true;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
+
     // Entry hooks — fire onPlay + onCardEnterZone so Hountriever et al.
     // pick up the placement. onCardEnterZone bewusst OHNE `_skipReactionCheck`:
     // Platzieren ist eine Beschwörung und öffnet das On-Summon-Fenster

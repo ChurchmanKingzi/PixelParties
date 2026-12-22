@@ -33,7 +33,7 @@ const { placeAttachment, attachmentHostsFor, freeSlots } = require('./_attachmen
 const CARD_NAME = 'Petrification Break';
 
 function istBetaeubt(hero) {
-  return !!hero?.name && hero.hp > 0 && !!hero.statuses?.stunned;
+  return !!hero?.name && hero.hp > 0 && !!hero.statuses?.stunned && !hero.statuses?.frozen;   // Freeze verhindert das Wirken (Spielgestalter 22.12.2026)
 }
 
 /** Eigene Helden, die diese Karte nutzen koennten (betaeubt + freier Platz). */
@@ -65,7 +65,8 @@ module.exports = {
 
   /** Der Freibrief: ein betaeubter Held darf DIESEN Spell wirken. */
   canPlayDespiteStatuses(gs, pi, heroIdx /* , cardData, engine */) {
-    return istBetaeubt(gs.players[pi]?.heroes?.[heroIdx]);
+    const hero = gs.players[pi]?.heroes?.[heroIdx];
+    return istBetaeubt(hero) && !hero.statuses?.frozen;   // ein zugleich gefrorener Hero darf nicht wirken (Spielgestalter 22.12.2026)
   },
 
   spellPlayCondition(gs, pi, engine) {

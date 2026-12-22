@@ -55,7 +55,7 @@ function adjacentHeroIndices(heroIdx) {
  * are independent of their Hero (rule established alongside the
  * Quetzahuitl mass-delete fix). Returns `{ heroIdx, slotIdx, label }`.
  */
-function destinationsFor(engine, pi, inst) {
+function destinationsFor(engine, pi, inst, opts = {}) {
   // Styx 28.9.: Nachbarspalten auf der BRETTSEITE der Kreatur
   // (seitenfremd beschworen: B), nicht beim Kontrolleur `pi`.
   const seite = engine.physicalSide ? engine.physicalSide(inst) : pi;
@@ -88,8 +88,12 @@ function destinationsFor(engine, pi, inst) {
       }
     }
   }
+  // Nur Plätze, auf die die Kreatur auch versetzt werden darf (dieselben Sperren wie `moveSlipperyCreature`; `opts.fremd` = ein fremder Effekt bewegt sie: Pengus Zusatz).
+  const frei = out.filter(z => !engine.kreaturVersetzenGesperrt(inst, seite, z.heroIdx, z.slotIdx, {
+    source: { name: opts.fremd || inst.name, owner: pi }, sourceOwner: pi, still: true,
+  }));
   // Geteilte Zonen zuerst (Al: erst die geteilte Zone, DANN die erste leere) — die Standardvorauswahl.
-  return out.some(z => z.shared) ? [...out.filter(z => z.shared), ...out.filter(z => !z.shared)] : out;
+  return frei.some(z => z.shared) ? [...frei.filter(z => z.shared), ...frei.filter(z => !z.shared)] : frei;
 }
 
 /**
@@ -336,7 +340,7 @@ function _collectMovableSlipperies(engine, pi) {
  * Interactive Start Phase sub-mode driving every Slippery Creature's
  * auto-slide. Funnels through `engine.promptGeneric` with a custom
  * `slipperyMove` type so the client can render highlights + a
- * "Done Slipping" exit button.
+ * highlights (kein „Fertig“-Knopf: die Bewegung ist Pflicht).
  *
  * Player path:
  *   1. Highlight every eligible Slippery + show the picker panel.
@@ -349,8 +353,11 @@ function _collectMovableSlipperies(engine, pi) {
  *      open its own nested prompts — Pengu's rider, Snowman freeze
  *      confirm, Whoolmoth damage target, Narw destroy + tutor, etc.),
  *      then re-collects and re-prompts.
- *   5. Loop until the player clicks "Done Slipping" or no eligible
- *      Slippery has any legal destination.
+ *   5. Loop until no eligible Slippery has any legal destination
+ *      left. Spielgestalter 22.12.2026: die Bewegung ist PFLICHT, solange
+ *      sie möglich ist; nur die Reihenfolge (und das Ziel) ist frei —
+ *      wer eine Creature stehen lassen will, muss ihr vorher den Platz
+ *      zustellen.
  *
  * CPU path: skip the prompt entirely and auto-pick the first
  * destination for each eligible Slippery in iteration order. The
@@ -398,7 +405,8 @@ async function _runSlipperySubMode(engine, pi) {
     const result = await engine.promptGeneric(pi, {
       type: 'slipperyMove',
       title: 'Slippery Movement',
-      description: 'You may move your Slippery Creatures around!',
+      description: 'Move each of your Slippery Creatures, in any order!',
+      pflicht: true,
       creatures: list.map(e => ({
         instId: e.inst.id,
         name: e.inst.name,
@@ -406,16 +414,13 @@ async function _runSlipperySubMode(engine, pi) {
         zoneSlot: e.inst.zoneSlot,
         dests: e.dests.map(d => ({ heroIdx: d.heroIdx, slotIdx: d.slotIdx })),
       })),
-      doneLabel: '✓ Done Slipping',
       cancellable: false,
     });
-    if (!result || result.done) return;
-    const { instId, destHeroIdx, destSlot } = result;
-    if (instId == null || destHeroIdx == null || destSlot == null) continue;
-    const entry = list.find(e => e.inst.id === instId);
-    if (!entry) continue;
-    if (!entry.dests.some(d => d.heroIdx === destHeroIdx && d.slotIdx === destSlot)) continue;
-    await moveSlipperyCreature(engine, pi, entry.inst, destHeroIdx, destSlot);
+    // Pflicht: ohne (gültige) Antwort — Abbruch der Verbindung, alte Client-Fassung mit „Fertig" — zieht die erste mögliche Kreatur auf ihren ersten Platz.
+    let entry = list.find(e => e.inst.id === result?.instId);
+    let ziel = entry?.dests.find(d => d.heroIdx === result.destHeroIdx && d.slotIdx === result.destSlot);
+    if (!ziel) { entry = list[0]; ziel = entry.dests[0]; }
+    if (!(await moveSlipperyCreature(engine, pi, entry.inst, ziel.heroIdx, ziel.slotIdx))) entry.inst._slipperyMovedTurn = engine.gs.turn;   // abgewehrt/verhindert: nicht noch einmal fragen
   }
 }
 

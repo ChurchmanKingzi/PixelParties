@@ -82,6 +82,7 @@ module.exports = {
         card: popInst, cardName: topName,
         fromZone: 'coolnessStack', fromOwner: pi, toZone: 'support',
       });
+      if (await engine.eigenLandungNegiert(placed.inst, pi)) return;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
       await engine.runHooks('onPlay', {
         _onlyCard: placed.inst,
         playedCard: placed.inst, cardName: topName,

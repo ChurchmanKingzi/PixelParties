@@ -204,7 +204,7 @@ async function anlegen(ctx, engine, pi, oi, heroSeite, heroIdx, name) {
       if (!ja) return;
     }
   }
-  const ort = engine.abilityZielOrt(heroSeite, heroIdx, name, {
+  const ort = await engine.abilityOrtWaehlen(pi, heroSeite, heroIdx, name, {
     wunschZone, wunschSupport, wunschArt: wunschSupport >= 0 ? 'support' : undefined,
   });
   if (!ort) return;

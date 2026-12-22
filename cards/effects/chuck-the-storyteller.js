@@ -215,8 +215,9 @@ module.exports = {
 
       // Frisch entscheiden: zwischen Anzeige und Antwort kann sich der
       // Zustand verschoben haben.
-      const ziel = entscheide(engine, pi, hs, heroIdx, wahl);
-      if (!ziel) break;
+      const ort = entscheide(engine, pi, hs, heroIdx, wahl) && await engine.abilityOrtWaehlen(pi, hs, heroIdx, wahl);   // Performance: der Spieler wählt den Stapel
+      if (!ort) break;
+      const ziel = { kind: ort.art, slot: ort.slot };
       await anlegen(engine, hs, heroIdx, wahl, ziel);
       engine.log('ascension_bonus', {
         player: engine.gs.players[pi]?.username, ability: wahl, count: 1,

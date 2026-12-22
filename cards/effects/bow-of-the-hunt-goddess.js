@@ -40,9 +40,15 @@
 const { loadCardEffect } = require('./_loader');
 const { hasCardType } = require('./_hooks');
 
+const { verdoppelt } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
 const CARD_NAME = 'Bow of the Hunt Goddess';
 
 const stempelKey = (inst) => `bowHuntGoddess#${inst.id}`;
+/** Einmal pro Zug; an Mecha Pilot Heinz ein zweites Mal (Spielgestalter 22.12.2026). */
+function freierStempel(engine, inst, pi) {
+  const key = `${stempelKey(inst)}:${pi}`;
+  return engine.gs.hoptUsed?.[key] === engine.gs.turn && verdoppelt(engine, inst) ? `${key}:heinz` : key;
+}
 
 /** Spielbare Pfeile im Deck: [{ name, cost, count }] (je Name einmal, in Deckreihenfolge). */
 function kandidaten(engine, pi, chainCtx) {
@@ -93,7 +99,7 @@ module.exports = {
     if ((initial.casterOwner ?? initial.owner) !== engine.physicalSide(inst) || initial.heroIdx !== inst.heroIdx) return false;
     const hero = gs.players[engine.physicalSide(inst)]?.heroes?.[inst.heroIdx];
     if (!hero?.name || hero.hp <= 0) return false;
-    if (gs.hoptUsed?.[`${stempelKey(inst)}:${pi}`] === gs.turn) return false;
+    if (gs.hoptUsed?.[freierStempel(engine, inst, pi)] === gs.turn) return false;
     return kandidaten(engine, pi, chainCtx).length > 0;
   },
 
@@ -119,6 +125,6 @@ module.exports = {
   /** Der Einsatz ist verbindlich (Karte genommen, Kosten gezahlt): „once per turn" für diesen Bow stempeln. */
   equipReactionCommit(engine, pi, inst) {
     if (!engine.gs.hoptUsed) engine.gs.hoptUsed = {};
-    engine.gs.hoptUsed[`${stempelKey(inst)}:${pi}`] = engine.gs.turn;
+    engine.gs.hoptUsed[freierStempel(engine, inst, pi)] = engine.gs.turn;
   },
 };

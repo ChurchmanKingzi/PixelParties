@@ -2,9 +2,9 @@
 //  CARD EFFECT: "Paraseed Greenhouse"
 //  Spell (Area, Lv1, Summoning Magic)
 //
-//  „You may once per turn discard a card from your hand to search your
+//  „Both players may once per turn discard a card from their hand to search their
 //   deck for a \"Paraseed\" and place it into the free Support Zone of
-//   any Hero you control that does not have a \"Paraseed\" in its
+//   any Hero they control that does not have a \"Paraseed\" in its
 //   Support Zones yet OR move any number of \"Paraseeds\" anywhere on
 //   the board to the free Support Zones of any other Heroes on the
 //   board.\"

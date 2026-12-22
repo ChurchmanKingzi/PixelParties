@@ -116,7 +116,8 @@ module.exports = {
       });
 
       // ── Step 2: tutor on own-Creature defeat (optional) ──
-      if (!wasOwnCreature) return;
+      // „If the defeated Creature …": überlebt sie (Schutz, Rettung mit 1 HP), gibt es keine Suche (Spielgestalter 22.12.2026: nur bei erfolgreichem Removal).
+      if (!wasOwnCreature || victim.zone === 'support') return;
 
       const gallery = buildTutorGallery(engine, pi);
       if (gallery.length === 0) return;

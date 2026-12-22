@@ -65702,7 +65702,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         <DraggablePanel className="first-choice-panel animate-in" style={{ borderColor: '#77c8ee' }}>
           <div className="orbit-font" style={{ fontSize: 13, color: '#77c8ee', marginBottom: 8 }}>❄️ Slippery Movement</div>
           <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 8 }}>
-            {ep.description || 'You may move your Slippery Creatures around!'}
+            {ep.description || 'Move each of your Slippery Creatures, in any order!'}
           </div>
           <div style={{ fontSize: 11, color: 'var(--text2)', opacity: .8, marginBottom: 10 }}>
             {slipperySelected != null
@@ -65714,8 +65714,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               <button className="btn" style={{ padding: '6px 14px', fontSize: 11 }}
                 onClick={() => setSlipperySelected(null)}>↩ Deselect</button>
             )}
-            <button className="btn btn-danger" style={{ padding: '6px 16px', fontSize: 11 }}
-              onClick={() => { setSlipperySelected(null); respondToPrompt({ done: true }); }}>{ep.doneLabel || '✓ Done Slipping'}</button>
+            {!ep.pflicht && (
+              <button className="btn btn-danger" style={{ padding: '6px 16px', fontSize: 11 }}
+                onClick={() => { setSlipperySelected(null); respondToPrompt({ done: true }); }}>{ep.doneLabel || '✓ Done Slipping'}</button>
+            )}
           </div>
         </DraggablePanel>
       )}

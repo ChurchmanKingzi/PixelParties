@@ -161,6 +161,7 @@ module.exports = {
         _addBalance(ctx, 1);
         ctx._engine.sync();
       },
+      { uebernahme: true },   // Golden Apple & Co. betreffen den Helden auch (Spielgestalter 22.12.2026); je Karte/Effekt genau 1 Counter
     ),
 
     // ── Hand-size guard: every path that can grow the controller's hand ──

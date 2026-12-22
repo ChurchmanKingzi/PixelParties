@@ -139,6 +139,7 @@ async function nimmKontrolle(engine, inst) {
   try {
     ok = await temporaereKontrolle(engine, {
       controllerPi: pi, ownerPi: owner, heroIdx, sourceName: CARD_NAME,
+      ohneMeldung: true,             // `onTakeControl` meldet diese Karte unten selbst
       marker: 'ohneSchutz',          // der Kartentext verspricht keinen Schutz (wie Styx, Control Device)
       supportZonesLocked: false,     // Rechte: beschwören + ausrüsten
       fortsetzung: gleicherZug,

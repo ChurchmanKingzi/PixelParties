@@ -371,6 +371,7 @@ module.exports = {
     // inherent additional Action, Harpyformer's same gate, etc.) wrongly
     // believe no Creature was summoned yet.
     engine.zaehleBeschwoerung(pi, creatureName);
+    if (await engine.eigenLandungNegiert(inst, pi, { besitzer: ab.pileOwner })) return true;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
     // Apply negation until start of controller's next turn — UNLESS the
     // summoned Creature opts out via `bypassNecromancyNegation: true`

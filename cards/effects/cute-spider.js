@@ -123,7 +123,7 @@ module.exports = {
       // vorher wurden sie aktiviert, verpufften und wurden danach gelöscht.
       {
         const sc = loadCardEffect(discardedCardName);
-        if (sc?.canTelekinesisActivate === false) return;
+        if (sc?.canTelekinesisActivate === false || sc?.staysFaceUpOnActivation) return;
         if (typeof sc?.canTelekinesisActivate === 'function' && !sc.canTelekinesisActivate(engine, owner)) return;
       }
 
