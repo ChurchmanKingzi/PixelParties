@@ -136,6 +136,8 @@ module.exports = {
   requiresTarget: true,   // Blinded-Gate: der Spell öffnet eine Heldenwahl
   activeIn: ['hand', 'support'],
 
+  // Ob sie als Zusatzaktion zählt, entscheidet erst eine Wahl beim Auflösen: vorher negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachWahl: true,
   /**
    * „Counts as an additional Action" — IMMER `inherentAction` (CARD_API v733).
    * Wahr, wenn die Kosten bei irgendeinem Wirt zahlbar sind. Ein passender

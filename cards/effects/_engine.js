@@ -27617,7 +27617,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (ps._oncePerGameUsed?.has(opgKey)) continue;
       }
       // Spells/Attacks with custom play conditions
-      if (script?.spellPlayCondition && !script.spellPlayCondition(this.gs, playerIdx, this)) continue;
+      if (!this.spielbedingungErfuellt(script, playerIdx, true)) continue;
       // ★ Z7 (A01-32): Spiegel der Rundensperren aus `getHeroPlayableCards`/`validateActionPlay` —
       // „This must be the only Spell you play this turn" (Eraser Beam; Silence-Bonus ausgenommen)
       // und „You cannot play another Area for the rest of the turn" (Reality Crack) gelten auch für
@@ -29263,7 +29263,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
 
     // Custom play conditions (spells/attacks)
-    if (script?.spellPlayCondition && !script.spellPlayCondition(gs, pi, this)) return null;
+    if (!this.spielbedingungErfuellt(script, pi, !!opts.sofortGuss)) return null;
     // Pro-KOPIE-Gate (End of the Future: nur die selbst aufgedeckte Kopie).
     if (typeof script?.canPlayFromHandIdx === 'function' && handIndex != null && handIndex >= 0
         && !script.canPlayFromHandIdx(gs, pi, handIndex, this)) return null;
@@ -30494,7 +30494,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (alsZusatzaktion && (this.areActionsBlocked(playerIdx) || this.zusatzaktionGesperrt(playerIdx))) return false;
       const script = loadCardEffect(cardName);
       if (script?.oncePerGame && !script.isSurprise && ps._oncePerGameUsed?.has(script.oncePerGameKey || cardName)) return false;
-      if (script?.spellPlayCondition && !script.spellPlayCondition(gs, playerIdx, this)) return false;
+      if (!this.spielbedingungErfuellt(script, playerIdx, true)) return false;
       if (cd.cardType === 'Spell' && ps._spellLockTurn === gs.turn && ps._silenceBonusSpell !== gs.turn) return false;   // Eraser Beam (Silence-Bonus ausgenommen)
       if (cd.cardType === 'Spell' && this.thaliaSupportSperre(playerIdx, cd)) return false;
       if (this.areaKarteGesperrt(cd, playerIdx, { kapazitaet: !ohneAreaKapazitaet })) return false;
@@ -61158,6 +61158,66 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (sub.includes('reaction') || sub.includes('surprise')) return false;
     try { return !!loadCardEffect(marke.source)?.handCopyAdditionalAction?.(this, playerIdx, idx, marke); }
     catch (err) { console.error('[handCopyAdditionalAction]', marke.source, err.message); return false; }
+  }
+
+  /**
+   * ★ Spielgestalter 22.12.2026 (Skeleton Wizard mit Pillar of Light: „in dem Fall kosten die Spells NIE eine 'echte' Action, weil der Wizard sie inhärent Action-kostenlos macht"): läuft der
+   * Guss über einen Effekt, der ihn SELBST zur Zusatzaktion macht (Skeleton Wizard, Demon's Gate, Learning, Difficulty Lever …), oder hat ihn eine fremde Quelle freigestellt
+   * (`_gussFreiVonAussen`: Handmarke, Heldenvertrag, Silence-Bonus)? Dann gilt keine „zählt nur als Zusatzaktion, wenn …"-Bedingung der Karte.
+   */
+  gussOhneEigeneAktion() {
+    const gs = this.gs;
+    return !!(gs._immediateActionContext || gs._spellCasterCreature || this._effektGuss || this._gussFreiVonAussen);
+  }
+
+  /**
+   * Die Bedingung einer Zusatzaktion hat sich beim Auflösen NICHT erfüllt (Pillar of Light, At the Source of the Light: nichts gefunden): die Aktion wird nach der Auflösung verbraucht
+   * (`gs._pendingActionBurn` → `burnUpcomingAction`). Nur, wenn die Karte wirklich auf eigene Rechnung gratis lief — nicht, wenn ein Effekt sie wirkt (oben) oder Haupt-/Geber-Aktion schon bezahlt hat.
+   */
+  zusatzaktionVerfehlt(pi, heroIdx) {
+    if (this.gussOhneEigeneAktion() || this.gs._spellWasInherent === false) return false;
+    this.gs._pendingActionBurn = { pi, heroIdx };
+    return true;
+  }
+
+  /** `spellPlayCondition` fragen; `effektGuss`: für einen Guss, den ein EFFEKT gibt (die Karte braucht dann keine eigene offene Aktion, `gussOhneEigeneAktion`). */
+  spielbedingungErfuellt(script, playerIdx, effektGuss = false) {
+    if (typeof script?.spellPlayCondition !== 'function') return true;
+    const vorher = this._effektGuss;
+    this._effektGuss = vorher || !!effektGuss;
+    try { return !!script.spellPlayCondition(this.gs, playerIdx, this); }
+    finally { this._effektGuss = vorher; }
+  }
+
+  /** Ist dieses Handspiel schon ohne den eigenen Text der Karte eine Zusatzaktion (Silence-Bonus, Marke der Handkopie, Heldenvertrag)? */
+  zusatzaktionVonAussen(playerIdx, heroIdx, cardData, { handIndex, fromCreation = false, heroOwner = playerIdx } = {}) {
+    const ps = this.gs.players[playerIdx];
+    if (!ps || !cardData || this.zusatzaktionGesperrt(playerIdx)) return false;
+    if (cardData.cardType === 'Spell' && ps._spellLockTurn === this.gs.turn && ps._silenceBonusSpell === this.gs.turn) return true;
+    if (cardData.cardType === 'Spell' && !fromCreation && Number.isInteger(handIndex) && this.handKopieZusatzaktion(playerIdx, handIndex)) return true;
+    const heroScript = this.heroScript(this.gs.players[heroOwner]?.heroes?.[heroIdx]);
+    if (typeof heroScript?.grantsInherentActionForCard !== 'function' || this._isHeroEffectSilenced(heroOwner, heroIdx)) return false;
+    try { return !!heroScript.grantsInherentActionForCard(this.gs, heroOwner, heroIdx, cardData, this); } catch { return false; }
+  }
+
+  /**
+   * ★ Spielgestalter 22.12.2026 (Spreading Rumor negiert: „Sollte sie kosten, und es gibt noch andere Karten wie Pillar of Light, die ähnliche 'konditionale, nachträgliche additional
+   * Action-Bedingungen' haben"): eine Karte, deren „this counts as an additional Action" sich erst BEIM Auflösen entscheidet, kostet NEGIERT die Action — die Bedingung wurde nie erfüllt. Skript-Flags:
+   *   • `zusatzaktionNachErgebnis: true` — entscheidet das Ergebnis (Karte gefunden/abgeworfen, Hero wiederbelebt …): jede Negation kostet;
+   *   • `zusatzaktionNachWahl: true` — entscheidet eine Wahl während der Auflösung (Ziel, freiwillige Kosten): Negation in der Kette kostet; nach der Zielwahl nur, wenn das gewählte Ziel sie nicht
+   *     erfüllt (`zielZaehltAlsZusatzaktion(engine, { pi, heroIdx, heroOwner, ziel })`, `ziel` = { type, owner, heroIdx, slotIdx }).
+   * Ohne Flag steht die Bedingung vor dem Ausspielen fest („If the user has Magic Arts 1", „first Attack this turn"): negiert bleibt die Karte Zusatzaktion. `test/dreadful-future-3.test.js` führt die Liste.
+   */
+  zusatzaktionBeiNegationVerloren(cardName, { pi, heroIdx, heroOwner = pi, inKette = false } = {}) {
+    const s = loadCardEffect(cardName);
+    if (s?.zusatzaktionNachErgebnis) return true;
+    if (!s?.zusatzaktionNachWahl) return false;
+    if (inKette) return true;
+    if (typeof s.zielZaehltAlsZusatzaktion !== 'function') return false;
+    const m = /^(hero|equip)-(\d+)-(\d+)(?:-(\d+))?$/.exec(this.gs._klonAufnahme?.eintraege?.[0]?.ids?.[0] || '');
+    if (!m) return false;
+    try { return !s.zielZaehltAlsZusatzaktion(this, { pi, heroIdx, heroOwner, ziel: { type: m[1], owner: +m[2], heroIdx: +m[3], slotIdx: m[4] === undefined ? -1 : +m[4] } }); }
+    catch (err) { console.error('[zielZaehltAlsZusatzaktion]', cardName, err.message); return false; }
   }
 
   cardHasInherentAction(playerIdx, heroIdx, cardData, opts) {

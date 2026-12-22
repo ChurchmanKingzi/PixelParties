@@ -74,8 +74,10 @@ module.exports = {
     if (gegnerHandGesperrt(gs, pi)) return false;
     if (engine.handZugangGesperrt?.(pi)) return false;
     if (gegnerPlaetze(engine, engine.opponentOf(pi)).length === 0) return false;   // nutzlos ohne Gegnerhand
-    return regulaereAktionOffen(gs, pi, engine);
+    return !!engine.gussOhneEigeneAktion?.() || regulaereAktionOffen(gs, pi, engine);   // Skeleton Wizard & Co. (Spielgestalter 22.12.2026, wie Pillar of Light)
   },
+
+  zusatzaktionNachErgebnis: true,   // negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`)
 
   // Genannt wird die Karte, die im Gegnerdeck am häufigsten vorkommt — die größte Trefferchance (wie Pillar of Light).
   cpuResponse(engine, kind, promptData) {
@@ -148,8 +150,7 @@ module.exports = {
 
       // ── Zusatzaktion? Treffer → bleibt; sonst wird die kommende Aktion NACHTRÄGLICH verbraucht (Kopf, Stufe 2). ──
       if (hinzu === 0) {
-        gs._pendingActionBurn = { pi, heroIdx: ctx.cardHeroIdx };
-        engine.log('source_of_light_cost', { player: ps.username });
+        if (engine.zusatzaktionVerfehlt(pi, ctx.cardHeroIdx)) engine.log('source_of_light_cost', { player: ps.username });   // nicht, wenn ein Effekt den Guss gab (Skeleton Wizard)
       }
 
       // ── „afterwards": keine Gegnerhand mehr in diesem Zug (Ambush negiert die Sperre mit). ──

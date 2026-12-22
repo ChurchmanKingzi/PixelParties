@@ -105,7 +105,7 @@ function passendeZauber(engine, pi) {
     const skript = loadCardEffect(name);
     if (typeof skript?.spellPlayCondition === 'function') {
       let ok = true;
-      try { ok = !!skript.spellPlayCondition(engine.gs, pi, engine); } catch { ok = true; }
+      try { ok = engine.spielbedingungErfuellt(skript, pi, true); } catch { ok = true; }
       if (!ok) continue;
     }
     // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): nur anbieten, was ein fähiger Held auch wirklich wirken darf (`kannSofortWirken`, ohne Hand/Stufe/Wisdom):

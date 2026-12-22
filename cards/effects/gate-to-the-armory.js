@@ -94,6 +94,8 @@ module.exports = {
   // der normalen Aktion; ohne diese Marke übersprang `_cpu.js` die Karte dort.
   cpuMeta: { optionalInherent: true },
 
+  // Ob sie als Zusatzaktion zählt, entscheidet erst eine Wahl beim Auflösen: vorher negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachWahl: true,
   /**
    * Inherent gate — returns FALSE when an Action slot is available
    * (so the engine consumes that slot and the turn keeps going).

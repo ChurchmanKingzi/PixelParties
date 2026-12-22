@@ -105,7 +105,10 @@ function kostetteAktion(engine, link, loadCardEffect, hasCardType) {
   const inherent = sc
     ? (typeof sc.inherentAction === 'function' ? sc.inherentAction(gs, link.owner, link.heroIdx ?? -1, engine) : sc.inherentAction === true)
     : false;
-  return !inherent;
+  if (!inherent) return true;
+  // ★ Spielgestalter 22.12.2026: eine Zusatzaktion, deren Bedingung sich erst beim Auflösen entscheidet (Spreading Rumor, Pillar of Light …), kostet negiert die Action — also „war" sie eine.
+  return !engine._gussFreiVonAussen && !!engine.zusatzaktionBeiNegationVerloren?.(link.cardName, { pi: link.owner, heroIdx: link.heroIdx ?? -1, inKette: true })
+    && !!engine.hasPayableActionFor?.(link.owner, link.cardName, link.heroIdx ?? -1);
 }
 
 module.exports = { stufeErhoehen, kostetteAktion };

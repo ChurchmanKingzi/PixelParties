@@ -71,6 +71,8 @@ module.exports = {
   // ★ Spielgestalter 14.12.2026: das Opfer-Angebot bleibt auch als erste Aktion der Action Phase (`onPlay`).
   freiwilligeZusatzaktion: true,
 
+  // Ob sie als Zusatzaktion zählt, entscheidet erst eine Wahl beim Auflösen: vorher negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachWahl: true,
   // The inherent additional-Action play is available ONLY while an
   // eligible Creature to sacrifice exists.
   inherentAction: (gs, pi, heroIdx, engine) => hasFreshSacrifice(engine, pi),

@@ -103,6 +103,8 @@ module.exports = {
 
   cpuMeta: { scalesWithSchool: SCHOOL },
 
+  // Ob sie als Zusatzaktion zählt, entscheidet erst eine Wahl beim Auflösen: vorher negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachWahl: true,
   // „Only copy → additional Action" — die Version der Attack, die als Zusatzaktion zählt, existiert nur mit einer einzigen Kopie als Ziel (je Held ausgewertet).
   inherentAction(gs, pi, heroIdx, engine) {
     const eng = engine || gs._engineRef;
