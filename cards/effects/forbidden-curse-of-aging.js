@@ -136,6 +136,9 @@ module.exports = {
   blocksHostStatusRemoval: true,
   negatesHostAbilities: NEGIERT,
 
+  // Ob sie als Zusatzaktion zählt, entscheidet erst eine Wahl beim Auflösen: vorher negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachWahl: true,
+  zielZaehltAlsZusatzaktion: (engine, { ziel }) => zielIstGratis(engine.gs, ziel.owner, ziel.heroIdx),
   /**
    * Regel ①. ★ v1143: nur LEGALE Ziele zaehlen — ein Held ohne freie
    * Support Zone kann die Karte gar nicht tragen (vorher reichte „lebt").

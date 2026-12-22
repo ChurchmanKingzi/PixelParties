@@ -224,8 +224,7 @@ function _collectCandidates(engine, pi, heroIdx, kind, feld = pi) {
       const opgKey = script.oncePerGameKey || name;
       if (ps._oncePerGameUsed?.has(opgKey)) continue;
     }
-    if (script?.spellPlayCondition
-        && !script.spellPlayCondition(engine.gs, pi, engine)) continue;
+    if (!engine.spielbedingungErfuellt(script, pi, true)) continue;
     if (!engine.kannSofortWirken(pi, heroIdx, name, feld, { alsZusatzaktion: true })) continue;   // ★ 14.12.2026: s. o. — vorher fehlten hier alle Karten-/Spielersperren (Creation, Rioting Village, Silence …)
     seen.add(name);
     out.push({ name, source: 'deck' });

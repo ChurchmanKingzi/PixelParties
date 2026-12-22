@@ -160,6 +160,8 @@ module.exports = {
     }
     stampUsed(gs, inst);
     await bounceSkeletonToHand(engine, ziel);
+    // Freiwillige Aktivierung wie Future Tech Weathercock: der Gegner darf antworten (Spielgestalter 22.12.2026); die Rückgabe bleibt als Preis bezahlt.
+    if (await engine._passivAusloesungNegiert(CARD_NAME, pi, inst?.heroIdx)) { engine.sync(); return {}; }
     engine.log('winged_skeleton_negate', {
       player: gs.players[pi]?.username,
       rescued: ziel.name,

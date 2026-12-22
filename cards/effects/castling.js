@@ -90,6 +90,13 @@ module.exports = {
 
     await engine.showTriggeredEffect(CARD_NAME, { replace: true, playerIdx: pi });
     // Spielgestalter-Entscheidung 17.11.2026: die Immunität gilt für die GANZE Auflösung dieser einen Karte/dieses Effekts (auch über spätere Zielfenster derselben Karte, Ricochet/Duel/Divine Gift of Equality …) und endet mit ihr (`ueberFenster` → `endeEffektImmunitaeten`).
+    // „you may negate …" ist eine freiwillige Aktivierung: der Gegner darf antworten (Stubborn Getaway, Unguarded Gate — Spielgestalter 22.12.2026). Negiert: kein Schutz, keine Beschwörung
+    // („If you do"), Castling geht trotzdem in die Ablage.
+    if (await engine._passivAusloesungNegiert(CARD_NAME, pi, host.heroIdx)) {
+      if (inst.zone === 'support') await engine.actionMoveCard(inst, 'discard', -1, -1, { source: CARD_NAME });
+      engine.sync();
+      return;
+    }
     engine.grantEffectImmunity(host.pi, host.heroIdx, source, { ueberFenster: true });
     engine.log('castling_negate', { player: ps.username, hero: host.hero.name, source: srcName });
 

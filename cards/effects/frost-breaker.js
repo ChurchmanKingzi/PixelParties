@@ -70,6 +70,12 @@ module.exports = {
   // CPU: auch gegen ein jüngeres Eis als NORMALE Aktion spielbar (Vertrag `optionalInherent`) — die Frage entscheidet `onPlay`.
   cpuMeta: { optionalInherent: true },
 
+  // Ob sie als Zusatzaktion zählt, entscheidet erst eine Wahl beim Auflösen: vorher negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachWahl: true,
+  zielZaehltAlsZusatzaktion(engine, { pi, ziel }) {
+    const obj = ziel.type === 'hero' ? engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx] : engine.kreaturAnBrett(ziel.owner, ziel.heroIdx, ziel.slotIdx);
+    return !!obj && altGenug(engine, pi, obj);
+  },
   /** „If the target was already Frozen during your last turn, this counts as an additional Action" — irgendein solches Ziel genügt. */
   inherentAction(gs, pi, heroIdx, engine) {
     if (!engine) return false;

@@ -66,6 +66,9 @@ module.exports = {
   // CPU: bei „up to 1/2/3“ die Höchstzahl (Q17).
   cpuResponse: (engine, promptType, promptData) => cpuAnzahlHoechstzahl(promptData),
   isReaction: true,
+  // ★ Spielgestalter 22.12.2026: „when YOU play an Artifact" gilt auch für die eigenen Reaktions-Artefakte (Escape Device, Anti-Magnet, Invisibility Cloak) — die einzige Ausnahme von „auf die eigene
+  // Reaction antwortet nur der Gegner". Hat Cute Camera (+3) die Kette geschlossen, öffnet sich kein Fenster, also auch keins für diese Karte.
+  reagiertAufEigeneReaktion: true,
   canActivate: () => false,
 
   reactionCondition: (gs, pi, engine, chainCtx) => {

@@ -91,6 +91,8 @@ module.exports = {
     return false;
   },
 
+  // Ob sie als Zusatzaktion zählt, entscheidet erst eine Wahl beim Auflösen: vorher negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachWahl: true,
   // Goldify's conditional "+additional Action on lv ≤ 1" is modeled as a
   // Main-Phase-only inherent action: playable without consuming an additional
   // action, but only when a low-level Creature exists to spend it on.

@@ -43,9 +43,10 @@ const lebt = (h) => !!h && !!h.name && (h.hp || 0) > 0;
 /** Quellobjekt eines Angriffs mit Heldenwert (wie `executeAttack` es baut).
  *  W30a (Al, 21.10.2026): mit `engine` + `alsHeldenAngriff` (Clash of Champions: „treated as them performing an Attack") trägt der Schlag den Stempel
  *  `treatedAsAttack` = Fighting-Level DIESES Helden statt der gedruckten Kartenstufe (Leser: Stealth, Jetpack, Glass Wall, Test Flight, Escape Device …). */
-function angriffsQuelle(name, x, engine, alsHeldenAngriff) {
+function angriffsQuelle(name, x, engine, alsHeldenAngriff, unnegierbar = false) {
   const q = { name, owner: x.controller, controller: x.controller, heroIdx: x.heroIdx, usesHeroAtk: true };
   if (x.side !== x.controller) q.heroOwner = x.side;
+  if (unnegierbar) q.unnegierbareAttack = true;   // Clash of Champions: „these Attacks cannot be negated" (Leser: `engine.attackNichtNegierbar`)
   if (alsHeldenAngriff && engine && typeof engine.heldenAngriffStempel === 'function') q.treatedAsAttack = engine.heldenAngriffStempel(x.side, x.heroIdx);
   return q;
 }
@@ -115,7 +116,7 @@ async function duell(engine, cfg) {
       runden = r;
 
       // ── 2. Angriffswerte lesen, Angriffsfenster ──
-      const quelleA = angriffsQuelle(name, a, engine, cfg.alsHeldenAngriff), quelleB = angriffsQuelle(name, b, engine, cfg.alsHeldenAngriff);
+      const quelleA = angriffsQuelle(name, a, engine, cfg.alsHeldenAngriff, !!cfg.wahrerSchaden), quelleB = angriffsQuelle(name, b, engine, cfg.alsHeldenAngriff, !!cfg.wahrerSchaden);
       const zielA = { type: 'hero', owner: b.side, heroIdx: b.heroIdx };     // A trifft B
       const zielB = { type: 'hero', owner: a.side, heroIdx: a.heroIdx };     // B trifft A
       const atkA = await engine._fireAttackDeclare(quelleA, zielA, Math.max(0, A.atk || 0));

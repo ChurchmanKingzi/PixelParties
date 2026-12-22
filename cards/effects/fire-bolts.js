@@ -137,6 +137,8 @@ module.exports = {
   // ★ Spielgestalter 14.12.2026: die 200-Rückstoß-Wahl („you may …, and if you do, this counts as an additional Action") ist eine ausdrückliche, freiwillige
   // Zusatzaktion — sie gilt auch dann, wenn das Spiel sonst die Hauptaktion nähme (`engine.freiwilligeZusatzaktionGewaehlt`, CARD_API „Hauptaktion zuerst").
   freiwilligeZusatzaktion: true,
+  // Ob sie als Zusatzaktion zählt, entscheidet erst eine Wahl beim Auflösen: vorher negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachWahl: true,
   /**
    * Dynamic inherentAction — returns true only in Main Phase
    * when the casting hero meets the DM3 + first-DM-spell condition.

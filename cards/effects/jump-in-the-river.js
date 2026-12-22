@@ -211,6 +211,7 @@ async function doJumpCascade(engine, pi) {
       }
     }
     await engine._delay(100);
+    await engine._reaktionAttackZaehlen(pi, 'Jump in the River', 'Attack', selectedHeroIdx, seite);   // Spielgestalter 22.12.2026: eine Reaction-Attack zählt (Rioting Village), auch wenn sie negiert wird
 
     // ── Execute with reaction window (opponents can chain) ──
     const heroIdxCapture = selectedHeroIdx; // Capture for closure

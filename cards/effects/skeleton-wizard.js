@@ -95,7 +95,7 @@ function eligibleHandIndices(engine, ps, pi, vorrat = false, wirker = null) {
     const script = loadCardEffect(name);
     if (typeof script?.spellPlayCondition === 'function') {
       let ok = false;
-      try { ok = !!script.spellPlayCondition(engine.gs, pi, engine); }
+      try { ok = engine.spielbedingungErfuellt(script, pi, true); }
       catch { ok = false; }
       if (!ok) continue;
     }

@@ -79,6 +79,8 @@ module.exports = {
     if (!kosten.bezahlt) return {};                   // nichts abgeworfen → keine Negation
     if (!gs.hoptUsed) gs.hoptUsed = {};
     gs.hoptUsed[`cool-tech-jetpack:${inst?.id || `${pi}-${heroIdx}`}`] = gs.turn;
+    // Freiwillige Aktivierung wie Future Tech Weathercock: der Gegner darf antworten (Spielgestalter 22.12.2026); der Abwurf bleibt bezahlt.
+    if (await engine._passivAusloesungNegiert(CARD_NAME, pi, heroIdx)) { engine.sync(); return {}; }
     engine._broadcastEvent('play_zone_animation', {
       type: 'equip_flash', owner: seite, heroIdx, zoneSlot: inst?.zoneSlot ?? -1,
     });

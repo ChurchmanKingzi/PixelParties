@@ -36,6 +36,11 @@
 //    Creature.
 //  • On-Summon- und On-Death-Trigger zaehlen
 //    ebenfalls als "Effekte der Creature".
+//  • Die BESCHWOERUNG selbst (auch platzieren) ist
+//    kein Effekt: Off Duty, Epic Entrance usw.
+//    duerfen antworten, nur nicht auf das, was die
+//    Creature dabei ausloest (Spielgestalter
+//    22.12.2026, `_istBeschwoerungsGlied`).
 //  • W25a (Al 21.10.2026, N1-12): „Ocean verhindert Surprises
 //    (cannot react to)" — auch Surprises oeffnen gegen Effekte
 //    gegnerischer Creatures kein Fenster (`_canHeroActivateSurprise`).

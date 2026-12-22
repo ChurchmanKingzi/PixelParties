@@ -71,6 +71,8 @@ module.exports = {
   // _cpu.js (reviveCardSituation) den Such-/Handwert hart.
   cpuMeta: { reviveCard: true },
 
+  // Zusatzaktion erst durch das Ergebnis der Auflösung: negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachErgebnis: true,
   /**
    * Main-Phase inherent-additional gate. Returns `true` only when:
    *   • 2+ dead Heroes exist anywhere on the board, AND

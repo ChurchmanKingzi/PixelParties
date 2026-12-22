@@ -114,8 +114,12 @@ module.exports = {
   spellPlayCondition: (gs, pi, engine) => {
     if (gs.hoptUsed?.[`${HOPT_KEY}:${pi}`] === gs.turn) return false;
     if (gegnerHandGesperrt(gs, pi)) return false;   // Gegnerhand gesperrt: der Gegner müsste eine Karte auf SEINE Hand nehmen
-    return regulaereAktionOffen(gs, pi, engine);
+    // Ein Effekt, der den Guss selbst zur Zusatzaktion macht (Skeleton Wizard), braucht keine eigene offene Aktion — auch in Main Phase 2 (Spielgestalter 22.12.2026).
+    return !!engine?.gussOhneEigeneAktion?.() || regulaereAktionOffen(gs, pi, engine);
   },
+
+  // Zusatzaktion erst durch das Ergebnis: negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachErgebnis: true,
 
   // Abbrechbare Prompts bricht die Engine fuer die CPU pauschal ab
   // (Befund v828). Genannt wird die Karte, die im Gegnerdeck am
@@ -228,8 +232,8 @@ module.exports = {
       // Phase, dort die Aktion verbrauchen, dann weiter — wobei der
       // Riegel in `advanceToPhase` entscheidet, ob ein einloesbarer
       // Zweitaktions-Zuschlag den Spieler dort haelt).
-      gs._pendingActionBurn = { pi, heroIdx: ctx.cardHeroIdx };
-      engine.log('pillar_of_light_cost', { player: ps.username });
+      // Über einen Effekt gewirkt (Skeleton Wizard …) kostet sie nie eine echte Action (`zusatzaktionVerfehlt`).
+      if (engine.zusatzaktionVerfehlt(pi, ctx.cardHeroIdx)) engine.log('pillar_of_light_cost', { player: ps.username });
       engine.sync();
     },
   },

@@ -65,6 +65,8 @@ module.exports = {
     return pawnsOnBoard(engine, pi).length > 0 || pawnsInDiscard(engine, pi).length > 0;
   },
 
+  // Zusatzaktion erst durch das Ergebnis der Auflösung: negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachErgebnis: true,
   inherentAction: (gs, pi, heroIdx, engine) => {
     if (!engine) return false;
     if (engine.findAdditionalActionForCard(pi, CARD_NAME, heroIdx)) return false;

@@ -59,6 +59,8 @@ module.exports = {
     return undefined;
   },
 
+  // Zusatzaktion erst durch das Ergebnis der Auflösung: negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachErgebnis: true,
   /**
    * Conditional inherent gate — true iff the casting Hero is alive,
    * not silenced, and the player has Action capacity that would
@@ -240,7 +242,8 @@ module.exports = {
         // (in doPlaySpell) consumes an additional-action provider
         // if available, else advances to Action Phase / Main 2 to
         // mark the main Action spent.
-        gs._spreadingRumorFumbled = {
+        // Nur, wenn die Karte auf eigene Rechnung gratis lief — ein Effekt-Guss (Demon's Gate …) kostet nie eine echte Action.
+        if (!engine.gussOhneEigeneAktion() && gs._spellWasInherent !== false) gs._spreadingRumorFumbled = {
           pi, heroIdx, cardName: CARD_NAME,
         };
         engine.log('rumor_fumbled', { player: ps.username });

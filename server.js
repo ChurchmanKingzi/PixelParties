@@ -10189,6 +10189,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     }
   }
 
+  const _freiVonAussen = isInherentAction && room.engine.zusatzaktionVonAussen(pi, heroIdx, cardData, { handIndex, fromCreation, heroOwner: charmedOwner ?? pi });   // vor dem Verbrauch des Silence-Bonus
   // Consume Silence's one-use bypass token as soon as validation succeeds.
   // After this point the Spell lock fully applies — any further Spell attempts
   // this turn are blocked.
@@ -10310,6 +10311,9 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   // read this. Cleared in the finally block below so it never leaks
   // into a subsequent cast.
   gs._spellWasInherent = isInherentAction && !additionalConsumed;
+  // Zusatzaktion schon ohne den eigenen Text der Karte (Silence-Bonus, Handmarke, Heldenvertrag, Berserk): ihre „zählt nur, wenn …"-Bedingung kostet dann nie (Engine: `gussOhneEigeneAktion`).
+  const _gussFreiVorher = room.engine._gussFreiVonAussen;
+  room.engine._gussFreiVonAussen = gs._spellWasInherent && (_freiVonAussen || wasBerserkGranted);
   // Did this play actually spend the caster's MAIN turn Action? FALSE for
   // inherent additional-Action Spells (the Divine Gifts), additional-action
   // provider plays, and Reaction-subtype Spells — none of which consume the
@@ -10388,7 +10392,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     // Stale-flag safety net — mirror of the engine-side resolution starts:
   // clear a leaked `_spellNegatedByEffect` when an OUTERMOST spell
   // resolution begins (see preDamageMultiTargetWindow's depth-0 notes).
-  if ((gs._spellResolutionDepth || 0) === 0) { delete gs._spellNegatedByEffect; delete gs._negationWhole; delete gs._spellPlacedOnBoard; room.engine._visLog = []; }   // `_spellPlacedOnBoard`: Rest einer Area, die ein Creature-Effekt ins Spiel brachte
+  if ((gs._spellResolutionDepth || 0) === 0) { delete gs._spellNegatedByEffect; delete gs._negationWhole; delete gs._spellPlacedOnBoard; delete gs._spellReturnToHand; room.engine._visLog = []; }   // `_spellPlacedOnBoard`: Rest einer Area, die ein Creature-Effekt ins Spiel brachte
   gs._spellResolutionDepth = (gs._spellResolutionDepth || 0) + 1;
   // Resolving-Spell name stack: paired with the depth counter so
   // `addHeroStatus` / `actionAddBuff` / `_actionHealHeroImpl` can
@@ -10507,6 +10511,21 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     const _gefizzelt = !chainResult.negated && !!chainResult.fizzled;
     if (_gefizzelt) gs._spellNegatedByEffect = true;
 
+    // Eine zunächst freie Karte kostet doch die Action: bereitstehender Geber zuerst, sonst in Main Phase 1 die kommende (true = der Aufrufer bucht sie nach der Auflösung, `burnUpcomingAction`).
+    const _verfehlteZusatzaktionBezahlen = () => {
+      if (isReactionSubtype || additionalConsumed || !(isMainPhase || actionAlreadyUsed)) return false;
+      const rueckfallTyp = room.engine.findAdditionalActionForCard(pi, cardName, heroIdx, charmedOwner ?? pi);
+      if (rueckfallTyp) {
+        consumedInst = room.engine.consumeAdditionalAction(pi, rueckfallTyp);
+        additionalConsumed = true;
+        room.engine.log('forced_action_consume', { player: ps.username, card: cardName, via: 'additional' });
+        return false;
+      }
+      if (gs.currentPhase !== 2) return false;
+      room.engine.log('forced_action_consume', { player: ps.username, card: cardName, via: 'upcoming' });
+      return true;
+    };
+
     if (chainResult.negated) {
       // Refund the Hero pre-action cost — the spell never actually
       // resolved its effect (a Reaction negated it). Saint Nicolas
@@ -10540,6 +10559,15 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
           room.engine.restoreAdditionalAction(consumedInst);
         }
       }
+      // ★ Spielgestalter 22.12.2026 (Spreading Rumor negiert: „Sollte sie kosten"): eine Zusatzaktion, deren Bedingung sich erst beim Auflösen entscheidet, kostet negiert die Action
+      // (`engine.zusatzaktionBeiNegationVerloren`) — bezahlt wie im Curse-Vertrag weiter unten.
+      let _aktionNachtragen = false;
+      if (gs._spellWasInherent && !room.engine._gussFreiVonAussen && !isReactionSubtype
+          && room.engine.zusatzaktionBeiNegationVerloren(cardName, { pi, heroIdx, heroOwner, inKette: true })) {
+        isInherentAction = false;
+        room.engine.zusatzaktionErstatten(_missionBeleg);
+        _aktionNachtragen = _verfehlteZusatzaktionBezahlen();
+      }
       if (cardData.cardType === 'Attack') {
         // ★ W35a (Al, 22.10.2026, Frage 4): EIN Zählschritt für jede gespielte Attack (auch inhärente/negierte): `engine.zaehleAlsArt` zählt Spieler-/Helden-Zähler UND meldet
         // `onEffectCountedAsArt` (Mirjam, Ghuanjun) — `onActionUsed` feuert für inhärente/freie Aktionen nicht.
@@ -10567,6 +10595,9 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
         // (`_spellResolutionDepth > 0`) und der Spieler bleibt nach Shamanic Curse / Silence / MOE Shield … in der Action Phase haengen (Tester 29.10.).
         _releaseSpellDepth();
         await room.engine.advanceToPhase(pi, 4);
+      } else if (_aktionNachtragen) {
+        _releaseSpellDepth();
+        await room.engine.burnUpcomingAction(pi, heroIdx);
       }
       for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
       return true;
@@ -10630,6 +10661,10 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     // inherent classification into a consuming main Action. All three
     // downstream branches (onActionUsed, heroesActedThisTurn push,
     // phase auto-advance) read the rebound `isInherentAction` below.
+    // ★ Spielgestalter 22.12.2026: dieselbe Regel, wenn erst eine Reaktion nach der Zielwahl den Effekt negiert (bzw. der Wirker in der Kette handlungsunfähig wurde).
+    if (isInherentAction && !additionalConsumed && !isReactionSubtype && gs._spellNegatedByEffect && !gs._pendingActionBurn && !gs._spreadingRumorFumbled
+        && room.engine.zusatzaktionBeiNegationVerloren(cardName, { pi, heroIdx, heroOwner, inKette: _gefizzelt })) gs._spellForcesActionConsume = true;
+    if (gs._spellForcesActionConsume && room.engine._gussFreiVonAussen) delete gs._spellForcesActionConsume;   // fremde Quelle macht den Guss gratis: nie eine echte Action
     if (gs._spellForcesActionConsume) {
       isInherentAction = false;
       delete gs._spellForcesActionConsume;
@@ -10651,17 +10686,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       // passende Geber; fehlt er, verbrennt Main Phase 1 die Aktion der
       // Action Phase (`burnUpcomingAction` nach der Aufloesung — der
       // Pillar-of-Light-Weg, Sprung nach Main Phase 2).
-      if (!isReactionSubtype && !additionalConsumed && (isMainPhase || actionAlreadyUsed)) {
-        const rueckfallTyp = room.engine.findAdditionalActionForCard(pi, cardName, heroIdx, charmedOwner ?? pi);
-        if (rueckfallTyp) {
-          consumedInst = room.engine.consumeAdditionalAction(pi, rueckfallTyp);
-          additionalConsumed = true;
-          room.engine.log('forced_action_consume', { player: ps.username, card: cardName, via: 'additional' });
-        } else if (gs.currentPhase === 2) {
-          gs._pendingActionBurn = { pi, heroIdx };
-          room.engine.log('forced_action_consume', { player: ps.username, card: cardName, via: 'upcoming' });
-        }
-      }
+      if (_verfehlteZusatzaktionBezahlen()) gs._pendingActionBurn = { pi, heroIdx };
     }
     await room.engine._flushSurpriseDrawChecks();
 
@@ -10932,6 +10957,13 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     delete gs._ameShieldedHeroes;
     delete gs._ameDeclinedHeroes;
 
+    // „Add this card back to your hand instead …" (Rocket Fist) ist ein Hinzufügen: Vampire on Fire darf antworten und löscht sie stattdessen (Spielgestalter 22.12.2026, `spielkarteKehrtZurueck`).
+    // Die Karte liegt während des Fensters noch auf ihrem Handplatz.
+    let _rueckkehrGeloescht = false;
+    if (gs._spellReturnToHand && !gs._spellPlacedOnBoard && !_buddyTicket?.token) {
+      const _wohin = await room.engine.spielkarteKehrtZurueck(pi, cardName);
+      if (_wohin !== 'hand') { delete gs._spellReturnToHand; _rueckkehrGeloescht = _wohin === 'geloescht'; }
+    }
     const resolveHi = getResolvingHandIndex(ps);
     ps._resolvingCard = null;
     // ★★ v1225: AUSDRUECKLICHER FLUG auch auf dem Zauber-Weg.
@@ -10951,7 +10983,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       room.engine._broadcastEvent('play_pile_transfer', {
         fromOwner: pi, toOwner: spellPileOwner, cardName,
         from: fromCreation ? 'creation' : 'hand',
-        to: ((script && script.deleteOnUse) || _attaLoescht) ? 'deleted' : 'discard',
+        to: ((script && script.deleteOnUse) || _attaLoescht || _rueckkehrGeloescht) ? 'deleted' : 'discard',
         fromHandIdx: resolveHi,
       });
     }
@@ -10975,7 +11007,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
         // Fremde Herkunft (gestohlen, Magic Lamp) → Ablage des
         // URSPRUENGLICHEN Besitzers. Oben vor dem Flug ermittelt, damit
         // Flug und Landung denselben Stapel meinen.
-        if (_attaLoescht) gs.players[spellPileOwner].deletedPile.push(cardName);   // Atta: gelöscht statt abgelegt
+        if (_attaLoescht || _rueckkehrGeloescht) gs.players[spellPileOwner].deletedPile.push(cardName);   // Atta: gelöscht statt abgelegt (Vampire on Fire: statt zurück auf die Hand)
         else gs.players[spellPileOwner].discardPile.push(cardName);
       }
       // ★ INSTANZ IN DER ABLAGE WEITERLEBEN LASSEN (v808, Als Befund 6.9.).
@@ -11268,6 +11300,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     // Same one-shot semantics for the inherent-disposition stash —
     // delete unconditionally so a subsequent cast computes its own.
     delete gs._spellWasInherent;
+    room.engine._gussFreiVonAussen = _gussFreiVorher;
     delete gs._spellConsumedMainAction;
     delete gs._gewirkteStufe;   // v1308
   }
