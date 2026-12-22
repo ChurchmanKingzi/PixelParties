@@ -46018,61 +46018,49 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /**
    * Eine Karte AUS DEM DECK verdeckt in die Surprise Zone eines
-   * Helden setzen.
-   *
-   * Es gab bisher nur den Handweg (`doPlaySurprise` in server.js) und
-   * `surpriseCreatureReset` (Brett → Surprise Zone zurueck). Aus dem
-   * Deck heraus konnte niemand setzen.
-   *
-   * „Ohne sie dem Gegner zu zeigen" ergibt sich von selbst: der
-   * Zustandsversand maskiert fremde verdeckte Surprises zu `'?'`,
-   * solange `faceDown` gesetzt und `knownToOpponent` NICHT gesetzt
-   * ist. Es wird deshalb bewusst KEIN `card_reveal` gesendet.
+   * Helden setzen — ohne dass der Gegner erfaehrt, welche: Flug,
+   * Log und Stapel-Entnahme nennen den Namen nur dem Spieler
+   * selbst (`_secret-room-shared.place`), der Zustandsversand
+   * maskiert fremde verdeckte Surprises zu `'?'`.
    *
    * Der Aufrufer mischt das Deck danach selbst, wenn seine Karte das
    * verlangt — hier bleibt es ungemischt, damit mehrere Setzvorgaenge
    * hintereinander nicht jedes Mal mischen.
    *
+   * @param {object} opts `sourceName`, `seite` (Brettseite des Helden,
+   *   Standard `playerIdx` — ein uebernommener Held liegt drueben)
    * @returns {object|null} die getrackte Instanz, oder null
    */
   async actionSetSurpriseFromDeck(playerIdx, cardName, heroIdx, opts = {}) {
-    const ps = this.gs.players[playerIdx];
-    if (!ps) return null;
-    const hero = ps.heroes?.[heroIdx];
-    if (!hero?.name || hero.hp <= 0) return null;
-    if (this.surprisesLockedFor(playerIdx)) return null;             // Arcane Eyes (Welle 72): der Gegner kontrolliert wirksame Augen → keine Surprise setzen
-    if (!ps.surpriseZones) ps.surpriseZones = [[], [], []];
-    if ((ps.surpriseZones[heroIdx] || []).length > 0) return null;   // Zone belegt
-    const deckIdx = (ps.mainDeck || []).indexOf(cardName);
-    if (deckIdx < 0) return null;
-
-    ps.mainDeck.splice(deckIdx, 1);
-    // Premonition-Sicht auf die Deckspitze wird ungueltig, wenn genau
-    // die oberste Karte herausgezogen wird.
-    if (deckIdx === 0 && ps.deckTopVisible?.length > 0) ps.deckTopVisible.shift();
-
-    ps.surpriseZones[heroIdx] = [cardName];
-    const inst = this._trackCard(cardName, playerIdx, ZONES.SURPRISE, heroIdx, 0);
-    inst.faceDown = true;
-    delete inst.knownToOpponent;
-
-    this._broadcastEvent('play_pile_transfer', {
-      owner: playerIdx, cardName,
-      from: 'deck', to: 'surprise',
-      toHeroIdx: heroIdx, toSlotIdx: 0,
-      faceDown: true,
+    return require('./_secret-room-shared').place(this, {
+      pi: playerIdx, seite: opts.seite ?? playerIdx, heroIdx, cardName,
+      source: opts.sourceName || 'effect', ohneMarke: true, logTyp: 'surprise_set_from_deck', flugMs: 0,
     });
-    this.log('surprise_set_from_deck', {
-      player: ps.username, hero: hero.name,
-      by: opts.sourceName || 'effect',
-    });
-    this.sync();
+  }
 
-    await this.runHooks('onCardEnterZone', {
-      enteringCard: inst, toZone: 'surprise', toHeroIdx: heroIdx,
-      _skipReactionCheck: true,
+  /** Freie Surprise Zones lebender Helden, die `pi` kontrolliert (auch uebernommene): [{ seite, heroIdx, hero }]. */
+  freieSurpriseZonen(pi) {
+    return this.heroesControlledBy(pi)
+      .filter(({ physOwner, heroIdx, hero }) => hero?.name && hero.hp > 0
+        && (this.gs.players[physOwner]?.surpriseZones?.[heroIdx] || []).length === 0)
+      .map(({ physOwner, heroIdx, hero }) => ({ seite: physOwner, heroIdx, hero }));
+  }
+
+  /**
+   * „Wohin mit dieser Surprise?" — Zonenwahl unter freien Surprise Zones (`zonen` aus `freieSurpriseZonen`), das Bild von `cardName` haengt links am Fenster
+   * (Spielgestalter 22.12.2026, Troop Annihilation). Eine einzige Zone wird ohne Frage genommen. `_privat`: Karte und Text bekommt nur `pi` zu sehen.
+   * @returns {{ seite, heroIdx }|null}
+   */
+  async promptSurpriseZone(pi, cardName, zonen, opts = {}) {
+    if (zonen.length <= 1) return zonen[0] || null;
+    const wahl = await this.promptGeneric(pi, {
+      type: 'zonePick', title: opts.title || cardName, _privat: true, surpriseZone: true, showCardLeft: cardName,
+      description: opts.description || `Choose the Surprise Zone for ${cardName}.`,
+      zones: zonen.map(z => ({ owner: z.seite, heroIdx: z.heroIdx, slotIdx: 0, surprise: true, label: z.hero.name })),
+      cancellable: !!opts.cancellable,
     });
-    return inst;
+    if (!wahl || wahl.cancelled) return opts.cancellable ? null : zonen[0];
+    return zonen.find(z => z.seite === (wahl.owner ?? pi) && z.heroIdx === wahl.heroIdx) || zonen[0];
   }
 
   // ═══════════════════════════════════════════════════════════════

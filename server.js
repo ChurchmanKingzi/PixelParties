@@ -3485,7 +3485,7 @@ function effectPromptFuer(ep, empfaengerIdx, gs) {
   // ★ 11.10. (Create Secret Room, „an keiner Stelle revealed"): eine Abfrage mit `_privat: true` zeigt ihren Inhalt (Kartengalerie, gezeigte Karte, Beschriftungen) nur ihrem
   // Besitzer; Gegner und Zuschauer sehen eine leere Hülle (Typ und Titel genügen dem Client für „Opponent is deciding …").
   if (ep._privat === true) {
-    const { showCard, previewCardName, cardName, ...rest } = ep;
+    const { showCard, showCardLeft, previewCardName, cardName, ...rest } = ep;
     return {
       ...rest, cards: [], description: '', message: '',
       options: Array.isArray(ep.options) ? ep.options.map(o => ({ id: o.id, label: '…' })) : ep.options,

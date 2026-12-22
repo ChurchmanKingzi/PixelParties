@@ -4027,6 +4027,7 @@ function kreaturAusZonenPrompt(engine, promptData) {
  *  die eigenen freien Zonen der Helden mit dem niedrigsten Beschwörungs-Level; geteilte Zonen und Zonen auf fremden Seiten bleiben. Ist eine
  *  eigene angebotene Zone besetzt, wählt der Prompt eine KARTE (Fun-Fun Circus Clown) oder einen Tauschplatz — dann unverändert. */
 function zonenNachPlatzRegel(engine, pi, promptData, zones) {
+  if (promptData.surpriseZone) return zones;   // Surprise Zones, keine Support Zones (`engine.promptSurpriseZone`)
   try {
     const name = kreaturAusZonenPrompt(engine, promptData);
     const cd = name ? engine._getCardDB()[name] : null;

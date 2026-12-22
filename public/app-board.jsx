@@ -247,7 +247,8 @@ if (typeof document !== 'undefined' && !window._ppHandTippAktiv_installiert) {
 // v1477; die Karte selbst liegt absolut darin und spannt ueber die ganze
 // Box. Vorher hielt die Karte mit ihrer gemessenen Hoehe die Box fest:
 // wuchs sie einmal (z. B. eine Zaehlerzeile), schrumpfte sie nicht mehr.
-function ZielwahlRandVorschau({ card }) {
+// `links`: dieselbe Karte bündig am LINKEN Rand der Box (Zonenwahl: die Karte, die platziert wird — Spielgestalter 22.12.2026).
+function ZielwahlRandVorschau({ card, links }) {
   const ref = useRef(null);
   const [hoehe, setHoehe] = useState(0);
   useLayoutEffect(() => {
@@ -262,7 +263,7 @@ function ZielwahlRandVorschau({ card }) {
   }, []);
   const stil = hoehe > 0 ? { width: Math.round(hoehe * 86 / 120) } : { width: 48 };
   return (
-    <div ref={ref} className="panel-zielwahl-aktiv panel-zielwahl-vorschau panel-zielwahl-vorschau-rand" style={stil}>
+    <div ref={ref} className={`panel-zielwahl-aktiv panel-zielwahl-vorschau panel-zielwahl-vorschau-rand${links ? ' panel-zielwahl-vorschau-links' : ''}`} style={stil}>
       <CardMini card={card} inGallery />
     </div>
   );
@@ -58378,6 +58379,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   const isOppEffectPrompt = !isSpectator && !result && ep && ep.ownerIdx !== myIdx && ep.ownerIdx !== (gameState.activePlayer ?? -1);
   const isActivePlayerPromptForOpp = !isSpectator && !result && ep && ep.ownerIdx !== myIdx && ep.ownerIdx === (gameState.activePlayer ?? -1) && ep.showOpponentWaiting;
   const zonePickSet = new Set();
+  const zonePickSurpriseSet = new Set();
   // Map heroIdx → first slotIdx eligible in this zonePick prompt.
   // Used so clicking the Hero card itself (when zonePick is active and
   // that hero has at least one eligible Support Zone) auto-routes the
@@ -58402,7 +58404,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // shortcut stays own-side-only — clicking opp's hero card
       // shouldn't auto-respond.
       const zoneOwner = z.owner ?? myIdx;
-      zonePickSet.add(`${zoneOwner}-${z.heroIdx}-${z.slotIdx}`);
+      // `surprise: true` (engine.promptSurpriseZone): die SURPRISE Zone dieses Helden ist gemeint, nicht seine Support Zone.
+      if (z.surprise) zonePickSurpriseSet.add(`${zoneOwner}-${z.heroIdx}`);
+      else zonePickSet.add(`${zoneOwner}-${z.heroIdx}-${z.slotIdx}`);
       if (heroShortcutErlaubt && zoneOwner === myIdx && !zonePickHeroFirstSlot.has(z.heroIdx)) {
         zonePickHeroFirstSlot.set(z.heroIdx, z.slotIdx);
       }
@@ -60566,6 +60570,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   // pickSurprise highlight — Spider archetype's
                   // "sacrifice N Surprises" summon cost flow.
                   const surpKey = `${pi}-${i}`;
+                  if (zonePickSurpriseSet.has(surpKey)) cls += ' potion-target-valid';
                   if (surprisePickSet.has(surpKey)) {
                     cls += surprisePickSelectedKeys.has(surpKey)
                       ? ' potion-target-selected'
@@ -60605,6 +60610,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   // unselect" pass remains available for the
                   // player.
                   const surpKey = `${pi}-${i}`;
+                  if (zonePickSurpriseSet.has(surpKey)) return () => respondToPrompt({ owner: pi, heroIdx: i, slotIdx: 0 });
                   if (surprisePickSet.has(surpKey)) {
                     return () => {
                       const instId = surprisePickInstByKey.get(surpKey);
@@ -60638,7 +60644,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   const surpriseTargetId = `surprise-${pi}-${i}`;
                   if (isTargeting && validTargetIds.has(surpriseTargetId)) return { ...base, cursor: 'pointer' };
                   const surpKey = `${pi}-${i}`;
-                  if (surprisePickSet.has(surpKey)) return { ...base, cursor: 'pointer' };
+                  if (surprisePickSet.has(surpKey) || zonePickSurpriseSet.has(surpKey)) return { ...base, cursor: 'pointer' };
                   const ushabtiEntry = !isOpp && (gameState.ushabtiSummonable || []).find(u => u.heroIdx === i);
                   if (ushabtiEntry && !isEffectLocked) return { ...base, cursor: 'pointer' };
                   return base;
@@ -65519,38 +65525,34 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       )}
 
       {/* ── Effect Prompt: Zone Picker Panel ── */}
-      {isMyEffectPrompt && ep.type === 'zonePick' && (
+      {isMyEffectPrompt && ep.type === 'zonePick' && (() => {
         // ★ v1477: `zielwahl` wie das Zielwahl-Panel (siehe DraggablePanel).
-        <DraggablePanel zielwahl className="first-choice-panel animate-in" style={{ borderColor: 'var(--accent)' }}>
+        // Kartenbilder: `previewCardName` (meist die Quellkarte), `showCardLeft` (die Karte, um die es geht: Enemy of my Enemy, Animal Training, die gelegte Surprise).
+        // Das Bild hängt bündig am linken Rand des Fensters (Spielgestalter 22.12.2026: „bei jeder Wahl das Kartenbild links … drangeklebt"); sind es ZWEI
+        // verschiedene, hängt die Quellkarte am rechten Rand (Al 28.10.: beide Karten neben dem Text; auf dem Handy nur die linke).
+        const bild = (name) => (name && CARDS_BY_NAME[name]) || null;
+        const linkes = bild(ep.showCardLeft) || bild(ep.previewCardName);
+        const rechtes = ep.showCardLeft && ep.previewCardName !== ep.showCardLeft && linkes !== bild(ep.previewCardName) ? bild(ep.previewCardName) : null;
+        const inhalt = (<>
           <div className="orbit-font" style={{ fontSize: 13, color: 'var(--accent)', marginBottom: 8 }}>{ep.title || 'Select a Zone'}</div>
-          {/* Optional small card preview — server passes `previewCardName`
-              to give the player a visual of what they're about to place.
-              CardMini gives the full hover tooltip + foil treatment for free.
-              `showCardLeft`: die betroffene Karte LINKS (Enemy of my Enemy, Animal Training: die Creature), die Quellkarte RECHTS.
-              Zeigt das Fenster BEIDE, stehen sie links und rechts NEBEN dem Text (Al 28.10.); mit nur einer Karte bleibt sie unter dem Text. */}
-          {(() => {
-            const links = ep.showCardLeft && CARDS_BY_NAME[ep.showCardLeft] ? CARDS_BY_NAME[ep.showCardLeft] : null;
-            const rechts = ep.previewCardName && CARDS_BY_NAME[ep.previewCardName] ? CARDS_BY_NAME[ep.previewCardName] : null;
-            const karte = (c) => (<div className="panel-zielwahl-vorschau" style={{ width: 90, flex: '0 0 auto' }}><CardMini card={c} inGallery /></div>);
-            const text = (<div style={{ flex: '1 1 auto', minWidth: 0 }}>
-              <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 12 }}>{ep.description}</div>
-              <div style={{ fontSize: 11, color: 'var(--text2)', opacity: .7 }}>Click a highlighted zone on the board.</div>
-            </div>);
-            if (links && rechts) {
-              return (<div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 16, marginBottom: 4 }}>{karte(links)}{text}{karte(rechts)}</div>);
-            }
-            return (<>
-              <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 12 }}>{ep.description}</div>
-              {(links || rechts) && (<div style={{ display: 'flex', justifyContent: 'center', gap: 12, marginBottom: 10 }}>{links && karte(links)}{rechts && karte(rechts)}</div>)}
-              <div style={{ fontSize: 11, color: 'var(--text2)', opacity: .7 }}>Click a highlighted zone on the board.</div>
-            </>);
-          })()}
+          <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 12 }}>{ep.description}</div>
+          <div style={{ fontSize: 11, color: 'var(--text2)', opacity: .7 }}>Click a highlighted zone on the board.</div>
           {ep.cancellable !== false && (
             <button className="btn" style={{ marginTop: 10, padding: '6px 16px', fontSize: 11 }}
               onClick={() => respondToPrompt({ cancelled: true })}>{ep.cancelLabel || '← Back'}</button>
           )}
-        </DraggablePanel>
-      )}
+        </>);
+        if (!linkes) {
+          return (<DraggablePanel zielwahl className="first-choice-panel animate-in" style={{ borderColor: 'var(--accent)' }}>{inhalt}</DraggablePanel>);
+        }
+        return (
+          <DraggablePanel zielwahl className="first-choice-panel animate-in" style={{ borderColor: 'var(--accent)', display: 'flex', gap: 16, alignItems: 'stretch' }}>
+            <ZielwahlRandVorschau card={linkes} links />
+            <div data-zielwahl-mitte="" style={{ flex: '1 1 auto', minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>{inhalt}</div>
+            {rechtes && <ZielwahlRandVorschau card={rechtes} />}
+          </DraggablePanel>
+        );
+      })()}
 
       {/* ── Effect Prompt: Surprise Picker Panel (Spider archetype) ── */}
       {isMyEffectPrompt && ep.type === 'pickSurprise' && (() => {
