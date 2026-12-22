@@ -62,11 +62,48 @@ function ppTitleInfo(id) {
   const l = ppEmLang() === 'de' ? t.de : t.en;
   return { text: l.t, pos: l.pos };
 }
+// ★ Titel passt sich dem Platz an: ist er breiter als sein Kasten (Namensschild im Duell, Listen, Chat), wird zuerst die SCHRIFT verkleinert (ganze Pixel, bis
+// höchstens PP_TITEL_MIN des Ausgangsmaßes); reicht das nicht, läuft der Text zwischen den Ornamenten wie eine Bauchbinde durch (ganze Pixel im 30-Hz-Takt,
+// Anfangs-/Endpause, dann Rücksprung). Nur Titel in einer Zeile (`white-space: nowrap`); umbrechende Stellen (Glücksrad-Vorschau) bleiben wie sie sind.
+const PP_TITEL_MIN = 0.75, PP_TITEL_LAUF_PX_S = 40, PP_TITEL_WARTE_MS = 900, PP_TITEL_HALT_MS = 900;
 function PpTitle({ id, className }) {
   usePpEmData();
   const i = ppTitleInfo(id);
+  const wurzel = React.useRef(null), text = React.useRef(null);
+  React.useLayoutEffect(() => {
+    const el = wurzel.current, tx = text.current, fenster = tx && tx.parentElement;
+    if (!el || !tx || !fenster) return undefined;
+    let timer = 0, beobachter = null, lauf = false, weg = false, mass = 0;
+    const stopLauf = () => { if (timer) { clearInterval(timer); timer = 0; } tx.style.transform = ''; lauf = false; };
+    const anpassen = () => {
+      if (weg || lauf) return;
+      stopLauf(); el.style.fontSize = '';
+      if (getComputedStyle(el).whiteSpace !== 'nowrap') return;       // umbrechender Zusammenhang: nichts tun
+      const ueber = () => Math.ceil(tx.offsetWidth - fenster.clientWidth);
+      if (!(fenster.clientWidth > 0)) return;
+      if (ueber() <= 0) return;                                        // passt
+      const px = parseFloat(getComputedStyle(el).fontSize) || 12, min = Math.max(9, Math.round(px * PP_TITEL_MIN));
+      for (let s = Math.floor(px) - 1; s >= min && ueber() > 0; s--) el.style.fontSize = s + 'px';   // erst die Schrift verkleinern …
+      const rest = ueber();
+      if (rest <= 0) return;
+      // … und nur wenn es immer noch nicht passt: laufen lassen
+      lauf = true;
+      const t0 = performance.now(), bewegung = rest / PP_TITEL_LAUF_PX_S * 1000, gesamt = PP_TITEL_WARTE_MS + bewegung + PP_TITEL_HALT_MS;
+      const tick = () => {
+        if (document.hidden) return;
+        const t = (performance.now() - t0) % gesamt, f = Math.min(1, Math.max(0, (t - PP_TITEL_WARTE_MS) / bewegung));
+        tx.style.transform = f > 0 ? 'translateX(' + (-Math.round(rest * f)) + 'px)' : '';
+      };
+      timer = setInterval(tick, 1000 / 30);
+    };
+    const neu = () => { cancelAnimationFrame(mass); mass = requestAnimationFrame(() => { lauf = false; stopLauf(); anpassen(); }); };
+    anpassen();
+    if (window.ResizeObserver && el.parentElement) { beobachter = new ResizeObserver(neu); beobachter.observe(el.parentElement); }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(neu).catch(() => {});
+    return () => { weg = true; cancelAnimationFrame(mass); stopLauf(); if (beobachter) beobachter.disconnect(); };
+  }, [id, i && i.text]);
   if (!i) return null;
-  return <span className={'pp-title ' + (className || '')} data-i18n-skip="1"><i className="pp-orn" aria-hidden="true" />{i.text}<i className="pp-orn pp-orn-r" aria-hidden="true" /></span>;
+  return <span ref={wurzel} className={'pp-title ' + (className || '')} data-i18n-skip="1"><i className="pp-orn" aria-hidden="true" /><span className="pp-title-fenster"><span className="pp-title-text" ref={text}>{i.text}</span></span><i className="pp-orn pp-orn-r" aria-hidden="true" /></span>;
 }
 /** Name mit Titel: Englisch/Deutsch bestimmen je Titel, ob er davor („Archmage Anna“) oder dahinter („Anna the Smug“) steht. */
 function PpTitled({ name, title }) {
