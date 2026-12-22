@@ -3855,11 +3855,19 @@ function App() {
       welcomeShownRef.current = true;
       window._isNewAccount = false;
       setTimeout(() => {
+        // Seiten mit Highlights (wie im Tutorial): sagt Monia „How to Play" bzw. „SIGN UP", liegt der Knopf ueber dem Schleier und leuchtet (data-menu-Marken im Hauptmenue).
         showTextBox({
           speaker: '/MoniaBot.png',
           speakerName: 'Monia Bot',
-          text: 'Heya! Welcome to Pixel Parties, beep-boop!\nI am your friendly neighborhood Monia Bot, the coolest bot there is, here to guide you through the game.\nIf you want my help to learn the ropes, follow me to the tutorial under How to Play!'
-            + (user.isGuest ? '\nYou are playing as a guest right now: everything works, but nothing is saved. Hit SIGN UP in the menu any time and everything you unlock as a guest stays in your new account!' : ''),
+          pages: [
+            { text: 'Heya! Welcome to Pixel Parties, beep-boop!' },
+            { text: 'I am your friendly neighborhood Monia Bot, the coolest bot there is, here to guide you through the game.' },
+            { text: 'If you want my help to learn the ropes, follow me to the tutorial under How to Play!', highlights: [{ selector: '[data-menu="howto"]', huelle: ['main-menu-screen', 'menu-buttons'] }] },
+            ...(user.isGuest ? [
+              { text: 'You are playing as a guest right now: everything works, but nothing is saved.' },
+              { text: 'Hit SIGN UP in the menu any time and everything you unlock as a guest stays in your new account!', highlights: [{ selector: '[data-menu="signup"]', huelle: ['main-menu-screen', 'menu-buttons'] }] },
+            ] : []),
+          ],
         });
       }, 400);
     }

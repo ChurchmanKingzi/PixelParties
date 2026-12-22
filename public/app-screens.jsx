@@ -2256,7 +2256,7 @@ function MainMenu() {
             <PixelIcon name="pfeil" className="menu-nav-pfeil" /></button>
           {user.isGuest ? (
             /* Gast: kein richtiges Profil — stattdessen SIGN UP (mit Lotsen-Schein und Glanz). Der Fortschritt des Gast-Laufs zieht ins neue Konto um. */
-            <button className="btn btn-big menu-nav-btn pp-lotse" onClick={() => window.ppOpenGuestRegister && window.ppOpenGuestRegister()}
+            <button data-menu="signup" className="btn btn-big menu-nav-btn pp-lotse" onClick={() => window.ppOpenGuestRegister && window.ppOpenGuestRegister()}
               title="Create an account — everything you unlocked as a guest is kept">
               <span className="menu-nav-label">SIGN UP</span>
               <PixelIcon name="pfeil" className="menu-nav-pfeil" />
@@ -2269,7 +2269,7 @@ function MainMenu() {
           )}
           {/* How to Play replaces the old Tutorial + Rules buttons; it opens
               the tutorial browser, which now always offers View Rules. */}
-          <button className="btn btn-big menu-nav-btn" onClick={() => setTutorialBrowserOpen(true)}>
+          <button data-menu="howto" className="btn btn-big menu-nav-btn" onClick={() => setTutorialBrowserOpen(true)}>
             <span className="menu-nav-label">HOW TO PLAY</span>
             <PixelIcon name="pfeil" className="menu-nav-pfeil" /></button>
           {user.isGuest && (
