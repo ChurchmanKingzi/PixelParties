@@ -86,6 +86,7 @@ const SingleHero = require('./public/single-hero.js');   // Modus „Single Hero
 const skillTest = require('./skilltest');   // Modus „Skill Test" (Lobby, Vorbereitung, Rounds)
 const { K: ELO_K, placementDelta } = require('./placement-elo');   // Ranked-Elo nach Platzierung (Draft + Skill Test)
 const { isSeat, opponentOfGs, playerCountGs, emitToOpponentsGs } = require('./cards/effects/_opp');
+const { anlegeZonenZahl, anlegePlaetze, moanaInselOffen } = require('./cards/effects/_moana-shared');   // Tempeste Moana × Zusatzzonen
 const RarityTrack = require('./cards/effects/_rarity-track');   // Rarity je physischer Kartenkopie (Identitaetsverfolgung ueber Zonenwechsel)
 const RARITIES = require('./rarities');   // Seltenheiten (UMD, auch im Browser): Namen, Gewichte, Würfeln, Pack-Pools, Deck-Rechnung
 
@@ -6544,6 +6545,7 @@ function sendGameState(room, playerIdx, extra) {
       // Alices Tod.
       sharesSupportZones: require('./cards/effects/_alice-shared').sharingActive(gs, pi),   // Z1: nach Kontrolle (H01-15)
       equipShareHeroes: [0, 1, 2].map(h => require('./cards/effects/_equip-stack-shared').teilenAktiv(room.engine, pi, h)),   // Darion: Helden dieser Seite, deren Equips eine Zone teilen
+      moanaInselOffen: moanaInselOffen(room.engine, pi),   // Tempeste Moana: Helden, deren Inselzonen eine jetzt angelegte Ausrüstung aufnehmen
       heroes: ps.heroes, abilityZones: ps.abilityZones,
       // v1349: verwahrte/versiegelte Zonen (Madame Guillotine) — rotes Kreuz, Anlegen gesperrt.
       verwahrteZonen: require('./cards/effects/_ability-verwahrung-shared').zonenFuerAnzeige(gs, pi),
@@ -6980,6 +6982,13 @@ function sendGameState(room, playerIdx, extra) {
             try {
               if (sc.canPlayWithHero(gs, pi, hi, cd, room.engine)) { irgendwoSpielbar = true; break; }
             } catch { irgendwoSpielbar = true; break; }   // kaputtes Gate sperrt nicht
+          }
+          // Geliehene Helden der Gegenspalte (Kontrolle statt Seite): spielbar, wenn es bei einem von ihnen geht.
+          if (!irgendwoSpielbar && room.engine) {
+            irgendwoSpielbar = room.engine.heroesControlledBy(pi).some(({ physOwner, heroIdx }) => {
+              if (physOwner === pi) return false;
+              try { return !!room.engine._mitWirker(pi, heroIdx, physOwner, () => sc.canPlayWithHero(gs, pi, heroIdx, cd, room.engine)); } catch { return true; }
+            });
           }
           if (!irgendwoSpielbar) raus.add(cn);
         }
@@ -7816,7 +7825,7 @@ function sendGameState(room, playerIdx, extra) {
         if (!room.engine.hatBeschwoerZone(playerIdx, inst.name, { heroIdx: hi, nurBasis: true })) continue;
         // Check custom summon conditions
         const script = loadCardEffect(inst.counters?._effectOverride || inst.name);
-        if (script?.canSummon && !script.canSummon({ _engine: room.engine, cardOwner: playerIdx, cardHeroIdx: hi })) continue;
+        if (script?.canSummon && !script.canSummon({ _engine: room.engine, cardOwner: playerIdx, cardHeroIdx: hi, card: inst })) continue;
         result.push({ heroIdx: hi, cardName: inst.name });
       }
       return result;
@@ -7936,6 +7945,7 @@ function sendSpectatorGameState(room) {
       // Alices Tod.
       sharesSupportZones: require('./cards/effects/_alice-shared').sharingActive(gs, spi),   // Z1: nach Kontrolle (H01-15)
       equipShareHeroes: [0, 1, 2].map(h => require('./cards/effects/_equip-stack-shared').teilenAktiv(room.engine, spi, h)),   // Darion: Helden dieser Seite, deren Equips eine Zone teilen
+      moanaInselOffen: moanaInselOffen(room.engine, spi),   // Tempeste Moana: Helden, deren Inselzonen eine jetzt angelegte Ausrüstung aufnehmen
       heroes: ps.heroes, abilityZones: ps.abilityZones,
       // v1349: verwahrte/versiegelte Zonen (Madame Guillotine) — rotes Kreuz, Anlegen gesperrt.
       verwahrteZonen: require('./cards/effects/_ability-verwahrung-shared').zonenFuerAnzeige(gs, spi),
@@ -9526,7 +9536,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   const cardData = getCardDB()[cardName];
   if (!cardData || cardData.cardType !== 'Artifact') return false;
   // ★ ZIELZONE IST PFLICHT (1.12.2026, Auftrag „Equip ohne Zielzone darf nicht spielbar sein"): Ausruestung und Artifact Creatures
-  // brauchen einen Ziel-Helden (Ganzzahl ≥ 0) und eine Zielzone (0–2, oder -1 = „Engine waehlt den ersten freien Platz", das schicken
+  // brauchen einen Ziel-Helden (Ganzzahl ≥ 0) und eine Zielzone (oder -1 = „Engine waehlt den ersten freien Platz", das schicken
   // Drag auf den Helden und die CPU). Fehlte `zoneSlot`, lief der Wurf bis zum Bezahlen durch und die Karte landete in
   // `supportZones[h]["undefined"]` — Gold weg, Ausruestung verloren. Abgelehnt wird hier, VOR Gold, Handentnahme und Kette.
   {
@@ -9534,8 +9544,8 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     const _legtAb = _subZ === 'equipment' || _subZ.split('/').some(t => t.trim() === 'creature');
     if (_legtAb && !(Number.isInteger(heroIdx) && heroIdx >= 0
         && Number.isInteger(zoneSlot) && zoneSlot >= -1
-        // Ausrüstung: Plätze 0–2; Artifact-Creatures auch auf die Zusatzzonen von Flying Island (es gibt den Platz wirklich, geprüft unten an der Brettseite).
-        && zoneSlot < (_subZ === 'equipment' ? 3 : 64))) return false;
+        // Ob es den Platz an der Brettseite gibt und ob die Karte auf eine Zusatzzone (Flying Island) darf, wird unten geprüft.
+        && zoneSlot < 64)) return false;
   }
   // Z6 (M01-10, S01-19): Namenssperre (Inventing Lv3, Divine Gift of Creation …) auch fuer Ausruestung.
   if (ps._creationLockedNames?.has(baseCardName(cardName))) return false;
@@ -9701,13 +9711,13 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     // keinen oder einen anderen gewaehlt hat); frei ist er nicht, er nimmt das Equip trotzdem auf.
     const _equipStapelPlatz = room.engine.equipPflichtPlatz(placementOwner, heroIdx, cardName);
     if (_equipStapelPlatz >= 0) finalSlot = _equipStapelPlatz;
+    // Grundzonen 0–2; mit Tempeste Moana (die Karte zählt dann als Creature) auch die Zusatzzonen von Flying Island (`_moana-shared.js`).
     if (finalSlot < 0) {
-      for (let z = 0; z < 3; z++) {
-        if (!room.engine.supportSlotBelegt(placementOwner, heroIdx, z)) { finalSlot = z; break; }   // v1349: versiegelt = belegt
-      }
-      if (finalSlot < 0) return false;
+      const _platz = anlegePlaetze(room.engine, placementOwner, heroIdx, cardName)[0];   // v1349: versiegelt = belegt
+      if (_platz === undefined) return false;
+      finalSlot = _platz;
     }
-    if (finalSlot < 0 || finalSlot >= 3) return false;
+    if (finalSlot < 0 || (_equipStapelPlatz < 0 && finalSlot >= anlegeZonenZahl(room.engine, placementOwner, heroIdx, cardName))) return false;
     if (_equipStapelPlatz < 0 && room.engine.supportSlotBelegt(placementOwner, heroIdx, finalSlot)) return false;   // v1349: versiegelt = belegt
 
     (fromCreation ? ps.creationZone : ps.hand).splice(handIndex, 1);
@@ -10377,7 +10387,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     // Stale-flag safety net — mirror of the engine-side resolution starts:
   // clear a leaked `_spellNegatedByEffect` when an OUTERMOST spell
   // resolution begins (see preDamageMultiTargetWindow's depth-0 notes).
-  if ((gs._spellResolutionDepth || 0) === 0) { delete gs._spellNegatedByEffect; delete gs._negationWhole; room.engine._visLog = []; }
+  if ((gs._spellResolutionDepth || 0) === 0) { delete gs._spellNegatedByEffect; delete gs._negationWhole; delete gs._spellPlacedOnBoard; room.engine._visLog = []; }   // `_spellPlacedOnBoard`: Rest einer Area, die ein Creature-Effekt ins Spiel brachte
   gs._spellResolutionDepth = (gs._spellResolutionDepth || 0) + 1;
   // Resolving-Spell name stack: paired with the depth counter so
   // `addHeroStatus` / `actionAddBuff` / `_actionHealHeroImpl` can
@@ -18397,7 +18407,7 @@ io.on('connection', (socket) => {
 
     // Check custom summon conditions
     const script = loadCardEffect(cardName);
-    if (script?.canSummon && !script.canSummon({ _engine: room.engine, cardOwner: pi, cardHeroIdx: heroIdx })) return;
+    if (script?.canSummon && !script.canSummon({ _engine: room.engine, cardOwner: pi, cardHeroIdx: heroIdx, card: inst })) return;
 
     // ★ B1/S4: Beschwörungskosten und `beforeSummon` wie beim Handspiel (`doPlayCreature`) — Pflichtopfer (Black-Thorn/Blue-Ice Dragon), Tribute, Zusatzfragen.
     // Vorher setzte dieser Weg die Kreatur kostenlos aufs Brett. Laut Ushabti-Text ist es eine Beschwörung „as an additional Action" eines FREMDEN Effekts

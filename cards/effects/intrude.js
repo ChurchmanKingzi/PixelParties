@@ -58,7 +58,8 @@ module.exports = {
       }
     }
 
-    // Must have at least 1 alive hero with a free support zone
+    // Must have at least 1 alive hero with a free support zone (Zusatzzonen von Flying Island nur mit Tempeste Moana)
+    if (engine) return attachmentHostsFor(gs, playerIdx, engine).length > 0;
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
       const hero = ps.heroes[hi];
       if (!hero?.name || hero.hp <= 0) continue;

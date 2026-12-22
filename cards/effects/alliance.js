@@ -179,11 +179,11 @@ module.exports = {
   activeIn: ['hand', 'support'],
 
   /** Zonen fuer das Ziehen (siehe CARD_API, „Gezogene Zone gewinnt"). */
-  attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine); },
+  attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine, { anhaengsel: CARD_NAME }); },
 
   spellPlayCondition(gs, playerIdx, engine) {
     if (!engine) return true;
-    if (attachmentHostsFor(gs, playerIdx, engine).length === 0) return false;
+    if (attachmentHostsFor(gs, playerIdx, engine, { anhaengsel: CARD_NAME }).length === 0) return false;
     // Es muss einen waehlbaren gegnerischen Helden geben.
     const oi = opponentOfGs(gs, playerIdx);
     // (Erste-Runden-Schutz: Spielgestalter-Entscheidung 16.11.2026 — waehlbar, die Wahl verpufft.)

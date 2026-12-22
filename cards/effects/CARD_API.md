@@ -7996,7 +7996,9 @@ Zonen nehmen ausdruecklich Kreaturen auf. Daraus folgen drei Regeln
    `kreaturPlaetze(zonen)` aus `_hooks.js`, `safePlaceInSupport`,
    `getFreeSupportZones`/`beschwoerZonenFuer` (dort zaehlt `nurBasis` fuer
    Creatures nicht mehr). Ausruestung, Attachments und Nicht-Creature-Tokens
-   bleiben auf 0–2.
+   bleiben auf 0–2 — AUSSER sie zaehlen durch Tempeste Moana als Creature:
+   wer eine Zone fuer ein Equip/Attachment sucht, fragt darum
+   `anlegeZonenZahl` / `anlegePlaetze` aus `_moana-shared.js` (s. dort).
 2. **Die Bedingung ist „mindestens N FREIE Zonen", nicht „alle Zonen
    frei".** Sonst waere die Karte an einem Helden MIT Insel
    unbeschwoerbar, obwohl der mehr Platz hat als noetig. Belegt werden
@@ -21164,6 +21166,15 @@ Karten: End of the Future, Traveler from the Future, Grasp the Future, Glimpse o
 - Skript `tempeste-moana-the-rain-singer.js` (`activeIn: ['hero']`, `heroEffect`). Passiv über `onCardEnterZone`: Equipment-Artefakte und Attachment-Zauber (Kartenwerk-Subtyp) in einer Support Zone beliebiger Helden werden — die ersten 2 je Zug, beide Seiten gemeinsam (`gs._moanaZaehler`) — zu Creatures: `counters._cardDataOverride` (`cardType` „Artifact/Creature" bzw. „Spell/Creature", `hp` 50, `level` 0) plus `counters.currentHp/maxHp = 50` und Marker `counters._moanaCreature`. 0 HP → normaler Creature-Tod (Ablagestapel des Besitzers).
 - „Zählt als Beschwörung": nach dem Umstempeln feuert erneut `onCardEnterZone` mit `_moanaSummon: true` (Moanas eigener Haken überspringt das) und `_checkPostSummonHandReactions`; `onPlay` der Karte selbst feuert nicht noch einmal.
 - Aktiver Effekt (einmal je Zug): Schaden = 50 × Zahl der Support-Creatures mit Marker `_moanaCreature`, die laut Kartenwerk Equipment/Attachment sind; Ziel beliebiges Held/Creature (`promptDamageTarget`, `damageType: 'other'`). Animation `moana_rain` (`play_zone_animation`; Regen, Noten, Spritzring; SFX `elem_water` in `ZONE_ANIM_SFX`).
+
+- **Inselzonen (`_moana-shared.js`, Spielgestalter 22.12.2026):** Solange ein Moana-Effekt aktiv ist (Träger lebt, Heldeneffekt nicht stumm; Seite egal) und die Karte dadurch als Creature zählt (liegt schon so, oder ist eine der ersten 2 des Zuges), darf ein Equip/Attachment auch auf Zusatzzonen (Platz ab 3). `anlegeZonenZahl(engine, seite, hi, name, { inst })` / `anlegePlaetze(…)` liefern die erlaubten Plätze (Grundzonen zuerst), `safePlaceInSupport` prüft nach, der Client liest `moanaInselOffen` je Held. Endet der Effekt, ziehen die Karten als Nach-Ketten-Aktion in eine freie Grundzone desselben Helden (ohne Haken, keine Beschwörung), sonst in die Ablage (keine Niederlage). Darions Equips bleiben immer im gemeinsamen Grundplatz.
+
+## Kleine Verträge aus dem „Rise of Monia"-Playtest (22.12.2026)
+
+- `engine.faelltGerade(inst)`: die Kreatur fällt im laufenden Treffer und kehrt nicht zurück — „You can only control 1 …" zählt sie nicht mehr mit (`nurEinerSchonKontrolliert`).
+- Skript `borisAusnahme(engine, pi) → bool`: die Karte findet auch gegen Boris ein erlaubtes Ziel (Mine! Mine! Mine! auf Kreaturen in meinen Zonen) und wird darum nicht ausgegraut.
+- `actionPromptForceDiscard(…, { zaehltMit: true })` innerhalb von `mitAbwurfZaehlung`: der Abwurf gehört zur laufenden Zählung und meldet kein eigenes Bündel-Ende.
+- `gs._spellPlacedOnBoard` gilt nur für die gerade auflösende Karte; Reste (Area durch einen Creature-Effekt ins Spiel gebracht) räumen der Beginn des nächsten Zaubers und der Leerlauf ab.
 
 ## Rewrite History (Spell, Magic Arts Lv1)
 

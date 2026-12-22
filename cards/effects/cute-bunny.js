@@ -100,6 +100,7 @@ module.exports = {
       // No cancel option — passive draw. „through an effect": der Regel-Abwurf am Zugende zählt nicht.
       if (zone === 'support') {
         if (ctx._handLimitRegel) return;
+        if (engine.istTodgeweiht(ctx.card)) return;   // im selben Schlag besiegt (Hole in the Sky …): sie liegt regeltechnisch nicht mehr auf dem Brett — egal, in welcher Zone sie stand
         await ctx.drawCards(pi, 1);
         engine.log('cute_bunny_draw', { player: ps.username, batchCount: myCount });
         engine.sync();
@@ -114,6 +115,11 @@ module.exports = {
       // a discarded Bunny's instance has zone='discard' and wouldn't
       // pass the listener filter — but defend against race conditions.
       if (!engine._rxQuelleFuer(ps, CARD_NAME)) return;
+      // Eine Frage je Kopie auf der Hand: gespielte Karten lassen ihre alte Hand-Instanz zurück, die sonst mitfragt.
+      if (zone === 'hand') {
+        const horchende = engine.cardInstances.filter(c => c.name === ctx.card.name && c.zone === 'hand' && (c.controller ?? c.owner) === pi);
+        if (horchende.indexOf(ctx.card) >= (ps.hand || []).filter(n => n === ctx.card.name).length) return;
+      }
 
       const hosts = getHostHeroes(engine, pi);
       if (hosts.length === 0) return;

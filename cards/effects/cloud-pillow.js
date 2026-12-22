@@ -26,7 +26,10 @@ module.exports = {
   cpuMeta: { evaluateThroughTurnEnd: true },
   isTargetingArtifact: true,
 
-  canActivate(gs, pi) {
+  canActivate(gs, pi, engine) {
+    // Ausgegraut, wenn es kein wählbares Ziel gibt (alle eigenen Helden und Creatures schon „Cloudy").
+    const eng = engine || gs._engineRef;
+    if (eng) return module.exports.getValidTargets(gs, pi, eng).length > 0;
     // Kontrolle statt Seite (Styx 28.9.) — wie engine.heroSideOf
     for (let p = 0; p < (gs.players || []).length; p++) {
       for (const hero of (gs.players[p]?.heroes || [])) {
@@ -46,7 +49,8 @@ module.exports = {
       .map(({ physOwner, heroIdx, hero }) => ({
         id: `hero-${physOwner}-${heroIdx}`, type: 'hero', owner: physOwner, heroIdx, cardName: hero.name,
       }));
-    const creatures = engine.getCreatureTargets(pi);
+    // Schon „Cloudy“ = kein Ziel, wie bei den Helden (ein zweites Kissen bewirkt nichts).
+    const creatures = engine.getCreatureTargets(pi).filter(t => !t.cardInstance?.counters?.buffs?.cloudy);
     return [...heroes, ...creatures];
   },
 

@@ -40,17 +40,19 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 const { heroCanBeEquipped, hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { getCardDB: _getCardDB } = require('./_card-db');
+const { anlegePlaetze, anlegeZonenZahl } = require('./_moana-shared');
 
 /**
  * Freie Basis-Support-Zonen (0–2) dieses Helden.
  * ★★ v1349: mit `engine` + `pi` zaehlen versiegelte Plaetze (Madame
  * Guillotine) als belegt — `engine.supportSlotBelegt` ist die EINE Frage.
  */
-function freieBasisZonen(ps, heroIdx, engine = null, pi = null, cardName = null) {
+function freieBasisZonen(ps, heroIdx, engine = null, pi = null, cardName = null, inst = null) {
   // Darion: ein Equip (`cardName`) gehoert bei einem Helden mit Equip-Stapel PFLICHT in diesen Stapel — er ist dann der einzige Platz.
   if (engine && pi != null && cardName) {
     const pflicht = engine.equipPflichtPlatz(pi, heroIdx, cardName);
     if (pflicht >= 0) return [pflicht];
+    return anlegePlaetze(engine, pi, heroIdx, cardName, { inst });   // mit Tempeste Moana auch Zusatzzonen; `inst` = die Karte liegt schon (Umhängen)
   }
   const out = [];
   for (let z = 0; z < 3; z++) {
@@ -306,7 +308,9 @@ function umhaengFreieZonen(engine, seite, hi, opts = {}) {
     }
   }
   if (engine.isSupportZoneLocked?.(seite, hi, { cardName: opts.cardName, via: 'move', instId: opts.instId })) return out;
-  for (let si = 0; si < 3; si++) {
+  const inst = opts.instId != null ? engine.cardInstances.find(c => c.id === opts.instId) : null;
+  const zahl = inst ? anlegeZonenZahl(engine, seite, hi, inst.name, { inst }) : 3;   // Tempeste Moana: als Creature zählende Equips auch in Zusatzzonen
+  for (let si = 0; si < zahl; si++) {
     if (opts.reserviert && opts.reserviert.has(`${seite}:${hi}:${si}`)) continue;
     const roh = (((ps?.supportZones?.[hi] || [])[si]) || []).length === 0;
     const frei = roh ? !engine.supportSlotBelegt(seite, hi, si) : !!(opts.wirdFrei && opts.wirdFrei(seite, hi, si));

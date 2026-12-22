@@ -154,7 +154,7 @@ module.exports = {
       if (c.zone !== 'support') continue;
       if (c.name !== CARD_NAME) continue;
       if ((c.controller ?? c.owner) !== pi) continue;
-      if (c.id === ctx.card.id) continue;
+      if (c.id === ctx.card?.id || engine.faelltGerade?.(c)) continue;   // im selben Schlag besiegt = nicht mehr kontrolliert
       return false;
     }
     return true;

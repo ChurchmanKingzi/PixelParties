@@ -67,7 +67,7 @@ function legaleZiele(gs, pi, engine) {
   // Held faellt heraus, ein uebernommener Gegnerheld (mit Recht `ausruesten`, siehe `candidateHosts`) zaehlt mit. Schluessel `Brettseite:Index`.
   for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
     if (!hero?.name || hero.hp <= 0) continue;
-    if (findFreeSlot(gs.players[physOwner], hi) < 0) continue;
+    if (findFreeSlot(gs.players[physOwner], hi) < 0 && require('./_moana-shared').anlegePlaetze(engine, physOwner, hi, CARD_NAME).length === 0) continue;   // mit Tempeste Moana auch Zusatzzonen
     if (!engine.heroHasAscendedForm(hero.name)) continue;
     raus.push(`${physOwner}:${hi}`);
   }

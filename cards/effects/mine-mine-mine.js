@@ -47,6 +47,7 @@ function hatCharme(engine, seite, heroIdx) {
 /** Alle wegnehmbaren Ausrüstungs-Artefakte an Helden, die `oi` kontrolliert. */
 function gegnerAusruestung(engine, oi) {
   const out = [];
+  const nurMeine = engine.borisHidesOpponentSide(engine.opponentOf(oi));   // Boris schützt nur Karten, die ursprünglich SEINEM Spieler gehören
   for (const inst of (engine.cardInstances || [])) {
     if (inst.zone !== 'support' || inst.faceDown || inst._deathResolved) continue;
     if (inst.counters?.immovable || inst.counters?._cardinalImmune || inst.counters?._omniImmune) continue;
@@ -58,6 +59,7 @@ function gegnerAusruestung(engine, oi) {
     const hero = engine.gs.players[seite]?.heroes?.[inst.heroIdx];
     if (!hero?.name) continue;
     if (engine.kontrolleurVonHeld(seite, inst.heroIdx) !== oi) continue;
+    if (nurMeine && engine.kartenBesitzerVon(inst) === oi) continue;
     out.push(inst);
   }
   return out;
@@ -93,6 +95,7 @@ module.exports = {
   blockedByHandLock: true,                 // einziger Nutzen = Karte auf die Hand (Hand-Sperre)
   blockedByFirstTurnProtection: true,      // trifft nur die Gegnerseite
   stealsOpponentCards: true,               // Boris: „cannot add any cards originally owned by you to their hand"
+  borisAusnahme: (engine, pi) => gegnerAusruestung(engine, engine.opponentOf(pi)).length > 0,   // … aber ein Artefakt, das ursprünglich MIR gehört, darf ich mir zurückholen
 
   cpuMeta: { optionalInherent: true },     // auch ohne Charme als normale Aktion spielbar
 
