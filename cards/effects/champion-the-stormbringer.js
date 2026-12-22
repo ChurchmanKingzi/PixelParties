@@ -159,6 +159,7 @@ module.exports = {
     // board → deck animation. Standard `actionDiscardHandCard` does
     // the state mutation + onDiscard hook firing; the broadcast is
     // purely visual.
+    await engine.abwurfStapel(pi, picked.length, { source: CARD_NAME }, async () => {   // EIN Vorgang (Cute Bunny)
     for (let i = 0; i < picked.length; i++) {
       const { cardName, handIndex } = picked[i];
       // Re-resolve handIndex (state may have shifted between picks if
@@ -179,6 +180,7 @@ module.exports = {
 
       if (i < picked.length - 1) await engine._delay(STAGGER_MS);
     }
+    });
 
     // Wait for the last flight to finish landing before the draw begins
     // — without it, the deck → hand draw animation can race ahead while

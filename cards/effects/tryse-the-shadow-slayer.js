@@ -125,6 +125,7 @@ async function schattenschlag(ctx, opferName) {
   // v1324: Boris darf den erzwungenen Abwurf ignorieren.
   const _boris = (oppPs.hand || []).length > 0
     && await engine.borisVerzicht(oppIdx, Math.min(DISCARD_COUNT, oppPs.hand.length), { source: CARD_NAME, sourceOwner: pi });
+  await engine.abwurfStapel(oppIdx, _boris ? 0 : Math.min(DISCARD_COUNT, (oppPs.hand || []).length), { source: CARD_NAME }, async () => {   // EIN Vorgang (Cute Bunny)
   for (let i = 0; i < (_boris ? 0 : DISCARD_COUNT); i++) {
     const hand = oppPs.hand || [];
     if (hand.length === 0) break;
@@ -138,6 +139,7 @@ async function schattenschlag(ctx, opferName) {
     if (!ok) break;
     abgeworfen.push(name);
   }
+  });
 
   if (abgeworfen.length === 0) return;
   engine.log('tryse_discard', {

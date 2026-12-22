@@ -28,6 +28,44 @@ function basisLaeuft(ctx, baseScript, art) {
   return art === 'onPlay' ? !!baseScript?.bypassStatusFilterOnPlay : !!baseScript?.bypassStatusFilterOnLeave;
 }
 
+/** Performance wird zur Kopie der Ability darunter: deren `onPlay` läuft an dieser Karte. */
+async function kopieAnlegen(ctx) {
+  // Performance copies the ability below it — delegate to that ability's onPlay.
+  // This makes Performance trigger stat bonuses (Fighting ATK, Toughness HP, etc.)
+  // just like a real copy of that ability would.
+  const zone = ctx._engine.abilityStapelVon(ctx.card);   // Styx 28.9.: Brettseite; 24.10.: auch ein Stapel in einer Support Zone (Xal)
+  if (zone.length < 2) return; // No ability below (shouldn't happen with customPlacement)
+  // ── Kopierziel auflösen: erste NICHT-Performance-Karte im Slot ──
+  // zone[0] kann selbst 'Performance' sein (z. B. wenn ein Effekt die
+  // Basis-Ability aus dem Slot entfernt hat und die Performances
+  // nachgerutscht sind). Naiv zone[0] zu laden hieße dann: Performance
+  // delegiert an ihr eigenes onPlay → Endlos-Rekursion mit 50 Schaden
+  // pro Ebene, bis der Damage-Cap der Engine zieht (live beobachtet,
+  // Stack: performance.js:89 → :89 → :89 …). Regelrichtig ist ohnehin:
+  // Performance kopiert die zugrundeliegende ECHTE Ability — eine
+  // andere Performance ist selbst nur Kopie.
+  const baseAbilityName = zone.find(n => n !== 'Performance');
+  if (!baseAbilityName) return; // Slot besteht nur aus Performances → nichts zu kopieren
+  ctx.card.counters.copiedAbility = baseAbilityName; // Remember for onCardLeaveZone
+
+  // ── Rekursionsguard (Sicherheitsnetz) ──
+  // Schützt zusätzlich gegen INDIREKTE Delegations-Zyklen (Ability A
+  // delegiert an B, B zurück an A) über den geteilten Hook-Kontext.
+  ctx._performanceDelegationDepth = (ctx._performanceDelegationDepth || 0) + 1;
+  try {
+    if (ctx._performanceDelegationDepth > 3) {
+      console.warn(`[Performance] Delegations-Tiefe > 3 (→ "${baseAbilityName}") — Rekursionsguard bricht ab`);
+      return;
+    }
+    const baseScript = loadCardEffect(baseAbilityName);
+    if (baseScript?.hooks?.onPlay && basisLaeuft(ctx, baseScript, 'onPlay')) {
+      await baseScript.hooks.onPlay(ctx);
+    }
+  } finally {
+    ctx._performanceDelegationDepth--;
+  }
+}
+
 module.exports = {
   activeIn: ['ability'],
 
@@ -106,6 +144,8 @@ module.exports = {
 
   hooks: {
     onPlay: async (ctx) => {
+      // Textreihenfolge: erst wird die Karte zur Kopie (Toughness: +HP), DANN 50 Schaden am Helden.
+      await kopieAnlegen(ctx);
       // Deal 50 damage to the hero this was attached to
       // v1352 (Als Ruling): kehrt Performance aus der Verwahrung zurueck
       // (Madame Guillotine), ist das KEIN Anlegen — kein Schaden. Die
@@ -114,41 +154,6 @@ module.exports = {
       const hero = (ctx._verwahrungRueckkehr || ctx.card?.counters?.zweiLeihe) ? null : ctx.attachedHero;
       if (hero) {
         await ctx.dealDamage(hero, 50, undefined, { festesZiel: true });   // „the Hero you attach this Ability to": Preis des Anlegens (Als Ruling 9.10.)
-      }
-
-      // Performance copies the ability below it — delegate to that ability's onPlay.
-      // This makes Performance trigger stat bonuses (Fighting ATK, Toughness HP, etc.)
-      // just like a real copy of that ability would.
-      const zone = ctx._engine.abilityStapelVon(ctx.card);   // Styx 28.9.: Brettseite; 24.10.: auch ein Stapel in einer Support Zone (Xal)
-      if (zone.length < 2) return; // No ability below (shouldn't happen with customPlacement)
-      // ── Kopierziel auflösen: erste NICHT-Performance-Karte im Slot ──
-      // zone[0] kann selbst 'Performance' sein (z. B. wenn ein Effekt die
-      // Basis-Ability aus dem Slot entfernt hat und die Performances
-      // nachgerutscht sind). Naiv zone[0] zu laden hieße dann: Performance
-      // delegiert an ihr eigenes onPlay → Endlos-Rekursion mit 50 Schaden
-      // pro Ebene, bis der Damage-Cap der Engine zieht (live beobachtet,
-      // Stack: performance.js:89 → :89 → :89 …). Regelrichtig ist ohnehin:
-      // Performance kopiert die zugrundeliegende ECHTE Ability — eine
-      // andere Performance ist selbst nur Kopie.
-      const baseAbilityName = zone.find(n => n !== 'Performance');
-      if (!baseAbilityName) return; // Slot besteht nur aus Performances → nichts zu kopieren
-      ctx.card.counters.copiedAbility = baseAbilityName; // Remember for onCardLeaveZone
-
-      // ── Rekursionsguard (Sicherheitsnetz) ──
-      // Schützt zusätzlich gegen INDIREKTE Delegations-Zyklen (Ability A
-      // delegiert an B, B zurück an A) über den geteilten Hook-Kontext.
-      ctx._performanceDelegationDepth = (ctx._performanceDelegationDepth || 0) + 1;
-      try {
-        if (ctx._performanceDelegationDepth > 3) {
-          console.warn(`[Performance] Delegations-Tiefe > 3 (→ "${baseAbilityName}") — Rekursionsguard bricht ab`);
-          return;
-        }
-        const baseScript = loadCardEffect(baseAbilityName);
-        if (baseScript?.hooks?.onPlay && basisLaeuft(ctx, baseScript, 'onPlay')) {
-          await baseScript.hooks.onPlay(ctx);
-        }
-      } finally {
-        ctx._performanceDelegationDepth--;
       }
     },
 

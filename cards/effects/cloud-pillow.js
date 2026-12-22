@@ -89,10 +89,14 @@ module.exports = {
         removeAnim: 'cloud_disperse',
       });
     } else if (target.type === 'equip') {
-      const inst = engine.cardInstances.find(c =>
-        c.owner === pi && c.zone === 'support' &&
-        c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-      );
+      // Die Creature steht dort, wo das ZIEL liegt (`target.owner` = Brettseite) — nicht zwingend auf der eigenen Seite: eine kontrollierte
+      // Creature kann in der gegnerischen Spalte stehen. Mit `c.owner === pi` traf der Schutz dann die eigene Creature am gleichen Platz oder niemanden.
+      const seite = target.owner ?? pi;
+      const inst = engine.cardInstances.find(c => target.cardInstance && c.id === target.cardInstance.id && c.zone === 'support')
+        || engine.cardInstances.find(c =>
+          c.zone === 'support' && engine.physicalSide(c) === seite &&
+          c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
+        );
       if (!inst) return false;
 
       await engine.actionAddCreatureBuff(inst, 'cloudy', {

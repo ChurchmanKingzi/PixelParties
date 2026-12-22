@@ -59,6 +59,7 @@ module.exports = {
 
     let chosenCardName = null;
 
+    const abgebrochen = await engine.abwurfStapel(pi, requiredCopies, { source: 'Navigation' }, async () => {   // EIN Vorgang (Cute Bunny)
     for (let i = 0; i < requiredCopies; i++) {
       const remaining = requiredCopies - i;
 
@@ -73,7 +74,7 @@ module.exports = {
         }
       }
 
-      if (eligibleIndices.length === 0) return false;
+      if (eligibleIndices.length === 0) return true;
 
       const result = await engine.promptGeneric(pi, {
         type: 'forceDiscard',
@@ -104,7 +105,7 @@ module.exports = {
         const handIdx = (result.handIndex != null && result.handIndex >= 0 && ps.hand[result.handIndex] === result.cardName)
           ? result.handIndex
           : ps.hand.indexOf(result.cardName);
-        if (handIdx < 0) return false;
+        if (handIdx < 0) return true;
 
         await engine.actionDiscardHandCard(pi, result.cardName, handIdx, { source: 'Navigation', _noGlow: true });   // v1394
       }
@@ -114,6 +115,9 @@ module.exports = {
       engine.sync();
       await engine._delay(200);
     }
+    return false;
+    });
+    if (abgebrochen) return false;
 
     // ── Step 2: Search deck for any card ──
 

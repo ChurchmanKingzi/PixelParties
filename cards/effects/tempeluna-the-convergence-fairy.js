@@ -204,6 +204,7 @@ module.exports = {
   async onAscensionBonus(engine, pi, heroIdx, heroOwner) {
     const ps = engine.gs.players[pi];
     if (!ps) return;
+    if (await engine.aufstiegsBonusHandGesperrt(pi, CARD_NAME, 'tempeluna_bonus_handlocked')) return;   // Handsperre (Kazena …): sichtbar fizzeln (Spielgestalter 22.12.2026)
     const cardDB = engine._getCardDB();
     const gesehen = new Set();
     const kandidaten = [];

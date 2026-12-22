@@ -266,6 +266,9 @@ module.exports = {
       const ps = engine.gs.players[ctx.cardOwner];
       if (!ps) return;
 
+      // „the same Support Zone it occupied before": wird die Zone gerade entfernt (Flying Island), gibt es nichts, wofuer sie zahlen koennte.
+      if (engine.zoneWirdEntfernt(engine.physicalSide(ctx.card), ctx.card.heroIdx, ctx.card.zoneSlot)) return;
+
       // Need at least 2 cards in hand to pay the discard cost.
       if ((ps.hand || []).length < 2) return;
 

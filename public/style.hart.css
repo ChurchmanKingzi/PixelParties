@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN 71c779e86aaafb64 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN 9410595124600aa5 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -16061,6 +16061,12 @@ body:has(.textbox-overlay) .tooltip {
 .textbox-highlight-clone *::after {
   display: none !important;
 }
+/* Hauptmenue-Knoepfe im Highlight (Monias Willkommenstext: How to Play / SIGN UP): Sockel und Kanten des Knopfs sind ::before/::after — hier wieder an. */
+.textbox-highlight-clone .menu-nav-btn::before,
+.textbox-highlight-clone .menu-nav-btn::after {
+  display: block !important;
+}
+.textbox-highlight-clone .menu-nav-btn { width: 100%; height: 100%; margin: 0; }
 /* Phasenleiste im Highlight (Tutorial 1 Textbox 11, Tutorial 2 Textbox 7):
    die ganze Leiste liegt ueber dem Schleier und pulsiert, aber nur die im
    Skript genannten Kaesten sind „an" (`an: [...]`, Attribut `data-tb-an`) —
@@ -27084,7 +27090,7 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
 .wh-up-name { font-family: var(--font-display), sans-serif; font-size: 22px; color: #ffffff; text-shadow: 2px 2px 0 #12101f; }
 
 /* ═══════════════ Emotes und Titel (public/app-emotes.jsx) ═══════════════ */
-.pp-title { display: inline-block; font-family: var(--font-display), serif; font-style: italic; letter-spacing: 1px; color: #fad54a; white-space: nowrap; vertical-align: middle; font-size: .82em;
+.pp-title { display: inline-flex; align-items: center; max-width: 100%; box-sizing: border-box; font-family: var(--font-display), serif; font-style: italic; letter-spacing: 1px; color: #fad54a; white-space: nowrap; vertical-align: middle; font-size: .82em;
   text-shadow: 1px 1px 0 #6e4421, -1px 1px 0 #6e4421, 1px -1px 0 #6e4421, -1px -1px 0 #6e4421; }
 .pp-orn { display: inline-block; width: 18px; height: 10px; margin: 0 4px; vertical-align: middle; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 5' shape-rendering='crispEdges'><rect x='4' y='0' width='1' height='1' fill='%238b5b04'/><rect x='3' y='1' width='1' height='1' fill='%238b5b04'/><rect x='4' y='1' width='1' height='1' fill='%23fad54a'/><rect x='5' y='1' width='1' height='1' fill='%238b5b04'/><rect x='0' y='2' width='1' height='1' fill='%238b5b04'/><rect x='1' y='2' width='1' height='1' fill='%23fad54a'/><rect x='2' y='2' width='1' height='1' fill='%23fad54a'/><rect x='3' y='2' width='1' height='1' fill='%23fad54a'/><rect x='4' y='2' width='1' height='1' fill='%23f8f8bd'/><rect x='5' y='2' width='1' height='1' fill='%23fad54a'/><rect x='6' y='2' width='1' height='1' fill='%23fad54a'/><rect x='7' y='2' width='1' height='1' fill='%23fad54a'/><rect x='8' y='2' width='1' height='1' fill='%238b5b04'/><rect x='3' y='3' width='1' height='1' fill='%238b5b04'/><rect x='4' y='3' width='1' height='1' fill='%23fad54a'/><rect x='5' y='3' width='1' height='1' fill='%238b5b04'/><rect x='4' y='4' width='1' height='1' fill='%238b5b04'/></svg>") center / 100% 100% no-repeat; image-rendering: pixelated; }
 .pp-emote { display: block; image-rendering: pixelated; flex: none; }
@@ -27129,12 +27135,16 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
 
 .wh-tip-title { font-size: 22px; flex-wrap: wrap; text-align: center; }
 .wh-art-emote { display: grid; place-items: center; }
+/* Titel: Ornamente links/rechts fest, dazwischen ein Fenster, das schrumpft (min-width: 0) — der Text darin wird verkleinert oder laeuft durch (PpTitle, app-emotes.jsx) */
+.pp-orn { flex: none; }
+.pp-title-fenster { display: block; min-width: 0; overflow: hidden; }
+.pp-title-text { display: inline-block; white-space: inherit; will-change: transform; }
 .wh-titlesample { color: #fad54a; }
 .wh-cos-title { min-height: 40px; display: grid; place-items: center; font-size: 18px; }
 
 /* Titel am Namen im Duell: eigene Zeile, damit Name und Titel auf das schmale Namensschild passen */
 .game-hand-name { white-space: normal; line-height: 1.15; }
-.game-hand-name .pp-title { display: block; font-size: .6em; line-height: 1.25; margin: 0 0 1px; }
+.game-hand-name .pp-title { display: flex; font-size: .6em; line-height: 1.25; margin: 0 0 1px; }
 .game-hand-name .pp-orn { width: 14px; height: 8px; margin: 0 3px; }
 
 /* Ticket-Zettel, Emote-/Titel-Rahmen in der Preis-Leiste */

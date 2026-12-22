@@ -11914,17 +11914,26 @@ class GameEngine {
     await this._mitNiederlagenSammler(async () => {
       const handLimitAffectedOwners = new Set();
       this._geloeschtVorabStempeln(a.liste.filter(t => t.art === 'kreatur').map(t => t.e));   // D2: Ersatz-Karten einmal vor dem ersten Tod auswerten
-      for (const t of a.liste) {
-        if (t.art === 'kreatur') {
-          await this._kreaturTodAbwickeln(t.e, handLimitAffectedOwners);
-          this.sync();
-          await this._delay(200);
-          continue;
+      // Die Tode EINES Schlags fallen gleichzeitig: erst alle abwickeln (samt Extra Life / Rettung, Trial of Coolness, Rescued Damsel Cecilia), dann EINMAL
+      // fragen, ob eine Seite ausgeloescht ist. Sonst entschied der erste Held das Spiel, bevor die Wiederbelebung des naechsten an der Reihe war.
+      this.gs._deferGameOverCheck = (this.gs._deferGameOverCheck || 0) + 1;
+      try {
+        for (const t of a.liste) {
+          if (t.art === 'kreatur') {
+            await this._kreaturTodAbwickeln(t.e, handLimitAffectedOwners);
+            this.sync();
+            await this._delay(200);
+            continue;
+          }
+          // Zwischenzeitlich geheilt (oder schon abgewickelt): kein Tod mehr.
+          if (!(t.target.hp <= 0) || t.target._koProcessed) continue;
+          await this._heldKoAbwickeln(t.target, t.source, t.opts);
         }
-        // Zwischenzeitlich geheilt (oder schon abgewickelt): kein Tod mehr.
-        if (!(t.target.hp <= 0) || t.target._koProcessed) continue;
-        await this._heldKoAbwickeln(t.target, t.source, t.opts);
+      } finally {
+        this.gs._deferGameOverCheck = Math.max(0, (this.gs._deferGameOverCheck || 0) - 1);
       }
+      // Haelt eine aeussere Karte die Pruefung noch zurueck (Bunny Bombs), bleibt sie vorgemerkt.
+      if (this.gs._gameOverCheckPending && !(this.gs._deferGameOverCheck > 0)) await this.checkAllHeroesDead();
       for (const owner of handLimitAffectedOwners) {
         await this._checkReactiveHandLimits(owner);
       }
@@ -15217,6 +15226,8 @@ class GameEngine {
     // ★ Hammer Horse: genau 1 Karte (blind, die letzte Handkarte) → zurück ins Deck mischen + 1 ziehen.
     if (toDiscard === 1 && (this.gs._batchDiscardDepth || 0) === 0 && await this._hammerHorseErsatz(playerIdx, ps.hand[ps.hand.length - 1], { source: opts.source, handIdx: ps.hand.length - 1 })) return;
     const _abwurfOp = toDiscard > 1 ? this._neueAbwurfVorgangsId() : undefined;   // W16b (A03-futuretech-07): ein Vorgang
+    // Ab 2 Karten EIN Abwurf-Vorgang (`abwurfStapel`: `onDiscard` erst, wenn alle in der Ablage liegen; Cute Bunny).
+    await this.abwurfStapel(playerIdx, toDiscard, { source: opts.source }, async () => {
     for (let i = 0; i < toDiscard; i++) {
       const cardName = ps.hand.splice(ps.hand.length - 1, 1)[0];   // per splice (nicht pop): Herkunft des Platzes wird so mitgefuehrt
       const fromHandIdx = ps.hand.length; // Pre-Splice-Index des gepoppten Slots
@@ -15233,11 +15244,12 @@ class GameEngine {
         ...(pileOwner !== playerIdx ? { fromOwner: playerIdx, toOwner: pileOwner } : {}),
       });
       this._stampHandDiscard();   // v696
+      this._abwurfMitzaehlen(playerIdx);
       if (inst) {
         inst.zone = ZONES.DISCARD;
         if (pileOwner !== playerIdx) inst.owner = pileOwner;
         this.log('discard', { player: ps.username, card: cardName, source: opts.source || null });
-        await this.runHooks(HOOKS.ON_DISCARD, {
+        const abwurfCtx = {
           playerIdx, card: inst, cardName, discardedCardName: cardName,
           discardedInstId: inst.id,
           source: opts.source || null,
@@ -15245,7 +15257,9 @@ class GameEngine {
           selfInflicted: !!opts.selfInflicted,
           _fromHand: true,
           ...(_abwurfOp != null ? { discardOp: _abwurfOp } : {}),   // W16b
-        });
+        };
+        if ((this.gs._batchDiscardDepth || 0) > 0) await this._abwurfHookVormerken(HOOKS.ON_DISCARD, abwurfCtx);
+        else await this.runHooks(HOOKS.ON_DISCARD, abwurfCtx);
       }
       // Als Takt: eine Karte nach der anderen (DISCARD_PACE_MS je Karte).
       if (i < toDiscard - 1) {
@@ -15253,6 +15267,7 @@ class GameEngine {
         await this._delay(DISCARD_PACE_MS);
       }
     }
+    });
     // Trailing settle covers the last discard's hand→discard flight
     // and the client's discardAnim cleanup so the caller's next visual
     // doesn't collide with the still-in-flight overlay.
@@ -19071,12 +19086,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // of N separate 1-card events. Standalone calls (no wrapper)
     // leave the counters untouched — single-discard semantics are
     // unchanged.
-    if ((this.gs._batchDiscardDepth || 0) > 0) {
-      this.gs._batchDiscardCount = (this.gs._batchDiscardCount || 0) + 1;
-      if (!this.gs._batchDiscardCountByPlayer) this.gs._batchDiscardCountByPlayer = {};
-      this.gs._batchDiscardCountByPlayer[playerIdx] =
-        (this.gs._batchDiscardCountByPlayer[playerIdx] || 0) + 1;
-    }
+    this._abwurfMitzaehlen(playerIdx);
     this.log('discard', { player: ps.username, card: cardName, source: opts.source || null });
     // Zustand sofort hinausgeben (v696): der Flug-Broadcast oben liegt
     // beim Client 700 ms lang als Vormerkung bereit; kommt der nächste
@@ -22553,6 +22563,46 @@ this._deathWatch = (this._deathWatchStack || []).length
     this.gs._batchDiscardPendingHooks.push({ hookName, ctx });
   }
 
+  /**
+   * Mehrere Karten in EINEM Vorgang von der Hand abwerfen oder löschen, Anzahl steht vorher fest: ab 2 Karten eine Abwurf-Klammer (`withDiscardBatch`; Cute Bunny: „2 or more
+   * cards at the same time", Hammer Horse schweigt), bei genau 1 Karte ohne Klammer (Hammer Horse „exactly 1 card" bleibt möglich).
+   */
+  async abwurfStapel(playerIdx, anzahl, opts, fn) {
+    return anzahl >= 2 ? this.withDiscardBatch(playerIdx, opts, fn) : fn();
+  }
+
+  /**
+   * Klick-Schleifen mit offener Anzahl („discard any number"): nur ZÄHLEN. Die Abwürfe laufen einzeln wie ohne Klammer (`onDiscard` sofort, Hammer Horse je Karte); danach meldet
+   * `onForcedDiscardBatchEnd` die Summe (Cute Bunny). In einer offenen Abwurf-Klammer zählt schon diese.
+   */
+  async mitAbwurfZaehlung(playerIdx, opts, fn) {
+    if ((this.gs._batchDiscardDepth || 0) > 0 || this.gs._abwurfZaehlung) return fn();
+    const zaehlung = this.gs._abwurfZaehlung = {};
+    try {
+      return await fn();
+    } finally {
+      delete this.gs._abwurfZaehlung;
+      const summe = Object.values(zaehlung).reduce((a, b) => a + b, 0);
+      if (summe > 0) {
+        await this.runHooks('onForcedDiscardBatchEnd', {
+          playerIdx, source: opts?.source, deleteMode: !!opts?.deleteMode, count: summe, countByPlayer: zaehlung, _skipReactionCheck: true,
+        });
+      }
+    }
+  }
+
+  /** Eine Karte hat die Hand von `playerIdx` durch Abwerfen/Löschen verlassen: im offenen Vorgang mitzählen (Klammer oder Zählung; sonst nichts). */
+  _abwurfMitzaehlen(playerIdx) {
+    const gs = this.gs;
+    if ((gs._batchDiscardDepth || 0) > 0) {
+      gs._batchDiscardCount = (gs._batchDiscardCount || 0) + 1;
+      if (!gs._batchDiscardCountByPlayer) gs._batchDiscardCountByPlayer = {};
+      gs._batchDiscardCountByPlayer[playerIdx] = (gs._batchDiscardCountByPlayer[playerIdx] || 0) + 1;
+    } else if (gs._abwurfZaehlung) {
+      gs._abwurfZaehlung[playerIdx] = (gs._abwurfZaehlung[playerIdx] || 0) + 1;
+    }
+  }
+
   async withDiscardBatch(playerIdx, opts, fn) {
     if (typeof opts === 'function') { fn = opts; opts = {}; }
     if (!opts) opts = {};
@@ -23121,6 +23171,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           });
         }
         this.log('hand_limit_' + pile, { player: ps.username, card: cardName });
+        if (deleteMode) this._abwurfMitzaehlen(playerIdx);
         // Welle 12 (Q93, Al: „NUR Karteneffekte, nicht das Hand-Size-Limit."): der Regel-Abwurf (kein `deleteMode`) ist kein „by an effect" —
         // `_handLimitRegel` lässt Glass of Marbles stumm; das Pollution-Löschen (`deleteMode`) bleibt ein Karteneffekt.
         await this.runHooks(hookName, { playerIdx, cardName, discardedCardName: cardName, _fromHand: true, _handLimitRegel: !deleteMode, _skipReactionCheck: true, ...(deleteMode ? {} : { discardPileOwner: pileOwner }) });
@@ -23181,7 +23232,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // on its way to the discard pile, so it shouldn't trigger an extra delete.
     const effectiveHand = handSizeWithoutResolving(ps);   // v1288
     if (effectiveHand > maxSize) {
-      await this.enforceHandLimit(playerIdx, { maxSize, deleteMode: true, title: 'Pollution' });
+      // Löschen durch Pollution ist ein Karteneffekt: 2 oder mehr Karten auf einmal zählen für Cute Bunny. Der Regel-Abwurf am Zugende (kein `deleteMode`) bleibt außen vor.
+      await this.mitAbwurfZaehlung(playerIdx, { source: 'Pollution', deleteMode: true },
+        () => this.enforceHandLimit(playerIdx, { maxSize, deleteMode: true, title: 'Pollution' }));
     }
   }
 
@@ -26615,6 +26668,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       ...(opts.flug || {}),
     });
     this.log('card_deleted', { player: ps.username, card: taken.name, from: pile, by: opts.source || null });
+    if (pile === 'hand') this._abwurfMitzaehlen(pi);   // Cute Bunny: „discard or delete 2 or more cards at the same time"
     this.sync();
     if (pile === 'deck') await this.meldeDeckGeloescht(pi, [taken.name], { source: opts.source || null });   // Ruling 2.12.2026: „deleted from your deck" (Mystery Box)
     return true;
@@ -34971,7 +35025,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const undo = this._leiheKontrolle(inst, playerIdx);
       if (undo) { try { return await this.reactivateCreatureEffect(inst, playerIdx, { ...opts, _kontrolleGeliehen: true }); } finally { undo(); } }
     }
-    const script = loadCardEffect(inst.name);
+    const script = loadCardEffect(inst.counters?._effectOverride || inst.name);
     if (!script?.onCreatureEffect) return false;
     if ((inst.counters?.negated || inst.counters?.nulled) && !this._creatureNegationProof(inst)) return false;
     // W16g (S02-13): auch Frozen/Stunned/Magic Silenced (und Aura-Negation) sperren die Wiederholung — dasselbe Praedikat wie die
@@ -35032,7 +35086,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Die Wiederholung ist ZUGESAGT — ab hier kein Abbruch mehr
     // (Als Vorgabe 5.9.). Zaehler statt Flagge, damit verschachtelte
     // Faelle sauber zurueckfallen.
-    this._forceNonCancellable = (this._forceNonCancellable || 0) + 1;
+    // `opts.abbrechbar` (Singing): der Einsatz selbst ist noch umkehrbar — der Spieler darf die Zielwahl des Effekts abbrechen, der Aufrufer nimmt sich dann zurueck.
+    const _ohneAbbruch = !opts.abbrechbar;
+    if (_ohneAbbruch) this._forceNonCancellable = (this._forceNonCancellable || 0) + 1;
     // ★★ v1167 (Tester-Meldung 17.9.): WER HAT DEN ZAUBER GEWIRKT?
     // Wirkt eine Kreatur waehrend ihres aktiven Effekts einen Zauber
     // (Chaorc Friendly Fireballer → Fireball, Demon's Gate & Co.), muss
@@ -35052,7 +35108,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     } finally {
       if (_vorigerCasterCreature === undefined) delete this.gs._spellCasterCreature;
       else this.gs._spellCasterCreature = _vorigerCasterCreature;
-      this._forceNonCancellable--;
+      if (_ohneAbbruch) this._forceNonCancellable--;
       this.clearEffectAnnounce();
       this._promptCardStack.pop();
       this._currentEffectSource = prevSrc;
@@ -37097,6 +37153,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const _pileOwner = reviveAfterDeath.originalOwner ?? reviveAfterDeath.owner;
       const origPs = this.gs.players[_pileOwner];
       let _ablage = null;
+      let _ausGeloescht = null;
       if (origPs) {
         const dIdx = origPs.discardPile.lastIndexOf(reviveAfterDeath.name);
         if (dIdx >= 0) _ablage = await this.ablageEntnahme(reviveAfterDeath.owner, _pileOwner, dIdx, { source: reviveAfterDeath.by });
@@ -37106,6 +37163,11 @@ this._deathWatch = (this._deathWatchStack || []).length
           const sInst = this.getCoolnessStackTopInst(_pileOwner);
           if (sInst && sInst.name === reviveAfterDeath.name && sInst._wildurKadaver) {
             await this.actionPopCoolnessStackTo(_pileOwner, 'board');
+          } else if (reviveAfterDeath.ziel === 'deleted') {
+            // Wurde die besiegte Karte GELOESCHT statt abgelegt (Ghazma, The Root of all Evil, Vacarn …), liegt sie zuoberst im Geloescht-Stapel: genau
+            // diese Karte kehrt zurueck. Ohne Entnahme gab es sie danach zweimal (Brett UND Stapel). Tokens hinterlassen dort keine eigene Karte.
+            const gIdx = (origPs.deletedPile || []).lastIndexOf(reviveAfterDeath.name);
+            if (gIdx >= 0) _ausGeloescht = this.takeFromPileSync(_pileOwner, 'deleted', gIdx, { source: reviveAfterDeath.by });
           }
         }
       }
@@ -37147,6 +37209,10 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (reviveResult?.inst) this.ablageLandung(reviveResult.inst, _ablage, reviveAfterDeath.alsAblageBeschwoerung ? 'place' : 'revive');
         else this.ablageRueckgabe(_ablage);
       }
+      if (_ausGeloescht) {
+        if (!reviveResult?.inst) this.returnToPile(_pileOwner, 'deleted', _ausGeloescht.name, _ausGeloescht.idx);
+        else if (_pileOwner !== (reviveResult.inst.controller ?? reviveResult.inst.owner)) reviveResult.inst.originalOwner = _pileOwner;
+      }
       if (reviveResult?.inst && !fireHooks) await this._runReviveHook(reviveResult.inst);
       if (reviveResult?.inst && reviveAfterDeath.bypassSummoningSickness) {
         if (!reviveResult.inst.counters) reviveResult.inst.counters = {};
@@ -37172,6 +37238,19 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Anzeige mit dem Negier-Bild (Glitch, 🚫, „FIZZLED"), Negier-Klang, Log.
    * Fuer jeden Effekt, der NACH seinem Ausloesen nichts mehr tun kann.
    */
+  /**
+   * Aufstiegs-Bonus, der Karten auf die Hand holt, unter voller Handsperre (`ps.handLocked`, z. B. Kazena „cannot draw or add cards to your hand for the rest
+   * of the turn"): Der Bonus fizzelt SICHTBAR (Aufdeck-Anzeige mit Negier-Bild, Log) statt still zu entfallen — sonst sah es aus, als hätte der Bonus nie
+   * ausgelöst (Spielgestalter 22.12.2026, Future Tech Mecha Pilot Heinz nach Kazena). Gibt true zurück, wenn gesperrt (der Aufrufer bricht dann ab).
+   */
+  async aufstiegsBonusHandGesperrt(pi, cardName, logTyp) {
+    const ps = this.gs.players[pi];
+    if (!ps?.handLocked) return false;
+    this.log(logTyp || 'ascension_bonus_handlocked', { player: ps.username, hero: cardName });
+    await this.zeigeFizzle(cardName, { playerIdx: pi, grund: 'hand_locked' });
+    return true;
+  }
+
   async zeigeFizzle(cardName, opts = {}) {
     if (!cardName) return;
     this._broadcastEvent('card_reveal', {
@@ -49464,6 +49543,22 @@ this._deathWatch = (this._deathWatchStack || []).length
     return cur;
   }
 
+  /**
+   * Wurde `pi` in der laufenden Auflösung schon gefragt, ob er die GANZE Karte mit `cardName` negieren will (`negatesWholeCard`: MOE Shield …)? Hängt wie `_affectGesehen` am
+   * Auflösungs-Objekt. Das Nachfenster des Kreaturenschadens fragt dann nicht noch einmal — die Karte ist abgelehnt, ihr Effekt läuft längst.
+   */
+  _ganzNegGefragt(pi, cardName, merken) {
+    const scope = this._affectScope() || this._saScope();
+    if (!scope) return false;
+    if (!this._affectOffen) this._affectOffen = new WeakMap();
+    let set = this._affectOffen.get(scope);
+    if (!set) { set = new Set(); this._affectOffen.set(scope, set); }
+    const key = `ganz-${pi}-${cardName}`;
+    const war = set.has(key);
+    if (merken) set.add(key);
+    return war;
+  }
+
   /** Vormerkung „für diesen Helden lief das Fenster dieser Auflösung schon" (am Auflösungs-Objekt). `merken` = eintragen, sonst nur lesen. */
   _affectGesehen(heroSeite, heroIdx, merken, scopeIn) {
     const scope = scopeIn || this._affectScope() || this._saScope();
@@ -49677,6 +49772,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Check post-target condition. 6th arg surfaces the runtime
         // damage tag so reactions can detect Hero-effect damage that
         // is "treated as a Spell" (Alice the Puppeteer Girl, …).
+        if (script.negatesWholeCard && opts.nachmeldung && this._ganzNegGefragt(pi, cardName)) continue;   // schon fuer DIESE Karte gefragt (s. `processCreatureDamageBatch`)
         if (script.postTargetCondition &&
             !script.postTargetCondition(this.gs, pi, this, targetedHeroes, sourceCard, { damageType, dealsDamage, heroChoiceIsCost: opts.heroChoiceIsCost === true, ...(opts.affect ? { affect: true, weitereZiele: opts.weitereZiele === true } : {}) })) continue;
 
@@ -49718,6 +49814,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Effekte einsetzen, die nicht verhindert werden können" — Accidental Dodge gegen Rockfall). Siehe `_reaktionVerhindertNurWirkung`.
         const _ptNutzlos = _ptGanzNeg || (_ptSchadenFlag && this._reaktionVerhindertNurWirkung(script, cardName));
 
+        if (script.negatesWholeCard) this._ganzNegGefragt(pi, cardName, true);
         const confirmed = await this.promptGeneric(pi, {
           type: 'confirm',
           title: cardName,
@@ -62438,12 +62535,21 @@ this._deathWatch = (this._deathWatchStack || []).length
     return -1;
   }
 
+  /** Wird diese Zone gerade ENTFERNT (Flying Island verlaesst das Brett, `removeIslandZones`)? Dann gibt es „the same Support Zone" gleich nicht mehr. */
+  zoneWirdEntfernt(playerIdx, heroIdx, slotIdx) {
+    const weg = this._inselEntfernung;
+    return !!weg && weg.seite === playerIdx && weg.heroIdx === heroIdx && slotIdx >= weg.ab;
+  }
+
   /**
    * ★★ v1349: Ist dieser Support-Platz belegt — mit einer Karte ODER
    * versiegelt (eine dort liegende Ability ist verwahrt, Madame
    * Guillotine)? Die Frage fuer jeden, der einen freien Platz sucht.
    */
   supportSlotBelegt(playerIdx, heroIdx, slotIdx) {
+    // Eine Zone, die gerade entfernt wird, nimmt nichts mehr auf: Todes-Effekte der dort besiegten Creatures (Cute Bird, Bone Dog …) legten ihre Karte
+    // sonst hinein, und sie verschwand mit der Zone.
+    if (this.zoneWirdEntfernt(playerIdx, heroIdx, slotIdx)) return true;
     const slot = this.gs.players[playerIdx]?.supportZones?.[heroIdx]?.[slotIdx] || [];
     if (slot.length > 0) return true;
     return require('./_ability-verwahrung-shared').versiegelt(this.gs, playerIdx, heroIdx, 'support', slotIdx);
@@ -64604,7 +64710,19 @@ this._deathWatch = (this._deathWatchStack || []).length
         }));
       if (targetedTargets.length > 0) {
         const firstSource = entries.find(e => e.source)?.source || null;
-        await this._checkPostTargetHandReactions(targetedTargets, firstSource, {});
+        // `nachmeldung`: Reaktionen, die die ganze Karte negieren (MOE Shield), kommen hier nur dran, wenn die Karte sie noch nicht angeboten bekam (Schaden ohne eigenes Zielfenster).
+        const _nachRes = await this._checkPostTargetHandReactions(targetedTargets, firstSource, { nachmeldung: true });
+        if (_nachRes?.effectNegated) {
+          // Die Karte wurde HIER negiert: ihr Schaden faellt aus, und ihre uebrige Wirkung prallt an diesen Kreaturen ab. Frueher wurde das Ergebnis verworfen — die Reaktion war bezahlt, der Schaden kam trotzdem.
+          await this.negationsBilder(firstSource, targetedTargets, _nachRes, { ohneZauberBilder: true });
+          for (const e of entries) {
+            if (!e.inst || e.cancelled) continue;
+            if (firstSource && e.source !== firstSource && e.source?.name !== firstSource.name) continue;   // nur die negierte Karte, nicht fremder Schaden im selben Durchgang
+            e.cancelled = true;
+            e._aoeNegiert = true;
+            if (firstSource) this.grantCreatureEffectImmunity(e.inst, firstSource, { ueberFenster: true });
+          }
+        }
         // ★ Al, 5.12.2026 (Golden Wings gegen Booby Trap): eine Reaktion IN diesem Fenster kann eine getroffene Kreatur immun machen
         // („unaffected by your opponent's cards and effects", `_gwImmune`). Die Immunität wurde aber schon VOR dem Fenster markiert
         // (`_markCreatureDamageImmunity` oben) — der Schaden traf trotzdem, Booby Traps 100 töteten den geschützten Pollution Spewer
@@ -65694,6 +65812,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // "the Creature was actually killed and then revived, NOT
     // protected".
     const reviveAfterDeath = e.inst._reviveAfterDeath;
+    if (reviveAfterDeath && !(e.inst.name && hasCardType(this.getEffectiveCardData(e.inst) || {}, 'Token'))) reviveAfterDeath.ziel = _creatureDest;   // wo die Karte gelandet ist (s. `_wiederbelebungNachTod`)
     // ── EINLOESUNG DES ANSPRUCHS (v679b) ────────────────────────
     // Laeuft nach ALLEN Todeslistenern und nach dem Untracking —
     // die Creature war fuer jeden on-death-Effekt regulaer tot.
@@ -66269,7 +66388,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     // so einen Tod nur beim selben Helden und nur mit freier Zone (`_inselEntfernung`: Seite, Held, erster entfernter Platz). Rumpf bewusst NICHT neu eingerückt (try/finally).
     const _inselVorher = this._inselEntfernung;
     this._inselEntfernung = { seite: playerIdx, heroIdx, ab: firstRemoveIdx };
+    // Mehrere Durchgaenge nur als Netz: legt ein Todes-Effekt trotz `supportSlotBelegt` etwas in eine der Zonen, wird auch das besiegt statt still geloescht.
+    const istKarte = (n) => n !== '_ZoneBlocked' && n !== '_ZoneBarrel';
     try {
+    for (let durchgang = 0; durchgang < 3; durchgang++) {
+    if (durchgang > 0 && !ps.supportZones[heroIdx].slice(firstRemoveIdx, totalZones).some(z => (z || []).some(istKarte))) break;
     for (let zi = firstRemoveIdx; zi < totalZones; zi++) {
       const zoneCards = ps.supportZones[heroIdx][zi] || [];
       for (const cardName of [...zoneCards]) {
@@ -66282,7 +66405,11 @@ this._deathWatch = (this._deathWatchStack || []).length
         const hero = ps.heroes[heroIdx];
         this.log('island_zone_defeat', { card: cardName, hero: hero?.name });
         // Move to discard — use original owner's pile
-        const inst = this.cardInstances.find(c => c.owner === playerIdx && c.zone === 'support' && c.heroIdx === heroIdx && c.name === cardName);
+        // GENAU die Karte aus dieser Zone: nur nach Namen gesucht, starb die gleichnamige Creature in einer normalen Zone, und die Insel-Kopie verschwand spurlos.
+        const passt = (c) => c.zone === 'support' && c.heroIdx === heroIdx && c.name === cardName
+          && (this.physicalSide(c) === playerIdx || c.owner === playerIdx);
+        const inst = this.cardInstances.find(c => passt(c) && c.zoneSlot === zi)
+          || this.cardInstances.find(c => passt(c) && !(c.zoneSlot < firstRemoveIdx));
         // ★ W16e (F01-15): „any Creatures in those Support Zones are DEFEATED" — der kanonische Weg (Todes-Hooks `onCreatureDeath`, Token-/Besitzer-
         // Ablage, Wiederbelebungs-/Rueckhol-Fenster) statt des frueheren Phantom-`onHeroKO` mit Fake-Helden ohne `onCreatureDeath`. `actionMoveCard`
         // stuft Support->Ablage einer Kreatur selbst als Tod ein. Nur wenn die Karte dabei auf dem Brett bleibt (Schutz/Abbruch), greift der Rest unten.
@@ -66294,6 +66421,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           }
           if (inst.zone !== ZONES.SUPPORT) continue;   // abgewandert (Ablage, Hand-Rueckholung, Wiederbelebung): erledigt
         }
+        { const _rest = ps.supportZones[heroIdx][zi] || []; const _ri = _rest.indexOf(cardName); if (_ri >= 0) _rest.splice(_ri, 1); }   // von Hand abgelegt: nicht noch einmal zaehlen
         const islandDiscardPs = this.gs.players[inst?.originalOwner ?? playerIdx];
         // Tokens kommen nie in die Ablage, sondern in den Gelöscht-Stapel (F01-16).
         const islandCd = (inst ? this.getEffectiveCardData(inst) : null) || this._getCardDB()[cardName];
@@ -66309,6 +66437,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           this.cardInstances = this.cardInstances.filter(c => c.id !== inst.id);
         }
       }
+    }
     }
     } finally { this._inselEntfernung = _inselVorher; }
 

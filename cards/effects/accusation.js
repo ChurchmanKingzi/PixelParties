@@ -103,6 +103,7 @@ module.exports = {
       // v1324: Boris darf den erzwungenen Abwurf ignorieren.
       const _anzahl = (ops.hand || []).filter(trifft).length;
       const _boris = _anzahl > 0 && await engine.borisVerzicht(oi, _anzahl, { source: CARD_NAME, sourceOwner: pi });
+      await engine.abwurfStapel(oi, _boris ? 0 : _anzahl, { source: CARD_NAME }, async () => {   // EIN Vorgang (Cute Bunny des Gegners)
       while (!_boris) {
         // v875: ueber den BASISNAMEN suchen — „Pawn of Kings [B]" und
         // „[W]" heissen beide „Pawn of Kings", ein erklaerter Name
@@ -123,6 +124,7 @@ module.exports = {
         if (!ok) break;
         discarded++;
       }
+      });
 
       engine.log('accusation_resolved', {
         player: ps.username, opponent: ops.username,
