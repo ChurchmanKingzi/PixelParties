@@ -620,13 +620,14 @@
   const LAUF_PX_S = 45, LAUF_WARTE_MS = 600, LAUF_HALT_MS = 900;
   function Belohnungszeile({ klasse, titel, band, beschr, betrag, muenze }) {
     const wurzel = React.useRef(null), [lauf, setLauf] = React.useState(false);
-    React.useEffect(() => {
+    React.useLayoutEffect(() => {   // vor dem ersten Zeichnen: der Text soll im selben Bild loslaufen, in dem die Maus die Zeile beruehrt
       if (!lauf || !wurzel.current) return undefined;
       const el = wurzel.current;
       const zeilen = [...el.querySelectorAll('.pp-cer-lauf')].map((sp) => ({ sp, ueber: Math.ceil(sp.offsetWidth - sp.parentElement.clientWidth) })).filter((z) => z.ueber > 0);
       if (!zeilen.length) return undefined;                           // passt komplett: nichts zu laufen
       el.classList.add('is-laufen');                                  // Ellipse aus, damit das Ende nicht abgeschnitten bleibt
-      const t0 = performance.now(), laengste = Math.max(...zeilen.map((z) => z.ueber)) / LAUF_PX_S * 1000, gesamt = LAUF_WARTE_MS + laengste + LAUF_HALT_MS;
+      // Erster Durchlauf OHNE Anfangswartezeit (sofort losgelaufen); die Wartezeit am Anfang gibt es erst nach dem Zuruecksprung, damit man den Anfang wieder lesen kann.
+      const t0 = performance.now() - LAUF_WARTE_MS, laengste = Math.max(...zeilen.map((z) => z.ueber)) / LAUF_PX_S * 1000, gesamt = LAUF_WARTE_MS + laengste + LAUF_HALT_MS;
       const tick = () => {
         const t = (performance.now() - t0) % gesamt;
         for (const z of zeilen) {
@@ -634,6 +635,7 @@
           z.sp.style.transform = f > 0 ? 'translateX(' + (-Math.round(z.ueber * f)) + 'px)' : '';
         }
       };
+      tick();                                                         // erstes Bild sofort, nicht erst nach dem ersten Takt
       const id = setInterval(tick, 1000 / 30);
       return () => { clearInterval(id); el.classList.remove('is-laufen'); zeilen.forEach((z) => { z.sp.style.transform = ''; }); };
     }, [lauf]);
