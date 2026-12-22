@@ -27,6 +27,10 @@
 //  summon is "seen" by the board, but the summoned
 //  body is silent.
 //
+//  Diver Helmet: eine Creature in den Support Zones eines Helm-Heroes wird
+//  nicht negiert („unaffected by Areas"); wird der Helm später angelegt,
+//  endet die Negation sofort (`vonArea`, Spielgestalter 22.12.2026).
+//
 //  Gate (`canActivateAreaEffect`): activator must
 //  have a hand card to shuffle, a free Support
 //  Zone among their living Heroes, AND at least
@@ -306,6 +310,7 @@ module.exports = {
       ...engine.deckHookExtras(),
     });
     let inst = null;
+    let selbstGelegt = false;   // die Karte hat sich in `beforeSummon` selbst gelegt (und ihre eigenen Hooks gefeuert)
     if (!beforeOk) {
       // Some cards (DDG, 500 Piranhas, etc.) place themselves inside
       // beforeSummon and signal it via `_placementConsumedByCard`. Pick
@@ -319,6 +324,7 @@ module.exports = {
           && (i.controller ?? i.owner) === activator
         );
         inst = matches[matches.length - 1] || null;
+        selbstGelegt = !!inst;
       } else {
         // Cost cancelled / unpayable — fizzle cleanly. Shuffle stays
         // paid (HOPT remains consumed); same policy as `no_target`.
@@ -367,7 +373,18 @@ module.exports = {
       expiresAtTurn: gs.turn + 1,
       expiresForPlayer: engine.opponentOf(activator),
       selfInflicted: true,
+      vonArea: true,   // Diver Helmet (und Shipwrecked) schützt davor; kommt der Helm später, endet die Negation (Spielgestalter 22.12.2026)
     });
+    // Greift die Negation nicht (Diver Helmet …), wirken auch die eigenen On-Summon-Effekte der Creature.
+    if (!inst.counters?.negated && !selbstGelegt) {
+      await engine.runHooks('onPlay', {
+        _onlyCard: inst, playedCard: inst, cardName: chosenName,
+        zone: 'support', heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
+        _skipReactionCheck: true,
+        ...engine.deckHookExtras(),
+        _summonedByCosmic: true, _summonedBy: CARD_NAME,
+      });
+    }
 
     // Fire onCardEnterZone (without `_onlyCard`) so OTHER cards can
     // react — the negated creature's own hooks are filtered out

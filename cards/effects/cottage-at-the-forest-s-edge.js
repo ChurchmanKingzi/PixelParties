@@ -59,6 +59,7 @@ function revivableHeroes(engine, pi) {
   // `physOwner` ist die Brettspalte (dort wird wiederbelebt), `heroIdx` der Index darin.
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
     if (!h?.name || h.hp > 0) continue;
+    if (engine.heldIstVonAreasAusgenommen(physOwner, hi)) continue;   // Diver Helmet (liegt auch beim besiegten Hero weiter an): „unaffected by Areas"
     // v1466: „with 100 HP" wird auf die max HP gedeckelt — bei 0 max HP
     // kein Ziel (s. _revive-shared).
     if (!engine.canReviveHero(h)) continue;

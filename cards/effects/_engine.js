@@ -24708,6 +24708,12 @@ this._deathWatch = (this._deathWatchStack || []).length
   async actionNegateCreature(inst, source, opts = {}) {
     if (!inst) return;
     if (inst.faceDown) return; // Face-down surprises cannot be negated
+    // `opts.vonArea` (The Cosmic Depths): die Negation stammt von einer Area — Karten, die von Areas ausgenommen sind (Diver Helmet, Shipwrecked), trifft sie nicht;
+    // kommt der Schutz später dazu, endet sie sofort (`_areaNegationenAbgleichen`). Spielgestalter 22.12.2026.
+    if (opts.vonArea && this.karteIstVonAreasAusgenommen(inst)) {
+      this.log('negation_blocked', { creature: inst.name, source: (typeof source === 'string' ? source : source?.name) || 'effect', reason: 'area_immune' });
+      return;
+    }
     // ★ v1444 (Als Ruling 26.9.): `opts.unpreventable` — eine Negation,
     // die NICHT verhindert werden kann (Dark Gear, Diplomacy). Sie ist
     // kein Statuseffekt: weder „immune to negative status effects"
@@ -24836,6 +24842,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         ...(hart ? ['_negatedHard'] : []),
       ],
       source,
+      ...(opts.vonArea ? { vonArea: true } : {}),
       // Mirror hero post-cleanse immunity: when this buff expires
       // naturally (start of expiresForPlayer's turn), the creature
       // gains `cc_immune` for one turn so the same source effect
@@ -24998,6 +25005,22 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!delta) return;
     hero.atk = ziel;
     this._broadcastEvent('fighting_atk_change', { owner: ownerIdx, heroIdx, amount: delta });
+  }
+
+  /**
+   * Spielgestalter 22.12.2026 (Diver Helmet × The Cosmic Depths: „Helmet soll davor schützen und auch nachträglich die Negation aufheben"): läuft bei jedem `sync()` — liegt eine von
+   * einer Area negierte Creature (`opts.vonArea` von `actionNegateCreature`) jetzt im Schutz eines Helms bzw. von Shipwrecked, endet genau DIESE Negation; andere Halter bleiben.
+   */
+  _areaNegationenAbgleichen() {
+    for (const inst of this.cardInstances) {
+      const buffs = inst.zone === ZONES.SUPPORT ? inst.counters?.buffs : null;
+      if (!buffs) continue;
+      for (const key of Object.keys(buffs)) {
+        if (!buffs[key]?.vonArea || !this.karteIstVonAreasAusgenommen(inst)) continue;
+        // Läuft ohne Wartepunkt durch (natürliches Ende, keine Schutzfenster); nimmt den Buff heraus, bevor es selbst abgleicht.
+        this.actionRemoveCreatureBuff(inst, key, { ablauf: true, forceClear: true });
+      }
+    }
   }
 
   /**
@@ -68457,6 +68480,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Status-Immunität des Wirts (Johanna, Light Ball, Buff …) — s. `_attachment-shared.js` (`statusAnhaengselAbgleichen`). Vor den ATK-Abgleichen (Fluch/Polymorph buchen ATK).
     require('./_attachment-shared').statusAnhaengselAbgleichen(this);
     this._atkBuchungenAufraeumen();   // W53a: keine ATK-Buchung bleibt an einer Karte stehen, die nicht mehr auf dem Brett liegt
+    this._areaNegationenAbgleichen();   // Diver Helmet/Shipwrecked kommen dazu: die Negation einer Area endet
     this._atkAurenAbgleichen();   // W58a: Rioting Village & Co. gelten fuer ALLE Helden (lebend, tot, frisch eingesetzt, aus der Abwesenheit zurueck)
     this._dynamischeAtkNachrechnen();   // W58a: Core/Gun folgen dem Ist-Zustand der Ablage (auch nach dem Todes-Aufraeumen und Direktzugriffen auf die Ablage)
     this._refreshAscensionReadiness();
