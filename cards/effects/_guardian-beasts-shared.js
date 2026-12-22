@@ -181,9 +181,8 @@ function buildDiscardGallery(engine, activatorIdx) {
  * Apply a confirmed delete-from-discard selection. Splices each chosen
  * entry from its source discard pile (highest indices first to keep
  * earlier indices stable) and pushes it onto the corresponding
- * deletedPile, going through `_tryBeforeDelete` for rescue support
- * (Guardian Angel-style "I save myself from being deleted" cards can
- * intercept and prevent the move). Returns the array of card NAMES
+ * deletedPile, going through `loeschRettungAusAblage` for rescue support
+ * (Cute Hydra: "if this would be deleted … instead"). Returns the array of card NAMES
  * that actually landed in deletedPile, in selection order minus any
  * rescues.
  *
@@ -206,6 +205,7 @@ async function deleteSelectedDiscardCards(engine, picks, sourceName) {
   // W7b (A07-13/A07-18): woher die geloeschten Karten kamen (Besitzer + Platz), damit eine Kostenzahlung, deren Wirkung
   // nicht stattfindet, zurueckgegeben werden kann (`ruecklegenGeloeschteAblagekarten`). Haengt als Eigenschaft am Ergebnis-Array.
   const herkunft = [];
+  let gerettet = 0;
   // Per-pile name buckets so we can fire one batch animation per
   // owner after the splices. Animation order matches splice order.
   const animByOwner = [[], []];
@@ -221,15 +221,13 @@ async function deleteSelectedDiscardCards(engine, picks, sourceName) {
       if (p.idx < 0 || p.idx >= dp.length) continue;
       if (dp[p.idx] !== p.cardName) continue;
       const cardName = dp[p.idx];
-      const rescued = await engine._tryBeforeDelete(cardName, pi, {
-        fromZone: 'discard',
-        fromInstance: null,
-        source: sourceName || ARCHETYPE,
-      });
-      if (rescued) continue; // rescue claimed it — leave the discard alone
       // Engine-direkt: Entnahme über die Stapel-Schicht (v1398: die Kosten sind bezahlt → `_bypassPileLock`; die Stab-/Eye-of-Ren-Sperre prüfte der
       // rohe Splice nie — `_bypassDiscardLock` hält das Verhalten, sonst würden Kosten halb bezahlt), Ablage in den Gelöscht-Stapel über `legeInStapel`.
-      if (!engine.takeFromPileSync(ps, 'discard', p.idx, { source: sourceName || ARCHETYPE, _bypassPileLock: true, _bypassDiscardLock: true })) continue;
+      const genommen = engine.takeFromPileSync(ps, 'discard', p.idx, { source: sourceName || ARCHETYPE, _bypassPileLock: true, _bypassDiscardLock: true });
+      if (!genommen) continue;
+      // ERST entnehmen, DANN die Rettung fragen („would be deleted … instead", Cute Hydra): eine gerettete Karte liegt jetzt auf dem Brett und zählt nicht als gelöscht
+      // (Spielgestalter 22.12.2026: die Kosten sind mit ihr nicht erfüllt). Ash Worms wird wirklich gelöscht und kommt erst danach aus dem Gelöscht-Stapel (`onDeletedFromAnywhere`).
+      if (await engine.loeschRettungAusAblage(genommen, pi, sourceName || ARCHETYPE)) { gerettet++; continue; }
       engine.legeInStapel(ps, 'deleted', cardName, { still: true });
       engine.log('card_deleted', {
         card: cardName, player: ps.username, source: sourceName || ARCHETYPE,
@@ -253,6 +251,7 @@ async function deleteSelectedDiscardCards(engine, picks, sourceName) {
   }
   if (deletedNames.length > 0) engine.sync();
   deletedNames.herkunft = herkunft;
+  deletedNames.gerettet = gerettet;
   return deletedNames;
 }
 
@@ -276,6 +275,7 @@ function ruecklegenGeloeschteAblagekarten(engine, geloescht) {
       // und kehrt mit `returnToPile` an ihren alten Platz zurueck.
       const k = engine.takeFromPileSync(h.owner, 'deleted', h.cardName, { last: true, _verwahrungFreigabe: true, source: 'cost_refund' });
       if (!k) continue;
+      engine._loeschAngebotZurueckziehen(h.owner, h.cardName);   // Rückabwicklung: die Karte gilt als nie gelöscht (kein Angebot von Ash Worms / einem Circle of Hell)
       engine.returnToPile(h.owner, 'discard', h.cardName, Math.min(h.idx, (engine.gs.players[h.owner].discardPile || []).length));
       engine.log('card_restored_to_discard', { card: h.cardName, player: engine.gs.players[h.owner].username, reason: 'cost_refunded' });
       n++;
@@ -474,22 +474,10 @@ async function deleteTopOfOwnDiscard(engine, pi, count, sourceName) {
     // semantics in similar games and is documented in Mao's text as
     // "delete 5 cards" without specifying which.
     const cardName = ps.discardPile[0];
-    const rescued = await engine._tryBeforeDelete(cardName, pi, {
-      fromZone: 'discard',
-      fromInstance: null,
-      source: sourceName || ARCHETYPE,
-    });
-    if (rescued) {
-      // The card removed itself via beforeDelete; leave the rest of
-      // the pile alone and continue with the next slot's name.
-      // Most rescue paths splice the card out of the pile themselves;
-      // re-check the pile length so we don't loop on the same name.
-      // v1398: über die Stapel-Schicht; die Kosten sind bezahlt, die
-      // Aktivierungssperre (ablageLoeschKostenMoeglich) lag davor.
-      if (ps.discardPile[0] === cardName) engine.takeFromPileSync(ps, 'discard', 0, { source: sourceName || ARCHETYPE, _bypassPileLock: true });
-      continue;
-    }
-    if (!engine.takeFromPileSync(ps, 'discard', 0, { source: sourceName || ARCHETYPE, _bypassPileLock: true })) break;   // v1398
+    // v1398: über die Stapel-Schicht; die Kosten sind bezahlt, die Aktivierungssperre (ablageLoeschKostenMoeglich) lag davor.
+    const genommen = engine.takeFromPileSync(ps, 'discard', 0, { source: sourceName || ARCHETYPE, _bypassPileLock: true });
+    if (!genommen) break;
+    if (await engine.loeschRettungAusAblage(genommen, pi, sourceName || ARCHETYPE)) continue;   // gerettet: zählt nicht als gelöscht
     engine.legeInStapel(ps, 'deleted', cardName, { still: true });
     engine.log('card_deleted', {
       card: cardName, player: ps.username, source: sourceName || ARCHETYPE,

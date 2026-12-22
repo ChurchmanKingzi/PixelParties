@@ -17041,7 +17041,10 @@ class GameEngine {
   _geloeschtMeldung(pi, items) {
     if (this._geloeschtStumm > 0 || !items?.length) return;
     this._kreaturenGeloeschtMelden(items);   // W73a (Ankhota): „Whenever one or more Creatures are deleted"
+    const stumm = this._loeschMeldungStumm;   // stillgelegte Kreatur vom Brett gelöscht (siehe `_tryBeforeDelete`)
+    this._loeschMeldungStumm = null;
     for (const name of items) {
+      if (stumm && stumm.pi === pi && stumm.name === name) continue;
       let script = null;
       try { script = loadCardEffect(name); } catch { script = null; }
       if (!script?.onDeletedFromAnywhere) continue;
@@ -17060,6 +17063,12 @@ class GameEngine {
       } else q.push({ pi, name, folge });
     }
     this._loeschAbholungAnmelden();
+  }
+
+  /** Eine noch nicht angebotene Löschung zurückziehen (Kosten-Rückabwicklung, z. B. Guardian Beast Hu: die Karte liegt wieder in der Ablage). */
+  _loeschAngebotZurueckziehen(pi, name) {
+    const q = this._loeschWarteschlange || [];
+    for (let i = q.length - 1; i >= 0; i--) if (q[i].pi === pi && q[i].name === name) { q.splice(i, 1); return; }
   }
 
   /**
@@ -20798,6 +20807,9 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async _tryBeforeDelete(cardName, originalOwner, opts = {}) {
     const script = loadCardEffect(cardName);
+    // „When this Creature is deleted …" (Ash Worms, `onDeletedFromAnywhere`): eine gefrorene/betäubte/negierte Kreatur auf dem Brett löst nicht aus — ihre gleich folgende Löschmeldung bleibt stumm.
+    this._loeschMeldungStumm = script?.onDeletedFromAnywhere && opts.fromZone === 'support' && opts.fromInstance && !script.bypassStatusFilter
+      && this.isCreatureEffectSuppressed(opts.fromInstance, { honorNegStatusImmune: false }) ? { pi: originalOwner, name: cardName } : null;
     if (!script?.beforeDelete) return false;
     // W8 (Cute Hydra, Ash Worms): die Rettung ist ein Ersatzeffekt der Karte - eine gefrorene/betäubte/negierte Kreatur auf
     // dem Brett rettet sich nicht (aus Hand/Deck/Ablage kommt keine Instanz, dort gibt es nichts stillzulegen).
@@ -20823,6 +20835,18 @@ this._deathWatch = (this._deathWatchStack || []).length
       console.error(`[beforeDelete] ${cardName} threw:`, err.message);
     }
     return !!rescueCtx.rescued;
+  }
+
+  /**
+   * Löschrettung für Karten, die aus einer ABLAGE gelöscht werden (Kosten der Guardian Beasts, Mao, Gravedigger, The First Circle of Hell): `taken` ist die Rückgabe der Stapel-Entnahme — die Karte
+   * hat die Ablage also schon verlassen (Vertrag von `_tryBeforeDelete`). Vorher zu fragen ließ eine gerettete Karte in der Ablage liegen UND aufs Brett kommen (doppelte Karte).
+   */
+  async loeschRettungAusAblage(taken, pi, source) {
+    if (!taken || !loadCardEffect(taken.name)?.beforeDelete) return false;
+    const ablage = { name: taken.name, idx: taken.idx, pileOwner: pi, pi, lethe: this.consumeLetheStamp(pi, taken.name) };
+    const gerettet = await this._tryBeforeDelete(taken.name, pi, { fromZone: 'discard', source, ablage });
+    if (gerettet) this.log('delete_rescued', { player: this.gs.players[pi]?.username, card: taken.name, from: 'discard', source });
+    return gerettet;
   }
 
   /**

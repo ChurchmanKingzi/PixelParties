@@ -122,7 +122,10 @@ module.exports = {
       // sie unsichtbar und exakt zurück.
       vorlauf: true,
     });
-    if (!deleted || deleted.length < DELETE_COST) return false;
+    if (!deleted || deleted.length < DELETE_COST) {
+      if (deleted?.gerettet) engine.commitAppearance();   // eine Cute Hydra hat sich gerettet (zählt nicht als gelöscht): sie steht auf dem Brett, der Rest ist weg — das ist kein Abbruch mehr, der Gegner sieht es
+      return false;
+    }
 
     // Run the action prompt. `performImmediateActionAnyHero`:
     //   • Lights up eligible Action cards in hand (filtered to
