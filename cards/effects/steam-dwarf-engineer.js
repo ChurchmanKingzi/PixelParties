@@ -139,6 +139,7 @@ module.exports = attachSteamEngine({
         isPlacement: true,
         hookExtras: {
           _steamEngineerSummon: true,
+          ...(loadCardEffect(summonedName)?.playOnOppSideOnly ? { _festeZone: true } : {}),   // „into its Support Zone": Plant Golem & Co. ziehen nicht weiter
           _summonedBy: CARD_NAME,
           ...engine.deckHookExtras(),
         },

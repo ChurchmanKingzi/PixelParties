@@ -159,7 +159,7 @@ module.exports = {
       if (engine.isSupportZoneLocked(feld, heroIdx, { source: CARD_NAME, via: 'place' })) return;
 
       const karten = kandidaten(engine, pi, tot.name).filter(k =>
-        engine.isCreatureSummonable(k.name, feld, heroIdx, { _bypassBeforeSummon: true }));
+        engine.isCreatureSummonable(k.name, feld, heroIdx, { _festeZone: true, beschwoerer: pi }));
       if (karten.length === 0) return;
 
       // ① Ja/Nein — das etablierte Layout fuer „you may" (grosse Knoepfe,
@@ -194,6 +194,7 @@ module.exports = {
       if (!(await engine.deleteFromPile(besitzer, 'discard', tot.name, { source: CARD_NAME }))) return;
       await engine.placeFromPile(pi, 'deleted', wahl.cardName, heroIdx, slot, {
         source: CARD_NAME, ...(feld !== pi ? { heldSeite: feld } : {}),
+        placeOpts: { mitKosten: true, hookExtras: { _festeZone: true } },   // Pflicht-Kosten (Pollution Piranha …) zahlen, „the same Support Zone" steht fest
       });
       engine.sync();
     },

@@ -90,7 +90,7 @@ module.exports = {
     if (creatures.length === 0) return false;
     for (const inst of creatures) {
       const lvl = _instLevel(engine, inst);
-      if (eligibleSwapReplacements(engine, activator, inst.name, lvl).length > 0) return true;
+      if (eligibleSwapReplacements(engine, activator, inst, lvl).length > 0) return true;
     }
     return false;
   },
@@ -127,7 +127,7 @@ module.exports = {
     // otherwise the second prompt would dead-end with no options.
     const pickable = creatures.filter(inst => {
       const lvl = _instLevel(engine, inst);
-      return eligibleSwapReplacements(engine, activator, inst.name, lvl).length > 0;
+      return eligibleSwapReplacements(engine, activator, inst, lvl).length > 0;
     });
     if (pickable.length === 0) return false;
     const zones = pickable.map(inst => {
@@ -163,7 +163,7 @@ module.exports = {
     // immediate than "scroll through a list of card thumbnails". Uses
     // the generic pickHandCard prompt; ineligible cards dim while
     // eligible ones pulse with the purple pick outline.
-    const replacements = eligibleSwapReplacements(engine, activator,chosenName, chosenLevel);
+    const replacements = eligibleSwapReplacements(engine, activator, chosenInst, chosenLevel);
     if (replacements.length === 0) return false;
 
     const eligibleNames = new Set(replacements.map(r => r.name));
@@ -204,12 +204,11 @@ module.exports = {
 
     // ── Step 3: atomic swap ─────────────────────────────────────
     // atomicSwap runs the replacement Creature's beforeSummon hook. If
-    // it aborts (sacrifice/tribute cancelled, or the card placed itself
-    // via its own hook — e.g. Dark Deepsea God), return false so Castle
+    // it aborts (sacrifice/tribute cancelled), return false so Castle
     // doesn't log a swap that didn't happen.
     const swap = await atomicSwap(engine, activator, chosenInst, newName, CARD_NAME);
     if (!swap) return false;
-    if (swap.negiert) return true;   // Cool Rescuer Monia & Co.: Effekt ist benutzt, getauscht wird nicht
+    if (swap.negiert || swap.platzierungNegiert) return true;   // Cool Rescuer Monia & Co.: Effekt ist benutzt, getauscht wird nicht
     engine.log('deepsea_castle_swap', {
       player: ps.username, bounced: chosenName, placed: newName,
       bouncedLevel: chosenLevel, placedLevel: newLevel,

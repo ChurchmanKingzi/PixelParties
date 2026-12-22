@@ -217,7 +217,7 @@ module.exports = {
       // DANN die erste leere"). Der Name der Creature steht erst nach dem Aufdecken fest; spielbar ist die Karte mit freier Zone ODER mit einer teilbaren
       // Deck-Creature (`spellPlayCondition`).
       const zonen = engine.beschwoerZonenFuer(pi, gefunden, { heroIdx });
-      let platziert = false;
+      let platziert = false, negiert = false;
       let bedingungOffen = false;
       const kannHier = zonen.length > 0 && engine.isCreatureSummonable(gefunden, pi, heroIdx);
       if (zonen.length > 0 && !kannHier) bedingungOffen = true;
@@ -238,11 +238,11 @@ module.exports = {
       if (ziel) {
         const res = await engine.actionPlaceCreature(
           gefunden, pi, ziel.heroIdx, ziel.slotIdx,
-          { source: CARD_NAME, animationType: null },
+          { source: CARD_NAME, animationType: null, beiNegation: () => { negiert = true; } },
         );
         platziert = !!res;
       }
-      if (!platziert) {
+      if (!platziert && !negiert) {   // negiert (Off Duty): sie liegt schon im Deck, nicht noch einmal zurücklegen
         zurueck.push(gefunden);
         engine.log('surprise_party_unplaceable', {
           player: ps.username, creature: gefunden,

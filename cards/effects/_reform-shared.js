@@ -8,8 +8,10 @@
 // ═══════════════════════════════════════════
 
 const { isSummonablePileCreature, hasCardType, isOwnSideSummonableCreature, baseCardName } = require('./_hooks');
+const { ersatzErlaubt } = require('./_deepsea-shared');
 
-function buildReplacementGallery(engine, pi, heroIdx, maxLevel, excludeName, seite = pi) {
+/** `opfer`: das Opfer, solange es noch liegt (Vorprüfung) — es kann nicht zugleich die Pflicht-Kosten des Ersatzes bezahlen (`ersatzErlaubt`). */
+function buildReplacementGallery(engine, pi, heroIdx, maxLevel, excludeName, seite = pi, opfer = null) {
   const ps = engine.gs.players[pi];
   if (!ps) return [];
   const cardDB = engine._getCardDB();
@@ -23,7 +25,7 @@ function buildReplacementGallery(engine, pi, heroIdx, maxLevel, excludeName, sei
     if (hasCardType(cd, 'Token') || cd.subtype === 'Token') continue;
     const level = engine.effectiveCardLevel(cd, pi);
     if (level > maxLevel) continue;
-    if (!engine.isCreatureSummonable(cn, seite, heroIdx, { beschwoerer: pi })) continue;
+    if (!ersatzErlaubt(engine, pi, cn, opfer, { seite, heroIdx, ausDeck: true })) continue;
     seen.set(baseCardName(cn), { name: cn, source: 'deck', level });
   }
   return [...seen.values()].sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name));   // stufe-ok: Galerie-Sortierung von Kreaturen (Stufe schon effektiv)

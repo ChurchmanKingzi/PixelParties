@@ -71,6 +71,8 @@
 
 const { isSummonablePileCreature, hasCardType, isOwnSideSummonableCreature, baseCardName } = require('./_hooks');
 
+const { ersatzErlaubt } = require('./_deepsea-shared');
+
 const CARD_NAME = 'Garius, the Great Reformer';
 
 /** Sacrifice candidates intersected with the per-turn summoning-
@@ -87,7 +89,7 @@ function _eligibleSacrificeCandidates(engine, pi) {
 
 /**
  * Build the gallery of replacement candidates: distinct Creatures
- * from `ps.mainDeck` of level ≤ maxLevel, EXCLUDING `excludeName`,
+ * from `ps.mainDeck` of level ≤ maxLevel, EXCLUDING the name of `opfer`,
  * AND that pass the placed Creature's own `canSummon` gate against
  * the target heroIdx.
  *
@@ -107,7 +109,8 @@ function _eligibleSacrificeCandidates(engine, pi) {
  */
 // Kontrolle statt Seite (Styx 28.9.): `seite` = physische Seite der
 // Ziel-Zone (die des geopferten Wesens); Hand/Deck bleiben bei `pi`.
-function _buildReplacementGallery(engine, pi, heroIdx, maxLevel, excludeName, seite = pi) {
+function _buildReplacementGallery(engine, pi, heroIdx, maxLevel, opfer, seite = pi) {
+  const excludeName = opfer?.name;
   const ps = engine.gs.players[pi];
   if (!ps) return [];
   const cardDB = engine._getCardDB();
@@ -125,7 +128,7 @@ function _buildReplacementGallery(engine, pi, heroIdx, maxLevel, excludeName, se
     const effLvl = engine.effectiveCardLevel(cd, pi);
     if (effLvl > maxLevel) continue;
     // Styx 28.9.: Beschwoerer ist der Kontrolleur, auch wenn der Held tot/weg ist.
-    if (!engine.isCreatureSummonable(cn, seite, heroIdx, { beschwoerer: pi })) continue;
+    if (!ersatzErlaubt(engine, pi, cn, opfer, { seite, heroIdx, ausDeck: true })) continue;   // das Opfer selbst zählt dabei nicht mehr mit
     seen.set(baseCardName(cn), { name: cn, source: 'deck', level: effLvl });
   }
   return [...seen.values()].sort(
@@ -144,7 +147,7 @@ function _hasReplacement(engine, pi, candidateInst) {
   if (!cd) return false;
   const lvl = engine.effectiveCardLevel(cd, pi, { heroIdx: candidateInst.heroIdx, inst: candidateInst });
   return _buildReplacementGallery(
-    engine, pi, candidateInst.heroIdx, lvl, candidateInst.name,
+    engine, pi, candidateInst.heroIdx, lvl, candidateInst,
     candidateInst.owner ?? pi,   // Kontrolle statt Seite (Styx 28.9.)
   ).length > 0;
 }
@@ -277,7 +280,7 @@ module.exports = {
       // Build the replacement gallery from the deck — gated on
       // `canSummon` against `sacHeroIdx` so unsummonable Creatures
       // (Sparkfly Queen et al.) never appear.
-      const gallery = _buildReplacementGallery(engine, pi, sacHeroIdx, sacLevel, sacName, sacSeite);
+      const gallery = _buildReplacementGallery(engine, pi, sacHeroIdx, sacLevel, sacInst, sacSeite);
       if (gallery.length === 0) continue; // Defensive — pre-filter should preclude.
 
       const repPick = await engine.promptGeneric(pi, {
@@ -303,7 +306,7 @@ module.exports = {
       // (e.g. a Hive's Crown resolution that ended between render
       // and pick). Looping back to the sacrifice picker lets the
       // player choose a different replacement instead of fizzling.
-      if (!engine.isCreatureSummonable(repName, sacSeite, sacHeroIdx, { beschwoerer: pi })) continue;   // Styx 28.9.
+      if (!ersatzErlaubt(engine, pi, repName, sacInst, { seite: sacSeite, heroIdx: sacHeroIdx, ausDeck: true })) continue;   // Styx 28.9.
 
       // ── Commit ──────────────────────────────────────────────────────
       const source = { name: CARD_NAME, owner: pi, heroIdx: gariusHeroIdx };
@@ -370,7 +373,7 @@ module.exports = {
       // DIESEM Effekt, nicht in den Kosten der beschworenen Karte.
       const summonRes = await engine.summonCreatureWithHooks(
         repName, sacSeite, sacHeroIdx, sacZoneSlot,   // Kontrolle statt Seite (Styx 28.9.)
-        { source: CARD_NAME, isPlacement: true, ...(sacSeite !== pi ? { controller: pi } : {}), hookExtras: engine.deckHookExtras({ _tributePaid: true }) },
+        { source: CARD_NAME, isPlacement: true, ...(sacSeite !== pi ? { controller: pi } : {}), hookExtras: engine.deckHookExtras({ _tributePaid: true, _festeZone: true }) },   // `_festeZone`: „into the same Support Zone" gilt auch für Karten mit eigenem Platzierungsweg
       );
       if (!summonRes?.inst) {
         // Placement fizzled (beforeSummon refused etc.). Refund the

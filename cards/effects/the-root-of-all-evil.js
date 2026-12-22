@@ -51,7 +51,7 @@ function zonenFuer(engine, pi, cardName) {
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
     if (!h?.name) continue;
     if (engine.isSupportZoneLocked(physOwner, hi, { source: CARD_NAME, cardName, via: 'place' })) continue;
-    if (cardName && !engine.isCreatureSummonable(cardName, physOwner, hi, { _bypassBeforeSummon: true })) continue;
+    if (cardName && !engine.isCreatureSummonable(cardName, physOwner, hi, { beschwoerer: pi })) continue;
     for (let si = 0; si < kreaturZonenZahl(engine.gs.players[physOwner]?.supportZones?.[hi]); si++) {
       if (engine.supportSlotBelegt(physOwner, hi, si)) continue;
       out.push({ owner: physOwner, heroIdx: hi, slotIdx: si, label: `${h.name} — Slot ${si + 1}` });
@@ -60,7 +60,7 @@ function zonenFuer(engine, pi, cardName) {
   // W63a (Al, 22.10.2026): mit Alice-Teilung zaehlt auch die Zone einer GLEICHNAMIGEN Creature als „free" — geteilte Zone zuerst, dann die erste leere.
   return require('./_alice-shared').mitGeteilten(engine, pi, cardName, out, { source: CARD_NAME, livingHeroesOnly: false, namedHeroesOnly: true },
     z => !engine.isSupportZoneLocked(z.owner, z.heroIdx, { source: CARD_NAME, cardName, via: 'place' })
-      && (!cardName || engine.isCreatureSummonable(cardName, z.owner, z.heroIdx, { _bypassBeforeSummon: true })));
+      && (!cardName || engine.isCreatureSummonable(cardName, z.owner, z.heroIdx, { beschwoerer: pi })));
 }
 
 module.exports = {
@@ -110,13 +110,16 @@ module.exports = {
       if (!ziel) return false;
     }
 
+    const hookExtras = await engine.platzKosten(gewaehlt, ziel.owner, ziel.heroIdx, ziel.slotIdx, pi, CARD_NAME);   // Pflicht-Kosten der Creature gelten normal
+    if (!hookExtras) return false;
+
     // Necromancy-Animation auf der Ziel-Zone, dann erst platzieren (wie bei der Necromancy-Ability).
     engine._broadcastEvent('play_zone_animation', {
       type: 'necromancy_summon', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: ziel.slotIdx,
     });
     await engine._delay(800);
     const res = await engine.placeFromPile(pi, 'discard', gewaehlt, ziel.heroIdx, ziel.slotIdx, {
-      source: CARD_NAME, heldSeite: ziel.owner,
+      source: CARD_NAME, heldSeite: ziel.owner, placeOpts: { hookExtras },
     });
     if (!res) {
       engine.log('root_of_all_evil_fizzle', { player: ps.username, card: gewaehlt });

@@ -60,7 +60,7 @@ function _hasOldCreatureWithReplacement(engine, pi) {
   for (const inst of creatures) {
     if ((inst.turnPlayed || 0) >= turn) continue;
     const lvl = _instLevel(engine, inst);
-    if (eligibleSwapReplacements(engine, pi, inst.name, lvl).length > 0) return true;
+    if (eligibleSwapReplacements(engine, pi, inst, lvl).length > 0) return true;
   }
   return false;
 }
@@ -70,7 +70,7 @@ function _hasAnySwappable(engine, pi) {
   const creatures = ownSupportCreatures(engine, pi, { needsLevel: true, ohneLeihgabe: true, zoneLeerNachRueckgabe: true });
   for (const inst of creatures) {
     const lvl = _instLevel(engine, inst);
-    if (eligibleSwapReplacements(engine, pi, inst.name, lvl).length > 0) return true;
+    if (eligibleSwapReplacements(engine, pi, inst, lvl).length > 0) return true;
   }
   return false;
 }
@@ -132,7 +132,7 @@ module.exports = {
       // replacement — otherwise the hand-pick prompt would dead-end.
       const pickable = creatures.filter(inst => {
         const lvl = _instLevel(engine, inst);
-        return eligibleSwapReplacements(engine, pi, inst.name, lvl).length > 0;
+        return eligibleSwapReplacements(engine, pi, inst, lvl).length > 0;
       });
       if (pickable.length === 0) { gs._spellCancelled = true; return; }
 
@@ -167,7 +167,7 @@ module.exports = {
       const bouncedWasThisTurn = (chosenInst.turnPlayed || 0) >= turn;
 
       // ── Step 2: pick the replacement in hand via pickHandCard ─────
-      const replacements = eligibleSwapReplacements(engine, pi, chosenName, chosenLevel);
+      const replacements = eligibleSwapReplacements(engine, pi, chosenInst, chosenLevel);
       if (replacements.length === 0) { gs._spellCancelled = true; return; }
       const eligibleNames = new Set(replacements.map(r => r.name));
       const eligibleIndices = [];
@@ -206,13 +206,12 @@ module.exports = {
 
       // ── Step 3: atomic swap ───────────────────────────────────────
       // atomicSwap calls the replacement Creature's beforeSummon hook.
-      // On abort (tribute/sacrifice prompt cancelled, or the card placed
-      // itself via its own hook — e.g. Dark Deepsea God) it returns null
+      // On abort (tribute/sacrifice prompt cancelled) it returns null
       // and we bail out of Shapeshift without logging a swap.
       const swap = await atomicSwap(engine, pi, chosenInst, newName, CARD_NAME);
       if (!swap) { gs._spellCancelled = true; return; }
       if (swap.negiert) { engine.sync(); return; }   // Cool Rescuer Monia & Co.: Spell ist benutzt, getauscht wird nicht
-      engine.log('shapeshift_swap', {
+      if (!swap.platzierungNegiert) engine.log('shapeshift_swap', {   // Off Duty: zurückgenommen, aber nichts platziert
         player: ps.username, bounced: chosenName, placed: newName,
         bouncedLevel: chosenLevel, placedLevel: newLevel,
       });

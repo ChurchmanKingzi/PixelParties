@@ -70,6 +70,8 @@ module.exports = {
     if ((inst.turnPlayed || 0) === (engine.gs.turn || 0)) return false;
     // W20b (Al, 20.10.2026: Opfer-Zonen-Regel gilt für jede Opfer-Beschwörung): der Gott kommt in die Zone des Villagers - nur wenn dessen Rückgabe sie leert (kein Alice-Stapel; sonst überschriebe er den Mitbewohner).
     if (!engine.zoneFreiNachKostenzahlung(engine.physicalSide(inst), inst.heroIdx, inst.zoneSlot, inst)) return false;
+    // Platzieren zählt als Beschwören: unter einer Beschwörungssperre (Shadowy Slime, Greatmaw Remora, Grinning Cat …) nicht aktivierbar.
+    if (engine.getSummonBlockedFor(pi, GOTT) || engine.isSupportZoneLocked(engine.physicalSide(inst), inst.heroIdx, { source: CARD_NAME, cardName: GOTT, via: 'place' })) return false;
     return gottAufDerHand(engine, pi) >= 0;
   },
 
@@ -83,8 +85,7 @@ module.exports = {
     if (!ps) return false;
 
     if ((inst.turnPlayed || 0) === (gs.turn || 0)) return false;
-    const handIdx = gottAufDerHand(engine, pi);
-    if (handIdx < 0) return false;
+    if (!module.exports.canActivateCreatureEffect(ctx)) return false;   // Gott auf der Hand, keine Beschwörungssperre
 
     // Die Zone merken, BEVOR der Villager sie verlaesst.
     const heroIdx = inst.heroIdx;
@@ -97,21 +98,20 @@ module.exports = {
     if (!zurueck?.returned) return false;
 
     // ── ② Der Gott steigt aus SEINER Zone auf ───────────────────
-    const gottQuelle = engine._rxQuelleFuer(ps, GOTT);   // Hand oder Crestinas Vorrat
-    if (!gottQuelle) return false;
-    engine.rxNimm(ps, gottQuelle);
-    engine.notePlayedFromHand(pi);
+    if (!engine._rxQuelleFuer(ps, GOTT)) return false;   // Hand oder Crestinas Vorrat
 
     engine._broadcastEvent('dark_deepsea_god_manifest', { owner: pi });
     engine._broadcastEvent('hero_announcement', { text: `${GOTT} awakens!` });
     await engine._delay(MANIFEST_HALB_MS);
 
     const platz = await engine.actionPlaceCreature(GOTT, pi, heroIdx, slotIdx, {
-      source: 'external',
+      source: 'hand',   // die Karte verlässt die Hand erst, wenn die Platzierung feststeht: abgelehnt bleibt sie dort, negiert (Off Duty) legt die Engine sie weg
+      skipPileTransfer: true,
       sourceName: CARD_NAME,
       animationType: 'none',
       fireHooks: true,
     });
+    if (platz?.inst) engine.notePlayedFromHand(pi);
     await engine._delay(MANIFEST_HALB_MS);
 
     engine.log('creepy_villager_swap', {

@@ -33,6 +33,7 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //     beim Ausloesen ihres Effekts — Zonen-Animation `egg_of_god_glow`.
 // ═══════════════════════════════════════════
 const { isSummonablePileCreature, kreaturPlaetze } = require('./_hooks');
+const { ersatzErlaubt } = require('./_deepsea-shared');
 
 const CARD_NAME = 'The Egg of God';
 const TRIBUTES = 1;
@@ -102,7 +103,7 @@ function occupiedDropSlots(gs, pi, engine) {
 /** Deck-Creatures fuer die Suche (effektives Level ≤ 3, nicht Egg), Galerie-Form. */
 // Styx 28.9.: geliehene Helden der Gegenspalte — `seite` = physische Seite
 // des Zielplatzes (fehlt → pi), gegen die `isCreatureSummonable` fragt.
-function suchKandidaten(engine, pi, heroIdx, seite = pi) {
+function suchKandidaten(engine, pi, heroIdx, seite = pi, egg = null) {
   const ps = engine.gs.players[pi];
   const db = engine._getCardDB();
   const zaehler = new Map();
@@ -111,7 +112,8 @@ function suchKandidaten(engine, pi, heroIdx, seite = pi) {
     const cd = db[n];
     if (!cd || !isSummonablePileCreature(cd)) continue;
     if (engine.effectiveCardLevel(cd, pi) > MAX_LEVEL) continue;
-    if (heroIdx != null && !engine.isCreatureSummonable(n, seite, heroIdx, { _bypassBeforeSummon: true })) continue;
+    // Bedingungen/Kosten der Creature gelten normal (Spielgestalter 22.12.2026); `egg` (liegt noch) opfert sich gleich selbst und bezahlt sie nicht mit.
+    if (heroIdx != null && !ersatzErlaubt(engine, pi, n, egg, { seite, heroIdx, ausDeck: true })) continue;
     zaehler.set(n, (zaehler.get(n) || 0) + 1);
   }
   return [...zaehler.entries()]
@@ -232,7 +234,7 @@ module.exports = {
 
       // Leerlauf: nichts zu finden oder das Deck gesperrt → kein Ausloesen.
       if (!engine.pileOutAllowed(pi, 'deck', { source: CARD_NAME })) return;
-      if (suchKandidaten(engine, pi, heroIdx, zielSeite).length === 0) return;
+      if (suchKandidaten(engine, pi, heroIdx, zielSeite, egg).length === 0) return;
 
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
       glaenzen(engine, egg);
@@ -278,6 +280,7 @@ module.exports = {
       }
       const res = await engine.placeFromPile(pi, 'deck', gewaehlt, heroIdx, slotIdx, {
         source: CARD_NAME, ...(zielSeite !== pi ? { heldSeite: zielSeite } : {}),
+        placeOpts: { mitKosten: true }, hookExtras: { _festeZone: true },
       });
       const neu = res?.inst || res;
       if (!neu) {
