@@ -7,7 +7,7 @@
 //  animation → draw replacements.
 // ═══════════════════════════════════════════
 
-const { drawBlockedFor, drawWouldBeBlocked } = require('./_draw-block-shared');
+const { drawBlockedFor, tuscanArtistHinweis } = require('./_draw-block-shared');
 
 module.exports = {
   // Mischt aus HAND bzw. ABLAGE ins eigene Deck zurueck. Von
@@ -58,18 +58,29 @@ module.exports = {
       return true;
     }
 
-    const result = await engine.promptGeneric(pi, {
-      type: 'handPick',
-      title: 'Horn in a Bottle',
-      description: `Select any number of cards to shuffle back into your deck. You'll draw that many + 1.${drawWouldBeBlocked(engine, pi, 2) ? ' Tuscan Artist negates drawing 2 or 3 cards: with 1 or 2 selected, nothing happens.' : ''}`,
-      eligibleIndices,
-      maxSelect: eligibleIndices.length,
-      minSelect: 0,
-      confirmLabel: '🔄 Shuffle & Draw!',
-      cancellable: true,
-    });
-
-    if (!result || result.cancelled) return { cancelled: true };
+    // Tuscan Artist negiert NUR das Ziehen (genau 2 oder 3 Karten), das Zurückmischen läuft (Spielgestalter 22.12.2026, wie Leadership): vorher warnen, „Back" führt zur Auswahl zurück.
+    let result;
+    for (;;) {
+      result = await engine.promptGeneric(pi, {
+        type: 'handPick',
+        title: 'Horn in a Bottle',
+        description: `Select any number of cards to shuffle back into your deck. You'll draw that many + 1.`,
+        eligibleIndices,
+        maxSelect: eligibleIndices.length,
+        minSelect: 0,
+        confirmLabel: '🔄 Shuffle & Draw!',
+        cancellable: true,
+      });
+      if (!result || result.cancelled) return { cancelled: true };
+      const hinweis = tuscanArtistHinweis(engine, pi, (result.selectedCards || []).length + 1);
+      if (!hinweis) break;
+      const frage = await engine.promptGeneric(pi, {
+        type: 'confirm', title: 'Horn in a Bottle', message: `${hinweis} Shuffle anyway?`,
+        confirmLabel: '🔄 Shuffle!', cancelLabel: 'Back', cancellable: true, _nutzlos: true,
+      });
+      if (engine._confirmSaidYes(frage)) break;
+      if (engine.isCpuPlayer?.(pi) || engine._inMctsSim || engine._fastMode) return { cancelled: true };
+    }
 
     // Reveal card to opponent now that the player has committed
     engine.commitAppearance();
@@ -80,13 +91,6 @@ module.exports = {
     // Ausserhalb des Blocks, weil das Protokoll unten beides zeigt:
     // die AUSWAHL (`count`) und das, was wirklich zurueckging.
     let totalReturned = 0;
-    // Tuscan Artist negiert den ganzen Effekt, nicht nur das Ziehen: die gewählten Karten bleiben auf der Hand (Spielgestalter 22.12.2026).
-    if (drawWouldBeBlocked(engine, pi, count + 1)) {
-      engine.log('tuscan_artist_negate', { card: 'Tuscan Artist', player: gs.players[engine.opponentOf(pi)]?.username, blocked: count + 1, deck: 'main' });
-      engine.sync();
-      return true;
-    }
-
     if (count > 0) {
       // Sort indices descending so splicing doesn't shift later indices
       const sortedByIdx = [...selectedCards].sort((a, b) => b.handIndex - a.handIndex);

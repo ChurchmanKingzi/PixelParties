@@ -87,11 +87,15 @@ const SZENEN = {
       const g = await game({ hand: ["The Warlord's Bite"], heroes: [0, 1, 2].map(h) }, { heroes: [0, 1, 2].map(() => ({ st })) }, { phase: 3 }); return await g.play(0, "The Warlord's Bite", { hero: 0 }) !== false; };
     return { alle: await lauf(3), einer: await lauf(2) };
   },
-  // 38: Horn in a Bottle unter Zieh-Sperre nicht spielbar; neben Tuscan Artist bleiben die Karten auf der Hand.
+  // 38: Horn in a Bottle unter Zieh-Sperre nicht spielbar; Tuscan Artist negiert NUR das Ziehen von genau 2 oder 3 Karten, das Zurückmischen läuft (mit Warnung).
   horn: async () => {
     const g = await game({ hand: ['Horn in a Bottle', 'Bird'] }, {}, { phase: 2 }); g.ps[0].drawLocked = true; const r = await g.play(0, 'Horn in a Bottle');
-    const t = await game({ hand: ['Horn in a Bottle', 'Bird'] }, { heroes: [{ sup: ['Tuscan Artist'] }] }, { phase: 2 }); await t.play(0, 'Horn in a Bottle');
-    return { gesperrt: r === true, artist: hand(t, 0) };
+    const lauf = async (n) => {
+      const t = await game({ hand: ['Horn in a Bottle', 'Bird', 'Bird', 'Bird'] }, { heroes: [{ sup: ['Tuscan Artist'] }] }, { phase: 2 }); const deck = t.ps[0].mainDeck.length, vor = t.ps[0].hand.length - 1;
+      t.on(/Horn/, (ep) => ({ selectedCards: ep.eligibleIndices.slice(0, n).map(i => ({ handIndex: i, cardName: 'Bird' })) }), { kind: 'handPick' }).on(/Horn/, 'yes', { kind: 'confirm' });
+      await t.play(0, 'Horn in a Bottle'); return [t.ps[0].hand.length - vor, t.ps[0].mainDeck.length - deck, t.find(/Horn/).filter(p => p.kind === 'confirm').length];
+    };
+    return { gesperrt: r === true, eins: await lauf(1), zwei: await lauf(2), drei: await lauf(3) };
   },
   // 39: Alchemic Journal unter Zieh-Sperre: nur die Suche.
   journal: async () => {
@@ -172,12 +176,12 @@ const SZENEN = {
   },
   // 23: stirbt Bloom im eigenen Zug am Gift, steigt er auf; im Zug des Gegners greift Paraseed Control.
   bloom: async () => {
-    const mk = async (phase) => {
+    const mk = async (phase, ja = 'yes') => {
       const g = await game({ hand: ['Paraseed Control'], heroes: [{ abil: [['Decay Magic']] }] }, { hand: ['"Bloom", the Continent Corruptor'], heroes: [{ name: 'Bloom, the Maniacal Botanist', hp: 20, st: { poisoned: { stacks: 1, appliedTurn: 4, appliedBy: 0 } }, sup: ['Paraseed'] }] }, { phase });
-      g.on(/Control/, 'yes', { always: true, kind: 'confirm' }).on(/Control/, 'hero-0', { always: true, kind: 'optionPicker' }); return g;
+      g.on(/Control/, ja, { always: true, kind: 'confirm' }).on(/Control/, 'hero-0', { always: true, kind: 'optionPicker' }); return g;
     };
-    const eigen = await mk(4); await eigen.end(); const gegner = await mk(3); await gegner.run(gegner.e.actionDealDamage({ name: 'Poison' }, gegner.ps[1].heroes[0], 50, 'poison')); await gegner.settle();
-    return [eigen, gegner].map(g => [g.ps[1].heroes[0].name.startsWith('"'), g.ps[0].hand.includes('Paraseed Control')]);
+    const eigen = await mk(4); await eigen.end(); const imGegnerzug = async (ja) => { const g = await mk(3, ja); await g.run(g.e.actionDealDamage({ name: 'Poison' }, g.ps[1].heroes[0], 50, 'poison')); await g.settle(); return g; };
+    return [eigen, await imGegnerzug('yes'), await imGegnerzug('no')].map(g => [g.ps[1].heroes[0].name.startsWith('"'), g.ps[0].hand.includes('Paraseed Control')]);
   },
   // 49: Trap Sabotage läuft ganz durch (Kopien aus Hand und Deck), erst dann der Abwurf-Effekt der Aquatic-Surprise.
   sabotage: async () => {

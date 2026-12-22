@@ -26,7 +26,7 @@ gleich('Crimson Web gegen den eigenen Angriff', 'webEigen', { netz: 'Crimson Web
 gleich('Crimson Web lässt sich im Zug des Gegners lösen', 'webLoesen', { zug: 1, an: 1, r: true, webbed: false, ablage: true, inv: [] });
 gleich('Sett legt auch in der Action Phase ab', 'sett', { da: 1, an: 1, r: true, danach: 0, phase: 3 });
 gleich("The Warlord's Bite braucht ein nicht vergiftetes Ziel", 'bite', { alle: false, einer: true });
-gleich('Horn in a Bottle: Ziehsperre und Tuscan Artist', 'horn', { gesperrt: false, artist: ['Bird'] });
+gleich('Horn in a Bottle: Ziehsperre und Tuscan Artist', 'horn', { gesperrt: false, eins: [-1, 1, 1], zwei: [-2, 2, 1], drei: [1, -1, 0] });
 gleich('Alchemic Journal unter Ziehsperre: nur mit etwas zum Suchen spielbar', 'journal', { arm: [false, ['Alchemic Journal']], reich: [true, ['Acid Vial']] });
 gleich('Spider Dance unter Suchsperre: nur mit beschwörbarer Creature', 'dance', { ohne: false, mit: true });
 gleich('Baby Spider nutzt geliehene Surprise Zones', 'baby', { ohne: 400, mit: 300 });
@@ -39,7 +39,7 @@ gleich('Fun-Fun Circus Director: der Zugspieler wird zuerst gefragt', 'director'
 gleich('Charm of Balance: ein Counter je Karte, auch bei Übernahme', 'charm', { apfel: 1, zwei: 2, neu: 3 });
 gleich('Very Special Prisoner sieht Golden Apple', 'prisoner', true);
 gleich('Gift und Burn ticken im Zug des Kontrolleurs', 'gift', { besitzer: 400, kontrolleur: 310 });
-gleich('Bloom gegen Paraseed Control: der Zugspieler hat Vorrang', 'bloom', [[true, true], [false, false]]);
+gleich('Bloom gegen Paraseed Control: der Zugspieler hat Vorrang', 'bloom', [[true, true], [false, false], [true, true]]);
 gleich('Trap Sabotage läuft durch, bevor Aquatic-Surprises auslösen', 'sabotage', 3);
 gleich('Water Golem reagiert auf offene Surprise-Creatures', 'golem', { surprise: true, normal: false });
 gleich('Dark Deal gegen Harpyformer: der Harpyformer-Spieler wirft ab', 'darkDeal', { hand0: false, hand1: true, hp: 350 });
