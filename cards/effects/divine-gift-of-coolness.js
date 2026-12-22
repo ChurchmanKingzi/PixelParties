@@ -45,9 +45,9 @@ module.exports = {
   oncePerGameKey: 'divineGift',
 
   spellPlayCondition(gs, pi, engine) {
-    return attachmentHostsFor(gs, pi, engine).length > 0;
+    return attachmentHostsFor(gs, pi, engine, { anhaengsel: CARD_NAME }).length > 0;
   },
-  attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine); },
+  attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine, { anhaengsel: CARD_NAME }); },
   hooks: {
     onPlay: async (ctx) => {
       if (ctx.cardZone !== 'hand' || ctx.playedCard?.id !== ctx.card.id) return;

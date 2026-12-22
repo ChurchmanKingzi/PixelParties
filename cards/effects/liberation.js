@@ -169,7 +169,8 @@ async function bergen(engine, pi, ctx) {
       .map(name => ({ name, source: stapel, count: zaehler[name] }));
 
     const wahl = await engine.promptGeneric(pi, {
-      type: 'cardGallery', searchToHand: true, searchPile: 'discard',   // v1121 title: CARD_NAME,
+      type: 'cardGallery', searchToHand: true, searchPile: 'discard',   // v1121
+      title: CARD_NAME,
       description: genommen.length === 0
         ? `Choose a Creature to add to your hand (up to ${MAX_PICKS}).`
         : `Choose another Creature (${genommen.length}/${MAX_PICKS}), or stop here.`,

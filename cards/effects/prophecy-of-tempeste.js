@@ -150,7 +150,7 @@ module.exports = {
     if (engine?.kopienAnKontrolliertenHelden) {
       if (engine.kopienAnKontrolliertenHelden(playerIdx, c => c.name === CARD_NAME) > 0) return false;
     } else if (bereitsImSpiel(ps)) return false;
-    return ownerHasAttachableHero(ps);
+    return ownerHasAttachableHero(ps) || (!!engine && attachmentHostsFor(gs, playerIdx, engine).length > 0);   // mit Tempeste Moana auch Zusatzzonen
   },
 
   // ── CPU: Confirm-Prompts pauschal bejahen (Barker-Bugklasse) ──────

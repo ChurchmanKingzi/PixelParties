@@ -32,23 +32,18 @@
 //    und gerade als Creature zaehlen. Ziel: ein beliebiges Ziel (Held
 //    oder Creature, beide Seiten). Mit 0 solcher Creatures nicht
 //    aktivierbar.
+//  • Zusatzzonen (Flying Island, Gigalopolis): als Creatures dürfen sie
+//    dorthin, solange Moana aktiv ist — Regeln und Räumen in
+//    `_moana-shared.js` (Spielgestalter 22.12.2026).
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
 
+const { MAX_PRO_ZUG: MAX_PER_TURN, istEquipOderAnhaengsel: isOriginalEquipOrAttach } = require('./_moana-shared');
+
 const CARD_NAME = 'Tempeste Moana, the Rain Singer';
-const MAX_PER_TURN = 2;
 const CREATURE_HP = 50;
 const DMG_PER = 50;
-
-/** Ist diese Karte (laut Kartenwerk) ein Equipment-Artefakt / Attachment-Zauber? */
-function isOriginalEquipOrAttach(cd) {
-  if (!cd) return false;
-  const st = (cd.subtype || '').toLowerCase();
-  if (hasCardType(cd, 'Artifact') && st === 'equipment') return true;
-  if (hasCardType(cd, 'Spell') && st === 'attachment') return true;
-  return false;
-}
 
 /** Creatures auf dem Brett, die urspruenglich Equipment/Attachment sind. */
 function zaehleCreatures(engine) {

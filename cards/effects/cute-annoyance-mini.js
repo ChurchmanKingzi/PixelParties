@@ -122,26 +122,22 @@ module.exports = {
     // Kontrolle statt Seite (Styx 28.9.): physische Seite des Helden
     const feld = ctx.cardHeroOwner ?? pi;
 
-    // Wrap the entire activation in a single discard batch so the
-    // tutor cost + optional rider-summon cost count as ONE multi-
-    // card discard event for listeners (Cute Bunny etc.) — even
-    // though they fire across two prompts. The wrapper's
-    // `onForcedDiscardBatchEnd` fires when this function returns,
-    // with the aggregate count (1 if rider declined, 2 if accepted).
-    return await engine.withDiscardBatch(pi, { source: CARD_NAME }, async () => {
+    // Beide Abwürfe (Suche + optionaler Zusatz) zählen am Ende zusammen als EIN Vorgang (`onForcedDiscardBatchEnd`: 1 bzw. 2 Karten, Cute Bunny), laufen aber einzeln:
+    // jeder ist für sich „exactly 1 card" (Hammer Horse darf ihn ersetzen).
+    return await engine.mitAbwurfZaehlung(pi, { source: CARD_NAME }, async () => {
 
     // ── Step 1: pay the tutor discard ──
     // Eigener Boris: „You may ignore any effects that would force you to discard (including as costs)" — der Effekt läuft dann gratis weiter.
     const gratis = await engine.borisVerzicht(pi, 1, { source: CARD_NAME });
-    const handBefore = ps.hand.length;
-    if (!gratis) await engine.actionPromptForceDiscard(pi, 1, {
+    const abgeworfen = gratis ? [] : await engine.actionPromptForceDiscard(pi, 1, {
       _borisGefragt: true,
+      zaehltMit: true,
       title: CARD_NAME,
       source: CARD_NAME,
       selfInflicted: true,
     });
-    if (!gratis && ps.hand.length >= handBefore) {
-      // Defensive — discard didn't actually shrink the hand. Fizzle
+    if (!gratis && !abgeworfen?.length) {
+      // Defensive — nothing was discarded (nor replaced by Hammer Horse). Fizzle
       // without tutoring (we don't want a free search if a hook
       // intercepted the discard).
       return false;
@@ -242,7 +238,6 @@ module.exports = {
     // Eigener Boris darf auch diese KOSTEN erlassen (vor der Kartenwahl gefragt) — die Beschwörung läuft dann gratis.
     if (!(await engine.borisVerzicht(pi, 1, { source: CARD_NAME }))) {
       const eligible = (ps.hand || []).map((_, i) => i).filter(i => i !== tutoredHandIdx);
-      const handBefore2 = ps.hand.length;
       const result = await engine.promptGeneric(pi, {
         type: 'forceDiscard',
         costFor: CARD_NAME,          // ★ v1041: Kosten-Abwurf-Lernkanal
@@ -254,7 +249,7 @@ module.exports = {
         cancellable: false,
       });
       const ok = !!result?.cardName && await engine.actionDiscardHandCard(pi, result.cardName, result.handIndex, { source: CARD_NAME });
-      if (!ok || ps.hand.length >= handBefore2) {
+      if (!ok) {
         engine.sync();
         return true;
       }

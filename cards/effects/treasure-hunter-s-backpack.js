@@ -81,6 +81,7 @@ function hasHeroWithFreeZone(ps, engine = null, pi = null) {
     for (let si = 0; si < 3; si++) {
       if (((ps.supportZones[hi] || [])[si] || []).length === 0) return true;
     }
+    if (engine && pi != null && require('./_moana-shared').neueKarteDarf(engine) && (ps.supportZones[hi] || []).some(z => (z || []).length === 0)) return true;   // Tempeste Moana: auch eine Zusatzzone
     if (engine && pi != null && require('./_equip-stack-shared').hatStapelPlatz(engine, pi, hi)) return true;
   }
   return false;

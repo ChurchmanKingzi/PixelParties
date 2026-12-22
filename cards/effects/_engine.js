@@ -19680,9 +19680,9 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // Auto-find first free slot when no specific slot requested
     // ★★ v1349: versiegelte Plaetze (Madame Guillotine) zaehlen als belegt.
-    const _frei = (z) => !this.supportSlotBelegt(playerIdx, heroIdx, z);
-    // Creatures dürfen auch auf die Zusatzzonen von Flying Island (Plätze ab 3); alles andere bleibt auf 0–2.
-    const _plaetze = hasCardType(this._getCardDB()[cardName], 'Creature') ? Math.max(3, ps.supportZones[heroIdx].length) : 3;
+    // Creatures dürfen auch auf die Zusatzzonen von Flying Island (Plätze ab 3); alles andere bleibt auf 0–2 (Ausnahme: Equips/Attachments mit Tempeste Moana, `_moana-shared.js`).
+    const _plaetze = hasCardType(this._getCardDB()[cardName], 'Creature') ? Math.max(3, ps.supportZones[heroIdx].length) : require('./_moana-shared').anlegeZonenZahl(this, playerIdx, heroIdx, cardName);
+    const _frei = (z) => z < _plaetze && !this.supportSlotBelegt(playerIdx, heroIdx, z);
     if (actualSlot < 0) {
       // ★ W63a (Al, 22.10.2026: „erst die geteilte Zone, sofern Alices Effekt aktiv ist, DANN die erste leere"): bestimmt die Engine den Platz
       // selbst (kein Wunschplatz), kommt eine Zone mit GLEICHNAMIGER Creature (Alice-Teilung) vor der ersten leeren.
@@ -21545,6 +21545,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         for (let si = 0; si < 3; si++) {
           if (((ps.supportZones[hi] || [])[si] || []).length === 0) { frei = true; break; }
         }
+        if (!frei) frei = require('./_moana-shared').anlegePlaetze(this, playerIdx, hi, cardName).length > 0;   // Tempeste Moana: auch eine Zusatzzone
         if (!frei && this.equipPflichtPlatz(playerIdx, hi, cardName) < 0) continue;   // Darion: der Equip-Stapel zaehlt als Platz
       }
       if (this.canEquipCardToHero(cardName, playerIdx, hi)) return true;
@@ -21590,7 +21591,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (typeof script?.canEquipToHero === 'function' && !script.canEquipToHero(gs, seite, hi, this)) continue;   // Brettseite des Helden
       } catch { continue; }
       if (this.equipPflichtPlatz(seite, hi, cardName) >= 0) return true;
-      for (let z = 0; z < 3; z++) if (!this.supportSlotBelegt(seite, hi, z)) return true;
+      if (require('./_moana-shared').anlegePlaetze(this, seite, hi, cardName).length > 0) return true;   // Grundzonen, mit Tempeste Moana auch Zusatzzonen
     }
     return false;
   }
@@ -22691,6 +22692,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     delete this.gs._batchDiscardCount;
     delete this.gs._batchDiscardCountByPlayer;
     delete this.gs._batchDiscardPendingHooks;
+    // Teil eines größeren Vorgangs (`mitAbwurfZaehlung`, Cute Annoyance Mini): die Summe meldet jener am Ende.
+    const zaehlung = opts?.zaehltMit ? this.gs._abwurfZaehlung : null;
+    if (zaehlung) for (const [pi, n] of Object.entries(countByPlayer)) zaehlung[pi] = (zaehlung[pi] || 0) + n;
     for (const entry of pending) {
       try {
         if (entry.fn) { entry.fn(); continue; }   // W16c: Aufraeum-Eintrag (Wildur-Waise)
@@ -22699,6 +22703,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         console.error(`[discard batch] deferred ${entry.hookName} failed:`, err.message);
       }
     }
+    if (zaehlung) return;
     await this.runHooks('onForcedDiscardBatchEnd', {
       playerIdx, source: opts?.source, deleteMode: !!opts?.deleteMode,
       count: totalCount,
@@ -23099,7 +23104,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // run after the per-card reactors. Nested calls leave the
       // flush to the outer wrapper.
       if (this.gs._batchDiscardDepth === 0) {
-        await this._flushDiscardBatch(playerIdx, { source: opts.source, deleteMode });
+        await this._flushDiscardBatch(playerIdx, { source: opts.source, deleteMode, zaehltMit: !!opts.zaehltMit });
       }
     }
     // Namen der tatsaechlich abgeworfenen Karten, in Abwurfreihenfolge.
@@ -24700,6 +24705,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       : typeof opts.gwSourceOwner === 'number' ? opts.gwSourceOwner
       : (typeof _laufNeg === 'number' ? _laufNeg : undefined);
     const _qNeg = (typeof source === 'string' && typeof _soNeg === 'number') ? { name: source, owner: _soNeg } : source;
+    // Erste-Runden-Immunität: wie jeder andere negative Status (Frozen, Stunned …) prallt auch eine fremde Negation an den Creatures des geschützten Spielers ab.
+    if (!opts.alsPlatzierung && inst.zone === 'support' && this._ersterZugKreatur(inst) && typeof (_qNeg?.owner ?? _soNeg) === 'number'
+        && (_qNeg?.owner ?? _soNeg) !== this.gs.firstTurnProtectedPlayer) {
+      this.log('negation_blocked', { creature: inst.name, source: (typeof source === 'string' ? source : source?.name) || 'effect', reason: 'shielded' });
+      return;
+    }
     if (this.kreaturGegnerEffektImmun(inst, _qNeg, opts)) return;   // W17b: Golden Wings – nur gegnerische Negation
     // Sparkfly Attendant gift: opp-applied negations only — own-side
     // self-negations (test scaffolding, future "negate your own
@@ -28583,11 +28594,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Need at least one opp Hero with a free Support Zone for ANY
     // cross-side artifact play to be viable.
     let oppHasFreeSlot = false;
+    const moanaOffen = require('./_moana-shared').neueKarteDarf(this);   // Tempeste Moana: Zusatzzonen zählen mit
     for (let hi = 0; hi < (oppPs.heroes || []).length && !oppHasFreeSlot; hi++) {
       const hero = oppPs.heroes[hi];
       if (!hero?.name) continue;
       const supZones = oppPs.supportZones?.[hi] || [];
-      for (let z = 0; z < 3; z++) {
+      for (let z = 0; z < (moanaOffen ? Math.max(3, supZones.length) : 3); z++) {
         if ((supZones[z] || []).length === 0) { oppHasFreeSlot = true; break; }
       }
       // Darion: der Equip-Stapel des Gegnerhelden nimmt weitere Ausruestung auf, auch wenn alle Zonen belegt sind.
@@ -28753,7 +28765,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ps = this.gs.players[playerIdx];
     if (!ps) return [];
     // A Hero is a legal equip host iff alive, not Frozen, not Charmed,
-    // with ≥1 free base Support Zone (z<3) — server's equip gate.
+    // with ≥1 free base Support Zone (z<3, mit Tempeste Moana auch Zusatzzonen) — server's equip gate.
+    const moanaOffen = require('./_moana-shared').neueKarteDarf(this);
     const sideHasHost = (sidePs) => {
       if (!sidePs) return false;
       for (let hi = 0; hi < (sidePs.heroes || []).length; hi++) {
@@ -28762,7 +28775,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Als Vorgabe 29.9.: bezaubert sperrt nur, wenn die Uebernahme kein `ausruesten` erlaubt.
         if (!heroCanBeEquipped(h)) continue;
         const sz = sidePs.supportZones?.[hi] || [];
-        for (let z = 0; z < 3; z++) if ((sz[z] || []).length === 0) return true;
+        for (let z = 0; z < (moanaOffen ? Math.max(3, sz.length) : 3); z++) if ((sz[z] || []).length === 0) return true;
         if (require('./_equip-stack-shared').stapelPlatz(this, this.gs.players.indexOf(sidePs), hi) >= 0 && require('./_equip-stack-shared').teilenAktiv(this, this.gs.players.indexOf(sidePs), hi)) return true;   // Darion: der Equip-Stapel nimmt weitere auf
       }
       return false;
@@ -42608,6 +42621,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Seite wird einfach ausgeblendet, aber der Effekt ist, sofern es
     // legale Ziele gibt, auf der eigenen Seite nutzbar."
     if (!script.stealsOpponentCards && !script.takesControlOfTargets) return -1;
+    if (typeof script.borisAusnahme === 'function' && script.borisAusnahme(this, playerIdx)) return -1;   // die Karte hat ein Ziel, das Boris nicht schützt (Mine! Mine! Mine!: ursprünglich meins)
     const oppIdx = this.opponentOf(playerIdx);
     const boris = loadCardEffect('Boris, the Guardian of Blackport');
     if (!boris?.borisHeroIdx) return -1;
@@ -45654,6 +45668,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Mischliste: Kreatur-Instanzen UND Helden (Heldenobjekte bzw. Eintraege `{hero}` / `{type:'hero',owner,heroIdx}` / `{inst}`).
     const neu = this._todgeweihtMarkieren(ziele);
     try { return await fn(); } finally { this._todgeweihtLoesen(neu); }
+  }
+
+  /** Wird diese Creature gerade besiegt, ohne zurückzukehren (Extra Life, schon bezahlte Rückkehr)? Sie zählt dann nicht mehr für „You can only control 1 …". */
+  faelltGerade(inst) {
+    return !!inst && !inst._reviveAfterDeath && !inst.counters?._extraLife && this.istTodgeweiht(inst);
   }
 
   /** Steht diese Creature schon fuer den Tod fest (Wipe-Opfer, im selben Schadens-Batch/Schlag tödlich getroffen, Tod nur aufgeschoben)? */
@@ -54403,7 +54422,11 @@ this._deathWatch = (this._deathWatchStack || []).length
    *  re-enter / double-run. No-op when empty or already draining. */
   async _runPostChainActions() {
     if (this._runningPostChain) return;
+    require('./_moana-shared').anmelden(this);   // Tempeste Moana nicht mehr aktiv: Equips/Attachments verlassen die Zusatzzonen
     if (!this._inMctsSim) this._loeschAbholungAnmelden();   // W84a: wartende Loeschungen ohne Abholung (z. B. nach einem Rollout-Rueckspulen) wieder anmelden
+    // Nichts löst mehr auf: eine liegengebliebene Marke „diese Karte liegt schon auf dem Brett" (`placeArea` außerhalb eines Zaubers: Aquanian Orkallion) darf nicht die
+    // NÄCHSTE gespielte Karte treffen — sie verschwände spurlos, statt in die Ablage zu gehen.
+    if (this.gs?._spellPlacedOnBoard && !((this.gs._spellResolutionDepth || 0) > 0) && !(this.gs.players || []).some(p => p?._resolvingCard)) delete this.gs._spellPlacedOnBoard;
     if (!this._postChainActions || this._postChainActions.length === 0) return;
     // Board-idle gate. A deferred action (e.g. Lunar Eclipse's
     // replacement-Action prompt) must only run when the triggering
@@ -55661,8 +55684,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     // (Glorious Rebirth …) und das Ausgrauen der Handkopien - der erste Eintritt dieses Zuges zaehlt (`playLimitKey`, `_eintrittsLimitErreicht`).
     if (this._eintrittsLimitErreicht(cardName, pi)) return true;
     if (!(cd.effect || '').includes(`You can only control 1 "${cardName}"`)) return false;
+    // Eine Kopie, die gerade (im selben Schlag) besiegt wird und nicht zurückkehrt, zählt nicht mehr — sonst entschiede die Zonenreihenfolge (Cute Bird + Cute Phoenix, Hole in the Sky).
     return this.cardInstances.some(c => c !== ausser && this.instHatName(c, cardName) && c.zone === 'support' && !c.faceDown
-      && (c.controller ?? c.owner) === pi);
+      && (c.controller ?? c.owner) === pi
+      && !this.faelltGerade(c));
   }
 
   /**
@@ -66682,6 +66707,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const removeCount = Math.min(count ?? islandCount, islandCount);
     if (removeCount <= 0) return;
 
+    await require('./_moana-shared').raeumen(this);   // Equips/Attachments, die dort ohne aktive Moana liegen, sind keine Creatures: umziehen/ablegen statt besiegen
     const totalZones = ps.supportZones[heroIdx].length;
     const firstRemoveIdx = totalZones - removeCount;
 
@@ -68343,6 +68369,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     require('./_undead-life-shared').abgleichen(this);
     require('./_monia-geburtstag-shared').abgleichen(this);   // Cool Birthday Girl Monia: verbleibende Ladungen am Helden
     require('./_rick-grab-shared').abgleichen(this);   // Rick: das Loch des eingebuddelten Helden   // Undead Guardian Angel: Anzeige-Marke „untotes Bonus-Leben" am Helden nachziehen
+    require('./_moana-shared').anmelden(this);   // Tempeste Moana: Equips/Attachments räumen die Zusatzzonen, sobald sie nicht mehr aktiv ist (nach der laufenden Wirkung)
     this._equipStapelAbgleichen();   // Darion: Effekt wieder frei → alle Equips in den groessten Stapel (nach der laufenden Wirkung)
     this._aufdeckenInHandAbgleichen();   // 23.10.: `revealAlwaysInHand` (Great Vanguard Demon) — aufgedeckt, sobald und solange die Karte auf der Hand liegt, egal wie sie dorthin kam
     // W18a (S01-04): die Sperre von Divine Gift of Skill hängt an der Magic-Arts-Stufe des NUTZERS (nicht des gesperrten Helden) und kann

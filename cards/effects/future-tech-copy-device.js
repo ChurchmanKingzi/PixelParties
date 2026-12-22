@@ -200,7 +200,7 @@ function equipPlaetze(engine, pi, name, sk) {
     // Darion: ein Held mit Equip-Stapel nimmt die kopierte Ausruestung NUR im Stapel auf (kein weiterer Platz, keine freie Zone noetig).
     const stapel = engine.equipPflichtPlatz(seite, hi, name);
     if (stapel >= 0) { out.push({ owner: seite, heroIdx: hi, slotIdx: stapel }); continue; }
-    for (let zi = 0; zi < 3; zi++) {
+    for (let zi = 0; zi < require('./_moana-shared').anlegeZonenZahl(engine, seite, hi, name); zi++) {   // mit Tempeste Moana auch Zusatzzonen
       if (((ps.supportZones?.[hi] || [])[zi] || []).length === 0) {
         out.push({ owner: seite, heroIdx: hi, slotIdx: zi });
       }

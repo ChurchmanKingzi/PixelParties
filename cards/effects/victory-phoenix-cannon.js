@@ -107,6 +107,9 @@ module.exports = {
       engine.sync();
       await engine._delay(400);
 
+      // Partie entschieden (letzter Hero besiegt): keine weiteren Fragen.
+      if (gs.result) return;
+
       // ── Phase 2: Bonus spell cast ──
       // Check hero is still alive and capable
       if (hero.hp <= 0) return;
@@ -223,7 +226,7 @@ module.exports = {
       await engine._delay(300);
 
       // ── Phase 3: 200 recoil AFTER everything resolves ──
-      if (hero.hp > 0) {
+      if (hero.hp > 0 && !gs.result) {
         engine._broadcastEvent('play_zone_animation', { type: 'flame_strike', owner: ctx.cardHeroOwner, heroIdx, zoneSlot: -1 });
         await engine._delay(200);
         // `festesZiel`: Rueckstoss trifft immer den Wirker (s. Phoenix Tackle).

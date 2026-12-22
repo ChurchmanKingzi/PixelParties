@@ -136,7 +136,7 @@ function zonenFuerAnhang(engine, pi, inst, art) {
     } else if (!engine.canEquipCardToHero(inst.name, pi, hi, engine.ausruestOpts(inst))) continue;         // Kartenbeschränkung gilt auch für Anhängsel
     if (engine.isSupportZoneLocked(pi, hi, { cardName: inst.name, via: 'move' })) continue;
     // Darion: eine Ausrüstung kommt bei einem Helden mit Equip-Stapel NUR in den Stapel (Pflicht-Platz).
-    for (const si of freieBasisZonen(ps, hi, engine, pi, art === 'equip' ? inst.name : null)) {
+    for (const si of freieBasisZonen(ps, hi, engine, pi, art === 'equip' ? inst.name : null, inst)) {
       out.push({ owner: pi, heroIdx: hi, slotIdx: si, label: `${hero.name} — Slot ${si + 1}` });
     }
   }

@@ -20,6 +20,7 @@
 // ═══════════════════════════════════════════
 
 const { candidateHosts, attachToHero } = require('./_attachment-shared');
+const { kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Piggyfication';
 const PIG = 'Piggyfied Hero';
@@ -28,9 +29,8 @@ const MORPH_MS = 2000;
 
 const alleSeiten = (engine) => Array.from({ length: engine.playerCount() }, (_, i) => i);
 const freiePlaetze = (engine, seite, hi) => {
-  const zonen = engine.gs.players[seite]?.supportZones?.[hi] || [];
   const out = [];
-  for (let si = 0; si < 3; si++) if (!zonen[si] || zonen[si].length === 0) out.push(si);
+  for (let si = 0; si < kreaturZonenZahl(engine.gs.players[seite]?.supportZones?.[hi]); si++) if (!engine.supportSlotBelegt(seite, hi, si)) out.push(si);   // auch Zusatzzonen: dort liegt die Creature
   return out;
 };
 /** Wirt-Filter: lebend (Baustein), mindestens 2 freie Support Zones, nicht schon verschweinert. */

@@ -62,6 +62,13 @@ function ablageGalerie(ps) {
   return (ps?.discardPile || []).map(n => ({ name: n, source: 'discard' }));
 }
 
+/** Kann `pi` gerade Karten aus der Ablage ins Deck mischen? Distracting Crystal auf der Hand und Ablage-Sperren (Staff of Uncontrollable Destruction, Knight of Kings [B]) verhindern es. */
+function kannMischen(engine, pi) {
+  return (engine?.gs?.players?.[pi]?.discardPile || []).length > 0
+    && !require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi)
+    && !require('./_pfad-shared').ablageAusgangGesperrt(engine, pi);
+}
+
 /** Gemeinsamer Ablauf: Karten waehlen, mischen, Gold gutschreiben. */
 async function recycleUndGold(ctx, maxPicks, titelZusatz) {
   const engine = ctx._engine;
@@ -149,8 +156,7 @@ module.exports = {
    * Abbruch liefert `false` und kostet damit nichts.
    */
   canActivateCreatureEffect(ctx) {
-    const ps = ctx?._engine?.gs?.players?.[ctx.cardOwner];
-    return (ps?.discardPile || []).length > 0;
+    return kannMischen(ctx?._engine, ctx?.cardOwner);
   },
 
   async onCreatureEffect(ctx) {
@@ -170,11 +176,11 @@ module.exports = {
       markiereBeschworen(ctx);
 
       const engine = ctx._engine;
-      const ps = engine.gs.players[ctx.cardOwner];
-      if (!ps || !(ps.discardPile || []).length) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
+      // W11/R4: wirkt nicht → Blob stumm
       // Al, Welle 10 (Q54): Distracting Crystal auf der Hand sperrt auch den
       // Einsatz-Effekt (Ablage ins Deck) — nicht angeboten, die Beschwoerung gilt.
-      if (require('./_crystals-shared').shuffleIntoDeckBlocked(engine, ctx.cardOwner)) return engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4
+      // Ebenso leere Ablage und Ablage-Sperren.
+      if (!kannMischen(engine, ctx.cardOwner)) return engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4
 
       const _recycelt = await recycleUndGold(ctx, MAX_PICKS,
         `Shuffle up to ${MAX_PICKS} cards from your discard pile back into your deck `

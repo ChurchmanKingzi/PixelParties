@@ -43,10 +43,15 @@ const { loadCardEffect } = require('./_loader');
 //  wenn kein Platz frei ist.
 // ═══════════════════════════════════════════
 
-function freeSlots(ps, heroIdx) {
+/** Platzhalter „irgendein Zauber mit Subtyp Attachment" fuer Wirtslisten ohne Kartennamen. */
+const ANHAENGSEL_BELIEBIG = 'Light Ball';
+
+// Mit `engine` + `seite` + `cardName`: Tempeste Moana öffnet Anhängseln auch die Zusatzzonen (Flying Island, `_moana-shared.js`).
+function freeSlots(ps, heroIdx, engine = null, seite = null, cardName = null) {
   const slots = ps?.supportZones?.[heroIdx] || [];
   const out = [];
-  for (let si = 0; si < 3; si++) if (!slots[si] || slots[si].length === 0) out.push(si);
+  const n = (engine && seite != null && cardName) ? require('./_moana-shared').anlegeZonenZahl(engine, seite, heroIdx, cardName) : 3;
+  for (let si = 0; si < n; si++) if (!slots[si] || slots[si].length === 0) out.push(si);
   return out;
 }
 
@@ -59,6 +64,9 @@ function freeSlots(ps, heroIdx) {
  * Charme und Love Shot nicht) — mit ihrer Brettseite als `side`.
  * `heroFilter` bekommt die Seite als drittes Argument und muss sie
  * pruefen, wenn er nur Indizes vergleicht. `opts.nurEigene` schaltet das ab.
+ *
+ * `opts.anhaengsel` = Kartenname. Nur Karten OHNE Subtyp Attachment muessen ihn nennen (Alliance …): fuer sie oeffnet Tempeste Moana die
+ * Zusatzzonen von Flying Island nicht (`_moana-shared.js`).
  */
 function candidateHosts(gs, pi, engine, opts = {}) {
   const sides = opts.sides || [pi];
@@ -80,7 +88,7 @@ function candidateHosts(gs, pi, engine, opts = {}) {
     // ★ 18.12.2026 (Tri Ad/Tri Fecta: „Cards cannot be placed into this Hero's Support Zones"): eine gesperrte Spalte ist kein Wirt — weder im Picker noch in der
     // Drop-Hervorhebung (`attachmentHostsFor`) noch in `spellPlayCondition` (Karte grau, wenn nur gesperrte Spalten bleiben, z. B. „attach to the user" bei Tri Ad).
     if (engine?.isSupportZoneLocked?.(side, hi, { cardName: opts.cardName, source: opts.cardName, via: 'attach' })) return;
-    for (const si of freeSlots(ps, hi)) out.push({ side, heroIdx: hi, slotIdx: si });
+    for (const si of freeSlots(ps, hi, engine, side, opts.anhaengsel || opts.cardName || ANHAENGSEL_BELIEBIG)) out.push({ side, heroIdx: hi, slotIdx: si });
   };
   for (const side of sides) {
     const ps = gs.players[side];
@@ -120,6 +128,7 @@ function attachmentHostsFor(gs, pi, engine, opts = {}) {
  * kein Wirt, `_spellNegatedByEffect` gesetzt.
  */
 async function pickAttachmentHost(ctx, CARD_NAME, opts = {}) {
+  opts = { ...opts, anhaengsel: CARD_NAME };
   const host = await _pickAttachmentHostMitFenstern(ctx, CARD_NAME, opts);
   if (host) wirtswahlProtokollieren(ctx, host);
   return host;
@@ -350,8 +359,9 @@ async function placeAttachment(ctx, CARD_NAME, host, opts = {}) {
   }
   if (!hps.supportZones[host.heroIdx]) hps.supportZones[host.heroIdx] = [[], [], []];
   let slot = host.slotIdx;
-  if ((hps.supportZones[host.heroIdx][slot] || []).length > 0) {
-    const free = freeSlots(hps, host.heroIdx);
+  if ((hps.supportZones[host.heroIdx][slot] || []).length > 0
+      || slot >= require('./_moana-shared').anlegeZonenZahl(engine, host.owner, host.heroIdx, CARD_NAME)) {   // Zusatzzone nur mit aktiver Tempeste Moana
+    const free = freeSlots(hps, host.heroIdx, engine, host.owner, CARD_NAME);
     if (free.length === 0) return null;
     slot = free[0];
   }

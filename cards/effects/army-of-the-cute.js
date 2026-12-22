@@ -113,6 +113,16 @@ function cuteGallery(engine, pi, heroIdx, hs = pi) {
   return out;
 }
 
+/** Kann der Held (Brettseite `hs`) gerade mindestens eine Creature platzieren: Stufe im Budget und ein freier (oder per Alice geteilter) Platz? */
+function kannPlatzieren(engine, pi, hs, heroIdx) {
+  if (hs !== pi && !engine.kontrollRechte(hs, heroIdx).beschwoeren) return false;
+  const hps = engine.gs.players[hs];
+  if (!hps?.heroes?.[heroIdx]?.name) return false;
+  const cap = levelBudget(engine, hs, heroIdx);
+  return cuteGallery(engine, pi, heroIdx, hs)
+    .some(e => (e.level || 0) <= cap && slotsFor(engine, hps, pi, hs, heroIdx, e.name).length > 0);   // stufe-ok: Galerieeintrag einer Kreatur (Stufe schon effektiv)
+}
+
 module.exports = {
   // ★★ v1181 — ENTKOPPELTE ZAUBERBILDER (Al 17.9.): Wird der Zauber
   // NEGIERT, laeuft sein Effekt-Rumpf nie — die Engine spielt dann diese
@@ -134,6 +144,14 @@ module.exports = {
       if (heroes[hi]?.name && cuteGallery(engine, pi, hi).length > 0) return true;
     }
     return false;
+  },
+
+  /** Je Held: „the user's free Support Zones" und sein Stufenbudget — ohne Platz oder ohne bezahlbare Creature ist die Karte bei ihm nicht spielbar. */
+  canPlayWithHero(gs, pi, heroIdx, cd, engine) {
+    const eng = engine || gs._engineRef;
+    if (!eng) return true;
+    const w = gs._wirkerSeite;
+    return kannPlatzieren(eng, pi, w && w.pi === pi && w.heroIdx === heroIdx ? w.heroOwner : pi, heroIdx);
   },
 
   hooks: {

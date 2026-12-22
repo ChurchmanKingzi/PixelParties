@@ -110,7 +110,7 @@ module.exports = {
       // ① Anlegen — der NUTZER ist der Wirt, es gibt nichts zu waehlen: der
       // gezogene Zonen-Hinweis des Servers gilt, sonst der linkeste freie
       // Platz (auch im Sofort-Guss, wo ein Prompt ins Leere liefe).
-      const frei = freeSlots(gs.players[seite], heroIdx);
+      const frei = freeSlots(gs.players[seite], heroIdx, engine, seite, CARD_NAME);
       if (frei.length === 0) { gs._spellCancelled = true; return; }
       const wunsch = gs._attachmentZoneSlot;
       const slotIdx = frei.includes(wunsch) ? wunsch : frei[0];

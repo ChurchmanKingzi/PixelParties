@@ -43,7 +43,7 @@ function equipDestinations(engine, pi, cardName, opts = {}) {
     // Darion: bei einem Helden mit Equip-Stapel ist der Stapel der einzige Platz fuer ein Equip.
     const pflicht = engine.equipPflichtPlatz ? engine.equipPflichtPlatz(side, hi, cardName) : -1;
     if (pflicht >= 0) { out.push({ side, heroIdx: hi, slotIdx: pflicht }); return; }
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < require('./_moana-shared').anlegeZonenZahl(engine, side, hi, cardName); si++) {   // mit Tempeste Moana auch Zusatzzonen
       if (((ps.supportZones[hi] || [])[si] || []).length === 0) out.push({ side, heroIdx: hi, slotIdx: si });
     }
   };

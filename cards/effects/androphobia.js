@@ -65,7 +65,7 @@ function sitze(engine) {
 
 /** Alle Wirte: lebende Helden beider Seiten mit freier Support Zone, die Androphobia noch nicht tragen (`candidateHosts` liefert einen Eintrag je freier Zone). */
 function moeglicheWirte(engine, pi) {
-  return candidateHosts(engine.gs, pi, engine, { sides: sitze(engine), heroFilter: (h) => !h.statuses?.[STATUS_NAME] });
+  return candidateHosts(engine.gs, pi, engine, { anhaengsel: CARD_NAME, sides: sitze(engine), heroFilter: (h) => !h.statuses?.[STATUS_NAME] });
 }
 
 /** Grober Wert eines Wirts für die CPU (hoch = lohnt sich mehr): wer viel Schaden macht, leidet am meisten. */

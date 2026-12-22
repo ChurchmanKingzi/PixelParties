@@ -169,7 +169,7 @@ module.exports = {
       if (c.zone !== 'support') continue;
       if (c.name !== CARD_NAME) continue;
       if ((c.controller ?? c.owner) !== pi) continue;
-      if (c.id === ctx.card.id) continue;
+      if (c.id === ctx.card?.id || engine.faelltGerade?.(c)) continue;   // im selben Schlag besiegt = nicht mehr kontrolliert
       return false;
     }
     return true;
@@ -275,6 +275,9 @@ module.exports = {
 
       // „the same Support Zone it occupied before": wird die Zone gerade entfernt (Flying Island), gibt es nichts, wofuer sie zahlen koennte.
       if (engine.zoneWirdEntfernt(feld, ctx.card.heroIdx, ctx.card.zoneSlot)) return;
+
+      // „You can only control 1": steht inzwischen eine andere da (im selben Schlag hat Cute Bird schon eine geholt), kehrt sie nicht zurück — nicht anbieten.
+      if (engine.nurEinerSchonKontrolliert(pi, CARD_NAME, ctx.card)) return;
 
       // Need at least 2 cards in hand to pay the discard cost.
       if ((ps.hand || []).length < 2) return;

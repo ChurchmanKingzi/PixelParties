@@ -111,9 +111,7 @@ function hatStapelPlatz(engine, seite, heroIdx) {
 function freieEquipZonen(engine, seite, heroIdx, cardName) {
   const pflicht = pflichtPlatzFuer(engine, seite, heroIdx, cardName);
   if (pflicht >= 0) return [pflicht];
-  const out = [];
-  for (let s = 0; s < 3; s++) if (!engine.supportSlotBelegt(seite, heroIdx, s)) out.push(s);
-  return out;
+  return require('./_moana-shared').anlegePlaetze(engine, seite, heroIdx, cardName);   // mit Tempeste Moana auch Zusatzzonen
 }
 
 /**
