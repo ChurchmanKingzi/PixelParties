@@ -39,7 +39,7 @@ module.exports = {
         // Creatures in support zones
         for (let si = 0; si < (ps.supportZones[hi] || []).length; si++) {
           const slot = (ps.supportZones[hi] || [])[si] || [];
-          if (slot.length === 0) continue;
+          if (slot.length === 0 || engine?.platzVerdeckt?.(pi, hi, si)) continue;   // verdeckt: keine Identität
           const pvCD = pvCardDB[slot[0]];
           if (!pvCD || !hasCardType(pvCD, 'Creature')) continue;
           targets.push({

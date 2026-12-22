@@ -75,6 +75,7 @@ module.exports = {
         if (!ps.heroes[hi]?.name || ps.heroes[hi]?.hp <= 0) continue;
         for (let zi = 0; zi < (ps.supportZones[hi] || []).length; zi++) {
           const cards = (ps.supportZones[hi] || [])[zi] || [];
+          if (engine?.platzVerdeckt?.(pi, hi, zi)) continue;   // verdeckt: keine Identität
           for (const cardName of cards) {
             const script = loadCardEffect(cardName);
             const cd = cardDB[cardName];

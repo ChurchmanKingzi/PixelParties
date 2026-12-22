@@ -182,7 +182,7 @@ module.exports = {
         if (slot.length === 0) continue;
         const slotTop = slot[slot.length - 1];
         const cd = cardDB[slotTop];
-        if (!cd || cd.cardType !== 'Spell') continue;
+        if (!cd || cd.cardType !== 'Spell' || engine.platzVerdeckt(targetOwner, targetHeroIdx, si)) continue;
         const inst = engine.cardInstances.find(c =>
           c.zone === 'support' && c.owner === targetOwner
           && c.heroIdx === targetHeroIdx && c.zoneSlot === si

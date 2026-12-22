@@ -32,7 +32,7 @@ function supportAbilityStapel(engine, seite, col) {
   const zonen = engine.gs.players[seite]?.supportZones?.[col] || [];
   const out = [];
   zonen.forEach((slot, s) => {
-    if (!slot || slot.length === 0 || !istAbilityName(engine, slot[0])) return;
+    if (!slot || slot.length === 0 || !istAbilityName(engine, slot[0]) || engine.platzVerdeckt(seite, col, s)) return;
     const insts = engine.cardInstances.filter(c => c.zone === 'support' && engine.physicalSide(c) === seite
       && c.heroIdx === col && c.zoneSlot === s);
     out.push({ art: 'stapel', seite, col, slot: s, namen: [...slot], insts });

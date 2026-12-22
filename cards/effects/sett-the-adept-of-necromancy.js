@@ -39,7 +39,7 @@ const CARD_NAME = 'Sett, the Adept of Necromancy';
 function kreaturenAmHelden(engine, feld, heroIdx) {
   const cardDB = engine._getCardDB();
   return engine.cardInstances.filter(inst => {
-    if (inst.zone !== 'support' || inst.heroIdx !== heroIdx) return false;
+    if (inst.zone !== 'support' || inst.faceDown || inst.heroIdx !== heroIdx) return false;
     if (engine.physicalSide(inst) !== feld) return false;
     const cd = engine.getEffectiveCardData?.(inst) || cardDB[inst.name];
     return !!cd && hasCardType(cd, 'Creature');

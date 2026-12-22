@@ -364,7 +364,7 @@ module.exports = {
       const hero = promptData.targetName;
       const ich = promptData._exorcismPi ?? engine._cpuPlayerIdx;
       const eigener = engine.heroesControlledBy(ich).some(({ hero: h }) => h?.name === hero)
-        || engine.cardInstances.some(c => c.zone === 'support' && c.name === hero && engine.kontrolleurVon(c) === ich);
+        || engine.cardInstances.some(c => c.zone === 'support' && !c.faceDown && c.name === hero && engine.kontrolleurVon(c) === ich);
       if (promptData.type === 'optionPicker') return { optionId: eigener ? 'remove' : 'keep' };   // einzelner Status (Ruling Al 26.10.)
       const alle = (promptData.statuses || []).map(s => s.key);
       return { selectedStatuses: eigener ? alle : [] };

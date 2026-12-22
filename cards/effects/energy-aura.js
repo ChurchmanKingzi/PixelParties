@@ -63,16 +63,13 @@
 // ═══════════════════════════════════════════
 
 const { attachmentHostsFor, attachToHero } = require('./_attachment-shared');
+const { offeneSupportNamen } = require('./_hooks');
 
 const CARD_NAME = 'Energy Aura';
 
 /** Traegt dieser Held bereits eine „Energy Aura"? */
 function hatBereitsAura(gs, side, heroIdx) {
-  const zonen = gs.players?.[side]?.supportZones?.[heroIdx] || [];
-  for (const slot of zonen) {
-    if ((slot || []).includes(CARD_NAME)) return true;
-  }
-  return false;
+  return offeneSupportNamen(gs, side, heroIdx).includes(CARD_NAME);
 }
 
 /**
@@ -132,7 +129,7 @@ module.exports = {
   // zaehlt nicht mit, damit sie innerhalb ihres Helden den Platz wechseln darf.
   canEquipToHero(gs, pi, heroIdx, engine) {
     if (engine?.cardInstances) {
-      return !engine.cardInstances.some(c => c.name === CARD_NAME && c.zone === 'support' && c.heroIdx === heroIdx && engine.physicalSide(c) === pi);
+      return !engine.cardInstances.some(c => c.name === CARD_NAME && c.zone === 'support' && !c.faceDown && c.heroIdx === heroIdx && engine.physicalSide(c) === pi);
     }
     return !hatBereitsAura(gs, pi, heroIdx);
   },

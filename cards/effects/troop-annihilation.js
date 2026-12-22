@@ -85,7 +85,7 @@ function istSurpriseCreature(cd) {
 function eigeneKreaturen(engine, pi, ausserInstId) {
   const cardDB = engine._getCardDB();
   return engine.cardInstances.filter((c) => {
-    if (c.zone !== 'support') return false;
+    if (c.zone !== 'support' || c.faceDown) return false;
     if ((c.controller ?? c.owner) !== pi) return false;
     if (ausserInstId != null && c.id === ausserInstId) return false;
     if (c._deathResolved) return false;

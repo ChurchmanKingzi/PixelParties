@@ -357,7 +357,7 @@ module.exports = {
       // back on the field somehow (e.g., manually re-summoned this
       // turn). The uniqueness rule still applies.
       const alreadyAlive = engine.cardInstances.some(c =>
-        c.zone === 'support' && c.name === CARD_NAME && (c.controller ?? c.owner) === pi
+        c.zone === 'support' && !c.faceDown && c.name === CARD_NAME && (c.controller ?? c.owner) === pi
       );
       if (alreadyAlive) {
         engine._untrackCard(ctx.card.id);

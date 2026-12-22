@@ -31,7 +31,7 @@ async function syncBishopNegation(engine, ignoreInstId) {
   const gs = engine.gs;
   for (let pi = 0; pi < (gs.players || []).length; pi++) {
     const bishops = engine.cardInstances.filter(i =>
-      i.name === CARD_NAME && i.zone === 'support' && i.id !== ignoreInstId
+      i.name === CARD_NAME && i.zone === 'support' && !i.faceDown && i.id !== ignoreInstId
       && (i.controller ?? i.owner) === pi);
     const active = bishops.some(b => conditionHolds(engine, b));
     const opp = engine.opponentOf(pi);

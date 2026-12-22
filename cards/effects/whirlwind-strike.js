@@ -114,7 +114,7 @@ module.exports = {
             // „Creatures in their Support Zones" = nach BRETTSEITE (`physicalSide`), nicht nach `owner`: eine seitenfremd kontrollierte Kreatur (Elusive Hind
             // des Wirkers in der Zone des Gegnerhelden) hat `owner` = Wirker und wurde sonst übersprungen. Wie `kreaturZiel`/Chain Lightning.
             if (engine.physicalSide(inst) !== tgt.owner) continue;
-            if (inst.zone !== 'support') continue;
+            if (inst.zone !== 'support' || inst.faceDown) continue;
             if (inst.heroIdx !== tgt.heroIdx) continue;
             // Check cardType from DB
             const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)

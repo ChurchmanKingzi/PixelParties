@@ -122,7 +122,7 @@ async function thawAll(engine, pi, inst = null) {
  */
 function hasSunSword(engine, pi, excludeId) {
   return engine.cardInstances.some(c =>
-    c.owner === pi && c.zone === 'support' && c.name === 'The Sun Sword' && c.id !== excludeId
+    c.owner === pi && c.zone === 'support' && !c.faceDown && c.name === 'The Sun Sword' && c.id !== excludeId
   );
 }
 

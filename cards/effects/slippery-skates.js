@@ -183,7 +183,7 @@ module.exports = {
       if (!slot || slot.length === 0) continue;
       const inst = (engine.cardInstances || []).find(c => c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === z
         && c.name === slot[0] && engine.physicalSide(c) === pi);
-      const cd = (inst ? engine.getEffectiveCardData(inst) : null) || cardDB[slot[0]];   // wirksame Daten (Als Sweep 9.10.)
+      const cd = inst?.faceDown ? null : (inst ? engine.getEffectiveCardData(inst) : null) || cardDB[slot[0]];   // wirksame Daten (Als Sweep 9.10.)
       if (cd && !engine.isChoosableAsCreature(inst, cd)) equipCount++;
     }
     return maxLvl * 100 - equipCount;

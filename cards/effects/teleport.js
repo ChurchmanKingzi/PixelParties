@@ -206,7 +206,7 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
   // Kreaturen, die der Held ihrer Spalte als Status tragen (Stowaway: `teleportSpaltenAbgleich`): sie bleiben liegen, ihr Status gehört nach dem Tausch dem NEUEN Helden der Spalte.
   const abgeglichen = new Set();
   for (const c of engine.cardInstances) {
-    if (c.zone !== 'support' || engine.physicalSide(c) !== seite || (c.heroIdx !== a && c.heroIdx !== b) || abgeglichen.has(c.name)) continue;
+    if (c.zone !== 'support' || c.faceDown || engine.physicalSide(c) !== seite || (c.heroIdx !== a && c.heroIdx !== b) || abgeglichen.has(c.name)) continue;
     const skript = require('./_loader').loadCardEffect(c.name);
     if (typeof skript?.teleportSpaltenAbgleich !== 'function') continue;
     abgeglichen.add(c.name);

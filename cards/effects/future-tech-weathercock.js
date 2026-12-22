@@ -31,7 +31,7 @@
 //  Weathercock liest keine Stufe und kann sie deshalb übernehmen.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, offeneSupportNamen } = require('./_hooks');
 const { zaehleInAblage } = require('./_future-tech-shared');
 
 const CARD_NAME = 'Future Tech Weathercock';
@@ -58,9 +58,7 @@ function ausgeruesteterHeld(gs, pi, opts) {
   const ps = gs.players[pi];
   if (!ps) return -1;
   for (let hi = 0; hi < (ps.supportZones || []).length; hi++) {
-    for (const slot of (ps.supportZones[hi] || [])) {
-      if (Array.isArray(slot) ? slot.includes(CARD_NAME) : slot === CARD_NAME) return hi;
-    }
+    if (offeneSupportNamen(gs, pi, hi).includes(CARD_NAME)) return hi;
   }
   return -1;
 }

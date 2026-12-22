@@ -72,7 +72,7 @@
 //    (`tempeste_rain_stop`).
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, offeneSupportNamen } = require('./_hooks');
 
 const { attachmentHostsFor, attachToHero } = require('./_attachment-shared');
 const { loadCardEffect } = require('./_loader');
@@ -118,13 +118,8 @@ function ownerHasAttachableHero(ps) {
 }
 
 /** Liegt schon eine Kopie an einem eigenen Helden? (v1166) */
-function bereitsImSpiel(ps) {
-  for (const heldenZonen of (ps.supportZones || [])) {
-    for (const slot of (heldenZonen || [])) {
-      if ((slot || []).includes(CARD_NAME)) return true;
-    }
-  }
-  return false;
+function bereitsImSpiel(gs, pi) {
+  return (gs.players[pi]?.supportZones || []).some((_, hi) => offeneSupportNamen(gs, pi, hi).includes(CARD_NAME));   // verdeckte zählen nicht
 }
 
 module.exports = {
@@ -149,7 +144,7 @@ module.exports = {
     // kontrolliert (geliehene eingeschlossen).
     if (engine?.kopienAnKontrolliertenHelden) {
       if (engine.kopienAnKontrolliertenHelden(playerIdx, c => c.name === CARD_NAME) > 0) return false;
-    } else if (bereitsImSpiel(ps)) return false;
+    } else if (bereitsImSpiel(gs, playerIdx)) return false;
     return ownerHasAttachableHero(ps) || (!!engine && attachmentHostsFor(gs, playerIdx, engine).length > 0);   // mit Tempeste Moana auch Zusatzzonen
   },
 
@@ -170,7 +165,7 @@ module.exports = {
   },
 
   attachmentHosts(gs, pi, engine) {
-    if (bereitsImSpiel(gs.players[pi] || {})) return [];   // v1166
+    if (bereitsImSpiel(gs, pi)) return [];   // v1166
     return attachmentHostsFor(gs, pi, engine);
   },
 

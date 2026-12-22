@@ -41,7 +41,7 @@ module.exports = {
     if (hero.ascensionReady) return false;
     if (!ARTHOR_ASCENSION_ITEMS.includes(cardName)) return false;
     const alreadyHas = engine.cardInstances.some(c =>
-      c.owner === pi && c.zone === 'support' &&
+      c.owner === pi && c.zone === 'support' && !c.faceDown &&
       c.heroIdx === hi && c.name === cardName);
     return !alreadyHas;
   },
@@ -51,7 +51,7 @@ module.exports = {
     let count = 0;
     for (const n of ARTHOR_ASCENSION_ITEMS) {
       if (engine.cardInstances.some(c =>
-          c.owner === pi && c.zone === 'support' &&
+          c.owner === pi && c.zone === 'support' && !c.faceDown &&
           c.heroIdx === hi && c.name === n)) count++;
     }
     return count / ARTHOR_ASCENSION_ITEMS.length;
@@ -105,7 +105,7 @@ module.exports = {
 
       // Check for White Eye
       const hasWhiteEye = engine.cardInstances.some(c =>
-        c.owner === feld && c.zone === 'support' &&
+        c.owner === feld && c.zone === 'support' && !c.faceDown &&
         c.heroIdx === heroIdx && c.name === EYE_NAME,
       );
       const discardCount = hasWhiteEye ? 2 : 1;

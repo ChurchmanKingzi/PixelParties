@@ -103,7 +103,7 @@ function _findSourceInst(engine, pi, cardName) {
  */
 function _wildurWirkt(engine, pi) {
   return engine.cardInstances.some(c =>
-    c.name === CARD_NAME && c.zone === 'support' && (c.controller ?? c.owner) === pi
+    c.name === CARD_NAME && c.zone === 'support' && !c.faceDown && (c.controller ?? c.owner) === pi
     && !engine.isCreatureEffectSuppressed(c, { honorNegStatusImmune: false }));
 }
 
@@ -170,7 +170,7 @@ function _uninstallRedirect(engine, pi) {
   const ps = engine.gs.players[pi];
   if (!ps || !ps[INSTALLED_FLAG]) return;
   const stillActive = engine.cardInstances.some(c =>
-    c.name === CARD_NAME && c.zone === 'support' && (c.controller ?? c.owner) === pi   // Kontrolle statt Seite (Styx 28.9.)
+    c.name === CARD_NAME && c.zone === 'support' && !c.faceDown && (c.controller ?? c.owner) === pi   // Kontrolle statt Seite (Styx 28.9.)
   );
   if (stillActive) return;
   delete ps[INSTALLED_FLAG];

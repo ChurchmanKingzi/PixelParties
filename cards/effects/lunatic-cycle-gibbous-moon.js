@@ -67,7 +67,7 @@ module.exports = {
       // Another Gibbous Moon still on this Hero? Keep the buff.
       const another = (engine.cardInstances || []).some(c =>
         c && c.id !== ctx.card.id && c.name === CARD_NAME
-        && c.zone === 'support' && c.owner === pi && c.heroIdx === hi);
+        && c.zone === 'support' && !c.faceDown && c.owner === pi && c.heroIdx === hi);
       if (another) return;
       // Only strip the buff if WE were its source.
       if (hero.buffs?.[BUFF]?.source === CARD_NAME) {

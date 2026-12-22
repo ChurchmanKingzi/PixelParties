@@ -38,6 +38,8 @@
 //    Helden, auch wenn die Cloak das Feld verlaesst.
 // ═══════════════════════════════════════════
 
+const { offeneSupportNamen } = require('./_hooks');
+
 const CARD_NAME = 'Cloak of Edge';
 const ATK_GAIN = 20;
 
@@ -63,11 +65,7 @@ module.exports = {
    * verhindert nur die zweite Kopie am selben Helden.
    */
   canEquipToHero(gs, pi, heroIdx, engine) {
-    const zones = gs.players[pi]?.supportZones?.[heroIdx] || [];
-    for (const slot of zones) {
-      if ((slot || []).includes(CARD_NAME)) return false;
-    }
-    return true;
+    return !offeneSupportNamen(gs, pi, heroIdx, engine).includes(CARD_NAME);
   },
 
   // ── Aktiver Effekt ────────────────────────────────────────────────

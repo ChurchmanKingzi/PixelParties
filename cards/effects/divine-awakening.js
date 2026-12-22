@@ -82,7 +82,7 @@ function legaleZiele(gs, pi, engine) {
  */
 function heroHasAwakening(engine, pi, heroIdx) {
   return engine.cardInstances.some(c =>
-    c.owner === pi && c.zone === 'support' && c.heroIdx === heroIdx
+    c.owner === pi && c.zone === 'support' && !c.faceDown && c.heroIdx === heroIdx
     && c.name === CARD_NAME);
 }
 

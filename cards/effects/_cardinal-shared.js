@@ -74,6 +74,7 @@ async function _checkCardinalWin(ctx) {
         const inst = (engine.cardInstances || []).find(c => c.zone === 'support'
           && c.name === slot[0] && c.heroIdx === hi && c.zoneSlot === zi
           && engine.physicalSide(c) === side);
+        if (inst?.faceDown) continue;   // verdeckt: keine Identität
         // Eine negierte Illusion (Omikron: „its effects are negated …") zaehlt nicht als Cardinal Beast fuer den Sieg.
         if (inst && engine.isCreatureEffectSuppressed(inst, { honorNegStatusImmune: false })) continue;
         const wer = inst ? (inst.controller ?? inst.owner) : side;

@@ -72,7 +72,7 @@ function anhaengselZiele(engine, owner, heroIdx) {
   const db = engine._getCardDB();
   const ziele = [];
   for (const inst of engine.cardInstances) {
-    if (inst.zone !== 'support' || inst.owner !== owner || inst.heroIdx !== heroIdx) continue;
+    if (inst.zone !== 'support' || inst.faceDown || inst.owner !== owner || inst.heroIdx !== heroIdx) continue;
     if (inst.counters?.immovable || inst.counters?._cardinalImmune) continue;
     const cd = engine.getEffectiveCardData?.(inst) || db[inst.name];
     if (!cd) continue;

@@ -67,7 +67,7 @@ function collectBoardTargets(engine, selfId) {
   }
   for (const inst of engine.cardInstances) {
     if (inst.id === selfId) continue;                 // die Bombe ist schon weg
-    if (inst.zone !== 'support') continue;
+    if (inst.zone !== 'support' || inst.faceDown) continue;
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     creatures.push(inst);

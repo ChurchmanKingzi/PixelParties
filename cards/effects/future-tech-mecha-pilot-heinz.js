@@ -59,7 +59,7 @@ function ausgeruesteteNamen(engine, seite, heroIdx, ausser) {
   const db = engine._getCardDB();
   const namen = new Set();
   for (const c of engine.cardInstances || []) {
-    if (c.zone !== ZONES.SUPPORT || c.heroIdx !== heroIdx || c.id === ausser) continue;
+    if (c.zone !== ZONES.SUPPORT || c.faceDown || c.heroIdx !== heroIdx || c.id === ausser) continue;
     if (engine.physicalSide(c) !== seite) continue;
     if (engine.countsAsAbilityInZone && engine.countsAsAbilityInZone(c.name, c)) continue;
     const cd = engine.getEffectiveCardData(c) || db[c.name];

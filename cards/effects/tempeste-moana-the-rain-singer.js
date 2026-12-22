@@ -53,7 +53,7 @@ function zaehleCreatures(engine) {
   const db = engine._getCardDB();
   let n = 0;
   for (const c of engine.cardInstances) {
-    if (c.zone !== 'support') continue;
+    if (c.zone !== 'support' || c.faceDown) continue;
     if (!c.counters?._moanaCreature) continue;
     if (!isOriginalEquipOrAttach(db[c.name])) continue;
     const eff = engine.getEffectiveCardData(c);
@@ -74,7 +74,7 @@ module.exports = {
       if (ctx.toZone !== 'support') return;
       const inst = ctx.enteringCard;
       const engine = ctx._engine;
-      if (!inst || inst.zone !== 'support') return;
+      if (!inst || inst.zone !== 'support' || inst.faceDown) return;
       if (inst.counters?._cardDataOverride || inst.counters?._moanaCreature || inst.counters?._moanaSchlaf) return;   // `_moanaSchlaf`: umgesetzte schlafende Creature, erwacht von selbst
       const db = engine._getCardDB();
       const cd = db[inst.name];

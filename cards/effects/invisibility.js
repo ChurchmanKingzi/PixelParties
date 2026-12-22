@@ -349,7 +349,7 @@ module.exports = {
       const otherInvisibilities = engine.cardInstances.some(c =>
         c.id !== card.id
         && c.name === CARD_NAME
-        && c.zone === 'support'
+        && c.zone === 'support' && !c.faceDown
         && c.owner === hostOwner
         && c.heroIdx === hostHeroIdx,
       );

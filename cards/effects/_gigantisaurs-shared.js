@@ -61,7 +61,7 @@ const ARCHETYPE = 'Gigantisaurs';
 function heroHasGigantisaur(engine, pi, heroIdx, selfInstId = null) {
   const cardDB = engine._getCardDB();
   for (const c of engine.cardInstances) {
-    if (c.zone !== 'support') continue;
+    if (c.zone !== 'support' || c.faceDown) continue;
     if (engine.physicalSide(c) !== pi) continue;   // N5-03: die Zonen eines Helden sind seitengebunden (Brettseite), nicht kontrollgebunden - wie `uebernahmeUnzulaessig`
     if (c.heroIdx !== heroIdx) continue;
     if (selfInstId && c.id === selfInstId) continue;

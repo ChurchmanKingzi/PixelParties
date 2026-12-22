@@ -38,7 +38,7 @@ function _hoptKey(pi, heroIdx) {
 function _heroHasBigCreature(engine, pi, heroIdx) {
   const cardDB = engine._getCardDB();
   for (const inst of engine.cardInstances) {
-    if (inst.zone !== 'support') continue;
+    if (inst.zone !== 'support' || inst.faceDown) continue;
     if ((inst.controller ?? inst.owner) !== pi) continue;
     if (inst.heroIdx !== heroIdx) continue;
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)

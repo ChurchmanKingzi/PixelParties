@@ -84,7 +84,7 @@ function countUsableHealSources(engine, pi) {
 }
 
 const { candidateHosts, pickAttachmentHost, placeAttachment } = require('./_attachment-shared');
-const { heldSeite } = require('./_hooks');
+const { heldSeite, offeneSupportNamen } = require('./_hooks');
 const { opponentOfGs } = require('./_opp');   // Als Befund 29.9.: Brettseite geliehener Helden
 const CARD_NAME = 'Overheal Shock';
 
@@ -140,8 +140,7 @@ module.exports = {
       // loeschen, waehrend die Karte in der Zone bleibt; nachlegen waere
       // dort genauso vergeblich).
       if (ps?.heroes?.[t.heroIdx]?.statuses?.healReversed) return true;
-      const zones = ps?.supportZones?.[t.heroIdx] || [];
-      return zones.some(slot => (slot || []).includes('Overheal Shock'));
+      return offeneSupportNamen(engine.gs, t.owner, t.heroIdx, engine).includes('Overheal Shock');
     };
     const heroEntries = targets.filter(t => t.type === 'hero');
     // Prefer heroes without OHS already.
@@ -169,7 +168,7 @@ module.exports = {
     // (Erste-Runden-Schutz: Spielgestalter-Entscheidung 16.11.2026 — spielbar, die Karte verpufft in `onPlay`: `equip_blocked`.)
     const ops = gs.players[oi];
     const heroFilter = (h, hi) => !h.statuses?.healReversed
-      && !(ops?.supportZones?.[hi] || []).some(slot => (slot || []).includes(CARD_NAME));
+      && !offeneSupportNamen(gs, oi, hi, engine).includes(CARD_NAME);
     return candidateHosts(gs, pi, engine, { sides: [oi], heroFilter }).length > 0;
   },
   inherentAction(gs, pi, heroIdx, engine) {
@@ -294,7 +293,7 @@ module.exports = {
       // die schon healReversed tragen oder ein Overheal Shock haben, sind
       // keine Ziele (wie bisher).
       const heroFilter = (h, hi) => !h.statuses?.healReversed
-        && !(ops.supportZones?.[hi] || []).some(slot => (slot || []).includes(CARD_NAME));
+        && !offeneSupportNamen(gs, oi, hi, engine).includes(CARD_NAME);
       const host = await pickAttachmentHost(ctx, CARD_NAME, {
         sides: [oi], heroFilter,
         ignoreDropHints: true,

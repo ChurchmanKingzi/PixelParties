@@ -26,7 +26,7 @@
 
 const { candidateHosts, attachmentHostsFor, attachToHero } = require('./_attachment-shared');
 const { opponentOfGs } = require('./_opp');
-const { isAttackSpellOrCreatureSource } = require('./_hooks');
+const { isAttackSpellOrCreatureSource, offeneSupportNamen } = require('./_hooks');
 
 const CARD_NAME = 'Stoneskin';
 const REDUCTION = 100;
@@ -49,7 +49,7 @@ module.exports = {
     const targets = promptData?.validTargets || [];
     const eigene = targets.filter(t => t.type === 'hero' && t.owner === cpuIdx && !t.ineligible);
     if (eigene.length === 0) return undefined;
-    const traegt = (t) => (engine.gs.players[t.owner]?.supportZones?.[t.heroIdx] || []).some(z => (z || []).includes(CARD_NAME));
+    const traegt = (t) => offeneSupportNamen(engine.gs, t.owner, t.heroIdx, engine).includes(CARD_NAME);
     const maxHp = (t) => engine.gs.players[t.owner]?.heroes?.[t.heroIdx]?.maxHp || 0;
     const rang = [...eigene].sort((a, b) => (traegt(a) - traegt(b)) || (maxHp(b) - maxHp(a)));
     return [rang[0].id];

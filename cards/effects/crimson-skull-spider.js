@@ -33,7 +33,7 @@ const PER_SPIDER_BONUS = 40;
 /** Already-controlled singleton check. */
 function alreadyControlled(engine, pi) {
   for (const inst of engine.cardInstances) {
-    if (inst.zone !== 'support') continue;
+    if (inst.zone !== 'support' || inst.faceDown) continue;
     if ((inst.controller ?? inst.owner) !== pi) continue;
     if (inst.name === CARD_NAME) return true;
   }

@@ -18,7 +18,7 @@
 //  as inst.counters._circleBonus for cleanup.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, offeneSupportNamen } = require('./_hooks');
 const { checkArthorAscension } = require('./_arthor-shared');
 
 const CARD_NAME = 'Summoning Circle';
@@ -29,9 +29,8 @@ module.exports = {
   activeIn: ['support'],
 
   /** Only 1 Summoning Circle per hero. */
-  canEquipToHero(gs, playerIdx, heroIdx) {
-    const supportZones = gs.players[playerIdx]?.supportZones?.[heroIdx] || [];
-    return !supportZones.some(slot => (slot || []).includes(CARD_NAME));
+  canEquipToHero(gs, playerIdx, heroIdx, engine) {
+    return !offeneSupportNamen(gs, playerIdx, heroIdx, engine).includes(CARD_NAME);
   },
 
   hooks: {

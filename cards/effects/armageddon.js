@@ -108,6 +108,7 @@ function zaehleKreaturen(engine, p) {
       if (!name) return;
       const inst = engine.cardInstances.find(c => c.zone === 'support'
         && c.owner === seite && c.heroIdx === hi && c.zoneSlot === si);
+      if (inst?.faceDown) return;   // verdeckt: keine Identität, keine Kreatur
       const cd = (inst ? engine.getEffectiveCardData(inst) : null) || engine._getCardDB()[name] || {};   // wirksame Daten (Als Sweep 9.10.)
       if (!hasCardType(cd, 'Creature') && !hasCardType(cd, 'Token')) return;
       if ((inst ? (inst.controller ?? inst.owner) : seite) === p) n++;
@@ -196,6 +197,7 @@ function kreaturenNachSchlag(engine, p, dmg) {
       if (!name) return;
       const inst = engine.cardInstances.find(c => c.zone === 'support'
         && c.owner === seite && c.heroIdx === hi && c.zoneSlot === si);
+      if (inst?.faceDown) return;   // verdeckt: keine Identität, keine Kreatur
       const basis = engine._getCardDB()[name] || {};
       const kreatur = inst ? istKreatur(engine, inst)
         : (hasCardType(basis, 'Creature') || hasCardType(basis, 'Token'));

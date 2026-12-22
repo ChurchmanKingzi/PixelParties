@@ -114,7 +114,7 @@ function getEligibleCreatures(engine, pi, maxCreatureLevel) {
   const cardDB = engine._getCardDB();
   const targets = [];
   for (const inst of engine.cardInstances) {
-    if (inst.controller !== oppIdx || inst.zone !== 'support') continue;
+    if (inst.controller !== oppIdx || inst.zone !== 'support' || inst.faceDown) continue;
     if (engine.isCreatureImmune(inst, 'targeting_immune')) continue;
     if (engine.isCreatureImmune(inst, 'control_immune')) continue;
     if (engine.controlIsLocked(inst)) continue;   // Als Ruling (Al 26.10.): „Control of this Creature cannot change" (Creepy Villager) — nicht waehlbar, kein Verbrauch

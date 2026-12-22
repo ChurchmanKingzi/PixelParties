@@ -47,7 +47,7 @@ function heroCanAcceptFighting(ps, heroIdx, engine, side) {
 function heroHasEquipment(ps, heroIdx, cardDB, engine) {
   for (let si = 0; si < (ps.supportZones[heroIdx] || []).length; si++) {
     const slot = (ps.supportZones[heroIdx] || [])[si] || [];
-    if (slot.length === 0) continue;
+    if (slot.length === 0 || engine?.platzVerdeckt?.(engine.gs.players.indexOf(ps), heroIdx, si)) continue;   // verdeckt: keine Identität
     if (engine) {
       // Use centralized equip detection (handles treatAsEquip, Hero-in-support, etc.)
       const inst = engine.cardInstances.find(c => c.owner !== undefined && c.zone === 'support' && c.heroIdx === heroIdx && c.zoneSlot === si);

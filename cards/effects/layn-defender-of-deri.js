@@ -95,7 +95,7 @@ module.exports = {
     if (hero.ascensionReady) return false;
     if (cardName !== LAYN_ASCENSION_ITEM) return false;
     const alreadyHas = engine.cardInstances.some(c =>
-      c.owner === pi && c.zone === 'support' &&
+      c.owner === pi && c.zone === 'support' && !c.faceDown &&
       c.heroIdx === hi && c.name === cardName);
     return !alreadyHas;
   },
@@ -103,7 +103,7 @@ module.exports = {
   // CPU evaluator: 0 or 1 — binary for Layn (only one required item).
   ascensionProgress(engine, pi, hi) {
     const has = engine.cardInstances.some(c =>
-      c.owner === pi && c.zone === 'support' &&
+      c.owner === pi && c.zone === 'support' && !c.faceDown &&
       c.heroIdx === hi && c.name === LAYN_ASCENSION_ITEM);
     return has ? 1 : 0;
   },

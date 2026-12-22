@@ -35,7 +35,7 @@ function maybeDisableAscension(engine, pi, heroIdx, excludeInstId) {
     c.id !== excludeInstId &&
     c.name === CARD_NAME &&
     c.owner === pi &&
-    c.zone === 'support' &&
+    c.zone === 'support' && !c.faceDown &&
     c.heroIdx === heroIdx,
   );
 

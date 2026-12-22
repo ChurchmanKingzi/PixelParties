@@ -47,7 +47,7 @@ function beuteliste(engine, oi) {
   for (const inst of engine.cardInstances) {
     // Kontrolle statt Seite (Styx 28.9.): eigene seitenfremd beschworene
     // Kreaturen sind keine Beute.
-    if ((inst.controller ?? inst.owner) !== oi || inst.zone !== 'support') continue;
+    if ((inst.controller ?? inst.owner) !== oi || inst.zone !== 'support' || inst.faceDown) continue;
     if (inst.stolenBy != null) continue;
     if (engine.isEquipInZone(inst.name, inst)) continue;
     const cd = engine.getEffectiveCardData(inst);

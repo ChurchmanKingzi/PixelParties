@@ -48,7 +48,7 @@ module.exports = {
       if (engine.kopienAnKontrolliertenHelden(playerIdx, c => c.name === 'Intrude') > 0) return false;
     } else if (engine) {
       if (engine.cardInstances.some(c =>
-        (c.controller ?? c.owner) === playerIdx && c.zone === 'support' && c.name === 'Intrude'   // Kontrolle statt Seite (Styx 28.9.)
+        (c.controller ?? c.owner) === playerIdx && c.zone === 'support' && !c.faceDown && c.name === 'Intrude'   // Kontrolle statt Seite (Styx 28.9.)
       )) return false;
     } else {
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {

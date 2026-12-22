@@ -85,7 +85,7 @@ module.exports = {
     if (!ps) return undefined;
 
     const skaInst = engine.cardInstances.find(c =>
-      c.zone === 'support' && c.name === CARD_NAME
+      c.zone === 'support' && !c.faceDown && c.name === CARD_NAME
       && (c.controller ?? c.owner) === cpuIdx
     );
     if (!skaInst) return undefined;

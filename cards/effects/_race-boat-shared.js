@@ -163,7 +163,7 @@ const KAPITAEN_PREIS = 4;
 function kapitaenAktiv(engine, seite) {
   if (engine && Array.isArray(engine.cardInstances)) {
     for (const inst of engine.cardInstances) {
-      if (inst.name !== KAPITAEN || inst.zone !== 'support') continue;
+      if (inst.name !== KAPITAEN || inst.zone !== 'support' || inst.faceDown) continue;
       if (inst.counters?.negated || inst.counters?.nulled) continue;
       let side = seite;
       try { side = engine.physicalSide(inst); } catch { side = inst.owner; }

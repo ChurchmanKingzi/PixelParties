@@ -227,6 +227,7 @@ module.exports = {
     const supZones = ps.supportZones[deadHeroIdx] || [];
     for (let zi = 0; zi < supZones.length; zi++) {
       const slot = supZones[zi] || [];
+      if (engine.platzVerdeckt(pi, deadHeroIdx, zi)) continue;   // verdeckt: keine Identität
       for (let ci = slot.length - 1; ci >= 0; ci--) {
         const cardName = slot[ci];
         const cd = cardDB[cardName];

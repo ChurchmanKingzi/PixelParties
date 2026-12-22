@@ -123,7 +123,7 @@ function stackAt(engine, pi, heroIdx, slotIdx, feld = pi) {
   const cardDB = engine._getCardDB();
   const out = [];
   for (const inst of engine.cardInstances || []) {
-    if (inst.zone !== 'support') continue;
+    if (inst.zone !== 'support' || inst.faceDown) continue;
     if ((inst.controller ?? inst.owner) !== pi) continue;
     // Styx 28.9.: Platz auf der Gegenspalte (uebernommener Held) — nur
     // die Kreaturen, die dort PHYSISCH stehen.
