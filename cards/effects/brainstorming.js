@@ -33,11 +33,12 @@
 
 const CARD_NAME = 'Brainstorming';
 const GRUPPE = 4;
+const { ablageNamen, ablagePlatz } = require('./_future-tech-shared');
 
-/** Namen, die MINDESTENS viermal im Ablagestapel liegen. */
-function namensGruppen(ps) {
+/** Namen, die MINDESTENS viermal im Ablagestapel liegen (umbenannte Prototypes unter ihrem geliehenen Namen). */
+function namensGruppen(gs, pi) {
   const zaehler = {};
-  for (const n of (ps?.discardPile || [])) zaehler[n] = (zaehler[n] || 0) + 1;
+  for (const n of ablageNamen(gs, pi)) zaehler[n] = (zaehler[n] || 0) + 1;
   return Object.keys(zaehler).filter(n => zaehler[n] >= GRUPPE).sort();
 }
 
@@ -56,7 +57,7 @@ module.exports = {
   spellPlayCondition(gs, pi, engine) {
     // Distracting Crystal fuer JEDEN Weg (auch Leih-/Kopierwege wie Skeleton Wizard, Dajan, Tuscan Mystic, die nur diese Bedingung lesen).
     if (engine && require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi)) return false;
-    return namensGruppen(gs.players[pi]).length > 0;
+    return namensGruppen(gs, pi).length > 0;
   },
 
   // „This counts as an additional Action."
@@ -70,7 +71,7 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps) return;
 
-      const gruppen = namensGruppen(ps);
+      const gruppen = namensGruppen(gs, pi);
       if (gruppen.length === 0) { gs._spellCancelled = true; return; }
       if ((ps.mainDeck || []).length === 0) { gs._spellCancelled = true; return; }
 
@@ -120,7 +121,7 @@ module.exports = {
       // Nach der Suche neu bestimmen: die gesuchte Karte kam aus dem
       // DECK, der Ablagestapel ist unveraendert — aber ein Effekt
       // waehrend der Suche koennte ihn angefasst haben.
-      const gruppenJetzt = namensGruppen(ps);
+      const gruppenJetzt = namensGruppen(gs, pi);
       if (gruppenJetzt.length === 0) { engine.sync(); return; }
 
       let name = gruppenJetzt[0];
@@ -147,14 +148,16 @@ module.exports = {
         // den es nicht mehr gibt (Weathercock-Lehre; „Future Tech Copy
         // Device" macht es an derselben Kante genauso). Mein erster
         // Entwurf hatte die Reihenfolge andersherum.
+        const karte = ps.discardPile[ablagePlatz(gs, pi, name)];   // gedruckter Name
+        if (!karte) break;
         engine._broadcastEvent('play_pile_transfer', {
-          owner: pi, cardName: name, from: 'discard', to: 'deck',
+          owner: pi, cardName: karte, from: 'discard', to: 'deck',
           sfx: 'draw',   // v1122: Woosh je Karte (Al)
         });
         await engine._delay(180);
-        const genommen = await engine.takeFromPile(pi, 'discard', name, { source: CARD_NAME });
+        const genommen = await engine.takeFromPile(pi, 'discard', ablagePlatz(gs, pi, name), { source: CARD_NAME });
         if (!genommen) break;
-        engine.legeInStapel(pi, 'deck', name, { still: true });   // Flug oben, Mischen danach
+        engine.legeInStapel(pi, 'deck', genommen.name, { still: true });   // Flug oben, Mischen danach
       }
       await engine._delay(220);
       engine.shuffleDeck(pi, 'main');

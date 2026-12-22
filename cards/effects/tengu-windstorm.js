@@ -89,6 +89,7 @@ const { inFlightSpellMultiset } = require('./_log-scan-shared.js');
 
 const { payRebelliokaiCost } = require('./_rebelliokai-shared');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
+const { ablagePlatz } = require('./_future-tech-shared');   // auch eine Prototypes, die gerade so heißt, bezahlt die Kosten
 
 const CARD_NAME = 'Tengu Windstorm';
 const COST_NAME = 'Rebelliokai Terror Tengu';
@@ -441,7 +442,7 @@ module.exports = {
     // Ablage-Ausgangssperre (Staff of the Teleporter, nicht bezahlte Eye-of-Ren-Sperre — beide hart): `payRebelliokaiCost` zahlt synchron — die Kosten wären unzahlbar (Spielgestalter-Entscheidung 18.11.2026:
     // ein gesperrter Weg ist nicht wählbar; hier ist es der einzige Weg → Karte nicht spielbar, statt wirkungslos auf der Hand zu bleiben).
     if (engine && ablageAusgangGesperrt(engine, pi)) return false;
-    return (ps?.discardPile || []).indexOf(COST_NAME) >= 0;
+    return ablagePlatz(gs, pi, COST_NAME) >= 0;
   },
 
   // ★ W4b (Al, Welle 4): die Kosten („Delete 1 … from your discard pile to play this card") werden VOR dem Reaktionsfenster
@@ -454,7 +455,7 @@ module.exports = {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     const ps = engine.gs.players[pi];
-    if (!ps || (ps.discardPile || []).indexOf(COST_NAME) < 0) return false;
+    if (!ps || ablagePlatz(engine.gs, pi, COST_NAME) < 0) return false;
     // Ohne legales Ziel wird nichts bezahlt (wie bisher: „no legal targets → no cost paid").
     if (_collectBoardTargets(engine.gs, engine).length === 0) {
       engine.log('tengu_windstorm_fizzle', { player: ps.username, reason: 'no_targets' });
@@ -547,7 +548,7 @@ module.exports = {
       // discard. Defensive re-check guards against a parallel reaction
       // having moved Tengu during the target prompt.
       if (!vorab) {
-        if ((ps.discardPile || []).indexOf(COST_NAME) < 0) {
+        if (ablagePlatz(gs, pi, COST_NAME) < 0) {
           gs._spellCancelled = true;
           return;
         }

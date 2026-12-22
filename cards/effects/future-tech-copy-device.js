@@ -75,7 +75,7 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 const { hasCardType, heroCanBeEquipped } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const {
-  istFutureTech, waehleAusNamen, setzeAblageAlias, loescheAblageAlias,
+  istFutureTech, waehleAusNamen, setzeAblageAlias, loescheAblageAlias, ablageNamen,
 } = require('./_future-tech-shared');
 
 const CARD_NAME = 'Future Tech Copy Device';
@@ -223,13 +223,17 @@ function equipPlaetze(engine, pi, name, sk) {
  * richtig. Der Riegel macht daraus eine bewusste Antwort.
  */
 let _filterLaeuft = false;
+/** Ablage-Plätze, deren Karte gerade einen „Future Tech"-Namen trägt, außer „Future Tech Copy Device" (umbenannte Prototypes zählt mit ihrem geliehenen Namen; kopiert wird der ORIGINALE). */
+function waehlbarePlaetze(gs, pi) {
+  return ablageNamen(gs, pi).map((n, i) => (istFutureTech(n) && n !== CARD_NAME ? i : -1)).filter(i => i >= 0);
+}
 function kopierbareNamen(engine, pi) {
   if (_filterLaeuft) return [];
   const gs = engine.gs;
   const ps = gs.players[pi];
   if (!ps) return [];
   const cardDB = engine._getCardDB();
-  const namen = [...new Set((ps.discardPile || []).filter(istFutureTech))];
+  const namen = [...new Set(waehlbarePlaetze(gs, pi).map(i => ps.discardPile[i]))];
 
   _filterLaeuft = true;
   try {
@@ -430,7 +434,7 @@ module.exports = {
     // taugliche Namen. Diese EINE Wahl ist abbrechbar — sie IST die
     // Aktivierung (Als Grundsatz von Control Device: „Die Wahlfreiheit
     // liegt im Aktivieren"). Alles danach ist bindend.
-    const ablageEintraege = (ps.discardPile || []).filter(n => kandidaten.includes(n));
+    const ablageEintraege = waehlbarePlaetze(gs, pi).map(i => ps.discardPile[i]).filter(n => kandidaten.includes(n));
     const gewaehlt = await waehleAusNamen(engine, pi, ablageEintraege, {
       source: 'discard',
       title: CARD_NAME,
@@ -440,7 +444,10 @@ module.exports = {
     if (!gewaehlt) return { cancelled: true };
     if (!engine.claimHOPT(HOPT_KEY, pi)) return { cancelled: true };
 
-    const idx = (ps.discardPile || []).lastIndexOf(gewaehlt);
+    // Bei mehreren Kopien zuerst eine nicht umbenannte.
+    const heissen = ablageNamen(gs, pi);
+    const plaetze = waehlbarePlaetze(gs, pi).filter(i => ps.discardPile[i] === gewaehlt);
+    const idx = plaetze.filter(i => heissen[i] === gewaehlt).pop() ?? plaetze.pop() ?? -1;
     if (idx < 0) return { cancelled: true };      // Zustand hat sich verschoben
 
     // ★ KOSTEN JETZT RECHNEN, VOR DEM UMBUCHEN (Als Fehlerbericht
@@ -501,7 +508,7 @@ module.exports = {
           gs._spellPlacedOnBoard = true;
         }
       } else {
-        await sk.resolve(engine, pi, [], []);
+        await sk.resolve(engine, pi, [], [], { alsKopie: true });
       }
     } finally {
       if (isSeat(gs, vorherigerZwang)) gs._forcedCommitPlayer = vorherigerZwang;

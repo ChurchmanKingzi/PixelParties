@@ -26,7 +26,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
-const { waehleAusNamen } = require('./_future-tech-shared');
+const { waehleAusNamen, ablageNamen } = require('./_future-tech-shared');
 
 const CARD_NAME = 'Blueprints';
 
@@ -34,6 +34,9 @@ const CARD_NAME = 'Blueprints';
  * Namen, die in der Ablage liegen UND noch eine Kopie im Deck haben.
  * EINE Quelle für Gate und Galerie — sonst leuchtet eine Wahl auf, die
  * anschließend nichts bewirkt.
+ *
+ * Name = wie die Karte gerade HEISST (umbenannte Prototypes, Spielgestalter
+ * 22.12.2026), Kartentyp = der gedruckte.
  */
 function gueltigeVorlagen(gs, pi, engine) {
   const ps = gs.players[pi];
@@ -42,12 +45,14 @@ function gueltigeVorlagen(gs, pi, engine) {
   const imDeck = new Set(ps.mainDeck || []);
   const gesehen = new Set();
   const out = [];
-  for (const n of (ps.discardPile || [])) {
+  const namen = ablageNamen(gs, pi);
+  for (let i = 0; i < namen.length; i++) {
+    const n = namen[i];
     if (gesehen.has(n)) continue;
-    gesehen.add(n);
-    const cd = db[n];
+    const cd = db[ps.discardPile[i]];
     if (!cd || !hasCardType(cd, 'Artifact')) continue;
     if (!imDeck.has(n)) continue;
+    gesehen.add(n);
     out.push(n);
   }
   return out;

@@ -3207,7 +3207,12 @@ class GameEngine {
       await this.deleteFromPile(fromOwnerIdx, 'discard', cardName, { source: 'Vampire on Fire', sourceOwner: this.opponentOf(toPlayerIdx) });
       return null;
     }
-    fromPs.discardPile.splice(fromPs.discardPile.indexOf(cardName), 1);
+    {
+      const _platz = this._ablagePlatzGedruckt(fromPs, fromOwnerIdx, cardName);
+      const _platzInst = this._ablageInstanzAnPlatz(fromOwnerIdx, _platz);
+      fromPs.discardPile.splice(_platz, 1);
+      if (_platzInst) this._untrackCard(_platzInst.id);   // sonst erbte die nächste gleichnamige Karte ihren geliehenen Namen/ihre Einmal-Sperre
+    }
     toPs.hand.push(cardName);
 
     const inst = this._trackCard(cardName, toPlayerIdx, 'hand');
@@ -26276,7 +26281,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // dieselbe, die die Level-Tore als waehlbar sahen (v1443).
     const idx = typeof what === 'number' ? what
       : (opts.last ? arr.lastIndexOf(what)
-        : (pile === 'discard' || pile === 'deleted') ? this._letheLowestStampIdx(ps, pile, what)
+        : pile === 'discard' ? this._ablagePlatzGedruckt(ps, pi, what)
+        : pile === 'deleted' ? this._letheLowestStampIdx(ps, pile, what)
           : arr.indexOf(what));
     if (idx < 0 || idx >= arr.length) return null;
     const name = arr[idx];
@@ -26329,7 +26335,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // dieselbe, die die Level-Tore als waehlbar sahen (v1443).
     const idx = typeof what === 'number' ? what
       : (opts.last ? arr.lastIndexOf(what)
-        : (pile === 'discard' || pile === 'deleted') ? this._letheLowestStampIdx(ps, pile, what)
+        : pile === 'discard' ? this._ablagePlatzGedruckt(ps, pi, what)
+        : pile === 'deleted' ? this._letheLowestStampIdx(ps, pile, what)
           : arr.indexOf(what));
     if (idx < 0 || idx >= arr.length) return null;
     const name = arr[idx];
@@ -26351,7 +26358,33 @@ this._deathWatch = (this._deathWatchStack || []).length
     return this._takeFromPileCore(pi, ps, arr, pile, idx, name, opts);
   }
 
+  /**
+   * Die Ablage-Instanz, die zu Platz `idx` gehört (k-ter gleichnamiger Platz = k-te Instanz, wie `getDiscardEntries`) — nur für Karten, bei denen die Kopien unterscheidbar
+   * sind: umbenannt (`_ftAliase`: Future Tech Prototypes/Copy Device) oder mit eigenem Ablage-Effekt (`discardEffect`, Einmal-Sperre je Instanz). `undefined` = Kopien gleichwertig
+   * (der Aufrufer nimmt irgendeine), `null` = für diesen Platz gibt es keine Instanz. VOR der Entnahme aufrufen.
+   */
+  _ablageInstanzAnPlatz(pi, idx) {
+    const ps = this.gs.players[pi];
+    const name = ps?.discardPile?.[idx];
+    if (!name) return undefined;
+    if (!(ps._ftAliase || []).some(a => a && a.turn === this.gs.turn && a.echt === name) && !loadCardEffect(name)?.discardEffect) return undefined;
+    let k = 0;
+    for (let i = 0; i < idx; i++) if (ps.discardPile[i] === name) k++;
+    return this.cardInstances.filter(c => c.zone === 'discard' && c.name === name && (c.originalOwner ?? c.owner) === pi)[k] || null;
+  }
+
+  /** Platz einer Karte mit GEDRUCKTEM Namen `name` in der Ablage: bei umbenannten Kopien (Prototypes, Copy Device) zuerst eine nicht umbenannte. */
+  _ablagePlatzGedruckt(ps, pi, name) {
+    if (ps._ftAliase?.length) {
+      const namen = require('./_future-tech-shared').ablageNamen(this.gs, pi);
+      const i = namen.findIndex((n, k) => n === name && ps.discardPile[k] === name);
+      if (i >= 0) return i;
+    }
+    return this._letheLowestStampIdx(ps, 'discard', name);
+  }
+
   _takeFromPileCore(pi, ps, arr, pile, idx, name, opts) {
+    const _platzInst = pile === 'discard' ? this._ablageInstanzAnPlatz(pi, idx) : undefined;
     this._letheTakeAt(ps, pile, idx);   // v1443: Stempel GENAU dieses Platzes
     arr.splice(idx, 1);
     if (pile === 'discard') this._rueckkehrBuchen(name);   // The White Eye: zurück in die Ablage (geplatzter Griff) ist kein neues Ablegen (`_rueckkehrBuch`)
@@ -26377,7 +26410,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (pile === 'hand') this._handAbgangAbgleich();
     if (pile === 'deck' && idx === 0 && ps.deckTopVisible && ps.deckTopVisible.length > 0) ps.deckTopVisible.shift();
     if (pile === 'discard' || pile === 'deleted') {
-      const orphan = this.cardInstances.find(c => c.owner === pi && c.zone === pile && c.name === name);
+      const orphan = _platzInst !== undefined ? _platzInst : this.cardInstances.find(c => c.owner === pi && c.zone === pile && c.name === name);
       if (orphan) this._untrackCard(orphan.id);
     }
     if (pile === 'deck' && opts.shuffle) this._shuffleKostenVorlauf(pi, 'main', opts._kostenVorlauf);
@@ -26735,7 +26768,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ps = this.gs.players[pi];
     if (!ps) return false;
     if (pile === 'discard') {
-      const inst = this.cardInstances.find(c => c.owner === pi && c.zone === 'discard' && c.name === cardName);
+      // `opts.platz`: genau diese Kopie (umbenannte Prototypes als Kosten); sonst bei unterscheidbaren Kopien zuerst eine nicht umbenannte.
+      const _platzInst = this._ablageInstanzAnPlatz(pi, opts.platz ?? this._ablagePlatzGedruckt(ps, pi, cardName));
+      const inst = _platzInst !== undefined ? _platzInst : this.cardInstances.find(c => c.owner === pi && c.zone === 'discard' && c.name === cardName);
       if (inst) {
         const before = (ps.deletedPile || []).length;
         await this.actionMoveCard(inst, ZONES.DELETED, -1, -1, { source: opts.source, sourceOwner: opts.sourceOwner });
@@ -26761,14 +26796,15 @@ this._deathWatch = (this._deathWatchStack || []).length
       this._pileFlight(pi, cardName, 'hand', 'deleted', { fromHandIdx: handIdx, ...opts.flug });
       _flugVorab = true;
     }
-    const taken = await this.takeFromPile(pi, pile, handIdx >= 0 ? handIdx : cardName, opts);
+    const taken = await this.takeFromPile(pi, pile, handIdx >= 0 ? handIdx : (pile === 'discard' && opts.platz >= 0 ? opts.platz : cardName), opts);
     if (!taken) return false;
-    // „deleted from anywhere"-Rettung (Ash Worms, Cute Hydra): zwischen Entnahme und
+    // „would be deleted from anywhere"-Rettung (Cute Hydra): zwischen Entnahme und
     // Geloescht-Stapel — auch fuer Karten ohne verfolgte Instanz (Deck, Hand, Puzzle-Ablage).
+    // Rueckgabe `false`: eine gerettete Karte gilt NICHT als geloescht (Spielgestalter 22.12.2026) — Kosten sind damit nicht bezahlt.
     if (await this._tryBeforeDelete(taken.name, pi, { fromZone: pile, source: opts.source || null })) {
       this.log('delete_rescued', { player: ps.username, card: taken.name, source: opts.source || null });
       this.sync();
-      return true;
+      return false;
     }
     // W63c: eine gestohlene HANDkarte wird in den Loeschstapel ihres BESITZERS gelegt (Deck/Ablage-Karten gehoeren ohnehin dem Stapelbesitzer)
     const _loeschPs = (pile === 'hand') ? this.handKartenBesitzerPs(pi, taken.name) : ps;
@@ -35451,27 +35487,38 @@ this._deathWatch = (this._deathWatchStack || []).length
       return [];
     }
 
-    const available = [...(ps.discardPile || [])];
+    // Namen gelten so, wie die Karten in der Ablage GERADE HEISSEN (umbenannte Prototypes/Copy Device, `ablageNamen`); zurueck geht die gedruckte Karte.
+    // Ein gedruckter Name ohne passenden Platz (Aufrufer liest `discardPile` roh) zaehlt weiter. `opts.filter(gedruckterName)`: Bedingung an die Karte („Artifacts").
     const toRecycle = [];
-    for (const name of cardNames) {
-      const idx = available.indexOf(name);
-      if (idx < 0) continue;
-      available.splice(idx, 1);
-      toRecycle.push(name);
+    {
+      const { ablageNamen } = require('./_future-tech-shared');
+      const gedruckt = [...(ps.discardPile || [])];
+      const heissen = ablageNamen(this.gs, pi);
+      const frei = gedruckt.map((n) => !opts.filter || !!opts.filter(n));
+      for (const name of cardNames) {
+        const suche = (f) => gedruckt.findIndex((n, i) => frei[i] && f(n, i));
+        let idx = suche((n, i) => n === name && heissen[i] === name);
+        if (idx < 0) idx = suche((n, i) => heissen[i] === name);
+        if (idx < 0) idx = suche((n) => n === name);
+        if (idx < 0) continue;
+        frei[idx] = false;
+        toRecycle.push({ name: gedruckt[idx], inst: this._ablageInstanzAnPlatz(pi, idx) });
+      }
     }
     if (toRecycle.length === 0) return [];
 
     this._broadcastEvent('discard_to_deck_animation', {
-      owner: pi, cardNames: toRecycle,
+      owner: pi, cardNames: toRecycle.map(k => k.name),
     });
     await this._delay(200);
 
     const stepDelay = opts.stepDelayMs != null ? opts.stepDelayMs : 250;
     const source = opts.source || 'Recycle';
-    for (const name of toRecycle) {
+    for (const { name, inst } of toRecycle) {
       const idx = ps.discardPile.indexOf(name);
       if (idx < 0) continue;
       ps.discardPile.splice(idx, 1);
+      if (inst) this._untrackCard(inst.id);
       ps.mainDeck.push(name);
       this.log('card_recycled', {
         player: ps.username, card: name, by: source,
@@ -35494,7 +35541,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (opts.shuffle !== false && toRecycle.length > 0) {
       await this.noteShuffledBack(pi, toRecycle.length, source);
     }
-    return toRecycle;
+    return toRecycle.map(k => k.name);
   }
 
   /**

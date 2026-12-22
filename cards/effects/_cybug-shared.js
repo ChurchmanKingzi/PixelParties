@@ -20,6 +20,7 @@
 // ═══════════════════════════════════════════
 
 const { ZONES } = require('./_hooks');
+const { ablagePlatz } = require('./_future-tech-shared');
 
 /**
  * Delete 1 copy of `fuelCardName` from `pi`'s hand or deck (hand
@@ -97,8 +98,9 @@ async function recoverCybugFuel(engine, pi, fuelCardName, sourceName) {
   const ps = engine.gs.players[pi];
   if (!ps) return false;
   if (ps.handLocked) return false;
-  const idx = (ps.discardPile || []).indexOf(fuelCardName);
+  const idx = ablagePlatz(engine.gs, pi, fuelCardName);   // auch eine Prototypes, die gerade so heißt — auf die Hand geht die gedruckte Karte
   if (idx < 0) return false;
+  const karte = ps.discardPile[idx];
 
   // BOTH `toHandIdx` AND `finalHandSize` are required for the
   // client's hand-landing projection. The renderer falls back to the
@@ -108,16 +110,16 @@ async function recoverCybugFuel(engine, pi, fuelCardName, sourceName) {
   // index is `ps.hand.length` BEFORE the push.
   const toHandIdx = (ps.hand?.length || 0);
   engine._broadcastEvent('play_pile_transfer', {
-    owner: pi, cardName: fuelCardName,
+    owner: pi, cardName: karte,
     from: 'discard', to: 'hand',
     toHandIdx,
     finalHandSize: toHandIdx + 1,
   });
   if (!(await engine.takeFromPile(ps, 'discard', idx, { source: 'Cybug', toHand: true }))) return;   // v820: Stapel-Schicht
   if (!ps.hand) ps.hand = [];
-  await engine.handZugang(ps, fuelCardName, { von: 'ablage' });
+  await engine.handZugang(ps, karte, { von: 'ablage' });
   engine.log('cybug_recover', {
-    player: ps.username, card: fuelCardName, by: sourceName,
+    player: ps.username, card: karte, by: sourceName,
   });
   engine.sync();
   return true;

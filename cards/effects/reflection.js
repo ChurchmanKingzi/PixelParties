@@ -40,6 +40,7 @@
 
 const { STATUS_EFFECTS } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const { ablagePlatz } = require('./_future-tech-shared');
 
 const CARD_NAME = 'Reflection';
 const SHIELD = 'Shield of Wisdom';
@@ -140,7 +141,7 @@ module.exports = {
 
   /** Stufe 0, solange mindestens eine „Shield of Wisdom" in der Ablage des Surprise-Besitzers liegt. */
   surpriseLevelZero(gs, ownerIdx) {
-    return (gs.players[ownerIdx]?.discardPile || []).includes(SHIELD);
+    return ablagePlatz(gs, ownerIdx, SHIELD) >= 0;   // auch eine umbenannte Prototypes
   },
 
   /** CPU: annehmen, wann immer es geht (es kostet nichts); als neues Ziel der Held mit den meisten HP, sonst die Kreatur mit den meisten HP. */
