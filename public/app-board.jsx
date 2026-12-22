@@ -57535,6 +57535,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const handleConfirm = (e) => {
       if (e.key !== 'Enter' && e.code !== 'Space') return;
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      // Tutorial-Duell der Academy: die Rückfrage steht schon offen, während Rowan noch denkt — Enter blättert dann seine Gedanken (Textbox), nicht die Rückfrage
+      if (window._currentTutorialNum === 'academy' && !showSurrender && !showEndTurnConfirm && document.querySelector('.textbox-overlay')) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       // Puzzle-/Tutorial-Box: drei gleichrangige Knoepfe (Retry / Give Up /

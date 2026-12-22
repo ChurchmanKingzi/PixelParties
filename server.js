@@ -4564,6 +4564,7 @@ function academyLinesNamed(lines, first, last) {
 // Unbekannt/ungültig → null (normales Duell).
 // Skills der Academy-Figuren (geschlossenes Modul academy-skills.js): skillFx prüfen, Ausgangswerte, Wirkungen über runHooks.
 const academySkills = require('./academy-skills');
+const academyTutorial = require('./academy-tutorial');   // Tutorial-Duell auf der Fähre (geführte Schritte, festgelegte Karten)
 function academyGoalFromClient(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
   const n = (v) => { const k = Math.floor(Number(v)); return k >= 1 && k <= 40 ? k : null; };
@@ -7235,6 +7236,7 @@ function sendGameState(room, playerIdx, extra) {
     campaignRetry: gs.campaignRetry !== false,
     campaignAnte: gs.isAnte || false,
     campaignGoal: gs.campaignGoal || null,   // Academy (Town Rally): { winBy } / { survive } — Anzeige an der Rundenanzeige (app-board.jsx)
+    academyTutorial: playerIdx === 0 ? academyTutorial.view(room) : null,   // Tutorial-Duell: laufender Schritt (app-academy-tutorial.jsx)
     campaignTurns: gs._goalTurns ? (gs._goalTurns[0] || 0) : null,
     isCpuBattle: room.type === 'singleplayer',
     // Gegnerspezifisches Battle-Theme (Slug ohne 'bgm_'-Präfix und
@@ -17083,8 +17085,10 @@ async function startGameEngine(room, roomId, activePlayer, afterInit) {
 
   }
 
-  room.gameState.mulliganPending = true;
-  room.gameState.mulliganDecisions = [null, null];
+  if (!academyTutorial.active(room.gameState)) {   // Tutorial-Duell der Academy: kein Mulligan (createCpuBattle startet gleich die Partie)
+    room.gameState.mulliganPending = true;
+    room.gameState.mulliganDecisions = [null, null];
+  }
   for(let i=0;i<2;i++) sendGameState(room, i); sendSpectatorGameState(room);
   io.to('room:' + room.id).emit('game_started', sanitizeRoom(room));
   raumlisteSenden();
@@ -17398,6 +17402,16 @@ io.on('connection', (socket) => {
     if (!grund) return next();
     socket.emit('action_rejected', { action: ereignis, grund: 'busy', warum: grund.warum });
     sendGameStateErzwungen(grund.room, grund.pi);
+  });
+  // Tutorial-Duell der Academy: nur der Spielzug des laufenden Schritts geht durch (academy-tutorial.js). Abgewiesenes meldet
+  // `academy_tutorial_no` mit dem Schritt — der Client lässt Rowan sich erinnern —, und der Serverstand stellt offene Fragen wieder her.
+  socket.use(([ereignis, nutzlast], next) => {
+    const room = currentUser && nutzlast && nutzlast.roomId ? rooms.get(nutzlast.roomId) : null;
+    if (!room || !academyTutorial.active(room.gameState) || room.players?.[0]?.userId !== currentUser.userId) return next();
+    const schritt = academyTutorial.gate(room, ereignis, nutzlast);
+    if (!schritt) return next();
+    socket.emit('academy_tutorial_no', { step: schritt, action: ereignis });
+    sendGameStateErzwungen(room, 0);
   });
   // Skill Test: vor jedem Spielereignis die zur Aktion passende Phase einstellen
   // (Main für freie Effekte, Action für die Haupt-Aktion) — siehe skilltest/rounds.js.
@@ -20814,6 +20828,7 @@ io.on('connection', (socket) => {
     };
     rooms.set(roomId, room);
     socket.join('room:' + roomId);
+    if (campaign && campaign.academyTutorial) academyTutorial.prepareDecks(campaign.academyTutorial, room._currentDecks[0], room._currentDecks[1]);
 
     try {
       await setupGameState(room);
@@ -20881,13 +20896,14 @@ io.on('connection', (socket) => {
         }
         // Skill (academy-skills.js): Ausgangswerte (Deep Roots, Dare Ya, Rehearsed …) und Zustand gs.academySkill — nach dem Getränk (Mulligans addieren sich)
         if (campaign.academySkill) academySkills.setup(room.gameState, campaign.academySkill);
+        if (campaign.academyTutorial) academyTutorial.setup(room.gameState, campaign.academyTutorial);   // Decks legen, Führung einschalten (nie mit Skill/Getränk, s. start_campaign_duel)
         const nm = String(campaign.playerName || '').replace(/[<>&"]/g, '').trim().slice(0, 30);
         if (nm) room.gameState.players[0].username = nm;
         const pa = String(campaign.playerAvatar || '');
         if (/^data:image\/png;base64,[A-Za-z0-9+/=]{16,24000}$/.test(pa)) room.gameState.players[0].avatar = pa;
       }
     }
-    const firstPlayer = campaign ? academyFirstPlayer(campaign) : (Math.random() < 0.5 ? 0 : 1);   // Academy: Ziel/Getränk bestimmen den Beginn
+    const firstPlayer = academyTutorial.active(room.gameState) ? 0 : campaign ? academyFirstPlayer(campaign) : (Math.random() < 0.5 ? 0 : 1);   // Academy: Ziel/Getränk bestimmen den Beginn
     console.log(`[SP trace] firstPlayer=${firstPlayer} (0=human, 1=CPU)`);
     await startGameEngine(room, roomId, firstPlayer, (engine) => {
       engine.onGameOver = (r, winnerIdx, reason) => (campaign
@@ -20910,6 +20926,7 @@ io.on('connection', (socket) => {
     });
     console.log(`[SP trace] startGameEngine returned — mulliganPending=${room.gameState.mulliganPending}`);
     room.engine._cpuDriver = makeCpuDriver(room);
+    if (academyTutorial.active(room.gameState)) room.engine._cpuDriver = academyTutorial.driver(room, room.engine._cpuDriver, { doPlayAbility, doPlayCreature, sendGameState, sendSpectatorGameState });
     // Opening greeting bark — the very first CPU dialogue of the match.
     // Fired shortly after setup so the board (and avatar) are rendered on
     // the client; reuses the cpu_bark transient-bubble path. Rematches run
@@ -21014,6 +21031,7 @@ io.on('connection', (socket) => {
       })();
     } else {
       for (let i = 0; i < 2; i++) sendGameState(room, i);
+      if (academyTutorial.active(room.gameState)) room.engine.startGame().catch(err => console.error('[Engine] startGame error:', err.message));
     }
   }
 
@@ -21110,7 +21128,7 @@ io.on('connection', (socket) => {
   // createCpuBattle auch ausgewertet, fiel aber genau hier unter den
   // Tisch. Ergebnis: das Kampffeld fiel weiter auf den Zuschnitt des
   // mittleren Helden zurück.
-  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena, sleeve, drinkFx, skillFx, lines, opponentDeck, goal, playerFirst, playerLast, singleHero } = {}) => {
+  socket.on('start_campaign_duel', ({ duelId, opponent, opponentName, opponentAvatar, ante, academy, deck, playerName, playerAvatar, opponentUp, arena, sleeve, drinkFx, skillFx, lines, opponentDeck, goal, playerFirst, playerLast, tutorial, singleHero } = {}) => {
     if (!currentUser) return;
     // Academy: Sprüche mit Rowans gewähltem Namen (academyNameSwap) — die mitgeschickten oder die der Figur aus academy-lines.json
     const acadFirst = academyNameOf(playerFirst, 'Roman'), acadLast = academyNameOf(playerLast, 'Carter');
@@ -21131,6 +21149,8 @@ io.on('connection', (socket) => {
           // Renn-/Ausdauerduell (Town Rally 97e-rally-harbor.js): Ziel { winBy } / { survive }, optional foe { extraAction, first }
           // (academyGoalFromClient, academyGoalWrap, academyFirstPlayer)
           goal: academyGoalFromClient(goal),
+          // Tutorial-Duell auf der Fähre (academy-tutorial.js): festgelegte Karten, geführte Schritte, kein Mulligan, Rowan beginnt
+          academyTutorial: academyTutorial.fromClient(tutorial),
           // Skill der Figuren-Quests (academy/src/skills.js): { id, card } — nie in Ziel-Duellen oder mit fremdem Gegnerdeck (academy-skills.js fromClient)
           academySkill: academySkills.fromClient(skillFx, { goal: academyGoalFromClient(goal), opponentDeck: (opponentDeck && typeof opponentDeck === 'object' && !Array.isArray(opponentDeck)) }),
           // Swap Night (academy/src/96-lanes.js): die Figur spielt Rowans Deck (gleiche Prüfung wie das Spielerdeck), Rowan spielt ihres.

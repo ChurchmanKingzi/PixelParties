@@ -40,7 +40,7 @@ Lebhaft, warm, voller Fotografen-Sprache und Selbstironie; kleine Pausen, die si
 **Code-Szenen** (5, zusammen ~2745 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_pippa` — 33a-pippa-georgie.js:287 · ~213 Wörter
 - `deck_pippa` — 32-deck-b.js:9 · ~245 Wörter
-- `chat_pippa` — 33a-pippa-georgie.js:736 · ~1609 Wörter
+- `chat_pippa` — 33a-pippa-georgie.js:737 · ~1609 Wörter
 - `isle_pippa` — 32-deck-b.js:1294 · ~520 Wörter
 - `chal_pippa` — 46-isle-challenge.js:431 · ~158 Wörter
 

@@ -41,11 +41,11 @@ Am Bug hängt ein Junge mit Cowboyhut an einer Hand über dem Meer und will in d
 ## Aus dem Code
 
 **Code-Szenen** (6, zusammen ~3667 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_ed` — 31-deck-a.js:788 · ~1108 Wörter
-- `deck_ed` — 31-deck-a.js:1119 · ~255 Wörter
-- `post_ed` — 31-deck-a.js:1152 · ~432 Wörter
-- `chat_ed` — 31-deck-a.js:953 · ~1038 Wörter
-- `isle_ed` — 31-deck-a.js:1584 · ~623 Wörter
+- `ferry_ed` — 31-deck-a.js:791 · ~1108 Wörter
+- `deck_ed` — 31-deck-a.js:1122 · ~255 Wörter
+- `post_ed` — 31-deck-a.js:1155 · ~432 Wörter
+- `chat_ed` — 31-deck-a.js:956 · ~1038 Wörter
+- `isle_ed` — 31-deck-a.js:1587 · ~623 Wörter
 - `chal_ed` — 46-isle-challenge.js:321 · ~211 Wörter
 
 **Auslöser:**

@@ -47,7 +47,7 @@ Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ern
 - `deck_ashton` — 35-stern-a.js:831 · ~238 Wörter
 - `post_ashton` — 35-stern-a.js:873 · ~359 Wörter
 - `chat_ashton` — 35-stern-a.js:660 · ~1164 Wörter
-- `isle_ashton` — 35-stern-a.js:1730 · ~635 Wörter
+- `isle_ashton` — 35-stern-a.js:1732 · ~635 Wörter
 - `chal_ashton` — 46-isle-challenge.js:670 · ~283 Wörter
 
 **Auslöser:**
@@ -208,7 +208,7 @@ Gedrechselte Komödie mit Riss: Ashton redet wie ein Roman und meint es halb ern
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `cas_heard` → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)
-- `told_wildcard` → `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `meet_sunny` (Tag 1, „Sunny auf der Reling“)
+- `told_wildcard` → `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `meet_sunny` (Tag 1, „Sunny auf der Reling“)
 - `ashton_says_ended` → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“)
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - `saw_counter` → `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“), Logik in 00-world.js

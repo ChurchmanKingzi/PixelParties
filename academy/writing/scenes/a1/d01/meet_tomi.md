@@ -31,6 +31,7 @@ Auf der Lehne einer Lounge-Bank führt Tomi das Wettbuch des Schiffs – auch au
 - Langes Gespräch (`chat_tomi`, auch später in der Freizeit): lernte mit acht am Flohmarktstand seines Onkels an den East Docks; drei Regeln (nie über Zustand lügen, nie über Preis lügen, über nichts lügen und aussehen, als lüge man über alles). Commons-Kinder bekommen den besten Preis und einen schlechten Tausch zurück – „Investment“, nicht Charity; Gideon zahlt doppelt, weil er einen grauen Kragen abwies. Tomis Linie aufs Jahr: Spectral gewinnt die erste Woche, Rare den ersten Monat, Commons das Jahr; Rowan Top acht zu 12:1 (vorher 20:1, wenn Rowan nach dem Outing blieb). Bestes Geschäft: eine Müsli-Promokarte gegen ein Fahrrad, das Rad gegen den ersten Binder; Ziel der Kette: „Ground floor. A flat … No stairs. For somebody who's done enough of them.“ Wunde Punkte: Anteil des Onkels, Leihgaben „when I've got one“, „steal“.
 - An Land (`isle_tomi`): Bungalow 5, Schild „TRADES — ASK TOMI“, Inselkarte am Geländer mit allen verbotenen Orten rot eingekreist (von einem Mitbewohner); der andere Mitbewohner machte sein Bett, legte eine Seilrolle darauf und ging. Tomi hat ein Buch darauf eröffnet, welches Glied sich der Mitbewohner zuerst bricht („Left arm's the favorite“). Bei der Ankunft wurde Rowan als Letzter verlesen und als Einziger beklatscht. Auf der Insel gibt es einen Laden; Tomis Preise sind „by lunch“ ruiniert. Mama Odalys fragte, ob er lizenziert sei – „supervised … by you“. Tomi leiht, borgt aber nie. Hat zehn darauf gesetzt, dass Rowan bei den Placements nicht erbricht.
 - `chal_tomi`: Tomi spielt nicht – „You can't hold the book and sit at the table“; bietet stattdessen Quoten.
+- Zum Duell auf der Kiste Rettungswesten (`ferry_nathan_won/lost`): Tomi hat davon gehört; nach einer Niederlage hat er Rowans Quote kaum verschoben („I don't price boxes“). Hat Rowan Herausforderungen ausrufen lassen (`ferry_nathan_boast`), gibt es dafür schon eine Spalte im Buch.
 
 ## Ton
 Schnelle Händler-Patter, warm und komisch, mit kurzen Momenten, in denen das Grinsen ausfällt und etwas Ernstes durchscheint (Onkel, Fahrrad, Erdgeschoss). Tomi trägt die Szene; Anni und Livvie sind trockene Kontrapunkte.
@@ -44,11 +45,11 @@ Schnelle Händler-Patter, warm und komisch, mit kurzen Momenten, in denen das Gr
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~3911 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_tomi` — 33-lounge-a.js:1062 · ~1919 Wörter
-- `deck_tomi` — 33-lounge-a.js:1448 · ~241 Wörter
-- `chat_tomi` — 33-lounge-a.js:1296 · ~1052 Wörter
-- `isle_tomi` — 33-lounge-a.js:3054 · ~605 Wörter
+**Code-Szenen** (5, zusammen ~3992 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_tomi` — 33-lounge-a.js:1062 · ~2000 Wörter
+- `deck_tomi` — 33-lounge-a.js:1451 · ~241 Wörter
+- `chat_tomi` — 33-lounge-a.js:1299 · ~1052 Wörter
+- `isle_tomi` — 33-lounge-a.js:3058 · ~605 Wörter
 - `chal_tomi` — 46-isle-challenge.js:310 · ~94 Wörter
 
 **Auslöser:**
@@ -82,6 +83,9 @@ Schnelle Händler-Patter, warm und komisch, mit kurzen Momenten, in denen das Gr
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn !(inya_has_tip)]
 - `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn nicht !(inya_has_tip)]
+- `ferry_nathan_boast` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Sieg › Option „"Tell them I'm taking challenges."“]
+- `ferry_nathan_lost` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Niederlage]
+- `ferry_nathan_won` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Sieg]
 - `ferry_table_denied` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_default` (Tag 1, „Gideon schließt den Tisch“) [wenn !(table_resolved)]
 - `ferry_table_lost` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Niederlage]
 - `ferry_table_settled` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]
@@ -204,7 +208,7 @@ Schnelle Händler-Patter, warm und komisch, mit kurzen Momenten, in denen das Gr
 - Notiz tomi: „Trades from the step of bungalow 5, and has opened a book on which limb his roommate brea…“ — wenn nicht isle_tomi_done (`isle_tomi`)
 - +isle_tomi_done — wenn nicht isle_tomi_done (`isle_tomi`)
 
-**Figuren (Anzahl Redezeilen):** tomi (128), livvie (4), anni (1), baylee (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** tomi (131), livvie (4), anni (1), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `tomi_anni_odds` → `meet_anni` (Tag 1, „Anni und das rote Register“)

@@ -240,6 +240,7 @@ function AcademyScreen() {
   const detailRef = useRef(null);     // { turns, goal, goalMet } aus campaign_duel_result (Academy: Zugzahl und Ziel des Duells)
   const musicRef = useRef(null);      // zuletzt von der Academy gewünschter Track
   const [duelState, setDuelState] = useState(null);
+  const firstNameRef = useRef(null);
   const [intro, setIntro] = useState(null);         // Übergang ins Duell: { key, name, sprite, phase: 'in' | 'hold' | 'out' }
   const pendingStartRef = useRef(null);             // Duell-Anfrage, die nach dem Zulaufen der Blöcke abgeschickt wird
   const [booster, setBooster] = useState(null);     // { packs, boosters } während ein Kampagnen-Booster geöffnet wird
@@ -395,6 +396,7 @@ function AcademyScreen() {
       } else if (m.type === 'duel') {
         if (pendingRef.current) return;
         pendingRef.current = { duelId: m.duelId };
+        firstNameRef.current = typeof m.playerFirst === 'string' ? m.playerFirst.slice(0, 20) : null;   // Name über Rowans Gedanken im Tutorial-Duell
         window.__ppAcademyDuel = true;   // app-main.jsx: ein Wiedereintritt (kurz getrennt) gehört dieser Szene, kein verwaistes Duell
         outcomeRef.current = null;
         setIntro({ key: Date.now(), name: m.opponentName || 'Opponent', sprite: m.avatar || null, phase: 'in' });
@@ -418,6 +420,7 @@ function AcademyScreen() {
           opponentDeck: (m.opponentDeck && typeof m.opponentDeck === 'object') ? m.opponentDeck : null,   // Swap Night (academy/src/96-lanes.js): die Figur spielt Rowans Deck
           lines: (m.lines && typeof m.lines === 'object') ? m.lines : null,   // eigene Duell-Sprüche (Friday Night Draft: die Figur spielt ein Pool-Deck, academy/src/fnd.js)
           goal: (m.goal && typeof m.goal === 'object') ? m.goal : null,   // Ziel des Duells (Town Rally: { winBy } / { survive }, server.js academyGoalFromClient)
+          tutorial: typeof m.tutorial === 'string' ? m.tutorial : null,   // Tutorial-Duell auf der Fähre (step.tutorial): academy-tutorial.js, app-academy-tutorial.jsx
           singleHero: m.singleHero === true,   // Modus „Single Hero“ (step.singleHero): nur der mittlere Hero, Bannliste public/single-hero.js
         });
       }
@@ -675,6 +678,9 @@ function AcademyScreen() {
           selectedDeck={null}
           setSelectedDeck={() => {}}
         />
+      )}
+      {duelState && duelState.academyTutorial && window.AcademyTutorial && (
+        <window.AcademyTutorial key={duelState.roomId} gameState={duelState} ready={!intro} name={firstNameRef.current} />
       )}
     </>
   );

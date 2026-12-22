@@ -1073,6 +1073,9 @@ scene("ferry_tomi", {
     LEARN("tomi_2"),
     MET("tomi", "Tomás Reyes"),
     NOTE("tomi", "Runs the betting book on the ship. Everything has a friend price."),
+    { when: (s)=>!!s.flags["ferry_nathan_won"], say: "tomi", text: "\"And you've got a win on the books already. Half the ship heard the loud kid with the magenta clip lose to you. He tells it like it's *his*.\"" },
+    { when: (s)=>!!s.flags["ferry_nathan_lost"], say: "tomi", text: "\"Half the ship heard the loud kid with the magenta clip beat you this morning. I moved your line a hair. It was a box. I don't price boxes.\"" },
+    { when: (s)=>!!s.flags["ferry_nathan_boast"], say: "tomi", text: "\"And you're taking challenges, I hear.\" He turns the page to show you. There is a heading for it. \"I can *sell* that.\"" },
     { text: "A girl in a blue collar leans in, murmurs, and leaves two coins on the open page. They are gone before she has straightened up." },
     { when: (s)=>!s.flags["table_resolved"], say: "tomi", text: "\"Two on 'sits down before ten'. Bold.\" The pencil moves. \"You're a market this morning, you know that? There's a line on whether you sit at that table, and a line on who walks off this boat carrying somebody else's luggage.\"" },
     { when: (s)=>!!s.flags["table_resolved"], say: "tomi", text: "\"Two on 'has his jacket by noon'. Bold.\" The pencil moves. \"You're a market this morning, you know that? The table's closed and the book on it is paid, and they still want a line on you.\"" },
@@ -2613,6 +2616,7 @@ scene("inya_finds_rowan", {
     Object.assign(LEARN("gideon_x_table_rule"), { when: (s)=>!s.flags["lounge_seen"] }),
     { when: (s)=>!s.flags["lounge_seen"], say: "inya", text: "\"He picked the name in ink at the bottom of the list. No jacket: that's you. So: you. I've asked everyone else and they all said after docking, and after docking is too late. Sit.\"" },
     Object.assign(TELL("inya", "rowan_x_wildcard", "rowan_x_no_jacket"), { when: (s)=>!s.flags["lounge_seen"] }),
+    { when: (s)=>!!s.flags["ferry_nathan_boast"], say: "inya", text: "\"And there's a boy telling the entire ship you're taking challenges. So take one.\"" },
     {
       add: { ferry_talked: 1 }
     },

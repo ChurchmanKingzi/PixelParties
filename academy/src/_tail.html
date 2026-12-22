@@ -609,6 +609,7 @@ function popup(p){
   // Eis-Zutaten (96-food.js über snacks.js, window.ppAffBonus): die erste Person einer Gruppe, die Rowan heute wohlgesinnt wird, +1 extra
   if (p && p.type === 'aff' && p.n > 0 && typeof window.ppAffBonus === 'function' && S && S.vars) { try { const b = window.ppAffBonus(S, p.id);
     if (b && b.n) { S.vars['aff_' + p.id] = (S.vars['aff_' + p.id] || 0) + b.n; p = Object.assign({}, p, { n: p.n + b.n, why: (p.why ? p.why + ' · ' : '') + (b.why || '') }); } } catch (e) {} }
+  if (p && p.type === 'rep') { sfx(p.n > 0 ? 'buff' : 'debuff', .45); toast(p.n > 0 ? 'up' : 'down', affHtml('Reputation', p.n), esc(p.why || '')); return; }   // Ruf (REP in 05-helpers.js)
   const nm = (p.type === 'aff' && !named(p.id)) ? aliasName(p.id) : shownName(p.id);
   if (p.type === 'met') { sfx('reveal', .5); toast('', 'New acquaintance', esc(p.name || nm), p.id); }
   else if (p.type === 'aff') {

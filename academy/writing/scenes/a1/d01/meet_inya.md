@@ -53,7 +53,7 @@ Inya trägt: kurze, scharfe Sätze, Stolz als Panzer, darunter blitzartig Jünge
 - `deck_inya` — 33-lounge-a.js:981 · ~304 Wörter
 - `post_inya` — 33-lounge-a.js:1036 · ~224 Wörter
 - `chat_inya` — 33-lounge-a.js:793 · ~1035 Wörter
-- `isle_inya` — 33-lounge-a.js:2969 · ~776 Wörter
+- `isle_inya` — 33-lounge-a.js:2973 · ~776 Wörter
 - `chal_inya` — 46-isle-challenge.js:231 · ~441 Wörter
 
 **Auslöser:**

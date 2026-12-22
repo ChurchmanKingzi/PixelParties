@@ -39,12 +39,12 @@ Sehr leise, scheu und rührend, mit plötzlicher klarer Schärfe, sobald es um K
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~3550 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (6, zusammen ~3572 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_georgie` — 33a-pippa-georgie.js:332 · ~215 Wörter
-- `deck_georgie` — 31-deck-a.js:1196 · ~254 Wörter
-- `post_georgie` — 31-deck-a.js:1241 · ~421 Wörter
-- `chat_georgie` — 33a-pippa-georgie.js:429 · ~1845 Wörter
-- `isle_georgie` — 31-deck-a.js:1772 · ~629 Wörter
+- `deck_georgie` — 31-deck-a.js:1199 · ~254 Wörter
+- `post_georgie` — 31-deck-a.js:1244 · ~421 Wörter
+- `chat_georgie` — 33a-pippa-georgie.js:429 · ~1867 Wörter
+- `isle_georgie` — 31-deck-a.js:1775 · ~629 Wörter
 - `chal_georgie` — 46-isle-challenge.js:798 · ~186 Wörter
 
 **Auslöser:**
@@ -81,6 +81,7 @@ Sehr leise, scheu und rührend, mit plötzlicher klarer Schärfe, sobald es um K
 - `deck_known_georgie` ← `cup_practice` (Tag 16, „Practice Night“) [Option „Watch Gideon's appointment.“ › wenn !!(s.flags || {})["met_" …]
 - `georgie_egg_slip` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa › Option „"I wasn't looking at the rope. You…]
 - `branden_nemesis` ← `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn nicht (chat_branden_1 || !branden_said_champion) && (chat_brande…]
+- `ferry_nathan_played` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
 - `georgie_knows_online` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"I've never shuffled for a real game in my life. Online, the …]
 - `georgie_said_titles` ← `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [Option „"Fourteen, and on this ship. You must be very good."“]
 - `met_inya` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › Option „"Then I'll play her, the way you said."“ ›…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn table_resolved]; +15

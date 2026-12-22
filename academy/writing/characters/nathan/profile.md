@@ -75,6 +75,8 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 - `nathan_x_bet_no_wildcard` → **weiß er:** „I bet you weren't on the boat. I lost four coins. Best four coins I ever lost.“ **Weiß er nicht:** nicht erwähnen (Nathan schämt sich nicht, aber er vergisst es).
 
 ## Kontinuität
+- **Erstes Duell mit Rowan (`ferry_prologue`, Pflicht):** auf einer Kiste Rettungswesten, weil er sehen will, wie gut Rowan ist. Ergebnis `ferry_nathan_won/lost`; er erzählt es in beiden Fällen dem ganzen Schiff. Seitdem nennt er Rowan und sich „rivals“; das Bettduell ist die Revanche.
+- **Paulies Wire Hatchling:** beste Karte des kleinen Bruders, Glücksbringer. Nur im ersten Spiel auf der Fähre im Deck (Versprechen), seither allein im Deckel seiner Deckbox – nie wieder im Duelldeck.
 - **Quest „The Evidence“ (`71-q-nathan.js`, Tag 13–25):** Fall „CRADS“ (CARDS) gegen Brant; Rowan fragt, Nathan merkt sich alles. Beim Ordnen liest er sein Heft zum ersten Mal schnell (`nathan_x_reads_fast`) und sagt dort, ab Stufe Friend, den einen leisen Satz zu `nathan_8` – danach nicht wiederholen. Er hat (wenn Rowan es ansprach) seine eigenen Rares selbst gestrichen (`nathan_x_crossed_own_rares`). Ende: „CASE CLOSED. I WAS RIGHT.“ und hinten im Heft Rowan als THE ONE WITNESS I TRUST (`nathan_x_witness_trust`); Fassung Brant fällt: „NOBODY WON“. Bex-Weg: Er war auf der Top Deck (`nathan_x_on_air`). Späteres Material darf das Heft in der neuen Ordnung zeigen (eine Zeile je Ding, Großbuchstaben, rot/blau/grün).
 - **Nicht wiederholen:**
   - „friendly chainsaw“ (supper_call, first_night)
@@ -132,17 +134,17 @@ Nathan ist der dritte von vier Brüdern aus Brinehaven, der lauteste Mensch auf 
 
 ### Auftritte in erzählten Szenen (159)
 
-- Tag 1 08:00 · `ferry_prologue` (spine/mandatory, 22 Zeilen) — Rowan wacht um acht Uhr an der Bugreling der Fähre auf, sieht Caldera Key auftauchen und erinnert sich an Laundromat, Online-Ladder, Wildcard-Sieg, Preisdeck u…
+- Tag 1 08:00 · `ferry_prologue` (spine/mandatory, 48 Zeilen) — Rowan wacht um acht Uhr an der Bugreling der Fähre auf, sieht Caldera Key auftauchen und erinnert sich an Laundromat, Online-Ladder, Wildcard-Sieg, Preisdeck u…
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 16 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
-- Tag 1 10:40 · `ferry_docks` (spine/mandatory, 23 Zeilen) — Kapitän Stroud zählt alle von Bord, Rowan betritt den Steg und lernt Cati von der Post kennen. Auf dem Quad begrüßt Kanzlerin Vicar den Jahrgang, Octavia Sterl…
+- Tag 1 10:40 · `ferry_docks` (spine/mandatory, 26 Zeilen) — Kapitän Stroud zählt alle von Bord, Rowan betritt den Steg und lernt Cati von der Post kennen. Auf dem Quad begrüßt Kanzlerin Vicar den Jahrgang, Octavia Sterl…
 - Tag 1 13:56 · `pl_r1_opponents` (spine/optional, 25 Zeilen) — Zwischen Runde 1 und 2 stehen die fertigen Spielerinnen und Spieler vor und in den Domes. Rowan spricht mit Rox, Rana, Tomi, Hedda, Inya, Ed und anderen; Natha…
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 12 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
-- Tag 1 15:13 · `placement_r3` (spine/mandatory, 3 Zeilen) — Die letzte Runde: elf Schritte von der Tür zum Stuhl. Rowans Gegnerin oder Gegner kommt aus der Commons-Reihe oder deren Umfeld (Nathan, Baylee, Leona, Dmitri,…
+- Tag 1 15:13 · `placement_r3` (spine/mandatory, 4 Zeilen) — Die letzte Runde: elf Schritte von der Tür zum Stuhl. Rowans Gegnerin oder Gegner kommt aus der Commons-Reihe oder deren Umfeld (Nathan, Baylee, Leona, Dmitri,…
 - Tag 1 15:24 · `pl_r3_opponents` (spine/optional, 4 Zeilen) — Nach Runde 3 warten alle auf die Karten. Rowans letzter Gegner kommentiert das Spiel, Rana und Nathan nennen ihre Bilanzen, Inya kommt auf ihn zu. Nach den Ran…
 - Tag 1 18:00 · `supper_call` (spine/mandatory, 7 Zeilen) — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, …
 - Tag 1 · `bridge_list` (spine/optional, 3 Zeilen) — Rowan liest die Passagierliste auf dem Klemmbrett an der Ruderhaustür: 37 getippte Namen und darunter, schräg mit Tinte nachgetragen, „Vance, R. — Wildcard.“
 - Tag 1 · `first_night` (spine/mandatory, 13 Zeilen) — Zurück in Bungalow 7 fragt Nathan im Dunkeln, ob Rowan heute Angst hatte. Je nach Antwort gesteht Nathan, dass er immer Angst hat, oder erzählt von seinen drei…
-- Tag 1 · `meet_nathan` (character/optional, 94 Zeilen) — An Bord spricht Rowan Nathan erneut an: Kennt Nathan das Geheimnis noch nicht, erzählt er von der Tintenzeile „Vance, R. — Wildcard“ und Rowan kann es ihn erra…
+- Tag 1 · `meet_nathan` (character/optional, 98 Zeilen) — An Bord spricht Rowan Nathan erneut an: Kennt Nathan das Geheimnis noch nicht, erzählt er von der Tintenzeile „Vance, R. — Wildcard“ und Rowan kann es ihn erra…
 - Tag 1 · `lounge_first` (spine/optional, 6 Zeilen) — Rowan steigt zum ersten Mal in die Lounge hinab und gerät mitten in den Streit am einzigen echten Kartentisch: Gideon verweigert der grauen Kragenträgerin Inya…
 - Tag 2 07:00 · `day2_morning` (spine/mandatory, 8 Zeilen) — Rowan wacht im Bungalow neben Nathan und Baylee auf; Nathan bittet ihn, auf der Ladder-Tafel nach seiner Zeile zu sehen, weil er es selbst nicht kann. Mamas Gl…
 - Tag 2 07:30 · `or_board` (spine/mandatory, 4 Zeilen) — Rowan kommt mit den Commons auf den vollen Quad, wo die Fallblatt-Tafel unter dem Uhrturm um 07:45 alle 144 Namen durchklappert. Ganz oben steht MANN, L. mit e…
@@ -292,19 +294,19 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
 
 - `rowan_x_bungalow7` He lives in Bungalow 7 in the Commons with Nathan and Baylee. — `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Rowan Vance. Seven. I'm — happy to be here."“]
 - `rowan_x_wildcard` He got in as the Wildcard: the last seat of the year, admitted at the eleventh hour. — `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); **sicher** `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“); **sicher** `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); +4
+- `rowan_x_plays_online` He knows most decks from playing against them online, never from across a real table. — `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Online? Good. In person? No idea. I've never done it."“]; `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"I've played against it. Online, a lot."“]
+- `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — **sicher** `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `first_night` (Tag 1, „Die erste Nacht in Bungalow 7“) [Option „"I was, honestly. My hands shook the whole time."“]
+- `rowan_deck` Plays Gather That Storm!. — **sicher** `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“); `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [Option „"I'd like the sea too. Let's duel for it: the winner gets the…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn $placement_r3 === id]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Best_Tarleinn."“]; +4
 - `rowan_x_no_jacket` He arrived without a red jacket; his was issued on the island. — `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [wenn nicht !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › w…]
 - `rowan_x_carried_gideon_cases` He lost to Gideon at the ferry table and carried his four cases up to the Spectral Tower in front of the whol… — `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [über dock_consequences › wenn nicht !(ferry_table_lost)]
 - `rowan_x_beat_gideon_ferry` He beat Gideon at the ferry table; Gideon carried his duffel down to Bungalow 7. — `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [wenn nicht !(ferry_table_won)]
-- `rowan_deck` Plays Gather That Storm!. — `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) [Option „"I'd like the sea too. Let's duel for it: the winner gets the…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn $placement_r3 === id]; `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Best_Tarleinn."“]; `cup_r1` (Tag 19, „Cup, Einchecken und Runde 1“) [wenn nicht V(s)["cup_o" + r] === id › wenn nicht V(s)["cup_o" + r] ==…]; +3
 - `rowan_x_fast_deck` His deck is very fast; he finishes games long before most tables. — `placement_r3` (Tag 1, „Placement Runde 3“) [wenn $placement_r3 === id]; `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl_enc_nathan › wenn s.duels["placement_rana"] === "won"]
 - `rowan_x_prize_deck` His deck is the Wildcard Qualifier prize print: his winning list, all Commons, new and unsleeved. — `placement_r3` (Tag 1, „Placement Runde 3“) [wenn $placement_r3 === id]
 - `rowan_x_laundromat_work` He folds sheets at his Aunt Dee's laundromat. — `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Rowan. I fold sheets. Aunt Dee's laundromat."“]
 - `rowan_x_online_handle` Online he plays as Best_Tarleinn and sits in the top ten of the ladder. — `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) [Option „"Best_Tarleinn."“]; Freetime nathan [wenn nicht !!s.flags[k] › wenn !!s.flags[k] › wenn row_knows_handle]
-- `rowan_x_hands_shake` His hands shake at a physical table until the first card goes down. — `first_night` (Tag 1, „Die erste Nacht in Bungalow 7“) [Option „"I was, honestly. My hands shook the whole time."“]
 - `rowan_x_no_fanfare` He would rather his news were not shouted from the rooftops; as Nathan puts it, he is not a banner guy. — `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [wenn nicht !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › w…]
 - `rowan_x_only_child` He has no brothers or sisters: it is just him and an aunt. — `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"Baylee says you've been like this since the harbor. What wer…]
 - `rowan_x_reads_decks` Given a deck's name, he recites its whole plan and its weak point under his breath, as if reading it off a bo… — `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“); `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"I read decklists the way other people count sheep."“]
-- `rowan_x_plays_online` He knows most decks from playing against them online, never from across a real table. — `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) [Option „"I've played against it. Online, a lot."“]
 - `rowan_x_ferry_table` How his game at the ferry lounge table went (against Inya or Gideon, won or lost). — `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Sieg]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Niederlage]
 - `maisie_2` She fixes anything that is put down near her, including things that were not broken. — `meet_maisie` (Tag 1, „Maisie repariert die Schottlampe“) [wenn nicht met_maisie › wenn follow_nathan]
 - `fiona_1` She dresses in black lace, speaks in a deliberately deep voice and does her best to be eerie. — `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [wenn nicht met_fiona › wenn follow_nathan]
@@ -338,7 +340,11 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
 
 - Start: **14** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("nathan", n)` prüft den Zuwachs ab Start (n = Zielwert − 14).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 14.
-- Quellen (139):
+- Quellen (143):
+  - +2 `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) „Gave him a real game“ [Sieg]
+  - +1 `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) „Let him down easy“ [Sieg › Option „"Tell them it was close."“]
+  - +1 `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) „Gave him a real game“ [Niederlage]
+  - +1 `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) „Took it well“ [Niederlage › Option „"Good game. You earned that one."“]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn $placement_r3 === id › Sieg]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn $placement_r3 === id › Niederlage]
   - +2 `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) „Let him work it out“ [wenn !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat › Option „"Nathan. …]
@@ -405,11 +411,7 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
   - +2 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Remembered who I was playing for“ [Option „"You were playing for Mikoto's card. Write that."“ › wenn !!(s.scenesDo…]
   - +2 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Made me honest about my own line“ [Option „"How did he get yours, exactly?"“ › wenn !f(s)]
   - +1 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Kept his word to somebody else“ [wenn CB.has(s, k) › Option „"Leave Gideon out. He's not who took the cards."“ ›…]
-  - +2 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Said I'm not“ [wenn f.every(g => g(s)) › Option „"You're not."“]
-  - +2 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Didn't make the face“ [wenn f.every(g => g(s)) › Option „Don't make a face. Just nod.“]
-  - +1 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Offered to play Brant for us“ [Option „"Brant himself. Under the Charter."“ › Option „"Let me play him. You re…]
-  - +1 `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) „Let it be my challenge“ [Option „"Brant himself. Under the Charter."“ › Option „"Your case. Your challen…]
-  - … und 69 weitere
+  - … und 73 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -485,6 +487,11 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
 - `bf_shell_nathan` ← `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) → Logik in 52-bonfire.js
 - `bt_nathan_porch_told` ← `bedtime` (täglich, „Schlafenszeit“) → nirgends gelesen
 - `chal_nathan_no` ← `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) → nirgends gelesen
+- `ferry_nathan_boast` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) → `meet_tomi` (Tag 1, „Tomi und sein Buch“), `inya_finds_rowan` (Tag 1, „Inya holt sich ihren Gegner“)
+- `ferry_nathan_lost` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) → `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“)
+- `ferry_nathan_played` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `placement_r3` (Tag 1, „Placement Runde 3“), `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), +1
+- `ferry_nathan_rematch` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
+- `ferry_nathan_won` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“)
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) → `deck_rail` (Tag 1, „An der Bugreling“), `deck_collars` (Tag 1, „Kragen zählen auf dem Vordeck“), `deck_lighthouse` (Tag 1, „Der Leuchtturm am Südkliff“), `deck_seasick` (Tag 1, „Seekrankheit spielen“), +52
 - `freya_nathan_secret` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), `freya_public` (Tag 7–26, „Freya flirtet beim Abendessen vor allen“), `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“)
 - `freya_nathan_told` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) → `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“)
@@ -505,7 +512,7 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
 - `nathan_carried` ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“)
 - `nathan_count_beat` ← `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“)
 - `nathan_gave_booster` ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) → Logik in 93-talk-g2.js
-- `nathan_gave_tour` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) → nirgends gelesen
+- `nathan_gave_tour` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) → `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
 - `nathan_gift_refused` ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) → Logik in 93-talk-g2.js
 - `nathan_inked` ← `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) → `bridge_list` (Tag 1, „Die Passagierliste am Ruderhaus“), `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“)
 - `nathan_list_beat` ← `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“) → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“)
@@ -531,12 +538,7 @@ The GM's job in Days 1–26 is to make the player find him annoying and then, ag
 - `q_nathan_gid_promise` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“)
 - `q_nathan_hedda_signed` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“), `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“), `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“)
 - `q_nathan_lost` ← `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“) → Logik in 71-q-livvie.js, Logik in 71-q-nathan.js
-- `q_nathan_loud` ← `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“) → nirgends gelesen
-- `q_nathan_mama` ← `q_nathan_leads` (Tag 13–25, „The Evidence II – Wer was verloren hat“) → `q_nathan_start` (Tag 13–25, „The Evidence I – Eine Seite mit einem Wort“), `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“), Logik in 71-q-nathan.js
-- `q_nathan_nathan_plays` ← `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) → `q_nathan_ways` (Tag 13–25, „The Evidence IV – Tavita, Bex oder die Charter“), Logik in 71-q-livvie.js
-- `q_nathan_page_lost` ← `q_nathan_order` (Tag 13–25, „The Evidence III – Das Heft lesbar machen“) → nirgends gelesen
-- `q_nathan_quiet` ← `q_nathan_return` (Tag 13–25, „The Evidence V – Case closed“) → nirgends gelesen
-- … +14
+- … +19
 
 Freetime-Details: `freetime.md` (nur für Freetime-Arbeit).
 <!-- GEN:END -->

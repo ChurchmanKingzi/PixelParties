@@ -12046,7 +12046,8 @@ function TextBox() {
     const AUSNAHME = '.textbox, .textbox-overlay, .modal-overlay, .game-hand-topright';
     const sperren = (e) => {
       const t = e.target;
-      if (!t || !t.closest || !t.closest(GESPERRT) || t.closest(AUSNAHME)) return;
+      // Tutorial-Duell der Academy: Rückfragen des Spiels (Ziel wählen, Ja/Nein) stehen dort schon offen, während Rowan denkt — alles außer der Textbox ist gesperrt
+      if (!t || !t.closest || !(window._currentTutorialNum === 'academy' || t.closest(GESPERRT)) || t.closest(window._currentTutorialNum === 'academy' ? '.textbox, .textbox-overlay, .modal-overlay-ueber-textbox, .game-hand-topright' : AUSNAHME)) return;
       if (fensterDarueber()) return;
       e.stopPropagation();
       if (e.stopImmediatePropagation) e.stopImmediatePropagation();

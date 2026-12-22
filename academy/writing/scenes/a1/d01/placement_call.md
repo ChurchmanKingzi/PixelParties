@@ -39,8 +39,8 @@ Angespannt, hell, akustisch überdeutlich (jedes Flüstern trägt). Hanas Präzi
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~1922 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `placement_call` — 14-14-day1-commons.js:364 · ~317 Wörter
-- `placement_duel` — 14-14-day1-commons.js:411 · ~1605 Wörter
+- `placement_call` — 14-14-day1-commons.js:365 · ~317 Wörter
+- `placement_duel` — 14-14-day1-commons.js:412 · ~1605 Wörter
 
 **Auslöser:**
 - Ereignis `placement_call` → `placement_call`, Tag 1 13:30

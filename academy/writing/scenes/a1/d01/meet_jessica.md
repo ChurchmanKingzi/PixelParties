@@ -48,7 +48,7 @@ Formvollendet, leise ironisch, warm hinter Höflichkeit; Jessica trägt die Szen
 - `ferry_jessica` — 35-stern-a.js:13 · ~1542 Wörter
 - `deck_jessica` — 35-stern-a.js:410 · ~340 Wörter
 - `chat_jessica` — 35-stern-a.js:213 · ~1383 Wörter
-- `isle_jessica` — 35-stern-a.js:1653 · ~635 Wörter
+- `isle_jessica` — 35-stern-a.js:1655 · ~635 Wörter
 - `chal_jessica` — 46-isle-challenge.js:696 · ~100 Wörter
 
 **Auslöser:**

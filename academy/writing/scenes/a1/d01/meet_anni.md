@@ -41,9 +41,9 @@ Trockene, präzise Komik aus Annis Ernst; kurze Sätze wie Protokolleinträge, d
 ## Aus dem Code
 
 **Code-Szenen** (4, zusammen ~2943 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_anni` — 33-lounge-a.js:1482 · ~1267 Wörter
-- `chat_anni` — 33-lounge-a.js:1635 · ~1065 Wörter
-- `isle_anni` — 33-lounge-a.js:2908 · ~533 Wörter
+- `ferry_anni` — 33-lounge-a.js:1485 · ~1267 Wörter
+- `chat_anni` — 33-lounge-a.js:1638 · ~1065 Wörter
+- `isle_anni` — 33-lounge-a.js:2912 · ~533 Wörter
 - `chal_anni` — 46-isle-challenge.js:816 · ~78 Wörter
 
 **Auslöser:**

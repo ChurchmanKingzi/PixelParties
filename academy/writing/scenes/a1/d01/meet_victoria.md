@@ -43,7 +43,7 @@ Still, langsam, genau; Komik entsteht aus Victorias wörtlicher Logik und den la
 - `ferry_victoria` — 35-stern-a.js:933 · ~1086 Wörter
 - `deck_victoria` — 35-stern-a.js:1342 · ~393 Wörter
 - `chat_victoria` — 35-stern-a.js:1087 · ~1498 Wörter
-- `isle_victoria` — 35-stern-a.js:1806 · ~541 Wörter
+- `isle_victoria` — 35-stern-a.js:1808 · ~541 Wörter
 - `chal_victoria` — 46-isle-challenge.js:528 · ~230 Wörter
 
 **Auslöser:**

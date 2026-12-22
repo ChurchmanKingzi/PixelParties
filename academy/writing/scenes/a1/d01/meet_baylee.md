@@ -41,14 +41,14 @@ Langsam, warm, voller Pausen („a comfortable pause, deep and slow, with a gull
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (7, zusammen ~2317 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_baylee` — 31-deck-a.js:359 · ~880 Wörter
+**Code-Szenen** (7, zusammen ~2320 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_baylee` — 31-deck-a.js:362 · ~883 Wörter
 - `bungalow_baylee` — 46-isle-challenge.js:879 · ~115 Wörter
-- `deck_baylee` — 31-deck-a.js:686 · ~58 Wörter
-- `mutter_baylee` — 31-deck-a.js:714 · ~105 Wörter
-- `post_baylee` — 31-deck-a.js:731 · ~332 Wörter
-- `chat_baylee` — 31-deck-a.js:526 · ~701 Wörter
-- `chal_baylee` — 46-isle-challenge.js:935 · ~126 Wörter
+- `deck_baylee` — 31-deck-a.js:689 · ~58 Wörter
+- `mutter_baylee` — 31-deck-a.js:717 · ~105 Wörter
+- `post_baylee` — 31-deck-a.js:734 · ~332 Wörter
+- `chat_baylee` — 31-deck-a.js:529 · ~701 Wörter
+- `chal_baylee` — 46-isle-challenge.js:937 · ~126 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` (baylee) → `ferry_baylee`
@@ -93,7 +93,7 @@ Langsam, warm, voller Pausen („a comfortable pause, deep and slow, with a gull
   - „"You're holding that rail as if it might leave without you."“ → Rowan erfährt baylee_5 („He cannot swim and has never seen the ocean before the ferry.“); +baylee_cant_swim; Notiz baylee: „Cannot swim. Had never seen the sea before this crossing.“; Affection baylee +2 (Noticed the rail)
 - `ferry_baylee` Auswahl [wenn nicht flag_baylee_chat › wenn nicht s.location==="ferry_lounge"]
   - „"How does a cow tell you she's upset?"“ → Affection baylee +2 (Asked about the cows)
-  - „"People are harder. I'm a bit nervous about today, to be honest. First real table, first real people."“ → baylee erfährt von Rowan rowan_x_first_table („He had never played on a physical table in front of people before the placements.“); Rowan erfährt baylee_x_looks_calm („He gets nervous too, but learned to look calm, because a big fellow on a small ship gets …“…
+  - „"People are harder. I'm a bit nervous about today, to be honest. A box is one thing. A real table's another."“ → baylee erfährt von Rowan rowan_x_first_table („He had never played on a physical table in front of people before the placements.“); Rowan erfährt baylee_x_looks_calm („He gets nervous too, but learned to look calm, because a big fellow on a small ship gets …“…
   - „"And Nathan? Where does he come, next to a cow?"“ → Rowan erfährt baylee_x_nathan_heifer („He compares Nathan to a loud heifer he once had that walked into the same fence every mor…“); Affection baylee +1 (Let him say it his way)
 - `ferry_baylee` Auswahl [wenn flag_baylee_chat]
   - „"How is the crossing treating you?"“

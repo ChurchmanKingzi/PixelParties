@@ -32,7 +32,7 @@ Atmosphärisch-ruhig mit Selbstberuhigung („I will be fine. I will be fine.“
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~188 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `deck_rail` — 10-10-ferry-deck.js:363 · ~188 Wörter
+- `deck_rail` — 10-10-ferry-deck.js:478 · ~188 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` → `deck_rail`

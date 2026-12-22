@@ -1769,6 +1769,8 @@ const AFF = (id, n, why) => ({ add: { ['aff_' + id]: n }, run: (s, io) => { if (
 // TALKING(id): Läuft gerade ein Gespräch mit dieser Person (Sprite-ID)? Für Ereignisse, die mitten in ein Gespräch fallen (Szene mit keepTalk).
 // convWith setzt die Laufzeit (_tail.html); im Prüflauf gibt es sie nicht.
 const TALKING = (id) => typeof convWith !== 'undefined' && convWith === id;
+// Ruf (ui/profile-ui.js, deeds): die Punkte hängen an Flags; REP zeigt sie im Augenblick der Tat kurz an.
+const REP = (n, why) => ({ run: (s, io) => { if (io && io.popup) io.popup({ type: 'rep', n, why }); } });
 const MET = (id, full) => ({ run: (s, io) => { s.names = s.names || {}; if (full && !s.names[id]) s.names[id] = full; if (io && io.popup && !s.flags['met_' + id]) io.popup({ type: 'met', id, name: full }); s.flags['met_' + id] = true; }, _h: ['met', id, full] });
 const DECK = (id) => ({ run: (s, io) => { if (io && io.popup && !s.flags['deck_known_' + id]) io.popup({ type: 'deck', id }); s.flags['deck_known_' + id] = true; s.know = s.know || { r: {}, n: {} }; s.know.r = s.know.r || {}; if (s.know.r[id + '_deck'] == null) s.know.r[id + '_deck'] = s.day; }, _h: ['deck', id] });
 const NOTE = (id, text) => ({ run: (s) => { s.notes = s.notes || {}; const a = (s.notes[id] = s.notes[id] || []); if (a.indexOf(text) < 0) a.push(text); }, _h: ['note', id, text] });
@@ -3080,9 +3082,124 @@ scene("ferry_prologue", {
     { say: "nathan", text: "\"Talking for three!\"", mood: "grin" },
     { jump: "choiceend_1" },
     { label: "choiceend_1" },
+    // ── Nathans Herausforderung: das Tutorial-Duell der Kampagne (Spielgestalter 22.12.2026) ──
+    // Festgelegte Karten und geführte Züge: academy-tutorial.js (Server), Rowans Gedanken: public/app-academy-tutorial.jsx. Gespielt wird auf einer
+    // Kiste an der Reling, nicht an einem Tisch: „noch nie an einem echten Tisch“ bleibt für die Fähre und die Placements wahr.
+    // Setzt: s.duels.ferry_nathan, Flags ferry_nathan_played, ferry_nathan_won / ferry_nathan_lost, ferry_nathan_boast / ferry_nathan_rematch (Ruf: profile-ui.js).
+    { when: (s)=>!!s.flags["told_wildcard"], say: "nathan", text: "\"Hold on. HOLD ON. You won a whole QUALIFIER. That's, like, everybody. That's everybody on the entire internet! So how good ARE you?\"", mood: "happy" },
+    { when: (s)=>!s.flags["told_wildcard"], say: "nathan", text: "\"Okay! MOST important question! That's a deck box in your pocket. I can see the corners! So how good ARE you?\"", mood: "happy" },
+    { choice: [
+      { text: "\"Online? Good. In person? No idea. I've never done it.\"", hint: "Honest", steps: [
+        { say: "rowan", text: "\"Online? Good. In person? No idea. I've never done it.\"" },
+        WITNESS(["nathan", "baylee"], "rowan_x_plays_online"),
+        { say: "nathan", text: "\"NEVER? You've never — Baylee! He's never! I get to be the FIRST!\"", mood: "laughing" }
+      ] },
+      { text: "\"Good enough.\"", hint: "Cocky", steps: [
+        { say: "rowan", text: "\"Good enough.\"" },
+        { say: "nathan", text: "\"Good enough for WHAT? You can't just SAY that! Now I have to KNOW!\"", mood: "laughing" }
+      ] },
+      { text: "\"Ask me again after breakfast.\"", hint: "Dry", steps: [
+        { say: "rowan", text: "\"Ask me again after breakfast.\"" },
+        { say: "nathan", text: "\"It IS after breakfast! I've had two!\"", mood: "laughing" },
+        { say: "baylee", text: "\"Three.\"" }
+      ] }
+    ] },
+    { say: "nathan", text: "\"There's only one way to find out! You, me, right here, one game! I just want to SEE it!\"", mood: "grin" },
+    { say: "baylee", text: "\"Man's just woken up, Nathan.\"" },
+    { say: "nathan", text: "\"Nobody's good when they've just woken up! That's what makes it FAIR!\"" },
+    { text: "Against the rail stands a long white locker with LIFE JACKETS stenciled along the side. Nathan is already on his knees on the far side of it, deck box open, as though it had been a card table all along." },
+    { text: "Baylee sits down on the windward side of the locker. The wind stops." },
+    { text: "You kneel. You take out your deck. The box rattles a little against the lid of the locker, and it is not the engine doing it." },
+    WITNESS(["nathan", "baylee"], "rowan_x_hands_shake"),
+    { say: "nathan", text: "\"Oh! And LOOK!\" He holds a card up an inch from your nose. \"Wire Hatchling! It's my little brother's. Paulie. It's his best card, and he stuck it in my box for LUCK, and I swore it'd be in my first game on the boat!\"", mood: "happy" },
+    { say: "rowan", text: "\"You're telling me what's in your deck.\"" },
+    { say: "nathan", text: "\"I'm telling you the BEST thing in my deck!\"" },
+    { think: "He's just handed me a card for free. He has no idea he's done it. I think I might like him." },
+    { say: "nathan", text: "\"You go first! Guests go first!\"" },
+    { say: "rowan", text: "\"We're on the same boat.\"" },
+    { say: "nathan", text: "\"You go FIRST!\"", mood: "laughing" },
+    { think: "Fine. It's the same game. Same cards. I know this. How does it start again?" },
+    {
+      duel: "ferry_nathan",
+      tutorial: "ferry_nathan",
+      arena: "schiffsdeck",
+      opponent: "nathan",
+      opponentName: "Nathan Whisper",
+      noSkill: true,
+      mustWin: false,
+      onWin: [
+        { flag: "ferry_nathan_won" },
+        { say: "nathan", text: "\"You had a STORM! With an EYE on it! It just kept COMING! I want to be mad and I can't, that was the best thing I've ever SEEN!\"", mood: "laughing" },
+        { say: "baylee", text: "\"Knew where every card was going.\" A pause. \"Hands didn't. The rest of him did.\"" },
+        { when: (s)=>!!s.flags["told_wildcard"], say: "nathan", text: "\"The WILDCARD beat me! ME! I'm the first person on this entire boat he ever beat! I'm telling EVERYBODY!\"", mood: "happy" },
+        { when: (s)=>!s.flags["told_wildcard"] && !!s.flags["nathan_gave_tour"], say: "nathan", text: "\"'Just Rowan,' he says! That wasn't a JUST anybody! Who ARE you? Never mind! I'm telling EVERYBODY!\"", mood: "happy" },
+        { when: (s)=>!s.flags["told_wildcard"] && !s.flags["nathan_gave_tour"], say: "nathan", text: "\"You said you were TIRED! What do you do when you're AWAKE? I'm telling EVERYBODY!\"", mood: "happy" },
+        { say: "rowan", text: "\"You're telling everybody you lost?\"" },
+        { say: "nathan", text: "\"I'm telling everybody I was THERE!\"", mood: "grin" },
+        AFF("nathan", 2, "Gave him a real game"),
+        REP(6, "Won on the fore deck. Nathan is telling everybody."),
+        { choice: [
+          { text: "\"Tell them it was close.\"", hint: "Kind", steps: [
+            { say: "rowan", text: "\"Tell them it was close.\"" },
+            { say: "nathan", text: "\"It WASN'T, though! …Oh. Oh, you're being NICE. I'm telling them that, too!\"", mood: "happy" },
+            AFF("nathan", 1, "Let him down easy")
+          ] },
+          { text: "\"Tell them I'm taking challenges.\"", hint: "Cocky", steps: [
+            { say: "rowan", text: "\"Tell them I'm taking challenges.\"" },
+            { say: "nathan", text: "\"Oh, I'm telling them EXACTLY that! In that VOICE!\"", mood: "laughing" },
+            { say: "baylee", text: "\"He will, too.\"" },
+            { think: "What have I done." },
+            { flag: "ferry_nathan_boast" },
+            REP(3, "Taking challenges, apparently")
+          ] },
+          { text: "Square up your deck and say nothing.", steps: [
+            { text: "You square the edges until there is nothing left to square. You are fairly sure that you are smiling." },
+            { say: "baylee", text: "\"He's pleased.\"" },
+            { say: "nathan", text: "\"That's his PLEASED face? I'm going to learn ALL of them!\"", mood: "grin" }
+          ] }
+        ] }
+      ],
+      onLose: [
+        { flag: "ferry_nathan_lost" },
+        { say: "nathan", text: "\"YES! YES! THE COUNSELORS! Baylee! Did you SEE that?\"", mood: "laughing" },
+        { say: "baylee", text: "\"I'm sitting right here.\"" },
+        { say: "nathan", text: "\"I had a whole SPEECH ready for if I lost! It was so GRACIOUS! I don't even NEED it!\"", mood: "happy" },
+        { say: "baylee", text: "\"Knows that deck.\" A pause. \"Hands don't yet. They'll catch up.\"" },
+        { when: (s)=>!!s.flags["told_wildcard"], say: "nathan", text: "\"I beat the WILDCARD! On a box of LIFE JACKETS! I'm telling EVERYBODY!\"", mood: "laughing" },
+        { when: (s)=>!s.flags["told_wildcard"], say: "nathan", text: "\"My first game on the boat, and I WON it! Paulie's going to SCREAM! I'm telling EVERYBODY!\"", mood: "laughing" },
+        { think: "I lost. In person, to a person. And the ship's still going, and he wants to shake my hand." },
+        AFF("nathan", 1, "Gave him a real game"),
+        REP(2, "Lost on the fore deck. Nathan is telling everybody."),
+        { choice: [
+          { text: "\"Good game. You earned that one.\"", steps: [
+            { say: "rowan", text: "\"Good game. You earned that one.\"" },
+            { text: "He shakes your hand across the locker, up and down, for quite a while." },
+            { say: "nathan", text: "\"You're a really good loser! I mean that in the GOOD way!\"", mood: "happy" },
+            AFF("nathan", 1, "Took it well")
+          ] },
+          { text: "\"I want a rematch. On something that isn't a box.\"", hint: "Stubborn", steps: [
+            { say: "rowan", text: "\"I want a rematch. On something that isn't a box.\"" },
+            { say: "nathan", text: "\"A REMATCH! He wants a REMATCH! That's what RIVALS say!\"", mood: "laughing" },
+            { say: "baylee", text: "\"That's what anybody says.\"" },
+            { flag: "ferry_nathan_rematch" },
+            REP(2, "Asked for a rematch on the spot")
+          ] },
+          { text: "\"Do you have to tell everybody?\"", steps: [
+            { say: "rowan", text: "\"Do you have to tell everybody?\"" },
+            { say: "nathan", text: "\"…Kind of? It's already happening. I can feel it coming UP.\"", mood: "grin" },
+            { say: "baylee", text: "\"He held it a whole second there. That's respect.\"" }
+          ] }
+        ] }
+      ]
+    },
+    { flag: "ferry_nathan_played" },
+    WITNESS(["nathan", "baylee"], "rowan_deck"),
+    { text: "Nathan slides the Wire Hatchling into the lid of his deck box, on its own, and presses it flat with his thumb. \"There. Promise kept. Now he lives up here, where it's safe.\"" },
+    NOTE("nathan", "His little brother Paulie put his best card, a Wire Hatchling, in Nathan's deck box for luck. It played in his first game on the boat; now it lives in the lid."),
+    { time: 27 },   // an Bord zählt Zeit gut halb (FERRY_TIME): Duell bis 08:15, siehe Uhr über der Lounge-Tür
     {
       say: "nathan",
-      text: "\"Okay, listen. Down those steps there's a lounge with an actual card table, green felt and everything. A guy in white gloves has sat at it since before dawn. Gideon something. Won three in a row.\"",
+      text: "\"Okay, listen. Down those steps there's a lounge with an ACTUAL card table, green felt and everything. A guy in white gloves has sat at it since before dawn. Gideon something. Won three in a row.\"",
       mood: "laughing"
     },
     LEARN("gideon_1"),
@@ -3102,7 +3219,7 @@ scene("ferry_prologue", {
       text: "Under the wheelhouse a door stands open on a flight of steps. You can hear it from here: cards slapping on felt, a girl's voice, quick and sharp, and a second voice that stays low and does not hurry. A few people on the benches have turned their heads that way."
     },
     {
-      text: "A side deck runs aft past the funnel to the stern, where gulls hang over the wake. An iron stair climbs to the wheelhouse door. The island lies ahead, still small. The clock over the lounge door says eight o'clock."
+      text: "A side deck runs aft past the funnel to the stern, where gulls hang over the wake. An iron stair climbs to the wheelhouse door. The island lies ahead, still small. The clock over the lounge door says a quarter past eight."
     },
     {
       prompt: "What do you do?",
@@ -3149,7 +3266,7 @@ scene("ferry_prologue", {
     { scene: "lounge_first" },
     { end: true },
     { label: "stay" },
-    { think: "Calm down. Nobody here has seen you play across a real table. The ones who know the name Best_Tarleinn have never seen the face behind it." },
+    { think: "Calm down. Two people on this ship have seen you play, and that was on a box of life jackets. The ones who know the name Best_Tarleinn have never seen the face behind it." },
     {
       text: "The deck is yours for the moment. The ship has several places in it, and a lot of people who have not yet decided what they think of you."
     },
@@ -4947,6 +5064,8 @@ scene("bungalow_seven_first", {
       text: "\"A DUEL FOR A BED! Baylee! Baylee, we're doing a duel for a BED! That's the best thing that's ever happened to me!\"",
       mood: "happy"
     },
+    { when: (s)=>!!s.flags["ferry_nathan_rematch"], say: "nathan", text: "\"And it's the REMATCH! You SAID! On something that isn't a box! A bed isn't a box!\"", mood: "happy" },
+    { when: (s)=>!!s.flags["ferry_nathan_played"] && !s.flags["ferry_nathan_rematch"], say: "nathan", text: "\"And it's a REMATCH! We're rivals! We've known each other since BREAKFAST and we're RIVALS!\"", mood: "happy" },
     { say: "baylee", text: "\"Be quick. I'd like my dinner.\"" },
     {
       text: "You sit on the brick-red blanket with the duffel for a table. Nathan drops cross-legged on the floorboards opposite, with his deck box in both hands, and the room goes very quiet in the way rooms go quiet round two people who care about the answer."
@@ -4959,8 +5078,15 @@ scene("bungalow_seven_first", {
       mustWin: false,
       onWin: [
         {
+          when: (s)=>!s.flags["ferry_nathan_won"],
           say: "nathan",
           text: "\"You BEAT the War Counselors! On the FIRST DAY! In my OWN ROOM!\" A short, very honest pause. \"…Fine. FINE. It's a good window. You earned it.\"",
+          mood: "laughing"
+        },
+        {
+          when: (s)=>!!s.flags["ferry_nathan_won"],
+          say: "nathan",
+          text: "\"You BEAT the War Counselors! AGAIN! TWICE! On the FIRST DAY!\" A short, very honest pause. \"…Fine. FINE. It's a good window. You earned it.\"",
           mood: "laughing"
         },
         {
@@ -5344,7 +5470,8 @@ const PL_OPP = {
   nathan: { full: "Nathan Whisper",
     look: "Nathan comes in through the dome door at a trot with both arms in the air, to a cheer that he is supplying himself.",
     lookMet: "Nathan comes in through the dome door at a trot with both arms in the air, to a cheer that he is supplying himself.",
-    pre: ["\"ROWAN! It's ME! Bungalow seven, table one! My six old guys hate you already!\"", { say: "hana", text: "\"Mr. Whisper. Indoor voice.\"" }, LEARN("nathan_deck", "nathan_1")],
+    pre: [{ when: (s)=>!s.flags["ferry_nathan_played"], say: "nathan", text: "\"ROWAN! It's ME! Bungalow seven, table one! My six old guys hate you already!\"" },
+      { when: (s)=>!!s.flags["ferry_nathan_played"], say: "nathan", text: "\"ROWAN! It's ME! Bungalow seven, table one! My six old guys REMEMBER you!\"" }, { say: "hana", text: "\"Mr. Whisper. Indoor voice.\"" }, LEARN("nathan_deck", "nathan_1")],
     win: ["\"Okay. OKAY. That's fine.\" He shakes your hand far too hard. \"I'm telling everybody my roommate's a monster, though. In a good way.\""],
     lose: ["\"I BEAT THE —\" Ms. Kirishima looks at him. He finishes in a very loud whisper: \"I beat the Wildcard.\""] },
   baylee: { full: "Baylee Halvorsen",
@@ -6687,7 +6814,8 @@ scene("shop_nathan", {
     { say: "nathan", text: "\"He's — okay, he's right! But nobody sweeps! It's rude!\"" },
     { say: "rowan", text: "\"Somebody always sweeps. I'd keep a Counselor in hand until I knew they couldn't.\"" },
     { say: "nathan", text: "\"A Counselor in HAND. Baylee! He said keep one in HAND! Like a SPARE! I've got a SPARE DUDE!\"" },
-    { say: "nathan", text: "\"Hang on. How do you know my deck? You said it like a shopping list. You weren't even looking at me.\"" },
+    { when: (s)=>!s.flags["ferry_nathan_played"], say: "nathan", text: "\"Hang on. How do you know my deck? You said it like a shopping list. You weren't even looking at me.\"" },
+    { when: (s)=>!!s.flags["ferry_nathan_played"], say: "nathan", text: "\"Hang on. We've played ONE game. You didn't even SEE half of those! How do you know my deck like a shopping list?\"" },
     { choice: [
       { text: "\"Everybody knows it. Half the people I've played started out on it.\"", steps: [
         { say: "rowan", text: "\"Everybody knows it. Half the people I've played started out on it.\"" },
@@ -6697,8 +6825,10 @@ scene("shop_nathan", {
       { text: "\"I've played against it. Online, a lot.\"", steps: [
         { say: "rowan", text: "\"I've played against it. Online, a lot.\"" },
         WITNESS(["nathan", "baylee"], "rowan_x_plays_online"),
-        { say: "nathan", text: "\"Online! So you've beaten it?\"" },
-        { say: "rowan", text: "\"Mostly when they put all six down at once.\"" },
+        { when: (s)=>s.duels["ferry_nathan"] !== "won", say: "nathan", text: "\"Online! So you've beaten it?\"" },
+        { when: (s)=>s.duels["ferry_nathan"] === "won", say: "nathan", text: "\"Online! So I'm not even the FIRST?\"" },
+        { when: (s)=>s.duels["ferry_nathan"] !== "won", say: "rowan", text: "\"Mostly when they put all six down at once.\"" },
+        { when: (s)=>s.duels["ferry_nathan"] === "won", say: "rowan", text: "\"No. It's mostly the ones who put all six down at once.\"" },
         { say: "nathan", text: "\"I ALWAYS put all six down! It looks so good! It looks like a class photo!\"" },
         { say: "rowan", text: "\"It does. That's when I sweep.\"" },
         { say: "nathan", text: "\"…Okay, that hurt, and I'm writing it down.\" He is. He is delighted." },
@@ -6799,8 +6929,8 @@ scene("ferry_baylee", {
         { think: "I've been standing a little apart from thirty-seven people since dawn. With my face to the water." },
         AFF("baylee", 2, "Asked about the cows")
       ] },
-      { text: "\"People are harder. I'm a bit nervous about today, to be honest. First real table, first real people.\"", steps: [
-        { say: "rowan", text: "\"People are harder. I'm a bit nervous about today, to be honest. First real table, first real people.\"" },
+      { text: "\"People are harder. I'm a bit nervous about today, to be honest. A box is one thing. A real table's another.\"", steps: [
+        { say: "rowan", text: "\"People are harder. I'm a bit nervous about today, to be honest. A box is one thing. A real table's another.\"" },
         TELL("baylee", "rowan_x_first_table"),
         { say: "baylee", text: "\"Yup.\"" },
         { text: "A very long pause. The kind that has a cow in it, and a gate, and weather." },
@@ -10877,6 +11007,9 @@ scene("ferry_tomi", {
     LEARN("tomi_2"),
     MET("tomi", "Tomás Reyes"),
     NOTE("tomi", "Runs the betting book on the ship. Everything has a friend price."),
+    { when: (s)=>!!s.flags["ferry_nathan_won"], say: "tomi", text: "\"And you've got a win on the books already. Half the ship heard the loud kid with the magenta clip lose to you. He tells it like it's *his*.\"" },
+    { when: (s)=>!!s.flags["ferry_nathan_lost"], say: "tomi", text: "\"Half the ship heard the loud kid with the magenta clip beat you this morning. I moved your line a hair. It was a box. I don't price boxes.\"" },
+    { when: (s)=>!!s.flags["ferry_nathan_boast"], say: "tomi", text: "\"And you're taking challenges, I hear.\" He turns the page to show you. There is a heading for it. \"I can *sell* that.\"" },
     { text: "A girl in a blue collar leans in, murmurs, and leaves two coins on the open page. They are gone before she has straightened up." },
     { when: (s)=>!s.flags["table_resolved"], say: "tomi", text: "\"Two on 'sits down before ten'. Bold.\" The pencil moves. \"You're a market this morning, you know that? There's a line on whether you sit at that table, and a line on who walks off this boat carrying somebody else's luggage.\"" },
     { when: (s)=>!!s.flags["table_resolved"], say: "tomi", text: "\"Two on 'has his jacket by noon'. Bold.\" The pencil moves. \"You're a market this morning, you know that? The table's closed and the book on it is paid, and they still want a line on you.\"" },
@@ -12417,6 +12550,7 @@ scene("inya_finds_rowan", {
     Object.assign(LEARN("gideon_x_table_rule"), { when: (s)=>!s.flags["lounge_seen"] }),
     { when: (s)=>!s.flags["lounge_seen"], say: "inya", text: "\"He picked the name in ink at the bottom of the list. No jacket: that's you. So: you. I've asked everyone else and they all said after docking, and after docking is too late. Sit.\"" },
     Object.assign(TELL("inya", "rowan_x_wildcard", "rowan_x_no_jacket"), { when: (s)=>!s.flags["lounge_seen"] }),
+    { when: (s)=>!!s.flags["ferry_nathan_boast"], say: "inya", text: "\"And there's a boy telling the entire ship you're taking challenges. So take one.\"" },
     {
       add: { ferry_talked: 1 }
     },
@@ -13410,7 +13544,8 @@ scene("chat_georgie", {
         { say: "rowan", text: "\"Your hands went dead still the second you had the cards. Mine don't. How do you do that?\"" },
         TELL("georgie", "rowan_x_hands_shake"),
         { when: (s)=>!s.flags["georgie_knows_online"], say: "georgie", text: "\"Yours shake?\" A flicker of surprise, and then something warmer. \"In front of people?\"" },
-        { when: (s)=>!s.flags["georgie_knows_online"], say: "rowan", text: "\"I've never played in front of people. Only online.\"" },
+        { when: (s)=>!s.flags["georgie_knows_online"] && !s.flags["ferry_nathan_played"], say: "rowan", text: "\"I've never played in front of people. Only online.\"" },
+        { when: (s)=>!s.flags["georgie_knows_online"] && !!s.flags["ferry_nathan_played"], say: "rowan", text: "\"I'd only ever played online. Then somebody sat me down at a box of life jackets, and they shook the whole time.\"" },
         Object.assign(TELL("georgie", "rowan_x_first_table"), { when: (s)=>!s.flags["georgie_knows_online"] }),
         { when: (s)=>!!s.flags["georgie_knows_online"], say: "georgie", text: "\"The hands part.\" She nods, as if you had asked her the way to the lounge." },
         { say: "georgie", text: "\"Everybody watches the hands. Don't. Watch the cards. The cards are exactly the same as they were at home. They don't know anybody's looking.\"" },
@@ -17693,6 +17828,8 @@ scene("ferry_cas", {
     { when: (s)=>!!s.flags["told_wildcard"] || !!s.flags["ship_knows_wildcard"], say: "cas", text: "\"Rowan Vance: the name in ink, the last seat of the year, and the only rain jacket in a field of thirty-eight. We'll be keeping an eye on him.\"" },
     { when: (s)=>!!s.flags["told_wildcard"] || !!s.flags["ship_knows_wildcard"], ...TELL("cas", "rowan_x_wildcard") },
     { when: (s)=>!s.flags["told_wildcard"] && !s.flags["ship_knows_wildcard"], say: "cas", text: "\"Rowan. No surname offered, no collar shown. A man keeping his cards close to his chest, and the commentary team respects that.\"" },
+    { when: (s)=>!!s.flags["ferry_nathan_won"], say: "cas", text: "\"One result in already, from the fore deck: a win for the newcomer, on a box of life jackets. We have no pictures. We have a very great deal of audio.\"" },
+    { when: (s)=>!!s.flags["ferry_nathan_lost"], say: "cas", text: "\"One result in already, from the fore deck: a defeat for the newcomer, on a box of life jackets. We have no pictures. We have a very great deal of audio.\"" },
     { say: "cas", text: "\"Now, I'll be honest with you, as I've been honest with the listeners. I had this one wrong. For the best part of an hour I called it as a first approach: stranger, rose, hope.\"" },
     { say: "cas", text: "\"Then she said his first name. Nobody had told it to her. Unforced error from Abernathy: these two have history, and he has been calling it as a cold open.\"" },
     LEARN("cas_habit"),
@@ -34986,6 +35123,8 @@ scene("chal_nathan", { steps: CHAL("nathan", {
     "\"A GAME? Before the DOMES? That's what PROS do! They warm up! I'm a pro now, I've decided!\"",
     { when: (s)=>s.duels["bed_duel"] === "won", say: "nathan", text: "\"And I want the window back. Not really. A bit. It's a REMATCH, is what it is.\"" },
     { when: (s)=>s.duels["bed_duel"] === "lost", say: "nathan", text: "\"Same as the bed! Except there's no bed left, so we're playing for GLORY. And the table stakes. But mostly GLORY.\"" },
+    { when: (s)=>!s.duels["bed_duel"] && s.duels["ferry_nathan"] === "won", say: "nathan", text: "\"And you beat me on the life jackets, so I'm OWED one! That's how it works! I'm pretty sure that's how it works!\"" },
+    { when: (s)=>!s.duels["bed_duel"] && s.duels["ferry_nathan"] === "lost", say: "nathan", text: "\"Same as the life jackets! Except nobody has to give the table back if we SINK!\"" },
     { say: "baylee", text: "\"Keep it down. Walls are thin.\"" } ] } ],
   win: [ "\"NO! The War Counselors were counseling SO well!\" He flops back onto the socks. \"…Okay, that was good. That was really good. Don't tell anyone in the dome how good, I want to beat you in front of them first.\"" ],
   lose: [ "\"YES! Baylee! BAYLEE! Did you see?\"", { say: "baylee", text: "\"Saw.\"" }, "\"He SAW! That's a witness! That counts!\"" ],
@@ -132109,6 +132248,7 @@ function popup(p){
   // Eis-Zutaten (96-food.js über snacks.js, window.ppAffBonus): die erste Person einer Gruppe, die Rowan heute wohlgesinnt wird, +1 extra
   if (p && p.type === 'aff' && p.n > 0 && typeof window.ppAffBonus === 'function' && S && S.vars) { try { const b = window.ppAffBonus(S, p.id);
     if (b && b.n) { S.vars['aff_' + p.id] = (S.vars['aff_' + p.id] || 0) + b.n; p = Object.assign({}, p, { n: p.n + b.n, why: (p.why ? p.why + ' · ' : '') + (b.why || '') }); } } catch (e) {} }
+  if (p && p.type === 'rep') { sfx(p.n > 0 ? 'buff' : 'debuff', .45); toast(p.n > 0 ? 'up' : 'down', affHtml('Reputation', p.n), esc(p.why || '')); return; }   // Ruf (REP in 05-helpers.js)
   const nm = (p.type === 'aff' && !named(p.id)) ? aliasName(p.id) : shownName(p.id);
   if (p.type === 'met') { sfx('reveal', .5); toast('', 'New acquaintance', esc(p.name || nm), p.id); }
   else if (p.type === 'aff') {
