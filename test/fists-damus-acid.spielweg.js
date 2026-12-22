@@ -42,8 +42,12 @@ const ifritZiel = (v) => v.find(x => x && x.owner === 1 && x.cardInstance?.name 
 async function fistsLauf(inAblage) {
   const t = geruest({ heldA: 'Future Tech Mecha Pilot Heinz', phase: 2 });
   fists(t, inAblage);
+  // Fists ist HART einmal pro Zug: Mecha Pilot Heinz bietet keinen zweiten Lauf an (Spielgestalter 22.12.2026) — gezählt an der Anzeige der zweiten Auslösung (`heinz2:`)
+  let zweiterLauf = false;
+  const anzeige = t.e.showTriggeredEffect.bind(t.e);
+  t.e.showTriggeredEffect = (name, o) => { if (String(o?.source || '').startsWith('heinz2:')) zweiterLauf = true; return anzeige(name, o); };
   const ok = await S.H.doActivateEquipEffect(t.room, 0, { heroIdx: 0, zoneSlot: 0 });
-  return { ok, hpB: S.hps(t) };
+  return { ok, hpB: S.hps(t), zweiterLauf };
 }
 
 async function damusFists() {

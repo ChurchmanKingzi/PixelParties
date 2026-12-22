@@ -26,7 +26,8 @@
 //   • nur wenn der erste Lauf stattgefunden hat (Abbruch des Spielers = keine Verdopplung), der Held lebt und nicht negiert ist und die Ausrüstung noch am Brett liegt;
 //   • der zweite Lauf ist derselbe Effekt noch einmal — ohne zweite Einmal-pro-Zug-Sperre, ohne Aktion, ohne Kosten (`ctx.zweitesMal === true`);
 //   • er bleibt abbrechbar wie jeder Zielwahl-Effekt (ein Abbruch kostet nichts, der erste Lauf bleibt verbraucht).
-//   Passive „once per turn"-Effekte ohne Klick (Hooks) und Heldeneffekte der Ausrüstung verdoppelt die Karte nicht.
+//   Passive „once per turn"-Effekte ohne Klick (Hooks) und Heldeneffekte der Ausrüstung verdoppelt die Karte nicht. Ebenso wenig HART einmal pro Zug begrenzte Effekte
+//   (Skript-Schalter `hartEinmalProZug: true`, Future Tech Fists): „You can only activate the effect … once per turn" lässt keinen zweiten Lauf zu.
 //
 //  ANIMATION (`public/app-fx-101.jsx`): `play_heinz_overdrive` `{ to, ms }` — Übertaktung der Ausrüstung vor dem zweiten Lauf (der Server wartet `ANIM_MS`);
 //   `play_heinz_boost` `{ owner, heroIdx, delta }` — Aufwertung (Pfeile steigen) bzw. Abwertung (Pfeile sinken) an der Heldenzone, der Server wartet nicht.
@@ -234,6 +235,9 @@ module.exports = {
     if (!engine || !hatEffekt(hero, CARD_NAME) || hero.hp <= 0 || hero.statuses?.negated) return false;
     if (!inst || inst.zone !== ZONES.SUPPORT || typeof script?.onEquipEffect !== 'function') return false;
     if (inst.counters?._effectLockedTurn === engine.gs.turn) return false;   // hart gesperrt (Grimoire): auch ein zweites Mal geht nicht
+    // Hart einmal pro Zug („You can only activate the effect of … once per turn", Future Tech Fists: Skript-Schalter `hartEinmalProZug`): der erste Lauf hat die einzige
+    // Aktivierung des Zuges verbraucht — der zweite wird gar nicht erst angeboten (Spielgestalter 22.12.2026; vorher lief er an und fizzelte nach der Zielwahl).
+    if (script.hartEinmalProZug) return false;
     await engine.showTriggeredEffect(CARD_NAME, { source: `heinz2:${inst.id}` });
     if (!engine._inMctsSim && !engine._fastMode) {
       engine._broadcastEvent('play_heinz_overdrive', {

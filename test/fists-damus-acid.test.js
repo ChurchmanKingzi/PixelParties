@@ -31,3 +31,8 @@ test('Acid Vial schlägt Damus\' Schutz durch (unreduzierbarer Schaden)', () => 
   assert.equal(E.damusAcid.bestaetigt, true);
   assert.equal(E.damusAcid.ifritHp, 50);
 });
+
+test('Future Tech Fists ist hart einmal pro Zug: Mecha Pilot Heinz bietet keinen zweiten Lauf an', () => {
+  assert.equal(E.fistsEcht.zweiterLauf, false);
+  assert.equal(E.fistsAlias.zweiterLauf, false);
+});
