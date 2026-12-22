@@ -72,7 +72,7 @@
 //  5) Zug beenden (immer, siehe Welle 49 oben).
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, heldSeite } = require('./_hooks');
 const { nurUnterBedingungBeschwoerbar } = require('./_summon-eligibility');
 
 const CARD_NAME = 'Surprise Party';
@@ -82,13 +82,24 @@ const REVEAL_MS = 900;      // Laufzeit einer Aufdeckung (Deck → Mitte → Zie
 const PRO_STUFE = 2;
 
 /**
+ * „one of THE USER'S free Support Zones": die Zonen des wirkenden Helden auf SEINER Brettseite (`seite` ≠ `pi`: übernommener Held; dort nur, wenn die Übernahme das
+ * Belegen seiner Zonen erlaubt — Charme nicht). Mit `name` samt geteilter Zone (Alice), geteilte zuerst.
+ */
+function nutzerZonen(engine, pi, seite, heroIdx, name = undefined) {
+  if (seite === pi) {
+    return name ? engine.beschwoerZonenFuer(pi, name, { heroIdx }) : engine.getFreeSupportZones(pi).filter(z => z.heroIdx === heroIdx);
+  }
+  return engine.getFreeSupportZones(pi, { nachKontrolle: true, shareableFor: name, sharer: pi }).filter(z => z.owner === seite && z.heroIdx === heroIdx);
+}
+
+/**
  * ★ W63a (Al, 22.10.2026: „Solange Alices Effekt aktiv ist und der Spieler mindestens eine Creature im Deck hat, die ein legales Target für Surprise Party ist UND von
  * der der Nutzer schon eine Kopie in seinen Zonen hat, soll sie IMMER spielbar sein — weil es ja theoretisch immer möglich ist, diese zu finden"):
  * gibt es im Deck eine Creature, die (a) ein LEGALES Ziel ist (Creature, Level <= 3, nicht „nur unter Voraussetzung beschwoerbar": Foresta, Plant Golem,
  * Elusive Hind, Ifrit …, und die eigenen Bedingungen der Karte erfuellt), und (b) von der der Spieler schon eine GLEICHNAMIGE Creature in einer Zone hat, in die sie
  * dank Alice-Teilung des Spielers hineinpasst? Mit `heroIdx` nur Zonen DIESES Helden (der Nutzer), sonst jeder eigene Held.
  */
-function teilbaresZielImDeck(engine, pi, heroIdx = null) {
+function teilbaresZielImDeck(engine, pi, heroIdx = null, seite = pi) {
   const ps = engine.gs.players[pi];
   if (!ps || !require('./_alice-shared').sharingActive(engine.gs, pi)) return false;
   const cardDB = engine._getCardDB();
@@ -99,8 +110,8 @@ function teilbaresZielImDeck(engine, pi, heroIdx = null) {
     const cd = cardDB[name];
     if (!cd || !hasCardType(cd, 'Creature') || typeof cd.level !== 'number' || cd.level > MAX_LEVEL) continue; // stufe-ok: Kreatur, kein Spell (nur Creature-Treffer)
     if (nurUnterBedingungBeschwoerbar(cd, name)) continue;
-    const geteilt = engine.beschwoerZonenFuer(pi, name, heroIdx == null ? {} : { heroIdx }).filter(z => z.shared);
-    if (geteilt.some(z => engine.isCreatureSummonable(name, pi, z.heroIdx))) return true;
+    const geteilt = (heroIdx == null ? engine.beschwoerZonenFuer(pi, name, {}) : nutzerZonen(engine, pi, seite, heroIdx, name)).filter(z => z.shared);
+    if (geteilt.some(z => (seite === pi ? engine.isCreatureSummonable(name, pi, z.heroIdx) : engine.platzierbar(name, pi, { seite, heroIdx: z.heroIdx, quelle: 'deck' })))) return true;
   }
   return false;
 }
@@ -118,13 +129,14 @@ module.exports = {
   spellPlayCondition(gs, playerIdx, engine) {
     if ((gs.players[playerIdx]?.mainDeck || []).length === 0) return false;
     if (!engine) return true;
-    return engine.getFreeSupportZones(playerIdx).length > 0 || teilbaresZielImDeck(engine, playerIdx);
+    return engine.getFreeSupportZones(playerIdx).length > 0 || engine.getFreeSupportZones(playerIdx, { nachKontrolle: true }).length > 0 || teilbaresZielImDeck(engine, playerIdx);
   },
 
   /** „the user" — DIESER Held braucht die freie Zone, kein anderer (W63a: oder eine geteilte Zone fuer eine Deck-Creature). */
   canPlayWithHero(gs, playerIdx, heroIdx, cardData, engine) {
     if (!engine) return true;
-    return engine.getFreeSupportZones(playerIdx).some(z => z.heroIdx === heroIdx) || teilbaresZielImDeck(engine, playerIdx, heroIdx);
+    const seite = heldSeite(gs, playerIdx, heroIdx);   // übernommener Wirker: seine eigene Brettseite
+    return nutzerZonen(engine, playerIdx, seite, heroIdx).length > 0 || teilbaresZielImDeck(engine, playerIdx, heroIdx, seite);
   },
 
   hooks: {
@@ -134,6 +146,7 @@ module.exports = {
       const gs = engine.gs;
       const pi = ctx.cardOwner;
       const heroIdx = ctx.cardHeroIdx;          // „the user"
+      const seite = ctx.cardHeroOwner ?? pi;    // Brettseite des Nutzers (übernommener Held: die des Gegners)
       const ps = gs.players[pi];
       const cardDB = engine._getCardDB();
 
@@ -216,10 +229,10 @@ module.exports = {
       // W62a/W63a: freie Zonen UND (Alice-Teilung) die Zone einer GLEICHNAMIGEN Creature — `beschwoerZonenFuer`, geteilte Zone zuerst (Al: „erst die geteilte Zone,
       // DANN die erste leere"). Der Name der Creature steht erst nach dem Aufdecken fest; spielbar ist die Karte mit freier Zone ODER mit einer teilbaren
       // Deck-Creature (`spellPlayCondition`).
-      const zonen = engine.beschwoerZonenFuer(pi, gefunden, { heroIdx });
+      const zonen = nutzerZonen(engine, pi, seite, heroIdx, gefunden);
       let platziert = false, negiert = false;
       let bedingungOffen = false;
-      const kannHier = zonen.length > 0 && engine.platzierbar(gefunden, pi, { heroIdx, quelle: 'deck' });
+      const kannHier = zonen.length > 0 && engine.platzierbar(gefunden, pi, { seite, heroIdx, quelle: 'deck' });
       if (zonen.length > 0 && !kannHier) bedingungOffen = true;
 
       // Die Creature fliegt aus der Mitte weiter — entweder an ihren
@@ -232,13 +245,14 @@ module.exports = {
         dest: ziel ? 'support' : 'deck',
         destHeroIdx: ziel ? ziel.heroIdx : undefined,
         destSlotIdx: ziel ? ziel.slotIdx : undefined,
+        ...(ziel && seite !== pi ? { destSide: seite } : {}),
       });
       await engine._delay(REVEAL_MS);
 
       if (ziel) {
         const res = await engine.actionPlaceCreature(
           gefunden, pi, ziel.heroIdx, ziel.slotIdx,
-          { source: CARD_NAME, animationType: null, beiNegation: () => { negiert = true; } },
+          { source: CARD_NAME, animationType: null, beiNegation: () => { negiert = true; }, ...(seite !== pi ? { heldSeite: seite } : {}) },
         );
         platziert = !!res;
       }
@@ -252,7 +266,7 @@ module.exports = {
 
       // ── 3) Differenz zur Support-Magic-Stufe ─────────────────────
       if (platziert) {
-        const stufe = engine.effectiveSchoolLevelForCaster('Support Magic', pi, heroIdx) || 0;
+        const stufe = engine.effectiveSchoolLevelForCaster('Support Magic', pi, heroIdx, seite) || 0;
         const lvl = cardDB[gefunden]?.level ?? 0; // stufe-ok: Kreatur, kein Spell (nur Creature-Treffer)
         const diff = Math.max(0, lvl - stufe);
         if (diff > 0) {

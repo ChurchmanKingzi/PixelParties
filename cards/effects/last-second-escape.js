@@ -67,6 +67,8 @@ module.exports = {
       insts.push(c);
     }
     insts.sort((a, b) => a.zoneSlot - b.zoneSlot);
+    // „Negate all effects that Attack or Spell would have on that Hero": gilt für die GANZE Auflösung, auch für weitere Treffer derselben Karte (Future Tech Barrage, Kirin Firebreath …)
+    engine.grantEffectImmunity(seite, heroIdx, source, { ueberFenster: true, nurQuelle: true });
     engine._broadcastEvent('play_last_second_escape', { owner: seite, heroIdx, slots });
     engine.log('last_second_escape', { player: engine.gs.players[ownerIdx]?.username, hero: target?.name, source: source?.name || null, cards: insts.length });
     await engine._delay(T_FLUG_MS);

@@ -39,11 +39,11 @@ const CARD_NAME = 'Kidnapping';
 const SACK_MS = 1350;            // Länge von `kidnap_sack` (deckt sich mit dem Client)
 const SACK_VOR_MS = 1150;        // bis der Sack sich aufgelöst hat und der Flug der Kreatur beginnen darf
 
-/** Kreaturen (und Token), die `oi` kontrolliert, aufgedeckt, in Support Zonen. */
+/** Creatures, die `oi` kontrolliert (`zaehltAlsCreature`: ohne Puppets und Pollution Tokens), aufgedeckt, in Support Zonen. */
 function kontrollierteKreaturen(engine, oi) {
   return engine.cardInstances.filter(inst =>
     inst.zone === 'support' && !inst.faceDown && !inst.counters?.treatAsEquip
-    && engine.kontrolleurVon(inst) === oi && engine._istKreaturenInstanz(inst));
+    && engine.kontrolleurVon(inst) === oi && engine.zaehltAlsCreature(inst));
 }
 
 /** Zielliste: die Kreaturen des Gegners, die man auf die Hand nehmen kann. Der Zielwähler graut Geschützte selbst aus. */

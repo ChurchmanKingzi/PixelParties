@@ -134,10 +134,19 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps) return null;
 
-    // Pick the first own creature-target from the list that has a replacement.
-    const tgt = targetedHeroes.find(t => _isCreatureTarget(t, engine) && t.owner === pi && _zoneLeerNachRueckgabe(engine, t)
+    // Alle gewählten eigenen Creatures, für die es einen Ersatz gibt; sind es mehrere, wählt der Spieler, welche gemeint ist.
+    const moeglich = targetedHeroes.filter(t => _isCreatureTarget(t, engine) && t.owner === pi && _zoneLeerNachRueckgabe(engine, t)
       && _ersatzListe(engine, pi, t.cardInstance.name, t.cardInstance).length > 0);
-    if (!tgt) return null;
+    if (moeglich.length === 0) return null;
+    let tgt = moeglich[0];
+    if (moeglich.length > 1) {
+      const wahl = await engine.promptEffectTarget(pi, moeglich, {
+        title: CARD_NAME, description: 'Choose which of your chosen Creatures returns to your hand.',
+        confirmLabel: '🌊 Return!', confirmClass: 'btn-info', greenSelect: true, cancellable: false, maxTotal: 1,   // pflichtwahl: die Karte ist schon gespielt
+      });
+      const id = Array.isArray(wahl) ? wahl[0] : wahl;
+      tgt = moeglich.find(t => t.id === id) || tgt;
+    }
     const bouncedInst = tgt.cardInstance;
     const bouncedName = bouncedInst.name;
     const maxLevel = _maxStufe(engine, bouncedName);

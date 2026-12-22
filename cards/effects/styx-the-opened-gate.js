@@ -113,6 +113,7 @@ module.exports = {
     // wandert die eben gewaehlte Karte beim naechsten Durchgang.
     const reihenfolge = [...new Set(ps.discardPile || [])].sort((a, b) => a.localeCompare(b));
     const genommen = [];
+    let ersetzt = 0;   // von Vampire on Fire gelöscht
     for (let i = 0; i < BONUS_KARTEN; i++) {
       const zaehler = {};
       for (const n of (ps.discardPile || [])) zaehler[n] = (zaehler[n] || 0) + 1;
@@ -122,15 +123,17 @@ module.exports = {
       const wahl = await engine.promptGeneric(pi, {
         type: 'cardGallery', searchToHand: true, searchPile: 'discard',
         title: `${CARD_NAME} — Ascension Bonus`,
-        description: genommen.length === 0
+        description: genommen.length + ersetzt === 0
           ? `Choose a card from your discard pile to add to your hand (up to ${BONUS_KARTEN}).`
-          : `Choose another card (${genommen.length}/${BONUS_KARTEN}), or stop here.`,
+          : `Choose another card (${genommen.length + ersetzt}/${BONUS_KARTEN}), or stop here.`,
         cards: galerie,
         cancellable: true,
-        cancelLabel: genommen.length === 0 ? 'Skip' : '✓ Done',
+        cancelLabel: genommen.length + ersetzt === 0 ? 'Skip' : '✓ Done',
       });
       if (!wahl || wahl.cancelled || !wahl.cardName) break;
-      const ok = await engine.addCardFromDiscardToHand(pi, wahl.cardName, pi, { source: CARD_NAME });
+      const out = {};
+      const ok = await engine.addCardFromDiscardToHand(pi, wahl.cardName, pi, { source: CARD_NAME, out });
+      if (out.geloescht) { ersetzt++; continue; }   // Vampire on Fire: gelöscht statt auf die Hand
       if (!ok) break;   // Ablage-/Suchsperre
       genommen.push(wahl.cardName);
     }

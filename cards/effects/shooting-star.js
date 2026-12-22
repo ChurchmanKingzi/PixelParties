@@ -60,7 +60,7 @@ module.exports = {
       if (!gewaehlt) {
         const wahl = await engine.promptGeneric(pi, {
           type: 'cardGallery',
-          searchToHand: true, searchPile: 'deck',   // v1121
+          searchToHand: true, searchPile: 'discard',   // v1121; aus der ABLAGE: eine reine Deck-Suchsperre (Jenny, Cats of the Pharaoh) greift nicht
           cards: karten,
           title: CARD_NAME,
           description: 'Choose a card from your discard pile to add to your hand.',

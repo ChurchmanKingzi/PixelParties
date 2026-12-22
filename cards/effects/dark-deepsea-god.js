@@ -140,6 +140,11 @@ function _landingAllowed(engine, pi, inst, verfuegbar) {
 async function _fireAoEAsSource(engine, pi, sourceInst, isCopy) {
   const gs = engine.gs;
   const ps = gs.players[pi];
+  // Läuft außerhalb des Hook-Verteilers (`beforeSummon`, Creepy Villager, Metamorphosis of Serket): „negate the effects of all Creatures" (The Creepy Clown of Heaven …) hier selbst prüfen.
+  if (engine.isCreatureEffectSuppressed(sourceInst)) {
+    engine.log('dark_deepsea_god_negated', { player: ps?.username });
+    return;
+  }
   if (!engine.claimHOPT('ddg_aoe', pi)) {
     engine.log('dark_deepsea_god_repeat', {
       player: ps?.username,

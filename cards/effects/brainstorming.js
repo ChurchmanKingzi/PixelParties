@@ -94,8 +94,11 @@ module.exports = {
       const gesucht = wahl?.cardName;
       if (!gesucht) { gs._spellCancelled = true; return; }
 
+      const kopien = () => (ps.mainDeck || []).filter(n => n === gesucht).length;
+      const vorher = kopien();
       const ok = await engine.actionAddCardFromDeckToHand(pi, gesucht, { source: CARD_NAME });
-      if (!ok) { gs._spellCancelled = true; return; }
+      // Verließ die Karte das Deck trotzdem (Cybug BEE lenkt sie in die Ablage), ist gesucht worden: es geht mit dem Zurückmischen weiter.
+      if (!ok && kopien() >= vorher) { gs._spellCancelled = true; return; }
 
       // ★★ v1122 (Als Befund 15.9.): „Brainstorming verlaesst aktuell
       // die Hand, BEVOR sie confirmed wurde! Man kann also noch

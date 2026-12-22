@@ -37,24 +37,14 @@ module.exports = {
     await engine._delay(1560);
   },
 
-  // Active in 'hand' so the level reduction hook fires while in hand.
   activeIn: ['hand'],
 
   /**
-   * Self-reduction: while ANY Area is in play, drop this card's level
-   * from 3 → 0. The engine's `_applyCardLevelReductions` walks every
-   * tracked instance the controller owns and sums their hooks, so we
-   * only return the rebate when the cardData passed in is THIS card.
+   * „While there is an Area in play, this Spell's level becomes 0": eine Eigenschaft der KARTE, nicht einer Handkopie — sie gilt in Hand, Deck und Ablage gleich
+   * (Skeleton Priest, Friedhelm …). Vertrag `eigeneStufenSenkung` (CARD_API).
    */
-  reduceCardLevel(cardData, engine, ownerIdx, inst) {
-    if (cardData?.name !== CARD_NAME) return 0;
-    if (!require('./_hooks').selbstsenkungZaehlt(engine, inst, CARD_NAME, ownerIdx)) return 0;   // v1293
-    const gs = engine?.gs;
-    const hasArea = !!(
-      (gs?.areaZones?.[0] || []).length > 0 ||
-      (gs?.areaZones?.[1] || []).length > 0
-    );
-    return hasArea ? 3 : 0;
+  eigeneStufenSenkung(engine) {
+    return (engine?.gs?.areaZones || []).some(z => (z || []).length > 0) ? 3 : 0;
   },
 
   hooks: {

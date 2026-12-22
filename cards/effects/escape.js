@@ -36,15 +36,10 @@
 //      and cancels the damage event entirely (no HP loss, no
 //      `afterDamage`, no on-hit riders).
 //
-//  Limitation worth noting:
-//    The "negate all effects on that Hero" clause is implemented
-//    via damage cancellation. For Attack/Spell cards whose `onPlay`
-//    runs side-effects AFTER the damage call without checking the
-//    damage result (independent status applications, healing
-//    riders, …), those side-effects may still fire — same caveat
-//    Spectral Armor and Bamboo Shield carry. The vast majority of
-//    Attack/Spell cards in this codebase route every hero-side
-//    effect through the damage call, so this is rarely visible.
+//  "Negate all effects on that Hero": besides cancelling the damage,
+//  the Hero is immune to that source for the rest of its resolution
+//  (`grantEffectImmunity`, `ueberFenster`) — later hits and statuses
+//  of the same card do nothing to them.
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Escape';
@@ -131,7 +126,7 @@ module.exports = {
    * the hand (see `_checkPreDamageHandReactions` ~L13333), so the
    * forced-discard prompt picks from the REMAINING cards.
    */
-  async preDamageResolve(engine, ownerIdx, target, heroIdx /*, source, amount, type */) {
+  async preDamageResolve(engine, ownerIdx, target, heroIdx, source) {
     const ps = engine.gs.players[ownerIdx];
     // Defensive: condition gated on hand.length >= 2 (counting
     // Escape). After Escape's splice we expect >= 1 here — but if
@@ -143,6 +138,9 @@ module.exports = {
         title: CARD_NAME, source: CARD_NAME, selfInflicted: true,
       });
     }
+
+    // „negate all effects the Attack or Spell has on that Hero": gilt für die GANZE Auflösung, auch für weitere Treffer und Status derselben Karte.
+    engine.grantEffectImmunity(engine._findHeroOwner(target), heroIdx, source, { ueberFenster: true, nurQuelle: true });
 
     // Dodge animation — the saved Hero leans / dashes side-to-side
     // out of the way of the incoming Attack/Spell. Registered in

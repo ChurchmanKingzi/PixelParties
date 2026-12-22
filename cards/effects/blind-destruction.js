@@ -114,6 +114,21 @@ module.exports = {
       const betroffen = betroffeneHelden(engine, ctx.cardHeroOwner ?? pi, casterHeroIdx);   // Als Befund 29.9.: „except the user“ = Brettseite des Wirkers
       if (betroffen.length === 0) { gs._spellCancelled = true; return; }
 
+      // Ida / Friedhelm („never hit more than 1 target"): EIN gewählter Held statt aller (wie Cataclysm, Armageddon). Die Wahl öffnet die Reaktionsfenster selbst.
+      const wf = engine.heroFlagsLive(ctx.cardHeroOwner ?? pi, casterHeroIdx);
+      const einzel = !!(wf?.forcesSingleTarget || wf?.forcesSingleTargetAny);
+      if (einzel) {
+        const t = await ctx.promptDamageTarget({
+          side: 'any', types: ['hero'], damageType: 'destruction_spell', baseDamage: DAMAGE_JE_ARTEFAKT,
+          title: CARD_NAME, description: 'Choose the 1 Hero this Spell hits.',
+          confirmLabel: '💥 Destroy!', confirmClass: 'btn-danger', cancellable: false,   // pflichtwahl: Idas Einzelziel-Wahl ist Pflicht, wie in `actionAoeHit`
+          condition: (x) => betroffen.some(e => e.pi === x.owner && e.heroIdx === x.heroIdx),
+        });
+        if (!t) return;
+        for (let i = betroffen.length - 1; i >= 0; i--) if (betroffen[i].pi !== t.owner || betroffen[i].heroIdx !== t.heroIdx) betroffen.splice(i, 1);
+        if (betroffen.length === 0) return;
+      }
+
       // Auftritt: ab hier gibt es keine Abbruchstelle mehr — der Zauber
       // laeuft ohne Zielwahl und ohne Kosten durch (Regel v736).
       await engine.showTriggeredEffect(CARD_NAME);
@@ -123,7 +138,7 @@ module.exports = {
       // Fenster (`postTargetCheck: false`), weil sie hier schon gelaufen sind — nach dem Abräumen wäre es zu spät. Negiert: nichts passiert.
       {
         const ziele = betroffen.map(e => ({ type: 'hero', owner: e.pi, heroIdx: e.heroIdx, cardName: e.hero.name }));
-        const sr = await engine.preDamageMultiTargetWindow(ctx.card, ziele, { simultan: true, damageType: 'destruction_spell' });
+        const sr = einzel ? null : await engine.preDamageMultiTargetWindow(ctx.card, ziele, { simultan: true, damageType: 'destruction_spell' });
         if (sr?.effectNegated) return;
         // Per Fenster-Immunität geschützte Helden („unaffected": Rook of Kings [B], Castling, Divine Gift of Rain …) und der Held mit „unaffected by all Spells"
         // (Black-Thorn Dragon, `heroHasSpellImmunity`): weder ihre Ausrüstung wird abgeräumt noch nehmen sie Schaden.

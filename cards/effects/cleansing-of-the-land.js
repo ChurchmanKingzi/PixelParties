@@ -37,6 +37,9 @@
 //  zu verdecken.
 // ═══════════════════════════════════════════
 
+const { heroAgiert } = require('./_summon-eligibility');
+const { loadCardEffect } = require('./_loader');
+
 const CARD_NAME = 'Cleansing of the Land';
 const HOPT_KEY = 'cleansing-of-the-land';   // „You can only play 1 per turn" (je Spieler)
 
@@ -49,7 +52,7 @@ function einsetzbar(engine, pi, cd) {
   if (engine.areaSpielGesperrt(pi)) return false;
   // Kontrolle statt Seite (Styx 28.9.) — „one of your Heroes"
   for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
-    if (!hero?.name || hero.hp <= 0) continue;
+    if (!heroAgiert(hero, engine, pi)) continue;   // Frozen/Stunned/Webbed/Bound: dieser Hero kann die Area nicht benutzen
     if (engine.heroMeetsLevelReq(physOwner, heroIdx, cd, { levelSourcePi: pi })) return true;
   }
   return false;
@@ -197,6 +200,16 @@ module.exports = {
       const handIdx = (ps.hand || []).indexOf(name);
       if (handIdx < 0 || !einsetzbar(engine, pi, cd)) { engine.sync(); return; }
 
+      // „when you play this card" (Pyramid of Schemers): Preis wie beim normalen Spielen; Abbruch = die Area bleibt auf der Hand.
+      const inst = engine._trackCard(name, pi, 'hand', -1, -1);
+      const zahle = loadCardEffect(name)?.payActivationCost;
+      if (typeof zahle === 'function' && (await zahle(engine._createContext(inst, {}))) === false) {
+        engine._untrackCard(inst.id);
+        engine.log('cleansing_of_the_land', { player: ps.username, card: name, used: false });
+        engine.sync();
+        return;
+      }
+
       // ★★ v1171 (Al 17.9.): Die Karte soll SICHTBAR von ihrem Platz in
       // der Hand auf das Brett fliegen. `placeArea` meldet nur das
       // Herabsinken in die Area-Zone — den Weg dorthin muss der Guss
@@ -211,7 +224,6 @@ module.exports = {
       engine.sync();
       await engine._delay(420);
 
-      const inst = engine._trackCard(name, pi, 'hand', -1, -1);
       await engine.placeArea(pi, inst);
 
       engine.log('cleansing_of_the_land', { player: ps.username, card: name, used: true });

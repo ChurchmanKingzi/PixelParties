@@ -416,7 +416,7 @@ function _applyForcesTargetingFilter(engine, targets, casterPi, quelle) {
     if (side === casterPi) return false;
     // ★ W43a (Al, 22.10.2026): ein Spötter, dessen Skript `tauntNurAttackSpellKreatur` deklariert (Hardy Slime: „…with all Attacks, Spells and Creature effects they use, if possible"),
     // bindet nur Zielwahlen, die von einem Attack, Spell oder Creature effect stammen (`tauntGiltFuerQuelle`, EINE Stelle). Ohne Quelle (unbekannt) gilt der Taunt wie bisher.
-    if (quelle !== undefined && loadCardEffect(inst.name)?.tauntNurAttackSpellKreatur && !engine.tauntGiltFuerQuelle(quelle)) return false;
+    if (quelle !== undefined && (c.forcesTargeting_nurAttackSpellKreatur || loadCardEffect(inst.name)?.tauntNurAttackSpellKreatur) && !engine.tauntGiltFuerQuelle(quelle)) return false;
     return tauntDirectedAtCaster(c.forcesTargeting_pi, c.forcesTargeting_untilTurn);
   });
 
@@ -3208,6 +3208,7 @@ class GameEngine {
     // 17.12.2026 (Vampire on Fire): „would add … to their hand. Delete those cards instead." — die Karte wird aus der Ablage GELÖSCHT, nie auf die Hand gelegt.
     if (!opts.ohneZugangsFenster && await this.handZugangErsatz(toPlayerIdx, cardName, { art: 'discard', source: opts.source || null, fromOwner: fromOwnerIdx, ziel: { pile: 'discard', owner: fromOwnerIdx } })) {
       await this.deleteFromPile(fromOwnerIdx, 'discard', cardName, { source: 'Vampire on Fire', sourceOwner: this.opponentOf(toPlayerIdx) });
+      if (opts.out) opts.out.geloescht = true;   // `null` heißt sonst „gesperrt": hier hat der Effekt gewirkt, die Karte ist nur nicht auf der Hand gelandet
       return null;
     }
     {
@@ -3989,6 +3990,8 @@ class GameEngine {
     const listeners = this.cardInstances.filter(c => {
       // If _onlyCard is set, only that specific card fires this hook
       if (hookCtx._onlyCard && c.id !== hookCtx._onlyCard.id) return false;
+      // Dark Ocean („neither player can react to or negate the effects of their opponent's Creatures"): das Schutzfenster NEGIERT — zu für den Gegner der wirkenden Creature (Elusive Hind, Cool Rescuer Monia, Warrior of Teocuilatl).
+      if (hookName === 'beforeCreatureAffected' && this.darkOceanBlocksReaction(c.controller ?? c.owner, null)) return false;
       // ★ Definitely not Andras: Folgetreffer-Durchlauf — nur Zuhörer, die ihren Treffer-Effekt je Ziel auslösen („genau 1 Ziel": Blade of the Frostbringer & Co., Skript-Flag `einzelTrefferListener`).
       if (hookCtx._nurEinzelTreffer && !loadCardEffect(c.counters?._effectOverride || c.name)?.einzelTrefferListener) return false;
       // ★ Darion (Equip-Stapel): die Equip-Skripte erkennen „ICH verlasse die Zone" an Held + Platz der abgehenden Karte (eine Karte je Platz war bisher Gesetz). Liegen mehrere
@@ -4672,6 +4675,16 @@ class GameEngine {
     const cd = this.getEffectiveCardData?.(inst) || this._getCardDB()[inst.name];
     if (!cd) return false;
     return hasCardType(cd, 'Creature') || hasCardType(cd, 'Token');
+  }
+
+  /**
+   * ZÄHLT diese Instanz als Creature („control … Creatures", „the most Creatures")? Strenger als `_istKreaturenInstanz`: Puppets („This does not count as a Creature, but can still be
+   * chosen like one") und Pollution Tokens zählen nicht, Tokens mit Untertyp Creature (Mummy, Invader …) schon.
+   */
+  zaehltAlsCreature(inst) {
+    if (!inst?.name || inst.faceDown) return false;
+    const cd = this.getEffectiveCardData?.(inst) || this._getCardDB()[inst.name];
+    return !!cd && hasCardType(cd, 'Creature');
   }
 
   /**
@@ -26826,7 +26839,10 @@ this._deathWatch = (this._deathWatchStack || []).length
   async addFromPileToHand(pi, pile, cardName, opts = {}) {
     pi = this._resolvePi(pi);
     if (pile === 'deck') return this.actionAddCardFromDeckToHand(pi, cardName, opts);
-    if (pile === 'discard') return !!(await this.addCardFromDiscardToHand(pi, cardName, pi, opts));
+    if (pile === 'discard') {
+      const out = opts.out || {};
+      return !!(await this.addCardFromDiscardToHand(pi, cardName, pi, { ...opts, out })) || !!out.geloescht;   // gelöscht (Vampire on Fire) = gewirkt, wie beim Deck
+    }
     const ps = this.gs.players[pi];
     // v1068: aus dem ABLAGESTAPEL — nur die staerkere Stufe sperrt hier.
     if (!ps || this._isSearchBlocked(pi, opts, 'discard')) return false;
@@ -41666,6 +41682,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
       const heroScript = this.heroScript(hero);
       if (!heroScript?.heroRedirect) continue;
+      if (_ozeanSperre) continue;   // Dark Ocean: auch die Umleitung durch einen Hero ist eine Reaktion auf den Creature-Effekt des Gegners (Alleria)
 
       // Check card-specific redirect eligibility
       // v637: die Quelle wird mitgegeben (8. Argument) + ihre ART ueber
@@ -50102,6 +50119,31 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * Zielschutz „cannot be … HIT" (Dive Down, Jetpack, Stealth …) für Wirkungen OHNE Schaden: der Schadenspfad fragt `heroBlocksTargeting({ hit: true })` selbst, die
+   * Statusvergabe nicht. Jeder so geschützte Held unter `ziele` (`{ type: 'hero', owner, heroIdx }`) ist für den Rest dieser Auflösung gegen die Quelle immun (`nurQuelle`).
+   * Gerufen von `statusHitSurpriseWindow` und `dealDamageToTargets` (mit `opts.wirkung`); Karten müssen nichts tun.
+   * @returns {Set<string>} `owner:heroIdx` der geschützten Helden
+   */
+  treffSchutzAlsImmunitaet(ziele, source, damageType) {
+    const out = new Set();
+    const name = source?.name || null;
+    for (const z of ziele || []) {
+      if (z?.type !== 'hero') continue;
+      let geschuetzt = false;
+      try {
+        geschuetzt = this.heroBlocksTargeting(z.owner, z.heroIdx, {
+          sourceData: name ? this._getCardDB()[name] : null, damageType, cardName: name, source,
+          chooserIdx: source?.controller ?? source?.owner ?? null, hit: true, festesZiel: false,
+        });
+      } catch { /* eine defekte Karte darf die Prüfung nicht sprengen */ }
+      if (!geschuetzt) continue;
+      out.add(`${z.owner}:${z.heroIdx}`);
+      this.grantEffectImmunity(z.owner, z.heroIdx, source, { ueberFenster: true, nurQuelle: true });
+    }
+    return out;
+  }
+
+  /**
    * ★ W14b (Q156, Al: „Jeder Treffer zählt, auch reines Status-Zufügen wie Poisoned Well."): das „is hit by an Attack, Spell or Creature
    * effect"-Fenster (Booby Trap, Toxic Trap …) für Zauber, die Helden NUR mit einem Status treffen (Poisoned Well, Iceage, Medusa's Curse):
    * kein Schaden, also nie `dealDamageToTargets`. Öffnet dieselben Helden-Surprise-Fenster wie ein Flächenschlag (nichts wird „gewählt":
@@ -50113,6 +50155,14 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async statusHitSurpriseWindow(cardInst, heroes, damageType = 'decay_spell', opts = {}) {
     if (!cardInst) return null;
+    if (opts.ziele?.length > 0) {
+      const geschuetzt = this.treffSchutzAlsImmunitaet(opts.ziele, cardInst, damageType);
+      if (geschuetzt.size > 0) {   // wer nicht getroffen werden kann, reagiert auch nicht darauf
+        const frei = (z) => (z.type != null && z.type !== 'hero') || !geschuetzt.has(`${z.owner}:${z.heroIdx}`);
+        heroes = (heroes || []).filter(frei);
+        opts = { ...opts, ziele: opts.ziele.filter(frei) };
+      }
+    }
     if (heroes?.length) {
       const targets = heroes.map(h => ({
         type: 'hero', owner: h.owner, heroIdx: h.heroIdx,
@@ -56310,14 +56360,21 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (idx < 0) return null;
     const name = ps.hand[idx];
     const ziel = this._consumeHandCardOrigin(pi, name);
-    this._broadcastEvent('play_pile_transfer', {
-      fromOwner: pi, toOwner: ziel, cardName: name, from: 'hand', to: 'discard', fromHandIdx: idx,
-    });
+    // Atta als Wirker: „Spells this Hero uses that would be sent to the discard pile are deleted instead" — derselbe Ersatz wie auf dem Normalweg des Servers.
+    const w = this.gs._wirkerSeite;
+    const geloescht = w?.pi === pi && hasCardType(this._getCardDB()[name], 'Spell') && this.spellGoesToDeletedInstead(w.heroOwner ?? pi, w.heroIdx);
+    if (geloescht) this._broadcastEvent('play_pile_transfer', { fromOwner: pi, toOwner: ziel, cardName: name, from: 'hand', to: 'deleted', fromHandIdx: idx });
+    else this._broadcastEvent('play_pile_transfer', { fromOwner: pi, toOwner: ziel, cardName: name, from: 'hand', to: 'discard', fromHandIdx: idx });
     const weg = await this.takeFromPile(pi, 'hand', idx, { source: name });
     if (!weg) return null;
     ps._resolvingCard = null;
     this.notePlayedFromHand(pi);
     const zielPs = this.gs.players[ziel] || ps;
+    if (geloescht) {
+      this.legeInStapel(zielPs, 'deleted', weg.name);
+      this.sync();
+      return { idx, name: weg.name };
+    }
     if (!zielPs.discardPile) zielPs.discardPile = [];
     zielPs.discardPile.push(weg.name);
     this._trackCard(weg.name, ziel, 'discard');
@@ -62363,6 +62420,11 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (r > 0) total += r;
       } catch { /* card threw — ignore, no reduction */ }
     }
+    // Senkung, die die Karte SELBST mitbringt, egal wo sie liegt (Cataclysm) — ohne Instanz, also auch aus Deck und Ablage und nie doppelt bei mehreren Kopien.
+    if (cardData?.name) {
+      try { total += Math.max(0, Number(loadCardEffect(cardData.name)?.eigeneStufenSenkung?.(this, playerIdx, evalOpts)) || 0); }
+      catch (err) { console.error(`[eigeneStufenSenkung] ${cardData.name}:`, err.message); }
+    }
     // Player-side per-turn reductions (Divine Gift of Magic, etc.).
     // Stored as `ps._magicLevelReductions = [{ cardName, amount }, …]` and
     // cleared at turn start. Each entry that matches `cardData.name`
@@ -64944,6 +65006,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
 
     // ── SCHRITT 1: MARKIEREN — wer wird WIRKLICH getroffen? ─────────────
+    if (typeof opts.wirkung === 'function') {   // „cannot be hit" schützt auch vor der Wirkung ohne Schaden (Heat Wave)
+      this.treffSchutzAlsImmunitaet(hitHeroes.map(h => ({ type: 'hero', owner: h.owner, heroIdx: h.heroIdx })), { ...quellObjekt, controller: pi }, damageType);
+    }
     // Immunitaeten werden hier schon einbezogen, damit nur tatsaechlich
     // getroffene Ziele reagieren (Frost Rune eines immunen Helden loest nicht aus).
     // Heldenseitig: Shielded (oben), Erstrunden-Schutz, Submerged, Effekt-Immunitaet;

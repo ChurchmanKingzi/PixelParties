@@ -79,6 +79,7 @@ module.exports = {
       // engine-direkt-ok: Selbstwirkung — der Spott der eben beschworenen eigenen Kreatur
       inst.counters.forcesTargeting = true;
       inst.counters.forcesTargeting_pi = oppIdx;
+      inst.counters.forcesTargeting_nurAttackSpellKreatur = true;   // engine-direkt-ok: Selbstwirkung; hängt am Spott, nicht am Kartennamen (Deepsea Monstrosity kopiert ihn)
       inst.counters.forcesTargeting_untilTurn = (gs.turn || 0) + 1;
       // Mirror as a buff entry so BuffColumn renders the standard 🎯 icon
       // (no bespoke overlay). Same key lives in BUFF_ICONS and the engine
