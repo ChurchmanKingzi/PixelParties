@@ -324,7 +324,8 @@ scene("shop_nathan", {
     { say: "nathan", text: "\"He's — okay, he's right! But nobody sweeps! It's rude!\"" },
     { say: "rowan", text: "\"Somebody always sweeps. I'd keep a Counselor in hand until I knew they couldn't.\"" },
     { say: "nathan", text: "\"A Counselor in HAND. Baylee! He said keep one in HAND! Like a SPARE! I've got a SPARE DUDE!\"" },
-    { say: "nathan", text: "\"Hang on. How do you know my deck? You said it like a shopping list. You weren't even looking at me.\"" },
+    { when: (s)=>!s.flags["ferry_nathan_played"], say: "nathan", text: "\"Hang on. How do you know my deck? You said it like a shopping list. You weren't even looking at me.\"" },
+    { when: (s)=>!!s.flags["ferry_nathan_played"], say: "nathan", text: "\"Hang on. We've played ONE game. You didn't even SEE half of those! How do you know my deck like a shopping list?\"" },
     { choice: [
       { text: "\"Everybody knows it. Half the people I've played started out on it.\"", steps: [
         { say: "rowan", text: "\"Everybody knows it. Half the people I've played started out on it.\"" },
@@ -334,8 +335,10 @@ scene("shop_nathan", {
       { text: "\"I've played against it. Online, a lot.\"", steps: [
         { say: "rowan", text: "\"I've played against it. Online, a lot.\"" },
         WITNESS(["nathan", "baylee"], "rowan_x_plays_online"),
-        { say: "nathan", text: "\"Online! So you've beaten it?\"" },
-        { say: "rowan", text: "\"Mostly when they put all six down at once.\"" },
+        { when: (s)=>s.duels["ferry_nathan"] !== "won", say: "nathan", text: "\"Online! So you've beaten it?\"" },
+        { when: (s)=>s.duels["ferry_nathan"] === "won", say: "nathan", text: "\"Online! So I'm not even the FIRST?\"" },
+        { when: (s)=>s.duels["ferry_nathan"] !== "won", say: "rowan", text: "\"Mostly when they put all six down at once.\"" },
+        { when: (s)=>s.duels["ferry_nathan"] === "won", say: "rowan", text: "\"No. It's mostly the ones who put all six down at once.\"" },
         { say: "nathan", text: "\"I ALWAYS put all six down! It looks so good! It looks like a class photo!\"" },
         { say: "rowan", text: "\"It does. That's when I sweep.\"" },
         { say: "nathan", text: "\"…Okay, that hurt, and I'm writing it down.\" He is. He is delighted." },
@@ -436,8 +439,8 @@ scene("ferry_baylee", {
         { think: "I've been standing a little apart from thirty-seven people since dawn. With my face to the water." },
         AFF("baylee", 2, "Asked about the cows")
       ] },
-      { text: "\"People are harder. I'm a bit nervous about today, to be honest. First real table, first real people.\"", steps: [
-        { say: "rowan", text: "\"People are harder. I'm a bit nervous about today, to be honest. First real table, first real people.\"" },
+      { text: "\"People are harder. I'm a bit nervous about today, to be honest. A box is one thing. A real table's another.\"", steps: [
+        { say: "rowan", text: "\"People are harder. I'm a bit nervous about today, to be honest. A box is one thing. A real table's another.\"" },
         TELL("baylee", "rowan_x_first_table"),
         { say: "baylee", text: "\"Yup.\"" },
         { text: "A very long pause. The kind that has a cow in it, and a gate, and weather." },

@@ -126,6 +126,6 @@ Zart und leise komisch; Pippa quirlig, plappernd und plötzlich ernst, Georgie f
 - weiß `georgie_2` („Her dragon plush is called Ember and sits on the table edge at every …“) → `q_georgie_start` (Tag 8–75, „Ember's Wing I – „She's resting.““)
 - `georgie_knows_online` → `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“)
 - `pg_two_people` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“)
-- `told_wildcard` → `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `meet_sunny` (Tag 1, „Sunny auf der Reling“)
+- `told_wildcard` → `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `meet_sunny` (Tag 1, „Sunny auf der Reling“)
 - `georgie_wants_game_now` → `meet_pippa` (Tag 1, „Pippa – Filmrollen, große Schwester, Springbrunnen“), `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“), `georgie_game` (Tag 1, „Fährspiel gegen Georgie“)
 <!-- GEN:END -->

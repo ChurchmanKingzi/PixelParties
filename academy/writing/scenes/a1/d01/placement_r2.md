@@ -34,7 +34,7 @@ Routinierter als Runde 1; die Hände zittern „more politely“. Die Gegner sin
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1627 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `placement_r2` — 14-14-day1-commons.js:612 · ~1627 Wörter
+- `placement_r2` — 14-14-day1-commons.js:613 · ~1627 Wörter
 
 **Auslöser:**
 - aufgerufen von `pl_call2` in `pl_call2` (Tag 1, „Aufruf zu Runde 2“)

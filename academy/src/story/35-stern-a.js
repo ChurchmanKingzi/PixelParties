@@ -1436,6 +1436,8 @@ scene("ferry_cas", {
     { when: (s)=>!!s.flags["told_wildcard"] || !!s.flags["ship_knows_wildcard"], say: "cas", text: "\"Rowan Vance: the name in ink, the last seat of the year, and the only rain jacket in a field of thirty-eight. We'll be keeping an eye on him.\"" },
     { when: (s)=>!!s.flags["told_wildcard"] || !!s.flags["ship_knows_wildcard"], ...TELL("cas", "rowan_x_wildcard") },
     { when: (s)=>!s.flags["told_wildcard"] && !s.flags["ship_knows_wildcard"], say: "cas", text: "\"Rowan. No surname offered, no collar shown. A man keeping his cards close to his chest, and the commentary team respects that.\"" },
+    { when: (s)=>!!s.flags["ferry_nathan_won"], say: "cas", text: "\"One result in already, from the fore deck: a win for the newcomer, on a box of life jackets. We have no pictures. We have a very great deal of audio.\"" },
+    { when: (s)=>!!s.flags["ferry_nathan_lost"], say: "cas", text: "\"One result in already, from the fore deck: a defeat for the newcomer, on a box of life jackets. We have no pictures. We have a very great deal of audio.\"" },
     { say: "cas", text: "\"Now, I'll be honest with you, as I've been honest with the listeners. I had this one wrong. For the best part of an hour I called it as a first approach: stranger, rose, hope.\"" },
     { say: "cas", text: "\"Then she said his first name. Nobody had told it to her. Unforced error from Abernathy: these two have history, and he has been calling it as a cold open.\"" },
     LEARN("cas_habit"),

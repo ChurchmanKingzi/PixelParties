@@ -25,6 +25,7 @@ Am Flaggenstock kommentiert Cas Abernathy das Achterdeck in ein Mikrofon, das an
 - Insel (`isle_cas`, Brunnenrand auf dem Quad): Rafa hat vierzig Gläser Gewürze und ein Hemd ausgepackt (`rafa_3`); Cas fragte ihn ohne Radiostimme, ob ihn das Kommentieren stört – „You talk, I cook, we'll see who gets tired.“ (Cas +1 zu Rafa). Er muss sein Placement ohne Mikrofon spielen und fürchtet die Stille (`cas_x_dreads_quiet_duel`); Rowans „Call it for me afterwards“ ist eine Verabredung (`isle_cas_booked`, „I've written it on my hand“). Vor den Placements kennt Cas `rowan_x_first_table`, danach `rowan_x_placement_record`.
 - Herausforderung (`chal_cas`, bis 13:00): nimmt an, kommentiert beide Seiten, mit Buchung die letzten drei Züge ohne Stimme; nach dem Spiel stottert er leicht („G-good game. Really.“).
 - Nathan (falls dabei): „Do ME walking!“ – „All enthusiasm, very little brake.“
+- Cas meldet das Ergebnis des Duells auf der Kiste Rettungswesten („a very great deal of audio“), je nach Sieg oder Niederlage.
 
 ## Ton
 Sanfte Sportreporter-Komik in voller Baritonlage, im Wechsel mit kurzen, langsamen, verletzlichen Sätzen ohne Stimme. Cas trägt die Szene; Rowan ist Gast in der Kabine und wird belohnt, wenn er auf die langsame Antwort wartet.
@@ -37,10 +38,10 @@ Sanfte Sportreporter-Komik in voller Baritonlage, im Wechsel mit kurzen, langsam
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~2489 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_cas` — 35-stern-a.js:1394 · ~931 Wörter
-- `chat_cas` — 35-stern-a.js:1516 · ~842 Wörter
-- `isle_cas` — 35-stern-a.js:1867 · ~501 Wörter
+**Code-Szenen** (4, zusammen ~2551 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_cas` — 35-stern-a.js:1394 · ~993 Wörter
+- `chat_cas` — 35-stern-a.js:1518 · ~842 Wörter
+- `isle_cas` — 35-stern-a.js:1869 · ~501 Wörter
 - `chal_cas` — 46-isle-challenge.js:509 · ~215 Wörter
 
 **Auslöser:**
@@ -70,6 +71,8 @@ Sanfte Sportreporter-Komik in voller Baritonlage, im Wechsel mit kurzen, langsam
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `ashton_advised` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_as…]
 - `ashton_says_ended` ← `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht met_ashton › Option „"She told me about the season in the …]; `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“) [wenn nicht chat_ashton_1 && chat_ashton_2 && chat_ashton_3 && chat_as…]
+- `ferry_nathan_lost` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Niederlage]
+- `ferry_nathan_won` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Sieg]
 - `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `jessica_ex_known` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]
@@ -151,7 +154,7 @@ Sanfte Sportreporter-Komik in voller Baritonlage, im Wechsel mit kurzen, langsam
 - Rowan erfährt rafa_3 („There is a forbidden hotplate and forty spice jars in his room.“) — wenn nicht isle_cas_done (`isle_cas`)
 - +isle_cas_done — wenn nicht isle_cas_done (`isle_cas`)
 
-**Figuren (Anzahl Redezeilen):** cas (82), baylee (1), nathan (1)
+**Figuren (Anzahl Redezeilen):** cas (84), baylee (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `cas_heard` → `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“)

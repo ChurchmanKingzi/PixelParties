@@ -47,7 +47,7 @@ Gideon trägt alles: gedrechselte, kühle Höflichkeit, jede Frage ein Verhör, 
 - `ferry_gideon` — 33-lounge-a.js:9 · ~1191 Wörter
 - `deck_gideon` — 33-lounge-a.js:441 · ~277 Wörter
 - `chat_gideon` — 33-lounge-a.js:212 · ~1537 Wörter
-- `isle_gideon` — 33-lounge-a.js:2840 · ~692 Wörter
+- `isle_gideon` — 33-lounge-a.js:2844 · ~692 Wörter
 - `chal_gideon` — 46-isle-challenge.js:601 · ~691 Wörter
 
 **Auslöser:**

@@ -921,6 +921,8 @@ scene("chal_nathan", { steps: CHAL("nathan", {
     "\"A GAME? Before the DOMES? That's what PROS do! They warm up! I'm a pro now, I've decided!\"",
     { when: (s)=>s.duels["bed_duel"] === "won", say: "nathan", text: "\"And I want the window back. Not really. A bit. It's a REMATCH, is what it is.\"" },
     { when: (s)=>s.duels["bed_duel"] === "lost", say: "nathan", text: "\"Same as the bed! Except there's no bed left, so we're playing for GLORY. And the table stakes. But mostly GLORY.\"" },
+    { when: (s)=>!s.duels["bed_duel"] && s.duels["ferry_nathan"] === "won", say: "nathan", text: "\"And you beat me on the life jackets, so I'm OWED one! That's how it works! I'm pretty sure that's how it works!\"" },
+    { when: (s)=>!s.duels["bed_duel"] && s.duels["ferry_nathan"] === "lost", say: "nathan", text: "\"Same as the life jackets! Except nobody has to give the table back if we SINK!\"" },
     { say: "baylee", text: "\"Keep it down. Walls are thin.\"" } ] } ],
   win: [ "\"NO! The War Counselors were counseling SO well!\" He flops back onto the socks. \"…Okay, that was good. That was really good. Don't tell anyone in the dome how good, I want to beat you in front of them first.\"" ],
   lose: [ "\"YES! Baylee! BAYLEE! Did you see?\"", { say: "baylee", text: "\"Saw.\"" }, "\"He SAW! That's a witness! That counts!\"" ],

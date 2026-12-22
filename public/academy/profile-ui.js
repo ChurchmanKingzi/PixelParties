@@ -75,6 +75,9 @@
     const f = S.flags, d = [], add = (pts, text) => d.push({ pts, text });
     add(10, 'You came aboard as the Wildcard: one name on the passenger list, in ink.');
     if (f.told_wildcard || f.ship_knows_wildcard) add(10, 'By the time the ferry docked, everybody aboard knew who the Wildcard was.');
+    // Nathans Herausforderung auf dem Vordeck (Tutorial-Duell, ferry_prologue)
+    if (f.ferry_nathan_won) add(6 + (f.ferry_nathan_boast ? 3 : 0), 'You beat ' + nm('nathan') + ' on a box of life jackets, first thing in the morning. He has told everybody' + (f.ferry_nathan_boast ? ', and that you are taking challenges.' : '.'));
+    if (f.ferry_nathan_lost) add(2 + (f.ferry_nathan_rematch ? 2 : 0), nm('nathan', 1) + ' beat you on a box of life jackets. He has told everybody' + (f.ferry_nathan_rematch ? ', and that you asked for a rematch on the spot.' : '.'));
     if (f.ferry_table_won) add(15, 'You beat ' + nm('gideon') + ' at the saloon table, in front of the whole room.');
     if (f.ferry_table_lost) add(5, 'You lost to ' + nm('gideon') + ' at the saloon table, and paid up.');
     if (f.carried_all_four) add(6, 'You carried all four of his cases up the hill in one go. People saw.');
@@ -135,7 +138,7 @@
       + (warm.length && affection(warm[0]) > 25 ? ' Warmest toward you: ' + warm.filter(id => affection(id) > 25).map(id => esc(nm(id))).join(', ') + '.' : '') + '</div>';
     h += '<div class="hh">CARDS AND DUELS</div><div>Deck: <b>' + esc(d.name || 'Gather That Storm!') + '</b> · ' + d.heroes + ' Heroes, ' + d.main + ' in the main deck' + (d.potions ? ', ' + d.potions + ' Potions' : '') + (d.allCommon ? ' · Common throughout' : '') + '</div>';
     h += '<div>Collection: ' + uniq + ' different cards, ' + copies + ' copies</div>';
-    h += '<div>' + (duels.length ? 'Games on a real table: ' + duels.length + ' (' + won + ' won, ' + lost + ' lost)' : 'You have never played on a real table. Not yet.') + '</div>';
+    h += '<div>' + (duels.length ? 'Games face to face: ' + duels.length + ' (' + won + ' won, ' + lost + ' lost)' : 'You have never played anybody face to face. Not yet.') + '</div>';
     const open = PROMISES.filter(([f, done]) => S.flags[f] && !(done && S.flags[done])), kept = PROMISES.filter(([f, done]) => done && S.flags[f] && S.flags[done]);
     if (open.length || kept.length) h += '<div class="hh">PROMISES</div>' + open.map(p => '<div class="pf-li">' + esc(sub(p[2](S))) + '</div>').join('') + kept.map(p => '<div class="note">Kept: ' + esc(sub(p[2](S))) + '</div>').join('');
     const soon = ((W.events || []).filter(e => COMING[e.id] && (!e.day || e.day === S.day) && !(S.eventsDone && S.eventsDone[e.id]) && cmpTime(e.from, 0) > S.minutes)).sort((a, b) => cmpTime(a.from, 0) - cmpTime(b.from, 0));

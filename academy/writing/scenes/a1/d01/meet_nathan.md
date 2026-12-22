@@ -24,7 +24,7 @@ An Bord spricht Rowan Nathan erneut an: Kennt Nathan das Geheimnis noch nicht, e
 - Nach drei Fährgesprächen (`ferry_talked` ≥ 3): Nathan hat gezählt, wie viele Leute Rowan trifft (Baylee „wettete“ nicht – „I nod.“).
 - Deck (`shop_nathan`): War Counselors mit sechs „dudes“ (Censpartan, Cykyran, Gorinthian, Harpthenean, Minocrete, Thebinxan), jeder stärker pro Counselor im Spiel; War Chest/Gathering Place; Schwäche: Over-commit gegen einen Sweep. Rowan rät, einen Counselor auf der Hand zu halten. Nathan und Baylee wissen, dass Rowan Decks wie eine Einkaufsliste herunterbetet (`rowan_x_reads_decks`), ggf. dass er online spielt (`rowan_x_plays_online`).
 - `chat_nathan`-Wissen: Notizbuch „EVIDENCE“ (dreifach unterstrichen) mit Gummiband. Aus Brinehaven, Hafenstadt; dritter von vier Brüdern: Dom (den er nicht verprügeln kann), Nicky, Nathan, Paulie (elf) – ein Bad, winziger Esstisch (`nathan_3`, `nathan_x_brothers`); ggf. wissen Nathan und Baylee, dass Rowan Einzelkind ist und bei einer Tante lebt (`rowan_x_only_child`). Zu Hause ist er „Nathan, SHUT UP“ und will „a different word“ werden (`nathan_x_shut_up`); Mutter weint auch bei Suppenwerbung (`nathan_x_mom_cries`); ggf. nennt Baylee ihn „Friendly“ (Haltung nathan→baylee +1, Nathan +3). „HI, MARCY“-Busgeschichte mit zwölf: Der ganze Bus grüßte einen Monat lang zurück; er grüßt trotzdem immer zuerst (`nathan_x_marcy`). Evidence-Seite 1: geheimes viertes Major, weil 38 nicht durch drei geht (`nathan_6`, ggf. Farbe „Green“); auch eine Bigfoot-Seite; „The guy in the cowboy hat believes me“ (Ed, `nathan_x_ed_believer`).
-- Bungalow 7: Nathan kippt seine Tasche auf die Decke und baut eine „BASE“ aus Sockenstapeln; Insel ist „LOUD“ (Meer, Geckos, Baylees Atmen). Herausforderung bezieht sich auf ein früheres Bettduell (`bed_duel`: Fenster gewonnen/verloren); bei Niederlage Rowans ist Baylee „witness“.
+- Bungalow 7: Nathan kippt seine Tasche auf die Decke und baut eine „BASE“ aus Sockenstapeln; Insel ist „LOUD“ (Meer, Geckos, Baylees Atmen). Herausforderung bezieht sich auf ein früheres Bettduell (`bed_duel`: Fenster gewonnen/verloren), sonst auf das Duell auf der Kiste Rettungswesten (`ferry_nathan`); bei Niederlage Rowans ist Baylee „witness“.
 - Rowan kennt Nathan sicher schon aus `ferry_prologue`; keine Neuvorstellung.
 
 ## Ton
@@ -43,12 +43,12 @@ Laut, überdreht, in Großbuchstaben, aber mit plötzlichen leisen Stellen (der 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~2700 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (5, zusammen ~2781 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_nathan` — 31-deck-a.js:8 · ~994 Wörter
 - `bungalow_nathan` — 46-isle-challenge.js:844 · ~123 Wörter
-- `shop_nathan` — 31-deck-a.js:314 · ~311 Wörter
+- `shop_nathan` — 31-deck-a.js:314 · ~353 Wörter
 - `chat_nathan` — 31-deck-a.js:157 · ~1090 Wörter
-- `chal_nathan` — 46-isle-challenge.js:916 · ~182 Wörter
+- `chal_nathan` — 46-isle-challenge.js:916 · ~221 Wörter
 
 **Auslöser:**
 - Platz `ferry_deck` (nathan) → `ferry_nathan`
@@ -84,6 +84,7 @@ Laut, überdreht, in Großbuchstaben, aber mit plötzlichen leisen Stellen (der 
 - `read_passenger_list` ← `bridge_list` (Tag 1, „Die Passagierliste am Ruderhaus“)
 - `ship_knows_wildcard` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ship_figures_it_out` (Tag 1, „Das Schiff rechnet es aus“); `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]
 - $ferry_talked ← `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor]; `meet_mikoto` (Tag 1, „Mikoto – Möwe, Listen und Ebi“) [wenn nicht met_mikoto]; `meet_branden` (Tag 1, „Branden – Rettungsring, Champion, Nemesis“) [wenn nicht met_branden]; +36
+- `ferry_nathan_played` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
 
 **Entscheidungen des Spielers:**
 - `ferry_nathan` Auswahl [wenn !ship_knows_wildcard&&!nathan_inked&&!nathan_list_beat]
@@ -148,10 +149,10 @@ Laut, überdreht, in Großbuchstaben, aber mit plötzlichen leisen Stellen (der 
 - +chat_nathan_intro (`chat_nathan`)
 - +chat_nathan_done — wenn chat_nathan_1&&chat_nathan_2&&chat_nathan_3&&chat_nathan_x&&shop_nathan_done (`chat_nathan`)
 
-**Figuren (Anzahl Redezeilen):** nathan (94), baylee (14)
+**Figuren (Anzahl Redezeilen):** nathan (98), baylee (14)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `told_wildcard` → `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `meet_sunny` (Tag 1, „Sunny auf der Reling“)
+- `told_wildcard` → `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“), `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“), `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“), `meet_cas` (Tag 1, „Cas kommentiert das Heck“), `meet_sunny` (Tag 1, „Sunny auf der Reling“)
 - `nathan_inked` → `bridge_list` (Tag 1, „Die Passagierliste am Ruderhaus“), `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“)
 - `nathan_tell_beat` → `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“)
 - weiß `nathan_3` („He is one of four brothers from Brinehaven, a harbor town, and grew u…“) → Freetime nathan

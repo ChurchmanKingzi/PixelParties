@@ -46,3 +46,14 @@ test('keine Karte braucht mehr als vier Blätter, und keins der Reserveblätter 
     assert.ok(!need.some(s => /^rest/.test(s)), id + ' zeigt ein Sprite aus einem Reserveblatt: ' + need.join(', '));
   }
 });
+
+test('zur Laufzeit geschnittene Stücke (Front des Deckshauses, Rettungsboote) laden das Nachmittagsblatt, auch wenn ein Modul die Tageszeit-Tabellen verlängert', () => {
+  const ctx = { window: {}, document: {}, console }; require('vm').runInNewContext(fs.readFileSync(path.join(DIR, '..', '..', 'engine.js'), 'utf8'), ctx);
+  const kinds = (D, i) => [...ctx.window.CalderaMap.sheetKinds(D, i)], n = W.names.length;
+  const D = { ometaP: W.ometaP.map(rows => rows.slice()) };
+  assert.deepEqual(kinds(D, 0), [true, false], 'gewöhnliches Sprite: nur die Fassung der Tageszeit');
+  assert.deepEqual(kinds(D, n), [false, true], 'Stück ohne eigene Zeilen: nur das Nachmittagsblatt');
+  D.ometaP.forEach(rows => { rows[n + 5] = rows[0]; });                 // wie das Pinnbrett in 71-q-viktor-likeness.js
+  assert.deepEqual(kinds(D, n), [false, true], 'verlängerte Tabellen ändern daran nichts');
+  assert.deepEqual(kinds(D, n + 5), [true, false]);
+});

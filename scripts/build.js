@@ -190,6 +190,7 @@ const ENTRIES = [
   'app-fx-119',         // Gloomy Village: die geopferte Creature wird grau und schlurft schwebend zum Ablagestapel
   'app-fx-120', 'app-fx-121', 'app-fx-122', 'app-fx-123', 'app-fx-124', 'app-fx-125', 'app-fx-126', 'app-fx-127', 'app-fx-128', 'app-fx-129', 'app-fx-130', 'app-fx-131', 'app-fx-132', 'app-fx-133',         // Homecoming: ein Häuschen mit warmer Tür saugt die abgehende Kreatur heim
   'app-campaign',
+  'app-academy-tutorial', // Tutorial-Duell der Academy: Rowans Gedanken, Merkzeile, Zielmarken
   'app-academy',          // Pixel Academy (Story-Kampagne im iframe, public/academy/)
   'app-skilltest',        // Modus „Skill Test" (Lobby, Vorbereitung, Kampfanzeige)
   'app-main',

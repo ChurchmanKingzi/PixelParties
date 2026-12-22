@@ -913,6 +913,8 @@ scene("bungalow_seven_first", {
       text: "\"A DUEL FOR A BED! Baylee! Baylee, we're doing a duel for a BED! That's the best thing that's ever happened to me!\"",
       mood: "happy"
     },
+    { when: (s)=>!!s.flags["ferry_nathan_rematch"], say: "nathan", text: "\"And it's the REMATCH! You SAID! On something that isn't a box! A bed isn't a box!\"", mood: "happy" },
+    { when: (s)=>!!s.flags["ferry_nathan_played"] && !s.flags["ferry_nathan_rematch"], say: "nathan", text: "\"And it's a REMATCH! We're rivals! We've known each other since BREAKFAST and we're RIVALS!\"", mood: "happy" },
     { say: "baylee", text: "\"Be quick. I'd like my dinner.\"" },
     {
       text: "You sit on the brick-red blanket with the duffel for a table. Nathan drops cross-legged on the floorboards opposite, with his deck box in both hands, and the room goes very quiet in the way rooms go quiet round two people who care about the answer."
@@ -925,8 +927,15 @@ scene("bungalow_seven_first", {
       mustWin: false,
       onWin: [
         {
+          when: (s)=>!s.flags["ferry_nathan_won"],
           say: "nathan",
           text: "\"You BEAT the War Counselors! On the FIRST DAY! In my OWN ROOM!\" A short, very honest pause. \"…Fine. FINE. It's a good window. You earned it.\"",
+          mood: "laughing"
+        },
+        {
+          when: (s)=>!!s.flags["ferry_nathan_won"],
+          say: "nathan",
+          text: "\"You BEAT the War Counselors! AGAIN! TWICE! On the FIRST DAY!\" A short, very honest pause. \"…Fine. FINE. It's a good window. You earned it.\"",
           mood: "laughing"
         },
         {
