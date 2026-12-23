@@ -228,12 +228,13 @@ module.exports = {
       // GEWAEHLTEN Ziele — bei genau einem bleibt es eine
       // Einzelzerstoerung und der Dog darf feuern.
       engine.beginDestroyScope(picked.length, picked.map(t => t._cardInstance));   // W78: die gewaehlten Ziele sind todgeweiht (Infallible Oracle Pythia darf keines opfern)
+      const negiertVor = engine.zerstoerungenNegiert;
       try {
         for (const t of picked) {
           const inst = t._cardInstance;
           if (!inst) continue;
           if (inst.zone === 'area') {
-            await engine.removeArea(inst, 'Sun Beam');
+            await engine.removeArea(inst, 'Sun Beam', { sourceOwner: pi });
             destroyed++;
           } else {
             await engine.actionDestroyCard(ctx.card, inst);
@@ -241,6 +242,7 @@ module.exports = {
           }
         }
       } finally { engine.endDestroyScope(); }
+      if (engine.zerstoerungenNegiert > negiertVor) { engine.sync(); return; }   // Enhanced Guard Dog: die ganze Karte ist negiert, auch die Pollution Tokens
 
       engine.sync();
       await engine._delay(300);

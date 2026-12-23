@@ -75,12 +75,14 @@ module.exports = {
 
     // Store on hero for client tooltip access
     if (!hero._luckDeclared) hero._luckDeclared = {};
-    hero._luckDeclared[zoneKind === 'support' ? 's' + zoneIdx : zoneIdx] = { target: declared, level, heroIdx };   // Schlüssel: Ability-Zone = Slot, Support Zone = `s<Slot>`
+    const schluessel = zoneKind === 'support' ? 's' + zoneIdx : zoneIdx;
+    hero._luckDeclared[schluessel] = { target: declared, level, heroIdx };   // Schlüssel: Ability-Zone = Slot, Support Zone = `s<Slot>`
 
     // Store on card instance for hook access
     ctx.card.counters.luckTarget = declared;
     ctx.card.counters.luckLevel = level;
     ctx.card.counters.luckOwner = pi;
+    ctx.card.counters.luckSchluessel = schluessel;
 
     // Stream the DECLARED card to the opponent as if THAT card had
     // just been activated. The server's free-ability handler set
@@ -153,10 +155,12 @@ module.exports = {
       delete ctx.card.counters.luckTarget;
       delete ctx.card.counters.luckLevel;
       delete ctx.card.counters.luckOwner;
+      const schluessel = ctx.card.counters.luckSchluessel;
+      delete ctx.card.counters.luckSchluessel;
       // Clear hero tooltip data
       const hero = ctx.attachedHero;
       if (hero?._luckDeclared) {
-        delete hero._luckDeclared[ctx._engine.abilityStapelArt(ctx.card) === 'support' ? 's' + ctx.card.zoneSlot : ctx.card.zoneSlot];
+        delete hero._luckDeclared[schluessel];
         if (Object.keys(hero._luckDeclared).length === 0) delete hero._luckDeclared;
       }
       ctx._engine.sync();

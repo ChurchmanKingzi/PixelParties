@@ -119,6 +119,7 @@ async function temporaereKontrolle(engine, {
     // „It and its Support Zones are unaffected by other cards and effects": Marke fuer `engine.heroZonenGeschuetzt` — Anhaengsel werden dort weder angelegt (`placeAttachment`)
     // noch entfernt (Exorcism). (Die Liste `_charmedSupportLocked` oben fuehrt auch dauerhafte Uebernahmen und wird nirgends gelesen.)
     hero.statuses.charmed.zonenGeschuetzt = true;   // engine-direkt-ok: Kontroll-Zustand `charmed` selbst (Marke der eben angelegten Übernahme)
+    engine.zonenSchutzAbgleichen();
   }
 
   engine.log('charm_control', {

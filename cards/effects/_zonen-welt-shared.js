@@ -274,4 +274,27 @@ async function abgleichen(engine, opts = {}) {
   engine.sync();
 }
 
-module.exports = { GIGA, FASS, SIEGEL, abgleichen, zaehle };
+/**
+ * Enhanced Guard Dog gegen Barrel Home, das `pi` gerade spielt: jeder Held ohne leere Zone verlöre eine Karte. Trifft das bei einem Gegner genau einen Helden, öffnet sich dessen Fenster.
+ * Nur beim echten Ausspielen („after you play this card"), nicht wenn ein anderer Effekt die Area ins Spiel bringt. true = negiert.
+ */
+async function ablageNegiert(engine, pi) {
+  const gs = engine.gs;
+  if (gs._resolvingPlayStack?.at(-1) !== FASS) return false;
+  const verlust = new Map();
+  gs.players.forEach((ps, seite) => (ps?.heroes || []).forEach((hero, hi) => {
+    const zonen = ps.supportZones?.[hi];
+    if (!hero?.name || !Array.isArray(zonen) || engine.heldIstVonAreasAusgenommen(seite, hi)) return;
+    if (zonen.some(z => (z || []).length === 0) || alleKarten(engine, seite, hi).length === 0) return;
+    const wer = engine.heroSideOf(seite, hero);
+    verlust.set(wer, [...(verlust.get(wer) || []), alleKarten(engine, seite, hi)]);
+  }));
+  for (const [wer, helden] of verlust) {
+    if (wer === pi || helden.length !== 1) continue;
+    const einzige = helden[0].length === 1 ? helden[0][0] : null;
+    if (await engine._checkDestroyReactions(wer, einzige?.name || 'a card from your Support Zones', { name: FASS, owner: pi }, { sourceOwner: pi, victimZone: ZONES.SUPPORT, victimInst: einzige })) return true;
+  }
+  return false;
+}
+
+module.exports = { GIGA, FASS, SIEGEL, abgleichen, zaehle, ablageNegiert };

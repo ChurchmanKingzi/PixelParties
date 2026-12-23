@@ -87,7 +87,7 @@ module.exports = {
       const engine  = ctx._engine;
       const gs      = engine.gs;
       const pi      = ctx.cardOwner;
-      const tgtOwner = targets[0].owner;
+      const tgtOwner = engine.zielSeite(targets[0], targets[0].owner);   // „that target's CONTROLLER“ — nicht die Brettseite
       const tgtPs    = gs.players[tgtOwner];
 
       if (!tgtPs || (tgtPs.hand || []).length === 0) return;
@@ -132,7 +132,7 @@ module.exports = {
         card: discarded,
       });
       engine._broadcastEvent('play_zone_animation', {
-        type: 'plague_smoke', owner: tgtOwner, heroIdx: targets[0].heroIdx, zoneSlot: -1,
+        type: 'plague_smoke', owner: targets[0].owner, heroIdx: targets[0].heroIdx, zoneSlot: -1,
       });
       engine.sync();
     },

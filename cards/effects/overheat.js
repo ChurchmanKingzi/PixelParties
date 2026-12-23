@@ -186,9 +186,11 @@ module.exports = {
 
       // ── 2. Ab in die Ablage ──
       const vorher = inst.zone;
+      const negiertVor = engine.zerstoerungenNegiert;
       if (vorher === 'support') {
         await engine.sendBoardCardToDiscard(inst, { source: quelle, sourceName: CARD_NAME, sourceOwner: pi });
       }
+      if (engine.zerstoerungenNegiert > negiertVor) { engine.sync(); return; }   // Enhanced Guard Dog: „Negate that card" — auch kein Schaden
       const weg = vorher === 'support' && inst.zone !== 'support';
 
       // ── 3. 150 Schaden an den Träger (die Umleitung der Wahl hat den Träger schon bestimmt) ──

@@ -202,11 +202,14 @@ module.exports = {
           });
         }
         await engine._delay(ZERPLATZEN_MS);
-        for (const z of treffer) {
-          await engine.sendBoardCardToDiscard(z.cardInstance, {
-            source: quelle, sourceName: CARD_NAME, sourceOwner: pi,
-          });
-        }
+        engine.beginDestroyScope(treffer.length);   // mehrere Karten: kein Enhanced Guard Dog
+        try {
+          for (const z of treffer) {
+            await engine.sendBoardCardToDiscard(z.cardInstance, {
+              source: quelle, sourceName: CARD_NAME, sourceOwner: pi,
+            });
+          }
+        } finally { engine.endDestroyScope(); }
       }
       engine.log('pressure_projectile_discard', {
         player: ps.username, cards: treffer.map(z => z.cardName),

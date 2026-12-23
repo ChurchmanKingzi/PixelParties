@@ -44,7 +44,7 @@ const TARGET_HAND_SIZE = 7;
 const REDIRECT_MARK = '_bubblesRedirected';
 
 /** Darf dieser Schadenseintrag ueberhaupt umgeleitet werden? */
-function isRedirectable(entry) {
+function isRedirectable(engine, entry) {
   if (!entry || entry.cancelled) return false;
   if (!entry.inst || entry.inst.zone !== 'support') return false;
   if ((entry.amount || 0) <= 0) return false;
@@ -54,13 +54,7 @@ function isRedirectable(entry) {
   // fuer Karten, deren Text "cannot be redirected" sagt (Acid Vial);
   // ihr Schadensaufruf kann das Flag gar nicht mitgeben, weil er ueber
   // `actionDealTrueDamage` laeuft.
-  if (entry.cannotBeRedirected) return false;
-  if (entry.source?.cannotBeRedirected) return false;
-  if (entry.source?.name) {
-    try {
-      if (loadCardEffect(entry.source.name)?.cannotBeRedirected) return false;
-    } catch { /* unbekannte Quelle: normal behandeln */ }
-  }
+  if (engine.schadenNichtUmleitbar(entry.source, entry.cannotBeRedirected)) return false;
   // Die eigene Wiedereinspielung darf sich nicht selbst einfangen.
   if (entry.source?.[REDIRECT_MARK]) return false;
   return true;
@@ -122,7 +116,7 @@ function predictedDamage(engine, hero, pi, entry, piercing) {
   if (hero.statuses?.stunned?._baihuPetrify) return 0;
   // v1385: Submerged-Regel zentral in der Engine.
   // Einzelziel-Treffer und Rueckstoss umgehen Submerged — gleiche Frage wie der Schadenspfad.
-  if (hero.buffs?.submerged && engine.isSubmergedProtected(pi, hero, { festesZiel: engine.istEinzelzielTreffer(entry.type, entry) })) return 0;
+  if (hero.buffs?.submerged && engine.isSubmergedProtected(pi, hero, { festesZiel: engine.istEinzelzielTreffer(entry.type, entry), source: entry.source, schaden: true })) return 0;
   if (!piercing.cannotBeNegated && hero.buffs?.magic_immune && entry.source?.name) {
     const cd = engine._getCardDB()[entry.source.name];
     if (cd?.cardType === 'Spell') {
@@ -198,7 +192,7 @@ module.exports = {
       if (engine.schlagTrifftZiel(hero)) return;
 
       for (const entry of (ctx.entries || [])) {
-        if (!isRedirectable(entry)) continue;
+        if (!isRedirectable(engine, entry)) continue;
         if (hero.hp <= 0) break;                       // unterwegs gefallen
 
         const amount = entry.amount || 0;

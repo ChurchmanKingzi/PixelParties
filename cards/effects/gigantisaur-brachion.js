@@ -37,7 +37,6 @@
 const {
   gigantisaursCanSummon,
 } = require('./_gigantisaurs-shared');
-const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Gigantisaur Brachion';
 
@@ -163,8 +162,7 @@ module.exports = {
       if (!(amount > 0)) return;
 
       // Quelle, die laut Kartentext nicht umgeleitet werden darf (Acid Vial, Glasowt: `cannotBeRedirected`): Angebot trotzdem (nutzlose Aktivierung, s. Kopf).
-      const nichtUmleitbar = !!(ctx.cannotBeRedirected || ctx.source?.cannotBeRedirected
-        || (ctx.source?.name && loadCardEffect(ctx.source.name)?.cannotBeRedirected));
+      const nichtUmleitbar = engine.schadenNichtUmleitbar(ctx.source, ctx.cannotBeRedirected);
       const confirmed = await engine.promptGeneric(pi, {
         type: 'confirm',
         protMeta: { d: amount, hp: target.hp, pi },

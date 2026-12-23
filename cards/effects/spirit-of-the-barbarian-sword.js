@@ -165,7 +165,9 @@ module.exports = {
     if ((ps.mainDeck || []).indexOf(gewaehlt) < 0) return false;
 
     // Ab hier laeuft es durch: Kosten zahlen …
-    await engine.removeAllAreas(-2, CARD_NAME);
+    const negiertVor = engine.zerstoerungenNegiert;
+    await engine.removeAllAreas(-2, CARD_NAME, { sourceOwner: pi });
+    if (engine.zerstoerungenNegiert > negiertVor) return true;   // Enhanced Guard Dog: der Effekt ist benutzt und negiert
 
     // … und die neue Area aus dem Deck holen.
     const _taken_idx = await engine.takeFromPile(ps, 'deck', gewaehlt, { source: CARD_NAME, shuffle: true });   // v820: Stapel-Schicht
@@ -192,7 +194,7 @@ module.exports = {
       if (inst.zone !== 'support') return;
       const pi = inst.controller ?? inst.owner;
 
-      const gefallen = await engine.removeAllAreas(-2, CARD_NAME);
+      const gefallen = await engine.removeAllAreas(-2, CARD_NAME, { sourceOwner: pi });
       if (!(gefallen > 0)) return;                     // „if you have sent at least 1\"
       // KEINE Pause dazwischen (Als Befund 5.9.): der Hieb folgt dem
       // Abraeumen unmittelbar, das ist eine Bewegung. `removeAllAreas`
