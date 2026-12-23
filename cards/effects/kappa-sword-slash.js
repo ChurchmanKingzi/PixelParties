@@ -244,7 +244,13 @@ module.exports = {
         });
 
         if (picked && picked.length > 0) {
-          for (const id of picked) {
+          // Enhanced Guard Dog: gezählt wird je Seite; nach seiner Negation bleiben auch die übrigen Areas liegen (Gegnerseite zuerst, damit er vor dem ersten Abgang gefragt wird)
+          const reihe = picked.map(id => areaTargets.find(a => a.id === id)).filter(Boolean).sort((a, b) => (a.owner === pi ? 1 : 0) - (b.owner === pi ? 1 : 0)).map(t => t.id);
+          const negiertVor = engine.zerstoerungenNegiert;
+          engine.beginDestroyScope(reihe.length, null, { jeSeite: reihe.map(id => areaTargets.find(a => a.id === id)._cardInstance) });
+          try {
+          for (const id of reihe) {
+            if (engine.zerstoerungenNegiert > negiertVor) break;
             const t = areaTargets.find(a => a.id === id);
             if (!t) continue;
             // Re-validate the tracked inst is still in the area zone —
@@ -269,8 +275,9 @@ module.exports = {
             });
             await engine._delay(380);
 
-            await engine.removeArea(cur, CARD_NAME);
+            await engine.removeArea(cur, CARD_NAME, { sourceOwner: pi });
           }
+          } finally { engine.endDestroyScope(); }
         }
       }
 

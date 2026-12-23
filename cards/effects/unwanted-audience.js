@@ -200,9 +200,10 @@ module.exports = {
       // ends up in discard (even if countered), so the flight is
       // correct unconditionally. `fromHandIdx` = pre-splice slot, per
       // the engine's canonical hand→pile pattern.
+      const stapel = engine.rxStapel(q, CARD_NAME, wirkerPlan.casterSeite ?? pi, wirkerPlan.casterIdx);   // Atta: gelöscht statt Ablage
       engine._broadcastEvent('play_pile_transfer', {
         owner: pi, cardName: CARD_NAME,
-        from: q.ausVorrat ? 'creation' : 'hand', to: 'discard',
+        from: q.ausVorrat ? 'creation' : 'hand', to: stapel,
         fromHandIdx: removeIdx,
         // Einsatz-Beleg: gezählt wird über `afterSpellResolved`, das der Abschluss (`_rxAufgeloest` unten) feuert.
         asPlay: true,
@@ -265,11 +266,11 @@ module.exports = {
       // Creatures summoned later this turn. (Jump in the River
       // untracks here; this card must not, hence the manual move.)
       if (inst) {
-        inst.zone = 'discard';
+        inst.zone = stapel;
         inst.heroIdx = -1;
         inst.zoneSlot = -1;
       }
-      engine.legeInStapel(engine._rxAblagePs(ps, CARD_NAME, q), 'discard', CARD_NAME);   // W63c: Ablage des permanenten Besitzers
+      engine.legeInStapel(engine._rxAblagePs(ps, CARD_NAME, q), stapel, CARD_NAME);   // W63c: Ablage des permanenten Besitzers
 
       if (chainResult.negated) {
         engine.log('unwanted_audience_negated', { player: ps.username });

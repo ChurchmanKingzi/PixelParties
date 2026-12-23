@@ -224,7 +224,7 @@ module.exports = {
 
         // ── 5. Ausführen ──
         if (entscheidung === 'give') {
-          const r = await engine.actionStealFromHand(pi, { count: 1, preselectedIndices: [idx], sourceName: CARD_NAME });
+          const r = await engine.actionStealFromHand(pi, { count: 1, preselectedIndices: [idx], sourceName: CARD_NAME, alsGabe: true });
           engine.log('gather_intel_result', { player: ps.username, opponent: ops.username, choice: 'give', moved: (r?.stolen || []).length });
         } else {
           await engine.actionDrawCards(pi, 2, { source: CARD_NAME });

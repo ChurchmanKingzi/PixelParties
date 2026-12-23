@@ -133,7 +133,9 @@ module.exports = {
 
       if (areasAufDemBrett) {
         // -2 heisst „keine Seite ausnehmen" — ALLE Areas.
-        const weg = await engine.removeAllAreas(-2, CARD_NAME);
+        const negiertVor = engine.zerstoerungenNegiert;
+        const weg = await engine.removeAllAreas(-2, CARD_NAME, { sourceOwner: pi });
+        if (engine.zerstoerungenNegiert > negiertVor) { engine.sync(); return; }   // Enhanced Guard Dog: „Negate that card" — auch keine Suche
         engine.log('cleansing_of_the_land_wipe', { player: ps.username, areas: weg });
         engine.sync();
         await engine._delay(500);

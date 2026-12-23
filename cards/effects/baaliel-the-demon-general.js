@@ -121,6 +121,7 @@ module.exports = {
      * (server.js doPlayCreature) mit `isInherent`; nur die eigene
      * Beschwoerung eines Horned Demon durch DIESEN Baaliel zaehlt.
      */
+    onActionPrevented: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     onAnyActionResolved: async (ctx) => {
       if (ctx.actionType !== 'creature' || !ctx.isInherent) return;
       if (ctx.playerIdx !== ctx.cardOwner || ctx.heroIdx !== ctx.cardHeroIdx) return;

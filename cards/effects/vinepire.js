@@ -49,10 +49,9 @@ function _isAttackOrSpellType(t) {
   return t === 'attack' || t.endsWith('_spell');
 }
 
-function _isFromHostHero(source, vinepireInst) {
-  if (!source || typeof source !== 'object') return false;
-  return source.owner === vinepireInst.owner
-    && source.heroIdx === vinepireInst.heroIdx;
+/** Stammt der Schaden vom Wirt? Der Wirt steht auf der BRETTSEITE der Zone (auch ein übernommener Held). */
+function _isFromHostHero(engine, source, vinepireInst) {
+  return engine.quelleIstHeld(source, engine.physicalSide(vinepireInst), vinepireInst.heroIdx);
 }
 
 function _isOpponentHero(target, vinepireInst, gs) {
@@ -70,7 +69,7 @@ function _isOpponentHero(target, vinepireInst, gs) {
 
 function _isOpponentCreature(inst, vinepireInst) {
   if (!inst) return false;
-  return (inst.controller ?? inst.owner) !== vinepireInst.owner;
+  return (inst.controller ?? inst.owner) !== (vinepireInst.controller ?? vinepireInst.owner);
 }
 
 // Sitzungs-Marken fuer die Spell-Damage-Logs. Siehe _resetIfNewSpell.
@@ -164,9 +163,10 @@ module.exports = {
       const engine = ctx._engine;
       const gs     = engine?.gs;
       if (!gs) return;
-      if (!_resetIfNewSpell(inst, gs, engine._rxRahmenFuer?.(ctx.source))) return; // Not in a spell context.
+      // Erst prüfen, ob der Schaden vom Wirt stammt: fremder Schaden dazwischen (Fireshield, Rückschlag im Duel) hat ein eigenes Protokoll und darf den Puffer nicht leeren.
       if (!_isAttackOrSpellType(ctx.type)) return;
-      if (!_isFromHostHero(ctx.source, inst)) return;
+      if (!_isFromHostHero(engine, ctx.source, inst)) return;
+      if (!_resetIfNewSpell(inst, gs, engine._rxRahmenFuer?.(ctx.source))) return; // Not in a spell context.
       if (!_isOpponentHero(ctx.target, inst, gs)) return;
       // Prefer `realDealt` (HP delta capped at pre-hit HP) over `amount`
       // (post-reduction but pre-overkill-cap) — overkill on a low-HP
@@ -183,11 +183,11 @@ module.exports = {
       const gs     = engine?.gs;
       if (!gs) return;
       const entries = ctx.entries || [];
-      const eigener = entries.find(e => _isFromHostHero(e.source, inst));
-      if (!_resetIfNewSpell(inst, gs, eigener && engine._rxRahmenFuer?.(eigener.source))) return;
+      const eigener = entries.find(e => _isAttackOrSpellType(e.type) && _isFromHostHero(engine, e.source, inst));
+      if (!eigener || !_resetIfNewSpell(inst, gs, engine._rxRahmenFuer?.(eigener.source))) return;
       for (const e of entries) {
         if (!_isAttackOrSpellType(e.type)) continue;
-        if (!_isFromHostHero(e.source, inst)) continue;
+        if (!_isFromHostHero(engine, e.source, inst)) continue;
         if (!_isOpponentCreature(e.inst, inst)) continue;
         // Full negation (Idej Projection, Spectral Armor zero-cap,
         // Anti Magic void) → no actual damage dealt, no heal to
@@ -211,7 +211,8 @@ module.exports = {
       const gs     = engine?.gs;
       if (!gs) return;
       // W39a: Auflösung eines FREMDEN Helden (Duel: der zweite Duellant meldet seine Attack zuerst) räumt den Puffer des Wirts nicht ab.
-      if (ctx.casterIdx !== inst.owner || ctx.heroIdx !== inst.heroIdx) return;
+      const seite = engine.physicalSide(inst);
+      if ((ctx.heroOwner ?? ctx.casterIdx) !== seite || ctx.heroIdx !== inst.heroIdx) return;
       const pendingHeal = inst.counters._vinepirePendingHeal || 0;
       // Always clear the buffer + spell-ref so a follow-up spell starts
       // clean even if this resolution doesn't qualify for a heal.
@@ -224,17 +225,14 @@ module.exports = {
       // Ultimate Destroyer Punch wählt eine Creature und trifft ihren Hero: Schaden bekommt nur EIN Ziel (`einzelzielSchaden`).
       const targets = ctx.damageTargets || [];
       if (targets.length !== 1 && !loadCardEffect(ctx.spellName)?.einzelzielSchaden) return;
-      // Must be the host hero's cast.
-      if (ctx.casterIdx !== inst.owner) return;
-      if (ctx.heroIdx !== inst.heroIdx) return;
       const halfHeal = Math.floor(pendingHeal / 2);
       if (halfHeal <= 0) return;
-      const hostHero = gs.players[inst.owner]?.heroes?.[inst.heroIdx];
+      const hostHero = gs.players[seite]?.heroes?.[inst.heroIdx];
       if (!hostHero?.name || hostHero.hp <= 0) return;
-      const healSource = { name: CARD_NAME, owner: inst.owner, heroIdx: inst.heroIdx };
+      const healSource = { name: CARD_NAME, owner: ctx.cardOwner, heroIdx: inst.heroIdx };
       await engine.actionHealHero(healSource, hostHero, halfHeal);
       engine.log('vinepire_heal', {
-        owner: inst.owner, hero: hostHero.name,
+        owner: ctx.cardOwner, hero: hostHero.name,
         damage: pendingHeal, healed: halfHeal,
       });
     },

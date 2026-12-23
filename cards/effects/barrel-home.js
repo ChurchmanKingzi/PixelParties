@@ -26,7 +26,7 @@
 //  Hintergrund-Szene „barrel-home" (`public/app-areas.jsx`): ein großes hölzernes Fass auf der Seite liegend. Versiegelte Zonen zeigen ein kleines Fass (Pixelart).
 // ═══════════════════════════════════════════
 
-const { abgleichen } = require('./_zonen-welt-shared');
+const { abgleichen, ablageNegiert } = require('./_zonen-welt-shared');
 
 const CARD_NAME = 'Barrel Home';
 
@@ -41,6 +41,8 @@ module.exports = {
     onPlay: async (ctx) => {
       if (ctx.cardZone !== 'hand') return;
       if (ctx.playedCard?.id !== ctx.card?.id) return;
+      // Enhanced Guard Dog: müsste der Gegner nach dem Spielen genau 1 Karte ablegen, darf er die Karte negieren — bevor sie liegt und Zonen schließt.
+      if (await ablageNegiert(ctx._engine, ctx.cardOwner)) return;
       await ctx._engine.placeArea(ctx.cardOwner, ctx.card);
     },
 

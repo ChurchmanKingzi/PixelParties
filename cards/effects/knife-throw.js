@@ -57,6 +57,7 @@ function ausruestungAm(engine, pi, heroIdx) {
     if (inst.owner !== pi || inst.heroIdx !== heroIdx) continue;
     if (inst.faceDown) continue;
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
+    if (engine.countsAsAbilityInZone(inst.name, inst)) continue;   // Cloak of Edge: auf dem Brett nur Ability, kein Artifact
     if (!engine.istEquipArtifact(inst) && !(cd && hasCardType(cd, 'Artifact') && engine.isEquipInZone(inst.name, inst))) continue;   // auch ein als Artifact angelegter Hero
     out.push(inst);
   }
@@ -136,6 +137,9 @@ module.exports = {
     // Attacks schliesst — sie ist kein Auftakt, sondern der Schlusspunkt.
     endsAttackSequence: true,
   },
+
+  /** Negiert ist auch gespielt: „the only Attack you play this turn" gilt dann ebenso (sonst wäre die Ersatzaktion eine zweite Attack). */
+  onFizzledPlay: ({ gs, pi }) => { const ps = gs.players[pi]; if (ps) ps._soleAttackTurn = gs.turn; },
 
   /** ★ Z7c: Kosten („to play this card") vor dem Reaktionsfenster; `false` = nicht zahlbar → Abbruch ohne Verlust. */
   async payActivationCost(ctx) {

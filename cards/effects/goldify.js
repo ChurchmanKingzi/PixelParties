@@ -34,6 +34,10 @@
 
 const { placePollutionTokens, hasFreeZone, payTokenCost, kostenSchonBezahlt } = require('./_pollution-shared');
 const { hasCardType, hasNumericCreatureLevel, kreaturZonenZahl } = require('./_hooks');
+const { istUeberlagerung, kreaturBesiegt } = require('./_hero-creature-shared');
+
+/** Offene Karte in einer Support Zone — oder die Kreatur, zu der ein Hero gerade wurde (Hulijing: „treated as a Creature"). */
+const liegtOffen = (inst) => (inst.zone === 'support' && !inst.faceDown) || istUeberlagerung(inst);
 
 // Walk the board for any Creature whose level is ≤ 1. Used both by
 // inherentAction (Main-Phase eligibility) and onPlay (target filtering).
@@ -43,7 +47,7 @@ function hasLowLevelCreatureTarget(gs, engine) {
   // Ueber die INSTANZEN, nicht ueber die Slot-Namen: ein Biomancy-Token liegt unter dem
   // Namen seiner Potion in der Zone (Als Sweep 9.10.).
   for (const inst of engine.cardInstances) {
-    if (inst.zone !== 'support' || inst.faceDown) continue;
+    if (!liegtOffen(inst)) continue;
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     if (!hasNumericCreatureLevel(cd)) continue;   // Artifact Creatures haben kein Level (Als Ruling 9.10.)
@@ -72,7 +76,7 @@ module.exports = {
     if (engine) {
       const cardDB = engine._getCardDB();
       return engine.cardInstances.some(inst => {
-        if (inst.zone !== 'support' || inst.faceDown) return false;
+        if (!liegtOffen(inst)) return false;
         const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
         return !!cd && hasCardType(cd, 'Creature') && hasNumericCreatureLevel(cd);
       });
@@ -136,7 +140,7 @@ module.exports = {
         cancellable: !_vorab,
         condition: (t) => {
           // Only Creatures count (not equips/abilities)
-          if (t.type !== 'equip' && t.type !== 'creature') return false;
+          if (t.type !== 'equip' && t.type !== 'creature' && !t.alsKreatur) return false;
           const inst = t.cardInstance;
           if (!inst) return false;
           const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
@@ -182,7 +186,7 @@ module.exports = {
       // ★ Welle 9 (Al, 15.10.2026, A01-pollution-26): Gold und Zusatzaktion NUR, wenn die Kreatur tatsächlich besiegt wurde.
       // Überlebt sie (Golden Wings, Warrior of Teocuilatl, Cardinal-Immunität …), gibt es weder Gold noch Zusatzaktion;
       // der Token ist bezahlt und die Karte verbraucht. „Besiegt" = die Instanz steht nicht mehr im Support.
-      const besiegt = !engine.cardInstances.includes(inst) || inst.zone !== 'support';
+      const besiegt = kreaturBesiegt(engine, inst);
       if (!besiegt) {
         engine.log('goldify', {
           player: gs.players[pi].username,

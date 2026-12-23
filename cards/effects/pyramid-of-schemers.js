@@ -169,6 +169,7 @@ async function summonAusfuehren(engine, activator, promptCtx, inst) {
     ...(seite !== activator ? { heldSeite: seite } : {}),
   });
   if (!res?.inst) {
+    if (await engine.meldeNegierteBeschwoerung(activator, ziel.heroIdx, name, seite)) return true;   // negiert: benutzt
     delete gs.hoptUsed[summonKey(activator, inst)];
     return false;
   }

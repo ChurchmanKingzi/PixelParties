@@ -324,6 +324,7 @@ async function runStellinEffect(ctx) {
   }
 
   if (summonRes.inst) await engine.meldeBeschwoerungAlsAktion(pi, heroIdx, chosenName, summonRes.inst, seite);   // „as an additional Action"
+  else await engine.meldeNegierteBeschwoerung(pi, heroIdx, chosenName, seite);
   engine.shuffleDeck(pi, 'main');
   engine._broadcastEvent('deck_search_add', { cardName: chosenName, playerIdx: pi });
   const oi = engine.opponentOf(pi);

@@ -12,7 +12,7 @@
 //  Beato CANNOT be cheat-ascended.
 // ═══════════════════════════════════════════
 
-const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
+const { frostStumm, baseCardName } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const REQUIRED_SCHOOLS = [
   { school: 'Destruction Magic', color: '#ff4444' },
   { school: 'Decay Magic',      color: '#aa44ff' },
@@ -21,6 +21,7 @@ const REQUIRED_SCHOOLS = [
   { school: 'Summoning Magic',  color: '#44ff88' },
 ];
 
+const CARD_NAME = 'Beato, the Butterfly Witch';
 const ASCENSION_TARGET = 'Beato, the Eternal Butterfly';
 
 /** Initialize orbs on a hero object. */
@@ -113,8 +114,8 @@ module.exports = {
       if (!hero) return;
       // Level 1 bypass flag (for client-side rendering)
       hero.bypassLevelReq = { maxLevel: 1, types: ['Spell', 'Creature'] };
-      // Ascension orb tracking
-      initOrbs(hero);
+      // Ascension orb tracking — nur für die Witch selbst (oder ihre angenommene Gestalt): wer nur ihren Effekt gewinnt (Dangerous Knowledge), steigt nicht „from Beato" auf.
+      if (baseCardName(hero.name) === CARD_NAME) initOrbs(hero);
     },
 
     /**

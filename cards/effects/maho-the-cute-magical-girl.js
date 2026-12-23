@@ -37,6 +37,7 @@ module.exports = {
     onReactionResolved: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),
     onSurpriseResolved: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),
 
+    onActionPrevented: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     onAnyActionResolved: async (ctx) => {
       if (ctx.actionType !== 'creature') return;
       const engine = ctx._engine;
@@ -50,8 +51,8 @@ module.exports = {
       const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[ctx.cardHeroIdx];
       if (!hero?.name || hero.hp <= 0) return;
 
-      // ① Gratis-Beschwoerung verbraucht
-      if (ctx.isInherent && istDoppelKreatur(db[ctx.playedCardName])) {
+      // ① Gratis-Beschwoerung verbraucht — nicht, wenn die Kreatur durch ihren eigenen Text Zusatzaktion war (Dragoneggs, White Dragoneer)
+      if (ctx.isInherent && !ctx.eigeneZusatzaktion && istDoppelKreatur(db[ctx.playedCardName])) {
         if (!gs.hoptUsed) gs.hoptUsed = {};
         gs.hoptUsed[SPERRE(pi)] = gs.turn;
       }

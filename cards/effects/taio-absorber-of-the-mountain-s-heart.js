@@ -65,6 +65,8 @@ module.exports = {
   },
 
   hooks: {
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
+    afterAttackPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     afterSpellResolved: async (ctx) => {
       if (ctx.isSecondCast) return;          // defense against trigger recursion
       if (ctx._engine.gs._taioNachguss) return;   // W13 (Q129): HOPT wird erst beim Commit gestempelt – bis dahin sperrt dieser Merker die Verschachtelung

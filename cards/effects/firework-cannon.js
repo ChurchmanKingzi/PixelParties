@@ -88,6 +88,8 @@ module.exports = {
   },
 
   hooks: {
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
+    afterAttackPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     afterSpellResolved: async (ctx) => {
       if (!istAttackOderSpell(ctx.spellCardData)) return;
       const inst = ctx.card;

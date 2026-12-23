@@ -20,6 +20,8 @@ const { loadCardEffect } = require('./_loader');
 const { temporaereKontrolle, uebernehmbareHelden } = require('./_charm-shared');
 const { opponentOfGs } = require('./_opp');
 
+const luck = require('./luck');
+
 module.exports = {
   // Spielgestalter-Entscheidung 16.11.2026: trifft nur die Gegnerseite. Der Erste-Runden-Schutz des Gegners sperrt die Karte NICHT mehr (aktivierbar, die Wirkung verpufft) — die Markierung dient nur noch der CPU (`engine.nutzlosErsteRunde`: sie aktiviert sie nicht gegen den Geschuetzten).
   blockedByFirstTurnProtection: true,
@@ -35,6 +37,11 @@ module.exports = {
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['ability'],
   freeActivation: true,
+  bypassStatusFilterHooks: luck.bypassStatusFilterHooks,
+  bypassDeadHeroFilterHooks: luck.bypassDeadHeroFilterHooks,
+  // Mit Lv1 benutztes Luck: die Ansage liegt auf dieser Karte (`_activateLv1`), Lucks Hooks hoeren hier fuer sie zu.
+  hooks: Object.fromEntries(Object.entries(luck.hooks).filter(([name]) => !name.startsWith('_'))
+    .map(([name, fn]) => [name, (ctx) => (ctx.card?.counters?.luckTarget ? fn(ctx) : undefined)])),
   actionPhaseEligible: true, // Lv1 can also activate during Action Phase to copy action-cost abilities
 
   /**
@@ -198,7 +205,7 @@ module.exports = {
     } else if (level >= 2) {
       return await _activateLv2(engine, gs, pi, heroIdx, hero, oi, ops);
     } else {
-      return await _activateLv1(engine, gs, pi, heroIdx, hero, oi, ops, feld);
+      return await _activateLv1(engine, gs, pi, heroIdx, hero, oi, ops, feld, ctx.card);
     }
   },
 };
@@ -317,7 +324,7 @@ function _getOpponentActivatableAbilities(gs, pi, engine, host = null) {
   return results;
 }
 
-async function _activateLv1(engine, gs, pi, heroIdx, hero, oi, ops, feld = pi) {
+async function _activateLv1(engine, gs, pi, heroIdx, hero, oi, ops, feld = pi, traeger = null) {
   const allAbilities = _getOpponentActivatableAbilities(gs, pi, engine, { heroIdx, heroOwner: feld });
   const isActionPhase = gs.currentPhase === 3;
   // During Action Phase: only action-cost abilities; during Main Phase: only free abilities
@@ -436,7 +443,8 @@ async function _activateLv1(engine, gs, pi, heroIdx, hero, oi, ops, feld = pi) {
     zone: 'ability',
     heroIdx: heroIdx,
     zoneSlot: -1,
-    counters: {},
+    // Was sich die geliehene Ability ueber die Aktivierung hinaus merkt (Luck: die Ansage), traegt die echte Charme-Karte — diese Instanz hier ist gleich wieder weg.
+    counters: traeger ? (traeger.counters || (traeger.counters = {})) : {},
     faceDown: false,
     getHook: () => null,
     isActiveIn: () => true,
@@ -601,8 +609,9 @@ async function _activateLv2(engine, gs, pi, heroIdx, hero, oi, ops) {
     // Herkunft markieren (Regel v692/v693, wie Infiltration): beim Abwerfen/Spielen/Rückmischen
     // kehrt die Karte zum Besitzer zurück. `originalOwner` kurz auf den Halter, damit
     // `_tagHandCardOrigin` DIESE Instanz markiert statt eine zweite anzulegen.
+    const _neuerPlatz = (gs.players[pi].hand.length || 1) - 1;
     if (_gestInst) _gestInst.originalOwner = pi;
-    if (_besitzer !== pi) engine._tagHandCardOrigin(pi, cardName, _besitzer, (gs.players[pi].hand.length || 1) - 1);
+    if (_besitzer !== pi) engine._tagHandCardOrigin(pi, cardName, _besitzer, _neuerPlatz);
     const charmerSid = gs.players[pi]?.socketId;
     if (charmerSid && engine.io) {
       engine.io.to(charmerSid).emit('card_reveal', { cardName });
@@ -615,6 +624,11 @@ async function _activateLv2(engine, gs, pi, heroIdx, hero, oi, ops) {
     // fire N times.
     await engine.runHooks('onCardTakenFromOpponent', {
       takerPi: pi, fromZone: 'hand', cardName,
+    });
+    // „make your opponent ADD a card from their hand to yours": für ihn eine Gabe (Mary Crestmas, Letter of Misinformations)
+    await engine.runHooks('onCardTransferredToOppHand', {
+      fromPi: oi, toPi: pi, cardName, transferredCardName: cardName, originalOwner: _besitzer,
+      fromHandIdx: stealHandIdx, toHandIdx: _neuerPlatz, transferredInstId: _gestInst?.id, source: 'Charme', _skipReactionCheck: true,
     });
   }
 

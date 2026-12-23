@@ -166,9 +166,10 @@ module.exports = {
       // Helfer wuerde zusaetzlich `ON_DISCARD` ausloesen und fremde
       // Karten mitfeuern lassen — das waere eine Regelaenderung, keine
       // Kosmetik.
+      const stapel = engine.rxStapel(q, 'Anti Magic Enchantment', wirker.casterSeite ?? pi, wirker.casterIdx);   // Atta: gelöscht statt Ablage
       engine._broadcastEvent('play_pile_transfer', {
         owner: pi, cardName: 'Anti Magic Enchantment',
-        from: q.ausVorrat ? 'creation' : 'hand', to: 'discard', fromHandIdx: handIdx,
+        from: q.ausVorrat ? 'creation' : 'hand', to: stapel, fromHandIdx: handIdx,
       });
       await engine._delay(AME_FLUG_MS);
 
@@ -201,8 +202,8 @@ module.exports = {
       if (!entering.counters.buffs) entering.counters.buffs = {};
       entering.counters.buffs.anti_magic_enchanted = { source: 'Anti Magic Enchantment' };   // engine-direkt-ok: Abzeichen am verzauberten Artefakt (kein Held/keine Kreatur)
 
-      _ablagePs.discardPile.push('Anti Magic Enchantment');
-      inst.zone = 'discard';
+      _ablagePs[stapel === 'deleted' ? 'deletedPile' : 'discardPile'].push('Anti Magic Enchantment');
+      inst.zone = stapel;
 
       engine.log('anti_magic_enchantment_applied', {
         artifact: entering.name,

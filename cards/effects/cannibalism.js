@@ -61,8 +61,9 @@ async function tryEat(ctx, deadName, deadOwnerSide) {
   // NaN on strings and silently bails every listener.) Stack length
   // drives the heal level.
   const stack = engine.cardInstances.filter(c =>
-    (feld === ourPi ? (c.controller ?? c.owner) === ourPi : c.owner === feld)   // Styx 28.9.
-    && c.heroIdx === ourHi
+    (ctx._isLizbethMirror ? c.owner === ctx.card.owner
+      : feld === ourPi ? (c.controller ?? c.owner) === ourPi : c.owner === feld)   // Styx 28.9.
+    && c.heroIdx === (ctx._isLizbethMirror ? ctx.card.heroIdx : ourHi)   // geliehen (Lizbeth): der Stapel liegt beim Verleiher
     && engine.istWirksameAbility(c)   // 24.10.: auch in einer Support Zone (Xal)
     && c.name === 'Cannibalism'
     && !c.faceDown);

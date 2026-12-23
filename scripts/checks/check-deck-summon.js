@@ -26,6 +26,7 @@ const DIR = path.join(__dirname, '..', '..', 'cards', 'effects');
 
 const ERLAUBT = {
   '_engine.js': 'die Engine ist die Deck-Stelle selbst',
+  '_coolness-shared.js': 'rüstet Equipment aus dem Deck aus (Thrysh), keine Creature',
   '_crusader-shared.js': 'Deck → Ablage (Crusader-Kosten), keine Creature aufs Feld',
   '_idej-shared.js': 'rüstet Idej-Karten aus dem Deck aus, keine Beschwörung',
   'bill-the-angry-auctioneer.js': 'rüstet ein Artifact aus dem Deck aus',

@@ -219,6 +219,7 @@ module.exports = {
       ...(seite !== pi ? { heldSeite: seite } : {}),
     });
     if (res?.inst) await engine.meldeBeschwoerungAlsAktion(pi, ziel.heroIdx, CARD_NAME, res.inst, seite);
+    else await engine.meldeNegierteBeschwoerung(pi, ziel.heroIdx, CARD_NAME, seite);
     engine.sync();
     return true;
   },

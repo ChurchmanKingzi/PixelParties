@@ -281,6 +281,7 @@ async function deleteWithoutDefeat(engine, inst, opts = {}) {
     fromZone: 'support', fromOwner: pi,
     fromHeroIdx: heroIdx, fromZoneSlot: zoneSlot,
     toZone: 'deleted',
+    ...(typeof opts.sourceOwner === 'number' ? { source: { name: opts.source, owner: opts.sourceOwner }, sourceOwner: opts.sourceOwner } : {}),   // Verursacher (`entferntVon`: Shroomasaur, Bluff)
     _skipReactionCheck: true,
   });
 

@@ -318,6 +318,12 @@ module.exports = {
       return;
     }
 
+    // Hatusbal des Gegners: „cannot shuffle cards back into their deck“ — der Ascended Hero bleibt liegen (wie Create Illusion / Staff of Illusions).
+    if (engine.shuffleBackIntoOwnDeckBlocked(pi)) {
+      engine.log('open_invitation_return_blocked', { player: ps.username, card: platziert });
+      return;
+    }
+
     // Flug Held → Deck VOR der Umbuchung, damit der Client die Karte
     // noch dort findet, wo sie startet.
     engine._broadcastEvent('play_pile_transfer', {
@@ -346,6 +352,7 @@ module.exports = {
     // unbemerkt bliebe.
 
     engine.legeInStapel(ps, 'deck', platziert, { mischen: true });   // sendet auch die Misch-Animation
+    await engine.noteShuffledBack(pi, 1, CARD_NAME);
 
     engine.log('open_invitation_return', {
       player: ps.username, card: platziert, hero: hero.name,

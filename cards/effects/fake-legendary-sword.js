@@ -35,6 +35,7 @@ function ausruestung(engine) {
     if (inst.counters?.immovable || inst.counters?._cardinalImmune) continue;
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
     if (!cd || !hasCardType(cd, 'Artifact')) continue;
+    if (engine.countsAsAbilityInZone(inst.name, inst)) continue;   // Cloak of Edge: auf dem Brett nur Ability, kein Artifact
     if (!engine.isEquipInZone(inst.name, inst)) continue;
     out.push(inst);
   }

@@ -318,6 +318,7 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
     fromOwner: inst.owner,
     toOwner: owner,
     toZone: 'deck',
+    ...(typeof opts.sourceOwner === 'number' ? { source: { name: sourceName, owner: opts.sourceOwner }, sourceOwner: opts.sourceOwner } : {}),   // Verursacher (`entferntVon`: Shroomasaur, Bluff)
     _skipReactionCheck: true,
   });
 

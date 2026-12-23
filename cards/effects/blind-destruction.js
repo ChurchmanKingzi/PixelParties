@@ -54,6 +54,7 @@ function ausruestungAm(engine, pi, heroIdx) {
     if (inst.owner !== pi || inst.heroIdx !== heroIdx) continue;
     if (inst.faceDown) continue;
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
+    if (engine.countsAsAbilityInZone(inst.name, inst)) continue;   // Cloak of Edge: auf dem Brett nur Ability, kein Artifact
     if (!engine.istEquipArtifact(inst) && !(cd && hasCardType(cd, 'Artifact') && engine.isEquipInZone(inst.name, inst))) continue;   // auch ein als Artifact angelegter Hero
     out.push(inst);
   }
@@ -185,6 +186,7 @@ module.exports = {
       const _gesamt = betroffen.reduce((n, e) => n + (e.ausruestung || []).length, 0);
       engine.beginDestroyScope(_gesamt);
       try {
+        await engine.gemeinsamerAbgang(betroffen.flatMap(e => e.ausruestung || []), async () => {
         for (const eintrag of betroffen) {
           eintrag.gefallen = 0;
           for (const inst of eintrag.ausruestung) {
@@ -195,6 +197,7 @@ module.exports = {
             if (vorher === 'support' && inst.zone !== 'support') eintrag.gefallen++;
           }
         }
+        });
       } finally { engine.endDestroyScope(); }
       engine.sync();
       await engine._delay(260);

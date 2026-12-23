@@ -365,6 +365,7 @@ module.exports = {
       if (!tgtPs) return;
       if (tgtPs.handLocked) return;
 
+      const ausStapel = !!ctx._reaktion || ctx.fromHandIndex === -1;   // als Reaktion gespielt bzw. selbst-räumend (Elixir of Quickness): die Potion liegt schon im Gelöscht-Stapel
       const handIdx = tgtPs.hand.length;
       await engine.handZugangFenster(tgtPs, ctx.potionName, { source: CARD_NAME, ohneInstanz: true });
       try { engine._autoRevealOnEnterHand?.(tgtPi, handIdx, ctx.potionName); } catch {}
@@ -375,9 +376,9 @@ module.exports = {
 
       try {
         engine._broadcastEvent('play_pile_transfer', {
-          fromOwner: userPi, toOwner: tgtPi,
+          fromOwner: ausStapel ? (ctx.pileOwner ?? userPi) : userPi, toOwner: tgtPi,
           cardName: ctx.potionName,
-          from: ctx._reaktion ? 'deleted' : 'hand', to: 'hand',   // als Reaktion gespielt: die Potion liegt schon im Gelöscht-Stapel
+          from: ausStapel ? 'deleted' : 'hand', to: 'hand',
           fromHandIdx: ctx.fromHandIndex,
           toHandIdx: handIdx,
         });

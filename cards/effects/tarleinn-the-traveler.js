@@ -97,6 +97,7 @@ module.exports = {
      *   • By a hero whose attached abilities cover ≥2 distinct schools
      *   • Tarleinn herself is alive + can act + hasn't triggered yet this turn
      */
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     afterSpellResolved: async (ctx) => {
       const engine  = ctx._engine;
       const gs      = engine.gs;

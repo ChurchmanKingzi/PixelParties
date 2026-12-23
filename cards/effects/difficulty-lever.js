@@ -143,14 +143,14 @@ function faehigeHelden(engine, pi, zauber = null) {
  * Ist die Aktions-Klammer noch offen?
  *
  * ★ Kriterium ist „hat dieser Zug schon eine Aktion gesehen?"
- * (`heroesActedThisTurn`), NICHT die Phase (Als Praezisierung 12.9.) —
+ * (`engine.zugHatAktion`, auch Zusatzaktionen), NICHT die Phase (Als Praezisierung 12.9.) —
  * wer die Action Phase ohne Handlung beendet, darf den Hebel in Main
  * Phase 2 noch ziehen.
  */
 function aktionNochFrei(engine, pi) {
   const ps = engine.gs.players[pi];
   if (!ps) return false;
-  if ((ps.heroesActedThisTurn || []).length > 0) return false;
+  if (engine.zugHatAktion(pi)) return false;
   return !engine.areActionsBlocked(pi);                 // fremde Sperren gelten weiter
 }
 

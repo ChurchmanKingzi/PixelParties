@@ -472,7 +472,7 @@ module.exports = {
           ci.owner === pi && ci.zone === 'hand' && ci.name === c.name,
         );
         if (handInst) engine._untrackCard(handInst.id);
-        if (negiert) { engine.sync(); continue; }
+        if (negiert) { engine.sync(); await engine.meldeNegierteBeschwoerung(pi, chosenSlot.heroIdx, c.name, chosenSlot.owner); continue; }
         if (realIdx >= 0) {
           engine._broadcastEvent('hand_to_board_fly', {
             ownerIdx: pi, cardName: c.name, handIndex: realIdx,

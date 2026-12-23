@@ -396,6 +396,7 @@ module.exports = {
     };
     if (await engine.eigenLandungNegiert(inst, pi, { besitzer: ab.pileOwner })) {   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
       await meldeAufgeloest();   // Necromancy wurde benutzt (Lethe: 1 von 3 Einsätzen, Level-Welle)
+      await engine.meldeNegierteBeschwoerung(pi, heroIdx, creatureName, feld);
       return true;
     }
 

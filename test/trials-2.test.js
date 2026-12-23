@@ -43,4 +43,4 @@ gleich('Invisibility Cloak: die Ersatz-Action darf jeder Hero des Gegners nutzen
 gleich('Fire Bomb: nur ausgerüstete Artifacts, keine Artifact-Creatures', 'bombe', ["Legendary Sword of a Barbarian King"]);
 gleich('Intrude: „negate that effect" — der ganze Effekt entfällt (Wheels: auch der Abwurf), die Nutzung ist verbraucht', 'eindringen', [[true, 1, ["Bird", "Bird", "Quick Attack"], ["Wheels"], true, 0], [true, 1, ["Wheels", "Bird", "Bird", "Quick Attack"], [], false, false]]);
 gleich('Chaos Magic macht „only Spell this turn"-Spells nicht unspielbar: es WIRD der gefundene Spell', 'chaosEinzig', [["Trial of Coolness", true, 400, 400, ["trialOfCoolness"], ""], ["Eraser Beam", true, 0, 400, ["eraserBeam"], ""], ["Bird", true, 400, 400, [], true], ["Fireball", true, 400, 250, [], false], ["Fireball", true, 400, 250, [], false]]);
-gleich('Wer schon brennt, ist nicht verbrennbar (Fiona: kein weiteres Gold); mehr Gift zählt weiter', 'verbrannt', [[24, 24, 44, 64, true, false], false]);
+gleich('Wer schon brennt, ist nicht verbrennbar (Fiona: kein weiteres Gold); mehr Gift zählt weiter', 'verbrannt', [[24, 24, 44, 64, true, false], true]);

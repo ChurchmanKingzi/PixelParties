@@ -249,9 +249,9 @@ module.exports = {
         return;
       }
 
-      // Ein Prompt je Todesfall.
+      // Ein Prompt je Todesfall (`instId`: in derselben Zone kann im selben Zug eine zweite gleichnamige Creature fallen).
       gs._greenDragoneerTriggered = gs._greenDragoneerTriggered || {};
-      const evtKey = `${pi}:${death.heroIdx}:${death.zoneSlot}:${death.name}:${gs.turn}`;
+      const evtKey = `${pi}:${death.instId}:${feld}:${death.heroIdx}:${death.zoneSlot}:${gs.turn}`;
       if (gs._greenDragoneerTriggered[evtKey]) return;
       if (gs[RESOLVING_KEY]?.[pi]) return;
       // Frische Handpruefung — siehe Kopfkommentar.

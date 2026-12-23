@@ -153,6 +153,11 @@ module.exports = {
 
   // ── 2. BORROW HERO EFFECT (HOPT) ───────────────────────────────
   creatureEffect: true,
+  // „use that effect as if it was its own": kostet er die Action (Champion, Zi, Dajan …), kostet er sie auch hier.
+  creatureActionCostFuer: (engine, inst) => {
+    const held = engine.gs.players[inst.counters?._linkedHeroOwner]?.heroes?.[inst.counters?._linkedHeroIdx];
+    return !!(held?.name && require('./_loader').loadCardEffect(held.name)?.heroEffectActionCost);
+  },
 
   canActivateCreatureEffect(ctx) {
     const engine = ctx._engine;

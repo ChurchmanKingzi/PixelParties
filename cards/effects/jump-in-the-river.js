@@ -215,12 +215,13 @@ async function doJumpCascade(engine, pi) {
         });
         await engine._delay(800);
 
-        // Apply Submerged buff — expires at start of owner's next turn
+        // Apply Submerged buff — expires at start of owner's next turn (before its Burn/Poison ticks)
         await engine.actionAddBuff(hero, seite, heroIdxCapture, 'submerged', {
           sourceOwner: pi,   // v1067: Quelle ist Pflicht (siehe _affected-shared)
           source: 'Jump in the River',
           expiresAtTurn: gs.turn + 1,
           expiresForPlayer: pi,
+          expiresBeforeStatusDamage: true,   // „until the end of this turn“: Burn/Gift zu Beginn des nächsten eigenen Zuges treffen wieder
         });
         return { success: true };
       },

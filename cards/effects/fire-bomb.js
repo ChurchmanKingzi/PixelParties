@@ -124,9 +124,25 @@ module.exports = {
 
   /** Resolve the effect — destroy selected targets. */
   async resolve(engine, playerIdx, selectedIds, validTargets) {
-    const targets = selectedIds.map(id => validTargets.find(t => t.id === id)).filter(Boolean);
+    // Gegnerseite zuerst: negiert Enhanced Guard Dog die Bombe, ist noch keine eigene Karte gefallen.
+    const targets = selectedIds.map(id => validTargets.find(t => t.id === id)).filter(Boolean)
+      .sort((a, b) => (a.owner === playerIdx ? 1 : 0) - (b.owner === playerIdx ? 1 : 0));
+    const quelle = { name: 'Fire Bomb', owner: playerIdx };
+    const negiertVor = engine.zerstoerungenNegiert;
+    // Darion: bei einem Stapel hat die Rueckfrage die Karte gewaehlt (`t.cardInstance`). Mehrfachwahl in einem Stapel: `gewaehlteInstanzen` liefert alle gewaehlten Karten dieses Platzes.
+    const equipInsts = (t) => (t.cardInstance && t.cardInstance.zone === 'support' && t.cardInstance.heroIdx === t.heroIdx && t.cardInstance.zoneSlot === t.slotIdx && t.cardInstance.name === t.cardName)
+      ? engine.gewaehlteInstanzen(t)
+      : [engine.cardInstances.find(c =>
+        c.owner === t.owner && c.zone === 'support' && c.heroIdx === t.heroIdx && c.zoneSlot === t.slotIdx && c.name === t.cardName
+      )].filter(Boolean);
+    const opfer = new Map(targets.filter(t => t.type === 'equip').map(t => [t, equipInsts(t)]));
 
+    const abgaenge = [...opfer.values()].flat();
+    engine.beginDestroyScope(targets.length, null, { jeSeite: abgaenge });
+    try {
+    await engine.gemeinsamerAbgang(abgaenge, async () => {
     for (const t of targets) {
+      if (engine.zerstoerungenNegiert > negiertVor) break;   // Enhanced Guard Dog: „Negate that card" — die übrigen Karten bleiben
       const ps = engine.gs.players[t.owner];
       if (t.type === 'ability') {
         // Remove one copy from the ability zone stack
@@ -145,6 +161,8 @@ module.exports = {
           // Sparrow: die oberste Kopie ist ein Trank → er wird gelöscht (als Potion), nicht abgelegt.
           const _sparrowTk = engine.sparrowTrankInstanz(t.owner, t.heroIdx, t.slotIdx, _kopf);
           if (_sparrowTk) { await engine.sparrowKopieLoeschen(_sparrowTk, { source: 'Fire Bomb', sourceOwner: playerIdx }); engine.log('destroy', { card: _kopf, by: 'Fire Bomb' }); continue; }
+          // Enhanced Guard Dog: diese eine Ability ginge in die Ablage (dieser Zweig entfernt sie von Hand, also hier fragen)
+          if (_kopfInst && await engine._checkDestroyReactions(_kopfInst.controller ?? t.owner, _kopf, quelle, { sourceName: 'Fire Bomb', victimZone: 'ability', victimInst: _kopfInst })) continue;
           engine.zoneEntnehmen(ps, t.heroIdx, t.slotIdx, _kopf, { art: 'ability', letzte: true });   // Remove top copy
           const removed = _kopf;
           // Find and fire leave hook on the card instance
@@ -172,14 +190,7 @@ module.exports = {
         }
       } else if (t.type === 'equip') {
         // Remove equip from support zone — fires onCardLeaveZone
-        // Darion: bei einem Stapel hat die Rueckfrage die Karte gewaehlt (`t.cardInstance`).
-        // Mehrfachwahl in einem Stapel: `gewaehlteInstanzen` liefert alle gewaehlten Karten dieses Platzes.
-        const einzeln = (t.cardInstance && t.cardInstance.zone === 'support' && t.cardInstance.heroIdx === t.heroIdx && t.cardInstance.zoneSlot === t.slotIdx && t.cardInstance.name === t.cardName)
-          ? engine.gewaehlteInstanzen(t)
-          : [engine.cardInstances.find(c =>
-            c.owner === t.owner && c.zone === 'support' && c.heroIdx === t.heroIdx && c.zoneSlot === t.slotIdx && c.name === t.cardName
-          )].filter(Boolean);
-        for (const inst of einzeln) {
+        for (const inst of opfer.get(t)) {
           if (inst.zone !== 'support') continue;
           // ★ Als Befund 28.8.: hier stand eine HANDGESCHRIEBENE
           // Entfernung — Zone splicen, Namen in die Ablage schieben,
@@ -199,13 +210,12 @@ module.exports = {
           // Der Gate-Check darueber ist damit doppelt (actionDestroyCard
           // macht ihn selbst) — deshalb `ignoreGateShield`, sonst
           // liefe das Fenster zweimal.
-          await engine.actionDestroyCard(
-            { name: 'Fire Bomb', owner: playerIdx }, inst,
-            { ignoreGateShield: true, sourceName: 'Fire Bomb' },
-          );
-          engine.log('destroy', { card: inst.name, by: 'Fire Bomb' });
+          await engine.actionDestroyCard(quelle, inst, { ignoreGateShield: true, sourceName: 'Fire Bomb' });
+          if (inst.zone !== 'support') engine.log('destroy', { card: inst.name, by: 'Fire Bomb' });
         }
       }
     }
+    });
+    } finally { engine.endDestroyScope(); }
   },
 };

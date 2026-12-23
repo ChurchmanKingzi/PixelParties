@@ -97,8 +97,8 @@ module.exports = {
       if (ctx.potionOwner !== pi) return;
       if (zaehler(gs, feld, heroIdx).n >= MAX_JE_ZUG) return;
 
-      // Wo liegt die Trank-Karte? Hand-Weg: sichtbar im Gelöscht-Stapel von `pileOwner` (Biomancy-Muster); selbst-räumende Tränke (fromHandIndex −1) liegen schon dort und werden vom Server nach dem Hook genommen.
-      const selbstGelegt = ctx.fromHandIndex === -1;
+      // Wo liegt die Trank-Karte? Hand-Weg: sichtbar im Gelöscht-Stapel von `pileOwner` (Biomancy-Muster); selbst-räumende Tränke (fromHandIndex −1) liegen schon dort (`imStapel`).
+      const selbstGelegt = ctx.fromHandIndex === -1 && !ctx.imStapel;
       let pileOwner = ctx.pileOwner ?? (selbstGelegt ? ctx.potionOwner : null);
       // Das Elixir-Permanent des Spielers (letztes „Elixir of Immortality"); ohne es gibt es nichts zu nehmen.
       const elixirPerm = elixirAmBrett ? [...(gs.players[pi]?.permanents || [])].reverse().find(p => p.name === ELIXIR) : null;

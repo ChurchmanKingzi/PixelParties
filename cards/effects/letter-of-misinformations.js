@@ -101,7 +101,7 @@ module.exports = {
       // text). Indices are stable across the picking loop because
       // we DEFER the splice until after all picks are made.
       const eligibleIndices = [];
-      for (let i = 0; i < (ops.hand || []).length; i++) {
+      for (const i of engine._handIndizesOhneAufloesende(ops)) {   // ohne die Karte, die er gerade spielt (At the Source of the Light …)
         if (ops.hand[i] === CARD_NAME) continue;
         eligibleIndices.push(i);
       }
@@ -174,28 +174,26 @@ module.exports = {
       // order so each splice doesn't shift the indices of pending
       // picks. Each transferred card preserves its `originalOwner`
       // via the existing inst on opp's side when available.
+      const genommen = [];
       pickedIndices.sort((a, b) => b - a);
       for (const idx of pickedIndices) {
         const cardName = ops.hand[idx];
         if (!cardName) continue;
+        // Herkunft VOR dem Entnehmen: eine eigene, vorher verschenkte Karte ist danach wieder ganz die eigene.
+        const herkunft = engine._handOriginAt(ops, idx) ?? oi;
+        const existing = engine._findHandInstanceAt(oi, idx);
         engine.takeFromPileSync(ops, 'hand', idx);
-        const inst = await engine.handZugangFenster(ps, cardName, { source: CARD_NAME, originalOwner: oi });
+        if (existing) engine._untrackCard(existing.id);
+        const inst = await engine.handZugangFenster(ps, cardName, { source: CARD_NAME, originalOwner: herkunft });
         if (!inst) continue;   // Vampire on Fire: gelöscht statt hinzugefügt
         const newHandIdx = ps.hand.length - 1;
-        const existing = engine.cardInstances.find(c =>
-          c.owner === oi && c.zone === 'hand' && c.name === cardName && c.id !== inst.id,
-        );
-        if (existing) {
-          inst.originalOwner = existing.originalOwner ?? oi;
-          engine._untrackCard(existing.id);
-        } else {
-          inst.originalOwner = oi;
-        }
+        inst.originalOwner = herkunft;
         engine._broadcastEvent('play_pile_transfer', {
           fromOwner: oi, toOwner: pi, cardName,
           from: 'hand', to: 'hand',
-          toHandIdx: newHandIdx,
+          toHandIdx: newHandIdx, finalHandSize: newHandIdx + 1,
         });
+        genommen.push(cardName);
         engine.log('letter_take', { player: ps.username, card: cardName });
         await engine.runHooks('onCardAddedToHand', {
           playerIdx: pi, card: inst, cardName, vonStapel: 'gegnerHand',
@@ -204,6 +202,7 @@ module.exports = {
         engine.sync();
         await engine._delay(200);
       }
+      for (const cardName of genommen) await engine.runHooks('onCardTakenFromOpponent', { takerPi: pi, fromZone: 'hand', cardName });   // Lilly: je Karte, wenn alle liegen
 
       // Shuffle the remainder of opp's hand. Per card text, opp's
       // hand is shuffled after the effect resolves so the activator

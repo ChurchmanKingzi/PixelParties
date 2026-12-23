@@ -229,7 +229,7 @@ module.exports = {
     // Spielgestalter-Entscheidung 18.11.2026: "Aktionssperre sperrt Cooldin" — die Area wird "as an additional Action" gespielt, und eine Zusatzaktion ist eine Aktion: unter der Aktionssperre
     // (Overflowing Chalice, Kents Negativ-Gold-Sperre: `areActionsBlocked`) nicht wirkbar. Das Ruling vom 16.8. ("Terraform ist kein Aktions-Effekt": der Heldeneffekt kostet selbst keine Aktion)
     // bleibt unberuehrt — gesperrt ist das Spielen der Area.
-    if (engine.areActionsBlocked(pi)) return false;
+    if (engine.areActionsBlocked(pi) || engine.zusatzaktionGesperrt(pi)) return false;   // … ebenso unter Duigno und Mission of the Light Brigade ohne Ladung
     // Can only cast an Area if the caster's own Area zone is empty
     // (generic Area rule, enforced by validateActionPlay). We enforce it
     // here too so Cooldin's button grays out when the zone is occupied.
@@ -253,7 +253,7 @@ module.exports = {
     const heroIdx = ctx.cardHeroIdx;
     const ps = gs.players[pi];
     if (!ps) return false;
-    if (engine.areActionsBlocked(pi)) return false;   // zweite Absicherung (Sperre nach dem Angebot gesetzt): Einmal-Stempel bleibt frei (siehe `canActivateHeroEffect`)
+    if (engine.areActionsBlocked(pi) || engine.zusatzaktionGesperrt(pi)) return false;   // zweite Absicherung (Sperre nach dem Angebot gesetzt): Einmal-Stempel bleibt frei (siehe `canActivateHeroEffect`)
 
     const cardDB = engine._getCardDB();
     const fromHand = collectAreasFromSource(engine.handUndVorratListe(pi), cardDB, 'hand', engine, pi, ctx.attachedHero);
@@ -271,8 +271,7 @@ module.exports = {
     }));
 
     const result = await engine.promptGeneric(pi, {
-      type: 'cardGallery',
-      searchToHand: true, searchPile: 'deck',   // v1121
+      type: 'cardGallery',   // keine Hand-Suche (`searchToHand`): die Area geht ins Spiel — Siege und Hand-Sperren verbieten das nicht
       cards: galleryCards,
       title: CARD_NAME,
       description: 'Choose a level 3 or lower Area from your hand or deck to reshape the world. Your turn ends afterwards.',

@@ -224,6 +224,7 @@ module.exports = {
      * After any spell resolves: check if it was a non-healing Support Spell,
      * and trigger the healing prompt for the caster (einmal pro Zug, Q168).
      */
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     afterSpellResolved: async (ctx) => {
       // Only triggers while on the board as a permanent, not from hand
       if (ctx.card.zone !== 'permanent') return;
@@ -250,7 +251,7 @@ module.exports = {
 
       const ps = gs.players[spellCasterIdx];
       if (!ps) return;
-      const hero = ps.heroes?.[spellHeroIdx];
+      const hero = gs.players[ctx.heroOwner ?? spellCasterIdx]?.heroes?.[spellHeroIdx];   // Wirker auf seiner Brettseite (geliehener Held)
       if (!hero?.name || hero.hp <= 0) return;
 
       // Welle 14 (Q168, Al): „the first time every turn" = EINMAL PRO ZUG (egal welcher Held),

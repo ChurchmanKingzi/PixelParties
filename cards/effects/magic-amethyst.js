@@ -220,7 +220,9 @@ module.exports = {
     if (entry?._supportInstId) {
       const sInst = engine.cardInstances.find(c => c.id === entry._supportInstId);
       if (sInst && sInst.zone === 'support') {
+        const negiertVor = engine.zerstoerungenNegiert;
         await engine.sendBoardCardToDiscard(sInst, { source: { name: CARD_NAME, owner: pi } });
+        if (engine.zerstoerungenNegiert > negiertVor) { engine.sync(); engine.claimHOPT(CARD_NAME, pi); return { keepInHand: false }; }   // Enhanced Guard Dog: die ganze Karte ist negiert, auch das Behalten
         engine.log('magic_amethyst_discard', {
           player: engine.gs.players[oi]?.username, ability: entry.realName, hero: ops.heroes[hi]?.name,
         });
@@ -239,11 +241,12 @@ module.exports = {
         // Oberste Kopie über die EINE Brett→Ablage-Primitive (wie die Support-Zonen-Variante oben): sie fährt den Leave-Hook (Fighting nimmt seinen ATK-Bonus zurück),
         // untrackt die Karte, legt sie in die Ablage ihres BESITZERS (nicht der Spalte des Helden — „Verbotene Muster", CARD_API) und fragt die Leafagami Snake
         // (die Ability bleibt liegen, der Kontrolleur der Schlange zieht).
-        const vorher = slotArr.length;
+        const vorher = slotArr.length, negiertVor = engine.zerstoerungenNegiert;
         await engine.discardAbilityTopCopy(
           { owner: seite, heroIdx: hi, slotIdx: chosenSlot, zoneKind: 'ability' },
           { source: { name: CARD_NAME, owner: pi }, sourceOwner: pi },
         );
+        if (engine.zerstoerungenNegiert > negiertVor) { engine.sync(); engine.claimHOPT(CARD_NAME, pi); return { keepInHand: false }; }   // Enhanced Guard Dog
         if (slotArr.length < vorher) {   // wirklich abgeworfen (nicht von der Leafagami Snake gehalten)
           await engine.runHooks('onDiscard', {
             playerIdx: oi, cardName: chosen, discardedCardName: chosen,

@@ -96,7 +96,7 @@ module.exports = {
       const oppPs   = gs.players[oppIdx];
 
       // Must have > 1 card in hand
-      if ((oppPs?.hand || []).length <= 1) return;
+      if (!oppPs || engine.handSizeWithoutResolving(oppIdx) <= 1) return;   // die Karte, die er gerade spielt, zählt nicht mehr
 
       // Respect opp-hand interaction lock (e.g. Slow was cast this turn)
       if (gs.players[pi]?.oppHandLocked) return;

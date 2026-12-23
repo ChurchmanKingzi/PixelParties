@@ -57,6 +57,7 @@ const { opponentOfGs } = require('./_opp');
 const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Alliance';
+const INNEN = '_allianceInnen';   // Rückfrage nach den ÜBRIGEN Helden des Nutzers (nie die Anti-Sperr-Klausel in der Anti-Sperr-Klausel)
 const PACT_MS = 1700;          // Länge des Bildes `alliance_pact` (Client: ENDE)
 const PACT_STEMPEL_MS = 860;   // bis zum Siegel-Stempel (Client: STEMPEL 760 ms + 100 ms Einbau-Versatz)
 
@@ -138,7 +139,7 @@ function andereZieleVorhanden(engine, a, b, info) {
  * Anti-Sperr-Klausel: hat der NUTZER noch einen anderen Helden, den
  * diese Quelle waehlen koennte? Wenn nicht, gilt das Verbot nicht.
  */
-function nutzerHatAndereWaehlbare(engine, nutzer) {
+function nutzerHatAndereWaehlbare(engine, nutzer, info) {
   // Kontrolle statt Seite (Styx 28.9.): „other Heroes you control"
   const nutzerHeld = engine.gs.players[nutzer.owner]?.heroes?.[nutzer.heroIdx];
   const kontrolleur = engine.heroSideOf(nutzer.owner, nutzerHeld);
@@ -147,6 +148,8 @@ function nutzerHatAndereWaehlbare(engine, nutzer) {
     if (!h?.name || h.hp <= 0) continue;
     if (h.statuses?.untargetable || h.statuses?.invisible) continue;
     if (h.buffs?.damage_immune) continue;
+    // Auch ein Held, den eine andere Karte gegen DIESE Quelle sperrt (Stealth, Jetpack, Stealthy Pursuit, eine zweite Alliance …), „cannot be chosen“.
+    if (engine.heroBlocksTargeting(physOwner, hi, { ...info, [INNEN]: true })) continue;
     return true;
   }
   return false;
@@ -221,9 +224,10 @@ module.exports = {
     const waehlerIstAlly   = waehlerSeite === ally.owner   && info.chooserHeroIdx === ally.heroIdx;
     const paar = (zielIstNutzer && waehlerIstAlly) || (zielIstAlly && waehlerIstNutzer);
     if (!paar) return false;
+    if (info[INNEN]) return true;   // Frage einer anderen Alliance: zwei Verbote sehen einander als gesperrt → keines sperrt (wie zwei Stealth-Helden)
 
     if (!andereZieleVorhanden(engine, nutzer, ally, info)) return false;   // Schranke 2
-    if (!nutzerHatAndereWaehlbare(engine, nutzer)) return false;     // Schranke 3
+    if (!nutzerHatAndereWaehlbare(engine, nutzer, info)) return false;     // Schranke 3
     return true;
   },
 

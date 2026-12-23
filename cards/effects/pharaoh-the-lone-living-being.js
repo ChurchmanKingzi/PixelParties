@@ -93,6 +93,8 @@ module.exports = {
      * Pharaoh resolved an Attack or Spell (fires only when NOT
      * negated). Counter if Divinity was necessary to use it.
      */
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
+    afterAttackPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     afterSpellResolved: async (ctx) => {
       // Must be Pharaoh itself doing the casting (Styx 28.9.: Brettseite + Index).
       if ((ctx.heroOwner ?? ctx.casterIdx) !== (ctx.cardHeroOwner ?? ctx.cardOwner) || ctx.heroIdx !== ctx.cardHeroIdx) return;
@@ -111,6 +113,7 @@ module.exports = {
      */
     onReactionResolved: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),   // Reaction- und Surprise-Creatures beschwört er ebenso (Spielgestalter 23.12.2026)
     onSurpriseResolved: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),
+    onActionPrevented: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     onAnyActionResolved: async (ctx) => {
       if (ctx.actionType !== 'creature') return;
       const pi = ctx.cardOwner;
@@ -189,7 +192,7 @@ module.exports = {
       if (hero._divinityCounters > 0) hero._divinityCounters -= 1;
       if (hero._divinityCounters <= 0) delete hero._divinityCounters;
 
-      await ctx.drawCards(pi, 2);
+      await ctx.drawCards(pi, 2, { unnegierbar: true });   // „This effect cannot be negated" (Tuscan Artist, Intrude)
 
       engine.log('pharaoh_divinity_payoff', {
         player: ps?.username,

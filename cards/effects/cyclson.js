@@ -31,14 +31,14 @@ const SCHADEN_WAHL = 150;
 const KNALL_MS = 650;       // wie Giant Exploding Skull: der Knall kommt VOR den Treffern
 const EXPLOSION_MS = 300;   // kleine Explosion auf dem gewählten Ziel — dann fällt der Schaden
 
-/** Kam der Tod aus einem KREATUR-Effekt? (Schadenstyp `'creature'` oder Quelle vom Kartentyp Creature/Token.) */
+/** Kam der Tod aus einem KREATUR-Effekt? (Schadenstyp `'creature'` oder Quelle, die als Creature zählt.) */
 function vonKreaturEffekt(engine, ctx) {
   if (ctx.type === 'creature') return true;
   const src = ctx.source;
   const name = (typeof src === 'string') ? src : (src?.name || src?.cardName);
   if (!name) return false;
   const cd = engine._getCardDB()[name];
-  return !!cd && (hasCardType(cd, 'Creature') || hasCardType(cd, 'Token'));
+  return !!cd && hasCardType(cd, 'Creature');   // Tokens mit Untertyp Creature zählen mit, Puppets nicht („does not count as a Creature")
 }
 
 /** Alle Ziele des Bretts: lebende Helden und aufgedeckte Kreaturen beider Seiten (ohne `ausser`). */
@@ -51,7 +51,7 @@ function alleZiele(engine, ausser) {
   for (const inst of engine.cardInstances || []) {
     if (inst.zone !== 'support' || inst.faceDown || inst === ausser || inst._cyclsonExploding) continue;
     const cd = engine.getEffectiveCardData(inst) || db[inst.name];
-    if (!cd || !(hasCardType(cd, 'Creature') || hasCardType(cd, 'Token'))) continue;
+    if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // wie Cataclysm: auch Puppets („can still be chosen like one"), aber keine Pollution Tokens
     out.push({ type: 'creature', inst });
   }
   return out;

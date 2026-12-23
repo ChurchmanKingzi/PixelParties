@@ -182,6 +182,7 @@ async function _bounceCreatureToHand(engine, inst, trapperIdx) {
     card: inst, leavingCard: inst,
     fromZone: 'support', fromOwner, fromHeroIdx,
     fromZoneSlot: fromSlot, toZone: 'hand',
+    source: { name: CARD_NAME, owner: trapperIdx }, sourceOwner: trapperIdx,   // Verursacher (`entferntVon`: Shroomasaur, Bluff)
     _skipReactionCheck: true,
   });
 

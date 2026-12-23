@@ -107,7 +107,7 @@ module.exports = {
         });
       } else if (target.type === 'equip') {
         const inst = engine.cardInstances.find(c =>
-          c.owner === target.owner && c.zone === 'support' &&
+          engine.physicalSide(c) === target.owner && c.zone === 'support' &&   // `target.owner` = Brettseite, nicht der Besitzer (Plant Golem beim Gegner)
           c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
         );
         if (!inst) return;
