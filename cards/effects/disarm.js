@@ -188,6 +188,7 @@ module.exports = {
       // ── Löschen ──
       const quelle = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: heroSeite };
       const geloescht = [];
+      await engine.gemeinsamerAbgang(treffer.map(z => z.cardInstance), async () => {
       for (const z of treffer) {
         const inst = z.cardInstance;
         if (inst.zone !== 'support') continue;
@@ -202,6 +203,7 @@ module.exports = {
         await engine.actionMoveCard(inst, 'deleted', -1, -1, { source: quelle, sourceName: CARD_NAME, sourceOwner: pi });
         if (vorher === 'support' && inst.zone !== 'support') geloescht.push(inst.name);
       }
+      });
       engine.log('disarm', {
         player: ps.username, hero: wahl.hero.name, cards: geloescht,
       });

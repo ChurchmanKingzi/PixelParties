@@ -166,8 +166,9 @@ module.exports = {
 
     // Ab hier laeuft es durch: Kosten zahlen …
     const negiertVor = engine.zerstoerungenNegiert;
-    await engine.removeAllAreas(-2, CARD_NAME, { sourceOwner: pi });
+    const geloescht = await engine.removeAllAreas(-2, CARD_NAME, { sourceOwner: pi });
     if (engine.zerstoerungenNegiert > negiertVor) return true;   // Enhanced Guard Dog: der Effekt ist benutzt und negiert
+    if (!(geloescht > 0)) { engine.sync(); return true; }   // „(min. 1)": alles geschützt (Wowhalla) — keine neue Area
 
     // … und die neue Area aus dem Deck holen.
     const _taken_idx = await engine.takeFromPile(ps, 'deck', gewaehlt, { source: CARD_NAME, shuffle: true });   // v820: Stapel-Schicht

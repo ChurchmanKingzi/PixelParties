@@ -34,7 +34,8 @@ const freiePlaetze = (engine, seite, hi) => {
   return out;
 };
 /** Wirt-Filter: lebend (Baustein), mindestens 2 freie Support Zones, nicht schon verschweinert. */
-const wirtOk = (engine) => (hero, hi, side) => freiePlaetze(engine, side, hi).length >= 2 && !engine._isHeroPiggyfied(side, hi);
+const wirtOk = (engine) => (hero, hi, side) => freiePlaetze(engine, side, hi).length >= 2
+  && !(engine.gs.players[side]?.supportZones?.[hi] || []).some(z => (z || []).includes(PIG));   // auch ein negiertes Schwein (`_isHeroPiggyfied` = nur das wirkende)
 
 /** Morph-Bild (Held ⇄ Schwein) und Wartezeit bis zum Höhepunkt (der Zustand wechselt dort, der Morph läuft danach aus). */
 async function morph(engine, seite, heroIdx, nach) {

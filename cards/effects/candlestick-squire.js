@@ -206,7 +206,7 @@ module.exports = {
     const hostZones = [];
     for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
       if (!h?.name || h.hp <= 0) continue;
-      if (h.statuses?.frozen || h.statuses?.stunned || h.statuses?.webbed || h.statuses?.bound) continue;
+      if (h.statuses?.frozen || h.statuses?.stunned || h.statuses?.bound || !engine.canHeroPerformAction(physOwner, hi)) continue;   // auch Webbed, Plant Golem …
       // Styx 28.9.: geliehene Helden der Gegenspalte — Ermaessigungen aus
       // der Hand von `pi` (fuer eigene Helden identisch zu vorher).
       if (cd && !engine.heroMeetsLevelReq(physOwner, hi, cd, { levelSourcePi: pi })) continue;

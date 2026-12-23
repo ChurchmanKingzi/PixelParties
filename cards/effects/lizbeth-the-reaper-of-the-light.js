@@ -84,13 +84,14 @@ const FRIENDSHIP_TYPE_ID = 'lizbeth_borrowed_friendship';
 
 /** Common "Lizbeth can borrow" gate: alive, not incapacitated, on
  *  her owner's turn. Used by every bespoke handler so the borrow
- *  flips on/off cleanly each turn boundary. */
-function lizbethActiveBorrower(ctx) {
+ *  flips on/off cleanly each turn boundary.
+ *  `ohneStatus`: der gerade eintreffende Status zählt nicht (Resistance fängt ihn ab); `auchTot`: der tödliche Treffer selbst (Smugness). */
+function lizbethActiveBorrower(ctx, { ohneStatus, auchTot } = {}) {
   const engine = ctx._engine;
   const hero = ctx.attachedHero;
-  if (!hero?.name || hero.hp <= 0) return false;
+  if (!hero?.name || (hero.hp <= 0 && !auchTot)) return false;
   const s = hero.statuses || {};
-  if (s.frozen || s.stunned || s.negated || s.bound) return false;
+  if (['frozen', 'stunned', 'negated', 'bound'].some(k => s[k] && k !== ohneStatus)) return false;
   if ((engine.gs.activePlayer ?? -1) !== ctx.cardOwner) return false;
   return true;
 }
@@ -125,7 +126,7 @@ function fightingTotalForHero(engine, pi, heroIdx) {
   let total = 0;
   for (const inst of engine.cardInstances) {
     if (!engine.istWirksameAbility(inst)) continue;   // 24.10.: auch Fighting in einer Support Zone (Xal, Xalibur)
-    if (inst.name !== 'Fighting') continue;
+    if (inst.name !== 'Fighting' && inst.counters?.copiedAbility !== 'Fighting') continue;   // Performance auf Fighting ist eine Kopie davon
     if ((inst.controller ?? inst.owner) !== pi) continue;
     if (inst.heroIdx !== heroIdx) continue;
     total += inst.counters?.atkGranted || 0;
@@ -185,7 +186,7 @@ function recomputeFighting(ctx) {
 // ────────────────────────────────────────────────────
 
 async function handleSmugnessMirror(ctx) {
-  if (!lizbethActiveBorrower(ctx)) return;
+  if (!lizbethActiveBorrower(ctx, { auchTot: true })) return;
   const engine = ctx._engine;
   const gs = engine.gs;
   const pi = ctx.cardOwner;
@@ -206,7 +207,7 @@ async function handleSmugnessMirror(ctx) {
   const srcOwner = ctx.source?.controller ?? ctx.source?.owner ?? -1;
   if (srcOwner < 0 || srcOwner === pi) return;
 
-  const amount = ctx.amount;
+  const amount = ctx.realDealt ?? ctx.amount;   // der wirklich erlittene Schaden (wie Smugness)
   if (!amount || amount <= 0) return;
 
   const level = maxOpponentAbilityLevel(engine, pi, 'Smugness');
@@ -297,6 +298,22 @@ function tryResistanceBlock(ctx) {
     hero: hero.name, level, blocksUsed: used + 1,
   });
   engine.sync();
+  return true;
+}
+
+/** Fängt die geliehene Resistance den gerade aufgelegten Status ab? (`ctx.cancel()`: die übrigen Zuhörer und das Reaktionsfenster entfallen.) */
+function geliehenAbgefangen(ctx) {
+  const hero = ctx.attachedHero;
+  const statusName = ctx.statusName;
+  if (!statusName || !hero?.statuses?.[statusName]) return false;   // already cleared by another listener
+  if (ctx.heroOwner !== (ctx.cardHeroOwner ?? ctx.cardOwner) || ctx.heroIdx !== ctx.cardHeroIdx) return false;   // Kontrolle statt Seite (Styx 28.9.): physische Seite des Helden
+  // Wie bei der eigenen Resistance: aufgehobener Schutz (Tearing Mountain), Regel-Status und zustandsgebundene Status bleiben unberührt.
+  if (ctx.schutzAufgehoben || statusName === 'shielded' || statusName === 'immune' || hero.statuses[statusName].noAbsorb) return false;
+  if (!lizbethActiveBorrower(ctx, { ohneStatus: statusName })) return false;
+  // Resistance blocks any status; budget = level (Lv3 = unlimited).
+  if (!tryResistanceBlock(ctx)) return false;
+  delete hero.statuses[statusName];   // engine-direkt-ok: Abfang im Anwende-Fenster (geliehene Resistance) — der Status hat nie gegolten (`ctx.cancel()`)
+  ctx.cancel();
   return true;
 }
 
@@ -526,6 +543,17 @@ module.exports = {
   // 1.12.2026: die geliehene Resistance faengt Status im Status-Fenster ZUERST ab und bricht es dann ab (wie `resistance.js`) — ein
   // abgefangener Status loest keine „when a target is Burned …"-Zuhoerer (Luna Pele & Co.) mehr aus.
   hookPriority: { onStatusApplied: 100 },
+  // Der Status, der gerade auflag (Frozen, Stunned, Negated), darf das Abfangen nicht selbst stumm schalten (wie Resistance).
+  bypassStatusFilterHooks: ['onStatusApplied'],
+  // Smugness antwortet auch auf den tödlichen Treffer (Spielgestalter 23.12.2026).
+  bypassDeadHeroFilterHooks: ['afterDamage'],
+
+  /** Engine-Vertrag: eine Ability hat das Brett verlassen — ATK aus geliehenem Fighting neu rechnen, weggefallene Friendship zurücknehmen. */
+  leiheAbgleich(engine, inst) {
+    const ctx = engine._createContext(inst, {});
+    recomputeFighting(ctx);
+    if (maxOpponentAbilityLevel(engine, ctx.cardOwner, 'Friendship') <= 0) setupBorrowedFriendship(ctx);
+  },
 
   hooks: {
     onTurnStart: (ctx) => {
@@ -588,22 +616,8 @@ module.exports = {
     onStatusRemoved: (ctx) => { recomputeFighting(ctx); },
 
     onStatusApplied: (ctx) => {
+      if (geliehenAbgefangen(ctx)) return;
       recomputeFighting(ctx);
-      if (!lizbethActiveBorrower(ctx)) return;
-      const hero = ctx.attachedHero;
-      // Kontrolle statt Seite (Styx 28.9.): physische Seite des Helden
-      if (ctx.heroOwner !== (ctx.cardHeroOwner ?? ctx.cardOwner)) return;
-      if (ctx.heroIdx !== ctx.cardHeroIdx) return;
-      if (!hero?.name || hero.hp <= 0) return;
-
-      const statusName = ctx.statusName;
-      if (!statusName) return;
-      if (!hero.statuses?.[statusName]) return; // already cleared by another listener
-
-      // Resistance blocks any status; budget = level (Lv3 = unlimited).
-      if (!tryResistanceBlock(ctx)) return;
-      delete hero.statuses[statusName];   // engine-direkt-ok: Abfang im Anwende-Fenster (geliehene Resistance) — der Status hat nie gegolten (`ctx.cancel()`)
-      ctx.cancel();   // der Status gilt nicht: die uebrigen Zuhoerer und das Reaktionsfenster entfallen
     },
 
     beforeHeroEffect: (ctx) => {

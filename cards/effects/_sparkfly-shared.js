@@ -391,6 +391,12 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
   // 22.12.2026: dieselbe Frage deckt Cool Birthday Girl Monia ab (Schutz der einzelnen Karte).
   if (zone === 'support' && await engine.supportKarteGeschuetzt(targetInst, sourceName, pi)) return false;
 
+  // Abgangs-Fenster VOR dem Flug (Spirit of the Shattered Trident, Homecoming): angenommen liegt die Karte schon auf der Hand ihres Besitzers und wird nicht mehr genommen.
+  if (zone === 'support') {
+    if (await engine.sonderwegHeimgeholt(targetInst, { toZone: 'hand', toOwner: pi, source: sourceName, sourceOwner: pi })) { engine.sync(); return false; }
+    targetInst._ersatzGefragt = true;   // schon gefragt: der `onCardLeaveZone`-Rückfall unten fragt nicht noch einmal
+  }
+
   // ★ 23.10. (Kidnapping, Als Befund: „die gestohlene Creature fliegt zweimal auf die Hand“): Flug und Floater-Sperre gehen VOR jeder Zustandsänderung raus
   // (Muster `gold-trap.js`). `handZugangSync` und die Leave-Hooks pushen den Zustand (`sync`) — kam der Zustand „Hand gewachsen, Kreatur vom Brett weg“ im Client VOR dem
   // `play_pile_transfer`, lief dessen automatischer Hand-Diff-Melder (zusätzlicher Zieh-Flug) los, bevor die Unterdrückung gesetzt war (Wettlauf, nur manchmal sichtbar), und
@@ -468,6 +474,7 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
     fromHeroIdx: heroIdx,
     fromZoneSlot: zoneSlot,
     source: { name: sourceName, owner: pi }, sourceOwner: pi,   // Verursacher (`entferntVon`: Shroomasaur, Bluff)
+    toZone: 'hand', toOwner: pi,
     _skipReactionCheck: true,
   });
 

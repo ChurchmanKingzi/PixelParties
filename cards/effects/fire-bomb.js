@@ -137,8 +137,10 @@ module.exports = {
       )].filter(Boolean);
     const opfer = new Map(targets.filter(t => t.type === 'equip').map(t => [t, equipInsts(t)]));
 
-    engine.beginDestroyScope(targets.length, null, { jeSeite: [...opfer.values()].flat() });
+    const abgaenge = [...opfer.values()].flat();
+    engine.beginDestroyScope(targets.length, null, { jeSeite: abgaenge });
     try {
+    await engine.gemeinsamerAbgang(abgaenge, async () => {
     for (const t of targets) {
       if (engine.zerstoerungenNegiert > negiertVor) break;   // Enhanced Guard Dog: „Negate that card" — die übrigen Karten bleiben
       const ps = engine.gs.players[t.owner];
@@ -213,6 +215,7 @@ module.exports = {
         }
       }
     }
+    });
     } finally { engine.endDestroyScope(); }
   },
 };

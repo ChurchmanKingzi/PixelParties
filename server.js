@@ -11376,7 +11376,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
   if (!anyPlayer && (inst.controller ?? inst.owner) !== pi) return false;
   const actHero = anyPlayer ? room.engine.anyPlayerActorHero(pi, { auchHandlungsunfaehig: !_spyZugriff }) : heroIdx;
   if (anyPlayer && actHero == null
-      && !(_spyZugriff && !loadCardEffect(inst.counters?._effectOverride || creatureName)?.creatureActionCost)) return false;   // Spy: ein freier Effekt braucht keinen Akteur
+      && !(_spyZugriff && !room.engine.kreaturKostetAktion(inst, loadCardEffect(inst.counters?._effectOverride || creatureName)))) return false;   // Spy: ein freier Effekt braucht keinen Akteur
   const actHeroOwner = anyPlayer ? pi : (charmedOwner ?? pi);
   // CC-locked creatures cannot fire their own effects — mirrors the
   // engine-side filter in getActivatableCreatures and the hook gate in
@@ -11442,7 +11442,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
   // action provider that covers the 'ability_activation' category.
   const isActionPhase = gs.currentPhase === 3;
   const isMainPhase   = gs.currentPhase === 2 || gs.currentPhase === 4;
-  const isActionCost  = !!script.creatureActionCost;
+  const isActionCost  = room.engine.kreaturKostetAktion(inst, script);
   // Action-resource gate. Creatures with `creatureActionCost: true`
   // consume the player's per-Action-Phase Action — same resource as
   // Spells / Attacks / abilities with `actionCost: true`. By default
@@ -11979,7 +11979,10 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
   if (hero.statuses?.stunned || room.engine.netzSperrtAbilities(hero)) return false;
   if (hero.statuses?.frozen && !room.engine._isChillyDogActiveFor(pi)) return false;
   if (charmedOwner != null && hero.charmedBy !== pi && hero.controlledBy !== pi) return false;
-  if (charmedOwner == null && borrowedFromOwner == null && room.engine.heroSideOf(pi, hero) !== pi) return false;   // vom Gegner übernommener eigener Hero
+  if (charmedOwner == null && borrowedFromOwner == null && room.engine.heroSideOf(pi, hero) !== pi) {   // vom Gegner übernommener eigener Hero
+    if (hero.controlledBy !== pi) return false;
+    charmedOwner = pi;   // Controlled Attack steuert ihn zurück: aktiviert wie ein übernommener Hero, Brettseite ist die eigene
+  }
 
   // v769: Der Stapel kann in einer SUPPORT Zone liegen (Xal).
   // W73a: `(heroIdx, zoneIdx)` ist nur zusammen mit der Zonenart eindeutig; ein Support-Stapel zaehlt nur, solange der Held Abilities in Support Zonen nimmt (die Engine-Listen
@@ -12969,7 +12972,10 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
   const hero = ps?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return false;
   if (charmedOwner != null && hero.charmedBy !== pi && hero.controlledBy !== pi) return false;
-  if (charmedOwner == null && borrowedFromOwner == null && room.engine.heroSideOf(pi, hero) !== pi) return false;   // vom Gegner übernommener eigener Hero
+  if (charmedOwner == null && borrowedFromOwner == null && room.engine.heroSideOf(pi, hero) !== pi) {   // vom Gegner übernommener eigener Hero
+    if (hero.controlledBy !== pi) return false;
+    charmedOwner = pi;   // Controlled Attack steuert ihn zurück: aktiviert wie ein übernommener Hero, Brettseite ist die eigene
+  }
   if (borrowedFromOwner == null && !room.engine.comboSperreErlaubt(pi, heroIdx, charmedOwner ?? pi)) return false;   // Styx 28.9.: mit Seite
   // One-turn action lock (Treasure Hunter's Backpack, etc.)
   if (hero._actionLockedTurn === gs.turn) return false;
@@ -13380,7 +13386,8 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
     || (hero.statuses?.frozen && !room.engine._isChillyDogActiveFor(pi)));
   if (heldStumm && !trueFormRevert) return false;
   // Wer den Hero nicht kontrolliert, benutzt weder seinen Effekt noch die daran hängenden — außer einer Karte, die er selbst kontrolliert (Fern: `angelegterEffektGehoert`).
-  const heldMein = room.engine.heroSideOf(heroOwner, hero) === pi || hero.controlledBy === pi;
+  const heldMein = room.engine.steuertHero(pi, heroOwner, hero);
+  if (charmedOwner == null && heldMein && room.engine.heroSideOf(pi, hero) !== pi) charmedOwner = pi;   // eigener, übernommener Hero per Controlled Attack (wie bei den Abilities)
   // _actionLockedTurn (Treasure Hunter's Backpack, etc.) blocks "Actions"
   // only — Spell/Attack/Creature plays and `actionCost` Ability activations.
   // Hero-effect activations are an "effect", not an Action, so the lock

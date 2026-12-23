@@ -186,6 +186,7 @@ module.exports = {
       const _gesamt = betroffen.reduce((n, e) => n + (e.ausruestung || []).length, 0);
       engine.beginDestroyScope(_gesamt);
       try {
+        await engine.gemeinsamerAbgang(betroffen.flatMap(e => e.ausruestung || []), async () => {
         for (const eintrag of betroffen) {
           eintrag.gefallen = 0;
           for (const inst of eintrag.ausruestung) {
@@ -196,6 +197,7 @@ module.exports = {
             if (vorher === 'support' && inst.zone !== 'support') eintrag.gefallen++;
           }
         }
+        });
       } finally { engine.endDestroyScope(); }
       engine.sync();
       await engine._delay(260);

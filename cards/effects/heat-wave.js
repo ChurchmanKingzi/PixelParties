@@ -248,8 +248,23 @@ module.exports = {
       const damageLocked = !!ps.damageLocked;
 
       // Der Anwender steht in seiner physischen Spalte (geliehener Held).
-      const targets = collectTargets(engine, ctx.cardHeroOwner ?? pi, heroIdx);
+      let targets = collectTargets(engine, ctx.cardHeroOwner ?? pi, heroIdx);
       if (targets.length === 0) return;
+
+      // Ida („never hit more than 1 target with a Destruction Spell"): EIN gewähltes Ziel statt aller (wie Cataclysm, Armageddon). Die Wahl öffnet die Reaktionsfenster selbst.
+      const idaEinzel = !!engine.heroFlagsLive(ctx.cardHeroOwner ?? pi, heroIdx)?.forcesSingleTarget;
+      if (idaEinzel) {
+        const gleich = (x, t) => (x.type === 'hero') === (t.type === 'hero') && (t.type === 'hero' ? x.owner === t.owner && x.heroIdx === t.heroIdx : x.cardInstance?.id === t.inst.id);
+        const w = await ctx.promptDamageTarget({
+          side: 'any', types: ['hero', 'creature'], damageType: 'destruction_spell', baseDamage: targets.some(t => targetIsBurned(engine, t)) ? DAMAGE : 0,
+          title: CARD_NAME, description: `Burn a single target. If it is already Burned, it takes ${DAMAGE} damage instead.`,
+          confirmLabel: '🔥 Burn!', confirmClass: 'btn-danger', cancellable: false,   // pflichtwahl: Idas Einzelziel-Wahl ist Pflicht, wie in `actionAoeHit`
+          condition: (x) => targets.some(t => gleich(x, t)),
+        });
+        if (!w) return;
+        targets = targets.filter(t => gleich(w, t));
+        if (targets.length === 0) return;
+      }
 
       // ── Animation: heisse rote Winde mit Flammen, die das ganze Brett einhuellen ──
       // (Als Vorgabe 3.10.) Brettweit, EIN Broadcast — laeuft VOR dem Reaktionsfenster;
@@ -276,7 +291,8 @@ module.exports = {
       });
       await engine.dealDamageToTargets({ ...quelle, cardInstance: ctx.card }, ziele, {
         damage: DAMAGE, damageType: 'destruction_spell', sourceName: CARD_NAME,
-        istFlaeche: true, hitDelay: 0, bilderGespielt: true,
+        istFlaeche: !idaEinzel, hitDelay: 0, bilderGespielt: true,
+        ...(idaEinzel ? { surpriseCheck: false, postTargetCheck: false } : {}),
         wirkung: async () => {
           for (let i = 0; i < targets.length; i++) {
             const t = targets[i];
