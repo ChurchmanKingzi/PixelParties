@@ -28881,6 +28881,15 @@ Creature/Normal (Summoning Magic Lv1, 50 HP), reine Brett-Karte ohne Hooks: Skri
 * **`cleansableHeroEntries`** führt nur, was sich wirklich entfernen lässt (nicht `unhealable`, nicht Poison unter Stinky Stables). Zielfilter und `canActivate` von Heilkarten fragen `.length > 0` statt die Status selbst zu lesen; `cleanseHeroStatuses` liefert die entfernten Schlüssel („if you removed at least 1 …").
 * **Equipment, das ein Effekt SPIELT** (Experimentation, Deepsea Treasure, Dajan), öffnet vor dem Anlegen ein Kettenfenster (`executeCardWithChain`, `ohneBezahlung`); `equipArtifactToHero(…, { from: 'genommen' })` nimmt eine schon entnommene Karte. Bloßes ANLEGEN per Effekt (Lolek, Orchester) ist kein Spielen.
 * **Creature-Filter bei Zielen in Support Zones:** `engine.isChoosableAsCreature(inst, engine.getEffectiveCardData(inst))`.
+* **Leichte Fehler (23.12.2026), neue Verträge:** `tautVorherAuf: true` (Konfiguration von `promptDamageTarget`, Frost Breaker): das Ziel taut VOR dem Schaden auf, Sculpture Guards ist nicht aktivierbar. In der Nach-Zielwahl heißt `t.schaden === 0` „dieses Ziel nimmt keinen Schaden" (Heat Wave) — Schadens-Reaktionen lassen es aus.
+* **Unbetroffene Creatures:** Marken, Level-Änderungen, Demon Counter und max. HP fragen `engine.kreaturUnbetroffen(inst, quelle, opts)`; `increaseMaxHp` und `actionChangeLevel` tun es selbst, wenn `source` gesetzt ist. Eigene Effekte der Creature übergeben sich als `source`.
+* **Kent:** Wer eine Zahlung und danach eine Action verlangt, fragt `engine.zahlungSperrtAktionen(pi, betrag)` und bietet sonst nichts an.
+* **Pauschaler Schaden im Fragetext:** Ein Hero-Skript mit `attackSchadenPauschal(engine, hero)` (Ghuanjun) bestimmt die Zahl, die die Zielwahl nennt.
+* **Erste Runde:** `_ersterZugZielAbziehen` lässt nur die geschützten Ziele weg; ganz leer wird die Wahl nur mit `paarwahl: true` (Effekte, die beide Ziele zusammen brauchen: Compulsory Body Swap, Sword in a Bottle).
+* **Erneuerter Status:** `seitZug` hält den Zug des ersten Setzens; „already Frozen during your last turn" zählt ab dort.
+* **Rebelliokai aus der Ablage** (Bakus, Kitsune): vor der Frage `rueckholGesperrt(engine, pi)` (`_rebelliokai-shared.js`). **Nichts anbieten, was gesperrt ist:** Decksuche, Ablage-Ausgang und Beschwörung vorher prüfen (`deckAusgangGesperrt`/`ablageAusgangGesperrt`, `getSummonBlockedFor`).
+* **Karten, die sich selbst platzieren** (`platziertSelbst` + `gegnerZone`, Chilly Wizard): spielbar auch bei vollen eigenen Zonen; das Ergebnisfeld `kontrolle` nennt den Kontrolleur, wenn er vom Seitenbesitzer abweicht.
+* **Race Boat Captain:** `nichtAusHand: true` bei der Preisfrage für Karten aus Deck/Ablage (gedruckter Preis). Negierte Reaktions-Creatures tragen `_negatedToDeck`, wenn Off Duty sie mischt. Negierte Reaktions-Potions zählen für die Potion-Sperre.
 
 ### `play_guard_rush` — eine Kreatur schlägt selbst zu (Aggressive Town Guard)
 

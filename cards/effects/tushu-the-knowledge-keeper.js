@@ -246,6 +246,7 @@ module.exports = {
       const ps = gs.players[pi];
       const arm = ps?._tushuScroll;
       if (!arm || arm.turn !== gs.turn) return;
+      if (Number.isInteger(arm.heroIdx) && (arm.heroIdx !== ctx.cardHeroIdx || arm.feld !== (ctx.cardHeroOwner ?? pi))) return;   // ein zweiter Tushu: „THIS Hero's free Support Zone"
       if (ctx.casterIdx !== pi) return;                                   // „you play"
       const cd = ctx.spellCardData;
       if (cd?.cardType !== 'Spell' || cd?.subtype !== 'Normal') return;   // Normal Spell (Creatures sind keine Spells — Kartentext seit 14.12.2026 ohne das redundante „Non-Creature“)

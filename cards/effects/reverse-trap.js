@@ -60,6 +60,7 @@ module.exports = {
   spellVisual: { impact: { type: 'reverse_trap_ton' }, impactMs: 600 },   // wird die Surprise selbst negiert
 
   isSurprise: true,
+  canTelekinesisActivate: false,   // wirkt nur als Kettenreaktion: von Cute/Baby Spider, Telekinesis nicht auslösbar
   isReaction: true,
   reactsToSurpriseActivation: true,
   // Bleibt für die ganze Kette in ihrer Zone liegen; das Aufräumen am Kettenende legt sie ab (wie Lunar Eclipse).

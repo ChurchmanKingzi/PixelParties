@@ -119,6 +119,7 @@ module.exports = {
 
       // ── Effect 2: a target was Burned → draw 1 (cap 4 per turn) ──
       if (statusName === 'burned') {
+        if (ctx.wasAlreadyActive) return;   // brannte schon: ein erneuter Burn verbrennt niemanden neu
         // Rundenstempel und Kappe im gemeinsamen Zaehler (v421).
         if (!spendUse(luna, gs, { key: USE_KEY, max: BURN_DRAW_CAP })) return;
         await engine.actionDrawCards(pi, 1);

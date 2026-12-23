@@ -38,6 +38,7 @@
 
 const { hasCardType, isSummonablePileCreature, kreaturZonenZahl } = require('./_hooks');
 const { pickAusQuellen } = require('./_source-pick-shared');
+const { deckAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME    = 'Stellin, the Calm Dictator';
 const ATTACHABLE   = 'Stellan, the Calm Cat';
@@ -131,6 +132,7 @@ function levelZeroCreatureNames(engine, playerIdx, source) {
     if (seen.has(cn)) continue;
     const cd = cardDB[cn];
     if (!cd || !isSummonablePileCreature(cd, cn)) continue;
+    if (engine.getSummonBlockedFor?.(playerIdx, cn)) continue;   // Grinning Cat auf der Hand, Greatmaw Remora
     const raw = cd.level || 0; // stufe-ok: Kreatur, kein Spell (Level-0-Kreaturen)
     if (raw === 0) { seen.add(cn); result.push(cn); continue; }
     const reduced = engine._applyCardLevelReductions(cd, raw, playerIdx);
@@ -209,7 +211,7 @@ async function runStellinEffect(ctx) {
   const cardDB = engine._getCardDB();
 
   const handEligible = levelZeroCreatureNames(engine, pi, engine.handUndVorratListe(pi));   // 12.11.: Hand + Crestinas Vorrat
-  const deckEligible = levelZeroCreatureNames(engine, pi, ps.mainDeck);
+  const deckEligible = levelZeroCreatureNames(engine, pi, deckAusgangGesperrt(engine, pi) ? [] : ps.mainDeck);   // Knight of Kings [B]
   if (handEligible.length === 0 && deckEligible.length === 0) return false;
 
   // Pre-flight: at least one hero on this side must be hostable for at

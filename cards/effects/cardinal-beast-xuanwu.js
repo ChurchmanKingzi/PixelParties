@@ -6,6 +6,7 @@
 // ═══════════════════════════════════════════
 
 const { _checkCardinalWin, _setCardinalImmune } = require('./_cardinal-shared');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 /** Zonen, in die `name` aus der Ablage platziert werden darf: freie, mit Alice-Teilung auch die einer GLEICHNAMIGEN Creature (die zuerst); Platzier-Regel über `platzAus`. */
 function zonenFuer(engine, pi, name) {
@@ -31,9 +32,9 @@ module.exports = {
   canActivateCreatureEffect(ctx) {
     const engine = ctx._engine;
     const gs = engine.gs;
-    const pi = ctx.cardOriginalOwner;
+    const pi = ctx.cardOwner;   // „your discard pile" = Kontrolleur
     const ps = gs.players[pi];
-    if (!ps) return false;
+    if (!ps || ablageAusgangGesperrt(engine, pi)) return false;   // Staff of the Teleporter, Knight of Kings [B]
 
     const cardDB = engine._getCardDB();
 
@@ -53,9 +54,9 @@ module.exports = {
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
     const gs = engine.gs;
-    const pi = ctx.cardOriginalOwner;
+    const pi = ctx.cardOwner;   // „your discard pile" = Kontrolleur
     const ps = gs.players[pi];
-    if (!ps) return false;
+    if (!ps || ablageAusgangGesperrt(engine, pi)) return false;   // Staff of the Teleporter, Knight of Kings [B]
 
     const cardDB = engine._getCardDB();
 

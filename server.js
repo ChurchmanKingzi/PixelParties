@@ -12712,7 +12712,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       // `gegnerZone` (Elusive Hind, Plant Golem, Hot Skull Potato): der genannte eigene Platz ist belegt — die Karte legt sich direkt in die gewählte Zone eines Heroes, den der Gegner kontrolliert.
       const _gz = typeof script?.gegnerZone === 'function' && (zonenPs.supportZones[heroIdx]?.[zoneSlot] || []).length > 0
         ? await script.gegnerZone(room.engine, pi, cardName) : null;
-      const _gOpp = _gz ? room.engine.opponentOf(pi) : -1;
+      const _gOpp = _gz ? (_gz.kontrolle ?? room.engine.opponentOf(pi)) : -1;   // `kontrolle`: Chilly Wizard gehorcht der Seite seiner Zone
       if (_gz) { zielSeite = _gz.ownerIdx; zielHeroIdx = _gz.heroIdx; }
       const placeResult = _gz
         ? room.engine.summonCreature(cardName, _gz.ownerIdx, _gz.heroIdx, _gz.slotIdx, _gz.ownerIdx !== _gOpp ? { controller: _gOpp } : {})

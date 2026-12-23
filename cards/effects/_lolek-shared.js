@@ -34,11 +34,11 @@ const HELMET_NAME   = 'Diver Helmet';
  * (Ruling 21.8.). BEWUSST nicht dabei: handindizierte Rabatte und einmalige
  * Gutscheine fuers SPIELEN einer Handkarte (Shu'Chaku, Misfire, Dajan).
  */
-function wirksamerPreis(engine, pi, name, cd) {
+function wirksamerPreis(engine, pi, name, cd, ausHand = false) {
   const { applyRustingCrystalCostMultiplier } = require('./_crystals-shared');
   const { loadCardEffect } = require('./_loader');
   cd = cd || engine._getCardDB()[name];
-  let kosten = applyRustingCrystalCostMultiplier(engine.gs, pi, name, cd?.cost || 0, engine);
+  let kosten = applyRustingCrystalCostMultiplier(engine.gs, pi, name, cd?.cost || 0, engine, { nichtAusHand: !ausHand });   // Deck/Ablage: ohne Race Boat Captain
   let sk = null;
   try { sk = loadCardEffect(name); } catch { sk = null; }
   if (typeof sk?.selfCostReduction !== 'function') return Math.max(0, kosten);
@@ -55,8 +55,8 @@ function wirksamerPreis(engine, pi, name, cd) {
 
 /** Halber Preis, aufgerundet — wie „Spirit of the Shattered Trident" es ausschreibt. Mit `engine`/`pi`: vom wirksamen Preis (Q125), sonst vom gedruckten.
  *  `ziel` = `{ side, heroIdx }`: Preis an diesem Helden (Idej Swords kosten am passenden Lord 0). */
-function halfCost(cd, engine, pi, ziel = null) {
-  let preis = (engine && cd?.name) ? wirksamerPreis(engine, pi, cd.name, cd) : (cd?.cost || 0);
+function halfCost(cd, engine, pi, ziel = null, ausHand = false) {
+  let preis = (engine && cd?.name) ? wirksamerPreis(engine, pi, cd.name, cd, ausHand) : (cd?.cost || 0);
   if (ziel && engine) preis = preisAmTraeger(engine, pi, cd, preis, ziel.side, ziel.heroIdx);
   return Math.ceil(preis / 2);
 }
@@ -106,7 +106,7 @@ function hasDestination(engine, pi, cardName) {
  *
  * @param {object} opts
  *   title, description, confirmLabel, source (stabiler Galerie-`source`
- *   fuers CPU-Tutor-Lernen), costOf(name, cd, ziel) → Gold (optional; je Zielplatz `{ side, heroIdx }`).
+ *   fuers CPU-Tutor-Lernen), costOf(name, cd, ziel, quelle) → Gold (optional; je Zielplatz `{ side, heroIdx }`).
  * @returns {boolean} true = ausgeruestet (HOPT verdient), false = Abbruch.
  */
 async function chooseAndEquip(engine, pi, entries, opts = {}) {
@@ -129,7 +129,7 @@ async function chooseAndEquip(engine, pi, entries, opts = {}) {
     || entries.find(e => e.name === picked.cardName);
   if (!entry) return false;
   const cd = cardDB[entry.name];
-  const costAt = (d) => (typeof opts.costOf === 'function' ? (opts.costOf(entry.name, cd, d) || 0) : 0);
+  const costAt = (d) => (typeof opts.costOf === 'function' ? (opts.costOf(entry.name, cd, d, entry.source) || 0) : 0);
 
   // `opts.nurHeld` {side, heroIdx}: nur dieser Held (Darion: „equip it to this Hero").
   const dests = equipDestinations(engine, pi, entry.name, { sides: [pi] })

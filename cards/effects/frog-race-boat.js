@@ -47,7 +47,7 @@ function bonusFuerEinzeltreffer(ctx, t, source, type, amount) {
   if (!RB.schadenKommtVomTraeger(engine, t, source, type)) return 0;
   if (usesLeft(t.inst, engine.gs, ZAEHLER) <= 0) return 0;
   spendUse(t.inst, engine.gs, ZAEHLER);
-  const n = RB.kreaturenAmHeld(engine, t.seite, t.heroIdx);
+  const n = RB.kreaturenAmHeld(engine, t.seite, t.heroIdx, t.inst.id);   // „other": unter Tempeste Moana ist das Boot selbst eine Creature
   engine.log('frog_race_boat', { hero: t.hero.name, creatures: n, bonus: PRO_KREATUR * n });
   return PRO_KREATUR * n;
 }

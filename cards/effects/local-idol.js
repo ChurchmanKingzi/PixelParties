@@ -10,7 +10,7 @@
 //    der Gegner einen TRANK spielt, und nur, wenn es sein ZWEITER Trank dieses
 //    Zuges ist — der Zaehler `potionsUsedThisTurn` steht beim Spielen des zweiten
 //    Tranks auf 1 (er wird erst NACH der Aufloesung hochgezaehlt; negierte Traenke
-//    zaehlen nicht mit).
+//    zaehlen mit).
 //  • „Negate … and add it to your hand": `negateChainLink(…, { stealToHandOf: pi })` —
 //    derselbe Weg wie bei Key, the Cursed Thief: die negierte Initialkarte
 //    wandert in die HAND des Idol-Spielers (mit Flug) statt in die Ablage.

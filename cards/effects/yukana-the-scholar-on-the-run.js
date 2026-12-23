@@ -92,7 +92,9 @@ module.exports = {
     });
     const name = wahl?.cardName;
     if (!name || !spells.includes(name)) return false;
-    const idx = ps.hand.indexOf(name);
+    // Die geprüfte Kopie: gleichnamige Karten können verschiedene aktuelle Stufen haben (Divine Gift of Magic).
+    const cd = engine._getCardDB()[name];
+    const idx = ps.hand.findIndex((n, i) => n === name && passenderSpell(cd, aktuellesLevel(engine, pi, hi, cd, i)));
     if (idx < 0) return false;
 
     const r = await engine._castSpellImmediately(pi, hi, name, {

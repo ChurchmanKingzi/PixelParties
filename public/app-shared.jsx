@@ -7169,7 +7169,8 @@ function trimOverLimitCopies(deck) {
       const ohneDiese = { ...out, mainDeck: out.mainDeck.filter((_, j) => j !== i) };
       if (countInMainDeck(ohneDiese, name) < spiceMainDeckAllowance(ohneDiese, name)) continue;
       out.mainDeck.splice(i, 1);
-      if (out.potionDeck.length < 15) out.potionDeck.push(name);
+      // Mit Pinta oder Chaos-Diamond ist das Potion Deck anderen Karten vorbehalten: die Potion fällt dann heraus.
+      if (out.potionDeck.length < 15 && potionDeckAccepts(out, window.CARDS_BY_NAME[name])) out.potionDeck.push(name);
     }
   }
   return out;

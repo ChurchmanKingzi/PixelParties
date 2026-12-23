@@ -37,6 +37,7 @@ module.exports = {
     if (quelle?._isAoeCheck || quelle?.cardInstance?._isAoeCheck) return false;
     // W30a (Al, 21.10.2026): „chosen by an Attack or Spell" — auch Effekte, die als Attack/Spell ZÄHLEN (wie Bluff, Crimson Web, Tharxian Horse, Flooding).
     if (!istAttackOderSpell(engine, quelle, hasCardType, opts?.damageType)) return false;
+    if ((engine._getCardDB()[quelle?.name]?.subtype || '').toLowerCase() === 'attachment') return false;   // ein Anhängsel hängt sich an den Hero, eine Creature kann es nicht nehmen
     if (!(ziele || []).some(t => t?.type === 'hero' && engine.zielSeite(t) === pi)) return false;   // W33a (Al): „a Hero you control" = Kontrolle, nicht Brettseite
     return freieTraeger(engine, pi, ziele).length > 0;
   },

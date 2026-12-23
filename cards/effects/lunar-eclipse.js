@@ -52,6 +52,7 @@ module.exports = {
   spellVisual: { impact: { type: 'lunar_eclipse_pulse' }, impactMs: 260 },
 
   isSurprise: true,
+  canTelekinesisActivate: false,   // wirkt nur als Kettenreaktion: von Cute/Baby Spider, Telekinesis nicht auslösbar
   isReaction: true,
   reactsToPlacement: true,   // aus der HAND platzierte Creatures zaehlen als Handspiel (fromBoard-Herkunft)
   // Stays face-up in its Surprise Zone for the whole chain; the

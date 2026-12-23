@@ -90,7 +90,10 @@ module.exports = {
   spellVisual: { impact: { type: ANIM_ARRIVE }, impactMs: 500 },
 
   // „You can only play this card while you control no Creatures."
-  spellPlayCondition: (gs, pi, engine) => (engine ? controlsNoCreatures(engine, pi) : true),
+  // Ohne Creature mit freier Zone (oder unter einer Beschwörungssperre) wäre sie wirkungslos → gesperrt.
+  spellPlayCondition: (gs, pi, engine) => (engine
+    ? controlsNoCreatures(engine, pi) && !gs.players[pi]?.summonLocked && kandidaten(engine, pi).some(k => k.level <= 3 && freieZonen(engine, pi, k.name, []).length > 0)   // stufe-ok: Kreatur
+    : true),
 
   hooks: {
     onPlay: async (ctx) => {

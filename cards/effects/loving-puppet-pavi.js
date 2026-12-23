@@ -47,6 +47,13 @@ function creatureInHand(engine, pi) {
   return engine.handUndVorratListe(pi).some(n => hasCardType(cardDB[n], 'Creature'));
 }
 
+/** Kann irgendein kontrollierter Hero jetzt eine Creature von der Hand beschwören? Dieselbe Sammlung wie die Zusatzaktion selbst. */
+function beschwoerbar(engine, pi) {
+  const cardDB = engine._getCardDB();
+  return engine._zusatzaktionsHelden(pi).some(({ seite, heroIdx }) =>
+    engine.getHeroEligibleActionCards(pi, heroIdx, seite === pi ? null : seite).some(n => cardDB[n]?.cardType === 'Creature'));
+}
+
 module.exports = {
   ...PUPPET_TOKEN_BASE,
   hooks: { ...PUPPET_TOKEN_HOOKS },
@@ -54,7 +61,7 @@ module.exports = {
   canActivateCreatureEffect(ctx) {
     if (!canUsePuppetActive(ctx)) return false;
     if (ctx._engine.zusatzaktionGesperrt(ctx.cardOwner)) return false;   // ★ Spielgestalter 14.12.2026: Mission ohne Ladung / Duigno — die Zusatzaktion fände nicht statt
-    return creatureInHand(ctx._engine, ctx.cardOwner);
+    return creatureInHand(ctx._engine, ctx.cardOwner) && beschwoerbar(ctx._engine, ctx.cardOwner);
   },
 
   onCreatureEffect: async (ctx) => {

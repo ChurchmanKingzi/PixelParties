@@ -339,6 +339,7 @@ const secondActionHooks = {
 };
 
 module.exports = {
+  clearBadgeIfNoOtherGrants,
   secondActionGrant,
   secondActionHooks,
   isSecondActionGrant,

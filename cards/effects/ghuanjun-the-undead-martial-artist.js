@@ -30,6 +30,9 @@ function ghuanjunSeite(gs, pi, heroIdx) {
 }
 
 module.exports = {
+  /** Jede Attack dieses Heroes verursacht genau seine Grund-ATK — für die Anzeige der Zielabfrage. */
+  attackSchadenPauschal: (engine, hero) => (hero.baseAtk === undefined ? null : grundAtkJetzt(engine, hero)),
+
   activeIn: ['hero'],
 
   // Accept Ghuanjun's combo prompt when the CPU controls him. The outer CPU
@@ -214,6 +217,7 @@ module.exports = {
       if (!hero.ghuanjunAttacksUsed.includes(ctx.playedCardName)) hero.ghuanjunAttacksUsed.push(ctx.playedCardName);
     },
 
+    // (Den Text der Zielabfrage stellt `attackSchadenPauschal` richtig.)
     // W5b-B7 (Al, Welle 5; Hero-Text: "This Hero's Attacks deal damage equal to this Hero's base Attack stat"):
     // Al: "Base Attack ist ein eigener Stat. Critical Strike und Co aendern *nicht* die base atk, also kein hoeherer
     // Schaden." => PAUSCHAL: jede Attack dieses Helden verursacht GENAU seine AKTUELLE Grund-ATK (`grundAtkJetzt`:

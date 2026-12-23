@@ -197,6 +197,12 @@ module.exports = {
         const inst = (target.cardInstance && target.cardInstance.zone === 'support') ? target.cardInstance : null;
         if (!inst) { gs._spellCancelled = true; return; }
         if (!inst.counters) inst.counters = {};
+        if (engine.kreaturUnbetroffen(inst, CARD_NAME, { sourceOwner: pi })) {   // Cardinal Beast: wählbar, aber unbetroffen; die Karte ist gespielt
+          engine.log('effect_immunity', { hero: inst.name, source: CARD_NAME });
+          stampTrialLock(gs, pi);
+          engine.sync();
+          return;
+        }
         // Kreaturen tragen ihre Marke in den Countern; derselbe Stapel,
         // nur an anderer Stelle. `addExtraLife` arbeitet auf einem
         // beliebigen Traegerobjekt.

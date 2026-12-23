@@ -74,14 +74,16 @@ test('Kartendaten: Text, Kartenbild, Skript, Übersetzung', () => {
 });
 
 test('Spielbedingung: nur ohne eigene Creature (verdeckte Karten und Gegner-Creatures zählen nicht)', () => {
-  const t = neu();
+  const t = neu({ ablage: ['Hammer Horse'] });
   assert.equal(reunion.spellPlayCondition(t.gs, 0, t.e), true);
+  const leer = neu();
+  assert.equal(reunion.spellPlayCondition(leer.gs, 0, leer.e), false, 'nichts zum Beschwören da');
   const t2 = neu({ feld: [['Cute Bird', 0, 0]] });
   assert.equal(reunion.spellPlayCondition(t2.gs, 0, t2.e), false);
-  const t3 = neu({ feld: [['Cute Bird', 0, 0]] });
+  const t3 = neu({ ablage: ['Hammer Horse'], feld: [['Cute Bird', 0, 0]] });
   t3.e.cardInstances.find(c => c.name === 'Cute Bird').faceDown = true;
   assert.equal(reunion.spellPlayCondition(t3.gs, 0, t3.e), true, 'verdeckt = keine Creature');
-  const t4 = neu();
+  const t4 = neu({ ablage: ['Hammer Horse'] });
   t4.gs.players[1].supportZones[0][0] = ['Cute Bird']; t4.e._trackCard('Cute Bird', 1, 'support', 0, 0);
   assert.equal(reunion.spellPlayCondition(t4.gs, 0, t4.e), true, 'Gegner-Creature egal');
 });

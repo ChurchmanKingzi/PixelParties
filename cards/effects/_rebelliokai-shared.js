@@ -251,7 +251,13 @@ async function promptDiscardRebelliokaiFromHand(engine, playerIdx, opts = {}) {
   return result.cardName;
 }
 
+/** Kann `pi` gerade keine Karte aus der Ablage auf die Hand nehmen (Hand-/Suchsperre wie Siege, Ablage-Ausgangssperre)? Dann gar nicht erst fragen. */
+function rueckholGesperrt(engine, pi) {
+  return !!engine.gs.players[pi]?.handLocked || !!engine._isSearchBlocked?.(pi, {}, 'discard') || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi);
+}
+
 module.exports = {
+  rueckholGesperrt,
   REBELLIOKAI_ARCHETYPE,
   DISCARD_SOURCE_TAG,
   isRebelliokaiCreature,

@@ -40,6 +40,7 @@
 // ═══════════════════════════════════════════
 
 const { ausgegrauteRestkarten } = require('./_target-dim-shared');
+const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Voodoo Curse';
 const DAUER_MS = 1500;       // Länge der Animation (deckt sich mit `voodoo_swap` im Client)
@@ -79,6 +80,12 @@ function lies(engine, t) {
   }
   const inst = engine.cardInstances.find(c => c.id === t.cardInstance?.id && c.zone === 'support');
   if (!inst || inst.faceDown) return null;
+  // Puppet-Tokens teilen die HP ihres Heroes: getauscht wird der gemeinsame HP-Vorrat.
+  if (loadCardEffect(inst.counters?._effectOverride || inst.name)?.sharesHpWithHero && !engine.isCardPassiveDormant?.(inst)) {
+    const wirt = engine.gs.players[engine.physicalSide(inst)]?.heroes?.[inst.heroIdx];
+    if (!wirt?.name || wirt.hp <= 0) return null;
+    return { kind: 'kreatur', t, inst, wirt, hp: wirt.hp, maxHp: wirt.maxHp || wirt.hp, atk: false };
+  }
   const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name] || {};
   const maxHp = inst.counters.maxHp ?? cd.hp ?? 0;
   const hp = engine.creatureCurrentHp(inst);
@@ -94,8 +101,8 @@ function atkBasis(engine, hero) {
 
 /** Schreibt HP-Paar `(hp, maxHp)` in das Ziel (Heldendeckel `maxHpCapped`, Held bleibt lebend). Über die Engine; das Tor hat `onPlay` für BEIDE Ziele vorher gefragt. */
 async function setzeHp(engine, w, maxHp, hp) {
-  if (w.kind === 'hero') {
-    const hero = w.hero;
+  if (w.kind === 'hero' || w.wirt) {
+    const hero = w.wirt || w.hero;
     let neuMax = Math.max(1, maxHp), neuHp = hp;
     if (hero.maxHpCapped != null && neuMax > hero.maxHpCapped) { neuMax = Math.max(1, hero.maxHpCapped); neuHp = Math.min(neuHp, neuMax); }
     await engine.actionSetHeroHp(hero, { maxHp: neuMax, hp: Math.max(1, neuHp) }, { torGeprueft: true });

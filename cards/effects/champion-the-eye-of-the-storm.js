@@ -100,6 +100,7 @@ module.exports = {
     const { betrag, kontrolleur } = o;
     const ps = engine.gs.players[kontrolleur];
     if (!ps || !(betrag > 0)) return betrag;
+    if (require('./_crystals-shared').shuffleIntoDeckBlocked(engine, kontrolleur)) return betrag;   // Distracting Crystal: kein Zurückmischen aus der Hand (wie The Stormblade)
     const plaetze = engine.shuffleBackEligibleHandSlots(kontrolleur);
     if (plaetze.length === 0) return betrag;
     const nuetzlich = Math.ceil(betrag / JE_KARTE);

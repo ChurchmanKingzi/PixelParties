@@ -8,6 +8,32 @@
 
 const { _checkCardinalWin, _setCardinalImmune } = require('./_cardinal-shared');
 
+/** Alle Heroes und Creatures, die der Gegner von `pi` kontrolliert. */
+function gegnerZiele(engine, pi) {
+  const oppIdx = engine.opponentOf(pi);
+  // Target: any opponent's hero or creature — auch schon Stunned (Spielgestalter 23.12.2026: der längere Timer gilt, die Schadensimmunität kommt dazu)
+  const targets = [];
+  const cardDB = engine._getCardDB();
+  // Kontrolle statt Seite (Styx 28.9.) — IDs bleiben physisch.
+  for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(oppIdx)) {
+    if (!hero?.name || hero.hp <= 0) continue;
+    targets.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: hero.name });
+  }
+  for (const inst of engine.cardInstances) {
+    if ((inst.controller ?? inst.owner) !== oppIdx || inst.zone !== 'support' || inst.faceDown) continue;
+    const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];   // wirksame Daten: Tokens/Artifact Creatures auf dem Brett (Als Sweep 9.10.)
+    if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;
+    const hp = inst.counters?.currentHp ?? cd.hp ?? 0;
+    if (hp <= 0) continue;
+    targets.push({
+      id: `equip-${engine.physicalSide(inst)}-${inst.heroIdx}-${inst.zoneSlot}`,
+      type: 'equip', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx,
+      slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst,
+    });
+  }
+  return targets;
+}
+
 module.exports = {
   // Jungle Moat (`_jungle-shared.js`): das `onPlay` dieser Creature stempelt nur eine DAUERWIRKUNG und ist kein Einsatz-Effekt — Moat verschiebt es nicht auf den Tod.
   moatIgnoriert: true,
@@ -42,7 +68,7 @@ module.exports = {
     },
   },
 
-  canActivateCreatureEffect(ctx) { return true; },
+  canActivateCreatureEffect(ctx) { return gegnerZiele(ctx._engine, ctx.cardOwner).length > 0; },
 
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
@@ -51,27 +77,7 @@ module.exports = {
     const pi = ctx.cardOwner;
     const oppIdx = engine.opponentOf(pi);
 
-    // Target: any opponent's hero or creature — auch schon Stunned (Spielgestalter 23.12.2026: der längere Timer gilt, die Schadensimmunität kommt dazu)
-    const targets = [];
-    const ops = gs.players[oppIdx];
-    const cardDB = engine._getCardDB();
-    // Kontrolle statt Seite (Styx 28.9.) — IDs bleiben physisch.
-    for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(oppIdx)) {
-      if (!hero?.name || hero.hp <= 0) continue;
-      targets.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: hero.name });
-    }
-    for (const inst of engine.cardInstances) {
-      if ((inst.controller ?? inst.owner) !== oppIdx || inst.zone !== 'support' || inst.faceDown) continue;
-      const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];   // wirksame Daten: Tokens/Artifact Creatures auf dem Brett (Als Sweep 9.10.)
-      if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;
-      const hp = inst.counters?.currentHp ?? cd.hp ?? 0;
-      if (hp <= 0) continue;
-      targets.push({
-        id: `equip-${engine.physicalSide(inst)}-${inst.heroIdx}-${inst.zoneSlot}`,
-        type: 'equip', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx,
-        slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst,
-      });
-    }
+    const targets = gegnerZiele(engine, pi);
     if (targets.length === 0) return false;
 
     const selectedIds = await engine.promptEffectTarget(pi, targets, {

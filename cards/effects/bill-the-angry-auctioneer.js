@@ -124,8 +124,6 @@ module.exports = {
       // No allies → effect doesn't fire
       if (otherHeroes.length === 0) return;
 
-      const maxEquips = Math.min(2, otherHeroes.length);
-
       /** Hat Held `hi` eine freie Support-Zone? */
       const ES = require('./_equip-stack-shared');
       /** Darion: der Equip-Stapel des Helden (Pflicht-Platz fuer jedes weitere Equip), sonst -1. */
@@ -137,6 +135,8 @@ module.exports = {
         }
         return stapelSlot(hi) >= 0;   // Darion: der Stapel nimmt weitere Equips auf
       };
+      // „up to 2 of your other Heroes": höchstens so viele Artifacts, wie andere Heroes noch einen Platz haben.
+      const maxEquips = Math.min(2, otherHeroes.filter(h => hasFreeZone(h.heroIdx)).length);
       /** Die anderen Helden, an die `equipName` JETZT legal darf
        *  (Spielbedingung der Karte + freie Support-Zone). */
       const legalHeroesFor = (equipName, excludeHeroIndices = []) => otherHeroes

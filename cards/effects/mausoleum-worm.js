@@ -79,6 +79,7 @@ module.exports = {
       if (!gefallen?.name || gefallen.hp > 0) return;   // gerettet? dann feuert dieser Haken gar nicht
       if ((ps.discardPile || []).indexOf(CARD_NAME) < 0) return;      // nur aus MEINER Ablage
       if (engine._eintrittsLimitErreicht(CARD_NAME, pi)) return;
+      if (ps.summonLocked || engine.getSummonBlockedFor(pi, CARD_NAME) || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) return;   // er käme nicht aufs Feld: nicht fragen
 
       // Physische Position des gefallenen Helden + Kontrolle.
       let seite = -1, heroIdx = -1;

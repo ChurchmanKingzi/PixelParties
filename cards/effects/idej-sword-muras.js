@@ -62,6 +62,11 @@ function refreshGrant(ctx) {
   ctx.grantAdditionalAction(ADDITIONAL_TYPE);
 }
 
+/** Hat der Träger diesen Zug schon angegriffen? Dann ist „die erste Attack" vorbei (und jede weitere gesperrt). */
+function schonAngegriffen(ctx) {
+  return (ctx._engine.gs.players[ctx.cardHeroOwner ?? ctx.cardOwner]?.heroes?.[ctx.cardHeroIdx]?._attacksThisTurn || 0) > 0;
+}
+
 module.exports = {
   // Ausdrückliche Seitenbindung des Kartentexts („… a Hero you control“): CARD_API `equipOwnSideOnly`. `canEquipToHero` allein bindet nicht mehr an die eigene Seite.
   equipOwnSideOnly: true,
@@ -85,10 +90,10 @@ module.exports = {
   hooks: {
     // On equip — register the type, self-stamp treatAsEquip, and grant
     // the free Attack so it's usable the turn Muras lands too.
-    onPlay: (ctx) => { stampSelf(ctx); refreshGrant(ctx); },
+    onPlay: (ctx) => { stampSelf(ctx); if (!schonAngegriffen(ctx)) refreshGrant(ctx); },
     onGameStart: (ctx) => { stampSelf(ctx); refreshGrant(ctx); },
     onCardEnterZone: (ctx) => {
-      if (ctx.enteringCard?.id === ctx.card?.id) { stampSelf(ctx); refreshGrant(ctx); }
+      if (ctx.enteringCard?.id === ctx.card?.id) { stampSelf(ctx); if (!schonAngegriffen(ctx)) refreshGrant(ctx); }
     },
 
     // "the FIRST Attack ... EVERY turn" — refresh the token at the
@@ -97,6 +102,9 @@ module.exports = {
       if (!ctx.isMyTurn) return;
       refreshGrant(ctx);
     },
+
+    // Griff der Träger auf einem anderen Weg an, verfällt die ungenutzte Zusatz-Attack (sonst zeigt der Client sie weiter an).
+    onAnyActionResolved: (ctx) => { if (schonAngegriffen(ctx)) ctx.expireAdditionalAction(); },
 
     // The free Muras Attack is an ADDITIONAL action — it leaves the
     // turn-Action unspent. But the engine auto-advances out of the

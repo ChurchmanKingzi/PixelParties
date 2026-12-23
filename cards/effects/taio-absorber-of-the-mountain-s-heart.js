@@ -201,6 +201,7 @@ function _collectCandidates(engine, pi, heroIdx, kind, feld = pi) {
   // so for the deck pool we replicate the same per-card gates
   // manually. Order mirrors the helper's checks so future additions
   // to the eligibility contract stay easy to backport here.
+  if (require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) return out;   // Knight of Kings [B]: nur die Hand
   for (const name of ps.mainDeck || []) {
     if (seen.has(name)) continue;
     const cd = cardDB[name];

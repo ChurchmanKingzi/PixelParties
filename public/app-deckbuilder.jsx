@@ -1281,10 +1281,12 @@ function DeckBuilder({ campaign } = {}) {
       tempDeck.potionDeck = m.potion; tempR.potion = m.potionR;
     }
 
+    let ersetzterHeld = null;   // ein Hero aus Side Deck/Galerie auf einem besetzten Platz: der bisherige verlässt das Team
     if (targetSection === 'hero') {
       const card = CARDS_BY_NAME[cardName];
       const slot = targetSlot != null ? targetSlot : tempDeck.heroes.findIndex(h => !h || !h.hero);
       if (slot < 0 || slot > 2) return;
+      ersetzterHeld = tempDeck.heroes[slot]?.hero || null;
       // Probe canAddCard against a deck where the target slot is empty,
       // so dropping on an occupied slot replaces the existing Hero
       // (subject to per-name copy limits and the rest of the deck
@@ -1317,7 +1319,12 @@ function DeckBuilder({ campaign } = {}) {
     // Derselbe Abgleich wie in `removeFrom`; bei einem regelkonformen
     // Deck ist er wirkungslos, deshalb bedingungslos — nur Cube bleibt
     // aussen vor (dort gilt keine Kopiengrenze).
-    const heldVerlaesstTeam = fromSection === 'hero' && targetSection !== 'hero';
+    if (ersetzterHeld === 'Nicolas, the Hidden Alchemist') {
+      const m = nicolasAufraeumen(tempDeck.mainDeck, tempR.main, tempDeck.potionDeck, tempR.potion, true, tempDeck.heroes);
+      tempDeck.mainDeck = m.main; tempR.main = m.mainR;
+      tempDeck.potionDeck = m.potion; tempR.potion = m.potionR;
+    }
+    const heldVerlaesstTeam = (fromSection === 'hero' && targetSection !== 'hero') || !!ersetzterHeld;
     let kappung = null;
     if (heldVerlaesstTeam && !isCubeDeck(tempDeck)) {
       const getrimmt = trimOverLimitCopies(tempDeck);
@@ -1336,7 +1343,7 @@ function DeckBuilder({ campaign } = {}) {
     }
 
     const changes = {};
-    const nicolasCleanup = fromSection === 'hero' && targetSection !== 'hero' && cardName === 'Nicolas, the Hidden Alchemist';
+    const nicolasCleanup = (fromSection === 'hero' && targetSection !== 'hero' && cardName === 'Nicolas, the Hidden Alchemist') || ersetzterHeld === 'Nicolas, the Hidden Alchemist';
     if (fromSection === 'main' || targetSection === 'main' || nicolasCleanup || kappung) changes.main = tempDeck.mainDeck;
     if (fromSection === 'heroes' || targetSection === 'heroes' || fromSection === 'hero' || targetSection === 'hero') changes.heroes = tempDeck.heroes;
     if (fromSection === 'potion' || targetSection === 'potion' || nicolasCleanup || kappung) changes.potion = tempDeck.potionDeck;

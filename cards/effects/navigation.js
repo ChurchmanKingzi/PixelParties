@@ -87,7 +87,7 @@ module.exports = {
         count: 1,
         title: `Navigation Lv${level}`,
         description: chosenCardName
-          ? `Discard ${remaining} more copy${remaining > 1 ? ' copies' : ''} of ${chosenCardName}.`
+          ? `Discard ${remaining} more ${remaining > 1 ? 'copies' : 'copy'} of ${chosenCardName}.`
           : `Choose a card to discard ${requiredCopies} copies of.${lockAfter ? ' (Hand will be locked afterwards.)' : ''}`,
         eligibleIndices,
         cancellable: false,

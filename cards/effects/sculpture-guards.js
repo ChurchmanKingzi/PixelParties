@@ -100,6 +100,7 @@ module.exports = {
     // "when a Frozen target you control would take ANY DAMAGE" — never
     // chain to non-damage targeting. See Spectral Armor.
     if (opts && opts.dealsDamage === false) return false;
+    if (opts?.tautVorherAuf) return false;   // Frost Breaker: das Ziel ist beim Schaden nicht mehr Frozen
     if (_alreadyPrompted(gs, pi)) return false;
     const eligible = _collectFrozenOwnedTargets(gs, pi, engine, targetedTargets).length > 0;
     if (eligible) {
@@ -351,7 +352,7 @@ function _collectFrozenOwnedTargets(gs, pi, engine, targetedTargets) {
   if (!Array.isArray(targetedTargets)) return out;
 
   for (const t of targetedTargets) {
-    if (!t) continue;
+    if (!t || t.schaden === 0) continue;   // Heat Wave: dieses Ziel wird nur Burned, es nimmt keinen Schaden
     if (t.type === 'hero') {
       const hero = gs.players[t.owner]?.heroes?.[t.heroIdx];
       if (!hero?.name || hero.hp <= 0) continue;

@@ -355,7 +355,7 @@ function _collectOwnedHeroTargets(gs, pi, targetedTargets) {
   const out = [];
   if (!Array.isArray(targetedTargets)) return out;
   for (const t of targetedTargets) {
-    if (!t || t.type !== 'hero') continue;
+    if (!t || t.type !== 'hero' || t.schaden === 0) continue;
     const hero = gs.players[t.owner]?.heroes?.[t.heroIdx];
     if (!hero?.name || hero.hp <= 0) continue;
     if (_sideOf(t.owner, hero) !== pi) continue;   // Kontrolle statt Seite (Styx 28.9.)

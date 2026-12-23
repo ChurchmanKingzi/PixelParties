@@ -119,6 +119,7 @@ module.exports = {
         },
         baseDamage: damage,
         damageType: 'destruction_spell',
+        tautVorherAuf: true,   // „Heal it from its Freeze AND deal …": beim Schaden ist das Ziel nicht mehr Frozen — Sculpture Guards bekommt kein Fenster (Spielgestalter 23.12.2026)
         title: CARD_NAME,
         description: !inhaerent
           ? `Choose a Frozen target. It is healed from its Freeze and takes ${damage} damage.`

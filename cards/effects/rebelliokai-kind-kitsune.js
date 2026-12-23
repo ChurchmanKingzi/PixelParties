@@ -47,7 +47,7 @@
 //      the controller's next turn-start.
 // ═══════════════════════════════════════════
 
-const { DISCARD_SOURCE_TAG, isRebelliokaiCreature } = require('./_rebelliokai-shared');
+const { DISCARD_SOURCE_TAG, isRebelliokaiCreature, rueckholGesperrt } = require('./_rebelliokai-shared');
 
 // v876: Namensvergleiche ueber den BASISNAMEN (siehe CARD_API).
 const { baseCardName, isPileCreature } = require('./_hooks');   // Stapel-Suche: Artifact Creatures sind Creatures (Als Ruling 9.10.)
@@ -99,7 +99,7 @@ module.exports = {
       if (!ps) return;
       // Hand-lock gate: the recovery would silently fizzle and waste
       // the player's prompt. Bail before the prompt UI fires.
-      if (ps.handLocked) return;
+      if (rueckholGesperrt(engine, pi)) return;
 
       // Build the non-Creature gallery from the controller's discard
       // pile (excluding Kitsune itself — the rule says "a card from

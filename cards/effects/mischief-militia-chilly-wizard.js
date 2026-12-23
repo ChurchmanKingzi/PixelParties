@@ -170,6 +170,38 @@ async function _uebertrage(engine, inst, statusName, opts = {}) {
   engine.log('chilly_wizard_mirror', { target: hostHero.name, status: statusName, ...(gift ? { stacks: jetzt?.stacks } : {}) });
 }
 
+/** Freie Support Zones aller lebenden Heroes beider Seiten. */
+function freieZonenAller(engine) {
+  const out = [];
+  for (let pi = 0; pi < engine.playerCount(); pi++) {
+    const ps = engine.gs.players[pi];
+    (ps?.heroes || []).forEach((h, hi) => {
+      if (!h?.name || h.hp <= 0) return;
+      for (let si = 0; si < 3; si++) if (((ps.supportZones?.[hi] || [])[si] || []).length === 0) out.push({ ownerIdx: pi, heroIdx: hi, slotIdx: si });
+    });
+  }
+  return out;
+}
+
+/** Zone für eine Beschwörung ohne freien Platz beim Beschwörer: die gezogene (Server-Hinweis), sonst Abfrage. `kontrolle`: die Creature gehorcht der Seite der Zone. */
+async function direktZone(engine, pi) {
+  const frei = freieZonenAller(engine);
+  const gleich = (a, b) => a.ownerIdx === (b.ownerIdx ?? b.owner) && a.heroIdx === b.heroIdx && a.slotIdx === b.slotIdx;
+  const hint = engine.gs._chillyWizardHint?.[pi];
+  if (hint) delete engine.gs._chillyWizardHint[pi];
+  let z = hint && frei.find(f => gleich(f, hint));
+  if (!z && frei.length > 1) {
+    const wahl = await engine.promptGeneric(pi, {
+      type: 'zonePick', zones: frei.map(f => ({ ...f, owner: f.ownerIdx })), title: CARD_NAME,
+      description: `Choose a free Support Zone of any Hero for ${CARD_NAME}.`, previewCardName: CARD_NAME,
+      cancellable: false,   // pflichtwahl: die Karte ist gespielt, sie braucht einen Platz
+    });
+    z = wahl && frei.find(f => gleich(f, wahl));
+  }
+  z = z || frei[0];
+  return z ? { ...z, kontrolle: z.ownerIdx } : null;
+}
+
 module.exports = {
   moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   inherentAction: true,
@@ -202,6 +234,10 @@ module.exports = {
   canBypassFreeZoneRequirement() {
     return true;
   },
+
+  // Sind die Support Zones des Beschwörers voll, legt `doPlayCreature` die Karte direkt in die gewählte Zone (`gegnerZone`; der Client liest `platziertSelbst`).
+  platziertSelbst: true,
+  gegnerZone: direktZone,
 
   cpuMeta: {
     onDeathBenefit: 0,

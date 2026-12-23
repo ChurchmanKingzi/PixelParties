@@ -65,13 +65,14 @@ function canEquipToHero(gs, pi, heroIdx, engine) {
 }
 
 /**
- * Wie viele Creatures stehen in den Support Zones dieses Helden? (Siehe Kopf: auch Bonus-Zonen.)
+ * Wie viele Creatures stehen in den Support Zones dieses Helden? (Siehe Kopf: auch Bonus-Zonen.) `ausser` = Instanz-Id, die nicht mitzählt („in its OTHER Support Zones").
  */
-function kreaturenAmHeld(engine, seite, heroIdx) {
+function kreaturenAmHeld(engine, seite, heroIdx, ausser = null) {
   const db = engine._getCardDB();
   let n = 0;
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.heroIdx !== heroIdx) continue;
+    if (ausser != null && inst.id === ausser) continue;
     if (inst.faceDown) continue;
     if (inst.counters?.treatAsEquip) continue;
     if (engine.physicalSide(inst) !== seite) continue;

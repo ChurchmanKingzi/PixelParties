@@ -77,7 +77,7 @@ module.exports = {
       if (baseHp <= 0) return;
 
       // "Double" = add baseHp once more to current+max (order-safe with other additive bonuses)
-      ctx.increaseMaxHp(entering, baseHp);
+      if (!(ctx.increaseMaxHp(entering, baseHp, { source: ctx.card }) > 0)) return;   // unbetroffen (Cardinal Beast)
       entering.counters._circleBonus = baseHp;
 
       engine._broadcastEvent('play_zone_animation', {

@@ -260,6 +260,8 @@ module.exports = {
       }
       if (targetOwner == null || targetOwner === pi) return;
 
+      if ((engine.gs.players[pi]?.potionDeck || []).length === 0) return;   // nichts zum Auflösen: nicht fragen, nichts verbrauchen
+
       // Optional prompt — "may".
       const confirmed = await engine.promptGeneric(pi, {
         type: 'confirm',

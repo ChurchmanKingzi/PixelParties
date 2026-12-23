@@ -118,7 +118,8 @@ function ownerHasAttachableHero(ps) {
 }
 
 /** Liegt schon eine Kopie an einem eigenen Helden? (v1166) */
-function bereitsImSpiel(gs, pi) {
+function bereitsImSpiel(gs, pi, engine) {
+  if (engine?.kopienAnKontrolliertenHelden) return engine.kopienAnKontrolliertenHelden(pi, c => c.name === CARD_NAME) > 0;   // nach Kontrolle
   return (gs.players[pi]?.supportZones || []).some((_, hi) => offeneSupportNamen(gs, pi, hi).includes(CARD_NAME));   // verdeckte zählen nicht
 }
 
@@ -142,9 +143,7 @@ module.exports = {
     if (!ps) return false;
     // Als Vorgabe 29.9.: gezaehlt ueber alle Helden, die der Spieler
     // kontrolliert (geliehene eingeschlossen).
-    if (engine?.kopienAnKontrolliertenHelden) {
-      if (engine.kopienAnKontrolliertenHelden(playerIdx, c => c.name === CARD_NAME) > 0) return false;
-    } else if (bereitsImSpiel(gs, playerIdx)) return false;
+    if (bereitsImSpiel(gs, playerIdx, engine)) return false;
     return ownerHasAttachableHero(ps) || (!!engine && attachmentHostsFor(gs, playerIdx, engine).length > 0);   // mit Tempeste Moana auch Zusatzzonen
   },
 
@@ -165,7 +164,7 @@ module.exports = {
   },
 
   attachmentHosts(gs, pi, engine) {
-    if (bereitsImSpiel(gs, pi)) return [];   // v1166
+    if (bereitsImSpiel(gs, pi, engine)) return [];   // v1166
     return attachmentHostsFor(gs, pi, engine);
   },
 
@@ -286,6 +285,7 @@ module.exports = {
       const target = ctx.target;
       if (!target || target.hp === undefined || target.hp <= 0) return;
       if (target === host) return;
+      if (!((ctx.amount || 0) > 0)) return;   // „would take damage": schon auf 0 gesenkt → kein Angebot
       // ★ Spielgestalter-Entscheidung 17.11.2026: kein Doppeltreffer — trifft derselbe Mehrziel-Schlag (Fireball auf den Traeger UND einen anderen Helden, Flaechenschlag) den Traeger ohnehin selbst, wird nichts auf ihn umgeleitet.
       if (engine.schlagTrifftZiel(host)) return;
       const targetOwnerIdx = engine._findHeroOwner(target);

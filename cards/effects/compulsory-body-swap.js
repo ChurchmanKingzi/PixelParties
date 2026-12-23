@@ -237,6 +237,7 @@ module.exports = {
           casterHeroIdx: userHeroId,         // für die CPU-Paarwahl (Zusatz-Aktion des Nutzers)
           exclusiveTypes: false,
           minRequired: 2,
+          paarwahl: true,   // getauscht wird nur zu zweit (Erste-Runden-Immunität)
           maxTotal: 2,
         });
         if (!picked || picked.length < 2) { gs._spellCancelled = true; return; }

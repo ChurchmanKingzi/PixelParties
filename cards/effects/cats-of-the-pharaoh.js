@@ -103,6 +103,7 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps) return;
       if (!(ps.discardPile || []).includes(CARD_NAME)) return;
+      if (require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) return;   // Knight of Kings [B] & Co.: sie käme nicht aus der Ablage
 
       // „if you control no Creatures"
       if (kontrolliertKreaturen(engine, pi)) return;

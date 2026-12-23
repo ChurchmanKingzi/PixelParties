@@ -31,6 +31,7 @@ module.exports = {
   canActivateCreatureEffect(ctx) {
     if (!canUsePuppetActive(ctx)) return false;
     const ps = ctx._engine.gs.players[ctx.cardOwner];
+    if (ctx._engine._isSearchBlocked?.(ctx.cardOwner, {}, 'deck') || ctx._engine.handZugangGesperrt?.(ctx.cardOwner)) return false;   // Such- oder Handsperre: nichts zu holen
     return (ps?.mainDeck || []).length > 0;
   },
 

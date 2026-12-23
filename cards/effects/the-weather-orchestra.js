@@ -40,6 +40,8 @@ const { hasCardType } = require('./_hooks');
 const { isEquipArtifact, equipDestinations, equipArtifactToHero } = require('./_orchestra-shared');
 const { ablageAusgangGesperrt, deckAusgangGesperrt } = require('./_pfad-shared');
 
+const { loadCardEffect } = require('./_loader');
+
 const CARD_NAME = 'The Weather Orchestra';
 const EXACT_COST = 12;
 const MAX_PIECES = 3;
@@ -96,7 +98,8 @@ function equippedArtifactTargets(engine) {
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     const cd = engine.getEffectiveCardData?.(inst) || db[inst.name];
-    if (!cd || !hasCardType(cd, 'Artifact') || hasCardType(cd, 'Creature')) continue;
+    if (!cd || !hasCardType(cd, 'Artifact')) continue;
+    if (hasCardType(cd, 'Creature') && !engine.istEquipArtifact(inst)) continue;   // echte Artifact Creatures; ein von Tempeste Moana erwecktes Instrument bleibt ausgerüstet
     const side = inst.controller ?? inst.owner;
     // ★ Darion: mehrere Equips in EINEM Platz sind in der Zielwahl EIN Ziel (Platz-ID wie ueberall); welche Karte gemeint ist, fragt die Engine nach (`_disambiguateStackedTargets`).
     if (engine.istEquipArtifact(inst)) {
@@ -172,7 +175,7 @@ module.exports = {
         const cd = db[name];
         if (!cd || !isEquipArtifact(cd)) return;
         const cost = source === 'hand' ? require('./_race-boat-shared').kapitaenPreis(engine, pi, name, cd.cost || 0) : (cd.cost || 0);   // Race Boat Captain: Boote auf der Hand kosten 4
-        if (!(cost > 0)) return;
+        if (cost > EXACT_COST || loadCardEffect(name)?.neverPlayable) return;   // Kosten 0 zählen mit (12 + 0 = 12)
         if (cards.some(c => c.name === name && c.source === source)) return;
         cards.push({ name, source, cost });
       };

@@ -131,7 +131,7 @@ async function runOpponentDeathPayload(engine, inst, opts = {}) {
     description: 'Choose a non-Hero card on your opponent\'s side. It will be placed at the bottom of their deck.',
     confirmLabel: '🛬 Send to Bottom!',
     confirmClass: 'btn-info',
-    cancellable: true,
+    cancellable: false,   // pflichtwahl: „choose a card" ohne „may"
     exclusiveTypes: false,
     maxPerType: { equip: 1, ability: 1, surprise: 1, area: 1 },
   });

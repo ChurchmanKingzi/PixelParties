@@ -277,7 +277,8 @@ module.exports = {
     const hero = ctx.attachedHero ?? engine.gs.players[feld]?.heroes?.[heroIdx];
     if (!hero?.name || hero.hp <= 0) return false;
     // Anlegen geht nur mit freier Zone UND passender Handkarte …
-    const kannAnlegen = freieZonen(engine.gs.players[feld], heroIdx).length > 0
+    const kannAnlegen = engine.gs.hoptUsed?.[heldenSperreKey('hero-effect:tempeluna-attach', pi)] !== engine.gs.turn
+      && freieZonen(engine.gs.players[feld], heroIdx).length > 0
       && anlegbareFeen(engine, pi, heroIdx, feld).length > 0;
     if (kannAnlegen) return true;
     // … aber das Menue steht auch offen, wenn nur ein GEWONNENER

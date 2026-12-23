@@ -43,6 +43,7 @@
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
+const { deckAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Friedhelm, the Misled Avenger';
 const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
@@ -51,6 +52,7 @@ const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODE
 function spielbareDeckkarten(engine, pi, heroIdx, feld = pi) {
   const gs = engine.gs;
   const ps = gs.players[pi];
+  if (deckAusgangGesperrt(engine, pi)) return [];   // Knight of Kings [B]
   const db = engine._getCardDB();
   const gesehen = new Set();
   const out = [];

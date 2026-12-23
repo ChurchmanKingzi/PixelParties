@@ -99,6 +99,8 @@ module.exports = {
       const zoneFrei = () => ((gs.players[feld]?.supportZones?.[hi] || [])[slot] || []).length === 0;
       if (!zoneFrei()) return;
 
+      if (require('./_pfad-shared').ablageAusgangGesperrt(engine, pi) || !engine.zonenRechtAmHeld(pi, feld, hi)) return;   // nichts dürfte aus der Ablage bzw. in diese Zone
+
       const deckel = levelDeckel(engine, feld, hi);
       const liste = kandidaten(engine, pi, feld, hi, deckel);
       if (liste.length === 0) return;

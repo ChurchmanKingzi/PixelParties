@@ -82,6 +82,7 @@ function levelMaxNCreatureNames(engine, pi, hand, maxLevel, heroIdx = -1) {
     seen.add(cn);
     const cd = cardDB[cn];
     if (!cd || !isSummonablePileCreature(cd)) continue;
+    if (engine.getSummonBlockedFor?.(pi, cn)) continue;   // Grinning Cat auf der Hand, Greatmaw Remora
     // Effective level (handIdx forwarded so per-slot offsets count).
     const lvl = engine.effectiveCardLevel(cd, pi, { handIdx: i });
     if (lvl > maxLevel) continue;

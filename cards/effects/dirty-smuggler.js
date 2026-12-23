@@ -62,7 +62,7 @@ module.exports = {
       const gold = Math.min(GOLD_FAKTOR * menge, Math.max(0, opp.gold || 0));
       if (!keinGold && gs.firstTurnProtectedPlayer === ctx.playerIdx) return;   // Erstrunden-Schonung: kein Diebstahl moeglich
       const karten = KARTEN_FAKTOR * menge;
-      if (keinGold && (ps.mainDeck || []).length === 0) return;
+      if (keinGold && ((ps.mainDeck || []).length === 0 || require('./_draw-block-shared').drawBlockedFor(engine, pi, karten))) return;   // nichts zu ziehen: nicht fragen, nicht negieren
 
       const ja = await engine.promptGeneric(pi, {
         type: 'confirm', title: CARD_NAME, showCard: CARD_NAME,

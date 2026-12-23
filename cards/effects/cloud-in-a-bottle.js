@@ -258,7 +258,7 @@ function _collectOwnedHeroTargets(gs, pi, targetedTargets, engine) {
   const out = [];
   if (!Array.isArray(targetedTargets)) return out;
   for (const t of targetedTargets) {
-    if (!t || t.type !== 'hero') continue;
+    if (!t || t.type !== 'hero' || t.schaden === 0) continue;
     const hero = gs.players[t.owner]?.heroes?.[t.heroIdx];
     // Kontrolle statt Seite (Styx 28.9.) — „a target you control"
     const seite = engine ? engine.heroSideOf(t.owner, hero) : t.owner;

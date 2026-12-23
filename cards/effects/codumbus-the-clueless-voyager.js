@@ -105,11 +105,12 @@ module.exports = {
         const _ereignis = gesperrt ? { geloescht: [] } : await engine.aufdeckEreignis(pi, [cardName], { source: CARD_NAME, zone: 'deck' });
         if (!gesperrt && !_ereignis.geloescht.includes(cardName) && !(await engine.suchkarteAbgefangen(pi, cardName))) {   // Cybug BEE
           const taken = await engine.takeFromPile(pi, 'deck', cardName, { source: CARD_NAME });
-          if (!taken) return;
-          engine._pileFlight(pi, taken.name, 'deck', 'hand',
-            { toHandIdx: ps.hand.length, finalHandSize: ps.hand.length + 1 });
-          await engine.handZugang(pi, taken.name, { von: 'deck', source: CARD_NAME });
-          engine.sync();
+          if (taken) {   // gesperrtes Deck (Knight of Kings [B]): die Karte bleibt liegen, die 2 zusätzlichen Karten kommen trotzdem
+            engine._pileFlight(pi, taken.name, 'deck', 'hand',
+              { toHandIdx: ps.hand.length, finalHandSize: ps.hand.length + 1 });
+            await engine.handZugang(pi, taken.name, { von: 'deck', source: CARD_NAME });
+            engine.sync();
+          }
         }
         await engine.actionDrawCards(pi, 2, { source: CARD_NAME });
         return;

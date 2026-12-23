@@ -47,6 +47,7 @@ const ERLASS_IN_ZUEGEN = 2;   // siehe Zeitrechnung
 
 /** Alle unterschiedlichen Ascended-Hero-Namen im eigenen Deck. */
 function ascendedImDeck(engine, pi) {
+  if (require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) return [];   // Knight of Kings [B]
   const deck = engine.gs.players[pi]?.mainDeck || [];
   const cardDB = engine._getCardDB();
   const raus = [];
@@ -165,6 +166,12 @@ module.exports = {
       if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // auch Artifact/Creatures und Tokens
       // W25a (N5-09-Klasse): `opts.unhealable` setzt `burnedUnhealable` VOR dem Reaktionsfenster des Status (Kanonischer Weg, siehe Cold Coffin):
       // die zentrale Statusentfernung prueft `<key>Unhealable` am Zaehler.
+      if (inst.counters.burned && !inst.counters.burnedUnhealable) {   // brennt schon: der liegende Burn wird unheilbar (wie bei Heroes)
+        if (engine.isOmniImmune(inst, CARD_NAME, { sourceOwner: pi }) || !(await engine.kreaturBetroffen(inst, 'status', CARD_NAME, { sourceOwner: pi, statusName: 'burned' }))) continue;
+        inst.counters.burnedUnhealable = true;   // engine-direkt-ok: Marke am liegenden Burn NACH den Toren
+        gebrannt++;
+        continue;
+      }
       const ok = await engine.applyCreatureStatus(inst, 'burned', {
         sourceOwner: pi, source: CARD_NAME, unhealable: true,
       });

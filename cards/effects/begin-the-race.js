@@ -51,6 +51,12 @@ function kandidaten(engine, pi, h) {
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/** Bedingung erfüllt UND für mindestens einen Hero liegt eine platzierbare Creature im Deck. */
+function spielbar(engine, pi) {
+  const helden = boot.heldenMitVerschiedenenBooten(engine, pi);
+  return !!helden && helden.some(h => kandidaten(engine, pi, h).length > 0);
+}
+
 module.exports = {
   /**
    * „If this is the first Spell you played this game, this counts as an additional Action.“ — Zähler `ps.spellsPlayedThisGame` (Engine, `zaehleAlsArt`: nur Spell-KARTEN,
@@ -64,13 +70,13 @@ module.exports = {
   spellPlayCondition(gs, pi, engine) {
     const eng = engine || gs?._engineRef;
     if (!eng) return false;
-    return !!boot.heldenMitVerschiedenenBooten(eng, pi);
+    return spielbar(eng, pi);
   },
 
   /** Ausgrauen in der Hand (`getHeroPlayableCards`) — dieselbe Bedingung für jeden Wirker-Helden; die verbindliche Sperre ist `spellPlayCondition`. */
   canPlayWithHero(gs, pi, _heroIdx, _cd, engine) {
     const eng = engine || gs?._engineRef;
-    return !!eng && !!boot.heldenMitVerschiedenenBooten(eng, pi);
+    return !!eng && spielbar(eng, pi);
   },
 
   hooks: {

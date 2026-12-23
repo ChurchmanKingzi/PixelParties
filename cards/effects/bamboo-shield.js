@@ -99,7 +99,7 @@ module.exports = {
     if (opts && opts.dealsDamage === false) return false;
     if (_alreadyPrompted(gs, pi)) return false;
     if (_hoptUsed(gs, pi)) return false;
-    const eligible = _collectOwnedHeroTargets(gs, pi, targetedTargets).length > 0;
+    const eligible = _collectOwnedHeroTargets(_engine, pi, targetedTargets).length > 0;
     if (eligible) {
       // Side effect — covers decline path. Once the prompt is offered
       // (accept or decline), no further BS prompts for this source.
@@ -109,7 +109,7 @@ module.exports = {
   },
 
   async postTargetResolve(engine, pi, targetedTargets /*, sourceCard, opts */) {
-    const candidates = _collectOwnedHeroTargets(engine.gs, pi, targetedTargets);
+    const candidates = _collectOwnedHeroTargets(engine, pi, targetedTargets);
     if (candidates.length === 0) return { effectNegated: false };
     _markPrompted(engine.gs, pi);
 
@@ -180,6 +180,7 @@ module.exports = {
       if (ctx.playerIdx !== ctx.cardOwner) return;
       if (ctx.addedCardName !== CARD_NAME) return;
       if (ctx.addedCard?.id !== ctx.card.id) return;
+      if (ctx.fromOwnerIdx != null && ctx.fromOwnerIdx !== ctx.cardOwner) return;   // „from YOUR discard pile"
 
       const engine = ctx._engine;
       const gs     = engine.gs;
@@ -319,14 +320,14 @@ function _hoptUsed(gs, pi) {
  * current implementation covers Heroes only (matching the existing
  * pre-damage reaction's scope).
  */
-function _collectOwnedHeroTargets(gs, pi, targetedTargets) {
+function _collectOwnedHeroTargets(engine, pi, targetedTargets) {
   const out = [];
   if (!Array.isArray(targetedTargets)) return out;
   for (const t of targetedTargets) {
-    if (!t || t.type !== 'hero') continue;
-    if (t.owner !== pi) continue;
-    const hero = gs.players[t.owner]?.heroes?.[t.heroIdx];
+    if (!t || t.type !== 'hero' || t.schaden === 0) continue;   // Heat Wave: ein nur Burned gesetztes Ziel nimmt keinen Schaden
+    const hero = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
     if (!hero?.name || hero.hp <= 0) continue;
+    if (engine.heroSideOf(t.owner, hero) !== pi) continue;   // „a Hero you control": nach Kontrolle, nicht nach Brettseite
     out.push({
       id: `hero-${t.owner}-${t.heroIdx}`,
       owner: t.owner, heroIdx: t.heroIdx,

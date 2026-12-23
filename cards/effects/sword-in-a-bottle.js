@@ -168,6 +168,7 @@ module.exports = {
       cancellable: true,
       maxTotal: 2,
       minRequired: 2,
+      paarwahl: true,   // Angreifer + Opfer: ohne einen der beiden verpufft die Wahl (Erste-Runden-Immunität)
       // ★ EINE JE SEITE (Als Befund 12.9.) ──────────────────────────
       // `maxTotal: 2` allein liess zwei EIGENE Ziele anklicken; der
       // Effekt scheiterte dann erst beim Bestaetigen. `uniqueBy:
