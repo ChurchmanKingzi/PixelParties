@@ -25,7 +25,7 @@
 
 const { loadCardEffect } = require('./_loader');
 const {
-  istEquipKartenname, istUmhaengbaresEquip, umhaengZielHelden, umhaengFreieZonen, fuehreUmhaengenAus,
+  istEquipKartenname, istUmhaengbaresEquip, istAngelegtesArtefakt, umhaengZielHelden, umhaengFreieZonen, fuehreUmhaengenAus,
 } = require('./_equip-shared');
 
 // ★ W50a (Al, 22.10.2026): Erkennung, Zielhelden/-zonen und das Verschieben selbst stehen jetzt in `_equip-shared.js` (EIN Baustein fuer Slippery Fridge
@@ -44,7 +44,7 @@ function _findEligibleEquips(gs, engine) {
   const eligible = [];
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support') continue;
-    if (!istUmhaengbaresEquip(engine, inst)) continue;
+    if (!istUmhaengbaresEquip(engine, inst) || !istAngelegtesArtefakt(engine, inst)) continue;
     const ps = gs.players[engine.physicalSide(inst)];
     if (!ps) continue;
     const hero = ps.heroes?.[inst.heroIdx];

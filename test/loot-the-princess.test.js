@@ -6,7 +6,7 @@ const { GameEngine } = require('../cards/effects/_engine');
 const S = require('../cards/effects/loot-the-princess');
 
 const CARD = 'Loot the Princess';
-const BEUTE = 'Cloak of Edge';
+const BEUTE = 'Blade of the Frostbringer';
 
 function neu({ gegnerBeute = [BEUTE], eigeneBeute = [] } = {}) {
   const leer = () => [[], [], []];
@@ -104,9 +104,14 @@ test('onPlay: Zielwahl abgebrochen → kein Schaden, kein Diebstahl', async () =
 });
 
 test('CPU: wählt die teuerste Beute', () => {
-  const t = neu({ gegnerBeute: ['Cloak of Edge', 'Anti-Magnetic Armor'] });
+  const t = neu({ gegnerBeute: [BEUTE, 'Anti-Magnetic Armor'] });
   const cfg = { title: 'Loot the Princess — Loot' };
   const ziele = t.deren.map(i => ({ id: `equip-1-0-${i.zoneSlot}`, type: 'equip', cardName: i.name, cardInstance: i }));
   const r = S.cpuResponse(t.e, 'effectTarget', { validTargets: ziele, config: cfg });
   assert.deepEqual(r, [ziele.find(z => z.cardName === 'Anti-Magnetic Armor').id]);
+});
+
+test('Angelegter Cloak of Edge ist eine Ability, kein Artifact: keine Beute (Spielgestalter 23.12.2026)', () => {
+  const t = neu({ gegnerBeute: ['Cloak of Edge'] });
+  assert.deepEqual(S._zielInstanzen(t.e, 0, 0, 0), []);
 });

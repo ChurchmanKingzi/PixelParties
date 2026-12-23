@@ -50,12 +50,15 @@ function ersterWurf(ctx, quelle, typ, hero) {
   if (!quelle) return null;
   const seite = ctx.cardHeroOwner ?? ctx.card.owner;
   if (!engine.quelleIstHeld(quelle, seite, ctx.cardHeroIdx)) return null;
+  // Eine Reaction aus der Hand (Demonic Invasion, Epic Entrance …), die sein erster Attack/Spell dieses Zuges ist: schon mit dem Ausspielen gezählt, kein Eintrag in `laufenderWurf`
+  const rx = hero._reaktionErster;
+  if (rx && rx.turn === engine.gs.turn && engine.heldWuerfeDiesenZug(hero) === 1 && (quelle.name === rx.name || quelle.cardName === rx.name)) return rx;
   const wurf = engine.laufenderWurf(seite, ctx.cardHeroIdx);
   if (!wurf) return null;
   if (typeof wurf.erster === 'boolean') return (wurf.eigen && wurf.erster) ? wurf : null;   // der Aufrufer weiß es selbst (Duel: nur der erste Schlag jedes Duellanten)
   if (wurf.andere > 0) return null;                                     // ein früherer Wurf dieses Helden läuft noch (Folgeguss)
-  const n = engine.heldWuerfeDiesenZug(hero);
-  if (wurf.art) return (wurf.eigen && n === 1) ? wurf : null;           // als Attack/Spell gezählter Effekt dieses Helden: VOR der Auflösung gezählt
+  const n = engine.heldWuerfeVorLaufender(hero);
+  if (wurf.art) return (wurf.eigen && engine.heldWuerfeDiesenZug(hero) === 1) ? wurf : null;           // als Attack/Spell gezählter Effekt dieses Helden: VOR der Auflösung gezählt
   if (quelle.name !== wurf.name && quelle.cardName !== wurf.name) return null;
   return (wurf.eigen !== false && n === 0) ? wurf : null;               // gespielte Karte: NACH der Auflösung gezählt (`eigen` null = Weg ohne Wirker-Angabe)
 }

@@ -75,6 +75,7 @@ function uebernahmeGesperrt(engine, pi) {
 
 module.exports = {
   activeIn: ['ability'],
+  geteilteLeihe: ['onCreatureDeathClaim'],   // Lizbeth: eigene und geliehene Kopie teilen eine Aktivierung, höchste Stufe zuerst (Engine `leihStufen`)
   // Fuer Boris & Co. als Kontrolluebernahme kenntlich (ab Stufe 2).
   takesControlOfTargets: true,
 

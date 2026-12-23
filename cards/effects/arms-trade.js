@@ -25,7 +25,7 @@
 // ═══════════════════════════════════════════
 
 const { heroCanBeEquipped, heldSeite } = require('./_hooks');
-const { istUmhaengbaresEquip, darfAn, umhaengFreieZonen, fuehreUmhaengenAus } = require('./_equip-shared');
+const { istUmhaengbaresEquip, istAngelegtesArtefakt, darfAn, umhaengFreieZonen, fuehreUmhaengenAus } = require('./_equip-shared');
 
 const CARD_NAME = 'Arms Trade';
 const HOPT_KEY = 'arms-trade';
@@ -59,7 +59,7 @@ function kandidaten(engine, pi, nutzer) {
   if (!hero?.name || !(hero.hp > 0) || !heroCanBeEquipped(hero)) return out;
   const kontrolle = engine.kontrolleurVonHeld(nutzer.seite, nutzer.heroIdx);
   for (const inst of engine.cardInstances) {
-    if (inst.zone !== 'support' || !istUmhaengbaresEquip(engine, inst)) continue;
+    if (inst.zone !== 'support' || !istUmhaengbaresEquip(engine, inst) || !istAngelegtesArtefakt(engine, inst)) continue;
     const quellSeite = engine.physicalSide(inst);
     if (quellSeite === nutzer.seite && inst.heroIdx === nutzer.heroIdx) continue;   // „another Hero"
     const quelle = engine.gs.players[quellSeite]?.heroes?.[inst.heroIdx];

@@ -155,7 +155,7 @@ module.exports = {
   /** Heldenschaden: auf 0, solange der eigene Merker gilt. `hookCtx` = roher Hook-Kontext von `actionDealDamage`. */
   heldenSchadenNullen(engine, hookCtx) {
     const target = hookCtx?.target;
-    if (!(hookCtx?.amount > 0) || hookCtx.cancelled || hookCtx.cannotBeReduced || hookCtx.cannotBeNegated) return;   // Durchschlag
+    if (!(hookCtx?.amount > 0) || hookCtx.cancelled || (hookCtx.cannotBeReduced && !hookCtx._nurSenkungsfest) || hookCtx.cannotBeNegated) return;   // Durchschlag
     if (!target?.statuses || !isShielded(engine, target)) return;
     hookCtx.amount = 0;
     const seite = engine._findHeroOwner(target);

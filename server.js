@@ -87,6 +87,7 @@ const skillTest = require('./skilltest');   // Modus „Skill Test" (Lobby, Vorb
 const { K: ELO_K, placementDelta } = require('./placement-elo');   // Ranked-Elo nach Platzierung (Draft + Skill Test)
 const { isSeat, opponentOfGs, playerCountGs, emitToOpponentsGs } = require('./cards/effects/_opp');
 const { anlegeZonenZahl, anlegePlaetze, moanaInselOffen } = require('./cards/effects/_moana-shared');   // Tempeste Moana × Zusatzzonen
+const Stufenmarken = require('./cards/effects/_stufenmarken');   // dauerhafte Stufenmarken je Kartenkopie (Rocky Slime)
 const RarityTrack = require('./cards/effects/_rarity-track');   // Rarity je physischer Kartenkopie (Identitaetsverfolgung ueber Zonenwechsel)
 const RARITIES = require('./rarities');   // Seltenheiten (UMD, auch im Browser): Namen, Gewichte, Würfeln, Pack-Pools, Deck-Rechnung
 
@@ -10825,23 +10826,9 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     // Lauschern.
     if (cardData.cardType === 'Spell' && hasSpellSchool(cardData, 'Support Magic')) {
       ps.supportSpellUsedThisTurn = true;
-      if (additionalConsumed && consumedInst?.counters?._aaLastConsumed?.startsWith('friendship_support')) {
-        // Read ability zones from the HERO OWNER's side — for charmed
-        // casts this differs from the acting player. Using ps.abilityZones
-        // here would give the wrong level when the hero is on the opponent.
-        const heroPs = gs.players[heroOwner];
-        const abZones = heroPs?.abilityZones?.[heroIdx] || [];
-        let friendshipLevel = 0;
-        for (const slot of abZones) {
-          if ((slot || []).includes('Friendship')) { friendshipLevel = (slot || []).length; break; }
-        }
-        // ONLY Lv1 applies the "no more Support Spells this turn" debuff.
-        // Strict equality defends against friendshipLevel=0 (detection
-        // miss — treat as "no Friendship present, don't add a penalty").
-        if (friendshipLevel === 1) {
-          ps.supportSpellLocked = true;
-          room.engine.log('support_spell_locked', { player: ps.username, by: 'Friendship' });
-        }
+      // Nur Stufe 1 sperrt weitere Support Magic Spells — eigene Friendship oder die von Lizbeth geliehene (Skript-Vertrag `friendshipStufeDerZusatzaktion`).
+      if (additionalConsumed && consumedInst && loadCardEffect(consumedInst.name)?.friendshipStufeDerZusatzaktion?.(room.engine, consumedInst) === 1) {
+        loadCardEffect('Friendship').sperreNachStufe1(room.engine, pi);
       }
     }
     // ★ v1323 (Tester-Befund 23.9.): Wisdom JETZT zahlen — direkt nach
@@ -18466,6 +18453,7 @@ io.on('connection', (socket) => {
         }
       }
     }
+    if (validMap) Stufenmarken.umsortieren(room.engine, pi, validMap);   // Rocky Slime: die Marke folgt der Kopie
     if (validMap) RarityTrack.permute(room.gameState, pi, 'hand', validMap);   // Rarity je Kopie: folgt der Kopie durch das Umsortieren
     ps.hand = hand;
     // Array reassignment wiped the splice interceptor — re-install.

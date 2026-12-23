@@ -75,7 +75,7 @@ module.exports = {
     engine.log('last_second_escape', { player: engine.gs.players[ownerIdx]?.username, hero: target?.name, source: source?.name || null, cards: insts.length });
     await engine._delay(T_FLUG_MS);
     const decks = new Set();
-    for (const inst of insts) {
+    await engine.gemeinsamerAbgang(insts, async () => { for (const inst of insts) {   // Trident-Spirit: eine Frage für alle
       if (!engine.cardInstances.includes(inst) || inst.zone !== 'support') continue;   // eine frühere Bewegung (Homecoming, Hook) hat sie schon vom Brett genommen
       const besitzer = engine.kartenBesitzerVon(inst);
       const token = engine.isTokenCard(inst);
@@ -84,8 +84,8 @@ module.exports = {
       if (inst.zone !== 'support') continue;
       const ok = await bounceToDeck(engine, inst, 'top', CARD_NAME, { flightStyle: null, delayMs: 150, flightSfx: 'draw', landSfx: 'placement', sourceOwner: ownerIdx });
       if (ok && !token && Number.isInteger(besitzer)) decks.add(besitzer);
-      if (ok && !token && besitzer === ownerIdx && !inst._ankhotaGeloescht && !engine.cardInstances.includes(inst)) zurueck++;
-    }
+      if (ok && !token && besitzer === ownerIdx && !inst._ankhotaGeloescht && inst.zone !== 'hand' && !engine.cardInstances.includes(inst)) zurueck++;
+    } });
     for (const b of decks) engine.shuffleDeck(b);   // „shuffle … back into their owners' decks"
     engine.sync();
     await engine._delay(REST_MS);

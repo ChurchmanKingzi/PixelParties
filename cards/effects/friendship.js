@@ -38,6 +38,26 @@ function getFriendshipLevel(engine, feld, heroIdx) {
   return e ? e.namen.length : 0;
 }
 
+/** Hat eine Friendship dieses Heroes ihre Zusatzaktion in diesem Zug schon eingesetzt? (Eine Rücknahme gibt sie zurück: dann steht sie wieder bereit.) */
+function eigeneVerbraucht(engine, feld, heroIdx) {
+  return engine.cardInstances.some(c => c.name === 'Friendship' && c.owner === feld && c.heroIdx === heroIdx
+    && c.counters?._fsVerbraucht === engine.gs.turn && !(c.counters.aaGrants?.[c.counters._aaLastConsumed] > 0));
+}
+
+/** Hat dieser Hero (Lizbeth) die geliehene Friendship-Zusatzaktion in diesem Zug schon eingesetzt? */
+function geliehenVerbraucht(engine, feld, heroIdx) {
+  return engine.cardInstances.some(c => c.zone === 'hero' && c.owner === feld && c.heroIdx === heroIdx
+    && c.counters?._leihFriendshipZug === engine.gs.turn && !(c.counters.aaGrants?.lizbeth_borrowed_friendship > 0));
+}
+
+/** Lv1: „If you do, you cannot use any other Support Magic Spells this turn." */
+function sperreNachStufe1(engine, pi) {
+  const ps = engine.gs.players[pi];
+  if (!ps) return;
+  ps.supportSpellLocked = true;
+  engine.log('support_spell_locked', { player: ps.username, by: 'Friendship' });
+}
+
 /**
  * Build the filter function for the additional action.
  * Captures engine + player references for dynamic checks.
@@ -58,6 +78,8 @@ function buildFilter(engine, pi, heroIdx0, feld = pi) {
 
     // Lv1 restriction: no Support Spells used yet this turn
     const level = getFriendshipLevel(engine, feld, heroIdx);
+    // Lizbeth: eigene und geliehene Friendship teilen eine Aktivierung, Vorrang hat die höhere Stufe.
+    if ((engine.leihStufen(feld, heroIdx, 'Friendship').geliehen[0]?.stufe || 0) > level || geliehenVerbraucht(engine, feld, heroIdx)) return false;
     if (level <= 1) {
       if (ps.supportSpellUsedThisTurn || ps.supportSpellLocked) return false;
     }
@@ -97,6 +119,7 @@ function setupAdditionalAction(engine, pi, heroIdx, feld = pi) {
     // Al 29.10.: NICHT bei einer Karte, die inhärent eine Zusatzaktion ist (z. B. Overheal Shock mit Support Magic Lv 2) — sie kostet ohnehin keine Aktion;
     // dann bleibt Friendships Zusatzaktion unberührt und der Rider (Ziehen ab Lv 2) feuert nicht (Entscheidung in server.js `doPlaySpell`: `matchedPrefersAddl`).
     preferOverMainAction: true,
+    onConsume: (e, spieler, inst) => { inst.counters._fsVerbraucht = e.gs.turn; },
     filter: buildFilter(engine, pi, heroIdx, feld),
   });
 
@@ -122,6 +145,9 @@ function setupAdditionalAction(engine, pi, heroIdx, feld = pi) {
 
 module.exports = {
   activeIn: ['ability'],
+  eigeneStufe: getFriendshipLevel, eigeneVerbraucht, sperreNachStufe1,   // für Lizbeths geliehene Friendship
+  /** Friendship-Stufe hinter der gerade verbrauchten Zusatzaktion (server.js `doPlaySpell`: Lv1 sperrt weitere Support Magic Spells). */
+  friendshipStufeDerZusatzaktion: (engine, inst) => (inst?.counters?._aaLastConsumed?.startsWith(ADDITIONAL_TYPE_PREFIX) ? getFriendshipLevel(engine, inst.owner, inst.heroIdx) : 0),
   // `castTriggersDraw`: Diese Ability zieht Karten, wenn IHR Held einen
   // passenden Spell (Schule unten) über die Zusatz-Aktion einsetzt —
   // Lv2: 1 Karte, Lv3: 3 Karten. Konsumiert vom Caster-Draw-Kontext in
@@ -170,7 +196,10 @@ module.exports = {
         && engine.istWirksameAbility(c));
       if (rest && !rest.counters.aaGrants) rest.counters.aaGrants = {};
       for (const k of typen) {
-        if (rest) rest.counters.aaGrants[k] = grants[k];
+        if (rest) {
+          rest.counters.aaGrants[k] = grants[k];
+          rest.counters._fsVerbraucht = inst.counters._fsVerbraucht; rest.counters._aaLastConsumed = inst.counters._aaLastConsumed;
+        }
         delete grants[k];   // die abgegangene Instanz bleibt in `cardInstances` (Zone Ablage) — sie darf keine Zusatzaktion mehr geben
       }
       if (rest) engine._syncAAMirror(rest);
@@ -312,8 +341,7 @@ module.exports = {
     });
     const feld = ctx.cardHeroOwner ?? ctx.cardOwner;
     if (getFriendshipLevel(engine, feld, ctx.cardHeroIdx) === 1 && hasSpellSchool(info.spellCardData, 'Support Magic')) {
-      const ps = engine.gs.players[ctx.cardOwner];
-      if (ps) { ps.supportSpellLocked = true; engine.log('support_spell_locked', { player: ps.username, by: 'Friendship' }); }
+      sperreNachStufe1(engine, ctx.cardOwner);
     }
     await module.exports.hooks.afterSpellResolved(ctx);   // Lv2/Lv3: Thalia-Prüfung, Funkeln, Ziehen — derselbe Pfad wie beim aufgelösten Spell
   },

@@ -72,10 +72,10 @@ const TARGET_LEVEL   = 1;
 const MAX_PLACEMENTS = 3;
 
 /** True iff the discard pile has at least one Lv1 Creature. */
-function hasEligibleCreature(ps, cardDB) {
+function hasEligibleCreature(engine, pi, ps, cardDB) {
   return (ps.discardPile || []).some(cn => {
     const cd = cardDB[cn];
-    return cd && isSummonablePileCreature(cd) && (cd.level ?? 0) === TARGET_LEVEL;   // stufe-ok: Kreatur (isSummonablePileCreature davor)
+    return cd && isSummonablePileCreature(cd) && engine.kreaturStufeIn(pi, cn, 'discard') === TARGET_LEVEL;
   });
 }
 
@@ -120,11 +120,11 @@ module.exports = {
     const ps     = engine.gs.players[pi];
     if (!ps) return false;
     const cardDB = engine._getCardDB();
-    if (!hasEligibleCreature(ps, cardDB)) return false;
+    if (!hasEligibleCreature(engine, pi, ps, cardDB)) return false;
     // W62a: je Karte — die Zone einer gleichnamigen Creature zaehlt mit Alice-Teilung mit.
     return [...new Set(ps.discardPile)].some(cn => {
       const cd = cardDB[cn];
-      return cd && isSummonablePileCreature(cd) && (cd.level ?? 0) === TARGET_LEVEL && collectFreeZones(engine, pi, cn).length > 0;   // stufe-ok: Kreatur (isSummonablePileCreature davor)
+      return cd && isSummonablePileCreature(cd) && engine.kreaturStufeIn(pi, cn, 'discard') === TARGET_LEVEL && collectFreeZones(engine, pi, cn).length > 0;
     });
   },
 
@@ -144,7 +144,7 @@ module.exports = {
     for (const cn of (ps.discardPile || [])) {
       if (!engine.darfAusAblageAufsFeld(cn)) continue;   // v1389
       const cd = cardDB[cn];
-      if (!cd || !isSummonablePileCreature(cd) || (cd.level ?? 0) !== TARGET_LEVEL) continue;   // stufe-ok: Kreatur
+      if (!cd || !isSummonablePileCreature(cd) || engine.kreaturStufeIn(pi, cn, 'discard') !== TARGET_LEVEL) continue;
       if (!counts[cn] && collectFreeZones(engine, pi, cn).length === 0) continue;
       counts[cn] = (counts[cn] || 0) + 1;
     }

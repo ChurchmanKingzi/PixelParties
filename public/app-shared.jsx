@@ -10435,7 +10435,7 @@ function TTHeader({ card, name, level, levelBonus, basis, baseChips }) {
         {card.subtype && <TTChip>{window.ppT(card.subtype)}</TTChip>}
         {card.archetype && <TTChip>{window.ppT(card.archetype)}</TTChip>}
         {card.archetype2 && <TTChip>{window.ppT(card.archetype2)}</TTChip>}
-        {level != null && <TTChip color={levelBonus > 0 ? '#d6b3f9' : undefined}>{basis ? 'Base Lv ' : 'Lv '}{level}{levelBonus > 0 ? ` (+${levelBonus})` : ''}</TTChip>}
+        {level != null && <TTChip color={levelBonus > 0 ? '#d6b3f9' : undefined}>{basis ? 'Base Lv ' : 'Lv '}{level}{levelBonus ? ` (${levelBonus > 0 ? '+' : ''}${levelBonus})` : ''}</TTChip>}
         {schools.map(sc => <TTChip key={sc} color={TT_SCHOOL_COLORS[sc]}>{window.ppT(sc)}</TTChip>)}
         {(baseChips || []).map(b => <TTChip key={b.label} color={b.color}>{b.label} {b.value}</TTChip>)}
       </div>

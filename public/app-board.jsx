@@ -608,7 +608,7 @@ function BoardCard({ cardName, scroll, alsAnhaengsel, faceDown, flipped, label, 
           border: '1px solid ' + (stampBonus > 0 ? '#b278ed' : 'rgba(255,255,255,0.3)'),
           pointerEvents: 'none', zIndex: 4,
           boxShadow: stampBonus > 0 ? '0 0 6px rgba(178,120,237,.6)' : 'none',
-        }}>Lv {effectiveLevel}{stampBonus > 0 ? ` (+${stampBonus})` : ''}</div>
+        }}>Lv {effectiveLevel}{stampBonus > 0 ? ` (+${stampBonus})` : stampBonus < 0 ? ` (−${-stampBonus})` : ''}</div>
       )}
       {hp != null && maxHp != null && hp > maxHp && (
         <div className="board-card-overheal-barrier" />
@@ -661,7 +661,7 @@ function BoardZone({ type, cards, label, faceDown, flipped, stackLabel, children
     const cd = CARDS_BY_NAME[topCardName];
     if (!cd || cd.cardType !== 'Creature' || cd.level == null) return null;
     const stamp = ownerLetheStamps?.[type]?.[cards.length - 1] || 0;
-    return { effectiveLevel: (cd.level || 0) + stamp, stampBonus: stamp };
+    return { effectiveLevel: Math.max(0, (cd.level || 0) + stamp), stampBonus: stamp };
   })();
   // BoardZone-level hover dispatch. The shared pile-hover tooltip
   // (rendered at the page root) accepts EITHER a bare card-name string
@@ -38401,9 +38401,9 @@ function PileSearchModal({ title, cards, onClose, preserveOrder = false, eingang
                 // pro Karte, nicht mehr das Maximum ueber den Namen).
                 const isCreature = card.cardType === 'Creature' && card.level != null;
                 const stamp = (isCreature && ownerLetheStamps?.[idx]) || 0;
-                const effectiveLevel = isCreature ? (card.level || 0) + stamp : null;
+                const effectiveLevel = isCreature ? Math.max(0, (card.level || 0) + stamp) : null;
                 const stapelRar = (rarities && rarities[idx]) || null;   // Rarity DIESES Stapelplatzes (null = Common)
-                const displayCard0 = stamp > 0
+                const displayCard0 = stamp !== 0
                   ? { ...card, level: effectiveLevel, _liveLevel: effectiveLevel, _stampBonus: stamp }
                   : card;
                 const displayCard = stapelRar ? { ...displayCard0, rarity: stapelRar } : displayCard0;
@@ -38447,7 +38447,7 @@ function PileSearchModal({ title, cards, onClose, preserveOrder = false, eingang
                         border: '1px solid ' + (stamp > 0 ? '#b278ed' : 'rgba(255,255,255,0.3)'),
                         pointerEvents: 'none', zIndex: 5,
                         boxShadow: stamp > 0 ? '0 0 6px rgba(178,120,237,.6)' : 'none',
-                      }}>Lv {effectiveLevel}{stamp > 0 ? ` (+${stamp})` : ''}</div>
+                      }}>Lv {effectiveLevel}{stamp > 0 ? ` (+${stamp})` : stamp < 0 ? ` (−${-stamp})` : ''}</div>
                     )}
                   </div>
                 );
@@ -65452,7 +65452,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         };
         const effectiveLevelFor = (entry, cardData) => {
           if (!cardData || cardData.cardType !== 'Creature' || cardData.level == null) return null;
-          return (cardData.level || 0) + stampForEntry(entry, cardData);
+          return Math.max(0, (cardData.level || 0) + stampForEntry(entry, cardData));
         };
         return (
           <div className="modal-overlay" onClick={ep.cancellable !== false ? () => respondToPrompt({ cancelled: true }) : undefined}>
@@ -65522,7 +65522,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   if (!card) return null;
                   const stamp = stampForEntry(entry, card);
                   const effLvl = effectiveLevelFor(entry, card);
-                  const displayCard = stamp > 0 && effLvl != null
+                  const displayCard = stamp !== 0 && effLvl != null
                     ? { ...card, level: effLvl, _liveLevel: effLvl, _stampBonus: stamp }
                     : card;
                   // ── v967: Galerie mit NICHT waehlbaren Eintraegen ──
@@ -65556,7 +65556,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                           border: '1px solid ' + (stamp > 0 ? '#b278ed' : 'rgba(255,255,255,0.3)'),
                           pointerEvents: 'none', zIndex: 5,
                           boxShadow: stamp > 0 ? '0 0 6px rgba(178,120,237,.6)' : 'none',
-                        }}>Lv {effLvl}{stamp > 0 ? ` (+${stamp})` : ''}</div>
+                        }}>Lv {effLvl}{stamp > 0 ? ` (+${stamp})` : stamp < 0 ? ` (−${-stamp})` : ''}</div>
                       )}
                       {entry.count != null && (
                         <div style={ep.emphasizeCount ? {

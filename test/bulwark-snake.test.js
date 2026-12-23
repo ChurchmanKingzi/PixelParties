@@ -79,14 +79,14 @@ test('Jede Quelle: auch Rückstoß/„other"-Schaden und Status; ohne Schlange u
   assert.equal(verlust(u), 30);
 });
 
-test('Nicht verringerbar/negierbar: spätere Senkungen und Negation prallen ab (Hook-Verträge)', () => {
+test('Nicht verringerbar: spätere Senkungen prallen ab, eine vollständige Negation nicht (Hook-Verträge)', () => {
   const s = loadCardEffect(CARD);
   const t = neu();
   const calls = [];
   const ctx = { card: t.schlange, _engine: t.e, target: t.ich.heroes[0], amount: 30,
     becomeAmount(n) { calls.push(['become', n]); this.amount = n; }, lockReduction() { calls.push(['lock']); }, setFlag(k, v) { calls.push(['flag', k, v]); } };
   s.hooks.beforeDamage(ctx);
-  assert.deepEqual(calls, [['become', 80], ['lock'], ['flag', 'cannotBeNegated', true]]);
+  assert.deepEqual(calls, [['become', 80], ['lock'], ['flag', '_nurSenkungsfest', true]]);
   // schon unverringerbarer, höherer Schaden: die Engine weist die Senkung ab (amount bleibt) → keine Sperr-Flags nötig
   const c2 = []; const ctx2 = { card: t.schlange, _engine: t.e, target: t.ich.heroes[0], amount: 150,
     becomeAmount() { /* abgewiesen */ }, lockReduction() { c2.push('lock'); }, setFlag() { c2.push('flag'); } };

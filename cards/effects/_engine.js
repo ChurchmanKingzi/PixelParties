@@ -42,6 +42,7 @@ const OPFER_REVIVE_HALTEPUNKTE = new Set(['afterAllStatusDamage', 'afterSpellRes
 const STATUS_ABGLEICH_HOOKS = new Set(['onHeroKO', 'onCardEnterZone', 'onCardLeaveZone', 'onTurnStart']);
 const { handSizeWithoutResolving, handIndicesWithoutResolving } = require('./_hand-resolve');   // v1288 (+ Z4: Handindizes ohne aufloesende Karte)
 const { loadCardEffect, nameToFile } = require('./_loader');
+const Stufenmarken = require('./_stufenmarken');   // dauerhafte Stufenmarken je Kartenkopie (Rocky Slime)
 const { schoolSpellSeenThisTurn } = require('./_log-scan-shared');   // Rubin 15.12.2026: „schon ein Spell der Schule diesen Zug?"
 const { isSeat, opponentOfGs, opponentsOfGs, playerCountGs } = require('./_opp');   // N-Spieler-Umbau
 const { gainedNames, heroScriptsOf, heroScriptOf, eigenesHeldenSkript } = require('./_gained-effects-shared');
@@ -1008,6 +1009,15 @@ class GameEngine {
         if (!inst || !value) return;
         if (!inst.counters) inst.counters = {};
         inst.counters.level = (inst.counters.level || 0) + value;   // stufe-ok: Kreaturen-Level-Zähler (counters.level), keine Spell-Stufe
+      },
+    });
+    // Anteil der dauerhaften Stufenmarke (`_stufenmarken.js`) an `_handLevelOffsets` — wandert mit der Kopie aufs Brett (`counters._stufenMarke`).
+    this.registerHandIndexedField('_handLevelOffsetsMarke', {
+      kind: 'value',
+      onCardSummonedFromHand: ({ inst, value }) => {
+        if (!inst || !value) return;
+        inst.counters = inst.counters || {};
+        inst.counters._stufenMarke = (inst.counters._stufenMarke || 0) + value;   // engine-direkt-ok: Markenübertrag der Handkopie auf die Brettinstanz
       },
     });
     // Play Money's per-instance per-turn Artifact cost reductions.
@@ -2672,6 +2682,7 @@ class GameEngine {
   }
 
   _rarityTake(pi, key, start, count) {
+    if (this.gs?._stufenMarken) Stufenmarken.weg(this, pi, key, start, count);   // dauerhafte Stufenmarken je Kopie (Rocky Slime)
     if (this._fastMode || this._inMctsSim) return;
     const ps = this.gs?.players?.[pi];
     if (!ps || !ps.rarityLedger) return;
@@ -4312,6 +4323,8 @@ class GameEngine {
       // korrekte Ruling: die Effekte der aszendierten Form überschreiben
       // die der schwächeren Form (Regelheft, Ascended Heroes).
       if (typeof hookFn !== 'function') continue;
+      await this._leihVorrangAusfuehren(card, hookName, hookCtx, 'vor');
+      if (hookCtx.cancelled) break;
       // Spielgestalter 23.12.2026 (Chaorc Rider Warg): „That Creature is treated as having been sacrificed" — ab da gilt sie als geopfert, nicht mehr als vom Gegner besiegt
       // (zweiter Rider Warg, Core Explosion, Loyal Shepherd … sehen den Opfernden als Quelle).
       if (hookName === 'onCreatureDeath' && hookCtx.creature?._alsGeopfertVon != null) hookCtx.source = { name: 'Chaorc Rider Warg', owner: hookCtx.creature._alsGeopfertVon, controller: hookCtx.creature._alsGeopfertVon, heroIdx: -1 };
@@ -4533,6 +4546,7 @@ class GameEngine {
       if (!hookCtx._isLizbethMirror && (card.zone === 'ability' || this.supportAbilityLebt(card)) && card.heroIdx >= 0) {
         await this._fireLizbethMirrorIfApplicable(card, hookFn, hookName, hookCtx);
       }
+      await this._leihVorrangAusfuehren(card, hookName, hookCtx, 'nach');
 
       // If this hook created pending triggers, collect them
       if (ctx._triggers?.length) {
@@ -5138,9 +5152,14 @@ class GameEngine {
        * wirken. Die Engine klemmt den Endbetrag zusaetzlich NACH den Boni, die die Hook-Runde umgehen (`_flatBonus`: Darge-Pfeile, Niu) auf N. `cannotBeReduced` hat Vorrang (kein Senken).
        * Anders als `setAmount` loescht es keine fremden Senkungen — sonst haenge das Ergebnis davon ab, ob die Abzugs-Karte vor oder nach der Shrink-Karte laeuft.
        */
-      becomeAmount(n) {
+      becomeAmount(n, opt) {
         if (hookCtx.amount === undefined) return;
-        if (hookCtx.cannotBeReduced && n < engine._projectedAmount(hookCtx)) return;
+        // `{ endgueltig: true }` (Bulwark Snake): auch schon gesammelte SENKUNGEN anderer Karten verfallen, ebenso deren Sperre „nicht weiter senkbar" (Dichotomy, Tempeste) — nur vom Treffer
+        // selbst her unverringerbarer/unnegierbarer Schaden (Ida, Club of Gobbo, True Damage) wird nicht gesenkt.
+        if (opt && opt.endgueltig) {
+          if ((hookCtx.cannotBeNegated || hookCtx._unreduzierbar || hookCtx.trueDamage) && n < engine._projectedAmount(hookCtx)) return;
+          hookCtx._mul = 1; hookCtx._flat = 0; hookCtx._kMul = 1; hookCtx._kFlat = 0;
+        } else if (hookCtx.cannotBeReduced && n < engine._projectedAmount(hookCtx)) return;
         hookCtx.amount = n;
         if ((hookCtx._mul ?? 1) > 1) hookCtx._mul = 1;
         if ((hookCtx._flat || 0) > 0) hookCtx._flat = 0;
@@ -9247,7 +9266,7 @@ class GameEngine {
     if (hero.statuses?.shielded || hero.buffs?.gou_protected) return true;
     // Effekt-Immunität (Escape Device …) und Zielschutz „cannot be chosen or HIT" (Dive Down, Jetpack …): gelten nicht für Status-Ticks (wie der Schadenspfad).
     if (type !== 'status' && type !== 'burn' && type !== 'poison') {
-      if (this._immunGegenSchaden(physOwner, heroIdx, source)) return true;
+      if (this.hasEffectImmunity(physOwner, heroIdx, source)) return true;
       try {
         if (this.heroBlocksTargeting(physOwner, heroIdx, {
           sourceData: qName ? this._getCardDB()[qName] : null, damageType: type, cardName: qName || null, source,
@@ -10646,16 +10665,6 @@ class GameEngine {
   }
 
   /**
-   * Hält eine Effekt-Immunität den SCHADEN dieser Quelle vom Helden ab? Nicht, solange in einer seiner Support Zones eine aktive Creature mit `schadenAmHeldenUnnegierbar: true` steht
-   * (Bulwark Snake: „cannot be reduced or negated in any way") — die übrigen Effekte der Quelle fragen weiter `hasEffectImmunity` und bleiben aus.
-   */
-  _immunGegenSchaden(playerIdx, heroIdx, sourceObj) {
-    if (!this.hasEffectImmunity(playerIdx, heroIdx, sourceObj)) return false;
-    return !(this.cardInstances || []).some(inst => inst.zone === 'support' && !inst.faceDown && inst.heroIdx === heroIdx && this.physicalSide(inst) === playerIdx
-      && loadCardEffect(inst.counters?._effectOverride || inst.name)?.schadenAmHeldenUnnegierbar && !this.isCardPassiveDormant(inst));
-  }
-
-  /**
    * ★ Z2 (A03-02): Ende der Aufloesung — Effekt-Immunitaeten (Helden UND
    * Kreaturen, gleiche Liste) gelten „fuer diese Aufloesung" und enden
    * mit ihr, nicht erst am naechsten Zielfenster oder Zugbeginn
@@ -11021,7 +11030,7 @@ class GameEngine {
     if (target && target.hp !== undefined && amount > 0 && !IMMUNITY_SKIP_TYPES.has(type)) {
       const immOwner = this._findHeroOwner(target);
       const immHeroIdx = immOwner >= 0 ? (this.gs.players[immOwner]?.heroes || []).indexOf(target) : -1;
-      if (immHeroIdx >= 0 && this._immunGegenSchaden(immOwner, immHeroIdx, source)) {
+      if (immHeroIdx >= 0 && this.hasEffectImmunity(immOwner, immHeroIdx, source)) {
         this.log('effect_immunity', { hero: target?.name, source: source?.name || null });
         return { dealt: 0, cancelled: true, effectImmune: true };
       }
@@ -11086,7 +11095,7 @@ class GameEngine {
         // Folgehooks. Andere Ziele derselben Karte bleiben betroffen.
         // (Der Zielschutz „or HIT" steht seit v1193 in einem eigenen
         // Block weiter oben — siehe dort.)
-        if (tgtHeroIdx >= 0 && this._immunGegenSchaden(tgtOwner, tgtHeroIdx, source)) {
+        if (tgtHeroIdx >= 0 && this.hasEffectImmunity(tgtOwner, tgtHeroIdx, source)) {
           this.log('effect_immunity', {
             hero: target?.name, source: source?.name || null,
           });
@@ -11125,7 +11134,7 @@ class GameEngine {
             return { dealt: 0, cancelled: true, surpriseNegated: true };
           }
           // ★ Welle 6b (Man-Eater Birds): die Surprise hat nur DIESEN Helden gegen die Quelle immun gemacht (kein `effectNegated`) — der Treffer entfällt, andere Ziele bleiben.
-          if (this._immunGegenSchaden(tgtOwner, tgtHeroIdx, source)) {
+          if (this.hasEffectImmunity(tgtOwner, tgtHeroIdx, source)) {
             this.log('effect_immunity', { hero: target?.name, source: source?.name || null });
             return { dealt: 0, cancelled: true, effectImmune: true };
           }
@@ -11141,7 +11150,7 @@ class GameEngine {
       if (rfIdx >= 0) {
         await this._rxTrefferFenster([{ type: 'hero', owner: rfOwner, heroIdx: rfIdx, cardName: target.name }], source,
           { damageType: type, schaden: amount, cannotBeNegated: opts?.cannotBeNegated === true });
-        if (this._immunGegenSchaden(rfOwner, rfIdx, source)) {
+        if (this.hasEffectImmunity(rfOwner, rfIdx, source)) {
           this.log('effect_immunity', { hero: target?.name, source: source?.name || null });
           return { dealt: 0, cancelled: true, effectImmune: true };
         }
@@ -11494,7 +11503,7 @@ class GameEngine {
     // Piercing-Marken gesetzt haben. True Damage (`actionDealTrueDamage`)
     // prueft sie gar nicht mehr.
     if (target?.hp !== undefined && hookCtx.amount > 0
-        && !hookCtx.cannotBeNegated && !hookCtx.cannotBeReduced
+        && !hookCtx.cannotBeNegated && (!hookCtx.cannotBeReduced || hookCtx._nurSenkungsfest)
         && this._isHeroSelfDamageImmune(target)) {
       this.log('damage_blocked', { target: this._heroLabel(target), reason: 'self_damage_immune' });
       this._flashHeroDamageZero(target);
@@ -11522,7 +11531,7 @@ class GameEngine {
       const _fruehBetrag = this._projectedAmount(hookCtx);
       if (_fruehBetrag > 0) {
         const _fr = await this._checkPreDamageHandReactions(target, source, _fruehBetrag, type,
-          { early: true, cannotBeNegated: !!hookCtx.cannotBeNegated, cannotBeReduced: !!hookCtx.cannotBeReduced });
+          { early: true, cannotBeNegated: !!hookCtx.cannotBeNegated, cannotBeReduced: !!hookCtx.cannotBeReduced, nurSenkungsfest: !!hookCtx._nurSenkungsfest });
         if (_fr && typeof _fr.multiplier === 'number' && _fr.multiplier < 1 && !hookCtx.cannotBeReduced && !hookCtx.cannotBeNegated) {
           hookCtx._mul = (hookCtx._mul ?? 1) * _fr.multiplier;
           hookCtx._kMul = (hookCtx._kMul ?? 1) * _fr.multiplier;
@@ -11544,7 +11553,7 @@ class GameEngine {
       for (const [, buffData] of Object.entries(target.buffs)) {
         if (buffData.damageMultiplier != null) {
           if (hookCtx.cannotBeNegated && !(buffData.damageMultiplier > 1)) continue;
-          if (hookCtx.cannotBeReduced && buffData.damageMultiplier < 1) continue;
+          if (hookCtx.cannotBeReduced && buffData.damageMultiplier < 1 && !(hookCtx._nurSenkungsfest && buffData.damageMultiplier === 0)) continue;
           if (buffData.damageMultiplier === 0) hookCtx._verhindert = true;   // „takes no damage": kein `_flatBonus` darauf
           hookCtx._mul = (hookCtx._mul ?? 1) * buffData.damageMultiplier;
           hookCtx._kMul = (hookCtx._kMul ?? 1) * buffData.damageMultiplier;   // W50a: Buff-Senkung (Cloudy …) zaehlt fuer den Kettenbetrag
@@ -11806,7 +11815,7 @@ class GameEngine {
     let _nachTrefferKarte = null;   // Elixir of Rage: Nachlauf-Karte dieses Treffers (siehe `_checkPreDamageHandReactions`)
     if (target && target.hp !== undefined && hookCtx.amount > 0) {
       const reactRes = await this._checkPreDamageHandReactions(target, source, hookCtx.amount, type,
-        { cannotBeNegated: !!hookCtx.cannotBeNegated, cannotBeReduced: !!hookCtx.cannotBeReduced });
+        { cannotBeNegated: !!hookCtx.cannotBeNegated, cannotBeReduced: !!hookCtx.cannotBeReduced, nurSenkungsfest: !!hookCtx._nurSenkungsfest });
       if (reactRes.nachTreffer) _nachTrefferKarte = reactRes.nachTreffer;
       // Piercing override (Ida etc.) — `cannotBeNegated` vetoes a full
       // negation; `cannotBeReduced` vetoes a reducing amount override
@@ -11833,7 +11842,7 @@ class GameEngine {
         return { dealt: 0, cancelled: true, healedInstead: true };
       } else if (reactRes.amountOverride !== undefined) {
         const wouldReduce = reactRes.amountOverride < hookCtx.amount;
-        if (wouldReduce && hookCtx.cannotBeReduced) {
+        if (wouldReduce && hookCtx.cannotBeReduced && !(hookCtx._nurSenkungsfest && !(reactRes.amountOverride > 0))) {
           this.log('piercing_override', { source: source?.name, reason: 'pre_damage_reduction' });
         } else {
           this.log('pre_damage_reaction_amount_override', {
@@ -11860,7 +11869,7 @@ class GameEngine {
         return { dealt: 0, cancelled: true };
       } else if (oppReactRes.amountOverride !== undefined) {
         const wouldReduce = oppReactRes.amountOverride < hookCtx.amount;
-        if (wouldReduce && hookCtx.cannotBeReduced) {
+        if (wouldReduce && hookCtx.cannotBeReduced && !(hookCtx._nurSenkungsfest && !(oppReactRes.amountOverride > 0))) {
           this.log('piercing_override', { source: source?.name, reason: 'opp_pre_damage_reduction' });
         } else {
           this.log('opp_pre_damage_reaction_amount_override', {
@@ -16746,6 +16755,7 @@ class GameEngine {
       const j = Math.floor(Math.random() * (i + 1));
       [deck[i], deck[j]] = [deck[j], deck[i]];
     }
+    Stufenmarken.gemischt(this, playerIdx, deckType === 'potion' ? 'pd' : 'md');
     // Shuffling the main deck destroys any Premonition-stash visibility
     // on the top — the public-knowledge top cards are no longer at the
     // top, so clear the tracker. Potion-deck shuffles don't touch it.
@@ -20738,7 +20748,8 @@ this._deathWatch = (this._deathWatchStack || []).length
    * @param {object} [o]  { fromHand: Karte kam aus der Hand, mitOpfer: durch ein Opfer beschworen (Drowned Remains), besitzer: Stapelbesitzer (sonst der Instanz) }
    */
   async eigenLandungNegiert(inst, pi, o = {}) {
-    // `o.alsKreatur`: eine echte Karte, die auf dem Brett zur Creature wird (Boulder in a Bottle); negiert geht sie als Token mit Karte darunter in den Gelöscht-Stapel, nie ins Main Deck.
+    // `o.alsKreatur`: eine echte Karte, die auf dem Brett zur Creature wird (Boulder in a Bottle); negiert geht sie als Token mit Karte darunter in den Gelöscht-Stapel;
+    // „shuffle into the deck“ (Off Duty) mischt eine Potion ins Potion Deck (Spielgestalter 23.12.2026).
     if (!inst || this._inMctsSim || !this._placementReactorHeld(pi) || (!o.alsKreatur && (this.isTokenCard(inst) || !hasCardType(this._getCardDB()[inst.name], 'Creature')))) return false;
     this.sync();
     const _aeussere = this._inReactionCheck;
@@ -20753,7 +20764,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const stapel = o.besitzer ?? this.kartenBesitzerVon(inst);
     await this._negatedPlacementRoute(inst.name, isSeat(this, stapel) ? stapel : pi, 'support', {
       zoneOwner: this.physicalSide(inst), hostHeroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, instId: inst.id,
-    }, o.alsKreatur ? { ...k, negatedToDeck: false, negatedToDeleted: true } : k);
+    }, o.alsKreatur && !k.negatedToDeck ? { ...k, negatedToDeleted: true } : k);
     return true;
   }
 
@@ -22132,10 +22143,11 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Vorab-Flug und überspringt, was hier schon gefragt wurde (`inst._ersatzGefragt`). Aufrufer räumen `_ersatzGefragt` nach dem Abgang weg (`_ersatzFensterEnde`).
    * Setzt ein Skript `_returnToHand`, nennt es zusätzlich `_heimkehrFlug = 'ersatz'` (kein Vorab-Flug zur Ablage, der Handflug läuft ohne Funken).
    */
-  /** Mehrere Karten verlassen das Brett durch EINEN Effekt gleichzeitig: `fn` räumt sie ab, Ersatz-Fenster (`onAbgangErsatz`) fragen dabei nur einmal für alle (`engine._abgangGruppe.insts`). */
+  /** Mehrere Karten verlassen das Brett durch EINEN Effekt gleichzeitig: `fn` räumt sie ab, Ersatz-Fenster (`onAbgangErsatz`) fragen dabei nur einmal für alle (`engine._abgangGruppe.insts`).
+   *  `insts === null`: die Karten stehen noch nicht fest (Einzelwahl-Schleifen: Weapon Storm, Breaking Strike) — die erste Antwort gilt für jede weitere, die `fn` abräumt. */
   async gemeinsamerAbgang(insts, fn) {
     const vorher = this._abgangGruppe;
-    this._abgangGruppe = { insts: (insts || []).filter(Boolean) };
+    this._abgangGruppe = { insts: (insts || []).filter(Boolean), offen: insts === null };
     try { return await fn(); } finally { this._abgangGruppe = vorher; }
   }
 
@@ -23242,10 +23254,14 @@ this._deathWatch = (this._deathWatchStack || []).length
       };
       def('_skulltopSchutz', true);
       def('push', function (...items) { return Array.prototype.push.apply(this, filtern(items)); });
-      def('unshift', function (...items) { return Array.prototype.unshift.apply(this, filtern(items)); });
+      def('unshift', function (...items) { const rein = filtern(items); Stufenmarken.obenauf(engine, rein); return Array.prototype.unshift.apply(this, rein); });
+      // Stufenmarken: von der Spitze gezogen = genau diese Kopie; aus der Mitte geholt (Suche) = die gesenkte (`_stufenmarken.js`)
+      const vonOben = (n) => Stufenmarken.weg(engine, pi, feld === 'mainDeck' ? 'md' : 'pd', 0, n);
+      def('shift', function () { vonOben(1); return Array.prototype.shift.call(this); });
       const origSplice = Array.prototype.splice;
       def('splice', function (start, del, ...items) {
-        if (arguments.length > 2 && !(del > 0)) return origSplice.call(this, start, del, ...filtern(items));   // reines Einfügen
+        if (arguments.length > 2 && !(del > 0)) { const rein = filtern(items); if (start === 0) Stufenmarken.obenauf(engine, rein); return origSplice.call(this, start, del, ...rein); }   // reines Einfügen
+        if (start === 0 && del > 0) vonOben(del);
         return origSplice.apply(this, arguments);
       });
     }
@@ -25691,6 +25707,26 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     await this.runHooks(HOOKS.AFTER_LEVEL_CHANGE, { targetCard: card, delta: finalDelta, newLevel: card.counters.level });   // stufe-ok: Kreaturen-Level-Zähler (counters.level), keine Spell-Stufe
     this.sync();
+  }
+
+  /**
+   * Aktuelle Stufe einer Creature `name` in Hand oder Stapel von `pi` (`ort`: 'hand' | 'deck' | 'discard' | 'deleted'): Elven Forager, Lethe, dauerhafte Stufenmarken …
+   * Mehrere Kopien: die günstigste. `idx` = genau dieser Platz (oberste Deckkarte).
+   */
+  kreaturStufeIn(pi, name, ort, idx = null) {
+    const cd = this._getCardDB()[name];
+    if (!cd) return 0;
+    if (ort !== 'hand') return this.effectiveCardLevel(cd, pi, { pileSide: ort, ...(Number.isInteger(idx) ? { pileIdx: idx } : {}) });
+    const plaetze = (this.gs.players[pi]?.hand || []).map((n, i) => (n === name ? i : -1)).filter(i => i >= 0);
+    return plaetze.length ? Math.min(...plaetze.map(i => this.effectiveCardLevel(cd, pi, { handIdx: i }))) : this.effectiveCardLevel(cd, pi);
+  }
+
+  /** „Permanently reduce its level by N" (Rocky Slime): die Senkung bleibt für den Rest des Spiels an DIESER Kopie, in jeder Zone (`_stufenmarken.js`). `ziel` = { inst } | { pi, handIdx }. */
+  async stufeDauerhaftSenken(ziel, n, opts = {}) {
+    if (!ziel.inst) return Stufenmarken.senken(this, ziel, n);
+    const vorher = ziel.inst.counters.level || 0;   // stufe-ok: Kreaturen-Level-Zähler (counters.level), keine Spell-Stufe
+    await this.actionChangeLevel(ziel.inst, -n, opts);
+    return Stufenmarken.senken(this, ziel, vorher - (ziel.inst.counters.level || 0));   // stufe-ok: Kreaturen-Level-Zähler (counters.level), keine Spell-Stufe
   }
 
   /**
@@ -37173,13 +37209,20 @@ this._deathWatch = (this._deathWatchStack || []).length
       const istAbility = cd && hasCardType(cd, 'Ability');
       mitnehmen.push({
         zone: ZONES.SUPPORT, zoneKey: 'support', zi: inst.zoneSlot,
-        kartenName: inst.name, ziel: (istAbility || opts.supportPile === 'deleted') ? 'deleted' : 'discard',
+        kartenName: inst.name, ziel: (istAbility || opts.supportPile === 'deleted') ? 'deleted' : 'discard', inst,
       });
     }
 
+    // Ersatz-Fenster (Spirit of the Shattered Trident) vor den Flügen, EINE Frage für alles, was mitgeht
+    const mitgehend = mitnehmen.map(m => m.inst).filter(Boolean);
+    await this.gemeinsamerAbgang(mitgehend, async () => {
+      for (const m of mitnehmen) {
+        if (m.inst) await this._abgangErsatzFenster(m.inst, { fromZone: ZONES.SUPPORT, fromOwner: this.physicalSide(m.inst), fromHeroIdx: heroIdx, fromZoneSlot: m.inst.zoneSlot, toZone: m.ziel, source: { name: sourceName, owner: opts.sourceOwner }, sourceOwner: opts.sourceOwner });
+      }
+    });
     for (let i = 0; i < mitnehmen.length; i++) {
       const { zone, zoneKey, zi, kartenName, ziel } = mitnehmen[i];
-      this._broadcastEvent('play_pile_transfer', {
+      if (!mitnehmen[i].inst?._returnToHand) this._broadcastEvent('play_pile_transfer', {
         owner: playerIdx, cardName: kartenName,
         from: zoneKey, to: ziel,
         fromHeroIdx: heroIdx, fromSlotIdx: zi,
@@ -37189,6 +37232,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         && c.heroIdx === heroIdx && c.zoneSlot === zi && c.name === kartenName);
       if (inst) {
         await this.actionMoveCard(inst, ziel, -1, -1, { sourceName, _equipGrund: 'hostRemoved' });   // W52a: Grund fuer `onEquipLost`
+        this._ersatzFensterEnde(inst);
       } else {
         const liste = zoneKey === 'ability'
           ? ps.abilityZones[heroIdx][zi] : ps.supportZones[heroIdx][zi];
@@ -46653,7 +46697,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ Spielgestalter-Entscheidung 16.11.2026: „Nutzlose" Aktivierungen sind erlaubt — die Reaktionen dieses Fensters (Strong Shield, Bamboo Shield, Escape, Homerun,
     // Sculpture Guards, Spectral Armor) werden AUCH gegen unaufhaltsamen Schaden angeboten (Hinweis in der Frage, `_nutzlosHinweis`); bezahlt/verbraucht wird wie immer, der
     // Treffer geht durch (der Aufrufer verwirft Negation/Senkung bei `cannotBeNegated`/`cannotBeReduced`). Die CPU waehlt solche Aktivierungen weiter nicht (`_nutzlos`).
-    const _hinweisSchaden = this._nutzlosHinweis(opts, 'damage');
+    const _hinweisSchadenAlle = this._nutzlosHinweis(opts, 'damage');
     if (opts.cannotBeNegated && opts.cannotBeReduced) {
       this.log('pre_damage_reactions_unstoppable', {
         target: this._heroLabel(target), source: source?.name, reason: 'unstoppable_damage',
@@ -46755,6 +46799,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       const srcName = source?.name || 'An effect';
       const heroName = target.name || 'Hero';
       // Nutzlos (nur fuer die CPU-Sperre): Standard = der Treffer ist weder verringer- noch negierbar; eine Karte, die nur negiert (Homerun!) bzw. nur senkt, nennt es selbst (`preDamageUseless`).
+      // Bulwark Snake (`nurSenkungsfest`): negierende Karten wirken — der Hinweis „cannot be reduced“ gehört nur an die reinen Senker.
+      const _hinweisSchaden = opts.nurSenkungsfest && !script.senktNurSchaden && !script.preDamageUseless?.({ cannotBeReduced: true, cannotBeNegated: false }) ? '' : _hinweisSchadenAlle;
       const _nutzlos = !!_hinweisSchaden && (typeof script.preDamageUseless === 'function'
         ? !!script.preDamageUseless({ cannotBeNegated: !!opts.cannotBeNegated, cannotBeReduced: !!opts.cannotBeReduced })
         : !!(opts.cannotBeNegated && opts.cannotBeReduced));
@@ -48498,13 +48544,15 @@ this._deathWatch = (this._deathWatchStack || []).length
    * ★ Spielgestalter 22.12.2026 (Rioting Village × Decapitating Strike …: „Sollten zählen"): eine aus der Hand gespielte Reaction-ATTACK ist eine gespielte Attack und zählt EINMAL in den
    * Attack-Zählern (`zaehleAlsArt`, wie eine aktivierte Attack-Surprise, W47a) — sobald sie ausgespielt ist, auch wenn sie danach negiert wird. Aufrufer: die Hand-Fenster (`_reaktionGespielt`)
    * und das Kettenfenster (`_promptReactionsForChain`). Ein erreichtes Limit sperrt sie vorher in `_canHeroActivateSurprise`.
-   * Ein Reaction-SPELL meldet hier seinen Wirker (`spellOhneAktionMelden`: Forbidden Grimoire).
+   * Ein Reaction-SPELL zählt ebenso in den Spell-Zählern (Spielgestalter 23.12.2026) und meldet hier seinen Wirker (`spellOhneAktionMelden`: Forbidden Grimoire).
    */
   async _reaktionAttackZaehlen(pi, cardName, cardType, casterIdx, casterSeite) {
     await this.spellOhneAktionMelden(pi, Number.isInteger(casterSeite) && casterSeite >= 0 ? casterSeite : pi, casterIdx, cardName);
     this.verbrauchNaechsterSpellRabatt(pi, this._getCardDB()[cardName]);   // Wendy: auch eine Reaction ist „the next Spell you use"
-    if ((cardType || this._getCardDB()[cardName]?.cardType) !== 'Attack') return;
-    await this.zaehleAlsArt('attack', { pi, heroIdx: Number.isInteger(casterIdx) ? casterIdx : -1, heroOwner: Number.isInteger(casterSeite) && casterSeite >= 0 ? casterSeite : pi, name: cardName });
+    const wer = { pi, heroIdx: Number.isInteger(casterIdx) ? casterIdx : -1, heroOwner: Number.isInteger(casterSeite) && casterSeite >= 0 ? casterSeite : pi, name: cardName, reaktion: true };
+    const art = cardType || this._getCardDB()[cardName]?.cardType;
+    if (art === 'Attack') await this.zaehleAlsArt('attack', wer);
+    else if (art === 'Spell') await this.zaehleAlsArt('spell', { ...wer, karte: true });   // Spielgestalter 23.12.2026: „Spells played this turn" zählt auch Reaction-Spells aus der Hand
   }
 
   async _reaktionGespieltKern(ownerIdx, cardName, cardType, extra = {}) {
@@ -49133,6 +49181,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   kreaturLevelJetzt(inst) {
     if (!inst) return 0;
+    if (this.gs._stufenMarken) Stufenmarken.abgleich(this);
     const cd = this.getEffectiveCardData(inst) || this._getCardDB()[inst.name];
     // „This card's level … on the board is reduced by …" (Phatnir, Thrysh): Skriptvertrag `brettStufenSenkung(engine, pi, inst)`
     let ab = 0;
@@ -54961,7 +55010,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     return (hero && hero._wuerfeZug === this.gs.turn) ? (hero._wuerfeZahl || 0) : 0;
   }
 
-  async zaehleAlsArt(art, { pi, heroIdx, heroOwner, name, karte, schule, surprise, ohneLimit }) {   // W47a: `schule` = Zauberschule einer aktivierten Spell-Surprise (Log für Fire Bolts)
+  /** Wie `heldWuerfeDiesenZug`, aber ohne die Reactions, die dieser Held WÄHREND seiner noch laufenden (ungezählten) Karte gespielt hat: die Karte davor bleibt „the first Attack or Spell it uses". */
+  heldWuerfeVorLaufender(hero) {
+    return this.heldWuerfeDiesenZug(hero) - ((hero && hero._wuerfeNebenZug === this.gs.turn) ? (hero._wuerfeNeben || 0) : 0);
+  }
+
+  async zaehleAlsArt(art, { pi, heroIdx, heroOwner, name, karte, schule, surprise, ohneLimit, reaktion }) {   // W47a: `schule` = Zauberschule einer aktivierten Spell-Surprise (Log für Fire Bolts)
     const gs = this.gs;
     const ps = gs?.players?.[pi];
     if (!ps || (art !== 'attack' && art !== 'spell')) return;
@@ -54988,6 +55042,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (hero) {
       hero._wuerfeZahl = (hero._wuerfeZug === gs.turn ? (hero._wuerfeZahl || 0) : 0) + 1;
       hero._wuerfeZug = gs.turn;
+      if (reaktion) {   // Reaction aus der Hand: gezählt mit dem Ausspielen, aufgelöst danach
+        const w = this.laufenderWurf(seite, heroIdx), neben = !!w && ((w.eigen && !w.art) || w.andere > 0);
+        if (neben) { hero._wuerfeNeben = (hero._wuerfeNebenZug === gs.turn ? (hero._wuerfeNeben || 0) : 0) + 1; hero._wuerfeNebenZug = gs.turn; }
+        hero._reaktionErster = !neben && hero._wuerfeZahl === 1 ? { name, turn: gs.turn } : null;   // Cheering Rabbit: sie selbst ist der erste Attack/Spell dieses Zuges
+      } else hero._wuerfeNeben = 0;
     }
     if (art === 'attack') {
       ps.attacksPlayedThisTurn = (ps.attacksPlayedThisTurn || 0) + 1;
@@ -56615,11 +56674,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (i >= 0 && pile[i] === cardName) pile.splice(i, 1);
     }
     const nachDeck = !!kette?.negatedToDeck;
+    const _insPotionDeck = nachDeck && hasCardType(this._getCardDB()[cardName], 'Potion');   // Boulder in a Bottle: „the deck" einer Potion ist das Potion Deck
     const nachGeloescht = !nachDeck && !!kette?.negatedToDeleted;
     if (von) {
       this._broadcastEvent('play_pile_transfer', {
         owner: playerIdx, cardName, from: von,
-        to: nachDeck ? 'deck' : (nachGeloescht ? 'deleted' : 'discard'),
+        to: nachDeck ? (_insPotionDeck ? 'potionDeck' : 'deck') : (nachGeloescht ? 'deleted' : 'discard'),
         ...((von === 'hand' || von === 'creation') && Number.isInteger(handIdx) && handIdx >= 0 ? { fromHandIdx: handIdx } : {}),
         ...(von === 'surprise' && Number.isInteger(vonHeld) ? { fromHeroIdx: vonHeld } : {}),
         ...(von === 'support' && Number.isInteger(vonHeld) ? { fromHeroIdx: vonHeld, fromSlotIdx: opts.slotIdx } : {}),
@@ -56630,9 +56690,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     const pilePs = (source === 'hand' || source === 'handGone') ? this.handKartenBesitzerPs(ps, cardName) : ps;
     const pileIdx = this.gs.players.indexOf(pilePs);
     if (nachDeck) {
-      if (!pilePs.mainDeck) pilePs.mainDeck = [];
-      pilePs.mainDeck.push(cardName);
-      this.shuffleDeck(pileIdx >= 0 ? pileIdx : playerIdx);
+      const deck = _insPotionDeck ? 'potionDeck' : 'mainDeck';
+      if (!pilePs[deck]) pilePs[deck] = [];
+      pilePs[deck].push(cardName);
+      this.shuffleDeck(pileIdx >= 0 ? pileIdx : playerIdx, _insPotionDeck ? 'potion' : 'main');
       this.log('negated_to_deck', { card: cardName, player: pilePs.username, placement: true });
     } else {
       const pile = nachGeloescht ? 'deletedPile' : 'discardPile';
@@ -60586,6 +60647,57 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * ★ Spielgestalter 23.12.2026 (Lizbeth): Eigene und geliehene Kopien derselben Ability teilen EINE Aktivierung (once per turn); Vorrang hat die mit der höchsten Stufe, egal woher sie
+   * kommt. Stufen von `name` am Helden (Brettseite `feld`): `{ eigen, geliehen: [{ playerIdx, heroIdx, stufe }] }`, geliehene absteigend; ohne Leihe leer.
+   */
+  leihStufen(feld, heroIdx, name) {
+    const stufe = (seite, hi) => (this._abilityNegatedOnHero(seite, hi, name) ? 0
+      : this.abilityStapelEintrag(seite, hi, name, { auchWildcard: true })?.namen.length || 0);
+    const quellen = this._getAbilityBorrowSources(feld, heroIdx, 'passive');
+    return {
+      eigen: stufe(feld, heroIdx),
+      geliehen: quellen.map(q => ({ ...q, stufe: stufe(q.playerIdx, q.heroIdx) })).filter(q => q.stufe > 0).sort((a, b) => b.stufe - a.stufe),
+    };
+  }
+
+  /** Höchste Stufe, mit der `name` am Helden wirkt (eigene oder geliehene Kopie). */
+  leihStufe(feld, heroIdx, name) {
+    const { eigen, geliehen } = this.leihStufen(feld, heroIdx, name);
+    return Math.max(eigen, geliehen[0]?.stufe || 0);
+  }
+
+  /** Führt den Hook der geliehenen Stapel `quellen` für den Leiher aus — je Ereignis und Leiher jede Quelle höchstens einmal. */
+  async _leihgabenAusfuehren(feld, heroIdx, name, hookName, hookCtx, quellen) {
+    if (!hookCtx._leihErledigt) Object.defineProperty(hookCtx, '_leihErledigt', { value: new Set(), enumerable: false });
+    for (const q of quellen) {
+      const schluessel = `${feld}-${heroIdx}-${name}-${q.playerIdx}-${q.heroIdx}`;
+      if (hookCtx._leihErledigt.has(schluessel)) continue;
+      hookCtx._leihErledigt.add(schluessel);
+      for (const c of this.cardInstances.filter(i => i.name === name && i.owner === q.playerIdx && i.heroIdx === q.heroIdx && this.istWirksameAbility(i))) {
+        const fn = c.getHook(hookName);
+        if (typeof fn === 'function') await this._fireLizbethMirrorIfApplicable(c, fn, hookName, hookCtx, { feld, heroIdx });
+      }
+    }
+  }
+
+  /**
+   * Skript-Vertrag `geteilteLeihe: [hookName, …]` (Cannibalism, Hunting, Learning): Hat der Leiher die Ability SELBST, laufen geliehene Kopien höherer Stufe VOR der eigenen
+   * (`wann: 'vor'`) und die übrigen danach (`'nach'`, nach der letzten eigenen Kopie); die gemeinsame Once-per-turn-Marke des Skripts lässt nur eine wirken.
+   */
+  async _leihVorrangAusfuehren(card, hookName, hookCtx, wann) {
+    if (hookCtx._isLizbethMirror || !(card.heroIdx >= 0) || !loadCardEffect(card.name)?.geteilteLeihe?.includes(hookName) || !this.istWirksameAbility(card)) return;
+    const { eigen, geliehen } = this.leihStufen(card.owner, card.heroIdx, card.name);
+    if (geliehen.length === 0) return;
+    if (wann === 'nach') {
+      const kopien = this.abilityStapelInstanzen(card).filter(c => c.name === card.name);
+      if (!hookCtx._leihEigene) Object.defineProperty(hookCtx, '_leihEigene', { value: new Set(), enumerable: false });
+      hookCtx._leihEigene.add(card.id);
+      if (kopien.some(c => !hookCtx._leihEigene.has(c.id))) return;
+    }
+    await this._leihgabenAusfuehren(card.owner, card.heroIdx, card.name, hookName, hookCtx, wann === 'vor' ? geliehen.filter(q => q.stufe > eigen) : geliehen);
+  }
+
+  /**
    * Fire an ability's hook a second time as the borrower's mirror. Called
    * from `runHooks` after the original dispatch when the firing card is
    * an opponent ability that a Lizbeth-style borrower has access to.
@@ -60605,9 +60717,10 @@ this._deathWatch = (this._deathWatchStack || []).length
    * borrower has no matching slot). Cards opt out via
    * `disableLizbethMirror: true` — e.g. Toughness, per spec.
    */
-  async _fireLizbethMirrorIfApplicable(card, hookFn, hookName, hookCtx) {
+  async _fireLizbethMirrorIfApplicable(card, hookFn, hookName, hookCtx, nurLeiher = null) {
     const script = loadCardEffect(card.name);
     if (script?.disableLizbethMirror) return;
+    const geteilt = !nurLeiher && !!script?.geteilteLeihe?.includes(hookName);
 
     // Kontrolle statt Seite: Leiher und Verleiher können beide übernommene Heroes sein; `_getAbilityBorrowSources` nennt die Brettseite des Verleihers.
     const activePi = this.gs.activePlayer ?? -1;
@@ -60618,6 +60731,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       const sources = this._getAbilityBorrowSources(feld, bhi, 'passive');
       const hosted = sources.some(s => s.playerIdx === this.physicalSide(card) && s.heroIdx === card.heroIdx);
       if (!hosted) continue;
+      if (nurLeiher && (nurLeiher.feld !== feld || nurLeiher.heroIdx !== bhi)) continue;
+      if (geteilt) {   // Rangfolge nach Stufe: mit eigenem Stapel führt dessen Aufruf auch die geliehenen aus, sonst alle geliehenen hier, höchste zuerst
+        const stufen = this.leihStufen(feld, bhi, card.name);
+        if (stufen.eigen <= 0) await this._leihgabenAusfuehren(feld, bhi, card.name, hookName, hookCtx, stufen.geliehen);
+        continue;
+      }
 
       // DERSELBE hookCtx (keine Kopie): was der Spiegel am Ereignis ändert, muss ankommen (Wealth: `modifyAmount` am Rundeneinkommen).
       hookCtx._isLizbethMirror = true;
@@ -63991,10 +64110,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // pass `opts.pileSide`). Stacks across the standard gap-coverage
     // walk below — same as if the printed level were higher, so
     // Divinity / Wisdom can still pay it off.
-    if (opts.pileSide && opts.pileSide !== 'deck' && cardData.cardType === 'Creature' && cardData.name) {
-      const bonus = this._getLetheStampBonus(playerIdx, cardData.name, opts.pileSide);
-      if (bonus > 0) rawLevel += bonus;
-    }
+    if (opts.pileSide && cardData.name) rawLevel = Math.max(0, rawLevel + this._stapelStufenAenderung(playerIdx, cardData, opts.pileSide));
     return rawLevel;
   }
 
@@ -64749,10 +64865,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // moving between the two piles keeps its stamps (per the card
     // text: stamps wipe only on move-to-hand/deck). Returns the highest
     // stamp on any current occupant of `cardName` across both piles.
-    if (pileSide && pileSide !== 'deck' && cardData.cardType === 'Creature' && cardData.name && ps) {
-      const bonus = this._getLetheStampBonus(playerIdx, cardData.name, pileSide);
-      if (bonus > 0) raw += bonus;
-    }
+    // Dazu die dauerhafte Stufenmarke der Kopie (Rocky Slime, `_stufenmarken.js`) — in jedem Stapel.
+    if (pileSide && cardData.name && ps) raw = Math.max(0, raw + this._stapelStufenAenderung(playerIdx, cardData, pileSide, opts.pileIdx));
 
     // (4b) ★ Level-Aenderung der BRETT-Instanz (`inst.counters.level`: Rocky Slime, Unwarranted Burst of Courage …). Wer die Stufe einer Kreatur auf dem Brett mit der Instanz liest (Garius, Betrayal,
     // Capture, Diplomacy, Explosion Toss …), sieht damit ihr AKTUELLES Level, nicht das gedruckte — wie `kreaturLevelJetzt`. Hand-/Stapelkarten (andere Zone) bleiben unberuehrt.
@@ -64895,23 +65009,38 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
-   * Stempel je Stapelplatz fuer den Client:
+   * Stufenänderung der wählbaren Kopie von `cardData` in einem Stapel: Lethes Stempel plus dauerhafte Stufenmarke (Rocky Slime) DERSELBEN Kopie, die günstigste Kopie zählt
+   * (dieselbe, die `_letheLowestStampIdx` beim Holen nach Namen nimmt).
+   */
+  _stapelStufenAenderung(playerIdx, cardData, pile, pileIdx = null) {
+    const name = cardData.name, lethe = pile !== 'deck' && cardData.cardType === 'Creature';
+    const marke = Stufenmarken.abzugImStapel(this, playerIdx, name, pile, pileIdx);
+    if (!marke) return lethe ? this._getLetheStampBonus(playerIdx, name, pile) : 0;
+    const ps = this.gs.players[playerIdx];
+    if (!lethe || !ps?._letheStamps || (pile !== 'discard' && pile !== 'deleted')) return marke;
+    const view = this.getLetheStampView(playerIdx)?.[pile] || [];
+    const werte = (pile === 'discard' ? ps.discardPile : ps.deletedPile).map((n, i) => (n === name ? view[i] || 0 : Infinity));
+    return Math.min(...werte);
+  }
+
+  /**
+   * Stempel je Stapelplatz fuer den Client (dauerhafte Stufenmarken eingerechnet, können also negativ sein):
    * `{ discard: [s0, s1, …], deleted: […] }` parallel zu den Stapeln,
    * oder null, wenn nichts gestempelt ist.
    */
   getLetheStampView(playerIdx) {
     const ps = this.gs.players[playerIdx];
-    if (!ps?._letheStamps) return null;
-    this._reconcileLetheStamps(ps);
-    const st = this._letheStampStore(ps);
-    if (!st) return null;
+    const marken = this.gs._stufenMarken ? { discard: Stufenmarken.sicht(this, playerIdx, 'discard'), deleted: Stufenmarken.sicht(this, playerIdx, 'deleted') } : {};
+    if (!ps || (!ps._letheStamps && !marken.discard && !marken.deleted)) return null;
+    if (ps._letheStamps) this._reconcileLetheStamps(ps);
+    const st = this._letheStampStore(ps) || { discard: {}, deleted: {} };
     const view = {};
     for (const pile of ['discard', 'deleted']) {
       const seen = {};
       view[pile] = ((pile === 'discard' ? ps.discardPile : ps.deletedPile) || []).map(name => {
         const k = seen[name] = (seen[name] ?? -1) + 1;
         return st[pile][name]?.[k] || 0;
-      });
+      }).map((v, i) => v + (marken[pile]?.[i] || 0));
     }
     return view;
   }
@@ -64925,6 +65054,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     const arr = pile === 'discard' ? ps?.discardPile : pile === 'deleted' ? ps?.deletedPile : null;
     if (!arr) return -1;
     const first = arr.indexOf(cardName);
+    if (first >= 0 && this.gs._stufenMarken?.namen[cardName]) {   // die Kopie, die die Stufenprüfung zugelassen hat (`_stapelStufenAenderung`)
+      const view = this.getLetheStampView(this.gs.players.indexOf(ps))?.[pile];
+      if (!view) return first;
+      return arr.reduce((b, n, i) => (n === cardName && view[i] < view[b] ? i : b), first);
+    }
     if (first < 0 || !ps._letheStamps) return first;
     this._reconcileLetheStamps(ps);
     const stamps = this._letheStampStore(ps)?.[pile]?.[cardName];
@@ -71523,6 +71657,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // v1443: Lethe-Stempel je Karte — bei jedem Abgleich nachziehen, damit
     // eine gegangene und wiedergekommene Karte nicht den alten Stempel
     // erbt. Kostet nichts, solange niemand gestempelt ist.
+    if (this.gs._stufenMarken) Stufenmarken.abgleich(this);
     for (const _lps of (this.gs.players || [])) {
       if (!_lps) continue;
       delete _lps._letheTaken;

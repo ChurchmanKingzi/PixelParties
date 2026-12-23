@@ -76,6 +76,9 @@ module.exports = {
       // — und verbraucht dann auch ihr Once-per-turn nicht (Al
       // ausdruecklich). Deshalb steht die Pruefung VOR dem SOPT-Stempel.
       // Lv1 zieht 1 und laeuft normal durch.
+      // Lizbeth: eigene und geliehene Creativity teilen eine Aktivierung, die höchste Stufe zählt — ist die geliehene höher, zieht Lizbeths Skript.
+      if ((engine.leihStufen(feld, heroIdx, 'Creativity').geliehen[0]?.stufe || 0) > creativityLevel) return;
+
       if (drawWouldBeBlocked(engine, pi, creativityLevel)) return;
 
       // Claim SOPT and draw

@@ -73,11 +73,11 @@ module.exports = {
       if (gewaehlt.length === 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
       let n = 0;
-      for (const heart of gewaehlt) {
+      await engine.gemeinsamerAbgang(gewaehlt, async () => { for (const heart of gewaehlt) {   // Trident-Spirit: eine Frage für alle
         if (heart.zone !== 'support') continue;
         const ok = await engine.sendBoardCardToDiscard(heart, { source: CARD_NAME, sourceOwner: pi });
         if (ok !== false) n++;
-      }
+      } });
       engine.log('yuki_onna', { player: gs.players[pi]?.username, hearts: n });
       if (n === 0) { engine.sync(); return; }
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });

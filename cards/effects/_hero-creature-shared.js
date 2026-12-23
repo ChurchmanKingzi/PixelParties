@@ -181,7 +181,7 @@ function kandidaten(engine, pi, seite, heroIdx, maxExklusiv) {
     const cd = db[name];
     if (!cd || !isSummonablePileCreature(cd, name)) continue;
     if (loadCardEffect(name)?.summonOnlyFromHand) continue;
-    const lv = Number(cd.level);   // stufe-ok: Kreatur im Deck (isSummonablePileCreature)
+    const lv = cd.level == null ? NaN : engine.kreaturStufeIn(pi, name, 'deck');   // stufe-ok: hat sie überhaupt eine Stufe?
     if (!Number.isFinite(lv) || !(lv < maxExklusiv)) continue;
     if (ablehnungsgrund(engine, pi, seite, heroIdx, name)) continue;
     gesehenDeck.add(name);

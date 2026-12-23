@@ -61,13 +61,14 @@ module.exports = {
     if (!name) return true;
     await decke(engine, pi, name, { source: CARD_NAME, dest: 'deck' });
 
+    const kreaturStufe = engine.kreaturStufeIn(pi, name, 'deck', 0);   // Stufe GENAU dieser Kopie, solange sie oben liegt (Elven Forager, Rocky Slime)
     // ② Das ganze Deck mischen.
     engine.shuffleDeck(pi, 'main');
 
     // ③ Attack oder Spell → so viele Karten ziehen, wie der Level sagt.
     const cd = engine._getCardDB()[name];
     const zaehlt = !!cd && (hasCardType(cd, 'Attack') || hasCardType(cd, 'Spell') || hasCardType(cd, 'Creature'));
-    const level = zaehlt ? (Number(engine.spellStufeUeberall(cd, pi, 'deck')) || 0) : 0;   // 16.12.: bei Spells die wirksame Stufe (Castle of the Light Brigade & Co.)
+    const level = zaehlt ? (hasCardType(cd, 'Creature') ? kreaturStufe : Number(engine.spellStufeUeberall(cd, pi, 'deck')) || 0) : 0;   // 16.12.: bei Spells die wirksame Stufe (Castle of the Light Brigade & Co.)
     let gezogen = 0;
     if (level > 0) {
       const vorher = (ps.hand || []).length;

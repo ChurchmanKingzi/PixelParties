@@ -204,11 +204,11 @@ module.exports = {
         await engine._delay(ZERPLATZEN_MS);
         engine.beginDestroyScope(treffer.length);   // mehrere Karten: kein Enhanced Guard Dog
         try {
-          for (const z of treffer) {
+          await engine.gemeinsamerAbgang(treffer.map(z => z.cardInstance), async () => { for (const z of treffer) {   // Trident-Spirit: eine Frage für alle
             await engine.sendBoardCardToDiscard(z.cardInstance, {
               source: quelle, sourceName: CARD_NAME, sourceOwner: pi,
             });
-          }
+          } });
         } finally { engine.endDestroyScope(); }
       }
       engine.log('pressure_projectile_discard', {

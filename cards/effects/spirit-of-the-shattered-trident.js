@@ -87,6 +87,7 @@ function spiritSteht(engine, pi) {
 function rettbar(engine, pi, weg, seite, heroIdx) {
   const cd = engine.getEffectiveCardData(weg) || engine._getCardDB()[weg.name];
   if (!cd || !hasCardType(cd, 'Artifact') || !engine.isEquipInZone(weg.name, weg)) return false;
+  if (engine.countsAsAbilityInZone(weg.name, weg)) return false;   // Cloak of Edge: angelegt eine Ability, kein Artifact
   const wirt = engine.gs.players[seite]?.heroes?.[heroIdx];
   return !!wirt?.name && engine.heroSideOf(seite, wirt) === pi;
 }
@@ -98,7 +99,7 @@ function goldFuer(engine, weg) {
 }
 
 /** Frage + Abwurf für alle Karten in `gehende` zusammen. `true` = bezahlt. */
-async function rueckholungBezahlt(engine, pi, gehende) {
+async function rueckholungBezahlt(engine, pi, gehende, offen = false) {
   // Kosten: eine Handkarte. Ohne Hand kein Angebot.
   const ps = engine.gs.players[pi];
   if (!ps || (ps.hand || []).length === 0 || ps.handLocked) return false;
@@ -106,7 +107,7 @@ async function rueckholungBezahlt(engine, pi, gehende) {
   const namen = gehende.map(i => i.name).join(', ');
   const ja = await engine.promptGeneric(pi, {
     type: 'confirm', title: CARD_NAME,
-    message: `${namen} ${gehende.length > 1 ? 'are' : 'is'} about to leave the board. Discard 1 card to take ${gehende.length > 1 ? 'them' : 'it'} back to your hand instead${gold > 0 ? ` and gain ${gold} Gold` : ''}?`,
+    message: `${namen} ${gehende.length > 1 ? 'are' : 'is'} about to leave the board. Discard 1 card to take ${gehende.length > 1 ? 'them' : 'it'} back to your hand instead${gold > 0 ? ` and gain ${gold} Gold` : ''}?${offen ? ' This also applies to every further Artifact sent by the same effect.' : ''}`,
     showCard: gehende[0].name,
     showCardLeft: CARD_NAME,
     confirmLabel: '🔱 Reclaim',
@@ -278,11 +279,11 @@ module.exports = {
       const gold = goldFuer(engine, weg);
 
       // Gehen mehrere gleichzeitig, gilt die erste Antwort (und ihr Abwurf) fuer alle — auch bei gleichzeitigen Fenstern (Fern), darum das Versprechen statt des Ergebnisses.
-      const gruppe = engine._abgangGruppe?.insts.includes(weg) ? engine._abgangGruppe : null;
+      const gruppe = engine._abgangGruppe && (engine._abgangGruppe.offen || engine._abgangGruppe.insts.includes(weg)) ? engine._abgangGruppe : null;
       if (gruppe) {
         gruppe.trident = gruppe.trident || {};
-        gruppe.trident[pi] = gruppe.trident[pi] || rueckholungBezahlt(engine, pi, gruppe.insts.filter(i => i === weg
-          || (i.zone === 'support' && !i._returnToHand && rettbar(engine, pi, i, engine.physicalSide(i), i.heroIdx))));
+        gruppe.trident[pi] = gruppe.trident[pi] || rueckholungBezahlt(engine, pi, (gruppe.offen ? [weg] : gruppe.insts).filter(i => i === weg
+          || (i.zone === 'support' && !i._returnToHand && rettbar(engine, pi, i, engine.physicalSide(i), i.heroIdx))), gruppe.offen);
         if (!(await gruppe.trident[pi])) return;
       } else if (!(await rueckholungBezahlt(engine, pi, [weg]))) return;
 

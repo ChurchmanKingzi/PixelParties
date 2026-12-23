@@ -45,7 +45,7 @@ const SZENEN = {
     await g.run(g.e.actionDestroyCard({ name: 'x', owner: 0, heroIdx: -1 }, g.inst(1, 0, 2), { fireCreatureDeath: true })); await g.end(); r.push(lage(), g.ps[0].deletedPile);
     return r;
   },
-  // Boulder in a Bottle zu platzieren ist eine Beschwörung durch mich: Cybug RHINOCEROS, Bounce Trap und Off Duty werden angeboten; danach liegt der Boulder genau einmal im Gelöscht-Stapel
+  // Boulder in a Bottle zu platzieren ist eine Beschwörung durch mich: Cybug RHINOCEROS, Bounce Trap und Off Duty werden angeboten; danach liegt er genau einmal im Gelöscht-Stapel (Off Duty: im Potion Deck)
   boulderPlatziert: async () => {
     const B = 'Boulder in a Bottle', r = [];
     for (const [re, a, b] of [[/RHINOCEROS/, {}, { heroes: [{}, { sur: 'Cybug RHINOCEROS', abil: [SM] }], hand: ['Excavator Bucket'] }], [/Bounce Trap/, { heroes: [{ sur: 'Bounce Trap', abil: [DE] }] }, {}], [/Off Duty/, {}, { hand: ['Off Duty'], heroes: [{ abil: [DE] }] }]]) {

@@ -230,7 +230,7 @@ module.exports = {
       engine.beginDestroyScope(picked.length, picked.map(t => t._cardInstance));   // W78: die gewaehlten Ziele sind todgeweiht (Infallible Oracle Pythia darf keines opfern)
       const negiertVor = engine.zerstoerungenNegiert;
       try {
-        for (const t of picked) {
+        await engine.gemeinsamerAbgang(picked.map(t => t._cardInstance), async () => { for (const t of picked) {   // Trident-Spirit: eine Frage für alle
           const inst = t._cardInstance;
           if (!inst) continue;
           if (inst.zone === 'area') {
@@ -240,7 +240,7 @@ module.exports = {
             await engine.actionDestroyCard(ctx.card, inst);
             destroyed++;
           }
-        }
+        } });
       } finally { engine.endDestroyScope(); }
       if (engine.zerstoerungenNegiert > negiertVor) { engine.sync(); return; }   // Enhanced Guard Dog: die ganze Karte ist negiert, auch die Pollution Tokens
 

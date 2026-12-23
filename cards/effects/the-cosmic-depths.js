@@ -125,7 +125,7 @@ function getEligibleDeckCreatures(engine, pi, ownedLevels, excludeName) {
     const cd = cardDB[cn];
     if (!cd || !isSummonablePileCreature(cd)) continue;
     if (loadCardEffect(cn)?.summonOnlyFromHand) continue;   // Ifrit
-    if (ownedLevels.has(cd.level ?? 0)) continue; // stufe-ok: Kreatur, kein Spell (nur Kreaturen)
+    if (ownedLevels.has(engine.kreaturStufeIn(pi, cn, 'deck'))) continue;
     // Must be summonable by at least one of the activator's living,
     // unfrozen / unstunned / unbound Heroes with the level + spell
     // school requirement satisfied. Without this gate the search

@@ -118,7 +118,7 @@ function targetsFor(engine, pi, heroIdx, kinds, heroes) {
  */
 async function sendCardsLoop(engine, pi, heroIdx, opts) {
   // W73d: Schutz-Menge für die Dauer der Schleife (Leafagami Snake lässt Abilities liegen — dieselbe Karte darf nicht mehrfach „bezahlen")
-  return mitLaubSchutz(engine, () => sendCardsLoopKern(engine, pi, heroIdx, opts));
+  return mitLaubSchutz(engine, () => engine.gemeinsamerAbgang(null, () => sendCardsLoopKern(engine, pi, heroIdx, opts)));   // Trident-Spirit: eine Frage für die ganze Schleife
 }
 
 /** Eigene Abwurf-Schleifen über Abilities (Weapon Absorption, Quest of the Chosen One): dieselbe Schutz-Menge — sonst wirft man eine von Leafagami Snake geschützte Karte endlos ab. */

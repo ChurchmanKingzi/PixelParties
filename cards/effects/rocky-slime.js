@@ -23,21 +23,9 @@
 //  player clicks once and the pick commits
 //  immediately.
 //
-//  Reduction routes:
-//    • BOARD ('equip') target → engine's
-//      `actionChangeLevel(inst, -1)` decrements
-//      `inst.counters.level` and broadcasts the
-//      number popup. The reduction lives with
-//      the instance until it hits the discard
-//      pile.
-//    • HAND ('hand') target → bumps
-//      `ps._handLevelOffsets[handIndex]` by -1.
-//      The engine's hand-indexed-field registry
-//      handles auto-rebase on splice / reorder
-//      and carries the offset onto the new
-//      support instance when this specific
-//      copy is summoned (see registration in
-//      `_engine.js` `_registerBuiltinHandIndexedFields`).
+//  Dauer (Spielgestalter 23.12.2026): die Senkung bleibt für den Rest des
+//  Spiels an DIESER Kopie, in jeder Zone (Hand, Brett, Deck, Ablage,
+//  Gelöscht) — `engine.stufeDauerhaftSenken`, Verfolgung in `_stufenmarken.js`.
 //
 //  Hard once-per-turn so Reincarnation /
 //  Necromancy re-summons can't re-fire.
@@ -138,12 +126,11 @@ module.exports = {
         // Validate the hand index still holds the expected card name —
         // an async window between prompt and resolve could shift state.
         if (ps.hand[target.handIndex] !== target.cardName) return;
-        if (!ps._handLevelOffsets) ps._handLevelOffsets = {};
-        ps._handLevelOffsets[target.handIndex] = (ps._handLevelOffsets[target.handIndex] || 0) - 1;
+        await engine.stufeDauerhaftSenken({ pi, handIdx: target.handIndex }, 1);
 
         engine.log('rocky_slime_reduce_hand', {
           player: ps.username, card: target.cardName,
-          handIndex: target.handIndex, offset: ps._handLevelOffsets[target.handIndex],
+          handIndex: target.handIndex, offset: ps._handLevelOffsets?.[target.handIndex] || 0,
         });
         engine.sync();
         return;
@@ -154,7 +141,7 @@ module.exports = {
         if (!inst) return;
         // `actionChangeLevel` broadcasts the standard `level_change`
         // number popup; no separate zone animation needed.
-        await engine.actionChangeLevel(inst, -1, { source: 'Rocky Slime', sourceOwner: pi });
+        await engine.stufeDauerhaftSenken({ inst }, 1, { source: 'Rocky Slime', sourceOwner: pi });
         engine.log('rocky_slime_reduce_board', {
           player: ps.username, target: inst.name,
           owner: inst.owner, newLevel: inst.counters.level || 0, // stufe-ok: Kreatur, kein Spell (Handkreatur/Brettkreatur mit Level-Zähler)

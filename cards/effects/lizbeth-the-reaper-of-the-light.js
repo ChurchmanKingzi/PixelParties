@@ -72,14 +72,12 @@
 // Doppelschul-Karten gehoeren BEIDEN Schulen an (Als Ruling 16.8.).
 // Nie `spellSchool1 === …` vergleichen — siehe Helferkommentar.
 const { hasSpellSchool } = require('./_hooks');
+const { loadCardEffect } = require('./_loader');
+const { drawWouldBeBlocked } = require('./_draw-block-shared');
 const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 
 const CARD_NAME = 'Lizbeth, the Reaper of the Light';
 const FIGHTING_DELTA_KEY = 'lizbethBorrowedFightingDelta';
-const RESISTANCE_BLOCKS_KEY = 'lizbethBorrowedResistanceBlocks';
-const CREATIVITY_HOPT_KEY = '_lizbethCreativityDrew';
-const BIOMANCY_HOPT_KEY = '_lizbethBiomancyToken';
-const FRIENDSHIP_DRAW_HOPT_KEY = '_lizbethFriendshipDrew';
 const FRIENDSHIP_TYPE_ID = 'lizbeth_borrowed_friendship';
 
 /** Common "Lizbeth can borrow" gate: alive, not incapacitated, on
@@ -284,10 +282,13 @@ function tryResistanceBlock(ctx) {
   const hero = ctx.attachedHero;
   const { level, max } = getResistanceBudget(ctx);
   if (level <= 0) return false;
-  const used = hero[RESISTANCE_BLOCKS_KEY] || 0;
-  if (used >= max) return false;
-  hero[RESISTANCE_BLOCKS_KEY] = used + 1;
   const engine = ctx._engine;
+  // EIN Zähler mit der eigenen Resistance (`resistance.js`): eigene und geliehene Kopie zählen dieselben Karten, es gilt die höhere Stufe.
+  const zaehler = engine.gs._resistanceBlocks || (engine.gs._resistanceBlocks = {});
+  const schluessel = `${ctx.cardHeroOwner ?? ctx.cardOwner}:${ctx.cardHeroIdx}`;
+  const used = zaehler[schluessel] || 0;
+  if (used >= max) return false;
+  zaehler[schluessel] = used + 1;
   // ★ Ruling 2.12.2026 (1): EIN Block je Karte und Held — weitere Teile dieser Auflösung prallen ohne Block ab (Engine `_resistanceFolgeteil`).
   engine.resistanceAbfangMerken(ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, ctx._abfangAufl);
   engine._broadcastEvent('play_zone_animation', {
@@ -338,11 +339,14 @@ async function handleCreativityMirror(ctx) {
 
   // Soft HOPT per turn.
   if (!gs.hoptUsed) gs.hoptUsed = {};
-  const soptKey = `${CREATIVITY_HOPT_KEY}:${pi}:${heroIdx}`;
+  const soptKey = `creativity-draw:${ctx.cardHeroOwner ?? pi}:${heroIdx}`;   // dieselbe Aktivierung wie die eigene Creativity
   if (gs.hoptUsed[soptKey] === gs.turn) return;
 
-  const level = maxOpponentAbilityLevel(engine, pi, 'Creativity');
-  if (level <= 0) return;
+  const { eigen, geliehen } = engine.leihStufen(ctx.cardHeroOwner ?? pi, heroIdx, 'Creativity');
+  const level = geliehen[0]?.stufe || 0;
+  // Die eigene Creativity hat Vorrang, wenn sie mindestens so hoch ist (die gerade angelegte Kopie zählt für sich selbst nicht mit).
+  if (level <= 0 || level <= eigen - (ctx.enteringCard.name === 'Creativity' || ctx.enteringCard.counters?.copiedAbility === 'Creativity' ? 1 : 0)) return;
+  if (drawWouldBeBlocked(engine, pi, level)) return;
 
   gs.hoptUsed[soptKey] = gs.turn;
   engine.sync();
@@ -380,11 +384,15 @@ function setupBorrowedFriendship(ctx) {
     label: 'Friendship (Lizbeth)',
     allowedCategories: ['spell'],
     heroRestricted: true,
+    preferOverMainAction: true,   // wie die eigene Friendship
+    onConsume: (e, spieler, inst) => { inst.counters._leihFriendshipZug = e.gs.turn; },
     filter: (cardData, fctx) => {
       if (!cardData || cardData.cardType !== 'Spell' || !hasSpellSchool(cardData, 'Support Magic')) return false;
       const ps = engine.gs.players[pi];
       if (!ps) return false;
       const lvl = maxOpponentAbilityLevel(engine, pi, 'Friendship');
+      // Eigene und geliehene Friendship teilen eine Aktivierung; Vorrang hat die höhere Stufe (`friendship.js` prüft die Gegenrichtung).
+      if (freundschaft().eigeneStufe(engine, feld, heroIdx) >= lvl || freundschaft().eigeneVerbraucht(engine, feld, heroIdx)) return false;
       // Lv1 restriction: no Support Spells used yet this turn.
       if (lvl <= 1 && (ps.supportSpellUsedThisTurn || ps.supportSpellLocked)) return false;
       if (ps.supportSpellLocked) return false;
@@ -399,10 +407,13 @@ function setupBorrowedFriendship(ctx) {
 
   const lizbethInst = engine.cardInstances.find(c =>
     c.zone === 'hero' && c.owner === feld && c.heroIdx === heroIdx && c.name === CARD_NAME);
-  if (lizbethInst) {
+  // Einmal je Zug: eine schon genutzte Zusatzaktion kommt nicht wieder, wenn mitten im Zug neu gerechnet wird (Hero besiegt, Friendship angelegt …).
+  if (lizbethInst && lizbethInst.counters._leihFriendshipZug !== gs.turn) {
     engine.grantAdditionalAction(lizbethInst, FRIENDSHIP_TYPE_ID);
   }
 }
+
+const freundschaft = () => loadCardEffect('Friendship');
 
 async function handleFriendshipDrawMirror(ctx) {
   if (!lizbethActiveBorrower(ctx)) return;
@@ -416,16 +427,19 @@ async function handleFriendshipDrawMirror(ctx) {
   // Kontrolle statt Seite (Styx 28.9.): die Heldenreihe des Wirkers muss
   // die physische Seite dieses Helden sein.
   if ((ctx.heroOwner ?? ctx.casterIdx) !== (ctx.cardHeroOwner ?? pi)) return;
+  // Nur der Spell, der ALS geliehene Zusatzaktion gewirkt wurde („… as an additional Action with this Hero, then draw").
+  const geber = ctx.viaAdditionalProvider;
+  if (!geber || geber.id !== ctx.card?.id || geber.counters?._aaLastConsumed !== FRIENDSHIP_TYPE_ID) return;
   const spellData = ctx.spellCardData;
   if (!spellData || !hasSpellSchool(spellData, 'Support Magic')) return;
 
   const level = maxOpponentAbilityLevel(engine, pi, 'Friendship');
   if (level < 2) return;
 
-  if (!gs.hoptUsed) gs.hoptUsed = {};
-  const hoptKey = `${FRIENDSHIP_DRAW_HOPT_KEY}:${pi}:${heroIdx}`;
-  if (gs.hoptUsed[hoptKey] === gs.turn) return;
-  gs.hoptUsed[hoptKey] = gs.turn;
+  if (loadCardEffect('Thalia, the Fun Fairy')?.hasActiveThaliaOnSide?.(engine, pi)) {   // „You do not draw cards through the effect of Friendship"
+    engine.log('friendship_draw_negated', { player: gs.players[pi]?.username, hero: ctx.attachedHero?.name, by: 'Thalia, the Fun Fairy' });
+    return;
+  }
 
   const draws = level >= 3 ? 3 : 1;
   await engine.actionDrawCards(pi, draws);
@@ -437,90 +451,10 @@ async function handleFriendshipDrawMirror(ctx) {
 //  BIOMANCY — convert potion to token on Lizbeth's side
 // ────────────────────────────────────────────────────
 
-const BIOMANCY_LEVEL_STATS = { 1: 40, 2: 60, 3: 80 };
-
+/** Biomancy: derselbe Ablauf wie die eigene Ability (Angebot je Hero mit der höchsten Stufe, eigene oder geliehene — `leihStufen`); ohne eigene Biomancy auf dem Brett stößt Lizbeth ihn an. */
 async function handleBiomancyMirror(ctx) {
-  if (!lizbethActiveBorrower(ctx)) return;
-  if (ctx.placed) return;
-  const engine = ctx._engine;
-  const gs = engine.gs;
-  const pi = ctx.cardOwner;
-  const heroIdx = ctx.cardHeroIdx;
-
-  if (ctx.potionOwner !== pi) return;
-  if (ctx._biomancyHandled) return; // native Biomancy already ran
-
-  // Kontrolle statt Seite (Styx 28.9.): physische Seite des Helden
-  const feld = ctx.cardHeroOwner ?? pi;
-  // Lizbeth herself must have a free Support slot.
-  const supZones = gs.players[feld]?.supportZones?.[heroIdx] || [[], [], []];
-  // W64a (Al, 23.10.2026): bei aktiver Alice-Teilung zaehlt auch die Zone eines Tokens GLEICHEN Namens.
-  if (![0, 1, 2].some(z => (supZones[z] || []).length === 0)
-      && require('./_biomancy-shared').teilbareSlots(engine, pi, feld, heroIdx, ctx.potionName).length === 0) return;
-
-  // Soft HOPT per turn.
-  if (!gs.hoptUsed) gs.hoptUsed = {};
-  const hoptKey = `${BIOMANCY_HOPT_KEY}:${pi}:${heroIdx}`;
-  if (gs.hoptUsed[hoptKey] === gs.turn) return;
-
-  const level = maxOpponentAbilityLevel(engine, pi, 'Biomancy');
-  if (level <= 0) return;
-  const stats = BIOMANCY_LEVEL_STATS[Math.min(level, 3)];
-
-  const result = await engine.promptGeneric(pi, {
-    type: 'confirm',
-    // Title must be the bare card name 'Biomancy' so the CPU brain's
-    // title→script cpuResponse lookup resolves to biomancy.js (which confirms);
-    // the Lizbeth-borrow context lives in the description instead.
-    title: 'Biomancy',
-    description: `Biomancy Lv${level} (via Lizbeth): Convert the spent Potion into a Biomancy Token (${stats} HP, ${stats} damage) on ${ctx.attachedHero?.name || CARD_NAME}?`,
-    confirmLabel: '🌿 Create Token!',
-    confirmClass: 'btn-success',
-    cancellable: true,
-    gerrymanderEligible: true, // True "you may" — opt-in Biomancy Token creation.
-  });
-  if (!result || result.cancelled) return;
-
-  gs.hoptUsed[hoptKey] = gs.turn;
-
-  engine._broadcastEvent('card_reveal', { cardName: 'Biomancy' });
-  await engine._delay(300);
-
-  const potionName = ctx.potionName;
-  const cardDB = engine._getCardDB();
-  const potionData = cardDB[potionName];
-  const placeResult = engine.safePlaceInSupport(potionName, feld, heroIdx, -1,
-    feld !== pi ? { controller: pi } : {});   // Kontrolle statt Seite (Styx 28.9.)
-  if (!placeResult) return;
-  const { inst, actualSlot } = placeResult;
-
-  inst.counters._cardDataOverride = {
-    ...(potionData || {}),
-    cardType: 'Creature/Token',
-    hp: stats,
-    effect: `Once per turn: Deal ${stats} damage to any target on the board.`,
-  };
-  inst.counters._effectOverride = 'Biomancy Token';
-  inst.counters.currentHp = stats;   // engine-direkt-ok: Startwerte des frisch platzierten Biomancy-Tokens
-  inst.counters.maxHp = stats;   // engine-direkt-ok: wie oben
-  inst.counters.biomancyDamage = stats;
-  inst.counters.biomancyLevel = level;
-
-  engine._broadcastEvent('play_zone_animation', {
-    type: 'biomancy_bloom',
-    owner: feld, heroIdx, zoneSlot: actualSlot,
-  });
-  await engine._delay(600);
-  engine.log('lizbeth_biomancy_token', {
-    potion: potionName, level, hp: stats, damage: stats,
-  });
-
-  await engine.runHooks('onCardEnterZone', {
-    enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx,
-  });
-
-  ctx.setFlag('placed', true);
-  engine.sync();
+  if (!lizbethActiveBorrower(ctx) || ctx._biomancyHandled) return;
+  await loadCardEffect('Biomancy')?.hooks?.afterPotionUsed?.(ctx);
 }
 
 // ────────────────────────────────────────────────────
@@ -548,6 +482,21 @@ module.exports = {
   // Smugness antwortet auch auf den tödlichen Treffer (Spielgestalter 23.12.2026).
   bypassDeadHeroFilterHooks: ['afterDamage'],
 
+  /** Friendship-Stufe hinter der gerade verbrauchten geliehenen Zusatzaktion (Lv1 sperrt weitere Support Magic Spells, server.js `doPlaySpell`). */
+  friendshipStufeDerZusatzaktion(engine, inst) {
+    return inst?.counters?._aaLastConsumed === FRIENDSHIP_TYPE_ID ? maxOpponentAbilityLevel(engine, inst.controller ?? inst.owner, 'Friendship') : 0;
+  },
+
+  /** Der als geliehene Friendship-Zusatzaktion gespielte Spell wurde in der Kette negiert: verbraucht, Lv1 sperrt, Lv2/3 zieht (wie `friendship.js`). */
+  async zusatzaktionNachKettennegation(engine, provider, info) {
+    const stufe = module.exports.friendshipStufeDerZusatzaktion(engine, provider);
+    if (stufe <= 0) { engine.restoreAdditionalAction(provider); return; }
+    const ctx = engine._createContext(provider, { spellName: info.spellName, spellCardData: info.spellCardData, viaAdditionalProvider: provider,
+      casterIdx: provider.controller ?? provider.owner, heroIdx: provider.heroIdx, heroOwner: provider.owner });
+    if (stufe === 1) loadCardEffect('Friendship').sperreNachStufe1(engine, ctx.cardOwner);
+    await handleFriendshipDrawMirror(ctx);
+  },
+
   /** Engine-Vertrag: eine Ability hat das Brett verlassen — ATK aus geliehenem Fighting neu rechnen, weggefallene Friendship zurücknehmen. */
   leiheAbgleich(engine, inst) {
     const ctx = engine._createContext(inst, {});
@@ -557,12 +506,6 @@ module.exports = {
 
   hooks: {
     onTurnStart: (ctx) => {
-      // Reset Lizbeth's borrowed-Resistance block budget on her own
-      // turn boundary (matches native Resistance's reset). Opponent's
-      // turn start sets it to 0 too — borrow doesn't apply there
-      // anyway and clearing keeps the counter clean.
-      if (ctx.attachedHero) ctx.attachedHero[RESISTANCE_BLOCKS_KEY] = 0;
-
       // Recompute borrowed Fighting delta.
       recomputeFighting(ctx);
 
@@ -640,6 +583,11 @@ module.exports = {
     },
 
     afterSpellResolved: async (ctx) => {
+      await handleFriendshipDrawMirror(ctx);
+    },
+
+    // Wie `friendship.js`: auch ein negierter Spell hat die Zusatzaktion verbraucht — gezogen wird trotzdem.
+    afterSpellPrevented: async (ctx) => {
       await handleFriendshipDrawMirror(ctx);
     },
   },
