@@ -23,7 +23,7 @@ gleich('Divine Gift of Time rettet alle Karten mit einer Frage', 'giftOfTime', [
 gleich('Mana Beacon: null Karten erlaubt, danach nur Pollution-Spells', 'beacon', [true, false]);
 gleich('Call of the Deepsea bietet die gerade gespielte Creature nicht an', 'callDeepsea', [1, []]);
 gleich('Warrior of Teocuilatl schützt nicht vor Opferkosten', 'warriorOpfer', [0, "||", "Archer of Teocuilatl||", []]);
-gleich('Quetzahuitl fragt trotz Elixir of Immortality und hebt es auf', 'quetza', [[true, ["Quetzahuitl, Receiver of Sacrifices", "-", "-"], null], [true, ["Gon, the Frostbringer", "-", "-"], null]]);
+gleich('Quetzahuitl fragt trotz Elixir of Immortality und lässt es dann liegen', 'quetza', [[true, ["Quetzahuitl, Receiver of Sacrifices", "-", "-"], null, 1], [true, ["Gon, the Frostbringer", "-", "-"], null, 0]]);
 gleich('Punch in the Box: Hälfte des wirklich zugefügten Schadens, auch bei tödlichen Treffern', 'punch', [[250, 325], [0, 375]]);
 gleich('White Sacrificial Bull hält den Spieler im Spiel', 'bull', [[], [0]]);
 gleich('Aligning Goals leiht nur den Effekt, keine Kontrolle', 'aligning', [1, null, true, []]);
@@ -36,4 +36,5 @@ gleich('Loot the Princess: die Beute reagiert nicht auf denselben Schlag', 'loot
 gleich('Loot the Princess mit Mind Control: der aktuelle Beherrscher des Nutzers bleibt es', 'lootMind', [["Mind Control||", 0, null, 0], ["Mind Control||", 0, 0, 1], ["Mind Control||", 0, 0, 1]]);
 gleich('Off with His Head! negiert: kein Zugende, die Action bleibt', 'offNegiert', [0, 400, true]);
 gleich('Party Crasher: auch bei besiegten Heroes, nicht bei Kosten', 'crasher', [[1, 0], [1, 0], [0, 0]]);
-gleich('Hat of Madness reagiert auf Reactions aus der Hand', 'hut', {"audience": 1, "time": 1, "guardian": 1, "dive": 1, "town": 1, "batling": 1});
+gleich('Hat of Madness reagiert auf Reactions aus der Hand und auf Surprises', 'hut', {"audience": 1, "time": 1, "guardian": 1, "dive": 1, "town": 1, "batling": 1, "Toxic Trap": 1, "Bluff": 1, "Jumper Spider": 1});
+gleich('Test Flight und Anti Magic Shield: Stufenvergleich, ohne Magic Arts zählt 0', 'stufenvergleich', [280, 400, 280, 400]);

@@ -135,6 +135,8 @@ module.exports = {
      * are handled by afterSpellResolved above (negation-correct), so
      * they're ignored here to avoid double-counting.
      */
+    onReactionResolved: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),   // Reaction- und Surprise-Creatures beschwört er ebenso (Spielgestalter 23.12.2026)
+    onSurpriseResolved: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),
     onAnyActionResolved: async (ctx) => {
       if (ctx.actionType !== 'creature') return;
       const pi = ctx.cardOwner;

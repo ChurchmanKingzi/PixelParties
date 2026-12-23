@@ -129,7 +129,7 @@ async function handleHandTrigger(ctx) {
     if (quellen.length > 0) {
       const antwort = await engine.promptGeneric(pi, {
         type: 'confirm', title: CARD_NAME, showCard: CARD_NAME,
-        message: `${dyingHero.name} would otherwise be revived by ${quellen.join(' or ')}. Play ${CARD_NAME} instead? The revival is then canceled.`,
+        message: `${dyingHero.name} would otherwise be revived by ${quellen.join(' or ')}. Play ${CARD_NAME} instead?`,
         confirmLabel: '☀️ Descend!', cancelLabel: 'No',
         cancellable: true,
       });
@@ -255,8 +255,6 @@ async function performDescent(engine, pi, dyingHero, handInst) {
 
   const targetHeroIdx = findeHeroZone(engine, pi, dyingHero);   // W31a: Hero Zone der eigenen Spalte (bei uebernommenem fallenden Held: ein von `pi` kontrollierter/leerer Platz)
   if (targetHeroIdx < 0) return;
-  // Offenes Elixir, das den fallenden Helden wiederbelebt hätte: seine Wirkung wird aufgehoben (gelöscht ohne Wiederbelebung), sobald Quetzahuitl steht.
-  const elixiere = (ps.permanents || []).filter(p => p.name === ELIXIR && !p._triggered && engine.canReviveHero(dyingHero, { heilt: true }));
   // Alle Helden, die `pi` GERADE KONTROLLIERT (vor der Loeschung festgehalten) — in der eigenen Spalte und uebernommene der anderen Spalten.
   const kontrolliert = engine.heroesControlledBy(pi);
   const kontrolliertDerHeroen = new Set(kontrolliert.filter(e => e.physOwner === pi).map(e => e.heroIdx));
@@ -437,7 +435,9 @@ async function performDescent(engine, pi, dyingHero, handInst) {
   });
   engine.sync();
   await engine._delay(800);
-  for (const perm of elixiere) await loadCardEffect(ELIXIR).aufheben(engine, pi, perm);
+
+  // Offenes Elixir: es löst für diesen Untergang gar nicht aus und bleibt liegen (Spielgestalter 23.12.2026) — auch schon Vorgemerktes desselben Schlags (Flächentod) entfällt.
+  for (const perm of ps.permanents || []) if (perm.name === ELIXIR && !perm._triggered) loadCardEffect(ELIXIR).vormerkungLeeren(perm);
 
   // ── 4. Attach up to 3 Divinity copies from deck / hand / discard. ──
   let attached = 0;

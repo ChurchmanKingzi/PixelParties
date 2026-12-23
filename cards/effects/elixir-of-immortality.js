@@ -83,8 +83,8 @@ module.exports = {
   isPotion: true,
   // W64b: kein `deferBroadcast` mehr — der Auftritt kommt zentral (`commitAppearance()` im resolve).
   activeIn: ['permanent'],
-  /** Wirkung aufgehoben (Quetzahuitl): das Elixir wird gelöscht, ohne etwas wiederzubeleben. */
-  aufheben: (engine, pi, perm) => removeElixir(engine, pi, perm),
+  /** Vorgemerkte Tote dieses Schlags verwerfen (Quetzahuitl ist gekommen): das Elixir löst nicht aus und bleibt liegen. */
+  vormerkungLeeren(perm) { delete perm._pendingHeroes; delete perm._pendingCreatures; },
   // Engine-level opt-in honoured by `checkAllHeroesDead()`. While this
   // permanent is on the owner's side, an all-heroes-dead state does
   // NOT end the game on that side — the permanent's own death-collect
@@ -237,7 +237,7 @@ module.exports = {
       const perm = (ps.permanents || []).find(p => p.id === permId || (!permId && p.name === 'Elixir of Immortality'));
       if (!perm || perm._triggered) return;
 
-      // Spielgestalter 23.12.2026: Quetzahuitl auf der Hand darf vor der Wiederbelebung des letzten Helden kommen — dann entfällt sie.
+      // Spielgestalter 23.12.2026: Quetzahuitl auf der Hand darf vor der Wiederbelebung des letzten Helden kommen — dann löst das Elixir nicht aus und bleibt liegen.
       if (await loadCardEffect('Quetzahuitl, Receiver of Sacrifices')?.vorWiederbelebung?.(engine, pi, hero, ctx.source)) return;
       if (hero.hp > 0) return;                     // bei der Anfrage anders gerettet (Gabby, the Pirate Zombie)
 

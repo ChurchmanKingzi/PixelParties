@@ -52,12 +52,12 @@ const SZENEN = {
     const A = 'Archer of Teocuilatl', W = 'Warrior of Teocuilatl'; const g = await game({ hand: [A], area: 'Doom Clock', heroes: [{ abil: [x3('Summoning Magic')], sup: ['Bird'] }, { abil: [x3('Summoning Magic')] }, { sup: [W] }] }, {}, { phase: 3 });
     g.e.cardInstances.find(c => c.zone === 'area').counters.doom = 3; g.on(/Sacrifice/, 'equip-0-0-0', { kind: 'target' }); await g.play(0, A, { hero: 1, slot: 0 }); return [fragen(g, W), sup(g, 0, 0), sup(g, 0, 1), g.inv || []];
   },
-  // Quetzahuitl gegen eine anstehende Wiederbelebung: Frage mit Hinweis, danach ist das Elixir aufgehoben.
+  // Quetzahuitl gegen eine anstehende Wiederbelebung: Frage mit Hinweis; das Elixir löst dann gar nicht aus und bleibt liegen. Ihr eigener Fall ist trotzdem sofort die Niederlage.
   quetza: async () => {
     const Q = 'Quetzahuitl, Receiver of Sacrifices', f = async (ja) => {
       const g = await game({ hand: [Q, 'Elixir of Immortality'], heroes: [{ hp: 50 }, { hp: 0 }, { hp: 0 }] }, {}, { phase: 2 }); await g.play(0, 'Elixir of Immortality'); await g.end();
       if (!ja) g.on(/Quetzahuitl/, false); await g.run(g.e.actionDealDamage({ name: 'x', owner: 1, heroIdx: 0 }, g.ps[0].heroes[0], 900, 'other')); await g.settle();
-      const p = g.prompts.find(x => /Quetzahuitl/.test(x.title || '')); return [/revived by Elixir of Immortality/.test(JSON.stringify(p?.ep || p || {})), g.ps[0].heroes.map(h => h.name && h.hp > 0 ? h.name : '-'), g.gs.result?.winnerIdx ?? null];
+      const p = g.prompts.find(x => /Quetzahuitl/.test(x.title || '')); return [/revived by Elixir of Immortality/.test(JSON.stringify(p?.ep || p || {})), g.ps[0].heroes.map(h => h.name && h.hp > 0 ? h.name : '-'), g.gs.result?.winnerIdx ?? null, g.ps[0].permanents.length];
     };
     return [await f(true), await f(false)];
   },
@@ -123,6 +123,11 @@ const SZENEN = {
     const P = 'Party Crasher'; const f = async (karte, phase) => { const g = await game({ hand: [karte], heroes: [{ abil: [x3('Support Magic'), x3('Decay Magic')] }, { hp: 0 }] }, { hand: [P], heroes: [{ abil: [x3('Fighting')] }] }, { phase }); g.on(/Reinc/, 'hero-0-1', { kind: 'target' }); await g.play(0, karte); return [fragen(g, P, 'confirm'), g.hp(0, 1)]; };
     return [await f('Golden Ankh', 2), await f('Reincarnation', 3), await f('Angry Cheese', 2)];
   },
+  // Test Flight und Anti Magic Shield vergleichen Stufen: ohne Magic Arts (Divinity) zählt 0.
+  stufenvergleich: async () => {
+    const f = async (karte, abil) => { const g = await game({ hand: ['Icebolt'], heroes: [{ abil: [x3('Destruction Magic')] }] }, { hand: [karte], heroes: [{ abil }] }, { phase: 3 }); g.on(/Icebolt/, 'hero-1-0', { kind: 'target' }); await g.play(0, 'Icebolt'); return g.hp(1, 0); };
+    return [await f('Test Flight', [['Divinity']]), await f('Test Flight', [x3('Magic Arts')]), await f('Anti Magic Shield', [['Divinity']]), await f('Anti Magic Shield', [x3('Magic Arts')])];
+  },
   // Hat of Madness bei Reactions, die sich selbst aus der Hand spielen, und bei Reaction-Creatures.
   hut: async () => {
     const o = {};
@@ -136,6 +141,8 @@ const SZENEN = {
     await f('dive', 'Dive Down', { area: 'Deepsea Castle' }, {}, { phase: 3 }, (g) => g.end());
     await f('town', 'Doomed Town Guard', mitBird, gegner, { phase: 3, active: 1 }, schlag('equip-0-0-1'));
     await f('batling', 'Abandoned Baby Batling', {}, gegner, { phase: 3, active: 1 }, schlag('hero-0-1'));
+    // Surprises: Spell, Attack und Creature gelten als die des Heroes; eine negierte nicht.
+    for (const s of ['Toxic Trap', 'Bluff', 'Jumper Spider']) { const g = await game({ hand: ['Attack'], heroes: [{ abil: [x3('Fighting')] }] }, { hand: ['Beer', 'Beer'], heroes: [{ ...held, sur: s }] }, { phase: 3 }); g.on(/^Attack/, 'hero-1-0', { kind: 'target' }); await g.play(0, 'Attack', { hero: 0 }); o[s] = [true, fragen(g, HAT, 'pickHandCard')]; }
     return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v[1]]));
   },
 };
