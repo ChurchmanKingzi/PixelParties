@@ -49,9 +49,9 @@ function instanzenIn(engine, pi, hi, z) {
   return engine.cardInstances.filter(c => (c.zone === ZONES.SUPPORT || c.zone === ZONES.NESTED) && c.heroIdx === hi && c.zoneSlot === z && engine.physicalSide(c) === pi);
 }
 
-/** Alle echten Karten (Instanzen) in den Support Zonen dieses Helden. */
+/** Alle Karten (Instanzen) in den Support Zonen dieses Helden, die in die Ablage geschickt werden können (nicht die unverrückbare Divine Gift of Coolness). */
 function alleKarten(engine, pi, hi) {
-  return engine.cardInstances.filter(c => c.zone === ZONES.SUPPORT && c.heroIdx === hi && c.zoneSlot >= 0 && engine.physicalSide(c) === pi);
+  return engine.cardInstances.filter(c => c.zone === ZONES.SUPPORT && c.heroIdx === hi && c.zoneSlot >= 0 && !c.counters?.immovable && engine.physicalSide(c) === pi);
 }
 
 function istKreatur(engine, inst) {

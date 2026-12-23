@@ -2786,7 +2786,9 @@ class GameEngine {
           }
         }
         if ((delCount ?? 0) > 0) engine._rarityTake(pi, 'hand', start, delCount);   // Rarity-Identitaet: die entfernte Kopie nimmt ihre Rarity mit
+        for (let i = 0; i < (delCount ?? 0); i++) engine._zugendeAbgang(ps._handLoeschenAmZugende?.[start + i]);   // Crum: die geholte Kopie verlässt die Hand
         const result = origSplice.call(this, start, delCount, ...items);
+        for (const n of items) engine._zugendeAnkunft(n, 'anderswo');
         // The White Eye (`returnsToHandWhenSentToDiscard`): Hand-Abgang vormerken, Rückkehr in eine Hand austragen (`_rueckkehrBuch`).
         for (const n of result) engine._rueckkehrBuchen(n);
         for (const n of items) engine._rueckkehrAustragen(n);
@@ -2804,6 +2806,7 @@ class GameEngine {
       configurable: true, writable: true, enumerable: false,
       value: function(...items) {
         const r = Array.prototype.push.apply(this, items);
+        for (const n of items) engine._zugendeAnkunft(n, 'anderswo');
         if (!engine._rueckkehrEigen && engine._rueckkehrBuch?.length) for (const n of items) engine._rueckkehrAustragen(n);
         // Skulltop Castle: eine markierte Karte, die auf eine Hand zurückkommt (Brett → Hand, Diebstahl), bleibt markiert
         if (engine.gs.players.some(p => p?._skulltopAbgang?.length)) {
@@ -2830,6 +2833,7 @@ class GameEngine {
     const inst = new CardInstance(name, owner, zone, heroIdx, zoneSlot);
     inst.turnPlayed = this.gs.turn || 0;
     if (zone !== ZONES.HAND && zone !== ZONES.DISCARD && this._rueckkehrBuch?.length) this._rueckkehrAustragen(name);   // The White Eye: aufs Brett gekommen (`_rueckkehrBuch`)
+    if (zone !== ZONES.HAND && zone !== ZONES.DISCARD) this._zugendeAnkunft(name, 'brett', inst);
     this._stempleStapelNr(inst);   // Darion: Legereihenfolge im Platz (Namen-Array und Instanzen bleiben so einander zuordenbar)
     this.cardInstances.push(inst);
     // Skulltop Castle: die markierte Handkarte betritt das Brett — die Instanz trägt die Marke (Ablage → gelöscht, nicht ins Deck mischbar)
@@ -17614,8 +17618,8 @@ class GameEngine {
     const jetzt = () => engine.gs.turn;
     const def = (name, fn) => Object.defineProperty(arr, name, { value: fn, enumerable: false, configurable: true, writable: true });
     def('_stempelVerfolgt', true);
-    def('push', function (...items) { stamps().push(...items.map(jetzt)); const r = Array.prototype.push.apply(this, items); for (const n of items) { engine._rueckkehrAustragen(n); engine._skulltopNehmen(n); engine._ankunftBuchen('deleted', pi, n, { pile: 'deleted', owner: pi, konsum: false }); } engine._geloeschtMeldung(pi, items); return r; });
-    def('unshift', function (...items) { stamps().unshift(...items.map(jetzt)); const r = Array.prototype.unshift.apply(this, items); for (const n of items) { engine._rueckkehrAustragen(n); engine._skulltopNehmen(n); engine._ankunftBuchen('deleted', pi, n, { pile: 'deleted', owner: pi, konsum: false }); } engine._geloeschtMeldung(pi, items); return r; });
+    def('push', function (...items) { stamps().push(...items.map(jetzt)); const r = Array.prototype.push.apply(this, items); for (const n of items) { engine._zugendeAnkunft(n, 'anderswo'); engine._rueckkehrAustragen(n); engine._skulltopNehmen(n); engine._ankunftBuchen('deleted', pi, n, { pile: 'deleted', owner: pi, konsum: false }); } engine._geloeschtMeldung(pi, items); return r; });
+    def('unshift', function (...items) { stamps().unshift(...items.map(jetzt)); const r = Array.prototype.unshift.apply(this, items); for (const n of items) { engine._zugendeAnkunft(n, 'anderswo'); engine._rueckkehrAustragen(n); engine._skulltopNehmen(n); engine._ankunftBuchen('deleted', pi, n, { pile: 'deleted', owner: pi, konsum: false }); } engine._geloeschtMeldung(pi, items); return r; });
     def('pop', function () { engine._rarityTake(pi, 'xp', this.length - 1, 1); stamps().pop(); return Array.prototype.pop.call(this); });
     def('shift', function () { engine._rarityTake(pi, 'xp', 0, 1); stamps().shift(); return Array.prototype.shift.call(this); });
     def('splice', function (...args) {
@@ -17978,6 +17982,7 @@ class GameEngine {
     if (!items?.length) return;
     let zurueck = null;
     for (const n of items) {
+      this._zugendeAnkunft(n, 'ablage');
       if (!this._hatRueckkehrVertrag(n)) continue;
       if (this._rueckkehrAustragen(n)) continue;   // kam von der Hand (bzw. war schon in der Ablage) oder verließ negiert das Brett: bleibt liegen
       // Negiert am Brett und noch nicht ausgetragen (der Aufrufer legt ab, bevor er die Instanz entfernt): bleibt liegen
@@ -23270,6 +23275,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!Array.isArray(arr) || arr._skulltopSchutz) continue;
       const def = (name, fn) => Object.defineProperty(arr, name, { value: fn, enumerable: false, configurable: true, writable: true });
       const filtern = (items) => {
+        for (const n of items) engine._zugendeAnkunft(n, 'anderswo');
         if (!items.length || !engine.gs.players.some(p => p?._skulltopAbgang?.length)) return items;
         return items.filter(n => {
           const stapel = feld === 'mainDeck' ? 'deck' : feld;   // Stapel-Name des Tors (wie `_pileArray` / der Client)
@@ -32508,6 +32514,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * wie dort (spielbare Handkarten je lebendem Helden, Ability-Aktionen, Helden-Effekte mit Aktionskosten), ohne Abfrage.
    * Fuer Karten, deren Kosten sich nur lohnen, wenn die geschenkte Aktion auch stattfinden kann (Guardian Beast Hu):
    * ein Effekt, der so nicht feuern kann, ist nicht aktivierbar. Gleiche Filter-Optionen wie die Aktion (`config`).
+   * `config.nurHeld` = `{ seite, heroIdx }`: dieselbe Frage für `performImmediateAction` mit genau diesem Helden (Cute Familiar).
    */
   canPerformImmediateActionAnyHero(playerIdx, config = {}) {
     const ps = this.gs.players[playerIdx];
@@ -32519,6 +32526,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // der Gegenspalte). Ein uebernommener Held (`seite !== playerIdx`) bietet Attack-/Spell-/Kreatur-Karten aus der Hand; Abilities und Heldeneffekte nur mit `config.mitUebernommenenAktionen` (Hu, W35a).
     for (const { seite, heroIdx: hi } of this._zusatzaktionsHelden(playerIdx)) {
       const fremd = seite !== playerIdx;
+      if (config.nurHeld && (config.nurHeld.seite !== seite || config.nurHeld.heroIdx !== hi)) continue;
       let karten = this.getHeroEligibleActionCards(playerIdx, hi, fremd ? seite : null);
       if (config.allowedCardTypes) karten = karten.filter(n => cardDB[n] && config.allowedCardTypes.includes(cardDB[n].cardType));
       if (typeof config.cardNameFilter === 'function') {
@@ -32527,7 +32535,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (karten.length > 0) return true;
       // ★ W35a (Al, 22.10.2026, Frage 3): Guardian Beast Hu (`config.mitUebernommenenAktionen`) bietet auch Abilities und Heldeneffekte mit Aktionskosten eines UEBERNOMMENEN Helden an;
       // die uebrigen Nutzer (Master's Plan, Lunar Eclipse, Off Duty, Dream Dust, Shamanic Curse, Spider Dance, Pavi, Traveler, Third Circle) bleiben bei Hand-Karten.
-      if (fremd && !config.mitUebernommenenAktionen) continue;
+      if (fremd && !config.mitUebernommenenAktionen && !config.nurHeld) continue;
       const seitenOpt = fremd ? { heroSide: seite } : {};
       if (!config.skipAbilities && this.getActivatableAbilities(playerIdx, { ignoreActionEconomy: true, onlyHeroIdx: hi, ownSideOnly: true, ...seitenOpt })
           .filter(e => !fremd || e.zoneKind !== 'support').length > 0) return true;
@@ -58024,9 +58032,13 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   _levelZuschlag(pi, heroIdx, cardData) {
-    const liste = this._levelZuschlaege;
-    if (!liste || liste.length === 0 || !cardData) return 0;
+    if (!cardData) return 0;
     let summe = 0;
+    // Celia, Shamanic Curse: die erhöhte Stufe gilt, bis dieser Guss aufgelöst ist (`_level-bump-shared.js`).
+    const g = this.gs._gewirkteStufe;
+    if (g?.zuschlag && g.pi === pi && g.cardName === cardData.name && g.turn === this.gs.turn && (heroIdx == null || g.zuschlagHero === heroIdx)) summe += g.zuschlag;
+    const liste = this._levelZuschlaege;
+    if (!liste || liste.length === 0) return summe;
     for (const z of liste) {
       if (z.pi !== pi && z.seite !== pi) continue;   // `seite`: Brettseite eines geliehenen Helden
       if (z.heroIdx != null && heroIdx != null && z.heroIdx !== heroIdx) continue;
@@ -58424,6 +58436,21 @@ this._deathWatch = (this._deathWatchStack || []).length
       ablageBasis: (ps.discardPile || []).filter(n => n === cardName).length,
     });
   }
+  /**
+   * Wohin geht die markierte KOPIE, wenn sie die Hand verlässt? (Crum: „delete it … if it is still in your hand or discard pile" meint genau sie, keine gleichnamige.) `_zugendeAbgang` beim Splice der Hand,
+   * `_zugendeAnkunft` an ihrem nächsten Ort — Ablage, Brett (`inst`) oder anderswo (Deck, Gelöscht, eine Hand). Dieselben Stellen wie beim Abgangsbuch `_rueckkehrBuch`.
+   */
+  _zugendeAbgang(marke) {
+    const e = marke?.id != null && (this.gs._zugendeLoeschungen || []).find(x => x.id === marke.id);
+    if (e) e.ort = 'unterwegs';
+  }
+  _zugendeAnkunft(name, ort, inst = null) {
+    const e = (this.gs?._zugendeLoeschungen || []).find(x => x.ort === 'unterwegs' && x.cardName === name);
+    if (!e) return;
+    e.ort = ort;
+    if (inst) e.brettId = inst.id;
+  }
+
   async _zugendeLoeschungenAusfuehren() {
     const liste = this.gs._zugendeLoeschungen;
     if (!liste || liste.length === 0) return;
@@ -58453,6 +58480,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         continue;
       }
       if (key != null) delete marken[key];
+      if (e.ort === 'unterwegs' || e.ort === 'anderswo') continue;
+      if (e.ort === 'brett' && this.cardInstances.some(c => c.id === e.brettId && c.zone !== ZONES.DISCARD)) continue;   // sie liegt noch auf dem Brett: die Kopie in der Ablage ist eine andere
       const jetzt = (ps.discardPile || []).filter(n => n === e.cardName).length;
       if (jetzt > e.ablageBasis) await this.deleteFromPile(e.pi, 'discard', e.cardName, { source: e.source });
     }
@@ -62705,8 +62734,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (held._abilityZug !== this.gs.turn) { held._abilityZug = this.gs.turn; return true; }
       held._skillBonus.n--;   // Bonus-Platz von Divine Gift of Skill
       if (held.buffs?.blessed_skill) {
-        held.buffs.blessed_skill.remaining = held._skillBonus.n;
-        if (held._skillBonus.n <= 0) delete held.buffs.blessed_skill;
+        held.buffs.blessed_skill.remaining = held._skillBonus.n;   // aufgebraucht und nicht gesperrt: `sync` nimmt das Abzeichen weg
       }
       return true;
     }
@@ -62720,13 +62748,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     } else {
       return false;
     }
-    // Sichtbarer Blessed-Buff (Divine Gift of Skill) mitfuehren.
+    // Sichtbarer Blessed-Buff (Divine Gift of Skill) mitfuehren; er trägt auch die Aktionssperre und bleibt deshalb, solange sie gilt (`sync` räumt ihn ab).
     const hero = ps.heroes?.[heroIdx];
     if (hero?.buffs?.blessed_skill) {
       const blessed = hero.buffs.blessed_skill;
       if (bonus) blessed.remaining = Math.max(0, blessed.remaining - 1);
       blessed.locked = this.isHeroSkillLocked(playerIdx, heroIdx);
-      if (blessed.remaining <= 0) delete hero.buffs.blessed_skill;
     }
     return true;
   }
@@ -71616,6 +71643,20 @@ this._deathWatch = (this._deathWatchStack || []).length
     this._equipMergeTimer.unref?.();
   }
 
+  /**
+   * W18a (S01-04): die Sperre von Divine Gift of Skill hängt an der Magic-Arts-Stufe des NUTZERS (nicht des gesperrten Helden) und kann sich ändern, ohne dass der gesperrte Held etwas
+   * tut (Nutzer legt Magic Arts an) — das Abzeichen (`buffs.blessed_skill`) bei jedem Abgleich und nach jedem Anlegen einer Ability nachziehen. Es fällt erst, wenn weder eine
+   * zusätzliche Ability noch die Sperre übrig ist.
+   */
+  _skillAbzeichenAbgleichen() {
+    (this.gs.players || []).forEach((ps, pi) => (ps?.heroes || []).forEach((hero, hi) => {
+      const b = hero?.buffs?.blessed_skill;
+      if (!b) return;
+      b.locked = this.isHeroSkillLocked(pi, hi);
+      if (b.remaining <= 0 && !b.locked) delete hero.buffs.blessed_skill;
+    }));
+  }
+
   async _equipMergeVersuch(versuch) {
     if (this._aborted || this.gs?.result || this._equipMergeLaeuft) return;
     const es = require('./_equip-stack-shared');
@@ -71671,15 +71712,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     this._sofortHandlimitVormerken();
     this._bullNiederlageVormerken();
     this._aufdeckenInHandAbgleichen();   // 23.10.: `revealAlwaysInHand` (Great Vanguard Demon) — aufgedeckt, sobald und solange die Karte auf der Hand liegt, egal wie sie dorthin kam
-    // W18a (S01-04): die Sperre von Divine Gift of Skill hängt an der Magic-Arts-Stufe des NUTZERS (nicht des gesperrten Helden) und kann
-    // sich ändern, ohne dass der gesperrte Held etwas tut (Nutzer legt Magic Arts an) — die Anzeigemarke bei jedem Abgleich nachziehen.
-    for (const _bps of (this.gs.players || [])) {
-      const _bheroes = _bps?.heroes || [];
-      for (let _bhi = 0; _bhi < _bheroes.length; _bhi++) {
-        const _bb = _bheroes[_bhi]?.buffs?.blessed_skill;
-        if (_bb) _bb.locked = this.isHeroSkillLocked(this.gs.players.indexOf(_bps), _bhi);
-      }
-    }
+    this._skillAbzeichenAbgleichen();
     // v1443: Lethe-Stempel je Karte — bei jedem Abgleich nachziehen, damit
     // eine gegangene und wiedergekommene Karte nicht den alten Stempel
     // erbt. Kostet nichts, solange niemand gestempelt ist.

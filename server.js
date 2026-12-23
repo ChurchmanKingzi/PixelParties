@@ -6899,14 +6899,9 @@ function sendGameState(room, playerIdx, extra) {
         }
         return [...blocked];
       })() : [],
-      // v1069: reiner Such-Lock (Cats of the Pharaoh) — graut Karten aus,
-      // die NUR suchen. Zwei Stufen: Deck-Sucher sind schon bei der
-      // schwachen Sperre tot, Ablage-Sucher erst bei der starken.
-      searchLockBlockedCards: (((room.engine?.searchLockLevel?.(pi)?.deck
-        || room.engine?.searchLockLevel?.(pi)?.discard
-        || ps.searchLocked || ps.handLocked || room.engine?.isDiscardOutHardLocked?.(pi)
-        || ps.damageLocked   // Als Ruling (Al 26.10., Flame Avalanche): `blockedByDamageLock`
-        || room.engine?.ersterZugGeschuetzt?.(room.engine.opponentOf(pi), pi))) && pi === playerIdx) ? (() => {   // Welle 11 (Q66): Erste-Runden-Sperre
+      // v1069: graut Karten aus, die gerade nichts bewirken können (Such-, Schadens-, Erste-Runden-Sperre, leeres Deck, Knight of Kings …).
+      // Ob gesperrt ist, entscheidet allein `_cardBlockedBySearchLock` — dieselbe Prüfung wie beim Spielen (keine zweite Liste der Sperren hier).
+      searchLockBlockedCards: (pi === playerIdx) ? (() => {
         const blocked = new Set();
         const slDB = getCardDB();
         for (const cn of ps.hand) {
@@ -9197,6 +9192,7 @@ async function abilityAnlegenAbschluss(room) {
   } catch (err) {
     console.error('[Engine] Ability-Anlegen, Effektgrenze:', err.message);
   }
+  engine._skillAbzeichenAbgleichen();   // Magic Arts am Wirker von Divine Gift of Skill hebt die Sperre sofort sichtbar auf
 }
 
 /**

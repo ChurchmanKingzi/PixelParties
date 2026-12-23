@@ -2,7 +2,8 @@
 //  GEMEINSAMER BAUSTEIN: „Increase that Spell's level by 1. If the Spell's level is then too high for its user to use, negate it and send
 //  it to the discard pile."  (Shamanic Curse, Celia, the Class Clown)
 //
-//  Die Stufe wird NICHT dauerhaft veraendert: fuer die Pruefung steht kurz ein Level-ZUSCHLAG von +1 auf dem Zauber (`engine._levelZuschlaege`, nach allen Senkungen) und
+//  Ueberlebt der Zauber, traegt er die +1 bis zum Ende seiner Aufloesung (Merkzettel `gs._gewirkteStufe`: `level` und `zuschlag`, gelesen von `engine._levelZuschlag`; Iceage
+//  „treat as 4" rechnet damit auf 5). Fuer die Pruefung selbst steht kurz ein Level-ZUSCHLAG von +1 auf dem Zauber (`engine._levelZuschlaege`, nach allen Senkungen) und
 //  `getWisdomDiscardCost` wird gefragt (-1 = auch ueber Wisdom nicht zu decken). Wisdom-Helden zahlen den Zusatz-Abwurf TATSAECHLICH
 //  (die urspruenglichen Wisdom-Kosten zahlt `doPlaySpell` nach der Aufloesung; hier kommt nur die Differenz dazu).
 //
@@ -92,6 +93,13 @@ async function stufeErhoehen(engine, chain, targetIndex, opts = {}) {
       await engine.actionPromptForceDiscard(oppIdx, extra, {
         title: 'Wisdom Cost', source: 'Wisdom', selfInflicted: true,
       });
+    }
+    // „Increase that Spell's level by 1": gilt fuer den ganzen Rest dieses Gusses — am Merkzettel des Wirkens (er endet mit dem Guss).
+    const merk = gs._gewirkteStufe;
+    if (targetLink.isInitialCard && merk && merk.cardName === spellName && merk.pi === oppIdx && merk.turn === gs.turn) {
+      merk.level = (merk.level || 0) + 1;   // stufe-ok: Merkzettel der gewirkten Stufe
+      merk.zuschlag = (merk.zuschlag || 0) + 1;
+      merk.zuschlagHero = castingHi;
     }
     engine.log(`${logPrefix}_survived`, { spell: spellName, newCost, extraDiscarded: extra });
     engine.sync();

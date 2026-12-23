@@ -23,6 +23,7 @@
 
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const { deckAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Peter Röll, the Protagonist';
 
@@ -76,7 +77,7 @@ async function offerAttach(ctx) {
   };
   // ★ 12.11. (Al: „Effekte, die Abilities von der Hand anlegen, auch aus der Extra-Hand“): Hand + Crestinas Vorrat.
   for (const name of engine.handUndVorratListe(pi)) considerCard(name, 'hand');
-  for (const name of (ps.mainDeck || [])) considerCard(name, 'deck');
+  if (!deckAusgangGesperrt(engine, pi)) for (const name of (ps.mainDeck || [])) considerCard(name, 'deck');   // Knight of Kings [B]: ein gesperrter Weg ist nicht wählbar (`_pfad-shared.js`)
   if (gallery.length === 0) return;
 
   // Sort: by name, hand-source first within same name (subtle UX —

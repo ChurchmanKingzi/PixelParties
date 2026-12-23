@@ -68,6 +68,35 @@ function zahlbareHelden(gs, pi, engine, inst = null) {
   return liste;
 }
 
+/** Ziele des Effekts [B]: jedes vergiftete Ziel (Heroes und offene Karten der Support Zones), beide Seiten. */
+function vergifteteZiele(engine) {
+  const targets = [];
+  for (let p = 0; p < engine.playerCount(); p++) {
+    const ps = engine.gs.players[p];
+    if (!ps) continue;
+    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
+      const h = ps.heroes[hi];
+      if (!h?.name || h.hp <= 0) continue;
+      if (!h.statuses?.poisoned) continue;
+      targets.push({
+        id: `hero-${p}-${hi}`, type: 'hero',
+        owner: p, heroIdx: hi, cardName: h.name,
+      });
+    }
+  }
+  for (const inst of engine.cardInstances) {
+    if (inst.zone !== 'support' || inst.faceDown) continue;
+    if (!inst.counters?.poisoned) continue;
+    targets.push({
+      id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
+      type: 'equip',
+      owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
+      cardName: inst.name, cardInstance: inst,
+    });
+  }
+  return targets;
+}
+
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 
 /** Bezahlungsquellen der Action Phase, bei denen die Heilung NICHT anfällt, außer der Spieler wählt sie (Zusatzaktion). */
@@ -148,38 +177,15 @@ module.exports = {
 
   // [B] On-board active effect.
   creatureEffect: true,
-  canActivateCreatureEffect() { return true; },
+  canActivateCreatureEffect: (ctx) => vergifteteZiele(ctx._engine).length > 0,
+  blindedEigeneZiele: ({ engine, pi }) => vergifteteZiele(engine).some(t => engine.zielSeite(t) === pi),   // geblendet: nur eigene Ziele
 
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
-    const gs = engine.gs;
     const pi = ctx.cardOwner;
 
     // Every Poisoned target on the board, either side.
-    const targets = [];
-    for (let p = 0; p < engine.playerCount(); p++) {
-      const ps = gs.players[p];
-      if (!ps) continue;
-      for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-        const h = ps.heroes[hi];
-        if (!h?.name || h.hp <= 0) continue;
-        if (!h.statuses?.poisoned) continue;
-        targets.push({
-          id: `hero-${p}-${hi}`, type: 'hero',
-          owner: p, heroIdx: hi, cardName: h.name,
-        });
-      }
-    }
-    for (const inst of engine.cardInstances) {
-      if (inst.zone !== 'support' || inst.faceDown) continue;
-      if (!inst.counters?.poisoned) continue;
-      targets.push({
-        id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
-        type: 'equip',
-        owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
-        cardName: inst.name, cardInstance: inst,
-      });
-    }
+    const targets = vergifteteZiele(engine);
 
     if (targets.length === 0) return false;
 
