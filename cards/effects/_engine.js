@@ -52815,6 +52815,17 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * ★ Spielgestalter 23.12.2026 („Surprise-Attacks/-Spells/-Creatures sollten auch als Attacks/Spells/Creatures *des Heros* gelten"): eine aufgelöste (nicht negierte) Surprise meldet, dass ihr
+   * Hero die Attack/den Spell benutzt bzw. die Creature beschworen hat. Eigener Hook, weil sie weder Aktion noch Reaction ist: „performs an Action" (The Stormblade …) zählt sie nicht.
+   * Zuhörer: „uses an Attack or Spell or summons a Creature" (Hat of Madness), „whenever this Hero summons a Creature" (Maho, Pharaoh). Felder wie `onReactionResolved`, dazu `isSurprise`.
+   */
+  async _meldeSurpriseHandlung(cardName, actionType, wer) {
+    try {
+      await this.runHooks('onSurpriseResolved', { ...wer, cardName, playedCardName: cardName, actionType, isSurprise: true, _skipReactionCheck: true });
+    } catch (err) { console.error('[Engine] onSurpriseResolved:', err.message); }
+  }
+
+  /**
    * Check if a surprise creature can re-set (go back face-down).
    * Works for both regular surprise zones and Bakhm support zones.
    */
@@ -53235,6 +53246,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       } catch (err) {
         console.error('[Engine] afterSpellResolved (surprise) error:', err.message);
       }
+      await this._meldeSurpriseHandlung(cardName, cardDataForDelay.cardType.toLowerCase(), { playerIdx: steuerer, heroIdx, heroOwner: playerIdx });
     }
 
     // Brief pause after effect resolution before placement. Only needed for
@@ -53329,6 +53341,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           surpriseCardName: cardName, surpriseOwner: playerIdx, heroIdx,
           zoneSlot: bakhmZoneSlot, cardInstance: inst,
         });
+        await this._meldeSurpriseHandlung(cardName, 'creature', { playerIdx: steuerer, heroIdx, heroOwner: playerIdx, playedCard: inst });
       }
     } else {
     // `staysFaceUpOnActivation`: opt-in script flag for Surprises that
@@ -53488,6 +53501,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           surpriseController: steuerer,   // 29.9.
           zoneSlot: placed.actualSlot, cardInstance: inst,
         });
+        await this._meldeSurpriseHandlung(cardName, 'creature', { playerIdx: steuerer, heroIdx, heroOwner: playerIdx, playedCard: inst });
       } else {
         // No free slots — discard. Anchor flight to the host's Surprise
         // Zone so duplicate-named Surprises animate from the actual

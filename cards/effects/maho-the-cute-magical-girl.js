@@ -33,6 +33,10 @@ module.exports = {
   },
 
   hooks: {
+    // Auch Reaction- und Surprise-Creatures beschwört dieser Hero (Spielgestalter 23.12.2026).
+    onReactionResolved: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),
+    onSurpriseResolved: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),
+
     onAnyActionResolved: async (ctx) => {
       if (ctx.actionType !== 'creature') return;
       const engine = ctx._engine;

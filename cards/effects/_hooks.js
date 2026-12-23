@@ -209,6 +209,7 @@ const HOOKS = {
   // ── Reaction chain ──
   ON_REACTION_ACTIVATED: 'onReactionActivated',  // Fires when a reaction card is added to the chain
   ON_CARD_ACTIVATION:    'onCardActivation',      // Fires before a card's effect resolves (for reaction window)
+  ON_SURPRISE_RESOLVED:  'onSurpriseResolved',    // eine Surprise hat aufgelöst: ihr Hero hat die Attack/den Spell benutzt bzw. die Creature beschworen (Hat of Madness; keine Aktion)
   ON_REACTION_RESOLVED:  'onReactionResolved',    // v1157: ein Held hat eine Reaktion gewirkt (Reaktions-Haelfte von „performs an Action")
   AFTER_SPELL_RESOLVED:  'afterSpellResolved',    // Fires after a spell/attack's onPlay completes (for Bartas, etc.)
   AFTER_POTION_USED:     'afterPotionUsed',       // Fires after a potion resolves; hookCtx.placed can be set to prevent deletion
