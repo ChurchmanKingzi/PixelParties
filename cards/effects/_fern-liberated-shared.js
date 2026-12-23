@@ -44,10 +44,11 @@ function freiePlaetze(engine, pi, hostIdx) {
 }
 
 /** Lebende Helden, die `pi` KONTROLLIERT und die sich ausrüsten lassen (auch übernommene Gegnerhelden; `seite` = Brettseite), bei denen Fern sich anlegen kann. */
-function moeglicheWirte(engine, pi, heimIdx) {
+function moeglicheWirte(engine, pi, heimIdx, heimSeite = pi) {
   const out = [];
   for (const { owner: seite, heroIdx: hi, cardName } of engine.getControlledHeroTargets(pi)) {   // „Hero you control"
-    if (seite === pi ? hi === heimIdx : !engine.darfFremdAusruesten(pi, seite, hi)) continue;
+    if (seite === heimSeite && hi === heimIdx) continue;
+    if (seite !== pi && !engine.darfFremdAusruesten(pi, seite, hi)) continue;
     const frei = freiePlaetze(engine, seite, hi);
     if (frei.length === 0) continue;
     out.push({ seite, heroIdx: hi, heroName: cardName, slot: frei[0], frei });
@@ -56,12 +57,12 @@ function moeglicheWirte(engine, pi, heimIdx) {
 }
 
 /**
- * Fern legt sich an den Wirt `hostIdx` auf Brettseite `hostSeite` (Platz `slot`). Der Aufrufer hat Wirt/Platz geprüft.
+ * Fern (Heldenplatz `heimSeite`/`heimIdx`, dauerhaft kontrolliert von `pi`) legt sich an den Wirt `hostIdx` auf Brettseite `hostSeite` (Platz `slot`). Der Aufrufer hat Wirt/Platz geprüft.
  * @returns {Promise<object|null>} die Ausrüstungs-Instanz (oder null)
  */
-async function ausruesten(engine, pi, heimIdx, hostIdx, slot, hostSeite = pi) {
+async function ausruesten(engine, pi, heimIdx, hostIdx, slot, hostSeite = pi, heimSeite = pi) {
   const gs = engine.gs;
-  const ps = gs.players[pi];
+  const ps = gs.players[heimSeite];
   const fern = ps?.heroes?.[heimIdx];
   const hps = gs.players[hostSeite];
   const host = hps?.heroes?.[hostIdx];
@@ -69,7 +70,7 @@ async function ausruesten(engine, pi, heimIdx, hostIdx, slot, hostSeite = pi) {
 
   // Flug Heldenfeld → Support Zone des Wirts (Zustand ändert sich erst danach, wie bei Initiation Ritual).
   engine._broadcastEvent('play_card_transfer', {
-    sourceOwner: pi, sourceHeroIdx: heimIdx, sourceZoneSlot: -1,
+    sourceOwner: heimSeite, sourceHeroIdx: heimIdx, sourceZoneSlot: -1,
     targetOwner: hostSeite, targetHeroIdx: hostIdx, targetZoneSlot: slot,
     cardName: fern.name, duration: 1400, particles: 'holy_revival',
   });
@@ -91,12 +92,13 @@ async function ausruesten(engine, pi, heimIdx, hostIdx, slot, hostSeite = pi) {
   engine.zoneEinsetzen(hps, hostIdx, slot, CARD_NAME, { ersetzen: true });
   engine.sync();
   const inst = engine._trackCard(CARD_NAME, hostSeite, 'support', hostIdx, slot);
-  inst.originalOwner = pi;
+  inst.originalOwner = heimSeite;   // ein Held gehört immer dem Spieler seiner Spalte
   inst.counters = inst.counters || {};
   inst.counters.treatAsEquip = true;   // Equipment-Artifact für die ganze Engine (zerstörbar) + Hooks aus der Support Zone
   inst.counters._fernAusgeruestet = true;
   inst.counters._fernHeimIdx = heimIdx;
-  inst.counters._fernHeimSeite = pi;   // „its original Hero Zone" bleibt dieselbe, auch wenn ein Dieb die Ausrüstung umhängt (Treasure Theft)
+  if (dauerKontrolleur(engine, hostSeite, hostIdx) !== pi) inst.counters._fernLeihWirt = { spieler: pi, zug: gs.turn };   // Wirt nur geliehen: in diesem Zug bleibt Fern bei `pi`
+  inst.counters._fernHeimSeite = heimSeite;   // „its original Hero Zone" bleibt dieselbe, auch wenn ein Dieb die Ausrüstung umhängt (Treasure Theft)
 
   engine._broadcastEvent('play_zone_animation', {
     type: 'gold_sparkle', owner: hostSeite, heroIdx: hostIdx, zoneSlot: -1,
@@ -107,9 +109,24 @@ async function ausruesten(engine, pi, heimIdx, hostIdx, slot, hostSeite = pi) {
     _anhaengselAnleger: pi,   // Equip-Fenster (Afflicted Pests, LOCUST, Anti Magic Enchantment …) wie bei Initiation Ritual
   });
   if (inst.zone === 'support') await engine._checkSurpriseOnPlacement(pi, inst, 'support');
-  engine.log('fern_liberated_equip', { player: ps.username, host: host.name, slot });
+  engine.log('fern_liberated_equip', { player: gs.players[pi].username, host: host.name, slot });
   engine.sync();
   return inst;
+}
+
+/** Wer kontrolliert den Helden DAUERHAFT (zeitweilige Übernahmen zählen nicht)? */
+function dauerKontrolleur(engine, seite, heroIdx) {
+  return engine.gs.players[seite]?.heroes?.[heroIdx]?.permaControlBy ?? seite;
+}
+
+/**
+ * Spielgestalter 23.12.2026: Fern landet IMMER in ihrer ursprünglichen Hero Zone und steht dort unter der Kontrolle dessen, der sie gerade DAUERHAFT kontrolliert —
+ * angelegt ist das der dauerhafte Kontrolleur ihres Wirts (Treasure Theft, Mind Control am Wirt …). Ausnahme: in dem Zug, in dem sie an einen nur geliehenen Wirt ging, noch ihr Anleger.
+ */
+function fernKontrolleur(engine, inst, seite) {
+  const leih = inst.counters?._fernLeihWirt;
+  if (leih && leih.zug === engine.gs.turn) return leih.spieler;
+  return dauerKontrolleur(engine, seite, inst.heroIdx);
 }
 
 /**
@@ -135,6 +152,7 @@ async function zurueck(engine, inst, opts = {}) {
   }
   const hostIdx = inst.heroIdx;
   const slot = inst.zoneSlot;
+  const kontrolleur = fernKontrolleur(engine, inst, seite);   // vor den Abgangs-Haken gelesen
 
   // Die Karte verlässt die Ausrüstung: alle Equip-Beobachter hören den Abgang (wie bei jeder Ausrüstung).
   await engine.runHooks('onCardLeaveZone', {
@@ -164,10 +182,14 @@ async function zurueck(engine, inst, opts = {}) {
   // … und den Helden mit allen gemerkten Werten zurückholen (gleiches Objekt: Verweise anderer Stellen bleiben gültig).
   for (const k of Object.keys(heim)) delete heim[k];
   Object.assign(heim, snap);
+  if (engine.heroSideOf(pi, heim) !== kontrolleur) {
+    if (kontrolleur === pi) await engine.actionReturnHeroControl(pi, heimIdx, { sourceName: CARD_NAME });
+    else await engine.actionTakeHeroPermanently(kontrolleur, pi, heimIdx, { sourceName: CARD_NAME, ohneSchutz: true });
+  }
   engine._broadcastEvent('play_zone_animation', {
     type: 'gold_sparkle', owner: pi, heroIdx: heimIdx, zoneSlot: -1,
   });
-  engine.log('fern_liberated_unequip', { player: ps.username, hero: heim.name, grund: opts.grund || 'unequipped' });
+  engine.log('fern_liberated_unequip', { player: gs.players[kontrolleur]?.username, hero: heim.name, grund: opts.grund || 'unequipped' });
   engine.sync();
   return true;
 }

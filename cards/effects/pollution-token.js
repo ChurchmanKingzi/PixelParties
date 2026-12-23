@@ -25,6 +25,21 @@ module.exports = {
       ctx.card.counters.handLimitReduction = 1;
     },
 
+    /**
+     * „When a Pollution Token is removed from your side of the board" (Pollution Spewer): auch zerstört, abgelegt oder
+     * gelöscht. Die Verdunstung (`_pollution-shared._removeTokenInstance`) trägt den Token VOR ihrem Abgangs-Haken aus
+     * und meldet selbst — hier läuft sie nicht doppelt durch.
+     */
+    onCardLeaveZone: async (ctx) => {
+      const inst = ctx.card;
+      if (ctx.leavingCard?.id !== inst.id || ctx.fromZone !== 'support' || ctx.toZone === 'support') return;
+      await ctx._engine.runHooks('onPollutionTokenRemoved', {
+        removedInst: inst, ownerIdx: ctx._engine.kontrolleurVon(inst),
+        heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, by: null,
+        _skipReactionCheck: true,
+      });
+    },
+
     // Puzzle mode pre-places support-zone cards directly without firing
     // onPlay, so the counter wouldn't otherwise be set. Mirrors Royal
     // Corgi's idempotent onGameStart restore pattern.

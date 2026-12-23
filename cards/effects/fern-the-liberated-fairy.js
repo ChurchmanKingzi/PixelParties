@@ -122,12 +122,11 @@ module.exports = {
     const pi = ctx.cardOwner;
     // Angelegt: lösen — geht immer, solange der Heimatplatz leer wartet (sonst fällt `zurueck` auf die Ablage zurück).
     if (ctx.cardZone === 'support') return shared.istAusgeruestet(ctx.card);
-    // In der Heldenzone: anlegen — nur in der eigenen Spalte, mit einem Wirt.
+    // In der Heldenzone: anlegen — nur unter dauerhafter Kontrolle (eigene oder dauerhaft übernommene Fern), mit einem Wirt.
     const feld = ctx.cardHeroOwner ?? pi;
-    if (feld !== pi) return false;
     const hero = ctx.attachedHero ?? engine.gs.players[feld]?.heroes?.[ctx.cardHeroIdx];
-    if (!hero?.name || hero.hp <= 0) return false;
-    return shared.moeglicheWirte(engine, pi, ctx.cardHeroIdx).length > 0;
+    if (!hero?.name || hero.hp <= 0 || (hero.permaControlBy ?? feld) !== pi) return false;
+    return shared.moeglicheWirte(engine, pi, ctx.cardHeroIdx, feld).length > 0;
   },
 
   async onHeroEffect(ctx) {
@@ -144,9 +143,10 @@ module.exports = {
 
     // ── Anlegen: Wirt wählen ──
     const heimIdx = ctx.cardHeroIdx;
-    const hero = gs.players[pi]?.heroes?.[heimIdx];
+    const feld = ctx.cardHeroOwner ?? pi;
+    const hero = gs.players[feld]?.heroes?.[heimIdx];
     if (!hero?.name || hero.hp <= 0) return false;
-    const wirte = shared.moeglicheWirte(engine, pi, heimIdx);
+    const wirte = shared.moeglicheWirte(engine, pi, heimIdx, feld);
     if (wirte.length === 0) return false;
 
     let wirt = wirte[0];
@@ -173,7 +173,7 @@ module.exports = {
       engine.sync();
       return true;
     }
-    const inst = await shared.ausruesten(engine, pi, heimIdx, wirt.heroIdx, wirt.slot, wirt.seite);
+    const inst = await shared.ausruesten(engine, pi, heimIdx, wirt.heroIdx, wirt.slot, wirt.seite, feld);
     return !!inst;
   },
 

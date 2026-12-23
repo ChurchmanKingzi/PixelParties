@@ -19180,7 +19180,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // the same recheck performed at the end of processCreatureDamageBatch for
     // damage-kills — this branch catches every non-damage destruction path.
     if (fromZone === ZONES.SUPPORT && (cardInstance.counters?.handLimitReduction || 0) !== 0) {
-      await this._checkReactiveHandLimits(cardInstance.owner);
+      await this._checkReactiveHandLimits(_kontrolleur);   // „your max hand size" = Kontrolleur (Token im Zug eines übernommenen Heroes)
     }
 
     // ── REAKTIVE AREA-LIMIT-DURCHSETZUNG (v1055, Als Befund 14.9.) ──
@@ -23679,10 +23679,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     while (handSizeWithoutResolving(ps) > maxSize) {
       const effective = handSizeWithoutResolving(ps);
       const excess = effective - maxSize;
+      // Die gerade auflösende Karte (auch ein Zusatz-Guss) ist keine Handkarte mehr: nicht wählbar.
+      const _waehlbar = handIndicesWithoutResolving(ps);
 
       const result = await this.promptGeneric(playerIdx, {
         type: 'forceDiscard',
         count: 1,
+        ...(_waehlbar.length < ps.hand.length ? { eligibleIndices: _waehlbar } : {}),
         title,
         description: `You have ${effective} cards in hand (max ${maxSize}). ${verb} ${excess} more.`,
         instruction: `Click a card in your hand to ${verb.toLowerCase()} it.`,
@@ -23744,9 +23747,11 @@ this._deathWatch = (this._deathWatchStack || []).length
         return true;
       };
 
-      if (!result || result.cardName == null) {
+      const _frei = handIndicesWithoutResolving(ps);
+      if (!_frei.length) break;
+      if (!result || result.cardName == null || (result.handIndex != null && !_frei.includes(result.handIndex))) {
         // Safety: if prompt fails, auto-remove from end of hand
-        const cardName = ps.hand.splice(ps.hand.length - 1, 1)[0];   // per splice (nicht pop): Herkunft des Platzes wird so mitgefuehrt
+        const cardName = ps.hand.splice(_frei[_frei.length - 1], 1)[0];   // per splice (nicht pop): Herkunft des Platzes wird so mitgefuehrt
         if (cardName != null) await finishMove(cardName, ps.hand.length);
         continue;
       }
@@ -36651,7 +36656,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (hero.permaControlBy === newControllerPi) return false;
     if (newControllerPi === this.heroSideOf(heroOwnerPi, hero)) return false;
     // W13 (Q144): dauerhafte Kontrolle ist ein Nicht-Schaden-Effekt auf den Helden (Resistance).
-    if (await this.heroNonDamageEffectBlocked(heroOwnerPi, heroIdx, 'control', { sourceOwner: newControllerPi, source: opts.sourceName })) return false;
+    if (!opts.ohneSchutz && await this.heroNonDamageEffectBlocked(heroOwnerPi, heroIdx, 'control', { sourceOwner: newControllerPi, source: opts.sourceName })) return false;   // `ohneSchutz`: die Kontrolle bestand schon (Fern kehrt heim)
 
     hero.permaControlBy = newControllerPi;
     hero.permaControlFrom = heroOwnerPi;
@@ -67309,7 +67314,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // -3 bonus, or a hypothetical reducer-creature), flag the owner for a
     // hand-limit recheck once the batch settles.
     if ((e.inst.counters.handLimitReduction || 0) !== 0) {
-      handLimitAffectedOwners.add(e.inst.owner);
+      handLimitAffectedOwners.add(this.kontrolleurVon(e.inst));
     }
     // ★ 16.12.2026 (Homecoming): das Hand-Fenster „Kreatur verlässt das Brett" öffnet HIER, solange die Kreatur noch auf ihrem Platz liegt (nicht erst im Abgangs-Haken nach der
     // Ablage): die Karte fliegt dann gleich vom Brett auf ihren Handplatz und macht keinen Umweg über den Ablagestapel. Eine beanspruchte Leiche (`_claim`) geht ohnehin in die Hand/Zone.
@@ -67961,6 +67966,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         return true;
       });
 
+      // Fern zuerst: ihr Kontrolleur ist der dauerhafte des Wirts, und ein Mind Control am Wirt würde ihn beim Abgang ändern.
+      destroyableInstances.sort((a, b) => (b.counters?._fernAusgeruestet ? 1 : 0) - (a.counters?._fernAusgeruestet ? 1 : 0));
       for (const inst of destroyableInstances) {
         // ★ „Fern, the Liberated Fairy": stirbt der Wirt, wird die angelegte Fern nicht abgelegt, sondern kehrt in ihre Heldenzone zurück.
         if (inst.counters?._fernAusgeruestet

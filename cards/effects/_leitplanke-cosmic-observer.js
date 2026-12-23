@@ -179,7 +179,7 @@ function handPlatz(engine, pi) {
   const ps = engine.gs.players[pi];
   let limit = HANDLIMIT;
   for (const c of engine.cardInstances || []) {
-    if (c && c.zone === 'support' && c.owner === pi) limit -= c.counters?.handLimitReduction || 0;
+    if (c && c.zone === 'support' && (c.controller ?? c.owner) === pi) limit -= c.counters?.handLimitReduction || 0;
   }
   return Math.max(0, Math.max(1, limit) - (ps?.hand || []).length);
 }

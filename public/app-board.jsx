@@ -61927,7 +61927,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                       <>
                         {equipStapelAnzeige
                           ? <EquipStack cards={cards} skins={gameSkins} rarities={rarCards} />
-                          : <BoardCard cardName={cards[cards.length-1]} scroll={!!cc?._scrollToken} alsAnhaengsel={!!PP_ALS_ANHAENGSEL_AUF_BRETT[cards[cards.length-1]]} skins={gameSkins} rarity={rarCards[cards.length-1] || undefined} />}
+                          : <BoardCard cardName={cards[cards.length-1]} style={_fremdRing && cards[cards.length-1] === 'Pollution Token' ? _fremdRing : undefined} scroll={!!cc?._scrollToken} alsAnhaengsel={!!PP_ALS_ANHAENGSEL_AUF_BRETT[cards[cards.length-1]]} skins={gameSkins} rarity={rarCards[cards.length-1] || undefined} />}
                         {ladung ? (
                           <div className={'zone-charge-badge' + (ladung.remaining === 0 ? ' zone-charge-empty' : '')}
                             onMouseEnter={e => showGameTooltip(e, ladung.max != null

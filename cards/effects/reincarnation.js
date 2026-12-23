@@ -37,7 +37,7 @@
 //  out in hand.
 // ═══════════════════════════════════════════
 
-const { placePollutionTokens, countFreeZones, getFreeZones, payTokenCost, kostenSchonBezahlt } = require('./_pollution-shared');
+const { placePollutionTokens, countFreeZones, getFreeZones, gleicherPlatz, payTokenCost, kostenSchonBezahlt } = require('./_pollution-shared');
 const { hasCardType, isSummonablePileCreature } = require('./_hooks');
 const { canReviveHero } = require('./_revive-shared');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
@@ -52,9 +52,9 @@ const MAX_CREATURE_LEVEL = 4;
 
 // Kontrolle statt Seite (Styx 28.9.): „the free Support Zone of a Hero you
 // control" — Zielzonen der Kreatur nach Kontrolle (jede traegt `owner`).
-// Die 2 Pollution Tokens bleiben auf der eigenen Seite; eine eigene Zone
-// fuer die Kreatur braucht deshalb 3 freie eigene Zonen, eine Zone eines
-// uebernommenen Gegnerhelden nur die 2 fuer die Tokens.
+// Ist die Zone der Kreatur auch ein Platz fuer Pollution Tokens (dauerhaft
+// kontrollierter Hero), braucht es 3 freie Zonen, sonst (zeitweise
+// uebernommener Gegnerheld) nur die 2 fuer die Tokens.
 function getCreatureZones(engine, gs, pi, bezahlt, name = null) {
   const ownFree = countFreeZones(gs, pi);
   // W4b: sind die 2 Tokens schon bezahlt (vor dem Reaktionsfenster), zaehlt nur noch, was FREI geblieben ist.
@@ -64,7 +64,8 @@ function getCreatureZones(engine, gs, pi, bezahlt, name = null) {
   const alle = () => (name ? engine.beschwoerZonenFuer(pi, name, { ...opts, platzAus: 'discard' }) : engine.getFreeSupportZones(pi, opts));
   if (bezahlt) return alle();
   if (ownFree < FREE_ZONES_FOR_REVIVE) return [];
-  return alle().filter(z => z.shared || z.owner !== pi || (z.slotIdx < 3 ? ownFree >= FREE_ZONES_FOR_RESTORE : true));
+  const tokenZonen = getFreeZones(gs, pi);
+  return alle().filter(z => z.shared || ownFree >= FREE_ZONES_FOR_RESTORE || !tokenZonen.some(t => gleicherPlatz(t, z, pi)));
 }
 
 /** Caster's defeated heroes that Reincarnation hasn't already revived. */

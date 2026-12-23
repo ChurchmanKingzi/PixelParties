@@ -50,16 +50,17 @@ const { heldSeite } = require('./_hooks');   // Als Befund 29.9.: Brettseite gel
  * Basiszonen des Helden. Ohne `name` nur die freien Zonen (Vorpruefung ohne Kartenwahl).
  */
 function getFreeZonesForHero(gs, playerIdx, heroIdx, engine = null, name = null) {
-  const ps = gs.players[playerIdx];
+  const seite = heldSeite(gs, playerIdx, heroIdx);   // „the user's free Support Zone": Brettseite des Wirkers (übernommener Hero)
+  const ps = gs.players[seite];
   if (!ps) return [];
   const hero = ps.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return [];
-  if (engine && name) return engine.beschwoerZonenFuer(playerIdx, name, { heroIdx, nurBasis: true, livingHeroesOnly: true });
+  if (engine && name) return engine.beschwoerZonenFuer(playerIdx, name, { seite, heroIdx, nurBasis: true, livingHeroesOnly: true });
   const result = [];
   for (let si = 0; si < kreaturZonenZahl(ps.supportZones?.[heroIdx]); si++) {
     const slot = (ps.supportZones?.[heroIdx] || [])[si] || [];
     if (slot.length === 0) {
-      result.push({ heroIdx, slotIdx: si, label: `${hero.name} — Slot ${si + 1}` });
+      result.push({ ...(seite !== playerIdx ? { owner: seite } : {}), heroIdx, slotIdx: si, label: `${hero.name} — Slot ${si + 1}` });
     }
   }
   return result;
@@ -82,7 +83,7 @@ function deckKandidaten(engine, gs, pi, heroIdx) {
     if (!cd || !isSummonablePileCreature(cd, name)) continue;
     if (engine.effectiveCardLevel(cd, pi) > 3) continue;
     if (getFreeZonesForHero(gs, pi, heroIdx, engine, name).length === 0) continue;
-    if (!engine.platzierbar(name, pi, { heroIdx, quelle: 'deck' })) continue;
+    if (!engine.platzierbar(name, pi, { seite: heldSeite(gs, pi, heroIdx), heroIdx, quelle: 'deck' })) continue;
     out.push(name);
   }
   return out;
@@ -123,7 +124,7 @@ module.exports = {
     // ★ W63a (Al): ... oder, mit Alice-Teilung, die Zone einer gleichnamigen Creature fuer eine Deck-Kreatur.
     if (countFreeZones(gs, pi) === 0) {
       if (!engine || !require('./_alice-shared').sharingActive(gs, pi)) return false;
-      if (!(ps.heroes || []).some((h, hi) => h?.name && h.hp > 0 && deckKandidaten(engine, gs, pi, hi).length > 0)) return false;
+      if (!engine.heroesControlledBy(pi).some(({ heroIdx: hi, hero: h }) => h.hp > 0 && deckKandidaten(engine, gs, pi, hi).length > 0)) return false;
     }
     // Need at least one level-≤3 Creature in the deck.
     // Defer the actual check to onPlay to keep spellPlayCondition cheap
@@ -140,7 +141,8 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps || userHeroIdx < 0) return;
 
-      const hero = ps.heroes?.[userHeroIdx];
+      const feld = ctx.cardHeroOwner ?? pi;   // Brettseite des Wirkers (übernommener Hero)
+      const hero = gs.players[feld]?.heroes?.[userHeroIdx];
       if (!hero?.name || hero.hp <= 0) {
         gs._spellCancelled = true;
         return;
@@ -171,7 +173,7 @@ module.exports = {
         if (!cd || !isSummonablePileCreature(cd, name)) continue;
         const lvl = engine.effectiveCardLevel(cd, pi);
         if (lvl > 3) continue;
-        if (!engine.platzierbar(name, pi, { heroIdx: userHeroIdx, quelle: 'deck' })) continue;
+        if (!engine.platzierbar(name, pi, { seite: feld, heroIdx: userHeroIdx, quelle: 'deck' })) continue;
         if (getFreeZonesForHero(gs, pi, userHeroIdx, engine, name).length === 0) continue;   // W63a: Zone je Karte (frei oder geteilt)
         countMap[name] = (countMap[name] || 0) + 1;
         effLevels[name] = lvl;
@@ -223,7 +225,7 @@ module.exports = {
       }
 
       // ── Pflichtkosten der Creature (Tribute …) VOR der Entnahme: Abbruch = nichts verändert, die Karte bleibt im Deck ──
-      const kosten = await engine.platzKosten(creatureName, pi, destZone.heroIdx, destZone.slotIdx, pi, 'Living Illusion', { quelle: 'deck' });
+      const kosten = await engine.platzKosten(creatureName, feld, destZone.heroIdx, destZone.slotIdx, pi, 'Living Illusion', { quelle: 'deck' });
       if (!kosten) { gs._spellCancelled = true; return; }
 
       // ── Remove one copy from the deck and shuffle ──
@@ -235,8 +237,9 @@ module.exports = {
 
       // ── Summon the creature (full lifecycle) ──
       const placeResult = await engine.summonCreatureWithHooks(
-        creatureName, pi, destZone.heroIdx, destZone.slotIdx,
+        creatureName, feld, destZone.heroIdx, destZone.slotIdx,
         {
+          ...(feld !== pi ? { controller: pi } : {}),
           source: 'Living Illusion', skipReactionCheck: false,
           isPlacement: true, _kostenGezahlt: true,
           hookExtras: { _summonedBy: 'Living Illusion', ...kosten, ...engine.deckHookExtras() },
