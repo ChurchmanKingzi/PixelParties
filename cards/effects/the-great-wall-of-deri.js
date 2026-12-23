@@ -94,6 +94,7 @@ module.exports = {
         // matching the rest of the codebase's "you control" idiom.
         const entryOwner = e.inst?.controller ?? e.inst?.owner;
         if (entryOwner !== pi) continue;
+        if (ctx._engine.kreaturGegnerEffektImmun(e.inst, ctx.card, { sourceOwner: pi })) continue;   // „unaffected by your other cards and effects" (Blackport Soldier #55)
         // Reduce by 10, floored at 10. The `> 10` guard is what makes
         // the floor a CEILING on the reduction rather than a floor on
         // the final damage — see the header comment.

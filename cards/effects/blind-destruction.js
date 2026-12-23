@@ -42,6 +42,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, heldSeite } = require('./_hooks');
+const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Blind Destruction';
 const DAMAGE_JE_ARTEFAKT = 50;
@@ -192,9 +193,10 @@ module.exports = {
           for (const inst of eintrag.ausruestung) {
             const vorher = inst.zone;
             await engine.actionDestroyCard(ctx.card, inst, { sourceName: CARD_NAME });
-            // Nur zaehlen, was die Zone tatsaechlich verlassen hat —
-            // Schutzklauseln lassen `actionDestroyCard` still aussteigen.
-            if (vorher === 'support' && inst.zone !== 'support') eintrag.gefallen++;
+            // „discarded by this effect": nur zaehlen, was wirklich abgeworfen ist — Schutzklauseln lassen `actionDestroyCard` still
+            // aussteigen, ein auf die Hand zurueckgeholtes Artefakt (Spirit of the Shattered Trident) ist nicht abgeworfen.
+            // The White Eye (`returnsToHandWhenSentToDiscard`) WAR in der Ablage und kommt erst danach auf die Hand: zaehlt.
+            if (vorher === 'support' && (inst.zone === 'discard' || (inst.zone === 'hand' && loadCardEffect(inst.name)?.returnsToHandWhenSentToDiscard))) eintrag.gefallen++;
           }
         }
         });

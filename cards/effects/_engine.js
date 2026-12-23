@@ -12717,6 +12717,13 @@ class GameEngine {
       const rettungDrueben = await this._checkHeroDefeatedHandReactions(target, source, ownerIdx, { ohneSchaden: !!opts.ohneSchaden, kontrolleur: _koKontrolle, reaktor: _koKontrolle });
       if (rettungDrueben && target.hp > 0) { delete target.diedOnTurn; this.sync(); await vermerken(); return true; }   // Fans in High Positions
     }
+    // Wie beim Schadenstod und bei Creatures: auch der GEGNER des Kontrolleurs darf mit Opt-in-Karten (`firesForOpponentDefeat`, Corpse Explosion) reagieren — nur Menschen, nie die CPU.
+    if (target.hp <= 0 && opts.ohneSchaden) {
+      const gegner = this.opponentOf(Number.isInteger(_koKontrolle) ? _koKontrolle : ownerIdx);
+      if (isSeat(this, gegner) && !this.isCpuPlayer(gegner) && this.gs.firstTurnProtectedPlayer !== gegner) {
+        await this._checkHeroDefeatedHandReactions(target, source, ownerIdx, { ohneSchaden: true, kontrolleur: _koKontrolle, reaktor: gegner, gegnerDurchgang: true });
+      }
+    }
 
     if (!opts.skipAllDeadCheck) await this.checkAllHeroesDead();
     // ★ W16b (A01-pollution-06): „targets are defeated" zählt auch Helden. NACH der
@@ -15164,10 +15171,7 @@ class GameEngine {
     // Camel), pruefen die Phase weiterhin selbst (`drawInfo.phase`).
     if (!opts._skipBatchHook && !opts._unpreventable && !opts._isResourceDraw) {
       const batchCtx = { playerIdx, amount: count, deckType: 'main', _skipReactionCheck: true, ...(Number.isFinite(opts.effektGesamt) ? { effektGesamt: opts.effektGesamt } : {}), unnegierbar: !!opts.unnegierbar };   // „This effect cannot be negated" (Pharaoh)
-      batchCtx.effektNegieren = () => { if (batchCtx.unnegierbar) return; batchCtx.amount = 0; batchCtx.effektNegiert = true; };
-      await this.runHooks(HOOKS.BEFORE_DRAW_BATCH, batchCtx);
-      if (batchCtx.effektNegiert) this.laufendenEffektAbbrechen();
-      count = Math.max(0, batchCtx.amount);
+      count = await this.vorZiehFenster(batchCtx);
       if (count === 0) return [];
 
       // Pre-draw Surprise window. Offers any of opp's face-down
@@ -15870,10 +15874,7 @@ class GameEngine {
     // ueberspringt das Fenster).
     {
       const batchCtx = { playerIdx, amount: count, deckType: 'potion', _skipReactionCheck: true, ...(Number.isFinite(opts.effektGesamt) ? { effektGesamt: opts.effektGesamt } : {}), unnegierbar: !!opts.unnegierbar };   // „This effect cannot be negated" (Pharaoh)
-      batchCtx.effektNegieren = () => { if (batchCtx.unnegierbar) return; batchCtx.amount = 0; batchCtx.effektNegiert = true; };
-      await this.runHooks(HOOKS.BEFORE_DRAW_BATCH, batchCtx);
-      if (batchCtx.effektNegiert) this.laufendenEffektAbbrechen();
-      count = Math.max(0, batchCtx.amount);
+      count = await this.vorZiehFenster(batchCtx);
       if (count === 0) return [];
     }
     // ★ v1361 — Hand-Reaktionen „when you would draw a card from your
@@ -18474,18 +18475,20 @@ class GameEngine {
     // (dauerhaft uebernommener Held) — dieser Durchgang bietet nur Karten mit `heroDefeatedFuerKontrolleur` an, aus der Hand des Kontrolleurs.
     const kontrollPass = Number.isInteger(extra.reaktor) && extra.reaktor !== phys;
     const pi = kontrollPass ? extra.reaktor : phys;
+    // `extra.gegnerDurchgang`: `reaktor` ist der GEGNER des Kontrolleurs — nur Karten mit `firesForOpponentDefeat` (die Karte liest `info.gegnerDurchgang`).
+    const erlaubt = (sc) => (extra.gegnerDurchgang ? !!sc.firesForOpponentDefeat : (!kontrollPass || !!sc.heroDefeatedFuerKontrolleur));
     const ps = this.gs.players[pi];
     if (!ps || !target || target.hp > 0) return false;
     const heroIdx = ((this.gs.players[phys]?.heroes) || []).indexOf(target);
     if (heroIdx < 0) return false;
-    const kandidaten = this._rxNamen(ps).filter(n => { const sc = loadCardEffect(n); return sc?.isHeroDefeatedReaction && (!kontrollPass || sc.heroDefeatedFuerKontrolleur); });
+    const kandidaten = this._rxNamen(ps).filter(n => { const sc = loadCardEffect(n); return sc?.isHeroDefeatedReaction && erlaubt(sc); });
     if (kandidaten.length === 0) return false;
 
     const roh = source?.controller ?? source?.owner;
     const sourceOwner = (isSeat(this, roh)) ? roh : this._deriveEffectOwner({ source }, pi);
     const lebende = this.heroesControlledBy(phys, { permanentOnly: true }).filter(({ hero }) => hero.hp > 0);
     const letzterHeld = lebende.length === 0 && !((this.gs.players[phys]?._teleportedAway || 0) > 0);
-    const info = { hero: target, heroIdx, ownerIdx: phys, kontrolleur: Number.isInteger(extra.kontrolleur) ? extra.kontrolleur : phys, source: source || null, sourceOwner, letzterHeld, ohneSchaden: !!extra.ohneSchaden };   // W24a (N1-05): `ohneSchaden` = Insta-Kill (`actionDefeatHero`)
+    const info = { hero: target, heroIdx, ownerIdx: phys, kontrolleur: Number.isInteger(extra.kontrolleur) ? extra.kontrolleur : phys, source: source || null, sourceOwner, letzterHeld, ohneSchaden: !!extra.ohneSchaden, gegnerDurchgang: !!extra.gegnerDurchgang };   // W24a (N1-05): `ohneSchaden` = Insta-Kill (`actionDefeatHero`)
     const allCards = this._getCardDB();
 
     const seen = new Set();
@@ -18495,7 +18498,7 @@ class GameEngine {
       if (this._handPlayLockedFor(ps, cardName)) continue;
       const script = loadCardEffect(cardName);
       if (!script?.isHeroDefeatedReaction) continue;
-      if (kontrollPass && !script.heroDefeatedFuerKontrolleur) continue;
+      if (!erlaubt(script)) continue;
       this._noteRxWindow(ps, cardName, 'seen');
       if (script.heroDefeatedCondition && !script.heroDefeatedCondition(this.gs, pi, this, info)) continue;
       // Fans in High Positions („the user is defeated"): der Gefallene SELBST ist der Wirker (`casterIsTarget`), obwohl er schon am Boden liegt.
@@ -35632,6 +35635,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (hero?.name) {
       if (!this.gs.hoptUsed) this.gs.hoptUsed = {};
       this.gs.hoptUsed[this.heroHoptKey(hero.name, playerIdx)] = this.gs.turn;
+      this.merkeHeldenEffektNutzung(hero, hero.name);
     }
     delete ps._freeArtifactArmed;
     this.log('free_artifact_used', {
@@ -36712,26 +36716,11 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
-   * ★ INFIGHTING + Skeleton Bard: die Wiederholung eines FREMDEN Effekts (Bard feuert den Effekt eines Skeletons) laeuft innerhalb des Bard-Effekts weiter unter der fremden Zielwahl —
-   * das aufgerufene Skelett ist dort kein Ziel („another Creature") und die Wahl des Bard (das Skelett) gilt nicht fuer dessen Effekt. Liefert die Funktion, die den alten Stand
-   * wiederherstellt (ohne Infighting: no-op).
+   * Käme die Wiederholung des aktiven Effekts von `inst` (`reactivateCreatureEffect`, gleiche `opts`) überhaupt zustande? Wer sie erst ANBIETET (Kohta),
+   * fragt hier vorher: kein Angebot, das ins Leere läuft (kein Ziel mehr, eigenes hartes Limit der Karte, Sperre, Negation).
    */
-  fremdeZielwahlGast(inst) {
-    const fz = this._infightingAktiv(null);
-    if (!fz) return () => {};
-    const alt = { ausgeschlossen: fz.ausgeschlossen, festesZiel: fz.festesZiel };
-    fz.ausgeschlossen = [...(alt.ausgeschlossen || []), inst.id];
-    fz.festesZiel = null;
-    return () => { fz.ausgeschlossen = alt.ausgeschlossen; fz.festesZiel = alt.festesZiel; };
-  }
-
-  async reactivateCreatureEffect(inst, playerIdx, opts = {}) {
+  kreaturWiederholungMoeglich(inst, opts = {}) {
     if (!inst || inst.zone !== ZONES.SUPPORT) return false;
-    if (opts.stempeln && !this.kreaturEffektFremdEinsetzbar(inst, opts.nurKreaturen && Number.isInteger(opts.fremdeZielwahl) ? { infighting: opts.fremdeZielwahl } : {})) return false;   // fremde Zielwahl: Einmal-Limit wird geprueft (s. o.)
-    if (!opts._kontrolleGeliehen) {   // N3-04 (W24): geliehene Gegnerkreatur → Effekt fuer den Nutzer
-      const undo = this._leiheKontrolle(inst, playerIdx);
-      if (undo) { try { return await this.reactivateCreatureEffect(inst, playerIdx, { ...opts, _kontrolleGeliehen: true }); } finally { undo(); } }
-    }
     const script = loadCardEffect(inst.counters?._effectOverride || inst.name);
     if (!script?.onCreatureEffect) return false;
     if ((inst.counters?.negated || inst.counters?.nulled) && !this._creatureNegationProof(inst)) return false;
@@ -36765,6 +36754,32 @@ this._deathWatch = (this._deathWatchStack || []).length
         return false;
       }
     }
+    return true;
+  }
+
+  /**
+   * ★ INFIGHTING + Skeleton Bard: die Wiederholung eines FREMDEN Effekts (Bard feuert den Effekt eines Skeletons) laeuft innerhalb des Bard-Effekts weiter unter der fremden Zielwahl —
+   * das aufgerufene Skelett ist dort kein Ziel („another Creature") und die Wahl des Bard (das Skelett) gilt nicht fuer dessen Effekt. Liefert die Funktion, die den alten Stand
+   * wiederherstellt (ohne Infighting: no-op).
+   */
+  fremdeZielwahlGast(inst) {
+    const fz = this._infightingAktiv(null);
+    if (!fz) return () => {};
+    const alt = { ausgeschlossen: fz.ausgeschlossen, festesZiel: fz.festesZiel };
+    fz.ausgeschlossen = [...(alt.ausgeschlossen || []), inst.id];
+    fz.festesZiel = null;
+    return () => { fz.ausgeschlossen = alt.ausgeschlossen; fz.festesZiel = alt.festesZiel; };
+  }
+
+  async reactivateCreatureEffect(inst, playerIdx, opts = {}) {
+    if (!inst || inst.zone !== ZONES.SUPPORT) return false;
+    if (opts.stempeln && !this.kreaturEffektFremdEinsetzbar(inst, opts.nurKreaturen && Number.isInteger(opts.fremdeZielwahl) ? { infighting: opts.fremdeZielwahl } : {})) return false;   // fremde Zielwahl: Einmal-Limit wird geprueft (s. o.)
+    if (!opts._kontrolleGeliehen) {   // N3-04 (W24): geliehene Gegnerkreatur → Effekt fuer den Nutzer
+      const undo = this._leiheKontrolle(inst, playerIdx);
+      if (undo) { try { return await this.reactivateCreatureEffect(inst, playerIdx, { ...opts, _kontrolleGeliehen: true }); } finally { undo(); } }
+    }
+    const script = loadCardEffect(inst.counters?._effectOverride || inst.name);
+    if (!this.kreaturWiederholungMoeglich(inst, opts)) return false;
 
     const ctx = this._createContext(inst, { ...(opts.borrowed ? { _borrowedUse: true } : {}), ...(opts.nurKreaturen && Number.isInteger(opts.fremdeZielwahl) ? { _infighting: { waehler: opts.fremdeZielwahl } } : {}) });
     ctx._isRetrigger = true;                 // Skripte koennen das lesen
@@ -42829,6 +42844,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Besitzer, seine Beschuetzer (Challenge, Martyry, Anti-Magnet, …)
     // sitzen aber beim Kontrolleur. Die Zieladresse bleibt physisch.
     targetOwnerIdx = this.zielSeite(selected, targetOwnerIdx);
+    // Ein Hero leitet denselben Effekt nur EINMAL um: zwei Heroes, die beliebig oft umleiten dürfen (zwei Monia Bots), schöben ihn sich sonst endlos zu.
+    if (_depth === 0) config = { ...config, _umgeleitetVonHeroes: new Set() };
     const redirected = await this._checkTargetRedirectOnce(
       targetOwnerIdx, selected, validTargets, config, sourceCard
     );
@@ -43137,6 +43154,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
       const heroScript = this.heroScript(hero);
       if (!heroScript?.heroRedirect) continue;
+      if (config._umgeleitetVonHeroes?.has(hero)) continue;   // hat diesen Effekt schon umgeleitet (s. `_checkTargetRedirect`)
       if (_ozeanSperre) continue;   // Dark Ocean: auch die Umleitung durch einen Hero ist eine Reaktion auf den Creature-Effekt des Gegners (Alleria)
 
       // Check card-specific redirect eligibility
@@ -43186,6 +43204,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Run the hero's redirect logic (hero selection, animation, etc.)
       const result = await heroScript.onHeroRedirect(this, targetOwnerIdx, hi, selected, validTargets, config, sourceCard, physOwner, bezahltH);
       if (!result?.redirectTo) continue;
+      config._umgeleitetVonHeroes?.add(hero);
 
       // Reveal hero card
       const otherIdx = this.opponentOf(targetOwnerIdx);
@@ -43591,6 +43610,19 @@ this._deathWatch = (this._deathWatchStack || []).length
   heroHoptKey(cardName, pi) {
     return `hero-effect:${cardName}:${pi}`;
   }
+
+  /**
+   * „If THAT Hero has used its active effect this turn" (Sleeping Beauty): die Sperre oben hängt am Namen und trennt zwei gleichnamige Heroes nicht — die Nutzung selbst steht darum am
+   * Heldenobjekt (auch bei Effekten mit mehreren Nutzungen und bei negierter Aktivierung). Nur der eigene Effekt des Heroes, kein Effekt einer angelegten Karte.
+   */
+  merkeHeldenEffektNutzung(hero, effektName) {
+    if (hero?.name && hero.name === effektName) hero._aktivEffektGenutzt = { name: effektName, turn: this.gs.turn };
+  }
+  heldHatEffektGenutzt(hero) {
+    const m = hero?._aktivEffektGenutzt;
+    return !!m && m.turn === this.gs.turn && m.name === hero.name;
+  }
+
 
   /**
    * ★★ v1275 — WESSEN EFFEKT TRAEGT DIESER HELD „EIGENTLICH"?
@@ -53304,6 +53336,15 @@ this._deathWatch = (this._deathWatchStack || []).length
   _surpriseKontrolleurRoh(seite, heroIdx) { return this.surpriseKontrolleur(seite, heroIdx); }
 
   /**
+   * Sieht `viewer` die verdeckte Karte in der Surprise Zone dieses Helden, weil er ihn gerade kontrolliert (W19b)? Nicht bei Create Secret Room: „der Gegner soll die Karte NICHT
+   * sehen, sie wird an keiner Stelle revealed" (`_secret-room-shared.js`) — auch der Übernehmer des Helden nicht. Die eine Stelle für Zustandsversand und Zielwähler.
+   */
+  siehtSurpriseAlsKontrolleur(viewer, inst) {
+    if (!inst || this.istGeheimraumVerdeckt(inst)) return false;
+    return this._surpriseKontrolleurRoh(inst.owner, inst.heroIdx) === viewer;
+  }
+
+  /**
    * Als Vorgabe 29.9.: welcher SPIELER handelt mit einer Surprise-Quelle?
    * Kreaturen: ihr Kontrolleur. Helden-Quellen mit Brettseite
    * (`heroOwner`, geliehener Held): der Kontrolleur dieses Helden. Sonst
@@ -60908,6 +60949,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     });
 
     if (chainResult.negated) {
+      this.merkeHeldenEffektNutzung(hero, chosen.name);
       // ★ Spielgestalter-Entscheidung 16.11.2026: die Aktivierung hat begonnen — die in der Kette negierte Aktivierung verbraucht ihr Einmal-Limit (Rundensperre, „1 pro Spiel", Ladung);
       // bezahlte Kosten (Aktion) bleiben bezahlt. (Früher Z7b: ganz negiert = nie aufgelöst = Sperre frei.)
       this.negierteAktivierungStempeln(pi, chosen.script, chosen.name, chosen.hoptKey, hero);
@@ -60917,6 +60959,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     const surprise = await this._checkSurpriseOnHeroEffect(pi, heroIdx, chosen.name, heroOwner);
     if (surprise?.negateEffect) {
+      this.merkeHeldenEffektNutzung(hero, chosen.name);
       this.negierteAktivierungStempeln(pi, chosen.script, chosen.name, chosen.hoptKey, hero);   // dieselbe Regel für die per Surprise negierte Aktivierung
       delete this.gs._pendingCardReveal;
       delete this.gs._pendingPlayLog;
@@ -60975,6 +61018,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (resolved !== false) {
       // Aktivierung hat stattgefunden — unabhängig vom Sperr-Stempel.
       this.noteActivationOutcome(`hero-effect:${pi}:${heroIdx}`, true);
+      this.merkeHeldenEffektNutzung(hero, chosen.name);
       await this.meldeAktivEffekt({
         kind: 'hero', playerIdx: pi, heroIdx, cardName: chosen?.name || null, isActionCost: !!isActionCost,
       });
@@ -61066,12 +61110,14 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (this._lastPromptGerryDeclined) {
         this._lastPromptGerryDeclined = false;
         gerryVeto = true;
+        this.merkeHeldenEffektNutzung(hero, chosen.name);
         if (!this.gs.hoptUsed) this.gs.hoptUsed = {};
         this.gs.hoptUsed[chosen.hoptKey] = this.gs.turn;
         this.log('gerrymander_veto', { player: this.gs.players[pi].username, hero: hero.name, effect: chosen.name });
       } else if (negZiele) {
         // ★ Spielgestalter-Entscheidung 16.11.2026: die Aktivierung wurde NACH der Zielwahl NEGIERT (der Picker lieferte `null`, das Skript brach ab) — kein Abbruch durch den Spieler. Wie bei der
         // Negation in der Kette (oben): Einmal-Limits verbraucht (Rundensperre, „1 pro Spiel", Ladung), bezahlte Kosten (Aktion) bleiben bezahlt — keine Rückerstattung (`onCancel`).
+        this.merkeHeldenEffektNutzung(hero, chosen.name);
         this.negierteAktivierungStempeln(pi, chosen.script, chosen.name, chosen.hoptKey, hero, { ziele: negZiele });
         await negiertMelden();
         return { ok: true, resolved: false, negated: true };
@@ -71048,6 +71094,17 @@ this._deathWatch = (this._deathWatchStack || []).length
     const err = new Error('effect negated');
     err._effektNegiert = true;
     throw err;
+  }
+
+  /**
+   * Fenster `beforeDrawBatch` für EINEN Zieh-Vorgang (Haupt-, Potion- und Gegnerdeck, `_opponent-deck-shared.zieheAusGegnerDeck`): liefert die Menge, die noch gezogen wird.
+   * `ctx.effektNegieren()` (Intrude, Tuscan Artist) bricht den ganzen ziehenden Effekt ab. Jeder Ziehweg geht hier durch.
+   */
+  async vorZiehFenster(batchCtx) {
+    batchCtx.effektNegieren = () => { if (batchCtx.unnegierbar) return; batchCtx.amount = 0; batchCtx.effektNegiert = true; };
+    await this.runHooks(HOOKS.BEFORE_DRAW_BATCH, batchCtx);
+    if (batchCtx.effektNegiert) this.laufendenEffektAbbrechen();
+    return Math.max(0, batchCtx.amount);
   }
 
   /** Aktueller Akteur: oberster Stapeleintrag, sonst der Wirker eines Zaubers. */
