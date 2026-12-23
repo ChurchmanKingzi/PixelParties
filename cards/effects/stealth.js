@@ -58,10 +58,11 @@ function coveredBy(engine, lvl, info, ctrl) {
   const cd = info.sourceData;
   if (!cd || !(hasCardType(cd, 'Attack') || hasCardType(cd, 'Spell'))) return false;
   if (info.chooserIdx === ctrl || info.chooserIdx == null) return false; // eigene Karten
-  // Stufen-Regel 16.12.: ein Spell im Flug zählt mit seiner AKTUELLEN Stufe (Castle of the Light Brigade & Co.; kein Handzuschlag), ein Attack wie bisher.
+  // Stufen-Regel 16.12.: die gewirkte Karte zählt mit ihrer AKTUELLEN Stufe beim Wirken — auch mit den Senkungen, die am Wirker (Forbidden Grimoire, Ethan) oder an der
+  // Handkopie hängen (Merkzettel `gs._gewirkteStufe`); ohne Merkzettel die Stufe im Flug (Spell) bzw. die der Seite (Attack).
   const srcLevel = hasCardType(cd, 'Spell')
-    ? engine.aktuelleStufe(cd, info.chooserIdx, { pileSide: 'flug' })
-    : engine.effectiveCardLevel(cd, info.chooserIdx);
+    ? engine.spellStufeImFlug(cd, { owner: info.chooserIdx })
+    : engine.gewirkteSpellStufe(cd.name, cd, info.chooserIdx);
   return (srcLevel ?? 0) <= lvl;
 }
 

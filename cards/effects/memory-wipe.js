@@ -86,7 +86,10 @@ module.exports = {
         engine.sync();
         return;
       }
-      const erg = await sendCardsLoop(engine, besitzer, heroIdx, {
+      engine.beginDestroyScope(anzahl);   // mehrere Abilities: kein Enhanced Guard Dog
+      let erg;
+      try { erg = await sendCardsLoop(engine, engine.zielSeite(ziel, besitzer), heroIdx, {   // „They“: wer den Hero kontrolliert, wählt
+        heroOwner: besitzer,
         cardName: CARD_NAME,
         kinds: ['ability'],
         min: anzahl, max: anzahl,
@@ -94,7 +97,7 @@ module.exports = {
         confirmLabel: '📤 Discard',
         confirmClass: 'btn-danger',
         describe: (gesendet) => `${CARD_NAME}: send ${anzahl - gesendet} more Abilit${anzahl - gesendet === 1 ? 'y' : 'ies'} attached to ${held.name} to your discard pile.`,
-      });
+      }); } finally { engine.endDestroyScope(); }
       engine.log('memory_wipe', { player: gs.players[pi]?.username, hero: held.name, sent: erg.abilitiesSent });
       engine.sync();
     },

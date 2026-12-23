@@ -6347,6 +6347,13 @@ function stSichtHand(gs, pi, hand) {
   return gs && gs.skillTest && gs.skillTest.virtualAttack === pi ? hand.slice(0, -1) : hand;
 }
 
+/** Hand-Abzüge für die Stufenanzeige: eine Karte, deren Stufe nie sinkt (Last Resort), zeigt keinen — die Engine rechnet ihn auch nicht (`stufeUnsenkbar`). */
+function senkbareAbzuege(engine, ps, map) {
+  const out = { ...(map || {}) };
+  for (const k of Object.keys(out)) if (engine?.stufeUnsenkbar(ps.hand?.[k])) delete out[k];
+  return out;
+}
+
 /**
  * 23.10. (Great Vanguard Demon): eine AUFGEDECKTE Handkarte des Gegners zeigt ihre gesenkte Stufe — sie ist öffentlich, sobald die Karte aufliegt. `handLevel` = die Stufe in
  * der Hand (gedruckt + Handindex-Senkungen, nie unter 0), nur gesetzt, wenn sie von der gedruckten abweicht; der Client malt sie wie auf der eigenen Hand.
@@ -7008,7 +7015,7 @@ function sendGameState(room, playerIdx, extra) {
       // — carries onto the summoned support instance). Owner-only:
       // the opponent shouldn't see which copies are reduced. Maps
       // hand-index → numeric offset (currently always negative).
-      handLevelOffsets: pi === playerIdx ? { ...(ps._handLevelOffsets || {}) } : {},
+      handLevelOffsets: pi === playerIdx ? senkbareAbzuege(room.engine, ps, ps._handLevelOffsets) : {},
       // 23.10.: absolut gesetzte Stufe je Handkopie (Index → Stufe; Puzzle-Creator, Inconspicuous Lawn Gnome). Nur der Besitzer; der Client malt sie als Basis,
       // auf die die Senkungen darüber weiterwirken.
       handLevelSet: pi === playerIdx && room.engine ? (() => {
@@ -7034,7 +7041,7 @@ function sendGameState(room, playerIdx, extra) {
       // Transient sibling (Sparkfly Queen's "as if levels were reduced
       // by 3" rebate). Same hand-index keying; the offset evaporates
       // when the card leaves the hand.
-      handLevelOffsetsTransient: pi === playerIdx ? { ...(ps._handLevelOffsetsTransient || {}) } : {},
+      handLevelOffsetsTransient: pi === playerIdx ? senkbareAbzuege(room.engine, ps, ps._handLevelOffsetsTransient) : {},
       // Ancient Guardian Statue: Handplätze, deren Spell JETZT als zusätzliche Aktion zählt (Marke gilt: Statue wirkt, Stufe 0) — nur für die eigene Hand (Tooltip-Hinweis).
       handZusatzaktion: pi === playerIdx && room.engine && ps._handZusatzaktion
         ? Object.fromEntries(Object.keys(ps._handZusatzaktion).filter(k => room.engine.handKopieZusatzaktion(pi, +k)).map(k => [k, true])) : {},

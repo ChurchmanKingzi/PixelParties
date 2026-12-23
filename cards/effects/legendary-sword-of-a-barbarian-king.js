@@ -113,7 +113,7 @@ module.exports = {
 
       // Find eligible creatures in hand for this hero
       const cardDB   = engine._getCardDB();
-      const eligible = engine.getHeroEligibleActionCards(pi, heroIdx)
+      const eligible = engine.getHeroEligibleActionCards(pi, heroIdx, ctx.cardHeroOwner ?? pi)
         .filter(cn => hasCardType(cardDB[cn], 'Creature'));
 
       if (eligible.length === 0) {
@@ -145,6 +145,7 @@ module.exports = {
         description: `${CARD_NAME} — free Creature summon!`,
         allowedCardTypes: ['Creature'],
         skipAbilities: true,
+        heroOwner: ctx.cardHeroOwner ?? pi,   // übernommener Hero: seine Brettseite
         cancellable: true,
       });
 

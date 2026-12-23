@@ -63,10 +63,12 @@ module.exports = {
 
       // Als Ruling (Al 27.10.): die Sperre gilt ab hier (Karte ist gespielt, kein Abbruch mehr) — VOR dem Abräumen, damit auch Abgangs-Effekte der abgeräumten
       // Areas (Circles of Hell …) keine weitere Area spielen können. Die Area dieser Karte kommt unten über `runHooks('onPlay')` ins Spiel, nicht über einen Spielweg.
+      const sperreVor = ps._cantPlayAreaThisTurn, negiertVor = engine.zerstoerungenNegiert;
       ps._cantPlayAreaThisTurn = gs.turn;
 
       // ── Step 1: wipe all Areas currently on the board ──
-      const wipedCount = await engine.removeAllAreas(-2, 'Reality Crack');
+      const wipedCount = await engine.removeAllAreas(-2, 'Reality Crack', { sourceOwner: pi });
+      if (engine.zerstoerungenNegiert > negiertVor) { ps._cantPlayAreaThisTurn = sperreVor; engine.sync(); return; }   // Enhanced Guard Dog: die ganze Karte ist negiert, auch die Sperre
       engine.log('reality_crack_wipe', {
         player: ps.username, wiped: wipedCount,
       });

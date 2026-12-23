@@ -137,6 +137,9 @@ module.exports = {
     endsAttackSequence: true,
   },
 
+  /** Negiert ist auch gespielt: „the only Attack you play this turn" gilt dann ebenso (sonst wäre die Ersatzaktion eine zweite Attack). */
+  onFizzledPlay: ({ gs, pi }) => { const ps = gs.players[pi]; if (ps) ps._soleAttackTurn = gs.turn; },
+
   /** ★ Z7c: Kosten („to play this card") vor dem Reaktionsfenster; `false` = nicht zahlbar → Abbruch ohne Verlust. */
   async payActivationCost(ctx) {
     if (!(await zahleKosten(ctx))) return false;

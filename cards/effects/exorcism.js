@@ -316,12 +316,17 @@ module.exports = {
 
       // ── Ausführen: Anhängsel in die Ablage ──
       const abgeworfen = [];
-      for (const z of weg) {
-        const inst = z.cardInstance;
-        if (inst.zone !== 'support') continue;
-        const ok = await engine.sendBoardCardToDiscard(inst, { source: quelle, sourceName: CARD_NAME, sourceOwner: pi });
-        if (ok || inst.zone !== 'support') abgeworfen.push(z.cardName);
-      }
+      const negiertVor = engine.zerstoerungenNegiert;
+      engine.beginDestroyScope(weg.length);   // mehrere Karten: kein Enhanced Guard Dog
+      try {
+        for (const z of weg) {
+          const inst = z.cardInstance;
+          if (inst.zone !== 'support') continue;
+          const ok = await engine.sendBoardCardToDiscard(inst, { source: quelle, sourceName: CARD_NAME, sourceOwner: pi, unnegierbar: hart });
+          if (ok || inst.zone !== 'support') abgeworfen.push(z.cardName);
+        }
+      } finally { engine.endDestroyScope(); }
+      if (engine.zerstoerungenNegiert > negiertVor) { engine.sync(); return; }   // Enhanced Guard Dog: die ganze Karte ist negiert, auch die Reinigung
 
       // ── Ausführen: Status entfernen ──
       const geheilt = [];

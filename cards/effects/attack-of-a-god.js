@@ -59,7 +59,7 @@ module.exports = {
       if (areasImSpiel(engine) === 0) { gs._spellCancelled = true; return; }   // „only while there's at least 1 Area in play"
 
       // 1) alle Areas in die Ablage — gezählt wird, was wirklich weg ist
-      const n = await engine.removeAllAreas(-2, CARD_NAME);
+      const n = await engine.removeAllAreas(-2, CARD_NAME, { sourceOwner: pi });
       if (!(n > 0)) { engine.log('attack_of_a_god_no_areas', { player: ps.username }); return; }
       const damage = PRO_AREA * n;
 

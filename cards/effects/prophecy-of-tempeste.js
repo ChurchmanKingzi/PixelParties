@@ -75,21 +75,9 @@
 const { hasCardType, offeneSupportNamen } = require('./_hooks');
 
 const { attachmentHostsFor, attachToHero } = require('./_attachment-shared');
-const { loadCardEffect } = require('./_loader');
 const CARD_NAME    = 'Prophecy of Tempeste';
 const DAMAGE_CAP   = 100;
 const ANIM_FLY_MS  = 700;
-
-/** Quelle, die laut Kartentext nicht umgeleitet werden darf (Acid Vial, Glasowt: `cannotBeRedirected`) — wie Mean Cute Cat / Johanna. */
-function nichtUmleitbar(source, extra) {
-  if (extra) return true;
-  if (!source) return false;
-  if (source.cannotBeRedirected) return true;
-  if (source.name) {
-    try { if (loadCardEffect(source.name)?.cannotBeRedirected) return true; } catch { /* unbekannte Quelle: normal */ }
-  }
-  return false;
-}
 
 /** Frage der Umleitung; `unreduzierbar` (Betrag ueber dem Deckel): Hinweis „cap will not apply" (Warnungsprinzip, CPU lehnt ab). */
 function umleitFrage(wer, betrag, quelle, hostName, unreduzierbar) {
@@ -300,7 +288,7 @@ module.exports = {
       // Traeger oben bleibt: Passiv, keine Reaktion).
       if (engine._reaktionGesperrt(ownerIdx)) return;
       // Quellen, die nicht umgeleitet werden duerfen (Acid Vial, Glasowt): keine Umleitung.
-      if (nichtUmleitbar(ctx.source, ctx.cannotBeRedirected)) return;
+      if (engine.schadenNichtUmleitbar(ctx.source, ctx.cannotBeRedirected)) return;
 
       // Prompt the controller (the player holding Tempeste).
       const heroName = target.name || 'Hero';
@@ -424,7 +412,7 @@ module.exports = {
         if (e.source?._tempesteRedirected) continue;
         if (e.amount <= 0) continue;
         // Quellen, die nicht umgeleitet werden duerfen (Acid Vial, Glasowt): keine Umleitung.
-        if (nichtUmleitbar(e.source, e.cannotBeRedirected)) continue;
+        if (engine.schadenNichtUmleitbar(e.source, e.cannotBeRedirected)) continue;
         candidate = e;
         break;
       }

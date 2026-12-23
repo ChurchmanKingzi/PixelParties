@@ -188,7 +188,7 @@ module.exports = {
         await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
         await strudel(engine, pi);
 
-        const weg = await engine.removeAllAreas(-2, CARD_NAME);
+        const weg = await engine.removeAllAreas(-2, CARD_NAME, { sourceOwner: pi });
         engine.log('orkallion_area_wipe', {
           player: engine.gs.players[pi]?.username, wiped: weg,
         });

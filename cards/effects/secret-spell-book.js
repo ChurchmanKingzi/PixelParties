@@ -373,7 +373,8 @@ module.exports = {
     for (const h of helden) {
       if (await engine.actionReturnHeroControl(pi, h.heroIdx, { sourceName: CARD_NAME })) ergebnis.helden.push(h.hero.name);
     }
-    for (const inst of ziele) await uebernimm(engine, pi, inst, ergebnis);
+    engine.beginDestroyScope(ziele.length + helden.length);   // betrifft das Buch mehrere Karten: kein Enhanced Guard Dog
+    try { for (const inst of ziele) await uebernimm(engine, pi, inst, ergebnis); } finally { engine.endDestroyScope(); }
     engine.log('secret_spell_book', { player: ps.username, taken: ergebnis.uebernommen, heroes: ergebnis.helden, placed: ergebnis.umgesetzt, drew: 0 });
     engine.sync();
     return { ok: true };

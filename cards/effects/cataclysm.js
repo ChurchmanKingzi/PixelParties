@@ -113,7 +113,10 @@ module.exports = {
       await kometAnimation();   // Komet VOR dem Reaktionsfenster
       let geschuetzt = null;   // Areas, die ein Guardian of Teocuilatl VOR dem Schaden rettet (danach waere er oft schon besiegt)
       const res = await engine.dealDamageToTargets(ctx.card, ziele, {
-        vorTreffern: async () => { geschuetzt = await engine.areaSchutzVorab(ctx.card); },
+        vorTreffern: async () => {
+          geschuetzt = await engine.areaSchutzVorab(ctx.card);
+          return !(await engine.areasAbraeumenNegiert(CARD_NAME, pi, { vorab: geschuetzt }));   // Enhanced Guard Dog negiert die ganze Karte, auch den Schaden
+        },
         damage: DAMAGE, damageType: 'destruction_spell', sourceName: CARD_NAME,
         istFlaeche: !idaEinzel, hitDelay: 0,
         ...(idaEinzel ? { surpriseCheck: false, postTargetCheck: false } : {}),
@@ -124,7 +127,7 @@ module.exports = {
       await engine._delay(300);
 
       // ── Wipe every Area on the board ──
-      const removed = await engine.removeAllAreas(-2, CARD_NAME, { vorab: geschuetzt });
+      const removed = await engine.removeAllAreas(-2, CARD_NAME, { vorab: geschuetzt || new Set(), sourceOwner: pi, gefragt: !!geschuetzt });
 
       engine.log('cataclysm_resolved', {
         player: gs.players[pi]?.username,
