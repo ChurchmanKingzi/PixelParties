@@ -9449,7 +9449,8 @@ async function doPlayAbilityFremd(room, pi, { cardName, handIndex, heroIdx, zone
   const inst = engine.abilityOrtBelegen(heroOwner, heroIdx, cardName, ort);   // Name in den Stapel + getrackte Instanz (echte Zone ODER Support Zone)
   (fromCreation ? ps.creationZone : ps.hand).splice(handIndex, 1);
   engine.notePlayedFromHand(pi);
-  hero._abilityZug = gs.turn;   // Als Vorgabe 29.9.: am Helden (auch dauerhafte Uebernahme)
+  const bonusVorher = engine._fremdBonusAnlegen(hero);
+  engine.verbraucheAbilityAnlegen(pi, heroIdx, heroOwner);   // Als Vorgabe 29.9.: am Helden (auch dauerhafte Uebernahme); danach die Bonus-Plaetze von Divine Gift of Skill
   inst.originalOwner = kartenBesitzer;
   const ziel = ort.slot;
   const zonenArt = ort.art === 'support' ? 'support' : 'ability';
@@ -9468,7 +9469,7 @@ async function doPlayAbilityFremd(room, pi, { cardName, handIndex, heroIdx, zone
       const idx = slot.lastIndexOf(cardName);
       if (idx >= 0) slot.splice(idx, 1);
       engine._untrackCard(inst.id);
-      delete hero._abilityZug;
+      if (engine._fremdBonusAnlegen(hero) < bonusVorher) hero._skillBonus.n = bonusVorher; else delete hero._abilityZug;
       const negatedAbilityOwner = engine._consumeHandCardOrigin(pi, cardName);
       await engine.routeNegatedInitialCard(negatedAbilityOwner, cardName, chainResult, -1,
         { fromZone: zonenArt, fromHeroIdx: heroIdx, fromSlotIdx: ziel });
@@ -9600,6 +9601,13 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   const _script = loadCardEffect(cardName);
   const _isCrossSideArtifact = !!_script?.placesOnOpponentBoard;
   if (_script?.isTargetingArtifact && !_isCrossSideArtifact) return false;
+  // „a Hero your opponent controls" zählt nach KONTROLLE: auch ein eigener Held, den der Gegner übernommen hat (`targetOwner` = eigene Brettseite), nie ein
+  // Gegnerheld, den ich gerade kontrolliere (23.12.2026).
+  const _crossSeite = _isCrossSideArtifact && targetOwner === pi ? pi : opponentOfGs(gs, pi);
+  if (_isCrossSideArtifact) {
+    const _wirt = gs.players[_crossSeite]?.heroes?.[heroIdx];
+    if (!_wirt?.name || room.engine.heroSideOf(_crossSeite, _wirt) !== opponentOfGs(gs, pi)) return false;
+  }
 
   // Preis dieser Handkarte: Rusting Crystal verdoppelt den Grundpreis,
   // danach alle Rabatte (Shu'Chaku, Play Money, New Moon, Misfire,
@@ -9612,7 +9620,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // und Kontroll-Equip (Als Vorgabe 29.9.); ungueltige Seiten lehnt der
   // Weg unten ohnehin ab.
   const { costReduction, cost } = room.engine.artifactPlayCost(pi, cardName, handIndex, {
-    heroIdx, heroOwner: _isCrossSideArtifact ? (opponentOfGs(gs, pi)) : ((isSeat(gs, targetOwner)) ? targetOwner : pi),
+    heroIdx, heroOwner: _isCrossSideArtifact ? _crossSeite : ((isSeat(gs, targetOwner)) ? targetOwner : pi),
   });
   if (!room.engine.canAffordGold(pi, cost, cardName)) return false;
 
@@ -9651,7 +9659,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     && (isSeat(gs, targetOwner)) && targetOwner !== pi
     && room.engine.darfFremdAusruesten(pi, targetOwner, heroIdx);
   const placementOwner = _isCrossSideArtifact
-    ? (opponentOfGs(gs, pi))
+    ? _crossSeite
     : ((_isFreeSideEquip || _isKontrollEquip) ? targetOwner : pi);
   // Ausdruecklich die andere Seite gewuenscht, aber weder Free-Side noch
   // Kontroll-Equip (Charme, Love Shot, fremder Held): ablehnen — nie still
@@ -9676,7 +9684,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     if (room.engine.isSupportZoneLocked(placementOwner, heroIdx, { source: 'equip', cardName, via: 'equip' })) return false;
     // Als Vorgabe 29.9.: gebundene Ausruestung („a Hero you control") nicht an
     // einen eigenen Helden, den gerade der Gegner kontrolliert.
-    if (!_isFreeSideEquip && !_isKontrollEquip && placementOwner === pi
+    if (!_isFreeSideEquip && !_isKontrollEquip && !_isCrossSideArtifact && placementOwner === pi
         && room.engine.heroSideOf(pi, hero) !== pi) return false;
 
     const equipScript = loadCardEffect(cardName);
@@ -9758,6 +9766,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
           // routes to the caster's discard/return pile (same model
           // Powder Keg uses for cross-side Artifact-Creatures).
           if (placementOwner !== pi && inst) inst.originalOwner = pi;
+          if (_isCrossSideArtifact && inst) inst.counters.anleger = pi;   // Control Device: „your opponent" der Karte ist, wer sie angelegt hat (auch nach dem Umhängen)
           await room.engine.runHooks('onPlay', { _onlyCard: inst, playedCard: inst, cardName, zone: 'support', heroIdx, zoneSlot: actualSlot });
           await room.engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx });
           if (equipScript?.oncePerGame) {
@@ -9990,6 +9999,9 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
               // Ergebnis war `summonCreatureWithHooks` → null und der
               // Fizzle-Zweig schob die Karte in den Ablagestapel.
               crossSidePlacement: _isCrossSideArtifact,
+              // Spalte eines eigenen, vom Gegner übernommenen Helden: der Gegner führt die Creature (Brettseite = Spalte), wie powder-keg.js
+              ...(_isCrossSideArtifact && room.engine.heroSideOf(placementOwner, hero) !== placementOwner
+                ? { controller: room.engine.heroSideOf(placementOwner, hero) } : {}),
               // Zustand SOFORT nach dem Setzen versenden, VOR Glanz und
               // Hooks (Als Report 17.8. zum Drag&Drop). Ohne das zeigt der
               // Client waehrend der ganzen Beschwoerung noch seinen alten
@@ -13736,18 +13748,22 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
   // fehlt bei Karten, die ein PUZZLE vorbelegt hat (Als Befund 21.8.:
   // „ist es bereits zu Beginn equipped, hat es nicht mal das
   // Highlight").
-  const _crossInst = room.engine.cardInstances.find(c =>
+  // Am eigenen, vom Gegner übernommenen Helden liegt sie auf der eigenen Seite (`counters.anleger`).
+  const _crossAn = (seite) => room.engine.cardInstances.find(c =>
     c.zone === 'support' && c.heroIdx === heroIdx && c.zoneSlot === zoneSlot
     && (instId == null || c.id === instId)   // Darion: zwei Cross-Side-Karten im Stapel — die gemeinte Instanz
-    && (gs.players[oi]?.supportZones?.[heroIdx]?.[zoneSlot] || []).includes(c.name)
+    && room.engine.physicalSide(c) === seite
+    && (seite === oi || c.counters?.anleger === pi)
+    && (gs.players[seite]?.supportZones?.[heroIdx]?.[zoneSlot] || []).includes(c.name)
     // Auch hier ueber das Override: eine Copy Device, die zu einem
     // Control Device geworden ist, liegt cross-side, heisst aber nicht so.
     && loadCardEffect(c.counters?._effectOverride || c.name)?.placesOnOpponentBoard);
+  const _crossInst = (heroOwnerParam === pi ? null : _crossAn(oi)) || (heroOwnerParam === oi ? null : _crossAn(pi));
   // ★ W16e (F02-22): Ausruestung an einem UEBERNOMMENEN Helden (Paraseed Control, Styx, Golden Apple …): die Karte liegt auf der BRETTSEITE des Helden
   // (Gegenspalte), aktivieren darf sie sein KONTROLLEUR (CARD_API „Uebernommene Helden gelten als Helden des Kontrolleurs") — nicht die Brettseite,
   // die den Helden gerade nicht kontrolliert. `heroOwner` (optional) nennt die Spalte; ohne Angabe: die eigene Spalte, sofern der Held dort mir
   // gehoert und dort etwas liegt, sonst ein von mir kontrollierter Fremdheld mit dieser Karte an (heroIdx, zoneSlot).
-  let _brett = _crossInst ? oi : pi;
+  let _brett = _crossInst ? room.engine.physicalSide(_crossInst) : pi;
   if (!_crossInst) {
     const _hatKarte = (seite) => ((gs.players[seite]?.supportZones?.[heroIdx] || [])[zoneSlot] || []).length > 0;
     const _meinHeld = (seite) => {
@@ -14294,6 +14310,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
     if (chainResult.negated) {
       // `hi` = Handplatz vor der Entnahme — der Diebstahl-Flug startet dort.
       await room.engine.routeNegatedInitialCard(pileOwner, potionName, chainResult, hi);
+      if (cardType === 'Potion') checkPotionLock(ps, gs, pi);   // negiert ist trotzdem gespielt (Nicolas, Spielgestalter 23.12.2026)
     } else if (gs._spellPlacedOnBoard) {
       // Targeting Artifact-Creatures (Powder Keg etc.) — the script's
       // resolve placed the card itself onto the board as a tracked
@@ -14361,7 +14378,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
       console.error('[Engine] afterArtifactUsed hook error:', err.message);
     }
   } else {
-    if (!chainResult.negated && cardType === 'Potion') checkPotionLock(ps, gs, pi);
+    if (cardType === 'Potion') checkPotionLock(ps, gs, pi);
   }
 
   // The script's top-level animationType is now broadcast at the
@@ -14811,6 +14828,7 @@ async function doUsePotion(room, pi, { cardName, handIndex, fromCreation }) {
         // `currentIdx`: der Handplatz VOR dem Entnehmen — sonst startet der Flug (Local Idol: Trank → andere Hand)
         // mittig im Handcontainer statt an ihrer echten Position.
         await room.engine.routeNegatedInitialCard(pileOwner, cardName, chainResult, currentIdx);
+        checkPotionLock(ps, gs, pi);   // negiert ist trotzdem gespielt (Nicolas, Spielgestalter 23.12.2026)
       } else if (chainResult.resolveResult?.placed) {
         // 23.10. (Liquid Luck): auch ein Trank, der sich offen vor den Spieler legt (Elixir of Immortality, Liquid Luck), WURDE gespielt — Beobachter
         // („Whenever your opponent plays a card …": Luck, Liquid Luck) müssen ihn sehen. `placed: true` lässt die Listener, die verbrauchte Tränke
@@ -14872,7 +14890,7 @@ async function doUsePotion(room, pi, { cardName, handIndex, fromCreation }) {
           });
         }
       }
-      if (!chainResult.negated && !chainResult.resolveResult?.placed) checkPotionLock(ps, gs, pi);
+      if (!chainResult.resolveResult?.cancelled && !chainResult.resolveResult?.placed) checkPotionLock(ps, gs, pi);
     }
   } catch (err) {
     console.error('[Engine] doUsePotion error:', err.message);

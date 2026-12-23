@@ -146,7 +146,7 @@ module.exports = {
       // Build the opp target list — every living Hero + every face-
       // up Creature in a support zone on opp's side. `getCreatureTargets`
       // already filters out Equipment / Tokens / etc.
-      const oppHeroes = engine.getHeroTargets(oi);
+      const oppHeroes = engine.getControlledHeroTargets(oi);
       const oppCreatures = engine.getCreatureTargets(oi);
       const targets = [...oppHeroes, ...oppCreatures];
       if (targets.length === 0) return;

@@ -290,7 +290,7 @@ module.exports = {
     engine.log('piranhas_summon', {
       player: ps.username,
       victim: victimName,
-      hostHero: ops.heroes?.[destHi]?.name,
+      hostHero: gs.players[vSeite]?.heroes?.[destHi]?.name,
     });
     engine.sync();
 

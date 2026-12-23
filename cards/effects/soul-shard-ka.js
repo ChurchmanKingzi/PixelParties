@@ -73,6 +73,7 @@ function eligibleHostSlots(engine, pi, creatureCardData) {
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
     if (!h?.name || h.hp <= 0) continue;
     if (!require('./_summon-eligibility').heroAgiert(h)) continue;   // Welle 11 (Al, R5): „summon" erfordert einen aktionsfähigen Beschwörer (nicht Frozen/Stunned/Webbed/Bound/Negated) — `heroAgiert`.
+    if (require('./_summon-eligibility').heroActionLocked(engine, pi, hi, physOwner)) continue;   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
     if (!engine.heroMeetsLevelReq(physOwner, hi, creatureCardData)) continue;
     if (!engine.isCreatureSummonable(creatureCardData.name, physOwner, hi, { _bypassBeforeSummon: true })) continue;
     // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Beschwoerungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): freie Zonen UND — mit
@@ -186,8 +187,7 @@ module.exports = {
       const placeRes = await engine.summonCreatureWithHooks(
         chosenName, chosenHost.owner, chosenHost.heroIdx, chosenHost.slotIdx,
         {
-          source: CARD_NAME,
-          isPlacement: true,
+          source: CARD_NAME, alsZusatzaktion: true,
           ...(chosenHost.owner !== pi ? { controller: pi } : {}),   // Kontrolle statt Seite (Styx 28.9.)
           hookExtras: {
             ...engine.deckHookExtras(),

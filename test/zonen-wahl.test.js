@@ -31,8 +31,8 @@ function neu({ heldenGegner = 2, belegt = {} } = {}) {
 test('Baustein: Ziele = je Held alle freien Zonen + der Held; Wahl: Held → linkeste Zone, Zone → genau diese', () => {
   const ziele = Z.zonenZiele(1, [{ heroIdx: 0, heroName: 'A', frei: [1, 2] }, { heroIdx: 2, heroName: 'B', frei: [0] }, { heroIdx: 1, heroName: 'C', frei: [] }]);
   assert.deepEqual(ziele.map(t => t.id), ['equip-1-0-1', 'equip-1-0-2', 'hero-1-0', 'equip-1-2-0', 'hero-1-2']);
-  assert.deepEqual(Z.zonenWahl(ziele, ['hero-1-0']), { heroIdx: 0, slotIdx: 1 });
-  assert.deepEqual(Z.zonenWahl(ziele, ['equip-1-0-2']), { heroIdx: 0, slotIdx: 2 });
+  assert.deepEqual(Z.zonenWahl(ziele, ['hero-1-0']), { owner: 1, heroIdx: 0, slotIdx: 1 });
+  assert.deepEqual(Z.zonenWahl(ziele, ['equip-1-0-2']), { owner: 1, heroIdx: 0, slotIdx: 2 });
   assert.equal(Z.zonenWahl(ziele, []), null);
   assert.deepEqual(Z.ZONEN_CONFIG.maxPerType, { hero: 1, equip: 1 });
 });

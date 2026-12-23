@@ -35,8 +35,8 @@
 //  Die CPU nimmt die Ausrüstung mit den höchsten Kosten; bei der Zonenwahl die erste freie.
 // ═══════════════════════════════════════════
 
-const { hasCardType, heroCanBeEquipped } = require('./_hooks');
-const { istUmhaengbaresEquip, darfAn, umhaengFreieZonen } = require('./_equip-shared');
+const { heroCanBeEquipped } = require('./_hooks');
+const { istUmhaengbaresEquip, istAngelegtesArtefakt, darfAn, umhaengFreieZonen } = require('./_equip-shared');
 const { ausgegrauteRestkarten } = require('./_target-dim-shared');
 
 const CARD_NAME = 'Treasure Theft';
@@ -44,12 +44,7 @@ const SCHULE = 'Decay Magic';
 
 /** Ist `inst` ein legales Ziel für den Nutzer (Brettseite `hs`, Held `hi`) von `pi`? */
 function istZiel(engine, pi, inst, hs, hi) {
-  if (!inst || inst.zone !== 'support' || inst.faceDown) return false;
-  if (inst.counters?._cardinalImmune || inst.counters?.treatAsEquip) return false;
-  if (!istUmhaengbaresEquip(engine, inst)) return false;
-  const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-  if (!cd || !hasCardType(cd, 'Artifact')) return false;
-  if (!engine.isEquipInZone(inst.name, inst)) return false;
+  if (!istAngelegtesArtefakt(engine, inst) || !istUmhaengbaresEquip(engine, inst)) return false;
   const seite = engine.physicalSide(inst);
   const traeger = engine.gs.players[seite]?.heroes?.[inst.heroIdx];
   if (!traeger?.name || traeger.hp <= 0) return false;

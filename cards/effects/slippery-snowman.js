@@ -62,15 +62,13 @@ module.exports = {
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
       const oi = engine.opponentOf(pi);
-      const oppPs = engine.gs.players[oi];
-      if (!oppPs) return;
       // Gate clause from the card text: opp must have zero Frozen
       // Heroes when the move resolves.
       if (oppHasFrozenHero(engine, oi)) return;
 
-      const myHeroIdx = ctx.card.heroIdx;
-      const oppHero = oppPs.heroes?.[myHeroIdx];
-      if (!oppHero?.name || oppHero.hp <= 0) return;
+      const gegenueber = engine.gegenueberHeld(ctx.card, pi);   // „the opponent's Hero in the same position": Brettseite gegenüber, vom Gegner kontrolliert
+      if (!gegenueber) return;
+      const { owner: feld, heroIdx: myHeroIdx, hero: oppHero } = gegenueber;
       // Already-immune Hero (Charme Lv3, generic immune status, freeze-
       // immune): skip the prompt rather than offer a fizzle.
       if (oppHero.statuses?.immune || oppHero.statuses?.freeze_immune) return;
@@ -88,11 +86,11 @@ module.exports = {
       if (!confirmed) return;
 
       engine._broadcastEvent('play_zone_animation', {
-        type: 'freeze', owner: oi, heroIdx: myHeroIdx, zoneSlot: -1,
+        type: 'freeze', owner: feld, heroIdx: myHeroIdx, zoneSlot: -1,
       });
       await engine._delay(300);
 
-      await engine.addHeroStatus(oi, myHeroIdx, 'frozen', {
+      await engine.addHeroStatus(feld, myHeroIdx, 'frozen', {
         duration: 1,
         appliedBy: pi,
         festesZiel: true,   // nur das Gegenueber — kein anderes Ziel (Als Ruling 9.10.)

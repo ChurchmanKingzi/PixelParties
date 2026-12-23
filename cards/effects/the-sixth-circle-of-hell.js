@@ -40,12 +40,12 @@ module.exports = {
       const oi = engine.opponentOf(pi);
       if (gs.firstTurnProtectedPlayer === oi) return;
       if (engine.spielerIstVonAreasAusgenommen(pi)) return;   // W82 (Shipwrecked): Area-Effekte aktivieren ist gesperrt
-      const kandidaten = uebernehmbareHelden(gs, oi).filter(h => !engine.heldIstVonAreasAusgenommen(oi, h.heroIdx));   // W82 (Shipwrecked): Helden des Gegners, die von Areas ausgenommen sind, sind kein Ziel
+      const kandidaten = uebernehmbareHelden(gs, oi).filter(h => !engine.heldIstVonAreasAusgenommen(h.owner, h.heroIdx));   // W82 (Shipwrecked): Helden des Gegners, die von Areas ausgenommen sind, sind kein Ziel
       if (kandidaten.length === 0) return;
 
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
       const ziele = kandidaten.map(h => ({
-        id: `hero-${oi}-${h.heroIdx}`, type: 'hero', owner: oi, heroIdx: h.heroIdx, cardName: h.heroName,
+        id: `hero-${h.owner}-${h.heroIdx}`, type: 'hero', owner: h.owner, heroIdx: h.heroIdx, cardName: h.heroName,
       }));
       const gewaehlt = await engine.promptEffectTarget(pi, ziele, {
         maxTotal: 1,
@@ -61,10 +61,10 @@ module.exports = {
       if (!gewaehlt || gewaehlt.length === 0) return;
       const ziel = ziele.find(t => t.id === gewaehlt[0]);
       if (!ziel) return;
-      engine._broadcastEvent('play_zone_animation', { type: 'hell_charm', owner: oi, heroIdx: ziel.heroIdx, zoneSlot: -1 });
+      engine._broadcastEvent('play_zone_animation', { type: 'hell_charm', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: -1 });
       await engine._delay(600);
       const erg = await temporaereKontrolle(engine, {
-        controllerPi: pi, ownerPi: oi, heroIdx: ziel.heroIdx,
+        controllerPi: pi, ownerPi: ziel.owner, heroIdx: ziel.heroIdx,
         sourceName: CARD_NAME, marker: 'onlyFromController', supportZonesLocked: false,
       });
       engine.log('sixth_circle_control', { player: gs.players[pi]?.username, target: ziel.cardName, ok: erg.ok });

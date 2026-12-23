@@ -71,7 +71,7 @@ function seitDiesemZug(engine, inst) {
  */
 function gegnerFaellt(engine, pi) {
   const oppIdx = engine.opponentOf(pi);
-  const lebend = (engine.gs.players[oppIdx]?.heroes || []).filter(h => h?.name && h.hp > 0).length;
+  const lebend = engine.getControlledHeroTargets(oppIdx).length;
   if (lebend === 0) return false;
   const tot = engine.projectAoeTargets(pi, { side: 'enemy', types: ['hero'] })
     .filter(t => t.kind === 'hero' && t.hp > 0 && t.hp <= SCHADEN).length;

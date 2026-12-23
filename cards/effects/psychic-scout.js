@@ -38,6 +38,7 @@ function heroCanHost(engine, pi, heroIdx, cd, name, feld = pi, handIdx = null) {
   if (!hero?.name || hero.hp <= 0) return false;
   if (!require('./_summon-eligibility').heroAgiert(hero, engine, pi)) return false;   // W20c (Al 20.10.): nur der aktuelle Kontrolleur beschwoert mit dem Helden   // Welle 11 (Al, R5): „summon" erfordert einen aktionsfähigen Beschwörer (nicht Frozen/Stunned/Webbed/Bound/Negated) — `heroAgiert`.
   if (ps?.summonLocked) return false;
+  if (require('./_summon-eligibility').heroActionLocked(engine, pi, heroIdx, feld)) return false;   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
   try { if (engine.getSummonBlocked(pi).includes(name)) return false; } catch { /* defekte Sperre sprengt die Karte nicht */ }
   if (!(feld === pi
     ? engine.heroMeetsLevelReq(pi, heroIdx, cd)
@@ -183,7 +184,7 @@ module.exports = {
     const scoutQuelle = chosenVorrat ? { liste: ps.creationZone, ausVorrat: true, idx: vorratIdx } : null;
     if (scoutQuelle) engine.rxNimm(ps, scoutQuelle); else engine.takeFromPileSync(ps, 'hand', handIdx);
     const kernOpts = {
-      source: CARD_NAME, fromHand: true,
+      source: CARD_NAME, alsZusatzaktion: true, fromHand: true,
       ...(feld !== pi ? { controller: pi } : {}),   // Kontrolle statt Seite (Styx 28.9.)
     };
     if (!(await engine._beschwoerungKostenVorAuftritt(chosenName, dest.owner, dest.heroIdx, dest.slotIdx, kernOpts))) {

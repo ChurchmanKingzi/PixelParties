@@ -42810,7 +42810,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     if (hero.statuses?.frozen) return false;        // eingefroren
     // Uebernommen: nur mit Recht `ausruesten` (Als Vorgabe 29.9., Spiegel
     // von `kontrollRechteVon`) — Charme/Love Shot sperren, Styx & Co. nicht.
-    if (hero.permaControlBy == null && (hero.charmedBy != null || hero.controlledBy != null)) {
+    const _zeitweise = hero.charmedBy != null && hero.charmedBy !== hero.permaControlBy;   // Spiegel von `zeitweiseUebernommen`
+    if (_zeitweise || (hero.permaControlBy == null && hero.controlledBy != null)) {
       const r = hero._kontrollRechte;
       if (r) return !!r.ausruesten;
       if (hero.statuses?.charmed?.abilitiesErlaubt) return true;
@@ -42827,7 +42828,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     if (!h?.name || h.hp <= 0) return false;
     if ((h.charmedBy ?? h.permaControlBy ?? h.controlledBy) !== myIdx) return false;
     if (((opp.surpriseZones || [])[hi] || []).length > 0) return false;
-    if (h.permaControlBy != null) return true;
+    if (h.permaControlBy === myIdx) return true;
     if (h._kontrollRechte) return !!h._kontrollRechte.ausruesten;
     if (h.statuses?.charmed?.abilitiesErlaubt) return true;
     return h.charmedBy != null;
@@ -45143,14 +45144,17 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             return null;
           }
           if (!isCrossSideEquip && tag === 'opp' && kontrollZiele.length > 0) return { ps: opp, owner: oppIdx, nurKontrolle: true };
-          const wantTag = isCrossSideEquip ? 'opp' : 'me';
-          if (tag !== wantTag) return null;
-          return isCrossSideEquip ? { ps: opp, owner: oppIdx } : { ps: me, owner: myIdx };
+          if (isCrossSideEquip) {   // „a Hero your opponent controls": auch ein eigener Held, den der Gegner übernommen hat
+            if (tag === 'opp') return { ps: opp, owner: oppIdx, nurGegner: true };
+            return tag === 'me' ? { ps: me, owner: myIdx, nurGegner: true } : null;
+          }
+          return tag === 'me' ? { ps: me, owner: myIdx } : null;
         };
         // Dead/Frozen hosts only allowed under Powder-Keg cross-side
         // text; free-side & normal equips need an alive host (the
         // server's equip gate also enforces this).
         const hostAliveNeeded = !isCrossSideEquip;
+        const gegnerFuehrt = (side, hero) => !side.nurGegner || (hero.charmedBy ?? hero.permaControlBy ?? side.owner) !== myIdx;
         // Nur Helden, auf denen die Ausruestung bezahlbar ist (Tsu'Ki-
         // Rabatt gilt nur fuer SIE, Als Befund 26.9.).
         const bezahlbarAuf = (owner, hi) => equipBezahlbarAuf(me, myIdx, cardName, card, idx, owner, hi)
@@ -45165,7 +45169,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             if (side) {
               const hi = parseInt(el.dataset.heroIdx);
               const hero = side.ps?.heroes?.[hi];
-              const hostOk = hero && hero.name && (!hostAliveNeeded || hero.hp > 0) && bezahlbarAuf(side.owner, hi)
+              const hostOk = hero && hero.name && gegnerFuehrt(side, hero) && (!hostAliveNeeded || hero.hp > 0) && bezahlbarAuf(side.owner, hi)
                 && (!side.nurKontrolle || istKontrollZiel(side.owner, hi));
               if (hostOk) {
                 // Darion: auch ohne freie Zone ein gueltiges Ziel, solange der Held einen Equip-Stapel hat (Auto-Platz = Stapel).
@@ -45185,7 +45189,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               const side = sideFor(el.dataset.supportOwner);
               if (side && si < equipPlatzZahl(side.ps, hi, cardName)) { // Can only equip to base zones (Artifact-Creatures und mit Tempeste Moana: auch Inselzonen)
                 const hero = side.ps?.heroes?.[hi];
-                const hostOk = hero && hero.name && (!hostAliveNeeded || hero.hp > 0) && bezahlbarAuf(side.owner, hi)
+                const hostOk = hero && hero.name && gegnerFuehrt(side, hero) && (!hostAliveNeeded || hero.hp > 0) && bezahlbarAuf(side.owner, hi)
                   && (!side.nurKontrolle || istKontrollZiel(side.owner, hi));
                 if (hostOk) {
                   const slotCards = (side.ps.supportZones?.[hi] || [])[si] || [];
@@ -59998,7 +60002,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           const equipTarget = playDrag && playDrag.isEquip && playDrag.targetHero === i && playDrag.targetSlot === -1
             && (playDrag.isFreeSideEquip
                   ? (playDrag.targetOwner === (isOpp ? oppIdx : myIdx))
-                  : (playDrag.isCrossSideEquip ? isOpp : (playDrag.targetOwner === oppIdx ? isOpp : !isOpp)));   // Kontroll-Equip: Gegenseite
+                  : (playDrag.isCrossSideEquip ? playDrag.targetOwner === (isOpp ? oppIdx : myIdx) : (playDrag.targetOwner === oppIdx ? isOpp : !isOpp)));   // Kontroll-Equip: Gegenseite
           // v652: Cross-Side-Attachments (Overheal Shock) — die Zielseite
           // steckt in `targetAttachOwner`; ohne sie gilt die alte Regel.
           const _spellTargetSideOk = playDrag?.targetAttachOwner != null
@@ -60092,7 +60096,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           const isCharmed = !!hero?.statuses?.charmed || isPermaControlled;
           const isControlled = hero?.controlledBy != null && !isCharmed;
           const charmedByColor = isCharmed
-            ? ((hero.permaControlBy ?? hero.charmedBy) === myIdx ? me.color : opp.color)
+            ? ((hero.charmedBy ?? hero.permaControlBy) === myIdx ? me.color : opp.color)
             : isControlled ? (hero.controlledBy === myIdx ? me.color : opp.color)
             : null;
           // Only hero-originated rams hide the hero tile during flight —
@@ -61083,7 +61087,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               const _equipDragSideMatch = playDrag?.isEquip
                 && (playDrag.isFreeSideEquip
                       ? (playDrag.targetOwner === (isOpp ? oppIdx : myIdx))
-                      : (playDrag.isCrossSideEquip ? isOpp : (playDrag.targetOwner === oppIdx ? isOpp : !isOpp)));   // Kontroll-Equip: Gegenseite
+                      : (playDrag.isCrossSideEquip ? playDrag.targetOwner === (isOpp ? oppIdx : myIdx) : (playDrag.targetOwner === oppIdx ? isOpp : !isOpp)));   // Kontroll-Equip: Gegenseite
               // v652: Zonen-Highlight seitenbewusst — Cross-Side-Attachments
               // tragen die Zielseite in `targetAttachOwner`.
               // ★★ v1200 (Als Befund 18.9.): beim Beschwoeren in die Zone
@@ -61330,10 +61334,13 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               // to base zones (z < 3) — Island zones aren't equipment-
               // legal even on own-side equipment plays.
               const _isCrossSideEquipDrag = !!(playDrag?.isEquip && playDrag.isCrossSideEquip);
-              const isOppCrossSideEquipValid = isOpp && _isCrossSideEquipDrag
+              const _csPs = isOpp ? opp : me;   // Held nach Kontrolle: übernommene eigene Helden ja, von mir übernommene Gegnerhelden nein
+              const _csHeld = _csPs?.heroes?.[i];
+              const isOppCrossSideEquipValid = _isCrossSideEquipDrag
                 && _eqZielPlatz(z)
-                && !!opp.heroes?.[i]?.name
-                && z < equipPlatzZahl(opp, i, playDrag.cardName);
+                && !!_csHeld?.name
+                && (_csHeld.charmedBy ?? _csHeld.permaControlBy ?? (isOpp ? oppIdx : myIdx)) !== myIdx
+                && z < equipPlatzZahl(_csPs, i, playDrag.cardName);
               // Free-side equip drag onto the OPP side: every empty base
               // Support Zone of an alive, non-Frozen opp Hero is a valid
               // drop target (server enforces the same alive/not-Frozen
@@ -61464,7 +61471,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               // ★ Darion: ein Equip-Stapel hat mehrere Eintraege (je Instanz) — der Platz leuchtet, sobald EINES aktivierbar ist.
               const equipEintraegeHier = cards.length > 0 && !isCreatureActivatable ? (gameState.activatableEquips || []).filter(c =>
                 c.heroIdx === i && c.zoneSlot === z
-                && (c.crossSide ? (isOpp && c.owner === oppIdx) : !isOpp)
+                && (c.owner ?? myIdx) === (isOpp ? oppIdx : myIdx)   // Brettseite der Karte (übernommener Held / Cross-Side: Gegenseite)
               ) : [];
               const equipEffectEntry = equipEintraegeHier.find(c => c.canActivate === true) || equipEintraegeHier[0];
               const isEquipActivatable = equipEffectEntry?.canActivate === true && !klickPfadOffen;
@@ -61709,7 +61716,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   } : (isCreatureActivatable && !isEffectLocked) ? () => {
                     socket.emit('activate_creature_effect', { roomId: gameState.roomId, heroIdx: i, zoneSlot: z, charmedOwner: creatureEffectEntry?.charmedOwner });
                   } : (isEquipActivatable && !isEffectLocked) ? () => {
-                    socket.emit('activate_equip_effect', { roomId: gameState.roomId, heroIdx: i, zoneSlot: z });
+                    socket.emit('activate_equip_effect', { roomId: gameState.roomId, heroIdx: i, zoneSlot: z, heroOwner: isOpp ? oppIdx : myIdx });
                   } : stCanSkipWith ? () => {
                     // Skill Test: eine Kreatur ohne aktiven Effekt anklicken = benutzt (ergraut), der Zug geht weiter
                     if (window.playSFX) window.playSFX('ui_click');
@@ -65282,9 +65289,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                  Engine-Fix vom 18.8. steht dort ein Eintrag JE INSTANZ,
                  vorher nur einer je Platz. Fremde Seite: nur ansehen.
                  Equip-Stapel (Darion): `activatableEquips`, ebenfalls je Instanz. */
-              canActivateFor={stackInspect.isOpp ? null : istEquip
+              canActivateFor={istEquip   // Equips an einem übernommenen Helden liegen auf der Gegenseite
                 ? (inst) => !!equipEintrag(inst)
-                : (inst) =>
+                : stackInspect.isOpp ? null : (inst) =>
                 (gameState.activatableCreatures || []).some(c =>
                   c.instId === inst.instId && c.canActivate === true)}
               onActivate={(inst) => {

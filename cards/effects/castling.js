@@ -108,7 +108,7 @@ module.exports = {
     // Styx 28.9.: Wirt ggf. geliehen — Zonen auf seiner Brettseite
     // (`physOwner`), die Kreatur gehoert trotzdem `pi` (`heldSeite`).
     const cardDB = engine._getCardDB();
-    const zonenOpts = host.pi !== pi ? { physOwner: host.pi } : {};
+    const zonenOpts = { alsAktion: true, ...(host.pi !== pi ? { physOwner: host.pi } : {}) };
     const entries = collectHandAndDeck(engine, pi, cd => isOfKingsCreatureData(cd)
       && summonZonesFor(engine, pi, cd, zonenOpts).some(z => z.heroIdx === host.heroIdx), { deck: false });
     if (entries.length > 0) {
@@ -121,14 +121,8 @@ module.exports = {
         const zones = summonZonesFor(engine, pi, cardDB[pick.name], zonenOpts).filter(z => z.heroIdx === host.heroIdx);
         const zone = await pickZone(engine, pi, zones, CARD_NAME, `Summon ${pick.name} into which Support Zone of ${host.hero.name}?`);
         if (zone) {
-          const summoned = await summonFromHandOrDeck(engine, pi, pick, zone.heroIdx, zone.slotIdx, CARD_NAME, {},
-            host.pi !== pi ? { heldSeite: host.pi } : {});
-          if (summoned) {
-            await engine.runHooks('onAnyActionResolved', {
-              actionType: 'creature', playerIdx: pi, cardName: pick.name, playedCardName: pick.name, heroIdx: zone.heroIdx,
-              isAdditional: true, isInherent: false, isFree: false, _skipReactionCheck: true,
-            });
-          }
+          await summonFromHandOrDeck(engine, pi, pick, zone.heroIdx, zone.slotIdx, CARD_NAME, {},
+            { alsZusatzaktion: true, ...(host.pi !== pi ? { heldSeite: host.pi } : {}) });
         }
       }
     }

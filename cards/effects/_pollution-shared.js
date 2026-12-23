@@ -46,6 +46,7 @@ const POLLUTION_TOKEN = 'Pollution Token';
  */
 function spalteGesperrt(gs, playerIdx, hi) {
   const engine = gs?._engineRef;
+  if (engine?.zonenRechtAmHeld && !engine.zonenRechtAmHeld(playerIdx, playerIdx, hi)) return true;   // dauerhaft übernommener Held: seine Zonen sind keine „your free Support Zones" mehr
   return !!engine?.isSupportZoneLocked?.(playerIdx, hi, { cardName: POLLUTION_TOKEN, via: 'place' });
 }
 

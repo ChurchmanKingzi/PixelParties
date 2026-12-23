@@ -81,6 +81,7 @@ function beschwoerbar(engine, pi, heroIdx, name, cd) {
   if (ps?.summonLocked) return false;
   // Welle 11 (Al, R5): „summon … with the same Hero" — der Beschwörer muss aktionsfähig sein (nicht Frozen/Stunned/Webbed/Bound/Negated).
   if (!require('./_summon-eligibility').heroAgiert(ps?.heroes?.[heroIdx], engine, pi)) return false;   // W20c (Al 20.10.): nur der aktuelle Kontrolleur beschwoert mit dem Helden
+  if (require('./_summon-eligibility').heroActionLocked(engine, pi, heroIdx)) return false;   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
   try {
     if (engine.getSummonBlocked(pi).includes(name)) return false;
   } catch { /* eine defekte Sperre darf die Karte nicht sprengen */ }
@@ -226,7 +227,7 @@ module.exports = {
     const warGesperrt = !!ps.summonLocked;
     ps.summonLocked = true;
     const res = await engine.summonCreatureWithHooks(gewaehlt, pi, heroIdx, slot, {
-      source: CARD_NAME, hookExtras: engine.deckHookExtras(),   // v1393
+      source: CARD_NAME, alsZusatzaktion: true, hookExtras: engine.deckHookExtras(),   // v1393
       _ignoreSummonLock: true,   // Z6: der Riegel steht absichtlich schon VOR der eigenen Beschwoerung
     });
     if (!res?.inst) {

@@ -5,7 +5,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 const { v4: uuidv4 } = require('uuid');
-const { SPEED, HOOKS, PHASES, PHASE_NAMES, ZONES, STATUS_EFFECTS, getNegativeStatuses, BUFF_EFFECTS, hasCardType, hasSpellSchool, isArtifactCreature, hasNumericCreatureLevel, POISON_BASE_DAMAGE, BURN_BASE_DAMAGE, baseCardName, BLIND_STATUSES, getCleansableStatuses, kontrollRechteVon, KONTROLL_RECHTE, heroCanBeEquipped } = require('./_hooks');
+const { SPEED, HOOKS, PHASES, PHASE_NAMES, ZONES, STATUS_EFFECTS, getNegativeStatuses, BUFF_EFFECTS, hasCardType, hasSpellSchool, isArtifactCreature, hasNumericCreatureLevel, POISON_BASE_DAMAGE, BURN_BASE_DAMAGE, baseCardName, BLIND_STATUSES, getCleansableStatuses, kontrollRechteVon, zeitweiseUebernommen, KONTROLL_RECHTE, heroCanBeEquipped } = require('./_hooks');
 /** Zonen, in denen eine Karte „auf dem Brett" liegt (nicht Hand, Deck, Ablage, gelöscht, Coolness Stack …). */
 const ZONES_AUF_DEM_BRETT = new Set([ZONES.ABILITY, ZONES.SUPPORT, ZONES.SURPRISE, ZONES.AREA, ZONES.HERO, ZONES.HERO_OVERLAY, ZONES.PERMANENT]);
 const ANGER_BONUS = 100;   // Unreasonable Anger: +100 an einem einzelnen Ziel
@@ -9669,6 +9669,13 @@ class GameEngine {
     return true;
   }
 
+  /** Darf eine Attack dieses Helden (Brettseite, Index) das Ziel (Held oder Kreatur-Instanz) überhaupt berühren (Sorin: nur blutende)? Für Zielwahlen vor dem Wirken; die Wirkung selbst prüft `angriffBeruehrtNicht`. */
+  angriffErreichtZiel(seite, heroIdx, ziel) {
+    const held = this.gs.players[seite]?.heroes?.[heroIdx];
+    const regel = held?.name && held !== ziel ? this.heroScript(held)?.attackAffectsTarget : null;
+    return typeof regel !== 'function' || this._isHeroEffectSilenced(seite, heroIdx) || !!regel(this, ziel);
+  }
+
   /** `wirker` = `{ seite, heroIdx }` des Helden, der die Karte benutzt (Brettseite + Index; `null` = unbekannt/heldenlos) — parallel in `_resolvingPlayWirker`, Leser: `laufenderWurf`. */
   _pushResolvingPlay(cardName, wirker = null) {
     if (!this.gs._resolvingPlayStack) this.gs._resolvingPlayStack = [];
@@ -14659,8 +14666,8 @@ class GameEngine {
    * ★ Spielgestalter-Entscheidung 16.11.2026: nach der Zielwahl die Erste-Runden-geschützten Ziele abziehen (sie sind wählbar, der Effekt verpufft). Bleibt nichts übrig, gilt die Wahl als NEGIERT (nicht
    * als Abbruch): der Zauber ist gespielt (`_spellNegatedByEffect`), Aktivierungen verbrauchen ihr Einmal-Limit (`_merkeNegation`/`negiertSeit`). Rückgabe { ids, abgezogen }.
    */
-  _ersterZugZielAbziehen(waehler, validTargets, ids, config = {}) {
-    if (!Array.isArray(ids) || ids.length === 0 || config?.ignoreFirstTurnProtection) return { ids, abgezogen: false };
+  _ersterZugZielAbziehen(waehler, validTargets, ids, config = {}) {   // `config.ersterZugSelbst`: die Karte zieht das geschützte Ziel selbst ab (The Yeeting: der Rückstoß trifft trotzdem)
+    if (!Array.isArray(ids) || ids.length === 0 || config?.ignoreFirstTurnProtection || config?.ersterZugSelbst) return { ids, abgezogen: false };
     if (this.gs.firstTurnProtectedPlayer == null || waehler === this.gs.firstTurnProtectedPlayer) return { ids, abgezogen: false };
     const byId = (id) => (validTargets || []).find(t => t && t.id === id);
     let behalten = ids.filter(id => !this._ersterZugZiel(byId(id), waehler));
@@ -16440,6 +16447,28 @@ class GameEngine {
     if (!hero?._kontrolleBisZumTod) return;
     const quelle = hero._kontrolleBisZumTod.by || null;
     delete hero._kontrolleBisZumTod;
+    this.zeitweiseKontrolleBeenden(hero);
+    this.log('control_returned_on_death', { hero: hero.name, by: quelle });
+  }
+
+  /**
+   * ★ „the opponent's Hero in the same position as …" (Slippery Spikeblock/Snowman/Whoolmoth, Moonlight Butterfly): der Held, der der Karte `inst` GEGENUEBER steht —
+   * gleicher Index auf der anderen BRETTSEITE (eine gestohlene Kreatur kann auf der Gegenseite liegen) —, und nur, wenn ihn ein Gegner von `pi` KONTROLLIERT
+   * (Spielgestalter 23.12.2026). `null` = dort steht kein gegnerischer Held; `lebend: false` liefert auch einen gefallenen.
+   */
+  gegenueberHeld(inst, pi, opts = {}) {
+    const seite = this.physicalSide(inst);
+    const owner = seite >= 0 && this.gs.players[seite] ? this.opponentOf(seite) : this.opponentOf(pi);
+    const heroIdx = inst?.heroIdx;
+    const hero = this.gs.players[owner]?.heroes?.[heroIdx];
+    if (!hero?.name || (opts.lebend !== false && hero.hp <= 0)) return null;
+    if (!this.opponentsOf(pi).includes(this.heroSideOf(owner, hero))) return null;
+    return { owner, heroIdx, hero };
+  }
+
+  /** Eine zeitweise Uebernahme endet: der Held faellt an seinen dauerhaften Kontrolleur (`permaControlBy`) zurueck, sonst an die Brettseite. */
+  zeitweiseKontrolleBeenden(hero) {
+    if (!hero) return;
     if (hero.permaControlBy != null) {
       hero.charmedBy = hero.permaControlBy;
       hero.charmedFromOwner = hero.permaControlFrom;
@@ -16451,7 +16480,6 @@ class GameEngine {
     }
     if (hero.statuses?.charmed) delete hero.statuses.charmed;
     delete hero._kontrollRechte;   // Als Vorgabe 29.9.
-    this.log('control_returned_on_death', { hero: hero.name, by: quelle });
   }
 
   /**
@@ -16471,7 +16499,7 @@ class GameEngine {
     // (Styx; dauerhafte Uebernahme zaehlt wie ein eigener Held).
     if (!this.kontrollRechte(heroOwner, heroIdx).abilities) return false;
     const ch = hero.statuses?.charmed;
-    return (hero._abilityZug ?? ch?.abilityZug) !== this.gs.turn;
+    return (hero._abilityZug ?? ch?.abilityZug) !== this.gs.turn || this._fremdBonusAnlegen(hero) > 0;
   }
 
   /**
@@ -16587,8 +16615,8 @@ class GameEngine {
 
   istTemporaerGesteuert(hero) {
     if (!hero?.name) return false;
-    if (hero.permaControlBy != null) return false;
-    return hero.charmedBy != null || hero.controlledBy != null;
+    if (zeitweiseUebernommen(hero)) return true;
+    return hero.permaControlBy == null && hero.controlledBy != null;
   }
 
   /**
@@ -19189,7 +19217,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const traeger of verankert) {
       const ankerId = traeger.counters._identityAnchorInst;
       const anker = this.cardInstances.find(c => c.id === ankerId && c.zone === ZONES.SUPPORT);
-      if (anker) continue;   // Traeger liegt noch, Identitaet haelt
+      if (anker && (traeger.zone !== ZONES.HERO || this.physicalSide(anker) === this.physicalSide(traeger))) continue;   // Traeger liegt noch, Identitaet haelt (gestohlene Gestalt des Shapeshifters: nicht mehr an ihm)
       await this.loseHeroEffect(traeger, 'identityAnchorLost');   // wie im Zugende-Sweep: erst das GELIEHENE Skript aufraeumen
       const eigenes = loadCardEffect(traeger.counters._identityCleanupCard || traeger.name);
       if (typeof eigenes?.onIdentityExpire === 'function') {
@@ -22011,7 +22039,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (let seite = 0; seite < seiten; seite++) {
       const heroes = gs.players[seite]?.heroes || [];
       for (let hi = 0; hi < heroes.length; hi++) {
-        if (gegner) { if (seite === this.opponentOf(pi)) kandidaten.push({ seite, hi, kontroll: false }); continue; }
+        if (gegner) { if (heroes[hi]?.name && this.heroSideOf(seite, heroes[hi]) === this.opponentOf(pi)) kandidaten.push({ seite, hi, kontroll: false }); continue; }   // „a Hero your opponent controls": nach Kontrolle
         if (seite === pi) {
           if (!freiSeitig && heroes[hi]?.name && this.heroSideOf(pi, heroes[hi]) !== pi) continue;
           kandidaten.push({ seite, hi, kontroll: false });
@@ -22140,6 +22168,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       // der AUSFUEHRENDE (`opts.anleger`, Standard: der neue Kontrolleur); auch `quiet` (nur die Karte selbst sieht `onCardEnterZone`) laesst das Fenster offen.
       _equipAnleger: opts.anleger ?? toPlayerIdx, _fromOwner: quellSeite, _fromHeroIdx: srcHeroIdx, _equipQuelle: opts.sourceName || null,
     });
+
+    if (toPlayerIdx !== quellSeite) await this._checkIdentityAnchors();   // gestohlene Gestalt des Shapeshifters: er verwandelt sich sofort zurück
 
     // ── Anlege-Effekt auf dem NEUEN Traeger (Als Befund 19.8.) ──
     // `onCardLeaveZone` hat den Buff beim alten Helden zurueckgezogen
@@ -29239,21 +29269,20 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ps = this.gs.players[playerIdx];
     if (!ps) return [];
     const oppIdx = this.opponentOf(playerIdx);
-    const oppPs = this.gs.players[oppIdx];
-    if (!oppPs) return [];
+    if (!this.gs.players[oppIdx]) return [];
     // Need at least one opp Hero with a free Support Zone for ANY
-    // cross-side artifact play to be viable.
+    // cross-side artifact play to be viable (Helden nach Kontrolle, die Zonen auf ihrer Brettseite).
     let oppHasFreeSlot = false;
     const moanaOffen = require('./_moana-shared').neueKarteDarf(this);   // Tempeste Moana: Zusatzzonen zählen mit
-    for (let hi = 0; hi < (oppPs.heroes || []).length && !oppHasFreeSlot; hi++) {
-      const hero = oppPs.heroes[hi];
+    for (const { physOwner, heroIdx: hi, hero } of this.heroesControlledBy(oppIdx)) {
+      if (oppHasFreeSlot) break;
       if (!hero?.name) continue;
-      const supZones = oppPs.supportZones?.[hi] || [];
+      const supZones = this.gs.players[physOwner].supportZones?.[hi] || [];
       for (let z = 0; z < (moanaOffen ? Math.max(3, supZones.length) : 3); z++) {
         if ((supZones[z] || []).length === 0) { oppHasFreeSlot = true; break; }
       }
       // Darion: der Equip-Stapel des Gegnerhelden nimmt weitere Ausruestung auf, auch wenn alle Zonen belegt sind.
-      if (!oppHasFreeSlot && require('./_equip-stack-shared').hatStapelPlatz(this, oppIdx, hi)) oppHasFreeSlot = true;
+      if (!oppHasFreeSlot && require('./_equip-stack-shared').hatStapelPlatz(this, physOwner, hi)) oppHasFreeSlot = true;
     }
     if (!oppHasFreeSlot) return [];
 
@@ -36233,7 +36262,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ops = gs.players[heroOwnerPi];
     const hero = ops?.heroes?.[heroIdx];
     if (!hero?.name || hero.hp <= 0) return false;
-    if (hero.charmedBy != null) return false;
+    if (zeitweiseUebernommen(hero) || this.heroSideOf(heroOwnerPi, hero) === stealerPi) return false;
 
     if (!opts.bypassFirstTurnProtection && gs.firstTurnProtectedPlayer === heroOwnerPi) {
       this.log('hero_steal_fizzle', {
@@ -36855,6 +36884,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // uebernommener Held zaehlt wie ein eigener (Als Ruling 4.9.)
         // und muss deshalb ausruestbar bleiben (heroCanBeEquipped).
         if (hero?.permaControlBy != null) {
+          if (zeitweiseUebernommen(hero)) _zurueckHelden.push({ hero, physOwner: this.gs.players.indexOf(ps), heroIdx: ps.heroes.indexOf(hero), vonKontrolleur: hero.charmedBy });
           hero.charmedBy = hero.permaControlBy;
           hero.charmedFromOwner = hero.permaControlFrom;
           hero.charmedHeroIdx = hero.permaControlHeroIdx;
@@ -44206,8 +44236,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (loadCardEffect(karte.counters?._effectOverride || karte.name)?.placesOnOpponentBoard) {
       // `originalOwner` steht beim Powder Keg erst NACH den Hooks (server.js/powder-keg.js
       // stempeln nach dem Setzen) — davor gilt der Gastgeber; dann ist der Anleger sein Gegner.
-      anleger = (karte.originalOwner != null && karte.originalOwner !== karte.owner)
-        ? karte.originalOwner : this.opponentOf(karte.owner);
+      anleger = Number.isInteger(karte.counters?.anleger) ? karte.counters.anleger   // am eigenen, vom Gegner übernommenen Helden liegt sie auf der eigenen Seite
+        : (karte.originalOwner != null && karte.originalOwner !== karte.owner) ? karte.originalOwner : this.opponentOf(karte.owner);
       // Fruehzeitig stempeln (die Aufrufer setzen denselben Wert danach noch einmal).
       karte.originalOwner = anleger;
     }
@@ -58084,8 +58114,8 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   heroImmunGegenEigene(physOwner, heroIdx, pi) {
     const hero = this.gs.players[physOwner]?.heroes?.[heroIdx];
-    if (!hero?.name || physOwner === pi || this.heroSideOf(physOwner, hero) !== pi) return false;
-    if (hero.permaControlBy != null) return false;
+    if (!hero?.name || this.heroSideOf(physOwner, hero) !== pi) return false;
+    if (!zeitweiseUebernommen(hero)) return false;   // eigener oder dauerhaft uebernommener Held (auch der zeitweise zurueckgeholte eigene ist geschuetzt)
     // Ruling 1.12.2026: Deepsea Succubus / Little Lyta (`nurSchadenSchutz`: nur kein Schaden, nicht besiegbar) sind nicht „unaffected" — kein Schutz gegen eigene Karten.
     if (hero.statuses?.charmed?.nurSchadenSchutz) return false;
     return !!hero.statuses?.charmed && this._charmBlocksFrom(hero, pi, { loveShotOhneSchutz: true });
@@ -58099,7 +58129,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   kontrollSchutzGegenAlle(hero) {
     const ch = hero?.statuses?.charmed;
-    if (!ch || hero.charmedBy == null || hero.permaControlBy != null) return false;
+    if (!ch || !zeitweiseUebernommen(hero)) return false;
     return !ch.ohneSchutz && !ch._loveShot && !ch.nurSchadenSchutz && !ch.onlyFromController;
   }
 
@@ -60587,9 +60617,11 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   getActivatableEquipsCrossSide(playerIdx) {
     const oi = this.opponentOf(playerIdx);
-    const ops = this.gs.players[oi];
     const out = [];
-    if (!ops) return out;
+    // Auch die eigene Seite: an einem eigenen, vom Gegner übernommenen Helden (dort nur mit dem Stempel `counters.anleger`).
+    for (const seite of [oi, playerIdx]) {
+    const ops = this.gs.players[seite];
+    if (!ops) continue;
     for (let hi = 0; hi < (ops.heroes || []).length; hi++) {
       const hero = ops.heroes[hi];
       if (!hero?.name || hero.hp <= 0) continue;
@@ -60606,12 +60638,13 @@ this._deathWatch = (this._deathWatchStack || []).length
           // Bestaetigung und FEHLT bei Puzzle-Vorbelegungen; danach zu
           // suchen liess vorbelegte Karten unsichtbar bleiben.
           const inst = this.cardInstances.find(c =>
-            c.name === cardName && c.zone === 'support'
+            c.name === cardName && c.zone === 'support' && this.physicalSide(c) === seite
             && c.heroIdx === hi && c.zoneSlot === zi && !gesehen.has(c.id));
           if (!inst) continue;
           gesehen.add(inst.id);
           const script = loadCardEffect(inst.counters?._effectOverride || cardName);
           if (!script?.equipEffect || !script?.placesOnOpponentBoard) continue;
+          if (this._anlegerEinerSupportKarte(inst) !== playerIdx) continue;
           if (inst.faceDown) continue;
           if (this.gs.hoptUsed?.[`equip-effect:${inst.id}`] === this.gs.turn) continue;
           if (typeof script.canActivateEquipEffect === 'function') {
@@ -60619,9 +60652,10 @@ this._deathWatch = (this._deathWatchStack || []).length
               if (!script.canActivateEquipEffect(this._createContext(inst, {}))) continue;
             } catch { continue; }
           }
-          out.push({ heroIdx: hi, zoneSlot: zi, cardName, crossSide: true, instId: inst.id });
+          out.push({ owner: seite, heroIdx: hi, zoneSlot: zi, cardName, crossSide: true, instId: inst.id });
         }
       }
+    }
     }
     return out;
   }
@@ -60710,10 +60744,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     // liegt (Future Tech Control Device). `owner: oi` sagt der
     // Oberflaeche, in WESSEN Zonen die Karte steht.
     if (jederzeit) return result;
-    const oi = this.opponentOf(playerIdx);
     for (const e of this.getActivatableEquipsCrossSide(playerIdx)) {
+      const doppelt = result.findIndex(x => x.instId === e.instId);   // am eigenen Helden schon als „nicht aktivierbar" geführt
+      if (doppelt >= 0) result.splice(doppelt, 1);
       result.push({
-        owner: oi, heroIdx: e.heroIdx, zoneSlot: e.zoneSlot,
+        owner: e.owner, heroIdx: e.heroIdx, zoneSlot: e.zoneSlot,
         cardName: e.cardName, canActivate: true, exhausted: false,
         crossSide: true, instId: e.instId,
       });
@@ -61075,10 +61110,15 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps) return false;
     if (heroOwner !== playerIdx) {   // übernommener Held: Merker am Helden wie `doPlayAbilityFremd` (die Stempel seines Besitzers stammen aus dessen letztem Zug)
       const hero = this.gs.players[heroOwner]?.heroes?.[heroIdx];
-      return !!hero?.name && hero._abilityZug !== this.gs.turn;
+      return !!hero?.name && (hero._abilityZug !== this.gs.turn || this._fremdBonusAnlegen(hero) > 0);
     }
     if (!ps.abilityGivenThisTurn?.[heroIdx]) return true;
     return (ps._bonusAbilityAttachments?.[heroIdx] || 0) > 0;
+  }
+
+  /** Bonus-Plätze von Divine Gift of Skill an einem ÜBERNOMMENEN Helden: am Helden geführt (`_skillBonus`), denn `ps._bonusAbilityAttachments` zählt nur die eigene Spalte. */
+  _fremdBonusAnlegen(hero) {
+    return hero?._skillBonus?.zug === this.gs.turn ? hero._skillBonus.n : 0;
   }
 
   /** Verbraucht das Anlegen (Standard zuerst, sonst Bonus). @returns {boolean} */
@@ -61087,7 +61127,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps) return false;
     if (heroOwner !== playerIdx) {
       if (!this.kannAbilityAnlegen(playerIdx, heroIdx, heroOwner)) return false;
-      this.gs.players[heroOwner].heroes[heroIdx]._abilityZug = this.gs.turn;
+      const held = this.gs.players[heroOwner].heroes[heroIdx];
+      if (held._abilityZug !== this.gs.turn) { held._abilityZug = this.gs.turn; return true; }
+      held._skillBonus.n--;   // Bonus-Platz von Divine Gift of Skill
+      if (held.buffs?.blessed_skill) {
+        held.buffs.blessed_skill.remaining = held._skillBonus.n;
+        if (held._skillBonus.n <= 0) delete held.buffs.blessed_skill;
+      }
       return true;
     }
     if (!ps.abilityGivenThisTurn) ps.abilityGivenThisTurn = [];
@@ -67843,7 +67889,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // (`_temporaereKontrolleZurueck` räumt sie ab) — der Kontrolleur darf den Gefallenen in diesem Zug nicht wiederbeleben oder sonst beeinflussen.
     if (hero.statuses) {
       const _c0 = hero.statuses.charmed;
-      const _ch = (_c0 && hero.charmedBy != null && hero.permaControlBy == null && !_c0.ohneSchutz && !_c0._loveShot && !_c0.nurSchadenSchutz) ? _c0 : null;
+      const _ch = (_c0 && zeitweiseUebernommen(hero) && !_c0.ohneSchutz && !_c0._loveShot && !_c0.nurSchadenSchutz) ? _c0 : null;
       hero.statuses = {};
       if (_ch) hero.statuses.charmed = _ch;
     }

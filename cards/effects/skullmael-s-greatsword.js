@@ -118,6 +118,7 @@ function heldKannBeschwoeren(engine, pi, heroIdx) {
 function beschwoerbareAusAblage(engine, pi, heroIdx, frisch, feld = pi) {
   const ps = engine.gs.players[pi];
   if (!ps) return [];
+  if (require('./_summon-eligibility').heroActionLocked(engine, pi, heroIdx, feld)) return [];   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
   const cardDB = engine._getCardDB();
   const gesehen = new Set();
   const out = [];
@@ -216,7 +217,7 @@ async function bieteBeschwoerungAn(ctx, quelle) {
   // Kreatur steht. Eigener Typ `undead_revival` (nicht `necromancy_summon` der Ability: der Klang haengt am Typ). Der Vorlauf laesst das Ritual laufen, bevor die Karte aus
   // der Ablage einfliegt.
   const inst = await engine.summonFromPile(pi, 'discard', wahl.cardName, ziel.heroIdx, ziel.slotIdx, {
-    source: CARD_NAME,
+    source: CARD_NAME, alsZusatzaktion: true,
     ...(feld !== pi ? { heldSeite: feld } : {}),   // Styx 28.9.
     nachKostenAnim: async () => {
       engine.claimHOPT(hoptKey, pi);

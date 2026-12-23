@@ -29,7 +29,7 @@
 const { hasCardType, heroAbilityLevel } = require('./_hooks');
 const { ausgegrauteRestkarten } = require('./_target-dim-shared');
 const { stealBoardCardToHand } = require('./_sparkfly-shared');
-const { istAusruestTraeger, freieBasisZonen, waehleAusruestPlatz, ruesteAusStapelAus } = require('./_equip-shared');
+const { istAngelegtesArtefakt, istAusruestTraeger, freieBasisZonen, waehleAusruestPlatz, ruesteAusStapelAus } = require('./_equip-shared');
 
 const CARD_NAME = 'Mine! Mine! Mine!';
 const CHARME = 'Charme';
@@ -52,9 +52,7 @@ function gegnerAusruestung(engine, oi) {
     if (inst.zone !== 'support' || inst.faceDown || inst._deathResolved) continue;
     if (inst.counters?.immovable || inst.counters?._cardinalImmune || inst.counters?._omniImmune) continue;
     if (engine.isTokenCard?.(inst)) continue;
-    const cd = engine.getEffectiveCardData?.(inst) || engine._getCardDB()[inst.name];
-    if (!cd || !hasCardType(cd, 'Artifact')) continue;
-    if (!engine.isEquipInZone(inst.name, inst)) continue;
+    if (!istAngelegtesArtefakt(engine, inst)) continue;
     const seite = engine.physicalSide(inst);
     const hero = engine.gs.players[seite]?.heroes?.[inst.heroIdx];
     if (!hero?.name) continue;
@@ -178,6 +176,7 @@ module.exports = {
 
       // ── 3. Charme 1+: gleich beim Nutzer anlegen (optional, ohne Kosten) ──
       if (!hatCharme(engine, heroSeite, heroIdx)) return;
+      if (!hasCardType(engine._getCardDB()[name], 'Artifact')) return;   // ein gestohlener Hero ist auf der Hand wieder ein Hero, kein Artifact mehr
       const hand = ps.hand || [];
       const handIdx = hand.length - 1;
       if (handIdx < 0 || hand[handIdx] !== name) return;                       // die Karte liegt nicht (mehr) zuoberst — nichts anlegen

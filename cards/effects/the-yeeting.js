@@ -197,12 +197,13 @@ module.exports = {
       confirmLabel: '💥 YEET!',
       confirmClass: 'btn-danger',
       cancellable: true,
+      ersterZugSelbst: true,
       exclusiveTypes: true,
       maxPerType: { hero: 1, equip: 1, ability: 1, perm: 1, area: 1, surprise: 1, coolnessStackTop: 1 },
     });
 
     if (!cardPick || cardPick.length === 0) {
-      // Gewählt, aber geschützt (Erste-Runden-Immunität): die Karte ist gespielt und verpufft samt Rückstoß — eine Negation, kein Abbruch (Spielgestalter 16.11.2026).
+      // In der Zielwahl negiert (Surprise, Schutz des Ziels): die Karte ist gespielt und ganz negiert, kein Abbruch.
       if (engine.negiertSeit(negationen)) {
         if (!engine.claimHOPT('the-yeeting', pi)) return { cancelled: true };
         engine.sync();
@@ -301,7 +302,8 @@ module.exports = {
     //
     // Das Fenster deshalb VOR den Recoil gezogen. Es negiert nur, wenn
     // der Verteidiger wirklich reagiert; sonst laeuft alles wie bisher.
-    {
+    const geschuetzt = engine._ersterZugZiel({ ...sel, cardInstance: targetInst }, pi);
+    if (!geschuetzt) {
       const _opferSeite = targetInst.controller ?? targetInst.owner;
       const negiert = await engine._checkDestroyReactions(_opferSeite, targetInst.name, dmgSource, {
         sourceOwner: pi, sourceName: 'The Yeeting',
@@ -319,6 +321,13 @@ module.exports = {
     else await engine.actionDealDamage(dmgSource, hero, 150, 'artifact', { festesZiel: true });   // Selbstkosten des gewaehlten eigenen Helden (Als Ruling 9.10.)
     engine.sync();
     await engine._delay(400);
+
+    // Erste-Runden-Immunität: an der geschützten Karte verpufft The Yeeting, der Rückstoß trifft den eigenen Hero trotzdem (Spielgestalter 23.12.2026).
+    if (geschuetzt) {
+      engine.log('target_fizzled', { reason: 'first-turn protection', chosen: 1, kept: 0, by: 'The Yeeting' });
+      engine.sync();
+      return true;
+    }
 
     // ── Destroy the selected card ──
     if (sel.type === 'coolnessStackTop') {

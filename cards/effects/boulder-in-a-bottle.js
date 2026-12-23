@@ -103,7 +103,12 @@ function boulderCounters(potionData) {
   };
 }
 
-const { zonenZiele } = require('./_zonen-ziele-shared');
+const { kontrollierteZonenZiele } = require('./_zonen-ziele-shared');
+
+/** Freie Zonen aller Helden, die der Gegner KONTROLLIERT (auch gestohlene auf der eigenen Brettseite). */
+function zielZonen(gs, pi) {
+  return kontrollierteZonenZiele(gs._engineRef, opponentOfGs(gs, pi), (_ps, hi, _h, owner) => freieZonen(gs, owner, hi));
+}
 
 module.exports = {
   // ★ Welle 12 (B-06/M01-25, Al: „Eine Karte, deren Effekt komplett nutzlos wäre, ist nicht spielbar."): platziert NUR beim Gegner — gegen den durch die
@@ -120,28 +125,13 @@ module.exports = {
   belegtZonen: multizone.BELEGT_STANDARD,   // für das Räumen beim Abgang (`_multizone-shared.raeumeZonen`)
 
   canActivate(gs, playerIdx) {
-    const oi = opponentOfGs(gs, playerIdx);
-    const heroes = gs.players[oi]?.heroes || [];
-    for (let hi = 0; hi < heroes.length; hi++) {
-      if (!heroes[hi]?.name) continue;
-      if (hatFreieZone(gs, oi, hi)) return true;
-    }
-    return false;
+    return zielZonen(gs, playerIdx).length > 0;
   },
 
   // Held ODER freie Support Zone (Spielgestalter 18.12.2026, Baustein `_zonen-ziele-shared.js`): ein Klick auf eine freie Zone legt den Felsen genau dorthin
   // (ohne Wahl: `landeplatz`); die übrigen freien Zonen des Helden werden danach trotzdem alle blockiert. Die CPU bekommt nur die Heldenziele.
   getValidTargets(gs, playerIdx) {
-    const oi = opponentOfGs(gs, playerIdx);
-    const kandidaten = [];
-    const heroes = gs.players[oi]?.heroes || [];
-    for (let hi = 0; hi < heroes.length; hi++) {
-      const hero = heroes[hi];
-      if (!hero?.name) continue;
-      if (!hatFreieZone(gs, oi, hi)) continue;
-      kandidaten.push({ heroIdx: hi, heroName: hero.name, frei: freieZonen(gs, oi, hi) });
-    }
-    const alle = zonenZiele(oi, kandidaten);
+    const alle = zielZonen(gs, playerIdx);
     return gs._engineRef?.isCpuPlayer?.(playerIdx) ? alle.filter(t => t.type === 'hero') : alle;
   },
 
@@ -182,7 +172,8 @@ module.exports = {
     const inst = platz.inst;
     // Besitzer-Regel: die Karte ist MEIN Potion — beim Abgang (Löschen) in MEINEN Stapel, nicht in den des Gegners, auf dessen Brett sie liegt
     // (wie Cool Repair / Wise Village Elder: seitenfremd gelegte Karte trägt `originalOwner`).
-    if (oi !== pi) inst.originalOwner = pi;
+    engine.markiereSeitenfremd(inst, engine.kontrolleurVonHeld(oi, ziel.heroIdx));   // gestohlener Held: der Fels gehört zu dem, der ihn kontrolliert, nicht zur Brettseite
+    inst.originalOwner = pi;
     // M01-07: Biomancy (älteres `afterPotionUsed` als der Fels) darf die Potion nicht
     // ein zweites Mal auf das Brett legen — sie liegt schon, als Fels.
     gs._boulderSelbstPlatziert = inst.id;

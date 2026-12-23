@@ -105,6 +105,7 @@ function canHeroSummonCd(engine, pi, heroIdx, cd) {
   if (!hero?.name) return false;
   if (hero.hp <= 0) return false;
   if (!require('./_summon-eligibility').heroAgiert(hero)) return false;   // Welle 11 (Al, R5): „summon" erfordert einen aktionsfähigen Beschwörer (nicht Frozen/Stunned/Webbed/Bound/Negated) — `heroAgiert`.
+  if (require('./_summon-eligibility').heroActionLocked(engine, engine.heroSideOf(pi, hero), heroIdx, pi)) return false;   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
   return engine.heroMeetsLevelReq(pi, heroIdx, cd);
 }
 
@@ -171,19 +172,18 @@ function firstPickCandidates(engine, pi) {
 }
 
 function oppFreeSlots(engine, oppIdx) {
-  const ops = engine.gs.players[oppIdx];
-  if (!ops) return [];
   const out = [];
-  for (let hi = 0; hi < (ops.heroes || []).length; hi++) {
-    const h = ops.heroes[hi];
+  // „a Hero your opponent controls": Kontrolle statt Spalte (auch der eigene Held, den er gestohlen hat); `owner` = Brettseite.
+  const helden = engine.heroesControlledBy(oppIdx).sort((a, b) => (a.physOwner === oppIdx ? 0 : 1) - (b.physOwner === oppIdx ? 0 : 1));
+  for (const { physOwner, heroIdx: hi, hero: h } of helden) {
     // The first-half is a "place" — any Hero's Support Zone qualifies,
     // including dead / Frozen / Stunned / negated Heroes. Only an
     // empty Hero slot (no Hero card at all) is skipped.
     if (!h?.name) continue;
-    const zones = ops.supportZones?.[hi] || [[], [], []];
+    const zones = engine.gs.players[physOwner].supportZones?.[hi] || [[], [], []];
     for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
       if ((zones[zi] || []).length === 0) {
-        out.push({ heroIdx: hi, slotIdx: zi });
+        out.push({ owner: physOwner, heroIdx: hi, slotIdx: zi });
       }
     }
   }
@@ -272,15 +272,14 @@ module.exports = {
         engine.log('arrival_fizzle', { player: ps.username, reason: 'no_opp_slot' });
         return;
       }
-      const ops = gs.players[oi];
-      // `owner: oi` is required — the client's zonePick highlight
+      // `owner` is required — the client's zonePick highlight
       // hit-tests on `z.owner ?? myIdx`, so without an explicit
       // owner the prompt lights up the caster's OWN zones instead
       // of the opponent's.
       const oppZones = oppSlots.map(s => ({
-        owner: oi,
+        owner: s.owner,
         heroIdx: s.heroIdx, slotIdx: s.slotIdx,
-        label: `${ops.heroes?.[s.heroIdx]?.name || 'Hero'} — Slot ${s.slotIdx + 1}`,
+        label: `${gs.players[s.owner].heroes?.[s.heroIdx]?.name || 'Hero'} — Slot ${s.slotIdx + 1}`,
       }));
       const promptCtx = engine._createContext(ctx.card, {});
       const oppPick = await promptCtx.promptZonePick(oppZones, {
@@ -289,6 +288,7 @@ module.exports = {
         cancellable: false,
       });
       if (!oppPick) return;
+      const oppFeld = oppPick.owner ?? oi;   // Brettseite des Zielhelden
 
       // Splice the chosen copy out of the deck. Match by exact name —
       // any copy is equivalent for placement purposes.
@@ -297,7 +297,7 @@ module.exports = {
 
       engine._broadcastEvent('play_zone_animation', {
         type: ANIM_PORTAL,
-        owner: oi, heroIdx: oppPick.heroIdx, zoneSlot: oppPick.slotIdx,
+        owner: oppFeld, heroIdx: oppPick.heroIdx, zoneSlot: oppPick.slotIdx,
       });
       await engine._delay(450);
 
@@ -310,9 +310,9 @@ module.exports = {
       // hand-reaction window (Cosmic Manipulation, etc.) routes back
       // to YOUR hand — you're the one summoning out of your own deck,
       // even though the body lands on opp's side.
-      const placeRes = await engine.summonCreatureWithHooks(firstName, oi, oppPick.heroIdx, oppPick.slotIdx, {
+      const placeRes = await engine.summonCreatureWithHooks(firstName, oppFeld, oppPick.heroIdx, oppPick.slotIdx, {
         source: CARD_NAME,
-        isPlacement: true,
+        isPlacement: true, controller: engine.kontrolleurVonHeld(oppFeld, oppPick.heroIdx),
         _stapelBesitzer: pi,   // Spielgestalter 22.12.2026: die Karte gehört dem, aus dessen Deck sie kommt — sie geht später in SEINE Stapel
         hookExtras: {
           _summonedBy: CARD_NAME,
@@ -326,7 +326,7 @@ module.exports = {
         return;
       }
       engine.log('arrival_place', {
-        player: ps.username, card: firstName, oppHero: ops.heroes?.[oppPick.heroIdx]?.name,
+        player: ps.username, card: firstName, oppHero: gs.players[oppFeld]?.heroes?.[oppPick.heroIdx]?.name,
       });
 
       // ── STEP 3: Pick the lvl+1 second creature, summon on own side.
@@ -416,7 +416,7 @@ module.exports = {
       // REAL SUMMON — fires onPlay / onCardEnterZone with the cosmic
       // flags so Life-Searcher / Invader / Cosmic Manipulation react.
       await engine.summonCreatureWithHooks(secondName, ownSeite, ownPick.heroIdx, ownPick.slotIdx, {
-        source: CARD_NAME,
+        source: CARD_NAME, alsZusatzaktion: true,
         ...(ownSeite !== pi ? { controller: pi } : {}),
         hookExtras: {
           _summonedByCosmic: true,

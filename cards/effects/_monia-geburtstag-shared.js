@@ -87,9 +87,13 @@ async function fenster(engine, inst, quelleOwner, quellName) {
   if (engine.pileOutAllowed && !engine.pileOutAllowed(pi, 'deck', { source: NAME })) return false;
 
   const trigger = quellName || gs._pendingPlayLog?.data?.card || gs._pendingPlayLog?.data?.effect || null;
+  // Kreaturen, deren eigener Schaden nie negiert werden kann (Gigantisaur Brachion, Test Dummy): Monia fängt alles andere ab, den Schaden nicht — das sagt die Frage dazu (Spielgestalter 23.12.2026).
+  const { loadCardEffect } = require('./_loader');
+  const schadenBleibt = !engine.isCardPassiveDormant?.(inst) && !!loadCardEffect(name)?.schadenUnnegierbar?.(engine, inst, { inst });
+  const hinweis = schadenBleibt ? ` Damage to "${name}" cannot be negated, so it will still take any damage; only all other effects are prevented.` : '';
   const bestaetigt = await engine.promptGeneric(pi, {
     type: 'confirm', title: NAME, showCard: NAME, triggerCardName: trigger || undefined,
-    message: `${trigger ? `The opponent's "${trigger}"` : 'An opponent effect'} is about to affect your "${name}". Send a copy of "${name}" from your deck to the discard pile to make it unaffected? (${frei} of ${LADUNGEN * moniasFuer(engine, pi).length} charges left this turn)`,
+    message: `${trigger ? `The opponent's "${trigger}"` : 'An opponent effect'} is about to affect your "${name}". Send a copy of "${name}" from your deck to the discard pile to make it unaffected?${hinweis} (${frei} of ${LADUNGEN * moniasFuer(engine, pi).length} charges left this turn)`,
     confirmLabel: 'Dash!', cancelLabel: 'No', cancellable: true,
     _moniaGeburtstag: { karte: name, ladungen: frei },
   });

@@ -108,7 +108,7 @@ module.exports = {
     // Targets = living heroes on their side + face-up Creatures in their
     // support zones (including those attached to dead hero columns —
     // creatures persist past their host hero's death).
-    const oppHeroes = engine.getHeroTargets(oi);
+    const oppHeroes = engine.getControlledHeroTargets(oi);
     const oppCreatures = engine.getCreatureTargets(oi);
     const healTargets = [...oppHeroes, ...oppCreatures];
 

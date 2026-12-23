@@ -93,7 +93,7 @@ function schadenAnPosition(atk, nummer) {
 function zieleAuf(engine, seite) {
   const out = [];
   try {
-    out.push(...engine.getHeroTargets(seite));
+    out.push(...engine.getControlledHeroTargets(seite));
     out.push(...engine.getCreatureTargets(seite));
   } catch { /* defensiv */ }
   return out;

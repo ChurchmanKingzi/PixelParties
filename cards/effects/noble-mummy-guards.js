@@ -28,14 +28,7 @@ module.exports = {
 
   canTelekinesisActivate(engine, ownerIdx) {
     const oppIdx = engine.opponentOf(ownerIdx);
-    const oppPs = engine.gs.players[oppIdx];
-    if (!oppPs) return false;
-    for (let hi = 0; hi < (oppPs.heroes || []).length; hi++) {
-      const hero = oppPs.heroes[hi];
-      if (!hero?.name || hero.hp <= 0) continue;
-      if (engine.abilityStapelListe(oppIdx, hi).length > 0) return true;   // 24.10.: auch Support-Stapel (Xal)
-    }
-    return false;
+    return engine.getControlledHeroTargets(oppIdx).some(t => engine.abilityStapelListe(t.owner, t.heroIdx).length > 0);   // 24.10.: auch Support-Stapel (Xal); Kontrolle statt Spalte
   },
 
   /**
@@ -79,20 +72,12 @@ module.exports = {
 
     if (sourceInfo.telekinesis) {
       // Telekinesis mode: let player pick any opponent hero with abilities
-      const oppPs = gs.players[oppIdx];
-      const heroTargets = [];
-      for (let hi = 0; hi < (oppPs?.heroes || []).length; hi++) {
-        const hero = oppPs.heroes[hi];
-        if (!hero?.name || hero.hp <= 0) continue;
-        const hasAbilities = engine.abilityStapelListe(oppIdx, hi).length > 0;   // 24.10.: auch Support-Stapel (Xal)
-        if (!hasAbilities) continue;
-        heroTargets.push({ id: `hero-${oppIdx}-${hi}`, type: 'hero', owner: oppIdx, heroIdx: hi, cardName: hero.name });
-      }
+      const heroTargets = engine.getControlledHeroTargets(oppIdx).filter(t => engine.abilityStapelListe(t.owner, t.heroIdx).length > 0);   // 24.10.: auch Support-Stapel (Xal)
       if (heroTargets.length === 0) return null;
 
-      let selectedHeroIdx;
+      let gewaehlt;
       if (heroTargets.length === 1) {
-        selectedHeroIdx = heroTargets[0].heroIdx;
+        gewaehlt = heroTargets[0];
       } else {
         const selectedIds = await engine.promptEffectTarget(pi, heroTargets, {
           title: 'Noble Mummy Guards',
@@ -104,10 +89,10 @@ module.exports = {
         if (!selectedIds || selectedIds.length === 0) return null;
         const target = heroTargets.find(t => t.id === selectedIds[0]);
         if (!target) return null;
-        selectedHeroIdx = target.heroIdx;
+        gewaehlt = target;
       }
-      attachOwner = oppIdx;
-      attachHeroIdx = selectedHeroIdx;
+      attachOwner = gewaehlt.owner;   // Brettseite
+      attachHeroIdx = gewaehlt.heroIdx;
       attachedInst = null;
     } else {
       // Brettseite des Helden (Styx 28.9.), nicht der Anleger.

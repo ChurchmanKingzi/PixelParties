@@ -9,6 +9,7 @@
 // ═══════════════════════════════════════════
 
 const { temporaereKontrolle } = require('./_charm-shared');
+const { zeitweiseUebernommen } = require('./_hooks');
 
 /** Sperrt ein wirksamer gegnerischer Boris jede Kontrollübernahme von `pi`? */
 function borisBlockt(engine, pi) {
@@ -28,7 +29,7 @@ function kreaturUebernehmbar(engine, pi, inst) {
 /** Lässt sich dieser Held (Brettseite `owner`) jetzt zeitweilig übernehmen? */
 function heldUebernehmbar(engine, pi, owner, heroIdx) {
   const hero = engine.gs.players[owner]?.heroes?.[heroIdx];
-  if (!hero?.name || hero.hp <= 0 || hero.charmedBy != null) return false;
+  if (!hero?.name || hero.hp <= 0 || zeitweiseUebernommen(hero)) return false;
   return engine.heroSideOf(owner, hero) !== pi;
 }
 

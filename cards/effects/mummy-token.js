@@ -9,7 +9,20 @@
 // ═══════════════════════════════════════════
 
 const { kreaturPlaetze } = require('./_hooks');
-const { ZONEN_CONFIG, zonenZiele, zonenWahl } = require('./_zonen-ziele-shared');
+const { ZONEN_CONFIG, kontrollierteZonenZiele, zonenWahl } = require('./_zonen-ziele-shared');
+
+/**
+ * Zonen für einen neuen Mummy Token: Helden, die `gegner` KONTROLLIERT (auch gestohlene, Spielgestalter 23.12.2026; auch gefallene, 22.12.2026: „place“ braucht keinen
+ * lebenden Helden), mit freier Basiszone und ohne Mummy Token.
+ */
+function tokenZonen(engine, gegner) {
+  return kontrollierteZonenZiele(engine, gegner, (ps, hi) => {
+    const zonen = ps.supportZones[hi] || [];
+    if (zonen.some(slot => (slot || []).includes('Mummy Token'))) return null;
+    if (!zonen.slice(0, 3).some(slot => (slot || []).length === 0)) return null;
+    return kreaturPlaetze(zonen).filter(si => (zonen[si] || []).length === 0);
+  });
+}
 
 module.exports = {
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): der Effekt PLATZIERT einen Token in der Zone eines Gegnerhelden — einen Helden/eine Zone zum Platzieren zu waehlen ist kein „Auswaehlen"
@@ -32,55 +45,22 @@ module.exports = {
 
   canActivateHeroEffect(ctx) {
     const engine = ctx._engine;
-    const gs = engine.gs;
-    const pi = ctx.cardOwner;
-    const oppIdx = engine.opponentOf(pi);
-    const oppPs = gs.players[oppIdx];
-    if (!oppPs) return false;
-
-    // Need at least 1 opponent hero with free support zone and no Mummy Token
-    for (let hi = 0; hi < (oppPs.heroes || []).length; hi++) {
-      const hero = oppPs.heroes[hi];
-      if (!hero?.name) continue;   // Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden
-      const supportZones = oppPs.supportZones[hi] || [];
-      const hasMummy = supportZones.some(slot => (slot || []).includes('Mummy Token'));
-      if (hasMummy) continue;
-      const hasFreeSlot = supportZones.slice(0, 3).some(slot => (slot || []).length === 0);
-      if (hasFreeSlot) return true;
-    }
-    return false;
+    return tokenZonen(engine, engine.opponentOf(ctx.cardOwner)).length > 0;
   },
 
   async onHeroEffect(ctx) {
     const engine = ctx._engine;
     const gs = engine.gs;
     const pi = ctx.cardOwner;
-    const oppIdx = engine.opponentOf(pi);
-    const oppPs = gs.players[oppIdx];
-
-    // Build targets: opponent heroes with free support zone and no Mummy Token
-    const kandidaten = [];
-    for (let hi = 0; hi < (oppPs.heroes || []).length; hi++) {
-      const hero = oppPs.heroes[hi];
-      if (!hero?.name) continue;
-      const supportZones = oppPs.supportZones[hi] || [];
-      const hasMummy = supportZones.some(slot => (slot || []).includes('Mummy Token'));
-      if (hasMummy) continue;
-      const hasFreeSlot = supportZones.slice(0, 3).some(slot => (slot || []).length === 0);
-      if (!hasFreeSlot) continue;
-      kandidaten.push({ heroIdx: hi, heroName: hero.name, frei: kreaturPlaetze(supportZones).filter(si => (supportZones[si] || []).length === 0) });
-    }
-
-    if (kandidaten.length === 0) return false;
+    const ziele = tokenZonen(engine, engine.opponentOf(pi));
+    const heldenZiele = ziele.filter(z => z.type === 'hero');
+    if (heldenZiele.length === 0) return false;
 
     // Ein tauglicher Held → linkeste freie Zone (kein Fenster); sonst Held ODER freie Support Zone (Baustein `_zonen-ziele-shared.js`).
-    let targetHeroIdx;
-    let freeSlot = -1;
-    if (kandidaten.length === 1) {
-      targetHeroIdx = kandidaten[0].heroIdx;
-      freeSlot = kandidaten[0].frei[0];
+    let wahl;
+    if (heldenZiele.length === 1) {
+      wahl = zonenWahl(heldenZiele, [heldenZiele[0].id]);
     } else {
-      const ziele = zonenZiele(oppIdx, kandidaten);
       const selectedIds = await engine.promptEffectTarget(pi, ziele, {
         title: 'Mummy Token',
         description: 'Choose a Hero (leftmost free Support Zone) or a free Support Zone to place a Mummy Token into.',
@@ -90,22 +70,23 @@ module.exports = {
         ignoreBlinded: true,   // Platzieren ist kein Auswaehlen (s. o.)
         ...ZONEN_CONFIG,
       });
-      const wahl = zonenWahl(ziele, selectedIds);
+      wahl = zonenWahl(ziele, selectedIds);
       if (!wahl) return false;
-      targetHeroIdx = wahl.heroIdx;
-      freeSlot = wahl.slotIdx;
     }
+    const { owner: feld, heroIdx: targetHeroIdx, slotIdx: freeSlot } = wahl;   // `feld` = Brettseite
+    const feldPs = gs.players[feld];
     // Brett hat sich während der Wahl geändert?
-    if (freeSlot < 0 || (((oppPs.supportZones[targetHeroIdx] || [])[freeSlot]) || []).length > 0) return false;
+    if (freeSlot < 0 || (((feldPs.supportZones[targetHeroIdx] || [])[freeSlot]) || []).length > 0) return false;
 
     // Place the Mummy Token
-    engine.zoneEinsetzen(oppPs, targetHeroIdx, freeSlot, 'Mummy Token');
+    engine.zoneEinsetzen(feldPs, targetHeroIdx, freeSlot, 'Mummy Token');
 
-    const inst = engine._trackCard('Mummy Token', oppIdx, 'support', targetHeroIdx, freeSlot);
+    const inst = engine._trackCard('Mummy Token', feld, 'support', targetHeroIdx, freeSlot);
+    engine.markiereSeitenfremd(inst, engine.kontrolleurVonHeld(feld, targetHeroIdx));   // gestohlener Held: der Token gehört dem Kontrolleur
 
-    engine._broadcastEvent('summon_effect', { owner: oppIdx, heroIdx: targetHeroIdx, zoneSlot: freeSlot, cardName: 'Mummy Token' });
+    engine._broadcastEvent('summon_effect', { owner: feld, heroIdx: targetHeroIdx, zoneSlot: freeSlot, cardName: 'Mummy Token' });
 
-    const heroName = oppPs.heroes[targetHeroIdx]?.name || 'Hero';
+    const heroName = feldPs.heroes[targetHeroIdx]?.name || 'Hero';
     engine.log('token_placed', {
       player: gs.players[pi]?.username, card: 'Mummy Token', hero: heroName,
     });

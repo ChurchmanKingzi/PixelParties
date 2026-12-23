@@ -87,7 +87,7 @@ module.exports = {
       const opp = engine.opponentOf(pi);
       const DB = engine._getCardDB();
       const targets = [];
-      for (const h of (gs.players[opp]?.heroes || [])) {
+      for (const { hero: h } of engine.heroesControlledBy(opp)) {
         if (h && h.hp > 0) targets.push({ kind: 'hero', hp: h.hp });
       }
       for (const inst of (engine.cardInstances || [])) {

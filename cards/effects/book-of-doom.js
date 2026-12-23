@@ -36,9 +36,9 @@ module.exports = {
     if (!engine) return [];
     const oppIdx = opponentOfGs(gs, pi);
     // Both sides — the player can target any hero or creature on the board
-    const ownHeroes = engine.getHeroTargets(pi);
+    const ownHeroes = engine.getControlledHeroTargets(pi);
     const ownCreatures = engine.getCreatureTargets(pi);
-    const oppHeroes = engine.getHeroTargets(oppIdx);
+    const oppHeroes = engine.getControlledHeroTargets(oppIdx);
     const oppCreatures = engine.getCreatureTargets(oppIdx);
     return [...ownHeroes, ...ownCreatures, ...oppHeroes, ...oppCreatures];
   },

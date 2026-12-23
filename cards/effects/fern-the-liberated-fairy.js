@@ -152,7 +152,7 @@ module.exports = {
     let wirt = wirte[0];
     if (wirte.length > 1) {
       // Held ODER freie Support Zone (Spielgestalter 18.12.2026, `_zonen-ziele-shared.js`); Darions Zwangsplatz steckt schon in `frei`.
-      const ziele = zonenZiele(pi, wirte.map(w => ({ heroIdx: w.heroIdx, heroName: w.heroName, frei: w.frei })));
+      const ziele = wirte.flatMap(w => zonenZiele(w.seite, [{ heroIdx: w.heroIdx, heroName: w.heroName, frei: w.frei }]));
       const gewaehlt = await engine.promptEffectTarget(pi, ziele, {
         title: CARD_NAME,
         description: 'Choose another Hero you control (leftmost free Support Zone) or a free Support Zone to equip this Hero to.',
@@ -163,17 +163,17 @@ module.exports = {
         ...ZONEN_CONFIG,
       });
       const w = zonenWahl(ziele, gewaehlt);
-      wirt = w ? wirte.find(x => x.heroIdx === w.heroIdx) : null;
+      wirt = w ? wirte.find(x => x.seite === w.owner && x.heroIdx === w.heroIdx) : null;
       if (!wirt) return false;
       wirt = { ...wirt, slot: w.slotIdx };
     }
 
     // Resistance & Co. fangen das Anlegen auf den Wirt ab (wie Initiation Ritual); der Einsatz ist dann verbraucht.
-    if (await engine.heroNonDamageEffectBlocked(pi, wirt.heroIdx, 'equip', { sourceOwner: pi, source: CARD_NAME })) {
+    if (await engine.heroNonDamageEffectBlocked(wirt.seite, wirt.heroIdx, 'equip', { sourceOwner: pi, source: CARD_NAME })) {
       engine.sync();
       return true;
     }
-    const inst = await shared.ausruesten(engine, pi, heimIdx, wirt.heroIdx, wirt.slot);
+    const inst = await shared.ausruesten(engine, pi, heimIdx, wirt.heroIdx, wirt.slot, wirt.seite);
     return !!inst;
   },
 

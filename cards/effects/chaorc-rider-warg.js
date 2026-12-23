@@ -150,7 +150,7 @@ module.exports = {
       // `fromHandIdx` + `controller` — kein eigener Flug-Broadcast mehr.
       const res = await engine.summonCreatureWithHooks(
         CARD_NAME, seite, dest.heroIdx, dest.slotIdx, // `fromHandIdx`: Flug von der Hand in die Zone (v933)
-        { source: CARD_NAME, fromHand: true, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), summonWindow: true, ...(seite !== pi ? { controller: pi } : {}) },
+        { source: CARD_NAME, alsZusatzaktion: true, fromHand: true, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), summonWindow: true, ...(seite !== pi ? { controller: pi } : {}) },
       );
       if (res?.negated) return;   // Off Duty & co.: Karte ist schon geroutet
       if (!res?.inst) { engine.handZugangSync(ps, CARD_NAME, { von: 'rueckgabe', ohneInstanz: true }); return; }   // v1395
