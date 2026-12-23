@@ -67,6 +67,9 @@ function istArtefakt(cd) { return !!cd && hasCardType(cd, 'Artifact'); }
 module.exports = {
   requiresTarget: false,
 
+  // Siege („cannot add cards from their deck … to their hand"): Schritt 1 legt Deckkarten auf die Hand (auch ohne Suche).
+  blockedBySearchLock: true,
+
   spellPlayCondition: (gs, pi) => (gs.players[pi]?.mainDeck || []).length > 0 && !gs.players[pi]?.handLocked,   // v1396: „add to hand“
 
   hooks: {
@@ -79,8 +82,8 @@ module.exports = {
       if ((ps.mainDeck || []).length === 0) { gs._spellCancelled = true; return; }
       // v1396 (Als Ruling 25.9.): aufgedeckte Karten auf die Hand zu nehmen
       // IST „add to hand" — unter einer Hand-Sperre geht das nicht.
-      // Keine Such-Sperre: das Aufdecken ist keine Suche.
-      if (engine.handZugangGesperrt(pi)) { gs._spellCancelled = true; return; }
+      // Ebenso Siege: Karten vom Deck auf die Hand sind gesperrt, mit oder ohne Suche.
+      if (engine.handZugangGesperrt(pi) || engine._isSearchBlocked(pi, { source: CARD_NAME })) { gs._spellCancelled = true; return; }
 
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
 

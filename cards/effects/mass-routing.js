@@ -56,7 +56,7 @@ function betroffene(engine, maxLevel) {
   const out = [];
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
-    if (engine.isEquipInZone(inst.name, inst)) continue;
+    if (engine.isEquipInZone(inst.name, inst) && !inst.counters?._moanaCreature) continue;   // Tempeste Moana: das Equipment IST eine Creature
     const cd = engine.getEffectiveCardData(inst);
     if (!cd || !hasCardType(cd, 'Creature')) continue;   // 'Creature/Token' zaehlt (Als Sweep 9.10.)
     if (!hasNumericCreatureLevel(cd)) continue;          // Artifact Creatures haben kein Level
@@ -99,8 +99,9 @@ async function insDeck(engine, inst, maxLevel, pi, ankhotaVorab = null, unberueh
   // Defending the Gate: ein Effekt des Gegners auf Karten in seiner Support Zone — das Tor wird hier gefragt (wie `actionMoveCard`/`actionTransferCreature`; `_triggerGateCheck` lässt eigene
   // Effekte durch, ein Angebot je Zauber). Geschützte Kreaturen bleiben stehen und zählen nicht fürs Ziehen.
   {
-    await engine._triggerGateCheck(ktrl, CARD_NAME, pi, cardName);
-    if (engine._isGateShielded(ktrl, pi)) {
+    const tor = engine.torSeite(inst, ktrl);   // das Tor gehört dem Kontrolleur des Heroes, in dessen Support Zone die Creature steht
+    await engine._triggerGateCheck(tor, CARD_NAME, pi, cardName);
+    if (engine._isGateShielded(tor, pi)) {
       engine.log('creature_effect_negated', { creature: cardName, effect: 'move', by: CARD_NAME, reason: 'defending_the_gate' });
       return null;
     }

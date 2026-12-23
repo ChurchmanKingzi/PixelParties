@@ -92,9 +92,6 @@ function _isEligible(engine, inst, pi) {
   const script = loadCardEffect(effectName);
   if (!script?.onCreatureEffect) return false;
 
-  const host = engine.gs.players[pi]?.heroes?.[inst.heroIdx];
-  if (!host?.name || host.hp <= 0) return false;
-
   const hoptKey = `creature-effect:${inst.id}`;
   if (engine.gs.hoptUsed?.[hoptKey] !== engine.gs.turn) return false;
 
@@ -207,7 +204,7 @@ module.exports = {
     for (const inst of engine.cardInstances) {
       if (!_isEligible(engine, inst, pi)) continue;
       if (seenNames.has(baseCardName(inst.name))) continue;
-      seenNames.add(inst.name);
+      seenNames.add(baseCardName(inst.name));
       out.push({
         id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
         type: 'equip',

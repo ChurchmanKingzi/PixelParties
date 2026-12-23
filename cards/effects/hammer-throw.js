@@ -175,7 +175,7 @@ module.exports = {
           } else {
             oppPs._hammerLockTurn = gs.turn;
             oppPs._hammerLockZug = zugNr;
-            oppPs.itemLocked = true;
+            oppPs._itemLockNaechsterZug = true;   // „during their next turn": scharf erst mit dem Beginn seines nächsten echten Zuges (`startTurn`)
             engine.log('item_locked', {
               player: oppPs.username, by: 'Hammer Throw',
             });

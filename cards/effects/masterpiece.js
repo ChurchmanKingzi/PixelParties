@@ -56,8 +56,9 @@ function kandidaten(engine, pi) {
 }
 
 module.exports = {
-  // „Search your deck …" ist der einzige Effekt: unter einer Deck-Such-Sperre wirkungslos, also gar nicht erst spielbar.
-  blockedBySearchLock: true,
+  // Das Set-Verbot der Such-Sperren (Siege, Cats) trifft nur „cannot add cards from your deck … to your hand" — diese Karte legt aufs Brett, nichts kommt auf die Hand.
+  blockedBySearchLock: false,
+  leererStapelSperrt: 'main',
 
   /** „… counts as an additional Action" bei Magic Arts ≥ 1 ODER Trapping ≥ 1 des Nutzers — je Held. */
   inherentAction(gs, pi, heroIdx, engine) {
@@ -72,6 +73,7 @@ module.exports = {
     // Spielgestalter-Entscheidung 17.11.2026: „cannot place Surprises" sperrt den ganzen Nutzen der Karte — gesperrt statt wirkungslos spielbar
     // (bleibt auf der Hand, keine Aktion, kein Stempel; wie Create Secret Room).
     if (engine.surprisesLockedFor(pi)) return false;
+    if (!engine.pileOutAllowed(pi, 'deck', { source: CARD_NAME })) return false;   // Karten dürfen das Deck nicht verlassen (Knight of Kings)
     return kandidaten(engine, pi).length > 0;
   },
 
@@ -84,7 +86,6 @@ module.exports = {
       const ps = gs.players[pi];
       const wirker = ctx.attachedHero || gs.players[seiteWirker]?.heroes?.[ctx.cardHeroIdx];
       if (!ps || !wirker?.name || wirker.hp <= 0) { gs._spellCancelled = true; return; }
-      if (engine._isSearchBlocked(pi, { source: CARD_NAME })) { gs._spellCancelled = true; return; }     // die Sperre fiel mitten in der Auflösung
       if (engine.surprisesLockedFor(pi)) { gs._spellCancelled = true; return; }                          // Arcane Eyes erst in der Auflösung wirksam geworden: nichts gesucht, nichts verbraucht
       const ziele = kandidaten(engine, pi);
       if (ziele.length === 0) { gs._spellCancelled = true; return; }

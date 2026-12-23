@@ -26,8 +26,11 @@
 //  gibt es hier KEIN `bypassStatusFilter` — es wuerde
 //  genau diese Regel aushebeln.
 //
-//  Tracking: each buffed creature instance
-//  carries inst.counters._laynBonus = 100.
+//  Zwei Layns (Spielgestalter 23.12.2026): jede gibt
+//  ihren eigenen Bonus, zusammen also +200.
+//
+//  Tracking: `inst.counters._laynBonus` = Summe der
+//  bisher erhaltenen Boni (100 je Layn).
 // ═══════════════════════════════════════════
 
 const { hasCardType, frostStumm } = require('./_hooks');
@@ -55,14 +58,10 @@ function laynIsActive(hero, engine) {
   );
 }
 
-/**
- * Apply the HP bonus to a single creature instance that doesn't yet have it.
- * Uses ctx.increaseMaxHp so creature currentHp and maxHp both increase by BONUS.
- */
+/** Der Bonus DIESER Layn: aktuelle und maximale HP +100. Der Haken laeuft je Layn und je Beschwoerung genau einmal. */
 function applyBonus(ctx, inst) {
-  if (inst.counters._laynBonus) return; // already buffed
   ctx.increaseMaxHp(inst, BONUS);
-  inst.counters._laynBonus = BONUS;
+  inst.counters._laynBonus = (inst.counters._laynBonus || 0) + BONUS;
 }
 
 
@@ -140,7 +139,6 @@ module.exports = {
 
       const hero = ctx.attachedHero;
       if (!laynIsActive(hero, ctx._engine)) return;
-      if (entering.counters._laynBonus) return; // already has it (shouldn't happen, but guard)
 
       applyBonus(ctx, entering);
       engine.sync();
