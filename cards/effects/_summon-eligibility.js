@@ -336,6 +336,8 @@ function ushabtiBeschwoerbar(engine, pi, seite, heroIdx) {
   if (!inst || inst.ushabtiTurn >= (engine.gs.turn || 0)) return null;   // nicht im selben Zug
   const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0 || engine._isHeroPiggyfied(seite, heroIdx)) return null;
+  // Spielgestalter 23.12.2026: „Heroes mit negierten *Abilities* dürfen nicht beschwören" — auch keine Stufe-0-Creature. Ein Hero, dessen Effekt allein negiert ist, darf.
+  if (engine.heroAbilityLevelsBlanked(seite, heroIdx)) return null;
   const cardData = require('./_moana-shared').ushabtiKartendaten(engine, inst);
   if (!cardData) return null;
   if (!canHeroSummon(engine, pi, heroIdx, cardData, {

@@ -88,6 +88,7 @@ const { usesLeft, spendUse } = require('./_charges');
 // Einheitszaehler fuer „once per turn" (v417). Traeger ist die Instanz.
 const ZAEHLER = { key: 'StormbladeCycle', max: 1 };
 const { handlungsHooks } = require('./_action-shared');
+const { nurAlsAusloesung, mischFenster } = require('./_misch-trigger-shared');
 
 /** Die Ausruestung, sofern sie wirklich an einem Helden haengt. */
 function ausruestung(ctx) {
@@ -111,9 +112,10 @@ function traegerHeld(ctx) {
  * @param {'action'|'hit'} anlass  'action' → Auswahl (any number),
  *                            'hit' → die GANZE Hand
  * @param {number} klingenSeite  Besitzer der Klinge (fuer den Auftritt)
+ * @param {number} [heroIdx]  Platz des Traegers (Kettenfenster des eigenen Zyklus)
  * @returns {boolean} ob der Zyklus wirklich lief
  */
-async function sturmzyklus(engine, pi, anlass, klingenSeite) {
+async function sturmzyklus(engine, pi, anlass, klingenSeite, heroIdx = -1) {
   const ps = engine.gs.players[pi];
   if (!ps) return false;
   // ★ Leere Hand → gar kein Ausloesen (Als Ruling).
@@ -152,14 +154,16 @@ async function sturmzyklus(engine, pi, anlass, klingenSeite) {
         cancellable: false,
       });
       const gewaehlt = Array.isArray(wahl?.selectedCards) ? wahl.selectedCards : [];
-      // Von hinten nach vorn, damit die Indizes stabil bleiben.
-      const gewSortiert = [...gewaehlt].sort((x, y) => y.handIndex - x.handIndex);
-      namen = gewSortiert.map(k => k.cardName);
-      plaetze = gewSortiert.map(k => k.handIndex);
-      if (namen.length === 0) {
+      if (gewaehlt.length === 0) {
         engine.log('stormblade_cycle', { player: ps.username, returned: 0, anlass });
         return true;          // 0 gewaehlt: ausgeloest, nichts zu tun
       }
+      // Kettenfenster (No Retreat!). Der Treffer-Zyklus oeffnet keines fuer den Getroffenen: dort mischt der GEGNER des Klingenbesitzers seine Hand,
+      // No Retreat! antwortet nur auf Effekte, mit denen der Aktivierende die EIGENEN Karten zurueckmischt.
+      const gewSortiert = await mischFenster(engine, CARD_NAME, pi, heroIdx, gewaehlt);
+      if (!gewSortiert || gewSortiert.length === 0) return true;   // negiert: „once per turn" ist verbraucht
+      namen = gewSortiert.map(k => k.cardName);
+      plaetze = gewSortiert.map(k => k.handIndex);
     } else {
       namen = waehlbar;       // Treffer: die ganze (mischbare) Hand
       plaetze = waehlbarPlaetze;
@@ -226,7 +230,7 @@ module.exports = {
   // Mischt die Hand ins Deck — dieselbe Kennzeichnung wie Elana, damit
   // „No Retreat!" und Distracting Crystal greifen koennen.
   shufflesFromHandOrDiscardIntoDeck: true,
-  shufflesIntoDeckIf: () => false,   // No Retreat!: das Ausrüsten mischt nichts (der Auslöser später ist keine Aktivierung)
+  shufflesIntoDeckIf: nurAlsAusloesung,   // No Retreat!: der ausgelöste Zyklus mischt, das Ausrüsten nicht (Spielgestalter 23.12.2026)
 
   hooks: hooksVereint(
     // ── 1) Der ausgeruestete Held handelt ──────────────────────────
@@ -251,9 +255,9 @@ module.exports = {
       // aus, Als Ruling 14.9.).
       const inst = ctx.card;
       if (usesLeft(inst, engine.gs, ZAEHLER) <= 0) return;
-      if (await sturmzyklus(engine, held.ich, 'action', held.ich)) {
+      if (await sturmzyklus(engine, held.ich, 'action', held.ich, held.heroIdx)) {
         spendUse(inst, engine.gs, ZAEHLER);
-        await zweiterAutoLauf(engine, inst, null, () => sturmzyklus(engine, held.ich, 'action', held.ich));
+        await zweiterAutoLauf(engine, inst, null, () => sturmzyklus(engine, held.ich, 'action', held.ich, held.heroIdx));
       }
     }),
 

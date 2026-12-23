@@ -16,6 +16,7 @@
 const { companionSpell, companionGlow, frei, verbrauche, meldeAusloesung } = require('./_bonded-companions-shared');
 const { shuffleIntoDeckBlocked } = require('./_crystals-shared');
 const { drawBlockedFor } = require('./_draw-block-shared');
+const { nurAlsAusloesung, mischFenster } = require('./_misch-trigger-shared');
 
 const CARD_NAME = 'Bonded Companion Orphy';
 const USE_KEY   = 'orphyDraw';
@@ -24,7 +25,7 @@ module.exports = companionSpell({
   name: CARD_NAME,
   ability: 'Creativity',
   // Mischt aus der HAND ins Deck zurück: Distracting Crystal sperrt das, Hatusbal liest mit (wie Horn in a Bottle).
-  extras: { shufflesFromHandOrDiscardIntoDeck: true, shufflesIntoDeckIf: () => false },   // No Retreat!: das Ausspielen mischt nichts
+  extras: { shufflesFromHandOrDiscardIntoDeck: true, shufflesIntoDeckIf: nurAlsAusloesung },   // No Retreat!: der ausgelöste Effekt mischt, das Ausspielen nicht
   hooks: {
     afterDrawBatch: async (ctx) => {
       if (ctx.playerIdx !== ctx.cardOwner) return;
@@ -67,7 +68,8 @@ module.exports = companionSpell({
       let zurueck = 0;
       let tranke = 0;
       if (gewaehlt.length > 0) {
-        const sortiert = [...gewaehlt].sort((a, b) => b.handIndex - a.handIndex);
+        const sortiert = await mischFenster(engine, CARD_NAME, pi, ctx.card.heroIdx, gewaehlt);   // Kettenfenster vor dem Mischen (No Retreat!)
+        if (!sortiert) return;   // negiert: nichts gemischt, nichts gezogen, „once per turn" verbraucht
         const mull = await engine.actionMulliganCards(pi, sortiert.map(s => s.cardName), sortiert.map(s => s.handIndex));
         tranke = mull.potionCount || 0;
         zurueck = mull.totalReturned || 0;

@@ -28776,6 +28776,7 @@ Creature/Normal (Summoning Magic Lv1, 50 HP), reine Brett-Karte ohne Hooks: Skri
 * **Surprise-Creature mit Negations-Effekt** (`istNegationsEffekt`, Man-Eater Birds) öffnet ihr Fenster in `_activateSurprise` selbst; negiert geht sie in die Ablage und wird nicht beschworen. Negierte Reaction-Creatures aus der Hand (Courtly Kirin, Front Soldier) gehen ebenso in die Ablage.
 * **Preise:** Reaction-Artifacts `engine._rxArtefaktPreis(ps, name, basis)`; „Cost is multiplied by the level" `engine.stufenArtefaktPreis(pi, name, level, handIdx)`. Rabatt nur für einen Hero der anderen Brettseite: `handEquipHeroReductions[i]['g<heroIdx>']`.
 * **No Retreat!:** trägt ein Skript `shufflesIntoDeckIf`, entscheidet diese Funktion ALLEIN (die festen Marken zählen dann nicht mehr). Aktive Area-Effekte öffnen ein Kettenfenster (`cardType: 'AreaEffect'`, `fromBoard: true`).
+  * **Auch AUSGELÖSTE Effekte** (Spielgestalter 23.12.2026: „sollte auch Stormblades oder Crescent Moons Trigger negieren können"): `shufflesIntoDeckIf` ist für `link.cardType === 'TriggeredEffect'` wahr, für das Ausspielen/Ausrüsten nicht. Handkarten mischt man über `_misch-trigger-shared.js` (`nurAlsAusloesung`, `mischFenster(engine, name, pi, heroIdx, auswahl)`: Fenster NACH der Wahl, VOR dem Mischen; `null` = negiert, „once per turn" bleibt verbraucht). Ist das Mischen der Preis (Weathercock, Priests), bleibt er bezahlt. Kein Fall: Effekte, die die Hand des ANDEREN mischen (Treffer-Zyklus der Stormblade).
 * **`executeCardWithChain`** liefert bei negierter Zielwahl `negiert: true` und nicht `cancelled`: die Karte ist gespielt, nicht zurückgenommen.
 
 **Beschwören, Opfern, Kontrolle**
@@ -28803,4 +28804,9 @@ Creature/Normal (Summoning Magic Lv1, 50 HP), reine Brett-Karte ohne Hooks: Skri
 * **`handActivateJederzeit: true`**: Hand-Aktivierung in jeder Phase und im Zug des Gegners (`engine._handAktivierFenster(pi)`).
 * **`_turn-end-recency-shared.stempeln(engine)`** ruft die Engine an jedem Zugende, auch ohne lebenden Träger.
 * **Krates:** eigene Suchwege nennen ihre Bedingung (`searchDeckForNamedCard(…, { searchSpec })`), sonst gilt der Filter der letzten Deckwahl.
-* **Soul Shards:** `soulShardLimit(CARD_NAME)`; Dauerteile eines nachgeahmten On-Summon-Effekts listet das Creature-Skript in `einsatzDauerHooks: [...]` (Soul Shard Sah).
+* **Soul Shards:** `soulShardLimit(CARD_NAME)`; Dauerteile eines nachgeahmten On-Summon-Effekts listet das Creature-Skript in `einsatzDauerHooks: [...]` (Soul Shard Sah). Hängt die Wirkung an der Creature selbst (Sleeping Beautys Band, Pythias Plan): `nachgeahmtWirkungslos: true` → Wahl und Animation laufen, danach verpufft der Effekt sichtbar (`zeigeFizzle`).
+
+**Entscheidungen des Spielgestalters (23.12.2026)**
+* **Gestohlene Karten** gehen allgemein immer in die Ablage bzw. den Deleted-Stapel ihres ursprünglichen Besitzers (`kartenBesitzerVon`).
+* **Ushabti:** ein Hero mit negierten *Abilities* (`heroAbilityLevelsBlanked`) beschwört die eingelagerte Creature nicht, auch keine mit Level 0; ist nur sein Effekt negiert, schon.
+* **Cardinal Beasts** sind nur AUF DEM BRETT unbeeinflusst („This Creature on the board is unaffected …"); in Hand, Deck und Ablage sind sie gewöhnliche Karten.

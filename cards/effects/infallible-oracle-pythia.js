@@ -123,6 +123,7 @@ async function urteil(engine, inst) {
 module.exports = {
   activeIn: ['support'],
   requiresTarget: true,   // Tor für Blinded (`_hooks.js`)
+  nachgeahmtWirkungslos: true,   // Soul Shard Sah: Wahl und Flammen ja, der Plan braucht Pythias eigene Counter (sichtbares Verpuffen)
 
   /** CPU: Zielwahl (Plan) und Opferwahl (Selbstheilung; `config._pythiaOpfer` = Instanz-ID der Pythia, nie das Objekt selbst — die CPU protokolliert die Konfiguration). */
   cpuResponse(engine, kind, payload) {

@@ -223,6 +223,8 @@ module.exports = {
             ...summonExtras,
             ...(weg ? { _bypassDeadHeroFilter: true } : {}),
           }));
+          // Spielgestalter 23.12.2026: Effekt passiert, bleibt an Sah aber folgenlos (Sleeping Beautys Band, Pythias Plan) → Wahl/Animation der Karte, dann sichtbar verpuffen.
+          if (skript?.nachgeahmtWirkungslos) await engine.zeigeFizzle(chosenName, { playerIdx: pi, grund: 'sah_ohne_wirkung', log: true });
           if (!_hatteStempel && ps._soulShardSummonedThisTurn) delete ps._soulShardSummonedThisTurn[chosenName];
         }
       } finally {
