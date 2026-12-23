@@ -137,6 +137,9 @@ module.exports = {
     const inst = target.cardInstance;
     if (!inst || inst.zone !== 'support') return false;
 
+    // Hand-Fenster „eine Kreatur verlässt das Brett“ (Homecoming): eine angenommene Umleitung ist hier schon eingelöst, die Creature liegt bei ihrem Besitzer.
+    if (await engine.sonderwegHeimgeholt(inst, { toZone: 'hand', toOwner: pi, source: CARD_NAME, sourceOwner: pi })) { engine.sync(); return true; }
+
     // Capture the source slot's coordinates BEFORE we mutate the
     // board, and broadcast the pile-transfer flight so the client
     // animates the Creature from its actual board position to its

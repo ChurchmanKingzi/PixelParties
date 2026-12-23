@@ -6019,6 +6019,7 @@ class GameEngine {
             if (!hero?.name || hero.hp <= 0) continue;
             // Skip heroes charmed by the caster (they're on the caster's side)
             if (hero.charmedBy === pi && playerIdx !== pi) continue;
+            if (side === 'enemy' && engine.heroSideOf(playerIdx, hero) === pi) continue;   // „a target your opponent controls“ = Kontrolle, nicht Brettseite
             // W28a (Al, 21.10.2026: „'you control' = aktuelle Kontrolle, nicht Besitzer"): `side: 'my'` („a target you control") nimmt einen an den Gegner
             // abgegebenen eigenen Helden (Charme-Marke / dauerhafte Uebernahme) NICHT; uebernommene Gegnerhelden kommen unten dazu.
             if (side === 'my' && engine.heroSideOf(playerIdx, hero) !== pi) continue;
@@ -6077,6 +6078,7 @@ class GameEngine {
 
         if (types.includes('hero')) {
           if (side === 'enemy' || side === 'any') for (const _o of engine.opponentsOf(pi)) addHeroes(_o);   // alle Gegner (Skill Test); im Normalspiel genau einer
+          if (side === 'enemy') addHeroes(pi);   // eigene Helden, die gerade der Gegner kontrolliert (`addHeroes` lässt nur sie durch)
           if (side === 'my' || side === 'any') addHeroes(pi);
           // Add charmed opponent heroes to the caster's side
           if (side === 'my' || side === 'any') {
@@ -6676,6 +6678,7 @@ class GameEngine {
             const hero = ps2.heroes[hi];
             if (!hero?.name || hero.hp <= 0) continue;
             if (hero.charmedBy === pi && playerIdx !== pi) continue;
+            if (side === 'enemy' && engine.heroSideOf(playerIdx, hero) === pi) continue;   // „a target your opponent controls“ = Kontrolle, nicht Brettseite
             if (side === 'my' && engine.heroSideOf(playerIdx, hero) !== pi) continue;   // W28a: „a target you control" = Kontrolle (s. promptDamageTarget)
             const t = { id: `hero-${playerIdx}-${hi}`, type: 'hero', owner: playerIdx, heroIdx: hi, cardName: hero.name };
             if (config.condition && !config.condition(t, engine)) {
@@ -6729,6 +6732,7 @@ class GameEngine {
 
         if (types.includes('hero')) {
           if (side === 'enemy' || side === 'any') for (const _o of engine.opponentsOf(pi)) addHeroes(_o);   // alle Gegner (Skill Test); im Normalspiel genau einer
+          if (side === 'enemy') addHeroes(pi);   // eigene Helden, die gerade der Gegner kontrolliert (`addHeroes` lässt nur sie durch)
           if (side === 'my' || side === 'any') addHeroes(pi);
           if (side === 'my' || side === 'any') {
             const charmedOps2 = gs.players[oppIdx];
@@ -20279,6 +20283,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * die Rückgabe des Aufrufers verfällt. Die Marke lebt nur, bis der Aufrufer weiterläuft (`setImmediate` — vorher laufen nur die Microtasks der `await`-Kette).
    */
   _merkeNegierteBeschwoerung(cardName) {
+    this._negierteBeschwoerungen = (this._negierteBeschwoerungen || 0) + 1;   // Zähler: Aufrufer unterscheiden „negiert" (Karte ist weg) von „abgebrochen"
     this._merkeNegation([]);
     const marke = { name: cardName };
     this._negiertWeg = marke;
@@ -21672,7 +21677,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async sonderwegHeimgeholt(inst, o = {}) {
     if (!inst || inst.zone !== ZONES.SUPPORT || this._inMctsSim || this._fastMode || this.isTokenCard(inst)) return false;
-    const ctx = { fromZone: ZONES.SUPPORT, fromOwner: this.physicalSide(inst), fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot, toZone: o.toZone || 'deck',
+    const ctx = { fromZone: ZONES.SUPPORT, fromOwner: this.physicalSide(inst), fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot, toZone: o.toZone || 'deck', ...(Number.isInteger(o.toOwner) ? { toOwner: o.toOwner } : {}),
       source: typeof o.source === 'string' ? { name: o.source, owner: o.sourceOwner } : (o.source || null), ...(typeof o.sourceOwner === 'number' ? { sourceOwner: o.sourceOwner } : {}) };
     try {
       await this._abgangErsatzFenster(inst, ctx);
@@ -21707,7 +21712,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const info = {
           inst, creatureName: inst.name, controller: kontrolleur, besitzer: this.kartenBesitzerVon(inst),
           fromSeite: hookCtx.fromOwner ?? this.physicalSide(inst), fromHeroIdx: hookCtx.fromHeroIdx ?? inst.heroIdx, fromSlot: hookCtx.fromZoneSlot ?? inst.zoneSlot,
-          toZone: hookCtx.toZone ?? null, source: hookCtx.source ?? null,
+          toZone: hookCtx.toZone ?? null, toOwner: Number.isInteger(hookCtx.toOwner) ? hookCtx.toOwner : null, source: hookCtx.source ?? null,
           sourceOwner: Number.isInteger(roh) ? roh : null, reactorIdx: pi,
         };
         const abgelehnt = new Set();
@@ -26902,7 +26907,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (pile === 'hand') this._handAbgangAbgleich();
     if (pile === 'deck' && idx === 0 && ps.deckTopVisible && ps.deckTopVisible.length > 0) ps.deckTopVisible.shift();
     if (pile === 'discard' || pile === 'deleted') {
-      const orphan = _platzInst !== undefined ? _platzInst : this.cardInstances.find(c => c.owner === pi && c.zone === pile && c.name === name);
+      // `_nachwirkung`: Marker eines laufenden Effekts (Liquid Luck, Flashbang), nicht die Karte im Stapel — er überlebt, wenn die Karte den Stapel verlässt.
+      const orphan = _platzInst !== undefined ? _platzInst : this.cardInstances.find(c => c.owner === pi && c.zone === pile && c.name === name && !c.counters?._nachwirkung);
       if (orphan) this._untrackCard(orphan.id);
     }
     if (pile === 'deck' && opts.shuffle) this._shuffleKostenVorlauf(pi, 'main', opts._kostenVorlauf);

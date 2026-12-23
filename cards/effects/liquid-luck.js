@@ -124,6 +124,10 @@ async function trigger(ctx, gespielt, spieler) {
 module.exports = {
   isPotion: true,
   activeIn: ['deleted'],
+  // Gesucht wird erst, wenn der Gegner die Karte spielt: Hand- und Suchsperren dieses Zuges sperren nur den Such-Schritt, nicht die Ansage (sonst greift die Automatik in `_loader`).
+  blockedByHandLock: false,
+  blockedBySearchLock: false,
+  blockedBySearchLockDiscard: false,
 
   // Wie Luck / Elixir of Immortality: der Nutzen liegt in der Zukunft und ist für die Zugbewertung der CPU unsichtbar.
   // `alwaysCommit` als Funktion: nur spielen, solange das Deck etwas zum Suchen hergibt (sonst verpufft der Trank beim Auslösen).
@@ -147,6 +151,7 @@ module.exports = {
     // Lingering Effect: eine Marker-Instanz im Gelöscht-Stapel hört auf die Karten des Gegners (Bauform Trial of Knowledge). Der Trank selbst
     // wird vom Server wie jede Normal Potion gelöscht — ein fremder Trank (Magic Lamp & Co.) wandert dort in den Stapel seines Besitzers.
     const marker = engine._trackCard(CARD_NAME, pi, 'deleted', -1, -1);
+    marker.counters._nachwirkung = true;   // die Ansage gilt weiter, auch wenn der Trank selbst den Gelöscht-Stapel verlässt (The First Circle of Hell)
     marker.counters.liquidLuckZiel = deklariert;
     marker.counters.liquidLuckSpieler = pi;
 

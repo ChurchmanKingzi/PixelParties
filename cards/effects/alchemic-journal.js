@@ -9,13 +9,22 @@
 // v876: Namensvergleiche ueber den BASISNAMEN (siehe CARD_API).
 const { baseCardName } = require('./_hooks');
 
-const BASIS_KOSTEN = 8;
+const CARD_NAME = 'Alchemic Journal';
 const WAHL_KOSTEN = 5;
 
-/** Ist die Suche („pay 5 additional Gold") bezahlbar und sinnvoll? Unter einer Zieh-Sperre genügt eine Potion im Deck, sonst wären Ziehen und Suchen dasselbe. */
-function kannWaehlen(ps) {
+/** Grundpreis der gespielten Kopie samt Rabatten und Aufschlägen (Play Money, Rusting Crystal …); vor dem Ausspielen (`handIdx` fehlt) die billigste Kopie der Hand. */
+function grundpreis(engine, pi, handIdx) {
+  const preis = (i) => engine.artifactPlayCost(pi, CARD_NAME, i).cost;
+  if (handIdx != null) return preis(handIdx);
+  const kopien = (engine.gs.players[pi]?.hand || []).map((n, i) => (n === CARD_NAME ? preis(i) : null)).filter(p => p != null);
+  return kopien.length ? Math.min(...kopien) : preis(-1);
+}
+
+/** Ist die Suche („pay 5 additional Gold") bezahlbar (samt Kents Kredit) und sinnvoll? Unter einer Zieh-Sperre genügt eine Potion im Deck, sonst wären Ziehen und Suchen dasselbe. */
+function kannWaehlen(engine, pi, handIdx) {
+  const ps = engine.gs.players[pi];
   const namen = new Set((ps.potionDeck || []).map(baseCardName));   // v876
-  return (ps.gold || 0) - BASIS_KOSTEN >= WAHL_KOSTEN && namen.size >= (ps.drawLocked ? 1 : 2);
+  return namen.size >= (ps.drawLocked ? 1 : 2) && engine.canAffordGold(pi, grundpreis(engine, pi, handIdx) + WAHL_KOSTEN, CARD_NAME);
 }
 
 module.exports = {
@@ -35,10 +44,10 @@ module.exports = {
     return { optionId: 'draw' };
   },
 
-  canActivate(gs, pi) {
+  canActivate(gs, pi, engine) {
     if (gs.hoptUsed?.[`alchemic-journal:${pi}`] === gs.turn) return false;
     const ps = gs.players[pi];
-    if (ps?.drawLocked && !kannWaehlen(ps)) return false;   // „You cannot draw": nur die Suche bleibt (Spielgestalter 22.12.2026)
+    if (ps?.drawLocked && !(engine && kannWaehlen(engine, pi))) return false;   // „You cannot draw": nur die Suche bleibt (Spielgestalter 22.12.2026)
     return (ps?.potionDeck || []).length > 0;
   },
 
@@ -51,7 +60,7 @@ module.exports = {
     if (gs.hoptUsed?.[`alchemic-journal:${pi}`] === gs.turn) return { cancelled: true };
 
     // Check if "Choose" option is available: 5+ extra gold AND 2+ different potions in deck
-    const canChoose = kannWaehlen(ps);
+    const canChoose = kannWaehlen(engine, pi, require('./_hand-resolve').getResolvingHandIndex(ps));
 
     let mode = 'draw';
     if (ps.drawLocked) {
@@ -77,7 +86,7 @@ module.exports = {
 
     if (mode === 'choose') {
       // Deduct extra 5 gold
-      await engine._payCardCost(pi, WAHL_KOSTEN);
+      await engine._payCardCost(pi, WAHL_KOSTEN, { cardName: CARD_NAME, teilzahlung: true });   // Rest der Zahlung (Grundpreis) rechnet gegen denselben Bezug
 
       // Build gallery of unique potions in deck
       const seen = new Set();

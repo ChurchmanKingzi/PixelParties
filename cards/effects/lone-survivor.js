@@ -27,6 +27,7 @@
 //  · Einziger Effekt ist eine Entnahme aus der Ablage → `blockedByPileLock`.
 // ═══════════════════════════════════════════
 const { isSummonablePileCreature, hasCardType, kreaturZonenZahl } = require('./_hooks');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Lone Survivor';
 const MAX_LEVEL = 3;
@@ -85,6 +86,7 @@ module.exports = {
     if (!engine) return false;
     const ps = gs.players[pi];
     if (!ps || ps.summonLocked) return false;
+    if (ablageAusgangGesperrt(engine, pi)) return false;   // Staff of Uncontrollable Destruction & Co.: keine Karte verlässt die Ablage
     if (kontrolliertKreatur(engine, pi)) return false;
     // Irgendeine taugliche Creature MIT irgendeinem tauglichen Platz.
     return kandidaten(engine, pi).some(k => zonenFuer(engine, pi, k.name).length > 0);

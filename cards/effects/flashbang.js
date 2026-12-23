@@ -161,6 +161,7 @@ module.exports = {
     // after resolve() returns. Tracking is purely for hook attachment.
     const inst = engine._trackCard(CARD_NAME, pi, 'deleted', -1, -1);
     if (!inst.counters) inst.counters = {};
+    inst.counters._nachwirkung = true;   // wirkt weiter, auch wenn der Trank selbst den Gelöscht-Stapel verlässt (The First Circle of Hell)
     inst.counters[TARGET_KEY] = oppIdx;
     // Not yet armed — only arms once the target's turn actually begins.
     inst.counters[ARMED_KEY] = -1;

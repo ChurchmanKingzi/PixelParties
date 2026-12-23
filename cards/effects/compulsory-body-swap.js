@@ -75,6 +75,7 @@
 // ═══════════════════════════════════════════
 
 const SM = require('./_support-ability-move-shared');
+const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Compulsory Body Swap';
 const ANIM_MS   = 1000;
@@ -194,6 +195,7 @@ module.exports = {
       const gs         = engine.gs;
       const pi         = ctx.cardOwner;
       const userHeroId = ctx.cardHeroIdx;
+      const userSeite  = ctx.cardHeroOwner ?? pi;
       const ps         = gs.players[pi];
       if (!ps) { gs._spellCancelled = true; return; }
 
@@ -255,6 +257,16 @@ module.exports = {
       const bPs = gs.players[b.owner];
       if (!aPs || !bPs) { gs._spellCancelled = true; return; }
 
+      // Der Wirker steht auf der Brettseite `userSeite` (geliehener Hero: die des Gegners), die Zusatzaktion gehört ihm, nicht dem Hero am selben Platz des Spielers.
+      const wirkerImTausch = () => [a, b].some(x => x.owner === userSeite && x.heroIdx === userHeroId);
+      const zusatzaktionDesWirkers = async () => {
+        if (!wirkerImTausch()) return;
+        await engine.performImmediateAction(pi, userHeroId, {
+          title: CARD_NAME, ...(userSeite !== pi ? { heroOwner: userSeite } : {}),
+          description: `You may perform an additional Action with ${gs.players[userSeite]?.heroes?.[userHeroId]?.name || 'the user'}!`,
+        });
+      };
+
       // ── Step 3: kick off the soul-ghost animation, then swap at midpoint ──
       // The client owns the actual ghost rendering; we just hand it the
       // two coordinates and a duration so it can lerp between them.
@@ -275,12 +287,7 @@ module.exports = {
         engine.log('compulsory_body_swap_blocked', { player: ps.username, a: aPs.heroes[a.heroIdx]?.name, b: bPs.heroes[b.heroIdx]?.name });
         engine.sync();
         await engine._delay(ANIM_MS / 2);
-        if ((a.owner === pi && a.heroIdx === userHeroId) || (b.owner === pi && b.heroIdx === userHeroId)) {
-          await engine.performImmediateAction(pi, userHeroId, {
-            title: CARD_NAME,
-            description: `You may perform an additional Action with ${ps.heroes?.[userHeroId]?.name || 'the user'}!`,
-          });
-        }
+        await zusatzaktionDesWirkers();
         engine.sync();
         return;
       }
@@ -372,12 +379,19 @@ module.exports = {
       // Hat ein Held dadurch keine Erlaubnis für Abilities in Support Zones (kein Xal, kein Xalibur), kommen die angekommenen Abilities in die Ablage.
       await SM.raeumeNachTausch(engine, verlagert, CARD_NAME);
 
+      // Wechselt eine Ability den Spieler, meldet ihr Skript an, was sie dem neuen Besitzer in diesem Zug gewährt (Friendship: Zusatzaktion).
+      if (a.owner !== b.owner) {
+        for (const inst of [...toFlipToA, ...toFlipToB, ...supInstsA, ...supInstsB]) {
+          if (!engine.istWirksameAbility(inst)) continue;
+          loadCardEffect(inst.name)?.nachSpielerwechsel?.(engine, inst);
+        }
+      }
+
       engine.log('compulsory_body_swap', {
         player: ps.username,
         a: { owner: a.owner, hero: aPs.heroes[a.heroIdx]?.name },
         b: { owner: b.owner, hero: bPs.heroes[b.heroIdx]?.name },
-        userIncluded: (a.owner === pi && a.heroIdx === userHeroId) ||
-                      (b.owner === pi && b.heroIdx === userHeroId),
+        userIncluded: wirkerImTausch(),
       });
 
       // Wait out the rest of the animation so the visual finishes
@@ -403,17 +417,7 @@ module.exports = {
       //    onActivate. The action does NOT count as the player's
       //    main turn-Action (no heroesActedThisTurn push from this
       //    path), which is what "additional Action afterwards" means.
-      const userInSwap =
-        (a.owner === pi && a.heroIdx === userHeroId) ||
-        (b.owner === pi && b.heroIdx === userHeroId);
-      if (userInSwap) {
-        const userHero = ps.heroes?.[userHeroId];
-        const userHeroName = userHero?.name || 'the user';
-        await engine.performImmediateAction(pi, userHeroId, {
-          title: CARD_NAME,
-          description: `You may perform an additional Action with ${userHeroName}!`,
-        });
-      }
+      await zusatzaktionDesWirkers();
 
       engine.sync();
     },

@@ -28721,3 +28721,9 @@ Creature/Normal (Summoning Magic Lv1, 50 HP), reine Brett-Karte ohne Hooks: Skri
 * **`handZugangFenster` feuert `onHandGrew` selbst** (außer `von: 'rueckgabe'/'transit'` und Tausch mit `vonInst`), eigene Aufrufe sind nicht mehr nötig.
 * **`_fireBoardSentToDiscard`** läuft nicht, wenn die Karte unterwegs gelöscht statt abgelegt wurde (The Root of all Evil, Forsaken).
 * **`collectPlayerTargets(engine, pi)`** (`_bleed-shared`) liefert, was `pi` KONTROLLIERT; `owner` am Ziel ist die Brettseite.
+* **`inst.counters._nachwirkung = true`** für Marker-Instanzen eines laufenden Effekts in einem Stapel (Liquid Luck, Flashbang: `_trackCard(NAME, pi, 'deleted', -1, -1)`): sie bleiben, auch wenn die Karte selbst den Stapel verlässt (The First Circle of Hell).
+* **Fenster „eine Kreatur verlässt das Brett“**: geht die Kreatur auf die Hand eines anderen Spielers als ihres Kontrolleurs, `toOwner` mitgeben (`sonderwegHeimgeholt(inst, { toZone: 'hand', toOwner, … })`, Sculpture Theft).
+* **`side: 'enemy'`** in `promptDamageTarget`/`promptMultiTarget` heißt vom Gegner KONTROLLIERT: eigene, abgegebene Helden sind dabei (`owner` am Ziel ist weiter die Brettseite).
+* **`nachSpielerwechsel(engine, inst)`** (Ability-Skript, optional): die Ability ist mitten im Zug zu einem anderen Spieler gewechselt (Compulsory Body Swap); hier meldet sie an, was sie ihm in diesem Zug gewährt (Friendship).
+* **`eligibleSummonZones(…, { levelOpts })`**: Optionen für `heroMeetsLevelReq`, z. B. `{ pileSide: 'discard' }` für Kreaturen aus der Ablage.
+* **`engine._negierteBeschwoerungen`** (Zähler): liefert `summonFromPile` `null`, unterscheidet er „negiert" (Karte ist gespielt) von „Kosten abgebrochen" (neu wählen).

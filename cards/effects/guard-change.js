@@ -55,9 +55,9 @@ const CARD_NAME = 'Guard Change';
 const HOPT_KEY  = 'guard-change';
 
 /** Casting Hero's Support Magic level (base + Performance wildcard). */
-function supportMagicLevel(engine, pi, heroIdx) {
+function supportMagicLevel(engine, pi, heroIdx, heroOwner = null) {
   if (!engine || heroIdx == null || heroIdx < 0) return 0;
-  return engine.effectiveSchoolLevelForCaster('Support Magic', pi, heroIdx, pi);   // W4a: harte Negierung -> Stufe 0; W16g (S02-18): + Xals Support-Zonen-Stapel
+  return engine.effectiveSchoolLevelForCaster('Support Magic', pi, heroIdx, heroOwner);   // W4a: harte Negierung -> Stufe 0; W16g (S02-18): + Xals Support-Zonen-Stapel
 }
 
 /** Own support-zone CREATURE instances (NOT Equip Artifacts, which
@@ -412,7 +412,7 @@ module.exports = {
 
       // Support Magic ≥ 2 → additional Action (Action-Phase refund;
       // the Main-Phase path is covered by `inherentAction` above).
-      if (supportMagicLevel(engine, pi, ctx.cardHeroIdx) >= 2) {
+      if (supportMagicLevel(engine, pi, ctx.cardHeroIdx, ctx.cardHeroOwner ?? null) >= 2) {
         gs._spellFreeAction = true;
       }
 

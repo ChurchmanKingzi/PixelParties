@@ -21,6 +21,7 @@
 //    Bestaetigung der Wahl verbraucht — ein Abbruch verbrennt sie nicht.
 // ═══════════════════════════════════════════
 const { isSummonablePileCreature, kreaturZonenZahl } = require('./_hooks');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Teal Fishing Rod';
 const HOPT = (pi) => `teal-fishing-rod:${pi}`;
@@ -79,6 +80,7 @@ module.exports = {
     if (gs.hoptUsed?.[HOPT(pi)] === gs.turn) return false;
     const ps = gs.players[pi];
     if (!ps || ps.summonLocked) return false;
+    if (ablageAusgangGesperrt(engine, pi)) return false;   // Staff of Uncontrollable Destruction & Co.: keine Karte verlässt die Ablage
     return kandidaten(engine, pi).some(k => zonenFuer(engine, pi, k.name).length > 0);
   },
 

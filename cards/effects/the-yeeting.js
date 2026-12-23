@@ -183,6 +183,7 @@ module.exports = {
     const boardTargets = _collectBoardTargets(gs, engine);
     if (boardTargets.length === 0) return { cancelled: true };
 
+    const negationen = engine.negationsStand();
     const cardPick = await engine.promptEffectTarget(pi, boardTargets, {
       maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel
       title: 'The Yeeting — Choose Target',
@@ -201,6 +202,12 @@ module.exports = {
     });
 
     if (!cardPick || cardPick.length === 0) {
+      // Gewählt, aber geschützt (Erste-Runden-Immunität): die Karte ist gespielt und verpufft samt Rückstoß — eine Negation, kein Abbruch (Spielgestalter 16.11.2026).
+      if (engine.negiertSeit(negationen)) {
+        if (!engine.claimHOPT('the-yeeting', pi)) return { cancelled: true };
+        engine.sync();
+        return true;
+      }
       // Cancelled — go back to hero selection
       return { aborted: true };
     }

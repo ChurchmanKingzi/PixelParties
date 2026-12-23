@@ -187,6 +187,7 @@ module.exports = {
       // ── ★ Der dritte Zauber (nur Magic Arts 3 mit drei Karten) ──
       if (lvl < 3 || geholt.length < 3) return;
 
+      const feld = ctx.cardHeroOwner ?? pi;   // Brettseite des Wirkers (geliehener Hero: die des Gegners)
       const wirkbar = geholt.filter(n => {
         const cd = engine._getCardDB()[n];
         if (!cd) return false;
@@ -196,8 +197,8 @@ module.exports = {
         if ((sc?.oncePerGame || sc?.oncePerGameKey) && ps._oncePerGameUsed?.has(sc.oncePerGameKey || n)) return false;
         // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): auch die übrigen Tore des Spells (`kannSofortWirken`, ohne Hand/Stufe/Wisdom): `spellPlayCondition`,
         // Divine Gift of Creation, Silence/Eraser Beam, Thalia, Friendship, Nasty Prank, Heldenbeschränkungen, Duigno/Mission („as an additional Action") …
-        if (!engine.kannSofortWirken(pi, heroIdx, n, ctx.cardHeroOwner ?? pi, { alsZusatzaktion: true })) return false;
-        try { return engine.heroMeetsLevelReq(pi, heroIdx, cd); } catch { return false; }
+        if (!engine.kannSofortWirken(pi, heroIdx, n, feld, { alsZusatzaktion: true })) return false;
+        try { return engine.heroMeetsLevelReq(feld, heroIdx, cd, feld !== pi ? { levelSourcePi: pi } : {}); } catch { return false; }
       });
       if (wirkbar.length === 0) return;
 
@@ -252,6 +253,7 @@ module.exports = {
         res = await engine._castSpellImmediately(pi, heroIdx, gewirkt, {
           fromZone: 'hand', pool: ps.hand, poolIndex: handIdx, by: CARD_NAME,
           alsZusatzaktion: true,   // v1352
+          ...(feld !== pi ? { heroOwner: feld } : {}),
         });
       } finally {
         if (!res || res.cancelled) engine._zusageAuftrittVerwerfen(zusage); else engine._feuereZusageAuftritte(zusage);

@@ -41,7 +41,7 @@ module.exports = {
     if (!Number.isInteger(besitzer) || !gs.players[besitzer]) return false;
     if (engine.handZugangGesperrt?.(besitzer)) return false;                         // „cannot add cards to your hand"
     // Ginge sie ohnehin auf die Hand ihres Besitzers (Bounce des eigenen Kontrolleurs), bliebe die Karte wirkungslos
-    if (info.toZone === 'hand' && info.controller === besitzer) return false;
+    if (info.toZone === 'hand' && (info.toOwner ?? info.controller) === besitzer) return false;
     return true;
   },
 
