@@ -183,7 +183,7 @@ module.exports = {
           type: 'gold_sparkle', owner: secondT.owner, heroIdx: secondT.heroIdx, zoneSlot: -1,
         });
         await engine._delay(500);
-        await engine.actionSetHeroHp(tgtHero, { hp: leftover }, { torGeprueft: true });   // Tor oben gefragt (vor der Animation)
+        await engine.actionSetHeroHp(tgtHero, { hp: leftover }, { torGeprueft: true, sourceOwner: pi, source: ctx.card });   // Tor oben gefragt (vor der Animation)
       } else {
         const inst = secondT.cardInstance || engine.cardInstances.find(c =>
           c.owner === secondT.owner && c.zone === 'support' &&

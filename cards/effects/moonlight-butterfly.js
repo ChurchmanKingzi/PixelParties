@@ -66,6 +66,7 @@ module.exports = {
       if (ctx.isMyTurn) return;                       // nur am Ende des GEGNERzuges
 
       const pi = ctx.cardOwner;
+      if (engine.handZugangGesperrt(pi)) return;      // „add this Creature … to your hand" geht gerade nicht
       const gs = engine.gs;
       const heroIdx = inst.heroIdx;
 

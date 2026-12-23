@@ -7,9 +7,7 @@
 // ═══════════════════════════════════════════
 
 
-const { hasCardType, isArtifactCreature } = require('./_hooks');
-
-const { slimeLevelUpHook } = require('./_slime-shared');
+const { slimeLevelUpHook, levelNullNamen } = require('./_slime-shared');
 
 module.exports = {
   activeIn: ['support'],
@@ -20,22 +18,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const ps = ctx.players[pi];
 
-      // Count unique level-0 Creature names across our Support Zones.
-      // Delegate enumeration to `engine.getCreatureTargets` — it
-      // already iterates every Support Zone regardless of host-Hero
-      // state (creatures are independent of their Hero) and filters
-      // down to actual Creatures, so we only need to layer the
-      // level-0 condition on top.
-      const cardDB = engine._getCardDB();
-      const uniqueNames = new Set();
-      for (const t of engine.getCreatureTargets(pi)) {
-        // Wirksame Kartendaten (Biomancy-Token tragen den Namen einer Potion).
-        // Puppets (nur „waehlbar als Creature") und Artifact Creatures (kein
-        // Level — Als Ruling 9.10.) zaehlen nicht als „Creature mit Level 0".
-        const c = (t.cardInstance ? engine.getEffectiveCardData(t.cardInstance) : null) || cardDB[t.cardName];
-        if (c && hasCardType(c, 'Creature') && !isArtifactCreature(c) && (c.level || 0) === 0) uniqueNames.add(t.cardName); // stufe-ok: Kreatur, kein Spell
-      }
-
+      const uniqueNames = levelNullNamen(engine, pi);
       const count = uniqueNames.size;
       if (count === 0) return; // Shouldn't happen since Splashy Slime itself is lv 0
 

@@ -113,7 +113,7 @@ module.exports = {
         description: 'Click a Creature in your hand or on the board to permanently reduce its level by 1.',
         confirmLabel: '🪨 Reduce!',
         confirmClass: 'btn-info',
-        cancellable: true,
+        cancellable: false,   // pflichtwahl: „choose any Creature", Pflicht, sobald es ein Ziel gibt
         maxTotal: 1,
         autoConfirm: true,
       });
