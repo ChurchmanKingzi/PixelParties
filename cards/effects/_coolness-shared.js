@@ -9,6 +9,7 @@
 //    platzZiele(engine, plaetze)                  → Zielliste „Held oder einzelner Platz" für `promptEffectTarget`
 //    waehleUndRuesteAus(engine, pi, name, o)      → 'equip' (gespielt, auch negiert) | false (kein Ziel / abgebrochen: nichts passiert)
 //    artefaktGesperrt(engine, pi)                 → true unter „You cannot play any Artifacts"
+//    einmalProZug(name)                            → „Once per turn" je Kopie eines Creature-Effekts (`benutzt/stempeln/loesen(ctx)`, `schluessel` = `creatureEffectHoptKeys`)
 //    vomStackGespielt(inst)                       → „This card has no effect, unless you play it from your Coolness Stack" erfüllt
 //    stackFlug / stackFlugAufsFeld                → Flug vom Stack in einen Stapel bzw. auf einen Platz
 // ═══════════════════════════════════════════
@@ -55,6 +56,17 @@ async function stackFlug(engine, pi, name, dest) {
   await engine._delay(450);
 }
 
+/** „Once per turn" je Kopie als `gs.hoptUsed`-Schlüssel (Field Standard löst ihn). Eine geliehene Verwendung (`_borrowedUse`) beachtet und setzt ihn nicht. */
+function einmalProZug(name) {
+  const key = (inst) => `${name}:${inst.id}`;
+  return {
+    schluessel: (engine, inst) => [key(inst)],
+    benutzt: (ctx) => !ctx._borrowedUse && ctx._engine.gs.hoptUsed?.[key(ctx.card)] === ctx._engine.gs.turn,
+    stempeln: (ctx) => { const gs = ctx._engine.gs; if (!ctx._borrowedUse) (gs.hoptUsed || (gs.hoptUsed = {}))[key(ctx.card)] = gs.turn; },
+    loesen: (ctx) => { if (!ctx._borrowedUse) delete ctx._engine.gs.hoptUsed?.[key(ctx.card)]; },
+  };
+}
+
 const vomStackGespielt = (inst) => !!inst?.counters?.vomCoolnessStack;
 
 /**
@@ -88,6 +100,7 @@ async function waehleUndRuesteAus(engine, pi, name, o = {}) {
     ? (await engine.takeFromPile(ps, 'deck', name, { source })) && { inst: null }
     : await engine.actionPopCoolnessStackTo(pi, 'board', { source, name, still: true });
   if (!genommen) return false;
+  if (o.ausDeck) engine.shuffleDeck(pi, 'main');   // „search your deck": nach der Suche mischen
   if (o.vorher) o.vorher();
   const besitzer = genommen.inst ? engine.kartenBesitzerVon(genommen.inst) : pi;
 
@@ -142,8 +155,8 @@ async function negiert(engine, pi, name, besitzer, source, kette, o, popInst) {
   engine.legeInStapel(besitzer, ziel, name, { mischen: ziel === 'deck' });
   engine.sync();
   if (!o.ausDeck && ziel !== 'deck') {   // „when a card is removed from your Coolness Stack" (Hipdall)
-    await engine.runHooks('onCardLeaveZone', { card: popInst, cardName: name, leavingCardName: name, fromZone: 'coolnessStack', fromOwner: pi, toZone: ziel });
+    await engine.runHooks('onCardLeaveZone', { card: popInst, cardName: name, leavingCardName: name, leavingOwner: besitzer, fromZone: 'coolnessStack', fromOwner: pi, toZone: ziel });
   }
 }
 
-module.exports = { platzZiele, ausruestPlaetze, artefaktGesperrt, vomStackGespielt, waehleUndRuesteAus, stackFlug, stackFlugAufsFeld };
+module.exports = { einmalProZug, platzZiele, ausruestPlaetze, artefaktGesperrt, vomStackGespielt, waehleUndRuesteAus, stackFlug, stackFlugAufsFeld };

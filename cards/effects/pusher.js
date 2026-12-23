@@ -19,7 +19,7 @@
 //  then dies → discard, and its copies are swept).
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, sameCardName } = require('./_hooks');
 
 const CARD_NAME = 'Pusher';
 const RAM_DUR    = 1200; // Hero charge-and-return round trip.
@@ -141,13 +141,13 @@ module.exports = {
       let guard = 0;
       // v1324: Boris darf den erzwungenen Abwurf aus der Hand ignorieren. ★ W74c: Reihenfolge wie bei jedem fremden Zwangsabwurf — Erstrunden-Schutz,
       // ERST das Ambush-Fenster („interact with your hand"), DANN Boris (`fremdAbwurfEntfaellt`); die Deck-Kopien unten sind davon unberührt.
-      const _anzahl = (oppPs.hand || []).filter(n => n === name).length;
+      const _anzahl = (oppPs.hand || []).filter(n => sameCardName(n, name)).length;   // [B]/[W] gehören nicht zum Namen
       if (_anzahl > 0 && await engine.fremdAbwurfEntfaellt(oppIdx, _anzahl, { source: CARD_NAME, sourceOwner: pi })) guard = 99;
       while (guard++ < 40) {
-        const idx = (oppPs.hand || []).indexOf(name);
+        const idx = (oppPs.hand || []).findIndex(n => sameCardName(n, name));
         if (idx < 0) break;
         // v696: Flug und Takt (0,5 s je Karte) kommen aus dem Helfer.
-        await engine.actionDiscardHandCard(oppIdx, name, idx, { source: CARD_NAME, sourceOwner: pi, _skipHandInteractionCheck: true });
+        await engine.actionDiscardHandCard(oppIdx, oppPs.hand[idx], idx, { source: CARD_NAME, sourceOwner: pi, _skipHandInteractionCheck: true });
         sent++;
       }
 
@@ -155,7 +155,7 @@ module.exports = {
       // ★ Ruling 2.12.2026 (Spielgestalter): „send all copies … from their deck to the discard pile" IST ein Mill — über `actionMillCards`
       // (Ziel-Mill aller Kopien): `onMill`-Reaktionen (Mystery Box, Cute Cat, Jean, The Bonegrinder …), Rebelliokai-Umleitung, Stapel-Sperren,
       // Erstzug-Schutz und das Mill-Prozedere (Aufdecken in der Mitte) kommen von dort.
-      const deckHits = (oppPs.mainDeck || []).filter(n => n === name);
+      const deckHits = (oppPs.mainDeck || []).filter(n => sameCardName(n, name));
       if (deckHits.length > 0) {
         const gemillt = await engine.actionMillCards(oppIdx, deckHits.length, { targetCardNames: deckHits, source: CARD_NAME, sourceOwner: pi });
         sent += gemillt.length;

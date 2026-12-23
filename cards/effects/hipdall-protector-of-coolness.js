@@ -91,8 +91,10 @@ module.exports = {
 
       // Die Karte muss noch dort liegen: hat ein anderer Hipdall sie in diesem Zug schon zurueckgeholt, gibt es nichts mehr zu fragen
       // (die Frage waere umsonst und braeuchte den Einmal-Stempel dieses Hipdall auf).
-      if (toZone === 'discard' && !ps.discardPile.includes(cardName)) return;
-      if (toZone === 'deleted' && !ps.deletedPile.includes(cardName)) return;
+      // Eine gestohlene Karte liegt im Stapel ihres Besitzers (`leavingOwner`).
+      const besitzer = engine.gs.players[ctx.leavingOwner] ? ctx.leavingOwner : pi, bps = engine.gs.players[besitzer];
+      if (toZone === 'discard' && !bps.discardPile.includes(cardName)) return;
+      if (toZone === 'deleted' && !bps.deletedPile.includes(cardName)) return;
 
       const confirmed = await engine.promptGeneric(pi, {
         type: 'confirm',
@@ -120,9 +122,9 @@ module.exports = {
       // Pull the card back out of the destination pile/hand if it landed.
       let recovered = !!gelegt;
       if (toZone === 'discard') {
-        if (await engine.takeFromPile(ps, 'discard', cardName, { source: CARD_NAME, last: true, toHand: true, ohneZugangsFenster: true })) recovered = true;   // v820: Stapel-Schicht
+        if (await engine.takeFromPile(bps, 'discard', cardName, { source: CARD_NAME, last: true, toHand: true, ohneZugangsFenster: true })) recovered = true;   // v820: Stapel-Schicht
       } else if (toZone === 'deleted') {
-        if (await engine.takeFromPile(ps, 'deleted', cardName, { source: CARD_NAME, last: true })) recovered = true;   // v820: Stapel-Schicht
+        if (await engine.takeFromPile(bps, 'deleted', cardName, { source: CARD_NAME, last: true })) recovered = true;   // v820: Stapel-Schicht
       }
       if (!recovered) return;
 
@@ -131,8 +133,9 @@ module.exports = {
       // hook is the LISTENING inst (Hipdall itself); the leaving
       // inst is exposed differently — we lookup by name+toZone.
       const inst = gelegt ? null : engine.cardInstances.find(c => c.owner === pi && c.name === cardName && c.zone === toZone);
-      if (inst) inst.zone = 'hand';
-      else engine._trackCard(cardName, pi, 'hand');
+      const hand = inst || engine._trackCard(cardName, pi, 'hand');
+      hand.zone = 'hand';
+      if (besitzer !== pi) { hand.originalOwner = besitzer; engine._setHandSlotOrigin(pi, cardName, besitzer, ps.hand.length - 1); }   // gestohlen: sie bleibt die Karte ihres Besitzers
       engine.log('hipdall_recover', { player: ps.username, card: cardName });
 
       // Push top of deck onto the Stack.

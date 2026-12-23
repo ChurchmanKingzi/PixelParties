@@ -182,23 +182,24 @@ module.exports = {
       // ── Schritt 1: abraeumen, und dabei zaehlen, was WIRKLICH faellt ──
       // ★ v1057 („Enhanced Guard Dog"): Zerstoerungs-Klammer ueber ALLE
       // Helden hinweg — der Zauber raeumt eine ganze Ausruestungswelle
-      // ab, das ist nie eine Einzelzerstoerung.
-      const _gesamt = betroffen.reduce((n, e) => n + (e.ausruestung || []).length, 0);
-      engine.beginDestroyScope(_gesamt);
+      // ab. Enhanced Guard Dog zaehlt nur die Karten SEINER Seite (`jeSeite`).
+      const alle = engine.zerstoerReihenfolge(betroffen.flatMap(e => e.ausruestung || []), pi);
+      const negiertVor = engine.zerstoerungenNegiert;
+      engine.beginDestroyScope(alle.length, null, { jeSeite: alle });
       try {
-        await engine.gemeinsamerAbgang(betroffen.flatMap(e => e.ausruestung || []), async () => {
-        for (const eintrag of betroffen) {
-          eintrag.gefallen = 0;
-          for (const inst of eintrag.ausruestung) {
-            const vorher = inst.zone;
-            await engine.actionDestroyCard(ctx.card, inst, { sourceName: CARD_NAME });
-            // Nur zaehlen, was die Zone tatsaechlich verlassen hat —
-            // Schutzklauseln lassen `actionDestroyCard` still aussteigen.
-            if (vorher === 'support' && inst.zone !== 'support') eintrag.gefallen++;
-          }
+        await engine.gemeinsamerAbgang(alle, async () => {
+        for (const eintrag of betroffen) eintrag.gefallen = 0;
+        for (const inst of alle) {
+          const vorher = inst.zone;
+          await engine.actionDestroyCard(ctx.card, inst, { sourceName: CARD_NAME });
+          if (engine.zerstoerungenNegiert > negiertVor) break;
+          // Nur zaehlen, was die Zone tatsaechlich verlassen hat —
+          // Schutzklauseln lassen `actionDestroyCard` still aussteigen.
+          if (vorher === 'support' && inst.zone !== 'support') betroffen.find(e => e.ausruestung.includes(inst)).gefallen++;
         }
         });
       } finally { engine.endDestroyScope(); }
+      if (engine.zerstoerungenNegiert > negiertVor) { engine.sync(); return; }   // Enhanced Guard Dog: die ganze Karte ist negiert, auch der Schaden
       engine.sync();
       await engine._delay(260);
 

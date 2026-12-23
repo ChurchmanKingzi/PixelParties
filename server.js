@@ -12554,7 +12554,34 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     room.engine.divinityMerken(pi, heroOwner, heroIdx, cardName, { handIdx: fromCreation ? undefined : handIndex });   // Pharaoh: vor Kosten und Landung
     const _kostenOk = await room.engine._payCreatureSummonCost(cardName, pi, heroIdx,
       { isInherentAction, viaDragDrop: !!viaDragDrop, _isNormalSummon: true, ...(heroOwner !== pi ? { heldSeite: heroOwner } : {}) }, zoneSlot);
-    if (_kostenOk && room.engine._summonKostenBezahlt?.data?.special) _eigeneZusatzaktion = true;   // „Special" (Opfer, Zusatzaktion) gewählt
+    // Die Karte wird doch als eigene Zusatzaktion gespielt („Special"-Wahl): die zu Beginn eingezogene Aktion zurück — nach dem Landen und ebenso, wenn die bezahlte Beschwörung negiert wird.
+    let effectiveIsInherent = isInherentAction;
+    const _alsZusatzaktionVerbuchen = () => {
+      // Hauptaktion zuerst: die genommene Hauptaktion bleibt verbraucht — außer die Karte bietet die Wahl ausdrücklich an (`freiwilligeZusatzaktion`, nach
+      // `engine.zusatzaktionAngebotOffen`): dann zahlt nicht die Hauptaktion (Spielgestalter 14.12.2026, wie Fire Bolts im Zauberweg).
+      if (effectiveIsInherent || (_hauptZuerst && script?.freiwilligeZusatzaktion !== true)) return;
+      if (additionalConsumed && consumedInst) {
+        room.engine.restoreAdditionalAction(consumedInst);
+        additionalConsumed = false;
+      }
+      if (actionCounterIncrementedHere) {
+        ps._actionsPlayedThisPhase = Math.max(0, (ps._actionsPlayedThisPhase || 0) - 1);
+        actionCounterIncrementedHere = false;
+      }
+      if (bonusMainActionsConsumedHere) {
+        ps._bonusMainActions = 1;
+        bonusMainActionsConsumedHere = false;
+      }
+      effectiveIsInherent = true;
+      // 14.12.2026: jetzt inhärent — die Mission-Ladung (oben zurückgegeben) gleich wieder buchen. Nur unter Mission: ohne sie nähme `zusatzaktionVorbuchen` bei
+      // wieder offener Hauptaktion („Hauptaktion zuerst") genau die eben zurückgegebene Hauptaktion.
+      if (!_missionBeleg && !_istPlatzieren && room.engine.missionLockActive(pi)) _missionBeleg = room.engine.zusatzaktionVorbuchen(pi);
+    };
+    const _kostenGezahlt = _kostenOk && room.engine._summonKostenBezahlt?.cardName === cardName;
+    if (_kostenGezahlt && room.engine._summonKostenBezahlt.data?.special) _eigeneZusatzaktion = true;   // „Special" (Opfer, Zusatzaktion) gewählt
+    // Ist dieses bezahlte Spiel eine Zusatzaktion? (`angebotGilt`: dieselbe Frage, nach der die Karte beim Landen die Aktion zurückgibt)
+    const _bezahlteZusatzaktion = _kostenGezahlt && _eigeneZusatzaktion
+      && (isInherentAction || require('./cards/effects/_zusatzaktion-kosten-shared').angebotGilt(room.engine, pi, heroIdx, cardName));
     if (!_kostenOk) {
       await room.engine.refundHeroActionCost(heroOwner, heroIdx);
       _heroCostFinalized = true;
@@ -12570,6 +12597,8 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
 
     const chainResult = await room.engine.executeCardWithChain({
       cardName, owner: pi, heroIdx, cardType: 'Creature', goldCost: 0, isInherentAction,
+      // Kosten der Zusatzaktion sind schon bezahlt: `inherentAction` sähe jetzt ihre Folgen (Held nicht mehr bei vollen HP, Opfer weg) — Off Duty gäbe sonst eine Ersatzaktion dazu.
+      ...(_bezahlteZusatzaktion ? { aktionBezahlt: false } : {}),
     });
 
     // ★ W5b-Z1b (Al, Welle 5: „No Retreat soll die Priests erkennen"): Negiert No Retreat! die Zusatzbeschwörung, deren Kosten
@@ -12592,6 +12621,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     if (chainResult.negated) {
       if (gs._pendingCardReveal) room.engine._firePendingCardReveal();   // W63d: eine negierte Beschwörung war gespielt (die Karte geht öffentlich in die Ablage)
       room.engine._verwerfeSummonKosten();   // W4b: die Kosten bleiben bezahlt, der Merker für die Landung entfällt
+      if (_bezahlteZusatzaktion) _alsZusatzaktionVerbuchen();   // „Special" gewählt und bezahlt: die Aktion des Helden ist nicht verbraucht
       // Negiert ist trotzdem beschworen (Spielgestalter 23.12.2026): der Preis des Helden (Saint Nicolas) wird fällig.
       await room.engine.commitHeroActionCost(heroOwner, heroIdx);
       _heroCostFinalized = true;
@@ -12611,7 +12641,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       // as the spell/attack path. A negated Creature still consumes the
       // Action resource (the spell-school requirement, action-economy,
       // and chain-reaction window all already fired).
-      if (!isInherentAction && !additionalConsumed && !isReactionSubtype) {
+      if (!effectiveIsInherent && !additionalConsumed && !isReactionSubtype) {
         if (!ps.heroesActedThisTurn) ps.heroesActedThisTurn = [];
         if (!ps.heroesActedThisTurn.includes(heroIdx)) ps.heroesActedThisTurn.push(heroIdx);
       }
@@ -12625,9 +12655,9 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       // war weg. Der Normalweg unten prueft `!effectiveIsInherent`
       // seit jeher; der Negat-Zweig ist jetzt angeglichen — samt der
       // v991-Pruefung „der zweite Zuschlag muss auch EINLOESBAR sein".
-      room.engine.aktionsfolgeNegiert(pi, { art: 'creature', karte: cardName, zusatz: !!usingAdditional || !!isInherentAction, reaktion: !!isReactionSubtype });
-      if (!_istPlatzieren) await room.engine.meldeAktionVerhindert({ actionType: 'creature', playerIdx: pi, heroIdx, heroOwner, cardName, isAdditional: !!usingAdditional, isInherent: !!isInherentAction, isReaction: !!isReactionSubtype });
-      if (isActionPhase && !usingAdditional && !isInherentAction) {
+      room.engine.aktionsfolgeNegiert(pi, { art: 'creature', karte: cardName, zusatz: !!usingAdditional || !!effectiveIsInherent, reaktion: !!isReactionSubtype });
+      if (!_istPlatzieren) await room.engine.meldeAktionVerhindert({ actionType: 'creature', playerIdx: pi, heroIdx, heroOwner, cardName, isAdditional: !!usingAdditional, isInherent: !!effectiveIsInherent, isReaction: !!isReactionSubtype });
+      if (isActionPhase && !usingAdditional && !effectiveIsInherent) {
         await room.engine.advanceToPhase(pi, 4);
       }
       if (isActionPhase && usingAdditional && !additionalIsFree) {
@@ -12683,30 +12713,10 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     // consumed upfront and flip the local `effectiveIsInherent`
     // so the downstream gates (heroesActedThisTurn push, phase
     // advance) match the upgraded mode.
-    let effectiveIsInherent = isInherentAction;
     if (gs._summonModeUpgradedToInherent === pi) {
       delete gs._summonModeUpgradedToInherent;
       _eigeneZusatzaktion = true;
-      // Hauptaktion zuerst: die genommene Hauptaktion bleibt verbraucht — außer die Karte bietet die Wahl ausdrücklich an (`freiwilligeZusatzaktion`, nach
-      // `engine.zusatzaktionAngebotOffen`): dann zahlt nicht die Hauptaktion (Spielgestalter 14.12.2026, wie Fire Bolts im Zauberweg).
-      if (!isInherentAction && (!_hauptZuerst || script?.freiwilligeZusatzaktion === true)) {
-        if (additionalConsumed && consumedInst) {
-          room.engine.restoreAdditionalAction(consumedInst);
-          additionalConsumed = false;
-        }
-        if (actionCounterIncrementedHere) {
-          ps._actionsPlayedThisPhase = Math.max(0, (ps._actionsPlayedThisPhase || 0) - 1);
-          actionCounterIncrementedHere = false;
-        }
-        if (bonusMainActionsConsumedHere) {
-          ps._bonusMainActions = 1;
-          bonusMainActionsConsumedHere = false;
-        }
-        effectiveIsInherent = true;
-        // 14.12.2026: jetzt inhärent — die Mission-Ladung (oben zurückgegeben) gleich wieder buchen. Nur unter Mission: ohne sie nähme `zusatzaktionVorbuchen` bei
-        // wieder offener Hauptaktion („Hauptaktion zuerst") genau die eben zurückgegebene Hauptaktion.
-        if (!_missionBeleg && !_istPlatzieren && room.engine.missionLockActive(pi)) _missionBeleg = room.engine.zusatzaktionVorbuchen(pi);
-      }
+      _alsZusatzaktionVerbuchen();
     }
 
     let actualZoneSlot = zoneSlot;
