@@ -84,6 +84,7 @@ module.exports = {
       const geht = ctx.leavingCard || ctx.card;   // ohne `leavingCard`: Umzug der eigenen Karte (`_onlyCard`)
       await syncBishopNegation(ctx._engine, geht.name === CARD_NAME ? geht.id : undefined);
     },
+    onHeroRevive: async (ctx) => { await syncBishopNegation(ctx._engine); },   // ein zurückgekehrter Gegner-Hero ist sofort negiert
     onTurnStart: async (ctx) => { await syncBishopNegation(ctx._engine); },
     onTurnEnd: async (ctx) => { await syncBishopNegation(ctx._engine); },
     onCreatureDeath: async (ctx) => { await syncBishopNegation(ctx._engine); },

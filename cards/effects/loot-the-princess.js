@@ -31,7 +31,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, heroCanBeEquipped } = require('./_hooks');
-const { istUmhaengbaresEquip, darfAn, umhaengFreieZonen } = require('./_equip-shared');
+const { istUmhaengbaresEquip, istAngelegtesArtefakt, darfAn, umhaengFreieZonen } = require('./_equip-shared');
 const { ausgegrauteRestkarten } = require('./_target-dim-shared');
 
 const CARD_NAME = 'Loot the Princess';
@@ -53,7 +53,7 @@ function _targetControllerIdx(gs, target) {
 /** Ist `inst` Beute dieser Art (Equip-Artifact oder angehängter Spell) am Helden eines Gegners — ohne Rücksicht darauf, ob der Nutzer sie tragen kann? */
 function istBeuteArt(engine, pi, inst) {
   if (!inst || inst.zone !== 'support' || inst.faceDown) return false;
-  if (inst.counters?._cardinalImmune || inst.counters?.treatAsEquip || inst.counters?._keinEquip || inst.counters?.immovable) return false;
+  if (inst.counters?._cardinalImmune || inst.counters?._keinEquip || inst.counters?.immovable) return false;
   if (engine.isTokenCard(inst)) return false;
   const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
   if (!cd || hasCardType(cd, 'Creature')) return false;
@@ -61,7 +61,7 @@ function istBeuteArt(engine, pi, inst) {
   const traeger = engine.gs.players[seite]?.heroes?.[inst.heroIdx];
   if (!traeger?.name || traeger.hp <= 0) return false;
   if (!engine.opponentsOf(pi).includes(engine.kontrolleurVonHeld(seite, inst.heroIdx))) return false;   // „an opponent's Hero"
-  if (hasCardType(cd, 'Artifact')) return istUmhaengbaresEquip(engine, inst) && engine.isEquipInZone(inst.name, inst);
+  if (hasCardType(cd, 'Artifact') || inst.counters?.treatAsEquip) return istUmhaengbaresEquip(engine, inst) && istAngelegtesArtefakt(engine, inst);   // auch Heroes, die ausdrücklich als Equip zählen
   return hasCardType(cd, 'Spell');                                                                       // angehängter Spell
 }
 

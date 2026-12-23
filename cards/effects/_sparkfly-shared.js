@@ -502,6 +502,7 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
     await engine.meldeRueckgabeAufHand(pi, [{ inst: targetInst, seite: owner, heroIdx: heroIdx ?? -1, slot: zoneSlot, zone }], { returnedBy: pi, by: sourceName, zugangGemeldet: true });
   }
 
+  if (zone === 'support') await engine._checkIdentityAnchors?.();   // gestohlene Gestalt des Shapeshifters: er verwandelt sich sofort zurück
   engine.sync();
   return true;
 }

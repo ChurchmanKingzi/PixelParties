@@ -125,7 +125,7 @@ async function nimmKontrolle(engine, inst) {
   if (!hero?.name || hero.hp <= 0 || !hero.statuses?.[STATUS_NAME]) return false;
   const pi = anhaenger(engine, inst);
   if (gs.activePlayer !== pi) return false;
-  if (hero.charmedBy != null || hero.permaControlBy != null || hero.controlledBy != null) return false;   // schon übernommen (auch vom Anhänger selbst)
+  if (engine.istTemporaerGesteuert(hero) || engine.heroSideOf(owner, hero) === pi || hero.controlledBy != null) return false;   // schon übernommen (auch vom Anhänger selbst)
   if (!inst.counters) inst.counters = {};
   // Spielgestalter-Entscheidung 19.11.2026: pro Zug und Wirt höchstens EINE Prüfung der Effekt-Vorbedingungen (Erste-Runden-Schutz, Resistance, Effekt-Immunität). Scheiterte sie in diesem Zug, wird nicht erneut
   // versucht (sonst ließe sich Resistance „einmal pro Zug" umgehen: der zweite Versuch wäre nicht mehr geblockt); sie gelang, setzt sich dieselbe Übernahme nach einer Unterbrechung durch Status-Immunität
@@ -234,9 +234,9 @@ module.exports = {
     // der Immunitäts-Buff des ANHÄNGERS den übernommenen Helden vor dem Status, der die Übernahme trägt, und sie erlösche im selben Augenblick, in dem sie beginnt.
     kontrolleAls(engine, inst, seite, heroIdx) {
       const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
-      if (!hero || hero.charmedBy == null || hero.permaControlBy != null) return null;
+      if (!hero || !engine.istTemporaerGesteuert(hero)) return null;
       if (hero.statuses?.charmed?.quelle !== CARD_NAME && !inst.counters?._ordersUebernimmt) return null;   // eine fremde Übernahme (Love Shot, Charme …) bleibt, wie sie ist
-      return seite;
+      return hero.permaControlBy ?? seite;
     },
     // 19.11.2026: der Status ist (wieder) aktiv — die Übernahme soll jetzt beginnen, wenn der Anhänger am Zug ist (`kontrolleAbgleichen`, asynchron in den Haken).
     einsetzen(engine, inst) {
@@ -245,10 +245,9 @@ module.exports = {
     },
     ruhen(engine, inst, hero) {
       if (inst.counters) delete inst.counters._ordersNeu;
-      if (hero.charmedBy != null && hero.statuses?.charmed?.quelle === CARD_NAME && hero.permaControlBy == null) {
+      if (hero.charmedBy != null && hero.statuses?.charmed?.quelle === CARD_NAME) {
         // engine-direkt-ok: Kontrolle endet (der Status ruht) — Aufräumen der eigenen Kontroll-Marke
-        delete hero.charmedBy; delete hero.charmedFromOwner; delete hero.charmedHeroIdx;
-        delete hero.statuses.charmed; delete hero._kontrollRechte;
+        engine.zeitweiseKontrolleBeenden(hero);
       }
     },
   },
@@ -357,8 +356,7 @@ module.exports = {
       const hero = engine.gs.players[owner]?.heroes?.[heroIdx];
       if (hero?.charmedBy != null && hero.statuses?.charmed?.quelle === CARD_NAME) {
         // engine-direkt-ok: Kontrolle endet mit den Karten (Aufräumen der eigenen Kontroll-Marke)
-        delete hero.charmedBy; delete hero.charmedFromOwner; delete hero.charmedHeroIdx;
-        delete hero.statuses.charmed; delete hero._kontrollRechte;
+        engine.zeitweiseKontrolleBeenden(hero);
       }
       engine.log('masters_orders_cleansed', { target: hero?.name, copies: kopien.length });
       engine.sync();
@@ -378,10 +376,9 @@ module.exports = {
       const hero = gs.players[owner]?.heroes?.[heroIdx];
       if (!hero?.name) return;
       if (kopienAmWirt(engine, owner, heroIdx, card).length > 0) return;
-      if (hero.charmedBy != null && hero.statuses?.charmed?.quelle === CARD_NAME && hero.permaControlBy == null) {
+      if (hero.charmedBy != null && hero.statuses?.charmed?.quelle === CARD_NAME) {
         // engine-direkt-ok: Kontrolle endet mit der letzten Kopie (Aufräumen)
-        delete hero.charmedBy; delete hero.charmedFromOwner; delete hero.charmedHeroIdx;
-        delete hero.statuses.charmed; delete hero._kontrollRechte;
+        engine.zeitweiseKontrolleBeenden(hero);
       }
       if (hero.statuses?.[STATUS_NAME]) {
         delete hero.statuses[STATUS_NAME];   // engine-direkt-ok: Aufräumen — der Anhängsel-Status fällt mit der letzten Kopie (Hook unten)

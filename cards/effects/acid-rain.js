@@ -128,7 +128,7 @@ module.exports = {
       const effectiveHandSize = (turnPs.hand || []).length - spellStillInHand;
       const canDelete = effectiveHandSize >= 2;
       // „one of their Heroes' free Support Zones“: lebende Heroes; ★ W61a: Helden mit Diver Helmet sind von Areas ausgenommen → ihre Zonen zählen nicht.
-      const zoneOpts = { aliveOnly: true, excludeHero: (hi) => engine.heldIstVonAreasAusgenommen(turnPlayer, hi) };
+      const zoneOpts = { aliveOnly: true, excludeHero: (hi, seite) => engine.heldIstVonAreasAusgenommen(seite, hi) };
       const canPlaceToken = countFreeZones(gs, turnPlayer, zoneOpts) > 0;
 
       if (!canDelete && !canPlaceToken) {

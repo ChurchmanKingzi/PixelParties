@@ -72,7 +72,7 @@ module.exports = {
       const tp = ctx.activePlayer;
       if (!isSeat(engine, tp)) return;
       if (engine.spielerIstVonAreasAusgenommen(tp)) return;   // W82 (Shipwrecked): der Zugspieler ist von Areas ausgenommen
-      const ziele = [...engine.getHeroTargets(tp), ...engine.getCreatureTargets(tp)].filter(t => !helmGeschuetzt(engine, t));
+      const ziele = [...engine.getControlledHeroTargets(tp), ...engine.getCreatureTargets(tp)].filter(t => !helmGeschuetzt(engine, t));
       if (ziele.length === 0) return;
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: ctx.cardOwner });
       // pflichtwahl: der Text sagt „must choose" — kein Abbruch

@@ -46,6 +46,7 @@ function canSummonReduced(engine, feld, calaHi, name) {
   const cd = engine._getCardDB()[name];
   if (!cd) return false;
   const reduced = { ...cd, level: Math.max(0, (cd.level || 0) - 1) };   // stufe-ok: Kreatur (Chaorc), Senkung um 1 auf der Rohstufe
+  if (require('./_summon-eligibility').heroActionLocked(engine, engine.kontrolleurVonHeld(feld, calaHi), calaHi, feld)) return false;   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
   if (!engine.heroMeetsLevelReq(feld, calaHi, reduced)) return false;
   if (!engine.isCreatureSummonable(name, feld, calaHi, { _bypassBeforeSummon: true })) return false;
   return true;
@@ -160,7 +161,7 @@ module.exports = {
         // DIESEM Effekt, nicht in den Kosten der beschworenen Karte.
         const summon = await engine.summonCreatureWithHooks(
           chosen.name, feld, calaHi, slot,   // Kontrolle statt Seite (Styx 28.9.): physische Seite des Helden
-          { source: CARD_NAME, fromHand: chosen.source !== 'deck', ...(feld !== pi ? { controller: pi } : {}), hookExtras: chosen.source === 'deck' ? engine.deckHookExtras({ _tributePaid: true }) : { _tributePaid: true } },
+          { source: CARD_NAME, alsZusatzaktion: true, fromHand: chosen.source !== 'deck', ...(feld !== pi ? { controller: pi } : {}), hookExtras: chosen.source === 'deck' ? engine.deckHookExtras({ _tributePaid: true }) : { _tributePaid: true } },
         );
         if (!summon?.inst) {
           // Placement fizzled — refund the fetched card.

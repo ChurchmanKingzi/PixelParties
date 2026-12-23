@@ -84,7 +84,7 @@ module.exports = {
 
     // 1. Wiederbelebung mit fester Obergrenze.
     const ok = await engine.actionReviveHero(owner, heroIdx, REVIVE_HP, {
-      maxHpCap: REVIVE_HP,
+      maxHpCap: REVIVE_HP, hpFest: true,   // „current and max HP … cannot be increased in any way": auch keine Überheilung (Nao)
       source: CARD_NAME,
       animationType: 'poison_splash',
     });

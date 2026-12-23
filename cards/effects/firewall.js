@@ -55,14 +55,12 @@ async function burnAllOpponentTargets(engine, ctx) {
   const gs = engine.gs;
   const pi = ctx.cardOwner;
   const oppIdx = engine.opponentOf(pi);
-  const ops = gs.players[oppIdx];
   const db = engine._getCardDB();
   let burned = 0;
-  for (let hi = 0; hi < (ops?.heroes || []).length; hi++) {
-    const h = ops.heroes[hi];
+  for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(oppIdx)) {   // „targets your opponent controls": Kontrolle statt Spalte
     if (!h?.name || h.hp <= 0 || h.statuses?.burned) continue;
-    engine._broadcastEvent('play_zone_animation', { type: 'flame_strike', owner: oppIdx, heroIdx: hi, zoneSlot: -1 });
-    await engine.addHeroStatus(oppIdx, hi, 'burned', { permanent: true, appliedBy: pi, _skipReactionCheck: true, source: CARD_NAME });
+    engine._broadcastEvent('play_zone_animation', { type: 'flame_strike', owner: physOwner, heroIdx: hi, zoneSlot: -1 });
+    await engine.addHeroStatus(physOwner, hi, 'burned', { permanent: true, appliedBy: pi, _skipReactionCheck: true, source: CARD_NAME });
     burned++;
   }
   for (const inst of engine.cardInstances) {
@@ -70,7 +68,7 @@ async function burnAllOpponentTargets(engine, ctx) {
     const cd = engine.getEffectiveCardData?.(inst) || db[inst.name];
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     if ((inst.counters?.currentHp ?? cd.hp ?? 1) <= 0 || inst.counters?.burned) continue;
-    engine._broadcastEvent('play_zone_animation', { type: 'flame_strike', owner: oppIdx, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
+    engine._broadcastEvent('play_zone_animation', { type: 'flame_strike', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
     const applied = await engine.applyCreatureStatus(inst, 'burned', { sourceOwner: pi, source: CARD_NAME });
     if (applied) { burned++; engine.log('creature_burned', { card: inst.name, owner: inst.owner, by: CARD_NAME }); }
   }

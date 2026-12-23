@@ -18,7 +18,7 @@
 //  keine Abfrage.
 //  Beschwoerung wie bei Tamed Primordium: echte Beschwoerung als Zusatzaktion
 //  (`eligibleSummonZones` mit `alsAktion`, Kontrolle statt Seite,
-//  `onAnyActionResolved` mit `isAdditional`), kein Levellimit.
+//  `alsZusatzaktion`), kein Levellimit.
 //  Direkt nach der Beschwoerung: 80 normaler Schaden (Typ „creature", Quelle
 //  Salt Ray) auf die neue Creature — sie kann daran sterben — und ihr
 //  eigener Todes-Effekt ist negiert (`_todEffekteGesperrt`, ausgewertet in
@@ -91,7 +91,7 @@ async function loeseAus(ctx, inst) {
 
   await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
   const neu = await engine.summonFromPile(pi, 'hand', res.cardName, zone.heroIdx, zone.slotIdx, {
-    source: CARD_NAME, sourceOwner: pi, heldSeite: zone.owner,
+    source: CARD_NAME, sourceOwner: pi, heldSeite: zone.owner, alsZusatzaktion: true,
   });
   if (!neu) return;
 
@@ -109,10 +109,6 @@ async function loeseAus(ctx, inst) {
     await engine.actionDealCreatureDamage({ name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx }, neu, SCHADEN, 'creature', { sourceOwner: pi, canBeNegated: true });
   }
   await engine._delay(Math.max(0, ANIM_MS - TREFFER_NACH_MS));
-  await engine.runHooks('onAnyActionResolved', {
-    actionType: 'creature', playerIdx: pi, cardName: res.cardName, playedCardName: res.cardName, heroIdx: zone.heroIdx,
-    isAdditional: true, isInherent: false, isFree: false, _skipReactionCheck: true,
-  });
   engine.log('salt_ray_summon', { player: ps.username, card: res.cardName });
   engine.sync();
 }

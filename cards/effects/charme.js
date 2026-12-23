@@ -17,7 +17,7 @@
 const { loadCardEffect } = require('./_loader');
 // ★ v1196: das Uebernahme-Verfahren liegt im gemeinsamen Modul —
 // „Charme" Lv3, „Love Shot" und „Golden Apple" lesen dieselben Schritte.
-const { temporaereKontrolle } = require('./_charm-shared');
+const { temporaereKontrolle, uebernehmbareHelden } = require('./_charm-shared');
 const { opponentOfGs } = require('./_opp');
 
 module.exports = {
@@ -163,7 +163,7 @@ module.exports = {
     if (level >= 3) {
       // Lv3: need opponent hero alive (Main Phase only)
       if (!isMainPhase) return false;
-      return (ops.heroes || []).some(h => h?.name && h.hp > 0 && !h.charmedBy);
+      return uebernehmbareHelden(gs, oi).length > 0;
     } else if (level >= 2) {
       // Lv2: opponent must have 1+ cards in hand (Main Phase only)
       if (!isMainPhase) return false;
@@ -215,8 +215,10 @@ function zurueckmischGesperrt(engine, pi, script) {
 
 function _getOpponentActivatableAbilities(gs, pi, engine, host = null) {
   const oi = opponentOfGs(gs, pi);
-  const ops = gs.players[oi];
   const results = [];
+  // „an Ability attached to an opponent's Hero": die Helden, die der Gegner KONTROLLIERT — auch der eigene, den er gestohlen hat (Spielgestalter 23.12.2026).
+  const helden = (engine?.heroesControlledBy(oi) || []).filter(h => h.hero.hp > 0).sort((a, b) => (a.physOwner === oi ? 0 : 1) - (b.physOwner === oi ? 0 : 1));
+  const heldVon = (seite, hi) => helden.find(h => h.physOwner === seite && h.heroIdx === hi)?.hero;
   // ★ Al 18.12.2026: „In Runde 1 kann ich Charme einsetzen, um in der Action-Phase eine gegnerische Adventurousness zu aktivieren (oder generell, um aktive
   // Effekte zu aktivieren) — das schlägt dann aber stumm fehl. Es sollte gar nicht erst angeboten werden." Die gegnerischen Abilities sind in Runde 1 durch die
   // Erste-Runden-Immunität geschützt; die Engine zog die Wahl nach dem Klick wieder ab (`_ersterZugZielAbziehen`) und Charme verpuffte ohne Wirkung. Darum gibt es
@@ -228,9 +230,8 @@ function _getOpponentActivatableAbilities(gs, pi, engine, host = null) {
   // 5.8.: Cloak SOLL ausleihbar sein und erhoeht dann den Angriffswert
   // des CHARME-Helden. Sie liefert ihren Effekt ueber `onEquipEffect`
   // statt `onFreeActivate`, deshalb die eigene Schleife.
-  for (const st of (engine?.collectSupportZoneAbilities?.(oi) || [])) {
-    const h = ops.heroes?.[st.heroIdx];
-    if (!h?.name || h.hp <= 0) continue;
+  for (const st of (engine?.collectSupportZoneAbilities?.(null) || [])) {
+    if (!heldVon(st.owner, st.heroIdx)) continue;
     const script = loadCardEffect(st.cardName);
     if (!script?.onEquipEffect) continue;
     if (zurueckmischGesperrt(engine, pi, script)) continue;
@@ -241,16 +242,14 @@ function _getOpponentActivatableAbilities(gs, pi, engine, host = null) {
     if (gs.hoptUsed?.[`free-ability:${st.cardName}:${pi}`] === gs.turn) continue;
     results.push({
       abName: st.cardName, script, isFree: true, isAction: false,
-      ownerHeroIdx: st.heroIdx, zoneIdx: st.slotIdx, level: 1,
+      seite: st.owner, ownerHeroIdx: st.heroIdx, zoneIdx: st.slotIdx, level: 1,
       fromSupport: true, sourceInst: st.inst,
     });
   }
 
-  for (let hi = 0; hi < (ops.heroes || []).length; hi++) {
-    const h = ops.heroes[hi];
-    if (!h?.name || h.hp <= 0) continue;
+  for (const { physOwner: seite, heroIdx: hi, hero: h } of helden) {
     // 24.10.: auch die Stapel in den Support Zonen des Gegners (Xal, Xalibur) — „as if they were Ability Zones".
-    for (const _e of engine._aktivierungsStapel(oi, hi)) {
+    for (const _e of engine._aktivierungsStapel(seite, hi)) {
       const zi = _e.zi;
       const slot = _e.slot || [];
       const inSupport = _e.zoneKind === 'support';
@@ -310,7 +309,7 @@ function _getOpponentActivatableAbilities(gs, pi, engine, host = null) {
         } catch { erlaubt = true; }
         if (!erlaubt) continue;
       }
-      results.push({ abName, abLevel: slot.length, ownerHeroIdx: hi, zoneIdx: zi, heroName: h.name, script, isFree, ...(inSupport ? { inSupportZone: true } : {}) });
+      results.push({ abName, abLevel: slot.length, seite, ownerHeroIdx: hi, zoneIdx: zi, heroName: h.name, script, isFree, ...(inSupport ? { inSupportZone: true } : {}) });
     }
   }
   return results;
@@ -346,8 +345,8 @@ async function _activateLv1(engine, gs, pi, heroIdx, hero, oi, ops, feld = pi) {
   // 24.10.: Abilities in Support Zonen (Xal, Xalibur) tragen wie Cloak of Edge die Zonenart `equip` — der Client hebt sie dann in der Support Zone hervor.
   const imSupport = (ab) => !!(ab.fromSupport || ab.inSupportZone);
   const targetId = (ab) => imSupport(ab)
-    ? `equip-${oi}-${ab.ownerHeroIdx}-${ab.zoneIdx}`
-    : `ability-${oi}-${ab.ownerHeroIdx}-${ab.zoneIdx}`;
+    ? `equip-${ab.seite}-${ab.ownerHeroIdx}-${ab.zoneIdx}`
+    : `ability-${ab.seite}-${ab.ownerHeroIdx}-${ab.zoneIdx}`;
   const targets = abilities.map(ab => ({
     id: targetId(ab),
     // `type` MUSS der ZONE folgen, nicht dem Regeltyp — der Client
@@ -355,7 +354,7 @@ async function _activateLv1(engine, gs, pi, heroIdx, hero, oi, ops, feld = pi) {
     // hervor. Mit `type: 'ability'` fand der Picker die Cloak in der
     // Support-Zone nicht (Als Befund 5.8.).
     type: imSupport(ab) ? 'equip' : 'ability',
-    owner: oi,
+    owner: ab.seite,
     heroIdx: ab.ownerHeroIdx,
     slotIdx: ab.zoneIdx,
     cardName: ab.abName,
@@ -408,10 +407,10 @@ async function _activateLv1(engine, gs, pi, heroIdx, hero, oi, ops, feld = pi) {
   const stapelArt = (selectedAb.fromSupport || selectedAb.inSupportZone) ? 'support' : 'ability';
   const kette = await engine.executeCardWithChain({
     cardName: selectedAb.abName, owner: pi, heroIdx, cardType: 'Ability', goldCost: 0, resolve: null, fromBoard: true,
-    abilityZone: { heroOwner: oi, heroIdx: selectedAb.ownerHeroIdx, zoneIdx: selectedAb.zoneIdx, zoneKind: stapelArt, level: selectedAb.abLevel },
+    abilityZone: { heroOwner: selectedAb.seite, heroIdx: selectedAb.ownerHeroIdx, zoneIdx: selectedAb.zoneIdx, zoneKind: stapelArt, level: selectedAb.abLevel },
   });
   const surpriseNeg = kette.negated ? null
-    : await engine._checkSurpriseOnAbilityActivation(pi, selectedAb.ownerHeroIdx, selectedAb.zoneIdx, selectedAb.abName, oi, stapelArt);
+    : await engine._checkSurpriseOnAbilityActivation(pi, selectedAb.ownerHeroIdx, selectedAb.zoneIdx, selectedAb.abName, selectedAb.seite, stapelArt);
   if (kette.negated || surpriseNeg?.negateEffect) {
     engine.log('charme_copy_negated', { player: gs.players[pi].username, ability: selectedAb.abName });
     engine.sync();
@@ -420,7 +419,7 @@ async function _activateLv1(engine, gs, pi, heroIdx, hero, oi, ops, feld = pi) {
   // Stufe NACH der Kette (Idol nimmt die oberste Kopie weg): die Wirkung folgt der gesenkten Stufe, die Kosten bleiben die der Stufe beim Aktivieren (`ctx.kostenStufe`).
   let abLevel = selectedAb.abLevel;
   if (!selectedAb.fromSupport) {
-    const st = engine.abilityStapelAn(oi, selectedAb.ownerHeroIdx, stapelArt, selectedAb.zoneIdx);
+    const st = engine.abilityStapelAn(selectedAb.seite, selectedAb.ownerHeroIdx, stapelArt, selectedAb.zoneIdx);
     if (st && st.length > 0 && st[0] === selectedAb.abName) abLevel = st.length;
   }
   const idolPflicht = abLevel < selectedAb.abLevel;   // gesenkte Auflösung = Pflicht, kein Abbrechen (Al)
@@ -626,15 +625,10 @@ async function _activateLv2(engine, gs, pi, heroIdx, hero, oi, ops) {
 // ═══════════════════════════════════════════
 
 async function _activateLv3(engine, gs, pi, heroIdx, hero, oi, ops) {
-  const heroTargets = [];
-  for (let hi = 0; hi < (ops.heroes || []).length; hi++) {
-    const h = ops.heroes[hi];
-    if (!h?.name || h.hp <= 0 || h.charmedBy != null) continue;
-    heroTargets.push({
-      id: `hero-${oi}-${hi}`,
-      type: 'hero', owner: oi, heroIdx: hi, cardName: h.name,
-    });
-  }
+  // „an opponent's Hero": was er KONTROLLIERT — auch der eigene Held, den er dauerhaft gestohlen hat (Spielgestalter 23.12.2026).
+  const heroTargets = uebernehmbareHelden(gs, oi).map(h => ({
+    id: `hero-${h.owner}-${h.heroIdx}`, type: 'hero', owner: h.owner, heroIdx: h.heroIdx, cardName: h.heroName,
+  }));
 
   if (heroTargets.length === 0) return false;
 
@@ -655,7 +649,7 @@ async function _activateLv3(engine, gs, pi, heroIdx, hero, oi, ops) {
   const sel = heroTargets.find(t => t.id === picked[0]);
   if (!sel) return false;
 
-  const targetHero = ops.heroes[sel.heroIdx];
+  const targetHero = gs.players[sel.owner]?.heroes?.[sel.heroIdx];
   if (!targetHero?.name) return false;
 
   // Turn-1 protection: hero is protected — fizzle
@@ -673,7 +667,7 @@ async function _activateLv3(engine, gs, pi, heroIdx, hero, oi, ops) {
   // onStatusApplied listener, but the `charmedBy` flag itself would
   // stick — leaving the hero half-charmed).
   const effectCtx = {
-    playerIdx: oi, heroIdx: sel.heroIdx, hero: targetHero,
+    playerIdx: sel.owner, heroIdx: sel.heroIdx, hero: targetHero,
     effectType: 'charm', cancelled: false, _skipReactionCheck: true,
   };
   await engine.runHooks('beforeHeroEffect', effectCtx);
@@ -690,7 +684,7 @@ async function _activateLv3(engine, gs, pi, heroIdx, hero, oi, ops) {
   // Invisibility Cloak). `charmed` laeuft bewusst NICHT ueber
   // `addHeroStatus` (kein Katalogstatus), also steht der Riegel hier
   // von Hand. `oi`/`sel.heroIdx` ist der betroffene Held.
-  if (engine.hasEffectImmunity?.(oi, sel.heroIdx, null)) {
+  if (engine.hasEffectImmunity?.(sel.owner, sel.heroIdx, null)) {
     engine.log('effect_immunity', { hero: targetHero.name, status: 'charmed' });
     engine.sync();
     return true;
@@ -706,7 +700,7 @@ async function _activateLv3(engine, gs, pi, heroIdx, hero, oi, ops) {
   // („It and its Support Zones are unaffected") — beides der
   // Grundfall, also keine Marke und `supportZonesLocked: true`.
   await temporaereKontrolle(engine, {
-    controllerPi: pi, ownerPi: oi, heroIdx: sel.heroIdx,
+    controllerPi: pi, ownerPi: sel.owner, heroIdx: sel.heroIdx,
     sourceName: 'Charme', supportZonesLocked: true,
   });
 
@@ -716,7 +710,7 @@ async function _activateLv3(engine, gs, pi, heroIdx, hero, oi, ops) {
   });
 
   engine._broadcastEvent('play_zone_animation', {
-    type: 'heal_sparkle', owner: oi, heroIdx: sel.heroIdx, zoneSlot: -1,
+    type: 'heal_sparkle', owner: sel.owner, heroIdx: sel.heroIdx, zoneSlot: -1,
   });
 
   engine.sync();

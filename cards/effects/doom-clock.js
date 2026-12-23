@@ -46,6 +46,10 @@ module.exports = {
       await ctx._engine.placeArea(ctx.cardOwner, ctx.card);
     },
 
+    // Anzeige beim Kommen und Gehen einer Uhr nachziehen — sonst zeigte eine neue Uhr den Stand der alten.
+    onCardEnterZone: (ctx) => { if (ctx.enteringCard?.id === ctx.card.id && ctx.toZone === 'area') D.syncDisplay(ctx._engine); },
+    onCardLeaveZone: (ctx) => { if (ctx.cardZone === 'area' && (ctx.leavingCard || ctx.card).id === ctx.card.id) D.syncDisplay(ctx._engine, ctx.card); },
+
     /**
      * Rundenende: der ZUGSPIELER legt je einen Counter auf JEDE offene
      * Uhr. Der Hook feuert einmal pro Uhr-Instanz — damit nicht jede

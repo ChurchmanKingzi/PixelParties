@@ -180,15 +180,8 @@ module.exports = {
   canActivate(gs, pi) {
     const ps = gs.players[pi];
     if (!ps) return false;
-    // At least one own alive Hero OR at least one own face-up Creature.
-    for (const h of (ps.heroes || [])) {
-      if (h?.name && h.hp > 0) return true;
-    }
-    // (Creatures handled below — searching cardInstances requires the
-    // engine reference which `canActivate` doesn't get; getValidTargets
-    // covers it. The hero check alone is enough to greenlight the
-    // Artifact in hand whenever the caster has any live hero, which
-    // they normally always do.)
+    // At least one alive Hero you control OR at least one face-up Creature you control.
+    if (module.exports.getValidTargets(gs, pi, gs._engineRef).length > 0) return true;
     return false;
   },
 
@@ -197,23 +190,9 @@ module.exports = {
     const targets = [];
     if (!ps) return targets;
 
-    // Own alive Heroes.
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      const hero = ps.heroes[hi];
-      if (!hero?.name || hero.hp <= 0) continue;
-      // Kontrolle statt Seite (Styx 28.9.): vom Gegner uebernommene
-      // eigene Helden sind kein „target you control". Uebernommene
-      // Gegnerhelden bleiben aussen vor — der untargetable-Status
-      // verfaellt zum Zugbeginn der physischen Seite (Engine).
-      if ((hero.charmedBy ?? hero.permaControlBy ?? pi) !== pi) continue;
-      targets.push({
-        id: `hero-${pi}-${hi}`,
-        type: 'hero',
-        owner: pi,
-        heroIdx: hi,
-        cardName: hero.name,
-      });
-    }
+    // Lebende Helden, die der Wirker KONTROLLIERT (auch übernommene Gegnerhelden: der Schutz steht mit Frist am Helden, `addHeroTargetBlocker`); nicht die, die gegen
+    // seine eigenen Karten immun sind (Golden Apple & Co.).
+    if (engine) targets.push(...engine.getControlledHeroTargets(pi, { ausserImmun: true }));
 
     // Own Creatures in support zones (controller-side, face-up).
     if (engine) {

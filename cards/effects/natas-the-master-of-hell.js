@@ -27,7 +27,6 @@
 //    Negated-STATUS auf Helden/Kreaturen zaehlt nicht (Ruling).
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Natas, the Master of Hell';
 const PLAN = "The Master's Plan";
@@ -48,7 +47,7 @@ function buildPoisonTargets(engine) {
       if (inst.owner !== pIdx || inst.zone !== 'support') continue;
       if (inst.faceDown) continue;
       const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-      if (!cd || !hasCardType(cd, 'Creature')) continue;
+      if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // auch Puppets („can still be chosen like one")
       if (!engine.canApplyCreatureStatus(inst, 'poisoned')) continue;
       targets.push({
         id: `equip-${pIdx}-${inst.heroIdx}-${inst.zoneSlot}`,

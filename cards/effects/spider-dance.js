@@ -79,7 +79,7 @@ module.exports = {
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([name, count]) => ({ name, source: 'deck', count }));
 
-      if (N > 0 && surpriseGallery.length > 0 && !engine._isSearchBlocked(pi)) {
+      if (N > 0 && surpriseGallery.length > 0 && !engine._isSearchBlocked(pi) && !require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) {
         const cap = Math.min(N, surpriseGallery.length);
         const pickResult = await engine.promptGeneric(pi, {
           type: 'cardGalleryMulti',

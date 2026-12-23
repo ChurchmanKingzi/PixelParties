@@ -36,6 +36,18 @@ function deckTeiltZone(engine, pi, heroIdx, feld = pi) {
   return false;
 }
 
+/** Hat das Deck eine Creature, die dieser Held jetzt als Illusion legen könnte (Stufe, Beschwörungssperre, Platzier-Regel)? Dieselben Fragen wie die Galerie in `onPlay`. */
+function deckHatIllusion(engine, pi, heroIdx, feld = pi) {
+  if (!engine) return true;
+  const cardDB = engine._getCardDB();
+  const maxLevel = Math.max(1, Math.min(engine.effectiveSchoolLevelForCaster('Magic Arts', pi, heroIdx, feld), 3));
+  return [...new Set(engine.gs.players[pi]?.mainDeck || [])].some(cn => {
+    const cd = cardDB[cn];
+    return !!cd && isSummonablePileCreature(cd) && engine.effectiveCardLevel(cd, pi) <= maxLevel
+      && engine.platzierbar(cn, pi, { seite: feld, heroIdx, quelle: 'deck' });
+  });
+}
+
 module.exports = {
   // ★ W14b (Q162, Al: „Ja, soll er ablehnen können"): die Ja/Nein-Frage „your opponent MAY draw …" (Engine `_illusionenZurueck`) geht an den GEGNER.
   // CPU: annehmen, ausser ein Deck-Out droht (weniger Karten im Deck als zu ziehen). Titel der Frage = Kartenname.
@@ -51,6 +63,7 @@ module.exports = {
   canPlayWithHero(gs, pi, heroIdx, cd, engine) {
     // Spielgestalter 22.12.2026: „of the user" gilt auch für einen geliehenen Wirker — SEINE Zonen auf seiner Brettseite (die Creature beherrscht der Spieler des Zaubers).
     const feld = heldSeite(gs, pi, heroIdx);
+    if (!deckHatIllusion(engine, pi, heroIdx, feld)) return false;
     return (gs.players[feld]?.supportZones?.[heroIdx] || []).some(slot => (slot || []).length === 0)
       || deckTeiltZone(engine, pi, heroIdx, feld);   // W62a: oder (Alice-Teilung) eine Deck-Kreatur teilt eine Zone dieses Helden
   },
@@ -62,7 +75,8 @@ module.exports = {
       ? engine.heroesControlledBy(playerIdx).map(h => ({ seite: h.physOwner, hi: h.heroIdx, hero: h.hero }))
       : (gs.players[playerIdx].heroes || []).map((hero, hi) => ({ seite: playerIdx, hi, hero }));
     return seiten.some(({ seite, hi, hero }) => hero?.name && hero.hp > 0
-      && ((gs.players[seite].supportZones?.[hi] || []).some(slot => (slot || []).length === 0) || deckTeiltZone(engine, playerIdx, hi, seite)));   // W62a: frei oder geteilt
+      && ((gs.players[seite].supportZones?.[hi] || []).some(slot => (slot || []).length === 0) || deckTeiltZone(engine, playerIdx, hi, seite))   // W62a: frei oder geteilt
+      && deckHatIllusion(engine, playerIdx, hi, seite));
   },
 
   hooks: {

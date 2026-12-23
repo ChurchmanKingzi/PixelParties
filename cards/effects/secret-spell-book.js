@@ -150,6 +150,7 @@ function zonenFuer(engine, pi, inst, art) {
 /** Kontrolle OHNE Umsetzen: die Karte bleibt liegen, handelt aber für `pi`. */
 function kontrolleInPlace(engine, pi, inst) {
   if (inst.stolenBy != null) { delete inst.stolenBy; delete inst.stolenFromOwner; }       // vorübergehender Diebstahl wird dauerhaft
+  if (inst.counters) delete inst.counters.crossSideControlled;
   if (inst.owner === pi) { inst.controller = pi; return; }                                // liegt schon bei mir
   engine.markiereSeitenfremd(inst, pi);
 }

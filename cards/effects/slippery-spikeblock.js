@@ -39,11 +39,9 @@ module.exports = {
       if (!slipperyOnMoveGate(ctx)) return;
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
-      const oi = engine.opponentOf(pi);
-      const oppPs = engine.gs.players[oi];
-      const myHeroIdx = ctx.card.heroIdx;
-      const oppHero = oppPs?.heroes?.[myHeroIdx];
-      if (!oppHero?.name || oppHero.hp <= 0) return;
+      const gegenueber = engine.gegenueberHeld(ctx.card, pi);   // „the opponent's Hero in the same position": Brettseite gegenüber, vom Gegner kontrolliert
+      if (!gegenueber) return;
+      const { owner: oi, heroIdx: myHeroIdx, hero: oppHero } = gegenueber;
 
       // Ice-block crash animation on the opp Hero, then 80 damage.
       // Visual sequence is timed so the impact frame lines up with the

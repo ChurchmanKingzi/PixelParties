@@ -97,21 +97,22 @@ function platzierte(engine, held, by = null) {
  * Gefuehrt wird die Liste am SPIELER (nicht an der Karte), weil genau
  * das die Sperre beschreibt: seine Wahl in diesem Zug.
  */
-function schonGewaehlt(engine, pi, heroIdx) {
+function schonGewaehlt(engine, pi, owner, heroIdx) {
   const ps = engine?.gs?.players?.[pi];
   if (!ps || ps._rhabiChosenTurn !== engine.gs.turn) return false;
-  return (ps._rhabiChosenHeroes || []).includes(heroIdx);
+  return (ps._rhabiChosenHeroes || []).includes(`${owner}:${heroIdx}`);
 }
 
 /** Wahl vermerken (s.o.). */
-function merkeWahl(engine, pi, heroIdx) {
+function merkeWahl(engine, pi, owner, heroIdx) {   // Brettseite + Held: ein gestohlener Held kann denselben Index haben wie einer der Gegnerspalte
   const ps = engine?.gs?.players?.[pi];
   if (!ps) return;
   if (ps._rhabiChosenTurn !== engine.gs.turn) {
     ps._rhabiChosenTurn = engine.gs.turn;
     ps._rhabiChosenHeroes = [];
   }
-  if (!ps._rhabiChosenHeroes.includes(heroIdx)) ps._rhabiChosenHeroes.push(heroIdx);
+  const key = `${owner}:${heroIdx}`;
+  if (!ps._rhabiChosenHeroes.includes(key)) ps._rhabiChosenHeroes.push(key);
 }
 
 /** Erster freier Slot in den Support Zones eines Helden, sonst -1. */
@@ -137,14 +138,14 @@ function moeglicheZiele(engine, pi) {
   //   Knopf grau, statt den Spieler in eine tote Aktion zu locken.
   // (Spielgestalter-Entscheidung 16.11.2026: ÜBERHOLT — auch der Erste-Runden-Geschuetzte ist waehlbar, die Wahl verpufft.)
   if (engine?.cpuMeidetErsteRunde?.(pi)) return [];   // CPU (Spielgestalter-Entscheidung 16.11.2026): der Mensch darf die nutzlose Aktivierung gegen den Erste-Runden-Geschuetzten wählen, die CPU nicht
-  const helden = engine?.gs?.players?.[gegner]?.heroes || [];
   const out = [];
-  for (let hi = 0; hi < helden.length; hi++) {
-    const h = helden[hi];
+  // „a Hero your opponent controls": Kontrolle statt Spalte (auch der eigene Held, den er gestohlen hat); `owner` = Brettseite.
+  const helden = (engine?.heroesControlledBy(gegner) || []).sort((a, b) => (a.physOwner === gegner ? 0 : 1) - (b.physOwner === gegner ? 0 : 1));
+  for (const { physOwner, heroIdx: hi, hero: h } of helden) {
     if (!h?.name) continue;   // auch gefallene Helden (Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden); den Schaden beim Einsammeln bekommen nur lebende
-    if (schonGewaehlt(engine, pi, hi)) continue;          // ★ je ZUG, s.o.
-    if (freierSlot(engine, gegner, hi) < 0) continue;
-    out.push({ id: `hero-${gegner}-${hi}`, type: 'hero', owner: gegner, heroIdx: hi, cardName: h.name });
+    if (schonGewaehlt(engine, pi, physOwner, hi)) continue;          // ★ je ZUG, s.o.
+    if (freierSlot(engine, physOwner, hi) < 0) continue;
+    out.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: h.name });
   }
   return out;
 }
@@ -233,7 +234,7 @@ module.exports = {
    */
   stempelNegierteAktivierung(engine, rhabiHeld, { pi, ziele } = {}) {
     for (const z of (ziele || [])) {
-      if (z && (z.type === 'hero' || z.type === 'equip') && Number.isInteger(z.heroIdx) && z.owner !== pi) merkeWahl(engine, pi, z.heroIdx);
+      if (z && (z.type === 'hero' || z.type === 'equip') && Number.isInteger(z.heroIdx) && engine.kontrolleurVonHeld(z.owner, z.heroIdx) !== pi) merkeWahl(engine, pi, z.owner, z.heroIdx);
     }
     return false;
   },
@@ -251,11 +252,10 @@ module.exports = {
     if ((gs.players[pi]?.mainDeck || []).length === 0) return false;
 
     // Held ODER freie Support Zone (Spielgestalter 18.12.2026, `_zonen-ziele-shared.js`): Heldenklick = linkeste freie Zone, Zonenklick = genau diese.
-    const gegnerIdx = ziele[0].owner;
-    const zonenListe = zonenZiele(gegnerIdx, ziele.map(z => ({
+    const zonenListe = ziele.flatMap(z => zonenZiele(z.owner, [{
       heroIdx: z.heroIdx, heroName: z.cardName,
-      frei: (gs.players[gegnerIdx]?.supportZones?.[z.heroIdx] || []).map((st, si) => (!st || st.length === 0) ? si : -1).filter(si => si >= 0),
-    })));
+      frei: (gs.players[z.owner]?.supportZones?.[z.heroIdx] || []).map((st, si) => (!st || st.length === 0) ? si : -1).filter(si => si >= 0),
+    }]));
     const wahl = await engine.promptEffectTarget(pi, zonenListe, {
       title: CARD_NAME,
       source: CARD_NAME,
@@ -270,7 +270,7 @@ module.exports = {
     });
     const gewaehlt = zonenWahl(zonenListe, wahl);
     if (!gewaehlt) return false;
-    const ziel = ziele.find(z => z.heroIdx === gewaehlt.heroIdx);
+    const ziel = ziele.find(z => z.owner === gewaehlt.owner && z.heroIdx === gewaehlt.heroIdx);
     if (!ziel) return false;
 
     // Nach der Abfrage neu pruefen — zwischen Anzeige und Antwort kann
@@ -278,7 +278,7 @@ module.exports = {
     const gewuenscht = (gs.players[ziel.owner]?.supportZones?.[ziel.heroIdx] || [])[gewaehlt.slotIdx];
     const slot = (gewuenscht && gewuenscht.length > 0) ? freierSlot(engine, ziel.owner, ziel.heroIdx) : gewaehlt.slotIdx;   // gewählte Zone, sonst (inzwischen belegt) die linkeste freie
     if (slot < 0) return false;
-    if (schonGewaehlt(engine, pi, ziel.heroIdx)) return false;   // ★ je ZUG
+    if (schonGewaehlt(engine, pi, ziel.owner, ziel.heroIdx)) return false;   // ★ je ZUG
     if (!bezahlbar(rhabiVon(ctx))) return false;
 
     // Oberste Deckkarte ueber die Stapel-Schicht entnehmen (★-Regel:
@@ -320,7 +320,7 @@ module.exports = {
     inst.faceDown = true;
     if (!lebend._rhabiId) lebend._rhabiId = inst.id;
     inst.counters[MARKE] = { by: pi, turn: gs.turn, held: lebend._rhabiId };
-    merkeWahl(engine, pi, ziel.heroIdx);                  // ★ je ZUG gesperrt
+    merkeWahl(engine, pi, ziel.owner, ziel.heroIdx);                  // ★ je ZUG gesperrt
     engine._addCardToState(inst);
 
     engine._broadcastEvent('play_zone_animation', {

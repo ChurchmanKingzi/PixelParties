@@ -269,7 +269,7 @@ module.exports = {
       engine.rxNimm(ps, argosQuelle);
       engine.notePlayedFromHand(pi);
     } else {
-      const _taken_idx = await engine.deckEntnahme(ps,  chosenName, { source: CARD_NAME });   // v820: Stapel-Schicht
+      const _taken_idx = await engine.deckEntnahme(ps,  chosenName, { source: CARD_NAME, shuffle: true });   // v820: Stapel-Schicht
       if (!_taken_idx) return false;
       // Reveal to opp on a deck-search.
       engine._broadcastEvent('deck_search_add', { cardName: chosenName, playerIdx: pi });

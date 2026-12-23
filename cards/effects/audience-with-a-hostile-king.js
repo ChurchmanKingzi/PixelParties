@@ -39,7 +39,7 @@ const RITUAL_MS = 1150;   // Laenge der dunklen-Magie-Animation im Client
 function zulaessigeZiele(engine, pi) {
   const oppIdx = engine.opponentOf(pi);
   const cardDB = engine._getCardDB();
-  return engine.getHeroTargets(oppIdx)
+  return engine.getControlledHeroTargets(oppIdx)
     .filter(t => cardDB[t.cardName]?.cardType === 'Ascended Hero');
 }
 

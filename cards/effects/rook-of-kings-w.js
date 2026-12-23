@@ -61,19 +61,24 @@ module.exports = {
       if (inst.counters?._rookTriggerTurn === gs.turn) return;
 
       const ps = gs.players[pi];
+      /** Karten, die `c` ersetzen könnten: anderer Name, an ihrem Platz platzierbar. */
+      const ersatzFuer = (name, seite, heroIdx) => {
+        const fam = familyName(name);
+        return collectHandAndDeck(engine, pi, cd => isOfKingsCreatureData(cd) && familyName(cd.name) !== fam, { platz: { seite, heroIdx } });
+      };
       const spec = {
         minCount: 1, maxCount: 1, noHandSubstitute: true, cancellable: true,
         // W20b (Al, 20.10.2026: Opfer-Zonen-Regel für jede Opfer-Beschwörung): der Ersatz kommt in die Zone des zweiten Opfers - nur Zonen, die es leert (kein Alice-Stapel).
         filter: c => anyName(c.inst, (n) => isOfKingsName(n)) && c.inst?.id !== victim.id && c.inst?.id !== victim.instId
-          && engine.zoneFreiNachKostenzahlung(engine.physicalSide(c.inst), c.inst.heroIdx, c.inst.zoneSlot, c.inst),
+          && engine.zoneFreiNachKostenzahlung(engine.physicalSide(c.inst), c.inst.heroIdx, c.inst.zoneSlot, c.inst)
+          && ersatzFuer(c.inst.name, engine.physicalSide(c.inst), c.inst.heroIdx).length > 0,   // ohne Ersatz mit anderem Namen kein sinnvolles Opfer
         title: CARD_NAME,
         description: `${victim.name} is being sacrificed. Sacrifice another "of Kings" Creature you control to replace it with an "of Kings" Creature of a different name from your hand or deck?`,
         confirmLabel: '♖ Sacrifice!',
       };
-      // Vorab: gibt es ueberhaupt ein zweites Opfer und irgendeinen Ersatz?
+      // Vorab: gibt es ueberhaupt ein zweites Opfer mit passendem Ersatz (im Filter)?
       const pseudoCtx = { cardOwner: pi, card: null, cardName: CARD_NAME, cardHeroIdx: inst.heroIdx };
       if (!engine.canSatisfySacrifice(pi, spec, null)) return;
-      if (collectHandAndDeck(engine, pi, isOfKingsCreatureData, { platz: {} }).length === 0) return;
 
       const yes = await engine.promptGeneric(pi, {
         type: 'confirm', title: CARD_NAME,
@@ -101,7 +106,7 @@ module.exports = {
       const _z0 = gs.players[secondVictim.seite]?.supportZones?.[secondVictim.heroIdx]?.[secondVictim.zoneSlot];
       if (Array.isArray(_z0) && _z0.length > 0) { await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' }); return; }   // v1360
       const fam = familyName(secondVictim.name);
-      const entries = collectHandAndDeck(engine, pi, cd => isOfKingsCreatureData(cd) && familyName(cd.name) !== fam, { platz: { seite: secondVictim.seite, heroIdx: secondVictim.heroIdx } });
+      const entries = ersatzFuer(secondVictim.name, secondVictim.seite, secondVictim.heroIdx);
       if (entries.length === 0) { await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'no_target' }); return; }   // v1360
       const pick = await pickFromHandOrDeck(engine, pi, entries, {
         title: CARD_NAME, auto: true, cancellable: false,

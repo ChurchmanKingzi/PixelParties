@@ -28,6 +28,7 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //    Anhaengsels, `Math.ceil(Betrag / 2)`, jeder Schadenstyp.
 // ═══════════════════════════════════════════
 
+const { heldSeite } = require('./_hooks');
 const { placeAttachment, attachmentHostsFor, freeSlots } = require('./_attachment-shared');
 
 const CARD_NAME = 'Petrification Break';
@@ -39,7 +40,7 @@ function istBetaeubt(hero) {
 /** Eigene Helden, die diese Karte nutzen koennten (betaeubt + freier Platz). */
 function nutzer(gs, pi, engine) {
   const out = [];
-  for (const h of attachmentHostsFor(gs, pi, engine, { sides: [pi] })) {
+  for (const h of attachmentHostsFor(gs, pi, engine)) {   // samt übernommener Helden der Gegnerspalte
     if (istBetaeubt(gs.players[h.owner]?.heroes?.[h.heroIdx]) && !out.includes(h.heroIdx)) out.push(h.heroIdx);
   }
   return out;
@@ -58,14 +59,14 @@ module.exports = {
 
   /** Held-Gate (Heldenwahl + Hand-Ausgrauen): nur ein betaeubter Held mit freiem Platz. */
   canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
-    const hero = gs.players[pi]?.heroes?.[heroIdx];
-    if (!istBetaeubt(hero)) return false;
-    return attachmentHostsFor(gs, pi, engine, { sides: [pi] }).some(h => h.heroIdx === heroIdx);
+    const seite = heldSeite(gs, pi, heroIdx);   // Brettseite des Nutzers (geliehener Held)
+    if (!istBetaeubt(gs.players[seite]?.heroes?.[heroIdx])) return false;
+    return attachmentHostsFor(gs, pi, engine).some(h => h.owner === seite && h.heroIdx === heroIdx);
   },
 
   /** Der Freibrief: ein betaeubter Held darf DIESEN Spell wirken. */
   canPlayDespiteStatuses(gs, pi, heroIdx /* , cardData, engine */) {
-    const hero = gs.players[pi]?.heroes?.[heroIdx];
+    const hero = gs.players[heldSeite(gs, pi, heroIdx)]?.heroes?.[heroIdx];
     return istBetaeubt(hero) && !hero.statuses?.frozen;   // ein zugleich gefrorener Hero darf nicht wirken (Spielgestalter 22.12.2026)
   },
 
@@ -77,7 +78,7 @@ module.exports = {
   // Einschraenkung liess sich die Karte auf einen gesunden Helden ziehen
   // und wirkte trotzdem ueber den betaeubten.
   attachmentHosts(gs, pi, engine) {
-    return attachmentHostsFor(gs, pi, engine, { sides: [pi] })
+    return attachmentHostsFor(gs, pi, engine)
       .filter(h => istBetaeubt(gs.players[h.owner]?.heroes?.[h.heroIdx]));
   },
 

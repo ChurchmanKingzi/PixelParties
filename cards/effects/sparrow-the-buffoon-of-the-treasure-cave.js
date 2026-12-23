@@ -85,7 +85,7 @@ async function bieteAn(engine, potionName, potionOwner, opts = {}) {
   for (let pc = 0; pc < gs.players.length; pc++) {
     for (const { physOwner: feld, heroIdx } of engine.heroesControlledBy(pc)) {
       const hero = sparrowAn(engine, feld, heroIdx);
-      if (!hero) continue;
+      if (!hero || hero.statuses?.bound) continue;   // Beschwören braucht einen handlungsfähigen Hero
       if (zonenFuer(engine, pc, feld, heroIdx, potionName).length === 0) continue;
       const a = await engine.promptGeneric(pc, {
         type: 'confirm', title: CARD_NAME,
@@ -311,7 +311,7 @@ module.exports = {
     afterPotionUsed: async (ctx) => {
       if (ctx.placed) return;   // Biomancy / Saint Nicolas / das Elixir haben die Potion schon übernommen
       const s = eigenerSparrow(ctx);
-      if (!s) return;
+      if (!s || s.hero.statuses?.bound) return;   // Beschwören braucht einen handlungsfähigen Hero
       // Boulder in a Bottle liegt selbst als Kreatur auf dem Brett (Reihenfolge der Hooks unbestimmt: `placed` ist evtl. noch nicht gesetzt) — nicht noch einmal beschwören.
       if (ctx.potionName === 'Boulder in a Bottle' && s.gs._boulderSelbstPlatziert != null) return;
       const { engine, gs, pi, feld, heroIdx, hero } = s;

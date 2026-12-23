@@ -2388,7 +2388,7 @@ async function activateEquipEffects(engine, helpers) {
     const equipAlwaysCommit = !!pickScript?.cpuMeta?.alwaysCommit;
     const equipEvalThroughTurnEnd = !!pickScript?.cpuMeta?.evaluateThroughTurnEnd;
     const committed = await mctsGatedActivation(engine, helpers, `equip-effect ${pick.name}`,
-      () => helpers.doActivateEquipEffect(helpers.room, cpuIdx, { heroIdx: pick.heroIdx, zoneSlot: pick.zoneSlot }),
+      () => helpers.doActivateEquipEffect(helpers.room, cpuIdx, { heroIdx: pick.heroIdx, zoneSlot: pick.zoneSlot, heroOwner: pick.owner }),
       { alwaysCommit: equipAlwaysCommit, evaluateThroughTurnEnd: equipEvalThroughTurnEnd });
     const hoptKey = `equip-effect:${pick.instId}`;
     if (!committed || gs.hoptUsed?.[hoptKey] !== gs.turn) tried.add(pick.instId);

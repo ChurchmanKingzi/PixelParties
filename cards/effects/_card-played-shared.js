@@ -11,6 +11,7 @@
 //      Equipment, Surprise, Area, Attachment
 //    Potion              `afterPotionUsed`      (`ctx.potionName`, `ctx.potionOwner`)
 //    Normal-Artifact     `afterArtifactUsed`    (`ctx.artifactName`, `ctx.playerIdx`)
+//    Ascended Hero       `onAscension`          (`ctx.newHeroName`, `ctx.playerIdx`; nur aus der Hand gespielt, `ctx.ausgespielt`)
 //
 //  Die Entdoppelungen stammen aus Lucks Fehlerhistorie und gelten hier
 //  unverändert (M02-13, 23.10.):
@@ -85,6 +86,8 @@ function kartenSpielBeobachter(trigger) {
       if (cd && (cd.cardType === 'Spell' || cd.cardType === 'Attack')) return;
       await trigger(ctx, name, ctx.surpriseController);
     },
+
+    onAscension: async (ctx) => { if (ctx.ausgespielt) await trigger(ctx, ctx.newHeroName, ctx.playerIdx); },
 
     afterPotionUsed: async (ctx) => {
       if (ctx.potionName == null) return;

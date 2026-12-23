@@ -129,25 +129,26 @@ function boardLevel(engine, inst) {
   return Math.max(0, printed + (Number(inst?.counters?.level) || 0));   // stufe-ok: Kreatur auf dem Brett (Level-Zähler)
 }
 
-function rowIndex(heroIdx, slot) { return heroIdx * 3 + slot; }
-
-/** Nachbarzonen in der 9er-Reihe. */
-function adjacentSlots(heroIdx, slot) {
-  const r = rowIndex(heroIdx, slot);
-  const out = [];
-  for (const q of [r - 1, r + 1]) {
-    if (q < 0 || q > 8) continue;
-    out.push({ heroIdx: Math.floor(q / 3), slot: q % 3 });
+/**
+ * Nachbarzonen in der EINEN Reihe aller Support Zones dieser Brettseite (Zusatzzonen von Flying Island in the Sky zählen mit:
+ * Zone 5 von Hero 1 ist dann Nachbar von Zone 1 von Hero 2).
+ */
+function adjacentSlots(engine, seite, heroIdx, slot) {
+  const zonen = engine.gs.players[seite]?.supportZones || [];
+  const reihe = [];
+  for (let hi = 0; hi < Math.max(3, zonen.length); hi++) {
+    for (let z = 0; z < kreaturZonenZahl(zonen[hi]); z++) reihe.push({ heroIdx: hi, slot: z });
   }
-  return out;
+  const r = reihe.findIndex(p => p.heroIdx === heroIdx && p.slot === slot);
+  return r < 0 ? [] : [reihe[r - 1], reihe[r + 1]].filter(Boolean);
 }
 
-/** Oberste sichtbare Support-Instanz dieses Platzes (keine verdeckte Nest-Schicht). */
-function instAtSlot(engine, pi, heroIdx, slot) {
+/** Oberste sichtbare Support-Instanz dieses Platzes (keine verdeckte Nest-Schicht), die `pi` kontrolliert; `seite` = Brettseite. */
+function instAtSlot(engine, pi, heroIdx, slot, seite = pi) {
   for (const inst of engine.cardInstances || []) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     if ((inst.controller ?? inst.owner) !== pi) continue;
-    if (inst.heroIdx !== heroIdx || inst.zoneSlot !== slot) continue;
+    if (inst.heroIdx !== heroIdx || inst.zoneSlot !== slot || engine.physicalSide(inst) !== seite) continue;
     return inst;
   }
   return null;
@@ -197,8 +198,9 @@ function coveredByBoardOfKings(engine, inst, sourceOwner, source) {
   // koennen sie geschuetzt sein noch als Schuetzer mit niedrigerer Stufe dienen.
   if (isArtifactCreature(_cd(engine, inst))) return false;
   const myLevel = boardLevel(engine, inst);
-  for (const adj of adjacentSlots(inst.heroIdx, inst.zoneSlot)) {
-    const n = instAtSlot(engine, controller, adj.heroIdx, adj.slot);
+  const seite = engine.physicalSide(inst);
+  for (const adj of adjacentSlots(engine, seite, inst.heroIdx, inst.zoneSlot)) {
+    const n = instAtSlot(engine, controller, adj.heroIdx, adj.slot, seite);
     if (!n) continue;
     const cd = _cd(engine, n);
     if (!cd || (!hasCardType(cd, 'Creature') && !hasCardType(cd, 'Token'))) continue;
@@ -347,8 +349,13 @@ async function summonFromHandOrDeck(engine, pi, entry, heroIdx, slotIdx, sourceN
  * Helden, mit denen `cd` regulaer beschworen werden koennte, samt freier Zonen.
  * `opts.alsAktion` (v1344): die Beschwoerung ist eine (Zusatz-)Aktion —
  * dann greifen auch die Aktionssperren (Kasperov [W], Tamed Primordium).
+ * `opts.alleHelden`: „with any Hero you control" — auch übernommene Heroes der Gegenspalte (deren Zonen tragen `owner`).
  */
 function summonZonesFor(engine, pi, cd, opts = {}) {
+  if (opts.alleHelden) {
+    const { alleHelden, ...rest } = opts;
+    return engine.gs.players.flatMap((_, seite) => summonZonesFor(engine, pi, cd, seite === pi ? rest : { ...rest, physOwner: seite }));
+  }
   const { canHeroSummon } = require('./_summon-eligibility');
   const out = [];
   // Styx 28.9.: `opts.physOwner` = Spalte eines geliehenen Helden; die
@@ -444,7 +451,7 @@ module.exports = {
   familyName, variantOf, isOfKingsName, mentionsOfKings, isOfKingsCreatureData,
   boardOfKingsOnBoard, boardOfKingsInstances,
   controlledCreatures, ofKingsCreatures, instCountsAsName, controlsNamed,
-  boardLevel, rowIndex, adjacentSlots, instAtSlot, sourceOwnerOf,
+  boardLevel, adjacentSlots, instAtSlot, sourceOwnerOf,
   protectorAffectable, coveredByBoardOfKings,
   reduceLevelByOfKingsFactory, summonedThisTurn,
   freeZonesOfHero, freeZonesAll, collectHandAndDeck, takeFromPile, returnToPile,

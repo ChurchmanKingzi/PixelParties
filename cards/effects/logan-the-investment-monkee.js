@@ -272,6 +272,10 @@ module.exports = {
   },
 
   hooks: {
+    /** Ein stillgelegter Logan behält seine Counter (W8) — wirkt sein Effekt wieder, gilt „if you ever have 0 Gold" sofort. */
+    onStatusRemoved: (ctx) => {
+      if (ctx.target && ctx.target === (ctx.attachedHero ?? ctx._engine.gs.players[ctx.cardHeroOwner ?? ctx.cardOwner]?.heroes?.[ctx.cardHeroIdx])) pruefePleite(ctx._engine, ctx.cardOwner);
+    },
     // ── 3) AUSZAHLEN ──────────────────────────────────────────────
     onTurnEnd: async (ctx) => {
       if (!ctx.isMyTurn) return;

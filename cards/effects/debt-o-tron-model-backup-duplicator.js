@@ -136,6 +136,7 @@ module.exports = {
       for (const k of geholt.slice().sort((a, b) => b.deckIndex - a.deckIndex)) {
         if (!(await engine.takeFromPile(ps, 'deck', k.deckIndex, { source: CARD_NAME, toHand: true }))) return;   // v820: Stapel-Schicht
       }
+      engine.shuffleDeck(pi);
       // EINE NACH DER ANDEREN auf die Hand fliegen lassen (Als Vorgabe
       // 16.8., Vorbild Magic Lamp): Flug melden, Karte anlegen, syncen,
       // kurz warten. Alle auf einmal anzulegen liess sie schlagartig

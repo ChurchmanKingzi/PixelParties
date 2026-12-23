@@ -114,7 +114,12 @@ module.exports = {
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
       const heroIdx = ctx.cardHeroIdx;
-      const oppIdx = engine.opponentOf(pi);
+      // Brettseite gegenüber; Held und Creatures zählen nach KONTROLLE (ein Held auf meiner Seite, den der Gegner führt, hat mir gegenüber keinen Gegnerhelden).
+      const seite = engine.physicalSide(ctx.card);
+      const oppIdx = engine.opponentOf(seite >= 0 ? seite : pi);
+      const gegner = engine.opponentsOf(pi);
+      const gegenueber = engine.gegenueberHeld(ctx.card, pi, { lebend: false });
+      if (!gegenueber) return;   // „the opponent's Hero in the same position … or … one of that Hero's Support Zones"
 
       // Pre-check: any legal target on the opposite column? If neither
       // the opposite Hero (alive) nor any Creature in their Support
@@ -122,14 +127,14 @@ module.exports = {
       // a forced picker with nothing in it. The picker itself will
       // re-filter via `condition` for the live state.
       const oppPs = engine.gs.players[oppIdx];
-      const oppHero = oppPs?.heroes?.[heroIdx];
-      const hasAliveOppHero = !!(oppHero?.name && oppHero.hp > 0);
+      const hasAliveOppHero = gegenueber.hero.hp > 0;
       const cardDB = engine._getCardDB();
       let hasOppCreature = false;
       for (let si = 0; si < (oppPs?.supportZones?.[heroIdx] || []).length; si++) {
         const slot = (oppPs.supportZones[heroIdx] || [])[si] || [];
         if (slot.length === 0) continue;
-        if (slotHoldsCreature(engine, cardDB, oppIdx, heroIdx, si, slot)) { hasOppCreature = true; break; }
+        if (slotHoldsCreature(engine, cardDB, oppIdx, heroIdx, si, slot)
+            && gegner.includes(engine.kontrolleurVon(engine.kreaturAnBrett(oppIdx, heroIdx, si)))) { hasOppCreature = true; break; }
       }
       if (!hasAliveOppHero && !hasOppCreature) return;
 

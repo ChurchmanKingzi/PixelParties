@@ -16,6 +16,7 @@ const MILL_AMOUNT = 3;
 
 module.exports = {
   activeIn: ['hand'],
+  blockedByPileLock: true,   // Knight of Kings [B]: nichts darf das Deck verlassen → ausgegraut (wie Cool Cheese)
 
   canActivate(gs, pi) {
     return (gs.players[pi]?.mainDeck?.length || 0) > 0;

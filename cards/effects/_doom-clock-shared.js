@@ -51,9 +51,11 @@ function counterCount(inst) {
  * Spiegel blieb die Uhr im Brett stumm (Als Befund 5.8.: "Doom Clock
  * zeigt noch keine Counter an").
  */
-function syncDisplay(engine) {
+/** `ohne`: eine Uhr, die das Feld gerade verlässt. */
+function syncDisplay(engine, ohne = null) {
   const stand = {};
   for (const c of getDoomClocks(engine)) {
+    if (c === ohne) continue;
     stand[c.owner] = (stand[c.owner] || 0) + counterCount(c);
   }
   engine.gs.doomCounters = stand;

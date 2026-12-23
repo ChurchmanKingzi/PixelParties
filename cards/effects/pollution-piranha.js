@@ -172,7 +172,7 @@ module.exports = {
       });
       if (!picked) return false;
       chosen = pool.find(inst =>
-        inst.heroIdx === picked.heroIdx && inst.zoneSlot === picked.slotIdx
+        inst.heroIdx === picked.heroIdx && inst.zoneSlot === picked.slotIdx && (picked.owner == null || engine.physicalSide(inst) === picked.owner)
       ) || pool[0];
     }
     if (!chosen) return false;
@@ -181,7 +181,7 @@ module.exports = {
     // helper run its standard evaporate removal on the same slot.
     engine._broadcastEvent('play_zone_animation', {
       type: 'piranha_bite',
-      owner: chosen.owner,
+      owner: engine.physicalSide(chosen),
       heroIdx: chosen.heroIdx,
       zoneSlot: chosen.zoneSlot,
     });

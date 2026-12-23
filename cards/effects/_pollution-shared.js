@@ -34,36 +34,33 @@ const POLLUTION_TOKEN = 'Pollution Token';
  * Zones" and do not restrict them to living Heroes (Als Befund 8.10., Pyroblast
  * mit nur toten Heroes ohne freie Zone). Acid Rain ("one of their Heroes' free
  * Support Zones") bleibt bei den lebenden Heroes: `opts.aliveOnly`.
- * ★ W61a: `opts.excludeHero(heroIdx) → bool` nimmt Helden aus der Zonenliste (Acid Rain ist eine Area: Diver Helmet —
+ * ★ W61a: `opts.excludeHero(heroIdx, seite) → bool` nimmt Helden aus der Zonenliste (Acid Rain ist eine Area: Diver Helmet —
  * „The equipped Hero and all cards in its Support Zones are unaffected by Areas" — Zonen eines Helm-Helden sind nicht wählbar).
  * @param {object} gs - Game state
  * @param {number} playerIdx
  * @returns {number}
  */
 /**
- * 18.12.2026 (Tri Ad/Tri Fecta: „Cards cannot be placed into this Hero's Support Zones"): gesperrte Spalten sind kein freier Platz fuer Pollution Tokens.
- * Vorher landete der Token dort und wurde von der reaktiven Sperre geloescht — die Pollution-Strafe liess sich so umgehen. Engine ueber `gs._engineRef`.
+ * ★ Spielgestalter 23.12.2026: „your free Support Zones" = die Zonen ALLER Heroes, die der Spieler DAUERHAFT kontrolliert — ein dauerhaft gestohlener eigener Hero fällt weg,
+ * ein dauerhaft übernommener gegnerischer kommt dazu. Zeitweilige Übernahmen (Charme, Golden Apple …) ändern in beide Richtungen nichts.
+ * Ein Token auf der anderen Brettseite merkt sich, WEN er belastet: `inst.controller` + `counters.crossSideControlled` (`engine.markiereSeitenfremd`); Handlimit, „your side of
+ * the board" und „you control" fragen immer `engine.kontrolleurVon(inst)`, nie die Brettseite — auch dann noch, wenn der Hero später wieder den Kontrolleur wechselt.
  */
-function spalteGesperrt(gs, playerIdx, hi) {
+function tokenHelden(gs, playerIdx, opts = {}) {
   const engine = gs?._engineRef;
-  return !!engine?.isSupportZoneLocked?.(playerIdx, hi, { cardName: POLLUTION_TOKEN, via: 'place' });
+  const alle = engine?.heroesControlledBy
+    ? engine.heroesControlledBy(playerIdx, { permanentOnly: true })
+    : (gs.players[playerIdx]?.heroes || []).map((hero, heroIdx) => ({ physOwner: playerIdx, heroIdx, hero })).filter(h => h.hero?.name);
+  return alle
+    .filter(({ physOwner, heroIdx, hero }) => !(opts.aliveOnly && hero.hp <= 0)
+      && !(opts.excludeHero && opts.excludeHero(heroIdx, physOwner))
+      // 18.12.2026 (Tri Ad/Tri Fecta: „Cards cannot be placed into this Hero's Support Zones"): gesperrte Spalten sind kein freier Platz, sonst löschte die reaktive Sperre den Token.
+      && !engine?.isSupportZoneLocked?.(physOwner, heroIdx, { cardName: POLLUTION_TOKEN, via: 'place' }))
+    .sort((a, b) => (a.physOwner === playerIdx ? 0 : 1) - (b.physOwner === playerIdx ? 0 : 1));
 }
 
 function countFreeZones(gs, playerIdx, opts = {}) {
-  const ps = gs.players[playerIdx];
-  if (!ps) return 0;
-  let count = 0;
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    if (!hero?.name || (opts.aliveOnly && hero.hp <= 0)) continue;
-    if (opts.excludeHero && opts.excludeHero(hi)) continue;
-    if (spalteGesperrt(gs, playerIdx, hi)) continue;
-    for (let si = 0; si < 3; si++) {
-      const slot = (ps.supportZones[hi] || [])[si] || [];
-      if (slot.length === 0) count++;
-    }
-  }
-  return count;
+  return getFreeZones(gs, playerIdx, opts).length;
 }
 
 /**
@@ -75,31 +72,32 @@ function hasFreeZone(gs, playerIdx, opts = {}) {
 }
 
 /**
- * Enumerate all free Support Zone descriptors for a player.
- * Returned in row-major order (hero 0 slot 0, hero 0 slot 1, …, hero 1 slot 0, …).
- * Used by promptZonePick to render the zone-picker UI.
+ * Enumerate all free Support Zone descriptors for a player (own column first, row-major).
+ * Used by promptZonePick to render the zone-picker UI. `owner` = Brettseite, nur gesetzt, wenn ≠ `playerIdx`.
  *
  * @param {object} gs - Game state
  * @param {number} playerIdx
- * @returns {Array<{ heroIdx: number, slotIdx: number, label: string }>}
+ * @returns {Array<{ owner?: number, heroIdx: number, slotIdx: number, label: string }>}
  */
 function getFreeZones(gs, playerIdx, opts = {}) {
-  const ps = gs.players[playerIdx];
-  if (!ps) return [];
   const zones = [];
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    if (!hero?.name || (opts.aliveOnly && hero.hp <= 0)) continue;
-    if (opts.excludeHero && opts.excludeHero(hi)) continue;
-    if (spalteGesperrt(gs, playerIdx, hi)) continue;
+  for (const { physOwner, heroIdx: hi, hero } of tokenHelden(gs, playerIdx, opts)) {
     for (let si = 0; si < 3; si++) {
-      const slot = (ps.supportZones[hi] || [])[si] || [];
+      const slot = (gs.players[physOwner].supportZones?.[hi] || [])[si] || [];
       if (slot.length === 0) {
-        zones.push({ heroIdx: hi, slotIdx: si, label: `${hero.name} — Slot ${si + 1}` });
+        zones.push({ ...(physOwner !== playerIdx ? { owner: physOwner } : {}), heroIdx: hi, slotIdx: si, label: `${hero.name} — Slot ${si + 1}` });
       }
     }
   }
   return zones;
+}
+
+/** Derselbe Platz? (`owner` fehlt = Seite des Spielers) */
+const gleicherPlatz = (a, b, pi) => a.heroIdx === b.heroIdx && a.slotIdx === b.slotIdx && (a.owner ?? pi) === (b.owner ?? pi);
+
+/** Räumt eine Karte auf diesem Platz eine Zone für einen Token des Spielers frei? (Sun Beam) */
+function istTokenPlatz(gs, playerIdx, seite, heroIdx, slotIdx) {
+  return slotIdx >= 0 && slotIdx < 3 && tokenHelden(gs, playerIdx).some(h => h.physOwner === seite && h.heroIdx === heroIdx);
 }
 
 /**
@@ -127,7 +125,7 @@ function getFreeZones(gs, playerIdx, opts = {}) {
  * @param {string} sourceName - Source card name for logging (e.g. 'Pyroblast')
  * @param {object} [opts]
  * @param {boolean} [opts.aliveOnly] - only zones of living Heroes (Acid Rain)
- * @param {function} [opts.excludeHero] - (heroIdx) → bool; Zonen dieses Helden sind nicht wählbar (Acid Rain: Diver Helmet, W61a).
+ * @param {function} [opts.excludeHero] - (heroIdx, seite) → bool; Zonen dieses Helden sind nicht wählbar (Acid Rain: Diver Helmet, W61a).
  *   Wird bei JEDER Platzierung und nach dem Zonen-Prompt neu ausgewertet (der Helm kann dazwischen kommen/gehen).
  * @param {object} [opts.promptCtx] - ctx for prompting (pass the ctx from the
  *   firing card; required for promptZonePick to route correctly)
@@ -164,11 +162,11 @@ async function placePollutionTokens(engine, playerIdx, count, sourceName, opts =
         description: `Place Pollution Token ${t + 1}/${count} into a free Support Zone.`,
         cancellable: false,
       });
-      chosenZone = (picked && freeZones.find(z => z.heroIdx === picked.heroIdx && z.slotIdx === picked.slotIdx)) || freeZones[0];
+      chosenZone = (picked && freeZones.find(z => gleicherPlatz(z, picked, playerIdx))) || freeZones[0];
       // ★ W61a: Zone beim Platzieren erneut prüfen — während des Prompts kann ein Helm kommen (Held ausgenommen) oder die Zone belegt werden.
       if (opts.excludeHero) {
         const jetzt = getFreeZones(gs, playerIdx, zoneOpts);
-        if (!jetzt.some(z => z.heroIdx === chosenZone.heroIdx && z.slotIdx === chosenZone.slotIdx)) {
+        if (!jetzt.some(z => gleicherPlatz(z, chosenZone, playerIdx))) {
           if (jetzt.length === 0) break;
           chosenZone = jetzt[0];
         }
@@ -187,9 +185,11 @@ async function placePollutionTokens(engine, playerIdx, count, sourceName, opts =
     // NOT summoned Creatures, and must not touch summon bookkeeping.
     const hi = chosenZone.heroIdx;
     const si = chosenZone.slotIdx;
-    engine.zoneEinsetzen(ps, hi, si, POLLUTION_TOKEN, { ersetzen: true });
+    const seite = chosenZone.owner ?? playerIdx;
+    engine.zoneEinsetzen(gs.players[seite], hi, si, POLLUTION_TOKEN, { ersetzen: true });
 
-    const inst = engine._trackCard(POLLUTION_TOKEN, playerIdx, 'support', hi, si);
+    const inst = engine._trackCard(POLLUTION_TOKEN, seite, 'support', hi, si);
+    engine.markiereSeitenfremd(inst, playerIdx);   // im Zug eines übernommenen Heroes: der Token belastet den, der ihn gelegt hat
 
     // Record the turn this token was placed. Used by Victorica (and any future
     // card that needs to distinguish "fresh" vs "old" tokens).
@@ -199,7 +199,7 @@ async function placePollutionTokens(engine, playerIdx, count, sourceName, opts =
     // this is a bad thing to have on your board. Broadcast before onPlay so
     // the animation is running as the token becomes active.
     engine._broadcastEvent('play_zone_animation', {
-      type: 'pollution_place', owner: playerIdx, heroIdx: hi, zoneSlot: si,
+      type: 'pollution_place', owner: seite, heroIdx: hi, zoneSlot: si,
     });
 
     // Fire the standard entry-side hooks so the Pollution Token's own onPlay
@@ -367,14 +367,15 @@ async function removePollutionTokens(engine, playerIdx, count, sourceName, opts 
  * Consolidates the removal logic so Sun Beam / Goldify / Mana Beacon /
  * Victorica / Pollution Piranha all go through exactly one path.
  *
- * NOT exported — callers should use removePollutionTokens() which handles
- * counts, filtering, and prompting. This function is a private implementation
- * detail of that.
+ * Callers normally use removePollutionTokens(), which handles counts, filtering and
+ * prompting; exported only for Mana Beacon (it picks tokens of BOTH players itself).
  */
 async function _removeTokenInstance(engine, inst, sourceName) {
   if (!inst) return;
   const gs = engine.gs;
-  const ps = gs.players[inst.owner];
+  const seite = engine.physicalSide(inst);        // Brettseite: wo der Token liegt
+  const spieler = engine.kontrolleurVon(inst);    // wen er belastet
+  const ps = gs.players[seite];
   if (!ps) return;
 
   const heroIdx = inst.heroIdx;
@@ -385,7 +386,7 @@ async function _removeTokenInstance(engine, inst, sourceName) {
   // slot's rect when the event arrives.
   engine._broadcastEvent('play_zone_animation', {
     type: 'pollution_evaporate',
-    owner: inst.owner, heroIdx, zoneSlot,
+    owner: seite, heroIdx, zoneSlot,
   });
 
   // Pull from the board-state array
@@ -397,7 +398,7 @@ async function _removeTokenInstance(engine, inst, sourceName) {
   engine._untrackCard(inst.id);
 
   engine.log('pollution_removed', {
-    player: ps.username,
+    player: gs.players[spieler]?.username,
     heroIdx,
     zoneSlot,
     by: sourceName,
@@ -407,7 +408,7 @@ async function _removeTokenInstance(engine, inst, sourceName) {
   await engine.runHooks('onCardLeaveZone', {
     card: inst,
     fromZone: 'support',
-    fromOwner: inst.owner,
+    fromOwner: seite,
     fromHeroIdx: heroIdx,
     fromZoneSlot: zoneSlot,
     _skipReactionCheck: true,
@@ -417,7 +418,7 @@ async function _removeTokenInstance(engine, inst, sourceName) {
   // react to token removal without having to filter every onCardLeaveZone.
   await engine.runHooks('onPollutionTokenRemoved', {
     removedInst: inst,
-    ownerIdx: inst.owner,
+    ownerIdx: spieler,
     heroIdx,
     zoneSlot,
     by: sourceName,
@@ -458,4 +459,7 @@ module.exports = {
   getAllPollutionTokens,
   countAllPollutionTokens,
   removePollutionTokens,
+  istTokenPlatz,
+  gleicherPlatz,
+  _removeTokenInstance,
 };

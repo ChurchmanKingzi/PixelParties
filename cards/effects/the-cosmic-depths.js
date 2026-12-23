@@ -217,15 +217,18 @@ module.exports = {
     });
     if (!pick || pick.cancelled || !pick.selectedCards?.length) return false;
     const shuffledName = pick.selectedCards[0].cardName;
-    const handIdx = ps.hand.indexOf(shuffledName);
+    // Die ANGEKLICKTE Kopie (bei gleichen Karten kann eine aufgedeckt oder gestohlen sein)
+    const klick = pick.selectedCards[0].handIndex;
+    const handIdx = Number.isInteger(klick) && ps.hand[klick] === shuffledName ? klick : ps.hand.indexOf(shuffledName);
     if (handIdx < 0) return false;
 
     // ── Step 2: shuffle it in ────────────────────────────────────────
     engine.takeFromPileSync(ps, 'hand', handIdx);
-    engine.returnToPile(ps, 'deck', shuffledName);
-    engine.shuffleDeck(activator, 'main');
+    const besitzer = engine.handKartenBesitzerPs(activator, shuffledName, handIdx);   // gestohlene Karte: ins Deck ihres Besitzers
+    engine.returnToPile(besitzer, 'deck', shuffledName);
+    engine.shuffleDeck(gs.players.indexOf(besitzer), 'main');
     engine.log('cosmic_depths_shuffle', { player: ps.username, card: shuffledName });
-    await engine.noteShuffledBack(activator, 1, CARD_NAME);
+    if (besitzer === ps) await engine.noteShuffledBack(activator, 1, CARD_NAME);
     engine.sync();
 
     // ── Step 3: build the filtered deck-Creature gallery ─────────────

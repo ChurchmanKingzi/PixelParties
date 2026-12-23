@@ -49,16 +49,18 @@ function istKreatur(engine, inst) {
  * Alle Ziele vor den Zielregeln der Engine. Lebende Helden ueber der
  * HP-Grenze stehen MIT drin, aber als `ineligible` — der Client zeigt sie
  * ausgegraut (Als Vorgabe 23.9.), waehlen kann man sie nicht. Tote Helden
- * zeigt das Brett ohnehin als besiegt.
+ * zeigt das Brett ohnehin als besiegt. `wirker` ({ seite, heroIdx }): Ziele, die dieser Hero mit Attacks nicht berühren darf
+ * (Sorin: nur blutende), sind ebenfalls nicht wählbar (Spielgestalter 23.12.2026: Midnight Assault hebt keine Zielbeschränkung auf).
  */
-function ziele(engine) {
+function ziele(engine, wirker = null) {
   const out = [];
+  const erreicht = (z) => !wirker || engine.angriffErreichtZiel(wirker.seite, wirker.heroIdx, z);
   for (let pi = 0; pi < engine.playerCount(); pi++) {
     const heroes = engine.gs.players[pi]?.heroes || [];
     heroes.forEach((h, hi) => {
       if (!h?.name || h.hp <= 0) return;
       const t = { id: `hero-${pi}-${hi}`, type: 'hero', owner: pi, heroIdx: hi, cardName: h.name };
-      if (h.hp > HELD_HP_GRENZE) t.ineligible = true;
+      if (h.hp > HELD_HP_GRENZE || !erreicht(h)) t.ineligible = true;
       out.push(t);
     });
   }
@@ -68,7 +70,7 @@ function ziele(engine) {
     out.push({
       id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip',
       owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
-      cardName: inst.name, cardInstance: inst,
+      cardName: inst.name, cardInstance: inst, ...(erreicht(inst) ? {} : { ineligible: true }),
     });
   }
   return out;
@@ -105,6 +107,11 @@ module.exports = {
     return !eng || ziele(eng).some(t => !t.ineligible);
   },
 
+  canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
+    const eng = engine || gs._engineRef;
+    return !eng || ziele(eng, { seite: eng.heldSeiteFuer(pi, heroIdx), heroIdx }).some(t => !t.ineligible);
+  },
+
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;
@@ -114,7 +121,7 @@ module.exports = {
       const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: ctx.cardHeroOwner ?? pi, cardType: 'Attack' };
 
       await engine.ohneGegnerReaktion(pi, async () => {
-        const kandidaten = ziele(engine);
+        const kandidaten = ziele(engine, { seite: ctx.cardHeroOwner ?? pi, heroIdx });
         if (!kandidaten.some(t => !t.ineligible)) return;
         const gewaehlt = await engine.promptEffectTarget(pi, kandidaten, {
           title: CARD_NAME, source: CARD_NAME,

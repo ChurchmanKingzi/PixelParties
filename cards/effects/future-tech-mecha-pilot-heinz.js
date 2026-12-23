@@ -273,6 +273,8 @@ module.exports = {
 
   // ── LAUFENDER HP-ZUSCHLAG ───────────────────────────────────────────
   hooks: equipZustandHooks({
+    // Effekt gewonnen (Pseudonia, Shapeshifter …): schon angelegte Ausrüstungen zählen sofort.
+    onIdentityGained: (ctx) => { hpAbgleich(ctx._engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, null); },
     onCardEnterZone: (ctx) => {
       if (ctx.toZone !== ZONES.SUPPORT) return;
       hpAbgleich(ctx._engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, null);

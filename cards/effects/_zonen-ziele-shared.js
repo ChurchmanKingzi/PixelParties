@@ -24,10 +24,24 @@ function zonenZiele(owner, kandidaten) {
   return out;
 }
 
+/**
+ * ★ „a Hero your opponent controls" (Spielgestalter 23.12.2026): Zonen-Ziele aller Helden, die `kontrolleur` KONTROLLIERT — auch gestohlene auf der anderen Brettseite,
+ * ohne abgegebene. `frei(ps, heroIdx, hero, owner)` → freie Slots dieses Helden (leer/null = kein Ziel). `owner` der Ziele = Brettseite.
+ */
+function kontrollierteZonenZiele(engine, kontrolleur, frei) {
+  const out = [];
+  const helden = engine.heroesControlledBy(kontrolleur).sort((a, b) => (a.physOwner === kontrolleur ? 0 : 1) - (b.physOwner === kontrolleur ? 0 : 1));
+  for (const { physOwner, heroIdx, hero } of helden) {
+    const plaetze = frei(engine.gs.players[physOwner], heroIdx, hero, physOwner);
+    if (plaetze?.length) out.push(...zonenZiele(physOwner, [{ heroIdx, heroName: hero.name, frei: plaetze }]));
+  }
+  return out;
+}
+
 function zonenWahl(ziele, ids) {
   const t = Array.isArray(ids) && ids.length ? (ziele || []).find(z => z.id === ids[0]) : null;
   if (!t) return null;
-  return { heroIdx: t.heroIdx, slotIdx: t.type === 'hero' ? (t._autoSlot ?? t.slotIdx) : t.slotIdx };
+  return { owner: t.owner, heroIdx: t.heroIdx, slotIdx: t.type === 'hero' ? (t._autoSlot ?? t.slotIdx) : t.slotIdx };
 }
 
 /**
@@ -38,4 +52,4 @@ function freieZonenZiele(owner, heroIdx, frei) {
   return (frei || []).map(si => ({ id: `equip-${owner}-${heroIdx}-${si}`, type: 'equip', owner, heroIdx, slotIdx: si, cardName: '', _freierPlatz: true }));
 }
 
-module.exports = { ZONEN_CONFIG, zonenZiele, zonenWahl, freieZonenZiele };
+module.exports = { ZONEN_CONFIG, zonenZiele, kontrollierteZonenZiele, zonenWahl, freieZonenZiele };

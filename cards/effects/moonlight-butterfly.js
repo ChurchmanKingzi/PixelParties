@@ -66,12 +66,13 @@ module.exports = {
       if (ctx.isMyTurn) return;                       // nur am Ende des GEGNERzuges
 
       const pi = ctx.cardOwner;
-      const oi = engine.opponentOf(pi);
       const gs = engine.gs;
       const heroIdx = inst.heroIdx;
 
       // Wen traefe es? Fuer den Prompt-Text, nicht als Tor.
-      const gegenueber = gs.players[oi]?.heroes?.[heroIdx];
+      // Brettseite gegenüber (auch bei einem gestohlenen Falter), nur ein vom Gegner kontrollierter Held (`gegenueberHeld`).
+      const platz = engine.gegenueberHeld(inst, pi, { lebend: false });
+      const gegenueber = platz?.hero;
       const zielText = (gegenueber?.name && gegenueber.hp > 0)
         ? `${gegenueber.name} takes ${SCHADEN} damage.`
         : 'No Hero stands opposite — no damage.';
@@ -109,8 +110,8 @@ module.exports = {
       if (!zurueck?.returned) return;                 // z.B. Cardinal-Immunitaet
 
       // ── „and if you do": der Schlag gegenueber ──────────────────
-      const ziel = gs.players[oi]?.heroes?.[heroIdx];
-      if (!ziel?.name || ziel.hp <= 0) {
+      const ziel = platz?.hero;
+      if (!ziel?.name || ziel.hp <= 0 || engine.heroSideOf(platz.owner, ziel) === pi) {
         engine.log('moonlight_butterfly', {
           player: gs.players[pi]?.username, target: null, amount: 0,
         });
@@ -119,7 +120,7 @@ module.exports = {
       }
 
       engine._broadcastEvent('play_zone_animation', {
-        type: 'moonlight_beam', owner: oi, heroIdx, zoneSlot: -1,
+        type: 'moonlight_beam', owner: platz.owner, heroIdx, zoneSlot: -1,
         duration: 1400,
       });
       await engine._delay(700);

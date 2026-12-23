@@ -97,6 +97,11 @@ module.exports = {
       }
     },
 
+    /** „immediately", „during your Action Phase": ein nicht genutztes Angebot verfällt mit dem Ende der Action Phase. */
+    onPhaseEnd: (ctx) => {
+      if (ctx.phaseIndex === 3) module.exports.hooks.onTurnStart(ctx);
+    },
+
     /**
      * Trigger: Rafflesia herself casts a Decay or Support Spell during
      * her Action Phase. Grant a one-shot additional-action allowing her

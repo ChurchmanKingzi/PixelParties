@@ -36,6 +36,7 @@
 const {
   countAllPollutionTokens,
   getAllPollutionTokens,
+  _removeTokenInstance,
 } = require('./_pollution-shared');
 const { loadCardEffect } = require('./_loader');
 
@@ -163,8 +164,8 @@ module.exports = {
         // equip-style IDs so the board highlights / click-toggles each
         // token slot normally.
         const targets = allTokens.map(inst => ({
-          id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
-          type: 'equip', owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
+          id: `equip-${engine.physicalSide(inst)}-${inst.heroIdx}-${inst.zoneSlot}`,
+          type: 'equip', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
           cardName: inst.name, cardInstance: inst,
         }));
 
@@ -185,7 +186,7 @@ module.exports = {
       // Actually evaporate them (broadcasts pollution_evaporate per token,
       // untracks instance, clears board slot — no pile routing).
       for (const inst of removalList) {
-        await _removeOneToken(engine, inst);
+        await _removeTokenInstance(engine, inst, CARD_NAME);
       }
 
       engine.sync();
@@ -243,50 +244,3 @@ module.exports = {
     },
   },
 };
-
-/**
- * Internal: strip a single Pollution Token. Mirrors the loop body inside
- * `removePollutionTokens`, but takes a specific instance so Mana Beacon
- * can drive it from a cross-side target list (the shared remover is
- * per-player by design). Goes through `engine`'s broadcast so the
- * pollution_evaporate animation fires, then splices the board slot and
- * untracks the instance — Tokens are removed from the game entirely,
- * no pile routing.
- */
-async function _removeOneToken(engine, inst) {
-  if (!inst) return;
-  const gs = engine.gs;
-  const ps = gs.players[inst.owner];
-  if (!ps) return;
-
-  engine._broadcastEvent('play_zone_animation', {
-    type: 'pollution_evaporate',
-    owner: inst.owner, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
-  });
-
-  engine.zoneEntnehmen(ps, inst.heroIdx, inst.zoneSlot, 'Pollution Token');
-  engine._untrackCard(inst.id);
-
-  engine.log('pollution_removed', {
-    player: ps.username,
-    heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
-    by: CARD_NAME,
-  });
-
-  // Still fire the generic onCardLeaveZone + Pollution-specific hook so
-  // reactive cards (Pollution Spewer) see the removal. _skipReactionCheck
-  // so we don't open nested reaction windows mid-effect.
-  await engine.runHooks('onCardLeaveZone', {
-    card: inst, fromZone: 'support',
-    fromOwner: inst.owner, fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot,
-    _skipReactionCheck: true,
-  });
-  await engine.runHooks('onPollutionTokenRemoved', {
-    removedInst: inst, ownerIdx: inst.owner,
-    heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, by: CARD_NAME,
-    _skipReactionCheck: true,
-  });
-
-  engine.sync();
-  await engine._delay(200);
-}

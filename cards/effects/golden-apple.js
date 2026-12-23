@@ -58,8 +58,8 @@ module.exports = {
   getValidTargets(gs, pi) {
     const oi = opponentOfGs(gs, pi);
     return uebernehmbareHelden(gs, oi).map(h => ({
-      id: `hero-${oi}-${h.heroIdx}`,
-      type: 'hero', owner: oi, heroIdx: h.heroIdx, cardName: h.heroName,
+      id: `hero-${h.owner}-${h.heroIdx}`,
+      type: 'hero', owner: h.owner, heroIdx: h.heroIdx, cardName: h.heroName,
     }));
   },
 
@@ -133,10 +133,9 @@ module.exports = {
     const ziele = payload?.validTargets || [];
     if (ziele.length === 0) return undefined;
     const pi = payload.playerIdx;
-    const oi = engine.opponentOf(pi);
     let bestes = ziele[0], bestATK = -1;
     for (const t of ziele) {
-      const h = engine.gs.players[oi]?.heroes?.[t.heroIdx];
+      const h = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
       const atk = h?.atk || 0;
       if (atk > bestATK) { bestATK = atk; bestes = t; }
     }

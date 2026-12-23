@@ -17,7 +17,7 @@ test('der Hilfsprozess liefert ein Ergebnis ohne Fehler', () => {
 gleich('Staff of Uncontrollable Destruction sperrt Teal Fishing Rod und Lone Survivor', 'sperre', { 'Teal Fishing Rod': [false, true, false, true], 'Lone Survivor': [false, true, false, true] });
 gleich('Alchemic Journal rechnet den Aufpreis mit echtem Preis und Kents Kredit', 'journal', { kent: true, arm: false, reich: true });
 gleich('Blood-Soaked Coin nimmt auch die Creature unter einem besiegten Hero', 'muenze', 20);
-gleich('The Yeeting verpufft gegen eine geschützte Karte', 'yeeting', { ablage: ['The Yeeting'], hp: 400, bird: 'Bird', zweite: false, fragen: 1 });
+gleich('The Yeeting verpufft gegen eine geschützte Karte, der Rückstoß trifft trotzdem', 'yeeting', { ablage: ['The Yeeting'], hp: 250, bird: 'Bird', zweite: false, fragen: 1 });
 gleich('Liquid Luck und Flashbang überleben The First Circle of Hell', 'hoelle', { gesucht: true, amZug: 0 });
 gleich('Liquid Luck ist auch unter Hand- und Suchsperre spielbar', 'ansage', { handLocked: 1, searchLocked: 1 });
 gleich('Monster in a Bottle ist eine Zusatzaktion', 'monster', { nachKelch: false, netz: false, blitz: ['Bird', 0] });

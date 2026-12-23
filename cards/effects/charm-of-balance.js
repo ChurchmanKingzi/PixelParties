@@ -164,6 +164,11 @@ module.exports = {
       { uebernahme: true },   // Golden Apple & Co. betreffen den Helden auch (Spielgestalter 22.12.2026); je Karte/Effekt genau 1 Counter
     ),
 
+    // „If you ever have more than 7 cards": auch beim Anlegen selbst (die gespielte Karte zählt nicht mehr zur Hand).
+    onCardEnterZone: async (ctx) => {
+      if (ctx.enteringCard?.id !== ctx.card.id || ctx.toZone !== 'support') return;
+      await _maybeSelfDiscard(ctx);
+    },
     // ── Hand-size guard: every path that can grow the controller's hand ──
     // Uses async hooks because actionMoveCard awaits sync + onCardLeaveZone.
     onDraw: async (ctx) => {

@@ -63,6 +63,7 @@ function freieZonen(engine, pi) {
 // `_canHeroActivateSurprise` kennt nur die eigene Spalte — fuer den
 // uebernommenen Helden dieselben Kernpruefungen an der physischen Adresse.
 function darfUeberHeld(engine, pi, feld, hi) {
+  if (require('./_summon-eligibility').heroActionLocked(engine, pi, hi, feld)) return false;   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
   // W13 (Al, A2): dieselbe Prüfung wie jede Beschwörung (`canHeroSummon`): Frozen/Stunned/Webbed/Bound sperren, `negated` nicht.
   if (feld === pi) return engine._canHeroActivateSurprise(pi, hi, CARD_NAME) && !engine.gs.players[pi]?.heroes?.[hi]?.statuses?.bound;
   if (engine._reaktionGesperrt(pi)) return false;
@@ -158,7 +159,7 @@ module.exports = {
       const res = await engine.summonCreatureWithHooks(
         CARD_NAME, feld, ziel.heroIdx, ziel.slotIdx,
         {
-          source: CARD_NAME, fromHand: true, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), ...(feld !== pi ? { controller: pi } : {}),
+          source: CARD_NAME, alsZusatzaktion: true, fromHand: true, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), ...(feld !== pi ? { controller: pi } : {}),
           // Kontrolle statt Seite (Styx 28.9.): `beforeSummon` sieht als
           // `cardOwner` die Feldseite — der Beschwoerer kommt extra mit.
           hookExtras: { _isNormalSummon: false, ethanKontrolleur: pi },

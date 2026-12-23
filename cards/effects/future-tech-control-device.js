@@ -64,7 +64,9 @@ function besitzer(engine, inst) {
   // Gastgeberseite (`inst.owner`) bestimmt ihn also eindeutig.
   // `originalOwner` waere die direkte Auskunft, FEHLT aber bei Karten,
   // die ein Puzzle vorbelegt hat (Als Befund 21.8.).
-  return engine.opponentOf(inst.owner);
+  // AUSNAHME (23.12.2026): liegt sie an einem eigenen Helden, den der Gegner übernommen hat, ist die Gastgeberseite die eigene — `counters.anleger`
+  // (server.js, beim Anlegen gestempelt) nennt den, der sie gespielt hat.
+  return Number.isInteger(inst.counters?.anleger) ? inst.counters.anleger : engine.opponentOf(inst.owner);
 }
 
 /** Der Held, an dem diese Instanz haengt — auf der GASTGEBERSEITE. */
@@ -194,10 +196,8 @@ module.exports = {
       // Kein Unterhalt → die ausgeruestete Karte geht in SEINE Ablage.
       const held = wirtsheld(engine, inst);
       engine.log('ft_control_device_upkeep', { player: ps.username, paid: false });
-      if (held && held.charmedBy === pi && held.permaControlBy == null) {
-        delete held.charmedBy; delete held.charmedFromOwner; delete held.charmedHeroIdx;
-        if (held.statuses?.charmed?.quelle === CARD_NAME) delete held.statuses.charmed;   // engine-direkt-ok: Kontrolle endet (Aufräumen)
-        delete held._kontrollRechte;
+      if (held && held.charmedBy === pi && engine.istTemporaerGesteuert(held)) {
+        engine.zeitweiseKontrolleBeenden(held);   // Kontrolle endet (Aufräumen)
       }
       await engine.actionDestroyCard(
         { name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx }, inst,

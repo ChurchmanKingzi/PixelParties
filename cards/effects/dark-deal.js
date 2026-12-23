@@ -64,6 +64,9 @@ module.exports = {
     const initial = chainCtx.chain.find(l => l.isInitialCard);
     if (!initial || initial.cardType !== 'CreatureEffect') return false;
     if (initial.owner === pi) return false;
+    // Liegt schon ein eigenes Dark Deal unbeantwortet in der Kette, brächte ein zweites nichts.
+    const meins = chainCtx.chain.findLastIndex(l => l.cardName === CARD_NAME && l.owner === pi);
+    if (meins >= 0 && !chainCtx.chain.slice(meins + 1).some(l => l.owner !== pi)) return false;
     const ctx = gs._creatureEffectActivationContext;
     const inst = ctx?.activatingInst;
     if (!inst || inst.zone !== 'support') return false;

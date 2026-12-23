@@ -105,7 +105,11 @@ async function auftragAusloesen(engine, ownerIdx, armed) {
   // ── User-status gate ──
   const userHeroIdx = armed.casterHeroIdx;
   const userSeite = armed.casterHeroOwner ?? ownerIdx;   // Als Befund 29.9.: Brettseite des Wirkers
-  const userHero = gs.players[userSeite]?.heroes?.[userHeroIdx];
+  // „the user": der wirkende Hero oder die wirkende Kreatur (`casterKreaturId`)
+  const kreatur = armed.casterKreaturId != null ? engine.cardInstances.find(c => c.id === armed.casterKreaturId && c.zone === 'support') : null;
+  const userHero = armed.casterKreaturId != null
+    ? (kreatur ? { name: kreatur.name, hp: engine.creatureCurrentHp(kreatur), statuses: kreatur.counters || {} } : null)
+    : gs.players[userSeite]?.heroes?.[userHeroIdx];
   if (!userHero?.name || userHero.hp <= 0) {
     engine.log('hand_of_death_fizzle', { player: ps.username, reason: 'user_defeated' });
     return;
@@ -128,7 +132,7 @@ async function auftragAusloesen(engine, ownerIdx, armed) {
     // Caster flourish — same dark-swarm cue tying the trigger to the user before the picker opens.
     engine._broadcastEvent('play_zone_animation', {
       type: 'dark_swarm', owner: userSeite,   // Als Befund 29.9.: Brettseite des Wirkers
-      heroIdx: userHeroIdx, zoneSlot: -1,
+      heroIdx: userHeroIdx, zoneSlot: kreatur?.zoneSlot ?? -1,
     });
     await engine._delay(300);
 
@@ -281,6 +285,7 @@ module.exports = {
       ps._handOfDeathArmed = [...auftraege(ps), {
         armedOnTurn: gs.turn,
         casterHeroIdx: heroIdx, casterHeroOwner: ctx.cardHeroOwner ?? pi,   // Als Befund 29.9.: Brettseite des Wirkers
+        ...(gs._spellCasterCreature ? { casterKreaturId: gs._spellCasterCreature.id } : {}),   // Skeleton Priest & Co.: „the user" ist die Kreatur, nicht ihr Hero
       }];
 
       // Pre-fire flourish on the caster — dark swarm rising. The

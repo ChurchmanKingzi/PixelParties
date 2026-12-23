@@ -1129,6 +1129,15 @@ function heldSeite(gs, pi, heroIdx) {
   return pi;
 }
 
+/**
+ * ★ Spielgestalter 23.12.2026 (gestohlene Heroes): Ein DAUERHAFT uebernommener Held (`permaControlBy`; `charmedBy` steht dabei auf demselben Spieler) laesst sich
+ * voruebergehend weiter uebernehmen — auch von seinem Besitzer („a Hero your opponent controls"). Dann weicht `charmedBy` von `permaControlBy` ab: er ist TEMPORAER
+ * gesteuert. `zeitweiseUebernommen` fragt genau das; „ist frei fuer eine Uebernahme" heisst also `!zeitweiseUebernommen(hero)`, nicht `charmedBy == null`.
+ */
+function zeitweiseUebernommen(hero) {
+  return !!hero && hero.charmedBy != null && hero.charmedBy !== hero.permaControlBy;
+}
+
 function kontrollRechteVon(hero) {
   // W19b (Al, 19.10.): `zauber`/`attacken` — „Manche Kontrolleffekte koennen explizit ausschliessen, mit dem Hero Attacks/Spells
   // auszufuehren". Nur ein ausdruecklich gestempeltes `false` sperrt (heute stempelt keine Karte so); die Sperre gilt fuer JEDEN, der den
@@ -1136,7 +1145,7 @@ function kontrollRechteVon(hero) {
   const frei = (r) => ({ zauber: !(r && r.zauber === false), attacken: !(r && r.attacken === false) });
   const alle = { beschwoeren: true, ausruesten: true, abilities: true, zauber: true, attacken: true };
   if (!hero || !hero.name) return { beschwoeren: false, ausruesten: false, abilities: false, zauber: false, attacken: false };
-  if (hero.permaControlBy != null) return { ...alle, ...frei(hero._kontrollRechte) };           // zaehlt wie ein eigener
+  if (hero.permaControlBy != null && !zeitweiseUebernommen(hero)) return { ...alle, ...frei(hero._kontrollRechte) };           // zaehlt wie ein eigener
   if (hero.charmedBy == null && hero.controlledBy == null) return alle;   // nicht uebernommen
   const r = hero._kontrollRechte;
   if (r) return { beschwoeren: !!r.beschwoeren, ausruesten: !!r.ausruesten, abilities: !!r.abilities, ...frei(r) };
@@ -1327,7 +1336,7 @@ module.exports = {
   getParalysisStatuses, getTargetingBlockingStatuses, getStatusDamageSourceNames, BUFF_EFFECTS,
   hasArchetype, offeneSupportNamen, hasCardType, hasSpellSchool, SPELL_SCHOOL_ABILITIES, spellSchoolAbilitiesOn, isArtifactCreature, isPileCreature, hasNumericCreatureLevel, isCreatureNegated,
   heroCanBeEquipped,
-  kontrollRechteVon,
+  zeitweiseUebernommen, kontrollRechteVon,
   KONTROLL_RECHTE,
   isOwnSideSummonableCreature,
   isSummonablePileCreature,

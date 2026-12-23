@@ -47,7 +47,7 @@
  *   Karte sind dann trotzdem bezahlt — wie bei Charme Lv3, wo der HOPT
  *   ebenfalls verbraucht bleibt.
  */
-const { KONTROLL_RECHTE } = require('./_hooks');
+const { KONTROLL_RECHTE, zeitweiseUebernommen } = require('./_hooks');
 
 async function temporaereKontrolle(engine, {
   controllerPi,
@@ -63,10 +63,12 @@ async function temporaereKontrolle(engine, {
   const ops = gs.players[ownerPi];
   const hero = ops?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return { ok: false, grund: 'kein Ziel' };
-  if (hero.charmedBy != null) return { ok: false, grund: 'bereits uebernommen' };
+  if (zeitweiseUebernommen(hero)) return { ok: false, grund: 'bereits uebernommen' };   // dauerhaft uebernommen ist kein Hindernis (auch der eigene Held laesst sich so zurueckholen)
+  const bisher = engine.heroSideOf(ownerPi, hero);   // wer ihn vor der Uebernahme kontrolliert
+  if (bisher === controllerPi) return { ok: false, grund: 'schon kontrolliert' };
 
   // ① Erst-Zug-Schutz
-  if (!fortsetzung && gs.firstTurnProtectedPlayer === ownerPi) {
+  if (!fortsetzung && gs.firstTurnProtectedPlayer === bisher) {
     engine.log('charm_fizzle', {
       by: sourceName, target: hero.name, reason: 'turn-1 protection',
     });
@@ -133,14 +135,19 @@ async function temporaereKontrolle(engine, {
   return { ok: true };
 }
 
-/** Gegnerische Helden, die sich gerade uebernehmen lassen. */
-function uebernehmbareHelden(gs, ownerPi) {
-  const ops = gs.players[ownerPi];
+/**
+ * Helden, die `gegnerPi` KONTROLLIERT und die sich gerade uebernehmen lassen („a Hero your opponent controls"): seine eigene Spalte ohne abgegebene Helden, dazu die
+ * dauerhaft uebernommenen auf fremden Seiten — auch der eigene Held, den er gestohlen hat (Spielgestalter 23.12.2026). `owner` = BRETTSEITE.
+ */
+function uebernehmbareHelden(gs, gegnerPi) {
   const raus = [];
-  for (let hi = 0; hi < (ops?.heroes || []).length; hi++) {
-    const h = ops.heroes[hi];
-    if (!h?.name || h.hp <= 0 || h.charmedBy != null) continue;
-    raus.push({ heroIdx: hi, heroName: h.name });
+  const seiten = [gegnerPi, ...gs.players.map((_, i) => i).filter(i => i !== gegnerPi)];
+  for (const owner of seiten) {
+    (gs.players[owner]?.heroes || []).forEach((h, hi) => {
+      if (!h?.name || h.hp <= 0 || zeitweiseUebernommen(h)) return;
+      if ((h.permaControlBy ?? owner) !== gegnerPi) return;
+      raus.push({ owner, heroIdx: hi, heroName: h.name });
+    });
   }
   return raus;
 }

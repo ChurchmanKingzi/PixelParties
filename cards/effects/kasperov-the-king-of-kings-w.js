@@ -63,7 +63,7 @@ async function ausloeser(ctx, opt = {}) {
       const entries = collectHandAndDeck(engine, pi, isPawn);
       if (entries.length === 0) return;
       const cd = engine._getCardDB()[entries[0].name];
-      const zones = summonZonesFor(engine, pi, cd, { alsAktion: true });
+      const zones = summonZonesFor(engine, pi, cd, { alsAktion: true, alleHelden: true });
       if (zones.length === 0) return;
 
       const yes = await engine.promptGeneric(pi, {
@@ -80,12 +80,12 @@ async function ausloeser(ctx, opt = {}) {
         description: 'Choose which "Pawn of Kings" to summon.', confirmLabel: '♟ Summon!',
       });
       if (!pick) return;
-      const zone = await pickZone(engine, pi, summonZonesFor(engine, pi, engine._getCardDB()[pick.name], { alsAktion: true }),
+      const zone = await pickZone(engine, pi, summonZonesFor(engine, pi, engine._getCardDB()[pick.name], { alsAktion: true, alleHelden: true }),
         NAME, `Summon ${pick.name} with which Hero?`);
       if (!zone) return;   // Abbruch der Zonenwahl: Einmal-Stempel noch nicht verbraucht
       if (!gs.hoptUsed) gs.hoptUsed = {};
       gs.hoptUsed[key(pi, hi)] = gs.turn;   // Stempel erst hinter der letzten abbrechbaren Stelle
-      const inst = await summonFromHandOrDeck(engine, pi, pick, zone.heroIdx, zone.slotIdx, NAME, {}, { alsZusatzaktion: true });
+      const inst = await summonFromHandOrDeck(engine, pi, pick, zone.heroIdx, zone.slotIdx, NAME, {}, { alsZusatzaktion: true, heldSeite: zone.owner });
       engine.log('kasperov_w_summon', { player: gs.players[pi]?.username, summoned: pick.name, from: pick.source, ok: !!inst });
       if (inst) {
         await engine.runHooks('onAnyActionResolved', {

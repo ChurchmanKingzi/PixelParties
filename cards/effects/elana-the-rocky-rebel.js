@@ -52,8 +52,8 @@ module.exports = {
     const heroIdx = ctx.cardHeroIdx;
     const ps = ctx.players[pi];
 
-    const handSize = (ps.hand || []).length;
-    if (handSize < 1) return false;
+    if ((ps.hand || []).length < 1) return false;
+    const handSize = engine.shuffleBackEligibleHandSlots(pi).length;   // nur was wirklich zurückgeht (Skulltop-Marke, Zurückmisch-Sperren)
 
     const drawCount = handSize + 1;
 

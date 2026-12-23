@@ -63,7 +63,7 @@ async function wirkung(ctx) {
   await engine._delay(300);
 
   // Heal
-  const healSource = { name: 'Shield of Life', owner: ctx.cardOriginalOwner, heroIdx };
+  const healSource = { name: 'Shield of Life', owner: ctx.cardOwner, heroIdx };
   if (healTarget.type === 'hero') {
     const h = gs.players[healTarget.owner]?.heroes?.[healTarget.heroIdx];
     if (h && h.hp > 0) await engine.actionHealHero(healSource, h, 100);

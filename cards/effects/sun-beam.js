@@ -22,7 +22,7 @@
 //  Zone, wie bisher).
 // ═══════════════════════════════════════════
 
-const { placePollutionTokens, countFreeZones } = require('./_pollution-shared');
+const { placePollutionTokens, countFreeZones, istTokenPlatz } = require('./_pollution-shared');
 const { areaTargetId, supportAbilityZiel } = require('./_targeting-shared');
 
 const SUN_BEAM_MAX = 3;
@@ -70,7 +70,7 @@ module.exports = {
           const sa = supportAbilityZiel(engine, inst);
           if (sa !== undefined) {
             if (sa) {
-              const eigen = (inst.controller ?? inst.owner) === pi;
+              const eigen = istTokenPlatz(gs, pi, engine.physicalSide(inst), inst.heroIdx, inst.zoneSlot);
               const schafftPlatz = eigen && sa.level <= 1; // stufe-ok: Ability-Stapel, kein Spell
               if (schafftPlatz) ownSupportAvailable++;
               targets.push({ ...sa, ownSupport: schafftPlatz });
@@ -78,14 +78,14 @@ module.exports = {
             seenInstIds.add(inst.id);
             continue;
           }
-          // "Your" / "opponent's" is the CONTROLLER axis. A Creature
-          // you originally own but cross-side-placed onto opp's board
-          // counts as theirs for picker semantics.
-          const isOwnSupport = (inst.controller ?? inst.owner) === pi;
+          // Zählt nur, ob die geräumte ZONE einen eigenen Pollution Token aufnehmen kann (Hero dauerhaft
+          // unter meiner Kontrolle) — nicht, wem die Karte darin gehört.
+          const seite = engine.physicalSide(inst);
+          const isOwnSupport = istTokenPlatz(gs, pi, seite, inst.heroIdx, inst.zoneSlot);
           if (isOwnSupport) ownSupportAvailable++;
           targets.push({
-            id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
-            type: 'equip', owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
+            id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`,
+            type: 'equip', owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
             cardName: inst.name, cardInstance: inst, _cardInstance: inst,
             ownSupport: isOwnSupport,
           });

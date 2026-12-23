@@ -371,9 +371,7 @@ async function doDeckSearch(engine, playerIdx, heroIdx, level, trainingOrt, feld
   if (level === 2) {
     if (feld === playerIdx) engine.verbraucheAbilityAnlegen(playerIdx, heroIdx);
     else {
-      // Geliehener Held: sein Anlegen dieses Zuges ist die Styx-Marke.
-      const h = hps.heroes?.[heroIdx];
-      if (h) h._abilityZug = engine.gs.turn;
+      engine.verbraucheAbilityAnlegen(playerIdx, heroIdx, feld);   // geliehener Held: sein Anlegen dieses Zuges steht am Helden
     }
   }
 

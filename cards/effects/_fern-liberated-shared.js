@@ -11,7 +11,7 @@
 //    Zone des Wirts. Die Marke `_fernAusgeruestet` + `_fernHeimIdx` hält den
 //    Heimat-Platz fest.
 //  • Der Heimat-Heldenplatz wird GELEERT (name '' , hp 0 …) — genau wie der
-//    verwaiste Platz bei Initiation Ritual. Fernes Werte (HP, Status, Buffs,
+//    verwaiste Platz bei Initiation Ritual. Ferns Werte (HP, Status, Buffs,
 //    Aufstiegsstand …) liegen als Abbild in `hero._fernVakant.snap` und
 //    kommen beim Zurücklegen unverändert zurück.
 //  • Ein Heldenplatz ohne Namen ist für die Engine „kein Held da": seine
@@ -26,12 +26,12 @@
 
 const CARD_NAME = 'Fern, the Liberated Fairy';
 
-/** Ist diese Instanz die ANGELEGTE Fern? */
+/** Ist diese Instanz der ANGELEGTE Fern? */
 function istAusgeruestet(inst) {
   return !!inst?.counters?._fernAusgeruestet;
 }
 
-/** Freie Plätze, in die Fern bei Wirt `hostIdx` (Spalte `pi`) passt (Darion: nur der Equip-Stapel). */
+/** Freie Plätze, in die Fern bei Wirt `hostIdx` (Brettseite `pi`) passt (Darion: nur der Equip-Stapel). */
 function freiePlaetze(engine, pi, hostIdx) {
   const ps = engine.gs.players[pi];
   const pflicht = engine.equipPflichtPlatz(pi, hostIdx, CARD_NAME);
@@ -43,40 +43,40 @@ function freiePlaetze(engine, pi, hostIdx) {
   return out;
 }
 
-/** Eigene, lebende Helden (Spalte `pi`, nicht abgegeben), bei denen Fern sich anlegen kann. */
-function moeglicheWirte(engine, pi, heimIdx) {
-  const ps = engine.gs.players[pi];
+/** Lebende Helden, die `pi` KONTROLLIERT und die sich ausrüsten lassen (auch übernommene Gegnerhelden; `seite` = Brettseite), bei denen Fern sich anlegen kann. */
+function moeglicheWirte(engine, pi, heimIdx, heimSeite = pi) {
   const out = [];
-  (ps?.heroes || []).forEach((h, hi) => {
-    if (hi === heimIdx || !h?.name || h.hp <= 0) return;
-    if ((h.charmedBy ?? h.permaControlBy ?? pi) !== pi) return;   // „Hero you control"
-    const frei = freiePlaetze(engine, pi, hi);
-    if (frei.length === 0) return;
-    out.push({ heroIdx: hi, heroName: h.name, slot: frei[0], frei });
-  });
+  for (const { owner: seite, heroIdx: hi, cardName } of engine.getControlledHeroTargets(pi)) {   // „Hero you control"
+    if (seite === heimSeite && hi === heimIdx) continue;
+    if (seite !== pi && !engine.darfFremdAusruesten(pi, seite, hi)) continue;
+    const frei = freiePlaetze(engine, seite, hi);
+    if (frei.length === 0) continue;
+    out.push({ seite, heroIdx: hi, heroName: cardName, slot: frei[0], frei });
+  }
   return out;
 }
 
 /**
- * Fern legt sich an den Wirt `hostIdx` (Platz `slot`). Der Aufrufer hat Wirt/Platz geprüft.
+ * Fern (Heldenplatz `heimSeite`/`heimIdx`, dauerhaft kontrolliert von `pi`) legt sich an den Wirt `hostIdx` auf Brettseite `hostSeite` (Platz `slot`). Der Aufrufer hat Wirt/Platz geprüft.
  * @returns {Promise<object|null>} die Ausrüstungs-Instanz (oder null)
  */
-async function ausruesten(engine, pi, heimIdx, hostIdx, slot) {
+async function ausruesten(engine, pi, heimIdx, hostIdx, slot, hostSeite = pi, heimSeite = pi) {
   const gs = engine.gs;
-  const ps = gs.players[pi];
+  const ps = gs.players[heimSeite];
   const fern = ps?.heroes?.[heimIdx];
-  const host = ps?.heroes?.[hostIdx];
+  const hps = gs.players[hostSeite];
+  const host = hps?.heroes?.[hostIdx];
   if (!fern?.name || fern.hp <= 0 || !host?.name || host.hp <= 0) return null;
 
   // Flug Heldenfeld → Support Zone des Wirts (Zustand ändert sich erst danach, wie bei Initiation Ritual).
   engine._broadcastEvent('play_card_transfer', {
-    sourceOwner: pi, sourceHeroIdx: heimIdx, sourceZoneSlot: -1,
-    targetOwner: pi, targetHeroIdx: hostIdx, targetZoneSlot: slot,
+    sourceOwner: heimSeite, sourceHeroIdx: heimIdx, sourceZoneSlot: -1,
+    targetOwner: hostSeite, targetHeroIdx: hostIdx, targetZoneSlot: slot,
     cardName: fern.name, duration: 1400, particles: 'holy_revival',
   });
   await engine._delay(1200);
   if (!fern.name || fern.hp <= 0 || !host.name || host.hp <= 0) return null;   // während des Flugs besiegt/gelöscht
-  if (!freiePlaetze(engine, pi, hostIdx).includes(slot)) return null;
+  if (!freiePlaetze(engine, hostSeite, hostIdx).includes(slot)) return null;
 
   // Abbild, dann den Heimat-Platz leeren (wie Initiation Ritual: der Platz bleibt verwaist, solange Fern Ausrüstung ist).
   const snap = Object.assign({}, fern);
@@ -89,16 +89,18 @@ async function ausruesten(engine, pi, heimIdx, hostIdx, slot) {
   fern.buffs = {};
   fern._fernVakant = { snap, hostIdx };
 
-  engine.zoneEinsetzen(ps, hostIdx, slot, CARD_NAME, { ersetzen: true });
+  engine.zoneEinsetzen(hps, hostIdx, slot, CARD_NAME, { ersetzen: true });
   engine.sync();
-  const inst = engine._trackCard(CARD_NAME, pi, 'support', hostIdx, slot);
+  const inst = engine._trackCard(CARD_NAME, hostSeite, 'support', hostIdx, slot);
   inst.counters = inst.counters || {};
   inst.counters.treatAsEquip = true;   // Equipment-Artifact für die ganze Engine (zerstörbar) + Hooks aus der Support Zone
   inst.counters._fernAusgeruestet = true;
   inst.counters._fernHeimIdx = heimIdx;
+  inst.counters._fernHeimSeite = heimSeite;   // „its original Hero Zone" bleibt dieselbe, auch wenn ein Dieb die Ausrüstung umhängt (Treasure Theft)
+  setzeKontrolleur(engine, inst, pi);
 
   engine._broadcastEvent('play_zone_animation', {
-    type: 'gold_sparkle', owner: pi, heroIdx: hostIdx, zoneSlot: -1,
+    type: 'gold_sparkle', owner: hostSeite, heroIdx: hostIdx, zoneSlot: -1,
   });
   await engine.runHooks('onCardEnterZone', {
     enteringCard: inst, toZone: 'support', toHeroIdx: hostIdx,
@@ -106,13 +108,42 @@ async function ausruesten(engine, pi, heimIdx, hostIdx, slot) {
     _anhaengselAnleger: pi,   // Equip-Fenster (Afflicted Pests, LOCUST, Anti Magic Enchantment …) wie bei Initiation Ritual
   });
   if (inst.zone === 'support') await engine._checkSurpriseOnPlacement(pi, inst, 'support');
-  engine.log('fern_liberated_equip', { player: ps.username, host: host.name, slot });
+  engine.log('fern_liberated_equip', { player: gs.players[pi].username, host: host.name, slot });
   engine.sync();
   return inst;
 }
 
 /**
- * Die angelegte Fern geht zurück in ihre Heldenzone („unequip" oder „would be sent to the discard pile").
+ * Spielgestalter 23.12.2026: Der angelegte Fern bleibt unter der Kontrolle SEINES Beherrschers, egal wer den Wirt gerade kontrolliert — nur er darf ihn von Hand lösen
+ * (`equipEffektNachKartenkontrolle` im Skript), und unter ihm steht Fern nach der Heimkehr wieder. Sein Schutz gilt dagegen immer dem Wirt.
+ * Gemerkt wird das an der Karte selbst (`engine.kontrolleurVon(inst)`: `controller`, auf fremder Brettseite dazu `counters.crossSideControlled`).
+ */
+function setzeKontrolleur(engine, inst, pi) {
+  delete inst.counters.crossSideControlled;
+  inst.controller = pi;
+  engine.markiereSeitenfremd(inst, pi);
+  inst.originalOwner = inst.counters._fernHeimSeite;   // ein Held gehört immer dem Spieler seiner Spalte
+}
+
+/**
+ * Nach dem Umhängen (`actionTransferAttachment`): Nur wer ihn von einem Hero nimmt, den ein anderer kontrolliert, übernimmt Fern (Treasure Theft, Loot the Princess, LOCUST …).
+ * Umhängen zwischen Heroes desselben Spielers (Slippery Fridge, Arms Trade, Inheritance Ceremony) ändert seinen Kontrolleur nicht.
+ */
+function nachUmhaengen(engine, inst, vorher, quellKontrolle, zielKontrolle) {
+  setzeKontrolleur(engine, inst, quellKontrolle !== zielKontrolle ? zielKontrolle : vorher);
+}
+
+/** Der Heimplatz `seite`/`heimIdx` steht leer und seine dauerhafte Übernahme endet (Mind Control verlässt ihn …): der angelegte Fern gehört wieder seinem Besitzer. */
+function kontrolleZurueck(engine, seite, heimIdx) {
+  const inst = engine.cardInstances.find(c => istAusgeruestet(c) && c.zone === 'support' && c.counters._fernHeimSeite === seite && c.counters._fernHeimIdx === heimIdx);
+  if (!inst || engine.kontrolleurVon(inst) === seite) return false;
+  setzeKontrolleur(engine, inst, seite);
+  engine.sync();
+  return true;
+}
+
+/**
+ * Der angelegte Fern geht zurück in seine Heldenzone („unequip" oder „would be sent to the discard pile").
  * @param opts.grund   `_equipGrund` für `onEquipLost` ('unequipped' | 'hostDefeated' | 'discard')
  * @param opts.ohneFlug  true: kein Flug (Heldentod-Aufräumen)
  * @returns {Promise<boolean>} false = kein Zurücklegen möglich (Heimplatz belegt/verschwunden) — der Aufrufer legt dann wie gewohnt ab
@@ -120,7 +151,8 @@ async function ausruesten(engine, pi, heimIdx, hostIdx, slot) {
 async function zurueck(engine, inst, opts = {}) {
   if (!istAusgeruestet(inst) || inst.zone !== 'support') return false;
   const gs = engine.gs;
-  const pi = inst.owner;
+  const pi = inst.counters._fernHeimSeite ?? inst.owner;
+  const seite = inst.heroOwner ?? engine.physicalSide(inst);   // Brettseite des Wirts (gestohlen: beim Gegner; während der Aktivierung am übernommenen Helden kippt der Server `owner`, `heroOwner` bleibt)
   const ps = gs.players[pi];
   const heimIdx = inst.counters._fernHeimIdx;
   const heim = ps?.heroes?.[heimIdx];
@@ -133,6 +165,7 @@ async function zurueck(engine, inst, opts = {}) {
   }
   const hostIdx = inst.heroIdx;
   const slot = inst.zoneSlot;
+  const kontrolleur = engine.kontrolleurVon(inst);   // vor den Abgangs-Haken gelesen
 
   // Die Karte verlässt die Ausrüstung: alle Equip-Beobachter hören den Abgang (wie bei jeder Ausrüstung).
   await engine.runHooks('onCardLeaveZone', {
@@ -146,7 +179,7 @@ async function zurueck(engine, inst, opts = {}) {
 
   if (!opts.ohneFlug) {
     engine._broadcastEvent('play_card_transfer', {
-      sourceOwner: pi, sourceHeroIdx: hostIdx, sourceZoneSlot: slot,
+      sourceOwner: seite, sourceHeroIdx: hostIdx, sourceZoneSlot: slot,
       targetOwner: pi, targetHeroIdx: heimIdx, targetZoneSlot: -1,
       cardName: CARD_NAME, duration: 1400, particles: 'holy_revival',
     });
@@ -155,19 +188,23 @@ async function zurueck(engine, inst, opts = {}) {
   }
 
   // Aus der Support Zone nehmen …
-  const arr = (ps.supportZones[hostIdx] || [])[slot] || [];
+  const arr = (gs.players[seite]?.supportZones?.[hostIdx] || [])[slot] || [];
   engine.entferneNameAmPlatz(arr, inst);
   engine._untrackCard(inst.id);
 
   // … und den Helden mit allen gemerkten Werten zurückholen (gleiches Objekt: Verweise anderer Stellen bleiben gültig).
   for (const k of Object.keys(heim)) delete heim[k];
   Object.assign(heim, snap);
+  if (engine.heroSideOf(pi, heim) !== kontrolleur) {
+    if (kontrolleur === pi) await engine.actionReturnHeroControl(pi, heimIdx, { sourceName: CARD_NAME });
+    else await engine.actionTakeHeroPermanently(kontrolleur, pi, heimIdx, { sourceName: CARD_NAME, ohneSchutz: true });
+  }
   engine._broadcastEvent('play_zone_animation', {
     type: 'gold_sparkle', owner: pi, heroIdx: heimIdx, zoneSlot: -1,
   });
-  engine.log('fern_liberated_unequip', { player: ps.username, hero: heim.name, grund: opts.grund || 'unequipped' });
+  engine.log('fern_liberated_unequip', { player: gs.players[kontrolleur]?.username, hero: heim.name, grund: opts.grund || 'unequipped' });
   engine.sync();
   return true;
 }
 
-module.exports = { CARD_NAME, istAusgeruestet, freiePlaetze, moeglicheWirte, ausruesten, zurueck };
+module.exports = { CARD_NAME, istAusgeruestet, freiePlaetze, moeglicheWirte, ausruesten, zurueck, nachUmhaengen, kontrolleZurueck };
