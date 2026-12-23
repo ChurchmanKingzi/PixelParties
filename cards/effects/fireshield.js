@@ -14,7 +14,7 @@
 //  the routing never diverges between cards.
 // ═══════════════════════════════════════════
 
-const { resolveSourceCreature, isCreatureSource, isAttackSpellOrCreatureSource } = require('./_hooks');
+const { resolveSourceCreature, isCreatureSource, resolveAttacker, isAttackSpellOrCreatureSource } = require('./_hooks');
 
 module.exports = {
   isAfterDamageReaction: true,
@@ -86,7 +86,7 @@ module.exports = {
       });
     } else {
       // Hero source — recoil the attacking Hero.
-      const srcHero = gs.players[source.owner]?.heroes?.[source.heroIdx];
+      const srcHero = resolveAttacker(engine, source)?.held;   // Brettseite des Handelnden (übernommener Hero)
       if (srcHero && srcHero.hp > 0) {
         await engine.actionDealDamage(
           { name: 'Fireshield', owner: pi, heroIdx: targetHeroIdx, ...(seite !== pi ? { heroOwner: seite } : {}) },

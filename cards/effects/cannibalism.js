@@ -85,8 +85,13 @@ async function tryEat(ctx, deadName, deadOwnerSide) {
   // die Regel (Al, 5.9.) lautet „bei 0 das Minimum, ueber der Liste das
   // Maximum". Fuer jede tatsaechlich vorkommende Stufe (1-3) ist das
   // Ergebnis unveraendert.
-  const level = Math.min(stack.length, HEAL_BY_LEVEL.length);
-  const healAmount = scaledByLevel(stack.length, HEAL_BY_LEVEL);
+  // Performance im selben Stapel zählt als Kopie der Ability (je Stapel einmal gezählt; Ability Zone oder Support Zone bei Xal).
+  const stapelAlle = new Set(stack.map(c => engine.abilityStapelVon(c)));
+  let kopien = 0;
+  for (const s of stapelAlle) kopien += s.filter(n => n === 'Cannibalism' || n === 'Performance').length;
+  kopien = Math.max(kopien, stack.length);
+  const level = Math.min(kopien, HEAL_BY_LEVEL.length);
+  const healAmount = scaledByLevel(kopien, HEAL_BY_LEVEL);
 
   // Visual: meat drumstick chomp + green healing particles on the
   // eating Hero. Anchored at the hero zone (zoneSlot: -1) so it

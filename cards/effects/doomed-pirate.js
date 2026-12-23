@@ -19,7 +19,7 @@
 //  stören sich nicht (die Fluch-Rückgaben prüfen, ob noch eine Sperre liegt).
 //  Die Sperre endet, wenn die Kreatur das Brett verlässt (besiegt, zerstört, auf die Hand, gelöscht, …): `onCardLeaveZone`. Stirbt der gewählte Held, bleibt die Sperre bestehen
 //  und wirkt nach einer Wiederbelebung weiter („while this Creature remains on the board").
-//  Annahme: Wird der Effekt der Kreatur NEGIERT (Creepy Clown, Spearman), bleibt die Sperre trotzdem — sie ist eine Boardbindung, kein aktiver Effekt, und die Engine kennt für
+//  Annahme: Wird der Effekt der Kreatur NACH der Heldenwahl NEGIERT (Creepy Clown, Spearman), bleibt die Sperre trotzdem — sie ist eine Boardbindung, kein aktiver Effekt, und die Engine kennt für
 //  ATK-Sperren keine Neuberechnung bei Negation. Im Puzzle-Modus hat eine vorplatzierte Pirate keinen gewählten Helden und wirkt nicht.
 //
 //  ── Bild und Klang ──────────────────────────────────────────────────────
@@ -37,7 +37,8 @@ const FLUG_WARTE_MS = 640;    // bis zum Aufprall (inkl. 100 ms Einbau-Versatz d
 module.exports = {
   // Die Sperre ist eine Boardbindung (s. Kopf): fällt der Pirat gefroren/betäubt/negiert vom Brett, MUSS `onCardLeaveZone` trotzdem laufen,
   // sonst bliebe die ATK des Helden für immer auf 0 stehen (der Hook-Filter schweigt bei ruhenden Kreaturen).
-  bypassStatusFilter: true,
+  // NUR dieser Haken: liegt die Kreatur schon beim Einsatz still (Echos negierte Kopie), fällt die Heldenwahl aus.
+  bypassStatusFilterHooks: ['onCardLeaveZone'],
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['support'],

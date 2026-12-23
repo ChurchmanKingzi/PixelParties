@@ -226,7 +226,7 @@ module.exports = {
       // triggering effect still resolves. No `effectNegated` return.
     } else {
       // ── Hero attacker (spell / attack) ──
-      const attackerOwner = sourceInfo.owner;
+      const attackerOwner = angreifer.owner;   // Brettseite (übernommener Hero)
       const attackerHeroIdx = sourceInfo.heroIdx;
       const attacker = gs.players[attackerOwner]?.heroes?.[attackerHeroIdx];
       if (!attacker || attacker.hp <= 0) return null;

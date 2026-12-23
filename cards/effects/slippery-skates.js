@@ -277,7 +277,7 @@ module.exports = {
     const srcCards = (ps.supportZones[heroIdx] || [])[srcSlot] || [];
     if (srcCards.length === 0) return false;
     const inst = engine.cardInstances.find(ci =>
-      ci.owner === pi && ci.zone === 'support' && ci.heroIdx === heroIdx && ci.zoneSlot === srcSlot
+      engine.physicalSide(ci) === pi && ci.zone === 'support' && ci.heroIdx === heroIdx && ci.zoneSlot === srcSlot
     );
     if (!inst) return false;
     if (!creatures.some(c => c.inst === inst)) return false;   // nur angebotene Kreaturen
@@ -377,7 +377,7 @@ function _getCreaturesOnHero(ps, heroIdx, engine, kontrolleur = null) {
     if (slot.length === 0) continue;
     const name = slot[0];
     const inst = engine.cardInstances.find(c =>
-      c.zone === 'support' && c.owner === seite && c.heroIdx === heroIdx && c.zoneSlot === zi && c.name === name
+      c.zone === 'support' && engine.physicalSide(c) === seite && c.heroIdx === heroIdx && c.zoneSlot === zi && c.name === name
     );
     if (!inst || inst.faceDown) continue;
     const cd = engine.getEffectiveCardData(inst) || cardDB[name];   // wirksame Daten (Als Sweep 9.10.)

@@ -64,12 +64,15 @@ function kartenSpielBeobachter(trigger) {
       const entering = ctx.enteringCard;
       if (!entering) return;
       if (ctx._verwahrungRueckkehr) return;
+      if (ctx._isMove) return;   // verschoben oder übernommen, nicht gespielt
       // Kontrolle statt Seite (Styx 28.9.): gespielt hat der Kontrolleur.
       const spieler = ctx._engine.effektiveSeiten(entering).controller ?? entering.owner;
       if (entering.name === ctx._engine._currentResolvingPlayName()) return;
       // Al 23.10.: bei Surprises zählt die AKTIVIERUNG, nicht das verdeckte Setzen (`onSurpriseActivated` unten bzw. `afterSpellResolved`).
       if (ctx.toZone === 'surprise') return;
       if (ctx._vonSurpriseAktivierung) return;   // die Landung einer aktivierten Kreatur-Surprise: gezählt wurde die Aktivierung
+      // Artifact-Area (Smuggler's Pier): das Ausspielen meldet sich danach noch über `afterArtifactUsed` — dort einmal überspringen.
+      if (ctx.toZone === 'area' && ctx.card?.counters && ctx._engine._getCardDB()[entering.name]?.cardType === 'Artifact') ctx.card.counters._areaGezaehlt = `${entering.name}|${spieler}`;
       await trigger(ctx, entering.name, spieler);
     },
 
@@ -91,6 +94,7 @@ function kartenSpielBeobachter(trigger) {
 
     afterArtifactUsed: async (ctx) => {
       if (ctx.artifactName == null) return;
+      if (ctx.card?.counters?._areaGezaehlt === `${ctx.artifactName}|${ctx.playerIdx}`) { delete ctx.card.counters._areaGezaehlt; return; }   // beim Zonen-Eintritt gezählt
       if (istReaction(ctx._engine, ctx.artifactName) && schonGezaehlt(ctx, ctx.artifactName, ctx.playerIdx)) return;
       await trigger(ctx, ctx.artifactName, ctx.playerIdx);
     },

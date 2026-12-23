@@ -167,10 +167,9 @@ module.exports = {
       if (removedFromDeck) engine.shuffleDeck(pi);
 
       // Add to hand + auto-reveal if applicable (Crystals etc.).
-      await engine.handZugang(ps, chosenName, { von: 'deck', source: CARD_NAME });   // v1395: jetzt MIT Hand-Instanz (fehlte)
+      await engine.handZugang(ps, chosenName, { von: removedFromDeck ? 'deck' : 'ablage', source: CARD_NAME });   // legt die Hand-Instanz selbst an (genau eine)
       const handIdx = ps.hand.length - 1;
       try { engine._autoRevealOnEnterHand?.(pi, handIdx, chosenName); } catch {}
-      try { engine._trackCard?.(chosenName, pi, 'hand'); } catch {}
 
       engine.log('slippery_narw_tutor', {
         player: ps?.username, creature: chosenName, from: removedFromDeck ? 'deck' : 'discard',

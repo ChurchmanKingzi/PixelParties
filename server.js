@@ -7773,7 +7773,7 @@ function sendGameState(room, playerIdx, extra) {
         const heroScript = heroScriptOf(hero);
         if (!heroScript?.isBakhmHero) continue;
         const freeSlots = [];
-        for (let si = 0; si < 3; si++) {
+        for (let si = 0; si < (ps2.supportZones[hi] || []).length; si++) {   // auch Zusatzzonen (Flying Island in the Sky)
           if (((ps2.supportZones[hi] || [])[si] || []).length === 0) freeSlots.push(si);
         }
         result.push({ heroIdx: hi, freeSlots });

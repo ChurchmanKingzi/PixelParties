@@ -74,6 +74,7 @@ function canHeroSummon(engine, pi, heroIdx, cd, opts = {}) {
   // (Charme sperrt „its Support Zones").
   if (engine.kontrollRechte && !engine.kontrollRechte(physOwner, heroIdx).beschwoeren) return false;
   if (ps?.summonLocked) return false;
+  if (cd && engine.namenGesperrt?.(pi, cd.name)) return false;   // „you cannot play … cards with those names" (Tamed Hell Fox, Divine Gift of Creation …)
   const st = hero.statuses || {};
   // Welle 12 (Al, Rueckfrage 2): ein NEGIERTER Held kann „ganz normal Aktionen ausfuehren und also beschwoeren" — `negated` sperrt hier nicht mehr.
   // Sind seine ABILITIES negiert (harte Form), faellt die Summoning Magic weg: `heroMeetsLevelReq` laesst dann nur noch Stufe-0-Kreaturen zu.

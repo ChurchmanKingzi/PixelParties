@@ -158,10 +158,8 @@ module.exports = {
 
   /**
    * Mark this summon as having consumed the once-per-turn inherent
-   * slot if (and only if) the engine is about to take the inherent
-   * path. We re-check `inherentAction` here — the gs state is stable
-   * across the engine's path-decision and beforeSummon, so true here
-   * means the engine ALSO saw true and chose the free path.
+   * slot if (and only if) the summon takes the inherent path
+   * (`ctx.isInherentAction`, vom Server gesetzt).
    *
    * Card-effect placements (revive / Living Illusion / similar) skip
    * the action-economy counter — those aren't action-spending summons.
@@ -172,6 +170,7 @@ module.exports = {
     const pi = ctx.cardOwner;
     if (ctx._summonedFromDiscard || ctx._reviveAfterDeath
         || ctx._summonedByLivingIllusion || ctx._summonedByPlacement) return true;
+    if (ctx.isInherentAction !== true) return true;   // Hauptaktion oder die Zusatzaktion einer anderen Karte (Spider Dance) hat bezahlt: das Gratisrecht bleibt
     if (inherentUsedThisTurn(gs, pi)) return true;
     if (!controlsAnotherSpider(engine, pi, ctx.card?.id)) return true;
     // Inherent path — mark the once-per-turn slot used.

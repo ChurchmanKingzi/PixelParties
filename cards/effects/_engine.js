@@ -2817,7 +2817,7 @@ class GameEngine {
     this._stempleStapelNr(inst);   // Darion: Legereihenfolge im Platz (Namen-Array und Instanzen bleiben so einander zuordenbar)
     this.cardInstances.push(inst);
     // Skulltop Castle: die markierte Handkarte betritt das Brett — die Instanz trägt die Marke (Ablage → gelöscht, nicht ins Deck mischbar)
-    if ((zone === ZONES.SUPPORT || zone === ZONES.SURPRISE || zone === ZONES.AREA) && this.gs.players.some(p => p?._skulltopAbgang?.length) && this._skulltopNehmen(name) >= 0) inst.counters._skulltop = true;
+    if ((zone === ZONES.SUPPORT || zone === ZONES.SURPRISE || zone === ZONES.AREA || zone === ZONES.ABILITY) && this._skulltopAufsBrett(name)) inst.counters._skulltop = true;
     // W63c: eine fremde Handkarte (Charme Lv 2, Diebstahl, Geschenk …) betritt das Brett — die Instanz gehoert weiter ihrem BESITZER.
     if (zone === ZONES.SUPPORT || zone === ZONES.ABILITY || zone === ZONES.SURPRISE || zone === ZONES.AREA || zone === ZONES.HERO) this._stempelFremdHerkunft(inst);
     // Spielgestalter-Entscheidung 16.11.2026 (Magic Mirror): waehrend die Kopie wirkt (`_spiegelKopieName`), ist jede Brettinstanz desselben Namens, die dabei entsteht
@@ -4140,6 +4140,7 @@ class GameEngine {
             // läuft in jedem Heldenzustand (sonst blieb der Bonus an einem gefrorenen/betäubten/negierten Träger dauerhaft aus, auch nach dem Auftauen).
             && !(hookName === 'onPlay' && (hookCtx.playedCard || hookCtx._onlyCard)?.id === c.id
                  && loadCardEffect(c.name)?.bypassStatusFilterOnPlay)
+            && !loadCardEffect(c.name)?.bypassStatusFilterHooks?.includes(hookName)   // einzelne Haken (Luck: das Ende der Ansage)
             && this._isHeroAbilityPassiveSilenced(c.controller ?? c.owner, c.heroIdx)) return false;
       }
       // Creature-level negation/freeze/stun (Dark Gear, Necromancy, Slimes, Null Zone, etc.)
@@ -4152,7 +4153,8 @@ class GameEngine {
       // their effects/abilities firing. Stunned/Negated/Nulled still
       // silence. The aura sets `gs._chillyDogActiveFor[<pi>] = true`.
       if (c.zone === 'support' && _hz !== 'ability'
-          && !loadCardEffect(c.name)?.bypassStatusFilter) {
+          && !loadCardEffect(c.name)?.bypassStatusFilter
+          && !loadCardEffect(c.name)?.bypassStatusFilterHooks?.includes(hookName)) {   // einzelne Haken (Doomed Pirate: Ende der Sperre beim Abgang)
         const hostPiCC = c.controller ?? c.owner;
         const chillyDogFreezeExemptC = this._isChillyDogActiveFor(hostPiCC);
         // v818: EIN Praedikat fuer negated/nulled/stunned/magic_silenced/
@@ -4164,7 +4166,7 @@ class GameEngine {
       }
       // ★ Jungle Wall / Jungle Moat (`_jungle-shared.js`, Spielgestalter 4.12.2026): Wall sperrt den EIGENEN Todes-Effekt einer Creature, Moat verschiebt ihren Einsatz-Effekt
       // (`onPlay` der Creature selbst) auf den Tod (Nachlauf in `runHooks`). Nur zwei Hooks, nur die Creature selbst — andere Zuhörer bleiben unberührt.
-      if (hookName === HOOKS.ON_CREATURE_DEATH && hookCtx.creature && require('./_jungle-shared').wallSperrtTod(this, c, hookCtx.creature)) return false;
+      if ((hookName === HOOKS.ON_CREATURE_DEATH || hookName === HOOKS.ON_CREATURE_DEATH_CLAIM) && hookCtx.creature && require('./_jungle-shared').wallSperrtTod(this, c, hookCtx.creature)) return false;
       if (hookName === 'onPlay' && hookCtx._onlyCard && hookCtx._onlyCard.id === c.id && require('./_jungle-shared').moatVerschiebtEinsatz(this, c, hookCtx)) return false;
       // Face-down surprise creatures (Bakhm slots) don't fire hooks
       // ★ v1363: Ausnahme per Kartenvertrag `hooksWhileFaceDown: [hookName…]`
@@ -12824,6 +12826,10 @@ class GameEngine {
     if (target.hp > 0) {
       delete target.diedOnTurn;
       return { defeated: false };
+    }
+    // „Whenever this Hero defeats a target" (`_waflav-shared.defeatTriggerHooks`): der Tod steht fest, `afterDamage` gibt es hier nicht. HP-Kosten und der eigene Abgang sind kein „defeat".
+    if (!opts.hpKosten && !opts.eigenerAbgang) {
+      await this.runHooks('onHeroDefeatedWithoutDamage', { target, source, heroOwner: targetOwner, isSacrifice: !!opts.isSacrifice, ...(opts.type !== undefined ? { type: opts.type } : {}), _skipReactionCheck: true });
     }
     // Ansonsten: voller Todesablauf. Kommt er per Extra-Leben zurueck,
     // bleibt `defeated: true` — er WURDE besiegt (Als Ruling 17.8.),
@@ -22687,6 +22693,19 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     return -1;
   }
+  /**
+   * Betritt gerade eine markierte Karte `name` das Brett? Entweder hat sie die Hand schon verlassen (Abgangsbuch), oder sie löst noch auf und liegt bis zum Ende in der Hand
+   * (Areas, Anhängsel): dann wandert die Marke jetzt mit — der Handplatz verliert sie, damit der spätere Abgang sie nicht ein zweites Mal bucht.
+   */
+  _skulltopAufsBrett(name) {
+    if (this.gs.players.some(p => p?._skulltopAbgang?.length) && this._skulltopNehmen(name) >= 0) return true;
+    for (const ps of this.gs.players) {
+      if (!ps?._skulltopHand || !ps._resolvingCard) continue;
+      const i = (ps.hand || []).findIndex((n, k) => n === name && ps._skulltopHand[k] && this._istAufloesendeHandkarte(ps, k));
+      if (i >= 0) { delete ps._skulltopHand[i]; return true; }
+    }
+    return false;
+  }
   /** Eine markierte Karte soll in ein Deck, kann es aber nicht: sie bleibt (bzw. kommt zurück) auf die Hand ihrer Halterin, weiterhin markiert. */
   _skulltopZurueckInHand(holder, name) {
     const ps = this.gs.players?.[holder];
@@ -26621,7 +26640,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     return !!this._reaktionsSperre && (this._reaktionsSperre.gegen === 'alle' || this._reaktionsSperre.gegen === pi);
   }
 
+  /** „you cannot play them or cards with those names for the rest of the turn" (Tamed Hell Fox, Divine Gift of Creation, Inventing …): `ps._creationLockedNames`, Vergleich über den Basisnamen. */
+  namenGesperrt(pi, cardName) {
+    return !!this.gs.players?.[pi]?._creationLockedNames?.has(baseCardName(cardName));
+  }
+
   _handPlayLockedFor(ps, cardName) {
+    if (cardName && ps?._creationLockedNames?.has(baseCardName(cardName))) return true;   // auch als Reaktion nicht spielbar
     if (this._reaktionsSperre && ps && (this._reaktionsSperre.gegen === 'alle' || this.gs?.players?.[this._reaktionsSperre.gegen] === ps)) return true;   // v1293 (+ 'alle': Clash of Champions)
     // v834: Summon-only-Karten unter `summonLocked`, Pile-only-Karten unter
     // der Stapel-Sperre — gilt in JEDEM Fenster, in dem dieses Praedikat
@@ -32269,7 +32294,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         this._ablageVerfolgen(this.gs.activePlayer);   // Welle 12 (Q105): Zeitstempel je Ablage-Eintrag ab Zugbeginn
         for (let p = 0; p < (this.gs.players || []).length; p++) if (p !== this.gs.activePlayer) this._ablageVerfolgen(p);   // YOU'RE ALIVE?!: auch die Ablage des Wartenden stempelt ab hier (sie füllt sich in fremden Zügen)
         delete this.gs._itemLockOffen;   // Welle 12 (Q92): keine verwaiste Vormerkung über den Zug hinaus
-        delete ps._creationLockedNames;
+        for (const p of (this.gs.players || [])) if (p) delete p._creationLockedNames;   // „for the rest of the turn": endet für beide mit dem Zug (sonst wären im Zug des Gegners noch Reaktionen gesperrt)
         delete ps._revealedCardCounts;
         delete ps._revealedHandIndices;
         // Play Money's per-instance Artifact cost reductions — "for the
@@ -39004,6 +39029,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // taugt nicht: es stammt vom Tracking in der Hand, nicht vom Platzieren.
     if (!cardInstance.counters) cardInstance.counters = {};
     cardInstance.counters._areaPlacedTurn = gs.turn || 0;
+    if (this._skulltopAufsBrett(cardName)) cardInstance.counters._skulltop = true;   // Skulltop Castle: die Handinstanz wird zur Area (kein `_trackCard`)
 
     // Ohne Handspiel (Guss durch einen Effekt: Chaos-Diamond …) nennt der Wurf-Stapel die auflösende Karte: legt ein ANDERER Zauber diese Area (Doom Prophecy → Doom Clock), liegt nicht er
     // selbst auf dem Brett — er stempelte sonst `_spellPlacedOnBoard` und verschwand aus der Ablage (Playtest 22.12.2026).
@@ -40944,11 +40970,14 @@ this._deathWatch = (this._deathWatchStack || []).length
         // ★ W7a (M02-12, Al): Terror ist ein Ability-Passiv — es ruht bei Frost/Betäubung und bei „Abilities negiert"
         // (harte Form); die leichte Negation („nur Effekt") lässt Ability-Passive laufen.
         if (this._isHeroAbilityPassiveSilenced(pi, hi)) continue;
-        const abZones = ps.abilityZones[hi] || [];
+        // Je Stapel (Ability Zonen und, bei Xal, Support Zones): Performance zählt als Kopie der Ability, auf der sie liegt.
         const copyByName = new Map();
-        for (const zone of abZones) {
-          for (const name of (zone || [])) {
-            if (!name) continue;
+        for (const { namen } of this.abilityStapelListe(pi, hi)) {
+          const basis = namen.find(n => n && n !== 'Performance');
+          if (!basis) continue;
+          for (const n of namen) {
+            if (!n) continue;
+            const name = n === 'Performance' ? basis : n;
             copyByName.set(name, (copyByName.get(name) || 0) + 1);
           }
         }
@@ -44017,16 +44046,15 @@ this._deathWatch = (this._deathWatchStack || []).length
     let gateHeroIdx = -1;
     let gateName = null;
     let gateSeite = targetOwnerIdx;
+    let gateOpts = {};
     for (const entry of this._getAllSurpriseEntries(targetOwnerIdx)) {
       if (entry.isBakhmSlot) continue;
-      const hi = entry.heroIdx;
-      const hero = this.gs.players[entry.seite]?.heroes?.[hi];
-      if (!hero?.name || hero.hp <= 0) continue;
-      if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed)) continue;
       const script = loadCardEffect(entry.cardName);
       if (script?.isDefendingGate) {
-        if (!this._canHeroActivateSurprise(entry.seite, hi, entry.cardName, { reaktor: targetOwnerIdx })) continue;
-        gateHeroIdx = hi;
+        const nutzer = this._surpriseAnwender(targetOwnerIdx, entry, (hi, o) => this._canHeroActivateSurprise(entry.seite, hi, entry.cardName, o))[0];   // mit Brain Spider auch ein anderer Hero
+        if (!nutzer) continue;
+        gateHeroIdx = nutzer.heroIdx;
+        gateOpts = nutzer.opts;
         gateName = entry.cardName;
         gateSeite = entry.seite;
         break;
@@ -44087,7 +44115,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
       // Use centralized _activateSurprise — handles flip, logging, hooks (Bakhm), discard
       const script = loadCardEffect(gateName);
-      await this._activateSurprise(gateSeite, gateHeroIdx, gateName, {}, script);
+      await this._activateSurprise(gateSeite, gateHeroIdx, gateName, {}, script, gateOpts);
       
       return this.gs._gateShieldActive === targetOwnerIdx;
     } finally {
@@ -44626,6 +44654,41 @@ this._deathWatch = (this._deathWatchStack || []).length
     return null;
   }
 
+  /**
+   * ★ Brain Spider („all Heroes you control can activate Surprises in any of your other Heroes' Surprise Zones as if they were placed in theirs"): die Heroes von `playerIdx`, die die Surprise
+   * `entry` (aus `_getAllSurpriseEntries`) benutzen dürfen — der Wirt zuerst, mit Brain Spider danach die übrigen. `kann(heroIdx, opts)` prüft Auslöser und `_canHeroActivateSurprise` für
+   * diesen Anwender. Liefert `[{ heroIdx, opts }]`, `opts` für `_activateSurprise`. EINE Stelle für alle Fenster außer der Zielwahl (`_checkSurpriseWindow` sammelt je gewähltem Helden selbst).
+   */
+  _surpriseAnwender(playerIdx, entry, kann) {
+    const seite = entry.seite ?? playerIdx;
+    const out = [];
+    if (kann(entry.heroIdx, entry.isBakhmSlot ? { isBakhmSlot: true } : { reaktor: playerIdx })) {
+      out.push({ heroIdx: entry.heroIdx, opts: entry.isBakhmSlot ? { isBakhmSlot: true, bakhmZoneSlot: entry.zoneSlot } : {} });
+    }
+    if (!this._controllerHasBrainSpider(playerIdx)) return out;
+    const helden = this.gs.players[seite]?.heroes || [];
+    for (let hi = 0; hi < helden.length; hi++) {
+      if (hi === entry.heroIdx || !helden[hi]?.name || !(helden[hi].hp > 0)) continue;
+      if (this.surpriseKontrolleur(seite, hi) !== playerIdx) continue;
+      if (this._activeSurpriseHeroes?.has(this.surpriseSperrSchluessel(seite, hi, null))) continue;   // dieser Hero löst gerade eine Surprise auf
+      if (!kann(hi, { reaktor: playerIdx })) continue;
+      out.push({ heroIdx: hi, opts: entry.isBakhmSlot ? { bakhmWirt: { seite, heroIdx: entry.heroIdx, zoneSlot: entry.zoneSlot } } : { hostHeroIdx: entry.heroIdx } });
+    }
+    return out;
+  }
+
+  /** Mehrere mögliche Anwender (Brain Spider): der Spieler wählt nach der Zusage den Hero. `null` = abgebrochen, die Surprise bleibt liegen. Die CPU nimmt den ersten. */
+  async _surpriseAnwenderWahl(playerIdx, seite, cardName, anwender) {
+    if (anwender.length < 2 || this.isCpuPlayer(playerIdx)) return anwender[0] || null;
+    const wahl = anwender.map(a => ({ id: `hero-${seite}-${a.heroIdx}`, type: 'hero', owner: seite, heroIdx: a.heroIdx, cardName: this.gs.players[seite].heroes[a.heroIdx].name }));
+    const ids = await this.promptEffectTarget(playerIdx, wahl, {
+      title: cardName, description: `Choose the Hero that activates ${cardName}.`,
+      confirmLabel: '💥 Activate Surprise!', cancellable: true, maxTotal: 1,
+    });
+    const i = wahl.findIndex(t => t.id === ids?.[0]);
+    return i >= 0 ? anwender[i] : null;
+  }
+
   async _scanSurpriseEntriesForPlayer(playerIdx, triggerFlag, triggerInfo, promptConfig) {
     const entries = this._getAllSurpriseEntries(playerIdx);
     this.gs._surprisePendingCount = (this.gs._surprisePendingCount || 0) + 1;
@@ -44642,7 +44705,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Eine Zone, deren Surprise gerade aufloest, oeffnet kein zweites Fenster (Bakhm: je Support Zone, `surpriseSperrSchluessel`).
       if (this._activeSurpriseHeroes?.has(this.surpriseSperrSchluessel(seite, entry.heroIdx, entry.isBakhmSlot ? entry.zoneSlot : null))) continue;
 
-      if (script.surpriseTrigger && !script.surpriseTrigger(this.gs, playerIdx, entry.heroIdx, triggerInfo, this, seite)) continue;
+      const anwender = this._surpriseAnwender(playerIdx, entry, (hi, canActivateOpts) => {
+      if (script.surpriseTrigger && !script.surpriseTrigger(this.gs, playerIdx, hi, triggerInfo, this, seite)) return false;
       // Typed trigger filter: when `script[triggerFlag]` is a function
       // (not just a marker boolean), call it with the same signature as
       // `surpriseTrigger` so the script can gate on trigger-specific
@@ -44652,16 +44716,17 @@ this._deathWatch = (this._deathWatchStack || []).length
       // trigger function was treated as a mere presence marker and
       // the surprise prompted on every turn end.
       if (typeof script[triggerFlag] === 'function'
-          && !script[triggerFlag](this.gs, playerIdx, entry.heroIdx, triggerInfo, this, seite)) continue;
+          && !script[triggerFlag](this.gs, playerIdx, hi, triggerInfo, this, seite)) return false;
 
-      const canActivateOpts = entry.isBakhmSlot ? { isBakhmSlot: true } : { reaktor: playerIdx };
       // Dark Ocean: auf die Beschwörung (auch Platzieren, nicht Umsetzen) darf man reagieren (`darkOceanBlocksReaction`).
       if (triggerFlag === 'surpriseSummonTrigger' || (triggerFlag === 'surpriseCreatureEnterSupportTrigger' && !triggerInfo?.isMove)) canActivateOpts.beschwoerung = true;
       // ★ W78 (Bounce Trap: „… this Surprise's level becomes 0"): eine Surprise darf für DIESEN Auslöser Stufe 0 verlangen (`surpriseLevelZero`, dieselbe Signatur wie der typisierte Auslöser).
-      try { if (typeof script.surpriseLevelZero === 'function' && script.surpriseLevelZero(this.gs, playerIdx, entry.heroIdx, triggerInfo, this, seite)) canActivateOpts.stufeNull = true; } catch (err) { console.error(`[surpriseLevelZero] ${entry.cardName}:`, err.message); }
-      if (!this._canHeroActivateSurprise(seite, entry.heroIdx, entry.cardName, canActivateOpts)) continue;
+      try { if (typeof script.surpriseLevelZero === 'function' && script.surpriseLevelZero(this.gs, playerIdx, hi, triggerInfo, this, seite)) canActivateOpts.stufeNull = true; } catch (err) { console.error(`[surpriseLevelZero] ${entry.cardName}:`, err.message); }
+      return this._canHeroActivateSurprise(seite, hi, entry.cardName, canActivateOpts);
+      });
+      if (anwender.length === 0) continue;
 
-      const heroName = this.gs.players[seite]?.heroes?.[entry.heroIdx]?.name || 'Hero';
+      const heroName = this.gs.players[seite]?.heroes?.[anwender[0].heroIdx]?.name || 'Hero';
       const msg = typeof promptConfig.message === 'function'
         ? promptConfig.message(heroName, entry.cardName)
         : promptConfig.message;
@@ -44669,7 +44734,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const confirmed = await this.promptGeneric(playerIdx, {
         type: 'confirm',
         title: entry.cardName,
-        message: `${msg} Activate ${entry.cardName} on ${heroName}?`,
+        message: `${msg} Activate ${entry.cardName}${anwender.length > 1 ? '' : ` on ${heroName}`}?`,
         showCard: promptConfig.showCard || undefined,
         // v700 (Als Vorgabe): links die angebotene Surprise selbst,
         // rechts (showCard) der Ausloeser — auf einen Blick sichtbar,
@@ -44682,7 +44747,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Karten-`cpuResponse` seinen Aktivierungswert lagebezogen
         // schaetzen kann (Aquatic Arrows: "same position"). Bewusst nur
         // serialisierbare Skalare — keine Instanzen in Prompt-Payloads.
-        _hostHeroIdx: entry.heroIdx,
+        _hostHeroIdx: anwender[0].heroIdx,
         _hostSeite: seite,   // Als Vorgabe 29.9.: Brettseite der Zone
         // Fenster-spezifische Zusatz-Skalare (Aquatic Spear:
         // `_targetIsOwn`). Der Aufrufer buergt fuer Serialisierbarkeit.
@@ -44691,12 +44756,13 @@ this._deathWatch = (this._deathWatchStack || []).length
 
       if (!this._confirmSaidYes(confirmed)) continue;
 
-      const activateOpts = entry.isBakhmSlot ? { isBakhmSlot: true, bakhmZoneSlot: entry.zoneSlot } : {};
+      const nutzer = await this._surpriseAnwenderWahl(playerIdx, seite, entry.cardName, anwender);
+      if (!nutzer) continue;
       // Gleichnamige Creatures, die schon VOR der Aktivierung in Support Zones lagen (auch verdeckte Bakhm-Sets) — die Kette unten meint nur DIESE Karte.
       const _vorherIds = triggerFlag === 'surpriseSummonTrigger'
         ? new Set(this.cardInstances.filter(c => c.name === entry.cardName && c.owner === seite && c.zone === 'support').map(c => c.id))
         : null;
-      const result = await this._activateSurprise(seite, entry.heroIdx, entry.cardName, triggerInfo, script, activateOpts);
+      const result = await this._activateSurprise(seite, nutzer.heroIdx, entry.cardName, triggerInfo, script, nutzer.opts);
 
       // For summon triggers: check if newly placed creature triggers more surprises
       // ★ 5.12.2026: gezielt DIESE Creature (Bakhm: derselbe Platz, jetzt aufgedeckt; sonst die neu hinzugekommene Instanz) — vorher die ERSTE gleichnamige
@@ -44704,7 +44770,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (triggerFlag === 'surpriseSummonTrigger') {
         const newCreatureInst = this.cardInstances.find(c =>
           c.name === entry.cardName && c.owner === seite && c.zone === 'support' && !c.faceDown
-          && (entry.isBakhmSlot ? (c.heroIdx === entry.heroIdx && c.zoneSlot === entry.zoneSlot) : !_vorherIds.has(c.id))
+          && ((entry.isBakhmSlot && c.heroIdx === entry.heroIdx && c.zoneSlot === entry.zoneSlot) || !_vorherIds.has(c.id))
         );
         if (newCreatureInst) {
           await this._checkSurpriseOnSummon(playerIdx, newCreatureInst);
@@ -49876,9 +49942,13 @@ this._deathWatch = (this._deathWatchStack || []).length
         bakhmSlot: entry.isBakhmSlot ? entry.zoneSlot : null,
       };
 
-      if (script.surpriseTrigger
-          && !script.surpriseTrigger(this.gs, reaktor, hi, sourceInfo, this, seite)) continue;
-      if (!this._canHeroActivateSurprise(seite, hi, surpriseCardName, entry.isBakhmSlot ? { reaktor, isBakhmSlot: true } : { reaktor })) continue;
+      const anwender = this._surpriseAnwender(reaktor, entry, (h, o) => {
+        // Brain Spider aus einem Bakhm-Slot: die Kreatur kommt zum ANWENDER und braucht dort eine freie Zone (`bakhmSlot` gilt nur dem Bakhm selbst).
+        const info = h === hi ? sourceInfo : { ...sourceInfo, bakhmSlot: null };
+        if (script.surpriseTrigger && !script.surpriseTrigger(this.gs, reaktor, h, info, this, seite)) return false;
+        return this._canHeroActivateSurprise(seite, h, surpriseCardName, { ...o, reaktor });
+      });
+      if (anwender.length === 0) continue;
 
       // Owner confirms activation. Build a target-aware label so the
       // prompt reads naturally for both hero and creature targets.
@@ -49898,13 +49968,15 @@ this._deathWatch = (this._deathWatchStack || []).length
         cancellable: true,
         // v697: nackte Skalare fuer Karten-`cpuResponse` (Aquatic
         // Shield schaetzt seinen Wert am anrollenden Betrag).
-        _hostHeroIdx: hi,
+        _hostHeroIdx: anwender[0].heroIdx,
         _hostSeite: seite,   // 29.9.
         _damageAmount: dmgInfo.amount,
       });
       if (!this._confirmSaidYes(confirmed)) continue;
 
-      const result = await this._activateSurprise(seite, hi, surpriseCardName, sourceInfo, script, entry.isBakhmSlot ? { isBakhmSlot: true, bakhmZoneSlot: entry.zoneSlot } : {});
+      const nutzer = await this._surpriseAnwenderWahl(reaktor, seite, surpriseCardName, anwender);
+      if (!nutzer) continue;
+      const result = await this._activateSurprise(seite, nutzer.heroIdx, surpriseCardName, nutzer.heroIdx === hi ? sourceInfo : { ...sourceInfo, bakhmSlot: null }, script, nutzer.opts);
       if (result?.damageReduced) totalReduced += result.damageReduced;
       if (result?.effectNegated) {
         negated = true;
@@ -54129,14 +54201,15 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (this.cardInstances.some(c => c.owner === sSeite && c.zone === ZONES.SURPRISE && c.heroIdx === shi && c.name === sName && c.faceDown === false)) continue;
         if (sScript.reactionCondition
             && !sScript.reactionCondition(this.gs, pi, this, chainCtx)) continue;
-        if (!this._canHeroActivateSurprise(sSeite, shi, sName, { reaktor: pi })) continue;
+        const sNutzer = this._surpriseAnwender(pi, sEntry, (h, o) => this._canHeroActivateSurprise(sSeite, h, sName, o))[0];   // mit Brain Spider auch ein anderer Hero
+        if (!sNutzer) continue;
         const sData = allCards[sName];
         const sWisdom = sData?.cardType === 'Spell'
-          ? this._rxWisdomKosten(pi, sSeite, shi, sData) : 0;
+          ? this._rxWisdomKosten(pi, sSeite, sNutzer.heroIdx, sData) : 0;
         eligibleByName.set(sName, {
           handIdx: -1, cost: 0, script: sScript, cardData: sData, cardName: sName,
-          eligibleHeroIdxs: [shi], wisdomCost: sWisdom,
-          fromSurprise: { heroIdx: shi, seite: sSeite }, source: 'surprise',
+          eligibleHeroIdxs: [sNutzer.heroIdx], wisdomCost: sWisdom,
+          fromSurprise: { heroIdx: shi, seite: sSeite, nutzer: sNutzer.heroIdx }, source: 'surprise',
         });
         countByName.set(sName, 1);
       }
@@ -54428,6 +54501,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (info.fromSurprise) {
         const sHeroIdx = info.fromSurprise.heroIdx;
         const sSeite = info.fromSurprise.seite ?? pi;   // Als Vorgabe 29.9.: Brettseite der Zone
+        const sAnwender = info.fromSurprise.nutzer ?? sHeroIdx;   // Brain Spider: es wirkt ein anderer Hero als der Wirt der Zone
         // Activation cost (Lunar Eclipse: send a "Lunatic Cycle" from
         // your board to discard). `false` → couldn't pay / declined →
         // treat as "no reaction" (the Surprise stays face-down).
@@ -54457,7 +54531,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         {
           const _sd = this._getCardDB()[chosenName];
           const _art = _sd?.cardType === 'Attack' ? 'attack' : _sd?.cardType === 'Spell' ? 'spell' : null;
-          if (_art) await this.zaehleAlsArt(_art, { pi, heroIdx: sHeroIdx, heroOwner: sSeite, name: chosenName, surprise: true, schule: _art === 'spell' ? ([_sd.spellSchool1, _sd.spellSchool2].includes('Destruction Magic') ? 'Destruction Magic' : (_sd.spellSchool1 || _sd.spellSchool2 || null)) : null });
+          if (_art) await this.zaehleAlsArt(_art, { pi, heroIdx: sAnwender, heroOwner: sSeite, name: chosenName, surprise: true, schule: _art === 'spell' ? ([_sd.spellSchool1, _sd.spellSchool2].includes('Destruction Magic') ? 'Destruction Magic' : (_sd.spellSchool1 || _sd.spellSchool2 || null)) : null });
         }
         if (!this._pendingSurpriseReactionCleanup) this._pendingSurpriseReactionCleanup = [];
         // Als Vorgabe 29.9.: `pi` = Brettseite der Zone, `ablage` = Kartenbesitzer.
@@ -54476,7 +54550,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           id: uuidv4().substring(0, 12),
           cardName: chosenName, owner: pi,
           cardType: cardData?.cardType || 'Unknown',
-          casterHeroIdx: sHeroIdx, heroIdx: sHeroIdx,
+          casterHeroIdx: sAnwender, heroIdx: sAnwender,
           // Als Vorgabe 29.9.: Reihe, in die `casterHeroIdx` zeigt (geliehener Held).
           casterOwner: sSeite, heroOwner: sSeite,
           goldCost: 0, wisdomCost: sWisdom,
@@ -60471,6 +60545,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         delete this.gs.hoptUsed[hoptKey];
       }
     }
+    if (resolved) this._trackTerrorResolvedEffect(activatorPi, areaName);   // Terror: „cards or effects" — auch der Effekt einer liegenden Area
     this.sync();
     return true;
   }
@@ -69766,6 +69841,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!newCardData || (newCardData.cardType !== 'Ascended Hero' && !plainForm)) return { success: false };
     // Aufstieg gesperrt (Unlikely Encounter): jeder ECHTE Aufstieg (Hand, Deck, Effekt, Cheat) prallt ab; Formen ohne Aufstieg bleiben erlaubt.
     if (!plainForm && !opts.notAnAscension && this.aufstiegGesperrt(pi)) return { success: false, gesperrt: true };
+    if (this.namenGesperrt(pi, cardName)) return { success: false, gesperrt: true };   // Tamed Hell Fox & Co.
 
     // Load scripts
     const oldHeroScript = loadCardEffect(hero.name);
@@ -70552,6 +70628,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   /** Trockenlauf der Aufstiegswege aus `performAscension` (ohne Cheat). */
   _aufstiegMoeglich(pi, hs, heroIdx, cardName, handIndex, plainForm = false) {
     if (!plainForm && this.aufstiegGesperrt(pi)) return false;   // Unlikely Encounter
+    if (this.namenGesperrt(pi, cardName)) return false;
     const hero = this.gs.players[hs]?.heroes?.[heroIdx];
     if (!hero?.name || hero.name === cardName) return false;
     const script = loadCardEffect(cardName);

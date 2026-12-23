@@ -48,11 +48,11 @@ async function abschluss(engine, inst) {
       const pi = (erster + k) % n;
       const ps = gs.players[pi];
       if (!ps) continue;
-      const vorher = (ps.hand || []).length;
+      const vorher = engine._handOhneAufloesendeKarte(ps).length;   // die gerade auflösende Karte (Cosmic Skeleton …) ist gespielt, keine Handkarte
       const zuViel = vorher - HANDGRENZE;
       if (zuViel <= 0) continue;
       await engine.actionPromptForceDiscard(pi, zuViel, { source: CARD_NAME, sourceName: CARD_NAME, sourceOwner: quelle.owner });
-      const weg = Math.max(0, vorher - (ps.hand || []).length);
+      const weg = Math.max(0, vorher - engine._handOhneAufloesendeKarte(ps).length);
       if (weg > 0) {
         goldregen(engine, inst);
         await engine.actionGainGold(pi, weg * GOLD_JE_KARTE, { source: CARD_NAME });

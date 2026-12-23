@@ -15,6 +15,9 @@ module.exports = {
   activeIn: ['ability'],
   freeActivation: true,
   noDefaultFlash: true,
+  // Die Ansage endet „at the beginning of your next turn" in jedem Zustand des Heroes (Stunned, negiert, besiegt).
+  bypassStatusFilterHooks: ['onTurnStart'],
+  bypassDeadHeroFilterHooks: ['onTurnStart'],
 
   // CPU should ALWAYS fire Luck — onFreeActivate has no immediate
   // state delta (it just stores the declared name on the inst), so

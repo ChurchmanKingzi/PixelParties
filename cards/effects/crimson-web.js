@@ -60,6 +60,13 @@ function entwirrenGesperrt(engine, inst) {
   return engine._heroStatusRemovalBlocked(o, h, 'webbed');
 }
 
+/** Wer darf das Netz lösen: der Spieler, der den gefesselten Hero KONTROLLIERT („attached to a Hero you control") — auch ein übernommener Hero. */
+function loeser(engine, inst) {
+  const o = inst.counters?._crimsonWebLockedOwner ?? engine.physicalSide(inst);
+  const hero = engine.gs.players[o]?.heroes?.[inst.counters?._crimsonWebLockedHeroIdx ?? inst.heroIdx];
+  return hero?.name ? engine.heroSideOf(o, hero) : (inst.controller ?? inst.owner);
+}
+
 /** Find a free Support Zone slot index on the given Hero, or -1. */
 function findFreeSupportSlot(ps, heroIdx) {
   const zones = ps.supportZones?.[heroIdx] || [[], [], []];
@@ -156,9 +163,8 @@ module.exports = {
   equipEffectJederzeit: true,   // „You may at any time …": in jeder Phase und im Zug des Gegners (Spielgestalter 22.12.2026)
 
   /**
-   * Trigger: host hero is chosen by an Attack or Spell. Source must
-   * be an opp Hero with a free Support Zone (the attach needs
-   * somewhere to land — no free slot, no trigger).
+   * Trigger: host hero is chosen by an Attack or Spell. Kein freier Platz am Angreifer verhindert nichts: negiert wird immer, angelegt nur
+   * „if possible" (Rückfall in `onSurpriseActivate`).
    */
   surpriseTrigger: (gs, ownerIdx, heroIdx, sourceInfo, engine) => {
     if (!sourceInfo || sourceInfo.owner == null || sourceInfo.owner < 0) return false;
@@ -178,8 +184,6 @@ module.exports = {
     if (!srcData) return false;
     // W30a (Al, 21.10.2026): auch Effekte, die als Attack/Spell ZÄHLEN (Broghan & Co., Alice, Gegenstandseffekte, Greatmaw-Treffer) — wie Flooding.
     if (srcData.cardType !== 'Spell' && srcData.cardType !== 'Attack' && !require('./_hooks').zaehltAlsAttackOderSpell(engine, sourceInfo)) return false;
-    // Free Support Zone on the attacker for the attach.
-    if (!kreaturWirkt && findFreeSupportSlot(gs.players[sourceInfo.owner], sourceInfo.heroIdx) < 0) return false;
     return true;
   },
 
@@ -191,9 +195,10 @@ module.exports = {
    * post-resolution cleanup, so the splice + re-anchor done here is
    * the authoritative motion. If somehow no free slot is available
    * at resolve time (rare race after surpriseTrigger passed), fall
-   * back to a normal discard-and-skip — return null so the engine's
+   * back to a manual discard — the engine's
    * default cleanup would have run, but staysFaceUp is already set,
-   * so we instead manually discard here.
+   * so we instead manually discard here (the Attack/Spell is negated
+   * all the same: only the attach is „if possible").
    */
   async onSurpriseActivate(ctx, sourceInfo) {
     const engine = ctx._engine;
@@ -241,19 +246,17 @@ module.exports = {
         bleibt: false, duration: 2100,
       });
       await engine._delay(1100);
-      // No room to attach — Surprise fizzles. Manually splice from
-      // the owner's Surprise Zone and discard (mirrors the engine's
-      // default cleanup, which `staysFaceUpOnActivation: true`
-      // suppresses).
+      // Kein Platz zum Anlegen („if possible"): die Attack / der Spell ist trotzdem negiert, die Karte geht in die Ablage. Von Hand, weil
+      // `staysFaceUpOnActivation: true` das Aufräumen der Engine abschaltet.
       if (ownerPs) engine.zoneEntnehmen(ownerPs, wirtHi, null, CARD_NAME, { art: 'surprise' });
       engine.legeInStapel(ctx.cardOriginalOwner ?? zonenSeite, 'discard', CARD_NAME);
       if (inst) engine._untrackCard(inst.id);
-      engine.log('crimson_web_fizzle', {
+      engine.log('crimson_web_no_attach', {
         reason: 'no_free_slot_on_attacker',
         player: ownerPs?.username,
       });
       engine.sync();
-      return null;
+      return { effectNegated: true };
     }
 
     // Netzschuss aus der eigenen Surprise Zone auf den Angreifer (Als
@@ -345,7 +348,7 @@ module.exports = {
    */
   // Ruling 2.12.2026: unter Curse of Aging bleibt das Netz liegen — Entwirren nicht angeboten.
   canActivateEquipEffect(ctx) {
-    const ps = ctx._engine.gs.players[ctx.card.controller ?? ctx.card.owner];
+    const ps = ctx._engine.gs.players[loeser(ctx._engine, ctx.card)];
     if ((ps?.hand || []).length === 0) return false;
     return !entwirrenGesperrt(ctx._engine, ctx.card);
   },
@@ -355,7 +358,7 @@ module.exports = {
     const gs = engine.gs;
     const inst = ctx.card;
     if (!inst || inst.zone !== 'support') return false;
-    const activatorPi = inst.controller ?? inst.owner;
+    const activatorPi = loeser(engine, inst);
     const ps = gs.players[activatorPi];
     if (!ps) return false;
 

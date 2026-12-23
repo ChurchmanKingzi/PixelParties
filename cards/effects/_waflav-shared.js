@@ -308,6 +308,11 @@ function defeatTriggerHooks(onDefeat) {
       if (!isDirectDefeatByThisHero(ctx, ctx.source)) return;
       await onDefeat(ctx);
     },
+    // Hero OHNE Schaden besiegt (Midnight Assault, Off with His Head!): dafür gibt es kein `afterDamage`.
+    onHeroDefeatedWithoutDamage: async (ctx) => {
+      if (!isDirectDefeatByThisHero(ctx, ctx.source)) return;
+      await onDefeat(ctx);
+    },
     onCreatureDeath: async (ctx) => {
       if (!isDirectDefeatByThisHero(ctx, ctx.source)) return;
       await onDefeat(ctx);

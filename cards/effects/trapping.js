@@ -212,7 +212,7 @@ function _getFreePlacementZones(ps, heroIdx, pi, engine) {
   if (hero?.name && hero.hp > 0 && !hero.statuses?.frozen && !hero.statuses?.stunned && !hero.statuses?.negated) {
     const heroScript = loadCardEffect(hero.name);
     if (heroScript?.isBakhmHero) {
-      for (let si = 0; si < 3; si++) {
+      for (let si = 0; si < (ps.supportZones?.[heroIdx] || []).length; si++) {   // alle Support Zones, auch die Zusatzzonen von Flying Island in the Sky
         if (((ps.supportZones?.[heroIdx] || [])[si] || []).length === 0) {
           bakhmFreeSlots.push(si);
         }

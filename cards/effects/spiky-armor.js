@@ -56,7 +56,7 @@
 //  thorns damage).
 // ═══════════════════════════════════════════
 
-const { resolveSourceCreature, isCreatureSource } = require('./_hooks');
+const { resolveSourceCreature, isCreatureSource, resolveAttacker } = require('./_hooks');
 
 const CARD_NAME = 'Spiky Armor';
 
@@ -106,7 +106,7 @@ async function _recoil(engine, ownerPi, source, amount) {
       amount, vsCreature: true,
     });
   } else {
-    const srcHero = gs.players[source.owner]?.heroes?.[source.heroIdx];
+    const srcHero = resolveAttacker(engine, source)?.held;   // Brettseite des Handelnden (übernommener Hero)
     if (srcHero && srcHero.hp > 0) {
       // `festesZiel`: Rueckstoss trifft immer den Angreifer — kein anderes Ziel.
       await engine.actionDealDamage(recoilSrc, srcHero, amount, 'other', { festesZiel: true });

@@ -53,6 +53,7 @@ module.exports = {
      */
     onCardEnterZone: (ctx) => {
       if (ctx.toZone !== 'support') return;
+      if (ctx._isMove) return;   // Umsetzen/Übernehmen ist keine Beschwörung
       if (ctx.toHeroIdx !== ctx.cardHeroIdx) return;
 
       const entering = ctx.enteringCard;
