@@ -106,123 +106,137 @@ function trifftGegner(engine, ziele, gegnerIdx) {
   return false;
 }
 
+/** Liegt GENAU diese Karte noch in ihrer Support Zone? */
+function nochAngelegt(engine, inst) {
+  if (inst.zone !== 'support' || !engine.cardInstances.includes(inst)) return false;
+  const platz = engine.gs.players[engine.physicalSide(inst)]?.supportZones?.[inst.heroIdx]?.[inst.zoneSlot];
+  return Array.isArray(platz) && platz.includes(inst.name);
+}
+
 module.exports = {
   activeIn: ['support'],
   oncePerGame: true,
 
   hooks: {
+    // Rückfall für alles, was nur ALS Attack zählt oder ohne Zielwahl trifft (Future Tech Fists, Duel …): der Schlag selbst entfällt über `_attackNegated`.
     onAttackDeclare: async (ctx) => {
-      const inst = ctx.card;
-      if (!inst || inst.zone !== 'support') return;
-      const engine = ctx._engine;
-      const gs = engine.gs;
-
-      // Der Träger — bei einer Ausrüstung auf fremder Seite ist das
-      // NICHT `inst.owner` (Powder-Keg-Modell).
-      const besitzer = inst.originalOwner ?? inst.owner;
-      const gegner = engine.opponentOf(besitzer);
-
-      // Nur die Attacke des AUSGERUESTETEN Helden.
       const q = ctx.source;
-      if (!q) return;
-      if (q.heroIdx !== inst.heroIdx) return;
-      if ((q.owner ?? q.controller) !== inst.owner) return;
-      // ★ W16b (A03-futuretech-13): KEINE Mindest-ATK-Bedingung mehr. Der Text sagt „would hit 1 or more targets … with an Attack" — auch ein
-      // Angriff eines Helden mit ATK 0 trifft seine Ziele und wird negiert (vorher: `ctx.amount > 0`, die Bombe zündete bei ATK 0 nie).
-      // ★ Und nur bei mindestens einem GEGNERISCHEN Ziel.
-      if (!trifftGegner(engine, ctx.target, gegner)) return;
-
-      // Einmal ist einmal: eine zweite Attacke im selben Zug findet die
-      // Karte ohnehin nicht mehr im Feld, aber der Riegel macht das
-      // unabhängig von der Reihenfolge sicher.
-      if (inst.counters?._doomsdayFired) return;
-      if (!inst.counters) inst.counters = {};
-      inst.counters._doomsdayFired = true;
-
-      // ── „negate that Attack" ──
-      // ★ W16b (A03-futuretech-13): ganz negiert — nicht nur der Schaden. `_attackNegated` am Quellobjekt lässt jeden Schaden dieses Angriffs als
-      // `cancelled` verpuffen (`_isEffectSourceNegated`), womit auch Stun/Blind/Gift/Abwurf der Attack-Karte unterbleiben.
+      if (!q || !(await zuenden(ctx._engine, ctx.card, q, ctx.target))) return;
       ctx.setAmount(0);
       q._attackNegated = true;
-
-      const kopien = kopienUeberall(gs);
-      const schaden = SCHADEN_JE_KOPIE * kopien;
-      engine.log('ft_doomsday_bomb', {
-        player: gs.players[besitzer]?.username,
-        copies: kopien, damage: schaden,
-      });
-
-      engine._broadcastEvent('card_reveal', {
-        cardName: CARD_NAME, playerIdx: besitzer, sfx: 'ability_activate',
-      });
-      await engine._delay(320);
-
-      const { helden, kreaturen } = alleZiele(engine);
-
-      // ── Der Schlag ──
-      // Spielende-Prüfung anhalten und den Verlierer eines
-      // Unentschiedens benennen — beides bis zum Ende der Explosion
-      // (Bunny-Bombs-Bauform).
-      gs._deferGameOverCheck = (gs._deferGameOverCheck || 0) + 1;
-      const vorherigerVerlierer = gs._drawLoserIdx;
-      gs._drawLoserIdx = besitzer;
-      try {
-        if (schaden > 0) {
-          // ── EIN Kernschlag ueber dem ganzen Brett (Als Vorgabe 22.8.:
-          //    „eine zentrale, gewaltige Explosion in der Mitte des
-          //    Kampffeldes, die alle Ziele gleichzeitig trifft, am
-          //    besten mit Pilzwolke") ──
-          // Vorher lief je Ziel eine kleine `explosion` — bei sieben
-          // Zielen sieben Wuemmse auf Kartengroesse, was der Karte
-          // nicht gerecht wird. Der neue Kanal `zoneType: 'board'`
-          // haengt die Animation an die KAMPFFLAECHE statt an eine
-          // Zone; sie skaliert sich an deren Masse.
-          engine._broadcastEvent('play_screen_shake', { intensity: 'heavy' });
-          engine._broadcastEvent('play_zone_animation', {
-            type: 'nuke_blast', zoneType: 'board', owner: besitzer, heroIdx: -1, zoneSlot: -1,
-          });
-          await engine._delay(ZUENDUNG_MS);
-
-          // EIN Quellobjekt fuer den ganzen Schlag — Reaktionen und die
-          // Effekt-Immunitaet sehen ihn als EINEN Vorgang.
-          const quelle = { name: CARD_NAME, owner: besitzer, heroIdx: inst.heroIdx };
-          // AoE-Prinzip: markieren/Immunität → reagieren → wirken → Tode danach.
-          const ziele = [
-            ...helden.map(t => ({ type: 'hero', owner: t.owner, heroIdx: t.heroIdx })),
-            ...kreaturen.filter(t => t.cardInstance?.zone === 'support')
-              .map(t => ({ type: 'creature', inst: t.cardInstance })),
-          ];
-          await engine.dealDamageToTargets(quelle, ziele, {
-            damage: schaden, damageType: 'artifact', sourceName: CARD_NAME,
-            istFlaeche: true, hitDelay: 0, trefferOpts: { cannotBeIncreased: true },
-          });
-        }
-      } finally {
-        gs._deferGameOverCheck = Math.max(0, (gs._deferGameOverCheck || 1) - 1);
-      }
-
-      // ── „Send this card to the discard pile afterwards" ──
-      // VOR der Siegpruefung: der Kartentext sagt „afterwards", und die
-      // Pruefung soll das endgueltige Brett sehen.
-      if (inst.zone === 'support') {
-        await engine.actionDestroyCard(
-          { name: CARD_NAME, owner: besitzer, heroIdx: inst.heroIdx }, inst,
-          { toOwnerDiscard: true },
-        );
-      }
-
-      // Jetzt EINMAL auswerten — mit dem Unentschieden-Hinweis noch
-      // gesetzt, damit „its original owner loses the game" greift.
-      try {
-        await engine.checkAllHeroesDead();
-      } finally {
-        if (isSeat(gs, vorherigerVerlierer)) {
-          gs._drawLoserIdx = vorherigerVerlierer;
-        } else {
-          delete gs._drawLoserIdx;
-        }
-      }
-      engine.sync();
     },
   },
+
+  // ★ Spielgestalter 22.12.2026: „die Attack an sich wird negiert, nicht nur ihre Effekte am Ziel. Doomsday Bomb *ersetzt* effektiv die Attack" — auch Ultimate Destroyer
+  // Punch. Engine-Tor `_attackErsetzen`: nach der Zielwahl, vor jeder Wirkung. „Cannot be negated" (Surefire Shot, Midnight Assault) gewinnt: die Bombe zündet dann gar nicht.
+  ersetztAttack: (engine, inst, { quelle, ziele }) => zuenden(engine, inst, quelle, ziele),
 };
+
+/** Zündet, wenn der Träger mit dieser Attack mindestens ein gegnerisches Ziel träfe. true = die Attack ist ersetzt. */
+async function zuenden(engine, inst, q, ziele) {
+  if (!inst || inst.zone !== 'support') return false;
+  const gs = engine.gs;
+
+  // Der Träger — bei einer Ausrüstung auf fremder Seite ist das
+  // NICHT `inst.owner` (Powder-Keg-Modell).
+  const besitzer = inst.originalOwner ?? inst.owner;
+  const gegner = engine.opponentOf(besitzer);
+
+  // Nur die Attacke des AUSGERUESTETEN Helden (Brettseite: ein übernommener Held derselben Spalte gegenüber ist ein anderer).
+  if (q.heroIdx !== inst.heroIdx) return false;
+  if ((q.owner ?? q.controller) !== inst.owner) return false;
+  if (q.heroOwner != null && q.heroOwner !== engine.physicalSide(inst)) return false;
+  if (engine.attackNichtNegierbar(q)) return false;
+  // ★ W16b (A03-futuretech-13): KEINE Mindest-ATK-Bedingung. Der Text sagt „would hit 1 or more targets … with an Attack" — auch ein
+  // Angriff eines Helden mit ATK 0 trifft seine Ziele und wird negiert.
+  // ★ Und nur bei mindestens einem GEGNERISCHEN Ziel.
+  if (!trifftGegner(engine, ziele, gegner)) return false;
+
+  // Einmal ist einmal: eine zweite Attacke im selben Zug findet die
+  // Karte ohnehin nicht mehr im Feld, aber der Riegel macht das
+  // unabhängig von der Reihenfolge sicher.
+  if (inst.counters?._doomsdayFired) return false;
+  if (!inst.counters) inst.counters = {};
+  inst.counters._doomsdayFired = true;
+
+  const kopien = kopienUeberall(gs);
+  const schaden = SCHADEN_JE_KOPIE * kopien;
+  engine.log('ft_doomsday_bomb', {
+    player: gs.players[besitzer]?.username,
+    copies: kopien, damage: schaden,
+  });
+
+  engine._broadcastEvent('card_reveal', {
+    cardName: CARD_NAME, playerIdx: besitzer, sfx: 'ability_activate',
+  });
+  await engine._delay(320);
+
+  const { helden, kreaturen } = alleZiele(engine);
+
+  // ── Der Schlag ──
+  // Spielende-Prüfung anhalten und den Verlierer eines
+  // Unentschiedens benennen — beides bis zum Ende der Explosion
+  // (Bunny-Bombs-Bauform).
+  gs._deferGameOverCheck = (gs._deferGameOverCheck || 0) + 1;
+  const vorherigerVerlierer = gs._drawLoserIdx;
+  gs._drawLoserIdx = besitzer;
+  try {
+    if (schaden > 0) {
+      // ── EIN Kernschlag ueber dem ganzen Brett (Als Vorgabe 22.8.:
+      //    „eine zentrale, gewaltige Explosion in der Mitte des
+      //    Kampffeldes, die alle Ziele gleichzeitig trifft, am
+      //    besten mit Pilzwolke") ──
+      // Vorher lief je Ziel eine kleine `explosion` — bei sieben
+      // Zielen sieben Wuemmse auf Kartengroesse, was der Karte
+      // nicht gerecht wird. Der neue Kanal `zoneType: 'board'`
+      // haengt die Animation an die KAMPFFLAECHE statt an eine
+      // Zone; sie skaliert sich an deren Masse.
+      engine._broadcastEvent('play_screen_shake', { intensity: 'heavy' });
+      engine._broadcastEvent('play_zone_animation', {
+        type: 'nuke_blast', zoneType: 'board', owner: besitzer, heroIdx: -1, zoneSlot: -1,
+      });
+      await engine._delay(ZUENDUNG_MS);
+
+      // EIN Quellobjekt fuer den ganzen Schlag — Reaktionen und die
+      // Effekt-Immunitaet sehen ihn als EINEN Vorgang.
+      const quelle = { name: CARD_NAME, owner: besitzer, heroIdx: inst.heroIdx };
+      // AoE-Prinzip: markieren/Immunität → reagieren → wirken → Tode danach.
+      const ziele = [
+        ...helden.map(t => ({ type: 'hero', owner: t.owner, heroIdx: t.heroIdx })),
+        ...kreaturen.filter(t => t.cardInstance?.zone === 'support')
+          .map(t => ({ type: 'creature', inst: t.cardInstance })),
+      ];
+      await engine.dealDamageToTargets(quelle, ziele, {
+        damage: schaden, damageType: 'artifact', sourceName: CARD_NAME,
+        istFlaeche: true, hitDelay: 0, trefferOpts: { cannotBeIncreased: true },
+      });
+    }
+  } finally {
+    gs._deferGameOverCheck = Math.max(0, (gs._deferGameOverCheck || 1) - 1);
+  }
+
+  // ── „Send this card to the discard pile afterwards" ──
+  // VOR der Siegpruefung: der Kartentext sagt „afterwards", und die
+  // Pruefung soll das endgueltige Brett sehen. Fiel der Träger (oder die Bombe selbst, als Moana-Creature) in der eigenen
+  // Explosion, hat die Todes-Räumung sie schon abgelegt — `inst.zone` sagt dann trotzdem noch 'support'.
+  if (nochAngelegt(engine, inst)) {
+    await engine.actionDestroyCard(
+      { name: CARD_NAME, owner: besitzer, heroIdx: inst.heroIdx }, inst,
+      { toOwnerDiscard: true },
+    );
+  }
+
+  // Jetzt EINMAL auswerten — mit dem Unentschieden-Hinweis noch
+  // gesetzt, damit „its original owner loses the game" greift.
+  try {
+    await engine.checkAllHeroesDead();
+  } finally {
+    if (isSeat(gs, vorherigerVerlierer)) {
+      gs._drawLoserIdx = vorherigerVerlierer;
+    } else {
+      delete gs._drawLoserIdx;
+    }
+  }
+  engine.sync();
+  return true;
+}

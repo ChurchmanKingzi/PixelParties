@@ -92,13 +92,10 @@ module.exports = {
       // ── Hand-empty negation gate ──
       // Resolved AFTER `promptDamageTarget` (so all post-target
       // reactions / Wisdom costs / chain-link discards have already
-      // settled) and BEFORE the damage call. The discard count uses
-      // the pre-damage `damage` value — modifiers inside the damage
-      // call can lower the dealt amount, but the text gates the
-      // negation on the Attack's projected discard.
-      const projectedDiscardCount = Math.floor(damage / DAMAGE_PER_DISCARD);
-      const oppHandSize = (ops?.hand || []).length;
-      if (oppHandSize <= projectedDiscardCount) {
+      // settled). Spielgestalter 23.12.2026: gerechnet wird mit dem WIRKLICHEN Schaden (nach allen Änderungen, höchstens die Rest-HP des Ziels) — der steht erst im
+      // Schadensweg fest, darum fragt ihn dort `schadensTor`. Eine leere Hand ist schon hier entschieden.
+      const negieren = async (projectedDiscardCount) => {
+        const oppHandSize = (ops?.hand || []).length;
         // Negate: the discard would empty (or already-empty) opp's
         // hand. No damage, no discard, no afterSpellResolved (the
         // standard `_spellNegatedByEffect` gate at server.js's
@@ -117,8 +114,8 @@ module.exports = {
         });
         engine.sync();
         await engine._delay(380);
-        return;
-      }
+      };
+      if (!(ops?.hand || []).length) return negieren(0);
 
       // ── Deal damage ──
       // Pre-resolution hook (Doq's guess, future "when this Hero
@@ -136,20 +133,26 @@ module.exports = {
       });
       await engine._delay(380);
 
-      let dealt = 0;
+      let dealt = 0, echt = 0, abgelehnt = false;
+      const schadensTor = (betrag) => {
+        echt = betrag;
+        abgelehnt = (ops?.hand || []).length <= Math.floor(betrag / DAMAGE_PER_DISCARD);
+        return !abgelehnt;
+      };
       if (target.type === 'hero') {
         const tgtHero = gs.players[target.owner]?.heroes?.[target.heroIdx];
         if (tgtHero && tgtHero.hp > 0) {
-          const r = await engine.actionDealDamage(source, tgtHero, finalDmg, 'attack');
-          dealt = r?.dealt || 0;
+          const r = await engine.actionDealDamage(source, tgtHero, finalDmg, 'attack', { schadensTor });
+          dealt = r?.dealt ? echt : 0;   // Overkill zählt nicht für den Abwurf (Spielgestalter 23.12.2026)
         }
       } else if (target.cardInstance) {
         const r = await engine.actionDealCreatureDamage(
           source, target.cardInstance, finalDmg, 'attack',
-          { sourceOwner: pi, canBeNegated: true },
+          { sourceOwner: pi, canBeNegated: true, schadensTor },
         );
-        dealt = r?.dealt || 0;
+        dealt = r?.dealt ? echt : 0;
       }
+      if (abgelehnt) return negieren(Math.floor(echt / DAMAGE_PER_DISCARD));
 
       // ── Force-discard based on ACTUAL damage dealt ──
       // Card text says "for every 50 damage this Attack deals" —

@@ -61,6 +61,7 @@ function traegtArtifact(engine, seite, heroIdx) {
   for (const inst of engine.cardInstances || []) {
     if (inst.zone !== 'support' || inst.heroIdx !== heroIdx || inst.faceDown) continue;
     if (engine.physicalSide(inst) !== seite) continue;
+    if (engine.countsAsAbilityInZone(inst.name, inst)) continue;   // Cloak of Edge: auf dem Brett nur Ability, kein Artifact
     if (!engine.istEquipArtifact(inst)) continue;
     const cd = engine.getEffectiveCardData?.(inst) || engine._getCardDB()[inst.name];
     if (cd && hasCardType(cd, 'Artifact')) return true;

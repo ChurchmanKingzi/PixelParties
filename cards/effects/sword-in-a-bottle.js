@@ -117,6 +117,7 @@ module.exports = {
   //   im Client als nutzbar hervorgehoben, der Klick lief ins Leere —
   //   kein Fehler, kein Log. Alle 29 anderen Potion-Skripte tragen sie.
   isPotion: true,
+  eigenesHeldenZielfenster: true,   // Fenster „Hero gewählt" öffnet `resolve` selbst (als Attack des gewählten Helden)
 
   canActivate(gs, playerIdx, engine) {
     if (schonGespielt(gs, playerIdx)) return false;
@@ -168,6 +169,7 @@ module.exports = {
       cancellable: true,
       maxTotal: 2,
       minRequired: 2,
+      paarwahl: true,   // Angreifer + Opfer: ohne einen der beiden verpufft die Wahl (Erste-Runden-Immunität)
       // ★ EINE JE SEITE (Als Befund 12.9.) ──────────────────────────
       // `maxTotal: 2` allein liess zwei EIGENE Ziele anklicken; der
       // Effekt scheiterte dann erst beim Bestaetigen. `uniqueBy:
@@ -287,12 +289,12 @@ module.exports = {
     if (seiteVon(held.owner, angreiferHeld) !== pi) return;
     if (!engine.heroKannAngreifen(held.owner, held.heroIdx, pi, { blindedName: CARD_NAME })) return { aborted: true };   // W32a: zwischen Wahl und Aufloesung eingefroren/betaeubt/gesperrt → blockiert, Karte bleibt auf der Hand (Konvention `aborted`)
 
-    const schaden = angriffswert(engine, held.owner, held.heroIdx);
-    if (!(schaden > 0)) return;
-
-    // Punkt ohne Rueckkehr — jetzt die Einmal-pro-Zug-Sperre stempeln.
+    // Punkt ohne Rueckkehr — jetzt die Einmal-pro-Zug-Sperre stempeln (auch bei 0 Attack: gespielt ist gespielt).
     if (!gs.hoptUsed) gs.hoptUsed = {};
     gs.hoptUsed[`${HOPT_KEY}:${pi}`] = gs.turn;
+
+    const schaden = angriffswert(engine, held.owner, held.heroIdx);
+    if (!(schaden > 0)) return;
 
     // `heroIdx` an der Quelle ist entscheidend: daran erkennen die
     // Angriffs-Zuhoerer, WELCHER Held zuschlaegt („treated as this

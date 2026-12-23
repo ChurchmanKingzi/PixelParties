@@ -77,6 +77,8 @@ module.exports = {
     if (ps._eraserBeamPriorSpellTurn === gs.turn) return false;
     if (ps._spellResolvedTurn === gs.turn) return false;   // zentral gestempelt (Engine.runHooks)
     if (ps._spellLockTurn === gs.turn) return false;
+    // Folgezauber eines noch laufenden EIGENEN Spells (Mana Beacon): der ist schon gespielt, auch wenn er erst nach seiner Auflösung stempelt.
+    if (engine?.eigenerSpellLaeuft?.(pi, CARD_NAME)) return false;
     return true;
   },
 
@@ -102,7 +104,7 @@ module.exports = {
     afterSpellResolved: async (ctx) => {
       const engine = ctx._engine;
       const gs = engine.gs;
-      if (!ctx.spellName || ctx.spellName === CARD_NAME) return;
+      if (!ctx.spellName || ctx.spellName === CARD_NAME || ctx.spellName === 'Chaos Magic') return;   // Chaos Magic wird der gefundene Spell; nur der zählt (Spielgestalter 23.12.2026)
       // W40a (Al, 22.10.2026): nur Spells stempeln — eine gespielte Attack-Karte (und ein als Attack zählender Effekt) gar nicht.
       if (ctx.spellCardData?.cardType === 'Attack' || ctx._alsEffekt) return;
       // casterIdx identifies whose spell just resolved. Only stamp that

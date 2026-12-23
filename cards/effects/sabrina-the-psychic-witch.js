@@ -60,7 +60,7 @@ function sabrinaKannAktivieren(engine, pi, cn) {
   if (!engine.surpriseAktivierbarJetzt(pi, cn)) return false;
   const sScript = loadCardEffect(cn);
   if (!sScript?.onSurpriseActivate) return false;
-  if (sScript.canTelekinesisActivate === false) return false;
+  if (sScript.canTelekinesisActivate === false || sScript.staysFaceUpOnActivation) return false;   // offen liegen bleibende Surprises brauchen eine echte Surprise Zone
   if (typeof sScript.canTelekinesisActivate === 'function' && !sScript.canTelekinesisActivate(engine, pi)) return false;
   return true;
 }
@@ -106,7 +106,7 @@ function ownControlledCreatures(engine, pi) {
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     if (!hasNumericCreatureLevel(cd)) continue;   // das Level der Opfer-Creature zaehlt — Artifact Creatures haben keins (Als Ruling 9.10.)
-    out.push({ inst, level: cd.level || 0 });   // stufe-ok: Kreatur (Opfer)
+    out.push({ inst, level: engine.kreaturLevelJetzt(inst) });   // aktuelles Level
   }
   return out;
 }
@@ -176,7 +176,7 @@ module.exports = {
     const sacInst = sacTarget.cardInstance;
     // ★ v989: wirksame Stufe der INSTANZ — ein Lawn Gnome (gesetzte
     // Stufe) oder ein Token traegt eine andere als seine gedruckte.
-    const sacLevel = engine.getEffectiveCardData(sacInst)?.level || 0;   // stufe-ok: Kreatur (Opfer)
+    const sacLevel = engine.kreaturLevelJetzt(sacInst);
 
     // Build the eligible-Surprise list NOW (before sacrifice) — the
     // sacrifice firing hooks shouldn't be able to change deck contents

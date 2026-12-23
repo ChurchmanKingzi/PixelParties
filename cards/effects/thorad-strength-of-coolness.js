@@ -8,6 +8,36 @@
 const CARD_NAME = 'Thorad, Strength of Coolness';
 const PER_STACK = 40;
 
+/** Schadenstypen von Attacks und Spells (jede Schule: `destruction_spell`, `decay_spell`, `magic_arts_spell` …). */
+const attackOderSpell = (t) => t === 'attack' || t === 'spell' || /_spell$/.test(t || '');
+
+/** Heldenziel: ein einzelner Treffer von Thorad (normaler Schaden und True Damage). */
+async function erhoehe(ctx) {
+  if (ctx.cardZone !== 'hero') return;
+  const engine = ctx._engine;
+  const pi = ctx.cardOwner;
+  if (engine.gs._spellCasterOverride) return;
+  // W16c (A04-14): "to a single target" - gleiche Auslegung wie Frog Race Boat (Al): ein Schlag auf 2+ Ziele
+  // (Mehrziel-Klammer) ist kein Einzelziel - Helden- und Kreaturenzweig einheitlich.
+  if ((engine._multiHitScope?.total || 0) >= 2) return;
+  const stackSize = engine.getCoolnessStackSize(pi);
+  if (stackSize === 0) return;
+  // Filter by source: must be Thorad himself.
+  const src = ctx.source;
+  const heroIdx = ctx.cardHeroIdx;
+  // ctx.sourceHeroIdx / ctx.casterIdx exposes the casting hero on
+  // hero spells; for Attacks the source instance is the hero card.
+  // Styx 28.9.: Brettseite der Quelle (`heroOwner`) muss Thorads Seite
+  // sein — sonst zaehlte der gleich indizierte eigene Held des Kontrolleurs.
+  const feld = ctx.cardHeroOwner ?? pi;
+  const fromThorad = (ctx.sourceHeroIdx === heroIdx && ctx.casterIdx === pi && (src?.heroOwner ?? pi) === feld)
+    || (src && (src.heroOwner ?? src.owner) === feld && src.heroIdx === heroIdx);
+  if (!fromThorad) return;
+  // Only Attack / Spell damage.
+  if (!attackOderSpell(ctx.type)) return;
+  ctx.modifyAmount(PER_STACK * stackSize);
+}
+
 module.exports = {
   activeIn: ['hero'],
 
@@ -24,32 +54,8 @@ module.exports = {
      * so the bonus must be skipped even if the source's `heroIdx`
      * still anchors to Thorad's hero zone.
      */
-    beforeDamage: async (ctx) => {
-      if (ctx.cardZone !== 'hero') return;
-      const engine = ctx._engine;
-      const pi = ctx.cardOwner;
-      if (engine.gs._spellCasterOverride) return;
-      // W16c (A04-14): "to a single target" - gleiche Auslegung wie Frog Race Boat (Al): ein Schlag auf 2+ Ziele
-      // (Mehrziel-Klammer) ist kein Einzelziel - Helden- und Kreaturenzweig einheitlich.
-      if ((engine._multiHitScope?.total || 0) >= 2) return;
-      const stackSize = engine.getCoolnessStackSize(pi);
-      if (stackSize === 0) return;
-      // Filter by source: must be Thorad himself.
-      const src = ctx.source;
-      const heroIdx = ctx.cardHeroIdx;
-      // ctx.sourceHeroIdx / ctx.casterIdx exposes the casting hero on
-      // hero spells; for Attacks the source instance is the hero card.
-      // Styx 28.9.: Brettseite der Quelle (`heroOwner`) muss Thorads Seite
-      // sein — sonst zaehlte der gleich indizierte eigene Held des Kontrolleurs.
-      const feld = ctx.cardHeroOwner ?? pi;
-      const fromThorad = (ctx.sourceHeroIdx === heroIdx && ctx.casterIdx === pi && (src?.heroOwner ?? pi) === feld)
-        || (src && (src.heroOwner ?? src.owner) === feld && src.heroIdx === heroIdx);
-      if (!fromThorad) return;
-      // Only Attack / Spell damage.
-      const t = ctx.type || '';
-      if (t !== 'attack' && t !== 'destruction_spell' && t !== 'spell') return;
-      ctx.modifyAmount(PER_STACK * stackSize);
-    },
+    beforeDamage: async (ctx) => erhoehe(ctx),
+    beforeTrueDamage: async (ctx) => erhoehe(ctx),   // „cannot be reduced or negated" (Rockfall, Piercer of Heavens …) verbietet nur Senkungen, der Bonus erhöht
 
     /**
      * Same modifier for creature damage batches when Thorad casts a
@@ -71,9 +77,8 @@ module.exports = {
         const fromThorad = (e.source?.heroOwner ?? e.source?.owner) === (ctx.cardHeroOwner ?? pi)   // Styx 28.9.
           && e.source?.heroIdx === ctx.cardHeroIdx;
         if (!fromThorad) continue;
-        const t = e.type || '';
-        if (t !== 'attack' && t !== 'destruction_spell' && t !== 'spell') continue;
-        e.amount += PER_STACK * stackSize;
+        if (!attackOderSpell(e.type)) continue;
+        if (typeof e.modifyAmount === 'function') e.modifyAmount(PER_STACK * stackSize); else e.amount += PER_STACK * stackSize;   // Zuschlag, nicht absolut
       }
     },
   },

@@ -65,6 +65,15 @@
 //  • Neue Ausruestung kommt in den GERADE FREI GEWORDENEN Platz —
 //    „equip it to the same Hero", und der Platz ist der natuerliche.
 //
+//  ── „a Hero you control" ───────────────────────────────────────────
+//  Spielgestalter 22.12.2026: gezaehlt wird die aktuelle Kontrolle. Auch
+//  Ausruestungen an UEBERNOMMENEN Heroes sind waehlbar, und der Nachfolger
+//  liegt auf deren Brettseite (`seite`), gehoert aber mir (`originalOwner`).
+//  Ausnahme: die Kontrollkarte macht die Karten in den Zonen des Heroes
+//  „unaffected" (Charme Lv3, `heroZonenGeschuetzt`) — oder den Hero selbst
+//  (Golden Apple …: `heroCanBeEquipped`, er nimmt nichts Neues auf).
+//  Ein abgetretener eigener Hero zaehlt nicht.
+//
 //  ── „equippable" ───────────────────────────────────────────────────
 //  Dieselbe Definition wie bei Gate to the Armory: Subtype Equipment,
 //  kein `neverPlayable` (Modnir, Swellpnir — nur aus dem
@@ -72,7 +81,7 @@
 //  verbraucht.
 // ═══════════════════════════════════════════
 
-const { hasCardType, heroAbilityLevel } = require('./_hooks');
+const { hasCardType, heroAbilityLevel, heroCanBeEquipped, heldSeite } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { waehleMehrere } = require('./_equip-stack-shared');
 
@@ -89,14 +98,14 @@ function kosten(cd) {
  * Laesst sich `cardName` an diesen Helden ausruesten?
  * Deckungsgleich mit dem Gate in „Gate to the Armory".
  */
-function istAusruestbar(engine, pi, heroIdx, cardName) {
+function istAusruestbar(engine, pi, seite, heroIdx, cardName) {
   const cd = engine._getCardDB()[cardName];
   if (!cd || !hasCardType(cd, 'Artifact') || cd.subtype !== 'Equipment') return false;
   const script = loadCardEffect(cardName);
   if (script?.neverPlayable) return false;
   // W16g (S03-17): EINE Stelle fuer „darf diese Karte an diesen Helden“ (`canEquipCardToHero`): `canEquipToHero` UND Q153 (Al: „Control Device
-  // soll NUR an gegnerische Heroes anlegbar sein“, `placesOnOpponentBoard`) — Overcharge rüstet immer den EIGENEN Helden aus.
-  if (!engine.canEquipCardToHero(cardName, pi, heroIdx)) return false;
+  // soll NUR an gegnerische Heroes anlegbar sein“, `placesOnOpponentBoard`) — Overcharge rüstet immer einen Helden aus, den ICH kontrolliere.
+  if (!engine.canEquipCardToHero(cardName, seite, heroIdx, { kontrolleur: pi, kartenBesitzer: pi })) return false;
   if (script?.oncePerGame) {
     const key = script.oncePerGameKey || cardName;
     if (engine.gs.players[pi]?._oncePerGameUsed?.has(key)) return false;
@@ -109,7 +118,7 @@ function istAusruestbar(engine, pi, heroIdx, cardName) {
  * mit Stueckzahl, alphabetisch. Leeres Ergebnis heisst: dieses Equip
  * ist kein zulaessiges Ziel.
  */
-function aufwertungenImDeck(engine, pi, heroIdx, altKosten) {
+function aufwertungenImDeck(engine, pi, seite, heroIdx, altKosten) {
   const ps = engine.gs.players[pi];
   if (!ps) return [];
   // Z6 (S03-16): Stapel-Sperre (Knight of Kings [B]) - ohne Deck-Ausgang gibt es keinen Nachfolger, das Equip waere kein Ziel.
@@ -123,7 +132,7 @@ function aufwertungenImDeck(engine, pi, heroIdx, altKosten) {
     if (!cd) continue;
     const k = kosten(cd);
     if (k < min || k > max) continue;
-    if (!istAusruestbar(engine, pi, heroIdx, cn)) continue;
+    if (!istAusruestbar(engine, pi, seite, heroIdx, cn)) continue;
     zaehler.set(cn, (zaehler.get(cn) || 0) + 1);
   }
   return [...zaehler.entries()]
@@ -132,26 +141,19 @@ function aufwertungenImDeck(engine, pi, heroIdx, altKosten) {
 }
 
 /**
- * Alle Ausruestungen auf eigenen Helden, FUER DIE ES EINE AUFWERTUNG
- * GIBT (Als Vorgabe). Liefert je Treffer Held, Platz, Name und die
+ * Alle Ausruestungen auf kontrollierten Helden, FUER DIE ES EINE AUFWERTUNG
+ * GIBT (Als Vorgabe). Liefert je Treffer Brettseite, Held, Platz, Name und die
  * bereits ermittelte Kandidatenliste.
  */
 function zulaessigeZiele(engine, pi) {
-  const ps = engine.gs.players[pi];
-  if (!ps) return [];
   const cardDB = engine._getCardDB();
   const out = [];
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    if (!hero?.name || hero.hp <= 0) continue;
+  for (const { physOwner: seite, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
     // W28a (Al, 21.10.2026: „'you control' = aktuelle Kontrolle, nicht Besitzer"): ein an den Gegner abgegebener eigener Held (Charme-Marke / dauerhafte Uebernahme)
-    // ist kein „Hero you control". (Ein uebernommener Gegnerheld bleibt ausgenommen: der Tausch legt die neue Ausruestung ueber `safePlaceInSupport(pi, …)` in die
-    // EIGENE Spalte — gemeldet, nicht umgebaut.)
-    if (engine.heroSideOf(pi, hero) !== pi) continue;
-    // Eingefrorene oder bezauberte Helden nehmen keine neue Ausruestung
-    // an — dieselbe Schranke wie im Server-Ausruestpfad.
-    if (hero.statuses?.frozen || hero.statuses?.charmed) continue;
-    const zonen = ps.supportZones?.[hi] || [];
+    // ist kein „Hero you control"; ein uebernommener Gegnerheld ist einer (`heroesControlledBy`).
+    // Tote, eingefrorene und durch die Kontrolle „unaffected" Helden nehmen keine neue Ausruestung an — dieselbe Schranke wie im Server-Ausruestpfad.
+    if (!heroCanBeEquipped(hero) || engine.heroZonenGeschuetzt(seite, hi)) continue;
+    const zonen = engine.gs.players[seite].supportZones?.[hi] || [];
     for (let si = 0; si < zonen.length; si++) {
       // ★ Darion: ein Platz kann MEHRERE Equips halten (ein Name je Karte) — jede Karte des Platzes ist ein eigenes Ziel (frueher zaehlte nur `zonen[si][0]`).
       for (const name of new Set(zonen[si] || [])) {
@@ -160,10 +162,10 @@ function zulaessigeZiele(engine, pi) {
         for (const inst of engine.cardInstances.filter(c =>
           c.zone === 'support' && c.name === name
           && c.heroIdx === hi && c.zoneSlot === si
-          && (c.controller ?? c.owner) === pi)) {
-          const kandidaten = aufwertungenImDeck(engine, pi, hi, kosten(cd));
+          && !c.faceDown && engine.physicalSide(c) === seite)) {
+          const kandidaten = aufwertungenImDeck(engine, pi, seite, hi, kosten(engine.getEffectiveCardData(inst) || cd));   // Race Boat Captain: 4 statt 12
           if (kandidaten.length === 0) continue;     // ★ Als Vorgabe
-          out.push({ heroIdx: hi, slotIdx: si, cardName: name, inst, hero, kandidaten });
+          out.push({ seite, heroIdx: hi, slotIdx: si, cardName: name, inst, hero, kandidaten });
         }
       }
     }
@@ -189,7 +191,7 @@ module.exports = {
    */
   inherentAction: (gs, pi, heroIdx, engine) => {
     if (heroIdx == null || heroIdx < 0) return false;
-    return heroAbilityLevel(engine, pi, heroIdx, 'Magic Arts') >= 1;
+    return heroAbilityLevel(engine, heldSeite(gs, pi, heroIdx), heroIdx, 'Magic Arts') >= 1;   // auch ein übernommener Wirker
   },
 
   /**
@@ -224,12 +226,14 @@ module.exports = {
         // ── 1) Ausruestung waehlen, die weichen soll ────────────────
         let gewaehlt = ziele[0];
         // Darion: mehrere Ziele koennen im SELBEN Platz liegen (Equip-Stapel) — die Zonenwahl zaehlt Plaetze, danach fragt `waehleMehrere` nach der Karte.
-        const plaetze = [...new Set(ziele.map(z => `${z.heroIdx}:${z.slotIdx}`))];
+        const platzVon = (z) => `${z.seite}:${z.heroIdx}:${z.slotIdx}`;   // Held/Slot gibt es auf beiden Brettern
+        const plaetze = [...new Set(ziele.map(platzVon))];
         if (plaetze.length > 1) {
           const zonen = plaetze.map(k => {
-            const imPlatz = ziele.filter(z => `${z.heroIdx}:${z.slotIdx}` === k);
+            const imPlatz = ziele.filter(z => platzVon(z) === k);
             const z = imPlatz[0];
             return {
+              owner: z.seite,
               heroIdx: z.heroIdx,
               slotIdx: z.slotIdx,
               label: `${z.hero.name} — ${[...new Set(imPlatz.map(x => x.cardName))].join(' / ')} (Slot ${z.slotIdx + 1})`,
@@ -245,10 +249,10 @@ module.exports = {
             heroShortcut: false,
           });
           if (!picked) return abbrechen();
-          gewaehlt = ziele.find(z => z.heroIdx === picked.heroIdx && z.slotIdx === picked.slotIdx);
+          gewaehlt = ziele.find(z => z.heroIdx === picked.heroIdx && z.slotIdx === picked.slotIdx && z.seite === (picked.owner ?? z.seite));
           if (!gewaehlt) return abbrechen();
         }
-        const imGewaehltenPlatz = ziele.filter(z => z.heroIdx === gewaehlt.heroIdx && z.slotIdx === gewaehlt.slotIdx);
+        const imGewaehltenPlatz = ziele.filter(z => platzVon(z) === platzVon(gewaehlt));
         if (imGewaehltenPlatz.length > 1) {
           const [karte] = await waehleMehrere(engine, pi, imGewaehltenPlatz.map(z => z.inst), {
             title: CARD_NAME, description: 'These Artifacts share one Support Zone — choose the one to overcharge.', mindestens: 1, hoechstens: 1,
@@ -257,8 +261,8 @@ module.exports = {
           if (!gewaehlt) return abbrechen();
         }
 
-        const { heroIdx, slotIdx, cardName: altName, inst: altInst, hero } = gewaehlt;
-        const altKosten = kosten(engine._getCardDB()[altName]);
+        const { seite, heroIdx, slotIdx, cardName: altName, inst: altInst, hero } = gewaehlt;
+        const altKosten = kosten(engine.getEffectiveCardData(altInst) || engine._getCardDB()[altName]);
 
         // ── 2) Ausruestung waehlen, die kommen soll ─────────────────
         // Der Klick hier IST die Zusage — es folgt kein weiterer
@@ -267,7 +271,7 @@ module.exports = {
         // Punkt, an dem der Spieler zusagt. Wuerde sie bei einer
         // einzigen Karte uebersprungen, liefe der Effekt ohne jede
         // Rueckfrage durch.
-        const kandidaten = aufwertungenImDeck(engine, pi, heroIdx, altKosten);
+        const kandidaten = aufwertungenImDeck(engine, pi, seite, heroIdx, altKosten);
         if (kandidaten.length === 0) return abbrechen();
 
         const picked = await engine.promptGeneric(pi, {
@@ -301,12 +305,12 @@ module.exports = {
         engine._broadcastEvent('play_card_transfer', {
           cardName: neuName,
           sourceOwner: pi, sourceZoneKind: 'deck', sourceHeroIdx: heroIdx, sourceZoneSlot: -1,
-          targetOwner: pi, targetHeroIdx: heroIdx, targetZoneSlot: slotIdx,
+          targetOwner: seite, targetHeroIdx: heroIdx, targetZoneSlot: slotIdx,
           duration: 700,
         });
         await engine._delay(700);
 
-        const placed = engine.safePlaceInSupport(neuName, pi, heroIdx, slotIdx);
+        const placed = engine.safePlaceInSupport(neuName, seite, heroIdx, slotIdx);
         if (!placed?.inst) {
           // Platz wider Erwarten nicht frei — Karte zurueck ins Deck.
           // KEIN Abbruch mehr: die alte Ausruestung ist bereits abgelegt,
@@ -315,9 +319,10 @@ module.exports = {
           engine.sync();
           return true;
         }
+        if (seite !== pi) placed.inst.originalOwner = pi;   // liegt beim uebernommenen Helden, gehoert mir (wie `ruesteAusStapelAus`)
 
         engine._broadcastEvent('summon_effect', {
-          owner: pi, heroIdx, zoneSlot: placed.actualSlot, cardName: neuName,
+          owner: seite, heroIdx, zoneSlot: placed.actualSlot, cardName: neuName,
         });
 
         // Vertrag: wer selbst platziert, feuert die Hooks von Hand.

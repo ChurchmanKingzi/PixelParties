@@ -88,7 +88,7 @@ function ablageKreaturen(engine, pi, maxLevel = null) {
 /** Freie Zonen (Held unter Kontrolle von `pi` — lebend, handlungsunfähig oder tot —, auch auf der Gegenseite; Alice-geteilte Zonen), in die `name` gelegt werden darf. */
 function freieZonen(engine, pi, name) {
   return engine.beschwoerZonenFuer(pi, name, { nachKontrolle: true })   // auch Zonen handlungsunfähiger und toter Helden (Spielgestalter 16.12.2026: „place“ braucht keinen lebenden Helden)
-    .filter(z => engine.isCreatureSummonable(name, z.owner ?? pi, z.heroIdx, { _bypassBeforeSummon: true, beschwoerer: pi }));
+    .filter(z => engine.platzierbar(name, pi, { seite: z.owner ?? pi, heroIdx: z.heroIdx, quelle: 'discard' }));
 }
 
 const kannHand = (engine, pi) => {
@@ -196,13 +196,15 @@ async function stufeRitual(engine, pi, inst) {
     if (!ziel) return false;
   }
   const seite = ziel.owner ?? pi;   // Kontrolle statt Seite
+  const hookExtras = await engine.platzKosten(name, seite, ziel.heroIdx, ziel.slotIdx, pi, CARD_NAME, { quelle: 'discard' });   // Pflicht-Kosten der Creature (Blue-Ice Dragon …) gelten normal
+  if (!hookExtras) return false;
   bezahle(inst, STUFEN.ritual);
   zeigeMarker(engine, inst, STUFEN.ritual, -1);
   engine.sync();
   engine._broadcastEvent('play_zone_animation', { type: 'ritual_blood_summon', owner: seite, heroIdx: ziel.heroIdx, zoneSlot: ziel.slotIdx, duration: RITUAL_MS + 300 });
   await engine._delay(RITUAL_MS * 0.72);
   const res = await engine.actionPlaceCreature(name, pi, ziel.heroIdx, ziel.slotIdx, {
-    source: 'discard', sourceName: CARD_NAME,
+    source: 'discard', sourceName: CARD_NAME, hookExtras,
     ...(seite !== pi ? { heldSeite: seite } : {}),
   });
   engine.log('ritual_chamber_revive', { player: engine.gs.players[pi]?.username, card: name, heroIdx: ziel.heroIdx, slot: ziel.slotIdx, ok: !!res });
@@ -285,7 +287,7 @@ module.exports = {
       showCard: CARD_NAME,
       message: `${CARD_NAME} — ${marker(inst)} Sacrifice Counter${marker(inst) === 1 ? '' : 's'}. Remove how many?`,
       options: stufen.map(s => ({ id: String(s), label: `${s} — ${beschr[s]}` })),
-      cancellable: true,
+      cancellable: true, gerrymanderEligible: true,
     });
     if (!wahl || wahl.cancelled || wahl.optionId == null) return false;
     const s = Number(wahl.optionId);

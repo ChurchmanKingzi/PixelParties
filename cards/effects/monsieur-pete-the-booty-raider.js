@@ -30,6 +30,7 @@ const TICK_STATUS = { Burn: 'burned', Poison: 'poisoned', Bleed: 'bleeding' };
 
 module.exports = {
   activeIn: ['hero'],
+  bypassDeadHeroFilterHooks: ['afterDamage'],   // Spielgestalter 23.12.2026: auch der tödliche Treffer ist „takes damage"
 
   hooks: {
     afterDamage: async (ctx) => {

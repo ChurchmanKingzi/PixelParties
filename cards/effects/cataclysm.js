@@ -18,8 +18,6 @@
 //  flame impacts on every target.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
-
 const CARD_NAME = 'Cataclysm';
 const DAMAGE    = 100;
 
@@ -37,24 +35,14 @@ module.exports = {
     await engine._delay(1560);
   },
 
-  // Active in 'hand' so the level reduction hook fires while in hand.
   activeIn: ['hand'],
 
   /**
-   * Self-reduction: while ANY Area is in play, drop this card's level
-   * from 3 → 0. The engine's `_applyCardLevelReductions` walks every
-   * tracked instance the controller owns and sums their hooks, so we
-   * only return the rebate when the cardData passed in is THIS card.
+   * „While there is an Area in play, this Spell's level becomes 0": eine Eigenschaft der KARTE, nicht einer Handkopie — sie gilt in Hand, Deck und Ablage gleich
+   * (Skeleton Priest, Friedhelm …). Vertrag `eigeneStufenSenkung` (CARD_API).
    */
-  reduceCardLevel(cardData, engine, ownerIdx, inst) {
-    if (cardData?.name !== CARD_NAME) return 0;
-    if (!require('./_hooks').selbstsenkungZaehlt(engine, inst, CARD_NAME, ownerIdx)) return 0;   // v1293
-    const gs = engine?.gs;
-    const hasArea = !!(
-      (gs?.areaZones?.[0] || []).length > 0 ||
-      (gs?.areaZones?.[1] || []).length > 0
-    );
-    return hasArea ? 3 : 0;
+  eigeneStufenSenkung(engine) {
+    return (engine?.gs?.areaZones || []).some(z => (z || []).length > 0) ? 3 : 0;
   },
 
   hooks: {
@@ -81,7 +69,7 @@ module.exports = {
         if (inst.zone !== 'support') continue;
         if (inst.faceDown) continue;
         const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // „all targets": auch Puppets
         creatureTargets.push(inst);
       }
 
@@ -123,7 +111,12 @@ module.exports = {
         ziele = [t.type === 'hero' ? { type: 'hero', owner: t.owner, heroIdx: t.heroIdx } : { type: 'creature', inst: t.cardInstance }];
       }
       await kometAnimation();   // Komet VOR dem Reaktionsfenster
+      let geschuetzt = null;   // Areas, die ein Guardian of Teocuilatl VOR dem Schaden rettet (danach waere er oft schon besiegt)
       const res = await engine.dealDamageToTargets(ctx.card, ziele, {
+        vorTreffern: async () => {
+          geschuetzt = await engine.areaSchutzVorab(ctx.card);
+          return !(await engine.areasAbraeumenNegiert(CARD_NAME, pi, { vorab: geschuetzt }));   // Enhanced Guard Dog negiert die ganze Karte, auch den Schaden
+        },
         damage: DAMAGE, damageType: 'destruction_spell', sourceName: CARD_NAME,
         istFlaeche: !idaEinzel, hitDelay: 0,
         ...(idaEinzel ? { surpriseCheck: false, postTargetCheck: false } : {}),
@@ -134,7 +127,7 @@ module.exports = {
       await engine._delay(300);
 
       // ── Wipe every Area on the board ──
-      const removed = await engine.removeAllAreas(-2, CARD_NAME);
+      const removed = await engine.removeAllAreas(-2, CARD_NAME, { vorab: geschuetzt || new Set(), sourceOwner: pi, gefragt: !!geschuetzt });
 
       engine.log('cataclysm_resolved', {
         player: gs.players[pi]?.username,

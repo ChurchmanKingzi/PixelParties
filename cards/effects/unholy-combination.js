@@ -55,7 +55,7 @@ function kandidatOk(engine, pi, c) {
   const inst = c.inst;
   const seite = engine.physicalSide(inst);
   if (!engine.zoneFreiNachKostenzahlung(seite, inst.heroIdx, inst.zoneSlot, inst)) return false;
-  return buildReplacementGallery(engine, pi, inst.heroIdx, stufe(engine, pi, inst) + LEVEL_BONUS, inst.name, seite).length > 0;
+  return buildReplacementGallery(engine, pi, inst.heroIdx, stufe(engine, pi, inst) + LEVEL_BONUS, inst.name, seite, inst).length > 0;
 }
 
 /** Opferwahl (Kosten) — eine Stelle für `payActivationCost` und den Fallback in `onPlay`. `halter` bekommt die Daten des Opfers. */
@@ -214,8 +214,8 @@ module.exports = {
       // Das Opfer war Teil dieser Karte (Ruling 8.8.): `_tributePaid` meldet es an Trigger wie Rubin, the Dragoneer Champion.
       const res = await engine.summonFromDeck(pi, rep.name, v.heroIdx, v.zoneSlot, {
         mode: 'place', source: CARD_NAME, flug: false,
-        hookExtras: { _tributePaid: true },
-        placeOpts: { sourceName: CARD_NAME, animationType: 'none' },
+        hookExtras: { _tributePaid: true, _festeZone: true },   // „into the same Support Zone": auch Plant Golem & Co. bleiben dort
+        placeOpts: { sourceName: CARD_NAME, animationType: 'none' },   // Pflicht-Kosten der Creature (Blue-Ice Dragon …) kommen dazu
         ...(v.seite !== pi ? { heldSeite: v.seite } : {}),
       });
       if (!res?.inst) {

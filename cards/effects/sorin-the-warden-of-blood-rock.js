@@ -39,6 +39,9 @@ module.exports = {
     return (cardData.level || 0) <= MAX_FREE_ATTACK_LEVEL; // stufe-ok: nur Attacks (cardType Attack), kein Spell
   },
 
+  // Auch alles, was nicht Schaden ist (Status, Kontrolle, Zerstören, Besiegen …): Engine-Tor `angriffBeruehrtNicht`.
+  attackAffectsTarget: (_engine, ziel) => !!(ziel.statuses?.bleeding || ziel.counters?.bleeding),
+
   hooks: {
     beforeDamage: (ctx) => {
       if (ctx.type !== 'attack' || !isOwnAttackSource(ctx, ctx.source)) return;

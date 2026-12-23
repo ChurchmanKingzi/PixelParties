@@ -57,6 +57,7 @@
 //  Zug, die CPU soll ihn nicht vor ihren uebrigen Aktionen verbrennen.
 // ═══════════════════════════════════════════
 
+const { kreaturPlaetze } = require('./_hooks');
 const { isSeat } = require('./_opp');
 const { loadCardEffect } = require('./_loader');
 
@@ -126,7 +127,7 @@ function occupiedDropSlots(gs, pi, engine) {
     : (ps.heroes || []).map((hero, heroIdx) => ({ physOwner: pi, heroIdx, hero }));
   for (const { physOwner, heroIdx: hi } of helden) {
     const zones = gs.players[physOwner]?.supportZones?.[hi] || [];
-    const slots = [0, 1, 2];
+    const slots = kreaturPlaetze(zones);
     if (slots.some(z => (zones[z] || []).length === 0)) continue;   // hat noch Platz
     if (!heroCanSummonHere(engine, pi, hi, physOwner)) continue;
     for (const z of slots) {
@@ -246,7 +247,7 @@ module.exports = {
     if (req) {
       const supZones = gs.players[heroOwner]?.supportZones?.[heroIdx] || [];
       const freedSlot = (supZones[req.slotIdx] || []).length === 0
-        ? req.slotIdx : [0, 1, 2].find(z => (supZones[z] || []).length === 0);
+        ? req.slotIdx : kreaturPlaetze(supZones).find(z => (supZones[z] || []).length === 0);
       if (freedSlot == null) return false;
       await engine.actionPlaceCreature(CARD_NAME, pi, heroIdx, freedSlot, {
         source: 'external', sourceName: CARD_NAME, fireHooks: true,
@@ -314,6 +315,7 @@ module.exports = {
     const res = await engine.performAscension(pi, heroIdx, name, handIndex, {
       skipCondition: true,
       ascendDefeated: true,
+      forceFormStack: true,   // die Zielkarte führt `formsAscensionStack` evtl. nicht — ohne Stapel käme beim Descend die gedruckte Basis statt der überbauten Karte
       ...(owner !== pi ? { heroOwner: owner } : {}),
     });
     if (!res?.success) { engine.sync(); return false; }

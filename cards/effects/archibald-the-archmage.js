@@ -36,6 +36,7 @@
 
 const CARD_NAME       = 'Archibald, the Archmage';
 const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const HOPT_KEY        = 'archibald-discard-cast';
 const CAST_LIST_KEY   = '_archibaldSpellsCastThisTurn';
 const QUEUE_KEY       = '_archibaldDiscardQueue';
@@ -55,7 +56,7 @@ const QUEUE_KEY       = '_archibaldDiscardQueue';
  * `fn` läuft mit dem Zuschlag; er wird danach wieder entfernt.
  */
 function erhoehtUm1(engine, ctx, cardName, fn) {
-  const z = { pi: ctx.cardOwner, heroIdx: ctx.cardHeroIdx, amount: 1, filter: (c) => c?.name === cardName };
+  const z = { pi: ctx.cardOwner, seite: ctx.cardHeroOwner ?? ctx.cardOwner, heroIdx: ctx.cardHeroIdx, amount: 1, filter: (c) => c?.name === cardName };
   if (!engine._levelZuschlaege) engine._levelZuschlaege = [];
   engine._levelZuschlaege.push(z);
   try { return fn(); } finally { engine._levelZuschlaege = engine._levelZuschlaege.filter(x => x !== z); }
@@ -69,7 +70,7 @@ function evaluateEligibility(engine, ps, hero, ctx, cardName) {
   if ((cd.subtype || '').toLowerCase() !== 'normal') return null;
 
   if (!hero?.name || hero.hp <= 0) return null;
-  if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return null;
+  if (frostStumm(engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return null;
 
   const cast = hero[CAST_LIST_KEY] || [];
   if (cast.includes(cardName)) return null;
@@ -131,7 +132,7 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
 
   // Temporary per-card level override so any nested level check
   // mid-cast sees the boosted value.
-  const _zuschlag = { pi: ctx.cardOwner, heroIdx: ctx.cardHeroIdx, amount: 1, filter: (c) => c?.name === cardName };
+  const _zuschlag = { pi: ctx.cardOwner, seite: ctx.cardHeroOwner ?? ctx.cardOwner, heroIdx: ctx.cardHeroIdx, amount: 1, filter: (c) => c?.name === cardName };
   if (!engine._levelZuschlaege) engine._levelZuschlaege = [];
   engine._levelZuschlaege.push(_zuschlag);
 
@@ -162,6 +163,11 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
   gs._spellCancelled = false;   // W13 (Q129): eigener Abbruchmerker für diesen Guss
   let abgebrochen = false;
   let kettenNegiert = false;
+  // Schulstufe des Wirkers von SEINER Brettseite lesen (übernommener Archibald, `effectiveSchoolLevelForCaster`).
+  const _wirkerVorher = gs._wirkerSeite;
+  gs._wirkerSeite = { pi: ctx.cardOwner, heroIdx: ctx.cardHeroIdx, heroOwner: feld };
+  const _platziertVorher = gs._spellPlacedOnBoard;
+  delete gs._spellPlacedOnBoard;
   // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Nachgusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
   const _ladung = engine.zusatzaktionVorbuchen(ctx.cardOwner);
 
@@ -212,6 +218,12 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
   } catch (err) {
     console.error(`[Archibald] cast of "${cardName}" threw:`, err.message);
   } finally {
+    // Der Spell hat sich aufs Brett gelegt (Divine Gift): dann liegt er nicht mehr in der Ablage.
+    if (gs._spellPlacedOnBoard) {
+      engine.takeFromPileSync(ctx.cardOwner, 'discard', cardName, { last: true, _bypassPileLock: true, _bypassDiscardLock: true, source: CARD_NAME });
+    }
+    if (_platziertVorher) gs._spellPlacedOnBoard = _platziertVorher; else delete gs._spellPlacedOnBoard;
+    if (_wirkerVorher === undefined) delete gs._wirkerSeite; else gs._wirkerSeite = _wirkerVorher;
     gs._spellResolutionDepth = Math.max(0, (gs._spellResolutionDepth || 1) - 1);
     delete gs._immediateActionContext;
     delete gs._archibaldCasting;
@@ -403,6 +415,9 @@ module.exports = {
         hero[CAST_LIST_KEY].push(ctx.spellName);
       }
     },
+
+    /** Spielgestalter 22.12.2026 („can never perform 2 of the same Spell"): auch ein negierter oder fizzelnder Zauber WURDE gewirkt und sperrt seinen Namen. */
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),
 
     /**
      * THE per-card trigger. Either resolves immediately (single-

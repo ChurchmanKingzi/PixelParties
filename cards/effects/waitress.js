@@ -69,7 +69,15 @@ function getTargetCleansableStatuses(target, engine) {
   return [];
 }
 
-function buildOwnStatusedHeroes(engine, pi) {
+/** `alsKosten`: „heal … (at least 1) to summon": nur Helden, von denen sich jetzt wirklich ein Status entfernen lässt (Stinky Stables, unheilbar, Resistance …; wie Pet Snake). */
+function heilbar(engine, pi, seite, hi, h, key) {
+  const st = h.statuses?.[key];
+  if (!st || st.unhealable) return false;
+  if (key === 'poisoned' && engine._isPoisonHealLocked?.() && !engine._isDiverHelmetProtectedTarget?.(h)) return false;
+  return !engine._heroStatusRemovalBlocked?.(seite, hi, key);
+}
+
+function buildOwnStatusedHeroes(engine, pi, alsKosten = false) {
   const ps = engine.gs.players[pi];
   if (!ps) return [];
   const negKeys = getCleansableStatuses();
@@ -79,8 +87,11 @@ function buildOwnStatusedHeroes(engine, pi) {
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
     if (!h?.name || h.hp <= 0) continue;
     if (!h.statuses) continue;
-    // 18.11.2026: auch ein RUHENDES Status-Anhaengsel (`attach:`-Eintrag der Heil-Liste) zaehlt als Status
-    if (!negKeys.some(k => h.statuses[k]) && !engine.heroHatRuhendesAnhaengsel(physOwner, hi)) continue;
+    if (engine.cleansableHeroEntries(physOwner, hi).length === 0) continue;   // nur was sich wirklich entfernen lässt (samt ruhender Status-Anhängsel)
+    if (alsKosten) {
+      if (!negKeys.some(k => heilbar(engine, pi, physOwner, hi, h, k)) && !engine.heroHatRuhendesAnhaengsel(physOwner, hi)) continue;
+      if (engine.heldWirkungWuerdeAbprallen?.(physOwner, hi, { sourceOwner: pi, source: CARD_NAME })) continue;
+    }
     out.push({
       id: `hero-${physOwner}-${hi}`, type: 'hero',
       owner: physOwner, heroIdx: hi, cardName: h.name,
@@ -118,11 +129,14 @@ async function cleanseTargetWithBeerBubbles(engine, target, statusKeys, sourceNa
   if (target.type === 'hero') {
     const hero = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
     if (hero) {
-      await engine.cleanseHeroStatuses(hero, target.owner, target.heroIdx, statusKeys, sourceName, quelle);
+      const weg = await engine.cleanseHeroStatuses(hero, target.owner, target.heroIdx, statusKeys, sourceName, quelle);
+      return Array.isArray(weg) ? weg.length > 0 : !!weg;
     }
   } else if (target.cardInstance) {
     await engine.cleanseCreatureStatusesGefragt(target.cardInstance, statusKeys, sourceName, quelle);
+    return true;
   }
+  return false;
 }
 
 // ─── CARD MODULE ─────────────────────────
@@ -145,7 +159,7 @@ module.exports = {
   // one cleansable status — the engine stamps `ctx.isInherentAction`
   // and `beforeSummon` charges the cleanse cost.
   inherentAction(gs, pi, heroIdx, engine) {
-    return buildOwnStatusedHeroes(engine, pi).length > 0;
+    return buildOwnStatusedHeroes(engine, pi, true).length > 0;
   },
 
   // Custom host pick — engine flag the client reads from
@@ -195,7 +209,7 @@ module.exports = {
     let alsZusatz = false;
     if (!ctx.isInherentAction) {
       if (ctx._isNormalSummon !== true || !ps) return true;
-      if (buildOwnStatusedHeroes(engine, pi).length === 0) return true;
+      if (buildOwnStatusedHeroes(engine, pi, true).length === 0) return true;
       if (!ZusatzaktionKosten.hauptaktionsFall(engine, pi, ctx.cardHeroIdx, CARD_NAME)) return true;
       const ja = await ZusatzaktionKosten.anbieten(engine, pi, ctx.cardHeroIdx, {
         karte: CARD_NAME,
@@ -226,7 +240,7 @@ module.exports = {
       : (ps.heroes || []).map((hero, heroIdx) => ({ physOwner: pi, heroIdx, hero }));
     for (const { physOwner, heroIdx: hi, hero: h } of helden) {
       if (!h?.name || h.hp <= 0) continue;
-      if (h.statuses?.frozen || h.statuses?.stunned || h.statuses?.bound) continue;
+      if (h.statuses?.frozen || h.statuses?.stunned || h.statuses?.bound || !engine.canHeroPerformAction(physOwner, hi)) continue;   // auch Webbed, Plant Golem …
       if (cd && !(physOwner === pi
         ? engine.heroMeetsLevelReq(pi, hi, cd)
         : engine.heroMeetsLevelReq(physOwner, hi, cd, { levelSourcePi: pi }))) continue;
@@ -295,7 +309,7 @@ module.exports = {
     }
 
     // ── Step 2: pick the CLEANSE target ─────────────────────────
-    const cleanseCandidates = buildOwnStatusedHeroes(engine, pi);
+    const cleanseCandidates = buildOwnStatusedHeroes(engine, pi, true);
     if (cleanseCandidates.length === 0) return false; // race — statuses cleared
 
     const pickedCleanse = await engine.promptEffectTarget(pi, cleanseCandidates, {
@@ -315,7 +329,8 @@ module.exports = {
 
     // ── Step 3: cleanse + animate ───────────────────────────────
     const allKeys = getCleansableStatuses();
-    await cleanseTargetWithBeerBubbles(engine, cleanseTarget, allKeys, CARD_NAME, { sourceOwner: pi, _wInst: ctx.card?.id });
+    const geheilt = await cleanseTargetWithBeerBubbles(engine, cleanseTarget, allKeys, CARD_NAME, { sourceOwner: pi, _wInst: ctx.card?.id });
+    if (!geheilt) return false;   // nichts geheilt (abgefangen) → die Beschwörung ist nicht bezahlt
 
     // ── Step 4: redirect placement if host/slot differs from drop ──
     // The engine's default placement uses ctx.cardHeroIdx +

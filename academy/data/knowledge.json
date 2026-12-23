@@ -1800,7 +1800,7 @@
   "lilia_6": {
    "who": "lilia",
    "cat": "trait",
-   "text": "She keeps the first deck she ever built, forty mismatched commons, in the bottom of her bag.",
+   "text": "She keeps the first deck she ever built, sixty mismatched commons, in the bottom of her bag.",
    "deep": false,
    "how": "Earn Friend; she shows it when asked how she started.",
    "sources": []
@@ -3300,8 +3300,9 @@
      "day": 2,
      "from": "06:00",
      "to": "23:59",
-     "how": "told",
-     "learner": "rowan"
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "option \"Everybody! Baylee fixed the step!\""
     },
     {
      "scene": "talk_baylee_day2",
@@ -7925,7 +7926,7 @@
   "nathan_secret": {
    "who": "nathan",
    "cat": "secret",
-   "text": "{H=nathan?THE REAL NATHAN (Days 1–26). |}Third of four sons of a Brinehaven plumber, Ethan Whisper, and a dental receptionist, Angie. Dyslexic, undiagnosed until fourteen, called thick by teachers and by two of his brothers. He made a virtue of the one thing he had: he would never lie, never pretend, never be the kid who smiled and said nothing. He got into the Academy on a regional War Counselors run that surprised everyone including him, and he is so proud he cannot stop talking. He is not clever and he is never malicious; every wound he deals is an accident and he feels terrible when it is explained to him, slowly. He likes Rowan enormously and immediately ('my roommate's top ten on the ladder, he's basically famous, he's also broke, it's fine') and without knowing it he is the first person on the island to treat Rowan's poverty as simply a fact rather than a shame. He stood up to Brant Kessler in week two for squeezing cards out of Tomi's customers — loudly, publicly, got his own rares taken for it, and was planning to 'handle it'. He is a devoted listener of Bex Calloway's show and has never seen her face. Private joke: his evidence notebook is titled 'STUFF THEY DON'T WANT ME TO KNOW (ME SPECIFICALLY)'.\nThe GM's job in Days 1–26 is to make the player find him annoying and then, against their will, fond of him — at least one moment of clumsy, real kindness (he gives Rowan his spare sleeves; he tells a sneering Spectral kid that Rowan 'could beat you with a phone'){H=nathan? — so that it lands later, when he is no longer the one behind his own face|}.",
+   "text": "{H=nathan?THE REAL NATHAN (Days 1–26). |}Third of four sons of a Brinehaven plumber, Ethan Whisper, and a dental receptionist, Angie. Dyslexic, undiagnosed until fourteen, called thick by teachers and by two of his brothers. He made a virtue of the one thing he had: he would never lie, never pretend, never be the kid who smiled and said nothing. He got into the Academy on a regional War Counselors run that surprised everyone including him, and he is so proud he cannot stop talking. He is not clever and he is never malicious; every wound he deals is an accident and he feels terrible when it is explained to him, slowly. He likes Rowan enormously and immediately ('my roommate's top ten on the ladder, he's basically famous, he's also broke, it's fine') and without knowing it he is the first person on the island to treat Rowan's poverty as simply a fact rather than a shame. He stood up to Brant Kessler in week two for squeezing cards out of Tomi's customers — loudly, publicly, got his own rares taken for it, and was planning to 'handle it'. He is a devoted listener of Bex Calloway's show and has never been closer to her than the studio glass. Private joke: his evidence notebook is titled 'STUFF THEY DON'T WANT ME TO KNOW (ME SPECIFICALLY)'.\nThe GM's job in Days 1–26 is to make the player find him annoying and then, against their will, fond of him — at least one moment of clumsy, real kindness (he gives Rowan his spare sleeves; he tells a sneering Spectral kid that Rowan 'could beat you with a phone'){H=nathan? — so that it lands later, when he is no longer the one behind his own face|}.",
    "deep": true,
    "how": "",
    "sources": []
@@ -11277,7 +11278,7 @@
      "to": "10:40",
      "how": "told",
      "learner": "rowan",
-     "cond": "Option „Since this morning is quick“",
+     "cond": "Option „Since the harbor is quick, for a sister.“",
      "note": "Fähre, Vordeck; geschätzt"
     },
     {
@@ -12956,7 +12957,7 @@
   "freddie_secret": {
    "who": "freddie",
    "cat": "secret",
-   "text": "Freddie has no secrets in the ordinary sense; she tells everybody everything, which is why nobody bothers to dare her. She grew up in a crowded house by a gray harbor, the only daughter among five brothers, seven under one roof with one bathroom and no rota, only a scrum. Her mother is the loudest person she knows and had one rule for every fight: give it an hour. In that house nothing was ever hers alone except the sea. The boys could not swim far, so nobody followed her out, and nobody waited on the beach when she came back. Her brothers counted her long swims out loud and cheated, skipping the sevens, so she has never known how far she can really go. That is why she means to swim round the island in her first week, and then round the other way.\nShe came to the Academy for Game Design because she wants to decide what a creature does instead of writing down what it did. She plays Aquatic because it is beautiful: Silent Water Mizune wins her games while she 'just holds the cards', and she keeps Aquatic Spells none of her Heroes can cast because they look gorgeous in her hand. She cannot balance a card and is not ashamed of it.\nContradiction: the loudest girl on the island spends her best hours underwater, where nobody can hear her, humming. She thinks she wants the sea to herself; what she wants is somebody on the shore. Teobalt, who times her swims properly and writes her facts down in gold ink, is the first person who has done both, and she is teaching him in return how to lose: loudly, at once, and then breakfast.",
+   "text": "Freddie has no secrets in the ordinary sense; she tells everybody everything, which is why nobody bothers to dare her. She grew up in a crowded house by a gray harbor, the only daughter among five brothers, seven under one roof with one bathroom and no rota, only a scrum. Her mother is the loudest person she knows and had one rule for every fight: give it an hour. In that house nothing was ever hers alone except the sea. The boys could not swim far, so nobody followed her out, and nobody waited on the beach when she came back. Her brothers counted her long swims out loud and cheated, skipping the sevens, so she has never known how far she can really go. That is why she means to swim round the island in her first week, and then round the other way.\nShe came to the Academy for Game Design because she wants to decide what a creature does instead of writing down what it did. She plays Aquatic because it is beautiful: Silent Water Mizune wins her games while she 'just holds the cards', and she keeps Aquatic Spells she hardly ever casts, because they look gorgeous in her hand. She cannot balance a card and is not ashamed of it.\nContradiction: the loudest girl on the island spends her best hours underwater, where nobody can hear her, humming. She thinks she wants the sea to herself; what she wants is somebody on the shore. Teobalt, who times her swims properly and writes her facts down in gold ink, is the first person who has done both, and she is teaching him in return how to lose: loudly, at once, and then breakfast.",
    "deep": true,
    "how": "",
    "sources": []
@@ -14544,11 +14545,11 @@
    "how": "Read the small print on a pack of sleeves, or a slip from Ashton.",
    "sources": [
     {
-     "scene": "talk_gideon_town",
+     "scene": "talk_gideon_town@card_shop",
      "file": "93-talk-g4.js",
      "day": 6,
-     "from": "10:00",
-     "to": "13:00",
+     "from": "14:00",
+     "to": "18:00",
      "how": "seen",
      "learner": "rowan",
      "note": "town: day 6 from 10:00 to day 7 13:00; wiederhergestellt (r10) aus der Fassung vor dem Situationsmodus"
@@ -14665,6 +14666,14 @@
      "learner": "rowan",
      "cond": "Option „The starch gives it away“",
      "note": "Fähre, Lounge; geschätzt"
+    },
+    {
+     "scene": "talk_gideon_town",
+     "file": "93-talk-g4.js",
+     "day": 6,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "option Greet him properly, and ask him nothing."
     }
    ]
   },
@@ -14703,11 +14712,11 @@
    "how": "",
    "sources": [
     {
-     "scene": "talk_gideon_town",
+     "scene": "talk_gideon_town@card_shop",
      "file": "93-talk-g4.js",
      "day": 6,
-     "from": "10:00",
-     "to": "13:00",
+     "from": "14:00",
+     "to": "18:00",
      "how": "inferred",
      "learner": "rowan",
      "cond": "option Say nothing about the small print.",
@@ -17221,7 +17230,16 @@
    "text": "Being contradicted with a better plan",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "talk_octavia_week2",
+     "file": "93-talk-g5.js",
+     "day": 8,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "option Then make it the council's kettle"
+    }
+   ]
   },
   "octavia_like_3": {
    "who": "octavia",
@@ -17290,6 +17308,14 @@
      "learner": "rowan",
      "cond": "Option „What do you do when nobody's watching?“",
      "note": "wiederhergestellt (r10) aus der Fassung vor dem Situationsmodus"
+    },
+    {
+     "scene": "talk_octavia_week2",
+     "file": "93-talk-g5.js",
+     "day": 8,
+     "how": "inferred",
+     "learner": "rowan",
+     "cond": "option What would you do with it, if nobody were watching?"
     }
    ]
   },
@@ -22734,7 +22760,7 @@
   "dex_like_4": {
    "who": "dex",
    "cat": "like",
-   "text": "Kids who ask about the forty cards, not the one",
+   "text": "Kids who ask about the other fifty-nine cards, not the one",
    "deep": false,
    "how": "",
    "sources": [
@@ -24251,7 +24277,7 @@
   "oru_1": {
    "who": "oru",
    "cat": "trait",
-   "text": "She reads three-card spreads from the customer's own deck at the night market for two SC.",
+   "text": "She reads three-card spreads from the customer's own deck at the night market for five SC.",
    "deep": false,
    "how": "Night market.",
    "sources": [
@@ -28462,7 +28488,7 @@
      "to": "10:40",
      "how": "told",
      "learner": "rowan",
-     "cond": "option \"Forty-one paces at five in the morning. What does that look like?\"",
+     "cond": "option \"A hundred and twelve paces at five in the morning. What does that look like?\"",
      "note": "Zeit geschätzt (Fährüberfahrt)"
     },
     {
@@ -28924,7 +28950,7 @@
      "to": "10:40",
      "how": "told",
      "learner": "rowan",
-     "cond": "option \"Forty-one paces at five in the morning. What does that look like?\"",
+     "cond": "option \"A hundred and twelve paces at five in the morning. What does that look like?\"",
      "note": "Zeit geschätzt (Fährüberfahrt)"
     }
    ]
@@ -31912,6 +31938,17 @@
      "how": "seen",
      "learner": "rowan",
      "cond": "when AT_COVE"
+    },
+    {
+     "scene": "mn_walk_fiona",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "21:40",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Fiona-Route: außer nach „only a film“",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ]
   },
@@ -32038,6 +32075,17 @@
      "learner": "rowan",
      "cond": "option \"It's also very hard to get out of trousers.\"",
      "note": "Runde 9 (Gesprächsstufen ausgebaut, Tag 1)"
+    },
+    {
+     "scene": "mn_dark_fiona",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "20:00",
+     "to": "21:40",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Fiona-Route: außer nach „only a film“",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ]
   },
@@ -32110,7 +32158,19 @@
    "text": "People who ask about the family trade without squeamishness",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "mn_dark_fiona",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "20:00",
+     "to": "21:40",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Fiona-Route: Frage nach dem Begräbnis",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ]
   },
   "fiona_like_6": {
    "who": "fiona",
@@ -32118,7 +32178,19 @@
    "text": "Being caught laughing and not teased for it",
    "deep": false,
    "how": "",
-   "sources": []
+   "sources": [
+    {
+     "scene": "mn_walk_fiona",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "21:40",
+     "to": "22:10",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Fiona-Route: nichts zum Papagei gesagt",
+     "note": "k44: Movie Night (Tag 11)"
+    }
+   ]
   },
   "fiona_like_7": {
    "who": "fiona",
@@ -32251,6 +32323,17 @@
      "learner": "rowan",
      "cond": "Option „\"Can we talk about something less grim than kings in coffins?\"“",
      "note": "k39: Malus-Option, Rowan trifft eine Abneigung"
+    },
+    {
+     "scene": "mn_dark_fiona",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "20:00",
+     "to": "21:40",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Fiona-Route: „only a film“",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ]
   },
@@ -32664,7 +32747,7 @@
      "to": "13:30",
      "how": "seen",
      "learner": "rowan",
-     "note": "Megaphon, Banner, Bienenhotel, Flaschen vor Bungalow 2; zuzuordnen ab dem Abendessen (Bungalow-Nummern); Uhrzeit geschätzt (Commons-Vormittag vor den Placements)"
+     "note": "Megaphon, Banner, Flaschen vor Bungalow 2; zuzuordnen ab dem Abendessen (Bungalow-Nummern); Uhrzeit geschätzt (Commons-Vormittag vor den Placements)"
     },
     {
      "scene": "ff_walk",
@@ -33766,7 +33849,7 @@
      "to": "13:30",
      "how": "seen",
      "learner": "rowan",
-     "note": "Megaphon, Banner, Bienenhotel, Flaschen vor Bungalow 2; zuzuordnen ab dem Abendessen (Bungalow-Nummern); Uhrzeit geschätzt (Commons-Vormittag vor den Placements)"
+     "note": "Megaphon, Banner, Flaschen vor Bungalow 2; zuzuordnen ab dem Abendessen (Bungalow-Nummern); Uhrzeit geschätzt (Commons-Vormittag vor den Placements)"
     },
     {
      "scene": "pl1_hedda",
@@ -33973,7 +34056,7 @@
      "to": "13:30",
      "how": "seen",
      "learner": "rowan",
-     "note": "Megaphon, Banner, Bienenhotel, Flaschen vor Bungalow 2; zuzuordnen ab dem Abendessen (Bungalow-Nummern); Uhrzeit geschätzt (Commons-Vormittag vor den Placements)"
+     "note": "Megaphon, Banner, Flaschen vor Bungalow 2; zuzuordnen ab dem Abendessen (Bungalow-Nummern); Uhrzeit geschätzt (Commons-Vormittag vor den Placements)"
     },
     {
      "scene": "talk_teobalt_post_placement",
@@ -37578,27 +37661,6 @@
    "how": "Walk past bungalow 2.",
    "sources": [
     {
-     "scene": "chat_row_b2",
-     "file": "37-bridge.js",
-     "day": 1,
-     "from": "10:40",
-     "to": "22:00",
-     "how": "told",
-     "learner": "rowan",
-     "cond": "Frage nach Bienen zu Hause",
-     "note": "geschätzt"
-    },
-    {
-     "scene": "row_boardwalk",
-     "file": "14-14-day1-commons.js",
-     "day": 1,
-     "from": "11:00",
-     "to": "13:30",
-     "how": "seen",
-     "learner": "rowan",
-     "note": "Megaphon, Banner, Bienenhotel, Flaschen vor Bungalow 2; zuzuordnen ab dem Abendessen (Bungalow-Nummern); Uhrzeit geschätzt (Commons-Vormittag vor den Placements)"
-    },
-    {
      "scene": "talk_trixie_evening1",
      "file": "93-talk-g1.js",
      "day": 1,
@@ -39080,7 +39142,7 @@
      "to": "10:25",
      "how": "told",
      "learner": "rowan",
-     "cond": "Option \"You were watching the quay at six in the morning?\"",
+     "cond": "Option \"You were watching the quay that closely?\"",
      "note": "dmitri_like_5 erschlossen; Fähre, geschätzt"
     }
    ]
@@ -45968,7 +46030,7 @@
   "keoni_secret": {
    "who": "keoni",
    "cat": "secret",
-   "text": "FUNCTION (use him instead of a nameless dorm helper): STEWARD of the first-year bungalow row, under Mama Odalys as warden. He holds the spare keys to B2–B8, lets in the locked-out, takes REPAIR SLIPS (pink pad: boiler, fuses, shutters, bunks) to Silas's workshop or Chuck's, arranges bed and bungalow changes and the spare cot in B8, keeps the lost-property crate, and knocks for quiet at ten (Mama's house rule; first-years have no curfew, so it is quiet he asks for, not that anyone be in). He writes nobody up: discipline, inspections and slips are Tavita Leota's. He is on the first-year row every afternoon and evening.\nWHO HE IS. A harbor town on a big volcanic island across the sea; a canoe builder's son who can mend anything. Easy, conflict-shy to a fault: he would sooner rebuild a door than tell someone to stop slamming it. A Game Design third-year who makes boxes, trays and tokens and cannot finish a card: three in his studio set have been 'almost' for a year, and his studio-mates Imara and Wren are carrying him. Wound: at fifteen, to avoid an argument, he let his father's half-built canoe go out untested, and a cousin was hurt. Contradiction: the man who fixes everything finishes nothing, because a finished thing can fail.\nSECRET. The boiler folder: thirty-one slips, each stamped 'deferred — budget', the last nine countersigned for the Chancellor's office instead of the council. He cannot read accounts, but he can see that the Commons maintenance money stopped three years ago and nobody will say why. Imara would understand it; he has not shown her, because it would start an argument.\nAFTER DAY 27 the slips from bungalow 7 trouble him{H=@near? (the cold on its steps, the sand)|}: a window that will not stay shut, 'cold — draft?' where he can find none, glassy grit under a bunk. If Baylee asks for the spare cot in B8, Keoni makes it up without asking why. He checks B7's lock last now.",
+   "text": "FUNCTION (use him instead of a nameless dorm helper): STEWARD of the first-year bungalow row, under Mama Odalys as warden. He holds the spare keys to B2–B8, lets in the locked-out, takes REPAIR SLIPS (pink pad: boiler, fuses, shutters, bunks) to Silas's workshop or Chuck's, arranges bed and bungalow changes and the spare cot in B8, keeps the lost-property crate, and knocks at eleven (Mama's house rule is quiet from ten; he gives the row an hour; first-years have no curfew, so it is quiet he asks for, not that anyone be in). He writes nobody up: discipline, inspections and slips are Tavita Leota's. He is on the first-year row every afternoon and evening.\nWHO HE IS. A harbor town on a big volcanic island across the sea; a canoe builder's son who can mend anything. Easy, conflict-shy to a fault: he would sooner rebuild a door than tell someone to stop slamming it. A Game Design third-year who makes boxes, trays and tokens and cannot finish a card: three in his studio set have been 'almost' for a year, and his studio-mates Imara and Wren are carrying him. Wound: at fifteen, to avoid an argument, he let his father's half-built canoe go out untested, and a cousin was hurt. Contradiction: the man who fixes everything finishes nothing, because a finished thing can fail.\nSECRET. The boiler folder: thirty-one slips, each stamped 'deferred — budget', the last nine countersigned for the Chancellor's office instead of the council. He cannot read accounts, but he can see that the Commons maintenance money stopped three years ago and nobody will say why. Imara would understand it; he has not shown her, because it would start an argument.\nAFTER DAY 27 the slips from bungalow 7 trouble him{H=@near? (the cold on its steps, the sand)|}: a window that will not stay shut, 'cold — draft?' where he can find none, glassy grit under a bunk. If Baylee asks for the spare cot in B8, Keoni makes it up without asking why. He checks B7's lock last now.",
    "deep": true,
    "how": "",
    "sources": []
@@ -49394,7 +49456,7 @@
   "aurele_secret": {
    "who": "aurele",
    "cat": "secret",
-   "text": "He still keeps the costume of a player who vanished in the middle of a final decades ago, and he never hangs it in the window.",
+   "text": "He still keeps the costume of a player who vanished in the middle of a final twenty years ago, and he never hangs it in the window.",
    "deep": true,
    "how": "",
    "sources": []
@@ -49802,7 +49864,7 @@
   "sal_secret": {
    "who": "sal",
    "cat": "secret",
-   "text": "He keeps a book of every game he has lost in the window. In forty years it has nine entries.",
+   "text": "He keeps a book of every game he has lost in the window. In twenty-five years it has nine entries.",
    "deep": true,
    "how": "",
    "sources": []
@@ -50362,7 +50424,7 @@
   "leo_3": {
    "who": "leo",
    "cat": "trait",
-   "text": "They run small errands and help with the scavenger hunt.",
+   "text": "They run small errands and help with the Town Rally.",
    "deep": false,
    "how": "Ask for help.",
    "sources": []
@@ -50466,7 +50528,7 @@
   "luz_3": {
    "who": "luz",
    "cat": "trait",
-   "text": "They run small errands and help with the scavenger hunt.",
+   "text": "They run small errands and help with the Town Rally.",
    "deep": false,
    "how": "Ask for help.",
    "sources": []
@@ -51274,7 +51336,7 @@
   "ada_secret": {
    "who": "ada",
    "cat": "secret",
-   "text": "Her eldest sister Constance was the first woman to win the town's Academy tournament. Nobody wrote it down, and Ada still minds.",
+   "text": "Her eldest sister Constance was the first woman to win the town's old rummy tournament, sixty-five years ago. Nobody wrote it down, and Ada still minds.",
    "deep": true,
    "how": "",
    "sources": []
@@ -51370,7 +51432,7 @@
   "bess_secret": {
    "who": "bess",
    "cat": "secret",
-   "text": "She taught Constance to play, sixty years ago, and has never beaten her since.",
+   "text": "She taught Constance to play rummy, more than seventy years ago, and has never beaten her at any card game since.",
    "deep": true,
    "how": "",
    "sources": []
@@ -51474,7 +51536,7 @@
   "constance_secret": {
    "who": "constance",
    "cat": "secret",
-   "text": "In her youth she was the first woman to win the town's Academy tournament. Nobody wrote it down.",
+   "text": "In her youth, sixty-five years ago, she was the first woman to win the town's rummy tournament, played with ordinary cards long before Pixel Parties. Nobody wrote it down.",
    "deep": true,
    "how": "",
    "sources": []
@@ -52446,7 +52508,7 @@
   "greta_2": {
    "who": "greta",
    "cat": "trait",
-   "text": "She has taken the Academy's class photos for forty years.",
+   "text": "She has taken every class photo the Academy ever had, and the town's weddings and wrecks for forty years.",
    "deep": false,
    "how": "Ask to see the archive.",
    "sources": []
@@ -52670,7 +52732,7 @@
   "bray_4": {
    "who": "bray",
    "cat": "trait",
-   "text": "The sacristy attic holds a hundred years of cards that sailors left in the collection plate before a long voyage, for luck.",
+   "text": "The sacristy attic holds nearly thirty years of cards that sailors left in the collection plate before a long voyage, for luck; before the game existed it was pennies.",
    "deep": false,
    "how": "Keep the card box filled.",
    "sources": []
@@ -52790,7 +52852,7 @@
   "bray_secret": {
    "who": "bray",
    "cat": "secret",
-   "text": "His grandfather sailed from Port Mulligan and never came back; his name is on the seamen's memorial. The card the old man left in the collection plate before that last voyage is still somewhere in the sacristy attic, and Bray has never been able to make himself look for it.",
+   "text": "His father Fintan sailed from Port Mulligan in 1999 and never came back; his name is on the seamen's memorial. The card he left in the collection plate before that last voyage is still somewhere in the sacristy attic, and Bray has never been able to make himself look for it.",
    "deep": true,
    "how": "",
    "sources": []
@@ -53006,7 +53068,7 @@
   "elowen_5": {
    "who": "elowen",
    "cat": "trait",
-   "text": "She was a stewardess on the mainland ferries for twenty years and can still fold a napkin in a gale.",
+   "text": "She was a stewardess on the mainland ferries for ten years and can still fold a napkin in a gale.",
    "deep": false,
    "how": "Ask about the sea.",
    "sources": []
@@ -53502,7 +53564,7 @@
   "maeve_secret": {
    "who": "maeve",
    "cat": "secret",
-   "text": "The house-rule nights began the winter her father died. He played one deck for forty years, and she could not bear to watch anybody else play their own, so she made a night where nobody does. His deck is still behind the bar, rubber-banded, and she has never played it.",
+   "text": "The house-rule nights began the winter her father died. He played one deck for twenty years, and she could not bear to watch anybody else play their own, so she made a night where nobody does. His deck is still behind the bar, rubber-banded, and she has never played it.",
    "deep": true,
    "how": "",
    "sources": []
@@ -54150,7 +54212,7 @@
   "maud_2": {
    "who": "maud",
    "cat": "trait",
-   "text": "Every spring she re-strings the rope round the nesting ground on Sandpiper Spit, post by post, in the same order.",
+   "text": "Every spring, and again every fall, she re-strings the rope round the nesting ground on Sandpiper Spit, post by post, in the same order.",
    "deep": false,
    "how": "The Job Board.",
    "sources": []
@@ -55822,7 +55884,7 @@
   "wilf_5": {
    "who": "wilf",
    "cat": "trait",
-   "text": "He drives two delivery runs a day, one in the morning and one in the afternoon, and stops for nobody in a thunderstorm.",
+   "text": "He takes passengers for ten Smug Coins a head, from six in the morning until nine at night, in any weather; from nine until midnight his partner Finnian Roe has the reins.",
    "deep": false,
    "how": "Ask when he drives.",
    "sources": []
@@ -58220,7 +58282,7 @@
      "to": "10:40",
      "how": "seen",
      "learner": "eberhart",
-     "cond": "option \"Forty-one paces at five in the morning. What does that look like?\" > option \"Take out your deck and shuffle.\"",
+     "cond": "option \"A hundred and twelve paces at five in the morning. What does that look like?\" > option \"Take out your deck and shuffle.\"",
      "note": "Zeit geschätzt (Fährüberfahrt)"
     },
     {
@@ -59193,7 +59255,7 @@
      "to": "10:25",
      "how": "seen",
      "learner": "dmitri",
-     "note": "am Kai um 6:19 beobachtet; Fähre, geschätzt"
+     "note": "am Kai um 21:19 beobachtet; Fähre, geschätzt"
     },
     {
      "scene": "inya_finds_rowan",
@@ -59446,16 +59508,6 @@
      "how": "seen",
      "learner": "trixie",
      "cond": "Trixie noch unbekannt, nach dem Abendessen",
-     "note": "geschätzt"
-    },
-    {
-     "scene": "isle_teobalt",
-     "file": "37-bridge.js",
-     "day": 1,
-     "from": "10:40",
-     "to": "18:00",
-     "how": "told",
-     "learner": "teobalt",
      "note": "geschätzt"
     },
     {
@@ -64207,6 +64259,16 @@
      "how": "told",
      "learner": "odalys,freya,hedda,trixie,inya,livvie,rana,maisie,freddie,fiona,leona,ed,tomi,sammy,tobias,dmitri,nathan,baylee",
      "cond": "Vorstellung „I fold sheets“ (told_row_laundromat)"
+    },
+    {
+     "scene": "jessica_tea",
+     "file": "46-isle-challenge.js",
+     "day": 4,
+     "from": "15:45",
+     "to": "17:55",
+     "how": "told",
+     "learner": "jessica",
+     "cond": "Option „Pick up the pot and fill her cup.“"
     }
    ],
    "added_by": "k02"
@@ -65999,7 +66061,7 @@
   "baylee_x_tucked_bag": {
    "who": "baylee",
    "cat": "event",
-   "text": "At dawn on the ferry he tucked the sleeping Rowan's sliding bag back under his arm without waking him.",
+   "text": "At dawn on the ferry he tucked the sleeping Rowan's sliding deck box back into his pocket without waking him.",
    "deep": false,
    "how": "",
    "sources": [
@@ -66490,7 +66552,7 @@
   "ed_x_never_away": {
    "who": "ed",
    "cat": "history",
-   "text": "Before the island he had never spent a night out of earshot of a cow.",
+   "text": "Before the ferry he had never spent a night out of earshot of a cow.",
    "deep": false,
    "how": "",
    "sources": [
@@ -67776,7 +67838,7 @@
      "to": "10:40",
      "how": "told",
      "learner": "rowan",
-     "cond": "option \"Forty-one paces at five in the morning. What does that look like?\"",
+     "cond": "option \"A hundred and twelve paces at five in the morning. What does that look like?\"",
      "note": "Zeit geschätzt (Fährüberfahrt)"
     }
    ],
@@ -67827,7 +67889,7 @@
   "eberhart_x_paces": {
    "who": "eberhart",
    "cat": "habit",
-   "text": "He measures distances in paces: the ferry deck is forty-one round, Rare Hall to the domes six hundred and ten.",
+   "text": "He measures distances in paces: the ferry deck is a hundred and twelve round, Rare Hall to the domes six hundred and ten.",
    "deep": false,
    "how": "",
    "sources": [
@@ -70397,17 +70459,6 @@
      "how": "seen",
      "learner": "livvie",
      "note": "Fähre (geschätzt)"
-    },
-    {
-     "scene": "ferry_junho",
-     "file": "34-lounge-b.js",
-     "day": 1,
-     "from": "08:00",
-     "to": "10:40",
-     "how": "seen",
-     "learner": "junho",
-     "cond": "option \"Go on.\"",
-     "note": "Fähre (geschätzt)"
     }
    ],
    "added_by": "k04"
@@ -70937,7 +70988,7 @@
      "to": "10:40",
      "how": "told",
      "learner": "rowan",
-     "cond": "option \"Conflicts. You could have carried that over to the table an hour ago.\"",
+     "cond": "option \"Debts. There's a boy over there playing for luggage. You could have carried that across an hour ago.\"",
      "note": "Fähre (geschätzt)"
     },
     {
@@ -71752,7 +71803,7 @@
      "to": "18:00",
      "how": "told",
      "learner": "rowan",
-     "note": "Teobalt read the room document off-screen and returned eleven comments; Insel Tag 1, Freizeit vor dem Abendessen (geschätzt)"
+     "note": "Teobalt read the room document off-screen and returned nineteen comments; Insel Tag 1, Freizeit vor dem Abendessen (geschätzt)"
     }
    ],
    "added_by": "k05"
@@ -71792,7 +71843,7 @@
      "to": "18:00",
      "how": "told",
      "learner": "rowan",
-     "note": "Teobalt read the room document off-screen and returned eleven comments; Insel Tag 1, Freizeit vor dem Abendessen (geschätzt)"
+     "note": "Teobalt read the room document off-screen and returned nineteen comments; Insel Tag 1, Freizeit vor dem Abendessen (geschätzt)"
     },
     {
      "scene": "isle_junho",
@@ -71802,7 +71853,7 @@
      "to": "18:00",
      "how": "seen",
      "learner": "teobalt",
-     "note": "Teobalt read the room document off-screen and returned eleven comments; Insel Tag 1, Freizeit vor dem Abendessen (geschätzt)"
+     "note": "Teobalt read the room document off-screen and returned nineteen comments; Insel Tag 1, Freizeit vor dem Abendessen (geschätzt)"
     }
    ],
    "added_by": "k05"
@@ -72531,7 +72582,7 @@
   "jessica_x_practices_jokes": {
    "who": "jessica",
    "cat": "habit",
-   "text": "She is practicing making small jokes.",
+   "text": "She makes very small jokes and then checks whether they have landed.",
    "deep": false,
    "how": "",
    "sources": [
@@ -72651,6 +72702,16 @@
      "learner": "rowan",
      "cond": "option \"You said you planned this crossing down to the chair. Do you plan e…\" > \"Then plan one for the island. I'll turn up.\"",
      "note": "von der Fähre oder auf der Insel aufrufbar (geschätzt)"
+    },
+    {
+     "scene": "jessica_tea",
+     "file": "46-isle-challenge.js",
+     "day": 4,
+     "from": "15:45",
+     "to": "17:55",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Option „Who usually sits here?“"
     }
    ],
    "added_by": "k05"
@@ -73935,7 +73996,7 @@
   "marit_x_sandwich_destiny": {
    "who": "marit",
    "cat": "history",
-   "text": "Her favorite piece is 'The Sandwich of Destiny', a nine-minute monologue she wrote at eleven.",
+   "text": "Her favorite piece is 'The Sandwich of Destiny', a nine-minute monologue she wrote at twelve.",
    "deep": false,
    "how": "",
    "sources": [
@@ -74035,7 +74096,7 @@
   "freddie_x_aquatics_for_looks": {
    "who": "freddie",
    "cat": "opinion",
-   "text": "She plays Aquatic Spells none of her Heroes can cast, because they look gorgeous in her hand.",
+   "text": "She can cast her Aquatic Spells and hardly ever does, because they look gorgeous in her hand.",
    "deep": false,
    "how": "",
    "sources": [
@@ -75311,7 +75372,7 @@
   "teobalt_x_roommate_junho": {
    "who": "teobalt",
    "cat": "relation",
-   "text": "He shares a room in Rare Hall with Park Jun-ho, and sent Jun-ho's room document back with eleven numbered comments; Jun-ho took nine of them.",
+   "text": "He shares a room in Rare Hall with Park Jun-ho, and sent Jun-ho's room document back with nineteen numbered comments; Jun-ho took nine of them.",
    "deep": false,
    "how": "",
    "sources": [
@@ -76187,6 +76248,17 @@
      "how": "seen",
      "learner": "rowan,sammy,tobias,freya,hedda,maisie,leona,jessica,ashton,pippa,marit,inya",
      "note": "Fester Abend: Tag 3 (STORY.days.TOD_DAY); der erste, an dem Rowan kommt), hier 5 geschätzt"
+    },
+    {
+     "scene": "mn_dark_fiona",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "20:00",
+     "to": "21:40",
+     "how": "told",
+     "learner": "rowan",
+     "cond": "Fiona-Route: Frage nach dem Begräbnis",
+     "note": "k44: Movie Night (Tag 11)"
     }
    ],
    "added_by": "k07"
@@ -77575,7 +77647,7 @@
   "dmitri_x_quay_all_night": {
    "who": "dmitri",
    "cat": "history",
-   "text": "He came on the night train and sat on a bollard on the quay all night, watching, until the ferry left.",
+   "text": "He came on the night train a night too early and sat on a bollard on the quay, watching, until the ferry left the next evening.",
    "deep": false,
    "how": "",
    "sources": [
@@ -77587,7 +77659,7 @@
      "to": "10:25",
      "how": "told",
      "learner": "rowan",
-     "cond": "Option \"You were watching the quay at six in the morning?\"",
+     "cond": "Option \"You were watching the quay that closely?\"",
      "note": "dmitri_like_5 erschlossen; Fähre, geschätzt"
     },
     {
@@ -77628,7 +77700,7 @@
   "rowan_x_paused_gangway": {
    "who": "rowan",
    "cat": "event",
-   "text": "On the morning of the ferry he stopped at the foot of the gangway, as if the boat might still say no.",
+   "text": "On the evening the ferry left he stopped at the foot of the gangway, as if the boat might still say no.",
    "deep": false,
    "how": "",
    "sources": [
@@ -77640,7 +77712,7 @@
      "to": "10:25",
      "how": "seen",
      "learner": "dmitri",
-     "note": "am Kai um 6:19 beobachtet; Fähre, geschätzt"
+     "note": "am Kai um 21:19 beobachtet; Fähre, geschätzt"
     }
    ],
    "added_by": "k07"
@@ -78083,7 +78155,7 @@
   "victoria_x_counts": {
    "who": "victoria",
    "cat": "habit",
-   "text": "She counts what she looks at, such as the forty-one palm trees on the nearest slope, because she wishes to know.",
+   "text": "She counts what she looks at, such as the fifty-three palm trees on the nearest slope, because she wishes to know.",
    "deep": false,
    "how": "",
    "sources": [
@@ -82193,7 +82265,7 @@
   "mikoto_x_nice_list": {
    "who": "mikoto",
    "cat": "habit",
-   "text": "He keeps a 'nice list' of things that went well, in ink.",
+   "text": "The back of his notebook is a 'nice list' of things that went well, in ink, with a page for each person; he reads it every night. The front is a list of things that might go wrong.",
    "deep": false,
    "how": "",
    "sources": [
@@ -90916,7 +90988,7 @@
   "hedda_x_fair_stall": {
    "who": "hedda",
    "cat": "event",
-   "text": "Her unapproved stall at the Club Fair was moved twice by the council; she moved it back once and called it a dialogue.",
+   "text": "Her unapproved stall at the Club Fair was moved twice by the council; she moved it back once.",
    "deep": false,
    "how": "",
    "sources": [
@@ -93611,7 +93683,7 @@
   "baylee_x_walked_branden": {
    "who": "baylee",
    "cat": "event",
-   "text": "On the night of Fiona's Truth or Dare he walked Branden up to the Tower and played him cards till nine; Branden beat him twice, fairly.",
+   "text": "On the night of Fiona's Truth or Dare he walked Branden up to the Tower and played him cards till half past nine; Branden beat him twice, fairly (Branden says four).",
    "deep": false,
    "how": "",
    "sources": [
@@ -95195,7 +95267,7 @@
   "jessica_x_town_with_georgie": {
    "who": "jessica",
    "cat": "relation",
-   "text": "On the town Saturday she took Georgie on the cart, left her in Café Cantrip for an hour and forty minutes while she tried on eleven hats, and bought one, for Georgie.",
+   "text": "On the town Saturday she took Georgie on the cart, left her in Café Cantrip for an hour and forty minutes while she tried on fourteen hats, and bought one, for Georgie.",
    "deep": false,
    "how": "",
    "sources": [
@@ -96053,7 +96125,7 @@
      "scene": "talk_gideon_town",
      "file": "93-talk-g4.js",
      "day": 6,
-     "from": "10:00",
+     "from": "17:00",
      "to": "13:00",
      "how": "told",
      "learner": "rowan",
@@ -96063,7 +96135,7 @@
      "scene": "talk_magnus_town",
      "file": "93-talk-g4.js",
      "day": 6,
-     "from": "10:00",
+     "from": "17:00",
      "to": "13:00",
      "how": "told",
      "learner": "rowan",
@@ -96073,7 +96145,7 @@
      "scene": "talk_magnus_town",
      "file": "93-talk-g4.js",
      "day": 6,
-     "from": "10:00",
+     "from": "17:00",
      "to": "13:00",
      "how": "told",
      "learner": "rowan",
@@ -97265,7 +97337,7 @@
      "to": "10:00",
      "how": "told",
      "learner": "rowan",
-     "cond": "day 6; option \"What was the truer thing? The one you weren't going to say.\""
+     "cond": "day 6; option \"What was the truer thing? The one you didn't say.\""
     }
    ],
    "added_by": "k11"
@@ -97816,7 +97888,7 @@
   "teobalt_x_bonfire_on_time": {
    "who": "teobalt",
    "cat": "opinion",
-   "text": "He was moved that the Commons bonfire ran to schedule within four minutes without a rota.",
+   "text": "He was moved that the Commons bonfire ran to schedule within four minutes although nobody had read his rota.",
    "deep": false,
    "how": "",
    "sources": [
@@ -98481,43 +98553,43 @@
     {
      "scene": "talk_cas_classes",
      "file": "93-talk-g3.js",
-     "day": 3,
+     "day": 5,
      "from": "08:00",
-     "to": "14:30",
+     "to": "19:00",
      "how": "told",
      "learner": "rowan",
-     "cond": "or day 5 until 19:00",
-     "note": "told on day 3 or day 5 (both variants)"
+     "cond": "when D5",
+     "note": "told on day 5"
     },
     {
      "scene": "talk_cas_classes",
      "file": "93-talk-g3.js",
-     "day": 3,
+     "day": 5,
      "from": "08:00",
-     "to": "14:30",
+     "to": "19:00",
      "how": "told",
      "learner": "rowan",
-     "cond": "option \"What did Ms. Laurent say?\"; or day 5 until 19:00"
+     "cond": "option \"What did Ms. Laurent say?\""
     },
     {
      "scene": "talk_victoria_classes",
      "file": "93-talk-g3.js",
-     "day": 3,
+     "day": 5,
      "from": "08:00",
-     "to": "14:30",
+     "to": "19:00",
      "how": "told",
      "learner": "rowan",
-     "cond": "when D3"
+     "cond": "when D5"
     },
     {
      "scene": "talk_victoria_classes",
      "file": "93-talk-g3.js",
-     "day": 3,
+     "day": 5,
      "from": "08:00",
-     "to": "14:30",
+     "to": "19:00",
      "how": "seen",
      "learner": "victoria",
-     "cond": "when D3"
+     "cond": "when D5"
     }
    ],
    "added_by": "k11"
@@ -98532,42 +98604,42 @@
     {
      "scene": "talk_cas_classes",
      "file": "93-talk-g3.js",
-     "day": 3,
+     "day": 5,
      "from": "08:00",
-     "to": "14:30",
+     "to": "19:00",
      "how": "seen",
      "learner": "cas",
-     "cond": "when D3"
+     "cond": "when D5"
     },
     {
      "scene": "talk_cas_classes",
      "file": "93-talk-g3.js",
-     "day": 3,
+     "day": 5,
      "from": "08:00",
-     "to": "14:30",
+     "to": "19:00",
      "how": "told",
      "learner": "rowan",
-     "cond": "when D3"
+     "cond": "when D5"
     },
     {
      "scene": "talk_marit_classes",
      "file": "93-talk-g3.js",
-     "day": 3,
+     "day": 5,
      "from": "08:00",
-     "to": "14:30",
+     "to": "19:00",
      "how": "told",
      "learner": "rowan",
-     "cond": "when D3"
+     "cond": "when D5"
     },
     {
      "scene": "talk_marit_classes",
      "file": "93-talk-g3.js",
-     "day": 3,
+     "day": 5,
      "from": "08:00",
-     "to": "14:30",
+     "to": "19:00",
      "how": "told",
      "learner": "rowan",
-     "cond": "day 3; option \"What's the hardest part of the silent minute?\""
+     "cond": "day 5; option \"What's the hardest part of the silent minute?\""
     }
    ],
    "added_by": "k11"
@@ -98582,32 +98654,32 @@
     {
      "scene": "talk_cas_classes",
      "file": "93-talk-g3.js",
-     "day": 3,
+     "day": 5,
      "from": "08:00",
-     "to": "14:30",
+     "to": "19:00",
      "how": "seen",
      "learner": "cas",
-     "cond": "when D3"
+     "cond": "when D5"
     },
     {
      "scene": "talk_cas_classes",
      "file": "93-talk-g3.js",
-     "day": 3,
+     "day": 5,
      "from": "08:00",
-     "to": "14:30",
+     "to": "19:00",
      "how": "told",
      "learner": "rowan",
-     "cond": "when D3"
+     "cond": "when D5"
     },
     {
      "scene": "talk_victoria_classes",
      "file": "93-talk-g3.js",
-     "day": 3,
+     "day": 5,
      "from": "08:00",
-     "to": "14:30",
+     "to": "19:00",
      "how": "told",
      "learner": "rowan",
-     "cond": "when D3"
+     "cond": "when D5"
     }
    ],
    "added_by": "k11"
@@ -99966,21 +100038,21 @@
      "scene": "talk_noor_bonfire",
      "file": "93-talk-g3.js",
      "day": 5,
-     "from": "19:00",
+     "from": "20:15",
      "to": "23:59",
      "how": "told",
      "learner": "rowan",
-     "cond": "when D5"
+     "cond": "day 5, once the firelight duels have been played"
     },
     {
      "scene": "talk_noor_bonfire",
      "file": "93-talk-g3.js",
      "day": 5,
-     "from": "19:00",
+     "from": "20:15",
      "to": "23:59",
      "how": "told",
      "learner": "rowan",
-     "cond": "day 5; option \"Why decline the two?\""
+     "cond": "day 5, once the firelight duels have been played; option \"Why decline the two?\""
     }
    ],
    "added_by": "k11"
@@ -100514,12 +100586,12 @@
     {
      "scene": "talk_pippa_classes",
      "file": "93-talk-g3.js",
-     "day": 3,
+     "day": 5,
      "from": "08:00",
-     "to": "14:30",
+     "to": "19:00",
      "how": "told",
      "learner": "rowan",
-     "cond": "or day 5 until 19:00"
+     "cond": "when D5"
     }
    ],
    "added_by": "k11"
@@ -100877,7 +100949,7 @@
   "victoria_x_lets_ophelia_believe": {
    "who": "victoria",
    "cat": "relation",
-   "text": "She lets her sister Ophelia believe she has not seen her 'being somewhere near', and has for eleven years: 'It is a gift.'",
+   "text": "She lets her sister Ophelia believe she has not seen her 'being somewhere near', and has for eight years: 'It is a gift.'",
    "deep": true,
    "how": "",
    "sources": [
@@ -103008,7 +103080,7 @@
   "santangel_x_calls_by_rank": {
    "who": "santangel",
    "cat": "habit",
-   "text": "In Tempo and Resource he calls on students by ladder rank, top down.",
+   "text": "In Tempo and Resource he calls on students by ladder rank, bottom up.",
    "deep": false,
    "how": "",
    "sources": [
@@ -104022,7 +104094,7 @@
   "rowan_x_lied_breakfast": {
    "who": "rowan",
    "cat": "event",
-   "text": "He told Mama Odalys he had eaten breakfast when he hadn't.",
+   "text": "He told Mama Odalys he had finished his lunch when he hadn't.",
    "deep": false,
    "how": "",
    "sources": [
@@ -104032,7 +104104,7 @@
      "day": 3,
      "how": "seen",
      "learner": "odalys",
-     "cond": "Option „I ate.“ (You didn't.)",
+     "cond": "Option „Say you finished it. (You didn't.)“",
      "note": "k40: Malus-Option, die Figur merkt es sich"
     }
    ],
@@ -105871,6 +105943,17 @@
      "from": "19:00",
      "to": "22:10",
      "how": "seen",
+     "learner": "fiona",
+     "cond": "optional, je nach Wahl und Stand (siehe Szene)",
+     "note": "k44: Movie Night (Tag 11)"
+    },
+    {
+     "scene": "mn_film",
+     "file": "54-movie-night.js",
+     "day": 11,
+     "from": "19:00",
+     "to": "22:10",
+     "how": "seen",
      "learner": "marit",
      "cond": "optional, je nach Wahl und Stand (siehe Szene)",
      "note": "k44: Movie Night (Tag 11)"
@@ -105957,7 +106040,7 @@
   "rowan_x_held_torch": {
    "who": "rowan",
    "cat": "event",
-   "text": "He held the torch while Bex rethreaded the jammed reel at movie night.",
+   "text": "He held the flashlight while Bex rethreaded the jammed reel at movie night.",
    "deep": false,
    "how": "",
    "sources": [
@@ -106167,7 +106250,7 @@
   "rowan_x_ff_door": {
    "who": "rowan",
    "cat": "event",
-   "text": "After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her torch stopped them, and Trixie said so loudly enough for the whole row to hear.",
+   "text": "After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her flashlight stopped them, and Trixie said so loudly enough for the whole row to hear.",
    "deep": false,
    "how": "",
    "sources": [
@@ -106364,7 +106447,7 @@
   "rowan_x_ff_door_hedda": {
    "who": "rowan",
    "cat": "event",
-   "text": "After Freya's First Friday, Freya (very drunk, and no stranger to him) tried to carry him off into bungalow 2; Hedda met them at the door with a torch and declared the evening over by rota, and Freya fell asleep on the threshold mid-sentence.",
+   "text": "After Freya's First Friday, Freya (very drunk, and no stranger to him) tried to carry him off into bungalow 2; Hedda met them at the door with a flashlight and declared the evening over by rota, and Freya fell asleep on the threshold mid-sentence.",
    "deep": false,
    "how": "",
    "sources": [
@@ -107076,7 +107159,7 @@
   "nathan_x_no_secrets_left": {
    "who": "nathan",
    "cat": "trait",
-   "text": "He says he has no secrets left, because he has told each one to somebody within the hour, so he skipped Truth or Dare.",
+   "text": "He says he has no secrets left, because he has told each one to somebody within the hour, so he says he wouldn't have lasted one round of Truth or Dare.",
    "deep": false,
    "how": "",
    "sources": [],
@@ -107112,7 +107195,7 @@
   "rana_x_inya_practice": {
    "who": "rana",
    "cat": "event",
-   "text": "She knows Inya has been in the Practicum rooms at six every morning for a week, and says Inya is not nervous, only early for nothing.",
+   "text": "She knows Inya has been in the Practicum rooms at six every morning since Tuesday, and says Inya is not nervous, only early for nothing.",
    "deep": false,
    "how": "",
    "sources": [],
@@ -107157,7 +107240,7 @@
   "victoria_x_gave_map": {
    "who": "victoria",
    "cat": "event",
-   "text": "She drew Pippa's route to the Tide Pools on a napkin and thanked Rowan for asking Pippa the right question.",
+   "text": "She drew her own way to the bonfire on a napkin, and Pippa's way to the Tide Pools on the back of it.",
    "deep": false,
    "how": "",
    "sources": [],
@@ -108355,7 +108438,7 @@
   "viktor_x_drawing_room9": {
    "who": "viktor",
    "cat": "history",
-   "text": "A crayon drawing he made at nine, a man with a shovel, signed VIKTOR, hangs over the desk in room 9; he sent it to his father in a letter.",
+   "text": "A crayon drawing he made at ten, a man with a shovel, signed VIKTOR, hangs over the desk in room 9; he sent it to his father in a letter.",
    "deep": true,
    "how": "",
    "sources": [
@@ -112259,7 +112342,7 @@
   "sal_x_loss_book": {
    "who": "sal",
    "cat": "habit",
-   "text": "He keeps a leather book of every game he has lost at his window: nine in forty years, before Rowan.",
+   "text": "He keeps a leather book of every game he has lost at his window: nine in twenty-five years, before Rowan.",
    "deep": true,
    "how": "",
    "sources": [
@@ -112322,7 +112405,7 @@
   "clementine_x_never_opened": {
    "who": "clementine",
    "cat": "trait",
-   "text": "She has handled every booster on the island for forty years without opening one, and can tell a foil by its weight.",
+   "text": "She has handled every booster on the island for twenty-five years without opening one, and can tell a foil by its weight.",
    "deep": false,
    "how": "",
    "sources": [
@@ -112721,7 +112804,7 @@
   "ada_x_constance_win": {
    "who": "ada",
    "cat": "history",
-   "text": "Constance won the town's Academy tournament sixty-five years ago; the town book has a gap that year, and Ada still minds.",
+   "text": "Constance won the town's rummy tournament sixty-five years ago, long before Pixel Parties; the town book has a gap that year, and Ada still minds.",
    "deep": true,
    "how": "",
    "sources": [
@@ -112763,7 +112846,7 @@
   "constance_x_won_tournament": {
    "who": "constance",
    "cat": "history",
-   "text": "Constance was the first woman to win the town's Academy tournament, beating a boy from the hill three games straight.",
+   "text": "Constance was the first woman to win the town's rummy tournament, beating a boy from the hill three games straight.",
    "deep": true,
    "how": "",
    "sources": [
@@ -112805,7 +112888,7 @@
   "bess_x_taught_constance": {
    "who": "bess",
    "cat": "history",
-   "text": "Bess taught Constance to play sixty years ago and has never beaten her since.",
+   "text": "Bess taught Constance to play rummy more than seventy years ago and has never beaten her since.",
    "deep": true,
    "how": "",
    "sources": [
@@ -112868,7 +112951,7 @@
   "tamsin_x_last_game": {
    "who": "tamsin",
    "cat": "history",
-   "text": "Tamsin has never played the game, which is younger than her knees; her last hand of ordinary cards was on a ship's deck sixty years ago, when she won a ring off her opponent's little finger.",
+   "text": "Tamsin has never played the game, which is younger than her knees; her best hand of ordinary cards was on a ship's deck sixty years ago, when she won a ring off her opponent's little finger.",
    "deep": false,
    "how": "",
    "sources": [
@@ -114231,7 +114314,7 @@
   "eberhart_x_training_partner": {
    "who": "eberhart",
    "cat": "event",
-   "text": "When somebody from the Battle Team asked him who Vance on the gym wall was, he said: a training partner.",
+   "text": "When somebody from the Battle Team asked him who Vance on the gym wall was, he said: the second sheet.",
    "deep": false,
    "how": "",
    "sources": [],
@@ -114510,7 +114593,7 @@
   "georgie_x_q_drawing": {
    "who": "georgie",
    "cat": "event",
-   "text": "She drew Ember for Rowan in green pencil, mended wing and all, and wrote underneath in capitals: FOR MY FRIEND.",
+   "text": "She drew Ember for Rowan in green pencil, mended wing and all, and wrote underneath in capitals: NOTHING WRONG WITH HER.",
    "deep": false,
    "how": "",
    "sources": [],
@@ -114897,7 +114980,7 @@
   "maisie_x_q_inbetween": {
    "who": "maisie",
    "cat": "opinion",
-   "text": "She says the island's Creatures only stand and flicker because nobody ever drew the pictures in between; a walk is a lot of pictures flicked fast.",
+   "text": "She says the Creatures on the island's duel tables only stand and flicker because nobody ever drew the pictures in between; a walk is a lot of pictures flicked fast.",
    "deep": false,
    "how": "",
    "sources": [],
@@ -114906,7 +114989,7 @@
   "maisie_x_q_plow_first": {
    "who": "maisie",
    "cat": "plan",
-   "text": "The first Creature that ever moves on the island was to be her own Debt-O-Tron Model Scrap Plow, because it has a face and arms.",
+   "text": "The first Creature that ever walks across a duel table was to be her own Debt-O-Tron Model Scrap Plow, because it has a face and arms.",
    "deep": false,
    "how": "",
    "sources": [],
@@ -115050,7 +115133,7 @@
   "maisie_x_q_walked": {
    "who": "maisie",
    "cat": "event",
-   "text": "On The Top Deck, live, her Scrap Plow walked across the studio table: the first Creature that ever moved on the island.",
+   "text": "On The Top Deck, live, her Scrap Plow walked across the studio table: the first Creature that ever did, on any duel table.",
    "deep": false,
    "how": "",
    "sources": [],
@@ -115284,7 +115367,7 @@
   "teobalt_x_q_teal_sister": {
    "who": "teobalt",
    "cat": "history",
-   "text": "Teal was his sister, the second of the six children and a year younger than him. She died of meningitis at seven. He uses her color for worries and for people who turn up.",
+   "text": "Teal was his sister, the second of the six children and a year younger than him. She died of meningitis at nine. He uses her color for worries and for people who turn up.",
    "deep": true,
    "how": "",
    "sources": [],
@@ -115338,7 +115421,7 @@
   "teobalt_x_q_didnt_ring": {
    "who": "teobalt",
    "cat": "event",
-   "text": "Coming back on the Friday boat, he stood next to the ship's telephone and did not use it.",
+   "text": "Captain Stroud made an extra crossing on a Friday evening just to bring him back; he stood next to the ship's telephone the whole way and did not use it.",
    "deep": false,
    "how": "",
    "sources": [],
@@ -115635,7 +115718,7 @@
   "victoria_x_q_phone": {
    "who": "victoria",
    "cat": "trait",
-   "text": "She does not keep faces, but she remembers everything else: the telephone the clip was played on had a gold case, a scratch and a bulldog sticker, and the hand that held it wore rings on three fingers.",
+   "text": "She does not keep faces, but she remembers everything else: the telephone the clip was played on had a gold case, a scratch and a bulldog sticker, and whoever held it tapped on the case and laughed before the funny part.",
    "deep": false,
    "how": "",
    "sources": [],
@@ -115833,7 +115916,7 @@
   "felix_x_q_verdict": {
    "who": "felix",
    "cat": "event",
-   "text": "He gave Viktor's first face from life a distinction: 'It's still a survey. It's also him.'",
+   "text": "He gave Viktor's first face from life an A: 'It's still a survey. It's also him.'",
    "deep": false,
    "how": "",
    "sources": [],
@@ -115914,7 +115997,7 @@
   "tomasz_x_smokehouse": {
    "who": "tomasz",
    "cat": "trait",
-   "text": "In the afternoons Ox runs the smokehouse on Fishers' Row: he smokes your raw fish overnight for a small fee and buys it back for far more.",
+   "text": "In the afternoons Ox runs the smokehouse on Fishers' Row: he smokes raw fish overnight and sells it on for far more than it cost.",
    "deep": false,
    "how": "",
    "sources": [],
@@ -115959,7 +116042,7 @@
   "bray_x_homecoming": {
    "who": "bray",
    "cat": "family",
-   "text": "His grandfather Fintan Bray sailed from Port Mulligan in 1952 and never came back; the card he left in the collection plate that morning was a Homecoming.",
+   "text": "His father Fintan Bray sailed from Port Mulligan in 1999 and never came back; the card he left in the collection plate that morning was a Homecoming.",
    "deep": true,
    "how": "",
    "sources": [],
@@ -123156,6 +123239,13 @@
    "text": "He sold Finnian the pen in his pocket, and both of them pretend in front of her that it is for something else.",
    "public": false
   },
+  "finnian>wilf": {
+   "v": 1,
+   "from": 0,
+   "label": "colleagues",
+   "text": "They went halves on the island cart. Finnian takes the honey round between nine and midnight, when no bee is awake to follow it, and gives people a ride for ten Smug Coins a head.",
+   "public": true
+  },
   "finnian>edda": {
    "v": 4,
    "from": 0,
@@ -123322,6 +123412,13 @@
    "from": 0,
    "label": "friends",
    "text": "He describes every road on the island for her register, and every year he offers her a seat on the cart. Every year she says next year.",
+   "public": true
+  },
+  "wilf>finnian": {
+   "v": 1,
+   "from": 0,
+   "label": "colleagues",
+   "text": "Finnian bought half the cart. Wilf has the days, Finnian has the nights, with Edda's gray pony Drone in the shafts so that Parsnip can sleep.",
    "public": true
   },
   "wilf>petra": {
@@ -123820,7 +123917,7 @@
    "a": "junho",
    "b": "teobalt",
    "delta": 2,
-   "why": "Answered his room document with eleven numbered comments",
+   "why": "Answered his room document with nineteen numbered comments",
    "scene": "isle_junho",
    "file": "34-lounge-b.js",
    "day": 1,
@@ -124754,7 +124851,7 @@
    "a": "freddie",
    "b": "teobalt",
    "delta": 2,
-   "why": "He sat on the beach nine mornings timing her",
+   "why": "He sat on the beach every morning timing her",
    "scene": "tf_coda",
    "file": "44-teobalt-freddie.js",
    "day": 12,

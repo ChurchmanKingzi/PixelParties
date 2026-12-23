@@ -45,6 +45,7 @@ function stehlbareIndizes(engine, pi) {
   if (!ops) return [];
   if (gs.firstTurnProtectedPlayer === oi) return [];
   if (engine.handZugangGesperrt(pi)) return [];
+  if (engine.borisHidesOpponentSide(pi)) return [];   // Boris: seine Karten kommen nicht auf unsere Hand — es bleibt nur das Abwerfen
   return engine._handIndizesOhneAufloesende(ops);
 }
 
@@ -63,7 +64,7 @@ async function klauen(engine, pi) {
   return !!(r && (r.stolen || []).length > 0);
 }
 
-async function abwerfenUndHeilen(engine, pi, inst, heroIdx) {
+async function abwerfenUndHeilen(engine, pi, inst, heroIdx, pflicht = false) {
   const ps = engine.gs.players[pi];
   const hand = ps.hand || [];
   if (hand.length === 0) return false;
@@ -71,7 +72,7 @@ async function abwerfenUndHeilen(engine, pi, inst, heroIdx) {
     type: 'handPick', title: CARD_NAME,
     description: `Discard a card from your hand to fully heal ${CARD_NAME}.`,
     eligibleIndices: hand.map((_, i) => i),
-    minSelect: 1, maxSelect: 1, cancellable: true, confirmLabel: '✨ Discard & Heal!',
+    minSelect: 1, maxSelect: 1, cancellable: !pflicht, confirmLabel: '✨ Discard & Heal!',
   });
   const pick = wahl?.selectedCards?.[0];
   if (!pick || ps.hand[pick.handIndex] !== pick.cardName) return false;
@@ -112,13 +113,14 @@ async function loeseAus(ctx, inst) {
       type: 'optionPicker', title: CARD_NAME,
       description: 'This Creature took damage and survived. Choose 1 effect:',
       options,
+      gerrymanderEligible: true,
       cancellable: !kannKlauen,   // Pflichtwahl; nur wenn Abwerfen die einzige Moeglichkeit ist, darf man verzichten
     });
     if (!w || w.cancelled || !w.optionId) return;
     art = w.optionId;
   }
   if (art === OPT_STEAL) await klauen(engine, pi);
-  else if (art === OPT_HEAL) await abwerfenUndHeilen(engine, pi, inst, inst.heroIdx);
+  else if (art === OPT_HEAL) await abwerfenUndHeilen(engine, pi, inst, inst.heroIdx, kannKlauen);   // Pflichtwahl: einer der beiden Effekte geschieht
   engine.sync();
 }
 

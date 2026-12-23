@@ -206,6 +206,11 @@ ipcMain.handle('pixel-parties:google-signin', async () => {
   return runGoogleDesktopSignIn();
 });
 
+// Ende-Knopf des Titelbildschirms: beendet den ganzen Client. Nur vom Spielfenster aus.
+ipcMain.on('pixel-parties:quit', (e) => {
+  if (mainWindow && !mainWindow.isDestroyed() && e.sender === mainWindow.webContents) app.quit();
+});
+
 let mainWindow = null;
 let splashWindow = null;
 let mainRevealed = false;

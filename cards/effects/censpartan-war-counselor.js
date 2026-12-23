@@ -68,35 +68,35 @@ function controlledCreatures(engine, pi) {
  * bekommen ihn, alles andere verliert ihn wieder — aber nur, wenn er von
  * hier kam.
  */
-function resyncShield(engine, pi, selfId, selfLeaving = false) {
-  const oppIdx = engine.opponentOf(pi);
-  // Geht Censpartan selbst ab (A06-19), schirmt er niemanden mehr: er steht im
+function resyncShield(engine, abgangId = null) {
+  // Alle Censpartans BEIDER Seiten in einem Durchgang: jeder schirmt nur die anderen Ratgeber seines eigenen Kontrolleurs (früher räumte der Abgleich des einen den Schirm des anderen weg).
+  // Geht ein Censpartan selbst ab (A06-19), schirmt er niemanden mehr: er steht im
   // Leave-Hook noch im Support, die anderen Ratgeber bleiben aber auf dem Feld.
   // ★ W7a (A06-12, Al): der Schirm ist ein laufender Passiv Censpartans — ruht, solange er gefroren/betäubt/negiert ist.
-  const quelle = engine.cardInstances.find(i => i.id === selfId);
-  const quelleRuht = !!quelle && engine.isCreatureEffectSuppressed(quelle, { honorNegStatusImmune: false });
-  const shouldHave = new Set((selfLeaving || quelleRuht) ? [] :
-    controlledWarCounselors(engine, pi)
-      .filter((inst) => inst.id !== selfId)
-      .map((inst) => inst.id),
-  );
+  const soll = new Map();   // Instanz-ID -> Gegner, der sie nicht wählen darf
+  for (const quelle of (engine.cardInstances || [])) {
+    if (quelle?.name !== CARD_NAME || quelle.zone !== 'support' || quelle.faceDown || quelle.id === abgangId) continue;
+    if (engine.isCreatureEffectSuppressed(quelle, { honorNegStatusImmune: false })) continue;
+    const pi = quelle.controller ?? quelle.owner;
+    for (const w of controlledWarCounselors(engine, pi)) if (w.id !== quelle.id) soll.set(w.id, engine.opponentOf(pi));
+  }
 
   for (const inst of (engine.cardInstances || [])) {
     if (!inst?.counters) {
-      if (!shouldHave.has(inst?.id)) continue;
+      if (!soll.has(inst?.id)) continue;
       inst.counters = {};
     }
-    const wants = shouldHave.has(inst.id);
+    const gegner = soll.get(inst.id);
     const ours = !!inst.counters._censpartanShield;
 
     // engine-direkt-ok: laufende Aura („Other War Counselor Creatures you control cannot be chosen …") an eigenen Kreaturen — Abgleich setzen/fallen lassen
-    if (wants && !ours) {
+    if (gegner !== undefined) {
       // Fremden Schirm nicht ueberschreiben — dann ist ohnehin geschuetzt.
-      if (inst.counters.untargetable_by_opponent) continue;
+      if (!ours && inst.counters.untargetable_by_opponent) continue;
       inst.counters.untargetable_by_opponent = 1;   // engine-direkt-ok: (Aura, s. oben)
-      inst.counters.untargetable_by_opponent_pi = oppIdx;   // engine-direkt-ok: (Aura, s. oben)
+      inst.counters.untargetable_by_opponent_pi = gegner;   // engine-direkt-ok: (Aura, s. oben)
       inst.counters._censpartanShield = 1;
-    } else if (!wants && ours) {
+    } else if (ours) {
       delete inst.counters.untargetable_by_opponent;   // engine-direkt-ok: Aura-Abgleich — nur der eigene Schirm fällt
       delete inst.counters.untargetable_by_opponent_pi;
       delete inst.counters._censpartanShield;
@@ -108,7 +108,7 @@ function resyncShield(engine, pi, selfId, selfLeaving = false) {
 function resyncFromCtx(ctx) {
   const inst = ctx.card;
   if (!inst || inst.zone !== 'support' || inst.faceDown) return;
-  resyncShield(ctx._engine, ctx.cardOwner, inst.id);
+  resyncShield(ctx._engine);
 }
 
 module.exports = {
@@ -215,7 +215,7 @@ module.exports = {
     onPlay: (ctx) => resyncFromCtx(ctx),
     onCardEnterZone: (ctx) => resyncFromCtx(ctx),
     onCardLeaveZone: (ctx) => {
-      if (istEigenerAbgang(ctx)) { resyncShield(ctx._engine, ctx.cardOwner, ctx.card.id, true); return; }
+      if (istEigenerAbgang(ctx)) { resyncShield(ctx._engine, ctx.card.id); return; }
       resyncFromCtx(ctx);
     },
     // Der eigene Tod ist schon im Leave-Hook abgeglichen; hier steht die Instanz

@@ -25,6 +25,7 @@
 //     dagger plunge a sacrificed Creature shows — plays on the target.
 // ═══════════════════════════════════════════
 
+const { zweiterAutoLauf, hoptStempel } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
 const CARD_NAME = 'Sacrificial Dagger';
 
 /**
@@ -133,6 +134,7 @@ async function dolchSchlag(ctx, pi, wdh) {
     damage, target: target.cardName || target.type,
   });
   engine.sync();
+  if (!wdh) await zweiterAutoLauf(engine, ctx.card, hoptStempel(gs, hoptKey, pi), () => dolchSchlag(ctx, pi));
 }
 
 module.exports = {
@@ -167,10 +169,14 @@ module.exports = {
       const sacrificed = ctx.creature;
       if (!sacrificed) return;
       if ((sacrificed.controller ?? sacrificed.owner) !== pi) return;
-      const srcOwner = ctx.source?.owner ?? ctx.source?.controller;
+      const srcOwner = ctx.source?.controller ?? ctx.source?.owner;
       if (srcOwner != null && srcOwner !== pi) return;
 
-      await dolchSchlag(ctx, pi);
+      // Erst wenn das Opfer weg ist (seine Zone ist dann frei, ein gerettetes Opfer zählt nicht); der Dagger muss dann noch am lebenden Träger hängen.
+      await ctx._engine.nachOpfer(sacrificed, async () => {
+        if (ctx.card.zone !== 'support' || !(hero.hp > 0)) return;
+        await dolchSchlag(ctx, pi);
+      });
     },
 
     // Welle 12 (Q98, Al: „Auch Heroes"): auch ein geopferter HELD (Divine Gift of Sacrifice, Teocuilatl, Pharaoh …) ist „a target you
@@ -181,7 +187,7 @@ module.exports = {
       const pi = ctx.cardController ?? ctx.cardOwner;
       const hero = ctx.attachedHero;
       if (!hero || !hero.name || hero.hp <= 0) return;
-      const srcOwner = ctx.source?.owner ?? ctx.source?.controller;
+      const srcOwner = ctx.source?.controller ?? ctx.source?.owner;
       if (srcOwner != null && srcOwner !== pi) return;
       const kontrolle = ctx.hero ? engine.heroSideOf?.(ctx.heroOwner, ctx.hero) : null;
       if (kontrolle != null && kontrolle !== pi) return;

@@ -41,13 +41,13 @@ const CARD_NAME = 'Cute Spider';
  * standard `_canHeroActivateSurprise` Creature-slot gate would be
  * a false negative here.
  */
-function pickActivatingHero(engine, pi, cardData) {
+function moeglicheHelden(engine, pi, cardData) {
   const ps = engine.gs.players[pi];
-  if (!ps) return null;
+  if (!ps) return [];
   // Als Vorgabe 29.9.: „one of your Heroes" = Helden, die `pi` gerade
   // kontrolliert (auch geliehene), eigene Spalte zuerst. Rueckgabe
-  // { seite, heroIdx } oder null.
-  const kandidaten = [];
+  // `[{ seite, heroIdx }]` — alle, die sie benutzen koennen.
+  const kandidaten = [], out = [];
   for (const seite of [pi, engine.opponentOf(pi)]) {
     for (let hi = 0; hi < (engine.gs.players[seite]?.heroes || []).length; hi++) {
       if (engine.surpriseKontrolleur(seite, hi) === pi) kandidaten.push({ seite, hi });
@@ -68,9 +68,9 @@ function pickActivatingHero(engine, pi, cardData) {
       const wisdomCost = engine.getWisdomDiscardCost(seite, hi, cardData);
       if (wisdomCost > 0 && (ps.hand || []).length < wisdomCost) continue;
     }
-    return { seite, heroIdx: hi };
+    out.push({ seite, heroIdx: hi });
   }
-  return null;
+  return out;
 }
 
 module.exports = {
@@ -101,10 +101,6 @@ module.exports = {
       const cardDB = engine._getCardDB();
       const discardedData = cardDB[discardedCardName];
       if (!discardedData) return;
-      if (discardedData.cardType !== 'Spell' && !hasCardType(discardedData, 'Creature')) {
-        // Surprises are subtype-tagged Spells or Creatures.
-        return;
-      }
       if ((discardedData.subtype || '').toLowerCase() !== 'surprise') return;
       // "Discarded ... through an effect" — onDiscard fires for any
       // discard. The engine's `_fromHand` flag distinguishes hand
@@ -123,7 +119,7 @@ module.exports = {
       // vorher wurden sie aktiviert, verpufften und wurden danach gelöscht.
       {
         const sc = loadCardEffect(discardedCardName);
-        if (sc?.canTelekinesisActivate === false) return;
+        if (sc?.canTelekinesisActivate === false || sc?.staysFaceUpOnActivation) return;
         if (typeof sc?.canTelekinesisActivate === 'function' && !sc.canTelekinesisActivate(engine, owner)) return;
       }
 
@@ -132,13 +128,12 @@ module.exports = {
       const hoptKey = `cute_spider_used:${spiderInst.id}`;
       if (gs.hoptUsed[hoptKey] === gs.turn) return;
 
-      // Eligibility: pick the first Hero who can legally cast this
+      // Eligibility: at least one Hero who can legally cast this
       // Surprise. The engine's force-activation path still pays Wisdom
       // if there's a school / level gap on that Hero, matching the
       // semantics of a normal Surprise activation.
-      const wirker = pickActivatingHero(engine, owner, discardedData);
-      if (!wirker) return;
-      const activatingHeroIdx = wirker.heroIdx;
+      const helden = moeglicheHelden(engine, owner, discardedData);
+      if (helden.length === 0) return;
 
       // Confirm — soft once per turn, players may want to save the
       // trigger for a different Surprise.
@@ -159,6 +154,19 @@ module.exports = {
 
       const surpriseScript = loadCardEffect(discardedCardName);
       if (!surpriseScript?.onSurpriseActivate) return;
+
+      // Mehrere mögliche Anwender: der Spieler wählt (z. B. Mountain Tear River mit Destruction Magic 3).
+      let wirker = helden[0];
+      if (helden.length > 1) {
+        const wahl = helden.map(h => ({ id: `hero-${h.seite}-${h.heroIdx}`, type: 'hero', owner: h.seite, heroIdx: h.heroIdx, cardName: gs.players[h.seite].heroes[h.heroIdx].name, h }));
+        // pflichtwahl: die Aktivierung ist schon bestätigt
+        const ids = await engine.promptEffectTarget(owner, wahl, {
+          title: CARD_NAME, description: `Choose the Hero that activates ${discardedCardName}.`,
+          confirmLabel: '🕷️ Activate!', cancellable: false, maxTotal: 1, previewCardName: discardedCardName,
+        });
+        wirker = wahl.find(w => w.id === ids?.[0])?.h || wirker;
+      }
+      const activatingHeroIdx = wirker.heroIdx;
 
       // Spider-themed flourish on the Cute Spider itself so the player
       // sees WHICH Spider triggered this activation. The engine's

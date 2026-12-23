@@ -25,6 +25,7 @@ const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Sparrow, the Bumbling Buffoon';
 const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const ELIXIR = 'Elixir of Immortality';
 const BOULDER = 'Boulder in a Bottle';
 const MAX_JE_ZUG = 2;
@@ -39,7 +40,7 @@ function eigenerSparrow(ctx) {
   const heroIdx = ctx.cardHeroIdx;
   const hero = ctx.attachedHero ?? gs?.players?.[feld]?.heroes?.[heroIdx];
   if (!hatEffekt(hero, CARD_NAME) || hero.hp <= 0) return null;
-  if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return null;
+  if (frostStumm(engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return null;
   if (engine.isHeroPassiveDormant?.(feld, heroIdx)) return null;
   return { engine, gs, pi, feld, heroIdx, hero };
 }
@@ -96,8 +97,8 @@ module.exports = {
       if (ctx.potionOwner !== pi) return;
       if (zaehler(gs, feld, heroIdx).n >= MAX_JE_ZUG) return;
 
-      // Wo liegt die Trank-Karte? Hand-Weg: sichtbar im Gelöscht-Stapel von `pileOwner` (Biomancy-Muster); selbst-räumende Tränke (fromHandIndex −1) liegen schon dort und werden vom Server nach dem Hook genommen.
-      const selbstGelegt = ctx.fromHandIndex === -1;
+      // Wo liegt die Trank-Karte? Hand-Weg: sichtbar im Gelöscht-Stapel von `pileOwner` (Biomancy-Muster); selbst-räumende Tränke (fromHandIndex −1) liegen schon dort (`imStapel`).
+      const selbstGelegt = ctx.fromHandIndex === -1 && !ctx.imStapel;
       let pileOwner = ctx.pileOwner ?? (selbstGelegt ? ctx.potionOwner : null);
       // Das Elixir-Permanent des Spielers (letztes „Elixir of Immortality"); ohne es gibt es nichts zu nehmen.
       const elixirPerm = elixirAmBrett ? [...(gs.players[pi]?.permanents || [])].reverse().find(p => p.name === ELIXIR) : null;

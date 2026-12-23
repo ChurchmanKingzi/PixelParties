@@ -1,3 +1,4 @@
+const { kreaturPlaetze } = require('./_hooks');
 const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 // ═══════════════════════════════════════════
@@ -168,7 +169,7 @@ function occupiedDropSlots(gs, pi, engine) {
     : (ps.heroes || []).map((hero, heroIdx) => ({ physOwner: pi, heroIdx, hero }));
   for (const { physOwner, heroIdx: hi } of helden) {
     const zones = gs.players[physOwner]?.supportZones?.[hi] || [];
-    const slots = [0, 1, 2];
+    const slots = kreaturPlaetze(zones);
     if (slots.some(z => (zones[z] || []).length === 0)) continue;   // hat noch Platz
     if (!heroCanSummonHere(engine, pi, hi, physOwner)) continue;
     for (const z of slots) {
@@ -214,6 +215,7 @@ async function zahleOpfer(ctx, allFullDrop, req = null) {
 }
 
 module.exports = {
+  moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   // ★ Spielgestalter 14.12.2026: die Wahl „Additional Action / Use your Action" bleibt auch als erste Aktion der Action Phase.
   freiwilligeZusatzaktion: true,
   // Vertrag fuer Effekte, die eine Creature mit Opferkosten in einen BELEGTEN Platz beschwoeren (Pinta): die

@@ -87,6 +87,7 @@ module.exports = {
      * Fighting level, reduce this Hero's current and max HP by 100
      * times the difference."
      */
+    afterAttackPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     afterSpellResolved: async (ctx) => {
       const engine = ctx._engine;
       const cd = ctx.spellCardData;
@@ -99,8 +100,11 @@ module.exports = {
 
       // Effektives Level (Als Ruling): Senkungen und Anhebungen zaehlen
       // mit, gerechnet fuer den Spieler, der den Angriff ausfuehrt.
-      const angriffsLevel = engine.effectiveCardLevel(cd, ctx.casterIdx);
-      const fighting = heroFightingLevel(engine, besitzer, ctx.card.heroIdx);
+      // Beides zaehlt mit dem Stand, zu dem der Angriff GESPIELT wurde, nicht nach seiner Wirkung (Midnight Assault, Kappa, Weapon Storm aendern Stufe bzw. Fighting unterwegs).
+      const angriffsLevel = engine.gewirkteSpellStufe(cd.name, cd, ctx.casterIdx, ctx.heroIdx);
+      const merk = engine.gs._gewirkteStufe;
+      const fighting = merk && merk.cardName === cd.name && merk.turn === engine.gs.turn && Number.isFinite(merk.fighting)
+        ? merk.fighting : heroFightingLevel(engine, besitzer, ctx.card.heroIdx);
       const differenz = angriffsLevel - fighting;
       if (differenz <= 0) return;
 

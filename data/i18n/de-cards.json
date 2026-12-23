@@ -277,19 +277,19 @@
 },
 "Cardinal Beast Baihu": {
 "name": "Himmelsbestie Baihu",
-"effect": "Diese Kreatur ist unbeeinflusst von allen Karten und Effekten. Du darfst einmal pro Zug ein Ziel wählen, das dein Gegner kontrolliert, und es für 3 Züge betäuben. Ein durch diesen Effekt Betäubtes Ziel erleidet von keiner Quelle Schaden. Wenn du 4 verschiedene \"Himmelsbestie\"-Kreaturen kontrollierst, gewinnst du das Spiel."
+"effect": "Diese Kreatur auf dem Spielfeld ist unbeeinflusst von allen Karten und Effekten. Du darfst einmal pro Zug ein Ziel wählen, das dein Gegner kontrolliert, und es für 3 Züge betäuben. Ein durch diesen Effekt Betäubtes Ziel erleidet von keiner Quelle Schaden. Wenn du 4 verschiedene \"Himmelsbestie\"-Kreaturen kontrollierst, gewinnst du das Spiel."
 },
 "Cardinal Beast Qinglong": {
 "name": "Himmelsbestie Qinglong",
-"effect": "Diese Kreatur ist unbeeinflusst von allen Karten und Effekten. Du darfst einmal pro Zug deinen Gegner nacheinander 3 Ziele wählen lassen, die er kontrolliert. Das erste erleidet 120 Schaden, das zweite 80 und das dritte 40. Wenn du 4 verschiedene \"Himmelsbestie\"-Kreaturen kontrollierst, gewinnst du das Spiel."
+"effect": "Diese Kreatur auf dem Spielfeld ist unbeeinflusst von allen Karten und Effekten. Du darfst einmal pro Zug deinen Gegner nacheinander 3 Ziele wählen lassen, die er kontrolliert. Das erste erleidet 120 Schaden, das zweite 80 und das dritte 40. Wenn du 4 verschiedene \"Himmelsbestie\"-Kreaturen kontrollierst, gewinnst du das Spiel."
 },
 "Cardinal Beast Xuanwu": {
 "name": "Himmelsbestie Xuanwu",
-"effect": "Diese Kreatur ist unbeeinflusst von allen Karten und Effekten. Du darfst einmal pro Zug eine Kreatur mit Level 3 oder niedriger aus deinem Ablagestapel in eine freie Unterstützungszone eines deiner Helden platzieren, aber ihre aktuellen und maximalen LP werden zu 1. Wenn du 4 verschiedene \"Himmelsbestie\"-Kreaturen kontrollierst, gewinnst du das Spiel."
+"effect": "Diese Kreatur auf dem Spielfeld ist unbeeinflusst von allen Karten und Effekten. Du darfst einmal pro Zug eine Kreatur mit Level 3 oder niedriger aus deinem Ablagestapel in eine freie Unterstützungszone eines deiner Helden platzieren, aber ihre aktuellen und maximalen LP werden zu 1. Wenn du 4 verschiedene \"Himmelsbestie\"-Kreaturen kontrollierst, gewinnst du das Spiel."
 },
 "Cardinal Beast Zhuque": {
 "name": "Himmelsbestie Zhuque",
-"effect": "Diese Kreatur ist unbeeinflusst von allen Karten und Effekten. Du darfst einmal pro Zug ein Ziel wählen und es für den Rest des Spiels verbrennen. Ist das gewählte Ziel ein Held, verbrenne auch alle Kreaturen in seinen Unterstützungszonen. Wenn du 4 verschiedene \"Himmelsbestie\"-Kreaturen kontrollierst, gewinnst du das Spiel."
+"effect": "Diese Kreatur auf dem Spielfeld ist unbeeinflusst von allen Karten und Effekten. Du darfst einmal pro Zug ein Ziel wählen und es für den Rest des Spiels verbrennen. Ist das gewählte Ziel ein Held, verbrenne auch alle Kreaturen in seinen Unterstützungszonen. Wenn du 4 verschiedene \"Himmelsbestie\"-Kreaturen kontrollierst, gewinnst du das Spiel."
 },
 "Calamitusk, the Chaorc War Chief": {
 "name": "Calamitusk, der Chaork-Kriegshäuptling",
@@ -433,7 +433,7 @@
 },
 "Prophecy of Coolness": {
 "name": "Prophezeiung der Coolness",
-"effect": "Durchsuche dein Deck nach einer beliebigen Karte und platziere sie oben auf deinen Coolness-Stapel. Du kannst nur 1 \"Prophezeiung der Coolness\" pro Zug spielen."
+"effect": "Durchsuche dein Deck nach einer beliebigen Karte und platziere sie oben auf deinen Coolness-Stapel. Du kannst nur 1 \"Prophezeiung der Coolness\" pro Zug spielen. Dies zählt als zusätzliche Aktion."
 },
 "Ragnarock": {
 "name": "Ragnarock",
@@ -765,7 +765,7 @@
 },
 "Deepsea Monstrosity": {
 "name": "Tiefsee-Monstrosität",
-"effect": "Du darfst eine \"Tiefsee\"-Kreatur, die in diesem Zug nicht beschworen wurde, aus einer Unterstützungszone deiner Helden auf deine Hand nehmen, um diese Kreatur in dieselbe Unterstützungszone zu platzieren. Wenn du diese Kreatur beschwörst, darfst du eine deiner anderen \"Tiefsee\"-Kreaturen im Spiel wählen. Nimm sie zurück auf deine Hand. Dann aktiviert diese Kreatur den Beschwörungseffekt jener Kreatur, als wäre er ihr eigener.\nDu kannst nur 1 \"Tiefsee-Monstrosität\" pro Zug beschwören."
+"effect": "Du darfst eine \"Tiefsee\"-Kreatur, die in diesem Zug nicht beschworen wurde, aus einer Unterstützungszone deiner Helden auf deine Hand nehmen, um diese Kreatur in dieselbe Unterstützungszone zu platzieren. Wenn du diese Kreatur beschwörst, darfst du eine deiner anderen \"Tiefsee\"-Kreaturen im Spiel wählen, außer \"Tiefsee-Monstrosität\". Nimm sie zurück auf deine Hand. Dann aktiviert diese Kreatur den Beschwörungseffekt jener Kreatur, als wäre er ihr eigener.\nDu kannst nur 1 \"Tiefsee-Monstrosität\" pro Zug beschwören."
 },
 "Deepsea Mummy": {
 "name": "Tiefsee-Mumie",
@@ -1530,7 +1530,7 @@
 },
 "Afflicted Pests": {
 "name": "Befallene Schädlinge",
-"effect": "Aktiviere diese Überraschung, wenn dein Gegner eine Karte in die Unterstützungszone eines Helden ausrüstet oder anlegt. Wähle eine Karte in der Unterstützungszone eines beliebigen Helden und lege sie auf den Ablagestapel, dann platziere diese Kreatur in eine der freien Unterstützungszonen des Anwenders. Du darfst einmal pro Zug diese Kreatur, die du kontrollierst, verdeckt in die Überraschungszone des zugehörigen Helden bewegen."
+"effect": "Aktiviere diese Überraschung, wenn dein Gegner eine Karte in die Unterstützungszone eines Helden ausrüstet oder anlegt. Wähle eine Karte in der Unterstützungszone eines beliebigen Helden und lege sie auf den Ablagestapel. War es eine Kreatur, gilt dies als Niederlage dieser Kreatur. Platziere dann diese Kreatur in eine der freien Unterstützungszonen des Anwenders. Du darfst einmal pro Zug diese Kreatur, die du kontrollierst, verdeckt in die Überraschungszone des zugehörigen Helden bewegen."
 },
 "Afflicted Vermin": {
 "name": "Befallenes Ungeziefer",
@@ -2524,7 +2524,7 @@
 },
 "Biomancy Token": {
 "name": "Biomantie-Token",
-"effect": "Einmal pro Zug: Füge einem beliebigen Ziel auf dem Spielfeld Schaden in Höhe der LP dieses Tokens zu."
+"effect": "Du darfst einmal pro Zug ein Ziel wählen und ihm Schaden zufügen, je nach Level der Biomantie, die diesen Token platziert hat: 40 bei Level 1, 60 bei Level 2, 80 bei Level 3."
 },
 "Bird": {
 "name": "Vogel",
@@ -2986,7 +2986,7 @@
 },
 "Damus, the Prophet of Apocalypse": {
 "name": "Damus, der Prophet der Apokalypse",
-"effect": "Du darfst einmal pro Zug eine \"Ifrit\"-Kreatur in die freie Unterstützungszone eines beliebigen Helden platzieren, den du kontrollierst. \"Ifrit\"-Kreaturen, die du kontrollierst, erleiden keinen Schaden durch die Karten oder Effekte deines Gegners. Die Level von \"Armageddon\"-Zaubern in deiner Hand werden um die Anzahl der \"Ifrit\"-Kreaturen, die du kontrollierst, verringert. Solange du mindestens 1 \"Ifrit\"-Kreatur kontrollierst, ist dieser Held von \"Armageddon\" nicht betroffen."
+"effect": "Du darfst einmal pro Zug eine \"Ifrit\"-Kreatur aus deiner Hand in die freie Unterstützungszone eines beliebigen Helden platzieren, den du kontrollierst. \"Ifrit\"-Kreaturen, die du kontrollierst, erleiden keinen Schaden durch die Karten oder Effekte deines Gegners. Die Level von \"Armageddon\"-Zaubern in deiner Hand werden um die Anzahl der \"Ifrit\"-Kreaturen, die du kontrollierst, verringert. Solange du mindestens 1 \"Ifrit\"-Kreatur kontrollierst, ist dieser Held von \"Armageddon\" nicht betroffen."
 },
 "Dance of the Flame Pillars": {
 "name": "Tanz der Flammensäulen",
@@ -2994,7 +2994,7 @@
 },
 "Dangerous Knowledge": {
 "name": "Gefährliches Wissen",
-"effect": "Wähle einen Helden, den dein Gegner kontrolliert und der einen anderen Namen hat als alle Helden, die du kontrollierst (einschließlich besiegter). Der Anwender erhält die Effekte dieses Helden zusätzlich zu seinen eigenen für den Rest des Spiels. Die Effekte eines Helden können durch diesen Effekt nur einmal pro Spiel erhalten werden. Dies zählt als zusätzliche Aktion."
+"effect": "Wähle einen unbesiegten Helden, den dein Gegner kontrolliert und der einen anderen Namen hat als alle Helden, die du kontrollierst (einschließlich besiegter). Der Anwender erhält die Effekte dieses Helden zusätzlich zu seinen eigenen für den Rest des Spiels. Die Effekte eines Helden können durch diesen Effekt nur einmal pro Spiel erhalten werden. Dies zählt als zusätzliche Aktion."
 },
 "Darion, the Blood-Crazy Groundskeeper": {
 "name": "Darion, der blutrünstige Hausmeister",
@@ -3747,7 +3747,7 @@
 },
 "Hat of Madness": {
 "name": "Hut des Wahnsinns",
-"effect": "Immer wenn der ausgerüstete Held eine Aktion ausführt, muss sein Kontrolleur eine Karte aus seiner Hand der Hand seines Gegners hinzufügen."
+"effect": "Immer wenn der ausgerüstete Held einen Angriff oder Zauber benutzt oder eine Kreatur beschwört, muss sein Kontrolleur eine Karte aus seiner Hand der Hand seines Gegners hinzufügen."
 },
 "Heal": {
 "name": "Heilen",
@@ -4951,7 +4951,7 @@
 },
 "Serket, Dread of the Desert": {
 "name": "Serket, Schrecken der Wüste",
-"effect": "Immer wenn du 1 oder mehr Ziele opferst, die du kontrollierst, lege so viele Beutemarker auf diesen Helden. Opferst du einen Helden, lege 2 zusätzliche Beutemarker auf diesen Helden. Du darfst einmal pro Zug ein Ziel wählen und ihm Schaden in Höhe des 20-Fachen der Anzahl der Beutemarker auf diesem Helden zufügen."
+"effect": "Immer wenn du 1 oder mehr Ziele opferst, die du kontrollierst, lege so viele Beutemarker auf diesen Helden. Opferst du einen Helden, lege 2 zusätzliche Beutemarker auf diesen Helden. Du darfst einmal pro Zug ein Ziel wählen und ihm Schaden in Höhe des 20-Fachen der Anzahl der Beutemarker auf diesem Helden zufügen. Dies gilt als Angriff."
 },
 "Sett, the Adept of Necromancy": {
 "name": "Sett, der Adept der Nekromantie",
@@ -5152,7 +5152,7 @@
 },
 "Spirit of the Relic Hammer": {
 "name": "Geist des Relikthammers",
-"effect": "Diese Kreatur kann nur von einem Helden beschworen werden, an den \"Erderschütternder Hammer, Relikt von Deri\" ausgerüstet ist. Die erste Kreatur, die jeder Spieler in jedem seiner Züge beschwört, darf ihre aktiven Effekte in dem Zug verwenden, in dem sie beschworen wird. Hat der Anwender Beschwörungsmagie 3, zählt das Beschwören dieser Kreatur als zusätzliche Aktion."
+"effect": "Diese Kreatur kann nur von einem Helden beschworen werden, an den \"Erderschütternder Hammer, Relikt von Deri\" ausgerüstet ist. Die erste Kreatur, die jeder Spieler in jedem Zug beschwört, während diese Kreatur auf dem Spielfeld ist, darf ihre aktiven Effekte in dem Zug verwenden, in dem sie beschworen wird. Hat der Anwender Beschwörungsmagie 3, zählt das Beschwören dieser Kreatur als zusätzliche Aktion."
 },
 "Spirit of the Shattered Trident": {
 "name": "Geist des zerschmetterten Dreizacks",
@@ -6118,6 +6118,7 @@
 "Drill Sergeant": "m",
 "Duigno, the Flaming Phoenix": "m",
 "Eager Oarsman": "m",
+"Echo, Child of the Salt Dunes": "m",
 "Elana, the Rocky Rebel": "w",
 "Ellie, the Class President": "w",
 "Elusive Hind": "w",

@@ -33,8 +33,8 @@ Laut, verraucht, Merrick auf Marktlautstärke; Noor leise und genau, Maeve knapp
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~883 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_noor_start` — 71-q-noor.js:170 · ~813 Wörter
+**Code-Szenen** (2, zusammen ~900 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_noor_start` — 71-q-noor.js:170 · ~830 Wörter
 - `q_noor_hint` — 71-q-noor.js:159 · ~70 Wörter
 
 **Auslöser:**

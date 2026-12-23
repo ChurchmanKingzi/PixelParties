@@ -49,40 +49,12 @@
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Pharaoh, the Lone Living Being';
-const DIVINITY  = 'Divinity';
-
-/**
- * Would Pharaoh be able to play `cardData` from `heroIdx` if its
- * Divinity slots were removed? Synchronous engine call wrapped in a
- * temporary ability-zone swap (no awaits between swap and restore —
- * safe in single-threaded JS). Returns true (= "didn't need
- * Divinity") on any error or when no Divinity is attached.
- */
-function couldUseWithoutDivinity(engine, pi, heroIdx, cardData) {
-  const ps = engine.gs.players[pi];
-  const origSlots = ps?.abilityZones?.[heroIdx];
-  if (!Array.isArray(origSlots)) return true;
-  const hasDivinity = origSlots.some(slot => Array.isArray(slot) && slot[0] === DIVINITY);
-  if (!hasDivinity) return true; // Divinity wasn't even present.
-  // Blank every Divinity-based slot (Performance stacked on Divinity
-  // counts as Divinity for coverage, so drop the whole slot).
-  const stripped = origSlots.map(slot =>
-    (Array.isArray(slot) && slot[0] === DIVINITY) ? [] : slot);
-  ps.abilityZones[heroIdx] = stripped;   // engine-direkt-ok: reine Probe der Stufen-Bedingung, im finally zurückgesetzt
-  try {
-    return !!engine.heroMeetsLevelReq(pi, heroIdx, cardData);
-  } catch {
-    return true; // Be conservative — never spuriously add a counter.
-  } finally {
-    ps.abilityZones[heroIdx] = origSlots;   // engine-direkt-ok: Rücksetzen der Probe
-  }
-}
 
 /**
  * Shared: Pharaoh just used/summoned `cd` from `heroIdx`. If Divinity
  * was necessary to do so, place a Divinity Counter on Pharaoh.
  */
-function placeCounterIfDivinityNeeded(ctx, cd) {
+function placeCounterIfDivinityNeeded(ctx, cd, noetig) {
   const engine = ctx._engine;
   const pi = ctx.cardOwner;
   const heroIdx = ctx.cardHeroIdx;
@@ -91,9 +63,9 @@ function placeCounterIfDivinityNeeded(ctx, cd) {
   const feld = ctx.cardHeroOwner ?? pi;
   if (!hero?.name || hero.hp <= 0) return;
 
-  // It resolved/summoned (so WITH Divinity it was legal). Counter only
-  // if it would NOT have been legal without Divinity.
-  if (couldUseWithoutDivinity(engine, feld, heroIdx, cd)) return;
+  // Maßgeblich ist der Stand VOR dem Spielen (Rabatte, Hand, Brett): Server/Engine merken ihn (`_gewirkteStufe.divinityNoetig` bzw. `divinityBeleg`).
+  // Ohne Beleg (Reaction, Surprise) wird jetzt gerechnet.
+  if (!(noetig ?? engine.divinityNoetig(pi, feld, heroIdx, cd))) return;
 
   hero._divinityCounters = (hero._divinityCounters || 0) + 1;
   engine._broadcastEvent('play_zone_animation', {
@@ -108,6 +80,7 @@ function placeCounterIfDivinityNeeded(ctx, cd) {
 
 module.exports = {
   activeIn: ['hero'],
+  liestDivinityBeleg: true,   // Engine merkt je Beschwörung, ob Divinity nötig war (`divinityMerken`)
   // Puzzle-Editor: Divinity Counter per Klick auf den Helden.
   puzzleCounters: [{ key: '_divinityCounters', label: 'Divinity Counters', icon: '☥' }],
   // "This effect cannot be negated" — counter placement AND the
@@ -120,12 +93,15 @@ module.exports = {
      * Pharaoh resolved an Attack or Spell (fires only when NOT
      * negated). Counter if Divinity was necessary to use it.
      */
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
+    afterAttackPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     afterSpellResolved: async (ctx) => {
       // Must be Pharaoh itself doing the casting (Styx 28.9.: Brettseite + Index).
       if ((ctx.heroOwner ?? ctx.casterIdx) !== (ctx.cardHeroOwner ?? ctx.cardOwner) || ctx.heroIdx !== ctx.cardHeroIdx) return;
       const cd = ctx.spellCardData;
       if (!cd || (cd.cardType !== 'Spell' && cd.cardType !== 'Attack')) return;
-      placeCounterIfDivinityNeeded(ctx, cd);
+      const g = ctx._engine.gs._gewirkteStufe;
+      placeCounterIfDivinityNeeded(ctx, cd, !ctx.isReaction && g?.cardName === cd.name ? g.divinityNoetig : undefined);
     },
 
     /**
@@ -135,6 +111,9 @@ module.exports = {
      * are handled by afterSpellResolved above (negation-correct), so
      * they're ignored here to avoid double-counting.
      */
+    onReactionResolved: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),   // Reaction- und Surprise-Creatures beschwört er ebenso (Spielgestalter 23.12.2026)
+    onSurpriseResolved: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),
+    onActionPrevented: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     onAnyActionResolved: async (ctx) => {
       if (ctx.actionType !== 'creature') return;
       const pi = ctx.cardOwner;
@@ -145,7 +124,7 @@ module.exports = {
       // steht in `playedCardName` (28.9., Spieltest).
       const cd = ctx._engine._getCardDB()[ctx.playedCardName];
       if (!cd || cd.cardType !== 'Creature') return;
-      placeCounterIfDivinityNeeded(ctx, cd);
+      placeCounterIfDivinityNeeded(ctx, cd, ctx._engine.divinityBeleg(ctx.cardHeroOwner ?? pi, ctx.heroIdx, cd.name));
     },
 
     /**
@@ -168,44 +147,20 @@ module.exports = {
 
       const ps = gs.players[pi];
 
-      // ── Build "targets you control": living Heroes + sacrificeable
-      //    Creatures (Cardinal / immune / face-down already excluded
-      //    by getSacrificableCreatures). Pharaoh itself is a valid
-      //    target — the Lone Living Being can be its own tribute.
-      const sacCreatureIds = new Set(
-        engine.getSacrificableCreatures(pi).map(c => c.inst.id)
-      );
-
-      const target = await ctx.promptDamageTarget({
-        side: 'my',
-        types: ['hero', 'creature'],
+      // „Sacrifice a target you control": eigene Creatures laufen über die Opfer-Kostenstelle (Opfer-Regeln, Hand-Ersatz „Chosen Sacrifice"), die lebenden
+      // eigenen Heroes hängen als Fremdziele im selben Wähler (Muster Teocuilatl). Pharaoh darf sich selbst opfern. Kontrolle statt Seite (Styx 28.9.).
+      const heroZiele = engine.heroesControlledBy(pi).filter(h => h.hero.hp > 0)
+        // Ruling 1.12.2026: ein per Golden Apple/Charme/Sixth Circle uebernommener Held ist „unaffected by your other cards and effects" — kein Opfer (ausser Pharaoh selbst).
+        .filter(h => h.hero === hero || !engine.heroImmunGegenEigene(h.physOwner, h.heroIdx, pi))
+        .map(h => ({ id: `hero-${h.physOwner}-${h.heroIdx}`, type: 'hero', owner: h.physOwner, heroIdx: h.heroIdx, cardName: h.hero.name }));
+      const opfer = await engine.resolveSacrificeCost(ctx, {
+        minCount: 1, maxCount: 1,
         title: CARD_NAME,
         description: 'Sacrifice a target you control (Divinity Counter payoff).',
-        confirmLabel: '🗡️ Sacrifice!',
-        confirmClass: 'btn-danger',
         cancellable: false,
-        // Non-damage targeting — keep pure damage-mitigation reactions
-        // / surprises out of this self-sacrifice pick.
-        dealsDamage: false,
-        condition: (t, eng) => {
-          // Kontrolle statt Seite (Styx 28.9.): Helden ueber heroSideOf,
-          // Kreaturen ueber getSacrificableCreatures(pi).
-          if (t.type === 'hero') {
-            const h = eng.gs.players[t.owner]?.heroes?.[t.heroIdx];
-            if (eng.heroSideOf(t.owner, h) !== pi) return false;
-            // Ruling 1.12.2026: ein per Golden Apple/Charme/Sixth Circle uebernommener Held ist „unaffected by your other cards and effects" — kein Opfer
-            // (ausser Pharaoh selbst: sein eigener Effekt).
-            if (h !== hero && eng.heroImmunGegenEigene(t.owner, t.heroIdx, pi)) return false;
-            return !!(h && h.name && h.hp > 0);
-          }
-          // Creature targets come back as type 'equip' with a
-          // cardInstance (legacy picker naming).
-          if (t.cardInstance) {
-            return sacCreatureIds.has(t.cardInstance.id);
-          }
-          return false;
-        },
+        extraTargets: heroZiele,
       });
+      const target = opfer?.extraPicked || null;
 
       const source = { name: CARD_NAME, owner: pi, heroIdx, heroOwner: ctx.cardHeroOwner ?? pi };   // Als Befund 29.9.: Brettseite des Wirkers
 
@@ -227,25 +182,6 @@ module.exports = {
               isSacrifice: true,
             });
           }
-        } else if (target.cardInstance) {
-          // Creature target (type 'equip' + cardInstance).
-          const inst = target.cardInstance;
-          engine._broadcastEvent('play_zone_animation', {
-            type: 'knife_sacrifice', owner: inst.owner,
-            heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
-          });
-          await engine._delay(550);
-          // Sacrificing is a sub-type of dying — fire
-          // ON_CREATURE_SACRIFICED before the destroy so listeners see
-          // the live instance, then route through actionDestroyCard
-          // (which also fires ON_CREATURE_DEATH downstream).
-          await engine.runHooks('onCreatureSacrificed', {
-            creature: inst, cardName: inst.name,
-            owner: inst.owner, heroIdx: inst.heroIdx,
-            zoneSlot: inst.zoneSlot, source,
-            _skipReactionCheck: true,
-          });
-          await engine.actionDestroyCard(source, inst, { einaescherung: true });   // Opfer: verbrennt (Client: app-fx-66)
         }
       }
 
@@ -256,11 +192,11 @@ module.exports = {
       if (hero._divinityCounters > 0) hero._divinityCounters -= 1;
       if (hero._divinityCounters <= 0) delete hero._divinityCounters;
 
-      await ctx.drawCards(pi, 2);
+      await ctx.drawCards(pi, 2, { unnegierbar: true });   // „This effect cannot be negated" (Tuscan Artist, Intrude)
 
       engine.log('pharaoh_divinity_payoff', {
         player: ps?.username,
-        sacrificed: target?.cardName || target?.type || null,
+        sacrificed: target?.cardName || (opfer ? 'Creature' : null),
         countersLeft: hero._divinityCounters || 0,
       });
       engine.sync();

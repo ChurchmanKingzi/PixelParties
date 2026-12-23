@@ -122,10 +122,11 @@ async function ausDemDeck(engine, pi, feld, heroIdx, heroName, cardName, ortCtx)
     return 'blocked';
   }
   await ortCtx.lehren();
-  await engine.abilityFlugVonStapel(pi, 'deck', cardName, feld, heroIdx, engine.abilityZielOrt(feld, heroIdx, cardName));   // Flug Deck → Ability Zone, gebucht mit der Landung
+  const ortVorab = await engine.abilityOrtWaehlen(pi, feld, heroIdx, cardName);
+  await engine.abilityFlugVonStapel(pi, 'deck', cardName, feld, heroIdx, ortVorab);   // Flug Deck → Ability Zone, gebucht mit der Landung
   const entnommen = await engine.takeFromPile(ps, 'deck', cardName, { source: 'wise-village-elder' });
   if (!entnommen) return 'abbruch';
-  const ort = engine.abilityZielOrt(feld, heroIdx, cardName);
+  const ort = engine.abilityZielOrt(feld, heroIdx, cardName, engine.abilityOrtWunsch(ortVorab));
   if (!ort) { engine.legeInStapel(ps, 'deck', cardName, { still: true }); return 'abbruch'; }       // kein Platz: die Karte geht zurück (sollte nach `canAttachAbilityToHero` nicht vorkommen)
   const inst = engine.abilityOrtBelegen(feld, heroIdx, cardName, ort);
   if (feld !== pi) inst.originalOwner = pi;                          // Karte aus meinem Deck

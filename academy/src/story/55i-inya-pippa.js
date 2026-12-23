@@ -136,7 +136,7 @@ scene("inya_bday_cake", { background: "commons_kitchen", steps: [
   SAY("inya", "\"He's mine. He's still concentrating.\""),
   { choice: [
     OPT("\"Happy birthday, Inya.\"", [
-      SAY("inya", "\"…Thanks.\" Grudging, which from her is the warm kind. \"That's one. You're allowed one.\""),
+      SAY("inya", "\"…Thanks.\" Grudging, and pink to the ears. \"That's one. You're allowed one.\""),
       AFF("inya", 1, "Said it once, at the cake")
     ]),
     OPT("Give her something from your pocket.", [

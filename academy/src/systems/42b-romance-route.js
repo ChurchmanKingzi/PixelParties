@@ -162,8 +162,8 @@ scene("freya_step_back", {
     { show: "freya" },
     { flag: "freya_stepped_back" },
     { text: "Freya is on the porch step with her glass, and she watches you come up the row the way she watches weather." },
-    // mixer_date fehlt bei der späten Route (Sunny, 42c-sunny-route.js)
-    { say: "freya", text: (s) => "\"So. " + (NAME[R.route(s)] || "Somebody") + (s.vars.mixer_date ? ", for the mixer." : ".") + "\" Not a question. \"The row talks. Hedda talks loudest, and she has never once been the news.\"" },
+    // mixer_date fehlt bei der späten Route (Sunny, 42c-sunny-route.js); nach dem Mixer (Tag 5) redet niemand mehr vom Mixer
+    { say: "freya", text: (s) => "\"So. " + (NAME[R.route(s)] || "Somebody") + (s.vars.mixer_date && s.day <= 5 ? ", for the mixer." : ".") + "\" Not a question. \"The row talks. Hedda talks loudest, and she has never once been the news.\"" },
     { say: "freya", text: "\"Sit. I am going to tell you how it is, once, sober, so that nobody has to wonder.\"" },
     { say: "freya", text: "\"I shall go on flirting with you. I flirt with everybody I like and with several people I do not; it is how I say good evening. Stopping would be rude, and also impossible.\"" },
     { say: "freya", text: "\"But that is all it is now. No hands, no kisses, no doors. I do not borrow other people's people. Not even for a dance that goes on too long.\"" },
@@ -178,8 +178,8 @@ scene("freya_step_back", {
         { say: "rowan", text: "\"You're not angry?\"" },
         { say: "freya", text: "\"Angry? I am delighted. I like you, and I like a happy ending, as long as it is somebody else's.\"" } ] }
     ] },
-    { when: (s) => !!s.vars.mixer_date, ...NOTE("freya", "Once Rowan had a date for the mixer, she told him straight: she will go on flirting, because that is how she says good evening, but no hands, no kisses, no doors while somebody else is in the picture.") },
-    { when: (s) => !s.vars.mixer_date, ...NOTE("freya", "Once Rowan was seeing somebody, she told him straight: she will go on flirting, because that is how she says good evening, but no hands, no kisses, no doors while somebody else is in the picture.") },
+    { when: (s) => !!s.vars.mixer_date && s.day <= 5, ...NOTE("freya", "Once Rowan had a date for the mixer, she told him straight: she will go on flirting, because that is how she says good evening, but no hands, no kisses, no doors while somebody else is in the picture.") },
+    { when: (s) => !s.vars.mixer_date || s.day > 5, ...NOTE("freya", "Once Rowan was seeing somebody, she told him straight: she will go on flirting, because that is how she says good evening, but no hands, no kisses, no doors while somebody else is in the picture.") },
     { time: 10 }
   ]
 });

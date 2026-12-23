@@ -181,7 +181,9 @@ async function rette(engine, pi, target, von) {
   if (!umgesetzt) {
     // Ohne Umsetzen übernimmt `kontrolleInPlace`; scheitert der Kontrollwechsel an einer Sperre, fängt die Prüfung `istRettbareKreatur` das schon vorher ab.
     if (versucht) { engine.log('rescue_mission_fizzle', { player: ps.username, creature: name }); engine.sync(); return; }
+    const vorher = inst.controller ?? inst.owner;
     kontrolleInPlace(engine, pi, inst);
+    await engine.meldeKontrolle(inst, pi, vorher, CARD_NAME);
     engine.log('control_in_place', { player: ps.username, card: name, by: CARD_NAME });
   }
   engine.log('rescue_mission', { player: ps.username, target: name, kind: 'creature', placed: umgesetzt });

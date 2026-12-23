@@ -46,6 +46,7 @@ module.exports = {
       if (!inst || inst.zone !== 'support' || inst.faceDown) return;
       if (ctx.playerIdx === pi) return;              // der GEGNER muss ziehen
       if (ctx._isResourceDraw) return;               // „through an effect"
+      if (inst._smugglerZieht) return;               // zieht gerade selbst und ist danach negiert
       // Ein Ziehvorgang = eine Antwort (je Smuggler).
       const batch = ctx._drawBatch;
       if (batch != null) {
@@ -61,7 +62,7 @@ module.exports = {
       const gold = Math.min(GOLD_FAKTOR * menge, Math.max(0, opp.gold || 0));
       if (!keinGold && gs.firstTurnProtectedPlayer === ctx.playerIdx) return;   // Erstrunden-Schonung: kein Diebstahl moeglich
       const karten = KARTEN_FAKTOR * menge;
-      if (keinGold && (ps.mainDeck || []).length === 0) return;
+      if (keinGold && ((ps.mainDeck || []).length === 0 || require('./_draw-block-shared').drawBlockedFor(engine, pi, karten))) return;   // nichts zu ziehen: nicht fragen, nicht negieren
 
       const ja = await engine.promptGeneric(pi, {
         type: 'confirm', title: CARD_NAME, showCard: CARD_NAME,
@@ -81,7 +82,10 @@ module.exports = {
         await engine.actionStealGold(pi, gold, { sourceName: CARD_NAME, verlustBleibtBeiSperre: true });
         engine.log('dirty_smuggler_steal', { player: ps.username, gold });
       } else {
-        await engine.actionDrawCards(pi, karten, { source: CARD_NAME });
+        // „… draw twice that many cards instead and THEN negate this Creature's effect": während dieses Ziehens löst er nicht noch einmal aus (zwei gegnerische Smuggler zogen sich sonst gegenseitig die Decks leer).
+        inst._smugglerZieht = true;
+        try { await engine.actionDrawCards(pi, karten, { source: CARD_NAME }); }
+        finally { delete inst._smugglerZieht; }
         engine.log('dirty_smuggler_draw', { player: ps.username, cards: karten });
         // „negate this Creature's effect for the rest of the turn": Ablauf am Beginn des naechsten Zuges.
         const naechster = engine.opponentOf(gs.activePlayer);

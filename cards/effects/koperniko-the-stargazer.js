@@ -134,7 +134,7 @@ async function pruefeUndBiete(ctx) {
   // Spell/Attack noch Artifact ist (Kreatur, Held, Ability: Hell Fox …), gehört nicht zum gerade aufgelösten Zauber/Artefakt.
   {
     const quellKarte = tally.source ? engine._getCardDB()[tally.source] : null;
-    const quelleOk = !quellKarte || hasCardType(quellKarte, 'Spell') || hasCardType(quellKarte, 'Attack') || hasCardType(quellKarte, 'Artifact');
+    const quelleOk = !quellKarte || hasCardType(quellKarte, 'Spell') || hasCardType(quellKarte, 'Artifact');
     if ((tally.turn != null && tally.turn !== gs.turn) || !quelleOk) { engine._deckAddTally = null; return; }
   }
   if (tally.names.length !== 1) { engine._deckAddTally = null; return; }
@@ -162,5 +162,13 @@ module.exports = {
   hooks: {
     afterSpellResolved: async (ctx) => { await pruefeUndBiete(ctx); },
     afterArtifactUsed: async (ctx) => { await pruefeUndBiete(ctx); },
+    // Suchen außerhalb des normalen Ausspielens (Reaction-Artifacts wie Idol of Crestina, Brett- und Phasen-Effekte: Rain Viola, New Moon, Snake Race Boat,
+    // Spatial Crevice) erreichen die beiden Fenster oben nicht. Die Engine meldet jeden Zugang aus dem Deck am Ende SEINER Wirkung mit allen Karten dieser
+    // Quelle. Bei einem normalen Ausspielen war die Strichliste dann schon ausgewertet und leer.
+    onHandAddFromPile: async (ctx) => {
+      const tally = ctx._engine._deckAddTally;
+      if (!tally || tally.pi !== ctx.playerIdx || tally.source !== ctx.sourceName || ctx._engine.gs._spellResolutionDepth > 0) return;
+      await pruefeUndBiete(ctx);
+    },
   },
 };

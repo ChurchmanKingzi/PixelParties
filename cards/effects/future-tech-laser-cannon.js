@@ -47,6 +47,16 @@ const RABATT_JE_KOPIE = 20;
 const SCHUSS_TREFFER_MS = 420;
 const SCHUSS_REST_MS = 260;   // Wartezeit nach dem Treffer; Truemmer und Rauch laufen im Client bis SCHUSS_MS (1000) weiter, ohne dass der Server wartet
 
+/**
+ * „You can only control 1 "Future Tech Laser Cannon" at a time.": gezählt nach dem KONTROLLEUR DES TRÄGERS (auch an übernommenen Helden, auch eine Copy Device, die gerade eine
+ * Cannon ist). `ausser`: die Kopie, die gerade umgehängt wird.
+ */
+function kontrolliertSchonEine(engine, pi, ausser = null) {
+  const ist = i => i !== ausser && (i.counters?._effectOverride || i.name) === CARD_NAME;
+  if (engine.kopienAnKontrolliertenHelden) return engine.kopienAnKontrolliertenHelden(pi, ist) > 0;
+  return (engine.cardInstances || []).some(i => ist(i) && i.zone === 'support' && !i.faceDown && (i.controller ?? i.owner) === pi);
+}
+
 module.exports = {
   isEquip: true,
   /**
@@ -62,11 +72,12 @@ module.exports = {
     return RABATT_JE_KOPIE * zaehleInAblage(gs, pi, CARD_NAME);
   },
 
-  /** „You can only control 1 \"Future Tech Laser Cannon\" at a time." — Kontrolle statt Seite (Styx 28.9.). */
   canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
-    if (!engine) return true;
-    return !(engine.cardInstances || []).some(
-      i => i.name === CARD_NAME && i.zone === 'support' && !i.faceDown && (i.controller ?? i.owner) === pi);
+    return !engine || !kontrolliertSchonEine(engine, pi);
+  },
+  /** Dieselbe Regel für JEDEN Ausrüst-Weg (Copy Device, Overcharge, Deepsea Treasure …): `playerIdx` = Brettseite des Trägers. */
+  canEquipToHero(gs, playerIdx, heroIdx, engine, opts = {}) {
+    return !engine || !kontrolliertSchonEine(engine, heroIdx != null && engine.kontrolleurVonHeld ? engine.kontrolleurVonHeld(playerIdx, heroIdx) : playerIdx, opts.ausser);
   },
 
   async onEquipEffect(ctx) {

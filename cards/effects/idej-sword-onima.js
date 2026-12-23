@@ -65,7 +65,10 @@ module.exports = {
       const oppIdx = hit.owner;
       const oppPs = gs.players[oppIdx];
       const tHeroIdx = hit.heroIdx;
-      if (!oppPs || oppIdx === ctx.cardOwner) return; // only an opponent's Hero
+      if (!oppPs) return;
+      // „your opponent … attached to that Hero": nach KONTROLLE (auch mein Hero, den gerade der Gegner beherrscht); `oppIdx` = Brettseite, dorthin gehören die Abilities.
+      const waehler = engine.heroSideOf(oppIdx, oppPs.heroes?.[tHeroIdx]);
+      if (waehler === ctx.cardOwner) return;
 
       // Collect every Ability copy attached to the struck Hero.
       const abz = oppPs.abilityZones?.[tHeroIdx] || [];
@@ -95,10 +98,10 @@ module.exports = {
       // maximum possible: 2 if at least 2 are attached, otherwise 1.
       // The picker is non-cancellable and requires exactly that many.
       const requireN = Math.min(2, targets.length);
-      const picked = await engine.promptEffectTarget(oppIdx, targets, {
+      const picked = await engine.promptEffectTarget(waehler, targets, {
         title: CARD_NAME,
         description: `Choose ${requireN} ${requireN === 1 ? 'Ability' : 'Abilities'} `
-          + 'attached to this Hero to add back to your hand.',
+          + `attached to this Hero to add back to ${waehler === oppIdx ? 'your' : "their owner's"} hand.`,
         confirmLabel: '↩ Return!',
         confirmClass: 'btn-info',
         minRequired: requireN,

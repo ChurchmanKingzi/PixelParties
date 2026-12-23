@@ -44,7 +44,7 @@
 //  (Flug der Engine).
 // ═══════════════════════════════════════════
 
-const { hasCardType, hasNumericCreatureLevel } = require('./_hooks');
+const { hasCardType, hasNumericCreatureLevel, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Capture';
 const SCHOOL = 'Fighting';
@@ -69,7 +69,7 @@ function freieZonen(gs, hs, heroIdx, engine = null, pi = null, name = null) {
   }
   const hero = gs.players[hs]?.heroes?.[heroIdx];
   const out = [];
-  for (let si = 0; si < 3; si++) {
+  for (let si = 0; si < kreaturZonenZahl(gs.players[hs]?.supportZones?.[heroIdx]); si++) {
     const slot = gs.players[hs]?.supportZones?.[heroIdx]?.[si];
     if (Array.isArray(slot) && slot.length === 0) {
       out.push({ heroIdx, slotIdx: si, label: `${hero?.name || 'Hero'} — Slot ${si + 1}` });
@@ -213,12 +213,14 @@ module.exports = {
       const tHero = inst.heroIdx, tSlot = inst.zoneSlot;
       const name = inst.name;
       const vorher = inst.controller ?? inst.owner;
-      engine._broadcastEvent('play_ram_animation', {
-        sourceOwner: hs, sourceHeroIdx: heroIdx,
-        targetOwner: tSeite, targetHeroIdx: tHero, targetZoneSlot: tSlot,
-        cardName: userHero.name, duration: 700,
-      });
-      await engine._delay(200);
+      if (!await require('./_heinz-laser-shared').statt(engine, { owner: pi, heroIdx, heroOwner: hs }, { type: 'creature', owner: tSeite, heroIdx: tHero, slotIdx: tSlot })) {   // Mecha Pilot Heinz: sein Laser statt des Ansturms
+        engine._broadcastEvent('play_ram_animation', {
+          sourceOwner: hs, sourceHeroIdx: heroIdx,
+          targetOwner: tSeite, targetHeroIdx: tHero, targetZoneSlot: tSlot,
+          cardName: userHero.name, duration: 700,
+        });
+        await engine._delay(200);
+      }
       engine._broadcastEvent('play_zone_animation', {
         type: 'capture_lasso', owner: tSeite, heroIdx: tHero, zoneSlot: tSlot, duration: LASSO_MS,
       });

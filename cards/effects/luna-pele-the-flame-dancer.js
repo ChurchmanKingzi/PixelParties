@@ -69,24 +69,8 @@ module.exports = {
         const heroOwner = ctx.heroOwner;
         const heroIdx   = ctx.heroIdx;
         if (target && target.hp !== undefined && heroOwner != null && heroIdx != null) {
-          // Already burned: upgrade in-place to permanent (no hook
-          // fire — avoids the re-application cascade that would
-          // re-trigger every onStatusApplied listener including a
-          // mirrored Luna on the other side).
-          if (target.statuses?.burned) {
-            // Engine-direkt (1.12.2026): das Aufwerten zu „for the rest of the game" ist eine Wirkung Lunas auf den Helden — Tor
-            // `heroNonDamageEffectBlocked` (Golden Apple & Co., Effekt-/Spell-Immunität, Resistance) vor dem Schreiben.
-            if (!target.statuses.burned.permanent
-                && !(await engine.heroNonDamageEffectBlocked(heroOwner, heroIdx, 'status_modify', { sourceOwner: pi, source: CARD_NAME }))
-                && target.statuses?.burned) {
-              target.statuses.burned.permanent = true;   // engine-direkt-ok: Marke am liegenden Burn NACH dem Tor `heroNonDamageEffectBlocked`
-              engine.log('luna_pele_burn_upgrade', {
-                player: gs.players[pi]?.username,
-                target: target.name,
-              });
-              engine.sync();
-            }
-          } else {
+          // Wer schon brennt, wird nicht noch einmal verbrannt; jeder Burn gilt ohnehin für den Rest des Spiels.
+          if (!target.statuses?.burned) {
             await engine.addHeroStatus(heroOwner, heroIdx, 'burned', {
               permanent: true,
               appliedBy: pi,
@@ -119,6 +103,7 @@ module.exports = {
 
       // ── Effect 2: a target was Burned → draw 1 (cap 4 per turn) ──
       if (statusName === 'burned') {
+        if (ctx.wasAlreadyActive) return;   // brannte schon: ein erneuter Burn verbrennt niemanden neu
         // Rundenstempel und Kappe im gemeinsamen Zaehler (v421).
         if (!spendUse(luna, gs, { key: USE_KEY, max: BURN_DRAW_CAP })) return;
         await engine.actionDrawCards(pi, 1);

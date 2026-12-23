@@ -110,7 +110,7 @@ scene("seaview_sleep", {
     { fx: "fadein", ms: 700 },
     { when: (s) => s.minutes < 330, text: "You wake in the dark before five, for no reason except the house. Downstairs a kettle is already on. On the windowsill the bay is going from black to gray." },
     { when: (s) => s.minutes >= 330, text: "You wake late for a Seaview guest: half past six, and the house has been up for an hour. Toast, lavender, and a radio murmuring the shipping forecast downstairs." },
-    { when: NF("sv_tea_told"), text: "From the kitchen comes the clink of one cup on one saucer. Mrs. Trask takes her tea at five, strong enough to stand a spoon in, and she takes it alone." },
+    { when: NF("sv_tea_told"), text: "From the kitchen comes the clink of one cup on one saucer. Mrs. Trask takes her tea at five, black, and she takes it alone." },
     Object.assign(LEARN("elowen_like_3"), { when: NF("sv_tea_told") }),
     { when: NF("sv_tea_told"), flag: "sv_tea_told" },
     // Post von zu Hause und Wetter wie in sleep (45-days.js)
@@ -138,7 +138,7 @@ scene("sv_secret", { steps: [
   E("\"Thirty years of travelers.\" She doesn't look up. \"Left against right. Every card a guest left me, and I play them all, eventually. Somebody ought to.\""),
   E("\"The book is winning.\" She taps the columns. \"It's been winning since 1998. I'm not sure who that makes me.\""),
   { choice: [
-    O("\"Can I watch one?\"", [N("She deals. You watch a woman from 1994 who left a Shipwrecked lose, slowly and honorably, to a man from 2011 who left nothing but a Tea and a very good joke in the margin."),
+    O("\"Can I watch one?\"", [N("She deals. You watch a woman from 1999 who left a Shipwrecked lose, slowly and honorably, to a man from 2011 who left nothing but a Tea and a very good joke in the margin."),
       E("\"He was a dentist.\" A small, dry smile. \"He never knew he'd beaten her. I'll write and tell him.\""), UP("elowen", "Watched her play the guestbook")]),
     O("\"Why don't you ever play a guest?\"", [E("\"Because they leave.\" She turns a card over. \"The book doesn't. Mind your feet on the way up, the seventh stair has opinions.\"")])] },
   E("\"Here.\" She takes a card from the right-hand pages and holds it out. \"This one's lost for eleven years running. It'll do better with somebody who plays in daylight.\""),
@@ -165,7 +165,7 @@ const book = (s) => Array.isArray((s.vars || {}).sv_book) ? s.vars.sv_book : [];
 const TVN = (id) => { const t = STORY.travelers && STORY.travelers.byId && STORY.travelers.byId[id]; return t ? t.name + " (" + t.from + ")" : id; };
 scene("sv_guestbook", { steps: [
   N("The guestbook lies open on the desk: a fat ledger bound in green cloth, gone soft at the corners. Thirty years of names in thirty years of handwriting, and between the pages, cards, one for nearly every name."),
-  { when: (s) => !book(s).length, text: "None of the recent names mean anything to you yet. Somebody from Lyon in 1991 has drawn a very small, very good lighthouse." },
+  { when: (s) => !book(s).length, text: "None of the recent names mean anything to you yet. Somebody from Lyon in 1999 has drawn a very small, very good lighthouse." },
   { when: (s) => book(s).length > 0, text: (s) => "Your breakfast companions, in their own hands: " + book(s).map(TVN).join("; ") + "." },
   { when: (s) => book(s).length > 0 && book(s).length < 8, text: (s) => "The last page has " + WORDS(8 - book(s).length) + " line" + (8 - book(s).length === 1 ? "" : "s") + " left on it." },
   { when: NF("sv_book_read"), flag: "sv_book_read" },
@@ -187,7 +187,7 @@ TALK("elowen", {
     MET("elowen", "Elowen Trask")],
   hello: [
     { w: (s) => BOOKED(s), n: "Mrs. Trask doesn't look up from her ledger. She nods at the key hook: Room Four's key is gone, because it's yours.", t: "\"You're in. Mind the seventh stair.\"" },
-    { w: (s) => WOKE(s) && s.minutes < HM("07:00"), n: "Mrs. Trask is at the desk already, a cup of tea at her elbow strong enough to stand a spoon in.", t: "\"Breakfast's at seven. Not before. The kettle is for me.\"" },
+    { w: (s) => WOKE(s) && s.minutes < HM("07:00"), n: "Mrs. Trask is at the desk already, a cup of tea at her elbow, as black as the inkwell.", t: "\"Breakfast's at seven. Not before. The kettle is for me.\"" },
     { w: (s) => s.minutes >= HM("21:00"), n: "Mrs. Trask is doing the day's sums by the light of one lamp, pencil moving, lips not.", t: "\"Quiet from ten. That includes the floorboards, so walk on the edges.\"" },
     { n: "Mrs. Trask looks at your shoes first, then at you.", t: "\"Good. You wiped them.\"" }],
   topics: [
@@ -232,14 +232,14 @@ TALK("elowen", {
       E("\"Seven till nine, for people staying. I cook it myself, with Bram's bread. Toast, eggs, tea. If you want avocado there's a café on Main Street that'll do it to you.\""),
       LEARN("elowen_4")], { when: NF("sv_bf_told") }),
     TOPIC("elowen_sea", "\"Have you always lived by the sea?\"", [
-      E("\"Twenty years a stewardess on the mainland ferries. Night crossings, mostly. Drunks, brides, and one bishop who was both.\""),
+      E("\"Ten years a stewardess on the mainland ferries. Night crossings, mostly. Drunks, brides, and one bishop who was both.\""),
       N("While she talks she takes a paper napkin from the stack and folds it, without looking, into a swan. She puts it on the desk in front of you."),
       E("\"I can still do that in a force eight. The ferry taught me two things: fold the napkins, and never ask a passenger why they're crossing.\""),
       LEARN("elowen_5"), UP("elowen", "Asked about the ferries")]),
     TOPIC("elowen_lastpage", "\"The guestbook's nearly full.\"", [
-      N("Mrs. Trask turns to the back of the guestbook. The last page is filled, every line, in eight different hands, and three of them you had breakfast with."),
+      N("Mrs. Trask turns to the back of the guestbook. The last page is filled, every line, in eight different hands, and you had breakfast with every one of them."),
       E("\"That's the last page.\" She looks at it for a long time. \"I always said, when the book was full, I'd sell up. The stairs are getting longer. The rooms aren't.\""),
-      E("\"There's a man from the mainland who wants the house for holiday flats. He'd throw the book in a skip. He told me so, smiling, as if it were a kindness.\""),
+      E("\"There's a man from the mainland who wants the house for vacation apartments. He'd throw the book in a dumpster. He told me so, smiling, as if it were a kindness.\""),
       { choice: [
         O("\"Then start a second book.\"", [E("\"A second book.\" She says it as if testing a stair. \"Thirty more years. I'd be ninety-one.\" A pause. \"My mother was ninety-four. Stubborn woman.\""), UP("elowen", "Told her to start a second book")]),
         O("\"Give the book to someone who'd keep it.\"", [E("\"I've thought about that.\" She looks at you over her glasses, and doesn't say anything else.")])] },

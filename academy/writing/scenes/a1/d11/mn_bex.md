@@ -34,17 +34,17 @@ Schnell, frech, popkulturell; Bex trägt die Szene mit Schlagzeilen-Witz, hinter
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~610 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `mn_p_bex` — 54-movie-night.js:337 · ~108 Wörter
-- `mn_dark_bex` — 54-movie-night.js:821 · ~365 Wörter
-- `mn_walk_bex` — 54-movie-night.js:950 · ~137 Wörter
+**Code-Szenen** (3, zusammen ~621 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `mn_p_bex` — 54-movie-night.js:338 · ~108 Wörter
+- `mn_dark_bex` — 54-movie-night.js:852 · ~376 Wörter
+- `mn_walk_bex` — 54-movie-night.js:1031 · ~137 Wörter
 
 **Auslöser:**
 - Platz `student_lounge` (bex) → `mn_p_bex`
 - aufgerufen von `mn_film` in `mn_film` (Tag 11, „Der Piratenfilm“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- weiß `bex_like_10` („Fate/Zero, her favorite anime of all time (she will defend Kiritsugu …“) ← Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"] === i › w…]
+- weiß `bex_like_10` („Fate/Zero, her favorite anime of all time (she will defend Kiritsugu …“) ← Freetime bex [wenn !!s.flags[k] › wenn nicht !!s.vars && s.vars[v + "_i"] === i › w…]; Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn !!s.flags[k] › wenn ni…]
 
 **Entscheidungen des Spielers:**
 - `mn_p_bex` Auswahl [Option „Sit at the projector table with Bex.“ › wenn !SEAT(s)]

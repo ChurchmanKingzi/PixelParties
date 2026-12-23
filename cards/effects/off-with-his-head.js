@@ -49,15 +49,6 @@ function gegnerHatMehr(engine, pi) {
   return engine.opponentsOf(pi).some(o => lebendeHelden(engine, o) > meine);
 }
 
-/** Wurde in diesem Zug schon eine andere Aktion gespielt? */
-function aktionSchonVerbraucht(engine, pi) {
-  const ps = engine.gs.players[pi];
-  // ★ Spielgestalter 14.12.2026: gezählt wird JEDE Aktion, auch freie/zusätzliche (Aktionsfolge der Action Phase, `_actionsPlayedThisTurn` für den ganzen Zug) —
-  // vorher übersah die Prüfung Sofort-/Zusatzaktionen, die weder einen Helden als „gehandelt" stempeln noch den Phasenzähler erhöhen.
-  return (ps?.heroesActedThisTurn?.length || 0) > 0 || (ps?._actionsPlayedThisPhase || 0) > 0
-    || (ps?._actionsPlayedThisTurn || 0) > 0 || (engine.aktionsfolge?.(pi)?.length || 0) > 0;
-}
-
 module.exports = {
   oncePerGame: true,                 // „You can only play 1 per game"
   neverMultiTarget: true,            // „This Attack can never hit more than 1 target"
@@ -68,7 +59,7 @@ module.exports = {
   spellPlayCondition(gs, pi, engine) {
     const eng = engine || gs._engineRef;
     if (!eng) return true;
-    if (aktionSchonVerbraucht(eng, pi)) return false;   // „the only Action you perform this turn"
+    if (eng.zugHatAktion(pi)) return false;             // „the only Action you perform this turn" — jede Aktion zählt, auch freie/zusätzliche (Spielgestalter 14.12.2026)
     return gegnerHatMehr(eng, pi);                      // „while your opponent controls more undefeated Heroes than you"
   },
 
@@ -93,11 +84,16 @@ module.exports = {
         cancellable: true,
         condition: (t) => t.type === 'hero' && engine.opponentsOf(pi).includes(engine.kontrolleurVonHeld(t.owner, t.heroIdx)),
       });
-      if (!target) return;                                       // abgebrochen: Karte bleibt auf der Hand, kein Zugende
+      if (!target) {
+        // An der Erste-Runden-Immunität verpufft: die Karte IST gespielt — „Immediately end your turn afterwards" gilt trotzdem. Sonst (Abbruch) bleibt sie auf der Hand, kein Zugende.
+        if (engine.letzteWahlVerpuffte(CARD_NAME)) gs._spellEndsTurn = true;
+        return;
+      }
 
       const held = gs.players[target.owner]?.heroes?.[target.heroIdx];
       const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: hs, cardType: 'Attack' };
 
+      if (!await require('./_heinz-laser-shared').statt(engine, quelle, target)) {   // Mecha Pilot Heinz: sein Laser statt Ansturm und Schnitt
       engine._broadcastEvent('play_ram_animation', {
         sourceOwner: hs, sourceHeroIdx: heroIdx,
         targetOwner: target.owner, targetHeroIdx: target.heroIdx,
@@ -108,10 +104,11 @@ module.exports = {
         type: 'decapitation', owner: target.owner, heroIdx: target.heroIdx, zoneSlot: -1, duration: 1700,
       });
       await engine._delay(SCHNITT_MS);
+      }
 
       let besiegt = false;
       if (held && held.hp > 0) {
-        const r = await engine.actionDefeat(quelle, held, { sourceOwner: pi, reason: CARD_NAME, damageType: 'attack', wirkungsSchutz: true });
+        const r = await engine.actionDefeat(quelle, held, { sourceOwner: pi, reason: CARD_NAME, damageType: 'attack', wirkungsSchutz: true, type: 'attack', heldQuelle: quelle });
         besiegt = !!r?.defeated;
       }
       engine.log('off_with_his_head', { player: ps?.username, target: held?.name || target.cardName, defeated: besiegt });

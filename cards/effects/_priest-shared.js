@@ -85,8 +85,10 @@ function zusatzWegGilt(gs, pi) {
 function zusatzBeschwoerung(CARD_NAME) {
   return {
     // W5b-Z1b (Al, Welle 5): No Retreat! erkennt die Zusatzbeschwörung (Kosten = Zurückmischen), BEVOR `beforeSummon` zahlt.
+    mischenIstKosten: true,
     shufflesIntoDeckIf(gs, pi, engine, link) {
-      return !!(link && link.isInherentAction && link.cardType === 'Creature');
+      // Spielgestalter 23.12.2026: auch die ausgelösten Effekte der Priests („you may shuffle 2 Creatures … to …").
+      return !!link && ((link.isInherentAction && link.cardType === 'Creature') || link.cardType === 'TriggeredEffect');
     },
     inherentAction(gs, pi, heroIdx, engine) {
       if (!engine) return false;

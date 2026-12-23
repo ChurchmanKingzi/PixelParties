@@ -93,7 +93,7 @@ function schadenAnPosition(atk, nummer) {
 function zieleAuf(engine, seite) {
   const out = [];
   try {
-    out.push(...engine.getHeroTargets(seite));
+    out.push(...engine.getControlledHeroTargets(seite));
     out.push(...engine.getCreatureTargets(seite));
   } catch { /* defensiv */ }
   return out;
@@ -262,6 +262,7 @@ module.exports = {
 
           // Querschlaeger: Flintlock-Kugel vom letzten Einschlag zum
           // naechsten Ziel. Der Klang haengt am Aufruf.
+          if (!await require('./_heinz-laser-shared').statt(engine, attackSource, ziel, { owner: vonOwner, heroIdx: vonHeroIdx, zoneSlot: vonSlot ?? -1 })) {   // Mecha Pilot Heinz: der Laser springt von Ziel zu Ziel
           engine._broadcastEvent('play_projectile_animation', {
             sourceOwner: vonOwner, sourceHeroIdx: vonHeroIdx, sourceZoneSlot: vonSlot,
             targetOwner: ziel.owner, targetHeroIdx: ziel.heroIdx,
@@ -274,6 +275,7 @@ module.exports = {
           engine._broadcastEvent('play_zone_animation', {
             type: 'arrow_impact', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: zielSlot,
           });
+          }
 
           const folge = voll !== null;
           if (folge) schaden = Math.ceil(voll / 2);

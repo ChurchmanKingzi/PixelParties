@@ -263,7 +263,7 @@ scene("chat_nathan", {
       { text: "\"That notebook. Evidence of what?\"", when: (s)=>!s.flags["chat_nathan_3"], steps: [
         { say: "rowan", text: "\"That notebook. Evidence of what?\"" },
         { say: "nathan", text: "\"You SAW that?\" He puts a hand flat over the pocket. \"You can't just see the notebook. You've got to earn the notebook.\"" },
-        { text: "He holds out for nearly four seconds." },
+        { text: "He holds out for the length of one gull." },
         { say: "nathan", text: "\"Fine, ONE page. Three majors, right? Red, gold, black. And thirty-eight of us came over on the boat. The captain said it, he counted twice. Thirty-eight doesn't go into three! So where do the other two go?\"" },
         LEARN("nathan_6"),
         { choice: [
@@ -315,7 +315,7 @@ scene("shop_nathan", {
   steps: [
     { say: "nathan", text: "\"SIX different dudes! Censpartan, Cykyran, Gorinthian, Harpthenean, Minocrete, Thebinxan, I can say them ALL, I practiced in the shower! You play one a turn and every dude is better for every OTHER dude on the table. It's basically Thanksgiving!\"" },
     LEARN("nathan_deck"),
-    { text: "Rowan's eyes have drifted out of focus. His lips are moving a half-second ahead of his voice." },
+    { text: "Your eyes have drifted out of focus. Your lips are moving a half-second ahead of your voice." },
     { say: "rowan", text: "\"…One of each at a time. Each one stronger per Counselor out. War Chest pays for the Gathering Place, so the new one acts the turn it lands.\"" },
     { say: "rowan", text: "\"Three or four out and the board does everything. Stuns. Doubled shots. Gold cannon.\" A breath. \"Over-commits every game. One sweep and the whole table goes at once. Right. *Right.*\"" },
     WITNESS(["nathan", "baylee"], "rowan_x_reads_decks"),
@@ -323,8 +323,9 @@ scene("shop_nathan", {
     { say: "baylee", text: "\"He's right.\"" },
     { say: "nathan", text: "\"He's — okay, he's right! But nobody sweeps! It's rude!\"" },
     { say: "rowan", text: "\"Somebody always sweeps. I'd keep a Counselor in hand until I knew they couldn't.\"" },
-    { say: "nathan", text: "\"A Counselor in HAND. Baylee! He said keep one in HAND! Nobody's ever told me that, they just tell me I'm loud!\"" },
-    { say: "nathan", text: "\"Hang on. How do you know my deck? You said it like a shopping list. You weren't even looking at me.\"" },
+    { say: "nathan", text: "\"A Counselor in HAND. Baylee! He said keep one in HAND! Like a SPARE! I've got a SPARE DUDE!\"" },
+    { when: (s)=>!s.flags["ferry_nathan_played"], say: "nathan", text: "\"Hang on. How do you know my deck? You said it like a shopping list. You weren't even looking at me.\"" },
+    { when: (s)=>!!s.flags["ferry_nathan_played"], say: "nathan", text: "\"Hang on. We've played ONE game. You didn't even SEE half of those! How do you know my deck like a shopping list?\"" },
     { choice: [
       { text: "\"Everybody knows it. Half the people I've played started out on it.\"", steps: [
         { say: "rowan", text: "\"Everybody knows it. Half the people I've played started out on it.\"" },
@@ -334,8 +335,10 @@ scene("shop_nathan", {
       { text: "\"I've played against it. Online, a lot.\"", steps: [
         { say: "rowan", text: "\"I've played against it. Online, a lot.\"" },
         WITNESS(["nathan", "baylee"], "rowan_x_plays_online"),
-        { say: "nathan", text: "\"Online! So you've beaten it?\"" },
-        { say: "rowan", text: "\"Mostly when they put all six down at once.\"" },
+        { when: (s)=>s.duels["ferry_nathan"] !== "won", say: "nathan", text: "\"Online! So you've beaten it?\"" },
+        { when: (s)=>s.duels["ferry_nathan"] === "won", say: "nathan", text: "\"Online! So I'm not even the FIRST?\"" },
+        { when: (s)=>s.duels["ferry_nathan"] !== "won", say: "rowan", text: "\"Mostly when they put all six down at once.\"" },
+        { when: (s)=>s.duels["ferry_nathan"] === "won", say: "rowan", text: "\"No. It's mostly the ones who put all six down at once.\"" },
         { say: "nathan", text: "\"I ALWAYS put all six down! It looks so good! It looks like a class photo!\"" },
         { say: "rowan", text: "\"It does. That's when I sweep.\"" },
         { say: "nathan", text: "\"…Okay, that hurt, and I'm writing it down.\" He is. He is delighted." },
@@ -344,7 +347,7 @@ scene("shop_nathan", {
       { text: "\"I read decklists the way other people count sheep.\"", steps: [
         { say: "rowan", text: "\"I read decklists the way other people count sheep.\"" },
         WITNESS(["nathan", "baylee"], "rowan_x_reads_decks"),
-        { say: "nathan", text: "\"That's the saddest thing I ever heard, and I respect it so much.\"" },
+        { say: "nathan", text: "\"That's TERRIBLE.\" He puts a hand on his heart. \"I respect it so much.\"" },
         { say: "baylee", text: "\"Does it work?\"" },
         { say: "rowan", text: "\"No. I just end up awake, with opinions.\"" },
         { say: "nathan", text: "\"That's ME! That's me every night! Rowan, we're the SAME!\"" },
@@ -436,8 +439,8 @@ scene("ferry_baylee", {
         { think: "I've been standing a little apart from thirty-seven people since dawn. With my face to the water." },
         AFF("baylee", 2, "Asked about the cows")
       ] },
-      { text: "\"People are harder. I'm a bit nervous about today, to be honest. First real table, first real people.\"", steps: [
-        { say: "rowan", text: "\"People are harder. I'm a bit nervous about today, to be honest. First real table, first real people.\"" },
+      { text: "\"People are harder. I'm a bit nervous about today, to be honest. A box is one thing. A real table's another.\"", steps: [
+        { say: "rowan", text: "\"People are harder. I'm a bit nervous about today, to be honest. A box is one thing. A real table's another.\"" },
         TELL("baylee", "rowan_x_first_table"),
         { say: "baylee", text: "\"Yup.\"" },
         { text: "A very long pause. The kind that has a cow in it, and a gate, and weather." },
@@ -532,7 +535,7 @@ scene("chat_baylee", {
     { flag: "baylee_from_farm" },
     NOTE("baylee", "From a dairy farm, north of everything."),
     { label: "top" },
-    { when: (s)=>!!s.flags["chat_baylee_1"]&&!!s.flags["chat_baylee_2"]&&!!s.flags["chat_baylee_3"]&&!!s.flags["chat_baylee_x"], flag: "chat_baylee_done", say: "baylee", text: "\"…That's about all I've got.\" A very small pause. \"Thanks for asking. Folks mostly don't.\"", end: true },
+    { when: (s)=>!!s.flags["chat_baylee_1"]&&!!s.flags["chat_baylee_2"]&&!!s.flags["chat_baylee_3"]&&!!s.flags["chat_baylee_x"], flag: "chat_baylee_done", say: "baylee", text: "\"…That's about all I've got.\" A very small pause. \"Meant to make it last the week.\"", end: true },
     { choice: [
       { text: "\"How long have you been playing, Baylee?\"", when: (s)=>!s.flags["chat_baylee_1"], steps: [
         { say: "rowan", text: "\"How long have you been playing, Baylee?\"" },
@@ -551,7 +554,7 @@ scene("chat_baylee", {
             { say: "rowan", text: "\"I don't think anyone who reads every line is slow.\"" },
             { say: "baylee", text: "\"…Yup.\"" },
             { text: "The sunburnt face does something complicated." },
-            { say: "baylee", text: "\"Nobody's said that.\"" },
+            { say: "baylee", text: "\"First one took me an evening. One card.\" It is, for Baylee, a speech. \"It was a good evening.\"" },
             AFF("baylee", 2, "Respected how he reads")
           ] },
           { text: "\"I skim. I've lost games to a word I skipped.\"", steps: [
@@ -598,7 +601,7 @@ scene("chat_baylee", {
           { text: "\"Huh. Well, good luck with it.\"", steps: [
             { say: "rowan", text: "\"Huh. Well, good luck with it.\"" },
             { say: "baylee", text: "\"Yup.\"" },
-            { text: "He nods, once, as if a gate had been shut. Nothing more seems to be coming through it." }
+            { text: "He nods, once, and goes back to looking at the water. That was the whole conversation, and he seems to have found it a good size." }
           ] }
         ] },
         { flag: "chat_baylee_2" },
@@ -658,9 +661,9 @@ scene("chat_baylee", {
             { say: "rowan", text: "\"Four-thirty. So you were up before the ship was.\"" },
             { say: "baylee", text: "\"Walked the deck. You were asleep on the bench under the lifeboat.\"" },
             TELL("baylee", "rowan_x_slept_on_deck"),
-            { say: "baylee", text: "\"Your bag had slid. Put it back under your arm. Didn't seem right to wake you for it.\"" },
+            { say: "baylee", text: "\"Your deck box was sliding out of your pocket. Put it back. Didn't seem right to wake you for it.\"" },
             LEARN("baylee_x_tucked_bag"),
-            { think: "He was looking after me an hour before he knew my name. And he reports it like closing a gate." },
+            { think: "He was looking after me hours before he knew my name. And he reports it like the weather." },
             { say: "rowan", text: "\"Thank you.\"" },
             { say: "baylee", text: "\"It was sliding.\"" },
             AFF("baylee", 2, "Said thank you")
@@ -714,7 +717,7 @@ scene("deck_baylee", {
 scene("mutter_baylee", {
   steps: [
     { when: (s)=>!!s.flags["deck_known_baylee"], end: true },
-    { text: "Rowan's eyes have gone somewhere a long way off. He talks to it, low and quick." },
+    { text: "Your eyes have gone somewhere a long way off. You talk to it, low and quick." },
     { say: "rowan", text: "\"…Güldefaber, Kit, Alex. Training. Performance. Stack the Summoning Magic until one Hero can call a Gigantisaur. Four Chimeras to close. Stomp each turn for every Hero beside a giant. Pier keeps the hand full.\" A beat. \"Slow. Honest. Heroes sit there for turns.\"" },
     TELL("baylee", "rowan_x_reads_decks"),
     { say: "baylee", text: "\"…Yup.\" A very long pause. \"You've seen it.\"" },
@@ -1137,10 +1140,10 @@ scene("deck_ed", {
         { end: true }
       ] }
     ] },
-    { when: ABOARD, text: "Rowan has stopped listening to the joke. His eyes are on the sea and his voice drops to a rapid undertone." },
-    { when: ASHORE, text: "Rowan has stopped listening to the joke. His eyes are on nothing in particular and his voice drops to a rapid undertone." },
+    { when: ABOARD, text: "You have stopped listening to the joke. Your eyes are on the sea and your voice drops to a rapid undertone." },
+    { when: ASHORE, text: "You have stopped listening to the joke. Your eyes are on nothing in particular and your voice drops to a rapid undertone." },
     { say: "rowan", text: "\"…Gold in, Monkee out. Cheeky hits, Nimble free, Resilient free. Non-Fungible pays when it comes and when it goes. Wealth. Treasure Chest. Golden Bananas.\"" },
-    { say: "rowan", text: "\"Real money goes onto Logan as Invest Counters, rolls over, deletes a Hero at end of turn. Smug Coin. Bamboo Shield.\" He frowns. \"Logan's the smallest Hero on the table. Freeze him and the bank stops. Right.\"" },
+    { say: "rowan", text: "\"Real money goes onto Logan as Invest Counters, rolls over, deletes a Hero at end of turn. Smug Coin. Bamboo Shield.\" A frown. \"Logan's the smallest Hero on the table. Freeze him and the bank stops. Right.\"" },
     { say: "ed", text: "\"Did he just say freeze my banker?\" He waves a hand in front of your face, with interest. \"Rowan? Can people DO that? He's not blinking.\"" },
     TELL("ed", "rowan_x_reads_decks"),
     { say: "rowan", text: "\"Only if someone's watching the gold.\"" },
@@ -1159,7 +1162,7 @@ scene("post_ed", {
     { say: "rowan", text: "\"That's the whole deck. Gathering Storm attaches to a Hero and keeps hitting three of your targets at the start of every turn.\"" },
     { say: "ed", text: "\"Three! Every turn! My bananas didn't stand a chance.\" He sits up. \"I gained a lot of gold, though. Did you see how much gold I gained?\"" },
     { say: "rowan", text: "\"I saw. If I hadn't destroyed Logan, that bank would have woken every Monkee at once.\"" },
-    { say: "ed", text: "\"So you were scared of it! A bit! That's the nicest thing anybody's said about my deck.\"" },
+    { say: "ed", text: "\"So you were scared of it! A bit! Of the BANK! Wait till I tell Dad you were scared of the *financial* part!\"" },
     { jump: "after" },
     { label: "lost" },
     { text: "Ed leaps up and does a lap of the rail, hat held on with one hand." },
@@ -1173,18 +1176,19 @@ scene("post_ed", {
     { say: "ed", text: "\"A floor AND a view! You drive a hard bargain!\"" },
     // Geschenk nach Rowans Sieg: Eds Glückskarte aus dem Hutband.
     { when: (s)=>s.duels["ferry_ed"]==="won", text: "He takes off the hat, feels round inside the band, and comes out with a card that has been folded once across the middle and flattened again, more or less." },
-    { when: (s)=>s.duels["ferry_ed"]==="won", say: "ed", text: "\"Here. Smug Coin. The card, not the money. When your Hero's about to go down, it drops to one instead. Once.\" He grins. \"It's lucky. It's been in the hat since I left home.\"" },
+    { when: (s)=>s.duels["ferry_ed"]==="won", text: "He does not hold it out. He leans over, flips up the lid of your deck box with one finger, drops the card in on top and shuts it again." },
+    { when: (s)=>s.duels["ferry_ed"]==="won", say: "ed", text: "\"There. Smug Coin. The card, not the money. When your Hero's about to go down, it drops to one instead. Once.\" He grins. \"It's lucky. It's been in the hat since I left home.\"" },
     { when: (s)=>s.duels["ferry_ed"]==="won", ...LEARN("ed_x_lucky_card") },
     { when: (s)=>s.duels["ferry_ed"]==="won", say: "ed", text: "\"You robbed the whole bank. You should get something out of the bank.\"" },
     { when: (s)=>s.duels["ferry_ed"]==="won", choice: [
-      { text: "\"Thanks, Ed. I'll keep it somewhere safer than a hat.\"", steps: [
-        { say: "rowan", text: "\"Thanks, Ed. I'll keep it somewhere safer than a hat.\"" },
-        { say: "ed", text: "\"There's nowhere safer than a hat!\" He jams it back on his head, slightly crooked, to prove it." },
+      { text: "Leave the lid shut.", steps: [
+        { text: "You leave the lid shut. It takes some leaving: the fold in the card is holding it open by about the thickness of a thumbnail." },
+        { say: "ed", text: "\"It'll settle! It settled in the hat!\" He jams the hat back on his head, slightly crooked, and feels round the empty band once. \"Weird. It's lighter.\"" },
         { card: "Smug Coin", rarity: "common", from: "ed", flag: "ed_gave_smug_coin" }
       ] },
-      { text: "\"Keep it in the hat. I think you're going to need it more than I am.\"", steps: [
-        { say: "rowan", text: "\"Keep it in the hat. I think you're going to need it more than I am.\"" },
-        { say: "ed", text: "\"…Yeah, probably.\" Cheerfully, as a matter of record. He slides it back into the band and pats it twice." },
+      { text: "\"That goes back in the hat. I think you're going to need it more than I am.\"", steps: [
+        { say: "rowan", text: "\"That goes back in the hat. I think you're going to need it more than I am.\"" },
+        { say: "ed", text: "\"…Yeah, probably.\" Cheerfully, as a matter of record. He fishes it out of your box, slides it back into the band and pats it twice." },
         { flag: "ed_gift_refused" }
       ] }
     ] },
@@ -1221,7 +1225,7 @@ scene("deck_georgie", {
         { end: true }
       ] }
     ] },
-    { text: "Rowan has gone very still. When he speaks it is to the middle distance, soft and fast." },
+    { text: "You have gone very still. When you speak it is to the middle distance, soft and fast." },
     { say: "rowan", text: "\"…Icy, Flaming, Shimmering eggs. Free, 1 HP. Worthless unless they break on your own turn. Asriel sacrifices one the turn it lands. Occultism, a hundred to anything.\"" },
     { say: "rowan", text: "\"Or they go into Green Dragoneer. Every sacrifice-summon, Rubin fires a Destruction Spell on top. Black-Thorn Dragon, and neither can be touched by Spells.\"" },
     { say: "rowan", text: "\"Ten Summoning Magic, because nobody starts with it. Luna turns burns into cards.\" A breath. \"Tight. Never wastes a trigger.\"" },
@@ -1230,7 +1234,7 @@ scene("deck_georgie", {
     { say: "georgie", text: "\"Nobody knows the order.\"" },
     { say: "rowan", text: "\"I saw it online. I've never seen it from this side.\"" },
     TELL("georgie", "rowan_x_reads_decks", "rowan_x_plays_online"),
-    { say: "georgie", text: "\"…It's the best part. Nobody asks about the best part.\"" },
+    { say: "georgie", text: "\"…It's the best part.\" She looks at the box in her hands. \"The dragons are only what happens afterwards.\"" },
     LEARN("georgie_like_5"),
     AFF("georgie", 1, "Knew the order of her deck"),
     DECK("georgie")
@@ -1440,7 +1444,7 @@ scene("chat_viktor", {
     { choice: [
       { text: "\"The rope, the compass, the boots. You didn't learn any of that at a card table.\"", when: (s)=>!s.flags["chat_viktor_1"], steps: [
         { say: "rowan", text: "\"The rope, the compass, the boots. You didn't learn any of that at a card table.\"" },
-        { say: "viktor", text: "\"Ice, one year. Then desert. Survey crews.\"" },
+        { say: "viktor", text: "\"Ice, one winter. Then desert. Survey crews.\"" },
         LEARN("viktor_4"),
         { say: "viktor", text: "\"You carry poles for people with degrees. You learn where not to put your feet.\"" },
         { choice: [
@@ -1629,7 +1633,7 @@ scene("isle_ed", {
     { when: (s)=>!!s.flags["placement_done"]&&!s.flags["placement_won"], say: "ed", text: "\"Hey, I could see your table from mine! Every round! Didn't go your way, huh. I forgot to keep score of mine. There was a bird in the dome.\"" },
     { when: (s)=>!!s.flags["placement_done"]&&!s.flags["placement_won"], ...TELL("ed", "rowan_x_placement_record") },
     { text: "He shifts his grip, and a small landslide of bark comes down past you. For a moment he is quiet, looking out over the roofs at the water." },
-    { say: "ed", text: "\"It's hot, though. Real hot. My horse would hate it. And tonight's the first night of my life I won't be able to hear a cow. Do you think that's going to be loud or quiet?\"" },
+    { say: "ed", text: "\"It's hot, though. Real hot. My horse would hate it. Last night was the first night of my life I couldn't hear a cow, and the engine covered for it. Tonight's the real one. Do you think that's going to be loud or quiet?\"" },
     LEARN("ed_x_never_away"),
     { choice: [
       { text: "\"Loud. The sea doesn't stop.\"", steps: [
@@ -1644,7 +1648,7 @@ scene("isle_ed", {
       ] }
     ] },
     { say: "ed", text: "\"Mama says supper's at six, and anybody who's up a tree at six doesn't get any. So that's my deadline. I've never had a deadline before!\"" },
-    NOTE("ed", "Was up a palm tree behind the bungalow row on his first afternoon. Has never spent a night out of earshot of a cow."),
+    NOTE("ed", "Was up a palm tree behind the bungalow row on his first afternoon. Had never spent a night out of earshot of a cow before the ferry."),
     { flag: "isle_ed_done" },
     CHAL_ASK("ed", "Leave him up the tree."),
     { time: 5 },

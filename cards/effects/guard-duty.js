@@ -34,12 +34,13 @@ async function ablageMischenErlaubt(engine, p) {
 module.exports = {
   // ★ FIZZELT die Karte (Wirker beim Auflösen handlungsunfähig, v1328) oder wird sie NEGIERT (Kette), war sie GESPIELT → Stempel (Engine: `_noteFizzledPlay`;
   // Spielgestalter-Entscheidung 16.11.2026: ein Einmal-Limit ist mit dem Beginn der Aktivierung verbraucht).
-  onFizzledPlay: ({ gs, pi }) => { if (!gs[ONCE_PER_GAME_KEY]) gs[ONCE_PER_GAME_KEY] = {}; gs[ONCE_PER_GAME_KEY][pi] = true; },
+  onFizzledPlay: ({ gs, pi, limitBleibt }) => { if (limitBleibt) return; if (!gs[ONCE_PER_GAME_KEY]) gs[ONCE_PER_GAME_KEY] = {}; gs[ONCE_PER_GAME_KEY][pi] = true; },
 
   inherentAction: true, // Free additional Action — no main-action cost.
   // Shuffles discard pile back into deck — flagged for "No Retreat!"
   // detection.
   shufflesFromHandOrDiscardIntoDeck: true,
+  shufflesIntoDeckIf: (gs, pi) => (gs.players[pi]?.discardPile || []).length > 0,   // No Retreat!: leere Ablage = es gibt nichts zu mischen
 
   // Als Ruling (Al 26.10.): „Die Karte soll nur spielbar sein, wenn der Discard Pile auch ins eigene Deck gemischt werden darf. Sperre beim Gegner ist
   // egal." — unspielbar (ausgegraut, nichts verbraucht), solange die EIGENE Ablage nicht ins eigene Deck zurück darf: Zurückmisch-Sperre (Hatusbal,
@@ -74,17 +75,25 @@ module.exports = {
       // Step 1: caster's discard → caster's main deck, then shuffle.
       const myDp = ps.discardPile || [];
       if (myDp.length > 0 && await ablageMischenErlaubt(engine, pi)) {
-        const moved = myDp.length;
         // Engine-direkt: die ganze Ablage über die Stapel-Schicht (Entnahme von oben, `_bypassPileLock`/`_bypassDiscardLock` wie bisher: die
         // Freigabe `ablageMischenErlaubt` steht schon davor) und ins Deck mischen. Die Ablage bleibt dasselbe Array (Wildur, Forsaken; A04-cute-08).
         const namen = [];
-        while (myDp.length > 0) { const t = engine.takeFromPileSync(ps, 'discard', myDp.length - 1, { source: 'Guard Duty', _bypassPileLock: true, _bypassDiscardLock: true }); if (!t) break; namen.unshift(t.name); }
-        engine.legeInStapel(ps, 'deck', namen, { mischen: true });
+        // Spells, die gerade aus der Ablage gewirkt werden (Chaos-Diamond), liegen dort nur zur Ansicht: sie kommen erst NACH Guard Duty in die Ablage und bleiben (Spielgestalter 22.12.2026).
+        const wartend = gs._ablageWartet?.pi === pi ? [...gs._ablageWartet.namen] : [];
+        const bleibt = (n) => { const i = wartend.lastIndexOf(n); if (i < 0) return false; wartend.splice(i, 1); return true; };
+        for (let i = myDp.length - 1; i >= 0; i--) {
+          if (bleibt(myDp[i])) continue;
+          const t = engine.takeFromPileSync(ps, 'discard', i, { source: 'Guard Duty', _bypassPileLock: true, _bypassDiscardLock: true });
+          if (!t) break;
+          namen.unshift(t.name);
+        }
+        const moved = namen.length;
+        if (moved > 0) engine.legeInStapel(ps, 'deck', namen, { mischen: true });
         engine.log('guard_duty_shuffle_self', { player: ps.username, moved });
         // Hatusbals Bonus: diese Karte geht an `actionRecycleCards`
         // vorbei (sie schiebt die GANZE Ablage in einem Rutsch), meldet
         // ihren Effekt also selbst.
-        await engine.noteShuffledBack(pi, moved, CARD_NAME);
+        if (moved > 0) await engine.noteShuffledBack(pi, moved, CARD_NAME);
       }
 
       // Step 2: prompt opponent (yes/no). Fizzle silently if opp's

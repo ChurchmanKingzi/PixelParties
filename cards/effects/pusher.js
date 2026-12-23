@@ -114,6 +114,7 @@ module.exports = {
       await engine._delay(FLING_DUR);
 
       // ── Damage resolves as the Creature lands ──
+      const koStand = engine.koStand(inst);
       if (inst) {
         await engine.actionDealCreatureDamage(
           attackSource, inst, finalDmg, 'attack',
@@ -125,7 +126,7 @@ module.exports = {
       // "If this damage defeats the Creature" — gone from its Support
       // Zone or at ≤0 HP (Cute Angel Molinda's currentHp<=0 read).
       const defeated = !inst
-        || inst.zone !== 'support'
+        || engine.besiegtSeit(inst, koStand)   // auch eine sofort wiederbelebte Creature war besiegt
         || (inst.counters?.currentHp ?? 1) <= 0;
       if (!defeated) { engine.sync(); return; }
 

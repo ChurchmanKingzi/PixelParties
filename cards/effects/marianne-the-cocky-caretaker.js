@@ -30,7 +30,7 @@
 //  CPU: Übernahme wird angeboten, sobald es Ziele gibt (alle wählbaren, bis zum Limit); die Zusatz-Beschwörung nutzt der gewöhnliche Beschwörungsweg.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Marianne, the Cocky Caretaker';
 const MAX_ZIELE = 3;
@@ -57,7 +57,7 @@ function freieZonen(engine, ctx, name = null) {
       .map(z => ({ heroIdx, slotIdx: z.slotIdx, label: z.label, ...(z.shared ? { shared: true, stackDepth: z.stackDepth } : {}) }));
   }
   const out = [];
-  for (let z = 0; z < 3; z++) {
+  for (let z = 0; z < kreaturZonenZahl(ps.supportZones?.[heroIdx]); z++) {
     if (!engine.supportSlotBelegt(seite, heroIdx, z)) out.push({ heroIdx, slotIdx: z, label: `${hero.name} — Slot ${z + 1}` });
   }
   return out;
@@ -135,7 +135,7 @@ function gewaehren(ctx) {
   const pi = ctx.cardOwner;
   if (engine.gs.activePlayer !== pi) return;
   const marianne = marianneVon(ctx);
-  if (!marianne?.name || marianne.hp <= 0) return;
+  if (!marianne?.name) return;   // auch gefroren oder besiegt: die Erlaubnis besteht laufend und greift, sobald sie wieder handeln kann
   const seite = ctx.cardHeroOwner ?? pi;
   const inst = engine.cardInstances.find(c => c.zone === 'hero' && c.owner === seite && c.heroIdx === ctx.cardHeroIdx);
   if (!inst) return;
@@ -146,6 +146,8 @@ function gewaehren(ctx) {
 
 module.exports = {
   activeIn: ['hero'],
+  bypassStatusFilterHooks: ['onTurnStart'],
+  bypassDeadHeroFilterHooks: ['onTurnStart'],
   heroEffect: true,
   // „take permanent control" — Boris-Sperre (Kontroll-Übernahme) gilt wie bei Molinda.
   takesControlOfTargets: true,

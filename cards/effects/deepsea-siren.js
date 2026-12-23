@@ -20,23 +20,17 @@
 //      so the "Linked" StatusBadge renders on
 //      both cards and its tooltip names the
 //      partner.
-//    • Damage forwarding runs in
-//      beforeCreatureDamageBatch (NOT afterDamage
-//      / afterCreatureDamageBatch) so the hook
-//      fires while Siren is still tracked. For
-//      creature-linked targets we push a mirror
-//      entry into the same batch; for hero-linked
-//      targets we deal true damage inline. If
-//      this hit would kill Siren AND the source
-//      is an opponent, the mirror is upgraded to
-//      lethal so the linked target dies alongside
-//      Siren.
-//    • onCardLeaveZone fires for non-damage
-//      destruction paths (Poltergeister etc.) and
-//      cleans up the linked-target flags there.
-//      For damage death the flags are cleared
-//      inside the batch hook at the moment the
-//      mirror fires. 1 per turn.
+//    • Damage forwarding: engine contract
+//      `schadenGenommen` (called with the amount
+//      the Siren REALLY takes, after halving,
+//      shields and negation). Creature targets get
+//      a mirror entry in the same batch, Heroes
+//      true damage of the same amount.
+//    • The defeat link runs in onCreatureDeath,
+//      only if an opponent's card or effect
+//      defeated the Siren (damage or destroy).
+//    • onCardLeaveZone clears the badges on the
+//      linked target. 1 per turn.
 // ═══════════════════════════════════════════
 
 const {
@@ -65,7 +59,7 @@ function _resolveLinkedTarget(engine, inst) {
     const linkedInst = engine.cardInstances.find(x =>
       x.id === c._sirenLinkInstId && x.zone === 'support'
     );
-    if (linkedInst && linkedInst.id !== inst.id) {
+    if (linkedInst && linkedInst.id !== inst.id && !engine.kreaturImAbgang?.(linkedInst)) {   // fällt sie im selben Treffer schon (Kette Siren → Siren), stirbt sie nicht ein zweites Mal
       return { type: 'creature', inst: linkedInst, owner: linkedInst.owner };
     }
     return null;
@@ -119,6 +113,38 @@ module.exports = {
   getBouncePlacementTargets: getBouncePlacementTargetsList,
   beforeSummon: tryBouncePlace,
   canSummon: (ctx) => canSummonPerTurnLimit(ctx, CARD_NAME),
+  playLimitKey: `deepsea-summon:${CARD_NAME}`,   // „You can only summon 1 … per turn": jeder Eintritt zählt, auch negiert
+
+  /**
+   * „All damage this Creature takes is also dealt to the chosen target": der Schaden steht hier fest (Engine-Vertrag `schadenGenommen`, nach Negation/Halbierung/Schilden) und geht in
+   * gleicher Höhe weiter. Den Tod der Siren gibt `onCreatureDeath` weiter — nur wenn sie WIRKLICH fällt und eine gegnerische Karte sie besiegt.
+   */
+  async schadenGenommen(engine, selfInst, e, entries) {
+    const linked = _resolveLinkedTarget(engine, selfInst);
+    const amount = e.amount || 0;
+    if (!linked || amount <= 0) return;
+    _fireMusicNotes(engine, selfInst);
+    if (linked.type === 'creature') {
+      _fireMusicNotes(engine, linked.inst);
+      if (!linked.inst.counters.currentHp) {
+        const cd = engine._getCardDB()[linked.inst.name];
+        linked.inst.counters.currentHp = linked.inst.counters.maxHp ?? cd?.hp ?? 0;   // engine-direkt-ok: nur Initialisierung des ungesetzten currentHp auf das Maximum (kein Wertwechsel) für die Schadensrechnung
+      }
+      entries.push({
+        inst: linked.inst, amount, type: e.type || 'other',
+        source: selfInst, sourceOwner: engine.kontrolleurVon(selfInst),
+        canBeNegated: false, cancelled: false, // true damage, bypasses gate / immunity / buffs
+      });
+    } else {
+      _fireMusicNotesHero(engine, linked.owner, linked.heroIdx);
+      await engine.actionDealTrueDamage(selfInst, linked.hero, amount, { type: e.type || 'other' });
+    }
+    engine.log('siren_link_mirror', {
+      siren: selfInst.name, target: linked.type === 'hero' ? linked.hero.name : linked.inst.name, amount,
+    });
+  },
+
+  einsatzDauerHooks: ['beforeCreatureDamageBatch', 'onCreatureDeath', 'onCardLeaveZone'],   // die Bindung des On-Summon-Effekts (wie an Deepsea Monstrosity) wirkt auch an Soul Shard Sah
 
   hooks: {
     onPlay: async (ctx) => {
@@ -193,79 +219,6 @@ module.exports = {
       engine.sync();
     },
 
-    beforeCreatureDamageBatch: async (ctx) => {
-      const engine = ctx._engine;
-      const selfInst = ctx.card;
-      const entries = ctx.entries || [];
-      if (entries.length === 0) return;
-
-      // Iterate a snapshot so mirror entries we push don't re-trigger.
-      const snapshot = [...entries];
-      for (const e of snapshot) {
-        if (!e.inst || e.inst.id !== selfInst.id) continue;
-        if (e.cancelled) continue;
-        const amount = e.amount || 0;
-        if (amount <= 0) continue;
-
-        const linked = _resolveLinkedTarget(engine, selfInst);
-        if (!linked) continue;
-
-        const sourceOwner = e.sourceOwner ?? -1;
-        const isEnemy = sourceOwner >= 0 && sourceOwner !== selfInst.owner;
-        const currentHp = selfInst.counters.currentHp ?? 0;
-        const willDie = currentHp - amount <= 0;
-
-        // Music-note flourish on both cards each time Siren takes a hit.
-        _fireMusicNotes(engine, selfInst);
-        if (linked.type === 'creature') _fireMusicNotes(engine, linked.inst);
-        else _fireMusicNotesHero(engine, linked.owner, linked.heroIdx);
-
-        // Mirror damage to the linked target.
-        if (linked.type === 'creature') {
-          // Initialize currentHp on the mirrored entry's inst the same way
-          // the batch loop initialized the original entries, so the newly-
-          // appended entry's damage math doesn't NaN.
-          if (!linked.inst.counters.currentHp) {
-            const cd = engine._getCardDB()[linked.inst.name];
-            linked.inst.counters.currentHp = linked.inst.counters.maxHp ?? cd?.hp ?? 0;   // engine-direkt-ok: nur Initialisierung des ungesetzten currentHp auf das Maximum (kein Wertwechsel) für die Schadensrechnung
-          }
-          const linkedHp = linked.inst.counters.currentHp ?? 1;
-          // If the hit kills Siren AND was from an opponent, escalate the
-          // mirror to a lethal amount so the linked creature dies too.
-          const mirrorAmount = (willDie && isEnemy) ? Math.max(amount, linkedHp) : amount;
-          entries.push({
-            inst: linked.inst,
-            amount: mirrorAmount,
-            type: e.type || 'other',
-            source: selfInst,
-            sourceOwner: selfInst.owner,
-            canBeNegated: false, // true damage, bypasses gate / immunity / buffs
-          });
-        } else if (linked.type === 'hero') {
-          await ctx.dealTrueDamage(linked.hero, amount, e.type || 'other');
-          if (willDie && isEnemy && linked.hero.hp > 0) {
-            await ctx.dealTrueDamage(linked.hero, linked.hero.hp, 'creature');
-          }
-        }
-
-        // ★ W16b (A02-deepsea-27): der Tod-Teil ist im Schadenspfad erledigt (Spiegeltreffer auf Gegner-Kill) — `onCreatureDeath`
-        // darf ihn nicht ein zweites Mal auslösen.
-        if (willDie && isEnemy) selfInst.counters._sirenKillDone = true;
-
-        // If Siren is about to die, the linked target's "Linked" badge
-        // becomes stale — clear it now since onCardLeaveZone won't fire
-        // on an untracked Siren.
-        if (willDie) {
-          _clearLinkFlags(engine, linked);
-        }
-
-        engine.log('siren_link_mirror', {
-          siren: selfInst.name, target: linked.type === 'hero' ? linked.hero.name : linked.inst.name,
-          amount, willDie, isEnemy,
-        });
-      }
-    },
-
     // ★ W16b (A02-deepsea-27, Text „When this Creature is defeated by an opponent's card or effect, also defeat the chosen target"):
     // auch Besiegen-/Zerstören-Effekte (Deepsea Reaper, `actionDestroyCard`) geben den Tod weiter, nicht nur tödlicher Schaden
     // (der bleibt im Schadenspfad oben; `_sirenKillDone` verhindert die Doppelung). Muster Ghoul Guard (eigene Instanz, Quelle = Gegner).
@@ -298,11 +251,7 @@ module.exports = {
       engine.sync();
     },
 
-    // Fires only for non-damage destruction paths (Poltergeister, Silver
-    // Bell, etc.) — in the damage path Siren is untracked before
-    // onCardLeaveZone runs, so we clean up there instead (above). This
-    // covers the destroy-without-damage case so the linked target's
-    // badge doesn't linger after Siren vanishes.
+    // Die Siren geht: Abzeichen am verbundenen Ziel löschen.
     onCardLeaveZone: async (ctx) => {
       if (ctx.fromZone !== 'support') return;
       const selfInst = ctx.card;

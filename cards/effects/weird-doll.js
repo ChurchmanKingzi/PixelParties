@@ -241,7 +241,7 @@ function _enumerateControlledAbilities(gs, pi, engine) {
       const h = myPs.heroes[hi];
       if (!h?.name) continue;
       // Own hero charmed away by the opponent — they currently control it.
-      if (h.charmedBy != null && h.charmedBy !== pi) continue;
+      if ((h.charmedBy ?? h.permaControlBy ?? pi) !== pi) continue;
       _pushHeroAbilities(myPs, hi, pi, out, engine);
     }
   }

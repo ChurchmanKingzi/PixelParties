@@ -63,12 +63,15 @@ function legaleZiele(gs, pi, engine) {
   const ps = gs.players[pi];
   if (!ps || !engine?.heroHasAscendedForm) return [];
   const raus = [];
+  // Wirte nach den Regeln des Anlegens (`candidateHosts`): ein per Golden Apple geliehener Held ist immun gegen eigene Karten und keiner.
+  const wirte = new Set(attachmentHostsFor(gs, pi, engine, { anhaengsel: CARD_NAME }).map(h => `${h.owner}:${h.heroIdx}`));
   // W25a (N1-11, Al 21.10.2026: „geht immer nach aktueller Kontrolle"): „a Hero you control" = `heroesControlledBy` — der abgegebene eigene
   // Held faellt heraus, ein uebernommener Gegnerheld (mit Recht `ausruesten`, siehe `candidateHosts`) zaehlt mit. Schluessel `Brettseite:Index`.
   for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
     if (!hero?.name || hero.hp <= 0) continue;
-    if (findFreeSlot(gs.players[physOwner], hi) < 0) continue;
+    if (findFreeSlot(gs.players[physOwner], hi) < 0 && require('./_moana-shared').anlegePlaetze(engine, physOwner, hi, CARD_NAME).length === 0) continue;   // mit Tempeste Moana auch Zusatzzonen
     if (!engine.heroHasAscendedForm(hero.name)) continue;
+    if (!wirte.has(`${physOwner}:${hi}`)) continue;
     raus.push(`${physOwner}:${hi}`);
   }
   return raus;
@@ -82,7 +85,7 @@ function legaleZiele(gs, pi, engine) {
  */
 function heroHasAwakening(engine, pi, heroIdx) {
   return engine.cardInstances.some(c =>
-    c.owner === pi && c.zone === 'support' && c.heroIdx === heroIdx
+    c.owner === pi && c.zone === 'support' && !c.faceDown && c.heroIdx === heroIdx
     && c.name === CARD_NAME);
 }
 

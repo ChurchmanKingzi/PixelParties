@@ -32,6 +32,7 @@
 //  `_creaturesSummonedThisTurn`.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const CHAORC_ARCHETYPE = 'Chaorcs';
 const CANNON_FODDER = 'Chaorc Cannon Fodder';
 
@@ -56,7 +57,9 @@ function isChaorcCreature(name, engine) {
  */
 function chaorcSacrificeFilter(engine) {
   const turn = engine.gs.turn;
-  return (c) => c.inst.turnPlayed !== turn || c.cardName === CANNON_FODDER;
+  // Spielgestalter 23.12.2026: ein negierter Cannon Fodder hat seine Ausnahme nicht.
+  const negiert = (inst) => !!(inst.counters?.negated || inst.counters?.nulled) && !engine._creatureNegationProof?.(inst);
+  return (c) => c.inst.turnPlayed !== turn || (c.cardName === CANNON_FODDER && !negiert(c.inst));
 }
 
 /**
@@ -84,7 +87,7 @@ function firstFreeSupportSlot(engine, pi, heroIdx, name = null, sharer = pi) {
     return z ? z.slotIdx : -1;
   }
   const zones = engine.gs.players[pi]?.supportZones?.[heroIdx] || [];
-  for (let z = 0; z < 3; z++) {
+  for (let z = 0; z < kreaturZonenZahl(zones); z++) {
     if ((zones[z] || []).length === 0) return z;
   }
   return -1;
@@ -99,9 +102,10 @@ function firstFreeSupportSlot(engine, pi, heroIdx, name = null, sharer = pi) {
  * left the board through its own removal.
  *
  * `inst` may be a live CardInstance or a lightweight {name, owner,
- * heroIdx, zoneSlot, id} death-info object.
+ * heroIdx, zoneSlot, id} death-info object. `platz` = {seite, heroIdx, zoneSlot} when the instance itself
+ * no longer knows the zone it left (Rider Warg's own removal).
  */
-async function treatAsSacrificed(engine, inst, ownerPi, sourceName) {
+async function treatAsSacrificed(engine, inst, ownerPi, sourceName, platz = null) {
   if (!inst) return;
   // The per-turn tally + `_sacrificedTurn` stamp are applied centrally in
   // `runHooks(onCreatureSacrificed)` below — don't increment here (would
@@ -115,6 +119,7 @@ async function treatAsSacrificed(engine, inst, ownerPi, sourceName) {
     source: { name: sourceName, owner: ownerPi, heroIdx: inst.heroIdx ?? -1 },
     _skipReactionCheck: true,
     _treatedAsSacrifice: true,
+    opferPlatz: platz || { seite: inst.owner ?? ownerPi, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot },
   });
 }
 
@@ -139,7 +144,7 @@ function isOwnSacrifice(ctx, pi) {
   if (!sac) return false;
   if (ctx.card?.id != null && sac.id === ctx.card.id) return false;
   if ((sac.controller ?? sac.owner) !== pi) return false;
-  const srcOwner = ctx.source?.owner ?? ctx.source?.controller;
+  const srcOwner = ctx.source?.controller ?? ctx.source?.owner;
   return srcOwner == null || srcOwner === pi;
 }
 

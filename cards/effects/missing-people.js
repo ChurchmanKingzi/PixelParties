@@ -21,7 +21,7 @@
 //  ── ENTFERNEN VOM BRETT ───────────────────────────────────────────
 //  Das ist ein FREMDER Zugriff auf eine gegnerische Support Zone.
 //  „Defending the Gate" schuetzt davor und wird deshalb ausdruecklich
-//  gefragt (`_isGateShielded`), bevor irgendetwas passiert — die Regel
+//  gefragt (`supportKarteGeschuetzt`), bevor irgendetwas passiert — die Regel
 //  zu Support-Zonen-Effekten verlangt das von jeder Karte, die dort
 //  etwas wegnimmt. Eine fertige „Brett → Deck"-Primitive gibt es nicht
 //  (`actionMoveCard` kennt kein Deck-Ziel), deshalb derselbe Ablauf wie
@@ -58,6 +58,7 @@ function gegnerCreatures(engine, pi) {
     if (inst.counters?.treatAsEquip) continue;
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
     if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (inst.counters?.immovable || engine.isOmniImmune?.(inst, pi)) continue;   // Cardinal Beasts: „unaffected by all cards and effects"
     out.push(inst);
   }
   return out;
@@ -103,14 +104,15 @@ module.exports = {
         confirmClass: 'btn-info',
         dealsDamage: false,
         cancellable: true,
+        condition: (t) => t.type !== 'equip' || !t.cardInstance || kandidaten.includes(t.cardInstance),
       });
       if (!ziel || ziel.type !== 'equip') return;
 
       const inst = ziel.cardInstance || engine.kreaturAnBrett(ziel.owner, ziel.heroIdx, ziel.slotIdx);   // Z1/W5a: Ziel-IDs nennen die BRETTSEITE
-      if (!inst) return;
+      if (!inst || inst.counters?.immovable || engine.isOmniImmune?.(inst, pi)) return;
 
       // „Defending the Gate" schuetzt die Support Zones des Gegners.
-      if (engine._isGateShielded(inst.controller ?? inst.owner)) {
+      if (await engine.supportKarteGeschuetzt(inst, CARD_NAME, pi)) {
         engine.log('destroy_blocked', { card: inst.name, reason: 'Defending the Gate' });
         return;
       }
@@ -130,6 +132,8 @@ module.exports = {
       const seite = engine.physicalSide(inst);      // wo die Karte liegt: Brettseite (eine gestohlene Kreatur bleibt in der Zone des Besitzers, S03-04)
       const bPs = gs.players[besitzer];
       const sPs = gs.players[seite];
+
+      if (await engine.sonderwegHeimgeholt(inst, { toZone: 'deck', source: { name: CARD_NAME, owner: pi }, sourceOwner: pi })) { engine.sync(); return; }   // Homecoming: zurück auf die Hand statt ans Deckende
 
       const istToken = engine.isTokenCard(inst);   // W5a (S03-05, Al 14.10.2026): ein Token ist ein legales Ziel, verschwindet aber vollstaendig (echte Karte darunter wird gelöscht)
       engine._broadcastEvent('play_pile_transfer', {

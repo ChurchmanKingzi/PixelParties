@@ -37,6 +37,7 @@ const { loadCardEffect } = require('./_loader');
 
 // v875: Namensvergleiche ueber den BASISNAMEN (siehe CARD_API).
 const { baseCardName, hasCardType } = require('./_hooks');
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const CARD_NAME = 'Fairy Queen Crestina, the Creation Fairy';
 const PICKS = 3;
 
@@ -77,7 +78,7 @@ module.exports = {
       // Styx 28.9.: Crestina selbst (Brettseite), Hand/Deck beim Kontrolleur.
       const hero = ctx.attachedHero ?? gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[heroIdx];
       if (!hero?.name || hero.hp <= 0) return;
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       // Hand-locked: card couldn't land in hand anyway.
       if (ps.handLocked) return;

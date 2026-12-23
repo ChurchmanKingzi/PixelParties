@@ -110,13 +110,14 @@ module.exports = {
       await engine._delay(520);
     }
 
-    await engine.actionPlaceCreature(fund.name, ownerIdx, heroIdx, slot, {
+    const gelegt = await engine.actionPlaceCreature(fund.name, ownerIdx, heroIdx, slot, {
       source: fund.from === 'hand' ? 'hand' : 'deck',
       sourceName: CARD_NAME,
       animationType: 'poison_splash',
       ...(seite !== ownerIdx ? { heldSeite: seite } : {}),
       ...(fund.from === 'deck' ? { hookExtras: engine.deckHookExtras() } : {}),   // v1393
     });
+    if (!gelegt && fund.from === 'deck') engine.returnToPile(ps, 'deck', fund.name);   // abgelehnt (Beschwörungssperre …): Karte zurück
     if (fund.from === 'deck') engine.shuffleDeck(ownerIdx, 'main');
 
     // Das Gift der frisch gelegten Paraseed (der Eintritts-Hook legt

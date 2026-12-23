@@ -80,7 +80,7 @@ module.exports = {
       // Meine Kreatur …
       if ((opfer.controller ?? opfer.owner) !== pi) return;
       // … und MEIN Opfer.
-      const opfernder = ctx.source?.owner ?? ctx.source?.controller;
+      const opfernder = ctx.source?.controller ?? ctx.source?.owner;
       if (opfernder != null && opfernder !== pi) return;
 
       const hp = aktuelleHp(engine, opfer);

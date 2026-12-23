@@ -31,10 +31,12 @@ const PRO_KREATUR = 50;
 /** Offene Creatures im Brett, die `pi` kontrolliert. */
 function kreaturenVon(engine, pi) {
   const db = engine._getCardDB();
+  const eigenesGesperrt = engine.shuffleBackIntoOwnDeckBlocked(pi);   // Hatusbal beim Gegner: nichts ins eigene Deck
   return engine.cardInstances.filter(inst => {
     if (inst.zone !== 'support' || inst.faceDown) return false;
     if ((inst.controller ?? inst.owner) !== pi) return false;
-    if (inst.counters?.immovable) return false;
+    if (inst.counters?.immovable || engine.isOmniImmune?.(inst, pi)) return false;   // Cardinal Beasts: „unaffected by all cards and effects"
+    if (eigenesGesperrt && engine.kartenBesitzerVon(inst) === pi) return false;
     const cd = engine.getEffectiveCardData(inst) || db[inst.name];
     return !!cd && hasCardType(cd, 'Creature');
   });
@@ -150,6 +152,7 @@ async function ausloesen(engine, e) {
 }
 
 module.exports = {
+  shufflesFromBoardIntoDeck: true,   // No Retreat!
   faelligAbarbeiten,
   neverMultiTarget: true,   // „can never hit more than 1 target" (Text-Wächter `scripts/checks/check-never-multi-target.js`)
   // Blinded (und jeder andere Status) ist beim verzögerten Schaden EGAL — die Creatures treffen, nicht der Held (Spielgestalter-Entscheidung). Gilt NUR während der Auslösung,
@@ -194,7 +197,10 @@ module.exports = {
       for (const inst of insts) {
         if (inst.zone !== 'support') continue;
         const besitzer = inst.originalOwner != null ? inst.originalOwner : inst.owner;
-        const ok = await bounceToDeck(engine, inst, 'top', CARD_NAME, { flightStyle: null, delayMs: 350, flightSfx: 'draw', landSfx: 'placement' });
+        // „Would be affected by a card or effect" (Cool Rescuer Monia & Co.): eine geschützte Creature bleibt stehen und zählt nicht.
+        if (!(await engine.kreaturBetroffen(inst, 'move', { name: CARD_NAME, owner: pi }, { sourceOwner: pi, detail: 'to_deck' }))) continue;
+        if (inst.zone !== 'support') continue;
+        const ok = await bounceToDeck(engine, inst, 'top', CARD_NAME, { flightStyle: null, delayMs: 350, flightSfx: 'draw', landSfx: 'placement', sourceOwner: pi });
         // Ankhota / Bottomless Sand Hole: die Creature kam in den GELÖSCHT-Stapel statt ins Deck — sie zählt trotzdem (sie hat das Brett verlassen), der Ansturm kommt dann aus dem Gelöscht-Stapel.
         if (ok && !engine.cardInstances.includes(inst)) { n++; decks.add(besitzer); karten.push({ name: inst.name, deck: besitzer, ...(inst._ankhotaGeloescht ? { geloescht: true } : {}) }); }   // wirklich vom Brett (Instanz ausgetragen)
       }
@@ -206,6 +212,7 @@ module.exports = {
       }
       engine.log('expedition_armed', { player: ps.username, returned: n, armedOnTurn: gs.turn });
       engine.sync();
+      await engine.noteShuffledBack(pi, karten.filter(k => k.deck === pi && !k.geloescht).length, CARD_NAME);   // Hatusbals Bonus
     },
   },
 };

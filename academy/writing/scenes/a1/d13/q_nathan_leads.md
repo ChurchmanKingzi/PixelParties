@@ -36,15 +36,15 @@ Klein und menschlich: Jeder hat einen eigenen Grund, sich zu schämen oder zu sc
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (8, zusammen ~1223 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (8, zusammen ~1253 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_nathan_l_trixie` — 71-q-nathan.js:177 · ~189 Wörter
 - `q_nathan_l_ed` — 71-q-nathan.js:199 · ~144 Wörter
-- `q_nathan_l_sammy` — 71-q-nathan.js:219 · ~133 Wörter
-- `q_nathan_l_hedda` — 71-q-nathan.js:240 · ~185 Wörter
-- `q_nathan_l_tomi` — 71-q-nathan.js:262 · ~243 Wörter
-- `q_nathan_l_dex` — 71-q-nathan.js:294 · ~153 Wörter
-- `q_nathan_l_mama` — 71-q-nathan.js:316 · ~73 Wörter
-- `q_nathan_l_gideon` — 71-q-nathan.js:328 · ~103 Wörter
+- `q_nathan_l_sammy` — 71-q-nathan.js:219 · ~152 Wörter
+- `q_nathan_l_hedda` — 71-q-nathan.js:241 · ~186 Wörter
+- `q_nathan_l_tomi` — 71-q-nathan.js:263 · ~243 Wörter
+- `q_nathan_l_dex` — 71-q-nathan.js:295 · ~163 Wörter
+- `q_nathan_l_mama` — 71-q-nathan.js:317 · ~73 Wörter
+- `q_nathan_l_gideon` — 71-q-nathan.js:329 · ~103 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_trixie_post_placement` in Freetime trixie
@@ -72,7 +72,7 @@ Klein und menschlich: Jeder hat einen eigenen Grund, sich zu schämen oder zu sc
 - aufgerufen von `talkw_eve_trixie_beach` in Freetime eve
 - aufgerufen von `talkw_eve_trixie_week2` in Freetime eve
 - aufgerufen von `talkw_ed_post_placement` in Freetime ed
-- … und 147 weitere
+- … und 148 weitere
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - nichts
@@ -126,7 +126,7 @@ Klein und menschlich: Jeder hat einen eigenen Grund, sich zu schämen oder zu sc
 - Rowan erfährt gideon_x_brant_iou („He holds two of Brant Kessler's IOUs: 'I find it useful to be owed.' What for, he does no…“) (`q_nathan_l_gideon`)
 - Notiz gideon: „Holds two of Brant Kessler's IOUs. Wouldn't say what for.“ (`q_nathan_l_gideon`)
 
-**Figuren (Anzahl Redezeilen):** tomi (10), dex (7), trixie (6), sammy (6), ed (5), hedda (5), gideon (4), odalys (2)
+**Figuren (Anzahl Redezeilen):** tomi (10), dex (8), trixie (6), sammy (6), ed (5), hedda (5), gideon (4), odalys (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `tobias_6` („Things that went missing from the bully of Rare Hall have a way of tu…“) → `q_tobias_e2` (Tag 9–39, „Keeley 0 – The whole rule (tobias_e2)“)

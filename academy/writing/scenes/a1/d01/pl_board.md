@@ -32,7 +32,7 @@ Informativ, mit kleinen Beobachtungen am Rand.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~286 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pl_board` — 47-placement-afternoon.js:338 · ~286 Wörter
+- `pl_board` — 47-placement-afternoon.js:343 · ~286 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

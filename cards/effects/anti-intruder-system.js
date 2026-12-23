@@ -94,12 +94,13 @@ async function zurueckMischen(engine, pi, cardName) {
   engine.log('anti_intruder_reveal', { player: ps.username, card: cardName });
   await engine._delay(700);
   if (!ps.hand.includes(cardName)) return;            // die Karte hat die Hand schon verlassen (Reaktion auf das Aufdecken)
-  if (require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi)) {   // Distracting Crystal: kein Zurückmischen — die Karte bleibt liegen
+  const idx = ps.hand.indexOf(cardName);
+  const _pilePs = engine.handKartenBesitzerPs(ps, cardName, idx);   // gestohlene Karte: ins Deck ihres Besitzers (EINMAL lesen: der Aufruf verbraucht die Herkunft; mit Platz)
+  if (require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi)
+    || (_pilePs === ps && engine.shuffleBackIntoOwnDeckBlocked(pi, { fromHandOrDiscard: true }))) {   // Distracting Crystal / Hatusbal des Gegners: kein Zurückmischen — die Karte bleibt liegen
     engine.log('anti_intruder_stays', { player: ps.username, reason: 'shuffle_blocked' });
     return;
   }
-  const idx = ps.hand.indexOf(cardName);
-  const _pilePs = engine.handKartenBesitzerPs(ps, cardName);   // gestohlene Karte: ins Deck ihres Besitzers
   const _pileIdx = gs.players.indexOf(_pilePs);
   engine._broadcastEvent('play_pile_transfer', { owner: pi, cardName, from: 'hand', to: 'deck', fromHandIdx: idx });
   engine.takeFromPileSync(ps, 'hand', idx);
@@ -185,7 +186,8 @@ async function beimZiehen(engine, pi, cardName) {
   // Gegenreaktionsfenster: eine negierte Karte liegt in der Ablage, ohne Wirkung.
   if (await engine._reaktionGespielt(pi, cardName, cardData?.cardType, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite, goldCost: cost })) { engine.sync(); return; }
 
-  await wirkung(engine, pi);
+  try { await wirkung(engine, pi); }
+  catch (err) { if (!err?._reaktionNegiert) throw err; }   // im Trefferfenster negiert (`_rxTrefferFenster`)
   await engine._rxAufgeloest(ps, cardName, rxCast.casterIdx, { heroOwner: rxCast.casterSeite });
   engine.sync();
 }

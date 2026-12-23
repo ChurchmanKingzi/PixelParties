@@ -31,7 +31,7 @@ Ed in voller Begeisterung, komisch und auf Augenhöhe.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~0 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_fence_ed` — 56-arc1-closed.js:345 · ~0 Wörter
+- `umb_fence_ed` — 56-arc1-closed.js:352 · ~0 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

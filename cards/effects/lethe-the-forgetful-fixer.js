@@ -47,6 +47,7 @@
 
 const { usesLeft, spendUse, charges } = require('./_charges');
 const { hatEffekt } = require('./_gained-effects-shared');   // W13 (Q120): auch gewonnene Effekte (Pseudonia) tragen die Sperre
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 
 const CARD_NAME = 'Lethe, the Forgetful Fixer';
 const MAX_NECROMANCY_USES = 3;
@@ -127,7 +128,7 @@ module.exports = {
     // Styx 28.9.: Sperren gehoeren dem Kontrolleur des Traegerhelden.
     const _traeger = gs?.players?.[inst?.owner]?.heroes?.[inst?.heroIdx];
     // W8: ruht Lethe (Frost/Betäubung/Negation), gibt es keine 3 Einsätze - kein Abzeichen (wie `_isHeroEffectSilenced`)
-    if (_traeger?.statuses?.frozen || _traeger?.statuses?.stunned || _traeger?.statuses?.webbed || _traeger?.statuses?.negated) return null;
+    if (frostStumm(gs?._engineRef, _traeger) || _traeger?.statuses?.stunned || _traeger?.statuses?.webbed || _traeger?.statuses?.negated) return null;
     const pi = _traeger?.charmedBy ?? inst?.controller ?? inst?.owner;
     const ps = gs?.players?.[pi];
     const leer = { remaining: 0, max: MAX_NECROMANCY_USES };
@@ -242,10 +243,10 @@ module.exports = {
       // NB: the payload uses `hostHeroName` / `hostHeroIdx` to dodge
       // the engine ctx's `heroName()` METHOD that would otherwise
       // shadow the field on spread.
-      if (ctx.hostHeroName !== CARD_NAME) return;
       if (ctx.hostHeroIdx !== ctx.cardHeroIdx) return;
       // Styx 28.9.: Brettseite des Wirts, sofern necromancy.js sie meldet.
       const feld = ctx.cardHeroOwner ?? controller;
+      if (!hatEffekt(gs.players[feld]?.heroes?.[ctx.hostHeroIdx], CARD_NAME)) return;   // auch gewonnen (Pseudonia, Initiation Ritual)
       if (ctx.hostHeroOwner != null && ctx.hostHeroOwner !== feld) return;
       // ★ W8: die 3 Einsätze und die Stufen-Welle sind laufende Effekte der Held-Karte - sie ruhen bei Frost/Betäubung/Negation
       // (Necromancy selbst bleibt einmal pro Zug; necromancy.js hält die Sperre für die übrigen Helden).

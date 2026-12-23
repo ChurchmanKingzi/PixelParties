@@ -123,7 +123,7 @@ GIFT("fergus", { love: { shell: [3, ["\"A shell! I'll put it on the mantel with 
   hate: { star: [0, ["\"A glow star! Ha! For... the ceiling?\" He looks at the beams. \"Rosalind won't have it. She'll say it's not character.\""]] } });
 GIFT("rosalind", { love: { pencil: [4, ["\"A pencil.\" She tests the point on the corner of the ledger. \"Good lead. Thank you.\" It joins three others in a perfectly straight row."]], key: [3, ["\"A key.\" She checks it against every hook on the board, out of habit. \"Not ours. Good. I'll keep it.\""]] },
   hate: { bottlecap: [0, ["\"A bottle cap.\" She files it in the bin. \"Thank you.\""]] } });
-CARDS("fergus", { tiers: { low: ["\"For me? To you!\" He raises a glass."], mid: ["\"Now that's a pudding of a card!\""], high: ["\"You'll have supper free tonight. Don't tell Rosalind.\" From the back: \"I heard.\""], top: ["\"I...\" Fergus Mallory, lost for a story. \"To you. Just to you.\""] },
+CARDS("fergus", { tiers: { low: ["\"For me? To you!\" He raises a glass."], mid: ["\"Now that's a pudding of a card!\""], high: ["\"You'll have supper free tonight. Don't tell Rosalind.\" From the back: \"I heard.\""], top: ["He puts the card up on the shelf behind the bar, between the good whiskey and his wedding picture, and moves the whiskey along to make room. \"To you. Just to you.\""] },
   key: { "Barkeeper": "\"A Barkeeper! That's me! Well, that's Hamish. That's all of us.\"", "Grand Feast": "\"A Grand Feast! That's Saturday at the Anchor!\"" },
   hero: { "Fairy Queen Crestina, the Creation Fairy": "\"Crestina! Makes something out of nothing. Like Rosalind with the books.\"" } });
 DUEL("fergus", { need: 1, yes: "\"After pudding! Sit! Loser buys the cocoa.\"", no: "\"Supper rush! Four plates, two arms! Later!\"",
@@ -165,7 +165,7 @@ TALK("gus", {
       Gu("\"ED.\" Pure joy. \"Ed tried to fix a cabinet with chewing gum and a bobby pin, and it WORKED. Kid's a menace. Kid's a natural.\""),
       LEARN("gus_like_2")], { when: F("met_ed") }),
     TOPIC("gus_solder", "\"You look stuck. Can I help?\"", [
-      Gu("\"Out of solder. Middle of a rewire, and she's half-open, and I'm out.\" He looks at you hopefully. \"Hob down the quay has the good stuff. Lead-free, sixty-forty. If you're going that way.\""),
+      Gu("\"Out of solder. Middle of a rewire, and she's half-open, and I'm out.\" He looks at you hopefully. \"Hob down the quay has the good stuff. The old kind, sixty-forty. If you're going that way.\""),
       { flag: "t8_gus_solder" }, NOTE("gus", "Ran out of solder in the middle of a rewire. Hob at the tackle shop sells it.")], { when: (s) => !s.flags.t8_gus_solder }),
     TOPIC("gus_solder_done", "Hand him the reel of solder wire.", [
       TAKE("Solder Wire"),
@@ -264,11 +264,11 @@ const PAGE = (s) => { const free = BINDER.filter(b => !(s.flags || {})["t8_enzo_
   for (let k = 0; k < 3 && out.length < free.length; k++) { const b = free[(s.day * 2 + k * 4) % free.length]; if (out.indexOf(b) < 0) out.push(b); } return out; };
 const SELL = BINDER.map(b => ({ text: b[0] + ", " + b[1] + ". (" + b[2] + " Smug Coins)", when: (s) => PAGE(s).indexOf(b) >= 0 && (s.coins || 0) >= b[2], steps: [
   { coins: -b[2] }, { card: b[0], rarity: b[1] }, { flag: "t8_enzo_" + b[0] },
-  En("\"Pleasure, my friend. Where's it from? From my table. Before that, history.\"")] }));
+  En("\"Pleasure, amico. Where's it from? From my table. Before that, history.\"")] }));
 TALK("enzo", {
   meet: [
     N("At a folding table hung with toploaders, a man in a leather jacket and sunglasses, at night, is flicking through a binder with one finger. Gold teeth glint on the left side when he smiles, which is constantly."),
-    En("\"Seventy-five percent, my friend. I pay more because I pay no rent.\"", { alias: "Card dealer in sunglasses" }),
+    En("\"Seventy-five percent. I pay more because I pay no rent.\"", { alias: "Card dealer in sunglasses" }),
     En("\"Enzo. Enzo Bassi, from Genoa, via everywhere. Singles, every rarity. Counterfeit sleeves, as a joke. Mostly.\""),
     LEARN("enzo_1", "enzo_2", "enzo_3"), MET("enzo", "Enzo Bassi")],
   hello: [
@@ -277,12 +277,12 @@ TALK("enzo", {
   topics: [
     TOPIC("enzo_binder", "Look through his binder.", [
       En("\"Three pages tonight. Tomorrow, three different pages. The binder moves, like the tide.\""),
-      { choice: [...SELL, O("\"Just looking.\"", [En("\"Looking is free. Wanting is expensive.\"")])] }], { repeat: true, noEcho: true, hint: "Shop", time: 4 }),
+      { choice: [...SELL, O("\"Just looking.\"", [En("\"Of course. Of course.\" The binder closes, gently, on your page. \"The cards are shy, amico. They only open for a buyer.\"")])] }], { repeat: true, noEcho: true, hint: "Shop", time: 4 }),
     TOPIC("enzo_haggle", "\"Knock a coin off?\"", [
       En("\"A COIN?\" He clutches his heart. \"My friend, I haggle in tens. A coin is not a haggle. A coin is an insult with small change.\""),
       LEARN("enzo_dislike_3"), DOWN("enzo", "Haggled over a coin")]),
     TOPIC("enzo_from", "\"Where do your cards come from?\"", [
-      En("\"Where's it from? From my table. Before that, history.\" The sunglasses come down an inch. \"Next question, my friend.\""),
+      En("\"Where's it from? From my table. Before that, history.\" The sunglasses come down an inch. \"Next question.\""),
       LEARN("enzo_dislike_2")]),
     TOPIC("enzo_mika", "\"Mika at the Sleeve & Binder says your prices are robbery.\"", [
       En("\"Mika!\" Delight. \"She knows her prices. She knows MY prices. Respect. One day I buy her store. One day she buys my table. We'll see.\""),
@@ -297,18 +297,18 @@ TALK("enzo", {
     TOPIC("enzo_secret", "\"Some of your stock comes from a barefoot kid with very big pockets.\"", [
       N("Enzo takes off his sunglasses entirely. Without them, he looks tired, and a good deal older."),
       En("\"She brings me shiny cards. I give her coins. Fair coins. More than seventy-five.\" A pause. \"She's saving for something. I don't ask.\""),
-      En("\"So. You've got me. What do you want, my friend?\""),
+      En("\"So. You've got me. What do you want, amico?\""),
       LEARN("enzo_x_buys_from_nell"),
       { choice: [
         O("\"Put everything she brought you in a box and leave it at the police station. No name.\"", [
           En("\"The whole box? To the CONSTABLE?\" He looks at you for a long time. Then he laughs, short. \"You're a hard man. Fine. Tomorrow. No name.\""),
-          En("\"And I keep buying from the kid. Things that are hers. Shells. Sea glass. She still gets her ferry money.\""),
+          En("\"And I keep buying from the kid. Things that are hers. Shells. Sea glass. She still gets her coins.\""),
           { flag: "t8_enzo_returned" }, AFF("enzo", -1, "Made him return the cards"), AFF("dot", 2, "A box of stolen cards turned up at the station"),
           NOTE("enzo", "Bought cards from Nell. You made him leave them at the police station; he still buys shells and sea glass from her.")]),
         O("\"Nothing. Just stop buying cards from a twelve-year-old.\"", [En("\"...Fair.\" He puts the sunglasses back on. \"I'll buy her shells. Shells are honest.\""), AFF("enzo", 1, "Let him off with a warning")])] }], { when: (s) => !!s.flags.t8_nell_sweets, noEcho: true }),
   ],
   chat: [
-    "\"Seventy-five percent, my friend.\"",
+    "\"Seventy-five percent.\"",
     "\"Counterfeit sleeves. A joke. Mostly.\"",
     { t: "\"Cash. Quick. A deal that's done before the gull lands. That's beauty.\"", learn: LEARN("enzo_like_1") },
     { t: "\"A quick deal is a happy deal.\"", learn: LEARN("enzo_like_3") },
@@ -316,12 +316,12 @@ TALK("enzo", {
   bye: "\"Ciao, Enzo.\""
 });
 GIFT("enzo", { love: { bottlecap: [3, ["\"A bottle cap with a star.\" He holds it up and lowers the sunglasses. \"Mint condition. I could sell this.\" He doesn't. He pockets it."]], key: [4, ["\"A key. To what? Doesn't matter. Keys are always worth something to somebody.\""]] },
-  hate: { pencil: [0, ["\"A pencil.\" He looks at it as if it's a receipt. \"I don't write things down, my friend. That's the whole system.\""]] } });
+  hate: { pencil: [0, ["\"A pencil.\" He looks at it as if it's a receipt. \"I don't write things down, amico. That's the whole system.\""]] } });
 CARDS("enzo", { tiers: { low: ["\"For me? Seventy-five percent of nothing is nothing. Thank you.\""], mid: ["\"A good card. I could sell this.\" A pause. \"I won't. Grazie.\""], high: ["\"My friend, you're bad at business. I like you.\""], top: ["\"...No price.\" The sunglasses come off. \"Grazie.\""] },
   key: { "Invisibility Cloak": "\"Invisibility Cloak. Every dealer's favorite.\"", "Poison Pollen": "\"Poison Pollen. A little at a time. Like interest.\"" },
   hero: { "Fiona, the Princess of Blackport": "\"Fiona! A princess. Expensive taste. I approve.\"", "Medea, the Swamp Witch": "\"Medea. Dirty and clever. My kind of witch.\"" } });
-DUEL("enzo", { need: 2, yes: "\"Business is slow. A game, then. Fast and cheap.\"", no: "\"Customers, my friend. Money waits for no one.\"", win: "\"Ha! You got me. That's going to cost me. In pride.\"", lose: "\"Fast, cheap, with a smile. Like business.\"" });
-SMALL("enzo", { card: ["\"From the bargain box. Don't tell anyone I have a bargain box.\""], coins: ["\"Your change, my friend. I round up. Rarely.\""], thing: ["\"Here. History. Don't ask.\""] });
+DUEL("enzo", { need: 2, yes: "\"Business is slow. A game, then. Fast and cheap.\"", no: "\"Customers. Money waits for no one.\"", win: "\"Ha! You got me. That's going to cost me. In pride.\"", lose: "\"Fast, cheap, with a smile. Like business.\"" });
+SMALL("enzo", { card: ["\"From the bargain box. Don't tell anyone I have a bargain box.\""], coins: ["\"Your change, amico. I round up. Rarely.\""], thing: ["\"Here. History. Don't ask.\""] });
 }
 
 // ═══════════ Hamish Rourke, The Mulligan ═══════════
@@ -407,17 +407,17 @@ TALK("laszlo", {
       LEARN("laszlo_2", "laszlo_like_3"),
       { choice: [
         O("\"I'd quit while I was ahead, personally.\"", [Lz("\"Quit.\" The deck pauses. \"People who stop in time. They have such boring stories.\""), LEARN("laszlo_dislike_1"), DOWN("laszlo", "Said he'd stop in time")]),
-        O("\"Luck's just a coin flip, though.\"", [Lz("\"Luck, my friend, is just patience that dresses better.\""), LEARN("laszlo_like_1")])] }]),
+        O("\"Luck's just a coin flip, though.\"", [Lz("\"Luck, young sir, is just patience that dresses better.\""), LEARN("laszlo_like_1")])] }]),
     TOPIC("las_count", "Count the cards in your head as he deals, out loud.", [
       Lz("\"Ah.\" The rings click on the table. \"Counting. Out loud. At my table.\""),
       Lz("\"Do it in your head, like a gentleman. Out loud is how a friendly game stops being friendly.\""),
       LEARN("laszlo_dislike_2"), DOWN("laszlo", "Counted cards out loud")], { noEcho: true }),
     TOPIC("las_coffee", "Bring him a coffee from the bar.", [
       { coins: -2 },
-      Lz("\"Josie's coffee.\" He wraps both ringed hands round it. \"The only honest thing on this harbor. Thank you, my friend.\""),
+      Lz("\"Josie's coffee.\" He wraps both ringed hands round it. \"The only honest thing on this harbor. Thank you.\""),
       LEARN("laszlo_4", "laszlo_like_2"), UP("laszlo", "Brought him Josie's coffee")], { when: (s) => (s.coins || 0) >= 2, noEcho: true }),
     TOPIC("las_deck", "\"What's in the deck?\"", [
-      Lz("\"Butterflies. A leprechaun. Big draws and the next card. The next card is always the one that matters, my friend. Always.\""),
+      Lz("\"Butterflies. A leprechaun. Big draws and the next card. The next card is always the one that matters, young sir. Always.\""),
       DECK("laszlo"), LEARN("laszlo_deck")]),
     TOPIC("las_marisol", "\"Marisol at the Noodle Bar says hello.\"", [
       N("The deck stops."),
@@ -432,7 +432,7 @@ TALK("laszlo", {
       GET("László's Old Sleeves"), AFF("laszlo", 2, "Told him about the deck"), LEARN("laszlo_x_first_deck"),
       NOTE("laszlo", "Lost his first deck to Marisol twenty-eight years ago and never asked for it back. Gave you his old sleeves for her.")], { when: F("t8_marisol_secret"), noEcho: true }),
     TOPIC("las_secret", "\"Why does Josie only let some students near you?\"", [
-      Lz("\"Ah.\" The ringed fingers drum. \"Because I owe her money, my friend. A great deal. More than I can count, and I count very well.\""),
+      Lz("\"Ah.\" The ringed fingers drum. \"Because I owe her money. A great deal. More than I can count, and I count very well.\""),
       Lz("\"She lets me play it off, at her table, on her terms. Students she likes, for small stakes. If I win, she takes the winnings. If I lose, I still owe. It's protection, for you. And punishment, for me.\""),
       Lz("\"She's very fair, Josie. That's the worst thing about her.\""),
       LEARN("laszlo_x_owes_josie"), AFF("laszlo", 1, "Asked him straight"),
@@ -441,20 +441,20 @@ TALK("laszlo", {
   chat: [
     "\"A friendly game. For something small.\"",
     "\"Double? You read my mind.\"",
-    "\"Luck, my friend, is just patience that dresses better.\"",
+    "\"Luck, young sir, is just patience that dresses better.\"",
     "\"Every loss is interesting. Every win is just a win.\"",
     { t: "\"Marisol laughs like a foghorn. You can hear it from here. Listen.\" You can't. He can.", learn: LEARN("laszlo_dislike_3") }],
   bye: "\"Another time, László.\""
 });
-GIFT("laszlo", { love: { die: [4, ["\"A die!\" It rolls across his knuckles and back. \"Weighted? No. Pity. Thank you, my friend.\""], LEARN("laszlo_like_1")], key: [3, ["\"A key. To a door I'll never open.\" He hangs it on his watch chain. \"Those are the best kind.\""]] },
-  hate: { candle: [0, ["\"A candle.\" He holds it away from the cards. \"Fire and a deck at the same table, my friend? That's not a risk. That's just stupid.\""]] } });
-CARDS("laszlo", { tiers: { low: ["\"For me? Something small. I love something small.\""], mid: ["\"Something interesting. Thank you, my friend.\""], high: ["\"Double!\" He laughs. \"You've doubled my deck.\""], top: ["\"...Interesting.\" For once, he means only that."] },
-  key: { "Controlled Attack": "\"Controlled Attack. The only kind I've ever been bad at.\"", "Cardinal Beast Qinglong": "\"Qinglong! The next card, my friend. Always the next card.\"" },
+GIFT("laszlo", { love: { die: [4, ["\"A die!\" It rolls across his knuckles and back. \"Weighted? No. Pity. Thank you.\""], LEARN("laszlo_like_1")], key: [3, ["\"A key. To a door I'll never open.\" He hangs it on his watch chain. \"Those are the best kind.\""]] },
+  hate: { candle: [0, ["\"A candle.\" He holds it away from the cards. \"Fire and a deck at the same table, young sir? That's not a risk. That's just stupid.\""]] } });
+CARDS("laszlo", { tiers: { low: ["\"For me? Something small. I love something small.\""], mid: ["\"Something interesting. Thank you.\""], high: ["\"Double!\" He laughs. \"You've doubled my deck.\""], top: ["\"...Interesting.\" For once, he means only that."] },
+  key: { "Controlled Attack": "\"Controlled Attack. The only kind I've ever been bad at.\"", "Cardinal Beast Qinglong": "\"Qinglong! The next card, young sir. Always the next card.\"" },
   hero: { "Willy, the Valiant Leprechaun": "\"Willy! A leprechaun. My spiritual brother.\"", "Beato, the Butterfly Witch": "\"Beato. Beautiful, quick, and gone. Like a winning streak.\"" } });
 DUEL("laszlo", { need: 1, busy: 5, yes: "\"Something small. Something interesting. Sit.\"", no: "\"Not tonight. Josie's watching. Josie's always watching.\"",
-  win: "\"Interesting!\" He pays without a flicker. \"Every loss is interesting. Again?\"", lose: "\"The next card, my friend. Always the next card.\"",
+  win: "\"Interesting!\" He pays without a flicker. \"Every loss is interesting. Again?\"", lose: "\"The next card. Always the next card.\"",
   bet: { prize: { coins: 15 }, stake: { coins: 15 }, take: "\"Fifteen on it.\"", plain: "\"Just the table stakes.\"", leave: "\"Actually, not tonight.\"",
-    yes: ["\"Fifteen. Something small. Something interesting.\""], plainYes: ["\"Table stakes. How very careful.\" He shuffles anyway."], no: ["\"Another time, my friend. I'll be here. I'm always here.\""] } });
+    yes: ["\"Fifteen. Something small. Something interesting.\""], plainYes: ["\"Table stakes. How very careful.\" He shuffles anyway."], no: ["\"Another time, young sir. I'll be here. I'm always here.\""] } });
 SMALL("laszlo", { card: ["\"I won this off someone who stopped in time. It deserves better. Here.\""], coins: ["\"Winnings. Josie doesn't know about these. Something small.\""], thing: ["\"A little something. Interesting, isn't it?\""] });
 }
 

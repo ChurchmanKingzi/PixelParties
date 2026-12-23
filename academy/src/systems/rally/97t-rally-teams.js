@@ -211,7 +211,7 @@ RL.fx("rl:final", async () => {
 });
 
 // ═══════════ Start: Market Square, Losziehung, Regeln ═══════════
-const MAYOR = SAY("augustin"), PETRA = SAY("petra"), TOMI = SAY("tomi");
+const MAYOR = SAY("augustin"), PETRA = SAY("petra"), WILF = SAY("wilf"), TOMI = SAY("tomi");
 // Wo Rowan um 15:50 steht: Academy, Stadt oder anderswo (Region aus 95-places.js)
 const REGION = (s) => { try { const P = STORY.places; let m = P.mapOf(s.location);
   if (!m && typeof CMAP !== "undefined" && CMAP && CMAP.placeOf) m = CMAP.placeOf(s.location); return (m && P.regionOfMap(m)) || null; } catch (e) { return null; } };
@@ -236,7 +236,7 @@ scene("rl_notice", { steps: [
 // (Ranked lad_played_inya oder Freizeitduell dw_inya), erinnert sie ihn daran; hat er gespielt, hakt sie es ab.
 const PLAYED_INYA = (s) => !!((s.flags || {}).lad_played_inya || ((s.duels || {}).dw_inya));
 const AFTER2 = (s) => !!(s.flags || {}).or_inya_after_two && !PLAYED_INYA(s);
-const AFTER2_LINE = (s) => "\"You said after two.\" Flat. \"" + (s.minutes > 955 ? "It's gone four" : "It's ten to four") + ". I kept the seat opposite till half past three.\"";
+const AFTER2_LINE = (s) => "\"You said after two.\" Flat. \"" + (s.minutes >= 960 ? "It's past four" : s.minutes > 955 ? "It's nearly four" : "It's ten to four") + ". I kept the seat opposite till half past three.\"";
 scene("rl_start", { steps: [
   KN_SNAP,
   { when: (s) => !(s.flags || {}).rl_notice, text: "At ten to four every phone in the first year buzzes at once, a sound like a startled hive." },
@@ -276,7 +276,7 @@ scene("rl_start", { steps: [
   { fx: "fadeout", ms: 500 },
   { goto: "w_market", travel: 0, run: (s) => { s.minutes = Math.max(s.minutes, RL.START); } },
   { fx: "fadein", ms: 500 },
-  N((s) => (s.minutes > 962 ? "A few minutes past four on the Market Square, just in time: the mayor is only now clearing his throat." : "Four o'clock on the Market Square.") + " Striped awnings, gulls on the stone needle, and thirty-eight first-years in every color of collar, milling about between the stalls like a shoal that hasn't decided which way to turn."),
+  N((s) => (s.minutes > 962 ? "A few minutes past four on the Market Square, just in time: the mayor is only now clearing his throat." : "Four o'clock on the Market Square.") + " Striped awnings, gulls on the stone needle, and thirty-seven first-years in every color of collar, milling about between the stalls like a shoal that hasn't decided which way to turn."),
   SHOW("tomi", 1),
   N((s) => "Somebody has wheeled a blackboard out of the Town Hall and ruled it into twelve columns. " + (met(s, "tomi") ? "Tomi, of all people, is" : "A boy in a yellow bandana is") + " chalking a row of empty circles under each one."),
   SHOW("augustin", 1),
@@ -373,10 +373,10 @@ const vtState = (s) => {
   const n = mine(s), t = RL.tokens(s), f = failedName(s), a = AUC(s);
   if (n >= RL.NEED - 1) return "\"Four marbles. One more, and then the square. I have counted them three times, which is once more than necessary.\"";
   if (f && !(s.vars || {}).rl_tv_f) { s.vars.rl_tv_f = 1; return "\"The " + f + " is closed to us now. It says so on the sheet: there is a line through it.\" She looks at the line. \"I do not mind. I mind a little.\""; }
-  if (n === 2 && !a.done && !RL.failed(s, "auction")) return "\"After the next marble it will be six o'clock, and six o'clock is the fish auction. We have " + WORD(t) + " token" + (t === 1 ? "" : "s") + ". I do not know what fish cost.\"";
+  if (n === 2 && !a.done && !RL.failed(s, "auction")) return "\"After the next marble it will be six o'clock, and six o'clock is the fish auction. We have " + (t ? WORD(t) : "no") + " token" + (t === 1 ? "" : "s") + ". I do not know what fish cost.\"";
   if (n === 0) return "\"It is " + clockLine(s) + ". We have no marbles. That is the correct number to have at the start.\"";
   return ["\"It is " + clockLine(s) + ", and we have " + WORD(n) + " marble" + (n === 1 ? "" : "s") + ". The " + (n === 1 ? "marble is" : "marbles are") + " in my pocket. I check on them.\"",
-    "\"" + WORD(t).replace(/^./, c => c.toUpperCase()) + " token" + (t === 1 ? "" : "s") + ". Mr. Beaumont-Lyle wished to tip somebody with one. I have taken them into my care.\""][(s.day + n + t) % 2];
+    t === 0 ? "\"We have no tokens. That is also a number. I have written it down.\"" : "\"" + WORD(t).replace(/^./, c => c.toUpperCase()) + " token" + (t === 1 ? "" : "s") + ". Mr. Beaumont-Lyle wished to tip somebody with one. I have taken them into my care.\""][(s.day + n + t) % 2];
 };
 const vtHint = (s) => {
   const d = pickOpen(s, "rl_tv_i");
@@ -408,7 +408,7 @@ scene("rl_tv", { steps: [
 const atState = (s) => {
   const n = mine(s), t = RL.tokens(s), a = AUC(s);
   if (a.done && a.won) return "\"We bought a marble at a fish auction, Vance. Clemmie will never believe it. I'm writing to her tonight. You'll be in it. Flatteringly.\"";
-  if (a.done && !a.won && RL.failed(s, "auction")) return "\"Lost a fish auction. A Beaumont-Lyle, outbid on a marble by a girl with a clipboard. Never speak of it. Five from the other nine, then.\"";
+  if (a.done && !a.won && RL.failed(s, "auction")) return "\"Lost a fish auction. A Beaumont-Lyle, outbid on a marble by " + ({ inya: "a girl with a bunny clip", jessica: "one lace glove", livvie: "a clipboard" }[a.lead] || "a hall full of fishmongers") + ". Never speak of it. Five from the other nine, then.\"";
   if (n >= 3) return "\"" + WORD(n).replace(/^./, c => c.toUpperCase()) + " marbles. I've stopped pretending not to care, old thing. It's exhausting, caring. How do you all do it?\"";
   if (n === 0 && t > 0) return "\"No marbles yet, but " + WORD(t) + " token" + (t === 1 ? "" : "s") + ". I tried to tip a fisherman with one. Victoria confiscated it. Fair.\"";
   return ["\"" + (n ? WORD(n).replace(/^./, c => c.toUpperCase()) + " marble" + (n === 1 ? "" : "s") : "No marbles yet") + ". We're doing splendidly. I assume. Nobody tells a Herring anything.\"",
@@ -418,7 +418,7 @@ const atHint = (s) => {
   const d = pickOpen(s, "rl_ta_i");
   if (!d) return "\"Nothing left on the sheet for us. We could stand on the square and look heroic. I'm very good at that.\"";
   const host = hostName(d.host), pl = placeName(d.place);
-  const nm = String(d.name || "next one"); return "\"" + (/^the /i.test(nm) ? nm.replace(/^the/i, "The") : "The " + nm) + ". " + (host ? "If I know this town, and I've known it for six hours, that's " + host + "'s." : "Somebody in town is sitting on that marble.") + (pl ? " Somewhere round " + pl + "." : "") + (d.note ? " " + d.note : "") + "\"";
+  const nm = String(d.name || "next one"); return "\"" + (/^the /i.test(nm) ? nm.replace(/^the/i, "The") : "The " + nm) + ". " + (host ? "If I know this town, and I've known it since four o'clock, that's " + host + "'s." : "Somebody in town is sitting on that marble.") + (pl ? " Somewhere round " + pl + "." : "") + (d.note ? " " + d.note : "") + "\"";
 };
 const AT_CHAR = [
   "\"I watched every replay from the placements, you know. Every single one. Don't tell anyone. I have a reputation for not trying.\"",
@@ -453,12 +453,18 @@ scene("rl_tomi", { steps: [
   ] },
 ] });
 scene("rl_petra", { steps: [
-  PETRA("\"The register is open. You do not need to look at it. It is looking at you.\"", { alias: "Clerk with a braid crown" }),
+  PETRA("\"The register is open. You do not need to look at it. It is looking at you.\"", { alias: "Clerk with a braid crown", when: (s) => mine(s) < RL.NEED - 1 }),
+  PETRA("\"Four marbles. I have entered four marbles.\" She turns the register around so you can read it, which she has not done for anybody else. \"There is room on the line for one more.\"", { alias: "Clerk with a braid crown", when: (s) => mine(s) >= RL.NEED - 1 }),
+  PETRA("\"The auction has been entered. The fishmonger spelled it one way and I spelled it the right way. The next line is yours, when you have something to put on it.\"", { alias: "Clerk with a braid crown", when: (s) => !!AUC(s).done && mine(s) < RL.NEED - 1 }),
   { when: (s) => !s.flags.pass_got, say: "petra", alias: DA().petra, text: "\"If you were going to ask about an Island Pass: after the rally. Every team that finishes gets one, from the council. I have them in a box. Finish first.\"", alias: "Clerk with a braid crown" },
   { when: (s) => !!s.flags.pass_got, say: "petra", alias: DA().petra, text: "\"Your pass will have to wait for its next stamp. Finish first.\"", alias: "Clerk with a braid crown" },
 ] });
 scene("rl_mayor", { steps: [
-  MAYOR("\"Ah! A Herring! Splendid, splendid. Two hands, one deck!\" He dabs his forehead. \"Between you and me, the breakwater is in a shocking state. If you happen to win, do mention it to the Academy.\"", { alias: "Man with a chain of office" }),
+  MAYOR("\"Ah! A Herring! Splendid, splendid. Two hands, one deck!\" He dabs his forehead. \"Between you and me, the breakwater is in a shocking state. If you happen to win, do mention it to the Academy.\"", { alias: "Man with a chain of office", when: (s) => !s.flags.rl_mayor_met }),
+  MAYOR("\"The Herrings again! How does it go? No, don't tell me, I must be impartial.\" He leans in. \"Is it going well, though?\"", { when: (s) => !!s.flags.rl_mayor_met && !AUC(s).done && mine(s) < RL.NEED - 1 }),
+  MAYOR("\"I opened the auction, you know. Well, I waved at it. Ox says one more wave like that and I own a hundredweight of cod.\"", { when: (s) => !!s.flags.rl_mayor_met && !!AUC(s).done && mine(s) < RL.NEED - 1 }),
+  MAYOR("\"FOUR marbles!\" The chain of office jumps. He looks around and lowers his voice. \"I have three speeches ready, one for each outcome. I should very much like to use the long one.\"", { when: (s) => !!s.flags.rl_mayor_met && mine(s) >= RL.NEED - 1 }),
+  { flag: "rl_mayor_met" },
 ] });
 
 // ═══════════ Rivalen ═══════════
@@ -531,7 +537,8 @@ scene("rl_tm_gideon", { steps: [
   X(AT(1), NO("\"The customs house! Cargo manifests with mistakes in them. You find the contradiction and name it.\" She is glowing. \"It is the best thing I have done all week.\"")),
   X(AT(2), GI("\"The draft at the card shop allows one attempt. I declined. I prefer to choose my risks.\" He writes something. \"You, I think, will not decline.\"")),
   X((s) => AT(3)(s) && AUCWON(s), LI("\"Eight. I said eight, and I meant eight. You worked that out.\" She almost smiles. \"Annoying.\"")),
-  X((s) => AT(3)(s) && AUCLOST(s), LI("\"Never pay more than a thing's worth. You didn't. Neither did I. Somebody else did.\"")),
+  X((s) => AT(3)(s) && AUCLOST(s) && AUC(s).lead === "livvie", LI((s) => "\"" + WORD(AUC(s).p || 0).replace(/^./, c => c.toUpperCase()) + (AUC(s).p < 8 ? ". I'd have gone to eight.\"" : ". That was my number, and I hit it.\"") + " She taps the clipboard, very nearly pleased. \"Best thing I've bought since I got here.\"")),
+  X((s) => AT(3)(s) && AUCLOST(s) && AUC(s).lead !== "livvie", LI("\"Never pay more than a thing's worth. You didn't. Neither did I. Somebody else did.\"")),
   X((s) => AT(3)(s) && !AUC(s).done, LI("\"The auction's at six. I've priced the marble.\" She taps the clipboard. \"I'm not telling you the number.\"")),
   X(AT(4), NO("\"The girl in the big jacket. Nell. She hides in plain sight and the whole street knows where. They tell you if you ask nicely. Regulation nothing. Manners.\"")),
   // Regel sieben: Wer den Token zuerst sieht, dem gehört er. Rowan sieht ihn, Noor hält sich selbst gegen ihr Team an die Regel
@@ -569,10 +576,12 @@ scene("rl_tm_magnus", { steps: [
   X(FIRST("magnus"), A("\"It's the sun. Herrings burn.\"")),
   X(AGAIN("magnus"), SHOW(["magnus", "sunny", "baylee"], 1)),
   X(AGAIN("magnus"), N((s) => "The Marlins: " + who(s, "magnus") + " on his tablet, " + who(s, "sunny") + " stretching a calf against a wall, " + who(s, "baylee") + " holding everyone's water.")),
-  X(AT(0), MG("\"Arcade. Three puzzles on one machine. Solved in eleven minutes.\" He scrolls. \"The third one looks impossible until you stop trying to win it on the first turn.\"")),
+  X(AT(0), MG("\"Arcade. Three puzzles on one machine. Two solved, in eleven minutes.\" He scrolls. \"The third one looks impossible until you stop trying to win it on the first turn.\"")),
   X(AT(1), BY("\"Twins down at the harbor.\" He thinks. \"Tough. The girl's tougher.\"")),
   X(AT(2), SU("\"Abel's race! You've got to go fast. Like, faster than that. Don't build anything pretty, just hit.\"")),
-  X((s) => AT(3)(s) && AUC(s).lot1 === "rowan", MG("\"You jumped the crate. I'd have folded anyway; the expected value went negative at five.\" He doesn't look up. \"You knew that. Annoying.\"")),
+  // lot1j: Rowan ist bei der Kiste gesprungen (97k-rally-auction.js); ohne Sprung bietet Magnus bis neun mit
+  X((s) => AT(3)(s) && AUC(s).lot1 === "rowan" && !!AUC(s).lot1j, MG("\"You jumped the crate. The model assumes the room behaves. The room didn't.\" He doesn't look up. \"You knew that. Annoying.\"")),
+  X((s) => AT(3)(s) && AUC(s).lot1 === "rowan" && !AUC(s).lot1j, MG((s) => "\"You paid " + WORD(AUC(s).lot1p || 0) + " for the crate. I had it at nine, and not one token more.\" He doesn't look up. \"Enjoy your cards. I'm enjoying my number.\"")),
   X((s) => AT(3)(s) && AUC(s).lot1 !== "rowan" && !!AUC(s).done, MG("\"I priced the crate and stopped at my number. Discipline. That's the whole game.\"")),
   X((s) => AT(3)(s) && !AUC(s).done, MG("\"Fish auction at six. I've modeled that too. Don't ask.\"")),
   X(AT(4), MG("\"Customs house. It's a logic grid with fish on it. I liked it more than I liked anything today.\"")),
@@ -604,7 +613,7 @@ scene("rl_tm_georgie", { steps: [
   X(AT(0), MA("\"We are HUNTING the MAGPIE! A girl in a big jacket who has the marble and moves like smoke! The neighbors all know! The neighbors are WEAK!\"")),
   X(AT(1), GE("\"The arcade machine has three puzzles. I liked the second one.\" She looks at her shoes. \"I solved it before Marit finished reading it out. Sorry.\"")),
   X(AT(2), FR("\"The man at the red stall wants a card he can't buy. Everybody in this town wants something. Find out what, and pass it along.\"")),
-  X((s) => AT(3)(s) && !!AUC(s).done, FR("\"I said my number at the crate. Three. I always say my number once.\" She drinks her probably-lemonade. \"Then I go home.\"")),
+  X((s) => AT(3)(s) && !!AUC(s).done, FR("\"I said my number at the crate. Six. I always say my number once.\" She drinks her probably-lemonade. \"Then I go home.\"")),
   X((s) => AT(3)(s) && !AUC(s).done, FR("\"Fish auction at six. I'm going to shout a number.\"")),
   X(AT(4), GE("\"Captain Abel's boat.\" She counts on her fingers. \"You have to win before he says. He says it out loud. He says it loud.\"")),
   COUNT("georgie", "georgie", (t, m) => t > m ? "\"We've got " + WORD(t) + ".\" A pause. \"Sorry.\"" : "\"We've got " + WORD(t) + ".\" She looks at Ember. \"That's fine. That's fine.\""),
@@ -637,16 +646,24 @@ scene("rl_tm_jessica", { steps: [
 ] });
 
 // ── Vier Teams, die stehen bleiben (kurz) ──
+// Schlusszeile je Team: Murmelstand (n) in der Stimme der Figur
+const MARB = (n) => WORD(n) + " marble" + (n === 1 ? "" : "s");
+const MINI_END = {
+  branden: (n) => n ? "\"We've got " + MARB(n) + " and that's a SECRET. You didn't hear it. TRIXIE. They didn't hear it.\"" : "\"No marbles YET. That's called pacing. Runners do it.\"",
+  fiona: (n) => n ? "\"We hold " + MARB(n) + ". They are cold and make a small sound together. I approve of them.\"" : "\"We hold no marbles. One arrives with nothing and one leaves with nothing. In between there is a sheet.\"",
+  tobias: (n) => n ? "\"" + WORD(n).replace(/^./, c => c.toUpperCase()) + ".\" He opens his hand far enough for you to count, closes it, and goes back to watching the street." : "\"None.\" He shows you an empty palm, unbothered, and goes back to watching the street.",
+  sammy: (n) => n ? "\"" + MARB(n).replace(/^./, c => c.toUpperCase()) + ".\" Very low, very slow. Then, most of an octave up: \"Is that good? I think that's good.\"" : "\"We have gathered… nothing.\" Low as a cellar. Then, most of an octave up: \"Yet. We only just sat down.\"",
+};
 const MINI = {
-  branden: [SAY("branden")("\"Herrings! We're the Sprats! We're SMALLER fish but we're FASTER!\" He bounces on his toes. \"The kids at the harbor beat me. Twice. They're NINE.\""), SAY("trixie")("\"Nine and three-quarters. The girl told us. Twice.\"")],
+  branden: [SAY("branden")((s) => "\"Herrings! We're the Sprats! We're SMALLER fish but we're FASTER!\" He bounces on his toes. " + (step(s) ? "\"The kids at the harbor beat me. Twice. They're NINE.\"" : "\"We're doing the kids at the harbor first. They're NINE. It's basically a free marble.\"")), SAY("trixie")("\"Nine and three-quarters. The girl told us. Twice.\"")],
   fiona: [SAY("fiona")("\"The Squids are taking a dignified pause in the churchyard.\" She arranges her lace. \"Ed climbed something. Teobalt wrote it down.\""), SAY("teobalt")("\"For the record. The shipyard man makes you hold out for so many turns. Count them yourself. He counts slowly.\"")],
-  tobias: [SAY("tobias")("\"Groupers.\" Nothing else follows."), SAY("hedda")("\"We are three marbles behind and Rafa has found a bakery.\" Furious. \"It's a very good bakery.\"")],
+  tobias: [SAY("tobias")("\"Groupers.\" Nothing else follows."), SAY("hedda")("\"We are behind schedule and Rafa has found a bakery.\" Furious. \"It's a very good bakery.\"")],
   sammy: [SAY("sammy")("\"The Anchovies are resting.\" He spreads his long black coat over a bollard and sits on it. \"Leona says the customs papers are a mystery novel with one page misprinted. Eloise is drawing the cranes.\""), SAY("leona")("\"Only one line, though.\" Even, mild, a little apologetic. \"Somebody always gets one small thing wrong. I like finding out who, and why.\"")],
 };
 for (const [k, lines] of Object.entries(MINI)) scene("rl_tm_" + k, { steps: [
   { show: RL.TEAMS[k].members.slice(1) },
   ...lines,
-  { say: k, alias: DA()[k], text: (s) => "\"" + (theirs(s, k) ? WORD(theirs(s, k)).replace(/^./, c => c.toUpperCase()) + " marble" + (theirs(s, k) === 1 ? "" : "s") : "No marbles yet") + ". Go on, then. Shoo.\"" },
+  { say: k, alias: DA()[k], text: (s) => MINI_END[k](theirs(s, k)) },
 ] });
 
 // ═══════════ Finale: Team-Gauntlet am Market Square ═══════════
@@ -743,7 +760,8 @@ scene("rl_finale", { steps: [
   { when: RANK(2, 3), say: "ashton", alias: DA().ashton, text: "\"A podium. My family has stood on podiums for two hundred years, Vance, but always for horses.\"" },
   { when: RANK(2, 3), say: "victoria", alias: DA().victoria, text: "\"We are on the board in the middle of the top. I like it there. It is easy to find.\"" },
   { when: RANK(4, 12), say: "augustin", alias: DA().augustin, text: (s) => "\"And in " + ORD(s.rally.rank) + " place, the Herrings! Who came home, which is the main thing, and with a story, which is the other main thing!\"" },
-  { when: RANK(4, 12), say: "ashton", alias: DA().ashton, text: "\"Middle of the table. I'll tell Clemmie we came first in style.\"" },
+  { when: RANK(4, 9), say: "ashton", alias: DA().ashton, text: "\"Middle of the table. I'll tell Clemmie we came first in style.\"" },
+  { when: RANK(10, 12), say: "ashton", alias: DA().ashton, text: "\"Somebody has to hold the bottom of the table up, Vance. It's structural. I'll tell Clemmie it was structural.\"" },
   { when: RANK(4, 12), say: "victoria", alias: DA().victoria, text: "\"I won my game.\" She seems to think this settles a great deal. \"I shall remember the rest less clearly, on purpose.\"" },
   SHOW("inya", 1, (s) => RL.rank(s) !== 1 && RL.standings(s)[0].k === "inya"),
   { when: (s) => RL.rank(s) !== 1, say: "augustin", alias: DA().augustin, text: (s) => "\"And the winners: the " + RL.FISH[RL.standings(s)[0].k] + "!\" The square roars. Somewhere, " + (RL.standings(s)[0].k === "inya" ? "Inya Bell says \"Rude\" in a tone that means the opposite." : "a team that isn't yours is being hoisted onto shoulders.") },
@@ -765,14 +783,28 @@ scene("rl_finale", { steps: [
     { text: "\"Treasure Huntress Semi.\"", steps: [{ run: (s) => { s.vars.rl_cover = "Treasure Huntress Semi"; } }, PETRA("\"Good. A pass is a treasure map, if you fill it in properly.\"")] },
     { text: "\"Leave it plain.\"", steps: [{ run: (s) => { s.vars.rl_cover = ""; } }, PETRA("\"Plain. A man who wants the stamps to speak for him. I approve.\"")] },
   ] },
-  { when: (s) => !s.flags.pass_got, run: (s) => { if (!s.pass || !s.pass.st) s.pass = { st: {}, paid: {}, day: s.day }; s.pass.paid = s.pass.paid || {}; s.pass.cover = s.vars.rl_cover || ""; s.pass.day = s.day; s.flags.pass_got = true; s.flags.lw_heard = true; } },
+  { when: (s) => !s.flags.pass_got, run: (s) => { if (!s.pass || !s.pass.st) s.pass = { st: {}, paid: {}, day: s.day }; s.pass.paid = s.pass.paid || {}; s.pass.cover = s.vars.rl_cover || ""; s.pass.day = s.day; s.flags.pass_got = true; } },
   { when: (s) => !!s.flags.pass_got && !!s.pass && !Object.keys(s.pass.st || {}).length, say: "petra", alias: DA().petra, text: "\"The first frame is the Market Square. The booth is there, by the needle: a little roof, a violet pad, the stamp on a chain. You stamp it yourself. Do not smudge it.\"" },
   LEARN("petra_1", "petra_2", "petra_7"),
   NOTE("petra", "Gave every rally finisher an Island Pass. Full pages pay a card at the Town Hall; the whole pass pays more."),
   SHOW(["victoria", "ashton"], 1, (s) => !!s.flags.pass_got && !!s.pass && !Object.keys(s.pass.st || {}).length),
   { when: (s) => !!s.flags.pass_got && !!s.pass && !Object.keys(s.pass.st || {}).length, text: "You walk over to the booth with Victoria and Ashton at your shoulders. Half the square watches you do it, which is ridiculous, and which you find you don't mind." },
   { fx: "rl:stamp" },
-  { when: (s) => !!s.pass && !!(s.pass.st || {}).w_market, say: "petra", alias: DA().petra, text: "\"There. You exist. Fill a page and bring it to me at the Town Hall: the council pays for full pages. For the far pages you will want Wilf Kettering's cart, when it has four wheels.\"" },
+  { when: (s) => !!s.pass && !!(s.pass.st || {}).w_market, say: "petra", alias: DA().petra, text: "\"There. You exist. Fill a page and bring it to me at the Town Hall: the council pays for full pages.\"" },
+  { when: (s) => !!s.pass && (s.pass.st || {}).main_gate == null, say: "petra", alias: DA().petra, text: "\"And a second one, on the house. You arrived on this island through the Main Gate, and I have the paperwork to prove it.\" THUNK." },
+  { when: (s) => !!s.pass && !!s.pass.st && s.pass.st.main_gate == null, run: (s) => { s.pass.st.main_gate = s.day; } },
+  // ── Wilf fährt mit dem Inselkarren vor (96-travel.js; Spielgestalter 22.12.2026: „direkt nach der Rallye“) ──
+  N("Hooves on the cobbles, in no hurry whatsoever. The crowd parts for a pony cart stacked with crates. A chestnut pony stops exactly in front of the prize table, looks at the mayor, and yawns."),
+  SHOW("wilf", 1),
+  { when: (s) => !met(s, "wilf"), say: "wilf", alias: DA().wilf, text: "\"Evening, young'uns. Wilf Kettering. I'm the island cart. Well, Parsnip's the cart. I'm the bit that talks.\"" },
+  { when: (s) => met(s, "wilf"), say: "wilf", text: "\"Evening, young'un! Parsnip said you'd come home. I had a coin on it with her. I owe her a carrot.\"" },
+  X((s) => !met(s, "wilf"), MET("wilf", "Wilf Kettering")),
+  WILF("\"Now you've a pass, you've a ride. Ten Smug Coins a head, and me and Parsnip'll take you to any place you've a stamp for. Stand at one of Petra's booths and wave.\""),
+  WILF("\"Six in the morning till nine at night, that's us. Nine till midnight it's young Finnian, my partner. He's out with the honey any road, once the bees are abed, so he picks up whoever's about.\""),
+  A("\"A timetable that ends at midnight.\" Ashton puts a hand on his heart. \"Vance, this island has just become civilized.\""),
+  WILF("\"It's a cart, lad. You'll be sat on turnips.\""),
+  LEARN("wilf_1", "wilf_5"),
+  NOTE("wilf", "Drives you from any road to any place stamped in your Island Pass for ten Smug Coins a head, from six in the morning. From nine until midnight his partner Finnian Roe has the reins. Every stamp booth is a stop."),
   // ── Rest-Münzen am Preistisch ──
   { when: (s) => tok(s) > 0, say: "tomi", alias: DA().tomi, text: (s) => "\"Leftover tokens! The council's prize table takes them, tonight only.\" Tomi taps a tray of oddments: glass marbles, souvenir lighthouses, splinters of crater glass. \"You've got " + WORD(tok(s)) + ". What'll it be?\"" },
   { label: "swap" },

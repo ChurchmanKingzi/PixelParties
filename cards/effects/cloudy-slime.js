@@ -7,7 +7,7 @@
 //  At the start of owner's turn, gain 1 level.
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature, hasCardType } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType, kreaturZonenZahl } = require('./_hooks');
 
 const { slimeLevelUpHook } = require('./_slime-shared');
 
@@ -63,21 +63,20 @@ module.exports = {
       if (eligibleCards.length === 0) { await engine.summonEffektFizzelt(ctx.card, 'Cloudy Slime', { playerIdx: pi, grund: 'no_target' }); return; }
 
       // Find ALL free support zones across all own heroes. When a
-      // candidate name is passed, the per-Hero filter consults the
-      // Creature's `canSummon` rule with `_bypassBeforeSummon: true`
-      // (placement skips `beforeSummon`, so cards like King Trex
-      // re-apply their strict per-Hero archetype rule).
+      // candidate name is passed, the per-Hero filter asks the
+      // Platzier-Regel (`engine.platzierbar`): die eigenen Bedingungen
+      // und Pflichtkosten der Creature gelten.
       // ★ W22a (Al, 20.10.2026, „Hero you control": „Nur der aktuelle Kontrolleur, inklusive eines temporaeren Kontrolleurs"): die Helden, die `pi` KONTROLLIERT
       // (`heroesControlledBy`) — ein an den Gegner abgegebener eigener Held (dauerhaft oder temporaer) wird dem Besitzer nicht angeboten, ein uebernommener Held der
       // Gegenspalte seinem Kontrolleur (Zone traegt `owner` = Brettseite; Platzierung unten seitenfremd, wie `actionPlaceCreature` mit `heldSeite`).
       const getFreeZones = (forCardName = null) => {
         const zones = [];
         for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
-          if (!hero?.name || hero.hp <= 0) continue;
+          if (!hero?.name) continue;   // Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden
           if (forCardName
-              && !engine.isCreatureSummonable(forCardName, physOwner, hi, { _bypassBeforeSummon: true })) continue;
+              && !engine.platzierbar(forCardName, pi, { seite: physOwner, heroIdx: hi })) continue;
           const supZones = gs[physOwner]?.supportZones?.[hi] || [];
-          for (let s = 0; s < 3; s++) { // Base zones only
+          for (let s = 0; s < kreaturZonenZahl(supZones); s++) { // Base zones only
             if ((supZones[s] || []).length === 0) {
               zones.push({ heroIdx: hi, slotIdx: s, owner: physOwner, label: `${hero.name} — Support ${s + 1}` });
             }
@@ -87,9 +86,9 @@ module.exports = {
         if (forCardName) {
           const { canShareInto } = require('./_alice-shared');
           for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
-            if (!hero?.name || hero.hp <= 0) continue;
-            if (!engine.isCreatureSummonable(forCardName, physOwner, hi, { _bypassBeforeSummon: true })) continue;
-            for (let s = 0; s < 3; s++) {
+            if (!hero?.name) continue;
+            if (!engine.platzierbar(forCardName, pi, { seite: physOwner, heroIdx: hi })) continue;
+            for (let s = 0; s < kreaturZonenZahl(gs[physOwner]?.supportZones?.[hi]); s++) {
               if (!canShareInto(engine, pi, hi, s, forCardName, physOwner)) continue;
               const tiefe = ((gs[physOwner]?.supportZones?.[hi] || [])[s] || []).length;
               zones.push({ heroIdx: hi, slotIdx: s, owner: physOwner, shared: true, label: `${hero.name} — Support ${s + 1} (×${tiefe})` });
@@ -169,6 +168,8 @@ module.exports = {
 
         // Execute placement
         const cardName = selected.cardName;
+        const kosten = await engine.platzKosten(cardName, zone.owner, zone.heroIdx, zone.slotIdx, pi, 'Cloudy Slime');   // Platzier-Regel: Pflichtkosten der Creature VOR der Entnahme; Abbruch = nichts verändert
+        if (!kosten) { if (engine.isCpuPlayer(pi) || engine._inMctsSim || engine._fastMode) ohneZone.add(cardName); continue; }
         // W24d (N4-11): die Kopie mit wirksamer Stufe 0 (nicht blind die erste gleichnamige).
         let idx = ps.hand.findIndex((n, i2) => n === cardName && cardDB[n]
           && engine.effectiveCardLevel(cardDB[n], pi, { handIdx: i2 }) === 0);
@@ -192,20 +193,21 @@ module.exports = {
         const inst = engine._trackCard(cardName, feld, 'support', hi, si);
         if (feld !== pi) engine.markiereSeitenfremd(inst, pi);
         inst.counters.isPlacement = 1;
-        engine.zaehleBeschwoerung(pi);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
+        engine.zaehleBeschwoerung(pi, cardName);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
 
         engine.log('placement', { card: cardName, by: 'Cloudy Slime', from: 'hand', heroIdx: hi, zoneSlot: si });
 
         // Mark HOPT as used NOW — successful placement
         engine.gs.hoptUsed[hoptKey] = engine.gs.turn;
+        if (await engine.eigenLandungNegiert(inst, pi, { fromHand: true })) break;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
         // Emit summon effect glow + wind animation
         engine._broadcastEvent('summon_effect', { owner: feld, heroIdx: hi, zoneSlot: si, cardName });
         engine._broadcastEvent('play_zone_animation', { type: 'wind', owner: feld, heroIdx: hi, zoneSlot: si });
 
         // Fire on-summon hooks
-        await engine.runHooks('onPlay', { _onlyCard: inst, playedCard: inst, cardName, zone: 'support', heroIdx: hi, zoneSlot: si });
-        await engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: 'support', toHeroIdx: hi });
+        await engine.runHooks('onPlay', { ...kosten, _onlyCard: inst, playedCard: inst, cardName, zone: 'support', heroIdx: hi, zoneSlot: si });
+        await engine.runHooks('onCardEnterZone', { ...kosten, enteringCard: inst, toZone: 'support', toHeroIdx: hi });
 
         engine.sync();
         break;

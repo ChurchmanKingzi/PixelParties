@@ -17,7 +17,7 @@
 //  (Muster Looming Threat/Sparkfly Queen: wirkt nur in der Hand, folgt der physischen Kopie, summiert sich mit anderen Senkungen). Ausspielen, Zurückmischen,
 //  Abwerfen oder Löschen: die Kopie verlässt die Hand, der Eintrag fällt weg — kommt sie wieder, steht sie wieder auf der gedruckten Stufe 6 (nichts wandert aufs Brett).
 //  Die Stufe sinkt höchstens bis 0. „Whenever you play" = die Beobachter von `_card-played-shared.js` (Reaction-Spells/-Attacks über `afterSpellResolved`,
-//  Reaction-Creatures über den Zonen-Eintritt bzw. das Hand-Spielsignal, genau einmal je Karte); wie bei Luck zählt eine negierte Reaction nicht.
+//  Reaction-Creatures über den Zonen-Eintritt bzw. das Hand-Spielsignal, genau einmal je Karte); wie bei Luck zählt auch eine negierte Reaction (Spielgestalter 23.12.2026).
 //  Mehrere Kopien in der Hand senken zugleich, je Spielen genau einmal (die Kopie mit der kleinsten Id zählt für alle).
 //
 //  ── ③ Beschwörung ───────────────────────────────────────────────────

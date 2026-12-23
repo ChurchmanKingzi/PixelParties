@@ -96,6 +96,8 @@ const UP = (id) => (s) => !(s.flags || {})[id + "_hollowed"] && NOT_HOST(id)(s);
 const MET_ = (id) => (s) => !!(s.flags || {})["met_" + id];
 const BONDN = (s, id) => { try { return BOND(s, id); } catch (e) { return 1; } };
 const KN = (k) => (s) => KNOWS(s, k);
+// Nathans Charter-Weg (71-q-nathan.js): Rowan spielte selbst gegen Brant (gewonnen/verloren) bzw. saß auf Nathans Bank
+const CH_WON = AND(F("q_nathan_rowan_plays"), F("q_nathan_won")), CH_LOST = AND(F("q_nathan_rowan_plays"), F("q_nathan_lost")), CH_BENCH = AND(F("q_nathan_nathan_plays"), OR(F("q_nathan_won"), F("q_nathan_lost")));
 const RECEIPT = "Livvie's Receipt";
 const DAYS_ = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const DOW = (d) => ((d - 1) % 7 + 7) % 7;                       // 0 = Montag (Tag 1), 2 = Mittwoch, 5 = Samstag
@@ -206,7 +208,7 @@ scene("q_livvie_start", {
     N("She says it the way you'd say the ferry's on time. She has a pencil in her hand; you don't think she knows she took it out."),
     LI(`"Have you got any work. Any at all." She doesn't lift it at the end; it isn't a question. "I'm not proud. I've not got room for proud."`),
     { choice: [
-      OPT(`"I'll find you work."`, [LI(`"Ta. Anything with a number on it."`)]),
+      OPT(`"I'll find you work."`, [LI(`"Thanks. Anything with a number on it."`)]),
       OPT(`"Let me help with the money."`, [LI(`"Yes. Thank you." No fuss at all; she just says it. "Work's better, though. Work's still there next week."`)]),
       OPT(`"Is there anything else? Not money."`, [LI(`"Not at a window." A look, down, then back. "Later, maybe."`)])
     ] },
@@ -215,6 +217,8 @@ scene("q_livvie_start", {
     LI(`"I know the rule." She puts the pencil behind her ear. "Eight hundred Bucks is sixteen hundred coins and eight months of the window. I've got ten days."`),
     LI(`"The sum's fine. It's the door that's narrow."`),
     { think: "Eight hundred Bucks. Ten days. A door a hundred wide. Somebody on this island knows a way round it. People send money home every week." },
+    N("She takes a plain sheet off the clipboard and writes her answer home standing up, quick and cheerful, two minutes, done. You can read it upside down. FOOD'S GOOD. GOT WORK. TELL DANNY THE TOAST HERE IS NO MATCH FOR THE HOSPITAL'S. XX"),
+    LI(`"It's all true," she says, before you've said anything, and pushes it through the grille.`),
     LI((s) => `"I'm on the Terraces till ${DOW(s.day) === 5 ? "five" : "six"}. Find me if you find anything. Work first."`),
     N("The door of the Campus Store sticks. She shoulders it open and is gone."),
     { exit: "livvie" },
@@ -273,19 +277,21 @@ scene("q_livvie_brant", {
     SAY("lucas", `"That's a Charter challenge, then." Lucas Brennan has come down from the floor judge's stool with his clipboard against his chest. "Said out loud, by name. It wants a witness. Miss Thana can't be one; she's a party." He clears his throat. "So it's me. No rush."`),
     MET("lucas", "Lucas Brennan"),
     N((s) => "The Charter wants the ante said, too: his eight hundred, against " + ANTE(s) + "."),
-    BR((s) => `"${RANKNAME(s)}." He looks at you properly for the first time, the way you'd look at a price tag. ${V(s, "q_livvie_ante_card") ? `"That ${V(s, "q_livvie_ante_card")}. I'll borrow that."` : `"Coins, then. A hundred. Commons always pays in coins."`} The early laugh. "Fine. Sit down."`),
+    // Stand Rowan (oder Nathan mit Rowan auf der Bank) schon einmal unter dem Charter gegen ihn (71-q-nathan.js)?
+    BR((s) => `${CH_WON(s) ? `"You again." For once the laugh doesn't come early. It doesn't come at all.` : CH_LOST(s) ? `"${RANKNAME(s)}. Again." He holds his hand out, palm up, as if he could wait for it. "You like giving me things."`
+      : CH_BENCH(s) ? `"Whisper's bench-warmer." He looks at the crowd, not at you. "Standing up all by yourself."` : `"${RANKNAME(s)}." He looks past you, at who's watching, and only then at you.`} ${V(s, "q_livvie_ante_card") ? `"That ${V(s, "q_livvie_ante_card")}. I'll borrow that."` : `"Coins, then. A hundred. Commons always pays in coins."`}${CH_WON(s) ? " He sits." : " The early laugh."} "Fine. Sit down."`),
     LI(`"I'll not take his money." Quietly, to you, while Brant shuffles. Then she looks at the roll on the table, and at you. "If you win it, it's not his. Prize money's not a gift. It's a result."`),
     { duel: "q_livvie_charter", arena: "dueltisch", opponent: "brant", opponentName: "Brant Kessler", deckId: "brant_charter", mustWin: false,
       onWin: [{ show: ["livvie", "brant"], for: 4 }, { flag: "q_livvie_won" }, SET("q_livvie_payday", (s) => s.day),
-        N("Brant looks at the table for a long time after it ends. Then at the crowd. Then at the roll, which turns out, when he picks it up and weighs it in his hand, to be mostly paper."),
+        N("Nobody cheers. The tables simply go back to being noisy, one after another, as if somebody had opened a window. Brant picks up the roll and weighs it in his hand, and up close it turns out to be mostly paper."),
         BR(`"You'll have it tonight." Not to you; to the table. "Rare Hall. Nine o'clock."`),
         N("He goes up the steps one at a time."),
         { exit: "brant" },
         AFF(ID, 2, "Played him for it"),
         NOTE(ID, "Watched you win the Charter Duel against Brant for his eight hundred. \"Prize money's not a gift. It's a result.\"")],
       onLose: [{ show: ["livvie", "brant"], for: 3 }, { flag: "q_livvie_lost" }, PAY_ANTE,
-        N((s) => "It isn't close at the end. Brant's Chaorcs come in a wave and keep coming. He holds out his hand, and the Charter means you put " + ANTE(s) + " in it."),
-        BR(`"Good game, Commons." He means it as a bruise.`),
+        N((s) => "He finishes it the way he does everything, with more on the table than anybody needs. The Charter was said out loud, so you lay down " + ANTE(s) + ", next to the roll. He pockets both without counting either."),
+        BR(`"Pleasure, Commons." He is already looking at the next table.`),
         { exit: "brant" },
         { show: "livvie" },
         N("Livvie says nothing at all. She blows for the next game."),
@@ -568,8 +574,8 @@ const END_STEPS = (late) => [
   { when: (s) => C.gid(s) === true && !RES(s).out.gid && RES(s).out.slots > 0, ...LI(`"Mr. Pryce got nothing. The names carried it." She draws a second line through the box with his name in it. "I owe him nothing. That's the best line on the sheet."`) },
   { when: F("livvie_owes_gideon"), ...LI(`"And I owe Gideon Pryce a favor. Later. It's on the sheet, in its own box, with a line round it."`) },
   { when: NF("q_livvie_true"), fx: async (C0, S0) => C.open(S0) },
-  late ? N("Then she takes a sheet of plain paper out of the back of her clipboard: her copy of the letter that went with the money, written at the harbor counter while the boat was in. You've watched her write letters home before: quick and cheerful, two minutes, done. This one runs to both sides.")
-  : N("Then she takes a sheet of plain paper out of the back of her clipboard and writes to her mother, standing at the counter, without stopping. You've watched her write letters home before: quick and cheerful, two minutes, done. This one takes longer."),
+  late ? N("Then she takes a sheet of plain paper out of the back of her clipboard: her copy of the letter that went with the money, written at the harbor counter while the boat was in. The last one you watched her write took two minutes and ended in kisses. This one runs to both sides.")
+  : N("Then she takes a sheet of plain paper out of the back of her clipboard and writes to her mother, standing at the counter, without stopping. The last one you watched her write took two minutes and ended in kisses. This one takes longer."),
   late ? N("She finds the first line with her pencil and reads it to herself. Then, after a moment, to you.") : N("At the end she reads the first line to herself. Then, after a moment, to you."),
   LI(`"'Mom. It's hard here. It's harder than I've been saying. I'm not on my own.'"`),
   N("She looks at it."),
@@ -776,7 +782,7 @@ OPTS.livvie = [
     steps: [ME("\"I made too much.\""),
       N("You hold out the other half of what you've got. It was always going to be two halves."),
       LI(`"I've eaten."`),
-      N("A pause. Then she takes it, and eats it standing up while she adds something in the margin, and doesn't say anything else about it, which is how you know it's working."),
+      N("A pause. Then she takes it, and eats it standing up while she adds something in the margin, and doesn't say anything else about it."),
       { run: (s) => { s.vars.q_livvie_fedday = s.day; s.vars.q_livvie_fedn = (s.vars.q_livvie_fedn || 0) + 1; } },
       { when: (s) => V(s, "q_livvie_fedn") === 1, ...AFF(ID, 1, "Made too much") },
       { talk: true, time: 3 }] },
@@ -810,7 +816,7 @@ OPTS.cati = [
   { text: "\"Is there a cheaper way to get coins off the island?\"", when: (s) => OPEN_(s) && NF("q_livvie_crew_hint")(s),
     steps: [ME("\"Is there a cheaper way to get coins off the island?\""),
       CA(`"Off the record? There's no record." She leans on the grille. "The Second Chance's crew get shore leave in town, and town takes coins. Captain Stroud pays them in Bucks. So on a boat morning, at the bottom of the gangway, they'll swap. Three coins for two Bucks."`),
-      CA(`"Only as much as they mean to drink ashore, mind. A hundred and fifty Bucks a boat, about. And only down there while she's tied up. Up here it's the Academy's rule and my window."`),
+      CA(`"Only as much as they mean to drink ashore. A hundred and fifty Bucks a boat, about. And only down there while she's tied up. Up here it's the Academy's rule and my window."`),
       CA(`"You didn't hear it from me. I'm on the lines that morning. I hear everything."`),
       { flag: "q_livvie_crew_hint" }, LEARN("cati_x_q_crew"),
       { talk: true, time: 2 }] },

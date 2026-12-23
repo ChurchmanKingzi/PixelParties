@@ -81,8 +81,13 @@ async function loeseAusstehende(ctx) {
 
 module.exports = {
   isPotion: true,
+  // „1 per game": auch eine negierte Kopie verbraucht das Limit (`engine._noteFizzledPlay` stempelt denselben Schlüssel).
+  oncePerGame: true,
+  oncePerGameKey: 'elixirOfImmortality',
   // W64b: kein `deferBroadcast` mehr — der Auftritt kommt zentral (`commitAppearance()` im resolve).
   activeIn: ['permanent'],
+  /** Vorgemerkte Tote dieses Schlags verwerfen (Quetzahuitl ist gekommen): das Elixir löst nicht aus und bleibt liegen. */
+  vormerkungLeeren(perm) { delete perm._pendingHeroes; delete perm._pendingCreatures; },
   // Engine-level opt-in honoured by `checkAllHeroesDead()`. While this
   // permanent is on the owner's side, an all-heroes-dead state does
   // NOT end the game on that side — the permanent's own death-collect
@@ -235,6 +240,10 @@ module.exports = {
       const perm = (ps.permanents || []).find(p => p.id === permId || (!permId && p.name === 'Elixir of Immortality'));
       if (!perm || perm._triggered) return;
 
+      // Spielgestalter 23.12.2026: Quetzahuitl auf der Hand darf vor der Wiederbelebung des letzten Helden kommen — dann löst das Elixir nicht aus und bleibt liegen.
+      if (await loadCardEffect('Quetzahuitl, Receiver of Sacrifices')?.vorWiederbelebung?.(engine, pi, hero, ctx.source)) return;
+      if (hero.hp > 0) return;                     // bei der Anfrage anders gerettet (Gabby, the Pirate Zombie)
+
       if (!perm._pendingHeroes) perm._pendingHeroes = [];
       if (!perm._pendingHeroes.some(ph => ph.heroIdx === heroIdx && (ph.seite ?? pi) === seite)) {
         perm._pendingHeroes.push({ name: hero.name, heroIdx, seite, maxHp: hero.maxHp || 400 });
@@ -369,7 +378,14 @@ module.exports = {
 // ueber diese Schluessel statt per Kartenname — jede kuenftige
 // Token-Bauart derselben Form wird damit automatisch richtig
 // wiederbelebt.
-const TOKEN_STATE_KEYS = ['_cardDataOverride', '_effectOverride', 'maxHp', 'biomancyDamage', 'biomancyLevel'];
+const TOKEN_STATE_KEYS = ['_cardDataOverride', '_effectOverride', 'maxHp', 'biomancyDamage', 'biomancyLevel', '_moanaCreature'];
+
+// ── Tempeste Moanas Equipment-/Attachment-Creatures (Spielgestalter 22.12.2026) ──
+// Ein Artefakt/Zauber, das nur durch Moanas Effekt als Creature zaehlt (`_moanaCreature`), ist ohne diesen Effekt keine Creature mehr — die Wiederbelebung
+// bietet es darum nur an, solange beim Aufloesen noch ein Moana-Effekt wirkt (`moanaAktiv`: eigener oder von Night/Pseudonia gewonnener Effekt, beide Seiten,
+// Traeger lebt und ist nicht stumm). Pseudonias Aufnahme laeuft an denselben Einloesepunkten zuerst
+// (`hookPriority`, `beforeHeroRevive`), ein im selben Schlag aufgenommener Moana-Effekt zaehlt also schon.
+const { moanaAktiv: moanaEffektImSpiel } = require('./_moana-shared');
 
 function captureTokenState(inst) {
   const c = inst?.counters;
@@ -422,11 +438,13 @@ function sammleKreatur(engine, pi, perm, inst) {
     if (!perm._pendingCreatures.some(pc => pc.name === inst.name && pc.heroIdx === inst.heroIdx && pc.zoneSlot === inst.zoneSlot)) {
       perm._pendingCreatures.push({
         name: inst.name,
+        instId: inst.id,
         heroIdx: inst.heroIdx,
         zoneSlot: inst.zoneSlot,
         pile: pile === 'offen' ? null : pile,
         ...(gebunden ? { gebunden: true } : {}),
         ...(zoneEntfernt ? { zoneEntfernt: true } : {}),
+        ...(inst.counters?._moanaCreature ? { moana: true } : {}),   // nur dank Moanas Effekt eine Creature (`moanaEffektImSpiel`)
         // Nur bei fremdem Besitzer/fremder Brettseite gefuellt (sonst bleibt der Eintrag wie bisher): Stapel-Besitzer, Brettseite und die Kontroll-Identitaet der Instanz
         // (`owner`/`originalOwner`/`controller`/`stolenBy`), die `reviveCreature` an der neuen Instanz wiederherstellt.
         ...((besitzer !== pi || seite !== pi) ? {
@@ -445,9 +463,14 @@ function sammleKreatur(engine, pi, perm, inst) {
 
 // ★ Spielgestalter-Entscheidung 16.11.2026: EINE Lebensfaehigkeitspruefung fuer jede vorgemerkte Kreatur (Schadens- und Zerstoerungstod) — beim Aufloesen. Nicht lebensfaehig
 // = das Elixir loest dafuer nie aus und wird dafuer nicht verbraucht: (a) kein Landeplatz (kein lebender Wirtshelden, keine freie/erlaubte Zone — EOI-03), (b) eine an ihren
-// Helden gebundene Kreatur (`gebunden`, Bonded Companion) ohne lebenden Helden, (c) die Karte liegt nicht mehr in ihrem Stapel (Extra Life, Bone Dog & Co. haben sie schon zurueckgeholt).
+// Helden gebundene Kreatur (`gebunden`, Bonded Companion) ohne lebenden Helden, (c) die Karte liegt nicht mehr in ihrem Stapel (Extra Life, Bone Dog & Co. haben sie schon zurueckgeholt),
+// (d) eine Moana-Creature (`moana`) ohne Moana-Effekt im Spiel (Spielgestalter 22.12.2026).
 function kreaturLebensfaehig(engine, pi, c) {
+  // (e) Spielgestalter 22.12.2026: die Creature ist schon auf eigene Weise zurückgekehrt (Cute Phoenix hat ihre 2 Karten bezahlt, Bone Dog, Extra Life) — das Elixir wird dafür nicht
+  // verbraucht, auch wenn eine ANDERE Kopie desselben Namens in der Ablage liegt. Lehnt der Spieler ab (oder fehlen die Handkarten), löst es ganz normal aus.
+  if (c.instId && engine.nachTodZurueckgekehrt(c.instId)) return false;
   const seite = c.seite ?? pi;
+  if (c.moana && !moanaEffektImSpiel(engine)) return false;
   if (c.pile) {
     const bps = engine.gs.players[c.besitzer ?? pi];
     const stapel = c.pile === 'deleted' ? bps?.deletedPile : bps?.discardPile;
@@ -570,7 +593,7 @@ function findeLandeplatz(engine, pi, chosen) {
 
   // ★ W62a: mit Alice-Teilung gilt auch die Zone einer GLEICHNAMIGEN Creature als Landeplatz (W63a: der alte Platz, sonst geteilt vor frei) — `engine.zoneEintragen` legt dazu.
   const { canShareInto } = require('./_alice-shared');
-  const teilbar = (hi, z) => z < 3 && canShareInto(engine, pi, hi, z, chosen.name);
+  const teilbar = (hi, z) => canShareInto(engine, pi, hi, z, chosen.name);
   const origSlot = (ps.supportZones[chosen.heroIdx] || [])[chosen.zoneSlot];   // `undefined` = die Zone gibt es nicht mehr (Inselzone abgebaut) — nicht „frei"
   if (origSlot && (origSlot.length === 0 || teilbar(chosen.heroIdx, chosen.zoneSlot)) && ps.heroes[chosen.heroIdx]?.hp > 0 && canPlaceOn(chosen.heroIdx)) {
     targetHi = chosen.heroIdx;

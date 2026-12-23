@@ -71,7 +71,7 @@ SD.scene("hedda", 2, "ev", [
   N("Hedda sits at the end of the long table with the ledger open and a pencil behind each ear, eating Rafa's bread under visible protest. On the windowsill outside, a single gull has caught her eye and is not getting away with it."),
   T("hedda", "\"VANCE. Good. I need a witness.\" She swivels the ledger round. \"GULLS: sixty-three on the fish market roof at six. TERNS: one, harbor, I'll come to that. THE BROWN ONE: customs roof, third chimney. And one violation.\""),
   ME("\"Which violation?\""),
-  T("hedda", (s) => "\"The Rally had a THIRD round.\" She slaps the page. \"The Gauntlet. I wrote ABOLISH ROUND THREE on a lamppost yesterday, and the town built one anyway. The Groupers came " + RK("hedda")(s) + ", which I'd have accepted in two rounds. It's in the minutes. I checked.\""),
+  T("hedda", "\"The Rally had a THIRD round.\" She slaps the page. \"The Gauntlet. I wrote ABOLISH ROUND THREE on a lamppost yesterday, and the town built one anyway. With BUNTING. Whatever we came, I'd have accepted it in two rounds.\""),
   { choice: [
     { text: "\"Three rounds is one too many.\"", steps: [
       ME("\"Three rounds is one too many.\""),
@@ -120,8 +120,7 @@ SD.scene("livvie", 2, "ev", [
 SD.scene("leona", 2, "ev", [
   N("Leona has pushed her bowl aside and propped a paperback against the pepper pot. Her steel watch, five minutes fast, lies face-up beside the spoon, and she turns a page without lifting her eyes."),
   T("leona", "\"Rowan.\" Mild. \"Rule eight. Every clue must be shown to the reader.\" She taps the rally sheet, folded small beside the watch. \"'Bring brass, not silver.' That is a fair clue. I would like to meet whoever wrote it.\""),
-  ME("\"How did the Anchovies finish?\""),
-  T("leona", (s) => "\"" + CAP(RK("leona")(s)) + ".\" Even. \"The board is right. I checked Tomi's sums, and they add up. That is rarer in a board than in a novel.\""),
+  T("leona", "\"I checked Tomi's sums on the board.\" Even. \"They add up. That is rarer in a board than in a novel.\""),
   T("leona", "\"Sammy said every thought he had out loud, all afternoon. Rule nine. The Watson conceals no thoughts.\" A pause. \"It is the kindest rule there is. It is a poor way to run a rally.\""),
   { choice: [
     { text: "\"What are you reading?\"", steps: [
@@ -134,7 +133,7 @@ SD.scene("leona", 2, "ev", [
     ] },
     { text: "\"Near the bottom of the board. Doesn't that bother you?\"", steps: [
       ME("\"Near the bottom of the board. Doesn't that bother you?\""),
-      T("leona", (s) => "\"No.\" Mild. \"Nobody remembers who came " + RK("leona")(s) + ". It's restful.\""),
+      T("leona", (s) => "\"No.\" Mild. \"Nobody remembers who came " + RK("leona")(s) + ". I counted on it.\""),
     ] }
   ] }
 ]);
@@ -142,15 +141,15 @@ SD.scene("leona", 2, "ev", [
 // ═══════════ Gemeinschaftsraum ═══════════
 
 SD.scene("nathan", 2, "ev", [
-  N("Nathan is cross-legged on the rug in the common room with the notebook on one knee and a pencil behind each ear, in case one of them quits."),
-  T("nathan", "\"ROWAN! Sit! I'm writing today up while it's FRESH!\" He turns a page so hard it tears a little. \"Entry one: the fish auction. Jessica says 'Nathan, now.' So I yell 'IS THAT A REAL FISH?' as LOUD as I can, the whole room turns round, and SHE BIDS. Once. Perfect.\""),
+  N("Nathan is standing on the rug in the common room with a wooden spoon in one fist, auctioning a cushion to the sofa. The sofa is not bidding. Pippa, on the arm of it, is trying not to laugh."),
+  T("nathan", "\"ROWAN! Sit! I'm doing it again while it's FRESH!\" He raises the spoon. \"The fish auction! Jessica says 'Nathan, now.' So I yell 'IS THAT A REAL FISH?' as LOUD as I can, the whole room turns round, and SHE BIDS. Once. Perfect.\""),
   ME("\"Did she tell you why you were yelling?\""),
-  T("nathan", "\"Nope.\" The pencil goes still. He says the next part at about half his usual volume. \"She just said 'now.' Like I was something she'd been saving. Nobody's ever asked me for the loud. They ask for less.\""),
+  T("nathan", "\"Nope.\" The spoon goes still. He says the next part at about half his usual volume. \"She just said 'now.' Like I was something she'd been saving. Nobody's ever asked me for the loud. They ask for less.\""),
   T("nathan", "\"ANYWAY! Pippa got a picture of me mid-yell! It's mostly teeth! EVIDENCE!\""),
   { choice: [
     { text: "\"What's the rest of the evidence?\"", steps: [
       ME("\"What's the rest of the evidence?\""),
-      T("nathan", "\"Entry two: a crate marked HERRING that was SHOES! Entry three: the mayor drew the teams out of a LOBSTER POT! Entry four: you. Herrings.\" He stabs the page. \"Nobody has explained Herrings. I WILL find out what they make.\""),
+      T("nathan", "\"Item one: a crate marked HERRING that was SHOES! Item two: the mayor drew the teams out of a LOBSTER POT! Item three: you. Herrings.\" The spoon points at your chest. \"Nobody has explained Herrings. I WILL find out what they make.\""),
     ] },
     { text: "\"Did the Oysters make a pearl?\"", steps: [
       ME("\"Did the Oysters make a pearl?\""),
@@ -188,7 +187,7 @@ SD.scene("baylee", 2, "ev", [
   N("Baylee sits on the bottom stair with his phone, which looks like a matchbox in his hand, and puts it away as you come in."),
   T("baylee", "\"Ma.\" He lifts the phone a little, then lowers it. A pause. \"Asked if I'd eaten. Asked if the town had cows.\" A longer pause. \"It hasn't.\""),
   ME("\"What did you tell her about the rally?\""),
-  T("baylee", (s) => "\"Came " + RK("baylee")(s) + ".\" A pause. \"Said Magnus read the map. Sunny ran. I held the water.\" He considers it. \"Told her it was a good job.\""),
+  T("baylee", "\"Said Magnus read the map. Sunny ran. I held the water.\" He considers it. \"Told her it was a good job.\" A pause. \"She asked who won. Said I'd find out.\""),
   T("baylee", "\"Fella walked into my back at the auction. Bounced. I said sorry.\" A pause. \"Water on three sides of that dock. Kept to the middle.\""),
   { choice: [
     { text: "\"Did Magnus enjoy it?\"", steps: [

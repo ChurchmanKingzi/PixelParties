@@ -85,6 +85,11 @@ function kostenZahlbar(engine, pi) {
  * of Edge wandern als Ganzes). Liefert die Zahl der abgeworfenen Karten.
  */
 async function alleAbilitiesAbwerfen(engine, seite, heroIdx, pi) {
+  // Leafagami Snake: „abgeworfene", aber geschützte Abilities bleiben liegen — jede zählt nur einmal (sonst Dutzende Karten ziehen).
+  return require('./_ability-cost-shared').mitLaubSchutz(engine, () => alleAbilitiesAbwerfenKern(engine, seite, heroIdx, pi));
+}
+
+async function alleAbilitiesAbwerfenKern(engine, seite, heroIdx, pi) {
   let anzahl = 0;
   for (let runde = 0; runde < 80; runde++) {
     const eintraege = abilitiesVon(engine, seite, heroIdx);
@@ -136,6 +141,8 @@ module.exports = {
   requiresTarget: true,   // Blinded-Gate: der Spell öffnet eine Heldenwahl
   activeIn: ['hand', 'support'],
 
+  // Ob sie als Zusatzaktion zählt, entscheidet erst eine Wahl beim Auflösen: vorher negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachWahl: true,
   /**
    * „Counts as an additional Action" — IMMER `inherentAction` (CARD_API v733).
    * Wahr, wenn die Kosten bei irgendeinem Wirt zahlbar sind. Ein passender

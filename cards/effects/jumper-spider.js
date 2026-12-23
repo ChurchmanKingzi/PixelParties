@@ -28,11 +28,11 @@
 //     If the new turn player has no free Support Zone, the transfer
 //     simply skips this turn — Jumper Spider stays under the current
 //     controller and tries again next turn.
-//   • Telekinesis explicitly disallowed — there's no "user" to draw
-//     against without a real targeting event.
+//   • Erzwungen (Baby Spider, Telekinesis …) erlaubt: der Effekt (ziehen + platzieren)
+//     braucht keinen Angreifer (Spielgestalter 22.12.2026).
 // ═══════════════════════════════════════════
 
-const { resolveSourceCreature, isCreatureSource, isAttackSpellOrCreatureSource, istUngelegteCreatureSurprise } = require('./_hooks');
+const { resolveSourceCreature, isCreatureSource, isAttackSpellOrCreatureSource, istUngelegteCreatureSurprise, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Jumper Spider';
 const DRAW_COUNT = 2;
@@ -49,7 +49,7 @@ function getFreeSupportZones(gs, pi, engine = null) {
   for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
     if (!ps.heroes[hi]?.name) continue;
     const supportZones = ps.supportZones?.[hi] || [];
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < kreaturZonenZahl(supportZones); si++) {
       if (((supportZones[si] || []).length === 0)) {
         freeZones.push({ heroIdx: hi, slotIdx: si });
       }
@@ -76,8 +76,6 @@ module.exports = {
   // after the auto-placement. The onTurnStart hook needs to fire
   // from 'support' for the ping-pong.
   activeIn: ['surprise', 'support'],
-
-  canTelekinesisActivate: false,
 
   /**
    * Trigger: host Hero is targeted by an Attack, Spell, or Creature

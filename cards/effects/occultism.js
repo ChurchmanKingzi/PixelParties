@@ -30,6 +30,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, HOOKS } = require('./_hooks');
+const { heldenEffektWirkt } = require('./_gained-effects-shared');
 
 const CARD_NAME = 'Occultism';
 const ASRIEL_NAME = 'Asriel, the Sapling Sacrificer';
@@ -40,9 +41,9 @@ const LEVEL_DAMAGE = [50, 100, 150];
  * Default: the tribute must NOT have been summoned this turn. Asriel
  * relaxes that — every owned Creature is fair game.
  */
-function getOccultismSacrificeSpec(engine, hostHero) {
+function getOccultismSacrificeSpec(engine, asriel) {
   const currentTurn = engine.gs.turn || 0;
-  if (hostHero?.name === ASRIEL_NAME) return {};
+  if (asriel) return {};   // auch gewonnen (Pseudonia, Initiation Ritual), aber nicht negiert
   return { filter: c => c.inst.turnPlayed !== currentTurn };
 }
 
@@ -59,9 +60,9 @@ function getOccultismSacrificeSpec(engine, hostHero) {
  * the collector — the card REPLACES the would-be tribute, so
  * "not summoned this turn" never touches it.
  */
-function getOccultismSacrificeCandidates(engine, pi, hostHero, selfId) {
+function getOccultismSacrificeCandidates(engine, pi, asriel, selfId) {
   return engine._collectSacrificeCandidates(
-    pi, getOccultismSacrificeSpec(engine, hostHero), selfId,
+    pi, getOccultismSacrificeSpec(engine, asriel), selfId,
   );
 }
 
@@ -79,8 +80,8 @@ module.exports = {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     const heroIdx = ctx.cardHeroIdx;
-    const hostHero = engine.gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[heroIdx];   // Styx 28.9.: Brettseite
-    return getOccultismSacrificeCandidates(engine, pi, hostHero, ctx.card?.id).length > 0;
+    const asriel = heldenEffektWirkt(engine, ctx.cardHeroOwner ?? pi, heroIdx, ASRIEL_NAME);   // Styx 28.9.: Brettseite
+    return getOccultismSacrificeCandidates(engine, pi, asriel, ctx.card?.id).length > 0;
   },
 
   async onFreeActivate(ctx, level) {
@@ -98,7 +99,8 @@ module.exports = {
     const damage = LEVEL_DAMAGE[Math.min(Math.max(level, 1), 3) - 1];
 
     // ── Step 1: pick a Creature to sacrifice. ──
-    const candidates = getOccultismSacrificeCandidates(engine, pi, hostHero, ctx.card?.id);
+    const asriel = heldenEffektWirkt(engine, feld, heroIdx, ASRIEL_NAME);
+    const candidates = getOccultismSacrificeCandidates(engine, pi, asriel, ctx.card?.id);
     if (candidates.length === 0) return false;
 
     // Target shapes mirror `resolveSacrificeCost`: board tributes are
@@ -138,7 +140,7 @@ module.exports = {
 
     const sacPick = await engine.promptEffectTarget(pi, sacTargets, {
       title: CARD_NAME,
-      description: hostHero.name === ASRIEL_NAME
+      description: asriel
         ? 'Sacrifice any Creature you control (Asriel allows fresh summons too).'
         : 'Sacrifice a Creature you control that was not summoned this turn.',
       confirmLabel: '🗡️ Sacrifice!',
@@ -217,19 +219,7 @@ module.exports = {
       // hand→discard flight runs only NOW, after the hook above has
       // resolved the card's own on-sacrifice reward (Chosen Sacrifice's
       // draw / gold choice), so exactly one flight plays.
-      const subPs = gs.players[sacInst.owner];
-      const subPileOwner = gs.players[engine.kartenBesitzerVon(sacInst)] || subPs;   // W3/W5a: Ablage des permanenten Besitzers
-      const hi = (subPs?.hand || []).indexOf(sacName);
-      engine._broadcastEvent('play_pile_transfer', {
-        owner: sacInst.owner, cardName: sacName,
-        from: 'hand', to: 'discard',
-        fromHandIdx: hi >= 0 ? hi : 0,
-      });
-      if (hi >= 0) engine.takeFromPileSync(subPs, 'hand', hi);
-      if (subPileOwner) engine.legeInStapel(subPileOwner, 'discard', sacName);
-      sacInst.zone = 'discard'; sacInst.heroIdx = -1; sacInst.zoneSlot = -1;
-      engine._untrackCard(sacInst.id);
-      engine.sync();
+      engine.handErsatzAblegen(sacInst);
     } else {
       delete engine.gs._opferFizzle;   // v1313: nur DIESES Opfer zaehlt
       await engine.actionDestroyCard(

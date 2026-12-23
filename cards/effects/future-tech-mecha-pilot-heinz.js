@@ -26,7 +26,8 @@
 //   • nur wenn der erste Lauf stattgefunden hat (Abbruch des Spielers = keine Verdopplung), der Held lebt und nicht negiert ist und die Ausrüstung noch am Brett liegt;
 //   • der zweite Lauf ist derselbe Effekt noch einmal — ohne zweite Einmal-pro-Zug-Sperre, ohne Aktion, ohne Kosten (`ctx.zweitesMal === true`);
 //   • er bleibt abbrechbar wie jeder Zielwahl-Effekt (ein Abbruch kostet nichts, der erste Lauf bleibt verbraucht).
-//   Passive „once per turn"-Effekte ohne Klick (Hooks) und Heldeneffekte der Ausrüstung verdoppelt die Karte nicht.
+//   Passive „once per turn"-Effekte ohne Klick (Hooks) und Heldeneffekte der Ausrüstung verdoppelt die Karte nicht. Ebenso wenig HART einmal pro Zug begrenzte Effekte
+//   (Skript-Schalter `hartEinmalProZug: true`, Future Tech Fists): „You can only activate the effect … once per turn" lässt keinen zweiten Lauf zu.
 //
 //  ANIMATION (`public/app-fx-101.jsx`): `play_heinz_overdrive` `{ to, ms }` — Übertaktung der Ausrüstung vor dem zweiten Lauf (der Server wartet `ANIM_MS`);
 //   `play_heinz_boost` `{ owner, heroIdx, delta }` — Aufwertung (Pfeile steigen) bzw. Abwertung (Pfeile sinken) an der Heldenzone, der Server wartet nicht.
@@ -58,7 +59,7 @@ function ausgeruesteteNamen(engine, seite, heroIdx, ausser) {
   const db = engine._getCardDB();
   const namen = new Set();
   for (const c of engine.cardInstances || []) {
-    if (c.zone !== ZONES.SUPPORT || c.heroIdx !== heroIdx || c.id === ausser) continue;
+    if (c.zone !== ZONES.SUPPORT || c.faceDown || c.heroIdx !== heroIdx || c.id === ausser) continue;
     if (engine.physicalSide(c) !== seite) continue;
     if (engine.countsAsAbilityInZone && engine.countsAsAbilityInZone(c.name, c)) continue;
     const cd = engine.getEffectiveCardData(c) || db[c.name];
@@ -83,7 +84,11 @@ function hpAbgleich(engine, seite, heroIdx, ausser) {
   const diff = soll - ist;
   if (diff === 0) return 0;
   let gebucht = 0;
-  if (diff > 0) {
+  if (ausser === 'wiederbelebt' && diff < 0) {
+    // Die Ausrüstungen fielen mit dem Helden: nur das Maximum sinkt, die HP der Wiederbelebung werden darauf begrenzt.
+    gebucht = -(engine.decreaseMaxHp(hero, -diff, { source: CARD_NAME, sourceOwner: seite }) || 0);
+    hero._heinzHp = ist + gebucht;
+  } else if (diff > 0) {
     gebucht = engine.increaseMaxHp(hero, diff, { source: CARD_NAME, sourceOwner: seite }) || 0;
     hero._heinzHp = ist + gebucht;
   } else {
@@ -204,6 +209,7 @@ module.exports = {
   async onAscensionBonus(engine, pi, heroIdx /*, hs */) {
     const ps = engine.gs.players[pi];
     if (!ps) return;
+    if (await engine.aufstiegsBonusHandGesperrt(pi, CARD_NAME, 'heinz_bonus_handlocked')) return;   // Handsperre (Kazena …): sichtbar fizzeln (Spielgestalter 22.12.2026)
     const kandidaten = bonusKandidaten(engine, pi);
     if (kandidaten.length === 0) {
       engine.log('heinz_bonus_empty', { player: ps.username });
@@ -233,14 +239,12 @@ module.exports = {
     const { engine, pi, hero, heroIdx, brett, inst, script } = p;
     if (!engine || !hatEffekt(hero, CARD_NAME) || hero.hp <= 0 || hero.statuses?.negated) return false;
     if (!inst || inst.zone !== ZONES.SUPPORT || typeof script?.onEquipEffect !== 'function') return false;
+    if (engine.countsAsAbilityInZone(inst.name, inst)) return false;   // Cloak of Edge zählt auf dem Brett NUR als Ability (Spielgestalter 22.12.2026): kein Zuschlag, kein zweiter Lauf
     if (inst.counters?._effectLockedTurn === engine.gs.turn) return false;   // hart gesperrt (Grimoire): auch ein zweites Mal geht nicht
-    await engine.showTriggeredEffect(CARD_NAME, { source: `heinz2:${inst.id}` });
-    if (!engine._inMctsSim && !engine._fastMode) {
-      engine._broadcastEvent('play_heinz_overdrive', {
-        to: { owner: brett, heroIdx, zoneSlot: inst.zoneSlot }, ms: ANIM_MS,
-      });
-      await engine._delay(ANIM_MS);
-    }
+    // Hart einmal pro Zug („You can only activate the effect of … once per turn", Future Tech Fists: Skript-Schalter `hartEinmalProZug`): der erste Lauf hat die einzige
+    // Aktivierung des Zuges verbraucht — der zweite wird gar nicht erst angeboten (Spielgestalter 22.12.2026; vorher lief er an und fizzelte nach der Zielwahl).
+    if (script.hartEinmalProZug) return false;
+    await module.exports.zeigeZweitenLauf(engine, inst);
     if (inst.zone !== ZONES.SUPPORT) return false;                            // die Ausrüstung ging beim Warten verloren
     const ctx = engine._createContext(inst, {});
     ctx.zweitesMal = true;
@@ -249,8 +253,28 @@ module.exports = {
     return true;
   },
 
+  /** Verdoppelt Heinz diese Ausrüstung gerade? (`_zweitlauf-shared.js`: von selbst auslösende Ausrüstungs-Effekte) */
+  verdoppeltAusruestung(engine, inst) {
+    const hero = engine.gs.players[engine.physicalSide(inst)]?.heroes?.[inst.heroIdx];
+    if (!hatEffekt(hero, CARD_NAME) || hero.hp <= 0 || hero.statuses?.negated) return false;
+    const cd = engine._getCardDB()[inst.name];
+    return !!cd && hasCardType(cd, 'Artifact') && String(cd.subtype || '').toLowerCase() === 'equipment' && !engine.countsAsAbilityInZone(inst.name, inst);
+  },
+
+  /** Auftritt und Übertaktungs-Bild vor dem zweiten Lauf. */
+  async zeigeZweitenLauf(engine, inst) {
+    await engine.showTriggeredEffect(CARD_NAME, { source: `heinz2:${inst.id}` });
+    if (engine._inMctsSim || engine._fastMode) return;
+    engine._broadcastEvent('play_heinz_overdrive', {
+      to: { owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot }, ms: ANIM_MS,
+    });
+    await engine._delay(ANIM_MS);
+  },
+
   // ── LAUFENDER HP-ZUSCHLAG ───────────────────────────────────────────
   hooks: equipZustandHooks({
+    // Effekt gewonnen (Pseudonia, Shapeshifter …): schon angelegte Ausrüstungen zählen sofort.
+    onIdentityGained: (ctx) => { hpAbgleich(ctx._engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, null); },
     onCardEnterZone: (ctx) => {
       if (ctx.toZone !== ZONES.SUPPORT) return;
       hpAbgleich(ctx._engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, null);
@@ -259,6 +283,14 @@ module.exports = {
       if (ctx.fromZone !== ZONES.SUPPORT) return;
       hpAbgleich(ctx._engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, ctx.leavingCard?.id);
     },
+    // Wechsel, die er verpasst hat (gefallen, negiert), holt er nach: bei der Wiederbelebung, am Ende der Negation und je Phasenbeginn (leises Abklingen).
+    onHeroRevive: (ctx) => {
+      const seite = ctx.cardHeroOwner ?? ctx.cardOwner;
+      if (ctx.hero !== ctx._engine.gs.players[seite]?.heroes?.[ctx.cardHeroIdx]) return;
+      hpAbgleich(ctx._engine, seite, ctx.cardHeroIdx, 'wiederbelebt');
+    },
+    onStatusRemoved: (ctx) => { hpAbgleich(ctx._engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, null); },
+    onPhaseStart: (ctx) => { hpAbgleich(ctx._engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, null); },
   }),
 
   // ── CPU ──

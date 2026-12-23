@@ -79,6 +79,8 @@ function collectRemovableAbilities(engine, playerIdx) {
   if (!ps) return [];
 
   const result = [];
+  // Der Gegner des Wirkers mischt selbst („Your opponent shuffles …“): kontrolliert der Wirker Hatusbal, darf er nichts ins EIGENE Deck zurückmischen.
+  const eigenesGesperrt = engine.shuffleBackIntoOwnDeckBlocked(playerIdx);
   // W16g (S01-23): „Heroes THEY CONTROL“ — Kontrolle statt Spalte (`heroesControlledBy`, v718): ein vom Gegner gestohlener Held
   // der Wirker-Spalte zaehlt, ein vom Wirker kontrollierter Held der Gegnerspalte nicht. Die Ability-Instanzen liegen in der
   // Spalte des Helden (`physOwner`).
@@ -97,7 +99,7 @@ function collectRemovableAbilities(engine, playerIdx) {
       const already = preservedSoFar[inst.name] || 0;
       if (already < limit) {
         preservedSoFar[inst.name] = already + 1;
-      } else {
+      } else if (!(eigenesGesperrt && engine.kartenBesitzerVon(inst) === playerIdx)) {
         result.push(inst);
       }
     }
@@ -123,6 +125,13 @@ module.exports = {
   // Zusatzaktion tatsaechlich im Text nennen.
   oncePerGame: true,
   oncePerGameKey: 'divineGift',
+
+  // Eigener Hatusbal: der Gegner darf nichts zurückmischen — die Karte wäre wirkungslos und bleibt auf der Hand.
+  spellPlayCondition(gs, pi, engine) {
+    if (!engine) return true;
+    const oi = engine.opponentOf(pi);
+    return !engine.shuffleBackIntoOwnDeckBlocked(oi) || collectRemovableAbilities(engine, oi).length > 0;
+  },
 
   hooks: {
     onPlay: async (ctx) => {
@@ -193,6 +202,7 @@ module.exports = {
       const STAGGER_MS = 220;       // gap between successive launches
       const FLIGHT_MS  = 1100;      // standard pile-transfer flight runtime
       let bewegt = 0;               // wirklich ins Deck gemischte Abilities (die von der Leafagami Snake gehaltenen zählen nicht)
+      let insEigene = 0;            // davon ins eigene Deck des Mischenden (Hatusbals Bonus)
       let letzteGehalten = false;
       for (let i = 0; i < order.length; i++) {
         const inst = order[i];
@@ -204,6 +214,7 @@ module.exports = {
         }
         letzteGehalten = false;
         bewegt++;
+        if (!inst._sparrowTrank && engine.kartenBesitzerVon(inst) === oi) insEigene++;
         // Sparrow: eine Trank-Kopie wird gelöscht (als Potion), nicht ins Deck gemischt.
         if (inst._sparrowTrank) { await engine.sparrowKopieLoeschen(inst, { source: 'Divine Gift of Forgetting', sourceOwner: pi }); continue; }
         engine._broadcastEvent('play_pile_transfer', {
@@ -261,6 +272,7 @@ module.exports = {
         heroesAffected: affectedHeroes.size,
       });
       engine.sync();
+      await engine.noteShuffledBack(oi, insEigene, 'Divine Gift of Forgetting');
     },
   },
 };

@@ -160,7 +160,7 @@ scene("rep_leaflets", {
   background: "@view",
   steps: [
     { show: ["teobalt"] },
-    N("At the foot of the clock tower someone has set up a folding table, squared it to the paving, and weighted a stack of leaflets with a teal stapler. The leaflets say FULLINGTON · 1. THE COMMONS BOILER · 2. THE SECOND LAUNDRY MACHINE · 3. THE GYM CLOCK · 4. ASK ME."),
+    N("At the foot of the clock tower someone has set up a folding table, squared it to the paving, and weighted a stack of leaflets with a teal stapler. The leaflets say FULLINGTON · 1. THE COMMONS BOLIER · 2. THE SECOND LAUNDRY MACHINE · 3. THE GYM CLOCK · 4. ASK ME."),
     N("Beside them lies a sign-up sheet ruled into colored columns, and behind the table stands Teobalt, holding out a leaflet to a passing second-year with the arm of a man who has practiced holding out leaflets."),
     SAY("teobalt", (s) => (s.flags || {}).met_teobalt
       ? "\"Rowan. Good. Two things. One: a leaflet. Two: the sheet. You may take either, both, or neither, in that order of preference.\""
@@ -170,7 +170,7 @@ scene("rep_leaflets", {
       OPT("\"Put me down. What do I do?\"", [ { set: { rep_lf: "help" } } ]),
       OPT("\"Why you and not Pryce?\"", [
         SAY("teobalt", "\"Mr. Pryce is offering continuity. It is a good word. I have checked what it continues.\" He taps item one. \"The Commons boiler has been 'under review' for three years. I have the minutes. It is reviewed every spring and it is cold every winter.\""),
-        SAY("teobalt", "\"I am offering four things. Three of them are broken and one of them is me. That is the whole manifesto. It fits on a leaflet, which I consider a virtue.\""),
+        SAY("teobalt", "\"I am offering four things. Three of them are broken and one of them is me. It fits on a leaflet, which I consider a virtue.\""),
         { set: { rep_leaflet_asked: true } } ], { when: (s) => !(s.vars || {}).rep_leaflet_asked }),
       OPT("\"Not today, sorry.\"", [ { set: { rep_lf: "pencil" } } ])
     ] },
@@ -210,7 +210,8 @@ scene("rep_leaflets", {
 
     { label: "teal" },
     N("When the stack is gone Teobalt takes up the sign-up sheet, uncaps a teal pen, the same teal as the stapler, and writes your name in the third column in small, square capitals."),
-    SAY("teobalt", "\"You are teal.\" He holds the sheet out so that you can see. The teal column has two names in it. The other one is his. \"Teal is for people who turn up. There are not many teal people. It is a very short column.\""),
+    { when: (s) => KNOWS(s, "teobalt_x_teal"), ...SAY("teobalt", "\"You are still teal.\" He holds the sheet out so that you can see. The teal column has two names in it. The other one is his. \"On my own list it means that I worry about you. On this one it means people who turn up. I find it is the same people. It is a very short column.\"") },
+    { when: (s) => !KNOWS(s, "teobalt_x_teal"), ...SAY("teobalt", "\"You are teal.\" He holds the sheet out so that you can see. The teal column has two names in it. The other one is his. \"Teal is for people who turn up. There are not many teal people. It is a very short column.\"") },
     SAY("teobalt", "\"Thank you, Rowan. Minuted.\""),
     { flag: "rep_leafleted" }, { flag: "teobalt_e1_done" },
     AFF("teobalt", 2, "Turned up and handed out leaflets"),

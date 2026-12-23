@@ -34,8 +34,8 @@
 //    (Criminal Monkee). Scheitert die Zahlung, gibt es keinen Bonus.
 //
 //  • TEIL 2: „defeats one or more targets with an Attack" — 10 Gold JE
-//    besiegtem Ziel. Helden ueber `afterDamage`, Kreaturen ueber
-//    `afterCreatureDamageBatch`; ein Flaechenangriff, der drei Ziele
+//    besiegtem Ziel. Helden ueber `onHeroKO` (nur eine wirkliche Niederlage), Kreaturen ueber
+//    `afterCreatureDamageBatch` bzw. `onCreatureDeath` (ohne Schaden); ein Flaechenangriff, der drei Ziele
 //    umlegt, zahlt dreimal. Der Auftritt der Karte wird ueber die
 //    Angriffsquelle entprellt, damit er bei drei Toten EINMAL erscheint.
 //
@@ -45,7 +45,7 @@
 //    deshalb `isCreatureSource` (v927), nicht nur `source.zone`.
 // ═══════════════════════════════════════════
 
-const { isCreatureSource } = require('./_hooks');
+const { isCreatureSource, heldKoDurchSchaden } = require('./_hooks');
 
 const CARD_NAME = 'Don Quisto, the Gold Seeker';
 const GOLD_KOSTEN = 20;
@@ -95,8 +95,8 @@ module.exports = {
     onAttackDeclare: async (ctx) => {
       const engine = ctx._engine;
       if (!eigenerAngriff(ctx, ctx.source, 'attack')) return;
-      // „exactly 1 target" — Mehrfachziele kommen als Array.
-      if (!ctx.target || Array.isArray(ctx.target)) return;
+      // „exactly 1 target" — Mehrfachziele kommen als Array; Whirlwind Strike & Co. übergeben auch EIN Ziel als Array.
+      if (!ctx.target || (Array.isArray(ctx.target) && ctx.target.length !== 1)) return;
 
       const pi = ctx.cardOwner;
       const hero = ctx.attachedHero ?? engine.gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[ctx.cardHeroIdx];   // Styx 28.9.
@@ -134,12 +134,16 @@ module.exports = {
     },
 
     // ── Teil 2a: besiegter HELD ─────────────────────────────────────
-    afterDamage: async (ctx) => {
-      if (!eigenerAngriff(ctx, ctx.source, ctx.type)) return;
-      const ziel = ctx.target;
-      if (!ziel || ziel.hp === undefined || !ziel.statuses) return;   // Kreaturen unten
-      if (ziel.hp > 0) return;
-      await kassieren(ctx, ctx.source, 1);
+    onHeroKO: async (ctx) => {
+      const s = ctx.heldQuelle ? { quelle: ctx.heldQuelle, typ: 'attack' } : heldKoDurchSchaden(ctx);   // `heldQuelle`: ohne Schaden besiegt (Midnight Assault, Off with His Head!)
+      if (!s || !eigenerAngriff(ctx, s.quelle, s.typ)) return;
+      await kassieren(ctx, s.quelle, 1);
+    },
+
+    // CREATURE ohne Schaden besiegt („defeat it" einer Attack: `heldQuelle`)
+    onCreatureDeath: async (ctx) => {
+      if (!ctx.heldQuelle || !eigenerAngriff(ctx, ctx.heldQuelle, 'attack')) return;
+      await kassieren(ctx, ctx.heldQuelle, 1);
     },
 
     // ── Teil 2b: besiegte CREATURES ─────────────────────────────────

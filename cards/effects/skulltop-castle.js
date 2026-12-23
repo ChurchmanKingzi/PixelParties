@@ -30,6 +30,7 @@ const FLUG_MS = 900;   // Flugzeit der Karte (Handplatz erreicht), bevor die Akt
 /** Karten aus den Ablagen aller Gegner: je Name ein Eintrag (erster Gegner, der ihn hält). */
 function kandidaten(engine, pi) {
   const out = new Map();
+  if (engine.borisHidesOpponentSide(pi)) return [];   // Boris des Gegners: keine seiner Karten auf meine Hand (wie Xiong, Herbithorn Demon)
   for (const oi of engine.opponentsOf(pi)) {
     const ps = engine.gs.players[oi];
     for (const name of (ps?.discardPile || [])) {
@@ -85,7 +86,9 @@ module.exports = {
       fromOwner: k.von, toOwner: activator, owner: activator, cardName: k.name, from: 'discard', to: 'hand',
       toHandIdx, finalHandSize: toHandIdx + 1, flightStyle: 'arkan',
     });
-    const inst = await engine.addCardFromDiscardToHand(activator, k.name, k.von, { source: CARD_NAME });
+    const out = {};
+    const inst = await engine.addCardFromDiscardToHand(activator, k.name, k.von, { source: CARD_NAME, out });
+    if (out.geloescht) { engine.sync(); return true; }   // Vampire on Fire: der Effekt ist genutzt, die Karte gelöscht
     if (!inst) return false;
     engine.skulltopMarkieren(activator, ps.hand.lastIndexOf(k.name));
     engine.log('skulltop_castle', { player: ps.username, card: k.name, from: engine.gs.players[k.von]?.username });

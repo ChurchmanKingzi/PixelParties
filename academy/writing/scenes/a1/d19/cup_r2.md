@@ -29,7 +29,7 @@ Mittagstrubel, Gerüchte, Tabellenrechnen.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~1885 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_r2` — 55h-freshman-cup.js:538 · ~1885 Wörter
+- `cup_r2` — 55h-freshman-cup.js:539 · ~1885 Wörter
 
 **Auslöser:**
 - Ereignis `cup_r2` → `cup_r2`, Tag 19 11:00–14:00

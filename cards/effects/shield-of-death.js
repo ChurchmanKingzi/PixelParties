@@ -10,15 +10,79 @@
 //  Animation: dark magic skulls on target.
 // ═══════════════════════════════════════════
 
+const { zweiterAutoLauf } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
+
+/** Der Effekt selbst: Ziel wählen (Pflicht) und auflösen. */
+async function wirkung(ctx) {
+  const engine = ctx._engine;
+  const gs = engine.gs;
+  const card = ctx.card;
+  const pi = ctx.cardOwner; // Effective controller
+  const heroIdx = card.heroIdx;
+
+  // Prompt: select any hero or creature target. Renamed from `target` to
+  // avoid shadowing the damaged-hero `target` from this hook's context
+  // (declared at the top of this function).
+  const retaliateTarget = await ctx.promptDamageTarget({
+    side: 'any',
+    types: ['hero', 'creature'],
+    damageType: 'artifact',
+    baseDamage: 100,
+    title: 'Shield of Death',
+    description: `${ctx.attachedHero?.name || 'Hero'} survived damage! Choose a target to deal 100 damage.`,
+    confirmLabel: '💀 Retaliate! (100)',
+    confirmClass: 'btn-danger',
+    cancellable: false,
+    noSpellCancel: true,
+  });
+
+  if (!retaliateTarget) return;   // kein wählbares Ziel
+
+  // Equip-Karte aufleuchten lassen (rot = Vergeltung)
+  // Auftritt links am Feld (Als Regel 21.8.: beim Ausloesen).
+  await engine.announceHookActivation('Shield of Death',
+    ctx.cardController ?? ctx.cardOwner, { source: ctx.source });
+
+  engine._broadcastEvent('play_zone_animation', {
+    type: 'equip_flash', color: '#ef4444',
+    owner: ctx.cardHeroOwner ?? ctx.cardOwner,   // Brettseite (Styx 28.9.)
+    heroIdx: card.heroIdx, zoneSlot: card.zoneSlot,
+  });
+
+  // Dark skulls animation on target
+  engine._broadcastEvent('play_zone_animation', {
+    type: 'death_skulls', owner: retaliateTarget.owner, heroIdx: retaliateTarget.heroIdx,
+    zoneSlot: retaliateTarget.type === 'hero' ? -1 : retaliateTarget.slotIdx,
+  });
+  await engine._delay(400);
+
+  // Deal damage
+  // Kontrolle statt Seite (Styx 28.9.): Schaden des Kontrolleurs, der
+  // Held steht auf `heroOwner` (Bauform der Charme-Zauber).
+  const dmgSource = { name: 'Shield of Death', owner: pi, heroOwner: ctx.cardHeroOwner ?? ctx.cardOriginalOwner, heroIdx };
+  if (retaliateTarget.type === 'hero') {
+    const h = gs.players[retaliateTarget.owner]?.heroes?.[retaliateTarget.heroIdx];
+    if (h && h.hp > 0) await engine.actionDealDamage(dmgSource, h, 100, 'artifact');
+  } else {
+    const inst = retaliateTarget.cardInstance || engine.cardInstances.find(c =>
+      c.owner === retaliateTarget.owner && c.zone === 'support' && c.heroIdx === retaliateTarget.heroIdx && c.zoneSlot === retaliateTarget.slotIdx
+    );
+    if (inst) {
+      await engine.actionDealCreatureDamage(dmgSource, inst, 100, 'artifact', { sourceOwner: pi, canBeNegated: true });
+    }
+  }
+
+  engine.log('shield_of_death', { player: gs.players[pi].username, target: retaliateTarget.cardName });
+  engine.sync();
+}
+
 module.exports = {
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['support'],
 
   // ── CPU-Zielwahl (cpuResponse-Intercept, Muster Shield of Life) ────
-  // Der Vergeltungs-Prompt ist cancellable — der generische CPU-
-  // Responder lehnt cancellable Prompts ab, d. h. die CPU verzichtete
-  // IMMER auf die 100 Gratis-Schaden. Politik wie Lifeforce Howitzer:
+  // Politik wie Lifeforce Howitzer:
   // tötbares Gegner-Ziel zuerst (Held vor Kreatur), sonst der Gegner-
   // Held mit den wenigsten HP. Eigene Ziele nie (side ist 'any').
   cpuResponse(engine, kind, payload) {
@@ -49,7 +113,7 @@ module.exports = {
       const score = (kills ? 10000 : 0) + (isHero ? 1000 : 0) - hp;
       if (score > bestScore) { bestScore = score; best = t; }
     }
-    return best ? [best.id] : [];
+    return [(best || validTargets[0]).id];   // Pflichtwahl
   },
 
   hooks: {
@@ -94,68 +158,16 @@ module.exports = {
       // Once per turn
       if (card.counters.shieldFiredThisTurn) return;
 
+      // Nur der ERSTE Treffer zählt, die Wahl ist Pflicht (Spielgestalter 22.12.2026).
       card.counters.shieldFiredThisTurn = true;
 
-      const pi = ctx.cardOwner; // Effective controller
-      const heroIdx = card.heroIdx;
-
-      // Prompt: select any hero or creature target. Renamed from `target` to
-      // avoid shadowing the damaged-hero `target` from this hook's context
-      // (declared at the top of this function).
-      const retaliateTarget = await ctx.promptDamageTarget({
-        side: 'any',
-        types: ['hero', 'creature'],
-        damageType: 'artifact',
-        baseDamage: 100,
-        title: 'Shield of Death',
-        description: `${ctx.attachedHero?.name || 'Hero'} survived damage! Choose a target to deal 100 damage.`,
-        confirmLabel: '💀 Retaliate! (100)',
-        confirmClass: 'btn-danger',
-        cancellable: true,
-        noSpellCancel: true,
-      });
-
-      if (!retaliateTarget) {
-        card.counters.shieldFiredThisTurn = false; // Refund if cancelled
-        return;
-      }
-
-      // Equip-Karte aufleuchten lassen (rot = Vergeltung)
-      // Auftritt links am Feld (Als Regel 21.8.: beim Ausloesen).
-      await engine.announceHookActivation('Shield of Death',
-        ctx.cardController ?? ctx.cardOwner, { source: ctx.source });
-
-      engine._broadcastEvent('play_zone_animation', {
-        type: 'equip_flash', color: '#ef4444',
-        owner: ctx.cardHeroOwner ?? ctx.cardOwner,   // Brettseite (Styx 28.9.)
-        heroIdx: card.heroIdx, zoneSlot: card.zoneSlot,
-      });
-
-      // Dark skulls animation on target
-      engine._broadcastEvent('play_zone_animation', {
-        type: 'death_skulls', owner: retaliateTarget.owner, heroIdx: retaliateTarget.heroIdx,
-        zoneSlot: retaliateTarget.type === 'hero' ? -1 : retaliateTarget.slotIdx,
-      });
-      await engine._delay(400);
-
-      // Deal damage
-      // Kontrolle statt Seite (Styx 28.9.): Schaden des Kontrolleurs, der
-      // Held steht auf `heroOwner` (Bauform der Charme-Zauber).
-      const dmgSource = { name: 'Shield of Death', owner: pi, heroOwner: ctx.cardHeroOwner ?? ctx.cardOriginalOwner, heroIdx };
-      if (retaliateTarget.type === 'hero') {
-        const h = gs.players[retaliateTarget.owner]?.heroes?.[retaliateTarget.heroIdx];
-        if (h && h.hp > 0) await engine.actionDealDamage(dmgSource, h, 100, 'artifact');
-      } else {
-        const inst = retaliateTarget.cardInstance || engine.cardInstances.find(c =>
-          c.owner === retaliateTarget.owner && c.zone === 'support' && c.heroIdx === retaliateTarget.heroIdx && c.zoneSlot === retaliateTarget.slotIdx
-        );
-        if (inst) {
-          await engine.actionDealCreatureDamage(dmgSource, inst, 100, 'artifact', { sourceOwner: pi, canBeNegated: true });
-        }
-      }
-
-      engine.log('shield_of_death', { player: gs.players[pi].username, target: retaliateTarget.cardName });
-      engine.sync();
+      // „after the damage has resolved": bei einem Flächenschlag erst, wenn der ganze Schlag aufgelöst ist.
+      const nachher = async () => {
+        if (card.zone !== 'support' || target.hp <= 0) return;
+        await wirkung(ctx);
+        await zweiterAutoLauf(engine, card, null, () => wirkung(ctx));
+      };
+      if (!engine.nachFlaechenschlagTode(nachher)) await nachher();
     },
 
     onTurnStart: async (ctx) => {

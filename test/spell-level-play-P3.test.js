@@ -615,7 +615,7 @@ test('Sparkfly Queen: geholte Karten gelten „as if their levels were reduced b
 });
 
 test('Cataclysm: „While there is an Area in play, this Spell\'s level becomes 0" — Handkopie Lv3 → 0 mit irgendeiner Area (auch Castle); ohne Area Lv3; Ethan senkt nicht unter 0', () => {
-  const mit = (o, f) => { const t = neu(o); t.e._trackCard('Cataclysm', 0, 'hand', -1, -1); if (f) f(t); return t; };   // die Handkopie ist ein getrackter Träger der Selbstsenkung
+  const mit = (o, f) => { const t = neu(o); t.e._trackCard('Cataclysm', 0, 'hand', -1, -1); if (f) f(t); return t; };
   const t0 = mit({ hand: ['Cataclysm'] });
   const cat = karte('Cataclysm');
   assert.equal(t0.e.aktuelleStufe(cat, 0, { handIdx: 0 }), 3);
@@ -625,9 +625,10 @@ test('Cataclysm: „While there is an Area in play, this Spell\'s level becomes 
   assert.equal(c.e.heroMeetsLevelReq(0, 0, cat, { handIdx: 0 }), true);
   const e = mit({ hand: ['Cataclysm'] }, t => { t.castle(1); t.ethan(1); });
   assert.equal(e.e.aktuelleStufe(cat, 0, { handIdx: 0 }), 0, 'Ethan zusätzlich: nie unter 0');
-  // Deck/Ablage: die Senkung gilt für die Karte in der HAND (activeIn: hand) — eine Ablagekopie ohne Handkopie bleibt Lv3
+  // Deck/Ablage: der Kartentext nennt keine Zone — die Senkung gehört zur Karte (`eigeneStufenSenkung`), auch ohne Handkopie (Skeleton Priest, Friedhelm)
   const d = neu({ discard: ['Cataclysm'] }); d.castle(1);
-  assert.equal(d.e.aktuelleStufe(cat, 0, { pileSide: 'discard' }), 3, 'ohne Handkopie keine Selbstsenkung');
+  assert.equal(d.e.aktuelleStufe(cat, 0, { pileSide: 'discard' }), 0, 'Ablagekopie mit Area: Lv0');
+  assert.equal(neu({ discard: ['Cataclysm'] }).e.aktuelleStufe(cat, 0, { pileSide: 'discard' }), 3, 'Ablagekopie ohne Area: Lv3');
 });
 
 // Zweitziel-Helden (Bartas/Grisgar): Angebot nach einem Treffer auf genau 1 Ziel, wenn die Stufe des Spells < Fähigkeitsstufe

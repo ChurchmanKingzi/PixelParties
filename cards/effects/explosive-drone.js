@@ -53,6 +53,7 @@ function beschwoerbareZonen(engine, pi) {
 // `_canHeroActivateSurprise` kennt nur die eigene Spalte — fuer den
 // uebernommenen Helden dieselben Kernpruefungen an der physischen Adresse.
 function darfUeberHeld(engine, pi, feld, hi) {
+  if (require('./_summon-eligibility').heroActionLocked(engine, pi, hi, feld)) return false;   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
   // W13 (Al, A2): dieselbe Prüfung wie jede Beschwörung (`canHeroSummon`): Frozen/Stunned/Webbed/Bound sperren, `negated` nicht.
   if (feld === pi) return engine._canHeroActivateSurprise(pi, hi, CARD_NAME) && !engine.gs.players[pi]?.heroes?.[hi]?.statuses?.bound;
   if (engine._reaktionGesperrt(pi)) return false;
@@ -65,7 +66,7 @@ function darfUeberHeld(engine, pi, feld, hi) {
 
 /** Kam der Tod von der Gegenseite? */
 function vomGegner(ctx, pi) {
-  const srcOwner = ctx.source?.owner ?? ctx.source?.controller;
+  const srcOwner = ctx.source?.controller ?? ctx.source?.owner;
   return srcOwner != null && srcOwner !== pi;
 }
 
@@ -128,7 +129,7 @@ async function reagiereAufTod(ctx, opferName) {
     CARD_NAME, feld, ziel.heroIdx, ziel.slotIdx,
     // `fromHandIdx` laesst die Karte sichtbar von der Hand in die Zone
     // fliegen — ohne das erscheint sie dort einfach (v933).
-    { source: CARD_NAME, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), summonWindow: true, ...(feld !== pi ? { controller: pi } : {}) },
+    { source: CARD_NAME, alsZusatzaktion: true, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), summonWindow: true, ...(feld !== pi ? { controller: pi } : {}) },
   );
   if (res?.negated) return;   // Off Duty & co.: Karte ist schon geroutet
   if (!res?.inst) { engine.handZugangSync(ps, CARD_NAME, { von: 'rueckgabe', ohneInstanz: true }); return; }   // v1395
@@ -271,7 +272,7 @@ async function eigenerTod(ctx) {
     description: `${CARD_NAME} was destroyed — choose any target to take ${SCHADEN} damage.`,
     confirmLabel: `💥 Detonate! (${SCHADEN})`,
     confirmClass: 'btn-danger',
-    cancellable: true,
+    cancellable: false,   // pflichtwahl: „choose a target and deal 150 damage to it" — kein „may"
     maxTotal: 1,
   });
   if (!ziel) return;

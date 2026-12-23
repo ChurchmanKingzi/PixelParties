@@ -97,14 +97,14 @@ Kennenlernen ist **nicht sicher** (`met_rafa` prüfen). Affection bis Tag 26 hö
 
 **Stammdaten (Bibel):** 19 J. · **männlich (he/him)** · CM · rare R103 · Deck „Secret Recipe (Spices)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (12)
+### Auftritte in erzählten Szenen (13)
 
-- Tag 1 08:00 · `meet_rafa` (character/optional, 80 Zeilen) — Neben dem Gepäckkäfig steht Rafa Okonjo vor der Kombüsentür und schenkt aus dem größten Kessel des Schiffs Ingwer-Zitronen-Honig mit Pfeffer aus – aber nur an …
+- Tag 1 08:00 · `meet_rafa` (character/optional, 81 Zeilen) — Neben dem Gepäckkäfig steht Rafa Okonjo vor der Kombüsentür und schenkt aus dem größten Kessel des Schiffs Ingwer-Zitronen-Honig mit Pfeffer aus – aber nur an …
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 3 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 18:00 · `supper_call` (spine/mandatory, 6 Zeilen) — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, …
 - Tag 3 11:15 · `lunch_3_tables` (frame/branch, 3 Zeilen) — Je nach Platz erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan und Baylee gibt es ein Gericht-Turnier und das Versprechen, alles vom Feuer zu erzählen. A…
 - Tag 5 11:15 · `lunch_5_tables` (frame/branch, 4 Zeilen) — Bei Nathan und Baylee geht es um die Hausaufgabe (eine Karte fragen, warum man sie liebt) und um Baylees Unbehagen am Wasser. Bei der Partnerin des Mixers (ode…
-- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `bf_figures`, `bf_dance`, `bf_shell`
+- Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_watch`, `pl_r3_watch`, `or_tour_rare_tower_talks`, `bf_figures`, `bf_crowd`, `bf_dance`, `bf_shell`
 
 ### Kennenlernen (`met_rafa`)
 
@@ -204,9 +204,10 @@ Why the Auxiliary. The bargain was one year at the Academy; nobody said which ma
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("rafa", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (68):
+- Quellen (70):
   - +1 `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) „Brought the plates scraped“ [Option „Scrape the next stack and carry it over.“]
-  - +2 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Said what was wrong“ [wenn nicht met_rafa › Option „"A cocoa. Some time before midnight."“]
+  - +2 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Said what was wrong“ [wenn nicht met_rafa › Option „"Something from the hatch. It was mostly warm."“ …]
+  - +2 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Said what was wrong“ [wenn nicht met_rafa › Option „"A cocoa. Some time before midnight."“ › wenn !RA…]
   - +1 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Asked, then took the mug“ [wenn nicht met_rafa › Option „"Is this official? You don't look like crew."“]
   - +1 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Asked how he did it“ [wenn nicht met_rafa › Option „"How did you get into the galley?"“]
   - +3 `meet_rafa` (Tag 1, „Rafas Ingwer an der Kombüsentür“) „Gave an honest review“ [wenn nicht met_rafa › Option „"What do I owe you?"“ › Option „"A little more. J…]
@@ -257,6 +258,7 @@ Why the Auxiliary. The bargain was one year at the Academy; nobody said which ma
   - -1 Freetime rafa „Ate on the way“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - -1 Freetime rafa „Rushed him at the grill“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - +2 Freetime rafa „Took the tongs so he could eat“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
+  - +1 Freetime rafa „Liked the fire“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - +1 Freetime rafa „Wanted a skewer“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - +1 Freetime rafa „Asked what it was for“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - +1 Freetime rafa „Bought him something off the list“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]

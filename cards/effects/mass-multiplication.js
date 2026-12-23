@@ -33,6 +33,7 @@
 const { placePollutionTokens, hasFreeZone, payTokenCost, kostenSchonBezahlt } = require('./_pollution-shared');
 const { HOOKS } = require('./_hooks');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
+const { ablageNamen, ablagePlatz } = require('./_future-tech-shared');   // Ablage unter den Namen, die ihre Karten gerade tragen (umbenannte Prototypes)
 
 const MAX_COPIES = 3;
 
@@ -70,13 +71,14 @@ module.exports = {
     // Hand: we need to eventually be able to pick "some other card" — this
     // spell takes itself out when played, so a second hand card is needed
     // unless the source is in discard.
+    let eigene = false;   // nur DIE gespielte Kopie fällt heraus, eine zweite ist wählbar
     for (const n of (ps.hand || [])) {
-      if (n === 'Mass Multiplication') continue;
+      if (n === 'Mass Multiplication' && !eigene) { eigene = true; continue; }
       if ((deckCounts[n] || 0) > 0) return true;
     }
     // Quelle „Ablage" nur, solange die Ablage nicht gesperrt ist (Spielgestalter-Entscheidung 18.11.2026, `_pfad-shared.js`; siehe `onPlay`).
     if (engine && ablageAusgangGesperrt(engine, pi)) return false;
-    for (const n of (ps.discardPile || [])) {
+    for (const n of ablageNamen(gs, pi)) {
       if ((deckCounts[n] || 0) > 0) return true;
     }
     return false;
@@ -114,8 +116,9 @@ module.exports = {
       const deckCounts = deckCountMap(ps);
 
       const handCountMap = {};
+      let eigene = false;
       for (const name of (ps.hand || [])) {
-        if (name === ctx.cardName) continue; // Exclude the Mass Multiplication we're playing
+        if (name === ctx.cardName && !eigene) { eigene = true; continue; } // Exclude the ONE Mass Multiplication we're playing
         if ((deckCounts[name] || 0) === 0) continue; // No deck copies → not multipliable
         handCountMap[name] = (handCountMap[name] || 0) + 1;
       }
@@ -123,7 +126,7 @@ module.exports = {
       // und Knight of Kings [B] darf nichts die Ablage verlassen — dann gibt es nur noch die Hand als Quelle. (Früher blieb die Karte in der Ablage UND landete im Löschstapel: Verdopplung.)
       const discardCountMap = {};
       if (!ablageAusgangGesperrt(engine, pi)) {
-        for (const name of (ps.discardPile || [])) {
+        for (const name of ablageNamen(gs, pi)) {
           if ((deckCounts[name] || 0) === 0) continue;
           discardCountMap[name] = (discardCountMap[name] || 0) + 1;
         }
@@ -166,9 +169,9 @@ module.exports = {
       // since nothing else runs between them, but defensive).
       let actualSource = null;
       if (chosenSource === 'hand' && ps.hand.includes(chosenName)) actualSource = 'hand';
-      else if (chosenSource === 'discard' && ps.discardPile.includes(chosenName)) actualSource = 'discard';
+      else if (chosenSource === 'discard' && ablagePlatz(gs, pi, chosenName) >= 0) actualSource = 'discard';
       else if (ps.hand.includes(chosenName)) actualSource = 'hand';
-      else if (ps.discardPile.includes(chosenName)) actualSource = 'discard';
+      else if (ablagePlatz(gs, pi, chosenName) >= 0) actualSource = 'discard';
       if (!actualSource) {
         engine.log('mass_multiplication_fizzle', {
           player: ps.username, reason: 'chosen_card_missing',
@@ -234,12 +237,13 @@ module.exports = {
       // auto-animation picks this up (hand shrank, deleted grew).
       // Discard-sourced: fire the custom pile-to-pile animation first
       // since the client can't infer discard→deleted from state diff.
-      let delPs = ps;
+      let geloeschteKarte = chosenName;
       if (actualSource === 'discard') {
+        geloeschteKarte = ps.discardPile[ablagePlatz(gs, pi, chosenName)] || chosenName;   // gedruckter Name
         engine._broadcastEvent('play_pile_transfer', {
-          owner: pi, cardName: chosenName, from: 'discard', to: 'deleted',
+          owner: pi, cardName: geloeschteKarte, from: 'discard', to: 'deleted',
         });
-        const entnommen = await engine.takeFromPile(ps, 'discard', chosenName, { source: 'Mass Multiplication' });   // v820: Stapel-Schicht
+        const entnommen = await engine.takeFromPile(ps, 'discard', ablagePlatz(gs, pi, chosenName), { source: 'Mass Multiplication' });   // v820: Stapel-Schicht
         // Gesperrt (z. B. Stab-/Eye-of-Ren-Sperre mitten im Effekt): die Karte bleibt in der Ablage — NICHT zusätzlich in den Löschstapel legen (das verdoppelte sie) und keine Kopien holen.
         if (!entnommen) {
           engine.log('mass_multiplication_fizzle', { player: ps.username, reason: 'discard_locked' });
@@ -247,13 +251,12 @@ module.exports = {
           return;
         }
       } else {
-        const idx = ps.hand.indexOf(chosenName);
-        if (idx >= 0) { engine.takeFromPileSync(ps, 'hand', idx); delPs = engine.handKartenBesitzerPs(ps, chosenName); }   // W3/W5a: Stapel des permanenten Besitzers (gestohlene Handkarte)
+        await engine.deleteFromPile(pi, 'hand', chosenName, { source: 'Mass Multiplication' });   // Stapel des permanenten Besitzers, meldet „deleted from your hand" (Glass of Marbles)
       }
-      engine.legeInStapel(delPs, 'deleted', chosenName);
+      if (actualSource === 'discard') engine.legeInStapel(ps, 'deleted', geloeschteKarte);
 
       engine.log('mass_multiplication_delete', {
-        player: ps.username, card: chosenName, from: actualSource,
+        player: ps.username, card: geloeschteKarte, from: actualSource,
       });
 
       engine.sync();

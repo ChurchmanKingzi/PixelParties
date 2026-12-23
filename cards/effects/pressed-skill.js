@@ -109,7 +109,7 @@ module.exports = {
   // des Loaders wuerde sonst unter Knight of Kings [B] die ganze Karte sperren.
   blockedByPileLock: false,
   isPotion: true,
-  blockedByHandLock: true,
+  blockedByHandLock: false,   // die Ability geht aus Deck/Ablage direkt an den Hero, nichts kommt auf die Hand
 
   canActivate(gs, pi, engine) {
     // Authoritative gate runs with the engine (server's doUsePotion
@@ -204,7 +204,7 @@ module.exports = {
 
     // ★ Welle 14 (Al, Q5): Resistance fängt das Anlegen per Effekt ab — VOR jeder Kartenbewegung (die Ability bleibt in Deck/Hand/Ablage).
     // Die Potion ist gespielt und verbraucht; die Animation läuft wie immer („Immunitäten blocken Effekte, nie Animationen").
-    if (await engine.abilityAnlegenDurchResistanceBlockiert(pi, zielSeite, targetHeroIdx, CARD_NAME)) {
+    if (await engine.abilityAnlegenDurchResistanceBlockiert(pi, zielSeite, targetHeroIdx, CARD_NAME, { heldGewaehlt: !(helden.length > 1 && helden.some(h => h.phys !== pi)) })) {
       engine._broadcastEvent('play_zone_animation', {
         type: 'pressed_skill_rain', owner: zielSeite, heroIdx: targetHeroIdx, zoneSlot: -1, duration: 1700,
       });
@@ -218,12 +218,13 @@ module.exports = {
     // Flug Deck/Ablage → Ability Zone (gebucht mit der Landung); das Anlegen unten läuft dann ohne zweiten Flug von der Hand.
     let ohneHandflug = false;
     if (source === 'deck' || source === 'discard') {
-      const _ort = engine.abilityZielOrt(zielSeite, targetHeroIdx, abilityName, {
+      const _ort = await engine.abilityOrtWaehlen(pi, zielSeite, targetHeroIdx, abilityName, {
         wunschZone: explicitZone >= 0 ? explicitZone : undefined,
         wunschSupport: explicitSupport >= 0 ? explicitSupport : undefined,
         wunschArt: explicitSupport >= 0 ? 'support' : undefined,
       });
       if (_ort) { await engine.abilityFlugVonStapel(pi, source, abilityName, zielSeite, targetHeroIdx, _ort); ohneHandflug = true; }
+      if (_ort) { explicitZone = _ort.art === 'ability' ? _ort.slot : -1; explicitSupport = _ort.art === 'support' ? _ort.slot : -1; }
     }
     if (source === 'deck') {
       const _taken_idx = await engine.takeFromPile(ps, 'deck', abilityName, { source: CARD_NAME });   // v820: Stapel-Schicht

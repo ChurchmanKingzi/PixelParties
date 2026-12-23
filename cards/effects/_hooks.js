@@ -39,6 +39,7 @@ const HOOKS = {
   BEFORE_DRAW:      'beforeDraw',
   ON_DRAW:          'onDraw',
   ON_CARD_ADDED_TO_HAND: 'onCardAddedToHand', // Fires when a card is added to a hand from the deck (tutor effects — Mass Multiplication, etc.). Complements ON_DRAW, which only fires for top-of-deck draws.
+  ON_HAND_ZUGANG_PER_EFFEKT: 'onHandZugangPerEffekt', // { playerIdx, cardName }: ein Effekt legte eine Karte auf die Hand, ohne Zieh-/Such-Hook (Magic Lamp, gestohlene Handkarten …) — Analyzer/Gatherer. `ctx.effektNr`: derselbe Effekt = dieselbe Nummer.
   ON_HAND_GREW: 'onHandGrew', // Z4: die Hand von { playerIdx } ist durch einen Zugang OHNE Zieh-/Such-Hook gewachsen (Birthday Present, Rueckgaben ueber handZugang) — Zuhoerer: Handlimit-Waechter (Charm of Balance).
   ON_CARD_ADDED_FROM_DISCARD_TO_HAND: 'onCardAddedFromDiscardToHand', // Fires when a card is moved from a discard pile (either player's) into a hand. Distinct from ON_CARD_ADDED_TO_HAND so listeners (Bamboo Staff, Bamboo Shield reveal, …) can react specifically to "recovered from graveyard" without firing on deck-tutors.
   // Fires whenever a card is taken from the OPPONENT's deck or
@@ -208,6 +209,7 @@ const HOOKS = {
   // ── Reaction chain ──
   ON_REACTION_ACTIVATED: 'onReactionActivated',  // Fires when a reaction card is added to the chain
   ON_CARD_ACTIVATION:    'onCardActivation',      // Fires before a card's effect resolves (for reaction window)
+  ON_SURPRISE_RESOLVED:  'onSurpriseResolved',    // eine Surprise hat aufgelöst: ihr Hero hat die Attack/den Spell benutzt bzw. die Creature beschworen (Hat of Madness; keine Aktion)
   ON_REACTION_RESOLVED:  'onReactionResolved',    // v1157: ein Held hat eine Reaktion gewirkt (Reaktions-Haelfte von „performs an Action")
   AFTER_SPELL_RESOLVED:  'afterSpellResolved',    // Fires after a spell/attack's onPlay completes (for Bartas, etc.)
   AFTER_POTION_USED:     'afterPotionUsed',       // Fires after a potion resolves; hookCtx.placed can be set to prevent deletion
@@ -592,6 +594,15 @@ const BUFF_EFFECTS = {
 // ═══════════════════════════════════════════
 
 /**
+ * Support Zones eines Helden, in denen eine CREATURE liegen darf: die drei Basiszonen und dazu die Zusatzzonen von „Flying Island in the Sky" (Plätze ab 3, „can only be
+ * occupied by Creatures"). Jede eigene Schleife, die einen Platz für eine Creature (auch Creature-Token) sucht oder Creatures zählt, läuft bis `kreaturZonenZahl(zonen)` bzw.
+ * über `kreaturPlaetze(zonen)`; Ausrüstung, Attachments und Nicht-Creature-Tokens bleiben bei 0–2.
+ * @param {Array} zonen `supportZones[heroIdx]` der Brettseite (darf fehlen)
+ */
+function kreaturZonenZahl(zonen) { return Math.max(3, zonen?.length || 0); }
+function kreaturPlaetze(zonen) { return Array.from({ length: kreaturZonenZahl(zonen) }, (_, i) => i); }
+
+/**
  * Check if a card has a specific type.
  * Handles single types ("Creature") and multi-types ("Creature/Token").
  * @param {object} cd - Card data object (from cards.json)
@@ -604,6 +615,12 @@ const BUFF_EFFECTS = {
  */
 function hasArchetype(cd, name) {
   return !!cd && (cd.archetype === name || cd.archetype2 === name);
+}
+
+/** Namen der OFFENEN Support-Karten eines Helden (flach): verdeckte Karten (Rha'Bi, Bakhm) haben keine Identität — `engine.platzVerdeckt`. */
+function offeneSupportNamen(gs, seite, heroIdx, engine = gs?._engineRef) {
+  if (engine?.offeneSupportNamen) return engine.offeneSupportNamen(seite, heroIdx);
+  return (gs?.players?.[seite]?.supportZones?.[heroIdx] || []).flatMap(slot => slot || []);
 }
 
 function hasCardType(cd, type) {
@@ -881,6 +898,11 @@ function resolveSourceCreature(engine, source) {
  * null) means "the attacking Creature is no longer a valid target" —
  * NOT "fall back to hitting a Hero".
  */
+/** Einmal-pro-Zug-Schlüssel des Mummy Tokens am Helden `heroIdx` der Brettseite `seite` (übernommener Hero: eigener Schlüssel, nicht der des eigenen Helden mit gleichem Index). */
+function mummyHoptKey(pi, seite, heroIdx) {
+  return `hero-effect:MummyToken:${pi}:${seite != null && seite !== pi ? `s${seite}-` : ''}${heroIdx}`;
+}
+
 function isCreatureSource(engine, source) {
   if (!source) return false;
   // Creature-caster annotation (Demon's Gate "casts" a Spell): the
@@ -917,6 +939,12 @@ function isCreatureSource(engine, source) {
  * `null` heißt: kein Angreifer auf dem Brett. Surprises, deren Wirkung den Angreifer braucht, öffnen dann nicht; Surprises, die nur
  * negieren oder anderes tun (Flooding, Crimson Web ohne Anhängen …), fragen diesen Helfer nicht.
  */
+/** Brettseite des handelnden Helden einer Quelle: `heroOwner` (Quelle, umhüllte Quelle oder Karteninstanz) vor `owner` (= Kontrolleur). */
+function angreiferSeite(sourceInfo) {
+  const s = sourceInfo.heroOwner ?? sourceInfo.source?.heroOwner ?? sourceInfo.cardInstance?.heroOwner;
+  return Number.isInteger(s) && s >= 0 ? s : sourceInfo.owner;
+}
+
 function resolveAttacker(engine, sourceInfo) {
   if (!sourceInfo || !engine) return null;
   if (isCreatureSource(engine, sourceInfo)) {
@@ -925,8 +953,10 @@ function resolveAttacker(engine, sourceInfo) {
   }
   const owner = sourceInfo.owner, heroIdx = sourceInfo.heroIdx;
   if (owner == null || owner < 0 || heroIdx == null || heroIdx < 0) return null;
-  const held = engine.gs?.players?.[owner]?.heroes?.[heroIdx];
-  return held?.name && held.hp > 0 ? { held, owner, heroIdx } : null;
+  // Übernommener Angreifer: der Held steht auf der Seite `heroOwner`, `owner` ist sein Kontrolleur (Playtest 22.12.2026: Dornen/Rückstoß trafen den gleich platzierten eigenen Helden).
+  const seite = angreiferSeite(sourceInfo);
+  const held = engine.gs?.players?.[seite]?.heroes?.[heroIdx];
+  return held?.name && held.hp > 0 ? { held, owner: seite, heroIdx } : null;
 }
 
 
@@ -1048,6 +1078,14 @@ function isOwnSideSummonableCreature(cd, cardName) {
 }
 
 /**
+ * Legt Frost die Effekte dieses Helden gerade still? Unter „Mischief Militia - Chilly Dog" („The effects and Abilities of Frozen targets you control are not negated") nicht.
+ * Für die eigenen Stille-Prüfungen von Helden-/Ability-/Ausrüstungs-Skripten statt `hero.statuses?.frozen` — NICHT für „kann handeln/ausgerüstet werden": Handeln kann ein Eingefrorener nie.
+ */
+function frostStumm(engine, hero) {
+  return !!hero?.statuses?.frozen && !engine?.frostWirkungslos?.(hero);
+}
+
+/**
  * Darf dieser Held GERADE ausgeruestet werden? (v341, Als Ruling)
  *
  * Die Regel „an einen toten Helden kann nichts ausgeruestet werden"
@@ -1105,6 +1143,15 @@ function heldSeite(gs, pi, heroIdx) {
   return pi;
 }
 
+/**
+ * ★ Spielgestalter 23.12.2026 (gestohlene Heroes): Ein DAUERHAFT uebernommener Held (`permaControlBy`; `charmedBy` steht dabei auf demselben Spieler) laesst sich
+ * voruebergehend weiter uebernehmen — auch von seinem Besitzer („a Hero your opponent controls"). Dann weicht `charmedBy` von `permaControlBy` ab: er ist TEMPORAER
+ * gesteuert. `zeitweiseUebernommen` fragt genau das; „ist frei fuer eine Uebernahme" heisst also `!zeitweiseUebernommen(hero)`, nicht `charmedBy == null`.
+ */
+function zeitweiseUebernommen(hero) {
+  return !!hero && hero.charmedBy != null && hero.charmedBy !== hero.permaControlBy;
+}
+
 function kontrollRechteVon(hero) {
   // W19b (Al, 19.10.): `zauber`/`attacken` — „Manche Kontrolleffekte koennen explizit ausschliessen, mit dem Hero Attacks/Spells
   // auszufuehren". Nur ein ausdruecklich gestempeltes `false` sperrt (heute stempelt keine Karte so); die Sperre gilt fuer JEDEN, der den
@@ -1112,7 +1159,7 @@ function kontrollRechteVon(hero) {
   const frei = (r) => ({ zauber: !(r && r.zauber === false), attacken: !(r && r.attacken === false) });
   const alle = { beschwoeren: true, ausruesten: true, abilities: true, zauber: true, attacken: true };
   if (!hero || !hero.name) return { beschwoeren: false, ausruesten: false, abilities: false, zauber: false, attacken: false };
-  if (hero.permaControlBy != null) return { ...alle, ...frei(hero._kontrollRechte) };           // zaehlt wie ein eigener
+  if (hero.permaControlBy != null && !zeitweiseUebernommen(hero)) return { ...alle, ...frei(hero._kontrollRechte) };           // zaehlt wie ein eigener
   if (hero.charmedBy == null && hero.controlledBy == null) return alle;   // nicht uebernommen
   const r = hero._kontrollRechte;
   if (r) return { beschwoeren: !!r.beschwoeren, ausruesten: !!r.ausruesten, abilities: !!r.abilities, ...frei(r) };
@@ -1290,7 +1337,24 @@ function equipZustandHooks(hooks) {
   return out;
 }
 
+/**
+ * „Whenever this Hero defeats a target …" gegen HEROES: aus einem `onHeroKO`-Kontext `{ quelle, typ }` des tödlichen SCHADENS (`ctx.schaden`), sonst null (Tod ohne Schaden: `heldQuelle` bzw.
+ * `onHeroDefeatedWithoutDamage`). `onHeroKO` statt `afterDamage` mit `hp <= 0`: nur hier steht fest, dass die Niederlage nicht ersetzt wurde (Guardian Angel, Gabby, the Pirate Zombie …).
+ * Der eigene Hero/Wirt muss leben (`auchTot`: nicht), denn `onHeroKO` erreicht auch die Karten gefallener Heroes.
+ */
+function heldKoDurchSchaden(ctx, { auchTot = false } = {}) {
+  if (!ctx?.schaden) return null;
+  if (!auchTot) {
+    const ich = ctx.attachedHero ?? ctx._engine?.gs?.players?.[ctx.cardHeroOwner ?? ctx.cardOwner]?.heroes?.[ctx.cardHeroIdx];
+    if (!ich?.name || !(ich.hp > 0)) return null;
+  }
+  return ctx.schaden;
+}
+
 module.exports = {
+  frostStumm,
+  heldKoDurchSchaden,
+  kreaturZonenZahl, kreaturPlaetze,
   equipZustandHooks,
   heldSeite,
   selbstsenkungZaehlt,
@@ -1300,12 +1364,12 @@ module.exports = {
   heroAbilityLevel, heroFightingLevel, scaledByLevel,
   STATUS_EFFECTS, getNegativeStatuses, getCleansableStatuses,
   getParalysisStatuses, getTargetingBlockingStatuses, getStatusDamageSourceNames, BUFF_EFFECTS,
-  hasArchetype, hasCardType, hasSpellSchool, SPELL_SCHOOL_ABILITIES, spellSchoolAbilitiesOn, isArtifactCreature, isPileCreature, hasNumericCreatureLevel, isCreatureNegated,
+  hasArchetype, offeneSupportNamen, hasCardType, hasSpellSchool, SPELL_SCHOOL_ABILITIES, spellSchoolAbilitiesOn, isArtifactCreature, isPileCreature, hasNumericCreatureLevel, isCreatureNegated,
   heroCanBeEquipped,
-  kontrollRechteVon,
+  zeitweiseUebernommen, kontrollRechteVon,
   KONTROLL_RECHTE,
   isOwnSideSummonableCreature,
   isSummonablePileCreature,
-  resolveSourceCreature, isCreatureSource, resolveAttacker, istUngelegteCreatureSurprise, isAttackSpellOrCreatureSource, zaehltAlsAttackOderSpell, quelleIstAttackOderSpell,
+  mummyHoptKey, resolveSourceCreature, isCreatureSource, resolveAttacker, istUngelegteCreatureSurprise, isAttackSpellOrCreatureSource, zaehltAlsAttackOderSpell, quelleIstAttackOderSpell,
   POISON_BASE_DAMAGE, BURN_BASE_DAMAGE,
 };

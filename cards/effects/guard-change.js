@@ -49,15 +49,15 @@
 //  moved so a min-1 cancel doesn't burn the turn's use.
 // ═══════════════════════════════════════════
 
-const { hasCardType, kontrollRechteVon } = require('./_hooks');
+const { hasCardType, kontrollRechteVon, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Guard Change';
 const HOPT_KEY  = 'guard-change';
 
 /** Casting Hero's Support Magic level (base + Performance wildcard). */
-function supportMagicLevel(engine, pi, heroIdx) {
+function supportMagicLevel(engine, pi, heroIdx, heroOwner = null) {
   if (!engine || heroIdx == null || heroIdx < 0) return 0;
-  return engine.effectiveSchoolLevelForCaster('Support Magic', pi, heroIdx, pi);   // W4a: harte Negierung -> Stufe 0; W16g (S02-18): + Xals Support-Zonen-Stapel
+  return engine.effectiveSchoolLevelForCaster('Support Magic', pi, heroIdx, heroOwner);   // W4a: harte Negierung -> Stufe 0; W16g (S02-18): + Xals Support-Zonen-Stapel
 }
 
 /** Own support-zone CREATURE instances (NOT Equip Artifacts, which
@@ -98,21 +98,20 @@ function destsFor(engine, pi, inst) {
     if (aSeite === pi && hi === inst.heroIdx) continue;   // "other Heroes"
     if (!heldKontrolliert(engine, pi, pi, hi)) continue;
     const zones = ps.supportZones?.[hi] || [[], [], []];
-    for (let zi = 0; zi < 3; zi++) {
+    for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
       if ((zones[zi] || []).length === 0) out.push({ owner: pi, heroIdx: hi, slotIdx: zi });
     }
   }
   for (const z of engine.getFreeSupportZones(pi, { nachKontrolle: true })) {
     if (z.owner === pi) continue;                           // eigene Spalte oben
     if (aSeite === z.owner && z.heroIdx === inst.heroIdx) continue;
-    if (z.slotIdx >= 3) continue;                           // Insel-Zonen bleiben wie bisher draußen
     out.push({ owner: z.owner, heroIdx: z.heroIdx, slotIdx: z.slotIdx });
   }
   // ★ W63a (Al, 22.10.2026: „Solange der Effekt aktiv ist, kann eine Creature in eine geteilte Zone bewegt werden"): mit Alice-Teilung des Kontrolleurs auch die
   // Zone einer GLEICHNAMIGEN Creature eines ANDEREN Helden (`engine.beschwoerZonenFuer`, nach Kontrolle) — die Creatures teilen sich die Zone. Geteilte Zonen
   // stehen vorn (Al: erst die geteilte Zone, DANN die erste leere).
   const geteilt = engine.beschwoerZonenFuer(pi, inst.name, { nachKontrolle: true })
-    .filter(z => z.shared && z.slotIdx < 3 && !(aSeite === z.owner && z.heroIdx === inst.heroIdx))
+    .filter(z => z.shared && !(aSeite === z.owner && z.heroIdx === inst.heroIdx))
     .map(z => ({ owner: z.owner, heroIdx: z.heroIdx, slotIdx: z.slotIdx, shared: true }));
   // Engine-direkt (2.12.2026): nur Plätze, auf die die Engine das Versetzen zulässt (immovable, „cannot be moved to a different Support Zone",
   // gesperrte Zielspalte, „unaffected by all Spells") — dieselben Sperren wie `actionMoveCard`.
@@ -123,9 +122,9 @@ function destsFor(engine, pi, inst) {
 
 /** Engine-direkt: Tausch nur, wenn die Engine BEIDE Versetzungen zulässt. */
 function tauschErlaubt(engine, pi, a, b, still = true) {
-  const q = { source: { name: 'Guard Change', owner: pi }, sourceOwner: pi, still };
-  return !engine.kreaturVersetzenGesperrt(a, engine.physicalSide(b), b.heroIdx, b.zoneSlot, q)
-    && !engine.kreaturVersetzenGesperrt(b, engine.physicalSide(a), a.heroIdx, a.zoneSlot, q);
+  const q = (partner) => ({ source: { name: 'Guard Change', owner: pi }, sourceOwner: pi, still, tauschMit: partner });
+  return !engine.kreaturVersetzenGesperrt(a, engine.physicalSide(b), b.heroIdx, b.zoneSlot, q(b))
+    && !engine.kreaturVersetzenGesperrt(b, engine.physicalSide(a), a.heroIdx, a.zoneSlot, q(a));
 }
 
 /**
@@ -195,6 +194,7 @@ async function moveCreature(engine, pi, inst, destOwner, destHeroIdx, destSlot) 
 
   engine._broadcastEvent('creature_zone_move', { owner: aSeite, heroIdx: sH, zoneSlot: sS });
   engine.zoneEntnehmen(ps, sH, sS, inst.name, { index: sIdx });
+  engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf
   engine._broadcastEvent('play_card_transfer', {
     sourceOwner: aSeite, sourceHeroIdx: sH, sourceZoneSlot: sS,
     targetOwner: destOwner, targetHeroIdx: destHeroIdx, targetZoneSlot: destSlot,
@@ -412,7 +412,7 @@ module.exports = {
 
       // Support Magic ≥ 2 → additional Action (Action-Phase refund;
       // the Main-Phase path is covered by `inherentAction` above).
-      if (supportMagicLevel(engine, pi, ctx.cardHeroIdx) >= 2) {
+      if (supportMagicLevel(engine, pi, ctx.cardHeroIdx, ctx.cardHeroOwner ?? null) >= 2) {
         gs._spellFreeAction = true;
       }
 

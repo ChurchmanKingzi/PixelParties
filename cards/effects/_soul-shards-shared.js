@@ -76,6 +76,7 @@ function wasSoulShardSummonedThisTurn(gs, pi, cardName) {
 function markSoulShardSummoned(gs, pi, cardName) {
   const ps = gs?.players?.[pi];
   if (!ps) return;
+  if (ps._sahAhmtNach === cardName) { delete ps._sahAhmtNach; return; }   // Sah löst nur den Effekt aus, beschwört die Karte nicht
   if (!ps._soulShardSummonedThisTurn) ps._soulShardSummonedThisTurn = {};
   ps._soulShardSummonedThisTurn[cardName] = true;
 }
@@ -95,6 +96,17 @@ function canSummonSoulShard(ctx) {
   const cardName = ctx?.cardName;
   if (engine == null || pi == null || !cardName) return true;
   return !wasSoulShardSummonedThisTurn(engine.gs, pi, cardName);
+}
+
+/**
+ * „You can only summon 1 … per turn" gilt ab dem EINTRITT aufs Brett (Engine-Vertrag `beimEintritt`/`eintrittsLimitErreicht`), nicht erst ab dem On-Summon-Effekt:
+ * der kann unterdrückt sein (von Soul Shard Ka negiert geholt, Creepy Clown …). Jeder Shard spreizt das in sein Modul.
+ */
+function soulShardLimit(cardName) {
+  return {
+    beimEintritt(engine, pi) { markSoulShardSummoned(engine.gs, pi, cardName); },
+    eintrittsLimitErreicht(engine, pi) { return wasSoulShardSummonedThisTurn(engine.gs, pi, cardName); },
+  };
 }
 
 /**
@@ -230,6 +242,7 @@ module.exports = {
   isSoulShard,
   wasSoulShardSummonedThisTurn,
   markSoulShardSummoned,
+  soulShardLimit,
   canSummonSoulShard,
   distinctCreatureNamesInDiscard,
   distinctSoulShardsOnBoard,

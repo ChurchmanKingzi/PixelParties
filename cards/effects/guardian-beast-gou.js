@@ -82,7 +82,6 @@ function countEligibleOwnTargets(engine, pi, selfInstId) {
     if (inst.controller !== pi) continue;
     if (inst.zone !== 'support' || inst.faceDown) continue;
     if (inst.id === selfInstId) continue;
-    if (inst.name === CARD_NAME) continue;
     // W16d (A07-10): nur Kreaturen zählen (Ausrüstung ist kein „target on the board")
     if (!engine.isChoosableAsCreature(inst, engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name])) continue;
     n++;
@@ -180,7 +179,7 @@ module.exports = {
     const deleted = await promptAndDeleteFromBothDiscards(ctx, {
       validCounts: rangeValidCounts(cap),
       title: CARD_NAME,
-      description: `Pick 1-${cap} cards from the discard piles to delete. Each = one target damage-immune until your next turn. (Cap = your non-Gou targets.)`,
+      description: `Pick 1-${cap} cards from the discard piles to delete. Each = one target damage-immune until your next turn. (Cap = your other targets.)`,
       sourceName: CARD_NAME,
       cancellable: true,
     });

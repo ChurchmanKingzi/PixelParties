@@ -39,7 +39,7 @@ const RITUAL_MS = 1150;   // Laenge der dunklen-Magie-Animation im Client
 function zulaessigeZiele(engine, pi) {
   const oppIdx = engine.opponentOf(pi);
   const cardDB = engine._getCardDB();
-  return engine.getHeroTargets(oppIdx)
+  return engine.getControlledHeroTargets(oppIdx)
     .filter(t => cardDB[t.cardName]?.cardType === 'Ascended Hero');
 }
 
@@ -109,6 +109,14 @@ module.exports = {
         owner: ziel.owner, heroIdx: ziel.heroIdx,
       });
       await engine._delay(RITUAL_MS);
+
+      // Der Abstieg selbst ist ein Effekt auf den Helden und prallt an Resistance, Barrier of Faith und Escape Device ab — das Ruling ① oben nimmt nur die HP-REDUKTION vom Schutz aus.
+      if (engine.hasEffectImmunity(ziel.owner, ziel.heroIdx, ctx.card)
+          || await engine.heroNonDamageEffectBlocked(ziel.owner, ziel.heroIdx, 'descend', { sourceOwner: pi, source: ctx.card })) {
+        engine.log('audience_fizzle', { player: ps.username, target: obersteForm, reason: 'protected' });
+        engine.sync();
+        return;
+      }
 
       // Der eigentliche Abstieg: Ein-Ebenen-Pop, oberste Form in die
       // Ablage (Standardweg), HP-Regel v674 (Boden bei 1, kein Revive,

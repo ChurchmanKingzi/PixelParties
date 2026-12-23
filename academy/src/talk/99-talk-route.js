@@ -12,13 +12,24 @@
   // Sie hat Vorrang vor talk_<id>_<stufe>; die Grundfassung gehört an ihren Heimatort (STORY.talkHome, sonst der erste Platz der Stufe).
   // Aufbau wie die Grundfassung (OPEN(id, "<stufe>@<lid>") … CLOSE(id, "<stufe>@<lid>"), eigenes _seen-Flag, Kennenlernen inklusive).
   // Prüfen, wo eine Figur an einem fremden Ort noch die Grundfassung spricht: node tools/talkplaces.js [tag…]
+  // Werktag, dessen Unterricht 1 noch nicht gespielt ist; tueLate: Mittwochmorgen (Tag 3), die Figur hat eine eigene Unterrichts-Stufe
+  const beforeClass = (s) => !!(STORY.weekday && STORY.weekday.plan && STORY.weekday.plan(s)) && !(s.flags || {})['wd' + s.day + '_c1'];
+  const tueLate = (id, s) => s.day === 3 && beforeClass(s) && !!SC['talk_' + id + '_classes'];
   function talkScene(id, s, lid) {
     const pick = (e) => (lid && SC['talk_' + id + '_' + e + '@' + lid]) ? 'talk_' + id + '_' + e + '@' + lid : (SC['talk_' + id + '_' + e] ? 'talk_' + id + '_' + e : null);
     let e = epoch(s); if (e === 'arrival') return null;
     // Spielgestalter 14.12.2026: „Spreche ich Marit vor dem Unterricht nochmal an, bekomme ich Post-Unterricht-Dialoge um 8 Uhr morgens.“
     // Die Stufe „classes“ erzählt vom Unterricht (die Kurse dieses Tages sind gelaufen). An einem Werktag, an dem Unterricht 1 noch
     // nicht gespielt ist (Frühstück, freie Stunde), gilt noch die Stufe davor: Tag 3 „day2“, Tag 5 „club_fair“ (Tag 4 ist ohnehin „club_fair“/„tod“).
-    if (e === 'classes' && STORY.weekday && STORY.weekday.plan && STORY.weekday.plan(s) && !(s.flags || {})['wd' + s.day + '_c1']) e = s.day === 5 ? 'club_fair' : 'day2';
+    // An Tag 3 (Mittwoch) erzählt der Hauptteil von „day2“ aber vom Dienstag (Tafel, Orientation, Tour), die Ortsfassungen dazu von einer
+    // bestimmten Uhrzeit: Dann spielt immer die Grundfassung, und die Hülle (wrapOf, tueLate) springt gleich in ihren Wiedersehens-Teil
+    // (Vorrat mit eigenen Bedingungen; Fremde stellen sich vorher vor). Ausnahme Cati am Pier: Der Postsack der Mittwochsfähre steht in
+    // „classes“ und spielt genau jetzt (nach dem Unterricht ist sie dort nicht mehr). Figuren ohne eigene Stufe „classes“ (Stadt):
+    // „day2“ ist ihre Alltagsfassung, für sie ändert sich nichts.
+    if (e === 'classes' && beforeClass(s)) {
+      if (s.day === 5) e = 'club_fair';
+      else if (!(id === 'cati' && lid === 'ferry_dock')) { if (tueLate(id, s) && SC['talk_' + id + '_day2']) return 'talk_' + id + '_day2'; e = 'day2'; }
+    }
     let k = pick(e); if (k) return k;
     if (e === 'tod') e = STORY.baseEpoch(s);                           // ohne eigene tod-Szene: die Stufe dieses Tages
     if (e === 'arrival') return null;
@@ -56,8 +67,8 @@
     const moods = (STORY.talkMood || []).filter(m => m && m.id === id && m.scene);
     const moodOf = (s) => moods.find(m => { try { return !!m.when(s); } catch (e) { return false; } }) || null;
     let moodPick = null;
-    const old = week2Old(sc);
-    if (!chat && !deck && !give && !duel && !cgift && !extra.length && !moods.length && !old) { wrapped[sc] = null; return sc; }
+    const old = week2Old(sc), tue = sc === 'talk_' + id + '_day2' && !!SC['talk_' + id + '_classes'];
+    if (!chat && !deck && !give && !duel && !cgift && !extra.length && !moods.length && !old && !tue) { wrapped[sc] = null; return sc; }
     const chatOpen = (s) => !!chat && s.day === 1 && !s.flags['chat_' + id + '_done'];   // die Fragerunden handeln von Fähre und Ankunft: nur an Tag 1
     const deckOpen = (s) => !!deck && !s.flags['deck_known_' + id] && !s.flags['shop_' + id + '_done'];
     const giveOpen = (s) => !!give && STORY.finds.canGive(s, id);
@@ -68,11 +79,14 @@
     const name = nm || ('talkw_' + sc.slice(5));
     defineScene(name, { steps: [
       ...(old ? [{ run: (s) => { const f = s.flags = s.flags || {}; if (s.day > WEEK2_LAST) { f[sc + '_seen'] = true; f[sc + '_a1'] = true; } } }] : []),
+      // Mittwochmorgen (tueLate): die Flags „schon gesprochen“ gelten nur für dieses eine Gespräch, danach gehen sie wieder weg
+      ...(tue ? [{ run: (s) => { const f = s.flags = s.flags || {}, v = s.vars = s.vars || {}; v.talk_tue = tueLate(id, s) ? [sc + '_seen', sc + '_a1'].filter(k => !f[k]) : []; for (const k of v.talk_tue) f[k] = true; } }] : []),
       ...(sgift ? [{ run: (s) => SG.mark(s, id) }] : []),
       // Die Weiche entscheidet einmal zu Beginn: Beendet die Stimmungsszene ihre eigene Bedingung (Quest-Stufe weiter, Flag gesetzt),
       // folgt sonst gleich danach noch die gewöhnliche Stufen-Szene (doppelter Gruß). Der erste Eintrag merkt sich die Wahl.
       ...moods.map((m, i) => ({ when: (s) => { if (i === 0) moodPick = moodOf(s); return moodPick === m; }, scene: m.scene })),
       { when: (s) => !(moods.length ? moodPick : moodOf(s)), scene: sc },
+      ...(tue ? [{ run: (s) => { for (const k of (s.vars || {}).talk_tue || []) delete s.flags[k]; if (s.vars) delete s.vars.talk_tue; } }] : []),
       ...(sgift ? [{ when: (s) => SG.due(s, id), scene: sgift }] : []),
       { when: (s) => !!s.flags['met_' + id] && (chatOpen(s) || deckOpen(s) || giveOpen(s) || duelOpen(s) || cgiftOpen(s) || extraOpen(s)), choice: [
         ...extra,
@@ -156,17 +170,111 @@
     for (const o of (L.commons_beach && L.commons_beach.objects) || []) if (o.sprite === 'freya' && o.scene === 'freya_evening' && typeof o.when === 'function') {
       const w = o.when; o.when = (s) => !!w(s) && s.minutes >= 1320;
     }
+    // Abendsatz = Schablone des Ortes („@“ = der Bungalow) + ein eigener Halbsatz der Figur („%“ = ihr Name als Verweis). Beides wechselt mit
+    // dem Tag und ist je Figur versetzt (Reihenfolge in EVE.HOME: Nachbarn derselben Veranda haben nie dieselbe Schablone). Neue Figur:
+    // Eintrag in EVE_OWN: [[Veranda/Lobby/Terrasse …], [Zimmer …]]; ohne Eintrag gilt EVE_ANY. Wetter und Mond nicht erwähnen (Ort und Uhrzeit genügen).
+    const EVE_SET = {
+      porch: [
+        "The porch lamp of @ is on, and the moths have found it.",
+        "The row is going quiet, one lamp at a time. At @ the porch light still burns.",
+        "Sand on the boards, shoes in a heap by the door: the porch of @, after hours.",
+        "Three porches down somebody's radio is playing low, and the porch of @ gets it for free.",
+        "You can hear the water from the porch of @, which means the row has finally stopped shouting.",
+        "The door of @ is propped open with a shoe, and the light falls out across the porch.",
+        "Supper is over and the dishes are done; on the porch of @ nobody is in any hurry.",
+        "Somebody has forgotten a towel on the porch rail of @, and nobody is admitting to it."],
+      room: [
+        "Lamps low, the fan ticking: @, late.",
+        "In @ somebody's alarm clock is already set.",
+        "Shoes kicked under the beds, the shutters half closed. It's nearly bedtime in @.",
+        "One lamp is still on in @, turned to the wall.",
+        "It smells of toothpaste and damp towels in @.",
+        "The floorboards of @ tick as they cool."],
+      lobby: [
+        "The Rare Hall lobby has gone quiet for the night, the mail wall dark, a deck box forgotten on the low table in the corner.",
+        "Late in the Rare Hall common room: the big table cleared, the karaoke machine back under its cover.",
+        "Somebody has burned toast in the Rare Hall kitchenette and opened a window about it.",
+        "The screen in the Rare Hall common room is talking to itself with the sound down.",
+        "The Rare Hall elevator hums somewhere overhead, thinks about coming down, and doesn't.",
+        "There's a new insult on the floor-league whiteboard in the Rare Hall common room, in green.",
+        "The front desk of Rare Hall is down to one lamp and the sign-in book.",
+        "Rare Hall smells of popcorn and carpet shampoo; upstairs a door closes, and then another."],
+      terrace: [
+        "Up on the Tower terrace the pool is lit from below and the cabanas are mostly empty.",
+        "Late on the Tower terrace: the marble bar wiped down, the water glowing.",
+        "The Tower terrace has thinned out to a few low voices and the sound of the pool going over its edge.",
+        "Far below the Tower terrace the surf is working at the cliff, and up here nobody raises a voice over it.",
+        "The silent attendant is collecting glasses along the Tower terrace, one at a time, without a clink.",
+        "Wet footprints lead from the terrace pool to the rail, and no further.",
+        "The cabana curtains on the Tower terrace have been tied back for the night.",
+        "The light from the pool crawls up and down the white wall of the Tower."]
+    };
+    const EVE_OWN = {
+      freya: [["% has her boots up on the rail and a glass balanced on one knee.", "% leans in the doorway, looking at the dark as if it owed her something small."], ["% sits on the end of her bed, unlacing one boot, in no hurry about the other.", "% lies on top of the blanket with one arm behind her head, wide awake."]],
+      hedda: [["% is painting the last letter of a banner along the rail, tongue between her teeth.", "% has a stack of leaflets on her knees and is folding them, in threes, without looking."], ["% is brushing paint out from under her nails and losing.", "% sits cross-legged on her bed, adding up a column of birds."]],
+      trixie: [["% crouches under the eaves, saying good night to something very small.", "% has a jam jar in both hands, open, and is telling whatever was in it that it's free to go."], ["% is drawing something with six legs and giving it a hat.", "% kneels up on her bed at the shutters, watching a moth decide."]],
+      inya: [["% sits against the wall with her notebook on her knees and half a radish in her mouth.", "% has laid out a hand of cards on the boards and is losing patience with it."], ["% is fiddling with a tiny radio, trying to get it quieter without getting it off.", "% has sixty cards spread over her blanket and nowhere left to lie down."]],
+      livvie: [["% has somebody else's jacket on her lap and is sewing the button back on.", "% is drawing something small and exact on the back of a receipt."], ["% sits on her bed, sorting coins into two piles and moving one of them back.", "% is folding tomorrow's clothes, in the order she'll need them."]],
+      rana: [["% sits with her back to the row and two decks in front of her, playing both sides.", "% has a black coffee going cold beside her and a list with most of it crossed out."], ["% is sleeving cards by feel, quick as a dealer, glaring at nothing.", "% sits against the headboard with her scarf still on."]],
+      maisie: [["% is at her workbench with a screwdriver behind each ear, talking kindly to something with its back off.", "% holds a lens up to the lamp, breathes on it, wipes it, and holds it up again."], ["% sits on the floor by her bed, sorting screws into an old cookie tin.", "% has fallen half asleep over a circuit board and is still soldering in her head."]],
+      fiona: [["% sits very straight beside a candle, knitting something black at great speed.", "% stands at the rail in her black lace, looking out as if she were expecting a ship."], ["% is lighting one candle from another, with ceremony, and then blowing out the first.", "% winds black wool around the bedpost, and looks almost ordinary doing it."]],
+      leona: [["% has moved a chair under the lamp and is reading, one finger holding a page further back.", "% sits in the corner where the light just reaches, turning a page about once a minute."], ["% reads on her side with the book tilted to the lamp, eleven pages from the end.", "% closes her book on a strip of paper as you look in, and squares it with the edge of the shelf."]],
+      viktor: [["% has a sketchbook against his knee and is drawing the sea, though there's hardly any left to see.", "% sits on the rail with a coil of rope over his shoulder, as if he might still go somewhere."], ["% lies on top of the covers with his boots on.", "% has a map unrolled on the floor and is rubbing out a path."]],
+      tomi: [["% is counting coins into short stacks by the light of the door, lips moving.", "% has three notebooks open around him and a pencil in his teeth."], ["% is tucking his binder under his pillow, like a man who has met people.", "% sits on his bed, writing down one last number and shaking his head at it."]],
+      ed: [["% is trying to throw a loop of rope over the bottom post, and missing, and cheering.", "% sits with his hat over his eyes and his boots crossed, telling the ceiling about tomorrow."], ["% is in bed with his hat on.", "% stands on his mattress in his socks, squinting at the map on the wall."]],
+      sammy: [["% stands just outside the lamplight with his collar up, and moves back into it because he can't see his notebook.", "% has his coat wrapped around him and is trying out a sentence under his breath."], ["% is hanging his coat on its hook, carefully, by the shoulders.", "% sits in bed with a small notebook, crossing out an adjective."]],
+      tobias: [["% leans on the post with a mug in his hand, watching who comes and who goes.", "% is unwinding the wraps from his knuckles, slowly, one hand and then the other."], ["% sits on the end of his bed, mending the strap of a bag with a bootlace.", "% lies back with his hands behind his head, listening to the row."]],
+      dmitri: [["% is in his chair under a blanket, the thermos at his foot, looking as if the day had just begun.", "% is cutting a card out of white board with nail scissors, and he's in no danger of finishing early."], ["% sits on his bed, fully dressed, screwing the cup back onto his thermos.", "% is writing a time on the back of a blank card, to the minute."]],
+      nathan: [["% is eating something out of a bag, with commentary.", "% lies flat on his back on the boards with his feet up on the rail, humming very loudly."], ["% is eating crackers in a bed. It may even be his.", "% is looking for his other sock out loud."]],
+      baylee: [["% has a loose board up and is putting it back level, as quietly as a man that size can.", "% sits on the edge of the boards with his elbows on his knees, looking out at where the water is."], ["% sits on the side of his bed in his socks, looking at a drawing of a very large lizard.", "% is setting out his boots, side by side, for the morning."]],
+      eberhart: [["% stands with his back straight against the wall, one heel in his hand, counting under his breath.", "% sits at the end of a sofa with the hall cat beside him, both looking straight ahead."]],
+      mikoto: [["% has a list on his knee and is ticking off everything that didn't happen.", "% is holding a mug of hot milk in both hands and jumping every time the pipes knock."]],
+      teobalt: [["% is straightening the picture frames, one after another, with a fingertip.", "% has a rota spread over the low table and three highlighters lined up beside it."]],
+      junho: [["% is sorting the hall's cube back into its box, and taking one card out again to look at it.", "% has two versions of the same card side by side and is frowning at the better one."]],
+      cas: [["% is quietly calling the last lap of a race between two crumbs on the low table.", "% sits on the arm of a sofa, turning a little clip-on microphone over in his fingers."]],
+      rafa: [["% is wiping down the kitchenette as if it were a real one, a dishcloth over his shoulder.", "% is leaning on the counter by the kettle, chewing something and thinking about it."]],
+      marit: [["% is on her feet with one arm out, whispering a speech to an empty sofa.", "% has her feet tucked under her and a script on her lap, doing all the voices without a sound."]],
+      eloise: [["% has blue paint to the wrists and is looking at the lamp as if it had said something.", "% is curled in the corner of a sofa, drawing the window instead of looking out of it."]],
+      noor: [["% has a glass of tea and a very small book, and is agreeing with neither.", "% sits at the low table, copying something out in a neat, upright hand."]],
+      sunny: [["% is upside down on a sofa with her feet on the backrest and her hair still wet.", "% is stretching one shoulder against the door frame and chatting to whoever passes."]],
+      pippa: [["% has her camera in pieces on a cloth and is blowing dust off the smallest one.", "% is holding a strip of negatives up to the lamp and smiling at one of them."]],
+      victoria: [["% sits exactly in the middle of a sofa, hands folded, looking at the carpet with interest.", "% is retying a ribbon in front of the dark window, for the second time, until both ends agree."]],
+      priya: [["% is gluing a feather onto an arrow, and doesn't breathe until it holds.", "% sits with her forearms on her knees and her cards face down in front of her, thinking a turn through."]],
+      ophelia: [["% is mending the leg of a chair that belongs to nobody.", "% leans by the stairs with her arms folded, looking up them now and then."]],
+      bex: [["% has a laptop on her knees and one side of her headphones on, laughing at something nobody else can hear.", "% is lying along a whole sofa with a cold mug on her stomach, off the air at last."]],
+      imara: [["% is running a pen down a column of figures, and goes back to the top.", "% is squaring a stack of receipts, corner to corner, before she lets herself lean back."]],
+      pilar: [["% has her shoes off and her clipboard face down, which is as close as she comes to stopping.", "% is drafting something cheerful for the noticeboard and does not look cheerful doing it."]],
+      zeynep: [["% has a backgammon board open and is playing her left hand against her right.", "% is rubbing stamp ink off one thumb, without much hope."]],
+      shirin: [["% is dealing index cards into colors on the low table, like a very kind game of solitaire.", "% has a small, old book of poems open and shuts it when she sees you look."]],
+      felix: [["% is sketching somebody asleep on the other sofa, slowly, so as not to wake them.", "% sits sideways in an armchair, looking at the room as though he were about to change the walls."]],
+      lucas: [["% is putting the chairs back, two at a time, and won't be helped.", "% sits by the lamp with a mug of tea, putting a fresh bandage on his thumb."]],
+      tariq: [["% is reading a paperback with cotton gloves on.", "% is putting the hall's bookshelf in an order that only he is going to notice."]],
+      gani: [["% is coiling somebody's extension cord, over, under, over, under.", "% is looking up at the one flickering bulb in the room, and counting."]],
+      brant: [["% is leaning on the mail wall so that everybody has to go around him.", "% has a sofa to himself, arms along the back, waiting for somebody to laugh."]],
+      kenji: [["% has a game running on his screen and a second one, apparently, in his head.", "% is shuffling a deck without looking at it, an empty can balanced on each knee."]],
+      georgie: [["% has a workbook on her knees and a dragon propped up beside it to check the answers.", "% sits well back from the edge, telling Ember something in a very low voice."]],
+      jessica: [["% is at a small table with a pot of tea, two cups and an unhurried look at the second one.", "% has taken off one earring and is considering it in the light from the pool."]],
+      anni: [["% is making her round of the cabanas, checking each one against a list.", "% stands beside the pool rules, reading them, and nods at the end."]],
+      ashton: [["% is writing a letter by hand, and laughing at his own second paragraph.", "% lies on a lounger with a rose on his chest, like a knight on a tomb."]],
+      gideon: [["% sits a little apart with his gloves on, turned so that he can see the door.", "% is setting out a solitaire, very neatly, and listening to the next table."]],
+      magnus: [["% is walking the length of the pool and back with his tablet, muttering a percentage.", "% has a graph open, tilted so that nobody can see it and everybody can see there is one."]],
+      freddie: [["% hangs over the rail on her stomach with one foot off the ground, looking for fins.", "% is dripping on the marble with a pencil in her teeth, drawing something with a great many arms."]],
+      willas: [["% has his sleeves rolled up and is fixing a lounger nobody asked him to fix.", "% sits on the pool's edge with his pants rolled up and a mug of tea, out of place and past caring."]],
+      octavia: [["% is signing papers against her knee, one after another, without sitting down.", "% stands at the rail with a glass of water and, for once, nothing in the other hand."]],
+      dom: [["% has a pocket chess set out and is waiting for himself to move.", "% is reading a printout with a ruler under the line."]],
+      sebastian: [["% is listening to two people at once and agreeing with both.", "% sits with one ankle on the other knee, polishing a small brass stamp with his handkerchief."]],
+      baraka: [["% is asleep in a deck chair with a western open on his chest, or very nearly asleep.", "% stands by the shallow end, trailing one foot in the water, watching nobody in particular."]]
+    };
+    const EVE_ANY = [["% is still out here, done with the day."], ["% is still up, but only just."]];
+    const IDS = [...Object.keys(E.HOME.C), ...Object.keys(E.HOME.R), ...Object.keys(E.HOME.T)];
+    const eveText = (ph, id, n) => (s) => {
+      const k = Math.max(0, IDS.indexOf(id)), d = s.day || 1, P = EVE_SET[ph], own = (EVE_OWN[id] || EVE_ANY)[ph === 'room' ? 1 : 0] || EVE_ANY[0];
+      const at = n === 7 ? (ph === 'room' ? 'your room' : 'your own bungalow') : 'bungalow ' + n;
+      return P[(k + d * (P.length === 8 ? 3 : 5)) % P.length].replace('@', at) + ' ' + own[(k + d + Math.floor(d / P.length)) % own.length].replace('%', '[[' + id + '|Somebody]]');
+    };
     const SET = {
-      porch: (id, n) => (s) => n === 7
-        ? (s.day % 2 ? '[[' + id + '|Somebody]] is out on the porch of bungalow 7, your porch, watching the row go quiet for the night.' : 'The porch lamp of bungalow 7 is on. [[' + id + '|Somebody]] has the top step, done with the day.')
-        : (s.day % 2 ? '[[' + id + '|Somebody]] is out on the porch of bungalow ' + n + ', shoes off, watching the row go quiet for the night.' : 'The porch lamp of bungalow ' + n + ' is on. [[' + id + '|Somebody]] has the top step, done with the day.'),
-      room: (id, n) => (s) => n === 7
-        ? (s.day % 2 ? 'Back in your room the lamp is low and the fan is ticking. [[' + id + '|Somebody]] sits on the end of a bed, winding the day down.' : 'Your room, late: shoes kicked under the beds, the shutters half closed. [[' + id + '|Somebody]] is still up, but only just.')
-        : (s.day % 2 ? 'Bungalow ' + n + ', lamps low and the fan ticking. [[' + id + '|Somebody]] sits on the end of a bed, winding the day down.' : 'In bungalow ' + n + ' somebody\'s alarm clock is already set. [[' + id + '|Somebody]] is still up, but only just.'),
-      lobby: (id) => (s) => s.day % 2 ? 'The Rare Hall lobby has gone quiet for the night: the mail wall dark, a deck box forgotten on the low table in the corner. [[' + id + '|Somebody]] is still down here, in no hurry to go up.'
-        : 'Late in the Rare Hall common room: the draft table packed away, the karaoke machine back under its cover. [[' + id + '|Somebody]] has the corner of a sofa.',
-      terrace: (id) => (s) => s.day % 2 ? 'Up on the Tower terrace the pool is lit from below and the cabanas are mostly empty. [[' + id + '|Somebody]] is still out here, in no hurry to go in.'
-        : 'Night on the Tower terrace: the marble bar shut, the water glowing. [[' + id + '|Somebody]] has a lounger near the rail.',
+      porch: (id, n) => eveText('porch', id, n), room: (id, n) => eveText('room', id, n),
+      lobby: (id, n) => eveText('lobby', id, n), terrace: (id, n) => eveText('terrace', id, n),
       pit: () => (s) => s.day === 5 ? 'Freya stands at the edge of the bonfire crowd with a glass in her hand, the heat on one side of her face.'
         : 'Down at the bonfire pit the ash is cold. Freya sits on a log with her boots off and her feet in the sand, watching the cove go dark.'
     };

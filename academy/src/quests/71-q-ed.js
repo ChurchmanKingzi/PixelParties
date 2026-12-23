@@ -148,8 +148,8 @@ scene("q_ed_start", {
   steps: [
     QUEST.begin(ID), QUEST.stage(ID, 1), SET("q_ed_d0", (s) => s.day),
     { show: "ed" },
-    N("Ed is sitting on a bleached driftwood trunk at the top of the beach with a sheet of paper spread across his knees. There is curled tape at its corners. It is the map from over his bunk."),
-    N("He isn't climbing anything. He isn't even looking at the headland. He is looking at the map, the way other people look at a hand of cards."),
+    N("Ed is sitting on a bleached driftwood trunk at the top of the beach with a sheet of paper spread across his knees. There is curled tape at its corners. It is the big map from over his bunk, the one that's all crosses."),
+    N("He has his back to the headland and everything on it you could fall off. He is looking at the map, the way other people look at a hand of cards."),
     ED(`"Rowan! C'mere. Sit. You have to see this, it's the most important piece of paper on the island."`),
     N("Red crosses on everything marked DANGER, and a tick beside nearly every one: the rope bridge, the lava tubes, the cliff path, a dozen places you've never been. Four crosses have no tick."),
     ED(`"I slept through the one night anything HAPPENED on this island." He says it fast, the way you'd rip off a bandage. "The whole sky. Everybody saw it. I was asleep with my boots on."`),
@@ -158,7 +158,7 @@ scene("q_ed_start", {
     ED(`"THE BELL UNDER THE SEA. Hob told me, the man with the glass eye. Then a kraken came into it and I lost the thread."`),
     ED(`"STILL WARM. That's Tomi. He bet me five coins I'd never find it. He won't say where. He says information is inventory."`),
     ED(`"THE ORGAN. Mr. Grieve. He pulled me off the cliff path by my belt and said, 'You want danger, go and hear the organ.' Then he wouldn't say another word. He's good at that."`),
-    N("The fourth cross is on the west coast, at the Gull Stacks. It has no words at all, and the red has been gone over so many times the paper there has gone soft. His thumb passes over it and doesn't stop."),
+    N("The fourth cross is on the west coast, at the Gull Stacks. It has no words at all, and the red has been gone over so many times that it has come through on the other side. His thumb passes over it and doesn't stop."),
     { choice: [
       OPT(`"What's the fourth one?"`, [
         ED(`"That one's last." Bright, quick. "Last one's last. That's how lists WORK, Rowan."`),
@@ -440,7 +440,7 @@ const CLIMB = [
   ED(`"Dare ya."`),
   N("You take it. It's warm from his pocket."),
   { item: KNIFE },
-  N("He ticks the cross on the map that night. Tomi tells you the next day that he did it standing on his bunk with his tongue out, in pencil, and then sat down and didn't say anything for a whole hour, which is a record."),
+  N("He ticks the cross on the map that night. Tomi tells you the next day that he did it standing on his bunk, holding his breath, in pencil, and then sat down on the edge of the bunk and didn't say anything for a whole hour."),
   TICK("stacks"),
   AFF(ID, 5, "Held the rope at the Gull Chimney"),
   LEARN("ed_x_q_scared", "ed_x_q_knife"),
@@ -789,7 +789,7 @@ scene("q_ed_mood", {
   steps: [
     { show: "ed" },
     { when: AT_STAGE(3), jump: "rift" },
-    N("Ed has his deck out and isn't playing it. He looks up when you come over, and says hi at a normal volume, which from Ed is about as loud as somebody else saying nothing at all.", { when: (s) => s.day % 2 === 0 }),
+    N("Ed has his deck out and isn't playing it. He looks up when you come over, and says hi at a normal volume. Two people at the next table look round to see what's wrong.", { when: (s) => s.day % 2 === 0 }),
     N("Ed is shuffling the same deck he shuffled yesterday, slowly, and he waves, a small wave, wrist only. \"Hey.\" Then, because it's him: \"I'm fine. Like, FINE fine.\" He doesn't sound it.", { when: (s) => s.day % 2 === 1 }),
     { time: 1, talk: true },
     { jump: "end" },

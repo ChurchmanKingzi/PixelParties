@@ -25,8 +25,8 @@
 //      hook, fired per-card by
 //      `actionDiscardHandCard` and
 //      `actionDiscardCards`. Multi-card forced
-//      discards funnel through the same `setTimeout
-//      (0)` queue and resolve as one batch.
+//      discards funnel through the same queue
+//      and resolve as one batch.
 //    • Creature death (board → discard) —
 //      `onCreatureDeath` hook fires per dead
 //      creature; same queue.
@@ -35,7 +35,8 @@
 //  -------------------------
 //  Multiple per-card hook fires from the same
 //  engine action are queued and resolved together
-//  via the next `setTimeout(0)` tick. The player
+//  once the sending effect is done (post-chain
+//  step, `queuePostChainAction`). The player
 //  sees ONE confirmation listing all rescuable
 //  cards; on confirm, the entire batch is spliced
 //  out of discard and pushed to hand.
@@ -53,10 +54,9 @@ const CARD_NAME = 'Divine Gift of Time';
 
 /**
  * Push card names into the player's pending rescue queue and schedule
- * a single async resolver. Subsequent calls within the same task add
- * to the same queue, so an entire engine operation that funnels
- * multiple cards into the discard pile (mill batch, multi-discard,
- * mass kill) gets one consolidated prompt at task end.
+ * a single resolver. Calls during the same effect add to the same
+ * queue, so everything that effect sends to the discard pile (mill
+ * batch, multi-discard, mass kill) gets one consolidated prompt.
  */
 function queueTimeRescue(engine, ps, pi, names, viaPush) {
   if (!ps) return;
@@ -73,28 +73,29 @@ function queueTimeRescue(engine, ps, pi, names, viaPush) {
   if (!ps[qKey]) ps[qKey] = [];
   for (const n of cleaned) ps[qKey].push(n);
 
-  if (ps._timeRescueScheduled) return;
-  // Don't queue from inside MCTS rollouts — the macrotask fires AFTER
-  // snapshot/restore on the live state, and the live state has its
-  // own discard events that will queue their own setTimeout. See
-  // CARD_API.md "Deferred side-effects".
-  if (engine._fastMode) return;
-  ps._timeRescueScheduled = true;
-  // setTimeout(0) defers past the remainder of the current engine
-  // task — the discard-loop / mill batch / death cleanup completes
-  // first, then the queued names are processed as one batch.
-  setTimeout(async () => {
-    const batch = dedupeBatch(ps._timeRescuePushQueue || [], ps._timeRescueQueue || []);
-    ps._timeRescueQueue = [];
-    ps._timeRescuePushQueue = [];
-    ps._timeRescueScheduled = false;
-    if (batch.length === 0) return;
-    try {
-      await tryTimeRescue(engine, pi, ps, batch);
-    } catch (err) {
-      engine.log('divine_gift_time_error', { err: err?.message });
-    }
-  }, 0);
+  // Bewertungsproben (Rollouts) laufen auf einem Schnappschuss — dort wird nichts gefragt.
+  if (engine._fastMode || engine._inMctsSim) return;
+  // „When 1 or more cards are sent": EINE Frage für alles, was derselbe Effekt schickt. Gefragt wird, sobald der auslösende Effekt fertig ist (Nach-Ketten-Aktion) — ein Zeitgeber
+  // ging in den Wartezeiten zwischen zwei Karten dazwischen (Pillage, Heldentod mit mehreren Equipments): die erste Karte wurde allein gerettet, der Rest blieb liegen.
+  const offen = engine._timeRettungFn || (engine._timeRettungFn = {});
+  if (offen[pi] && (engine._postChainActions || []).includes(offen[pi])) return;
+  offen[pi] = () => jetztFragen(engine, pi);
+  engine.queuePostChainAction(offen[pi]);
+}
+
+/**
+ * Die gesammelten Karten jetzt anbieten. Sonst ruft das die Nach-Ketten-Aktion; eine Karte, die sich im selben Effekt an der eben abgeworfenen Karte bedient (I Found You!), ruft es
+ * vorher — Divine Gift of Time geht vor (Spielgestalter 23.12.2026). Liefert die geretteten Kartennamen.
+ */
+async function jetztFragen(engine, pi) {
+  const ps = engine.gs.players[pi];
+  if (!ps) return [];
+  const batch = dedupeBatch(ps._timeRescuePushQueue || [], ps._timeRescueQueue || []);
+  ps._timeRescueQueue = [];
+  ps._timeRescuePushQueue = [];
+  if (batch.length === 0 || engine.gs.result) return [];
+  try { return (await tryTimeRescue(engine, pi, ps, batch)) || []; }
+  catch (err) { engine.log('divine_gift_time_error', { err: err?.message }); return []; }
 }
 
 /**
@@ -119,12 +120,17 @@ async function tryTimeRescue(engine, pi, ps, names) {
   if (!engine._rxQuelleFuer(ps, CARD_NAME)) return;
   if (!engine.hookReaktionWirkerVorhanden(pi, CARD_NAME)) return;   // W21a: Wirker-Held mit passender Schule/Stufe (Board kann sich verschoben haben)
 
+  // Unter einer Hand-Sperre (Rain of Spores, Siege …) käme nichts auf die Hand: nicht anbieten.
+  if (engine.handZugangGesperrt(pi) || engine._isSearchBlocked(pi, {}, 'discard')) return;
+
   // Only names actually still in discard are rescuable. A name might
   // have landed in discard and then been moved out again by another
   // effect (e.g. Spontaneous Reappearance) before the prompt opens.
   const inDiscard = [];
+  const rest = (ps.discardPile || []).slice();
   for (const name of names) {
-    if (ps.discardPile.includes(name)) inDiscard.push(name);
+    const i = rest.lastIndexOf(name);
+    if (i >= 0) { rest.splice(i, 1); inDiscard.push(name); }
   }
   if (inDiscard.length === 0) return;
 
@@ -208,24 +214,15 @@ async function tryTimeRescue(engine, pi, ps, names) {
   const q = engine._rxQuelleFuer(ps, CARD_NAME);   // Hand oder Crestinas Vorrat
   const ti = q ? q.idx : -1;
   if (q) {
-    // Einsatz-Beleg für den Trainings-Recorder. Genau die Lücke, die
-    // Cosmic Malfunction (v81), Demon's Gate (v86) und Quetzahuitl
-    // (v87) hatten: die Karte spielt sich in ihrem EIGENEN Hook aus der
-    // Hand — direktes splice + push, "außerhalb des Standard-Play-Flows"
-    // wie der Kommentar oben sagt. Damit läuft sie an beiden Zählwegen
-    // vorbei (kein afterSpellResolved, kein asPlay-Transfer), und
-    // `divine_gift_time` steht nicht in ACT_EVENTS — die Karte stünde
-    // also selbst bei echten Feuerungen mit 0 Einsätzen im Report.
-    // `asPlay: 'sole'` ist das etablierte Signal dafür; `true` würde
-    // Spells bewusst überspringen (Doppelzählung mit afterSpellResolved),
-    // die es hier gerade NICHT gibt.
+    // Einsatz-Beleg für den Trainings-Recorder: gezählt wird über `afterSpellResolved`, das der Abschluss (`_rxAufgeloest` unten) feuert.
+    const stapel = engine.rxStapel(q, CARD_NAME, _wirkerPlan.casterSeite ?? pi, _wirkerPlan.casterIdx);   // Atta: gelöscht statt Ablage
     engine._broadcastEvent('play_pile_transfer', {
       owner: pi, cardName: CARD_NAME,
-      from: q.ausVorrat ? 'creation' : 'hand', to: 'discard',
-      fromHandIdx: ti, asPlay: 'sole',
+      from: q.ausVorrat ? 'creation' : 'hand', to: stapel,
+      fromHandIdx: ti, asPlay: true,
     });
     engine.rxNimm(ps, q);
-    engine.legeInStapel(engine._rxAblagePs(ps, CARD_NAME, q), 'discard', CARD_NAME);   // W3/W5a: Stapel des permanenten Besitzers
+    engine.legeInStapel(engine._rxAblagePs(ps, CARD_NAME, q), stapel, CARD_NAME);   // W3/W5a: Stapel des permanenten Besitzers
     // ★★ v1222: Abgleich SOFORT nach dem Hand-Abgang. Der Client verdeckt den
     // Startplatz der abfliegenden Karte nur, solange die Hand noch so
     // gross ist wie beim Abflug — bleibt der `sync` aus, taucht sie
@@ -234,7 +231,7 @@ async function tryTimeRescue(engine, pi, ps, names) {
     const timeInst = q.ausVorrat ? null : engine.cardInstances.find(c =>
       c.owner === pi && c.zone === 'hand' && c.name === CARD_NAME
     );
-    if (timeInst) timeInst.zone = 'discard';
+    if (timeInst) timeInst.zone = stapel;
   }
 
   engine._broadcastEvent('card_reveal', { cardName: CARD_NAME, playerIdx: pi });
@@ -248,9 +245,13 @@ async function tryTimeRescue(engine, pi, ps, names) {
   // before the engine resumes. The screen-wide clock keeps animating
   // for ~1s more on its own — no need to block the engine that long.
   await engine._delay(800);
+  // Abschluss wie jede andere Reaction: „after using a Spell", Hat of Madness, The Stormblade … (Spielgestalter 23.12.2026: bei ALLEN Reactions)
+  await engine._rxAufgeloest(ps, CARD_NAME, _wirkerPlan.casterIdx, { heroOwner: _wirkerPlan.casterSeite });
+  return rescued;
 }
 
 module.exports = {
+  jetztFragen,
   // CPU: confirm this reaction's "rewind?" prompt — the default brain
   // declines cancellable confirms outside a card-cast (discard trigger), so
   // without this it never fires. Recovering discarded cards to hand is pure
@@ -293,7 +294,7 @@ module.exports = {
     /**
      * Discard (hand → discard). Fires per-card from
      * `actionDiscardHandCard` / `actionDiscardCards`. Multi-card
-     * forced discards funnel through the queue's setTimeout(0) tick
+     * forced discards funnel through the queue's post-chain step
      * so the player sees one consolidated prompt.
      */
     onDiscard: async (ctx) => {

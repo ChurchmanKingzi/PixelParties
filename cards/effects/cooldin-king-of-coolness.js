@@ -1,4 +1,5 @@
 // ═══════════════════════════════════════════
+const { hasCardType } = require('./_hooks');
 const { isTutorableArea } = require('./_area-shared');
 const { deckAusgangGesperrt } = require('./_pfad-shared');
 //  CARD EFFECT: "Cooldin, King of Coolness"
@@ -40,8 +41,10 @@ const { deckAusgangGesperrt } = require('./_pfad-shared');
 const CARD_NAME = 'Cooldin, King of Coolness';
 
 /** Collect eligible Areas (lv ≤ 3) from a source array. Preserves duplicates. */
-function collectAreasFromSource(names, cardDB, source, engine, pi) {
+function collectAreasFromSource(names, cardDB, source, engine, pi, hero = null) {
   const out = [];
+  // „cannot use any Spells" (Berserk, Null Zone, Howling in the Night …): dann nur Areas, die keine Spells sind (Spielgestalter 23.12.2026).
+  const st = hero?.statuses || {}, keineSpells = !!(st.berserked || st.nulled || st.magic_silenced || st.frightened || st.polymorphed);
   for (let i = 0; i < names.length; i++) {
     const name = names[i];
     const cd = cardDB[name];
@@ -53,6 +56,7 @@ function collectAreasFromSource(names, cardDB, source, engine, pi) {
     // Deck: Stapel-Stufe).
     const handLen = (engine.gs.players[pi]?.hand || []).length;
     if (!isTutorableArea(cd, engine, pi, source === 'hand' ? { pileSide: 'hand', handIdx: i < handLen ? i : null } : { pileSide: 'deck' })) continue;
+    if (keineSpells && hasCardType(cd, 'Spell')) continue;
     if (!engine.canPlaceAnotherArea(pi, name)) continue;   // W16c (A04-21): Limit/Dopplung wie der normale Area-Spielweg
     out.push({ name, source, sourceIdx: i });
   }
@@ -225,7 +229,7 @@ module.exports = {
     // Spielgestalter-Entscheidung 18.11.2026: "Aktionssperre sperrt Cooldin" — die Area wird "as an additional Action" gespielt, und eine Zusatzaktion ist eine Aktion: unter der Aktionssperre
     // (Overflowing Chalice, Kents Negativ-Gold-Sperre: `areActionsBlocked`) nicht wirkbar. Das Ruling vom 16.8. ("Terraform ist kein Aktions-Effekt": der Heldeneffekt kostet selbst keine Aktion)
     // bleibt unberuehrt — gesperrt ist das Spielen der Area.
-    if (engine.areActionsBlocked(pi)) return false;
+    if (engine.areActionsBlocked(pi) || engine.zusatzaktionGesperrt(pi)) return false;   // … ebenso unter Duigno und Mission of the Light Brigade ohne Ladung
     // Can only cast an Area if the caster's own Area zone is empty
     // (generic Area rule, enforced by validateActionPlay). We enforce it
     // here too so Cooldin's button grays out when the zone is occupied.
@@ -235,10 +239,10 @@ module.exports = {
     if (engine.areaSpielGesperrt(pi)) return false;
 
     const cardDB = engine._getCardDB();
-    const fromHand = collectAreasFromSource(engine.handUndVorratListe(pi), cardDB, 'hand', engine, pi);
+    const fromHand = collectAreasFromSource(engine.handUndVorratListe(pi), cardDB, 'hand', engine, pi, ctx.attachedHero);
     if (fromHand.length > 0) return true;
     // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar, `_pfad-shared.js`): unter Knight of Kings [B] darf nichts das Deck verlassen — die Quelle „Deck" ist dann zu (früher angeboten, die Entnahme scheiterte danach).
-    const fromDeck = deckAusgangGesperrt(engine, pi) ? [] : collectAreasFromSource(ps.mainDeck || [], cardDB, 'deck', engine, pi);
+    const fromDeck = deckAusgangGesperrt(engine, pi) ? [] : collectAreasFromSource(ps.mainDeck || [], cardDB, 'deck', engine, pi, ctx.attachedHero);
     return fromDeck.length > 0;
   },
 
@@ -249,11 +253,11 @@ module.exports = {
     const heroIdx = ctx.cardHeroIdx;
     const ps = gs.players[pi];
     if (!ps) return false;
-    if (engine.areActionsBlocked(pi)) return false;   // zweite Absicherung (Sperre nach dem Angebot gesetzt): Einmal-Stempel bleibt frei (siehe `canActivateHeroEffect`)
+    if (engine.areActionsBlocked(pi) || engine.zusatzaktionGesperrt(pi)) return false;   // zweite Absicherung (Sperre nach dem Angebot gesetzt): Einmal-Stempel bleibt frei (siehe `canActivateHeroEffect`)
 
     const cardDB = engine._getCardDB();
-    const fromHand = collectAreasFromSource(engine.handUndVorratListe(pi), cardDB, 'hand', engine, pi);
-    const fromDeck = deckAusgangGesperrt(engine, pi) ? [] : collectAreasFromSource(ps.mainDeck || [], cardDB, 'deck', engine, pi);   // Knight of Kings [B]: Quelle Deck zu
+    const fromHand = collectAreasFromSource(engine.handUndVorratListe(pi), cardDB, 'hand', engine, pi, ctx.attachedHero);
+    const fromDeck = deckAusgangGesperrt(engine, pi) ? [] : collectAreasFromSource(ps.mainDeck || [], cardDB, 'deck', engine, pi, ctx.attachedHero);   // Knight of Kings [B]: Quelle Deck zu
     const all = [...fromHand, ...fromDeck];
     if (all.length === 0) return false;
 
@@ -267,8 +271,7 @@ module.exports = {
     }));
 
     const result = await engine.promptGeneric(pi, {
-      type: 'cardGallery',
-      searchToHand: true, searchPile: 'deck',   // v1121
+      type: 'cardGallery',   // keine Hand-Suche (`searchToHand`): die Area geht ins Spiel — Siege und Hand-Sperren verbieten das nicht
       cards: galleryCards,
       title: CARD_NAME,
       description: 'Choose a level 3 or lower Area from your hand or deck to reshape the world. Your turn ends afterwards.',

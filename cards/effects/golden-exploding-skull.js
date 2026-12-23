@@ -58,11 +58,8 @@ const GOLD_JE_TREFFER = 5;
  */
 function zieleAufnehmen(engine, pi, ausnahmeId) {
   const out = [];
-  const heroes = engine.gs.players[pi]?.heroes || [];
-  for (let hi = 0; hi < heroes.length; hi++) {
-    const h = heroes[hi];
-    if (!h?.name || h.hp <= 0) continue;
-    out.push({ art: 'hero', heroIdx: hi, hp: h.hp });
+  for (const { hero: h } of engine.heroesControlledBy(pi)) {   // Kontrolle, nicht Brettseite (übernommene Heroes)
+    if (h.hp > 0) out.push({ art: 'hero', held: h, hp: h.hp });
   }
   for (const inst of engine.cardInstances) {
     if (inst.id === ausnahmeId) continue;
@@ -81,8 +78,7 @@ function trefferZaehlen(engine, pi, ziele) {
   let treffer = 0;
   for (const z of ziele) {
     if (z.art === 'hero') {
-      const h = engine.gs.players[pi]?.heroes?.[z.heroIdx];
-      if ((h?.hp ?? z.hp) < z.hp) treffer++;
+      if ((z.held.hp ?? z.hp) < z.hp) treffer++;
     } else {
       const jetzt = z.inst?.counters?.currentHp ?? z.hp;
       if (jetzt < z.hp) treffer++;
@@ -111,7 +107,7 @@ module.exports = {
     onDeathBenefit: (engine, inst) => {
       const pi = inst?.controller ?? inst?.owner;
       if (engine == null || pi == null) return 0;
-      const heroes = engine.gs?.players?.[pi]?.heroes || [];
+      const heroes = engine.heroesControlledBy(pi).map(x => x.hero);
       let ziele = 0, knapp = 0;
       for (const h of heroes) {
         if (!h?.name || h.hp <= 0) continue;

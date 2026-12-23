@@ -14,11 +14,12 @@ status: ok
 # Heimweg mit Nathan
 
 ## Kurzfassung
-Nach dem ersten Draft ist der letzte Karren weg; Rowan und Nathan gehen zu Fuß die Hafenstraße und den Hang hinauf. Nathan redet den ganzen Weg über Picks, Brüder und den Fischer, wird bergauf leiser und sagt dann, mit halber Lautstärke: der beste Monat seines Lebens, und Rowan sei „all right. For a guy who never talks.“ Vor zehn sind sie durchs Tor; Nathan schläft mitten im Satz ein.
+Nach dem ersten Draft fährt das Shuttle nicht mehr, und den Nachtkarren will Nathan nicht („You can't sit down after a night like this!“); Rowan und Nathan gehen zu Fuß die Hafenstraße und den Hang hinauf. Nathan redet den ganzen Weg über Picks, Brüder und den Fischer, wird bergauf leiser und sagt dann, mit halber Lautstärke: der beste Monat seines Lebens, und Rowan sei „all right. For a guy who never talks.“ Vor zehn sind sie durchs Tor; Nathan schläft mitten im Satz ein.
 
 ## Festgelegt
 - Auslöser: Tag 26 nach dem Abend (Knopf „Walk home with Nathan“ in fnd.js oder automatisch nach `fd_rail`). Setzt `fd_walked`. Bibel: GANZ GEWÖHNLICH, kein Omen – der letzte gewöhnliche Abend.
-- Der letzte Karren den Hügel hinauf fuhr (an diesem Freitag) um neun; sie gehen die Hafenstraße (Lampen im schwarzen Wasser, Diesel, Fried Dough, ein schlafender Hund vor dem Köderladen), dann die Main Street hinauf.
+- Das Shuttle den Hügel hinauf fuhr um neun zuletzt; sie gehen die Hafenstraße (Lampen im schwarzen Wasser, Diesel, Fried Dough, ein schlafender Hund vor dem Köderladen), dann die Main Street hinauf.
+- Inya-Route: Sie geht den Hafen entlang Hand in Hand mit und biegt an der Ecke zu Livvie ab; der Heimweg den Hang hinauf gehört Nathan.
 - Nathan erzählt seine Picks in Reihenfolge, keiner war ein Fehler; seine drei Brüder und was jeder falsch gedraftet hätte. Mit `fd_railed`: „And you watched the whole thing! From the RAIL! Like a scout!“; sonst: „Did you play the fisherman? … He said 'good game, son' and I almost cried. He has a glass eye.“
 - „I won one. … It's not a title. It's a win, though. … In front of PEOPLE, Rowan.“
 - Auf halber Höhe, leise und unaufgefordert: „This is the best month I've ever had. You know that? Ever. Out of all of them. … And you're all right. For a guy who never talks.“
@@ -35,8 +36,8 @@ Warm, gewöhnlich, leiser werdend; Nathan trägt den Weg, der Satz über den bes
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~566 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `fd_walk` — 55b-friday-draft.js:170 · ~566 Wörter
+**Code-Szenen** (1, zusammen ~688 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `fd_walk` — 55b-friday-draft.js:176 · ~688 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)
@@ -54,7 +55,7 @@ Warm, gewöhnlich, leiser werdend; Nathan trägt den Weg, der Satz über den bes
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - +fd_walked
 
-**Figuren (Anzahl Redezeilen):** nathan (14)
+**Figuren (Anzahl Redezeilen):** nathan (14), inya (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

@@ -107,7 +107,7 @@ async function _zahleKosten(ctx) {
     description: 'Choose an opponent Creature to defeat. The Piranhas takes its slot.',
     confirmLabel: '🐟 Devour!',
     confirmClass: 'btn-danger',
-    cancellable: true,
+    cancellable: true, cpuZahlt: !!ctx._festeZone,
     exclusiveTypes: true,
     maxPerType: { equip: 1 },
   });
@@ -129,9 +129,13 @@ async function _zahleKosten(ctx) {
   // Loyal Terrier chain, etc.). Source is the Piranhas (owned by
   // us) so reactions correctly attribute the kill.
   const dummySource = { name: FULL_NAME, owner: pi, heroIdx: -1 };
+  const negiertVorher = gs._spellNegatedByEffect;
+  delete gs._spellNegatedByEffect;
   await engine.actionDestroyCard(dummySource, targetInst, {
     fireCreatureDeath: true,
   });
+  const negiert = !!gs._spellNegatedByEffect;   // Enhanced Guard Dog: „negate that card or effect"
+  if (negiertVorher) gs._spellNegatedByEffect = negiertVorher; else delete gs._spellNegatedByEffect;
 
   // If the target was rescued (Cool Rescuer Monia, Cosmic
   // Malfunction, …) the destroy fizzled — bail and DON'T claim the
@@ -141,6 +145,8 @@ async function _zahleKosten(ctx) {
       player: ps.username, reason: 'destroy_blocked',
       target: targetInst.name,
     });
+    // Negiert ist verbraucht (Spielgestalter 23.12.2026): die Karte geht in die Ablage statt zurück auf die Hand (`beforeSummon`).
+    if (negiert && !ctx._festeZone && !ctx._summonedFromPile) return { verbraucht: true, victimName: victim.cardName };
     return false;
   }
 
@@ -148,6 +154,29 @@ async function _zahleKosten(ctx) {
   // sonst c."): belegt ein Todes-Effekt (Cute Bird → Cute Phoenix, Wiederbelebung …) die Zone sofort wieder, ist das KEIN
   // Fizzle mehr — die Ersatzzone (erste freie Zone desselben Helden) bzw. die Ablage entscheidet `beforeSummon` (`_ersatzzone`).
   return { victimName: victim.cardName, destHi, destSlot, vSeite };
+}
+
+/** Die Karte ist gespielt und verloren: von der Hand in die Ablage ihres Besitzers, Rundengrenze verbraucht. */
+function verwerfen(engine, ctx, pi, grund, victimName) {
+  const gs = engine.gs, ps = gs.players[pi];
+  const handIdx0 = ctx._summonedFromPile ? -1 : handPlatz(ps);   // W66b: aus Ablage/Deck beschworen (Skullmael, Forceful Revival …) kommt sie NICHT von der Hand — keine andere Kopie von dort nehmen
+  if (handIdx0 >= 0) {
+    engine.takeFromPileSync(ps, 'hand', handIdx0);
+    ps._resolvingCard = null;   // diese Kopie ist weg: der Server darf keine zweite gleichnamige von der Hand nehmen
+    engine.notePlayedFromHand(pi);
+  }
+  const ablageSeite = engine._consumeHandCardOrigin(pi, FULL_NAME);
+  (gs.players[ablageSeite]?.discardPile || ps.discardPile).push(FULL_NAME);
+  _stampHopt(gs, pi);
+  ps._placementConsumedByCard = FULL_NAME;
+  engine.log('piranhas_verworfen', { player: ps.username, reason: grund, target: victimName });
+  engine.sync();
+}
+
+/** Handplatz der gerade beschworenen Kopie (die angeklickte), sonst die erste gleichnamige. */
+function handPlatz(ps) {
+  const idx = ps._resolvingCard?.name === FULL_NAME && !ps._resolvingCard.fromCreation ? require('./_hand-resolve').getResolvingHandIndex(ps) : -1;
+  return idx >= 0 ? idx : (ps.hand || []).indexOf(FULL_NAME);
 }
 
 module.exports = {
@@ -165,6 +194,8 @@ module.exports = {
   // ★ Spielgestalter 14.12.2026: „Place this Creature …" — ein PLACE ist keine Aktion: kein Eintrag in der Aktionsfolge, keine Mission-Ladung,
   // keine Duigno-/Mission-Sperre, nimmt nicht die Hauptaktion (`engine.inherentIstPlatzieren`, `doPlayCreature`).
   inherentIstPlatzieren: true,
+  // Der Server nimmt die Karte auch mit einem BESETZTEN Platz an, der Client bietet sie bei vollen eigenen Zonen weiter an (`doPlayCreature`, `selbstPlatzierendCards`).
+  platziertSelbst: true,
   // Doesn't need a free zone on a hero on OUR side; the placement
   // happens on the OPP's side after the target's defeat.
   canBypassFreeZoneRequirement: () => true,
@@ -204,6 +235,9 @@ module.exports = {
 
     const kosten = ctx._summonKosten || await _zahleKosten(ctx);
     if (!kosten) return false;
+    if (kosten.verbraucht) { verwerfen(engine, ctx, pi, 'negated', kosten.victimName); return false; }
+    // „… into the same Support Zone" (Shapeshift, Deepsea Castle, Garius …): die Zone steht fest, der Effekt legt die Karte dorthin (Spielgestalter 22.12.2026).
+    if (ctx._festeZone) { _stampHopt(gs, pi); return true; }
     const { victimName, destHi, vSeite } = kosten;
     let destSlot = kosten.destSlot;
     const ops = gs.players[vSeite];
@@ -219,17 +253,7 @@ module.exports = {
         engine.log('piranhas_ersatzzone', { player: ps.username, target: victimName, slot: ersatz.slotIdx });
         destSlot = ersatz.slotIdx;
       } else {
-        const handIdx0 = ctx._summonedFromPile ? -1 : (ps.hand || []).indexOf(FULL_NAME);   // W66b: aus Ablage/Deck beschworen (Skullmael, Forceful Revival …) kommt sie NICHT von der Hand — keine andere Kopie von dort nehmen
-        if (handIdx0 >= 0) {
-          engine.takeFromPileSync(ps, 'hand', handIdx0);
-          engine.notePlayedFromHand(pi);
-        }
-        const ablageSeite = engine._consumeHandCardOrigin(pi, FULL_NAME);
-        (gs.players[ablageSeite]?.discardPile || ps.discardPile).push(FULL_NAME);
-        _stampHopt(gs, pi);
-        ps._placementConsumedByCard = FULL_NAME;
-        engine.log('piranhas_verworfen', { player: ps.username, reason: 'no_free_zone_on_hero', target: victimName });
-        engine.sync();
+        verwerfen(engine, ctx, pi, 'no_free_zone_on_hero', victimName);
         return false;
       }
     }
@@ -259,9 +283,10 @@ module.exports = {
     // via `_placementConsumedByCard` below). Splice the FIRST
     // matching name; the server's `_resolvingCard` flag pins
     // which copy is the in-flight one.
-    const handIdx = ctx._summonedFromPile ? -1 : (ps.hand || []).indexOf(FULL_NAME);   // W66b (siehe oben)
+    const handIdx = ctx._summonedFromPile ? -1 : handPlatz(ps);   // W66b (siehe oben)
     if (handIdx >= 0) {
       engine.takeFromPileSync(ps, 'hand', handIdx);
+      ps._resolvingCard = null;   // diese Kopie ist weg: der Server darf keine zweite gleichnamige von der Hand nehmen
       engine.notePlayedFromHand(pi);
     }
 
@@ -274,11 +299,13 @@ module.exports = {
 
     _stampHopt(gs, pi);
     ps._placementConsumedByCard = FULL_NAME;
+    // Auch „place" ist Beschwörung (Spielgestalter 15.12.2026): The Golden Gate & Co. sehen die neue Creature. Der Server überspringt seine eigenen Hooks (`_placementConsumedByCard`).
+    await engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: 'support', toHeroIdx: destHi });
 
     engine.log('piranhas_summon', {
       player: ps.username,
       victim: victimName,
-      hostHero: ops.heroes?.[destHi]?.name,
+      hostHero: gs.players[vSeite]?.heroes?.[destHi]?.name,
     });
     engine.sync();
 

@@ -7,9 +7,9 @@ scene("row_boardwalk", {
     },
     { text: "You walk its whole length, and learn the row the way you learn a coastline: by its details." },
     {
-      text: "Bungalow 2 has a megaphone on its porch rail and a line of wet banners drying beside it, the letters running into each other: WHAT IS IN THE SAUSAGE. A bee hotel under its eaves is humming. A row of empty bottles stands along the step like trophies."
+      text: "Bungalow 2 has a megaphone on its porch rail and a line of wet banners drying beside it, the letters running into each other: WHAT IS IN THE SAUSAGE. A plank with a row of holes drilled in it is drying under the eaves, labeled HOTEL (SOON). A row of empty bottles stands along the step like trophies."
     },
-    LEARN("hedda_1", "hedda_3", "trixie_2", "freya_2"),
+    LEARN("hedda_1", "hedda_3", "freya_2"),
     {
       text: "Bungalow 3 has bunny bunting over the door. Through the screen you glimpse a spreadsheet pinned inside a wardrobe and, in the far corner, a bed hidden behind a sheet someone has hung from the rafters like a wall."
     },
@@ -23,7 +23,7 @@ scene("row_boardwalk", {
     },
     LEARN("tomi_1", "ed_x_forbidden_map"),
     {
-      text: "Bungalow 6 has a thermos and a blanket and a long black coat, hung on a peg, over a pair of very worn hiking boots."
+      text: "Bungalow 6 has a thermos, a blanket, and an empty peg labeled COAT in careful capitals, over a pair of very worn hiking boots."
     },
     LEARN("dmitri_1", "sammy_1"),
     { text: "Bungalow 8, at the end, is the laundry. It smells of detergent, and of home." },
@@ -82,12 +82,12 @@ scene("row_lunch", {
     },
     {
       say: "odalys",
-      text: "\"My rules. One, nobody eats alone. Two, nobody skips breakfast. Three, quiet from ten. Four, if you are sad — \""
+      text: "\"My rules. One — \""
     },
-    LEARN("odalys_x_house_rules", "odalys_dislike_1"),
-    { say: "odalys", text: "\"Three is not a curfew. You are grown, you go where you like at night. But after ten you come home like a cat, not like a goat.\"" },
-    { say: "rowan", text: "\"You said. On the quad.\"" },
+    { say: "rowan", text: "\"Nobody eats alone. You said. On the quad.\"" },
     { say: "odalys", text: "\"Good. You were listening. That is already more than your roommate.\"" },
+    LEARN("odalys_x_house_rules", "odalys_dislike_1"),
+    { say: "odalys", text: "\"Then I explain only three. Quiet from ten, it is not a curfew. You are grown, you go where you like at night. But after ten you come home like a cat, not like a goat.\"" },
     {
       say: "odalys",
       text: "\"And do not make that face about the Commons. Everybody starts somewhere. I have been feeding this somewhere for twelve years.\""
@@ -244,6 +244,7 @@ scene("room_letter", {
 const PL_RANK = { WWW: 108, WWL: 112, WLW: 116, LWW: 120, WLL: 126, LWL: 130, LLW: 134, LLL: 143 };
 const PL_KEYS = ["placement_rana", "placement_r2", "placement_r3"];
 const PL_W = (s, n) => PL_KEYS.slice(0, n).filter(k => s.duels[k] === "won").length;   // Siege in den ersten n Runden
+const PL_MET = (id) => (s) => s.vars["placement_r2"] === id || s.vars["placement_r3"] === id;   // saß Rowan in Runde 2 oder 3 gegenüber
 const PL_PAIR = (s, pool) => {
   const fresh = pool.filter(id => !s.duels["ferry_" + id] && !s.duels["isle_" + id]), a = fresh.length ? fresh : pool;
   return a[Math.floor(Math.random() * a.length)];
@@ -264,7 +265,7 @@ const PL_OPP = {
   fiona: { full: "Fiona Blackwood",
     look: "A pale girl in black lace sits down opposite with the slowness of a funeral arriving. Her lipstick is black. So, you suspect, is her deck.",
     lookMet: "Fiona sits down opposite with the slowness of a funeral arriving.",
-    pre: ["\"How fitting that we should meet over a table.\" A pause, placed like a candle. \"Tables are where things are laid out.\"", LEARN("fiona_1", "fiona_habit", "fiona_deck")],
+    pre: ["\"How fitting that we should meet over a table.\" She lays her deck on it with both hands. \"Tables are where things are laid out.\"", LEARN("fiona_1", "fiona_habit", "fiona_deck")],
     win: ["\"You threw my demons away, and they did not come back.\" She considers it. \"Rude of them. Well played.\"", LEARN("fiona_4")],
     lose: ["\"Things that are thrown away come back, Mr. Vance.\" For a moment her voice jumps an octave, and she hauls it down again. \"I did warn you.\"", LEARN("fiona_4", "fiona_x_real_voice")] },
   hedda: { full: "Hedda Njord",
@@ -276,9 +277,9 @@ const PL_OPP = {
   trixie: { full: "Trixie Hollis", call: "Beatrix Hollis",
     look: "A gap-toothed girl in a yellow-and-black striped shirt bounces into the chair opposite, says hello to you and then, in exactly the same tone, to a fly on the table.",
     lookMet: "Trixie bounces into the chair opposite, says hello to you and then, in exactly the same tone, to a fly on the table.",
-    pre: ["\"Trixie, please! Mine all blow up. Buzz, buzz, bang.\" A wide, gap-toothed smile. \"Sorry in advance!\"", LEARN("trixie_habit", "trixie_4", "trixie_deck")],
+    pre: [{ say: "trixie", text: (s)=> s.flags["chat_trixie_ferry_2"] ? "\"Trixie, please!\" A wide, gap-toothed smile, and then your face. \"Oh, it's YOU! You know what mine do. Sorry in advance!\"" : "\"Trixie, please! Mine all blow up. Buzz, buzz, bang.\" A wide, gap-toothed smile. \"Sorry in advance!\"" }, LEARN("trixie_habit", "trixie_4", "trixie_deck")],
     win: ["\"Oh, you got the queen.\" She watches the hologram bee fizzle out. \"Off you go, my lovely. Good game!\""],
-    lose: ["\"Buzz, buzz, BANG!\" She claps, then remembers where she is. \"Sorry! Sorry. Dad says it's not very respectful to bees.\""] },
+    lose: [{ say: "trixie", text: (s)=> s.flags["chat_trixie_ferry_2"] ? "\"Buzz, buzz, BANG!\" She claps, then remembers where she is. \"Sorry! Sorry. They did go off nicely, though, didn't they?\"" : "\"Buzz, buzz, BANG!\" She claps, then remembers where she is. \"Sorry! Sorry. Dad says it's not very respectful to bees.\"" }] },
   sammy: { full: "Sammy Counts",
     look: "A slight boy in a long black coat, far too warm for the day, sits down opposite very slowly, as if he had practiced it.",
     lookMet: "Sammy sits down opposite very slowly, coat and all, as if he had practiced it.",
@@ -286,9 +287,10 @@ const PL_OPP = {
     win: ["\"Well played.\" The low voice. Then the ordinary one, soft and flat-voweled: \"No, really. That was good.\"", LEARN("sammy_x_two_voices")],
     lose: ["\"I won.\" In his ordinary voice, astonished. He clears his throat and tries again, low: \"As foretold.\"", LEARN("sammy_x_two_voices")] },
   nathan: { full: "Nathan Whisper",
-    look: "Nathan comes in through the dome door at a trot and stops dead when he sees who is sitting at the table.",
-    lookMet: "Nathan comes in through the dome door at a trot and stops dead when he sees who is sitting at the table.",
-    pre: ["\"ROWAN! It's ME! Bungalow seven, table one! My six old guys hate you already!\"", { say: "hana", text: "\"Mr. Whisper. Indoor voice.\"" }, LEARN("nathan_deck", "nathan_1")],
+    look: "Nathan comes in through the dome door at a trot with both arms in the air, to a cheer that he is supplying himself.",
+    lookMet: "Nathan comes in through the dome door at a trot with both arms in the air, to a cheer that he is supplying himself.",
+    pre: [{ when: (s)=>!s.flags["ferry_nathan_played"], say: "nathan", text: "\"ROWAN! It's ME! Bungalow seven, table one! My six old guys hate you already!\"" },
+      { when: (s)=>!!s.flags["ferry_nathan_played"], say: "nathan", text: "\"ROWAN! It's ME! Bungalow seven, table one! My six old guys REMEMBER you!\"" }, { say: "hana", text: "\"Mr. Whisper. Indoor voice.\"" }, LEARN("nathan_deck", "nathan_1")],
     win: ["\"Okay. OKAY. That's fine.\" He shakes your hand far too hard. \"I'm telling everybody my roommate's a monster, though. In a good way.\""],
     lose: ["\"I BEAT THE —\" Ms. Kirishima looks at him. He finishes in a very loud whisper: \"I beat the Wildcard.\""] },
   baylee: { full: "Baylee Halvorsen",
@@ -308,11 +310,11 @@ const PL_OPP = {
     lookMet: "Dmitri sits down opposite, blanket and all, and blinks at the dome lights as if they owed him money.",
     pre: ["\"My deck waits for the full moon.\" Slowly, as if each word were being paid for. \"It is broad daylight. We will see.\"", LEARN("dmitri_4", "dmitri_deck")],
     win: ["\"The moon was not up.\" He pulls the blanket closer. \"That is my excuse, and it is astronomy.\""],
-    lose: ["\"Twenty minutes on the clock, and I waited nineteen.\" The faintest smile. \"It is the only thing insomnia teaches.\"", LEARN("dmitri_x_insomnia")] },
+    lose: ["\"You hurried. I waited.\" The faintest smile. \"It is the only thing insomnia teaches.\"", LEARN("dmitri_x_insomnia")] },
   maisie: { full: "Maisie Voltage",
     look: "A freckled girl in overalls sits down opposite, pushes a pair of welding goggles up into her hair and gives the holo-table a sharp, professional look.",
     lookMet: "Maisie sits down opposite, pushes her welding goggles up into her hair and gives the holo-table a sharp, professional look.",
-    pre: ["\"It's humming flat, this. Somebody wants to look at that.\" She shuffles. \"Robots on credit, love. Brilliant till the bill comes.\"", LEARN("maisie_2", "maisie_x_northern_talk", "maisie_4", "maisie_deck")],
+    pre: [{ say: "maisie", text: (s)=> KNOWS(s, "maisie_x_humming_box") ? "\"Hear that? Still flat. Told you.\" She gives the table a pat, the way you'd pat a poorly horse, and shuffles. \"Robots on credit, love. Brilliant till the bill comes.\"" : "\"It's humming flat, this. Somebody wants to look at that.\" She shuffles. \"Robots on credit, love. Brilliant till the bill comes.\"" }, LEARN("maisie_2", "maisie_x_northern_talk", "maisie_4", "maisie_deck")],
     win: ["\"And there's the bill.\" She laughs. \"Same as me dad's van. Good game, love.\""],
     lose: ["\"Paid it off! First time in history!\" She grins across the table. \"Don't tell me dad.\""] },
   jessica: { full: "Jessica Montclair",
@@ -379,7 +381,7 @@ scene("placement_call", {
     { say: "tomi", text: "\"Every hall in together: Commons, Rare Hall, the Tower, no favorites. And you're Dome two, the feature table, where the judge can see you. Lucky you.\"" },
     { say: "tomi", text: "\"Come ON. I've got ten Smug Coins on you not throwing up.\"" },
     LEARN("tomi_2"),
-    { think: "I haven't thought about it all day. Not once. Which is exactly why it's here." },
+    { think: "I'd nearly managed not to think about it. Which is exactly why it's here." },
     { goto: "trial_dome", travel: 12 },
     { scene: "placement_duel" },
     { end: true },
@@ -401,7 +403,7 @@ scene("placement_call", {
     { say: "tomi", text: "\"That's us. That's YOU.\" He shoves you toward the door with both hands. \"Ten Smug Coins on you not throwing up. Go on, then.\"" },
     { label: "here_go" },
     LEARN("tomi_2"),
-    { think: "I haven't thought about it all day. Not once. Which is exactly why it's here." },
+    { think: "I've been thinking about it since the quad. It didn't help." },
     { goto: "trial_dome", travel: 2 },
     { scene: "placement_duel" }
   ]
@@ -591,7 +593,7 @@ scene("placement_duel", {
     Object.assign(LEARN("zeynep_like_2"), { when: (s)=>s.duels["placement_rana"] === "won" }),
     MET("zeynep", "Zeynep"),
     MET("rana", "Rana Marika"),
-    { think: "Eight minutes and a stamp. It's almost like playing online. Online doesn't sit on benches and watch your hands." },
+    { think: "Four minutes and a stamp. It's almost like playing online. Online doesn't sit on benches and watch your hands." },
     MET("hana", "Ms. Kirishima"),
     MET("rox", "Coach Delgado"),
     // Gegner der zweiten Runde schon jetzt auslosen: er steht in der Pause auf der Tafel und auf dem Vorplatz (47-placement-afternoon.js)
@@ -761,12 +763,15 @@ scene("welcome_supper", {
     { when: (s)=>KNOWS(s, "fiona_4"), say: "fiona", text: "\"Things that are thrown away come back.\"" },
     { when: (s)=>KNOWS(s, "fiona_4"), text: "The table hears it for the first time. You have heard it once already today, and it lands no softer." },
     { say: "leona", text: "\"Leona Helical. Four. I got in the same way everyone did. There was a form.\"" },
+    { when: (s)=>KNOWS(s, "leona_1"), think: "There was a form. The same words in the same order. She isn't telling us. She's reciting." },
     WITNESS(["rowan", "odalys", "freya", "hedda", "trixie", "inya", "livvie", "rana", "maisie", "freddie", "fiona", "ed", "tomi", "sammy", "tobias", "dmitri", "nathan", "baylee"], "leona_x_dorm", "leona_1"),
     { say: "ed", text: "\"ED VENTURE! Five! Lazy V Ranch, high plains! Is any of this dangerous?\"" },
     WITNESS(["rowan", "odalys", "freya", "hedda", "trixie", "inya", "livvie", "rana", "maisie", "freddie", "fiona", "leona", "tomi", "sammy", "tobias", "dmitri", "nathan", "baylee"], "ed_x_dorm", "ed_5", "ed_habit"),
     { say: "tomi", text: "\"Tomás Reyes. Tomi. Five. Friend price. Everybody's a friend, the price is the price.\"" },
     WITNESS(["rowan", "odalys", "freya", "hedda", "trixie", "inya", "livvie", "rana", "maisie", "freddie", "fiona", "leona", "ed", "sammy", "tobias", "dmitri", "nathan", "baylee"], "tomi_x_dorm", "tomi_habit"),
+    { when: PL_MET("sammy"), say: "sammy", text: "\"Sammy Counts. Six.\" Low, slow, ominous. Then he finds you down the table, and it slips. \"You know my deck now. That's — less deliberate.\"" },
     {
+      when: (s)=>!PL_MET("sammy")(s),
       say: "sammy",
       text: "\"Sammy Counts. Six.\" Low, slow, ominous. \"Nobody really knows me. That's — I mean, that's deliberate.\" A beat. \"Did that sound deliberate?\""
     },
@@ -1043,12 +1048,11 @@ scene("welcome_supper", {
     { text: "From bungalow 4: Maisie is taking the pepper mill apart. Fiona, in black lace, is saying grace in a very deep voice. Leona, ordinary, pleasant, forgettable, has chosen the seat nearest the door." },
     LEARN("maisie_2", "fiona_1", "fiona_x_says_grace", "leona_x_overlooked", "leona_x_seat_by_door"),
     {
-      text: "From bungalow 5: Ed is leaning back on two legs of his chair asking Mama which part of the island is forbidden. Tomi is already trading something under the table, quietly, with a boy you do not recognize. The third place on their bench is empty."
+      text: "From bungalow 5: Ed is leaning back on two legs of his chair, drawing the island on a napkin. Tomi is already trading something under the table, quietly, with Livvie. The third place on their bench is empty."
     },
     LEARN("ed_4", "tomi_1"),
-    {
-      text: "From bungalow 6: Sammy, silent at people. Tobias, eating like someone who counts meals. Dmitri, wide awake when everyone else is fading."
-    },
+    { when: (s)=>!s.flags["supper_quiet_end"], text: "From bungalow 6: Sammy, silent at people. Tobias, eating like someone who counts meals. Dmitri, wide awake when everyone else is fading." },
+    { when: (s)=>!!s.flags["supper_quiet_end"], text: "From bungalow 6: you, tonight, and three boys pretending not to be pleased about it." },
     LEARN("tobias_x_counts_meals", "dmitri_1"),
     { think: "Eighteen of us, and a swimmer from the tower. Nineteen names. I'm going to be here for two hundred and ten days." },
     { say: "odalys", text: "\"House rules!\"" },
@@ -1295,7 +1299,7 @@ scene("first_night", {
     },
     { think: "Day one. I'm still here. I didn't throw up." },
     {
-      think: "Tomorrow the school starts for real. Tonight it is just a bed, and a ceiling, and a friendly chainsaw."
+      think: "Tomorrow the school starts for real. Tonight it is just a bed, and a ceiling, and a very loud roommate."
     },
     { flag: "day1_complete" },
     { time: 60 }

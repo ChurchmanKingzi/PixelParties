@@ -156,7 +156,6 @@ module.exports = {
       description: 'Choose a target to Bleed for the rest of the game.',
       confirmLabel: '🩸 Bleed!', confirmClass: 'btn-danger',
       cancellable: true, maxTotal: 1, minRequired: 1,
-      _skipPostTargetReactions: true,
     });
     if (!pick || pick.length === 0) return false;
     const chosen = options.find(t => t.id === pick[0]);

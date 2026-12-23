@@ -62,6 +62,13 @@ function ablageGalerie(ps) {
   return (ps?.discardPile || []).map(n => ({ name: n, source: 'discard' }));
 }
 
+/** Kann `pi` gerade Karten aus der Ablage ins Deck mischen? Distracting Crystal auf der Hand und Ablage-Sperren (Staff of Uncontrollable Destruction, Knight of Kings [B]) verhindern es. */
+function kannMischen(engine, pi) {
+  return (engine?.gs?.players?.[pi]?.discardPile || []).length > 0
+    && !engine.shuffleBackIntoOwnDeckBlocked(pi, { fromHandOrDiscard: true })
+    && !require('./_pfad-shared').ablageAusgangGesperrt(engine, pi);
+}
+
 /** Gemeinsamer Ablauf: Karten waehlen, mischen, Gold gutschreiben. */
 async function recycleUndGold(ctx, maxPicks, titelZusatz) {
   const engine = ctx._engine;
@@ -104,6 +111,7 @@ module.exports = {
   // sperrt genau das, und Hatusbal liest es mit — ohne diese Marke
   // waere die Karte fuer beide unsichtbar.
   shufflesFromHandOrDiscardIntoDeck: true,
+  shufflesIntoDeckIf: (gs, pi) => (gs.players[pi]?.discardPile || []).length > 0,   // No Retreat!: leere Ablage = es gibt nichts zu mischen
 
   activeIn: ['support'],
   creatureEffect: true,
@@ -135,6 +143,12 @@ module.exports = {
     return schonBeschworen(engine?.gs, pi);
   },
 
+  /** Klausel 3 stempelt der Eintritt aufs Brett selbst: auch wenn der Einsatz-Effekt unterdrückt ist (The Creepy Clown of Heaven), war es die eine Beschwörung. */
+  beimEintritt(engine, pi) {
+    const ps = engine?.gs?.players?.[pi];
+    if (ps) ps._marketeerSummoned = true;
+  },
+
   /**
    * Klausel 2: einmal je Zug eine Karte recyceln.
    * Die Einmal-je-Zug-Sperre setzt die ENGINE selbst
@@ -143,8 +157,7 @@ module.exports = {
    * Abbruch liefert `false` und kostet damit nichts.
    */
   canActivateCreatureEffect(ctx) {
-    const ps = ctx?._engine?.gs?.players?.[ctx.cardOwner];
-    return (ps?.discardPile || []).length > 0;
+    return kannMischen(ctx?._engine, ctx?.cardOwner);
   },
 
   async onCreatureEffect(ctx) {
@@ -152,6 +165,9 @@ module.exports = {
       `Shuffle 1 card from your discard pile back into your deck and gain ${GOLD_JE} Gold.`);
     return anzahl > 0;
   },
+
+  /** „You can only summon 1 per game" gilt auch, wenn Jungle Moat den Einsatz-Effekt auf den Tod verschiebt. */
+  beimEinsatzImmer: (engine, inst) => markiereBeschworen({ _engine: engine, cardOwner: inst.controller ?? inst.owner }),
 
   hooks: {
     /**
@@ -164,11 +180,11 @@ module.exports = {
       markiereBeschworen(ctx);
 
       const engine = ctx._engine;
-      const ps = engine.gs.players[ctx.cardOwner];
-      if (!ps || !(ps.discardPile || []).length) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
+      // W11/R4: wirkt nicht → Blob stumm
       // Al, Welle 10 (Q54): Distracting Crystal auf der Hand sperrt auch den
       // Einsatz-Effekt (Ablage ins Deck) — nicht angeboten, die Beschwoerung gilt.
-      if (require('./_crystals-shared').shuffleIntoDeckBlocked(engine, ctx.cardOwner)) return engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4
+      // Ebenso leere Ablage und Ablage-Sperren.
+      if (!kannMischen(engine, ctx.cardOwner)) return engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4
 
       const _recycelt = await recycleUndGold(ctx, MAX_PICKS,
         `Shuffle up to ${MAX_PICKS} cards from your discard pile back into your deck `

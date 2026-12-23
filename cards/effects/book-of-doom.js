@@ -22,13 +22,18 @@ module.exports = {
   manualGoldCost: true,
   goldPerTarget: true,   // G1 (A09-11): Grundpreis gilt je Ziel - unter der Goldsperre nicht aktivierbar (server.js doUseArtifactEffect)
 
-  canActivate(gs, pi) {
+  canActivate(gs, pi, engine) {
     // HOPT check
     const hoptKey = `book-of-doom:${pi}`;
     if (gs.hoptUsed?.[hoptKey] === gs.turn) return false;
     // Gold check is handled by the server (checks cardData.cost before calling canActivate)
     // X-Kosten (4 je Ziel): "any number of targets" schliesst 0 ein, dann kostet die Karte nichts - die Hand graut sie daher nicht am
     // Grundpreis aus (`selfPricedArtifacts`, server.js); der Zielwaehler deckelt die Zielzahl nach Budget (`maxTotal`).
+    // Mindestens EIN Ziel muss bezahlbar sein (die Wahl verlangt eines), mit der billigsten Kopie der Hand.
+    if (engine) {
+      const preise = (gs.players[pi]?.hand || []).map((n, i) => (n === CARD_NAME ? engine.artifactPlayCost(pi, CARD_NAME, i).cost : null)).filter(p => p != null);
+      if (!engine.canAffordGold(pi, preise.length ? Math.min(...preise) : engine.artifactPlayCost(pi, CARD_NAME, -1).cost, CARD_NAME)) return false;
+    }
     return true;
   },
 
@@ -36,9 +41,9 @@ module.exports = {
     if (!engine) return [];
     const oppIdx = opponentOfGs(gs, pi);
     // Both sides — the player can target any hero or creature on the board
-    const ownHeroes = engine.getHeroTargets(pi);
+    const ownHeroes = engine.getControlledHeroTargets(pi);
     const ownCreatures = engine.getCreatureTargets(pi);
-    const oppHeroes = engine.getHeroTargets(oppIdx);
+    const oppHeroes = engine.getControlledHeroTargets(oppIdx);
     const oppCreatures = engine.getCreatureTargets(oppIdx);
     return [...ownHeroes, ...ownCreatures, ...oppHeroes, ...oppCreatures];
   },
@@ -80,7 +85,8 @@ module.exports = {
   resolve: async (engine, pi, selectedIds, validTargets) => {
     if (!selectedIds || selectedIds.length === 0) return { cancelled: true };
 
-    const baseCost = engine._getCardDB()[CARD_NAME]?.cost || 1;
+    // Preis je Ziel wie im Zielwaehler angezeigt (Rusting Crystal, Rabatte), Muster Beer.
+    const baseCost = engine.artifactPlayCost(pi, CARD_NAME, require('./_hand-resolve').getResolvingHandIndex(engine.gs.players[pi])).cost;
     const totalCost = baseCost * selectedIds.length;
     const ps = engine.gs.players[pi];
 

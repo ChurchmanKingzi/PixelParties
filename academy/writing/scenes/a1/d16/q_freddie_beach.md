@@ -32,8 +32,8 @@ Leise, eine der zwei Stellen, an denen Freddie leise wird (Profil). Danach sofor
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~636 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_freddie_beach` — 71-q-freddie.js:739 · ~531 Wörter
+**Code-Szenen** (2, zusammen ~616 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_freddie_beach` — 71-q-freddie.js:739 · ~511 Wörter
 - `q_freddie_left` — 71-q-freddie.js:774 · ~105 Wörter
 
 **Auslöser:**

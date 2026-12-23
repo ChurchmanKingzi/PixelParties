@@ -22,7 +22,7 @@ Rowan wacht im Bungalow neben Nathan und Baylee auf; Nathan bittet ihn, auf der 
 - Mamas Glocke: einmal, aus Messing, „with twelve years of authority behind it“, also ist Odalys seit zwölf Jahren Hausmutter. Frühstück ist Hausregel und Pflicht („BREAKFAST! Nobody skips it!“). Ort ist die Küche in Bungalow 1 (`commons_kitchen`).
 - Essen: Kaffee, gebratene Kochbananen, schwarze Bohnen, Rührei aus einer Pfanne „the size of a car tire“, warmes Brot, Honig („Old bees. They don't do names.“).
 - Am Tisch sitzen alle Commons-First-Years außer Viktor und Dmitri. Freddie ist nicht da, sie gehört zum Tower. Viktor ist „out before the sun, again. Up a mountain“; für ihn steht ein Teller unter dem Geschirrtuch. Nathan: „He said there's a path past the waterfall!“
-- Dmitris Becher steht umgedreht. Er kommt um 07:20 im langen schwarzen Mantel („I've come to investigate the rumor.“ … „Confirmed. It's bright, and everyone's loud.“). Alle am Tisch bezeugen `dmitri_x_no_mornings`.
+- Dmitris Becher steht umgedreht. Er kommt um 07:20 in seiner gestreiften Decke („I've come to investigate the rumor.“ … „Confirmed. It's bright, and everyone's loud.“). Alle am Tisch bezeugen `dmitri_x_no_mornings`.
 - Figurenmomente:
   - Hedda fragt, ob die Eier vom Hof oder aus der Fabrik kommen, und isst dann alle.
   - Trixie will wissen, wie die Bienen heißen.
@@ -56,9 +56,9 @@ Ein warmer, lauter Morgen am langen Tisch, als Ensemble-Komödie: Jede Figur bek
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~1066 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (2, zusammen ~1071 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `day2_morning` — 46-day2-breakfast.js:31 · ~169 Wörter
-- `day2_breakfast` — 46-day2-breakfast.js:52 · ~897 Wörter
+- `day2_breakfast` — 46-day2-breakfast.js:52 · ~902 Wörter
 
 **Auslöser:**
 - aufgerufen von `sleep` in `sleep` (täglich, „Schlafen und Aufwachen“)
@@ -86,7 +86,7 @@ Ein warmer, lauter Morgen am langen Tisch, als Ensemble-Komödie: Jede Figur bek
 **Figuren (Anzahl Redezeilen):** odalys (11), nathan (8), tomi (4), dmitri (3), baylee (2), hedda (2), maisie (2), trixie (2), ed (1), fiona (1), freya (1), inya (1), leona (1), rana (1), sammy (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `pp_day2_note` → `sleep` (täglich, „Schlafen und Aufwachen“), `night_rest` (täglich, „Das Nachtstück (Schlaf, Traum, halbes Aufwachen)“), Logik in 60-hookup-haunting.js
+- `pp_day2_note` → `sleep` (täglich, „Schlafen und Aufwachen“), `night_rest` (täglich, „Das Nachtstück (Schlaf, Traum, halbes Aufwachen)“), Logik in 46d-wake.js, Logik in 60-hookup-haunting.js
 - weiß `baylee_1` („He gets up at half past four every morning because he never learned h…“) → Freetime baylee
 - weiß `odalys_x_house_rules` („Her Commons rules: nobody eats alone, nobody skips breakfast, quiet f…“) → `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“)
 <!-- GEN:END -->

@@ -67,6 +67,7 @@ function zonenFuerWirker(engine, pi, seite, heroIdx) {
 }
 
 module.exports = {
+  leererStapelSperrt: 'main',   // ganzer Ertrag kommt aus dem Hauptdeck: bei leerem Deck nicht spielbar (Spielgestalter 23.12.2026)
   /** Grau, solange KEIN eigener Held eine Uhr legen kann (Reality Crack, Dublette, kein Platz). */
   spellPlayCondition(gs, pi, engine) {
     if (!engine) return true;
@@ -126,6 +127,7 @@ module.exports = {
       // ★ W16b (A01-pollution-08, Welle 5 „Karten gehen zum permanenten Besitzer"): die Uhr kam aus MEINEM Deck — in der Gegnerzone
       // bleibt `owner` = Zonen-Besitzer, `originalOwner` = Leger; Ablage/Gelöscht-Stapel lesen den Leger.
       inst.originalOwner = pi;
+      inst.counters._gespieltVon = pi;   // Pawn of Kings [B]: „the player who played them"
       // Als Befund (A01-pollution-07): `placeArea` liest den aufloesenden Zauber
       // vom BESITZER der Area-Zone. Liegt die Uhr beim Gegner, ist dort keiner
       // → die Engine stempelt `_spellPlacedOnBoard` ("der Zauber liegt selbst

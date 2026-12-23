@@ -27,6 +27,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { zielEintraegeAlle, istUeberlagerung } = require('./_hero-creature-shared');   // Hulijing: „treated as a Creature"
 
 const CARD_NAME = 'Burned Contract';
 const HOPT_KEY = 'burned-contract';
@@ -39,6 +40,7 @@ function _allCreatureTargets(engine) {
   return [
     ...engine.getCreatureTargets(0),
     ...engine.getCreatureTargets(1),
+    ...zielEintraegeAlle(engine, null, CARD_NAME),
   ];
 }
 
@@ -67,7 +69,7 @@ module.exports = {
     confirmClass: 'btn-danger',
     cancellable: true,
     exclusiveTypes: true,
-    maxPerType: { equip: 1 },
+    maxPerType: { equip: 1, hero: 1 },   // hero: Held als Kreatur (Hulijing)
     maxTotal: 1,
   },
 
@@ -120,7 +122,7 @@ module.exports = {
       c.owner === target.owner && c.zone === 'support'
       && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx,
     );
-    if (!inst || inst.zone !== 'support') return;
+    if (!inst || (inst.zone !== 'support' && !istUeberlagerung(inst))) return;
 
     // Flame-strike animation on the doomed slot. Fires unconditionally
     // so absolute-immune targets still see the visual hit; the actual
@@ -129,7 +131,7 @@ module.exports = {
       type: 'flame_strike',
       owner: target.owner,
       heroIdx: target.heroIdx,
-      zoneSlot: target.slotIdx,
+      zoneSlot: target.slotIdx ?? -1,
     });
     await engine._delay(400);
 

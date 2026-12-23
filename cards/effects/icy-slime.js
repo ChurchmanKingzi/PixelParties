@@ -21,9 +21,15 @@
  *  • GEGNERISCHES Ziel: dort tickt es an SEINEN Zugenden. Mit **1** ist
  *    er genau seinen naechsten Zug lang eingefroren; 2 wuerde ihn zwei
  *    volle Zuege lahmlegen und den Text deutlich ueberschiessen.
+ *
+ * Im GEGNERZUG beschworen (Reaktionen, Place-Effekte) stimmt keine der beiden Zahlen: das naechste
+ * Zugende eines gegnerischen Ziels ist das des LAUFENDEN Zuges, ein eigenes Ziel haette nur noch EIN
+ * eigenes Zugende. Dort haengt der Ablauf darum fuer beide Seiten am Ende MEINES naechsten Zuges
+ * (`endetMitZugVon`, Engine `_taueMitZugende`).
  */
-function frostDauer(casterIdx, targetOwnerIdx) {
-  return targetOwnerIdx === casterIdx ? 2 : 1;
+function frostDauer(engine, casterIdx, targetOwnerIdx) {
+  if (engine.gs.activePlayer !== casterIdx) return { duration: 1, endetMitZugVon: casterIdx };
+  return { duration: targetOwnerIdx === casterIdx ? 2 : 1 };
 }
 
 const { slimeLevelUpHook } = require('./_slime-shared');
@@ -73,7 +79,7 @@ module.exports = {
       if (target.type === 'hero') {
         await engine.addHeroStatus(target.owner, target.heroIdx, 'frozen', {
           // Dauer siehe `frostDauer` — sie haengt an der SEITE des Ziels.
-          duration: frostDauer(ctx.cardOwner, target.owner),
+          ...frostDauer(engine, ctx.cardOwner, target.owner),
           appliedBy: ctx.cardOwner, animationType: 'ice_encase' });
       } else if (target.type === 'equip') {
         const inst = target.cardInstance || engine.cardInstances.find(c => c.owner === target.owner && c.zone === 'support' && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx);
@@ -86,7 +92,7 @@ module.exports = {
             source: 'Icy Slime',
             // Dieselbe Rechnung wie beim Helden — der Kreatur-Zaehler
             // laeuft ebenfalls nur am Zugende des Kontrolleurs herunter.
-            duration: frostDauer(ctx.cardOwner, target.owner),   // (`frozenDuration` kennt applyCreatureStatus nicht)
+            ...frostDauer(engine, ctx.cardOwner, target.owner),   // (`frozenDuration` kennt applyCreatureStatus nicht)
           });
         }
       }

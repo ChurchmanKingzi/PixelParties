@@ -120,7 +120,7 @@ test('Die Bilder des negierten Zaubers werden unterdrückt (der Angreifer ist zu
 test('Place = Beschwörung: die Platzierung geht über actionPlaceCreature mit `wirtFuehrt` (Engine-Option), kein Held-Level/Abilities nötig', () => {
   const sk = lies('cards/effects/creepy-clown-in-the-box.js');
   assert.match(sk, /actionPlaceCreature\(wahl\.name, pi,[^)]*wirtFuehrt: true/s);
-  assert.match(sk, /_ohneHeldenBedingung: true/);
+  assert.match(sk, /engine\.platzierbar\(name, pi, \{ seite: physOwner, heroIdx \}\)/);   // Platzier-Regel 22.12.2026: eigene Bedingungen samt Helden-Ausrüstung der Spirits gelten
   assert.match(lies('cards/effects/_engine.js'), /if \(opts\.wirtFuehrt\) inst\.originalOwner = playerIdx;/);
 });
 

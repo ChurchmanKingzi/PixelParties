@@ -63,6 +63,12 @@ async function takeTopFromOpponentDeck(engine, pi, opts = {}) {
   const ops = gs.players[oi];
   if (!ps || !ops) return null;
   if ((ops.mainDeck || []).length === 0) return null;
+  // ★ Boris (Spielgestalter 22.12.2026: „Boris soll Ziehen des Gegners vom Deck des Boris-Spielers verhindern"): die EINE Stelle für jeden Weg aus dem Gegnerdeck auf die Hand.
+  // Karten, die nur das tun (Infiltration, Finders Keepers, Cell Escape), sind schon vorher gesperrt (`stealsOpponentCards`); bei Love Shot entfällt nur der Zug.
+  if (engine.borisHidesOpponentSide(pi)) {
+    await engine.borisGreiftEin(pi, { art: 'hand', quelle: opts.source || null });
+    return null;
+  }
   // v1396 (Als Ruling 25.9.): keine Suche, nicht „from your deck" — aber
   // „add to hand": unter einer Hand-Sperre geht es nicht.
   if (engine.handZugangGesperrt(pi)) return null;
@@ -154,6 +160,10 @@ async function zieheAusGegnerDeck(engine, pi, count, opts = {}) {
   if (ps.handLocked || ps.drawLocked) return gezogen;                       // wie `actionDrawCards`
   if (engine.ersterZugGeschuetzt(oi, pi)) return gezogen;                   // Nicht-Schadens-Effekt gegen den geschuetzten Gegner
   if ((ops.mainDeck || []).length === 0) return gezogen;
+  if (engine.borisHidesOpponentSide(pi)) {                                  // Boris: kein Zug, also auch kein Vor-Zieh-Fenster (s. `takeTopFromOpponentDeck`)
+    await engine.borisGreiftEin(pi, { art: 'hand', quelle: opts.source || null });
+    return gezogen;
+  }
 
   // Vor-Zieh-Fenster: Tuscan Artist / Intrude (Menge aendern), Surprises (Cybug Centipede).
   const batchCtx = { playerIdx: pi, amount: count, deckType: 'main', _skipReactionCheck: true };

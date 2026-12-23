@@ -32,13 +32,13 @@ Laden-Alltag mit einem stillen Mittelpunkt. Stolz ohne große Worte.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~536 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (6, zusammen ~534 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_mikoto_release` — 71-q-mikoto.js:569 · ~274 Wörter
 - `q_mikoto_e_trixie` — 71-q-mikoto.js:602 · ~54 Wörter
 - `q_mikoto_e_nathan` — 71-q-mikoto.js:608 · ~58 Wörter
 - `q_mikoto_e_magnus` — 71-q-mikoto.js:614 · ~47 Wörter
 - `q_mikoto_e_eberhart` — 71-q-mikoto.js:620 · ~11 Wörter
-- `q_mikoto_e_mikoto` — 71-q-mikoto.js:625 · ~92 Wörter
+- `q_mikoto_e_mikoto` — 71-q-mikoto.js:625 · ~90 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_mikoto_release` → `q_mikoto_release` 09:00–19:30

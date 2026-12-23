@@ -13,7 +13,7 @@
 //    `ps._lastCreatureDefeatedTurn === gs.turn` (v645, gesetzt an der
 //    einen Kreaturentod-Stelle in runHooks) — „seit Beginn deines Zuges"
 //    = in diesem Spielerzug (gs.turn zaehlt Spielerzuege).
-//  · Auswahl: Galerie ueber alle Normal-Spells mit Level <= 2 aus Hand
+//  · Auswahl: Galerie ueber alle Normal-, Area- und Attachment-Spells mit Level <= 2 aus Hand
 //    UND Deck — je (Name, Quelle) ein Eintrag (Barker-Muster); ohne
 //    Call for Help selbst und ohne Namen, die dieser Effekt in diesem
 //    Zug schon gespielt hat (`hoptUsed['call-for-help:<pi>:<name>']`).
@@ -36,6 +36,7 @@ const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Call for Help';
 const MAX_LEVEL = 2;
+const SPIELBARE_SUBTYPEN = new Set(['normal', 'area', 'attachment']);
 
 function usedKey(pi, name) { return `call-for-help:${pi}:${name}`; }
 
@@ -62,7 +63,8 @@ module.exports = {
       const eligible = (name, source = 'deck', idx = -1) => {
         const cd = db[name];
         if (!cd || !hasCardType(cd, 'Spell') || name === CARD_NAME) return false;
-        if ((cd.subtype || 'Normal').toLowerCase() !== 'normal') return false;
+        // ★ Spielgestalter 22.12.2026 (Areas und Attachments „sollten wählbar sein"): alles, was man als Aktion SPIELT. Reaction- und Surprise-Spells bleiben draußen (sie werden nicht als Aktion gewirkt).
+        if (!SPIELBARE_SUBTYPEN.has((cd.subtype || 'Normal').toLowerCase())) return false;
         const stufe = (source === 'hand' && idx >= 0) ? engine.aktuelleStufe(cd, pi, { handIdx: idx, heroIdx }) : engine.spellStufeUeberall(cd, pi, 'deck');
         if (stufe > MAX_LEVEL) return false;
         // „Only 1 per game" (Divine Gift …): der Sofort-Guss prueft das nicht selbst (S01-11)

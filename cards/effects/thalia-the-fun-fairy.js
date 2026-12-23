@@ -48,60 +48,28 @@
 // Doppelschul-Karten gehoeren BEIDEN Schulen an (Als Ruling 16.8.).
 // Nie `spellSchool1 === …` vergleichen — siehe Helferkommentar.
 const { hasSpellSchool } = require('./_hooks');
-const { hatEffekt } = require('./_gained-effects-shared');
+const { hatEffekt, istHeldenTraeger } = require('./_gained-effects-shared');
 
 const CARD_NAME = 'Thalia, the Fun Fairy';
 
-/**
- * Thalia's Friendship level on this player's side. Walks the side's
- * Heroes for one named Thalia, then her ability zones for Friendship's
- * stack size — Friendship Lv1/2/3 corresponds to slot length 1/2/3,
- * including Performance wildcards stacked on top. Returns 0 when:
- *   - no Thalia on this side
- *   - Thalia is dead (hp ≤ 0)
- *   - Thalia is Frozen / Stunned / Negated (hero effects silenced)
- *   - Thalia has no Friendship in any ability slot
- */
-function getThaliaFriendshipLevel(engine, ownerIdx) {
-  const ps = engine.gs?.players?.[ownerIdx];
-  if (!ps?.heroes) return 0;
-  for (let hi = 0; hi < ps.heroes.length; hi++) {
-    const hero = ps.heroes[hi];
-    if (!hatEffekt(hero, CARD_NAME)) continue;
-    if (hero.hp <= 0) return 0;
-    if (hero.statuses?.negated || hero.statuses?.frozen || hero.statuses?.stunned) return 0;
-    const abZones = ps.abilityZones?.[hi] || [];
-    for (let z = 0; z < 3; z++) {
-      const slot = abZones[z] || [];
-      if (slot.length === 0) continue;
-      // Match Friendship's own helper: trigger if Friendship is at the
-      // base of the stack OR anywhere in it (Performance covering it).
-      if (slot[0] === 'Friendship' || slot.includes('Friendship')) {
-        return slot.length;
-      }
-    }
-    return 0;
+/** Alle wirkenden (nicht ruhenden) Thalias, die `pi` KONTROLLIERT — eigene wie uebernommene, auch gewonnene Effekte: `[{ physOwner, heroIdx }]`. */
+function wirkendeThalias(engine, pi) {
+  if (!engine?.gs?.players?.[pi] || typeof engine.heroesControlledBy !== 'function') return [];
+  return engine.heroesControlledBy(pi).filter(({ physOwner, heroIdx, hero }) =>
+    hatEffekt(hero, CARD_NAME) && hero.hp > 0 && !engine.isHeroPassiveDormant(physOwner, heroIdx));
+}
+
+/** Friendship-Stufe (0-3) dieses Helden: Stapelhoehe samt Performance-Kopien. */
+function friendshipStufe(engine, physOwner, heroIdx) {
+  for (const slot of engine.gs.players[physOwner]?.abilityZones?.[heroIdx] || []) {
+    if ((slot || []).includes('Friendship')) return Math.min(3, slot.length);
   }
   return 0;
 }
 
-/**
- * True iff side `ownerIdx` has a Thalia who is alive AND not silenced
- * (not Negated / Frozen / Stunned). Used by Friendship's draw rider to
- * decide whether to skip the Lv2/3 draw — does NOT require Thalia to
- * own Friendship herself (it's a side-wide rule keyed only on Thalia
- * being on the board and active).
- */
+/** Hat `ownerIdx` eine wirkende Thalia? Friendship zieht dann keine Karten (Friendship an Thalia selbst ist nicht noetig). */
 function hasActiveThaliaOnSide(engine, ownerIdx) {
-  const ps = engine.gs?.players?.[ownerIdx];
-  if (!ps?.heroes) return false;
-  for (const hero of ps.heroes) {
-    if (!hatEffekt(hero, CARD_NAME)) continue;
-    if (hero.hp <= 0) continue;
-    if (hero.statuses?.negated || hero.statuses?.frozen || hero.statuses?.stunned) continue;
-    return true;
-  }
-  return false;
+  return wirkendeThalias(engine, ownerIdx).length > 0;
 }
 
 /**
@@ -113,18 +81,7 @@ function hasActiveThaliaOnSide(engine, ownerIdx) {
  * 16.11.2026; die Stempel-Aufrufer sitzen hinter dem Abbruch-Tor, die Kettennegation stempelt über `_noteFizzledPlay`).
  */
 function aktiveThalia(engine, pi) {
-  const ps = engine.gs?.players?.[pi];
-  if (!ps?.heroes) return false;
-  for (let hi = 0; hi < ps.heroes.length; hi++) {
-    const hero = ps.heroes[hi];
-    if (!hatEffekt(hero, CARD_NAME) || hero.hp <= 0) continue;
-    const ruht = typeof engine.isHeroPassiveDormant === 'function'
-      ? engine.isHeroPassiveDormant(pi, hi)
-      : !!(hero.statuses?.negated || hero.statuses?.frozen || hero.statuses?.stunned);
-    if (ruht) continue;
-    return true;
-  }
-  return false;
+  return wirkendeThalias(engine, pi).length > 0;
 }
 
 function supportKey(engine, pi, cardName) {   // eslint-disable-line no-unused-vars
@@ -154,16 +111,15 @@ module.exports = {
   },
 
   /**
-   * Per-side card-level reducer. Engine calls this once per Thalia hero
-   * instance during every `heroMeetsLevelReq` check, summing across all
-   * reducers on the player's side. Subtracts Thalia's Friendship level
-   * from any Support Magic Spell, regardless of which Hero is checking.
+   * Stufensenker: die Engine ruft ihn je TRAEGERINSTANZ auf (eigener Heldenplatz oder gewonnener Effekt) und summiert — jede Thalia senkt um IHRE Friendship-Stufe.
+   * Kontrolle, Tod und Stilllegung hat die Engine vorher geprueft; `wirkendeThalias` bestaetigt es fuer den Platz der Instanz.
    */
-  reduceCardLevel(cardData, engine, ownerIdx) {
-    if (!cardData) return 0;
-    if (cardData.cardType !== 'Spell') return 0;
-    if (!hasSpellSchool(cardData, 'Support Magic')) return 0;
-    return getThaliaFriendshipLevel(engine, ownerIdx);
+  reduceCardLevel(cardData, engine, ownerIdx, inst) {
+    if (!cardData || cardData.cardType !== 'Spell' || !hasSpellSchool(cardData, 'Support Magic')) return 0;
+    if (!istHeldenTraeger(inst)) return 0;
+    const seite = engine.physicalSide(inst);
+    if (!wirkendeThalias(engine, ownerIdx).some(t => t.physOwner === seite && t.heroIdx === inst.heroIdx)) return 0;
+    return friendshipStufe(engine, seite, inst.heroIdx);
   },
 
   // Exported for Friendship's afterSpellResolved draw gate.

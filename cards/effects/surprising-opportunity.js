@@ -153,7 +153,7 @@ module.exports = {
       if (inst.zone !== 'support') continue;       // zwischenzeitlich weg (Kette)
       const name = inst.name, slot = inst.zoneSlot, hi = inst.heroIdx;
       await engine.actionMoveCard(inst, 'hand', -1, -1, {
-        source: CARD_NAME, sourceOwner: pi, toPlayer: pi, _bypassDeadHeroFilter: true,
+        source: CARD_NAME, sourceOwner: pi, toPlayer: pi, _bypassDeadHeroFilter: true, rueckgabeStapel: true,
       });
       if (inst.zone !== 'hand') continue;          // blockiert (Immunität o. ä.)
       namen.push(name); insts.push(inst); heroIdxs.push(hi); slots.push(slot);
@@ -172,6 +172,7 @@ module.exports = {
         ownerIdx: pi, returnedCards: [...namen], returnedInsts: [...insts],
         fromHeroIdxs: heroIdxs, fromZoneSlots: slots,
         by: CARD_NAME, _skipReactionCheck: true,
+        _bypassDeadHeroFilter: true,   // „before the Hero is defeated": auch der fallende Held (0 HP) selbst meldet die Rückkehr seiner Karten (Blood Moon under the Sea …)
       });
     }
     engine.sync();

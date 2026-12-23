@@ -24,6 +24,7 @@
 
 const { heldenSperreFrei, heldenSperreFreigeben, heldenSperreSetzen } = require('./_hero-hopt-shared');   // v1275: Heldensperre pro Spieler (Ruling 22.9.)
 const { hasCardType } = require('./_hooks');
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 
 const CARD_NAME = 'Tarleinn the Traveler';
 const HOPT_KEY  = 'tarleinnHealTriggeredThisTurn';
@@ -55,9 +56,9 @@ const SPELL_SCHOOLS = new Set([
  * contribute its own entry. Two stacks with the same base school
  * collapse to one.
  */
-function distinctSchoolsOnHero(_engine, ps, heroIdx) {
+function distinctSchoolsOnHero(engine, ps, heroIdx) {
   const schools = new Set();
-  const abZones = ps.abilityZones?.[heroIdx] || [];
+  const abZones = engine.abilityStapelListe(engine.gs.players.indexOf(ps), heroIdx).map(e => e.namen);   // auch Support Zones (Xal, Xalibur)
   for (const slot of abZones) {
     if (!slot || slot.length === 0) continue;
     const baseName = slot[0];
@@ -96,6 +97,7 @@ module.exports = {
      *   • By a hero whose attached abilities cover ≥2 distinct schools
      *   • Tarleinn herself is alive + can act + hasn't triggered yet this turn
      */
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     afterSpellResolved: async (ctx) => {
       const engine  = ctx._engine;
       const gs      = engine.gs;
@@ -104,7 +106,7 @@ module.exports = {
       // Tarleinn must be alive and not shut down.
       const tarl = ctx.attachedHero;
       if (!tarl?.name || tarl.hp <= 0) return;
-      if (tarl.statuses?.frozen || tarl.statuses?.stunned || tarl.statuses?.negated) return;
+      if (frostStumm(ctx._engine, tarl) || tarl.statuses?.stunned || tarl.statuses?.negated) return;
       if (alreadyTriggered(ctx)) return;
 
       // Caster gate — must be Tarleinn's controller's side.

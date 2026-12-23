@@ -18,6 +18,7 @@ Teobalt läutet die Feuerschein-Duelle ein: keine Hologramme, keine Uhr, keine R
 
 ## Festgelegt
 - Ereignis an der Bonfire Pit, Tag 5, 20:15–21:00 (durch den Tanz eher gegen 20:45); setzt `bf_duels_done`, `bf_attended`. Rowans erste Spiele vor Publikum ohne Bildschirm.
+- Weiter unten am Strand spielen zwei Third-Years eine eigene Partie beim Licht eines brennenden Liegestuhls (Rox, Silas und Dex erwähnen ihn an Tag 6).
 - Regeln (Teobalt): „No holograms, no clock, no ladder. Winner stays. Losers carry wood.“ Inya: „Everybody's honest by firelight.“ Tomi nimmt Wetten in Spießen, Münzen und einer Socke an, spielt nie selbst und nennt Rowan „Wildcard“. Nathan legt „PLANK TWO“ aus.
 - Duell gegen Nathan (`bf_duel_nathan`, Ergebnis in `s.duels.bf_nathan`): Sieg = 10 Smug Coins aus dem Topf (Nathan hatte seine Karte angekündigt); Niederlage = Rowans Spieß, den Nathan zurückgibt und halb aufisst.
 - Duell gegen Sunny (`bf_duel_sunny`): Verlierer macht zwanzig Liegestütze im Meer; wahlweise 10 Münzen je Seite (Sieg +10, sonst +8 aus dem Topf, Sunny schuldet Tomi; Niederlage −10 nur mit Einsatz).
@@ -29,13 +30,12 @@ Spielerischer Wettkampf mit Volksfest-Lärm; Gideons Auftritt bringt Kälte in d
 
 ## Offene Fäden
 - Gideon bleibt bis nach der Geistergeschichte am Rand (`bf_ghost`, `bf_figures`).
-- Inya wird hier als „small, dark-haired girl in a red jacket“ beschrieben; sonst (Bibel, ToD) hat sie mint-grüne Haare in zwei Zöpfen und einen Hoodie.
 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1017 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_duels` — 52-bonfire.js:243 · ~1017 Wörter
+**Code-Szenen** (1, zusammen ~1369 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `bf_duels` — 52-bonfire.js:273 · ~1369 Wörter
 
 **Auslöser:**
 - Ereignis `bf_duels` → `bf_duels`, Tag 5 20:15–21:00
@@ -58,7 +58,7 @@ Spielerischer Wettkampf mit Volksfest-Lärm; Gideons Auftritt bringt Kälte in d
 - Rowan und 31 Anwesende bezeugen inya_x_plank_winner („At the Bonfire Mixer she held the firelight plank, winner stays, for …“), gideon_x_beat_inya_plank („At the Bonfire Mixer he stepped out of the dark when Inya asked wheth…“) — wenn !!bf_duel_nathan || !!bf_duel_sunny
 - 7 Anwesende bezeugen rowan_x_firelight_duel („He played a firelight duel on plank two at the Bonfire Mixer.“) — wenn !!(s.duels || {}).bf_nathan || !!(s.duels || {}).bf_sunny
 
-**Figuren (Anzahl Redezeilen):** tomi (7), nathan (5), sunny (5), inya (4), gideon (2), teobalt (1)
+**Figuren (Anzahl Redezeilen):** noor (12), inya (7), tomi (7), nathan (5), sunny (5), gideon (2), teobalt (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `bf_duel_sunny` → Logik in 42c-sunny-route.js

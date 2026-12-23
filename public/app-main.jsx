@@ -8,6 +8,7 @@ const { api, socket, AppContext, Notification, CardMini, loadCardDB,
 const { AuthScreen, MainMenu, ProfileScreen, ShopScreen, RulesScreen, PuzzleCreator, VolumeControl,
   MenuBackgroundParticles } = window;
 const { DeckBuilder } = window;
+const GuestRegisterModalRef = () => window.GuestRegisterModal;   // erst beim Rendern aufloesen (app-screens liefert sie ueber window)
 const { GameBoard } = window;
 const { SkillTestLobby, SkillTestCreateOptions, SkillTestPrepScreen, SkillTestBattlePending } = window;
 let _pendingGameState = null;
@@ -1816,7 +1817,7 @@ function PlayScreen() {
         </div>
         <div className="lobby-raum lobby-content animate-in" style={{ '--lobby-w': '720px' }}>
           {/* Wer ist online? Der Raumbesitzer lädt hier per Klick → Invite ein (app-social.jsx) */}
-          {user && !user.isGuest && <SocialSidePanel meId={user.id} room={lobby} isHost={isHost || isCohost} />}
+          {user && <SocialSidePanel meId={user.id} room={lobby} isHost={isHost || isCohost} />}
           <div className="lobby-raum-mitte">
           <div className="panel" style={{ width: 720, maxWidth: '92%' }}>
             <div className="orbit-font" style={{ fontSize: 18, fontWeight: 700, marginBottom: 16, textAlign: 'center' }}>
@@ -1950,7 +1951,7 @@ function PlayScreen() {
           <VolumeControl />
         </div>
         <div className="lobby-raum lobby-content animate-in" style={{ '--lobby-w': '420px' }}>
-          {user && !user.isGuest && <SocialSidePanel meId={user.id} room={lobby} isHost={isHost} />}
+          {user && <SocialSidePanel meId={user.id} room={lobby} isHost={isHost} />}
           <div className="lobby-raum-mitte">
           <div className="panel" style={{ width: 420, textAlign: 'center' }}>
             <div className="orbit-font" style={{ fontSize: 18, fontWeight: 700, marginBottom: 24 }}>
@@ -2072,7 +2073,7 @@ function PlayScreen() {
 
       <div style={{ flex: 1, display: 'flex', overflow: 'hidden' }} className="lobby-content animate-in">
         {/* Who's Online + Chats + Herausforderungen — dasselbe Interface wie im Hauptmenü (app-social.jsx) */}
-        {user && !user.isGuest && <SocialSidePanel meId={user.id} onSpectate={spectateFromList} />}
+        {user && <SocialSidePanel meId={user.id} onSpectate={spectateFromList} />}
 
         {/* Open Games */}
         <div className="lobby-spalte ornate-frame pp-menuekasten" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
@@ -3665,6 +3666,10 @@ function App() {
   // Hauptmenue vor. Die Eltern rendern vor den Kindern, also steht der Name schon da, wenn deren <img> ihre Quelle setzen.
   window.__ppScreen = screen;
   const [loading, setLoading] = useState(true);
+  // Gast → Konto: EIN Anmeldefenster fuer alle Stellen (Hauptmenue, VS CPU, Ergebnisbildschirm) — `window.ppOpenGuestRegister()`.
+  const [gastRegOffen, setGastRegOffen] = useState(false);
+  useEffect(() => { window.ppOpenGuestRegister = () => setGastRegOffen(true); return () => { window.ppOpenGuestRegister = null; }; }, []);
+  useEffect(() => { if (!user || !user.isGuest) setGastRegOffen(false); }, [user]);
   const [notif, setNotif] = useState(null);
   // bgmMode: ein Schluessel von _bgmTracks ('menu', 'battle', 'shop',
   // 'deckEditor', ...) oder 'battle:<slug>' / 'campaign:<slug>'. setInBattle is
@@ -3850,10 +3855,19 @@ function App() {
       welcomeShownRef.current = true;
       window._isNewAccount = false;
       setTimeout(() => {
+        // Seiten mit Highlights (wie im Tutorial): sagt Monia „How to Play" bzw. „SIGN UP", liegt der Knopf ueber dem Schleier und leuchtet (data-menu-Marken im Hauptmenue).
         showTextBox({
           speaker: '/MoniaBot.png',
           speakerName: 'Monia Bot',
-          text: 'Heya! Welcome to Pixel Parties, beep-boop!\nI am your friendly neighborhood Monia Bot, the coolest bot there is, here to guide you through the game.\nIf you want my help to learn the ropes, follow me to the tutorial under How to Play!',
+          pages: [
+            { text: 'Heya! Welcome to Pixel Parties, beep-boop!' },
+            { text: 'I am your friendly neighborhood Monia Bot, the coolest bot there is, here to guide you through the game.' },
+            { text: 'If you want my help to learn the ropes, follow me to the tutorial under How to Play!', highlights: [{ selector: '[data-menu="howto"]', huelle: ['main-menu-screen', 'menu-buttons'] }] },
+            ...(user.isGuest ? [
+              { text: 'You are playing as a guest right now: everything works, but nothing is saved.' },
+              { text: 'Hit SIGN UP in the menu any time and everything you unlock as a guest stays in your new account!', highlights: [{ selector: '[data-menu="signup"]', huelle: ['main-menu-screen', 'menu-buttons'] }] },
+            ] : []),
+          ],
         });
       }, 400);
     }
@@ -3877,6 +3891,7 @@ function App() {
       <MusicManager bgmMode={user ? bgmMode : 'login'} />
       <TextBox />
       <OpponentUnlockPopup />
+      {gastRegOffen && user && user.isGuest && (() => { const M = GuestRegisterModalRef(); return M ? <M onClose={() => setGastRegOffen(false)} /> : null; })()}
       {/* Who's Online / private Chats / Herausforderungen (app-social.jsx) */}
       <SocialHost user={user} bgmMode={bgmMode} screen={screen} onOpenPlay={() => setScreen('play')} />
       {/* v1289: Spielerprofil-Popup (Top-Spieler-Listen), app-player-profile.jsx */}
@@ -3894,7 +3909,6 @@ function App() {
       <MenuBackgroundParticles />
       <GameErrorBoundary>
         {!user ? <AuthScreen /> :
-          user.isGuest ? <SingleplayerScreen /> :
           screen === 'menu' ? <MainMenu /> :
           screen === 'play' ? <PlayScreen /> :
           screen === 'singleplayer' ? <SingleplayerScreen /> :

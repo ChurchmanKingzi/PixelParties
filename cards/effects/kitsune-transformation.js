@@ -147,6 +147,10 @@ function isFirstMagicArtsSpellThisTurn(engine, playerIdx) {
 }
 
 module.exports = {
+  // Mischt zurück und SUCHT danach: unter einer Deck-Suchsperre (Siege …) blieben nur Kosten — schon auf der Hand ausgegraut (wie Tanuki Escape).
+  blockedBySearchLock: true,
+  leererStapelSperrt: false,   // mischt zuerst Karten ins Deck
+
   // Mischt aus HAND bzw. ABLAGE ins eigene Deck zurueck. Von
   // Distracting Crystal gesperrt und von Hatusbal, the Leader of
   // Tusca mitgelesen. Als Ruling 16.8.: der Krystall deckt NUR
@@ -185,8 +189,10 @@ module.exports = {
     // unmet cost — instead of letting the player commit and then
     // silently fizzling on the tutor step.
     if (ps.handLocked) return false;
+    if (engine?.searchLockLevel?.(pi)?.deck) return false;
     // Distracting Crystal fuer JEDEN Weg (auch Leih-/Kopierwege wie Skeleton Wizard, Dajan, Tuscan Mystic, die nur diese Bedingung lesen).
-    if (engine && require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi)) return false;
+    if (engine && engine.shuffleBackIntoOwnDeckBlocked(pi, { fromHandOrDiscard: true })) return false;
+    if (engine?.isDiscardOutHardLocked?.(pi)) return false;   // Ablage-Ausgang gesperrt (Stab, Eye of Ren): nichts ließe sich zurückmischen
     if ((ps.discardPile || []).indexOf(KITSUNE_NAME) < 0) return false;
 
     // Tutor-feasibility precheck. After recycling N Creatures (which

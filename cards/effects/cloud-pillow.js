@@ -26,7 +26,10 @@ module.exports = {
   cpuMeta: { evaluateThroughTurnEnd: true },
   isTargetingArtifact: true,
 
-  canActivate(gs, pi) {
+  canActivate(gs, pi, engine) {
+    // Ausgegraut, wenn es kein wählbares Ziel gibt (alle eigenen Helden und Creatures schon „Cloudy").
+    const eng = engine || gs._engineRef;
+    if (eng) return module.exports.getValidTargets(gs, pi, eng).length > 0;
     // Kontrolle statt Seite (Styx 28.9.) — wie engine.heroSideOf
     for (let p = 0; p < (gs.players || []).length; p++) {
       for (const hero of (gs.players[p]?.heroes || [])) {
@@ -46,7 +49,8 @@ module.exports = {
       .map(({ physOwner, heroIdx, hero }) => ({
         id: `hero-${physOwner}-${heroIdx}`, type: 'hero', owner: physOwner, heroIdx, cardName: hero.name,
       }));
-    const creatures = engine.getCreatureTargets(pi);
+    // Schon „Cloudy“ = kein Ziel, wie bei den Helden (ein zweites Kissen bewirkt nichts).
+    const creatures = engine.getCreatureTargets(pi).filter(t => !t.cardInstance?.counters?.buffs?.cloudy);
     return [...heroes, ...creatures];
   },
 
@@ -73,7 +77,7 @@ module.exports = {
     const gs = engine.gs;
     // Buff expires at the START of the caster's NEXT turn.
     // In a 2-player game, that's currentTurn + 2.
-    const expiresTurn = gs.turn + 2;
+    const expiresTurn = gs.turn + (gs.activePlayer === (pi) ? 2 : 1);
 
     if (target.type === 'hero') {
       const hero = gs.players[target.owner]?.heroes?.[target.heroIdx];   // physische Spalte
@@ -89,10 +93,14 @@ module.exports = {
         removeAnim: 'cloud_disperse',
       });
     } else if (target.type === 'equip') {
-      const inst = engine.cardInstances.find(c =>
-        c.owner === pi && c.zone === 'support' &&
-        c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-      );
+      // Die Creature steht dort, wo das ZIEL liegt (`target.owner` = Brettseite) — nicht zwingend auf der eigenen Seite: eine kontrollierte
+      // Creature kann in der gegnerischen Spalte stehen. Mit `c.owner === pi` traf der Schutz dann die eigene Creature am gleichen Platz oder niemanden.
+      const seite = target.owner ?? pi;
+      const inst = engine.cardInstances.find(c => target.cardInstance && c.id === target.cardInstance.id && c.zone === 'support')
+        || engine.cardInstances.find(c =>
+          c.zone === 'support' && engine.physicalSide(c) === seite &&
+          c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
+        );
       if (!inst) return false;
 
       await engine.actionAddCreatureBuff(inst, 'cloudy', {

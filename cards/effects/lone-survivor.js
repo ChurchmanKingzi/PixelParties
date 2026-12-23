@@ -26,7 +26,8 @@
 //    beim Zugbeginn).
 //  · Einziger Effekt ist eine Entnahme aus der Ablage → `blockedByPileLock`.
 // ═══════════════════════════════════════════
-const { isSummonablePileCreature, hasCardType } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType, kreaturZonenZahl } = require('./_hooks');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Lone Survivor';
 const MAX_LEVEL = 3;
@@ -68,8 +69,8 @@ function zonenFuer(engine, pi, cardName) {
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
     if (!h?.name || h.hp <= 0) continue;
     if (engine.isSupportZoneLocked(physOwner, hi, { source: CARD_NAME, cardName, via: 'place' })) continue;
-    if (cardName && !engine.isCreatureSummonable(cardName, physOwner, hi, { _bypassBeforeSummon: true })) continue;
-    for (let si = 0; si < 3; si++) {
+    if (cardName && !engine.platzierbar(cardName, pi, { seite: physOwner, heroIdx: hi, quelle: 'discard' })) continue;
+    for (let si = 0; si < kreaturZonenZahl(engine.gs.players[physOwner]?.supportZones?.[hi]); si++) {
       if (engine.supportSlotBelegt(physOwner, hi, si)) continue;
       out.push({ owner: physOwner, heroIdx: hi, slotIdx: si, label: `${h.name} — Slot ${si + 1}` });
     }
@@ -85,6 +86,7 @@ module.exports = {
     if (!engine) return false;
     const ps = gs.players[pi];
     if (!ps || ps.summonLocked) return false;
+    if (ablageAusgangGesperrt(engine, pi)) return false;   // Staff of Uncontrollable Destruction & Co.: keine Karte verlässt die Ablage
     if (kontrolliertKreatur(engine, pi)) return false;
     // Irgendeine taugliche Creature MIT irgendeinem tauglichen Platz.
     return kandidaten(engine, pi).some(k => zonenFuer(engine, pi, k.name).length > 0);
@@ -127,11 +129,15 @@ module.exports = {
       if (!ziel) return { cancelled: true };
     }
 
+    const hookExtras = await engine.platzKosten(gewaehlt, ziel.owner, ziel.heroIdx, ziel.slotIdx, pi, CARD_NAME, { quelle: 'discard' });   // Pflicht-Kosten der Creature gelten normal; Abbruch = Karte unverbraucht
+    if (!hookExtras) return { cancelled: true };
+
     // ③ Platzieren ueber die Stapel-Schicht (Flug aus der Ablage, Sperren,
     // Lethe-Stempel, On-Summon-Hooks mit `_isPlacement`).
     const res = await engine.placeFromPile(pi, 'discard', gewaehlt, ziel.heroIdx, ziel.slotIdx, {
       source: CARD_NAME,
       heldSeite: ziel.owner,   // Kontrolle statt Seite (Styx 28.9.)
+      placeOpts: { hookExtras },
     });
     if (!res) {
       engine.log('lone_survivor_fizzle', { player: ps.username, card: gewaehlt });

@@ -216,7 +216,7 @@ module.exports = {
       if (typeof ownerIdx !== 'number' || typeof heroIdx !== 'number') return;
 
       const copies = engine.cardInstances.filter(c =>
-        c.zone === 'support'
+        c.zone === 'support' && !c.faceDown
         && c.name === CARD_NAME
         && c.owner === ownerIdx
         && c.heroIdx === heroIdx

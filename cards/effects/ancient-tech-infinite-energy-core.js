@@ -34,6 +34,7 @@
 
 // v876: Namensvergleiche ueber den BASISNAMEN (siehe CARD_API).
 const { baseCardName } = require('./_hooks');
+const { ablageNamen } = require('./_future-tech-shared');
 
 const CARD_NAME = 'Ancient Tech Infinite Energy Core';
 const BONUS_PER_UNIQUE = 10;
@@ -44,8 +45,7 @@ const BONUS_PER_UNIQUE = 10;
  * Kontrolle statt Seite (Styx 28.9.): „your discard pile" = Kontrolleur (`seiten.owner`).
  */
 function atkZiel(engine, inst, seiten /* , hero */) {
-  const ps = engine.gs.players[seiten.owner];
-  const uniqueCount = new Set((ps?.discardPile || []).map(baseCardName)).size;   // v876
+  const uniqueCount = new Set(ablageNamen(engine.gs, seiten.owner).map(baseCardName)).size;   // v876; umbenannte Prototypes/Copy Device zählt unter ihrem geliehenen Namen
   const newBonus = uniqueCount * BONUS_PER_UNIQUE;
   return { betrag: newBonus, log: { typ: 'ancient_tech_atk', daten: { newBonus, uniqueCount } } };
 }
@@ -91,6 +91,7 @@ module.exports = {
     onMill:              (ctx) => recomputeBonus(ctx),
     onCreatureDeath:     (ctx) => recomputeBonus(ctx),
     onTurnStart:         (ctx) => recomputeBonus(ctx),
+    onFtAliasChanged:    (ctx) => recomputeBonus(ctx),   // Prototypes: neuer Name in der Ablage
 
     // Standard equip-removal revoke. The strict slot match ensures
     // this only fires for THIS Equip leaving its own support slot,

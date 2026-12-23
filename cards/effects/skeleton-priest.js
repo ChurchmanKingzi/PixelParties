@@ -25,6 +25,8 @@
 
 const { loadCardEffect } = require('./_loader');
 
+const { rueckstossAufKreatur } = require('./_kreatur-wirker-shared');
+
 const CARD_NAME = 'Skeleton Priest';
 
 /**
@@ -139,33 +141,8 @@ module.exports = {
       _viaSkeletonPriest: true,
     });
     const castingHero = gs.players[feld]?.heroes?.[heroIdx] || null;
-    const origDealDamage = spellCtx.dealDamage;
-    const origDealTrueDamage = spellCtx.dealTrueDamage;
-    const origHealHero = spellCtx.healHero;
-    spellCtx.dealDamage = async (target, amount, type, opts) => {
-      if (target && target === castingHero) {
-        return engine.actionDealCreatureDamage(
-          spellInst, priestInst, amount, type || 'other',
-          { sourceOwner: pi, canBeNegated: false },
-        );
-      }
-      return origDealDamage(target, amount, type, opts);   // opts (festesZiel …) durchreichen
-    };
-    spellCtx.dealTrueDamage = async (target, amount, type, opts) => {
-      if (target && target === castingHero) {
-        return engine.actionDealTrueDamage(
-          spellInst, priestInst, amount,
-          { ...(opts || {}), type: type || 'other' },
-        );
-      }
-      return origDealTrueDamage(target, amount, type, opts);
-    };
-    spellCtx.healHero = async (target, amount) => {
-      if (target && target === castingHero) {
-        return engine.actionHealCreature(spellInst, priestInst, amount);
-      }
-      return origHealHero(target, amount);
-    };
+    // Alles, was der Spell „dem zaubernden Helden" antun würde (Rückstoß, Selbstheilung), trifft die Kreatur — ein vom Spieler als ZIEL gewählter Wirtsheld nicht.
+    rueckstossAufKreatur(engine, spellCtx, { spellInst, kreatur: priestInst, held: castingHero, seite: feld, heroIdx, pi });
 
     // Reset the cancel flag so we can detect a fresh cancellation
     // inside this nested cast. `aoeHit` and `promptDamageTarget`
@@ -173,6 +150,9 @@ module.exports = {
     // bails — the canonical signal for "the player backed out".
     const prevCancelled = gs._spellCancelled;
     gs._spellCancelled = false;
+    // Legt sich der Spell selbst aufs Brett (Divine Gift of Balance), stempelt er `gs._spellPlacedOnBoard` — der Stempel gehört DIESEM Guss (wie Demon's Gate).
+    const placedVorher = gs._spellPlacedOnBoard;
+    delete gs._spellPlacedOnBoard;
 
     // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Gusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
     const _ladung = engine.zusatzaktionVorbuchen(pi);
@@ -191,13 +171,15 @@ module.exports = {
     }
 
     const cancelled = gs._spellCancelled === true;
+    const aufsBrett = !!gs._spellPlacedOnBoard && !cancelled && !castError;
+    if (placedVorher) gs._spellPlacedOnBoard = true; else delete gs._spellPlacedOnBoard;
     // Restore prior flag so we don't leak this cast's signal back
     // to whatever outer flow invoked us.
     gs._spellCancelled = prevCancelled;
     delete gs._spellCasterOverride;
     if (prevSchoolOverride === undefined) delete gs._castSchoolOverride;
     else gs._castSchoolOverride = prevSchoolOverride;
-    engine._untrackCard(spellInst.id);
+    if (!(aufsBrett && !['hand', 'discard'].includes(spellInst.zone))) engine._untrackCard(spellInst.id);   // die Instanz kann selbst auf dem Brett liegen
 
     // Pay the cost only on commit. Cancellations leave the spell
     // sitting in discard — the player can try again next turn (or
@@ -214,7 +196,7 @@ module.exports = {
     // listener could have shifted the pile, so re-find rather than
     // trusting the cached index.
     const _taken_finalIdx = await engine.takeFromPile(ps, 'discard', spellName, { source: CARD_NAME });   // v820: Stapel-Schicht
-    if (_taken_finalIdx) {
+    if (_taken_finalIdx && !aufsBrett) {   // aufs Brett gelegt (Attachment …): kein Löschen
       engine.legeInStapel(ps, 'deleted', spellName, { still: true });
       engine._broadcastEvent('play_pile_transfer', {
         owner: pi, cardName: spellName, from: 'discard', to: 'deleted',

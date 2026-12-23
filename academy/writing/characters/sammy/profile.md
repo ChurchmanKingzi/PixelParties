@@ -85,7 +85,7 @@ Sammy Counts, 18, Auxiliary (CM), Bungalow 6, ist ein schüchterner Junge, der b
 
 **Stammdaten (Bibel):** 18 J. · **männlich (he/him)** · CM · commons B6 · Deck „Denied (counter control, Natas)“ · nicht romanceable
 
-### Auftritte in erzählten Szenen (41)
+### Auftritte in erzählten Szenen (42)
 
 - Tag 1 08:00 · `meet_sammy` (character/optional, 60 Zeilen) — Am Vordeck brütet ein schmächtiger Junge im langen schwarzen Mantel düster auf den Horizont – nur hat sich ein Mantelzipfel an einer Klampe verfangen. Rowan ha…
 - Tag 1 11:20 · `row_b6` (character/optional, 24 Zeilen) — Auf der Veranda von Bungalow 6, gleich neben Rowans eigenem, halten drei Jungen sorgfältig Abstand voneinander: Sammy brütet im schwarzen Mantel am Rand des Sc…
@@ -93,7 +93,7 @@ Sammy Counts, 18, Auxiliary (CM), Bungalow 6, ist ein schüchterner Junge, der b
 - Tag 1 14:29 · `placement_r2` (spine/mandatory, 3 Zeilen) — Zweite Runde am selben Feature-Tisch. Je nach Ergebnis gegen Rana spielt Rowan gegen eine von neun festgelegten Gegnerinnen bzw. Gegnern; danach ist er mit 0, …
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 6 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
 - Tag 1 15:13 · `placement_r3` (spine/mandatory, 3 Zeilen) — Die letzte Runde: elf Schritte von der Tür zum Stuhl. Rowans Gegnerin oder Gegner kommt aus der Commons-Reihe oder deren Umfeld (Nathan, Baylee, Leona, Dmitri,…
-- Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
+- Tag 1 18:00 · `supper_call` (spine/mandatory, 3 Zeilen) — Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich mit Bungalow, Namen und „one true thing“ vor, Freddie kommt aus dem Tower dazu, …
 - Tag 3 11:15 · `lunch_3_tables` (frame/branch, 8 Zeilen) — Je nach Platz erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan und Baylee gibt es ein Gericht-Turnier und das Versprechen, alles vom Feuer zu erzählen. A…
 - Tag 3 14:30 · `sf_shadow` (side/skippable, 26 Zeilen) — Auf der Club Fair schreitet Fiona durch die Stände, und Sammy folgt ihr zehn Schritte dahinter und ahmt jede Pause nach. Er versteckt sich neben Rowan hinter d…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 24 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
@@ -108,7 +108,7 @@ Sammy Counts, 18, Auxiliary (CM), Bungalow 6, ist ein schüchterner Junge, der b
 - Tag 19 11:50 · `cup_r2` (main/optional, 3 Zeilen) — Runde 2 nach Bilanz. Gideon spielt Ed an Tisch eins herablassend weg; danach Baylees neun Wörter am Geländer, die Scouts oder Gideons Tisch. Mittagessen mit Ta…
 - Tag 19 13:20 · `cup_r3` (main/optional, 3 Zeilen) — Rowans dritte Runde, dann die Szene des Tages an einem anderen Tisch: Rana, die das Jahr wiederholt, hat gegen Freya Matchball, und ihre Hände stocken. Ein Bli…
 - Tag 19 14:10 · `cup_r4` (main/optional, 4 Zeilen) — Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um drei liest Zeynep die Ergebnisse von unten nach oben vor; die Setzkarte.
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_opponents`, `supper_call`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_tour_commons_talks`, `bf_3`, `bf_4`, `bf_5`, `bf_song`, `bf_ghost`, `marit_open_rehearsal`, `as_entrance`, `mn_background`, `cup_f8_b`, `marit_matinee`, `umb_ghost_watch`
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `pl_r3_opponents`, `day2_morning`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_tour_commons_talks`, `rl_teammates`, `bf_3`, `bf_4`, `bf_5`, `bf_song`, `bf_ghost`, `marit_open_rehearsal`, `as_entrance`, `mn_background`, `mn_fiona`, `cup_f8_b`, `marit_matinee`, `umb_ghost_watch`
 
 ### Kennenlernen (`met_sammy`)
 
@@ -227,7 +227,7 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
 - `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
 - `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
 - `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
-- `rowan_x_ff_door` After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her t… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
+- `rowan_x_ff_door` After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her f… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
 - `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn ni…]
 - `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime sammy [wenn nicht !!s.flags[k]]
 
@@ -235,7 +235,7 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
 
 - Start: **8** (Bibel `system.START_AFFINITY`). Stufen: Stranger ≤25, Friendly ≤50, Friend ≤75, Trusted ≤100. Im Code: `AFFV("sammy", n)` prüft den Zuwachs ab Start (n = Zielwert − 8).
 - Sicher erreicht (Pflichtszenen ohne Bedingung): +0 → mindestens 8.
-- Quellen (108):
+- Quellen (117):
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r2` (Tag 1, „Placement Runde 2“) „A proper game“ [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › wenn nicht …]
   - +1 `placement_r3` (Tag 1, „Placement Runde 3“) „A proper game“ [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › wenn nicht …]
@@ -306,7 +306,7 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn V(s)["cup_o" + r] === id › Sieg]
   - +1 `cup_r4` (Tag 19, „Cup, die Bubble und der Cut“) „A proper Cup game“ [wenn nicht V(s)["cup_o" + r] === id › wenn V(s)["cup_o" + r] === id › Niederlage]
   - +1 System 50l-ladder.js „You were a good sport after a ranked game“ [wenn nicht V(s).dp_back === 1 › wenn V(s).lr_post === k && s.location === "duel…]
-  - … und 38 weitere
+  - … und 47 weitere
 
 ### Grundhaltungen (Wissenskatalog `relBase`)
 
@@ -362,17 +362,21 @@ SIDE PLOT, from week 2: Sammy's tournament (quest q_sammy_tournament). He plans 
 - Haltung fiona→sammy +1 (Stood beside her when Gideon started) — `sf_defend` (Tag 12, „Sammy verteidigt Fiona am Ladder Board“) [wenn sf_defend_hushed]
 - Haltung sammy→dmitri +1 (Noticed Dmitri keeps the porch light on all night) — `sf_friends` (Tag 16–18, „Ein schwarzer Schal für einen Winter, den es nicht gibt“) [Option „"Count Dmitri as well. He's awake for every one of …]
 - Haltung sammy→ashton +1 (Argued with me as if I counted) — `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“)
-- … +4
+- … +11
 
 ### Flags rund um Sammy Counts (gesetzt → gelesen)
 
 - `chal_sammy_no` ← `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) → nirgends gelesen
 - `ff_sammy_coached` ← `ff_talks` (Tag 12, „Gespräche an der Cove“) → `ff_talks` (Tag 12, „Gespräche an der Cove“)
 - `ff_t_sammy` ← `ff_talks` (Tag 12, „Gespräche an der Cove“) → `ff_talks` (Tag 12, „Gespräche an der Cove“), Logik in 55-first-friday.js
+- `fw_sammy_cup` ← Freetime sammy → Logik in 93-talk-g2.js
+- `fw_sammy_cupwon` ← Freetime sammy → Logik in 93-talk-g2.js
+- `fw_sammy_dinner` ← Freetime sammy → Logik in 93-talk-g2.js
 - `rel_ashton_sammy` ← `as_season` (Tag 9–14, „Ashton und Sammy über die zweite Staffel“) → nirgends gelesen
 - `rel_sammy_dmitri` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“) → nirgends gelesen
 - `rel_sammy_fiona` ← `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“), +1 → nirgends gelesen
 - `rel_sammy_tobias` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) → nirgends gelesen
+- `sammy_dinner_promised` ← Freetime tobias → Logik in 93-talk-g2.js
 - `sammy_ferry_cleat` ← `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) → nirgends gelesen
 - `sammy_ferry_line` ← `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) → nirgends gelesen
 - `sammy_ferry_met` ← `meet_sammy` (Tag 1, „Sammy am Bug, festgehakt“) → `row_b6` (Tag 1, „Die Veranda von Bungalow 6“)

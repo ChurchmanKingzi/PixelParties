@@ -29,12 +29,12 @@
 //      hit. If it kills the user, that is intended.
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature, hasCardType } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Forceful Revival';
 
 function _fightingLevel(engine, ps, heroIdx) {
-  return engine.heroSchoolLevel('Fighting', engine.gs.players.indexOf(ps), heroIdx);   // W4a: harte Negierung -> Stufe 0
+  return Math.max(1, engine.heroSchoolLevel('Fighting', engine.gs.players.indexOf(ps), heroIdx));   // ohne Fighting gewirkt (Divinity …): Lv-1-Effekt (`engine.skalierStufe`)
 }
 
 function _eligibleCreatureNames(engine, ps, maxLevel, pi) {
@@ -72,17 +72,18 @@ function _userHasFreeSupportSlot(ps, heroIdx) {
  * Creature; -1 = keiner. Ohne `name` nur die freie Zone (Vorpruefung ohne Kartenwahl: `_userHasFreeSupportSlot` oder irgendein Kandidat teilt).
  */
 function _userSlotFor(engine, ps, pi, hs, heroIdx, name) {
+  if (name && !engine.platzierbar(name, pi, { seite: hs, heroIdx, quelle: 'discard' })) return -1;   // Platzier-Regel (`engine.platzierbar`): Beschränkungen und Pflichtkosten der Creature gelten
   const sup = ps?.supportZones?.[heroIdx] || [];
   // W63a (Al, 22.10.2026: „erst die geteilte Zone, sofern Alices Effekt aktiv ist, DANN die erste leere"): die Zone bestimmt der Zauber selbst —
   // zuerst die geteilte Zone einer gleichnamigen Creature, sonst die erste freie.
   if (name) {
     const { canShareInto } = require('./_alice-shared');
-    for (let s = 0; s < 3; s++) if (canShareInto(engine, pi, heroIdx, s, name, hs)) return s;
+    for (let s = 0; s < kreaturZonenZahl(sup); s++) if (canShareInto(engine, pi, heroIdx, s, name, hs)) return s;
   }
   return sup.findIndex(sl => (sl || []).length === 0);
 }
 function _userHasSlotFor(engine, ps, pi, hs, heroIdx, namen) {
-  return _userHasFreeSupportSlot(ps, heroIdx) || namen.some(n => _userSlotFor(engine, ps, pi, hs, heroIdx, n) >= 0);
+  return namen.some(n => _userSlotFor(engine, ps, pi, hs, heroIdx, n) >= 0);
 }
 
 module.exports = {

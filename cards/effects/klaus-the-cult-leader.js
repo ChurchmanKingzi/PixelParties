@@ -26,6 +26,7 @@
 // ═══════════════════════════════════════════
 
 const { isSummonablePileCreature, hasCardType } = require('./_hooks');
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 
 const CARD_NAME = 'Klaus, the Cult Leader';
 
@@ -55,6 +56,7 @@ module.exports = {
   activeIn: ['hero'],
 
   hooks: {
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     afterSpellResolved: async (ctx) => {
       const engine = ctx._engine;
       const gs = engine.gs;
@@ -82,11 +84,11 @@ module.exports = {
       // Frozen / Stunned / Negated Klaus can't trigger his own bonus.
       // Bound is fine — bound only blocks Actions, this is a passive
       // trigger off a Spell's resolution.
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       // Need a free Support Zone on Klaus — W63a (Al, 22.10.2026): oder, mit Alice-Teilung, die Zone einer GLEICHNAMIGEN Creature (je Karte unten geprueft;
       // geteilte Zone zuerst, dann die erste leere: `engine.beschwoerZonenFuer`).
-      const zonenFuer = (name) => engine.beschwoerZonenFuer(pi, name, { seite: feld, heroIdx, nurBasis: true, namedHeroesOnly: true });
+      const zonenFuer = (name) => engine.beschwoerZonenFuer(pi, name, { seite: feld, heroIdx, nurBasis: true, namedHeroesOnly: true, platzAus: 'hand' });   // PLATZIER-REGEL (engine.platzierbar): Pflichtkosten und Beschränkungen der Creature gelten
 
       // Eligible Creatures: in hand, type Creature, level < spell level.
       const cardDB = engine._getCardDB();

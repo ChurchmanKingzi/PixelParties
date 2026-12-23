@@ -14,6 +14,8 @@ const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Laser Volley';
 const VOLLEY_DAMAGE = 200;
+const TREFFER_MS = 900;   // Einschlag des ersten Strahls (app-fx-137 `VOLLEY_TREFFER`), jeder weitere `FOLGE_MS` später
+const FOLGE_MS = 60;
 
 module.exports = {
   // ★ Welle 12 (B-06, Al: „Eine Karte, deren Effekt komplett nutzlos wäre, ist nicht spielbar."): trifft NUR den Gegner — gegen den durch die
@@ -111,20 +113,23 @@ module.exports = {
       // dry mid-loop.
       const sparedIds = new Set();
       let discardsPaid = 0;
-      const maxIter = Math.min(ops.hand?.length || 0, targets.length);
+      // Die gerade aufgelöste Karte selbst ist keine Handkarte mehr (Magic Mirror: der Gegner bekommt seine eigene Laser Volley zurück).
+      const abwerfbar = () => { const aufl = require('./_hand-resolve').getResolvingHandIndex(ops); return (ops.hand || []).map((_, i) => i).filter(i => i !== aufl); };
+      const maxIter = Math.min(abwerfbar().length, targets.length);
       const borisGegner = engine.borisStapel(oi, { source: CARD_NAME, skipVoidsEffect: true });   // ★ W74c: Boris des Gegners, einmal für den ganzen Schonen-Stapel
 
+      await engine.withDiscardBatch(oi, { source: CARD_NAME }, async () => {   // EIN Vorgang (Cute Bunny)
       for (let iter = 0; iter < maxIter; iter++) {
         const remaining = targets.filter(t => !sparedIds.has(t.id));
         if (remaining.length === 0) break;
-        if ((ops.hand?.length || 0) === 0) break;
+        if (abwerfbar().length === 0) break;
 
         const dRes = await engine.promptGeneric(oi, {
           type: 'forceDiscardCancellable',
           title: CARD_NAME,
           description: `Discard a card to spare 1 of your targets from ${VOLLEY_DAMAGE} damage. (${discardsPaid} discarded so far) — Cancel to stop.`,
           instruction: 'Click a card in your hand to discard it.',
-          eligibleIndices: (ops.hand || []).map((_, i) => i),
+          eligibleIndices: abwerfbar(),
           cancellable: true,
           cancelLabel: 'Done',
         });
@@ -168,6 +173,7 @@ module.exports = {
           || remaining.find(t => t.cardName === sparePick.cardName);
         if (matchedSpare) sparedIds.add(matchedSpare.id);
       }
+      });
 
       engine.log('laser_volley_resolve', {
         player: ps.username, opponent: ops.username,
@@ -213,34 +219,16 @@ module.exports = {
         }
       }
 
-      // Volley animation — fire one big red beam per target from the
-      // casting Hero. Spared targets get a `miss: true` beam that
-      // displaces the endpoint to the side of the card (the dodge
-      // landing spot). Beams are staggered ~80ms so the volley reads
-      // as a sequence, not a simultaneous flash. We await the full
-      // last-beam window (~1100ms) before applying damage so the
-      // impact explosions land while the lines are still fading.
-      const BEAM_DUR = 1100;
-      const STAGGER  = 80;
-      for (let i = 0; i < targets.length; i++) {
-        const t = targets[i];
-        engine._broadcastEvent('play_beam_animation', {
-          sourceOwner: pi,
-          sourceHeroIdx: ctx.cardHeroIdx,
-          targetOwner: t.kind === 'hero' ? t.physOwner : oi,
-          targetHeroIdx: t.heroIdx,
-          targetZoneSlot: t.kind === 'creature' ? t.slotIdx : -1,
-          color: '#ff2222',
-          duration: BEAM_DUR,
-          thickness: 1,
-          impactOpacity: 0.4,
-          miss: sparedIds.has(t.id),
-        });
-        if (i < targets.length - 1) await engine._delay(STAGGER);
-      }
-      // Wait out the trailing beam so damage numbers pop in sync with
-      // the impact explosions, not before them.
-      await engine._delay(Math.max(BEAM_DUR - STAGGER * (targets.length - 1) - 200, 250));
+      // Bild (Spielgestalter 23.12.2026, aus dem Werbefilm; Client app-fx-137): EIN Ereignis mit allen Zielen. Um den Wirker laden sich rote Kugeln auf, vor den verschonten Zielen
+      // (`spared`) baut sich ein Schild auf, an dem ihr Laser abprallt. Der Schaden fällt, sobald die Strahlen eingeschlagen haben.
+      engine._broadcastEvent('play_laser_volley', {
+        from: { owner: ctx.cardHeroOwner ?? pi, heroIdx: ctx.cardHeroIdx, zoneSlot: -1 },
+        targets: targets.map(t => {
+          const inst = t.kind === 'creature' ? engine.cardInstances.find(c => c.id === t.instId) : null;
+          return { owner: t.kind === 'hero' ? t.physOwner : (inst ? engine.physicalSide(inst) : oi), heroIdx: t.heroIdx, zoneSlot: t.kind === 'creature' ? t.slotIdx : -1, spared: sparedIds.has(t.id) };
+        }),
+      });
+      await engine._delay(TREFFER_MS + FOLGE_MS * (targets.length - 1));
 
       // Pre-damage post-target hand-reaction window — one consolidated
       // prompt per source for Sculpture Guards / Spectral Armor / etc.

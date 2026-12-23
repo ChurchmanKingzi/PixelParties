@@ -19,7 +19,7 @@ Je nach Platz erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan und Baylee 
 ## Festgelegt
 - **`lt3_nathan`:**
   - Nathans „Mess Bracket“ (acht Gerichte, drei Runden). Rowan wählt Fish Pie, Chef's Gamble oder „Whichever one doesn't need a bracket“ (Nathan +1 bei den ersten beiden; Baylee: „Pie's fine.“).
-  - Nathan hat keine Geheimnisse mehr („I've told every one I ever had to somebody inside an hour.“, `nathan_x_no_secrets_left`) und geht nicht zu Truth or Dare. Er lässt sich versprechen: „Every word. Tomorrow at lunch.“ → Flag `lt3_nathan_promise` (Nathan +1); Gegenwahl „Depends what's said.“
+  - Nathan hat keine Geheimnisse mehr („I've told every one I ever had to somebody inside an hour.“, `nathan_x_no_secrets_left`) und ist nicht zu Truth or Dare eingeladen (er hat die Karte von Tobias abgeschrieben und tut fast gleichgültig). Er lässt sich versprechen: „Every word. Tomorrow at lunch.“ → Flag `lt3_nathan_promise` (Nathan +1); Gegenwahl „Depends what's said.“
   - Baylee wickelt die Hälfte seines Essens für Branden ein (`baylee_x_saves_lunch`; Baylee +1, wenn Rowan fragt oder sein Brötchen dazulegt).
 - **`lt3_love`** (Tag 3 noch keine Kandidatin; Bungalow 3):
   - Livvie schneidet vierzehn nummerierte Sitzmatten aus Wachstuch (dreizehn nach Fionas Zahl und eine Reserve; `livvie_x_sit_upon`), verleiht sie gratis („Repeat business.“). Rowan bekommt Nummer sieben.
@@ -43,11 +43,11 @@ Vier Tischszenen mit je einem eigenen Witz und einer stilleren Stelle (Branden-P
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~1898 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lt3_nathan` — 46g-lunch.js:69 · ~501 Wörter
+**Code-Szenen** (4, zusammen ~1933 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `lt3_nathan` — 46g-lunch.js:69 · ~533 Wörter
 - `lt3_love` — 46g-lunch.js:93 · ~368 Wörter
 - `lt3_commons` — 46g-lunch.js:116 · ~450 Wörter
-- `lt3_far` — 46g-lunch.js:141 · ~579 Wörter
+- `lt3_far` — 46g-lunch.js:141 · ~582 Wörter
 
 **Auslöser:**
 - aufgerufen von `lunch_3` in `lunch_3` (Tag 3, „Mittagessen in der Mess (Mittwoch)“)
@@ -89,8 +89,8 @@ Vier Tischszenen mit je einem eigenen Witz und einer stilleren Stelle (Branden-P
   - „"Both halves sounded good."“ → Rowan erfährt cas_x_quiet_here („After his announcer's roll-call answer in Lore he adds a small, quiet 'here', and he know…“); Affection cas +1 (Liked the quiet half)
   - „Keep your head in your tray.“
 - `lt3_far` Auswahl
-  - „Add a third nice thing.“ → Rowan erfährt mikoto_x_nice_list („He keeps a 'nice list' of things that went well, in ink.“); Affection mikoto +1 (Added to the nice list)
-  - „"Nineteen's wrong. Nineteen's the nice list."“ → Rowan erfährt mikoto_x_nice_list („He keeps a 'nice list' of things that went well, in ink.“)
+  - „Add a third nice thing.“ → Rowan erfährt mikoto_x_nice_list („The back of his notebook is a 'nice list' of things that went well, in ink, with a page f…“); Affection mikoto +1 (Added to the nice list)
+  - „"Nineteen's wrong. Nineteen's the nice list."“ → Rowan erfährt mikoto_x_nice_list („The back of his notebook is a 'nice list' of things that went well, in ink, with a page f…“)
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - Rowan erfährt nathan_x_no_secrets_left („He says he has no secrets left, because he has told each one to somebody within the hour,…“) (`lt3_nathan`)
@@ -101,5 +101,5 @@ Vier Tischszenen mit je einem eigenen Witz und einer stilleren Stelle (Branden-P
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `lt3_nathan_promise` → `lunch_4_tables` (Tag 4, „Die Mittagstische am Donnerstag“)
-- weiß `mikoto_x_nice_list` („He keeps a 'nice list' of things that went well, in ink.“) → Freetime mikoto
+- weiß `mikoto_x_nice_list` („The back of his notebook is a 'nice list' of things that went well, i…“) → Freetime mikoto
 <!-- GEN:END -->

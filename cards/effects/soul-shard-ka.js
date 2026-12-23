@@ -30,12 +30,14 @@
 // ═══════════════════════════════════════════
 
 const {
-  canSummonSoulShard, markSoulShardSummoned,
+  canSummonSoulShard, markSoulShardSummoned, soulShardLimit,
   SOUL_SHARD_PILE_FUEL,
   soulShardEffectActivates_FromDiscard,
   markSoulShardEffectFired,
 } = require('./_soul-shards-shared');
 const { hasCardType, isSummonablePileCreature } = require('./_hooks');
+
+const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Soul Shard Ka';
 
@@ -71,7 +73,8 @@ function eligibleHostSlots(engine, pi, creatureCardData) {
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
     if (!h?.name || h.hp <= 0) continue;
     if (!require('./_summon-eligibility').heroAgiert(h)) continue;   // Welle 11 (Al, R5): „summon" erfordert einen aktionsfähigen Beschwörer (nicht Frozen/Stunned/Webbed/Bound/Negated) — `heroAgiert`.
-    if (!engine.heroMeetsLevelReq(physOwner, hi, creatureCardData)) continue;
+    if (require('./_summon-eligibility').heroActionLocked(engine, pi, hi, physOwner)) continue;   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
+    if (!engine.heroMeetsLevelReq(physOwner, hi, creatureCardData, { pileSide: 'deck' })) continue;
     if (!engine.isCreatureSummonable(creatureCardData.name, physOwner, hi, { _bypassBeforeSummon: true })) continue;
     // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Beschwoerungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): freie Zonen UND — mit
     // Alice-Teilung des Beschwoerers — die Zone einer GLEICHNAMIGEN Creature (`engine.beschwoerZonenFuer`).
@@ -86,6 +89,7 @@ module.exports = {
   activeIn: ['support'],
   bypassNecromancyNegation: true,
   canSummon: canSummonSoulShard,
+  ...soulShardLimit(CARD_NAME),   // 1 je Zug ab dem Eintritt
   cpuMeta: { pileFuel: SOUL_SHARD_PILE_FUEL },
   // Gates Sandy Blob (and future "when on-summon effect activates"
   // listeners) — Ka's effect ONLY runs when summoned from discard.
@@ -124,6 +128,7 @@ module.exports = {
         if (seen.has(name)) continue;
         const cd = cardDB[name];
         if (!cd || !isSummonablePileCreature(cd, name)) continue;
+        if (loadCardEffect(name)?.summonOnlyFromHand) continue;   // Ifrit
         if (engine.effectiveCardLevel(cd, pi) > levelCap) continue;
         // `_bypassBeforeSummon: true` — Ka summons via direct splice
         // + _trackCard, not summonCreatureWithHooks, so beforeSummon
@@ -183,9 +188,7 @@ module.exports = {
       const placeRes = await engine.summonCreatureWithHooks(
         chosenName, chosenHost.owner, chosenHost.heroIdx, chosenHost.slotIdx,
         {
-          source: CARD_NAME,
-          isPlacement: true,
-          alsBeschwoerung: true,   // summon as an additional Action: Beschwörungs-Voraussetzungen (Spirit-Ausrüstung) gelten (NECRO-02, Spielgestalter-Entscheidung 17.11.2026)
+          source: CARD_NAME, alsZusatzaktion: true,
           ...(chosenHost.owner !== pi ? { controller: pi } : {}),   // Kontrolle statt Seite (Styx 28.9.)
           hookExtras: {
             ...engine.deckHookExtras(),

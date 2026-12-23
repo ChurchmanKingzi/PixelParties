@@ -31,7 +31,7 @@ Still, ein kleiner Gegenstand mit Gewicht.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~78 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pl_find_locust` — 47-placement-afternoon.js:405 · ~78 Wörter
+- `pl_find_locust` — 47-placement-afternoon.js:410 · ~78 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

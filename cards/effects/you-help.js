@@ -51,6 +51,12 @@ module.exports = {
     return ziele.length >= 2 && ziele.filter(t => !schonGewaehlt(gs, t)).length >= 1;
   },
 
+  /** „Choose ANOTHER Hero": dieser Nutzer braucht einen freien Helfer außer sich selbst. */
+  canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
+    if (!engine) return true;
+    return helferZiele(engine, pi, gs._wirkerSeite?.heroOwner ?? pi, heroIdx).length > 0;
+  },
+
   /** CPU: nur mit einer Attack-Karte auf der Hand, die der Nutzer danach spielen kann, und einem Helfer mit ATK. */
   cpuShouldPlay(engine, pi) {
     const gs = engine.gs;

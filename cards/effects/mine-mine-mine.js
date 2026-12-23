@@ -29,7 +29,7 @@
 const { hasCardType, heroAbilityLevel } = require('./_hooks');
 const { ausgegrauteRestkarten } = require('./_target-dim-shared');
 const { stealBoardCardToHand } = require('./_sparkfly-shared');
-const { istAusruestTraeger, freieBasisZonen, waehleAusruestPlatz, ruesteAusStapelAus } = require('./_equip-shared');
+const { istAngelegtesArtefakt, istAusruestTraeger, freieBasisZonen, waehleAusruestPlatz, ruesteAusStapelAus } = require('./_equip-shared');
 
 const CARD_NAME = 'Mine! Mine! Mine!';
 const CHARME = 'Charme';
@@ -47,17 +47,17 @@ function hatCharme(engine, seite, heroIdx) {
 /** Alle wegnehmbaren Ausrüstungs-Artefakte an Helden, die `oi` kontrolliert. */
 function gegnerAusruestung(engine, oi) {
   const out = [];
+  const nurMeine = engine.borisHidesOpponentSide(engine.opponentOf(oi));   // Boris schützt nur Karten, die ursprünglich SEINEM Spieler gehören
   for (const inst of (engine.cardInstances || [])) {
     if (inst.zone !== 'support' || inst.faceDown || inst._deathResolved) continue;
     if (inst.counters?.immovable || inst.counters?._cardinalImmune || inst.counters?._omniImmune) continue;
     if (engine.isTokenCard?.(inst)) continue;
-    const cd = engine.getEffectiveCardData?.(inst) || engine._getCardDB()[inst.name];
-    if (!cd || !hasCardType(cd, 'Artifact')) continue;
-    if (!engine.isEquipInZone(inst.name, inst)) continue;
+    if (!istAngelegtesArtefakt(engine, inst)) continue;
     const seite = engine.physicalSide(inst);
     const hero = engine.gs.players[seite]?.heroes?.[inst.heroIdx];
     if (!hero?.name) continue;
     if (engine.kontrolleurVonHeld(seite, inst.heroIdx) !== oi) continue;
+    if (nurMeine && engine.kartenBesitzerVon(inst) === oi) continue;
     out.push(inst);
   }
   return out;
@@ -93,6 +93,7 @@ module.exports = {
   blockedByHandLock: true,                 // einziger Nutzen = Karte auf die Hand (Hand-Sperre)
   blockedByFirstTurnProtection: true,      // trifft nur die Gegnerseite
   stealsOpponentCards: true,               // Boris: „cannot add any cards originally owned by you to their hand"
+  borisAusnahme: (engine, pi) => gegnerAusruestung(engine, engine.opponentOf(pi)).length > 0,   // … aber ein Artefakt, das ursprünglich MIR gehört, darf ich mir zurückholen
 
   cpuMeta: { optionalInherent: true },     // auch ohne Charme als normale Aktion spielbar
 
@@ -175,6 +176,7 @@ module.exports = {
 
       // ── 3. Charme 1+: gleich beim Nutzer anlegen (optional, ohne Kosten) ──
       if (!hatCharme(engine, heroSeite, heroIdx)) return;
+      if (!hasCardType(engine._getCardDB()[name], 'Artifact')) return;   // ein gestohlener Hero ist auf der Hand wieder ein Hero, kein Artifact mehr
       const hand = ps.hand || [];
       const handIdx = hand.length - 1;
       if (handIdx < 0 || hand[handIdx] !== name) return;                       // die Karte liegt nicht (mehr) zuoberst — nichts anlegen

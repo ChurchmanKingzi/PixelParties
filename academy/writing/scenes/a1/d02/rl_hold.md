@@ -31,8 +31,8 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~667 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_hold` — 97e-rally-harbor.js:167 · ~667 Wörter
+**Code-Szenen** (1, zusammen ~681 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `rl_hold` — 97e-rally-harbor.js:169 · ~681 Wörter
 
 **Auslöser:**
 - Platz `w_slip` (dunstan) → `rl_hold`
@@ -54,7 +54,7 @@ Heitere Stadt-Komödie mit vielen kurzen Gastauftritten. Victoria (wörtlich, er
 - lernt dunstan kennen (Dunstan Keel) — wenn nicht RL.has(s, "hold") › wenn nicht !RL.open(s, "hold") › wenn nicht sst(s, "hold").seen › wenn !FL(s).…
 - Rowan erfährt dunstan_1 („He has been building the same hull on the slip for twelve years.“), dunstan_habit („knocking on a plank to hear what it says“) — wenn nicht RL.has(s, "hold") › wenn nicht !RL.open(s, "hold") › wenn nicht sst(s, "hold").seen › wenn !FL(s).…
 
-**Figuren (Anzahl Redezeilen):** dunstan (20), ashton (3), victoria (3)
+**Figuren (Anzahl Redezeilen):** dunstan (21), ashton (3), victoria (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

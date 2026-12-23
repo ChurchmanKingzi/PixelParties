@@ -30,8 +30,8 @@ Kleines Rätsel mit Uhrzeiten, dann Heimlichkeits-Komik am Morgen; Baylee einsil
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~531 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_rounds` — 71-q-inya.js:628 · ~308 Wörter
-- `q_inya_sheets` — 71-q-inya.js:662 · ~223 Wörter
+- `q_inya_rounds` — 71-q-inya.js:630 · ~308 Wörter
+- `q_inya_sheets` — 71-q-inya.js:664 · ~223 Wörter
 
 **Auslöser:**
 - aufgerufen von `q_inya_dusk` in `q_inya_dusk` (Tag 10–70, „Under the Bunk III – Die Fütterungen in der Dämmerung“)

@@ -33,7 +33,11 @@
 // ═══════════════════════════════════════════
 
 const { placePollutionTokens, hasFreeZone, payTokenCost, kostenSchonBezahlt } = require('./_pollution-shared');
-const { hasCardType, hasNumericCreatureLevel } = require('./_hooks');
+const { hasCardType, hasNumericCreatureLevel, kreaturZonenZahl } = require('./_hooks');
+const { istUeberlagerung, kreaturBesiegt } = require('./_hero-creature-shared');
+
+/** Offene Karte in einer Support Zone — oder die Kreatur, zu der ein Hero gerade wurde (Hulijing: „treated as a Creature"). */
+const liegtOffen = (inst) => (inst.zone === 'support' && !inst.faceDown) || istUeberlagerung(inst);
 
 // Walk the board for any Creature whose level is ≤ 1. Used both by
 // inherentAction (Main-Phase eligibility) and onPlay (target filtering).
@@ -43,11 +47,11 @@ function hasLowLevelCreatureTarget(gs, engine) {
   // Ueber die INSTANZEN, nicht ueber die Slot-Namen: ein Biomancy-Token liegt unter dem
   // Namen seiner Potion in der Zone (Als Sweep 9.10.).
   for (const inst of engine.cardInstances) {
-    if (inst.zone !== 'support' || inst.faceDown) continue;
+    if (!liegtOffen(inst)) continue;
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     if (!hasNumericCreatureLevel(cd)) continue;   // Artifact Creatures haben kein Level (Als Ruling 9.10.)
-    if ((cd.level || 0) <= 1) return true;   // stufe-ok: Kreatur
+    if (engine.kreaturLevelJetzt(inst) <= 1) return true;   // aktuelles Level (Unwarranted Burst of Courage, Rocky Slime)
   }
   return false;
 }
@@ -72,7 +76,7 @@ module.exports = {
     if (engine) {
       const cardDB = engine._getCardDB();
       return engine.cardInstances.some(inst => {
-        if (inst.zone !== 'support' || inst.faceDown) return false;
+        if (!liegtOffen(inst)) return false;
         const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
         return !!cd && hasCardType(cd, 'Creature') && hasNumericCreatureLevel(cd);
       });
@@ -82,7 +86,7 @@ module.exports = {
     for (const ps of gs.players) {
       if (!ps) continue;
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-        for (let si = 0; si < 3; si++) {
+        for (let si = 0; si < kreaturZonenZahl(ps.supportZones?.[hi]); si++) {
           const slot = ps.supportZones?.[hi]?.[si] || [];
           if (slot.length > 0) return true;
         }
@@ -91,6 +95,8 @@ module.exports = {
     return false;
   },
 
+  // Ob sie als Zusatzaktion zählt, entscheidet erst eine Wahl beim Auflösen: vorher negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachWahl: true,
   // Goldify's conditional "+additional Action on lv ≤ 1" is modeled as a
   // Main-Phase-only inherent action: playable without consuming an additional
   // action, but only when a low-level Creature exists to spend it on.
@@ -134,13 +140,13 @@ module.exports = {
         cancellable: !_vorab,
         condition: (t) => {
           // Only Creatures count (not equips/abilities)
-          if (t.type !== 'equip' && t.type !== 'creature') return false;
+          if (t.type !== 'equip' && t.type !== 'creature' && !t.alsKreatur) return false;
           const inst = t.cardInstance;
           if (!inst) return false;
           const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
           if (!cd || !hasCardType(cd, 'Creature')) return false;
           if (!hasNumericCreatureLevel(cd)) return false;   // Gold = 5 x Level: Artifact Creatures haben keins (Als Ruling 9.10.)
-          if (restrictToLowLevel && (cd.level || 0) > 1) return false;   // stufe-ok: Kreatur
+          if (restrictToLowLevel && engine.kreaturLevelJetzt(inst) > 1) return false;
           return true;
         },
       });
@@ -159,8 +165,7 @@ module.exports = {
         return;
       }
 
-      const creatureCd = engine.getEffectiveCardData(inst) || cardDB[inst.name];   // wirksame Daten (Als Sweep 9.10.)
-      const creatureLevel = creatureCd?.level || 0;   // stufe-ok: Kreatur (Gold = 5 × Level der Kreatur)
+      const creatureLevel = engine.kreaturLevelJetzt(inst);   // aktuelles Level (wirksame Daten + Level-Zähler)
       const goldGain = 5 * creatureLevel;
 
       // ── Pay cost: place 1 Pollution Token FIRST (per card text ordering) ──
@@ -181,7 +186,7 @@ module.exports = {
       // ★ Welle 9 (Al, 15.10.2026, A01-pollution-26): Gold und Zusatzaktion NUR, wenn die Kreatur tatsächlich besiegt wurde.
       // Überlebt sie (Golden Wings, Warrior of Teocuilatl, Cardinal-Immunität …), gibt es weder Gold noch Zusatzaktion;
       // der Token ist bezahlt und die Karte verbraucht. „Besiegt" = die Instanz steht nicht mehr im Support.
-      const besiegt = !engine.cardInstances.includes(inst) || inst.zone !== 'support';
+      const besiegt = kreaturBesiegt(engine, inst);
       if (!besiegt) {
         engine.log('goldify', {
           player: gs.players[pi].username,

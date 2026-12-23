@@ -44,7 +44,7 @@ function findFreeSlot(ps, heroIdx) {
 /** Whether the attached host hero is also equipped with The White Eye. */
 function hostHasWhiteEye(engine, ownerIdx, heroIdx) {
   return engine.cardInstances.some(c =>
-    c.owner === ownerIdx && c.zone === 'support' &&
+    c.owner === ownerIdx && c.zone === 'support' && !c.faceDown &&
     c.heroIdx === heroIdx && c.name === EYE_NAME);
 }
 

@@ -46,10 +46,13 @@ function sammleZiele(engine, pi) {
   for (const h of engine.heroesControlledBy(pi)) {
     const hero = h.hero;
     if (!hero?.name || !(hero.hp > 0) || !(hero.maxHp > 0)) continue;
+    if (engine.heldIstVonAreasAusgenommen(h.physOwner, h.heroIdx)) continue;   // Diver Helmet: „unaffected by Areas" — weder Geber noch Nehmer
+    if (engine.heldHpKostenGesperrt(hero, pi, CARD_NAME)) continue;                             // Golden Apple: „unaffected by your other cards" — weder Geber noch Nehmer
     out.push({ key: `hero-${h.physOwner}-${h.heroIdx}`, art: 'hero', seite: h.physOwner, heroIdx: h.heroIdx, slot: -1, obj: hero, name: hero.name, hp: hero.hp, max: hero.maxHp, gewicht: 3 });
   }
   const db = engine._getCardDB();
   for (const inst of ownSupportCreatures(engine, pi)) {
+    if (engine.karteIstVonAreasAusgenommen(inst)) continue;            // Diver Helmet: auch die Karten in seinen Support Zones
     if (inst.counters?._heldKreatur) continue;                         // der Held-als-Kreatur-Überzug zählt als Held (oben)
     const cd = engine.getEffectiveCardData(inst) || db[inst.name];
     if (!cd || !hasCardType(cd, 'Creature')) continue;

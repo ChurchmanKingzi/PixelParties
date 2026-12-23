@@ -96,9 +96,7 @@ module.exports = {
   // discard step.
   staysFaceUpOnActivation: true,
 
-  // No Telekinesis activation — there's no "attacker" to react to, and
-  // the trigger is end-of-turn-state, not target-selection.
-  canTelekinesisActivate: false,
+  // Erzwungen (Baby Spider, Telekinesis) erlaubt: der Effekt braucht keinen Angreifer (Spielgestalter 22.12.2026).
 
   /**
    * End-of-turn trigger. Fires when opp ends their turn without having

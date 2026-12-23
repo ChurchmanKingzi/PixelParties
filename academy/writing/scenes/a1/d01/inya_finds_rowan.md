@@ -26,6 +26,7 @@ Um halb zehn hat Inya alle anderen gefragt und von allen „after docking“ geh
   - „Can I try talking to him first?“: Inya +1 („He won't listen. But — okay. Try.“) → `table_vouch`.
   - Nervosität gestehen: Inya erfährt, dass Rowan noch nie an einem echten Tisch vor Leuten gespielt hat; sie wird weich („That's — honest“), will „for something“ warten; Inya +2, `told_inya_nerves`, `inya_waits_nerves`. Kein Spiel; der Tisch endet dann um 10:05 mit `table_default`, und `lounge_first` zeigt die stille Fassung.
 - Auf jedem Pfad: `inya_engaged` (das Ereignis kommt nicht wieder), `ferry_talked` +1.
+- Mit `ferry_nathan_boast` hält Inya Rowan vor, dass „a boy“ überall erzählt, er nehme Herausforderungen an.
 
 ## Ton
 Kurz und drängend: Inya als kleine, wütende Naturgewalt, der die Ideen ausgegangen sind; beim Nervositäts-Geständnis kippt es für einen Moment ins Junge, Weiche.
@@ -37,13 +38,14 @@ Kurz und drängend: Inya als kleine, wütende Naturgewalt, der die Ideen ausgega
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~378 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `inya_finds_rowan` — 33-lounge-a.js:2591 · ~378 Wörter
+**Code-Szenen** (1, zusammen ~392 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `inya_finds_rowan` — 33-lounge-a.js:2597 · ~392 Wörter
 
 **Auslöser:**
 - Ereignis `inya_finds_rowan` → `inya_finds_rowan`, Tag 1 09:30
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `ferry_nathan_boast` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Sieg › Option „"Tell them I'm taking challenges."“]
 - `lounge_seen` ← `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn table_resolved]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn inya_waits_nerves]
 - `met_inya` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › Option „"Then I'll play her, the way you said."“ ›…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn table_resolved]; +14
 
@@ -62,7 +64,7 @@ Kurz und drängend: Inya als kleine, wütende Naturgewalt, der die Ideen ausgega
 - $ferry_talked += 1
 - +inya_engaged
 
-**Figuren (Anzahl Redezeilen):** inya (13)
+**Figuren (Anzahl Redezeilen):** inya (14)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `met_inya` → `inya_rematch` (Tag 1, „Bankspiel gegen Inya um Zimtschnecken“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“), +10

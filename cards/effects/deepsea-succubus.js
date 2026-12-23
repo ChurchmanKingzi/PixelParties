@@ -59,6 +59,7 @@ module.exports = {
   getBouncePlacementTargets: getBouncePlacementTargetsList,
   beforeSummon: tryBouncePlace,
   canSummon: (ctx) => canSummonPerTurnLimit(ctx, CARD_NAME),
+  playLimitKey: `deepsea-summon:${CARD_NAME}`,   // „You can only summon 1 … per turn": jeder Eintritt zählt, auch negiert
 
   hooks: {
     onPlay: async (ctx) => {

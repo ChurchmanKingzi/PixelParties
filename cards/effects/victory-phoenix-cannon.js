@@ -3,7 +3,7 @@
 //  Spell (Destruction Magic Lv3) — Deal 200
 //  damage to any target (friend or foe).
 //  Then, if the caster is still alive and
-//  capable, may cast a Normal Lv1 or lower
+//  capable, may cast a Lv1 or lower
 //  Destruction Magic Spell from hand as an
 //  additional Action. If they do, the caster
 //  takes 200 recoil damage AFTER the bonus
@@ -16,6 +16,9 @@ const { hasCardType } = require('./_hooks');
 const fs = require('fs');
 const path = require('path');
 const { loadCardEffect } = require('./_loader');
+
+/** Untertypen, die der Folgezauber haben darf (wie Demon's Gate): Reaction/Surprise nie. */
+const ERLAUBTE_UNTERTYPEN = new Set(['normal', 'attachment', 'area']);
 
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -104,6 +107,9 @@ module.exports = {
       engine.sync();
       await engine._delay(400);
 
+      // Partie entschieden (letzter Hero besiegt): keine weiteren Fragen.
+      if (gs.result) return;
+
       // ── Phase 2: Bonus spell cast ──
       // Check hero is still alive and capable
       if (hero.hp <= 0) return;
@@ -120,7 +126,7 @@ module.exports = {
         return;
       }
 
-      // Find eligible spells in hand: Normal Destruction Magic, level ≤ 1
+      // Find eligible spells in hand: Destruction Magic, level ≤ 1
       // v323: NICHT je Auslösung von der Platte lesen — 0,83 MB Datei,
       // mehrere MB Müll je Hook-Auslösung, dazu synchrone E/A im Event-Loop.
       const cardDB = require('./_card-db').getCardDB();
@@ -132,7 +138,11 @@ module.exports = {
         if (seen.has(cardName)) continue;
         const cd = cardDB[cardName];
         if (!cd || !hasCardType(cd, 'Spell')) continue;
-        if ((cd.subtype || '').toLowerCase() !== 'normal') continue;
+        // „a level 1 or lower Destruction Spell": der Text schränkt den Untertyp nicht ein — Normal, Attachment, Area (Rioting Village, Doom Clock); Reactions/Surprises haben ihr eigenes Fenster.
+        const sub = (cd.subtype || '').toLowerCase();
+        if (!ERLAUBTE_UNTERTYPEN.has(sub)) continue;
+        if (sub !== 'normal' && typeof loadCardEffect(cardName)?.hooks?.onPlay !== 'function') continue;
+        if (sub === 'area' && engine.areaKarteGesperrt(cd, pi, { kapazitaet: true })) continue;
         if (cd.spellSchool1 !== 'Destruction Magic' && cd.spellSchool2 !== 'Destruction Magic') continue;
         // Effective level (Mana Absorbing Crystal's +1 / future
         // hand-active reducers / per-slot offsets).
@@ -188,7 +198,7 @@ module.exports = {
         type: 'cardGallery',
         cards: eligibleSpells,
         title: 'Victory Phoenix Cannon',
-        description: 'Choose a Normal Lv1 or lower Destruction Magic Spell to cast.',
+        description: 'Choose a Lv1 or lower Destruction Magic Spell to cast.',
         cancellable: true,
       });
       if (!selected || !selected.cardName) return;
@@ -216,7 +226,7 @@ module.exports = {
       await engine._delay(300);
 
       // ── Phase 3: 200 recoil AFTER everything resolves ──
-      if (hero.hp > 0) {
+      if (hero.hp > 0 && !gs.result) {
         engine._broadcastEvent('play_zone_animation', { type: 'flame_strike', owner: ctx.cardHeroOwner, heroIdx, zoneSlot: -1 });
         await engine._delay(200);
         // `festesZiel`: Rueckstoss trifft immer den Wirker (s. Phoenix Tackle).

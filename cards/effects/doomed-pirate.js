@@ -19,7 +19,7 @@
 //  stören sich nicht (die Fluch-Rückgaben prüfen, ob noch eine Sperre liegt).
 //  Die Sperre endet, wenn die Kreatur das Brett verlässt (besiegt, zerstört, auf die Hand, gelöscht, …): `onCardLeaveZone`. Stirbt der gewählte Held, bleibt die Sperre bestehen
 //  und wirkt nach einer Wiederbelebung weiter („while this Creature remains on the board").
-//  Annahme: Wird der Effekt der Kreatur NEGIERT (Creepy Clown, Spearman), bleibt die Sperre trotzdem — sie ist eine Boardbindung, kein aktiver Effekt, und die Engine kennt für
+//  Annahme: Wird der Effekt der Kreatur NACH der Heldenwahl NEGIERT (Creepy Clown, Spearman), bleibt die Sperre trotzdem — sie ist eine Boardbindung, kein aktiver Effekt, und die Engine kennt für
 //  ATK-Sperren keine Neuberechnung bei Negation. Im Puzzle-Modus hat eine vorplatzierte Pirate keinen gewählten Helden und wirkt nicht.
 //
 //  ── Bild und Klang ──────────────────────────────────────────────────────
@@ -37,7 +37,9 @@ const FLUG_WARTE_MS = 640;    // bis zum Aufprall (inkl. 100 ms Einbau-Versatz d
 module.exports = {
   // Die Sperre ist eine Boardbindung (s. Kopf): fällt der Pirat gefroren/betäubt/negiert vom Brett, MUSS `onCardLeaveZone` trotzdem laufen,
   // sonst bliebe die ATK des Helden für immer auf 0 stehen (der Hook-Filter schweigt bei ruhenden Kreaturen).
-  bypassStatusFilter: true,
+  // NUR dieser Haken: liegt die Kreatur schon beim Einsatz still (Echos negierte Kopie), fällt die Heldenwahl aus.
+  bypassStatusFilterHooks: ['onCardLeaveZone'],
+  einsatzDauerHooks: ['onCardLeaveZone'],   // Ende der Sperre des On-Summon-Effekts, auch an Soul Shard Sah
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['support'],
@@ -89,14 +91,16 @@ module.exports = {
     /** Die Kreatur verlässt das Brett: ihre Sperre fällt (die ATK kommt zurück, sobald keine Sperre mehr liegt). */
     onCardLeaveZone: async (ctx) => {
       const card = ctx.card;
-      if (!card || card.name !== CARD_NAME) return;
+      if (!card) return;
       if (ctx.leavingCard?.id !== card.id) return;
       if (ctx.fromZone !== 'support') return;
       const engine = ctx._engine;
       const bind = card.counters?.doomedHero;
       if (!bind) return;
-      const hero = engine.gs.players[bind.owner]?.heroes?.[bind.heroIdx];
-      if (hero) engine.atkSperreLoesen(hero, bind.owner, bind.heroIdx, card.id);
+      // Der Held trägt die Sperre bei sich (`hero.atkSperren`): dort suchen, nicht am gemerkten Platz — Teleport kann ihn verschoben haben.
+      engine.gs.players.forEach((p, seite) => (p?.heroes || []).forEach((hero, heroIdx) => {
+        if (hero?.atkSperren?.includes(card.id)) engine.atkSperreLoesen(hero, seite, heroIdx, card.id);
+      }));
       delete card.counters.doomedHero;
       engine.sync();
     },

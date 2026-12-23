@@ -133,7 +133,7 @@ async function landeNachTausch(engine, pi, data) {
   newInst.counters = newInst.counters || {};
   if (heroOwner !== pi) engine.markiereSeitenfremd(newInst, pi);   // wie `safePlaceInSupport(…, { controller: pi })`
   newInst.counters.isPlacement = 1;
-  engine.zaehleBeschwoerung(pi);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
+  engine.zaehleBeschwoerung(pi, CARD_NAME);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
   newInst.turnPlayed = gs.turn || 0;
 
   // Hand-Entnahme (der Server hat die Kopie ueber `_resolvingCard` gemerkt), Flug + Glanz.
@@ -164,15 +164,16 @@ async function landeNachTausch(engine, pi, data) {
   });
   engine.sync();
 
+  const opfer = engine.takeTributeSummonExtras(CARD_NAME, pi, { _tributePaid: true });   // der Tausch IST eine Beschwörung durch ein Opfer (Rubin, the Dragoneer Champion)
   const hostHero = fps?.heroes?.[heroIdx];
   const onDeadHero = !hostHero?.name || hostHero.hp <= 0;
   await engine.runHooks('onPlay', {
     _onlyCard: newInst, playedCard: newInst, cardName: CARD_NAME,
     zone: 'support', heroIdx, zoneSlot: slotIdx,
-    _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero,
+    _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero, ...opfer,
   });
   await engine.runHooks('onCardEnterZone', {
-    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx, _bypassDeadHeroFilter: onDeadHero,
+    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx, _bypassDeadHeroFilter: onDeadHero, ...opfer,
   });
   engine.sync();
   return false; // placement consumed (`_placementConsumedByCard`) — wie bei den Deepsea-Tauschen `false`: der Server platziert nicht selbst, und Wege mit `summonCreatureWithHooks` (Sofort-Aktion aus der Hand) legen nicht ein zweites Mal (N3-06, W24).
@@ -256,7 +257,7 @@ async function sacrificeSwapAtomar(ctx) {
   newInst.counters = newInst.counters || {};
   if (heroOwner !== pi) engine.markiereSeitenfremd(newInst, pi);   // wie `safePlaceInSupport(…, { controller: pi })`
   newInst.counters.isPlacement = 1;
-  engine.zaehleBeschwoerung(pi);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
+  engine.zaehleBeschwoerung(pi, CARD_NAME);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
   newInst.turnPlayed = gs.turn || 0;
 
   // (3) Splice Suspicious Monster from hand (server pinned the copy via
@@ -306,30 +307,21 @@ async function sacrificeSwapAtomar(ctx) {
     fromOwner: heroOwner, fromHeroIdx: heroIdx, fromZoneSlot: slotIdx,
     toZone: 'discard', _skipReactionCheck: true,
   });
-  await engine.runHooks('onCreatureDeath', {
-    creature: {
-      name: occName, owner: occ.owner, originalOwner: occ.originalOwner,
-      // v1360: stand hier `heroIdx: slotIdx` — Todes-Listener, die den
-      // Platz lesen (Call of the Deepsea, Grave Worm …), sahen den falschen Helden.
-      heroIdx, zoneSlot: slotIdx, instId: occ.id,
-      controller: occ.controller ?? occ.owner,
-    },
-    source: { name: CARD_NAME, owner: pi, heroIdx },
-    _skipReactionCheck: true,
-  });
+  await require('./_teocuilatl-shared').feuereTributTod(engine, occ, { heroIdx, slotIdx, heroOwner, source: { name: CARD_NAME, owner: pi, heroIdx } });
   engine.opferExtraLebenVormerken(occ, { heroIdx, zoneSlot: slotIdx });   // Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): Extra Life des Geopferten
   engine._untrackCard(occ.id);
 
   // (6) Suspicious Monster's own on-summon lifecycle.
+  const opfer = engine.takeTributeSummonExtras(CARD_NAME, pi, { _tributePaid: true });   // der Tausch IST eine Beschwörung durch ein Opfer (Rubin, the Dragoneer Champion)
   const hostHero = fps?.heroes?.[heroIdx];
   const onDeadHero = !hostHero?.name || hostHero.hp <= 0;
   await engine.runHooks('onPlay', {
     _onlyCard: newInst, playedCard: newInst, cardName: CARD_NAME,
     zone: 'support', heroIdx, zoneSlot: slotIdx,
-    _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero,
+    _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero, ...opfer,
   });
   await engine.runHooks('onCardEnterZone', {
-    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx, _bypassDeadHeroFilter: onDeadHero,
+    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx, _bypassDeadHeroFilter: onDeadHero, ...opfer,
   });
   engine.sync();
 
@@ -417,30 +409,26 @@ module.exports = {
       source: { name: CARD_NAME, owner: pi, heroIdx },
       _skipReactionCheck: true,
     });
-    engine.zoneEntnehmen(fps, heroIdx, slotIdx, occName);
-    const _ankhotaVorab = engine.ankhotaLoeschtVomBrett(occ);   // Ankhota: vor dem Zonenwechsel auswerten (Ankhota selbst zählt mit)
-    occ.zone = 'discard'; occ.heroIdx = -1; occ.zoneSlot = -1;
-    const _occPs = gs.players[engine.kartenBesitzerVon(occ)] || fps;   // W63c: Ablage des permanenten Besitzers des Geopferten
-    if (!_occPs.discardPile) _occPs.discardPile = [];
-    // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — der Opfer-Tausch umgeht den zentralen Move: gelöscht statt abgelegt.
-    if (!engine.ankhotaLoeschtSonderweg(occ, gs.players[engine.kartenBesitzerVon(occ)] ? engine.kartenBesitzerVon(occ) : heroOwner, { source: CARD_NAME, vorab: _ankhotaVorab })) engine.legeInStapel(_occPs, 'discard', occName);
-    engine.sync();
-    await engine.runHooks('onCardLeaveZone', {
-      card: occ, leavingCard: occ, fromZone: 'support',
-      fromOwner: heroOwner, fromHeroIdx: heroIdx, fromZoneSlot: slotIdx,
-      toZone: 'discard', _skipReactionCheck: true,
-    });
-    await engine.runHooks('onCreatureDeath', {
-      creature: {
-        name: occName, owner: occ.owner, originalOwner: occ.originalOwner,
-        heroIdx, zoneSlot: slotIdx, instId: occ.id,
-        controller: occ.controller ?? occ.owner,
-      },
-      source: { name: CARD_NAME, owner: pi, heroIdx },
-      _skipReactionCheck: true,
-    });
+    // Homecoming & Co.: „added back to its original owner's hand“ — auch beim Opfer (der Tausch umgeht den zentralen Move); besiegt ist die Creature trotzdem.
+    const heim = await engine.sonderwegHeimgeholt(occ, { toZone: 'discard', source: { name: CARD_NAME, owner: pi, heroIdx }, sourceOwner: pi });
+    if (!heim) {
+      engine.zoneEntnehmen(fps, heroIdx, slotIdx, occName);
+      const _ankhotaVorab = engine.ankhotaLoeschtVomBrett(occ);   // Ankhota: vor dem Zonenwechsel auswerten (Ankhota selbst zählt mit)
+      occ.zone = 'discard'; occ.heroIdx = -1; occ.zoneSlot = -1;
+      const _occPs = gs.players[engine.kartenBesitzerVon(occ)] || fps;   // W63c: Ablage des permanenten Besitzers des Geopferten
+      if (!_occPs.discardPile) _occPs.discardPile = [];
+      // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — der Opfer-Tausch umgeht den zentralen Move: gelöscht statt abgelegt.
+      if (!engine.tokenAbgang(occ) && !engine.ankhotaLoeschtSonderweg(occ, gs.players[engine.kartenBesitzerVon(occ)] ? engine.kartenBesitzerVon(occ) : heroOwner, { source: CARD_NAME, vorab: _ankhotaVorab })) engine.legeInStapel(_occPs, 'discard', occName);
+      engine.sync();
+      await engine.runHooks('onCardLeaveZone', {
+        card: occ, leavingCard: occ, fromZone: 'support',
+        fromOwner: heroOwner, fromHeroIdx: heroIdx, fromZoneSlot: slotIdx,
+        toZone: 'discard', _skipReactionCheck: true,
+      });
+    }
+    await require('./_teocuilatl-shared').feuereTributTod(engine, occ, { heroIdx, slotIdx, heroOwner, source: { name: CARD_NAME, owner: pi, heroIdx } });
     engine.opferExtraLebenVormerken(occ, { heroIdx, zoneSlot: slotIdx });   // Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): Extra Life des Geopferten
-    engine._untrackCard(occ.id);
+    if (!heim) engine._untrackCard(occ.id);
     return { kind: 'swap', heroIdx, slotIdx, heroOwner, occName };
   },
 
@@ -460,7 +448,7 @@ module.exports = {
       // ★ Spielgestalter 14.12.2026: als erste Aktion der Action Phase nimmt die Beschwörung die Hauptaktion („Hauptaktion zuerst",
       // `ctx.isInherentAction` falsch) — der Wurf auf einen belegten Platz IST die Wahl „opfern → Zusatzaktion": die Hauptaktion
       // bleibt frei (`freiwilligeZusatzaktion`). Bezahlt eine Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen, bleibt sie verbraucht.
-      if (gelandet && !ctx.isInherentAction && ctx._isNormalSummon === true
+      if (ps._placementConsumedByCard === CARD_NAME && !ctx.isInherentAction && ctx._isNormalSummon === true
           && ZusatzaktionKosten.angebotGilt(engine, pi, ctx.cardHeroIdx, CARD_NAME)) gs._summonModeUpgradedToInherent = pi;
       return gelandet;
     }

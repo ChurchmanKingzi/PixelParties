@@ -21,7 +21,7 @@
 // ═══════════════════════════════════════════
 
 const {
-  canSummonSoulShard, markSoulShardSummoned,
+  canSummonSoulShard, markSoulShardSummoned, soulShardLimit,
   distinctCreatureNamesInDiscard,
   SOUL_SHARD_PILE_FUEL,
   soulShardEffectActivates_FromDiscard,
@@ -42,9 +42,15 @@ module.exports = {
   activeIn: ['support'],
   bypassNecromancyNegation: true,
   canSummon: canSummonSoulShard,
+  ...soulShardLimit(CARD_NAME),   // 1 je Zug ab dem Eintritt
   cpuMeta: { pileFuel: SOUL_SHARD_PILE_FUEL },
   // Sandy Blob gate — heal effect only runs when summoned from discard.
   summonEffectActivates: soulShardEffectActivates_FromDiscard,
+
+  cpuResponse(engine, kind, promptData) {
+    if (kind === 'generic' && promptData?.type === 'confirm' && promptData?.title === CARD_NAME) return true;
+    return undefined;
+  },
 
   hooks: {
     onPlay: async (ctx) => {
@@ -64,6 +70,15 @@ module.exports = {
       const distinct = distinctCreatureNamesInDiscard(engine, pi);
       if (distinct <= 0) return;
       const healAmount = HEAL_PER_CREATURE * distinct;
+
+      // „you may heal"
+      const will = await engine.promptGeneric(pi, {
+        type: 'confirm', title: CARD_NAME, showCard: CARD_NAME,
+        message: `Heal ${hero.name} for ${healAmount} HP?`,
+        confirmLabel: '💚 Heal!', cancelLabel: 'No', cancellable: true, gerrymanderEligible: true,
+      });
+      if (!will || will.cancelled || will.confirmed === false) return;
+      if (hero.hp <= 0) return;
 
       // Heal animation on the host's portrait.
       engine._broadcastEvent('play_zone_animation', {

@@ -33,22 +33,11 @@
 
 const BONUS_ATTACHMENTS = 4;
 
-// W28a (Al, 21.10.2026: „'you control' = aktuelle Kontrolle, nicht Besitzer"): ein an den Gegner abgegebener eigener Held (Charme-Marke / dauerhafte Uebernahme —
-// Spiegel von `engine.heroSideOf`) ist KEIN „Hero you control". Ein uebernommener Gegnerheld bleibt hier ausgenommen: der Bonus-Zaehler `ps._bonusAbilityAttachments`
-// ist nach Heldenindex der EIGENEN Spalte geschluesselt (Zaehler-Kollision mit dem gleich indizierten eigenen Helden) — gemeldet, nicht umgebaut.
+/** „a Hero you control": Kontrolle statt Spalte — auch übernommene Gegnerhelden, sofern sie Abilities annehmen dürfen; `owner` = Brettseite. */
 function getOwnLivingHeroTargets(gs, pi) {
-  const ps = gs.players[pi];
-  const targets = [];
-  for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    if (!hero?.name || hero.hp <= 0) continue;
-    if ((hero.charmedBy ?? hero.permaControlBy ?? pi) !== pi) continue;
-    targets.push({
-      id: `hero-${pi}-${hi}`, type: 'hero', owner: pi, heroIdx: hi,
-      cardName: hero.name,
-    });
-  }
-  return targets;
+  const engine = gs._engineRef;
+  return engine.getControlledHeroTargets(pi, { ausserImmun: true })
+    .filter(t => t.owner === pi || engine.kontrollRechte(t.owner, t.heroIdx).abilities);
 }
 
 module.exports = {
@@ -104,7 +93,7 @@ module.exports = {
         gs._spellCancelled = true;
         return;
       }
-      const hero = ps.heroes[t.heroIdx];
+      const hero = gs.players[t.owner]?.heroes?.[t.heroIdx];
       if (!hero?.name || hero.hp <= 0) {
         gs._spellCancelled = true;
         return;
@@ -126,16 +115,21 @@ module.exports = {
       // Zusatz-Abilities noch die Aktionssperre noch den Buff (ein unteilbarer Effekt); der Einmal-Slot `divineGift` bleibt verbraucht.
       // Engine-direkt (1.12.2026): dieselbe Frage über das Engine-Tor für Nicht-Schaden-Effekte — dazu Kontroll-Schutz (Golden Apple & Co.:
       // „unaffected by your other cards"), Spell-Immunität und Resistance („any card or effect … except damage").
-      if (await engine.heroNonDamageEffectBlocked(pi, t.heroIdx, 'buff_add', { sourceOwner: pi, source: ctx.card })) {
+      if (await engine.heroNonDamageEffectBlocked(t.owner, t.heroIdx, 'buff_add', { sourceOwner: pi, source: ctx.card })) {
         engine.log('effect_immunity', { hero: hero.name, source: 'Divine Gift of Skill' });
         engine.sync();
         return;
       }
 
       // Grant bonus ability attachments. Stacks if multiple cards somehow apply.
-      if (!ps._bonusAbilityAttachments) ps._bonusAbilityAttachments = {};
-      ps._bonusAbilityAttachments[t.heroIdx] =
-        (ps._bonusAbilityAttachments[t.heroIdx] || 0) + BONUS_ATTACHMENTS;
+      let bonus;
+      if (t.owner === pi) {
+        if (!ps._bonusAbilityAttachments) ps._bonusAbilityAttachments = {};
+        bonus = ps._bonusAbilityAttachments[t.heroIdx] = (ps._bonusAbilityAttachments[t.heroIdx] || 0) + BONUS_ATTACHMENTS;
+      } else {   // übernommener Held: Zähler am Helden (`_fremdBonusAnlegen`)
+        bonus = engine._fremdBonusAnlegen(hero) + BONUS_ATTACHMENTS;
+        hero._skillBonus = { zug: gs.turn, n: bonus };
+      }
 
       // Lock Actions for this hero this turn (auto-bypassed when their
       // Magic Arts level reaches 1+).
@@ -151,13 +145,13 @@ module.exports = {
       // bonus slots are consumed and as Magic Arts level changes.
       hero.buffs = hero.buffs || {};
       hero.buffs.blessed_skill = {   // engine-direkt-ok: Anzeige (Zähler live aus `_bonusAbilityAttachments`), Tor `heroNonDamageEffectBlocked` oben
-        remaining: ps._bonusAbilityAttachments[t.heroIdx],
-        locked: engine.isHeroSkillLocked(pi, t.heroIdx),
+        remaining: bonus,
+        locked: engine.isHeroSkillLocked(t.owner, t.heroIdx),
         source: 'Divine Gift of Skill',
       };
 
       engine._broadcastEvent('play_zone_animation', {
-        type: 'blessed_skill_burst', owner: pi, heroIdx: t.heroIdx, zoneSlot: -1,
+        type: 'blessed_skill_burst', owner: t.owner, heroIdx: t.heroIdx, zoneSlot: -1,
       });
       await engine._delay(900);
 

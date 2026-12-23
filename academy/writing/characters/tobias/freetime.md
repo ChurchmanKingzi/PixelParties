@@ -136,16 +136,16 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:2782` (8 Zeilen):
+`93-talk-g2.js:2859` (8 Zeilen):
 
 - [UPK()] "…." A level look. "Thought you'd want it."
-- [(s) => s.minutes >= 420 && s.minutes < 660] "Laundry, mornings. Them machines are free before eleven." A pause. "Mostly."
-- [(s) => s.minutes >= 660 && s.minutes < 840] "Gym's open eleven till two. Bag in the corner's mine till some bloke says different."
-- [(s) => s.minutes >= 840 && s.minutes < 1080] "Boathouse, afternoons. Saoirse lets you scrape them hulls." A pause. "Pays in quiet."
-- [(s) => s.minutes >= 1080] "Quay, after dark. Boats coming in." A pause. "Good place to think. Ain't nobody asks what about."
+- [(s) => s.minutes >= 420 && s.minutes < 660] "Laundry, before the bell. Them machines are free at this hour. Mostly." … "Laundry, mornings. Them machines are free before eleven. Mostly."
+- [(s) => s.minutes >= 660 && s.minutes < 840] "I'm at the gym, eleven till two, most days. Bag in the corner's mine till some bloke says different."
+- [(s) => s.minutes >= 840 && s.minutes < 1080] "Boathouse, afternoons. Saoirse lets you scrape them hulls. Pays in quiet."
+- [(s) => s.minutes >= 1080] "Quay, after dark. Boats coming in. Good place to think. Ain't nobody asks what about."
 - [F("tobias_said_saltgate")] tobias_said_saltgate … "Warm." He squints at the sky. "Warmer than Saltgate. Ain't hard."
-- [immer] "Ladder's a queue." Level. "Every mug thinks they're at the front."
-- [(s) => MT("sammy")(s) && s.minutes >= 840 && s.minutes < 1080] )(s) && s.minutes >= 840 && s.minutes < 1080, t: ` … A pause.
+- [immer] "Ladder's one long line, ain't it." Level. "Every mug thinks they're at the front."
+- [(s) => MT("sammy")(s) && s.minutes >= 840 && s.minutes < 1080] )(s) && s.minutes >= 840 && s.minutes < 1080, t: `
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)
 

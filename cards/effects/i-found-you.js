@@ -85,13 +85,18 @@ module.exports = {
       const cd = engine._getCardDB()[name];
       if (!cd) return;
 
+      // Divine Gift of Time geht vor (Spielgestalter 23.12.2026): rettet der Besitzer der Ablage die Karte, ist sie für diesen Effekt weg (der Schaden bleibt).
+      const time = require('./_loader').loadCardEffect('Divine Gift of Time');
+      let gerettet = false;
+      for (const s of [oi, pi]) if ((await time?.jetztFragen?.(engine, s) || []).includes(name)) gerettet = true;
+
       // ── 2a. Attack / Spell / Creature → Schaden ──
       if (hasCardType(cd, 'Attack') || hasCardType(cd, 'Spell') || hasCardType(cd, 'Creature')) {
         await schaden(ctx, engine, pi, heroSeite, heroIdx);
       }
 
       // ── 2b. Artifact / Potion → Ablage → Hand ──
-      if (hasCardType(cd, 'Artifact') || hasCardType(cd, 'Potion')) {
+      if (!gerettet && (hasCardType(cd, 'Artifact') || hasCardType(cd, 'Potion'))) {
         const von = ablageBesitzer(engine, oi, pi, name);
         if (von >= 0 && !engine.handZugangGesperrt(pi) && !engine._isSearchBlocked(pi, {}, 'discard')) {
           const toHandIdx = (ps.hand || []).length;
@@ -107,7 +112,7 @@ module.exports = {
       }
 
       // ── 2c. Ability → Ablage → Ability Zone des Anwenders (zusätzliche Anlage) ──
-      if (hasCardType(cd, 'Ability')) {
+      if (!gerettet && hasCardType(cd, 'Ability')) {
         await anlegen(ctx, engine, pi, oi, heroSeite, heroIdx, name);
       }
     },
@@ -204,7 +209,7 @@ async function anlegen(ctx, engine, pi, oi, heroSeite, heroIdx, name) {
       if (!ja) return;
     }
   }
-  const ort = engine.abilityZielOrt(heroSeite, heroIdx, name, {
+  const ort = await engine.abilityOrtWaehlen(pi, heroSeite, heroIdx, name, {
     wunschZone, wunschSupport, wunschArt: wunschSupport >= 0 ? 'support' : undefined,
   });
   if (!ort) return;

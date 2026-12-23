@@ -32,12 +32,12 @@ Kleine Alltagsbilder, trocken; Rowan lernt Teobalts Ordnung beim Tun (die Bodenr
 ## Aus dem Code
 
 **Code-Szenen** (6, zusammen ~589 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_teobalt_t1` — 71-q-teobalt.js:234 · ~147 Wörter
-- `q_teobalt_t2` — 71-q-teobalt.js:250 · ~67 Wörter
-- `q_teobalt_t3_get` — 71-q-teobalt.js:269 · ~60 Wörter
-- `q_teobalt_t3_give` — 71-q-teobalt.js:278 · ~123 Wörter
-- `q_teobalt_log2` — 71-q-teobalt.js:295 · ~62 Wörter
-- `q_teobalt_checked` — 71-q-teobalt.js:306 · ~130 Wörter
+- `q_teobalt_t1` — 71-q-teobalt.js:236 · ~147 Wörter
+- `q_teobalt_t2` — 71-q-teobalt.js:252 · ~67 Wörter
+- `q_teobalt_t3_get` — 71-q-teobalt.js:271 · ~60 Wörter
+- `q_teobalt_t3_give` — 71-q-teobalt.js:280 · ~123 Wörter
+- `q_teobalt_log2` — 71-q-teobalt.js:297 · ~62 Wörter
+- `q_teobalt_checked` — 71-q-teobalt.js:308 · ~130 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_teobalt_log2` → `q_teobalt_log2`
@@ -94,6 +94,6 @@ Kleine Alltagsbilder, trocken; Rowan lernt Teobalts Ordnung beim Tun (die Bodenr
 **Figuren (Anzahl Redezeilen):** teobalt (7)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `q_teobalt_log_seen` → Logik in 71-q-teobalt.js
+- `q_teobalt_log_seen` → `q_teobalt_days` (Tag 31–47, „The Thing That Can't Be Scheduled VII – Die Liste“), Logik in 71-q-teobalt.js
 - `q_teobalt_checked` → Logik in 71-q-teobalt.js
 <!-- GEN:END -->

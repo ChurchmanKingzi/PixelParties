@@ -58,7 +58,7 @@ function getDeadHeroes(gs) {
 
 /** Casting Hero's Support Magic count from their own ability zones. */
 function supportMagicLevelOfHero(engine, ps, heroIdx) {
-  return engine.effectiveSchoolLevelForCaster('Support Magic', engine.gs.players.indexOf(ps), heroIdx, engine.gs.players.indexOf(ps));   // W4a: harte Negierung -> Stufe 0; W16g (S01-20): + Xals Support-Zonen-Stapel
+  return engine.skalierStufe('Support Magic', engine.gs.players.indexOf(ps), heroIdx, engine.gs.players.indexOf(ps));   // W4a: harte Negierung -> Stufe 0; W16g (S01-20): + Xals Support-Zonen-Stapel
 }
 
 module.exports = {
@@ -71,6 +71,8 @@ module.exports = {
   // _cpu.js (reviveCardSituation) den Such-/Handwert hart.
   cpuMeta: { reviveCard: true },
 
+  // Zusatzaktion erst durch das Ergebnis der Auflösung: negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachErgebnis: true,
   /**
    * Main-Phase inherent-additional gate. Returns `true` only when:
    *   • 2+ dead Heroes exist anywhere on the board, AND
@@ -85,8 +87,7 @@ module.exports = {
   inherentAction(gs, pi, heroIdx, engine) {
     if (!engine) return false;
     if (getDeadHeroes(gs).length < 2) return false;
-    const ps = gs.players[pi];
-    return supportMagicLevelOfHero(engine, ps, heroIdx) >= 2;
+    return supportMagicLevelOfHero(engine, gs.players[engine.heldSeiteFuer(pi, heroIdx)], heroIdx) >= 2;   // Zonen des Wirkers auf seiner Brettseite (geliehener Held)
   },
 
   /**

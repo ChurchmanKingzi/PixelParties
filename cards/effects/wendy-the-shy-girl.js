@@ -63,7 +63,7 @@ module.exports = {
   async beforeSummon(ctx) { return !kontrolliert(ctx._engine, ctx.cardOwner, CARD_NAME); },
   canSummon(ctx) {
     const engine = ctx._engine;
-    return !(engine.cardInstances || []).some(c => c.id !== ctx.card.id && c.zone === 'support' && !c.faceDown
+    return !(engine.cardInstances || []).some(c => c.id !== ctx.card?.id && c.zone === 'support' && !c.faceDown
       && (c.controller ?? c.owner) === ctx.cardOwner && engine.instHatName(c, CARD_NAME));
   },
 

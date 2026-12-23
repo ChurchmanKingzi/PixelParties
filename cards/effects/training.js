@@ -352,7 +352,8 @@ async function doDeckSearch(engine, playerIdx, heroIdx, level, trainingOrt, feld
   }
 
   // Verify the card is in the deck
-  await engine.abilityFlugVonStapel(playerIdx, 'deck', picked.cardName, feld, heroIdx, engine.abilityZielOrt(feld, heroIdx, picked.cardName));   // Flug Deck → Ability Zone, gebucht mit der Landung
+  const ortVorab = await engine.abilityOrtWaehlen(playerIdx, feld, heroIdx, picked.cardName);
+  await engine.abilityFlugVonStapel(playerIdx, 'deck', picked.cardName, feld, heroIdx, ortVorab);   // Flug Deck → Ability Zone, gebucht mit der Landung
   const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', picked.cardName, { source: 'training' });   // v820: Stapel-Schicht
   if (!_taken_deckIdx) return false;
 
@@ -362,7 +363,7 @@ async function doDeckSearch(engine, playerIdx, heroIdx, level, trainingOrt, feld
   void script;
   // v1349: Zonenwahl an EINER Stelle (`engine.abilityZielOrt` — auch
   // customPlacement; verwahrte Abilities, Madame Guillotine).
-  const ort = engine.abilityZielOrt(feld, heroIdx, cardName);
+  const ort = engine.abilityZielOrt(feld, heroIdx, cardName, engine.abilityOrtWunsch(ortVorab));
 
   if (!ort) return false; // No valid zone — shouldn't happen if canAttach was checked
 
@@ -370,9 +371,7 @@ async function doDeckSearch(engine, playerIdx, heroIdx, level, trainingOrt, feld
   if (level === 2) {
     if (feld === playerIdx) engine.verbraucheAbilityAnlegen(playerIdx, heroIdx);
     else {
-      // Geliehener Held: sein Anlegen dieses Zuges ist die Styx-Marke.
-      const h = hps.heroes?.[heroIdx];
-      if (h) h._abilityZug = engine.gs.turn;
+      engine.verbraucheAbilityAnlegen(playerIdx, heroIdx, feld);   // geliehener Held: sein Anlegen dieses Zuges steht am Helden
     }
   }
 

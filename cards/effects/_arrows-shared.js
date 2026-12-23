@@ -274,6 +274,8 @@ function applyArrowsBeforeDamage(engine, source, target, hookCtx) {
   }
 
   // W49a (Ricochet, Folgetreffer): der Betrag steht fest („half as much as the previous one") — der Pfeil-Bonus steckt schon im Vorgaenger.
+  // Verhinderter/negierter Treffer („no damage": `setAmount(0)`, z. B. Guardian Beast Gou) bleibt 0 — außer ein bereitstehender Elixir of Strength schlägt ohnehin durch.
+  if (hookCtx._verhindert && hookCtx.amount <= 0 && !engine._empoweredStrikeHeld(source, hookCtx.type)) flat = 0;
   if (flat && !hookCtx._kettenFolge) {
     hookCtx.amount = Math.max(0, hookCtx.amount + flat);
     if (hookCtx._kBase !== undefined) hookCtx._kBase += flat;   // W50a: Pfeil-Bonus gehoert zur Basis des Kettenbetrags (Ricochet-Kopf)
@@ -440,7 +442,7 @@ async function clearArmedArrows(engine, pi) {
 //  `ersatz` mitgegeben: spielt der Client die Salve nicht (Animationen aus, Retro, Fehler), spielt er sie selbst ab — „sonst laeuft alles unveraendert".
 const _KETTEN = new WeakMap();   // Held -> Kettenfeld der Pfeile (Verweis; die `negated`-Marken liest `pfeilNamen` erst beim Treffer)
 const PFEIL_SALVE_MS = 1550;     // Dauer der Salve (Wartezeit vor dem HP-Abzug); der letzte Einschlag liegt bei <= 1,41 s
-const PFEIL_SCHILD_EVENTE = new Set(['play_zone_animation', 'play_projectile_animation', 'play_ram_animation', 'play_beam_animation', 'play_weapon_barrage', 'play_screen_shake', 'punch_impact', 'play_pusher_fling', 'play_card_throw']);
+const PFEIL_SCHILD_EVENTE = new Set(['play_zone_animation', 'play_projectile_animation', 'play_ram_animation', 'play_beam_animation', 'play_heinz_laser', 'play_weapon_barrage', 'play_screen_shake', 'punch_impact', 'play_pusher_fling', 'play_card_throw']);
 
 /**
  * Spielt irgendein Teilnehmer (Spieler mit Verbindung, Zuschauer) die Salve? Jeder Client meldet es per `client_fx` ({ salve }); ohne Meldung gilt „ja".

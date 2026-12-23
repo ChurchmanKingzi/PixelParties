@@ -73,6 +73,7 @@ function eligibleFromDeck(engine, pi, nestInst = null) {
     const skript = loadCardEffect(cn);
     // W16d (C03-11): „cannot be summoned from anywhere, except your hand" (Ifrit) - das Nest beschwört aus dem Deck.
     if (skript?.summonOnlyFromHand) continue;
+    if (nestInst && !engine.platzierbar(cn, pi, { seite: engine.physicalSide(nestInst), heroIdx: nestInst.heroIdx, quelle: 'deck', abgang: nestInst })) continue;   // Platzier-Regel; das Nest selbst ist kein Opfer dafür
     // W16d (C03-19): eine Mehrzonen-Kreatur (Land Sharks: „occupies 3 Support Zones") braucht ihre weiteren Zonen FREI - der
     // eigene Platz (hier das Nest) zählt mit, die Nachbarn nicht, wenn sie belegt sind.
     if (skript?.multiZone && nestInst) {
@@ -246,8 +247,8 @@ module.exports = {
      * this one and delete it. This doesn't count as the Creature being
      * defeated."
      *
-     * Nur im EIGENEN Zug — die Kreatur liegt also hoechstens bis zum
-     * Ende der Runde oben, in der sie gelegt wurde.
+     * Am Ende des LAUFENDEN Zugs, auch wenn der Gegner das Nest in seinem
+     * Zug über Singing benutzt hat (Spielgestalter 22.12.2026).
      *
      * Ist die Kreatur inzwischen woanders (gebounct, umgezogen,
      * uebernommen), liegt sie nicht mehr „on top of this one" und wird
@@ -259,7 +260,6 @@ module.exports = {
       const inst = ctx.card;
       if (inst.zone !== ZONES.NESTED) return;
       const pi = inst.controller ?? inst.owner;
-      if (engine.gs.activePlayer !== pi) return;
 
       const oben = nest.coveringInstance(engine, inst);
       if (oben) {
@@ -268,7 +268,7 @@ module.exports = {
           player: engine.gs.players[pi]?.username,
           card: oben.name, nest: CARD_NAME,
         });
-        await nest.deleteWithoutDefeat(engine, oben, { source: CARD_NAME });
+        await nest.deleteWithoutDefeat(engine, oben, { source: CARD_NAME, sourceOwner: pi });
       }
       await nest.reconcile(engine, inst);
     },

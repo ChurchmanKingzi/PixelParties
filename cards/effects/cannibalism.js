@@ -61,8 +61,9 @@ async function tryEat(ctx, deadName, deadOwnerSide) {
   // NaN on strings and silently bails every listener.) Stack length
   // drives the heal level.
   const stack = engine.cardInstances.filter(c =>
-    (feld === ourPi ? (c.controller ?? c.owner) === ourPi : c.owner === feld)   // Styx 28.9.
-    && c.heroIdx === ourHi
+    (ctx._isLizbethMirror ? c.owner === ctx.card.owner
+      : feld === ourPi ? (c.controller ?? c.owner) === ourPi : c.owner === feld)   // Styx 28.9.
+    && c.heroIdx === (ctx._isLizbethMirror ? ctx.card.heroIdx : ourHi)   // geliehen (Lizbeth): der Stapel liegt beim Verleiher
     && engine.istWirksameAbility(c)   // 24.10.: auch in einer Support Zone (Xal)
     && c.name === 'Cannibalism'
     && !c.faceDown);
@@ -85,8 +86,13 @@ async function tryEat(ctx, deadName, deadOwnerSide) {
   // die Regel (Al, 5.9.) lautet „bei 0 das Minimum, ueber der Liste das
   // Maximum". Fuer jede tatsaechlich vorkommende Stufe (1-3) ist das
   // Ergebnis unveraendert.
-  const level = Math.min(stack.length, HEAL_BY_LEVEL.length);
-  const healAmount = scaledByLevel(stack.length, HEAL_BY_LEVEL);
+  // Performance im selben Stapel zählt als Kopie der Ability (je Stapel einmal gezählt; Ability Zone oder Support Zone bei Xal).
+  const stapelAlle = new Set(stack.map(c => engine.abilityStapelVon(c)));
+  let kopien = 0;
+  for (const s of stapelAlle) kopien += s.filter(n => n === 'Cannibalism' || n === 'Performance').length;
+  kopien = Math.max(kopien, stack.length);
+  const level = Math.min(kopien, HEAL_BY_LEVEL.length);
+  const healAmount = scaledByLevel(kopien, HEAL_BY_LEVEL);
 
   // Visual: meat drumstick chomp + green healing particles on the
   // eating Hero. Anchored at the hero zone (zoneSlot: -1) so it

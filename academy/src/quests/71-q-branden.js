@@ -198,7 +198,7 @@ function AFTER(n) {
   // ── der Zettel ──
   if (n === 1) steps.push(
     N("He pulls a page from a school notebook out of his sleeve, folded in four, and flattens it on the table with both hands."),
-    BR("\"Turn sheet. A NEW one. For this.\" He writes GAME ONE at the top, in capitals, with his tongue out."),
+    BR("\"Turn sheet. A NEW one. For this.\" He writes GAME ONE at the top, in capitals, so hard that the pencil squeaks."),
     { when: IS(1, "met"), choice: [
       OPT("\"Where did it go wrong?\"", [
         N("He frowns at the cards for a long time, which for Branden is eleven seconds."),
@@ -282,7 +282,7 @@ scene("q_branden_game2", { background: "student_lounge", steps: [
   AFF("branden", 2, "Beat me fast again"),
   SET("q_branden_P", (s) => nextPrank(s.day)), SET("q_branden_pmiss", 0),
   QUEST.stage(ID, 3),
-  BR("\"Training's not just GAMES.\" He leans over the table and lowers his voice, which for Branden is still quite loud. \"It's TIMING. The big kids know when you're going to do your thing. So they're somewhere ELSE.\""),
+  BR("\"Training's not just GAMES.\" He leans over the table and lowers his voice as far as it goes, which is not far. \"It's TIMING. The big kids know when you're going to do your thing. So they're somewhere ELSE.\""),
   BR("\"So I'm going to practice knowing. On Anni.\"", { when: ANN }),
   BR("\"So I'm going to practice knowing. On Anni. She's on my floor, she's got a red PEN, she does ROUNDS.\"", { when: NOT(ANN) }),
   BR("\"It's a prank. A NICE one. At the Rare Hall, because they've had the shield for THREE YEARS and they need a ding.\""),

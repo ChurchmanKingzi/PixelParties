@@ -42,7 +42,7 @@ function countOtherCreatures(engine, ownerIdx, exceptInstId) {
   for (const inst of engine.cardInstances) {
     if (inst.id === exceptInstId) continue;
     if (inst.controller !== ownerIdx) continue;
-    if (inst.zone !== 'support') continue;
+    if (inst.zone !== 'support' || inst.faceDown) continue;
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
     if (!cd) continue;
     if (!hasCardType(cd, 'Creature')) continue;

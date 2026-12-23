@@ -152,7 +152,7 @@ PUT("enzo", "harbor", ["harbour", 52, 22], AND(NOT(MKT), WDAYS(WED, FRI), H("19:
 PUT("fergus", "inn", ["harbour__3", 5, 9], H("18:00", "22:00"));
 PUT("rosalind", "inn", ["harbour__3", 9, 4], H("18:00", "22:00"));
 PUT("hamish", "bar", ["harbour__1", 10, 4], AND(WDAYS(FRI, SAT), H("18:00", "23:59")));
-PUT("laszlo", "bar", ["harbour__1", 16, 8], AND(NOT(WDAYS(TUE)), H("19:00", "23:59")));                     // der Ecktisch
+PUT("laszlo", "bar", ["harbour__1", 16, 8], AND(NOT(WDAYS(TUE)), (s) => s.day !== 26, H("19:00", "23:59"))); // der Ecktisch (Tag 26: Friday Night Draft, 55b-friday-draft.js)
 PUT("gus", "arcade", ["harbour__2", 16, 5], AND(H("12:00", "23:59"), ARC_LATE));                            // beim Eckautomaten
 PUT("wynn", "arcade", ["harbour__2", 13, 12], AND(TUSA, H("15:00", "21:00")));                              // Preistheke
 T.PUT = PUT; T.busy = busy; T.OPEN_MUL = OPEN_MUL;
@@ -316,9 +316,11 @@ const SHOPS_OPEN = F("town_shops_open");
 // Smug Coins dabei sind. Gibt das Stück über STORY.clothes.give (fehlt clothes.js, wird es in s.vars.clothes_owed vorgemerkt).
 const WEAR_HAS = (s, id) => !!(s.clothes && s.clothes.own && s.clothes.own[id] != null) || ((s.vars || {}).clothes_owed || []).indexOf(id) >= 0;
 // show(s): zusätzliche Bedingung, z. B. ROTA (Tagesauswahl eines Ladens)
+// Mehrzahl-Stücke („They are in your Pockets“), auch für 95-rewards.js
+STORY.clothesPlural = (n) => !!n && !/^a pair\b/i.test(n) && /\b(trousers|shoes|boots|leathers|waders|spikes|leggings|plimsolls|sneakers|loafers|sandals|high-tops|glasses|sunglasses|shades|goggles|bottoms|slippers|clogs|stripes|jeans|chinos|shorts|pants|cut-offs|wings|ears|boppers|headphones)\b/i.test(n);
 const WEAR = (text, price, id, name, steps, show) => O(text, [{ coins: -price },
   { run: (s) => { const C = STORY.clothes; if (C && C.give) C.give(id, s); else { const L = (s.vars.clothes_owed = s.vars.clothes_owed || []); if (L.indexOf(id) < 0) L.push(id); } } },
-  ...(steps || []), { text: "(" + name + ". It is in your Pockets, under Clothes.)" }], { when: (s) => !WEAR_HAS(s, id) && (s.coins || 0) >= price && (!show || show(s)) });
+  ...(steps || []), { text: "(" + name + (STORY.clothesPlural(name) ? ". They are" : ". It is") + " in your Pockets, under Clothes.)" }], { when: (s) => !WEAR_HAS(s, id) && (s.coins || 0) >= price && (!show || show(s)) });
 // Tagesauswahl (Spielgestalter 7.12.2026, viele neue Stücke): von den Stücken in ids, die Rowan noch nicht hat, liegen jeden Tag n
 // andere aus (fester Wechsel nach Tag und Laden). ROTA(ids, n, salt, dayOf) → (id) → show(s); dayOf(s) zählt die Tage (Standard s.day).
 const ROTA = (ids, n, salt, dayOf) => (id) => (s) => {

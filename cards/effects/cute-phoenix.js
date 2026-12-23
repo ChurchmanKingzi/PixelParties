@@ -169,7 +169,7 @@ module.exports = {
       if (c.zone !== 'support') continue;
       if (c.name !== CARD_NAME) continue;
       if ((c.controller ?? c.owner) !== pi) continue;
-      if (c.id === ctx.card.id) continue;
+      if (c.id === ctx.card?.id || engine.faelltGerade?.(c)) continue;   // im selben Schlag besiegt = nicht mehr kontrolliert
       return false;
     }
     return true;
@@ -253,23 +253,36 @@ module.exports = {
         owner: ctx.card.owner, heroIdx: ctx.card.heroIdx, zoneSlot: ctx.card.zoneSlot,
       });
 
+      // Kostenloses Leben zuerst (Spielgestalter 22.12.2026): kehrt sie ohnehin zurück (Extra Life von Trial of Coolness, Loyal Bone Dog — schon gestempelt), wird nicht
+      // nach dem Abwurf gefragt. Beim Elixir of Immortality ist es umgekehrt: erst diese Frage, das Elixir löst nur aus, wenn die Phoenix nicht zurückkehrte (dort geregelt).
+      if (ctx.card._reviveAfterDeath) return;
+
       // Must be defeated by an opponent's card / effect.
       const source = ctx.source;
       const srcOwner = source?.controller ?? source?.owner ?? -1;
-      if (srcOwner < 0 || srcOwner === ctx.cardOwner) return;
+      // „you" = wer die Phoenix beim Tod kontrolliert (gestohlene Phoenix: der Dieb), wie bei Cute Bird.
+      const pi = death.controller ?? ctx.cardOwner;
+      if (srcOwner < 0 || srcOwner === pi) return;
       // Status / burn / poison ticks are excluded by the spec
       // ("opponent's card or effect" reads as direct effects, not the
       // residual ticks of an applied status).
       if (['status', 'burn', 'poison'].includes(ctx.type)) return;
 
       const engine = ctx._engine;
-      const ps = engine.gs.players[ctx.cardOwner];
+      const ps = engine.gs.players[pi];
       if (!ps) return;
+      const feld = engine.physicalSide(ctx.card);
+
+      // „the same Support Zone it occupied before": wird die Zone gerade entfernt (Flying Island), gibt es nichts, wofuer sie zahlen koennte.
+      if (engine.zoneWirdEntfernt(feld, ctx.card.heroIdx, ctx.card.zoneSlot)) return;
+
+      // „You can only control 1": steht inzwischen eine andere da (im selben Schlag hat Cute Bird schon eine geholt), kehrt sie nicht zurück — nicht anbieten.
+      if (engine.nurEinerSchonKontrolliert(pi, CARD_NAME, ctx.card)) return;
 
       // Need at least 2 cards in hand to pay the discard cost.
       if ((ps.hand || []).length < 2) return;
 
-      const confirmed = await engine.promptGeneric(ctx.cardOwner, {
+      const confirmed = await engine.promptGeneric(pi, {
         type: 'confirm',
         title: CARD_NAME,
         message: `${CARD_NAME} was defeated! Discard 2 cards to revive at full HP in the same Support Zone?`,
@@ -282,20 +295,28 @@ module.exports = {
 
       // Pay 2 discards. The standard force-discard prompt lets the
       // player pick — `selfInflicted: true` skips first-turn shield.
-      await engine.actionPromptForceDiscard(ctx.cardOwner, 2, {
-      costFor: CARD_NAME,          // ★ v1041: Kosten-Abwurf-Lernkanal
-      costKind: 'protect',
-        title: `${CARD_NAME} — Discard 2`,
-        source: CARD_NAME,
-        selfInflicted: true,
-      });
+      // Solange die Kosten laufen, ist ihre Zone für sie vorgesehen (`_phoenixPlatz`, s. Cute Bird).
+      const vorherPlatz = engine._phoenixPlatz;
+      engine._phoenixPlatz = { pi, feld, heroIdx: ctx.card.heroIdx, zoneSlot: ctx.card.zoneSlot };
+      try {
+        await engine.actionPromptForceDiscard(pi, 2, {
+          costFor: CARD_NAME,          // ★ v1041: Kosten-Abwurf-Lernkanal
+          costKind: 'protect',
+          title: `${CARD_NAME} — Discard 2`,
+          source: CARD_NAME,
+          selfInflicted: true,
+        });
+      } finally {
+        if (vorherPlatz) engine._phoenixPlatz = vorherPlatz; else delete engine._phoenixPlatz;
+      }
 
       // Stamp the revive flag — the engine's death-batch processor
       // reads `_reviveAfterDeath` after `_untrackCard` and re-summons
       // a fresh instance into the original slot with no on-play hooks.
       ctx.card._reviveAfterDeath = {
         name: ctx.card.name,
-        owner: ctx.card.owner,
+        owner: feld,
+        controller: pi,          // die zurückgekehrte Phoenix gehört weiter dem, der sie kontrollierte und bezahlt hat
         originalOwner: ctx.card.originalOwner,
         heroIdx: ctx.card.heroIdx,
         zoneSlot: ctx.card.zoneSlot,

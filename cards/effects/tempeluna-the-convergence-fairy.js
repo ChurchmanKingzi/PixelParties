@@ -52,7 +52,7 @@ const { gainedNames } = require('./_gained-effects-shared');
 // `_drago-shared` / `_monkee-shared`).
 const {
   TEMPELUNA: CARD_NAME, LUNA, TEMPESTE, GRUNDFEEN,
-  istFeenHeld, andereGrundfeeVon, tempelunaBedingung,
+  istFeenHeld, andereGrundfeenVon, tempelunaBedingung,
 } = require('./_fairy-shared');
 
 /** Freie Support Zones dieses Helden. */
@@ -136,11 +136,25 @@ module.exports = {
   // von „defeat" unterscheidet.
   // Als Vorgabe 29.9.: `pi` = Kontrolleur, `heroOwner` = Brettseite des
   // Aufsteigers; die andere Fee kann in einer anderen Spalte stehen.
-  async payAscensionCost(engine, pi, heroIdx, heroOwner) {
+  /** Mehrere passende Feen (zwei Tempestes …): der Spieler wählt, welche er löscht — vor dem Reaktionsfenster, abbrechbar (Spielgestalter 23.12.2026). */
+  async chooseAscensionCost(engine, pi, heroIdx, heroOwner) {
+    const alle = andereGrundfeenVon(engine, pi, heroIdx, heroOwner ?? pi);
+    if (alle.length <= 1) return alle[0] || {};
+    const ziele = alle.map(a => ({ id: `hero-${a.seite}-${a.idx}`, type: 'hero', owner: a.seite, heroIdx: a.idx, cardName: engine.gs.players[a.seite].heroes[a.idx].name }));
+    const w = await engine.promptEffectTarget(pi, ziele, {
+      title: CARD_NAME, source: CARD_NAME, description: 'Choose the Hero to delete, along with all Abilities attached to it.',
+      confirmLabel: '✨ Ascend!', confirmClass: 'btn-danger', cancellable: true, maxTotal: 1, minRequired: 1, ignoreUntargetable: true, _skipRedirectCheck: true, _skipPostTargetReactions: true,
+    });
+    const id = Array.isArray(w) ? w[0] : w;
+    return id ? (alle.find(a => `hero-${a.seite}-${a.idx}` === id) || null) : null;
+  },
+
+  async payAscensionCost(engine, pi, heroIdx, heroOwner, wahl) {
     const hs = heroOwner ?? pi;
     // ★ Als Ruling 18.9.: die andere Fee darf TOT sein — sie wird
     // ohnehin geloescht. `deleteHero` fragt nur nach dem Namen.
-    const andere = andereGrundfeeVon(engine, pi, heroIdx, hs);
+    const moeglich = andereGrundfeenVon(engine, pi, heroIdx, hs);
+    const andere = moeglich.find(a => a.seite === wahl?.seite && a.idx === wahl?.idx) || moeglich[0];
     if (!andere) return;
 
     // ═══ INSZENIERUNG (Als Vorgabe 18.9.) ══════════════════════════
@@ -200,10 +214,22 @@ module.exports = {
     for (const fee of GRUNDFEEN) engine.grantHeroEffect(pi, heroIdx, fee);
   },
 
+  /**
+   * Abstieg (Audience with a hostile King, Open Invitation, Throne Robber …): die gewonnenen Effekte gehören Tempeluna, nicht der Basisform — sie gehen mit ihr. Die angehängten Feen lagen nur durch
+   * ihren Effekt am Helden und gehen in die Ablage (wie Xals Abilities in Support Zones). Von anderswo Gewonnenes (Night) bleibt.
+   */
+  async onDescendFrom(engine, seite, heroIdx, hero) {
+    const bleibt = new Set(hero._nightGewonnen || []);
+    const feen = engine.cardInstances.filter(c => c.counters?._tempelunaAttached && c.zone === 'support' && engine.physicalSide(c) === seite && c.heroIdx === heroIdx);
+    for (const name of new Set([...GRUNDFEEN, ...feen.map(f => f.name)])) if (!bleibt.has(name)) await engine.revokeHeroEffect(seite, heroIdx, name, 'descended');
+    for (const f of feen) await engine.actionMoveCard(f, 'discard', -1, -1, { sourceName: CARD_NAME, _ignoreCharmSchutz: true });
+  },
+
   // Ascension Bonus: „Add 1 'Fairy' Hero from your deck to your hand"
   async onAscensionBonus(engine, pi, heroIdx, heroOwner) {
     const ps = engine.gs.players[pi];
     if (!ps) return;
+    if (await engine.aufstiegsBonusHandGesperrt(pi, CARD_NAME, 'tempeluna_bonus_handlocked')) return;   // Handsperre (Kazena …): sichtbar fizzeln (Spielgestalter 22.12.2026)
     const cardDB = engine._getCardDB();
     const gesehen = new Set();
     const kandidaten = [];
@@ -251,7 +277,8 @@ module.exports = {
     const hero = ctx.attachedHero ?? engine.gs.players[feld]?.heroes?.[heroIdx];
     if (!hero?.name || hero.hp <= 0) return false;
     // Anlegen geht nur mit freier Zone UND passender Handkarte …
-    const kannAnlegen = freieZonen(engine.gs.players[feld], heroIdx).length > 0
+    const kannAnlegen = engine.gs.hoptUsed?.[heldenSperreKey('hero-effect:tempeluna-attach', pi)] !== engine.gs.turn
+      && freieZonen(engine.gs.players[feld], heroIdx).length > 0
       && anlegbareFeen(engine, pi, heroIdx, feld).length > 0;
     if (kannAnlegen) return true;
     // … aber das Menue steht auch offen, wenn nur ein GEWONNENER
@@ -313,7 +340,7 @@ module.exports = {
         cancellable: true,
         showCard: CARD_NAME,
       });
-      const id = (typeof gewaehlt === 'string') ? gewaehlt : gewaehlt?.id;
+      const id = (typeof gewaehlt === 'string') ? gewaehlt : (gewaehlt?.optionId ?? gewaehlt?.id);
       if (!id || id === 'cancel') return false;
       wahl = id;
     }

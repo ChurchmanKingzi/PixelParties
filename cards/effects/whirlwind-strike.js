@@ -87,15 +87,21 @@ module.exports = {
       // to inspect specific picks can defensively handle the array
       // shape; single-card listeners that only care about the bonus
       // amount can ignore it.
-      const finalAtk = await engine._fireAttackDeclare(attackSource, selectedHeroes, atkDamage);
+      const cardDB = engine._getCardDB();
+      /** „all Creatures in their Support Zones" eines gewählten Helden — nach BRETTSEITE, unter Toras' Deckel (`singleTargetOnly`) keine. */
+      const kreaturenBei = (tgt) => singleTargetOnly ? [] : engine.cardInstances.filter(inst => {
+        if (inst.zone !== 'support' || inst.faceDown || inst.heroIdx !== tgt.heroIdx || engine.physicalSide(inst) !== tgt.owner) return false;
+        const cd = inst.counters?._cardDataOverride || cardDB[inst.name];   // Token-Fassung (Biomancy Token)
+        return !!cd && hasCardType(cd, 'Creature');
+      });
+      // Gemeldet werden ALLE Ziele, Helden wie Creatures (Future Tech Glass Sword: „hits exactly 1 target").
+      const finalAtk = await engine._fireAttackDeclare(attackSource, [...selectedHeroes, ...selectedHeroes.flatMap(t => kreaturenBei(t).map(i => engine.kreaturZiel(i)))], atkDamage);
 
       // ── ANIMATION: spin up on attacker ──
       engine._broadcastEvent('play_zone_animation', {
         type: 'whirlwind_spin', owner: ctx.cardHeroOwner ?? pi, heroIdx, zoneSlot: -1,   // Als Befund 29.9.: Brettseite des Angreifers
       });
       await engine._delay(400);
-
-      const cardDB = engine._getCardDB();
 
       // ── Collect ALL damage targets first, then process ──
       const heroDamageTargets = [];
@@ -107,25 +113,13 @@ module.exports = {
           heroDamageTargets.push({ hero: tgtHero, tgt });
         }
 
-        // Find Creatures in this hero's support zone via cardInstances
-        // Skipped when singleTargetAttack is active — only the hero itself is hit.
-        if (!singleTargetOnly) {
-          for (const inst of engine.cardInstances) {
-            // „Creatures in their Support Zones" = nach BRETTSEITE (`physicalSide`), nicht nach `owner`: eine seitenfremd kontrollierte Kreatur (Elusive Hind
-            // des Wirkers in der Zone des Gegnerhelden) hat `owner` = Wirker und wurde sonst übersprungen. Wie `kreaturZiel`/Chain Lightning.
-            if (engine.physicalSide(inst) !== tgt.owner) continue;
-            if (inst.zone !== 'support') continue;
-            if (inst.heroIdx !== tgt.heroIdx) continue;
-            // Check cardType from DB
-            const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
-            if (!cd || !hasCardType(cd, 'Creature')) continue;
-            allCreatureEntries.push({
-              inst, amount: finalAtk, type: 'attack',
-              source: attackSource, sourceOwner: pi,
-              canBeNegated: true,
-              tgtHeroIdx: tgt.heroIdx,
-            });
-          }
+        for (const inst of kreaturenBei(tgt)) {
+          allCreatureEntries.push({
+            inst, amount: finalAtk, type: 'attack',
+            source: attackSource, sourceOwner: pi,
+            canBeNegated: true,
+            tgtHeroIdx: tgt.heroIdx,
+          });
         }
       }
 

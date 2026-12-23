@@ -90,8 +90,7 @@ function collectFreeZones(engine, pi, cardName) {
   // zählt nicht, ein übernommener Gegnerheld (Paraseed …, `kontrollRechte.beschwoeren`) schon. Zonen tragen `owner` = Brettseite.
   // W62a: mit `cardName` (Alice-Teilung) zählt auch die Zone einer GLEICHNAMIGEN Creature (`beschwoerZonenFuer`).
   const out = [];
-  for (const z of engine.beschwoerZonenFuer(pi, cardName, { nachKontrolle: true })) {
-    if (z.slotIdx >= 3) continue;                       // Insel-Zonen wie bisher nicht
+  for (const z of engine.beschwoerZonenFuer(pi, cardName, { nachKontrolle: true, platzAus: 'discard' })) {
     const h = engine.gs.players[z.owner]?.heroes?.[z.heroIdx];
     if (!h?.name) continue;
     const koTag = h.hp <= 0 ? ' (KO)' : '';
@@ -146,6 +145,7 @@ module.exports = {
       if (!engine.darfAusAblageAufsFeld(cn)) continue;   // v1389
       const cd = cardDB[cn];
       if (!cd || !isSummonablePileCreature(cd) || (cd.level ?? 0) !== TARGET_LEVEL) continue;   // stufe-ok: Kreatur
+      if (!counts[cn] && collectFreeZones(engine, pi, cn).length === 0) continue;
       counts[cn] = (counts[cn] || 0) + 1;
     }
     const galleryCards = Object.entries(counts)
@@ -207,6 +207,8 @@ module.exports = {
       if (!zonenZiel) break;
       const seite = zonenZiel.owner;
 
+      const kosten = await engine.platzKosten(chosenName, seite, destHeroIdx, destSlot, pi, CARD_NAME, { quelle: 'discard' });   // Platzier-Regel: Pflichtkosten der Creature VOR der Entnahme; Abbruch = nichts verändert
+      if (!kosten) { if (placedCount === 0) return false; break; }
       // v1389: Entnahme über die EINE Ablage-Stelle (Sperre, Lethe).
       const ab = await engine.ablageEntnahme(pi, pi, chosenName, { source: CARD_NAME });
       if (!ab) break;
@@ -216,9 +218,10 @@ module.exports = {
       const inst = engine._trackCard(chosenName, seite, 'support', destHeroIdx, destSlot);
       if (seite !== pi) engine.markiereSeitenfremd(inst, pi);   // W16f: Kreatur in der Zone eines übernommenen Helden gehört dem Kontrolleur
       inst.turnPlayed = gs.turn; // Summoning sickness — placed this turn
-      const ablageExtras = engine.ablageLandung(inst, ab, 'place');   // Lethe, SC, Signal
+      const ablageExtras = { ...kosten, ...engine.ablageLandung(inst, ab, 'place') };   // Lethe, SC, Signal
 
-      ps._creaturesSummonedThisTurn = (ps._creaturesSummonedThisTurn || 0) + 1;
+      engine.zaehleBeschwoerung(pi, chosenName);
+      if (await engine.eigenLandungNegiert(inst, pi)) { placedCount++; continue; }   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
       engine._broadcastEvent('summon_effect', {
         owner: seite, heroIdx: destHeroIdx, zoneSlot: destSlot, cardName: chosenName,

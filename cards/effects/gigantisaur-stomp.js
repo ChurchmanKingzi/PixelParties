@@ -19,14 +19,15 @@
 //  === gs.turn`.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, heldSeite } = require('./_hooks');
 
 const CARD_NAME = 'Gigantisaur Stomp';
 const HOST_MIN_MAX_HP = 400;
 const DAMAGE = 150;
 
-function _hoptKey(pi, heroIdx) {
-  return `gigantisaur-stomp:${pi}:${heroIdx}`;
+// Schlüssel je Held: Brettseite + Platz (ein übernommener Held und der eigene am gleichen Platz sind zwei Heroes).
+function _hoptKey(pi, seite, heroIdx) {
+  return `gigantisaur-stomp:${pi}:${seite}:${heroIdx}`;
 }
 
 /**
@@ -35,11 +36,11 @@ function _hoptKey(pi, heroIdx) {
  * `counters.maxHp ?? cd.hp` — same pattern Healing Potion / Bone Dog
  * use for HP comparisons.
  */
-function _heroHasBigCreature(engine, pi, heroIdx) {
+function _heroHasBigCreature(engine, seite, heroIdx) {
   const cardDB = engine._getCardDB();
   for (const inst of engine.cardInstances) {
-    if (inst.zone !== 'support') continue;
-    if ((inst.controller ?? inst.owner) !== pi) continue;
+    if (inst.zone !== 'support' || inst.faceDown) continue;
+    if (engine.physicalSide(inst) !== seite) continue;   // „in its Support Zones": Brettseite, egal wer die Kreatur kontrolliert
     if (inst.heroIdx !== heroIdx) continue;
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
     if (!cd || !hasCardType(cd, 'Creature')) continue;
@@ -70,8 +71,9 @@ module.exports = {
    */
   canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
     if (!engine) return true;
-    if (gs.hoptUsed?.[_hoptKey(pi, heroIdx)] === gs.turn) return false;
-    return _heroHasBigCreature(engine, pi, heroIdx);
+    const seite = heldSeite(gs, pi, heroIdx);
+    if (gs.hoptUsed?.[_hoptKey(pi, seite, heroIdx)] === gs.turn) return false;
+    return _heroHasBigCreature(engine, seite, heroIdx);
   },
 
   /**
@@ -85,13 +87,9 @@ module.exports = {
     if (!engine) return true;
     const ps = gs.players[pi];
     if (!ps) return false;
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      const h = ps.heroes[hi];
-      if (!h?.name || h.hp <= 0) continue;
-      if (gs.hoptUsed?.[_hoptKey(pi, hi)] === gs.turn) continue;
-      if (_heroHasBigCreature(engine, pi, hi)) return true;
-    }
-    return false;
+    return engine.heroesControlledBy(pi).some(({ physOwner, heroIdx, hero }) => hero.hp > 0
+      && gs.hoptUsed?.[_hoptKey(pi, physOwner, heroIdx)] !== gs.turn
+      && _heroHasBigCreature(engine, physOwner, heroIdx));
   },
 
   hooks: {
@@ -100,17 +98,18 @@ module.exports = {
       const gs = engine.gs;
       const pi = ctx.cardOwner;
       const heroIdx = ctx.cardHeroIdx;
+      const seite = ctx.cardHeroOwner ?? pi;
       const ps = gs.players[pi];
       if (!ps) { gs._spellCancelled = true; return; }
 
       // Re-check the cast condition at resolve-time (state can shift
       // between hand-play and resolution via interrupt chains).
-      if (!_heroHasBigCreature(engine, pi, heroIdx)) {
+      if (!_heroHasBigCreature(engine, seite, heroIdx)) {
         gs._spellCancelled = true;
         engine.log('stomp_fizzle', { reason: 'no_host_creature', player: ps.username });
         return;
       }
-      if (gs.hoptUsed?.[_hoptKey(pi, heroIdx)] === gs.turn) {
+      if (gs.hoptUsed?.[_hoptKey(pi, seite, heroIdx)] === gs.turn) {
         gs._spellCancelled = true;
         engine.log('stomp_fizzle', { reason: 'hopt_used', player: ps.username, heroIdx });
         return;
@@ -134,7 +133,7 @@ module.exports = {
       // pre-damage) so a cancelled target prompt doesn't burn the
       // turn slot.
       if (!gs.hoptUsed) gs.hoptUsed = {};
-      gs.hoptUsed[_hoptKey(pi, heroIdx)] = gs.turn;
+      gs.hoptUsed[_hoptKey(pi, seite, heroIdx)] = gs.turn;
 
       // Giant dinosaur leg crashes down from above the screen onto the
       // target's slot. The client renders this as a colossal scaly

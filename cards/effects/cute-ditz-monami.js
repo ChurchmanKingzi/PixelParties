@@ -58,7 +58,7 @@ function cuteHandCards(engine, pi) {
 function freieZonenDesHelden(engine, pi, heroIdx, seite = pi, cardName = null) {
   // Kontrolle statt Seite (Styx 28.9.): Zonen tragen `owner` (physische Seite).
   // W62a: mit `cardName` zaehlt auch die Zone einer GLEICHNAMIGEN Creature (Alice-Teilung, `beschwoerZonenFuer`).
-  return engine.beschwoerZonenFuer(pi, cardName, { nachKontrolle: true })
+  return engine.beschwoerZonenFuer(pi, cardName, { nachKontrolle: true, platzAus: 'hand' })
     .filter(z => z.owner === seite && z.heroIdx === heroIdx);
 }
 

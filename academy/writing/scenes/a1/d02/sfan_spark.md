@@ -31,13 +31,13 @@ Faul und neckend, am Tisch flach und genau; sie lobt nur, was Rowan wirklich get
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~1294 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (6, zusammen ~1295 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `sfan_spark` — 55f-saoirse-fan.js:113 · ~720 Wörter
 - `sfan_spark_arena` — 55f-saoirse-fan.js · ~0 Wörter
 - `sfan_spark_boat` — 55f-saoirse-fan.js · ~0 Wörter
 - `sfan_spark_find` — 55f-saoirse-fan.js · ~0 Wörter
 - `sfan_after` — 55f-saoirse-fan.js:196 · ~79 Wörter
-- `sfan_verdict` — 55f-saoirse-fan.js:216 · ~495 Wörter
+- `sfan_verdict` — 55f-saoirse-fan.js:216 · ~496 Wörter
 
 **Auslöser:**
 - Ereignis `sfan_spark_arena` → `sfan_spark_arena` 15:05–17:30
@@ -82,5 +82,5 @@ Faul und neckend, am Tisch flach und genau; sie lobt nur, was Rowan wirklich get
 **Figuren (Anzahl Redezeilen):** saoirse (27), rox (3)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `saoirse_fan` → Logik in 55f-saoirse-fan.js, Logik in 93-talk-g4.js, Logik in 93-talk-g5.js
+- `saoirse_fan` → `bt_induction` (Tag 23–26, „Aufnahme ins Battle Team“), Logik in 55f-saoirse-fan.js, Logik in 93-talk-g4.js, Logik in 93-talk-g5.js
 <!-- GEN:END -->

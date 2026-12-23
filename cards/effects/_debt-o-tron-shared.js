@@ -178,11 +178,12 @@ function modelBase(cardName, opts = {}) {
       const ps = gs.players[playerIdx];
       if (!ps) return false;
       if (!isInDebt(ps)) return false;                    // „less than 0 Gold"
-      if (deletableHandIndices(ps, cardName).length < MODEL_HAND_COST) return false;
+      // Item Lock kostet seine eigene Handkarte ZUERST: danach muss noch eine für das Modell da sein (Spielgestalter 22.12.2026: mit nur 2 Handkarten nicht spielbar).
+      if (deletableHandIndices(ps, cardName).length < MODEL_HAND_COST + (ps.itemLocked ? 1 : 0)) return false;
       if (oncePerTurn && gs.hoptUsed?.[hoptKey(playerIdx)] === gs.turn) return false;
       if (opts.onlyOneAtATime && engine) {
         const schonDa = (engine.cardInstances || []).some(
-          i => i.name === cardName && (i.controller ?? i.owner) === playerIdx && i.zone === 'support');   // Kontrolle statt Seite (Styx 28.9.)
+          i => i.name === cardName && (i.controller ?? i.owner) === playerIdx && i.zone === 'support' && !i.faceDown);   // Kontrolle statt Seite (Styx 28.9.)
         if (schonDa) return false;
       }
       return true;

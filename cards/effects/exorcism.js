@@ -184,8 +184,9 @@ module.exports = {
       const ziel = id && ziele(engine, pi, heroIdx).find(z => z.id === id);
       if (!ziel) {
         // UMGELENKT (Martyry, Anti-Magnet …): das Umleitungsziel stand nicht in der Zielliste (kein Anhängsel/Status zum Entfernen). Der Zauber löst dort trotzdem auf — und findet nichts.
-        // Ein Abbruch (`_spellCancelled`) gäbe die Karte zurück auf die Hand und liesse die Aktion stehen, während die Reaktionskarte des Gegners schon verbraucht ist.
-        if (id && !liste.some(z => z.id === id)) {
+        // Ebenso, wenn eine Reaktion das Entfernbare inzwischen wegnahm (Castling auf dem Träger). Ein Abbruch (`_spellCancelled`) gäbe die Karte zurück auf die Hand und liesse die Aktion
+        // stehen, während die Reaktionskarte des Gegners schon verbraucht ist.
+        if (id) {
           engine.log('exorcism_redirected_nothing', { player: ps.username, target: id });
           engine.sync();
           return;
@@ -195,7 +196,7 @@ module.exports = {
 
       const tHero = ziel.type === 'hero' ? gs.players[ziel.owner]?.heroes?.[ziel.heroIdx] : null;
       const tInst = ziel.type === 'hero' ? null : ziel.cardInstance;
-      if (ziel.type === 'hero' ? !(tHero?.name && tHero.hp > 0) : !(tInst && tInst.zone === 'support')) { gs._spellCancelled = true; return; }
+      if (ziel.type === 'hero' ? !(tHero?.name && tHero.hp > 0) : !(tInst && tInst.zone === 'support')) return;   // Ziel nach der Wahl weg: gespielt, findet nichts
 
       // ── Charme Lv3: „It and its Support Zones are unaffected by other cards and effects" — der Zauber löst auf, entfernt aber nichts (auch nicht bei Decay Magic 2: „unaffected" ≠ „verhindert"). ──
       if (engine.heroZonenGeschuetzt?.(ziel.owner, ziel.heroIdx)) {
@@ -316,12 +317,17 @@ module.exports = {
 
       // ── Ausführen: Anhängsel in die Ablage ──
       const abgeworfen = [];
-      for (const z of weg) {
-        const inst = z.cardInstance;
-        if (inst.zone !== 'support') continue;
-        const ok = await engine.sendBoardCardToDiscard(inst, { source: quelle, sourceName: CARD_NAME, sourceOwner: pi });
-        if (ok || inst.zone !== 'support') abgeworfen.push(z.cardName);
-      }
+      const negiertVor = engine.zerstoerungenNegiert;
+      engine.beginDestroyScope(weg.length);   // mehrere Karten: kein Enhanced Guard Dog
+      try {
+        for (const z of weg) {
+          const inst = z.cardInstance;
+          if (inst.zone !== 'support') continue;
+          const ok = await engine.sendBoardCardToDiscard(inst, { source: quelle, sourceName: CARD_NAME, sourceOwner: pi, unnegierbar: hart });
+          if (ok || inst.zone !== 'support') abgeworfen.push(z.cardName);
+        }
+      } finally { engine.endDestroyScope(); }
+      if (engine.zerstoerungenNegiert > negiertVor) { engine.sync(); return; }   // Enhanced Guard Dog: die ganze Karte ist negiert, auch die Reinigung
 
       // ── Ausführen: Status entfernen ──
       const geheilt = [];
@@ -364,7 +370,7 @@ module.exports = {
       const hero = promptData.targetName;
       const ich = promptData._exorcismPi ?? engine._cpuPlayerIdx;
       const eigener = engine.heroesControlledBy(ich).some(({ hero: h }) => h?.name === hero)
-        || engine.cardInstances.some(c => c.zone === 'support' && c.name === hero && engine.kontrolleurVon(c) === ich);
+        || engine.cardInstances.some(c => c.zone === 'support' && !c.faceDown && c.name === hero && engine.kontrolleurVon(c) === ich);
       if (promptData.type === 'optionPicker') return { optionId: eigener ? 'remove' : 'keep' };   // einzelner Status (Ruling Al 26.10.)
       const alle = (promptData.statuses || []).map(s => s.key);
       return { selectedStatuses: eigener ? alle : [] };

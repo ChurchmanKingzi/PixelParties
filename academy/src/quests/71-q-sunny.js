@@ -137,6 +137,8 @@ const NEXT_SLOT = (s) => { if (!AT_STAGE(2)(s) || TN(s) >= MAXN) return null; le
 // Zeiten (Sekunden): ihre alte Zeit (umgerechnet), der Alleingang, Start (Minuten: mit Noors Stillwasser 06:12, sonst 06:05)
 const OLD = 1420, SOLO = 1460;
 const AT = (s) => V(s, "q_sunny_at") || (F("q_sunny_tide")(s) ? 372 : 365);
+// Startzeit in Worten; mit gerechneter Strömung je Sturm-Verschiebung sechs Minuten später (q_sunny_race, Zweig storm)
+const AT_PAST = (s) => AT(s) === 365 ? "Five past six" : cap(WORDS(AT(s) - 360)) + " minutes past six";
 const HHMM = (m) => WORDS(Math.floor(m / 60)) + " " + (m % 60 < 10 ? "oh-" + WORDS(m % 60) : WORDS(m % 60));
 const SHPEN = (s) => { const x = SH(s); return x <= 0 ? 0 : x === 1 ? 4 : 10; };
 const BASE = (s) => SOLO - Math.min(24, GAIN(s)) + SHPEN(s) - (F("q_sunny_tide")(s) ? 8 : 0);
@@ -271,6 +273,7 @@ scene("q_sunny_start", {
         SU("\"…Deal. Never alone. It's my own rule; I say it forty times a day.\" She holds out a wet hand, and you shake on it."),
         AFF("sunny", 1, "Made me promise")]),
       OPT("\"I can't row.\"", [
+        { flag: "q_sunny_cant_row" },
         SU("\"Then you'll learn by Sunday. Captain Stroud's got a tender and a day off, and he likes me.\""),
         AFF("sunny", 1, "Told me straight")], { hint: "Honest" }),
       OPT("\"Why me?\"", [
@@ -299,10 +302,11 @@ scene("q_sunny_abel", {
     AB("\"One rower, one swimmer.\" He counts you both with a finger. \"Two. I can steer by two.\""),
     AB("\"Captain Abel Stroud. I brought you over, lad. You won't remember; everybody's green on the ferry.\"", { when: NOT(MT("abel")), alias: "The captain" }),
     IF(NOT(MT("abel")), MET("abel", "Captain Abel Stroud")),
-    SU("\"Morning, Captain! He can't row. I told him you're the best there is.\"", { when: NOT(HOSTED) }),
+    SU("\"Morning, Captain! He can't row. I told him you're the best there is.\"", { when: (s) => !HOSTED(s) && !!s.flags["q_sunny_cant_row"] }),
+    SU("\"Morning, Captain! I haven't asked him if he can row. I thought you'd just look at him and know.\"", { when: (s) => !HOSTED(s) && !s.flags["q_sunny_cant_row"] }),
     N("Sunny waits until he has finished counting before she says good morning.", { when: HOSTED }),
     SU("\"Good morning, Captain. He can't row yet. I told him you would teach him.\"", { when: HOSTED }),
-    AB("\"Can't row.\" He looks at you, then at the tender, fondly. \"I'll not lend her to a man who can't hold a line.\""),
+    AB((s) => (!HOSTED(s) && !s.flags["q_sunny_cant_row"] ? "\"He can't row.\"" : "\"Can't row.\"") + " He looks at you, then at the tender, fondly. \"I'll not lend her to a man who can't hold a line.\""),
     N("He sends you out alone to the green buoy and back, and stands on the quay with his hands behind his back."),
     { choice: [
       OPT("Fix your eyes on the stern and the quay behind it, and pull even.", [
@@ -665,7 +669,7 @@ scene("q_sunny_race", {
     N("At the top of the slip stands a girl you don't know, very upright, with a clipboard, a pencil, and a stopwatch on a ribbon.", { when: AND(UP("noor"), NOT(NOOR_KNOWN)) }),
     NO("\"Noor Al-Sayed. Her roommate. Today, her timekeeper.\"", { when: AND(UP("noor"), NOT(NOOR_KNOWN)) }),
     IF(AND(UP("noor"), NOT(NOOR_KNOWN)), MET("noor", "Noor Al-Sayed")),
-    NO((s) => "\"The start list.\" She holds it up. One name: S. ALDANE. \"" + (F("q_sunny_tide")(s) ? "Twelve minutes past six" : "Five past six") + ", by my watch and yours. We set them together. Now, please.\"", { when: UP("noor") }),
+    NO((s) => "\"The start list.\" She holds it up. One name: S. ALDANE. \"" + AT_PAST(s) + ", by my watch and yours. We set them together. Now, please.\"", { when: UP("noor") }),
     N("You set the watches together, hers and Sunny's, to the second.", { when: UP("noor") }),
     // Baylee mit dem Handtuch
     { show: "baylee", when: UP("baylee") },
@@ -676,7 +680,7 @@ scene("q_sunny_race", {
     N("On the ridge of the boathouse roof, barefoot, with a mug, sits a red-haired girl you've seen about the harbor.", { when: AND(UP("saoirse"), NOT(MT("saoirse"))) }),
     SAO("\"Go on, so! I've the best seat in the house and I want a show, pet.\"", { when: UP("saoirse") }),
     // Hinausrudern
-    N("You row Sunny out round the point. She sits in the bow with her goggles round her neck and says nothing at all, which is how you know."),
+    N("You row Sunny out round the point. She sits in the bow with her goggles round her neck and says nothing at all."),
     // Noor, Baylee und Saoirse bleiben am Slip: die Bühne gehört an der Landzunge nur Sunny
     { clear: true },
     { bg: "lighthouse" },
@@ -865,7 +869,7 @@ scene("q_sunny_race", {
       + ". I'm going to hate every one of them, and every hour in them, and I'm telling you now so you know it isn't about you.\""; }, { when: NOT(HOSTED) }),
     N("She looks at the swell for a long time, quite still.", { when: HOSTED }),
     SU("\"Next Saturday, then. There is time.\"", { when: HOSTED }),   // als Wirt erst ab Tag 27: immer eine Woche
-    SU("\"Noor's redone the sums already. Six eighteen. She did them in bed. In pen.\"", { when: AND(F("q_sunny_tide"), UP("noor")) }),
+    SU((s) => "\"Noor's redone the sums already. " + cap(HHMM(AT(s))) + ". She did them in bed. In pen.\"", { when: AND(F("q_sunny_tide"), UP("noor")) }),
     { flag: "q_sunny_postponed" },
     N("She goes up the shingle at a walk, which for Sunny is a kind of shouting.", { when: NOT(HOSTED) }),
     N("She goes up the shingle at a walk.", { when: HOSTED }),

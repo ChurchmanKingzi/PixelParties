@@ -72,7 +72,7 @@ function kopienAngebot(engine, pi, feld, heroIdx, treffer) {
     const cd = db[name];
     if (!cd || !hasCardType(cd, 'Creature') || hasCardType(cd, 'Token') || cd.subtype === 'Token') continue;
     if (isArtifactCreature(cd) || !isOwnSideSummonableCreature(cd, name)) continue;
-    if (loadCardEffect(name)?.summonOnlyViaOwnEffect) continue;
+    if (loadCardEffect(name)?.summonOnlyViaOwnEffect || loadCardEffect(name)?.summonOnlyFromHand) continue;   // eine Kopie von außerhalb kann beides nicht
     if (!engine.isCreatureSummonable(name, feld, heroIdx, { beschwoerer: pi })) continue;
     if (zonenFuer(engine, pi, feld, heroIdx, name).length === 0) continue;
     seen.add(name);

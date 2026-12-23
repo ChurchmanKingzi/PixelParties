@@ -7,6 +7,8 @@
 //  animation → draw replacements.
 // ═══════════════════════════════════════════
 
+const { drawBlockedFor, tuscanArtistHinweis } = require('./_draw-block-shared');
+
 module.exports = {
   // Mischt aus HAND bzw. ABLAGE ins eigene Deck zurueck. Von
   // Distracting Crystal gesperrt und von Hatusbal, the Leader of
@@ -18,7 +20,9 @@ module.exports = {
 
   // Distracting Crystal fuer JEDEN Weg (auch Leih-/Kopierwege wie Skeleton Wizard, Dajan, Tuscan Mystic, die nur diese Bedingung lesen).
   canActivate(gs, pi, engine) {
-    return !(engine && require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi));
+    if (!engine) return true;
+    if (drawBlockedFor(engine, pi)) return false;   // „You cannot draw": nicht spielbar (Spielgestalter 22.12.2026)
+    return !require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi);
   },
   // W64b: kein `deferBroadcast` mehr — der Auftritt kommt zentral (`commitAppearance()` unten).
 
@@ -54,18 +58,29 @@ module.exports = {
       return true;
     }
 
-    const result = await engine.promptGeneric(pi, {
-      type: 'handPick',
-      title: 'Horn in a Bottle',
-      description: `Select any number of cards to shuffle back into your deck. You'll draw that many + 1.`,
-      eligibleIndices,
-      maxSelect: eligibleIndices.length,
-      minSelect: 0,
-      confirmLabel: '🔄 Shuffle & Draw!',
-      cancellable: true,
-    });
-
-    if (!result || result.cancelled) return { cancelled: true };
+    // Tuscan Artist negiert NUR das Ziehen (genau 2 oder 3 Karten), das Zurückmischen läuft (Spielgestalter 22.12.2026, wie Leadership): vorher warnen, „Back" führt zur Auswahl zurück.
+    let result;
+    for (;;) {
+      result = await engine.promptGeneric(pi, {
+        type: 'handPick',
+        title: 'Horn in a Bottle',
+        description: `Select any number of cards to shuffle back into your deck. You'll draw that many + 1.`,
+        eligibleIndices,
+        maxSelect: eligibleIndices.length,
+        minSelect: 0,
+        confirmLabel: '🔄 Shuffle & Draw!',
+        cancellable: true,
+      });
+      if (!result || result.cancelled) return { cancelled: true };
+      const hinweis = tuscanArtistHinweis(engine, pi, (result.selectedCards || []).length + 1);
+      if (!hinweis) break;
+      const frage = await engine.promptGeneric(pi, {
+        type: 'confirm', title: 'Horn in a Bottle', message: `${hinweis} Shuffle anyway?`,
+        confirmLabel: '🔄 Shuffle!', cancelLabel: 'Back', cancellable: true, _nutzlos: true,
+      });
+      if (engine._confirmSaidYes(frage)) break;
+      if (engine.isCpuPlayer?.(pi) || engine._inMctsSim || engine._fastMode) return { cancelled: true };
+    }
 
     // Reveal card to opponent now that the player has committed
     engine.commitAppearance();
@@ -76,7 +91,6 @@ module.exports = {
     // Ausserhalb des Blocks, weil das Protokoll unten beides zeigt:
     // die AUSWAHL (`count`) und das, was wirklich zurueckging.
     let totalReturned = 0;
-
     if (count > 0) {
       // Sort indices descending so splicing doesn't shift later indices
       const sortedByIdx = [...selectedCards].sort((a, b) => b.handIndex - a.handIndex);

@@ -89,6 +89,7 @@ const { inFlightSpellMultiset } = require('./_log-scan-shared.js');
 
 const { payRebelliokaiCost } = require('./_rebelliokai-shared');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
+const { ablagePlatz } = require('./_future-tech-shared');   // auch eine Prototypes, die gerade so heißt, bezahlt die Kosten
 
 const CARD_NAME = 'Tengu Windstorm';
 const COST_NAME = 'Rebelliokai Terror Tengu';
@@ -100,14 +101,14 @@ const COST_NAME = 'Rebelliokai Terror Tengu';
  * Cosmic Malfunction, etc.). Skips immovable cards and dedupes
  * ability stacks to their top entry.
  */
-function _collectBoardTargets(gs, engine) {
+function _collectBoardTargets(gs, engine, pi) {
   const targets = [];
   const seen = new Set();
   for (const inst of engine.cardInstances) {
     if (inst.zone === 'hand' || inst.zone === 'discard'
         || inst.zone === 'deleted' || inst.zone === 'hero'
         || inst.zone === 'deck') continue;
-    if (inst.counters?.immovable) continue;
+    if (inst.counters?.immovable || engine.isOmniImmune?.(inst, pi)) continue;   // auch „unaffected by all cards and effects" (Cardinal Beasts)
     if (seen.has(inst.id)) continue;
     seen.add(inst.id);
 
@@ -202,6 +203,11 @@ function _collectBoardTargets(gs, engine) {
 async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sourceName, opts = {}) {   // `opts.flightStyle` (Standard 'windstorm'; `null` = Standardflug) / `opts.delayMs` (Standard 1200) — Expedition nutzt den Baustein
   const gs = engine.gs;
   if (inst.counters?._skulltop) return false;   // Skulltop Castle: markierte Karten können nicht ins Deck gemischt werden
+  // „Unaffected by all cards and effects" (Cardinal Beasts, Golden Wings gegen den Gegner): bleibt liegen, wie bei `actionMoveCard`.
+  if (inst.zone === 'support' && engine.isOmniImmune?.(inst, opts.sourceOwner)) {
+    engine.log('cardinal_immune_block', { card: inst.name, by: sourceName, action: 'return_to_deck' });
+    return false;
+  }
   // ORIGINAL owner — not the current controller. A charmed/stolen
   // card must return to the player who originally owned it (Charme
   // Lv3 / Deepsea Succubus / similar control-flip effects mutate
@@ -312,6 +318,7 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
     fromOwner: inst.owner,
     toOwner: owner,
     toZone: 'deck',
+    ...(typeof opts.sourceOwner === 'number' ? { source: { name: sourceName, owner: opts.sourceOwner }, sourceOwner: opts.sourceOwner } : {}),   // Verursacher (`entferntVon`: Shroomasaur, Bluff)
     _skipReactionCheck: true,
   });
 
@@ -325,6 +332,7 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
     engine.returnToPile(owner, 'hand', inst.name);   // Stapel-Schicht (kein direktes Push)
     engine._trackCard(inst.name, owner, 'hand');
     engine.log('card_added_to_hand', { player: ownerPs.username, card: inst.name, by: 'Homecoming' });
+    if (fromZone === 'support') engine._rueckgabeNachUmleitung(owner, { inst, seite: engine.physicalSide(inst), heroIdx: fromHeroIdx, slot: fromZoneSlot, zone: 'support' }, 'Homecoming');
   } else if (istToken) {
     // W5a (A06-23, Al 14.10.2026): ein Token ist ein legales Ziel, verschwindet aber vollstaendig (kommt nie ins Deck);
     // eine echte Karte darunter (Biomancy-/Boulder-Token) wird gelöscht.
@@ -399,6 +407,8 @@ function isFirstActionThisTurn(engine, playerIdx) {
     const entry = entries[i];
     if (entry.turn !== currentTurn) continue;
     if (entry.player !== playerName) continue;
+    // Gespielte Artifacts und Potions (`card_played` vom Server) sind keine Actions.
+    if (entry.type === 'card_played' && ['Artifact', 'Potion'].includes(engine._getCardDB()[entry.card]?.cardType)) continue;
     if (ALWAYS_ACTION_TYPES.has(entry.type)) {
       if ((entry.type === 'spell_played' || entry.type === 'immediate_action')
           && inFlight[entry.card] > 0) { inFlight[entry.card]--; continue; }
@@ -441,7 +451,8 @@ module.exports = {
     // Ablage-Ausgangssperre (Staff of the Teleporter, nicht bezahlte Eye-of-Ren-Sperre — beide hart): `payRebelliokaiCost` zahlt synchron — die Kosten wären unzahlbar (Spielgestalter-Entscheidung 18.11.2026:
     // ein gesperrter Weg ist nicht wählbar; hier ist es der einzige Weg → Karte nicht spielbar, statt wirkungslos auf der Hand zu bleiben).
     if (engine && ablageAusgangGesperrt(engine, pi)) return false;
-    return (ps?.discardPile || []).indexOf(COST_NAME) >= 0;
+    if (engine && _collectBoardTargets(gs, engine, pi).length === 0) return false;   // kein Ziel
+    return ablagePlatz(gs, pi, COST_NAME) >= 0;
   },
 
   // ★ W4b (Al, Welle 4): die Kosten („Delete 1 … from your discard pile to play this card") werden VOR dem Reaktionsfenster
@@ -454,9 +465,9 @@ module.exports = {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     const ps = engine.gs.players[pi];
-    if (!ps || (ps.discardPile || []).indexOf(COST_NAME) < 0) return false;
+    if (!ps || ablagePlatz(engine.gs, pi, COST_NAME) < 0) return false;
     // Ohne legales Ziel wird nichts bezahlt (wie bisher: „no legal targets → no cost paid").
-    if (_collectBoardTargets(engine.gs, engine).length === 0) {
+    if (_collectBoardTargets(engine.gs, engine, pi).length === 0) {
       engine.log('tengu_windstorm_fizzle', { player: ps.username, reason: 'no_targets' });
       return false;
     }
@@ -487,7 +498,7 @@ module.exports = {
       // Cancellable here — if the player backs out before confirming,
       // the cost has not yet been paid and Terror Tengu stays in
       // discard.
-      const boardTargets = _collectBoardTargets(gs, engine);
+      const boardTargets = _collectBoardTargets(gs, engine, pi);
       if (boardTargets.length === 0) {
         // Nothing to bounce. The Spell has not committed yet (no target
         // selected, so the cost path was never reached) — refund the
@@ -533,7 +544,7 @@ module.exports = {
         abbruch();
         return;
       }
-      if (targetInst.counters?.immovable) {
+      if (targetInst.counters?.immovable || engine.isOmniImmune?.(targetInst, pi)) {
         // Immovable target — refund (no cost paid yet).
         abbruch();
         engine.log('tengu_windstorm_blocked', {
@@ -547,7 +558,7 @@ module.exports = {
       // discard. Defensive re-check guards against a parallel reaction
       // having moved Tengu during the target prompt.
       if (!vorab) {
-        if ((ps.discardPile || []).indexOf(COST_NAME) < 0) {
+        if (ablagePlatz(gs, pi, COST_NAME) < 0) {
           gs._spellCancelled = true;
           return;
         }

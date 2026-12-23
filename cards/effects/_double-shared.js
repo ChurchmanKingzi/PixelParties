@@ -26,10 +26,10 @@ const istDoppelSpell = (cd) => istDoppel(cd, 'Spell');
 const istDoppelKreatur = (cd) => istDoppel(cd, 'Creature');
 const doppelSpellName = (engine, name) => istDoppelSpell(engine._getCardDB()[name]);
 
-/** Kontrolliert `pi` bereits eine offene Kopie von `name` auf dem Brett? */
+/** Kontrolliert `pi` bereits eine offene Kopie von `name` auf dem Brett? (Eine, die gerade besiegt wird, zählt nicht mehr: `engine.faelltGerade`.) */
 function kontrolliert(engine, pi, name) {
   return (engine.cardInstances || []).some(c =>
-    (engine.instHatName ? engine.instHatName(c, name) : c.name === name) && c.zone === 'support' && !c.faceDown && (c.controller ?? c.owner) === pi);   // W73c: auch ein Zusatzname (Shroomasaur) zählt
+    (engine.instHatName ? engine.instHatName(c, name) : c.name === name) && c.zone === 'support' && !c.faceDown && (c.controller ?? c.owner) === pi && !engine.faelltGerade?.(c));   // W73c: auch ein Zusatzname (Shroomasaur) zählt
 }
 
 module.exports = { istDoppel, istDoppelSpell, istDoppelKreatur, doppelSpellName, kontrolliert, sofortAusHandBeschwoeren };

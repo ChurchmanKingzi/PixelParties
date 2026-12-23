@@ -192,7 +192,7 @@ module.exports = {
       // Loyal lands on Orthos).
       const placed = await engine.summonCreatureWithHooks(
         pickedLoyal, destOwner, destHero, destSlot,
-        { source: CARD_NAME, hookExtras: { _isNormalSummon: true },
+        { source: CARD_NAME, fromHand: true, alsZusatzaktion: true, hookExtras: { _isNormalSummon: true },
           controller: pi },   // Kontrolle statt Seite (Styx 28.9.): Feldseite + Kontrolleur
       );
       if (!placed) {

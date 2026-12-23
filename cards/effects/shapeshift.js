@@ -2,8 +2,9 @@
 //  CARD EFFECT: "Shapeshift"
 //  Spell (Summoning Magic Lv0, Normal)
 //
-//  Pick one of your own Creatures on the board,
-//  then pick a different-named Creature with
+//  Pick a Creature in the Support Zones of a Hero
+//  you control (also a Hero you took control of,
+//  see `heldenZonen` in _deepsea-shared.js), then pick a different-named Creature with
 //  level ≤ that Creature's from your hand. The
 //  two are swapped atomically — bounced creature
 //  flies to hand, new creature flies in, new
@@ -56,21 +57,21 @@ function _instLevel(engine, inst) {
 function _hasOldCreatureWithReplacement(engine, pi) {
   const gs = engine.gs;
   const turn = gs.turn || 0;
-  const creatures = ownSupportCreatures(engine, pi, { needsLevel: true, ohneLeihgabe: true, zoneLeerNachRueckgabe: true });
+  const creatures = ownSupportCreatures(engine, pi, { needsLevel: true, heldenZonen: true, quelle: CARD_NAME, zoneLeerNachRueckgabe: true });
   for (const inst of creatures) {
     if ((inst.turnPlayed || 0) >= turn) continue;
     const lvl = _instLevel(engine, inst);
-    if (eligibleSwapReplacements(engine, pi, inst.name, lvl).length > 0) return true;
+    if (eligibleSwapReplacements(engine, pi, inst, lvl).length > 0) return true;
   }
   return false;
 }
 
 /** True if ANY own creature has an eligible replacement (no turn filter). */
 function _hasAnySwappable(engine, pi) {
-  const creatures = ownSupportCreatures(engine, pi, { needsLevel: true, ohneLeihgabe: true, zoneLeerNachRueckgabe: true });
+  const creatures = ownSupportCreatures(engine, pi, { needsLevel: true, heldenZonen: true, quelle: CARD_NAME, zoneLeerNachRueckgabe: true });
   for (const inst of creatures) {
     const lvl = _instLevel(engine, inst);
-    if (eligibleSwapReplacements(engine, pi, inst.name, lvl).length > 0) return true;
+    if (eligibleSwapReplacements(engine, pi, inst, lvl).length > 0) return true;
   }
   return false;
 }
@@ -79,6 +80,8 @@ module.exports = {
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): Zielwahl-Karte — ein geblendeter Held darf nur EIGENE Ziele waehlen (Picker-Filter der Engine); spielbar, wenn es einen legalen eigenen Kandidaten gibt. Hier: „Choose a Creature in one of your Heroes' Support Zones".
   requiresTarget: true,
 
+  // Ob sie als Zusatzaktion zählt, entscheidet erst eine Wahl beim Auflösen: vorher negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachWahl: true,
   // Inherent additional action is granted specifically when a not-
   // summoned-this-turn target with a valid replacement exists. The
   // engine consults this to decide whether the card can be played
@@ -124,7 +127,7 @@ module.exports = {
       // Build the pickable-creature list — filtered by the additional-
       // action restriction when applicable.
       const turn = gs.turn || 0;
-      const allOwn = ownSupportCreatures(engine, pi, { needsLevel: true, ohneLeihgabe: true, zoneLeerNachRueckgabe: true });
+      const allOwn = ownSupportCreatures(engine, pi, { needsLevel: true, heldenZonen: true, quelle: CARD_NAME, zoneLeerNachRueckgabe: true });
       const creatures = asAdditional
         ? allOwn.filter(inst => (inst.turnPlayed || 0) < turn)
         : allOwn;
@@ -132,7 +135,7 @@ module.exports = {
       // replacement — otherwise the hand-pick prompt would dead-end.
       const pickable = creatures.filter(inst => {
         const lvl = _instLevel(engine, inst);
-        return eligibleSwapReplacements(engine, pi, inst.name, lvl).length > 0;
+        return eligibleSwapReplacements(engine, pi, inst, lvl).length > 0;
       });
       if (pickable.length === 0) { gs._spellCancelled = true; return; }
 
@@ -167,7 +170,7 @@ module.exports = {
       const bouncedWasThisTurn = (chosenInst.turnPlayed || 0) >= turn;
 
       // ── Step 2: pick the replacement in hand via pickHandCard ─────
-      const replacements = eligibleSwapReplacements(engine, pi, chosenName, chosenLevel);
+      const replacements = eligibleSwapReplacements(engine, pi, chosenInst, chosenLevel);
       if (replacements.length === 0) { gs._spellCancelled = true; return; }
       const eligibleNames = new Set(replacements.map(r => r.name));
       const eligibleIndices = [];
@@ -206,12 +209,12 @@ module.exports = {
 
       // ── Step 3: atomic swap ───────────────────────────────────────
       // atomicSwap calls the replacement Creature's beforeSummon hook.
-      // On abort (tribute/sacrifice prompt cancelled, or the card placed
-      // itself via its own hook — e.g. Dark Deepsea God) it returns null
+      // On abort (tribute/sacrifice prompt cancelled) it returns null
       // and we bail out of Shapeshift without logging a swap.
       const swap = await atomicSwap(engine, pi, chosenInst, newName, CARD_NAME);
       if (!swap) { gs._spellCancelled = true; return; }
-      engine.log('shapeshift_swap', {
+      if (swap.negiert) { engine.sync(); return; }   // Cool Rescuer Monia & Co.: Spell ist benutzt, getauscht wird nicht
+      if (!swap.platzierungNegiert) engine.log('shapeshift_swap', {   // Off Duty: zurückgenommen, aber nichts platziert
         player: ps.username, bounced: chosenName, placed: newName,
         bouncedLevel: chosenLevel, placedLevel: newLevel,
       });

@@ -20,6 +20,32 @@ const T = require('./_teocuilatl-shared');   // Special/Normal-Wahl (Nr. 82)
 const CARD_NAME = 'Ferocious Jaguar Warrior';
 const DAMAGE = 50;
 
+/** Special/Normal-Wahl samt Zahlung des Doom Counters: `{ special }` oder `false` (Abbruch → die Karte bleibt auf der Hand). */
+async function zahleKosten(ctx) {
+  const engine = ctx._engine;
+  const pi = ctx.cardOwner;
+  // Nur der Zusatz-Aktions-Weg kostet einen Counter; normale
+  // Beschwoerungen und Effekt-Platzierungen bleiben frei.
+  // Wahl Special/Normal nur im Spieler-Weg (`_isNormalSummon`) mit Counter UND freier regulärer Beschwörung; fremde „as an additional Action"-Beschwörungen (Ushabti …) fragen nicht.
+  let special = !!ctx.isInherentAction;
+  if (!special && ctx._isNormalSummon === true && !ctx._alsZusatzaktion && D.clocksWithCounters(engine).length > 0) {
+    special = await T.frageSpecial(engine, pi, CARD_NAME, '🐆 Special (remove 1 Doom Counter, free Action)', { art: 'karten', quelle: 'zaehler' }, ctx.heroIdx);
+  }
+  if (!special) return { special: false };
+
+  const uhr = await D.pickClock(engine, pi, D.clocksWithCounters(engine), {
+    title: CARD_NAME,
+    message: 'Remove 1 counter from which Doom Clock?',
+    cancellable: true,
+  });
+  if (!uhr) return false;                 // Abbruch -> Karte bleibt in der Hand
+  if (D.removeCounters(engine, uhr, 1) !== 1) return false;
+  engine.log('jaguar_summon_cost', {
+    player: engine.gs.players[pi]?.username,
+  });
+  return { special: true };
+}
+
 module.exports = {
   // ★ Spielgestalter 14.12.2026: die Special/Normal-Wahl bleibt auch als erste Aktion der Action Phase (`T.frageSpecial`) — „Special" spart die Hauptaktion.
   freiwilligeZusatzaktion: true,
@@ -33,30 +59,14 @@ module.exports = {
     return T.specialErzwungen(engine, pi, heroIdx, CARD_NAME, engine ? D.clocksWithCounters(engine).length > 0 : false);
   },
 
-  async beforeSummon(ctx) {
-    const engine = ctx._engine;
-    const pi = ctx.cardOwner;
-    // Nur der Zusatz-Aktions-Weg kostet einen Counter; normale
-    // Beschwoerungen und Effekt-Platzierungen bleiben frei.
-    // Wahl Special/Normal nur im Spieler-Weg (`_isNormalSummon`) mit Counter UND freier regulärer Beschwörung; fremde „as an additional Action"-Beschwörungen (Ushabti …) fragen nicht.
-    let special = !!ctx.isInherentAction;
-    if (!special && ctx._isNormalSummon === true && !ctx._alsZusatzaktion && D.clocksWithCounters(engine).length > 0) {
-      special = await T.frageSpecial(engine, pi, CARD_NAME, '🐆 Special (remove 1 Doom Counter, free Action)', { art: 'karten', quelle: 'zaehler' }, ctx.heroIdx);
-    }
-    if (!special) return true;
+  // ★ Die Kosten („remove 1 Doom Counter … to summon this Creature") werden VOR dem Reaktionsfenster bezahlt (CARD_API „W4b"): wird die Beschwörung danach negiert (Off Duty …), bleiben sie bezahlt.
+  async paySummonCost(ctx) { return zahleKosten(ctx); },
 
-    const uhr = await D.pickClock(engine, pi, D.clocksWithCounters(engine), {
-      title: CARD_NAME,
-      message: 'Remove 1 counter from which Doom Clock?',
-      cancellable: true,
-    });
-    if (!uhr) return false;                 // Abbruch -> Karte bleibt in der Hand
-    if (D.removeCounters(engine, uhr, 1) !== 1) return false;
-    engine.log('jaguar_summon_cost', {
-      player: engine.gs.players[pi]?.username,
-    });
+  async beforeSummon(ctx) {
+    const kosten = ctx._summonKosten || await zahleKosten(ctx);   // ohne `paySummonCost`-Lauf (Effekt-Beschwörung …) zahlt sie wie früher hier
+    if (!kosten) return false;
     // Special bei schon eingezogener Aktion: server.js erstattet sie (Muster Blue-Ice Dragon).
-    if (!ctx.isInherentAction) engine.gs._summonModeUpgradedToInherent = pi;
+    if (kosten.special && !ctx.isInherentAction) ctx._engine.gs._summonModeUpgradedToInherent = ctx.cardOwner;
     return true;
   },
 

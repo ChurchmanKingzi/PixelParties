@@ -201,7 +201,9 @@ function rueckverwandeln(engine, pi, heroIdx) {
   const inst = heldeninstanz(engine, pi, heroIdx);
   const basis = hero ? grundname(hero) : CARD_NAME;
   if (hero && hero._shapeshiftBase) {
+    const _alt = hero.name;
     hero.name = basis;
+    require('./_pythia-shared').heldUmbenannt(engine, hero, _alt);
     delete hero._shapeshiftBase;
   }
   if (inst) {
@@ -260,6 +262,14 @@ function aufstiegsbereitschaftPruefen(engine, pi, heroIdx) {
     delete hero.ascensionTarget;
     delete hero.ascensionTargets;
   }
+}
+
+/** Eine angelegte Gestalt in die Ablage legen. Marken ZUERST loesen: sonst liefe der Abgang noch ueber die Hooks der angelegten Karte (Copy-Device-Lehre). */
+async function gestaltAblegen(engine, eq) {
+  delete eq.counters.treatAsEquip;
+  delete eq.counters._shapeshiftEquip;
+  delete eq.counters._suppressEquipHooks;
+  await engine.actionDestroyCard({ name: eq.name, owner: eq.owner, heroIdx: eq.heroIdx }, eq, { toOwnerDiscard: true });
 }
 
 /** Alle als Gestalt angelegten Helden dieses Slots. */
@@ -434,6 +444,7 @@ module.exports = {
     const vorher = hero.name;
     if (!hero._shapeshiftBase) hero._shapeshiftBase = vorher;
     hero.name = gestaltName;
+    require('./_pythia-shared').heldUmbenannt(engine, hero, vorher);
     // HP, maxHp, atk und die Ability-Zonen bleiben unberuehrt —
     // Ruling ①. `performAscension` rechnet an dieser Stelle einen
     // HP-Delta ein; das ist hier ausdruecklich NICHT gewollt.
@@ -507,8 +518,14 @@ module.exports = {
     const gs = engine.gs;
     const inst = ctx.card;
     if (!inst) return;
+    // Gestohlene Gestalt (Treasure Theft …): sie fällt zur selben Zeit in die Ablage ihres Besitzers, der Shapeshifter hat sich beim Diebstahl schon zurückverwandelt.
+    if (inst.zone === 'support') {
+      if (inst.counters?._shapeshiftEquip) await gestaltAblegen(engine, inst);
+      return;
+    }
     const pi = inst.owner;
     const heroIdx = inst.heroIdx;
+    const ablauf = inst.counters?._identityExpiresTurn;
 
     const gestalt = inst.name;
     // Die Animation VOR dem Umbenennen: sie soll auf der Karte
@@ -527,19 +544,15 @@ module.exports = {
     engine.beginDestroyScope(angelegt.length);
     try {
     for (const eq of angelegt) {
-      // Marken ZUERST loesen, dann ablegen: sonst liefe der Abgang
-      // noch ueber die Hooks der angelegten Karte (Copy-Device-Lehre).
-      if (eq.counters) {
-        delete eq.counters.treatAsEquip;
-        delete eq.counters._shapeshiftEquip;
-        delete eq.counters._suppressEquipHooks;
-      }
-      await engine.actionDestroyCard(
-        { name: eq.name, owner: pi, heroIdx: eq.heroIdx }, eq,
-        { toOwnerDiscard: true },
-      );
+      await gestaltAblegen(engine, eq);
     }
     } finally { engine.endDestroyScope(); }
+    // Eine gestohlene Gestalt bleibt bis zur selben Frist beim Dieb liegen.
+    for (const c of engine.cardInstances) {
+      if (c.zone !== 'support' || c.owner === pi || !c.counters?._shapeshiftEquip || c.originalOwner !== pi || !Number.isInteger(ablauf)) continue;
+      c.counters._identityExpiresTurn = ablauf;
+      c.counters._identityCleanupCard = CARD_NAME;
+    }
 
     // Zurueck in der eigenen Gestalt: jetzt kann die Bereitschaft
     // wieder greifen — mit der inzwischen groesseren Gestaltenzahl.

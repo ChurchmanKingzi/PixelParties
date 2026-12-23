@@ -64,7 +64,7 @@ const sleeveList = () => { try { return (window.PPSleeves || []).map(x => x.id);
 const hasSleeve = (id) => { try { return !!(window.PPSleeveBox && window.PPSleeveBox.has(id)); } catch (e) { return false; } };
 const sleeveName = (id) => { try { const x = (window.PPSleeves || []).find(v => v.id === id); return x ? x.name : id; } catch (e) { return id; } };
 // Mehrzahl-Stücke („Hob's spare oilskin trousers“) heißen „They are …“; „A pair of …“ bleibt Einzahl
-const CL_PL = (n) => !!n && !/^a pair\b/i.test(n) && /\b(trousers|shoes|boots|leathers|waders|spikes|leggings|plimsolls|sneakers|glasses|bottoms|slippers|clogs|stripes)\b/i.test(n);
+const CL_PL = (n) => !!STORY.clothesPlural && STORY.clothesPlural(n);   // 94-town-0.js
 R.give = (list, o) => { o = o || {}; const out = [];
   for (const e of [].concat(list || [])) {
     if (!e) continue;

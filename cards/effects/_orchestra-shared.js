@@ -43,7 +43,7 @@ function equipDestinations(engine, pi, cardName, opts = {}) {
     // Darion: bei einem Helden mit Equip-Stapel ist der Stapel der einzige Platz fuer ein Equip.
     const pflicht = engine.equipPflichtPlatz ? engine.equipPflichtPlatz(side, hi, cardName) : -1;
     if (pflicht >= 0) { out.push({ side, heroIdx: hi, slotIdx: pflicht }); return; }
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < require('./_moana-shared').anlegeZonenZahl(engine, side, hi, cardName); si++) {   // mit Tempeste Moana auch Zusatzzonen
       if (((ps.supportZones[hi] || [])[si] || []).length === 0) out.push({ side, heroIdx: hi, slotIdx: si });
     }
   };
@@ -80,12 +80,13 @@ async function equipArtifactToHero(engine, pi, cardName, ownerOfHero, heroIdx, s
   const from = opts.from || 'hand';
   // ★ 12.11. (Vorgabe: Effekte, die Karten aus der Hand BENUTZEN, greifen auch auf Crestinas Extra-Hand zu): „aus der Hand“ = Hand zuerst, dann benutzbarer Vorrat.
   let vorratQ = null;
-  const pool = from === 'deck' ? ps.mainDeck : from === 'discard' ? ps.discardPile : ps.hand;
+  const pool = from === 'deck' ? ps.mainDeck : from === 'discard' ? ps.discardPile : from === 'potionDeck' ? ps.potionDeck : from === 'genommen' ? [] : ps.hand;
   let idx = (pool || []).indexOf(cardName);
   if (from === 'hand' && idx < 0) {
     const q = engine._rxQuelleFuer(ps, cardName);
     if (q && q.ausVorrat) { vorratQ = q; idx = q.idx; }
   }
+  if (from === 'genommen') idx = 0;   // der Aufrufer hat die Karte schon aus ihrem Stapel genommen (Kettenfenster davor, `_free-artifact-shared.js`)
   if (idx < 0) return null;
   // ★ Darion: Pflicht-Platz im Equip-Stapel des Helden (statt eines freien Platzes).
   const _stapelPlatz = engine.equipPflichtPlatz ? engine.equipPflichtPlatz(ownerOfHero, heroIdx, cardName) : -1;
@@ -97,7 +98,7 @@ async function equipArtifactToHero(engine, pi, cardName, ownerOfHero, heroIdx, s
   // ★ W16a (Al, Frage 3): `opts.blockiert` = von Resistance abgefangen (Einmal-Einsatz des Aufrufers zählt als gewirkt, siehe `_lolek-shared.chooseAndEquip`).
   if (!opts.resistanzGeprueft && await engine.heroNonDamageEffectBlocked(ownerOfHero, heroIdx, 'equip', { sourceOwner: pi, source: opts.source })) { opts.blockiert = true; return null; }
   if (from === 'discard' && !(await engine._discardOutAllowed(pi, opts))) return null;
-  if (vorratQ) engine._rxAbgang(ps, vorratQ); else pool.splice(idx, 1);
+  if (vorratQ) engine._rxAbgang(ps, vorratQ); else if (from !== 'genommen') pool.splice(idx, 1);
   if (from === 'deck') engine._broadcastEvent('deck_search_add', { cardName, playerIdx: pi });
   engine.zoneEinsetzen(hps, heroIdx, slotIdx, cardName);
   // Als Vorgabe 29.9.: an einen UEBERNOMMENEN Helden wie beim Handweg —
@@ -145,14 +146,14 @@ function instrumentDiscardTrigger(ctx, cardName, hoptKey) {
   if (inst.faceDown) return null;
   const engine = ctx._engine;
   const heroIdx = ctx.fromHeroIdx ?? inst.heroIdx;
+  // Unter Moana ist das Instrument eine Creature: es gilt der Kontrolleur der CREATURE, auch wenn ihr Held inzwischen jemand anderem gehört (Spielgestalter 23.12.2026).
+  const alsCreature = !!inst.counters?._moanaCreature;
   const seiten = engine.effektiveSeiten(inst);
-  const du = seiten.controller ?? inst.owner;
-  // Orchester-Muster (Karte gehoert A, liegt bei B): Besitz und Kontrolle
-  // laufen auseinander — wie bisher kein „Hero you control".
-  if ((seiten.owner ?? inst.owner) !== du) return null;
+  const du = alsCreature ? engine.kontrolleurVon(inst) : (seiten.controller ?? inst.owner);
+  // Orchester-Muster (Karte gehört A, liegt am Hero von B): der Auslöser gehört dem Spieler, dessen Hero ausgerüstet war (Q95).
   const heroOwner = engine.physicalSide(inst);
   const held = engine.gs.players[heroOwner]?.heroes?.[heroIdx];
-  if (engine.heroSideOf(heroOwner, held) !== du) return null;   // „equipped to a Hero YOU control"
+  if (!alsCreature && engine.heroSideOf(heroOwner, held) !== du) return null;   // „equipped to a Hero YOU control"
   if (!engine.claimHOPT(hoptKey, du)) return null;              // „once per turn" je Kartenname
   return { pi: du, heroIdx, heroOwner };
 }

@@ -49,16 +49,18 @@ function istKreatur(engine, inst) {
  * Alle Ziele vor den Zielregeln der Engine. Lebende Helden ueber der
  * HP-Grenze stehen MIT drin, aber als `ineligible` — der Client zeigt sie
  * ausgegraut (Als Vorgabe 23.9.), waehlen kann man sie nicht. Tote Helden
- * zeigt das Brett ohnehin als besiegt.
+ * zeigt das Brett ohnehin als besiegt. `wirker` ({ seite, heroIdx }): Ziele, die dieser Hero mit Attacks nicht berühren darf
+ * (Sorin: nur blutende), sind ebenfalls nicht wählbar (Spielgestalter 23.12.2026: Midnight Assault hebt keine Zielbeschränkung auf).
  */
-function ziele(engine) {
+function ziele(engine, wirker = null) {
   const out = [];
+  const erreicht = (z) => !wirker || engine.angriffErreichtZiel(wirker.seite, wirker.heroIdx, z);
   for (let pi = 0; pi < engine.playerCount(); pi++) {
     const heroes = engine.gs.players[pi]?.heroes || [];
     heroes.forEach((h, hi) => {
       if (!h?.name || h.hp <= 0) return;
       const t = { id: `hero-${pi}-${hi}`, type: 'hero', owner: pi, heroIdx: hi, cardName: h.name };
-      if (h.hp > HELD_HP_GRENZE) t.ineligible = true;
+      if ((h.hp > HELD_HP_GRENZE && !h.heldKreatur) || !erreicht(h)) t.ineligible = true;   // „any Creature": Hulijing, solange sie eine Creature ist, ohne HP-Grenze
       out.push(t);
     });
   }
@@ -68,7 +70,7 @@ function ziele(engine) {
     out.push({
       id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip',
       owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
-      cardName: inst.name, cardInstance: inst,
+      cardName: inst.name, cardInstance: inst, ...(erreicht(inst) ? {} : { ineligible: true }),
     });
   }
   return out;
@@ -78,7 +80,7 @@ function hoechstesKreaturLevel(engine, pi) {
   let best = 0;
   for (const inst of engine.cardInstances) {
     if ((inst.controller ?? inst.owner) !== pi || !istKreatur(engine, inst)) continue;
-    const lv = (engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name])?.level || 0;   // stufe-ok: Kreatur (höchste Kreaturenstufe)
+    const lv = engine.kreaturLevelJetzt(inst);   // aktuelles Level (Unwarranted Burst of Courage, Rocky Slime)
     if (lv > best) best = lv;
   }
   return best;
@@ -91,7 +93,7 @@ module.exports = {
   activeIn: ['hand'],
   requiresTarget: true,
   opponentCannotReact: true,   // Kettenfenster der Karte selbst (Engine)
-  cannotBeNegated: true,       // Brett-Waechter / Spell-Schilde (Engine)
+  cannotBeNegated: true,       // Brett-Waechter / Spell-Schilde (Engine); auch Future Tech Doomsday Bomb am eigenen Helden zündet nicht (Spielgestalter 22.12.2026: „Assault gewinnt hier")
 
   reduceCardLevel(cardData, engine, ownerIdx, inst) {
     if (!cardData || cardData.name !== CARD_NAME) return 0;
@@ -105,16 +107,21 @@ module.exports = {
     return !eng || ziele(eng).some(t => !t.ineligible);
   },
 
+  canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
+    const eng = engine || gs._engineRef;
+    return !eng || ziele(eng, { seite: eng.heldSeiteFuer(pi, heroIdx), heroIdx }).some(t => !t.ineligible);
+  },
+
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;
       const gs = engine.gs;
       const pi = ctx.cardOwner;
       const heroIdx = ctx.cardHeroIdx ?? ctx.card?.heroIdx ?? -1;
-      const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, cardType: 'Attack' };
+      const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: ctx.cardHeroOwner ?? pi, cardType: 'Attack' };
 
       await engine.ohneGegnerReaktion(pi, async () => {
-        const kandidaten = ziele(engine);
+        const kandidaten = ziele(engine, { seite: ctx.cardHeroOwner ?? pi, heroIdx });
         if (!kandidaten.some(t => !t.ineligible)) return;
         const gewaehlt = await engine.promptEffectTarget(pi, kandidaten, {
           title: CARD_NAME, source: CARD_NAME,
@@ -129,23 +136,25 @@ module.exports = {
         const ziel = kandidaten.find(t => t.id === gewaehlt[0] && !t.ineligible);
         if (!ziel) return;
 
-        engine._broadcastEvent('play_zone_animation', {
-          type: 'assassination_cut', owner: ziel.owner, heroIdx: ziel.heroIdx,
-          zoneSlot: ziel.type === 'hero' ? -1 : ziel.slotIdx,
-        });
-        await engine._delay(SCHNITT_MS);
+        if (!await require('./_heinz-laser-shared').statt(engine, quelle, ziel)) {   // Mecha Pilot Heinz: sein Laser statt des Schnitts
+          engine._broadcastEvent('play_zone_animation', {
+            type: 'assassination_cut', owner: ziel.owner, heroIdx: ziel.heroIdx,
+            zoneSlot: ziel.type === 'hero' ? -1 : ziel.slotIdx,
+          });
+          await engine._delay(SCHNITT_MS);
+        }
 
         if (ziel.type === 'hero') {
           const held = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
           if (!held || held.hp <= 0) return;
           const r = await engine.actionDefeatHero(quelle, held, {
-            unaufhaltsam: true, cannotBeNegated: true, skipDefeatReactions: true,
+            unaufhaltsam: true, cannotBeNegated: true, skipDefeatReactions: true, type: 'attack', heldQuelle: quelle,   // der Held besiegt das Ziel mit einer Attack
           });
           engine.log('midnight_assault', { player: gs.players[pi]?.username, target: held.name, defeated: !!r?.defeated });
         } else {
           const inst = ziel.cardInstance;
           if (!inst || inst.zone !== 'support') return;
-          await engine.actionDestroyCard(quelle, inst, { unaufhaltsam: true, sourceOwner: pi, sourceName: CARD_NAME });
+          await engine.actionDestroyCard(quelle, inst, { unaufhaltsam: true, sourceOwner: pi, sourceName: CARD_NAME, heldQuelle: quelle });
           engine.log('midnight_assault', { player: gs.players[pi]?.username, target: inst.name, defeated: inst.zone !== 'support' });
         }
         engine.sync();

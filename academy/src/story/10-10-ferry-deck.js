@@ -35,7 +35,7 @@ scene("ferry_prologue", {
     { text: "Every one of them is a Common. The prize print always is: no foil, no shimmer, only the plain frame, and a Common plays exactly the same as the shiniest Storm Rare anyone ever pulled from a pack." },
     { text: "The box still smells of new card stock. It has only ever been shuffled at the folding table after closing, with nobody watching but the dryers." },
     {
-      text: "The acceptance letter is still in your bag, folded so often it has gone soft. You know it by heart now, down to the line about Bungalow 7."
+      text: "The acceptance letter is inside your jacket, folded so often it has gone soft. You know it by heart now, down to the line about Bungalow 7."
     },
     { text: "Folded inside the letter, a small canvas pouch: a hundred and forty Smug Coins, one starting purse for every student on the island, each stamped with a smirking little face." },
     { text: "The Academy's own money. Good here, and nowhere else. The few folded notes in your sock, which are every scrap of mainland money you own, are worth exactly nothing past the arch." },
@@ -48,7 +48,7 @@ scene("ferry_prologue", {
     { text: "At the bottom, in smaller print: \"Rank is where you start. It is not where you finish.\"" },
     { think: "Red jacket, gray collar. Competitive Play, and the bottom rung. Fine. I've started from lower." },
     { text: "Yours will be issued on arrival, the letter says. The others received theirs in the post a month ago." },
-    { text: "The deck around you is filling up: duffel bags, deck boxes, thirty-odd people your age in stiff new jackets, mostly red, some gold, a few black, each with a collar of white-and-gold, blue or gray." },
+    { text: "The deck around you is filling up: duffel bags, deck boxes, thirty-odd people your age in stiff new jackets, red and gold and black, each with a collar of white-and-gold, blue or gray." },
     { text: "Every one of them is a stranger. You are the only person on deck in a rain jacket, and the only one who looks like it." },
     { text: "A loudspeaker crackles above the wheelhouse." },
     {
@@ -265,9 +265,124 @@ scene("ferry_prologue", {
     { say: "nathan", text: "\"Talking for three!\"", mood: "grin" },
     { jump: "choiceend_1" },
     { label: "choiceend_1" },
+    // ── Nathans Herausforderung: das Tutorial-Duell der Kampagne (Spielgestalter 22.12.2026) ──
+    // Festgelegte Karten und geführte Züge: academy-tutorial.js (Server), Rowans Gedanken: public/app-academy-tutorial.jsx. Gespielt wird auf einer
+    // Kiste an der Reling, nicht an einem Tisch: „noch nie an einem echten Tisch“ bleibt für die Fähre und die Placements wahr.
+    // Setzt: s.duels.ferry_nathan, Flags ferry_nathan_played, ferry_nathan_won / ferry_nathan_lost, ferry_nathan_boast / ferry_nathan_rematch (Ruf: profile-ui.js).
+    { when: (s)=>!!s.flags["told_wildcard"], say: "nathan", text: "\"Hold on. HOLD ON. You won a whole QUALIFIER. That's, like, everybody. That's everybody on the entire internet! So how good ARE you?\"", mood: "happy" },
+    { when: (s)=>!s.flags["told_wildcard"], say: "nathan", text: "\"Okay! MOST important question! That's a deck box in your pocket. I can see the corners! So how good ARE you?\"", mood: "happy" },
+    { choice: [
+      { text: "\"Online? Good. In person? No idea. I've never done it.\"", hint: "Honest", steps: [
+        { say: "rowan", text: "\"Online? Good. In person? No idea. I've never done it.\"" },
+        WITNESS(["nathan", "baylee"], "rowan_x_plays_online"),
+        { say: "nathan", text: "\"NEVER? You've never — Baylee! He's never! I get to be the FIRST!\"", mood: "laughing" }
+      ] },
+      { text: "\"Good enough.\"", hint: "Cocky", steps: [
+        { say: "rowan", text: "\"Good enough.\"" },
+        { say: "nathan", text: "\"Good enough for WHAT? You can't just SAY that! Now I have to KNOW!\"", mood: "laughing" }
+      ] },
+      { text: "\"Ask me again after breakfast.\"", hint: "Dry", steps: [
+        { say: "rowan", text: "\"Ask me again after breakfast.\"" },
+        { say: "nathan", text: "\"It IS after breakfast! I've had two!\"", mood: "laughing" },
+        { say: "baylee", text: "\"Three.\"" }
+      ] }
+    ] },
+    { say: "nathan", text: "\"There's only one way to find out! You, me, right here, one game! I just want to SEE it!\"", mood: "grin" },
+    { say: "baylee", text: "\"Man's just woken up, Nathan.\"" },
+    { say: "nathan", text: "\"Nobody's good when they've just woken up! That's what makes it FAIR!\"" },
+    { text: "Against the rail stands a long white locker with LIFE JACKETS stenciled along the side. Nathan is already on his knees on the far side of it, deck box open, as though it had been a card table all along." },
+    { text: "Baylee sits down on the windward side of the locker. The wind stops." },
+    { text: "You kneel. You take out your deck. The box rattles a little against the lid of the locker, and it is not the engine doing it." },
+    WITNESS(["nathan", "baylee"], "rowan_x_hands_shake"),
+    { say: "nathan", text: "\"Oh! And LOOK!\" He holds a card up an inch from your nose. \"Wire Hatchling! It's my little brother's. Paulie. It's his best card, and he stuck it in my box for LUCK, and I swore it'd be in my first game on the boat!\"", mood: "happy" },
+    { say: "rowan", text: "\"You're telling me what's in your deck.\"" },
+    { say: "nathan", text: "\"I'm telling you the BEST thing in my deck!\"" },
+    { think: "He's just handed me a card for free. He has no idea he's done it. I think I might like him." },
+    { say: "nathan", text: "\"You go first! Guests go first!\"" },
+    { say: "rowan", text: "\"We're on the same boat.\"" },
+    { say: "nathan", text: "\"You go FIRST!\"", mood: "laughing" },
+    { think: "Fine. It's the same game. Same cards. I know this. How does it start again?" },
+    {
+      duel: "ferry_nathan",
+      tutorial: "ferry_nathan",
+      arena: "schiffsdeck",
+      opponent: "nathan",
+      opponentName: "Nathan Whisper",
+      noSkill: true,
+      mustWin: false,
+      onWin: [
+        { flag: "ferry_nathan_won" },
+        { say: "nathan", text: "\"You had a STORM! With an EYE on it! It just kept COMING! I want to be mad and I can't, that was the best thing I've ever SEEN!\"", mood: "laughing" },
+        { say: "baylee", text: "\"Knew where every card was going.\" A pause. \"Hands didn't. The rest of him did.\"" },
+        { when: (s)=>!!s.flags["told_wildcard"], say: "nathan", text: "\"The WILDCARD beat me! ME! I'm the first person on this entire boat he ever beat! I'm telling EVERYBODY!\"", mood: "happy" },
+        { when: (s)=>!s.flags["told_wildcard"] && !!s.flags["nathan_gave_tour"], say: "nathan", text: "\"'Just Rowan,' he says! That wasn't a JUST anybody! Who ARE you? Never mind! I'm telling EVERYBODY!\"", mood: "happy" },
+        { when: (s)=>!s.flags["told_wildcard"] && !s.flags["nathan_gave_tour"], say: "nathan", text: "\"You said you were TIRED! What do you do when you're AWAKE? I'm telling EVERYBODY!\"", mood: "happy" },
+        { say: "rowan", text: "\"You're telling everybody you lost?\"" },
+        { say: "nathan", text: "\"I'm telling everybody I was THERE!\"", mood: "grin" },
+        AFF("nathan", 2, "Gave him a real game"),
+        REP(6, "Won on the fore deck. Nathan is telling everybody."),
+        { choice: [
+          { text: "\"Tell them it was close.\"", hint: "Kind", steps: [
+            { say: "rowan", text: "\"Tell them it was close.\"" },
+            { say: "nathan", text: "\"It WASN'T, though! …Oh. Oh, you're being NICE. I'm telling them that, too!\"", mood: "happy" },
+            AFF("nathan", 1, "Let him down easy")
+          ] },
+          { text: "\"Tell them I'm taking challenges.\"", hint: "Cocky", steps: [
+            { say: "rowan", text: "\"Tell them I'm taking challenges.\"" },
+            { say: "nathan", text: "\"Oh, I'm telling them EXACTLY that! In that VOICE!\"", mood: "laughing" },
+            { say: "baylee", text: "\"He will, too.\"" },
+            { think: "What have I done." },
+            { flag: "ferry_nathan_boast" },
+            REP(3, "Taking challenges, apparently")
+          ] },
+          { text: "Square up your deck and say nothing.", steps: [
+            { text: "You square the edges until there is nothing left to square. You are fairly sure that you are smiling." },
+            { say: "baylee", text: "\"He's pleased.\"" },
+            { say: "nathan", text: "\"That's his PLEASED face? I'm going to learn ALL of them!\"", mood: "grin" }
+          ] }
+        ] }
+      ],
+      onLose: [
+        { flag: "ferry_nathan_lost" },
+        { say: "nathan", text: "\"YES! YES! THE COUNSELORS! Baylee! Did you SEE that?\"", mood: "laughing" },
+        { say: "baylee", text: "\"I'm sitting right here.\"" },
+        { say: "nathan", text: "\"I had a whole SPEECH ready for if I lost! It was so GRACIOUS! I don't even NEED it!\"", mood: "happy" },
+        { say: "baylee", text: "\"Knows that deck.\" A pause. \"Hands don't yet. They'll catch up.\"" },
+        { when: (s)=>!!s.flags["told_wildcard"], say: "nathan", text: "\"I beat the WILDCARD! On a box of LIFE JACKETS! I'm telling EVERYBODY!\"", mood: "laughing" },
+        { when: (s)=>!s.flags["told_wildcard"], say: "nathan", text: "\"My first game on the boat, and I WON it! Paulie's going to SCREAM! I'm telling EVERYBODY!\"", mood: "laughing" },
+        { think: "I lost. In person, to a person. And the ship's still going, and he wants to shake my hand." },
+        AFF("nathan", 1, "Gave him a real game"),
+        REP(2, "Lost on the fore deck. Nathan is telling everybody."),
+        { choice: [
+          { text: "\"Good game. You earned that one.\"", steps: [
+            { say: "rowan", text: "\"Good game. You earned that one.\"" },
+            { text: "He shakes your hand across the locker, up and down, for quite a while." },
+            { say: "nathan", text: "\"You're a really good loser! I mean that in the GOOD way!\"", mood: "happy" },
+            AFF("nathan", 1, "Took it well")
+          ] },
+          { text: "\"I want a rematch. On something that isn't a box.\"", hint: "Stubborn", steps: [
+            { say: "rowan", text: "\"I want a rematch. On something that isn't a box.\"" },
+            { say: "nathan", text: "\"A REMATCH! He wants a REMATCH! That's what RIVALS say!\"", mood: "laughing" },
+            { say: "baylee", text: "\"That's what anybody says.\"" },
+            { flag: "ferry_nathan_rematch" },
+            REP(2, "Asked for a rematch on the spot")
+          ] },
+          { text: "\"Do you have to tell everybody?\"", steps: [
+            { say: "rowan", text: "\"Do you have to tell everybody?\"" },
+            { say: "nathan", text: "\"…Kind of? It's already happening. I can feel it coming UP.\"", mood: "grin" },
+            { say: "baylee", text: "\"He held it a whole second there. That's respect.\"" }
+          ] }
+        ] }
+      ]
+    },
+    { flag: "ferry_nathan_played" },
+    WITNESS(["nathan", "baylee"], "rowan_deck"),
+    { text: "Nathan slides the Wire Hatchling into the lid of his deck box, on its own, and presses it flat with his thumb. \"There. Promise kept. Now he lives up here, where it's safe.\"" },
+    NOTE("nathan", "His little brother Paulie put his best card, a Wire Hatchling, in Nathan's deck box for luck. It played in his first game on the boat; now it lives in the lid."),
+    { time: 27 },   // an Bord zählt Zeit gut halb (FERRY_TIME): Duell bis 08:15, siehe Uhr über der Lounge-Tür
     {
       say: "nathan",
-      text: "\"Okay, listen. Down those steps there's a lounge with an actual card table, green felt and everything. A guy in white gloves has sat at it since before dawn. Gideon something. Won three in a row.\"",
+      text: "\"Okay, listen. Down those steps there's a lounge with an ACTUAL card table, green felt and everything. A guy in white gloves has sat at it since before dawn. Gideon something. Won three in a row.\"",
       mood: "laughing"
     },
     LEARN("gideon_1"),
@@ -287,7 +402,7 @@ scene("ferry_prologue", {
       text: "Under the wheelhouse a door stands open on a flight of steps. You can hear it from here: cards slapping on felt, a girl's voice, quick and sharp, and a second voice that stays low and does not hurry. A few people on the benches have turned their heads that way."
     },
     {
-      text: "A side deck runs aft past the funnel to the stern, where gulls hang over the wake. An iron stair climbs to the wheelhouse door. The island lies ahead, still small. The clock over the lounge door says eight o'clock."
+      text: "A side deck runs aft past the funnel to the stern, where gulls hang over the wake. An iron stair climbs to the wheelhouse door. The island lies ahead, still small. The clock over the lounge door says a quarter past eight."
     },
     {
       prompt: "What do you do?",
@@ -334,7 +449,7 @@ scene("ferry_prologue", {
     { scene: "lounge_first" },
     { end: true },
     { label: "stay" },
-    { think: "Calm down. Nobody here has seen you play across a real table. The ones who know the name Best_Tarleinn have never seen the face behind it." },
+    { think: "Calm down. Two people on this ship have seen you play, and that was on a box of life jackets. The ones who know the name Best_Tarleinn have never seen the face behind it." },
     {
       text: "The deck is yours for the moment. The ship has several places in it, and a lot of people who have not yet decided what they think of you."
     },
@@ -409,7 +524,7 @@ scene("deck_collars", {
   steps: [
     { text: "You lean against a bollard and count collars." },
     {
-      text: "Jackets first, because they are easy: red for Competitive Play, the biggest share, perhaps fifteen of them. Nearly as many gold for Game Design, who carry sketchbooks. As many black for Auxiliary, who carry clipboards and look as if they are already running something."
+      text: "Jackets first, because they are easy: red for Competitive Play, the biggest share, perhaps fifteen of them. Ten or so gold for Game Design, who carry sketchbooks. About as many black for Auxiliary, who carry clipboards and look as if they are already running something."
     },
     {
       text: "Then collars, which are the interesting part. The white-and-gold ones, Spectral, stand a little apart from the others without seeming to try. The blue ones, Rare, are scattered through the crowd. The gray ones, the Commons, hold their bags in both arms."
@@ -436,7 +551,7 @@ scene("deck_collars", {
 scene("deck_lighthouse", {
   steps: [
     {
-      text: "You borrow the captain's trick of squinting at the horizon, and there it is: a white pencil stroke on the cliff south of the bay. The lighthouse."
+      text: "You squint at the horizon the way sailors do in films, and there it is: a white pencil stroke on the cliff south of the bay. The lighthouse."
     },
     {
       text: "Beyond it, as the ferry swings its nose, you catch a second tower on the cliff and a thin white line of beach with a row of tiny roofs along it. The Commons, if the rumors are true. They look like a row of sugar cubes."

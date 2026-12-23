@@ -53,6 +53,7 @@ function hatEthan(engine, pi) {
 
 /** Freie Support-Zonen, in die `pi` beschwoeren darf. */
 function freieZonen(engine, pi) {
+  if (engine.gs.players[pi]?.summonLocked || engine.getSummonBlockedFor(pi, CARD_NAME)) return [];   // Beschwörungssperre: kein Angebot
   return engine.getFreeSupportZones(pi, { nachKontrolle: true, livingHeroesOnly: true })
     .filter(z => darfUeberHeld(engine, pi, z.owner, z.heroIdx));
 }
@@ -63,13 +64,14 @@ function freieZonen(engine, pi) {
 // `_canHeroActivateSurprise` kennt nur die eigene Spalte — fuer den
 // uebernommenen Helden dieselben Kernpruefungen an der physischen Adresse.
 function darfUeberHeld(engine, pi, feld, hi) {
+  if (require('./_summon-eligibility').heroActionLocked(engine, pi, hi, feld)) return false;   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
   // W13 (Al, A2): dieselbe Prüfung wie jede Beschwörung (`canHeroSummon`): Frozen/Stunned/Webbed/Bound sperren, `negated` nicht.
   if (feld === pi) return engine._canHeroActivateSurprise(pi, hi, CARD_NAME) && !engine.gs.players[pi]?.heroes?.[hi]?.statuses?.bound;
   if (engine._reaktionGesperrt(pi)) return false;
   const hero = engine.gs.players[feld]?.heroes?.[hi];
   if (!hero?.name || hero.hp <= 0) return false;
   const st = hero.statuses || {};
-  if (st.frozen || st.stunned || st.webbed || st.bound) return false;   // W13 (Al, A2): `negated` sperrt nicht mehr (harte Form: Stufe über `heroMeetsLevelReq`)
+  if (st.frozen || st.stunned || st.webbed || st.bound || st.berserked) return false;   // Berserk: „cannot … summon Creatures". W13 (Al, A2): `negated` sperrt nicht mehr (harte Form: Stufe über `heroMeetsLevelReq`)
   return engine.heroMeetsLevelReq(feld, hi, engine._getCardDB()[CARD_NAME], { levelSourcePi: pi });
 }
 
@@ -99,6 +101,7 @@ module.exports = {
      * und deckt auch die Sonderwege ab (zusaetzliche, freie, sofortige
      * und Ersatz-Aktionen) — dieselbe Wahl wie bei Pharaoh und Santa.
      */
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     afterSpellResolved: async (ctx) => {
       const engine = ctx._engine;
       const inst = ctx.card;
@@ -158,7 +161,7 @@ module.exports = {
       const res = await engine.summonCreatureWithHooks(
         CARD_NAME, feld, ziel.heroIdx, ziel.slotIdx,
         {
-          source: CARD_NAME, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), ...(feld !== pi ? { controller: pi } : {}),
+          source: CARD_NAME, alsZusatzaktion: true, fromHand: true, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), ...(feld !== pi ? { controller: pi } : {}),
           // Kontrolle statt Seite (Styx 28.9.): `beforeSummon` sieht als
           // `cardOwner` die Feldseite — der Beschwoerer kommt extra mit.
           hookExtras: { _isNormalSummon: false, ethanKontrolleur: pi },

@@ -77,6 +77,7 @@ module.exports = {
       if (!inst || inst.zone !== 'support') return;
       // W71b (Al, 25.10.2026): Dauermarke + Gift sind EIN Effekt auf die Kreatur — Schutzfenster (Cool Rescuer Monia & Co.) VOR der Marke; negiert = verbraucht, nichts geschieht.
       if (!(await engine.kreaturBetroffen(inst, 'status', CARD_NAME, { sourceOwner: pi, statusName: 'poisoned' }))) return;
+      if (engine.kreaturUnbetroffen(inst, CARD_NAME, { sourceOwner: pi })) { engine.sync(); return; }   // Cardinal Beast
       if (!inst.counters) inst.counters = {};
       inst.counters.experimentalPotion = true;
       await engine.applyCreatureStatus(inst, 'poisoned', {

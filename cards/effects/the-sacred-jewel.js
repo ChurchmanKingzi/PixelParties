@@ -58,7 +58,10 @@ module.exports = {
       cancelLabel: 'No',
       cancellable: true,
     });
-    if (!choice || choice.cancelled) return { cancelled: true };
+    if (!choice || choice.cancelled) {   // „you may": die Karte ist trotzdem gespielt und geht in die Ablage (Spielgestalter 23.12.2026)
+      engine.log('sacred_jewel_declined', { player: ps.username });
+      return;
+    }
 
     // Caster draws 1, opponent draws 1. Lock is set AFTER both draws
     // so the caster's own draw isn't blocked by the lock we're about

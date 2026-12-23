@@ -29,6 +29,7 @@
 
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const { kostetteAktion } = require('./_level-bump-shared');
 
 module.exports = {
   // ★★ v1181 — ENTKOPPELTE ZAUBERBILDER (Al 17.9.): Wird der Zauber
@@ -133,36 +134,7 @@ module.exports = {
     // Only grant a replacement Action if the negated card actually spent an Action.
     // Reactions played from hand during a chain do NOT spend Actions — only initial
     // cards (Attack/Spell/Creature/action-cost Ability) do.
-    if (!targetLink.isInitialCard) return;
-    if (targetLink.isPlacement) return;   // Platzierung kostet keine Aktion
-
-    const cardDB = engine._getCardDB();
-    const negatedData = cardDB[targetLink.cardName];
-    const negatedScript = loadCardEffect(targetLink.cardName);
-
-    let costsAction = false;
-
-    if (negatedData) {
-      const isAttack = hasCardType(negatedData, 'Attack');
-      const isSpell = hasCardType(negatedData, 'Spell');
-      const isCreature = hasCardType(negatedData, 'Creature');
-
-      if (isAttack || isSpell || isCreature) {
-        const isInherent = negatedScript
-          ? (typeof negatedScript.inherentAction === 'function'
-            ? negatedScript.inherentAction(gs, targetLink.owner, targetLink.heroIdx ?? -1, engine)
-            : negatedScript.inherentAction === true)
-          : false;
-        if (!isInherent) costsAction = true;
-      }
-    }
-
-    // Action-cost Abilities also cost an action
-    if (targetLink.cardType === 'Ability' && negatedScript?.actionCost) {
-      costsAction = true;
-    }
-
-    if (!costsAction) return;
+    if (!kostetteAktion(engine, targetLink, loadCardEffect, hasCardType)) return;
 
     // Grant opponent an immediate Action with any hero — optional, they
     // may cancel to skip. DEFERRED to after the chain fully resolves:
@@ -178,6 +150,6 @@ module.exports = {
         cancellable: true,
       });
       engine.sync();
-    });
+    }, { ersatzaktion: true });
   },
 };

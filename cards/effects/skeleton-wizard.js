@@ -62,6 +62,9 @@
 
 const { hasCardType, hasSpellSchool } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const { mitEigenerAufloesung } = require('./_hand-resolve');
+
+const { rueckstossAufKreatur } = require('./_kreatur-wirker-shared');
 
 const CARD_NAME = 'Skeleton Wizard';
 const SCHOOL = 'Magic Arts';
@@ -95,7 +98,7 @@ function eligibleHandIndices(engine, ps, pi, vorrat = false, wirker = null) {
     const script = loadCardEffect(name);
     if (typeof script?.spellPlayCondition === 'function') {
       let ok = false;
-      try { ok = !!script.spellPlayCondition(engine.gs, pi, engine); }
+      try { ok = engine.spielbedingungErfuellt(script, pi, true); }
       catch { ok = false; }
       if (!ok) continue;
     }
@@ -214,44 +217,21 @@ module.exports = {
       _viaSkeletonWizard: true,
     });
 
-    // Alles, was der Spell „dem zaubernden Helden" antun wuerde, landet
-    // auf dem Wizard — gleiche Flicken wie bei Gate und Priest.
-    const origDealDamage = spellCtx.dealDamage;
-    const origDealTrueDamage = spellCtx.dealTrueDamage;
-    const origHealHero = spellCtx.healHero;
-    spellCtx.dealDamage = async (target, amount, type, opts) => {
-      if (target && castingHero && target === castingHero) {
-        return engine.actionDealCreatureDamage(
-          spellInst, wizInst, amount, type || 'other',
-          { sourceOwner: pi, canBeNegated: false },
-        );
-      }
-      return origDealDamage(target, amount, type, opts);   // opts (festesZiel …) durchreichen
-    };
-    spellCtx.dealTrueDamage = async (target, amount, type, opts) => {
-      if (target && castingHero && target === castingHero) {
-        return engine.actionDealTrueDamage(
-          spellInst, wizInst, amount,
-          { ...(opts || {}), type: type || 'other' },
-        );
-      }
-      return origDealTrueDamage(target, amount, type, opts);
-    };
-    spellCtx.healHero = async (target, amount) => {
-      if (target && castingHero && target === castingHero) {
-        return engine.actionHealCreature(spellInst, wizInst, amount);
-      }
-      return origHealHero(target, amount);
-    };
+    // Alles, was der Spell „dem zaubernden Helden" antun würde (Rückstoß, Selbstheilung), trifft die Kreatur — ein vom Spieler als ZIEL gewählter Wirtsheld nicht.
+    rueckstossAufKreatur(engine, spellCtx, { spellInst, kreatur: wizInst, held: castingHero, seite: feld, heroIdx, pi });
 
     // Abbruchmelder zuruecksetzen, damit wir NUR eine Absage aus
     // diesem verschachtelten Cast sehen.
     const prevCancelled = gs._spellCancelled;
     gs._spellCancelled = false;
+    // Legt sich der Spell selbst aufs Brett (Divine Gift of Balance), stempelt er `gs._spellPlacedOnBoard` — der Stempel gehört DIESEM Guss (wie Demon's Gate).
+    const placedVorher = gs._spellPlacedOnBoard;
+    delete gs._spellPlacedOnBoard;
 
     // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Gusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
     const _ladung = engine.zusatzaktionVorbuchen(pi);
     let castError = null;
+    let platzDanach = -1;   // Platz der gewirkten Karte nach dem Guss
     try {
       const script = loadCardEffect(spellName);
       // ★ Spielgestalter-Entscheidung 17.11.2026 („performs" = „plays", `engine.performKettenfenster`): der performte Spell öffnet dasselbe Kettenfenster wie ein normal gespielter (Silence, The Master's
@@ -259,7 +239,10 @@ module.exports = {
       // gilt als gespielt und geht (wie sonst) in die Ablage.
       const _pk = await engine.performKettenfenster({ cardName: spellName, pi, heroIdx, heroOwner: feld, ausHand: true, trotzStatus: true });
       if (!_pk.negated && typeof script?.hooks?.onPlay === 'function') {
-        await script.hooks.onPlay(spellCtx);
+        // Die Karte liegt noch auf der Hand, ist aber keine wählbare Handkarte mehr (sonst zahlt Kitsune Transformation sich selbst).
+        platzDanach = await mitEigenerAufloesung(ps, spellName, handIndex, ausVorrat, () => script.hooks.onPlay(spellCtx));
+      } else {
+        platzDanach = handIndex;
       }
     } catch (err) {
       castError = err;
@@ -267,6 +250,8 @@ module.exports = {
     }
 
     const cancelled = gs._spellCancelled === true;
+    const aufsBrett = !!gs._spellPlacedOnBoard && !cancelled && !castError;
+    if (placedVorher) gs._spellPlacedOnBoard = true; else delete gs._spellPlacedOnBoard;
     // Aufraeumen in umgekehrter Reihenfolge, damit nichts in einen
     // aeusseren Ablauf durchsickert.
     gs._spellCancelled = prevCancelled;
@@ -274,7 +259,7 @@ module.exports = {
     else gs._spellCasterOverride = prevCasterOverride;
     if (prevCasterCreature === undefined) delete gs._spellCasterCreature;
     else gs._spellCasterCreature = prevCasterCreature;
-    engine._untrackCard(spellInst.id);
+    if (!(aufsBrett && !['hand', 'discard'].includes(spellInst.zone))) engine._untrackCard(spellInst.id);   // die Instanz kann selbst auf dem Brett liegen
 
     // Abgebrochen oder abgestuerzt → keine Kosten, keine Rundensperre.
     // Der Spell liegt unveraendert auf der Hand (nie gespliced).
@@ -287,8 +272,15 @@ module.exports = {
     // ── Schritt 3: verbindlich. Spell wandert Hand → Discard. ──
     // Index neu suchen: nachgelagerte Effekte koennen die Hand
     // verschoben haben.
-    const finalIdx = ausVorrat ? (ps.creationZone || []).indexOf(spellName) : ps.hand.indexOf(spellName);
-    if (finalIdx >= 0) {
+    const finalIdx = (ausVorrat ? (ps.creationZone || []) : ps.hand)[platzDanach] === spellName ? platzDanach
+      : ausVorrat ? (ps.creationZone || []).indexOf(spellName) : ps.hand.indexOf(spellName);
+    if (finalIdx >= 0 && aufsBrett) {   // die Karte liegt schon auf dem Brett: sie verlässt nur die Hand
+      if (ausVorrat) engine.rxNimm(ps, { liste: ps.creationZone, ausVorrat: true, idx: finalIdx });
+      else {
+        engine.takeFromPileSync(ps, 'hand', finalIdx);
+        engine.handKartenBesitzerPs(ps, spellName);   // Herkunftsbuch der gestohlenen Handkarte abschließen
+      }
+    } else if (finalIdx >= 0) {
       engine._broadcastEvent('play_pile_transfer', {
         owner: pi, cardName: spellName,
         from: ausVorrat ? 'creation' : 'hand', to: 'discard',

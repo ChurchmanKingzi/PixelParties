@@ -30,7 +30,7 @@
 //  Once per turn per player.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, kreaturZonenZahl } = require('./_hooks');
 const {
   ARCHETYPE,
   countFrozenTargets,
@@ -87,7 +87,7 @@ function _enumerateFreeOwnSlots(engine, pi) {
   for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
     if (!hero?.name || hero.hp <= 0) continue;
     const zones = engine.gs.players[physOwner]?.supportZones?.[hi] || [];
-    for (let zi = 0; zi < 3; zi++) {
+    for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
       if ((zones[zi] || []).length === 0) {
         slots.push({ owner: physOwner, heroIdx: hi, slotIdx: zi, label: `${hero.name} — Slot ${zi + 1}` });
       }
@@ -109,6 +109,17 @@ function _enumerateHostSlotsForCreature(engine, pi, cd) {
   return require('./_alice-shared').mitGeteilten(engine, pi, cd.name,
     slots.filter(s => _heroCanHostCreature(engine, s.owner, s.heroIdx, cd, pi)), {},
     z => _heroCanHostCreature(engine, z.owner, z.heroIdx, cd, pi));
+}
+
+/** Freie Zonen lebender Heroes der Gegenseite für Karten, die auf jede Seite dürfen (`playOnAnyHeroSide`, Chilly Wizard). */
+function _fremdeZonen(engine, pi, name) {
+  if (require('./_loader').loadCardEffect(name)?.playOnAnyHeroSide !== true) return [];
+  const oi = engine.opponentOf(pi), ops = engine.gs.players[oi], out = [];
+  (ops?.heroes || []).forEach((h, hi) => {
+    if (!h?.name || h.hp <= 0 || engine.heroSideOf(oi, h) === pi) return;
+    for (let si = 0; si < 3; si++) if (((ops.supportZones?.[hi] || [])[si] || []).length === 0) out.push({ owner: oi, heroIdx: hi, slotIdx: si, fremd: true });
+  });
+  return out;
 }
 
 /** W63a: gibt es fuer `cd` mindestens eine GETEILTE Zone (Alice) bei einem Helden, der sie beschwoeren darf? */
@@ -352,8 +363,10 @@ module.exports = {
         // Re-compute eligible host slots from current board state.
         // A previous summon's onPlay may have killed a host, filled a
         // slot, or otherwise narrowed the field.
-        const hosts = _enumerateHostSlotsForCreature(engine, pi, c.cd);
-        if (hosts.length === 0) continue; // no longer summonable — skip
+        const eigene = _enumerateHostSlotsForCreature(engine, pi, c.cd);
+        if (eigene.length === 0) continue; // no longer summonable — skip
+        // Chilly Wizard: „into the Support Zone of any Hero either player controls" — auch gegnerische Zonen (er wird wie beim normalen Spielen dorthin umgesetzt).
+        const hosts = eigene.concat(_fremdeZonen(engine, pi, c.name));
 
         // Compute the hand-side highlight set for the prompt — the
         // CURRENT creature gets the urgent highlight, every still-
@@ -406,6 +419,11 @@ module.exports = {
             && h.owner === (zp.owner ?? pi))) || hosts[0];   // Kontrolle statt Seite (Styx 28.9.)
         }
 
+        if (chosenSlot.fremd) {   // erst auf den eigenen Platz, sein `onPlay` setzt ihn über den Hinweis um
+          (engine.gs._chillyWizardHint = engine.gs._chillyWizardHint || {})[pi] = { ownerIdx: chosenSlot.owner, heroIdx: chosenSlot.heroIdx, slotIdx: chosenSlot.slotIdx };
+          chosenSlot = eigene[0];
+        }
+
         // Mark in-flight via `_resolvingCard` so any beforeSummon cost
         // on the chained Creature can recognise the hand slot it's
         // being pulled from (Chimera's distinct-name discard, etc.).
@@ -431,16 +449,19 @@ module.exports = {
               c.name, chosenSlot.owner, chosenSlot.heroIdx, chosenSlot.slotIdx,
               {
                 source: CARD_NAME,
-                controller: pi,   // Kontrolle statt Seite (Styx 28.9.): Feldseite + Kontrolleur
+                fromHand: true, controller: pi,   // Kontrolle statt Seite (Styx 28.9.): Feldseite + Kontrolleur
                 hookExtras: { _summonedBy: CARD_NAME, _summonedAsAdditional: true },
               },
             );
           }
         } finally {
           ps._resolvingCard = prevResolving;
+          if (engine.gs._chillyWizardHint) delete engine.gs._chillyWizardHint[pi];
         }
 
-        if (!summonResult?.inst) continue; // beforeSummon refused etc.
+        // Negiert (Off Duty): die Creature liegt schon an ihrem Ziel — die Handkarte ist trotzdem verbraucht (unten ausbuchen), nur ohne Flug und Aktionsmeldung.
+        const negiert = !summonResult?.inst && engine.raeumtNegiert(c.name);
+        if (!summonResult?.inst && !negiert) continue; // beforeSummon refused etc.
 
         // Splice the consumed copy + untrack the hand inst, then play
         // the canonical hand→board flight animation so the visual
@@ -451,6 +472,7 @@ module.exports = {
           ci.owner === pi && ci.zone === 'hand' && ci.name === c.name,
         );
         if (handInst) engine._untrackCard(handInst.id);
+        if (negiert) { engine.sync(); await engine.meldeNegierteBeschwoerung(pi, chosenSlot.heroIdx, c.name, chosenSlot.owner); continue; }
         if (realIdx >= 0) {
           engine._broadcastEvent('hand_to_board_fly', {
             ownerIdx: pi, cardName: c.name, handIndex: realIdx,
@@ -474,6 +496,8 @@ module.exports = {
           cardName: c.name, heroIdx: chosenSlot.heroIdx,
           _skipReactionCheck: true,
         });
+        // ausgeführte Zusatzaktion melden (Hat of Madness, Pharaoh …; Mission-Ladung) — wie Necromancy
+        await engine.meldeBeschwoerungAlsAktion(pi, chosenSlot.heroIdx, c.name, summonResult.inst, chosenSlot.owner);
 
         summonedNames.push(c.name);
         engine.sync();

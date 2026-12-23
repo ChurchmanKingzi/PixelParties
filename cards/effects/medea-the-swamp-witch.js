@@ -16,6 +16,7 @@
 //  opponent's side to determine the multiplier.
 // ═══════════════════════════════════════════
 
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 module.exports = {
   activeIn: ['hero'],
 
@@ -60,7 +61,7 @@ module.exports = {
       const medeaSide = ctx._engine?.heroSideOf
         ? ctx._engine.heroSideOf(ctx.cardOwner, hero) : ctx.cardOwner;
       if (medeaSide === ctx.playerIdx) return;
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       // Double the damage
       ctx.setAmount(ctx.amount * 2);

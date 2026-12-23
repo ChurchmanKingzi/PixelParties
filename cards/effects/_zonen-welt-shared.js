@@ -115,7 +115,7 @@ function kartenWert(engine, inst) {
  * @param {Set<number>} [nurZonen] nur Karten aus diesen Zonen wählbar
  * @returns {Promise<boolean>} false, wenn nichts gesendet werden konnte
  */
-async function karteSenden(engine, pi, hi, nurZonen) {
+async function karteSenden(engine, pi, hi, nurZonen, grund = FASS) {
   const hero = engine.gs.players[pi].heroes?.[hi];
   let karten = alleKarten(engine, pi, hi);
   if (nurZonen) karten = karten.filter(c => nurZonen.has(c.zoneSlot));
@@ -127,7 +127,7 @@ async function karteSenden(engine, pi, hi, nurZonen) {
     const ktrl = engine.heroSideOf(pi, hero);
     const ziele = karten.map(c => engine.kreaturZiel(c));
     const ids = await engine.promptEffectTarget(ktrl, ziele, {
-      title: FASS, source: FASS,
+      title: grund, source: grund,
       description: `${hero?.name || 'A Hero'} has more cards in its Support Zones than Support Zones. Choose a card to send to the discard pile.`,
       confirmLabel: 'Send to discard', confirmClass: 'btn-danger',
       cancellable: false, allowNonCreatureEquips: true, maxSelect: 1, maxTotal: 1,   // pflichtwahl: der Text zwingt zur Wahl („must send a card")
@@ -137,8 +137,8 @@ async function karteSenden(engine, pi, hi, nurZonen) {
     gewaehlt = z ? z.cardInstance : karten.slice().sort((a, b) => kartenWert(engine, a) - kartenWert(engine, b))[0];
   }
   if (!gewaehlt) return false;
-  engine.log('barrel_home_discard', { hero: hero?.name, card: gewaehlt.name });
-  await engine.actionMoveCard(gewaehlt, ZONES.DISCARD, -1, -1, { source: FASS, sourceName: FASS, ohneNiederlage: true });
+  engine.log('barrel_home_discard', { hero: hero?.name, card: gewaehlt.name, by: grund });
+  await engine.actionMoveCard(gewaehlt, ZONES.DISCARD, -1, -1, { source: grund, sourceName: grund, ohneNiederlage: true });
   engine.sync();
   return gewaehlt.zone !== ZONES.SUPPORT;
 }
@@ -152,7 +152,7 @@ async function gigaZoneSchliessen(engine, pi, hi) {
     if (sup.length <= z || (sup[z] || []).length === 0) break;
     const ziel = umziehbar(engine, pi, hi, z) ? freieZielZone(engine, pi, hi, z) : null;
     if (ziel != null) { zoneVerschieben(engine, pi, hi, z, ziel); engine.sync(); break; }
-    if (!(await karteSenden(engine, pi, hi, null))) return false;
+    if (!(await karteSenden(engine, pi, hi, null, GIGA))) return false;
   }
   const sup = ps.supportZones[hi];
   if (sup.length > z && (sup[z] || []).length > 0) return false;
@@ -241,7 +241,8 @@ async function heldAbgleichen(engine, pi, hi, G, B) {
 
 /**
  * Gleicht die Support Zonen aller Helden mit den liegenden Areas ab. Idempotent.
- * @param {object} [opts] `ausser`: die Area-Instanz, die gerade das Brett verlässt (sie zählt nicht mehr mit); `ausserSchiff`: die Shipwrecked-Instanz, die gerade geht (W82)
+ * @param {object} [opts] `ausser`: die Area-Instanz, die gerade das Brett verlässt (sie zählt nicht mehr mit); `ausserSchiff`: die Shipwrecked-Instanz, die gerade geht (W82);
+ * `ausserHelm`: der Diver Helmet, der gerade geht
  */
 async function abgleichen(engine, opts = {}) {
   if (!engine?.gs?.players) return;
@@ -249,6 +250,7 @@ async function abgleichen(engine, opts = {}) {
   if (!zaehle(engine, GIGA, opts.ausser) && !zaehle(engine, FASS, opts.ausser)
       && !engine.gs.players.some(p => (p?._weltZonen || []).some(z => z && (z.giga || (z.siegel || []).length)))) return;
   if (opts.ausser) engine._weltZonenAusser = opts.ausser;
+  if (opts.ausserHelm) engine._helmAusser = opts.ausserHelm;   // ein Diver Helmet, der gerade geht, schützt nicht mehr
   if (opts.ausserSchiff) engine._shipwreckedAusser = opts.ausserSchiff;   // W82: eine Shipwrecked, die gerade geht, zaehlt fuer die Ausnahme nicht mehr
   if (engine._weltZonenLaeuft) { engine._weltZonenNochmal = true; return; }
   engine._weltZonenLaeuft = true;
@@ -267,8 +269,32 @@ async function abgleichen(engine, opts = {}) {
     engine._weltZonenLaeuft = false;
     engine._weltZonenAusser = null;
     engine._shipwreckedAusser = null;
+    engine._helmAusser = null;
   }
   engine.sync();
 }
 
-module.exports = { GIGA, FASS, SIEGEL, abgleichen, zaehle };
+/**
+ * Enhanced Guard Dog gegen Barrel Home, das `pi` gerade spielt: jeder Held ohne leere Zone verlöre eine Karte. Trifft das bei einem Gegner genau einen Helden, öffnet sich dessen Fenster.
+ * Nur beim echten Ausspielen („after you play this card"), nicht wenn ein anderer Effekt die Area ins Spiel bringt. true = negiert.
+ */
+async function ablageNegiert(engine, pi) {
+  const gs = engine.gs;
+  if (gs._resolvingPlayStack?.at(-1) !== FASS) return false;
+  const verlust = new Map();
+  gs.players.forEach((ps, seite) => (ps?.heroes || []).forEach((hero, hi) => {
+    const zonen = ps.supportZones?.[hi];
+    if (!hero?.name || !Array.isArray(zonen) || engine.heldIstVonAreasAusgenommen(seite, hi)) return;
+    if (zonen.some(z => (z || []).length === 0) || alleKarten(engine, seite, hi).length === 0) return;
+    const wer = engine.heroSideOf(seite, hero);
+    verlust.set(wer, [...(verlust.get(wer) || []), alleKarten(engine, seite, hi)]);
+  }));
+  for (const [wer, helden] of verlust) {
+    if (wer === pi || helden.length !== 1) continue;
+    const einzige = helden[0].length === 1 ? helden[0][0] : null;
+    if (await engine._checkDestroyReactions(wer, einzige?.name || 'a card from your Support Zones', { name: FASS, owner: pi }, { sourceOwner: pi, victimZone: ZONES.SUPPORT, victimInst: einzige })) return true;
+  }
+  return false;
+}
+
+module.exports = { GIGA, FASS, SIEGEL, abgleichen, zaehle, ablageNegiert };

@@ -16,7 +16,7 @@ status: neu
 Maisie übergibt Fiona den fertigen Toaster. Er funkt, Rowan hält die Feuerdecke, und Fiona schenkt Maisie dafür feuerfeste Ärmelschoner.
 
 ## Festgelegt
-- Tage 15–22, 21:00, nach `mf_toaster_bench`; Flag `mf_toaster_gift`. Fällt aus an Tagen, an denen Sammys und Fionas Stufe 3 (`sf_friends`) fällig ist (16–18).
+- Tage 15–22, 21:00, nach `mf_toaster_bench` und frühestens vier Tage danach (`vars.mf_toaster_day`; „a week, give or take“); Flag `mf_toaster_gift`. Fällt aus an Tagen, an denen Sammys und Fionas Stufe 3 (`sf_friends`) fällig ist (16–18).
 - Harmloses Missgeschick: Rauch, Funke, angekokelter Toast, niemand verletzt.
 - Kleine Zuneigung je nach Rowans Hilfe (±1).
 - Auf Fionas Route zusätzlich: Maisie hat schon einen zweiten Teller in den Schrank gestellt (Vorlauf zu `fiona_porch_supper`). Mit den Ärmelschonern löscht Maisie dort später den Tischtuch-Brand mit dem Ellbogen.
@@ -30,8 +30,8 @@ Slapstick mit Herz; das Geschenk zurück ist der leise Moment.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~451 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `mf_toaster_gift` — 43c-freetime-duos.js:77 · ~451 Wörter
+**Code-Szenen** (1, zusammen ~470 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `mf_toaster_gift` — 43c-freetime-duos.js:77 · ~470 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` (maisie) → `mf_toaster_gift`

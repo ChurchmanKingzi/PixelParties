@@ -28,10 +28,18 @@ function conditionHolds(engine, inst) {
 
 /** Abgleich fuer alle Bishops [B] auf dem Brett — je Gegnerseite. */
 async function syncBishopNegation(engine, ignoreInstId) {
+  // Der abgehende Bishop zählt auch in den Abgleichen nicht, die das Abnehmen der Negierung selbst auslöst (`onStatusRemoved` ruft ohne `ignoreInstId`): sonst legte er sie
+  // sofort neu an, und sie blieb für immer (Playtest 22.12.2026).
+  const gehend = ignoreInstId ? engine.cardInstances.find(i => i.id === ignoreInstId) : null;
+  if (gehend && !gehend._bishopGeht) {
+    gehend._bishopGeht = true;
+    try { return await syncBishopNegation(engine, ignoreInstId); }
+    finally { delete gehend._bishopGeht; }
+  }
   const gs = engine.gs;
   for (let pi = 0; pi < (gs.players || []).length; pi++) {
     const bishops = engine.cardInstances.filter(i =>
-      i.name === CARD_NAME && i.zone === 'support' && i.id !== ignoreInstId
+      i.name === CARD_NAME && i.zone === 'support' && !i.faceDown && !i._bishopGeht && i.id !== ignoreInstId && engine.liegtInZone(i)
       && (i.controller ?? i.owner) === pi);
     const active = bishops.some(b => conditionHolds(engine, b));
     const opp = engine.opponentOf(pi);
@@ -40,14 +48,8 @@ async function syncBishopNegation(engine, ignoreInstId) {
       const st = hero.statuses?.negated;
       if (active) {
         if (st?._bishopOfKings) continue;
-        if (st) {
-          // Engine-direkt (2.12.2026): die Übernahme der liegenden Negierung ist eine Wirkung des Bishops auf den Helden — erst das Tor wie
-          // beim frischen Anlegen (Kontroll-Schutz, Effekt-Immunität; Resistance nicht: `noAbsorb`), sonst bleibt die fremde Negierung unberührt.
-          if (engine.heldWirkungWuerdeAbprallen?.(physOwner, heroIdx, { sourceOwner: pi, source: CARD_NAME, resistance: false })) continue;
-          // engine-direkt-ok: Übernahme der liegenden Negierung NACH dem Tor `heldWirkungWuerdeAbprallen` (Stempel, quellgebunden, `noAbsorb`)
-          st._bishopOfKings = true; st.sourceBound = true; st.noAbsorb = true;
-          engine.sync(); continue;
-        }
+        // Eine fremde Negierung bleibt unberührt und läuft nach ihrer eigenen Frist ab; ihr Ende (`onStatusRemoved`) ruft diesen Abgleich, der dann die eigene anlegt.
+        if (st) continue;
         await engine.addHeroStatus(physOwner, heroIdx, 'negated', {
           _bishopOfKings: true, sourceBound: true, noAbsorb: true, permanent: true,
           effectOnly: true,   // W4a (Al): Text sagt nur "effects ... negated" -> leichte Form, Abilities laufen weiter
@@ -79,9 +81,10 @@ module.exports = {
     onPhaseStart: async (ctx) => { await syncBishopNegation(ctx._engine); },
     onCardEnterZone: async (ctx) => { await syncBishopNegation(ctx._engine); },
     onCardLeaveZone: async (ctx) => {
-      const self = ctx.leavingCard?.id === ctx.card.id;
-      await syncBishopNegation(ctx._engine, self ? ctx.card.id : undefined);
+      const geht = ctx.leavingCard || ctx.card;   // ohne `leavingCard`: Umzug der eigenen Karte (`_onlyCard`)
+      await syncBishopNegation(ctx._engine, geht.name === CARD_NAME ? geht.id : undefined);
     },
+    onHeroRevive: async (ctx) => { await syncBishopNegation(ctx._engine); },   // ein zurückgekehrter Gegner-Hero ist sofort negiert
     onTurnStart: async (ctx) => { await syncBishopNegation(ctx._engine); },
     onTurnEnd: async (ctx) => { await syncBishopNegation(ctx._engine); },
     onCreatureDeath: async (ctx) => { await syncBishopNegation(ctx._engine); },

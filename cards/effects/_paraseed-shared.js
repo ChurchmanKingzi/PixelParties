@@ -50,8 +50,8 @@ function isParaseedCreature(cardName, engine) {
 function paraseedsOnHero(engine, physOwner, heroIdx, ignoreInstId) {
   const out = [];
   for (const inst of (engine.cardInstances || [])) {
-    if (ignoreInstId && inst.id === ignoreInstId) continue;
-    if (inst.zone !== ZONES.SUPPORT) continue;
+    if (inst._paraseedGeht || (ignoreInstId && inst.id === ignoreInstId)) continue;
+    if (!engine.liegtInZone(inst)) continue;   // eine sterbende Paraseed zählt nicht mehr (Playtest 22.12.2026)
     if (inst.heroIdx !== heroIdx) continue;
     // Support Zones haengen PHYSISCH an der Spalte — deshalb `owner`
     // und nicht `controller`: eine per Cross-Side-Platzierung in die
@@ -148,6 +148,14 @@ async function syncParaseedPoison(engine, physOwner, heroIdx, ignoreInstId) {
 
 /** Abgleich fuer das ganze Brett — nach Umzuegen und Wiederbelebungen. */
 async function syncAllParaseedPoison(engine, ignoreInstId) {
+  // Die abgehende Paraseed zählt auch in den Abgleichen nicht, die das Abräumen des Gifts selbst auslöst (`onStatusRemoved` → Abgleich ohne `ignoreInstId`): sonst legte
+  // sie das Gift sofort neu auf, und es blieb unheilbar liegen (Playtest 22.12.2026).
+  const gehende = ignoreInstId ? engine.cardInstances.find(i => i.id === ignoreInstId) : null;
+  if (gehende && !gehende._paraseedGeht) {
+    gehende._paraseedGeht = true;
+    try { return await syncAllParaseedPoison(engine, ignoreInstId); }
+    finally { delete gehende._paraseedGeht; }
+  }
   for (let pi = 0; pi < (engine.gs.players || []).length; pi++) {
     const heroes = engine.gs.players[pi]?.heroes || [];
     for (let hi = 0; hi < heroes.length; hi++) {
@@ -208,7 +216,14 @@ function freeSlotOnHero(engine, physOwner, heroIdx, name = null, sharer = null) 
   return -1;
 }
 
+/** Schlüssel des Pflichtaufstiegs zu „Bloom", the Continent Corruptor (`gs._bloomAscendReady`), Brettseite `seite`. */
+function aufstiegsStempel(seite, heroIdx) { return `bloomAscend:${seite}-${heroIdx}`; }
+
+/** Läuft für diesen (gefallenen) Hero gerade der Pflichtaufstieg? */
+function steigtGeradeAuf(gs, seite, heroIdx) { return gs._bloomAscendReady?.[aufstiegsStempel(seite, heroIdx)] === gs.turn; }
+
 module.exports = {
+  aufstiegsStempel, steigtGeradeAuf,
   PARASEED_TOKEN, BLOOM, BLOOM_ASCENDED,
   isParaseedCreature, paraseedsOnHero, countParaseedsOnHero, heroHasParaseed, paraseedWirkt,
   syncParaseedPoison, syncAllParaseedPoison,

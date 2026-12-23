@@ -23,7 +23,7 @@
 // ═══════════════════════════════════════════
 
 const { isSummonablePileCreature, hasCardType, baseCardName, isArtifactCreature } = require('./_hooks');
-const { returnSupportCreatureToHand } = require('./_deepsea-shared');
+const { returnSupportCreatureToHand, ersatzErlaubt } = require('./_deepsea-shared');
 const { canSummonInvaderViaSource, invaderLimitAllows } = require('./_cosmic-shared');
 
 // ★ W16b (A02-deepsea-19): die Ersatz-Kreatur wird zwar „platziert", das ist aber eine Unterform der Beschwörung (Al, Welle 9 Q10) —
@@ -52,6 +52,35 @@ function _zoneLeerNachRueckgabe(engine, t) {
   return !!i && engine.zoneFreiNachKostenzahlung(engine.physicalSide(i), i.heroIdx, i.zoneSlot, i);
 }
 
+/** „level … up to 1 higher than the returned Creature's". */
+function _maxStufe(engine, bouncedName) {
+  return (engine._getCardDB()[bouncedName]?.level || 0) + 1;   // stufe-ok: Kreatur (Zielwahl nur Kreaturen)
+}
+
+/**
+ * Die Ersatz-Kreaturen aus Hand und Crestinas Vorrat (12.11.: „Crestina-Karten werden immer behandelt wie echte Handkarten") — EINE Liste für Angebot und Auflösung.
+ * `abgang`: die Kreatur, solange sie noch liegt. Nur, was dort wirklich liegen darf und seine Kosten/Bedingungen jetzt erfüllen kann (`ersatzErlaubt`, wie Shapeshift).
+ */
+function _ersatzListe(engine, pi, bouncedName, abgang = null) {
+  const ps = engine.gs.players[pi];
+  const cardDB = engine._getCardDB();
+  const maxLevel = _maxStufe(engine, bouncedName);
+  const seen = new Set(), out = [];
+  for (const n of [...(ps.hand || []), ...(engine.isCreationZoneUsable(pi) ? (ps.creationZone || []) : [])]) {
+    if (seen.has(baseCardName(n)) || n === CARD_NAME) continue;
+    if (baseCardName(n) === baseCardName(bouncedName)) continue;   // v876
+    const cd = cardDB[n];
+    if (!cd || !isSummonablePileCreature(cd)) continue;
+    if (!_platzierbar(engine, pi, n)) continue;
+    const lvl = engine.effectiveCardLevel(cd, pi);   // Effective level honours hand-active reducers (Whoolmoth, …).
+    if (lvl > maxLevel) continue;
+    if (!ersatzErlaubt(engine, pi, n, abgang)) continue;
+    seen.add(baseCardName(n));
+    out.push({ name: n, source: 'hand', cost: lvl });
+  }
+  return out;
+}
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -63,6 +92,7 @@ module.exports = {
   isPostTargetReaction: true,
   // Spielgestalter 16.12.2026: Auslöser ist das WÄHLEN eines Ziels („is chosen by …“) — Schläge ohne Zielwahl (Duel) bieten diese Reaktion nicht an.
   reagiertAufWahl: true,
+  postTargetKreaturWahl: true,   // „chooses a Creature … with an Attack, Spell or Creature effect": auch aus der allgemeinen Zielwahl (`promptEffectTarget`: Rocky Slime …)
 
   postTargetCondition(gs, pi, engine, targetedHeroes, sourceCard, opts) {
     if (!targetedHeroes?.length) return false;
@@ -95,44 +125,32 @@ module.exports = {
     );
     if (ownCreatureTargets.length === 0) return false;
 
-    // Must have at least one eligible replacement in hand. For each eligible
-    // bounced creature, find a different-named Creature in hand with
-    // level ≤ bouncedLevel + 1.
-    const ps = gs.players[pi];
-    if (!ps) return false;
-    // ★ 12.11. (Al: „Crestina-Karten werden immer behandelt wie echte Handkarten“): auch Kreaturen in Crestinas Vorrat (Extra-Hand) kommen als Ersatz in Frage.
-    const handNames = new Set([...(ps.hand || []), ...(engine.isCreationZoneUsable(pi) ? (ps.creationZone || []) : [])]);
-    for (const tgt of ownCreatureTargets) {
-      const bouncedName = tgt.cardName;
-      const bouncedLevel = cardDB[bouncedName]?.level || 0;   // stufe-ok: Kreatur (Zielwahl nur Kreaturen)
-      const maxLevel = bouncedLevel + 1;
-      for (const name of handNames) {
-        if (baseCardName(name) === baseCardName(bouncedName)) continue;   // v876
-        if (name === CARD_NAME) continue;
-        const cd = cardDB[name];
-        if (!cd || !isSummonablePileCreature(cd)) continue;
-        if (!_platzierbar(engine, pi, name)) continue;
-        // Effective level honours hand-active reducers (Whoolmoth, …).
-        if (engine.effectiveCardLevel(cd, pi) > maxLevel) continue;
-        return true;
-      }
-    }
-    return false;
+    // Must have at least one eligible replacement in hand (dieselbe Liste wie in der Auflösung).
+    if (!gs.players[pi]) return false;
+    return ownCreatureTargets.some(t => _ersatzListe(engine, pi, t.cardInstance.name, t.cardInstance).length > 0);
   },
 
   async postTargetResolve(engine, pi, targetedHeroes, sourceCard) {
     const gs = engine.gs;
     const ps = gs.players[pi];
     if (!ps) return null;
-    const cardDB = engine._getCardDB();
 
-    // Pick the first own creature-target from the list.
-    const tgt = targetedHeroes.find(t => _isCreatureTarget(t, engine) && t.owner === pi && _zoneLeerNachRueckgabe(engine, t));
-    if (!tgt) return null;
+    // Alle gewählten eigenen Creatures, für die es einen Ersatz gibt; sind es mehrere, wählt der Spieler, welche gemeint ist.
+    const moeglich = targetedHeroes.filter(t => _isCreatureTarget(t, engine) && t.owner === pi && _zoneLeerNachRueckgabe(engine, t)
+      && _ersatzListe(engine, pi, t.cardInstance.name, t.cardInstance).length > 0);
+    if (moeglich.length === 0) return null;
+    let tgt = moeglich[0];
+    if (moeglich.length > 1) {
+      const wahl = await engine.promptEffectTarget(pi, moeglich, {
+        title: CARD_NAME, description: 'Choose which of your chosen Creatures returns to your hand.',
+        confirmLabel: '🌊 Return!', confirmClass: 'btn-info', greenSelect: true, cancellable: false, maxTotal: 1,   // pflichtwahl: die Karte ist schon gespielt
+      });
+      const id = Array.isArray(wahl) ? wahl[0] : wahl;
+      tgt = moeglich.find(t => t.id === id) || tgt;
+    }
     const bouncedInst = tgt.cardInstance;
     const bouncedName = bouncedInst.name;
-    const bouncedLevel = cardDB[bouncedName]?.level || 0;   // stufe-ok: Kreatur (Zielwahl nur Kreaturen)
-    const maxLevel = bouncedLevel + 1;
+    const maxLevel = _maxStufe(engine, bouncedName);
     const bouncedHeroIdx = bouncedInst.heroIdx;
     const bouncedSlotIdx = bouncedInst.zoneSlot;
 
@@ -141,23 +159,6 @@ module.exports = {
       { id: 'encounter-pseudo', name: CARD_NAME, owner: pi, controller: pi, zone: 'hand', heroIdx: -1, zoneSlot: -1, counters: {}, faceDown: false },
       {}
     );
-
-    // Build replacement list.
-    const seen = new Set();
-    const replacements = [];
-    for (const n of [...(ps.hand || []), ...(engine.isCreationZoneUsable(pi) ? (ps.creationZone || []) : [])]) {
-      if (seen.has(baseCardName(n))) continue;
-      if (n === bouncedName) continue;
-      if (n === CARD_NAME) continue;
-      const cd = cardDB[n];
-      if (!cd || !isSummonablePileCreature(cd)) continue;
-      if (!_platzierbar(engine, pi, n)) continue;
-      const lvl = engine.effectiveCardLevel(cd, pi);
-      if (lvl > maxLevel) continue;
-      seen.add(n);
-      replacements.push({ name: n, source: 'hand', cost: lvl });
-    }
-    if (replacements.length === 0) return null;
 
     // Bounce the target.
     const bounceRes = await returnSupportCreatureToHand(engine, bouncedInst, CARD_NAME, { sourceOwner: pi });
@@ -169,28 +170,38 @@ module.exports = {
       await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' });
       return null;
     }
-    // Prompt replacement.
-    const picked = await promptCtx.promptCardGallery(replacements, {
-      title: CARD_NAME,
-      description: `Pick a different-named Creature with level ${maxLevel} or lower to place.`,
-      cancellable: false,
-    });
-    if (!picked?.cardName) return null;
-    const newName = picked.cardName;
-    const quelle = engine._rxQuelleFuer(ps, newName);   // Hand zuerst, dann nutzbarer Vorrat
-    if (!quelle) return null;
-    engine.rxNimm(ps, quelle);
+    // Prompt replacement. ★ Spielgestalter 22.12.2026: „alle Kosten und Bedingungen müssen normal bezahlt/erfüllt werden!" — die Pflicht-Kosten der gewählten Creature (Dark Deepsea
+    // God, Blue-Ice Dragon …) sind vor dem Legen fällig; wer sie abbricht, wählt neu (ohne diese Karte), bis nichts mehr übrig ist.
+    const abgelehnt = new Set();
+    let newName = null, hookExtras = null;
+    while (!hookExtras) {
+      const replacements = _ersatzListe(engine, pi, bouncedName).filter(r => !abgelehnt.has(r.name));
+      if (replacements.length === 0) {
+        await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'no_target' });
+        return null;
+      }
+      const picked = await promptCtx.promptCardGallery(replacements, {
+        title: CARD_NAME,
+        description: `Pick a different-named Creature with level ${maxLevel} or lower to place.`,
+        cancellable: false,
+      });
+      if (!picked?.cardName || !replacements.some(r => r.name === picked.cardName)) return null;
+      newName = picked.cardName;
+      hookExtras = await engine.platzKosten(newName, pi, bouncedHeroIdx, bouncedSlotIdx, pi, CARD_NAME);
+      if (!hookExtras) abgelehnt.add(newName);
+    }
+    if (!engine._rxQuelleFuer(ps, newName)) return null;   // Hand zuerst, dann nutzbarer Vorrat
 
     if (engine.supportSlotBelegt(pi, bouncedHeroIdx, bouncedSlotIdx)) {   // v1360
-      engine.handZugangRueckgabe(ps, newName, { von: 'brett', source: CARD_NAME, ohneInstanz: true });   // W64c: unverrichtet zurück — Herkunft einer gestohlenen Handkarte bleibt
       await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' });
       return null;
     }
     const result = await engine.actionPlaceCreature(newName, pi, bouncedHeroIdx, bouncedSlotIdx, {
-      source: 'external',
+      source: 'hand', skipPileTransfer: true,   // die Karte verlässt die Hand erst, wenn die Platzierung feststeht (abgelehnt: sie bleibt dort)
       sourceName: CARD_NAME,
       animationType: 'deep_sea_bubbles',
       fireHooks: true,
+      hookExtras: { ...hookExtras, _festeZone: true },   // „into the same Support Zone" (CARD_API „Feste Zone")
     });
     if (!result) return null;
 

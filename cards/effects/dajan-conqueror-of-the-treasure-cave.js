@@ -39,7 +39,7 @@ function artifactInHand(ps, cardDB, engine) {
   // ★ 12.11. (Vorgabe: Effekte, die Karten aus der Hand BENUTZEN, greifen auch auf Crestinas Extra-Hand zu): Hand + Vorrat.
   const pi = engine?.gs?.players?.indexOf(ps);
   const liste = (engine && pi >= 0) ? engine.handUndVorratListe(pi) : (ps.hand || []);
-  return liste.some(n => hasCardType(cardDB[n], 'Artifact'));
+  return liste.some(n => hasCardType(cardDB[n], 'Artifact') && !require('./_loader').loadCardEffect(n)?.manualGoldCost);   // „with a set Cost": X-Kosten zählen nicht
 }
 
 /** Styx 28.9.: Gehoert der scharfe Riegel DIESEM Dajan (Seite + Index)? */
@@ -65,17 +65,15 @@ module.exports = {
     const gs = engine.gs;
     const ps = gs.players[pi];
     if (!ps) return;
-    if (ps.handLocked) {
-      engine.log('dajan_ascension_handlocked', { player: ps.username });
-      return;
-    }
+    if (await engine.aufstiegsBonusHandGesperrt(pi, CARD_NAME, 'dajan_ascension_handlocked')) return;   // Handsperre: sichtbar fizzeln (Spielgestalter 22.12.2026)
     const cardDB = engine._getCardDB();
-    const seen = new Set();
+    // „Any 2 Artifacts": auch zwei Exemplare derselben Karte (Spielgestalter 22.12.2026) — darum bis zu zwei Kacheln je Name.
+    const zahl = {};
     const galleryCards = [];
     for (const n of (ps.mainDeck || [])) {
-      if (seen.has(n)) continue;
+      if ((zahl[n] || 0) >= 2) continue;
       if (!hasCardType(cardDB[n], 'Artifact')) continue;
-      seen.add(n);
+      zahl[n] = (zahl[n] || 0) + 1;
       galleryCards.push({ name: n, source: 'deck' });
     }
     galleryCards.sort((a, b) => a.name.localeCompare(b.name));
@@ -90,7 +88,7 @@ module.exports = {
       minSelect: 1,
       title: 'Ascension Bonus — Treasure Cave',
       source: CARD_NAME,
-      description: `Choose up to ${maxPicks} different Artifact${maxPicks > 1 ? 's' : ''} from your deck to add to your hand.`,
+      description: `Choose up to ${maxPicks} Artifact${maxPicks > 1 ? 's' : ''} from your deck to add to your hand.`,
       confirmLabel: '💎 Claim!',
       confirmClass: 'btn-success',
       cancellable: false,
@@ -102,7 +100,7 @@ module.exports = {
     // Mehrfach-Ziehungen (Als Vorgabe 30.8.); der Sammel-Reveal folgt.
     for (const name of chosen) {
       if (ps.mainDeck.indexOf(name) < 0) continue;
-      await engine.actionAddCardFromDeckToHand(pi, name, { source: CARD_NAME, reveal: false });
+      await engine.actionAddCardFromDeckToHand(pi, name, { source: CARD_NAME, reveal: false, _noKrates: chosen.length > 1 });
       await engine._delay(400);
     }
     engine.shuffleDeck(pi);

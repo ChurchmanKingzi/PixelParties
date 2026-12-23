@@ -125,30 +125,31 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 23 | 6 | 2 | **0** | 11 Fakten |
 | evening1 | 1 | `Grund` | 12 | 6 | 0 | **0** | 4 Fakten |
-| day2 | 2 | `Grund` `cafeteria` `gym` `student_lounge` `theatre` `commons_beach` | 47 | 23 | 0 | **0** | 2 Fakten |
-| classes | 3, 5 | `Grund` | 16 | 7 | 1 | **0** | 3 Fakten |
-| club_fair | 3–4 | `Grund` | 14 | 5 | 0 | **0** | 4 Fakten |
-| bonfire | 5–6 | `Grund` | 12 | 5 | 0 | **0** | 2 Fakten |
-| town | 6–7 | `Grund` | 16 | 8 | 0 | **0** | 1 Fakten |
-| beach | 7 | `Grund` | 13 | 6 | 0 | **0** | 3 Fakten |
-| week2 | ab 8 | `Grund` | 14 | 4 | 0 | **0** | 3 Fakten |
-| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 15 | 3 | 0 | **0** | 1 Fakten |
+| day2 | 2 | `Grund` `cafeteria` `gym` `student_lounge` `theatre` `commons_beach` | 53 | 25 | 0 | **0** | 2 Fakten |
+| classes | 3, 5 | `Grund` | 22 | 9 | 1 | **0** | 3 Fakten |
+| club_fair | 3–4 | `Grund` | 20 | 7 | 0 | **0** | 4 Fakten |
+| bonfire | 5–6 | `Grund` | 21 | 9 | 0 | **0** | 2 Fakten |
+| town | 6–7 | `Grund` | 22 | 10 | 0 | **0** | 1 Fakten |
+| beach | 7 | `Grund` | 19 | 8 | 0 | **0** | 3 Fakten |
+| week2 | ab 8 | `Grund` | 20 | 6 | 0 | **0** | 3 Fakten |
+| tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 21 | 5 | 0 | **0** | 1 Fakten |
 | ambient | — | `Grund` | 3 | 0 | 0 | **0** | 4 Fakten |
 | week3 | Woche 3 (Tag 15–21) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 15`) | **keine eigenen** | | | | |
 | week4 | Woche 4 bis Aktende (Tag 22–26) | im Motor Teil von week2 → Zeilen mit Tagesbedingung (`s.day >= 22`) | **keine eigenen** | | | | |
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:2342` (8 Zeilen):
+`93-talk-g2.js:2389` (9 Zeilen):
 
 - [UPK()] "…." Low and slow, like a prophecy. Then, ordinary: "It's on the noticeboard. I just wanted to say it like that."
 - [(s) => s.minutes >= 840 && s.minutes < 1080] "Afternoons I'm usually in the student lounge. The corner with the bad lamp." Low: "It's very atmospheric."
 - [(s) => s.minutes >= 1080 && s.minutes < 1260] "Evenings I'm at the theater. They let me move chairs." Ordinary voice, quickly: "Mysteriously."
-- [(s) => MT("fiona")(s) && s.minutes >= 1080 && s.minutes < 1260] )(s) && s.minutes >= 1080 && s.minutes < 1260, t: ` … A pause. Ordinary:
-- [AFTN] "It's thirty degrees." Low. "The coat stays." A pause. Ordinary: "It's very hot in the coat."
-- [immer] "I'm on the board. Near the bottom. In the dark part." Ordinary: "It's not dark. I've decided it's dark."
+- [(s) => MT("fiona")(s) && SFS(s) < 3 && s.minutes >= 1080 && s.minutes < 1260] )(s) && SFS(s) < 3 && s.minutes >= 1080 && s.minutes < 1260, t: ` … A pause. Ordinary:
+- [(s) => MT("fiona")(s) && SFS(s) >= 3 && s.minutes >= 1080 && s.minutes < 1260] )(s) && SFS(s) >= 3 && s.minutes >= 1080 && s.minutes < 1260, t: ` … Ordinary, all of it, start to finish.
+- [AFTN] "Two people have asked about the coat today." Low, like a rising count. Ordinary: "One of them was Ed. He wanted to know if it floats."
+- [immer] "Somebody asked where I am on the board. I said," low and slow, "'Look down.'" Ordinary: "They looked at the floor. For quite a long time. I didn't know how to…
 - [DK("sammy")] "I stopped a game today. The whole game. With one card." Ordinary, delighted: "He was so annoyed."
-- [(s) => s.minutes >= 1260] "Goodnight." Low and slow. A pause. "…Goodnight's too ordinary. I'm still working on it."
+- [(s) => s.minutes >= 1260] "Sleep well." Low. He listens to it go. Ordinary: "No. That's just a thing people say. It needs a bat in it, or something."
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)
 

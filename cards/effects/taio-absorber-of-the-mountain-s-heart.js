@@ -65,6 +65,8 @@ module.exports = {
   },
 
   hooks: {
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
+    afterAttackPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     afterSpellResolved: async (ctx) => {
       if (ctx.isSecondCast) return;          // defense against trigger recursion
       if (ctx._engine.gs._taioNachguss) return;   // W13 (Q129): HOPT wird erst beim Commit gestempelt – bis dahin sperrt dieser Merker die Verschachtelung
@@ -201,6 +203,7 @@ function _collectCandidates(engine, pi, heroIdx, kind, feld = pi) {
   // so for the deck pool we replicate the same per-card gates
   // manually. Order mirrors the helper's checks so future additions
   // to the eligibility contract stay easy to backport here.
+  if (require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) return out;   // Knight of Kings [B]: nur die Hand
   for (const name of ps.mainDeck || []) {
     if (seen.has(name)) continue;
     const cd = cardDB[name];
@@ -209,8 +212,13 @@ function _collectCandidates(engine, pi, heroIdx, kind, feld = pi) {
     if (engine.areaKarteGesperrt(cd, pi, { kapazitaet: true })) continue;   // Als Ruling (Al 27.10.): Reality Crack („cannot play another Area") / Shipwrecked — die Hand-Seite filtert `getHeroEligibleActionCards`, das Deck hier; Als Fix (Al 27.10.): auch ohne Platz/als Dublette nicht
     const script = loadCardEffect(name);
     // Reaction subtype is not proactively castable unless opted in.
-    if ((cd.subtype || '').toLowerCase() === 'reaction'
-        && !script?.proactivePlay) continue;
+    const unterarten = (cd.subtype || '').toLowerCase().split('/').map(t => t.trim());
+    if (unterarten.includes('reaction') && !script?.proactivePlay) continue;
+    // Surprises und Karten, die aus der Hand nichts bewirken, sind keine Aktion (wie Friedhelm).
+    if (unterarten.includes('surprise') || script?.neverPlayable || typeof script?.canPlayFromHandIdx === 'function') continue;
+    if (typeof script?.canPlayWithHero === 'function') {
+      try { if (!script.canPlayWithHero(gs, pi, heroIdx, cd, engine)) continue; } catch { /* kaputtes Tor sperrt nicht */ }
+    }
     // Als Vorgabe 29.9.: Stufe am Helden (`feld`), Ermaessigungen beim Kontrolleur.
     if (!engine.heroMeetsLevelReq(feld, heroIdx, cd, feld !== pi ? { levelSourcePi: pi } : {})) continue;
     if (cd.cardType === 'Spell') {
@@ -224,8 +232,7 @@ function _collectCandidates(engine, pi, heroIdx, kind, feld = pi) {
       const opgKey = script.oncePerGameKey || name;
       if (ps._oncePerGameUsed?.has(opgKey)) continue;
     }
-    if (script?.spellPlayCondition
-        && !script.spellPlayCondition(engine.gs, pi, engine)) continue;
+    if (!engine.spielbedingungErfuellt(script, pi, true)) continue;
     if (!engine.kannSofortWirken(pi, heroIdx, name, feld, { alsZusatzaktion: true })) continue;   // ★ 14.12.2026: s. o. — vorher fehlten hier alle Karten-/Spielersperren (Creation, Rioting Village, Silence …)
     seen.add(name);
     out.push({ name, source: 'deck' });

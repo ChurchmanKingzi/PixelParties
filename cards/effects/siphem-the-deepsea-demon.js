@@ -6,6 +6,10 @@
 //   • Whenever you return 1+ cards from your
 //     side of the board to your hand, place 1
 //     Deepsea Counter on this Hero.
+//     „You return" (Spielgestalter 22.12.2026): nur
+//     eigene Karten/Effekte; nimmt der Gegner meine
+//     Karte auf meine Hand zurück (Bounce Trap,
+//     Racket Arrow), gibt es keinen Counter.
 //   • Once per turn, remove any number of
 //     Deepsea Counters to choose a target and
 //     deal 50 × N damage to it.
@@ -83,7 +87,7 @@ module.exports = {
       const opp = engine.opponentOf(pi);
       const DB = engine._getCardDB();
       const targets = [];
-      for (const h of (gs.players[opp]?.heroes || [])) {
+      for (const { hero: h } of engine.heroesControlledBy(opp)) {
         if (h && h.hp > 0) targets.push({ kind: 'hero', hp: h.hp });
       }
       for (const inst of (engine.cardInstances || [])) {
@@ -211,6 +215,7 @@ module.exports = {
       // Styx 28.9.: „you ... to your hand" = Kontrolleur; Zaehler und
       // Animation am Helden auf der Brettseite.
       if (ctx.ownerIdx !== ctx.cardOwner) return;
+      if (typeof ctx.returnedBy === 'number' && ctx.returnedBy !== ctx.cardOwner) return;   // „Whenever YOU return": nicht, wenn der Gegner zurückbounced
       const engine = ctx._engine;
       const hero = ctx.attachedHero;
       if (!hero?.name || hero.hp <= 0) return;

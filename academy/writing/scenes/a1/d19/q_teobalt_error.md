@@ -32,13 +32,13 @@ Teobalts Niederlagen-Reflex in klein: gleichmäßige Stimme, Verfahren statt Per
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (6, zusammen ~885 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_teobalt_rota_hint` — 71-q-teobalt.js:321 · ~31 Wörter
-- `q_teobalt_tell` — 71-q-teobalt.js:329 · ~123 Wörter
-- `q_teobalt_apology` — 71-q-teobalt.js:346 · ~295 Wörter
-- `q_teobalt_swap_crates` — 71-q-teobalt.js:367 · ~74 Wörter
-- `q_teobalt_swap_q` — 71-q-teobalt.js:376 · ~200 Wörter
-- `q_teobalt_ran_q` — 71-q-teobalt.js:394 · ~162 Wörter
+**Code-Szenen** (6, zusammen ~886 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_teobalt_rota_hint` — 71-q-teobalt.js:323 · ~31 Wörter
+- `q_teobalt_tell` — 71-q-teobalt.js:331 · ~123 Wörter
+- `q_teobalt_apology` — 71-q-teobalt.js:348 · ~296 Wörter
+- `q_teobalt_swap_crates` — 71-q-teobalt.js:369 · ~74 Wörter
+- `q_teobalt_swap_q` — 71-q-teobalt.js:378 · ~200 Wörter
+- `q_teobalt_ran_q` — 71-q-teobalt.js:396 · ~162 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_teobalt_post_placement` in Freetime teobalt

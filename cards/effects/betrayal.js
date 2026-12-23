@@ -59,7 +59,7 @@
 //  Die CPU nimmt die wertvollste wählbare Kreatur (Stufe, HP, ATK); ob sie die Karte spielt, entscheiden ihre Bewertungen (Gold −5 / +5 beim Gegner gegen die Kreatur).
 // ═══════════════════════════════════════════
 
-const { hasCardType, hasNumericCreatureLevel } = require('./_hooks');
+const { hasCardType, hasNumericCreatureLevel, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Betrayal';
 const SCHOOL = 'Magic Arts';
@@ -98,7 +98,7 @@ function freieZonen(engine, hs, heroIdx, pi = null, inst = null) {
   }
   const hero = gs.players[hs]?.heroes?.[heroIdx];
   zonen = [];
-  for (let si = 0; si < 3; si++) {
+  for (let si = 0; si < kreaturZonenZahl(gs.players[hs]?.supportZones?.[heroIdx]); si++) {
     const slot = gs.players[hs]?.supportZones?.[heroIdx]?.[si];
     if (Array.isArray(slot) && slot.length === 0) zonen.push({ heroIdx, slotIdx: si, label: `${hero?.name || 'Hero'} — Slot ${si + 1}` });
   }
@@ -142,9 +142,8 @@ function ohneSchutz(engine, hs, heroIdx) {
 }
 
 /** Kann dieser Held die Karte jetzt sinnvoll wirken? (Gold, freie Zone, mindestens ein Ziel in seiner Stufe) */
-function heldTauglich(engine, pi, heroIdx) {
+function heldTauglich(engine, pi, heroIdx, hs = engine.heldSeiteFuer(pi, heroIdx)) {
   const gs = engine.gs;
-  const hs = engine.heldSeiteFuer(pi, heroIdx);
   const hero = gs.players[hs]?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return false;
   if (!engine.canAffordGold(pi, GOLD_KOSTEN, CARD_NAME)) return false;
@@ -223,13 +222,11 @@ module.exports = {
     delete engine.gs._betrayalPay;
   },
 
-  /** Grau, solange kein eigener Held (Gold + freie Zone + Ziel) die Karte wirken könnte. */
+  /** Grau, solange kein kontrollierter Held (Gold + freie Zone + Ziel) die Karte wirken könnte. */
   spellPlayCondition(gs, pi, engine) {
     const eng = engine || gs._engineRef;
     if (!eng) return false;
-    const heroes = gs.players[pi]?.heroes || [];
-    for (let hi = 0; hi < heroes.length; hi++) if (heldTauglich(eng, pi, hi)) return true;
-    return false;
+    return eng.heroesControlledBy(pi).some(({ physOwner, heroIdx }) => heldTauglich(eng, pi, heroIdx, physOwner));   // auch übernommene Heroes
   },
 
   /** Je Nutzer: Gold, freie Zone in SEINEN Support Zones und ein Ziel in seiner Magic-Arts-Stufe. */

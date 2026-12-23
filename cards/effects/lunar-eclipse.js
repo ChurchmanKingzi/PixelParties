@@ -31,6 +31,7 @@
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const { kostetteAktion } = require('./_level-bump-shared');
 const { isLunaticCycle } = require('./_lunatic-shared');
 
 const CARD_NAME = 'Lunar Eclipse';
@@ -51,6 +52,7 @@ module.exports = {
   spellVisual: { impact: { type: 'lunar_eclipse_pulse' }, impactMs: 260 },
 
   isSurprise: true,
+  canTelekinesisActivate: false,   // wirkt nur als Kettenreaktion: von Cute/Baby Spider, Telekinesis nicht auslösbar
   isReaction: true,
   reactsToPlacement: true,   // aus der HAND platzierte Creatures zaehlen als Handspiel (fromBoard-Herkunft)
   // Stays face-up in its Surprise Zone for the whole chain; the
@@ -155,30 +157,7 @@ module.exports = {
     // Action. Reactions chained from hand don't spend Actions — only
     // initial cards (Attack/Spell/Creature without inherentAction, or
     // an action-cost Ability) do.
-    if (!targetLink.isInitialCard) return;
-
-    const cardDB = engine._getCardDB();
-    const negatedData = cardDB[targetLink.cardName];
-    const negatedScript = loadCardEffect(targetLink.cardName);
-
-    let costsAction = false;
-    if (negatedData) {
-      const isAttack = hasCardType(negatedData, 'Attack');
-      const isSpell = hasCardType(negatedData, 'Spell');
-      const isCreature = hasCardType(negatedData, 'Creature');
-      if (isAttack || isSpell || isCreature) {
-        const isInherent = negatedScript
-          ? (typeof negatedScript.inherentAction === 'function'
-            ? negatedScript.inherentAction(gs, targetLink.owner, targetLink.heroIdx ?? -1, engine)
-            : negatedScript.inherentAction === true)
-          : false;
-        if (!isInherent) costsAction = true;
-      }
-    }
-    if (targetLink.cardType === 'Ability' && negatedScript?.actionCost) {
-      costsAction = true;
-    }
-    if (!costsAction) return;
+    if (!kostetteAktion(engine, targetLink, loadCardEffect, hasCardType)) return;
 
     // Defer the replacement Action until AFTER the whole chain has
     // resolved — granting it inline (mid-`_resolveReactionChain`)
@@ -194,6 +173,6 @@ module.exports = {
         cancellable: true,
       });
       engine.sync();
-    });
+    }, { ersatzaktion: true });
   },
 };

@@ -15,7 +15,7 @@ module.exports = {
   // W64b: kein `deferBroadcast` mehr — der Auftritt kommt zentral; `commitAppearance()` unten = nach den Wahlen.
 
   canActivate(gs, pi) {
-    // Not usable on the very first turn of the game
+    // Not usable on the very first turn of the game (Spielgestalter 22.12.2026: der Erstrundenschutz verbietet es, dem Gegner in Runde 1 Karten auf die Hand zu geben)
     if ((gs.turn || 1) <= 1) return false;
     if (gegnerHandGesperrt(gs, pi)) return false;   // Gegnerhand gesperrt: der Gegner müsste eine Karte auf die Hand nehmen
     const ps = gs.players[pi];
@@ -190,6 +190,7 @@ module.exports = {
 
     // Add remaining 2 to player's hand one at a time (face-up to both players)
     for (const name of playerCards) {
+      if (await engine.suchkarteAbgefangen(pi, name, { entnommen: true })) continue;   // Cybug BEE
       // Expliziter Flug Deck → eigene Hand (wie die Gabe an den Gegner oben): `deck_search_add` zeigt auf der EIGENEN Seite nichts, die Hand-Animation des Clients leitet die Herkunft aus dem
       // Deck-Rückgang ab — der aber schon beim Entnehmen aller drei Karten kam und von der ERSTEN Karte verbraucht wurde; die zweite flog dann von der Gegnerhand („gestohlen") herein.
       engine._broadcastEvent('play_pile_transfer', {

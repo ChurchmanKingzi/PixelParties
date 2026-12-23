@@ -36,10 +36,10 @@ Nell schnell und frech, dann klein. Tobias sehr still, erkennt sich.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~991 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (4, zusammen ~999 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_tobias_nell` — 71-q-tobias.js:633 · ~665 Wörter
 - `q_tobias_pryor` — 71-q-tobias.js:689 · ~234 Wörter
-- `q_tobias_found_told` — 71-q-tobias.js:953 · ~46 Wörter
+- `q_tobias_found_told` — 71-q-tobias.js:953 · ~54 Wörter
 - `magpie_tin_look` — 71-q-tobias-case.js:52 · ~46 Wörter
 
 **Auslöser:**

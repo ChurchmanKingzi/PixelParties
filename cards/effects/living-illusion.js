@@ -37,7 +37,7 @@
 // ═══════════════════════════════════════════
 
 const { placePollutionTokens, countFreeZones, getFreeZones } = require('./_pollution-shared');
-const { hasCardType, isSummonablePileCreature } = require('./_hooks');
+const { hasCardType, isSummonablePileCreature, kreaturZonenZahl } = require('./_hooks');
 const { heldSeite } = require('./_hooks');   // Als Befund 29.9.: Brettseite geliehener Helden
 
 /**
@@ -49,17 +49,18 @@ const { heldSeite } = require('./_hooks');   // Als Befund 29.9.: Brettseite gel
  * EINE Zonenfrage der Engine (`beschwoerZonenFuer`) — geteilte Zone einer GLEICHNAMIGEN Creature (Alice-Teilung des Wirkers) vorn, dahinter die freien
  * Basiszonen des Helden. Ohne `name` nur die freien Zonen (Vorpruefung ohne Kartenwahl).
  */
-function getFreeZonesForHero(gs, playerIdx, heroIdx, engine = null, name = null) {
-  const ps = gs.players[playerIdx];
+function getFreeZonesForHero(gs, playerIdx, heroIdx, engine = null, name = null, physOwner = null) {
+  const seite = physOwner ?? heldSeite(gs, playerIdx, heroIdx);   // „the user's free Support Zone": Brettseite des Wirkers (übernommener Hero)
+  const ps = gs.players[seite];
   if (!ps) return [];
   const hero = ps.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return [];
-  if (engine && name) return engine.beschwoerZonenFuer(playerIdx, name, { heroIdx, nurBasis: true, livingHeroesOnly: true });
+  if (engine && name) return engine.beschwoerZonenFuer(playerIdx, name, { seite, heroIdx, nurBasis: true, livingHeroesOnly: true });
   const result = [];
-  for (let si = 0; si < 3; si++) {
+  for (let si = 0; si < kreaturZonenZahl(ps.supportZones?.[heroIdx]); si++) {
     const slot = (ps.supportZones?.[heroIdx] || [])[si] || [];
     if (slot.length === 0) {
-      result.push({ heroIdx, slotIdx: si, label: `${hero.name} — Slot ${si + 1}` });
+      result.push({ ...(seite !== playerIdx ? { owner: seite } : {}), heroIdx, slotIdx: si, label: `${hero.name} — Slot ${si + 1}` });
     }
   }
   return result;
@@ -70,7 +71,7 @@ function getFreeZonesForHero(gs, playerIdx, heroIdx, engine = null, name = null)
  * beschwoeren darf. Quelle der Galerie UND der Spielbarkeit — die Creature steht erst nach der Deck-Wahl fest, aber SIE WIRD GEWAEHLT, also ist
  * der Zauber spielbar, sobald mindestens ein Name eine Zone findet.
  */
-function deckKandidaten(engine, gs, pi, heroIdx) {
+function deckKandidaten(engine, gs, pi, heroIdx, physOwner = null) {
   const ps = gs.players[pi];
   const cardDB = engine._getCardDB();
   const out = [];
@@ -81,8 +82,8 @@ function deckKandidaten(engine, gs, pi, heroIdx) {
     const cd = cardDB[name];
     if (!cd || !isSummonablePileCreature(cd, name)) continue;
     if (engine.effectiveCardLevel(cd, pi) > 3) continue;
-    if (getFreeZonesForHero(gs, pi, heroIdx, engine, name).length === 0) continue;
-    if (!engine.isCreatureSummonable(name, pi, heroIdx)) continue;
+    if (getFreeZonesForHero(gs, pi, heroIdx, engine, name, physOwner).length === 0) continue;
+    if (!engine.platzierbar(name, pi, { seite: physOwner ?? heldSeite(gs, pi, heroIdx), heroIdx, quelle: 'deck' })) continue;
     out.push(name);
   }
   return out;
@@ -105,7 +106,7 @@ module.exports = {
   canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
     const ps = gs.players[heldSeite(gs, pi, heroIdx)];
     const supZones = ps?.supportZones?.[heroIdx] || [];
-    for (let z = 0; z < 3; z++) {
+    for (let z = 0; z < kreaturZonenZahl(supZones); z++) {
       if ((supZones[z] || []).length === 0) return true;
     }
     // ★ W63a (Al): mit Alice-Teilung reicht auch die Zone einer GLEICHNAMIGEN Creature — spielbar, sobald eine Deck-Kreatur dort hineinpasst.
@@ -121,14 +122,10 @@ module.exports = {
     // pre-validate exactly — the spell fizzles partially at runtime if
     // there aren't enough zones for all tokens.)
     // ★ W63a (Al): ... oder, mit Alice-Teilung, die Zone einer gleichnamigen Creature fuer eine Deck-Kreatur.
-    if (countFreeZones(gs, pi) === 0) {
-      if (!engine || !require('./_alice-shared').sharingActive(gs, pi)) return false;
-      if (!(ps.heroes || []).some((h, hi) => h?.name && h.hp > 0 && deckKandidaten(engine, gs, pi, hi).length > 0)) return false;
-    }
-    // Need at least one level-≤3 Creature in the deck.
-    // Defer the actual check to onPlay to keep spellPlayCondition cheap
-    // approximate here by requiring a non-empty deck.
-    return (ps.mainDeck || []).length > 0;
+    if (countFreeZones(gs, pi) === 0 && (!engine || !require('./_alice-shared').sharingActive(gs, pi))) return false;
+    if (!engine) return (ps.mainDeck || []).length > 0;
+    // Mindestens eine Creature (Level ≤ 3) im Deck, die unter einem der eigenen Heroes landen darf.
+    return engine.heroesControlledBy(pi).some(({ physOwner, heroIdx: hi, hero: h }) => h.hp > 0 && deckKandidaten(engine, gs, pi, hi, physOwner).length > 0);
   },
 
   hooks: {
@@ -140,7 +137,8 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps || userHeroIdx < 0) return;
 
-      const hero = ps.heroes?.[userHeroIdx];
+      const feld = ctx.cardHeroOwner ?? pi;   // Brettseite des Wirkers (übernommener Hero)
+      const hero = gs.players[feld]?.heroes?.[userHeroIdx];
       if (!hero?.name || hero.hp <= 0) {
         gs._spellCancelled = true;
         return;
@@ -171,7 +169,7 @@ module.exports = {
         if (!cd || !isSummonablePileCreature(cd, name)) continue;
         const lvl = engine.effectiveCardLevel(cd, pi);
         if (lvl > 3) continue;
-        if (!engine.isCreatureSummonable(name, pi, userHeroIdx)) continue;
+        if (!engine.platzierbar(name, pi, { seite: feld, heroIdx: userHeroIdx, quelle: 'deck' })) continue;
         if (getFreeZonesForHero(gs, pi, userHeroIdx, engine, name).length === 0) continue;   // W63a: Zone je Karte (frei oder geteilt)
         countMap[name] = (countMap[name] || 0) + 1;
         effLevels[name] = lvl;
@@ -222,26 +220,25 @@ module.exports = {
         destZone = (zonePick && userZonesFuer.find(z => z.heroIdx === zonePick.heroIdx && z.slotIdx === zonePick.slotIdx)) || userZonesFuer[0];
       }
 
+      // ── Pflichtkosten der Creature (Tribute …) VOR der Entnahme: Abbruch = nichts verändert, die Karte bleibt im Deck ──
+      const kosten = await engine.platzKosten(creatureName, feld, destZone.heroIdx, destZone.slotIdx, pi, 'Living Illusion', { quelle: 'deck' });
+      if (!kosten) { gs._spellCancelled = true; return; }
+
       // ── Remove one copy from the deck and shuffle ──
-      const _taken_deckIdx = await engine.deckEntnahme(ps,  creatureName, { source: 'living-illusion' });   // v820: Stapel-Schicht
-      if (_taken_deckIdx) {
-      }
+      if (!(await engine.deckEntnahme(ps, creatureName, { source: 'living-illusion' }))) return;   // v820: Stapel-Schicht
 
       // Deck-search reveal animation
       engine._broadcastEvent('deck_search_add', { cardName: creatureName, playerIdx: pi });
       engine.log('deck_search', { player: ps.username, card: creatureName, by: 'Living Illusion' });
 
       // ── Summon the creature (full lifecycle) ──
-      // beforeSummon runs FIRST for tribute summons (Dragon Pilot etc.)
-      // and will abort the summon if the sacrifice can't be paid; we
-      // already pre-filtered such cases via isCreatureSummonable above,
-      // but the engine re-checks as a safety net.
       const placeResult = await engine.summonCreatureWithHooks(
-        creatureName, pi, destZone.heroIdx, destZone.slotIdx,
+        creatureName, feld, destZone.heroIdx, destZone.slotIdx,
         {
+          ...(feld !== pi ? { controller: pi } : {}),
           source: 'Living Illusion', skipReactionCheck: false,
-          isPlacement: true,
-          hookExtras: { _summonedBy: 'Living Illusion', ...engine.deckHookExtras() },
+          isPlacement: true, _kostenGezahlt: true,
+          hookExtras: { _summonedBy: 'Living Illusion', ...kosten, ...engine.deckHookExtras() },
         },
       );
       // Apply the shared blue illusion tint to the summoned creature —

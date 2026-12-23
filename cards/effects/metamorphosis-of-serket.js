@@ -124,7 +124,7 @@ function taugliche(engine, gs, pi, heroIdx, hpVorher, opts = {}) {
       if (source === 'deck' && sc?.summonOnlyFromHand) continue;                      // Ifrit: „cannot be summoned from anywhere, except your hand"
       if ((gs.summonBlocked || []).includes(name)) continue;
       if (engine._eintrittsLimitErreicht?.(name, pi)) continue;                       // „You can only play 1 X per turn"
-      if (engine.nurEinerSchonKontrolliert?.(pi, name)) continue;                     // „You can only control 1 X"
+      if (engine.nurEinerSchonKontrolliert?.(pi, name) || engine.getSummonBlockedFor(pi, name)) continue;                     // „You can only control 1 X"
       if (!eigenerPlatz(name) && !engine.isCreatureSummonable(name, pi, heroIdx, { _bypassBeforeSummon: true })) continue;   // DDG: Tribut zahlbar wird im echten Zustand geprüft (`gottMoeglich`)   // Helden-Voraussetzung, `canSummon` (inkl. zahlbarer Opfer)
       if (eigenerPlatz(name)) {
         // DDG: Landeplatz = Zone eines Tributs in den Zonen des Anwenders (im echten Zustand vorab gerechnet, s. `imOpferZustand`).
@@ -239,22 +239,25 @@ module.exports = {
       }
       // Der Held wird geopfert (seine Figur steht verwandelt über seinem Platz — sein eigenes Sterben bleibt unsichtbar), danach brennen die Creatures seiner Zonen ab (Einäscherung
       // je Creature ~2,6 s). ERST DANACH springt die Figur: die Karte fliegt im selben Augenblick ein, es gibt keine Wartezeit zwischen Landung der Figur und Karte.
-      const opfer = await engine.actionDefeatHero(quelle, hero, { reason: CARD_NAME, respectFirstTurnProtection: false, isSacrifice: true });
-      if (!opfer?.defeated) {
+      let opfer = null;
+      await engine.opferEreignis(pi, async (ereignis) => {   // Held und Creatures sind EIN Opfer (Temple of Sacrifice fragt einmal je Art)
+      opfer = await engine.actionDefeatHero(quelle, hero, { reason: CARD_NAME, respectFirstTurnProtection: false, isSacrifice: true });
+      if (!(opfer?.defeated || opfer?.wiederbelebt) || gs.result) return;   // `wiederbelebt`: Guardian Angel holte den Helden sofort zurück — geopfert WURDE er
+      ereignis.held();
+      // ── ③ Alle Creatures in seinen Support Zones werden geopfert ──
+      for (const c of insassenVon(engine, pi, heroIdx)) {
+        if (gs.result) return;
+        if (!engine.cardInstances.includes(c) || c.zone !== 'support') continue;
+        await engine.opfereKreatur(c, quelle, {});
+      }
+      });
+      if (!opfer?.defeated && !opfer?.wiederbelebt) {
         // Eine Reaktion hat die Niederlage ersetzt/negiert (oder verhindert): das Opfer ist nicht bezahlt, die Karte ist gespielt, der Rest entfällt.
         // (Ein Extra-Leben-Held gilt weiter als besiegt: `defeated: true`, die Wirkung läuft.)
         if (mitFigur) bc('abort');
         engine.log('serket_fizzle', { player: ps.username, reason: 'sacrifice_replaced' });
         engine.sync();
         return;
-      }
-      if (gs.result) return;
-
-      // ── ③ Alle Creatures in seinen Support Zones werden geopfert ──
-      for (const c of insassenVon(engine, pi, heroIdx)) {
-        if (gs.result) return;
-        if (!engine.cardInstances.includes(c) || c.zone !== 'support') continue;
-        await engine.opfereKreatur(c, quelle, {});
       }
       if (gs.result) return;
       engine.sync();
@@ -333,7 +336,7 @@ async function waehle(engine, gs, pi, heroIdx, hero, hpVorher) {
       const extras = engine.takeTributeSummonExtras(name, pi);
       engine._verwerfeSummonKosten();                                    // wir legen ihn selbst (kein `beforeSummon`-Lauf mit eigener Manifest-Animation)
       if (!k || k.cardName !== name || k.data?.heroIdx == null) continue;
-      return { name, source, extras, selbstGelegt: false, eigenerPlatz: true,
+      return { name, source, extras: { ...extras, _kostenGezahlt: true }, selbstGelegt: false, eigenerPlatz: true,
         zone: { heroIdx: k.data.heroIdx, slotIdx: k.data.slotIdx } };
     }
 

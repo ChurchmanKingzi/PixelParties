@@ -35,7 +35,7 @@ module.exports = {
 
   canActivateCreatureEffect(ctx) {
     const engine = ctx._engine;
-    return chaorcFreshSacCandidates(engine, ctx.cardOwner, ctx.card.id).length > 0;
+    return chaorcFreshSacCandidates(engine, ctx.cardOwner, null).length > 0;   // „a Creature you control“: auch sich selbst
   },
 
   async onCreatureEffect(ctx) {
@@ -53,6 +53,7 @@ module.exports = {
       confirmClass: 'btn-danger',
       cancellable: true,
       filter: chaorcSacrificeFilter(engine),
+      selbstErlaubt: true,
       // The tribute is burned on the stake — engulf it in flames instead
       // of the default knife-plunge. Slightly longer hold so the fire
       // fully reads before the Creature is consumed.
@@ -88,6 +89,14 @@ module.exports = {
         } else {
           engine.increaseMaxHp(hero, 80, { alsoHealCurrent: true });
         }
+      }
+    }
+
+    // White Sacrificial Bull zählt als Hero: HP ja, einen Attack-Wert hat er nicht.
+    if (mode !== 'atk') {
+      for (const b of engine.heldKreaturenZiele(gs.players.map((_, p) => p))) {
+        if (await engine.kreaturWertGesperrt(b, ctx.card, { sourceOwner: pi })) continue;
+        engine.increaseMaxHp(b, 80, { alsoHealCurrent: true, source: ctx.card });
       }
     }
 

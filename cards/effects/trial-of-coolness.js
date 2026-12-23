@@ -89,6 +89,8 @@ module.exports = {
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   oncePerGame: true,
   oncePerGameKey: ONCE_PER_GAME_KEY,
+  // Auch eine negierte/fizzelnde Prüfung ist abgelegt (Spielgestalter 22.12.2026): der Riegel „keine weiteren Attacks/Spells" gilt, und sie zählt für The Final Trial.
+  onFizzledPlay: ({ gs, pi }) => { stampTrialLock(gs, pi); },
 
   // Pre-resolution gates:
   //   • At least one eligible target must exist.
@@ -195,6 +197,12 @@ module.exports = {
         const inst = (target.cardInstance && target.cardInstance.zone === 'support') ? target.cardInstance : null;
         if (!inst) { gs._spellCancelled = true; return; }
         if (!inst.counters) inst.counters = {};
+        if (engine.kreaturUnbetroffen(inst, CARD_NAME, { sourceOwner: pi })) {   // Cardinal Beast: wählbar, aber unbetroffen; die Karte ist gespielt
+          engine.log('effect_immunity', { hero: inst.name, source: CARD_NAME });
+          stampTrialLock(gs, pi);
+          engine.sync();
+          return;
+        }
         // Kreaturen tragen ihre Marke in den Countern; derselbe Stapel,
         // nur an anderer Stelle. `addExtraLife` arbeitet auf einem
         // beliebigen Traegerobjekt.

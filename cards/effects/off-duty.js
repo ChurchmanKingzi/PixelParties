@@ -18,6 +18,9 @@
 //    Platzierung kommen erst danach). Eine Negierung dort laesst die
 //    Beschwoerung nie stattfinden, statt sie hinterher
 //    zurueckzudrehen.
+//    Ausnahme (Spielgestalter 23.12.2026): fuer „the first Creature you
+//    summon this turn" (Aggressive Town Guard …) hat die negierte
+//    Beschwoerung STATTGEFUNDEN (`_zaehleNegierteBeschwoerung`).
 //
 //    Daraus folgt Als Reihenfolge von selbst: Off Dutys Trigger liegt
 //    VOR allen anderen On-Summon-Reaktionen, denn die haengen an der
@@ -33,10 +36,12 @@
 //    war (nicht inhaerent, nicht aus einer Reaktion). Sie wird NACH
 //    der ganzen Kette angeboten (`queuePostChainAction`) — waehrend
 //    der Kette sperrt der Reaktionsriegel noch jedes Kartenspiel, das
-//    Angebot liefe also ins Leere.
+//    Angebot liefe also ins Leere. Ein zweites Off Duty gegen die
+//    Ersatzaktion bietet wieder eine an (Spielgestalter 23.12.2026).
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
+const { kostetteAktion } = require('./_level-bump-shared');
 const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Off Duty';
@@ -65,7 +70,8 @@ module.exports = {
     const letzter = chainCtx.chain[chainCtx.chain.length - 1];
     if (!letzter) return false;
     if (letzter.owner === pi) return false;            // muss der Gegner sein
-    if (letzter.cardType !== 'Creature') return false; // nur Beschwoerungen
+    // nur Beschwoerungen — auch „Artifact Creatures" (Pollution Spewer): sie laufen als Artifact durch die Kette, werden aber beschworen (Spielgestalter 23.12.2026)
+    if (letzter.cardType !== 'Creature' && !(letzter.cardType === 'Artifact' && hasCardType(engine._getCardDB()[letzter.cardName], 'Creature'))) return false;
     if (letzter.fromBoard && !letzter.isPlacement) return false;   // aus der HAND — oder Platzierung
     return true;
   },
@@ -99,18 +105,9 @@ module.exports = {
     });
 
     // ── Ersatzaktion — nur bei einer ECHTEN Aktion ────────────────
-    if (!ziel.isInitialCard) return;
-    if (ziel.isPlacement) return;   // Platzierung ist keine Aktion
-    const cardDB = engine._getCardDB();
-    const cd = cardDB[ziel.cardName];
-    const script = loadCardEffect(ziel.cardName);
+    const cd = engine._getCardDB()[ziel.cardName];
     if (!cd || !hasCardType(cd, 'Creature')) return;
-    const inhaerent = script
-      ? (typeof script.inherentAction === 'function'
-        ? script.inherentAction(gs, ziel.owner, ziel.heroIdx ?? -1, engine)
-        : script.inherentAction === true)
-      : false;
-    if (inhaerent) return;
+    if (!kostetteAktion(engine, ziel, loadCardEffect, hasCardType)) return;
 
     // NACH der Kette anbieten: waehrend der Aufloesung sperrt der
     // Reaktionsriegel noch jedes Kartenspiel.
@@ -124,6 +121,6 @@ module.exports = {
         cancellable: true,
       });
       engine.sync();
-    });
+    }, { ersatzaktion: true });
   },
 };

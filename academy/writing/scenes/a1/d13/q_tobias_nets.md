@@ -34,8 +34,8 @@ Die Zwillinge laut und traurig, Luz beendet Leos Sätze. Tobias still.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~931 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_tobias_nets` — 71-q-tobias.js:422 · ~660 Wörter
+**Code-Szenen** (3, zusammen ~933 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_tobias_nets` — 71-q-tobias.js:422 · ~662 Wörter
 - `q_tobias_mend` — 71-q-tobias.js:460 · ~183 Wörter
 - `q_tobias_leo_told` — 71-q-tobias.js:480 · ~88 Wörter
 

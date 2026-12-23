@@ -35,17 +35,16 @@
 //
 //   ③ PER-NAME 1/TURN CAP — "You can only summon 1
 //      <name> per turn." Counts EVERY arrival
-//      (hand summon AND defeat-chain placement),
-//      stamped in onPlay via
-//      `ps._cyclingDemonSummonedThisTurn[<name>]`
-//      and consulted by `canSummonDemon` (grays the
-//      hand card) AND by the defeat handler (loop
-//      breaker — the cycle can't place a name that
-//      already arrived this turn, so wrapping all
-//      five back to the start in one turn stops).
-//      Engine wipes the map at turn start (see
-//      `_engine.js` startTurn, beside the Soul
-//      Shard reset).
+//      (hand summon AND defeat-chain placement) via
+//      the engine contract `playLimitKey` — the
+//      ENTRY stamps, not onPlay (which The Creepy
+//      Clown of Heaven, Jungle Moat or Necromancy
+//      suppress or postpone). Consulted by
+//      `canSummonDemon` (grays the hand card) AND
+//      by the defeat handler (loop breaker — the
+//      cycle can't place a name that already
+//      arrived this turn, so wrapping all five back
+//      to the start in one turn stops).
 //
 //  The loader skips files starting with "_", so
 //  this module is private infrastructure and
@@ -82,23 +81,14 @@ function isCyclingDemon(cardName) {
 
 // ── Per-name 1/turn cap (counts hand summons AND chain placements) ──
 
-function wasDemonSummonedThisTurn(gs, pi, name) {
-  const ps = gs?.players?.[pi];
-  if (!ps?._cyclingDemonSummonedThisTurn) return false;
-  return !!ps._cyclingDemonSummonedThisTurn[name];
-}
-
-function markDemonSummoned(gs, pi, name) {
-  const ps = gs?.players?.[pi];
-  if (!ps) return;
-  if (!ps._cyclingDemonSummonedThisTurn) ps._cyclingDemonSummonedThisTurn = {};
-  ps._cyclingDemonSummonedThisTurn[name] = true;
+function wasDemonSummonedThisTurn(engine, pi, name) {
+  return !!engine._eintrittsLimitErreicht?.(name, pi);
 }
 
 /**
  * Shared `canSummon(ctx)` predicate. Returns false once a copy of THIS
  * demon name has arrived this turn — covers hand plays AND defeat-chain
- * placements (both stamp the cap in onPlay). `ctx.cardName` is the
+ * placements (every entry stamps the cap). `ctx.cardName` is the
  * canonical "what's about to be summoned" handle inside canSummon.
  */
 function canSummonDemon(ctx) {
@@ -106,7 +96,7 @@ function canSummonDemon(ctx) {
   const pi = ctx?.cardOwner;
   const name = ctx?.cardName;
   if (engine == null || pi == null || !name) return true;
-  return !wasDemonSummonedThisTurn(engine.gs, pi, name);
+  return !wasDemonSummonedThisTurn(engine, pi, name);
 }
 
 // ═══════════════════════════════════════════
@@ -349,6 +339,7 @@ function buildDemonHooks(cardName) {
   return {
     activeIn: ['support'],
     canSummon: canSummonDemon,
+    playLimitKey: `cycling-demon:${cardName}`,   // „You can only summon 1 … per turn": jeder Eintritt zählt, auch negiert oder mit verschobenem Einsatz-Effekt
 
     // Mirror Grave Worm: the onCreatureDeath listener must still fire
     // when an AoE kills the demon AND its host Hero in the same batch
@@ -370,15 +361,14 @@ function buildDemonHooks(cardName) {
     cpuMeta: { onDeathBenefit: def.onDeathBenefit, preferDead: true },
 
     hooks: {
-      // On-summon: stamp the per-turn cap for EVERY arrival, then fire
-      // the bonus only when placed by the specific predecessor.
+      // On-summon: fire the bonus only when placed by the specific
+      // predecessor.
       onPlay: async (ctx) => {
         if (ctx.playedCard?.id !== ctx.card.id) return;
         if (ctx.cardZone !== 'support') return;
         const engine = ctx._engine;
         const pi = ctx.cardController ?? ctx.cardOwner;
 
-        markDemonSummoned(engine.gs, pi, cardName);
 
         if (ctx._summonedByDemon !== def.predecessor) return engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4 (Al): „when you summon … with the effect of <Vorgänger>" trifft nicht zu → Blob stumm
         const bonus = BONUS[cardName];
@@ -410,8 +400,8 @@ function buildDemonHooks(cardName) {
 
         // Loop breaker + per-turn cap: the cycle cannot place a demon
         // name that already arrived this turn.
-        if (wasDemonSummonedThisTurn(gs, pi, successor)) return;
-        if (ps.summonLocked) return;
+        if (wasDemonSummonedThisTurn(engine, pi, successor)) return;
+        if (!engine.platzierbar(successor, pi, { seite, heroIdx: death.heroIdx, quelle: 'deck' })) return;   // Platzier-Regel (`engine.platzierbar`): Beschränkungen und Pflichtkosten der Creature gelten
 
         // Need a copy in the deck. The deck array is `mainDeck` (NOT
         // `deck`, which doesn't exist on player state).
@@ -421,6 +411,7 @@ function buildDemonHooks(cardName) {
         // The vacated slot must still be free.
         const sup = sps.supportZones?.[death.heroIdx] || [];
         if ((sup[death.zoneSlot] || []).length !== 0) return;
+        if (engine.isSlotReservedForSummon(seite, death.heroIdx, death.zoneSlot)) return;   // Platz ist für die laufende Beschwörung gehalten (Opfer für Blue-Ice Dragon, Foresta …)
 
         // "You may."
         const confirmed = await engine.promptGeneric(pi, {
@@ -434,9 +425,10 @@ function buildDemonHooks(cardName) {
         // Re-verify after the prompt (parallel reactions could move state).
         const deckIdx2 = (ps.mainDeck || []).indexOf(successor);
         if (deckIdx2 < 0) return;
-        if (wasDemonSummonedThisTurn(gs, pi, successor)) return;
+        if (wasDemonSummonedThisTurn(engine, pi, successor)) return;
         const sup2 = sps.supportZones?.[death.heroIdx] || [];
         if ((sup2[death.zoneSlot] || []).length !== 0) return;
+        if (engine.isSlotReservedForSummon(seite, death.heroIdx, death.zoneSlot)) return;
 
         // Pull from deck, then PLACE (not summon) into the vacated slot.
         // `isPlacement` bypasses host summon-gates and fires the
@@ -491,7 +483,7 @@ module.exports = {
   CYCLING_DEMON_NAMES,
   isCyclingDemon,
   wasDemonSummonedThisTurn,
-  markDemonSummoned,
+
   canSummonDemon,
   buildDemonHooks,
 };

@@ -33,7 +33,7 @@ const PER_SPIDER_BONUS = 40;
 /** Already-controlled singleton check. */
 function alreadyControlled(engine, pi) {
   for (const inst of engine.cardInstances) {
-    if (inst.zone !== 'support') continue;
+    if (inst.zone !== 'support' || inst.faceDown) continue;
     if ((inst.controller ?? inst.owner) !== pi) continue;
     if (inst.name === CARD_NAME) return true;
   }
@@ -64,7 +64,9 @@ module.exports = {
       const cardDB = engine._getCardDB();
       const skullOwner = ctx.cardOwner;
       // Target must be on the OPPONENT side of the Skull's controller.
-      const tgtOwner = ctx.target?.owner ?? engine._findHeroOwner?.(ctx.target);
+      // Kontrolle statt Brettseite: ein übernommener Hero gehört gerade seinem Kontrolleur (wie der Kreaturen-Zweig unten).
+      const phys = engine._findHeroOwner(ctx.target);
+      const tgtOwner = phys >= 0 ? engine.heroSideOf(phys, ctx.target) : ctx.target?.owner;
       if (tgtOwner == null || tgtOwner < 0 || tgtOwner === skullOwner) return;
       // Source must be a Surprise card. Read the card subtype from the
       // source name (or its cardInstance name).

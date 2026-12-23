@@ -31,8 +31,8 @@ Warm, laut, fürsorglich-herrisch; Komik aus Odalys' Unbedingtheit („That was 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~218 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `row_lunch` — 14-14-day1-commons.js:68 · ~218 Wörter
+**Code-Szenen** (1, zusammen ~213 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `row_lunch` — 14-14-day1-commons.js:68 · ~213 Wörter
 
 **Auslöser:**
 - aufgerufen von `isle_odalys` in `meet_odalys` (Tag 1, „Mama Odalys in ihrer Küche (Tag 1)“)

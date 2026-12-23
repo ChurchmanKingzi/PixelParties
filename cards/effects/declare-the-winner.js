@@ -77,6 +77,7 @@ async function versetze(engine, pi, inst, hs, heroIdx, si) {
 
   engine._broadcastEvent('creature_zone_move', { owner: aSeite, heroIdx: sH, zoneSlot: sS });
   engine.zoneEntnehmen(ps, sH, sS, inst.name, { index: sIdx });
+  engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf
   engine._broadcastEvent('play_card_transfer', {
     sourceOwner: aSeite, sourceHeroIdx: sH, sourceZoneSlot: sS,
     targetOwner: hs, targetHeroIdx: heroIdx, targetZoneSlot: si,
@@ -153,6 +154,7 @@ module.exports = {
       const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: hs };
       const geloescht = [];       // [{ seite, heroIdx }]
       let summeMaxHp = 0;
+      await engine.opferEreignis(pi, async (ereignis) => {   // alle Heroes sind EIN Opfer (Temple of Sacrifice fragt einmal)
       for (const e of liste) {
         if (e === nutzer) continue;
         const held = gs.players[e.physOwner]?.heroes?.[e.heroIdx];
@@ -164,13 +166,16 @@ module.exports = {
         if (held.hp > 0) {
           opfer = await engine.actionDefeatHero(quelle, held, { reason: CARD_NAME, respectFirstTurnProtection: false, isSacrifice: true, wirdGeloescht: true });
         }
-        if (!opfer?.defeated || opfer.opferErsetzt || opfer.blocked) continue;   // abgeprallt/ersetzt: nicht geopfert
+        // `wiederbelebt` (Guardian Angel): das Opfer war besiegt und zählt — gelöscht wird es trotzdem.
+        if (!(opfer?.defeated || opfer?.wiederbelebt) || opfer.opferErsetzt || opfer.blocked) continue;   // abgeprallt/ersetzt: nicht geopfert
         if (gs.result) return;
         if (await engine.deleteHero(e.physOwner, e.heroIdx, CARD_NAME, { skipAllDeadCheck: true })) {
           geloescht.push({ seite: e.physOwner, heroIdx: e.heroIdx, lebend: warLebend });
-          if (warLebend) summeMaxHp += maxHp;
+          if (warLebend) { summeMaxHp += maxHp; ereignis.held(); }
         }
       }
+      });
+      if (gs.result) return;
       if (geloescht.length === 0) { engine.sync(); return; }
 
       // ── Gewinn für den Nutzer ─────────────────────────────────

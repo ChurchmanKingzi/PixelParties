@@ -76,7 +76,7 @@ function hornedDemonsOnBoard(engine) {
 function placeDemonCounters(engine, insts, n, sourceName) {
   let placed = 0;
   for (const inst of insts) {
-    if (!inst) continue;
+    if (!inst || engine.kreaturUnbetroffen?.(inst, sourceName)) continue;   // Cardinal Beasts nehmen keine Counter an
     const counters = inst.counters || (inst.counters = {});
     counters[COUNTER_KEY] = (counters[COUNTER_KEY] || 0) + n;
     engine._broadcastEvent('play_zone_animation', {

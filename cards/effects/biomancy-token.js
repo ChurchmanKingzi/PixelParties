@@ -84,13 +84,13 @@ module.exports = {
       const targetHero = gs.players[picked.owner]?.heroes?.[picked.heroIdx];
       if (targetHero && targetHero.hp > 0) {
         await engine.actionDealDamage(
-          { name: 'Biomancy Token', owner: pi, heroIdx: inst.heroIdx },
+          { name: 'Biomancy Token', owner: pi, heroIdx: inst.heroIdx, heroOwner: engine.physicalSide(inst) },
           targetHero, damage, 'creature'   // Kreatureneffekt (CARD_API Schadenstypen): 'other' umging Surprise-Fenster (Booby Trap …)
         );
       }
     } else if (picked.type === 'equip' && picked.cardInstance) {
       await engine.actionDealCreatureDamage(
-        { name: 'Biomancy Token', owner: pi, heroIdx: inst.heroIdx },
+        { name: 'Biomancy Token', owner: pi, heroIdx: inst.heroIdx, heroOwner: engine.physicalSide(inst) },
         picked.cardInstance, damage, 'creature',
         { sourceOwner: pi },
       );

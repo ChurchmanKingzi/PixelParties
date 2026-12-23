@@ -74,8 +74,10 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 
 const { hasCardType, heroCanBeEquipped } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const { equipDestinations } = require('./_orchestra-shared');
+const { getResolvingHandIndex } = require('./_hand-resolve');
 const {
-  istFutureTech, waehleAusNamen, setzeAblageAlias, loescheAblageAlias,
+  istFutureTech, waehleAusNamen, setzeAblageAlias, loescheAblageAlias, ablageNamen,
 } = require('./_future-tech-shared');
 
 const CARD_NAME = 'Future Tech Copy Device';
@@ -176,35 +178,29 @@ function kopierKosten(engine, pi, name) {
 }
 
 /**
- * Alle Plätze, an denen die kopierte AUSRÜSTUNG gerade landen könnte.
- *
- * Liest dieselben drei Regeln wie der Server-Weg (`doPlayArtifact`,
- * Equip-Zweig): `heroCanBeEquipped` (tot / eingefroren / bezaubert),
- * ein freier Platz, und die karteneigene `canEquipToHero`-Grenze
- * (Future Tech Gear: nur EINE ausgerüstet). `placesOnOpponentBoard`
- * dreht die Seite um — Control Device sucht beim Gegner.
+ * Alle Plätze, an denen die kopierte AUSRÜSTUNG gerade landen könnte — dieselben Regeln wie beim Ausrüsten aus der Hand: „a Hero you control" nach KONTROLLE statt Brettseite
+ * (übernommene Helden ja, abgegebene nein; `equipDestinations`), ohne Seitenbindung beide Seiten, `placesOnOpponentBoard` (Control Device) beim Gegner. Je Held: ausrüstbar, freier
+ * bzw. Darions Stapelplatz, keine gesperrte Spalte und die karteneigene Grenze (`canEquipCardToHero`: nur EINE Gear, nur EINE Laser Cannon).
  */
 function equipPlaetze(engine, pi, name, sk) {
   const gs = engine.gs;
-  const seite = sk?.placesOnOpponentBoard ? (engine.opponentOf(pi)) : pi;
+  const offen = (seite, hi) => !engine.isSupportZoneLocked?.(seite, hi, { source: 'equip', cardName: name, via: 'equip' });
+  if (!sk?.placesOnOpponentBoard) {
+    const seiten = sk?.equipOwnSideOnly === true ? [pi] : [pi, engine.opponentOf(pi)];
+    return equipDestinations(engine, pi, name, { sides: seiten })
+      .filter(z => offen(z.side, z.heroIdx))
+      .map(z => ({ owner: z.side, heroIdx: z.heroIdx, slotIdx: z.slotIdx }));
+  }
+  const seite = engine.opponentOf(pi);
   const ps = gs.players[seite];
   const out = [];
-  if (!ps) return out;
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    if (!heroCanBeEquipped(ps.heroes[hi])) continue;
-    if (typeof sk?.canEquipToHero === 'function') {
-      try {
-        if (!sk.canEquipToHero(gs, pi, hi, engine)) continue;
-      } catch { continue; }
-    }
+  for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
+    if (!heroCanBeEquipped(ps.heroes[hi]) || !offen(seite, hi)) continue;
+    if (!engine.canEquipCardToHero(name, seite, hi, { kartenBesitzer: pi, kontrolleur: engine.heroSideOf(seite, ps.heroes[hi]) })) continue;
     // Darion: ein Held mit Equip-Stapel nimmt die kopierte Ausruestung NUR im Stapel auf (kein weiterer Platz, keine freie Zone noetig).
     const stapel = engine.equipPflichtPlatz(seite, hi, name);
     if (stapel >= 0) { out.push({ owner: seite, heroIdx: hi, slotIdx: stapel }); continue; }
-    for (let zi = 0; zi < 3; zi++) {
-      if (((ps.supportZones?.[hi] || [])[zi] || []).length === 0) {
-        out.push({ owner: seite, heroIdx: hi, slotIdx: zi });
-      }
-    }
+    for (const zi of require('./_moana-shared').anlegePlaetze(engine, seite, hi, name)) out.push({ owner: seite, heroIdx: hi, slotIdx: zi });   // mit Tempeste Moana auch Zusatzzonen
   }
   return out;
 }
@@ -223,13 +219,18 @@ function equipPlaetze(engine, pi, name, sk) {
  * richtig. Der Riegel macht daraus eine bewusste Antwort.
  */
 let _filterLaeuft = false;
+/** Ablage-Plätze, deren Karte gerade einen „Future Tech"-Namen trägt, außer „Future Tech Copy Device" (umbenannte Prototypes zählt mit ihrem geliehenen Namen; kopiert wird der ORIGINALE). */
+function waehlbarePlaetze(gs, pi) {
+  return ablageNamen(gs, pi).map((n, i) => (istFutureTech(n) && n !== CARD_NAME ? i : -1)).filter(i => i >= 0);
+}
 function kopierbareNamen(engine, pi) {
   if (_filterLaeuft) return [];
   const gs = engine.gs;
   const ps = gs.players[pi];
   if (!ps) return [];
+  if (engine.isDiscardOutHardLocked?.(pi)) return [];   // Ablage-Ausgang gesperrt: die gewählte Karte könnte nicht ins Deck zurück
   const cardDB = engine._getCardDB();
-  const namen = [...new Set((ps.discardPile || []).filter(istFutureTech))];
+  const namen = [...new Set(waehlbarePlaetze(gs, pi).map(i => ps.discardPile[i]))];
 
   _filterLaeuft = true;
   try {
@@ -237,6 +238,25 @@ function kopierbareNamen(engine, pi) {
   } finally {
     _filterLaeuft = false;
   }
+}
+
+/**
+ * `fn()` im Zustand, in dem die Kopie wirken wird: die gewählte Karte liegt schon wieder im Deck (nicht mehr in der Ablage), und das Copy Device in der Hand trägt ihren Namen
+ * („This Artifact's name … become that Artifact's") — so zählt die Battery nur die übrigen Kopien und nimmt sich nicht selbst als Ziel, und Database sieht die Kopie im Deck.
+ */
+function nachDemMischen(ps, n, fn) {
+  const alt = { discardPile: ps.discardPile, mainDeck: ps.mainDeck, hand: ps.hand, creationZone: ps.creationZone, _resolvingCard: ps._resolvingCard };
+  const spielt = ps._resolvingCard?.name === CARD_NAME ? ps._resolvingCard : null;
+  const feld = (spielt ? spielt.fromCreation : !(alt.hand || []).includes(CARD_NAME) && (alt.creationZone || []).includes(CARD_NAME)) ? 'creationZone' : 'hand';
+  const platz = alt.discardPile.indexOf(n);
+  const eigen = spielt ? getResolvingHandIndex(ps) : (alt[feld] || []).indexOf(CARD_NAME);
+  // engine-direkt-ok: Annahme-Zustand für eine Spielbarkeitsfrage, gleich darunter vollständig zurückgestellt
+  ps.discardPile = alt.discardPile.filter((_, i) => i !== platz);
+  ps.mainDeck = [...(alt.mainDeck || []), n];   // engine-direkt-ok: Annahme-Zustand (s. oben)
+  ps[feld] = (alt[feld] || []).map((x, i) => (i === eigen ? n : x));
+  ps._resolvingCard = null;
+  try { return fn(); }
+  finally { Object.assign(ps, alt); }
 }
 
 /** Eine einzelne Kandidatenprüfung — herausgezogen, damit der Riegel oben lesbar bleibt. */
@@ -271,7 +291,7 @@ function pruefeKandidat(engine, gs, ps, pi, cardDB, n) {
     if (typeof sk.resolve !== 'function') return false;
     if (typeof sk.canActivate === 'function') {
       try {
-        if (!sk.canActivate(gs, pi, engine)) return false;
+        if (!nachDemMischen(ps, n, () => sk.canActivate(gs, pi, engine))) return false;
       } catch { return false; }
     }
     return true;
@@ -336,7 +356,8 @@ async function legeAlsAusruestungAn(engine, pi, name, sk) {
       cancellable: false,
     });
     if (r && !r.cancelled && r.heroIdx != null) {
-      ziel = plaetze.find(z => z.heroIdx === r.heroIdx && z.slotIdx === r.slotIdx) || ziel;
+      ziel = plaetze.find(z => z.owner === (r.owner ?? pi) && z.heroIdx === r.heroIdx && z.slotIdx === r.slotIdx)
+        || plaetze.find(z => z.heroIdx === r.heroIdx && z.slotIdx === r.slotIdx) || ziel;
     }
   }
 
@@ -370,7 +391,7 @@ async function legeAlsAusruestungAn(engine, pi, name, sk) {
     zone: 'support', heroIdx: ziel.heroIdx, zoneSlot: actualSlot,
   });
   await engine.runHooks('onCardEnterZone', {
-    enteringCard: inst, toZone: 'support', toHeroIdx: ziel.heroIdx,
+    enteringCard: inst, toZone: 'support', toHeroIdx: ziel.heroIdx, _equipAnleger: pi,
   });
 
   // „You can only play 1 per game" der KOPIERTEN Karte mitführen —
@@ -430,7 +451,7 @@ module.exports = {
     // taugliche Namen. Diese EINE Wahl ist abbrechbar — sie IST die
     // Aktivierung (Als Grundsatz von Control Device: „Die Wahlfreiheit
     // liegt im Aktivieren"). Alles danach ist bindend.
-    const ablageEintraege = (ps.discardPile || []).filter(n => kandidaten.includes(n));
+    const ablageEintraege = waehlbarePlaetze(gs, pi).map(i => ps.discardPile[i]).filter(n => kandidaten.includes(n));
     const gewaehlt = await waehleAusNamen(engine, pi, ablageEintraege, {
       source: 'discard',
       title: CARD_NAME,
@@ -440,7 +461,10 @@ module.exports = {
     if (!gewaehlt) return { cancelled: true };
     if (!engine.claimHOPT(HOPT_KEY, pi)) return { cancelled: true };
 
-    const idx = (ps.discardPile || []).lastIndexOf(gewaehlt);
+    // Bei mehreren Kopien zuerst eine nicht umbenannte.
+    const heissen = ablageNamen(gs, pi);
+    const plaetze = waehlbarePlaetze(gs, pi).filter(i => ps.discardPile[i] === gewaehlt);
+    const idx = plaetze.filter(i => heissen[i] === gewaehlt).pop() ?? plaetze.pop() ?? -1;
     if (idx < 0) return { cancelled: true };      // Zustand hat sich verschoben
 
     // ★ KOSTEN JETZT RECHNEN, VOR DEM UMBUCHEN (Als Fehlerbericht
@@ -501,7 +525,7 @@ module.exports = {
           gs._spellPlacedOnBoard = true;
         }
       } else {
-        await sk.resolve(engine, pi, [], []);
+        await sk.resolve(engine, pi, [], [], { alsKopie: true });
       }
     } finally {
       if (isSeat(gs, vorherigerZwang)) gs._forcedCommitPlayer = vorherigerZwang;

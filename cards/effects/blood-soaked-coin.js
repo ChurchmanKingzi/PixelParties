@@ -68,13 +68,12 @@ function permanentlyOwnedCreature(engine, inst, pi) {
   // Die alte Regel verlangte zusaetzlich `originalOwner === pi` und schloss damit Dark-Gear-Kreaturen aus (Q89).
   if ((inst.controller ?? inst.owner) !== pi) return false;
   if (inst.stolenBy != null) return false;
-  // Der Wirtsheld: auf der eigenen Brettseite ein lebender, nicht fremd kontrollierter Held (wie bisher);
+  // Der Wirtsheld: auf der eigenen Brettseite kein fremd kontrollierter Held (ob er gefallen ist, ist egal: die Kreatur gehört weiter mir, wie bei Book of Doom);
   // auf der Gegenseite (ueber einen geliehenen Helden beschworen) nur, wenn er DAUERHAFT meiner ist.
   const seite = engine.physicalSide(inst);
   const host = engine.gs.players[seite]?.heroes?.[inst.heroIdx];
-  if (!host?.name || host.hp <= 0) return false;
-  if (seite === pi) return !(host.charmedBy != null && host.charmedBy !== pi);
-  return host.permaControlBy === pi;
+  if (seite === pi) return !(host?.charmedBy != null && host.charmedBy !== pi);
+  return !!host?.name && host.permaControlBy === pi;
 }
 
 function getCreatureHp(engine, inst) {
@@ -196,20 +195,23 @@ module.exports = {
     if (target.type === 'hero') {
       const hero = gs.players[target.owner]?.heroes?.[target.heroIdx];
       if (!hero || hero.hp <= 0) return { cancelled: true };
+      const stand = engine.koStand(hero);   // auch sofort Wiederbelebte waren besiegt
       const result = await engine.actionDealDamage(
         { name: CARD_NAME, owner: pi },
         hero, damage, 'other',
       );
       dealt = result?.dealt || 0;
-      defeated = !hero.name || hero.hp <= 0;
+      defeated = !hero.name || engine.besiegtSeit(hero, stand);
     } else if (target.cardInstance) {
       const inst = engine.cardInstances.find(c => c.id === target.cardInstance.id);
       if (!inst || inst.zone !== 'support') return { cancelled: true };
       const beforeHp = getCreatureHp(engine, inst);
-      await engine.actionDealCreatureDamage(
+      const stand = engine.koStand(inst);
+      const voll = {};
+      const treffer = await engine.actionDealCreatureDamage(
         { name: CARD_NAME, owner: pi },
         inst, damage, 'other',
-        { sourceOwner: pi, canBeNegated: true },
+        { sourceOwner: pi, canBeNegated: true, vollOut: voll },
       );
       // `actionDealCreatureDamage` doesn't return — derive dealt
       // from the HP delta (or full beforeHp if the instance is no
@@ -218,7 +220,9 @@ module.exports = {
       if (stillThere) {
         const afterHp = getCreatureHp(engine, stillThere);
         dealt = Math.max(0, beforeHp - afterHp);
-        defeated = afterHp <= 0;
+        // Statt zu sterben (oder gleich danach) geheilt, z. B. Great Immortal Hydra: es zählt der zugefügte Schaden, nicht der HP-Unterschied (wie beim Helden).
+        if (afterHp >= beforeHp && voll.wert > 0 && !treffer?.cancelled) dealt = treffer?.dealt || 0;
+        defeated = afterHp <= 0 || engine.besiegtSeit(inst, stand);
       } else {
         dealt = beforeHp;
         defeated = true;

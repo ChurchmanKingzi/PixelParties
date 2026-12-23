@@ -36,7 +36,7 @@ TALK("ines", {
         BUY("A Counterspell. (Coffee, 4 Smug Coins)", 4, [GET("Coffee"), I("\"Double ristretto. You drink it, and for one hour you are cleverer than you are tired. That is all coffee is.\"")]),
         BUY("An Icebolt. (Iced Tea, 4 Smug Coins)", 4, [GET("Iced Tea"), I("\"Iced tea with lemon. For the hot afternoon, when the brain wants to lie down in the shade.\"")]),
         BUY("A Treasure Chest. (Pastry, 3 Smug Coins)", 3, [GET("Pastry"), I("\"Open it slowly. The best things in a Treasure Chest are the flakes on your shirt.\"")]),
-        O("\"Just looking at the board.\"", [I("\"Looking is free. Sitting is free. Thinking is very expensive. Take your time.\"")])] },
+        O("\"Just looking at the board.\"", [N("Inês sets an espresso in front of you anyway. It is about the size of a thimble."), I("\"The board is long. This is for the reading.\"")])] },
       { when: NF("t8_ines_first"), run: (s) => { s.flags.t8_ines_first = true; } }], { repeat: true, hint: "Shop", noEcho: true, time: 3 }),
     TOPIC("ines_wifi", "\"What's the Wi-Fi password?\"", [
       N("The cloth stops moving. Somewhere, the milk steamer whines and dies."),
@@ -48,7 +48,7 @@ TALK("ines", {
       { choice: [
         O("\"A Counterspell. I usually talk before I think.\"", [I("\"Ha! Honest. Honest people get extra foam.\" She means it: the foam reaches the rim."), UP("ines", "Told her he talks before he thinks")]),
         O("\"Something slow. I like to see the whole board first.\"", [I("\"Slow is good. Slow is a control deck. Slow drinks it hot and still finishes first.\"")]),
-        O("\"Whatever's strongest in the meta right now.\"", [I("\"The meta.\" She says it like the name of a disease. \"In my café the meta is coffee. It has been coffee for thirty years.\""), LEARN("ines_dislike_2"), DOWN("ines", "Talked about the meta")])] }]),
+        O("\"Whatever's strongest in the meta right now.\"", [I("\"The meta.\" The cloth goes round once, slowly, on a counter that is already clean. \"In my café the meta is coffee. It was coffee before you were born.\""), LEARN("ines_dislike_2"), DOWN("ines", "Talked about the meta")])] }]),
     TOPIC("ines_deck", "\"You said to tell you my deck. Do you play?\"", [
       I("\"I played. Now I play once a week. A control deck, very old: it sits, it answers, it waits for one perfect turn.\""),
       I("\"Nothing happens until everything happens. That is coffee, and that is cards.\""),
@@ -102,7 +102,7 @@ CARDS("ines", {
   tiers: { low: ["\"For me? Filho, I will put it behind the grinder with the others. Obrigada.\""],
     mid: ["\"Oh, that is a pretty one.\" She holds it to the window. \"Pretty is not the same as good. This is both. Obrigada.\""],
     high: ["\"You cannot give a woman like me a card like this. I will play it on Sunday and remember you every turn. Thank you.\""],
-    top: ["\"Filho.\" She sits down, which she never does. \"Thirty years ago I would have traded a final for this. Today I only say thank you.\""] },
+    top: ["\"Filho.\" She sits down, which she never does. \"Twenty-seven years ago I would have traded a final for this. Today I only say thank you.\""] },
   key: { "Sacrifice to Divinity": "\"Sacrifice to Divinity. You give up something small, and something enormous happens. That is the whole of my deck. And of my life.\"",
     "Wisdom": "\"Wisdom! I have eight already. Now nine. Too much wisdom is impossible; ask anybody over fifty.\"",
     "Martyry": "\"Martyry. Somebody aims at me, and it lands on them. Like a customer who asks for the Wi-Fi.\"" },
@@ -135,8 +135,8 @@ TALK("ravi", {
         BUY("Drop a coin in the jar. (1 Smug Coin)", 1, [
           R("\"You didn't hear this from me. Somebody up the hill keeps a pile of cards in a locked drawer and checks it every night. That's all I'm saying. It's in the air.\""),
           { choice: [
-            O("\"Ooh. Who?\"", [R("\"Who? WHO? Mate, I've already said too much. I've said nothing. You didn't hear it.\""), N("He is delighted. You have just made his whole weekend."), LEARN("ravi_like_2"), UP("ravi", "Loved the drama")]),
-            O("\"Half your rumors are wrong, you know.\"", [R("\"Half are RIGHT. Glass half full, mate.\" He polishes a cup a little too hard. \"Nobody likes a fact-checker.\""), LEARN("ravi_2", "ravi_dislike_1"), DOWN("ravi", "Fact-checked his rumor")])] }]),
+            O("\"Ooh. Who?\"", [R("\"Who? WHO? I've already said too much. I've said nothing. You didn't hear it.\""), N("He is delighted. You have just made his whole weekend."), LEARN("ravi_like_2"), UP("ravi", "Loved the drama")]),
+            O("\"Half your rumors are wrong, you know.\"", [R("\"Half are RIGHT. Glass half full, my friend.\" He polishes a cup a little too hard. \"Nobody likes a fact-checker.\""), LEARN("ravi_2", "ravi_dislike_1"), DOWN("ravi", "Fact-checked his rumor")])] }]),
         O("\"Not today.\"", [R("\"An empty tip jar is the saddest thing in the world.\" He lays a hand on it. \"Look at it. Look what you've done.\""), LEARN("ravi_dislike_2")])] }]),
     TOPIC("ravi_foam", "\"How do you draw those Heroes in the foam?\"", [
       R("\"Practice and a steady wrist and a deep, deep need to be looked at.\" He pours one while you watch: Waflav, mid-transformation. \"Theater kid. Spectral Tower. We're all like this.\""),
@@ -174,7 +174,7 @@ GIFT("ravi", { love: {
   hate: { pencil: [-1, ["\"A pencil.\" He holds it like a dead fish. \"For what, writing corrections? Checking my facts?\"", "He puts it behind his ear anyway. \"Hurtful. Useful, but hurtful.\""], LEARN("ravi_dislike_1")] } });
 CARDS("ravi", {
   tiers: { low: ["\"A card! For me! In public! Somebody write this down.\""], mid: ["\"Oh, that one's got a shine. I'll play it where people can see it.\""],
-    high: ["\"Mate. MATE. That's a showstopper. I'm going to make an entrance with this.\""], top: ["\"I don't... I haven't got a line for this.\" For once, he means it. \"Thank you.\""] },
+    high: ["\"Oh. OH. That's a showstopper. I'm going to make an entrance with this.\""], top: ["He puts down the milk jug, walks all the way around the counter, and shakes your hand with both of his. Then he goes back behind it and makes you a coffee with a star on it, and it's a real star, with five points."] },
   key: { "Stormkissed Waflav": "\"Stormkissed! The first costume change. Every great show needs one.\"", "Voice in your Head": "\"Voice in your Head! The whisper campaign. Perfect. You know me too well.\"" },
   hero: { "Waflav, the Metamorphing Monstrosity": "\"Waflav! The star of the show. Never the same twice, like any good rumor.\"" },
 });
@@ -203,7 +203,7 @@ TALK("aurele", {
   topics: [
     TOPIC("aurele_photos", "Ask about the framed photographs in the fitting room.", [
       N("Champions on great televised stages, each one in a jacket or a cape cut so well you notice the person first."),
-      A("\"Mine. All of them. Thirty years I dressed the finals for the television.\" A pause. \"Most of them could not tie a scarf.\""),
+      A("\"Mine. All of them. Fifteen years I dressed the finals for the television.\" A pause. \"Most of them could not tie a scarf.\""),
       LEARN("aurele_1"),
       { choice: [
         O("\"They all look like they're standing taller than they are.\"", [A("\"Yes.\" The quickest yes you will ever hear from him. \"That is the job. Posture first. Cloth second.\""), LEARN("aurele_like_1"), UP("aurele", "Understood what his costumes did")]),
@@ -216,7 +216,7 @@ TALK("aurele", {
         O("\"I'd rather wear color than somebody's name.\"", [A("\"...Yes.\" The pause before it is long, and approving. \"Beige is loud. It shouts that you are afraid.\""), LEARN("aurele_like_2"), UP("aurele", "Chose color over logos")])] }]),
     // Kleidung (clothes.js): die Stange mit fertiger Ware
     TOPIC("aurele_rail", "Look at the rail of ready-to-wear.", [
-      A("\"Ready-to-wear.\" He says it the way other people say 'fast food'. \"Still: nothing on that rail was cut in a hurry. Touch. Do not pull.\""),
+      A("\"Ready-to-wear.\" He looks at the rail, and the rail seems to hang a little straighter. \"Still: nothing on that rail was cut in a hurry. Touch. Do not pull.\""),
       { choice: [
         WEAR("The Breton shirt, navy stripes on white. (18 Smug Coins)", 18, "breton_shirt", "Breton shirt", [A("\"Twenty-one stripes. Counted. A sailor could find you in fog.\"")]),
         WEAR("The green cardigan. (22 Smug Coins)", 22, "green_cardigan", "Green cardigan", [A("\"Green. Good. You were wearing gray like an apology.\"")]),
@@ -265,22 +265,22 @@ TALK("aurele", {
       LEARN("aurele_x_tinka_best"), NOTE("aurele", "Privately thinks Tinka is the best hatmaker he has ever trained. Would never tell her.")], { when: AFF_("aurele", 2) }),
     TOPIC("aurele_secret", "Ask about the garment bag on the back rail that never goes in the window.", [
       N("A long black garment bag, older than the others, hangs alone on the back rail. He watches you notice it."),
-      A("\"That is a costume.\" He unzips it a hand's width: midnight-blue silk, silver thread at the cuffs. \"For a final, decades ago. The player wore it for three rounds, and walked out in the middle of the fourth, and nobody ever saw them again.\""),
+      A("\"That is a costume.\" He unzips it a hand's width: midnight-blue silk, silver thread at the cuffs. \"For a final, twenty years ago. The player wore it for three rounds, and walked out in the middle of the fourth, and nobody ever saw them again.\""),
       A("\"I kept it. One does not hang a ghost in a shop window.\" He zips it shut. \"You did not see that. But you may know it.\""),
       LEARN("aurele_x_vanished_costume"), { flag: "t8_aurele_secret" }, AFF("aurele", 2, "Trusted with the costume in the back"),
-      NOTE("aurele", "Keeps the costume of a player who vanished in the middle of a final decades ago. Never puts it in the window.")], { when: AFF_("aurele", 5), noEcho: true }),
+      NOTE("aurele", "Keeps the costume of a player who vanished in the middle of a final twenty years ago. Never puts it in the window.")], { when: AFF_("aurele", 5), noEcho: true }),
   ],
   chat: [
     "\"Color is not loud. Beige is loud.\"",
     "\"Stand up. No. Straighter. ...Yes.\"",
     "\"Clothes bought in a hurry look like a hurry.\"",
     "\"That hat has been waiting for you. I will tell you which one when you are ready.\"",
-    "\"I dressed champions for thirty years. You are not a champion. Your shoulders could be.\""],
+    "\"I dressed champions for the television. You are not a champion. Your shoulders could be.\""],
   bye: "\"Thank you, Monsieur Fontaine.\""
 });
 GIFT("aurele", { love: {
     ribbon: [4, ["\"Blue. Not navy, not royal: blue. Somebody chose it.\" A long pause. \"...Yes. It will go on a hat for somebody brave.\""], LEARN("aurele_like_2")],
-    feather: [2, ["\"A feather. For a hatband. Adequate.\" From him, a compliment."]] },
+    feather: [2, ["\"A feather. For a hatband. Adequate.\" He has already chosen the hat."]] },
   hate: { bottlecap: [0, ["\"A bottle cap. With a brand on it.\" He drops it in the bin without comment, then, after a pause, says \"Thank you\" to the bin."]] } });
 DUEL("aurele", { never: true, no: "\"Sit at a table? Me?\" A long pause. \"No. I watch how people stand up afterward. That is enough game for me.\"", yes: "\"No.\"", win: "\"Well.\"", lose: "\"Well.\"" });
 SMALL("aurele", { card: ["\"A customer left this in a pocket. It belongs to someone who stands straighter. Today, you.\""], coins: ["\"Your change. You hurried. Do not hurry.\""], thing: ["\"Take it. It is the right color for you.\""] });
@@ -303,7 +303,7 @@ TALK("tinka", {
   hello: [
     { w: (s) => s.location === "arcade", n: "At the cabinets, Tinka is hammering buttons with her tongue out and the shears still on her belt.", t: "\"Friday! Arcade! Don't talk to me, I'm about to lose very loudly.\"" },
     { w: F("t8_tinka_sent"), n: "Tinka bounces on her heels when she sees you.", t: "\"Any news? Has he seen them? Don't tell me. Tell me.\"" },
-    { n: "Tinka is chewing gum and stabbing a hat brim with a needle, very fast.", t: "\"Oi. Customer or friend? Friends get the good gossip. Customers get the price.\"" }],
+    { n: "Tinka is chewing gum and stabbing a hat brim with a needle, very fast.", t: "\"Hey. Customer or friend? Friends get the good gossip. Customers get the price.\"" }],
   topics: [
     TOPIC("tinka_how", "\"How did you end up here?\"", [
       K("\"Came from Budapest for one season. Seasonal help. Hats.\" She pops her gum. \"He wouldn't let me go. Kept 'forgetting' to write my last paycheck.\""),
@@ -315,7 +315,7 @@ TALK("tinka", {
       LEARN("tinka_dislike_3", "tinka_dislike_2"), DOWN("tinka", "Asked for a normal hat"),
       { choice: [
         O("\"Fine. Make it loud. Surprise me.\"", [K("\"NOW we're talking.\" She writes something on her arm in pen. \"Red. Safety pins. You'll hate it for a week and then you'll love it forever.\""), UP("tinka", "Let her make it loud")]),
-        O("\"Maybe I'll just look.\"", [K("\"Looking's free. Touching's free. Saying 'normal' costs you.\"")])] }]),
+        O("\"Maybe I'll just look.\"", [N("Something lands on your head from behind. It has a bell on it."), K("\"There. Now you're looking.\" Pop. \"Suits you. Don't check the mirror, check my face.\"")])] }]),
     // Kleidung (clothes.js): Tinkas Hutständer (nicht freitags in der Arcade)
     TOPIC("tinka_stands", "Look at the hats on Tinka's stands and the bags on her hook.", [
       K("\"Hats! Mine. All of them. The ones with feathers are his. The bags on the hook are mine too.\" Pop. \"Try anything. Breathe on nothing.\""),
@@ -363,7 +363,7 @@ TALK("tinka", {
       LEARN("tinka_4", "tinka_dislike_1"),
       { choice: [
         O("\"Your seams are the best thing in the shop.\"", [K("\"Second best. After the hats. But thank you.\" She grins with the gum in it."), UP("tinka", "Stood up for her seams")]),
-        O("\"Victoria's not that bad, really.\"", [K("\"Not that bad.\" Pop. \"Neither's beige, technically.\""), DOWN("tinka", "Defended Victoria")])] }]),
+        O("\"Victoria's not that bad, really.\"", [K("\"Not that bad.\" Pop. \"Neither's beige, technically.\""), DOWN("tinka", "Defended Victoria")])] }], { when: (s) => s.day >= 5 }),
     TOPIC("tinka_secret", "Ask what she's drawing on the back of the order pad.", [
       N("She tries to cover it with her hand and is too slow. Sleeve designs: a safety pin twisted into a dragon, a torn hat flying like a bird, all in ink and furious color."),
       K("\"It's nothing. Sleeve art. For card sleeves. I just... draw them.\" Quiet, for her. \"I'd love Dex to sell them. I'd die before I asked him. He'd say no first. Everyone says no first.\""),
@@ -384,7 +384,7 @@ TALK("tinka", {
   chat: [
     "\"Rough edges are the point.\"",
     "\"He says no first. Then he makes it better. It's a whole thing.\"",
-    "\"Ed came in yesterday and tried on every hat. Every single hat. Funniest hour of my life.\"",
+    { when: (s) => s.day >= 4, t: "\"Ed came in yesterday and tried on every hat. Every single hat. Funniest hour of my life.\"" },
     { t: "\"Licorice. If you're ever buying me something. Black, not red. Red is for cowards.\"" },
     "\"Beige? In MY shop?\""],
   bye: "\"See you, Tinka.\""
@@ -394,8 +394,8 @@ GIFT("tinka", { love: {
     bottlecap: [2, ["\"Ooh, a cap. I can punch two holes in that and it's a button. Thanks!\""]] },
   hate: { ribbon: [0, ["\"A ribbon. A nice, neat, blue ribbon.\" She looks at it the way she looks at beige.", "\"I'll give it to Aurèle. He likes neat. I'll set fire to the ends first.\""]] } });
 CARDS("tinka", {
-  tiers: { low: ["\"For my deck? Cheers! It's going straight in, I don't care what it does.\""], mid: ["\"Ooh, shiny. Rough decks need one shiny thing. Thanks!\""],
-    high: ["\"You're mental. Giving that away? Mental. I love it. Thank you!\""], top: ["\"I'm not crying. It's the gum. It's very strong gum.\""] },
+  tiers: { low: ["\"For my deck? Sweet! It's going straight in, I don't care what it does.\""], mid: ["\"Ooh, shiny. Rough decks need one shiny thing. Thanks!\""],
+    high: ["\"You're nuts. Giving that away? Nuts. I love it. Thank you!\""], top: ["She takes the gum out. You have never seen her take the gum out. \"Come here Saturday,\" she says. \"I'm making you a hat. Don't argue. I've already seen your head.\""] },
   key: { "Glass Sword": "\"Glass Sword! Hits once, breaks, everybody cries. My favorite.\"", "Spiky Armor": "\"Spiky Armor. You hit me, you hit yourself. Like a safety pin.\"" },
   hero: { "Mirjam, the Fallen Cute Angel": "\"Mirjam! Gets angrier every time she gets hurt. Can't be healed. Relatable.\"" },
 });
@@ -423,7 +423,7 @@ TALK("proprietor", {
     N("Behind the grille sits a stooped, bald old man with a white mustache and a jeweler's loupe screwed into one eye. Cloth sleeve protectors, a cardigan with elbow patches, and all the time in the world."),
     P("\"Good afternoon. Everything has a value, young man. Hardly anything has a price.\"", { alias: "Man with a jeweler's loupe" }),
     ME("\"What should I call you?\""),
-    P("\"A name is collateral. I don't lend against it.\" The loupe turns your way. \"'Proprietor' will do. It has done for forty years.\""),
+    P("\"A name is collateral. I don't lend against it.\" The loupe turns your way. \"'Proprietor' will do. It has done for three mayors.\""),
     LEARN("proprietor_1", "proprietor_3"), MET("proprietor", "The Proprietor")],
   hello: [
     { w: AFF_("proprietor", 5), n: "The Proprietor does not look up from the ring in his hand, but he moves a chair an inch toward you with one foot.", t: "\"Ah. The patient one. Sit, if you like. Sitting is free. So far.\"" },
@@ -436,8 +436,8 @@ TALK("proprietor", {
         O("\"Twenty-five for a common? That's robbery.\"", [P("\"It is a price. Robbery is when there isn't one.\""), N("He does not lower it. He does seem, faintly, to enjoy you.")]),
         O("\"Just looking.\"", [P("\"Looking is free. Leaning is not.\"")])] }], { repeat: true, hint: "Shop", noEcho: true, time: 5, when: SHOPS_OPEN }),
     SHUT("prop_shut", "Look through the trays of single cards.", [
-      N("A green baize cloth lies over the trays. On it, a typed card: NOT FOR SALE TO ACADEMY STUDENTS UNTIL THE HUNT IS CONCLUDED."),
-      P("\"The Academy pays this whole street to keep its first-years amused. Amusement, young man, is a full-time occupation.\" The loupe turns your way. \"When your hunt is over, I'll sell to you. Until then, I am merely charming.\"")]),
+      N("A green baize cloth lies over the trays. On it, a typed card: NOT FOR SALE TO ACADEMY STUDENTS UNTIL THE RALLY IS CONCLUDED."),
+      P("\"The Academy pays this whole street to keep its first-years amused. Amusement, young man, is a full-time occupation.\" The loupe turns your way. \"When your rally is over, I'll sell to you. Until then, I am merely charming.\"")]),
     // Kleidung (clothes.js): der Kleiderständer an der Tür und die Schale an der Kasse (Oberteile = unter der Uniformjacke)
     TOPIC("prop_rack", "Look at the clothes rack by the door.", [
       P("\"Shirts nobody came back for. Hats from the same people. Spectacles from cleverer ones. Bags from people who decided to travel light. A different few on the rack each day; I rotate my regrets.\""),
@@ -508,7 +508,7 @@ TALK("proprietor", {
         BUY("Piano sheet music, Chopin, wrapped in brown paper. (6 Smug Coins)", 6, [GET("Sheet Music"), P("\"Wrapped. Somebody always wants it wrapped.\" He does not say who.")], { when: (s) => !s.flags.t8_buy_sheet && (s.coins || 0) >= 6, flag: "t8_buy_sheet" }),
         O("\"Just curious.\"", [P("\"Curiosity is the only thing people bring in here that I never buy. Everyone has too much of it.\"")])] }], { repeat: true, hint: "Shop", time: 3, when: SHOPS_OPEN }),
     TOPIC("prop_silas", "\"Do you know Mr. Grieve, at the lighthouse?\"", [
-      P("\"Silas Grieve. Forty years of nodding.\" He polishes the loupe. \"A man who has never once asked me a personal question. I value that above most things in this shop.\""),
+      P("\"Silas Grieve. We nodded the week I opened, and neither of us has seen a reason to add to it.\" He polishes the loupe. \"A man who has never once asked me a personal question. I value that above most things in this shop.\""),
       LEARN("proprietor_5", "proprietor_like_3")], { when: AFF_("proprietor", 2) }),
     TOPIC("prop_secret", "Ask about the dusty box behind the counter marked with a date.", [
       N("A plain cardboard box behind him, tied with string, a date in faded pencil on the side: thirty years ago."),
@@ -549,7 +549,7 @@ TALK("hesper", {
       Hs("\"This is a ninety-gram cream laid.\" She holds out a sheet. \"Feel it. No, really, feel it.\""),
       { choice: [
         O("Run your thumb along the sheet, slowly.", [N("It has lines in it, like a fingerprint in the paper itself."), Hs("\"You felt the chain lines! Most people just say 'nice'.\" She is glowing. \"Sorry. Thank you. Sorry.\""), UP("hesper", "Actually felt the paper")]),
-        O("\"Don't you just print everything off now?\"", [Hs("\"Photocopies.\" She says it like a small, sad diagnosis. \"A photocopy is a letter that nobody sat still for.\""), LEARN("hesper_dislike_1"), DOWN("hesper", "Suggested photocopies")])] }]),
+        O("\"Don't you just print everything off now?\"", [Hs("\"Photocopies.\" She smooths the cream sheet, as if it might have heard. \"A photocopy is a letter that nobody sat still for.\""), LEARN("hesper_dislike_1"), DOWN("hesper", "Suggested photocopies")])] }]),
     TOPIC("hesper_notices", "Read the fine print on the notices.", [
       N("Lost: one bicycle bell (brass), contact Constable Pryor. Wanted: baker's helper, 4:30 a.m., De Wit's. Found: one wooden leg (not a person's). Under every notice, in tiny letters: Printed by Quigley & Daughter."),
       Hs("\"Even the Lost & Found board. I proofread the losses. It's a very sad job, mostly.\""),
@@ -604,8 +604,8 @@ TALK("sal", {
     Sl("\"Salvatore Benedetti. Sal. Barber, philosopher, and the reason half of Port Mulligan pays full price.\""),
     LEARN("sal_1", "sal_2"), MET("sal", "Salvatore \"Sal\" Benedetti")],
   hello: [
-    { w: (s) => (s.vars || {}).duelw_w_sal > 0, n: "Sal sees you and throws up both hands, scissors and comb included.", t: "\"The ASSASSIN returns! Sit, sit. Revenge is the only good reason to lose twice, and I am ready to lose... never again.\"" },
-    { w: AFF_("sal", 4), n: "Sal waves the scissors at the chair.", t: "\"Ah, my friend! A beard without care is a confession, but you are clean. Bravo. Sit anyway.\"" },
+    { w: (s) => (s.vars || {}).duelw_w_sal > 0, n: "Sal sees you and throws up both hands, scissors and comb included.", t: "\"The ASSASSIN returns! Sit, sit. I have practiced. I have practiced on the baker, the priest and my own reflection.\"" },
+    { w: AFF_("sal", 4), n: "Sal waves the scissors at the chair.", t: "\"Ah, the Commons! Bravo. Sit. You need nothing, and I will do it beautifully.\"" },
     { n: "The radio is playing something with a great deal of dying in it. Sal is singing along at full volume.", t: "\"Ah! A customer! Or a victim. Same chair.\"" }],
   topics: [
     TOPIC("sal_opera", "\"What's the opera?\"", [
@@ -635,16 +635,16 @@ TALK("sal", {
       Sl("\"Tonight, I put it on, I open the window, and the whole of Main Street cries. Grazie. Grazie mille.\""),
       AFF("sal", 4, "Brought him an opera record"), LEARN("sal_like_1")], { when: HAS("Opera Record"), noEcho: true }),
     TOPIC("sal_book", "\"You said you'd write something?\"", [
-      N("Sal fetches a small leather notebook from under the till and opens it on the card table. Inside, in careful old-fashioned script, a handful of entries: dates, names, a line each. Nine of them, in forty years."),
-      Sl("\"Every game I have lost at this window. Nine. In forty years.\" He uncaps a fountain pen. \"Now ten.\""),
+      N("Sal fetches a small leather notebook from under the till and opens it on the card table. Inside, in careful old-fashioned script, a handful of entries: dates, names, a line each. Nine of them, in twenty-five years."),
+      Sl("\"Every game I have lost at this window. Nine. In twenty-five years.\" He uncaps a fountain pen. \"Now ten.\""),
       N("He writes today's date, and your name, and under it, after some thought: CORAGGIO."),
       Sl("\"Courage. Revenge is the only good reason to lose twice. I will have mine.\""),
       LEARN("sal_x_loss_book"), AFF("sal", 3, "Became the tenth entry in his book"), { flag: "t8_sal_book" },
-      NOTE("sal", "Keeps a book of every game he has lost at his window: nine in forty years. You are the tenth.")], { when: (s) => (s.vars || {}).duelw_w_sal > 0, noEcho: true }),
+      NOTE("sal", "Keeps a book of every game he has lost at his window: nine in twenty-five years. You are the tenth.")], { when: (s) => (s.vars || {}).duelw_w_sal > 0, noEcho: true }),
   ],
   chat: [
-    "\"Revenge is the only good reason to lose twice.\"",
-    "\"A beard without care is a confession.\"",
+    "\"The mayor wants it short for the speech. I tell him, shorten the speech.\"",
+    "\"Today, the baritone dies in the second act. I close early. Out of respect.\"",
     "\"Sit! You play while you wait!\"",
     { t: "\"Almond biscuits. If you ever want a barber to love you. Almond.\"" },
     "\"Bravo. Again? Bravo.\""],
@@ -656,12 +656,12 @@ GIFT("sal", { love: {
   hate: { pebble: [0, ["\"A stone.\" He looks at it. He looks at you. \"For what? To throw at the radio? Never.\" He puts it on the windowsill, unconvinced."]] } });
 CARDS("sal", {
   tiers: { low: ["\"For me? Grazie! It goes in, it gets sacrificed, it is honored.\""], mid: ["\"Bello! A beautiful card for an ugly deck. Grazie.\""],
-    high: ["\"Madonna. You give this to a barber? Your mother raised you with a big heart and no sense. Grazie!\""], top: ["\"I...\" Sal Benedetti, speechless, for the first time in forty years. \"...Grazie. Grazie.\""] },
+    high: ["\"Madonna. You give this to a barber? Your mother raised you with a big heart and no sense. Grazie!\""], top: ["\"I...\" Sal Benedetti, speechless, for the first time since his wedding. \"...Grazie. Grazie.\""] },
   key: { "The Egg of God": "\"The Egg! You sacrifice a little one, you wait one night, and out comes a cannon. Like a good sauce. Patience, then glory.\"", "Suspicious Monster": "\"Suspicious! Like my customers when I take out the razor. Bravo, a beautiful little beast.\"", "Field Cannon": "\"Three hundred damage, every turn! This is not a card, this is an aria. Grazie!\"", "Cute Cheese": "\"Cheese! Every good table has cheese. You find the Creature, you put it down, basta.\"", "Archer of Teocuilatl": "\"The Archer! One goes in the fire, one comes out with a bow. And he pays for himself! A Neapolitan archer.\"" },
-  hero: { "Tharx, the Never-Losing General": "\"Tharx! Never losing. Like me, almost. Nine times in forty years, but who counts?\"", "Garius, the Great Reformer": "\"Garius! A reformer! He takes the old one and gives you a new one, same size. Like a good barber.\"", "Teocuilatl, the Embodiment of Gods": "\"Teocuilatl. A god who takes your sacrifice and pays you in gold. Finally, a god who understands business.\"" },
+  hero: { "Tharx, the Never-Losing General": "\"Tharx! Never losing. Like me, almost. Nine times in twenty-five years, but who counts?\"", "Garius, the Great Reformer": "\"Garius! A reformer! He takes the old one and gives you a new one, same size. Like a good barber.\"", "Teocuilatl, the Embodiment of Gods": "\"Teocuilatl. A god who takes your sacrifice and pays you in gold. Finally, a god who understands business.\"" },
 });
 DUEL("sal", { need: 0, busy: 10, affEach: true, yes: "\"SIT! If you win, the shave is free. You will not win.\"", no: "\"Not now, I have a beard in the chair. A terrible beard. It needs me.\"",
-  win: "\"Bravo! BRAVO!\" He stands and applauds you. \"Again? Revenge is the only good reason to lose twice!\"", lose: "\"Ha! Summon, sacrifice, summon bigger. Like a good sauce. Again tomorrow?\"" });
+  win: "\"Bravo! BRAVO!\" He stands and applauds you. \"Again? No, no, first the shave. A bargain is a bargain.\"", lose: "\"Ha! Summon, sacrifice, summon bigger. Like a good sauce. Again tomorrow?\"" });
 SMALL("sal", { card: ["\"Take it! I have four. A barber needs only three of anything.\""], coins: ["\"A tip. From the barber, to the customer. The world upside down. Take it.\""], thing: ["\"For you. A little something. Don't tell my other customers.\""] });
 }
 
@@ -692,7 +692,7 @@ TALK("bram", {
     TOPIC("bram_bake", "Ask if you can use his oven for your flour.", [{ scene: "fd_bake_bram" }], { repeat: true, noEcho: true, hint: "Bake", time: 2,
       when: (s) => s.minutes >= 540 && !!(STORY.food && STORY.food.canBake && STORY.food.canBake(s)) }),
     TOPIC("bram_mill", "\"Where does your flour come from?\"", [
-      B((s) => (s.flags || {}).mill_fixed ? "\"The mill. On the hill. Ansel's.\" He rubs some between his fingers. \"Real flour again. Good.\"" : "\"Mainland. In paper sacks. On the ferry.\" He says mainland the way other people say mold."),
+      B((s) => (s.flags || {}).mill_fixed ? "\"The mill. On the hill. Ansel's.\" He rubs some between his fingers. \"Real flour again. Good.\"" : "\"Mainland. In paper sacks. On the ferry.\" He wipes his hands, though they are clean."),
       B((s) => (s.flags || {}).mill_fixed ? "\"Windy days, Ansel grinds. Then I bake better.\"" : "\"The mill on the hill is broken. Ansel won't fix it. Won't ask. Old men.\" A pause. \"I am also an old man. I don't ask either.\""),
       LEARN("bram_x_mill_flour", "ansel_1")]),
     TOPIC("bram_quiet", "Stand with him in the quiet for a while.", [
@@ -702,7 +702,7 @@ TALK("bram", {
     TOPIC("bram_hedda", "\"Does a girl called Hedda come by? She knows a lot about birds.\"", [
       B("\"Hedda.\" Something in his face warms. \"Comes at six-thirty. Tells me about the birds on the roof. Rock pipits. Jackdaws.\""),
       B("\"I listen. Then she gets a roll.\""),
-      LEARN("bram_3", "bram_like_2")]),
+      LEARN("bram_3", "bram_like_2")], { when: (s) => s.day >= 5 }),
     TOPIC("bram_job", "\"The notice says you need a helper at half past four in the morning.\"", [
       B("\"Yes. Four-thirty. Every day.\" He looks at you, measuring. \"Students don't come. Students sleep.\""),
       { choice: [
@@ -717,7 +717,7 @@ TALK("bram", {
         O("\"Not today, sorry.\"", [B("\"Tomorrow, then.\"")])] }], { when: (s) => AFFD(s, "bram") >= 2 && !s.flags.t8_bram_loaf, noEcho: true }),
     TOPIC("bram_thanks", "\"I left the loaf on the bench. Old Tamsin says thank you.\"", [
       N("Bram goes still. Flour sifts off his forearms."),
-      B("\"She knows.\" Not a question. \"Thirty years she knows, and she says nothing, and I say nothing.\""),
+      B("\"She knows.\" Not a question. \"Since the spring. She came up one morning and stood outside till the oven was hot. She said nothing. I said nothing.\""),
       B("\"My father did the loaf before me. She brought him home in her boat, once. Storm. That is all.\""),
       LEARN("bram_x_loaf_for_tamsin"),
       { coins: 8 }, GET("Ginger Biscuits"),

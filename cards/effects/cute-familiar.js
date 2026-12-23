@@ -33,6 +33,7 @@
 //     stamp, and acting on `onTurnEnd` once.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const { kontrolliert } = require('./_double-shared');
 const { schoolLevelMitSupport } = require('./_cute-shared');   // W16c (A04-29)
 
@@ -73,7 +74,7 @@ function eligibleCharmeHeroes(engine, pi) {
   // Gegnerheld zählt (Schulen aus SEINEN Ability Zones). Eintrag: Index in der eigenen Spalte (Zahl, wie bisher) bzw. { owner, heroIdx } für einen übernommenen Helden.
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
     if (!h?.name || h.hp <= 0) continue;
-    if (h.statuses?.frozen || h.statuses?.stunned || h.statuses?.bound) continue;
+    if (h.statuses?.frozen || h.statuses?.stunned || h.statuses?.bound || !engine.canHeroPerformAction(physOwner, hi)) continue;   // auch Webbed, Plant Golem …
     if (h._actionLockedTurn === gs.turn) continue;
     if (schoolLevelMitSupport(engine, 'Charme', physOwner, hi) < REQUIRED_CHARME) continue;   // W4a: harte Negierung -> Stufe 0
     out.push({ owner: physOwner, heroIdx: hi });
@@ -82,9 +83,9 @@ function eligibleCharmeHeroes(engine, pi) {
 }
 
 /**
- * Heroes that can host a fresh Cute Familiar end-of-turn revive —
- * alive (NO frozen/stun gate, since it's a placement not a play),
- * Charme ≥ 2, and at least one free Support Zone slot.
+ * Heroes that can host a fresh Cute Familiar end-of-turn placement —
+ * Charme ≥ 2 and at least one free Support Zone slot. No alive/frozen/
+ * stun gate (Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden, sein Zustand ist egal).
  */
 function eligibleReviveHosts(engine, pi) {
   if (!engine.gs.players[pi]) return [];
@@ -92,7 +93,7 @@ function eligibleReviveHosts(engine, pi) {
   // Kontrolle statt Seite (Styx 28.9.): „a Hero you control" — auch
   // uebernommene Helden der Gegenspalte. Eintrag: { owner, heroIdx }.
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
-    if (!h?.name || h.hp <= 0) continue;
+    if (!h?.name) continue;
     const hps = engine.gs.players[physOwner];
     if (schoolLevelMitSupport(engine, 'Charme', physOwner, hi) < REQUIRED_CHARME) continue;   // W4a: harte Negierung -> Stufe 0
     const sup = hps.supportZones?.[hi] || [];
@@ -111,7 +112,7 @@ function eligibleReviveHosts(engine, pi) {
 function getDiscardSummonHosts(engine, pi) {
   const ps = engine.gs.players[pi];
   if (!ps) return [];
-  if (ps.summonLocked) return [];
+  if (engine.getSummonBlockedFor(pi, CARD_NAME)) return [];   // auch Teil-Sperren (Greatmaw Remora, Grinning Cat auf der Hand)
   const cardDB = engine._getCardDB();
   const cd = cardDB[CARD_NAME];
   if (!cd) return [];
@@ -120,6 +121,7 @@ function getDiscardSummonHosts(engine, pi) {
   // — auch uebernommene der Gegenspalte. Eintrag: { owner, heroIdx }.
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
     if (!h?.name || h.hp <= 0) continue;
+    if (h.statuses?.berserked || require('./_summon-eligibility').heroActionLocked(engine, pi, hi, physOwner)) continue;   // „as an additional Action": Berserk und Aktionssperren
     if (!require('./_summon-eligibility').heroAgiert(h)) continue;   // Welle 11 (Al, R5): „summon" erfordert einen aktionsfähigen Beschwörer (nicht Frozen/Stunned/Webbed/Bound/Negated)
     const sup = engine.gs.players[physOwner]?.supportZones?.[hi] || [];
     if (!sup.some(slot => (slot || []).length === 0)) continue;
@@ -153,7 +155,7 @@ module.exports = {
       if (c.zone !== 'support') continue;
       if (c.name !== CARD_NAME) continue;
       if ((c.controller ?? c.owner) !== pi) continue;
-      if (c.id === ctx.card.id) continue;
+      if (c.id === ctx.card?.id || engine.faelltGerade?.(c)) continue;   // im selben Schlag besiegt = nicht mehr kontrolliert
       return false;
     }
     return true;
@@ -240,11 +242,12 @@ module.exports = {
       // Same gating as Cute Dog: only the just-discarded copy fires.
       if (!ctx._fromHand) return;
       if (ctx.discardedCardName !== CARD_NAME) return;
-      if (ctx.playerIdx !== ctx.cardOwner) return;
       if (ctx.card?.zone !== 'discard') return;
+      if (ctx.discardedInstId != null && ctx.discardedInstId !== ctx.card.id) return;   // nur die soeben abgeworfene Kopie
 
       const engine = ctx._engine;
-      const pi     = ctx.cardOwner;
+      const pi     = ctx.playerIdx;   // „When you discard this card": wer abwirft, beschwört (auch eine gestohlene Karte aus der Ablage ihres Besitzers)
+      const pileOwner = engine.kartenBesitzerVon(ctx.card);
       const ps     = engine.gs.players[pi];
       if (!ps) return;
 
@@ -272,7 +275,7 @@ module.exports = {
       for (const { owner, heroIdx: hi } of hosts) {   // Kontrolle statt Seite (Styx 28.9.)
         const hps = engine.gs.players[owner];
         const sup = hps?.supportZones?.[hi] || [];
-        for (let s = 0; s < 3; s++) {
+        for (let s = 0; s < kreaturZonenZahl(sup); s++) {
           if ((sup[s] || []).length === 0) {
             zones.push({ owner, heroIdx: hi, slotIdx: s, label: `${hps.heroes[hi].name} — Support ${s + 1}` });
           }
@@ -301,7 +304,7 @@ module.exports = {
       // listener instance to avoid an orphan tracked in 'discard'.
       // v1389: Ablage → Feld über die EINE Stelle (summonFromDiscard).
       const oldInst = ctx.card;
-      const res = await engine.summonFromDiscard(pi, pi, CARD_NAME, chosen.heroIdx, chosen.slotIdx, {
+      const res = await engine.summonFromDiscard(pi, pileOwner, CARD_NAME, chosen.heroIdx, chosen.slotIdx, {
         source: CARD_NAME, flug: false,
         summonOpts: { alsZusatzaktion: true },   // "as an additional Action" ist eine Aktion (A04-cute-24)
         ...(chosen.owner !== pi ? { heldSeite: chosen.owner } : {}),   // Kontrolle statt Seite (Styx 28.9.)
@@ -336,6 +339,7 @@ module.exports = {
       if (reviveInst) {
         reviveInst._cuteFamiliarDiedTurn = engine.gs.turn;
         reviveInst._cuteFamiliarReviveOwner = pi;
+        reviveInst._cuteFamiliarBesitzer = engine.kartenBesitzerVon(ctx.card) ?? pi;   // in wessen Ablage die Karte liegt (gestohlen: beim echten Besitzer)
       }
     },
 
@@ -356,7 +360,7 @@ module.exports = {
       // back on the field somehow (e.g., manually re-summoned this
       // turn). The uniqueness rule still applies.
       const alreadyAlive = engine.cardInstances.some(c =>
-        c.zone === 'support' && c.name === CARD_NAME && (c.controller ?? c.owner) === pi
+        c.zone === 'support' && !c.faceDown && c.name === CARD_NAME && (c.controller ?? c.owner) === pi
       );
       if (alreadyAlive) {
         engine._untrackCard(ctx.card.id);
@@ -383,7 +387,7 @@ module.exports = {
         for (const { owner, heroIdx: hi } of hosts) {
           const hps = engine.gs.players[owner];
           const sup = hps?.supportZones?.[hi] || [];
-          for (let s = 0; s < 3; s++) {
+          for (let s = 0; s < kreaturZonenZahl(sup); s++) {
             if ((sup[s] || []).length === 0) {
               zones.push({ owner, heroIdx: hi, slotIdx: s, label: `${hps.heroes[hi].name} — Support ${s + 1}` });
             }
@@ -403,20 +407,22 @@ module.exports = {
       // Pop from discard pile array (the dead Familiar) and untrack
       // the parker before placing.
       // v1389: Bausteine der EINEN Ablage-Stelle (eigene Inszenierung).
-      let ab = await engine.ablageEntnahme(pi, pi, CARD_NAME, { source: CARD_NAME });
+      const besitzer = ctx.card._cuteFamiliarBesitzer ?? pi;
+      const bps = engine.gs.players[besitzer];
+      let ab = await engine.ablageEntnahme(pi, besitzer, CARD_NAME, { source: CARD_NAME, last: true });
       // W16c (A04-18): Hat Wildur die Leiche auf den Coolness Stack umgeleitet (sie war nie in der Ablage), ist die
       // obenauf liegende Kadaver-Kopie die Karte, die zurueckkehrt (wie bei der Phoenix-Wiederbelebung, A04-17).
       let vomStack = false;
       if (!ab) {
         // Der Kadaver liegt nicht zwingend oben (Wowhalla legt am Zugende noch eine Karte darauf) - wie Thrysh:
         // eine beliebige Kopie des Namens aus dem Stapel nehmen, die Kadaver-Instanz abraeumen.
-        const kadaver = engine.findCards({ owner: pi, zone: 'coolnessStack', name: CARD_NAME }).find(c => c._wildurKadaver);
-        const si = ps.coolnessStack.lastIndexOf(CARD_NAME);
+        const kadaver = engine.findCards({ owner: besitzer, zone: 'coolnessStack', name: CARD_NAME }).find(c => c._wildurKadaver);
+        const si = bps.coolnessStack.lastIndexOf(CARD_NAME);
         if (kadaver && si >= 0) {
-          ps.coolnessStack.splice(si, 1);
+          bps.coolnessStack.splice(si, 1);
           engine._untrackCard(kadaver.id);
-          engine._broadcastEvent('coolness_stack_change', { owner: pi, mode: 'pop', card: CARD_NAME, dest: 'board' });
-          ab = { name: CARD_NAME, pileOwner: pi, idx: -1, lethe: 0 }; vomStack = true;
+          engine._broadcastEvent('coolness_stack_change', { owner: besitzer, mode: 'pop', card: CARD_NAME, dest: 'board' });
+          ab = { name: CARD_NAME, pileOwner: besitzer, idx: -1, lethe: 0 }; vomStack = true;
         }
       }
       engine._untrackCard(ctx.card.id);
@@ -429,16 +435,18 @@ module.exports = {
       const placeRes = engine.safePlaceInSupport(CARD_NAME, chosen.owner, chosen.heroIdx, chosen.slotIdx,
         chosen.owner !== pi ? { controller: pi } : {});
       if (!placeRes) {
-        if (vomStack) { ps.coolnessStack.push(CARD_NAME); engine._trackCard(CARD_NAME, pi, 'coolnessStack'); engine.sync(); }
+        if (vomStack) { bps.coolnessStack.push(CARD_NAME); engine._trackCard(CARD_NAME, besitzer, 'coolnessStack'); engine.sync(); }
         else engine.ablageRueckgabe(ab);
         return;
       }
       const { inst, actualSlot } = placeRes;
+      if (vomStack && besitzer !== pi) inst.originalOwner = besitzer;   // Heimkehr-Besitzer (aus der Ablage setzt ihn `ablageLandung`)
       const ablageExtras = vomStack ? {} : engine.ablageLandung(inst, ab, 'place');
 
       engine._broadcastEvent('summon_effect', {
         owner: chosen.owner, heroIdx: chosen.heroIdx, zoneSlot: actualSlot, cardName: CARD_NAME,
       });
+      if (await engine.eigenLandungNegiert(inst, pi)) return;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
       await engine.runHooks('onPlay', {
         _onlyCard: inst, playedCard: inst, cardName: CARD_NAME,

@@ -26,6 +26,7 @@ Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier
 - Freya ist Dare-Spielerin und küsst Sammy auf Fionas Dare („the most frightened person“) auf die Stirn. Dann dreht sie auf Rowan: Truth „Who in this circle have you thought about kissing? Since the ferry.“ oder Dare „Kiss somebody in this circle … in front of your grandmother“. Wählbar sind nur Figuren mit angezeigter Zuneigung ≥ 20 (`TOD_OK`), außerdem Flasche/„Nobody“/Pass. Flags `tod_named_<id>` bzw. `tod_kissed_<id>`, dazu `tod_rowan_truth` / `tod_rowan_dare` / `tod_rowan_passed`.
 - Route: Am Ende ruft die Szene `STORY.romance.decide`. Genannt oder geküsst wurde Fiona, Pippa, Marit oder Inya → `vars.tod_route` = id (Kandidatin, Einladung in `mixer_ask`); Freya (casual), Ashton (nicht romanceable), Flasche, Nobody oder Pass → `romance_none` (keine Romance in Akt 1). Hedda, Maisie, Leona und Jessica sitzen im Kreis, stehen aber nicht zur Wahl.
 - Rowans Züge (`tod_turn`, zweimal): Er dreht auf jemanden, die Figur wählt nach eigenem Muster (`TOD_PICK`), Rowan fragt oder stellt eine Aufgabe; Flags `tod_asked_<id>`, `tod_dared_<id>`, Nachhaken `tod_pried_<id>`, Sonderfälle `tod_ashton_betrayed`, `tod_pippa_photo`, `tod_pippa_golden_hour` (Pippa: „Six o'clock. Golden hour.“), `tod_marit_turn_warm`, `tod_jessica_sand` (Jessica sitzt in Seide im Sand), `tod_inya_threw`, `tod_kissed_bottle`. Bei Maisies Dare repariert sie Heddas quietschendes Megafon mit einer Haarnadel (`tod_maisie_fix`, „Told it off“).
+- Freyas Sprung ins Wasser: `tod_freya_swam`; danach ist sie in den späteren Zeilen des Abends nass.
 - Weitere Wahlen in `tod_turn` (ohne neue Flags): Leona (Truth) nennt nach Knox' erster Regel und Christies „least likely person“ Hedda als besten Mörder im Kreis („I don't even kill MOTHS. I put them out in a GLASS.“ / „Nobody would ever check the glass.“). Ashton (Truth, „never make it into a speech“) gesteht Cartoons: Seine elfjährige Schwester Clemmie schickt mit jedem Brief eine Liste (`ashton_x_anime`); Sammy widerspricht ihm über die zweite Staffel der Serie mit dem maskierten Prinzen („You and I are going to have words.“). Jessica (Dare) tauft die Flasche „Bertrand“ („a terrible gossip, and he has never once been wrong“; mit `tod_kissed_bottle`: „kissed once already tonight, by a gentleman“). Im zweiten Zug kann Rowan Tobias noch einmal nach den Blumen fragen: „Ain't my secret, Vance. Nobody likes a grass.“ (Fehlgriff, `tod_pried_tobias`).
 - Zwischenspiel: Tobias passt bei der Frage, wer Blumen an Bungalow 4 bringt (Rowan und Fiona merken, dass er es weiß); Freya springt ins schwarze Wasser; Sammy stolpert über einen Stamm, Tobias fängt ihn; Ashton zwingt Marit zu einer Minute Schweigen (`tod_marit_hushed`, „Don't do that to me again“); Inya zählt als Pferderennen-Kommentatorin 31 von 52 Kaninchenrassen auf.
 - Inya stupst die Flasche zu Rowan: Truth (wen er im Finale am wenigsten treffen will; „You“ → `tod_inya_final`) oder Dare-Duell (`tod_inya_chicken`): Mit dem harten Dare „hand in the sea“ wird Inyas Angst vor tiefem Wasser sichtbar (abbrechen → `inya_cocoa_owed`, `tod_inya_over`; mitgehen → `tod_inya_sea`, „Don't tell anyone“). Ist Inya genannt/geküsst, fordert sie einen (zweiten) Kuss: Kuss → `tod_inya_kiss2`, `tod_inya_draw`; „Tomorrow“ → `tod_inya_tomorrow`, `tod_inya_draw`; Pass → `inya_cocoa_owed`. Die Kakao-Schuld wird am Mixer eingelöst.
@@ -48,10 +49,10 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~14255 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `tod_night` — 42-truth-or-dare.js:293 · ~8494 Wörter
-- `tod_turn` — 42-truth-or-dare.js:1243 · ~5648 Wörter
-- `tod_maisie_fix` — 42-truth-or-dare.js:2306 · ~113 Wörter
+**Code-Szenen** (3, zusammen ~14428 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `tod_night` — 42-truth-or-dare.js:293 · ~8658 Wörter
+- `tod_turn` — 42-truth-or-dare.js:1248 · ~5657 Wörter
+- `tod_maisie_fix` — 42-truth-or-dare.js:2313 · ~113 Wörter
 
 **Auslöser:**
 - aufgerufen von `tod_night_hook` in `tod_night_hook` (Tag 3, „Truth-or-Dare-Abend (Auslöser)“)
@@ -130,7 +131,7 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
   - „"Go and put your hand in the sea. Out past the rocks, where it's dark."“ → Rowan erfährt inya_x_grips_deckbox („When she is tense she clamps her deck box to her chest in both hands.“)
   - „"Pass. You win. I'll buy the cocoa."“ → Rowan erfährt inya_dislike_1 („Being let win, or 'going easy'“); Affection inya -1 (Handed me a win); +inya_cocoa_owed; +tod_inya_over
 - `tod_night` Auswahl [Option „"Dare."“ › wenn !tod_inya_over && (tod_kissed_inya || tod_named_inya)]
-  - „Kiss her.“ → Notiz inya: „Dared Rowan, in their duel by dare, to kiss her again on his own account. He did; she cal…“; 12 Anwesende bezeugen rowan_x_tod_kiss_inya („At Fiona's Truth or Dare he asked Inya, on Freya's dare, and she kiss…“); Affection inya +3 (Didn't pass); …
+  - „Kiss her.“ → 12 Anwesende bezeugen rowan_x_tod_kiss_inya („At Fiona's Truth or Dare he asked Inya, on Freya's dare, and she kiss…“); Affection inya +3 (Didn't pass); +tod_kissed_inya; +tod_inya_kiss2; +tod_inya_draw
   - „"Tomorrow. Not with eleven people watching."“ → Affection inya +2 (Wants it without an audience); +tod_inya_tomorrow; +tod_inya_draw
   - „"Pass."“ → +inya_cocoa_owed
 - `tod_night` Auswahl [Option „"Dare."“ › wenn !tod_inya_over && !tod_kissed_inya && !tod_named_inya]
@@ -162,7 +163,7 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 - `tod_night` Auswahl
   - „Push your own jam jar an inch toward hers, and say nothing.“ → Affection fiona +2 (Said nothing, kindly)
   - „"Thank you. That was the best one tonight."“ → Affection fiona +2 (Thanked me plainly)
-  - „"My aunt leaves the laundromat light on when I'm out. Same thing, I think."“ (nur wenn fiona_knows_laundromat) → 12 Anwesende bezeugen rowan_x_laundromat_light („His aunt leaves the laundromat light on when he is out.“), rowan_x_aunt_dee („He was raised by his Aunt Dee above her laundromat.“); Affection fiona +2 (Kept lit for, too)
+  - „"My aunt leaves the laundromat light on when I'm out. Same thing, I think."“ (nur wenn fiona_knows_laundromat) → +tod_laundromat_light; 12 Anwesende bezeugen rowan_x_laundromat_light („His aunt leaves the laundromat light on when he is out.“), rowan_x_aunt_dee („He was raised by his Aunt Dee above her laundromat.“); Affection fiona +2 (Kept lit for, too)
   - „"So you do say 'Mom'."“ (nur wenn fiona_slip) → Affection fiona -1 (Teased the voice)
 - `tod_turn` Auswahl [Option „Toward Sammy.“ › wenn !tod_asked_sammy && !tod_dared_sammy › wenn nicht $tod_pick…]
   - „"Somebody just asked."“ → Affection sammy +2 (Asked, and noticed)
@@ -246,7 +247,7 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 - `tod_named_ashton` → Freetime ashton
 - `tod_named_marit` → `mn_marit` (Tag 11, „Neben Marit im Kino“), Freetime marit
 - `tod_named_inya` → Freetime inya
-- `tod_kissed_freya` → Freetime freya
+- `tod_kissed_freya` → `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), Freetime freya
 - `tod_kissed_pippa` → `mn_pippa` (Tag 11, „Neben Pippa im Kino“), Freetime pippa, Logik in 42-truth-or-dare.js
 - `tod_kissed_marit` → `date_marit` (Tag 5, „Das Date mit Marit“), `mn_marit` (Tag 11, „Neben Marit im Kino“), Freetime marit
 - `tod_kissed_inya` → `date_inya` (Tag 5, „Das Date mit Inya“), Freetime inya
@@ -262,6 +263,7 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 - weiß `inya_3` („She keeps a tally of every loss in the back of a notebook, with one l…“) → `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), Freetime inya
 - `tod_sammy_asked_fiona` → `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“), Freetime sammy
 - `tod_asked_blackport` → Freetime fiona
+- `tod_laundromat_light` → `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“), Logik in 52-bonfire.js
 - `tod_fiona_secret` → `sf_lesson` (Tag 6–8, „Fionas Lektionen auf der Veranda“), `date_fiona` (Tag 5, „Das Date mit Fiona“), Freetime freya, Freetime hedda, Freetime maisie, Freetime fiona, +2
 - `tod_asked_sammy` → Freetime sammy
 - `tod_pried_sammy` → Freetime sammy
@@ -280,6 +282,5 @@ Warm, schräg und langsam brennend: Fiona führt mit feierlichem Ernst, Marit ko
 - `tod_pried_tobias` → Freetime tobias
 - `tod_dared_tobias` → Freetime tobias
 - `tod_asked_ashton` → Freetime ashton
-- `tod_dared_ashton` → Freetime ashton
-- … und 9 weitere
+- … und 11 weitere
 <!-- GEN:END -->

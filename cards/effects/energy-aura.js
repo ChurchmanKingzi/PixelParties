@@ -54,6 +54,10 @@
 //  deshalb weiter, solange derselbe Spell laeuft;
 //  abgeraeumt wird hier.
 //
+//  Wird die Aura selbst als Creature (Tempeste Moana)
+//  vom selben Spell besiegt, blockt und zahlt sie
+//  trotzdem (`wardGefallen`).
+//
 //  Drei Zeitpunkte, weil `afterSpellResolved`
 //  NICHT feuert, wenn der Spell unterwegs negiert
 //  wird (dann traegt `gs._spellNegatedByEffect`).
@@ -63,16 +67,13 @@
 // ═══════════════════════════════════════════
 
 const { attachmentHostsFor, attachToHero } = require('./_attachment-shared');
+const { offeneSupportNamen } = require('./_hooks');
 
 const CARD_NAME = 'Energy Aura';
 
 /** Traegt dieser Held bereits eine „Energy Aura"? */
 function hatBereitsAura(gs, side, heroIdx) {
-  const zonen = gs.players?.[side]?.supportZones?.[heroIdx] || [];
-  for (const slot of zonen) {
-    if ((slot || []).includes(CARD_NAME)) return true;
-  }
-  return false;
+  return offeneSupportNamen(gs, side, heroIdx).includes(CARD_NAME);
 }
 
 /**
@@ -132,7 +133,7 @@ module.exports = {
   // zaehlt nicht mit, damit sie innerhalb ihres Helden den Platz wechseln darf.
   canEquipToHero(gs, pi, heroIdx, engine) {
     if (engine?.cardInstances) {
-      return !engine.cardInstances.some(c => c.name === CARD_NAME && c.zone === 'support' && c.heroIdx === heroIdx && engine.physicalSide(c) === pi);
+      return !engine.cardInstances.some(c => c.name === CARD_NAME && c.zone === 'support' && !c.faceDown && c.heroIdx === heroIdx && engine.physicalSide(c) === pi);
     }
     return !hatBereitsAura(gs, pi, heroIdx);
   },
@@ -158,6 +159,14 @@ module.exports = {
   },
   attachmentHosts(gs, pi, engine) {
     return attachmentHostsFor(gs, pi, engine, hostOpts());
+  },
+
+  // Die Aura wurde als Creature (Tempeste Moana) von DEMSELBEN Spell besiegt, den sie fuer den Hero negiert hat: sie liegt schon in der Ablage, die 2 Karten
+  // gibt es trotzdem (Spielgestalter 22.12.2026; `_spellSchildGefallen` in _engine.js).
+  async wardGefallen(engine, eintrag) {
+    engine.log('energy_aura_spent', { player: engine.gs.players[eintrag.spieler]?.username, spell: eintrag.spell });
+    await engine.actionDrawCards(eintrag.spieler, 2, { source: CARD_NAME });
+    engine.sync();
   },
 
   hooks: {

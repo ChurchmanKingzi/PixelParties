@@ -32,7 +32,7 @@ Kleine Fundszene, trocken-detailverliebt (Listenkomik), Rowans Gewissen als Poin
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~99 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lounge_benches` — 11-11-ferry-lounge.js:145 · ~99 Wörter
+- `lounge_benches` — 11-11-ferry-lounge.js:146 · ~99 Wörter
 
 **Auslöser:**
 - Platz `ferry_lounge` → `lounge_benches`

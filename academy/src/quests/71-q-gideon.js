@@ -145,7 +145,9 @@ const TOMI_OK = (s) => UP("tomi")(s);
 const TRACES = (s) => (F("q_gideon_nathan")(s) ? 1 : 0) + (F("q_gideon_anni")(s) ? 1 : 0) + (F("q_gideon_tomi")(s) ? 1 : 0);
 const CAN_CONFRONT = (s) => AT_STAGE(1)(s) && (TRACES(s) >= 2 || (!ANNI_OK(s) && !TOMI_OK(s) && s.day > (V(s, "q_gideon_d0") || s.day)))
   && V(s, "q_gideon_deny") !== s.day && DUE_FROM(s.day) <= LAST_DUE;
-const ON_TERRACE_EVE = (s) => s.location === "spectral_terrace" && s.minutes >= MIN(18) && s.minutes < MIN(22, 30);
+// nur bis halb zehn: das Gespräch dauert, und Rowan muss vor Annis Runde um zehn wieder draußen sein („Out by ten“, 71-q-gideon-file.js)
+const ON_TERRACE_EVE = (s) => s.location === "spectral_terrace" && s.minutes >= MIN(18) && s.minutes < MIN(21, 30);
+const ON_TERRACE_LATE = (s) => s.location === "spectral_terrace" && s.minutes >= MIN(21, 30);
 const D0 = (s) => V(s, "q_gideon_d0") || s.day;
 
 // ═══════════════ Start (Bungalow 7, morgens) ═══════════════
@@ -194,7 +196,7 @@ scene("q_gideon_start", {
 // ═══════════════ Stellen (Spectral-Terrasse, abends) ═══════════════
 const NUMW = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 const DUE_SAY = (s) => { const d = DUE(s), first = FIRST_SUN(s.day);
-  const tail = d === RECEPTION ? " There's a reception on the terrace that night, until a quarter past nine. Afterwards, when the lift has taken them all down, come up." : "";
+  const tail = d === RECEPTION ? " There's a reception on the terrace that night, until a quarter past nine. Afterwards, when the elevator has taken them all down, come up." : "";
   if (d === first) return `"This Sunday. That leaves ${NUMW[d - s.day - 1] || "a few"} ${d - s.day === 2 ? "evening" : "evenings"} for drafts.${tail}"`;
   if (NO_DUE.has(first)) return `"Not this Sunday. This Sunday the terrace belongs to Mr. Beaumont-Lyle's birthday, and I shall be at it, being pleasant. I've told him the one after.${tail}"`;
   return `"Not this Sunday; it's too close. I've told him the one after. He allows that once.${tail}"`; };
@@ -211,9 +213,10 @@ scene("q_gideon_confront", {
       : `"Mr. Vance." Courteous. "Residents and their guests. You have the look of a man with a question."`),
     { choice: [
       OPT("Say it here, in front of the terrace.", [
-        ME(`"You've been asking Nathan about me. And buying things from Tomi."`),
+        ME((s) => `"You've been asking Nathan about me.${F("q_gideon_tomi")(s) ? " And buying things from Tomi." : ""}${F("q_gideon_anni")(s) ? " And Anni has your hours in her book." : ""}"`),
         GI(`"Mr. Whisper," pleasantly, and just loud enough for the nearest loungers, "will tell anybody anything, at volume, before they've finished asking. I asked him whether the cove sleeps well. He told me about you. I could hardly stop him."`),
-        GI(`"And Mr. Reyes sells everything that isn't nailed down, and a few things that are. If I bought anything from him, Mr. Vance, it was a rumor about the price of sleeves."`),
+        GI(`"And Mr. Reyes sells everything that isn't nailed down, and a few things that are. If I bought anything from him, Mr. Vance, it was a rumor about the price of sleeves."`, { when: F("q_gideon_tomi") }),
+        GI(`"And Miss Brandt writes down everybody, Mr. Vance. It's what the book is for. I'd be offended to be left out."`, { when: AND(F("q_gideon_anni"), NF("q_gideon_tomi")) }),
         N("Somebody at the next table laughs. Gideon smiles at you, very kindly, the way one smiles at a player who has just shown his hand."),
         { think: "Flawless. He won't give an inch with anyone listening. Another evening, then, and not in front of the whole Tower." },
         { flag: "q_gideon_denied" }, SET("q_gideon_deny", (s) => s.day),
@@ -257,9 +260,9 @@ scene("q_gideon_confront", {
     { flag: "q_gideon_admit" }, SET("q_gideon_admit_day", (s) => s.day), SET("q_gideon_due", (s) => DUE_FROM(s.day)),
     GI((s) => DUE_SAY(s)),
     GI(`"The reading room in the Library, any evening from six. Bring the cards. One draft an evening; I read slowly, and so does he. I'll tell you what's wrong with it, one thing at a time."`),
-    N((s) => `On your way out he stops at the lectern by the terrace door, takes the pen on its brass chain, and writes in a small upright hand. You read it upside down: G. Pryce. Guest: ${INIT(s)}. Vance. And the time you came up, to the minute, though you never once saw him look at a clock.`),
+    N((s) => `On your way out he stops at the lectern by the terrace door, takes the pen on its brass chain, and writes a single line in a small upright hand. The last thing on it is the time you came up, to the minute, though you never once saw him look at a clock.`),
     TB.sign("gideon_rowan", null, "G. Pryce", (s) => V(s, "q_gideon_cin")),
-    GI(`"Now you're a guest." Not quite a smile. "It's the first time I've signed for anybody. Don't make a habit of it."`),
+    GI(`"Guests are signed for." He hangs the pen up again. "It turns out I had to look up which column. Don't make a habit of it."`),
     QUEST.stage(ID, 2),
     AFF(ID, 2, "Asked me alone, and listened"),
     LEARN("gideon_x_q_man_owed", "gideon_x_q_four_ways", "gideon_x_q_two_notebooks", "gideon_x_q_first_signed"),
@@ -438,8 +441,8 @@ const END_STEPS = (late) => [
   { show: "gideon" },
   { when: (s) => GF.count(s) === 0, jump: "none" },
   { when: (s) => COLD(s) || NOTICE(s), jump: "cold" },
-  late ? N("Gideon looks at you for a moment as if deciding where to begin, and then begins at the end, the way he always does.")
-    : N((s) => DUE(s) === RECEPTION ? "The reception is over. The quartet is packing its cases, the silent attendant is collecting glasses, and the last white jackets are going down in the lift in fours. Gideon is at the far balustrade with a glass of water he hasn't touched, and the look of a man who has been very polite for two hours to somebody he owes."
+  late ? N("Gideon finishes the page he is on, marks it, and closes the book before he looks up. He has clearly been expecting you, and has clearly decided not to say so.")
+    : N((s) => DUE(s) === RECEPTION ? "The reception is over. The quartet is packing its cases, the silent attendant is collecting glasses, and the last white jackets are going down in the elevator in fours. Gideon is at the far balustrade with a glass of water he hasn't touched, and the look of a man who has been very polite for two hours to somebody he owes."
       : s.minutes > MIN(19, 40) ? (MR(s) ? "Gideon is at his end of the marble bar with a glass of water he hasn't touched. It's done; you can tell by the way he's sitting, which is very straight." : "Gideon is at his end of the marble bar with a glass of water he hasn't touched. The call is over; you can tell by the way he's sitting, which is very straight.")
       : MR(s) ? "Gideon comes out through the terrace door at twenty past seven with the look of a man who has just been one floor down, in a guest suite, being very polite to somebody he owes."
       : "Gideon comes out through the terrace door at twenty past seven with the look of a man who has just been on the telephone and been very polite for a long time."),
@@ -505,7 +508,7 @@ const PHONE = (s) => AT_STAGE(2, 3)(s) && !!DUE(s) && DUE(s) === s.day && DUE(s)
 scene("q_gideon_phone", {
   steps: [
     { show: "gideon" },
-    N((s) => MR(s) ? "Gideon is standing by the glass doors of the Tower, very straight, with a sheet of paper folded once in his gloved hand. Behind the glass the lift is coming down for him; he watches the numbers."
+    N((s) => MR(s) ? "Gideon is standing by the glass doors of the Tower, very straight, with a sheet of paper folded once in his gloved hand. Behind the glass the elevator is coming down for him; he watches the numbers."
       : s.minutes < MIN(19) ? "Gideon is standing by the glass doors of the Tower, a little apart from everybody, with a small black phone in his gloved hand, screen down, as if it might look at him if he turned it over."
       : "Gideon is by the glass doors of the Tower with a small black phone to his ear. He isn't saying anything. He is listening, very straight, the way he sits at a table while the other player thinks."),
     GI(`"Not now, Mr. Vance." Quietly. "Seven o'clock is his. The terrace, afterwards."`, { when: (s) => s.minutes < MIN(19) }),
@@ -640,7 +643,7 @@ const B1 = (id) => (s) => BONDN(s, id) >= 1;
 OPTS.nathan = [
   { text: ASK, when: ASKABLE("nathan"), steps: ANSWER("nathan", B1("nathan"),
     [NA(`"I'd tell them you're my roommate! And then I'd sort of run out." He looks genuinely upset about it. "I don't know you that well yet, Rowan. I'm WORKING on it."`)],
-    [NA(`"A STRANGER? Easy. One: he snores. Not like me. Like a kettle that's thinking about it. And he eats two breakfasts, which, fine, so do I."`),
+    [NA(`"A STRANGER? Easy. One: he snores. The KETTLE, Rowan. I TOLD you about the kettle. And he eats two breakfasts, which, fine, so do I."`),
      NA(`"Two, and put this in big letters: best friend, me. Nathan Whisper. Bungalow seven, top bunk."`),
      N("He thinks. You can see him thinking; it moves his whole face.", { when: (s) => BONDN(s, "nathan") >= 2 }),
      NA(`"Three. He's nice to me when nobody's looking. That's not for the stranger. That's for you."`, { when: (s) => BONDN(s, "nathan") >= 2 })],
@@ -743,7 +746,8 @@ OPTS.gideon = [
     steps: [{ scene: "q_gideon_confront" }] },
   { text: "\"We need to talk. About Nathan.\"", when: (s) => CAN_CONFRONT(s) && !ON_TERRACE_EVE(s),
     steps: [ME("\"We need to talk. About Nathan.\""),
-      GI(`"Mr. Whisper." Unhurried. "Everybody needs to talk about Mr. Whisper eventually. The terrace, any evening. I'm always there."`),
+      GI(`"Mr. Whisper." Unhurried. "Everybody needs to talk about Mr. Whisper eventually. The terrace, any evening. I'm always there."`, { when: NOT(ON_TERRACE_LATE) }),
+      GI(`"Not at this hour. Miss Brandt walks her round at ten, and whoever is still talking goes into her book." He doesn't look at a clock. "Tomorrow, Mr. Vance. Earlier."`, { when: ON_TERRACE_LATE }),
       { talk: true, time: 1 }] },
   { text: "\"About the file…\"", when: (s) => AT_STAGE(2)(s) && !SENT_TIME(s) && !COLD(s),
     steps: [ME("\"About the file…\""),

@@ -60,6 +60,7 @@ const {
   payRebelliokaiCost,
 } = require('./_rebelliokai-shared');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
+const { ablagePlatz } = require('./_future-tech-shared');   // auch eine Prototypes, die gerade so heißt, bezahlt die Kosten
 
 const CARD_NAME    = 'Kappa Sword Slash';
 const COST_NAME    = 'Rebelliokai Camouflaged Kappa';
@@ -108,7 +109,7 @@ module.exports = {
     // Ablage-Ausgangssperre (Staff of the Teleporter, nicht bezahlte Eye-of-Ren-Sperre — beide hart): `payRebelliokaiCost` zahlt synchron — die Kosten wären unzahlbar (Spielgestalter-Entscheidung 18.11.2026:
     // ein gesperrter Weg ist nicht wählbar; hier ist es der einzige Weg → Karte nicht spielbar, statt wirkungslos auf der Hand zu bleiben).
     if (engine && ablageAusgangGesperrt(engine, pi)) return false;
-    return (ps?.discardPile || []).indexOf(COST_NAME) >= 0;
+    return ablagePlatz(gs, pi, COST_NAME) >= 0;
   },
 
   // ★ W4b (Al, Welle 4): die Kosten („Delete 1 … from your discard pile to play this card") werden VOR dem Reaktionsfenster
@@ -121,7 +122,7 @@ module.exports = {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     const ps = engine.gs.players[pi];
-    if (!ps || (ps.discardPile || []).indexOf(COST_NAME) < 0) return false;
+    if (!ps || ablagePlatz(engine.gs, pi, COST_NAME) < 0) return false;
     if (!(await payRebelliokaiCost(engine, pi, COST_NAME, { source: CARD_NAME }))) return false;
     if (ctx.card) ctx.card._kostenBezahlt = true;
   },
@@ -159,7 +160,7 @@ module.exports = {
       // Re-check the cost is still in discard (defensive — a parallel
       // reaction during the prompt could have shifted the pile). If
       // missing, the Attack still resolves but no cost was paid.
-      if (!vorab && (ps.discardPile || []).indexOf(COST_NAME) >= 0) {
+      if (!vorab && ablagePlatz(gs, pi, COST_NAME) >= 0) {
         if (!(await payRebelliokaiCost(engine, pi, COST_NAME, { source: CARD_NAME }))) {
           gs._spellCancelled = true;   // Kosten nicht zahlbar (Stapel-Sperre) → nichts passiert (A06-08)
           return;
@@ -243,7 +244,13 @@ module.exports = {
         });
 
         if (picked && picked.length > 0) {
-          for (const id of picked) {
+          // Enhanced Guard Dog: gezählt wird je Seite; nach seiner Negation bleiben auch die übrigen Areas liegen (Gegnerseite zuerst, damit er vor dem ersten Abgang gefragt wird)
+          const reihe = picked.map(id => areaTargets.find(a => a.id === id)).filter(Boolean).sort((a, b) => (a.owner === pi ? 1 : 0) - (b.owner === pi ? 1 : 0)).map(t => t.id);
+          const negiertVor = engine.zerstoerungenNegiert;
+          engine.beginDestroyScope(reihe.length, null, { jeSeite: reihe.map(id => areaTargets.find(a => a.id === id)._cardInstance) });
+          try {
+          for (const id of reihe) {
+            if (engine.zerstoerungenNegiert > negiertVor) break;
             const t = areaTargets.find(a => a.id === id);
             if (!t) continue;
             // Re-validate the tracked inst is still in the area zone —
@@ -268,8 +275,9 @@ module.exports = {
             });
             await engine._delay(380);
 
-            await engine.removeArea(cur, CARD_NAME);
+            await engine.removeArea(cur, CARD_NAME, { sourceOwner: pi });
           }
+          } finally { engine.endDestroyScope(); }
         }
       }
 

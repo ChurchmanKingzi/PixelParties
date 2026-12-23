@@ -39,6 +39,7 @@
 
 const { zaehleInAblage } = require('./_future-tech-shared');
 
+const { zweiterAutoLauf, hoptStempel } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
 const CARD_NAME = 'Future Tech Gear';
 const JE_KOPIE = 2;
 /** Wie lange der Auftritt steht, bevor gemahlen wird. */
@@ -83,13 +84,13 @@ module.exports = {
    * Ohne Engine-Referenz — die gibt es in diesem Vertrag nicht immer —
    * bleibt der alte Namensscan als Rückfall.
    */
-  canEquipToHero(gs, playerIdx, heroIdx, engine) {
+  canEquipToHero(gs, playerIdx, heroIdx, engine, opts = {}) {
     // Als Vorgabe 29.9.: gezaehlt ueber alle Helden, die der Ausruester
     // kontrolliert (geliehene eingeschlossen; `playerIdx` = Spalte des
     // Zielhelden). Nur Anlege-Sperre — Leihen erzwingt keinen Abwurf.
     if (engine?.kopienAnKontrolliertenHelden) {
       const ich = heroIdx != null ? engine.kontrolleurVonHeld(playerIdx, heroIdx) : playerIdx;
-      return engine.kopienAnKontrolliertenHelden(ich, istGear) === 0;
+      return engine.kopienAnKontrolliertenHelden(ich, c => c !== opts.ausser && istGear(c)) === 0;
     }
     if (engine) return gearsImFeld(engine, playerIdx).length === 0;
     const zonen = gs.players[playerIdx]?.supportZones || [];
@@ -119,6 +120,8 @@ async function ausloesen(ctx) {
       // ★ W16b (A03-futuretech-08, Text „… via an effect"): das Pflicht-Ziehen der Ressourcen-Phase (`_isResourceDraw`) ist kein Effekt-Ziehen —
       // es mahlt nichts und verbraucht die Rundensperre nicht (Konvention wie Cute Meanie Melissa / Dirty Smuggler).
       if (ctx._isResourceDraw) return;
+      // „from their deck": eine Karte, die nachweislich woanders herkommt (Gelöscht-Stapel, Brett, Hand, Deck eines anderen), zählt nicht (`vonStapel`, CARD_API). Das Potion Deck ist „their deck".
+      if (ctx.vonStapel && ctx.vonStapel !== 'deck' && ctx.vonStapel !== 'potionDeck') return;
       if (!istDieVorderste(engine, ctx.card, owner)) return;
 
       // „The first time every turn" — EINE Sperre fuer beide Wege.
@@ -162,4 +165,5 @@ async function ausloesen(ctx) {
         milled: (ops?.discardPile || []).length - vorher, requested: menge,
       });
       engine.sync();
+      await zweiterAutoLauf(engine, ctx.card, hoptStempel(gs, 'ft-gear-fired', owner), () => ausloesen(ctx));
 }

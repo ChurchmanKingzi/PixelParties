@@ -38,6 +38,7 @@
 
 const CARD_NAME = 'Sleeping Beauty';
 const ON_DEFEAT_DAMAGE = 300;
+const BAND_MS = 1400;
 const HARD_KEY = 'sleeping-beauty-hard';   // W13 (Rueckfrage 8)
 
 function _eligibleLinkHeroes(engine, pi) {
@@ -62,6 +63,7 @@ module.exports = {
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['support'],
+  nachgeahmtWirkungslos: true,   // Soul Shard Sah: der On-Summon-Effekt passiert, bewirkt aber nichts (sichtbares Verpuffen)
 
   hooks: {
     // ── 1. LINK-ON-SUMMON ────────────────────────────────────────
@@ -107,8 +109,18 @@ module.exports = {
         if (found) { chosenOwner = found.owner; chosenIdx = found.heroIdx; }
       }
 
-      ctx.card.counters._linkedHeroOwner = chosenOwner;
-      ctx.card.counters._linkedHeroIdx = chosenIdx;
+      // Sichtbares Band von der Creature zum gewählten Hero (Spielgestalter 23.12.2026) — auch wenn Soul Shard Sah den Effekt nachahmt.
+      engine._broadcastEvent('play_tether_animation', {
+        sources: [{ owner: engine.physicalSide(ctx.card), heroIdx: ctx.card.heroIdx, zoneSlot: ctx.card.zoneSlot }],
+        targetOwner: chosenOwner, targetHeroIdx: chosenIdx, targetZoneSlot: -1,
+        duration: BAND_MS, color: '#f174ab', glow: 'rgba(90,2,58,0.9)', sfx: 'elem_dark',
+      });
+      await engine._delay(BAND_MS - 150);
+      // Sah: Wahl und Band ja, die Bindung selbst bleibt wirkungslos (sie hängt an Sleeping Beautys eigenen Effekten, die Sah nicht übernimmt).
+      if (!ctx._summonedBySoulShardSah) {
+        ctx.card.counters._linkedHeroOwner = chosenOwner;
+        ctx.card.counters._linkedHeroIdx = chosenIdx;
+      }
       engine.log('sleeping_beauty_link', {
         player: ps.username,
         target: gs.players[chosenOwner]?.heroes?.[chosenIdx]?.name || 'Hero',
@@ -141,6 +153,11 @@ module.exports = {
 
   // ── 2. BORROW HERO EFFECT (HOPT) ───────────────────────────────
   creatureEffect: true,
+  // „use that effect as if it was its own": kostet er die Action (Champion, Zi, Dajan …), kostet er sie auch hier.
+  creatureActionCostFuer: (engine, inst) => {
+    const held = engine.gs.players[inst.counters?._linkedHeroOwner]?.heroes?.[inst.counters?._linkedHeroIdx];
+    return !!(held?.name && require('./_loader').loadCardEffect(held.name)?.heroEffectActionCost);
+  },
 
   canActivateCreatureEffect(ctx) {
     const engine = ctx._engine;

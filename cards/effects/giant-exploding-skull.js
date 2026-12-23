@@ -55,22 +55,12 @@ function vonKreaturEffekt(engine, ctx) {
   if (!name) return false;
   const cd = engine._getCardDB()[name];
   if (!cd) return false;
-  return hasCardType(cd, 'Creature') || hasCardType(cd, 'Token');
+  return hasCardType(cd, 'Creature');   // Tokens mit Untertyp Creature zählen mit, Puppets/Pollution („does not count as a Creature") nicht
 }
 
 /** Alle Kreaturen auf dem Brett, beide Seiten. */
 function alleKreaturen(engine) {
-  const cardDB = engine._getCardDB();
-  const out = [];
-  for (const inst of (engine.cardInstances || [])) {
-    if (inst.zone !== 'support') continue;
-    if (inst.faceDown) continue;
-    const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-    if (!cd) continue;
-    if (!hasCardType(cd, 'Creature') && !hasCardType(cd, 'Token')) continue;   // 'Creature/Token', Artifact Creatures (Als Sweep 9.10.)
-    out.push(inst);
-  }
-  return out;
+  return (engine.cardInstances || []).filter(inst => inst.zone === 'support' && engine.zaehltAlsCreature(inst));   // ohne Puppets und Pollution Tokens („does not count as a Creature")
 }
 
 module.exports = {
@@ -171,7 +161,7 @@ module.exports = {
       inst._skullExploding = true;
 
       const opfer = alleKreaturen(engine)
-        .filter(c => c.id !== inst.id && !c._skullExploding);
+        .filter(c => c.id !== inst.id && !c._skullExploding && !engine.kreaturImAbgang(c));   // „im Abgang": schon besiegt (der Skull, der diesen hier ausgelöst hat), nur noch nicht abgewickelt
       if (opfer.length === 0) { inst._skullExploding = false; return; }
 
       // ★★ v1147 (Waechter `check-triggered-reveal`): Auftritt in dem
@@ -239,9 +229,12 @@ module.exports = {
         anzahl: opfer.length,
       });
 
+      // „Would affect more than 1 target" (Rook of Kings [B]): das Brett-Fenster wie bei jedem Flächenschlag.
+      await engine._checkPostTargetBoardReactions(opfer.map(i => engine.kreaturZiel(i)), quelle, { dealsDamage: false });
       // ★ Zerstoerungs-Klammer: hier faellt nie nur eine Karte.
       engine.beginDestroyScope(opfer.length, opfer);   // W78: die Opfer sind todgeweiht (Infallible Oracle Pythia darf keines opfern)
       try {
+        await engine.mitSchutzVorab(opfer, quelle, async () => {   // Brett-Schutz (Board of Kings) nach dem Stand vor dem Schlag
         for (const ziel of opfer) {
           // Schon weg: auch eine Kreatur, die ein vorher gesprengter Exploding Skull per Schaden besiegt hat, ist nur aus `cardInstances` ausgetragen (ihre `zone` bleibt 'support') —
           // ohne die Prüfung käme sie ein zweites Mal in die Ablage.
@@ -251,6 +244,7 @@ module.exports = {
             fireCreatureDeath: true,
           });
         }
+        });
       } finally {
         engine.endDestroyScope();
         inst._skullExploding = false;

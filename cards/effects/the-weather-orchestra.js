@@ -40,6 +40,8 @@ const { hasCardType } = require('./_hooks');
 const { isEquipArtifact, equipDestinations, equipArtifactToHero } = require('./_orchestra-shared');
 const { ablageAusgangGesperrt, deckAusgangGesperrt } = require('./_pfad-shared');
 
+const { loadCardEffect } = require('./_loader');
+
 const CARD_NAME = 'The Weather Orchestra';
 const EXACT_COST = 12;
 const MAX_PIECES = 3;
@@ -50,7 +52,8 @@ function singingOnBoard(engine) {
     const ps = engine.gs.players[seite];
     for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
       if (!ps.heroes[hi]?.name) continue;
-      n += engine.heroSchoolLevel('Singing', seite, hi);   // W4a: harte Negierung -> Stufe 0
+      if (engine.abilityStufeNegiert(seite, hi, 'Singing')) continue;   // W4a: harte Negierung -> Stufe 0
+      n += engine.countAbilitiesForSchool('Singing', ps.abilityZones?.[hi] || []);   // nur ANGELEGTE Abilities (Lizbeths Leihe zählt nicht doppelt)
     }
   }
   return n;
@@ -96,7 +99,8 @@ function equippedArtifactTargets(engine) {
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     const cd = engine.getEffectiveCardData?.(inst) || db[inst.name];
-    if (!cd || !hasCardType(cd, 'Artifact') || hasCardType(cd, 'Creature')) continue;
+    if (!cd || !hasCardType(cd, 'Artifact')) continue;
+    if (hasCardType(cd, 'Creature') && !engine.istEquipArtifact(inst)) continue;   // echte Artifact Creatures; ein von Tempeste Moana erwecktes Instrument bleibt ausgerüstet
     const side = inst.controller ?? inst.owner;
     // ★ Darion: mehrere Equips in EINEM Platz sind in der Zielwahl EIN Ziel (Platz-ID wie ueberall); welche Karte gemeint ist, fragt die Engine nach (`_disambiguateStackedTargets`).
     if (engine.istEquipArtifact(inst)) {
@@ -123,8 +127,9 @@ module.exports = {
   // Als Ruling (Al 26.10., Blinded): der aktive Effekt wählt ein ausgerüstetes Artefakt auf dem Brett — ein geblendeter Träger/Wirtsheld kann ihn nicht aktivieren.
   requiresTarget: true,
 
-  reduceCardLevel(cardData, engine, ownerIdx, inst) {
+  reduceCardLevel(cardData, engine, ownerIdx, inst, _heroIdx, evalOpts) {
     if (!cardData || cardData.name !== CARD_NAME) return 0;
+    if (evalOpts?.pileSide || (evalOpts?.inst && !['hand', 'creationZone'].includes(evalOpts.inst.zone))) return 0;   // nur „in your hand": nicht im Stapel, nicht für eine Karte auf dem Brett
     if (!inst || !['hand', 'creationZone'].includes(inst.zone)) return 0;   // Hand oder Crestinas Vorrat
     if (!require('./_hooks').selbstsenkungZaehlt(engine, inst, CARD_NAME, ownerIdx, { zone: 'hand' })) return 0;   // v1293
     return singingOnBoard(engine);
@@ -170,9 +175,11 @@ module.exports = {
       const cards = [];
       const add = (name, source) => {
         const cd = db[name];
-        if (!cd || !isEquipArtifact(cd) || !((cd.cost || 0) > 0)) return;
+        if (!cd || !isEquipArtifact(cd)) return;
+        const cost = source === 'hand' ? require('./_race-boat-shared').kapitaenPreis(engine, pi, name, cd.cost || 0) : (cd.cost || 0);   // Race Boat Captain: Boote auf der Hand kosten 4
+        if (cost > EXACT_COST || loadCardEffect(name)?.neverPlayable) return;   // Kosten 0 zählen mit (12 + 0 = 12)
         if (cards.some(c => c.name === name && c.source === source)) return;
-        cards.push({ name, source, cost: cd.cost || 0 });
+        cards.push({ name, source, cost });
       };
       for (const n of engine.handUndVorratListe(pi)) add(n, 'hand');   // 12.11.: Hand + Crestinas Vorrat
       // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar, `_pfad-shared.js`): „from your hand, deck or discard pile" — Ablage unter der Stab-Sperre (Staff of the

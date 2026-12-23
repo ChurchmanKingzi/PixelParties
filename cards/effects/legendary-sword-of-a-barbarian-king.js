@@ -14,6 +14,7 @@
 const { hasCardType } = require('./_hooks');
 const { checkArthorAscension } = require('./_arthor-shared');
 
+const { zweiterAutoLauf, hoptStempel } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
 const CARD_NAME     = 'Legendary Sword of a Barbarian King';
 const ATK_BONUS     = 10;
 const ADDITIONAL_TYPE = 'sword_summon';
@@ -71,8 +72,10 @@ module.exports = {
       });
     },
 
+    afterAttackPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // auch eine negierte Attack ist benutzt (Spielgestalter 23.12.2026)
+
     /**
-     * After the equipped Hero resolves an Attack, prompt to summon a Creature for free.
+     * After the equipped Hero uses an Attack, prompt to summon a Creature for free.
      * - 1 eligible Creature → "Summon [name]?"
      * - 2+ → "Summon a Creature?" with list
      * - Cancelled / no eligible → keep additional action + _preventPhaseAdvance so
@@ -110,7 +113,7 @@ module.exports = {
 
       // Find eligible creatures in hand for this hero
       const cardDB   = engine._getCardDB();
-      const eligible = engine.getHeroEligibleActionCards(pi, heroIdx)
+      const eligible = engine.getHeroEligibleActionCards(pi, heroIdx, ctx.cardHeroOwner ?? pi)
         .filter(cn => hasCardType(cardDB[cn], 'Creature'));
 
       if (eligible.length === 0) {
@@ -142,6 +145,7 @@ module.exports = {
         description: `${CARD_NAME} — free Creature summon!`,
         allowedCardTypes: ['Creature'],
         skipAbilities: true,
+        heroOwner: ctx.cardHeroOwner ?? pi,   // übernommener Hero: seine Brettseite
         cancellable: true,
       });
 
@@ -163,6 +167,7 @@ module.exports = {
 
       engine.log('sword_summon_grant', { player: gs.players[pi].username, hero: hero.name });
       engine.sync();
+      if (result?.played) await zweiterAutoLauf(engine, ctx.card, hoptStempel(gs, hoptKey, pi), () => module.exports.hooks.afterSpellResolved(ctx));
     },
   },
 };

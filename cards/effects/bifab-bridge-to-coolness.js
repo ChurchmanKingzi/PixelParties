@@ -51,37 +51,23 @@ module.exports = {
   // this flag.
   neverPlayable: true,
 
-  // Hand cast: no-op (the card text says "no effect when you play it,
-  // except from your Coolness Stack"). We let the spell resolve and
-  // hit the discard pile via the standard funnel.
-  hooks: {
-    onPlay: async (ctx) => {
-      // Cast from hand → effect fizzles on purpose. No state change.
-      if (ctx.cardZone === 'hand') {
-        ctx._engine.log('bifab_no_effect_from_hand', { player: ctx._engine.gs.players[ctx.cardOwner]?.username });
-        return;
-      }
-    },
-  },
+  /** Vom Stack spielbar: noch keine Kopie in diesem Zug, und das Deck gibt etwas her. */
+  stackSpielBedingung: (engine, pi) => engine.gs.hoptUsed?.[`${HOPT_KEY}:${pi}`] !== engine.gs.turn && engine.gs.players[pi].mainDeck.length > 0,
+  // In der Kette negiert = gespielt: „You can only play 1 … per turn" ist verbraucht.
+  onFizzledPlay: ({ engine, pi }) => { engine.claimHOPT(HOPT_KEY, pi); },
 
-  /**
-   * Stack-top resolve. Engine calls this when the player triggers the
-   * "play from Stack" UI hook. The card pops itself off (delete) and
-   * grants the deck-search.
-   */
-  async resolveFromCoolnessStack(ctx) {
+  hooks: {
+   /**
+    * Vom Coolness Stack gewirkt (`engine._spieleStackSpell`): The card pops itself off (delete) and grants the deck-search. From anywhere else: no effect.
+    */
+   onPlay: async (ctx) => {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    // Pre-check the HOPT WITHOUT claiming — the engine stores HOPT
-    // state at `gs.hoptUsed[key:pi]`. If we claimed up-front and the
-    // player cancelled the deck-search, the slot would be wasted.
-    if (engine.gs.hoptUsed?.[`${HOPT_KEY}:${pi}`] === engine.gs.turn) {
-      return { aborted: true, reason: 'hopt' };
-    }
-    if (!engine.hasCoolnessStack(pi)) return { aborted: true, reason: 'no_stack' };
-    if (engine.getCoolnessStackTop(pi) !== CARD_NAME) return { aborted: true, reason: 'not_top' };
     const ps = engine.gs.players[pi];
-    if (!ps?.mainDeck?.length) return { aborted: true, reason: 'empty_deck' };
+    if (!ctx.card.vomCoolnessStack) {
+      engine.log('bifab_no_effect_from_hand', { player: ps?.username });
+      return;
+    }
 
     // Search the deck (any card).
     const cards = [...new Set(ps.mainDeck)].map(name => ({ name, source: 'deck' }));
@@ -94,13 +80,13 @@ module.exports = {
       confirmClass: 'btn-info',
       cancellable: true,
     });
-    if (!choice?.cardName) return { aborted: true, reason: 'cancelled' };
+    if (!choice?.cardName) { engine.gs._spellCancelled = true; return; }
 
     // Commit: claim the HOPT now, pay the cost, resolve the effect.
     ctx.hardOncePerTurn(HOPT_KEY);
 
     // Pay the cost: delete the top-of-Stack copy of Bifab.
-    await ctx.popCoolnessStackTo(pi, 'delete', { source: CARD_NAME });
+    await engine.stackSpellBezahlen(pi, ctx.card.vomCoolnessStack);
 
     // Krates, the Smartass & Co.: Suche des Gegners umgebaut → Karten bereits verteilt.
     const kratesUmgebaut = await engine.interceptDeckSearch(pi, choice.cardName, {
@@ -132,9 +118,7 @@ module.exports = {
       engine.log('bifab_search', { player: ps.username, card: choice.cardName });
     }
 
-    // Grant additional Action.
-    engine.gs._spellFreeAction = true;
     engine.sync();
-    return { played: true, additionalAction: true };
+   },
   },
 };

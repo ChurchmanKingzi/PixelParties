@@ -60,6 +60,11 @@ module.exports = {
   // anderen drei nicht: die Zweitfaehigkeiten aus v343 waren deshalb
   // unausloesbar.
   creatureEffect: true,
+
+  // „You can only summon 1 … per turn" (ohne „this way"): die Grenze zählt JEDEN Eintritt — auch Handspiel, First Contact und Platzieren (Engine-Vertrag `playLimitKey`, wie Ash Worms). Die
+  // Engine stempelt beim Eintritt denselben Schlüssel wie `HOPT_KEY`.
+  playLimitKey: `monkee-summon:${CARD_NAME}`,
+  canSummon(ctx) { return !ctx._engine._eintrittsLimitErreicht(CARD_NAME, ctx.cardOwner); },
   requiresTarget: true,   // Zielwahl-Effekt („choose a Monkee Creature"): Blinded sperrt ihn (siehe _hooks.js / getActivatableCreatures)
 
   hooks: {
@@ -84,8 +89,9 @@ module.exports = {
       // Beschwoerung erlaubt ist.
       if (gs[RESOLVING]?.[pi]) return;
       if (!(ps.discardPile || []).includes(CARD_NAME)) return;
-      if ((ps.gold || 0) < betrag || engine.goldSpendBlocked(pi)) return;   // G1 (A09-11): Goldsperre - "pay N Gold"
+      if (!engine.canAffordGold(pi, betrag) || engine.goldSpendBlocked(pi) || engine.zahlungSperrtAktionen(pi, betrag)) return;   // G1 (A09-11): Goldsperre - "pay N Gold"
 
+      if (engine.getSummonBlockedFor?.(pi, CARD_NAME)) return;   // Beschwörungssperre (Remora, Grinning Cat …): kein Angebot, sonst wäre das Gold umsonst bezahlt
       if (eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true }).length === 0) return;   // Kontrolle statt Seite (Styx 28.9.)
 
       const bestaetigt = await engine.promptGeneric(pi, {
@@ -102,28 +108,13 @@ module.exports = {
 
       if (!(ps.discardPile || []).includes(CARD_NAME)) return;   // zwischenzeitlich weg
 
-      if (!gs.hoptUsed) gs.hoptUsed = {};
-      gs.hoptUsed[HOPT_KEY(pi)] = gs.turn;
       if (!gs[RESOLVING]) gs[RESOLVING] = {};
       gs[RESOLVING][pi] = true;
       try {
-        const bezahlt = await engine.actionSpendGold(pi, betrag);
-        if (!bezahlt) {
-          delete gs.hoptUsed[HOPT_KEY(pi)];
-          return;
-        }
-        // Die Quelle ist jetzt verbraucht — kein weiterer Monkee reagiert
-        // auf dieses Gewinn-Ereignis.
-        verbraucheGoldSource(ctx);
-        // Zielplatz nach der Zahlung neu bestimmen und den Spieler
-        // waehlen lassen, wenn es mehrere Moeglichkeiten gibt — wie bei
-        // einer normalen Beschwoerung (Als Vorgabe 8.8.). Nicht
-        // abbrechbar: bestaetigt und bezahlt ist bereits verbindlich.
-        const zonen = eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true });   // Kontrolle statt Seite (Styx 28.9.)
-        if (zonen.length === 0) {
-          engine.log('resilient_monkee_fizzle', { player: ps.username, reason: 'no_eligible_caster' });
-          return;
-        }
+        // Erst die Zone, dann das Gold: sie ist für die Dauer der Bezahlung reserviert (Spielgestalter 23.12.2026) — daran gekettete Effekte (Criminal Monkee …) können sie nicht nehmen.
+        const zonenJetzt = () => eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true });   // Kontrolle statt Seite (Styx 28.9.)
+        const zonen = zonenJetzt();
+        if (zonen.length === 0) return;
         let ziel = zonen[0];
         if (zonen.length > 1) {
           const wahl = await ctx.promptZonePick(zonen, {
@@ -134,6 +125,16 @@ module.exports = {
           const gewaehlt = wahl && zonen.find(z =>
             z.owner === (wahl.owner ?? pi) && z.heroIdx === wahl.heroIdx && z.slotIdx === (wahl.slotIdx ?? wahl.zoneSlot));
           if (gewaehlt) ziel = gewaehlt;
+        }
+        const bezahlt = await engine.mitReservierterZone(ziel.owner, ziel.heroIdx, ziel.slotIdx, () => engine.actionSpendGold(pi, betrag));
+        if (!bezahlt) return;
+        verbraucheGoldSource(ctx);
+        // Der gewählte Held kann inzwischen gefallen sein: dann eine andere Zone, ohne Zone verpufft es.
+        const danach = zonenJetzt();
+        ziel = danach.find(z => z.owner === ziel.owner && z.heroIdx === ziel.heroIdx && z.slotIdx === ziel.slotIdx) || danach[0];
+        if (!ziel) {
+          engine.log('resilient_monkee_fizzle', { player: ps.username, reason: 'no_eligible_caster' });
+          return;
         }
         engine._broadcastEvent('card_reveal', { cardName: CARD_NAME });
 
@@ -147,6 +148,7 @@ module.exports = {
         });
         // v1349: „as an additional Action" — als ausgefuehrte Aktion melden.
         if (res?.inst) await engine.meldeBeschwoerungAlsAktion(pi, ziel.heroIdx, CARD_NAME, res.inst);
+        else await engine.meldeNegierteBeschwoerung(pi, ziel.heroIdx, CARD_NAME);
         // `source: 'discard'` heisst: die Primitive nimmt die Karte SELBST
         // aus dem Ablagestapel. Vorher haendisch zu spleissen liess sie
         // dort nicht mehr finden und die Platzierung scheiterte still.
@@ -174,7 +176,7 @@ module.exports = {
     const engine = ctx._engine;
     if (ctx.card?.zone !== 'support') return false;
     if (!ctx._borrowedUse && investHoptUsed(engine.gs, ctx.card)) return false;   // W12 (Q5): geliehene Verwendung ignoriert das eigene Einmal-Limit
-    if (heroesWithInvest(engine.gs.players[ctx.cardOwner], 10).length === 0) return false;
+    if (heroesWithInvest(engine, ctx.cardOwner, 10).length === 0) return false;
     if (eigeneMonkeeKreaturen(engine, ctx.cardOwner).length === 0) return false;
     return true;
   },

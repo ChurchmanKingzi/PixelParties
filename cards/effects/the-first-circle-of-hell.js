@@ -19,7 +19,7 @@
 //     Power / Cosmic Depths).
 //   • onTurnStart hook checks ctx.activePlayer's
 //     discard parity and mass-deletes via the
-//     standard `_tryBeforeDelete` rescue gate, so
+//     standard `loeschRettungAusAblage` rescue gate, so
 //     Cute Hydra-style "save myself from delete"
 //     listeners still get a chance.
 //   • onTurnEnd hook checks the same player's
@@ -41,7 +41,7 @@ const LeitplankeGB = require('./_leitplanke-guardian-beasts');
 const CARD_NAME = 'The First Circle of Hell';
 
 /** Mass-delete every card in `pi`'s discard pile. Walks end-to-start
- *  so splices stay index-stable, fires `_tryBeforeDelete` per card so
+ *  so splices stay index-stable, asks `loeschRettungAusAblage` per card so
  *  rescue listeners can intercept, and broadcasts ONE batched flight
  *  animation per call. */
 async function massDeleteDiscardPile(engine, pi) {
@@ -57,11 +57,9 @@ async function massDeleteDiscardPile(engine, pi) {
   const moved = [];
   for (let idx = ps.discardPile.length - 1; idx >= 0; idx--) {
     const name = ps.discardPile[idx];
-    const rescued = await engine._tryBeforeDelete(name, pi, {
-      fromZone: 'discard', fromInstance: null, source: CARD_NAME,
-    });
-    if (rescued) continue;
-    if (!(await engine.takeFromPile(ps, 'discard', idx, { source: CARD_NAME }))) break;   // v820: Stapel-Schicht
+    const genommen = await engine.takeFromPile(ps, 'discard', idx, { source: CARD_NAME });   // v820: Stapel-Schicht
+    if (!genommen) break;
+    if (await engine.loeschRettungAusAblage(genommen, pi, CARD_NAME)) continue;   // gerettet (Cute Hydra): NACH der Entnahme gefragt, sonst läge sie doppelt vor
     engine.legeInStapel(ps, 'deleted', name, { still: true });   // Logzeile `card_deleted` folgt
     engine.log('card_deleted', {
       card: name, player: ps.username, source: CARD_NAME,

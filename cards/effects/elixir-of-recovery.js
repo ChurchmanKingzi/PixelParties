@@ -54,8 +54,7 @@ function getOwnTargetsWithStatuses(gs, pi, engine) {
   for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
     if (!hero?.name || hero.hp <= 0) continue;
     if (!hero.statuses) continue;
-    // 18.11.2026: auch ein RUHENDES Status-Anhaengsel (`attach:`-Eintrag der Heil-Liste) macht den Helden zum Ziel
-    if (!negKeys.some(k => hero.statuses[k]) && !engine.heroHatRuhendesAnhaengsel(physOwner, hi)) continue;
+    if (engine.cleansableHeroEntries(physOwner, hi).length === 0) continue;   // nur was sich wirklich entfernen lässt (samt ruhender Status-Anhängsel)
     targets.push({
       id: `hero-${physOwner}-${hi}`,
       type: 'hero',

@@ -179,7 +179,8 @@ module.exports = {
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
       if (ctx.card?.zone !== 'support') return;
-      const entries = (ctx.entries || []).filter(e => !e.cancelled && e.inst);
+      const entries = (ctx.entries || []).filter(e => !e.cancelled && e.inst
+        && e.canBeNegated !== false && !e.cannotBeNegated);   // „cannot be reduced or negated" (Rockfall, Acid Vial …)
       if (entries.length === 0) return;
 
       const uhren = D.clocksWithCounters(engine);
@@ -208,6 +209,7 @@ module.exports = {
         });
         if (!uhr) continue;
         if (D.removeCounters(engine, uhr, 1) !== 1) continue;
+        if (await engine._passivAusloesungNegiert(CARD_NAME, pi, ctx.card.heroIdx, { quelle: e.source, sourceOwner: e.sourceOwner, negiert: 'schaden' })) continue;   // „may … to negate": kettbar (Unguarded Gate)
         await auftritt(engine, ctx, e.inst);
         e.cancelled = true;
         engine.log('warrior_teocuilatl_negate', {
@@ -222,6 +224,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       if (ctx.card?.zone !== 'support') return;
       if (ctx.cancelled) return;
+      if (ctx.isSacrifice) return;         // ein Opfer (Kosten) ist kein Effekt, der sich negieren lässt — wie Elusive Hind, Cool Rescuer Monia
 
       const uhren = D.clocksWithCounters(engine);
       if (uhren.length === 0) return;      // keine Counter -> kein Trigger
@@ -244,6 +247,7 @@ module.exports = {
       });
       if (!uhr) return;
       if (D.removeCounters(engine, uhr, 1) !== 1) return;
+      if (await engine._passivAusloesungNegiert(CARD_NAME, pi, ctx.card.heroIdx, { quelle: ctx.source, sourceOwner: ctx.sourceOwner, negiert: 'effekt' })) { engine.sync(); return; }
 
       await auftritt(engine, ctx, ctx.creature);
       ctx.cancelled = true;

@@ -22,6 +22,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, selbstsenkungZaehlt } = require('./_hooks');
+const { zielEintraegeAlle, istUeberlagerung, kreaturBesiegt } = require('./_hero-creature-shared');   // Hulijing: „treated as a Creature"
 
 const CARD_NAME = 'Ultimate Destroyer Punch';
 const MAX_SCHADEN = 300;
@@ -41,6 +42,10 @@ function kreaturenDesGegners(engine, pi) {
     const seite = engine.physicalSide(inst);
     out.push({ id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst });
   }
+  out.push(...zielEintraegeAlle(engine, (inst) => {
+    const k = inst.controller ?? inst.owner;
+    return k !== pi && (engine.playerCount() <= 2 || k === engine.opponentOf(pi));
+  }, CARD_NAME));
   return out;
 }
 
@@ -52,6 +57,7 @@ function besiegteHelden(engine, pi) {
 module.exports = {
   // Definitely not Andras (Heldenvertrag `trefferAlle`): die Wahl „Creature your opponent controls" IST die Zielwahl dieser Attack — sie entfällt bei ihm (Engine `_trefferAlleAuto`).
   zielwahlIstTreffer: true,
+  einzelzielSchaden: true,   // die Creature wird besiegt, SCHADEN trifft nur ihren Hero (Vinepire, Spielgestalter 23.12.2026)
   spellVisual: { impact: { type: 'udp_impact' }, impactMs: 420 },
 
   activeIn: ['hand'],
@@ -106,7 +112,8 @@ module.exports = {
       if (!gewaehlt || gewaehlt.length === 0) { gs._spellCancelled = true; return; }
       const ziel = kandidaten.find(t => t.id === gewaehlt[0]);
       const inst = ziel?.cardInstance;
-      if (!inst || inst.zone !== 'support') return;
+      const aufHeld = istUeberlagerung(inst);
+      if (!inst || (inst.zone !== 'support' && !aufHeld)) return;
 
       // Merken, solange die Creature noch steht: Max-HP, Zone und „der zugehörige Held".
       const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
@@ -116,6 +123,7 @@ module.exports = {
       const attackSource = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: seite, cardType: 'Attack' };
 
       // ① Rammen und kräftiger Impact.
+      if (!await require('./_heinz-laser-shared').statt(engine, attackSource, { type: 'creature', owner: zSeite, heroIdx: zHero, slotIdx: zSlot })) {   // Mecha Pilot Heinz: sein Laser statt des Rammens
       await engine.rammeBisKontakt({
         sourceOwner: seite, sourceHeroIdx: heroIdx, targetOwner: zSeite, targetHeroIdx: zHero, targetZoneSlot: zSlot,
         cardName: hero.name, duration: RAMM_MS,
@@ -123,10 +131,11 @@ module.exports = {
       engine._broadcastEvent('play_zone_animation', { type: 'udp_impact', owner: zSeite, heroIdx: zHero, zoneSlot: zSlot, duration: 900 });
       engine._broadcastEvent('play_screen_shake', { intensity: 'heavy' });
       await engine._delay(420);
+      }
 
       // ② Die Creature wird auf den Helden geworfen: Flug starten, Karte nach dem Einhängen aus der Zone nehmen (besiegen), landen lassen.
       const ziHero = gs.players[zSeite]?.heroes?.[zHero];
-      const fliegt = !!ziHero?.name;
+      const fliegt = !!ziHero?.name && !aufHeld;   // eine Creature AUF dem Hero (Hulijing) hat keine Zone, aus der sie geworfen werden könnte
       if (fliegt) {
         engine._broadcastEvent('play_card_throw', {
           mode: 'throw', cardName: name, fromOwner: zSeite, fromHeroIdx: zHero, fromSlot: zSlot,
@@ -135,8 +144,8 @@ module.exports = {
         });
         await engine._delay(MONTAGE_MS);
       }
-      await engine.actionDestroyCard(attackSource, inst, { sourceOwner: pi, sourceName: CARD_NAME, fireCreatureDeath: true, skipPileTransfer: fliegt });
-      const besiegt = inst.zone !== 'support';
+      await engine.actionDestroyCard(attackSource, inst, { sourceOwner: pi, sourceName: CARD_NAME, fireCreatureDeath: true, skipPileTransfer: fliegt, heldQuelle: attackSource });
+      const besiegt = kreaturBesiegt(engine, inst);
       engine.sync();
       if (fliegt) await engine._delay(FLUG_MS - MONTAGE_MS);
 

@@ -31,13 +31,10 @@ function getTargetStatuses(target, engine) {
 
 function getValidTargets(gs, engine) {
   if (!engine) return [];
-  const negKeys = getCleansableStatuses();
   const targets = [];
   for (let pi = 0; pi < gs.players.length; pi++) {
     const heroes = engine.getHeroTargets(pi).filter(t => {
-      const hero = gs.players[pi].heroes[t.heroIdx];
-      // 18.11.2026: auch ein RUHENDES Status-Anhaengsel (`attach:`-Eintrag) macht den Helden zum Ziel
-      return hero.statuses && (negKeys.some(k => hero.statuses[k]) || engine.heroHatRuhendesAnhaengsel(pi, t.heroIdx));
+      return engine.cleansableHeroEntries(pi, t.heroIdx).length > 0;   // nur was sich wirklich entfernen lässt (samt ruhender Status-Anhängsel)
     });
     const creatures = engine.getCreatureTargets(pi).filter(t => {
       const inst = t.cardInstance;

@@ -30,7 +30,15 @@ const CARD_NAME = 'Dark Deal';
 // lassen — deshalb zusaetzlich der Quelltext (Zielwahl-Aufrufe), je Name gemerkt.
 const ZIELWAHL = /prompt(Damage|Effect|Multi)?Target\s*\(|promptTarget\s*\(|promptZonePick|zonePick/;
 const _zielCache = new Map();
+// Playtest 22.12.2026: entscheidend ist der AKTIVE EFFEKT laut Kartentext, nicht irgendeine Zielwahl im Skript (Beschwörungskosten, On-Summon, Zonenwahl beim Umziehen/Platzieren).
+// Diese Creatures ziehen, suchen, platzieren oder treffen alles — sie wählen kein Ziel. Neue Karten können `effektWaehltZiel: true|false` am Modul setzen.
+const OHNE_ZIEL = new Set(['Afflicted Pests', 'Afflicted Vermin', 'Cactus Creature', 'Mummy Maker Machine', 'Noble Mummy Guards', 'Baby Spider', 'Candlestick Squire', 'Chaorc Friendly Fireballer',
+  'Criminal Monkee', 'Cute Dog', 'Drill Sergeant', 'Ellie, the Class President', 'Embodiment of Aeterna', 'Fun-Fun Circus Clown', 'Gangster Angel', 'Gigantisaur Raptoren', 'Guardian Beast Niu',
+  'Mischief Militia - SnowItAll', 'Nimble Monkee', 'Plant Golem', 'Psychic Scout', 'Skeleton Necromancer', 'Sky Archeologist', 'Slave Trader', 'Smug Mastermind Antonia', 'Sparkfly Queen',
+  'Stellin, the Calm Dictator', 'Swagdri, Forger of Coolness', 'The Root of all Evil', 'Thebinxan War Counselor', 'Thrysh, Robber of Coolness', 'Trident Spirit - Hammer Absorbed', 'Cardinal Beast Xuanwu']);
 function waehltZiel(name, script) {
+  if (typeof script?.effektWaehltZiel === 'boolean') return script.effektWaehltZiel;
+  if (OHNE_ZIEL.has(name)) return false;
   if (script?.requiresTarget) return true;
   if (_zielCache.has(name)) return _zielCache.get(name);
   let ja = false;
@@ -56,6 +64,9 @@ module.exports = {
     const initial = chainCtx.chain.find(l => l.isInitialCard);
     if (!initial || initial.cardType !== 'CreatureEffect') return false;
     if (initial.owner === pi) return false;
+    // Liegt schon ein eigenes Dark Deal unbeantwortet in der Kette, brächte ein zweites nichts.
+    const meins = chainCtx.chain.findLastIndex(l => l.cardName === CARD_NAME && l.owner === pi);
+    if (meins >= 0 && !chainCtx.chain.slice(meins + 1).some(l => l.owner !== pi)) return false;
     const ctx = gs._creatureEffectActivationContext;
     const inst = ctx?.activatingInst;
     if (!inst || inst.zone !== 'support') return false;
@@ -80,6 +91,7 @@ module.exports = {
     // Ab jetzt gehoert die Aktivierung mir: Zielwahl, „du" und „Gegner" des Effekts sind meine Seite.
     // W24a (N1-03): zweite Kopie in derselben Kette — das "Vorher" der ersten Aufloesung gilt, nicht das von ihr schon gesetzte `stolenBy`.
     if (inst._darkDealVon == null) inst._darkDealVorher = inst.stolenBy ?? null;
+    engine._brettseiteFestschreiben(inst);
     inst._darkDealVon = pi;
     inst.stolenBy = pi;
     engine.log('dark_deal', { player: gs.players[pi]?.username, creature: inst.name });

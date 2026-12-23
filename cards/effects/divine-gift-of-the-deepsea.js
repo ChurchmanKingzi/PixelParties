@@ -37,7 +37,7 @@
 // ═══════════════════════════════════════════
 
 const { isSummonablePileCreature, hasCardType, baseCardName, isArtifactCreature } = require('./_hooks');
-const { returnSupportCreatureToHand } = require('./_deepsea-shared');
+const { returnSupportCreatureToHand, ersatzErlaubt } = require('./_deepsea-shared');
 const { deckAusgangGesperrt } = require('./_pfad-shared');
 
 function getOwnControlledCreatureInsts(engine, pi) {
@@ -45,11 +45,8 @@ function getOwnControlledCreatureInsts(engine, pi) {
   const out = [];
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support') continue;
-    // Styx 28.9.: „you control" = Kontrolle. Die Hand-Rueckkehr geht an
-    // `crossSideControlled ?? owner` (returnSupportCreatureToHand) — nur
-    // Kreaturen, die dabei auf UNSERE Hand gehen (keine gestohlenen).
-    if ((inst.controller ?? inst.owner) !== pi) continue;
-    if ((inst.counters?.crossSideControlled ?? inst.owner) !== pi) continue;
+    // Styx 28.9.: „you control" = Kontrolle — auch gestohlene: die Rückkehr geht seit W64c auf die Hand des KONTROLLEURS (returnSupportCreatureToHand), die Karte bleibt Eigentum ihres Besitzers.
+    if (engine.kontrolleurVon(inst) !== pi) continue;
     if (inst.faceDown) continue;
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
     if (!cd || !hasCardType(cd, 'Creature')) continue;
@@ -63,8 +60,10 @@ function getOwnControlledCreatureInsts(engine, pi) {
  * Build the gallery of replacement candidates: distinct Creatures from
  * deck + hand at level ≤ maxLevel, EXCLUDING `excludeName` (the bounced
  * creature's name — even copies of it are off-limits).
+ * Nur, was dort auch liegen darf (`ersatzErlaubt`: Sperren, „only 1", Kosten/Bedingungen der Karte). `bounced`: die Creature, solange sie noch liegt (Vorprüfung) — sie kann die
+ * Kosten ihres Ersatzes nicht mitbezahlen.
  */
-function buildReplacementGallery(engine, ps, pi, maxLevel, excludeName) {
+function buildReplacementGallery(engine, ps, pi, maxLevel, excludeName, bounced = null) {
   const cardDB = engine._getCardDB();
   const seen = new Map();
   const tryAdd = (cn, source) => {
@@ -75,6 +74,7 @@ function buildReplacementGallery(engine, ps, pi, maxLevel, excludeName) {
     if (hasCardType(cd, 'Token') || cd.subtype === 'Token') return;
     const lvl = engine.effectiveCardLevel(cd, pi);
     if (lvl > maxLevel) return;
+    if (!ersatzErlaubt(engine, pi, cn, bounced, { ausDeck: source === 'deck' })) return;
     seen.set(baseCardName(cn), { name: cn, source, level: lvl });
   };
   // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar, `_pfad-shared.js`): unter Knight of Kings [B] darf nichts das Deck verlassen — die Quelle „Deck" ist dann zu (früher angeboten, die Entnahme scheiterte danach).
@@ -97,7 +97,7 @@ function hasValidReplacement(engine, ps, pi, inst) {
   const cd = cardDB[inst.name];
   if (!cd) return false;
   const bouncedLevel = engine.effectiveCardLevel(cd, pi, { heroIdx: inst.heroIdx, inst });
-  return buildReplacementGallery(engine, ps, pi, bouncedLevel, inst.name).length > 0;
+  return buildReplacementGallery(engine, ps, pi, bouncedLevel, inst.name, inst).length > 0;
 }
 
 function getValidBounceTargets(engine, pi) {
@@ -269,7 +269,7 @@ module.exports = {
         repName, feld, bouncedHeroIdx, bouncedSlot,
         { source: 'Divine Gift of the Deepsea', isPlacement: true,
           ...(feld !== pi ? { controller: pi } : {}),
-          ...(ausDeck ? { hookExtras: engine.deckHookExtras() } : {}) }
+          hookExtras: ausDeck ? engine.deckHookExtras({ _festeZone: true }) : { _festeZone: true } }   // „into the same Support Zone" (CARD_API „Feste Zone")
       );
       if (!summonRes?.inst) {
         // Placement fizzled (beforeSummon refused etc.) — refund the card to hand.

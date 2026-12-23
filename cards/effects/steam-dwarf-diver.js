@@ -39,6 +39,7 @@ module.exports = attachSteamEngine({
     if ((ps?.mainDeck || []).length === 0) return false;
     // Hand-locked controllers can't add cards from deck to hand.
     if (ps?.handLocked) return false;
+    if (engine._isSearchBlocked(ctx.cardOwner, {}, 'deck')) return false;   // Siege & Co.: keine Suche, kein leerer Klick
     return true;
   },
 

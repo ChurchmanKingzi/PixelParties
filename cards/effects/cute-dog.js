@@ -46,6 +46,8 @@
 // ═══════════════════════════════════════════
 
 const { isPileCreature, hasCardType, baseCardName } = require('./_hooks');
+const { heroAgiert } = require('./_summon-eligibility');
+const { searchBlocked } = require('./_search-shared');
 
 const CARD_NAME      = 'Cute Dog';
 const MIN_TUTOR_LEVEL = 3;
@@ -112,7 +114,7 @@ function buildTutorGallery(engine, ps) {
 function getHostHeroes(engine, pi) {
   const ps = engine.gs.players[pi];
   if (!ps) return [];
-  if (ps.summonLocked) return [];
+  if (engine.getSummonBlockedFor(pi, CARD_NAME)) return [];   // auch Teil-Sperren (Greatmaw Remora, Grinning Cat auf der Hand)
   const cardDB = engine._getCardDB();
   const cd = cardDB[CARD_NAME];
   if (!cd) return [];
@@ -120,8 +122,7 @@ function getHostHeroes(engine, pi) {
   // Kontrolle statt Seite (Styx 28.9.): alle Helden, die `pi` kontrolliert
   // — auch uebernommene der Gegenspalte. Eintrag: { owner, heroIdx }.
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
-    if (!h?.name || h.hp <= 0) continue;
-    if (h.statuses?.frozen || h.statuses?.stunned) continue;
+    if (!heroAgiert(h)) continue;   // gefallen, Frozen, Stunned, Bound, Webbed … (wie Cute Bunny)
     // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Beschwoerungs-Effekte): freie Zone ODER — mit Alice-Teilung — die Zone eines gleichnamigen Cute Dog.
     if (!engine.hatBeschwoerZone(pi, CARD_NAME, { seite: physOwner, heroIdx: hi, nurBasis: true, namedHeroesOnly: true })) continue;
     if (!engine.heroMeetsLevelReq(physOwner, hi, cd)) continue;
@@ -146,6 +147,9 @@ module.exports = {
     const ps = engine.gs.players[ctx.cardOwner];
     if (!ps) return false;
     if ((ps.hand || []).length === 0) return false;
+    // „add … from your deck to your hand": unter Hand-, Such- oder Deck-Sperre wäre der Abwurf umsonst.
+    if (engine.handZugangGesperrt(ctx.cardOwner) || searchBlocked(engine, ctx.cardOwner)) return false;
+    if (!engine.pileOutAllowed(ctx.cardOwner, 'deck', { sourceOwner: ctx.cardOwner, source: CARD_NAME })) return false;
     return distinctTutorNames(engine, ps).size > 0;
   },
 
@@ -288,11 +292,12 @@ module.exports = {
       // support shouldn't re-prompt for someone else's discard.
       if (!ctx._fromHand) return;
       if (ctx.discardedCardName !== CARD_NAME) return;
-      if (ctx.playerIdx !== ctx.cardOwner) return;
       if (ctx.card?.zone !== 'discard') return;
+      if (ctx.discardedInstId != null && ctx.discardedInstId !== ctx.card.id) return;   // nur die soeben abgeworfene Kopie
 
       const engine = ctx._engine;
-      const pi     = ctx.cardOwner;
+      const pi     = ctx.playerIdx;   // „when YOU discard it": wer abwirft, beschwört — eine gestohlene Karte liegt dabei in der Ablage ihres Besitzers (wie Mean Cute Cat)
+      const pileOwner = engine.kartenBesitzerVon(ctx.card);
       const ps     = engine.gs.players[pi];
       if (!ps) return;
 
@@ -375,7 +380,7 @@ module.exports = {
       // Landezeit wie zuvor, Rückgabe bei Fehlschlag.)
       const oldInst = ctx.card;
       ps._cuteDogDiscardSummonUsed = true;   // W5b-B12: vor der Beschwörung (Nachfolge-Listener derselben Charge), bei Fehlschlag zurück
-      const res = await engine.summonFromDiscard(pi, pi, CARD_NAME, chosen.heroIdx, chosen.slotIdx, {
+      const res = await engine.summonFromDiscard(pi, pileOwner, CARD_NAME, chosen.heroIdx, chosen.slotIdx, {
         source: CARD_NAME, flug: 650,
         summonOpts: { alsZusatzaktion: true },   // "as an additional Action" ist eine Aktion (A04-cute-24)
         ...(chosen.owner !== pi ? { heldSeite: chosen.owner } : {}),   // Kontrolle statt Seite (Styx 28.9.)

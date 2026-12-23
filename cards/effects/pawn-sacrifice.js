@@ -22,6 +22,7 @@
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const { PAWN, isOfKingsName, ofKingsCreatures, ofKingsCpuAnswer } = require('./_of-kings-shared');
 const { drawWouldBeBlocked } = require('./_draw-block-shared');
+const { ablageNamen, ablagePlatz } = require('./_future-tech-shared');
 const { waehlePfad, ablageAusgangGesperrt, ziehenGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Pawn Sacrifice';
@@ -37,7 +38,7 @@ function pawnsInDiscard(engine, pi) {
   // Weg „aus der Ablage löschen": gesperrt unter Knight of Kings [B] UND unter der Stab-Sperre (Staff of the Teleporter, „cannot move any cards out of your discard pile") — Spielgestalter-
   // Entscheidung 18.11.2026 (allgemeine Regel, `_pfad-shared.js`): ist nur ein Weg frei, wird er automatisch genommen; sind beide zu, ist die Karte nicht spielbar.
   if (ablageAusgangGesperrt(engine, pi)) return [];
-  return (ps.discardPile || []).filter(isPawnName);
+  return ablageNamen(engine.gs, pi).filter(isPawnName);   // auch eine umbenannte Prototypes
 }
 function prognoseFree(engine, pi) {
   const total = ofKingsCreatures(engine, pi).length;
@@ -65,6 +66,8 @@ module.exports = {
     return pawnsOnBoard(engine, pi).length > 0 || pawnsInDiscard(engine, pi).length > 0;
   },
 
+  // Zusatzaktion erst durch das Ergebnis der Auflösung: negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachErgebnis: true,
   inherentAction: (gs, pi, heroIdx, engine) => {
     if (!engine) return false;
     if (engine.findAdditionalActionForCard(pi, CARD_NAME, heroIdx)) return false;
@@ -131,7 +134,8 @@ module.exports = {
           if (!res || res.cancelled || !res.cardName) { gs._spellCancelled = true; return; }
           name = res.cardName;
         }
-        const ok = await engine.deleteFromPile(pi, 'discard', name, { source: CARD_NAME, sourceOwner: pi });
+        const platz = ablagePlatz(gs, pi, name);
+        const ok = platz >= 0 && await engine.deleteFromPile(pi, 'discard', ps.discardPile[platz], { platz, source: CARD_NAME, sourceOwner: pi });
         if (!ok) { gs._spellCancelled = true; return; }   // nicht da oder gesperrt (Knight [B])
         draws = 2;
       }

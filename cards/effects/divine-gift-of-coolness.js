@@ -27,6 +27,16 @@ const { getNegativeStatuses } = require('./_hooks');
 const { attachmentHostsFor, attachToHero } = require('./_attachment-shared');
 const CARD_NAME = 'Divine Gift of Coolness';
 
+/** Der Held wird immun gegen negative Status und von allen vorhandenen gereinigt. */
+async function segne(engine, hero, seite, heroIdx, pi, inst) {
+  await engine.actionAddBuff(hero, seite, heroIdx, 'negative_status_immune', {
+    sourceOwner: pi,   // v1067: Quelle ist Pflicht (siehe _affected-shared)
+    source: CARD_NAME,
+    permanent: true,
+  });
+  await engine.cleanseHeroStatuses(hero, seite, heroIdx, getNegativeStatuses(), CARD_NAME, { sourceOwner: pi, _wInst: inst?.id });   // Engine-direkt 1.12.2026: Quelle
+}
+
 module.exports = {
   // Als Ruling (Al 28.10.): diese Attack richtet nie Schaden an — Schadens-Pfeile und Magic Topaz sind an ihr nicht ankettbar (`_arrows-shared`: `arrowTriggerCondition`).
   dealsNoAttackDamage: true,
@@ -45,10 +55,24 @@ module.exports = {
   oncePerGameKey: 'divineGift',
 
   spellPlayCondition(gs, pi, engine) {
-    return attachmentHostsFor(gs, pi, engine).length > 0;
+    return attachmentHostsFor(gs, pi, engine, { anhaengsel: CARD_NAME }).length > 0;
   },
-  attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine); },
+  attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine, { anhaengsel: CARD_NAME }); },
+
+  /** Teleport: die Karte bleibt liegen und gehört danach zum anderen Helden — der wird immun und gereinigt (den alten Wirt räumt `onCardLeaveZone`). */
+  async attachmentMovedToHost(engine, inst, { toOwner, toHeroIdx }) {
+    const hero = engine.gs.players[toOwner]?.heroes?.[toHeroIdx];
+    if (hero?.name) await segne(engine, hero, toOwner, toHeroIdx, inst.controller ?? inst.owner, inst);
+  },
+
   hooks: {
+    // Der Platztausch nimmt dem alten Wirt die Immunität; nur die eigene (ein Buff aus anderer Quelle bleibt).
+    onCardLeaveZone: async (ctx) => {
+      if (!ctx._teleportBewegung || (ctx.leavingCard && ctx.leavingCard.id !== ctx.card.id)) return;
+      const seite = ctx.cardHeroOwner ?? ctx.card.owner, hero = ctx._engine.gs.players[seite]?.heroes?.[ctx.card.heroIdx];
+      if (hero?.buffs?.negative_status_immune?.source !== CARD_NAME) return;
+      await ctx._engine.actionRemoveBuff(hero, seite, ctx.card.heroIdx, 'negative_status_immune', { ablauf: true });
+    },
     onPlay: async (ctx) => {
       if (ctx.cardZone !== 'hand' || ctx.playedCard?.id !== ctx.card.id) return;
       const engine = ctx._engine;
@@ -75,16 +99,7 @@ module.exports = {
       });
       await engine._delay(1800);
 
-      // ── Apply negative_status_immune buff ──
-      await engine.actionAddBuff(hero, seite, targetHeroIdx, 'negative_status_immune', {
-        sourceOwner: pi,   // v1067: Quelle ist Pflicht (siehe _affected-shared)
-        source: 'Divine Gift of Coolness',
-        permanent: true,
-      });
-
-      // ── Cleanse all existing negative statuses ──
-      const negKeys = getNegativeStatuses();
-      await engine.cleanseHeroStatuses(hero, seite, targetHeroIdx, negKeys, 'Divine Gift of Coolness', { sourceOwner: pi, _wInst: inst?.id });   // Engine-direkt 1.12.2026: Quelle
+      await segne(engine, hero, seite, targetHeroIdx, pi, inst);
 
       // Fire zone enter hook
       await engine.runHooks('onCardEnterZone', {

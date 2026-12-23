@@ -46,8 +46,9 @@ const kontrolleur = (inst) => inst.controller ?? inst.owner;
 
 /**
  * Skript-Flag `moatIgnoriert: true`: das `onPlay` der Creature ist KEIN Einsatz-Effekt, sondern stempelt eine Dauerwirkung (Duigno: zweite Aktion, Royal Corgi: Handgröße, Lunatic Golem /
- * Cardinal Beasts: Immunität, War Counselors: Schild, Kings: Zugstempel, Embodiment of Biseria: Frost-Immunität). Moat lässt es beim Beschwören laufen und holt es beim Tod nicht nach.
- * Neue Creatures, deren `onPlay` nur eine Dauerwirkung aufbaut, setzen die Fahne.
+ * Cardinal Beasts: Immunität, War Counselors: Schild, Kings: Zugstempel, Embodiment of Biseria: Frost-Immunität) oder regelt die Beschwörung selbst (Elusive Hind, Plant Golem: Ort beim
+ * Gegner; Gigantisaur Chimera, Greatmaw Remora: Preis der Zusatzaktion). Moat lässt es beim Beschwören laufen und holt es beim Tod nicht nach. Neue Creatures dieser Art setzen die Fahne.
+ * Mischform (Black Marketeer: „1 per game" + Einsatz-Effekt): `beimEinsatzImmer(engine, inst)` läuft auch, wenn Moat das `onPlay` verschiebt (idempotent schreiben).
  */
 function istDauerwirkung(c) {
   try {
@@ -64,11 +65,22 @@ function wallSperrtTod(engine, c, tod) {
   return aktiv(engine, WALL, tod.controller ?? kontrolleur(c));
 }
 
+/** Wie wurde sie beschworen? („when summoned via an effect / from your discard pile": Tamed Hell Fox, Thep …) — die einfachen Werte des Einsatz-Kontexts, für den verschobenen Effekt. */
+const OHNE_KONTEXT = new Set(['zone', 'heroIdx', 'zoneSlot', 'cardName', 'hookName', '_skipReactionCheck', '_bypassDeadHeroFilter', '_moatTod', '_isMove', '_festeZone']);
+function einsatzKontext(hookCtx) {
+  const k = {};
+  for (const [n, v] of Object.entries(hookCtx)) if (!OHNE_KONTEXT.has(n) && (typeof v === 'boolean' || typeof v === 'number' || typeof v === 'string')) k[n] = v;
+  return k;
+}
+
 /** Moat: Soll der `onPlay`-Zuhörer dieser Creature beim Einsatz entfallen (er läuft beim Tod)? */
 function moatVerschiebtEinsatz(engine, c, hookCtx) {
   if (hookCtx._moatTod || hookCtx._isMove || hookCtx.zone !== 'support' || c.zone !== 'support') return false;
   if (!engine._istKreaturenInstanz(c) || istDauerwirkung(c)) return false;
-  return aktiv(engine, MOAT, kontrolleur(c));
+  c._einsatzKontext = einsatzKontext(hookCtx);   // auch ohne Moat: er kann nach der Beschwörung kommen
+  if (!aktiv(engine, MOAT, kontrolleur(c))) return false;
+  loadCardEffect(c.name)?.beimEinsatzImmer?.(engine, c);
+  return true;
 }
 
 /** Moat: die gefallene Creature bekommt ihren Einsatz-Effekt jetzt (nach ihren Todes-Zuhörern); die Wall sperrt ihn. */
@@ -77,6 +89,7 @@ async function moatTodEinsatz(engine, tod) {
   const pi = tod.controller;
   if (!aktiv(engine, MOAT, pi)) return;
   const inst = engine.cardInstances.find(c => c.id === tod.instId);
+  if (inst?._moatEinsatzGelaufen) return;   // genau einmal je Tod — der Einsatz-Effekt kann die Creature selbst zerstören (Cute Cat)
   if (!inst || !engine._istKreaturenInstanz(inst) || typeof inst.getHook !== 'function' || !inst.getHook('onPlay') || istDauerwirkung(inst)) return;
   if (inst._todEffekteGesperrt) return;   // Salt Ray: Todes-Effekte negiert (auch der verschobene Einsatz)
   if (aktiv(engine, WALL, pi)) {
@@ -84,11 +97,28 @@ async function moatTodEinsatz(engine, tod) {
     return;
   }
   engine.log('jungle_moat_fired', { card: inst.name, player: engine.gs.players[pi]?.username });
-  await engine.runHooks('onPlay', {
-    _onlyCard: inst, playedCard: inst, cardName: inst.name,
-    zone: 'support', heroIdx: tod.heroIdx, zoneSlot: tod.zoneSlot,
-    _skipReactionCheck: true, _bypassDeadHeroFilter: true, _moatTod: true,
-  });
+  inst._moatEinsatzGelaufen = true;
+  // Die Creature stirbt bereits: zerstört/opfert ihr Einsatz-Effekt sie selbst (Cute Cat, Tamed Hell Fox), ist das kein zweiter Tod (`_actionDestroyCardKern`).
+  inst._schonZerstoert = true;
+  try {
+    await engine.runHooks('onPlay', {
+      ...(inst._einsatzKontext || {}),
+      _onlyCard: inst, playedCard: inst, cardName: inst.name,
+      zone: 'support', heroIdx: tod.heroIdx, zoneSlot: tod.zoneSlot,
+      _skipReactionCheck: true, _bypassDeadHeroFilter: true, _moatTod: true,
+    });
+  } finally { delete inst._schonZerstoert; }
+  // „delete this Creature" im verschobenen Effekt (Tamed Hell Fox, Tamed Primordium): die besiegte Karte wandert aus der Ablage in den Gelöscht-Stapel.
+  if (inst._redirectToDeleted && !inst._reviveAfterDeath) {
+    const ps = engine.gs.players[inst.originalOwner ?? inst.owner];
+    const i = (ps?.discardPile || []).lastIndexOf(inst.name);
+    if (i >= 0) {
+      ps.discardPile.splice(i, 1);   // engine-direkt-ok: dieselbe Karte setzt nur den Stapel um (ihr eigenes „delete“ beim Tod), kein Verlassen der Ablage durch einen Effekt
+      engine.legeInStapel(ps, 'deleted', inst.name);
+      delete inst._redirectToDeleted;
+      engine.log('card_deleted', { card: inst.name, from: 'discard', by: inst.name });
+    }
+  }
 }
 
 module.exports = { WALL, MOAT, aktiv, wallSperrtTod, moatVerschiebtEinsatz, moatTodEinsatz };

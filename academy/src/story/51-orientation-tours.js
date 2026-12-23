@@ -538,7 +538,7 @@ scene("or_s_fountain", { steps: [
   WHEN((s) => F(s, "met_tavita"), T("tavita", `"Commons. Some of you saw me in the hall. Same face, closer. Fourth year, the Old Row, and today I'm your guide, which means I count people. So: I'm counting."`)),
   MET("tavita", "Tavita Leota"), LEARN("tavita_1"),
   T("tavita", `"Whisper." "HERE!" "Halvorsen." A nod under the hat. "Bell." "Here." "Marika." Nothing; he looks up, sees her, ticks it. "Venture." "Present and ready, sir!"`),
-  N("He goes down the list, slow and steady, a name for every face: Thana, Nordlicht, Njord, Hollis, Voltage, Blackwood, Reyes, Counts, Crowe, Volkov."),
+  N("He goes down the list, slow and steady, a name for every face: Thana, Nordlicht, Njord, Hollis, Voltage, Blackwood, Helical, Reyes, Counts, Crowe, Volkov."),
   T("tavita", `"Vance."`),
   { choice: [
     { text: "\"Here.\"", steps: [ME(`"Here."`), T("tavita", `"Good." A tick.`)] },
@@ -1029,7 +1029,7 @@ scene("or_t2_start", { steps: [
   T("tavita", `"Commons! Trays back." He counts. He doesn't need the list; he points, and his lips move. "...sixteen, seventeen, eighteen. Good."`),
   T("tavita", `"Second half. Workshops, the south end, Rare Hall, the gate. Quick, no dawdling: back on the Quad by two, and then you're free."`),
   T("inya", `"Two," says [[inya|the girl with the bunny clip]], already on her feet. "He said two. Everybody heard him say two."`),
-  T("dmitri", "[[dmitri|The boy under the blanket]] pours the last of a steel thermos into its own cap and holds it out to you, while the others stack trays. \"For the second half.\" It is strong enough to stand a spoon in."),
+  T("dmitri", "[[dmitri|The boy under the blanket]] pours the last of a steel thermos into its own cap and holds it out to you, while the others stack trays. \"For the second half.\" It wakes up places you didn't know were asleep."),
   LEARN("dmitri_5")
 ] });
 
@@ -1199,7 +1199,7 @@ scene("or_s_rare", { steps: [
   ARRIVED(), DROP(["pilar"].concat(RARE)),
   CAM([17, 14]),
   T("tavita", `"Rare Hall. Front desk, mornings to evenings, run by the resident advisors. Guests sign in at the desk and out again." A look round. "You're guests."`),
-  N("Through the glass: a blue carpet, a wall of brass mailboxes, a trophy shelf with the inter-dorm shield on it, a lift with a hand-written sign: ALTERNATE DAYS."),
+  N("Through the glass: a blue carpet, a wall of brass mailboxes, a trophy shelf with the inter-dorm shield on it, an elevator with a hand-written sign: ALTERNATE DAYS."),
   BACK(),
   N("Then Tavita turns and points west, over the roofs, past the arena."),
   LOOK("spectral", [37, 46], [37, 26]),

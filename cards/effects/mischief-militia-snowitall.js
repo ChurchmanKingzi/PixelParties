@@ -115,6 +115,7 @@ function _findFreeOwnSupportSlots(engine, pi, cardName) {
 }
 
 module.exports = {
+  moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   // Im normalen Weg bleibt es bei den Broadcasts im Effekt selbst.
@@ -318,7 +319,7 @@ module.exports = {
     const snowQuelle = chosenVorrat ? { liste: ps.creationZone, ausVorrat: true, idx: vorratIdx } : null;
     if (snowQuelle) engine.rxNimm(ps, snowQuelle); else engine.takeFromPileSync(ps, 'hand', handIdx);
 
-    const kernOpts = { source: CARD_NAME, controller: pi };   // Kontrolle statt Seite (Styx 28.9.): Feldseite + Kontrolleur
+    const kernOpts = { source: CARD_NAME, alsZusatzaktion: true, fromHand: true, controller: pi };   // Kontrolle statt Seite (Styx 28.9.): Feldseite + Kontrolleur
     if (!(await engine._beschwoerungKostenVorAuftritt(chosenName, dest.owner, dest.heroIdx, dest.slotIdx, kernOpts))) {
       // Kosten abgebrochen / Sperre: Karte zurueck auf die Hand, der Effekt gilt als nicht benutzt, der Gegner hat nichts gesehen.
       delete engine.gs._pendingCardReveal; delete engine.gs._pendingPlayLog;

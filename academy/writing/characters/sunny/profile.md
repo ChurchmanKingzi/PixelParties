@@ -162,10 +162,10 @@ Sunny ist genau so fröhlich, wie sie wirkt, und das ist auch eine Disziplin: Si
 - Tag 12 22:50 · `ff_late` (side/skippable, 4 Zeilen) — Die Party dünnt aus: Cas (und ggf. Sammy) gehen, Freya tanzt barfuß am Feuer, Rowan sitzt mit Saoirse, Trixie oder Sunny, bis gegen eins Freyas Glanz plötzlich…
 - Tag 12 · `talk_sunny_brochure` (side/optional, 6 Zeilen) — Rowan fragt, warum die Akademie Sunny wollte. Offizielle Antwort: Stipendium; echte: „a lifeguard and a face for the brochure“. Die zweite Frage – was *sie* wo…
 - Tag 13–19 17:00 · `sunfred_count` (side/optional, 11 Zeilen) — Vor Mamas Abendessen zählt Sunny in der Commons-Bucht laut Freddies Tauchgänge, seit der Fähre und immer abgerundet; Freddie bleibt jedes Mal länger unten. Row…
-- Tag 14–73 06:00 · `q_sunny_abel` (side/skippable, 6 Zeilen) — Sonntag um sechs im Hafen: Captain Stroud leiht an seinem freien Tag das Beiboot der Second Chance („I'll not lend her to a man who can't hold a line.“), lässt…
+- Tag 14–73 06:00 · `q_sunny_abel` (side/skippable, 7 Zeilen) — Sonntag um sechs im Hafen: Captain Stroud leiht an seinem freien Tag das Beiboot der Second Chance („I'll not lend her to a man who can't hold a line.“), lässt…
 - Tag 15–80 05:30 · `q_sunny_train` (side/skippable, 43 Zeilen) — Eine Woche: fünf Morgen (Mo–Fr zwischen Bootsstunde und Rennen; O-150) um halb sechs am Bootshaus-Slip: Sunny schwimmt Längen (Slip-Boje zu den Moorings und zu…
 - Tag 16 19:00 · `cup_practice` (side/optional, 3 Zeilen) — Nach der Anmeldung testet die ganze Klasse auf den Terraces: Rowan spielt ein echtes Testduell gegen Inya, Baylee, Noor, Sunny oder Ashton und schaut danach je…
-- Tag 20–80 05:30 · `q_sunny_race` (side/skippable, 20 Zeilen) — Samstag früh: Noor mit der Startliste am Slip, Baylee mit dem Handtuch, Saoirse barfuß auf dem Dachfirst. Rowan rudert Sunny zum Lighthouse Rock; sie schwimmt …
+- Tag 20–80 05:30 · `q_sunny_race` (side/skippable, 21 Zeilen) — Samstag früh: Noor mit der Startliste am Slip, Baylee mit dem Handtuch, Saoirse barfuß auf dem Dachfirst. Rowan rudert Sunny zum Lighthouse Rock; sie schwimmt …
 - Tag 20 17:45 · `sunny_stand` (side/skippable, 32 Zeilen) — Nach dem Freshman Cup fragt Sunny Rowan geradeheraus, wo sie bei ihm steht – und sagt zuerst selbst, dass sie ihn mag und warum. Rowan antwortet: dieselbe Art,…
 - Tag 20–25 · `sunny_swim` (side/optional, 9 Zeilen) — Das erste Date der Sunny-Route: Nachtschwimmen innerhalb der Felsen, ein Wettrennen zur Boje oder gemeinsames Treiben, und am Ende ihr ehrliches „You right?“.
 - Tag 21–25 05:45 · `sunny_dawn` (side/optional, 16 Zeilen) — Am Morgen nach dem Nachtschwimmen klopft Sunny um Viertel vor sechs an Bungalow 7 und holt Rowan zum Pool. Erste Tauchstunde am Beckenrand: Atemanhalten von 34…
@@ -188,7 +188,7 @@ Sunny ist genau so fröhlich, wie sie wirkt, und das ist auch eine Disziplin: Si
 Legende: **sicher** = in einer Pflichtszene ohne Bedingung; *möglich* = nur auf manchen Pfaden (dann im Text mit `KNOWS(s, "<schlüssel>")` prüfen); **offen** = noch nirgends erzählt (Stoff für neue Szenen). „tief“ = Geheimnis/innerer Kern, nicht beiläufig preisgeben.
 
 - `sunny_habit` [habit] 'No dramas' to wave off a problem — *möglich*: `meet_sunny` (Tag 1, „Sunny auf der Reling“) [Sieg]; Freetime sunny [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
-- `sunny_x_anime` [hobby] She only watches sports anime, and only to shout at the technique. — *möglich*: Freetime bex [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn nicht !s.flags["met…]
+- `sunny_x_anime` [hobby] She only watches sports anime, and only to shout at the technique. — *möglich*: Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn nicht !!s.flags[seen] && !!s.fla…]
 - `sunny_x_brochure` [history] She says the Academy wanted 'a lifeguard and a face for the brochure' when it gave her the sports scholarship; she is on page four, in the pool, laughing at nothing. — *möglich*: `talk_sunny_brochure` (Tag 12, „Das Gesicht für die Broschüre“)
 - `sunny_x_card_tricks` [skill] She can flip half a deck into the air and catch every card behind her back without looking. — *möglich*: `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht met_sunny]
 - `sunny_x_counts_freddie` [relation] She has counted Freddie's dives since the ferry: every day before Mama's supper, in the Commons cove, out loud and rounded down. — *möglich*: `sunny_cove` (Tag 22–25, „Driftwood Cove: Baylee schwimmt, zweite Tauchstunde“) [wenn !(s.scenesDone || {})[id]]; `sunfred_count` (Tag 13–19, „Sunny zählt Freddie“)
@@ -397,7 +397,7 @@ She flirts first, fast and physically, enjoys it for its own sake, and is entire
 - Haltung sunny→baylee +1 (Came to the slip and said fast) — `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) [wenn nicht Q.hosted(s, ID) && !(s.flags || {}).memories_bac…]
 - Haltung sunny→rowan -1 (Lied to me on the watch) — `q_sunny_race` (Tag 20–80, „Forty Seconds IV – Die Bay Crossing“) [wenn nicht STORM_EVE(s) > 0 › wenn nicht !HOSTED(s) && SH(s…]
 - Haltung baylee→sunny +1 (Offered to teach him to swim and didn't laugh) — Freetime baylee [wenn nicht !!s.flags[k] › Option „"Sunny will teach you."“]
-- Haltung bex→sunny +1 (Caught one of her references) — Freetime bex [wenn nicht !!s.flags[seen] && !!s.flags["met_" + id] › wenn…]
+- Haltung bex→sunny +1 (Caught one of her references) — Freetime bex [wenn !(s.day === 7 && s.minutes < from) › wenn nicht !!s.fl…]
 
 ### Flags rund um Sunniva "Sunny" Aldane (gesetzt → gelesen)
 
@@ -410,6 +410,7 @@ She flirts first, fast and physically, enjoys it for its own sake, and is entire
 - `flag_sunny_game` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“) → `meet_sunny` (Tag 1, „Sunny auf der Reling“), Freetime sunny
 - `fullname_sunny` ← `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“) → nirgends gelesen
 - `pl2_sunny` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) → `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Logik in 47-placement-afternoon.js
+- `q_sunny_cant_row` ← `q_sunny_start` (Tag 9–66, „Forty Seconds I – Nass beim Frühstück“) → `q_sunny_abel` (Tag 14–73, „Forty Seconds II – Abels Beiboot“)
 - `q_sunny_clean` ← `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) → nirgends gelesen
 - `q_sunny_clean2` ← `q_sunny_train` (Tag 15–80, „Forty Seconds III – Trainingsmorgen“) → nirgends gelesen
 - `q_sunny_felt` ← `q_sunny_feel` (Tag 35–90, „Forty Seconds V – Nur um es zu fühlen“) → Logik in 71-q-sunny.js

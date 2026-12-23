@@ -81,9 +81,11 @@ for (const ch of TEXT) {
 }
 const textB = (lauf - 1) * FS;                 // Textbreite im Raster
 const bandB = textB + 2 * POLSTER + 8;         // + Rahmen (4 je Seite)
-const W = bandB + 2 * (ENDE_L - 2 * FS) + RAND * 2;
+// ★ Bandenden: ihre aeusseren Spitzen reichen ENDE_L - 1 Spalten ueber das Band hinaus. Frueher stand hier `ENDE_L - 2 * FS` — das Canvas war 2 * FS Spalten zu schmal, die
+// Spitzen wurden an der Bildkante abgeschnitten (flaches Ende statt Spitze, aufgefallen beim Schriftzug fuer itch.io). Jetzt: Platz fuer die ganze Spitze plus den Aussenring (RAND).
+const W = bandB + 2 * ENDE_L + RAND * 2 - 2;
 const H = BAND_H + BOGEN + ENDE_TIEF + RAND * 2;
-const bx0 = RAND + ENDE_L - 2 * FS, bx1 = bx0 + bandB - 1;
+const bx0 = RAND + ENDE_L - 1, bx1 = bx0 + bandB - 1;
 const cx = (bx0 + bx1) / 2, halb = (bx1 - bx0) / 2 + ENDE_L;
 // Oberkante des Bands je Spalte: Parabel, Mitte oben (auch fuer die Enden).
 const bogenY = (x) => RAND + Math.round(BOGEN * ((x - cx) / halb) ** 2);

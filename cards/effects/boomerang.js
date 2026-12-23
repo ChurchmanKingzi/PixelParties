@@ -120,12 +120,13 @@ module.exports = {
     // ON_CARD_ADDED_FROM_DISCARD_TO_HAND so Bamboo Staff's free-attack
     // chain and Bamboo Shield's reveal-for-discount prompt both
     // trigger naturally off this recovery.
+    const out = {};
     const inst = await engine.addCardFromDiscardToHand(pi, chosenName, pi, {
-      source: CARD_NAME,
+      source: CARD_NAME, out,
     });
-    if (!inst) return { cancelled: true };
+    if (!inst && !out.geloescht) return { cancelled: true };   // gelöscht (Vampire on Fire): Boomerang hat gewirkt, Kosten und Sperre gelten
 
-    engine._broadcastEvent('deck_search_add', { cardName: chosenName, playerIdx: pi });
+    if (inst) engine._broadcastEvent('deck_search_add', { cardName: chosenName, playerIdx: pi });
 
     // Lockout: self-expiring — `ps._artifactLockTurn` holds the turn
     // number it was set on, so a turn rollover invalidates it

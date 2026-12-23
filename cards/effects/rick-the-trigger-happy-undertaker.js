@@ -36,12 +36,48 @@ function rickVon(ctx) {
 
 /** Mögliche Opfer: andere lebende Helden, die der Spieler kontrolliert. */
 function opfer(engine, pi, rickSeite, rickIdx) {
+  // White Sacrificial Bull („also treated as a Hero") ist ein zulässiges Opfer.
+  const bullen = (engine.heldKreaturenZiele?.(pi) || []).map(b => ({
+    id: `equip-${engine.physicalSide(b)}-${b.heroIdx}-${b.zoneSlot}`, type: 'equip', owner: engine.physicalSide(b), heroIdx: b.heroIdx, slotIdx: b.zoneSlot,
+    cardName: b.name, cardInstance: b,
+  }));
   return engine.getControlledHeroTargets(pi, { ausserImmun: true })
     .filter(t => !(t.owner === rickSeite && t.heroIdx === rickIdx))
     .filter(t => {
       const h = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
       return h?.name && h.hp > 0 && !engine.heldNichtBesiegbar?.(h);
-    });
+    }).concat(bullen);
+}
+
+/** Der Bull als Opfer: er fällt wie jede geopferte Creature und kommt zu Beginn des nächsten eigenen Zuges mit denselben HP aus der Ablage zurück. */
+async function opfereBull(engine, ctx, pi, rick, ziel) {
+  const bull = ziel.cardInstance;
+  if (bull.zone !== 'support') return false;
+  const hp0 = bull.counters?.currentHp ?? engine.getEffectiveCardData(bull)?.hp ?? 1;
+  const besitzer = engine.kartenBesitzerVon(bull);
+  const geopfert = await engine.opfereKreatur(bull, { name: CARD_NAME, owner: pi, heroIdx: ctx.cardHeroIdx });
+  if (geopfert) {
+    if (!Array.isArray(rick._rickRevive)) rick._rickRevive = [];   // engine-direkt-ok: Vormerkung der Karte am eigenen Heldenobjekt
+    rick._rickRevive.push({ bull: true, seite: ziel.owner, idx: ziel.heroIdx, slot: ziel.slotIdx, besitzer, hp: hp0, turn: engine.gs.turn, name: bull.name });   // engine-direkt-ok: wie oben
+    engine.log('rick_sacrifice', { player: engine.gs.players[pi]?.username, hero: bull.name, hp: hp0, pending: true });
+  }
+  engine.sync();
+  return geopfert;
+}
+
+/** Rückkehr des Bulls aus der Ablage seines Besitzers: in seine alte Zone, sonst in die nächste freie eines kontrollierten Heroes. */
+async function bullZurueck(engine, pi, e) {
+  if (e.besitzer !== pi || !(engine.gs.players[pi]?.discardPile || []).includes(e.name)) return;
+  const plaetze = [{ s: e.seite, h: e.idx, z: e.slot }];
+  for (const { physOwner, heroIdx } of engine.heroesControlledBy(pi)) {
+    (engine.gs.players[physOwner].supportZones?.[heroIdx] || []).forEach((_, z) => plaetze.push({ s: physOwner, h: heroIdx, z }));
+  }
+  const platz = plaetze.find(p => !engine.supportSlotBelegt(p.s, p.h, p.z) && engine.zonenRechtAmHeld(pi, p.s, p.h));
+  if (!platz) return;
+  await engine.showTriggeredEffect?.(CARD_NAME, { playerIdx: pi });
+  const res = await engine.actionPlaceCreature(e.name, pi, platz.h, platz.z, { source: 'discard', sourceName: CARD_NAME, heldSeite: platz.s });
+  if (res?.inst?.counters) res.inst.counters.currentHp = e.hp;   // engine-direkt-ok: „with the same amount of HP" (Startwert der zurückgekehrten Kreatur)
+  if (res?.inst) engine.log('rick_revive', { hero: e.name, hp: e.hp });
 }
 
 module.exports = {
@@ -71,10 +107,11 @@ module.exports = {
       title: CARD_NAME, source: CARD_NAME,
       description: 'Choose another Hero you control to sacrifice. It is revived with the same HP at the beginning of your next turn, unless this Hero is defeated by then.',
       confirmLabel: 'Sacrifice!', confirmClass: 'btn-danger',
-      cancellable: true, maxTotal: 1, minRequired: 1, exclusiveTypes: true, maxPerType: { hero: 1 },
+      cancellable: true, maxTotal: 1, minRequired: 1, exclusiveTypes: true, maxPerType: { hero: 1, equip: 1 },
     });
     if (!Array.isArray(gewaehlt) || gewaehlt.length === 0) return false;
     const ziel = ziele.find(t => t.id === gewaehlt[0]);
+    if (ziel?.cardInstance) return opfereBull(engine, ctx, pi, rick, ziel);
     const opferHeld = ziel && gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
     if (!opferHeld?.name || opferHeld.hp <= 0) return false;
     const hp0 = opferHeld.hp;               // „the same amount of HP": die HP BEIM OPFERN
@@ -112,6 +149,9 @@ module.exports = {
     return undefined;
   },
 
+  // Die Rückkehr ist mit dem Opfer schon ausgelöst; einzige gedruckte Ausnahme ist Ricks Niederlage. Frost/Betäubung/Negation zu Zugbeginn halten sie nicht auf.
+  bypassStatusFilterHooks: ['onTurnStart'],
+
   hooks: {
     /** ④ Beginn von Ricks nächstem eigenen Zug: Wiederbelebung der Geopferten, die dann noch tot sind. */
     onTurnStart: async (ctx) => {
@@ -124,6 +164,11 @@ module.exports = {
       const faellig = rick._rickRevive.filter(e => gs.turn > e.turn);
       if (faellig.length === 0) return;
       for (const e of faellig) {
+        if (e.bull) {
+          rick._rickRevive = rick._rickRevive.filter(x => x !== e);              // engine-direkt-ok: Vormerkung abgearbeitet
+          await bullZurueck(engine, kontrolleur, e);
+          continue;
+        }
         const held = gs.players[e.seite]?.heroes?.[e.idx];
         if (!held?.name || held.name !== e.name || held.hp > 0) {                // nur, wenn dann noch tot (und noch dieselbe Heldenkarte)
           rick._rickRevive = rick._rickRevive.filter(x => x !== e);              // engine-direkt-ok: Vormerkung abgearbeitet
@@ -131,7 +176,7 @@ module.exports = {
         }
         await engine.showTriggeredEffect?.(CARD_NAME, { playerIdx: kontrolleur });
         await engine.actionReviveHero(e.seite, e.idx, e.hp, {
-          source: CARD_NAME, animationType: 'rick_dug_out', animDuration: DIG_MS, lebenNachMs: DIG_UP_MS, animDelay: DIG_MS,
+          source: CARD_NAME, ueberMaxHp: true, animationType: 'rick_dug_out', animDuration: DIG_MS, lebenNachMs: DIG_UP_MS, animDelay: DIG_MS,
         });
         delete held._rickGrab;   // engine-direkt-ok: reine Anzeige-Marke (das Loch ist zu)
         rick._rickRevive = rick._rickRevive.filter(x => x !== e);                // engine-direkt-ok: Vormerkung abgearbeitet — erst NACH der Wiederkehr (bis dahin gilt das Loch)

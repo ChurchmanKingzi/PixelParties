@@ -1276,8 +1276,9 @@
    "day": 2,
    "from": "06:00",
    "to": "23:59",
-   "how": "told",
-   "learner": "rowan"
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "option \"Everybody! Baylee fixed the step!\""
   },
   {
    "key": "baylee_2",

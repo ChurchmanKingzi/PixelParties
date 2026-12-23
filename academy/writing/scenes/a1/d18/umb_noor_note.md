@@ -35,7 +35,7 @@ Freundliche Streber-Komik mit Regelfreude; Noor trägt mit Präzision und kleine
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~564 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_noor_note` — 58-arc1-inside.js:641 · ~564 Wörter
+- `umb_noor_note` — 58-arc1-inside.js:646 · ~564 Wörter
 
 **Auslöser:**
 - Ereignis `umb_noor_note` → `umb_noor_note`, Tag 18 19:00–20:30

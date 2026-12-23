@@ -37,6 +37,7 @@
 //  Sperren, Zieh-Hooks, Philosopher's Stone und Tuscan Mystic.
 // ═══════════════════════════════════════════════════════════════════
 
+const { zweiterAutoLauf } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
 const { usesLeft, spendUse } = require('./_charges');
 const { handlungsHooks } = require('./_action-shared');
 
@@ -68,7 +69,7 @@ async function standardGlanz(engine, inst, seite) {
 function potionZugBeiHandlung({ name, useKey, held, passt, anlass = 'Action', glow }) {
   const ZAEHLER = { key: useKey, max: 1 };
 
-  return handlungsHooks(async (ctx) => {
+  const lauf = async (ctx) => {
     const engine = ctx._engine;
     const gs = engine?.gs;
     if (!gs) return;
@@ -76,7 +77,8 @@ function potionZugBeiHandlung({ name, useKey, held, passt, anlass = 'Action', gl
     // 1) Der richtige Held, die richtige Handlung.
     const wer = held(ctx);
     if (!wer) return;
-    if (ctx.playerIdx !== wer.owner || ctx.heroIdx !== wer.heroIdx) return;
+    // `wer.owner` ist die BRETTSEITE des Helden; `playerIdx` der Handelnde (bei einem übernommenen Helden der andere Spieler).
+    if ((ctx.heroOwner ?? ctx.playerIdx) !== wer.owner || ctx.heroIdx !== wer.heroIdx) return;
     if (typeof passt === 'function' && !passt(ctx)) return;
 
     // 2) Einmal pro Runde, je Instanz.
@@ -107,7 +109,9 @@ function potionZugBeiHandlung({ name, useKey, held, passt, anlass = 'Action', gl
       drawn: Array.isArray(gezogen) ? gezogen.length : 0,
     });
     engine.sync();
-  });
+    await zweiterAutoLauf(engine, inst, [inst.counters || {}, `_ptu${useKey}Used`], () => lauf(ctx));
+  };
+  return handlungsHooks(lauf);
 }
 
 module.exports = { potionZugBeiHandlung };

@@ -32,12 +32,12 @@ Die unangenehmste Szene mit Ed: kein Ausbruch, nur ein Junge, der plötzlich „
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (5, zusammen ~916 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (5, zusammen ~914 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_ed_rift` — 71-q-ed.js:526 · ~232 Wörter
 - `q_ed_cold` — 71-q-ed.js:560 · ~229 Wörter
 - `q_ed_sorry` — 71-q-ed.js:593 · ~213 Wörter
 - `q_ed_again` — 71-q-ed.js:617 · ~114 Wörter
-- `q_ed_mood` — 71-q-ed.js:788 · ~128 Wörter
+- `q_ed_mood` — 71-q-ed.js:788 · ~126 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_ed_rift` → `q_ed_rift` 07:00–23:00

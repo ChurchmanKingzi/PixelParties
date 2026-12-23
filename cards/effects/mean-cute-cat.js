@@ -73,7 +73,6 @@
 
 const { eligibleSummonZones } = require('./_summon-eligibility');
 const { hasCardType } = require('./_hooks');
-const { loadCardEffect } = require('./_loader');
 
 const { ausgegrauteRestkarten } = require('./_target-dim-shared');
 const CARD_NAME = 'Mean Cute Cat';
@@ -101,15 +100,11 @@ function einsatzBuchen(inst, gs, delta) {
 // ─── ZIELE ───────────────────────────────────
 
 /** Gehoert dieser Schaden zu etwas, das nicht umgeleitet werden darf (Acid Vial & Co.)? */
-function nichtUmleitbar(source, extra) {
+function nichtUmleitbar(engine, source, extra) {
   if (extra) return true;
   if (!source) return false;
   if (source[REDIRECT_MARK]) return true;      // eigene Umleitung: nie zweimal
-  if (source.cannotBeRedirected) return true;
-  if (source.name) {
-    try { if (loadCardEffect(source.name)?.cannotBeRedirected) return true; } catch { /* unbekannte Quelle: normal */ }
-  }
-  return false;
+  return engine.schadenNichtUmleitbar(source);
 }
 
 /** Offene Kreaturen mit Level >= 3, die `pi` kontrolliert (ohne `ausser`, lebend, nicht gerade im Sterben). */
@@ -132,9 +127,9 @@ function kandidaten(engine, pi, ausser) {
   return out;
 }
 
-function hpVon(inst) {
+function hpVon(engine, inst) {
   const c = inst.counters || {};
-  return c.currentHp ?? c.maxHp ?? 0;
+  return c.currentHp ?? c.maxHp ?? engine._getCardDB()[inst.name]?.hp ?? 0;   // unverletzte Creatures ohne HP-Zähler: gedruckte HP
 }
 
 /** Bildschirmanker eines Schadensziels fuer die Animation. */
@@ -160,17 +155,17 @@ async function angebot(engine, pi, catInst, info) {
   const stirbt = info.amount >= info.fromHp;
   const meta = {
     amount: info.amount, fromHp: info.fromHp, fromIsHero: !!info.fromIsHero, fromLethal: stirbt,
-    survives: liste.some(k => hpVon(k) > info.amount), n: liste.length, pi,
+    survives: liste.some(k => hpVon(engine, k) > info.amount), n: liste.length, pi,
   };
   const einziger = liste.length === 1 ? liste[0] : null;
   const bestaetigt = await engine.promptGeneric(pi, {
     type: 'confirm',
     title: CARD_NAME,
     message: `${info.fromName} is about to take ${info.amount} damage from ${info.srcName}. Redirect that damage to `
-      + (einziger ? `${einziger.name} (${hpVon(einziger)} HP)?` : 'a level 3 or higher Creature you control?'),
+      + (einziger ? `${einziger.name} (${hpVon(engine, einziger)} HP)?` : 'a level 3 or higher Creature you control?'),
     ...(info.fromIsHero ? {} : { showCardLeft: info.fromName }),
     showCard: CARD_NAME,
-    warning: einziger && hpVon(einziger) <= info.amount ? `${einziger.name} will be defeated!` : undefined,
+    warning: einziger && hpVon(engine, einziger) <= info.amount ? `${einziger.name} will be defeated!` : undefined,
     confirmLabel: '🦇 Redirect!',
     cancelLabel: 'No',
     cancellable: true,
@@ -283,7 +278,7 @@ module.exports = {
       if (gueltig.length === 0) return [];
       const betrag = payload?.config?.catAmount || 0;
       const rang = (t) => {
-        const hp = t.cardInstance ? hpVon(t.cardInstance) : 0;
+        const hp = t.cardInstance ? hpVon(engine, t.cardInstance) : 0;
         return (hp > betrag ? 100000 : 0) + hp;       // Ueberlebende zuerst, dann die meisten HP
       };
       const bester = [...gueltig].sort((a, b) => rang(b) - rang(a))[0];
@@ -376,19 +371,20 @@ module.exports = {
         if (e.inst.zone !== 'support' || e.inst._deathResolved) continue;
         if ((e.inst.controller ?? e.inst.owner) !== pi) continue;            // „a target you control"
         if (!(e.amount > 0)) continue;
-        if (nichtUmleitbar(e.source, e[REDIRECT_MARK] || e.cannotBeRedirected)) continue;
+        if (nichtUmleitbar(engine, e.source, e[REDIRECT_MARK] || e.cannotBeRedirected)) continue;
         if (!((e.inst.counters?.currentHp ?? 0) > 0)) continue;
 
         const betrag = e.amount;
         const ziel = await angebot(engine, pi, cat, {
           amount: betrag, srcName: e.source?.name || 'an effect', fromName: e.inst.name,
-          fromHp: hpVon(e.inst), fromIsHero: false, ausser: e.inst,
+          fromHp: hpVon(engine, e.inst), fromIsHero: false, ausser: e.inst,
         });
         if (!ziel) continue;
 
         einsatzBuchen(cat, gs, -1);
         await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source: e.source });
         e.cancelled = true;
+        e._umgeleitet = true;
         await umleiten(engine, pi, cat, ziel, ankerKreatur(engine, e.inst),
           { amount: betrag, type: e.type, source: e.source, fromName: e.inst.name },
           { pierce: e.canBeNegated === false, cannotBeReduced: e.cannotBeReduced, isStatusDamage: e.isStatusDamage,
@@ -415,7 +411,7 @@ async function umleitungHeld(ctx, istTrue) {
   if (!(betrag > 0)) return;
   const seite = engine._findHeroOwner(hero);
   if (seite < 0 || engine.heroSideOf(seite, hero) !== pi) return;            // „a target you control"
-  if (nichtUmleitbar(ctx.source, ctx.cannotBeRedirected)) return;
+  if (nichtUmleitbar(engine, ctx.source, ctx.cannotBeRedirected)) return;
   if (einsaetzeUebrig(cat, gs) <= 0) return;
 
   const ziel = await angebot(engine, pi, cat, {
@@ -434,5 +430,5 @@ async function umleitungHeld(ctx, istTrue) {
   await umleiten(engine, pi, cat, ziel, ankerHeld(engine, hero),
     { amount: betrag, type: ctx.type, source: ctx.source, fromName: hero.name || 'Your Hero' },
     { pierce, cannotBeReduced: pierce || !!ctx.cannotBeReduced, isStatusDamage: ['burn', 'poison', 'status'].includes(ctx.type) || ctx.source?.name === 'Burn' || ctx.source?.name === 'Poison',
-      animType: null, sourceOwner: ctx.source?.owner ?? ctx.source?.controller ?? -1 });
+      animType: null, sourceOwner: ctx.source?.controller ?? ctx.source?.owner ?? -1 });
 }

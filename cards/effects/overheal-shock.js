@@ -84,11 +84,21 @@ function countUsableHealSources(engine, pi) {
 }
 
 const { candidateHosts, pickAttachmentHost, placeAttachment } = require('./_attachment-shared');
-const { heldSeite } = require('./_hooks');
+const { heldSeite, offeneSupportNamen } = require('./_hooks');
 const { opponentOfGs } = require('./_opp');   // Als Befund 29.9.: Brettseite geliehener Helden
 const CARD_NAME = 'Overheal Shock';
 
 const CARD_NAME_OHS = 'Overheal Shock';
+
+/** Wirt = ein Held, den ein Gegner KONTROLLIERT („a Hero your opponent controls", auch der eigene gestohlene), noch ohne Overheal Shock / `healReversed`. */
+function hostOpts(engine, pi) {
+  return {
+    sides: engine.gs.players.map((_, i) => i),
+    heroFilter: (h, hi, side) => !h.statuses?.healReversed
+      && engine.opponentsOf(pi).includes(engine.kontrolleurVonHeld(side, hi))
+      && !offeneSupportNamen(engine.gs, side, hi, engine).includes(CARD_NAME),
+  };
+}
 
 module.exports = {
   // Spielgestalter-Entscheidung 16.11.2026: trifft nur die Gegnerseite. Der Erste-Runden-Schutz des Gegners sperrt die Karte NICHT mehr (aktivierbar, die Wirkung verpufft) — die Markierung dient nur noch der CPU (`engine.nutzlosErsteRunde`: sie aktiviert sie nicht gegen den Geschuetzten).
@@ -140,8 +150,7 @@ module.exports = {
       // loeschen, waehrend die Karte in der Zone bleibt; nachlegen waere
       // dort genauso vergeblich).
       if (ps?.heroes?.[t.heroIdx]?.statuses?.healReversed) return true;
-      const zones = ps?.supportZones?.[t.heroIdx] || [];
-      return zones.some(slot => (slot || []).includes('Overheal Shock'));
+      return offeneSupportNamen(engine.gs, t.owner, t.heroIdx, engine).includes('Overheal Shock');
     };
     const heroEntries = targets.filter(t => t.type === 'hero');
     // Prefer heroes without OHS already.
@@ -165,12 +174,8 @@ module.exports = {
   // (`ignoreDropHints`). Mit dem Vertrag wurde der Held, auf den man zog,
   // sofort zum Ziel, und einen Wirker liess der Ziehweg nicht waehlen.
   spellPlayCondition(gs, pi, engine) {
-    const oi = opponentOfGs(gs, pi);
     // (Erste-Runden-Schutz: Spielgestalter-Entscheidung 16.11.2026 — spielbar, die Karte verpufft in `onPlay`: `equip_blocked`.)
-    const ops = gs.players[oi];
-    const heroFilter = (h, hi) => !h.statuses?.healReversed
-      && !(ops?.supportZones?.[hi] || []).some(slot => (slot || []).includes(CARD_NAME));
-    return candidateHosts(gs, pi, engine, { sides: [oi], heroFilter }).length > 0;
+    return candidateHosts(gs, pi, engine, hostOpts(engine, pi)).length > 0;
   },
   inherentAction(gs, pi, heroIdx, engine) {
     const seite = heldSeite(gs, pi, heroIdx);
@@ -281,33 +286,31 @@ module.exports = {
 
   hooks: {
     onPlay: async (ctx) => {
+      if (ctx._isMove) return;   // Umhängen (Loot the Princess, Inheritance Ceremony): die Karte liegt schon am neuen Wirt, `attachmentMovedToHost` setzt den Status
       const engine = ctx._engine;
       const gs = engine.gs;
       const pi = ctx.cardOwner;
       const ps = gs.players[pi];
       const heroIdx = ctx.cardHeroIdx;
-      const oi = engine.opponentOf(pi);
-      const ops = gs.players[oi];
 
       // ── Build targets: opponent heroes + their free support zones ──
       // v650: Wirt ueber den geteilten Anlege-Vorgang — GEGNERseite; Helden,
       // die schon healReversed tragen oder ein Overheal Shock haben, sind
       // keine Ziele (wie bisher).
-      const heroFilter = (h, hi) => !h.statuses?.healReversed
-        && !(ops.supportZones?.[hi] || []).some(slot => (slot || []).includes(CARD_NAME));
       const host = await pickAttachmentHost(ctx, CARD_NAME, {
-        sides: [oi], heroFilter,
+        ...hostOpts(engine, pi),
         ignoreDropHints: true,
         description: 'Attach Overheal Shock to a Hero your opponent controls. Healing on that Hero becomes damage.',
         confirmLabel: '⚡ Attach!', confirmClass: 'btn-danger',
       });
       if (!host) return;
       const targetHeroIdx = host.heroIdx, targetSlot = host.slotIdx;
-      const targetHero = ops.heroes[targetHeroIdx];
+      const oi = host.owner;   // Brettseite des Wirts (bei einem gestohlenen Helden nicht die des Gegners)
+      const targetHero = gs.players[oi]?.heroes?.[targetHeroIdx];
       if (!targetHero?.name || targetSlot === undefined) return;
 
       // ── First-turn protection: card is immediately discarded ──
-      if (gs.firstTurnProtectedPlayer != null && oi === gs.firstTurnProtectedPlayer) {
+      if (gs.firstTurnProtectedPlayer != null && engine.kontrolleurVonHeld(oi, targetHeroIdx) === gs.firstTurnProtectedPlayer) {
         engine.log('equip_blocked', { card: 'Overheal Shock', target: targetHero.name, reason: 'shielded' });
         // Card goes to caster's discard (server handles hand removal via _spellPlacedOnBoard = false)
         return;

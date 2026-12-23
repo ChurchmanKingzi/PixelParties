@@ -14,7 +14,12 @@
 
 const CARD_NAME = 'Rain of Spores';
 
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');
+
 module.exports = {
+  // „you cannot interact with your opponent's hand": unter der eigenen Sperre nicht spielbar (nicht erst stumm zurückkehren).
+  spellPlayCondition: (gs, pi) => !gegnerHandGesperrt(gs, pi),
+
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;
@@ -54,6 +59,7 @@ module.exports = {
       const borisEigen = engine.borisStapel(pi, { source: CARD_NAME, skipVoidsEffect: true });   // ★ W74c: Boris einmal für den eigenen Abwurf-Stapel
       // ★ Z4 (S03-23): die gerade aufloesende Rain of Spores liegt noch in `ps.hand`, ist aber keine Handkarte
       // mehr — nicht als eigener Abwurf waehlbar (sonst gaebe es den „+1"-Abwurf des Gegners gratis dazu).
+      await engine.withDiscardBatch(pi, { source: CARD_NAME }, async () => {   // EIN Vorgang (Cute Bunny)
       while (engine._handIndizesOhneAufloesende(ps).length > 0) {
         const eligible = engine._handIndizesOhneAufloesende(ps);
         const result = await engine.promptGeneric(pi, {
@@ -76,6 +82,7 @@ module.exports = {
         if (!ok) break;
         ownDiscarded++;
       }
+      });
 
       const oppToDiscard = ownDiscarded + 1;
       engine.log('rain_of_spores_resolve', {
@@ -98,6 +105,7 @@ module.exports = {
       if (cap > 0) {
         // Iterate cardGallery so the caster sees each remaining card
         // and picks one at a time (matches the reveal pacing).
+        await engine.abwurfStapel(oi, cap, { source: CARD_NAME }, async () => {   // EIN Vorgang (Cute Bunny)
         for (let n = 0; n < cap; n++) {
           if ((ops.hand?.length || 0) === 0) break;
           const cards = (ops.hand || []).map((cn, i) => ({
@@ -125,6 +133,7 @@ module.exports = {
             _skipHandInteractionCheck: true,   // W74c: das Ambush-Fenster lief schon oben (`fremdAbwurfEntfaellt`), nicht je Karte noch einmal
           });
         }
+        });
       }
 
       // Hand-lock for the rest of the turn — standard `handLocked`

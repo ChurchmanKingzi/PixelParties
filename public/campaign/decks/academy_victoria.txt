@@ -1,28 +1,40 @@
 === PIXEL PARTIES DECK ===
-Name: Null and Void
-Cover: Stranglehold
+Name: Pretty Things
+Cover: Moonlight Butterfly
 
 == HEROES ==
-Luna Pele, the Flame Dancer
-Null, the Mage Slayer
-Elana, the Rocky Rebel
+Beato, the Butterfly Witch
+Cute Princess Mary
+Thalia, the Fun Fairy
 
 == MAIN DECK ==
-4x Blade of the Frostbringer
-4x Blade of the Swamp Witch
-4x Blow of the Venom Snake
-4x Critical Strike
-2x Divine Gift of Fire
-8x Fighting
-3x Golden Ankh
-3x Magnetic Glove
-4x Quick Attack
-4x Stranglehold
-4x Tea
-3x Treasure Chest
-6x Wealth
-3x Wheels
-4x Whirlwind Strike
+2x Angelfeather Arrow
+2x Aurora Borealis
+4x Cute Bird
+4x Cute Bunny
+2x Cute Wings
+2x Glass Sword
+2x Golden Ankh
+2x Golden Apple
+2x Golden Wings
+4x Heal
+3x Healing Melody
+1x Heart-Shaped Bow, the Final Proof of Cuteness
+2x Light Ball
+1x Magic Amber
+1x Magic Amethyst
+3x Magic Arts
+1x Magic Cobalt
+1x Magic Emerald
+2x Magic Ruby
+1x Magic Sapphire
+1x Magic Topaz
+4x Moonlight Butterfly
+2x Pink Sky
+2x Rainbow's Arrow
+3x Shooting Star
+4x Support Magic
+2x Treasure Chest
 
 == POTION DECK ==
 

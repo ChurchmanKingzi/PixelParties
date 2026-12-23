@@ -32,7 +32,7 @@ function countPoisonedTargets(gs, engine) {
     for (const inst of engine.cardInstances) {
       if (inst.owner !== p || inst.zone !== 'support' || inst.faceDown) continue;
       const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
-      if (!cd || !hasCardType(cd, 'Creature')) continue;
+      if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // jedes vergiftete Ziel, auch Puppets
       if (inst.counters.poisoned) count++;
     }
   }
@@ -58,6 +58,7 @@ module.exports = {
 
   hooks: {
     // ── Effect 1: Decay Spell cost — inflict 2 Poison to own Hero ──
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     afterSpellResolved: async (ctx) => {
       const engine = ctx._engine;
       const gs = engine.gs;

@@ -113,10 +113,11 @@ module.exports = {
    *   wie bei Ladder to the Sky — die Instanz muss selbst umgezont
    *   werden.
    */
-  async resolve(engine, pi) {
+  async resolve(engine, pi, _selectedIds, _validTargets, opts = {}) {
     const gs = engine.gs;
     const ps = gs.players[pi];
     if (!ps) return { cancelled: true };
+    if (opts.alsKopie) return { ok: true };   // Copy Device spielt den Effekt: umgezont wird die Copy Device selbst (dort), nicht eine Prototypes auf der Hand
     const inst = engine.findCards({ owner: pi, zone: 'hand', name: CARD_NAME })[0];
     if (inst) {
       inst.zone = 'discard';
@@ -161,7 +162,9 @@ module.exports = {
     // ★ `basisOffset: -1` — die Trägerkarte liegt schon in der Ablage,
     //   der Alias soll also SOFORT zählen und nicht erst, wenn eine
     //   weitere Kopie dazukommt.
-    setzeAblageAlias(gs, pi, CARD_NAME, name, { basisOffset: -1, instId: inst.id });
+    //   Eingetragen unter dem GEDRUCKTEN Namen der Trägerkarte: eine Copy
+    //   Device, die gerade Prototypes ist, benennt SICH um.
+    setzeAblageAlias(gs, pi, inst.name, name, { basisOffset: -1, instId: inst.id });
     inst.counters = inst.counters || {};
     inst.counters._ftCopyOf = name;        // Kartenbild / Hover im Dialog
     inst.counters._identityExpiresTurn = gs.turn;
@@ -194,7 +197,7 @@ module.exports = {
     if (!inst) return;
     const besitzer = inst.originalOwner ?? inst.owner;
     const { loescheAblageAlias } = require('./_future-tech-shared');
-    loescheAblageAlias(gs, besitzer, CARD_NAME, inst.id);
+    loescheAblageAlias(gs, besitzer, inst.name, inst.id);
     delete inst.counters._ftCopyOf;
     await engine.runHooks('onFtAliasChanged', { playerIdx: besitzer, _skipReactionCheck: true });   // W16b (A03-futuretech-09)
     engine.log('ft_prototypes_expire', { player: gs.players[besitzer]?.username });

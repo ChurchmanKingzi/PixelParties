@@ -118,9 +118,14 @@ function targetsFor(engine, pi, heroIdx, kinds, heroes) {
  */
 async function sendCardsLoop(engine, pi, heroIdx, opts) {
   // W73d: Schutz-Menge für die Dauer der Schleife (Leafagami Snake lässt Abilities liegen — dieselbe Karte darf nicht mehrfach „bezahlen")
+  return mitLaubSchutz(engine, () => sendCardsLoopKern(engine, pi, heroIdx, opts));
+}
+
+/** Eigene Abwurf-Schleifen über Abilities (Weapon Absorption, Quest of the Chosen One): dieselbe Schutz-Menge — sonst wirft man eine von Leafagami Snake geschützte Karte endlos ab. */
+async function mitLaubSchutz(engine, fn) {
   const laubVorher = engine._laubGeschuetzt;
   engine._laubGeschuetzt = new Set();
-  try { return await sendCardsLoopKern(engine, pi, heroIdx, opts); }
+  try { return await fn(); }
   finally { engine._laubGeschuetzt = laubVorher; }
 }
 
@@ -177,6 +182,7 @@ async function sendCardsLoopKern(engine, pi, heroIdx, opts) {
     const ziel = ziele.find(z => z.id === gewaehlt[0]);
     if (!ziel?._send) continue;
     let weg = false;
+    const negiertVor = engine.zerstoerungenNegiert;
     if (ziel._send.kind === 'ability') {
       // v1335: `opts.sourceOwner` — wenn ein FREMDER Effekt den Spieler zum
       // Ablegen zwingt (Memory Wipe), ist der Verursacher dessen Besitzer.
@@ -187,6 +193,12 @@ async function sendCardsLoopKern(engine, pi, heroIdx, opts) {
       weg = await engine.sendBoardCardToDiscard(ziel.cardInstance || ziel._send.inst, { source: opts.cardName, sourceOwner: opts.sourceOwner ?? pi });
       if (weg) equipsSent++;
     }
+    // Blessing of the Sun hat den Effekt des Gegners negiert (die Karte liegt noch da, auch wenn `weg` für „bezahlt" steht): jede weitere Abfrage wäre wirkungslos.
+    if (opts.sourceOwner != null && opts.sourceOwner !== pi && engine.gs._blessingSchild?.[pi]) {
+      if (weg && ziel._send.kind === 'ability') abilitiesSent--; else if (weg) equipsSent--;
+      break;
+    }
+    if (engine.zerstoerungenNegiert > negiertVor) break;   // Enhanced Guard Dog hat den Effekt negiert: nicht noch einmal fragen
     if (!weg) continue;
     sent++;
     if (typeof opts.onSent === 'function') opts.onSent(ziel);
@@ -217,4 +229,4 @@ function cpuSendFallback(engine, promptData, { school, wantMore } = {}) {
   return pick ? [pick.id] : [];
 }
 
-module.exports = { sendables, abilityCardCount, targetsFor, sendCardsLoop, cpuSendFallback, permanentHeroes };
+module.exports = { mitLaubSchutz, sendables, abilityCardCount, targetsFor, sendCardsLoop, cpuSendFallback, permanentHeroes };

@@ -106,6 +106,9 @@ module.exports = {
       (rec.wegAusPlatz = rec.wegAusPlatz || []).push(`equip-${engine.physicalSide(weg)}-${weg.heroIdx}-${weg.zoneSlot}`);
     },
 
+    // „performs" gilt auch negiert (`_action-shared.js`): nach der Zielwahl negiert → „the same target(s)" sind bekannt, die Kopie ist möglich; in der Kette negiert → es gab keine Ziele, keine Kopie.
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),
+    afterAttackPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),
     afterSpellResolved: async (ctx) => {
       const inst = ctx.card;
       if (!inst || inst.zone !== 'support' || inst.faceDown) return;
@@ -115,6 +118,8 @@ module.exports = {
       if (gs._klonKopie) return;                                       // eine Kopie löst keine Kopie aus
       const rec = gs._klonAufnahme;
       if (!rec || rec.name !== ctx.spellName) { dbg('keine Aufzeichnung ' + ctx.spellName); return; }                  // nur Würfe über den normalen Spielweg tragen eine Aufzeichnung
+
+      if (ctx.wurdeNegiert && !rec.eintraege.some(e => e.ids.length > 0)) { dbg('negiert, Ziele unbekannt'); return; }
 
       // ── der „corresponding Hero" hat gewirkt ──
       const feld = engine.physicalSide(inst);                           // Brettseite des Klons = Reihe seines Helden

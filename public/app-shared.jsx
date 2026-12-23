@@ -2913,6 +2913,11 @@ window.playSFXForStatus = playSFXForStatus;
 // the right sound, so we only map the ones that are animation-only or need
 // a distinctive layer (e.g. orbital laser pitched down).
 const ZONE_ANIM_SFX = {
+  // Kazena, the Storming Rebel (app-fx-134): zwei Böen, die zweite trägt die Windhose weiter
+  wind_burst: [
+    { name: 'elem_wind', opts: { rate: 0.9, volume: 0.9, category: null } },
+    { name: 'elem_wind', opts: { rate: 1.1, volume: 0.6, delay: 700, category: null, dedupe: 0 } },
+  ],
   // v1421: Doom Counter auf die Doom Clock — schwerer Uhrzeiger-Tick.
   doom_counter:            { name: 'doom_tick', opts: { volume: 1.5 } },
   // Land Sharks (v785): das Zuschnappen des Gebisses. Einen eigenen
@@ -6111,8 +6116,11 @@ const ppFunnel = (() => {
 window.ppFunnel = ppFunnel;
 ppFunnel.hit();
 
+// Laeuft das Spiel in einem iframe (z. B. eingebettet auf itch.io)? Dann sagt der Client es dem Server (Cookies muessen dort SameSite=None/Partitioned sein, server.js cookieOpts).
+const PP_EINGEBETTET = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+window.PP_EINGEBETTET = PP_EINGEBETTET;
 async function api(path, opts = {}) {
-  const headers = { 'Content-Type': 'application/json', ...ppFunnel.headers() };
+  const headers = { 'Content-Type': 'application/json', ...ppFunnel.headers(), ...(PP_EINGEBETTET ? { 'x-pp-embedded': '1' } : {}) };
   if (window.AUTH_TOKEN) headers['x-auth-token'] = window.AUTH_TOKEN;
   // Sprache mitschicken, wo der Server E-Mails verschickt (Anmeldung, Code erneut senden, Passwort, E-Mail-Adresse): data/i18n, server.js normLang
   if (typeof opts.body === 'string' && window.PP_I18N && /^\/(auth\/|profile\/email\/request)/.test(path)) {
@@ -6738,12 +6746,12 @@ function hasNicolasHero(deck) {
 // "The Sacred Jewel" deck-building clause: "If you have 4 copies of this
 // card in your deck, your deck may contain 5 copies of every Artifact."
 // Returns true when the deck currently has ≥ 4 copies of The Sacred Jewel
-// anywhere (main + potion + side + heroes — though it'll only be in main
-// or side in practice). When active, every Artifact's per-card cap is
+// (main + potion + heroes; the Side Deck does not count, Spielgestalter
+// 23.12.2026). When active, every Artifact's per-card cap is
 // raised by one (4 → 5), including The Sacred Jewel itself.
 const SACRED_JEWEL = 'The Sacred Jewel';
 function hasSacredJewelArtifactBonus(deck) {
-  return countInDeck(deck, SACRED_JEWEL) >= 4;
+  return countInDeck(deck, SACRED_JEWEL, 'side') >= 4;   // „in your deck": ohne Side Deck (Spielgestalter 23.12.2026)
 }
 
 // „The Sacred Blade": „If you have 4 copies of this card in your deck, your
@@ -6752,7 +6760,7 @@ function hasSacredJewelArtifactBonus(deck) {
 const SACRED_BLADE = 'The Sacred Blade';
 const SACRED_BLADE_TYPES = new Set(['Attack', 'Spell', 'Creature']);
 function hasSacredBladeBonus(deck) {
-  return countInDeck(deck, SACRED_BLADE) >= 4;
+  return countInDeck(deck, SACRED_BLADE, 'side') >= 4;
 }
 
 // „The Sacred Mirror": „If you have 4 copies of this card in your deck, your
@@ -6760,7 +6768,7 @@ function hasSacredBladeBonus(deck) {
 // haben (sonst genau 60). Cube-Decks haben ihre eigene Groesse.
 const SACRED_MIRROR = 'The Sacred Mirror';
 function hasSacredMirrorBonus(deck) {
-  return countInDeck(deck, SACRED_MIRROR) >= 4;
+  return countInDeck(deck, SACRED_MIRROR, 'side') >= 4;
 }
 function mainDeckMax(deck) {
   if (isCubeDeck(deck)) return CUBE_SIZE;
@@ -6808,42 +6816,7 @@ function hasCeciliaCopyBonus(deck) {
 // jedes Artefakt mit Archetyp „Spices" und diesem Satz traegt seine
 // Namen in Anfuehrungszeichen. Ein sechstes Gewuerz wirkt damit von
 // selbst, ohne Code-Aenderung.
-const SPICE_ARCHETYPE = 'Spices';
-const SPICE_TEXT_RE = /for every 2 copies of this card in your deck, your deck may contain a copy of ([^.]+)/i;
-const POTION_BASE_MAX = 2;
-let _spiceTable = null;
-function spiceTable() {
-  if (_spiceTable) return _spiceTable;
-  const db = window.CARDS_BY_NAME || {};
-  const namen = Object.keys(db);
-  if (namen.length === 0) return {};          // DB noch nicht geladen — nicht merken
-  const out = {};
-  for (const n of namen) {
-    const c = db[n];
-    if (!c || c.cardType !== 'Artifact' || c.archetype !== SPICE_ARCHETYPE) continue;
-    const m = SPICE_TEXT_RE.exec(String(c.effectEn || c.effect || '').replace(/\s+/g, ' '));
-    if (!m) continue;
-    const freigaben = (m[1].match(/"([^"]+)"/g) || [])
-      .map(s => s.slice(1, -1))
-      .filter(name => db[name]);
-    if (freigaben.length > 0) out[c.name] = freigaben;
-  }
-  _spiceTable = out;
-  return out;
-}
-
-// „Zamorin, the Spice Rajah": „Every \"Secret Spice\" Artifact you add to
-// your deck during deck building counts as two copies of itself for its
-// own effect." Erkannt wird er ueber den Archetyp „Spices" auf einem
-// HELDEN im Team — und zwar bewusst so: der Teilstring „Secret Spice"
-// traefe nach der Namensbezug-Regel nur den „Secret Spice Jar", nicht
-// „Secret Blue Spice" & Co. Gemeint ist ersichtlich die ganze Reihe.
-function hasSpiceRajah(deck) {
-  return (deck?.heroes || []).some(h => {
-    const c = h?.hero && window.CARDS_BY_NAME[h.hero];
-    return !!c && c.cardType === 'Hero' && c.archetype === SPICE_ARCHETYPE;
-  });
-}
+// Die Rechnung steht in public/potion-deck-clauses.js (Deckbau und Seitenwechsel, Server wie Client).
 
 /** Kopien dieses Namens im MAIN Deck (die Gewuerz-Plaetze gelten nur dort). */
 function countInMainDeck(deck, cardName) {
@@ -6856,23 +6829,9 @@ function countInMainDeck(deck, cardName) {
  * Gewuerz im Deck. Gedeckelt durch die normale 2-Kopien-Grenze.
  */
 function spiceMainDeckAllowance(deck, potionName) {
-  const tabelle = spiceTable();
-  const spices = Object.keys(tabelle).filter(s => tabelle[s].includes(potionName));
-  if (spices.length === 0) return 0;
-  const faktor = hasSpiceRajah(deck) ? 2 : 1;
-  let plaetze = 0;
-  for (const spice of spices) {
-    const pool = Math.floor((countInDeck(deck, spice) * faktor) / 2);
-    if (pool <= 0) continue;
-    let belegt = 0;
-    for (const andere of tabelle[spice]) {
-      if (andere === potionName) continue;
-      belegt += countInMainDeck(deck, andere);      // nur das Main Deck zaehlt
-    }
-    plaetze += Math.max(0, pool - belegt);
-  }
-  return Math.min(POTION_BASE_MAX, plaetze);
+  return PDC.spiceAllowance(deck, potionName, window.CARDS_BY_NAME || {});
 }
+window.spiceMainDeckAllowance = spiceMainDeckAllowance;
 
 /** Darf diese Potion (noch) ins MAIN Deck? Nicolas oeffnet es fuer alle. */
 function potionAllowedInMainDeck(deck, potionName) {
@@ -6893,16 +6852,7 @@ function potionAllowedInMainDeck(deck, potionName) {
  * Vorrat des Gewuerzes nie ueberschreiten.
  */
 function spiceExemptMainPotions(deck) {
-  const tabelle = spiceTable();
-  const namen = new Set();
-  for (const s of Object.keys(tabelle)) for (const p of tabelle[s]) namen.add(p);
-  let frei = 0;
-  for (const p of namen) {
-    const imMain = countInMainDeck(deck, p);
-    if (imMain <= 0) continue;
-    frei += Math.min(imMain, spiceMainDeckAllowance(deck, p));
-  }
-  return frei;
+  return PDC.spiceExempt(deck, window.CARDS_BY_NAME || {});
 }
 
 /** Potions, die gegen die 15er-Grenze zaehlen (Gewuerz-Plaetze ausgenommen). */
@@ -7016,7 +6966,7 @@ function getCardMax(deck, cardName) {
   // Potions: 2 Kopien über Main- und Potion-Deck zusammen. Die
   // Gewürz-Klausel ändert daran NICHTS — sie entscheidet nur, ob eine
   // Potion überhaupt ins MAIN Deck darf (siehe canAddCard).
-  if (ct === 'Potion') return POTION_BASE_MAX;
+  if (ct === 'Potion') return PDC.POTION_BASE_MAX;
   if (ct === 'Ability') return Infinity;
   // Erst die Sonderklauseln sammeln, dann die grosszuegigste nehmen —
   // so schliessen zwei Erlaubnisse einander nicht aus.
@@ -7219,7 +7169,8 @@ function trimOverLimitCopies(deck) {
       const ohneDiese = { ...out, mainDeck: out.mainDeck.filter((_, j) => j !== i) };
       if (countInMainDeck(ohneDiese, name) < spiceMainDeckAllowance(ohneDiese, name)) continue;
       out.mainDeck.splice(i, 1);
-      if (out.potionDeck.length < 15) out.potionDeck.push(name);
+      // Mit Pinta oder Chaos-Diamond ist das Potion Deck anderen Karten vorbehalten: die Potion fällt dann heraus.
+      if (out.potionDeck.length < 15 && potionDeckAccepts(out, window.CARDS_BY_NAME[name])) out.potionDeck.push(name);
     }
   }
   return out;
@@ -8070,10 +8021,44 @@ window.PixelIcon = PixelIcon;
 //  Maske kommen ueber `klasse` (`pp-glanz--logo` maskiert auf die
 //  Buchstaben des Schriftzugs).
 // ═══════════════════════════════════════════════════════════════════
+// ★ Glatter Glanz (Release-Feinschliff): Die Fahrt des Bandes ist in style.css schon eine 30-Hz-Stufenfolge (`ppGlanzFahrt*`, steps(N), N = 40 % der Dauer x 30).
+// Damit die Pixel-Pipeline (pixel-anim.js `istKonform`) sie UNANGETASTET laesst, muessen Start und Ziel Pixelwerte sein (Prozent kann sie nicht lesen und
+// backte die Fahrt dann auf nur ~7 Positionen/s ab = das Ruckeln). Hier wird der Weg einmal in Pixel umgerechnet — mit ganzzahliger Schrittweite je Bild
+// (jede Stufe springt um ganze Pixel) — und als `--band-from`/`--band-to` am Band gesetzt. Aendert sich die Groesse des Wirts, startet die Fahrt neu.
 function GlanzBand({ klasse }) {
+  const bandRef = useRef(null);
+  useLayoutEffect(() => {
+    const band = bandRef.current, host = band && band.parentElement;
+    if (!band || !host) return undefined;
+    let von = null, bis = null, letzteBreite = 0, erste = true;
+    const messen = () => {
+      const bw = band.offsetWidth;                                   // Bandbreite in Layout-px (vom Zoom der Oberflaeche unabhaengig, wie translate)
+      if (!bw) return;
+      const cs = getComputedStyle(band);
+      if (von === null) {                                            // Prozentwerte aus dem Stylesheet (--band-from/-to), nur einmal lesen
+        von = parseFloat(cs.getPropertyValue('--band-from'));
+        bis = parseFloat(cs.getPropertyValue('--band-to'));
+        if (!Number.isFinite(von) || !Number.isFinite(bis)) { von = null; return; }
+      }
+      const d = cs.animationDuration, dauer = parseFloat(d) * (/ms\s*$/.test(d) ? 0.001 : 1);
+      const n = Math.max(1, Math.round(dauer * 0.4 * 30));           // Stufen der Fahrt (muss zu den Keyframes in style.css passen)
+      const schritt = Math.max(1, Math.round((bis - von) / 100 * bw / n));
+      const a = Math.round(von / 100 * bw);
+      band.style.setProperty('--band-from', a + 'px');
+      band.style.setProperty('--band-to', (a + schritt * n) + 'px');
+      if (!erste && Math.abs(bw - letzteBreite) >= 1) {              // Groesse hat sich geaendert: Animation neu anlegen (die alte ist schon gebacken)
+        band.style.animation = 'none'; void band.offsetWidth; band.style.animation = '';
+      }
+      letzteBreite = bw; erste = false;
+    };
+    messen();
+    let ro = null;
+    try { ro = new ResizeObserver(() => messen()); ro.observe(host); } catch (e) { /* ohne ResizeObserver bleibt der erste Wert */ }
+    return () => { if (ro) ro.disconnect(); };
+  }, []);
   return (
     <span className={'pp-glanz' + (klasse ? ' ' + klasse : '')} aria-hidden="true">
-      <span className="pp-glanz-band" />
+      <span className="pp-glanz-band" ref={bandRef} />
     </span>
   );
 }
@@ -9314,7 +9299,7 @@ window.hasSacredJewelArtifactBonus = hasSacredJewelArtifactBonus;
 
 /**
  * Check if a card's TYPE is compatible with a deck section.
- * Only checks type rules (Hero→hero, Potion→potion/main-with-Nicolas, Token→nowhere).
+ * Only checks type rules (Hero→hero, Potion→potion/main-with-Nicolas-or-Spice, Token→nowhere).
  * Does NOT check copy limits, deck size, or other quantity constraints.
  * Used by both the deck builder and side-deck phase for rule validation.
  * When adding new card effects that modify deckbuilding rules, update THIS function
@@ -9328,7 +9313,7 @@ function canCardTypeEnterSection(deck, cardName, section) {
   if (ct === 'Token') return false;
   if (section === 'main') {
     if (ct === 'Hero') return false;
-    if (ct === 'Potion') return hasNicolasHero(deck);
+    if (ct === 'Potion') return hasNicolasHero(deck) || spiceMainDeckAllowance(deck, cardName) > 0;   // Nicolas oder ein Gewuerz-Platz
     return true;
   }
   if (section === 'potion') {
@@ -9593,6 +9578,12 @@ const CROSS_SIDE_BADGE = {
   tooltip: 'Foreign Ground: This Creature was summoned with a borrowed Hero. '
     + 'It sits in that Hero\'s Support Zone on the opposing board, but it is '
     + 'permanently controlled by its summoner.',
+  jeKarte: {
+    'Pollution Token': 'Foreign Ground: This Pollution Token was placed by the other player. '
+      + 'It reduces the max hand size of the player who placed it, not of the player whose side it is on.',
+    'Fern, the Liberated Fairy': 'Foreign Ground: Fern protects the Hero he is equipped to, but he is still controlled by the other player. '
+      + 'Only that player can unequip him, and he returns under their control.',
+  },
 };
 
 /**
@@ -10067,7 +10058,7 @@ function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isO
   // sie stehen in der rechten Spalte (`BuffColumn`, Prop `statuses`),
   // nicht mehr hier in der Status-Spalte.
   if (c.crossSideControlled != null) {
-    badges.push({ key: 'crossSide', icon: CROSS_SIDE_BADGE.icon, tooltip: CROSS_SIDE_BADGE.tooltip, big: true });
+    badges.push({ key: 'crossSide', icon: CROSS_SIDE_BADGE.icon, tooltip: CROSS_SIDE_BADGE.jeKarte[cardName] || CROSS_SIDE_BADGE.tooltip, big: true });
   }
   // ★ v1364 (Als Vorgabe): Untargetable (Butterfly Cloud) ist ein BUFF —
   // er steht in der rechten Spalte (`BuffColumn`), nicht mehr hier.
@@ -11080,6 +11071,7 @@ function useCardTooltip(opts) {
         try {
           const unterZeiger = document.elementsFromPoint(pos.x, pos.y) || [];
           if (unterZeiger.some(el => el.matches?.(basisSelektor) || el.closest?.(basisSelektor))) return;
+          if (_tbHighlightTipp(pos.x, pos.y)) return;   // Zeiger auf dem Highlight einer Textbox (ragt über die echte Karte hinaus)
         } catch { /* weiter: abraeumen */ }
       }
       setTooltipCard(null);
@@ -11526,6 +11518,30 @@ const TACKLE_VORLAUF_MS = 1300;
 // Tutorials schlucken die Beruehrung (touchstart/touchend, preventDefault) — der Tooltip wird deshalb hier gesetzt, nicht von der Karte.
 // Gilt nur fuer Beruehrungen; Mausklicks blaettern wie bisher (am Desktop gibt es den Hover-Tooltip).
 const _tbKarte = { tip: null, x: 0, y: 0 };
+// ★ Hover (Desktop) und Tipp (Handy) auf das HIGHLIGHT selbst: der Klon nimmt keine Zeigerereignisse an (Klicks und das Mitwachsen der Handkarte gehören dem Original darunter), ist bei Handkarten
+// aber rund 50 % größer als das Original — auf dem überstehenden Teil kam kein Tooltip (Spielgestalter 22.12.2026). Die TextBox legt hier ab, welcher Klon welche Karte zeigt; gefragt wird nach der Lage.
+const _tbHl = { liste: [], x: -1, y: -1 };
+if (typeof window !== 'undefined') window.addEventListener('mousemove', (e) => { _tbHl.x = e.clientX; _tbHl.y = e.clientY; }, { capture: true, passive: true });
+function _tbZielTipp(ziel) {
+  if (!ziel || !ziel.isConnected) return null;
+  if (ziel._ppTip) return ziel._ppTip;
+  if (ziel.querySelectorAll('.board-zone').length > 1) return null;   // ganze Reihe/Seite: gleich groß wie das Original, dort greift der gewöhnliche Hover
+  for (const k of ziel.querySelectorAll('.board-card')) if (k._ppTip) return k._ppTip;
+  return null;
+}
+/** Tooltip-Daten der gehighlighteten Karte an dieser Bildschirmstelle (oberster Klon zuerst) oder null. */
+function _tbHighlightTipp(x, y) {
+  let best = null, bz = -Infinity;
+  for (const h of _tbHl.liste) {
+    const el = document.querySelector(`.textbox-overlay [data-tb-hl-nr="${h.nr}"]`);
+    if (!el) continue;
+    const q = el.getBoundingClientRect();
+    if (x < q.left || x > q.right || y < q.top || y > q.bottom || h.z < bz) continue;
+    const tip = _tbZielTipp(h.ziel);
+    if (tip) { best = tip; bz = h.z; }
+  }
+  return best;
+}
 function _tbKartenTipp(t) {
   const k = t && t.closest && t.closest('.board-card, .hand-slot, .hand-card');
   if (!k) return null;
@@ -11538,9 +11554,10 @@ function _tbKarteHinweisWeg() {
 /** true = die Beruehrung gehoert einer Karte (kein Weiterblaettern). */
 function tbKartenTippEreignis(e) {
   if (e.type === 'touchstart') {
-    const tip = _tbKartenTipp(e.target);
-    if (!tip) { _tbKarte.tip = null; return false; }
     const t = e.touches && e.touches[0];
+    const aufBox = !!(e.target && e.target.closest && e.target.closest('.textbox'));
+    const tip = (t && !aufBox && _tbHighlightTipp(t.clientX, t.clientY)) || _tbKartenTipp(e.target);
+    if (!tip) { _tbKarte.tip = null; return false; }
     _tbKarte.tip = tip; _tbKarte.x = t ? t.clientX : 0; _tbKarte.y = t ? t.clientY : 0;
     window._ppTbTouchAt = Date.now();
     return true;
@@ -11798,6 +11815,23 @@ function TextBox() {
     const rects = [];
     const aufraeumen = [];
     let abgebrochen = false;
+    // Heldenfiguren gehighlighteter Zonen fahren ein wie beim Hovern (Spielgestalter 22.12.2026; app-board.jsx, `data-tb-figur-weg`): der Klon zeigt nur die
+    // Karte, die Figur dahinter ragte sonst hervor. Schon vor der Kamerafahrt gesetzt, damit sie zwischen zwei Seiten mit demselben Ziel nicht auftaucht.
+    const figurZonen = new Set();
+    for (const h of hl) {
+      const sel = typeof h === 'string' ? h : h.selector;
+      if (sel) document.querySelectorAll(sel).forEach(tr => {
+        if (tr.closest('.textbox-overlay')) return;
+        const zone = tr.closest('.board-zone');
+        (zone ? [zone] : [...tr.querySelectorAll('.board-zone')]).forEach(z => figurZonen.add(z));
+      });
+    }
+    figurZonen.forEach(z => z.setAttribute('data-tb-figur-weg', '1'));
+    if (figurZonen.size && window.ppFigurenPruefen) window.ppFigurenPruefen();
+    aufraeumen.push(() => {
+      figurZonen.forEach(z => z.removeAttribute('data-tb-figur-weg'));
+      if (figurZonen.size && window.ppFigurenPruefen) window.ppFigurenPruefen();
+    });
     // ★ Tutorial auf dem Handy: gehighlightete Karten, die das Brett nicht im Ausschnitt hat, holt die Kamera erst ins Bild
     // (app-board.jsx, ppTutorialCamFokus); die Highlight-Klone werden erst NACH der Fahrt vermessen. Waehrenddessen stehen keine
     // Klone der Vorseite mehr da (sie wuerden an alter Stelle haengen). Ohne Fahrt (Desktop, schon sichtbar) misst es sofort wie bisher.
@@ -11842,12 +11876,16 @@ function TextBox() {
           // (`data-tb-an`, CSS) — der Rest wird ausgegraut. So liegt die ganze
           // Phasenleiste ueber dem Schleier und nur die genannten Kaesten leuchten.
           let html = el.outerHTML;
+          // `huelle: ['klasse-a', 'klasse-b']` (aeusserster Vorfahr zuerst): der Klon steht im Overlay, Stile, die an Vorfahren haengen (z. B. Hauptmenue-Knoepfe:
+          // `.main-menu-screen .menu-buttons .menu-nav-btn`), wuerden dort nicht greifen. Die Huelle baut diese Vorfahren unsichtbar (`display: contents`) nach.
+          const huelle = typeof h === 'object' && Array.isArray(h.huelle) ? h.huelle : null;
           const an = typeof h === 'object' && Array.isArray(h.an) ? h.an : null;
           if (an && an.length) {
             const kopie = el.cloneNode(true);
             an.forEach(a => kopie.querySelectorAll(a).forEach(n => n.setAttribute('data-tb-an', '1')));
             html = kopie.outerHTML;
           }
+          if (huelle && huelle.length) html = huelle.map((c) => '<div class="' + c + '" style="display:contents">').join('') + html + huelle.map(() => '</div>').join('');
           // Phasenleiste (nicht auf dem Handy — dort ist sie schon so gross wie moeglich): waehrend des Highlights groesser dargestellt
           const phasenleiste = !(window.ppIsPhone && window.ppIsPhone()) && !!(el.closest && (el.matches('.phase-column') || el.closest('.phase-column')));
           const basis = { pulse, vars, handkarte: el !== treffer, phasenleiste, stapel: Number.isFinite(z) ? z : 0, html, ziel: el };
@@ -11898,6 +11936,30 @@ function TextBox() {
     else messen();
     return () => { abgebrochen = true; aufraeumen.forEach(f => f()); document.body.removeAttribute('data-tb-hl'); };
   }, [pages, pageIdx]);
+
+  // Tooltip der gehighlighteten Karte beim Hovern über das Highlight (s. `_tbHl`). Läuft nach den Hover-Ereignissen der echten Karten (mouseenter/-leave kommen vor mousemove) und hat das letzte Wort,
+  // solange der Zeiger auf dem Klon steht; danach gilt wieder, was unter dem Zeiger liegt.
+  _tbHl.liste = highlightRects.map((h, i) => ({ nr: i, ziel: h.ziel, z: h.stapel + (h.hover ? 1000 : 0) + (h.handkarte ? 500 : 0) }));
+  useEffect(() => {
+    if (!opts || !highlightRects.length) return undefined;
+    let an = false;
+    const setzen = (tip) => { if (window._boardTooltipSetter) window._boardTooltipSetter(tip); if (tip) window._boardTooltipLast = tip; };
+    const pruefen = (ziel) => {
+      if (Date.now() - (window._ppTbTouchAt || 0) < 1000) return;   // Fingertipp: `tbKartenTippEreignis`
+      const { x, y } = _tbHl;
+      const tip = x < 0 || (ziel && ziel.closest && ziel.closest('.textbox, .modal-overlay-ueber-textbox')) ? null : _tbHighlightTipp(x, y);
+      if (tip) { an = true; setzen(tip); } else if (an) { an = false; setzen(_tbKartenTipp(ziel)); }
+    };
+    const unterZeiger = () => (_tbHl.x < 0 ? null : document.elementFromPoint(_tbHl.x, _tbHl.y));
+    const zug = (e) => pruefen(e.target);
+    window.addEventListener('mousemove', zug, { passive: true });
+    const warten = setTimeout(() => pruefen(unterZeiger()), 260);   // das Highlight erscheint unter einem ruhenden Zeiger (nach dem Wachsen der Handkarte, .24 s)
+    return () => {
+      clearTimeout(warten);
+      window.removeEventListener('mousemove', zug);
+      if (an) setzen(_tbKartenTipp(unterZeiger()));
+    };
+  }, [opts, pageIdx, highlightRects.length]);
 
   const handleAdvance = useCallback(() => {
     if (!opts || fading || vorlaufRef.current) return;
@@ -12005,7 +12067,8 @@ function TextBox() {
     const AUSNAHME = '.textbox, .textbox-overlay, .modal-overlay, .game-hand-topright';
     const sperren = (e) => {
       const t = e.target;
-      if (!t || !t.closest || !t.closest(GESPERRT) || t.closest(AUSNAHME)) return;
+      // Tutorial-Duell der Academy: Rückfragen des Spiels (Ziel wählen, Ja/Nein) stehen dort schon offen, während Rowan denkt — alles außer der Textbox ist gesperrt
+      if (!t || !t.closest || !(window._currentTutorialNum === 'academy' || t.closest(GESPERRT)) || t.closest(window._currentTutorialNum === 'academy' ? '.textbox, .textbox-overlay, .modal-overlay-ueber-textbox, .game-hand-topright' : AUSNAHME)) return;
       if (fensterDarueber()) return;
       e.stopPropagation();
       if (e.stopImmediatePropagation) e.stopImmediatePropagation();
@@ -12095,7 +12158,7 @@ function TextBox() {
       {highlightRects.map((h, i) => {
         const gedreht = h.flat && (h.drehung != null || h.handkarte);
         const inner = (
-          <div className={'textbox-highlight' + (h.pulse ? ' textbox-highlight-pulse' : '') + (h.handkarte ? ' textbox-highlight-hand' : '') + (h.phasenleiste ? ' textbox-highlight-phase' : '')}
+          <div data-tb-hl-nr={i} className={'textbox-highlight' + (h.pulse ? ' textbox-highlight-pulse' : '') + (h.handkarte ? ' textbox-highlight-hand' : '') + (h.phasenleiste ? ' textbox-highlight-phase' : '')}
             style={{ ...(gedreht
               ? { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', pointerEvents: 'none' }
               : h.flat

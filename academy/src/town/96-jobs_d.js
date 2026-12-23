@@ -15,7 +15,7 @@
 //   Tag 36:  d_referee (Ansel, Windmühle, sonntags; nur nach mill_fixed), d_cows (Hattie, Hof), d_oru (Madame Oru, Night Market)
 //   Tag 43:  d_shearing (Morwenna, nur Zettel, mit Baylee; High Meadow), d_jory (Jory, Blue Boatshed)
 //   Tag 50:  d_labels (Finnian und Edda, Honey Hollow), d_route (Wilf, Gate Hill → Foothills → River Run → Works Road; nur nach
-//            cart_ok), d_menu (Marisol, Noodle Bar)
+//            pass_got), d_menu (Marisol, Noodle Bar)
 //   Tag 57:  d_ships (Halvard, nur Zettel; Cliff Walk → seine Tür auf den Terraces), d_sketches (Ilse, nur Zettel; Cliff Walk)
 //   Tag 64:  d_cup (Imogen, Harbor Cup samstags), d_smoker (Finnian, Bienenstöcke), d_toll (Petra, Zollhäuschen an der Toll Bridge)
 //   Tag 71:  d_cabinet (Gus, Coin-Op Cove), d_cellar (Rosalind, Drowned Anchor)
@@ -79,7 +79,7 @@ scene("job_d_crate", { steps: [
   N("Outside the tackle shop a wooden crate sits on a bed of wet net, dripping. Stenciled on its side, half scraped off: …ILEY CARD CO. · FRAGILE. [[hob|The old man with the glass eye]] is sitting on it."),
   SAY("hob", "\"Came up off the bar at dawn. Forty fathoms. No, fifteen. A crate, anyway, and a crate full of cards, and nobody in the harbor knows a Common from a cod.\""),
   N("Inside: sleeved cards in rotten boxes, loose cards stuck together, and one tin box that kept the sea out. You lay everything on the net in three piles: dry, savable, gone."),
-  SAY("hob", "\"There was a ship called the Bonny Kate went down off the bar with a whole card shop's stock aboard. Ninety years ago. Or it fell off a mainland ferry last Tuesday. Either way, it's a good story.\""),
+  SAY("hob", "\"There was a ship called the Bonny Kate went down off the bar with a whole card shop's stock aboard. Twenty years ago. Or it fell off a mainland ferry last Tuesday. Either way, it's a good story.\""),
   N("In the tin box, under a layer of wax paper, is one card in a hard case. Its foil still catches the light. Hob's good eye is on you, and so, somehow, is the other one."),
   { choice: [
     { text: "\"This one's worth real money, Hob. Keep it.\"", steps: [ME("\"This one is worth real money. Keep it somewhere dry.\""),
@@ -132,8 +132,8 @@ scene("job_d_tamsin", { steps: [
   N("[[tamsin|The old woman on the harbor bench]] has a green glass bottle in her lap, crusted with barnacles. A gull in a very upright posture stands beside her like a butler."),
   SAY("tamsin", "\"Sit. The Admiral won't peck. Today.\" She pulls a curl of paper from the bottle. \"Fifty-one years I've played one game of cards with somebody I've never met. By bottle. One move a year, if the currents are kind.\""),
   SAY("tamsin", "\"My eyes have gone small. The move's written small. Read it to me.\""),
-  N("The paper is a hand-drawn board: three Heroes on each side, cards in pencil, and in fresh ink at the bottom: 'Pinta, the Singing Ship. Your move, whoever you are. — S.'"),
-  SAY("tamsin", "\"Pinta! The cheek of it.\" She laughs until the Admiral looks embarrassed. \"Now. What do I answer?\""),
+  N("The paper is a hand-drawn table: two hands of ordinary cards in pencil, one face up and one face down, and in fresh ink at the bottom: 'Queen of hearts. Your move, whoever you are. — S.'"),
+  SAY("tamsin", "\"The queen! The cheek of it.\" She laughs until the Admiral looks embarrassed. \"Now. What do I answer?\""),
   { choice: [
     { text: "\"Something patient. Make them wait another year.\"", steps: [ME("\"Something patient. Hold back, and make them wait another year to see what you're doing.\""),
       SAY("tamsin", "\"Patient. At eighty-eight.\" She snorts. \"All right. You're right. It's the only advantage I've got left: I've got more years of waiting in me than they think.\""), { set: { d_pick: 1 } }] },
@@ -145,7 +145,8 @@ scene("job_d_tamsin", { steps: [
   ] },
   N("You write it out in your clearest hand. She rolls it, corks the bottle and hands it to you. You walk to the end of the harbor wall and throw it as far as you can into the outgoing tide."),
   { time: 60 },
-  SAY("tamsin", "\"Twelve. And a card for your trouble, and one of the empty bottles; I've a shed full. Who knows? Maybe you'll start a game of your own.\""),
+  SAY("tamsin", "\"Twelve. And one of the empty bottles; I've a shed full. Who knows? Maybe you'll start a game of your own.\""),
+  N("There is a card rolled up in the bottle already. She lets you find that out for yourself."),
   ...J.PAY("d_tamsin")
 ] });
 
@@ -251,10 +252,11 @@ scene("job_d_scores", { steps: [
       N("Dunstan puts down his plane. For a while he measures the window frame with his eyes, then the door."),
       SAY("dunstan", "\"Nine turns. She had me on the ninth. I knew it, she knew it. I stopped writing.\" A long breath. \"Never finished the sheet. Never finished the boat. Funny, that.\""), AFF1("dunstan", "asked about the unfinished final")] },
     { text: "Copy it exactly as it is, unfinished.", steps: [N("You copy it exactly: nine turns, two names, and an empty space where the result should be. Dunstan looks at your copy for a long time."),
-      SAY("dunstan", "\"Neat.\" From him, that is a speech.")] }
+      SAY("dunstan", "\"Neat.\" He puts it on top of the pile, square, and goes back to the plane.")] }
   ] },
   { time: 120 },
-  SAY("dunstan", "\"Fifteen. A good pencil; you'll not find a better one. And a card from the shop drawer. And a sealed pack I won off Hob in the year of the gale. Never opened it. Couldn't bear the man gloating if it was good.\""),
+  SAY("dunstan", "\"Fifteen. A good pencil; you'll not find a better one. And a sealed pack I won off Hob in the year of the gale. Never opened it. Couldn't bear the man gloating if it was good.\""),
+  N("The shop drawer sticks. When it gives, he takes out a card, blows the sawdust off it and lays it on top."),
   ...J.PAY("d_scores")
 ] });
 
@@ -279,7 +281,8 @@ scene("job_d_hide", { steps: [
       SAY("maud", "\"Three counters, three numbers. That's science.\""), SAY("hedda", "\"That's DEMOCRACY.\" She seems delighted with both."), AFF1("hedda", "made it a vote"), AFF1("maud", "kept the peace")] }
   ] },
   { time: 120 },
-  SAY("maud", "\"Twelve, from the count fund. A card; the shop puts one in with the sleeves. And a field guide. It's got the gulls in it. They're in it to be argued with.\""),
+  SAY("maud", "\"Twelve, from the count fund. And a field guide. It's got the gulls in it. They're in it to be argued with.\""),
+  N("It has a card in it for a bookmark, at the gulls."),
   ...J.PAY("d_hide")
 ] });
 
@@ -349,6 +352,8 @@ add({ id: "d_referee", title: "REFEREE WANTED · SUNDAYS AT THE MILL", by: "anse
 scene("job_d_referee", { steps: [
   N("On an upturned flour barrel by the mill door, two children are playing for a bag of flour that sits between them like a trophy. [[ansel|The miller]] stands in the doorway with his arms folded, looking anywhere else."),
   SAY("ansel", "\"They play. You rule. I grind.\" He doesn't move. He isn't grinding."),
+  // Nach Noors Quest „The Ruling“ ist der alte Fall geklärt; der Zettel stammt noch von vorher
+  { when: (s) => !!(STORY.quest && STORY.quest.done(s, "noor")), text: "The slip is still pinned to the door frame. He has crossed out NEVER AGAIN one last time, in ink, and written NOT YET next to it." },
   N("It goes well for twenty minutes. Then, on the same breath, both children shout the name of a Spell, and both slap a card down."),
   SAY("leo", "\"I SAID IT FIRST!\""), SAY("luz", "\"You said it SECOND, but LOUDER!\""),
   N("Behind you, very quietly, the miller makes a sound like a man who has stood between two players at a table before, twelve years ago, with half the town watching."),
@@ -360,7 +365,8 @@ scene("job_d_referee", { steps: [
     { text: "\"Luz did.\"", steps: [ME("\"Luz did.\""), SAY("leo", "\"I'm telling Mom.\""), SAY("ansel", "\"Tell her the referee's word is final. It is.\" Quietly, to you: \"It is. Even when it's wrong. Especially then.\"")] }
   ] },
   { time: 120 },
-  SAY("ansel", "\"Fifteen. A bag of flour, ground today, because the wind was good. Fig rolls, because it is four o'clock somewhere. And a card out of the children's tin. Not the bitten one.\""),
+  SAY("ansel", "\"Fifteen. Flour, ground today. Wind was good.\" He looks at the kitchen clock and adds a packet of fig rolls."),
+  N("Then he holds out the children's tin with the lid off. \"Not the bitten one,\" he says, and waits while you pick."),
   ...J.PAY("d_referee")
 ] });
 
@@ -379,7 +385,7 @@ add({ id: "d_cows", title: "COWS WON'T COME IN", by: "hattie", pay: 15, from: 36
   scene: "job_d_cows", status: () => "The Tuttle farm in Mulligan Fields, Monday to Saturday, 6–10 AM." });
 scene("job_d_cows", { steps: [
   N("[[hattie|The farmer in the straw hat]] is wrapped in three scarves and pointing at the far pasture. She opens her mouth, and a sound like a gate hinge comes out."),
-  N("She hands you a shoebox instead: three old Hero cards, soft with handling. On the lid, in pencil: 'THEY KNOW THEIR NAMES. THE WHOLE NAME. NO SHORTCUTS.'"),
+  N("She hands you a shoebox instead: four old Hero cards, soft with handling. On the lid, in pencil: 'THEY KNOW THEIR NAMES. THE WHOLE NAME. NO SHORTCUTS.'"),
   { set: { d_pick: 0 } },
   ...COWS.flatMap(([look, names, ok], k) => [N(look), { prompt: "You call:", choice: names.map((nm, i) => ({ text: "\"" + nm + "!\"", steps: i === ok
     ? [N("The cow lifts her head at the full name, considers you, and ambles toward the gate with great dignity."), { add: { d_pick: 1 } }]
@@ -417,15 +423,16 @@ scene("job_d_oru", { steps: [
       SAY("oru", "\"The middle card is yours tonight, not hers.\" She says it so mildly that it takes you a moment to feel it.")] }
   ] },
   { time: 240 },
-  SAY("oru", "\"Twelve. One card, from the box of things people leave instead of paying. And a stone with a hole. Look through it, sometimes. Not often.\""),
+  SAY("oru", "\"Twelve. And a stone with a hole. Look through it, sometimes. Not often.\""),
+  N("You look through it now. In the hole is one card, lying on the cloth, that you did not deal. She has gone back to rewinding her scarf."),
   ...J.PAY("d_oru")
 ] });
 
 // ═══════════════ Tag 43 · Morwenna (nur Zettel) mit Baylee: Schurtag ═══════════════
 const BEASTS = ["Guardian Beast Yang", "Guardian Beast Niu", "Guardian Beast Gou", "Guardian Beast Ma", "Guardian Beast Tu", "Guardian Beast Zhu"];
-add({ id: "d_shearing", title: "SHEARING DAY · HIGH MEADOW", by: "baylee", pay: 18, from: 43,
+add({ id: "d_shearing", title: "AUTUMN SHEARING · HIGH MEADOW", by: "baylee", pay: 18, from: 43,
   place: "Shepherd's Shelter, the High Meadow", hours: "Mon–Sat, 8 AM–4 PM",
-  slip: "SHEARING DAY · HIGH MEADOW · HELP WANTED TO CATCH, HOLD AND SORT · ALL THE SHEEP HAVE NAMES · 18 SC AND DINNER · FOR M. TEAGUE, SHEPHERD'S REST. Written in slow, careful capitals, and signed at the bottom with a big M in a different pencil.",
+  slip: "AUTUMN SHEARING · HIGH MEADOW · HELP WANTED TO CATCH, HOLD AND SORT · ALL THE SHEEP HAVE NAMES · 18 SC AND DINNER · FOR M. TEAGUE, SHEPHERD'S REST. Written in slow, careful capitals, and signed at the bottom with a big M in a different pencil.",
   cards: ["Guardian Beast Yang", "Loyal Shepherd", "Loyal Terrier", "Animal Training", "Guardian Beast Niu"],
   give: [{ item: "Skein of Gray Wool" }, { recipe: "d_morwenna_hotpot" }, { clothes: "pants_fleece", name: "Sheepskin leggings from the high meadow" }],
   site: [{ map: "high_meadow", tx: 27, ty: 21, lid: "w_shepherd_shelter", label: "Help with the shearing at the shelter", when: AND(MOSA, IN("08:00", "16:00")) }],
@@ -433,6 +440,7 @@ add({ id: "d_shearing", title: "SHEARING DAY · HIGH MEADOW", by: "baylee", pay:
 scene("job_d_shearing", { steps: [
   N("The pen by the shelter is a sea of wool. A sturdy woman in a tweed coat tied with baler twine is shearing, a black-and-white collie is herding, and [[baylee|a quiet farm boy from the Academy]] is holding a sheep like it's made of glass."),
   SAY("baylee", "\"Hey. That's Morwenna. She can't stop, or they'll all escape. She says hi.\" A pause. \"She says hi, Primrose. She calls everybody after a sheep. You're Primrose now.\""),
+  SAY("baylee", "\"Second time this year, she says. Spring and fall. Never gets cold enough here to do it once.\" He shifts his grip, and the sheep sighs. \"We only had cows.\""),
   N("Every sheep has a name, and the shepherd knows every one at a glance and calls it over the din. The names, you realize after the fourth sheep, are Pixel Parties cards: the twelve Guardian Beasts, twice over, and a ram called Orthos."),
   SAY("baylee", "\"She learned them off the kids' cards. Said they were good strong names.\" He doesn't say anything else, the way people don't when they're keeping something for someone."),
   N("Your job is to catch the one she calls. 'Yang!' you hear, over the bleating, and then 'Niu!', and then, very clearly, pointing straight at you: 'GOU! Primrose, GOU!'"),
@@ -484,7 +492,7 @@ scene("job_d_labels", { steps: [
   N("The kitchen table at Honey Hollow is covered in jars, and every jar is waiting for a label. [[finnian|The red-haired lad in leather gloves]] is drawing them by hand, one at a time, each a tiny card frame with a picture inside."),
   { set: { d_pick: 0 } },
   SAY("finnian", "\"Aunt Edda says a jar should tell you what's in it. I say it should tell you a story. So: each honey gets a card. You pick, I draw. You'll be fast. I'm slow, I keep adding legs.\""),
-  ...JARS.flatMap(([honey, opts], k) => [N("First " + honey + "." + (k ? "" : " It's nearly black, and smells of moor and smoke.")), { prompt: "Which card for " + honey + "?", choice: opts.map(o => ({ text: o + ".", steps: [
+  ...JARS.flatMap(([honey, opts], k) => [N((k ? "Then " : "First ") + honey + "." + (k ? "" : " It's nearly black, and smells of moor and smoke.")), { prompt: "Which card for " + honey + "?", choice: opts.map(o => ({ text: o + ".", steps: [
     SAY("finnian", "\"" + o + "!\" He's already sketching. " + (o === "Sparkfly Queen" || o === "Moonlight Butterfly" ? "\"Oh, that's good. That's very good.\"" : "\"Grand. Yes. I can make that work.\"")),
     { add: { d_pick: (o === "Sparkfly Queen" || o === "Moonlight Butterfly") ? 1 : 0 } }] })) }]),
   N("By lunchtime there are two hundred labels drying on string across the kitchen. A low, slow voice from the door: [[edda|the beekeeper]], in her veiled hat, looking at the labels for a long time."),
@@ -492,11 +500,12 @@ scene("job_d_labels", { steps: [
   { when: (s) => V(s, "d_pick") >= 2, ...AFF1("finnian", "picked the motifs he loved") },
   AFF1("edda", "helped with the jars"),
   { time: 180 },
-  SAY("finnian", "\"Fourteen, a jar with a label you picked, and a card. And I copied out Aunt Edda's glaze for you, on a spare label, so you've got something to show your cook.\""),
+  SAY("finnian", "\"Fourteen, and a jar with a label you picked. And I copied out Aunt Edda's glaze for you, on a spare label, so you've got something to show your cook.\""),
+  N("The last label on the string turns out not to be a label. He unpegs the card, checks it for legs, and gives it to you."),
   ...J.PAY("d_labels")
 ] });
 
-// ═══════════════ Tag 50 · Wilf (nach cart_ok): Kartenpost auf der langen Runde ═══════════════
+// ═══════════════ Tag 50 · Wilf (mit Island Pass): Kartenpost auf der langen Runde ═══════════════
 const DROPS = [
   { map: "foothills", tx: 21, ty: 22, lid: "w_ranger_lodge", label: "Leave the card mail at the Ranger's Lodge", who: "the ranger",
     text: "The Ranger's Lodge is shut, but the hut book lies open on the porch table with a pencil on a string. You sign it, write 'card mail, from Wilf', and leave the parcel under the bench. Under the pencil, an envelope: 'FOR THE CARRIER. — C. DUNNE.' Inside, a card." },
@@ -505,9 +514,9 @@ const DROPS = [
   { map: "works_road", tx: 47, ty: 27, lid: "w_works_gatehouse", label: "Hand the card mail in at the gatehouse", who: "the gatekeeper",
     text: "At the gatehouse a hatch opens before you knock. A gloved hand takes the parcel, a rubber stamp comes down on your palm (RECEIVED), and the hatch closes. A moment later it opens again, and a card is slid out to you, face down, very correctly." },
 ];
-add({ id: "d_route", title: "CARD MAIL · THE LONG ROUND", by: "wilf", pay: 25, from: 50, up: F("cart_ok"),
+add({ id: "d_route", title: "CARD MAIL · THE LONG ROUND", by: "wilf", pay: 25, from: 50, up: F("pass_got"),
   place: "Wilf's cart on Gate Hill, then the Foothills, the River Run and the Works Road", hours: "pick up 8–11 AM; deliveries 8 AM–7 PM",
-  slip: "CARRIER WANTED · CARD MAIL FOR THE FAR END OF THE ISLAND, WHERE PARSNIP WON'T GO (HILLS) · THREE PARCELS, ONE DAY'S WALK · 25 SC AND A CARD AT EVERY DOOR · W. KETTERING, GATE HILL. A hoofprint for a signature.",
+  slip: "CARRIER WANTED · CARD MAIL FOR THE FAR END OF THE ISLAND · THREE DOORS IN ONE DAY, WHICH IS TWO MORE THAN MY TIMETABLE ALLOWS · 25 SC AND A CARD AT EVERY DOOR · W. KETTERING, GATE HILL. A hoofprint for a signature.",
   cards: ["Wheels", "Hammer Horse", "Warhorse", "Tharxian Horse", "Perilous Journey"],
   give: [{ cards: [[["Expedition", "Disgruntled Forest Warden"], "JOB"], [["Mountain Tear River", "Teal Fishing Rod"], "JOB"], [["Unguarded Gate", "Guard Change"], "JOB"]] },
     { clothes: "wilf_neckerchief", name: "A carter's red neckerchief from Wilf" }],
@@ -520,8 +529,8 @@ add({ id: "d_route", title: "CARD MAIL · THE LONG ROUND", by: "wilf", pay: 25, 
     return "Still to deliver: " + DROPS.filter((d, i) => !BIT("d_route_m", i)(s)).map(d => d.who).join(", ") + "."; } });
 scene("job_d_route_pick", { steps: [
   N("[[wilf|The carter]] is sitting on the tailboard of his cart while an ancient pony eats something it shouldn't. He has three brown-paper parcels ready, tied with red string."),
-  SAY("wilf", "\"Now then, young'un. Card mail. Ranger's Lodge up the Foothills, the angler's hut on the River Run, and the gatehouse on the Works Road. Parsnip won't do the hills. Says it's in her contract.\""),
-  SAY("wilf", "\"Folk out there order cards by post and wait weeks. Every door's good for a card back; they always give one. Mind you keep the horses, if there's horses. I collect 'em.\""),
+  SAY("wilf", "\"Now then, young'un. Card mail. Ranger's Lodge up the Foothills, the angler's hut on the River Run, and the gatehouse on the Works Road. Parsnip'll take folk out there, but she'll not stand about at three doors in one day. Says it's in her contract.\""),
+  SAY("wilf", "\"Folk out there order cards by post and wait weeks. Every door's good for a card back; they'll not take summat for nowt. Mind you keep the horses, if there's horses. I collect 'em.\""),
   { set: { d_route_m: 0 } }, J.STAGE("d_route", 1),
   { time: 10 }
 ] });
@@ -532,7 +541,7 @@ DROPS.forEach((d, i) => scene("job_d_route_" + i, { steps: [
 ] }));
 scene("job_d_route_done", { steps: [
   SAY("wilf", "\"All three? Up hill and down? Well, I'll go to the foot of our stairs.\" He counts out coins from a tin that once held toffees."),
-  SAY("wilf", "\"Twenty-five. One off my own pile; there's a horse on it, so it's a good one. And have this; it's a carter's neckerchief, red, so the gulls know you're working.\""),
+  SAY("wilf", "\"Twenty-five. One off my own pile; there's a horse on it, so it's a good 'un. And have this and all; it's a carter's neckerchief, red, so the gulls know you're working.\""),
   AFF1("wilf", "walked the long round"),
   ...J.PAY("d_route")
 ] });
@@ -574,8 +583,9 @@ add({ id: "d_ships", title: "TALLY KEEPER · ONE MORNING", pay: 15, from: 57,
   status: (s) => J.stage(s, "d_ships") === 0 ? "Keep the tally of ships at the Lookout Terrace on the Cliff Walk, 7 AM–noon." : "Bring the tally book back to Halvard's house on the Terraces (the door with a ship's bell)." });
 scene("job_d_ships_watch", { steps: [
   N("Beside the coin telescope, wrapped in oilcloth and held together by a rubber band, is a tally book thirty years thick. A pencil is tied to it. The newest page has today's date ruled at the top in a precise, old-fashioned hand."),
-  N("Each column has a ship name. The ferry. Ox's boat. The mail boat. A mainland freighter whose containers carry the Pixel Parties logo, crossing once a fortnight with the new sets."),
-  N("You watch the sea. The ferry goes out: one stroke. Ox's boat comes in: one stroke. Then a long, empty hour of gray water, gulls and wind."),
+  N("Each column has a ship name. The ferry. Ox's boat. The doctor's boat. A mainland freighter whose containers carry the Pixel Parties logo, crossing once a fortnight with the new sets."),
+  { when: ON(2, 5), text: "You watch the sea. The ferry comes in: one stroke. Ox's boat comes in: one stroke. Then a long, empty hour of gray water, gulls and wind." },
+  { when: (s) => !ON(2, 5)(s), text: "You watch the sea. No ferry today, so her column gets a dash. Ox's boat comes in: one stroke. Then a long, empty hour of gray water, gulls and wind." },
   { choice: [
     { text: "Put a coin in the telescope. Just one.", steps: [{ coins: -1 }, { set: { d_ship_coin: 1 } }, N("The telescope swallows your coin with a clunk and shows you nothing but black. On the brass, someone has scratched forty-one little strokes, in the same hand as the tally book. You add a forty-second, very small, in pencil.")] },
     { text: "Keep your eyes on the horizon.", steps: [N("You keep watching. Just before noon, low on the horizon, the card freighter comes out of the haze with its container stacks like a deck of cards on edge. You give it its stroke.")] }
@@ -691,9 +701,9 @@ add({ id: "d_toll", title: "INVENTORY · THE OLD TOLL HUT", by: "petra", pay: 15
 scene("job_d_toll", { steps: [
   N("The toll hut hasn't taken a coin in years. [[petra|The town clerk]] unlocks it with a key from a ring of forty, and hands you a clipboard ruled into columns."),
   SAY("petra", "\"Everything. Furniture, ledgers, nails. The council wants to know what we own before somebody sells it by accident.\""),
-  N("Chair, one. Stove, one, cold. Ledgers, eleven. And in the oldest ledger a table of tolls in faded brown ink: 'Walker, nothing. Barrow, one penny. Cart, one Common card. Coach and four, one Rare.'"),
-  SAY("petra", "\"Cards.\" She reads it twice. \"The bridge was paid for in cards. For forty years. That explains the tin.\""),
-  N("The tin is under the floorboard. Inside: a few hundred very old Commons, a handful of Rares, and a list of every cart that crossed, in the same brown ink."),
+  N("Chair, one. Stove, one, cold. Ledgers, eleven. And in the last ledger, under the printed tolls, a second table in faded brown ink: 'Walker, nothing. Bicycle, one penny. Van, one Common card. Mainland coach, one Rare.'"),
+  SAY("petra", "\"Cards.\" She reads it twice. \"The last keeper took his tolls in cards. For eleven years. That explains the tin.\""),
+  N("The tin is under the floorboard. Inside: a few hundred old Commons, a handful of Rares, and a list of every van that crossed, in the same brown ink."),
   { choice: [
     { text: "List every card, one by one.", steps: [N("You list every card. It takes three hours. Petra stamps every page as you finish it, twice, in two colors."), SAY("petra", "\"A complete inventory.\" She looks at it as some people look at sunsets."), AFF1("petra", "made a complete inventory")] },
     { text: "Write 'one tin of old cards' and move on.", steps: [N("You write 'one tin, old cards, approx. 300'. Petra reads it over your shoulder and says nothing, then quietly adds a column of her own, and spends the afternoon on it herself.")] }
@@ -714,11 +724,11 @@ add({ id: "d_cabinet", title: "CABINET NINE EATS CARDS", by: "gus", pay: 15, fro
 scene("job_d_cabinet", { steps: [
   N("[[gus|The arcade owner]] has pulled cabinet nine away from the wall. She is an old card-pack dispenser, glossy red, with a holo-pod in her forehead and a coin slot shaped like a smile."),
   SAY("gus", "\"She takes your coin, she sings, she gives you a pack. Mostly. Lately she sings, and keeps the pack, and sometimes eats the card you were showing her to be friendly. In you go.\""),
-  N("Behind her, in the dust: forty years of swallowed things. Tokens. A hair clip. Sixteen loose cards from the first print run. And, jammed in the feed roller, a whole sealed pack with a coffee stain."),
-  N("Wedged behind the roller is one more card, a first edition, with a name on the back in a child's ballpoint: PROPERTY OF G. PALLINO, AGE 8."),
+  N("Behind her, in the dust: everything the machine ever swallowed. Tokens. A hair clip. Sixteen loose cards from the first print run. And, jammed in the feed roller, a whole sealed pack with a coffee stain."),
+  N("Wedged behind the roller is one more card, a first edition, with a name on the back in fierce ballpoint: PROPERTY OF G. PALLINO, AGE 16."),
   { choice: [
     { text: "Give him the card with his own name on it.", steps: [N("You crawl out and hand it to him. Gus goes completely still."),
-      SAY("gus", "\"She ate it in nineteen… I was eight. I cried for a week. I bought her, years later, to find it.\" He doesn't explain why he never looked behind her. \"Huh. She kept it safe.\""), AFF1("gus", "gave him back the card she ate")] },
+      SAY("gus", "\"She ate it the summer the game came out. I was sixteen. I cried for a week. Don't tell anybody that. I bought her, years later, to find it.\" He doesn't explain why he never looked behind her. \"Huh. She kept it safe.\""), AFF1("gus", "gave him back the card she ate")] },
     { text: "Hand him everything in one pile.", steps: [N("You hand everything over in one dusty pile. Gus sorts through it, humming, until he finds the ballpoint name. He stops humming."),
       SAY("gus", "\"Oh. Oh, you old girl.\" He pats the cabinet. You leave the two of them alone for a minute.")] }
   ] },
@@ -740,7 +750,7 @@ scene("job_d_cellar", { steps: [
   N("[[rosalind|The innkeeper]] leads you down narrow stairs into a cellar of barrels and cobwebs. In the corner, under a tarpaulin, is a heavy card table with brass corners and a green baize top gone gray."),
   SAY("rosalind", "\"Smugglers' table. Fergus says. Fergus says a lot.\" She pulls the tarp off. \"Up the stairs, into the back room. Friday games start next week.\""),
   N("Tipping it onto its side to get it up the stairs, the baize top shifts. Underneath, in a hidden tray: a deck of cards, bound with string, and a ledger in a code of card names."),
-  SAY("fergus", "\"I TOLD you!\" From the top of the stairs. [[fergus|The innkeeper's husband]] has appeared from nowhere, delighted. \"Smugglers! My grandfather's grandfather! Or somebody's!\""),
+  SAY("fergus", "\"I TOLD you!\" From the top of the stairs. [[fergus|The innkeeper's husband]] has appeared from nowhere, delighted. \"Smugglers! My father! Or somebody's!\""),
   SAY("rosalind", "\"Or somebody's.\""),
   { choice: [
     { text: "\"Take the ledger to the customs house. Declare it.\"", steps: [ME("\"Shouldn't this go to the customs house? To be declared?\""),
@@ -757,7 +767,7 @@ scene("job_d_cellar", { steps: [
 // ═══════════════ Tag 78 · Maud (nach ws_launched): Sleeves für den Spit, nur übers Wasser ═══════════════
 add({ id: "d_water", title: "BY WATER ONLY · SLEEVES FOR THE SPIT", by: "maud", pay: 18, from: 78, up: F("ws_launched"),
   place: "The Sleeve & Binder on Main Street, then by your own boat from the shipyard jetty to the Spit", hours: "shop 10 AM–5 PM; sailing 7 AM–6 PM",
-  slip: "BY WATER ONLY · THE PATH TO THE SPIT IS CLOSED FOR THE CHICKS · A BOX OF SPLIT CARD SLEEVES WAITS AT THE SLEEVE & BINDER · BRING IT ROUND BY BOAT, QUIETLY · 18 SC · M. PENGELLY. In pencil, small, as if whispered.",
+  slip: "BY WATER ONLY · THE PATH TO THE SPIT IS CLOSED FOR THE WINTER GEESE · A BOX OF SPLIT CARD SLEEVES WAITS AT THE SLEEVE & BINDER · BRING IT ROUND BY BOAT, QUIETLY · 18 SC · M. PENGELLY. In pencil, small, as if whispered.",
   cards: ["Bird", "Golden Wings", "Frog Race Boat", "Crocodile Race Boat", "Monster Nest"],
   give: [{ sleeve: "frost-nest" }, { item: "Box of Penny Sleeves" }],
   site: [
@@ -776,23 +786,24 @@ scene("job_d_water_sail", { steps: [
     { text: "Ship the oars and drift in on the tide.", steps: [N("You ship the oars and let the tide carry you in. Not one bird lifts. On the beach, Maud lowers her hand, very slowly, and you understand that this is applause."), AFF1("maud", "came in on the tide without a sound")] },
     { text: "Row in briskly; the box is getting wet.", steps: [N("You row in briskly. A cloud of terns goes up off the point, screaming. Maud waits until they settle again before she says a single word, and the word is a whisper: \"Slower.\"")] }
   ] },
-  SAY("maud", "\"The splits.\" She opens the box and lets the sleeves run through her fingers, flashing in the sun. \"Two hundred flags for the rope. The chicks hatched on Tuesday. Thank you for coming the quiet way.\""),
+  SAY("maud", "\"The splits.\" She opens the box and lets the sleeves run through her fingers, flashing in the sun. \"Two hundred flags for the rope. The geese came in on Tuesday. Thank you for coming the quiet way.\""),
   { time: 90 },
-  SAY("maud", "\"Eighteen. A card. A sleeve that isn't split, from the bottom of the box. And a box of the cheap ones, for your own cards; they're no good for flags.\""),
+  SAY("maud", "\"Eighteen. A sleeve that isn't split, from the bottom of the box. And a box of the cheap ones, for your own cards; they're no good for flags.\""),
+  N("The sleeve that isn't split isn't empty either. By the time you've noticed, she is halfway along the rope."),
   ...J.PAY("d_water")
 ] });
 
 // ═══════════════ Tag 78 · Odhran: die Leinen hüten ═══════════════
 add({ id: "d_watch", title: "MIND MY LINES", by: "odhran", pay: 12, from: 78,
-  place: "The end of the breakwater, by the Commons", hours: "mornings, 6–10 AM",
-  slip: "WANTED · A PATIENT PERSON TO MIND MY LINES FOR ONE HOUR WHILE I SEE THE DOCTOR ABOUT MY KNEE · THE FISH WILL NOT BOTHER YOU · AFTER, A GAME, AND TEA · 12 SC · O. VAIL, THE BREAKWATER. A small, hopeful fish is drawn at the bottom.",
+  place: "The end of the breakwater, by the Commons", hours: "Thursdays, 6–10 AM",
+  slip: "WANTED · A PATIENT PERSON TO MIND MY LINES FOR ONE HOUR ON THURSDAY WHILE I SEE THE DOCTOR ABOUT MY KNEE · THE FISH WILL NOT BOTHER YOU · AFTER, A GAME, AND TEA · 12 SC · O. VAIL, THE BREAKWATER. A small, hopeful fish is drawn at the bottom.",
   cards: ["Teal Fishing Rod", "Angler Angel", "Deepsea Encounter", "Deepsea Siren", "Deepsea Witch"],
   give: [{ item: "Tin of Sardines" }, { pack: "signature" }, { clothes: "shoes_waders", name: "Odhran's old fishing waders" }],
-  site: [{ map: "breakwater", tx: 43, ty: 29, lid: "w_breakwater_end", label: "Mind Odhran's lines", when: IN("06:00", "10:00") }],
-  scene: "job_d_watch", status: () => "The end of the breakwater, any morning, 6–10 AM." });
+  site: [{ map: "breakwater", tx: 43, ty: 29, lid: "w_breakwater_end", label: "Mind Odhran's lines", when: AND(ON(3), IN("06:00", "10:00")) }],
+  scene: "job_d_watch", status: () => "The end of the breakwater, Thursday, 6–10 AM." });
 scene("job_d_watch", { steps: [
   N("At the end of the breakwater [[odhran|the old angler]] has three rods propped against the bollards, three lines in the water, and a flask of tea. He shows you the rods as if introducing old friends."),
-  SAY("odhran", "\"This one's for the bass. This one's for the bream. This one's for whoever turns up. None of them have turned up in forty-one years, mind. But they might be running late.\""),
+  SAY("odhran", "\"This one's for the bass. This one's for the bream. This one's for whoever turns up. None of them have turned up in forty-one years. But they might be running late.\""),
   N("He limps off up the breakwater. You sit. The water slaps the stones. The gulls eye the bait tin."),
   N("After half an hour, the tip of the middle rod twitches. Then again."),
   { choice: [
@@ -805,7 +816,8 @@ scene("job_d_watch", { steps: [
     onWin: [SAY("odhran", "\"Beaten! Lovely. Lovely game. More tea.\"")],
     onLose: [SAY("odhran", "\"Ah, the deep ones came through for me at the end. They usually do. More tea?\"")] },
   { time: 180 },
-  SAY("odhran", "\"Twelve, and a tin of sardines; they're the only fish I've ever brought home. A card out of my tackle box. And a pack the doctor's receptionist gave me for minding her nephew, and I've no use for packs. I only play the one deck.\""),
+  SAY("odhran", "\"Twelve, and a tin of sardines; they're the only fish I've ever brought home. And a pack the pharmacist gave me, for minding his counter while he looked for his glasses. I only play the one deck.\""),
+  N("From the tackle box, between the hooks and the cheese, he takes a card in a twist of wax paper, puts it in your shirt pocket and pats it."),
   AFF1("odhran", "minded his lines"),
   ...J.PAY("d_watch")
 ] });

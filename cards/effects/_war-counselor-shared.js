@@ -80,7 +80,7 @@ function countDistinctWarCounselors(engine, pi) {
 function alreadyControls(engine, pi, cardName) {
   return (engine.cardInstances || []).some(
     (inst) => inst
-      && inst.zone === 'support'
+      && inst.zone === 'support' && !inst.faceDown
       && (inst.controller ?? inst.owner) === pi
       && inst.name === cardName,
   );

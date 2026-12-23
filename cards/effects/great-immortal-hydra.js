@@ -18,7 +18,7 @@
 //  die Hydra zugleich eine Extra-Life-Marke, wird im Schadens-Batch ZUERST diese verbraucht (Engine-Reihenfolge, wie bei Pythia). „Up to 3 times per turn": Zähler an der Instanz
 //  (`counters._hydraRettung = { turn, n }`, `gs.turn`: jeder Zug, auch der des Gegners, zählt neu). Der 4. tödliche Treffer im selben Zug besiegt sie.
 //  Ablauf: volle Heilung auf das AKTUELLE Maximum → Level +1 (`actionChangeLevel`) → Max-HP und aktuelle HP +50 (`increaseMaxHp`). Nach dem ersten Mal also: Lv1, 100/100; dann Lv2, 150/150 usw. Die
-//  Heilung setzt die HP direkt (Ersatz des Todes, kein Heil-Effekt: Gift-Heilsperre, Zauber-Immunität und Schutzhooks reden nicht hinein).
+//  Ist die Heilung gesperrt (Stinky Stables), übersteht sie den Tod mit 1 HP (danach +50 wie sonst).
 //
 //  ── ZUGENDE („ALL HEROES YOU CONTROL TAKE DAMAGE EQUAL TO 50 TIMES THIS CREATURE'S CURRENT LEVEL") ──
 //  Am Ende jedes Zuges ihres KONTROLLEURS trifft die Hydra JEDEN Held unter seiner Kontrolle (auch geliehene; lebende) mit 50 × aktuellem Level als NORMALEN CREATURE-SCHADEN (`ctx.aoeHit`,
@@ -78,9 +78,9 @@ module.exports = {
     // Über die Heal-Funktion (Haken, Sperren, Umkehr). Wurde sie doch noch umgekehrt (z. B. Anti Grav Trap im Heilfenster), scheitert die Rettung ohne Schaden mitten im Todesfenster.
     const geheilt = await engine.rettungsHeilung({ name: CARD_NAME, owner: inst.owner, controller: inst.controller ?? inst.owner }, inst, max, { ohneSchaden: true });
     if (!geheilt) { inst.counters._hydraRettung = { turn: gs.turn, n }; return false; }
-    if ((inst.counters.currentHp ?? 0) < Math.max(1, max)) inst.counters.currentHp = Math.max(1, max);   // engine-direkt-ok: Selbstwirkung der Kreatur („it is fully healed instead") — nur wenn die Heilung gesperrt war, nicht wenn sie umgekehrt wurde
+    if ((inst.counters.currentHp ?? 0) < Math.max(1, max)) inst.counters.currentHp = 1;   // engine-direkt-ok: Selbstwirkung der Kreatur (Ersatz ihres Todes) — Heilung gesperrt (Stinky Stables u. a.): die Rettung gilt trotzdem, mit 1 HP wie bei Guardian Angel (Spielgestalter 23.12.2026)
     // 2. Level +1, 3. Max-HP und aktuelle HP +50
-    await engine.actionChangeLevel(inst, 1);
+    await engine.actionChangeLevel(inst, 1, { selbst: true });
     engine.increaseMaxHp(inst, WACHS_HP, { source: inst });
     engine.log('hydra_regrow', {
       creature: inst.name, owner: inst.owner, rettungen: n + 1, level: engine.kreaturLevelJetzt(inst), maxHp: inst.counters.maxHp, hp: inst.counters.currentHp,

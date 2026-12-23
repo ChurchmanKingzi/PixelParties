@@ -30,7 +30,7 @@ Komik, Klatsch.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~261 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lilia_gossip` — 55e-captains-choice.js:248 · ~261 Wörter
+- `lilia_gossip` — 55e-captains-choice.js:249 · ~261 Wörter
 
 **Auslöser:**
 - Ereignis `lilia_gossip` → `lilia_gossip` 07:30–13:00

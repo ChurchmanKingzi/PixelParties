@@ -100,7 +100,7 @@ module.exports = {
       if (counters._cheekyMonkeeTurn === gs.turn) return;
 
       // "pay that Gold" — ohne Deckung gar nicht erst fragen.
-      if ((ps.gold || 0) < betrag || engine.goldSpendBlocked(pi)) return;   // G1 (A09-11): Goldsperre - "pay N Gold"
+      if (!engine.canAffordGold(pi, betrag) || engine.goldSpendBlocked(pi)) return;   // G1 (A09-11): Goldsperre - "pay N Gold"
 
       const bestaetigt = await engine.promptGeneric(pi, {
         type: 'confirm',
@@ -172,7 +172,7 @@ module.exports = {
     const engine = ctx._engine;
     if (ctx.card?.zone !== 'support') return false;
     if (!ctx._borrowedUse && investHoptUsed(engine.gs, ctx.card)) return false;   // W12 (Q5): geliehene Verwendung ignoriert das eigene Einmal-Limit
-    if (heroesWithInvest(engine.gs.players[ctx.cardOwner], 4).length === 0) return false;
+    if (heroesWithInvest(engine, ctx.cardOwner, 4).length === 0) return false;
     return true;
   },
 

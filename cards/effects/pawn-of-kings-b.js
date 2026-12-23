@@ -28,7 +28,8 @@ module.exports = {
       if (!boardOfKingsOnBoard(engine)) return;
       if (ctx.cancelled) return;
       const so = ctx.sourceOwner;
-      if (so == null || so === ctx.affectedOwner) return;   // eigener Zugriff bleibt erlaubt
+      const spieler = ctx.affectedArea?.counters?._gespieltVon ?? ctx.affectedOwner;   // „the player who played them": Doom Clock kann in der Zone des Gegners liegen
+      if (so == null || so === spieler) return;   // eigener Zugriff bleibt erlaubt
       ctx.cancelled = true;
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: ctx.cardOwner, source: ctx.affectedArea });
       engine.log('pawn_of_kings_area_guard', {

@@ -40,10 +40,10 @@ Live und laut (Bex: Storm, babe, Anime), dann mitten im Lärm ein stiller Moment
 ## Aus dem Code
 
 **Code-Szenen** (4, zusammen ~1896 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_maisie_show` — 71-q-maisie.js:422 · ~1309 Wörter
-- `q_maisie_show_late` — 71-q-maisie.js:513 · ~98 Wörter
-- `q_maisie_after` — 71-q-maisie.js:527 · ~373 Wörter
-- `q_maisie_show_prep` — 71-q-maisie.js:574 · ~116 Wörter
+- `q_maisie_show` — 71-q-maisie.js:423 · ~1309 Wörter
+- `q_maisie_show_late` — 71-q-maisie.js:514 · ~98 Wörter
+- `q_maisie_after` — 71-q-maisie.js:528 · ~373 Wörter
+- `q_maisie_show_prep` — 71-q-maisie.js:575 · ~116 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_maisie_show` → `q_maisie_show` 18:10–19:10
@@ -96,7 +96,7 @@ Live und laut (Bex: Storm, babe, Anime), dann mitten im Lärm ein stiller Moment
 - Rowan erfährt maisie_8 („She keeps a tin of every component that ever failed on her, labeled with what it taught h…“) (`q_maisie_show`)
 - Affection maisie +3 (The Scrap Plow walked) (`q_maisie_show`)
 - maisie erfährt von Rowan rowan_x_q_maisie_show („He played Maisie live on The Top Deck on the studio table she rebuilt, the night her Scra…“) (`q_maisie_show`)
-- Notiz maisie: „Her Scrap Plow walked on The Top Deck, live: the first Creature that ever moved on the is…“ (`q_maisie_show`)
+- Notiz maisie: „Her Scrap Plow walked on The Top Deck, live: the first Creature that ever walked across a…“ (`q_maisie_show`)
 - Notiz bex: „Lost her words on air for a whole sentence when Maisie's Scrap Plow walked.“ (`q_maisie_show`)
 - +maisie_table (`q_maisie_show`)
 - set maisie_table_stage (`q_maisie_show`)

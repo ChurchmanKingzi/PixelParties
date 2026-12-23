@@ -37,7 +37,6 @@ module.exports = {
         confirmLabel: '🔮 Control!',
         confirmClass: 'btn-danger',
         cancellable: true,
-        _skipRedirectCheck: true,
       });
 
       if (!target) return;

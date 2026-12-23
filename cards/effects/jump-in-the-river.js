@@ -160,24 +160,12 @@ async function doJumpCascade(engine, pi) {
     const q = engine._rxQuelleFuer(ps, 'Jump in the River');
     if (!q) break;
     const removeIdx = q.idx;
-    // Einsatz-Beleg + Hand→Discard-Flug. Gleiche Lücke wie bei Cosmic
-    // Malfunction (v81), Demon's Gate (v86), Quetzahuitl (v87) und
-    // Divine Gift of Time (v90): die Karte spielt sich in ihrem eigenen
-    // Reaktions-Hook aus der Hand (direktes splice + späterer
-    // discardPile.push), berührt also weder afterSpellResolved noch
-    // einen asPlay-Transfer — `jump_in_river`/`jump_negated` stehen
-    // zudem nicht in ACT_EVENTS. Beleg, dass sie real feuert: der
-    // Ziel-Lernkanal zeigt 228 Zielwahlen in 1360 Spielen, während der
-    // Report 0 Einsätze auswies.
-    // Hier VOR dem Splice, damit `fromHandIdx` noch stimmt. Bewusst
-    // auch dann, wenn die Kette die Karte später negiert: sie ist
-    // verbraucht und wandert so oder so in den Discard — negiert
-    // eingesetzt bleibt eingesetzt.
+    // Hand→Discard-Flug, VOR dem Splice, damit `fromHandIdx` noch stimmt (die Karte geht auch negiert in die Ablage).
     const _besitzer = q.ausVorrat ? pi : engine._handCardPileOwner(pi, 'Jump in the River', removeIdx);   // W63c: Ablage des permanenten Besitzers
     engine._broadcastEvent('play_pile_transfer', {
       owner: pi, cardName: 'Jump in the River',
       from: q.ausVorrat ? 'creation' : 'hand', to: 'discard',
-      fromHandIdx: removeIdx, asPlay: 'sole',
+      fromHandIdx: removeIdx, asPlay: true,   // gezählt wird über `afterSpellResolved` (`_rxAufgeloest` unten)
       ...(_besitzer !== pi ? { fromOwner: pi, toOwner: _besitzer } : {}),
     });
     engine.rxNimm(ps, q);
@@ -211,6 +199,7 @@ async function doJumpCascade(engine, pi) {
       }
     }
     await engine._delay(100);
+    await engine._reaktionAttackZaehlen(pi, 'Jump in the River', 'Attack', selectedHeroIdx, seite);   // Spielgestalter 22.12.2026: eine Reaction-Attack zählt (Rioting Village), auch wenn sie negiert wird
 
     // ── Execute with reaction window (opponents can chain) ──
     const heroIdxCapture = selectedHeroIdx; // Capture for closure
@@ -226,12 +215,13 @@ async function doJumpCascade(engine, pi) {
         });
         await engine._delay(800);
 
-        // Apply Submerged buff — expires at start of owner's next turn
+        // Apply Submerged buff — expires at start of owner's next turn (before its Burn/Poison ticks)
         await engine.actionAddBuff(hero, seite, heroIdxCapture, 'submerged', {
           sourceOwner: pi,   // v1067: Quelle ist Pflicht (siehe _affected-shared)
           source: 'Jump in the River',
           expiresAtTurn: gs.turn + 1,
           expiresForPlayer: pi,
+          expiresBeforeStatusDamage: true,   // „until the end of this turn“: Burn/Gift zu Beginn des nächsten eigenen Zuges treffen wieder
         });
         return { success: true };
       },
@@ -247,6 +237,8 @@ async function doJumpCascade(engine, pi) {
       hero._jumpLastUsedTurn = gs.turn;
       usedThisCascade.add(`${seite}:${selectedHeroIdx}`);
       engine.log('jump_in_river', { player: ps.username, hero: hero.name });
+      // Abschluss wie jede andere Reaction-Attack: „after performing an Attack“ (Gobbo zahlt HP) und Reaktions-Zähler
+      await engine._rxAufgeloest(ps, 'Jump in the River', selectedHeroIdx, { heroOwner: seite });
     }
     engine.sync();
 

@@ -2,11 +2,18 @@
 //  CARD EFFECT: „Hat of Madness"
 //  Artifact / EQUIPMENT (Kosten 6, PP MSGB)
 //
-//  „Whenever the equipped Hero performs an Action, its controller must
-//   add a card from their hand to their opponent's hand."
+//  „Whenever the equipped Hero uses an Attack or Spell or summons a
+//   Creature, its controller must add a card from their hand to their
+//   opponent's hand."  (Text seit 23.12.2026; vorher „performs an Action")
 //
-//  (Kosten standen bis v952 bei 10 — Als Anpassung 12.9., in
-//   cards.json.)
+//  ★ Spielgestalter 23.12.2026: greift bei ALLEN Reactions — auch bei
+//    denen, die sich im eigenen Hook aus der Hand spielen (Unwanted
+//    Audience, Divine Gift of Time/the Guardian, Dive Down, Jump in the
+//    River; sie melden sich mit `engine._rxAufgeloest`), und bei
+//    Reaction-Creatures, ob „as an additional Action" oder nicht
+//    (`summonCreatureWithHooks`: `alsZusatzaktion` / `alsReaction`).
+//    Ebenso Surprise-Attacks, -Spells und -Creatures: sie gelten als
+//    Attacks/Spells/Creatures DES HEROS (`onSurpriseResolved`).
 //
 //  BAUART
 //  ──────
@@ -15,17 +22,11 @@
 //    Trigger und hoert aus der Support Zone (Muster Explosivo's Sword,
 //    Blade of the Swamp Witch).
 //
-//  • ★ WAS IST EINE „ACTION"? Der Hook `onAnyActionResolved` feuert in
-//    JEDEM Aktionspfad — auch fuer Artefakte, Potions und kostenlose
-//    Ability-Aktivierungen, die eben KEINE Aktion sind. Das Sieb dafuer
-//    gibt es in der Engine bereits: `_bleedTriggersForAction`, die
-//    Auslegung hinter Als Bleed-Regeln (3./4.9.) — Attack, Spell,
-//    Creature (auch als Zusatz-, Inherent- oder Freiaktion), der
-//    Heldeneffekt und die Ability MIT Aktionskosten. Genau diese Menge
-//    ist gemeint, deshalb wird sie hier WIEDERVERWENDET statt
-//    nachgebaut: „was blutet, ist eine Handlung". Kostenlose
-//    Heldeneffekte (Elana) erreichen diesen Hook ohnehin nie — sie
-//    laufen an ihm vorbei direkt in den Bleed-Pfad.
+//  • Auslöser sind genau Attack, Spell und Creature (auch als Zusatz-,
+//    Inherent- oder Freiaktion), nicht mehr Heldeneffekt oder Ability
+//    MIT Aktionskosten (die galten nur unter dem alten Text „performs
+//    an Action"). `onAnyActionResolved` feuert auch fuer Artefakte,
+//    Potions und Abilities — darum das Sieb auf `actionType`.
 //
 //  • „its controller" ist der Spieler, der den Helden kontrolliert —
 //    also der Handelnde. Bei einer an einen GEGNERISCHEN Helden
@@ -48,65 +49,64 @@ const CARD_NAME = 'Hat of Madness';
 
 const { handlungsHooks } = require('./_action-shared');
 
+async function lauf(ctx) {
+  const engine = ctx._engine;
+  const gs = engine.gs;
+  const ich = ctx.card;
+  if (!ich || ich.zone !== 'support') return;
+
+  // Nur Handlungen DIESES Helden. W16e (F02-04): `brett` = Spalte des Hutes/Helden, `seite` = Kontrolleur des Helden
+  // (`heroSideOf`) — „its controller" ist der Handelnde: ein vom Gegner uebernommener Hut-Traeger laesst DEN Gegner die Karte geben.
+  const brett = engine.physicalSide(ich);
+  const traeger = gs.players[brett]?.heroes?.[ich.heroIdx];
+  const seite = engine.heroSideOf(brett, traeger);
+  if (ctx.playerIdx !== seite) return;
+  if ((ctx.heroOwner ?? ctx.playerIdx) !== brett) return;
+  if (ctx.heroIdx !== ich.heroIdx) return;
+
+  if (ctx.platzieren) return;                                                       // „place" ist weder Aktion noch Beschwörung DURCH den Helden
+  if (!['attack', 'spell', 'creature'].includes(String(ctx.actionType || ''))) return;   // siehe Kopf
+
+  const ps = gs.players[seite];
+  const oi = engine.opponentOf(seite);
+  const ops = gs.players[oi];
+  if (!ps || !ops) return;
+  const eligibleIndices = engine._handIndizesOhneAufloesende(ps);   // die gerade auflösende Karte (Coffee, der Spell selbst) ist keine Geschenkkarte
+  if (!eligibleIndices.length) return;               // leere Hand: nichts zu geben
+  if (ops.handLocked) return;                        // Gegnerhand gesperrt
+
+  // ★ Grundregel (CARD_API): ein Effekt, der aus einem HOOK heraus
+  // feuert, streamt seine Karte an BEIDE Spieler — hier VOR dem
+  // Prompt, weil es nichts abzubrechen gibt („must").
+  await engine.showTriggeredEffect(CARD_NAME, { playerIdx: seite });
+
+  const wahl = await engine.promptGeneric(seite, {
+    type: 'pickHandCard',
+    giftToOpponent: true,   // CPU-Leitplanke Crystals: Lastkarten zuerst verschenken
+    title: CARD_NAME,
+    description: `${CARD_NAME}: you must give a card from your hand to ${ops.username}.`,
+    eligibleIndices,
+    cancellable: false,
+  });
+  if (!wahl || wahl.handIndex == null) return;
+
+  const ok = await engine.actionTransferCardToOppHand(seite, wahl.handIndex, { source: CARD_NAME });
+  if (!ok) return;
+
+  engine.log('hat_of_madness_gift', {
+    player: ps.username, opponent: ops.username,
+    card: wahl.cardName, after: ctx.actionType,
+  });
+  engine.sync();
+}
+
 module.exports = {
   isEquip: true,
   activeIn: ['support'],
 
   hooks: {
     // v1157: auch Reaktionen dieses Helden (`_action-shared.js`)
-    ...handlungsHooks(async (ctx) => {
-      const engine = ctx._engine;
-      const gs = engine.gs;
-      const ich = ctx.card;
-      if (!ich || ich.zone !== 'support') return;
-
-      // Nur Handlungen DIESES Helden. W16e (F02-04): `brett` = Spalte des Hutes/Helden, `seite` = Kontrolleur des Helden
-      // (`heroSideOf`) — „its controller" ist der Handelnde: ein vom Gegner uebernommener Hut-Traeger laesst DEN Gegner die Karte geben.
-      const brett = engine.physicalSide(ich);
-      const traeger = gs.players[brett]?.heroes?.[ich.heroIdx];
-      const seite = engine.heroSideOf(brett, traeger);
-      if (ctx.playerIdx !== seite) return;
-      if ((ctx.heroOwner ?? ctx.playerIdx) !== brett) return;
-      if (ctx.heroIdx !== ich.heroIdx) return;
-
-      // Nur echte Aktionen (siehe Kopf) — dieselbe Auslegung wie Bleed.
-      const istAktion = typeof engine._bleedTriggersForAction === 'function'
-        ? engine._bleedTriggersForAction(ctx)
-        : ['attack', 'spell', 'creature'].includes(String(ctx.actionType || ''));
-      if (!istAktion) return;
-
-      const ps = gs.players[seite];
-      const oi = engine.opponentOf(seite);
-      const ops = gs.players[oi];
-      if (!ps || !ops) return;
-      if (!(ps.hand || []).length) return;               // leere Hand: nichts zu geben
-      if (ops.handLocked) return;                        // Gegnerhand gesperrt
-
-      const eligibleIndices = ps.hand.map((_, i) => i);
-
-      // ★ Grundregel (CARD_API): ein Effekt, der aus einem HOOK heraus
-      // feuert, streamt seine Karte an BEIDE Spieler — hier VOR dem
-      // Prompt, weil es nichts abzubrechen gibt („must").
-      await engine.showTriggeredEffect(CARD_NAME, { playerIdx: seite });
-
-      const wahl = await engine.promptGeneric(seite, {
-        type: 'pickHandCard',
-        giftToOpponent: true,   // CPU-Leitplanke Crystals: Lastkarten zuerst verschenken
-        title: CARD_NAME,
-        description: `${CARD_NAME}: you must give a card from your hand to ${ops.username}.`,
-        eligibleIndices,
-        cancellable: false,
-      });
-      if (!wahl || wahl.handIndex == null) return;
-
-      const ok = await engine.actionTransferCardToOppHand(seite, wahl.handIndex, { source: CARD_NAME });
-      if (!ok) return;
-
-      engine.log('hat_of_madness_gift', {
-        player: ps.username, opponent: ops.username,
-        card: wahl.cardName, after: ctx.actionType,
-      });
-      engine.sync();
-    }),
+    ...handlungsHooks(lauf),
+    onSurpriseResolved: lauf,
   },
 };

@@ -57,8 +57,8 @@ function ausruestung(engine) {
     const hero = engine.gs.players[seite]?.heroes?.[inst.heroIdx];
     if (!hero?.name || hero.hp <= 0) continue;
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-    if (!cd || !hasCardType(cd, 'Artifact')) continue;
-    if (!engine.isEquipInZone(inst.name, inst)) continue;
+    if (engine.countsAsAbilityInZone(inst.name, inst)) continue;   // Cloak of Edge: auf dem Brett nur Ability, kein Artifact
+    if (!engine.istEquipArtifact(inst) && !(cd && hasCardType(cd, 'Artifact') && engine.isEquipInZone(inst.name, inst))) continue;   // auch ein als Artifact angelegter Hero
     out.push(inst);
   }
   return out;
@@ -186,9 +186,11 @@ module.exports = {
 
       // ── 2. Ab in die Ablage ──
       const vorher = inst.zone;
+      const negiertVor = engine.zerstoerungenNegiert;
       if (vorher === 'support') {
         await engine.sendBoardCardToDiscard(inst, { source: quelle, sourceName: CARD_NAME, sourceOwner: pi });
       }
+      if (engine.zerstoerungenNegiert > negiertVor) { engine.sync(); return; }   // Enhanced Guard Dog: „Negate that card" — auch kein Schaden
       const weg = vorher === 'support' && inst.zone !== 'support';
 
       // ── 3. 150 Schaden an den Träger (die Umleitung der Wahl hat den Träger schon bestimmt) ──

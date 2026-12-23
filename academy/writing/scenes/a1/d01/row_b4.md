@@ -141,6 +141,7 @@ Gemütlich-chaotische Werkstatt-Atmosphäre: Maisies Werkeln und Fluchen, Fionas
 - `row_b4_seen` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“)
 - weiß `maisie_1` („She has a workbench of projector parts on her bungalow porch, running…“) → `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“)
 - `fiona_slip` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `sf_shadow` (Tag 3, „Sammy beschattet Fiona auf der Club Fair“)
+- weiß `leona_1` („Nobody remembers seeing her at any qualifier, and she changes the sub…“) → `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
 - `fiona_funeral_home` → `tod_invite` (Tag 3, „Fionas Einladung zu Truth or Dare“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `date_fiona` (Tag 5, „Das Date mit Fiona“)
 - weiß `fiona_x_postcard_home` („On her first day she sent her mother a postcard: 'Arrived. Sunny. Reg…“) → Freetime fiona
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)

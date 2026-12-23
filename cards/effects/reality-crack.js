@@ -22,6 +22,7 @@
 //  (kein „play" über die Spielwege — „another" = alle weiteren). Auch ohne passende Area (leere Galerie) steht die Sperre.
 // ═══════════════════════════════════════════
 
+const { loadCardEffect } = require('./_loader');
 const { placePollutionTokens } = require('./_pollution-shared');
 const { hasCardType } = require('./_hooks');
 const { isTutorableArea } = require('./_area-shared');
@@ -51,7 +52,8 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps) return;
 
-      const hero = ps.heroes?.[userHeroIdx];
+      const wirkerSeite = ctx.cardHeroOwner ?? pi;   // Brettseite des Wirkers (übernommener Hero)
+      const hero = gs.players[wirkerSeite]?.heroes?.[userHeroIdx];
       if (!hero?.name || hero.hp <= 0) {
         gs._spellCancelled = true;
         return;
@@ -61,10 +63,12 @@ module.exports = {
 
       // Als Ruling (Al 27.10.): die Sperre gilt ab hier (Karte ist gespielt, kein Abbruch mehr) — VOR dem Abräumen, damit auch Abgangs-Effekte der abgeräumten
       // Areas (Circles of Hell …) keine weitere Area spielen können. Die Area dieser Karte kommt unten über `runHooks('onPlay')` ins Spiel, nicht über einen Spielweg.
+      const sperreVor = ps._cantPlayAreaThisTurn, negiertVor = engine.zerstoerungenNegiert;
       ps._cantPlayAreaThisTurn = gs.turn;
 
       // ── Step 1: wipe all Areas currently on the board ──
-      const wipedCount = await engine.removeAllAreas(-2, 'Reality Crack');
+      const wipedCount = await engine.removeAllAreas(-2, 'Reality Crack', { sourceOwner: pi });
+      if (engine.zerstoerungenNegiert > negiertVor) { ps._cantPlayAreaThisTurn = sperreVor; engine.sync(); return; }   // Enhanced Guard Dog: die ganze Karte ist negiert, auch die Sperre
       engine.log('reality_crack_wipe', {
         player: ps.username, wiped: wipedCount,
       });
@@ -167,6 +171,9 @@ module.exports = {
 
       // ── Step 5: create an instance, route it through placeArea ──
       const newInst = engine._trackCard(chosenName, pi, 'hand', userHeroIdx, -1);
+      // „when you play this card" (Pyramid of Schemers): der Preis wird gefragt wie beim normalen Spielen. Die Wahl der Area ist Pflicht — eine Absage zahlt nichts, die Area kommt trotzdem.
+      const zahle = loadCardEffect(chosenName)?.payActivationCost;
+      if (typeof zahle === 'function') await zahle(engine._createContext(newInst, {}));
       // Fire onPlay so the Area's own setup logic runs — but flag the ctx
       // so we don't loop (Reality Crack is still mid-resolve).
       await engine.runHooks('onPlay', {
@@ -182,7 +189,7 @@ module.exports = {
       }
 
       // ── Step 6: calculate excess level and place Pollution Tokens ──
-      const magicArtsLevel = engine.heroSchoolLevel('Magic Arts', pi, userHeroIdx);   // W4a: harte Negierung -> Stufe 0
+      const magicArtsLevel = engine.heroSchoolLevel('Magic Arts', wirkerSeite, userHeroIdx);   // W4a: harte Negierung -> Stufe 0
       const excess = Math.max(0, chosenLevel - magicArtsLevel);
       let tokensPlaced = 0;
       if (excess > 0) {

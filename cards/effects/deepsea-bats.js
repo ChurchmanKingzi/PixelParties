@@ -40,6 +40,7 @@ module.exports = {
   getBouncePlacementTargets: getBouncePlacementTargetsList,
   beforeSummon: tryBouncePlace,
   canSummon: (ctx) => canSummonPerTurnLimit(ctx, CARD_NAME),
+  playLimitKey: `deepsea-summon:${CARD_NAME}`,   // „You can only summon 1 … per turn": jeder Eintritt zählt, auch negiert
 
   hooks: {
     onPlay: async (ctx) => {
@@ -71,7 +72,7 @@ module.exports = {
       // Any free support zone on any hero we control (living OR dead).
       // Kontrolle statt Seite (Styx 28.9.) — Zonen tragen `owner`.
       // W62a: je Karte — mit Alice-Teilung zaehlt auch die Zone einer GLEICHNAMIGEN Creature (`beschwoerZonenFuer`).
-      const zonenOpts = { nachKontrolle: true };
+      const zonenOpts = { nachKontrolle: true, platzAus: 'discard' };   // PLATZIER-REGEL (engine.platzierbar): Pflichtkosten und Beschränkungen der Creature gelten
       for (let i = eligible.length - 1; i >= 0; i--) {
         if (!engine.hatBeschwoerZone(pi, eligible[i].name, zonenOpts)) eligible.splice(i, 1);
       }

@@ -13,6 +13,7 @@
 //  the bakhmSurpriseSlots system.
 // ═══════════════════════════════════════════
 
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 module.exports = {
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
@@ -44,7 +45,7 @@ module.exports = {
 
       // Bakhm must be alive and not incapacitated
       if (!hero?.name || hero.hp <= 0) return;
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       // Sand twister animation on Bakhm
       engine._broadcastEvent('play_zone_animation', {

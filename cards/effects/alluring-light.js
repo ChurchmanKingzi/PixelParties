@@ -131,6 +131,7 @@ module.exports = {
       // W40a (Al, 22.10.2026, Punkt 5): die Wahl des gegnerischen Angreifers achtet jeden Schutz vor Targeting (`waehlbareAngreifer`); das Truth-Seeing Eye des Wirkers hebt ihn auf.
       const mitAuge = engine._sourceIgnoresTargetingRestrictions(ctx.card);
       const gegnerZiele = waehlbareAngreifer(engine, pi, oppIdx, { ohneSchutz: mitAuge, chooserHeroIdx: ctx.cardHeroIdx });   // Kontrolle statt Seite (Styx 28.9.)
+      const auftrittOffen = !!gs._pendingCardReveal;
       const heldWahl = await engine.promptEffectTarget(pi, gegnerZiele, {
         ...(mitAuge ? { ignoreUntargetable: true, _truthSeeingEye: true } : {}),
         chooserHeroIdx: ctx.cardHeroIdx,
@@ -187,7 +188,8 @@ module.exports = {
           description: `Choose one of YOUR targets for ${angreifer.name} to attack.`,
           confirmLabel: '💥 Take the hit!',
           maxSelect: 1, maxTotal: 1,
-          cancellable: true,
+          // Hat schon jemand auf die erste Wahl reagiert (Bluff …), ist die Karte sichtbar gespielt (der gepufferte Auftritt ist raus) — dann gibt es kein Zurück mehr.
+          cancellable: !(auftrittOffen && !gs._pendingCardReveal),
           sourceCard: attackSource,   // W30a: die Fenster der Opferwahl sehen den Stempel (Fighting-Level des Angreifers); W39a: Quelle = der gezwungene Held
         });
         const opfer = zielVonAntwort(opferWahl, eigene);

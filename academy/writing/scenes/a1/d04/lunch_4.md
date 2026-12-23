@@ -19,7 +19,7 @@ Das Mittagessen an Tag 4 spielt in der Mess zwischen Tempo & Resource (Santánge
 ## Festgelegt
 - Beginn: Ort `cafeteria` (`goto`, `travel: 0`), Uhr mindestens 11:00; Ende: Uhr mindestens 12:10, Szene endet in der Mess (`endAt`). Unterricht 2 (Rules & Judging) beginnt um 12:30.
 - Wahl „Where do you sit?“ mit genau vier Plätzen. Der zweite Platz hängt an `STORY.romance.candidate(s)`, solange die Mixer-Frage aussteht (`mixer_asked` fehlt, nicht `romance_committed`, nicht `romance_none`): Fiona → Bungalow 4, Inya → Bungalow 3, Marit → Rare-Hall-Bank, Pippa → Rare-Hall-Bank. Sonst Bungalow 4 ohne Frage. Platz drei: Bungalow 2 (`commons`). Platz vier: Tower-Ende (`far`). Setzt `vars.wd_lunch_table` auf `nathan`, `love`, `commons` oder `far`.
-- Mit `tod_attended`: Nachklang vom Feuer (Sand im Schuh; Jessica: „Bertrand is a terrible gossip“; Freya spricht von ihrem Sprung). Ohne: „Bertrand“ geht von Tisch zu Tisch.
+- Mit `tod_attended`: Nachklang vom Feuer (Sand im Schuh; Jessica über die Flasche, mit `tod_bottle_named` „Bertrand … is a terrible gossip“; Freya spricht von ihrem Sprung). Ohne: Das Wort „bottle“ geht um einen Tisch und erntet ein Lachen.
 
 ## Ton
 Komisch-warm, mit dem Nachklang eines langen Abends.
@@ -30,8 +30,8 @@ Komisch-warm, mit dem Nachklang eines langen Abends.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~264 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lunch_4` — 46g-lunch.js:173 · ~264 Wörter
+**Code-Szenen** (1, zusammen ~349 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `lunch_4` — 46g-lunch.js:173 · ~349 Wörter
 
 **Auslöser:**
 - aufgerufen von `wd_b_4` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)
@@ -53,7 +53,7 @@ Komisch-warm, mit dem Nachklang eines langen Abends.
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
 - keine
 
-**Figuren (Anzahl Redezeilen):** —
+**Figuren (Anzahl Redezeilen):** noor (1), tomi (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - nirgends (noch)

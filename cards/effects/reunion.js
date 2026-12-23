@@ -29,7 +29,7 @@
 //    `reunion_family`   nach der letzten Landung antworten ALLE gelegten Zonen gleichzeitig: ein großes gemeinsames Herz pro Zone, Ring, Funken — die Familie ist wieder beisammen
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType } = require('./_hooks');
 const { schoolLevelMitSupport } = require('./_cute-shared');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
@@ -48,8 +48,7 @@ function controlsNoCreatures(engine, pi) {
     if (!c || c.zone !== 'support' || c.faceDown) continue;
     if (engine.kontrolleurVon(c) !== pi) continue;
     const cd = engine.getEffectiveCardData?.(c) || cardDB[c.name];
-    if (cd && cd.cardType === 'Creature') return false;
-    if (cd && Array.isArray(cd.cardType) && cd.cardType.includes('Creature')) return false;
+    if (cd && hasCardType(cd, 'Creature')) return false;   // auch gemischte Typen („Artifact/Creature", Creature/Token)
   }
   return true;
 }
@@ -70,7 +69,7 @@ function kandidaten(engine, pi) {
     const cd = cardDB[name];
     if (!cd || cd.cardType !== 'Creature' || !isSummonablePileCreature(cd, name)) return;
     if (!engine.darfAusAblageAufsFeld(name)) return;
-    if (engine.nurEinerSchonKontrolliert?.(pi, name)) return;
+    if (!engine.platzierbar(name, pi, { quelle: source })) return;   // PLATZIER-REGEL (engine.platzierbar): Pflichtkosten und Beschränkungen der Creature gelten
     const level = engine.effectiveCardLevel(cd, pi, { pileSide: source });
     const alt = proName.get(name);
     if (!alt || level < alt.level) proName.set(name, { name, level, source });   // gleiche Stufe: die zuerst gesehene (Ablage) bleibt // stufe-ok: Kreatur, kein Spell (Galerie trägt die wirksame Stufe der Kreatur)
@@ -82,7 +81,7 @@ function kandidaten(engine, pi) {
 
 /** Freie Zonen auf allen Helden, die `pi` kontrolliert (auch KO), ohne die bereits eingeplanten. */
 function freieZonen(engine, pi, name, geplant) {
-  return engine.beschwoerZonenFuer(pi, name, { nachKontrolle: true, source: CARD_NAME })
+  return engine.beschwoerZonenFuer(pi, name, { nachKontrolle: true, source: CARD_NAME, platzAus: 'discard' })
     .filter(z => !geplant.some(g => (g.zone.owner ?? pi) === (z.owner ?? pi) && g.zone.heroIdx === z.heroIdx && g.zone.slotIdx === z.slotIdx));
 }
 
@@ -91,7 +90,10 @@ module.exports = {
   spellVisual: { impact: { type: ANIM_ARRIVE }, impactMs: 500 },
 
   // „You can only play this card while you control no Creatures."
-  spellPlayCondition: (gs, pi, engine) => (engine ? controlsNoCreatures(engine, pi) : true),
+  // Ohne Creature mit freier Zone (oder unter einer Beschwörungssperre) wäre sie wirkungslos → gesperrt.
+  spellPlayCondition: (gs, pi, engine) => (engine
+    ? controlsNoCreatures(engine, pi) && !gs.players[pi]?.summonLocked && kandidaten(engine, pi).some(k => k.level <= 3 && freieZonen(engine, pi, k.name, []).length > 0)   // stufe-ok: Kreatur
+    : true),
 
   hooks: {
     onPlay: async (ctx) => {

@@ -57,6 +57,7 @@ module.exports = {
   getBouncePlacementTargets: getBouncePlacementTargetsList,
   beforeSummon: tryBouncePlace,
   canSummon: (ctx) => canSummonPerTurnLimit(ctx, CARD_NAME),
+  playLimitKey: `deepsea-summon:${CARD_NAME}`,   // „You can only summon 1 … per turn": jeder Eintritt zählt, auch negiert
 
   hooks: {
     onPlay: async (ctx) => {
@@ -67,19 +68,15 @@ module.exports = {
       const pi = ctx.cardOwner;
       const oppIdx = engine.opponentOf(pi);
 
-      // Clown is the only eligible creature target for the opponent's
-      // targeting effects until the end of their next turn.
-      // untilTurn is set to (current turn + 2) so the opponent's full
-      // upcoming turn is covered — the engine check is `turn > untilTurn`
-      // so a boundary of currentTurn+1 suffices in most cases, but using
-      // +2 errs on the side of covering the full opponent turn even if
-      // turn order or simultaneous-turn edge cases shift the counter.
+      // „during their next turn": `untilTurn` = der letzte Zug, in dem der Spott gilt. Im eigenen Zug beschworen ist das der folgende Zug; kommt der Clown im Zug des
+      // GEGNERS ins Spiel (Deepsea Encounter), ist dessen NÄCHSTER Zug erst der übernächste.
       const inst = ctx.card;
       inst.counters = inst.counters || {};
       // engine-direkt-ok: Selbstwirkung — der Spott der eben beschworenen eigenen Kreatur
       inst.counters.forcesTargeting = true;
       inst.counters.forcesTargeting_pi = oppIdx;
-      inst.counters.forcesTargeting_untilTurn = (gs.turn || 0) + 1;
+      inst.counters.forcesTargeting_nurAttackSpellKreatur = true;   // engine-direkt-ok: Selbstwirkung; hängt am Spott, nicht am Kartennamen (Deepsea Monstrosity kopiert ihn)
+      inst.counters.forcesTargeting_untilTurn = (gs.turn || 0) + (gs.activePlayer === oppIdx ? 2 : 1);
       // Mirror as a buff entry so BuffColumn renders the standard 🎯 icon
       // (no bespoke overlay). Same key lives in BUFF_ICONS and the engine
       // filter reads from counters.forcesTargeting directly.

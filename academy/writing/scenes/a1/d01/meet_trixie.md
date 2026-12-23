@@ -37,8 +37,8 @@ Atemlos, warm und herzlich-komisch; Trixie trägt die Szene mit ununterbrochener
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~1500 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_trixie` — 37-bridge.js:1733 · ~776 Wörter
+**Code-Szenen** (3, zusammen ~1498 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_trixie` — 37-bridge.js:1733 · ~774 Wörter
 - `chat_trixie_ferry` — 37-bridge.js:1846 · ~529 Wörter
 - `chal_trixie` — 46-isle-challenge.js:69 · ~195 Wörter
 
@@ -113,5 +113,6 @@ Atemlos, warm und herzlich-komisch; Trixie trägt die Szene mit ununterbrochener
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `trixie_ferry_belinda` → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), Freetime trixie
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `chat_trixie_ferry_2` → `placement_r2` (Tag 1, „Placement Runde 2“), `placement_r3` (Tag 1, „Placement Runde 3“), Logik in 14-14-day1-commons.js
 - `trixie_held_belinda` → `row_b2` (Tag 1, „Die Veranda von Bungalow 2“)
 <!-- GEN:END -->

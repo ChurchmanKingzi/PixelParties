@@ -32,7 +32,7 @@
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
-const { LEIHE } = require('./_spy-shared');
+const { leiheEffekte } = require('./_spy-shared');
 
 const CARD_NAME = 'Lovely Teddy';
 
@@ -97,24 +97,12 @@ module.exports = {
 
     // Vorpruefung wie bei einer Uebernahme (Immunitaet, Schutzfenster 'control' — W71b), aber OHNE Kontrollwechsel:
     // geliehen werden nur die aktiven Effekte (Entscheidung Al).
-    let moeglich = !inst.counters?._heldKreatur && inst.stolenBy == null && (inst.controller ?? inst.owner) !== nutzer
-      && !engine.isOmniImmune(inst, nutzer, { sourceName: CARD_NAME });
-    if (moeglich) {
-      moeglich = await engine.kreaturBetroffen(inst, 'control', { name: CARD_NAME, owner: nutzer }, { sourceOwner: nutzer, detail: 'steal' });
-    }
+    const moeglich = await leiheEffekte(engine, inst, nutzer, CARD_NAME);
     if (!moeglich) {
       engine.log('lovely_teddy_fizzle', { player: gs.players[nutzer]?.username, target: inst.name, reason: 'immune' });
       engine.sync();
       return true;   // der Effekt lief (die Wahl war getroffen), das Ziel ist immun
     }
-    // Befristete Marke (nur dieser Zug): der Entleiher darf die aktiven Effekte der Kreatur benutzen. Veraltete Marken
-    // frueherer Zuege werden dabei mit abgeraeumt.
-    for (const c of engine.cardInstances) {
-      if (c.counters?.[LEIHE] && c.counters[LEIHE].turn !== gs.turn) delete c.counters[LEIHE];
-    }
-    if (!inst.counters) inst.counters = {};
-    inst.counters[LEIHE] = { by: nutzer, turn: gs.turn };
-
     // Ein HERZ auf dem Ziel, das sich ausdehnt und dabei durchsichtig wird.
     engine._broadcastEvent('play_zone_animation', {
       type: 'heart_expand', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,

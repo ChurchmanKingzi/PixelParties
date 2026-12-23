@@ -59,6 +59,11 @@
 //    to the activator's pile (the card came out
 //    of MY deck). Cards returning to the
 //    activator's own hand keep the default.
+//
+//  • Eigener Boris (Spielgestalter 22.12.2026: erlaubt):
+//    Boris verhindert, dass der GEGNER sich Karten holt.
+//    Mein eigenes Geschenk ist keine Karte des Gegners —
+//    die Karte bleibt spielbar und die Gabe kommt an.
 // ═══════════════════════════════════════════
 
 const CARD_NAME    = 'Birthday Present';
@@ -227,6 +232,7 @@ module.exports = {
     }
 
     for (const name of playerCards) {
+      if (await engine.suchkarteAbgefangen(pi, name, { entnommen: true })) continue;   // Cybug BEE
       await engine.handZugangFenster(ps, name, { source: CARD_NAME });
       engine.noteHandZugangAusStapel(pi, name, { pile: 'deck', source: CARD_NAME });   // W72a: die 2 eigenen Karten kommen aus dem eigenen Deck (Control Monitors)
       // originalOwner defaults to pi (own deck → own hand) — no override.

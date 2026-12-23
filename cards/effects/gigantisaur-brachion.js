@@ -37,7 +37,6 @@
 const {
   gigantisaursCanSummon,
 } = require('./_gigantisaurs-shared');
-const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Gigantisaur Brachion';
 
@@ -54,6 +53,8 @@ function otherBrachionControlled(engine, pi, selfInstId) {
 }
 
 module.exports = {
+  /** Vorab-Auskunft fürs Fenster von Deepsea Idol (Vertrag `schadenUnnegierbar`). */
+  schadenUnnegierbar: (engine, inst, e) => e.inst.id === inst.id,
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   // Im normalen Weg bleibt es bei den Broadcasts im Effekt selbst.
@@ -161,8 +162,7 @@ module.exports = {
       if (!(amount > 0)) return;
 
       // Quelle, die laut Kartentext nicht umgeleitet werden darf (Acid Vial, Glasowt: `cannotBeRedirected`): Angebot trotzdem (nutzlose Aktivierung, s. Kopf).
-      const nichtUmleitbar = !!(ctx.cannotBeRedirected || ctx.source?.cannotBeRedirected
-        || (ctx.source?.name && loadCardEffect(ctx.source.name)?.cannotBeRedirected));
+      const nichtUmleitbar = engine.schadenNichtUmleitbar(ctx.source, ctx.cannotBeRedirected);
       const confirmed = await engine.promptGeneric(pi, {
         type: 'confirm',
         protMeta: { d: amount, hp: target.hp, pi },
@@ -250,6 +250,7 @@ module.exports = {
         if (!e || !e.inst) continue;
         if (e.inst.id !== inst.id) continue;
         e.cannotBeReduced = true;
+        e.canBeNegated = false;     // Tor, Schilde und Marken lesen dieses Feld (wie Test Dummy)
         e.cannotBeNegated = true;
       }
     },

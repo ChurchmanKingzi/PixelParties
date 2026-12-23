@@ -60,7 +60,8 @@ async function bounceSkeletonToHand(engine, targetInst) {
   const handPs = gs.players[ktrl];
   if (!boardPs || !handPs) return false;
   engine.zoneEntnehmen(boardPs, targetInst.heroIdx, targetInst.zoneSlot, targetInst.name);
-  await engine.handZugangFenster(handPs, targetInst.name, { von: 'brett', source: CARD_NAME, brettPlatz: { seite, heroIdx: targetInst.heroIdx, slot: targetInst.zoneSlot, art: 'support' }, ...(besitzer !== ktrl ? { originalOwner: besitzer } : {}) });
+  const heroIdx = targetInst.heroIdx, slot = targetInst.zoneSlot;
+  const zurueck = await engine.handZugangFenster(handPs, targetInst.name, { von: 'brett', source: CARD_NAME, brettPlatz: { seite, heroIdx: targetInst.heroIdx, slot: targetInst.zoneSlot, art: 'support' }, ...(besitzer !== ktrl ? { originalOwner: besitzer } : {}) });
   engine._broadcastEvent('play_pile_transfer', {
     fromOwner: seite,
     toOwner: ktrl,
@@ -72,6 +73,7 @@ async function bounceSkeletonToHand(engine, targetInst) {
     toHandIdx: handPs.hand.length - 1,
   });
   engine._untrackCard(targetInst.id);
+  if (zurueck) await engine.meldeRueckgabeAufHand(ktrl, [{ inst: targetInst, seite, heroIdx, slot, zone: 'support' }], { returnedBy: ktrl, by: CARD_NAME });   // Siphem, Teppes, Blood Moon
   return true;
 }
 
@@ -160,6 +162,8 @@ module.exports = {
     }
     stampUsed(gs, inst);
     await bounceSkeletonToHand(engine, ziel);
+    // Freiwillige Aktivierung wie Future Tech Weathercock: der Gegner darf antworten (Spielgestalter 22.12.2026); die Rückgabe bleibt als Preis bezahlt.
+    if (await engine._passivAusloesungNegiert(CARD_NAME, pi, inst?.heroIdx)) { engine.sync(); return {}; }
     engine.log('winged_skeleton_negate', {
       player: gs.players[pi]?.username,
       rescued: ziel.name,

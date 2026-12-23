@@ -38,6 +38,7 @@ module.exports = {
       const ps = engine.gs.players[pi];
       if (!ps) return;
 
+      if (ctx._engine._isSearchBlocked(ctx.cardOwner, {}, 'deck')) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // Suchsperre: nicht erst fragen
       if (!(ps.mainDeck || []).includes(ABILITY_NAME)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4 (Al): kein Treffer → wirkt nicht → Blob stumm
 
       const confirm = await ctx.promptConfirmEffect({
@@ -55,7 +56,12 @@ module.exports = {
 
   canActivateCreatureEffect(ctx) {
     const ps = ctx.players[ctx.cardOwner];
-    return (ps?.hand || []).includes(ABILITY_NAME);
+    if (!(ps?.hand || []).includes(ABILITY_NAME)) return false;
+    // Ohne ein noch nicht brennendes Ziel würde die Karte umsonst abgeworfen.
+    const engine = ctx._engine;
+    return engine.gs.players.some(p => (p?.heroes || []).some(h => h?.name && h.hp > 0 && !h.statuses?.burned))
+      || engine.cardInstances.some(c => c.zone === 'support' && !c.faceDown && !c.counters?.burned
+        && engine.isChoosableAsCreature(c, engine.getEffectiveCardData(c) || engine._getCardDB()[c.name]));
   },
 
   async onCreatureEffect(ctx) {

@@ -129,7 +129,7 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | day2 | 2 | `Grund` `cafeteria` `gym` `spa` | 38 | 14 | 0 | **0** | 4 Fakten |
 | classes | 3, 5 | `Grund` | 18 | 8 | 0 | **0** | 3 Fakten |
 | club_fair | 3–4 | `Grund` | 15 | 4 | 1 | **0** | 4 Fakten |
-| bonfire | 5–6 | `Grund` | 15 | 5 | 0 | **0** | 5 Fakten |
+| bonfire | 5–6 | `Grund` | 22 | 8 | 0 | **0** | 5 Fakten |
 | town | 6–7 | `Grund` | 23 | 9 | 0 | **0** | 2 Fakten |
 | beach | 7 | `Grund` | 15 | 4 | 0 | **0** | 4 Fakten |
 | week2 | ab 8 | `Grund` | 35 | 11 | 0 | **0** | 7 Fakten |
@@ -140,15 +140,18 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:281` (9 Zeilen):
+`93-talk-g1.js:287` (12 Zeilen):
 
-- [UPK()] + CAP(UP(s).t) + … A level look. \"I am telling you so you can't say nobody did.\"
+- [F_COLD] \"Vance.\" A nod, exactly as long as a nod has to be. She goes back to looking at the water.
+- [(s) => F_COLD(s) && s.minutes >= 1260] \"It's late.\" She doesn't move over on the step. \"Good night, Vance.\"
+- [UPM("freya")] ), t: (s) => … + CAP(UP(s, … . I am telling you so you can't say nobody did.\"
 - [MORN] \"Morning, Vance. The sea is cold for another half hour. After that it's soup.\"
 - [AFTN] \"Hot again. I have stopped mentioning it.\" A pause. \"That was me mentioning it.\"
-- [(s) => EVEN(s) && s.minutes < 1260] \"Supper at six, and Mama counts the plates. Don't be the empty one.\"
-- [(s) => s.minutes >= 1260] \"Late. Go to bed or come and sit. Not both.\"
+- [(s) => AFTN(s) && !F_COLD(s)] \"Supper at six, and Mama counts the plates. Don't be the empty one.\"
+- [(s) => EVEN(s) && s.minutes < 1260] \"Eighteen people on this row and one good kettle. Wars have started over less.\"
+- [(s) => s.minutes >= 1260 && !F_COLD(s)] \"Late. Go to bed or come and sit. Not both.\"
 - [LADDER] \"Number … . Twenty places either way, Vance. Pick somebody slow and play him before lunch.\"
-- [(s) => WEEKDAY(s) && s.minutes >= 840 && s.minutes < 1080] \"The Battle Team trains in the Great Arena after three. I looked through the door. Nobody in there smiles until six.\"
+- [(s) => WEEKDAY(s) && s.minutes >= 840 && s.minutes < 1080 && !s.flags.team_pick] \"The Battle Team trains in the Great Arena after three. The stands are open. Nobody on the floor smiles until six.\"
 - [(s) => !!s.flags["met_hedda"] && s.minutes >= 1110 && s.minutes < 1320] met_hedda … \"Hedda is usually in the laundry at this hour, arguing with the machines. The machines are losing.\"
 - [(s) => !!s.flags["freya_ended"]] freya_ended … \"Vance. Still friends, still fine, still far too hot.\" A level look. \"Two out of three. Here, that is a good day.\"
 

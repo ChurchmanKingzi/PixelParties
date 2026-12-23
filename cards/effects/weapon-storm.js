@@ -32,8 +32,9 @@ function rateFor(engine, pi, heroIdx) {
   return RATE[Math.max(0, Math.min(3, fightingLevel(engine, pi, heroIdx)))];
 }
 
-function hasSendable(engine, pi, heroIdx) {
-  const { abilities, equips } = sendables(engine, pi, heroIdx);
+/** `seite` = Brettseite des Helden (übernommener Held: die Gegenseite). */
+function hasSendable(engine, seite, heroIdx) {
+  const { abilities, equips } = sendables(engine, seite, heroIdx);
   return abilityCardCount(abilities) + equips.length > 0;
 }
 
@@ -52,7 +53,7 @@ module.exports = {
   // „the user" muss etwas zu schicken haben.
   canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
     if (!engine) return true;
-    try { return hasSendable(engine, pi, heroIdx); } catch { return true; }
+    try { return hasSendable(engine, engine.heldSeiteFuer(pi, heroIdx), heroIdx); } catch { return true; }
   },
 
   hooks: {

@@ -23,23 +23,23 @@
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { istTraegerZiel } = require('./_dream-lander-shared');
+const { kostetteAktion } = require('./_level-bump-shared');
 
 const CARD_NAME = 'Dream Dust';
 
-/** War die Quelle eine Aktion des Gegners? */
+/**
+ * War die Quelle eine Aktion des Gegners? Nur der gerade gespielte Handzug; ob er eine Aktion gekostet hat, weiß `kostetteAktion` (Hauptaktion zuerst,
+ * Zusatzaktion je nach Ergebnis) — dieselbe Erkennung wie bei Lunar Eclipse und The Master's Plan.
+ */
 function warAktion(engine, quelle, gegner) {
   const name = quelle?.name || quelle?.cardName;
   if (!name) return false;
-  const gps = engine.gs.players[gegner];
-  if (gps?._resolvingCard?.name !== name) return false;   // nicht der gespielte Handzug
+  if (engine.gs.players[gegner]?._resolvingCard?.name !== name) return false;   // nicht der gespielte Handzug
   const cd = engine._getCardDB()[name];
-  if (!cd || !(hasCardType(cd, 'Attack') || hasCardType(cd, 'Spell') || hasCardType(cd, 'Creature'))) return false;
-  if (String(cd.subtype || '').toLowerCase() === 'reaction') return false;
-  const sc = loadCardEffect(name);
-  const inherent = sc ? (typeof sc.inherentAction === 'function'
-    ? sc.inherentAction(engine.gs, gegner, quelle?.heroIdx ?? -1, engine)
-    : sc.inherentAction === true) : false;
-  return !inherent;
+  if (!cd || String(cd.subtype || '').toLowerCase() === 'reaction') return false;
+  const glied = (engine._offeneKetten || []).flat().find(l => l?.isInitialCard && l.cardName === name && l.owner === gegner)
+    || { isInitialCard: true, cardName: name, cardType: cd.cardType, owner: gegner, heroIdx: quelle?.heroIdx ?? -1 };
+  return kostetteAktion(engine, glied, loadCardEffect, hasCardType);
 }
 
 module.exports = {
@@ -80,7 +80,7 @@ module.exports = {
           cancellable: true,
         });
         engine.sync();
-      });
+      }, { ersatzaktion: true });
     }
     return { effectNegated: true };
   },

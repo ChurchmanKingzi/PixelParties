@@ -60,7 +60,7 @@ module.exports = {
       if (!name) return;
       // Nur EIN Traveler wertet die Karte aus (mehrere Kopien wuerden sie sonst mehrfach anbieten).
       const meine = engine.cardInstances.filter(c => c.name === CARD_NAME && c.zone === 'support'
-        && (c.controller ?? c.owner) === pi && !c.faceDown).map(c => c.id).sort();
+        && (c.controller ?? c.owner) === pi && !c.faceDown && !engine.isCardPassiveDormant(c)).map(c => c.id).sort();
       if (meine.length > 0 && meine[0] !== ctx.card.id) return;
       // Genau die frisch gezogene Kopie zaehlt als Starthand.
       const ps = gs.players[pi];

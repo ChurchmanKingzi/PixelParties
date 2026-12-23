@@ -48,7 +48,7 @@ function maxLevelFuer(engine, hs, heroIdx) {
 
 /** Freie Support Zones DES Helden für diese Karte (Alice-Teilung: geteilte zuerst): [{ heroIdx, slotIdx, label, shared? }]. */
 function freieZonen(engine, pi, hs, heroIdx, name) {
-  return engine.beschwoerZonenFuer(pi, name, { seite: hs, heroIdx, nurBasis: true, namedHeroesOnly: true })
+  return engine.beschwoerZonenFuer(pi, name, { seite: hs, heroIdx, nurBasis: true, namedHeroesOnly: true, platzAus: 'discard' })
     .map(z => ({ heroIdx, slotIdx: z.slotIdx, label: z.label, ...(z.shared ? { shared: true, stackDepth: z.stackDepth } : {}) }));
 }
 
@@ -103,6 +103,8 @@ module.exports = {
 
   cpuMeta: { scalesWithSchool: SCHOOL },
 
+  // Ob sie als Zusatzaktion zählt, entscheidet erst eine Wahl beim Auflösen: vorher negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachWahl: true,
   // „Only copy → additional Action" — die Version der Attack, die als Zusatzaktion zählt, existiert nur mit einer einzigen Kopie als Ziel (je Held ausgewertet).
   inherentAction(gs, pi, heroIdx, engine) {
     const eng = engine || gs._engineRef;

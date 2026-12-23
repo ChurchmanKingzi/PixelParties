@@ -30,8 +30,8 @@ Leise, ohne Vorwurf. „You sat. I didn't draw. That's mine.“
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~108 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_viktor_oval` — 71-q-viktor.js:680 · ~108 Wörter
+**Code-Szenen** (1, zusammen ~107 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_viktor_oval` — 71-q-viktor.js:684 · ~107 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_viktor_oval` → `q_viktor_oval` 17:00–20:00

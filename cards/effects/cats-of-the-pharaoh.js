@@ -41,7 +41,7 @@
 // ═══════════════════════════════════════════
 
 const { canHeroSummon } = require('./_summon-eligibility');
-const { hasCardType } = require('./_hooks');
+const { hasCardType, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Cats of the Pharaoh';
 
@@ -67,16 +67,11 @@ function freieZonen(engine, pi) {
   // — auch uebernommene der Gegenspalte (Zone traegt dann `owner`).
   for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
     if (!hero?.name || hero.hp <= 0) continue;
-    if (physOwner === pi) {
-      if (!engine._canHeroActivateSurprise(pi, hi, CARD_NAME)) continue;
-    } else {
-      // Das Surprise-Gate kennt nur die eigene Spalte — fuer den
-      // uebernommenen Helden die geteilte Beschwoerungspruefung.
-      const cd = engine._getCardDB()[CARD_NAME];
-      if (!canHeroSummon(engine, pi, hi, cd, { alsAktion: true, physOwner })) continue;
-    }
+    // Das Surprise-Gate kennt nur die eigene Spalte; die geteilte Beschwörungsprüfung (Stufe, Handlungsunfähigkeit, Aktionssperren) gilt überall.
+    if (physOwner === pi && !engine._canHeroActivateSurprise(pi, hi, CARD_NAME)) continue;
+    if (!canHeroSummon(engine, pi, hi, engine._getCardDB()[CARD_NAME], { alsAktion: true, physOwner })) continue;
     const sz = engine.gs.players[physOwner]?.supportZones?.[hi] || [];
-    for (let zi = 0; zi < 3; zi++) {
+    for (let zi = 0; zi < kreaturZonenZahl(sz); zi++) {
       if ((sz[zi] || []).length === 0) {
         out.push({
           ...(physOwner !== pi ? { owner: physOwner } : {}),
@@ -108,6 +103,7 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps) return;
       if (!(ps.discardPile || []).includes(CARD_NAME)) return;
+      if (require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) return;   // Knight of Kings [B] & Co.: sie käme nicht aus der Ablage
 
       // „if you control no Creatures"
       if (kontrolliertKreaturen(engine, pi)) return;

@@ -32,6 +32,7 @@
 
 const { hasCardType } = require('./_hooks');
 const { zaehleInAblage } = require('./_future-tech-shared');
+const { getResolvingHandIndex } = require('./_hand-resolve');
 
 const CARD_NAME = 'Future Tech Battery';
 const JE_KOPIE = 10;
@@ -45,9 +46,13 @@ const JE_KOPIE = 10;
 function tauglicheIndizes(gs, pi, engine) {
   const ps = gs.players[pi];
   if (!ps) return [];
+  // Die gerade gespielte Battery ist kein Ziel ihrer selbst: beim Auflösen ihr gemerkter Handplatz, vorher (Spielbarkeit) eine der Kopien in der Hand.
+  const selbst = ps._resolvingCard ? getResolvingHandIndex(ps)
+    : ((ps.creationZone || []).includes(CARD_NAME) ? -1 : (ps.hand || []).indexOf(CARD_NAME));
   const db = engine._getCardDB();
   const out = [];
   (ps.hand || []).forEach((n, i) => {
+    if (i === selbst) return;
     const cd = db[n];
     if (!cd || !hasCardType(cd, 'Artifact')) return;
     if (zaehleInAblage(gs, pi, n) <= 0) return;

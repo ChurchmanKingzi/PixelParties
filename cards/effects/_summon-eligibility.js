@@ -48,6 +48,7 @@ function heroActionLocked(engine, pi, heroIdx, physOwner = pi) {
   if (engine.heroActionCapReached?.(physOwner, heroIdx)) return true;   // W8: ruht bei Frost/Betäubung/Negation
   if (hero._actionLockedTurn === engine.gs.turn) return true;
   if (engine.areActionsBlocked?.(pi)) return true;
+  if (engine.canHeroPerformAction && !engine.canHeroPerformAction(physOwner, heroIdx, { ohneStatus: true })) return true;   // Plant Golem, Saint Nicolas ohne Potion (wie `heldAktionGesperrt`)
   // ★ Spielgestalter 14.12.2026 (Duigno: „gründlich global abgesichert, damit keine additionals durchs Netz kommen!"): eine Beschwörung „as an additional
   // Action" ist unter Duignos Sperre bzw. Mission of the Light Brigade ohne Ladung nicht möglich — dann wird sie gar nicht erst angeboten
   // (`summonCreatureWithHooks` mit `alsZusatzaktion` sichert dahinter ab).
@@ -73,7 +74,8 @@ function canHeroSummon(engine, pi, heroIdx, cd, opts = {}) {
   // Als Vorgabe 29.9.: die Uebernahme muss das Beschwoeren erlauben
   // (Charme sperrt „its Support Zones").
   if (engine.kontrollRechte && !engine.kontrollRechte(physOwner, heroIdx).beschwoeren) return false;
-  if (ps?.summonLocked) return false;
+  if (ps?.summonLocked || (cd && engine.getSummonBlockedFor?.(pi, cd.name))) return false;   // auch Teil-Sperren (Greatmaw Remora, Grinning Cat auf der Hand)
+  if (cd && engine.namenGesperrt?.(pi, cd.name)) return false;   // „you cannot play … cards with those names" (Tamed Hell Fox, Divine Gift of Creation …)
   const st = hero.statuses || {};
   // Welle 12 (Al, Rueckfrage 2): ein NEGIERTER Held kann „ganz normal Aktionen ausfuehren und also beschwoeren" — `negated` sperrt hier nicht mehr.
   // Sind seine ABILITIES negiert (harte Form), faellt die Summoning Magic weg: `heroMeetsLevelReq` laesst dann nur noch Stufe-0-Kreaturen zu.
@@ -86,15 +88,15 @@ function canHeroSummon(engine, pi, heroIdx, cd, opts = {}) {
   if (opts.alsAktion && heroActionLocked(engine, pi, heroIdx, physOwner)) return false;
   // Spielgestalter-Entscheidung 17.11.2026: die Helden-Voraussetzung der Beschwörung („can only be summoned by a Hero equipped with …", Spirits) gilt auf jedem Weg.
   if (!engine.beschwoerHeldBedingungOk(cd.name, physOwner, heroIdx, pi)) return false;
-  return engine.heroMeetsLevelReq(physOwner, heroIdx, cd);
+  return engine.heroMeetsLevelReq(physOwner, heroIdx, cd, opts.levelOpts || {});   // `levelOpts`: z. B. `{ pileSide: 'discard' }` (Lethe-Stempel der Ablage)
 }
 
 /**
  * Alle Plaetze, auf die diese Kreatur regulaer beschworen werden
  * koennte — je EIN Eintrag pro freier Zone eines tauglichen Helden,
  * damit der Spieler waehlen kann wie bei einer normalen Beschwoerung.
- * Nur die Basiszonen 0-2: genau dort sucht `safePlaceInSupport` einen
- * Ersatzplatz, wenn der Wunschplatz besetzt ist.
+ * Auch die Zusatzzonen von „Flying Island in the Sky" (Plätze ab 3, nur
+ * fuer Creatures); `safePlaceInSupport` sucht fuer Creatures denselben Bereich ab.
  *
  * Standard ist `alsAktion: true` — jeder Aufrufer (Albrecht, Ellie,
  * Nimble/Resilient/Criminal Monkee, Golden Ladybug) beschwoert „as an
@@ -107,7 +109,7 @@ function eligibleSummonZones(engine, pi, cardName, opts = {}) {
   const ps = engine?.gs?.players?.[pi];
   const cd = engine?._getCardDB()?.[cardName];
   if (!ps || !cd) return [];
-  const pruef = { alsAktion: opts.alsAktion !== false && !opts.platzieren, platzieren: !!opts.platzieren };
+  const pruef = { alsAktion: opts.alsAktion !== false && !opts.platzieren, platzieren: !!opts.platzieren, ...(opts.levelOpts ? { levelOpts: opts.levelOpts } : {}) };
   const out = [];
   // Kontrolle statt Seite (Styx 28.9.): mit `opts.nachKontrolle` zaehlen
   // alle Helden, die `pi` kontrolliert — die Eintraege tragen dann
@@ -126,8 +128,11 @@ function eligibleSummonZones(engine, pi, cardName, opts = {}) {
   const geteilt = [];
   for (const { physOwner, heroIdx: hi, hero } of helden) {
     if (!canHeroSummon(engine, pi, hi, cd, { ...pruef, physOwner })) continue;
+    // Die Beschwörungs-Beschränkungen der KREATUR gelten auch hier („You can only summon 1 … per turn", „You can only control 1 …", Pflichtkosten, Sperren): dieselbe Frage wie beim Platzieren
+    // (`engine.platzierbar`). Vorher legten First Contact, Slippery Polar, Pinaxolotl … daran vorbei weitere Exemplare. `opts.quelle`: 'hand' (Standard) | 'deck' | 'discard' …; `ohneBedingungen` schaltet es ab.
+    if (!opts.ohneBedingungen && engine.platzierbar && !engine.platzierbar(cardName, pi, { seite: physOwner, heroIdx: hi, quelle: opts.quelle || (opts.levelOpts?.pileSide === 'discard' ? 'discard' : 'hand') })) continue;
     const zones = engine.gs.players[physOwner]?.supportZones?.[hi] || [];
-    for (let zi = 0; zi < Math.min(zones.length, 3); zi++) {
+    for (let zi = 0; zi < zones.length; zi++) {
       // v1349: versiegelte Plaetze (Madame Guillotine) zaehlen als belegt.
       if (!engine.supportSlotBelegt(physOwner, hi, zi)) {
         out.push({
@@ -323,4 +328,29 @@ function nurUnterBedingungBeschwoerbar(cd, cardName) {
   return NUR_UNTER_BEDINGUNG_TEXT.some(r => r.test(text));
 }
 
-module.exports = { nurUnterBedingungBeschwoerbar, hatOnSummonText, canHeroSummon, eligibleSummonZones, heroActionLocked, sofortAusHandBeschwoeren, kopieFuerHeld, heroAgiert, heroAbgegeben, beschwoerStufeOk };
+/**
+ * Darf `pi` die von Ushabti eingelagerte Kreatur beim Hero (Brettseite `seite`, `heroIdx`) JETZT beschwören? Eine Quelle für Anzeige und Handler: der „corresponding Hero"
+ * muss von `pi` kontrolliert werden (auch auf der Gegenseite) und die Beschwörung („as an additional Action") ausführen dürfen (`canHeroSummon`: Status, Berserk, Aktionssperren,
+ * Stufe, Helden-Bedingung der Karte). Liefert `{ inst, cardData, zone }` oder null.
+ */
+function ushabtiBeschwoerbar(engine, pi, seite, heroIdx) {
+  const { loadCardEffect } = require('./_loader');
+  const inst = engine.ushabtiEingelagert(seite, heroIdx);
+  if (!inst || inst.ushabtiTurn >= (engine.gs.turn || 0)) return null;   // nicht im selben Zug
+  const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
+  if (!hero?.name || hero.hp <= 0 || engine._isHeroPiggyfied(seite, heroIdx)) return null;
+  // Spielgestalter 23.12.2026: „Heroes mit negierten *Abilities* dürfen nicht beschwören" — auch keine Stufe-0-Creature. Ein Hero, dessen Effekt allein negiert ist, darf.
+  if (engine.heroAbilityLevelsBlanked(seite, heroIdx)) return null;
+  const cardData = require('./_moana-shared').ushabtiKartendaten(engine, inst);
+  if (!cardData) return null;
+  if (!canHeroSummon(engine, pi, heroIdx, cardData, {
+    physOwner: seite, alsAktion: true, levelOpts: { noPlacementBypass: true, ...(seite !== pi ? { levelSourcePi: pi } : {}) },
+  })) return null;
+  const zone = engine.beschwoerZonenFuer(pi, inst.name, { heroIdx, nurBasis: true, seite })[0];
+  if (!zone) return null;
+  const script = loadCardEffect(inst.counters?._effectOverride || inst.name);
+  if (script?.canSummon && !script.canSummon({ _engine: engine, cardOwner: pi, cardHeroIdx: heroIdx, cardHeroOwner: seite, card: inst })) return null;
+  return { inst, cardData, zone };
+}
+
+module.exports = { ushabtiBeschwoerbar, nurUnterBedingungBeschwoerbar, hatOnSummonText, canHeroSummon, eligibleSummonZones, heroActionLocked, sofortAusHandBeschwoeren, kopieFuerHeld, heroAgiert, heroAbgegeben, beschwoerStufeOk };

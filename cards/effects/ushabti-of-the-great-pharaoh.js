@@ -19,7 +19,7 @@ module.exports = {
     // Spielgestalter-Entscheidung 17.11.2026 (Arcane Eyes): das Einsargen IST das Setzen einer Surprise — unter wirksamen Arcane Eyes des Gegners ist die Karte
     // gesperrt (ausgegraut, bleibt auf der Hand, kein Gold) statt nach der Zielwahl wirkungslos verbraucht zu werden.
     if (engine && engine.surprisesLockedFor(playerIdx)) return false;
-    return _getEligibleCreatures(gs, engine || null).length > 0;
+    return _getEligibleCreatures(gs, engine || null, playerIdx).length > 0;
   },
 
   async resolve(engine, playerIdx, selectedTargets, targetIds) {
@@ -27,7 +27,7 @@ module.exports = {
     const pi = playerIdx;
 
     if (engine.surprisesLockedFor(pi)) return { cancelled: true };   // Arcane Eyes erst in der Auflösung wirksam geworden: nichts bezahlt, Karte bleibt
-    const targets = _getEligibleCreatures(gs, engine);
+    const targets = _getEligibleCreatures(gs, engine, pi);
     if (targets.length === 0) return false;
 
     const selectedIds = await engine.promptEffectTarget(pi, targets, {
@@ -95,6 +95,7 @@ module.exports = {
     // Al (Ruling 26.10.): eine eingelagerte Kreatur ist keine Kreatur auf dem Feld mehr — Schaden und Status wandern NICHT mit, sie kommt frisch zurück (volle HP, keine Status),
     // genau wie beim Zurücksetzen der Camel-/PACMAN-Kreaturen (`_resetCreatureForSurpriseZone`). VOR dem Setzen der Ushabti-Marken: der gemeinsame Reset räumt sie ab (B1/S5).
     engine._resetCreatureForSurpriseZone(inst);
+    if (inst.counters?._moanaCreature) { delete inst.counters._moanaCreature; delete inst.counters._cardDataOverride; }   // Moana weckt sie beim Beschwören neu (server.js `summon_ushabti`)
     inst.ushabtiPlaced = true;
     inst.ushabtiTurn = gs.turn || 0;
     // W16d (A08-17): die Surprise Zone gehört zur SEITE des Helden (`heroOwner`) – bei einer seitenfremd beschworenen Kreatur
@@ -114,7 +115,7 @@ module.exports = {
   },
 };
 
-function _getEligibleCreatures(gs, engine) {
+function _getEligibleCreatures(gs, engine, wer) {
   const targets = [];
   let cardDB;
   // `getCardDB` nimmt die Engine-DB, wenn eine Engine da ist, und faellt
@@ -129,7 +130,7 @@ function _getEligibleCreatures(gs, engine) {
     if (!ps) continue;
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
       const hero = ps.heroes[hi];
-      if (!hero?.name || hero.hp <= 0) continue;
+      if (!hero?.name) continue;   // auch an einem besiegten Hero (Spielgestalter 23.12.2026)
       if ((ps.surpriseZones?.[hi] || []).length > 0) continue;
 
       for (let si = 0; si < (ps.supportZones[hi] || []).length; si++) {
@@ -137,13 +138,17 @@ function _getEligibleCreatures(gs, engine) {
         if (slot.length === 0) continue;
         const cardName = slot[0];
         const cd = cardDB[cardName];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        // Auch ein Artifact/Spell, das durch Tempeste Moana als Creature zählt (Spielgestalter 23.12.2026: „choose any Creature").
+        const alsCreature = !!engine?.cardInstances.some(c => c.counters?._moanaCreature && c.zone === 'support' && c.name === cardName
+          && engine.physicalSide(c) === pi && c.heroIdx === hi && c.zoneSlot === si);
+        if (!cd || (!hasCardType(cd, 'Creature') && !alsCreature)) continue;
 
         if (engine) {
           const inst = engine.cardInstances.find(c =>
             c.zone === 'support' && engine.physicalSide(c) === pi && c.heroIdx === hi && c.zoneSlot === si && c.name === cardName
           );
           if (inst?.faceDown) continue;
+          if (inst && (inst.counters?.immovable || engine.isOmniImmune?.(inst, wer))) continue;   // Cardinal Beasts: „unaffected by all cards and effects"
           targets.push({
             id: `equip-${pi}-${hi}-${si}`,
             type: 'equip',

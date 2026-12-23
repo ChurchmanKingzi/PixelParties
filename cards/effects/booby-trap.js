@@ -158,12 +158,13 @@ module.exports = {
       // Deal 100 damage to the attacker hero
       // `festesZiel`: Vergeltung trifft immer den Angreifer — kein anderes Ziel
       // (Als Ruling 9.10.: Submerged/Dive Down schuetzen dann nicht).
+      const stand = engine.koStand(attacker);
       await ctx.dealDamage(attacker, 100, 'destruction_spell', { festesZiel: true });
       engine.sync();
       await engine._delay(400);
 
       // If the attacker was killed, negate the entire effect
-      if (attacker.hp <= 0) {
+      if (engine.besiegtSeit(attacker, stand)) {   // auch wenn er sofort wiederbelebt wurde
         engine.log('surprise_negate', {
           card: 'Booby Trap', killed: attacker.name,
           player: gs.players[ctx.cardOwner]?.username,

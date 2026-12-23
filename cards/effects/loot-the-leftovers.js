@@ -44,6 +44,8 @@ module.exports = {
 
     // Spielgestalter-Entscheidung 17.11.2026 (ANG-13): der ganze Nutzen ist ein Hand-Zugang — unter der Hand-Sperre ("cannot draw or add cards to your hand", `handLocked`) nicht anbieten.
     if (engine?.handZugangGesperrt?.(pi)) return false;
+    // Boris beim Gegner: es käme keine Karte auf unsere Hand — nicht anbieten (Reaktionen laufen nicht durch die Aktivierungssperre, die `stealsOpponentCards` liest).
+    if (engine?.isBorisBlocked?.(module.exports, pi)) return false;
 
     // At least 1 hero must be able to cast this (Decay Magic Lv1)
     if (engine) {

@@ -53,6 +53,7 @@ module.exports = {
   async beforeSummon(ctx) { return !kontrolliert(ctx._engine, ctx.cardOwner, CARD_NAME); },
 
   hooks: {
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     afterSpellResolved: async (ctx) => {
       const engine = ctx._engine;
       const gs = engine.gs;
@@ -71,7 +72,7 @@ module.exports = {
       }
       const ps = gs.players[pi];
       if (!engine._rxQuelleFuer(ps, CARD_NAME) || kontrolliert(engine, pi, CARD_NAME)) return;
-      if (require('./_summon-eligibility').eligibleSummonZones(engine, pi, CARD_NAME).length === 0) return;
+      if (require('./_summon-eligibility').eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true }).length === 0) return;
       const ja = await engine.promptGeneric(pi, {
         type: 'confirm', title: CARD_NAME, showCard: CARD_NAME,
         message: `Summon ${CARD_NAME} from your hand as an additional Action?`,

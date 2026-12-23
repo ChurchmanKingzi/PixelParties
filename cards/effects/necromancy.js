@@ -12,6 +12,7 @@
 
 // ─── HELPERS ─────────────────────────────
 
+const { kreaturZonenZahl } = require('./_hooks');
 /**
  * Count a hero's ability level for a given spell school.
  * Mirrors the standard server-side summoning eligibility check.
@@ -36,14 +37,14 @@ function countAbilityLevel(ps, heroIdx, school) {
 }
 
 /**
- * Get free base support zones (slots 0–2) for a specific hero.
+ * Get free support zones for a specific hero (base slots plus Flying Island zones — the summon is always a Creature).
  */
 function getFreeZones(ps, heroIdx, owner) {
   const hero = ps.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return [];
   const zones = [];
   const supZones = ps.supportZones[heroIdx] || [];
-  for (let s = 0; s < 3; s++) {
+  for (let s = 0; s < kreaturZonenZahl(supZones); s++) {
     if ((supZones[s] || []).length === 0) {
       zones.push({ owner, heroIdx, slotIdx: s, label: `${hero.name} — Support ${s + 1}` });   // Styx 28.9.: Seite mitgeben
     }
@@ -226,6 +227,7 @@ module.exports = {
     const heroIdx = ctx.cardHeroIdx;
     const ps = ctx.players[pi];
     if (!ps) return false;
+    if (!engine.pileOutAllowed(pi, 'discard', { source: 'Necromancy' })) return false;   // Knight of Kings [B]: nichts verlässt die Ablage
     // Styx 28.9.: Held und Support-Zonen liegen auf der Brettseite.
     const feld = ctx.cardHeroOwner ?? pi;
     const hps = ctx.players[feld] || ps;
@@ -316,6 +318,8 @@ module.exports = {
 
     // ── Effect resolves here ──
 
+    engine.divinityMerken(pi, feld, heroIdx, creatureName);   // Pharaoh: vor der Landung
+
     // Play dark magic skull animation on the Necromancy ability zone
     const necroSlotIdx = ctx.card.zoneSlot;
     engine._broadcastEvent('play_zone_animation', {
@@ -369,7 +373,32 @@ module.exports = {
     // and "first-summon-this-turn" gates (Aggressive Town Guard's
     // inherent additional Action, Harpyformer's same gate, etc.) wrongly
     // believe no Creature was summoned yet.
-    ps._creaturesSummonedThisTurn = (ps._creaturesSummonedThisTurn || 0) + 1;
+    engine.zaehleBeschwoerung(pi, creatureName);
+    const meldeAufgeloest = async () => {
+      // Generic Necromancy lock — pin this turn's Necromancy slot to the
+      // activating Hero. Default HOPT already prevents a second Necromancy
+      // on the same player this turn; this lock only matters if a Hero
+      // script chooses to clear that HOPT (Lethe — 3 uses/turn). The lock
+      // then enforces "only the same Hero may re-activate" via
+      // `canFreeActivate` above. Stamped with `turn` so it auto-expires.
+      const wirt = hps.heroes?.[heroIdx]?.name;
+      if (wirt) ps._necromancyLockedToHero = { turn: gs.turn, heroName: wirt };
+      // Generic per-Necromancy-resolution hook. Cards that extend or
+      // alter Necromancy (Lethe — 3 uses/turn + stamp wave) listen here
+      // so they don't have to be referenced by name from this file.
+      // `hostHeroName` is deliberately NOT named `heroName` — the engine's
+      // hook ctx already exposes a same-named METHOD (returns the LISTENER's
+      // own hero name) and it would shadow this payload field on spread.
+      await engine.runHooks('onNecromancyResolved', {
+        playerIdx: pi, hostHeroIdx: heroIdx, hostHeroOwner: feld, hostHeroName: wirt || null,
+        level, summonedCreature: creatureName, _skipReactionCheck: true,
+      });
+    };
+    if (await engine.eigenLandungNegiert(inst, pi, { besitzer: ab.pileOwner })) {   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
+      await meldeAufgeloest();   // Necromancy wurde benutzt (Lethe: 1 von 3 Einsätzen, Level-Welle)
+      await engine.meldeNegierteBeschwoerung(pi, heroIdx, creatureName, feld);
+      return true;
+    }
 
     // Apply negation until start of controller's next turn — UNLESS the
     // summoned Creature opts out via `bypassNecromancyNegation: true`
@@ -389,14 +418,14 @@ module.exports = {
     const skipNegate = summonedScript?.bypassNecromancyNegation === true;
     const hostHero = hps.heroes?.[heroIdx];
     let vacarnBypass = false;
-    if (hostHero?.name === 'Vacarn, the Dark Goblin Necromancer' && hostHero.hp > 0) {
+    if (hostHero && require('./_gained-effects-shared').heldenEffektWirkt(engine, feld, heroIdx, 'Vacarn, the Dark Goblin Necromancer')) {   // auch gewonnen, nie negiert
       const { isSkeletonCreature } = require('./_skeleton-shared');
       if (isSkeletonCreature(creatureName, engine)) vacarnBypass = true;
     }
     if (!skipNegate && !vacarnBypass) {
       // Current turn = gs.turn (pi's turn), next pi turn = gs.turn + 2
       await engine.actionNegateCreature(inst, 'Necromancy', {
-        expiresAtTurn: gs.turn + 2,
+        expiresAtTurn: gs.turn + (gs.activePlayer === pi ? 2 : 1),
         expiresForPlayer: pi,
         fristBeginn: true,   // W68a: „until the beginning of your next turn"
         selfInflicted: true,
@@ -460,31 +489,10 @@ module.exports = {
       _skipReactionCheck: true,
     });
 
-    // Generic Necromancy lock — pin this turn's Necromancy slot to the
-    // activating Hero. Default HOPT already prevents a second Necromancy
-    // on the same player this turn; this lock only matters if a Hero
-    // script chooses to clear that HOPT (Lethe — 3 uses/turn). The lock
-    // then enforces "only the same Hero may re-activate" via
-    // `canFreeActivate` above. Stamped with `turn` so it auto-expires.
-    const _hostHero = hps.heroes?.[heroIdx];
-    if (_hostHero?.name) {
-      ps._necromancyLockedToHero = { turn: gs.turn, heroName: _hostHero.name };
-    }
+    // „as an additional Action": die ausgeführte Aktion melden (Pharaoh, Hat of Madness, The Stormblade …) und unter Mission of the Light Brigade die Ladung buchen.
+    await engine.meldeBeschwoerungAlsAktion(pi, heroIdx, creatureName, inst, feld);
 
-    // Generic per-Necromancy-resolution hook. Cards that extend or
-    // alter Necromancy (Lethe — 3 uses/turn + stamp wave) listen here
-    // so they don't have to be referenced by name from this file.
-    // `hostHeroName` is deliberately NOT named `heroName` — the engine's
-    // hook ctx already exposes a same-named METHOD (returns the LISTENER's
-    // own hero name) and it would shadow this payload field on spread.
-    await engine.runHooks('onNecromancyResolved', {
-      playerIdx: pi,
-      hostHeroIdx: heroIdx,
-      hostHeroName: _hostHero?.name || null,
-      level,
-      summonedCreature: creatureName,
-      _skipReactionCheck: true,
-    });
+    await meldeAufgeloest();
 
     engine.sync();
     return true;

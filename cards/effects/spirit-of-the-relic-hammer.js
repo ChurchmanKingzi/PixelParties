@@ -4,16 +4,16 @@
 //
 //  „This Creature can only be summoned by a Hero equipped with
 //   \"Earth-Shattering Hammer, Relic of Deri\". The first Creature each
-//   player summons during each of their turns may use its active
-//   effects the turn it is summoned. If the user has Summoning Magic 3,
+//   player summons each turn while this Creature is on the board may use
+//   its active effects the turn it is summoned. If the user has Summoning Magic 3,
 //   summoning this counts as an additional Action.\"  (Fassung Al 5.9.)
 //
 //  Drei Teile
 //  ──────────
 //  ① BESCHWOERUNGSSPERRE ueber `canPlayWithHero` — wie bei den anderen
 //    Spirits, hier mit dem Hammer.
-//  ② AURA: „the FIRST Creature EACH PLAYER summons during EACH OF THEIR
-//    turns\" — je Spieler und je Zug genau eine. Gezaehlt wird der Zug
+//  ② AURA: „the FIRST Creature EACH PLAYER summons EACH TURN while this
+//    Creature is on the board\" — je Spieler und je Zug genau eine, gezählt ab dem Eintritt des Spirits. Gezaehlt wird der Zug
 //    der Beschwoerung, nicht der eigene: beschwoert der Gegner in
 //    seinem Zug, greift es bei ihm — auch wenn nur der ANDERE Spieler
 //    einen Hammer-Spirit hat (W18a, Al 19.10.2026: „Auch der Gegner ohne
@@ -47,11 +47,27 @@ function hatHammer(engine, pi, heroIdx) {
     && !c.faceDown && (c.counters?._effectOverride || c.name) === HAMMER);
 }
 
-/** Steht irgendwo ein wirksamer Hammer-Spirit — egal wessen? (W18a, Al: „each player", auch der Gegner ohne eigenen Spirit.) */
-function spiritSteht(engine) {
-  return (engine.cardInstances || []).some(c =>
+/** Wirksame Hammer-Spirits auf dem Brett — egal wessen (W18a, Al: „each player", auch der Gegner ohne eigenen Spirit). */
+function wirksameSpirits(engine) {
+  return (engine.cardInstances || []).filter(c =>
     c.zone === 'support' && !c.faceDown && c.name === CARD_NAME
     && !c.counters?.negated && !c.counters?.nulled);
+}
+
+/**
+ * Die wievielte Creature dieses Zuges von `pi` ist die gerade eingelaufene, SEIT ein wirksamer Spirit steht? (Spirits selbst zählen nicht mit.) Grundlage ist der Zugzähler
+ * `_creaturesSummonedThisTurn` — auch eine negierte Beschwörung zählt; je Spirit, der in diesem Zug kam, steht sein Stand beim Eintritt in `gs._relicSpiritEintritte`.
+ */
+function nummerSeitSpirit(engine, pi) {
+  const gs = engine.gs;
+  const liste = gs._relicSpiritEintritte?.turn === gs.turn ? gs._relicSpiritEintritte.liste : [];
+  const spirits = wirksameSpirits(engine);
+  if (spirits.length === 0) return 0;
+  const plaetze = spirits.map(s => liste.findIndex(e => e.id === s.id));
+  const start = plaetze.includes(-1) ? -1 : Math.min(...plaetze);   // −1: ein Spirit steht schon seit einem früheren Zug
+  const vorher = start < 0 ? 0 : (liste[start].stand[pi] || 0);
+  const spaetere = liste.slice(start + 1).filter(e => e.wer === pi).length;
+  return (gs.players[pi]?._creaturesSummonedThisTurn || 0) - vorher - spaetere;
 }
 
 module.exports = {
@@ -94,12 +110,10 @@ module.exports = {
       // Karte in ihrem eigenen Zug wirkungslos. Gilt fuer jede Kopie,
       // egal an welcher Stelle der Beschwoerungsreihe sie kommt.
       if (rein.name === CARD_NAME) {
-        // N3-19 (W24): Eintritte von Hammer-Spirits dieses Zuges merken (Zugzaehler `_creaturesSummonedThisTurn` zaehlt sie mit, s. u.).
-        const sp = gs.players[rein.controller ?? rein.owner];
-        if (sp) {
-          if (!sp._relicSpiritEintritte || sp._relicSpiritEintritte.turn !== gs.turn) sp._relicSpiritEintritte = { turn: gs.turn, ids: [] };
-          if (!sp._relicSpiritEintritte.ids.includes(rein.id)) sp._relicSpiritEintritte.ids.push(rein.id);
-        }
+        // Eintritte dieses Zuges mit den Zählerständen beider Spieler merken (`nummerSeitSpirit`).
+        if (gs._relicSpiritEintritte?.turn !== gs.turn) gs._relicSpiritEintritte = { turn: gs.turn, liste: [] };
+        const liste = gs._relicSpiritEintritte.liste;
+        if (!liste.some(e => e.id === rein.id)) liste.push({ id: rein.id, wer: rein.controller ?? rein.owner, stand: gs.players.map(p => p?._creaturesSummonedThisTurn || 0) });
         return;
       }
 
@@ -107,24 +121,20 @@ module.exports = {
       // stehenden Kreatur (die traegt ihr altes `turnPlayed`).
       if (rein.turnPlayed !== gs.turn) return;
 
-      // Wer hat beschworen, und ist es SEIN Zug?
-      const besitzer = rein.controller ?? rein.owner;
-      if (besitzer !== gs.activePlayer) return;
+      const besitzer = rein.controller ?? rein.owner;   // „each player … each turn"
 
       // W18a (C04-05, Al: „Auch der Gegner ohne Hammer-Spirit bekommt den
       // Buff einmal pro Runde."): Es genügt IRGENDEIN wirksamer Spirit auf
       // dem Brett — wessen, ist gleich. Je Spieler bleibt es bei einer
       // Freikarte pro eigenem Zug (Stempel `ps._relicHammerTurn`).
-      if (!spiritSteht(engine)) return;
+      if (wirksameSpirits(engine).length === 0) return;
 
       const ps = gs.players[besitzer];
       if (!ps) return;
       if (ps._relicHammerTurn === gs.turn) return;      // Freikarte vergeben
-      // N3-19 (W24): „The FIRST Creature each player summons during each of their turns" — die erste Kreatur des ZUGES (Zugzaehler, Q47), nicht die
-      // erste NACH dem Spirit: wurde schon eine andere Kreatur beschworen (auch VOR dem Spirit), ist diese hier nicht die erste. Die Spirits selbst
-      // zaehlen nicht mit (Ruling 5.9.), die einlaufende Kreatur ist im Zaehler schon enthalten.
-      const spirits = ps._relicSpiritEintritte?.turn === gs.turn ? ps._relicSpiritEintritte.ids.length : 0;
-      if ((ps._creaturesSummonedThisTurn || 0) - spirits > 1) return;
+      // „The first Creature each player summons each turn WHILE THIS CREATURE IS ON THE BOARD" (Spielgestalter 23.12.2026): gezählt wird erst ab dem Eintritt des Spirits — eine
+      // Creature, die vor ihm kam, profitiert nicht und verbraucht nichts. Die einlaufende Kreatur ist im Zähler schon enthalten.
+      if (nummerSeitSpirit(engine, besitzer) > 1) return;
       ps._relicHammerTurn = gs.turn;
 
       if (!rein.counters) rein.counters = {};

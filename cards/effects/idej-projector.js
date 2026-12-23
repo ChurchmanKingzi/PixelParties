@@ -30,8 +30,9 @@ const { ablageAusgangGesperrt, deckAusgangGesperrt } = require('./_pfad-shared')
 
 const CARD_NAME = 'Idej Projector';
 // Chain links the Projector may react to — opponent's Attack / Spell /
-// Creature. (Hero effects, Abilities, Artifacts, Potions are excluded.)
-const REACTABLE_TYPES = ['Attack', 'Spell', 'Creature'];
+// Creature EFFECT (Hero effects, Abilities, Artifacts, Potions are excluded.)
+// Ein aktiver Kreatureneffekt ist das Kettenglied `CreatureEffect` (server.js, _engine.js); `Creature` ist das bloße Ausspielen der Kreatur — kein Effekt, kein Angebot.
+const REACTABLE_TYPES = ['Attack', 'Spell', 'CreatureEffect'];
 
 /** Piles (hand / deck / discard) that hold ≥1 Idej Projection. */
 function projectionSources(ps, engine, pi) {
@@ -94,7 +95,7 @@ module.exports = {
     if (!eng || !chainCtx?.chain || chainCtx.chain.length < 1) return false;
     const lastLink = chainCtx.chain[chainCtx.chain.length - 1];
     if (!lastLink || lastLink.owner === pi) return false;          // opponent's
-    if (!REACTABLE_TYPES.includes(lastLink.cardType)) return false; // Attack/Spell/Creature
+    if (!REACTABLE_TYPES.includes(lastLink.cardType)) return false; // Attack/Spell/Creature effect
     return canUseProjector(gs, pi, eng);
   },
 
@@ -128,7 +129,7 @@ module.exports = {
         cancellable: canCancel,
       });
       if (!pick || pick.cancelled || !Array.isArray(pick.selectedIndices) || pick.selectedIndices.length === 0) {
-        if (canCancel) return { aborted: true };
+        if (canCancel) return { cancelled: true };   // Vertrag ohne Zielsitzung (CARD_API „Abbruchantwort des Skripts")
       } else {
         source = gallery[pick.selectedIndices[0]]?.source || sources[0];
       }
@@ -150,7 +151,7 @@ module.exports = {
       });
       const w = zonenWahl(targets, picked);
       if (!w) {
-        if (canCancel) return { aborted: true };
+        if (canCancel) return { cancelled: true };
       } else {
         dest = heroes.find(h => h.heroIdx === w.heroIdx) || heroes[0];
         wunschSlot = w.slotIdx;

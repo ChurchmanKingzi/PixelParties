@@ -17,7 +17,6 @@
 //  Surprise Zone (re-set).
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -64,7 +63,7 @@ module.exports = {
           if (!cd) continue;
           // Exclude immovable cards (Divine Gift, etc.)
           const inst = engine.cardInstances.find(c =>
-            c.owner === pIdx && c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === si
+            engine.physicalSide(c) === pIdx && c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === si
           );
           if (inst?.counters?.immovable) continue;
           if (inst?.faceDown) continue; // Face-down surprises are not targetable
@@ -105,10 +104,6 @@ module.exports = {
     const tSlot = target.slotIdx;
     const tCardName = target.cardName;
     const tInst = target.cardInstance;
-    const tPs = gs.players[tOwner];
-
-    await engine._triggerGateCheck(tOwner, 'Afflicted Pests');
-    if (engine._isGateShielded(tOwner)) return null;
 
     // Dark purple swarm animation on the target
     engine._broadcastEvent('play_zone_animation', {
@@ -117,41 +112,18 @@ module.exports = {
     });
     await engine._delay(500);
 
-    // Fire onCardLeaveZone hook
+    // „destroy" über den zentralen Weg (wie Afflicted Vermin): Schutzfenster (Defending the Gate, Balloons, Cool Rescuer Monia …), Abgangs-Haken mit vollständiger
+    // Herkunft (sonst behielt ein Hero den Bonus eines zerstörten Legendary Sword), Token, Ablage des Besitzers.
+    // Spielgestalter 22.12.2026: eine Creature gilt dabei als besiegt („This counts as that Creature being defeated").
     if (tInst) {
-      await engine.runHooks('onCardLeaveZone', {
-        _onlyCard: tInst, card: tInst, leavingCard: tInst,
-        fromZone: 'support', fromHeroIdx: tHeroIdx,
-        _equipGrund: 'destroyed',   // W52a: Grund fuer `onEquipLost`
-        _skipReactionCheck: true,
-      });
+      await engine.actionDestroyCard(
+        { name: 'Afflicted Pests', owner: pi, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner },
+        tInst,
+        { fireCreatureDeath: engine._istKreaturenInstanz(tInst) },
+      );
     }
 
-    // Remove from support zone
-    engine.zoneEntnehmen(tPs, tHeroIdx, tSlot, tCardName);
-
-    // Send to discard (original owner's pile) – Tokens kommen nie in die Ablage, sondern in den Geloescht-Stapel (A08-11)
-    const discardPs = gs.players[tInst?.originalOwner ?? tOwner];
-    if (discardPs) {
-      // W5a (Al 14.10.2026): ein Token verschwindet vollstaendig (nur eine echte Karte darunter wird gelöscht).
-      if (tInst ? engine.isTokenCard(tInst) : hasCardType(cardDB[tCardName], 'Token')) { if (tInst) engine.tokenAbgang(tInst); }
-      else engine.legeInStapel(discardPs, 'discard', tCardName);
-    }
-
-    // Untrack instance
-    if (tInst) engine._untrackCard(tInst.id);
-
-    engine.log('card_destroyed', {
-      card: tCardName, by: 'Afflicted Pests',
-      player: gs.players[pi]?.username,
-    });
-
-    // Fire onDiscard hook
-    await engine.runHooks('onDiscard', {
-      cardName: tCardName, discardedBy: pi,
-      fromZone: 'support', fromHeroIdx: tHeroIdx,
-      _skipReactionCheck: true,
-    });
+    if (tInst && tInst.zone !== 'support') engine.log('card_destroyed', { card: tCardName, by: 'Afflicted Pests', player: gs.players[pi]?.username });
 
     engine.sync();
     await engine._delay(125);

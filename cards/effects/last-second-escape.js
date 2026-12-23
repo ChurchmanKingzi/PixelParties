@@ -23,6 +23,7 @@
 //  sichtbar ins Deck fliegen (Server: `bounceToDeck`-Flüge). Logs `last_second_escape`.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const CARD_NAME = 'Last Second Escape';
 const T_FLUG_MS = 1250;     // spiegelt PP_FX122.T_FLUG (app-fx-122.jsx): ab hier fliegen die Support-Karten, der Held blendet wieder ein
 const REST_MS = 750;        // Einblenden des Helden nach dem letzten Flug
@@ -56,16 +57,20 @@ module.exports = {
     // Alle Karten in den Support Zonen DIESES Helden (Brettseite `seite`): je Platz von unten nach oben, bewegliche zuerst gesammelt
     const insts = [];
     const slots = [];
-    for (let slot = 0; slot < 3; slot++) {
+    for (let slot = 0; slot < kreaturZonenZahl(ps?.supportZones?.[heroIdx]); slot++) {
       const namen = ps?.supportZones?.[heroIdx]?.[slot] || [];
       if (namen.length) slots.push(slot);
     }
     for (const c of engine.cardInstances) {
       if (c.zone !== 'support' || c.heroIdx !== heroIdx || engine.physicalSide(c) !== seite) continue;
-      if (c.counters?.immovable) continue;
+      if (c.counters?.immovable || engine.isOmniImmune?.(c, ownerIdx)) continue;
       insts.push(c);
     }
     insts.sort((a, b) => a.zoneSlot - b.zoneSlot);
+    const eigenesGesperrt = engine.shuffleBackIntoOwnDeckBlocked(ownerIdx);   // Hatusbal beim Gegner: Karten des Wirkers bleiben liegen, die Negation gilt trotzdem
+    let zurueck = 0;                                                          // ins eigene Deck gemischt (Hatusbals Bonus)
+    // „Negate all effects that Attack or Spell would have on that Hero": gilt für die GANZE Auflösung, auch für weitere Treffer derselben Karte (Future Tech Barrage, Kirin Firebreath …)
+    engine.grantEffectImmunity(seite, heroIdx, source, { ueberFenster: true, nurQuelle: true });
     engine._broadcastEvent('play_last_second_escape', { owner: seite, heroIdx, slots });
     engine.log('last_second_escape', { player: engine.gs.players[ownerIdx]?.username, hero: target?.name, source: source?.name || null, cards: insts.length });
     await engine._delay(T_FLUG_MS);
@@ -74,12 +79,17 @@ module.exports = {
       if (!engine.cardInstances.includes(inst) || inst.zone !== 'support') continue;   // eine frühere Bewegung (Homecoming, Hook) hat sie schon vom Brett genommen
       const besitzer = engine.kartenBesitzerVon(inst);
       const token = engine.isTokenCard(inst);
+      if (eigenesGesperrt && !token && besitzer === ownerIdx) continue;
+      if (!(await engine.kreaturBetroffen(inst, 'move', { name: CARD_NAME, owner: ownerIdx }, { sourceOwner: ownerIdx, detail: 'to_deck' }))) continue;   // Cool Rescuer Monia & Co. (Equips u. Ä. fragen nicht)
+      if (inst.zone !== 'support') continue;
       const ok = await bounceToDeck(engine, inst, 'top', CARD_NAME, { flightStyle: null, delayMs: 150, flightSfx: 'draw', landSfx: 'placement', sourceOwner: ownerIdx });
       if (ok && !token && Number.isInteger(besitzer)) decks.add(besitzer);
+      if (ok && !token && besitzer === ownerIdx && !inst._ankhotaGeloescht && !engine.cardInstances.includes(inst)) zurueck++;
     }
     for (const b of decks) engine.shuffleDeck(b);   // „shuffle … back into their owners' decks"
     engine.sync();
     await engine._delay(REST_MS);
+    await engine.noteShuffledBack(ownerIdx, zurueck, CARD_NAME);
     return { negated: true };
   },
 };

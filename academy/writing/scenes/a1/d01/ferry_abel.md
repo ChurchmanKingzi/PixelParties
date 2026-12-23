@@ -16,7 +16,7 @@ status: ok
 Im Steuerhaus der Fähre zählt Kapitän Abel Stroud Rowan ohne sich umzudrehen als den Achtunddreißigsten und verlangt einen „fresh report“ vom Fenster. Danach ein Gesprächsmenü: Anlegezeit, die sechs nummerierten Witze, Karten (Race Boats, „ask me in May“), die Kiste Snapper für Mrs Fuentes, die Rowan hinauftragen kann, und warum er zählt.
 
 ## Festgelegt
-- Auf jedem Pfad dieser Szene: Captain Abel Stroud, Fähre „Second Chance“, 22 Jahre auf der Strecke; weißer Vollbart, weicher blauer Bowler, dreht sich am Rad nie um. Er zählt Köpfe am Klang der Eisentreppe: vorher 37, mit Rowan 38. Rowan stellt sich als Rowan Vance vor (`met_abel`).
+- Auf jedem Pfad dieser Szene: Captain Abel Stroud, Fähre „Second Chance“, 22 Jahre auf der Strecke; weißer Vollbart, weicher blauer Bowler, dreht sich am Rad nie um. Er zählt Köpfe am Klang der Eisentreppe: in dieser dritten Runde bis dahin 37, mit Rowan 38 (zweimal hatte er schon 38 gezählt, Durchsage um acht). Rowan stellt sich als Rowan Vance vor (`met_abel`).
 - Abel hat Rowans Namen selbst mit Tinte unten auf die getippte Passagierliste geschrieben („The one in ink“, „I apologize for the slant“) – er weiß, dass Rowan der Wildcard ist (`rowan_x_wildcard`).
 - „Hundred and forty-four out in September … back in June. Don't spoil my sums“; manche fahren im Oktober mit kleiner Tasche heim, der Koffer folgt freitags (abel_6 nur bei der Nachfrage). Abel hat 22 Jahre aus diesem Fenster geschaut.
 - Abels Reaktionen auf Rowans „Bericht“: Kompass-Zweifel kränkt ihn (Aff −1, „She holds true … I swing her myself, every spring“); Vulkan „smoked like a kettle every morning“; gesteht Rowan Lampenfieber vor dem Pier, erfährt Abel `rowan_x_stage_fright` („Nobody watches anybody on a gangway“); Hut-Bemerkung: der Bowler war zweimal über Bord.
@@ -25,7 +25,7 @@ Im Steuerhaus der Fähre zählt Kapitän Abel Stroud Rowan ohne sich umzudrehen 
 - Hat Rowan Teobalt kennengelernt und von der Ausladeordnung gehört, bestätigt Abel: dreimal gefragt, beim dritten Mal mit Diagramm; „He'll be running something by Christmas. Probably me.“
 - Karten: spielt nur einmal im Jahr an Land, mit dem Spaßdeck Race Boats, und verliert („Ask me in May“, `abel_game_may`). Sagt Rowan ehrlich, er habe nie an einem echten Tisch gespielt und die Hände zitterten, erfährt Abel `rowan_x_plays_online`, `rowan_x_first_table`, `rowan_x_hands_shake` und zeigt seine eigene zitternde Hand beim Anlegen (`abel_knows_hands`, Rowan weiß `abel_x_hands_shake`).
 - Snapper: Unter der Plane eine Kiste Snapper für Mrs Fuentes (Mama Odalys, Commons-Küche) – „No message. Just — it's good snapper.“ (`abel_told_snapper`). Bietet Rowan das Tragen an, bekommt er die Kiste (`has_snapper`, wirkt in `ferry_docks`); sonst trägt sie „one of the lads“. Neckt Rowan wegen Mrs Fuentes, wird Abel rot und gekränkt (Aff −1); Rowan ahnt `abel_7` (er will ihr seit Jahren etwas sagen).
-- Warum er zählt (`abel_t_count`): „Lists are paper … I count who is.“ Einmal einer zu viel (ein Cellist auf der falschen Fähre), nie einer zu wenig auf See; „for four hours you're mine, lad“.
+- Warum er zählt (`abel_t_count`): „Lists are paper … I count who is.“ Einmal einer zu viel (ein Cellist auf der falschen Fähre), nie einer zu wenig auf See; „for one night you're mine, lad“.
 - Läuft Baylee mit (`follow_baylee`), tauschen er und Abel einen Krempengruß (gegenseitig +1); Nathan jubelt darüber.
 
 ## Ton
@@ -39,8 +39,8 @@ Polternd-herzlich, Seemannswitz mit Pointe und Pause; Abel trägt die Szene mit 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~2281 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_abel` — 37-bridge.js:10 · ~2080 Wörter
+**Code-Szenen** (2, zusammen ~2291 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_abel` — 37-bridge.js:10 · ~2090 Wörter
 - `abel_jokes` — 37-bridge.js:321 · ~201 Wörter
 
 **Auslöser:**

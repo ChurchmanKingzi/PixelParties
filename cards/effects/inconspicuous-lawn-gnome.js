@@ -140,6 +140,7 @@ module.exports = {
     if (ps && handIndex >= 0 && inst.zone === 'hand') {   // Handindex-Feld nur fuer die Hand (anderer Index-Raum im Vorrat)
       if (!ps._handStufenWechsel) ps._handStufenWechsel = {};
       ps._handStufenWechsel[handIndex] = engine.gs.turn || 1;
+      (ps._handStufe = ps._handStufe || {})[handIndex] = stufe + 1;   // die gesetzte Stufe bleibt beim Beschwören auf dem Brett (Spielgestalter 22.12.2026)
     }
     if (ctx.fromCreation) inst.counters._stufeGeaendertZug = engine.gs.turn || 1;   // Crestinas Vorrat: einmal je Zug an der Instanz
     engine.log('gnome_level', {

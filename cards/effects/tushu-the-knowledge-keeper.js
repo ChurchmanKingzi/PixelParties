@@ -12,12 +12,12 @@
 //  • Einmal pro Zug und Spieler (harte HOPT der Engine, `heroHoptKey`): beide Punkte teilen EINEN Einsatz. Jeder Abbruchweg liefert `false` (kein Stempel).
 //  • Punkt 1 („Vormerken"): stempelt `ps._tushuScroll = { turn }`. Das NÄCHSTE Mal, dass dieser Spieler in diesem Zug einen Normalen Spell spielt
 //    (cardType Spell + subtype Normal, egal welcher Held ihn wirkt, auch Zusatzaktionen), verbraucht die Vormerkung sich — unabhängig davon, ob am Ende
-//    platziert wird. Nach der Auflösung (`afterSpellResolved`, Ticket wie Inyas Fantasy Buddy) darf der Spieler den Spell, der sonst in die Ablage ginge,
+//    platziert wird, auch wenn er negiert wird (Spielgestalter 23.12.2026: negiert zählt als gespielt). Nach der Auflösung (`afterSpellResolved`, Ticket wie Inyas Fantasy Buddy) darf der Spieler den Spell, der sonst in die Ablage ginge,
 //    als „<Spell> Scroll Token" in eine freie Support Zone DIESES Helden legen. Verhandelt ein anderer Weg (Inya …) das Ticket schon, kommt nichts dazu.
 //  • Scroll Token = Instanz mit dem Namen des Spells (Kartenbild!) und `counters._scrollToken`; wirksame Kartendaten: cardType Token, KEINE HP, keine Creature
 //    (zählt nicht als Kreatur, ist aber ein Token). Skript/Hooks des Spells laufen nicht auf der Brettinstanz (`loadScript` → null). Verlässt der Token das Brett
 //    anders als durch Tushus Löschen, geht die Spell-Karte darunter in die ABLAGE ihres Besitzers (Fantasy-Buddy-Vorbild, `tokenStapelZiel`); „delete" löscht sie.
-//  • Punkt 2 („Zünden"): nur wählbar, wenn mindestens ein eigener Scroll Token liegt, dessen Spell dieser Held JETZT wirken kann (`kannSofortWirken`, Zusatzaktion:
+//  • Punkt 2 („Zünden"): nur wählbar, wenn mindestens ein Scroll Token liegt (eigener oder gegnerischer), dessen Spell dieser Held JETZT wirken kann (`kannSofortWirken`, Zusatzaktion:
 //    Level, Schule, Sperren, Spielbedingungen …; die Wisdom-Kosten fallen an wie beim Wirken aus der Hand). Der Token wird gelöscht (der Spell liegt kurz im
 //    Gelöscht-Stapel) und DIREKT von dort gewirkt (`_castSpellImmediately`, Wegwerf-Pool, Zusatzaktion). Nach dem Wirken geht die Karte in die Ablage.
 //    Bricht der Spieler in der Zielwahl ab, ist nichts passiert: der Token liegt wieder auf seinem Platz und der Einsatz ist nicht verbraucht.
@@ -38,10 +38,11 @@ function freierPlatz(engine, feld, heroIdx) {
   return -1;
 }
 
-/** Alle lebenden Scroll Tokens unter Kontrolle von `pi`. */
+/** Alle Scroll Tokens auf dem Brett, auch die des Gegners („a Scroll Token", Spielgestalter 23.12.2026) — eigene zuerst. */
 function scrollTokens(engine, pi) {
-  return engine.cardInstances.filter(c =>
-    c.zone === ZONES.SUPPORT && c.counters?._scrollToken && (c.controller ?? c.owner) === pi);
+  const eigen = (c) => (c.controller ?? c.owner) === pi;
+  return engine.cardInstances.filter(c => c.zone === ZONES.SUPPORT && c.counters?._scrollToken && (eigen(c) || !engine.isOmniImmune?.(c, { name: CARD_NAME, owner: pi })))
+    .sort((a, b) => Number(eigen(b)) - Number(eigen(a)));
 }
 
 /** Legt einen Scroll Token an (Platz `slot`, -1 = erster freier). Liefert { inst, actualSlot } oder null. */
@@ -217,7 +218,7 @@ module.exports = {
     if (!entnommen) { engine.log('tushu_scroll_missing', { player: ps.username, spell: spellName }); return true; }   // der Spell war schon weg (Löschfolge hat ihn bewegt): gelöscht ist gelöscht
 
     const res = await engine._castSpellImmediately(pi, heroIdx, spellName, {
-      fromZone: 'hand', pool: [spellName], poolIndex: 0, by: CARD_NAME, alsZusatzaktion: true, heroOwner: feld,
+      fromZone: 'hand', pool: [spellName], poolIndex: 0, by: CARD_NAME, alsZusatzaktion: true, wieAusHand: true, heroOwner: feld,   // „as if you had played it from your hand": The Master's Plan & Co. dürfen antworten
     });
     if (res?.cancelled) {
       // Abbruch heißt: nichts ist passiert — der Token liegt wieder auf seinem Platz, der Einsatz bleibt frei.
@@ -234,6 +235,13 @@ module.exports = {
   },
 
   hooks: {
+    /** Ein negierter Normal Spell WAR „the next time you play" (Spielgestalter 23.12.2026): die Vormerkung ist verbraucht, ohne Token — er hat nicht aufgelöst. */
+    afterSpellPrevented: (ctx) => {
+      const ps = ctx._engine.gs.players[ctx.cardOwner];
+      const cd = ctx.spellCardData;
+      if (ps?._tushuScroll && ctx.casterIdx === ctx.cardOwner && cd?.cardType === 'Spell' && cd?.subtype === 'Normal') delete ps._tushuScroll;
+    },
+
     /**
      * „The next time you play a Normal Spell this turn, you may place it … as a Scroll Token after it resolves."
      * Ticket (`_buddy`) wie bei Inyas Fantasy Buddy: der Auflösungsweg legt die Karte danach NICHT zusätzlich ab.
@@ -245,6 +253,7 @@ module.exports = {
       const ps = gs.players[pi];
       const arm = ps?._tushuScroll;
       if (!arm || arm.turn !== gs.turn) return;
+      if (Number.isInteger(arm.heroIdx) && (arm.heroIdx !== ctx.cardHeroIdx || arm.feld !== (ctx.cardHeroOwner ?? pi))) return;   // ein zweiter Tushu: „THIS Hero's free Support Zone"
       if (ctx.casterIdx !== pi) return;                                   // „you play"
       const cd = ctx.spellCardData;
       if (cd?.cardType !== 'Spell' || cd?.subtype !== 'Normal') return;   // Normal Spell (Creatures sind keine Spells — Kartentext seit 14.12.2026 ohne das redundante „Non-Creature“)

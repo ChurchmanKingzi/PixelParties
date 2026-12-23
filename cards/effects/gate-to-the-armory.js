@@ -79,20 +79,11 @@ function _getEligibleArtifacts(engine, pi) {
   return out;
 }
 
-/** First free Support-Zone slot index on the caster's Hero, or -1. */
-function _firstFreeSlot(ps, heroIdx) {
-  const zones = ps.supportZones?.[heroIdx] || [];
-  for (let si = 0; si < 3; si++) {
-    if (((zones[si] || []).length === 0)) return si;
-  }
-  return -1;
-}
-
 /** Darion: der Platz fuer `cardName` beim Nutzer — der Equip-Stapel (Pflicht, braucht keine freie Zone), sonst die erste freie Zone; -1 = keiner. */
 function _zielPlatz(engine, seite, heroIdx, cardName) {
   const pflicht = engine.equipPflichtPlatz(seite, heroIdx, cardName);
   if (pflicht >= 0) return pflicht;
-  return _firstFreeSlot(engine.gs.players[seite], heroIdx);
+  return require('./_moana-shared').anlegePlaetze(engine, seite, heroIdx, cardName)[0] ?? -1;   // mit Tempeste Moana auch Zusatzzonen
 }
 
 module.exports = {
@@ -103,6 +94,8 @@ module.exports = {
   // der normalen Aktion; ohne diese Marke übersprang `_cpu.js` die Karte dort.
   cpuMeta: { optionalInherent: true },
 
+  // Ob sie als Zusatzaktion zählt, entscheidet erst eine Wahl beim Auflösen: vorher negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachWahl: true,
   /**
    * Inherent gate — returns FALSE when an Action slot is available
    * (so the engine consumes that slot and the turn keeps going).

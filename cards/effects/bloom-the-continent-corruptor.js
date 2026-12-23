@@ -32,15 +32,13 @@
 // ═══════════════════════════════════════════
 
 const {
-  BLOOM, countParaseedsOnHero, heroHasParaseed,
+  BLOOM, countParaseedsOnHero, paraseedsOnHero, paraseedWirkt,
+  aufstiegsStempel: stempelKey,   // Stempel, den der KO-Hook setzt und die Bedingung liest
 } = require('./_paraseed-shared');
 
 const CARD_NAME = '"Bloom", the Continent Corruptor';
 const AURA_BONUS = 100;   // v718 Balance (Al 4.9.): war 60
 const ASCEND_HP = 500;
-
-/** Stempel, den der KO-Hook setzt und die Bedingung liest. */
-function stempelKey(pi, heroIdx) { return `bloomAscend:${pi}-${heroIdx}`; }
 
 module.exports = {
   // 'hand': der erzwungene Aufstieg feuert, waehrend die Karte noch
@@ -116,7 +114,7 @@ module.exports = {
       // „defeated by the Poison of a 'Paraseed'\" — Giftschaden UND
       // eine Paraseed in seinen Zonen.
       if (ctx.type !== 'poison') return;
-      if (!heroHasParaseed(engine, owner, heroIdx)) return;
+      if (!paraseedsOnHero(engine, owner, heroIdx).some(i => paraseedWirkt(engine, i))) return;   // eine negierte Paraseed vergiftet nicht: fremdes Gift zählt nicht
 
       const q = gs.players[pi] ? engine._rxQuelleFuer(gs.players[pi], CARD_NAME) : null;   // Hand oder Crestinas Vorrat
       if (!q) return;

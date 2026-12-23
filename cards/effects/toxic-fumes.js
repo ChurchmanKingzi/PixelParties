@@ -34,6 +34,11 @@ function hasPoisonableOwnCreature(gs, pi, engine) {
   return false;
 }
 
+/** „If you inflict Poison to at least 1 Creature you control …" ist nicht eingetreten: die gratis gespielte Karte kostet doch die Action (Curse-Vertrag). */
+function nichtErfuellt(engine) {
+  if (engine.gs._spellWasInherent === true && !engine.gussOhneEigeneAktion()) engine.gs._spellForcesActionConsume = true;
+}
+
 module.exports = {
   // ★★ v1186 (Als Regel 18.9.): AoE OHNE SCHADEN. Die
   // Autoerkennung des Loaders haengt an der Schadensklammer —
@@ -48,6 +53,8 @@ module.exports = {
   // normalen Weg bleibt es bei den Broadcasts im Effekt selbst.
   spellVisual: { impact: { type: 'toxic_fumes_gas' }, impactMs: 260 },
 
+  // Zusatzaktion erst durch das Ergebnis der Auflösung: negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachErgebnis: true,
   // Inherent action while the caster has at least one non-immune Creature
   // on their board — the effect will land a stack on it, satisfying the
   // "additional Action" clause.
@@ -79,7 +86,7 @@ module.exports = {
         const sr = await engine.statusHitSurpriseWindow(ctx.card, [], 'decay_spell', {
           ziele: creatureInsts.map(inst => ({ type: 'creature', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name })),
         });
-        if (sr?.effectNegated) return;
+        if (sr?.effectNegated) { nichtErfuellt(engine); return; }
       }
 
       // Purple toxic gas on every creature — even immune ones still get
@@ -97,10 +104,14 @@ module.exports = {
       // Apply the stacks. actionApplyCreaturePoison respects
       // canApplyCreatureStatus internally, so immune creatures just no-op.
       const source = { name: 'Toxic Fumes', owner: pi };
+      let eigeneVergiftet = 0;
       for (const inst of creatureInsts) {
         if (inst.zone !== 'support') continue; // could have moved mid-resolve
+        const vorher = inst.counters?.poisonStacks || 0;
         await engine.actionApplyCreaturePoison(source, inst);
+        if (engine.kontrolleurVon(inst) === pi && (inst.counters?.poisonStacks || 0) > vorher) eigeneVergiftet++;
       }
+      if (eigeneVergiftet === 0) nichtErfuellt(engine);
 
       engine.log('toxic_fumes', {
         player: gs.players[pi]?.username,

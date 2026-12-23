@@ -8,12 +8,10 @@
 //  player's discard pile and add it to your hand.
 //
 //  Wiring:
-//    • `afterDamage` listener — covers Hero
-//      targets killed by Xiong's Attack.
-//      `processCreatureDamageBatch` does NOT fire
-//      `afterDamage` per creature, so creature
-//      kills are handled by a separate
-//      `onCreatureDeath` listener.
+//    • `onHeroKO` listener (`heldKoDurchSchaden`)
+//      — covers Hero targets killed by Xiong's
+//      Attack; creature kills are handled by
+//      `onCreatureDeath`.
 //    • Per-victim trigger: each kill gets its own
 //      cancellable gallery prompt. AoE Attacks
 //      that wipe N targets generate up to N
@@ -40,6 +38,7 @@
 // ═══════════════════════════════════════════
 
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
+const { heldKoDurchSchaden } = require('./_hooks');
 
 const CARD_NAME = 'Xiong, the Bamboo Guardian';
 
@@ -156,17 +155,13 @@ module.exports = {
   hooks: {
     /**
      * Hero target killed by Xiong's Attack. Fires once per damaged
-     * Hero target, post-HP-application — `target.hp <= 0` is the kill
-     * signal. `isFromThisXiong` is the only attribution gate; the
+     * Hero target — nur bei einer wirklichen (nicht ersetzten) Niederlage. `isFromThisXiong` is the only attribution gate; the
      * listener fires regardless of Xiong's own current hp (see the
      * `bypassDeadHeroFilter` flag above).
      */
-    afterDamage: async (ctx) => {
-      if (ctx.type !== 'attack') return;
-      const target = ctx.target;
-      if (!target || target.hp === undefined) return;
-      if (target.hp > 0) return;
-      if (!isFromThisXiong(ctx, ctx.source)) return;
+    onHeroKO: async (ctx) => {
+      const s = ctx.heldQuelle ? { quelle: ctx.heldQuelle, typ: 'attack' } : heldKoDurchSchaden(ctx, { auchTot: true });
+      if (!s || s.typ !== 'attack' || !isFromThisXiong(ctx, s.quelle)) return;
       await tryTutor(ctx);
     },
 
@@ -179,8 +174,8 @@ module.exports = {
      * cardType.
      */
     onCreatureDeath: async (ctx) => {
-      if (ctx.type !== 'attack') return;
-      if (!isFromThisXiong(ctx, ctx.source)) return;
+      if (!ctx.heldQuelle && ctx.type !== 'attack') return;   // `heldQuelle`: ohne Schaden besiegt („defeat it" einer Attack)
+      if (!isFromThisXiong(ctx, ctx.heldQuelle || ctx.source)) return;
       await tryTutor(ctx);
     },
   },

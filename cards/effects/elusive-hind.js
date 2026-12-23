@@ -27,24 +27,10 @@
 // ═══════════════════════════════════════════
 
 const { baseCardName } = require('./_hooks');
+const { freieGegnerZonen, zielZone, verlegen, spielbarOhneEigenenPlatz } = require('./_gegnerzone-shared');
 
 const CARD_NAME = 'Elusive Hind';
 const DISCARD_COST = 2;
-
-function oppFreeZones(engine, pi) {
-  const oppIdx = engine.opponentOf(pi);
-  const ops = engine.gs.players[oppIdx];
-  const out = [];
-  for (let hi = 0; hi < (ops?.heroes || []).length; hi++) {
-    const h = ops.heroes[hi];
-    if (!h?.name || h.hp <= 0) continue;
-    if (engine.heroSideOf(oppIdx, h) !== oppIdx) continue;     // ein von mir übernommener Held ist kein „Hero your opponent controls"
-    for (let si = 0; si < 3; si++) {
-      if (((ops.supportZones?.[hi] || [])[si] || []).length === 0) out.push({ ownerIdx: oppIdx, heroIdx: hi, slotIdx: si });
-    }
-  }
-  return out;
-}
 
 /**
  * Der Kontrolleur zahlt 2 Handkarten (Abwurf-Auswahl mit Cancel = „Nein").
@@ -67,19 +53,21 @@ async function bezahlen(engine, inst, ctrl, was) {
 }
 
 module.exports = {
+  moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   // ★ Welle 11 (Q66, Al): trifft den Gegner nur mit Nicht-Schadens-Effekten (Platzieren in seine Zone) — gegen den durch die Erste-Runden-Immunität
   // geschützten Spieler unspielbar (`engine.ersterZugGeschuetzt`, Sperr-Stutzen `_cardBlockedBySearchLock`).
   blockedByFirstTurnProtection: true,
   inherentAction: true,
   playOnAnyHeroSide: true,
+  ...spielbarOhneEigenenPlatz,   // auch bei vollen eigenen Support Zones (sie geht ja zum Gegner)
   playOnOppSideOnly: true,   // eigene Zonen sind beim Ziehen kein Ziel
   activeIn: ['support'],
 
   // ★ Al 20.12.2026: solange der Gegner durch die Erste-Runden-Immunität geschützt ist, ist die Karte UNSPIELBAR (seine Zonen sind kein Ziel) — Ausnahme von der
   // Entscheidung 16.11.2026 („nutzlose Aktivierungen erlaubt“): eine Beschwörung in eine gegnerische Zone hat dann gar keinen Platz. Der Verpuff-Zweig in `onPlay` bleibt
   // als Rückfall für Wege, die `canSummon` nicht fragen (Beschwörung durch Effekte).
-  canSummon: (ctx) => !ctx._engine.ersterZugGeschuetzt(ctx._engine.opponentOf(ctx.cardOwner), ctx.cardOwner)
-    && oppFreeZones(ctx._engine, ctx.cardOwner).length > 0,
+  canSummon: (ctx) => ctx._festeZone || !ctx._engine.ersterZugGeschuetzt(ctx._engine.opponentOf(ctx.cardOwner), ctx.cardOwner)
+    && freieGegnerZonen(ctx._engine, ctx.cardOwner).length > 0,
 
   /**
    * CPU-Vorabpruefung (W82b, Vertrag `cpuSchuetzt`, gelesen von `engine.kreaturGeschuetztVor`): der KONTROLLEUR der Hirschkuh kann 2 Handkarten zahlen und so jede (negierbare) Wirkung
@@ -106,6 +94,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const oppIdx = engine.opponentOf(pi);
       if ((inst.controller ?? inst.owner) === oppIdx) return;   // liegt schon beim Gegner
+      if (ctx._festeZone) return;   // „… into the same Support Zone" (Shapeshift, Deepsea Castle, Garius …): bleibt dort (Spielgestalter 22.12.2026)
       // ★ Spielgestalter-Entscheidung 16.11.2026: „Nutzlose" Aktivierungen sind erlaubt — gegen den Erste-Runden-Geschuetzten ist die Karte spielbar, das Hinlegen in seine Zone verpufft
       // (die Karte ist gespielt/bezahlt und geht in die Ablage, nichts liegt beim Gegner). Frueher: `blockedByFirstTurnProtection` = unspielbar.
       if (engine.ersterZugGeschuetzt(oppIdx, pi)) {
@@ -115,35 +104,11 @@ module.exports = {
         return;
       }
 
-      // Ziel: Server-Hinweis (Drag aufs Gegnerbrett) oder Abfrage.
-      let dest = null;
-      const hint = gs._chillyWizardHint?.[pi];
-      if (hint) delete gs._chillyWizardHint[pi];
-      const free = oppFreeZones(engine, pi);
-      if (hint && hint.ownerIdx === oppIdx && free.some(z => z.heroIdx === hint.heroIdx && z.slotIdx === hint.slotIdx)) dest = hint;
-      if (!dest) {
-        if (free.length === 0) return;
-        if (free.length === 1) dest = free[0];
-        else {
-          const pick = await ctx.promptZonePick(free.map(z => ({ heroIdx: z.heroIdx, slotIdx: z.slotIdx, ownerIdx: oppIdx })), {
-            title: CARD_NAME, description: 'Choose a free Support Zone of a Hero your opponent controls for the Elusive Hind.', cancellable: false, previewCardName: CARD_NAME,
-          });
-          dest = pick && free.find(z => z.heroIdx === pick.heroIdx && z.slotIdx === pick.slotIdx) || free[0];
-        }
-      }
-
-      // Verlegen: raus aus der eigenen Zone, rein in die gegnerische; Controller = Gegner, Besitzer bleibt.
-      const fromPs = gs.players[pi];
-      const fromSlot = fromPs.supportZones?.[inst.heroIdx]?.[inst.zoneSlot];
-      if (fromSlot) engine.zoneEntnehmen(fromPs, inst.heroIdx, inst.zoneSlot, CARD_NAME);
-      const toPs = gs.players[oppIdx];
-      engine.zoneEinsetzen(toPs, dest.heroIdx, dest.slotIdx, CARD_NAME, { ersetzen: true });
-      inst.heroIdx = dest.heroIdx;
-      inst.zoneSlot = dest.slotIdx;
-      inst.controller = oppIdx;
-      engine._broadcastEvent('summon_effect', { owner: oppIdx, heroIdx: dest.heroIdx, zoneSlot: dest.slotIdx, cardName: CARD_NAME });
-      await engine._delay(200);
-      engine.log('elusive_hind_placed', { player: fromPs.username, oppHero: toPs.heroes?.[dest.heroIdx]?.name });
+      // Ziel: Server-Hinweis (Drag aufs Gegnerbrett) oder Abfrage; dann aus der eigenen Zone dorthin (Controller = Gegner, Besitzer bleibt).
+      const ziel = await zielZone(engine, pi, CARD_NAME);
+      if (!ziel) return;   // verhindert `canSummon`
+      const wirt = await verlegen(engine, inst, pi, ziel, CARD_NAME);
+      engine.log('elusive_hind_placed', { player: gs.players[pi]?.username, oppHero: wirt?.name });
       engine.sync();
     },
 
@@ -156,6 +121,7 @@ module.exports = {
       const mein = (ctx.entries || []).filter(e => !e.cancelled && e.inst && e.inst.id === inst.id);
       if (mein.length === 0) return;
       if (!(await bezahlen(engine, inst, ctrl, 'the damage'))) return;
+      if (await engine._passivAusloesungNegiert(CARD_NAME, ctrl, inst.heroIdx, { quelle: mein[0].source, sourceOwner: mein[0].sourceOwner, negiert: 'schaden' })) { engine.sync(); return; }   // „may … to negate": kettbar (Unguarded Gate)
       for (const e of mein) e.cancelled = true;
       engine.log('elusive_hind_negate', { player: engine.gs.players[ctrl]?.username, kind: 'damage' });
       engine.sync();
@@ -172,6 +138,7 @@ module.exports = {
       if (ctx.isSacrifice) return;
       const ctrl = inst.controller ?? inst.owner;
       if (!(await bezahlen(engine, inst, ctrl, 'that effect'))) return;
+      if (await engine._passivAusloesungNegiert(CARD_NAME, ctrl, inst.heroIdx, { quelle: ctx.source, sourceOwner: ctx.sourceOwner, negiert: 'effekt' })) { engine.sync(); return; }
       ctx.cancelled = true;
       engine.log('elusive_hind_negate', { player: engine.gs.players[ctrl]?.username, kind: 'effect' });
       engine.sync();

@@ -72,7 +72,7 @@ module.exports = {
       if (!e.inst) continue;
       // Controller-aware: protects "Creatures you control".
       if ((e.inst.controller ?? e.inst.owner) !== pi) continue;
-      if (e.cancelled) continue;
+      if (e.cancelled || e.canBeNegated === false || e.cannotBeNegated) continue;   // „cannot be reduced or negated" (Club of Gobbo, Test Dummy) kommt durch, wie bei Divine Gift of the Guardian
       e.cancelled = true;
       saved++;
       engine._broadcastEvent('play_zone_animation', {

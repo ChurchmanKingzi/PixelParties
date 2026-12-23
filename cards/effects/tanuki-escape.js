@@ -83,6 +83,7 @@ const {
   payRebelliokaiCost,
 } = require('./_rebelliokai-shared');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
+const { ablagePlatz, zaehleInAblage } = require('./_future-tech-shared');   // auch eine Prototypes, die gerade so heißt, bezahlt die Kosten
 
 const CARD_NAME    = 'Tanuki Escape';
 const COST_NAME    = 'Rebelliokai Timid Tanuki';
@@ -97,6 +98,7 @@ module.exports = {
   // Unter einer Deck-Such-Sperre bleibt nichts uebrig, was die Karte
   // noch tun koennte — sie wird deshalb schon in der Hand ausgegraut.
   blockedBySearchLock: true,
+  leererStapelSperrt: false,   // mischt zuerst Handkarten ins Deck — ein leeres Deck ist danach nicht mehr leer
 
   // Mischt aus HAND bzw. ABLAGE ins eigene Deck zurueck. Von
   // Distracting Crystal gesperrt und von Hatusbal, the Leader of
@@ -120,7 +122,7 @@ module.exports = {
 
     const ds = ps.discardPile || [];
     // Cost: at least 1 Tanuki must be in discard to delete.
-    const tanukiCount = ds.filter(n => n === COST_NAME).length;
+    const tanukiCount = zaehleInAblage(gs, pi, COST_NAME);
     if (tanukiCount === 0) return false;
 
     // Bounce-budget feasibility: after deleting one Tanuki, the
@@ -131,7 +133,7 @@ module.exports = {
     //     itself), regardless of other Rebelliokai. Spell viable.
     //   • exactly 1 Tanuki ⇒ post-cost loses Tanuki entirely; need at
     //     least one OTHER Rebelliokai Creature in the discard.
-    if (tanukiCount >= 2) return true;
+    if (tanukiCount >= 2 && ds.includes(COST_NAME)) return true;
     return ds.some(n => n !== COST_NAME && isRebelliokaiCreature(n, engine));
   },
 
@@ -145,7 +147,7 @@ module.exports = {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     const ps = engine.gs.players[pi];
-    if (!ps || (ps.discardPile || []).indexOf(COST_NAME) < 0) return false;
+    if (!ps || ablagePlatz(engine.gs, pi, COST_NAME) < 0) return false;
     if (!(await payRebelliokaiCost(engine, pi, COST_NAME, { source: CARD_NAME }))) return false;
     if (ctx.card) ctx.card._kostenBezahlt = true;
   },
@@ -167,7 +169,7 @@ module.exports = {
       // Defensive re-check: a parallel reaction during chain resolution
       // could have shifted the discard pile.
       if (!vorab) {
-        if ((ps.discardPile || []).indexOf(COST_NAME) < 0) {
+        if (ablagePlatz(gs, pi, COST_NAME) < 0) {
           gs._spellCancelled = true;
           return;
         }

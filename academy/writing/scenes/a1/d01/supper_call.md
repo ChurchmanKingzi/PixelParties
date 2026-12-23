@@ -24,7 +24,7 @@ Um sechs ruft Mama Odalys die Commons zum ersten Abendessen. Alle stellen sich m
 - Sitzplatz: Mitbewohner (`supper_with_roommates`), Inya und Livvie (`supper_with_inya`; Livvie schiebt ihm ihr letztes Stück Kochbanane hin), Rana (`supper_with_rana`, +3; „Nineteen. I counted.“) oder die stille Ecke von Bungalow 6 (`supper_quiet_end`).
 - Hausregeln: „Nobody eats alone! Nobody skips breakfast! Quiet from ten! And if you are sad, you tell somebody!“ – „TELL THE SPOON.“
 - Viktor Hale kommt verschlammt zu spät (Weg hinter dem Wasserfall, nicht auf der Karte), setzt sich neben Leona; Thornrigg-Edge-Fall (drei Wanderer, zwei kamen herunter), Leona: Knox' zehnte Regel. `supper_leona_viktor`; zwischen beiden wandert das Salz ungefragt hin und her. Setzt `met_viktor`.
-- Nathan verkündet, dass er schnarcht („a friendly chainsaw“). Ed fragt nach dem verbotenen Teil der Insel; Odalys antwortet nicht.
+- Nathan verkündet, dass er schnarcht („a friendly chainsaw“). Ed fragt nach dem verbotenen Teil der Insel; Odalys antwortet nicht. Saß Sammy Rowan im Placement gegenüber, sagt er statt „Nobody really knows me“: „You know my deck now.“ Kennt Rowan Leonas „There was a form.“ schon, bemerkt er die Wiederholung.
 - Tag-2-Plan (`heard_day2_plan`): Frühstück ab sechs, 07:45 die große Tafel auf dem Quad, 09:00 Orientation in der Lecture Hall, 11:00 Campus-Touren ab dem Brunnen (mit den Commons), 12:30 Mittagessen in der Mess, um zwei frei. Zonen-Regel (`heard_zone_rule`): bis nach der Orientation nur Campus (Arena, Quad, Workshops, Pool, Commons, Tor, Rare Hall, Spectral Tower); nach den Touren darf man in die Stadt. Setzt `supper_done`, zwei Stunden.
 - Abwasch (`supper_dishes`, Unterszene am Ende, Pflicht; O-018): Rafa, der das Essen über am Herd stand, spült ungefragt mit Ordnung (Gläser zuerst, Messer aufs Brett, Pfanne nie einweichen); Rowan kann Teller abkratzen und bringen (Rafa +1) oder zusehen. Mama hört auf zu summen und prüft ihn mit drei Fragen (Messer in der Lauge, Restschüssel, heißes Blech hinter ihr), dann die Pfanne. „After supper is my sink … Any night you want it, it is yours.“ – „Every night.“ – „Not ma'am. In my kitchen, everybody says Mama.“ Sie nennt ihn nicht beim Namen. `rafa_x_kitchen_offer` (Rowan, Odalys), Haltung Rafa↔Odalys je +1.
 
@@ -40,10 +40,10 @@ Laut, warm, chaotisch-gemütlich; ein Ensemble-Abend, an dem „nothing remotely
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~2583 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `supper_call` — 14-14-day1-commons.js:687 · ~74 Wörter
-- `welcome_supper` — 14-14-day1-commons.js:701 · ~2060 Wörter
-- `supper_dishes` — 14-14-day1-commons.js:1154 · ~449 Wörter
+**Code-Szenen** (3, zusammen ~2632 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `supper_call` — 14-14-day1-commons.js:689 · ~74 Wörter
+- `welcome_supper` — 14-14-day1-commons.js:703 · ~2109 Wörter
+- `supper_dishes` — 14-14-day1-commons.js:1158 · ~449 Wörter
 
 **Auslöser:**
 - Ereignis `supper_call` → `supper_call`, Tag 1 18:00
@@ -69,6 +69,9 @@ Laut, warm, chaotisch-gemütlich; ein Ensemble-Abend, an dem „nothing remotely
 - `met_trixie` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `placement_r3` (Tag 1, „Placement Runde 3“) [wenn nicht $placement_r3 === id › wenn nicht $placement_r3 === id › w…]; `meet_trixie` (Tag 1, „Trixie und die Biene Belinda an der Reling“) [wenn nicht met_trixie]; `row_b2` (Tag 1, „Die Veranda von Bungalow 2“) [wenn !row_b2_seen]; +8
 - `met_viktor` ← `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done]; `umb_rope` (Tag 7–8, „Wer hält ein Seil?“) [wenn nicht !!(s.flags || {})[k] › wenn nicht V(s, "umb_rope_day") ===…]; `umb_inquest` (Tag 3–19, „Die Leichenschau am Tischende“) [wenn nicht V(s, "umb_inq_day") === s.day › wenn nicht V(s, "umb_inq_n…]; +3
 - weiß `fiona_4` („Her deck throws its own demons away and brings them back, and it is f…“) ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id] › wenn X2(s) === "fiona" && R2W(s)]; `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) [wenn nicht !!s.flags[id] › wenn X2(s) === "fiona" && !R2W(s)]; `cup_f8_a` (Tag 20, „Tunnel und Viertelfinale“) [wenn nicht !f(s) › wenn nicht !f(s)]; +1
+- weiß `leona_1` („Nobody remembers seeing her at any qualifier, and she changes the sub…“) ← `meet_leona` (Tag 1, „Leona am Musterplan“) [wenn nicht met_leona › Option „"How did you get in? Which qualifier?"“]; `row_b4` (Tag 1, „Die Veranda von Bungalow 4“) [wenn !row_b4_seen › wenn !met_leona]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „Toward Leona.“ › wenn !tod_asked_leona && !tod_dared_leona › …]
+- $placement_r2 ← (Motor/Hülle oder nie gesetzt)
+- $placement_r3 ← (Motor/Hülle oder nie gesetzt)
 
 **Entscheidungen des Spielers:**
 - `welcome_supper` Auswahl
@@ -147,7 +150,7 @@ Laut, warm, chaotisch-gemütlich; ein Ensemble-Abend, an dem „nothing remotely
 - Rowan und 18 Anwesende bezeugen viktor_x_off_map_paths („He goes exploring on paths that are not on the map, and came late and…“), viktor_habit („'Mm.' as a complete answer. He is a true-crime collector: he drops a …“) (`welcome_supper`)
 - … und 20 weitere
 
-**Figuren (Anzahl Redezeilen):** odalys (22), nathan (7), rana (6), rafa (6), inya (5), viktor (5), baylee (3), fiona (3), leona (3), tomi (3), dmitri (2), ed (2), freddie (2), livvie (2), sammy (2), tobias (2), freya (1), hedda (1), maisie (1), trixie (1)
+**Figuren (Anzahl Redezeilen):** odalys (22), nathan (7), rana (6), rafa (6), inya (5), viktor (5), baylee (3), fiona (3), leona (3), sammy (3), tomi (3), dmitri (2), ed (2), freddie (2), livvie (2), tobias (2), freya (1), hedda (1), maisie (1), trixie (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `met_freya` → `meet_freya` (Tag 1, „Freya unter dem Buch auf der Steuerbordbank“), `row_b2` (Tag 1, „Die Veranda von Bungalow 2“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), `freya_evening` (Tag 2–26, „Freyas Abende auf der Veranda von Bungalow 2“), Freetime saoirse

@@ -36,8 +36,9 @@
 //  wrong inside the chained 3-card hand path).
 // ═══════════════════════════════════════════
 
-const { hasCardType, isSummonablePileCreature } = require('./_hooks');
+const { hasCardType, isSummonablePileCreature, kreaturZonenZahl } = require('./_hooks');
 const { pickAusQuellen } = require('./_source-pick-shared');
+const { deckAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME    = 'Stellin, the Calm Dictator';
 const ATTACHABLE   = 'Stellan, the Calm Cat';
@@ -58,7 +59,7 @@ function refundTrigger(card) {
 /** First free Support Zone index on `heroIdx`, or -1 if all full. */
 function firstFreeSlot(ps, heroIdx) {
   const zones = ps.supportZones?.[heroIdx] || [[], [], []];
-  for (let z = 0; z < 3; z++) {
+  for (let z = 0; z < kreaturZonenZahl(zones); z++) {
     if ((zones[z] || []).length === 0) return z;
   }
   return -1;
@@ -71,7 +72,7 @@ function totalFreeSlotsOnSide(engine, pi) {
   for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
     if (!hero?.name || hero.hp <= 0) continue;
     const zones = engine.gs.players[physOwner].supportZones?.[hi] || [];
-    for (let z = 0; z < 3; z++) {
+    for (let z = 0; z < kreaturZonenZahl(zones); z++) {
       if ((zones[z] || []).length === 0) n++;
     }
   }
@@ -98,7 +99,7 @@ function isHostable(engine, pi, heroIdx, cardData, physOwner = pi) {
   if (hero.hp <= 0) return false;
   const s = hero.statuses || {};
   // Welle 12 (Al): ein bloss Effekt-negierter Held beschwoert normal; harte Form (Abilities negiert) -> nur Stufe 0 ueber `heroMeetsLevelReq`.
-  if (s.frozen || s.stunned || s.bound) return false;
+  if (s.frozen || s.stunned || s.bound || s.webbed) return false;
   // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Platzierungs-Effekte): eine freie ODER — mit Alice-Teilung des Beschwoerers — die Zone einer
   // GLEICHNAMIGEN Creature (`engine.beschwoerZonenFuer`).
   if (firstFreeSlot(ps, heroIdx) < 0 && !(cardData.name && engine.hatBeschwoerZone(pi, cardData.name, { seite: physOwner, heroIdx, nurBasis: true, namedHeroesOnly: true }))) return false;
@@ -131,6 +132,7 @@ function levelZeroCreatureNames(engine, playerIdx, source) {
     if (seen.has(cn)) continue;
     const cd = cardDB[cn];
     if (!cd || !isSummonablePileCreature(cd, cn)) continue;
+    if (engine.getSummonBlockedFor?.(playerIdx, cn)) continue;   // Grinning Cat auf der Hand, Greatmaw Remora
     const raw = cd.level || 0; // stufe-ok: Kreatur, kein Spell (Level-0-Kreaturen)
     if (raw === 0) { seen.add(cn); result.push(cn); continue; }
     const reduced = engine._applyCardLevelReductions(cd, raw, playerIdx);
@@ -203,11 +205,13 @@ async function runStellinEffect(ctx) {
   const ps      = gs.players[pi];
   if (!ps) return false;
   if (ps.summonLocked) return false;
+  // „as an additional Action" — unter Duignos Sperre bzw. Mission of the Light Brigade ohne Ladung nicht möglich (die Ladung bucht `meldeBeschwoerungAlsAktion`).
+  if (engine.zusatzaktionGesperrt(pi)) return false;
 
   const cardDB = engine._getCardDB();
 
   const handEligible = levelZeroCreatureNames(engine, pi, engine.handUndVorratListe(pi));   // 12.11.: Hand + Crestinas Vorrat
-  const deckEligible = levelZeroCreatureNames(engine, pi, ps.mainDeck);
+  const deckEligible = levelZeroCreatureNames(engine, pi, deckAusgangGesperrt(engine, pi) ? [] : ps.mainDeck);   // Knight of Kings [B]
   if (handEligible.length === 0 && deckEligible.length === 0) return false;
 
   // Pre-flight: at least one hero on this side must be hostable for at
@@ -249,6 +253,7 @@ async function runStellinEffect(ctx) {
     let userCancelled = false;
     for (const cardName of chosen) {
       if (userCancelled) break;
+      if (placed > 0 && engine.zusatzaktionGesperrt(pi)) break;   // jede Kreatur ist eine eigene Zusatzaktion (Ladungen der Mission)
       // Re-verify hand presence — previous placements' onPlay hooks
       // could have moved cards around.
       if (!engine._rxQuelleFuer(ps, cardName)) continue;   // Hand oder Crestinas Vorrat
@@ -265,8 +270,8 @@ async function runStellinEffect(ctx) {
       if (!platzOk(engine, pi, seite, heroIdx, slot, cardName)) continue;   // W63a: frei oder (Alice) geteilt
       // Beschwoerungskosten der Kreatur (`beforeSummon`: Opfer, Tribut …) zahlen —
       // `actionPlaceCreature` fuehrt sie nicht aus (A07-04).
-      if (!(await engine._runBeforeSummon(cardName, pi, heroIdx,
-        seite !== pi ? { heldSeite: seite } : {}, slot))) continue;
+      const hookExtras = await engine.platzKosten(cardName, seite, heroIdx, slot, pi, CARD_NAME);
+      if (!hookExtras) continue;
       if (!engine._rxQuelleFuer(ps, cardName)) continue;   // Hand oder Crestinas Vorrat
       if (!platzOk(engine, pi, seite, heroIdx, slot, cardName)) continue;   // Kosten koennen den Platz belegt haben (W63a: frei oder geteilt)
       const res = await engine.actionPlaceCreature(cardName, pi, heroIdx, slot, {
@@ -274,9 +279,13 @@ async function runStellinEffect(ctx) {
         source: 'hand',
         sourceName: CARD_NAME,
         countAsSummon: false,
+        hookExtras,
         animationType: 'summon',
       });
-      if (res?.inst) placed++;
+      if (res?.inst) {
+        placed++;
+        await engine.meldeBeschwoerungAlsAktion(pi, heroIdx, cardName, res.inst, seite);   // „as additional Actions" (wie Vullary)
+      }
     }
     if (placed === 0) return false;
     engine.log('stellin_trigger_hand', { player: ps.username, placed });
@@ -314,6 +323,8 @@ async function runStellinEffect(ctx) {
     return false;
   }
 
+  if (summonRes.inst) await engine.meldeBeschwoerungAlsAktion(pi, heroIdx, chosenName, summonRes.inst, seite);   // „as an additional Action"
+  else await engine.meldeNegierteBeschwoerung(pi, heroIdx, chosenName, seite);
   engine.shuffleDeck(pi, 'main');
   engine._broadcastEvent('deck_search_add', { cardName: chosenName, playerIdx: pi });
   const oi = engine.opponentOf(pi);
@@ -329,7 +340,7 @@ async function runStellinEffect(ctx) {
   return true;
 }
 
-const { heldFolgtAbgang } = require('./_dream-lander-shared');   // A07-05
+const { heldHolbar, heldFolgtAbgang } = require('./_dream-lander-shared');   // A07-05
 
 module.exports = {
   activeIn: ['support'],
@@ -349,8 +360,7 @@ module.exports = {
     if (ctx.card.counters?.attachedHero) return false;
     const ps = ctx._engine.gs.players[ctx.cardOwner];
     if (!ps) return false;
-    const hasStellan = ctx._engine.handUndVorratListe(ctx.cardOwner).includes(ATTACHABLE)   // 12.11.: Hand + Crestinas Vorrat
-      || (ps.mainDeck || []).includes(ATTACHABLE);
+    const hasStellan = heldHolbar(ctx._engine, ctx.cardOwner, ATTACHABLE);
     return hasStellan;
   },
 

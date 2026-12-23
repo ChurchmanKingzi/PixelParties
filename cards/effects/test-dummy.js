@@ -122,6 +122,8 @@ function ausgeruesteteArtefakte(engine, pi) {
 }
 
 module.exports = {
+  /** Vorab-Auskunft fürs Fenster von Deepsea Idol (Vertrag `schadenUnnegierbar`). */
+  schadenUnnegierbar: (engine, inst, e) => e.inst.id === inst.id,
   // ★★ v1182 — ENTKOPPELTE BILDER: wird die Karte NEGIERT, läuft ihr Effekt-Rumpf nie.
   spellVisual: { impact: { type: ANIM }, impactMs: 400 },
 

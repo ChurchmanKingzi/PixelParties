@@ -72,7 +72,7 @@ function controlsAnyCreature(engine, pi) {
   if (!engine?.cardInstances) return false;
   const cardDB = engine._getCardDB();
   for (const inst of engine.cardInstances) {
-    if (inst.zone !== 'support') continue;
+    if (inst.zone !== 'support' || inst.faceDown) continue;
     if ((inst.controller ?? inst.owner) !== pi) continue;
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
     if (cd && hasCardType(cd, 'Creature')) return true;

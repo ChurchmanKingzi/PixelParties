@@ -130,8 +130,8 @@ const LATER = [
   //   Ashton und Sammy streiten im Little Theater über die zweite Staffel (nur, wenn Rowan es in Truth or Dare gehört hat)
   ["mf1", ROW, "maisie", "mf_toaster_bench", { spot: ["commons", 28, 25] }, 9, 14, 1260, 1320, (s) => !!s.flags["tod_attended"] && !s.flags["mf_toaster_bench"]],
   ["mf1", ROW, "fiona", "mf_toaster_bench", { spot: ["commons", 30, 25] }, 9, 14, 1260, 1320, (s) => !!s.flags["tod_attended"] && !s.flags["mf_toaster_bench"]],
-  ["mf2", ROW, "maisie", "mf_toaster_gift", { spot: ["commons", 28, 25] }, 15, 22, 1260, 1320, (s) => !!s.flags["tod_attended"] && !s.flags["mf_toaster_gift"] && !(SFS(s) === 3 && s.day >= 16 && s.day <= 18)],
-  ["mf2", ROW, "fiona", "mf_toaster_gift", { spot: ["commons", 30, 25] }, 15, 22, 1260, 1320, (s) => !!s.flags["tod_attended"] && !s.flags["mf_toaster_gift"] && !(SFS(s) === 3 && s.day >= 16 && s.day <= 18)],
+  ["mf2", ROW, "maisie", "mf_toaster_gift", { spot: ["commons", 28, 25] }, 15, 22, 1260, 1320, (s) => !!s.flags["tod_attended"] && !((s.vars || {}).mf_toaster_day > s.day - 4) && !s.flags["mf_toaster_gift"] && !(SFS(s) === 3 && s.day >= 16 && s.day <= 18)],
+  ["mf2", ROW, "fiona", "mf_toaster_gift", { spot: ["commons", 30, 25] }, 15, 22, 1260, 1320, (s) => !!s.flags["tod_attended"] && !((s.vars || {}).mf_toaster_day > s.day - 4) && !s.flags["mf_toaster_gift"] && !(SFS(s) === 3 && s.day >= 16 && s.day <= 18)],
   ["as1", "theatre", "ashton", "as_season", { spot: ["campus_east__4", 12, 6] }, 9, 14, 1080, 1260, (s) => KNOWS(s, "ashton_x_anime") && !s.flags["as_season_done"]],
   ["as1", "theatre", "sammy", "as_season", { spot: ["campus_east__4", 9, 9] }, 9, 14, 1080, 1260, (s) => KNOWS(s, "ashton_x_anime") && !s.flags["as_season_done"]],
   //   Die engste Person der Partnerin (Spielgestalter 9.12.2026; 43c-freetime-duos.js, k68): Fionas Abendessen auf der Veranda von

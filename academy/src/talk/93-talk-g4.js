@@ -187,13 +187,22 @@ const SMALLRUN = (id, wrap, pool) => {
 const SM = (when, ...steps) => ({ when, steps });
 // Einmaliger Smalltalk-Eintrag (OPEN O-052/O-053/O-055): Merker-Flag k, sobald er gespielt ist; Nachklänge auf Geschenke und Fährenszenen
 const ONCE = (k, when, ...steps) => SM((s) => !s.flags[k] && (!when || !!when(s)), { flag: k }, ...steps);
-STORY.g45 = { EVNEXT, BTNEXT, BTON, WHERE, SMALLRUN, CAP, DOWN, DOWI, ORDONE, TRYON, TRYWHEN, SNAPDONE };
+// Die Kapitänin (55e-captains-choice.js, Bibel lilia.presence): Woche 1–3 fort (Turnier, dann Eröffnungstour), zurück am Sonntag, Tag 21, mit dem späten Launch;
+// danach am Wochenende (ab Fr 18 Uhr) auf dem Festland, bis Tag 117 und außer am Wochenende um Tag 69. CAPBACK: wann sie von der Tour zurück ist.
+const CAPWE = (s) => DOWI(s.day) >= 5 || (DOWI(s.day) === 4 && s.minutes >= 1080);
+const CAPTOUR = (s) => s.day >= 2 && s.day <= 21 && CAPWE(s), CAPLAND = (s) => s.day >= 22 && s.day <= 117 && !(s.day >= 68 && s.day <= 70) && CAPWE(s);
+const CAPBACK = (s) => s.day === 21 ? "tonight" : s.day === 20 ? "tomorrow night" : s.day >= 15 ? "Sunday night" : "the third Sunday of term";
+STORY.g45 = { CAPTOUR, CAPLAND, CAPBACK, EVNEXT, BTNEXT, BTON, WHERE, SMALLRUN, CAP, DOWN, DOWI, ORDONE, TRYON, TRYWHEN, SNAPDONE };
+// Beach Day (Tag 7): Die Stufe „beach“ gilt ab 13:00, der Strandtag beginnt um 14:00, Nathans Sprung auf die Spielmatte ist um 15:04 (JUMP).
+// Wer davon erzählt, spielt an Tag 7 vor der Minute „from“ noch seine Stadt-Fassung (o.pre: Schritte vor allem anderen, auch vor „again“).
+const JUMP = 904, TOWNTILL = (id, from) => [{ when: (s) => !(s.day === 7 && s.minutes < from), jump: "b0" }, { scene: "talk_" + id + "_town" }, { end: true }, { label: "b0" }];
+const COVE_ = (to) => (s) => s.day === 7 && s.minutes >= 840 && s.minutes < to;
 // Szene einer Stufe: Hauptteil (einmal je Stufe), danach nur noch again
 function TALK(id, ep, o) {
   const key = "talk_" + id + "_" + ep, seen = key + "_seen";
   // einleitende Erzählzeilen (ohne Sprecher) kommen vor dem Kennenlernen
   let k = 0; while (k < o.main.length && o.main[k].text && !o.main[k].say && !o.main[k].jump && !o.main[k].choice) k++;
-  const st = [{ when: (s) => !!s.flags[seen] && !!s.flags["met_" + id], jump: "again" }, ...o.main.slice(0, k), { when: (s) => !s.flags["met_" + id], jump: "meet" }];
+  const st = [...(o.pre || []), { when: (s) => !!s.flags[seen] && !!s.flags["met_" + id], jump: "again" }, ...o.main.slice(0, k), { when: (s) => !s.flags["met_" + id], jump: "meet" }];
   // _seen ohne Bekanntschaft (week2 ab Tag 15, 99-talk-route.js, O-341): nach dem Kennenlernen gleich „again“
   st.push({ label: "main" }, { when: F(seen), jump: "again" }, ...o.main.slice(k), { flag: seen }, { talk: true, time: o.time || 4 }, { end: true });
   st.push({ label: "meet" }, ...(o.meet || MEET[id]), MET(id, FULL[id]), { jump: "main" });
@@ -219,6 +228,7 @@ function TODPASS(id, once) {
 // Smalltalk ab Tag 2 (reihum, nach Zustand): Termine, wo Jessica ist, Battle Team, Board, Astronomie
 // PRE_: Einladung auf die Tribüne, nur solange Rowan nicht selbst im Team ist (team_pick, bt_induction in 55e-captains-choice.js)
 const PRE_ = (s) => s.day >= 2 && !s.flags.team_pick, TP_ = (s) => !!s.flags.team_pick;
+const NOBT_ = (s) => PRE_(s) && !s.flags.bt_practice_seen;   // Rowan hat noch kein Training gesehen (51c-bt-practice.js): danach entfällt der Hinweis
 const D2_ = (s) => s.day >= 2, EVN_ = (s) => !!EVNEXT(s), AT_ = (id) => (s) => !!s.flags["met_" + id] && !!WHERE(s, id);
 SMALL.georgie = [
   // Georgies Ei (31-deck-a.js; an Gideon verspielt: 46-isle-challenge.js)
@@ -229,7 +239,7 @@ SMALL.georgie = [
     GE(`She folds her hands round Ember. "I don't know if the sleeve is nice or sad. I think it might be both."`), AFF("georgie", -2, "Lost my egg")),
   SM(EVN_, GE((s) => { const e = EVNEXT(s); return `"There's ` + e.txt + ` ` + e.when + `." She checks a small square of paper. "` + CAP(e.det) + `. I wrote it down so I wouldn't have to ask anybody."`; })),
   SM(AT_("jessica"), GE((s) => `"If you're looking for Jessica, she's ` + WHERE(s, "jessica") + `." A pause. "She always tells me where she'll be. In case."`)),
-  SM(PRE_, GE((s) => `"Branden says anyone can sit in the stands when the Battle Team trains. Weekdays, in the Great Arena." She thinks about it. "` + BTNEXT(s) + `. I might go. At the very top, where nobody looks."`)),
+  SM(NOBT_, GE(`"Branden says anyone can sit in the stands when the Battle Team trains." She thinks about it. "I might go. At the very top, where nobody looks."`)),
   SM((s) => s.minutes >= 1080, GE(`"It gets cold after six." She tucks Ember a little further under her arm. "She doesn't mind. She's a fire type."`)),
   SM((s) => s.day < 8, GE(`"People keep challenging me. Mostly upper-years." Very quietly. "They're very nice about it until the end."`)),
   SM((s) => s.day >= 8, GE(`"Gideon says I'm climbing like damp." She considers it with great seriousness. "I don't think it's a compliment. I've decided it is one anyway."`)),
@@ -278,7 +288,7 @@ TALK("georgie", "evening1", {
     ] },
     N("Somewhere inside the Tower a door closes, softly, at the end of a long corridor. Georgie glances at it, then back at her page, and turns Ember a little so that she can see the sea.")
   ],
-  again: [GE(`"I've done eleven verbs." A pause. "Ember's done none. She's a dragon."`)]
+  again: [GE(`"I've done nine verbs." A pause. "Ember's done none. She's a dragon."`)]
 });
 
 TALK("georgie", "day2", {
@@ -315,7 +325,7 @@ TALK("georgie", "day2@spectral_lobby", {
     GE(`"Mine will be the first one. Of all the first-years." She holds Ember a little tighter. "Ms. Kirishima said so yesterday. So everybody will be looking at the same place at the same time, and it'll be me."`),
     { choice: [
       OPT(`"Does Ember come to the board too?"`, [
-        GE(`"He has to. He was there for all three games." A small, serious nod. "He's never seen his own number before. Well. Mine. It's sort of his."`)]),
+        GE(`"She has to. She was there for all three games." A small, serious nod. "She's never seen her own number before. Well. Mine. It's sort of hers."`)]),
       OPT(`"First of all of them? Brilliant. You should stand right at the front."`, [
         GE(`"…At the front." She says it the way other people say 'in the sea'. "I'd rather stand somewhere with a tree in front of it."`),
         AFF("georgie", -1, "Wanted me at the front of the crowd")]),
@@ -339,7 +349,7 @@ TALK("georgie", "day2@library", {
         AFF("georgie", 2, "Read quietly with me"),
         NOTE("georgie", "Spent her free time on orientation day in the library, where it doesn't clatter. The librarian gave Ember her own chair.")]),
       OPT(`"Want to come and find the others? It's a bit lonely in here."`, [
-        GE(`"It isn't lonely. It's quiet." Not cross; only exact. "They're different. Everybody thinks they're the same."`),
+        GE(`"It isn't lonely. It's quiet." She looks at the chair, not at you. "They're different. Everybody thinks they're the same."`),
         AFF("georgie", -1, "Thought I was lonely")]),
       OPT(`"What are you working on?"`, [
         GE(`"Verbs. The ones that change in the middle." She turns the workbook so you can see a column of crossed-out words. "They don't warn you. They just change."`)])
@@ -389,7 +399,7 @@ TALK("georgie", "classes", {
         N("She blinks, as if she had heard somebody else say it.")])
     ] }
   ],
-  again: [GE(`"Professor Ashdown says history is only old replays. I liked that. I wrote it down."`)]
+  again: [GE(`"Pixel Planet is square. The whole planet." She has drawn it in the margin, with a very small dragon on it. "I put Ember in a corner. You can see both ways from a corner."`)]
 });
 
 TALK("georgie", "club_fair", {
@@ -416,7 +426,7 @@ TALK("georgie", "club_fair", {
 
 TALK("georgie", "bonfire", {
   main: [
-    GE(`"I saw the fire from the terrace. Before six it was only smoke, and then it was a little orange dot." She holds her finger and thumb apart. "Like a Flaming Dragonegg, before it hatches."`),
+    GE(`"I saw the fire from the terrace. At a quarter to seven it was only smoke, and then it was a little orange dot." She holds her finger and thumb apart. "Like a Flaming Dragonegg, before it hatches."`),
     { choice: [
       OPT("Tell her about the bonfire.", [
         N("You tell her what you know of it: the driftwood, the sparks going up into the dark, somebody's marshmallow catching and somebody else cheering it."),
@@ -426,7 +436,7 @@ TALK("georgie", "bonfire", {
         GE(`"It's far back up." Not cross; only exact. "After dark, on your own. Nobody thinks about the way back. Only the way there."`),
         AFF("georgie", -1, "Didn't think about the way back")]),
       OPT(`"You didn't miss much."`, [
-        GE(`"You can say if I did." Not cross; only exact, the way she reports a ruling. "People always say that to me. I'd rather know."`),
+        GE(`"You can say if I did." She turns Ember round so that both of them are looking at you. "People always say that to me. I'd rather know."`),
         LEARN("georgie_x_tell_me"),
         NOTE("georgie", "Would rather be told what she missed than be told she missed nothing."),
         GE(`"Branden says it was the best fire ever made. He says that about every fire. So now I don't know which of you to believe."`)])
@@ -465,7 +475,7 @@ TALK("georgie", "town", {
     ] },
     { jump: "done" },
     { label: "sun" },
-    GE(`"Yesterday Jessica took me to town. She tried on eleven hats and bought none of them, and then she bought one for me." She touches the brim of a straw sun hat, far too big.`),
+    GE(`"Yesterday Jessica took me to town. She tried on fourteen hats and bought none of them, and then she bought one for me." She touches the brim of a straw sun hat, far too big.`),
     LEARN("jessica_x_town_with_georgie"),
     GE(`"It's for the beach. I'm going this afternoon, with Pippa." A small, serious nod. "I've packed Ember a towel."`),
     LEARN("georgie_x_beach_with_pippa"),
@@ -475,11 +485,13 @@ TALK("georgie", "town", {
 });
 
 TALK("georgie", "beach", {
+  pre: TOWNTILL("georgie", 840),
   main: [
-    IF((s) => s.day === 7 && s.minutes >= 840 && s.minutes < 1050, N("Under a sun hat that is far too big for her, Georgie sits cross-legged at a towel table weighted with shells, Ember in the shade of a bucket. An upper-year opposite her is losing, cheerfully, for the third time.")),
+    IF(COVE_(1050), N("Under a sun hat that is far too big for her, Georgie sits cross-legged at a towel table weighted with shells, Ember in the shade of a bucket. An upper-year opposite her is losing, cheerfully, for the third time.")),
     GE(`"Pippa says it's allowed to win at the beach, because it isn't a tournament." She considers this. "So I'm allowed."`),
     LEARN("georgie_x_beach_with_pippa"),
-    GE(`"That was a fourth-year. He laughed when I won. It was a nice laugh." Then, much smaller: "Sorry." Not to you; to the fourth-year's back, already halfway to the water.`),
+    IF(COVE_(1050), GE(`"That was a fourth-year. He laughed when I won. It was a nice laugh." Then, much smaller: "Sorry." Not to you; to the fourth-year's back, already halfway to the water.`)),
+    IF(NOT_(COVE_(1050)), GE(`"I beat a fourth-year at the towel table. He laughed when I won. It was a nice laugh." Smaller: "I said sorry to his back. He was already halfway to the water."`)),
     LEARN("georgie_habit"),
     { choice: [
       OPT(`"Walk me through that last turn."`, [
@@ -488,16 +500,19 @@ TALK("georgie", "beach", {
         LEARN("georgie_like_5", "georgie_dislike_1"),
         AFF("georgie", 2, "Asked her to explain a line of play")]),
       OPT(`"Your nose is going pink."`, [
-        GE(`"Pippa put the cream on. Ember's fine; she's in the shade." She pulls the hat down a little further, solemn. "Dragons don't burn. It's a known fact."`),
+        GE(`"Pippa put the cream on. Ember's fine; she had the shade." She pulls the hat down a little further, solemn. "Dragons don't burn. It's a known fact."`),
         { choice: [
         OPT("\"I'll take your word for it.\"", [GE("\"You should. I've read about it.\"")]),
         OPT("\"Want me to ask the next one to go easy on you? You look tired.\"", [GE("\"Please don't.\" Quick and very quiet. \"Then they'd all know I was tired.\""), AFF("georgie", -1, "Offered to ask her opponents to go easy")])] }]),
       OPT(`"Go easy on them, small fry."`, [
-        GE(`"I'm fourteen." Not cross; exact, the way she reports a ruling. "Small fry is for fish." She turns back to the table, sitting a little straighter than before.`),
+        GE(`"I'm fourteen." Not cross; exact. "Small fry is for fish." She turns away from you, sitting a little straighter than before.`),
         AFF("georgie", -1, "Called me small fry")])
     ] }
   ],
-  again: [GE(`"Another one wants a game." She looks almost happy about it. "A lifeguard. She says I'm not allowed to beat her in her own cove."`)]
+  again: [
+    GE(`"Another one wants a game." She looks almost happy about it. "A lifeguard. She says I'm not allowed to beat her in her own cove."`, { when: COVE_(1050) }),
+    GE(`"There's sand in Ember." She says it the way other people report weather. "Pippa says that's how you know it was a good day."`, { when: NOT_(COVE_(1050)) })
+  ]
 });
 
 TALK("georgie", "week2", {
@@ -546,7 +561,7 @@ SMALL.jessica = [
   SM(AT_("georgie"), JE((s) => `"Georgie is ` + WHERE(s, "georgie") + `. I know because I asked her where she would be, and she told me, and then she was." A small, satisfied nod.`)),
   SM(null, JE((s) => `"Ranked play is very like a dinner party, ` + JV(s) + `. Everybody wishes to be seated slightly higher than they deserve, and nobody may say so."`)),
   SM(F("jessica_calls_rowan"), JE(`"Rowan. Good. I have been saving a remark about Mr. Prospero's graph, and it is no use to me unheard."`)),
-  SM(PRE_, JE((s) => `"The Tower talks of nothing but the Battle Team, and nobody in the Tower is on it." A delicate shrug. "Weekdays at three in the Great Arena, I'm told. ` + BTNEXT(s) + `. The stands are open to anyone who can sit still."`)),
+  SM(NOBT_, JE(`"The Tower talks of nothing but the Battle Team, and nobody on the first-year floor is on it." A delicate shrug. "One may simply walk in and watch them, I'm told. I should feel I was reading somebody's letters."`)),
   SM(AT_("ashton"), JE((s) => `"Mr. Beaumont-Lyle is ` + WHERE(s, "ashton") + `. I mention it purely so that you may choose your route."`)),
   SM((s) => s.minutes >= 1020, JE(`"It is going to be a beautiful evening. I have decided so, and I am rarely contradicted by evenings."`))
 ];
@@ -588,7 +603,7 @@ TALK("jessica", "evening1", {
       OPT(`"What do you make of Georgie's three?"`, [
         JE(`"I make of it that she apologized three times and meant it every time." She lays the gold pencil across the workbook. "By Friday the Tower will try to make a mascot of her. Somebody ought to stand in the way."`),
         ME(`"And that's you."`),
-        JE(`"There were no other candidates, Mr. Vance. I looked." Not a smile; very nearly one.`),
+        JE(`"I had rather hoped you would say 'one of us', Mr. Vance." She lets it stand for a moment, like a chair she has pulled out for somebody. "But yes. Until then, me."`),
         AFF("jessica", 1, "Asked about Georgie, not about me")], { when: MET_("georgie") }),
       // Ashtons Wetteinsatz (ashton_owed_word, O-035), falls nicht schon auf dem Rasen eingelöst
       OPT(`"Ashton asked me to tell you he played beautifully. In those words."`, [
@@ -629,17 +644,17 @@ STORY.talkHome.jessica_day2 = ["quad"];
 TALK("jessica", "day2@spectral_lobby", {
   main: [
     N("At the foot of the Spectral Tower's great glass doors, Jessica Montclair stands in a gray morning coat with her gloves in one hand, waiting with the composure of somebody who has been up since before anyone else."),
-    JE(`"Mr. Vance. Good morning. Georgie and I leave at twenty past. I have timed the walk to the Quad: eleven minutes, or nine if one is anxious." A glance at a small gold watch. "We shall be early. I was raised to be early to anything at which one might be looked at."`),
+    JE(`"Mr. Vance. Good morning. Georgie and I leave at twenty past. I have timed the walk to the Quad: twelve minutes, or nine if one is anxious." A glance at a small gold watch. "We shall be early. I was raised to be early to anything at which one might be looked at."`),
     JE(`"Hers is to be the first name of all of ours. She has been told. She took the news like a summons."`),
     { choice: [
       OPT(`"I'll walk down with you both."`, [
         JE(`"How kind." It is, unmistakably, the warm one of its meanings. "Then we are a delegation. Georgie will find three of us less alarming than two and a watch."`),
         AFF("jessica", 1, "Offered to walk down with us"),
-        NOTE("jessica", "Timed the walk from the Tower to the board before the first clatter: eleven minutes, or nine if one is anxious.")]),
+        NOTE("jessica", "Timed the walk from the Tower to the board before the first clatter: twelve minutes, or nine if one is anxious.")]),
       OPT(`"How do you feel about your own line?"`, [
         JE(`"A hundred and seventeen, provisionally." As though it were a train time. "I have been sent to a great many places to be respectable, Mr. Vance. Today I shall be respectable on a board. It is only a new wall to hang on."`)]),
       OPT(`"Want me to run ahead and save you a good spot?"`, [
-        JE(`"Please don't." Pleasant, and one degree cooler. "If somebody saves us a spot, Georgie will know that somebody expected us to need one. One arrives, Mr. Vance. One does not reserve."`),
+        JE(`"Please don't." She is still smiling. It has simply stopped being for you. "If somebody saves us a spot, Georgie will know that somebody expected us to need one. One arrives, Mr. Vance. One does not reserve."`),
         AFF("jessica", -1, "Offered to save us a spot")])
     ] }
   ],
@@ -648,7 +663,7 @@ TALK("jessica", "day2@spectral_lobby", {
 TALK("jessica", "day2@boutique", {
   main: [
     N("In Maison Topdeck, Jessica sits very upright on a little gilt chair by the fitting mirror, watching Madame pin the hem of a dress that is not hers with the attention other people give to a final."),
-    JE(`"Mr. Vance. Our tour has paused for an hour, and most of the Tower has gone to lie down." She does not look away from the pins. "I came here. I find it restful to watch somebody be very good at a small thing."`),
+    JE(`"Mr. Vance. Our tour has paused for an hour, and most of the Tower has gone to lie down." She does not look away from the pins. "I came here. One so seldom sees somebody be very good at a small thing."`),
     JE(`"Madame has not dropped a pin in forty minutes. I have been counting. Mr. Prospero would want the figure."`),
     { choice: [
       OPT(`"You should try something on. It'd look great on you."`, [
@@ -675,7 +690,7 @@ TALK("jessica", "day2@cafeteria", {
       OPT(`"Which table's the best show?"`, [
         JE(`"The Commons, naturally. They pass the bread by throwing it, and nobody has yet been hit." A slight lift of the brows. "That is not luck, Mr. Vance. That is rehearsal."`)]),
       OPT(`"Tea and nothing else? Let me get you a plate."`, [
-        JE(`"That is kind." A slight cooling all the same. "I shall eat at my own table when I have finished watching this one, Mr. Vance. One does not take a plate in somebody else's theater."`),
+        JE(`"That is kind." The parasol turns once, slowly. "I shall eat at my own table when I have finished watching this one, Mr. Vance. One does not take a plate in somebody else's theater."`),
         AFF("jessica", -1, "Fetched me a plate I hadn't asked for")]),
       OPT(`"Come and sit at the gray table for ten minutes."`, [
         JE(`"An invitation, with a duration." She considers it the way she would consider a brooch. "Ten minutes. I shall hold my tea and say nothing, and they will forget that I am there. It is my favorite way to be anywhere."`),
@@ -689,7 +704,7 @@ TALK("jessica", "day2@cafeteria", {
 TALK("jessica", "classes", {
   main: [
     JE(`"Casting and Media. Ms. Laurent sat Miss Solberg and me side by side at the commentary desk, which I suspect was an experiment."`),
-    JE(`"Miss Solberg announced the register. With feeling. I laughed in public, and I have not done that since I was eleven."`),
+    JE(`"Miss Solberg announced the register. With feeling. I laughed in public, and I have not done that since I was nine."`),
     NOTE("jessica", "Shares the commentary desk with Marit Solberg, who makes her laugh in public."),
     LEARN("jessica_x_desk_with_marit"),
     FEEL("jessica", "marit", 1, "Made her laugh in public at the commentary desk"),
@@ -699,7 +714,7 @@ TALK("jessica", "classes", {
         LEARN("jessica_like_4"),
         AFF("jessica", 1, "Asked my opinion on something serious")]),
       OPT(`"Marit does most of the talking anyway, doesn't she?"`, [
-        JE(`"She does a great deal of it." A slight cooling, beautifully finished. "I do the part people remember afterwards. You will have to listen to find out which part that is."`),
+        JE(`"She does a great deal of it." She lets you hear the full stop. "I do the part people remember afterwards. You will have to listen to find out which part that is."`),
         AFF("jessica", -1, "Assumed I was the quiet half")], { when: MET_("marit") }),
       OPT(`"I'd watch the two of you."`, [
         JE(`"You would watch Miss Solberg. Everybody does." Not unkind; accurate. "I should like to be the one people notice they had been listening to."`), LEARN("jessica_x_be_listened_to"),
@@ -765,8 +780,8 @@ TALK("jessica", "town", {
   main: [
     { when: (s) => s.day === 6 && s.minutes >= 1110, jump: "market" },
     { when: (s) => s.day !== 6, jump: "sun" },
-    JE((s) => s.minutes < 840 ? `"Georgie is in the café with a hot chocolate and a book. I am in here with a decision." Through the boutique window a hat on a stand looks back at her. "I have tried on eleven. I shall buy none of them, and then one for her."`
-      : `"This morning Georgie had the café, a hot chocolate and a book. I had Maison Topdeck and a decision." A small pause. "I tried on eleven hats. I bought none of them, and then one for her."`),
+    JE((s) => s.minutes < 840 ? `"Georgie is in the café with a hot chocolate and a book. I am in here with a decision." Through the boutique window a hat on a stand looks back at her. "I have tried on fourteen. I shall buy none of them, and then one for her."`
+      : `"This morning Georgie had the café, a hot chocolate and a book. I had Maison Topdeck and a decision." A small pause. "I tried on fourteen hats. I bought none of them, and then one for her."`),
     LEARN("jessica_x_town_with_georgie"),
     JE(`"Tonight I have planned the Night Market. Lanterns at six, the last cart at half past nine. I have it written on a card." She shows you the card. It is engraved.`),
     LEARN("jessica_2"),
@@ -782,7 +797,7 @@ TALK("jessica", "town", {
         LEARN("jessica_like_1"),
         AFF("jessica", 1, "Asked to join the plan")]),
       OPT(`"Let me pay for something tonight. My treat."`, [
-        JE(`"That is kind." A slight cooling all the same. "I would rather each of us paid for our own lanterns, Mr. Vance. It keeps an evening simple."`),
+        JE(`"That is kind." She is already opening her own purse. "I would rather each of us paid for our own lanterns, Mr. Vance. It keeps an evening simple."`),
         LEARN("jessica_dislike_7"),
         AFF("jessica", -1, "Offered to pay")]),
       OPT(`"Who's Madame Oru?"`, [
@@ -790,7 +805,7 @@ TALK("jessica", "town", {
     ] },
     { jump: "done" },
     { label: "sun" },
-    JE(`"Yesterday I tried on eleven hats and bought one, for Georgie. She wore it to bed. Thandi had to be told that it was permitted."`),
+    JE(`"Yesterday I tried on fourteen hats and bought one, for Georgie. She wore it to bed. Thandi had to be told that it was permitted."`),
     LEARN("jessica_x_town_with_georgie"),
     { label: "done" }
   ],
@@ -894,7 +909,7 @@ scene("talk_jessica_name", { steps: [
       NOTE("jessica", "Likes to set the pace herself, and notices who lets her."), LEARN("jessica_like_6"),
       AFF("jessica", 2, "Let me set the pace")]),
     OPT(`"Everyone else calls me Rowan."`, [
-      JE(`"Everyone else." The word comes back one degree cooler. "I have never once done a thing because everyone else did it, Mr. Vance. My mother has been trying for nineteen years."`),
+      JE(`"Everyone else." She hands the word back to you between two fingers. "I have never once done a thing because everyone else did it, Mr. Vance. My mother has been trying for nineteen years."`),
       N("The silence goes on long enough to become an answer of its own. In the end she seems to accept it as one."),
       AFF("jessica", -1, "Said everyone else does")])
   ] },
@@ -934,7 +949,7 @@ SMALL.anni = [
   SM(AT_("georgie"), AN((s) => `"Miss Santa is ` + WHERE(s, "georgie") + `, if you were looking for her. She usually is, at this hour."`)),
   // Rückwirkend zur Quest „Under Sixteen“ (71-q-branden-ding.js): Annis Werktagsrunde durch die Rare Hall
   SM((s) => s.day >= 8 && (s.day - 1) % 7 < 5, AN(`"On weekdays at five I read the noticeboards in the Rare Hall. All of them, in order." The pen clicks. "Somebody pins a notice upside down at least once a week. It is never the same somebody."`), LEARN("anni_x_noticeboard_round")),
-  SM(D2_, AN(`"The Battle Team practices in the Great Arena on weekdays, from three until six. The stands are open." Precisely. "Spectators may not use flash. It is on the notice by the doors. I have read the notice."`))
+  SM(NOBT_, AN(`"Spectators at Battle Team practice may not use flash. It is on the notice by the Arena doors." Precisely. "I have read the notice. I appear to be the first."`))
 ];
 TALK("anni", "post_placement", {
   main: [
@@ -994,8 +1009,9 @@ TALK("anni", "evening1", {
       OPT(`"Half past ten? On the first night?"`, [
         AN(`"Especially on the first night." Crisp. "On the first night people decide what kind of floor it is going to be. Somebody has to decide it on purpose."`)]),
       OPT(`"How is the Tower's first night going?"`, [
-        AN(`"Seven residents on the first-year floor." She does not need to look anything up. "Mr. Beaumont-Lyle is on the terrace with a flower and the sea. Mr. Pryce is at the terrace bar with a glass of water he has not touched in forty minutes."`),
+        AN(`"Eight residents on the first-year floor." She does not need to look anything up. "Mr. Beaumont-Lyle is on the terrace with a flower and the sea. Mr. Pryce is at the terrace bar with a glass of water he has not touched in forty minutes."`),
         AN(`"Mr. Prospero has gone down to the Quad to look at an empty board. Master Sunflower was timing pebbles on the front steps until the junior warden collected him." A precise pause. "Miss Santa is doing her verbs. Miss Montclair is correcting them."`),
+        AN(`"Miss Camara has signed out to 'the sea'." The pen clicks once. "The sea is not a room. I have written it down as she gave it."`),
         AN(`"And I am taping a sheet to a door. That is everyone." The flush, faintly. "I did not set out to know it. One simply notices, on a corridor."`),
         { choice: [
         OPT("\"And who notices you?\"", [AN("\"Nobody needs to.\" A pause, as if her own sentence had surprised her. \"That is the advantage of the clipboard.\"")]),
@@ -1041,7 +1057,7 @@ STORY.talkHome.anni_day2 = ["quad"];
 TALK("anni", "day2@spectral_lobby", {
   main: [
     N("Outside the Spectral Tower, Anni stands beside the great glass doors with a pocket watch open in her palm, checking the sheet taped to the inside of the glass for the second time this morning."),
-    AN(`"Miss Santa and Miss Montclair are ready. Four residents are still upstairs." She does not look up from the watch. "The board does not wait for breakfast, and breakfast does not wait for the board. Somebody has to choose for them."`),
+    AN(`"Miss Santa and Miss Montclair are ready. Miss Camara left at six with a towel. Four residents are still upstairs." She does not look up from the watch. "The board does not wait for breakfast, and breakfast does not wait for the board. Somebody has to choose for them."`),
     AN(`"At twenty-five to eight I shall knock once on each of their doors, and then I shall walk to the Quad without them." The watch clicks shut. "Once is a reminder. Twice is nagging. I have decided that, and written it down."`),
     { choice: [
       OPT(`"Just knock twice. Nobody's going to mind."`, [
@@ -1100,14 +1116,14 @@ TALK("anni", "day2@spa", {
 
 TALK("anni", "classes", {
   main: [
-    AN(`"Lore and History. Professor Ashdown asked who could date the first organized tournament without looking at the slide. Two hands went up. Mine and Miss Al-Sayed's."`),
+    AN(`"Lore and History. 'Flavor text is evidence. Weigh it like evidence.' Two people stayed behind to ask Professor Ashdown on what scale. Miss Al-Sayed and I."`),
     AN(`"She asks what a rule is for. I ask where it is written. We have agreed to check each other's calls." The red pen clicks once. "It is going to be a very long year. I am looking forward to it."`),
     NOTE("anni", "Rivals with Noor, the other judge of the year: they check each other's calls."),
     LEARN("anni_x_noor_calls"),
     REL("anni", "noor"),
     { choice: [
       OPT(`"Which of you won?"`, [
-        AN(`"Nobody 'won'. It is a date, not a duel." The flush, faintly. "…Professor Ashdown said mine was more precise and hers more useful. I am still deciding which I would rather have been told."`),
+        AN(`"Nobody 'won'. It was a question, not a duel." The flush, faintly. "…Professor Ashdown said mine was more precise and hers more useful. I am still deciding which I would rather have been told."`),
         AFF("anni", 1, "Asked how it went")]),
       OPT(`"Are you blushing?"`, [
         AN(`"It is warm." The flush climbs to her hairline regardless. "Remarking on the color of a person's face is not a ruling, Mr. Vance. It is only rude."`),
@@ -1116,7 +1132,7 @@ TALK("anni", "classes", {
         AN(`"A colleague." Instantly. Then, after a moment, as if checking the paragraph: "It is possible to have both."`)])
     ] }
   ],
-  again: [AN(`"The first organized tournament: thirty years ago this spring. To the month." She seems to have been waiting to say it to someone.`)]
+  again: [AN(`"The first organized tournament. 'Thirty years ago this spring,' said the slide. It did not give the month. I have found the month." She seems to have been waiting to say it to someone.`)]
 });
 
 TALK("anni", "club_fair", {
@@ -1145,7 +1161,7 @@ TALK("anni", "club_fair", {
 
 TALK("anni", "bonfire", {
   main: [
-    AN(`"Eleven residents of this tower signed out to the cove for the bonfire." She has a page for it. "Nine were back by half past ten. I have the other two names."`),
+    AN(`"Eight residents of this tower signed out to the cove for the bonfire." She has a page for it. "Six were back by half past ten. I have the other two names."`),
     LEARN("anni_x_keeps_count"),
     AN(`"I am not reporting them. I am telling you." She closes the book. "There is a difference, and I should like somebody on this island to know it."`),
     LEARN("anni_2"),
@@ -1191,7 +1207,7 @@ TALK("anni", "town", {
     AN(`"I have asked him to amend it. He has amended it to 'elsewhere, town'." A long breath through the nose. "It is progress."`),
     { label: "done" }
   ],
-  again: [AN(`"Twenty-six minutes past. Four minutes to the cart. I shall be on it."`, { when: (s) => s.day === 6 && s.minutes >= 1080 }), AN(`"'Elsewhere, town.'" She has not forgiven it.`, { when: (s) => !(s.day === 6 && s.minutes >= 1080) })]
+  again: [AN(`"The last cart is at half past nine. I shall be on it at twenty-six minutes past."`, { when: (s) => s.day === 6 && s.minutes >= 1080 }), AN(`"'Elsewhere, town.'" She has not forgiven it.`, { when: (s) => !(s.day === 6 && s.minutes >= 1080) })]
 });
 
 TALK("anni", "beach", {
@@ -1248,7 +1264,7 @@ SMALL.ashton = [
   ONCE("ashton_tip_echo", (s) => D2_(s) && !!s.flags.ashton_tip_refused, AS(`"You handed me my own money back on the ferry." Still faintly surprised by it. "I've been deciding whether it was an insult. I've decided it was manners. Nobody warned me."`)),
   SM(EVN_, AS((s) => { const e = EVNEXT(s); return `"` + CAP(e.txt) + `, ` + e.when + `, Vance. ` + CAP(e.det) + `." He flourishes the rose. "I intend to arrive exactly late enough to be noticed."`; })),
   SM((s) => s.day >= 3 && KNOWS(s, "ashton_x_clubs"), AS(`"Rehearsals at the Little Theater, every afternoon from three. I'm the villain. They've asked me to stop enjoying the second act so visibly."`)),
-  SM((s) => KNOWS(s, "ashton_x_asked_sunny") && (s.day < 6 || (s.day === 6 && s.minutes < 555)), AS(`"The lifeguard and I are having dinner. Possibly. She hasn't said no, which in my experience is a yes that hasn't been told yet."`)),
+  SM((s) => KNOWS(s, "ashton_x_asked_sunny") && (s.day >= 3 && s.day < 6 || (s.day === 6 && s.minutes < 555)), AS((s) => `"The lifeguard and I are having dinner. ` + (s.day === 6 ? "Tonight" : "On Saturday") + `. She said 'sure', Vance." He turns the rose a quarter turn. "I've been analyzing the 'sure' ever since."`)),   // ab Tag 3: Sunny sagt in der Rallye zu (97t, Tag 2)
   SM((s) => KNOWS(s, "ashton_x_sunny_ended"), AS(`"Single, Vance, and devastatingly well dressed about it. Somebody has to set an example."`)),
   // Aufbau der späten Sunny-Route (42c-sunny-route.js): der Ex bemerkt es zuerst
   SM((s) => s.day >= 13 && KNOWS(s, "ashton_x_sunny_ended") && BOND(s, "sunny") >= 2 && !(STORY.romance && STORY.romance.route(s)),
@@ -1257,14 +1273,14 @@ SMALL.ashton = [
   SM((s) => KNOWS(s, "ashton_x_sunny_ended") && !!(STORY.romance && STORY.romance.route(s) === "sunny") && ((s.vars || {}).sunny_step || 0) >= 1,
     AS(`"Congratulations, Vance. I hear you're being counted." He considers the rose. "In five days I was never once counted. I was, on occasion, waved at."`)),
   SM((s) => s.day >= 3, AS(`"I challenged a third-year yesterday purely because of his tie. Lost. Kept my dignity." A sigh. "He kept the tie."`)),
-  SM((s) => s.day >= 2 && s.day < 12, AS((s) => `"Everybody wants to be on the Battle Team. I'd look marvelous in the jacket." He considers the rose. "They train weekdays at three. ` + BTNEXT(s) + `. Sadly the captain isn't taking applications, only noticing people."`)),
+  SM((s) => s.day >= 2 && s.day < 12, AS(`"Everybody wants to be on the Battle Team. I'd look marvelous in the jacket." He considers the rose. "Sadly the captain isn't taking applications, only noticing people."`)),
   SM(TRYON, AS((s) => `"The Battle Team's holding open tryouts after all, Vance. ` + CAP(TRYWHEN(s)) + `. The team couldn't agree on whom to invite, so now the table decides who's worthy." He considers the rose. "I've decided I'm worthy. The table has yet to be informed."`),
     LEARN("lilia_x_tryouts_exception")),
   SM(AT_("jessica"), AS((s) => `"Miss Montclair is ` + WHERE(s, "jessica") + `. If you're going that way, tell her I said something charming. Make it up. She'll know, but she'll enjoy it."`))
 ];
 TALK("ashton", "evening1", {
   main: [
-    N("On the Spectral terrace the pool is lit from below, a long slab of green light above a two-hundred-foot drop. Ashton stands at its edge with a rose and nobody to give it to, which he appears to find restful."),
+    N("On the Spectral terrace the pool is lit from below, a long slab of green light above a two-hundred-foot drop. Ashton stands at its edge with a rose and nobody to give it to, and seems, for once, not to be looking."),
     AS(`"Vance! Come and look at the sea. It's been doing that all evening and nobody's applauded."`),
     LEARN("ashton_1"),
     AS(`"One and two, since everybody's asking with their eyebrows. Miss Montclair took me apart in the first round like a letter she'd been waiting all summer to open."`),
@@ -1353,7 +1369,7 @@ TALK("ashton", "day2@" + "theatre", {
 
 TALK("ashton", "classes", {
   main: [
-    AS(`"Lore and History. Professor Ashdown says history is only old replays with the commentary missing. Well, I've watched the replays." A modest bow. "Yours included, Vance. Twice."`),
+    AS(`"Lore and History. Thirty years of it, and what is it, Vance? Old replays with the commentary missing. Well, I've watched the replays." A modest bow. "Yours included. Twice."`),
     AS(`"Your opener against Prospero_GG last spring. You held the storm for three turns and he never saw it coming." He lowers his voice. "Don't tell Magnus I've watched it. He'd want my notes."`),
     NOTE("ashton", "Has watched replays of almost everyone in the year, and remembers their openers."),
     LEARN("ashton_4", "magnus_1"),
@@ -1387,13 +1403,13 @@ TALK("ashton", "club_fair", {
         OPT("\"The man who says the wrong thing beautifully. That sounds like a lead.\"", [AS("\"Doesn't it?\" Pleased. \"I shall audition with my own lines. Nobody will notice.\"")]),
         OPT("\"Skip the theater. Come out on the cliff trails with me instead. Fresh air, a bit of mud.\"", [AS("\"Mud.\" He says it the way one names a disease. \"I'd rather die of a letter indoors, thank you.\""), AFF("ashton", -1, "Tried to take him hiking"), LEARN("ashton_dislike_5")])] }]),
       OPT(`"They've got you right, though. Typecasting."`, [
-        AS(`"Typecasting is when they're right, darling." A little too quickly. "Do try to be wrong about me now and then. I find it restful."`),
+        AS(`"Typecasting is when they're right, darling." A little too quickly. "Do try to be wrong about me now and then. As a favor."`),
         AFF("ashton", -1, "Said the villain part suits me")]),
       OPT(`"You'll make a wonderful villain."`, [
         AS(`"I'd make a wonderful anything with a cape. Villains simply get the better exits."`)])
     ] }
   ],
-  again: [AS(`"Rehearsals are on Thursdays. I intend to be late to every one, in costume."`)]
+  again: [AS(`"Rehearsals are at three, every afternoon. I intend to be late to every one, in costume."`)]
 });
 
 TALK("ashton", "bonfire", {
@@ -1456,7 +1472,7 @@ TALK("ashton", "town", {
     AS(`"I shall attend fully clothed. Somebody has to represent the indoors."`),
     { label: "done" }
   ],
-  again: [AS(`"Eleven roses to go, Vance. The week is young."`, { when: (s) => s.day === 6 }), AS(`"Half past two, Vance. I'll be the one in shoes."`, { when: (s) => s.day !== 6 })]
+  again: [AS(`"Seven roses to go, Vance. The week is young."`, { when: (s) => s.day === 6 }), AS(`"Half past two, Vance. I'll be the one in shoes."`, { when: (s) => s.day !== 6 })]
 });
 
 TALK("ashton", "beach", {
@@ -1486,11 +1502,11 @@ TALK("ashton", "beach", {
     { jump: "done" },
     { label: "off" },
     AS((s) => s.minutes < 840 ? `"Beach day, Vance. I'm going down for the volleyball. Somebody has to lose to Saoirse with dignity, and nobody else has the shoes for it."`
-      : `"I went down for the volleyball, Vance. Somebody had to lose to Saoirse with dignity, and nobody else had the shoes for it." He inspects a cuff. "Not a grain of sand. A triumph of the will."`),
+      : `"I went down for the volleyball, Vance. Somebody had to lose to Saoirse with dignity, and nobody else had the shoes for it." He inspects a cuff. "Not a grain of sand. They'll be talking about these shoes in the Tower."`),
     LEARN("ashton_dislike_5"),
     { label: "done" }
   ],
-  again: [AS(`"Still dry, Vance. A triumph of the will."`)]
+  again: [AS(`"Still dry, Vance. Ask the shoes."`)]
 });
 
 TALK("ashton", "week2", {
@@ -1530,13 +1546,13 @@ TALK("ashton", "tod", {
     AS(`"Last night I had to speak plainly, in public, without a single adjective. I'm told it's very good for a person." A delicate shudder. "I've had a lie-down."`),
     { jump: "home" },
     { label: "asked" },
-    AS(`"You asked me a true thing at the fire, and I answered it. I've been checking all morning to see whether anything's fallen off."`),
+    AS(`"You asked me a true thing at the fire, and I answered it. I've been checking ever since to see whether anything's fallen off."`),
     { label: "home" },
     AS(`"Miss Brandt was waiting at the top of the Tower stairs at twenty to one with her book open. She wrote me down in very small letters." He considers it. "I think it was a kindness."`),
     LEARN("jessica_x_late_from_tod"),
     { jump: "fin" },
     { label: "cold" },
-    AS(`"Vance." Perfectly polite, and nothing else at all. "You have a remarkable memory. I wish, this morning, you had a worse one."`),
+    AS(`"Vance." Perfectly polite, and nothing else at all. "You have a remarkable memory. I wish, today, you had a worse one."`),
     { label: "fin" }
   ],
   again: [AS(`"Vance."`, { when: F("tod_ashton_betrayed") }), AS(`"I'm still recovering from honesty, Vance. It's a slow business."`, { when: NF("tod_ashton_betrayed") })]
@@ -1546,7 +1562,7 @@ TALK("ashton", "tod", {
 const G_BALLOT = (s) => s.day > 12 || (s.day === 12 && s.minutes >= 480);   // Ergebnis der Vertreterwahl hängt (Fr Tag 12, acht Uhr)
 SMALL.gideon = [
   SM(EVN_, GI((s) => { const e = EVNEXT(s); return `"` + CAP(e.txt) + `, ` + e.when + `. ` + CAP(e.det) + `." He does not consult the notebook. "I mention it because the cove is usually late."`; })),
-  SM((s) => s.day >= 3 && s.day <= 10 && KNOWS(s, "gideon_x_runs_for_rep"), GI(`"The ballot for first-year representative is in the second week. Thirty-eight voters; eleven certainties." A thin smile. "You are not one of the eleven, Mr. Vance. Yet."`)),
+  SM((s) => s.day >= 3 && s.day <= 10 && KNOWS(s, "gideon_x_runs_for_rep"), GI(`"The ballot for first-year representative is in the second week. Thirty-eight voters; nine certainties." A thin smile. "You are not one of the nine, Mr. Vance. Yet."`)),
   SM((s) => s.day === 11 && s.minutes < 960 && KNOWS(s, "gideon_x_runs_for_rep"), GI(`"The ballot box is in the council chamber until four, Mr. Vance. One cross, in the box, not near the box." A pause. "Miss Sterling's phrase. I have been unable to improve on it."`)),
   SM((s) => G_BALLOT(s) && s.day <= 19, GI(`"Mr. Fullington has a box file now, and the key to an empty cupboard." The thin smile. "I am told it is the best-organized empty cupboard on the island."`), LEARN("gideon_3")),
   ONCE("gideon_owed_asked", (s) => s.day >= 3 && !!s.flags.gideon_owed_answer,
@@ -1559,7 +1575,7 @@ SMALL.gideon = [
     ] }),
   ONCE("gideon_owed_paid_seen", (s) => !!s.flags.gideon_owed_paid, GI(`"The page with your answer on it is the only one I have not had to correct, Mr. Vance." He touches the notebook in his pocket. "I mention it."`)),
   SM(D2_, GI(`"Results stamp at the registrar's table, or they never happened. I have watched four first-years forget, and lose a win to vanity."`)),
-  SM(D2_, GI(`"The Battle Team trains on weekdays at three, in the Great Arena. The stands are open." He folds his gloves. "One learns a great deal from watching whom the coach does not shout at."`)),
+  SM((s) => PRE_(s) && (s.day > 2 || s.minutes >= 1080), GI(`"I have sat through one of the Battle Team's practices." He folds his gloves. "One learns a great deal from watching whom the coach does not shout at."`)),
   SM(AT_("magnus"), GI((s) => `"If you want Mr. Prospero, he's ` + WHERE(s, "magnus") + `. He'll want to tell you a number. Let him; it's quicker."`)),
   SM((s) => s.minutes >= 1080, GI(`"The terrace lamps come on at six. I count the people who look up when they do." A pause. "It is never more than three."`))
 ];
@@ -1589,7 +1605,7 @@ TALK("gideon", "post_placement", {
           : `"Miss Marika." Without hesitation. "She beat the Wildcard in the first round and looked, afterwards, as though she had been caught stealing. I should like to know what she thinks she took."`),
         GI(`"And the cove sat at one table and shouted at each other between rounds." A faint distaste. "Loudly. Fondly. I didn't care for it. I did write it down."`)]),
       OPT(`"Two and one, three and nothing. Who cares? It's day one."`, [
-        GI(`"I care. That is generally sufficient." He does not raise his voice; he lowers it. "Carelessness is very restful, I'm told. For the careless."`),
+        GI(`"I care. That is generally sufficient." He does not raise his voice; he lowers it. "Carelessness is delightful, I'm told. For the careless."`),
         LEARN("gideon_dislike_2"),
         AFF("gideon", -1, "Was careless about it")])
     ] },
@@ -1662,7 +1678,7 @@ TALK("gideon", "day2@duel_terraces", {
         AFF("gideon", -1, "Recommended fun to me")]),
       OPT("Lean on the rail beside him and watch without saying anything.", [
         N("You lean on the rail. Below, a Rare Hall girl wins on the last turn and throws her result slip in the air; her opponent catches it and runs it off toward the domes to be stamped."),
-        GI(`"Thank you for not commenting." Quietly, without looking round. "Most people stand beside me in order to talk. It is restful when somebody stands beside me in order to look."`),
+        GI(`"Thank you for not commenting." Quietly, without looking round. "Most people stand beside me in order to talk. You stand beside me in order to look. I noticed."`),
         AFF("gideon", 1, "Watched without commenting"),
         NOTE("gideon", "Spent the first ranked day watching from the rail of the upper Terraces instead of playing: who challenges upward, and who challenges sideways.")])
     ] }
@@ -1672,7 +1688,7 @@ TALK("gideon", "day2@duel_terraces", {
 TALK("gideon", "day2@card_shop", {
   main: [
     N("In the Sleeve & Binder, Gideon stands at the sleeve wall in his white gloves, taking down one packet at a time, holding it to the light, and hanging it back exactly where it was."),
-    GI(`"Mr. Vance. White sleeves. Matte. One hundred." He holds up a packet. "They sell eleven kinds of white here. Nine of them are cream that has been lied about."`),
+    GI(`"Mr. Vance. White sleeves. Matte. One hundred." He holds up a packet. "They sell seven kinds of white here. Five of them are cream that has been lied about."`),
     GI(`"The Pro League standings are pinned behind the counter." A glance, nothing more. "I look at them every time I come in. One should know where the ceiling is, even while one is still on the stairs."`),
     { choice: [
       OPT("Hold a packet up to the window beside his, to compare.", [
@@ -1772,12 +1788,44 @@ TALK("gideon", "bonfire", {
   again: [GI(`"The cove has gone quiet again. I prefer it quiet. One hears more."`)]
 });
 
+// Das Saturday Sanctioned im Sleeve & Binder (Dex: 14 Uhr, acht Spieler): Viertelfinale 14, Halbfinale 15, Finale vorbei ab 17 Uhr (SANC_END).
+// Magnus (talk_magnus_town), Gideon hier und in der Ladenfassung nutzen dieselben Grenzen. gideon_town ohne Ort: Terrassen (Sa 11–14, So 11–13) und Tower-Terrasse (Sa ab 18).
+const SANC_END = 1020, SANC_ON = (s) => s.day === 6 && s.minutes < SANC_END;
+STORY.talkHome.gideon_town = ["duel_terraces"];
 TALK("gideon", "town", {
   main: [
-    IF((s) => s.day === 6 && s.minutes >= 840 && s.minutes < 1080, N("At the back of the Sleeve & Binder, Gideon watches the Saturday Sanctioned from a stool, gloves on, a sleeved deck untouched at his elbow.")),
-    GI(`"Eight players, single elimination. Mr. Prospero is in the semifinal, and talks to his tablet between games. I believe it finds him encouraging."`),
-    LEARN("magnus_x_saturday_sanctioned"),
-    GI(`"There is an old man from the harbor in the other semifinal, with a deck in a tobacco tin. Mr. Prospero has looked him up three times and found nothing." The thin smile. "I find that very satisfying."`),
+    IF((s) => s.day === 6 && s.minutes < 840, GI(`"The town empties the hill on a Saturday, Mr. Vance. One can hear oneself count." He looks out over the empty tables. "I shall go down at two, for the Saturday Sanctioned. I am not entered. One learns more from a stool than from a chair."`)),
+    IF((s) => !SANC_ON(s) && !s.flags["talk_gideon_town@card_shop_seen"], GI((s) => `"I watched the Saturday Sanctioned ` + (s.day === 6 ? "this afternoon" : "yesterday") + `, from a stool. Mr. Prospero lost the final to an old man from the harbor, with a deck in a tobacco tin." The thin smile. "He had looked him up three times and found nothing. I find that very satisfying."`)),
+    IF((s) => !SANC_ON(s) && !!s.flags["talk_gideon_town@card_shop_seen"], GI(`"Mr. Vance. Again. People will begin to say we are acquainted." The thin smile. "Mr. Prospero lost his final, and has not spoken to anyone since. I am told that even the tablet is being ignored."`)),
+    IF(NOT_(SANC_ON), LEARN("magnus_x_saturday_sanctioned")),
+    { choice: [
+      OPT(`"Why not enter it yourself?"`, [
+        GI(`"Because then eight people would be watching me, and I should have to watch one." He straightens a cuff that is already straight. "It is a poor rate of exchange, Mr. Vance."`)]),
+      OPT("Greet him properly, and ask him nothing.", [
+        N("You greet him properly, with his title and his surname. He inclines his head by exactly the right amount, and waits for the question, and it doesn't come."),
+        GI(`"Good manners." He says it as if he had found a coin in an old coat. "One forgets they are still being made."`),
+        LEARN("gideon_like_3"),
+        AFF("gideon", 1, "Had good manners")]),
+      OPT(`"Did you say anything to Magnus?"`, [
+        GI(`"I congratulated the old man. It seemed the better use of a sentence." A pause. "Mr. Prospero was counting. One does not interrupt a man who is counting."`)], { when: (s) => !SANC_ON(s) && MET_("magnus")(s) }),
+      OPT(`"All by yourself up here on a town day? Poor you."`, [
+        GI(`"I am not by myself. I am unaccompanied." Softly. "The first is a misfortune, Mr. Vance. The second is an arrangement."`),
+        AFF("gideon", -1, "Felt sorry for him"), LEARN("gideon_dislike_6")])
+    ] }
+  ],
+  again: [
+    GI(`"I go down at two. One should arrive just after the nervous ones."`, { when: (s) => s.day === 6 && s.minutes < 840 }),
+    GI(`"Mr. Prospero has already written down why he lost. He has got as far as page three."`, { when: (s) => !(s.day === 6 && s.minutes < 840) })
+  ]
+});
+TALK("gideon", "town@card_shop", {
+  main: [
+    N("At the back of the Sleeve & Binder, Gideon watches the Saturday Sanctioned from a stool, gloves on, a sleeved deck untouched at his elbow."),
+    IF((s) => s.minutes < 900, GI(`"Eight players, single elimination. This is the quarterfinal. Mr. Prospero is in it, and talks to his tablet between games. I believe it finds him encouraging."`)),
+    IF((s) => s.minutes >= 900 && s.minutes < SANC_END, GI(`"Eight players, single elimination. Mr. Prospero is in the semifinal, and talks to his tablet between games. I believe it finds him encouraging."`)),
+    IF((s) => s.minutes < SANC_END, GI(`"There is an old man from the harbor in the other half of the draw, with a deck in a tobacco tin. Mr. Prospero has looked him up three times and found nothing." The thin smile. "I find that very satisfying."`)),
+    IF((s) => s.minutes >= SANC_END, GI(`"Eight players, single elimination, and Mr. Prospero lost the final. To an old man from the harbor, with a deck in a tobacco tin. He had looked him up three times and found nothing." The thin smile. "I find that very satisfying."`)),
+    IF((s) => s.minutes >= SANC_END, LEARN("magnus_x_saturday_sanctioned")),
     N("On the wall behind him hang row upon row of card sleeves, each pack with the same small print along its foot: PRYCE & HALLAM."),
     LEARN("gideon_6"),
     { choice: [
@@ -1792,15 +1840,18 @@ TALK("gideon", "town", {
         GI(`"The man with the tin. Mr. Prospero will lose the final by a card he cannot name, and spend a week naming it." He does not lower his voice. "I'd put money on it, if money interested me today."`),
         { choice: [
         OPT("\"I'll take that bet. Small stakes.\"", [GI("\"A sleeve, then.\" The faintest edge of a smile. \"You'll lose it to me eventually either way.\"")]),
-        OPT("\"Pryce & Hallam's everywhere in here. Business must be going well.\"", [GI("\"I wouldn't know.\" Very correct, and suddenly very busy with his gloves. \"I'm not in sleeves.\""), AFF("gideon", -1, "Asked how the family business was doing"), LEARN("gideon_dislike_1")])] }])
+        OPT("\"Pryce & Hallam's everywhere in here. Business must be going well.\"", [GI("\"I wouldn't know.\" Very correct, and suddenly very busy with his gloves. \"I'm not in sleeves.\""), AFF("gideon", -1, "Asked how the family business was doing"), LEARN("gideon_dislike_1")])] }], { when: (s) => s.minutes < SANC_END })
     ] }
   ],
-  again: [GI(`"Mr. Prospero lost the final. He has already written down why."`)]
+  again: [
+    GI(`"He has stopped talking to the tablet. I take that as a sign."`, { when: (s) => s.minutes < SANC_END }),
+    GI(`"Mr. Prospero lost the final. He has already written down why."`, { when: (s) => s.minutes >= SANC_END })
+  ]
 });
 
 TALK("gideon", "beach", {
   main: [
-    GI(`"Beach day." The faintest wrinkle of distaste. "I'm told there is volleyball, and that Miss Santa is beating upper-years at a towel table. I'll read about both."`),
+    GI((s) => `"Beach day." The faintest wrinkle of distaste. "` + (s.minutes < 840 ? "I'm told there will be volleyball, and a towel table at which Miss Santa is expected to beat upper-years." : "I'm told there is volleyball, and that Miss Santa is beating upper-years at a towel table.") + ` I'll read about both."`),
     GI(`"The Tower empties on a Sunday afternoon. Mr. Prospero is following it on the stream's chat, from the lobby. Mr. Beaumont-Lyle has gone down with a parasol. I have stayed with the view."`),
     GI(`"Sundays are for letters. I write one every week."`),
     { choice: [
@@ -1808,13 +1859,13 @@ TALK("gideon", "beach", {
         GI(`"My father." The voice stiffens into something very careful and very correct. "He is well. He likes to know how I'm placed. I tell him precisely."`),
         AFF("gideon", 1, "Asked kindly"),
         NOTE("gideon", "Writes to his father every Sunday with his rank, and speaks of him stiffly, carefully."), LEARN("gideon_7")]),
-      OPT(`"Who's winning the volleyball?"`, [
+      OPT(`"Who wins the volleyball?"`, [
         GI(`"The swim squad, I imagine. They play as if the sand owed them money." He turns a page he is not reading. "The cove will lose cheerfully. It is the cove's great talent."`),
         { choice: [
         OPT("\"You look a bit lonely up here, writing letters on a Sunday.\"", [GI("\"Lonely.\" He tries the word and hands it back unopened. \"I am writing to my father. That is the opposite of lonely, by definition.\""), AFF("gideon", -1, "Felt sorry for him"), LEARN("gideon_dislike_6")]),
         OPT("\"You sound almost fond of it.\"", [GI("\"Of the cove? No.\" A pause, exactly one page long. \"Of its losing, perhaps.\"")])] }]),
       OPT(`"You should see the cove sometime."`, [
-        GI(`"I have seen it. From above." A courteous smile. "That is the correct distance for most things."`)])
+        GI(`"I have seen it. By night, from the edge of the light." A courteous smile. "That is the correct distance for most things."`)])
     ] }
   ],
   again: [GI(`"Mr. Vance. You have sand in your cuffs. I'm told it's a Sunday tradition."`)]
@@ -1875,7 +1926,7 @@ TALK("magnus", "post_placement", {
     N("Magnus paces a short line in front of the Spectral Tower, tablet in the crook of his arm, swiping at something on it with his thumb as if trying to rub it out."),
     MA(`"Two and one. Lost round one to Santa in fourteen turns. I have the turn I lost it on: turn six." A swipe. "I'd have lost it on turn six against anyone. She simply noticed."`),
     LEARN("magnus_x_placement", "magnus_like_2"),
-    MA((s) => `"Round two, Beaumont-Lyle. He talked for the entire game. I logged it: four hundred and twelve words, eleven of them about his jacket. Round three, ` + FN(OPP(s, "magnus", 3) || "dmitri") + `. Within the model." He sounds faintly disappointed in both of them.`),
+    MA((s) => `"Round two, Beaumont-Lyle. He talked for the entire game. I logged it: four hundred and twelve words, thirty-one of them about his jacket. Round three, ` + FN(OPP(s, "magnus", 3) || "dmitri") + `. Within the model." He sounds faintly disappointed in both of them.`),
     { when: (s) => RANK(s) > 121, jump: "above" },
     MA((s) => `"Provisionally a hundred and twenty-one. You're ` + RANKW(s) + `. Above me. As usual." He makes a note. "'As usual' is a pattern. Patterns break."`),
     TELL("magnus", "rowan_x_placement_record"),
@@ -1893,7 +1944,7 @@ TALK("magnus", "post_placement", {
       OPT(`"So, forty-two losses to me now?"`, [
         MA(`"Forty-one. We didn't play today." Very precise. "I'd have noticed if we had."`), LEARN("magnus_8"),
         { choice: [
-        OPT("\"Fair. Forty-one.\"", [MA("\"Forty-one.\" He seems to find the correction itself restful.")]),
+        OPT("\"Fair. Forty-one.\"", [MA("\"Forty-one.\" He seems to have waited a long time for somebody to get it right.")]),
         OPT("\"Relax. It's only a ladder.\"", [MA("\"Only.\" He writes the word down, as if keeping it for evidence. \"It's the only one there is.\""), AFF("magnus", -1, "Said it was only a ladder"), LEARN("magnus_dislike_2")])] }]),
       OPT(`"Who's the best first-year you've seen today?"`, [
         MA(`"Santa. Then a gap. Then everyone else." He turns the tablet toward you: thirty-eight dots, one of them a long way off on its own. "I'd say the gap was three turns wide. I'll know by Friday."`),
@@ -1906,7 +1957,7 @@ TALK("magnus", "post_placement", {
     ] },
     MA(`"A quarter to eight tomorrow, the board. I'll be there at seven forty. I want to hear the first flap."`)
   ],
-  again: [MA(`"Turn six. I've watched it eleven times. It's still turn six."`)]
+  again: [MA(`"Turn six. I've watched it seventeen times. It's still turn six."`)]
 });
 
 TALK("magnus", "evening1", {
@@ -1936,7 +1987,7 @@ TALK("magnus", "evening1", {
 
 TALK("magnus", "day2", {
   main: [
-    MA(`"It clattered at seven forty-five and eleven seconds. Santa first. Then the three-and-nothings. Then the rest of us." He already has a graph. "I recorded it. Audio. For the archive."`),
+    MA(`"It clattered at seven forty-five and six seconds. Santa first. Then the three-and-nothings. Then the rest of us." He already has a graph. "I recorded it. Audio. For the archive."`),
     LEARN("magnus_like_2"),
     IF(F("magnus_ranked_owed"), MA(`"And you still owe me a ranked game, Vance. From the ferry. Now there's a ladder to put it on."`)),
     IF(F("magnus_ranked_owed"), NOTE("magnus", "You owe him a ranked ladder game from the ferry. From Day 2 the ladder counts.")),
@@ -1951,7 +2002,7 @@ TALK("magnus", "day2", {
         AFF("magnus", 1, "Asked when")])
     ] }
   ],
-  again: [MA(`"Seven forty-five and eleven seconds. I'll be there tomorrow to see whether it's punctual."`)]
+  again: [MA(`"Seven forty-five and six seconds. I'll be there tomorrow to see whether it's punctual."`)]
 });
 
 // Ortsfassungen: die Grundfassung oben spielt auf dem Quad (am Board)
@@ -1982,7 +2033,7 @@ TALK("magnus", "day2@duel_terraces", {
   main: [
     N("On the Duel Terraces, Magnus has a table on the middle tier, a finished game in front of him and a stopwatch running beside the tablet, which he stops as you come up."),
     MA(`"Vance. Four minutes and ten seconds." He writes it down. "From this table to the scorer's table in the Arena, at a walk. In the afternoon results get stamped there. Every game I win costs me four minutes ten."`),
-    IF(BTON, MA(`"The Battle Team's practicing in there, so I get to watch them for eleven seconds each way." A pause. "That's the good part."`)),
+    IF(BTON, MA(`"The Battle Team's practicing in there, so I get to watch them for nine seconds each way." A pause. "That's the good part."`)),
     MA(`"Three games since lunch. Two wins." Flatly. "The loss was a first-year from the Commons. The older one, with the compass round his neck. He had a cactus face-down, and when I froze his Hero it came up, took the Freeze and handed it to one of his own mummies, which wasn't doing anything anyway."`),
     MA(`"I've looked it up. It isn't even good. It was just new to me."`),
     { choice: [
@@ -2006,7 +2057,7 @@ TALK("magnus", "day2@card_shop", {
     MA(`"The man behind the counter says nobody's ever done it that way before." A pause. "He said it as if that were a bad thing."`),
     { choice: [
       OPT(`"How wrong have you been so far?"`, [
-        MA(`"Six percent, over eleven packets, on the mainland." He doesn't need to look. "Not enough data. That's why I'm buying three more. It isn't because I want them." A pause. "It's partly because I want them."`)]),
+        MA(`"Six percent, over seventeen packets, on the mainland." He doesn't need to look. "Not enough data. That's why I'm buying three more. It isn't because I want them." A pause. "It's partly because I want them."`)]),
       OPT(`"Just rip them open! That's the fun part."`, [
         MA(`"The fun part is afterward, when the numbers are in." Pained. "Ripping is how people lose the wrappers. The wrappers have the print run on them."`),
         AFF("magnus", -1, "Wanted me to just rip them open")]),
@@ -2084,15 +2135,17 @@ TALK("magnus", "bonfire", {
 
 TALK("magnus", "town", {
   main: [
-    { when: (s) => s.day === 6 && s.minutes < 900, jump: "early" },
+    { when: SANC_ON, jump: "early" },
     MA(`"Lost the final." Very carefully polite. "To a net-mender from the harbor with a deck older than me. He played a card I have never seen in any database." A pause. "I'm going to find it. It'll take me a week."`),
     NOTE("magnus", "Lost the Saturday Sanctioned final to an old harbor man with a deck he could not chart."),
     LEARN("magnus_x_saturday_sanctioned", "magnus_dislike_6"),
     { jump: "ch" },
     { label: "early" },
-    IF((s) => s.minutes >= 720, N("At a table in the back of the Sleeve & Binder, Magnus sits over a game with his tablet face down beside him, which, for Magnus, is a sign of extreme seriousness.")),
-    MA(`"Saturday Sanctioned. Eight players, single elimination, a real event win if I take it." He does not look up. "Quarterfinal at one. Semifinal at three. Don't talk to me after a quarter to three."`),
-    LEARN("magnus_x_saturday_sanctioned"),
+    IF((s) => s.minutes >= 720 && s.minutes < 840, N("At a table in the back of the Sleeve & Binder, Magnus is dealing himself opening hands with his tablet face down beside him, which, for Magnus, is a sign of extreme seriousness.")),
+    IF((s) => s.minutes >= 840, N("At a table in the back of the Sleeve & Binder, Magnus sits over a game with his tablet face down beside him, which, for Magnus, is a sign of extreme seriousness.")),
+    IF((s) => s.minutes < 840, MA(`"Saturday Sanctioned. Eight players, single elimination, a real event win if I take it." He does not look up. "Quarterfinal at two. Semifinal at three. Don't talk to me after a quarter to two."`)),
+    IF((s) => s.minutes >= 840 && s.minutes < 900, MA(`"Saturday Sanctioned. Eight players, single elimination, a real event win if I take it." He does not look up. "This is the quarterfinal. Semifinal at three. You may stand there. You may not breathe on the table."`)),
+    IF((s) => s.minutes >= 900, MA(`"Saturday Sanctioned. Eight players, single elimination, a real event win if I take it." He does not look up. "This is the semifinal. The quarterfinal took me six turns. The model said six point four."`)),
     { label: "ch" },
     { choice: [
       OPT(`"Prospero. Like the magician?"`, [
@@ -2102,16 +2155,21 @@ TALK("magnus", "town", {
         OPT("\"Then tell me about the quarterfinal.\"", [MA("\"Gladly.\" The tablet lights up. \"Two second-years. Both play too many dragons.\"")]),
         OPT("Cheer him up with the one card trick you know.", [N("You fan a few cards from your own deck, palm one, and produce it from behind the sugar bowl."), MA("\"Don't.\" Flat. \"It was under your thumb. It's always under the thumb.\""), AFF("magnus", -1, "Showed him a card trick"), LEARN("magnus_dislike_5")])] }]),
       OPT(`"Who else is in it?"`, [
-        MA(`"Two second-years from Rare Hall, a woman who runs the bait shop, Pryce on a stool not playing, and an old man with a deck in a tobacco tin." A swipe. "I have data on everyone except the old man. I find that unacceptable."`)], { when: (s) => s.day === 6 && s.minutes < 900 }),
+        MA(`"Two second-years from Rare Hall, a woman who runs the bait shop, Pryce on a stool not playing, and an old man with a deck in a tobacco tin." A swipe. "I have data on everyone except the old man. I find that unacceptable."`)], { when: SANC_ON }),
       OPT(`"Good luck, Magnus."`, [
         MA(`"Luck is variance." But he nods, once, without checking anything. "Thank you."`),
-        AFF("magnus", 1, "Wished me luck")], { when: (s) => s.day === 6 && s.minutes < 900 })
+        AFF("magnus", 1, "Wished me luck")], { when: SANC_ON })
     ] }
   ],
-  again: [MA(`"Nothing in any database. The harbor man says the card is 'from before'. Before what, he won't tell me."`)]
+  again: [
+    MA(`"Not now, Vance. I'm counting." He is. His lips are moving.`, { when: SANC_ON }),
+    MA(`"One card, Vance. It cost me the final, and it isn't in any database. The harbor man says it's 'from before'. Before what, he won't tell me."`, { when: NOT_(SANC_ON) }),
+    IF(NOT_(SANC_ON), LEARN("magnus_x_saturday_sanctioned"))
+  ]
 });
 
 TALK("magnus", "beach", {
+  pre: TOWNTILL("magnus", JUMP + 1),
   main: [
     MA(`"Beach day at the cove. I was invited. I computed a sixty percent chance of somebody cannonballing onto a playmat." He checks something. "It happened at three-oh-four. I've had a report."`),
     LEARN("magnus_like_2"),
@@ -2123,7 +2181,10 @@ TALK("magnus", "beach", {
         MA(`"Nobody sent it. I follow the Top Deck's chat. It's eighty percent noise and twenty percent the only accurate information on this island."`),
         { choice: [
         OPT("\"Bring your lucky deck next time. The one you always play.\"", [MA("\"I don't have a lucky deck. I have a current deck.\" Precisely. \"Luck is a word for not having checked.\""), AFF("magnus", -1, "Talked about lucky decks"), LEARN("magnus_dislike_3")]),
-        OPT("\"What does it say about the volleyball?\"", [MA("\"Swim squad by six. 'The cove by heart.'\" He frowns. \"That isn't a statistic. Somebody typed it anyway.\"")])] }])
+        OPT("\"What does it say about the volleyball?\"", [
+          IF((s) => !!s.flags.beach_vb_won, MA("\"Commons, fifteen to eleven. You're in the chat.\" He scrolls. \"Twice. Once spelled right.\"")),
+          IF((s) => !s.flags.beach_vb_won && !!s.flags.vb_played, MA("\"That you lost. One message says 'robbed', the next says 'not even slightly'.\" He frowns. \"I'd need the footage.\"")),
+          IF((s) => !s.flags.beach_vb_won && !s.flags.vb_played, MA("\"Commons lost. 'Bell wants the net arrested.'\" He frowns. \"That isn't a statistic. Somebody typed it anyway.\""))])] }])
     ] }
   ],
   again: [MA(`"Three-oh-four. The playmat survived. The report didn't say whose it was."`)]
@@ -2167,7 +2228,7 @@ SMALL.branden = [
   ONCE("branden_boost_echo", (s) => D2_(s) && !!s.flags.branden_gift_refused, BR(`"I've still got the booster. Up my sleeve." He pats it. "I haven't opened it. It's a champion's booster. You don't open those. You HAVE them."`)),
   SM(EVN_, BR((s) => { const e = EVNEXT(s); return `"Do you KNOW what's ` + e.when + `? ` + CAP(e.txt) + `! ` + CAP(e.det) + `!" At full volume. "I'm going. Unless it's after seven. Then I'm going in my HEAD."`; })),
   SM(AT_("georgie"), BR((s) => `"Georgie's ` + WHERE(s, "georgie") + `." Quickly. "I'm not following her. I just KNOW."`)),
-  SM(PRE_, BR((s) => `"The Battle Team trains in the big arena with the BANNERS. The stands are just OPEN. Anybody can go in!" ` + `"` + BTNEXT(s) + `. I'm going to be on it when I'm eleven."`)),
+  SM(NOBT_, BR(`"The Battle Team trains in the big arena with the BANNERS. The stands are just OPEN. Anybody can go in!" Up on his toes. "I'm going to be on it when I'm eleven."`)),
   SM((s) => s.day >= 3 && KNOWS(s, "branden_x_outdoor_club"), BR(`"The Outdoor Club STILL hasn't said if you can toast a marshmallow on the volcano." Darkly. "That means yes. If it meant no they'd say."`)),
   SM((s) => s.minutes < 720, BR(`"New rule: no talking to me before breakfast. It's MY rule. I made it this morning." A beat. "You can talk to me. It's a rule with exceptions."`)),
   SM(D2_, BR(`"I challenged a FOURTH-YEAR. He said 'aren't you a bit small?' and then he LOST." Glowing. "Small is a STRATEGY."`)),
@@ -2237,7 +2298,7 @@ TALK("branden", "day2@student_lounge", {
   main: [
     N("In the Student Lounge, Branden has taken the big armchair, a bag of marshmallows on one arm and a burn deck fanned across the other, and is glaring at the clock over the door as if it were losing to him."),
     IF((s) => s.minutes < 900, BR(`"The Battle Team starts at THREE. In the Great Arena. With the BANNERS." At full volume. "I'm going at three exactly. Not before. Before is desperate."`)),
-    IF((s) => s.minutes >= 900, BR(`"I went to the arena. Coach Delgado said the stands are for SITTING." Darkly. "I sat for eleven minutes. That's my sitting record. Then I came back here to recover."`)),
+    IF((s) => s.minutes >= 900, BR(`"I went to the arena. Coach Delgado said the stands are for SITTING." Darkly. "I sat for SIX MINUTES. That's my sitting record. Then I came back here to recover."`)),
     BR(`"And nobody's challenged me. Ranked's been open since EIGHT." He eats a marshmallow, darkly. "They're scared. That's fine. Scared counts as a win. It doesn't go on the board, but it counts."`),
     { choice: [
       OPT(`"How many marshmallows is that?"`, [
@@ -2364,7 +2425,7 @@ TALK("branden", "town", {
         BR(`"If you see her, tell her I'm in the café. Technically."`)]),
       OPT("Take the second controller.", [
         N("You take the other side. He beats the fisherman, then you, then the fisherman again, and narrates all of it."),
-        BR(`"Again! Best of eleven! I've decided it's best of eleven!"`),
+        BR(`"Again! Best of THIRTEEN! I've decided it's best of thirteen!"`),
         LEARN("branden_habit"),
         AFF("branden", 1, "Played along")])
     ] },
@@ -2424,7 +2485,7 @@ TALK("branden", "week2", {
 });
 
 TODPASS("branden", [
-  BR(`"Baylee played me cards till nine and then walked me up the hill. He walks REALLY slowly. On PURPOSE." Indignant. "He let me win one game. I could tell. That doesn't count."`),
+  BR(`"Baylee played me cards till half past nine and then walked me up the hill. He walks REALLY slowly. On PURPOSE." Indignant. "I won FOUR. He says two. He counts slowly too."`),
   LEARN("baylee_x_walked_branden"),
   BR(`"I wasn't even allowed at the fire." Small, quick. "It's because I'm small. It's ALWAYS because I'm small."`), LEARN("branden_dislike_5")
 ]);
@@ -2434,7 +2495,7 @@ SMALL.zeynep = [
   SM(D2_, ZE(`"Reminder: a game is not ranked until it is signed and stamped. The domes at midday, the Arena in the afternoon, the Terraces in the evening." A pause. "That is not a joke. People think it is a joke."`)),
   SM(EVN_, ZE((s) => { const e = EVNEXT(s); return `"For the record: ` + e.txt + `, ` + e.when + `. ` + CAP(e.det) + `."`; })),
   SM(D2_, ZE((s) => { const r = RANK(s); return `"Your line is ` + r + `. You may challenge from ` + Math.max(1, r - 20) + ` to ` + Math.min(144, r + 20) + `." She does not look it up. "Below is safer. Above is faster. Both are allowed."`; })),
-  SM(D2_, ZE(`"The scorer's table in the Arena is mine from three to six on weekdays, while the team trains. You may watch from the stands." A beat. "You may not sit at my table."`)),
+  SM(D2_, ZE(`"The scorer's table in the Arena is mine while the team trains. You may watch from the stands." A beat. "You may not sit at my table."`)),
   SM((s) => s.minutes < 600, ZE(`"Coffee first, then the ledger. In that order." She does not look up. "Please do not ask me a rules question before nine."`)),
   SM((s) => s.day >= 8, ZE(`"The board runs every morning at a quarter to eight. The printed sheet only on Mondays." She taps the ledger. "The sheet is a photograph. The board is the weather."`))
 ];
@@ -2553,10 +2614,10 @@ TALK("zeynep", "day2@great_arena", {
 
 TALK("zeynep", "classes", {
   main: [
-    ZE(`"First week of classes. The domes are full of first-years trying the ladder before lunch." She looks tired in a very exact way. "Forty-one results yesterday. Two people signed on the wrong line. One of them twice."`),
+    ZE(`"First week of classes. The domes are full of first-years trying the ladder before lunch." She looks tired in a very exact way. "Fifty-seven results yesterday. Two people signed on the wrong line. One of them twice."`),
     ZE(`"Ms. Kirishima returns my rulings unmarked. That is the highest mark she gives." A pause. "I am telling you because nobody else asked what she gives."`),
     LEARN("zeynep_x_unmarked_rulings"),
-    ZE(`"Afternoons I am at the scorer's table in the Arena while the team trains, three to six. Ranked results can be signed there; you may watch practice while you wait. Evenings, the Terraces."`),
+    ZE(`"Afternoons I am at the scorer's table in the Arena. Ranked results can be signed there until six. Evenings, the Terraces."`),
     { choice: [
       OPT(`"How does a ruling come back unmarked?"`, [
         ZE(`"You answer the question that was asked, then the one that should have been." She seems to like being asked how rather than whether. "Then you stop. Stopping is most of it."`),
@@ -2594,7 +2655,7 @@ TALK("zeynep", "club_fair", {
         ZE(`"Tavla. Running. Coffee." She counts them on the ledger's brass corner. "In that order. On Saturdays, at the harbor. Loudly."`),
         NOTE("zeynep", "Plays tavla with the net-menders at the harbor on Saturdays, loudly, for fish."), LEARN("zeynep_4", "zeynep_like_4")]),
       OPT(`"Where's the Battle Team's stall?"`, [
-        ZE(`"There is none. People have asked me eleven times." She does not sound surprised by any of them. "They are where they are every weekday: the Great Arena, three to six. The stands are open. I am at the scorer's table."`),
+        ZE(`"There is none. People have asked me nineteen times." She does not sound surprised by any of them. "They are in the Arena, practicing. That is why there is no stall."`),
         ZE(`"Watching is free. Asking the coach for a place is not advised."`)])
     ] }
   ],
@@ -2603,7 +2664,7 @@ TALK("zeynep", "club_fair", {
 
 TALK("zeynep", "bonfire", {
   main: [
-    IF((s) => s.day === 5, ZE(`"Firelight duels do not count. I was asked eleven times tonight to come down to the Commons and stamp them. I said no eleven times." A pause. "It is not personal. It is firelight."`)),
+    IF((s) => s.day === 5, ZE(`"Firelight duels do not count. I was asked seven times tonight to come down to the Commons and stamp them. I said no seven times." A pause. "It is not personal. It is firelight."`)),
     IF((s) => s.day !== 5, ZE(`"The firelight duels at the Commons last night: forty-one games, I am told, and no results. A very peaceful night for the ledger."`)),
     { choice: [
       OPT(`"You could come and watch. Not stamp."`, [
@@ -2619,7 +2680,7 @@ TALK("zeynep", "bonfire", {
       OPT("Leave her to the ledger.", [N("She has already turned the page.")])
     ] }
   ],
-  again: [ZE(`"No results. I find it restful. Don't tell anyone."`)]
+  again: [ZE(`"No results. It's wonderful. Don't tell anyone."`)]
 });
 
 TALK("zeynep", "town", {
@@ -2697,19 +2758,24 @@ TALK("zeynep", "week2", {
 
 // ══════════════════════ WILLAS ══════════════════════
 SMALL.willas = [
-  SM(TRYON, WI((s) => `"Heard? Open tryouts, ` + TRYWHEN(s) + `, Great Arena. One reserve seat." He rubs the back of his neck. "Yeah, I know. 'No tryouts, she picks.' I've said it a hundred times myself. Normally it's true."`),
+  // Rowan schon im Team (team_pick): er sitzt bei den Tryouts auf der anderen Seite des Tisches
+  SM((s) => TRYON(s) && TP_(s), WI((s) => `"Open tryouts, ` + TRYWHEN(s) + `. One reserve seat, and you'll be on our side of the table." He rubs the back of his neck. "Be decent to them. Half of them'll be sick in the corridor first. I was."`),
+    WI(`"And if somebody in that queue looks at your pin like it's stolen, let 'em. They did it to me for a year." A wince. "That was meant to be cheering."`),
+    LEARN("lilia_x_tryouts_exception")),
+  SM((s) => TRYON(s) && !TP_(s), WI((s) => `"Heard? Open tryouts, ` + TRYWHEN(s) + `, Great Arena. One reserve seat." He rubs the back of his neck. "Yeah, I know. 'No tryouts, she picks.' I've said it a hundred times myself. Normally it's true."`),
     WI(`"This year we couldn't agree on one name for the last seat. Argued for a week. So it goes to the table, and whoever's worthy gets it." A wince. "'Worthy' is Dom's word. I'd have said 'whoever's still standing'."`),
     LEARN("lilia_x_tryouts_exception"),
     NOTE("lilia", "Battle Team Open Tryouts, Day 33 (Friday), Great Arena: one reserve seat. An exception to invitation-only: the team could not agree on one name, so the table decides who is worthy.")),
-  SM(TRYON, WI((s) => SNAPDONE(s) ? `"Snapshot's done. Top eight off the team got their seeds; everybody else can still walk in and sign at two." He cracks his knuckles. "Seeds don't play your cards for you."`
-      : `"The ladder snapshot's the Wednesday before, six o'clock. Top eight who aren't on the team get seeded into the tryouts." He cracks his knuckles. "Everybody else can still walk in and sign at two on the day. Seeds don't play your cards for you."`),
+  SM((s) => TRYON(s) && !TP_(s), WI((s) => SNAPDONE(s) ? `"Snapshot's done. Top eight off the team got their seeds; everybody else can still walk in and sign at two." He counts eight off on his fingers and runs out of hands. "Seeds don't play your cards for you."`
+      : `"The ladder snapshot's the Wednesday before, six o'clock. Top eight who aren't on the team get seeded into the tryouts." He holds up eight fingers, checks them, and nods. "Everybody else can still walk in and sign at two on the day. Seeds don't play your cards for you."`),
     LEARN("lilia_x_tryouts_exception")),
-  SM(PRE_, WI((s) => `"Practice: weekdays, three to six, Great Arena. ` + BTNEXT(s, true) + `." He cracks his knuckles. "Stands are open. Flash off, mouth shut. You'll learn more than in class."`)),
+  SM(PRE_, WI((s) => `"Practice: weekdays, three to six, Great Arena. ` + BTNEXT(s, true) + `." He jerks a thumb at the big doors. "Stands are open. Flash off, mouth shut. You'll learn more than in class."`)),
   SM(TP_, WI((s) => `"Three o'clock, weekdays. ` + BTNEXT(s, true) + `." He cracks his knuckles. "You're on the floor now, not in the stands. Captain notices who's early. She notices who isn't, louder."`)),
   SM(EVN_, WI((s) => { const e = EVNEXT(s); return `"Heard about ` + e.txt + `? ` + CAP(e.when) + `. ` + CAP(e.det) + `." A shrug. "I'll be there. Somebody always needs a thing carried."`; })),
   SM((s) => s.minutes >= 1020 && DOWI(s.day) !== 1, WI(`"Mulligan's open from six. First-years get ginger beer, and Josie pours it like it's whiskey, so nobody can tell." A beat. "That's a kindness. Don't ruin it."`)),
   SM(D2_, WI(`"Play up the window, not down it. You learn nothing beating people you can already beat." He looks pleased with himself. "That sounded wise. It's Dom's. Don't tell him."`)),
-  SM((s) => DOWI(s.day) >= 5 || (DOWI(s.day) === 4 && s.minutes >= 1080), WI(`"Captain's on the mainland, playing the pros. Back Sunday night." He looks out toward the water. "The island's quieter when she's off it. You'd not think one person could make that much quiet."`)),
+  SM(CAPTOUR, WI((s) => `"Captain's still away. Tournament first, then the league tour. Back ` + CAPBACK(s) + `, on the late launch." He looks out toward the water. "The island's quieter when she's off it. You'd not think one person could make that much quiet."`)),
+  SM(CAPLAND, WI(`"Captain's on the mainland, playing the pros. Back Sunday night." He looks out toward the water. "The island's quieter when she's off it. You'd not think one person could make that much quiet."`)),
   SM(null, WI(`"Wind's got salt in it today." He sniffs, approving. "Good. Keeps the hands awake."`)),
   // 55f-saoirse-fan.js: Saoirse schwärmt beim Frühstück von Rowan; Willas grummelt, Entschuldigung hinterher
   SM((s) => !!s.flags.saoirse_fan && s.day > ((s.vars || {}).sfan_day || 99), WI(`"Flynn's been on about you at breakfast again. Your line. Every morning, your line." He glares at the sea, not at you. "I've heard more about your line than about my own birthday."`),
@@ -2753,9 +2819,9 @@ TALK("willas", "post_placement", {
 
 TALK("willas", "evening1", {
   main: [
-    N("Outside The Mulligan the harbor smells of fried fish and rope. Willas sits on an upturned crate by the door with a mug of tea strong enough to stand a spoon in, and his jacket tied round his waist."),
+    N("Outside The Mulligan the harbor smells of fried fish and rope. Willas sits on an upturned crate by the door with a mug of tea the size of a flowerpot, and his jacket tied round his waist."),
     WI(`"First night. You should be asleep, you absolute —" He stops. "Sorry. You should be asleep. Big day tomorrow. The board."`),
-    WI(`"The Mulligan's not open to first-years till tomorrow. Josie lets me sit out here. If anyone asks, I'm on tea. I'm always on tea in season." He taps the mug. "Coach knows. The captain knows. The captain knows everything about two days before it happens."`),
+    WI(`"The Mulligan's not open to first-years till Wednesday. Josie lets me sit out here. If anyone asks, I'm on tea. I'm always on tea in season." He taps the mug. "Coach knows. The captain knows. The captain knows everything about two days before it happens."`),
     { choice: [
       // Weiß Rowan schon, wer die Kapitänin ist (Saoirse, Coach Delgado …), fragt er nach ihr statt nach dem Namen
       OPT(`"So is Lilia seeing anyone?"`, [
@@ -2843,7 +2909,7 @@ TALK("willas", "day2@main_gate", {
       OPT(`"Why the gate, of all places?"`, [
         WI(`"First thing I ever saw of this place. Through this arch, with a trunk." He looks up at the stone. "It's the only spot on the island where I still feel new. That's useful. Keeps you honest."`)]),
       OPT("Take the flask he offers and drink, face and all.", [
-        N("You drink. It is extraordinary: sweet enough to stand a spoon in, and strong enough to hold it there. You make the face."),
+        N("You drink. It is extraordinary: there is more sugar in it than tea, and there is a great deal of tea. You make the face."),
         WI(`"There it is. The face." Pleased. "Everybody makes the face. The ones who drink it anyway, I like."`),
         AFF("willas", 1, "Drank my tea anyway"),
         NOTE("willas", "On Tuesdays, when The Mulligan is shut, he stands under the main gate after practice with a flask of very sweet tea and watches the road.")]),
@@ -2861,10 +2927,10 @@ TALK("willas", "classes", {
     WI(`"What've they got you on, Practicum? Don't let anybody tell you the practice decks are easy. They are easy. Don't let anybody tell you that either."`),
     { choice: [
       OPT(`"Can I watch the team train sometime?"`, [
-        WI(`"Course you can. Weekdays, three to six, Great Arena. The doors are open and so are the stands." A pause, and something kinder. "Sit up top on the west side. You can see every table from there, and Coach can't see you yawn."`),
+        WI(`"Course you can. Weekdays, three to six." A pause, and something kinder. "Sit up top on the west side. You can see every table from there, and Coach can't see you yawn."`),
         WI(`"Watching's allowed. Joining's not a thing you ask for. Nobody signs up. She picks." He shrugs. "Come and watch anyway. That's how you learn what she's looking at."`),
         AFF("willas", 1, "Wanted to watch the team"),
-        NOTE("willas", "Watching Battle Team practice is open to everyone: weekdays 3–6 PM, Great Arena. 'Sit up top on the west side.'")]),
+        NOTE("willas", "Watching Battle Team practice is open to everyone: weekdays 3–6 PM, Great Arena. 'Sit up top on the west side.'")], { when: NOBT_ }),
       OPT(`"Who's the hardest on the team to play?"`, [
         WI(`"Flynn. You think she's asleep, and then you've lost." He rubs the scar through his eyebrow. "After her, Kenji, because he's already played your deck a thousand times."`),
         WI(`"After Kenji, me, because I lose my temper and play faster." A wince. "That last bit's not advice. Forget I said it."`)]),
@@ -2928,7 +2994,7 @@ TALK("willas", "town", {
     { when: (s) => s.day !== 6, jump: "sun" },
     { when: (s) => !(s.minutes >= 660 && s.minutes < 960), jump: "eve6" },
     IF((s) => s.minutes >= 660 && s.minutes < 960, N("Down at the harbor, Willas carries crates of something clinking from a cart to the back door of The Mulligan, two at a time, for no money at all.")),
-    WI(`"Saturday. Captain's on the mainland, playing the pros. I'm here, lifting things." He stacks another crate. "Everybody's where they're good."`),
+    WI(`"Saturday. Captain's abroad, winning a tournament. After that it's the league: off every Friday at dusk, back Sunday night. And I'm here, lifting things." He stacks another crate. "Everybody's where they're good."`),
     LEARN("lilia_9"),
     { choice: [
       OPT(`"You're good at more than lifting."`, [
@@ -2946,7 +3012,7 @@ TALK("willas", "town", {
     ] },
     { jump: "done" },
     { label: "eve6" },
-    WI(`"Saturday. Captain's on the mainland, playing the pros. I spent the day lifting Josie's crates." He flexes one hand. "Everybody's where they're good."`),
+    WI(`"Saturday. Captain's abroad, winning a tournament. After that it's the league: off every Friday at dusk, back Sunday night. I spent the day lifting Josie's crates." He flexes one hand. "Everybody's where they're good."`),
     LEARN("lilia_9"),
     { jump: "done" },
     { label: "sun" },
@@ -2977,7 +3043,8 @@ TALK("willas", "beach", {
     IF((s) => KNOWS(s, "willas_x_eyebrow_scar"), WI((s) => (WI_KIT(s) ? `"Sundays I come home." He nods at the stove. "` : `"Sundays I go home to the Commons. `) + `Three years since that bunk bed, and Mama still makes me peel. Nobody's ever been promoted off peeling."`)),
     NOTE("willas", "Started in the Commons, and comes back to Mama Odalys's kitchen most Sundays."),
     LEARN("willas_1"),
-    WI(`"Heard the cove's mad today. Beach day. Volleyball, a rope swing, Nathan Whisper landing on a playmat from a height." A grin. "Every year. There's always a Nathan."`),
+    IF((s) => s.day === 7 && s.minutes < JUMP, WI(`"Cove'll be mad today. Beach day. Volleyball, a rope swing, somebody landing on a playmat from a height." A grin. "Every year. There's always a somebody."`)),
+    IF((s) => !(s.day === 7 && s.minutes < JUMP), WI(`"Heard the cove's mad today. Beach day. Volleyball, a rope swing, Nathan Whisper landing on a playmat from a height." A grin. "Every year. There's always a Nathan."`)),
     { choice: [
       OPT("Take a knife and help peel.", [
         N("You take the second knife. He shows you the trick with the thumb without being asked, and then pretends he didn't."),
@@ -2997,8 +3064,9 @@ TALK("willas", "week2", {
     LEARN("willas_x_first_year"),
     WI(`"There's a thread every Monday about who the weakest starter is. It's me. It's always me." A shrug, too hard. "Let 'em. I read them first. Nothing they say is worse than what I've already read."`),
     LEARN("willas_4"),
-    WI(`"Coach has the team on doubles all week. Stands are open, three to six, like always." He blows on the tea. "Bring a cushion. The benches are concrete and so's Coach."`),
-    ...WI_TRY.map((x) => IF((s) => TRYON(s) && x.when(s), x)),
+    IF((s) => !TP_(s), WI(`"Coach has the team on doubles all week. Stands are open, like always." He blows on the tea. "Bring a cushion. The benches are concrete and so's Coach."`)),
+    IF(TP_, WI(`"Coach has us on doubles all week." He blows on the tea. "Us. You as well. Eat a proper breakfast, or you'll meet it again on the stairs."`)),
+    ...WI_TRY.map((x) => IF((s) => TRYON(s) && !TP_(s) && x.when(s), x)),
     { choice: [
       OPT(`"Anything I should be doing this week?"`, [
         WI((s) => `"Play people. Up the window, not down it. ` + `And get every result stamped. If Zeynep didn't stamp it, it didn't happen, and I don't care how good the game was."`),
@@ -3020,7 +3088,7 @@ TALK("willas", "week2", {
 // Tryouts beim nächsten Wiedersehen, falls der Hauptteil von week2 vor Tag 12 lief (einmal, vor der again-Zeile bzw. dem Smalltalk)
 { const sc = STORY.scenes["talk_willas_week2"]; if (sc && Array.isArray(sc.steps)) {
   const i = sc.steps.findIndex((x) => x && x.label === "again");
-  sc.steps.splice(i + 1, 0, { when: (s) => TRYON(s) && !s.flags["talk_willas_tryouts"], jump: "tryouts" });
+  sc.steps.splice(i + 1, 0, { when: (s) => TRYON(s) && !TP_(s) && !s.flags["talk_willas_tryouts"], jump: "tryouts" });
   sc.steps.push({ end: true }, { label: "tryouts" }, ...WI_TRY, { talk: true, time: 2 });
 } }
 
@@ -3036,26 +3104,26 @@ SMALL.bex = [
   SM(D2_, BE((s) => `"The Top Deck goes out Tuesdays and Fridays, half past six, live from the studio." ` + (s.day < 9 ? `"Season premiere's on the ninth. Doors at six-thirty, on air at seven. Be an audience."` : `"Studio audience welcome. Clap when the light goes red."`))),
   SM(EVN_, BE((s) => { const e = EVNEXT(s); return `"BREAKING: ` + e.txt + `, ` + e.when + `. ` + CAP(e.det) + `." Off-mic: "That one's free, Storm."`; })),
   SM(AT_("ashton"), BE((s) => `"Beaumont-Lyle sighting: ` + WHERE(s, "ashton") + `." She taps a cat ear. "Chat tracks him like a weather system."`)),
-  SM(D2_, BE(`"Chat's favorite question: where's the captain? Answer: not here." A grin. "If you want the team, they're in the Arena on weekdays at three. If you want her, so does everybody."`)),
+  SM(D2_, BE(`"Chat's favorite question: where's the captain? Answer: not here." A grin. "If you want the team, go sit in the Arena like everybody else. If you want her, so does everybody else."`)),
   SM(D2_, BE(`"Fun fact. Lilia Mann has done two hundred and six post-match interviews, and she has smiled the same smile in every one. I checked. Frame by frame." She pops her gum. "Name, thanks, team, a compliment for the other girl, a word for the fans. Never a result. Never a bad day. Perfect, every time."`),
     BE(`A beat, and something in her face goes off-air. "I've got stills of her eyes from a few of those. I don't run them." The grin comes back on. "Nothing's off the record, babe. Except, apparently, that."`),
     NOTE("lilia", "Bex: two hundred and six post-match interviews, the same smile in every one. She has stills of Lilia's eyes from some of them and has never aired them."), LEARN("lilia_10", "lilia_13")),
-  SM(null, BE(`"I've got eleven rumors and two facts this morning. The facts are boring. I'm running the rumors past Pilar for legal."`)),
+  SM(null, BE(`"I've got nine rumors and two facts this morning. The facts are boring. I'm running the rumors past Pilar for legal."`)),
   SM(D2_, BE(`"Chat's got a poll running about you, Storm." She holds up a hand. "Don't ask what it's about. …Fine. It's about your hair."`)),
   SM(D2_, BE(`"Ms. Laurent asked who my broadcasting influences are. I said the Medicine Seller from Mononoke: turns up, says almost nothing, and everybody tells him everything." A shrug. "Not the Ghibli one. Nobody ever knows the other one. I got a reading list."`), LEARN("bex_x_anime_refs")),
-  SM(D2_, ...BXR("dennou_coil", `"The holo-tables in the Arena glitched again. Little black smudge in the corner of the feed, eating the picture." She narrows her eyes. "Very Dennou Coil. If a kid in big glasses turns up hunting it, let her through."`)),
+  SM(D2_, ...BXR("dennou_coil", `"The holo-tables in the Arena glitched again. Little black smudge in the corner of the feed, eating the picture." She narrows her eyes. "Dennou Coil, episode one. If a kid in big glasses turns up hunting it, let her through."`)),
   // neuere Serien (Rückmeldung des Spielgestalters: „ziemlich alt“), je über BXR, damit Anwesende reagieren können
   SM(D2_, ...BXR("hxh", `"This ladder's a Hunter Exam." She pops her gum. "Half the field's here for a license, a quarter for revenge, and one of them's a clown you should never turn your back on."`)),
   SM(D2_, ...BXR("spy_family", `"Working theory for the show: everybody on this island has a secret identity and is pretending the others don't." She taps a cat ear. "Very Spy x Family. I'm the one who reads minds. Heh."`)),
   SM(D2_, ...BXR("dr_stone", `"Somebody in the Commons is building a projector out of a car headlamp on her porch." Delighted. "Ten billion percent. That girl's going to rebuild civilization by Friday."`)),
   SM(D2_, ...BXR("chainsaw_man", `"Breakfast was jam on toast." She sighs, happily wrecked. "Denji would've cried. Honestly, so would I. Simple dreams, Storm."`)),
   SM(D2_, ...BXR("digimon_tamers", `"I swiped a card through the holo-reader at the Sleeve & Binder and yelled 'Card slash!'" Not remotely sorry. "The dark Digimon season. The good one."`)),
-  SM(D2_, ...BXR("angel_beats", `"The Mess did mapo tofu again. Hot enough to make an Angel cry." A streaming-eyed, happy sniff. "Very Angel Beats. I had two bowls."`)),
+  SM(D2_, ...BXR("angel_beats", `"The Mess did mapo tofu again. Hot enough to make an Angel cry." A streaming-eyed, happy sniff. "Angel Beats did warn me. I had two bowls."`)),
   SM(D2_, ...BXR("fate_zero", `"Chat asked for my favorite anime again. Answer never changes: Fate/Zero." Instantly, fondly. "Seven mages, seven legends, one cup, and the best character is a tired man with a rifle."`, { learn: ["bex_like_10"] })),
-  SM(D2_, ...BXR("parasyte", `"My right hand's been typing on its own all morning." She flexes it, suspicious. "Very Parasyte. If it starts talking, its name is Migi and it's smarter than me."`)),
+  SM(D2_, ...BXR("parasyte", `"My right hand's been typing on its own all morning." She flexes it, suspicious. "I've seen Parasyte. If it starts talking, its name is Migi and it's smarter than me."`)),
   SM(D2_, ...BXR("fmab", `"The Commons binder runs on equivalent exchange." She claps and slaps a palm on the nearest flat surface. "To gain something, something of equal value must be lost. Brotherhood, not the first one. Fight me."`)),
   SM((s) => s.day >= 5 && s.day <= 7, ...BXR("higurashi", `"Lanterns, smiling stallholders, everybody far too friendly." She narrows her eyes at the town. "Very Higurashi. If tomorrow's June again, I'm running."`)),
-  SM((s) => s.day >= 8, ...BXR("hyouka", `"Somebody leaves one wrapped sugar cube on the studio desk. Every morning. Nobody's admitted it." Eyes enormous. "I'm curious! Very Hyouka. Somebody be Oreki and solve it with the least possible effort."`)),
+  SM((s) => s.day >= 8, ...BXR("hyouka", `"Somebody leaves one wrapped sugar cube on the studio desk. Every morning. Nobody's admitted it." Eyes enormous. "I'm curious! It's a Hyouka case. Somebody be Oreki and solve it with the least possible effort."`)),
   // Wetter: Schnee (ihr Deck heißt „Snow Day“) und Hagel
   SM(BX_WX("snow"), ...BXR("digimon_adventure", `"Snow. On a volcano. Out of nowhere." She turns to you slowly, deadly serious. "Oh no. I've seen this before. Next we all get swept up into the Digital World." A beat. "Dibs on the bird."`, { learn: ["bex_x_snow_day"] })),
   SM(BX_WX("snow"), BE(`"If the ferry's late tonight because of snow, somebody's going to sit in the waiting room at the pier till midnight with a lunch going cold." A happy, wrecked sigh. "I've seen 5 Centimeters per Second. I'm not okay. I'm also thrilled."`), LEARN("bex_x_anime_refs", "bex_x_snow_day")),
@@ -3123,7 +3191,7 @@ TALK("bex", "evening1", {
     ] },
     BE(`"Go eat something, Storm. Mama's got a pot on, and you've got a board in the morning."`)
   ],
-  again: [BE(`"Three minutes and eleven seconds, Storm. The eleven seconds are Nathan."`)]
+  again: [BE(`"Three minutes and fourteen seconds, Storm. The fourteen seconds are Nathan."`)]
 });
 
 TALK("bex", "day2", {
@@ -3159,7 +3227,7 @@ TALK("bex", "classes", {
     BE(`"Ms. Laurent made me read the weather today. I made it sound like a scandal. 'Light winds from the west — and they're not alone.'"`),
     IF(BX_WX("rain"), BE(`"And now it's raining, which wasn't in my script." She squints at the window. "Proper Totoro weather. If anything big and gray turns up at the cart stop, I'm lending it my umbrella and getting on the cat bus."`)),
     IF(BX_WX("storm"), BE(`"And now there's thunder, which wasn't in my script." She points her pen at the black cloud piled over the point. "That's a Dragon's Nest, Storm. There's a floating castle in there. …No? Castle in the Sky? Chat would've gotten that."`)),
-    IF(BX_WX("fog"), BE(`"And now there's fog, which wasn't in my script." She peers into the white. "Very Mushishi. Any minute a man with one green eye walks out of it and explains that it's alive."`)),
+    IF(BX_WX("fog"), BE(`"And now there's fog, which wasn't in my script." She peers into the white. "This is how every episode of Mushishi starts. Any minute a man with one green eye walks out of it and explains that it's alive."`)),
     Object.assign(LEARN("bex_x_anime_refs"), { when: (s) => BX_WX("rain")(s) || BX_WX("storm")(s) || BX_WX("fog")(s) }),
     BE(`"Casting's the only class where shouting is the homework." She taps a cat ear. "First-years keep asking if I'll commentate their ranked games. Babe, I commentate everything. That's the whole problem."`),
     ...BXR("bocchi", `"Half the first-years froze the second the red light came on. One girl tried to hide under the desk." Delighted and kind. "Full Bocchi. If she'd found a mango box, I'd still be filming."`),
@@ -3194,7 +3262,7 @@ TALK("bex", "club_fair", {
     BE(`"Crew shifts! Camera, cables, running for coffee! Glamour, babe, pure glamour!" She hops down. "Storm! Come to sign up? No. You're talent, not crew. I can tell by the shoes."`),
     IF(MET_("jessica"), BE(`"Your Miss Montclair turned me down for a segment. Politely. Like a duchess returning a gift." Delighted. "I'm going to get her. I've never wanted a booking so much."`)),
     Object.assign(LEARN("bex_x_wants_jessica"), { when: MET_("jessica") }),
-    ...BXR("tatami_galaxy", `"Look at them all, picking the club that decides their whole rose-colored campus life." A happy sigh. "Very Tatami Galaxy. Pick wrong and you get to do the year again."`),
+    ...BXR("tatami_galaxy", `"Look at them all, picking the club that decides their whole rose-colored campus life." A happy sigh. "It's The Tatami Galaxy out here. Pick wrong and you get to do the year again."`),
     { choice: [
       OPT(`"Sign me up anyway."`, [
         BE(`"For what, cables?" She considers you. "…Fine. Crew shifts start at the premiere. Bring tape. Everyone forgets tape."`),
@@ -3213,7 +3281,7 @@ TALK("bex", "club_fair", {
       OPT(`"Which stall's winning?"`, [
         BE(`"Judge Circle for tidiness, theater for noise, swim squad for abs." She ticks them off. "And the Battle Team, who haven't got a stall, for most questions asked. Every red jacket on the Quad has asked me where they are."`),
         BE(`"Chat calls the swim squad the Free! stall, by the way. I keep not explaining. Chat knows."`),
-        BE(`"Answer's the same every time: the Great Arena, weekdays three to six. Stands are open. Go and look at them looking at you."`),
+        BE(`"Answer's the same every time: in the Great Arena, being better than you. Go and look at them looking at you."`),
         { choice: [
         OPT("\"I might.\"", [BE("\"Do. Wave at the camera. It's always on.\"")]),
         OPT("\"Careful, or the office will call you in for a word about the abs segment.\"", [BE("\"Let them try.\" A flicker, quickly covered. \"I've had words. They don't improve with practice.\""), AFF("bex", -1, "Joked about the office having a word"), LEARN("bex_dislike_5")])] }])
@@ -3252,7 +3320,7 @@ TALK("bex", "town", {
     BE(`"Market day! I come for the gossip and stay for the fried dough." She drops her voice by one notch, which is a lot for her. "BREAKING, off the record: Beaumont-Lyle, single by a quarter past nine. Mid-length. The lifeguard laughed."`),
     LEARN("ashton_x_sunny_ended", "bex_3"),
     BE(`"I'm not running it. Too easy. And he'd enjoy it."`),
-    ...BXR("frieren", `"Tonight, though: every stall at the Night Market has one completely useless thing I want." Dreamy. "Very Frieren. She'd walk across a continent for the spell that makes a field of flowers."`),
+    ...BXR("frieren", `"Tonight, though: every stall at the Night Market has one completely useless thing I want." Dreamy. "Frieren would understand. She'd walk across a continent for the spell that makes a field of flowers."`),
     { choice: [
       OPT(`"Ashton and the lifeguard, though. You'll have it up by tonight."`, [
         BE(`"I literally just said I'm not." Flat. "Listen to the end of the sentence, Storm. It's where I keep the good bits."`),
@@ -3276,17 +3344,20 @@ TALK("bex", "town", {
 });
 
 TALK("bex", "beach", {
+  pre: TOWNTILL("bex", 840),
   main: [
-    IF((s) => s.day === 7 && s.minutes >= 840 && s.minutes < 1020, N("Bex has set up a tripod at the top of the cove and is filming everything below it with the expression of somebody watching a nature documentary she is personally producing.")),
-    BE(`"Pippa's shooting stills, I'm shooting chaos. Nathan just cannonballed onto somebody's playmat. I've got it from two angles." Pure joy. "The premiere's opening with that. Sorry, Nathan."`),
-    LEARN("nathan_x_cannonball"),
-    ...BXR("haikyuu", `"Commons against the Tower at volleyball in an hour. Somebody small is going to jump far too high." She checks the tripod. "Very Haikyu. If anybody shouts 'the view from the top', I want it on tape."`),
-    BE(`"Not the kid at the towel table, though." The lens swings carefully away from a very large sun hat. "She's off-limits. Everyone in chat knows. Anyone who forgets gets reminded."`),
+    IF(COVE_(1020), N("Bex has set up a tripod at the top of the cove and is filming everything below it with the expression of somebody watching a nature documentary she is personally producing.")),
+    IF(COVE_(JUMP), BE(`"Pippa's shooting stills, I'm shooting chaos. Nathan's taking a run-up at the water, and there's a towel table right where he comes down. I've got two angles on it." Pure joy. "The premiere's opening with whatever happens next. Sorry, Nathan."`)),
+    IF(NOT_(COVE_(JUMP)), BE(`"Pippa shot stills, I shot chaos. Nathan cannonballed onto somebody's playmat. I've got it from two angles." Pure joy. "The premiere's opening with that. Sorry, Nathan."`)),
+    IF(NOT_(COVE_(JUMP)), LEARN("nathan_x_cannonball")),
+    ...BXR("haikyuu", (s) => COVE_(870)(s) ? `"Commons against everybody at volleyball, half past two. Somebody small is going to jump far too high." She checks the tripod. "I've waited three seasons of Haikyu for this. If anybody shouts 'the view from the top', I want it on tape."`
+      : `"And I've got the Commons against everybody at volleyball. Somebody small, jumping far too high." She pats the camera. "Very Haikyu. Nobody shouted 'the view from the top'. I'm dubbing it in."`),
+    BE((s) => `"Not the kid at the towel table, though." ` + (COVE_(1020)(s) ? `The lens swings carefully away from a very large sun hat.` : `For once she isn't grinning.`) + ` "She's off-limits. Everyone in chat knows. Anyone who forgets gets reminded."`),
     LEARN("bex_x_protects_georgie"),
     { choice: [
       OPT(`"Want a hand with the tripod?"`, [
         BE(`"Hold that leg. It wobbles. I built this rig myself out of three dead ones." Proud, quick. "Everything in the studio's second-hand. Including me, on a Monday."`),
-        BE(`"Premiere's Tuesday, Storm. This cannonball is my opening shot."`),
+        BE((s) => `"Premiere's Tuesday, Storm. ` + (COVE_(JUMP)(s) ? `Whatever he lands on is my opening shot."` : `That cannonball is my opening shot."`)),
         AFF("bex", 1, "Held the tripod"),
         NOTE("bex", "Built the Top Deck's whole rig herself, from second-hand gear."), LEARN("bex_5")]),
       OPT(`"You're careful with Georgie."`, [
@@ -3294,17 +3365,21 @@ TALK("bex", "beach", {
         LEARN("bex_x_protects_georgie"),
         AFF("bex", 1, "Noticed rule one"),
         { choice: [
-        OPT("\"Good rule.\"", [BE("\"Only one I've never broken.\" She swings the lens back toward the water.")]),
+        OPT("\"Good rule.\"", [BE("\"Only one I've never broken.\" She goes back to her camera.")]),
         OPT("\"Shame, though. Chat would love her.\"", [BE("\"Chat would love her right up until she lost.\" Flat; the grin is gone for a moment. \"That's the bit chat loves best.\""), AFF("bex", -1, "Wanted Georgie on the stream"), LEARN("bex_dislike_3")])] }])
     ] }
   ],
-  again: [BE(`"Two angles of Nathan. A masterpiece."`)]
+  again: [
+    BE(`"He's measuring his run-up in towels, Storm. Shh. I'm rolling."`, { when: COVE_(JUMP) }),
+    BE(`"Two angles of Nathan on that playmat. A masterpiece."`, { when: NOT_(COVE_(JUMP)) }),
+    IF(NOT_(COVE_(JUMP)), LEARN("nathan_x_cannonball"))
+  ]
 });
 
 TALK("bex", "week2", {
   main: [
-    IF((s) => s.day === 8, BE(`"Premiere tomorrow! Ladder predictions, ones to watch, rules quiz. I've written eleven jokes and two of them are legal."`)),
-    IF((s) => s.day > 8, BE(`"The premiere went out! Ratings were great. I'm told I said 'Storm' eleven times." Not remotely sorry. "It's stuck, babe. You're Storm now."`)),
+    IF((s) => s.day === 8, BE(`"Premiere tomorrow! Ladder predictions, ones to watch, rules quiz. I've written thirteen jokes and two of them are legal."`)),
+    IF((s) => s.day > 8, BE(`"The premiere went out! Ratings were great. I'm told I said 'Storm' twenty-two times." Not remotely sorry. "It's stuck, babe. You're Storm now."`)),
     IF((s) => s.day === 8, BE(`"Chat's already calling you Storm, by the way. I may have started that."`)),
     // Wetter (übernatürlich): Schnee elektrisiert sie (Deck „Snow Day“), Hagel nicht weniger
     ...BXR("black_clover", `"Also, it's snowing. On a volcano." She holds out a palm and watches a flake sit there and not melt. "My deck has waited its whole life for this, Storm. Snow Day just surpassed its limits. Right here, right now."`, { when: BX_WX("snow"), learn: ["bex_x_snow_day"] }),

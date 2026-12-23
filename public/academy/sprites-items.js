@@ -66,9 +66,9 @@
     freddie_drawing: { name: "Freddie's Drawing", kind: 'curio', use: "A keepsake. Freddie drew it for you the morning the last three pages of her sketchbook were finished.",
       text: "A card, drawn in six lines of waterproof pen on a page torn out along the stitching: an octopus with all eight arms folded, one of them holding a towel. Title bar, in capitals: YOU (DEFINITE). Cost: none.",
       px: [".KKKKKKKKKKKKKK.", ".KffffffffffffK.", ".KfKKKKKKKKKKfK.", ".KffffffffffffK.", ".KffffKKKKffffK.", ".KfffKffffKfffK.", ".KfffKfKKfKfffK.", ".KfffKffffKfffK.", ".KffKfKfKfKfKfK.", ".KfKffKffKffKfK.", ".KffKfffKfffKfK.", ".KffffffffffffK.", ".KfKKKKKKKKKKfK.", ".KfKffKKfKKffKK.", ".KfKKKKKKKKKKfK.", ".KKKKKKKKKKKKKK."] },
-    // Georgies Zeichnung (Quest „Ember's Wing“, 71-q-georgie.js): Ember mit genähtem Flügel, darunter FOR MY FRIEND
+    // Georgies Zeichnung (Quest „Ember's Wing“, 71-q-georgie.js): Ember mit genähtem Flügel, darunter NOTHING WRONG WITH HER
     georgie_drawing: { name: "Georgie's Dragon Drawing", kind: 'curio', use: "A keepsake. Georgie drew it for you the Thursday she answered her father's telegram herself.",
-      text: "Ember in green pencil, sitting on a table edge with both wings up, the left one with small careful stitches drawn along it. Underneath, in capitals pressed so hard the paper has gone shiny: FOR MY FRIEND.",
+      text: "Ember in green pencil, sitting on a table edge with both wings up, the left one with small careful stitches drawn along it. Underneath, in capitals pressed so hard the paper has gone shiny: NOTHING WRONG WITH HER.",
       px: [".KKKKKKKKKKKKKK.", ".KffffffffffffK.", ".KffffffffdfffK.", ".KffffffffddffK.", ".KffffNNffdNdfK.", ".KfffNKNNfdNNdK.", ".KffNNNNNNNdffK.", ".KfffffNNNNNffK.", ".KffffNNnnNNNfK.", ".KffffNnnnNNfdK.", ".KffffNNNNNNdfK.", ".KfffffNfffNffK.", ".KffffffffffffK.", ".KfuuffuufuufuK.", ".KffffffffffffK.", ".KKKKKKKKKKKKKK."] },
     // Gideons linker Handschuh (Quest „The File“, 71-q-gideon.js): nach dem Sonntagsanruf ausgezogen, Rowan in die Hand gegeben
     // (Text gilt für alle Fassungen: mit Händedruck, kalt ohne, oder erst auf die spätere Nachfrage; Spieltest 15.12.2026)
@@ -354,18 +354,43 @@
     t8_tournament_photo: { name: "Tournament Photograph", kind: 'quest', shop: "Greta Holm's photo studio, from her father's archive", use: "Proof of Constance Kalloway's tournament win. Greta printed two.",
       text: "A black-and-white print of young Constance Kalloway, very straight-backed, a trophy in one hand and the old town hall behind her. On the back, in pencil: the year, and WINNER.",
       px: ["................", ".KKKKKKKKKKKKKK.", ".KWWWWWWWWWWW1K.", ".KW11111111111K.", ".KW222kkk22221K.", ".KWY3kkkkkHH31K.", ".KWY3YHH1YH131K.", ".KWY3kkkkk1Y31K.", ".KWY3YkkkY3Y31K.", ".KWY3YkkkY3Y31K.", ".KWY3Yk4kY3Y31K.", ".KW222k2k22221K.", ".KWWWWWWWWWWW1K.", ".K11111111111YK.", ".KKKKKKKKKKKKKK.", "................"] },
-    lw_cart_wheel: { name: "Elm Cart Wheel", kind: 'quest', shop: "Dunstan Keel at the shipyard, for Wilf's Wheels card", use: "Wilf's cart on Gate Hill is one wheel short.",
-      text: "A new cart wheel, pale and smelling of shavings: elm hub, ash rim, oak spokes. Dunstan made it two winters ago, for when this happened.",
-      px: ["......KKKK......", "....KKffffKK....", "..KKffffffAAKK..", "..KffKKAAKKAAK..", ".KffK..AA..KAAK.", ".KfK.A.AA.A.KAK.", "KffK..KKKK..KFFK", "KffAAAKFBKFFFFFK", "KffAAAKBBKFFFFFK", "KffK..KKKK..KFFK", ".KAK.A.FF.F.KFK.", ".KAAK..FF..KFFK.", "..KAAKKFFKKFFK..", "..KKAAFFFFFFKK..", "....KKFFFFKK....", "......KKKK......"] },
-    lw_sealed_move: { name: "Hob's Sealed Move", kind: 'quest', shop: "Hob Penhallow's tackle shop", use: "Carry it to Wilf. Don't read it; Nelson will know.",
-      text: "A paper folded twice and sealed with a drip of candle wax. Ten years of a card game played by post, one move a week, and this is the next one.",
+    // „The Spares Box“ (96-wilf-spares.js): Ersatzteile für den Inselkarren
+    wsp_list: { name: "Wilf's Parts List", kind: 'quest', shop: "Wilf Kettering on Gate Hill", use: "A wheel: Dunstan, shipyard. Grease: Hob, harbor. Tire and linchpins: Vigo, Old Lanes. Springs: the wagon behind the Old Print Works. Lamps: Customs.",
+      text: "Five lines in large, careful capitals. At the bottom, smaller: NO RUSH.",
+      px: ["................", "...KKKKKKKKKK...", "...KSSSSSSSSK...", "...KSkkSkkkSK...", "...KSSSSSSSSK...", "...KSkkkSkkSK...", "...KSSSSSSSSK...", "...KSkSkkkkSK...", "...KSSSSSSSSK...", "...KSkkkkSkSK...", "...KSSSSSSSSK...", "...KSkkSkkSSK...", "...KSSSSSSSSK...", "...KAAAAAAAAK...", "...KKKKKKKKKK...", "................"] },
+    wsp_wilf_move: { name: "Wilf's Sealed Move", kind: 'quest', shop: "Wilf Kettering on Gate Hill", use: "Carry it to Hob at the harbor. Don't read it.",
+      text: "A paper folded twice and sealed with candle wax. Ten years of a card game played by post, one move a week, and this is the next one.",
       px: ["................", "................", "................", ".KKKKKKKKKKKKKK.", ".KW2Y22WW1WWWYK.", ".KWWWWWWW1WWWYK.", ".KWWWWWWW1WWWYK.", ".KWWWWWWW1WWWYK.", ".KWWWWWWW1WWWYK.", ".KWWWWKKKKWWWYK.", ".K111KRXXxK11YK.", ".KKKKKXXxxKKKKK.", ".....Kxx00K.....", "......KKKK......", "................", "................"] },
-    lw_axle_grease: { name: "Tin of Axle Grease", kind: 'quest', shop: "Hob Penhallow's tackle shop", use: "Greases the axle when the new wheel goes on Wilf's cart.",
-      text: "A flat tin that says AXLE GREASE on the lid and, under it in pencil, WILF. Hob has been keeping it under the counter for him.",
+    wsp_ash: { name: "Length of Ash", kind: 'quest', shop: "the fallen tree on the High Meadow", use: "For the rim of a cart wheel. Take it to Dunstan Keel.",
+      text: "Gray outside, almost white where you sawed it. It still smells faintly of sheep.",
+      px: ["................", "................", "...........KKK..", "..........KfFfK.", "........KKfFSFK.", "......KK2YKfFfK.", ".....K2YY3KKKK..", "...KK2YY33K.....", "..K2YYY33K......", ".KKKYY33K.......", "KfFfKY3K........", "KFSFK3K.........", "KfFfKK..........", ".KKK............", "................", "................"] },
+    wsp_oak: { name: "Oak Rib", kind: 'quest', shop: "the wreck on the Point Road", use: "For the spokes of a cart wheel. Take it to Dunstan Keel.",
+      text: "A piece of a trawler's rib, black with thirty winters of salt. Knock on it and it rings.",
+      px: ["................", "..........KKKK..", "........KK4zzK..", ".......K4zzbK...", "......K4zzbK....", ".....K4zzbK.....", ".....K4zbK......", "....K4zzbK......", "....K4zbK.......", "....K4zbK.......", "....K4zbK.......", "....K4zzbK......", ".....K4zbK......", ".....KKKKK......", "................", "................"] },
+    lw_cart_wheel: { name: "Elm Cart Wheel", kind: 'quest', shop: "Dunstan Keel at the shipyard", use: "For the spares box on Wilf's cart.",
+      text: "A new cart wheel, pale and smelling of shavings: elm hub, ash rim, and twelve oak spokes that used to be a trawler.",
+      px: ["......KKKK......", "....KKffffKK....", "..KKffffffAAKK..", "..KffKKAAKKAAK..", ".KffK..AA..KAAK.", ".KfK.A.AA.A.KAK.", "KffK..KKKK..KFFK", "KffAAAKFBKFFFFFK", "KffAAAKBBKFFFFFK", "KffK..KKKK..KFFK", ".KAK.A.FF.F.KFK.", ".KAAK..FF..KFFK.", "..KAAKKFFKKFFK..", "..KKAAFFFFFFKK..", "....KKFFFFKK....", "......KKKK......"] },
+    wsp_wax: { name: "Block of Beeswax", kind: 'quest', shop: "Finnian Roe at Honey Hollow", use: "Hob Penhallow needs it for the good axle grease.",
+      text: "A golden block the size of a brick. On the brown paper somebody has drawn a pony with a jar of honey on its head.",
+      px: ["................", "................", "................", "....KKKKKKKKKK..", "...KjGGGGGGGgK..", "..KjGGGGGGGgOK..", ".KKKKKKKKKKgOK..", ".KGGGGGGGGKOOK..", ".KGjGGGGGgKOOK..", ".KAAAAAAAAKAAK..", ".KASSkASkSKSAK..", ".KAAAAAAAAKAK...", ".KGGGGGGggKK....", ".KKKKKKKKKK.....", "................", "................"] },
+    lw_axle_grease: { name: "Tin of Axle Grease", kind: 'quest', shop: "Hob Penhallow's tackle shop", use: "For the spares box on Wilf's cart. A thumb of it will also shift a rusted bolt.",
+      text: "A flat tin that says AXLE GREASE on the lid and, under it in pencil, WILF. It smells of summer and old boats.",
       px: ["................", "................", "................", "...KKKKKKKKKK...", ".KK1H11111111KK.", "K1H1222Y2Y21YYYK", "KY11111111YYYY2K", "K2KKKKKKKKKKKK3K", "KYXXXXXXXXXXXX3K", "KYXjXjjXjjjXjx3K", "KYXXXXXXXXXXXx3K", "KY2Y2YYY2Y2Y233K", ".KK3333333333KK.", "...KKKKKKKKKK...", "................", "................"] },
-    lw_wheels_card: { name: "Wilf's Wheels Card", kind: 'quest', shop: "Wilf Kettering, as payment", use: "Pays Dunstan Keel at the shipyard for a new wheel.",
-      text: "Wilf's Wheels, an Artifact he keeps in his waistcoat pocket, worn white at the corners. Wheels for a wheel. He wants it back.",
-      px: ["................", "...KKKKKKKKKKK..", "...KWAAAAAAAWK..", "...KAIIbbbIIFK..", "...KAIbIFIbIFK..", "...KAbIFFFIbFK..", "...KAbFFzFFbFK..", "...KAbIFFFIbFK..", "...KAIbIFIbIFK..", "...KAIIbbbIIFK..", "...KASSSSSSSFK..", "...KAS222S2SFK..", "...KASSSSSSSFK..", "...KWFFFFFFFWK..", "...KKKKKKKKKKK..", "................"] },
+    lw_sealed_move: { name: "Hob's Sealed Move", kind: 'quest', shop: "Hob Penhallow's tackle shop", use: "Carry it to Wilf. Don't read it; Nelson will know.",
+      text: "A paper folded twice and sealed with a drip of beeswax. You can feel from the outside where something was crossed out.",
+      px: ["................", "................", "................", ".KKKKKKKKKKKKKK.", ".KW2Y22WW1WWWYK.", ".KWWWWWWW1WWWYK.", ".KWWWWWWW1WWWYK.", ".KWWWWWWW1WWWYK.", ".KWWWWWWW1WWWYK.", ".KWWWWKKKKWWWYK.", ".K111KRXXxK11YK.", ".KKKKKXXxxKKKKK.", ".....Kxx00K.....", "......KKKK......", "................", "................"] },
+    wsp_iron: { name: "Iron Tire and Linchpins", kind: 'quest', shop: "Vigo Stahl at the smithy", use: "For the spares box on Wilf's cart.",
+      text: "An iron hoop and two pins, still faintly warm. Each pin has a tiny R filed into its head, for right.",
+      px: ["................", "....KKKKKK......", "..KK2YYY33KK....", ".K2Y3KKKK334K...", ".KY3K....K34K...", "K2YK......K34K..", "KYYK......K34K..", "KY3K......K34K..", "KY3K......K34K..", "K33K......K44KKK", ".K33K....K4KK2YK", ".K333KKKK44KKY3K", "..KK333344KK2K3K", "....KKKKKK.KYK3K", "...........K3KKK", "...........KKK.."] },
+    wsp_springs: { name: "Pair of Leaf Springs", kind: 'quest', shop: "the wagon behind the Old Print Works", use: "For the spares box on Wilf's cart.",
+      text: "Two stacks of curved steel, black with rust and sound underneath. They creak when you walk, like a very small ship.",
+      px: ["................", "................", "KKK..........KKK", "K6K..........K6K", "KK4KKKKKKKKKK4KK", ".K64444444446K..", "..KK66666666KK..", "....KK4444KK....", "KKK...KKKK...KKK", "K6K..........K6K", "KK4KKKKKKKKKK4KK", ".K64444444446K..", "..KK66666666KK..", "....KK4444KK....", "......KKKK......", "................"] },
+    wsp_lamps: { name: "Pair of Carriage Lamps", kind: 'quest', shop: "Customs House, correctly declared", use: "For the spares box on Wilf's cart.",
+      text: "Two brass lamps, new and dry, packed in straw. Five thousand three hundred grams, crate included.",
+      px: ["................", "...KK......KK...", "..KggK....KggK..", "..KKKK....KKKK..", ".KGggGK..KGggGK.", ".KKKKKK..KKKKKK.", ".KIHjIK..KIHjIK.", ".KIjjIK..KIjjIK.", ".KIjJIK..KIjJIK.", ".KIIIIK..KIIIIK.", ".KKKKKK..KKKKKK.", ".KGgggK..KGgggK.", "..KKKK....KKKK..", "..KggK....KggK..", "..KKKK....KKKK..", "................"] },
+    cart_ticket: { name: "Season Ticket", kind: 'quest', shop: "Wilf Kettering", use: "Wilf's cart is free for you and whoever sits next to you, day and night.",
+      text: "SEASON TICKET. ROWAN VANCE AND WHOEVER SITS NEXT TO HIM. ANY ROAD, ANY WEATHER. Signed W. Kettering, in careful pencil capitals, and under it one muddy hoofprint.",
+      px: ["................", "................", ".KKKKKKKKKKKKKK.", ".KASSSSSSSSSSAK.", ".KSkkkSkkSkkSSK.", ".KSSSSSSSSSSSSK.", ".KSkkSkkkkSSSSK.", "..KSSSSSSbbbSK..", "..KSkkkSbSSSbK..", ".KSSSSSSbSSSbSK.", ".KSkkSkSbSSSbSK.", ".KSSSSSSSbSbSSK.", ".KAAAAAAAAAAAAK.", ".KKKKKKKKKKKKKK.", "................", "................"] },
   });
   // Geschenke aus Mehl, Ofen und Räucherei (PPSPR.gifts; verschenkt über „Give something from the kitchen.“, 96-food.js)
   P.gifts = Object.assign(P.gifts || {}, {
@@ -464,7 +489,7 @@
       px: ["................", "................", "....KKKKKKKK....", "....KFFFAFFK....", "....KFFFAFXK....", "....KFFFAFFK....", "..KKKKKKKKKKKK..", "..KffFFFAFFFBK..",
         "..KFFFFFAFFFBK..", "..KAAAAAAAAABK..", "..KFFFFFAFFFBK..", "..KFWWWFAFFFBK..", "..KFFFFFAFFFBK..", "..KBBBBBBBBBBK..", "..KKKKKKKKKKKK..", "................"] },
     blue_deck_box: { name: "Blue Deck Box", kind: 'curio', use: "A lost deck. It goes back to the Lost and Found at the Campus Store.",
-      text: "A scuffed blue deck box with a sticker star on the lid. Forty cards inside, and somebody's whole week.",
+      text: "A scuffed blue deck box with a sticker star on the lid. Sixty cards inside, and somebody's whole week.",
       px: ["................", "................", "................", ".....KKKKKK.....", "....KWWWWWWK....", "...KKKKKKKKKK...", "...KIDDDDDDUK...", "...KKKKKKKKKK...",
         "...KDVVVVVVuK...", "...KVVKKKKVuK...", "...KVVKEEKVuK...", "...KVVKKKKVuK...", "...KVVVVVVVuK...", "...KuuuuuuuuK...", "...KKKKKKKKKK...", "................"] },
   });
@@ -506,7 +531,7 @@
     const it = P.items.noor_ruling, base = it.text;
     Object.defineProperty(it, 'text', { enumerable: true, configurable: true, get: () => {
       let w = null; try { if (typeof S !== 'undefined' && S && typeof INIT === 'function' && typeof LNAME === 'function') w = INIT(S) + '. ' + LNAME(S); } catch (e) {}
-      const t = w ? base + ' And under it, in the same hand: Witness: ' + w + '.' : base;
+      const t = w ? base + ' And under it: Witness, and a ruled line, and on the line, in your own hand, ' + w + '.' : base;
       try { return typeof sub === 'function' ? sub(t) : t; } catch (e) { return t; }   // Anzeige des gewählten Namens (sub in _tail.html)
     } });
   })();

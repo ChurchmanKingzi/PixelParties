@@ -65,7 +65,9 @@ module.exports = {
         }
       }
     }
-    if (handIdx < 0) handIdx = quelle.lastIndexOf(CARD_NAME);
+    // Vom Trankstapel gespielt (Potion Launcher, Tuscan Mystic): die Karte liegt in keiner Hand — NICHT auf eine gleichnamige Handkopie ausweichen (die würde sonst gelöscht)
+    const vomStapel = !!require('./_potion-hand-flight').herkunft(engine, pi, CARD_NAME);
+    if (handIdx < 0 && !vomStapel) handIdx = quelle.lastIndexOf(CARD_NAME);
 
     if (handIdx >= 0) {
       engine._broadcastEvent('play_pile_transfer', {

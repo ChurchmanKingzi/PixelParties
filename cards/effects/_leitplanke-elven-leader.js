@@ -62,7 +62,7 @@ function gilt(engine, pi) {
   if (!ps) return false;
   if ([...(ps.mainDeck || []), ...(ps.hand || [])].includes(LEADER)) return true;
   // Auch wenn alle Leader schon liegen (Maya-Ziel, Opfer-Sperre).
-  return (engine.cardInstances || []).some(c => c && c.zone === 'support' && c.name === LEADER && (c.controller ?? c.owner) === pi);
+  return (engine.cardInstances || []).some(c => c && c.zone === 'support' && !c.faceDown && c.name === LEADER && (c.controller ?? c.owner) === pi);
 }
 
 // ── Opfer-Erkennung (Kartentext) ──────────────────────────────────

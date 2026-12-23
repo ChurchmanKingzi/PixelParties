@@ -15,6 +15,7 @@
 //    currently control.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const {
   gigantisaursCanSummon, isGigantisaurCreature,
   countGigantisaursInSupport,
@@ -22,6 +23,7 @@ const {
 
 const { drawBlockedFor } = require('./_draw-block-shared');
 const { canShareInto, geteiltZuerst } = require('./_alice-shared');
+const { getResolvingHandIndex } = require('./_hand-resolve');
 const CARD_NAME = 'Gigantisaur Raptoren';
 
 /**
@@ -41,7 +43,8 @@ const CARD_NAME = 'Gigantisaur Raptoren';
 function eligibleHostSlots(engine, pi, cardData) {
   const ps = engine.gs.players[pi];
   if (!ps) return [];
-  if (ps.summonLocked) return [];
+  if (engine.getSummonBlockedFor(pi, cardData.name)) return [];
+  if (engine.zusatzaktionGesperrt(pi)) return [];   // „as an additional Action": gesperrte Zusatzaktionen (Duigno, Mission ohne Ladung)
   const out = [];
   for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
     const h = ps.heroes[hi];
@@ -60,7 +63,7 @@ function eligibleHostSlots(engine, pi, cardData) {
     // out without Raptoren needing to know either rule itself.
     if (!engine.isCreatureSummonable(cardData.name, pi, hi)) continue;
     const zones = ps.supportZones?.[hi] || [[], [], []];
-    for (let z = 0; z < 3; z++) {
+    for (let z = 0; z < kreaturZonenZahl(zones); z++) {
       if ((zones[z] || []).length === 0) out.push({ heroIdx: hi, slotIdx: z });
       // ★ Al 18.12.2026 (Alice-Teilung bei Effekt-Beschwörungen): auch die Zone einer GLEICHNAMIGEN Creature (Alice, the Transfer Student) zählt — VOR den freien (W63a).
       else if (canShareInto(engine, pi, hi, z, cardData.name)) out.push({ heroIdx: hi, slotIdx: z, shared: true });
@@ -98,7 +101,11 @@ module.exports = {
       const cardDB = engine._getCardDB();
       const buildEligibleHandIndices = () => {
         const out = [];
+        // Die Kopie, die gerade gespielt wird, liegt noch auf der Hand (der Spielweg nimmt sie erst nach den On-Play-Hooks heraus): sie ist nicht wählbar — sonst stand dieselbe
+        // Karte zweimal auf dem Brett (Playtest 22.12.2026).
+        const laufend = getResolvingHandIndex(ps);
         for (let i = 0; i < (ps.hand || []).length; i++) {
+          if (i === laufend) continue;
           const cn = ps.hand[i];
           if (!isGigantisaurCreature(cn, engine)) continue;
           const cd = cardDB[cn];
@@ -235,14 +242,14 @@ module.exports = {
           if (ausVorrat) {
             // 12.11.: aus Crestinas Vorrat — `summonFromCreation` uebernimmt Kosten-Abfrage, Flug und Abgang (scheitert sie, liegt die Karte wieder im Vorrat).
             placed = await engine.summonFromCreation(pi, chosenName, slot.heroIdx, slot.slotIdx, {
-              source: CARD_NAME,
+              source: CARD_NAME, alsZusatzaktion: true,
               hookExtras: { _summonedBy: CARD_NAME, _summonedAsAdditional: true },
             });
           } else {
             placed = await engine.summonCreatureWithHooks(
               chosenName, pi, slot.heroIdx, slot.slotIdx,
               {
-                source: CARD_NAME,
+                source: CARD_NAME, fromHand: true, alsZusatzaktion: true,
                 hookExtras: {
                   _summonedBy: CARD_NAME,
                   _summonedAsAdditional: true,
@@ -254,6 +261,17 @@ module.exports = {
           ps._resolvingCard = prevResolving;
         }
 
+        // Negiert (Off Duty): die Creature liegt schon an ihrem Ziel — die Handkarte (und der Effekt) sind trotzdem verbraucht.
+        if (!placed && engine.raeumtNegiert(chosenName)) {
+          if (!ausVorrat) {
+            const wegIdx = ps.hand.indexOf(chosenName);
+            if (wegIdx >= 0) engine.takeFromPileSync(ps, 'hand', wegIdx);
+            const wegInst = engine.cardInstances.find(c => c.owner === pi && c.zone === 'hand' && c.name === chosenName);
+            if (wegInst) engine._untrackCard(wegInst.id);
+          }
+          engine.sync();
+          return;
+        }
         if (!placed) {
           // Summon refused (beforeSummon cancelled, full zone, …).
           // No state to roll back — we never spliced. Re-prompt the

@@ -118,6 +118,7 @@ function instanzenMerken(engine, oi, hi, auftrag) {
   const out = [];
   engine.cardInstances.forEach((c, index) => {
     let geht = false;
+    if (c.zone === 'ability' && auftrag.abilitiesBleiben) return;
     if (c.zone === 'hero' || c.zone === 'ability' || c.zone === 'surprise') {
       geht = c.owner === oi && c.heroIdx === hi;
     } else if (c.zone === 'support' && c.heroIdx === hi) {
@@ -185,9 +186,8 @@ module.exports = {
   // „Choose an undefeated Hero YOUR OPPONENT controls" — vorher stand
   // dort „any … on the board", eigene Helden waren also waehlbar.
   canActivate(gs, playerIdx) {
-    const oi = opponentOfGs(gs, playerIdx);
     // (Runde-1-Schutz: Spielgestalter-Entscheidung 16.11.2026 — aktivierbar, die Wahl verpufft.)
-    return (gs.players[oi]?.heroes || []).some(h => h?.name && h.hp > 0);
+    return (gs._engineRef?.getControlledHeroTargets(opponentOfGs(gs, playerIdx)) || []).length > 0;   // Kontrolle statt Spalte
   },
 
   getValidTargets(gs, playerIdx, engine) {
@@ -195,7 +195,7 @@ module.exports = {
     const oi = opponentOfGs(gs, playerIdx);
     // Der Erstrunden-Schutz gilt weiterhin: in Runde 1 ist der Gegner
     // unantastbar — und damit gibt es gar kein Ziel mehr.
-    return engine.getHeroTargets(oi);   // Runde-1-Schutz: waehlbar, die Wahl verpufft (Spielgestalter-Entscheidung 16.11.2026)
+    return engine.getControlledHeroTargets(oi);   // Runde-1-Schutz: waehlbar, die Wahl verpufft (Spielgestalter-Entscheidung 16.11.2026)
   },
 
   targetingConfig: {
@@ -235,14 +235,19 @@ module.exports = {
       return;
     }
 
+    // Blessing of the Sun: der Held geht, seine Abilities bleiben in den Ability Zones liegen — bei der Rückkehr stehen sie noch da.
+    const abilitiesBleiben = await engine.blessingFuerHeld(oi, hi, { sourceName: CARD_NAME, sourceOwner: pi });
+
     // ── Alles einsammeln, was mitgeht ───────────────────────────────
     const auftrag = {
       besitzer: oi,
+      kontrolleur: engine.heroSideOf(oi, hero),   // wer den Helden führt — SEINE Niederlage hält der entrückte Held auf (gestohlener Held: nicht die Brettseite)
       heroIdx: hi,
       rueckkehrBei: pi,                 // zu Beginn von DESSEN naechstem Zug
       gesetztInZug: gs.turn,
       hero: hero,                       // W53a: dasselbe Objekt (kein Klon) — der Zustand kommt EXAKT zurueck
-      abilities: (ops.abilityZones?.[hi] || []).map(slot => (slot || []).slice()),
+      ...(abilitiesBleiben ? { abilitiesBleiben: true } : {}),
+      abilities: abilitiesBleiben ? [] : (ops.abilityZones?.[hi] || []).map(slot => (slot || []).slice()),
       surprises: (ops.surpriseZones?.[hi] || []).slice(),
       support: [],                      // { slot, name, counters, faceDown }
     };
@@ -282,7 +287,7 @@ module.exports = {
     for (const eintrag of auftrag.support) {
       engine.zoneLeeren(ops, hi, eintrag.slot);
     }
-    engine.zoneLeeren(ops, hi, null, { art: 'ability' });   // der Auftrag hält Kopien (s. o.)
+    if (!abilitiesBleiben) engine.zoneLeeren(ops, hi, null, { art: 'ability' });   // der Auftrag hält Kopien (s. o.)
     engine.zoneLeeren(ops, hi, null, { art: 'surprise' });
 
     // Alle mitgehenden Instanzen aus der Instanzliste nehmen — still (kein Hook).
@@ -293,7 +298,8 @@ module.exports = {
     // Spalte darf nicht wegrutschen, sonst zeigen alle Indizes daneben.
     ops.heroes[hi] = { name: '', hp: 0, maxHp: 0, statuses: {}, buffs: {} };
 
-    ops._teleportedAway = (ops._teleportedAway || 0) + 1;
+    const fuehrt = gs.players[auftrag.kontrolleur];
+    fuehrt._teleportedAway = (fuehrt._teleportedAway || 0) + 1;
     if (!gs._teleportPending) gs._teleportPending = [];
     gs._teleportPending.push(auftrag);
 
@@ -415,8 +421,9 @@ async function zurueckstellen(engine, auftrag) {
   }
 
   // Zaehler zurueck auf „nie entrueckt" (nicht auf 0 stehen lassen).
-  const rest = Math.max(0, (ps._teleportedAway || 0) - 1);
-  if (rest > 0) ps._teleportedAway = rest; else delete ps._teleportedAway;
+  const fuehrt = gs.players[auftrag.kontrolleur ?? auftrag.besitzer];
+  const rest = Math.max(0, (fuehrt._teleportedAway || 0) - 1);
+  if (rest > 0) fuehrt._teleportedAway = rest; else delete fuehrt._teleportedAway;
   // ★ W54a (Al, 22.10.2026: „Ja" — eine Karte, die nicht zurueckkehren kann, soll wie ein NORMALER ABGANG behandelt werden): der Held ist wieder da, die Karte bleibt draussen und
   // verlaesst ihn damit. Der Abgang laeuft wie jeder andere (`abgangMelden`): Grund `teleportLost`, `onEquipLost` an alle Zustandslauscher (Taio, Toras, Aufstiegs-Bereitschaft …),
   // die Karte raeumt sich selbst auf (ATK-Bonus zurueck, Fluch loest sich, Tempelunas Fee nimmt ihren Effekt mit). Danach ist der Zustand „nie dort gelegen".

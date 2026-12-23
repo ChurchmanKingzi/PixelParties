@@ -21,7 +21,7 @@ module.exports = {
     if (!ctx._borrowedUse && ctx.card?.counters?.[HOPT_KEY] === ctx._engine.gs.turn) return false;   // W12 (Q5): geliehene Verwendung ignoriert den Stempel
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    if (!engine.hasCoolnessStack(pi)) return false;
+    if (!engine.hasCoolnessStack(pi) || !engine.pileOutAllowed(pi, 'deck', {})) return false;   // Knight of Kings [B]: nichts verlässt das Deck
     const ps = engine.gs.players[pi];
     return Array.isArray(ps?.mainDeck) && ps.mainDeck.length > 0;
   },
@@ -56,6 +56,7 @@ module.exports = {
       for (const e of entries) {
         // Spielgestalter-Entscheidung 16.11.2026 (Ida): Idas Zauberschaden ignoriert jeden Schutz, der Schaden verhindert/negiert (nur „unaffected by ALL cards and effects" bleibt) — `e.ignoreUnaffected`.
         if (e.ignoreUnaffected === true) continue;
+        if (e.canBeNegated === false || e.cannotBeNegated) continue;   // „cannot be reduced or negated" (Glasowt, Rockfall, Surefire Shot …)
         if (e.inst?.id === ctx.card.id) {
           e.amount = 0;
           e.negated = true;

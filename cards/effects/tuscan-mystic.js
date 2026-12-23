@@ -45,6 +45,7 @@
 
 
 const { loesePotionAus, potionBleibtLiegen } = require('./_potion-shared');
+const { spieleOderLoesche, istAnderePotionDeckKarte } = require('./_potion-deck-play-shared');
 
 const CARD_NAME = 'Tuscan Mystic';
 const AUFDECKEN = 2;
@@ -84,7 +85,8 @@ module.exports = {
       // Dieselbe Abfrage faengt auch `potionLockAfterN` mit ab: wer
       // diese Runde schon sein Potion-Limit erreicht hat, darf ueber
       // Mystic keine weitere nachschieben.
-      if (engine.arePotionsLockedFor(pi)) break;
+      // Andere Karten im Potion Deck (Kerthwack) sperrt das nicht.
+      if (engine.arePotionsLockedFor(pi) && !(ps?.potionDeck || []).some(n => istAnderePotionDeckKarte(engine, n))) break;
 
       const deck = ps?.potionDeck || [];
       // Weniger als 2 Karten ⇒ gar nicht anbieten (Als Ruling).
@@ -122,12 +124,17 @@ module.exports = {
       // Beide Karten VERLASSEN das Potion Deck, bevor irgendetwas
       // aufloest — sonst koennte der Effekt der gewaehlten Potion sie
       // selbst noch einmal ziehen.
-      for (let k = 0; k < AUFDECKEN; k++) engine.takeFromPileSync(ps, 'potionDeck', 0, { source: CARD_NAME });   // Engine-direkt: Stapel-Schicht
+      // Eine Nicht-Potion (Kerthwack) bleibt bis zum Spielen oben liegen: sie wird wie aus der Hand gespielt, mit Kosten (Spielgestalter 23.12.2026).
+      const andere = istAnderePotionDeckKarte(engine, gewaehlt);
+      const rest = [...oben];
+      if (andere) rest.splice(rest.indexOf(gewaehlt), 1);
+      for (const n of rest) engine.takeFromPileSync(ps, 'potionDeck', ps.potionDeck.indexOf(n), { source: CARD_NAME });   // Engine-direkt: Stapel-Schicht
       engine.sync();
 
       let hatGewirkt = false;
       try {
-        hatGewirkt = await loesePotionAus(engine, pi, gewaehlt);
+        hatGewirkt = andere ? await spieleOderLoesche(engine, pi, gewaehlt, { source: CARD_NAME, danachLoeschen: true })
+          : await loesePotionAus(engine, pi, gewaehlt, { herkunft: 'potionDeck' });   // Animationen der Potion beginnen am Trankstapel
       } catch (err) {
         // Fizzeln ist ein zulaessiger Ausgang (Als Ruling) — aber es
         // soll nicht still bleiben.
@@ -139,9 +146,9 @@ module.exports = {
       // ★ v1279: AUSSER einer Potion, die sich selbst aufs Brett gelegt
       // hat (Elixir of Immortality → Permanent) — sie liegt dort und darf
       // nicht als Geisterkarte in der Loesch-Ablage doppelt auftauchen.
-      const bleibt = potionBleibtLiegen(hatGewirkt) ? gewaehlt : null;
+      const bleibt = !andere && potionBleibtLiegen(hatGewirkt) ? gewaehlt : null;
       if (!ps.deletedPile) ps.deletedPile = [];
-      for (const name of oben) {
+      for (const name of rest) {
         if (name === bleibt) continue;
         engine._broadcastEvent('play_pile_transfer', {
           owner: pi, cardName: name, from: 'potionDeck', to: 'deleted',

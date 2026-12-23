@@ -29,10 +29,19 @@ function zielVon(inst) {
 
 /** Ist dieses gewaehlte Ziel eine Creature, die einen Helden traegt und `pi` gehoert? */
 function istTraegerZiel(engine, t, pi) {
-  const inst = t?.cardInstance;
+  const inst = t?.cardInstance || t?._cardInstance;
   if (!inst || inst.zone !== 'support') return false;
   if ((inst.controller ?? inst.owner) !== pi) return false;
   return !!inst.counters?.attachedHero;
+}
+
+/**
+ * Kann `pi` den Helden `name` „from your hand or deck" anlegen? Hand (inkl. Crestinas Vorrat, 12.11.) oder Deck — das Deck nur, solange nichts
+ * es sperrt (Knight of Kings [B]: `pileOutAllowed`). Dieselbe Regel wendet `engine.actionAttachHeroToCreature` beim Holen an.
+ */
+function heldHolbar(engine, pi, name) {
+  if (engine.handUndVorratListe(pi).includes(name)) return true;
+  return (engine.gs.players[pi]?.mainDeck || []).includes(name) && engine.pileOutAllowed?.(pi, 'deck', { sourceOwner: pi }) !== false;
 }
 
 /**
@@ -49,7 +58,7 @@ function portalKandidaten(engine, pi, loadCardEffect) {
     if (c.counters?.attachedHero) continue;
     const helden = loadCardEffect(c.name)?.attachableHeroes;
     if (!Array.isArray(helden) || helden.length === 0) continue;
-    const verfuegbar = helden.filter(h => engine.handUndVorratListe(pi).includes(h) || (ps?.mainDeck || []).includes(h))   // 12.11.: Hand + Crestinas Vorrat;
+    const verfuegbar = helden.filter(h => heldHolbar(engine, pi, h));
     if (verfuegbar.length === 0) continue;
     out.push({ inst: c, helden: verfuegbar });
   }
@@ -88,4 +97,4 @@ function heldFolgtAbgang(ctx) {
   engine.log('attached_hero_discarded', { hero: held, creature: inst.name, player: ps.username });
 }
 
-module.exports = { traeger, zielVon, istTraegerZiel, portalKandidaten, istAttackOderSpell, heldFolgtAbgang };
+module.exports = { traeger, zielVon, istTraegerZiel, heldHolbar, portalKandidaten, istAttackOderSpell, heldFolgtAbgang };

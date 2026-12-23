@@ -47,6 +47,13 @@ function creatureInHand(engine, pi) {
   return engine.handUndVorratListe(pi).some(n => hasCardType(cardDB[n], 'Creature'));
 }
 
+/** Kann irgendein kontrollierter Hero jetzt eine Creature von der Hand beschwören? Dieselbe Sammlung wie die Zusatzaktion selbst. */
+function beschwoerbar(engine, pi) {
+  const cardDB = engine._getCardDB();
+  return engine._zusatzaktionsHelden(pi).some(({ seite, heroIdx }) =>
+    engine.getHeroEligibleActionCards(pi, heroIdx, seite === pi ? null : seite).some(n => cardDB[n]?.cardType === 'Creature'));
+}
+
 module.exports = {
   ...PUPPET_TOKEN_BASE,
   hooks: { ...PUPPET_TOKEN_HOOKS },
@@ -54,7 +61,7 @@ module.exports = {
   canActivateCreatureEffect(ctx) {
     if (!canUsePuppetActive(ctx)) return false;
     if (ctx._engine.zusatzaktionGesperrt(ctx.cardOwner)) return false;   // ★ Spielgestalter 14.12.2026: Mission ohne Ladung / Duigno — die Zusatzaktion fände nicht statt
-    return creatureInHand(ctx._engine, ctx.cardOwner);
+    return creatureInHand(ctx._engine, ctx.cardOwner) && beschwoerbar(ctx._engine, ctx.cardOwner);
   },
 
   onCreatureEffect: async (ctx) => {
@@ -65,6 +72,7 @@ module.exports = {
     if (!creatureInHand(engine, pi)) return false;
     puppetGlow(engine, pi, inst);   // v707: ohne Wartezeit
 
+    const vorher = new Set(engine.cardInstances.filter(c => c.zone === ZONES.SUPPORT).map(c => c.id));
     const res = await engine.performImmediateActionAnyHero(pi, {
       title: CARD_NAME,
       description: 'You may summon a Creature from your hand as an additional Action — its current and max HP become 1.',
@@ -78,8 +86,9 @@ module.exports = {
     // HP-1-Rider auf der frisch beschworenen Instanz.
     const cands = engine.cardInstances.filter(c =>
       (c.controller ?? c.owner) === pi && c.zone === ZONES.SUPPORT
-      && c.name === res.cardName && c.turnPlayed === gs.turn);
-    const fresh = cands[cands.length - 1];
+      && c.name === res.cardName && c.turnPlayed === gs.turn && !vorher.has(c.id));
+    // Die ZUERST gelandete ist Pavis Creature — ihr eigener Effekt kann eine gleichnamige zweite nachlegen (Cloudy Slime).
+    const fresh = cands[0];
     if (fresh) {
       fresh.counters.maxHp = 1;   // engine-direkt-ok: Startwerte der frisch beschworenen Kreatur („its current and max HP become 1")
       fresh.counters.currentHp = 1;   // engine-direkt-ok: wie oben

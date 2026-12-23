@@ -39,7 +39,7 @@
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
-const { hasCardType } = require('./_hooks');
+const { hasCardType, heldKoDurchSchaden } = require('./_hooks');
 
 const BASE_FORM = 'Waflav, the Metamorphing Monstrosity';
 const ARCHETYPE = 'Waflav';
@@ -295,16 +295,18 @@ function isDirectDefeatByThisHero(ctx, source) {
 }
 
 /**
- * The hook pair for a defeat trigger. `afterDamage` covers Hero targets;
- * `processCreatureDamageBatch` does NOT fire afterDamage per creature,
- * so Creature kills need `onCreatureDeath` separately (Xiong pattern).
+ * The hook set for a defeat trigger. `onHeroKO` (mit `ctx.schaden`) covers Heroes defeated by damage —
+ * a replaced defeat (Guardian Angel …) never gets there; Creature kills need `onCreatureDeath`.
  */
 function defeatTriggerHooks(onDefeat) {
   return {
-    afterDamage: async (ctx) => {
-      const target = ctx.target;
-      if (!target || target.hp === undefined) return;
-      if (target.hp > 0) return;
+    onHeroKO: async (ctx) => {
+      const s = heldKoDurchSchaden(ctx);
+      if (!s || !isDirectDefeatByThisHero(Object.assign(Object.create(ctx), { type: s.typ }), s.quelle)) return;
+      await onDefeat(Object.assign(Object.create(ctx), { target: ctx.hero, source: s.quelle, type: s.typ }));
+    },
+    // Hero OHNE Schaden besiegt (Midnight Assault, Off with His Head!): dafür gibt es kein `afterDamage`.
+    onHeroDefeatedWithoutDamage: async (ctx) => {
       if (!isDirectDefeatByThisHero(ctx, ctx.source)) return;
       await onDefeat(ctx);
     },
@@ -529,10 +531,7 @@ async function applyStatusOnAscension(engine, pi, cardName, statusName, opts = {
 async function tutorAscendedHeroes(engine, pi, cardName, { from, max = 1 } = {}) {
   const ps = engine.gs.players[pi];
   if (!ps) return 0;
-  if (ps.handLocked) {
-    engine.log('waflav_tutor_handlocked', { player: ps.username, hero: cardName });
-    return 0;
-  }
+  if (await engine.aufstiegsBonusHandGesperrt(pi, cardName, 'waflav_tutor_handlocked')) return 0;   // Handsperre: sichtbar fizzeln (Spielgestalter 22.12.2026)
   const cardDB = engine._getCardDB();
   const pileOf = () => (from === 'discard' ? ps.discardPile : ps.mainDeck) || [];
   const label = from === 'discard' ? 'discard pile' : 'deck';
@@ -557,6 +556,13 @@ async function tutorAscendedHeroes(engine, pi, cardName, { from, max = 1 } = {})
     const pile = pileOf();
     const idx = pile.indexOf(picked);
     if (idx < 0) break;
+    if (from === 'deck') {   // Tutor aus dem Deck: Krates, Cybug BEE, Atta, Aufdecken und Mischen macht der gemeinsame Weg
+      if (!(await engine.actionAddCardFromDeckToHand(pi, picked, { source: cardName, shuffle: true, searchSpec: { label: 'Ascended Hero', filter: (cd) => cd?.cardType === 'Ascended Hero' } }))) break;
+      taken++;
+      engine.log('waflav_tutor', { player: ps.username, hero: cardName, card: picked, from });
+      engine.sync();
+      continue;
+    }
     // Z6 (A08-14): ueber die Stapel-Schicht statt eigenem Splice - sie fragt Knight of Kings [B] (`pileOutAllowed`), die
     // Stab-/Eye-Sperre (`_discardOutAllowed`) und die Such-Sperre (`toHand`); gesperrt = null = nichts geholt.
     if (!(await engine.takeFromPile(ps, from === 'discard' ? 'discard' : 'deck', picked, { source: cardName, toHand: true }))) break;

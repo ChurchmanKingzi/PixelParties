@@ -73,6 +73,30 @@ function inherentUsedThisTurn(gs, pi) {
  * Surprises in den Support Zones eines Bakhm (Einträge `isBakhmSlot` des Aktivierungs-Sammlers — mit seiner Statussperre, ohne fremd gelegte Karten wie Rha'Bis).
  * Ziel-ID `equip-<seite>-<hi>-<slot>`; aktiviert wird über den Bakhm-Slot-Weg (`isBakhmSlot`, die Creature dreht sich an ihrem Platz um).
  */
+/**
+ * Heroes, die eine Surprise benutzen können: ihr eigener Hero und — mit Brain Spider („all Heroes you control can activate Surprises in any of your other Heroes' Surprise
+ * Zones as if they were placed in theirs", Spielgestalter 22.12.2026: gilt auch für Baby Spider) — jeder andere eigene Hero. `opts` für `_activateSurprise`.
+ */
+function nutzerFuer(engine, pi, e) {
+  const seite = e.seite ?? pi;
+  const kann = (hi, extra) => {
+    const h = engine.gs.players[seite]?.heroes?.[hi];
+    if (!h?.name || h.hp <= 0 || h.statuses?.frozen || h.statuses?.stunned || h.statuses?.webbed) return false;
+    return !!engine._canHeroActivateSurprise(seite, hi, e.cardName, extra);
+  };
+  const out = [];
+  if (kann(e.heroIdx, e.isBakhmSlot ? { isBakhmSlot: true } : { reaktor: pi })) {
+    out.push({ seite, heroIdx: e.heroIdx, opts: e.isBakhmSlot ? { isBakhmSlot: true, bakhmZoneSlot: e.zoneSlot } : {} });
+  }
+  if (engine._controllerHasBrainSpider(pi)) {
+    for (let hi = 0; hi < (engine.gs.players[seite]?.heroes || []).length; hi++) {
+      if (hi === e.heroIdx || !kann(hi, { reaktor: pi })) continue;
+      out.push({ seite, heroIdx: hi, opts: e.isBakhmSlot ? { bakhmWirt: { seite, heroIdx: e.heroIdx, zoneSlot: e.zoneSlot } } : { hostHeroIdx: e.heroIdx } });
+    }
+  }
+  return out;
+}
+
 function getEligibleTargets(engine, pi) {
   const gs = engine.gs;
   const ps = gs.players[pi];
@@ -83,19 +107,15 @@ function getEligibleTargets(engine, pi) {
   for (const e of engine._getAllSurpriseEntries(pi)) {
     const seite = e.seite ?? pi;
     const hi = e.heroIdx;
-    const hero = gs.players[seite]?.heroes?.[hi];
-    if (!hero?.name || hero.hp <= 0) continue;
-    if (hero.statuses?.frozen
-        || hero.statuses?.stunned
-        || hero.statuses?.webbed) continue;
     const cardName = e.cardName;
     const script = loadCardEffect(cardName);
     if (!script?.isSurprise) continue;
     if (script.canTelekinesisActivate === false) continue;
     if (typeof script.canTelekinesisActivate === 'function'
         && !script.canTelekinesisActivate(engine, pi)) continue;
+    const nutzer = nutzerFuer(engine, pi, e);
+    if (nutzer.length === 0) continue;
     if (e.isBakhmSlot) {
-      if (!engine._canHeroActivateSurprise(seite, hi, cardName, { isBakhmSlot: true })) continue;
       targets.push({
         id: `equip-${seite}-${hi}-${e.zoneSlot}`,
         type: 'equip',
@@ -105,16 +125,17 @@ function getEligibleTargets(engine, pi) {
         cardName,
         isBakhmSlot: true,
         bakhmZoneSlot: e.zoneSlot,
+        nutzer,
       });
       continue;
     }
-    if (!engine._canHeroActivateSurprise(seite, hi, cardName, { reaktor: pi })) continue;
     targets.push({
       id: `surprise-${seite}-${hi}`,
       type: 'surprise',
       owner: seite,
       heroIdx: hi,
       cardName,
+      nutzer,
     });
   }
   return targets;
@@ -137,10 +158,8 @@ module.exports = {
 
   /**
    * Mark this summon as having consumed the once-per-turn inherent
-   * slot if (and only if) the engine is about to take the inherent
-   * path. We re-check `inherentAction` here — the gs state is stable
-   * across the engine's path-decision and beforeSummon, so true here
-   * means the engine ALSO saw true and chose the free path.
+   * slot if (and only if) the summon takes the inherent path
+   * (`ctx.isInherentAction`, vom Server gesetzt).
    *
    * Card-effect placements (revive / Living Illusion / similar) skip
    * the action-economy counter — those aren't action-spending summons.
@@ -151,6 +170,7 @@ module.exports = {
     const pi = ctx.cardOwner;
     if (ctx._summonedFromDiscard || ctx._reviveAfterDeath
         || ctx._summonedByLivingIllusion || ctx._summonedByPlacement) return true;
+    if (ctx.isInherentAction !== true) return true;   // Hauptaktion oder die Zusatzaktion einer anderen Karte (Spider Dance) hat bezahlt: das Gratisrecht bleibt
     if (inherentUsedThisTurn(gs, pi)) return true;
     if (!controlsAnotherSpider(engine, pi, ctx.card?.id)) return true;
     // Inherent path — mark the once-per-turn slot used.
@@ -198,6 +218,20 @@ module.exports = {
     const surpriseSeite = target.owner ?? pi;   // Als Vorgabe 29.9.: Brettseite der Zone
     const script = loadCardEffect(surpriseCardName);
     if (!script?.isSurprise || !script.onSurpriseActivate) return false;
+
+    // Mehrere mögliche Anwender (Brain Spider): der Spieler wählt, welcher Hero sie benutzt.
+    let nutzer = target.nutzer[0];
+    if (target.nutzer.length > 1) {
+      const wahl = target.nutzer.map(n => ({ id: `hero-${n.seite}-${n.heroIdx}`, type: 'hero', owner: n.seite, heroIdx: n.heroIdx, cardName: gs.players[n.seite].heroes[n.heroIdx].name, n }));
+      const ids = await engine.promptEffectTarget(pi, wahl, {
+        title: CARD_NAME,
+        description: `Choose the Hero that activates ${surpriseCardName}.`,
+        confirmLabel: '🕷️ Activate!', confirmClass: 'btn-danger', cancellable: true, maxTotal: 1,
+      });
+      const w = wahl.find(t => t.id === ids?.[0]);
+      if (!w) return false;
+      nutzer = w.n;
+    }
 
     // ── Step 2: sacrifice Baby Spider ──
     // Fire ON_CREATURE_SACRIFICED before destroying so listeners can
@@ -251,11 +285,11 @@ module.exports = {
     const prevCasterCreature = engine.gs._spellCasterCreature;
     engine.gs._spellCasterCreature = sacrificedSnapshot;
     try {
-      await engine._activateSurprise(surpriseSeite, surpriseHeroIdx, surpriseCardName, {
+      await engine._activateSurprise(nutzer.seite, nutzer.heroIdx, surpriseCardName, {
         telekinesis: true,
         forcedByCard: CARD_NAME,
         activatorIdx: engine.opponentOf(pi),
-      }, script, target.isBakhmSlot ? { isBakhmSlot: true, bakhmZoneSlot: target.bakhmZoneSlot } : {});
+      }, script, nutzer.opts);
     } finally {
       if (prevCasterCreature === undefined) delete engine.gs._spellCasterCreature;
       else engine.gs._spellCasterCreature = prevCasterCreature;

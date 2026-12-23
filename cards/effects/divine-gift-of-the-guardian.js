@@ -61,7 +61,7 @@ module.exports = {
       if (myEntries.length === 0) return;
 
       // Only trigger if at least one entry has negatable damage
-      const negatableEntries = myEntries.filter(e => e.canBeNegated !== false);
+      const negatableEntries = myEntries.filter(e => e.canBeNegated !== false && !e.cannotBeNegated);
       if (negatableEntries.length === 0) return;
 
       // Once per game check
@@ -96,21 +96,11 @@ module.exports = {
       const q = engine._rxQuelleFuer(ps, 'Divine Gift of the Guardian');   // Hand oder Crestinas Vorrat
       const handIdx = q ? q.idx : -1;
       if (q) {
-        // Play-Marker für den Trainings-Recorder (Als Befund "DGotG
-        // angeblich NIE eingesetzt"): Diese Karte spielt sich per Hook
-        // selbst aus der Hand — sie läuft weder über eines der 13
-        // Reaktionsfenster der Engine (kein isXReaction-Flag) noch über
-        // afterSpellResolved (sie wird nie regulär gecastet). Ohne
-        // diesen Broadcast existierte KEIN Play-Signal: 0 Plays in
-        // 1292 Spielen, obwohl die Karte in 209 davon nachweislich im
-        // Discard landete. `asPlay: 'sole'` heißt "einziges Signal für
-        // diesen Play" — der Recorder zählt es unabhängig vom Kartentyp,
-        // während das schlichte `asPlay: true` der Engine-Fenster
-        // Spells/Attacks überspringt, weil die zusätzlich über
-        // afterSpellResolved laufen.
+        // Einsatz-Beleg für den Trainings-Recorder: gezählt wird über `afterSpellResolved`, das der Abschluss (`_rxAufgeloest` unten) feuert.
+        const stapel = engine.rxStapel(q, 'Divine Gift of the Guardian', wirkerPlan.casterSeite ?? pi, wirkerPlan.casterIdx);   // Atta: gelöscht statt Ablage
         engine._broadcastEvent('play_pile_transfer', {
           owner: pi, cardName: 'Divine Gift of the Guardian',
-          from: q.ausVorrat ? 'creation' : 'hand', to: 'discard', asPlay: 'sole',
+          from: q.ausVorrat ? 'creation' : 'hand', to: stapel, asPlay: true,
           fromHandIdx: handIdx,
         });
         engine.rxNimm(ps, q);
@@ -120,7 +110,7 @@ module.exports = {
         // nach dem Flug wieder auf (Als Befund 18.9. zu „Dive Down").
         engine.sync();
         engine.notePlayedFromHand(pi);
-        engine.legeInStapel(engine._rxAblagePs(ps, 'Divine Gift of the Guardian', q), 'discard', 'Divine Gift of the Guardian');   // W3/W5a: Stapel des permanenten Besitzers
+        engine.legeInStapel(engine._rxAblagePs(ps, 'Divine Gift of the Guardian', q), stapel, 'Divine Gift of the Guardian');   // W3/W5a: Stapel des permanenten Besitzers
       }
       await engine._rxPayWisdom(ps, wirkerPlan);   // W21a: Wisdom-Abwurf des Wirkers (Karte ist schon aus der Hand)
 
@@ -135,10 +125,16 @@ module.exports = {
       engine._broadcastEvent('card_reveal', { cardName: 'Divine Gift of the Guardian', playerIdx: pi });
       engine.log('card_played', { player: ps.username, card: 'Divine Gift of the Guardian', cardType: 'Spell' });
 
+      // Aus der Hand gespielte Reaction: der Gegner darf antworten (Unguarded Gate, Cute Camera, Silence …). Negiert → Karte und Wisdom-Abwurf bleiben bezahlt, kein Schutz.
+      const _quelle = negatableEntries[0];
+      if (await engine._reaktionGespielt(pi, 'Divine Gift of the Guardian', 'Spell', {
+        casterIdx: wirkerPlan.casterIdx, casterSeite: wirkerPlan.casterSeite, sourceOwner: _quelle.sourceOwner ?? engine._rxQuellBesitzer(_quelle.source), quelle: _quelle.source,
+      })) { engine.sync(); return; }
+
       // Cancel all negatable damage entries targeting this player's creatures
       // True damage (canBeNegated: false) pierces guardian protection
       for (const e of myEntries) {
-        if (e.canBeNegated !== false) e.cancelled = true;
+        if (e.canBeNegated !== false && !e.cannotBeNegated) e.cancelled = true;
       }
 
       // Apply guardian immunity to ALL player's creatures
@@ -174,6 +170,8 @@ module.exports = {
         ).length,
       });
       engine.sync();
+      // Abschluss wie jede andere Reaction (Hat of Madness, The Stormblade … — Spielgestalter 23.12.2026: bei ALLEN Reactions)
+      await engine._rxAufgeloest(ps, 'Divine Gift of the Guardian', wirkerPlan.casterIdx, { heroOwner: wirkerPlan.casterSeite });
     },
   },
 };

@@ -46,13 +46,21 @@
 //     Hand, über `instId` auf GENAU DIESE Kopie gefiltert.
 // ═══════════════════════════════════════════
 
-const { deleteCybugFuel, recoverCybugFuel, hasCybugFuel } = require('./_cybug-shared');
+const { cybugKosten, recoverCybugFuel, hasCybugFuel } = require('./_cybug-shared');
 
 const CARD_NAME = 'Cybug ANTS';
 const FUEL_CARD = 'Future Tech Gun';
 const DAMAGE_TYPE = 'creature';
 
+/** Greift der Effekt in dieser Lage noch? Vor dem Bezahlen und noch einmal beim Auflösen gefragt. */
+function wirkbar(ctx, sourceInfo) {
+  return (Number(sourceInfo?.amount) || 0) > 0;
+}
+
 module.exports = {
+  // Aktivierungskosten: vor dem Reaktionsfenster bezahlt, bei Negation nicht erstattet (Spielgestalter 22.12.2026).
+  paySurpriseCost: cybugKosten(FUEL_CARD, wirkbar),
+
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   // Im normalen Weg bleibt es bei den Broadcasts im Effekt selbst.
@@ -87,7 +95,7 @@ module.exports = {
   },
 
   /**
-   * Kosten zahlen → denselben Betrag auf ein Ziel der Gegenseite.
+   * Kosten sind bezahlt (`paySurpriseCost`): denselben Betrag auf ein Ziel der Gegenseite.
    */
   async onSurpriseActivate(ctx, sourceInfo) {
     const engine = ctx._engine;
@@ -96,13 +104,9 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps) return null;
 
-    const schaden = Number(sourceInfo?.amount) || 0;
-    if (schaden <= 0) return null;
+    if (!wirkbar(ctx, sourceInfo)) return null;
+    const schaden = Number(sourceInfo.amount);
 
-    // Kosten ZUERST. Ist die Kopie zwischen Auslöser und jetzt
-    // verschwunden, scheitert die Aktivierung sauber.
-    const bezahlt = await deleteCybugFuel(engine, pi, FUEL_CARD);
-    if (!bezahlt) return null;
 
     const ziel = await ctx.promptDamageTarget({
       side: 'enemy',

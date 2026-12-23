@@ -108,8 +108,9 @@ module.exports = {
 
       // ── Stapelhoehe = Stufe, Dedup ueber die kleinste Instanz-ID ──
       const stapel = engine.cardInstances.filter(c =>
-        (feld === pi ? (c.controller ?? c.owner) === pi : c.owner === feld)   // Styx 28.9.
-        && c.heroIdx === hi
+        (ctx._isLizbethMirror ? c.owner === ctx.card.owner
+          : feld === pi ? (c.controller ?? c.owner) === pi : c.owner === feld)   // Styx 28.9.
+        && c.heroIdx === (ctx._isLizbethMirror ? ctx.card.heroIdx : hi)   // geliehen (Lizbeth): der Stapel liegt beim Verleiher
         && engine.istWirksameAbility(c)   // 24.10.: auch in einer Support Zone (Xal)
         && c.name === CARD_NAME
         && !c.faceDown);
@@ -175,6 +176,7 @@ module.exports = {
       if (zone < 0) return;                       // Als Ruling ③
       // Als Ruling (Al 26.10., Dark Gear × Creepy Villager): „Control of this Creature cannot change" — keine Uebernahme anbieten (die Kreatur stirbt ganz normal).
       if (engine.controlIsLocked(inst)) return;
+      if (engine.uebernahmeUnzulaessig(inst, pi, feld, hi)) return;   // „You can only control 1 …“, „1 Gigantisaur je Hero“ (wie Animal Training, Dark Gear, Betrayal)
 
       const negiert = stufe === 2;
       const ja = await engine.promptGeneric(pi, {

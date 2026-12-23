@@ -95,7 +95,7 @@ module.exports = {
     // Defensive — every selected card should share the same name
     // (the client enforced the lock), but verify.
     const targetName = result.selectedCards[0].cardName;
-    const picked = result.selectedCards.filter(s => s.cardName === targetName);
+    const picked = result.selectedCards.filter(s => s.cardName === targetName).slice(0, MAX_DISCARDS);
     if (picked.length === 0) return false;
 
     // Sort descending so each splice doesn't shift remaining indices.
@@ -114,6 +114,7 @@ module.exports = {
     // Karte) kommen aus `actionDiscardHandCard` selbst — der frühere
     // eigene Broadcast + 120-ms-Stagger ist entfallen.
     let discarded = 0;
+    await engine.abwurfStapel(pi, picked.length, { source: CARD_NAME }, async () => {   // EIN Vorgang (Cute Bunny)
     for (const { cardName, handIndex } of picked) {
       // Re-resolve the index — a chained hook between picks could
       // have shifted the hand. Fall back to first-by-name.
@@ -129,6 +130,7 @@ module.exports = {
       if (!ok) continue;
       discarded++;
     }
+    });
     if (discarded === 0) return false;
 
     // Breathing room before the draws so the client commits the

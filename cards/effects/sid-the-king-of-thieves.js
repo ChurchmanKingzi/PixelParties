@@ -200,7 +200,7 @@ module.exports = {
         for (const name of chosen) {
           const _taken_deckIdx = await engine.takeFromPile(ops, 'deck', name, { source: CARD_NAME });   // v820: Stapel-Schicht
           if (!_taken_deckIdx) continue;
-          const newInst = await engine.handZugang(ps, name, { von: 'deck', source: CARD_NAME });
+          const newInst = await engine.handZugang(ps, name, { von: 'deck', vonStapel: 'gegnerDeck', source: CARD_NAME });
           const newHandIdx = ps.hand.length - 1;
 
           // W16f (H04-12): Herkunft über die EINE Stelle (platzbasiert `_handOriginals` + Instanz) — Spielen/Abwerfen lesen zuerst den
@@ -240,7 +240,7 @@ module.exports = {
           });
 
           await engine.runHooks('onCardAddedToHand', {
-            playerIdx: pi, card: newInst, cardName: name,
+            playerIdx: pi, card: newInst, cardName: name, vonStapel: 'gegnerDeck',
             source: CARD_NAME, _skipReactionCheck: true,
           });
           engine.sync();

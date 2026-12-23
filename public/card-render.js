@@ -1316,9 +1316,11 @@
       left: geo.nameBox.left, top: geo.nameBox.top, width: geo.nameBox.width, height: geo.nameBox.height,
       size: 50, min: 48, align: 'center', color: '#fff',
     });
-    if (spec.level != null || spec.lvOver != null) drawLine(g, String(spec.lvOver != null ? spec.lvOver : spec.level), Object.assign({}, LEVEL_BOX, { color: '#fff' }));
-    if (isArti2(spec.type) && !spec.noAtk && (spec.atk != null || spec.costOver != null)) {
-      drawLine(g, spec.costOver != null ? String(spec.costOver) : String(spec.atk), {
+    // Geänderte Stufe/Kosten (`lvOver`/`costOver`: grün verringert, rot erhöht, Hand) gehören NICHT in die Maske: sonst färbte die Rarity-Ebene sie in ihren
+    // Glanz um, das Signal ginge verloren und die Kontur stünde in kleinen Ansichten als zweite Zahl darunter (Als Befund 22.12.2026, Uncommon-Artifact).
+    if (spec.level != null && spec.lvOver == null) drawLine(g, String(spec.level), Object.assign({}, LEVEL_BOX, { color: '#fff' }));
+    if (isArti2(spec.type) && !spec.noAtk && spec.atk != null && spec.costOver == null) {
+      drawLine(g, String(spec.atk), {
         left: spec.type === 'artifact' ? 296 : 504, top: 984, width: 150, height: 60, size: 38, min: 1, align: 'center', color: '#fff', costX: true,
       });
     }

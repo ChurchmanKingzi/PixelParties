@@ -138,6 +138,7 @@ async function ausleihen(engine, pi, quelle, ziel) {
     id: `${gs.turn}:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 7)}`,
     name, basis, stapelBesitzer, seite: opp, heroIdx: quelle.heroIdx, zoneKind, slotIdx: quelle.slotIdx, heroName,
     zugspieler: opp, armedOnTurn: gs.turn, traegerId: null, nehmer: pi,
+    ...(inst._sparrowTrank ? { sparrowTrank: inst._sparrowTrank } : {}),   // Sparrow: die Kopie ist in Wahrheit eine Potion und bleibt es
   };
   liste(gs).push(eintrag);
   const traeger = engine.abilityOrtBelegen(ziel.owner, ziel.heroIdx, TRAEGER, ort);
@@ -163,7 +164,7 @@ async function zurueckgeben(engine, e) {
   const lebt = !!hero?.name && hero.hp > 0;
   // Zielort der Rückgabe: derselbe Platz, sonst irgendein Platz, der die Ability aufnimmt (Stapel < Level 3 …).
   let ort = null;
-  if (lebt) ort = engine.abilityZielOrt(e.seite, e.heroIdx, e.name, e.zoneKind === 'support' ? { wunschSupport: e.slotIdx, wunschArt: 'support' } : { wunschZone: e.slotIdx });
+  if (lebt) ort = engine.abilityZielOrt(e.seite, e.heroIdx, e.name, e.zoneKind === 'support' ? { wunschSupport: e.slotIdx, wunschArt: 'support', ohneAufstufSperre: true } : { wunschZone: e.slotIdx, ohneAufstufSperre: true });
   const loeschen = !lebt || !ort;
 
   // Bild + Träger weg.
@@ -172,7 +173,7 @@ async function zurueckgeben(engine, e) {
     const tArt = traeger.zone === ZONES.SUPPORT ? 'support' : 'ability';
     if (loeschen) {
       engine._broadcastEvent('play_pile_transfer', {
-        owner: tSeite, cardName: e.name, from: tArt, to: 'deleted',
+        owner: tSeite, cardName: e.sparrowTrank || e.name, from: tArt, to: 'deleted',
         fromHeroIdx: traeger.heroIdx, fromSlotIdx: traeger.zoneSlot,
         ...(e.stapelBesitzer !== tSeite ? { fromOwner: tSeite, toOwner: e.stapelBesitzer } : {}),
       });
@@ -191,7 +192,7 @@ async function zurueckgeben(engine, e) {
   }
 
   if (loeschen) {
-    engine.legeInStapel(e.stapelBesitzer, 'deleted', e.name, { quelle: CARD_NAME });
+    engine.legeInStapel(e.stapelBesitzer, 'deleted', e.sparrowTrank || e.name, { quelle: CARD_NAME });
     engine.log('zwei_loescht', { card: e.name, reason: lebt ? 'stack_full' : 'hero_defeated' });
     engine.sync();
     return;
@@ -199,6 +200,7 @@ async function zurueckgeben(engine, e) {
   await engine._delay(180);
   const inst = engine.abilityOrtBelegen(e.seite, e.heroIdx, e.name, ort);
   if (e.stapelBesitzer !== e.seite) inst.originalOwner = e.stapelBesitzer;
+  if (e.sparrowTrank) inst._sparrowTrank = e.sparrowTrank;
   engine.sync();
   engine.log('zwei_zurueck', { card: e.name, hero: hero.name });
   await engine.abilityOrtHooks(inst, ort, { _skipReactionCheck: true, _bypassDeadHeroFilter: true, _verwahrungRueckkehr: true });   // kein Anlegen: keine „attached"-Auslöser
@@ -233,8 +235,9 @@ function traegerAbgang(engine, inst, toZone, e) {
   for (const pi of [inst.owner, inst.originalOwner].filter((v, i, a) => v != null && a.indexOf(v) === i)) {
     if (engine.takeFromPileSync(pi, pileName, TRAEGER, { last: true, _verwahrungFreigabe: true, _bypassDiscardLock: true, source: CARD_NAME })) break;
   }
-  // … und die echte Karte zu ihrem Besitzer legen.
-  if (pileName === 'hand') engine.handZugangSync(e.stapelBesitzer, e.name, { source: CARD_NAME });
+  // … und die echte Karte zu ihrem Besitzer legen. Eine Potion (Sparrow) wird immer gelöscht, wohin auch immer die Ability ginge.
+  if (e.sparrowTrank) engine.legeInStapel(e.stapelBesitzer, 'deleted', e.sparrowTrank, { quelle: CARD_NAME, still: true });
+  else if (pileName === 'hand') engine.handZugangSync(e.stapelBesitzer, e.name, { source: CARD_NAME });
   else engine.legeInStapel(e.stapelBesitzer, pileName, e.name, { quelle: CARD_NAME, still: true, ...(pileName === 'deck' ? { mischen: true } : {}) });
   engine.log('zwei_traeger_weg', { card: e.name, to: pileName });
 }

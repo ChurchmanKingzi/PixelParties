@@ -57,6 +57,9 @@
 
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const { mitEigenerAufloesung } = require('./_hand-resolve');
+
+const { rueckstossAufKreatur } = require('./_kreatur-wirker-shared');
 
 const CARD_NAME = "Demon's Gate";
 const AS_IF_SCHOOL_LEVEL = 3;
@@ -112,7 +115,7 @@ function eligibleHandIndices(engine, ps, pi, vorrat = false, wirker = null) {
     // crash the picker; we just treat it as ineligible.
     if (typeof script?.spellPlayCondition === 'function') {
       let ok = false;
-      try { ok = !!script.spellPlayCondition(engine.gs, pi, engine); }
+      try { ok = engine.spielbedingungErfuellt(script, pi, true); }
       catch { ok = false; }
       if (!ok) continue;
     }
@@ -244,33 +247,8 @@ module.exports = {
       _onlyCard: spellInst, _skipReactionCheck: true,
       _viaDemonsGate: true,
     });
-    const origDealDamage = spellCtx.dealDamage;
-    const origDealTrueDamage = spellCtx.dealTrueDamage;
-    const origHealHero = spellCtx.healHero;
-    spellCtx.dealDamage = async (target, amount, type, opts) => {
-      if (target && castingHero && target === castingHero) {
-        return engine.actionDealCreatureDamage(
-          spellInst, gateInst, amount, type || 'other',
-          { sourceOwner: pi, canBeNegated: false },
-        );
-      }
-      return origDealDamage(target, amount, type, opts);   // opts (festesZiel …) durchreichen
-    };
-    spellCtx.dealTrueDamage = async (target, amount, type, opts) => {
-      if (target && castingHero && target === castingHero) {
-        return engine.actionDealTrueDamage(
-          spellInst, gateInst, amount,
-          { ...(opts || {}), type: type || 'other' },
-        );
-      }
-      return origDealTrueDamage(target, amount, type, opts);
-    };
-    spellCtx.healHero = async (target, amount) => {
-      if (target && castingHero && target === castingHero) {
-        return engine.actionHealCreature(spellInst, gateInst, amount);
-      }
-      return origHealHero(target, amount);
-    };
+    // Alles, was der Spell „dem zaubernden Helden" antun würde (Rückstoß, Selbstheilung), trifft die Kreatur — ein vom Spieler als ZIEL gewählter Wirtsheld nicht.
+    rueckstossAufKreatur(engine, spellCtx, { spellInst, kreatur: gateInst, held: castingHero, seite: feld, heroIdx, pi });
 
     // Reset the cancel flag so we can detect a fresh cancellation
     // inside this nested cast (Phoenix Tackle's target prompt etc.).
@@ -289,13 +267,17 @@ module.exports = {
     // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Gusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
     const _ladung = engine.zusatzaktionVorbuchen(pi);
     let castError = null;
+    let platzDanach = -1;   // Platz der gewirkten Karte nach dem Guss
     try {
       const script = loadCardEffect(spellName);
       // ★ Spielgestalter-Entscheidung 17.11.2026 („performs/casts" = „plays", `engine.performKettenfenster`): der von der KREATUR gewirkte Spell öffnet dasselbe Kettenfenster wie ein normal gespielter
       // (Silence, The Master's Plan [aus der Hand], …); Wirker ist die Kreatur (`trotzStatus`: kein Helden-Wirker). Negiert: der Rumpf läuft nie; der Spell gilt als gespielt und geht (wie sonst) in die Ablage.
       const _pk = await engine.performKettenfenster({ cardName: spellName, pi, heroIdx, heroOwner: feld, ausHand: true, trotzStatus: true });
       if (!_pk.negated && typeof script?.hooks?.onPlay === 'function') {
-        await script.hooks.onPlay(spellCtx);
+        // Die Karte liegt noch auf der Hand, ist aber keine wählbare Handkarte mehr (sonst zahlt Kitsune Transformation sich selbst).
+        platzDanach = await mitEigenerAufloesung(ps, spellName, handIndex, ausVorrat, () => script.hooks.onPlay(spellCtx));
+      } else {
+        platzDanach = handIndex;
       }
     } catch (err) {
       castError = err;
@@ -329,7 +311,8 @@ module.exports = {
     // ── Step 3: commit. Spell moves from hand → discard. ──
     // Re-find the actual index (downstream listeners might have
     // shifted the hand — paranoid lookup mirrors Skeleton Priest).
-    const finalIdx = ausVorrat ? (ps.creationZone || []).indexOf(spellName) : ps.hand.indexOf(spellName);
+    const finalIdx = (ausVorrat ? (ps.creationZone || []) : ps.hand)[platzDanach] === spellName ? platzDanach
+      : ausVorrat ? (ps.creationZone || []).indexOf(spellName) : ps.hand.indexOf(spellName);
     const gateQuelle = ausVorrat && finalIdx >= 0 ? { liste: ps.creationZone, ausVorrat: true, idx: finalIdx } : null;
     if (finalIdx >= 0 && aufsBrett) {
       // Area/Attachment hat sich selbst aufs Brett gelegt: die Karte verlässt nur die Hand (Flug/Landung zeigt das Brett), KEIN Ablagestapel.

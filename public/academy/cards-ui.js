@@ -219,11 +219,24 @@
   const sum = (o) => Object.values(o).reduce((a, k) => a + k, 0);
   const abilitiesOf = (h) => { const c = card(h); if (c) return [c.a1, c.a2].filter(Boolean); const d = DATA.rowan.heroes.find(x => x.name === h); return d ? d.abilities : []; };
   const typeOf = (n) => { const c = card(n); if (c) return c.t; const d = [...DATA.rowan.main, ...DATA.rowan.potions].find(x => x.name === n); return d ? String(d.type || '').replace(/\s*\(.*$/, '') : ''; };
-  function maxCopies(n) { const c = card(n), t = typeOf(n); if (c && c.m != null) return c.m; if (t === 'Ability') return Infinity; if (t === 'Potion') return 2; if (t === 'Hero') return 4; return 4; }
+  // Kopiengrenzen wie im Deck-Builder des Spiels (`getCardMax`/`mainDeckMax` in public/app-shared.jsx, `academyKopienMax` in server.js): The Sacred Jewel, Blade und Mirror, Cecilia.
+  const mainMax = (d) => ((d.main || {})['The Sacred Mirror'] || 0) >= 4 ? 80 : 60;
+  function maxCopies(n) {
+    const c = card(n), t = typeOf(n), d = S.deck, four = (x) => (d.main[x] || 0) >= 4;
+    if (n === 'Infinitely Reproducing Slime') return Infinity;
+    if (c && c.m != null) return c.m;
+    if (t === 'Ability') return Infinity;
+    if (t === 'Potion') return 2;
+    if (t === 'Artifact' && four('The Sacred Jewel')) return 5;
+    if ((t === 'Attack' || t === 'Spell' || t === 'Creature') && four('The Sacred Blade')) return 5;
+    if ((t === 'Attack' || t === 'Spell' || t === 'Artifact') && d.heroes.includes('Cecilia, the Harrowing Crusader')) return 5;
+    return 4;
+  }
   function problems() {
     const d = S.deck, out = [], main = sum(d.main), pot = sum(d.potions);
     if (d.heroes.length !== 3) out.push('Needs exactly 3 Heroes (' + d.heroes.length + '/3).');
-    if (main !== 60) out.push('Main deck needs exactly 60 cards (' + main + '/60).');
+    const mm = mainMax(d);
+    if (main < 60 || main > mm) out.push(mm === 60 ? 'Main deck needs exactly 60 cards (' + main + '/60).' : 'Main deck needs 60 to ' + mm + ' cards (' + main + ').');
     if (pot !== 0 && (pot < 5 || pot > 15)) out.push('Potion Deck must have 0 or 5–15 cards (' + pot + ').');
     if (Object.keys(d.potions).some(n => typeOf(n) !== 'Potion')) out.push('The Potion Deck may only contain Potions.');
     const mainPot = Object.entries(d.main).filter(([n]) => typeOf(n) === 'Potion').reduce((a, [, k]) => a + k, 0);
@@ -350,7 +363,7 @@
     const head = (t) => { const h = document.createElement('div'); h.className = 'hh'; h.textContent = t; return h; };
     L.append(head('HEROES (' + d.heroes.length + '/3)'));
     for (const h of d.heroes) { const r = row(h, 1, () => change(x => { x.heroes = x.heroes.filter(y => y !== h); })); r.querySelector('.nm').innerHTML = esc(h) + '<br><small class="note">' + esc(abilitiesOf(h).join(' + ')) + '</small>'; L.append(r); }
-    L.append(head('MAIN DECK (' + main + '/60)'));
+    L.append(head('MAIN DECK (' + main + '/' + mainMax(d) + ')'));
     for (const [n, k] of Object.entries(d.main).sort()) L.append(row(n, k, () => change(x => { x.main[n]--; }), used(n) < ownedTotal(n) && k < maxCopies(n) ? () => change(x => { x.main[n]++; }) : null));
     L.append(head('POTION DECK (' + pot + ')'));
     if (!pot) { const e = document.createElement('div'); e.className = 'note'; e.textContent = 'Empty. That is allowed.'; L.append(e); }

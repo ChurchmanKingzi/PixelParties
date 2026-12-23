@@ -115,7 +115,11 @@ module.exports = {
       cancellable: true,
     });
     const id = Array.isArray(gewaehlt) ? gewaehlt[0] : gewaehlt;
-    if (!id) return false;
+    if (!id) {
+      // An der Erste-Runden-Immunität verpufft: der Effekt WURDE benutzt (die Einmal-Sperre ist verbraucht) — kein Selbstabwurf am Zugende.
+      if (engine.letzteWahlVerpuffte(CARD_NAME)) (inst.counters ||= {}).excavatorUsedTurn = gs.turn;
+      return false;
+    }
     // Nach der Abfrage neu einsammeln — das Brett kann sich bewegt haben.
     const eintrag = areaZiele(engine).find(z => z.id === id);
     if (!eintrag?.cardInstance) return false;

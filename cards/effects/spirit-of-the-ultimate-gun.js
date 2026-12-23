@@ -35,13 +35,17 @@
 //     zurueckgenommen; Reduktionen (Tempeste, Schilde, Cloudy) wirken
 //     weiter — die Klammer ist einseitig, so wie der Text.
 //
+//     Zuschlaege, die VOR dem Spirit gesammelt wurden (Angler Angel lag
+//     zuerst), nimmt `dropIncreases` zurueck: das Ergebnis haengt nicht
+//     von der Reihenfolge der Karten auf dem Brett ab.
+//
 //  Zwei Exemplare verdoppeln NICHT viermal (Als Befund 5.9.): die
 //  Klammer aus ③ sperrt ab v743 auch weitere MULTIPLIKATOREN, nicht
 //  nur flat Boni. Der zweite Spirit ruft `multiplyAmount(2)` also ins
 //  Leere — und dasselbe gilt fuer jede andere Verdopplungsquelle.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, heldSeite } = require('./_hooks');
 const { CORE_NAME, hasEquipped } = require('./_riffel-shared');
 
 const CARD_NAME = 'Spirit of the Ultimate Gun';
@@ -76,6 +80,28 @@ function istKreatur(engine, quelle) {
   return !!(cd && hasCardType(cd, 'Creature'));
 }
 
+/** Heldenschaden (normal und „cannot be reduced or negated"): verdoppeln, dann für Erhöhungen sperren. */
+function verdopple(ctx) {
+  const inst = ctx.card;
+  if (!inst || inst.zone !== 'support') return;
+  if (!(ctx.amount > 0)) return;
+  const engine = ctx._engine;
+  if (!vonFremdemAktiveffekt(engine, ctx.source, inst.id)) return;
+  if (!istKreatur(engine, ctx.source)) return;
+
+  // Zwei Exemplare verdoppeln NICHT zweimal: die Klammer, die der
+  // erste Spirit setzt, laesst `multiplyAmount` beim zweiten ins
+  // Leere laufen (v743). Ein karteneigener Merker taugt dafuer
+  // nicht — jeder Listener sieht seinen eigenen ctx-Wrapper.
+  if (!ctx.cannotBeIncreased) ctx.dropIncreases();   // Zuschläge, deren Karte VOR diesem Spirit lauscht (Angler Angel), zählen ebenso wenig wie spätere
+  ctx.multiplyAmount(FAKTOR);
+  // Sperre mit eigener Obergrenze: alles, was danach noch
+  // draufgelegt wird, faellt zurueck (v742). Ueber den Helfer, weil
+  // ein Hook nur einen WRAPPER um den hookCtx sieht — eine direkte
+  // Zuweisung landete ins Leere.
+  ctx.preventIncrease();
+}
+
 module.exports = {
   activeIn: ['support'],
 
@@ -87,30 +113,13 @@ module.exports = {
   /** ① „can only be summoned by a Hero equipped with … Core\" */
   canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
     if (!engine) return true;
-    return hasEquipped(engine, pi, heroIdx, CORE_NAME);
+    return hasEquipped(engine, heldSeite(gs, pi, heroIdx), heroIdx, CORE_NAME);   // Brettseite des übernommenen Helden
   },
 
   hooks: {
     // ── Heldenschaden ────────────────────────────────────────────
-    beforeDamage: (ctx) => {
-      const inst = ctx.card;
-      if (!inst || inst.zone !== 'support') return;
-      if (!(ctx.amount > 0)) return;
-      const engine = ctx._engine;
-      if (!vonFremdemAktiveffekt(engine, ctx.source, inst.id)) return;
-      if (!istKreatur(engine, ctx.source)) return;
-
-      // Zwei Exemplare verdoppeln NICHT zweimal: die Klammer, die der
-      // erste Spirit setzt, laesst `multiplyAmount` beim zweiten ins
-      // Leere laufen (v743). Ein karteneigener Merker taugt dafuer
-      // nicht — jeder Listener sieht seinen eigenen ctx-Wrapper.
-      ctx.multiplyAmount(FAKTOR);
-      // Sperre mit eigener Obergrenze: alles, was danach noch
-      // draufgelegt wird, faellt zurueck (v742). Ueber den Helfer, weil
-      // ein Hook nur einen WRAPPER um den hookCtx sieht — eine direkte
-      // Zuweisung landete ins Leere.
-      ctx.preventIncrease();
-    },
+    beforeDamage: verdopple,
+    beforeTrueDamage: verdopple,   // „cannot be reduced or negated" (Glasowt) lässt Verdoppeln zu
 
     // ── Kreaturenschaden (Stapelpfad) ────────────────────────────
     beforeCreatureDamageBatch: (ctx) => {
@@ -128,7 +137,7 @@ module.exports = {
         // Im Stapelpfad sieht die Karte den Eintrag direkt — hier
         // reicht die Klammer selbst als Merker.
         if (!e.cannotBeIncreased) {
-          if (typeof e.multiplyAmount === 'function') e.multiplyAmount(FAKTOR);
+          if (typeof e.multiplyAmount === 'function') { e.dropIncreases(); e.multiplyAmount(FAKTOR); }
           else e.amount = e.amount * FAKTOR;
           e.cannotBeIncreased = true;
           e._noIncreaseFrom = e.amount;

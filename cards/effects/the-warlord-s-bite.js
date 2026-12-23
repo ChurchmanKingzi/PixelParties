@@ -13,6 +13,8 @@
 //  Animation: snake bite → purple poison liquid.
 // ═══════════════════════════════════════════
 
+const { hasCardType } = require('./_hooks');
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -51,6 +53,14 @@ module.exports = {
     } catch { return true; }
   },
   requiresTarget: true,
+  /** Sind alle Targets schon vergiftet, ist die Karte nicht spielbar (Spielgestalter 22.12.2026). Selbstvergiftung bleibt erlaubt. */
+  spellPlayCondition(gs, pi, engine) {
+    if ((gs.players || []).some(p => (p.heroes || []).some(h => h?.name && h.hp > 0 && !h.statuses?.poisoned))) return true;
+    return !engine || engine.cardInstances.some(c => {
+      if (c.zone !== 'support' || c.faceDown || c.counters?.poisoned) return false;
+      return hasCardType(engine.getEffectiveCardData(c), 'Creature');
+    });
+  },
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   hooks: {
     onPlay: async (ctx) => {

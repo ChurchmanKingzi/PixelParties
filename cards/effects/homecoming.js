@@ -41,7 +41,7 @@ module.exports = {
     if (!Number.isInteger(besitzer) || !gs.players[besitzer]) return false;
     if (engine.handZugangGesperrt?.(besitzer)) return false;                         // „cannot add cards to your hand"
     // Ginge sie ohnehin auf die Hand ihres Besitzers (Bounce des eigenen Kontrolleurs), bliebe die Karte wirkungslos
-    if (info.toZone === 'hand' && info.controller === besitzer) return false;
+    if (info.toZone === 'hand' && (info.toOwner ?? info.controller) === besitzer) return false;
     return true;
   },
 
@@ -50,6 +50,7 @@ module.exports = {
     if (!inst) return;
     inst._returnToHand = true;
     inst._returnToHandBesitzer = true;
+    inst._returnToHandVon = pi;   // WER zurückgibt (Siphem: „whenever YOU return")
     inst._heimkehrFlug = true;   // der Rückflug auf die Hand läuft mit Funken (Flugstil 'heimkehr', app-board.jsx)
     engine._broadcastEvent(EVENT, { owner: info.fromSeite ?? engine.physicalSide(inst), heroIdx: info.fromHeroIdx ?? inst.heroIdx, zoneSlot: info.fromSlot ?? inst.zoneSlot });
     engine.log('homecoming', { player: engine.gs.players[pi]?.username, creature: inst.name, owner: engine.gs.players[info.besitzer]?.username });

@@ -7,7 +7,7 @@
 //   dürfen dasselbe Deck haben. Belegt und darum NICHT im Pool: Heal Burn (bis 10.12.2026 Camille, seither frei; Pool noch nicht nachgezogen), Suicide Bombers (Willas), Bamboo Warrior (Lucas),
 //   Big Stomp (Baylee), Bone Rush (Isolde), Boom Boom Kaboom (Tobias), Burning Inferno (Branden), Cool Gang (Lilia), Crystal Gifts
 //   (Livvie), Cute Commando (Marit), Deepsea Terror (Saoirse), Elven Vanguard (Hedda), End of the World (Ophelia), Guardians of the
-//   Treasure Cave (Gideon), Lightning Caller (Rex), Man's Best Friends (Anni), Mawstruck (Marrow), Null and Void (Victoria), Parts of the
+//   Treasure Cave (Gideon), Lightning Caller (Rex), Man's Best Friends (Anni), Mawstruck (Marrow), Null and Void (bis 22.12.2026 Victoria, seither frei; Pool noch nicht nachgezogen), Parts of the
 //   Soul (Eloise), Pew-Pew (Priya), Sacrificial Demons (Fiona), Shifting Sandlands (Viktor), Slimy Infestation (Pippa), Slip 'n Slide
 //   (Sunny), Spell Industrialization (Ashton), Grand Rebellion (Tariq); Gather That Storm ist Rowans Grundliste (nie im Pool; als
 //   vorgemerkter Moment in 05-helpers.js). Kommt ein neues Deck ins Spiel oder bekommt eine Figur eines dieser Decks, Pool hier anpassen.

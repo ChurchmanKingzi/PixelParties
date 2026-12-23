@@ -1,0 +1,51 @@
+'use strict';
+// „Trials and Tribulations": die schweren Fehler (23.12.2026), gespielt als kleine Partien (`trials-1.spielweg.js`, eigener Prozess).
+const test = require('node:test');
+const assert = require('node:assert');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const lauf = spawnSync(process.execPath, [path.join(__dirname, 'trials-1.spielweg.js')], { encoding: 'utf-8', timeout: 180000, env: { ...process.env, PP_ST_SIM: '1' } });
+const zeile = (lauf.stdout || '').split('\n').find(l => l.startsWith('ERGEBNIS '));
+const E = zeile ? JSON.parse(zeile.slice(9)) : null;
+const gleich = (name, k, soll) => test(name, () => assert.deepEqual(E[k], soll));
+
+test('der Hilfsprozess liefert ein Ergebnis ohne Fehler', () => {
+  assert.ok(E, `kein Ergebnis: ${(lauf.stderr || '').slice(-2000)}`);
+  for (const [k, v] of Object.entries(E)) assert.ok(!v?.fehler, `${k}: ${v?.fehler}`);
+});
+gleich('Alleria: der Schaden einer umgeleiteten Attack oder eines umgeleiteten Spells wird nicht weiter gesenkt', 'alleria', [[400, 360, 400], [400, 200, 400]]);
+gleich('Barkeeper hängt nicht, wenn Vampire on Fire den Zugang der Beer-Kopien ersetzt', 'barkeeper', true);
+gleich('Boris: Golden Apple, Cute Conversion, Von Pixmarck und Future Tech Control Device übernehmen nichts, solange er steht', 'boris', [[false, false, false], [true, true, true]]);
+gleich('Boulder in a Bottle: wird der Boulder übernommen, sind die Support Zones des alten Hero wieder frei', 'boulder', [3, ["", "", ""], 1]);
+gleich('Boulder in a Bottle × Saint Nicolas: die Karte bleibt eine', 'boulderNicolas', [1, 1]);
+gleich('Chaos Magic eines übernommenen Hero: Phoenix Tackle trifft ihn selbst, nicht den eigenen Hero am gleichen Platz', 'chaos', [400, true]);
+gleich('Controlled Attack: der Heldeneffekt wird mit dem Gold dessen geprüft, der steuert', 'controlled', [1, 0]);
+gleich('Cool Tech Jetpack fragt auch bei Artifacts und Potions, die den Hero wählen', 'jetpack', [1, 1, 1]);
+gleich('„You cannot summon Creatures" gilt auch für das Beschwören vom Coolness Stack', 'stapelSperre', [true, 0, 2]);
+gleich('Doomed Town Guard wird angeboten, wenn eine vom Gegner übernommene Creature das Ziel besiegt', 'guard', true);
+gleich('Slippery Whoolmoth zählt auf dem Brett als Level 5 (Explosion Toss), auch wenn die Level-0-Bedingung für die Hand erfüllt ist', 'whoolmoth', [300, 300]);
+gleich('Giant Exploding Skull: trifft der Todeseffekt die gerade sterbende Creature, bleibt sie eine Karte', 'skull', 1);
+gleich('Super-Killing Knife gegen Bomb Mite: ebenso', 'mite', 1);
+gleich('Glass of Marbles löst auch aus, wenn Shard of Chaos es aus der Hand löscht', 'marbles', true);
+gleich('Glorious Rebirth platziert keine Creature, deren Kosten nicht bezahlbar sind', 'rebirth', [false, true]);
+gleich('Hive\'s Crown ist unter einer Beschwörungssperre nicht spielbar; die Queen verschwindet nicht', 'crown', [true, false, 1]);
+gleich('Hook-Up Haunting: nach Teleport stirbt der Partner, nicht der Hero an dessen altem Platz', 'haunting', [["Gon", true], ["Lord Mithuru", true], ["Zamorin", false]]);
+gleich('Initiation Ritual: ein geerbter Heldeneffekt, der eine Action kostet, ist in der Action Phase anklickbar', 'ritual', [0, 1]);
+gleich('Kai, the Rowdy bei einem übernommenen Hero hilft diesem, nicht dem eigenen Hero am gleichen Platz', 'kai', [true, false, false]);
+gleich('Leafagami Snake: was sie auf dem Hero hält, zählt nicht als bezahlt (Quest of the Chosen One, Weapon Absorption)', 'snake', [3, false, 220, 2]);
+gleich('Lizbeth: geliehene Zauberschulen zählen auch für die Stärke des Spells', 'lizbeth', 200);
+gleich('Monia Bot lenkt nur um, was einen Hero treffen kann', 'moniaBot', [0, ""]);
+gleich('Wird die erste Action der Action Phase negiert, bleibt die zweite (Zhigao) erhalten', 'negiert', [true, true, false]);
+gleich('Reverse Trap verdoppelt eine gestohlene Surprise nicht', 'reverse', [5, 2]);
+gleich('Saint Nicolas zahlt auch bei sofortigen Zusatzaktionen; ohne Potion wird nichts angeboten', 'nicolasCoffee', [[false, false], [true, true]]);
+gleich('Saint Nicolas: eine zurückgekehrte Potion gehört weiter ihrem ersten Besitzer', 'nicolasBesitz', [true, true]);
+gleich('Ein übernommener Saint Nicolas zahlt mit der Potion dessen, der ihn steuert', 'nicolasFremd', [[true, false], [false, true]]);
+gleich('Santa Klaus: der als Zusatzaktion gewirkte Spell steckt nicht in seiner eigenen Zahlung', 'santa', [true, false]);
+gleich('Sparky Slime im Zug des Gegners: die Negierung endet mit dessen Zug, nicht einen Zug später', 'slime', [true, false]);
+gleich('Spirit of the Ultimate Gun: 50 × 2, egal in welcher Reihenfolge Angler Angel und der Spirit liegen', 'gun', [100, 100, 100, 100, 100, 100]);
+gleich('Swagdri: ein gratis gespieltes Powder Keg liegt auf dem Brett und nicht zugleich im gelöschten Stapel', 'swagdri', [true, 1]);
+gleich('Trident Spirit - Hammer Absorbed: beim Descend kommt die überbaute Karte zurück', 'trident', ["Layn, Master of Deri's Relic", ["Zamorin, the Spice Rajah"]]);
+gleich('Uncool Malfunction: der Gesperrte kann die Ability auch nicht leihen; wer sie gespielt hat, darf es', 'uncool', [0, 0, true]);
+gleich('Vom Brett zurückgenommene Creatures reagieren wieder aus der Hand (Ellie nach einem Double Spell)', 'ellie', 1);
+gleich('You are the Chosen One!!!: danach ist jede Handkarte gesperrt und ausgegraut', 'chosen', [true, "all", true, [false, false, false, false, false]]);

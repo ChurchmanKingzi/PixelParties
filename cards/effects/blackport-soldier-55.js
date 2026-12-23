@@ -36,7 +36,7 @@ module.exports = {
   activeIn: ['support'],
 
   guardsCreatureFromOwn(engine, inst, sourceOwner, source, guardInst) {
-    if (!inst || !guardInst || inst.zone !== 'support') return false;
+    if (!inst || !guardInst || inst.zone !== 'support' || inst.faceDown) return false;
     const seite = guardInst.controller ?? guardInst.owner;
     if ((inst.controller ?? inst.owner) !== seite || sourceOwner !== seite) return false;   // nur die Kreaturen des Kontrolleurs, nur Quellen seiner Seite
     const cd = engine.getEffectiveCardData?.(inst) || engine._getCardDB()[inst.name];

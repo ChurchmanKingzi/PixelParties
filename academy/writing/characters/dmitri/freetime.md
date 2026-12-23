@@ -131,16 +131,16 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g2.js:3253` (8 Zeilen):
+`93-talk-g2.js:3330` (8 Zeilen):
 
 - [UPK()] "…." Every word paid for. "I mention it. Then I sleep."
-- [(s) => s.minutes >= 660 && s.minutes < 900] "Hammock. Behind the row. Eleven till three." A pause. "Wake me if the island sinks."
+- [(s) => s.minutes >= 660 && s.minutes < 900] "Hammock. Behind the row. Eleven till three. Wake me if the island sinks."
 - [(s) => s.minutes >= 1080 && s.minutes < 1320] "Evenings I am usually in the lounge. The good chair." He is already more awake. "Then the porch, later."
 - [(s) => s.minutes >= 1320 || s.minutes < 330] "Ah. The good hour." He tips the thermos at you. "Everyone is home except the ones who are not. I count."
 - [MORN] "Morning." He says it like the name of an illness. "Go away. Come back after dark."
-- [AFTN] "Hot day. Cool night." A pause. "The night is the part I recommend."
-- [immer] "The ladder." A long pause. "I will climb it after dark, when nobody is looking."
-- [(s) => s.day >= 3 && DOW(s) === 2 && s.minutes >= 1020] "Wednesday. If it stays clear, astronomy on the roof of the lab." A pause. "Bring a blanket. Not mine."
+- [AFTN] "Afternoon." He looks at it through the weave of the blanket. "There is so much of it. The night is the part I recommend."
+- [immer] "The ladder. I will climb it after dark, when nobody is looking."
+- [(s) => s.day >= 3 && DOW(s) === 2 && s.minutes >= 1020] "Wednesday. If it stays clear, astronomy on the roof of the lab. Bring a blanket. Not mine."
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)
 

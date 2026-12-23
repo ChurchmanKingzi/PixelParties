@@ -86,10 +86,12 @@ function makeDiscardCostSummon({ cardName, eligible, description, count = 1 }) {
       plaetze.add(g.handIndex);
     }
     if (await engine.borisVerzicht(pi, count, { source: cardName })) return true;
-    for (const g of [...gewaehlt].sort((x, y) => y.handIndex - x.handIndex)) {
-      if (!(await engine.actionDiscardHandCard(pi, g.cardName, g.handIndex, { source: cardName, selfInflicted: true }))) return false;
-    }
-    return true;
+    return engine.abwurfStapel(pi, count, { source: cardName }, async () => {   // EIN Vorgang (Cute Bunny)
+      for (const g of [...gewaehlt].sort((x, y) => y.handIndex - x.handIndex)) {
+        if (!(await engine.actionDiscardHandCard(pi, g.cardName, g.handIndex, { source: cardName, selfInflicted: true }))) return false;
+      }
+      return true;
+    });
   }
 
   /** Kosten zahlen: eine taugliche Handkarte anklicken und abwerfen. `false` = abgebrochen / nicht gezahlt. */

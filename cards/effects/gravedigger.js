@@ -64,14 +64,14 @@ async function loescheAusAblage(engine, pi, namen, quelle) {
   const genommen = [];   // genau die entnommenen Karten (vorher `namen.slice(0, raus)` — falsch, wenn eine übersprungen wurde)
   for (const name of namen) {
     if ((ps.discardPile || []).indexOf(name) < 0) continue;
-    // Engine-direkt (2.12.2026): „deleted from anywhere"-Rettung (Cute Hydra, Ash Worms) VOR der Entnahme — wie `deleteFromPile`/Guardian Beasts.
-    if (await engine._tryBeforeDelete(name, pi, { fromZone: 'discard', fromInstance: null, source: quelle })) { engine.log('delete_rescued', { player: ps.username, card: name, source: quelle }); continue; }
     const idx = (ps.discardPile || []).indexOf(name);
     if (idx < 0) continue;
     const orphan = engine.cardInstances.find(c =>
       c.owner === pi && c.zone === 'discard' && c.name === name);
     if (orphan) engine._untrackCard(orphan.id);
-    if (!engine.takeFromPileSync(ps, 'discard', idx, { source: quelle })) continue;
+    const entnommen = engine.takeFromPileSync(ps, 'discard', idx, { source: quelle });
+    if (!entnommen) continue;
+    if (await engine.loeschRettungAusAblage(entnommen, pi, quelle)) continue;   // „would be deleted from anywhere" (Cute Hydra): NACH der Entnahme, sonst läge sie doppelt vor
     genommen.push(name);
     raus++;
   }

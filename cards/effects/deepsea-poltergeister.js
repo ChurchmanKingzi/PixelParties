@@ -9,6 +9,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { areaTargetId } = require('./_targeting-shared');
 const {
   inherentActionIfBounceable,
   canBypassLevelReqIfBounceable,
@@ -40,6 +41,7 @@ module.exports = {
   getBouncePlacementTargets: getBouncePlacementTargetsList,
   beforeSummon: tryBouncePlace,
   canSummon: (ctx) => canSummonPerTurnLimit(ctx, CARD_NAME),
+  playLimitKey: `deepsea-summon:${CARD_NAME}`,   // „You can only summon 1 … per turn": jeder Eintritt zählt, auch negiert
 
   hooks: {
     onPlay: async (ctx) => {
@@ -71,6 +73,12 @@ module.exports = {
           cardName: inst.name, cardInstance: inst,
         });
       }
+      // Auch Artifact Areas (Smuggler's Pier) sind „any Artifact on the board"; das Ziel trägt den Platz im Stapel der Seite.
+      for (const inst of engine.cardInstances) {
+        if (inst.zone !== 'area' || inst.faceDown || !hasCardType(cardDB[inst.name], 'Artifact')) continue;
+        const platz = (engine.gs.areaZones?.[inst.owner] || []).indexOf(inst.name);
+        if (platz >= 0) targets.push({ id: areaTargetId(inst.owner, platz), type: 'area', owner: inst.owner, heroIdx: -1, slotIdx: -1, cardName: inst.name, cardInstance: inst, _cardInstance: inst });
+      }
       if (targets.length === 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
       if (!(await promptOptionalOnSummon(ctx, CARD_NAME,
@@ -94,6 +102,7 @@ module.exports = {
       engine._broadcastEvent('play_zone_animation', {
         type: 'spooky_ghost', owner: chosen.owner,
         heroIdx: chosen.heroIdx, zoneSlot: chosen.slotIdx,
+        ...(chosen.type === 'area' ? { zoneType: 'area' } : {}),
       });
       await engine._delay(900);
 

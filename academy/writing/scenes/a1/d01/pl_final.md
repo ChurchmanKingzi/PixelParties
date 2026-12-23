@@ -36,8 +36,8 @@ Erleichterung und Ernüchterung zugleich („Congratulations, you exist. On pape
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~636 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pl_final` — 47-placement-afternoon.js:2175 · ~636 Wörter
+**Code-Szenen** (1, zusammen ~637 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `pl_final` — 47-placement-afternoon.js:2216 · ~637 Wörter
 
 **Auslöser:**
 - Ereignis `pl_final` → `pl_final`, Tag 1

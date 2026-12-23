@@ -31,21 +31,21 @@ Wärmer und persönlicher als Pause 1; Ranas Verletzlichkeit steht im Zentrum.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (29, zusammen ~3208 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pl2_rox` — 47-placement-afternoon.js:595 · ~105 Wörter
-- `pl2_rana` — 47-placement-afternoon.js:1437 · ~313 Wörter
-- `pl2_inya` — 47-placement-afternoon.js:1490 · ~60 Wörter
-- `pl2_nathan` — 47-placement-afternoon.js:1513 · ~244 Wörter
-- `pl2_baylee` — 47-placement-afternoon.js:1552 · ~125 Wörter
-- `pl2_tomi` — 47-placement-afternoon.js:1575 · ~143 Wörter
-- `pl2_livvie` — 47-placement-afternoon.js:1609 · ~124 Wörter
-- `pl2_hedda` — 47-placement-afternoon.js:1634 · ~121 Wörter
-- `pl2_sammy` — 47-placement-afternoon.js:1663 · ~114 Wörter
-- `pl2_trixie` — 47-placement-afternoon.js:1687 · ~78 Wörter
-- `pl2_maisie` — 47-placement-afternoon.js:1706 · ~70 Wörter
-- `pl2_leona` — 47-placement-afternoon.js:1722 · ~155 Wörter
-- `pl2_dmitri` — 47-placement-afternoon.js:1748 · ~89 Wörter
-- `pl2_gideon` — 47-placement-afternoon.js:1763 · ~152 Wörter
+**Code-Szenen** (29, zusammen ~3331 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `pl2_rox` — 47-placement-afternoon.js:600 · ~105 Wörter
+- `pl2_rana` — 47-placement-afternoon.js:1446 · ~313 Wörter
+- `pl2_inya` — 47-placement-afternoon.js:1499 · ~60 Wörter
+- `pl2_nathan` — 47-placement-afternoon.js:1522 · ~256 Wörter
+- `pl2_baylee` — 47-placement-afternoon.js:1561 · ~129 Wörter
+- `pl2_tomi` — 47-placement-afternoon.js:1584 · ~143 Wörter
+- `pl2_livvie` — 47-placement-afternoon.js:1618 · ~124 Wörter
+- `pl2_hedda` — 47-placement-afternoon.js:1643 · ~121 Wörter
+- `pl2_sammy` — 47-placement-afternoon.js:1672 · ~114 Wörter
+- `pl2_trixie` — 47-placement-afternoon.js:1696 · ~78 Wörter
+- `pl2_maisie` — 47-placement-afternoon.js:1715 · ~111 Wörter
+- `pl2_leona` — 47-placement-afternoon.js:1732 · ~161 Wörter
+- `pl2_dmitri` — 47-placement-afternoon.js:1758 · ~89 Wörter
+- `pl2_gideon` — 47-placement-afternoon.js:1773 · ~152 Wörter
 - `pl2_eloise` — 47-placement-afternoon.js · ~30 Wörter
 - `pl2_eberhart` — 47-placement-afternoon.js · ~47 Wörter
 - `pl2_branden` — 47-placement-afternoon.js · ~25 Wörter
@@ -54,13 +54,13 @@ Wärmer und persönlicher als Pause 1; Ranas Verletzlichkeit steht im Zentrum.
 - `pl2_magnus` — 47-placement-afternoon.js · ~26 Wörter
 - `pl2_ashton` — 47-placement-afternoon.js · ~33 Wörter
 - `pl2_jessica` — 47-placement-afternoon.js · ~114 Wörter
-- `pl2_fiona` — 47-placement-afternoon.js · ~98 Wörter
-- `pl2_freya` — 47-placement-afternoon.js · ~60 Wörter
-- `pl2_tobias` — 47-placement-afternoon.js · ~50 Wörter
-- `pl2_noor` — 47-placement-afternoon.js · ~64 Wörter
+- `pl2_fiona` — 47-placement-afternoon.js · ~114 Wörter
+- `pl2_freya` — 47-placement-afternoon.js · ~83 Wörter
+- `pl2_tobias` — 47-placement-afternoon.js · ~58 Wörter
+- `pl2_noor` — 47-placement-afternoon.js · ~77 Wörter
 - `pl2_anni` — 47-placement-afternoon.js · ~61 Wörter
-- `pl2_pippa` — 47-placement-afternoon.js:1841 · ~429 Wörter
-- `pl2_freddie` — 47-placement-afternoon.js:1899 · ~221 Wörter
+- `pl2_pippa` — 47-placement-afternoon.js:1851 · ~429 Wörter
+- `pl2_freddie` — 47-placement-afternoon.js:1909 · ~221 Wörter
 
 **Auslöser:**
 - Platz `trial_dome` (rox) → `pl2_rox`
@@ -94,6 +94,7 @@ Wärmer und persönlicher als Pause 1; Ranas Verletzlichkeit steht im Zentrum.
 - `pl_locust_back` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_rana_done › Option „Give her the Locust from the carpe…]
 - `pl_locust_zeynep` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn pl_has_locust && !pl_locust_back]
 - `pl1_tomi_seen` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
+- `pl1_maisie_seen` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_maisie_seen]
 - `pla1_freya-viktor` ← `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“) [wenn nicht !!s.flags[id]]
 - `pl1_tobias_seen` ← `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“) [wenn nicht pl1_tobias_seen]
 - $pl_enc ← (Motor/Hülle oder nie gesetzt)
@@ -200,7 +201,7 @@ Wärmer und persönlicher als Pause 1; Ranas Verletzlichkeit steht im Zentrum.
 - Rowan erfährt gideon_x_dorm („He lives in the Spectral Tower.“) — wenn !s.flags["met_" + id] (`pl2_gideon`)
 - … und 57 weitere
 
-**Figuren (Anzahl Redezeilen):** nathan (12), pippa (12), freddie (12), rana (9), tomi (9), livvie (7), hedda (7), leona (7), gideon (7), sammy (6), trixie (6), maisie (6), jessica (6), baylee (5), inya (4), eberhart (4), sunny (4), fiona (4), rox (3), dmitri (3), freya (3), tobias (3), noor (3), anni (3), eloise (2), branden (2), georgie (2), magnus (2), ashton (2)
+**Figuren (Anzahl Redezeilen):** nathan (12), pippa (12), freddie (12), rana (9), tomi (9), livvie (7), hedda (7), maisie (7), leona (7), gideon (7), sammy (6), trixie (6), jessica (6), baylee (5), inya (4), eberhart (4), sunny (4), fiona (4), rox (3), dmitri (3), freya (3), tobias (3), noor (3), anni (3), eloise (2), branden (2), georgie (2), magnus (2), ashton (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `pl_rox_asked` → `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“)
@@ -209,7 +210,7 @@ Wärmer und persönlicher als Pause 1; Ranas Verletzlichkeit steht im Zentrum.
 - weiß `livvie_2` („She is here on a one-year scholarship and has to find next year's tui…“) → `meet_livvie` (Tag 1, „Livvie zählt Zimtschnecken“), `q_livvie_start` (Tag 24–52, „Two Columns I – Der Brief am Postfenster“), Freetime livvie
 - weiß `hedda_4` („She starts a new petition roughly every week and actually collects th…“) → Freetime teobalt
 - weiß `hedda_x_keeps_petitions` („She keeps every petition; somebody has to.“) → Freetime hedda
-- weiß `maisie_x_humming_box` („She warned the staff that the junction box at Dome 2 hums flat, and n…“) → Freetime maisie
+- weiß `maisie_x_humming_box` („She warned the staff that the junction box at Dome 2 hums flat, and n…“) → `placement_r3` (Tag 1, „Placement Runde 3“), Freetime maisie
 - weiß `leona_13` („She is devoted to classic detective novels (Agatha Christie, S. S. va…“) → Freetime leona
 - `pl2_eloise` → Logik in 47-placement-afternoon.js
 - `pl2_eberhart` → Freetime eberhart, Logik in 47-placement-afternoon.js

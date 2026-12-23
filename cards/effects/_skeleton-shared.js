@@ -21,6 +21,7 @@
 //      without needing its own special case.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const SKELETON_ARCHETYPE = 'Skeletons';
 
@@ -103,7 +104,7 @@ function getFreeSupportZonesAcrossHeroes(engine, playerIdx) {
     const heroLabel = hero?.name
       ? (hero.hp <= 0 ? `${hero.name} (KO)` : hero.name)
       : `Column ${hi + 1}`;
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < kreaturZonenZahl(ps.supportZones?.[hi]); si++) {
       if (((ps.supportZones?.[hi] || [])[si] || []).length === 0) {
         zones.push({ heroIdx: hi, slotIdx: si, label: `${heroLabel} — Slot ${si + 1}` });
       }

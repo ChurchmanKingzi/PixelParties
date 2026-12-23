@@ -30,9 +30,9 @@ Zwei kurze Torwächter-Zeilen, pedantisch (Teobalt) und ruhig-fürsorglich (Tavi
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~81 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `nm_fig_teobalt` — 53-night-market.js:306 · ~56 Wörter
-- `nm_fig_tavita` — 53-night-market.js:309 · ~25 Wörter
+**Code-Szenen** (2, zusammen ~84 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `nm_fig_teobalt` — 53-night-market.js:356 · ~59 Wörter
+- `nm_fig_tavita` — 53-night-market.js:359 · ~25 Wörter
 
 **Auslöser:**
 - Platz `main_gate` (teobalt) → `nm_fig_teobalt`

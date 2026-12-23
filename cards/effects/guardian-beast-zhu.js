@@ -28,11 +28,11 @@ const { ablageLoeschKostenMoeglich } = require('./_guardian-beasts-shared');   /
 const CARD_NAME = 'Guardian Beast Zhu';
 const PER_PILE_COST = 8;
 const REQUIRED_UNIQUE_GBS = 3;
-const ONCE_PER_GAME_KEY = '_guardianBeastZhuUsed';
 
 module.exports = {
   activeIn: ['support'],
   creatureEffect: true,
+  oncePerGameEffect: true, oncePerGameEffectKey: 'guardian-beast-zhu',   // „only once per game": die Engine sperrt und stempelt, auch wenn die Aktivierung negiert wird
 
   canSummon: canSummonGuardianBeast,
   inherentAction: (gs, pi) => inherentActionForFirstSummon(gs, pi),
@@ -49,7 +49,7 @@ module.exports = {
   cpuMeta: {
     oncePerGameSpend: {
       spent(engine, pi) {
-        return !!engine.gs?.[ONCE_PER_GAME_KEY]?.[pi];
+        return engine.oncePerGameEffectUsed(pi, module.exports, CARD_NAME);
       },
       cost: 200,
     },
@@ -61,7 +61,7 @@ module.exports = {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     const gs = engine.gs;
-    if (gs[ONCE_PER_GAME_KEY]?.[pi]) return false; // once per game per player
+    if (engine.oncePerGameEffectUsed(pi, module.exports, CARD_NAME)) return false;
     const ownDp = gs.players[pi]?.discardPile || [];
     const oppDp = gs.players[engine.opponentOf(pi)]?.discardPile || [];
     if (ownDp.length < PER_PILE_COST || oppDp.length < PER_PILE_COST) return false;
@@ -219,8 +219,7 @@ module.exports = {
     }
 
     // ── Step 4: stamp once-per-game + skip-next-turn flags. ──────
-    if (!gs[ONCE_PER_GAME_KEY]) gs[ONCE_PER_GAME_KEY] = {};
-    gs[ONCE_PER_GAME_KEY][pi] = true;
+    engine.markOncePerGameEffect(pi, module.exports, CARD_NAME);
     opp._skipNextTurn = true;
     engine.log('guardian_beast_zhu_skip', {
       player: own.username, opp: opp.username, deleted: deleted.length,

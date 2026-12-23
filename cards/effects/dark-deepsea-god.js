@@ -66,6 +66,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, hasNumericCreatureLevel } = require('./_hooks');
+const { loadCardEffect } = require('./_loader');
 const { returnSupportCreatureToHand, fireReturnedBatch } = require('./_deepsea-shared');
 
 const CARD_NAME = 'Dark Deepsea God';
@@ -87,6 +88,12 @@ const SACRIFICE_SPEC = {
   returnsToHand: true,   // W16b: Tribut = Rückgabe auf die Hand, kein Besiegen — geliehene (`_stealImmortal`) Kreaturen bleiben zulässig
 };
 
+/**
+ * „not summoned this turn" — Ausnahme per Karten-Vertrag (`isDeepseaBounceableSameTurn`, Infected Squirrel: „You may add this Creature back to your hand for the effect
+ * of a ‚Deepsea' Creature from your hand the turn it was summoned"). Der Preis (`locksSummonsWhenBouncedSameTurn`) steht in den Kosten-Daten (`lockSummonsAfter`).
+ */
+const _tributZugOk = (inst, turn) => (inst?.turnPlayed || 0) !== turn || !!loadCardEffect(inst?.name)?.isDeepseaBounceableSameTurn;
+
 function _collectTributeCandidates(engine, playerIdx, selfId) {
   let cs = engine.getSacrificableCreatures(playerIdx);
   if (selfId != null) cs = cs.filter(c => c.inst.id !== selfId);
@@ -97,7 +104,7 @@ function _collectTributeCandidates(engine, playerIdx, selfId) {
   // like Sacrifice to Divinity sacrifice anything you control), so
   // DDG enforces it here.
   const currentTurn = engine.gs.turn || 0;
-  cs = cs.filter(c => c.inst.turnPlayed !== currentTurn);
+  cs = cs.filter(c => _tributZugOk(c.inst, currentTurn));
   // Der Tribut zaehlt Levels zusammen — Artifact Creatures haben keins (Als Ruling 9.10.).
   cs = cs.filter(c => hasNumericCreatureLevel(engine.getEffectiveCardData(c.inst) || engine._getCardDB()[c.inst.name]));
   return cs;
@@ -140,6 +147,11 @@ function _landingAllowed(engine, pi, inst, verfuegbar) {
 async function _fireAoEAsSource(engine, pi, sourceInst, isCopy) {
   const gs = engine.gs;
   const ps = gs.players[pi];
+  // Läuft außerhalb des Hook-Verteilers (`beforeSummon`, Creepy Villager, Metamorphosis of Serket): „negate the effects of all Creatures" (The Creepy Clown of Heaven …) hier selbst prüfen.
+  if (engine.isCreatureEffectSuppressed(sourceInst)) {
+    engine.log('dark_deepsea_god_negated', { player: ps?.username });
+    return;
+  }
   if (!engine.claimHOPT('ddg_aoe', pi)) {
     engine.log('dark_deepsea_god_repeat', {
       player: ps?.username,
@@ -252,6 +264,9 @@ async function _zahleTribut(ctx) {
   const pi = ctx.cardOwner;
   const ps = gs.players[pi];
   if (!ps) return false;
+  // „… into the same Support Zone" (Shapeshift, Deepsea Castle, Deepsea Encounter, Divine Gift of the Deepsea, Garius): der Tribut wird normal bezahlt, den Platz gibt der
+  // Effekt vor (Spielgestalter 22.12.2026: „immer in exakt derselben Support Zone") — also keine Wahl des Landeplatzes.
+  const feste = !!ctx._festeZone;
   const candidates = _collectTributeCandidates(engine, pi, ctx.card?.id);
   if (!engine.hasValidSacrificeSet(candidates, SACRIFICE_SPEC.minCount, 0, SACRIFICE_SPEC.minSumLevel)) {
     engine.log('ddg_fizzle', { reason: 'no_valid_tribute' });
@@ -289,7 +304,7 @@ async function _zahleTribut(ctx) {
         + (hatStapel ? ' In a shared zone you may return just some of its Creatures.' : ''),
       confirmLabel: '🌊 Confirm Tribute',
       confirmClass: 'btn-danger',
-      cancellable: true,
+      cancellable: true, cpuZahlt: feste,
       maxTotal: targets.length,
       minRequired: hatStapel ? 1 : SACRIFICE_SPEC.minCount,   // W19a: ein Stapel-Ziel zaehlt fuer mehrere Kreaturen (unten nachgeprueft)
       minSumLevel: SACRIFICE_SPEC.minSumLevel,
@@ -308,7 +323,7 @@ async function _zahleTribut(ctx) {
     chosenInsts = chosenTargets.flatMap(t => t._gewaehlt);
     const sumLvl = chosenInsts.reduce((s, i) => s + (levelVon.get(i.id) || 0), 0);
     const gewaehlteIds = new Set(chosenInsts.map(i => i.id));
-    const hatLandeplatz = chosenTargets.some(t => _landingAllowed(engine, pi, t.cardInstance, gewaehlteIds));
+    const hatLandeplatz = feste || chosenTargets.some(t => _landingAllowed(engine, pi, t.cardInstance, gewaehlteIds));
     const _nurPlatz = typeof engine._landeplatzNur === 'function';   // Serket: ohne Tribut in einer erlaubten Zone gibt es keinen Landeplatz → neu fragen
     if (chosenInsts.length >= SACRIFICE_SPEC.minCount && sumLvl >= SACRIFICE_SPEC.minSumLevel && (hatLandeplatz || (!teilGewaehlt && !_nurPlatz))) break;
     // Ohne Teilwahl wie bisher: abgebrochen. Mit Teilwahl hat der Spieler die Bedingungen u. U. nur wegen der Teilmenge verfehlt
@@ -323,7 +338,7 @@ async function _zahleTribut(ctx) {
   // W19a: eine Zone mit mehreren Karten (Alice) ist Landeplatz, wenn alle ihre Insassen gewaehlt sind (einmal je Zone anbieten).
   const gewaehlteIds = new Set(chosenInsts.map(i => i.id));
   const zones = [];
-  for (const t of chosenTargets) {
+  for (const t of feste ? [] : chosenTargets) {
     if (!_landingAllowed(engine, pi, t.cardInstance, gewaehlteIds)) continue;
     if (zones.some(z => z.heroIdx === t.heroIdx && z.slotIdx === t.slotIdx && (z.owner ?? pi) === t.owner)) continue;
     const hero = gs.players[t.owner]?.heroes?.[t.heroIdx];
@@ -334,8 +349,8 @@ async function _zahleTribut(ctx) {
       label: `${hero?.name || 'Hero'} — ${namen} (Slot ${t.slotIdx + 1})`,
     });
   }
-  if (zones.length === 0) return false;
-  const zonePick = await ctx.promptZonePick(zones, {
+  if (zones.length === 0 && !feste) return false;
+  const zonePick = feste ? { heroIdx: -1, slotIdx: -1 } : await ctx.promptZonePick(zones, {
     title: `${CARD_NAME} — Rise From`,
     description: `Pick which tributed Support Zone ${CARD_NAME} rises into.`,
     cancellable: true,
@@ -344,7 +359,7 @@ async function _zahleTribut(ctx) {
   const landSeite = zonePick.owner ?? pi;   // Styx 28.9.: physische Seite
   const _istLandung = (t) => t.heroIdx === zonePick.heroIdx && t.slotIdx === zonePick.slotIdx
     && t.owner === landSeite;
-  if (!zones.some(z => z.heroIdx === zonePick.heroIdx && z.slotIdx === zonePick.slotIdx
+  if (!feste && !zones.some(z => z.heroIdx === zonePick.heroIdx && z.slotIdx === zonePick.slotIdx
     && (z.owner ?? pi) === landSeite)) return false;
 
   // ── Step 3: bounce every chosen Creature back to hand ────────────
@@ -358,6 +373,7 @@ async function _zahleTribut(ctx) {
   // ★ Welle 10 (Al, R3 / A02-deepsea-16): „returning 2 or more Creatures" ist EIN Rückgabe-Ereignis — Siphem/Teppes/Analyzer/Gatherer
   // reagieren einmal (nicht je Kreatur); Blood Moon zählt weiter je Kreatur (liest `returnedInsts`).
   const batch = [];
+  const lockSummonsAfter = chosenInsts.some(i => (i.turnPlayed || 0) === (gs.turn || 0) && !!loadCardEffect(i.name)?.locksSummonsWhenBouncedSameTurn);
   for (const inst of others) {
     if (!inst) continue;
     await returnSupportCreatureToHand(engine, inst, CARD_NAME, { toPlayer: pi, batch, sourceOwner: pi, kosten: true });   // W71b: Tribut = Kosten, kein Monia-Fenster
@@ -371,6 +387,7 @@ async function _zahleTribut(ctx) {
   return {
     heroIdx: zonePick.heroIdx, slotIdx: zonePick.slotIdx, landSeite,
     tributed: chosenInsts.map(i => i.name),
+    lockSummonsAfter,
   };
 }
 
@@ -429,7 +446,7 @@ module.exports = {
     const turn = engine.gs?.turn || 0;
     return engine.canSatisfySacrifice(ctx.cardOwner, {
       ...SACRIFICE_SPEC,
-      filter: (c) => (c.inst?.turnPlayed || 0) !== turn,
+      filter: (c) => _tributZugOk(c.inst, turn),
     }, ctx.card?.id);
   },
 
@@ -437,7 +454,7 @@ module.exports = {
     const turn = engine.gs?.turn || 0;
     return engine.canSatisfySacrifice(pi, {
       ...SACRIFICE_SPEC,
-      filter: (c) => (c.inst?.turnPlayed || 0) !== turn,
+      filter: (c) => _tributZugOk(c.inst, turn),
     }, null)
       && (() => { const cs = _collectTributeCandidates(engine, pi, null); const ids = new Set(cs.map(c => c.inst.id)); return cs.some(c => _landingAllowed(engine, pi, c.inst, ids)); })();   // W17a/W19a: es muss eine freiwerdende Zone geben
   },
@@ -502,9 +519,11 @@ module.exports = {
     // W4b: Normalweg — der Tribut ist schon vor dem Reaktionsfenster bezahlt (`paySummonCost`); sonst jetzt.
     const kosten = ctx._summonKosten || await _zahleTribut(ctx);
     if (!kosten) return false;
+    if (ctx._festeZone) return true;   // der Effekt legt DDG in seine Zone, Auftritt und Schaden laufen dann in `onPlay`
     const zonePick = { heroIdx: kosten.heroIdx, slotIdx: kosten.slotIdx };
     const landSeite = kosten.landSeite;
     const chosenTargetsNamen = kosten.tributed;
+    const sperren = () => { if (kosten.lockSummonsAfter) ps.summonLocked = true; };   // Infected Squirrel: erst nach der eigenen Landung
 
     // ── Step 4: start the manifest, then wait to the midpoint ───────
     engine._broadcastEvent('dark_deepsea_god_manifest', { owner: pi });
@@ -519,7 +538,7 @@ module.exports = {
       fireHooks: true,
       ...(landSeite !== pi ? { heldSeite: landSeite } : {}),   // Styx 28.9.
     });
-    if (!result) return false;
+    if (!result) { sperren(); return false; }
 
     // ── Step 6: wait the remaining half of the animation ────────────
     await engine._delay(MANIFEST_HALF_MS);
@@ -528,6 +547,7 @@ module.exports = {
     await _fireAoEAsSource(engine, pi, result.inst, /*isCopy*/ false);
 
     // ── Step 9: server skips summonCreature ─────────────────────────
+    sperren();
     ps._placementConsumedByCard = CARD_NAME;
     engine.log('ddg_summon', {
       player: ps.username,
@@ -539,11 +559,22 @@ module.exports = {
     return false;
   },
 
-  // onPlay is intentionally a no-op. The manifest + damage sequence is
+  // onPlay is a no-op on the card's own path. The manifest + damage sequence is
   // orchestrated inside beforeSummon so we can appear the card ON the
   // board in the middle of its entrance animation — placing DDG fires
   // this hook at the animation midpoint, and we explicitly don't want
   // it to spawn a second animation / extra damage (e.g. via Blood Moon
   // under the Sea's retrigger, which would pass through here).
-  hooks: {},
+  // Ausnahme `_festeZone`: ein Effekt hat DDG gegen regulär bezahlten Tribut in eine
+  // feste Zone gelegt („When this Creature is played, deal 150 damage …").
+  hooks: {
+    onPlay: async (ctx) => {
+      if (!ctx._festeZone || ctx.playedCard?.id !== ctx.card?.id) return;
+      const engine = ctx._engine;
+      engine._broadcastEvent('dark_deepsea_god_manifest', { owner: ctx.cardOwner });
+      engine._broadcastEvent('hero_announcement', { text: `${CARD_NAME} awakens!` });
+      await engine._delay(2 * MANIFEST_HALF_MS);
+      await _fireAoEAsSource(engine, ctx.cardOwner, ctx.card, false);
+    },
+  },
 };

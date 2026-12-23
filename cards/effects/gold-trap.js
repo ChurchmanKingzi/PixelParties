@@ -52,6 +52,8 @@
 
 const CARD_NAME = 'Gold Trap';
 
+const { cardinalNameImmun } = require('./_cardinal-shared');
+
 module.exports = {
   isSurprise: true,
   surpriseResourceGainTrigger: true,
@@ -85,7 +87,9 @@ module.exports = {
     // is true through the entire activation, so the inner call's
     // `_checkSurpriseOnResourceGain` bails immediately and no
     // infinite loop is possible.
-    if (amount > 0) {
+    // Die Umleitung betrifft den SPIELER, der das Gold bekäme: Balloons („… or yourself would be affected by an opponent's Surprise") kommt vorher dran — dann behält er sein Gold.
+    const geschuetzt = await engine.spielerBetroffenFenster(triggerInfo.activatorIdx);
+    if (amount > 0 && !geschuetzt) {
       await engine.actionGainGold(pi, amount);
     }
 
@@ -102,6 +106,7 @@ module.exports = {
         if (!inst) continue;
         if (inst.faceDown) continue;
         if (inst.counters?.immovable) continue;
+        if (inst.counters?._cardinalImmune || cardinalNameImmun(engine, inst)) continue;   // „unaffected by all cards and effects“ (Cardinal Beasts, Hot Skull Potato …)
         if (borisGegner >= 0 && engine.kartenBesitzerVon(inst) === borisGegner) { borisGeschuetzt++; continue; }
         targets.push(t);
       }
@@ -124,9 +129,7 @@ module.exports = {
       if (picked && picked.length > 0) {
         const target = targets.find(t => t.id === picked[0]);
         if (target?.cardInstance) {
-          const tCtrl = target.cardInstance.controller ?? target.cardInstance.owner;
-          await engine._triggerGateCheck(tCtrl, CARD_NAME);
-          if (engine._isGateShielded(tCtrl)) {
+          if (await engine.supportKarteGeschuetzt(target.cardInstance, CARD_NAME, pi)) {   // auch Cool Birthday Girl Monia
             engine.log('gold_trap_bounce_blocked', {
               card: target.cardInstance.name, reason: 'Defending the Gate',
             });
@@ -137,6 +140,7 @@ module.exports = {
       }
     }
 
+    if (geschuetzt) { engine.sync(); return null; }
     engine.log('gold_trap_redirect', {
       player: engine.gs.players[pi]?.username,
       from: engine.gs.players[triggerInfo.activatorIdx]?.username,
@@ -159,7 +163,7 @@ module.exports = {
  * via `actionAddCardToHand`.
  */
 async function _bounceCreatureToHand(engine, inst, trapperIdx) {
-  const fromOwner   = inst.owner;
+  const fromOwner   = engine.physicalSide(inst);   // Brettseite: Elusive Hind & Co. liegen nicht auf der Seite ihres Besitzers
   const fromHeroIdx = inst.heroIdx;
   const fromSlot    = inst.zoneSlot;
   const cardName    = inst.name;
@@ -178,6 +182,7 @@ async function _bounceCreatureToHand(engine, inst, trapperIdx) {
     card: inst, leavingCard: inst,
     fromZone: 'support', fromOwner, fromHeroIdx,
     fromZoneSlot: fromSlot, toZone: 'hand',
+    source: { name: CARD_NAME, owner: trapperIdx }, sourceOwner: trapperIdx,   // Verursacher (`entferntVon`: Shroomasaur, Bluff)
     _skipReactionCheck: true,
   });
 

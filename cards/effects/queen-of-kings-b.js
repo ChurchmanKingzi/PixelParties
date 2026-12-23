@@ -18,24 +18,16 @@
 //    durch den Gegner gar nicht erst an (Als Ruling 6.9., Frage 18).
 //  • CPU: `cpuMeta.boardAliasNames` — fuer den Synergie-Kanal zaehlt die
 //    Queen als alle drei Namen (Al 7.9.).
-//  • „You can only summon 1 Queen of Kings per turn" steht auf [W],
-//    gilt aber der Familie — beide Farben teilen `canSummon` + Stempel.
+//  • „You can only summon 1 Queen of Kings per turn" steht nur auf [W] und
+//    gilt nur für [W] (Spielgestalter 22.12.2026) — hier keine Grenze.
 // ═══════════════════════════════════════════
-const { QUEEN, KNIGHT, BISHOP, ROOK, boardOfKingsOnBoard, ofKingsCpuAnswer } = require('./_of-kings-shared');
+const { KNIGHT, BISHOP, ROOK, boardOfKingsOnBoard, ofKingsCpuAnswer } = require('./_of-kings-shared');
 
 const CARD_NAME = 'Queen of Kings [B]';
-const summonedKey = (pi) => `ofkings-summoned:${QUEEN}:${pi}`;
 
 module.exports = {
-  // Jungle Moat (`_jungle-shared.js`): das `onPlay` dieser Creature stempelt nur eine DAUERWIRKUNG und ist kein Einsatz-Effekt — Moat verschiebt es nicht auf den Tod.
-  moatIgnoriert: true,
   cpuResponse(engine, kind, payload) { return ofKingsCpuAnswer(engine, kind, payload); },
   activeIn: ['support'],
-
-  canSummon(ctx) {
-    const gs = ctx._engine.gs;
-    return gs.hoptUsed?.[summonedKey(ctx.cardOwner)] !== gs.turn;
-  },
 
   protectsCreatureEffects(engine, inst, guard) {
     return guard.zone === 'support' && inst.id !== guard.id
@@ -46,15 +38,6 @@ module.exports = {
     boardAliasNames(engine, inst) {
       void boardOfKingsOnBoard;
       return inst?.zone === 'support' ? [KNIGHT, BISHOP, ROOK] : [];
-    },
-  },
-
-  hooks: {
-    onPlay: async (ctx) => {
-      if (ctx.playedCard?.id !== ctx.card.id || ctx.card.zone !== 'support') return;
-      const gs = ctx._engine.gs;
-      if (!gs.hoptUsed) gs.hoptUsed = {};
-      gs.hoptUsed[summonedKey(ctx.cardOwner)] = gs.turn;
     },
   },
 };

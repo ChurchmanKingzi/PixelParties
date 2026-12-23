@@ -80,6 +80,8 @@ module.exports = {
 
   oncePerGame: true,
   oncePerGameKey: ONCE_PER_GAME_KEY,
+  // Auch eine negierte/fizzelnde Prüfung ist abgelegt (Spielgestalter 22.12.2026): der Riegel „keine weiteren Attacks/Spells" gilt, und sie zählt für The Final Trial.
+  onFizzledPlay: ({ gs, pi }) => { stampTrialLock(gs, pi); },
 
   // Symmetric Attack/Spell lock (mirrors Trial of Coolness): the turn
   // must be Trial-or-nothing — refuse if an Attack/Spell already ran.
@@ -125,6 +127,16 @@ module.exports = {
         return;
       }
 
+      // Reaktionsfenster „a Spell that would affect targets you control" (MOE Shield …) — kein Schaden, die getroffenen Creatures stehen fest. Idas Einzelwahl hat es schon geöffnet.
+      if (!(idaEinzel && creatures.length === 1)) {
+        const fenster = await engine.preDamageMultiTargetWindow(ctx.card, creatures.map(i => ({
+          type: 'creature', owner: engine.physicalSide(i), heroIdx: i.heroIdx, slotIdx: i.zoneSlot, cardName: i.name,
+        })), { dealsDamage: false, damageType: 'destruction_spell' });
+        if (fenster?.effectNegated) return;   // der Riegel der Prüfung bleibt (sie ist abgelegt)
+        creatures = creatures.filter(i => i.zone === 'support');
+        if (creatures.length === 0) { engine.sync(); return; }
+      }
+
       // ── Blood-red hearts bloom on every affected Creature ──
       for (const inst of creatures) {
         engine._broadcastEvent('play_zone_animation', {
@@ -145,6 +157,8 @@ module.exports = {
       // ★ v1057 („Enhanced Guard Dog"): Zerstoerungs-Klammer.
       engine.beginDestroyScope(creatures.length, creatures);   // W78: die Opfer sind todgeweiht (Infallible Oracle Pythia darf keines opfern)
       try {
+        // Ein Schlag: Brett-Schutz nach dem Stand davor, alle Niederlagen zusammen gemeldet.
+        await engine.mitSchutzVorab(creatures, source, () => engine._mitNiederlagenSammler(async () => {
         for (const inst of creatures) {
           // Still a live support Creature? (an earlier death-trigger in
           // this same loop could have removed it.)
@@ -153,6 +167,7 @@ module.exports = {
           await engine.actionDestroyCard(source, inst);
           defeated++;
         }
+        }));
       } finally { engine.endDestroyScope(); }
 
       engine.log('trial_of_dominance', { player: ps.username, defeated });

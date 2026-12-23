@@ -48,7 +48,7 @@ module.exports = {
     // Kreaturentod beider Seiten (Als Report: Dauer-Prompt, Fizzle).
     if ((deathInfo.controller ?? deathInfo.owner) !== pi) return false;
     if (gs.hoptUsed?.[key(pi)] === gs.turn) return false;
-    if (!zoneFree(engine, pi, deathInfo.heroIdx, deathInfo.zoneSlot)) return false;
+    if (!zoneFree(engine, deathInfo.seite ?? pi, deathInfo.heroIdx, deathInfo.zoneSlot)) return false;
     return collectHandAndDeck(engine, pi, isPawn).length > 0;
   },
 
@@ -58,7 +58,7 @@ module.exports = {
     gs.hoptUsed[key(pi)] = gs.turn;
     // v1360: schon beim Aufloesen belegt (ein frueherer Listener desselben
     // Todes) → sichtbar fizzeln statt einer Auswahl, die ins Leere laeuft.
-    if (!zoneFree(engine, pi, deathInfo.heroIdx, deathInfo.zoneSlot)) {
+    if (!zoneFree(engine, deathInfo.seite ?? pi, deathInfo.heroIdx, deathInfo.zoneSlot)) {
       await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' });   // v1360
       return;
     }
@@ -69,8 +69,8 @@ module.exports = {
       confirmLabel: '♟ Place!',
     });
     if (!pick) { await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'no_target' }); return; }   // v1360
-    if (!zoneFree(engine, pi, deathInfo.heroIdx, deathInfo.zoneSlot)) { await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' }); return; }   // v1360
-    const inst = await placeFromHandOrDeck(engine, pi, pick, deathInfo.heroIdx, deathInfo.zoneSlot, CARD_NAME);
+    if (!zoneFree(engine, deathInfo.seite ?? pi, deathInfo.heroIdx, deathInfo.zoneSlot)) { await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' }); return; }   // v1360
+    const inst = await placeFromHandOrDeck(engine, pi, pick, deathInfo.heroIdx, deathInfo.zoneSlot, CARD_NAME, deathInfo.seite ?? pi);
     if (!inst) await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'place_refused' });   // v1360
     engine.log('pawn_chain', { player: gs.players[pi]?.username, placed: pick.name, from: pick.source, ok: !!inst });
     engine.sync();

@@ -81,12 +81,14 @@
 
 const CARD_NAME = 'The Stormblade';
 
-const { trefferHooks } = require('./_affected-shared');
+const { trefferHooks, hooksVereint } = require('./_affected-shared');
+const { zweiterAutoLauf } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
 const { usesLeft, spendUse } = require('./_charges');
 
 // Einheitszaehler fuer „once per turn" (v417). Traeger ist die Instanz.
 const ZAEHLER = { key: 'StormbladeCycle', max: 1 };
 const { handlungsHooks } = require('./_action-shared');
+const { nurAlsAusloesung, mischFenster } = require('./_misch-trigger-shared');
 
 /** Die Ausruestung, sofern sie wirklich an einem Helden haengt. */
 function ausruestung(ctx) {
@@ -110,9 +112,10 @@ function traegerHeld(ctx) {
  * @param {'action'|'hit'} anlass  'action' → Auswahl (any number),
  *                            'hit' → die GANZE Hand
  * @param {number} klingenSeite  Besitzer der Klinge (fuer den Auftritt)
+ * @param {number} [heroIdx]  Platz des Traegers (Kettenfenster des eigenen Zyklus)
  * @returns {boolean} ob der Zyklus wirklich lief
  */
-async function sturmzyklus(engine, pi, anlass, klingenSeite) {
+async function sturmzyklus(engine, pi, anlass, klingenSeite, heroIdx = -1) {
   const ps = engine.gs.players[pi];
   if (!ps) return false;
   // ★ Leere Hand → gar kein Ausloesen (Als Ruling).
@@ -151,14 +154,16 @@ async function sturmzyklus(engine, pi, anlass, klingenSeite) {
         cancellable: false,
       });
       const gewaehlt = Array.isArray(wahl?.selectedCards) ? wahl.selectedCards : [];
-      // Von hinten nach vorn, damit die Indizes stabil bleiben.
-      const gewSortiert = [...gewaehlt].sort((x, y) => y.handIndex - x.handIndex);
-      namen = gewSortiert.map(k => k.cardName);
-      plaetze = gewSortiert.map(k => k.handIndex);
-      if (namen.length === 0) {
+      if (gewaehlt.length === 0) {
         engine.log('stormblade_cycle', { player: ps.username, returned: 0, anlass });
         return true;          // 0 gewaehlt: ausgeloest, nichts zu tun
       }
+      // Kettenfenster (No Retreat!). Der Treffer-Zyklus oeffnet keines fuer den Getroffenen: dort mischt der GEGNER des Klingenbesitzers seine Hand,
+      // No Retreat! antwortet nur auf Effekte, mit denen der Aktivierende die EIGENEN Karten zurueckmischt.
+      const gewSortiert = await mischFenster(engine, CARD_NAME, pi, heroIdx, gewaehlt);
+      if (!gewSortiert || gewSortiert.length === 0) return true;   // negiert: „once per turn" ist verbraucht
+      namen = gewSortiert.map(k => k.cardName);
+      plaetze = gewSortiert.map(k => k.handIndex);
     } else {
       namen = waehlbar;       // Treffer: die ganze (mischbare) Hand
       plaetze = waehlbarPlaetze;
@@ -205,13 +210,13 @@ module.exports = {
    * Heroes at a time." — anders als bei Wanted Poster (je Held) zaehlt
    * hier die GANZE eigene Seite.
    */
-  canEquipToHero(gs, playerIdx, heroIdx, engine) {
+  canEquipToHero(gs, playerIdx, heroIdx, engine, opts = {}) {
     // Als Vorgabe 29.9.: „your Heroes" = alle Helden, die der Ausruester
     // gerade kontrolliert, geliehene eingeschlossen (`playerIdx` ist die
     // Spalte des Zielhelden). Nur Anlege-Sperre, kein Abwurfzwang.
     if (engine?.kopienAnKontrolliertenHelden) {
       const ich = heroIdx != null ? engine.kontrolleurVonHeld(playerIdx, heroIdx) : playerIdx;
-      return engine.kopienAnKontrolliertenHelden(ich, c => c.name === CARD_NAME) === 0;
+      return engine.kopienAnKontrolliertenHelden(ich, c => c !== opts.ausser && c.name === CARD_NAME) === 0;
     }
     for (const heldenZonen of (gs.players[playerIdx]?.supportZones || [])) {
       for (const slot of (heldenZonen || [])) {
@@ -221,34 +226,39 @@ module.exports = {
     return true;
   },
   activeIn: ['hand', 'support'],
+  bypassDeadHeroFilterHooks: ['afterDamage'],   // Spielgestalter 23.12.2026: auch der tödliche Treffer ist ein Treffer (der Gegner mischt)
 
   // Mischt die Hand ins Deck — dieselbe Kennzeichnung wie Elana, damit
   // „No Retreat!" und Distracting Crystal greifen koennen.
   shufflesFromHandOrDiscardIntoDeck: true,
+  shufflesIntoDeckIf: nurAlsAusloesung,   // No Retreat!: der ausgelöste Zyklus mischt, das Ausrüsten nicht (Spielgestalter 23.12.2026)
 
-  hooks: {
+  hooks: hooksVereint(
     // ── 1) Der ausgeruestete Held handelt ──────────────────────────
     // ★ v1156: `onAnyActionResolved` — feuert in JEDEM Aktionspfad, auch
     // fuer inhaerente Zusatzaktionen (Quick Attack), die `onActionUsed`
     // ueberspringt. Heldeneffekte kommen hier nur mit Aktionskosten an.
     // v1157: auch Reaktionen dieses Helden (`_action-shared.js`) — seit
     // v1158 ohnehin nur in der eigenen Action Phase und einmal pro Runde.
-    ...handlungsHooks(async (ctx) => {
+    handlungsHooks(async (ctx) => {
       const held = traegerHeld(ctx);
       if (!held) return;
-      if (ctx.playerIdx !== held.owner) return;
-      if (ctx.heroIdx !== held.heroIdx) return;
       const engine = ctx._engine;
+      // Handelnder = Kontrolleur des Trägers; der handelnde Held steht auf der Brettseite der Klinge (ein übernommener Held am gleichen Platz drüben ist nicht der Träger).
+      if (ctx.playerIdx !== held.ich) return;
+      if ((ctx.heroOwner ?? ctx.playerIdx) !== engine.physicalSide(ctx.card)) return;
+      if (ctx.heroIdx !== held.heroIdx) return;
       // ★ v1158: „during YOUR Action Phase" — Phase 3 UND am Zug.
       if (engine.gs.currentPhase !== 3) return;
-      if (engine.gs.activePlayer !== held.owner) return;
+      if (engine.gs.activePlayer !== held.ich) return;
       // ★ v1158: „once per turn" — Einheitszaehler an der Instanz. Erst
       // zaehlen, wenn der Zyklus wirklich lief (leere Hand loest nicht
       // aus, Als Ruling 14.9.).
       const inst = ctx.card;
       if (usesLeft(inst, engine.gs, ZAEHLER) <= 0) return;
-      if (await sturmzyklus(engine, held.owner, 'action', held.owner)) {
+      if (await sturmzyklus(engine, held.ich, 'action', held.ich, held.heroIdx)) {
         spendUse(inst, engine.gs, ZAEHLER);
+        await zweiterAutoLauf(engine, inst, null, () => sturmzyklus(engine, held.ich, 'action', held.ich, held.heroIdx));
       }
     }),
 
@@ -256,9 +266,9 @@ module.exports = {
     // Alle VIER Wege auf einmal, aus dem gemeinsamen Helfer — Schaden,
     // Heilung, Status und Buff. Die Karte muss die vier Hook-Formen
     // nicht kennen.
-    ...trefferHooks(traegerHeld, async (ctx, verursacher) => {
+    trefferHooks(traegerHeld, async (ctx, verursacher) => {
       const held = traegerHeld(ctx);
       await sturmzyklus(ctx._engine, verursacher, 'hit', held?.owner);
     }),
-  },
+  ),
 };

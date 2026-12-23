@@ -27,6 +27,10 @@
 //  summon is "seen" by the board, but the summoned
 //  body is silent.
 //
+//  Diver Helmet: eine Creature in den Support Zones eines Helm-Heroes wird
+//  nicht negiert („unaffected by Areas"); wird der Helm später angelegt,
+//  endet die Negation sofort (`vonArea`, Spielgestalter 22.12.2026).
+//
 //  Gate (`canActivateAreaEffect`): activator must
 //  have a hand card to shuffle, a free Support
 //  Zone among their living Heroes, AND at least
@@ -34,7 +38,15 @@
 //  represented on their side.
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature, hasCardType, isArtifactCreature } = require('./_hooks');
+const { loadCardEffect } = require('./_loader');
+const { deckAusgangGesperrt } = require('./_pfad-shared');
+
+/** Kann `pi` die Area gerade nicht benutzen? Mischsperren (Hatusbal, Distracting Crystal), Decksperre (Knight of Kings [B]), gesperrte (zusätzliche) Aktionen (Kent …). */
+function gesperrt(engine, pi) {
+  return engine.shuffleBackIntoOwnDeckBlocked(pi, { fromHandOrDiscard: true }) || deckAusgangGesperrt(engine, pi)
+    || engine.areActionsBlocked(pi) || engine.zusatzaktionGesperrt(pi);
+}
+const { isSummonablePileCreature, hasCardType, isArtifactCreature, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'The Cosmic Depths';
 
@@ -49,7 +61,8 @@ function getOwnedCreatureLevels(engine, pi) {
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     if (isArtifactCreature(cd)) continue;   // kein Level (Als Ruling 9.10.) — taucht in der Stufen-Menge nicht auf
-    levels.add(cd.level ?? 0); // stufe-ok: Kreatur, kein Spell (nur Kreaturen)
+    if (cd.level == null) continue;         // stufe-ok: Kreatur, kein Spell — Tokens ohne Stufe (Invader Token) haben kein Level (Spielgestalter 22.12.2026)
+    levels.add(engine.kreaturLevelJetzt(inst));   // aktuelles Level (Unwarranted Burst of Courage, Rocky Slime)
   }
   return levels;
 }
@@ -86,7 +99,7 @@ function getEligibleHeroesForCreature(engine, pi, cd) {
   for (const { physOwner, heroIdx: hi } of engine.heroesControlledBy(pi)) {
     if (!canHeroSummon(engine, pi, hi, cd, physOwner)) continue;
     const zones = engine.gs.players[physOwner].supportZones?.[hi] || [[], [], []];
-    for (let zi = 0; zi < 3; zi++) {
+    for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
       if ((zones[zi] || []).length === 0) {
         out.push({ owner: physOwner, heroIdx: hi, slotIdx: zi });
       }
@@ -111,6 +124,7 @@ function getEligibleDeckCreatures(engine, pi, ownedLevels, excludeName) {
     if (excludeName && cn === excludeName) continue;
     const cd = cardDB[cn];
     if (!cd || !isSummonablePileCreature(cd)) continue;
+    if (loadCardEffect(cn)?.summonOnlyFromHand) continue;   // Ifrit
     if (ownedLevels.has(cd.level ?? 0)) continue; // stufe-ok: Kreatur, kein Spell (nur Kreaturen)
     // Must be summonable by at least one of the activator's living,
     // unfrozen / unstunned / unbound Heroes with the level + spell
@@ -150,6 +164,7 @@ module.exports = {
   // Tusca mitgelesen. Als Ruling 16.8.: der Krystall deckt NUR
   // Hand und Ablage ab — Brett/Loeschstapel ausdruecklich nicht.
   shufflesFromHandOrDiscardIntoDeck: true,   // Herkunft: Hand
+  shufflesIntoDeckIf: (gs, pi, engine, link) => !!link?.fromBoard,   // No Retreat!: der Area-Effekt mischt, das Ausspielen nicht
 
   activeIn: ['hand', 'area'],
   areaEffect: true,
@@ -172,6 +187,7 @@ module.exports = {
     const ps = engine.gs.players[activator];
     if (!ps) return false;
     if (!(ps.hand || []).length) return false;
+    if (gesperrt(engine, activator)) return false;
     // No need to pre-check "any free slot" separately — the eligible-
     // creatures helper now requires at least one capable hero with a
     // free slot, which subsumes the bare slot check.
@@ -186,7 +202,7 @@ module.exports = {
     const activator = ctx._activator ?? gs.activePlayer;
     if (activator == null || activator < 0) return false;
     const ps = gs.players[activator];
-    if (!ps) return false;
+    if (!ps || gesperrt(engine, activator)) return false;
 
     // ── Step 1: pick the hand card to shuffle back ───────────────────
     const eligibleHandIndices = ps.hand.map((_, i) => i);
@@ -202,14 +218,18 @@ module.exports = {
     });
     if (!pick || pick.cancelled || !pick.selectedCards?.length) return false;
     const shuffledName = pick.selectedCards[0].cardName;
-    const handIdx = ps.hand.indexOf(shuffledName);
+    // Die ANGEKLICKTE Kopie (bei gleichen Karten kann eine aufgedeckt oder gestohlen sein)
+    const klick = pick.selectedCards[0].handIndex;
+    const handIdx = Number.isInteger(klick) && ps.hand[klick] === shuffledName ? klick : ps.hand.indexOf(shuffledName);
     if (handIdx < 0) return false;
 
     // ── Step 2: shuffle it in ────────────────────────────────────────
     engine.takeFromPileSync(ps, 'hand', handIdx);
-    engine.returnToPile(ps, 'deck', shuffledName);
-    engine.shuffleDeck(activator, 'main');
+    const besitzer = engine.handKartenBesitzerPs(activator, shuffledName, handIdx);   // gestohlene Karte: ins Deck ihres Besitzers
+    engine.returnToPile(besitzer, 'deck', shuffledName);
+    engine.shuffleDeck(gs.players.indexOf(besitzer), 'main');
     engine.log('cosmic_depths_shuffle', { player: ps.username, card: shuffledName });
+    if (besitzer === ps) await engine.noteShuffledBack(activator, 1, CARD_NAME);
     engine.sync();
 
     // ── Step 3: build the filtered deck-Creature gallery ─────────────
@@ -300,12 +320,14 @@ module.exports = {
     // "summoned by a Cosmic card" (Invader) accept the placement.
     // Without these the canSummon gallery filter would let Invader in
     // but `beforeSummon` would then reject and the summon would fizzle.
+    const vorher = new Set(engine.cardInstances.map(i => i.id));
     const beforeOk = await engine._runBeforeSummon(chosenName, activator, heroPick.heroIdx, {
       _summonedByCosmic: true,
       _summonedBy: CARD_NAME,
       ...engine.deckHookExtras(),
     });
     let inst = null;
+    let selbstGelegt = false;   // die Karte hat sich in `beforeSummon` selbst gelegt (und ihre eigenen Hooks gefeuert)
     if (!beforeOk) {
       // Some cards (DDG, 500 Piranhas, etc.) place themselves inside
       // beforeSummon and signal it via `_placementConsumedByCard`. Pick
@@ -314,11 +336,12 @@ module.exports = {
       // the negation never lands and reactions never fire.
       if (ps._placementConsumedByCard === chosenName) {
         delete ps._placementConsumedByCard;
-        const matches = engine.cardInstances.filter(i =>
-          i.name === chosenName && i.zone === 'support'
-          && (i.controller ?? i.owner) === activator
-        );
-        inst = matches[matches.length - 1] || null;
+        // Die NEUE Instanz (500 Piranhas liegt beim Gegner). Die Karte kommt aus dem Deck, also muss sie dort auch weg.
+        inst = engine.cardInstances.filter(i => !vorher.has(i.id) && i.name === chosenName && i.zone === 'support').pop() || null;
+        await engine.deckEntnahme(ps, chosenName, { source: CARD_NAME });
+        engine.sync();
+        if (!inst) return true;   // Karte verbraucht, aber nicht gelandet
+        selbstGelegt = true;
       } else {
         // Cost cancelled / unpayable — fizzle cleanly. Shuffle stays
         // paid (HOPT remains consumed); same policy as `no_target`.
@@ -362,12 +385,24 @@ module.exports = {
       inst = summonRes.inst;
     }
     if (!inst) return true;
+    if (!selbstGelegt && await engine.eigenLandungNegiert(inst, activator)) return true;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
     await engine.actionNegateCreature(inst, CARD_NAME, {
       expiresAtTurn: gs.turn + 1,
       expiresForPlayer: engine.opponentOf(activator),
       selfInflicted: true,
+      vonArea: true,   // Diver Helmet (und Shipwrecked) schützt davor; kommt der Helm später, endet die Negation (Spielgestalter 22.12.2026)
     });
+    // Greift die Negation nicht (Diver Helmet …), wirken auch die eigenen On-Summon-Effekte der Creature.
+    if (!inst.counters?.negated && !selbstGelegt) {
+      await engine.runHooks('onPlay', {
+        _onlyCard: inst, playedCard: inst, cardName: chosenName,
+        zone: 'support', heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
+        _skipReactionCheck: true,
+        ...engine.deckHookExtras(),
+        _summonedByCosmic: true, _summonedBy: CARD_NAME,
+      });
+    }
 
     // Fire onCardEnterZone (without `_onlyCard`) so OTHER cards can
     // react — the negated creature's own hooks are filtered out

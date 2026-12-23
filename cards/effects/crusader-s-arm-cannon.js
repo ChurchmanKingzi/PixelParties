@@ -82,6 +82,8 @@ module.exports = makeCrusaderArtifact({
     // Kopie fuer Kopie abgeraeumt, mit Als Takt dazwischen (17.8.: „ein
     // etwas groesserer Delay zwischen ihnen").
     let abgeworfen = 0;
+    engine.beginDestroyScope(abilities.reduce((n, e) => n + (e.zoneKind === 'ability' ? (e.level || 1) : 1), 0));   // stufe-ok: Ability-Stapelstufe; mehrere Karten: kein Enhanced Guard Dog
+    try {
     for (const eintrag of abilities) {
       if (eintrag.zoneKind !== 'ability') continue;
       const hoehe = eintrag.level || 1;   // stufe-ok: Ability-Stapelstufe
@@ -97,6 +99,7 @@ module.exports = makeCrusaderArtifact({
       if (eintrag.zoneKind !== 'support' || !eintrag.cardInstance) continue;
       if (await engine.discardAbilityTopCopy(eintrag, { source: CARD_NAME, sourceOwner: pi })) abgeworfen++;
     }
+    } finally { engine.endDestroyScope(); }
     engine.log('crusader_arm_cannon_strip', {
       player: engine.gs.players[pi]?.username,
       hero: engine.gs.players[opferSeite]?.heroes?.[opferHeld]?.name,

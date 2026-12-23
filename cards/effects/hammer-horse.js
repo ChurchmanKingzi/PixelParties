@@ -6,7 +6,7 @@
 //
 //  Umsetzung: reiner Ersatzeffekt, zentral in der Engine (`_hammerHorseErsatz`, `_engine.js`), aufgerufen von den Hand-Abwurf-Primitiven
 //  `actionDiscardHandCard`, `actionDiscardCardsAnimated` (blind) und `actionPromptForceDiscard` — jeweils nur, wenn GENAU 1 Karte abgeworfen würde
-//  (nicht innerhalb eines Abwurf-Stapels/Batches mit mehreren Karten, nicht beim Handlimit, nicht beim Löschen/Millen). Das Skript trägt nur die Kennung.
+//  (bei offener Anzahl — `withDiscardBatch` — am Ende des Vorgangs, `_stapelEinzelabwurfErsetzen`, nicht beim Handlimit, nicht beim Löschen/Millen). Das Skript trägt nur die Kennung.
 //
 //  · Wer: der Kontrolleur der Horse (sie muss auf dem Brett stehen, aufgedeckt und wirksam: nicht negiert/unterdrückt) — „you would discard".
 //  · Limit: je Horse-Instanz bis zu 3× pro Zug (`counters._hammerHorse = { turn, n }`); mehrere Horses = jede ihr eigenes Limit.
@@ -22,5 +22,6 @@ module.exports = {
   activeIn: ['support'],
   // Passiver Ersatzeffekt: die Wirkung steckt in der Engine (`_hammerHorseErsatz`).
   replacesSingleDiscard: true,
+  shufflesIntoDeckIf: require('./_misch-trigger-shared').nurAlsAusloesung,   // No Retreat! kann den ausgelösten Mischeffekt negieren (nicht das Ausspielen)
   hooks: {},   // keine eigenen Hooks (der Loader verwirft Skripte ganz ohne Hooks/Flags)
 };

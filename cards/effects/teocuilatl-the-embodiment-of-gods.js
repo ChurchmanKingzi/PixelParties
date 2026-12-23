@@ -141,6 +141,7 @@ module.exports = {
     const pi = ctx.cardOwner;
     const hero = selbstVon(ctx);
     if (!hero?.name || hero.hp <= 0) return false;
+    if (require('./_gold-block-shared').goldGainWouldBeBlocked(engine, pi)) return false;   // Tuscan Aristocrat: das Opfer wäre verschenkt
     return kreaturMoeglich(engine, pi)
       || heldenZiele(engine, pi, hero).length > 0;
   },

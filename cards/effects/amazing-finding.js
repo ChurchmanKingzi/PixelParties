@@ -88,7 +88,7 @@ module.exports = {
           engine._broadcastEvent('mill_center_reveal', { owner: pi, cardNames: [name], dest: 'hand', revealMs: REVEAL_MS });
           engine.log('hand_card_revealed', { player: ps.username, card: name, by: CARD_NAME });
           await engine._delay(REVEAL_MS);
-          const ok = await engine.actionAddCardFromDeckToHand(pi, name, { source: CARD_NAME, reveal: false, _skipFlight: true });
+          const ok = await engine.actionAddCardFromDeckToHand(pi, name, { source: CARD_NAME, reveal: false, _skipFlight: true, _noKrates: true });   // oberste Karte aufgedeckt, keine Suche
           engine.sync();
           if (!ok) break;                   // Hand-/Such-Sperre: die Karte blieb oben liegen — nicht endlos weiter aufdecken
           artefakte.push(name);

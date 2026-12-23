@@ -36,7 +36,7 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //  re-summons fizzle one at a time as zones fill.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, kreaturZonenZahl } = require('./_hooks');
 const { BOMBLEBEE_NAMES } = require('./_bomblebee-shared');
 
 const CARD_NAME      = 'Bomblebee Cluster';
@@ -59,7 +59,7 @@ function bomblebeeNamesInHand(ps, excludeNames, vorrat = []) {
 
 function findFreeSupportSlot(ps, heroIdx) {
   const zones = (ps.supportZones || [])[heroIdx] || [];
-  for (let z = 0; z < 3; z++) {
+  for (let z = 0; z < kreaturZonenZahl(zones); z++) {
     if ((zones[z] || []).length === 0) return z;
   }
   return -1;
@@ -79,7 +79,9 @@ module.exports = {
   // player's hand), so we only need to gate on "is this a Bomblebee?".
   postSummonReactionCondition(gs, summoningPi, engine, summonedInst) {
     if (!summonedInst) return false;
-    return BOMBLEBEE_NAMES.has(summonedInst.name);
+    if (!BOMBLEBEE_NAMES.has(summonedInst.name)) return false;
+    // „as additional Actions": darf der Hero keine (Zusatz-)Aktion ausführen, wird die Karte nicht angeboten.
+    return !require('./_summon-eligibility').heroActionLocked(engine, summoningPi, summonedInst.heroIdx, engine.physicalSide(summonedInst));
   },
 
   async postSummonReactionResolve(engine, pi, triggerInst) {
@@ -125,6 +127,7 @@ module.exports = {
         // W16c (A05-05): "Summon ..." (nicht "place") - die Stufe des Helden gilt weiter (Al, Q25); nur die AKTION entfaellt.
         .filter(n => { const cd = engine._getCardDB()[n]; return !cd || engine.heroMeetsLevelReq(feld, hostHeroIdx, cd, { levelSourcePi: pi }); });
       if (candidates.length === 0) break;
+      if (require('./_summon-eligibility').heroActionLocked(engine, pi, hostHeroIdx, feld)) break;
 
       // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Beschwoerungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): die Zone je Bomblebee —
       // frei oder, mit Alice-Teilung, die Zone einer GLEICHNAMIGEN Bomblebee (geteilte zuerst; `engine.ersteBeschwoerZone`).
@@ -162,13 +165,13 @@ module.exports = {
       // loop), so the engine doesn't reject these summons.
       engine.rxNimm(ps, quelle);
       engine.notePlayedFromHand(pi);
-      ps._creaturesSummonedThisTurn = (ps._creaturesSummonedThisTurn || 0) + 1;
 
       engine._broadcastEvent('card_reveal', { cardName: chosenName, playerIdx: pi });
 
       const summonRes = await engine.summonCreatureWithHooks(
         chosenName, feld, hostHeroIdx, slot,
         {
+          fromHand: true, alsZusatzaktion: true,
           ...(feld !== pi ? { controller: pi } : {}),
           // Skip the post-summon reaction window for these re-summons —
           // the engine helper already guards reentrancy, but this is an
@@ -176,6 +179,11 @@ module.exports = {
           hookExtras: { _skipPostSummonReaction: true, _isClusterSummon: true },
         },
       );
+      if (!summonRes && engine.raeumtNegiert(chosenName)) {   // negiert (Off Duty): die Karte liegt schon an ihrem Ziel, die nächste darf kommen
+        usedNames.add(chosenName);
+        summoned++;
+        continue;
+      }
       if (!summonRes) {
         // Fizzle (zone occupied / beforeSummon refused) — discard the
         // ripped card so we don't lose it silently.

@@ -68,6 +68,9 @@ module.exports = {
       const ps      = engine.gs.players[pi];
       if (!ps) return;
 
+      // Kostenloses Leben zuerst (Spielgestalter 22.12.2026): kehrt der Vogel ohnehin in seine Zone zurück (Extra Life von Trial of Coolness), wird nicht nach dem Abwurf gefragt.
+      if (ctx.card._reviveAfterDeath) return;
+
       // Cost check: ≥2 cards in hand to pay the discard.
       if ((ps.hand || []).length < DISCARD_COST) return;
       // Payoff check: at least one Cute Phoenix in deck.
@@ -75,6 +78,8 @@ module.exports = {
       // "You can only control 1 Cute Phoenix": die Beschwoerung wuerde verweigert -
       // gar nicht erst anbieten, damit keine Abwurfkosten fuer nichts anfallen (A04-cute-10).
       if (engine.nurEinerSchonKontrolliert(pi, TUTOR_TARGET)) return;
+      // „You cannot summon …" und die Deck-Sperre lassen die Phoenix nicht aufs Feld: ebenso wenig anbieten.
+      if (engine.getSummonBlockedFor(pi, TUTOR_TARGET) || !engine.pileOutAllowed(pi, 'deck', { sourceOwner: pi, source: CARD_NAME })) return;
 
       // Original slot — same Support Zone the Bird died in. Phoenix
       // tries this slot first; safePlaceInSupport falls back to any
@@ -83,10 +88,7 @@ module.exports = {
       const heroIdx  = death.heroIdx;
       const zoneSlot = death.zoneSlot;
 
-      // The host hero must still exist & be alive — Phoenix can't
-      // anchor to a corpse's column.
-      const hostHero = engine.gs.players[feld]?.heroes?.[heroIdx];
-      if (!hostHero?.name || hostHero.hp <= 0) return;
+      // Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden — ob der Held der Zone gefallen, Frozen, Stunned … ist, macht keinen Unterschied.
       // v1360: „into the same Support Zone" — schon belegt → nichts anbieten.
       if (engine.supportSlotBelegt(feld, heroIdx, zoneSlot)) return;
 
@@ -122,9 +124,8 @@ module.exports = {
         await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' });   // v1360
         return;
       }
-      // Auch Einzigkeit und Gastgeber koennen sich waehrend der Abwurf-Kosten geaendert haben (Abwurf-Trigger): dann gar nicht erst die Rebirth-Animation zeigen.
-      const hostJetzt = engine.gs.players[feld]?.heroes?.[heroIdx];
-      if (engine.nurEinerSchonKontrolliert(pi, TUTOR_TARGET) || !hostJetzt?.name || hostJetzt.hp <= 0) {
+      // Auch die Einzigkeit kann sich waehrend der Abwurf-Kosten geaendert haben (Abwurf-Trigger): dann gar nicht erst die Rebirth-Animation zeigen.
+      if (engine.nurEinerSchonKontrolliert(pi, TUTOR_TARGET)) {
         engine.log('cute_bird_fizzle', { player: ps.username, reason: 'place_refused' });
         await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'place_refused' });
         return;
@@ -154,10 +155,9 @@ module.exports = {
       });
       await engine._delay(PHOENIX_REBIRTH_MS);
 
-      // Die Wartezeit (1,15 s) liegt zwischen den Pruefungen und der Beschwoerung: Platz, Einzigkeit und Gastgeber nochmal pruefen. Praktisch kann hier nichts dazwischenkommen
+      // Die Wartezeit (1,15 s) liegt zwischen den Pruefungen und der Beschwoerung: Platz und Einzigkeit nochmal pruefen. Praktisch kann hier nichts dazwischenkommen
       // (die Engine loest die Todes-Trigger nacheinander auf, niemand zieht dazwischen) — Phoenix geht sonst zurueck ins Deck, die Kosten bleiben bezahlt.
-      const hostNach = engine.gs.players[feld]?.heroes?.[heroIdx];
-      if (engine.supportSlotBelegt(feld, heroIdx, zoneSlot) || engine.nurEinerSchonKontrolliert(pi, TUTOR_TARGET) || !hostNach?.name || hostNach.hp <= 0) {
+      if (engine.supportSlotBelegt(feld, heroIdx, zoneSlot) || engine.nurEinerSchonKontrolliert(pi, TUTOR_TARGET)) {
         engine.returnToPile(ps, 'deck', TUTOR_TARGET);
         engine.shuffleDeck(pi, 'main');
         engine.log('cute_bird_fizzle', { player: ps.username, reason: 'zone_taken_after_animation' });
@@ -224,7 +224,7 @@ module.exports = {
       const ps = engine.gs.players[pi];
       if (!ps || !(ps.mainDeck || []).includes(TUTOR_TARGET)) return false;
       try { if (typeof engine.nurEinerSchonKontrolliert === 'function' && engine.nurEinerSchonKontrolliert(pi, TUTOR_TARGET)) return false; } catch { /* unten */ }
-      if ((engine.cardInstances || []).some(c => c.zone === 'support' && c.name === TUTOR_TARGET && (c.controller ?? c.owner) === pi)) return false;
+      if ((engine.cardInstances || []).some(c => c.zone === 'support' && !c.faceDown && c.name === TUTOR_TARGET && (c.controller ?? c.owner) === pi)) return false;
       let hand = (ps.hand || []).length;
       try { if (typeof engine._handIndizesOhneAufloesende === 'function') hand = engine._handIndizesOhneAufloesende(ps).length; } catch { /* volle Hand */ }
       return hand >= 2;

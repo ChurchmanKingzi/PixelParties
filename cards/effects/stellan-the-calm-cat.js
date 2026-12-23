@@ -57,7 +57,7 @@
 // ═══════════════════════════════════════════
 
 const { heldenSperreFrei, heldenSperreFreigeben, heldenSperreSetzen } = require('./_hero-hopt-shared');   // v1275: Heldensperre pro Spieler (Ruling 22.9.)
-const { hasCardType, isSummonablePileCreature, STATUS_EFFECTS } = require('./_hooks');
+const { hasCardType, isSummonablePileCreature, STATUS_EFFECTS, kreaturZonenZahl } = require('./_hooks');
 const { pickAusQuellen } = require('./_source-pick-shared');
 const { getroffenVon } = require('./_affected-shared');   // Als Ruling (Al 26.10.): „affected by an opponent's card or effect" — gemeinsamer Helfer (Quelle ist Pflicht)
 
@@ -89,7 +89,7 @@ function refundTrigger(ctx) {
 function freeStellanSlots(ps, heroIdx) {
   const zones = ps.supportZones?.[heroIdx] || [[], [], []];
   const out = [];
-  for (let z = 0; z < 3; z++) {
+  for (let z = 0; z < kreaturZonenZahl(zones); z++) {
     if ((zones[z] || []).length === 0) out.push(z);
   }
   return out;
@@ -99,8 +99,8 @@ function freeStellanSlots(ps, heroIdx) {
  * ★ W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Platzierungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): Stellans Zonen fuer `name` —
  * freie, und mit Alice-Teilung des Kontrolleurs die Zone einer GLEICHNAMIGEN Creature (geteilte zuerst). `engine.beschwoerZonenFuer`.
  */
-function zonenFuer(engine, pi, feld, heroIdx, name) {
-  return engine.beschwoerZonenFuer(pi, name, { seite: feld, heroIdx, nurBasis: true, namedHeroesOnly: true });
+function zonenFuer(engine, pi, feld, heroIdx, name, platzAus = 'hand') {
+  return engine.beschwoerZonenFuer(pi, name, { seite: feld, heroIdx, nurBasis: true, namedHeroesOnly: true, platzAus });   // Platzier-Regel (`engine.platzierbar`): Beschränkungen und Pflichtkosten der Creature gelten
 }
 
 /**
@@ -162,7 +162,7 @@ async function runStellanEffect(ctx) {
   const teilt = require('./_alice-shared').sharingActive(gs, pi);   // W63a: Alice-Teilung — die Zahl freier Zonen begrenzt dann nicht mehr
   // W63a: nur Namen, fuer die Stellan eine Zone hat (frei oder geteilt)
   const handEligible = levelZeroCreatureNames(engine, pi, engine.handUndVorratListe(pi)).filter(cn => zonenFuer(engine, pi, feld, heroIdx, cn).length > 0);
-  const deckEligible = levelZeroCreatureNames(engine, pi, ps.mainDeck).filter(cn => zonenFuer(engine, pi, feld, heroIdx, cn).length > 0);
+  const deckEligible = levelZeroCreatureNames(engine, pi, ps.mainDeck).filter(cn => zonenFuer(engine, pi, feld, heroIdx, cn, 'deck').length > 0);
   if (freeSlots.length === 0 && !teilt) return false;
   if (handEligible.length === 0 && deckEligible.length === 0) return false;
 
@@ -276,11 +276,11 @@ function tryFire(ctx, opts = {}) {
   // ★ ALS RULING (18.8.): „Stellan sollte auch noch auslösen, wenn er
   // durch den auslösenden Schaden stirbt, aber NICHT, wenn er im
   // Vorfeld eingefroren, negiert etc. war."
-  //   • Frozen / Stunned / Negiert → sein Effekt ist ueberhaupt
+  //   • VORHER Frozen / Stunned / Negiert → sein Effekt ist ueberhaupt
   //     blockiert, es findet nie ein Placing statt. Darum kuemmert
-  //     sich die Engine bereits: `runHooks` filtert Helden-Hooks
-  //     dieser Zustaende heraus, und dieses Skript setzt bewusst KEIN
-  //     `bypassStatusFilter`. Hier ist also nichts zu tun
+  //     sich die Engine: `runHooks` filtert Helden-Hooks dieser
+  //     Zustaende heraus. Einzige Ausnahme `onStatusApplied`: der
+  //     Status, der ihn stumm schaltet, loest selbst aus (`warStumm`)
   //   • Toedlicher Schaden → „zuerst 'when he takes damage, immediately
   //     place', DANN stirbt er". Der Tod darf den Ausloeser also nicht
   //     mehr verschlucken. Der Schadenspfad ruft deshalb mit
@@ -326,6 +326,8 @@ module.exports = {
   // sollen ihn weiterhin stumm schalten, denn dann ist sein Effekt
   // blockiert und es findet nie ein Placing statt.
   bypassDeadHeroFilter: true,
+  // Der Status, der ihn stumm schaltet, ist selbst der Auslöser (Al 26.10.: „egal, ob Schaden, Status oder sonstwas"); war er schon VORHER stumm, sperrt `warStumm` unten.
+  bypassStatusFilterHooks: ['onStatusApplied'],
 
   // Gerrymander redirect — pick `deck` (single search) over `hand`
   // (potentially multiple). Limits opp's volume payoff.
@@ -374,6 +376,7 @@ module.exports = {
       // Match: status landed on THIS Stellan instance.
       if (ctx.heroOwner !== ctx.cardOriginalOwner) return;
       if (ctx.heroIdx !== ctx.card.heroIdx) return;
+      if (ctx.warStumm ?? ctx._engine._isHeroEffectSilenced(ctx.cardOriginalOwner, ctx.card.heroIdx)) return;   // im Vorfeld eingefroren/betäubt/negiert
       // Card text is "affected by an OPPONENT's card or effect" —
       // self-inflicted statuses (Sickly Cheese self-poison, Zsos'Ssar
       // Decay-cost self-poison, any Pollution / Biomancy friendly-fire,

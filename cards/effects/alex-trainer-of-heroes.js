@@ -310,7 +310,7 @@ module.exports = {
       // ★ W15a (Al, R3: „Ja" — Alex prallt an Resistance ab): Anlegen PER EFFEKT an den gewählten anderen Helden — vor jeder Kartenbewegung gefragt.
       // Die Ability bleibt im Deck (kein Mischen, kein Aufdecken); der Alex-Einsatz zählt als genutzt (die Wahl war getroffen).
       const hps = engine.gs.players[zielFeld];
-      if (await engine.abilityAnlegenDurchResistanceBlockiert(pi, zielFeld, targetHeroIdx, CARD_NAME)) {
+      if (await engine.abilityAnlegenDurchResistanceBlockiert(pi, zielFeld, targetHeroIdx, CARD_NAME, { heldGewaehlt: !(eligibleWirte.length > 1 && eligibleWirte.some(e => e.phys !== pi)) })) {
         engine.log('alex_ability_tutor_blocked', { player: ps.username, ability: chosenAbility, to: hps.heroes[targetHeroIdx]?.name });
         engine.sync();
         return;
@@ -323,18 +323,17 @@ module.exports = {
       // difference that we deliberately do NOT flip `abilityGivenThisTurn`
       // — this is explicitly an "additional attachment" per card text.
       // Flug Deck → Ability Zone (gebucht mit der Landung), auf den Platz, den der Spieler gewählt hat
-      await engine.abilityFlugVonStapel(pi, 'deck', chosenAbility, zielFeld, targetHeroIdx, engine.abilityZielOrt(zielFeld, targetHeroIdx, chosenAbility, {
+      const ortVorab = await engine.abilityOrtWaehlen(pi, zielFeld, targetHeroIdx, chosenAbility, {
         wunschZone: explicitZone, wunschSupport: explicitSupport, wunschArt: explicitSupport >= 0 ? 'support' : undefined,
-      }));
+      });
+      await engine.abilityFlugVonStapel(pi, 'deck', chosenAbility, zielFeld, targetHeroIdx, ortVorab);
       const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', chosenAbility, { source: CARD_NAME });   // v820: Stapel-Schicht
       if (!_taken_deckIdx) { zurueck(); return; }
 
       // If the player clicked a specific zone, respect it (after re-validating
       // legality). Otherwise fall back to the auto-picker.
       // v1349: gewuenschter Platz und Rueckfall an EINER Stelle; 24.10.: echte Zone ODER Support Zone (Xal).
-      const ort = engine.abilityZielOrt(zielFeld, targetHeroIdx, chosenAbility, {
-        wunschZone: explicitZone, wunschSupport: explicitSupport, wunschArt: explicitSupport >= 0 ? 'support' : undefined,
-      });
+      const ort = engine.abilityZielOrt(zielFeld, targetHeroIdx, chosenAbility, engine.abilityOrtWunsch(ortVorab));
       if (!ort) {
         // Race: the target zone filled between canAttach check and now.
         engine.legeInStapel(ps, 'deck', chosenAbility, { mischen: true, still: true });

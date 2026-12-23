@@ -40,17 +40,19 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 const { heroCanBeEquipped, hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { getCardDB: _getCardDB } = require('./_card-db');
+const { anlegePlaetze, anlegeZonenZahl } = require('./_moana-shared');
 
 /**
  * Freie Basis-Support-Zonen (0–2) dieses Helden.
  * ★★ v1349: mit `engine` + `pi` zaehlen versiegelte Plaetze (Madame
  * Guillotine) als belegt — `engine.supportSlotBelegt` ist die EINE Frage.
  */
-function freieBasisZonen(ps, heroIdx, engine = null, pi = null, cardName = null) {
+function freieBasisZonen(ps, heroIdx, engine = null, pi = null, cardName = null, inst = null) {
   // Darion: ein Equip (`cardName`) gehoert bei einem Helden mit Equip-Stapel PFLICHT in diesen Stapel — er ist dann der einzige Platz.
   if (engine && pi != null && cardName) {
     const pflicht = engine.equipPflichtPlatz(pi, heroIdx, cardName);
     if (pflicht >= 0) return [pflicht];
+    return anlegePlaetze(engine, pi, heroIdx, cardName, { inst });   // mit Tempeste Moana auch Zusatzzonen; `inst` = die Karte liegt schon (Umhängen)
   }
   const out = [];
   for (let z = 0; z < 3; z++) {
@@ -107,6 +109,17 @@ function ausruestTraegerMitSeite(engine, pi, cardName, opts = {}) {
 }
 
 /**
+ * Preis eines Equips an DIESEM Helden, wenn die Karte ihn selbst vom Traeger abhaengig macht (Idej Swords: „If you equip this Artifact to "Idej Lord …", its Cost becomes 0.");
+ * fuer Effekte, die einen Teil des Preises verlangen (Cool Repair, Lolek, Darion). `preis` = der Preis ohne Traeger.
+ */
+function preisAmTraeger(engine, pi, cd, preis, seite, heroIdx) {
+  const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
+  const hs = hero?.name ? loadCardEffect(hero.name) : null;
+  if (!hs?.equipCostReductionVomEquip || typeof hs.equipCostReduction !== 'function') return preis;
+  return hs.equipCostReduction(engine.gs, pi, heroIdx, cd, engine) > 0 ? 0 : preis;   // die Klausel macht ihn 0, nicht billiger
+}
+
+/**
  * Held oder Zone waehlen, an den `cardName` kommt. Liefert
  * `{ heroIdx, slot }` oder `null` (Abbruch / kein Traeger).
  * `nurHelden` schraenkt auf bestimmte Helden ein (Riffel: nur er selbst).
@@ -118,7 +131,8 @@ async function waehleAusruestPlatz(engine, pi, cardName, cfg = {}) {
   // `nurHelden` meint eigene Helden.
   const helden = (cfg.nurHelden ? ausruestTraeger(engine, pi, cardName).map(hi => ({ seite: pi, heroIdx: hi }))
     : ausruestTraegerMitSeite(engine, pi, cardName, { ausserImmun: !!cfg.ausserImmun }))
-    .filter(h => !cfg.nurHelden || cfg.nurHelden.includes(h.heroIdx));
+    .filter(h => !cfg.nurHelden || cfg.nurHelden.includes(h.heroIdx))
+    .filter(h => !cfg.filter || cfg.filter(h.seite, h.heroIdx));   // z. B. „an diesem Helden bezahlbar" (Cool Repair)
   if (helden.length === 0) return null;
 
   const ziele = [];
@@ -263,7 +277,7 @@ function istEquipKartenname(cardName) {
 
 /** Liegt `inst` als umhaengbares Equip in einer Support Zone? (nicht `counters.immovable`, kein Token, nicht Tempelunas Fee; `treatAsEquip` = als Equip angelegter Held, Initiation Ritual) */
 function istUmhaengbaresEquip(engine, inst) {
-  if (!inst || inst.zone !== 'support') return false;
+  if (!inst || inst.zone !== 'support' || inst.faceDown) return false;   // verdeckte Karte (Rha'Bi): für niemanden ein Equip
   if (inst.counters?.immovable) return false;
   // W52a (Al, 22.10.2026): Tokens werden NIE umgehaengt („Generell sollten Tokens ausgenommen sein!"); Tempelunas angehaengte Fee ist kein Equip (`_keinEquip`).
   if (engine.isTokenCard(inst)) return false;
@@ -273,6 +287,18 @@ function istUmhaengbaresEquip(engine, inst) {
   if (script?.isEquip) return true;
   const cd = _getCardDB()[inst.name];
   return !!(cd && (cd.subtype || '').toLowerCase() === 'equipment');
+}
+
+/**
+ * „an Artifact equipped to a Hero" für Diebe (Treasure Theft, Mine! Mine! Mine!, Loot the Princess): ein Ausrüstungs-Artifact ODER ein Held, der AUSDRÜCKLICH als Equip zählt
+ * (Initiation Ritual, der Shapeshifter, Fern) — Tempelunas angehängte Fee (`_keinEquip`) nicht (Spielgestalter 23.12.2026). Die Bewegungssperren stehen in `istUmhaengbaresEquip`.
+ */
+function istAngelegtesArtefakt(engine, inst) {
+  if (!inst || inst.zone !== 'support' || inst.faceDown) return false;
+  if (inst.counters?._cardinalImmune || inst.counters?._keinEquip || inst.counters?._gainedEffectOnly) return false;
+  const cd = engine.getEffectiveCardData(inst) || _getCardDB()[inst.name];
+  if (!cd || !engine.isEquipInZone(inst.name, inst)) return false;
+  return hasCardType(cd, 'Artifact') || (!!inst.counters?.treatAsEquip && (hasCardType(cd, 'Hero') || hasCardType(cd, 'Ascended Hero')));
 }
 
 /**
@@ -306,7 +332,9 @@ function umhaengFreieZonen(engine, seite, hi, opts = {}) {
     }
   }
   if (engine.isSupportZoneLocked?.(seite, hi, { cardName: opts.cardName, via: 'move', instId: opts.instId })) return out;
-  for (let si = 0; si < 3; si++) {
+  const inst = opts.instId != null ? engine.cardInstances.find(c => c.id === opts.instId) : null;
+  const zahl = inst ? anlegeZonenZahl(engine, seite, hi, inst.name, { inst }) : 3;   // Tempeste Moana: als Creature zählende Equips auch in Zusatzzonen
+  for (let si = 0; si < zahl; si++) {
     if (opts.reserviert && opts.reserviert.has(`${seite}:${hi}:${si}`)) continue;
     const roh = (((ps?.supportZones?.[hi] || [])[si]) || []).length === 0;
     const frei = roh ? !engine.supportSlotBelegt(seite, hi, si) : !!(opts.wirdFrei && opts.wirdFrei(seite, hi, si));
@@ -316,34 +344,32 @@ function umhaengFreieZonen(engine, seite, hi, opts = {}) {
 }
 
 /**
- * Legale Zielhelden fuer das Umhaengen von `inst`: ein ANDERER lebender Held DERSELBEN Brettseite, den derselbe Spieler kontrolliert wie den Quellhelden
- * („a different Hero the same player controls"), ausruestbar (`heroCanBeEquipped`: nicht eingefroren, Uebernahme erlaubt Ausruesten) und von den
- * Skript-Grenzen der Karte erlaubt (`darfAn`), mit mindestens einer freien Zone. -> [{ heroIdx, hero, freie: [slots] }]
+ * Legale Zielhelden fuer das Umhaengen von `inst`: ein ANDERER lebender Held, den derselbe Spieler KONTROLLIERT wie den Quellhelden
+ * („a different Hero the same player controls" — auch ueber die Brettseite hinweg, wenn er einen Helden uebernommen hat; `seite` = Brettseite des Ziels), ausruestbar (`heroCanBeEquipped`: nicht eingefroren, Uebernahme erlaubt Ausruesten) und von den
+ * Skript-Grenzen der Karte erlaubt (`darfAn`), mit mindestens einer freien Zone. -> [{ seite, heroIdx, hero, freie: [slots] }]
  */
 function umhaengZielHelden(engine, inst, opts = {}) {
-  const seite = engine.physicalSide(inst);
-  const ps = engine.gs.players[seite];
+  const heim = engine.physicalSide(inst);
   const out = [];
-  if (!ps) return out;
-  const kontrolle = engine.kontrolleurVonHeld(seite, inst.heroIdx);
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    if (hi === inst.heroIdx) continue;
-    const hero = ps.heroes[hi];
+  if (!engine.gs.players[heim]) return out;
+  const kontrolle = engine.kontrolleurVonHeld(heim, inst.heroIdx);
+  if (opts.nurKontrolleur != null && kontrolle !== opts.nurKontrolleur) return out;
+  const helden = engine.heroesControlledBy(kontrolle).sort((a, b) => (a.physOwner === heim ? 0 : 1) - (b.physOwner === heim ? 0 : 1));
+  for (const { physOwner: seite, heroIdx: hi, hero } of helden) {
+    if (seite === heim && hi === inst.heroIdx) continue;
     if (!hero?.name || hero.hp <= 0) continue;
-    if (opts.nurKontrolleur != null && engine.kontrolleurVonHeld(seite, hi) !== opts.nurKontrolleur) continue;
-    if (engine.kontrolleurVonHeld(seite, hi) !== kontrolle) continue;
     if (!heroCanBeEquipped(hero)) continue;
     if (!darfAn(engine, inst, seite, hi)) continue;
     const freie = umhaengFreieZonen(engine, seite, hi, { cardName: inst.name, instId: inst.id, wirdFrei: opts.wirdFrei, reserviert: opts.reserviert });
     if (freie.length === 0) continue;
-    out.push({ heroIdx: hi, hero, freie });
+    out.push({ seite, heroIdx: hi, hero, freie });
   }
   return out;
 }
 
 /**
  * Das Verschieben selbst — ALLE gleichzeitig: erst alle Abgaenge (`onCardLeaveZone` nur fuer die bewegte Karte), dann alle Ankuenfte (`onCardEnterZone`,
- * `onPlay` fuer die Dauerwirkung am neuen Traeger). Nichts wird bezahlt. `plan` = [{ inst, owner (Brettseite), srcHeroIdx, srcSlot, destHeroIdx, destSlot }].
+ * `onPlay` fuer die Dauerwirkung am neuen Traeger). Nichts wird bezahlt. `plan` = [{ inst, owner (Brettseite), srcHeroIdx, srcSlot, destHeroIdx, destSlot, destOwner? (Brettseite des Ziels, Standard `owner`) }].
  * `anleger` = der Spieler, der den Effekt ausfuehrt: er ist „der, der ausruestet" fuer das Equip-Fenster (Afflicted Pests, Cybug LOCUST). Das Fenster
  * oeffnet fuer jede bewegte Karte; `opts.logType` = Logzeile je Karte.
  * W51b: Zustandslauscher (Taio, Toras, Aufstiegs-Bereitschaft …) sehen den Abgang ueber `onEquipLost` (je Karte direkt nach dem eigenen Leave, Karte noch am alten Platz;
@@ -352,15 +378,27 @@ function umhaengZielHelden(engine, inst, opts = {}) {
 async function fuehreUmhaengenAus(engine, plan, opts = {}) {
   const gs = engine.gs;
   const anleger = opts.anleger;
+  const nach = (m) => m.destOwner ?? m.owner;   // Brettseite des Zielhelden
+  // Defending the Gate / Cool Birthday Girl Monia: hängt der GEGNER die Karte um (Slippery Fridge), bleibt eine geschützte liegen; die übrigen wandern.
+  {
+    const frei = [];
+    for (const m of plan) if (!(await engine.supportKarteGeschuetzt(m.inst, opts.quelle, anleger))) frei.push(m);
+    // Tausch: ein Zielplatz, den eine geschützte Karte nun doch nicht räumt, ist belegt — auch dieses Equip bleibt dann liegen (Darions Equip-Stapel nimmt trotzdem auf).
+    const bleibtBelegt = (m) => engine.equipPflichtPlatz(nach(m), m.destHeroIdx, m.inst.name) !== m.destSlot
+      && engine.cardInstances.some(c => c.zone === 'support' && engine.physicalSide(c) === nach(m) && c.heroIdx === m.destHeroIdx && c.zoneSlot === m.destSlot && !frei.some(f => f.inst === c));
+    for (let i = frei.findIndex(bleibtBelegt); frei.length < plan.length && i >= 0; i = frei.findIndex(bleibtBelegt)) frei.splice(i, 1);
+    plan = frei;
+    if (plan.length === 0) return;
+  }
   // ★ Darion: alle Equips, die zu EINEM Helden mit geteilter Equip-Zone wandern, kommen in EINEN Platz — der Platz des liegenden Stapels, sonst der des ersten Equips dieses
   // Zuges bei ihm (egal, welche freien Plaetze der Aufrufer vergeben hat). Nur Equips teilen; Anhaengsel behalten ihren Platz.
   {
     const ES = require('./_equip-stack-shared');
     const gemeinsam = new Map();   // `${seite}:${held}` -> Platz des ersten Equips
     for (const m of plan) {
-      if (!istEquipKartenname(m.inst.name) || !ES.teilenAktiv(engine, m.owner, m.destHeroIdx)) continue;
-      const pflicht = engine.equipPflichtPlatz(m.owner, m.destHeroIdx, m.inst.name);
-      const key = `${m.owner}:${m.destHeroIdx}`;
+      if (!istEquipKartenname(m.inst.name) || !ES.teilenAktiv(engine, nach(m), m.destHeroIdx)) continue;
+      const pflicht = engine.equipPflichtPlatz(nach(m), m.destHeroIdx, m.inst.name);
+      const key = `${nach(m)}:${m.destHeroIdx}`;
       if (pflicht >= 0) m.destSlot = pflicht;
       else if (gemeinsam.has(key)) m.destSlot = gemeinsam.get(key);
       else gemeinsam.set(key, m.destSlot);
@@ -385,8 +423,8 @@ async function fuehreUmhaengenAus(engine, plan, opts = {}) {
     // (siehe `engine.fireEquipLost`); die Karte steht dabei noch am alten Platz (Leave-Semantik, Lauscher schliessen ihre Id beim Zaehlen aus).
     await engine.fireEquipLost(inst, {
       anleger, fromOwner: equipOwner, fromHeroIdx: srcHeroIdx, fromZoneSlot: srcSlot,
-      toOwner: equipOwner, toHeroIdx: m.destHeroIdx, toZoneSlot: m.destSlot, source: opts.quelle || null,
-      isMove: true, reason: 'moved',   // W52a
+      toOwner: nach(m), toHeroIdx: m.destHeroIdx, toZoneSlot: m.destSlot, source: opts.quelle || null,
+      isMove: true, reason: nach(m) !== equipOwner ? 'transferred' : 'moved',   // W52a
     });
     const srcArr = (ps.supportZones[srcHeroIdx] || [])[srcSlot] || [];
     engine.entferneNameAmPlatz(srcArr, inst);   // Darion: bei gleichnamigen Karten im Stapel der richtige Eintrag
@@ -398,7 +436,7 @@ async function fuehreUmhaengenAus(engine, plan, opts = {}) {
   for (const m of plan) {
     engine._broadcastEvent('play_card_transfer', {
       sourceOwner: m.owner, sourceHeroIdx: m.srcHeroIdx, sourceZoneSlot: m.srcSlot,
-      targetOwner: m.owner, targetHeroIdx: m.destHeroIdx, targetZoneSlot: m.destSlot,
+      targetOwner: nach(m), targetHeroIdx: m.destHeroIdx, targetZoneSlot: m.destSlot,
       cardName: m.inst.name, duration: 600, particles: null,
     });
   }
@@ -406,11 +444,15 @@ async function fuehreUmhaengenAus(engine, plan, opts = {}) {
   await engine._delay(500);
   // Ankuenfte: in die Zielzonen legen.
   for (const m of plan) {
-    const { inst, owner: equipOwner, destHeroIdx, destSlot } = m;
-    const ps = gs.players[equipOwner];
+    const { inst, destHeroIdx, destSlot } = m;
+    const ps = gs.players[nach(m)];
     engine.zoneEinsetzen(ps, destHeroIdx, destSlot, inst.name);
     engine._stempleStapelNr(inst);   // Darion: oben auf dem Stapel
     inst.zone = 'support';
+    if (nach(m) !== m.owner) {   // Seitenwechsel wie in `actionTransferAttachment`: die Karte zieht auf die Brettseite des neuen Trägers (Kartenbesitzer `originalOwner` bleibt)
+      if (inst.owner === m.owner) inst.owner = nach(m);
+      inst.controller = nach(m);
+    }
     inst.heroIdx = destHeroIdx;
     inst.zoneSlot = destSlot;
   }
@@ -418,6 +460,7 @@ async function fuehreUmhaengenAus(engine, plan, opts = {}) {
   for (const m of plan) {
     const { inst, owner: equipOwner, srcHeroIdx, destHeroIdx, destSlot } = m;
     const ps = gs.players[equipOwner];
+    if (nach(m) !== equipOwner) await engine._checkIdentityAnchors();
     // Eintritt nur fuer die bewegte Karte; `_equipAnleger` = wer ausruestet (Equip-Fenster), `_isMove`: kein frisches Spielen/Beschwoeren.
     await engine.runHooks('onCardEnterZone', {
       _onlyCard: inst, enteringCard: inst,
@@ -435,7 +478,7 @@ async function fuehreUmhaengenAus(engine, plan, opts = {}) {
       engine.log(opts.logType, {
         card: inst.name,
         fromHero: ps.heroes[srcHeroIdx]?.name || '?',
-        toHero: ps.heroes[destHeroIdx]?.name || '?',
+        toHero: gs.players[nach(m)].heroes[destHeroIdx]?.name || '?',
         player: ps.username,
       });
     }
@@ -446,7 +489,7 @@ async function fuehreUmhaengenAus(engine, plan, opts = {}) {
 module.exports = {
   freieBasisZonen,
   istEquipKartenname,
-  istUmhaengbaresEquip,
+  istAngelegtesArtefakt, istUmhaengbaresEquip,
   darfAn,
   umhaengFreieZonen,
   umhaengZielHelden,
@@ -455,5 +498,6 @@ module.exports = {
   ausruestTraeger,
   ausruestTraegerMitSeite,
   waehleAusruestPlatz,
+  preisAmTraeger,
   ruesteAusStapelAus,
 };

@@ -6,13 +6,14 @@
 //   deck to the discard pile to make your card unaffected by that card/effect."                                              (Fassung Spielgestalter 20.12.2026)
 //
 //  Bauart: ein EIGENES Fenster je betroffener KARTE (nicht je Spieler wie das Tor von Defending the Gate). Würde ein AoE mehrere Karten treffen, fragt `fenster` für jede einzeln und
-//  verbraucht je Annahme EINE Ladung (3 je Spieler und Zug, `gs.turn` zählt je Spielerzug — die Ladungen erneuern sich also auch für den gegnerischen Zug). Wer abgelehnt wurde, wird für
+//  verbraucht je Annahme EINE Ladung (3 je MONIA und Zug — Spielgestalter 22.12.2026: „3 pro Monia“; `gs.turn` zählt je Spielerzug, die Ladungen erneuern sich also auch für den gegnerischen Zug). Wer abgelehnt wurde, wird für
 //  denselben Effekt nicht erneut gefragt; wer angenommen wurde, ist für den GANZEN Effekt unbetroffen (`geschuetzt`).
 //
 //  Eingehängt an den Tor-Stellen der Engine (`_triggerGateCheck(…, zielInst)` und `_isGateShielded(…, zielInst)`): Zerstören, Verschieben, Kontrollwechsel, Status, Negieren, Buffs und
-//  Schadens-Batches auf Karten in Support Zonen. Das Tor von Defending the Gate hat Vorrang (nimmt der Spieler es an, kostet Monia nichts).
+//  Schadens-Batches auf Karten in Support Zonen. Wege, die eine Support-Karte ohne diese Engine-Aktionen bewegen (Brett → Hand, Ablegen, Umhängen), fragen über
+//  `engine.supportKarteGeschuetzt(inst, name, wirker)`. Das Tor von Defending the Gate hat Vorrang (nimmt der Spieler es an, kostet Monia nichts).
 //
-//  Zustand: `gs._moniaGeb` { turn, used: { <pi>: n } } (Ladungen) und `gs._moniaGebEffekt` { geschuetzt: [instId], abgelehnt: [instId] } (je Effekt, abgeräumt wie die Tor-Marken in
+//  Zustand: `gs._moniaGeb` { turn, used: { '<Brettseite>:<Held>': n } } (Ladungen je Monia) und `gs._moniaGebEffekt` { geschuetzt: [instId], abgelehnt: [instId] } (je Effekt, abgeräumt wie die Tor-Marken in
 //  `_flushSurpriseDrawChecks`). Anzeige: `hero._moniaLadungen` (verbleibende Ladungen am Helden, bei jedem `sync()` nachgezogen; `abgleichen`).
 // ═══════════════════════════════════════════
 
@@ -29,19 +30,31 @@ function effektStand(gs) {
   return gs._moniaGebEffekt;
 }
 
-/** Verbleibende Ladungen von `pi` in diesem Zug. */
-function ladungen(engine, pi) {
-  return Math.max(0, LADUNGEN - (ladungsStand(engine.gs).used[pi] || 0));
+/** Verbleibende Ladungen EINER Monia (Brettseite, Held) in diesem Zug. */
+function ladungenVon(engine, seite, heroIdx) {
+  return Math.max(0, LADUNGEN - (ladungsStand(engine.gs).used[`${seite}:${heroIdx}`] || 0));
 }
 
-/** Eine wirksame Cool Birthday Girl Monia, die `pi` kontrolliert: lebend, Effekt nicht stummgeschaltet. */
-function moniaFuer(engine, pi) {
+/** Verbleibende Ladungen aller wirksamen Monias von `pi` in diesem Zug zusammen. */
+function ladungen(engine, pi) {
+  return moniasFuer(engine, pi).reduce((n, m) => n + ladungenVon(engine, m.seite, m.heroIdx), 0);
+}
+
+/** Alle wirksamen Cool Birthday Girl Monias, die `pi` kontrolliert: lebend, Effekt nicht stummgeschaltet. */
+function moniasFuer(engine, pi) {
+  const out = [];
   for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
     if (hero?.name !== NAME || !(hero.hp > 0)) continue;
     if (engine._isHeroEffectSilenced?.(physOwner, heroIdx)) continue;
-    return { seite: physOwner, heroIdx, hero };
+    out.push({ seite: physOwner, heroIdx, hero });
   }
-  return null;
+  return out;
+}
+
+/** Die Monia, die als nächste schützt: die erste wirksame mit freier Ladung, sonst die erste wirksame (oder null). */
+function moniaFuer(engine, pi) {
+  const alle = moniasFuer(engine, pi);
+  return alle.find(m => ladungenVon(engine, m.seite, m.heroIdx) > 0) || alle[0] || null;
 }
 
 /** Hat diese Karte in diesem Effekt schon Monias Schutz bekommen? (Sync, für die Stellen, die nur prüfen.) */
@@ -74,9 +87,13 @@ async function fenster(engine, inst, quelleOwner, quellName) {
   if (engine.pileOutAllowed && !engine.pileOutAllowed(pi, 'deck', { source: NAME })) return false;
 
   const trigger = quellName || gs._pendingPlayLog?.data?.card || gs._pendingPlayLog?.data?.effect || null;
+  // Kreaturen, deren eigener Schaden nie negiert werden kann (Gigantisaur Brachion, Test Dummy): Monia fängt alles andere ab, den Schaden nicht — das sagt die Frage dazu (Spielgestalter 23.12.2026).
+  const { loadCardEffect } = require('./_loader');
+  const schadenBleibt = !engine.isCardPassiveDormant?.(inst) && !!loadCardEffect(name)?.schadenUnnegierbar?.(engine, inst, { inst });
+  const hinweis = schadenBleibt ? ` Damage to "${name}" cannot be negated, so it will still take any damage; only all other effects are prevented.` : '';
   const bestaetigt = await engine.promptGeneric(pi, {
     type: 'confirm', title: NAME, showCard: NAME, triggerCardName: trigger || undefined,
-    message: `${trigger ? `The opponent's "${trigger}"` : 'An opponent effect'} is about to affect your "${name}". Send a copy of "${name}" from your deck to the discard pile to make it unaffected? (${frei} of ${LADUNGEN} charges left this turn)`,
+    message: `${trigger ? `The opponent's "${trigger}"` : 'An opponent effect'} is about to affect your "${name}". Send a copy of "${name}" from your deck to the discard pile to make it unaffected?${hinweis} (${frei} of ${LADUNGEN * moniasFuer(engine, pi).length} charges left this turn)`,
     confirmLabel: 'Dash!', cancelLabel: 'No', cancellable: true,
     _moniaGeburtstag: { karte: name, ladungen: frei },
   });
@@ -86,7 +103,8 @@ async function fenster(engine, inst, quelleOwner, quellName) {
   const genommen = await engine.takeFromPile(pi, 'deck', name, { source: NAME });
   if (!genommen) { eff.abgelehnt.push(inst.id); return false; }
   engine.legeInStapel(pi, 'discard', genommen.name || name, { flug: { von: 'deck' }, quelle: NAME });
-  ladungsStand(gs).used[pi] = (ladungsStand(gs).used[pi] || 0) + 1;
+  const schluessel = `${m.seite}:${m.heroIdx}`;
+  ladungsStand(gs).used[schluessel] = (ladungsStand(gs).used[schluessel] || 0) + 1;
   eff.geschuetzt.push(inst.id);
   engine.log('monia_birthday_protect', { player: ps.username, card: name, by: trigger, chargesLeft: ladungen(engine, pi) });
 
@@ -98,6 +116,7 @@ async function fenster(engine, inst, quelleOwner, quellName) {
   });
   engine.sync();
   await engine._delay(Math.round(DASH_MS * 0.45) + 250);
+  await engine.ablageSelbstLoeschung?.(pi, genommen.name || name, { source: NAME });   // Rebelliokai-Creatures löschen sich („sent from anywhere except …")
   return true;
 }
 
@@ -108,12 +127,10 @@ function abgleichen(engine) {
   gs.players.forEach((ps, pi) => (ps?.heroes || []).forEach((h, hi) => {
     if (!h) return;
     if (h.name === NAME && h.hp > 0) {
-      // Die Ladungen gehören dem KONTROLLEUR (geliehene Monia zählt für den, der sie kontrolliert).
-      const kontrolleur = engine.heroSideOf ? engine.heroSideOf(pi, h) : pi;
-      const n = ladungen(engine, kontrolleur);
+      const n = ladungenVon(engine, pi, hi);   // je Monia eigene Ladungen
       if (h._moniaLadungen !== n) h._moniaLadungen = n;   // engine-direkt-ok: reine Anzeige-Marke
     } else if (h._moniaLadungen != null) delete h._moniaLadungen;   // engine-direkt-ok: reine Anzeige-Marke
   }));
 }
 
-module.exports = { NAME, LADUNGEN, ladungen, moniaFuer, geschuetzt, fenster, abraeumen, abgleichen };
+module.exports = { NAME, LADUNGEN, ladungen, ladungenVon, moniaFuer, geschuetzt, fenster, abraeumen, abgleichen };

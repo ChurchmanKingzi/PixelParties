@@ -494,7 +494,7 @@ async function play(CUT, s, o) {
           const n = [R[0] + dx, R[1] + dy];
           if (!rowanOk(n, C, G, res.moves)) { snd("ui_error", 0.2, 1.2); busyMove = false; return; }
           res.moves++; R = n; await walkTo("rowan", R, 2);                 // Rowans Schritte spielt die Engine selbst (cutWalk)
-          if (res.moves === FLOOD_AT) { herdLive.flood = true; sig = ""; snd("elem_water", 0.5, 0.6); snd("weather_thunder", 0.35, 1, 300); SAY("", "The ditch comes over its banks with a sound like a breath going out. The plank bridge is under water, and the yard's edge is ditch now too."); }
+          if (res.moves === FLOOD_AT) { herdLive.flood = true; sig = ""; snd("elem_water", 0.5, 0.6); snd("weather_thunder", 0.35, 1, 300); SAY("", "And the water is still coming up. The plank bridge goes under without a sound, and the yard's edge is ditch now too."); }
           if (res.moves === HURDLE_AT) { herdLive.hurdle = true; sig = ""; snd("pull_crack", 0.5, 0.9); snd("placement", 0.45, 0.7, 240); SAY("", "A hurdle off the broken pen comes cartwheeling across the yard and lies down flat in front of the barn. The way along the wall from the west is gone."); }
           const r = calfMove(R, C, G, res.moves);
           if (r.res !== "stay") {

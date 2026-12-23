@@ -25,8 +25,7 @@
 //
 //  The redirect:
 //    • Fires on the FIRST card per turn, gated by
-//      a per-controller flag reset on every turn
-//      start.
+//      a per-controller stamp (turn number).
 //    • Only fires while a Stack visualisation
 //      exists for the controller (Wowhalla in
 //      their Area zone, OR the Stack array
@@ -103,7 +102,7 @@ function _findSourceInst(engine, pi, cardName) {
  */
 function _wildurWirkt(engine, pi) {
   return engine.cardInstances.some(c =>
-    c.name === CARD_NAME && c.zone === 'support' && (c.controller ?? c.owner) === pi
+    c.name === CARD_NAME && c.zone === 'support' && !c.faceDown && (c.controller ?? c.owner) === pi
     && !engine.isCreatureEffectSuppressed(c, { honorNegStatusImmune: false }));
 }
 
@@ -121,9 +120,9 @@ function _installRedirect(engine, pi) {
     if (cards.length === 0) return this.length;
     // Only redirect when (a) the per-turn slot is open, AND (b) the
     // Stack visualisation actually exists for this controller.
-    if (!ps[TURN_FLAG] && _wildurWirkt(engine, pi) && _stackExists(engine, pi)) {
+    if (ps[TURN_FLAG] !== engine.gs.turn && _wildurWirkt(engine, pi) && _stackExists(engine, pi)) {
       const first = cards[0];
-      ps[TURN_FLAG] = true;
+      ps[TURN_FLAG] = engine.gs.turn;   // Zugnummer statt Ja/Nein: gilt auch, wenn beim Zugwechsel gerade kein Wildur lag
 
       // Capture the source inst (its zone + position) BEFORE we mutate
       // anything — the engine hasn't re-zoned it yet at push-time.
@@ -170,7 +169,7 @@ function _uninstallRedirect(engine, pi) {
   const ps = engine.gs.players[pi];
   if (!ps || !ps[INSTALLED_FLAG]) return;
   const stillActive = engine.cardInstances.some(c =>
-    c.name === CARD_NAME && c.zone === 'support' && (c.controller ?? c.owner) === pi   // Kontrolle statt Seite (Styx 28.9.)
+    c.name === CARD_NAME && c.zone === 'support' && !c.faceDown && (c.controller ?? c.owner) === pi   // Kontrolle statt Seite (Styx 28.9.)
   );
   if (stillActive) return;
   delete ps[INSTALLED_FLAG];
@@ -199,15 +198,9 @@ module.exports = {
 
   hooks: {
     onTurnStart: async (ctx) => {
-      // Reset the per-turn redirect flag for the controller, AND
-      // ensure the override is installed (idempotent) — covers
+      // Ensure the override is installed (idempotent) — covers
       // puzzle-initialised Wildurs that never received an onPlay.
-      // Reset fires for both players' turn starts so "every turn"
-      // matches the card text — once per game-turn regardless of
-      // whose turn it is.
       if (ctx.cardZone !== 'support') return;
-      const ps = ctx._engine.gs.players[ctx.cardOwner];
-      if (ps) ps[TURN_FLAG] = false;
       _installRedirect(ctx._engine, ctx.cardOwner);
     },
 

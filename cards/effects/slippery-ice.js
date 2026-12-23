@@ -56,6 +56,7 @@
 //  placed the Area. Both sides share the board.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const { ownSupportCreatures } = require('./_deepsea-shared');
 const { isAreaImmuneInst } = require('./_diver-helmet-shared');
 const { _runMctsSlipperyLoop, teilbarZiel } = require('./_slippery-shared');
@@ -87,7 +88,7 @@ function destinationsFor(engine, pi, inst) {
     // nimmt die Kreatur danach (`_enforceSupportZoneLock`) auf die Hand zurueck.
     if (engine.isSupportZoneLocked?.(pi, hi, { source: CARD_NAME, cardName: inst.name, via: 'move', instId: inst.id })) continue;
     const zones = ps.supportZones?.[hi] || [[], [], []];
-    for (let zi = 0; zi < 3; zi++) {
+    for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
       if ((zones[zi] || []).length === 0) out.push({ heroIdx: hi, slotIdx: zi });
       // ★ W63a (Al, 22.10.2026: „Solange der Effekt aktiv ist, kann eine Creature in eine geteilte Zone bewegt werden"): mit Alice-Teilung des Kontrolleurs auch die
       // Zone einer GLEICHNAMIGEN Creature (die Creatures teilen sich die Zone).
@@ -146,6 +147,7 @@ async function moveCreature(engine, pi, inst, destHeroIdx, destSlot) {
   });
 
   engine.zoneEntnehmen(ps, srcHeroIdx, srcSlot, inst.name, { index: idxInSlot });
+  engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf
 
   // Slide animation source → destination.
   engine._broadcastEvent('play_card_transfer', {

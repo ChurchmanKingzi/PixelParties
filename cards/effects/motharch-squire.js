@@ -48,8 +48,10 @@ function ablageArtifacts(engine, pi) {
   const db = engine._getCardDB();
   const gesehen = new Set();
   const out = [];
-  for (const n of (ps?.discardPile || [])) {
-    const cd = db[n];
+  const namen = require('./_future-tech-shared').ablageNamen(engine.gs, pi);   // umbenannte Prototypes unter ihrem geliehenen Namen; Typ = gedruckte Karte
+  for (let i = 0; i < namen.length; i++) {
+    const n = namen[i];
+    const cd = db[ps.discardPile[i]];
     if (!cd || !hasCardType(cd, 'Artifact')) continue;
     const b = baseCardName(n);
     if (gesehen.has(b)) continue;
@@ -75,6 +77,8 @@ function deckArtifacts(engine, pi) {
 module.exports = {
   // Mischt aus der Ablage ins eigene Deck zurück (Distracting Crystal / Hatusbal / „No Retreat!" lesen die Marke).
   shufflesFromHandOrDiscardIntoDeck: true,
+  // No Retreat!: nur, wenn beim Beschwören ein Artifact in der Ablage liegt
+  shufflesIntoDeckIf: (gs, pi, engine) => (gs.players[pi]?.discardPile || []).some(n => hasCardType(engine._getCardDB()[n], 'Artifact')),
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT, läuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   spellVisual: { impact: { type: 'moth_dust' }, impactMs: STAUB_MS },
 
@@ -134,7 +138,7 @@ module.exports = {
       engine._broadcastEvent('play_zone_animation', {
         type: 'moth_dust', owner: ctx.cardHeroOwner ?? pi, heroIdx: ctx.cardHeroIdx, zoneSlot: ctx.card.zoneSlot, duration: STAUB_MS,
       });
-      const recycelt = await engine.actionRecycleCards(pi, namen, { source: CARD_NAME, shuffle: true });
+      const recycelt = await engine.actionRecycleCards(pi, namen, { source: CARD_NAME, shuffle: true, filter: (n) => hasCardType(engine._getCardDB()[n], 'Artifact') });
       if (!(recycelt || []).length) return engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });
       engine.log('motharch_squire_recycle', { player: ps.username, cards: recycelt, count: recycelt.length });
       engine.sync();

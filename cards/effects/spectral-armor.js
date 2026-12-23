@@ -258,8 +258,10 @@ module.exports = {
       if (tgtOwner < 0) return;
       const tgtHi = (engine.gs.players[tgtOwner]?.heroes || []).indexOf(target);
       if (tgtHi < 0) return;
-      if (!_consumeMark(engine.gs, _keyForHero(tgtOwner, tgtHi))) return;
-      const halved = Math.ceil(ctx.amount / 2);
+      const marken = _consumeMark(engine.gs, _keyForHero(tgtOwner, tgtHi));   // je gespielter Kopie einmal halbieren (300 → 150 → 75)
+      if (!marken) return;
+      let halved = ctx.amount;
+      for (let i = 0; i < marken; i++) halved = Math.ceil(halved / 2);
       engine._broadcastEvent('play_zone_animation', {
         type: 'spectral_armor', owner: tgtOwner, heroIdx: tgtHi, zoneSlot: -1,
       });
@@ -272,7 +274,7 @@ module.exports = {
       // built via `{ ...hookCtx }`, a shallow copy, in
       // `_engine.js#_createContext`). `setAmount` writes to hookCtx
       // through its closure and also honours `cannotBeReduced`.
-      ctx.setAmount(halved, { kette: { mul: 0.5 } });   // W50a: Halbieren ist eine Senkung (Ricochet-Kettenbetrag)
+      ctx.setAmount(halved, { kette: { mul: 0.5 ** marken } });   // W50a: Halbieren ist eine Senkung (Ricochet-Kettenbetrag)
     },
 
     /**
@@ -330,14 +332,13 @@ function _markPrompted(gs, key) {
 
 function _addMark(gs, key) {
   if (!key) return;
-  if (!gs._saMarks) gs._saMarks = new Set();
-  gs._saMarks.add(key);
+  if (!gs._saMarks) gs._saMarks = {};
+  gs._saMarks[key] = (gs._saMarks[key] || 0) + 1;
 }
 function _consumeMark(gs, key) {
-  const set = gs?._saMarks;
-  if (!set || !key || !set.has(key)) return false;
-  set.delete(key);
-  return true;
+  const n = (key && gs?._saMarks?.[key]) || 0;
+  if (n) delete gs._saMarks[key];
+  return n;
 }
 function _keyForHero(ownerIdx, heroIdx) {
   return `sa-hero-${ownerIdx}-${heroIdx}`;
@@ -354,7 +355,7 @@ function _collectOwnedHeroTargets(gs, pi, targetedTargets) {
   const out = [];
   if (!Array.isArray(targetedTargets)) return out;
   for (const t of targetedTargets) {
-    if (!t || t.type !== 'hero') continue;
+    if (!t || t.type !== 'hero' || t.schaden === 0) continue;
     const hero = gs.players[t.owner]?.heroes?.[t.heroIdx];
     if (!hero?.name || hero.hp <= 0) continue;
     if (_sideOf(t.owner, hero) !== pi) continue;   // Kontrolle statt Seite (Styx 28.9.)

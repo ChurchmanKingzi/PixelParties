@@ -33,7 +33,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
-const { summonedBeforeLastTurnEnd, stampTurnEnd } = require('./_turn-end-recency-shared');
+const { summonedBeforeLastTurnEnd } = require('./_turn-end-recency-shared');
 
 const CARD_NAME = 'Heragas, the Monster Slayer';
 
@@ -159,7 +159,6 @@ module.exports = {
   },
 
   hooks: {
-    onTurnEnd: async (ctx) => { stampTurnEnd(ctx); },
 
     // „Whenever this Hero defeats a Creature, draw 1 card."
     onCreatureDeath: async (ctx) => {

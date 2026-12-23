@@ -67,6 +67,8 @@
 //     into discardPile, so we splice and re-push.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
+const { canHeroSummon } = require('./_summon-eligibility');
 const CARD_NAME = 'Cute Hydra';
 const RESCUE_HAND_THRESHOLD = 3;
 const SUMMON_DISCARD_MIN = 2;
@@ -84,7 +86,7 @@ const HEAD_BONUS = 1;
 function getHostHeroes(engine, pi) {
   const ps = engine.gs.players[pi];
   if (!ps) return [];
-  if (ps.summonLocked) return [];
+  if (engine.getSummonBlockedFor(pi, CARD_NAME)) return [];   // auch Teil-Sperren (Greatmaw Remora, Grinning Cat auf der Hand)
   const cardDB = engine._getCardDB();
   const cd = cardDB[CARD_NAME];
   if (!cd) return [];
@@ -94,10 +96,10 @@ function getHostHeroes(engine, pi) {
   // Adresse. Ergebnis: `{ physOwner, heroIdx }`.
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
     if (!h?.name || h.hp <= 0) continue;
-    if (!require('./_summon-eligibility').heroAgiert(h)) continue;   // Welle 11 (Al, R5): „summon" erfordert einen aktionsfähigen Beschwörer (nicht Frozen/Stunned/Webbed/Bound/Negated) — `heroAgiert`.
+    // „as an additional Action“: dieselbe Prüfung wie jede solche Beschwörung (Status, Berserk, Aktionssperren, Duigno/Mission, Stufe).
+    if (!canHeroSummon(engine, pi, hi, cd, { alsAktion: true, physOwner })) continue;
     // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Beschwoerungs-Effekte): freie Zone ODER — mit Alice-Teilung — die Zone einer gleichnamigen Cute Hydra.
     if (!engine.hatBeschwoerZone(pi, CARD_NAME, { seite: physOwner, heroIdx: hi, nurBasis: true, namedHeroesOnly: true })) continue;
-    if (!engine.heroMeetsLevelReq(physOwner, hi, cd, physOwner !== pi ? { levelSourcePi: pi } : {})) continue;
     out.push({ physOwner, heroIdx: hi });
   }
   return out;
@@ -113,7 +115,7 @@ function zaehleGegnerZiele(engine, pi) {
   if (opp) {
     for (const h of (opp.heroes || [])) if (h?.name && h.hp > 0) viableTargets++;
     for (let hi = 0; hi < (opp.heroes || []).length; hi++) {
-      for (let z = 0; z < 3; z++) if ((opp.supportZones?.[hi]?.[z] || []).length > 0) viableTargets++;
+      for (let z = 0; z < kreaturZonenZahl(opp.supportZones?.[hi]); z++) if ((opp.supportZones?.[hi]?.[z] || []).length > 0) viableTargets++;
     }
   }
   return viableTargets;
@@ -330,7 +332,7 @@ module.exports = {
     const ab = ausAblage ? (ctx.ablage || { name: CARD_NAME, pileOwner: pi, pi, lethe: 0, idx: null }) : null;
     const res = await engine.summonCreatureWithHooks(
       CARD_NAME, chosen.owner, chosen.heroIdx, chosen.slotIdx,
-      { source: CARD_NAME, ...(chosen.owner !== pi ? { controller: pi } : {}),
+      { source: CARD_NAME, alsZusatzaktion: true, ...(chosen.owner !== pi ? { controller: pi } : {}),
         ...(ausAblage ? { hookExtras: engine.ablageHookExtras() } : {}) }
     );
     if (ab && res?.inst) engine.ablageLandung(res.inst, ab, 'summon');

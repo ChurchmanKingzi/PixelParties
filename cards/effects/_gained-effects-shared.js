@@ -77,6 +77,16 @@ function hatEffekt(hero, kartenName) {
 }
 
 /**
+ * Wirkt der (eigene oder gewonnene) Heldeneffekt `kartenName` an diesem Helden gerade? Fuer Karten, die an anderer Stelle auf einen
+ * Heldeneffekt Ruecksicht nehmen (Occultism auf Asriel, Necromancy auf Vacarn): der Name allein genuegt nicht, ein negierter/ruhender
+ * Effekt gilt nicht. `seite` = Brettseite.
+ */
+function heldenEffektWirkt(engine, seite, heroIdx, kartenName) {
+  const hero = engine?.gs?.players?.[seite]?.heroes?.[heroIdx];
+  return hatEffekt(hero, kartenName) && hero.hp > 0 && !engine._isHeroEffectSilenced(seite, heroIdx);
+}
+
+/**
  * ★ Ist `inst` ein TRAEGER fuer einen Heldenvertrag — die eigene Helden-
  * Instanz (Zone `hero`) oder die Instanz eines GEWONNENEN Effekts?
  *
@@ -206,6 +216,7 @@ function gainedEffectTexts(hero, cardDB) {
 }
 
 module.exports = {
+  heldenEffektWirkt,
   GAINED_EFFECT_DENYLIST,
   gainedNames,
   hatEffekt,

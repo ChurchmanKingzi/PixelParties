@@ -196,6 +196,89 @@
     return !frei || card.cardType === 'Potion';
   }
 
+  // ── „SECRET SPICE"-ARTEFAKTE ──────────────────────────────────────
+  // „For every 2 copies of this card in your deck, your deck may contain a copy of "X" or "Y"." — je 2 Kopien des Gewuerzes ein Platz fuer
+  // eine der genannten Potions im MAIN Deck (geteilt ueber die Liste), Zamorin zaehlt jede Kopie doppelt. Die Tabelle kommt aus dem
+  // Kartentext. `karten` = { Name: Kartendaten }. Deckbau und Seitenwechsel (Server wie Client) rechnen hiermit.
+  var SPICE_ARCHETYPE = 'Spices';
+  var SPICE_TEXT_RE = /for every 2 copies of this card in your deck, your deck may contain a copy of ([^.]+)/i;
+  var POTION_BASE_MAX = 2;
+  var NICOLAS = 'Nicolas, the Hidden Alchemist';
+  var spiceMerk = { karten: null, tabelle: null };
+
+  function stamm(name) { return String(name || '').replace(/\s*\[(B|W)\]$/, ''); }
+  function anzahl(liste, name) { return (liste || []).filter(function (n) { return stamm(n) === stamm(name); }).length; }
+  function istPotion(karten, n) { return !!karten[n] && karten[n].cardType === 'Potion'; }
+  function mitNicolas(deck) { return ((deck && deck.heroes) || []).some(function (h) { return !!h && h.hero === NICOLAS; }); }
+
+  function spiceTable(karten) {
+    if (!karten) return {};
+    if (spiceMerk.karten === karten) return spiceMerk.tabelle;
+    var namen = Object.keys(karten), out = {};
+    if (namen.length === 0) return {};          // Karten noch nicht geladen — nicht merken
+    namen.forEach(function (n) {
+      var c = karten[n];
+      if (!c || c.cardType !== 'Artifact' || c.archetype !== SPICE_ARCHETYPE) return;
+      var m = SPICE_TEXT_RE.exec(String(c.effectEn || c.effect || '').replace(/\s+/g, ' '));
+      if (!m) return;
+      var frei = (m[1].match(/"([^"]+)"/g) || []).map(function (s) { return s.slice(1, -1); }).filter(function (x) { return karten[x]; });
+      if (frei.length > 0) out[c.name] = frei;
+    });
+    spiceMerk = { karten: karten, tabelle: out };
+    return out;
+  }
+
+  /** Wie viele Kopien dieser Potion die Gewuerze im MAIN DECK erlauben (0–2). Das Side Deck zaehlt nicht (Spielgestalter 23.12.2026). */
+  function spiceAllowance(deck, potionName, karten) {
+    var tabelle = spiceTable(karten);
+    var spices = Object.keys(tabelle).filter(function (s) { return tabelle[s].indexOf(potionName) >= 0; });
+    if (spices.length === 0) return 0;
+    var faktor = ((deck && deck.heroes) || []).some(function (h) {   // Zamorin, the Spice Rajah
+      var c = h && h.hero && karten[h.hero];
+      return !!c && c.cardType === 'Hero' && c.archetype === SPICE_ARCHETYPE;
+    }) ? 2 : 1;
+    var erlaubnisse = activePermissions((deck && deck.heroes) || []);
+    var plaetze = 0;
+    spices.forEach(function (spice) {
+      var kopien = anzahl(deck.mainDeck, spice)
+        + (potionCopyCounts(erlaubnisse, karten[spice]) ? anzahl(deck.potionDeck, spice) : 0);
+      var pool = Math.floor((kopien * faktor) / 2);
+      if (pool <= 0) return;
+      var belegt = 0;
+      tabelle[spice].forEach(function (andere) { if (andere !== potionName) belegt += anzahl(deck.mainDeck, andere); });
+      plaetze += Math.max(0, pool - belegt);
+    });
+    return Math.min(POTION_BASE_MAX, plaetze);
+  }
+
+  /** Potions im Main Deck, die auf einem Gewuerz-Platz liegen. */
+  function spiceExempt(deck, karten) {
+    var tabelle = spiceTable(karten), gesehen = {}, frei = 0;
+    Object.keys(tabelle).forEach(function (s) {
+      tabelle[s].forEach(function (p) {
+        if (gesehen[p]) return;
+        gesehen[p] = true;
+        var imMain = anzahl(deck.mainDeck, p);
+        if (imMain > 0) frei += Math.min(imMain, spiceAllowance(deck, p, karten));
+      });
+    });
+    return frei;
+  }
+
+  /** Potions im Main Deck ohne Erlaubnis (weder Nicolas noch Gewuerz-Platz) — ein legales Deck hat 0. */
+  function uncoveredMainPotions(deck, karten) {
+    if (mitNicolas(deck)) return 0;
+    var n = (deck.mainDeck || []).filter(function (x) { return istPotion(karten, x); }).length;
+    return Math.max(0, n - spiceExempt(deck, karten));
+  }
+
+  /** Potions, die gegen die gemeinsame Grenze von 15 zaehlen (Gewuerz-Plaetze ausgenommen; nur echte Potions). */
+  function countedPotions(deck, karten) {
+    var imMain = (deck.mainDeck || []).filter(function (x) { return istPotion(karten, x); }).length;
+    var imPotionDeck = (deck.potionDeck || []).filter(function (x) { return istPotion(karten, x); }).length;
+    return imPotionDeck + Math.max(0, imMain - spiceExempt(deck, karten));
+  }
+
   /** Hoechstzahl je Name im Potion Deck fuer Karten, die nur dank einer Erlaubnis dort liegen (Potions ausgenommen). */
   function copyCap(permissions) {
     var m = 0;
@@ -397,6 +480,12 @@
   return {
     CLAUSES: CLAUSES,
     PERMISSIONS: PERMISSIONS,
+    POTION_BASE_MAX: POTION_BASE_MAX,
+    spiceTable: spiceTable,
+    spiceAllowance: spiceAllowance,
+    spiceExempt: spiceExempt,
+    uncoveredMainPotions: uncoveredMainPotions,
+    countedPotions: countedPotions,
     activeClauses: activeClauses,
     activePermissions: activePermissions,
     permissionOfHero: permissionOfHero,

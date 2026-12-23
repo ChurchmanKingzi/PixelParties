@@ -22,6 +22,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { loadCardEffect } = require('./_loader');
 
 module.exports = {
   activeIn: ['hero'],
@@ -123,8 +124,6 @@ module.exports = {
       // No allies → effect doesn't fire
       if (otherHeroes.length === 0) return;
 
-      const maxEquips = Math.min(2, otherHeroes.length);
-
       /** Hat Held `hi` eine freie Support-Zone? */
       const ES = require('./_equip-stack-shared');
       /** Darion: der Equip-Stapel des Helden (Pflicht-Platz fuer jedes weitere Equip), sonst -1. */
@@ -136,6 +135,8 @@ module.exports = {
         }
         return stapelSlot(hi) >= 0;   // Darion: der Stapel nimmt weitere Equips auf
       };
+      // „up to 2 of your other Heroes": höchstens so viele Artifacts, wie andere Heroes noch einen Platz haben.
+      const maxEquips = Math.min(2, otherHeroes.filter(h => hasFreeZone(h.heroIdx)).length);
       /** Die anderen Helden, an die `equipName` JETZT legal darf
        *  (Spielbedingung der Karte + freie Support-Zone). */
       const legalHeroesFor = (equipName, excludeHeroIndices = []) => otherHeroes
@@ -156,6 +157,7 @@ module.exports = {
         if (!cd || !hasCardType(cd, 'Artifact')) continue;
         if ((cd.subtype || '').toLowerCase() !== 'equipment') continue;
         if ((cd.cost || 0) > 20) continue;
+        if (loadCardEffect(cardName)?.neverPlayable) continue;   // Modnir, Swellpnir: wirken nur aus dem Coolness Stack (wie Gate to the Armory, Overcharge)
         if (legalHeroesFor(cardName).length === 0) continue;
         eligibleCards.push({ name: cardName, source: 'deck', cost: cd.cost || 0 });
       }

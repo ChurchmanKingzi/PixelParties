@@ -51,8 +51,7 @@ function controlsBigGwenGuard(engine, pi) {
     if (inst.zone !== 'support') continue;
     if (inst.name !== BIG_GWEN_GUARD) continue;
     if ((inst.controller ?? inst.owner) !== pi) continue;
-    if (inst.counters?.negated) continue;
-    if (inst.counters?.nulled) continue;
+    if (engine.isCreatureEffectSuppressed ? engine.isCreatureEffectSuppressed(inst) : (inst.counters?.negated || inst.counters?.nulled)) continue;   // auch Frozen/Stunned
     return true;
   }
   return false;
@@ -122,6 +121,10 @@ function refreshWeakeningCrystalNegation(engine, opts = {}) {
   //     Kontrolleurs immun ist (Charme Lv3, Golden Apple/The Sixth Circle; `heroImmunGegenEigene`, W31a), bekommt die Negierung nicht – sie zählt als negativer Status.
   // `opts.onlyFor` ohne `onlyHero` = nur Helden dieses KONTROLLEURS; mit `onlyHero` (Aufrufer: Statusablauf/Heilung eines einzelnen Helden) = Brettseite `onlyFor`.
   const hatKristall = players.map((ps, pi) => !!ps?.hand && ps.hand.includes(WEAKENING_CRYSTAL) && !selfRevealEffectsSuppressed(engine, pi));
+  // Big Gwen Guard ist weg (Tod, Negation, Kontrollwechsel), der Kristall noch auf der Hand: die Wirkung gilt SOFORT wieder, nicht erst ab dem nächsten Rundenbeginn.
+  const warUnterdrueckt = engine._wcUnterdrueckt || [];
+  const wiederDa = hatKristall.map((hat, pi) => hat && !!warUnterdrueckt[pi]);
+  engine._wcUnterdrueckt = players.map((ps, pi) => !!ps?.hand && ps.hand.includes(WEAKENING_CRYSTAL) && !hatKristall[pi]);
   const neuAngelegt = players.map(() => 0);
   for (let seite = 0; seite < players.length; seite++) {
     const ps = players[seite];
@@ -145,7 +148,7 @@ function refreshWeakeningCrystalNegation(engine, opts = {}) {
       }
       if (!hatKristall[kontrolleur]) continue;
       // Anlegen nur, wenn gefordert: Kontrollwechsel (sofort) oder `reapply` (Eintritt in die Hand / Rundenbeginn / Laden / Ablauf einer Fremd-Negation).
-      let anlegen = gewechselt;
+      let anlegen = gewechselt || wiederDa[kontrolleur];
       if (!anlegen && opts.reapply) {
         if (typeof opts.onlyHero === 'number') anlegen = opts.onlyFor === seite && opts.onlyHero === hi;
         else if (typeof opts.onlyFor === 'number') anlegen = opts.onlyFor === kontrolleur;
@@ -236,7 +239,8 @@ function shuffleIntoDeckBlocked(engine, pi) {
 function applyRustingCrystalCostMultiplier(gs, pi, cardName, baseCost, engine, opts) {
   if (!cardName) return baseCost;
   // Race Boat Captain (Race Boats): „The Cost of "Race Boat" Artifacts in your hand … becomes 4" — der Preis wird ZUERST festgesetzt, Rusting Crystal doppelt danach.
-  baseCost = require('./_race-boat-shared').kapitaenPreis(engine || { gs }, pi, cardName, baseCost);
+  // Karten aus Deck oder Ablage (`opts.nichtAusHand`) liegen weder auf der Hand noch auf dem Brett: dort gilt der gedruckte Cost.
+  if (!opts?.nichtAusHand) baseCost = require('./_race-boat-shared').kapitaenPreis(engine || { gs }, pi, cardName, baseCost);
   const ps = gs?.players?.[pi];
   if (!ps) return baseCost;
   // Welle 11 (Q58, Al: „2 Kopien machen einander teurer"): ein Rusting Crystal ist fuer
@@ -270,17 +274,17 @@ function isTreacherousLent(engine, activatorPi, victimPi) {
 /**
  * Mana Absorbing Crystal hand-passive: while a copy sits in `pi`'s
  * hand, every Spell in their hand has its effective level raised by
- * +1. Returns the offset to add to a Spell's level for `pi`
- * (+1 when active, 0 otherwise). Big Gwen Guard's suppression turns
+ * +1 — every further copy adds another +1 (Spielgestalter 23.12.2026).
+ * Returns the offset to add to a Spell's level for `pi` (0 when inactive). Big Gwen Guard's suppression turns
  * this off. Caller is responsible for checking `cardData.cardType ===
  * 'Spell'` — Spell-only is the rule of this Crystal, not the helper.
  */
 function manaAbsorbingHandSpellLevelOffset(engine, pi) {
   const ps = engine?.gs?.players?.[pi];
   if (!ps) return 0;
-  if (!(ps.hand || []).includes(MANA_ABSORBING_CRYSTAL)) return 0;
-  if (selfRevealEffectsSuppressed(engine, pi)) return 0;
-  return 1;
+  const kopien = (ps.hand || []).filter(n => n === MANA_ABSORBING_CRYSTAL).length;
+  if (kopien === 0 || selfRevealEffectsSuppressed(engine, pi)) return 0;
+  return kopien;
 }
 
 module.exports = {

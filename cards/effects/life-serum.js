@@ -140,7 +140,7 @@ module.exports = {
       engine.sync();
       return;
     }
-    const gestiegen = engine.increaseMaxHp(ziel, HP_GAIN);
+    const gestiegen = engine.increaseMaxHp(ziel, HP_GAIN, { source: 'Life Serum', sourceOwner: pi });
     engine.log('life_serum', {
       player: gs.players[pi]?.username,
       target: target.cardName,

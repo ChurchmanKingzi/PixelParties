@@ -35,7 +35,8 @@ const CARD_NAME = 'Undurdle';
 
 /** Level-Deckel: Summoning-Magic-Level des Helden an dem Platz. */
 function levelDeckel(engine, feld, heroIdx) {
-  return engine.heroSchoolLevel('Summoning Magic', feld, heroIdx);   // W4a: harte Negierung -> Stufe 0
+  // „level 1/2/3 or lower": mindestens Level 1, auch ohne (wirkende) Summoning Magic (Spielgestalter 23.12.2026)
+  return Math.max(1, engine.heroSchoolLevel('Summoning Magic', feld, heroIdx) || 0);   // W4a: harte Negierung -> Stufe 0
 }
 
 /** Wiederbelebbare Kreaturen aus der eigenen Ablage. */
@@ -50,7 +51,7 @@ function kandidaten(engine, pi, feld, heroIdx, deckel) {
     const cd = db[name];
     if (!cd || cd.cardType !== 'Creature') continue;
     if (engine.effectiveCardLevel(cd, pi, { pileSide: 'discard' }) > deckel) continue;
-    if (!engine.isCreatureSummonable(name, feld, heroIdx, { _bypassBeforeSummon: true, beschwoerer: pi })) continue;
+    if (!engine.platzierbar(name, pi, { seite: feld, heroIdx, quelle: 'discard' })) continue;
     gesehen.add(name);
     out.push({ name, source: 'discard' });
   }
@@ -98,6 +99,8 @@ module.exports = {
       const zoneFrei = () => ((gs.players[feld]?.supportZones?.[hi] || [])[slot] || []).length === 0;
       if (!zoneFrei()) return;
 
+      if (require('./_pfad-shared').ablageAusgangGesperrt(engine, pi) || !engine.zonenRechtAmHeld(pi, feld, hi)) return;   // nichts dürfte aus der Ablage bzw. in diese Zone
+
       const deckel = levelDeckel(engine, feld, hi);
       const liste = kandidaten(engine, pi, feld, hi, deckel);
       if (liste.length === 0) return;
@@ -120,7 +123,7 @@ module.exports = {
       await engine._delay(800);
 
       const res = await engine.summonFromDiscard(pi, pi, name, hi, slot, {
-        mode: 'place', source: CARD_NAME,
+        mode: 'place', source: CARD_NAME, placeOpts: { hookExtras: { _festeZone: true } },   // Pflicht-Kosten zahlen, Zone steht fest
         ...(feld !== pi ? { heldSeite: feld } : {}),
       });
       engine.log('undurdle_place', {

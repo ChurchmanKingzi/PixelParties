@@ -16,7 +16,7 @@
 //  perform an additional Action afterwards.
 // ═══════════════════════════════════════════
 
-const { stufeErhoehen } = require('./_level-bump-shared');
+const { stufeErhoehen, kostenNachErhoehung } = require('./_level-bump-shared');
 
 module.exports = {
   // ★★ v1181 — ENTKOPPELTE ZAUBERBILDER (Al 17.9.): Wird der Zauber
@@ -26,6 +26,9 @@ module.exports = {
   spellVisual: { impact: { type: 'plague_smoke' }, impactMs: 260 },
 
   isReaction: true,
+
+  // „If the Spell's level is now too high … it is negated" — nur dann ist sie eine Negation (Stubborn Getaway, Unguarded Gate; `_negation-shared.js`).
+  wuerdeNegieren: (engine, ziel) => !ziel || !kostenNachErhoehung(engine, ziel).affordable,
 
   canActivate: () => false,
 
@@ -82,7 +85,7 @@ module.exports = {
         cancellable: true,
       });
       engine.sync();
-    });
+    }, { ersatzaktion: true });
 
     engine.log('shamanic_curse_negate', {
       player: gs.players[pi]?.username,

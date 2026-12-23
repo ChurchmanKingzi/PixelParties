@@ -55,6 +55,7 @@ function findSacrificeCandidates(engine, playerIdx) {
     if (inst.zone !== 'support') continue;
     if (!anyName(inst, isNonQueenSparkfly)) continue;
     if ((inst.controller ?? inst.owner) !== playerIdx) continue;
+    if (inst.counters?._stealImmortal) continue;   // „cannot be defeated while you control it" (Deepsea Succubus): kein Opfer, wie `_collectSacrificeCandidates`
     out.push(inst);
   }
   return out;
@@ -179,12 +180,13 @@ function refreshAttendantAura(engine, playerIdx, opts = {}) {
 
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support') continue;
-    if (inst.name !== QUEEN_NAME) continue;
+    const istQueen = hatName(inst, QUEEN_NAME);   // Shroomasaur mit dem Zusatznamen ist eine „Sparkfly Queen"; ist der Name fort, fällt die Aura
+    if (!istQueen && !inst.counters?._sparkflyAttendantAura) continue;
     if ((inst.controller ?? inst.owner) !== playerIdx) continue;
     if (!inst.counters) inst.counters = {};
 
     // engine-direkt-ok: laufende Aura des eigenen Attendant an der eigenen Queen — Abgleich beim Lesen (setzen/fallen lassen), kein Effekt-Zugriff
-    if (hasAttendant) {
+    if (hasAttendant && istQueen) {
       inst.counters._oppEffectImmune = 1;
       inst.counters._oppDamageImmune = 1;
       inst.counters._sparkflyAttendantAura = 1;
@@ -386,15 +388,13 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
   // controller, then bail if that side is shielded.
   // ★ Defending the Gate schützt NUR Karten in SUPPORT ZONES (Creatures, Ausrüstung, Abilities in einer Support Zone) — nie eine Ability in einer Ability Zone, eine Surprise, eine Area oder
   // ein Permanent. Ohne diese Zone-Prüfung konnte der Gegner das Tor auch gegen Bad Birthday Girl Cecilia („Divinity" in der Ability Zone) auslösen (Spielgestalter 20.12.2026).
-  const gateSide = targetInst.controller ?? targetInst.owner;
-  if (engine._triggerGateCheck && zone === 'support') {
-    await engine._triggerGateCheck(gateSide, sourceName);
-    if (engine._isGateShielded?.(gateSide)) {
-      engine.log('steal_to_hand_blocked', {
-        card: cardName, by: sourceName, reason: 'Defending the Gate',
-      });
-      return false;
-    }
+  // 22.12.2026: dieselbe Frage deckt Cool Birthday Girl Monia ab (Schutz der einzelnen Karte).
+  if (zone === 'support' && await engine.supportKarteGeschuetzt(targetInst, sourceName, pi)) return false;
+
+  // Abgangs-Fenster VOR dem Flug (Spirit of the Shattered Trident, Homecoming): angenommen liegt die Karte schon auf der Hand ihres Besitzers und wird nicht mehr genommen.
+  if (zone === 'support') {
+    if (await engine.sonderwegHeimgeholt(targetInst, { toZone: 'hand', toOwner: pi, source: sourceName, sourceOwner: pi })) { engine.sync(); return false; }
+    targetInst._ersatzGefragt = true;   // schon gefragt: der `onCardLeaveZone`-Rückfall unten fragt nicht noch einmal
   }
 
   // ★ 23.10. (Kidnapping, Als Befund: „die gestohlene Creature fliegt zweimal auf die Hand“): Flug und Floater-Sperre gehen VOR jeder Zustandsänderung raus
@@ -473,6 +473,8 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
     fromOwner: owner,
     fromHeroIdx: heroIdx,
     fromZoneSlot: zoneSlot,
+    source: { name: sourceName, owner: pi }, sourceOwner: pi,   // Verursacher (`entferntVon`: Shroomasaur, Bluff)
+    toZone: 'hand', toOwner: pi,
     _skipReactionCheck: true,
   });
 
@@ -503,11 +505,14 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
 
   if (newInst) {   // Ankhota: eine gelöschte Kreatur kam nie auf die Hand
     await engine.runHooks('onCardAddedToHand', {
-      playerIdx: pi, card: newInst, cardName,
+      playerIdx: pi, card: newInst, cardName, vonStapel: zone,
       source: sourceName, _skipReactionCheck: true,
     });
+    // Capture Net auf die EIGENE Seite: „returned … to your hand" (Siphem, Teppes, Blood Moon); eine Karte von der Gegnerseite ist keine Rückgabe (prüft der Baustein).
+    await engine.meldeRueckgabeAufHand(pi, [{ inst: targetInst, seite: owner, heroIdx: heroIdx ?? -1, slot: zoneSlot, zone }], { returnedBy: pi, by: sourceName, zugangGemeldet: true });
   }
 
+  if (zone === 'support') await engine._checkIdentityAnchors?.();   // gestohlene Gestalt des Shapeshifters: er verwandelt sich sofort zurück
   engine.sync();
   return true;
 }
@@ -538,7 +543,7 @@ async function _stackSpitzeAufHand(engine, pi, targetInst, sourceName) {
   });
   if (newInst) {
     await engine.runHooks('onCardAddedToHand', {
-      playerIdx: pi, card: newInst, cardName,
+      playerIdx: pi, card: newInst, cardName, vonStapel: 'coolnessStack',
       source: sourceName, _skipReactionCheck: true,
     });
   }

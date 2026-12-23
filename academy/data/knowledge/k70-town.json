@@ -69,7 +69,7 @@
   "sal_x_loss_book": {
    "who": "sal",
    "cat": "habit",
-   "text": "He keeps a leather book of every game he has lost at his window: nine in forty years, before Rowan.",
+   "text": "He keeps a leather book of every game he has lost at his window: nine in twenty-five years, before Rowan.",
    "deep": true
   },
   "bram_x_loaf_for_tamsin": {
@@ -87,7 +87,7 @@
   "clementine_x_never_opened": {
    "who": "clementine",
    "cat": "trait",
-   "text": "She has handled every booster on the island for forty years without opening one, and can tell a foil by its weight.",
+   "text": "She has handled every booster on the island for twenty-five years without opening one, and can tell a foil by its weight.",
    "deep": false
   },
   "clementine_x_reads_postcards": {
@@ -201,7 +201,7 @@
   "ada_x_constance_win": {
    "who": "ada",
    "cat": "history",
-   "text": "Constance won the town's Academy tournament sixty-five years ago; the town book has a gap that year, and Ada still minds.",
+   "text": "Constance won the town's rummy tournament sixty-five years ago, long before Pixel Parties; the town book has a gap that year, and Ada still minds.",
    "deep": true
   },
   "ada_x_plaque_tuesday": {
@@ -213,7 +213,7 @@
   "constance_x_won_tournament": {
    "who": "constance",
    "cat": "history",
-   "text": "Constance was the first woman to win the town's Academy tournament, beating a boy from the hill three games straight.",
+   "text": "Constance was the first woman to win the town's rummy tournament, beating a boy from the hill three games straight.",
    "deep": true
   },
   "constance_x_photo_tuesday": {
@@ -225,7 +225,7 @@
   "bess_x_taught_constance": {
    "who": "bess",
    "cat": "history",
-   "text": "Bess taught Constance to play sixty years ago and has never beaten her since.",
+   "text": "Bess taught Constance to play rummy more than seventy years ago and has never beaten her since.",
    "deep": true
   },
   "imogen_x_six_oh_two": {
@@ -243,7 +243,7 @@
   "tamsin_x_last_game": {
    "who": "tamsin",
    "cat": "history",
-   "text": "Tamsin has never played the game, which is younger than her knees; her last hand of ordinary cards was on a ship's deck sixty years ago, when she won a ring off her opponent's little finger.",
+   "text": "Tamsin has never played the game, which is younger than her knees; her best hand of ordinary cards was on a ship's deck sixty years ago, when she won a ring off her opponent's little finger.",
    "deep": false
   },
   "tamsin_x_all_true_hint": {

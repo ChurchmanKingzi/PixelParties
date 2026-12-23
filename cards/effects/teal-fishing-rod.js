@@ -20,7 +20,8 @@
 //  · „1 per turn": harte Sperre je Spieler und Zug (`gs.hoptUsed['teal-fishing-rod:<pi>']`), erst nach der
 //    Bestaetigung der Wahl verbraucht — ein Abbruch verbrennt sie nicht.
 // ═══════════════════════════════════════════
-const { isSummonablePileCreature } = require('./_hooks');
+const { isSummonablePileCreature, kreaturZonenZahl } = require('./_hooks');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Teal Fishing Rod';
 const HOPT = (pi) => `teal-fishing-rod:${pi}`;
@@ -49,22 +50,22 @@ function kandidaten(engine, pi) {
     .map(([name, count]) => ({ name, source: 'discard', count }));
 }
 
-/** Freie Plaetze lebender Helden, die `pi` kontrolliert, auf denen diese Creature liegen darf. */
+/** Freie Plaetze der Helden, die `pi` kontrolliert, auf denen diese Creature liegen darf — auch gefallener (Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden). */
 function zonenFuer(engine, pi, cardName) {
   const out = [];
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
-    if (!h?.name || h.hp <= 0) continue;
+    if (!h?.name) continue;
     if (engine.isSupportZoneLocked(physOwner, hi, { source: CARD_NAME, cardName, via: 'place' })) continue;
-    if (cardName && !engine.isCreatureSummonable(cardName, physOwner, hi, { _bypassBeforeSummon: true })) continue;
-    for (let si = 0; si < 3; si++) {
+    if (cardName && !engine.platzierbar(cardName, pi, { seite: physOwner, heroIdx: hi, quelle: 'discard' })) continue;
+    for (let si = 0; si < kreaturZonenZahl(engine.gs.players[physOwner]?.supportZones?.[hi]); si++) {
       if (engine.supportSlotBelegt(physOwner, hi, si)) continue;
-      out.push({ owner: physOwner, heroIdx: hi, slotIdx: si, label: `${h.name} — Slot ${si + 1}` });
+      out.push({ owner: physOwner, heroIdx: hi, slotIdx: si, label: `${h.name}${h.hp <= 0 ? ' (KO)' : ''} — Slot ${si + 1}` });
     }
   }
   // W63a (Al, 22.10.2026): mit Alice-Teilung zaehlt auch die Zone einer GLEICHNAMIGEN Creature als „free" — geteilte Zone zuerst, dann die erste leere.
-  return require('./_alice-shared').mitGeteilten(engine, pi, cardName, out, { source: CARD_NAME },
+  return require('./_alice-shared').mitGeteilten(engine, pi, cardName, out, { source: CARD_NAME, livingHeroesOnly: false, namedHeroesOnly: true },
     z => !engine.isSupportZoneLocked(z.owner, z.heroIdx, { source: CARD_NAME, cardName, via: 'place' })
-      && (!cardName || engine.isCreatureSummonable(cardName, z.owner, z.heroIdx, { _bypassBeforeSummon: true })));
+      && (!cardName || engine.platzierbar(cardName, pi, { seite: z.owner, heroIdx: z.heroIdx, quelle: 'discard' })));
 }
 
 module.exports = {
@@ -79,6 +80,7 @@ module.exports = {
     if (gs.hoptUsed?.[HOPT(pi)] === gs.turn) return false;
     const ps = gs.players[pi];
     if (!ps || ps.summonLocked) return false;
+    if (ablageAusgangGesperrt(engine, pi)) return false;   // Staff of Uncontrollable Destruction & Co.: keine Karte verlässt die Ablage
     return kandidaten(engine, pi).some(k => zonenFuer(engine, pi, k.name).length > 0);
   },
 
@@ -117,6 +119,9 @@ module.exports = {
       if (!ziel) return { cancelled: true };
     }
 
+    const hookExtras = await engine.platzKosten(gewaehlt, ziel.owner, ziel.heroIdx, ziel.slotIdx, pi, CARD_NAME, { quelle: 'discard' });   // Pflicht-Kosten der Creature gelten normal; Abbruch = Karte unverbraucht
+    if (!hookExtras) return { cancelled: true };
+
     // Die Wahl steht → die Sperre „1 pro Zug" ist ab jetzt verbraucht.
     if (!gs.hoptUsed) gs.hoptUsed = {};
     gs.hoptUsed[HOPT(pi)] = gs.turn;
@@ -132,7 +137,7 @@ module.exports = {
     const res = await engine.placeFromPile(pi, 'discard', gewaehlt, ziel.heroIdx, ziel.slotIdx, {
       source: CARD_NAME,
       heldSeite: ziel.owner,
-      placeOpts: { skipPileTransfer: true },
+      placeOpts: { skipPileTransfer: true, hookExtras },
     });
     if (!res) {
       engine.log('teal_fishing_rod_fizzle', { player: ps.username, card: gewaehlt });

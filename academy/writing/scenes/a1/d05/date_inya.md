@@ -2,8 +2,8 @@
 id: date_inya
 title: Das Date mit Inya
 day: 5
-time: "10:00"
-block: Vormittag
+time: "14:00"
+block: Nachmittag
 strand: side
 duty: branch
 thread: romance
@@ -17,7 +17,7 @@ status: ok
 Inya holt Rowan ab, sobald die Freizeit beginnt, mit einer gerankten Liste für den ganzen Freitag: Tanzautomat in Coin-Op Cove, Möhren auf der Hafenmauer, Deck-Tuning auf ihren Stufen. Am Feuer macht sie aus dem Tanzen ein Spiel mit Punkten, und nach der Glut streiten sie auf der Planke über Sterne, bis einer von beiden aufhört zu reden.
 
 ## Festgelegt
-- Nur mit `romance_route` = inya (`mixer_date_inya`). Ereignis Tag 5, 10:00–15:00, wo Rowan gerade ist; setzt `date_inya_met`. Tanz (`date_dance_inya`) aus `bf_dance`, Danach (`date_after_inya`) aus `bf_embers` über `date_after`.
+- Nur mit `romance_route` = inya (`mixer_date_inya`). Ereignis Tag 5, 14:00–15:30, wo Rowan gerade ist; setzt `date_inya_met`. Tanz (`date_dance_inya`) aus `bf_dance`, Danach (`date_after_inya`) aus `bf_embers` über `date_after`.
 - „Free time started four minutes ago. You've wasted four minutes. I've made a list.“ – „Friday is all of it, not just the fire.“ Rowan hat eine Stimme, Inya ein Veto; er darf den Snack wählen.
 - Coin-Op Cove: Am Tanzautomaten steht oben anonym „???: 99,980“; laut Kassenmann „somebody quiet on Saturdays“. Inya schafft 97.000. Rowan spielt ehrlich (41.000), tritt gegen sie an und verliert um 300 Punkte, oder lässt sie gewinnen (−1; sie merkt es immer: `inya_dislike_1`; kennt Rowan das schon, „You *know* I hate that … On a date.“).
 - Hafenmauer: Möhren aus der Markttüte, Beine über dem Wasser; kennt Rowan `inya_5` (tiefes Wasser), sitzt sie weit weg von der Kante und er fragt nicht. Kaninchenzähne wachsen drei Millimeter pro Woche. Mit `inya_cocoa_owed` kauft Rowan die geschuldeten Kakaos, Inya hakt es ab (Flag wird entfernt); mit `tod_inya_draw` ohne Schuld kauft jeder seinen, Inya zahlt zuerst. Kaninchen nach Fähren-Kanon: neun Tiere, Colonel ist das große; fragt Rowan nach Namen, nennt sie die Lops Biscuit und Mortimer und den Zwerg Admiral Fluff, der über Colonel steht (+2, `inya_x_colonel`). Kennt Rowan Colonel schon, fragt er „Who else is there at home, besides Colonel?“ („You remembered Colonel.“).

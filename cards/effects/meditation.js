@@ -48,14 +48,14 @@
 // ═══════════════════════════════════════════
 
 // COST-DISCARD-CHANNEL: n/a — „discard pile" im Kartentext ist die QUELLE der Karten (Ablagestapel → Deck/Hand), kein Abwurf als Kosten.
-const { hasCardType } = require('./_hooks');
+const { hasCardType, heldSeite } = require('./_hooks');
 
 const CARD_NAME = 'Meditation';
 const HOPT_KEY = `spell-played:${CARD_NAME}`;
 const MAX_TO_HAND = 2;
 const SM_SCHWELLE = 3;
 
-const heroStufe = (engine, pi, heroIdx) => engine.heroSchoolLevel('Support Magic', pi, heroIdx);
+const heroStufe = (engine, pi, heroIdx) => engine.heroSchoolLevel('Support Magic', heldSeite(engine.gs, pi, heroIdx), heroIdx);   // auch ein übernommener Wirker
 
 /** Spells in der Ablage — eine Galerie-Zeile je Kopie, in Ablage-Reihenfolge. */
 function spellsInAblage(engine, pi) {
@@ -181,7 +181,9 @@ module.exports = {
       if (weg === 'hand') {
         const genommen = [];
         for (let i = 0; i < gewaehlt.length; i++) {
-          const inst = await engine.addCardFromDiscardToHand(pi, gewaehlt[i], pi, { source: CARD_NAME });
+          const out = {};
+          const inst = await engine.addCardFromDiscardToHand(pi, gewaehlt[i], pi, { source: CARD_NAME, out });
+          if (out.geloescht) { engine.sync(); continue; }   // Vampire on Fire: gelöscht statt auf die Hand, die nächste Karte folgt
           if (!inst) break;                       // Ablage-/Such-Sperre mitten im Effekt
           genommen.push(gewaehlt[i]);
           engine.sync();

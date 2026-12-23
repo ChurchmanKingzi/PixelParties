@@ -66,7 +66,7 @@ async function bearbeiteZug(ctx, kartenName) {
 
   await engine.showTriggeredEffect(kartenName, { playerIdx: pi });
   await engine.aufdeckEreignis(pi, [kartenName], { zone: 'hand', source: CARD_NAME });   // W85c (Atta, Al 29.10.): aufgedeckt = EIN Ereignis, sofort (in Textreihenfolge); ein Zuhörer (Atta) darf die Karte löschen („you may reveal it“: die gezogene Karte; die Kopie wird nur hinzugefügt)
-  const ok = await engine.actionAddCardFromDeckToHand(pi, kopie, { source: CARD_NAME, reveal: false });
+  const ok = await engine.actionAddCardFromDeckToHand(pi, kopie, { source: CARD_NAME, reveal: false, searchSpec: { label: `copy of ${kopie}`, filter: (cd, n) => baseCardName(n) === basis } });
   if (!ok) return null;
   engine.markLastStartingCounted(pi, 1);   // genau DIESE Kopie zaehlt als Starthand
   hero._kassaranAdded.names.push(basis);

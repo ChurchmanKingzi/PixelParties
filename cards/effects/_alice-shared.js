@@ -40,6 +40,8 @@
 //  ohne dass irgendein Negationspfad eine Ausnahme braeuchte.
 // ═══════════════════════════════════════════
 
+const { hatEffekt } = require('./_gained-effects-shared');
+
 const ALICE_NAME = 'Alice, the Transfer Student';
 
 /**
@@ -89,7 +91,7 @@ function sharingActive(gs, pi) {
   let aliceBeiAnderen = false;
   for (let seite = 0; seite < (gs.players || []).length; seite++) {
     for (const h of (gs.players[seite]?.heroes || [])) {
-      if (h?.name !== ALICE_NAME) continue;
+      if (!hatEffekt(h, ALICE_NAME)) continue;   // auch gelernt (Dangerous Knowledge, Initiation Ritual, Pseudonia)
       const kontrolleur = h.charmedBy ?? h.permaControlBy ?? seite;
       if (kontrolleur === pi) {
         if (seite === pi) ps._aliceShareActive = true;   // eigene Spalte: Schalter wie bisher
@@ -123,7 +125,7 @@ function stackAt(engine, pi, heroIdx, slotIdx, feld = pi) {
   const cardDB = engine._getCardDB();
   const out = [];
   for (const inst of engine.cardInstances || []) {
-    if (inst.zone !== 'support') continue;
+    if (inst.zone !== 'support' || inst.faceDown) continue;
     if ((inst.controller ?? inst.owner) !== pi) continue;
     // Styx 28.9.: Platz auf der Gegenspalte (uebernommener Held) — nur
     // die Kreaturen, die dort PHYSISCH stehen.
@@ -181,7 +183,7 @@ function shareableSupportZones(engine, pi, cardName, opts = {}) {
   for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
     const hero = ps.heroes[hi];
     if (livingOnly && (!hero?.name || hero.hp <= 0)) continue;
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < require('./_hooks').kreaturZonenZahl(ps.supportZones?.[hi]); si++) {
       if (!canShareInto(engine, pi, hi, si, cardName)) continue;
       const depth = stackDepth(engine, pi, hi, si);
       const heroLabel = hero?.name
@@ -353,7 +355,7 @@ function kopienZieleAufloesen(engine, validTargets, ids) {
  */
 function ersterPlatzAufHeld(engine, feld, heroIdx, cardName, sharer = feld) {
   const zonen = engine.gs.players[feld]?.supportZones?.[heroIdx] || [];
-  if (cardName) for (let si = 0; si < 3; si++) {
+  if (cardName) for (let si = 0; si < require('./_hooks').kreaturZonenZahl(zonen); si++) {
     if ((zonen[si] || []).length > 0 && canShareInto(engine, sharer, heroIdx, si, cardName, feld)) return si;
   }
   const anzahl = Math.max(3, zonen.length);

@@ -12,6 +12,7 @@
 //  to target.
 // ═══════════════════════════════════════════
 
+const { zweiterAutoLauf } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
 module.exports = {
   // Ausdrückliche Seitenbindung des Kartentexts („… a Hero you control“): CARD_API `equipOwnSideOnly`. `canEquipToHero` allein bindet nicht mehr an die eigene Seite.
   equipOwnSideOnly: true,
@@ -174,6 +175,7 @@ module.exports = {
         target: target.cardName, damage,
       });
       engine.sync();
+      await zweiterAutoLauf(engine, card, [card.counters, 'howitzerFiredThisTurn'], () => module.exports.hooks.afterHeal(ctx));
     },
 
     /**

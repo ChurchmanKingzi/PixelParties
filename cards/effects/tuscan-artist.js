@@ -55,18 +55,18 @@ module.exports = {
       // Gesamtzahl des Effekts (`effektGesamt`) — beide Teilzuege werden dann gemeinsam negiert oder gemeinsam erlaubt.
       const menge = Number.isFinite(ctx.effektGesamt) ? ctx.effektGesamt : ctx.amount;
       if (!mengeGesperrt(menge)) return;
+      if (ctx.unnegierbar) return;   // „This effect cannot be negated" (Pharaoh)
 
-      // NUR das Ziehen wird negiert, nicht die ausloesende Karte.
-      // `setAmount(0)` ist dafuer der richtige Weg: beide Ziehpfade
-      // steigen danach mit `if (count === 0) return []` aus, waehrend
-      // `ctx.cancel()` den ganzen Hook-Lauf abbrechen wuerde.
+      // „any EFFECT … is negated": der ganze ziehende Effekt entfaellt ab
+      // hier, auch was er danach noch taete (Skeleton Mage: der Abwurf;
+      // Spielgestalter 23.12.2026, wie Intrude). Kosten bleiben bezahlt.
       //
       // NICHT erfasst — und das ist korrekt: Zuege mit
       // `_unpreventable: true` (Champion, the Stormbringer: "this draw
       // cannot be prevented") ueberspringen den Batch-Hook in der
       // Engine komplett. Ebenso setzt `setAmount` nichts herab, wenn
       // ein Effekt `cannotBeReduced` gesetzt hat.
-      ctx.setAmount(0);
+      ctx.effektNegieren();
 
       ctx.log('tuscan_artist_negate', {
         card: CARD_NAME,

@@ -31,8 +31,9 @@
 //      immunity is honoured on application and on the gate).
 //    • It expires on its own at the end of the opponent's turn.
 //  Creatures with an active effect the opponent summons LATER that
-//  same turn are caught via the discard-resident `onCardEnterZone`
-//  listener and suffer the same fate + animation.
+//  same turn are caught by the engine (`spaeterGekommen`, driven by
+//  `gs._unwantedAudience`, not by the card's place) and suffer the
+//  same fate + animation.
 //
 //  ── Animation ───────────────────────────────────────────────────
 //  Each affected Creature shows a cartoony floating "Z z z" sleeping
@@ -124,8 +125,24 @@ module.exports = {
   },
   // Fire hooks from hand (the onTurnStart trigger) AND discard (the
   // catch-later-summons listener, after the card resolves there).
-  activeIn: ['hand', 'discard'],
+  activeIn: ['hand'],
   reactFromCreation: true,   // 11.11.: Hook-Reaktion aus der Hand gilt auch aus Crestinas Vorrat (Extra-Hand)
+
+  /**
+   * Eine Creature, die der Gegner SPÄTER in diesem Zug beschwört, schläft ebenfalls ein. Gerufen vom Motor nach jedem `onCardEnterZone` (Support), solange `gs._unwantedAudience`
+   * diesen Zug gilt — nicht von der Karte in der Ablage: der Effekt gilt weiter, wenn sie die Ablage verlässt.
+   */
+  async spaeterGekommen(engine, inst) {
+    const gs = engine.gs;
+    const ua = gs._unwantedAudience;
+    if (!ua || ua.turn !== gs.turn || !inst) return;
+    if ((inst.controller ?? inst.owner) !== ua.player) return;  // opponent's side only
+    if (inst.counters?.active_locked) return;      // already asleep
+    if (!creatureHasActiveEffect(engine, inst)) return;
+    await sleepCreature(engine, inst, ua.owner);
+    require('./_monia-shared').angeboteBeenden(gs);   // Z2: Schild nur für diese Auslösung
+    engine.sync();
+  },
 
   // Never proactively playable — only via the onTurnStart trigger.
   // (Deliberately NOT `isReaction`; see header.)
@@ -163,8 +180,7 @@ module.exports = {
       });
       if (!want) return;
 
-      // Remove one copy from hand, keep its instance (it becomes the
-      // discard-resident listener for later summons).
+      // Remove one copy from hand, keep its instance (it moves to discard below).
       const q = engine._rxQuelleFuer(ps, CARD_NAME);
       if (!q) return;
       const removeIdx = q.idx;
@@ -184,16 +200,13 @@ module.exports = {
       // ends up in discard (even if countered), so the flight is
       // correct unconditionally. `fromHandIdx` = pre-splice slot, per
       // the engine's canonical hand→pile pattern.
+      const stapel = engine.rxStapel(q, CARD_NAME, wirkerPlan.casterSeite ?? pi, wirkerPlan.casterIdx);   // Atta: gelöscht statt Ablage
       engine._broadcastEvent('play_pile_transfer', {
         owner: pi, cardName: CARD_NAME,
-        from: q.ausVorrat ? 'creation' : 'hand', to: 'discard',
+        from: q.ausVorrat ? 'creation' : 'hand', to: stapel,
         fromHandIdx: removeIdx,
-        // Einsatz-Beleg: derselbe Fall wie Jump in the River — die
-        // Karte spielt sich im eigenen Reaktions-Hook aus der Hand,
-        // also feuert afterSpellResolved nicht und ohne Marker bliebe
-        // sie im Report bei 0 Einsätzen. 'sole' zwingend, weil `true`
-        // Spell/Attack bewusst überspringt.
-        asPlay: 'sole',
+        // Einsatz-Beleg: gezählt wird über `afterSpellResolved`, das der Abschluss (`_rxAufgeloest` unten) feuert.
+        asPlay: true,
       });
 
       // Die Instanz BLEIBT getrackt (sie wird zum Ablage-Lauscher): aus dem Vorrat nur splicen, nicht abraeumen.
@@ -228,7 +241,7 @@ module.exports = {
         // Runs ONLY if the card isn't countered in the chain window.
         resolve: async () => {
           // Arm the turn-scoped aura so later opponent summons are
-          // caught by the discard listener below.
+          // caught (`spaeterGekommen`).
           gs._unwantedAudience = { player: oppIdx, owner: pi, turn: gs.turn };
 
           // Put every current opponent Creature with an active
@@ -253,48 +266,19 @@ module.exports = {
       // Creatures summoned later this turn. (Jump in the River
       // untracks here; this card must not, hence the manual move.)
       if (inst) {
-        inst.zone = 'discard';
+        inst.zone = stapel;
         inst.heroIdx = -1;
         inst.zoneSlot = -1;
       }
-      engine.legeInStapel(engine._rxAblagePs(ps, CARD_NAME, q), 'discard', CARD_NAME);   // W63c: Ablage des permanenten Besitzers
+      engine.legeInStapel(engine._rxAblagePs(ps, CARD_NAME, q), stapel, CARD_NAME);   // W63c: Ablage des permanenten Besitzers
 
       if (chainResult.negated) {
         engine.log('unwanted_audience_negated', { player: ps.username });
+      } else if (!chainResult.fizzled) {
+        // Abschluss wie jede andere Reaction (Hat of Madness, The Stormblade … — Spielgestalter 23.12.2026: bei ALLEN Reactions)
+        await engine._rxAufgeloest(ps, CARD_NAME, wirkerPlan.casterIdx, { heroOwner: wirkerPlan.casterSeite });
       }
       engine.sync();
-    },
-
-    /**
-     * A Creature the opponent summons LATER this turn also falls
-     * asleep. Fires from the discard-resident instance (onCardEnterZone
-     * is broadcast without `_onlyCard`, so passive listeners see it).
-     */
-    onCardEnterZone: async (ctx) => {
-      const engine = ctx._engine;
-      const gs = engine.gs;
-      const ua = gs._unwantedAudience;
-      if (!ua || ua.turn !== gs.turn) return;        // aura not armed this turn
-      if (ctx.toZone !== 'support') return;
-      const inst = ctx.enteringCard;
-      if (!inst) return;
-      if ((inst.controller ?? inst.owner) !== ua.player) return;  // opponent's side only
-      if (inst.counters?.active_locked) return;      // already asleep (idempotent vs. dup copies)
-      if (!creatureHasActiveEffect(engine, inst)) return;
-      await sleepCreature(engine, inst, ua.owner);
-      require('./_monia-shared').angeboteBeenden(gs);   // Z2: Schild nur für diese Auslösung
-      engine.sync();
-    },
-
-    /**
-     * Disarm at the end of the opponent's turn (the negation buffs
-     * expire on their own via actionNegateCreature's timed buff).
-     */
-    onTurnEnd: async (ctx) => {
-      const gs = ctx._engine.gs;
-      if (gs._unwantedAudience && gs._unwantedAudience.turn === gs.turn) {
-        delete gs._unwantedAudience;
-      }
     },
   },
 };

@@ -31,9 +31,11 @@
 //  ability's HOPT under its own gs.hoptUsed key.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const {
   addChangeCounters, removeChangeCounters, moveChangeCounters,
   getChangeCounters, allBoardTargets, targetToPromptEntry, geteilteSlotsBeiderSeiten,
+  handZugangsZaehler,
 } = require('./_cosmic-shared');
 
 const CARD_NAME = 'Analyzer from the Cosmic Depths';
@@ -82,7 +84,7 @@ function allFreeSupportSlotsBothSides(engine) {
       const h = ps.heroes[hi];
       if (!h?.name) continue;
       const zones = ps.supportZones?.[hi] || [[], [], []];
-      for (let zi = 0; zi < 3; zi++) {
+      for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
         if ((zones[zi] || []).length === 0) {
           out.push({ owner: pi, heroIdx: hi, slotIdx: zi, heroName: h.name });
         }
@@ -358,42 +360,6 @@ module.exports = {
     return false;
   },
 
-  // ── PASSIVE TRIGGER ─────────────────────────────────────────────
-  //
-  // 1 Change Counter per draw / hand-add EFFECT — NOT per card. Listening
-  // to `beforeDrawBatch` fires once per `actionDrawCards` /
-  // `actionDrawFromPotionDeck` invocation regardless of how many cards
-  // come out, so Elixir of Quickness (3 draws) yields 1 counter, matching
-  // the user-facing rule. Resource-phase auto-draws don't fire this hook
-  // (the engine gates the runHooks call on phase), so no extra filter is
-  // needed. `onCardAddedToHand` / `onCardAddedFromDiscardToHand` fire
-  // once per card-add call — almost every search / recovery effect adds
-  // exactly one card per call (Magnetic Potion, Hell Fox, Bamboo Staff,
-  // etc.), so per-call ≈ per-effect for those paths.
-  hooks: {
-    beforeDrawBatch: (ctx) => {
-      if (ctx.playerIdx === ctx.cardOwner) return;
-      if ((ctx.amount || 0) <= 0) return;
-      addChangeCounters(ctx._engine, ctx.card, 1);
-    },
-    onCardAddedToHand: (ctx) => {
-      if (ctx.playerIdx === ctx.cardOwner) return;
-      addChangeCounters(ctx._engine, ctx.card, 1);
-    },
-    onCardAddedFromDiscardToHand: (ctx) => {
-      if (ctx.playerIdx === ctx.cardOwner) return;
-      addChangeCounters(ctx._engine, ctx.card, 1);
-    },
-    // ★ Welle 9 (Al, 15.10.2026, A02-deepsea-21): „Ja, das soll zählen" — auch die Rückgabe vom Brett auf die Hand des Gegners per Effekt
-    // (Deepsea-Bounce, Shapeshift, Castle, Encounter, Monstrosity …) ist „adds cards to their hand". Ein Counter je Rückgabe-Ereignis
-    // (`onCardsReturnedToHand`), nicht je Karte. Tokens verschwinden beim Verlassen und landen nie auf der Hand → zählen nicht.
-    // Gezählt wird, wenn die Hand des GEGNERS (`ownerIdx`) Karten erhält; die eigene Rückgabe zählt nicht.
-    onCardsReturnedToHand: (ctx) => {
-      if (ctx.ownerIdx === ctx.cardOwner) return;
-      const insts = ctx.returnedInsts || [];
-      if ((ctx.returnedCards || []).length === 0) return;
-      if (insts.length > 0 && insts.every(i => ctx._engine.isTokenCard(i))) return;
-      addChangeCounters(ctx._engine, ctx.card, 1);
-    },
-  },
+  // ── PASSIVE TRIGGER: 1 Change Counter je Zieh-/Hand-Effekt des Gegners (`_cosmic-shared.js`) ──
+  hooks: handZugangsZaehler(),
 };

@@ -75,7 +75,7 @@ module.exports = {
     const vorher = names[cardName];
     if (dauerhaft || vorher?.permanent) names[cardName] = { permanent: true, opponent: opp, by: pi };
     else names[cardName] = { expiresAtTurn: Math.max(expiresAtTurn, vorher?.expiresAtTurn || 0), expiresForPlayer: pi, opponent: opp, by: pi };
-    await engine.addHeroStatus(hSeite, hi, 'pranked', { names, appliedBy: pi, source: CARD_NAME });
+    await engine.addHeroStatus(hSeite, hi, 'pranked', { names, appliedBy: pi, source: CARD_NAME, ohneLaufendeImmunitaet: true });
     engine.log('nasty_prank', { player: gs.players[pi]?.username, hero: hero.name, card: cardName, permanent: !!names[cardName]?.permanent });
     await engine._delay(Math.max(0, ANIM_MS - AUFSCHLAG_MS - 200));
     engine.sync();

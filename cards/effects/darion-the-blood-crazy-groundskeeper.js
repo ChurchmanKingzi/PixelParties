@@ -59,11 +59,11 @@ module.exports = {
 
       const darion = { side: feld, heroIdx };
       // Equip-Artifacts aus Hand/Deck, die Darion tragen kann (Platz: sein Stapel/freie Zone) und deren halber Preis bezahlbar ist.
-      const entries = equippableEntries(engine, pi, ['hand', 'deck'], (name, cd) => {
+      const entries = equippableEntries(engine, pi, ['hand', 'deck'], (name, cd, quelle) => {
         if (!engine.canEquipCardToHero(name, feld, heroIdx, { kartenBesitzer: pi, kontrolleur: pi })) return false;
         // Platz bei Darion (sein Equip-Stapel oder eine freie Zone)
         if (!equipDestinations(engine, pi, name, { sides: [pi] }).some(d => d.side === feld && d.heroIdx === heroIdx)) return false;
-        return engine.canAffordGold(pi, halfCost(cd, engine, pi), name);
+        return engine.canAffordGold(pi, halfCost(cd, engine, pi, darion, quelle), name);
       });
       if (entries.length === 0) return;
 
@@ -72,7 +72,7 @@ module.exports = {
         source: `${CARD_NAME}:equip`,
         description: `${hero.name} defeated a target! Equip an equippable Artifact from your hand or deck to ${hero.name} by paying half its Cost.`,
         confirmLabel: '🔪 Equip!',
-        costOf: (_name, cd) => halfCost(cd, engine, pi),
+        costOf: (_name, cd, ziel, quelle) => halfCost(cd, engine, pi, ziel, quelle),   // Race Boat Captain gilt nur für Boote auf der Hand
         nurHeld: darion,
         animationType: 'darion_equip',   // Blutspritzer + das Equip schlaegt in den Stapel (Vorlage: das Kartenbild)
       });

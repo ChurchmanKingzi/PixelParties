@@ -11,7 +11,9 @@
 //     die Insel in Filzstift auf der Rückseite eines Futtermittel-Kalenderblatts der Lazy V, mit Klebeband an die Wand geklebt
 //     (Wesenszug ed_2: „red crosses on everything marked DANGER, and ticks on some of them“). Viele kleine Kreuze mit Haken; vier
 //     große ohne: drei mit Fragezeichen und ein paar Wörtern (Hörensagen, nie gefunden), eins an der Westküste bei den Gull Stacks
-//     ohne Wort, mehrfach nachgezogen. Jeder Haken der Quest erscheint auf dem Sprite (tick). Klick: Szene dangermap_look.
+//     ohne Wort, mehrfach nachgezogen. In den ersten zwei Wochen (EARLY) sind erst wenige der kleinen Kreuze abgehakt. NICHT dieselbe
+//     Karte wie die am Geländer von Bungalow 5 bzw. in seiner Tasche (rote Kreise, blaue und lila Linien: 14-14-day1-commons.js,
+//     46g-lunch.js): die hier ist die große, „Red crosses for DANGER. Ticks for done.“ (93-talk-g2.js). Jeder Haken der Quest erscheint auf dem Sprite (tick). Klick: Szene dangermap_look.
 //   · Der Ring (Außenkarte „The Gull Stacks“, gull_stacks, Kachel 14/21 auf dem Fels direkt an der Abbruchkante (Kachel 13 ist Felswand, westlich Meer), hinter dem Schild DANGER · UNFENCED CLIFF EDGE an der
 //     Westkante): ein Eisenring, in einen Felsbrocken eingebleit, mit einem grauen, ausgefransten Seilstummel; darunter spaltet sich
 //     die Klippe zu einem engen Kamin (der „Gull Chimney“; im Bild nicht zu sehen, die Karte zeigt nur die Felswand und das Meer). Nach der Quest
@@ -56,14 +58,18 @@ STORY.dangermap = {
 // ═══════════════ Die Karte ansehen (Klick auf das Sprite) ═══════════════
 const N = (t, o) => Object.assign({ text: t }, o || {});
 const T = (k) => (s) => !!ticked(s, k), NT = (k) => (s) => !ticked(s, k);
+const EARLY = (s) => !!s && s.day < 14;
 const ALL3 = (s) => !!(ticked(s, "bell") && ticked(s, "warm") && ticked(s, "organ"));
 scene("dangermap_look", {
   background: "commons_room",
   steps: [
-    N("Over Ed's bunk, held up with strips of tape that have started to curl, is a map of the island drawn in marker on the back of a feed-store calendar page. LAZY V shows through the paper backwards."),
-    N("Red crosses on everything marked DANGER: the cliff path, the rope bridge, the lava tubes, the crater, places you have never heard of. Beside most of them, a tick."),
+    N("Over Ed's bunk, held up with strips of tape that have started to curl, is a map of the island drawn in marker on the back of a feed-store calendar page. LAZY V shows through the paper backwards. It's bigger than the one he carries about, and plainer: no circles, no colors, only crosses."),
+    N("Red crosses on everything marked DANGER: the cliff path, the rope bridge, the lava tubes, the crater, places you have never heard of. Beside a few of them, already, a tick.", { when: EARLY }),
+    N("Red crosses on everything marked DANGER: the cliff path, the rope bridge, the lava tubes, places you have never heard of. Beside most of them, a tick.", { when: (s) => !EARLY(s) }),
+    N("Four of the crosses are bigger than the rest. Three have a question mark and a few words in Ed's capitals: THE BELL UNDER THE SEA? STILL WARM? THE ORGAN? The fourth sits on the west coast at the Gull Stacks, with no words at all.",
+      { when: (s) => !count(s) && EARLY(s) }),
     N("Four crosses have no tick. Three have a question mark and a few words in Ed's capitals: THE BELL UNDER THE SEA? STILL WARM? THE ORGAN? The fourth sits on the west coast at the Gull Stacks, with no words at all.",
-      { when: (s) => !count(s) }),
+      { when: (s) => !count(s) && !EARLY(s) }),
     N("THE BELL UNDER THE SEA? has its tick now, pressed in so hard the pencil went through.", { when: T("bell") }),
     N("STILL WARM? has a tick, and next to it, smaller: TOMI OWES ME 5.", { when: T("warm") }),
     N("THE ORGAN? has a tick, and a little drawing of a note, which Ed has done very carefully and still got wrong.", { when: T("organ") }),
@@ -75,7 +81,8 @@ scene("dangermap_look", {
       { when: (s) => !!count(s) && !ALL3(s) }),
     N("One cross on the west coast, at the Gull Stacks, still has no words and no tick.", { when: (s) => !!count(s) && NT("stacks")(s) && !ALL3(s) }),
     N("The cross at the Gull Stacks has a tick too. Not a big one. It is the neatest mark on the whole map.", { when: T("stacks") }),
-    { when: (s) => !count(s) && !((s.flags || {}).dangermap_seen), think: "Every cross on the island, and he's ticked nearly all of them. Of course he has." },
+    { when: (s) => !count(s) && EARLY(s) && !((s.flags || {}).dangermap_seen), think: "He's hardly been here any time at all, and he's already started ticking." },
+    { when: (s) => !count(s) && !EARLY(s) && !((s.flags || {}).dangermap_seen), think: "Every cross on the island, and he's ticked nearly all of them. Of course he has." },
     { when: (s) => count(s) >= 4, think: "Every cross on the map. Every single one." },
     { flag: "dangermap_seen" },
     LEARN("ed_2")
@@ -132,7 +139,7 @@ function paintMap(c, C, s) {
     f(2 + x, 3 + y, 1, 1, coast ? "G" : "g");
   }
   for (const [x, y] of [[1, 1], [MW - 3, 1], [1, MH - 3], [MW - 3, MH - 3]]) f(x, y, 2, 1, "e");
-  for (const [x, y] of SMALL) { f(x, y, 1, 1, "r"); f(x + 1, y - 1, 1, 1, "t"); }
+  SMALL.forEach(([x, y], i) => { f(x, y, 1, 1, "r"); if (!EARLY(s) || i % 3 === 0) f(x + 1, y - 1, 1, 1, "t"); });
   const tickAt = (x, y) => { f(x - 1, y - 3, 1, 1, "t"); f(x, y - 2, 1, 1, "t"); f(x + 1, y - 3, 1, 1, "t"); f(x + 2, y - 4, 1, 1, "t"); };
   for (const [k, [x, y]] of Object.entries(BIG)) {
     const col = k === "stacks" ? "R" : "r";
@@ -174,7 +181,7 @@ const cv = { mDay: null, rDay: null, rDusk: null, rNight: null };
 let sig = "";
 const redraw = () => {
   if (!cv.mDay) return;
-  const s = cur(null), k = CROSSES.map(c => ticked(s, c.k) ? 1 : 0).join("") + (isCut(s) ? "c" : "");
+  const s = cur(null), k = CROSSES.map(c => ticked(s, c.k) ? 1 : 0).join("") + (isCut(s) ? "c" : "") + (EARLY(s) ? "e" : "");
   if (k === sig) return; sig = k;
   paintMap(cv.mDay, M_DAY, s);
   paintRing(cv.rDay, R_DAY, isCut(s)); paintRing(cv.rDusk, R_DUSK, isCut(s)); paintRing(cv.rNight, R_NIGHT, isCut(s));

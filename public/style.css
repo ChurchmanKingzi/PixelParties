@@ -23,6 +23,16 @@
   font-display: block;
 }
 
+/* Alte Schriftnamen -> Pixel-Schrift: 'Press Start 2P', 'Orbitron', 'Rajdhani', 'Roboto', 'Orbit' sind NIE als Schriftdatei ausgeliefert worden (hier stehen
+   nur die Emoji-Stubs unten). Jede Stelle, die nur diese Namen + `monospace`/`sans-serif` nennt (.pixel-font, Shopkeep-Sprechblase, Ankuendigungen …), fiel
+   deshalb auf die System-Schrift (Courier & Co.) zurueck. Die Namen zeigen jetzt auf die echte Pixel-Schrift; die Emoji-Stubs im Block darunter
+   behalten ihre unicode-range (spaeter deklariert = Vorrang fuer Emoji). */
+@font-face { font-family: 'Press Start 2P'; src: url('/data/Pixel Intv.otf') format('opentype'), url('/data/Pixel Intv.ttf') format('truetype'); font-weight: normal; font-style: normal; font-display: block; }
+@font-face { font-family: 'Orbitron'; src: url('/data/Pixel Intv.otf') format('opentype'), url('/data/Pixel Intv.ttf') format('truetype'); font-weight: normal; font-style: normal; font-display: block; }
+@font-face { font-family: 'Rajdhani'; src: url('/data/Pixel Intv.otf') format('opentype'), url('/data/Pixel Intv.ttf') format('truetype'); font-weight: normal; font-style: normal; font-display: block; }
+@font-face { font-family: 'Roboto'; src: url('/data/Pixel Intv.otf') format('opentype'), url('/data/Pixel Intv.ttf') format('truetype'); font-weight: normal; font-style: normal; font-display: block; }
+@font-face { font-family: 'Orbit'; src: url('/data/Pixel Intv.otf') format('opentype'), url('/data/Pixel Intv.ttf') format('truetype'); font-weight: normal; font-style: normal; font-display: block; }
+
 /* PIXEL-EMOJI:BEGIN — erzeugt von scripts/pixel-emoji/build_font.py, nicht von Hand aendern */
 @font-face { font-family: 'PP Pixel Emoji'; src: url('/fonts/pp-pixel-emoji.woff2?v=8f86cb1174') format('woff2'); unicode-range: U+A9, U+AE, U+200D, U+203C, U+2049, U+2122, U+2139, U+2190-2199, U+21A9-21AA, U+21B3, U+21BA, U+21C5, U+221E, U+223F, U+22C6, U+22EF, U+2307, U+231A-231B, U+2328, U+23CF, U+23E9-23F3, U+23F8-23FA, U+24C2, U+25A0, U+25AA-25AB, U+25B2, U+25B4, U+25B6, U+25B8, U+25BA, U+25BC, U+25BE, U+25C0, U+25C2, U+25C4, U+25C6-25C8, U+25CB, U+25CF, U+25E2-25E4, U+25FB-25FE, U+2600-2606, U+260D-260E, U+2611, U+2614-2615, U+261D, U+2620, U+2622-2623, U+2625-2626, U+262A, U+262E-2630, U+2638-263A, U+263D, U+2640, U+2642, U+2648-2653, U+2656-2657, U+265A-265C, U+265E-2660, U+2663, U+2665-2666, U+2668-266D, U+266F, U+267B, U+267E-267F, U+2691-2697, U+2699, U+269C, U+26A0-26A1, U+26A7, U+26AA-26AB, U+26B0-26B1, U+26BD-26BE, U+26C4-26C5, U+26C8, U+26CE-26CF, U+26D1, U+26D3-26D4, U+26E7, U+26E9-26EA, U+26F0-26F5, U+26F7-26FA, U+26FD, U+2702, U+2705, U+2708-270F, U+2712-2717, U+2719-271A, U+271D, U+2721, U+2726-2728, U+2733-273A, U+2743-2747, U+274B-274C, U+274E, U+2753-2755, U+2757, U+2763-2764, U+2795-2797, U+279C, U+27A1, U+27B0, U+27BF, U+2922, U+2934-2935, U+2B05-2B07, U+2B1B-2B1C, U+2B1F, U+2B21-2B22, U+2B50, U+2B55, U+3030, U+303D, U+3297, U+3299, U+E900, U+FE0F, U+1F004, U+1F0A0, U+1F0CF, U+1F170-1F171, U+1F17E-1F17F, U+1F18E, U+1F191-1F19A, U+1F1E6-1F1FF, U+1F201-1F202, U+1F21A, U+1F22F, U+1F232-1F23A, U+1F250-1F251, U+1F300-1F321, U+1F324-1F337, U+1F339, U+1F33B, U+1F33D, U+1F33F-1F393, U+1F396-1F397, U+1F399-1F39B, U+1F39E-1F3F0, U+1F3F3-1F3F5, U+1F3F7-1F4AC, U+1F4AE-1F4F0, U+1F4F2-1F4FD, U+1F4FF-1F52E, U+1F530-1F53D, U+1F549-1F54E, U+1F550-1F567, U+1F56F-1F570, U+1F573-1F57A, U+1F587, U+1F58A-1F58D, U+1F590, U+1F595-1F596, U+1F5A4-1F5A5, U+1F5A8, U+1F5B1-1F5B2, U+1F5BC, U+1F5C2-1F5C4, U+1F5D1-1F5D3, U+1F5DC-1F5DE, U+1F5E1, U+1F5E3, U+1F5E8, U+1F5EF, U+1F5F3, U+1F5FA-1F64F, U+1F680-1F6C5, U+1F6CB-1F6D2, U+1F6D5-1F6D7, U+1F6DC-1F6E5, U+1F6E9, U+1F6EB-1F6EC, U+1F6F0, U+1F6F3-1F6FC, U+1F70F, U+1F7E0-1F7EB, U+1F7F0, U+1F90C-1F93A, U+1F93C-1F945, U+1F947-1F9FF, U+1FA70-1FA7C, U+1FA80-1FA89, U+1FA8F-1FAAC, U+1FAAE-1FAB7, U+1FAB9-1FAC6, U+1FACE-1FAD4, U+1FAD6-1FADC, U+1FADF-1FAE9, U+1FAF0-1FAF8, U+E0020-E007F; font-display: block; }
 @font-face { font-family: 'Pixel Intv'; src: url('/fonts/pp-pixel-emoji.woff2?v=8f86cb1174') format('woff2'); unicode-range: U+A9, U+AE, U+200D, U+203C, U+2049, U+2122, U+2139, U+2190-2199, U+21A9-21AA, U+21B3, U+21BA, U+21C5, U+221E, U+223F, U+22C6, U+22EF, U+2307, U+231A-231B, U+2328, U+23CF, U+23E9-23F3, U+23F8-23FA, U+24C2, U+25A0, U+25AA-25AB, U+25B2, U+25B4, U+25B6, U+25B8, U+25BA, U+25BC, U+25BE, U+25C0, U+25C2, U+25C4, U+25C6-25C8, U+25CB, U+25CF, U+25E2-25E4, U+25FB-25FE, U+2600-2606, U+260D-260E, U+2611, U+2614-2615, U+261D, U+2620, U+2622-2623, U+2625-2626, U+262A, U+262E-2630, U+2638-263A, U+263D, U+2640, U+2642, U+2648-2653, U+2656-2657, U+265A-265C, U+265E-2660, U+2663, U+2665-2666, U+2668-266D, U+266F, U+267B, U+267E-267F, U+2691-2697, U+2699, U+269C, U+26A0-26A1, U+26A7, U+26AA-26AB, U+26B0-26B1, U+26BD-26BE, U+26C4-26C5, U+26C8, U+26CE-26CF, U+26D1, U+26D3-26D4, U+26E7, U+26E9-26EA, U+26F0-26F5, U+26F7-26FA, U+26FD, U+2702, U+2705, U+2708-270F, U+2712-2717, U+2719-271A, U+271D, U+2721, U+2726-2728, U+2733-273A, U+2743-2747, U+274B-274C, U+274E, U+2753-2755, U+2757, U+2763-2764, U+2795-2797, U+279C, U+27A1, U+27B0, U+27BF, U+2922, U+2934-2935, U+2B05-2B07, U+2B1B-2B1C, U+2B1F, U+2B21-2B22, U+2B50, U+2B55, U+3030, U+303D, U+3297, U+3299, U+E900, U+FE0F, U+1F004, U+1F0A0, U+1F0CF, U+1F170-1F171, U+1F17E-1F17F, U+1F18E, U+1F191-1F19A, U+1F1E6-1F1FF, U+1F201-1F202, U+1F21A, U+1F22F, U+1F232-1F23A, U+1F250-1F251, U+1F300-1F321, U+1F324-1F337, U+1F339, U+1F33B, U+1F33D, U+1F33F-1F393, U+1F396-1F397, U+1F399-1F39B, U+1F39E-1F3F0, U+1F3F3-1F3F5, U+1F3F7-1F4AC, U+1F4AE-1F4F0, U+1F4F2-1F4FD, U+1F4FF-1F52E, U+1F530-1F53D, U+1F549-1F54E, U+1F550-1F567, U+1F56F-1F570, U+1F573-1F57A, U+1F587, U+1F58A-1F58D, U+1F590, U+1F595-1F596, U+1F5A4-1F5A5, U+1F5A8, U+1F5B1-1F5B2, U+1F5BC, U+1F5C2-1F5C4, U+1F5D1-1F5D3, U+1F5DC-1F5DE, U+1F5E1, U+1F5E3, U+1F5E8, U+1F5EF, U+1F5F3, U+1F5FA-1F64F, U+1F680-1F6C5, U+1F6CB-1F6D2, U+1F6D5-1F6D7, U+1F6DC-1F6E5, U+1F6E9, U+1F6EB-1F6EC, U+1F6F0, U+1F6F3-1F6FC, U+1F70F, U+1F7E0-1F7EB, U+1F7F0, U+1F90C-1F93A, U+1F93C-1F945, U+1F947-1F9FF, U+1FA70-1FA7C, U+1FA80-1FA89, U+1FA8F-1FAAC, U+1FAAE-1FAB7, U+1FAB9-1FAC6, U+1FACE-1FAD4, U+1FAD6-1FADC, U+1FADF-1FAE9, U+1FAF0-1FAF8, U+E0020-E007F; font-display: block; }
@@ -552,11 +562,33 @@ select optgroup {
 /* ═══ GLANZBAND-KEYFRAMES (GlanzBand/LotsenGlanz, app-shared) ═══ */
 /* ★ W86u2 (Pixelart): die Neigung steckt jetzt im Verlaufswinkel des Streifens (harte Kanten, kein gedrehtes Element), das Band blendet
    hart ein/aus (statt Deckkraft 0 → .45 → 0). Gleicher Takt wie vorher (40 % Durchlauf, 60 % Pause). */
+/* ★ Glatter Glanz (Release-Feinschliff): die Fahrt liegt schon als 30-Hz-Stufenfolge vor (`steps(N)` mit N = 40 % der Dauer × 30 Bilder/s) — die
+   Pixel-Pipeline (pixel-anim.js, `istKonform`) laesst sie dadurch UNANGETASTET. Vorher tastete sie die lineare Fahrt auf hoechstens 40 Bilder je
+   Durchlauf (`globalMaxBilder`) ab: bei 4,5 s Takt nur ~7 Positionen/s, beim Logo (7 s) ~5/s — das war das Ruckeln. Die Stufenzahl muss eine feste Zahl
+   sein (`steps(var(..))` erkennt `istKonform` nicht): eine Keyframe-Fassung je Dauer. Aendert jemand eine Dauer, die Fassung mitziehen
+   (N = round(Dauer × 0,4 × 30): 4,5 s → 54, 5,5 s → 66, 6,5 s → 78, 7 s → 84). */
 @keyframes ppGlanzFahrt {
-  0%   { transform: translateX(var(--band-from)); opacity: 0; }
-  3%   { opacity: 1; }
-  37%  { opacity: 1; }
-  40%  { transform: translateX(var(--band-to)); opacity: 0; }
+  0%   { transform: translateX(var(--band-from)); opacity: 1; animation-timing-function: steps(54, end); }
+  40%  { transform: translateX(var(--band-to)); opacity: 1; animation-timing-function: steps(1, end); }
+  41%  { transform: translateX(var(--band-to)); opacity: 0; animation-timing-function: steps(1, end); }
+  100% { transform: translateX(var(--band-to)); opacity: 0; }
+}
+@keyframes ppGlanzFahrt66 {
+  0%   { transform: translateX(var(--band-from)); opacity: 1; animation-timing-function: steps(66, end); }
+  40%  { transform: translateX(var(--band-to)); opacity: 1; animation-timing-function: steps(1, end); }
+  41%  { transform: translateX(var(--band-to)); opacity: 0; animation-timing-function: steps(1, end); }
+  100% { transform: translateX(var(--band-to)); opacity: 0; }
+}
+@keyframes ppGlanzFahrt78 {
+  0%   { transform: translateX(var(--band-from)); opacity: 1; animation-timing-function: steps(78, end); }
+  40%  { transform: translateX(var(--band-to)); opacity: 1; animation-timing-function: steps(1, end); }
+  41%  { transform: translateX(var(--band-to)); opacity: 0; animation-timing-function: steps(1, end); }
+  100% { transform: translateX(var(--band-to)); opacity: 0; }
+}
+@keyframes ppGlanzFahrt84 {
+  0%   { transform: translateX(var(--band-from)); opacity: 1; animation-timing-function: steps(84, end); }
+  40%  { transform: translateX(var(--band-to)); opacity: 1; animation-timing-function: steps(1, end); }
+  41%  { transform: translateX(var(--band-to)); opacity: 0; animation-timing-function: steps(1, end); }
   100% { transform: translateX(var(--band-to)); opacity: 0; }
 }
 
@@ -1811,6 +1843,8 @@ select optgroup {
   animation: ab-shake 10s steps(1, end) infinite;
   will-change: transform;
 }
+/* Ausschnitt einer Figuren-Ebene im Vordergrund (Hand/Kopf ueber dem Anmeldekasten, AnimatedTitleCatsOverlay). */
+.anim-vorn-ausschnitt { position: absolute; inset: 0; }
 /* Front cats overlay — a separate layer ABOVE the auth panel (z-index:2) so
    the cats fly over the login form. pointer-events:none keeps the form
    clickable. Shares the scene's motion knobs so floats/shake match. */
@@ -16170,6 +16204,12 @@ body:has(.textbox-overlay) .tooltip {
 .textbox-highlight-clone *::after {
   display: none !important;
 }
+/* Hauptmenue-Knoepfe im Highlight (Monias Willkommenstext: How to Play / SIGN UP): Sockel und Kanten des Knopfs sind ::before/::after — hier wieder an. */
+.textbox-highlight-clone .menu-nav-btn::before,
+.textbox-highlight-clone .menu-nav-btn::after {
+  display: block !important;
+}
+.textbox-highlight-clone .menu-nav-btn { width: 100%; height: 100%; margin: 0; }
 /* Phasenleiste im Highlight (Tutorial 1 Textbox 11, Tutorial 2 Textbox 7):
    die ganze Leiste liegt ueber dem Schleier und pulsiert, aber nur die im
    Skript genannten Kaesten sind „an" (`an: [...]`, Attribut `data-tb-an`) —
@@ -16717,8 +16757,10 @@ body[data-rotate-gate] .pp-bg-particles * { animation: none !important; }
      within sensible bounds. */
   /* v1281: passt sich der gemessenen Gasse an und laesst links und
      rechts gleich viel Luft. */
-  width: clamp(56px, calc(var(--menu-gasse) - 48px), 160px);
+  /* nie breiter als die Gasse selbst (sonst liegt der Avatar auf der Spielerliste): bei schmaler Gasse schrumpft er unter 56 px */
+  width: min(clamp(56px, calc(var(--menu-gasse) - 48px), 160px), max(32px, calc(var(--menu-gasse) - 12px)));
   aspect-ratio: 1;
+  flex: none;
   border-radius: 0;            /* angular, matching the menu boxes */
   overflow: hidden;
   cursor: pointer;
@@ -16981,45 +17023,35 @@ body[data-rotate-gate] .pp-bg-particles * { animation: none !important; }
 }
 .menu-stat-label { font-size: 11px; letter-spacing: 2px; opacity: .8; }
 .menu-stat-value { font-size: 22px; font-weight: 800; text-shadow: 0 0 10px currentColor; }
-.menu-stat-coin { width: 26px; height: 26px; image-rendering: pixelated; filter: drop-shadow(0 0 4px rgba(250,213,74,.6)); }
+.menu-stat-coin { width: 26px; height: 26px; image-rendering: pixelated; }   /* kein weicher Schein: Pixelart */
 /* ★ v1264: Ecken der Plaketten — dieselbe Form wie die grossen Kaesten,
    auf die 46-px-Plakette verkleinert (Arm 12, Dicke 3 statt 16/4), in
    der Farbe der Plakette (Spielerfarbe bzw. Gold). */
 .menu-stat-badge.pp-eckzier { --eck-farbe: currentColor; --eck-arm: 12px; --eck-abstand: 3px; }
-/* ★ v1264: die Muenze als Glitzerquelle. Die Schicht liegt ueber der
-   Muenze und ragt ein Stueck darueber hinaus; die Funken starten auf
-   ihr und fliegen rundum davon (`ScGlitzer`, app-screens.jsx). */
+/* ★ Muenze mit ruhigem Funkeln (`ScGlitzer`, app-screens.jsx; vorher 22 fliegende Funken): zwei Pixel-Kreuze (zwei 2-px-Balken) an festen Orten der Muenze,
+   die abwechselnd kurz aufblitzen. Nur Deckkraft 0/1 in gehaltenen Bildern (`steps(1, end)`, 30-Hz-Raster) — die Pixel-Pipeline laesst sie unangetastet. */
 .menu-stat-coin-wrap { position: relative; display: inline-flex; flex-shrink: 0; }
-.pp-sc-glitzer { position: absolute; inset: -4px; pointer-events: none; z-index: 1; }
-.pp-sc-glitzer-teil {
-  position: absolute;
-  width: var(--p-size, 4px);
-  height: var(--p-size, 4px);
-  margin: calc(var(--p-size, 4px) / -2) 0 0 calc(var(--p-size, 4px) / -2);
-  /* Pixel-Kreuz statt Quadrat: zwei 2-px-Balken (Kunstpixel) — liest sich als Funkeln, nicht als Staub.
-     ★ W86u2 (Pixelart): Balken als ::before/::after statt Verlauf-Hintergrund, kein `drop-shadow`-Schein, keine Drehung
-     (Groesse `--p-size` ist gerade, siehe `PixelParticles gerade`). */
-  background: none;
-  image-rendering: pixelated;
-  opacity: 0;
-  animation: pp-glitzer-flug var(--p-dur, 1.8s) ease-out var(--p-delay, 0s) infinite;
-  will-change: transform, opacity;
-}
-.pp-sc-glitzer-teil::before, .pp-sc-glitzer-teil::after { content: ''; position: absolute; background: var(--p-color, #fad54a); }
-.pp-sc-glitzer-teil::before { left: 0; right: 0; top: calc(50% - 1px); height: 2px; }
-.pp-sc-glitzer-teil::after { top: 0; bottom: 0; left: calc(50% - 1px); width: 2px; }
-@keyframes pp-glitzer-flug {
-  0%   { opacity: 0; transform: translate(0, 0) scale(.5); }
-  15%  { opacity: var(--p-max, .9); transform: translate(calc(var(--p-dx, 0px) * .25), calc(var(--p-dy, 0px) * .25)) scale(1.5); }
-  60%  { opacity: var(--p-max, .9); }
-  100% { opacity: 0; transform: translate(var(--p-dx, 0px), var(--p-dy, 0px)) scale(.5); }
+.pp-sc-funkeln { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.pp-sc-funkeln i { position: absolute; width: 8px; height: 8px; opacity: 0; animation: pp-sc-funkeln 3.6s linear infinite; }
+.pp-sc-funkeln i::before, .pp-sc-funkeln i::after { content: ''; position: absolute; background: #ffffff; }
+.pp-sc-funkeln i::before { left: 0; right: 0; top: calc(50% - 1px); height: 2px; }
+.pp-sc-funkeln i::after { top: 0; bottom: 0; left: calc(50% - 1px); width: 2px; }
+.pp-sc-funkeln i:nth-child(1) { right: -3px; top: -3px; }
+.pp-sc-funkeln i:nth-child(2) { left: -3px; bottom: -3px; animation-delay: -1.8s; }
+@keyframes pp-sc-funkeln {
+  0%   { opacity: 0; animation-timing-function: steps(1, end); }
+  66.667% { opacity: 1; animation-timing-function: steps(1, end); }
+  72.222% { opacity: 0; animation-timing-function: steps(1, end); }
+  100% { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pp-sc-glitzer-teil { animation: none; opacity: 0; }
+  .pp-sc-funkeln i { animation: none; opacity: 0; }
 }
 /* LOGOUT: gleiche Hoehe wie die Plaketten (10 px Polster + 26 px Zeile). */
 .menu-logout-btn--gross { padding: 10px 26px !important; font-size: 20px !important; line-height: 26px !important; }
 .menu-player-name { font-weight: 800; font-size: 22px; white-space: nowrap; }
+/* Lange Namen (z. B. „Guest Tempeste") brechen um, statt ueber den Bildschirmrand und die Spielerliste zu laufen: nie breiter als die Gasse */
+.main-menu-screen .menu-player-name { white-space: normal; max-width: calc(var(--menu-gasse) - 8px); text-align: center; overflow-wrap: anywhere; line-height: 1.15; }
 .menu-profile-avatar-fallback { font-size: 56px; opacity: .5; }
 .menu-corner {
   position: absolute; top: var(--kopf-oben); right: 12px; z-index: 5;
@@ -21674,6 +21706,10 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
 .pp-cer-zeile-text { min-width: 0; flex: 1 1 auto; }
 .pp-cer-zeile-titel { display: block; font-size: 10.24px; line-height: 14px; color: #fad54a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pp-cer-zeile-beschr { display: block; font-size: 10.24px; line-height: 14px; color: #9aa3b6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Bauchbinde beim Ueberfahren (Belohnungszeile, app-fx-54.jsx): Ellipse aus, der Text laeuft (JS, ganze Pixel im 30-Hz-Takt) und wird in `.pp-cer-lauf` verschoben */
+.pp-cer-lauf { display: inline-block; white-space: nowrap; will-change: transform; }
+.pp-cer-zeile.is-laufen .pp-cer-zeile-titel, .pp-cer-zeile.is-laufen .pp-cer-zeile-beschr { text-overflow: clip; }
+.pp-cer-zeile:hover { cursor: default; }
 .pp-cer-zeile-betrag { display: flex; align-items: center; gap: 4px; flex: none; font-size: 20.48px; line-height: 28px; color: #fad54a; }
 .pp-cer-zeile-betrag img, .pp-cer-summe img { width: 24px; height: 24px; image-rendering: pixelated; }
 .pp-cer-band { display: inline-block; margin-left: 6px; padding: 0 4px; font-size: 10.24px; line-height: 12px; color: #12101f; background: #66d9ff; vertical-align: top; }
@@ -21728,7 +21764,7 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
    Stellen bleiben dunkel. Nur `transform`/`opacity` animiert.
 
    Stellschrauben am Wirt oder an der Variante:
-     --glanz-breite (34 %)   --glanz-dauer (4.5 s)   --glanz-verzug (.6 s)
+     --glanz-breite (34 %)   --glanz-dauer (4.5 s)   --glanz-fahrt (Keyframe-Name passend zur Dauer)   --glanz-verzug (.6 s)
      --glanz-von / --glanz-bis (Weg in Bandbreiten; bis = 100/Breite + 1)
      --glanz-staerke (.85) */
 .pp-glanz {
@@ -21749,7 +21785,7 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   --band-rot: 22deg;
   --band-o: var(--glanz-staerke, .85);
   opacity: 0;
-  animation: ppGlanzFahrt var(--glanz-dauer, 4.5s) linear infinite;
+  animation: var(--glanz-fahrt, ppGlanzFahrt) var(--glanz-dauer, 4.5s) linear infinite;   /* Stufen stecken in den Keyframes (30 Hz) */
   animation-delay: var(--glanz-verzug, .6s);
   will-change: transform, opacity;
 }
@@ -21786,6 +21822,7 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   --glanz-von: -160%;
   --glanz-bis: 740%;
   --glanz-dauer: 7s;
+  --glanz-fahrt: ppGlanzFahrt84;
   --glanz-verzug: 1.2s;
   --glanz-staerke: .9;
   --glanz-kern: 2px;
@@ -21897,7 +21934,6 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
    kostet nichts Nennenswertes). Dieselbe Schwelle wie der Lite-Block. */
 @media (pointer: coarse) and (max-height: 600px) {
   .pp-lotse-schein { animation: none; opacity: .75; }
-  .pp-sc-glitzer-teil:nth-child(n+11) { display: none; }
   /* Glanzband: die maskierte Dither-Flanke kostet je Band eine Maskenebene (CPU-Kacheln ruckelten) — auf dem Handy nur der Kern, etwas breiter */
   .pp-glanz-band::after { display: none; }
   .pp-glanz-band { --glanz-kern: 2px; }
@@ -22565,7 +22601,7 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   -webkit-mask: linear-gradient(180deg, transparent 0 88%, #000 88% 100%);
   mask: linear-gradient(180deg, transparent 0 88%, #000 88% 100%);
 }
-.vscpu-glanz { z-index: 2; --glanz-dauer: 6.5s; --glanz-staerke: .5; --glanz-breite: 26%; }
+.vscpu-glanz { z-index: 2; --glanz-dauer: 6.5s; --glanz-fahrt: ppGlanzFahrt78; --glanz-staerke: .5; --glanz-breite: 26%; }
 .vscpu-kachel:disabled .vscpu-glanz { display: none; }
 
 /* Stempel auf dem Bild (links unten): kleines Plakat in der Kachelfarbe. */
@@ -23443,9 +23479,17 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   --glanz-von: -140%;
   --glanz-bis: 560%;
   --glanz-dauer: 5.5s;
+  --glanz-fahrt: ppGlanzFahrt66;
   --glanz-verzug: 1.5s;
   --glanz-staerke: .55;
   border-radius: 0;
+}
+
+/* Gast im Hauptmenue: Hinweis unter den Knoepfen (nichts gespeichert, Anmelden uebernimmt alles). */
+.menu-gast-hinweis {
+  margin-top: 10px; padding: 0 6px;
+  font-size: 11px; line-height: 1.45; text-align: center;
+  color: var(--text2);
 }
 
 /* NEW-Schild am DAILY-Knopf (heute noch nicht gestartet). */
@@ -24307,6 +24351,9 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   position: relative;
   z-index: 4;
 }
+/* Karte am LINKEN Rand (Zonenwahl: die Karte, die platziert wird). Auch auf dem Handy sichtbar — dort nur so hoch wie die Box. */
+.panel-zielwahl > .panel-zielwahl-vorschau-links { margin-right: 0; margin-left: calc(-3px - var(--zw-polster-x)); }
+.panel-zielwahl:has(> .panel-zielwahl-vorschau-links) > .panel-zielwahl-griff-l { display: none; }
 .panel-zielwahl-vorschau-rand .card-mini {
   position: absolute;
   top: calc(-3px - var(--zw-polster-y));
@@ -24332,13 +24379,14 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
 }
 /* Rechts liegt jetzt die Karte — der rechte Zieh-Griff entfaellt, der
    linke bleibt. */
-.panel-zielwahl:has(> .panel-zielwahl-vorschau-rand) > .panel-zielwahl-griff-r { display: none; }
+.panel-zielwahl:has(> .panel-zielwahl-vorschau-rand:not(.panel-zielwahl-vorschau-links)) > .panel-zielwahl-griff-r { display: none; }
 /* Niedrige Fenster (Telefon quer): die Helden sind dort nur ~40 px hoch —
    noch dichter, die seitliche Vorschau entfällt (der Titel nennt die
    Karte, der Tooltip bleibt an der Handkarte). */
 @media (max-height: 560px) {
   .first-choice-panel.panel-zielwahl { --zw-polster-y: 5px; --zw-polster-x: 20px; max-width: min(620px, calc(94 * var(--vw))); }
   .panel-zielwahl .panel-zielwahl-vorschau { display: none; }
+  .panel-zielwahl > .panel-zielwahl-vorschau-links { display: block; min-height: 0; }
   .panel-zielwahl .btn { min-height: 0; padding: 4px 10px !important; font-size: 10px !important; }
   /* Als Vorgabe: Text OBEN, Knöpfe DARUNTER (nicht in einer langen Zeile) — mittig, ohne Mittellücke für die Helden (die Box steht fest und wird
      bei Bedarf weggescrollt/-geschoben, siehe unten). */
@@ -25597,6 +25645,8 @@ body.summon-pick .board-zone.board-zone-ability:not(.zone-drag-valid):not(.board
   color: var(--text2); border: 1px solid rgba(255, 255, 255, .18);
 }
 .social-tag--sent { color: var(--accent4, #f9ac20); border-color: rgba(249,172,32,.5); }
+.social-tag--self { color: var(--accent); border-color: currentColor; margin-left: auto; }
+.social-row--self { cursor: default; }
 .social-tag--declined { color: var(--danger); border-color: rgba(252,28,95,.5); }
 .social-invite-hint { padding: 0 16px 6px; font-size: 11px; color: var(--text2); }
 
@@ -27296,7 +27346,7 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
 .wh-up-name { font-family: var(--font-display), sans-serif; font-size: 22px; color: #ffffff; text-shadow: 2px 2px 0 #12101f; }
 
 /* ═══════════════ Emotes und Titel (public/app-emotes.jsx) ═══════════════ */
-.pp-title { display: inline-block; font-family: var(--font-display), serif; font-style: italic; letter-spacing: 1px; color: #fad54a; white-space: nowrap; vertical-align: middle; font-size: .82em;
+.pp-title { display: inline-flex; align-items: center; max-width: 100%; box-sizing: border-box; font-family: var(--font-display), serif; font-style: italic; letter-spacing: 1px; color: #fad54a; white-space: nowrap; vertical-align: middle; font-size: .82em;
   text-shadow: 1px 1px 0 #6e4421, -1px 1px 0 #6e4421, 1px -1px 0 #6e4421, -1px -1px 0 #6e4421; }
 .pp-orn { display: inline-block; width: 18px; height: 10px; margin: 0 4px; vertical-align: middle; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 5' shape-rendering='crispEdges'><rect x='4' y='0' width='1' height='1' fill='%238b5b04'/><rect x='3' y='1' width='1' height='1' fill='%238b5b04'/><rect x='4' y='1' width='1' height='1' fill='%23fad54a'/><rect x='5' y='1' width='1' height='1' fill='%238b5b04'/><rect x='0' y='2' width='1' height='1' fill='%238b5b04'/><rect x='1' y='2' width='1' height='1' fill='%23fad54a'/><rect x='2' y='2' width='1' height='1' fill='%23fad54a'/><rect x='3' y='2' width='1' height='1' fill='%23fad54a'/><rect x='4' y='2' width='1' height='1' fill='%23f8f8bd'/><rect x='5' y='2' width='1' height='1' fill='%23fad54a'/><rect x='6' y='2' width='1' height='1' fill='%23fad54a'/><rect x='7' y='2' width='1' height='1' fill='%23fad54a'/><rect x='8' y='2' width='1' height='1' fill='%238b5b04'/><rect x='3' y='3' width='1' height='1' fill='%238b5b04'/><rect x='4' y='3' width='1' height='1' fill='%23fad54a'/><rect x='5' y='3' width='1' height='1' fill='%238b5b04'/><rect x='4' y='4' width='1' height='1' fill='%238b5b04'/></svg>") center / 100% 100% no-repeat; image-rendering: pixelated; }
 .pp-emote { display: block; image-rendering: pixelated; flex: none; }
@@ -27341,12 +27391,16 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
 
 .wh-tip-title { font-size: 22px; flex-wrap: wrap; text-align: center; }
 .wh-art-emote { display: grid; place-items: center; }
+/* Titel: Ornamente links/rechts fest, dazwischen ein Fenster, das schrumpft (min-width: 0) — der Text darin wird verkleinert oder laeuft durch (PpTitle, app-emotes.jsx) */
+.pp-orn { flex: none; }
+.pp-title-fenster { display: block; min-width: 0; overflow: hidden; }
+.pp-title-text { display: inline-block; white-space: inherit; will-change: transform; }
 .wh-titlesample { color: #fad54a; }
 .wh-cos-title { min-height: 40px; display: grid; place-items: center; font-size: 18px; }
 
 /* Titel am Namen im Duell: eigene Zeile, damit Name und Titel auf das schmale Namensschild passen */
 .game-hand-name { white-space: normal; line-height: 1.15; }
-.game-hand-name .pp-title { display: block; font-size: .6em; line-height: 1.25; margin: 0 0 1px; }
+.game-hand-name .pp-title { display: flex; font-size: .6em; line-height: 1.25; margin: 0 0 1px; }
 .game-hand-name .pp-orn { width: 14px; height: 8px; margin: 0 3px; }
 
 /* Ticket-Zettel, Emote-/Titel-Rahmen in der Preis-Leiste */

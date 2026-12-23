@@ -14,12 +14,17 @@
 //  "Removing a chosen board card to a pile" rule, extended to
 //  hand→deleted and discard→hand pile flights).
 //
+//  Der Treibstoff sind AKTIVIERUNGSKOSTEN: `paySurpriseCost` bezahlt ihn
+//  vor jedem Gegenfenster (Boots of Hermes …); wird die Surprise negiert,
+//  bleibt er gelöscht (Spielgestalter 22.12.2026).
+//
 //  Centralizing here means a future Cybug Surprise just imports
 //  `deleteCybugFuel` + `recoverCybugFuel` rather than re-duplicating
 //  the hand/deck preference order or the animation broadcast.
 // ═══════════════════════════════════════════
 
 const { ZONES } = require('./_hooks');
+const { ablagePlatz } = require('./_future-tech-shared');
 
 /**
  * Delete 1 copy of `fuelCardName` from `pi`'s hand or deck (hand
@@ -45,7 +50,7 @@ async function deleteCybugFuel(engine, pi, fuelCardName) {
   const handIdx = (ps.hand || []).indexOf(fuelCardName);
   if (handIdx >= 0) {
     // Engine-direkt (2.12.2026): `deleteFromPile` — Flug ab dem Handplatz, Löschstapel des permanenten Besitzers (W63c) UND das
-    // Rettungsfenster „deleted from anywhere" (Cute Hydra, Ash Worms), das der Eigenbau übersprang.
+    // Rettungsfenster „deleted from anywhere" (Cute Hydra), das der Eigenbau übersprang.
     if (!(await engine.deleteFromPile(pi, 'hand', fuelCardName, { handIdx, source: 'Cybug' }))) return false;
     // Untrack the hand inst so its tracked id doesn't leak into a
     // future state read. Find any matching hand inst for `pi` —
@@ -97,8 +102,9 @@ async function recoverCybugFuel(engine, pi, fuelCardName, sourceName) {
   const ps = engine.gs.players[pi];
   if (!ps) return false;
   if (ps.handLocked) return false;
-  const idx = (ps.discardPile || []).indexOf(fuelCardName);
+  const idx = ablagePlatz(engine.gs, pi, fuelCardName);   // auch eine Prototypes, die gerade so heißt — auf die Hand geht die gedruckte Karte
   if (idx < 0) return false;
+  const karte = ps.discardPile[idx];
 
   // BOTH `toHandIdx` AND `finalHandSize` are required for the
   // client's hand-landing projection. The renderer falls back to the
@@ -108,16 +114,16 @@ async function recoverCybugFuel(engine, pi, fuelCardName, sourceName) {
   // index is `ps.hand.length` BEFORE the push.
   const toHandIdx = (ps.hand?.length || 0);
   engine._broadcastEvent('play_pile_transfer', {
-    owner: pi, cardName: fuelCardName,
+    owner: pi, cardName: karte,
     from: 'discard', to: 'hand',
     toHandIdx,
     finalHandSize: toHandIdx + 1,
   });
   if (!(await engine.takeFromPile(ps, 'discard', idx, { source: 'Cybug', toHand: true }))) return;   // v820: Stapel-Schicht
   if (!ps.hand) ps.hand = [];
-  await engine.handZugang(ps, fuelCardName, { von: 'ablage' });
+  await engine.handZugang(ps, karte, { von: 'ablage' });
   engine.log('cybug_recover', {
-    player: ps.username, card: fuelCardName, by: sourceName,
+    player: ps.username, card: karte, by: sourceName,
   });
   engine.sync();
   return true;
@@ -136,8 +142,19 @@ function hasCybugFuel(gs, pi, fuelCardName) {
   return false;
 }
 
+/**
+ * `paySurpriseCost` einer Cybug-Surprise: bezahlt `fuelCardName`. `wirkbar(ctx, sourceInfo)` prüft vorher, ob der Effekt überhaupt noch greifen kann (Lage hat sich
+ * verändert, erzwungene Aktivierung ohne Auslöser) — dann kostet er nichts und entfällt.
+ */
+function cybugKosten(fuelCardName, wirkbar) {
+  return async function paySurpriseCost(ctx, sourceInfo) {
+    if (!wirkbar(ctx, sourceInfo)) return false;
+    return deleteCybugFuel(ctx._engine, ctx.cardOwner, fuelCardName);
+  };
+}
+
 module.exports = {
-  deleteCybugFuel,
+  cybugKosten,
   recoverCybugFuel,
   hasCybugFuel,
 };

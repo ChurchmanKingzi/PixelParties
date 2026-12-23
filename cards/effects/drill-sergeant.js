@@ -12,8 +12,10 @@
 //  · Der Effekt ist ein PLACE (Al, 29.8.: „zaehlt als place, wie
 //    Cloudy Slime"). Nach Als place-Regel (18.8.) ist der Zustand des
 //    Helden damit egal — tot, Frozen, Stunned, negiert: die Zone
-//    bleibt gueltiges Ziel. Kein `livingHeroesOnly`, kein
-//    `isCreatureSummonable`, keine Level-/Schulpruefung des Helden.
+//    bleibt gueltiges Ziel. Kein `livingHeroesOnly`, keine
+//    Level-/Schulpruefung des Helden. ★ Die eigenen Bedingungen und
+//    Pflichtkosten der Creature gelten (Spielgestalter 22.12.2026,
+//    `engine.platzierbar`; `platzAus` in der Zonenliste).
 //  · „the corresponding Hero" = der Held, unter dem der Sergeant
 //    liegt (`ctx.cardHeroIdx`, auf der BRETTSEITE `physicalSide`). Zielzonen
 //    sind seine freien Support Zones — Basisplaetze UND Inselzonen
@@ -74,7 +76,7 @@ function eligibleHandCards(engine, pi) {
 /** Freie Support Zones (inkl. Insel) des Helden, unter dem der Sergeant liegt (Brettseite `seite`, Q74). */
 function targetZones(engine, seite, heroIdx, pi = seite, cardName = null) {
   // W62a: mit `cardName` zaehlt — bei Alice-Teilung des Kontrolleurs `pi` — auch die Zone einer GLEICHNAMIGEN Creature (`beschwoerZonenFuer`).
-  return engine.beschwoerZonenFuer(pi, cardName, { seite, heroIdx });
+  return engine.beschwoerZonenFuer(pi, cardName, { seite, heroIdx, platzAus: 'hand' });
 }
 
 /** Handkarten, fuer die der Held des Sergeants mindestens eine Zone hat (frei oder geteilt). */

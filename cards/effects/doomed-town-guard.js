@@ -148,7 +148,7 @@ async function reagiereAufTod(ctx, opferName) {
   engine.rxNimm(ps, q);
   const res = await engine.summonCreatureWithHooks(
     CARD_NAME, feld, dest.heroIdx, dest.slotIdx, // `fromHandIdx`: Flug von der Hand in die Zone (v933)
-        { source: CARD_NAME, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), summonWindow: true, ...(feld !== pi ? { controller: pi } : {}) },
+        { source: CARD_NAME, alsReaction: true, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), summonWindow: true, ...(feld !== pi ? { controller: pi } : {}) },
   );
   if (res?.negated) return;   // Off Duty & co.: Karte ist schon geroutet
   if (!res?.inst) { engine.handZugangSync(ps, CARD_NAME, { von: 'rueckgabe', ohneInstanz: true }); return; }   // v1395
@@ -209,7 +209,7 @@ module.exports = {
       const death = ctx.creature;
       if (!death) return;
       if ((death.controller ?? death.owner) !== pi) return;
-      const srcOwner = ctx.source?.owner ?? ctx.source?.controller;
+      const srcOwner = ctx.source?.controller ?? ctx.source?.owner;
       if (srcOwner == null || srcOwner === pi) return;
       await reagiereAufTod(ctx, death.name);
     },
@@ -230,7 +230,7 @@ module.exports = {
         if ((engine.gs.players[p]?.heroes || []).indexOf(hero) >= 0) seite = engine.heroSideOf(p, hero);
       }
       if (seite !== pi) return;                      // nur eigene Helden
-      const srcOwner = ctx.source?.owner ?? ctx.source?.controller;
+      const srcOwner = ctx.source?.controller ?? ctx.source?.owner;
       if (srcOwner == null || srcOwner === pi) return;
       await reagiereAufTod(ctx, hero.name);
     },

@@ -71,6 +71,8 @@ module.exports = {
   // ★ Spielgestalter 14.12.2026: das Opfer-Angebot bleibt auch als erste Aktion der Action Phase (`onPlay`).
   freiwilligeZusatzaktion: true,
 
+  // Ob sie als Zusatzaktion zählt, entscheidet erst eine Wahl beim Auflösen: vorher negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachWahl: true,
   // The inherent additional-Action play is available ONLY while an
   // eligible Creature to sacrifice exists.
   inherentAction: (gs, pi, heroIdx, engine) => hasFreshSacrifice(engine, pi),
@@ -152,8 +154,8 @@ module.exports = {
     // Creatures — one draw per sacrifice cost (any tribute count).
     onSacrificeBatch: async (ctx) => {
       if (ctx.cardZone !== 'area') return;
-      await offerDraw(ctx._engine, ctx.playerIdx, 1);
-      // W79 (White Sacrificial Bull): ein geopferter Bull ist AUCH ein Hero -> zusaetzlich die Helden-Karten.
+      if (ctx.creatureCount > 0) await offerDraw(ctx._engine, ctx.playerIdx, 1);
+      // W79 (White Sacrificial Bull): ein geopferter Bull ist AUCH ein Hero -> zusaetzlich die Helden-Karten. `heldCount` zaehlt auch echte Heroes eines gemeinsamen Opfers.
       if (ctx.heldCount > 0) await offerDraw(ctx._engine, ctx.playerIdx, 3);
     },
 
@@ -167,11 +169,11 @@ module.exports = {
     },
 
     // Heroes — draw 3 per sacrificed Hero (flagged via isSacrifice).
-    onHeroKO: async (ctx) => {
+    // `onHeroSacrificed` statt `onHeroKO`: feuert auch, wenn Guardian Angel den geopferten Helden sofort wiederbelebt (er WAR geopfert); Tod durch HP-Kosten (Foresta) nie.
+    onHeroSacrificed: async (ctx) => {
       if (ctx.cardZone !== 'area') return;
-      if (!ctx.isSacrifice) return;
-      if (ctx.hpKosten) return;   // Welle 12 (Al): Tod durch HP-Kosten (Foresta) ist kein Opfer
-      const drawPlayer = ctx.source?.owner ?? ctx.source?.controller;
+      if (ctx._engine._opferEreignis) return;   // mehrere Opfer auf einmal (`engine.opferEreignis`): `onSacrificeBatch` fragt einmal
+      const drawPlayer = ctx.source?.controller ?? ctx.source?.owner;
       await offerDraw(ctx._engine, drawPlayer, 3);
     },
   },

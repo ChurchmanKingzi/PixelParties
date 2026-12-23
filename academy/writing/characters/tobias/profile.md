@@ -104,7 +104,6 @@ Tobias Crowe, 20, Competitive Player, Bungalow 6, ist ein Dieb mit Regeln und ei
 - Tag 1 13:56 · `pl_r1_opponents` (spine/optional, 6 Zeilen) — Zwischen Runde 1 und 2 stehen die fertigen Spielerinnen und Spieler vor und in den Domes. Rowan spricht mit Rox, Rana, Tomi, Hedda, Inya, Ed und anderen; Natha…
 - Tag 1 14:29 · `placement_r2` (spine/mandatory, 3 Zeilen) — Zweite Runde am selben Feature-Tisch. Je nach Ergebnis gegen Rana spielt Rowan gegen eine von neun festgelegten Gegnerinnen bzw. Gegnern; danach ist er mit 0, …
 - Tag 1 14:40 · `pl_r2_opponents` (spine/optional, 3 Zeilen) — Nach Runde 2 sitzt Rana auf der Bank in Dome 1 und kaut an den Nägeln, weil ihre Hand gegen Inya erstarrt ist. Rowan trifft Rox, Livvie, Tomi und viele andere;…
-- Tag 2 · `rl_teammates` (spine/optional, 5 Zeilen) — Unterwegs trifft Rowan die anderen Teams. Fünf Rivalen ziehen mit der Uhr durch die Stadt und haben eigene Szenen mit Sticheleien, Tipps zu Stationen und Komme…
 - Tag 3 07:10 · `bf_3` (frame/mandatory, 3 Zeilen) — Der Morgen nach der Rallye: Mama Odalys füttert fast alle Commons, die Rallye-Tafel hängt an der Schranktür, Tomi und Nathan rechnen ab, Freddie kommt als Besu…
 - Tag 3 11:15 · `lunch_3_tables` (frame/branch, 5 Zeilen) — Je nach Platz erlebt Rowan beim Mittag eine kleine Szene. Bei Nathan und Baylee gibt es ein Gericht-Turnier und das Versprechen, alles vom Feuer zu erzählen. A…
 - Tag 3 21:45 · `tod_night` (side/mandatory, 26 Zeilen) — Fionas Abend an der Bonfire Pit: zwölf Leute im Kreis, eine leere Flasche, vier Regeln. Freyas Truth oder Dare an Rowan entscheidet, wer seine Romance-Kandidat…
@@ -123,8 +122,8 @@ Tobias Crowe, 20, Competitive Player, Bungalow 6, ist ein Dieb mit Regeln und ei
 - Tag 19–77 22:15 · `q_tobias_yard` (side/skippable, 14 Zeilen) — Nachts im Schuppen am Zollhof: Kassette finden, Tobias öffnet das Schloss, Rowan schreibt Seiten des Ankaufsbuchs ab, bevor der Hofwächter um halb zwölf vorbei…
 - Tag 21–22 09:00 · `cupwk_row` (side/optional, 4 Zeilen) — Am Sonntag nach dem Cup liegt Gebäck „FOR MISS KABOOM“ auf Inyas Stufe; Hedda und Tobias fühlen sich belogen, Nathan zählt ihre Ranked-Niederlagen. Rowan bezie…
 - Tag 21–80 14:00 · `q_tobias_post` (side/skippable, 20 Zeilen) — An Catis Schalter füllt Tobias die Postanweisung über fünfzig Bucks aus. Rowan hilft bei drei Zeilen, die nichts darüber sagen, woher das Geld kommt. Den Rest …
-- Tag 22–93 · `q_tobias_form` (side/skippable, 5 Zeilen) — Sind Post und Leo erledigt, findet Rowan in der Jackentasche neben seinen Münzen einen kleinen Messingschlüssel: den zu Enzos Kassette. Ende der Quest. Daneben…
-- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `supper_call`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_lunch_tables`, `or_tour_commons_talks`, `lore1_frame`, `bf_4`, `bf_5`, `date_fiona`, `bf_embers`, `q_tobias_hand_dex`, `q_tobias_leo_back`, `q_teobalt_pipe`
+- Tag 22–93 · `q_tobias_form` (side/skippable, 6 Zeilen) — Sind Post und Leo erledigt, findet Rowan in der Jackentasche neben seinen Münzen einen kleinen Messingschlüssel: den zu Enzos Kassette. Ende der Quest. Daneben…
+- Kurzauftritte (1–2 Zeilen): `ferry_arrival`, `pl_r1_watch`, `supper_call`, `day2_walk`, `or_hall`, `or_tour_stations`, `or_lunch_tables`, `or_tour_commons_talks`, `rl_teammates`, `lore1_frame`, `bf_4`, `bf_5`, `date_fiona`, `bf_embers`, `q_tobias_hand_dex`, `q_tobias_leo_back`, `q_teobalt_pipe`
 
 ### Kennenlernen (`met_tobias`)
 
@@ -248,7 +247,7 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
 - `rowan_3` Top ten on the online ladder, and has never once played on a physical table in front of people. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them you learned the game on a cracked phone.“]
 - `rowan_x_shell_lie` At the Bonfire Mixer he told the talking shell a tall story and swore it was true; Hedda called it, and Mama … — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“) [Option „Tell them a tall story, and swear it's true.“]
 - `rowan_x_shell_story` The talking shell came to him at the Bonfire Mixer. — `bf_round` (Tag 5, „Die Muschel geht noch einmal herum“)
-- `rowan_x_ff_door` After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her t… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
+- `rowan_x_ff_door` After Freya's First Friday he let a very drunk Freya pull him to her door, past her own rule; Hedda and her f… — `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“) [über ff_late › wenn nicht DR(s) >= 3 › Option „"I'll take her."“ › üb…]
 - `rowan_x_beach_volleyball` He played volleyball for the Commons on Beach Day. — Freetime inya [wenn nicht !!s.flags[SEEN(id, e)] && !!s.flags["met_" + id] › wenn ni…]
 - `rowan_x_placement_record` How Rowan did in the placements (his record and provisional rank). — Freetime tobias [wenn nicht !!s.flags[k]]
 
@@ -382,8 +381,9 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
 - `q_teobalt_h_tobias` ← `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“) → `q_teobalt_pipe` (Tag 32–46, „The Thing That Can't Be Scheduled VIII – Das Rohr“)
 - `q_tobias_baylee` ← `q_tobias_leo_back` (Tag 21–92, „Keeley IX – LEO in Filzstift“) → nirgends gelesen
 - `q_tobias_c_bram` ← `q_tobias_trail` (Tag 19–76, „Keeley V – Wo das Deck hinging“) → Logik in 71-q-tobias.js
-- `q_tobias_c_stair` ← `q_tobias_trail` (Tag 19–76, „Keeley V – Wo das Deck hinging“) → Logik in 71-q-tobias.js
+- `q_tobias_c_stair` ← `q_tobias_trail` (Tag 19–76, „Keeley V – Wo das Deck hinging“) → `q_tobias_form` (Tag 22–93, „Keeley XI – Ein Schlüssel in der Tasche“), Logik in 71-q-tobias.js
 - `q_tobias_c_wall` ← `q_tobias_trail` (Tag 19–76, „Keeley V – Wo das Deck hinging“) → Logik in 71-q-tobias.js
+- `q_tobias_cold_said` ← `q_tobias_form` (Tag 22–93, „Keeley XI – Ein Schlüssel in der Tasche“) → nirgends gelesen
 - `q_tobias_cuff` ← `q_tobias_start` (Tag 10–60, „Keeley I – Ein Brief mit zwei Poststempeln“) → `q_tobias_start` (Tag 10–60, „Keeley I – Ein Brief mit zwei Poststempeln“), Logik in 71-q-tobias.js
 - `q_tobias_deduced` ← `q_tobias_trail` (Tag 19–76, „Keeley V – Wo das Deck hinging“) → Logik in 71-q-tobias.js
 - `q_tobias_form` ← `q_tobias_form` (Tag 22–93, „Keeley XI – Ein Schlüssel in der Tasche“) → `q_tobias_leo_back` (Tag 21–92, „Keeley IX – LEO in Filzstift“), `q_tobias_post` (Tag 21–80, „Keeley X – For the trip. Go on. — T.“), Logik in 71-q-tobias.js
@@ -391,6 +391,7 @@ After Brant's collapse: he took Brant's hoard back from him card by card, and th
 - `q_tobias_handed` ← `q_tobias_hand_dex` (Tag 20–84, „Keeley VIII – Die Abschrift“) → nirgends gelesen
 - `q_tobias_lapsed_told` ← `q_tobias_form` (Tag 22–93, „Keeley XI – Ein Schlüssel in der Tasche“) → `q_tobias_form` (Tag 22–93, „Keeley XI – Ein Schlüssel in der Tasche“)
 - `q_tobias_leo_duel` ← `q_tobias_leo_back` (Tag 21–92, „Keeley IX – LEO in Filzstift“) → nirgends gelesen
+- `q_tobias_leo_pryor` ← `q_tobias_form` (Tag 22–93, „Keeley XI – Ein Schlüssel in der Tasche“) → `q_tobias_leo_back` (Tag 21–92, „Keeley IX – LEO in Filzstift“)
 - `q_tobias_leo_told` ← `q_tobias_nets` (Tag 13–67, „Keeley III – Netze und ein leerer Deckkasten“) → Logik in 71-q-tobias.js
 - `q_tobias_loan_back` ← `q_tobias_post` (Tag 21–80, „Keeley X – For the trip. Go on. — T.“), `q_tobias_form` (Tag 22–93, „Keeley XI – Ein Schlüssel in der Tasche“) → Logik in 71-q-tobias.js
 - `q_tobias_missed1_told` ← `q_tobias_start` (Tag 10–60, „Keeley I – Ein Brief mit zwei Poststempeln“), `q_tobias_nets` (Tag 13–67, „Keeley III – Netze und ein leerer Deckkasten“), `q_tobias_ferry` (Tag 12–66, „Keeley II – Fähre und Fischmarkt“) → `q_tobias_ferry` (Tag 12–66, „Keeley II – Fähre und Fischmarkt“)

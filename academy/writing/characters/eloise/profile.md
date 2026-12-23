@@ -107,7 +107,7 @@ Eloise lebt so vollständig im Malen, dass für alles andere wenig Platz bleibt:
 
 - Tag 1 10:25 · `ferry_arrival` (spine/mandatory, 3 Zeilen) — Das Horn der Fähre (immer 10:25) ruft alle an die Reling; Rowan sieht die Insel zum ersten Mal aus der Nähe. In der Viertelstunde bis zum Anlegen kann er bis z…
 - Tag 1 15:24 · `pl_r3_watch` (spine/optional, 3 Zeilen) — Zuschau- und Danach-Szenen für alle Tische der Runde 3 (viele alternative Paarungen je nach Ast).
-- Tag 1 · `meet_eloise` (character/optional, 93 Zeilen) — Unter einem offenen Fenster der Lounge kniet Eloise auf der Bank und malt den Salon als Farbstreifen; sie bittet Rowan, stillzustehen, weil das Licht durch sei…
+- Tag 1 · `meet_eloise` (character/optional, 94 Zeilen) — Unter einem offenen Fenster der Lounge kniet Eloise auf der Bank und malt den Salon als Farbstreifen; sie bittet Rowan, stillzustehen, weil das Licht durch sei…
 - Tag 4 07:10 · `bf_4` (frame/mandatory, 5 Zeilen) — Der Morgen nach Fionas Feuer: Wer dabei war, ist leise; wer nicht dabei war (Nathan, Trixie), bohrt, und alle Anwesenden antworten mit Regel eins. Mama bringt …
 - Kurzauftritte (1–2 Zeilen): `pl_r1_watch`, `pl_r2_opponents`, `pl_r2_watch`, `or_tour_rare_tower_talks`, `lunch_3_tables`, `lunch_4_tables`, `lunch_5_tables`, `q_viktor_sit`
 
@@ -250,7 +250,7 @@ Her route is gentle and odd: she asks him to pose, forgets he is there, and then
   - +1 Freetime eloise „Asked what was on my hand“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - -1 Freetime eloise „Suggested a notebook“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - +1 Freetime eloise „Asked about the mosaic“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
-  - -1 Freetime eloise „Called it a blank card“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
+  - -1 Freetime eloise „Called it just broken“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - +1 Freetime eloise „Asked what three would look like“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - -1 Freetime eloise „Moved her banner“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
   - +1 Freetime eloise „Noticed the letters“ [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wenn nicht !(…]
@@ -307,7 +307,7 @@ Her route is gentle and odd: she asks him to pose, forgets he is there, and then
 
 - `chal_eloise_no` ← `meet_eloise` (Tag 1, „Eloise malt den Salon“) → nirgends gelesen
 - `eloise_said_lids` ← `meet_eloise` (Tag 1, „Eloise malt den Salon“) → `meet_junho` (Tag 1, „Jun-ho schreibt die Messingplakette neu“), Freetime eloise
-- `eloise_time_kept` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) → `meet_eloise` (Tag 1, „Eloise malt den Salon“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
+- `eloise_time_kept` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) → `meet_eloise` (Tag 1, „Eloise malt den Salon“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), Freetime eloise
 - `eloise_time_promise` ← `meet_eloise` (Tag 1, „Eloise malt den Salon“) → `meet_eloise` (Tag 1, „Eloise malt den Salon“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“), Freetime eloise
 - `pl2_eloise` ← `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“) → `pl_r2_opponents` (Tag 1, „Pause 2: Gespräche vor den Domes“), Logik in 47-placement-afternoon.js
 - `q_viktor_h_eloise` ← `q_viktor_sit` (Tag 63–94, „A Face from Life II – Sitzungen“) → nirgends gelesen

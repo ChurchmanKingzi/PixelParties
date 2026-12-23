@@ -73,7 +73,7 @@ function betroffene(engine, maxLevel) {
  * Rueckgabe: `{ heim, ktrl }` (Deck-Besitzer / Kontrolleur = Zieher) oder `null` (blieb stehen bzw. wurde von Ankhota GELOESCHT statt zurueckgemischt).
  * `ankhotaVorab` = Ankhotas Loeschung, schon VOR der ersten Bewegung des Zaubers ausgewertet (alle Kreaturen gehen zugleich — reihenfolgeunabhaengig).
  */
-async function insDeck(engine, inst, maxLevel, pi, ankhotaVorab = null) {
+async function insDeck(engine, inst, maxLevel, pi, ankhotaVorab = null, unberuehrt = false) {
   if (!inst || inst.zone !== 'support') return null;
   const gs = engine.gs;
   const kontrolleur = engine.physicalSide(inst);       // Brettseite (nicht der Kontrolleur): eine gestohlene Kreatur liegt weiter beim Besitzer (S03-04)
@@ -91,7 +91,7 @@ async function insDeck(engine, inst, maxLevel, pi, ankhotaVorab = null) {
     type: 'deep_sea_bubbles', owner: kontrolleur, heroIdx, zoneSlot: slotIdx,
   });
 
-  if (inst.counters?._cardinalImmune || engine.kreaturGegnerEffektImmun(inst, pi) || cardinalNameImmun(engine, inst)) {   // W17b: Golden Wings nur gegen den Gegner
+  if (inst.counters?._cardinalImmune || engine.kreaturGegnerEffektImmun(inst, pi) || cardinalNameImmun(engine, inst) || unberuehrt) {   // W17b: Golden Wings nur gegen den Gegner
     engine.log('cardinal_immune_block', { card: cardName, by: CARD_NAME, action: 'shuffle_into_deck' });
     return null;
   }
@@ -106,11 +106,17 @@ async function insDeck(engine, inst, maxLevel, pi, ankhotaVorab = null) {
     }
   }
 
+  // Cosmic Malfunction: „would be moved from your side of the board to anywhere else by an opponent's card" (Playtest 22.12.2026).
+  if (await engine._checkCdMovementHandReactions(inst, { name: CARD_NAME, owner: pi }, 'move')) return null;
+
   // W71b (Al, 25.10.2026): das Zurückmischen ist ein Effekt auf die Kreatur — Schutzfenster (Cool Rescuer Monia & Co.) NACH der Immunität, VOR der ersten Änderung. Ein Angebot je Zauber
   // (Monias Buchführung `gs._moniaAngebote`): angenommen schützt es (W77a) ALLE weiteren Kreaturen dieses Zaubers beider Seiten, abgelehnt fragt nicht noch einmal.
   if (!(await engine.kreaturBetroffen(inst, 'move', { name: CARD_NAME, owner: pi }, { sourceOwner: pi, detail: 'to_deck' }))) return null;
 
-  engine._broadcastEvent('play_pile_transfer', {
+  // Homecoming: heimgeholt statt zurückgemischt (zählt nicht als „shuffled back").
+  if (await engine.sonderwegHeimgeholt(inst, { toZone: 'deck', source: { name: CARD_NAME, owner: pi }, sourceOwner: pi })) return null;
+
+  if (!engine.isTokenCard(inst)) engine._broadcastEvent('play_pile_transfer', {   // ein Token zerfällt an seinem Platz (`tokenAbgang`)
     fromOwner: kontrolleur, toOwner: heim,
     cardName, from: 'support', to: 'deck',
     fromHeroIdx: heroIdx, fromSlotIdx: slotIdx,
@@ -119,7 +125,8 @@ async function insDeck(engine, inst, maxLevel, pi, ankhotaVorab = null) {
   engine.zoneEntnehmen(kps, heroIdx, slotIdx, cardName);
   // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — dieser Sonderweg umgeht den zentralen Move: die Kreatur kommt in den Gelöscht-Stapel ihres Besitzers
   // statt ins Deck. Annahme: eine so gelöschte Kreatur gilt NICHT als „shuffled back" (kein Nachziehen dafür, kein Mischen).
-  const geloescht = engine.ankhotaLoeschtSonderweg(inst, heim, { source: CARD_NAME, vorab: ankhotaVorab });
+  // Token (Boulder in a Bottle, Biomancy …): keine Karte fürs Main Deck, nur eine echte Karte darunter wird gelöscht.
+  const geloescht = engine.tokenAbgang(inst) || engine.ankhotaLoeschtSonderweg(inst, heim, { source: CARD_NAME, vorab: ankhotaVorab });
   if (!geloescht) {
     engine.legeInStapel(hps, 'deck', cardName, { still: true });   // gemischt wird am Ende je Deck
   }
@@ -128,6 +135,7 @@ async function insDeck(engine, inst, maxLevel, pi, ankhotaVorab = null) {
     card: inst, leavingCard: inst, fromZone: 'support',   // leavingCard: Vertrag fuer Selbst-Aufraeumer (A07-05, Dream Lander)
     fromOwner: kontrolleur, fromHeroIdx: heroIdx, fromZoneSlot: slotIdx,
     toZone: 'deck', toOwner: heim,
+    source: { name: CARD_NAME, owner: pi }, sourceOwner: pi,   // Verursacher (`entferntVon`: Shroomasaur, Bluff)
     _skipReactionCheck: true,
   });
   engine._untrackCard(inst.id);
@@ -175,7 +183,9 @@ module.exports = {
       try { lvl = engine.effectiveSchoolLevelForCaster(SCHULE, pi, heroIdx) || 0; } catch { lvl = 0; }
       const maxLevel = Math.max(1, Math.min(3, lvl));
 
-      const ziele = betroffene(engine, maxLevel);
+      // Hatusbal beim Gegner: `pi` (der Mischende) darf nichts ins EIGENE Deck zurückmischen — diese Kreaturen bleiben stehen; fremde Decks sind frei.
+      const eigenesGesperrt = engine.shuffleBackIntoOwnDeckBlocked(pi);
+      const ziele = betroffene(engine, maxLevel).filter(inst => !(eigenesGesperrt && (inst.originalOwner ?? inst.owner) === pi));
       if (ziele.length === 0) { gs._spellCancelled = true; return; }
 
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
@@ -193,8 +203,10 @@ module.exports = {
       // proDeck[p] = Karten, die in das Deck von p zurueckgingen (mischen); proZieher[p] = Kreaturen, die p KONTROLLIERTE (ziehen).
       const proDeck = {}, proZieher = {};
       const ankhotaVorab = new Map(ziele.map(inst => [inst.id, engine.ankhotaLoeschtVomBrett(inst)]));   // Ankhota: einmal VOR der ersten Bewegung (auch sie selbst geht mit)
+      // Board/Rook of Kings & Co.: einmal VOR der ersten Bewegung gefragt — alle Kreaturen gehen zugleich, die Deckung hängt also nicht an der Reihenfolge.
+      const unberuehrt = new Set(ziele.filter(inst => engine.kreaturUnberuehrtVon(inst, pi, CARD_NAME)).map(inst => inst.id));
       for (const inst of ziele) {
-        const r = await insDeck(engine, inst, maxLevel, pi, ankhotaVorab.get(inst.id));
+        const r = await insDeck(engine, inst, maxLevel, pi, ankhotaVorab.get(inst.id), unberuehrt.has(inst.id));
         if (r != null) {
           proDeck[r.heim] = (proDeck[r.heim] || 0) + 1;
           proZieher[r.ktrl] = (proZieher[r.ktrl] || 0) + 1;
@@ -218,6 +230,7 @@ module.exports = {
       for (const p of reihenfolge) {
         if (proZieher[p] > 0) await engine.actionDrawCards(p, proZieher[p]);
       }
+      await engine.noteShuffledBack(pi, proDeck[pi] || 0, CARD_NAME);   // Hatusbal: gemischt hat der Spieler dieser Karte
       engine.sync();
     },
   },

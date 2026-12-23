@@ -50,7 +50,12 @@ const { baseCardName } = require('./_hooks');
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 const CARD_NAME = 'Spreading Rumor';
 
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');
+
 module.exports = {
+  // „you cannot interact with your opponent's hand": unter der eigenen Sperre nicht spielbar (nicht erst stumm zurückkehren).
+  spellPlayCondition: (gs, pi) => !gegnerHandGesperrt(gs, pi),
+
   // ★ Spielgestalter 14.12.2026: die Wahl „Zusatzaktion (Sperre) / normale Aktion" bleibt auch als erste Aktion der Action Phase (`onPlay`).
   freiwilligeZusatzaktion: true,
   // CPU: wie bisher immer als Zusatzaktion zählen lassen (mit Sperre) — die Frage kommt nur, wenn danach noch eine Aktion nutzbar wäre (Ruling Al 26.10.).
@@ -59,6 +64,8 @@ module.exports = {
     return undefined;
   },
 
+  // Zusatzaktion erst durch das Ergebnis der Auflösung: negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachErgebnis: true,
   /**
    * Conditional inherent gate — true iff the casting Hero is alive,
    * not silenced, and the player has Action capacity that would
@@ -240,7 +247,8 @@ module.exports = {
         // (in doPlaySpell) consumes an additional-action provider
         // if available, else advances to Action Phase / Main 2 to
         // mark the main Action spent.
-        gs._spreadingRumorFumbled = {
+        // Nur, wenn die Karte auf eigene Rechnung gratis lief — ein Effekt-Guss (Demon's Gate …) kostet nie eine echte Action.
+        if (!engine.gussOhneEigeneAktion() && gs._spellWasInherent !== false) gs._spreadingRumorFumbled = {
           pi, heroIdx, cardName: CARD_NAME,
         };
         engine.log('rumor_fumbled', { player: ps.username });

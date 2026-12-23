@@ -31,7 +31,7 @@ Leise, ein kaum greifbares Indiz von Zeyneps Interesse.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~111 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pl_ledger` — 47-placement-afternoon.js:390 · ~111 Wörter
+- `pl_ledger` — 47-placement-afternoon.js:395 · ~111 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

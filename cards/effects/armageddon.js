@@ -108,8 +108,9 @@ function zaehleKreaturen(engine, p) {
       if (!name) return;
       const inst = engine.cardInstances.find(c => c.zone === 'support'
         && c.owner === seite && c.heroIdx === hi && c.zoneSlot === si);
+      if (inst?.faceDown) return;   // verdeckt: keine Identität, keine Kreatur
       const cd = (inst ? engine.getEffectiveCardData(inst) : null) || engine._getCardDB()[name] || {};   // wirksame Daten (Als Sweep 9.10.)
-      if (!hasCardType(cd, 'Creature') && !hasCardType(cd, 'Token')) return;
+      if (!hasCardType(cd, 'Creature')) return;   // Puppets und Pollution Tokens zählen nicht als Creatures (wie `engine.zaehltAlsCreature`)
       if ((inst ? (inst.controller ?? inst.owner) : seite) === p) n++;
     }));
   }
@@ -127,7 +128,8 @@ function istKreatur(engine, inst) {
   const basis = engine._getCardDB()[inst.name] || {};
   const ueber = engine.getEffectiveCardData(inst) || {};
   const cdE = ueber.cardType ? ueber : basis;
-  return hasCardType(cdE, 'Creature') || hasCardType(cdE, 'Token');   // 'Creature/Token', 'Spell/Creature', Artifact Creatures (Als Sweep 9.10.)
+  // Creatures aller Bauarten (Tokens, 'Spell/Creature', Artifact Creatures) und Puppets; Pollution Tokens & Co. sind keine Ziele, sie blockieren nur ihre Zone.
+  return engine.isChoosableAsCreature(inst, cdE);
 }
 
 function heldGefeit(engine, pi, heroIdx) {
@@ -196,9 +198,9 @@ function kreaturenNachSchlag(engine, p, dmg) {
       if (!name) return;
       const inst = engine.cardInstances.find(c => c.zone === 'support'
         && c.owner === seite && c.heroIdx === hi && c.zoneSlot === si);
+      if (inst?.faceDown) return;   // verdeckt: keine Identität, keine Kreatur
       const basis = engine._getCardDB()[name] || {};
-      const kreatur = inst ? istKreatur(engine, inst)
-        : (hasCardType(basis, 'Creature') || hasCardType(basis, 'Token'));
+      const kreatur = inst ? engine.zaehltAlsCreature(inst) : hasCardType(basis, 'Creature');
       if (!kreatur) return;
       if (((inst ? (inst.controller ?? inst.owner) : seite)) !== p) return;
       // Verdeckte Karten trifft Armageddon nicht (siehe onPlay).

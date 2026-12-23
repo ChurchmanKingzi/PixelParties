@@ -55,6 +55,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { ablageNamen, ablagePlatz } = require('./_future-tech-shared');
 
 const CARD_NAME = 'Cecilia, the Harrowing Crusader';
 const AUFSTIEG_ZIEL = 'Rescued Damsel Cecilia';
@@ -85,9 +86,12 @@ function waehlbareArtefakte(engine, pi) {
   const cardDB = engine._getCardDB();
   const imDeck = new Set(ps.mainDeck || []);
   const treffer = new Map();
-  for (const name of (ps.discardPile || [])) {
+  // Name = wie die Karte in der Ablage gerade heißt (umbenannte Prototypes), Typ = gedruckte Karte.
+  const namen = ablageNamen(engine.gs, pi);
+  for (let i = 0; i < namen.length; i++) {
+    const name = namen[i];
     if (!imDeck.has(name)) continue;
-    if (!hasCardType(cardDB[name], 'Artifact')) continue;
+    if (!hasCardType(cardDB[ps.discardPile[i]], 'Artifact')) continue;
     treffer.set(name, (treffer.get(name) || 0) + 1);
   }
   return treffer;
@@ -170,7 +174,8 @@ module.exports = {
 
     // Nach der Abfrage neu pruefen — zwischen Anzeige und Antwort kann
     // sich der Zustand geaendert haben (Reaktion, Abwurf, Mill).
-    const discardIdx = (ps.discardPile || []).lastIndexOf(gewaehlt);
+    const cardDB = engine._getCardDB();
+    const discardIdx = ablagePlatz(engine.gs, pi, gewaehlt, n => hasCardType(cardDB[n], 'Artifact'));
     const deckIdx = (ps.mainDeck || []).indexOf(gewaehlt);
     if (discardIdx < 0 || deckIdx < 0) return false;
     const goldJetzt = ps.gold || 0;
@@ -185,21 +190,21 @@ module.exports = {
     // Broadcast VOR der Zustandsaenderung, damit die fliegende Karte
     // startet, waehrend der Stapel noch den alten Stand zeigt (Muster
     // aus `_engine.js`, Surprise-Loeschung).
-    const _taken_nochDa = await engine.takeFromPile(ps, 'discard', gewaehlt, { source: CARD_NAME, last: true });   // v820: Stapel-Schicht
+    const platz = ablagePlatz(engine.gs, pi, gewaehlt, n => hasCardType(cardDB[n], 'Artifact'));
+    const _taken_nochDa = platz >= 0 ? await engine.takeFromPile(ps, 'discard', platz, { source: CARD_NAME }) : null;   // v820: Stapel-Schicht
     if (_taken_nochDa) {
+      const karte = _taken_nochDa.name;   // gedruckter Name
       engine._broadcastEvent('play_pile_transfer', {
-        owner: pi, cardName: gewaehlt,
+        owner: pi, cardName: karte,
         from: 'discard', to: 'deleted',
       });
-      engine.legeInStapel(ps, 'deleted', gewaehlt);
+      engine.legeInStapel(ps, 'deleted', karte);
       // Die Instanz mitziehen, sonst haengt sie als Karteileiche mit
       // `zone: 'discard'` in `cardInstances`, obwohl der Stapel sie
       // nicht mehr fuehrt.
       // v820: `takeFromPile` hat die Ablage-Instanz bereits untrackt —
       // fuer den Geloescht-Stapel eine frische anlegen.
-      const inst = (engine.cardInstances || []).find(
-        c => c.name === gewaehlt && c.owner === pi && c.zone === 'discard');
-      if (inst) inst.zone = 'deleted'; else engine._trackCard(gewaehlt, pi, 'deleted');
+      engine._trackCard(karte, pi, 'deleted');
       engine.sync();
     }
 

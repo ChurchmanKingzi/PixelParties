@@ -55,7 +55,7 @@ const OK = [
   ['92-farewell-lines.js', 'He laughs and heaves himself up'],
   // Viktor, Hob und Duellgegner, deren Pronomen sie selbst meinen
   ['57-arc1-rope.js', '\\"Tarleinn.\\" He looks, briefly'],
-  ['96-travel.js', 'Tell him Tarleinn takes the long way round'],
+  ['96-wilf-spares.js', 'Tarleinn takes the long way round'],
   ['pa-data.json', 'He plays slowly and well'],
   ['pa-data.json', 'He says a deck without horses'],
   ['pa-data.json', "spend the rest on his last Hero"],

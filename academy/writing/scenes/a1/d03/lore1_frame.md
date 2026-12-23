@@ -17,6 +17,7 @@ Nach dem Namensaufruf erklärt Professor Ashdown, dass das Modul die Geschichte 
 
 ## Festgelegt
 Auf jedem Pfad (auch zu spät, dann ohne Namensaufruf):
+- Pünktlich sitzt Rowan neben Nathan bzw. mit `bf3_seat_rana` in der zweiten Reihe neben Rana (Fiona dann „across the aisle“ statt zwei Reihen davor); zu spät allein hinten.
 - Drei Ebenen: (1) das Spiel, (2) das organisierte Spiel, (3) die Spielwelt. Ebene 3 „at the express request of Mr. Kaboom, who lives in that world almost as thoroughly as he lives in this one“; „The accuracy is mine. The enthusiasm is on loan.“
 - Methode: „Flavor text is evidence … The Founder's tales are evidence too. Of what the Founder believes.“
 - Ebene 1 (vage): junger Matrose, Schiffbruch an der Nordküste der Insel, lange allein, ein Notizbuch voller Zeichnungen (Legende, ausführlich erst in Woche 2). Kein Name, keine Wochenzahl. Die Mosaiken der Insel „sollen ihn inspiriert haben“: „The surface mosaics are decorative. Probably.“ Vor 30 Jahren der Druck des Notizbuchs: Kaboom Alpha, auf dieser Insel gedruckt, erste Iteration des Spiels. Danach Turniere in jedem Hafen.
@@ -41,14 +42,16 @@ Trocken-komisch und knapp: Ashdown trägt die Stunde, mit warmer Schärfe; bei E
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~2186 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `lore1_frame` — 56a-lore-class.js:39 · ~2186 Wörter
+**Code-Szenen** (1, zusammen ~2221 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `lore1_frame` — 56a-lore-class.js:40 · ~2221 Wörter
 
 **Auslöser:**
 - aufgerufen von `umb_rollcall` in `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `bf3_seat_rana` ← `bf_3` (Tag 3, „Frühstück, Mittwoch (Rally-Nachlese)“) [Option „Ask Rana where she's sitting.“]
 - `fiona_blackport` ← `meet_fiona` (Tag 1, „Fiona und die Sturmlaterne“) [über ferry_fiona › wenn nicht met_fiona › wenn !(chat_fiona_ferry_1 &…]
+- `umb_lore_late` ← `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“) [wenn s.minutes > HM("09:03")]
 - `umb_rc_ashdown` ← `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“) [wenn nicht s.minutes > HM("09:03") › Option „Watch Professor Ashdown.“]; `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“) [wenn s.minutes > HM("09:03") › Option „Watch Professor Ashdown.“]
 - `umb_rc_notes` ← `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“) [wenn nicht s.minutes > HM("09:03") › Option „Get your pencil out. Tak…]; `umb_rollcall` (Tag 3, „Namensaufruf bei Professor Ashdown“) [wenn s.minutes > HM("09:03") › Option „Get your pencil out. Take note…]
 
@@ -68,5 +71,5 @@ Trocken-komisch und knapp: Ashdown trägt die Stunde, mit warmer Schärfe; bei E
 **Figuren (Anzahl Redezeilen):** ashdown (36), fiona (2), hedda (2), marit (2), freddie (1), maisie (1), tobias (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- nirgends (noch)
+- `lore1_done` → Freetime hedda, Freetime trixie, Freetime fiona
 <!-- GEN:END -->

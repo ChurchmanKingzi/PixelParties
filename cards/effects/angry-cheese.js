@@ -43,6 +43,7 @@ module.exports = {
   // ein rein syntaktischer Erkenner Kosten nicht von Ertrag
   // unterscheiden kann; das manuelle Flag gewinnt im Loader.
   blockedBySearchLock: true,
+  blockedByPileLock: true,   // Deck-Ausgangssperre (Memory Stealer …): man würde zahlen und nichts bekommen
   isTargetingArtifact: true,
   // Die Heldenwahl ist hier nur der KOSTENPUNKT ("… to it" vor der Suche); der Effekt selbst wählt keinen Helden → Flesh-Eating Swarm Trap & Co. dürfen nicht darauf reagieren.
   heroChoiceIsCost: true,

@@ -47,6 +47,11 @@ module.exports = {
   // unausloesbar.
   creatureEffect: true,
 
+  // „You can only summon 1 … per turn" (ohne „this way"): die Grenze zählt JEDEN Eintritt — auch Handspiel, First Contact und Platzieren (Engine-Vertrag `playLimitKey`, wie Ash Worms). Die
+  // Engine stempelt beim Eintritt denselben Schlüssel wie `HOPT_KEY`.
+  playLimitKey: `monkee-summon:${CARD_NAME}`,
+  canSummon(ctx) { return !ctx._engine._eintrittsLimitErreicht(CARD_NAME, ctx.cardOwner); },
+
   hooks: {
     afterResourceGain: async (ctx) => {
       const engine = ctx._engine;
@@ -69,7 +74,7 @@ module.exports = {
       // Beschwoerung erlaubt ist.
       if (gs[RESOLVING]?.[pi]) return;
       if (!engine._rxQuelleFuer(ps, CARD_NAME)) return;
-      if ((ps.gold || 0) < betrag || engine.goldSpendBlocked(pi)) return;   // G1 (A09-11): Goldsperre - "pay N Gold"
+      if (!engine.canAffordGold(pi, betrag) || engine.goldSpendBlocked(pi) || engine.zahlungSperrtAktionen(pi, betrag)) return;   // G1 (A09-11): Goldsperre - "pay N Gold"
 
       // Kontrolle statt Seite (Styx 28.9.): auch ueber uebernommene Helden.
       if (eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true }).length === 0) return;
@@ -88,28 +93,13 @@ module.exports = {
 
       if (!engine._rxQuelleFuer(ps, CARD_NAME)) return;                    // zwischenzeitlich weg
 
-      if (!gs.hoptUsed) gs.hoptUsed = {};
-      gs.hoptUsed[HOPT_KEY(pi)] = gs.turn;
       if (!gs[RESOLVING]) gs[RESOLVING] = {};
       gs[RESOLVING][pi] = true;
       try {
-        const bezahlt = await engine.actionSpendGold(pi, betrag);
-        if (!bezahlt) {
-          delete gs.hoptUsed[HOPT_KEY(pi)];
-          return;
-        }
-        // Die Quelle ist jetzt verbraucht — kein weiterer Monkee reagiert
-        // auf dieses Gewinn-Ereignis.
-        verbraucheGoldSource(ctx);
-        // Zielplatz nach der Zahlung neu bestimmen und den Spieler
-        // waehlen lassen, wenn es mehrere Moeglichkeiten gibt — wie bei
-        // einer normalen Beschwoerung (Als Vorgabe 8.8.). Nicht
-        // abbrechbar: bestaetigt und bezahlt ist bereits verbindlich.
-        const zonen = eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true });   // Kontrolle statt Seite (Styx 28.9.)
-        if (zonen.length === 0) {
-          engine.log('nimble_monkee_fizzle', { player: ps.username, reason: 'no_eligible_caster' });
-          return;
-        }
+        // Erst die Zone, dann das Gold: sie ist für die Dauer der Bezahlung reserviert (Spielgestalter 23.12.2026) — daran gekettete Effekte (Criminal Monkee …) können sie nicht nehmen.
+        const zonenJetzt = () => eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true });   // Kontrolle statt Seite (Styx 28.9.)
+        const zonen = zonenJetzt();
+        if (zonen.length === 0) return;
         let ziel = zonen[0];
         if (zonen.length > 1) {
           const wahl = await ctx.promptZonePick(zonen, {
@@ -122,6 +112,16 @@ module.exports = {
             && z.owner === (wahl.owner ?? pi));   // Kontrolle statt Seite (Styx 28.9.)
           if (gewaehlt) ziel = gewaehlt;
         }
+        const bezahlt = await engine.mitReservierterZone(ziel.owner, ziel.heroIdx, ziel.slotIdx, () => engine.actionSpendGold(pi, betrag));
+        if (!bezahlt) return;
+        verbraucheGoldSource(ctx);
+        // Der gewählte Held kann inzwischen gefallen sein: dann eine andere Zone, ohne Zone verpufft es.
+        const danach = zonenJetzt();
+        ziel = danach.find(z => z.owner === ziel.owner && z.heroIdx === ziel.heroIdx && z.slotIdx === ziel.slotIdx) || danach[0];
+        if (!ziel) {
+          engine.log('nimble_monkee_fizzle', { player: ps.username, reason: 'no_eligible_caster' });
+          return;
+        }
         const q = engine._rxQuelleFuer(ps, CARD_NAME);
         if (!q) return;
         engine.rxNimm(ps, q);
@@ -129,7 +129,7 @@ module.exports = {
 
         const res = await engine.summonCreatureWithHooks(
           CARD_NAME, ziel.owner, ziel.heroIdx, ziel.slotIdx,
-          { source: `${CARD_NAME} trigger`, alsZusatzaktion: true,   // v1349: ist eine Aktion
+          { source: `${CARD_NAME} trigger`, fromHand: true, alsZusatzaktion: true,   // v1349: ist eine Aktion
             controller: pi },   // Kontrolle statt Seite (Styx 28.9.): Feldseite + Kontrolleur
         );
         if (!res) {
@@ -161,7 +161,7 @@ module.exports = {
     const engine = ctx._engine;
     if (ctx.card?.zone !== 'support') return false;
     if (!ctx._borrowedUse && investHoptUsed(engine.gs, ctx.card)) return false;   // W12 (Q5): geliehene Verwendung ignoriert das eigene Einmal-Limit
-    if (heroesWithInvest(engine.gs.players[ctx.cardOwner], 8).length === 0) return false;
+    if (heroesWithInvest(engine, ctx.cardOwner, 8).length === 0) return false;
     return true;
   },
 

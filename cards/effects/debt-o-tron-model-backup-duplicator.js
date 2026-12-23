@@ -121,11 +121,22 @@ module.exports = {
       }
       if (geholt.length === 0) return;
 
+      // Krates, the Smartass & Co.: eine Suche nach genau EINER Karte wird vom Gegner umgebaut (Mehrfach-Suchen nicht, CARD_API „MEHRFACH-TUTOREN").
+      if (treffer.steps === 1 && await engine.interceptDeckSearch(pi, geholt[0].name, {
+        source: CARD_NAME, searchSpec: { label: '"Debt-O-Tron" Artifact', filter: (cd, n) => isDebtOTron(engine, n) && cd?.cardType === 'Artifact' },
+      })) {
+        engine.shuffleDeck(pi);
+        engine.log('debt_backup_duplicator', { player: ps.username, cards: [geholt[0].name], excess: treffer.excess, krates: true });
+        engine.sync();
+        return;
+      }
+
       // Von hinten nach vorn aus dem Deck nehmen, damit die noch
       // ausstehenden `deckIndex` gueltig bleiben.
       for (const k of geholt.slice().sort((a, b) => b.deckIndex - a.deckIndex)) {
         if (!(await engine.takeFromPile(ps, 'deck', k.deckIndex, { source: CARD_NAME, toHand: true }))) return;   // v820: Stapel-Schicht
       }
+      engine.shuffleDeck(pi);
       // EINE NACH DER ANDEREN auf die Hand fliegen lassen (Als Vorgabe
       // 16.8., Vorbild Magic Lamp): Flug melden, Karte anlegen, syncen,
       // kurz warten. Alle auf einmal anzulegen liess sie schlagartig
@@ -133,6 +144,7 @@ module.exports = {
       // haengt der Zug am Ende grundlos nach.
       for (let i = 0; i < geholt.length; i++) {
         const k = geholt[i];
+        if (await engine.suchkarteAbgefangen(pi, k.name, { entnommen: true })) continue;   // Cybug BEE
         engine._broadcastEvent('deck_search_add', { cardName: k.name, playerIdx: pi });
         await engine.handZugang(ps, k.name, { von: 'deck', source: CARD_NAME });
         engine.sync();

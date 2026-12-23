@@ -38,8 +38,8 @@ Weite, stille Bucht, wenige Worte, Rowans Arm als einzige Sprache. Das Ende blei
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~2125 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_sunny_race` — 71-q-sunny.js:654 · ~2125 Wörter
+**Code-Szenen** (1, zusammen ~2112 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_sunny_race` — 71-q-sunny.js:658 · ~2112 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_sunny_race` → `q_sunny_race` 05:30–06:30, wiederholbar
@@ -93,7 +93,7 @@ Weite, stille Bucht, wenige Worte, Rowans Arm als einzige Sprache. Das Ende blei
 - Notiz sunny: „Her shoulder went in the last third of the bay crossing, and you pulled her into the boat…“ — wenn nicht STORM_EVE(s) > 0 › wenn !!(s.flags || {})[k]
 - +q_sunny_postponed — wenn STORM_EVE(s) > 0
 
-**Figuren (Anzahl Redezeilen):** sunny (20), noor (6), saoirse (1)
+**Figuren (Anzahl Redezeilen):** sunny (21), noor (3), saoirse (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_sunny_truth` → Logik in 71-q-sunny.js

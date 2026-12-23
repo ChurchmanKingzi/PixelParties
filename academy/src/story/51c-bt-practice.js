@@ -140,7 +140,7 @@ scene("bt_practice", { background: "great_arena", steps: [
   // ── Das Schaukampf-Duell ──
   ROX("Coach Delgado clicks the stopwatch. \"Tradition. First practice, the vice-captain plays the number two. Best player we've got in the building, against the best prepared. One game. On the big screen.\""),
   N("A groan from somewhere in the Spectral rows: they know how this goes. A cheer from everyone else, who don't."),
-  N("Dom sits down, opens the tablet, and lays out his deck in four exact piles. He has a page of notes. You can see from the third row that it is headed SAOIRSE · LAST 200 and that it has subheadings."),
+  N("Dom sits down, opens the tablet, and lays out his deck in four exact piles. He has a page of notes. Even from the stands you can see that it is headed SAOIRSE · LAST 200 and that it has subheadings."),
   N("Saoirse sits down cross-legged on her chair, shuffles one-handed, finishes the apple and sets the core on the corner of the table, where the scorer looks at it as if it were a procedural matter."),
   ZEY("[[zeynep|Zeynep]] lifts her stamp an inch. \"Exhibition. Not ranked, not stamped. Players, ready.\""),
   N("Over the stage, the hologram splits the board in two, and the hall leans forward."),
@@ -176,7 +176,7 @@ scene("bt_practice", { background: "great_arena", steps: [
 
   // ── An der Bande ──
   N("Then it's practice: Coach Delgado blows the whistle once and the stage becomes four tables and the hologram goes out, and suddenly the Battle Team are just students in red jackets, arguing over deck boxes."),
-  N("[[willas|Willas]] comes over to the rail of the stands between games, a towel round his neck, and leans on it right in front of you as if the rail had been put there for him."),
+  N((s) => "[[willas|Willas]] comes over to the stands between games, a towel round his neck, " + (ALONE(s) ? "climbs the steps to your row, and leans on the seat in front of you as if it" : "and leans on the rail below you as if the rail") + " had been put there for him."),
   WIL("\"Commons, yeah? Gray collar.\" He looks at it, not at you. \"Good. Somebody's got to. You lot sit at the front and shout, that's how she knows it's working.\""),
   { choice: [
     { text: "\"How do you beat her? Saoirse.\"", steps: [ME("\"How do you beat her? Saoirse.\""),

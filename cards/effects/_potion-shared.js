@@ -26,7 +26,13 @@ const { loadCardEffect } = require('./_loader');
 
 /** Kann die gewaehlte Potion ueberhaupt aufloesen — und wenn ja, wie? */
 async function loesePotionAus(engine, pi, potionName, opts = {}) {
-  const r = await loesePotionAusKern(engine, pi, potionName);
+  // `opts.herkunft` ('potionDeck' | 'deck' | 'discard'): wo die Potion liegt, wenn sie NICHT aus der Hand kommt (Potion Launcher, Tuscan Mystic). Die Animationen, die am Ort der
+  // Potion beginnen (`_potion-hand-flight.js`: Acid Vial, Life Serum, Boulder in a Bottle …), starten dann an diesem Stapel statt am Gelöscht-Stapel (Spielgestalter 22.12.2026).
+  const vorher = engine._potionHerkunft;
+  if (opts.herkunft) engine._potionHerkunft = { pi, name: potionName, pile: opts.herkunft };
+  let r;
+  try { r = await loesePotionAusKern(engine, pi, potionName); }
+  finally { engine._potionHerkunft = vorher; }
   // ★ Spielgestalter 20.12.2026 (Potion Launcher + Magnetic Potion unter Kazenas Sperre): eine Potion, die nicht wirken kann, verpufft SICHTBAR —
   // Aufdeck-Anzeige mit dem Negier-Bild (Glitch, 🚫), Negier-Klang und Logzeile, damit man sieht, dass sie zu Recht fehlschlägt.
   // `opts.ohneFizzleAnzeige`: der Aufrufer zeigt es selbst.
@@ -34,6 +40,12 @@ async function loesePotionAus(engine, pi, potionName, opts = {}) {
     if (!opts.ohneFizzleAnzeige && typeof engine.zeigeFizzle === 'function') await engine.zeigeFizzle(potionName, { playerIdx: pi, log: true, grund: 'potion_not_possible' });
     return r;
   }
+  // „You can only play 1 … per game": auch so gespielt verbraucht (wie `_markOncePerGamePotion` in server.js).
+  { const sk = loadCardEffect(potionName), ps = engine.gs?.players?.[pi];
+    if (ps && (sk?.oncePerGame || sk?.oncePerGameKey)) (ps._oncePerGameUsed instanceof Set ? ps._oncePerGameUsed : (ps._oncePerGameUsed = new Set())).add(sk.oncePerGameKey || potionName); }
+  // Spielgestalter 23.12.2026: auch so gespielt zählt sie als Potion dieses Zuges (Local Idol, Nicolas' Sperre) — Colored Snow, Potion Launcher, Tuscan Mystic, Sparrows Bonus.
+  // `opts.zaehltNicht`: der aktive Effekt einer Potion-Kreatur spielt keine Potion.
+  if (!opts.zaehltNicht && engine.gs?.players?.[pi]) require('./_potion-lock').checkPotionLock(engine.gs.players[pi], engine.gs, pi);
   // ★ Sparrow, the Buffoon of the Treasure Cave: „Whenever a Potion resolves" — egal, wie sie aktiviert wurde: auch Tuscan Mystic und der Potion Launcher lösen es aus.
   // Hat ein Sparrow sie als Creature genommen, liegt sie auf dem Brett: `placed`, der Aufrufer entsorgt sie nicht. `opts.ohneSparrow`: der Aufrufer regelt es selbst
   // (Sparrows Bonus, die Potion-Kreatur selbst).
@@ -67,6 +79,8 @@ async function loesePotionAusKern(engine, pi, potionName) {
   if (script.blockedByPileLock && engine.isPileLockedFor?.(pi)) return false;
   if (ps && script.blockedBySummonLock && ps.summonLocked) return false;
 
+  if (ps && (script.oncePerGame || script.oncePerGameKey) && ps._oncePerGameUsed?.has?.(script.oncePerGameKey || potionName)) return false;   // „1 … per game" schon verbraucht
+
   // Eigenes Gate der Potion (z.B. "nur wenn ein Held verletzt ist").
   if (typeof script.canActivate === 'function'
       && !script.canActivate(gs, pi, engine)) return false;
@@ -81,11 +95,15 @@ async function loesePotionAusKern(engine, pi, potionName) {
   // Ruling, Beispiel Elixir of Recovery bei vollen Helden).
   let ziele = [];
   try { ziele = script.getValidTargets(gs, pi, engine) || []; } catch { ziele = []; }
-  if (!ziele.length) return false;
-
   const cfg = typeof script.targetingConfig === 'function'
     ? script.targetingConfig(gs, pi)
     : (script.targetingConfig || {});
+  if (!ziele.length) {
+    // Ohne wählbare Ziele, aber immer bestätigbar (Potion of Greed: „Draw 2 cards …"): keine Zielwahl nötig, sie wirkt direkt.
+    if (!cfg.alwaysConfirmable) return false;
+    const ergebnis = await script.resolve(engine, pi, [], []);
+    return { gewirkt: true, placed: !!ergebnis?.placed };
+  }
 
   // ★ Die Auswahlregeln der Potion (`maxPerType`, `exclusiveTypes`, `uniqueBy` …) gehören MIT in die Abfrage: vorher stand hier `maxTotal: undefined`, sobald die Potion `maxPerType` hatte
   // (Healing Potion), und die Regeln erreichten den Client nie — der Picker nahm unbegrenzt viele Ziele zugleich, statt beim Klick auf ein anderes Ziel zu WECHSELN.

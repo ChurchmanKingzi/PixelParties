@@ -37,8 +37,8 @@ Angespannte Schaukampf-Stimmung, der Salon als Menge um einen Straßenkampf; Iny
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~501 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `table_rowan_vs_inya` — 33-lounge-a.js:1782 · ~501 Wörter
+**Code-Szenen** (1, zusammen ~499 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `table_rowan_vs_inya` — 33-lounge-a.js:1788 · ~499 Wörter
 
 **Auslöser:**
 - aufgerufen von `ferry_gideon` in `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“)
@@ -82,9 +82,9 @@ Angespannte Schaukampf-Stimmung, der Salon als Menge um einen Straßenkampf; Iny
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `inya_engaged` → Logik in 00-world.js
 - weiß `inya_dislike_1` („Being let win, or 'going easy'“) → `date_inya` (Tag 5, „Das Date mit Inya“)
-- `rowan_beat_inya` → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
+- `rowan_beat_inya` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 - `gideon_challenge_said` → `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“)
 - `ferry_table_denied` → `table_payout` (Tag 1, „Tomi zahlt die Wetten aus“), `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `meet_ashton` (Tag 1, „Ashton und die Rosen an der Reling“)
 - `table_resolved` → `lounge_watch` (Tag 1, „Gideon gegen den Deckmatrosen“), `table_vouch` (Tag 1, „Rowan bürgt für Inya“), `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“), `bridge_overlook` (Tag 1, „Von der Brückennock über das Schiff“), `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), +11
-- `rowan_lost_to_inya` → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“), `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
+- `rowan_lost_to_inya` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“), `meet_tomi` (Tag 1, „Tomi und sein Buch“), `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“), `rl_teammates` (Tag 2, „Begegnungen mit den anderen Rallye-Teams“)
 <!-- GEN:END -->

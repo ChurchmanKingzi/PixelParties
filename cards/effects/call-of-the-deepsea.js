@@ -34,6 +34,7 @@ const { isSummonablePileCreature } = require('./_hooks');
 const { attachmentHostsFor, attachToHero } = require('./_attachment-shared');
 const { canHeroSummon } = require('./_summon-eligibility');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
+const { getResolvingHandIndex } = require('./_hand-resolve');
 
 const CARD_NAME = 'Call of the Deepsea';
 
@@ -49,15 +50,21 @@ function kandidaten(engine, pi, heroIdx, ausserName, seite = pi) {
     // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar): auch die Stab-Sperre (Staff of the Teleporter) schliesst die Ablage als Quelle (früher nur Knight of Kings [B]).
     if (quelle === 'discard' && ablageAusgangGesperrt(engine, pi, { sourceOwner: pi })) continue;
     // ★ 12.11. (Al: „Effekte, die Karten aus der Hand benutzen — hier: beschwoeren —, auch aus der Extra-Hand“): Hand + Crestinas Vorrat.
-    const pool = quelle === 'hand' ? engine.handUndVorratListe(pi) : (ps?.discardPile || []);
+    const pool = quelle === 'hand' ? [...engine.handUndVorratListe(pi)] : (ps?.discardPile || []);
+    // Die Creature, deren Beschwörungskosten gerade bezahlt werden, liegt noch in der Hand, wird aber schon gespielt: keine Handkarte mehr.
+    if (quelle === 'hand' && getResolvingHandIndex(ps) >= 0) {
+      const i = pool.indexOf(ps._resolvingCard.name);
+      if (i >= 0) pool.splice(i, 1);
+    }
     const zaehler = new Map();
     for (const n of pool) {
       if (n === ausserName) continue;
       const cd = db[n];
       if (!cd || !isSummonablePileCreature(cd)) continue;
+      if (quelle === 'discard' && !engine.darfAusAblageAufsFeld(n)) continue;   // Ifrit, Gigantisaur Brachion
       // Kontrolle statt Seite (Styx 28.9.): Held an seiner physischen Adresse.
       if (!canHeroSummon(engine, pi, heroIdx, cd, { alsAktion: true, physOwner: seite })) continue;
-      if (!engine.isCreatureSummonable(n, seite, heroIdx)) continue;
+      if (!engine.isCreatureSummonable(n, seite, heroIdx, { _festeZone: true })) continue;   // „into the same Support Zone": die Zone steht fest (CARD_API „Feste Zone")
       zaehler.set(n, (zaehler.get(n) || 0) + 1);
     }
     for (const [name, count] of [...zaehler.entries()].sort(([a], [b]) => a.localeCompare(b))) {
@@ -143,7 +150,7 @@ module.exports = {
       // Erst HINTER ihr (`nachKostenAnim`, committed) kommen: Anspruch (HOPT), Banner, Strudel — und „delete it" (Löschen der besiegten Karte).
       let abgesagt = null;
       const neu = await engine.summonFromPile(pi, quelle, name, heroIdx, slotIdx, {
-        source: CARD_NAME, alsZusatzaktion: true,
+        source: CARD_NAME, alsZusatzaktion: true, hookExtras: { _festeZone: true },
         ...(seite !== pi ? { heldSeite: seite } : {}),   // Kontrolle statt Seite (Styx 28.9.)
         nachKostenAnim: async () => {
           engine.claimHOPT(hoptKey(self), pi);

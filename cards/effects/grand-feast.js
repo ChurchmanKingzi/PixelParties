@@ -43,9 +43,10 @@ module.exports = {
     });
   },
 
-  async targetsDefeatedResolve(engine, pi) {
+  async targetsDefeatedResolve(engine, pi, info, { casterIdx, casterSeite } = {}) {
     const gs = engine.gs;
-    const quelle = { name: CARD_NAME, owner: pi, controller: pi, cardType: 'Spell' };
+    const quelle = { name: CARD_NAME, owner: pi, controller: pi, cardType: 'Spell',
+      ...(Number.isInteger(casterIdx) && casterIdx >= 0 ? { heroIdx: casterIdx, heroOwner: casterSeite ?? pi } : {}) };   // Wirker (Nao überheilt)
     const ziele = [];
     for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
       if (!hero?.name || hero.hp <= 0) continue;
@@ -53,8 +54,7 @@ module.exports = {
     }
     for (const inst of engine.cardInstances) {
       if ((inst.controller ?? inst.owner) !== pi || inst.zone !== 'support') continue;
-      const seite = engine.physicalSide(inst);
-      if (!(gs.players[seite]?.heroes?.[inst.heroIdx]?.hp > 0)) continue;
+      const seite = engine.physicalSide(inst);   // auch an einem besiegten Hero: „all targets you control"
       const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
       if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;
       ziele.push({ art: 'creature', seite, heroIdx: inst.heroIdx, slot: inst.zoneSlot, inst });

@@ -33,7 +33,7 @@ function stealableTargets(engine, pi) {
   if (gs.firstTurnProtectedPlayer === opp) return 0;
   let n = 0;
   // Kontrolle statt Seite (Styx 28.9.)
-  for (const { hero: h } of engine.heroesControlledBy(opp)) if (h?.name && h.hp > 0 && h.charmedBy == null) n++;
+  for (const { hero: h } of engine.heroesControlledBy(opp)) if (h?.name && h.hp > 0 && !engine.istTemporaerGesteuert(h)) n++;
   for (const c of engine.cardInstances) {
     if ((c.controller ?? c.owner) !== opp || c.zone !== 'support' || c.stolenBy != null || c.faceDown) continue;
     const cd = engine.getEffectiveCardData?.(c) || engine._getCardDB()[c.name];

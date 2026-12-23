@@ -41,7 +41,7 @@ module.exports = {
 
   canActivateCreatureEffect(ctx) {
     const oppIdx = ctx._engine.opponentOf(ctx.cardOwner);
-    return (ctx._engine.gs.players[oppIdx]?.heroes || []).some(h => h?.name && h.hp > 0);
+    return ctx._engine.getControlledHeroTargets(oppIdx).length > 0;
   },
 
   async onCreatureEffect(ctx) {

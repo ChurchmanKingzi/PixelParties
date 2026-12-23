@@ -61,7 +61,7 @@ function freshSacrificableCount(engine, pi) {
   return n;
 }
 
-const { heldFolgtAbgang } = require('./_dream-lander-shared');   // A07-05
+const { heldHolbar, heldFolgtAbgang } = require('./_dream-lander-shared');   // A07-05
 
 module.exports = {
   activeIn: ['support'],
@@ -78,8 +78,7 @@ module.exports = {
     if (!ctx.card.counters?.attachedHero) {
       // Mode A: attach Klaus. Requires a Klaus accessible from hand
       // or deck.
-      return engine.handUndVorratListe(ctx.cardOwner).includes(ATTACHABLE)   /* 12.11.: Hand + Crestinas Vorrat */
-        || (ps.mainDeck || []).includes(ATTACHABLE);
+      return heldHolbar(ctx._engine, ctx.cardOwner, ATTACHABLE);
     }
 
     // Mode B: sacrifice for second action. Restricted to Main Phase 1
@@ -115,6 +114,7 @@ module.exports = {
     // Mode B: sacrifice → second action.
     const sacrificed = await engine.resolveSacrificeCost(ctx, {
       minCount: 1,
+      selbstErlaubt: true,   // „a Creature you control", ohne „other": auch er selbst (wie Green Dragoneer, Greatmaw Shark)
       // Cap at exactly one — the card text reads "sacrifice A
       // Creature", singular. Without `maxCount`, the picker would
       // accept multi-select up to the full candidate list, letting

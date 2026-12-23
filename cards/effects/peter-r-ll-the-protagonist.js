@@ -118,12 +118,13 @@ async function offerAttach(ctx) {
   } else {
     // ★ Welle 14 (Al, Q5): Resistance blockt das Anlegen per Effekt — vor der Kartenbewegung (die Ability bleibt im Deck).
     if (await engine.abilityAnlegenDurchResistanceBlockiert(pi, feld, heroIdx, CARD_NAME)) return;
-    await engine.abilityFlugVonStapel(pi, 'deck', chosenAbility, feld, heroIdx, engine.abilityZielOrt(feld, heroIdx, chosenAbility));   // Flug Deck → Ability Zone, gebucht mit der Landung
+    const ortVorab = await engine.abilityOrtWaehlen(pi, feld, heroIdx, chosenAbility);
+    await engine.abilityFlugVonStapel(pi, 'deck', chosenAbility, feld, heroIdx, ortVorab);   // Flug Deck → Ability Zone, gebucht mit der Landung
     const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', chosenAbility, { source: CARD_NAME });   // v820: Stapel-Schicht
     if (!_taken_deckIdx) return;
 
     // 24.10.: echte Ability Zone ODER Support Zone (Xal); hoechstens EIN Stapel je Ability.
-    const ort = engine.abilityZielOrt(feld, heroIdx, chosenAbility);
+    const ort = engine.abilityZielOrt(feld, heroIdx, chosenAbility, engine.abilityOrtWunsch(ortVorab));
     if (!ort) {
       // Race: zone filled between the gate check and now. Restore.
       engine.legeInStapel(ps, 'deck', chosenAbility, { mischen: true });

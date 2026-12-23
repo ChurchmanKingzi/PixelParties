@@ -44,6 +44,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, resolveSourceCreature, isCreatureSource, zaehltAlsAttackOderSpell } = require('./_hooks');
+const { heroActionLocked } = require('./_summon-eligibility');
 
 const CARD_NAME = 'Tharxian Horse';
 const DAMAGE_PER_TARGET = 50;
@@ -99,6 +100,7 @@ function eligibleDestinations(engine, pi, creatureName) {
         || hero.statuses?.stunned
         || hero.statuses?.webbed
         || hero.statuses?.bound) continue;   // Welle 12 (Al): Negated sperrt „summon" nicht; die harte Form (Abilities negiert) begrenzt ueber `heroMeetsLevelReq` auf Stufe 0
+    if (heroActionLocked(engine, pi, hi, physOwner)) continue;   // „as an additional Action": Aktionssperren (Mission, Duigno, Kent …) wie Necromancy
     if (!engine.heroMeetsLevelReq(physOwner, hi, cd, { pileSide: 'discard' })) continue;
     if (!engine.isCreatureSummonable(creatureName, physOwner, hi)) continue;
     // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Beschwoerungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): freie Zonen UND — mit
@@ -248,15 +250,15 @@ module.exports = {
       } else {
         const attacker = gs.players[sourceInfo.owner]?.heroes?.[sourceInfo.heroIdx];
         if (attacker && attacker.hp > 0) {
-          const beforeHp = attacker.hp;
           engine._broadcastEvent('play_zone_animation', {
             type: 'explosion', owner: sourceInfo.owner,
             heroIdx: sourceInfo.heroIdx, zoneSlot: -1,
           });
           await engine._delay(200);
           // `festesZiel`: Vergeltung trifft immer den Angreifer (Als Ruling 9.10.).
+          const stand = engine.koStand(attacker);   // auch ein sofort wiederbelebter Angreifer war besiegt
           await ctx.dealDamage(attacker, damage, 'attack', { festesZiel: true });
-          if (beforeHp > 0 && attacker.hp <= 0) attackerDefeated = true;
+          if (engine.besiegtSeit(attacker, stand)) attackerDefeated = true;
         }
       }
     }
@@ -398,11 +400,6 @@ async function reviveFromDiscard(engine, ctx, pi, chosenName) {
     cardName: chosenName,
   });
 
-  // Per-turn summon counter (matches Necromancy's note — direct
-  // summon paths that skip `summonCreatureWithHooks`'s wrapper need
-  // to bump this manually so first-summon-this-turn gates fire).
-  ps._creaturesSummonedThisTurn = (ps._creaturesSummonedThisTurn || 0) + 1;
-
   // onPlay + onCardEnterZone — full hook battery, since the revived
   // Creature is NOT negated. `_summonedFromDiscard` lets archetype
   // triggers (Soul Shards' discard-trigger family) recognize the
@@ -434,6 +431,8 @@ async function reviveFromDiscard(engine, ctx, pi, chosenName) {
     cardName: chosenName, heroIdx: inst.heroIdx,
     _skipReactionCheck: true,
   });
+  // ausgeführte Zusatzaktion melden (Hat of Madness, Pharaoh …; Mission-Ladung) — wie Necromancy
+  await engine.meldeBeschwoerungAlsAktion(pi, inst.heroIdx, chosenName, inst, chosenDest.owner);
 
   engine.log('tharxian_horse_revive', {
     player: gs.players[pi]?.username,

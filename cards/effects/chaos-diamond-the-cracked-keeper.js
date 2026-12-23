@@ -153,6 +153,8 @@ module.exports = {
 
       engine._forceNonCancellable = (engine._forceNonCancellable || 0) + 1;
       let r = null;
+      // Dieser und die noch ausstehenden Spells liegen nur zur Ansicht in der Ablage: Guard Duty mischt sie nicht mit zurück (Spielgestalter 22.12.2026).
+      gs._ablageWartet = { pi, namen: aufgedeckt.slice(aufgedeckt.indexOf(k)).filter(x => x.istSpell).map(x => x.name) };
       try {
         r = await engine._castSpellImmediately(pi, heroIdx, k.name, {
           fromZone: 'deck',
@@ -165,6 +167,7 @@ module.exports = {
           ...(feld !== pi ? { heroOwner: feld } : {}),
         });
       } finally {
+        delete gs._ablageWartet;
         engine._forceNonCancellable--;
       }
       if (!r?.cancelled) gewirkt++;

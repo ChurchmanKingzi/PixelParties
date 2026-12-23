@@ -62,8 +62,8 @@ Volksfest auf dem Marktplatz: Der Bürgermeister ist jovial, Petra pedantisch, I
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1956 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rl_start` — 97t-rally-teams.js:240 · ~1956 Wörter
+**Code-Szenen** (1, zusammen ~1962 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `rl_start` — 97t-rally-teams.js:240 · ~1962 Wörter
 
 **Auslöser:**
 - Ereignis `rl_start` → `rl_start`, Tag 2 15:50–23:00
@@ -88,7 +88,7 @@ Volksfest auf dem Marktplatz: Der Bürgermeister ist jovial, Petra pedantisch, I
 - lernt victoria kennen (Victoria Capulet) — wenn KN(s, id) === n
 - lernt tomi kennen (Tomás "Tomi" Reyes) — wenn !MT(s, id)
 
-**Figuren (Anzahl Redezeilen):** inya (18), augustin (13), ashton (7), victoria (7), petra (3), tomi (3), nathan (1)
+**Figuren (Anzahl Redezeilen):** inya (20), augustin (13), ashton (7), victoria (7), petra (3), tomi (3), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `rl_notice` → Logik in 97-rally.js

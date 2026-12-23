@@ -30,7 +30,7 @@ const MAX_LEVEL = 0;
 
 /** Zonen, in die `cardName` bei diesem Helden gelegt werden kann (frei oder, Alice, geteilt). */
 function zonenFuer(engine, pi, h, cardName) {
-  return engine.beschwoerZonenFuer(pi, cardName, { seite: h.physOwner, heroIdx: h.heroIdx });
+  return engine.beschwoerZonenFuer(pi, cardName, { seite: h.physOwner, heroIdx: h.heroIdx, platzAus: 'deck' });
 }
 
 /** Lv-0-Kreaturen im Deck, die bei diesem Helden platzierbar sind — entdoppelt, alphabetisch. */
@@ -45,11 +45,16 @@ function kandidaten(engine, pi, h) {
     const cd = db[cn];
     if (!cd || !isSummonablePileCreature(cd)) continue;
     if (engine.effectiveCardLevel(cd, pi) > MAX_LEVEL) continue;
-    if (engine.nurEinerSchonKontrolliert(pi, cn) || engine._eintrittsLimitErreicht(cn, pi)) continue;
     if (zonenFuer(engine, pi, h, cn).length === 0) continue;
     out.push({ name: cn, source: 'deck' });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Bedingung erfüllt UND für mindestens einen Hero liegt eine platzierbare Creature im Deck. */
+function spielbar(engine, pi) {
+  const helden = boot.heldenMitVerschiedenenBooten(engine, pi);
+  return !!helden && helden.some(h => kandidaten(engine, pi, h).length > 0);
 }
 
 module.exports = {
@@ -65,13 +70,13 @@ module.exports = {
   spellPlayCondition(gs, pi, engine) {
     const eng = engine || gs?._engineRef;
     if (!eng) return false;
-    return !!boot.heldenMitVerschiedenenBooten(eng, pi);
+    return spielbar(eng, pi);
   },
 
   /** Ausgrauen in der Hand (`getHeroPlayableCards`) — dieselbe Bedingung für jeden Wirker-Helden; die verbindliche Sperre ist `spellPlayCondition`. */
   canPlayWithHero(gs, pi, _heroIdx, _cd, engine) {
     const eng = engine || gs?._engineRef;
-    return !!eng && !!boot.heldenMitVerschiedenenBooten(eng, pi);
+    return !!eng && spielbar(eng, pi);
   },
 
   hooks: {
@@ -86,7 +91,7 @@ module.exports = {
       const helden = boot.heldenMitVerschiedenenBooten(engine, pi);
       if (!helden || helden.every(h => kandidaten(engine, pi, h).length === 0)) { gs._spellCancelled = true; return; }
 
-      let ersteWahl = true;
+      let gelegt = 0;
       for (const h of helden) {
         // Wer inzwischen besiegt ist (frueherer Platzier-Effekt), bekommt nichts mehr.
         if (!h.hero || h.hero.hp <= 0) continue;
@@ -101,14 +106,11 @@ module.exports = {
           showCardLeft: h.hero.name,   // die Karte des Helden links neben dem Text
           confirmLabel: '✨ Begin the Race!',
           confirmClass: 'btn-success',
+          cancelLabel: 'Skip this Hero',
           cancellable: true,
         });
-        const abgebrochen = !wahl || wahl.cancelled || !wahl.cardName;
-        if (abgebrochen) {
-          if (ersteWahl) { gs._spellCancelled = true; return; }   // noch nichts passiert: Karte bleibt auf der Hand
-          continue;   // „up to": dieser Held bekommt nichts
-        }
-        ersteWahl = false;
+        if (!wahl || wahl.cancelled || !wahl.cardName) continue;   // „up to": JEDER Held darf leer ausgehen, auch der erste (Spielgestalter 23.12.2026)
+        gelegt++;
         const name = wahl.cardName;
 
         // Zone: genau eine → automatisch, sonst waehlt der Spieler.
@@ -131,6 +133,7 @@ module.exports = {
         });
         if (!res?.inst) continue;   // Platzierung gescheitert (Sperre/Reaktion): dieser Held bleibt leer; das Platzieren selbst steht im Log (`placement`)
       }
+      if (gelegt === 0) { gs._spellCancelled = true; return; }   // für keinen Helden gewählt: nichts passiert, die Karte bleibt auf der Hand
       engine.sync();
     },
   },

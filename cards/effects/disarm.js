@@ -51,8 +51,8 @@ function ausruestungAm(engine, seite, heroIdx) {
     if (inst.faceDown) continue;
     if (inst.counters?.immovable || inst.counters?._cardinalImmune) continue;
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-    if (!cd || !hasCardType(cd, 'Artifact')) continue;
-    if (!engine.isEquipInZone(inst.name, inst)) continue;
+    if (engine.countsAsAbilityInZone(inst.name, inst)) continue;   // Cloak of Edge: auf dem Brett nur Ability, kein Artifact
+    if (!engine.istEquipArtifact(inst) && !(cd && hasCardType(cd, 'Artifact') && engine.isEquipInZone(inst.name, inst))) continue;   // auch ein als Artifact angelegter Hero
     out.push(inst);
   }
   return out;
@@ -120,25 +120,23 @@ module.exports = {
       // ── 1. Der Held ──
       const helden = heldenMitAusruestung(engine);
       if (helden.length === 0) { gs._spellCancelled = true; return; }
-      let wahl = helden[0];
-      if (helden.length > 1) {
-        const heldZiele = helden.map(h => ({
-          id: `hero-${h.seite}-${h.heroIdx}`, type: 'hero', owner: h.seite, heroIdx: h.heroIdx, cardName: h.hero.name,
-        }));
-        // Alles andere (Ausrüstung, Kreaturen, Helden ohne löschbares Artefakt) steht AUSGEGRAUT in der Liste — sonst klickt man intuitiv erst auf die Equips.
-        const ids = await engine.promptEffectTarget(pi, [...heldZiele, ...ausgegrauteRestkarten(engine, heldZiele)], {
-          title: CARD_NAME, source: CARD_NAME,
-          description: 'Choose a Hero. You then choose any number of Artifacts equipped to it to delete.',
-          confirmLabel: '🗡️ This Hero!', confirmClass: 'btn-danger',
-          maxTotal: 1, exclusiveTypes: true, maxPerType: { hero: 1 },
-          cancellable: true,
-        });
-        const id = Array.isArray(ids) ? ids[0] : ids;
-        const treffer = id && heldZiele.find(z => z.id === id);
-        if (!treffer) { gs._spellCancelled = true; return; }
-        wahl = helden.find(h => h.seite === treffer.owner && h.heroIdx === treffer.heroIdx);
-        if (!wahl) { gs._spellCancelled = true; return; }
-      }
+      // Auch der einzige mögliche Held wird GEWÄHLT: nur die Zielwahl öffnet die Fenster „when this Hero is chosen" (Glass Wall, Create Secret Room).
+      const heldZiele = helden.map(h => ({
+        id: `hero-${h.seite}-${h.heroIdx}`, type: 'hero', owner: h.seite, heroIdx: h.heroIdx, cardName: h.hero.name,
+      }));
+      // Alles andere (Ausrüstung, Kreaturen, Helden ohne löschbares Artefakt) steht AUSGEGRAUT in der Liste — sonst klickt man intuitiv erst auf die Equips.
+      const heldWahl = await engine.promptEffectTarget(pi, [...heldZiele, ...ausgegrauteRestkarten(engine, heldZiele)], {
+        title: CARD_NAME, source: CARD_NAME,
+        description: 'Choose a Hero. You then choose any number of Artifacts equipped to it to delete.',
+        confirmLabel: '🗡️ This Hero!', confirmClass: 'btn-danger',
+        maxTotal: 1, exclusiveTypes: true, maxPerType: { hero: 1 },
+        cancellable: true,
+      });
+      const heldId = Array.isArray(heldWahl) ? heldWahl[0] : heldWahl;
+      const gewaehlterHeld = heldId && heldZiele.find(z => z.id === heldId);
+      if (!gewaehlterHeld) { gs._spellCancelled = true; return; }
+      const wahl = helden.find(h => h.seite === gewaehlterHeld.owner && h.heroIdx === gewaehlterHeld.heroIdx);
+      if (!wahl) { gs._spellCancelled = true; return; }
 
       // ── 2. Die Artefakte (mindestens 1) ──
       const ausruestung = ausruestungAm(engine, wahl.seite, wahl.heroIdx);
@@ -190,6 +188,7 @@ module.exports = {
       // ── Löschen ──
       const quelle = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: heroSeite };
       const geloescht = [];
+      await engine.gemeinsamerAbgang(treffer.map(z => z.cardInstance), async () => {
       for (const z of treffer) {
         const inst = z.cardInstance;
         if (inst.zone !== 'support') continue;
@@ -204,6 +203,7 @@ module.exports = {
         await engine.actionMoveCard(inst, 'deleted', -1, -1, { source: quelle, sourceName: CARD_NAME, sourceOwner: pi });
         if (vorher === 'support' && inst.zone !== 'support') geloescht.push(inst.name);
       }
+      });
       engine.log('disarm', {
         player: ps.username, hero: wahl.hero.name, cards: geloescht,
       });

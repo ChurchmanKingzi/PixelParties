@@ -56,7 +56,8 @@
 //     gefiltert.
 // ═══════════════════════════════════════════
 
-const { deleteCybugFuel, recoverCybugFuel, hasCybugFuel } = require('./_cybug-shared');
+const { cybugKosten, recoverCybugFuel, hasCybugFuel } = require('./_cybug-shared');
+const { anlegePlaetze } = require('./_moana-shared');
 
 const CARD_NAME = 'Cybug LOCUST';
 const FUEL_CARD = "Treasure Hunter's Backpack";
@@ -70,26 +71,41 @@ const UMLEITBARE_SUBTYPEN = new Set(['Equipment', 'Attachment']);
 const BENOETIGTE_ZONEN = 2;
 
 /**
+ * Platz der umgeleiteten Karte beim Träger, -1 wenn nicht für beide (Karte und LOCUST) Platz ist.
  * ★ Darion: hat der Träger einen Equip-Stapel („All Artifacts equipped to this Hero share 1 Support Zone"), kommt die umgeleitete Ausrüstung in DEN Stapel
  * (Pflicht-Platz, keine freie Zone nötig) — dann fehlt nur Platz für die Kreatur. Sonst wie gedruckt: eine Zone für die Karte, eine für LOCUST.
  */
-function benoetigteZonen(engine, seite, heroIdx, cardName) {
-  let pflicht = -1;
-  try { pflicht = engine?.equipPflichtPlatz ? engine.equipPflichtPlatz(seite, heroIdx, cardName) : -1; } catch { pflicht = -1; }
-  return pflicht >= 0 ? BENOETIGTE_ZONEN - 1 : BENOETIGTE_ZONEN;
+function platzFuer(engine, seite, heroIdx, cardName) {
+  const frei = freieZonen(engine, seite, heroIdx).length;
+  const pflicht = engine.equipPflichtPlatz(seite, heroIdx, cardName);
+  if (pflicht >= 0) return frei >= BENOETIGTE_ZONEN - 1 ? pflicht : -1;
+  const slot = anlegePlaetze(engine, seite, heroIdx, cardName)[0];
+  return slot !== undefined && frei >= BENOETIGTE_ZONEN ? slot : -1;
 }
 
-/** Freie Support-Slots eines Helden, als Indexliste. */
-function freieZonen(gs, pi, heroIdx) {
-  const zonen = gs.players[pi]?.supportZones?.[heroIdx] || [];
+/** Freie Support-Slots eines Helden für die Kreatur, als Indexliste — auch die Zusatzzonen von Flying Island in the Sky (nur für Creatures; die umgeleitete Karte braucht `anlegePlaetze`). */
+function freieZonen(engine, seite, heroIdx) {
   const frei = [];
-  for (let si = 0; si < 3; si++) {
-    if (((zonen[si] || []).length === 0)) frei.push(si);
-  }
+  const anzahl = Math.max(3, (engine.gs.players[seite]?.supportZones?.[heroIdx] || []).length);
+  for (let si = 0; si < anzahl; si++) if (!engine.supportSlotBelegt(seite, heroIdx, si)) frei.push(si);
   return frei;
 }
 
+/** Greift der Effekt in dieser Lage noch? Vor dem Bezahlen und noch einmal beim Auflösen gefragt. */
+function wirkbar(ctx, sourceInfo) {
+  const engine = ctx._engine, pi = ctx.cardOwner;
+  const inst = sourceInfo?.cardInstance;
+  if (!inst || inst.zone !== 'support') return false;
+  if ((inst.controller ?? inst.owner) === pi) return false;   // liegt schon bei uns
+  const seite = ctx.cardHeroOwner ?? pi;   // 29.9.: geliehener Held
+  // Zwischen Auslöser und jetzt kann sich das Brett bewegt haben. Ohne zwei Zonen bliebe die Kreatur ohne Platz.
+  return platzFuer(engine, seite, ctx.cardHeroIdx, inst.name) >= 0;
+}
+
 module.exports = {
+  // Aktivierungskosten: vor dem Reaktionsfenster bezahlt, bei Negation nicht erstattet (Spielgestalter 22.12.2026).
+  paySurpriseCost: cybugKosten(FUEL_CARD, wirkbar),
+
   isSurprise: true,
   activeIn: ['surprise', 'support'],
 
@@ -118,12 +134,12 @@ module.exports = {
     // Als Vorgabe 29.9.: Traeger = Held der Zone auf ihrer Brettseite.
     if (!engine?.canEquipCardToHero?.(info.cardName, seite, heroIdx)) return false;
     // Als Vorgabe: zwei freie Zonen, sonst gar nicht erst anbieten.
-    if (freieZonen(gs, seite, heroIdx).length < benoetigteZonen(engine, seite, heroIdx, info.cardName)) return false;
+    if (platzFuer(engine, seite, heroIdx, info.cardName) < 0) return false;
     return hasCybugFuel(gs, ownerIdx, FUEL_CARD);
   },
 
   /**
-   * Kosten zahlen → die Karte auf den Träger umhängen.
+   * Kosten sind bezahlt (`paySurpriseCost`): die Karte auf den Träger umhängen.
    */
   async onSurpriseActivate(ctx, sourceInfo) {
     const engine = ctx._engine;
@@ -133,23 +149,12 @@ module.exports = {
     if (!ps) return null;
 
     const inst = sourceInfo?.cardInstance;
-    if (!inst || inst.zone !== 'support') return null;
-    if ((inst.controller ?? inst.owner) === pi) return null;   // liegt schon bei uns
-
+    if (!wirkbar(ctx, sourceInfo)) return null;
     const traegerHeroIdx = ctx.cardHeroIdx;
     const traegerSeite = ctx.cardHeroOwner ?? pi;   // 29.9.: geliehener Held
-    const frei = freieZonen(gs, traegerSeite, traegerHeroIdx);
-    // Erneut prüfen: zwischen Auslöser und jetzt kann sich das Brett
-    // bewegt haben. Ohne zwei Zonen bliebe die Kreatur ohne Platz.
-    if (frei.length < benoetigteZonen(engine, traegerSeite, traegerHeroIdx, inst.name)) return null;
-
-    // Kosten ZUERST. Ist die Kopie zwischenzeitlich weg, scheitert die
-    // Aktivierung sauber und die Karte bleibt beim Gegner.
-    const bezahlt = await deleteCybugFuel(engine, pi, FUEL_CARD);
-    if (!bezahlt) return null;
 
     const ergebnis = await engine.actionTransferAttachment(
-      inst, traegerSeite, traegerHeroIdx, frei[0], { sourceName: CARD_NAME, anleger: pi },
+      inst, traegerSeite, traegerHeroIdx, platzFuer(engine, traegerSeite, traegerHeroIdx, inst.name), { sourceName: CARD_NAME, anleger: pi },
     );
     if (!ergebnis?.success) { engine.sync(); return null; }
 

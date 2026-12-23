@@ -11,6 +11,7 @@
 //      Equipment, Surprise, Area, Attachment
 //    Potion              `afterPotionUsed`      (`ctx.potionName`, `ctx.potionOwner`)
 //    Normal-Artifact     `afterArtifactUsed`    (`ctx.artifactName`, `ctx.playerIdx`)
+//    Ascended Hero       `onAscension`          (`ctx.newHeroName`, `ctx.playerIdx`; nur aus der Hand gespielt, `ctx.ausgespielt`)
 //
 //  Die Entdoppelungen stammen aus Lucks Fehlerhistorie und gelten hier
 //  unverändert (M02-13, 23.10.):
@@ -21,7 +22,8 @@
 //     meldet sich selbst.
 //   · Die Rückkehr einer verwahrten Ability (Madame Guillotine) ist kein
 //     Ausspielen (`_verwahrungRueckkehr`).
-//   · Ein negierter Spell (`_spellNegatedByEffect`) zählt nicht.
+//   · Eine NEGIERTE Karte (jeder Art) zählt als gespielt (Spielgestalter 23.12.2026) — sie meldet sich über `onPlayedCardNegated`
+//     (`engine._meldeNegiertGespielt`), genau dort, wo keiner der Hooks oben feuert.
 //   · Surprises zählen bei der AKTIVIERUNG, nicht beim verdeckten Setzen (Al 23.10.); Reactions zählen beim Ausspielen
 //     (Spell-Reactions über `afterSpellResolved`).
 //   · Wiederbelebte Creatures aus der Ablage zählen (Zonen-Eintritt), wiederbelebte Helden nicht (Al 23.10.).
@@ -53,8 +55,14 @@ function kartenSpielBeobachter(trigger) {
       await trigger(ctx, name, ctx.playedByOwner);
     },
 
+    // Negiert oder verpufft: trotzdem gespielt. `vielleichtGezaehlt`: das Hand-Fenster hat den Handflug dieser Karte evtl. schon gemeldet.
+    onPlayedCardNegated: async (ctx) => {
+      if (ctx.vielleichtGezaehlt && schonGezaehlt(ctx, ctx.playedCardName, ctx.playedByOwner)) return;
+      await trigger(ctx, ctx.playedCardName, ctx.playedByOwner);
+    },
+
     afterSpellResolved: async (ctx) => {
-      if (ctx._engine.gs._spellNegatedByEffect) return;
+      if (ctx._engine.gs._spellNegatedByEffect) return;   // meldet sich über `onPlayedCardNegated`
       if (ctx._alsEffekt) return;
       if (istReaction(ctx._engine, ctx.spellName) && schonGezaehlt(ctx, ctx.spellName, ctx.casterIdx)) return;
       await trigger(ctx, ctx.spellName, ctx.casterIdx);
@@ -64,12 +72,15 @@ function kartenSpielBeobachter(trigger) {
       const entering = ctx.enteringCard;
       if (!entering) return;
       if (ctx._verwahrungRueckkehr) return;
+      if (ctx._isMove) return;   // verschoben oder übernommen, nicht gespielt
       // Kontrolle statt Seite (Styx 28.9.): gespielt hat der Kontrolleur.
       const spieler = ctx._engine.effektiveSeiten(entering).controller ?? entering.owner;
       if (entering.name === ctx._engine._currentResolvingPlayName()) return;
       // Al 23.10.: bei Surprises zählt die AKTIVIERUNG, nicht das verdeckte Setzen (`onSurpriseActivated` unten bzw. `afterSpellResolved`).
       if (ctx.toZone === 'surprise') return;
       if (ctx._vonSurpriseAktivierung) return;   // die Landung einer aktivierten Kreatur-Surprise: gezählt wurde die Aktivierung
+      // Artifact-Area (Smuggler's Pier): das Ausspielen meldet sich danach noch über `afterArtifactUsed` — dort einmal überspringen.
+      if (ctx.toZone === 'area' && ctx.card?.counters && ctx._engine._getCardDB()[entering.name]?.cardType === 'Artifact') ctx.card.counters._areaGezaehlt = `${entering.name}|${spieler}`;
       await trigger(ctx, entering.name, spieler);
     },
 
@@ -83,13 +94,17 @@ function kartenSpielBeobachter(trigger) {
       await trigger(ctx, name, ctx.surpriseController);
     },
 
+    onAscension: async (ctx) => { if (ctx.ausgespielt) await trigger(ctx, ctx.newHeroName, ctx.playerIdx); },
+
     afterPotionUsed: async (ctx) => {
       if (ctx.potionName == null) return;
+      if (ctx._reaktion && schonGezaehlt(ctx, ctx.potionName, ctx.potionOwner)) return;   // Reaktions-Potion: beim Auftritt gezählt
       await trigger(ctx, ctx.potionName, ctx.potionOwner);
     },
 
     afterArtifactUsed: async (ctx) => {
       if (ctx.artifactName == null) return;
+      if (ctx.card?.counters?._areaGezaehlt === `${ctx.artifactName}|${ctx.playerIdx}`) { delete ctx.card.counters._areaGezaehlt; return; }   // beim Zonen-Eintritt gezählt
       if (istReaction(ctx._engine, ctx.artifactName) && schonGezaehlt(ctx, ctx.artifactName, ctx.playerIdx)) return;
       await trigger(ctx, ctx.artifactName, ctx.playerIdx);
     },

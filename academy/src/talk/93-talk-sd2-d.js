@@ -15,8 +15,8 @@ const FL = (s) => (s && s.flags) || {};
 // ═══════════ Sunny: zählt Boote ═══════════
 SD.scene("sunny", 2, "ev", [
   { text: "Sunny sits on the sea wall with her bare feet over the drop, pointing at the dinghies tied off along the Commons end, one finger per hull. Her lips move." },
-  T("sunny", "\"Eleven. Eleven boats, and one of them wasn't here at breakfast.\" She looks round, and the grin arrives half a second after her eyes. \"Wildcard! Sorry. Occupational. Sit, I'm done counting. Probably.\""),
-  T("sunny", (s) => "\"The " + SD.fish("sunny") + " came " + PL(TR("sunny", s)) + ". Magnus has a graph open to decide if that's good news. I decided already: it's great. And I lost my board to your Victoria, table two, and I want a rematch. Tell her I said so.\""),
+  T("sunny", "\"Nine. Nine boats, and one of them wasn't here at breakfast.\" She looks round, and the grin arrives half a second after her eyes. \"Wildcard! Sorry. Occupational. Sit, I'm done counting. Probably.\""),
+  T("sunny", "\"Magnus has a graph open to decide whether we had a good day. I decided already: we had a GREAT day. And I lost my board to your Victoria, table two, and I want a rematch. Tell her I said so.\""),
   { choice: [
     { text: "\"Why count the boats?\"", steps: [
       ME("\"Why count the boats?\""),
@@ -81,7 +81,7 @@ SD.scene("rana", 2, "ev", [
 // ═══════════ Viktor: der Boden unter dem Meer ═══════════
 SD.scene("viktor", 2, "ev", [
   { text: "Viktor sits on an upturned dinghy with a small sketchbook on his knee, drawing the line where the seawall meets the sand in hard, patient pencil. Not the sea. The ground under it." },
-  T("viktor", (s) => "\"Rowan.\" He keeps drawing. \"Urchins, " + PL(TR("viktor", s)) + ". Three went out. Three came back.\" The pencil does not pause. \"That is the result I keep.\""),
+  T("viktor", "\"Rowan.\" He keeps drawing. \"Three went out. Three came back.\" The pencil does not pause. \"That is the result I keep.\""),
   T("viktor", "\"Port Mulligan has more stairs than it admits to. Two flights were on no map in that square. We used both.\""),
   { choice: [
     { text: "\"Which station was the worst?\"", steps: [
@@ -102,9 +102,9 @@ SD.scene("viktor", 2, "ev", [
 
 // ═══════════ Mikoto: Liste und Möwe ═══════════
 SD.scene("mikoto", 2, "ev", [
-  { text: "Mikoto sits on the sea wall with his notebook open on his knees and a pencil behind one ear. A gull stands a polite distance off and watches the notebook as if it owed her money." },
-  T("mikoto", (s) => "\"" + (FL(s).mikoto_rowrow ? "Row-Row" : "Rowan") + "! Hi! Sorry. Don't mind her, that's Mrs. Pemberton, she followed me from the harbor. I think she wants the list.\""),
-  T("mikoto", (s) => "\"We came " + PL(TR("mikoto", s)) + "! Out of twelve! Number one on the list of what could go wrong was 'we come last'. Number two was 'I laugh at the board'. Neither happened. I'm framing the page.\""),
+  { text: "Mikoto sits on the sea wall with a heel of bread in his lap, tearing it into very fair portions. A gull stands a polite distance off and watches the portions as if they were a contract." },
+  T("mikoto", (s) => "\"" + (FL(s).mikoto_rowrow ? "Row-Row" : "Rowan") + "! Hi! Sorry. Don't mind her, that's Mrs. Pemberton, she followed me from the harbor. I'm not feeding her. I'm just eating near her, a lot.\""),
+  T("mikoto", "\"We didn't come last! That was number one on the list of what could go wrong today. Number two was 'I laugh at the board'. Neither happened. I'm framing the page.\""),
   { choice: [
     { text: "\"What's on the nice list today?\"", steps: [
       ME("\"What's on the nice list today?\""),
@@ -138,7 +138,7 @@ SD.scene("sammy", 2, "ev", [
 
 // ═══════════ Eloise: Farben und Notizen auf der Hand ═══════════
 SD.scene("eloise", 2, "ev", [
-  { text: "Eloise sits cross-legged in the sand with a panel the size of a playing card propped on one knee, painting the last of the light with a brush that has maybe four hairs left. Her free hand is covered in small colored notes." },
+  { text: "Eloise sits cross-legged in the sand with a panel the size of a playing card propped on one knee, painting the last lit window on the row with a brush that has maybe four hairs left. Her free hand is covered in small colored notes." },
   T("eloise", "\"Oh — the berry. Rowan.\" She doesn't look up. \"Stand just there. No, I've lost it. Stay anyway, you're a good color to have near.\""),
   T("eloise", (s) => "She holds out her palm. In careful orange: ANCHOVIES — " + PL(TR("eloise", s)).toUpperCase() + ". \"Sammy wrote it so I'd know what we were. I thought we'd done well. Leona said that was the wrong word, but she smiled, so I kept it.\""),
   T("eloise", "\"The red marble at the auction was the best part. The inside of a cherry. I wanted to look at it for an hour, honey, and a man with a bell kept saying it was for points.\""),
@@ -158,7 +158,7 @@ SD.scene("eloise", 2, "ev", [
 SD.scene("dmitri", 2, "ev", [
   { text: "Dmitri sits at the end of the sea wall in his striped blanket with a thermos between his boots, watching the water as if somebody had to. By the time you reach him, one eye is entirely open." },
   T("dmitri", "\"Rowan.\" He shifts along without being asked. \"You came back from the town in one piece. I count that as a result. Sit. The tea is only a little cold.\""),
-  T("dmitri", (s) => "\"The Lobsters finished " + PL(TR("dmitri", s)) + ". Maisie spoke to every machine in Port Mulligan, and two of them answered her. Junho wrote down all of it, including the answers.\""),
+  T("dmitri", "\"Maisie spoke to every machine in Port Mulligan, and two of them answered her. Junho wrote down all of it, including the answers.\""),
   T("dmitri", "\"I attended. Some of me. The part that attended was useful at the stations. The rest slept in a doorway by the harbor for a while. Nobody noticed. It was efficient.\""),
   { choice: [
     { text: "\"Was it fun?\"", steps: [

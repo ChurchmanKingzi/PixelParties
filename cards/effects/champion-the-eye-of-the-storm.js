@@ -34,6 +34,8 @@
 //   • CPU: fragt nur bei TÖDLICHEM Schaden und nur, wenn die Karten reichen, ihn zu überleben; dann die entbehrlichsten Karten (Prompt-Hinweis `_cpuSchadenNoetig`, `_cpu.js`).
 // ═══════════════════════════════════════════
 
+const { nurAlsAusloesung, mischFenster } = require('./_misch-trigger-shared');
+
 const CARD_NAME = 'Champion, the Eye of the Storm';
 const BASIS_NAME = 'Champion, the Stormbringer';
 const KLINGE = 'The Stormblade';
@@ -61,6 +63,8 @@ function aktiveAugen(engine) {
 
 module.exports = {
   activeIn: ['hero'],
+  shufflesFromHandOrDiscardIntoDeck: true,
+  shufflesIntoDeckIf: nurAlsAusloesung,   // No Retreat!: das Mischen gegen Schaden, nicht der Aufstieg
 
   /** Engine-Vertrag (`heroIgnoresMaxHpReduction`, `performAscension`, `reviveMaxHp`, `actionSetHeroHp`): ignoriert jede max-HP-Senkung und heilt beim Aufstieg voll. */
   ignoreMaxHpReduction: true,
@@ -96,6 +100,7 @@ module.exports = {
     const { betrag, kontrolleur } = o;
     const ps = engine.gs.players[kontrolleur];
     if (!ps || !(betrag > 0)) return betrag;
+    if (require('./_crystals-shared').shuffleIntoDeckBlocked(engine, kontrolleur)) return betrag;   // Distracting Crystal: kein Zurückmischen aus der Hand (wie The Stormblade)
     const plaetze = engine.shuffleBackEligibleHandSlots(kontrolleur);
     if (plaetze.length === 0) return betrag;
     const nuetzlich = Math.ceil(betrag / JE_KARTE);
@@ -121,7 +126,8 @@ module.exports = {
     });
     const gewaehlt = Array.isArray(wahl?.selectedCards) ? wahl.selectedCards : [];
     if (gewaehlt.length === 0) return betrag;
-    const sortiert = [...gewaehlt].sort((x, y) => y.handIndex - x.handIndex);   // von hinten nach vorn: stabile Indizes
+    const sortiert = await mischFenster(engine, CARD_NAME, kontrolleur, auge?.seite === kontrolleur ? auge.heroIdx : -1, gewaehlt);   // Kettenfenster (No Retreat!); von hinten nach vorn sortiert
+    if (!sortiert || sortiert.length === 0) return betrag;
     // Sturmwind-Blase um das Ziel (`eye_storm_bubble`, app-fx-108.jsx, 1300 ms): die Blase wächst ~300 ms, dann fliegen die Karten EINZELN zurück ins Deck (Mulligan-Flug je Karte, 150-ms-Takt).
     if (o.zone && o.zone.heroIdx >= 0) engine._broadcastEvent('play_zone_animation', { type: 'eye_storm_bubble', owner: o.zone.owner, heroIdx: o.zone.heroIdx, zoneSlot: o.zone.zoneSlot, duration: BLASE_MS });
     await engine._delay(BLASE_AUFBAU_MS);

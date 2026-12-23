@@ -38,6 +38,7 @@
 
 const {
   isRebelliokaiCreature,
+  rueckholGesperrt,
 } = require('./_rebelliokai-shared');
 
 const CARD_NAME = 'Rebelliokai Backup Bakus';
@@ -164,7 +165,7 @@ module.exports = {
       // right now (Vacation, Wisdom block, etc.), don't even prompt
       // — the recur half would silently fizzle and we'd waste the
       // player's "do you want to?" dialog.
-      if (ps.handLocked) return;
+      if (rueckholGesperrt(engine, ctx.cardOwner)) return;
 
       // Claim the dedup slot before awaiting the prompt. `ctx.setFlag`
       // mutates the shared `hookCtx` (NOT just this listener's ctx

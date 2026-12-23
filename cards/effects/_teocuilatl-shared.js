@@ -168,7 +168,7 @@ async function sacrificeSummonIntoSlot(engine, pi, req, CARD_NAME_ARG) {
   newInst.counters = newInst.counters || {};
   if (heroOwner !== pi) engine.markiereSeitenfremd(newInst, pi);   // wie `safePlaceInSupport(…, { controller: pi })`
   newInst.counters.isPlacement = 1;
-  engine.zaehleBeschwoerung(pi);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
+  engine.zaehleBeschwoerung(pi, CARD_NAME_ARG);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
   newInst.turnPlayed = gs.turn || 0;
 
   // (4) Remove Guardian from hand BY NAME (path-independent — all copies
@@ -257,23 +257,27 @@ async function paySacrificeSwap(engine, pi, req, CARD_NAME_ARG) {
     _skipReactionCheck: true,
   });
 
-  // (2) Bewohner aus dem Platz in die Ablage, Todes-Signale.
-  engine.zoneEntnehmen(fps, heroIdx, slotIdx, occName);
-  const _ankhotaVorab = engine.ankhotaLoeschtVomBrett(occ);   // Ankhota: vor dem Zonenwechsel auswerten (Ankhota selbst zählt mit)
-  occ.zone = 'discard'; occ.heroIdx = -1; occ.zoneSlot = -1;
-  // W3/W5a (Al 14.10.2026): in die Ablage des PERMANENTEN Besitzers (nicht der Brettseite/des Kontrolleurs); ein Token verschwindet.
-  // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — der Opfer-Tausch umgeht den zentralen Move: gelöscht statt abgelegt.
-  { const opfPs = gs.players[engine.kartenBesitzerVon(occ)] || fps;
-    if (!engine.tokenAbgang(occ) && !engine.ankhotaLoeschtSonderweg(occ, gs.players[engine.kartenBesitzerVon(occ)] ? engine.kartenBesitzerVon(occ) : heroOwner, { source: CARD_NAME_ARG, vorab: _ankhotaVorab })) engine.legeInStapel(opfPs, 'discard', occName); }
-  engine.sync();
-  await engine.runHooks('onCardLeaveZone', {
-    card: occ, leavingCard: occ, fromZone: 'support',
-    fromOwner: heroOwner, fromHeroIdx: heroIdx, fromZoneSlot: slotIdx,
-    toZone: 'discard', _skipReactionCheck: true,
-  });
+  // Homecoming & Co.: „added back to its original owner's hand“ — auch beim Opfer (der Tausch umgeht den zentralen Move); besiegt ist die Creature trotzdem.
+  const heim = await engine.sonderwegHeimgeholt(occ, { toZone: 'discard', source: { name: CARD_NAME_ARG, owner: pi, heroIdx }, sourceOwner: pi });
+  if (!heim) {
+    // (2) Bewohner aus dem Platz in die Ablage, Todes-Signale.
+    engine.zoneEntnehmen(fps, heroIdx, slotIdx, occName);
+    const _ankhotaVorab = engine.ankhotaLoeschtVomBrett(occ);   // Ankhota: vor dem Zonenwechsel auswerten (Ankhota selbst zählt mit)
+    occ.zone = 'discard'; occ.heroIdx = -1; occ.zoneSlot = -1;
+    // W3/W5a (Al 14.10.2026): in die Ablage des PERMANENTEN Besitzers (nicht der Brettseite/des Kontrolleurs); ein Token verschwindet.
+    // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — der Opfer-Tausch umgeht den zentralen Move: gelöscht statt abgelegt.
+    { const opfPs = gs.players[engine.kartenBesitzerVon(occ)] || fps;
+      if (!engine.tokenAbgang(occ) && !engine.ankhotaLoeschtSonderweg(occ, gs.players[engine.kartenBesitzerVon(occ)] ? engine.kartenBesitzerVon(occ) : heroOwner, { source: CARD_NAME_ARG, vorab: _ankhotaVorab })) engine.legeInStapel(opfPs, 'discard', occName); }
+    engine.sync();
+    await engine.runHooks('onCardLeaveZone', {
+      card: occ, leavingCard: occ, fromZone: 'support',
+      fromOwner: heroOwner, fromHeroIdx: heroIdx, fromZoneSlot: slotIdx,
+      toZone: 'discard', _skipReactionCheck: true,
+    });
+  }
   await feuereTributTod(engine, occ, { heroIdx, slotIdx, heroOwner, source: { name: CARD_NAME_ARG, owner: pi, heroIdx } });
   engine.opferExtraLebenVormerken(occ, { heroIdx, zoneSlot: slotIdx });   // Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): Extra Life des Geopferten
-  engine._untrackCard(occ.id);
+  if (!heim) engine._untrackCard(occ.id);
   return { heroIdx, slotIdx, heroOwner, occName };
 }
 
@@ -333,7 +337,7 @@ async function placeAfterSacrificeSwap(engine, pi, data, CARD_NAME_ARG) {
   newInst.counters = newInst.counters || {};
   if (heroOwner !== pi) engine.markiereSeitenfremd(newInst, pi);   // wie `safePlaceInSupport(…, { controller: pi })`
   newInst.counters.isPlacement = 1;
-  engine.zaehleBeschwoerung(pi);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
+  engine.zaehleBeschwoerung(pi, CARD_NAME_ARG);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
   newInst.turnPlayed = gs.turn || 0;
 
   if (fromHandIdx >= 0) {
@@ -458,6 +462,7 @@ async function sacrificeSelf(engine, inst, pi) {
 
 
 module.exports = {
+  feuereTributTod,
   registerTribute,
   tributeOk,
   regulaerOffen,

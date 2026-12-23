@@ -16,7 +16,7 @@
 //  Messlatte wie Liberation, Memory Blast) und die jemand ANDERES kontrolliert (`controller ?? owner !== pi`; das gilt auch für eine nur vorübergehend gestohlene Karte,
 //  `stolenBy`). Karten, die ich schon kontrolliere — auch eine eigene Kreatur auf der Gegenseite, die ich über einen geliehenen Helden beschworen habe —, sind nicht betroffen.
 //  Erfasst werden alle Karten in Support Zones (Kreaturen aller Arten, Ausrüstung, Anhängsel/Spells, sonstige Artefakte), Areas und **HELDEN** (Korrektur 11.10.: „Heroes
-//  sollten inbegriffen sein! Es gibt (Paraseed Control) Wege, Heroes permanent zu stehlen"). Nicht erfasst (gibt es dort nicht): Ability- und Surprise-Zonen-Karten. Karten, deren
+//  sollten inbegriffen sein! Es gibt (Paraseed Control) Wege, Heroes permanent zu stehlen"). Ebenso Abilities und Surprises (verschenkte Karten, Spielgestalter 23.12.2026), s. u. Karten, deren
 //  Kontrolle sich nicht ändern lässt (Cardinal Beasts, „Control of this Creature cannot change", Omni-Immunität), sind keine Betroffenen.
 //  „Your opponent controls no cards …" = es gibt keine Betroffenen (Karten ODER Helden).
 //
@@ -40,6 +40,11 @@
 //    • Karten, die schon auf MEINER Seite liegen (vorübergehend gestohlen: `stolenBy`), bekommen die Kontrolle dauerhaft zurück, ohne Platzfrage.
 //    • Areas: wandern in meine Area Zone, wenn dort Platz ist (`areaLimitFor`); sonst bleiben sie liegen.
 //
+//  ── ABILITIES UND SURPRISES (Spielgestalter 23.12.2026) ─────────────────
+//  Sie können nicht „liegen bleiben, aber mir gehören" — sie gehören zu ihrem Hero. „In passende Zonen (bei mehreren möglichen Zonen kann man wählen), sonst Discard": eine Ability wird
+//  an einen lebenden eigenen Hero angelegt, der sie aufnehmen kann (`canAttachAbilityToHero`), eine Surprise kommt verdeckt in eine freie eigene Surprise Zone (`freieSurpriseZonen`);
+//  ohne passende Zone geht die Karte in meine Ablage. Der Gegner sieht weiterhin nicht, welche Surprise es ist.
+//
 //  ── ERSATZEFFEKT ────────────────────────────────────────────────────────
 //  Gibt es beim Aktivieren keine betroffene Karte, zieht der Spieler 1 Karte (`actionDrawCards`) — statt der Übernahme.
 //
@@ -53,11 +58,14 @@
 //  Funken) zum Wirker; ohne Betroffene blättert sich über dem Deck ein Buch auf (Ziehen). Klänge in ZONE_ANIM_SFX; Log `secret_spell_book`.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, HOOKS } = require('./_hooks');
+const { loadCardEffect } = require('./_loader');
+const { flugVerdeckt } = require('./_secret-room-shared');
 const { istAusruestTraeger, freieBasisZonen } = require('./_equip-shared');
 
 const CARD_NAME = 'Secret Spell Book';
 const SEITEN_MS = 1100;          // Länge der Animation (deckt sich mit `spellbook_pages` im Client)
+const UMZUG_MS = 420;            // Flug einer zurückgeholten Ability/Surprise in ihre neue Zone
 const FLUG_MS = 560;             // bis die ersten Seiten angekommen sind (+ 100 ms Einbau-Versatz des Clients)
 
 /** Sperrt ein wirksamer Boris des Gegners die Übernahme? („cannot activate effects that would take control of any targets you control") */
@@ -68,6 +76,8 @@ function borisSperrt(engine, pi) {
 /** Art der Karte für die Platzregeln. */
 function artVon(engine, inst) {
   if (inst.zone === 'area') return 'area';
+  if (inst.zone === 'surprise' || engine.istBakhmSlotSurprise(inst)) return 'surprise';
+  if (inst.zone === 'ability' || engine.istAbilityImSupport(inst)) return 'ability';
   const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
   if (cd && hasCardType(cd, 'Creature')) return 'creature';
   if (engine.isEquipInZone(inst.name, inst) && cd && hasCardType(cd, 'Artifact')) return 'equip';
@@ -76,7 +86,15 @@ function artVon(engine, inst) {
 
 /** Ist `inst` von der Übernahme betroffen? */
 function istBetroffen(engine, pi, inst) {
-  if (!inst || (inst.zone !== 'support' && inst.zone !== 'area')) return false;
+  if (!inst || !['support', 'area', 'ability', 'surprise'].includes(inst.zone)) return false;
+  const art = artVon(engine, inst);
+  if (art === 'ability' || art === 'surprise') {
+    if (engine.kartenBesitzerVon(inst) !== pi || inst.counters?.immovable || inst.counters?.zweiLeihe || inst._sparrowTrank) return false;
+    const seite = engine.physicalSide(inst);
+    const fuehrer = art === 'surprise' && inst.zone === 'support' ? engine.kontrolleurVon(inst) : engine.heroSideOf(seite, engine.gs.players[seite]?.heroes?.[inst.heroIdx]);
+    return fuehrer !== pi && !(art === 'ability' && engine.abilityZoneGeschuetzt(inst));   // Abilities eines nur vorübergehend gesteuerten Heroes sind unberührbar
+  }
+  if (inst.faceDown) return false;   // verdeckt: keine Identität
   if ((inst.originalOwner ?? inst.owner) !== pi) return false;
   if ((inst.controller ?? inst.owner) === pi) return false;
   if (engine.isOmniImmune(inst, pi) || engine.controlIsLocked(inst)) return false;
@@ -136,7 +154,7 @@ function zonenFuerAnhang(engine, pi, inst, art) {
     } else if (!engine.canEquipCardToHero(inst.name, pi, hi, engine.ausruestOpts(inst))) continue;         // Kartenbeschränkung gilt auch für Anhängsel
     if (engine.isSupportZoneLocked(pi, hi, { cardName: inst.name, via: 'move' })) continue;
     // Darion: eine Ausrüstung kommt bei einem Helden mit Equip-Stapel NUR in den Stapel (Pflicht-Platz).
-    for (const si of freieBasisZonen(ps, hi, engine, pi, art === 'equip' ? inst.name : null)) {
+    for (const si of freieBasisZonen(ps, hi, engine, pi, art === 'equip' ? inst.name : null, inst)) {
       out.push({ owner: pi, heroIdx: hi, slotIdx: si, label: `${hero.name} — Slot ${si + 1}` });
     }
   }
@@ -150,6 +168,7 @@ function zonenFuer(engine, pi, inst, art) {
 /** Kontrolle OHNE Umsetzen: die Karte bleibt liegen, handelt aber für `pi`. */
 function kontrolleInPlace(engine, pi, inst) {
   if (inst.stolenBy != null) { delete inst.stolenBy; delete inst.stolenFromOwner; }       // vorübergehender Diebstahl wird dauerhaft
+  if (inst.counters) delete inst.counters.crossSideControlled;
   if (inst.owner === pi) { inst.controller = pi; return; }                                // liegt schon bei mir
   engine.markiereSeitenfremd(inst, pi);
 }
@@ -166,10 +185,90 @@ async function waehlePlatz(engine, pi, inst, zonen) {
   return zonen.find(z => z.heroIdx === res.heroIdx && z.slotIdx === res.slotIdx && (res.owner == null || z.owner === res.owner)) || null;
 }
 
+/** Die Karte aus ihrer Zone nehmen (Leave-Hooks wie beim Umlegen), der Aufrufer legt sie neu an. */
+async function entnehmen(engine, pi, inst, toZone) {
+  await engine.runHooks(HOOKS.ON_CARD_LEAVE_ZONE, {
+    card: inst, leavingCard: inst, fromZone: inst.zone, fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot ?? -1, fromOwner: engine.physicalSide(inst), toZone,
+    source: CARD_NAME, sourceOwner: pi,
+  });
+  engine._removeCardFromState(inst);
+  engine._untrackCard(inst.id);
+}
+
+/** Eine Ability zurückholen: an einen eigenen Hero, der sie aufnehmen kann (Wahl), sonst Ablage. */
+async function holeAbility(engine, pi, inst, ergebnis) {
+  const name = inst.name;
+  // Leafagami Snake („don't remove them"): die Ability bleibt, wo sie ist.
+  if (await engine.abilityEntfernungVerhindert(inst, 'deleted', { source: CARD_NAME, sourceName: CARD_NAME, sourceOwner: pi })) return;
+  const helden = engine.heroesControlledBy(pi).filter(({ physOwner, heroIdx, hero }) => hero?.name && hero.hp > 0
+    && engine.canAttachAbilityToHero(pi, name, heroIdx, { heroOwner: physOwner, byEffect: true, allowRestricted: true }));
+  let ziel = helden[0] || null;
+  if (helden.length > 1) {
+    const ziele = helden.map(h => ({ id: `hero-${h.physOwner}-${h.heroIdx}`, type: 'hero', owner: h.physOwner, heroIdx: h.heroIdx, cardName: h.hero.name }));
+    const wahl = await engine.promptEffectTarget(pi, ziele, {
+      title: CARD_NAME, source: CARD_NAME, description: `Choose the Hero to attach your ${name} to.`, showCardLeft: name,
+      confirmLabel: '📖 Attach!', cancellable: false, minRequired: 1, maxTotal: 1,
+    });
+    ziel = helden[Math.max(0, ziele.findIndex(z => z.id === wahl?.[0]))];
+  }
+  if (!istBetroffen(engine, pi, inst)) return;
+  const ort = ziel ? await engine.abilityOrtWaehlen(pi, ziel.physOwner, ziel.heroIdx, name) : null;
+  ergebnis.uebernommen.push(name);
+  if (!ort || await engine.abilityAnlegenDurchResistanceBlockiert(pi, ziel.physOwner, ziel.heroIdx, CARD_NAME)) {
+    await engine.sendBoardCardToDiscard(inst, { source: { name: CARD_NAME, owner: pi, controller: pi }, sourceName: CARD_NAME, sourceOwner: pi });
+    return;
+  }
+  const seite = engine.physicalSide(inst);
+  engine._broadcastEvent('play_pile_transfer', {
+    owner: pi, fromOwner: seite, toOwner: ziel.physOwner, cardName: name, from: inst.zone, fromHeroIdx: inst.heroIdx, fromSlotIdx: inst.zoneSlot,
+    to: ort.art, toHeroIdx: ziel.heroIdx, toSlotIdx: ort.slot, sfx: 'draw',
+  });
+  await entnehmen(engine, pi, inst, ort.art);
+  engine.sync();
+  await engine._delay(UMZUG_MS);
+  const neu = engine.abilityOrtBelegen(ziel.physOwner, ziel.heroIdx, name, ort);
+  neu.originalOwner = pi;
+  await engine.abilityOrtHooks(neu, ort, { _skipReactionCheck: true });
+  loadCardEffect(name)?.nachSpielerwechsel?.(engine, neu);   // Friendship: was sie dem neuen Besitzer in diesem Zug gewährt
+  engine.log('ability_attached', { player: engine.gs.players[pi]?.username, card: name, hero: ziel.hero.name });
+  ergebnis.umgesetzt.push(name);
+  engine.sync();
+}
+
+/** Eine Surprise zurückholen: verdeckt in eine freie eigene Surprise Zone (Wahl), sonst Ablage. Der Gegner erfährt ihren Namen nur in der Ablage. */
+async function holeSurprise(engine, pi, inst, ergebnis) {
+  const name = inst.name;
+  const zonen = engine.surprisesLockedFor(pi) ? [] : engine.freieSurpriseZonen(pi);
+  const ziel = await engine.promptSurpriseZone(pi, name, zonen, { title: CARD_NAME, description: `Choose the Surprise Zone for your ${name}.` });
+  if (!istBetroffen(engine, pi, inst)) return;
+  if (!ziel) {
+    ergebnis.uebernommen.push(name);
+    await engine.surpriseInAblage(inst, { name: CARD_NAME, owner: pi, controller: pi }, { sourceName: CARD_NAME, sourceOwner: pi });
+    return;
+  }
+  ergebnis.uebernommen.push(inst.faceDown === false ? name : 'a Surprise');
+  flugVerdeckt(engine, pi, {
+    owner: pi, fromOwner: engine.physicalSide(inst), toOwner: ziel.seite, cardName: name, from: inst.zone, fromHeroIdx: inst.heroIdx, fromSlotIdx: inst.zoneSlot,
+    to: 'surprise', toHeroIdx: ziel.heroIdx, toSlotIdx: 0, sfx: 'draw',
+  });
+  await entnehmen(engine, pi, inst, 'surprise');
+  engine.sync();
+  await engine._delay(UMZUG_MS);
+  engine.zoneEinsetzen(ziel.seite, ziel.heroIdx, null, name, { art: 'surprise', ersetzen: true });
+  const neu = engine._trackCard(name, ziel.seite, 'surprise', ziel.heroIdx, 0);
+  neu.faceDown = true;
+  neu.originalOwner = pi;
+  engine.sync();
+  await engine.runHooks('onCardEnterZone', { enteringCard: neu, toZone: 'surprise', toHeroIdx: ziel.heroIdx, _skipReactionCheck: true });
+}
+
 /** Eine betroffene Karte übernehmen (und ggf. umsetzen). */
 async function uebernimm(engine, pi, inst, ergebnis) {
   const name = inst.name;
   if (!istBetroffen(engine, pi, inst)) return;                                  // während der Abfragen kann sich das Brett geändert haben
+  const kartenArt = artVon(engine, inst);
+  if (kartenArt === 'ability') return holeAbility(engine, pi, inst, ergebnis);
+  if (kartenArt === 'surprise') return holeSurprise(engine, pi, inst, ergebnis);
   if (inst.zone === 'area') {
     if (engine.spielerIstVonAreasAusgenommen(pi)) return;   // W82 (Shipwrecked): keine Area auf mein Brett bringen
     if (!engine.gs.areaZones) engine.gs.areaZones = [];
@@ -186,6 +285,8 @@ async function uebernimm(engine, pi, inst, ergebnis) {
     }
     return;
   }
+  // Defending the Gate / Cool Birthday Girl Monia: eine geschützte Karte bleibt ganz unberührt — auch kein Kontrollwechsel am Platz.
+  if (await engine.supportKarteGeschuetzt(inst, CARD_NAME, pi)) return;
   const art = artVon(engine, inst);
   // W53a: Nicht-Kreatur-Tokens (W52a) und Tempelunas angehängte Fee werden nie umgesetzt (`actionTransferAttachment` lehnt sie ab) — die Platzfrage entfällt, die Kontrolle wechselt trotzdem.
   const festgesetzt = art !== 'creature' && (engine.isTokenCard(inst) || !!inst.counters?._keinEquip);
@@ -207,7 +308,9 @@ async function uebernimm(engine, pi, inst, ergebnis) {
     }
     if (ok) { ergebnis.uebernommen.push(name); ergebnis.umgesetzt.push(name); return; }
   }
+  const vorher = inst.controller ?? inst.owner;
   kontrolleInPlace(engine, pi, inst);
+  if (art === 'creature') await engine.meldeKontrolle(inst, pi, vorher, CARD_NAME);
   engine.log('control_in_place', { player: engine.gs.players[pi]?.username, card: name, by: CARD_NAME });
   ergebnis.uebernommen.push(name);
 }
@@ -258,7 +361,8 @@ module.exports = {
         ...helden.map(h => ({ owner: pi, heroIdx: h.heroIdx, zoneSlot: -1, cardName: h.hero.name })),
         ...ziele.map(i => (i.zone === 'area'
           ? { owner: i.owner, heroIdx: -1, zoneType: 'area', cardName: i.name }
-          : { owner: engine.physicalSide(i), heroIdx: i.heroIdx, zoneSlot: i.zoneSlot, cardName: i.name })),
+          : i.zone === 'surprise' ? { owner: engine.physicalSide(i), heroIdx: i.heroIdx, zoneType: 'surprise', cardName: '?' }
+            : { owner: engine.physicalSide(i), heroIdx: i.heroIdx, zoneSlot: i.zone === 'ability' ? -1 : i.zoneSlot, cardName: i.faceDown ? '?' : i.name })),
       ],
       ...(heroIdx >= 0 ? { originOwner: pi, originHeroIdx: heroIdx, originZoneSlot: -1 } : { originOwner: pi, originDeck: true }),
     });
@@ -269,7 +373,8 @@ module.exports = {
     for (const h of helden) {
       if (await engine.actionReturnHeroControl(pi, h.heroIdx, { sourceName: CARD_NAME })) ergebnis.helden.push(h.hero.name);
     }
-    for (const inst of ziele) await uebernimm(engine, pi, inst, ergebnis);
+    engine.beginDestroyScope(ziele.length + helden.length);   // betrifft das Buch mehrere Karten: kein Enhanced Guard Dog
+    try { for (const inst of ziele) await uebernimm(engine, pi, inst, ergebnis); } finally { engine.endDestroyScope(); }
     engine.log('secret_spell_book', { player: ps.username, taken: ergebnis.uebernommen, heroes: ergebnis.helden, placed: ergebnis.umgesetzt, drew: 0 });
     engine.sync();
     return { ok: true };
@@ -277,6 +382,7 @@ module.exports = {
 
   /** CPU: setzt jede Karte in die erste angebotene Zone (Kreaturen/Ausrüstung gehören aufs eigene Feld). */
   cpuResponse(engine, kind, promptData) {
+    if (kind === 'effectTarget' && promptData?.config?.title === CARD_NAME) return promptData.validTargets?.[0] ? [promptData.validTargets[0].id] : undefined;
     if (kind !== 'generic' || promptData?.title !== CARD_NAME || promptData.type !== 'zonePick') return undefined;
     const z = (promptData.zones || [])[0];
     return z ? { owner: z.owner, heroIdx: z.heroIdx, slotIdx: z.slotIdx } : undefined;

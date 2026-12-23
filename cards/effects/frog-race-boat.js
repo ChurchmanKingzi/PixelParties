@@ -47,7 +47,7 @@ function bonusFuerEinzeltreffer(ctx, t, source, type, amount) {
   if (!RB.schadenKommtVomTraeger(engine, t, source, type)) return 0;
   if (usesLeft(t.inst, engine.gs, ZAEHLER) <= 0) return 0;
   spendUse(t.inst, engine.gs, ZAEHLER);
-  const n = RB.kreaturenAmHeld(engine, t.seite, t.heroIdx);
+  const n = RB.kreaturenAmHeld(engine, t.seite, t.heroIdx, t.inst.id);   // „other": unter Tempeste Moana ist das Boot selbst eine Creature
   engine.log('frog_race_boat', { hero: t.hero.name, creatures: n, bonus: PRO_KREATUR * n });
   return PRO_KREATUR * n;
 }
@@ -67,6 +67,14 @@ module.exports = {
       if (bonus > 0) ctx.modifyAmount(bonus);
     },
 
+    /** True Damage (Rockfall, Surefire Shot …): „cannot be reduced or negated" verbietet nur Senkungen, der Bonus erhöht (wie Cheering Rabbit). */
+    beforeTrueDamage: async (ctx) => {
+      const t = RB.traeger(ctx);
+      if (!t) return;
+      const bonus = bonusFuerEinzeltreffer(ctx, t, ctx.source, ctx.type, ctx.amount);
+      if (bonus > 0) ctx.modifyAmount(bonus);
+    },
+
     /** Creature-Ziel: nur ein Batch mit GENAU einem Eintrag ist ein Einzelziel. */
     beforeCreatureDamageBatch: async (ctx) => {
       const t = RB.traeger(ctx);
@@ -75,7 +83,7 @@ module.exports = {
       if (entries.length !== 1) return;
       const e = entries[0];
       const bonus = bonusFuerEinzeltreffer(ctx, t, e.source, e.type, e.amount);
-      if (bonus > 0) e.amount += bonus;
+      if (bonus > 0) { if (typeof e.modifyAmount === 'function') e.modifyAmount(bonus); else e.amount += bonus; }   // Zuschlag, nicht absolut
     },
   },
 

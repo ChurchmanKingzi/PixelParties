@@ -40,7 +40,7 @@ const CARD_NAME = 'Thep, the Court Scribe';
 
 /** W63a: Zonen von Thep fuer `name` — freie, und mit Alice-Teilung die Zone einer GLEICHNAMIGEN Soul Shard (geteilte zuerst; `engine.beschwoerZonenFuer`). */
 function zonenFuer(engine, pi, feld, heroIdx, name) {
-  return engine.beschwoerZonenFuer(pi, name, { seite: feld, heroIdx, nurBasis: true, namedHeroesOnly: true });
+  return engine.beschwoerZonenFuer(pi, name, { seite: feld, heroIdx, nurBasis: true, namedHeroesOnly: true, platzAus: 'discard' });
 }
 
 module.exports = {
@@ -62,6 +62,7 @@ module.exports = {
     const heroIdx = ctx.cardHeroIdx;
     const ps = gs.players[pi];
     if (!ps) return false;
+    if (!engine.pileOutAllowed(pi, 'discard', { source: CARD_NAME })) return false;   // Knight of Kings [B]: nichts verlässt die Ablage
     // Kontrolle statt Seite (Styx 28.9.): physische Seite des Helden
     const feld = ctx.cardHeroOwner ?? pi;
 

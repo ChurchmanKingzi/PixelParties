@@ -62,7 +62,8 @@ function gegnerischeQuelle(engine, inst, source, damageType) {
   if (!source || typeof source !== 'object') return false;
   const so = source.controller ?? source.owner ?? source.sourceOwner;
   if (!(typeof so === 'number' && so >= 0) || so === ctrl(inst)) return false;
-  return isAttackSpellOrCreatureSource(engine, { ...source, damageType: damageType ?? source.damageType });
+  // Treffer ohne Schaden (Curse, Polymorph …) reichen die Karteninstanz selbst als Quelle: Name und Instanz so benennen, wie die Prüfung sie liest.
+  return isAttackSpellOrCreatureSource(engine, { ...source, cardName: source.cardName ?? source.name, cardInstance: source.cardInstance ?? (source.id != null && source.zone ? source : undefined), damageType: damageType ?? source.damageType });
 }
 
 /** Die Dornen: 40 × Counter an den Angreifer (ein Aufruf = ein Treffer; die Doppelmeldung verhindern `meldeTreffer`/`vorgemerkt`). */
@@ -166,6 +167,7 @@ async function leere(ctx) {
 
 module.exports = {
   activeIn: ['support'],
+  bypassDeadHeroFilter: true,   // stirbt der Träger am Treffer, wirkt die Rose für diesen Treffer noch (Counter, Dornen, Abschluss; Spielgestalter 22.12.2026)
   // Puzzle-Editor: Bloom Counter per Klick auf die Karte (0–3; bei 4 welkt sie sofort, deshalb nie als Ausgangszustand).
   puzzleCounters: [{ key: 'bloomCounter', label: 'Bloom Counters', icon: '🌹', max: 3 }],
 

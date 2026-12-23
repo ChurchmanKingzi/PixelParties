@@ -113,7 +113,7 @@ scene("ferry_jessica", {
     { choice: [
       { text: "\"And now you're both on the same boat.\"", steps: [
         { say: "rowan", text: "\"And now you're both on the same boat.\"" },
-        { say: "jessica", text: "\"For four hours and ten minutes. I have been counting them down in a ladylike manner.\"" }
+        { say: "jessica", text: "\"For twelve hours and ten minutes. I have been counting them down in a ladylike manner.\"" }
       ] },
       { text: "\"Does it bother you? Him, over there, doing that?\"", steps: [
         { say: "rowan", text: "\"Does it bother you? Him, over there, doing that?\"" },
@@ -123,7 +123,7 @@ scene("ferry_jessica", {
     ] },
     { say: "jessica", text: "\"I planned this crossing rather carefully, you see. The hour, the side of the ship with the light, this chair. The one thing I neglected to plan was the rest of the passenger list.\"" },
     { flag: "jessica_said_planned" },
-    { say: "jessica", text: "\"But you have let me talk, which is either manners or strategy.\" She turns to you properly. \"Did anyone see you off this morning, Mr. Vance?\"" },
+    { say: "jessica", text: "\"But you have let me talk, which is either manners or strategy.\" She turns to you properly. \"Did anyone see you off last night, Mr. Vance?\"" },
     { choice: [
       { text: "\"My aunt. She runs a laundromat. Two weeks ago I was still folding sheets in it.\"", hint: "Honest", steps: [
         { say: "rowan", text: "\"My aunt. She runs a laundromat. Two weeks ago I was still folding sheets in it.\"" },
@@ -295,7 +295,7 @@ scene("chat_jessica", {
         ] },
         { say: "jessica", text: "\"I ought to say that I could manage with one.\" A very small, dry smile. \"But I find that I cannot decide which one.\"" },
         { say: "rowan", text: "\"Is that a joke?\"" },
-        { say: "jessica", text: "\"A very small one. I am practicing them. It is said to be good for a person.\"" },
+        { say: "jessica", text: "\"It is an admission. The two are often mistaken for one another.\" The corner of her mouth moves, very slightly. \"You may laugh. I believe that was the idea.\"" },
         LEARN("jessica_x_practices_jokes"),
         { flag: "chat_jessica_2" },
         NOTE("jessica", "Will not put the caskets in the luggage cage, and cannot decide which of the three she could manage without."),
@@ -436,7 +436,7 @@ scene("deck_jessica", {
     { choice: [
       { text: "\"Sorry. I do that. It isn't meant as a verdict.\"", steps: [
         { say: "rowan", text: "\"Sorry. I do that. It isn't meant as a verdict.\"" },
-        { say: "jessica", text: "\"It was not taken as one. It was the first accurate thing anybody has said to me about it.\"" }
+        { say: "jessica", text: "\"It was not taken as one. I was only wondering whom else you have read that quickly today.\"" }
       ] },
       { text: "\"Doesn't it worry you? Everything on Boris?\"", steps: [
         { say: "rowan", text: "\"Doesn't it worry you? Everything on Boris?\"" },
@@ -543,7 +543,7 @@ scene("ferry_ashton", {
       ] },
       { text: "\"Well, she hasn't thrown one overboard.\"", steps: [
         { say: "rowan", text: "\"Well, she hasn't thrown one overboard.\"" },
-        { say: "ashton", text: "\"Two ladies have, this morning, and with admirable aim. You're quite right. By that measure I am positively encouraged.\"" },
+        { say: "ashton", text: "\"Two ladies have, this morning. You're quite right. By that measure I am positively encouraged.\"" },
         AFF("ashton", 1, "Made him laugh")
       ] },
       { text: "\"She told me about the season in the city. And the letter.\"", hint: "From Jessica", when: (s)=>!!s.flags["jessica_ex_known"], steps: [
@@ -850,10 +850,10 @@ scene("deck_ashton", {
     ] },
     { text: "Your eyes go to the middle distance and stay there. You hear yourself start talking, without moving your head." },
     { say: "rowan", text: "\"…Pyroblast, as many targets as he likes. One Pollution Token on his own side for each. Every token shrinks the hand. Victorica lifts one a turn. Piranha is summoned by removing one.\"" },
-    { say: "rowan", text: "\"Spewer fires when one leaves. Rain of Arrows across my whole side.\" A breath. \"Eraser Beam, once a game. Slow start. Zones clog. Power on credit.\"" },
+    { say: "rowan", text: "\"Spewer fires when one leaves. Rain of Arrows across my whole side. Eraser Beam, once a game. Slow start. Zones clog. Power on credit.\"" },
     { say: "ashton", text: "\"On *credit!*\"" },
-    { text: "He is, for a moment, entirely sincere." },
-    { say: "ashton", text: "\"Somebody understands the economics.\"" },
+    { text: "He is, for a moment, entirely wounded." },
+    { say: "ashton", text: "\"On *account*, old thing. Credit is for people one doesn't know.\"" },
     { choice: [
       { text: "\"It's a very beautiful way to lose, if you misjudge the tokens.\"", steps: [
         { say: "rowan", text: "\"It's a very beautiful way to lose, if you misjudge the tokens.\"" },
@@ -1063,7 +1063,7 @@ scene("ferry_victoria", {
       { text: "Sit beside her, watch the wake, and say nothing at all.", when: (s)=>!s.flags["victoria_sat"], steps: [
         { text: "You sit on the left. The wake unrolls behind the ship, white and then less white and then gone. The awning snaps once. A gull hangs over the flagstaff and thinks about something." },
         { text: "Nobody asks you anything. Nobody is waiting for you to be clever. It occurs to you that your hands, on your knees, are perfectly steady." },
-        { say: "victoria", text: "\"That was eleven minutes. You did not fill them. Thank you.\"" },
+        { say: "victoria", text: "\"That was a long time. You did not fill it. Thank you.\"" },
         LEARN("victoria_like_4"),
         AFF("victoria", 2, "Sat without talking"),
         { flag: "victoria_sat" },
@@ -1130,7 +1130,7 @@ scene("chat_victoria", {
             { say: "victoria", text: "\"One. That is the interesting number.\"" }
           ] }
         ] },
-        { say: "victoria", text: "\"I have made four crossings by sea, counting this morning's. Three were only sea. Once there was something in the water that had no business there.\"" },
+        { say: "victoria", text: "\"I have made four crossings by sea, counting the one that brought us here. Three were only sea. Once there was something in the water that had no business there.\"" },
         { flag: "victoria_said_something" },
         { when: (s)=>!s.flags["chat_victoria_cold_1"], ...AFF("victoria", 2, "Asked about her view") },
         { flag: "chat_victoria_1" },
@@ -1298,7 +1298,7 @@ scene("chat_victoria", {
       { text: "\"The thing in the water that had no business there. What was it?\"", when: (s)=>!s.flags["chat_victoria_x"] && !!s.flags["victoria_said_something"], steps: [
         { say: "rowan", text: "\"The thing in the water that had no business there. What was it?\"" },
         { say: "victoria", text: "\"A lemon.\"" },
-        { say: "victoria", text: "\"It was floating, alone, in the middle of the water. We were a long way from any tree. I looked at it for eleven minutes. I wished to know who had lost it.\"" },
+        { say: "victoria", text: "\"It was floating, alone, in the middle of the water. We were a long way from any tree. I looked at it for seven minutes. I wished to know who had lost it.\"" },
         LEARN("victoria_x_lemon"),
         { choice: [
           { text: "\"Did you find out?\"", steps: [
@@ -1436,6 +1436,8 @@ scene("ferry_cas", {
     { when: (s)=>!!s.flags["told_wildcard"] || !!s.flags["ship_knows_wildcard"], say: "cas", text: "\"Rowan Vance: the name in ink, the last seat of the year, and the only rain jacket in a field of thirty-eight. We'll be keeping an eye on him.\"" },
     { when: (s)=>!!s.flags["told_wildcard"] || !!s.flags["ship_knows_wildcard"], ...TELL("cas", "rowan_x_wildcard") },
     { when: (s)=>!s.flags["told_wildcard"] && !s.flags["ship_knows_wildcard"], say: "cas", text: "\"Rowan. No surname offered, no collar shown. A man keeping his cards close to his chest, and the commentary team respects that.\"" },
+    { when: (s)=>!!s.flags["ferry_nathan_won"], say: "cas", text: "\"One result in already, from the fore deck: a win for the newcomer, on a box of life jackets. We have no pictures. We have a very great deal of audio.\"" },
+    { when: (s)=>!!s.flags["ferry_nathan_lost"], say: "cas", text: "\"One result in already, from the fore deck: a defeat for the newcomer, on a box of life jackets. We have no pictures. We have a very great deal of audio.\"" },
     { say: "cas", text: "\"Now, I'll be honest with you, as I've been honest with the listeners. I had this one wrong. For the best part of an hour I called it as a first approach: stranger, rose, hope.\"" },
     { say: "cas", text: "\"Then she said his first name. Nobody had told it to her. Unforced error from Abernathy: these two have history, and he has been calling it as a cold open.\"" },
     LEARN("cas_habit"),
@@ -1520,8 +1522,8 @@ scene("chat_cas", {
     { choice: [
       { text: "\"That microphone lead doesn't go anywhere. Why wear it?\"", when: (s)=>!s.flags["chat_cas_1"], steps: [
         { say: "rowan", text: "\"That microphone lead doesn't go anywhere. Why wear it?\"" },
-        { when: ABOARD, say: "cas", text: "\"The official line is practice. Four hours of open water, no script, no producer. You'll not find a better rehearsal room.\"" },
-        { when: ASHORE, say: "cas", text: "\"The official line is practice. Four hours of open water this morning, no script, no producer. You'll not find a better rehearsal room, and I've not taken it off since.\"" },
+        { when: ABOARD, say: "cas", text: "\"The official line is practice. Twelve hours of open water, no script, no producer. You'll not find a better rehearsal room.\"" },
+        { when: ASHORE, say: "cas", text: "\"The official line is practice. Twelve hours of open water, no script, no producer. You'll not find a better rehearsal room, and I've not taken it off since.\"" },
         { say: "cas", text: "\"I want to call a world final one day. Somebody has to, and whoever it is began by talking to nobody on a boat.\"" },
         LEARN("cas_x_world_final"),
         { choice: [
@@ -1576,13 +1578,13 @@ scene("chat_cas", {
           ] },
           { text: "\"So this ferry is a busman's holiday.\"", when: ABOARD, steps: [
             { say: "rowan", text: "\"So this ferry is a busman's holiday.\"" },
-            { say: "cas", text: "\"This ferry is the biggest thing I have ever called. One funnel, open sea, four hours. I've been wanting to say 'she's making good way' since the harbor, and now I've said it. Thank you.\"" },
+            { say: "cas", text: "\"This ferry is the biggest thing I have ever called. One funnel, open sea, twelve hours. I've been wanting to say 'she's making good way' since the harbor, and now I've said it. Thank you.\"" },
             LEARN("cas_like_3"),
             AFF("cas", 1, "Let him say it")
           ] },
           { text: "\"So the ferry was a busman's holiday.\"", when: ASHORE, steps: [
             { say: "rowan", text: "\"So the ferry was a busman's holiday.\"" },
-            { say: "cas", text: "\"That ferry was the biggest thing I have ever called. One funnel, open sea, four hours. I'd been wanting to say 'she's making good way' since the harbor, and I said it. Twice.\"" },
+            { say: "cas", text: "\"That ferry was the biggest thing I have ever called. One funnel, open sea, twelve hours. I'd been wanting to say 'she's making good way' since the harbor, and I said it. Twice.\"" },
             LEARN("cas_like_3"),
             AFF("cas", 1, "Let him say it")
           ] }

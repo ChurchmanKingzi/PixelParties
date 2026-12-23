@@ -60,6 +60,9 @@ module.exports = {
   },
 
   hooks: {
+    /** Spielgestalter 23.12.2026: „negiert zählt als gespielt" — auch ein negierter Spell ist der erste des Zuges. */
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),
+
     /**
      * Self-placement on cast: when this Spell's own onPlay fires (still in
      * the 'hand' zone on its CardInstance, matched by playedCard id), move
@@ -69,6 +72,7 @@ module.exports = {
       if (ctx.cardZone !== 'hand') return;
       if (ctx.playedCard?.id !== ctx.card.id) return;
       await ctx._engine.placeArea(ctx.cardOwner, ctx.card);
+      if (ctx.card.zone === 'area') ctx.card.counters._eigenerGuss = ctx._engine.gs.turn;   // der eigene Guss löst DIESE Kopie nicht aus
     },
 
     /**
@@ -87,9 +91,13 @@ module.exports = {
       const engine = ctx._engine;
       const gs = ctx.gameState;
 
-      // Ignore the self-cast that placed Acid Rain in the area zone —
-      // that spell's resolution fires afterSpellResolved too.
-      if (ctx.spellName === ctx.card.name) return;
+      // Der Guss, der DIESE Kopie gelegt hat, meldet sich hier auch — er zählt nicht. Eine andere Acid Rain (die des Gegners, die schon
+      // liegt) sieht ihn und löst aus (Spielgestalter 23.12.2026: „der erste Spell, den Acid Rain ‚sieht'").
+      if (ctx.spellName === ctx.card.name && ctx.card.counters?._eigenerGuss != null) {
+        const eben = ctx.card.counters._eigenerGuss === gs.turn;
+        delete ctx.card.counters._eigenerGuss;
+        if (eben) return;
+      }
       // Also ignore the second pass of Bartas's re-cast (same turn, same
       // caster) — the first pass already set the per-turn guard.
       if (ctx.isSecondCast) return;
@@ -128,7 +136,7 @@ module.exports = {
       const effectiveHandSize = (turnPs.hand || []).length - spellStillInHand;
       const canDelete = effectiveHandSize >= 2;
       // „one of their Heroes' free Support Zones“: lebende Heroes; ★ W61a: Helden mit Diver Helmet sind von Areas ausgenommen → ihre Zonen zählen nicht.
-      const zoneOpts = { aliveOnly: true, excludeHero: (hi) => engine.heldIstVonAreasAusgenommen(turnPlayer, hi) };
+      const zoneOpts = { aliveOnly: true, excludeHero: (hi, seite) => engine.heldIstVonAreasAusgenommen(seite, hi) };
       const canPlaceToken = countFreeZones(gs, turnPlayer, zoneOpts) > 0;
 
       if (!canDelete && !canPlaceToken) {

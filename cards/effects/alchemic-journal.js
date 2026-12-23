@@ -9,6 +9,24 @@
 // v876: Namensvergleiche ueber den BASISNAMEN (siehe CARD_API).
 const { baseCardName } = require('./_hooks');
 
+const CARD_NAME = 'Alchemic Journal';
+const WAHL_KOSTEN = 5;
+
+/** Grundpreis der gespielten Kopie samt Rabatten und Aufschlägen (Play Money, Rusting Crystal …); vor dem Ausspielen (`handIdx` fehlt) die billigste Kopie der Hand. */
+function grundpreis(engine, pi, handIdx) {
+  const preis = (i) => engine.artifactPlayCost(pi, CARD_NAME, i).cost;
+  if (handIdx != null) return preis(handIdx);
+  const kopien = (engine.gs.players[pi]?.hand || []).map((n, i) => (n === CARD_NAME ? preis(i) : null)).filter(p => p != null);
+  return kopien.length ? Math.min(...kopien) : preis(-1);
+}
+
+/** Ist die Suche („pay 5 additional Gold") bezahlbar (samt Kents Kredit) und sinnvoll? Unter einer Zieh-Sperre genügt eine Potion im Deck, sonst wären Ziehen und Suchen dasselbe. */
+function kannWaehlen(engine, pi, handIdx) {
+  const ps = engine.gs.players[pi];
+  const namen = new Set((ps.potionDeck || []).map(baseCardName));   // v876
+  return namen.size >= (ps.drawLocked ? 1 : 2) && engine.canAffordGold(pi, grundpreis(engine, pi, handIdx) + WAHL_KOSTEN, CARD_NAME);
+}
+
 module.exports = {
   // Spielgestalter-Entscheidung 16.11.2026: wird die gespielte Karte in der Kette NEGIERT, läuft ihr `resolve` nie — das „1 pro Zug"-Limit ist trotzdem verbraucht (Engine: `_noteFizzledPlay`).
   onFizzledPlay: ({ engine, pi }) => { engine.claimHOPT('alchemic-journal', pi); },
@@ -26,9 +44,10 @@ module.exports = {
     return { optionId: 'draw' };
   },
 
-  canActivate(gs, pi) {
+  canActivate(gs, pi, engine) {
     if (gs.hoptUsed?.[`alchemic-journal:${pi}`] === gs.turn) return false;
     const ps = gs.players[pi];
+    if (ps?.drawLocked && !(engine && kannWaehlen(engine, pi))) return false;   // „You cannot draw": nur die Suche bleibt (Spielgestalter 22.12.2026)
     return (ps?.potionDeck || []).length > 0;
   },
 
@@ -40,15 +59,14 @@ module.exports = {
     // commits a mode so cancelling the picker doesn't burn the slot.
     if (gs.hoptUsed?.[`alchemic-journal:${pi}`] === gs.turn) return { cancelled: true };
 
-    const baseCost = 8;
-    const extraGold = (ps.gold || 0) - baseCost;
-
     // Check if "Choose" option is available: 5+ extra gold AND 2+ different potions in deck
-    const uniquePotions = new Set((ps.potionDeck || []).map(baseCardName));   // v876
-    const canChoose = extraGold >= 5 && uniquePotions.size >= 2;
+    const canChoose = kannWaehlen(engine, pi, require('./_hand-resolve').getResolvingHandIndex(ps));
 
     let mode = 'draw';
-    if (canChoose) {
+    if (ps.drawLocked) {
+      if (!canChoose) return { cancelled: true };
+      mode = 'choose';
+    } else if (canChoose) {
       const choice = await engine.promptGeneric(pi, {
         type: 'optionPicker',
         title: 'Alchemic Journal',
@@ -68,7 +86,7 @@ module.exports = {
 
     if (mode === 'choose') {
       // Deduct extra 5 gold
-      await engine._payCardCost(pi, 5);
+      await engine._payCardCost(pi, WAHL_KOSTEN, { cardName: CARD_NAME, teilzahlung: true });   // Rest der Zahlung (Grundpreis) rechnet gegen denselben Bezug
 
       // Build gallery of unique potions in deck
       const seen = new Set();
@@ -92,6 +110,15 @@ module.exports = {
       const chosenName = result.cardName;
 
       if (ps.potionDeck.indexOf(chosenName) < 0) return;
+      // Krates (Spielgestalter 23.12.2026): auch diese Suche gilt als „search their deck for a card and add it to their hand".
+      const _krates = { pile: 'potionDeck', source: CARD_NAME, searchSpec: { label: 'Potion Deck card', filter: null } };
+      if (await engine.interceptDeckSearch(pi, chosenName, _krates)) {
+        if (!ps._creationLockedNames) ps._creationLockedNames = new Set();
+        for (const n of [chosenName, _krates.erhalten]) if (n) ps._creationLockedNames.add(baseCardName(n));
+        engine.log('alchemic_journal_choose', { player: ps.username, card: _krates.erhalten || chosenName });
+        engine.sync();
+        return true;
+      }
       // W85d (Atta, Al: das Potion Deck zählt als „your deck"): das Aufdecken ist ein Ereignis VOR dem Verschieben — Such-Fenster für den Gegner zuerst, dann Atta; löscht Atta die Karte,
       // kommt sie nie auf die Hand (die Namenssperre gilt trotzdem: gesucht ist gesucht).
       const _ereignis = await engine.aufdeckEreignis(pi, [chosenName], {

@@ -25,6 +25,13 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { deckAusgangGesperrt } = require('./_pfad-shared');
+
+/** Kann der Effekt gerade nichts bewirken? Sie mischt sich ins Deck ihres Besitzers (Hatusbal) und holt den Nachfolger aus dem eigenen Deck (Knight of Kings [B]). */
+function wegGesperrt(engine, inst, pi) {
+  if (deckAusgangGesperrt(engine, pi)) return true;
+  return engine.kartenBesitzerVon(inst) === pi && engine.shuffleBackIntoOwnDeckBlocked(pi);
+}
 const {
   COSMIC_DEPTHS_CREATURES, COSMIC_DEPTHS_ANY,
   changeCounterCardsOnSide, getChangeCounters,
@@ -42,6 +49,7 @@ function totalChangeCountersOnSide(engine, pi) {
 }
 
 module.exports = {
+  shufflesIntoDeckIf: (gs, pi, engine, link) => !!link?.fromBoard && link.cardType === 'CreatureEffect',   // No Retreat!: der aktive Effekt mischt sie selbst ins Deck
   activeIn: ['support'],
   creatureEffect: true,
 
@@ -50,7 +58,7 @@ module.exports = {
     onPlay: async (ctx) => {
       // Self-only — onPlay fires for any played card; gate on this inst.
       if (ctx.playedCard?.id !== ctx.card.id) return;
-      // Must be summoned BY a Cosmic card (literal "Cosmic" in name).
+      // Must be summoned BY a "Cosmic" or "Cosmos" card (Kartentext seit 22.12.2026; „Cosmos" = Argos, the Eye of the Cosmos).
       // The summoning script passes _summonedByCosmic + _summonedBy in
       // hookExtras; we read either as a fallback.
       const byCosmic = ctx._summonedByCosmic
@@ -130,15 +138,10 @@ module.exports = {
       if (_ereignis.geloescht.includes(chosen)) { engine.shuffleDeck(pi); engine.log('life_searcher_search', { player: ps.username, card: chosen, deleted: true }); engine.sync(); return; }
       const _taken_idx = await engine.takeFromPile(ps, 'deck', chosen, { source: CARD_NAME, toHand: true });   // v820: Stapel-Schicht
       if (!_taken_idx) return;
-      const inst = await engine.handZugang(ps, chosen, { von: 'deck', source: CARD_NAME });
+      await engine.handZugang(ps, chosen, { von: 'deck', source: CARD_NAME });   // meldet auch `onCardAddedToHand`
 
       engine._broadcastEvent('deck_search_add', { cardName: chosen, playerIdx: pi });
       engine.log('life_searcher_search', { player: ps.username, card: chosen });
-
-      // Universal tutor signal so other hand-add reactors fire.
-      await engine.runHooks('onCardAddedToHand', {
-        playerIdx: pi, card: inst, cardName: chosen,
-      });
 
       engine.shuffleDeck(pi);
       engine.sync();
@@ -172,6 +175,7 @@ module.exports = {
 
     // Gate: ≥3 Change Counters across cards we control.
     if (totalChangeCountersOnSide(engine, pi) < 3) return false;
+    if (wegGesperrt(engine, inst, pi)) return false;
 
     // ★ W64a (Al, 23.10.2026): „… into the same Support Zone this Creature occupied" — liegt die Life-Searcher in einer geteilten Zone (Alice-Stapel),
     // wäre die Zone nach dem Zurückmischen nicht frei: sie ist für diesen Effekt kein legales Ziel (nicht aktivierbar, nichts bezahlt).
@@ -211,6 +215,7 @@ module.exports = {
     if (!sps) return false;
 
     if (totalChangeCountersOnSide(engine, pi) < 3) return false;
+    if (wegGesperrt(engine, inst, pi)) return false;
     if (!engine.zoneFreiNachKostenzahlung(seite, inst.heroIdx, inst.zoneSlot, inst)) return false;   // W64a: Alice-Stapel kein Ziel (s. canActivateCreatureEffect)
 
     const cardDB = engine._getCardDB();
@@ -249,6 +254,9 @@ module.exports = {
 
     // ── Phase 1: Remove Life-Searcher from board, fire onCardLeaveZone,
     //             shuffle into deck ─────────────────────────────────
+    // Homecoming: sie geht auf die Hand statt ins Deck — nichts wurde zurückgemischt, also kommt auch keine Karte an ihren Platz.
+    if (await engine.sonderwegHeimgeholt(inst, { toZone: 'deck', source: { name: CARD_NAME, owner: pi }, sourceOwner: pi })) { engine.sync(); return true; }
+
     engine.zoneEntnehmen(sps, sameHero, sameSlot, CARD_NAME);
 
     // Suppress damage-number for the disappearing creature.

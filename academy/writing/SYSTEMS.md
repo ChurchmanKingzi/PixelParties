@@ -98,7 +98,7 @@ Keine eigenen Szenen (Daten/Helfer).
 
 ══════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════════ LADDER-MODUL (geschlossen). Story-Autoren müssen diese Datei NICHT lesen. Schnittstelle für Story-Dateien: STORY.ladder.rank(s, id) Zeile einer Figur (oder "rowan") STORY.ladder.my(s) Rowans Zeile
 
-Szenen (271): `ladref_open_zeynep` `ladref_talk_zeynep` `ladref_open_lucas` `ladref_talk_lucas` `ladref_open_tavita` `ladref_talk_tavita` `ladref_open_sebastian` `ladref_talk_sebastian` `ladref_open_imara` `ladref_talk_imara` `ladref_open_thandi` `ladref_talk_thandi` `ladref_open_dom` `ladref_talk_dom` `ladref_open_tariq` `ladref_talk_tariq` `ladref_open_baraka` `ladref_talk_baraka` `ladref_open_pilar` `ladref_talk_pilar` `ladref_open_hana` `ladref_talk_hana` `lad_kiri` `ladr_play_saoirse` `ladr_saoirse` … +246
+Szenen (274): `ladref_open_zeynep` `ladref_talk_zeynep` `ladref_open_lucas` `ladref_talk_lucas` `ladref_open_tavita` `ladref_talk_tavita` `ladref_open_sebastian` `ladref_talk_sebastian` `ladref_open_imara` `ladref_talk_imara` `ladref_open_thandi` `ladref_talk_thandi` `ladref_open_dom` `ladref_talk_dom` `ladref_open_tariq` `ladref_talk_tariq` `ladref_open_baraka` `ladref_talk_baraka` `ladref_open_pilar` `ladref_talk_pilar` `ladref_open_hana` `ladref_talk_hana` `lad_kiri` `ladr_play_saoirse` `ladr_saoirse` … +249
 
 ## `60-hookup-haunting.js`
 
@@ -288,7 +288,7 @@ Keine eigenen Szenen (Daten/Helfer).
 
 ## `92-farewell-lines.js`
 
-Abschiedszeilen je Figur für das geschlossene Modul 92-farewell.js (Abschied bei Zeitschwelle). Story-Autoren müssen diese Datei NICHT lesen. Format: id: { to: [3 Zeilen mit {to} = Zielwendung samt Präposition: „home“, „to bed“, „to the Library“, „back to my room“ …], plain: [2 ohne Ziel], duel: [1 nach einem Duell im selben Gespräch] }. Neue Figuren: hier einen Eintrag in ihrer Stimme anlegen.
+Abschiedszeilen je Figur für das geschlossene Modul 92-farewell.js (Abschied bei Zeitschwelle). Story-Autoren müssen diese Datei NICHT lesen. Format: id: { to: [3 Zeilen mit {to} = Zielwendung samt Präposition: „home“, „to bed“, „to the Library“, „back to my room“ …], plain: [2 ohne Ziel], duel: [1 nach einem Duell im selben Gespräch, passend zu Sieg wie Niederlage] }. {to} nur in der Rede („back…
 
 Keine eigenen Szenen (Daten/Helfer).
 
@@ -444,15 +444,21 @@ Szenen (170): `trade_do` `trade_post` `trade_k_inya` `trade_k_willas` `trade_k_a
 
 ## `96-travel.js`
 
-REISEN AUF DER INSEL (Runde 7, Spielgestalter 6.12.2026): „Quick Travel … an eine kleine Quest und einen NPC samt Ort binden“; „Das Stempelheft … für alle Orte auf der Insel, dafür wird die Default-Schnellreise rausgenommen … nur draußen, nur außerhalb von Cutscenes/wichtigen Ereignissen, und nur, wenn der Karren verfügbar ist.“ Die Inselkarte ist nur noch Ansicht (_tail.html openMap,
+REISEN AUF DER INSEL (Runde 7, Spielgestalter 6.12.2026): „Quick Travel … an eine kleine Quest und einen NPC samt Ort binden“; „Das Stempelheft … für alle Orte auf der Insel, dafür wird die Default-Schnellreise rausgenommen … nur draußen, nur außerhalb von Cutscenes/wichtigen Ereignissen, und nur, wenn der Karren verfügbar ist.“ (Verfügbar ist er seit dem 22.12.2026 fast immer, siehe 2.) Die Inse…
 
-Szenen (7): `dprize_petra` `dprize_wilf` `talk_petra_day2` `talk_wilf_day2` `lw_hob` `lw_dunstan` `cart_ride`
+Szenen (6): `dprize_petra` `dprize_wilf` `talk_petra_day2` `talk_wilf_day2` `cart_finn_meet` `cart_ride`
 
 ## `96-travelers.js`
 
 DURCHREISENDE (Runde 7, Spielgestalter 6.12.2026): „Statt einen festen Platz zu haben, wo ein Gegner sitzt, wäre eine Reihe von Plätzen, wo täglich insgesamt *mindestens ein Gegner* sitzt, besser. Der Pool muss dann natürlich relativ groß sein.“ · POOL: 32 Reisende (je einer pro Deck der Freitags-Drafts, public/campaign/decks/academy_fnd_*.txt; Stärke = Stufe des Decks:
 
 Szenen (33): `trav_hendrik` `trav_meena` `trav_bertil` `trav_cyril` `trav_mei` `trav_juniper` `trav_quentin` `trav_rufus` `trav_odile` `trav_kasimir` `trav_winifred` `trav_matthias` `trav_peg` `trav_zsofia` `trav_cuthbert` `trav_lotte` `trav_pascal` `trav_dag` `trav_linfeng` `trav_hester` `trav_heinrich` `trav_rosa` `trav_sven` `trav_nesta` `trav_celeste` … +8
+
+## `96-wilf-spares.js`
+
+═══════════════ GESCHLOSSENES MODUL: „The Spares Box“ (Wilfs großer Auftrag; Lohn: Jahreskarte für den Inselkarren) ═══════════════ Spielgestalter 22.12.2026: „Später kann man bei ihm eine Mission annehmen, um ihm einen Gefallen zu tun (z. B. Ersatzteile für ihn zu besorgen, aber NICHT den Karren zu reparieren, der ja immer funktionieren soll), was dauerhaft diese Kosten entfernt, quasi eine
+
+Szenen (3): `wsp_ash` `wsp_oak` `wsp_wagon`
 
 ## `99y-ladder-terraces.js`
 

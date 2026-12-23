@@ -17,6 +17,7 @@
 //   nm_last_cart 21:10–21:30 in der Stadt: der letzte Karren ab Main Street. Mitfahren (nm_cart_home) oder bleiben.
 //   nm_missed    ab 21:31 in der Stadt, ohne Karren: Fußweg über die Hafenstraße, Tor zu, Tavita mit der Laterne am
 //                Pförtchen: keine Ausgangssperre (Spielgestalter 6.12.2026), seine eine freie Warnung gilt dem Heimweg allein im Dunkeln (tavita_habit „First one’s free“); keine Suppe mehr.
+//                Mit Island Pass alternativ der Nachtkarren (Finnian Roe, 96-travel.js; 10 SC): ohne Fußweg keine Warnung.
 //   nm_soup      nach dem Karren, 21:45–22:30 in Mamas Küche: „If you are on it, there is soup“ (talk_odalys_town).
 // Figuren: die Gesprächsdateien setzen den Markt (18:00–21:30). Hier nur: Teobalt mit dem Buch am Tor (21:40–22:00, nach dem
 //   Karren; wer zu Fuß vor zehn ankommt, bekommt „You came back on foot“) und Tavita am Tor (nach nm_missed; Ankunft frühestens
@@ -32,11 +33,15 @@ const MT = (id) => (s) => !!(s.flags || {})["met_" + id];
 const CAP1 = (x) => x.charAt(0).toUpperCase() + x.slice(1);
 const AND = (...f) => (s) => f.every(g => g(s));
 const ME = (text) => ({ say: "rowan", text });
+const NOT = (f) => (s) => !f(s);
+const ROUTE = (id) => (s) => !!(STORY.romance && STORY.romance.route(s) === id);   // Partnerin seit dem Mixer (42b-romance-route.js)
 const TOWN = ["night_market", "main_street", "harbor", "bar", "arcade", "cafe", "card_shop", "fish_market", "pawn_shop", "boutique", "inn"];
 const IN_TOWN = (s) => TOWN.indexOf(s.location) >= 0;
-const AL = { livvie: "Girl in a big apron", mika: "Young woman with teal hair", tomi: "Boy with a ledger", inya: "Small girl with a rabbit", marit: "Girl with a lantern",
+const AL = { livvie: "Girl in a big apron", mika: "Young woman with teal hair", tomi: "Boy with a ledger", inya: "Small girl with a rabbit", marit: "Girl with a lantern", fiona: "Girl in black lace",
   cas: "Boy with a microphone", ed: "Boy in a battered hat", pippa: "Girl lying on the cobbles", trixie: "Girl looking up", nathan: "Nathan", teobalt: "Boy with a clipboard",
   tavita: "Huge boy with a lantern badge", odalys: "Woman with a wooden spoon", sammy: "Boy in a long black coat" };
+// Fahrpreis des Inselkarrens (96-travel.js; mit Jahreskarte nichts)
+const NIGHTFARE = (s) => { try { return STORY.travel.fare(s); } catch (e) { return 10; } };
 const SAY = (id, text, o) => Object.assign({ say: id, alias: AL[id], text }, o || {});
 const clk = (m) => { const h = Math.floor(m / 60) % 24, mm = m % 60, H = h % 12 || 12; return H + (mm ? ":" + (mm < 10 ? "0" : "") + mm : " o'clock"); };
 
@@ -119,7 +124,7 @@ scene("nm_band", {
   steps: [
     { flag: "nm_band_done" },
     { text: "The brass band has settled the argument: four players, three tunes, and they intend to get through all three as often as possible. Under the lanterns Pippa is lying flat on her back on the cobbles with the camera pointed straight up, and people step politely over her." },
-    { text: "At the ring-toss stall a small crowd has gathered round [[inya|a small dark-haired girl]] who is throwing wooden rings at a field of bottles with the expression of someone settling a debt. [[tomi|The boy with the ledger]] is taking bets on her." },
+    { text: "At the ring-toss stall a small crowd has gathered round [[inya|a small girl with mint-green hair]] who is throwing wooden rings at a field of bottles with the expression of someone settling a debt. [[tomi|The boy with the ledger]] is taking bets on her." },
     SAY("tomi", "\"Inya at evens to take the rabbit. The rabbit is the big prize. Nobody's had the rabbit tonight.\""),
     { choice: [
       { text: "Put ten Smug Coins on Inya.", when: (s) => (s.coins || 0) >= 10, steps: [
@@ -138,13 +143,31 @@ scene("nm_band", {
         { flag: "nm_rings" }, AFF("inya", 1, "Took my advice on the rings")] },
       { text: "Lie down on the cobbles next to Pippa.", steps: [
         { text: "You lie down beside her. From underneath, the lanterns are a ceiling of paper moons, swaying a little, and the band sounds further away." },
-        SAY("pippa", "\"Oh!\" She doesn't lower the camera. \"Hello. Don't move. You're in the corner of this one.\""),
+        { when: NOT(ROUTE("pippa")), ...SAY("pippa", "\"Oh!\" She doesn't lower the camera. \"Hello. Don't move. You're in the corner of this one.\"") },
+        { when: ROUTE("pippa"), ...SAY("pippa", "\"I knew that was you. You lie down very carefully.\" She doesn't lower the camera, but she comes across the cobbles sideways until her shoulder is against yours. \"Don't move. You're in the corner of this one. I want you in the corner of this one.\"") },
         PHOTO("nm_pippa_cobbles", "The Night Market's lanterns from below, with the edge of Rowan's shoulder in one corner", { who: ["rowan"] }),
         AFF("pippa", 1, "Lay down on the cobbles with me")] },
       { text: "Watch.", steps: [
         { text: "Inya wins the rabbit with her last ring, and refuses to look pleased about it. Tomi pays out with a sigh, as if it were his own money, which it partly is." },
         WITNESS(["rowan", "tomi"], "inya_x_plush_rabbit")] }
     ] },
+    // Partnerin (STORY.romance), am Abend nach dem Mixer
+    { when: ROUTE("inya"), text: "When the crowd has thinned, Inya comes straight across the yard with a plush rabbit nearly as big as her head and pushes it into your arms, ears first." },
+    { when: ROUTE("inya"), ...SAY("inya", "\"Hold him. I need both hands. I'm winning Livvie a teapot.\" She looks at the two of you, the rabbit and you, for slightly too long. \"That's not a present. That's custody. I want him back at the cart.\"") },
+    { when: ROUTE("inya"), ...LEARN("inya_x_plush_rabbit") },
+    { when: ROUTE("fiona"), show: "fiona" },
+    { when: ROUTE("fiona"), text: "Under two hundred lanterns there is one black parasol. It comes through the crowd at a walk, and the crowd makes room for it, and it stops when you are in its shade." },
+    { when: ROUTE("fiona"), ...SAY("fiona", "\"Rowan Vance. Hold this.\" A paper bag, with a candle in it. \"The man guaranteed it for nine hours. I told him that nothing is. We parted on excellent terms.\"") },
+    { when: ROUTE("fiona"), choice: [
+      { text: "Offer her your arm.", steps: [
+        { text: "You offer her your arm. She inspects the angle of it, finds it correct, and takes it. You do one entire round of the yard like that, at the pace of a very small procession, and nobody dares to sell you anything." },
+        AFF("fiona", 1, "Offered his arm, correctly") ] },
+      { text: "\"Too many lanterns for you?\"", steps: [
+        ME("\"Too many lanterns for you?\""),
+        SAY("fiona", "\"Considerably.\" The parasol tips back a little, and all that yellow light comes in under it. \"I find they improve you. I shall bear it for one round of the yard.\"") ] }
+    ] },
+    { when: ROUTE("fiona"), text: "At the skewer stall a voice shouts \"FI! Cart's filling up, love!\" Fiona closes her eyes for a moment. Then she takes back the candle, and presses your fingers once through the paper before she goes." },
+    { when: ROUTE("fiona"), exit: "fiona" },
     { time: 20 }
   ]
 });
@@ -160,6 +183,8 @@ scene("nm_far_end", {
     WITNESS(["rowan", "marit", "cas", "tomi"], "ed_x_fortune"),
     { text: "Then [[marit|a girl with a lantern]] comes out, and for nearly ten seconds says nothing at all. Then she buys a second lantern from the next stall, holds it up, and is Marit again." },
     SAY("marit", "\"*Tragically* vague.\" Delighted. \"She was magnificent. I want her at my funeral.\""),
+    { when: ROUTE("marit"), text: "She looks round, finds you in the crowd, and hangs the second lantern over your fingers by its wire." },
+    { when: ROUTE("marit"), ...SAY("marit", "\"The lead has to carry a *light!* It's in every play ever written!\" Then she stops, and it's only her. \"I'd bought it before I'd thought about it. I just wanted there to be two.\"") },
     WITNESS(["rowan", "ed", "cas", "tomi"], "marit_x_deck_reading"),
     SAY("cas", "\"I'm not going in.\" [[cas|The boy with the microphone]], very quietly, off air. \"What if she says something I can't describe?\""),
     WITNESS(["rowan", "marit"], "cas_x_afraid_of_reading"),
@@ -186,11 +211,11 @@ scene("nm_last_cart", {
     { when: F("nm_cart_home"), end: true },
     { when: (s) => s.location !== "main_street", goto: "main_street", travel: 4 },
     { text: "Up the hill the church clock is working itself up to the half hour. All over the market people look at the backs of their hands." },
-    { text: "At the bottom of Main Street the last cart is waiting under a lamp: two benches, a canvas roof, the tractor ticking. The porter stands at the tailboard with the sign-out book, reading names aloud in the voice of a man who has done this every Saturday for thirty years." },
+    { text: "At the bottom of Main Street the last cart is waiting under a lamp: two benches, a canvas roof, the tractor ticking. The porter stands at the tailboard with a copy of the sign-out page, reading names aloud in the voice of a man who has done this every Saturday for thirty years." },
     { choice: [
       { text: "Get on the last cart.", steps: [
         { run: (s) => { if (s.minutes < HM(21, 30)) s.minutes = HM(21, 30); } },
-        { text: "Half past nine. Nathan is asleep against Ed's shoulder with a paper bag of fried dough in his lap. Trixie sits with her head tipped right back, watching the moths go round the cart lamp. Inya has the rabbit on her knee and is not discussing it." },
+        { text: "Nearly half past nine. Nathan is asleep against Ed's shoulder with a paper bag of fried dough in his lap. Trixie sits with her head tipped right back, watching the moths go round the cart lamp. Inya has the rabbit on her knee and is not discussing it." },
         { text: "At twenty-nine minutes past, Livvie comes round the corner at a run, apron rolled under her arm, and swings up onto the tailboard as the tractor moves." },
         SAY("livvie", "\"Thirty minutes. Four streets.\" Breathless, and quite pleased. \"I said I'd timed it.\""),
         SAY("tomi", "\"Forty-one out, forty-one back.\" Tomi, counting heads against his ledger. \"Assuming Nathan counts as one. He's arguable.\""),
@@ -222,7 +247,9 @@ scene("nm_missed", {
         { time: 35 }] },
       { text: "Take the shore path. It looks shorter.", steps: [
         { text: "It is shorter on paper. In the dark it is rocks, then wet sand, then rocks again, and once a wave you did not see comes all the way up to your knees. You arrive with one shoe full of the sea." },
-        { flag: "nm_shore_path" }, { time: 30 }] }
+        { flag: "nm_shore_path" }, { time: 30 }] },
+      { text: "Wave for Wilf's night cart. (10 Smug Coins)", when: (s) => !!s.flags.pass_got && (s.coins || 0) >= NIGHTFARE(s), steps: [
+        { run: (s) => { s.coins = Math.max(0, (s.coins || 0) - NIGHTFARE(s)); } }], goto: "nightcart" }
     ] },
     { goto: "main_gate", travel: 0 },
     { when: (s) => s.minutes < HM(22, 0), run: (s) => { s.minutes = HM(22, 4); } },
@@ -252,6 +279,26 @@ scene("nm_missed", {
     ] },
     { flag: "nm_gate_warned" }, LEARN("rowan_x_missed_cart"),
     NOTE("tavita", "Let you in at the small door after you missed the last cart from the Night Market and walked home alone in the dark: no slip for the hour, but your one free warning for the road. He remembers who has had theirs."),
+    { time: 5 },
+    { end: true },
+    // Nachtkarren (96-travel.js: Finnian Roe fährt 21–24 Uhr): kein Fußweg, darum auch keine Warnung für den Weg
+    { label: "nightcart" },
+    { when: NF("cart_night_met"), scene: "cart_finn_meet" },
+    { when: F("cart_night_met"), say: "finnian", text: "\"Up you come! Mind the jars. Half the town's just gone up the hill on a tractor, and you waited for the good cart.\"" },
+    { fx: async () => { try { await STORY.travel.anim(); } catch (e) {} } },
+    { time: 20 },
+    { goto: "main_gate", travel: 0 },
+    { when: (s) => s.minutes < HM(22, 0), run: (s) => { s.minutes = HM(22, 4); } },
+    { text: "The gate is shut, both towers dark. Drone stops in front of it as if somebody had moved it there to annoy him. Behind the bars a brass storm lantern comes swinging down the avenue, carried by somebody very large." },
+    { show: "tavita" },
+    { when: NF("met_tavita"), text: "[[tavita|A huge boy with a lantern badge]] lifts the lantern, looks at the cart, looks at you, and unlocks the small door in the big one." },
+    { when: MT("tavita"), text: "Tavita lifts the lantern, looks at the cart, looks at you, and unlocks the small door in the big one." },
+    SAY("tavita", "\"Have you eaten?\" He waits for a real answer. Then he nods to Finnian. \"You took the cart. Good. Nobody should walk that road alone at night.\""),
+    LEARN("tavita_x_have_you_eaten"),
+    { when: NF("met_tavita"), say: "tavita", alias: AL.tavita, text: "\"Tavita. Head proctor. Big gate shuts at ten, the small door is mine. No slip for coming home late. You are grown.\"" },
+    MET("tavita", "Tavita Leota"),
+    { text: "Finnian passes a jar of honey through the bars without being asked. Tavita puts it in his coat without being surprised." },
+    SAY("tavita", "\"Bed.\" He holds the door until you are through it. \"Mama's kitchen is dark. She waited.\""),
     { time: 5 }
   ]
 });
@@ -267,7 +314,10 @@ scene("nm_soup", {
     SAY("odalys", "\"Now. What did you buy? Show me. I will tell you how much you were robbed.\""),
     { when: F("nm_printing"), text: "You show her the card in the knitting script. She holds it at arm's length, then up to the light, then gives it back." },
     { when: F("nm_printing"), say: "odalys", text: "\"Six? For a card you cannot read?\" A pause. \"Good. That is cheap for a secret.\"" },
-    { when: NF("nm_printing"), say: "odalys", text: "\"Nothing? A sensible boy.\" She sounds very slightly disappointed. \"Next time bring me back a lime from the green stall. Not from the man with the hat.\"" },
+    // talk_odalys_limes: Er hat morgens gefragt, ob sie etwas braucht (talk_odalys_town, 93-talk-g7.js); Limetten gibt es nicht zu kaufen
+    { when: AND(F("nm_printing"), F("talk_odalys_limes")), say: "odalys", text: "\"And my limes?\" She looks at your empty hands and lifts the ladle before you can speak. \"I know. The lanterns. Next Saturday.\"" },
+    { when: AND(NF("nm_printing"), F("talk_odalys_limes")), say: "odalys", text: "\"Nothing? And my limes?\" She looks at your empty hands and lifts the ladle before you can speak. \"I know. The lanterns. Everybody forgets a lime for a lantern. Next Saturday.\"" },
+    { when: AND(NF("nm_printing"), NF("talk_odalys_limes")), say: "odalys", text: "\"Nothing? A sensible boy.\" She sounds very slightly disappointed. \"Next time bring me back a lime from the green stall. Not from the man with the hat.\"" },
     LEARN("odalys_x_limes"), AFF("odalys", 1, "Came back on the cart"),
     { time: 15 }
   ]
@@ -304,7 +354,7 @@ function put(lid, map, id, spot, sc, open) {
   objs.push({ id: key + "_m", sprite: id, scene: sc, spot: [map, spot[0], spot[1]], free: true, label: name, when: (s) => !!open(s) && !!(s.flags || {})["met_" + id] });
 }
 scene("nm_fig_teobalt", { steps: [
-  { say: "teobalt", alias: AL.teobalt, text: (s) => (!s.flags.nm_cart_home && !s.flags.nm_town_day6 && !s.flags.nm_lanterns_done) ? "\"Forty-one out.\" He checks the page. \"You weren't one of them. Then you're already home, and I don't need to count you.\"" : s.flags.nm_cart_home ? "\"Forty-one out. Forty-one back, nearly.\" He looks down the road. \"I'll wait till ten. Somebody always runs.\"" : "\"You came back on foot.\" He writes it down. \"I'm only counting. Tavita's the one who minds.\"" },
+  { say: "teobalt", alias: AL.teobalt, text: (s) => (!s.flags.nm_cart_home && !s.flags.nm_town_day6 && !s.flags.nm_lanterns_done) ? "\"Forty-one out.\" He checks the page. \"You weren't one of them. Then you're already home, and I don't need to count you.\"" : s.flags.nm_cart_home ? "\"Forty-one out. Forty-one back.\" He looks down the road. \"I'll wait till ten anyway. It says ten on the notice.\"" : "\"You came back on foot.\" He writes it down. \"I'm only counting. Tavita's the one who minds.\"" },
   { time: 2 }] });
 scene("nm_fig_tavita", { steps: [
   { say: "tavita", alias: AL.tavita, text: "\"Bed.\" Not unkindly. The lantern swings on toward the Quad. \"Everyone on my list in their own bed by morning. You are on my list.\"" },

@@ -40,8 +40,9 @@
 /** HP = Schaden je Biomancy-Stufe. Kartentext: Lv1 40 / Lv2 60 / Lv3 80. */
 const TOKEN_STATS = { 1: 40, 2: 60, 3: 80 };
 
-/** Wieviele Zonen hat ein Held? Engineweit 3. */
+/** Grundzahl der Support Zones je Held. Der Token ist eine Creature: Zusatzzonen (Gigalopolis, Flying Island) zählen mit (`slotZahl`). */
 const SUPPORT_SLOTS = 3;
+const slotZahl = (engine, seite, heroIdx) => Math.max(SUPPORT_SLOTS, engine?.gs?.players?.[seite]?.supportZones?.[heroIdx]?.length || 0);
 
 /** Stufe auf 1-3 klemmen und die Kennzahlen dazu liefern. */
 function tokenStatsForLevel(level) {
@@ -91,8 +92,8 @@ function biomancyLevelOf(engine, pi, heroIdx) {
 function freeSupportSlots(engine, pi, heroIdx) {
   const zones = engine?.gs?.players?.[pi]?.supportZones?.[heroIdx] || [[], [], []];
   const out = [];
-  for (let z = 0; z < SUPPORT_SLOTS; z++) {
-    if (((zones[z] || []).length) === 0) out.push(z);
+  for (let z = 0; z < slotZahl(engine, pi, heroIdx); z++) {
+    if (engine?.supportSlotBelegt ? !engine.supportSlotBelegt(pi, heroIdx, z) : (zones[z] || []).length === 0) out.push(z);
   }
   return out;
 }
@@ -107,7 +108,7 @@ function teilbareSlots(engine, pi, feld, heroIdx, tokenName) {
   const { canShareInto } = require('./_alice-shared');
   const zones = engine?.gs?.players?.[feld]?.supportZones?.[heroIdx] || [];
   const out = [];
-  for (let z = 0; z < SUPPORT_SLOTS; z++) {
+  for (let z = 0; z < slotZahl(engine, feld, heroIdx); z++) {
     if ((zones[z] || []).length > 0 && canShareInto(engine, pi, heroIdx, z, tokenName, feld)) out.push(z);
   }
   return out;
@@ -151,9 +152,9 @@ function vorschauSlot(engine, pi, feld, heroIdx, tokenName) {
   const frei = (z) => !engine.supportSlotBelegt(feld, heroIdx, z);
   try {
     const { canShareInto } = require('./_alice-shared');
-    for (let z = 0; z < SUPPORT_SLOTS; z++) if (!frei(z) && canShareInto(engine, pi, heroIdx, z, tokenName, feld)) return z;
+    for (let z = 0; z < slotZahl(engine, feld, heroIdx); z++) if (!frei(z) && canShareInto(engine, pi, heroIdx, z, tokenName, feld)) return z;
   } catch { /* keine Teilung */ }
-  for (let z = 0; z < SUPPORT_SLOTS; z++) if (frei(z)) return z;
+  for (let z = 0; z < slotZahl(engine, feld, heroIdx); z++) if (frei(z)) return z;
   return -1;
 }
 
@@ -176,7 +177,7 @@ async function placeBiomancyToken(engine, pi, heroIdx, potionName, level, opts =
     });
     engine.sync();   // Stapel −1; der Token steht noch NICHT in der Zone
     await engine._delay(opts.flugMs ?? 700);
-    const platz = engine.safePlaceInSupport(potionName, feld, heroIdx, slot, feld !== pi ? { controller: pi } : {});
+    const platz = engine.safePlaceInSupport(potionName, feld, heroIdx, slot, { alsCreature: true, ...(feld !== pi ? { controller: pi } : {}) });
     if (!platz) {   // Zone unterwegs belegt: die Potion bleibt, wo sie war (im Stapel)
       if (weg) engine.returnToPile(opts.vonStapel, 'deleted', potionName);
       engine.sync();
@@ -194,7 +195,7 @@ async function placeBiomancyToken(engine, pi, heroIdx, potionName, level, opts =
     return { inst: tokenInst, slot: actualSlot };
   }
   const placeResult = engine.safePlaceInSupport(potionName, feld, heroIdx, opts.slot ?? -1,
-    feld !== pi ? { controller: pi } : {});
+    { alsCreature: true, ...(feld !== pi ? { controller: pi } : {}) });
   if (!placeResult) return null;
   const { inst, actualSlot } = placeResult;
 

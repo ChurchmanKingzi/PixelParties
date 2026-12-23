@@ -20,6 +20,7 @@ Zuschau- und Danach-Szenen für alle Tische der Runde 3 (viele alternative Paaru
 - Feste Kernpaarungen u. a. Rana–Tomi (Rana gewinnt), Inya–Nathan (Inya gewinnt), Georgie–Branden (Georgie gewinnt, „Don't SAY sorry! That's TEN!“), Junho–Teobalt (letzter Tisch: „Park, one. Fullington, nothing.“).
 - Tomi bei Rana: „Market research.“ Rana schneidet wieder drei Karten (`rana_x_cuts_three`).
 - Georgies Spiel über `pl_hana` erreichbar.
+- Paare ohne eigene Szene (Runde 2 und 3): zwei Sätze aus dem Spielhabitus je Figur (`HABIT`, 47-placement-afternoon.js).
 
 ## Ton
 Wie Pause 1 und 2, letzte Spannung.
@@ -30,7 +31,7 @@ Wie Pause 1 und 2, letzte Spannung.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (53, zusammen ~1123 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (53, zusammen ~580 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `plw3_noor-pippa` — 47-placement-afternoon.js · ~11 Wörter
 - `plw3_cas-ed` — 47-placement-afternoon.js · ~15 Wörter
 - `plw3_victoria-eloise` — 47-placement-afternoon.js · ~19 Wörter
@@ -41,36 +42,36 @@ Wie Pause 1 und 2, letzte Spannung.
 - `plw3_eberhart-sunny` — 47-placement-afternoon.js · ~0 Wörter
 - `plw3_junho-teobalt` — 47-placement-afternoon.js · ~15 Wörter
 - `plw3_gideon-mikoto` — 47-placement-afternoon.js · ~0 Wörter
-- `plw3_tobias-livvie` — 47-placement-afternoon.js · ~11 Wörter
-- `plw3_jessica-freddie` — 47-placement-afternoon.js · ~18 Wörter
-- `plw3_anni-hedda` — 47-placement-afternoon.js · ~11 Wörter
-- `plw3_sammy-trixie` — 47-placement-afternoon.js · ~18 Wörter
-- `plw3_magnus-dmitri` — 47-placement-afternoon.js · ~11 Wörter
-- `plw3_leona-baylee` — 47-placement-afternoon.js · ~18 Wörter
-- `plw3_freya-fiona` — 47-placement-afternoon.js · ~23 Wörter
-- `plw3_freya-baylee` — 47-placement-afternoon.js · ~18 Wörter
-- `plw3_magnus-maisie` — 47-placement-afternoon.js · ~11 Wörter
-- `plw3_fiona-maisie` — 47-placement-afternoon.js · ~18 Wörter
-- `plw3_fiona-freddie` — 47-placement-afternoon.js · ~11 Wörter
-- `plw3_maisie-fiona` — 47-placement-afternoon.js · ~18 Wörter
-- `plw3_inya-freya` — 47-placement-afternoon.js · ~11 Wörter
-- `plw3_leona-freya` — 47-placement-afternoon.js · ~23 Wörter
-- `plw3_fiona-livvie` — 47-placement-afternoon.js · ~18 Wörter
-- `plw3_jessica-pippa` — 47-placement-afternoon.js · ~11 Wörter
-- `plw3_maisie-anni` — 47-placement-afternoon.js · ~23 Wörter
-- `plw3_anni-sammy` — 47-placement-afternoon.js · ~11 Wörter
-- `plw3_anni-trixie` — 47-placement-afternoon.js · ~23 Wörter
-- `plw3_freya-jessica` — 47-placement-afternoon.js · ~11 Wörter
-- `plw3_freya-maisie` — 47-placement-afternoon.js · ~18 Wörter
-- `plw3_freya-noor` — 47-placement-afternoon.js · ~11 Wörter
-- `plw3_freya-tobias` — 47-placement-afternoon.js · ~18 Wörter
-- `plw3_maisie-hedda` — 47-placement-afternoon.js · ~18 Wörter
-- `plw3_maisie-sammy` — 47-placement-afternoon.js · ~18 Wörter
-- `plw3_maisie-trixie` — 47-placement-afternoon.js · ~11 Wörter
-- `plw3_inya-fiona` — 47-placement-afternoon.js · ~11 Wörter
-- `plw3_leona-fiona` — 47-placement-afternoon.js · ~23 Wörter
-- `plw3_maisie-jessica` — 47-placement-afternoon.js · ~23 Wörter
-- `plw3_maisie-noor` — 47-placement-afternoon.js · ~23 Wörter
+- `plw3_tobias-livvie` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_jessica-freddie` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_anni-hedda` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_sammy-trixie` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_magnus-dmitri` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_leona-baylee` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_freya-fiona` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_freya-baylee` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_magnus-maisie` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_fiona-maisie` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_fiona-freddie` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_maisie-fiona` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_inya-freya` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_leona-freya` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_fiona-livvie` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_jessica-pippa` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_maisie-anni` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_anni-sammy` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_anni-trixie` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_freya-jessica` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_freya-maisie` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_freya-noor` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_freya-tobias` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_maisie-hedda` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_maisie-sammy` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_maisie-trixie` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_inya-fiona` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_leona-fiona` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_maisie-jessica` — 47-placement-afternoon.js · ~0 Wörter
+- `plw3_maisie-noor` — 47-placement-afternoon.js · ~0 Wörter
 - … und 13 weitere (siehe `covers`)
 
 **Auslöser:**
@@ -180,4 +181,6 @@ Wie Pause 1 und 2, letzte Spannung.
 - `pl_georgie_bench` → `pl_r1_watch` (Tag 1, „Pause 1: Zuschauen an den Tischen“), `pl_r2_watch` (Tag 1, „Pause 2: Zuschauen an den Tischen“), `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“), Logik in 47-placement-afternoon.js
 - weiß `georgie_x_placement` („She went 3–0 in the placements.“) → Freetime pippa
 - weiß `branden_4` („He has asked Georgie for a game at every nationals since he was eight…“) → `pl_r1_opponents` (Tag 1, „Pause 1: Gespräche vor den Domes“), Freetime branden
+- `pla3_georgie-branden` → `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“)
+- `pla3_ashton-viktor` → `pl_r3_opponents` (Tag 1, „Pause 3 und danach: Gespräche“)
 <!-- GEN:END -->

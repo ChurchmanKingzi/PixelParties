@@ -36,14 +36,9 @@
 //    (whoever fired Powder Keg from hand) — so
 //    the corpse routes to THEIR discard pile per
 //    the engine's standard discard-routing rule.
-//    Overwritten after `summonCreatureWithHooks`
-//    returns; any hooks that fired during
-//    placement saw the default (= owner). Powder
-//    Keg has 1 HP and could theoretically die
-//    inside its own placement hook chain, but no
-//    placement hook in the codebase damages a
-//    freshly-placed Creature, so this is a
-//    theoretical edge only.
+//    Stamped before the placement hooks (`_vorHooks`),
+//    so a Keg that dies inside its own placement
+//    windows already routes correctly.
 //
 //  Death payload
 //  ─────────────
@@ -59,7 +54,7 @@
 //  aggressor rather than the host opponent.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, kreaturZonenZahl } = require('./_hooks');
 const { opponentOfGs } = require('./_opp');
 
 const CARD_NAME = 'Powder Keg';
@@ -97,7 +92,7 @@ function getOppPlacementTargets(gs, pi) {
       if (kontrolle !== oppIdx) continue;
       const supZones = sidePs.supportZones?.[hi] || [];
       const freeSlots = [];
-      for (let si = 0; si < 3; si++) {
+      for (let si = 0; si < kreaturZonenZahl(supZones); si++) {
         if ((supZones[si] || []).length === 0) freeSlots.push(si);
       }
       if (freeSlots.length === 0) continue;
@@ -217,7 +212,7 @@ module.exports = {
       let payoff = 0;
       let count = 0;
       let freeSlots = 0;
-      for (let si = 0; si < 3; si++) {
+      for (let si = 0; si < kreaturZonenZahl(supZones); si++) {
         const slot = supZones[si] || [];
         if (slot.length === 0) { freeSlots++; continue; }
         for (const cn of slot) {
@@ -276,7 +271,7 @@ module.exports = {
     } else {
       freeSlot = -1;
       const supZones = hostPs.supportZones?.[hostHeroIdx] || [];
-      for (let si = 0; si < 3; si++) {
+      for (let si = 0; si < kreaturZonenZahl(supZones); si++) {
         if ((supZones[si] || []).length === 0) { freeSlot = si; break; }
       }
     }
@@ -303,7 +298,10 @@ module.exports = {
       // in `summonCreatureWithHooks` (Als Ruling 17.8.): eine Artifact Creature
       // darf nur von sich selbst platziert werden, nie von einem fremden Effekt
       // als Creature beschworen. Powder Keg IST diese eine Stelle.
-      { source: CARD_NAME, isPlacement: true, crossSidePlacement: true, selfPlacement: true },
+      // `controller`: ein eigener, vom Gegner übernommener Held liegt auf MEINER Brettseite; die Zone füllt trotzdem der Gegner. `_equipAnleger`: gelegt hat das Fass der Spieler.
+      { source: CARD_NAME, isPlacement: true, crossSidePlacement: true, selfPlacement: true, controller: engine.kontrolleurVonHeld(hostOwner, hostHeroIdx), hookExtras: { _equipAnleger: pi },
+        // Der wahre Besitzer steht schon vor den Fenstern fest: fällt das Fass darin (Cybug RHINOCEROS, Bounce Trap), geht es in MEINEN Stapel.
+        _vorHooks: (inst) => { inst.originalOwner = pi; } },
     );
     if (!placed?.inst) return { aborted: true };
 

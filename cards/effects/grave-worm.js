@@ -102,7 +102,7 @@ module.exports = {
       // draw resolves rather than gating the effect.
       engine._broadcastEvent('play_zone_animation', {
         type: 'grave_worm_burrow',
-        owner: pi,
+        owner: ctx.cardHeroOwner ?? pi,   // Brettseite
         heroIdx: ctx.cardHeroIdx,
         zoneSlot: ctx.card.zoneSlot,
       });
@@ -198,7 +198,11 @@ module.exports = {
 
       // Slot must still be free for the summon (a chained reaction
       // could have re-filled it).
-      const sup = ps.supportZones?.[death.heroIdx] || [];
+      // `seite` = Brettseite der gefallenen Kreatur (übernommener Held, seitenfremd kontrollierte Kreatur): „the same Support Zone" liegt dort.
+      const seite = death.seite ?? death.heroOwner ?? death.owner;
+      const feldPs = gs.players[seite];
+      if (!feldPs) return;
+      const sup = feldPs.supportZones?.[death.heroIdx] || [];
       if ((sup[death.zoneSlot] || []).length !== 0) return;
 
       // Host hero must be ABLE TO SUMMON Grave Worm — this is a
@@ -209,16 +213,16 @@ module.exports = {
       // `heroMeetsLevelReq` (it blanks the ability zones); the
       // lighter Weakening-Crystal form intentionally permits
       // summons.
-      const hostHero = ps.heroes?.[death.heroIdx];
+      const hostHero = feldPs.heroes?.[death.heroIdx];
       if (!hostHero?.name || hostHero.hp <= 0) return;
       // Welle 11 (Al, R5): „summon" erfordert einen aktionsfähigen Beschwörer (nicht Frozen/Stunned/Webbed/Bound) — `heroAgiert`.
       // Welle 12 (Al): Negated sperrt nicht (auch die leichte Form beschwört wie vor Welle 11); die harte Form (Abilities negiert) lässt über
       // `heroMeetsLevelReq` nur Stufe 0 zu - der Grave Worm ist Stufe 0.
       if (!require('./_summon-eligibility').heroAgiert(hostHero, engine, pi)) return;   // W20c (Al 20.10.): nur der aktuelle Kontrolleur beschwoert mit dem Helden
-      if (ps.summonLocked) return;
+      if (engine.getSummonBlockedFor(pi, CARD_NAME)) return;
       const ourCardData = cardDB[CARD_NAME];
       if (!ourCardData) return;
-      if (!engine.heroMeetsLevelReq(pi, death.heroIdx, ourCardData)) return;
+      if (!engine._mitWirker(pi, death.heroIdx, seite, () => engine.heroMeetsLevelReq(pi, death.heroIdx, ourCardData))) return;
 
       // Claim the dedup flag BEFORE the prompt awaits — sibling
       // listeners spawned in the same dispatch window see the flag
@@ -241,7 +245,7 @@ module.exports = {
       // moved either).
       const dpIdx = (ps.discardPile || []).indexOf(CARD_NAME);
       if (dpIdx < 0) return;
-      const sup2 = ps.supportZones?.[death.heroIdx] || [];
+      const sup2 = feldPs.supportZones?.[death.heroIdx] || [];
       if ((sup2[death.zoneSlot] || []).length !== 0) {
         await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' });   // v1360
         return;
@@ -262,7 +266,7 @@ module.exports = {
       const listenerId = (ctx.card?.zone === 'discard' ? ctx.card
         : engine.cardInstances.find(c => c.name === CARD_NAME && c.zone === 'discard' && (c.controller ?? c.owner) === pi))?.id;
       const placed = await engine.summonFromDiscard(pi, pi, dpIdx, death.heroIdx, death.zoneSlot, {
-        source: CARD_NAME, flug: false,
+        source: CARD_NAME, flug: false, heldSeite: seite,
         hookExtras: { _summonedBy: CARD_NAME, _summonedAsAdditional: true },
       });
       if (listenerId != null && engine.cardInstances.some(c => c.id === listenerId)) engine._untrackCard(listenerId);

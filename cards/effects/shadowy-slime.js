@@ -8,7 +8,7 @@
 //  At the start of owner's turn, gain 1 level.
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature, hasCardType } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType, kreaturZonenZahl } = require('./_hooks');
 
 const { slimeLevelUpHook } = require('./_slime-shared');
 
@@ -49,13 +49,12 @@ module.exports = {
       // mehrere MB Müll je Hook-Auslösung, dazu synchrone E/A im Event-Loop.
       const cardDB = require('./_card-db').getCardDB();
 
-      // Find lv 0 Creatures in discard pile. Per-Creature `canSummon`
-      // filter (`_bypassBeforeSummon: true`) is applied against THIS
-      // Hero (the placement is fixed to `heroIdx`) — placement skips
-      // `beforeSummon`, so cards like King Trex re-apply their strict
-      // per-Hero archetype rule.
+      // Find lv 0 Creatures in discard pile. Platzier-Regel
+      // (`engine.platzierbar`): die eigenen Bedingungen und Pflichtkosten
+      // der Creature gelten, geprüft gegen DIESEN Helden (`heroIdx`).
+      const kostenAbgelehnt = new Set();   // Automat: Kosten nicht bezahlt → nicht noch einmal anbieten
       const canPlaceOnHere = (name) =>
-        engine.isCreatureSummonable(name, feld, heroIdx, { _bypassBeforeSummon: true, beschwoerer: pi });
+        !kostenAbgelehnt.has(name) && engine.platzierbar(name, pi, { seite: feld, heroIdx, quelle: 'discard' });
       const eligibleCards = [];
       const seen = new Set();
       for (const name of (ps.discardPile || [])) {
@@ -81,7 +80,7 @@ module.exports = {
         // still ausfallen, obwohl die Slots noch da sind.
         if (!hero?.name) return zones;
         const supZones = hps.supportZones[heroIdx] || [];
-        for (let s = 0; s < 3; s++) { // Base zones only
+        for (let s = 0; s < kreaturZonenZahl(supZones); s++) { // Base zones only
           if ((supZones[s] || []).length === 0) {
             zones.push({ heroIdx, slotIdx: s, label: `${hero.name} — Support ${s + 1}`, ...(feld !== pi ? { owner: feld } : {}) });
           }
@@ -141,6 +140,8 @@ module.exports = {
 
         // Execute placement — remove from discard pile
         const cardName = selected.cardName;
+        const kosten = await engine.platzKosten(cardName, feld, heroIdx, zone.slotIdx, pi, 'Shadowy Slime', { quelle: 'discard' });   // Platzier-Regel: Pflichtkosten der Creature VOR der Entnahme; Abbruch = nichts verändert
+        if (!kosten) { if (engine.isCpuPlayer(pi) || engine._inMctsSim || engine._fastMode) kostenAbgelehnt.add(cardName); continue; }
         // v1389: Entnahme über die EINE Ablage-Stelle (Sperre, Lethe).
         const ab = await engine.ablageEntnahme(pi, pi, cardName, { source: 'shadowy-slime' });
         if (!ab) { await engine.summonEffektFizzelt(ctx.card, 'Shadowy Slime', { stumm: true }); return; }   // W24d (N4-14): Ablage-Entnahme verweigert (Sperre)
@@ -153,13 +154,14 @@ module.exports = {
         const inst = engine._trackCard(cardName, feld, 'support', heroIdx, si);
         if (feld !== pi) engine.markiereSeitenfremd(inst, pi);
         inst.counters.isPlacement = 1;
-        engine.zaehleBeschwoerung(pi);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
-        const ablageExtras = engine.ablageLandung(inst, ab, 'place');   // Lethe, SC, Signal
+        engine.zaehleBeschwoerung(pi, cardName);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
+        const ablageExtras = { ...kosten, ...engine.ablageLandung(inst, ab, 'place') };   // Lethe, SC, Signal
 
         engine.log('placement', { card: cardName, by: 'Shadowy Slime', from: 'discard', heroIdx, zoneSlot: si });
 
         // Mark HOPT as used — successful placement
         engine.gs.hoptUsed[hoptKey] = engine.gs.turn;
+        if (await engine.eigenLandungNegiert(inst, pi)) break;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
         // APPLY SUMMON LOCK — no more creatures this turn
         ctx.lockSummons();

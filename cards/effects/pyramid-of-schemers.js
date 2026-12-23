@@ -95,6 +95,7 @@ function kandidaten(engine, pi) {
 function summonMoeglich(engine, pi, inst) {
   if (!SUMMON_PHASES.includes(engine.gs.currentPhase)) return false;
   if (summonSchonGenutzt(engine, pi, inst)) return false;
+  if (engine.areActionsBlocked(pi) || engine.zusatzaktionGesperrt(pi)) return false;   // „as an additional Action"
   return kandidaten(engine, pi).length > 0;
 }
 
@@ -106,8 +107,7 @@ function payUpMoeglich(engine, activator, inst) {
   const betrag = gezahlt(inst);
   const ps = engine.gs.players[activator];
   if (!ps) return false;
-  if (betrag > 0 && engine.goldSpendBlocked?.(activator)) return false;
-  return (ps.gold || 0) >= betrag;
+  return engine.canAffordGold(activator, betrag);   // samt Kredit (Kent) und Goldsperre
 }
 
 async function payUp(engine, activator, inst) {
@@ -169,6 +169,7 @@ async function summonAusfuehren(engine, activator, promptCtx, inst) {
     ...(seite !== activator ? { heldSeite: seite } : {}),
   });
   if (!res?.inst) {
+    if (await engine.meldeNegierteBeschwoerung(activator, ziel.heroIdx, name, seite)) return true;   // negiert: benutzt
     delete gs.hoptUsed[summonKey(activator, inst)];
     return false;
   }

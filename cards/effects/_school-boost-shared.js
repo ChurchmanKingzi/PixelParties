@@ -27,8 +27,8 @@ function baue({ name, school }) {
     canSummon(ctx) {
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
-      return !(engine.cardInstances || []).some(c => c.id !== ctx.card.id && c.zone === 'support' && !c.faceDown
-        && (c.controller ?? c.owner) === pi && engine.instHatName(c, name));
+      return !(engine.cardInstances || []).some(c => c.id !== ctx.card?.id && c.zone === 'support' && !c.faceDown
+        && (c.controller ?? c.owner) === pi && engine.instHatName(c, name) && !engine.faelltGerade?.(c));
     },
     /** Engine-Vertrag der Levellücken-Deckung: nur Spells, kostenlos, bis zur Stärke. */
     coverLevelGap(cardData, staerke, engine, gap) {

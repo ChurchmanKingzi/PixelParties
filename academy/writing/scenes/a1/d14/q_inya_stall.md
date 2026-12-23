@@ -31,7 +31,7 @@ Kurz, freundlich, Alltag.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~117 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_inya_stall` — 71-q-inya.js:860 · ~117 Wörter
+- `q_inya_stall` — 71-q-inya.js:862 · ~117 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

@@ -136,7 +136,7 @@ scene("umb_stargazing", {
       { text: "Sit on the step by Dmitri and the observing log.", steps: [
         SAY("dmitri", "\"The log.\" He tilts the book so you can see it. \"Kept in many hands for sixty years. Look.\" Ink, pencil, ballpoint, one entry in crayon. \"Everybody writes the time. Nobody writes their name. I approve of them.\""),
         SAY("dmitri", "\"Twenty-two oh six: Saturn, clean. Twenty-two eleven: Noor says it is not Saturn.\" He writes it down. \"Twenty-two twelve: it is Saturn.\""),
-        { text: "He pours you a cap of tea from the thermos. It is strong enough to stand a spoon in, and very welcome." },
+        { text: "He pours you a cap of tea from the thermos. It is very black, and very welcome." },
         { flag: "umb_star_eye_dmitri" }, AFF("dmitri", 1, "Sat with him over the log"), LEARN("dmitri_9"), { time: 15 }] },
       { text: "Keep Pippa company by the tripod, at a respectful distance.", steps: [
         SAY("pippa", "\"You're standing exactly where I would have put you.\" Very quietly, as if the camera could hear. \"Downwind. You're a natural.\""),
@@ -174,14 +174,15 @@ scene("umb_stargazing", {
     { when: AND(TRUST, KEY9), think: "A ring of old keys, and one of them worn bright. I don't say it. He's already thinking it." },
     { when: AND(TRUST, F("umb_hinges_oiled")), think: "Oiled hinges. Somebody counts them." },
     { text: "Behind you, by the door, Dmitri has looked up from the log. He looks at the ridge for exactly as long as it takes to read a clock, and writes something down." },
-    SAY("dmitri", "\"Twenty-two forty.\" Quietly, to nobody. \"A window.\""),
+    SAY("dmitri", (s) => (s.flags.umb_star_late ? "\"Since twenty-two forty.\"" : "\"Twenty-two forty.\"") + " Quietly, to nobody. \"A window.\""),
     LEARN("dmitri_x_star_log"),
     { text: "Inside, Georgie is still counting and Noor is still correcting her, and Pippa is guarding her shutter with her eyes shut. The stars go on being stars. The night is clear and very beautiful, and nothing in it moves except that you are both holding your breath." },
     { label: "talk" },
     { when: CUT, jump: "watch" },
     { when: NOTRUST, jump: "notrust" },
+    SAY("viktor", "\"Tomorrow night, then.\" To the window, not to you."),
     { choice: [
-      { text: "\"Tomorrow night. I'm coming.\"", steps: [ME("\"Tomorrow night. I'm coming.\""),
+      { text: "\"I'm coming.\"", steps: [ME("\"I'm coming.\""),
         { when: F("umbra_entered"), say: "viktor", text: "\"The row's quiet by ten.\" He doesn't look away from the window. \"We go after. Half past ten. Behind here.\"" },
         { when: F("umbra_entered"), say: "viktor", text: "\"Bring nothing that rattles.\"" },
         WH(F("umbra_entered"), { flag: "umb_door_pact" }),
@@ -229,7 +230,7 @@ scene("umb_stargazing", {
         SAY("viktor", "\"Mm.\""),
         { text: "It is the whole answer. He doesn't look away from the ridge to give it." }] },
       { text: "Tell Pippa there's a light in her picture.", steps: [ME("\"Pippa. There's a light on the ridge. In your picture.\""),
-        SAY("pippa", "\"Don't move, don't move, don't — \" She doesn't touch the camera. \"A light? Ooh. That'll be a line on the plate. A little short line.\" Delighted. \"Thank you. I'll look for it.\""),
+        SAY("pippa", "\"Don't move, don't move, don't — \" She doesn't touch the camera. \"A light? Ooh. That'll be a dot on the plate. Everything else up there moves, and that doesn't.\" Delighted. \"Thank you. I'll look for it.\""),
         LEARN("pippa_x_star_plate"),
         { text: "Viktor turns his head and looks at you, once. It is not a friendly look or an unfriendly one. It is the look of somebody writing down a time." }] },
       { text: "Just watch the window.", steps: [
@@ -244,7 +245,7 @@ scene("umb_stargazing", {
     { text: "At twenty past eleven the window goes out. Not slowly, the way a lamp dies, but all at once, the way a hand turns down a wick." },
     { text: "On the tripod the shutter closes with a small, satisfied click." },
     SAY("pippa", "\"Forty minutes. Nobody breathed.\" To the whole catwalk, as if announcing a birth. \"I'll be in the darkroom at six. Nobody touch me till then.\""),
-    PHOTO("umb_star_trails", "Star trails over the north ridge, with a short unbroken line of lamplight in Umbra House's end window", { who: [] }),
+    PHOTO("umb_star_trails", "Star trails over the north ridge, with one hard point of lamplight in Umbra House's end window", { who: [] }),
     { run: (s) => { s.flags.umb_lamp_seen = true; } },
     { text: "Inside, the club is putting the cap on the refractor. Pippa folds the tripod, takes Georgie by the dragon and steers her down the Tower path; Noor goes with them, explaining the difference between a satellite and a wish." },
     { when: OR(F("umb_door_pact"), F("umb_door_declined")), bg: "commons_beach", text: "Viktor walks down the pine path with you as far as the row. He doesn't say anything. At the steps of bungalow 5 he stops." },
@@ -289,11 +290,11 @@ scene("umb_plate", {
     WH(F("umb_lamp_seen"), SAY("pippa", "\"You were THERE. You have to see it. Darkroom at six, dry by eleven. Look.\"")),
     WH(NF("umb_lamp_seen"), SAY("pippa", "\"Stargazing night. Last night, the old observatory. Forty minutes, one plate. Look. No, properly. Hold it by the edges.\"")),
     { text: "The print is black and silver. The stars have turned in the forty minutes into long, curved, shining scratches, all going round the same point, like the grooves of a record. Under them the north ridge is a black line." },
-    { text: "And on the ridge, in the black block of a house, there is one more mark: a tiny, unbroken bright stroke, exactly where a window would be, at the very end of the house." },
+    { text: "And on the ridge, in the black block of a house, there is one more mark: a single hard, clean point, exactly where a window would be, at the very end of the house, in a picture where everything else has moved." },
     SAY("pippa", "\"A light that didn't move for forty minutes.\" She taps it with a fingernail, not quite touching. \"Somebody sat very still in there.\""),
     LEARN("pippa_x_star_plate"),
     { run: (s) => { const p = (s.photos || []).find(x => x.id === "umb_star_trails"); if (p) p.developed = true; } },
-    { when: NF("umb_lamp_seen"), run: (s) => { s.photos = s.photos || []; if (!s.photos.some(p => p.id === "umb_star_trails")) s.photos.push({ id: "umb_star_trails", subject: "Star trails over the north ridge, with a short unbroken line of lamplight in Umbra House's end window", who: [], off: true, day: 24, minutes: HM(22, 40), place: "old_observatory", developed: true }); } },
+    { when: NF("umb_lamp_seen"), run: (s) => { s.photos = s.photos || []; if (!s.photos.some(p => p.id === "umb_star_trails")) s.photos.push({ id: "umb_star_trails", subject: "Star trails over the north ridge, with one hard point of lamplight in Umbra House's end window", who: [], off: true, day: 24, minutes: HM(22, 40), place: "old_observatory", developed: true }); } },
     { label: "ask" },
     { set: { umb_plate_more: 0 } },
     { choice: [
@@ -355,25 +356,25 @@ scene("umb_door", {
     WH(AND(NF("umb_door_pact"), NF("umb_suggested_silas"), F("umb_said_leave")), SAY("viktor", "\"You said leave it.\"")),
     WH(AND(NF("umb_door_pact"), NF("umb_suggested_silas"), F("umb_said_leave")), SAY("viktor", "\"Mm.\" He looks at you a while longer. \"So did I. For nine years.\" He stands up.")),
     WH(AND(NF("umb_door_pact"), NF("umb_suggested_silas"), NF("umb_said_leave")), SAY("viktor", "\"You worked it out.\" Not a question. He makes room on the stone, then thinks better of it and stands.")),
-    { text: "He opens the rucksack an inch to show you: a torch with tape over half the glass, a coil of rope, and a short iron bar with a flattened end." },
+    { text: "He opens the rucksack an inch to show you: a flashlight with tape over half the glass, a coil of rope, and a short iron bar with a flattened end." },
     SAY("viktor", "\"From the boathouse.\" He closes the flap. \"If it's locked, it comes off.\""),
     { time: 20 },
     { bg: "umbra_house" },
     { goto: "umbra_house", travel: 0 },
-    { text: "The ridge path, the jungle closing over it, the scaffold ticking in the night wind, the fence. Viktor unwinds the garden wire at the cut place like a man opening a parcel he has opened before, and winds it up again behind you." },
+    { text: "The ridge path, the jungle closing over it, the scaffold ticking in the night wind, the fence. Viktor unwinds the garden wire at the cut place without once looking at his hands, and winds it up again behind you." },
     { bg: "umbra_scullery" },
     { text: "Round the back, the scullery shutter; over the sill; the kitchen, where nine years of dust have kept everything exactly where somebody left it on a Thursday." },
     { bg: "umbra_hall" },
     { when: F("umb_took"), text: "In the hall, the coats on their hooks. You know which one you took down. It hangs exactly as you left it, and you don't look at it, and Viktor doesn't look at you not looking." },
     { when: NF("umb_took"), text: "In the hall, the coats on their hooks, the black collars darker than the dark. Your own gray collar feels very thin." },
     { bg: "umbra_stairs" },
-    { text: "Then the stairs, with Viktor's torch on the treads, the half with no tape on it pointed at the floor." },
+    { text: "Then the stairs, with Viktor's flashlight on the treads, the half with no tape on it pointed at the floor." },
     { time: 10 },
     // 2. Der Flur
     { text: "The upper corridor. All the doors stand open, the way they did the first time, every room left mid-sentence." },
     { text: "All but the last. And under the last door there is a strip of light on the boards." },
     { text: "Warm, yellow, lamplight. It doesn't move." },
-    { text: "Viktor stops so suddenly you nearly walk into him. He switches off the torch. In the dark the strip under the door is the brightest thing in the house." },
+    { text: "Viktor stops so suddenly you nearly walk into him. He switches off the flashlight. In the dark the strip under the door is the brightest thing in the house." },
     { text: "He goes up to the door and lays his flat hand on the pale, worn patch in the paint at head height, where a great many hands have been before his." },
     SAY("viktor", "\"Somebody's done this for years.\" Barely a breath."),
     // 3. Wahl A
@@ -392,7 +393,7 @@ scene("umb_door", {
     ] },
     // 4. Die Tür geht auf
     { text: "A key turns in the lock. From the inside." },
-    { text: "The door opens." },
+    { text: "Slow steps go back across the boards, and something with springs takes a man's weight. Then the door swings open by itself." },
     { show: "silas" },
     { when: MT("silas"), text: "Mr. Grieve is sitting on a made-up camp bed under the eaves, his storm lantern turned low on the desk, his cap held in both hands between his knees. He does not get up." },
     { when: UN("silas"), text: "[[silas|An old man with a gray beard and an oilskin coat]] is sitting on a made-up camp bed under the eaves, a storm lantern turned low on the desk, his cap held in both hands between his knees. He does not get up." },
@@ -404,7 +405,9 @@ scene("umb_door", {
     // 5. Der Gang
     { text: "Mr. Grieve looks at Viktor for a long time: the boots, the jacket, the compass on the belt. The way you look at the sky before weather." },
     SAY("silas", "\"You've his walk. I knew it on the quay.\""),
-    SAY("viktor", "\"Whose walk.\""),
+    // nach umb_journal hat Viktor den Blick auf seinen Gang schon selbst gelesen
+    WH(NF("viktor_journal_seen"), SAY("viktor", "\"Whose walk.\"")),
+    WH(F("viktor_journal_seen"), SAY("viktor", "\"I saw you look.\" A pause. \"Say whose.\"")),
     SAY("silas", "\"Your father's.\" Low and slow, like evidence. \"He tipped his hat to this house every morning, going down to his work. Made the lads laugh. He did it anyway.\""),
     LEARN("silas_x_knew_hale"),
     WITNESS(["viktor"], "silas_x_knew_hale", "silas_x_sits_in_room9"),
@@ -412,7 +415,7 @@ scene("umb_door", {
     { when: F("umb_lied_silas_boy"), say: "silas", text: "\"And you told me once you'd not been out with him.\" No heat in it at all. \"I remember what I'm told. It's a habit.\"" },
     { when: AND(F("umb_lied_silas_lock"), NF("umb_lied_silas_boy")), say: "silas", text: "\"And you told me once the padlock wasn't you.\" No heat in it at all. \"I remember what I'm told. It's a habit.\"" },
     { when: AND(F("umb_lied_silas"), NF("umb_lied_silas_lock"), NF("umb_lied_silas_boy")), say: "silas", text: "\"And you told me once the lens was done, back and front.\" No heat in it at all. \"I remember what I'm told. It's a habit.\"" },
-    { when: AND(F("umb_reached_ring"), NF("umb_lied_silas")), say: "silas", text: "\"And you're the one reached for my ring at the fence.\" A small nod, as if filing it. \"Well. You're here now.\"" },
+    { when: AND(F("umb_reached_ring"), NF("umb_lied_silas")), say: "silas", text: "\"And you're the one reached for my ring at the light.\" A small nod, as if filing it. \"Well. You're here now.\"" },
     { when: AND(S14, NF("umb_lied_silas"), NF("umb_reached_ring")), say: "silas", text: "\"And you polished my lens and didn't use your sleeve.\" To you, briefly. \"Hm.\"" },
     { when: F("umb_ghost_was_us"), say: "silas", text: "\"Monday last you had a lamp lit downstairs while half the Commons stood on the Quad with a frying pan.\" Something that might be a smile goes into the beard and doesn't come out. \"I was on the stair. I counted them.\"" },
     // 6. Der Blick
@@ -425,7 +428,7 @@ scene("umb_door", {
     { text: "In the corner, in capitals that slope downhill and get bigger as they go: VIKTOR." },
     // 7. Viktor
     { text: "Viktor doesn't go in. He stands with the toes of his boots exactly on the line of the threshold, as if it were the edge of something." },
-    SAY("viktor", "\"I drew that.\" Very quietly. A pause. \"I was nine. I sent it in a letter.\""),
+    SAY("viktor", "\"I drew that.\" Very quietly. A pause. \"I was ten. I sent it in a letter.\""),
     LEARN("viktor_x_drawing_room9"),
     WITNESS(["silas"], "viktor_x_drawing_room9"),
     SAY("silas", "\"He pinned it the day it came.\" Mr. Grieve is looking at the drawing, not at either of you. \"Showed it to the whole house. Said the hat was wrong. Said he'd buy one like it.\""),
@@ -469,7 +472,7 @@ scene("umb_door", {
     LEARN("silas_x_sunday"),
     WITNESS(["viktor"], "silas_x_sunday"),
     NOTE("silas", "Sat in room 9 of Umbra House with the lamp low. Asked you and Viktor to the lighthouse on Sunday, after he winds the clock: 'Ask me then. Ask me straight.'"),
-    NOTE("viktor", "A drawing he made at nine hangs over the desk in room 9."),
+    NOTE("viktor", "A drawing he made at ten hangs over the desk in room 9."),
     { when: F("umb_suggested_silas"), say: "silas", text: "\"And somebody told you to come and ask me in daylight, didn't they.\" To Viktor, but with a glance your way. \"Your friend had the right of it.\"" },
     { when: F("umb_suggested_silas"), text: "Viktor doesn't ask how he knows. You don't either. On this island the keeper seems to hear things the way the lighthouse sees ships." },
     { when: F("umb_lied_silas"), say: "silas", text: "\"You too.\" To you, plainly. \"Bring the truth this time. It's lighter to carry.\"" },
@@ -488,8 +491,9 @@ scene("umb_door", {
     { bg: "old_observatory" },
     { goto: "old_observatory", travel: 0 },
     { text: "Viktor doesn't say anything all the way down the ridge path. Not at the fence, not in the jungle, not where the pines start. At the observatory he stops, by the survey stone, and looks back up the dark." },
-    SAY("viktor", "\"He knew on the quay.\" A pause. \"Everyone on this island knew but me.\""),
-    LEARN("viktor_x_everyone_knew"),
+    WH(NF("viktor_journal_seen"), SAY("viktor", "\"He knew on the quay.\" A pause. \"Everyone on this island knew but me.\"")),
+    WH(NF("viktor_journal_seen"), LEARN("viktor_x_everyone_knew")),
+    WH(F("viktor_journal_seen"), SAY("viktor", "\"I saw him know. On the quay.\" A pause. \"Nearly four weeks. I could have asked.\"")),
     { choice: [
       { text: "\"Now you know he'll talk.\"", steps: [ME("\"Now you know he'll talk.\""),
         SAY("viktor", "\"Sunday.\" He says it like the name of a place on a map he has finally found."),
@@ -538,10 +542,8 @@ scene("umb_after_door", {
   background: "commons_room",   // Baylees Becher auf dem Koffer, Bungalow 7
   steps: [
     { flag: "umb_tired" },
-    { when: (s) => s.day % 2 === 0, show: "baylee" },
-    { when: (s) => s.day % 2 === 0, text: "Baylee has left a mug of coffee on your trunk again. This morning it is a very large mug. He looks at you over his own, and says nothing about the time you came in, in a way that says he knows it to the minute." },
-    { when: (s) => s.day % 2 === 1, show: "nathan" },
-    { when: (s) => s.day % 2 === 1, say: "nathan", text: "\"Rowan. You look like a sock.\" Concerned. \"A sock somebody slept in.\"" }
+    { show: "baylee" },
+    { text: "Baylee has left a mug of coffee on your trunk again. This morning it is a very large mug. He looks at you over his own, and says nothing about the time you came in, in a way that says he knows it to the minute." }
   ]
 });
 
@@ -615,7 +617,7 @@ scene("umb_dmitri", {
       { text: "\"Who's five?\"", steps: [ME("\"Who's five?\""),
         SAY("dmitri", "\"A bungalow.\" Mild. \"Bungalows don't mind being written down.\"")] },
       { text: "\"Do you write me down too?\"", steps: [ME("\"Do you write me down too?\""),
-        SAY("dmitri", "\"Seven.\" He shows you a column. \"You are a very boring seven. It is restful.\"")] },
+        SAY("dmitri", "\"Seven.\" He shows you a column. \"You are a very boring seven. I look forward to it.\"")] },
       { text: "Drink the tea and say nothing.", steps: [
         { text: "You drink the tea and say nothing. Dmitri seems to think this is the best thing anybody has done on his porch all week." }] }
     ] },

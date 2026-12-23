@@ -33,7 +33,7 @@ Ruhig, wiederholend wie ein Ritual; Inyas Trockenheit wird von Abend zu Abend we
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (18, zusammen ~1815 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (18, zusammen ~1829 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_inya_dusk1` — 71-q-inya.js:449 · ~212 Wörter
 - `q_inya_dusk2` — 71-q-inya.js:469 · ~226 Wörter
 - `q_inya_dusk3` — 71-q-inya.js:490 · ~282 Wörter
@@ -51,7 +51,7 @@ Ruhig, wiederholend wie ein Ritual; Inyas Trockenheit wird von Abend zu Abend we
 - `q_inya_vdusk4` — 71-q-inya.js · ~35 Wörter
 - `q_inya_vdusk5` — 71-q-inya.js · ~41 Wörter
 - `q_inya_vdusk6` — 71-q-inya.js · ~44 Wörter
-- `q_inya_dusk` — 71-q-inya.js:600 · ~135 Wörter
+- `q_inya_dusk` — 71-q-inya.js:600 · ~149 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_inya_dusk` → `q_inya_dusk` 18:30–20:30, wiederholbar
@@ -113,7 +113,7 @@ Ruhig, wiederholend wie ein Ritual; Inyas Trockenheit wird von Abend zu Abend we
 - +q_inya_sheets_alone — wenn { const d = V(s, "q_inya_sheets_day"); return !!d && d <= s.day && !(s.flags || {})["q_inya_sheets_done_… (`q_inya_dusk`)
 - +q_inya_sheets_told — wenn { const d = V(s, "q_inya_sheets_day"); return !!d && d <= s.day && !(s.flags || {})["q_inya_sheets_done_… (`q_inya_dusk`)
 
-**Figuren (Anzahl Redezeilen):** inya (50), livvie (2)
+**Figuren (Anzahl Redezeilen):** inya (51), livvie (2)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `inya_x_colonel` („She keeps nine rabbits at home; the biggest is Colonel, a fifteen-pou…“) → `date_inya` (Tag 5, „Das Date mit Inya“), Freetime inya

@@ -39,10 +39,12 @@
 //    eine Potion, sie soll beim Verlassen des Bretts in den
 //    GELOESCHT-Stapel gehen, nicht in die Ablage.
 //
-//  • „occupies all free Support Zones": `_multizone-shared` mit der
-//    Standardzahl 3 — `claimZones` belegt jede noch FREIE Zone des
-//    Gastgebers mit dem Platzhalter und laesst belegte in Ruhe. Genau
-//    das sagt der Text. Bewusst OHNE `multiZone: 3` am Modul: dieses
+//  • „occupies all free Support Zones": `_multizone-shared` mit
+//    `BELEGT_ALLE` — `claimZones` belegt jede noch FREIE Zone des
+//    Gastgebers (auch Inselzonen) mit dem Platzhalter und laesst
+//    belegte in Ruhe. Wird spaeter eine Zone frei, belegt der Fels sie
+//    ebenfalls (Spielgestalter 23.12.2026, `alleZonenNachziehen`).
+//    Bewusst OHNE `multiZone: 3` am Modul: dieses
 //    Flag verspricht „braucht 3 Zonen", und der Brocken darf auch zu
 //    einem Helden mit nur einer freien Zone.
 //
@@ -103,7 +105,12 @@ function boulderCounters(potionData) {
   };
 }
 
-const { zonenZiele } = require('./_zonen-ziele-shared');
+const { kontrollierteZonenZiele } = require('./_zonen-ziele-shared');
+
+/** Freie Zonen aller Helden, die der Gegner KONTROLLIERT (auch gestohlene auf der eigenen Brettseite). */
+function zielZonen(gs, pi) {
+  return kontrollierteZonenZiele(gs._engineRef, opponentOfGs(gs, pi), (_ps, hi, _h, owner) => freieZonen(gs, owner, hi));
+}
 
 module.exports = {
   // ★ Welle 12 (B-06/M01-25, Al: „Eine Karte, deren Effekt komplett nutzlos wäre, ist nicht spielbar."): platziert NUR beim Gegner — gegen den durch die
@@ -117,30 +124,16 @@ module.exports = {
 
   // ★ Engine-Vertrag (v958): diese Karte kommt in keiner Opferauswahl vor.
   cannotBeSacrificed: true,
+  belegtZonen: multizone.BELEGT_ALLE,   // auch später frei werdende Zonen; für das Räumen beim Abgang (`_multizone-shared.raeumeZonen`)
 
   canActivate(gs, playerIdx) {
-    const oi = opponentOfGs(gs, playerIdx);
-    const heroes = gs.players[oi]?.heroes || [];
-    for (let hi = 0; hi < heroes.length; hi++) {
-      if (!heroes[hi]?.name) continue;
-      if (hatFreieZone(gs, oi, hi)) return true;
-    }
-    return false;
+    return zielZonen(gs, playerIdx).length > 0;
   },
 
   // Held ODER freie Support Zone (Spielgestalter 18.12.2026, Baustein `_zonen-ziele-shared.js`): ein Klick auf eine freie Zone legt den Felsen genau dorthin
   // (ohne Wahl: `landeplatz`); die übrigen freien Zonen des Helden werden danach trotzdem alle blockiert. Die CPU bekommt nur die Heldenziele.
   getValidTargets(gs, playerIdx) {
-    const oi = opponentOfGs(gs, playerIdx);
-    const kandidaten = [];
-    const heroes = gs.players[oi]?.heroes || [];
-    for (let hi = 0; hi < heroes.length; hi++) {
-      const hero = heroes[hi];
-      if (!hero?.name) continue;
-      if (!hatFreieZone(gs, oi, hi)) continue;
-      kandidaten.push({ heroIdx: hi, heroName: hero.name, frei: freieZonen(gs, oi, hi) });
-    }
-    const alle = zonenZiele(oi, kandidaten);
+    const alle = zielZonen(gs, playerIdx);
     return gs._engineRef?.isCpuPlayer?.(playerIdx) ? alle.filter(t => t.type === 'hero') : alle;
   },
 
@@ -176,12 +169,13 @@ module.exports = {
     if (geflogen) await engine._delay(700);
 
     // Platzierung in die Zone des GEGNERS — der Besitzer ist damit er.
-    const platz = engine.safePlaceInSupport(CARD_NAME, oi, ziel.heroIdx, landung);
+    const platz = engine.safePlaceInSupport(CARD_NAME, oi, ziel.heroIdx, landung, { alsCreature: true });
     if (!platz?.inst) return;
     const inst = platz.inst;
     // Besitzer-Regel: die Karte ist MEIN Potion — beim Abgang (Löschen) in MEINEN Stapel, nicht in den des Gegners, auf dessen Brett sie liegt
     // (wie Cool Repair / Wise Village Elder: seitenfremd gelegte Karte trägt `originalOwner`).
-    if (oi !== pi) inst.originalOwner = pi;
+    engine.markiereSeitenfremd(inst, engine.kontrolleurVonHeld(oi, ziel.heroIdx));   // gestohlener Held: der Fels gehört zu dem, der ihn kontrolliert, nicht zur Brettseite
+    inst.originalOwner = pi;
     // M01-07: Biomancy (älteres `afterPotionUsed` als der Fels) darf die Potion nicht
     // ein zweites Mal auf das Brett legen — sie liegt schon, als Fels.
     gs._boulderSelbstPlatziert = inst.id;
@@ -190,6 +184,9 @@ module.exports = {
     // Kreatur mit 150 HP und Stufe 3.
     const potionData = engine._getCardDB()[CARD_NAME];
     inst.counters = { ...(inst.counters || {}), ...boulderCounters(potionData) };
+
+    // „place" ist eine Beschwörung: Off Duty & Co. nach dem Landen, vor allem Weiteren. Negiert liegt die Karte schon im Gelöscht-Stapel.
+    if (await engine.eigenLandungNegiert(inst, pi, { fromHand: true, alsKreatur: true })) return { placed: true };
 
     // ── Steinschlag auf die ÜBRIGEN freien Zonen (Als Vorgabe 12.9.: gestaffelt, damit es nach Steinschlag klingt) — die Landezone hat der Fels schon selbst ──
     const uebrige = treffer.filter(z => z !== landung);
@@ -211,9 +208,12 @@ module.exports = {
       hero: ziel.cardName,
     });
     await engine.runHooks('onCardEnterZone', {
-      enteringCard: inst, toZone: 'support', toHeroIdx: ziel.heroIdx,
+      enteringCard: inst, toZone: 'support', toHeroIdx: ziel.heroIdx, _equipAnleger: pi,   // gelegt hat ihn der Spieler, nicht der Gastgeber (Cybug RHINOCEROS)
     });
     engine.sync();
+    // Die Potion liegt jetzt auf dem Brett: NICHT verbrauchen. Vom Trankstapel gespielt (Potion Launcher, Tuscan Mystic: `potionBleibtLiegen`) zählt nur dieser
+    // Rückgabewert — `afterPotionUsed` (unten) läuft dort nicht, sonst lag eine zweite Kopie im Gelöscht-Stapel. Aus der Hand: derselbe Ausgang über den `placed`-Zweig in server.js.
+    return { placed: true };
   },
 
   hooks: {

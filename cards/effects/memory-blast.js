@@ -42,12 +42,29 @@
 //  animiert werden weiter nur `opacity` und `transform`.
 // ═══════════════════════════════════════════
 
+const { hasCardType } = require('./_hooks');
+
 const CARD_NAME = 'Memory Blast';
 const PRO_KARTE = 10;
 // Ab dieser Schadenshoehe ist der Blast maximal — darueber waechst er
 // nicht weiter, sonst sprengte er bei einem vollen Ablagestapel das
 // halbe Brett.
 const VOLLE_WUCHT = 300;
+
+/** Boris („Your opponent cannot activate effects that would take control of any targets you control") sperrt auch das Zurückholen (Spielgestalter 23.12.2026) — wie Secret Spell Book. */
+const borisSperrt = (engine, pi) => engine.isBorisBlocked({ takesControlOfTargets: true }, pi);
+
+/** Zielfilter: „a target your opponent controls" (Kontrolle statt Spalte); unter Boris ohne die Ziele, die ursprünglich mir gehören. */
+function waehlbar(engine, pi) {
+  const oi = engine.opponentOf(pi), sperre = borisSperrt(engine, pi);
+  return (t) => {
+    if (engine.zielSeite(t) !== oi) return false;
+    if (!sperre) return true;
+    if (t.type === 'hero') return t.owner !== pi;
+    const inst = t.cardInstance || engine.cardInstances.find(c => c.owner === t.owner && c.zone === 'support' && c.heroIdx === t.heroIdx && c.zoneSlot === t.slotIdx);
+    return !inst || (inst.originalOwner ?? inst.owner) !== pi;
+  };
+}
 
 module.exports = {
   /**
@@ -79,6 +96,15 @@ module.exports = {
   },
 
   requiresTarget: true,
+
+  /** Unter einem wirksamen Boris des Gegners sind Ziele, die ich zurückholen würde, nicht wählbar — gibt es nur solche, ist der Spell nicht spielbar. */
+  spellPlayCondition(gs, pi, engine) {
+    if (!engine || !borisSperrt(engine, pi)) return true;
+    const darf = waehlbar(engine, pi);
+    return (gs.players || []).some((p, seite) => (p.heroes || []).some((h, hi) => h?.name && h.hp > 0 && darf({ type: 'hero', owner: seite, heroIdx: hi })))
+      || engine.cardInstances.some(c => c.zone === 'support' && !c.faceDown && hasCardType(engine.getEffectiveCardData(c), 'Creature')
+        && darf({ type: 'equip', owner: engine.physicalSide(c), heroIdx: c.heroIdx, slotIdx: c.zoneSlot, cardInstance: c }));
+  },
   // ★ v1107: `neverMultiTarget` ENTFERNT — die Klausel steht nicht mehr
   // auf der Karte.
 
@@ -100,7 +126,7 @@ module.exports = {
       // Ziele aus, die ich selbst kontrolliere.
       const target = await ctx.promptDamageTarget({
         side: 'any',
-        condition: (t) => engine.zielSeite(t) === oppIdx,
+        condition: waehlbar(engine, pi),
         types: ['hero', 'creature'],
         damageType: 'destruction_spell',
         baseDamage: schaden,

@@ -47,6 +47,7 @@
 
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const { anlegeZonenZahl } = require('./_moana-shared');
 
 const CARD_NAME = 'Legendary Explorer Dajan';
 const COST_REDUCTION = 10;
@@ -89,11 +90,8 @@ function _artifactCost(engine, pi, cardName) {
 function _rabatteEinloesen(engine, pi, cardName) {
   const ps = engine.gs.players[pi];
   if (!ps) return;
-  if (ps._freeArtifactNames && ps._freeArtifactNames[cardName]) delete ps._freeArtifactNames[cardName];
-  if (ps._nextArtifactCostReduction) {
-    delete ps._nextArtifactCostReduction;
-    delete ps._nextArtifactCostReductionTurn;
-  }
+  engine.verbraucheNullpreis(pi, cardName);
+  engine.verbraucheArtefaktRabatt(pi);
 }
 
 /** „You can only play 1 X per game" (`oncePerGame` / `oncePerGameKey`): ist diese Karte fuer die Partie schon verbraucht? */
@@ -204,7 +202,7 @@ async function _playEquip(engine, pi, cardName, cd, cost) {
     if (seite === pi && engine.heroSideOf(pi, hero) !== pi) continue;
     let firstFree = -1;
     const _stapelDajan = engine.equipPflichtPlatz(seite, hi, cardName);   // Darion: der Equip-Stapel ist der einzige Platz
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < anlegeZonenZahl(engine, seite, hi, cardName); si++) {   // mit Tempeste Moana auch Zusatzzonen
       if (_stapelDajan >= 0 ? si === _stapelDajan : ((zps.supportZones[hi] || [])[si] || []).length === 0) {
         if (firstFree === -1) firstFree = si;
         destTargets.push({
@@ -246,7 +244,7 @@ async function _playEquip(engine, pi, cardName, cd, cost) {
   if (dest.type === 'equip') {
     destSlot = dest.slotIdx;
   } else {
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < anlegeZonenZahl(engine, destSeite, destHeroIdx, cardName); si++) {
       if (((dps.supportZones[destHeroIdx] || [])[si] || []).length === 0) {
         destSlot = si; break;
       }

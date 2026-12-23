@@ -113,12 +113,12 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 |---|---|---|---|---|---|---|---|
 | post_placement | 1 | `Grund` | 27 | 11 | 1 | **0** | 12 Fakten |
 | evening1 | 1 | `Grund` | 11 | 4 | 1 | **0** | 4 Fakten |
-| day2 | 2 | `Grund` `cafe` `cafeteria` `gym` `lighthouse` `library` | 61 | 24 | 2 | **0** | 3 Fakten |
-| classes | 3, 5 | `Grund` | 20 | 8 | 2 | **0** | 3 Fakten |
-| club_fair | 3–4 | `Grund` | 19 | 8 | 1 | **0** | 3 Fakten |
-| bonfire | 5–6 | `Grund` | 19 | 8 | 1 | **0** | 3 Fakten |
-| town | 6–7 | `Grund` | 20 | 10 | 2 | **0** | 3 Fakten |
-| beach | 7 | `Grund` | 19 | 8 | 1 | **0** | 4 Fakten |
+| day2 | 2 | `Grund` `cafe` `cafeteria` `gym` `lighthouse` `library` | 62 | 24 | 2 | **0** | 3 Fakten |
+| classes | 3, 5 | `Grund` | 24 | 8 | 2 | **0** | 3 Fakten |
+| club_fair | 3–4 | `Grund` | 20 | 8 | 1 | **0** | 3 Fakten |
+| bonfire | 5–6 | `Grund` | 20 | 8 | 1 | **0** | 3 Fakten |
+| town | 6–7 | `Grund` | 21 | 10 | 2 | **0** | 3 Fakten |
+| beach | 7 | `Grund` | 20 | 8 | 1 | **0** | 4 Fakten |
 | week2 | ab 8 | `Grund` | 26 | 11 | 1 | **0** | 3 Fakten |
 | tod | Abend/Tag nach Truth or Dare (3–4) | `Grund` | 23 | 8 | 1 | **0** | 2 Fakten |
 | ambient | — | `Grund` | 7 | 0 | 0 | **0** | 3 Fakten |
@@ -127,17 +127,19 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g1.js:5063` (9 Zeilen):
+`93-talk-g1.js:5156` (11 Zeilen):
 
 - [(s) => !!s.flags["leona_e1_done"]] leona_e1_done … \"Rowan.\" She says it first this time, before you can. That seems to be the point.
 - [UPK()] + CAP(UP(s).t) + … Mild. \"I thought you'd want to know. People usually do, afterwards.\"
-- [(s) => s.minutes >= 480 && s.minutes < 840] \"I'm usually at the café in Port Mulligan in the mornings. The window table. You can see who gets off every cart.\"
-- [(s) => s.minutes >= 840 && s.minutes < 1080] \"Afternoons I'm at the lighthouse on Mulligan Point. The keeper's log hangs on a hook by the door. Nobody minds if you read it.\"
-- [(s) => s.minutes >= 1080 && s.minutes < 1320] \"Evenings I'm in the Library, in the local history corner. It's very quiet. Nobody looks there.\"
+- [(s) => WEEKDAY(s) && s.day >= 5 && s.minutes < 840] \"Fourth row, second from the wall. Professor Santángel has called on me once. He had to look at the sheet first.\" A pause. \"I thought that went well.\"
+- [(s) => !(WEEKDAY(s) && s.day >= 3) && s.minutes >= 480 && s.minutes < 840 && s.location !…] \"I'm usually at the café in Port Mulligan in the mornings. The window table. You can see who gets off every cart.\"
+- [(s) => WEEKDAY(s) && s.minutes >= 840 && s.minutes < 1080 && s.location !== "lighthouse"] lighthouse … \"Afternoons I'm at the lighthouse on Mulligan Point. The keeper's log hangs on a hook by the door. Nobody minds if you read it.\"
+- [(s) => s.minutes >= 1080 && s.minutes < 1320 && s.location !== "library"] \"Evenings I'm in the Library, in the local history corner. It's very quiet. Nobody looks there.\"
+- [(s) => s.minutes >= 1080 && s.location === "library"] \"Somebody has moved the 1961 harbor survey two books to the left.\" A pause. \"I've left it. I'd like to see whether it moves back.\"
 - [immer] \"The middle of the ladder is a good place to watch the rest of it from.\" A pause. \"Nobody watches back.\"
-- [LE_NOVELS] \"Knox's second rule: no supernatural agencies.\" Mild. \"This island tests it daily.\"
-- [immer] \"Somebody left a deck on a table in the Library today. I didn't touch it.\" A pause. \"I noted the time.\"
-- [AFTN] \"It's warm.\" Mild. \"I don't mind. I'm told I don't mind most things.\"
+- [LE_NOVELS] \"Knox's second rule: no supernatural agencies. This island tests it daily.\"
+- [immer] \"Somebody left a deck on a table in the Library. I didn't touch it.\" A pause. \"I noted the time.\"
+- [AFTN] \"It's warm. I don't mind. I'm told I don't mind most things.\"
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)
 

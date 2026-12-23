@@ -39,9 +39,10 @@ module.exports = {
         // Creatures in support zones
         for (let si = 0; si < (ps.supportZones[hi] || []).length; si++) {
           const slot = (ps.supportZones[hi] || [])[si] || [];
-          if (slot.length === 0) continue;
+          if (slot.length === 0 || engine?.platzVerdeckt?.(pi, hi, si)) continue;   // verdeckt: keine Identität
           const pvCD = pvCardDB[slot[0]];
-          if (!pvCD || !hasCardType(pvCD, 'Creature')) continue;
+          const pvInst = engine?.kreaturAnBrett?.(pi, hi, si);
+          if (!pvCD || !(pvInst ? engine.isChoosableAsCreature(pvInst, engine.getEffectiveCardData(pvInst) || pvCD) : hasCardType(pvCD, 'Creature'))) continue;   // auch Puppets
           targets.push({
             id: `equip-${pi}-${hi}-${si}`,
             type: 'equip',
@@ -49,6 +50,7 @@ module.exports = {
             heroIdx: hi,
             slotIdx: si,
             cardName: slot[0],
+            cardInstance: engine?.cardInstances?.find(c => c.zone === 'support' && !c.faceDown && c.heroIdx === hi && c.zoneSlot === si && engine.physicalSide(c) === pi),   // für den Zielfilter (Board of Kings …)
           });
         }
       }

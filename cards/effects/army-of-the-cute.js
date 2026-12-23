@@ -30,7 +30,7 @@
 //  Spell to hand, nothing wasted).
 // ═══════════════════════════════════════════
 
-const { hasCardType, isSummonablePileCreature } = require('./_hooks');
+const { hasCardType, isSummonablePileCreature, kreaturZonenZahl } = require('./_hooks');
 const { heroHasCuteWings, isCuteCreatureCard, schoolLevelMitSupport } = require('./_cute-shared');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
@@ -41,11 +41,12 @@ const CARD_NAME = 'Army of the Cute';
  *  Wings" EVERY Creature it summons counts as Cute, so any Creature
  *  qualifies. (`heroIdx == null` → no Wings context, printed-Cute only.) */
 // Als Befund 29.9.: `hs` = Brettseite des Nutzers (geliehener Held), Standard `pi`.
-function isArmyPick(engine, cd, pi, heroIdx, hs = pi) {
+function isArmyPick(engine, cd, pi, heroIdx, hs = pi, quelle = 'hand') {
   // Platziert wird direkt (Splice/_trackCard) — die zentralen Riegel greifen nicht, also hier filtern.
   if (!cd || !isSummonablePileCreature(cd, cd.name)) return false;
   // W5b-B3 (Al, Welle 5): „You can only control 1 …" gilt auch beim Platzieren – schon kontrolliert = nicht wählbar.
   if (engine?.nurEinerSchonKontrolliert?.(pi, cd.name)) return false;
+  if (engine?.platzierbar && !engine.platzierbar(cd.name, pi, { seite: hs, heroIdx: heroIdx ?? -1, quelle })) return false;   // Platzier-Regel (`engine.platzierbar`): Beschränkungen und Pflichtkosten der Creature gelten
   if (isCuteCreatureCard(cd)) return true;   // Name zaehlt (Al, Welle 9, Q24)
   return heroIdx != null && heroIdx >= 0 && heroHasCuteWings(engine, hs, heroIdx);
 }
@@ -60,7 +61,7 @@ function levelBudget(engine, pi, heroIdx) {
 function freeSlots(ps, heroIdx) {
   const sup = ps.supportZones?.[heroIdx] || [];
   const out = [];
-  for (let s = 0; s < 3; s++) {
+  for (let s = 0; s < kreaturZonenZahl(sup); s++) {
     if ((sup[s] || []).length === 0) out.push(s);
   }
   return out;
@@ -75,7 +76,7 @@ function slotsFor(engine, ps, pi, hs, heroIdx, name) {
   const { canShareInto } = require('./_alice-shared');
   // ★ W63a (Al, 22.10.2026: „erst die geteilte Zone, DANN die erste leere"): geteilte Plaetze VOR den freien.
   const geteilt = [];
-  for (let s = 0; s < 3; s++) {
+  for (let s = 0; s < kreaturZonenZahl(ps.supportZones?.[heroIdx]); s++) {
     if (!out.includes(s) && canShareInto(engine, pi, heroIdx, s, name, hs)) geteilt.push(s);
   }
   return [...geteilt, ...out];
@@ -104,13 +105,23 @@ function cuteGallery(engine, pi, heroIdx, hs = pi) {
   if (!ablageAusgangGesperrt(engine, pi)) {
     for (const name of (ps.discardPile || [])) {
       const cd = cardDB[name];
-      if (isArmyPick(engine, cd, pi, heroIdx, hs)) {
+      if (isArmyPick(engine, cd, pi, heroIdx, hs, 'discard')) {
         const level = engine.effectiveCardLevel(cd, pi, { pileSide: 'discard' });
         out.push({ name, level, source: 'discard' });
       }
     }
   }
   return out;
+}
+
+/** Kann der Held (Brettseite `hs`) gerade mindestens eine Creature platzieren: Stufe im Budget und ein freier (oder per Alice geteilter) Platz? */
+function kannPlatzieren(engine, pi, hs, heroIdx) {
+  if (hs !== pi && !engine.kontrollRechte(hs, heroIdx).beschwoeren) return false;
+  const hps = engine.gs.players[hs];
+  if (!hps?.heroes?.[heroIdx]?.name) return false;
+  const cap = levelBudget(engine, hs, heroIdx);
+  return cuteGallery(engine, pi, heroIdx, hs)
+    .some(e => (e.level || 0) <= cap && slotsFor(engine, hps, pi, hs, heroIdx, e.name).length > 0);   // stufe-ok: Galerieeintrag einer Kreatur (Stufe schon effektiv)
 }
 
 module.exports = {
@@ -134,6 +145,14 @@ module.exports = {
       if (heroes[hi]?.name && cuteGallery(engine, pi, hi).length > 0) return true;
     }
     return false;
+  },
+
+  /** Je Held: „the user's free Support Zones" und sein Stufenbudget — ohne Platz oder ohne bezahlbare Creature ist die Karte bei ihm nicht spielbar. */
+  canPlayWithHero(gs, pi, heroIdx, cd, engine) {
+    const eng = engine || gs._engineRef;
+    if (!eng) return true;
+    const w = gs._wirkerSeite;
+    return kannPlatzieren(eng, pi, w && w.pi === pi && w.heroIdx === heroIdx ? w.heroOwner : pi, heroIdx);
   },
 
   hooks: {
@@ -209,7 +228,7 @@ module.exports = {
       // v1364: Name und gewaehlte Quelle bleiben paarweise zusammen.
       const _paare = result.selectedCards
         .map((n, i) => ({ n, q: selectedIndices ? (gallery[selectedIndices[i]]?.source || null) : null }))
-        .filter(p => typeof p.n === 'string' && isArmyPick(engine, cardDB[p.n], pi, heroIdx, hs));
+        .filter(p => typeof p.n === 'string' && isArmyPick(engine, cardDB[p.n], pi, heroIdx, hs, p.q || 'hand'));
       const chosen = _paare.map(p => p.n);
       const totalLvl = selectedIndices
         ? selectedIndices.reduce((s, i) => s + (gallery[i]?.level || 0), 0)   // stufe-ok: Galerieeintrag einer Kreatur (Stufe schon effektiv)
@@ -264,6 +283,11 @@ module.exports = {
           idx = src === 'hand' ? handIdxFuer() : (ps.discardPile || []).indexOf(name);
         }
         if (idx < 0) continue; // copy gone (race) — skip
+        // Platzier-Regel: Pflichtkosten der Creature VOR der Entnahme; Abbruch = diese Karte bleibt, wo sie ist.
+        const kosten = await engine.platzKosten(name, hs, heroIdx, slot, pi, CARD_NAME, { quelle: src });
+        if (!kosten) continue;
+        idx = src === 'hand' ? handIdxFuer() : (ps.discardPile || []).indexOf(name);   // die Zahlung kann die Stapel verschoben haben
+        if (idx < 0) continue;
         // v1389: Ablage über die EINE Stelle (Sperre, Lethe, Signal).
         let ab = null;
         if (src === 'hand') engine.rxNimm(ps, qHand);
@@ -276,7 +300,8 @@ module.exports = {
         const inst = engine._trackCard(name, hs, 'support', heroIdx, slot);
         if (hs !== pi) engine.markiereSeitenfremd(inst, pi);
         const ablageExtras = ab ? engine.ablageLandung(inst, ab, 'place') : {};
-        ps._creaturesSummonedThisTurn = (ps._creaturesSummonedThisTurn || 0) + 1;
+        engine.zaehleBeschwoerung(pi, name);
+        if (await engine.eigenLandungNegiert(inst, pi, { fromHand: src === 'hand' })) { placed++; continue; }   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
         engine._broadcastEvent('summon_effect', {
           owner: hs, heroIdx, zoneSlot: slot, cardName: name,
@@ -289,7 +314,7 @@ module.exports = {
         });
         engine.sync(); // this Creature pops in now (one-by-one)
 
-        const extras = { _summonedFromArmyOfTheCute: true, _skipReactionCheck: true, ...ablageExtras };
+        const extras = { ...kosten, _summonedFromArmyOfTheCute: true, _skipReactionCheck: true, ...ablageExtras };
         await engine.runHooks('onPlay', {
           _onlyCard: inst, playedCard: inst, cardName: name,
           zone: 'support', heroIdx, zoneSlot: slot, ...extras,

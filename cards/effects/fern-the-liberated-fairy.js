@@ -74,7 +74,7 @@ module.exports = {
   async chooseAscensionCost(engine, pi, heroIdx, hs) {
     const seite = hs ?? pi;
     const ziele = zahlbar(engine, pi, heroIdx, seite);
-    if (ziele.length < ANZAHL) return null;
+    if (ziele.length < ANZAHL) return [];   // Bedingung erlassen (Divine Awakening, the Throne Robber): nichts zu zahlen (wie Heinz)
     const gewaehlt = await engine.promptEffectTarget(pi, ziele, {
       title: CARD_NAME,
       description: `Choose ${ANZAHL} Artifacts equipped to your other Heroes to send to the discard pile.`,
@@ -99,7 +99,7 @@ module.exports = {
   /** Der Preis, Teil 2: die drei gewählten Ausrüstungen gehen GLEICHZEITIG in die Ablage. */
   async payAscensionCost(engine, pi, heroIdx, hs, gewaehlt) {
     const insts = (Array.isArray(gewaehlt) ? gewaehlt : []).filter(i => i && i.zone === 'support');   // eine Reaktion kann eine Ausrüstung inzwischen weggenommen haben
-    await Promise.all(insts.map(inst => engine.sendBoardCardToDiscard(inst, { source: CARD_NAME, sourceOwner: pi })));
+    await engine.gemeinsamerAbgang(insts, () => Promise.all(insts.map(inst => engine.sendBoardCardToDiscard(inst, { source: CARD_NAME, sourceOwner: pi }))));
     engine.sync();
     await engine._delay(350);
   },
@@ -113,6 +113,8 @@ module.exports = {
   // `activeIn: ['hero']`: auch als angelegte Karte (`treatAsEquip`) laufen die Haken aus der Support Zone.
   activeIn: ['hero'],
   heroEffect: true,
+  // Angelegt gehört der Effekt dem Kontrolleur der KARTE, nicht dem des Wirts (Spielgestalter 23.12.2026): nur er kann Fern von Hand lösen.
+  equipEffektNachKartenkontrolle: true,
 
   // „While equipped … that Hero is immune to negative status effects" — gelesen von `heroHasStatusImmunityAttachment`.
   immuneToNegativeStatuses: true,
@@ -122,12 +124,11 @@ module.exports = {
     const pi = ctx.cardOwner;
     // Angelegt: lösen — geht immer, solange der Heimatplatz leer wartet (sonst fällt `zurueck` auf die Ablage zurück).
     if (ctx.cardZone === 'support') return shared.istAusgeruestet(ctx.card);
-    // In der Heldenzone: anlegen — nur in der eigenen Spalte, mit einem Wirt.
+    // In der Heldenzone: anlegen — nur unter dauerhafter Kontrolle (eigener oder dauerhaft übernommener Fern), mit einem Wirt.
     const feld = ctx.cardHeroOwner ?? pi;
-    if (feld !== pi) return false;
     const hero = ctx.attachedHero ?? engine.gs.players[feld]?.heroes?.[ctx.cardHeroIdx];
-    if (!hero?.name || hero.hp <= 0) return false;
-    return shared.moeglicheWirte(engine, pi, ctx.cardHeroIdx).length > 0;
+    if (!hero?.name || hero.hp <= 0 || (hero.permaControlBy ?? feld) !== pi) return false;
+    return shared.moeglicheWirte(engine, pi, ctx.cardHeroIdx, feld).length > 0;
   },
 
   async onHeroEffect(ctx) {
@@ -144,15 +145,16 @@ module.exports = {
 
     // ── Anlegen: Wirt wählen ──
     const heimIdx = ctx.cardHeroIdx;
-    const hero = gs.players[pi]?.heroes?.[heimIdx];
+    const feld = ctx.cardHeroOwner ?? pi;
+    const hero = gs.players[feld]?.heroes?.[heimIdx];
     if (!hero?.name || hero.hp <= 0) return false;
-    const wirte = shared.moeglicheWirte(engine, pi, heimIdx);
+    const wirte = shared.moeglicheWirte(engine, pi, heimIdx, feld);
     if (wirte.length === 0) return false;
 
     let wirt = wirte[0];
     if (wirte.length > 1) {
       // Held ODER freie Support Zone (Spielgestalter 18.12.2026, `_zonen-ziele-shared.js`); Darions Zwangsplatz steckt schon in `frei`.
-      const ziele = zonenZiele(pi, wirte.map(w => ({ heroIdx: w.heroIdx, heroName: w.heroName, frei: w.frei })));
+      const ziele = wirte.flatMap(w => zonenZiele(w.seite, [{ heroIdx: w.heroIdx, heroName: w.heroName, frei: w.frei }]));
       const gewaehlt = await engine.promptEffectTarget(pi, ziele, {
         title: CARD_NAME,
         description: 'Choose another Hero you control (leftmost free Support Zone) or a free Support Zone to equip this Hero to.',
@@ -163,17 +165,17 @@ module.exports = {
         ...ZONEN_CONFIG,
       });
       const w = zonenWahl(ziele, gewaehlt);
-      wirt = w ? wirte.find(x => x.heroIdx === w.heroIdx) : null;
+      wirt = w ? wirte.find(x => x.seite === w.owner && x.heroIdx === w.heroIdx) : null;
       if (!wirt) return false;
       wirt = { ...wirt, slot: w.slotIdx };
     }
 
     // Resistance & Co. fangen das Anlegen auf den Wirt ab (wie Initiation Ritual); der Einsatz ist dann verbraucht.
-    if (await engine.heroNonDamageEffectBlocked(pi, wirt.heroIdx, 'equip', { sourceOwner: pi, source: CARD_NAME })) {
+    if (await engine.heroNonDamageEffectBlocked(wirt.seite, wirt.heroIdx, 'equip', { sourceOwner: pi, source: CARD_NAME })) {
       engine.sync();
       return true;
     }
-    const inst = await shared.ausruesten(engine, pi, heimIdx, wirt.heroIdx, wirt.slot);
+    const inst = await shared.ausruesten(engine, pi, heimIdx, wirt.heroIdx, wirt.slot, wirt.seite, feld);
     return !!inst;
   },
 
@@ -196,7 +198,7 @@ module.exports = {
     if (kind !== 'effectTarget' || !promptData?.config?._fernKosten) return undefined;
     return (promptData.validTargets || []).filter(t => !t.ineligible).slice(0, ANZAHL).map(t => t.id);
   },
-  // Die CPU legt Fern an, sobald sie angeschlagen ist (unter 60 % der Leben) — der Wirt bekommt den halben Schaden.
+  // Die CPU legt Fern an, sobald er angeschlagen ist (unter 60 % der Leben) — der Wirt bekommt den halben Schaden.
   cpuShouldUseHeroEffect(engine, pi, hi) {
     const h = engine.gs.players[pi]?.heroes?.[hi];
     return !!h?.name && h.maxHp > 0 && h.hp / h.maxHp < 0.6;

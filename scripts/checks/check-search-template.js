@@ -31,6 +31,8 @@ const EFFEKTE = path.join(__dirname, '..', '..', 'cards', 'effects');
 
 // Karten, die BEGRÜNDET keine Kennzeichnung tragen.
 const AUSNAHMEN = new Map([
+  ['cooldin-king-of-coolness.js',
+   'keine Hand-Suche: die gewählte Area geht ins Spiel; Siege und Hand-Sperren verbieten das nicht'],
   ['soul-shard-ren.js',
    'Bauform ③: die Galerie DARF öffnen — nur die Hand-OPTION fällt weg (Als Ruling 15.9.)'],
 ]);

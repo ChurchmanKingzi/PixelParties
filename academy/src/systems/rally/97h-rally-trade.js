@@ -138,7 +138,7 @@ scene("rl_tr_greta", { steps: [
   { when: (s) => !ON(s), end: true }, // nur während der Tauschkette (Merrick hat den Käse ausgegeben)
   MARK,
   { text: "Outside Holm Photographic, Greta Holm is holding a strip of negatives up to the harbor light, loupe in one eye." },
-  { when: (s) => !MET_(s, "greta"), say: "greta", text: "\"Greta Holm. Film, prints, and every Academy class photo for forty years.\" She lowers the loupe. \"Rally. I'm photographing it. You'll want to look less out of breath.\"", alias: AL("greta") },
+  { when: (s) => !MET_(s, "greta"), say: "greta", text: "\"Greta Holm. Film, prints, and every class photo the Academy ever took.\" She lowers the loupe. \"Rally. I'm photographing it. You'll want to look less out of breath.\"", alias: AL("greta") },
   { when: (s) => !MET_(s, "greta"), ...MEET("greta", "Margarethe \"Greta\" Holm") },
   { when: STUCK, choice: [STUCK_OPT, { text: "\"Never mind.\"" }] },
   { when: STUCK, end: true },
@@ -150,7 +150,7 @@ scene("rl_tr_greta", { steps: [
       { say: "ashton", text: "\"Vance. I say this as someone who loves you. Nobody wants a Cute Camera.\"" }] },
     { text: "Keep the cheese.", steps: [{ say: "greta", text: "\"Mm. Wise. Or not. I'll know when the prints are dry.\"" }] }] },
   { when: TRADED, end: true },
-  { when: CAN(CAMERA), say: "greta", text: "\"Back already.\" She doesn't sound surprised. Forty years of class photos; nothing surprises her. \"Want your cheese back?\"" },
+  { when: CAN(CAMERA), say: "greta", text: "\"Back already.\" She doesn't sound surprised. After forty years behind a camera, nothing surprises her. \"Want your cheese back?\"" },
   { when: CAN(CAMERA), choice: [
     { text: "Trade the Cute Camera back for the Cute Cheese.", hint: "Trade", steps: [SWAP(CAMERA, CHEESE), { say: "greta", text: "\"Cheese. Somebody up Main Street pins cards over her toastie press. That's all I'll say.\"" }] },
     { text: "Keep the camera.", steps: [{ say: "greta", text: "\"Keep it crooked. Like a horizon.\"" }] }] },

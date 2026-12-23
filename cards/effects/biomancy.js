@@ -16,6 +16,7 @@
 //  Animation: sickly jungle flowers overgrowing.
 // ═══════════════════════════════════════════
 
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const {
   tokenStatsForLevel, tokenZonePossible, placeBiomancyToken,
 } = require('./_biomancy-shared');
@@ -69,7 +70,8 @@ module.exports = {
       const eligible = [];
       for (const { physOwner: feld, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
         if (!hero?.name || hero.hp <= 0) continue;
-        if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) continue;
+        if (frostStumm(engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) continue;
+        if (engine.netzSperrtAbilities?.(hero)) continue;   // Webbed
 
         // Must have a free support zone — W64a (Al, 23.10.2026): bei aktiver Alice-Teilung zaehlt auch die Zone eines Biomancy Tokens GLEICHEN Namens
         if (!tokenZonePossible(engine, pi, feld, hi, ctx.potionName)) continue;
@@ -97,7 +99,8 @@ module.exports = {
       // bucht sie dann nicht noch einmal (`ctx.imStapel`). Bestätigt der Spieler, nimmt `placeBiomancyToken` (`vonStapel`) sie wieder vom Stapel und bewegt sie als Token in die Zone. Nur im Hand-Potion-Weg
       // (`ctx.pileOwner` kommt aus `doConfirmPotion`/`doUsePotion`); andere Aufrufer behalten den alten Kraftstrom-Weg.
       let imStapel = false;   // lokal gemerkt: der Hook-Kontext (`ctx`) liefert selbst gesetzte Felder nicht zurück — der Server liest sie über `setFlag`
-      if (ctx.pileOwner != null && gs.players[ctx.pileOwner]) {
+      if (ctx.imStapel) imStapel = ctx.pileOwner != null;   // als Reaktion gespielt: sie liegt schon dort (`_rxPotionAbschluss`)
+      else if (ctx.pileOwner != null && gs.players[ctx.pileOwner]) {
         engine.legeInStapel(ctx.pileOwner, 'deleted', ctx.potionName);
         ctx.setFlag('imStapel', true);
         imStapel = true;

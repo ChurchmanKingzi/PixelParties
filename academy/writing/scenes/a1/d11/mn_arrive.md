@@ -32,8 +32,8 @@ Gemütlich-chaotisch, leise komisch (Leinwand, die schmollt); Bex trägt den fr�
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~641 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `mn_arrive` — 54-movie-night.js:120 · ~641 Wörter
+**Code-Szenen** (1, zusammen ~672 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `mn_arrive` — 54-movie-night.js:120 · ~672 Wörter
 
 **Auslöser:**
 - Ereignis `mn_enter` → `mn_arrive`, Tag 11 19:00–21:50
@@ -46,6 +46,7 @@ Gemütlich-chaotisch, leise komisch (Leinwand, die schmollt); Bex trägt den fr�
   - „Hold the chair and take the cord.“ → lernt bex kennen (Bex Calloway); Rowan erfährt bex_1 („She runs the campus stream 'The Top Deck' and half the island watches it nightly.“), bex_x_projector („She runs the old projector at movie night herself and can rethread a jammed reel in the d…“); Affecti…
   - „"Seats from half past, the flyer said?"“ → lernt bex kennen (Bex Calloway); Rowan erfährt bex_x_projector („She runs the old projector at movie night herself and can rethread a jammed reel in the d…“)
 - Auswahl [wenn nicht s.minutes >= 1290 › wenn s.minutes >= 1200]
+  - „The back sofa. There's a black glove on the cushion next to Fiona.“ (nur wenn !!(STORY.romance && STORY.romance.route(s) === id)) → $mn_seat = "fiona"
   - „Sit on the edge of the projector table.“ → $mn_seat = "bex"
   - „Sit by the door, next to the popcorn.“ → $mn_seat = "tomi"
   - „Take the floor at the back, on your own.“ → $mn_seat = "alone"

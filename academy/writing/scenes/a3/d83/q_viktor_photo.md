@@ -32,8 +32,8 @@ Hafenwind, Fixierbad an Gretas Fingern, ihre kühle Genauigkeit; Viktor still un
 ## Aus dem Code
 
 **Code-Szenen** (2, zusammen ~360 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_viktor_photo` — 71-q-viktor.js:590 · ~261 Wörter
-- `q_viktor_photo_ask` — 71-q-viktor.js:793 · ~99 Wörter
+- `q_viktor_photo` — 71-q-viktor.js:594 · ~261 Wörter
+- `q_viktor_photo_ask` — 71-q-viktor.js:797 · ~99 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_viktor_post_placement` in Freetime viktor

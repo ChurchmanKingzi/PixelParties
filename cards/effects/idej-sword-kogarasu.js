@@ -14,7 +14,7 @@
 //    Fighting ability level off EVERY Spell it casts.
 //  • "1 Spell per turn": the Sword self-stamps `treatAsEquip` so the
 //    engine consults its `canPlayCard`, which blocks the equipped
-//    Hero's 2nd+ Spell of the turn (tracked via `afterSpellResolved`).
+//    Hero's 2nd+ Spell of the turn (engine stamp `hero._letzterSpellZug`).
 // ═══════════════════════════════════════════
 
 const { canEquipToIdejHero, heroHasIdejSword } = require('./_idej-shared');
@@ -24,15 +24,6 @@ function stampSelf(ctx) {
     ctx.card.counters = ctx.card.counters || {};
     ctx.card.counters.treatAsEquip = 1; // → engine consults canPlayCard
   }
-}
-
-function stampSpellUsed(ctx) {
-  if (!ctx.spellCardData || ctx.spellCardData.cardType !== 'Spell') return;
-  if (ctx.casterIdx !== ctx.cardOwner || ctx.heroIdx !== ctx.cardHeroIdx) return;
-  // Styx 28.9.: gleicher Index reicht nicht — gleiche Brettseite (geliehener Held).
-  if ((ctx.heroOwner ?? ctx.casterIdx) !== (ctx.cardHeroOwner ?? ctx.cardOwner)) return;
-  const hero = ctx.attachedHero;
-  if (hero) hero._idejKogarasuSpellTurn = ctx._engine.gs.turn;
 }
 
 module.exports = {
@@ -52,15 +43,16 @@ module.exports = {
   reduceCardLevel(cardData, engine, ownerIdx, inst, heroIdx) {
     if (!cardData || cardData.cardType !== 'Spell') return 0;
     if (heroIdx == null || !inst || heroIdx !== inst.heroIdx) return 0;
-    return engine.heroSchoolLevel('Fighting', ownerIdx, heroIdx) || 0;   // W4a: harte Negierung -> Stufe 0
+    return engine.heroSchoolLevel('Fighting', engine.physicalSide(inst), heroIdx) || 0;   // W4a: harte Negierung -> Stufe 0
   },
 
   // "the equipped Hero can only use 1 Spell per turn." Consulted by the
   // engine's equip-restriction gate (enabled by the treatAsEquip stamp).
-  canPlayCard(gs, pi, heroIdx, cardData /*, engine */) {
+  canPlayCard(gs, pi, heroIdx, cardData, engine) {
     if (!cardData || cardData.cardType !== 'Spell') return true;
     const hero = gs.players?.[pi]?.heroes?.[heroIdx];
-    return !hero || hero._idejKogarasuSpellTurn !== gs.turn;
+    if (hero && (engine || gs._engineRef)?.heldKarteLaeuft?.(pi, heroIdx, 'Spell')) return false;   // der laufende Spell (Reaction-Spell in seiner Kette)
+    return !hero || hero._letzterSpellZug !== gs.turn;   // zentral gestempelt (`runHooks`): zählt auch Spells vor dem Ausrüsten (Spielgestalter 23.12.2026)
   },
 
   hooks: {
@@ -69,12 +61,5 @@ module.exports = {
     onCardEnterZone: (ctx) => {
       if (ctx.enteringCard?.id === ctx.card?.id) stampSelf(ctx);
     },
-
-    // Record that the equipped Hero has cast a Spell this turn so
-    // canPlayCard blocks the next one.
-    afterSpellResolved: (ctx) => stampSpellUsed(ctx),
-    // ★ „1 Spell pro Zug" zählt, sobald der Zauber GESPIELT wurde — auch mit verhindertem Ergebnis (Teil-Negierung, Fizzle) und, seit der Spielgestalter-Entscheidung 16.11.2026,
-    // wenn er ganz negiert wird (Silence …; früher Z7b: nicht): `afterSpellPrevented`.
-    afterSpellPrevented: (ctx) => stampSpellUsed(ctx),
   },
 };

@@ -9,7 +9,7 @@
 // active effects, Ascension, and the targeting engine.
 
 const { loadCardEffect } = require('./_loader');
-const { PHASES, getCleansableStatuses, hasCardType, baseCardName } = require('./_hooks');
+const { PHASES, getCleansableStatuses, hasCardType, baseCardName, kreaturPlaetze, kreaturZonenZahl } = require('./_hooks');
 // `hasCardType(cd, 'Creature')` statt `cd.cardType === 'Creature'` ueberall dort,
 // wo es um Karten AUF DEM FELD geht: eine Artifact Creature (Powder Keg,
 // Pollution Spewer, die Debt-O-Trons) ist in einer Support Zone eine Creature
@@ -1650,6 +1650,7 @@ async function tryAscend(engine, helpers, opts = {}) {
   let ascResult = null;
   const actionFn = async () => {
     ascResult = await engine.performAscension(cpuIdx, pick.heroIdx, pick.cardName, pick.handIdx, { fromCreation: pick.fromCreation });
+    if (ascResult?.success) engine._trackTerrorResolvedEffect(cpuIdx, pick.cardName);   // Terror zählt den ausgespielten Ascended Hero (wie `ascend_hero` im Server)
   };
   const committed = await mctsGatedActivation(engine, helpers, `ascend ${pick.cardName}`, actionFn,
     { alwaysCommit: opts.firstOfTurn !== false });
@@ -2020,10 +2021,10 @@ async function activateHeroEffects(engine, helpers) {
       if (Leitplanken.veto(engine, cpuIdx, { art: 'heldEffekt', cardName: hero.name, heroIdx: hi })) continue;
       // Mumie (Al, 28.10.): der Mummy-Token ersetzt den Effekt JEDES Helden — die CPU bewertet dann seinen Effekt statt des eigenen
       // (Gegenstueck zu `getActiveHeroEffects` / `doActivateHeroEffect`).
-      const mumieInst = engine.cardInstances.find(c => c.owner === cpuIdx && c.zone === 'support' && c.heroIdx === hi && c.name === 'Mummy Token');
+      const mumieInst = engine.wirksamerMummyToken?.(cpuIdx, hi);
       if (mumieInst) {
         const ms = loadCardEffect('Mummy Token');
-        let ok = !!(ms?.heroEffect && ms?.onHeroEffect) && gs.hoptUsed?.[`hero-effect:MummyToken:${cpuIdx}:${hi}`] !== gs.turn
+        let ok = !!(ms?.heroEffect && ms?.onHeroEffect) && gs.hoptUsed?.[require('./_hooks').mummyHoptKey(cpuIdx, cpuIdx, hi)] !== gs.turn
           && !engine.heroEffectNutzlosErsteRunde(ms, cpuIdx);
         if (ok && engine.blindedEffektGesperrt(cpuIdx, cpuIdx, hi, 'Mummy Token', { script: ms })) ok = false;   // Blinded (Spielgestalter-Entscheidung 16.11.2026): nur gesperrt, wenn der Effekt nur Gegner waehlen kann
         if (ok && ms.canActivateHeroEffect) {
@@ -2387,7 +2388,7 @@ async function activateEquipEffects(engine, helpers) {
     const equipAlwaysCommit = !!pickScript?.cpuMeta?.alwaysCommit;
     const equipEvalThroughTurnEnd = !!pickScript?.cpuMeta?.evaluateThroughTurnEnd;
     const committed = await mctsGatedActivation(engine, helpers, `equip-effect ${pick.name}`,
-      () => helpers.doActivateEquipEffect(helpers.room, cpuIdx, { heroIdx: pick.heroIdx, zoneSlot: pick.zoneSlot }),
+      () => helpers.doActivateEquipEffect(helpers.room, cpuIdx, { heroIdx: pick.heroIdx, zoneSlot: pick.zoneSlot, heroOwner: pick.owner }),
       { alwaysCommit: equipAlwaysCommit, evaluateThroughTurnEnd: equipEvalThroughTurnEnd });
     const hoptKey = `equip-effect:${pick.instId}`;
     if (!committed || gs.hoptUsed?.[hoptKey] !== gs.turn) tried.add(pick.instId);
@@ -3379,11 +3380,8 @@ function pickHeroForEquip(engine, pi, cardName, cardData, nurHelden = null) {
     if (script?.canEquipToHero && !script.canEquipToHero(gs, pi, hi, engine)) continue;
     // Nur mit Zielheld-Rabatt bezahlbar → nur diese Helden (planArtifactPlay).
     if (Array.isArray(nurHelden) && !nurHelden.includes(hi)) continue;
-    const zones = ps.supportZones?.[hi] || [[], [], []];
-    let hasFree = false;
-    for (let z = 0; z < 3; z++) {
-      if ((zones[z] || []).length === 0) { hasFree = true; break; }
-    }
+    // Grundzonen; mit Tempeste Moana (die Karte zählt dann als Creature) auch Inselzonen — der Server nimmt mit `zoneSlot: -1` den ersten dieser Plätze.
+    let hasFree = require('./_moana-shared').anlegePlaetze(engine, pi, hi, cardName).length > 0;
     // Darion: der Equip-Stapel des Helden nimmt weitere Ausruestung auf, auch ohne freie Zone.
     if (!hasFree && engine.equipPflichtPlatz(pi, hi, cardName) >= 0) hasFree = true;
     if (hasFree) eligible.push(hi);
@@ -3525,12 +3523,8 @@ function pickHeroForArtifactCreature(engine, pi, nurHelden = null) {
   const eligible = [];
   for (let hi = 0; hi < 3; hi++) {
     if (nurHelden && !nurHelden.includes(hi)) continue;
-    const zones = ps.supportZones?.[hi] || [[], [], []];
-    let hasFree = false;
-    for (let z = 0; z < 3; z++) {
-      if ((zones[z] || []).length === 0) { hasFree = true; break; }
-    }
-    if (hasFree) eligible.push(hi);
+    // Artifact Creatures stehen auch auf Inselzonen (`kreaturPlaetze`).
+    if (kreaturPlaetze(ps.supportZones?.[hi]).some(z => (ps.supportZones?.[hi]?.[z] || []).length === 0)) eligible.push(hi);
   }
   if (!eligible.length) return -1;
   return eligible[Math.floor(Math.random() * eligible.length)];
@@ -4034,6 +4028,7 @@ function kreaturAusZonenPrompt(engine, promptData) {
  *  die eigenen freien Zonen der Helden mit dem niedrigsten Beschwörungs-Level; geteilte Zonen und Zonen auf fremden Seiten bleiben. Ist eine
  *  eigene angebotene Zone besetzt, wählt der Prompt eine KARTE (Fun-Fun Circus Clown) oder einen Tauschplatz — dann unverändert. */
 function zonenNachPlatzRegel(engine, pi, promptData, zones) {
+  if (promptData.surpriseZone) return zones;   // Surprise Zones, keine Support Zones (`engine.promptSurpriseZone`)
   try {
     const name = kreaturAusZonenPrompt(engine, promptData);
     const cd = name ? engine._getCardDB()[name] : null;
@@ -4838,7 +4833,7 @@ function maybeSetCrossSideHint(engine, cpuIdx, cardName) {
       const h = oppPs.heroes[hi];
       if (!h?.name || h.hp <= 0) continue;
       const zones = oppPs.supportZones?.[hi] || [[], [], []];
-      for (let s = 0; s < 3; s++) {
+      for (const s of kreaturPlaetze(zones)) {
         if ((zones[s] || []).length === 0) {
           if (!best || h.hp > best.hp) best = { heroIdx: hi, slotIdx: s, hp: h.hp };
           break;
@@ -4932,7 +4927,7 @@ function listEligibleHeroesForActionCardRoh(engine, pi, cardData, handIdx) {
     if (cardData.cardType === 'Creature') {
       const zones = ps.supportZones?.[hi] || [[], [], []];
       let freeCount = 0;
-      for (let z = 0; z < 3; z++) {
+      for (const z of kreaturPlaetze(zones)) {   // auch Inselzonen
         if ((zones[z] || []).length === 0) freeCount++;
       }
       // W62a: Alice-Teilung — die Zone einer GLEICHNAMIGEN Creature zaehlt als Landeplatz (wie beim Hand-Weg).
@@ -5385,7 +5380,7 @@ function pickCreatureZoneSlot(engine, pi, heroIdx, cardName) {
   const ps = engine.gs.players[pi];
   const zones = ps.supportZones?.[heroIdx] || [[], [], []];
   const free = [];
-  for (let z = 0; z < 3; z++) {
+  for (const z of kreaturPlaetze(zones)) {   // auch Inselzonen
     if ((zones[z] || []).length === 0) free.push(z);
   }
   // Als Befund (Deepsea-Fundamentaldiagnose): Die Tausch-Beschwörung
@@ -5538,7 +5533,7 @@ function pickBouncePlacementSlot(engine, pi, heroIdx, cardName) {
       for (const t of (script.getBouncePlacementTargets(engine.gs, pi, engine) || [])) {
         if (!t || t.heroIdx !== heroIdx) continue;
         const z = t.slotIdx;
-        if (z >= 0 && z < 3 && !cands.includes(z)) cands.push(z);
+        if (z >= 0 && z < kreaturZonenZahl(ps.supportZones?.[heroIdx]) && !cands.includes(z)) cands.push(z);
       }
     } catch { /* Ziel-Liste ist optional — Fallback unten */ }
   }
@@ -9414,6 +9409,9 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
         if (oppPool.length > 0) pool = oppPool;
       }
     } catch { /* ignore — fall through to uniform pick */ }
+    // „place"-Effekte bieten auch Zonen gefallener Helden an (Spielgestalter 22.12.2026) — die CPU nimmt sie nur, wenn sonst keine bleibt.
+    const poolLebend = pool.filter(zz => (engine.gs.players[zz.owner ?? zz.ownerIdx ?? cpuIdx]?.heroes?.[zz.heroIdx]?.hp ?? 1) > 0);
+    if (poolLebend.length > 0) pool = poolLebend;
     // W63a (Al, 22.10.2026: „erst die geteilte Zone, sofern Alices Effekt aktiv ist, DANN die erste leere"): die CPU nimmt eine geteilte Zone vor den freien.
     const poolGeteilt = pool.filter(zz => zz.shared);
     if (poolGeteilt.length > 0) pool = poolGeteilt;
@@ -13009,7 +13007,8 @@ function evaluateStateRoh(engine, cpuIdx) {
   }
   const slotBasis = (owner, hi, z) => (brettNeu && brettWerte.get(`${owner}|${hi}|${z}`)) || SLOT_BASE;
   for (let hi = 0; hi < 3; hi++) {
-    for (let z = 0; z < 3; z++) {
+    const _zonen = Math.max(kreaturZonenZahl(ps.supportZones?.[hi]), kreaturZonenZahl(opp.supportZones?.[hi]));   // Inselzonen zählen mit
+    for (let z = 0; z < _zonen; z++) {
       const ownSlot = slotCountsForOwner(ps.supportZones?.[hi]?.[z]) ? (ps.supportZones[hi][z] || []) : [];
       const oppSlot = slotCountsForOwner(opp.supportZones?.[hi]?.[z]) ? (opp.supportZones[hi][z] || []) : [];
       if (ownSlot.length > 0) {
@@ -13419,7 +13418,7 @@ function evaluateStateRoh(engine, cpuIdx) {
       if (h?.name && h.hp > 0) n++;
     }
     for (let hi = 0; hi < (player.heroes || []).length; hi++) {
-      for (let z = 0; z < 3; z++) {
+      for (const z of kreaturPlaetze(player.supportZones?.[hi])) {
         const slot = player.supportZones?.[hi]?.[z] || [];
         if (slot.length > 0) n++;
       }
@@ -15867,5 +15866,5 @@ function cpuHeroWert(engine, pi, hi) {
   } catch { return null; }
 }
 
-module.exports = { cpuHeroWert, CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
+module.exports = { cpuHeroWert, kreaturAusZonenPrompt, CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
   _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos, aktionsPhasePruefPlatz, runActionPhase, runMainPhase, fireCreatureCasts, pickHeroForActionCard, kreaturPlatzNeutral, beschwoerLevel, platzRegelFiltern, zonenNachPlatzRegel, kreaturAusZonenPrompt, cpuPickTargets, negativOhneEigeneZiele } };

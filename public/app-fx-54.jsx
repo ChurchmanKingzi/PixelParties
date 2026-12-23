@@ -614,6 +614,43 @@
   const sortiereBelohnungen = (liste) => liste.map((r, i) => [r, i]).sort((x, y) => ((LIMIT_RANG[x[0] && x[0].limit] ?? 4) - (LIMIT_RANG[y[0] && y[0].limit] ?? 4)) || (x[1] - y[1])).map((e) => e[0]);
   const bandArt = (r) => /^daily/.test((r && r.limit) || '') ? 'daily' : /^once/.test((r && r.limit) || '') ? 'once' : null;
 
+  // ★ Belohnungszeile mit Bauchbinde: Titel und Beschreibung sind abgeschnitten (Ellipse); beim Ueberfahren laeuft der Text wie eine Bauchbinde nach links, bis sein Ende
+  // zu sehen ist, haelt kurz, springt zurueck und wiederholt. Pixelart: Versatz in GANZEN Pixeln im 30-Hz-Takt (kein CSS-Gleiten), zeitgesteuert (gleiche Geschwindigkeit
+  // bei jeder Laenge). Im Ruhezustand steht der Text nackt in der Zeile (Ellipse wie bisher); nur beim Ueberfahren wird er in `.pp-cer-lauf` gepackt und gemessen.
+  const LAUF_PX_S = 45, LAUF_WARTE_MS = 600, LAUF_HALT_MS = 900;
+  function Belohnungszeile({ klasse, titel, band, beschr, betrag, muenze }) {
+    const wurzel = React.useRef(null), [lauf, setLauf] = React.useState(false);
+    React.useLayoutEffect(() => {   // vor dem ersten Zeichnen: der Text soll im selben Bild loslaufen, in dem die Maus die Zeile beruehrt
+      if (!lauf || !wurzel.current) return undefined;
+      const el = wurzel.current;
+      const zeilen = [...el.querySelectorAll('.pp-cer-lauf')].map((sp) => ({ sp, ueber: Math.ceil(sp.offsetWidth - sp.parentElement.clientWidth) })).filter((z) => z.ueber > 0);
+      if (!zeilen.length) return undefined;                           // passt komplett: nichts zu laufen
+      el.classList.add('is-laufen');                                  // Ellipse aus, damit das Ende nicht abgeschnitten bleibt
+      // Erster Durchlauf OHNE Anfangswartezeit (sofort losgelaufen); die Wartezeit am Anfang gibt es erst nach dem Zuruecksprung, damit man den Anfang wieder lesen kann.
+      const t0 = performance.now() - LAUF_WARTE_MS, laengste = Math.max(...zeilen.map((z) => z.ueber)) / LAUF_PX_S * 1000, gesamt = LAUF_WARTE_MS + laengste + LAUF_HALT_MS;
+      const tick = () => {
+        const t = (performance.now() - t0) % gesamt;
+        for (const z of zeilen) {
+          const f = Math.min(1, Math.max(0, (t - LAUF_WARTE_MS) / (z.ueber / LAUF_PX_S * 1000)));
+          z.sp.style.transform = f > 0 ? 'translateX(' + (-Math.round(z.ueber * f)) + 'px)' : '';
+        }
+      };
+      tick();                                                         // erstes Bild sofort, nicht erst nach dem ersten Takt
+      const id = setInterval(tick, 1000 / 30);
+      return () => { clearInterval(id); el.classList.remove('is-laufen'); zeilen.forEach((z) => { z.sp.style.transform = ''; }); };
+    }, [lauf]);
+    const pack = (inhalt) => lauf ? <span className="pp-cer-lauf">{inhalt}</span> : inhalt;
+    return (
+      <div ref={wurzel} className={klasse} onMouseEnter={() => setLauf(true)} onMouseLeave={() => setLauf(false)}>
+        <div className="pp-cer-zeile-text">
+          <div className="pp-cer-zeile-titel">{pack(<>{titel}{band}</>)}</div>
+          <div className="pp-cer-zeile-beschr">{pack(beschr)}</div>
+        </div>
+        <div className="pp-cer-zeile-betrag">+{betrag}<img src={muenze} alt="SC" /></div>
+      </div>
+    );
+  }
+
   function Zeremonie({ won, spectator, title, subtitle, rewards: rewardsRoh, total, eloChanges, myName, oppName, extra, cpuProgress, helden, klasse, vorn, eigenerCluster, kurz, children }) {
     const rewards = React.useMemo(() => sortiereBelohnungen(rewardsRoh || []), [rewardsRoh]);
     // `kurz`: Runden-Ergebnis im Satz (Best of N) — steht nur ~1,5 s, dann beginnt die nächste Runde: sofort das fertige Standbild statt des Einlaufs
@@ -691,13 +728,8 @@
             {n > 0 && (
               <div className={'pp-cer-liste' + (n <= 3 ? ' pp-cer-liste-1' : '')}>
                 {rewards.map((r, i) => (
-                  <div key={r.id || i} className={'pp-cer-zeile' + (bandArt(r) ? ' pp-cer-zeile-' + bandArt(r) : '') + (reihen > i ? ' pp-cer-zeile-da' : '')}>
-                    <div className="pp-cer-zeile-text">
-                      <div className="pp-cer-zeile-titel">{r.title}{bandArt(r) && <span className="pp-cer-band">{bandText(r)}</span>}</div>
-                      <div className="pp-cer-zeile-beschr">{r.description || ''}</div>
-                    </div>
-                    <div className="pp-cer-zeile-betrag">+{r.amount}<img src={muenze} alt="SC" /></div>
-                  </div>
+                  <Belohnungszeile key={r.id || i} klasse={'pp-cer-zeile' + (bandArt(r) ? ' pp-cer-zeile-' + bandArt(r) : '') + (reihen > i ? ' pp-cer-zeile-da' : '')}
+                    titel={r.title} band={bandArt(r) && <span className="pp-cer-band">{bandText(r)}</span>} beschr={r.description || ''} betrag={r.amount} muenze={muenze} />
                 ))}
               </div>
             )}

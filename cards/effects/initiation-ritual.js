@@ -227,6 +227,7 @@ module.exports = {
     const supZones = ps.supportZones[deadHeroIdx] || [];
     for (let zi = 0; zi < supZones.length; zi++) {
       const slot = supZones[zi] || [];
+      if (engine.platzVerdeckt(pi, deadHeroIdx, zi)) continue;   // verdeckt: keine Identität
       for (let ci = slot.length - 1; ci >= 0; ci--) {
         const cardName = slot[ci];
         const cd = cardDB[cardName];
@@ -263,6 +264,9 @@ module.exports = {
 
     // Mark as equip artifact (susceptible to destruction by Fire Bomb, etc.)
     equippedInst.counters.treatAsEquip = true;
+    // „gains the effect" auch fuer VERTRAEGE (Blackstache, Baaliel, Luna …): der Name steht am Helden, solange die Karte dort liegt (`angelegteHeldenEffekteAbgleichen`).
+    equippedInst.counters._ritualErbe = true;
+    engine.angelegteHeldenEffekteAbgleichen();
     // ★ v1166: „gains the effect of the Hero equipped to it" — auch die
     // ANFANGSROUTINE des geerbten Skripts (Willys Startmerker, Sol Ryms
     // Freigaben, Johannas Reinigung).

@@ -11,6 +11,73 @@
 //  Animation: heal sparkle on target.
 // ═══════════════════════════════════════════
 
+const { zweiterAutoLauf } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
+
+/** Der Effekt selbst: Ziel wählen (Pflicht) und auflösen. */
+async function wirkung(ctx) {
+  const engine = ctx._engine;
+  const gs = engine.gs;
+  const card = ctx.card;
+  const pi = ctx.cardOwner; // Effective controller
+  const heroIdx = card.heroIdx;
+
+  // Prompt: select a hero or creature target THE CONTROLLER CONTROLS
+  // (Kartentext: „choose a target you control"). Renamed from `target`
+  // to avoid shadowing the damaged-hero `target` from this hook's ctx.
+  const healTarget = await ctx.promptDamageTarget({
+    side: 'my',
+    types: ['hero', 'creature'],
+    title: 'Shield of Life',
+    description: `${ctx.attachedHero?.name || 'Hero'} survived damage! Choose a target you control to heal for 100 HP.`,
+    confirmLabel: '💚 Heal! (100)',
+    confirmClass: 'btn-success',
+    cancellable: false,
+    noSpellCancel: true,
+  });
+
+  if (!healTarget) return;   // kein wählbares Ziel
+
+  // Anzeige-Split: Der Client rendert HP-Popups als Diff zwischen
+  // zwei Syncs. Ohne Zwischen-Sync verschmelzen Gegner-Schaden und
+  // Schild-Heilung zu EINER Netto-Zahl ("−200" statt "−300, +100").
+  // Dieser Sync friert den Schadens-Stand als eigenen Tick ein; die
+  // Heilung landet im nächsten.
+  engine.sync();
+
+  // Equip-Karte aufleuchten lassen (grün = Heilung)
+  // Auftritt links am Feld (Als Regel 21.8.: beim Ausloesen).
+  await engine.announceHookActivation('Shield of Life',
+    ctx.cardController ?? ctx.cardOwner, { source: ctx.source });
+
+  engine._broadcastEvent('play_zone_animation', {
+    type: 'equip_flash', color: '#4ade80',
+    owner: ctx.cardController ?? ctx.cardOwner,
+    heroIdx: card.heroIdx, zoneSlot: card.zoneSlot,
+  });
+
+  // Heal sparkle animation
+  engine._broadcastEvent('play_zone_animation', {
+    type: 'heal_sparkle', owner: healTarget.owner, heroIdx: healTarget.heroIdx,
+    zoneSlot: healTarget.type === 'hero' ? -1 : healTarget.slotIdx,
+  });
+  await engine._delay(300);
+
+  // Heal
+  const healSource = { name: 'Shield of Life', owner: ctx.cardOwner, heroIdx };
+  if (healTarget.type === 'hero') {
+    const h = gs.players[healTarget.owner]?.heroes?.[healTarget.heroIdx];
+    if (h && h.hp > 0) await engine.actionHealHero(healSource, h, 100);
+  } else {
+    const inst = healTarget.cardInstance || engine.cardInstances.find(c =>
+      c.owner === healTarget.owner && c.zone === 'support' && c.heroIdx === healTarget.heroIdx && c.zoneSlot === healTarget.slotIdx
+    );
+    if (inst) await engine.actionHealCreature(healSource, inst, 100);
+  }
+
+  engine.log('shield_of_life', { player: gs.players[pi].username, target: healTarget.cardName });
+  engine.sync();
+}
+
 module.exports = {
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
@@ -33,7 +100,7 @@ module.exports = {
     if (typeof pi !== 'number' || validTargets.length === 0) return [];
     const gs = engine.gs;
 
-    let best = null, bestDeficit = 29; // Schwelle: erst ab 30 HP Defizit heilen
+    let best = null, bestDeficit = -1;
     for (const t of validTargets) {
       if (t.owner !== pi) continue; // nur eigene Ziele heilen
       let deficit = 0, isHero = false;
@@ -101,69 +168,16 @@ module.exports = {
       // Once per turn
       if (card.counters.shieldFiredThisTurn) return;
 
+      // Nur der ERSTE Treffer zählt, die Wahl ist Pflicht (Spielgestalter 22.12.2026).
       card.counters.shieldFiredThisTurn = true;
 
-      const pi = ctx.cardOwner; // Effective controller
-      const heroIdx = card.heroIdx;
-
-      // Prompt: select a hero or creature target THE CONTROLLER CONTROLS
-      // (Kartentext: „choose a target you control"). Renamed from `target`
-      // to avoid shadowing the damaged-hero `target` from this hook's ctx.
-      const healTarget = await ctx.promptDamageTarget({
-        side: 'my',
-        types: ['hero', 'creature'],
-        title: 'Shield of Life',
-        description: `${ctx.attachedHero?.name || 'Hero'} survived damage! Choose a target you control to heal for 100 HP.`,
-        confirmLabel: '💚 Heal! (100)',
-        confirmClass: 'btn-success',
-        cancellable: true,
-        noSpellCancel: true,
-      });
-
-      if (!healTarget) {
-        card.counters.shieldFiredThisTurn = false; // Refund if cancelled
-        return;
-      }
-
-      // Anzeige-Split: Der Client rendert HP-Popups als Diff zwischen
-      // zwei Syncs. Ohne Zwischen-Sync verschmelzen Gegner-Schaden und
-      // Schild-Heilung zu EINER Netto-Zahl ("−200" statt "−300, +100").
-      // Dieser Sync friert den Schadens-Stand als eigenen Tick ein; die
-      // Heilung landet im nächsten.
-      engine.sync();
-
-      // Equip-Karte aufleuchten lassen (grün = Heilung)
-      // Auftritt links am Feld (Als Regel 21.8.: beim Ausloesen).
-      await engine.announceHookActivation('Shield of Life',
-        ctx.cardController ?? ctx.cardOwner, { source: ctx.source });
-
-      engine._broadcastEvent('play_zone_animation', {
-        type: 'equip_flash', color: '#4ade80',
-        owner: ctx.cardController ?? ctx.cardOwner,
-        heroIdx: card.heroIdx, zoneSlot: card.zoneSlot,
-      });
-
-      // Heal sparkle animation
-      engine._broadcastEvent('play_zone_animation', {
-        type: 'heal_sparkle', owner: healTarget.owner, heroIdx: healTarget.heroIdx,
-        zoneSlot: healTarget.type === 'hero' ? -1 : healTarget.slotIdx,
-      });
-      await engine._delay(300);
-
-      // Heal
-      const healSource = { name: 'Shield of Life', owner: ctx.cardOriginalOwner, heroIdx };
-      if (healTarget.type === 'hero') {
-        const h = gs.players[healTarget.owner]?.heroes?.[healTarget.heroIdx];
-        if (h && h.hp > 0) await engine.actionHealHero(healSource, h, 100);
-      } else {
-        const inst = healTarget.cardInstance || engine.cardInstances.find(c =>
-          c.owner === healTarget.owner && c.zone === 'support' && c.heroIdx === healTarget.heroIdx && c.zoneSlot === healTarget.slotIdx
-        );
-        if (inst) await engine.actionHealCreature(healSource, inst, 100);
-      }
-
-      engine.log('shield_of_life', { player: gs.players[pi].username, target: healTarget.cardName });
-      engine.sync();
+      // „after the damage has resolved": bei einem Flächenschlag erst, wenn der ganze Schlag aufgelöst ist.
+      const nachher = async () => {
+        if (card.zone !== 'support' || target.hp <= 0) return;
+        await wirkung(ctx);
+        await zweiterAutoLauf(engine, card, null, () => wirkung(ctx));
+      };
+      if (!engine.nachFlaechenschlagTode(nachher)) await nachher();
     },
 
     onTurnStart: async (ctx) => {

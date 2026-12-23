@@ -20,6 +20,7 @@
 // ═══════════════════════════════════════════
 
 const { candidateHosts, attachToHero } = require('./_attachment-shared');
+const { kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'Piggyfication';
 const PIG = 'Piggyfied Hero';
@@ -28,13 +29,13 @@ const MORPH_MS = 2000;
 
 const alleSeiten = (engine) => Array.from({ length: engine.playerCount() }, (_, i) => i);
 const freiePlaetze = (engine, seite, hi) => {
-  const zonen = engine.gs.players[seite]?.supportZones?.[hi] || [];
   const out = [];
-  for (let si = 0; si < 3; si++) if (!zonen[si] || zonen[si].length === 0) out.push(si);
+  for (let si = 0; si < kreaturZonenZahl(engine.gs.players[seite]?.supportZones?.[hi]); si++) if (!engine.supportSlotBelegt(seite, hi, si)) out.push(si);   // auch Zusatzzonen: dort liegt die Creature
   return out;
 };
 /** Wirt-Filter: lebend (Baustein), mindestens 2 freie Support Zones, nicht schon verschweinert. */
-const wirtOk = (engine) => (hero, hi, side) => freiePlaetze(engine, side, hi).length >= 2 && !engine._isHeroPiggyfied(side, hi);
+const wirtOk = (engine) => (hero, hi, side) => freiePlaetze(engine, side, hi).length >= 2
+  && !(engine.gs.players[side]?.supportZones?.[hi] || []).some(z => (z || []).includes(PIG));   // auch ein negiertes Schwein (`_isHeroPiggyfied` = nur das wirkende)
 
 /** Morph-Bild (Held ⇄ Schwein) und Wartezeit bis zum Höhepunkt (der Zustand wechselt dort, der Morph läuft danach aus). */
 async function morph(engine, seite, heroIdx, nach) {
@@ -108,7 +109,7 @@ module.exports = {
       await morph(engine, host.owner, host.heroIdx, 'pig');
       const handIdx = ps.hand.indexOf(PIG);
       const platziert = await engine.actionPlaceCreature(PIG, pi, host.heroIdx, frei[0], {
-        source: 'hand', sourceIdx: handIdx, sourceName: CARD_NAME, heldSeite: host.owner,
+        source: 'hand', sourceIdx: handIdx, sourceName: CARD_NAME, heldSeite: host.owner, ohneBedingung: true,   // nur diese Karte bringt das Schwein
         ...(host.owner !== pi ? { wirtFuehrt: true } : {}),
       });
       const pig = platziert?.inst || null;

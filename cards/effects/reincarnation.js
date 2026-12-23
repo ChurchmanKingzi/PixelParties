@@ -37,7 +37,7 @@
 //  out in hand.
 // ═══════════════════════════════════════════
 
-const { placePollutionTokens, countFreeZones, getFreeZones, payTokenCost, kostenSchonBezahlt } = require('./_pollution-shared');
+const { placePollutionTokens, countFreeZones, getFreeZones, gleicherPlatz, payTokenCost, kostenSchonBezahlt } = require('./_pollution-shared');
 const { hasCardType, isSummonablePileCreature } = require('./_hooks');
 const { canReviveHero } = require('./_revive-shared');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
@@ -52,37 +52,33 @@ const MAX_CREATURE_LEVEL = 4;
 
 // Kontrolle statt Seite (Styx 28.9.): „the free Support Zone of a Hero you
 // control" — Zielzonen der Kreatur nach Kontrolle (jede traegt `owner`).
-// Die 2 Pollution Tokens bleiben auf der eigenen Seite; eine eigene Zone
-// fuer die Kreatur braucht deshalb 3 freie eigene Zonen, eine Zone eines
-// uebernommenen Gegnerhelden nur die 2 fuer die Tokens.
+// Ist die Zone der Kreatur auch ein Platz fuer Pollution Tokens (dauerhaft
+// kontrollierter Hero), braucht es 3 freie Zonen, sonst (zeitweise
+// uebernommener Gegnerheld) nur die 2 fuer die Tokens.
 function getCreatureZones(engine, gs, pi, bezahlt, name = null) {
   const ownFree = countFreeZones(gs, pi);
   // W4b: sind die 2 Tokens schon bezahlt (vor dem Reaktionsfenster), zaehlt nur noch, was FREI geblieben ist.
   // W63a: mit `name` kommt die Alice-Teilung dazu (`engine.beschwoerZonenFuer`): die Zone einer GLEICHNAMIGEN Creature braucht keine freie Zone —
   // vor dem Bezahlen genuegen die 2 freien Zonen fuer die Tokens; geteilte Zonen stehen vorn.
-  const opts = { nachKontrolle: true, livingHeroesOnly: true };
-  const alle = () => (name ? engine.beschwoerZonenFuer(pi, name, opts) : engine.getFreeSupportZones(pi, opts));
+  const opts = { nachKontrolle: true, namedHeroesOnly: true };   // auch Zonen gefallener Helden (Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden)
+  const alle = () => (name ? engine.beschwoerZonenFuer(pi, name, { ...opts, platzAus: 'discard' }) : engine.getFreeSupportZones(pi, opts));
   if (bezahlt) return alle();
   if (ownFree < FREE_ZONES_FOR_REVIVE) return [];
-  return alle().filter(z => z.shared || z.owner !== pi || (z.slotIdx < 3 ? ownFree >= FREE_ZONES_FOR_RESTORE : true));
+  const tokenZonen = getFreeZones(gs, pi);
+  return alle().filter(z => z.shared || ownFree >= FREE_ZONES_FOR_RESTORE || !tokenZonen.some(t => gleicherPlatz(t, z, pi)));
 }
 
-/** Caster's defeated heroes that Reincarnation hasn't already revived. */
+/** Besiegte Heroes BEIDER Seiten („Choose a defeated Hero", Spielgestalter 23.12.2026), die Reincarnation noch nicht wiederbelebt hat. */
 function getReviveTargets(gs, pi, engine) {
-  const ps = gs.players[pi];
-  if (!ps) return [];
   const out = [];
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    if (!hero?.name) continue;
-    if (hero.hp > 0) continue;
-    if (hero.reincarnationRevived) continue;
+  gs.players.forEach((ps, seite) => (ps?.heroes || []).forEach((hero, heroIdx) => {
+    if (!hero?.name || hero.hp > 0 || hero.reincarnationRevived) return;
     // v1466: volle Heilung — bei 0 max HP kein Ziel (s. _revive-shared).
     // v1467: „fully healing its HP" — auch kein nicht heilbarer Held
     // (Mirjam, Curse of Aging); das weiss nur die Engine.
-    if (engine ? !engine.canReviveHero(hero, { heilt: true }) : !canReviveHero(hero)) continue;
-    out.push({ heroIdx: hi, hero });
-  }
+    if (engine ? !engine.canReviveHero(hero, { heilt: true }) : !canReviveHero(hero)) return;
+    out.push({ seite, heroIdx, hero });
+  }));
   return out;
 }
 
@@ -108,7 +104,7 @@ function getRestoreCandidates(ps, cardDB, engine, pi) {
       ? engine.effectiveCardLevel(cd, pi, { pileSide: 'discard' })
       : (cd.level || 0); // stufe-ok: Kreatur, kein Spell (nur Kreaturen)
     if (lvl > MAX_CREATURE_LEVEL) continue;
-    if (engine && pi != null && !engine.isCreatureSummonable(name, pi)) continue;
+    if (engine && pi != null && !engine.platzierbar(name, pi, { quelle: 'discard' })) continue;
     counts[name] = (counts[name] || 0) + 1;
   }
   return counts;
@@ -139,6 +135,20 @@ module.exports = {
   // payoff.
   cpuGerrymanderResponse(/* engine, gerryOwnerPi, promptData */) {
     return { optionId: 'restore' };
+  },
+
+  /** Die CPU belebt nur eigene Heroes wieder und spielt die Karte nicht, wenn allein der Gegner einen gefallenen hat. */
+  cpuResponse(engine, kind, promptData) {
+    if (kind !== 'effectTarget' || !String(promptData?.config?.title || '').startsWith('Reincarnation')) return undefined;
+    const cpu = engine._cpuPlayerIdx;
+    const eigene = (promptData.validTargets || []).filter(t => t.type === 'hero' && t.owner === cpu)
+      .sort((a, b) => (engine.gs.players[cpu].heroes[b.heroIdx]?.maxHp || 0) - (engine.gs.players[cpu].heroes[a.heroIdx]?.maxHp || 0));
+    return eigene.length ? [eigene[0].id] : undefined;
+  },
+  cpuShouldPlay(engine, pi) {
+    const gs = engine.gs;
+    if (getReviveTargets(gs, pi, engine).some(t => t.seite === pi)) return true;
+    return Object.keys(getRestoreCandidates(gs.players[pi], engine._getCardDB(), engine, pi)).some(n => getCreatureZones(engine, gs, pi, false, n).length > 0);
   },
 
   spellPlayCondition(gs, pi, engine) {
@@ -207,7 +217,7 @@ module.exports = {
           title: 'Reincarnation',
           description: 'Place 2 Pollution Tokens, then choose how to reincarnate.',
           options: [
-            { id: 'revive',  label: '👼 Revive Hero',     description: 'Bring one of your defeated Heroes back at full HP.' },
+            { id: 'revive',  label: '👼 Revive Hero',     description: 'Bring a defeated Hero back at full HP.' },
             { id: 'restore', label: '🔮 Revive Creature', description: 'Return a Level 4 or lower Creature from your discard pile.' },
           ],
           cancellable: !vorab,
@@ -225,21 +235,22 @@ module.exports = {
       if (mode === 'revive') {
         // Present dead heroes as clickable targets (highlighted on the board
         // via the standard potion-target-valid styling).
-        const validTargets = reviveTargets.map(({ heroIdx, hero }) => ({
-          id: `hero-${pi}-${heroIdx}`,
+        const validTargets = reviveTargets.map(({ seite, heroIdx, hero }) => ({
+          id: `hero-${seite}-${heroIdx}`,
           type: 'hero',
-          owner: pi,
+          owner: seite,
           heroIdx,
           cardName: hero.name,
         }));
 
         const selectedIds = await engine.promptEffectTarget(pi, validTargets, {
           title: 'Reincarnation — Revive Hero',
-          description: 'Click one of your defeated Heroes to revive them at full HP.',
+          description: 'Choose a defeated Hero to revive at full HP.',
           confirmLabel: '👼 Revive!',
           confirmClass: 'btn-success',
           cancellable: !vorab,
           maxTotal: 1,
+          allowDeadHeroes: true,
         });
         if (!selectedIds || selectedIds.length === 0) {
           abbruch();
@@ -247,7 +258,7 @@ module.exports = {
         }
         const chosen = validTargets.find(t => t.id === selectedIds[0]);
         if (!chosen) { abbruch(); return; }
-        const targetHero = ps.heroes[chosen.heroIdx];
+        const targetHero = gs.players[chosen.owner].heroes[chosen.heroIdx];
         if (!targetHero || targetHero.hp > 0 || targetHero.reincarnationRevived) {
           // Raced or blocked; bail without cost (commitment wasn't complete).
           abbruch();
@@ -259,12 +270,12 @@ module.exports = {
         targetHero.reincarnationRevived = true;
 
         engine._broadcastEvent('play_zone_animation', {
-          type: 'angel_revival', owner: pi, heroIdx: chosen.heroIdx, zoneSlot: -1,
+          type: 'angel_revival', owner: chosen.owner, heroIdx: chosen.heroIdx, zoneSlot: -1,
         });
         await engine._delay(900);
 
         const maxHp = targetHero.maxHp || cardDB[targetHero.name]?.hp || 1;
-        await engine.actionReviveHero(pi, chosen.heroIdx, maxHp, { source: 'Reincarnation', heilt: true });
+        await engine.actionReviveHero(chosen.owner, chosen.heroIdx, maxHp, { source: 'Reincarnation', heilt: true });
 
         engine.log('reincarnation_revive', {
           player: ps.username, hero: targetHero.name, heroIdx: chosen.heroIdx,

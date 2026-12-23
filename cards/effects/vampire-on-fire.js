@@ -9,7 +9,7 @@
 //  • „add" = jedes HINZUFÜGEN auf die Hand: Bounce (Brett → Hand), Rückholen aus Ablage oder Gelöscht-Stapel, Suchen im Deck (auch Potion/Side Deck) und Hinzufügen. Ziehen ist KEIN Hinzufügen
 //    (draw ≠ add) und löst die Karte nicht aus; ebenso wenig Tokens (nie auf der Hand) und Karten, die schon auf einer Hand liegen (Stehlen aus der Hand).
 //  • „would add … Delete those cards instead" ist ein ERSATZ vor dem Hinzufügen, kein Nachträglich-Löschen: die Karten erreichen die Hand nie — keine Hand-Zugangs-Wirkungen (`onCardAddedToHand`,
-//    Control Monitors, Handlimit), kein Flug in die Hand. Sie werden gelöscht (Rettungsfenster wie Ash Worms, Gelöscht-Stapel des BESITZERS).
+//    Control Monitors, Handlimit), kein Flug in die Hand. Sie werden gelöscht (Rettungsfenster wie Cute Hydra, Gelöscht-Stapel des BESITZERS).
 //  • EIN Fenster je Wirkung („1 or more"): die Entscheidung gilt für alle Karten, die dieselbe Wirkung dem Spieler hinzufügen würde, bis das Ende der Kette (die Engine merkt sie sich je Spieler + Quelle).
 //
 //  ── Technik ─────────────────────────────────────────────────────────────

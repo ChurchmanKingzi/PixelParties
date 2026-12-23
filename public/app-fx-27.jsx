@@ -27,6 +27,16 @@ const PP_FX27_FARBE = { creme: '#fffbd2', blau: '#b3d8f9', orange: '#ff9a1a', ge
 const PP_FX27_FEDER = [[1.25, 0.8], [0.92, 1.12], [1.03, 0.97], [1, 1]];    // Aufprall-Federung (x/y-Streckung) in den ersten 4 Bildern nach dem Halt
 const PP_FX27_FAHRT = [1.5, 0.78];                                           // Streckung beim Fahren
 const PP_FX27_LADEN = [1.16, 0.88];                                          // Aufladen vor dem Start
+// Raketen-Rammen (`trailType: 'rakete'`, Future Tech Fists, Spielgestalter 22.12.2026): echtes Squash & Stretch ENTLANG DER FLUGACHSE — die Paare sind [längs, quer]
+// (nicht [x, y] wie oben): lang und schmal im Flug, platt gegen das Ziel gedrückt beim Einschlag, nachfedernd; beim Zünden in Flugrichtung zusammengedrückt (Hocke).
+const PP_FX27_R_FAHRT = [1.7, 0.66];
+const PP_FX27_R_FEDER = [[0.58, 1.45], [1.3, 0.8], [0.88, 1.12], [1.06, 0.95], [1, 1]];
+const PP_FX27_R_LADEN = [0.74, 1.22];
+/** [längs, quer] → [sx, sy] für die Flugrichtung (ux, uy): waagrecht ist längs = x, senkrecht längs = y, schräg gemischt. */
+function ppFx27Achse(paar, ux, uy) {
+  const ax = Math.abs(ux), ay = Math.abs(uy), n = (ax + ay) || 1, wx = ax / n, wy = ay / n;
+  return [paar[0] * wx + paar[1] * wy, paar[1] * wx + paar[0] * wy];
+}
 
 /** CSS-`cubic-bezier(x1,y1,x2,y2)` als Funktion u → Verlauf (dieselben Kurven wie die Keyframes in style.css). */
 function ppFx27Bez(x1, y1, x2, y2) {
@@ -44,6 +54,10 @@ function ppFx27Bez(x1, y1, x2, y2) {
 const PP_FX27_D_EIN = ppFx27Bez(0.55, 0, 1, 1), PP_FX27_D_AUS = ppFx27Bez(0, 0, 0.4, 1);   // Durchbruch: beschleunigend zum Ziel / dahinter auslaufend
 const PP_FX27_IO = ppFx27Bez(0.42, 0, 0.58, 1);                  // CSS `ease-in-out` (Standard-Rammen)
 const PP_FX27_J_ZUG = ppFx27Bez(0.4, 0, 0.7, 1), PP_FX27_J_FLUG = ppFx27Bez(0.5, 0, 0.28, 1), PP_FX27_J_RUECK = ppFx27Bez(0.5, 0, 0.35, 1);   // Jetpack-Segmente aus `ramJetCharge`
+const PP_FX27_R_START = ppFx27Bez(0.7, 0, 0.95, 0.6);           // Raketenstart: zäh anlaufend, dann immer schneller bis zum Einschlag
+/** Zeitpunkte (Anteil der Dauer) des Raketen-Rammens — app-fx-133 (Flamme, Rauch, Einschlag, Klänge) liest dieselben. Einschlag bei 45 % wie beim Jetpack (Server `rammeBisKontakt`). */
+const PP_FX27_RAKETE = { zuenden: 0.22, start: 0.27, aufprall: 0.45, halt: 0.56, heim: 0.88 };
+window.PP_FX27_RAKETE = PP_FX27_RAKETE;
 
 /** Streckenzug aus [ms, Weg, Kurve des Segments, das hier beginnt]: Weg zur Zeit t. */
 function ppFx27Spur(ks) {
@@ -63,6 +77,19 @@ function ppFx27Spur(ks) {
  * Die Anteile entsprechen den Keyframes in style.css (`ramCharge` 12 %, `ramJetCharge` 45 %, `ramBackCharge` 26 % Aufprall), der Server verlässt sich darauf.
  */
 function ppFx27Zeitlinie(art, dur, pZiel, durch) {
+  if (art === 'rakete') {
+    // Zünden (Hocke, Zittern wird stärker) → kurzes Ausholen → Raketenstart bis zum Einschlag (45 %) → Halten am Ziel (Zittern, Federung) → Rückflug → Landung
+    const K = PP_FX27_RAKETE, Z = dur * K.zuenden, S0 = dur * K.start, A = dur * K.aufprall, H = dur * K.halt, R = dur * K.heim;
+    const f = ppFx27Spur([[0, 0], [Z, 0, PP_FX27_J_ZUG], [S0, -0.08, PP_FX27_R_START], [A, 1], [H, 1, PP_FX27_IO], [R, 0]]);
+    return {
+      aufprall: A, ende: R + PP_FX27_BILD,
+      pose(t) {
+        const takt = Math.floor(t / PP_FX27_BILD) % 2 ? 1 : -1;
+        const wackeln = t < Z ? takt * (t > Z * 0.5 ? 2 : 1) : (t >= A && t < A + 4 * PP_FX27_BILD ? takt * 2 : 0);
+        return { p: f(t), spiegel: 1, wackeln, laden: t < S0 };
+      },
+    };
+  }
   if (art === 'rueck') {
     // Tail Slap: gestuft wie `ramBackCharge` (steps(1)): [Prozent, Weg, Spiegel, Wackeln]; Umdrehen als harter Schnitt über zwei dünne Zwischenbilder
     const T = [[0, 0, 1, 0], [2, 0, 0.3, 0], [3, 0, -0.3, 0], [4, 0, -1, 0], [8, -0.04, -1, 0], [12, -0.09, -1, 0], [16, 0.2, -1, 0], [20, 0.55, -1, 0], [24, 0.88, -1, 0], [26, 1, -1, 0],
@@ -227,7 +254,7 @@ function ppFx27KannFigur(zone) {
 /**
  * Steuerung der Figur einer Zone. `pose({ p, spiegel, wackeln, laden })` setzt sie in den Takt (höchstens ein Bild je 1/30 s, doppelte Aufrufe im selben Bild zählen nicht);
  * `opt.voll`: p bezieht sich auf die volle Strecke Zonenmitte → Zonenmitte (Duell), sonst endet der Weg etwas vor dem Ziel (die Figur landet VOR dem Ziel, nicht in ihm).
- * `opt.art`: 'std' | 'jet' | 'rueck' | 'duell' | 'sterne' | 'gift' (Farben der Nachbilder und Funken; 'gift' = `trailType: 'poison'`, giftgrüne Geister nur auf dem Hinweg). Gibt `null`, wenn die Zone keine fahrbereite Figur hat.
+ * `opt.art`: 'std' | 'jet' | 'rueck' | 'duell' | 'sterne' | 'gift' | 'rakete' (Farben der Nachbilder und Funken; 'gift' = `trailType: 'poison'`, giftgrüne Geister nur auf dem Hinweg; 'rakete' = `trailType: 'rakete'`, stärkeres Squash & Stretch, Flamme aus app-fx-133). Gibt `null`, wenn die Zone keine fahrbereite Figur hat.
  */
 function ppFx27Figur(srcEl, tgtEl, opt) {
   opt = opt || {};
@@ -237,9 +264,20 @@ function ppFx27Figur(srcEl, tgtEl, opt) {
   if (!ls0 || !lt0) return null;
   if (srcEl._ppFigurFahrt) { try { srcEl._ppFigurFahrt.ende(); } catch (e) { /* weg */ } }
   const art = opt.art || 'std';
-  const feuer = art === 'jet' || art === 'sterne';
+  const feuer = art === 'jet' || art === 'sterne' || art === 'rakete';
+  const rakete = art === 'rakete';
+  let FAHRT = PP_FX27_FAHRT, FEDER = PP_FX27_FEDER, LADEN = PP_FX27_LADEN;
+  const raketeAchsen = (v) => {   // Rakete: Paare einmal (beim ersten Vektor) auf die Flugachse drehen
+    if (!rakete || F.raketeAchse) return;
+    const l = Math.hypot(v.x, v.y) || 1, ux = v.x / l, uy = v.y / l;
+    F.raketeU = { ux, uy };
+    FAHRT = ppFx27Achse(PP_FX27_R_FAHRT, ux, uy); FEDER = PP_FX27_R_FEDER.map(q => ppFx27Achse(q, ux, uy)); LADEN = ppFx27Achse(PP_FX27_R_LADEN, ux, uy);
+    F.raketeAchse = true;
+  };
   const gift = art === 'gift';   // `trailType: 'poison'` (Blow of the Venom Snake): giftgrüne Nachbilder, NUR auf dem Hinweg (ab dem Kontakt keine neuen — die Rückfahrt bleibt ohne Geister)
-  const geister = feuer ? [PP_FX27_FARBE.creme, PP_FX27_FARBE.orange, PP_FX27_FARBE.gelb, PP_FX27_FARBE.orange]
+  // Rakete: kühle Stahl-Nachbilder (nur die ersten zwei), damit sich die Flamme aus app-fx-133 von ihnen abhebt
+  const geister = rakete ? [PP_FX27_FARBE.creme, PP_FX27_FARBE.blau, PP_FX27_FARBE.grau, PP_FX27_FARBE.blau]
+    : feuer ? [PP_FX27_FARBE.creme, PP_FX27_FARBE.orange, PP_FX27_FARBE.gelb, PP_FX27_FARBE.orange]
     : gift ? [PP_FX27_FARBE.gift1, PP_FX27_FARBE.gift2, PP_FX27_FARBE.gift3, PP_FX27_FARBE.gift4]
     : [PP_FX27_FARBE.creme, PP_FX27_FARBE.blau, PP_FX27_FARBE.creme, PP_FX27_FARBE.blau];
   // Sprengpixel = Hero-Pixel in der Sprite-Ebene (Entwurfspixel der Figur = Canvas-Breite im Layout / Frame-Breite / --board-scale, normal 2,8125); einmal je Fahrt gelesen, nicht im Takt. Vorher fest 2.
@@ -315,19 +353,21 @@ function ppFx27Figur(srcEl, tgtEl, opt) {
     F.bildNr = nr;
     if (!F.binde()) return;
     const v = vektor();
+    raketeAchsen(v);
     const p = z.p || 0;
     let x = Math.round(v.x * p + (z.wackeln || 0)), y = Math.round(v.y * p);
-    const schritt = F.letzt ? Math.hypot(x - F.letzt.x, y - F.letzt.y) : 0;
+    const xs = rakete ? Math.round(v.x * p) : x;   // Rakete: das Zittern (Zünden, Einschlag) zählt nicht als Fahrt — sonst würde die Figur dabei gestreckt statt gestaucht
+    const schritt = F.letzt ? Math.hypot(xs - (F.letzt.xs ?? F.letzt.x), y - F.letzt.y) : 0;
     const fahrt = schritt >= Math.max(2, v.a.w * 0.045);
     if (gift) { if (p > F.pMax) F.pMax = p; else if (p < F.pMax - 0.01) F.rueck = true; }   // Rückweg: p sinkt unter den bisherigen Höchstwert
     // Streckung: Fahrt → breit und flach; danach Federung in den ersten 4 Bildern; davor Aufladen
     let sx = 1, sy = 1;
-    if (fahrt) { sx = PP_FX27_FAHRT[0]; sy = PP_FX27_FAHRT[1]; F.ruhe = -1; F.seitFahrt = 0; }
+    if (fahrt && !(rakete && z.laden)) { sx = FAHRT[0]; sy = FAHRT[1]; F.ruhe = -1; F.seitFahrt = 0; }   // Rakete: beim Ausholen vor dem Start bleibt die Hocke
     else {
       F.ruhe++; F.seitFahrt++;
-      if (F.ruhe >= 0 && F.ruhe < PP_FX27_FEDER.length) { sx = PP_FX27_FEDER[F.ruhe][0]; sy = PP_FX27_FEDER[F.ruhe][1]; }
+      if (F.ruhe >= 0 && F.ruhe < FEDER.length) { sx = FEDER[F.ruhe][0]; sy = FEDER[F.ruhe][1]; }
       if (F.kick && (F.ruhe === 1 || F.ruhe === 2)) { sx = 1.2; sy = 0.96; }   // Tritt (Ferocious Tiger Kick, app-fx-63 setzt `F.kick`): der Angreifer streckt sich in Bild 1–2 nach dem Kontakt weiter
-      else if (z.laden) { sx = PP_FX27_LADEN[0]; sy = PP_FX27_LADEN[1]; }
+      else if (z.laden) { sx = LADEN[0]; sy = LADEN[1]; }
     }
     // Staubwolke beim Start jeder Fahrt und beim Halt (wie die Sprengpixel der Trailer-Dashes)
     const ebene = HA.ebene();
@@ -336,21 +376,22 @@ function ppFx27Figur(srcEl, tgtEl, opt) {
     if (!fahrt && F.wasFahrt) ppFx27Wolke(ebene, fuss.x + x, fuss.y + y, feuer ? 12 : 9, stauben, { streu: 34, breit: 20, tief: 6, dauer: 420, pixel: heroPx });
     if (art === 'sterne' && fahrt) ppFx27Wolke(ebene, fuss.x + x, fuss.y + y, 3, funken, { streu: 16, breit: 18, hoch: v.a.h * 0.25, tief: 18, dauer: 360, auf: 12, pixel: heroPx });
     F.wasFahrt = fahrt;
-    F.letzt = { x, y };
+    F.letzt = { x, y, xs };
     const sp = z.spiegel == null ? 1 : z.spiegel;
     F.hist.push({ x, y });
     if (F.hist.length > 12) F.hist.shift();
     F.platz.style.translate = x + 'px ' + y + 'px';
     F.canvas.style.scale = (sp * sx) + ' ' + sy;
+    F.streck = { sx, sy };
     // Nachbilder: Stellung der Figur vor 2, 4, 6, 8 Bildern; nur während der Fahrt und bis 3 Bilder danach, nur wenn weit genug weg
     const n = F.hist.length, abstand = Math.max(8, v.a.w * 0.17);
     for (let i = 0; i < F.geist.length; i++) {
       const G = F.geist[i], h = F.hist[n - 1 - 2 * (i + 1)];
-      const sichtbar = !!h && F.seitFahrt <= (gift ? 1 : 3) && !(gift && F.rueck) && Math.hypot(h.x - x, h.y - y) > abstand;
+      const sichtbar = !!h && !(rakete && i >= 2) && F.seitFahrt <= (gift ? 1 : 3) && !(gift && F.rueck) && Math.hypot(h.x - x, h.y - y) > abstand;
       if (!sichtbar) { if (G.da) { G.g.style.visibility = 'hidden'; G.da = false; } continue; }
       if (!G.da) { G.g.style.visibility = 'visible'; G.da = true; }
       G.g.style.translate = (h.x - x) + 'px ' + (h.y - y) + 'px';
-      G.c.style.scale = (sp * PP_FX27_FAHRT[0]) + ' ' + PP_FX27_FAHRT[1];
+      G.c.style.scale = (sp * FAHRT[0]) + ' ' + FAHRT[1];
       // Silhouette aus dem Sheet (nicht aus dem Canvas der Figur: Lesen vom Canvas kostete bis 15 ms), nur neu gemalt, wenn sich Frame oder Farbe ändern
       const e = F.platz._ppEintrag, fr = F.platz._ppFrame | 0, farbe = geister[i % geister.length], schluessel = fr + '|' + farbe;
       if (G.schluessel === schluessel || !e) continue;
@@ -389,7 +430,7 @@ function ppFx27Figur(srcEl, tgtEl, opt) {
 const PP_FX27_KEIN_DURCH = new Set(['Capture', 'Forceful Revival']);
 function ppFx27Durch(ev) {
   if (ev.durch != null) return !!ev.durch;
-  if (ev.rueckwaerts || ev.trailType === 'fire') return false;
+  if (ev.rueckwaerts || ev.trailType === 'fire' || ev.trailType === 'rakete') return false;
   if (PP_FX27_KEIN_DURCH.has(ev.cardName)) return false;
   try { const c = (typeof CARDS_BY_NAME !== 'undefined') ? CARDS_BY_NAME[ev.cardName] : null; return !!c && c.cardType === 'Attack'; } catch (e) { return false; }
 }
@@ -401,14 +442,14 @@ window.ppFx27Durch = ppFx27Durch;
  */
 function ppFx27RammFigur(ev) {
   const dur = ev.dur || 1600;
-  const art = ev.rueckwaerts ? 'rueck' : (ev.trailType === 'fire' ? 'jet' : (ev.trailType === 'fire_stars' ? 'sterne' : (ev.trailType === 'poison' ? 'gift' : 'std')));
+  const art = ev.rueckwaerts ? 'rueck' : (ev.trailType === 'fire' ? 'jet' : (ev.trailType === 'fire_stars' ? 'sterne' : (ev.trailType === 'poison' ? 'gift' : (ev.trailType === 'rakete' ? 'rakete' : 'std'))));
   const durch = ppFx27Durch(ev);
-  const fig = ppFx27Figur(ev.srcEl, ev.tgtEl, { art, durch: durch && art !== 'jet' && art !== 'rueck' });
+  const fig = ppFx27Figur(ev.srcEl, ev.tgtEl, { art, durch: durch && art !== 'jet' && art !== 'rueck' && art !== 'rakete' });
   if (!fig) return null;
   const zl0 = ppFx27Zeitlinie(art, dur, fig.pZiel, durch);
   // Aufladen vor dem Dash (app-fx-68; Server: `lade` im Ramm-Ereignis, die Engine wartet um dieselbe Zeit länger): die Figur bleibt `lade` ms in der Hocke (laden), erst dann läuft die
   // Zeitlinie — Aufprall und Ende verschieben sich um genau `lade`. Nicht für Rückwärtsrammen, Jetpack und Funkenlauf (die laden nicht).
-  const lade = (ev.lade > 0 && art !== 'rueck' && art !== 'jet' && art !== 'sterne') ? ev.lade : 0;
+  const lade = (ev.lade > 0 && art !== 'rueck' && art !== 'jet' && art !== 'sterne' && art !== 'rakete') ? ev.lade : 0;
   const zl = lade ? { aufprall: zl0.aufprall + lade, ende: zl0.ende + lade, pose(t) { return t < lade ? { p: 0, spiegel: 1, wackeln: 0, laden: true } : zl0.pose(t - lade); } } : zl0;
   const raf = window.ppTaktRaf || window.requestAnimationFrame;
   const t0 = performance.now();
@@ -421,6 +462,8 @@ function ppFx27RammFigur(ev) {
   };
   fig.pose(zl.pose(0));
   raf(schritt);
+  // Raketen-Rammen: Flamme, Rauch, Einschlag und Klänge (app-fx-133) folgen der Figur auf einer eigenen Pixel-Leinwand in der Sprite-Ebene
+  if (art === 'rakete' && window.ppFx133Rakete) { try { window.ppFx133Rakete({ fig, srcEl: ev.srcEl, dur, t0 }); } catch (e) { /* ohne Flamme */ } }
   return { anteil: fig.anteil, koerperDy: fig.koerperDy() };
 }
 window.ppFx27RammFigur = ppFx27RammFigur;

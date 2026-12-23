@@ -59,17 +59,28 @@ const ARCHETYPE = 'Gigantisaurs';
  *   own destination slot.
  */
 function heroHasGigantisaur(engine, pi, heroIdx, selfInstId = null) {
-  const cardDB = engine._getCardDB();
   for (const c of engine.cardInstances) {
-    if (c.zone !== 'support') continue;
+    if (c.zone !== 'support' || c.faceDown) continue;
     if (engine.physicalSide(c) !== pi) continue;   // N5-03: die Zonen eines Helden sind seitengebunden (Brettseite), nicht kontrollgebunden - wie `uebernahmeUnzulaessig`
     if (c.heroIdx !== heroIdx) continue;
     if (selfInstId && c.id === selfInstId) continue;
-    const cd = engine.getEffectiveCardData(c) || cardDB[c.name]; // token-override-aware (Biomancy Token — Als AoE-Report); W73c: Zusatzname bringt den Archetyp mit
-    if (!cd) continue;
-    if (cd.archetype === ARCHETYPE && hasCardType(cd, 'Creature')) return true;
+    if (istGigantisaurInst(engine, c)) return true;
   }
   return false;
+}
+
+/** Zählt diese Kreatur als „Gigantisaur" Creature? Mit wirksamer Kartenidentität (Biomancy Token, Zusatznamen). */
+function istGigantisaurInst(engine, inst) {
+  const cd = inst && (engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name]);
+  return !!cd && cd.archetype === ARCHETYPE && hasCardType(cd, 'Creature');
+}
+
+/** Helden, mit denen `pi` diese Creature gerade beschwören könnte (nach Kontrolle, auch übernommene): `[{ physOwner, heroIdx, hero }]`. */
+function beschwoerHelden(engine, pi, cardData) {
+  return engine.heroesControlledBy(pi).filter(({ physOwner, heroIdx, hero }) => hero.hp > 0
+    && !hero.statuses?.frozen && !hero.statuses?.stunned
+    && (physOwner === pi || engine.kontrollRechte(physOwner, heroIdx).beschwoeren)
+    && engine.heroMeetsLevelReq(physOwner, heroIdx, cardData, physOwner !== pi ? { levelSourcePi: pi } : undefined));
 }
 
 /**
@@ -99,14 +110,7 @@ function gigantisaursCanSummon(ctx) {
   // for the card.
   const cardData = engine._getCardDB()[ctx.cardName];
   if (!cardData) return true; // unknown — let normal flow handle.
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    if (!hero?.name || hero.hp <= 0) continue;
-    if (hero.statuses?.frozen || hero.statuses?.stunned) continue;
-    if (!engine.heroMeetsLevelReq(pi, hi, cardData)) continue;
-    if (!heroHasGigantisaur(engine, pi, hi, selfInstId)) return true;
-  }
-  return false;
+  return beschwoerHelden(engine, pi, cardData).some(h => !heroHasGigantisaur(engine, h.physOwner, h.heroIdx, selfInstId));
 }
 
 /**
@@ -167,6 +171,8 @@ function findOwnedGigantisaurs(pi, engine, opts = {}) {
 }
 
 module.exports = {
+  istGigantisaurInst,
+  beschwoerHelden,
   ARCHETYPE,
   heroHasGigantisaur,
   gigantisaursCanSummon,

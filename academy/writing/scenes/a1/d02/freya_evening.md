@@ -44,15 +44,15 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (8, zusammen ~5915 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (8, zusammen ~5995 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `freya_evening` — 41-freya-evenings.js:166 · ~93 Wörter
 - `freya_visit1` — 41-freya-evenings.js:215 · ~1147 Wörter
-- `freya_visit2` — 41-freya-evenings.js:347 · ~579 Wörter
-- `freya_blink` — 41-freya-evenings.js:439 · ~436 Wörter
-- `freya_visit3` — 41-freya-evenings.js:511 · ~828 Wörter
-- `freya_again` — 41-freya-evenings.js:859 · ~1350 Wörter
-- `freya_night_again` — 41-freya-evenings.js:1026 · ~535 Wörter
-- `freya_end` — 41-freya-evenings.js:1197 · ~947 Wörter
+- `freya_visit2` — 41-freya-evenings.js:347 · ~591 Wörter
+- `freya_blink` — 41-freya-evenings.js:440 · ~436 Wörter
+- `freya_visit3` — 41-freya-evenings.js:512 · ~828 Wörter
+- `freya_again` — 41-freya-evenings.js:860 · ~1350 Wörter
+- `freya_night_again` — 41-freya-evenings.js:1027 · ~535 Wörter
+- `freya_end` — 41-freya-evenings.js:1198 · ~1015 Wörter
 
 **Auslöser:**
 - Platz `commons_beach` (freya) → `freya_evening`
@@ -68,6 +68,7 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 - $ff_cold_day ← (Motor/Hülle oder nie gesetzt)
 - $freya_day ← (Motor/Hülle oder nie gesetzt)
 - Szene `ferry_freya` gesehen ← (Motor/Hülle oder nie gesetzt)
+- `tod_kissed_freya` ← `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“) [Option „"Dare."“ › Option „"You, then."“ › wenn TOD_AFF(s, id) >= 20]
 - `freya_slept` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"Yes."“]
 - `freya_declined` ← `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [über bf_dance › Option „Find Freya.“ › wenn !(s.flags || {})[k] › wen…]
 - `freya_not_yet` ← `freya_night` (Tag 5–26, „Erste Nacht bei Freya und Nathans Verhör“) [Option „"…Actually — not tonight. Sorry."“]; `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“) [über bf_dance › Option „Find Freya.“ › wenn !(s.flags || {})[k] › wen…]
@@ -81,6 +82,7 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 - `freya_open_secret` ← `freya_open` (Tag 8–26, „Das offene Geheimnis am Commons-Tisch“)
 - $freya_night_day ← (Motor/Hülle oder nie gesetzt)
 - hat gehört `hedda:rowan_x_slept_with_freya` ← (Motor/Hülle oder nie gesetzt)
+- hat gehört `trixie:rowan_x_slept_with_freya` ← (Motor/Hülle oder nie gesetzt)
 - weiß `freya_x_unread_ending` („She has never read the end of the book she keeps over her face, thoug…“) ← (Motor/Hülle oder nie gesetzt)
 - weiß `rowan_x_slept_with_freya` („He sometimes spends the night with Freya in Bungalow 2; both say it i…“) ← (Motor/Hülle oder nie gesetzt)
 
@@ -221,7 +223,7 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 - Notiz hedda: „Paints protest banners and dries them on the porch rail of bungalow 2.“ — über freya_evening › wenn nicht !met_freya › wenn nicht s.minutes < 1080 › wenn nicht $freya_day === s.day › … (`freya_again`)
 - … und 21 weitere
 
-**Figuren (Anzahl Redezeilen):** freya (156), hedda (14), trixie (11), nathan (1)
+**Figuren (Anzahl Redezeilen):** freya (159), hedda (14), trixie (11), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `hedda_5` („She counts the birds on the island every morning and keeps the figure…“) → Freetime hedda
@@ -235,8 +237,8 @@ Flirty, neckend, selbstsicher; Freya trägt jede Szene, Rowan wird rot. Nie drä
 - `freya_invited` → `bf_freya_door` (Tag 5, „Mit Freya die Reihe hinauf“)
 - weiß `freya_x_no_love_story` („She says plainly she does not want a love story: a good night and cof…“) → `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“)
 - `freya_not_yet` → Logik in 41-freya-evenings.js
-- `freya_declined` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), Logik in 41-freya-evenings.js, +2
-- `freya_friends` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_arrive` (Tag 12, „Ankunft am Treibholzfeuer“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), Logik in 41-freya-evenings.js, +2
+- `freya_declined` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), Logik in 41-freya-evenings.js, Logik in 42-truth-or-dare.js, +1
+- `freya_friends` → `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“), `bf_dance` (Tag 5, „Bankett, Musik und Tanz am Feuer“), `ff_pit` (Tag 12, „Am kleinen Feuer der Commons“), `ff_late` (Tag 12, „Die späte Nacht und der Heimweg mit Freya“), Logik in 41-freya-evenings.js, Logik in 42-truth-or-dare.js, +1
 - weiß `hedda_4` („She starts a new petition roughly every week and actually collects th…“) → Freetime teobalt
 - `freya_reask_final` → Logik in 41-freya-evenings.js
 - $freya_nights → Freetime freya

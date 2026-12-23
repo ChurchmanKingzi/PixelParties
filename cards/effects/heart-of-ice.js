@@ -52,7 +52,7 @@ function immunSetzen(hero) {
 
 function immunEntfernen(engine, pi, hi, ausserId) {
   const nochEins = engine.cardInstances.some(c => c.id !== ausserId && c.name === CARD_NAME
-    && c.zone === 'support' && (c.controller ?? c.owner) === pi && c.heroIdx === hi);
+    && c.zone === 'support' && !c.faceDown && (c.controller ?? c.owner) === pi && c.heroIdx === hi);
   if (nochEins) return;
   const hero = engine.gs.players[pi]?.heroes?.[hi];
   // engine-direkt-ok: Aufräumen — der eigene Stempel fällt mit der letzten Ausrüstung

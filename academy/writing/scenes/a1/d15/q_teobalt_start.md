@@ -33,8 +33,8 @@ Mama laut und warm, aber hier knapp, mit Absicht wegsehend; Teobalt höflich, m�
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (3, zusammen ~828 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_teobalt_start` — 71-q-teobalt.js:178 · ~609 Wörter
+**Code-Szenen** (3, zusammen ~876 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_teobalt_start` — 71-q-teobalt.js:178 · ~657 Wörter
 - `q_teobalt_rota_look` — 71-q-teobalt.js:146 · ~103 Wörter
 - `q_teobalt_boiler_look` — 71-q-teobalt.js:167 · ~116 Wörter
 
@@ -51,7 +51,7 @@ Mama laut und warm, aber hier knapp, mit Absicht wegsehend; Teobalt höflich, m�
 - aufgerufen von `talkw_odalys_tod` in Freetime odalys
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- nichts
+- weiß `teobalt_5` („He is the eldest of six and ran the household calendar from the age o…“) ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht (chat_teobalt_1 || ASHORE(s)) && chat_teobalt_2 && chat_te…]; `tf_beach` (Tag 5–7, „Teobalt am Morgenstrand“) [Option „"Teobalt, tell her about the bathroom rota."“ › wenn chat_teo…]
 
 **Entscheidungen des Spielers:**
 - `q_teobalt_start` Auswahl
@@ -79,7 +79,7 @@ Mama laut und warm, aber hier knapp, mit Absicht wegsehend; Teobalt höflich, m�
 - rota_record  (`q_teobalt_rota_look`)
 - +q_teobalt_cover_read (`q_teobalt_boiler_look`)
 
-**Figuren (Anzahl Redezeilen):** teobalt (8), odalys (4)
+**Figuren (Anzahl Redezeilen):** teobalt (9), odalys (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `q_teobalt_took` → Logik in 71-q-teobalt.js

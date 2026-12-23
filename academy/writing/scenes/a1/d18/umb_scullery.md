@@ -22,9 +22,9 @@ Auf jedem Pfad (wenn die Szene läuft):
 - Die geflickte Zaunlücke an der Nordseite gehört Viktor (er öffnet den Gartendraht "like a man opening a parcel he has opened before" und dreht ihn hinter beiden wieder zu); kannte Rowan die Lücke (`umb_fence_cut_seen`), wird ihm das klar.
 - Hinten unter der Traufe ein niedriger Laden, einen Finger schief: "Scullery. … Somebody oils this one too. Not me." → `viktor_x_scullery`.
 - „In, or watch?“: Wache → `umb_lookout`; Rowan sieht den Lichtschlitz von Fenster zu Fenster nach oben wandern; Viktor kommt mit leeren Händen: "Every room but one." +1.
-- Hinein → `umbra_entered`, `rowan_x_inside_umbra` (Viktor weiß es). Spülküche: saubere Teller seit neun Jahren im Gestell, ein steifes Geschirrtuch, Kiste Marmeladengläser in vier Handschriften. Nichts ist kaputt, Böden eben, Türen gerade; keine Stiefelspur im Staub (die Arbeiter waren nie drin). "It isn't damage. It's a pause. An October nine years gone." Viktor: "Touch nothing that moves."
+- Hinein → `umbra_entered`, `rowan_x_inside_umbra` (Viktor weiß es). Spülküche: saubere Teller seit neun Jahren im Gestell, ein steifes Geschirrtuch, Kiste Marmeladengläser in vier Handschriften. Nichts ist kaputt, Böden eben, Türen gerade; kein Arbeiterstiefel im Staub, aber zwei Fährten: Viktors und eine zweite (Silas, hier unerkannt). "It isn't damage. It's a pause. An October nine years gone." Viktor: "Touch nothing that moves."
 - Räume (je einmal wählbar): Küchenwand: Plan, eine Zeile ausgefüllt – Abwasch Mo–Do "J. HART" in runder, sorgfältiger Schrift, Freitag leer (`umb_sc_rota_seen`). Gemeinschaftsraum: sechs Becher mit eingetrocknetem Tee, Taschenbuch aufgeklappt, Strickjacke, ein aufrecht stehender Dominostein; Kalender der Chandlery in Port Mulligan, OCTOBER, roter Kreis um THURSDAY 13, danach nichts abgestrichen ("I know."). Flur: Jacken in Rot, Gold, Schwarz (alle drei Majors), alle mit schwarzem Kragen. Duellraum: drei Steintische, auf dem mittleren ein laufendes Spiel (Heroes, eine halb gespielte Potion, Zähler auf sechs) unter Staub.
-- Oben: die dritte Stufe knarrt ("Third one talks."); im zweiten Stock Türen 1–8 offen (gemachtes Bett, abgezogenes Bett, Postkarte im Spiegel, Socke); am Ende Tür 9 zu, Messingziffer, eigenes schweres Schloss, in Kopfhöhe ein von einer Hand blank gegriffener heller Fleck. "Every room but that one." → `umb_saw_room9_door`.
+- Oben: die dritte Stufe knarrt ("Third one talks."); im zweiten Stock Türen 1–8 offen (gemachtes Bett, abgezogenes Bett, Postkarte im Spiegel, Socke); am Ende Tür 9 zu, Messingziffer, eigenes schweres Schloss, in Kopfhöhe ein von einer Hand blank gegriffener heller Fleck. Der Vorhang, den man von außen sieht, gehört zu keinem der acht offenen Zimmer, also zu Nummer 9. "Every room but that one." → `umb_saw_room9_door`.
 - Rückweg über Sternwarte und Bibliotheksmauer, nicht über den Quad; Bungalow 7 um 01:10, Nathan schläft mit einem Arm aus dem Bett, Baylee rührt sich nicht. `umb_sc_done`; Müdigkeit am Morgen.
 
 Je nach Wahl:
@@ -47,8 +47,8 @@ Atemlose, aber ruhige Einbruchsszene; das Haus als angehaltene Zeit, nicht als G
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1798 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_scullery` — 58-arc1-inside.js:374 · ~1798 Wörter
+**Code-Szenen** (1, zusammen ~1821 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_scullery` — 58-arc1-inside.js:376 · ~1821 Wörter
 
 **Auslöser:**
 - Ereignis `umb_sc_go` → `umb_scullery` 22:00–23:20, wiederholbar
@@ -94,7 +94,7 @@ Atemlose, aber ruhige Einbruchsszene; das Haus als angehaltene Zeit, nicht als G
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_sc_done` → Logik in 58-arc1-inside.js
 - `umb_lookout` → `umb_ghost_watch` (Tag 22, „Geisterwache auf dem Quad“), `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“), Logik in 58-arc1-inside.js
-- `umbra_entered` → `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“), `umb_ghost_watch` (Tag 22, „Geisterwache auf dem Quad“), `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js, Logik in 59-arc1-door.js
+- `umbra_entered` → `umb_tired` (Tag 9–22, „Wie eine gebrauchte Socke“), `umb_ed_two` (Tag 16–18, „Eds Expedition zum Zaun“), `umb_ghost_watch` (Tag 22, „Geisterwache auf dem Quad“), `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“), Logik in 57-arc1-rope.js, Logik in 58-arc1-inside.js, +1
 - `umb_took` → `umb_door` (Tag 25, „Die Tür von Zimmer 9“)
 - `umb_saw_room9_door` → `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“)
 - `umb_hinges_oiled` → `umb_star_fig` (Tag 24, „Sternennacht an der alten Sternwarte“)

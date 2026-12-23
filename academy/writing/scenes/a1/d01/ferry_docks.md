@@ -17,7 +17,7 @@ Kapitän Stroud zählt alle von Bord, Rowan betritt den Steg und lernt Cati von 
 
 ## Festgelegt
 **Auf jedem Pfad:**
-- Die Fähre heißt „The Second Chance“ (Schornstein mit Macke, Rettungsboot in zwei Blautönen, Wäscheleine am Heck); die Überfahrt dauerte zweieinhalb Stunden. Kapitän Abel Stroud (Melone, Messing-Zähler) zählt 38 Personen von Bord und ist pensionierter Postbote.
+- Die Fähre heißt „The Second Chance“ (Schornstein mit Macke, Rettungsboot in zwei Blautönen, Wäscheleine am Heck); die Überfahrt dauerte eine Nacht und einen Morgen (ab 22:30, an 10:40). Kapitän Abel Stroud (Melone, Messing-Zähler) zählt 38 Personen von Bord und ist pensionierter Postbote.
 - Steg: Holz auf Pfählen, blauer Bogen mit Goldschrift „WELCOME, DUELISTS“ und Edelstein. Ältere Schüler in roten, goldenen und schwarzen Jacken rufen die Wohnheime aus: Spectral (weiß-goldene Kragen), Rare Hall (blaue Kragen), Commons (graue Kragen, Bungalows am Strand).
 - Rowan lernt Cati kennen (Campus-Post, dichte braune Locken, `met_cati`).
 - Hinter dem Bogen gilt nur die Inselwährung: „Smug Coins only, sir. Mainland paper's no good past the arch.“ (Gideon blamiert sich mit Festlandscheinen.)
@@ -29,21 +29,22 @@ Kapitän Stroud zählt alle von Bord, Rowan betritt den Steg und lernt Cati von 
 - Jacke: rot, steif, schlichter grauer Kragen, Größe Medium (`jacket_issued`). Vicar: „You arrived by the back door. See that you leave by the front.“ Rowan kennt sie jetzt (`met_vicar`).
 - Mama Odalys (Mrs Fuentes; Blümchenschürze, rotes Kopftuch, Goldcreolen, Holzlöffel) und ihre vier Regeln: niemand isst allein, niemand lässt das Frühstück aus, Ruhe ab zehn, wer traurig ist, sagt es jemandem, ihr oder dem Löffel. Alle Commons kennen sie ab hier (`met_odalys`).
 - Die Commons: Bungalows auf Stelzen in Lachs, Mint und Blau, Schild „THE COMMONS — EVERYBODY STARTS SOMEWHERE“, rote Hängematte; Nr. 1 ist die Küche, Nr. 8 die Waschküche, Abendessen um sechs.
-- Bungalow 7: letzter der Reihe, Stufe, quietschende Tür in Petrol. Links an der Wand zwei Eisenbetten (dunkelblaue Decke = Baylee, ziegelrote daneben unter einem Turnierposter mit goldenem Pokal), rechts allein das Bett mit petrolfarbener Decke unter dem Fenster mit Meerblick und Schreibtisch. Deckenventilator tickt jede vierte Umdrehung. In Rowans Truhe liegt ein Brief von Tante Dee (noch ungeöffnet). Nathan schnarcht „like a chainsaw. A friendly chainsaw“. Baylee packt genau vier Dinge aus: Decke, gerahmtes Foto, Dose Einreibemittel, Lasso.
+- Bungalow 7: der letzte bewohnte der Reihe (danach nur noch die Waschküche, Nr. 8), Stufe, quietschende Tür in Petrol. Links an der Wand zwei Eisenbetten (dunkelblaue Decke = Baylee, ziegelrote daneben unter einem Turnierposter mit goldenem Pokal), rechts allein das Bett mit petrolfarbener Decke unter dem Fenster mit Meerblick und Schreibtisch. Deckenventilator tickt jede vierte Umdrehung. Obenauf in Rowans Duffel liegt ein Brief von Tante Dee, den er nicht eingepackt hat (noch ungeöffnet). Nathan kündigt sein Schnarchen an („LOUD!“; das Mutter-Zitat mit der Kettensäge kommt erst beim Abendessen). Baylee packt genau vier Dinge aus: Decke, gerahmtes Foto, Dose Einreibemittel, Lasso.
 
 **Nur auf manchen Pfaden:**
-- `has_snapper`: Stroud warnt Rowan vor der losen Planke oben an der Bungalow-Reihe (+2 Abel). Bringt Rowan Odalys den Fisch (`snapper_delivered`, `odalys_snapper`, +5): Stroud schickt ihr seit 22 Jahren den besten Fang, ohne je ein Wort zu sagen. Sonst trägt Rowan den Fisch weiter.
+- `has_snapper`: Stroud warnt Rowan vor der losen Planke oben an der Bungalow-Reihe (+2 Abel). Bringt Rowan Odalys den Fisch (`snapper_delivered`, `odalys_snapper`, +5): Stroud schickt ihr seit sechs Jahren den besten Fang, ohne je ein Wort zu sagen. Sonst trägt Rowan den Fisch weiter.
 - `freddie_jumped`: Freddie und Sunny klettern am Steg aus dem Wasser („EIGHT AND A HALF MINUTES“ – „Seven and a half, you absolute liar“); Stroud zählt „Thirty-six, and two in the harbor“.
-- Nachspiel des Fährtischs: `ferry_table_lost` → Rowan muss Gideons vier Koffer zum Spectral Tower tragen: zwei Gänge (`carried_two_trips`, danach Inya: „Rude. Accurate. Thank you.“ +3), alle auf einmal (`carried_all_four`), mit Nathan (`nathan_carried`, +3) oder Baylee (`baylee_carried`, +3; Gideon verliert je −1 zur Figur); Rowan kommt verschwitzt zu spät zur Rede. `ferry_table_won` → Gideon stellt seine Reisetasche persönlich auf die Stufe von Bungalow 7 („A wager is a debt“), Hedda: „A Tower boot on the Commons boards. It does not happen.“ `ferry_inya_won`/`ferry_inya_lost`/`ferry_table_settled`/`ferry_table_denied` färben nur, wie Inya und Gideon über den Steg gehen.
+- Nachspiel des Fährtischs: `ferry_table_lost` → Rowan muss Gideons vier Koffer zum Spectral Tower tragen: zwei Gänge (`carried_two_trips`, danach Inya: „Rude. Accurate. Thank you.“ +3), alle auf einmal (`carried_all_four`), mit Nathan (`nathan_carried`, +3) oder Baylee (`baylee_carried`, +3; Gideon verliert je −1 zur Figur); danach geht Rowan vom Tower den Hügel hinunter (nicht noch einmal durchs Tor) und schlüpft verschwitzt hinten in die Menge, als die Kanzlerin gerade auf die Stufen tritt. `ferry_table_won` → Gideon stellt seine Reisetasche persönlich auf die Stufe von Bungalow 7 („A wager is a debt“), Hedda: „A Tower boot on the Commons boards. It does not happen.“ `ferry_inya_won`/`ferry_inya_lost`/`ferry_table_settled`/`ferry_table_denied` färben nur, wie Inya und Gideon über den Steg gehen.
 - Ehrliche oder respektvolle Antwort an Vicar: +2 bzw. +1 Zuneigung, Nicken: nichts.
 - Bettenwahl (`bed_rowan`): Rowan überlässt Nathan das Meer → Bett unter dem Poster neben Baylee (`right`, Nathan +1). Duell um das Bett (Rowan sieht hier Nathans Deck, die War Counselors): Sieg → Fensterbett (`left`, Nathan +2), Nathan bietet einen Booster aus Moms „Freunde-finden“-Vorrat an (`nathan_gave_booster` oder `nathan_gift_refused`); Niederlage → Posterbett. „Egal“ → Posterbett.
+- Bettduell (`bed_duel`): Nathan nennt es Revanche für das Spiel auf den Rettungswesten; hatte Rowan eine verlangt (`ferry_nathan_rematch`), „something that isn't a box“. Hat Rowan schon auf der Fähre gewonnen, heißt es „AGAIN! TWICE!“.
 
 ## Ton
 Zügige Abfolge vieler kleiner Ankünfte: Staunen, nervöse Komik, Verwaltung mit Würde (Vicar, Octavia), dann Wärme bei Odalys und im leeren Zimmer. Getragen von Rowans Beobachtung und Nathans Lautstärke.
 
 ## Offene Fäden
 - Die Charta wird „morgen“ ausgegeben; Placements um 13:30.
-- Tante Dees Brief in der Truhe (`room_letter`).
+- Tante Dees Brief aus dem Duffel (`room_letter`).
 - Die lose Planke oben an der Reihe (nur mit `has_snapper` bekannt).
 - Stroud und Odalys: 22 Jahre Fisch ohne ein Wort.
 - Nathans Booster-Vorrat von Mom (zwei weitere Packs).
@@ -51,16 +52,16 @@ Zügige Abfolge vieler kleiner Ankünfte: Staunen, nervöse Komik, Verwaltung mi
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (9, zusammen ~5242 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `ferry_docks` — 13-13-ferry-docks.js:3 · ~1252 Wörter
-- `dock_consequences` — 13-13-ferry-docks.js:261 · ~411 Wörter
-- `dock_cases_lost` — 13-13-ferry-docks.js:321 · ~508 Wörter
-- `dock_to_quad` — 13-13-ferry-docks.js:423 · ~110 Wörter
-- `quad_address` — 13-13-ferry-docks.js:435 · ~1169 Wörter
-- `quad_jacket` — 13-13-ferry-docks.js:628 · ~249 Wörter
-- `commons_march` — 13-13-ferry-docks.js:690 · ~337 Wörter
-- `commons_arrival` — 13-13-ferry-docks.js:779 · ~350 Wörter
-- `bungalow_seven_first` — 13-13-ferry-docks.js:833 · ~856 Wörter
+**Code-Szenen** (9, zusammen ~5412 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `ferry_docks` — 13-13-ferry-docks.js:3 · ~1275 Wörter
+- `dock_consequences` — 13-13-ferry-docks.js:265 · ~442 Wörter
+- `dock_cases_lost` — 13-13-ferry-docks.js:332 · ~508 Wörter
+- `dock_to_quad` — 13-13-ferry-docks.js:434 · ~152 Wörter
+- `quad_address` — 13-13-ferry-docks.js:451 · ~1177 Wörter
+- `quad_jacket` — 13-13-ferry-docks.js:644 · ~249 Wörter
+- `commons_march` — 13-13-ferry-docks.js:706 · ~337 Wörter
+- `commons_arrival` — 13-13-ferry-docks.js:795 · ~350 Wörter
+- `bungalow_seven_first` — 13-13-ferry-docks.js:849 · ~922 Wörter
 
 **Auslöser:**
 - aufgerufen von `ferry_arrival` in `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
@@ -69,16 +70,19 @@ Zügige Abfolge vieler kleiner Ankünfte: Staunen, nervöse Komik, Verwaltung mi
 - `chat_jessica_offered` ← `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]
 - `ferry_inya_lost` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn !(inya_has_tip)]
 - `ferry_inya_won` ← `table_inya_vs_gideon` (Tag 1, „Inya gegen Gideon“) [wenn !(table_resolved) › wenn nicht !(inya_has_tip)]
+- `flag_inya_played` ← `inya_rematch` (Tag 1, „Bankspiel gegen Inya um Zimtschnecken“) [wenn !(!met_inya) › wenn !(flag_inya_played)]
 - `follow_nathan` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 - `freddie_jumped` ← `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]
 - `has_snapper` ← `ferry_abel` (Tag 1, „Kapitän Stroud zählt achtunddreißig“) [wenn nicht abel_t_dock && abel_t_jokes && abel_game_may && has_snappe…]
 - `met_cati` ← `q_georgie_wire` (Tag 11–96, „Ember's Wing IV – Fünfzehn Wörter“); Freetime cati [wenn !s.flags["met_" + id]]
 - `met_ed` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht met_ed]; `meet_ed` (Tag 1, „Ed – an der Reling hängend, auf der Palme“) [wenn nicht isle_ed_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Join the c…]; +3
-- `met_georgie` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht isle_georgie_done]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; +11
+- `met_georgie` ← `meet_georgie` (Tag 1, „Georgie – Feder, Ember und das Warten vor dem Dome“) [wenn nicht isle_georgie_done]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn nicht pg_from_pippa]; `ferry_pippa_georgie` (Tag 1, „Pippa und Georgie auf der Taurolle“) [wenn pg_from_pippa]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; +12
 - `met_gideon` ← `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › wenn nicht gideon_talked › wenn nicht met_gideon]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved)]; `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved)]; `lounge_first` (Tag 1, „Die Lounge und der Tisch mit dem Messingrand“) [wenn nicht inya_waits_nerves › Option „"Hold on. I'm not anybody's hu…]; +22
 - `met_inya` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_gideon` (Tag 1, „Gideon Pryce am Tisch und vor den Domes“) [wenn lounge_seen › Option „"Then I'll play her, the way you said."“ ›…]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn nicht table_resolved › …]; `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“) [wenn lounge_seen › wenn nicht met_inya › wenn table_resolved]; +15
 - `met_jessica` ← `placement_r2` (Tag 1, „Placement Runde 2“) [wenn nicht $placement_r2 === id › wenn nicht $placement_r2 === id › w…]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht met_jessica]; `meet_jessica` (Tag 1, „Jessica und die drei Schatullen“) [wenn nicht isle_jessica_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; +7
 - `met_marit` ← `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht met_marit]; `meet_marit` (Tag 1, „Marit rezitiert für die Möwen“) [wenn nicht isle_marit_done › wenn !met_marit]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; `tod_night` (Tag 3, „Truth or Dare an der Bonfire Pit“); +6
+- `rowan_beat_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg]
+- `rowan_lost_to_inya` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Niederlage]
 - `ferry_table_denied` ← `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Turn to Inya and tell her tha…]; `table_rowan_vs_inya` (Tag 1, „Rowan gegen Inya am Messingtisch“) [wenn !(table_resolved) › Sieg › Option „Say nothing and let the room …]; `table_default` (Tag 1, „Gideon schließt den Tisch“) [wenn !(table_resolved)]
 - `ferry_table_lost` ← `table_challenge_gideon` (Tag 1, „Rowan fordert Gideon“) [wenn !(table_resolved) › Niederlage]
 - `ferry_table_settled` ← `table_settle` (Tag 1, „Der Behelfstisch an der Kombüse“) [wenn !(table_resolved) › wenn !(!noor_ruled)]
@@ -92,6 +96,9 @@ Zügige Abfolge vieler kleiner Ankünfte: Staunen, nervöse Komik, Verwaltung mi
 - `met_sunny` ← `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht met_sunny]; `meet_sunny` (Tag 1, „Sunny auf der Reling“) [wenn nicht isle_sunny_done › wenn !met_sunny]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go aft, to…]; `ff_talks` (Tag 12, „Gespräche an der Cove“) [wenn nicht !!ff_t_sunny]; +5
 - `met_tomi` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht met_tomi]; `meet_tomi` (Tag 1, „Tomi und sein Buch“) [wenn nicht isle_tomi_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; +6
 - `met_odalys` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); Freetime odalys [wenn nicht !!s.flags[k]]
+- `ferry_nathan_played` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“)
+- `ferry_nathan_rematch` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Niederlage › Option „"I want a rematch. On something that isn't a box…]
+- `ferry_nathan_won` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Sieg]
 - `follow_baylee` ← `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan Vance. Yes, first-year, and I think I'm in the Commons…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „"Rowan. Just Rowan for now. I'm in the Commons too, apparentl…]; `ferry_prologue` (Tag 1, „Prolog auf dem Vordeck – Nathan und Baylee“) [Option „Shake his hand and say only that you are tired and new, and t…]
 
 **Entscheidungen des Spielers:**
@@ -178,7 +185,7 @@ Zügige Abfolge vieler kleiner Ankünfte: Staunen, nervöse Komik, Verwaltung mi
 - Rowan erfährt gideon_4 („He asks a great many questions about other students and remembers every answer.“) — wenn nicht !(ferry_table_won) (`commons_arrival`)
 - … und 4 weitere
 
-**Figuren (Anzahl Redezeilen):** nathan (23), vicar (15), abel (11), baylee (11), octavia (11), gideon (8), inya (7), odalys (7), jessica (5), marit (3), cati (2), ed (1), freddie (1), georgie (1), sunny (1), hedda (1)
+**Figuren (Anzahl Redezeilen):** nathan (26), vicar (15), abel (11), baylee (11), octavia (11), inya (9), gideon (8), odalys (7), jessica (5), marit (3), cati (2), ed (1), freddie (1), georgie (1), sunny (1), hedda (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `georgie_2` („Her dragon plush is called Ember and sits on the table edge at every …“) → `q_georgie_start` (Tag 8–75, „Ember's Wing I – „She's resting.““)

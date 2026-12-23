@@ -12,7 +12,7 @@
 //      Kind ab jetzt diese Kopie (STORY.cardGift.upgrade → S.npcDeckUp, der Server setzt sie im Duell ein); sonst wandert sie in die
 //      Kastenspiele der Kinder (So 11–12:30 spielen Leo, Luz und Nell am Kasten, Szene cb_kids). Nach 4/10/20/35 gespendeten Kopien
 //      bringt Bray alte Drucke vom Dachboden der Sakristei (Karten, die Seeleute vor großen Fahrten in den Klingelbeutel gelegt haben):
-//      QUEST, QUEST, BIG, BIG. Brays Geheimnis (Zuneigung 6, 20 Spenden): die Suche nach der Karte seines Großvaters (Homecoming).
+//      QUEST, QUEST, BIG, BIG. Brays Geheimnis (Zuneigung 6, 20 Spenden): die Suche nach der Karte seines Vaters (Homecoming).
 //      Zustand: vars.cb_n (Kopien), cb_day/cb_today, cb_up_<kind>, cb_box (letzte Kastenkarten), cb_res (letzte Spende). Flags: cb_r1–cb_r4.
 //   2. DER GLOCKENTURM: Tür an der Turmecke (church_hill, tower_foot). Nur mit dem Schlüssel (Flag tower_key oder Gegenstand „Bell Tower
 //      Key“; den gibt Agent „Brett“ nach den Orgelbalg-Jobs). Oben: das beste Fernrohr der Stadt (Szene bt_top, mit den Durchreisenden
@@ -44,6 +44,8 @@ const say = (id) => (text, o) => Object.assign({ say: id, text }, o || {});
 const N = (text, o) => Object.assign({ text }, o || {});
 const B = say("bray"), D = say("dorrit");
 const V = (s, k) => (s.vars || {})[k] || 0;
+const WETNOW = (s) => { try { return !!(STORY.weather && STORY.weather.wet && STORY.weather.wet(s)); } catch (e) { return false; } };
+const PIPPA_SHOT = (s) => ["pippa_photographed", "tod_pippa_photo", "date_pippa_photo", "mn_pippa_shot_by_rowan"].some(k => !!(s.flags || {})[k]);   // Rowan hat Pippa schon fotografiert
 const R = STORY.reward;
 
 // ── Registrierung ──
@@ -189,14 +191,14 @@ scene("cb_box", { steps: [
   { jump: "done" },
   { label: "r1" },
   { show: "bray" },
-  B("\"Here, while you're at it.\" Reverend Bray comes down the aisle with a shoebox under one arm, blowing dust off the lid. \"The sacristy attic. A hundred years of cards that sailors left in the collection plate before a long voyage. For luck, you understand.\""),
+  B("\"Here, while you're at it.\" Reverend Bray comes down the aisle with a shoebox under one arm, blowing dust off the lid. \"The sacristy attic. Nearly thirty years of cards that sailors left in the collection plate before a long voyage. It used to be pennies. For luck, you understand.\""),
   B("\"The children can't use these, they're too old and too strange. But somebody who fills the box ought to have one. Go on. Take the one that looks back at you.\""),
   R.card(ATTIC, { table: "QUEST", from: "bray" }), { flag: "cb_r1" }, LEARN("bray_4"), MET("bray", "Rev. Lorcan Bray"),
   NOTE("bray", "Gives you old cards from the sacristy attic when you keep the card box by the church door filled."),
   { jump: "done" },
   { label: "r2" },
   { show: "bray" },
-  B("\"Another one from the attic.\" He turns it over in his gloved fingers before he gives it up. \"Dated on the back, 1931, in a hand like a wave. Whoever he was, he came home. I asked the memorial.\""),
+  B("\"Another one from the attic.\" He turns it over in his gloved fingers before he gives it up. \"Dated on the back, 2002, in a hand like a wave. Whoever he was, he came home. I asked the memorial.\""),
   R.card(ATTIC, { table: "QUEST", from: "bray" }), { flag: "cb_r2" },
   { jump: "done" },
   { label: "r3" },
@@ -300,7 +302,7 @@ scene("bt_top", { steps: [
       { time: 2 }], goto: "look" },
     { text: "Head back down.", steps: [] },
   ] },
-  { when: (s) => !s.flags.bt_card, text: "On the way down, where the stair turns, a card is wedged into a crack in the mortar at eye height, its corner bleached white by eighty summers. You work it loose. Someone left it up here for luck, a long time ago, and the luck seems to be yours now." },
+  { when: (s) => !s.flags.bt_card, text: "On the way down, where the stair turns, a card is wedged into a crack in the mortar at eye height, its corner bleached white by twenty summers. You work it loose. Someone left it up here for luck, a long time ago, and the luck seems to be yours now." },
   Object.assign({ when: (s) => !s.flags.bt_card }, R.card(["Glimpse of the Future", "Shooting Star", "Crying Seagulls", "Aurora Borealis", "Pillar of Light"], { table: "QUEST" })),
   { when: (s) => !s.flags.bt_card, flag: "bt_card" },
   { time: 5 },
@@ -367,8 +369,8 @@ const LESSON = {
       N("Nell's board is clean and quick and good, and there is a card under her knee that is not on the table."),
       { say: "dorrit", text: "\"Hands where I can see them, cards where everyone can see them.\" Ms. Ames does not look up from Leo." },
       { choice: [
-        O("Quietly: \"Play the one under your knee. Face up. Let's see if it's even good.\"", [N("She stares at you. Then she slaps it on the table. You both look at it. It's terrible."), { say: "nell", text: "\"...It looked better under my knee.\" She laughs, properly, for the first time all afternoon." }, { run: (s) => { s.vars.tut_good = "nell"; } }, AFF("nell", 1, "Didn't tell on her")]),
-        O("\"Ms. Ames? Nell's got a card under her knee.\"", [{ say: "nell", text: "\"Snitch.\" She hands it over without looking at you, and doesn't look at you for the rest of the afternoon." }, AFF("nell", -1, "Told on her")])] }] },
+        O("Quietly: \"Play the one under your knee. Face up. Let's see if it's even good.\"", [N("She stares at you. Then she slaps it on the table. You both look at it. It's terrible."), { say: "nell", text: "\"...It looked better under my knee.\" She laughs, properly, for the first time all afternoon." }, { run: (s) => { s.vars.tut_good = "nell"; } }, { flag: "tut_nell_knee" }, AFF("nell", 1, "Didn't tell on her")]),
+        O("\"Ms. Ames? Nell's got a card under her knee.\"", [{ say: "nell", text: "\"Snitch.\" She hands it over without looking at you, and doesn't look at you for the rest of the afternoon." }, { flag: "tut_nell_knee" }, AFF("nell", -1, "Told on her")])] }] },
     { steps: [
       N("Nell builds her board in two minutes flat, wins her side of the table, and starts edging toward the door."),
       { choice: [
@@ -453,8 +455,10 @@ scene("tut_session", { steps: [
   { say: "pippa", text: "\"Hold still. One. Two. Leo, your FACE. Okay. Got it.\"" },
   { choice: [
     O("Hold out your hand for the camera. \"Now you. With them.\"", [N("She looks at the camera in your hand as if you'd picked up a baby by one leg. Then she sits down in the middle of the three of them, very straight, and doesn't know what to do with her hands."),
-      { say: "pippa", text: "\"Nobody ever... okay. Okay. Press it all the way down. Don't, don't look at me like that, just press it.\"" }, AFF("pippa", 2, "Took her picture with the children"), LEARN("pippa_like_2", "pippa_3")]),
-    O("\"Get one of me teaching. For my mom.\"", [{ say: "pippa", text: "\"Ha. Yes. Point at the blackboard and look wise. No, wiser.\"" }])] },
+      { when: NOT(PIPPA_SHOT), say: "pippa", text: "\"Nobody ever... okay. Okay. Press it all the way down. Don't, don't look at me like that, just press it.\"" },
+      { when: PIPPA_SHOT, say: "pippa", text: "\"Again? With them, though. That's... okay. Okay. All the way down, you know how. Don't, don't look at me like that, just press it.\"" },
+      { flag: "pippa_photographed" }, AFF("pippa", 2, "Took her picture with the children"), LEARN("pippa_like_2", "pippa_3")]),
+    O("\"Get one of me teaching. For my aunt.\"", [{ say: "pippa", text: "\"Ha. Yes. Point at the blackboard and look wise. No, wiser.\"" }])] },
   { flag: "tut_pippa3" }, { jump: "pay" },
   { label: "pippa6" },
   N("Pippa hands you a print, still smelling faintly of fixer. It's you, at the long table, leaning toward Nell. Nell is explaining something. You look like you're listening with your whole body."),
@@ -468,10 +472,11 @@ scene("tut_session", { steps: [
     O("\"You're brilliant with them, Willas. Honestly. Thank you. Really, thank you.\"", [{ say: "willas", text: "\"Alright, ALRIGHT. Pack it in.\" He is suddenly very busy with the chalk crate." }, LEARN("willas_dislike_6")])] },
   { flag: "tut_willas3" }, { jump: "pay" },
   { label: "willas6" },
-  N("It is raining when the club ends, the hard sideways rain the island does in the afternoons. Nell looks at the door, then at the rain, then pulls her jacket over her head."),
+  { when: WETNOW, text: "It is raining when the club ends, the hard sideways rain the island does in the afternoons. Nell looks at the door, then at the rain, then pulls her jacket over her head." },
+  { when: (s) => !WETNOW(s), text: "It is late when the club ends, and there is a cold wind coming up off the bay. Nell looks at the door, then at the long dark hill, then does up the one button her jacket has left." },
   { say: "willas", text: "\"Oi. Fairweather. Where d'you live? Right. Come on.\" He takes off his jacket, hands it to her without looking, and walks her the whole way down the hill in his shirtsleeves." },
-  N("He comes back twenty minutes later, soaked to the skin, and tells nobody, and you don't either."),
-  AFF("willas", 2, "Saw him walk Nell home in the rain"), LEARN("willas_8", "willas_3"), { flag: "tut_willas6" }, { jump: "pay" },
+  N((s) => "He comes back twenty minutes later, " + (WETNOW(s) ? "soaked to the skin" : "blue around the mouth, still in his shirtsleeves") + ", and tells nobody, and you don't either."),
+  AFF("willas", 2, "Saw him walk Nell home"), LEARN("willas_8", "willas_3"), { flag: "tut_willas6" }, { jump: "pay" },
   // Lohn: jede Sitzung SC und eine Schulkarte; nach 4 und 8 Sitzungen mehr; nach 12 das Halbjahresturnier
   { label: "pay" },
   D((s) => V(s, "tut_n") === 1 ? "\"The club has a helper's fund. It is a biscuit tin. Here.\" Coins, and a card from the club's prize box, and two spares from the swap pile. \"Same time next week. You'll come.\" It is not a question." : ["\"Same time next week. Two from the swap pile; the children insist.\"", "\"Six out of ten for the drawing. Ten for turning up. Two from the swap pile.\"", "\"Good afternoon. They talk about you at lunch. Mostly kindly. Take two from the swap pile.\""][V(s, "tut_n") % 3]),
@@ -566,13 +571,13 @@ TALK("bray", {
         O("\"Play me something loud.\"", [N("He climbs into the organ loft without a word, pulls out every stop he has, and plays a Bach toccata at a volume that makes the hymn books jump in the racks. The windows hum. It is glorious."), B("\"There. Now you've been to church.\""), UP("bray", "Asked for something loud"), LEARN("bray_like_2"), { time: 10 }]),
         O("\"Can I try? Just pull a couple of the knobs?\"", [B("\"The stops? Ah.\" A small, polite flinch, like a man watching someone pick up his reading glasses by the lenses. \"Better not. They're older than both of us put together, and twice as temperamental.\""), DOWN("bray", "Wanted to play with the organ stops"), LEARN("bray_dislike_2")])] }]),
     TOPIC("bray_bellows", "\"The organ sounds a bit... wheezy.\"", [
-      B("\"Wheezy. You're very kind. It sounds like a goat with a bad chest. The bellows leak, and the electric blower died in 1987, God rest it.\""),
+      B("\"Wheezy. You're very kind. It sounds like a goat with a bad chest. The bellows leak, and the electric blower died at Easter, God rest it.\""),
       B("\"So I put a notice on the Academy Job Board: a few coins to pump the bellows while I practice. Students come down, pump, complain, and go away with very strong arms.\""),
       LEARN("bray_3", "bray_fear"),
       NOTE("bray", "Pays students from the Job Board to pump the leaky organ bellows while he practices.")]),
     TOPIC("bray_tower", "\"Can I go up the bell tower?\"", [
       B("\"The tower key lives in the vestry, and I lend it to the people who pump my bellows. It's not a rule. It's a bribe.\""),
-      { when: HAS_KEY, say: "bray", text: "\"And you've got it already. Well done. Eighty-one steps. Mind the fifty-third, it's a liar.\"" },
+      { when: HAS_KEY, say: "bray", text: "\"And you've got it already. Well done. Eighty-one steps, if you ever want to check my arithmetic.\"" },
       { when: (s) => !HAS_KEY(s), say: "bray", text: "\"Find the bellows slip on the Job Board. Pump for me, and the best view on the island is yours.\"" },
       LEARN("bray_7")]),
     TOPIC("bray_bell", "\"Who rings the bell?\"", [
@@ -585,23 +590,23 @@ TALK("bray", {
         O("\"Six minutes is perfect. I'll come on Sunday.\"", [B("\"Bring a wet coat. A full church on a wet Sunday is the finest smell in Christendom.\""), UP("bray", "Promised to come on Sunday"), LEARN("bray_like_1")]),
         O("\"Thanks, Father.\" You say it the way people say it to someone's grandad.", [B("\"Lorcan's grand. Reverend, if you must.\" Light, but he means it. \"'Father' in that voice means 'old man', and I'm saving that one for when I'm old.\""), DOWN("bray", "Called him Father, like an old man"), LEARN("bray_dislike_4")])] }]),
     TOPIC("bray_attic", "\"Where do the old cards from the attic come from?\"", [
-      B("\"Sailors. For a hundred years, men going out on a long voyage left a card in the collection plate. For luck. The ones who came home took theirs back, mostly.\""),
+      B("\"Sailors. For a hundred years, men going out on a long voyage left a penny in the collection plate. For luck. Then the game came along, and it was cards. The ones who came home took theirs back, mostly.\""),
       B("\"The ones that are still up there...\" He polishes his glasses on his cassock for rather a long time. \"Well. They're still up there.\""),
       LEARN("bray_4")], { when: (s) => !!s.flags.cb_r1 }),
     TOPIC("bray_secret", "\"Is there a card up there you've been looking for?\"", [
       N("He doesn't answer at once. He takes off his glasses, folds them, puts them in his cassock pocket, and takes them out again."),
-      B("\"My grandfather. Fintan Bray. He sailed from this harbor in 1952 and never came back. His name's on the memorial, third from the bottom.\""),
-      B("\"He left a card in the plate the morning he went. It's up there somewhere, and I've been vicar here for eleven years, and I've never been able to make myself look.\" A small, crooked smile. \"Will you hold the torch?\""),
+      B("\"My father. Fintan Bray. He sailed from this harbor in 1999 and never came back. His name's on the memorial, third from the bottom.\""),
+      B("\"He left a card in the plate the morning he went. It's up there somewhere, and I've been vicar here for eleven years, and I've never been able to make myself look.\" A small, crooked smile. \"Will you hold the flashlight?\""),
       { choice: [
         O("\"Yes. Now, if you like.\"", [
-          N("The sacristy attic is a long slope of dust and roof beams, full of tea chests. You hold the torch. He reads the dates on the backs of the cards out loud, one by one, in a voice that gets quieter as the years get closer."),
-          N("It is in the last tea chest, in an envelope that says only BRAY, 1952. He opens it on his knee. The card inside is a Homecoming."),
-          B("\"Ah, Grandad.\" Very softly. Then, because he cannot help himself: \"You might have picked something with a better track record.\""),
+          N("The sacristy attic is a long slope of dust and roof beams, full of tea chests. You hold the flashlight. He reads the dates on the backs of the cards out loud, one by one, in a voice that gets quieter as the years get closer."),
+          N("It is in the last tea chest, in an envelope that says only BRAY, 1999. He opens it on his knee. The card inside is a Homecoming."),
+          B("\"Ah, Dad.\" Very softly. Then, because he cannot help himself: \"You might have picked something with a better track record.\""),
           N("He sits there for a long time. Then he hums, the last bar of something, and puts the envelope inside his cassock, over his heart."),
-          B("\"There was another one in the envelope. His mate's, I'd guess; they went out together. It ought to go to whoever held the torch.\""),
+          B("\"There was another one in the envelope. His mate's, I'd guess; they went out together. It ought to go to whoever held the flashlight.\""),
           { card: "Triumphant Return", rarity: "prismatic", from: "bray" },
-          LEARN("bray_secret", "bray_x_homecoming"), AFF("bray", 4, "Found his grandfather's card with him"), { flag: "t8_bray_secret" },
-          NOTE("bray", "His grandfather Fintan sailed in 1952 and never came back. You found the card he left in the collection plate together: a Homecoming."),
+          LEARN("bray_secret", "bray_x_homecoming"), AFF("bray", 4, "Found his father's card with him"), { flag: "t8_bray_secret" },
+          NOTE("bray", "His father Fintan sailed in 1999 and never came back. You found the card he left in the collection plate together: a Homecoming."),
           { time: 40 }]),
         O("\"Another day. When you're ready.\"", [B("\"When I'm ready.\" He laughs, not unkindly. \"That's what I've been saying since 2013. But thank you.\"")])] }],
       { when: (s) => AFFD(s, "bray") >= 6 && V(s, "cb_n") >= 20 && !!s.flags.cb_r1, repeat: false }),
@@ -713,7 +718,7 @@ CARDS("dorrit", {
     "Tobi, the Average Student": "\"Tobi. Average on his own. Four of him add up. That's a lesson, by the way, not a card.\"" },
   hero: { "Jenny, the Class Fairy": "\"Jenny. The class fairy. I always wanted one. I got Leo.\"" },
 });
-DUEL("dorrit", { need: 2, yes: "\"A game. Fine. I'll explain every move as I make it. You'll find that annoying. Good.\"", no: "\"Not now. Marking. Twenty-two essays on 'My Favorite Fish'. Eleven are about Leo's goldfish.\"",
+DUEL("dorrit", { need: 2, yes: "\"A game. Fine. I'll explain every move as I make it. You'll find that annoying. Good.\"", no: "\"Not now. Marking. Eleven essays on 'My Favorite Fish'. Six are about Leo's goldfish.\"",
   win: "\"Well played. I'd give that a nine. The one is for gloating, which you were about to do.\"", lose: "\"And that's why you count your Abilities before you attack. Write that down.\"" });
 SMALL("dorrit", { card: ["\"Confiscated. Leo was trading it for a biscuit. It's yours now; you can't be bribed with biscuits. Probably.\""], coins: ["\"Helper's fund. It's a biscuit tin. Don't argue.\""], thing: ["\"Lost property. Nobody has claimed it in a month. That makes it a prize.\""] });
 

@@ -36,9 +36,9 @@ Leise, mild, trocken – Leonas Witz ist so unbewegt, dass Rowan erst eine Sekun
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (4, zusammen ~2057 Wörter; lesen: `node academy/tools/dump.js <id>`):
+**Code-Szenen** (4, zusammen ~2061 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `ferry_leona` — 38-rows.js:540 · ~667 Wörter
-- `chat_leona_ferry` — 38-rows.js:649 · ~903 Wörter
+- `chat_leona_ferry` — 38-rows.js:649 · ~907 Wörter
 - `leona_books_ferry` — 38-rows.js:807 · ~182 Wörter
 - `chal_leona` — 46-isle-challenge.js:137 · ~305 Wörter
 
@@ -139,6 +139,7 @@ Leise, mild, trocken – Leonas Witz ist so unbewegt, dass Rowan erst eine Sekun
 - `leona_said_face` → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“)
 - `leona_said_novels` → Freetime leona, Logik in 93-talk-g1.js
 - `leona_ferry_met` → `row_b4` (Tag 1, „Die Veranda von Bungalow 4“)
+- weiß `leona_1` („Nobody remembers seeing her at any qualifier, and she changes the sub…“) → `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“)
 - `leona_asked_form` → Freetime leona, Logik in 93-talk-g1.js
 - $ferry_talked → `meet_nathan` (Tag 1, „Nathan – Passagierliste, Zimmergenosse, Evidence-Notizbuch“), `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“)
 - weiß `maisie_x_talks_to_machines` („She talks to machines like animals: pats a mended lamp and says good …“) → Freetime teobalt

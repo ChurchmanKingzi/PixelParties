@@ -29,6 +29,7 @@
 // ═══════════════════════════════════════════
 
 const { heldenSperreKey } = require('./_hero-hopt-shared');   // v1275: Heldensperre pro Spieler (Ruling 22.9.)
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const CARD_NAME = 'Rafflesia, the Poison Princess';
 const HOPT_KEY  = 'rafflesia_chain';
 
@@ -97,6 +98,11 @@ module.exports = {
       }
     },
 
+    /** „immediately", „during your Action Phase": ein nicht genutztes Angebot verfällt mit dem Ende der Action Phase. */
+    onPhaseEnd: (ctx) => {
+      if (ctx.phaseIndex === 3) module.exports.hooks.onTurnStart(ctx);
+    },
+
     /**
      * Trigger: Rafflesia herself casts a Decay or Support Spell during
      * her Action Phase. Grant a one-shot additional-action allowing her
@@ -105,6 +111,7 @@ module.exports = {
      * least one matching Spell she can actually cast — no point
      * burning the HOPT on a no-op.
      */
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     afterSpellResolved: async (ctx) => {
       const engine = ctx._engine;
       const gs = engine.gs;
@@ -128,7 +135,7 @@ module.exports = {
       const ps = gs.players[pi];
       const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[heroIdx];
       if (!hero?.name || hero.hp <= 0) return;
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       // Confirm at least one matching Spell in hand is playable by
       // Rafflesia right now — otherwise the grant would stick around

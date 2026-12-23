@@ -14,7 +14,7 @@
 // ═══════════════════════════════════════════
 
 const MARKE = '_spyMask';
-// Lovely Teddy (Entscheidung Al): „use that Creature's active effects as if you controlled it for the rest of the turn" — dieselbe Benutzung wie bei der Spionage-Marke
+// Lovely Teddy (Entscheidung Al) und Aligning Goals (23.12.2026): „use that Creature's active effects as if you controlled it for the rest of the turn" — dieselbe Benutzung wie bei der Spionage-Marke
 // (Klickweg + Kontrolle nur fuer die Dauer des Effekts, `_leiheKontrolle`), aber befristet: `counters._teddyLeihe = { by: Sitz, turn: Zugnummer }` gilt nur in genau diesem Zug.
 const LEIHE = '_teddyLeihe';
 
@@ -24,6 +24,19 @@ function spyHat(inst, pi, turn) {
   if ((((inst.counters && inst.counters[MARKE]) || 0) & (1 << pi)) !== 0) return true;
   const leihe = inst.counters && inst.counters[LEIHE];
   return !!leihe && leihe.by === pi && turn != null && leihe.turn === turn;
+}
+
+/**
+ * `nutzer` leiht sich bis zum Ende dieses Zuges die AKTIVEN Effekte von `inst` (Lovely Teddy, Aligning Goals) — ohne Kontrollwechsel: die Kreatur zählt nicht als seine, er kann sie nicht
+ * opfern, passive Teile bleiben beim Besitzer. Immunität und Schutzfenster (`'control'`) wie bei einer Übernahme. @returns {Promise<boolean>} geliehen?
+ */
+async function leiheEffekte(engine, inst, nutzer, sourceName) {
+  const turn = engine.gs.turn;
+  if (inst.counters?._heldKreatur || inst.stolenBy != null || (inst.controller ?? inst.owner) === nutzer || engine.isOmniImmune(inst, nutzer, { sourceName })) return false;
+  if (!(await engine.kreaturBetroffen(inst, 'control', { name: sourceName, owner: nutzer }, { sourceOwner: nutzer, detail: 'steal' }))) return false;
+  for (const c of engine.cardInstances) if (c.counters?.[LEIHE] && c.counters[LEIHE].turn !== turn) delete c.counters[LEIHE];   // Marken früherer Züge
+  (inst.counters || (inst.counters = {}))[LEIHE] = { by: nutzer, turn };
+  return true;
 }
 
 /** Sitze mit Spionagezugriff (für Anzeige/Protokoll). */
@@ -86,4 +99,4 @@ function spyLandung(engine, enteringCard, summoningPi) {
   return neu;
 }
 
-module.exports = { MARKE, LEIHE, spyHat, spySitze, spyVormerken, spyKetteBeendet, spyLandung };
+module.exports = { MARKE, LEIHE, spyHat, leiheEffekte, spySitze, spyVormerken, spyKetteBeendet, spyLandung };

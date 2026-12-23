@@ -33,11 +33,12 @@
 
 const CARD_NAME = 'Brainstorming';
 const GRUPPE = 4;
+const { ablageNamen, ablagePlatz } = require('./_future-tech-shared');
 
-/** Namen, die MINDESTENS viermal im Ablagestapel liegen. */
-function namensGruppen(ps) {
+/** Namen, die MINDESTENS viermal im Ablagestapel liegen (umbenannte Prototypes unter ihrem geliehenen Namen). */
+function namensGruppen(gs, pi) {
   const zaehler = {};
-  for (const n of (ps?.discardPile || [])) zaehler[n] = (zaehler[n] || 0) + 1;
+  for (const n of ablageNamen(gs, pi)) zaehler[n] = (zaehler[n] || 0) + 1;
   return Object.keys(zaehler).filter(n => zaehler[n] >= GRUPPE).sort();
 }
 
@@ -54,9 +55,9 @@ module.exports = {
    * name in your discard pile."
    */
   spellPlayCondition(gs, pi, engine) {
-    // Distracting Crystal fuer JEDEN Weg (auch Leih-/Kopierwege wie Skeleton Wizard, Dajan, Tuscan Mystic, die nur diese Bedingung lesen).
-    if (engine && require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi)) return false;
-    return namensGruppen(gs.players[pi]).length > 0;
+    // Hatusbal beim Gegner und Distracting Crystal fuer JEDEN Weg (auch Leih-/Kopierwege wie Skeleton Wizard, Dajan, Tuscan Mystic, die nur diese Bedingung lesen).
+    if (engine && engine.shuffleBackIntoOwnDeckBlocked(pi, { fromHandOrDiscard: true })) return false;
+    return (gs.players[pi]?.mainDeck || []).length > 0 && namensGruppen(gs, pi).length > 0;   // „Search your deck": ohne Deck nicht spielbar
   },
 
   // „This counts as an additional Action."
@@ -70,7 +71,7 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps) return;
 
-      const gruppen = namensGruppen(ps);
+      const gruppen = namensGruppen(gs, pi);
       if (gruppen.length === 0) { gs._spellCancelled = true; return; }
       if ((ps.mainDeck || []).length === 0) { gs._spellCancelled = true; return; }
 
@@ -93,8 +94,11 @@ module.exports = {
       const gesucht = wahl?.cardName;
       if (!gesucht) { gs._spellCancelled = true; return; }
 
+      const kopien = () => (ps.mainDeck || []).filter(n => n === gesucht).length;
+      const vorher = kopien();
       const ok = await engine.actionAddCardFromDeckToHand(pi, gesucht, { source: CARD_NAME });
-      if (!ok) { gs._spellCancelled = true; return; }
+      // Verließ die Karte das Deck trotzdem (Cybug BEE lenkt sie in die Ablage), ist gesucht worden: es geht mit dem Zurückmischen weiter.
+      if (!ok && kopien() >= vorher) { gs._spellCancelled = true; return; }
 
       // ★★ v1122 (Als Befund 15.9.): „Brainstorming verlaesst aktuell
       // die Hand, BEVOR sie confirmed wurde! Man kann also noch
@@ -120,7 +124,7 @@ module.exports = {
       // Nach der Suche neu bestimmen: die gesuchte Karte kam aus dem
       // DECK, der Ablagestapel ist unveraendert — aber ein Effekt
       // waehrend der Suche koennte ihn angefasst haben.
-      const gruppenJetzt = namensGruppen(ps);
+      const gruppenJetzt = namensGruppen(gs, pi);
       if (gruppenJetzt.length === 0) { engine.sync(); return; }
 
       let name = gruppenJetzt[0];
@@ -142,19 +146,23 @@ module.exports = {
       // Wege, wenn die Karten vom Discard wieder zurueck ins Deck
       // fliegen"). Vier Fluege, leicht versetzt, damit man sie einzeln
       // sieht statt als einen Klumpen.
+      let gemischt = 0;
       for (let k = 0; k < GRUPPE; k++) {
         // ★ FLUG VOR DER UMBUCHUNG — sonst startet er an einem Platz,
         // den es nicht mehr gibt (Weathercock-Lehre; „Future Tech Copy
         // Device" macht es an derselben Kante genauso). Mein erster
         // Entwurf hatte die Reihenfolge andersherum.
+        const karte = ps.discardPile[ablagePlatz(gs, pi, name)];   // gedruckter Name
+        if (!karte) break;
         engine._broadcastEvent('play_pile_transfer', {
-          owner: pi, cardName: name, from: 'discard', to: 'deck',
+          owner: pi, cardName: karte, from: 'discard', to: 'deck',
           sfx: 'draw',   // v1122: Woosh je Karte (Al)
         });
         await engine._delay(180);
-        const genommen = await engine.takeFromPile(pi, 'discard', name, { source: CARD_NAME });
+        const genommen = await engine.takeFromPile(pi, 'discard', ablagePlatz(gs, pi, name), { source: CARD_NAME });
         if (!genommen) break;
-        engine.legeInStapel(pi, 'deck', name, { still: true });   // Flug oben, Mischen danach
+        engine.legeInStapel(pi, 'deck', genommen.name, { still: true });   // Flug oben, Mischen danach
+        gemischt++;
       }
       await engine._delay(220);
       engine.shuffleDeck(pi, 'main');
@@ -162,6 +170,7 @@ module.exports = {
       engine.log('brainstorming', {
         player: ps.username, searched: gesucht, shuffledBack: name,
       });
+      if (gemischt) await engine.noteShuffledBack(pi, gemischt, CARD_NAME);   // eigener Hatusbal: +1 Karte
       engine.sync();
     },
   },

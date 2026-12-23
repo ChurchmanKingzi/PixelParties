@@ -36,7 +36,7 @@ const CARD_NAME = 'Ladder to the Sky';
 // instead of "at the beginning of your next turn" (testing only).
 const TEST_IMMEDIATE = false;
 
-/** Is `name` summonable (canSummon conditions met) for some living Hero?
+/** Is `name` summonable (canSummon conditions met) for some Hero (dead or alive)?
  *  The same gate Garius / Xuanwu use — Sparkfly Queen et al. are excluded
  *  when their condition isn't met; tribute Creatures pass here and pay
  *  their cost via `beforeSummon` at placement. */
@@ -44,8 +44,8 @@ function summonableForSomeHero(engine, pi, name) {
   // Kontrolle statt Seite (Styx 28.9.): „any Hero you control" — auch
   // uebernommene Helden der Gegenspalte, geprueft ueber ihre physische Adresse.
   for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
-    if (!hero?.name || hero.hp <= 0) continue;
-    if (engine.isCreatureSummonable(name, physOwner, hi)) return true;
+    if (!hero?.name) continue;   // Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden
+    if (engine.platzierbar(name, pi, { seite: physOwner, heroIdx: hi, quelle: 'deck' })) return true;
   }
   return false;
 }
@@ -91,10 +91,10 @@ async function doLadderSearch(engine, pi, sacLevel) {
   if (!ps) return;
   const maxLevel = (sacLevel || 0) + 1;
 
-  // Free Support Zone under any living Hero you control.
+  // Free Support Zone under any Hero you control (dead or alive).
   // Kontrolle statt Seite (Styx 28.9.): jede Zone traegt `owner` (physische Seite).
   // W62a: je Karte — mit Alice-Teilung zaehlt auch die Zone einer GLEICHNAMIGEN Creature (`beschwoerZonenFuer`).
-  const zonenOpts = { nachKontrolle: true, livingHeroesOnly: true, source: CARD_NAME };
+  const zonenOpts = { nachKontrolle: true, livingHeroesOnly: false, namedHeroesOnly: true, source: CARD_NAME };
   const gallery = buildLadderGallery(engine, pi, maxLevel).filter(e => engine.hatBeschwoerZone(pi, e.name, zonenOpts));
   if (gallery.length === 0) return;
 
@@ -112,7 +112,7 @@ async function doLadderSearch(engine, pi, sacLevel) {
   if ((ps.mainDeck || []).indexOf(chosenName) < 0) return;
 
   // Zones where this Creature is actually summonable (per-Hero canSummon).
-  const placeable = engine.beschwoerZonenFuer(pi, chosenName, zonenOpts).filter(z => engine.isCreatureSummonable(chosenName, z.owner, z.heroIdx));
+  const placeable = engine.beschwoerZonenFuer(pi, chosenName, { ...zonenOpts, platzAus: 'deck' });
   if (placeable.length === 0) return;
 
   let dest = placeable[0];

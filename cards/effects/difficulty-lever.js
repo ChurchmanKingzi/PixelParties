@@ -105,7 +105,7 @@ function passendeZauber(engine, pi) {
     const skript = loadCardEffect(name);
     if (typeof skript?.spellPlayCondition === 'function') {
       let ok = true;
-      try { ok = !!skript.spellPlayCondition(engine.gs, pi, engine); } catch { ok = true; }
+      try { ok = engine.spielbedingungErfuellt(skript, pi, true); } catch { ok = true; }
       if (!ok) continue;
     }
     // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): nur anbieten, was ein fähiger Held auch wirklich wirken darf (`kannSofortWirken`, ohne Hand/Stufe/Wisdom):
@@ -143,14 +143,14 @@ function faehigeHelden(engine, pi, zauber = null) {
  * Ist die Aktions-Klammer noch offen?
  *
  * ★ Kriterium ist „hat dieser Zug schon eine Aktion gesehen?"
- * (`heroesActedThisTurn`), NICHT die Phase (Als Praezisierung 12.9.) —
+ * (`engine.zugHatAktion`, auch Zusatzaktionen), NICHT die Phase (Als Praezisierung 12.9.) —
  * wer die Action Phase ohne Handlung beendet, darf den Hebel in Main
  * Phase 2 noch ziehen.
  */
 function aktionNochFrei(engine, pi) {
   const ps = engine.gs.players[pi];
   if (!ps) return false;
-  if ((ps.heroesActedThisTurn || []).length > 0) return false;
+  if (engine.zugHatAktion(pi)) return false;
   return !engine.areActionsBlocked(pi);                 // fremde Sperren gelten weiter
 }
 
@@ -240,6 +240,7 @@ module.exports = {
         if (heldenZahl === 1) {
           held = helden[0];
         } else {
+          const negVorher = engine.negationsStand();
           const pick = await engine.promptEffectTarget(pi, helden, {
             title: CARD_NAME,
             description: `Which Hero performs ${zauber}? (Back returns to the Spell choice.)`,
@@ -251,6 +252,10 @@ module.exports = {
             maxPerType: { hero: 1 },
             maxTotal: 1,
           });
+          if ((!pick || pick.length === 0) && engine.negiertSeit(negVorher)) {   // die Wahl wurde negiert (Party Crasher): der Hebel ist verbraucht, kein „Back"
+            (ps._oncePerGameUsed || (ps._oncePerGameUsed = new Set())).add(CARD_NAME);
+            return true;
+          }
           if (!pick || pick.length === 0) { schritt = 'spell'; continue; }   // zurueck
           held = helden.find(h => h.id === pick[0]) || helden[0];
         }

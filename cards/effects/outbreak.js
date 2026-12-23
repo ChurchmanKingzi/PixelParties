@@ -96,10 +96,11 @@ module.exports = {
    * is a Hero who could cast this. Backstops `canPlayWithHero`'s
    * per-hero check.
    */
-  spellPlayCondition(gs, pi /* , engine */) {
+  spellPlayCondition(gs, pi, engine) {
     const ps = gs.players[pi];
     if (!ps) return false;
-    for (const h of (ps.heroes || [])) {
+    // Kontrolle statt Seite: auch ein übernommener Hero darf Outbreak wirken
+    for (const h of (engine?.heroesControlledBy ? engine.heroesControlledBy(pi).map(x => x.hero) : (ps.heroes || []))) {
       if (h?.name && h.hp > 0 && heroHasAnyNegativeStatus(h)) return true;
     }
     return false;
@@ -166,6 +167,8 @@ module.exports = {
       await engine._delay(400);
 
       const dmgSource = { name: CARD_NAME, owner: pi, heroIdx, heroOwner: hs };   // Als Befund 29.9.: Brettseite des Wirkers
+      const getroffen = target.type === 'hero' ? gs.players[target.owner]?.heroes?.[target.heroIdx] : target.cardInstance;
+      const koStand = engine.koStand(getroffen);   // auch ein sofort wiederbelebtes Ziel war besiegt
       if (target.type === 'hero') {
         const h = gs.players[target.owner]?.heroes?.[target.heroIdx];
         if (h && h.hp > 0) {
@@ -198,10 +201,9 @@ module.exports = {
       if (aliveBefore) {
         if (target.type === 'hero') {
           const h = gs.players[target.owner]?.heroes?.[target.heroIdx];
-          killedTarget = !h?.name || h.hp <= 0;
+          killedTarget = !h?.name || engine.besiegtSeit(h, koStand);
         } else if (target.cardInstance) {
-          const stillTracked = engine.cardInstances.some(c => c.id === target.cardInstance.id && c.zone === 'support');
-          killedTarget = !stillTracked || (target.cardInstance.counters?.currentHp ?? 1) <= 0;
+          killedTarget = (target.cardInstance.counters?.currentHp ?? 1) <= 0 || engine.koStand(target.cardInstance) !== koStand;   // nur wirklich BESIEGT — eine auf die Hand zurückgenommene Creature (Chasing the Legend) zählt nicht
         }
       }
 

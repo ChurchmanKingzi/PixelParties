@@ -31,7 +31,9 @@ const CARD_NAME = 'Looming Threat';
 const MIN_STUFE = 4;
 
 /** Liegt irgendeine Handkarte aufgedeckt auf der Hand? */
-function handHatAufgedeckte(ps) {
+function handHatAufgedeckte(ps, engine, pi) {
+  // Je Instanz gemerkt: für diesen Zug aufgedeckte Handaktivierer (Luna Kiai) und dauerhaft aufgedeckte.
+  if ((engine?.cardInstances || []).some(c => c.zone === 'hand' && (c.controller ?? c.owner) === pi && (c.counters?._revealedThisTurn || c.counters?._permanentlyRevealed))) return true;
   const n = (ps?.hand || []).length;
   const maps = [ps?._revealedHandIndices, ps?._permanentlyRevealedHandIndices, ps?._selfRevealedHandIndices];
   return maps.some(m => m && Object.keys(m).some(k => m[k] && Number(k) < n));
@@ -67,7 +69,7 @@ module.exports = {
   spellPlayCondition(gs, pi, engine) {
     const ps = gs.players[pi];
     if (!ps || !engine) return false;
-    if (handHatAufgedeckte(ps)) return false;
+    if (handHatAufgedeckte(ps, engine, pi)) return false;
     return zielIndizes(engine, pi).length > 0;
   },
 
@@ -78,7 +80,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const ps = gs.players[pi];
       if (!ps) return;
-      if (handHatAufgedeckte(ps)) { gs._spellCancelled = true; return; }
+      if (handHatAufgedeckte(ps, engine, pi)) { gs._spellCancelled = true; return; }
       const erlaubt = zielIndizes(engine, pi);
       if (erlaubt.length === 0) { gs._spellCancelled = true; return; }
 

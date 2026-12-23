@@ -61,6 +61,7 @@ function zurueckholbare(engine, pi) {
     if (inst.zone !== 'support') continue;
     if ((inst.controller ?? inst.owner) !== oppIdx) continue;
     if ((inst.originalOwner ?? inst.owner) !== pi) continue;
+    if (inst.faceDown || !hasCardType(engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name], 'Creature')) continue;   // nur Creatures — keine Ausrüstung, keine Flüche
     // Kardinalbestien & Co. lassen sich von nichts anfassen — sie
     // wuerden in `actionTransferCreature` ohnehin abprallen, sollen
     // die Option aber auch nicht kuenstlich am Leben halten.
@@ -156,6 +157,7 @@ async function bergen(engine, pi, ctx) {
     engine, stapel === 'deleted' ? ps.deletedPile : ps.discardPile))];
 
   const genommen = [];
+  let ersetzt = 0;   // von Vampire on Fire gelöschte Karten: gewählt, aber nie auf der Hand
   for (let i = 0; i < MAX_PICKS; i++) {
     const quelle = stapel === 'deleted' ? ps.deletedPile : ps.discardPile;
     const uebrig = kreaturenIn(engine, quelle);
@@ -168,13 +170,14 @@ async function bergen(engine, pi, ctx) {
       .map(name => ({ name, source: stapel, count: zaehler[name] }));
 
     const wahl = await engine.promptGeneric(pi, {
-      type: 'cardGallery', searchToHand: true, searchPile: 'discard',   // v1121 title: CARD_NAME,
-      description: genommen.length === 0
+      type: 'cardGallery', searchToHand: true, searchPile: 'discard',   // v1121
+      title: CARD_NAME,
+      description: genommen.length + ersetzt === 0
         ? `Choose a Creature to add to your hand (up to ${MAX_PICKS}).`
-        : `Choose another Creature (${genommen.length}/${MAX_PICKS}), or stop here.`,
+        : `Choose another Creature (${genommen.length + ersetzt}/${MAX_PICKS}), or stop here.`,
       cards: galerie,
       cancellable: true,
-      cancelLabel: genommen.length === 0 ? 'Cancel' : '✓ Done',
+      cancelLabel: genommen.length + ersetzt === 0 ? 'Cancel' : '✓ Done',
     });
     if (!wahl || wahl.cancelled || !wahl.cardName) break;
 
@@ -182,7 +185,9 @@ async function bergen(engine, pi, ctx) {
     if (idx < 0) break;
 
     if (stapel === 'discard') {
-      const ok = await engine.addCardFromDiscardToHand(pi, wahl.cardName, pi, { source: CARD_NAME });
+      const out = {};
+      const ok = await engine.addCardFromDiscardToHand(pi, wahl.cardName, pi, { source: CARD_NAME, out });
+      if (out.geloescht) { ersetzt++; continue; }   // Vampire on Fire: gewählt und gelöscht, die übrigen Karten folgen
       if (!ok) break;                       // Discard-Sperre (Eye of Ren)
     } else {
       if (!(await engine.takeFromPile(ps, 'deleted', idx, { source: CARD_NAME }))) break;   // v820: Stapel-Schicht
@@ -198,10 +203,10 @@ async function bergen(engine, pi, ctx) {
     genommen.push(wahl.cardName);
   }
 
-  if (genommen.length === 0) { gs._spellCancelled = true; return false; }
+  if (genommen.length === 0 && ersetzt === 0) { gs._spellCancelled = true; return false; }
 
   // „openly\" — jede aufgenommene Karte wird dem Gegner gezeigt.
-  await engine.revealSearchedCards(pi, genommen, CARD_NAME);
+  if (genommen.length > 0) await engine.revealSearchedCards(pi, genommen, CARD_NAME);
 
   // „Delete this card.\" Die Standard-Ablage in server.js wird ueber
   // `_spellPlacedOnBoard` abgeklemmt (Bauform aus forbidden-zone.js),
@@ -217,10 +222,12 @@ async function bergen(engine, pi, ctx) {
 
 async function befreien(engine, pi) {
   const gs = engine.gs;
+  // Prallt der Zug an einer Kreatur ab (Defending the Gate, Omni-Immunitaet), bleibt nur SIE drueben — die uebrigen kommen trotzdem zurueck.
+  const versucht = new Set();
 
   for (;;) {
     // W63a: die naechste Kreatur MIT Platz (frei oder — Alice-Teilung — geteilt)
-    const offen = zurueckholbare(engine, pi).filter(i => freieZonen(engine, pi, i.name).length > 0);
+    const offen = zurueckholbare(engine, pi).filter(i => !versucht.has(i.id) && freieZonen(engine, pi, i.name).length > 0);
     if (offen.length === 0) break;          // kein Platz mehr — Rest bleibt drueben
     const inst = offen[0];
     const zonen = freieZonen(engine, pi, inst.name);
@@ -235,9 +242,7 @@ async function befreien(engine, pi) {
     const res = await engine.actionTransferCreature(inst, pi, ziel.heroIdx, ziel.slotIdx, {
       sourceName: CARD_NAME,
     });
-    // Prallt der Zug ab (Defending the Gate, Omni-Immunitaet), waere
-    // die Schleife sonst endlos — dann ist hier Schluss.
-    if (res?.success === false) break;
+    if (res?.success === false) versucht.add(inst.id);
   }
 
   gs._spellCancelled = false;

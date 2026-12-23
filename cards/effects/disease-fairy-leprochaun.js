@@ -17,12 +17,13 @@
 //  Der Token landet mit der Standard-Beschwörungsanimation (Client); dazu `leprochaun_drop` — kleine grüne Giftfunken fallen in die Zone. Banner „Disease Fairy Leprochaun".
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const CARD_NAME = 'Disease Fairy Leprochaun';
 const TOKEN = 'Leprochaun Token';
 
 /** Erste freie Support Zone (0–2) des Helden `hi` auf Brettseite `side`, sonst -1. */
 function ersteFreieZone(engine, side, hi) {
-  for (let z = 0; z < 3; z++) if (!engine.supportSlotBelegt(side, hi, z)) return z;
+  for (let z = 0; z < kreaturZonenZahl(engine.gs.players[side]?.supportZones?.[hi]); z++) if (!engine.supportSlotBelegt(side, hi, z)) return z;
   return -1;
 }
 
@@ -39,7 +40,7 @@ module.exports = {
 
       const plaetze = [];
       for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
-        if (!hero?.name || hero.hp <= 0) continue;
+        if (!hero?.name) continue;   // auch gefallene Helden (Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden)
         const z = ersteFreieZone(engine, physOwner, hi);
         if (z >= 0) plaetze.push({ side: physOwner, heroIdx: hi, slot: z });
       }

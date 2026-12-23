@@ -33,15 +33,15 @@ Ruhig, im Freien, viel Wind. Viktor redet in Geländebegriffen und schaut, wenn 
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (8, zusammen ~2594 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_viktor_sit` — 71-q-viktor.js:263 · ~1422 Wörter
-- `q_viktor_ed` — 71-q-viktor.js:451 · ~290 Wörter
-- `q_viktor_monkey` — 71-q-viktor.js:500 · ~59 Wörter
-- `q_viktor_eloise` — 71-q-viktor.js:516 · ~178 Wörter
-- `q_viktor_felix` — 71-q-viktor.js:532 · ~254 Wörter
-- `q_viktor_felix_ask` — 71-q-viktor.js:865 · ~62 Wörter
-- `q_viktor_leona` — 71-q-viktor.js:554 · ~227 Wörter
-- `q_viktor_father` — 71-q-viktor.js:575 · ~102 Wörter
+**Code-Szenen** (8, zusammen ~2591 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `q_viktor_sit` — 71-q-viktor.js:267 · ~1422 Wörter
+- `q_viktor_ed` — 71-q-viktor.js:455 · ~290 Wörter
+- `q_viktor_monkey` — 71-q-viktor.js:504 · ~59 Wörter
+- `q_viktor_eloise` — 71-q-viktor.js:520 · ~178 Wörter
+- `q_viktor_felix` — 71-q-viktor.js:536 · ~251 Wörter
+- `q_viktor_felix_ask` — 71-q-viktor.js:869 · ~62 Wörter
+- `q_viktor_leona` — 71-q-viktor.js:558 · ~227 Wörter
+- `q_viktor_father` — 71-q-viktor.js:579 · ~102 Wörter
 
 **Auslöser:**
 - aufgerufen von `talkw_felix_day2` in Freetime felix

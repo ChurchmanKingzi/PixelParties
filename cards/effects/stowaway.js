@@ -100,6 +100,7 @@ function tentakel(engine, inst) {
 }
 
 module.exports = {
+  moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   playOnAnyHeroSide: true,
   activeIn: ['support'],
 
@@ -204,6 +205,7 @@ module.exports = {
         const toPi = hint.ownerIdx;
         const toPs = engine.gs.players[toPi];
         engine.zoneEntnehmen(fromPs, inst.heroIdx, inst.zoneSlot, CARD_NAME);
+        engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf
         engine.zoneEinsetzen(toPs, hint.heroIdx, hint.slotIdx, CARD_NAME, { ersetzen: true });
         inst.heroIdx = hint.heroIdx;
         inst.zoneSlot = hint.slotIdx;

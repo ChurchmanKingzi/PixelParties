@@ -158,14 +158,13 @@ module.exports = {
           c.owner === target.owner && c.zone === 'support'
           && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx);
         if (!inst || inst.zone !== 'support') return;
-        const applied = await engine.applyCreatureStatus(inst, 'stunned', {
+        await engine.applyCreatureStatus(inst, 'stunned', {
           duration: DAUER,
           sourceOwner: pi,
           source: CARD_NAME,
+          // Kreaturen-Status sind blosse Praesenz-Flaggen — die Engine legt den Marker als Begleitzaehler daneben (auch nach einer Umlenkung).
+          _petrified: true,
         });
-        // Kreaturen-Status sind blosse Praesenz-Flaggen — der Marker
-        // kommt als Begleitzaehler daneben, wie bei Baihu.
-        if (applied) inst.counters._petrified = 1;   // engine-direkt-ok: Begleitmarke NACH dem Engine-Tor (`applyCreatureStatus`), fällt mit dem Stun
       }
 
       engine.log('petrifier', {

@@ -32,6 +32,7 @@ const { hatEffekt } = require('./_gained-effects-shared');
 const { haltenImZentrum, umdrehenImZentrum, gibFrei } = require('./_deck-top-shared');
 const { potionSpielbar, loeseAus, zonenFuer, waehleZone, legeAlsKreatur } = require('./_potion-creature-shared');
 const { hasCardType } = require('./_hooks');
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 
 const CARD_NAME = 'Sparrow, the Buffoon of the Treasure Cave';
 const BASIS_NAME = 'Sparrow, the Bumbling Buffoon';
@@ -59,7 +60,7 @@ function hatElixirAlsAbility(engine, seite, heroIdx) {
 function sparrowAn(engine, feld, heroIdx) {
   const hero = engine?.gs?.players?.[feld]?.heroes?.[heroIdx];
   if (!hatEffekt(hero, CARD_NAME) || hero.hp <= 0) return null;
-  if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return null;
+  if (frostStumm(engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return null;
   if (engine.isHeroPassiveDormant?.(feld, heroIdx)) return null;
   return hero;
 }
@@ -85,7 +86,7 @@ async function bieteAn(engine, potionName, potionOwner, opts = {}) {
   for (let pc = 0; pc < gs.players.length; pc++) {
     for (const { physOwner: feld, heroIdx } of engine.heroesControlledBy(pc)) {
       const hero = sparrowAn(engine, feld, heroIdx);
-      if (!hero) continue;
+      if (!hero || hero.statuses?.bound) continue;   // Beschwören braucht einen handlungsfähigen Hero
       if (zonenFuer(engine, pc, feld, heroIdx, potionName).length === 0) continue;
       const a = await engine.promptGeneric(pc, {
         type: 'confirm', title: CARD_NAME,
@@ -110,15 +111,15 @@ async function bieteAn(engine, potionName, potionOwner, opts = {}) {
 }
 
 // ── Bonus: Karten des Trank-Decks ─────────────────────────────────────
-function kannHandeln(hero) {
-  return !!hero?.name && hero.hp > 0 && !hero.statuses?.frozen && !hero.statuses?.stunned && !hero.statuses?.negated;
+function kannHandeln(engine, hero) {
+  return !!hero?.name && hero.hp > 0 && !frostStumm(engine, hero) && !hero.statuses?.stunned && !hero.statuses?.negated;
 }
 
 /** Eigene Helden (auch geliehene), die `name` jetzt als Spell/Attack wirken können. */
 function wirker(engine, pi, name) {
   const out = [];
   for (const { physOwner: feld, heroIdx, hero } of engine.heroesControlledBy(pi)) {
-    if (!kannHandeln(hero)) continue;
+    if (!kannHandeln(engine, hero)) continue;
     if (engine.kannSofortWirken(pi, heroIdx, name, feld)) out.push({ feld, heroIdx, hero });
   }
   return out;
@@ -129,7 +130,7 @@ function beschwoerer(engine, pi, name) {
   const { moeglicheZonen } = require('./pinta-the-singing-ship')._test;
   const out = [];
   for (const { physOwner: feld, heroIdx, hero } of engine.heroesControlledBy(pi)) {
-    if (!kannHandeln(hero)) continue;
+    if (!kannHandeln(engine, hero)) continue;
     const zonen = moeglicheZonen(engine, pi, feld, heroIdx, name);
     if (zonen.length) out.push({ feld, heroIdx, hero, zonen });
   }
@@ -176,7 +177,7 @@ async function bearbeite(engine, pi, feld, heroIdx, name, key) {
     }
     // „Whenever a Potion resolves …": darf der Held sie als Creature beschwören?
     const hero = engine.gs.players[feld]?.heroes?.[heroIdx];
-    if (kannHandeln(hero) && zonenFuer(engine, pi, feld, heroIdx, name).length > 0) {
+    if (kannHandeln(engine, hero) && zonenFuer(engine, pi, feld, heroIdx, name).length > 0) {
       const a = await engine.promptGeneric(pi, {
         type: 'confirm', title: CARD_NAME,
         description: `Summon ${name} as a Creature (50 HP, once per turn: use its effect) into one of ${hero.name}'s Support Zones?`,
@@ -311,12 +312,12 @@ module.exports = {
     afterPotionUsed: async (ctx) => {
       if (ctx.placed) return;   // Biomancy / Saint Nicolas / das Elixir haben die Potion schon übernommen
       const s = eigenerSparrow(ctx);
-      if (!s) return;
+      if (!s || s.hero.statuses?.bound) return;   // Beschwören braucht einen handlungsfähigen Hero
       // Boulder in a Bottle liegt selbst als Kreatur auf dem Brett (Reihenfolge der Hooks unbestimmt: `placed` ist evtl. noch nicht gesetzt) — nicht noch einmal beschwören.
       if (ctx.potionName === 'Boulder in a Bottle' && s.gs._boulderSelbstPlatziert != null) return;
       const { engine, gs, pi, feld, heroIdx, hero } = s;
       const potionName = ctx.potionName;
-      const selbstGelegt = ctx.fromHandIndex === -1;
+      const selbstGelegt = ctx.fromHandIndex === -1 && !ctx.imStapel;
       const pileOwner = ctx.pileOwner ?? (selbstGelegt ? ctx.potionOwner : null);
       if (zonenFuer(engine, pi, feld, heroIdx, potionName).length === 0) return;
       if (pileOwner == null || !gs.players[pileOwner]) {

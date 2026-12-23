@@ -18,7 +18,7 @@
 //  as inst.counters._circleBonus for cleanup.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, offeneSupportNamen } = require('./_hooks');
 const { checkArthorAscension } = require('./_arthor-shared');
 
 const CARD_NAME = 'Summoning Circle';
@@ -29,9 +29,8 @@ module.exports = {
   activeIn: ['support'],
 
   /** Only 1 Summoning Circle per hero. */
-  canEquipToHero(gs, playerIdx, heroIdx) {
-    const supportZones = gs.players[playerIdx]?.supportZones?.[heroIdx] || [];
-    return !supportZones.some(slot => (slot || []).includes(CARD_NAME));
+  canEquipToHero(gs, playerIdx, heroIdx, engine) {
+    return !offeneSupportNamen(gs, playerIdx, heroIdx, engine).includes(CARD_NAME);
   },
 
   hooks: {
@@ -54,6 +53,7 @@ module.exports = {
      */
     onCardEnterZone: (ctx) => {
       if (ctx.toZone !== 'support') return;
+      if (ctx._isMove) return;   // Umsetzen/Übernehmen ist keine Beschwörung
       if (ctx.toHeroIdx !== ctx.cardHeroIdx) return;
 
       const entering = ctx.enteringCard;
@@ -77,7 +77,7 @@ module.exports = {
       if (baseHp <= 0) return;
 
       // "Double" = add baseHp once more to current+max (order-safe with other additive bonuses)
-      ctx.increaseMaxHp(entering, baseHp);
+      if (!(ctx.increaseMaxHp(entering, baseHp, { source: ctx.card }) > 0)) return;   // unbetroffen (Cardinal Beast)
       entering.counters._circleBonus = baseHp;
 
       engine._broadcastEvent('play_zone_animation', {

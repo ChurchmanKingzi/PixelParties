@@ -33,14 +33,15 @@ Leicht, trocken, Verfahrenshumor; Teobalt trägt die Szene, Gideon ein höfliche
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~933 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `rep_leaflets` — 55d-week2-events.js:159 · ~933 Wörter
+**Code-Szenen** (1, zusammen ~988 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `rep_leaflets` — 55d-week2-events.js:159 · ~988 Wörter
 
 **Auslöser:**
 - Ereignis `rep_leaflets` → `rep_leaflets` 12:00–15:00
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
 - `met_teobalt` ← `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht met_teobalt]; `meet_teobalt` (Tag 1, „Teobalt und die Ausladeordnung“) [wenn nicht isle_teobalt_done]; `ferry_arrival` (Tag 1, „Einlaufen vor Caldera Key“) [über arrival_hub › wenn !(($arrival_visits===3)) › Option „Go to the …]; `tf_notice` (Tag 2–3, „Teobalts Bungalow-Liste und die goldene Spalte“) [wenn !met_teobalt]; +7
+- weiß `teobalt_x_teal` („He color-codes the people on his lists, and Rowan is teal.“) ← Freetime teobalt [wenn nicht F("talk_" + id + "_" + ep + "_seen")(s) && MT(id)(s) › wen…]
 
 **Entscheidungen des Spielers:**
 - Auswahl
@@ -59,7 +60,7 @@ Leicht, trocken, Verfahrenshumor; Teobalt trägt die Szene, Gideon ein höfliche
 - Notiz teobalt: „Handed out his election leaflets on the Quad. He wrote me into his sign-up sheet in teal:…“ — wenn nicht !V(s, "rep_lf") › wenn nicht V(s, "rep_lf") === "pencil"
 - +rep_leaflet_pencil — wenn nicht !V(s, "rep_lf") › wenn V(s, "rep_lf") === "pencil"
 
-**Figuren (Anzahl Redezeilen):** teobalt (12), gideon (4)
+**Figuren (Anzahl Redezeilen):** teobalt (13), gideon (4)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `rep_leafleted` → `rep_result` (Tag 12, „Teobalt gewinnt die Wahl“)

@@ -63,6 +63,8 @@
 //    fuer ihre eigene Angriffs-Entprellung benutzt.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl, heldKoDurchSchaden } = require('./_hooks');
+const { zweiterAutoLauf, hoptStempel } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
 const CARD_NAME = "Skullmael's Greatsword";
 
 /** Kam dieser Schaden vom ausgeruesteten Helden, per Attack? */
@@ -87,7 +89,7 @@ function freieZonen(engine, pi, heroIdx, name = null, sharer = pi) {
   }
   const zonen = engine.gs.players[pi]?.supportZones?.[heroIdx] || [];
   const out = [];
-  for (let z = 0; z < 3; z++) if ((zonen[z] || []).length === 0) out.push({ owner: pi, heroIdx, slotIdx: z });
+  for (let z = 0; z < kreaturZonenZahl(zonen); z++) if ((zonen[z] || []).length === 0) out.push({ owner: pi, heroIdx, slotIdx: z });
   return out;
 }
 
@@ -116,6 +118,7 @@ function heldKannBeschwoeren(engine, pi, heroIdx) {
 function beschwoerbareAusAblage(engine, pi, heroIdx, frisch, feld = pi) {
   const ps = engine.gs.players[pi];
   if (!ps) return [];
+  if (require('./_summon-eligibility').heroActionLocked(engine, pi, heroIdx, feld)) return [];   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
   const cardDB = engine._getCardDB();
   const gesehen = new Set();
   const out = [];
@@ -152,7 +155,7 @@ async function bieteBeschwoerungAn(ctx, quelle) {
 
   // Ein Angriff = ein Angebot, auch wenn er mehrere Ziele umlegt.
   const marke = `_skullmaelOffered_${ich.id}`;
-  if (quelle[marke]) return;
+  if (quelle[marke] && !ich.counters?._zweitlauf) return;
   quelle[marke] = true;
 
   const ps = gs.players[pi];
@@ -214,7 +217,7 @@ async function bieteBeschwoerungAn(ctx, quelle) {
   // Kreatur steht. Eigener Typ `undead_revival` (nicht `necromancy_summon` der Ability: der Klang haengt am Typ). Der Vorlauf laesst das Ritual laufen, bevor die Karte aus
   // der Ablage einfliegt.
   const inst = await engine.summonFromPile(pi, 'discard', wahl.cardName, ziel.heroIdx, ziel.slotIdx, {
-    source: CARD_NAME,
+    source: CARD_NAME, alsZusatzaktion: true,
     ...(feld !== pi ? { heldSeite: feld } : {}),   // Styx 28.9.
     nachKostenAnim: async () => {
       engine.claimHOPT(hoptKey, pi);
@@ -234,6 +237,7 @@ async function bieteBeschwoerungAn(ctx, quelle) {
     hero: gs.players[feld]?.heroes?.[heroIdx]?.name,
   });
   engine.sync();
+  await zweiterAutoLauf(engine, ich, hoptStempel(gs, hoptKey, pi), () => bieteBeschwoerungAn(ctx, quelle));
 }
 
 module.exports = {
@@ -262,15 +266,6 @@ module.exports = {
 
   hooks: {
     // ── Der Wirt besiegt einen HELDEN mit einem Angriff ──────────────
-    afterDamage: async (ctx) => {
-      if (!ctx.card) return;
-      if (!vomWirt(ctx, ctx.source, ctx.type)) return;
-      const ziel = ctx.target;
-      if (!ziel || ziel.hp === undefined || !ziel.statuses) return;   // Kreaturen im Batch-Hook
-      if (ziel.hp > 0) return;
-      await bieteBeschwoerungAn(ctx, ctx.source);
-    },
-
     // ── Welle 12 (Q101, Al: „Doch, das soll zählen."): ein Knife-Kill ist „der Held besiegt das Ziel mit einem Angriff" ──
     // `heldQuelle` (Zerstörung mit Heldenanrechnung, Super-Killing Knife) ist die Angriffs-Quelle des Helden — Marke und Strichliste hängen
     // an ihr, ein Angriff bleibt EIN Angebot.
@@ -284,6 +279,13 @@ module.exports = {
         quelle._skullmaelFresh.set(tot.name, (quelle._skullmaelFresh.get(tot.name) || 0) + 1);
       }
       await bieteBeschwoerungAn(ctx, quelle);
+    },
+
+    // Held besiegt — durch Schaden (`ctx.schaden`) oder OHNE (Midnight Assault, Off with His Head!: `heldQuelle`). Eine ersetzte Niederlage (Guardian Angel …) kommt hier nie an.
+    onHeroKO: async (ctx) => {
+      const s = ctx.heldQuelle ? { quelle: ctx.heldQuelle, typ: 'attack' } : heldKoDurchSchaden(ctx);
+      if (!ctx.card || !s || !vomWirt(ctx, s.quelle, s.typ)) return;
+      await bieteBeschwoerungAn(ctx, s.quelle);
     },
 
     // ── Der Wirt besiegt eine CREATURE mit einem Angriff ─────────────

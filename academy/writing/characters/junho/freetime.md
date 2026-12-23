@@ -124,9 +124,9 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 | post_placement | 1 | `Grund` | 16 | 5 | 0 | **0** | 17 Fakten |
 | evening1 | 1 | `Grund` | 11 | 4 | 0 | **0** | 8 Fakten |
 | day2 | 2 | `Grund` `card_shop` `main_gate` `student_lounge` `rare_lobby` | 45 | 18 | 0 | **0** | 6 Fakten |
-| classes | 3, 5 | `Grund` | 13 | 5 | 0 | **0** | 5 Fakten |
+| classes | 3, 5 | `Grund` | 14 | 5 | 0 | **0** | 5 Fakten |
 | club_fair | 3–4 | `Grund` | 15 | 7 | 0 | **0** | 7 Fakten |
-| bonfire | 5–6 | `Grund` | 11 | 2 | 0 | **0** | 6 Fakten |
+| bonfire | 5–6 | `Grund` | 13 | 2 | 0 | **0** | 6 Fakten |
 | town | 6–7 | `Grund` | 11 | 3 | 1 | **0** | 7 Fakten |
 | beach | 7 | `Grund` | 11 | 4 | 0 | **0** | 8 Fakten |
 | week2 | ab 8 | `Grund` | 17 | 10 | 0 | **0** | 9 Fakten |
@@ -137,15 +137,15 @@ Wann genau sie wo steht, zeigt `node academy/tools/talkplaces.js <tag> --all` un
 
 ### Zeilenvorrat für Wiederholungsbesuche
 
-`93-talk-g3.js:1096` (8 Zeilen):
+`93-talk-g3.js:1120` (8 Zeilen):
 
 - [immer] ), t: (s) => { const e = NEXTE(s, … ); return … An observation: … + e.when + … + e.where +
-- [immer] \"Teobalt is in the library until eleven. Third table from the window. He says it gets the light at a quarter past nine. I checked. He's right, which I find ve…
+- [immer] \"Teobalt is in the library. Third table from the window. He says it gets the best light in the building. I checked. He's right, which I find very slightly ann…
 - [immer] \"Teobalt is in the Rare Hall lobby until six, redoing the kettle rota. It worked yesterday. He says that's no reason.\"
-- [immer] \"The board clattered through at a quarter to eight. Index version nine. It found everybody in under forty seconds. Nobody noticed, which is the correct result…
+- [immer] \"The board clattered through at a quarter to eight. Index version … . It found everybody in under forty seconds. Nobody noticed, which is the correct result.\"
 - [immer] \"The student lounge has twelve board games and three of them are missing pieces. I've made a list of the missing pieces. Somebody has to start somewhere.\"
 - [immer] \"Feedback on your deck, since you didn't ask: … it is very fast, and the speed hides two weak turns. Nobody has found them yet. … it is very fast, and people …
-- [immer] \"The Sleeve & Binder opens at nine. The singles are sorted by color, then by cost, then by nothing. Dex calls the third part 'the charm'. I'm learning to live…
+- [immer] \"The Sleeve & Binder opens at nine. Dex has given me one drawer to sort. He chose it. It's the drawer with the rubber bands in it.\" A pause. \"There are now …
 - [immer] \"Patch report: I now say 'good morning' before the observation. Testing well.\"
 
 ### Abdeckung (Ziel: für jede Phase × Stufe eigene Zeilen)

@@ -128,15 +128,6 @@ module.exports = {
     // contract and the standard sacrifice-cost pipeline) so listeners
     // see the kappa with its zone still intact.
     const sacrificed = ctx.card;
-    await engine.runHooks('onCreatureSacrificed', {
-      creature: sacrificed,
-      cardName: sacrificed.name,
-      owner:    sacrificed.owner,
-      heroIdx:  sacrificed.heroIdx,
-      zoneSlot: sacrificed.zoneSlot,
-      source:   { name: CARD_NAME, owner: pi, heroIdx: ownHeroIdx },
-      _skipReactionCheck: true,
-    });
 
     // Knife-plunge animation on the kappa's slot — same FX shared
     // with Loyal Rottweiler's self-sacrifice.
@@ -146,11 +137,11 @@ module.exports = {
     });
     await engine._delay(550);
 
-    await engine.actionDestroyCard(
-      { name: CARD_NAME, owner: pi, heroIdx: ownHeroIdx },
-      sacrificed,
-      { einaescherung: true },   // Opfer: verbrennt (Client: app-fx-66)
-    );
+    // Das Opfer ist die Kosten: verhindert oder gerettet (Cool Rescuer Monia, Barrier of Undying) → keine Suche, der Einsatz ist verbraucht.
+    if (!(await engine.opfereKreatur(sacrificed, { name: CARD_NAME, owner: pi, heroIdx: ownHeroIdx }, { animation: false }))) {
+      engine.sync();
+      return true;
+    }
 
     // ── Step 3: deck → hand (with reveal) ──
     if (ps.mainDeck.indexOf(searchedName) < 0) {
@@ -159,12 +150,17 @@ module.exports = {
       engine.sync();
       return true;
     }
-    const ok = await engine.actionAddCardFromDeckToHand(pi, searchedName, {
+    const suche = {
       source:  CARD_NAME,
       reveal:  true,
       shuffle: true,
-    });
-    if (!ok) {
+      searchSpec: { label: 'any card', filter: null },
+    };
+    const ok = await engine.actionAddCardFromDeckToHand(pi, searchedName, suche);
+    // „immediately discard it": nur die Karte, die WIRKLICH dazukam — Krates kann eine andere geben (`erhalten`), Atta/Vampire on Fire löschen sie (nichts abzuwerfen).
+    const dazu = ok === 'geloescht' ? null : ok === 'krates' ? (suche.erhalten || null) : searchedName;
+    const platz = dazu ? (ps.hand || []).lastIndexOf(dazu) : -1;
+    if (!ok || platz < 0) {
       engine.sync();
       return true;
     }
@@ -177,7 +173,7 @@ module.exports = {
     // Creature — which is the intended chain.
     // ★ W74c: Boris darf den erzwungenen Abwurf („immediately discard it afterwards") ignorieren — die gesuchte Karte bleibt dann auf der Hand.
     if (!(await engine.borisVerzicht(pi, 1, { source: CARD_NAME }))) {
-      await engine.actionDiscardHandCard(pi, searchedName, null, {
+      await engine.actionDiscardHandCard(pi, dazu, platz, {
         source: DISCARD_SOURCE_TAG,
       });
     }

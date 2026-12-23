@@ -126,7 +126,7 @@ module.exports = {
       const cap = Math.min(shuffleTarget, ps.hand.length);
 
       const handPick = await engine.promptGeneric(pi, {
-        type: 'pickHandCard',
+        type: 'handPick',   // Mehrfachwahl mit `selectedCards`; `pickHandCard` liefert nur EINE Karte ({ cardName, handIndex })
         title: CARD_NAME,
         description: `Shuffle ${cap} card${cap === 1 ? '' : 's'} from your hand back into your deck.`,
         eligibleIndices,
@@ -135,10 +135,12 @@ module.exports = {
         confirmLabel: '🌌 Shuffle Back',
         cancellable: false,
       });
-      const picks = handPick?.selectedCards || [];
+      // „shuffle half as many cards": Pflicht — fehlende oder ungültige Plätze füllt die Hand von rechts auf.
+      const wahl = [...new Set((handPick?.selectedCards || []).map(p => p?.handIndex).filter(i => Number.isInteger(i) && i >= 0 && i < ps.hand.length))].slice(0, cap);
+      for (let i = ps.hand.length - 1; i >= 0 && wahl.length < cap; i--) if (!wahl.includes(i)) wahl.push(i);
       // Splice in DESCENDING index order so earlier removals don't
       // shift later indices.
-      const idxs = picks.map(p => p.handIndex).sort((a, b) => b - a);
+      const idxs = wahl.sort((a, b) => b - a);
       for (const i of idxs) {
         if (i < 0 || i >= ps.hand.length) continue;
         const name = ps.hand[i];

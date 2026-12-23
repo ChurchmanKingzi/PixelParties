@@ -23,6 +23,8 @@
 
 const { isElvenCreature } = require('./_elven-shared');
 
+const { canHeroSummon } = require('./_summon-eligibility');
+
 const CARD_NAME   = 'Elven Druid';
 const EXCLUDE_SET = new Set(['Elven Druid', 'Elven Rider']);
 
@@ -39,16 +41,9 @@ const EXCLUDE_SET = new Set(['Elven Druid', 'Elven Rider']);
  * level requirement ("additional Action", not "ignore level").
  */
 function heroCanHostDruidTutor(engine, pi, heroIdx, cardData, feld = pi) {
-  // Styx 28.9.: Wirt steht auf der Brettseite (`feld`), Sperren/Hand von `pi`.
-  const ps = engine.gs.players[pi];
-  const hero = engine.gs.players[feld]?.heroes?.[heroIdx];
-  if (!hero?.name) return false;
-  if (hero.hp <= 0) return false;
-  if (!require('./_summon-eligibility').heroAgiert(hero, engine, pi)) return false;   // W20c (Al 20.10.): nur der aktuelle Kontrolleur beschwoert mit dem Helden   // Welle 11 (Al, R5): „summon" erfordert einen aktionsfähigen Beschwörer (nicht Frozen/Stunned/Webbed/Bound/Negated) — `heroAgiert`.
-  if (ps?.summonLocked) return false;
-  return feld === pi
-    ? engine.heroMeetsLevelReq(pi, heroIdx, cardData)
-    : engine.heroMeetsLevelReq(feld, heroIdx, cardData, { levelSourcePi: pi });
+  // Styx 28.9.: Wirt steht auf der Brettseite (`feld`), Sperren/Hand von `pi`. Dieselbe Prüfung wie jede Beschwörung „as an additional Action“ (Status, Berserk, Aktionssperren, Duigno/Mission, Stufe).
+  if (!canHeroSummon(engine, pi, heroIdx, cardData, { alsAktion: true, physOwner: feld })) return false;
+  return engine.isCreatureSummonable(cardData.name, feld, heroIdx, { beschwoerer: pi });
 }
 
 module.exports = {
@@ -164,7 +159,7 @@ module.exports = {
       chosenName, feld, heroIdx, freeSlot,
       {
         ...(feld !== pi ? { controller: pi } : {}),   // Styx 28.9.: seitenfremd, gehoert mir
-        source: CARD_NAME,
+        source: CARD_NAME, alsZusatzaktion: true,
         hookExtras: { _summonedBy: CARD_NAME, ...engine.deckHookExtras() },
       }
     );

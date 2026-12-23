@@ -98,7 +98,7 @@ async function vonAussenAnlegen(engine, hs, heroIdx, pi, name) {
   if (!engine.canAttachAbilityToHero(pi, name, heroIdx, {
     allowRestricted: true, byEffect: true, ...(hs !== pi ? { heroOwner: hs } : {}),
   })) return false;
-  const ort = engine.abilityZielOrt(hs, heroIdx, name);
+  const ort = await engine.abilityOrtWaehlen(pi, hs, heroIdx, name);
   if (!ort) return false;
   const inst = engine.abilityOrtBelegen(hs, heroIdx, name, ort);
   engine.sync();
@@ -118,6 +118,7 @@ async function vonAussenAnlegen(engine, hs, heroIdx, pi, name) {
 module.exports = {
   // Der Ersatz feuert, während die Karte noch auf der Hand liegt.
   activeIn: ['hand'],
+  todErsatz: true,   // „would be defeated … instead": vor allen anderen Zuhörern — die Niederlage findet nicht statt
   reactFromCreation: true,   // Hook-Trigger aus der Hand gilt auch aus Crestinas Vorrat (Extra-Hand)
 
   // Der Wechsel trägt den gefallenen Helden (`performAscension`, v718).
@@ -139,6 +140,7 @@ module.exports = {
     onHeroKO: async (ctx) => {
       const engine = ctx._engine;
       const gs = engine.gs;
+      if (!ctx._nurErsatz) return;   // nur im Ersatz-Durchgang (`_todErsatz`), nie als gewöhnlicher Todes-Zuhörer
       if (ctx.cardZone !== 'hand' && ctx.cardZone !== 'creationZone') return;   // Hand oder Crestinas Vorrat
       const pi = ctx.cardOwner;
       const gefallen = ctx.hero;
@@ -160,6 +162,9 @@ module.exports = {
       if (!ps || !engine._rxQuelleFuer(ps, CARD_NAME)) return;
       if (engine._handPlayLockedFor && engine._handPlayLockedFor(ps, CARD_NAME)) return;   // Hand-Spielsperre
 
+      // Einmal je Tod (eine zweite Kopie fragt nicht noch einmal).
+      if (gefallen._zombieGefragt === engine.koStand(gefallen)) return;
+      gefallen._zombieGefragt = engine.koStand(gefallen);
       const antwort = await engine.promptGeneric(pi, {
         type: 'confirm', title: CARD_NAME, showCard: CARD_NAME,
         message: `${BASIS} would be defeated! Play ${CARD_NAME} from your hand on top of her to fully heal her instead?`,

@@ -54,7 +54,7 @@ scene("lunch_3", { background: "cafeteria", endAt: "cafeteria", steps: [
   WHEN((s) => F(s, "umb_lore_attended") && F(s, "umb_rc_notes"), TH("Lore and History. Four pages of handwriting, and a professor who noticed the pencil. 'Flavor text is evidence.' I wrote that down twice.")),
   WHEN((s) => F(s, "umb_lore_attended") && !F(s, "umb_rc_viktor") && !F(s, "umb_rc_ashdown") && !F(s, "umb_rc_notes"), TH("Lore and History, done. A paper register, a lot of clouds and cruel mages, and a slide of mosaics that were 'probably decorative'.")),
   WHEN((s) => !F(s, "umb_lore_attended"), TH("I missed Lore. Somebody in this room will be glad to tell me exactly what I missed.")),
-  N("Every table has the same black-bordered card going round it. Fiona's invitation: BONFIRE PIT, TEN O'CLOCK TONIGHT. Candor required. Refusals honored. Adults only. Bring something to sit on."),
+  N("At three tables somebody is reading a black-bordered card under the edge of a tray. Fiona's invitation: BONFIRE PIT, TEN O'CLOCK TONIGHT. Candor required. Refusals honored. Adults only. Bring something to sit on."),
   N("[[tomi|The boy in the yellow bandana]] works the aisle with a pencil behind his ear, looking like a man who has been handed a gift by the universe. Somebody will say \"Dare\" first tonight. He has already got an opinion on who."),
   { prompt: "Where do you sit?", choice: [
     SEAT("[[nathan|The spiky-haired boy]] is waving a fork at you from the end by the doors. [[baylee|Baylee]] has saved the other half of the bench.", "nathan", "lt3_nathan"),
@@ -76,9 +76,9 @@ scene("lt3_nathan", { steps: [
     { text: "Vote for the fish pie.", steps: [ME(`"Fish pie."`), T("nathan", `"FISH PIE!" He crosses out the Gamble so hard the pencil goes through the paper. "Fish pie takes the Mess. Somebody write it down. I'm writing it down."`), AFF("nathan", 1, "Cast the deciding vote")] },
     { text: "Vote for the Chef's Gamble.", steps: [ME(`"The Gamble. Respect the hat."`), T("nathan", `A silence. Then he puts both fists in the air. "A MAN OF PRINCIPLES. I'd have gone with the pie and I'd have been WRONG."`), AFF("nathan", 1, "Cast the deciding vote")] },
     { text: "\"Whichever one doesn't need a bracket.\"", steps: [ME(`"Whichever one doesn't need a bracket."`), T("nathan", `"That's the stupidest thing anyone's said to me this week." Delighted. "It's a draw! A DRAW! I've never had a draw!"`), T("baylee", `"Pie's still fine."`)] } ] },
-  N("A forkful of pie later, Nathan remembers the card in his pocket and slaps it on the table like evidence."),
-  T("nathan", `"Did you get this? I got one. It says 'Candor required.' I read it out loud on the porch. To the whole porch. Twice."`),
-  T("nathan", `Quieter, honestly baffled: "I'm not going. It's no good. I haven't got any secrets. I've told every one I ever had to somebody inside an hour. 'Truth!' 'Yeah, I told you that on Tuesday.' Shortest game in history."`), LEARN("nathan_x_no_secrets_left"),
+  N("A forkful of pie later, Nathan remembers the napkin in his pocket and slaps it on the table like evidence. It is covered in his own handwriting."),
+  T("nathan", `"That's Fiona's card. The WHOLE card. I copied it off Tobias's while he was chewing. 'Candor required.' I read it out loud on the porch. To the whole porch. Twice."`),
+  T("nathan", `Quieter, and very nearly casual: "I didn't get one. It's fine. What would I even do there? I haven't got any secrets. I've told every one I ever had to somebody inside an hour. 'Truth!' 'Yeah, I told you that on Tuesday.' Shortest game in history."`), LEARN("nathan_x_no_secrets_left"),
   T("nathan", `"So you go. And tomorrow you tell me EVERYTHING. Who said what, who kissed who, who jumped in the sea. Everything. Promise."`),
   { choice: [
     { text: "\"Every word. Tomorrow at lunch.\"", steps: [ME(`"Every word. Tomorrow at lunch."`), T("nathan", `"YES. Baylee, you heard that? He swore. On a tray."`), T("baylee", `"Heard."`), { flag: "lt3_nathan_promise" }, AFF("nathan", 1, "Promised him the whole story")] },
@@ -86,7 +86,7 @@ scene("lt3_nathan", { steps: [
   N("When Nathan goes to argue with the till about the bracket, Baylee takes a napkin from the dispenser and begins, very carefully, to wrap half his roll and a wedge of his pie."),
   { choice: [
     { text: "Ask who it's for.", steps: [ME(`"Who's that for?"`), T("baylee", `A pause the length of a long field. "Branden." He tips his head towards the Tower end, where a small flame-haired kid is dealing cards across a tray instead of eating. "Skips lunch. For cards."`), LEARN("baylee_x_saves_lunch"), AFF("baylee", 1, "Asked, and meant it")] },
-    { text: "Slide him your own roll for the parcel.", steps: [N("He looks at the roll, then at you. \"Thanks.\" It sounds like more than one word. The napkin gets heavier by exactly a roll."), LEARN("baylee_x_saves_lunch"), AFF("baylee", 1, "Added to the parcel")] },
+    { text: "Slide him your own roll for the parcel.", steps: [N("He weighs the roll in one hand, puts it down, and goes back to the counter for butter. \"Likes butter,\" he says. The napkin gets heavier by exactly a roll and a thumb of butter."), LEARN("baylee_x_saves_lunch"), AFF("baylee", 1, "Added to the parcel")] },
     { text: "Say nothing and let him.", steps: [N("He carries it across the hall himself. Across the Mess, a small flame-haired kid takes the parcel, looks at it with deep suspicion, and eats it in four bites without looking up from his cards.")] } ] }
 ] });
 
@@ -128,7 +128,7 @@ scene("lt3_commons", { steps: [
   T("sammy", `Another low thought, hardly more than breath: "…And the coat. Is the coat too much? For a fire? It'll be warm. By the fire."`),
   T("tobias", `"It's a coat. Ain't a crime." A beat. "Saw worse in the Home. Fella wore a bin liner to his own birthday."`),
   { choice: [
-    { text: "\"The coat's part of the fire.\"", steps: [ME(`"The coat's part of the fire."`), T("sammy", `He goes very pink under the fringe. "Thank you." Ordinary. Then, low, with immense dignity: "It was always going to be."`), AFF("sammy", 1, "Stood up for the coat")] },
+    { text: "\"The coat's part of the fire.\"", steps: [ME(`"The coat's part of the fire."`), T("sammy", `He goes very pink under the bangs. "Thank you." Ordinary. Then, low, with immense dignity: "It was always going to be."`), AFF("sammy", 1, "Stood up for the coat")] },
     { text: "\"You'll cook in it. Take it off for an hour.\"", steps: [ME(`"You'll cook in it. Take it off for an hour."`), T("sammy", `Stricken. "An hour." Ordinary, small: "I don't know what I'd do with my hands."`), T("tobias", `"Hold a cup."`), T("sammy", `"…A cup."`)] } ] },
   N("Under the table, a hand in a striped blanket pushes a lidless cup of something black and steaming across the bench to your tray. A single spoon stands in it, without help."),
   T("dmitri", `One eye, barely open: "Tea. Nine minutes."`),
@@ -152,7 +152,7 @@ scene("lt3_far", { steps: [
     { text: "Keep your head in your tray.", steps: [N("Cas finishes the commentary for the table's benefit, bows to a plate of lentils, and puts the microphone down in the shape of his fork.")] } ] }),
   T("junho", `[[junho|The boy with the stylus]], precise, glancing at your tray: "An observation: three-quarters of your lunch is unsalted. A proposed adjustment: salt." He slides the cellar over with one finger. "It is not a criticism. It is a patch."`),
   N("[[mikoto|The apologetic boy]] is writing very small in a notebook, and apologizing, at intervals, to the spoon he dropped."),
-  T("mikoto", `"Sorry — it's — it's a list. For tonight. Things that can go wrong at a fire, in order of probability." He holds it out. "One: sand in the sandwiches. Two: somebody falls in. Eleven: the bottle breaks. Nineteen: nothing goes wrong. That one's the least likely."`),
+  T("mikoto", `"Sorry — it's — it's a list. For Friday. The Mixer. Things that can go wrong at a fire, in order of probability." He holds it out. "One: sand in the sandwiches. Two: somebody falls in. Fourteen: the wind turns round. Nineteen: nothing goes wrong. That one's the least likely."`),
   T("mikoto", `"There's a smaller one. On the back. The nice things." He turns it over. It has two lines. "Somebody shares a blanket. Somebody laughs and nobody minds."`),
   { choice: [
     { text: "Add a third nice thing.", steps: [N("You borrow his pencil. \"Somebody says the thing they were scared to say, and the fire doesn't care.\" He reads it twice, very still, and does not apologize for anything for nearly a minute."), LEARN("mikoto_x_nice_list"), AFF("mikoto", 1, "Added to the nice list")] },
@@ -173,10 +173,11 @@ const SAT = (s) => !!F(s, "tod_attended");
 scene("lunch_4", { background: "cafeteria", endAt: "cafeteria", steps: [
   { goto: "cafeteria", travel: 0 },
   { run: (s) => { setLoc(s, "cafeteria"); } }, AT("11:00"),
-  N("Thursday's board over the till reads CURRY OF THE DAY (ASK AT YOUR PERIL) · FISH PIE (AGAIN) · CHEF'S GAMBLE (THE CURRY, REDUCED). Somebody has crossed out PERIL and written RISK, and somebody else has crossed out RISK and written PERIL again."),
+  T("tomi", `"It's the pie. Two coins says it's Wednesday's pie." [[tomi|The boy in the yellow bandana]] is behind you in the line with his pencil out, and he isn't talking to you, he's talking to everybody. "They've turned it orange. That's how they get you."`),
+  N("He means the board over the till: CURRY OF THE DAY (ASK AT YOUR PERIL) · FISH PIE (AGAIN) · CHEF'S GAMBLE (THE CURRY, REDUCED). Somebody has crossed out PERIL and written RISK, and somebody else has crossed out RISK and written PERIL again."),
   TH("Tempo and Resource. Santángel never said a first name once, not even to the people he plainly knew. 'A turn is a transaction.' Then the ledger: one line for every game you play this term, and he'll ask to see it."),
   WHEN(SAT, N("There's still sand in one shoe from the Bonfire Pit. Across the Mess, a few people from last night catch each other's eye, and look away at the same moment, with the particular face of people who agreed to something by a fire.")),
-  WHEN((s) => !SAT(s), N("Half the Mess is wearing the same private expression this morning, like people who've all been somewhere you haven't. Nobody's saying where. The word \"Bertrand\" goes round one table and gets a laugh.")),
+  WHEN((s) => !SAT(s), N("Half the Mess is wearing the same private expression this morning, like people who've all been somewhere you haven't. Nobody's saying where. The word \"bottle\" goes round one table and gets a laugh.")),
   N("You pick up a tray. Everyone around you is comparing ledger columns, and the only quiet one in the queue is the girl at the till, who has seen four hundred ledger columns today and none of them was paid."),
   { prompt: "Where do you sit?", choice: [
     SEAT("[[nathan|The spiky-haired boy]] is standing on a bench with both arms up. [[baylee|Baylee]] is sitting beside the bench, eating, with the air of someone who would like it noted that he did not climb up.", "nathan", "lt4_nathan"),
@@ -187,9 +188,10 @@ scene("lunch_4", { background: "cafeteria", endAt: "cafeteria", steps: [
     { text: "The Bungalow 4 table: [[fiona|Fiona]], [[maisie|Maisie]] and [[leona|Leona]], with a ledger open between the plates.", when: NOASK, steps: [TABLE("love", "lt4_love")] },
     SEAT("The Bungalow 2 table by the pillar: [[freya|the tall girl with the pale braid]] under a paperback, [[hedda|Hedda]] on her feet with a sheet of paper, [[trixie|Trixie]] looking into her tray with great tenderness.", "commons", "lt4_commons"),
     SEAT("The far end, the Tower end, where the napkins are linen. [[anni|The girl with the red pen]] is at the head, [[jessica|Jessica]] and [[ashton|Ashton]] are facing each other down, and [[georgie|Georgie]] has been given the seat nearest the wall.", "far", "lt4_far") ] },
-  N("The curry turns out to be Tuesday's fish with an opinion. Nobody can prove it. A great many people try."),
+  N("By the end of the hour half the Mess has found a fish spine in the curry, and the other half a drumstick, and Tomi is explaining to both halves why nobody has won. Nobody can prove anything. A great many people try."),
   AT("12:10"),
-  N("At ten past twelve the till bell goes, three times, and the Mess starts to thin out. Rules and Judging is after the break, with Hana, in the lecture hall; the people who've got the seat already are packing their ledgers away like contraband.")
+  N("At ten past twelve, before the till bell can get a word in, [[noor|the girl with the rulebook]] stands up at the Rare Hall bench and squares her tray."),
+  T("noor", `"Rules and Judging. Ms. Kirishima, Classroom 2B, half past twelve." She says it to nobody in particular, and half the first year gets to its feet. "The first rule is the time."`)
 ] });
 
 scene("lt4_nathan", { steps: [
@@ -197,16 +199,19 @@ scene("lt4_nathan", { steps: [
   WHEN((s) => SAT(s) && !F(s, "lt3_nathan_promise"), T("nathan", `"WHAT HAPPENED." He is standing on the bench, and he is not coming down. "Baylee won't say. Baylee slept in sentences. Tell me ONE thing."`)),
   WHEN((s) => !SAT(s), T("nathan", `"You didn't go either! The only two on the whole row! We should start our own fire." He comes down off the bench in one go. "It'd be called Tuesday. No. It's Thursday. We'll call it Thursday."`)),
   WHEN(SAT, T("baylee", `"Slept fine." Eating. "Said some things, I'm told."`)),
-  WHEN(SAT, T("nathan", `"He talked to the COW again. 'Daisy, the gate.' Eleven times. I counted. I have a LIST." He holds up one finger. "So. Who said what?"`)),
+  WHEN(SAT, T("nathan", `"You got the cow at breakfast. The cow was only the HEADLINE. I've written up the rest, with TIMES." He holds up one finger, and puts the list away. It costs him something. "Later. You first. Who said what?"`)),
   WHEN(SAT, { choice: [
     { text: "\"What's said at the fire stays at the fire.\"", steps: [ME(`"What's said at the fire stays at the fire."`),
       WHEN((s) => F(s, "lt3_nathan_promise"), T("nathan", `Both arms drop. "But I — you — " He stops. For once he has stopped himself. "That's a rule. They had a RULE." A long breath. "Okay. Okay. That's a better promise. I'll swap. I'll take the better one."`)),
       WHEN((s) => !F(s, "lt3_nathan_promise"), T("nathan", `"A RULE. They had a rule." He sits down on the bench, hard. "Okay. That's — okay. That's a good one. I'd have broken it by now."`)),
-      T("baylee", `"Fire's fire."`), TELL("nathan", "rowan_x_kept_fire_rule"), AFF("baylee", 1, "Kept the rule"), AFF("nathan", 1, "Kept the rule, kindly")] },
-    { text: "Tell him the loud, public parts: the bottle, the sea, the pole.", steps: [N("You give him the pole, the black water, Ashton and the cartoons, the bottle's name. You leave the quiet parts out. Nathan listens with his entire face and, at the end, gives a long shuddering sigh."),
+      WHEN((s) => F(s, "bf4_fiona_blurted"), T("nathan", `Then his head comes round. "Hang on. You said half of it at BREAKFAST."`)),
+      WHEN((s) => F(s, "bf4_fiona_blurted"), T("baylee", `"Then he's learned." He goes on eating. "Fire's fire."`)),
+      WHEN((s) => !F(s, "bf4_fiona_blurted"), T("baylee", `"Fire's fire."`)), TELL("nathan", "rowan_x_kept_fire_rule"), AFF("baylee", 1, "Kept the rule"), AFF("nathan", 1, "Kept the rule, kindly")] },
+    { text: "Tell him the loud, public parts: the bottle, the sea, the megaphone.", steps: [N("You give him Freya and the black water, Sammy going over the log, Marit's silent minute, Hedda's megaphone in its coffin. You leave the quiet parts out. Nathan listens with his entire face and, at the end, gives a long shuddering sigh."),
       T("nathan", `"I'd give a kidney to have been there." Then, quietly, because he's Nathan and cannot help it: "That's not all of it, is it? You left bits out."`), ME(`"Some."`), T("nathan", `"Good. That's — yeah. Good."`), AFF("nathan", 1, "Told the funny parts and kept the rest")] },
     { text: "Tell him everything. Including Fiona's secret.", steps: [N("You tell him all of it, in order, the way you promised. Every name. Every dare. Fiona's candle."),
-      T("nathan", `For once he does not shout. He puts his fork down. "She misses her mom," he says, small. "And I've been on a bench going 'tell me! tell me!' like a —" He doesn't finish.`),
+      WHEN((s) => !F(s, "bf4_fiona_blurted"), T("nathan", `For once he does not shout. He puts his fork down. "She misses her mom," he says, small. "And I've been on a bench going 'tell me! tell me!' like a —" He doesn't finish.`)),
+      WHEN((s) => F(s, "bf4_fiona_blurted"), T("nathan", `For once he does not shout. He puts his fork down. "So that was breakfast. 'So you miss home.' She put her cup down, and I put my HAND up. I said, is it me?" He looks at the hand. "It was her."`)),
       T("nathan", `"I won't say. Not to anyone. Not even Baylee." A beat. "I'll go to the Bungalow 4 porch and I'll ask if they want a cup of something. I'm good at cups of something."`),
       T("baylee", `A long, level look, over the rim of his glass. "Not yours to tell."`), { flag: "lt4_spilled_fire" }, AFF("baylee", -1, "Passed on what was said at the fire")] } ] }),
   N("The curry arrives on a tray the size of a door, ladled by somebody who has stopped believing in the word \"portion\". [[baylee|Baylee]] looks at it for a long time."),
@@ -259,12 +264,12 @@ scene("lt4_love_inya", { steps: [
 ] });
 
 scene("lt4_love_marit", { steps: [
-  T("marit", `"TEMPO AND RESOURCE! A TRAGEDY IN THREE CURRENCIES!" [[marit|Marit]] is on her feet at the Rare Hall bench, fork aloft, and the tables on both sides have gone quiet to watch."`),
+  T("marit", `"TEMPO AND RESOURCE! A TRAGEDY IN THREE CURRENCIES!" [[marit|Marit]] is on her feet at the Rare Hall bench, fork aloft, and the tables on both sides have gone quiet to watch.`),
   T("marit", `"Act One: the hero has three actions, a handful of Gold and a hand of cards! The audience knows he is going to spend all of them! He is going to spend ALL of them!"`),
   T("noor", `"The lecture was ninety minutes," says [[noor|Noor]], dry as a ruled line. "The tragedy is considerably shorter."`),
   T("marit", `"I'M CUTTING FOR TIME!"`),
   T("eloise", `[[eloise|The girl in the red beret]] draws on the napkin without looking up. "She's very orange today. It goes up and down."`),
-  N("Marit takes a bow to a bench of eleven people who clap, because it is easier than not. She sits. Then, quietly, with the ordinary voice, as if nobody else had spoken at all:"),
+  N("Marit takes a bow to a bench of people who clap, because it is easier than not. She sits. Then, quietly, with the ordinary voice, as if nobody else had spoken at all:"),
   T("marit", `"Did you see the ledger? He gave us one line per game. One. I've got a hundred and fourteen lines I'd like to put in the first one."`),
   { choice: [
     { text: "\"Put the first one down as 'Debut.'\"", steps: [ME(`"Put the first one down as 'Debut.'"`), T("marit", `A beat. The ordinary voice, very quick. "That's the best title I've ever had given to me." Then the big one, overcorrecting, and slightly too loud: "AND THE HOUSE ROSE TO ITS FEET!"`), AFF("marit", 1, "Gave her the title")] },
@@ -281,7 +286,8 @@ scene("lt4_love_pippa", { steps: [
   T("pippa", `To you, with a laugh that arrives a little late: "Okay! The ledger. Did you see? One line for every game. Whoever invented that must never have taken a picture in their life. One frame per game. I'd have run out by Tuesday."`),
   { choice: [
     { text: "\"What would you put in your first line?\"", steps: [ME(`"What would you put in your first line?"`), T("pippa", `A real pause, which for her is a great event. "Soft round the edges. The bit where somebody forgets I'm there." She laughs; it doesn't land. "That's not a result."`), AFF("pippa", 1, "Asked about her first frame")] },
-    { text: "\"You've got golden hour at twenty to six, haven't you?\"", steps: [ME(`"You've got golden hour at twenty to six, haven't you?"`), T("pippa", `Wide-eyed: "You REMEMBERED. Yes. By the — I'll find you. You don't have to do anything, you just have to be standing somewhere. Standing's great." She raises the camera, lowers it, raises it.`), AFF("pippa", 1, "Remembered golden hour")] } ] },
+    { text: "Hand Victoria the salt, and let Pippa get to the end of a sentence.", when: (s) => !F(s, "tod_pippa_golden_hour"), steps: [N("You pass the salt. Pippa looks at the gap where you didn't say anything, takes a breath, and walks straight into it."), T("pippa", `"I like it when you do that. The not-talking. It's very —" She winds the film on, which it doesn't need. "It's very good light, is what it is."`), AFF("pippa", 1, "Let her finish")] },
+    { text: "\"You've got golden hour at six, haven't you?\"", when: (s) => F(s, "tod_pippa_golden_hour"), steps: [ME(`"You've got golden hour at six, haven't you?"`), T("pippa", `Wide-eyed: "You REMEMBERED. Yes. By the — I'll find you. You don't have to do anything, you just have to be standing somewhere. Standing's great." She raises the camera, lowers it, raises it.`), AFF("pippa", 1, "Remembered golden hour")] } ] },
   T("victoria", `After one more long study of the camera: "Pippa. One thing at a time. You have a question. Ask it, and then you may photograph the answer."`),
   T("pippa", `"VICTORIA."`), T("victoria", `"I only said what was in front of me."`),
   N("Pippa puts the camera down on the bench for the first time since the ferry, very deliberately, as if setting a glass of water on a shelf. She gets up. She walks round the end of the table and stops in front of you with both hands pressed flat to her chest, as if the camera were still in them."),
@@ -298,7 +304,7 @@ scene("lt4_love_none", { steps: [
     { text: "Pick Fiona's two-column ledger.", steps: [ME(`"I'm using Fiona's. What was spent, what was owed."`), T("fiona", `Very slowly, without looking up: "One's flattered."`), { flag: "lt4_ledger_fiona" }, AFF("fiona", 1, "Chose her ledger")] },
     { text: "Pick Leona's: date, time, place, who saw.", steps: [ME(`"Leona's. Date, time, place, who saw."`), T("leona", `Mild. "Witnesses are optional." She considers it. "I'd keep them."`), { flag: "lt4_ledger_leona" }, AFF("leona", 1, "Chose her ledger")] },
     { text: "Pick Maisie's: a spring.", steps: [ME(`"Maisie's. With a spring."`), T("maisie", `She lights up like a bulb on a good connection. "He's got it! Aye — he's got it. Give it a month and it'll bounce to the right page by itself."`), { flag: "lt4_ledger_maisie" }, AFF("maisie", 1, "Chose her ledger")] } ] },
-  T("fiona", `"I observe," says Fiona, "that nobody has said anything about Santángel's hands. He turned the ring when he spoke of the second currency. One does not do that unless one has lost something to it."`), T("leona", `"Mild. The ring is a World Championship finalist's." A pause. "You're probably right."`),
+  T("fiona", `"I observe," says Fiona, "that nobody has said anything about Santángel's hands. He turned the ring when he spoke of the second currency. One does not do that unless one has lost something to it."`), T("leona", `"The ring is a World Championship finalist's." A pause. "You're probably right."`),
   LEARN("fiona_x_ring_theory")
 ] });
 
@@ -311,7 +317,7 @@ scene("lt4_commons", { steps: [
   T("hedda", `"THAT is a statement I can put in the petition." She writes it down, in her own clear capitals. "'Per a reliable palate.' Freya. Sign."`), T("freya", `"No."`),
   { choice: [
     { text: "Sign the petition.", steps: [N("You sign. Your name goes under the bee. Hedda counts, her lips moving, to five, and looks as if somebody has handed her a trophy."), T("hedda", `"FIVE. That's a trend." The volume drops, abruptly, to something nearly private: "Thank you. Nobody signs the first time."`), AFF("hedda", 1, "Signed on the first ask"), LEARN("hedda_x_curry_petition")] },
-    { text: "Taste the curry and report.", steps: [N("You take a forkful, chew, and swallow with the gravity of a man giving evidence. \"Fish,\" you say. \"Definitely fish. With cinnamon.\""), T("hedda", `A silence like a held flag. "It's FISH."`), T("freya", `Behind the book, a single low laugh, the first sound she has made all lunch.`), T("hedda", `"I'm going to have a word with somebody. I'm going to have six words."`), AFF("freya", 1, "Confirmed her verdict")] },
+    { text: "Taste the curry and report.", steps: [N("You take a forkful, chew, and swallow with the gravity of a man giving evidence. \"Fish,\" you say. \"Definitely fish. With cinnamon.\""), T("hedda", `A silence like a held flag. "It's FISH."`), T("freya", `The page she was about to turn stays where it is. "With cinnamon," she says, to the book, with deep satisfaction. "They panicked."`), T("hedda", `"I'm going to have a word with somebody. I'm going to have six words."`), AFF("freya", 1, "Confirmed her verdict")] },
     { text: "\"Why not just ask the cook?\"", steps: [ME(`"Why not just ask the cook?"`), T("hedda", `"I DID." A pause for effect. "He said 'it's a gamble.' I said 'what's in it.' He said 'that's the gamble.'"`), T("trixie", `"He seemed lovely, actually. Very tired, but lovely."`)] } ] },
   WHEN(SAT, N("Across the table, Freya has put the book down for the first time. She looks at you with the level, weather-reporting look, a faint line of black water still in her braid.")),
   WHEN(SAT, T("freya", `"I swam. You watched. We do not discuss it." A pause. "It was not cold. I know colder."`)),
@@ -326,12 +332,13 @@ scene("lt4_commons", { steps: [
 
 scene("lt4_far", { steps: [
   N("Everything at the Tower end is a degree better than it needs to be: linen napkins, a silver jug of water, a menu on a card."),
-  N("[[anni|The girl with the red pen]] has a notebook beside her tray. [[jessica|Jessica]] and [[ashton|Ashton]] sit opposite each other in asilence you could ice a drink in."),
+  N("[[anni|The girl with the red pen]] has a notebook beside her tray. [[jessica|Jessica]] and [[ashton|Ashton]] sit opposite each other in a silence you could ice a drink in."),
   N("Next to the wall, [[georgie|Georgie]] has been given the seat nearest the exit, and has not moved from it."),
   T("anni", `"Ten past midnight," says Anni, to the table in general, in a voice with a ruler in it. "Two first-years signed out for a quarter to ten. Two came through the gate at ten past twelve. I am not noting it." A pause, exact as a stamp. "I am telling you."`), LEARN("anni_x_midnight_count"),
   T("ashton", `"Worth every minute," says [[ashton|Ashton]], lightly, to his water, and is plainly working very hard to look unmoved. "I'd say it again, if I could think of how to make it a speech."`),
   T("jessica", `[[jessica|Jessica]] does not look up. The room goes one degree cooler. "One does not discuss one's evenings at a table, Ashton. One lets the table assume the worst. It's so much more flattering."`),
-  WHEN(SAT, T("jessica", `A glance at you, brief, level, and something like conspiracy in it. "Bertrand," she says, to nobody, with great composure. "Is a terrible gossip. And he has never once been wrong."`)),
+  WHEN((s) => SAT(s) && !F(s, "tod_bottle_named"), T("jessica", `A glance at you, brief, level, and something like conspiracy in it. "The bottle," she says, to nobody, with great composure, "is the only guest who has kept quiet about it."`)),
+  WHEN((s) => SAT(s) && F(s, "tod_bottle_named"), T("jessica", `A glance at you, brief, level, and something like conspiracy in it. "Bertrand," she says, to nobody, with great composure. "Is a terrible gossip. And he has never once been wrong."`)),
   WHEN(SAT, N("Ashton makes a small noise, quickly turned into a cough. Anni writes nothing down, deliberately, with the pen in the air.")),
   T("georgie", `Small, careful, to the table and to nobody: "Is it all right if I ask a question? It isn't about the — it's about the bottle."`),
   T("georgie", `"If you spin a bottle on sand, it doesn't land uniformly. It prefers some directions. Friction's not even, so some angles are — are more probable. So I wondered whether it was a fair draw. Because if it isn't, the game isn't random. It just looks random."`),
@@ -370,13 +377,16 @@ scene("lunch_5", { background: "cafeteria", endAt: "cafeteria", steps: [
     { text: "[[fiona|Fiona]] has the Bungalow 4 table, with [[maisie|Maisie]] and [[leona|Leona]]. The parasol is furled. She is very still, and holds her glass with both hands.", when: ROUTEIS("fiona"), steps: [TABLE("love", "lt5_love")] },
     { text: "[[marit|Marit]] is at the Rare Hall bench, muttering lines at a plate of fish. [[rafa|The boy in the chef's bandana]] sits across from her with a spoon, and the air of a man who is not going away.", when: ROUTEIS("marit"), steps: [TABLE("love", "lt5_love")] },
     { text: "[[pippa|Pippa]] is at the Rare Hall bench with the camera in her lap, and [[victoria|Victoria]] beside her, who has laid out a small map on a napkin.", when: ROUTEIS("pippa"), steps: [TABLE("love", "lt5_love")] },
-    { text: "[[fiona|Fiona]], [[inya|Inya]], [[marit|Marit]] or [[pippa|Pippa]]: whoever it is, she's standing at the end of the bench, trying to look as though she isn't waiting.", when: (s) => !!ASK(s), steps: [TABLE("love", "lt5_love")] },
+    { text: "[[fiona|Fiona]] is standing at the end of the Bungalow 4 bench, trying to look as though she isn't waiting.", when: ASKIS("fiona"), steps: [TABLE("love", "lt5_love")] },
+    { text: "[[inya|Inya]] is standing at the end of the Bungalow 3 bench, trying to look as though she isn't waiting.", when: ASKIS("inya"), steps: [TABLE("love", "lt5_love")] },
+    { text: "[[marit|Marit]] is standing at the end of the Rare Hall bench, trying to look as though she isn't waiting.", when: ASKIS("marit"), steps: [TABLE("love", "lt5_love")] },
+    { text: "[[pippa|Pippa]] is standing at the end of the Rare Hall bench, trying to look as though she isn't waiting.", when: ASKIS("pippa"), steps: [TABLE("love", "lt5_love")] },
     { text: "The Bungalow 3 table by the window: [[inya|Inya]], [[livvie|Livvie]] and [[rana|Rana]], with a small mountain of crepe paper, a clipboard and a pair of scissors.", when: NOROUTE, steps: [TABLE("love", "lt5_love")] },
     SEAT("[[tomi|The boy in the yellow bandana]] has a ledger open on the Bungalow 5 table, [[ed|the boy in the battered hat]] is leaning over it, and [[viktor|the man with the compass]] has the end seat and a frame propped against his tray.", "commons", "lt5_commons"),
     SEAT("The Rare Hall bench has become a committee: [[teobalt|the boy with the clipboard]] at the head, [[noor|the girl with the rulebook]] across from him, and [[sunny|Sunny]], [[victoria|the girl with the parasol]] and [[junho|the boy with the stylus]] in a row, all talking at once.", "far", "lt5_far") ] },
-  N("The Gamble turns out to be a pudding the color of a sunset. Nobody can prove what it is made of. A great many people go back for seconds, and then thirds."),
+  N("The celebration pudding is the color of a sunset. People go back for seconds with their homework still in the other hand, and at least one Hero is asked why by somebody with custard on their chin."),
   AT("12:10"),
-  N("At ten past twelve the till bell goes, three times, and the Mess begins to empty. Half past twelve is Table Practicum, in the Trial Domes, and Coach Rox, tonight or no tonight, does not do late.")
+  N("When the till bell goes, for once nobody needs it. Half the hall is on its feet already, as if the fire would come any sooner for getting to Table Practicum early.")
 ] });
 
 scene("lt5_nathan", { steps: [
@@ -385,14 +395,15 @@ scene("lt5_nathan", { steps: [
   N("[[baylee|Baylee]] sets his own card on the tray, very gently, face-up. It's a Gigantisaur: a huge, gray-green thing in a swamp, all head and tail."),
   T("baylee", `A long pause. Then, all in a rush for him: "Arms are wrong." He points. "Always wrong. Everyone draws them wrong. This one's closer." Another pause. "That's why."`),
   T("nathan", `"That's WHY?"`), T("baylee", `"Somebody got it nearly right." A pause. "Makes you want to be careful with the rest."`), LEARN("baylee_x_card_arms"),
-  T("nathan", `Staring at Baylee with something close to awe. "That's the most you've ever said. That was a PARAGRAPH."`),
+  T("nathan", `Staring at Baylee with something close to awe. "First the chicken, now this. That's TWO dinosaurs in two days. He's opening UP."`),
   N("They both look at you."),
   { choice: [
     { text: "A card that does one small thing, exactly.", steps: [ME(`"One that does one small thing exactly. I like it when nothing's wasted."`), T("baylee", `A slow nod. "Tidy."`), T("nathan", `"Boring! I love it!" He hesitates. "I'd never have thought of that. Is that good? Is that a good reason? I've got 'it's loud.'"`), AFF("baylee", 1, "Gave an honest answer")] },
     { text: "The one that nearly lost me a game.", steps: [ME(`"The one that nearly lost me a game. It taught me more than the ones I won with."`), T("nathan", `Very quiet, for him: "Oh. That's… yeah. That's a better reason than mine."`), T("baylee", `"Mm." And then, very gravely, a little glance: "Yup."`), AFF("nathan", 1, "Told the truth about a hard card")] },
     { text: "\"I haven't got one yet.\"", steps: [ME(`"I haven't got one yet."`), T("nathan", `"You've got a WEEK!" He claps you across the back of the head, quite hard, with affection. "Mr. Kaboom said so. Or he said a thing about a boat. I wasn't sure."`)] } ] },
-  WHEN((s) => F(s, "lt4_branden_message"), T("baylee", `After a moment: "Branden left a note again. Said it's a draw." A very small pause. "Said I'm slow. Said he's generous."`)),
-  WHEN((s) => F(s, "lt4_branden_message"), T("nathan", `"HE LEFT YOU A NOTE?"`)),
+  WHEN((s) => F(s, "lt4_branden_message"), T("baylee", `After a moment, to you: "What you told me. From Branden. That it was a draw." A forkful. "Tell him yes. It was a draw."`)),
+  WHEN((s) => F(s, "lt4_branden_message"), T("nathan", `"WAS it?!"`)),
+  WHEN((s) => F(s, "lt4_branden_message"), T("baylee", `"No."`)),
   T("nathan", `Back to the card, and to you, and to the whole hall, which he addresses with both arms: "Tonight! A BONFIRE! Everyone! Mama's making the — I don't know what she's making but she's SMILING about it! Baylee's coming! Say it, Baylee!"`),
   T("baylee", `"Fire's near the water."`),
   WHEN((s) => KNOWS(s, "baylee_5"), { choice: [
@@ -431,8 +442,8 @@ scene("lt5_far", { steps: [
     { text: "\"Five.\"", steps: [ME(`"Five. After five, you've proved it."`), T("noor", `She writes it, in a hand so neat it looks typeset, and underlines it. "Five. Thank you. I shall present it to the plank's keeper." She considers. "I shall find out who that is."`), { run: (s) => { s.vars.lt5_noor_clause = 5; } }, { flag: "lt5_noor_clause" }, AFF("noor", 1, "Helped with the plank clause"), LEARN("noor_x_plank_clause")] },
     { text: "\"Seven. Let people have a run.\"", steps: [ME(`"Seven. Let people have a run."`), T("noor", `A pause, a small frown. "Seven is defensible. It is above the median." She writes it. "I shall note that the dissent was recorded."`), { run: (s) => { s.vars.lt5_noor_clause = 7; } }, { flag: "lt5_noor_clause" }, LEARN("noor_x_plank_clause")] },
     { text: "\"No cap. Goodwill's the whole point.\"", steps: [ME(`"No cap. Goodwill's the whole point."`), T("noor", `A very long silence. "That," says Noor, "is the single most optimistic sentence I have heard this week." She does not write it down. She does not cross anything out either.`), { run: (s) => { s.vars.lt5_noor_clause = 0; } }] } ] },
-  T("victoria", `"I have read of bonfires," says [[victoria|Victoria]], one thing at a time, "in eleven novels. In nine of them, somebody is kissed. In two, somebody is rescued from the sea. I shall prepare for both."`),
-  T("sunny", `[[sunny|Sunny]] is already laughing, in the middle of the sentence, before she's finished it: "Well, I can do the sea one!`),
+  T("victoria", `"I have read of bonfires," says [[victoria|Victoria]], one thing at a time, "in fourteen novels. In twelve of them, somebody is kissed. In two, somebody is rescued from the sea. I shall prepare for both."`),
+  T("sunny", `[[sunny|Sunny]] is already laughing, in the middle of the sentence, before she's finished it: "Well, I can do the sea one!"`),
   T("sunny", `"Knee-deep and no further after dark, that's the rule, and it's not mine, it's the one from the Coralhaven beach where I learned to — knee-deep!" She holds a hand flat at her own knee. "Past that, it's me you answer to."`),
   T("victoria", `"I shall remember the knee."`),
   T("junho", `[[junho|Jun-ho]], very evenly, to the napkin: "An observation: no one has specified the dancing. A proposed adjustment: a count. Three beats, then three beats, then a turn. Version zero point two."`),
@@ -458,7 +469,7 @@ scene("lt5_love_inya", { steps: [
   { choice: [
     { text: "\"What do I get to pick?\"", steps: [ME(`"What do I get to pick?"`), T("inya", `"One thing." She holds up one finger. "The snack. I get the veto. You get the snack." A pause. "That's the system. It's fair."`), T("rana", `"It's not fair. It's a monarchy."`), T("inya", `"A fair monarchy."`), AFF("inya", 1, "Accepted the rules")] },
     { text: "\"I'll be there at two.\"", steps: [ME(`"I'll be there at two."`), T("inya", `"Five to. Early's on time." She says it the way a person states a law of physics. "Don't be late. I'll know."`)] } ] },
-  T("rana", `Not looking up, in a lower voice, just for you: "She's been in the Practicum rooms at six every morning for a week, and she won't say why. She's not nervous. She's early for nothing."`), LEARN("rana_x_inya_practice"),
+  T("rana", `Not looking up, in a lower voice, just for you: "She's been in the Practicum rooms at six every morning since Tuesday, and she won't say why. She's not nervous. She's early for nothing."`), LEARN("rana_x_inya_practice"),
   N("Inya, very pink, gets up, takes her tray to the rack, and comes back for the napkin, which has not moved.")
 ] });
 
@@ -487,18 +498,20 @@ scene("lt5_love_marit", { steps: [
 ] });
 
 scene("lt5_love_pippa", { steps: [
-  N("[[pippa|Pippa]] has the camera in her lap. For once she isn't holding it up. [[victoria|Victoria]] has laid a napkin out like a map, with a pencil, and is explaining it in complete sentences."),
-  T("victoria", `"Here is the Great Hall. Here is the path to the Tide Pools. Here is the sun. It sets there." She taps a spot with the pencil. "Pippa is anxious about the sun."`), T("pippa", `"I'm NOT anxious about the sun. I'm anxious about the — the light. The timing. It's very particular. There's four minutes, and then it's gone."`),
-  T("victoria", `"I have observed that Pippa has been rehearsing a sentence for two days." Not unkindly, in the voice of a weather report. "She says it is about the light. It is not about the light."`), T("pippa", `"VICTORIA."`), T("victoria", `"I did not say what it was about."`),
-  T("pippa", `To you, with a laugh that is only slightly late: "Okay. Okay. Quarter past four. We go early because the pools are far, and you carry the reflector, and I carry the camera, and you don't have to do anything, you just have to stand in the light." A breath. "Standing's great."`),
+  N("[[pippa|Pippa]] has the camera in her lap with the cap on, and both elbows on the table, like somebody with nowhere to be until a quarter past four. It is [[victoria|Victoria]] who keeps looking at the door. She has laid a napkin out flat and is drawing on it with a very straight back."),
+  T("victoria", `"Here is the Mess. Here is the path to the Commons. Here is the fire." She taps each one. "At half past seven I shall walk from here to here. Pippa will be otherwise engaged. I have not walked it in the evening. I do not know what it sounds like."`),
+  T("pippa", `"Like Hedda, mostly." No hurry in it at all. "It's all on your card for tonight. With times. Down the steps, toward the noise, and stop at the first log that's dry. You'll like it. It's orange."`),
+  T("victoria", `"I like orange." She looks at the napkin, and adds the steps. "I should like it noted that I am nervous. I am going all the same."`), T("pippa", `"Noted. I'll write it on the card."`),
+  T("pippa", `To you: "Okay. You and me. Quarter past four. We go early because the pools are far, you carry the reflector, and I carry the camera." A breath, and no laugh after it. "I've been rehearsing that for two days. It went better than I thought."`),
   { choice: [
     { text: "\"Quarter past four. I'll carry the reflector.\"", steps: [ME(`"Quarter past four. I'll carry the reflector."`), T("pippa", `"It's silver. It folds. It's — you'll look like you're carrying a very small, very flat moon." She is absolutely radiant about it.`), AFF("pippa", 1, "Said yes to the reflector")] },
-    { text: "\"Is it the light, or the pictures?\"", steps: [ME(`"What's it really about? The light, or the pictures?"`), T("pippa", `A real pause, which in Pippa is a very large event. "The pictures." Then, softly: "Nobody's ever been in one with me. On purpose." She smiles, and the smile is slightly wobbling. "That's a big sentence for lunch."`), AFF("pippa", 1, "Asked the real question")] } ] },
-  T("victoria", `After a considered silence, with a nod to you: "Thank you for asking it correctly. One thing at a time."`), LEARN("victoria_x_gave_map")
+    { text: "\"Is it the light, or the pictures?\"", steps: [ME(`"What's it really about? The light, or the pictures?"`), T("pippa", `"The pictures." It is out before she can wind the film on, and it surprises her more than it does you. "Nobody's ever been in one with me. On purpose." The smile wobbles slightly, and holds. "That's a big sentence for lunch."`),
+      T("victoria", `After a considered silence, with a nod to you: "Thank you for asking it correctly. One thing at a time."`), AFF("pippa", 1, "Asked the real question")] } ] },
+  T("victoria", `She turns the napkin over and slides it across to Pippa. "On the back is the way to the Tide Pools. I drew that one first, because you leave first. It is finished."`), LEARN("victoria_x_gave_map")
 ] });
 
 scene("lt5_love_ask", { steps: [
-  N("It is now or never, and everybody at the table can tell: the way she is standing, the way the camera or the deck box or the parasol is held, the way the whole bench has just suddenly found its plates interesting. She takes a breath, and steps in front of you."),
+  N((s) => "It is now or never, and everybody at the table can tell: the way she is standing, " + ({ pippa: "the way the camera is held", inya: "the way the deck box is held", fiona: "the way the parasol is held", marit: "the way she has nothing whatever to say" }[ASK(s)] || "the way she is holding her breath") + ", the way the whole bench has just suddenly found its plates interesting. She takes a breath, and steps in front of you."),
   { scene: "mixer_ask" }
 ] });
 

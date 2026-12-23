@@ -54,6 +54,10 @@ module.exports = {
     return engine.getCoolnessStackSize(pi) > 0;
   },
 
+  // ── Kosten: oberste Karte des eigenen Coolness Stacks löschen — beim Aktivieren (jede Kopie zahlt selbst, auch wenn sie danach negiert wird) ──
+  reactionKostenWahl: (engine, pi) => (engine.getCoolnessStackSize(pi) > 0 ? {} : null),
+  reactionKostenZahlen: (engine, pi) => engine.actionPopCoolnessStackTo(pi, 'delete', { source: CARD_NAME }),
+
   // Reaction-only — never proactively activatable.
   canActivate: () => false,
 
@@ -67,11 +71,10 @@ module.exports = {
     const initialLink = chain?.[0];
     if (!initialLink) return;
 
-    // ── Cost: delete the top of own Coolness Stack ──
-    const ps = engine.gs.players[pi];
-    if (ps?.coolnessStack?.length) {
-      await engine.actionPopCoolnessStackTo(pi, 'delete', { source: CARD_NAME });
-    }
+    const seite = initialLink.abilityZone?.heroOwner ?? initialLink.casterOwner ?? initialLink.owner;   // Brettseite des aktivierenden Heroes (übernommener Hero: nicht die des Aktivierenden)
+    // Blessing of the Sun: „negate that effect" — Ragnarocks GANZER Effekt (Negierung, Zug-Sperre, Ablegen) fällt weg, nicht nur das Ablegen.
+    if (await engine.blessingAbilitySchutz?.(initialLink.owner, { source: CARD_NAME, sourceOwner: pi },
+      { abilityName: initialLink.cardName, owner: seite, heroIdx: initialLink.heroIdx })) { engine.sync(); return; }
 
     // ── Effect 1: negate the activated Ability ──
     engine.negateChainLink(chain, 0);
@@ -81,7 +84,7 @@ module.exports = {
     // selben Zug (auch nicht nach Kopien-Verlust: die Sperre haengt an Held + Namen, nicht an der abgelegten Kopie). Dieselbe Ability auf
     // ANDEREN Helden bleibt nutzbar. Gelesen von `engine._abilityNegatedOnHero` (Listen, CPU, Server-Tore).
     if (initialLink.owner != null && initialLink.owner >= 0 && initialLink.heroIdx != null && initialLink.heroIdx >= 0 && initialLink.cardName) {
-      const lockPs = engine.gs.players[initialLink.owner];
+      const lockPs = engine.gs.players[seite];
       if (lockPs) {
         if (!lockPs._abilityHeroLocks) lockPs._abilityHeroLocks = {};
         lockPs._abilityHeroLocks[`${initialLink.heroIdx}:${baseCardName(initialLink.cardName)}`] = engine.gs.turn;
@@ -91,15 +94,17 @@ module.exports = {
     // ── Effect 2: discard the top copy of that Ability from the
     // Hero that activated it. Abilities stack as repeats of the same
     // name within a slot, so the "top copy" is the last entry.
-    const oppPi = initialLink.owner;
+    const oppPi = seite;
     const heroIdx = initialLink.heroIdx;
     const abilityName = initialLink.cardName;
     if (oppPi != null && oppPi >= 0 && heroIdx != null && heroIdx >= 0 && abilityName) {
       const oppPs = engine.gs.players[oppPi];
       // v800: ueber die Engine-Primitive (Instanz wandert mit, Fighting
       // nimmt seinen ATK-Bonus zurueck) statt der alten Namens-Schleife.
-      const eintrag = engine.getAbilityTargets(oppPi, { heroIdx, cardName: abilityName })
-        .find(z => z.zoneKind === 'ability');
+      // Die AKTIVIERTE Ability kann auch in einer Support Zone liegen (Xal, Xalibur, Cloak of Edge) — `abilityZone` der Kette nennt den Platz.
+      const zone = initialLink.abilityZone;
+      const alle = engine.getAbilityTargets(oppPi, { heroIdx, cardName: abilityName });
+      const eintrag = (zone && alle.find(z => z.zoneKind === zone.zoneKind && z.slotIdx === zone.zoneIdx)) || alle.find(z => z.zoneKind === (zone?.zoneKind === 'support' ? 'support' : 'ability'));
       if (eintrag && await engine.discardAbilityTopCopy(eintrag, { source: 'Ragnarock', sourceOwner: pi })) {
         engine.log('ragnarock_discard_ability', {
           player: oppPs.username, ability: abilityName,

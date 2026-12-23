@@ -244,21 +244,17 @@ module.exports = {
         });
       }
 
-      // Always show the mode picker, even when only one effect is
-      // available. The player still needs the chance to informedly
-      // opt out of the last remaining effect (Cancel returns the
-      // revealed Creature to the deck without burning a mode).
+      // Nach dem Aufdecken gibt es keinen Abbruch mehr (Spielgestalter 22.12.2026): der Spieler hat die Creature gesehen und gezeigt.
       let chosenMode = null;
       const modeChoice = await engine.promptGeneric(pi, {
         type: 'optionPicker',
         title: CARD_NAME,
         description: `You revealed ${revealedName}. Choose one effect:`,
         options,
-        cancellable: true,
+        cancellable: false,
+        gerrymanderEligible: true,
       });
-      if (modeChoice && !modeChoice.cancelled && modeChoice.optionId) {
-        chosenMode = modeChoice.optionId;
-      }
+      chosenMode = options.some(o => o.id === modeChoice?.optionId) ? modeChoice.optionId : (options[0]?.id ?? null);
 
       // ── Step 3: execute chosen mode ──
       // The revealed Creature ends up in one of three places:
@@ -266,10 +262,7 @@ module.exports = {
       //   • Modes B / C → discard (carrying out the "if not added to
       //     hand, send to discard pile" clause; both modes consume
       //     the reveal even though they don't add the card).
-      //   • Cancelled mode picker → back into the deck unchanged.
-      //     Per the user's spec: discarding only happens with the
-      //     damage and discard modes; a pure cancel does NOT dump
-      //     the Creature.
+      //   • kein Modus mehr möglich → unverändert zurück ins Deck.
       if (chosenMode === 'A' && !modeAFree) chosenMode = null;   // Z6 (H02-32): nicht angebotener Modus (gesperrt) zaehlt als Abbruch
       if (chosenMode === 'A') {
         // Add the revealed Creature to hand. Routes through the

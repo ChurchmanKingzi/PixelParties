@@ -32,30 +32,29 @@
 //    und gerade als Creature zaehlen. Ziel: ein beliebiges Ziel (Held
 //    oder Creature, beide Seiten). Mit 0 solcher Creatures nicht
 //    aktivierbar.
+//  • Ende: wirkt kein Moana-Effekt mehr (tot, Frozen, Stunned, Negated …,
+//    auch kein zweiter und kein geerbter), werden alle erweckten Creatures
+//    wieder gewöhnliche Equips/Attachments, merken sich aber ihren Stand und
+//    erwachen wieder, sobald ein Moana-Effekt wirkt (`_moana-shared.js`).
+//  • Zusatzzonen (Flying Island, Gigalopolis): als Creatures dürfen sie
+//    dorthin, solange Moana aktiv ist — Regeln und Räumen in
+//    `_moana-shared.js` (Spielgestalter 22.12.2026).
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
 
-const CARD_NAME = 'Tempeste Moana, the Rain Singer';
-const MAX_PER_TURN = 2;
-const CREATURE_HP = 50;
-const DMG_PER = 50;
+const { MAX_PRO_ZUG: MAX_PER_TURN, istEquipOderAnhaengsel: isOriginalEquipOrAttach, alsCreature } = require('./_moana-shared');
 
-/** Ist diese Karte (laut Kartenwerk) ein Equipment-Artefakt / Attachment-Zauber? */
-function isOriginalEquipOrAttach(cd) {
-  if (!cd) return false;
-  const st = (cd.subtype || '').toLowerCase();
-  if (hasCardType(cd, 'Artifact') && st === 'equipment') return true;
-  if (hasCardType(cd, 'Spell') && st === 'attachment') return true;
-  return false;
-}
+const CARD_NAME = 'Tempeste Moana, the Rain Singer';
+const DMG_PER = 50;
+const TREFFER_MS = 1100;   // Einschlag (app-fx-137 `MOANA_TREFFER`)
 
 /** Creatures auf dem Brett, die urspruenglich Equipment/Attachment sind. */
 function zaehleCreatures(engine) {
   const db = engine._getCardDB();
   let n = 0;
   for (const c of engine.cardInstances) {
-    if (c.zone !== 'support') continue;
+    if (c.zone !== 'support' || c.faceDown) continue;
     if (!c.counters?._moanaCreature) continue;
     if (!isOriginalEquipOrAttach(db[c.name])) continue;
     const eff = engine.getEffectiveCardData(c);
@@ -76,8 +75,8 @@ module.exports = {
       if (ctx.toZone !== 'support') return;
       const inst = ctx.enteringCard;
       const engine = ctx._engine;
-      if (!inst || inst.zone !== 'support') return;
-      if (inst.counters?._cardDataOverride || inst.counters?._moanaCreature) return;
+      if (!inst || inst.zone !== 'support' || inst.faceDown) return;
+      if (inst.counters?._cardDataOverride || inst.counters?._moanaCreature || inst.counters?._moanaSchlaf) return;   // `_moanaSchlaf`: umgesetzte schlafende Creature, erwacht von selbst
       const db = engine._getCardDB();
       const cd = db[inst.name];
       if (!isOriginalEquipOrAttach(cd)) return;
@@ -88,16 +87,7 @@ module.exports = {
       if (gs._moanaZaehler.n >= MAX_PER_TURN) return;
       gs._moanaZaehler.n++;
 
-      if (!inst.counters) inst.counters = {};
-      inst.counters._moanaCreature = true;
-      inst.counters._cardDataOverride = {
-        ...cd,
-        cardType: `${cd.cardType}/Creature`,
-        hp: CREATURE_HP,
-        level: 0,
-      };
-      inst.counters.currentHp = CREATURE_HP;   // engine-direkt-ok: Startwerte (Artifact/Spell zählt ab jetzt als Kreatur mit 50 HP)
-      inst.counters.maxHp = CREATURE_HP;   // engine-direkt-ok: wie oben
+      alsCreature(engine, inst);
       engine.log('moana_creature', { card: inst.name });
       engine.sync();
 
@@ -146,12 +136,13 @@ module.exports = {
     if (!target) return false;
 
     const tgtHero = gs.players[target.owner]?.heroes?.[target.heroIdx];
-    engine._broadcastEvent('play_zone_animation', {
-      type: 'moana_rain',
-      owner: target.owner, heroIdx: target.heroIdx,
-      zoneSlot: target.type === 'hero' ? -1 : target.slotIdx,
+    // Regen und Gewitter (app-fx-137) wachsen mit der Zahl der Creatures, also mit dem Schaden; das große Gewitter kommt ab 4.
+    engine._broadcastEvent('play_moana_storm', {
+      from: { owner: feld, heroIdx, zoneSlot: -1 },
+      to: { owner: target.owner, heroIdx: target.heroIdx, zoneSlot: target.type === 'hero' ? -1 : target.slotIdx },
+      creatures: n,
     });
-    await engine._delay(1100);
+    await engine._delay(TREFFER_MS);
 
     if (target.type === 'hero') {
       if (tgtHero && tgtHero.hp > 0) await ctx.dealDamage(tgtHero, schaden, 'hero');

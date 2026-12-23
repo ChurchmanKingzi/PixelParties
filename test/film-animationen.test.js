@@ -1,0 +1,74 @@
+'use strict';
+// Animationen aus dem Werbefilm im Spiel (app-fx-136/137): Laser von Mecha Pilot Heinz (`_heinz-laser-shared.js`), Laser Volley, Pocket Catapult, Adventurousness, Tempeste Moana.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+const laser = require('../cards/effects/_heinz-laser-shared');
+const lies = (p) => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
+const zahl = (datei, name) => Number(new RegExp(`\\b${name}(?: =|:) (\\d+)`).exec(lies(datei))[1]);
+
+/** Engine-Attrappe mit den echten Haken: Ereignisse und Pausen laufen wie in `_broadcastEvent`/`_delay` durch das Schild. */
+function attrappe(heldA = laser.HELD) {
+  const e = {
+    room: {}, lauf: [], uhr: 0,
+    gs: { players: [{ heroes: [{ name: heldA, hp: 100 }] }, { heroes: [{ name: 'Ziel', hp: 100 }, { name: 'Ziel 2', hp: 100 }] }] },
+    _broadcastEvent(n, d) { if (e._heinzLaser && laser.schluckt(e, n, d)) return; e.lauf.push([n, d]); },
+    async _delay(ms) { if (e._heinzLaser) ms = laser.wartezeit(e, ms); e.lauf.push(['warten', ms]); e.uhr += ms; },
+  };
+  return e;
+}
+const quelle = { name: 'Quick Attack', owner: 0, heroIdx: 0 };
+const mitUhr = (fn) => async () => { const echt = Date.now, t0 = echt(); let e; Date.now = () => t0 + (e ? e.uhr : 0); try { await fn((x) => (e = x)); } finally { Date.now = echt; } };
+
+test('Heinz greift an: ein Laser-Ereignis, die Bilder der Attack entfallen, der Schaden fällt mit dem Einschlag', mitUhr(async (setze) => {
+  const e = setze(attrappe());
+  assert.ok(laser.oeffnen(e, quelle, { type: 'hero', owner: 1, heroIdx: 0 }));
+  assert.deepEqual(e.lauf[0], ['play_heinz_laser', { from: { owner: 0, heroIdx: 0, zoneSlot: -1 }, targets: [{ owner: 1, heroIdx: 0, zoneSlot: -1 }], folgeMs: laser.FOLGE_MS }]);
+  e._broadcastEvent('play_ram_animation', { sourceOwner: 0, sourceHeroIdx: 0, targetOwner: 1, targetHeroIdx: 0 });
+  await e._delay(80);
+  e._broadcastEvent('play_zone_animation', { type: 'quick_slash', owner: 1, heroIdx: 0, zoneSlot: -1 });
+  await e._delay(100);
+  await laser.treffer(e, quelle, { owner: 1, heroIdx: 0, zoneSlot: -1 });
+  assert.equal(e.uhr, laser.TREFFER_MS, 'Pausen der entfallenen Bilder zählen nicht dazu');
+  assert.equal(e._heinzLaser, null, 'nach dem Treffer ist das Schild weg');
+  e._broadcastEvent('play_zone_animation', { type: 'electric_strike', owner: 1, heroIdx: 0, zoneSlot: -1 });
+  assert.deepEqual(e.lauf.filter(([n]) => n !== 'warten').map(([n, d]) => d.type || n), ['play_heinz_laser', 'electric_strike'], 'Folgewirkungen (Betäubung) spielen normal');
+}));
+
+test('Mehrere Ziele: jeder Treffer wartet auf seinen eigenen Strahl; fremde Bilder bleiben', mitUhr(async (setze) => {
+  const e = setze(attrappe());
+  laser.oeffnen(e, quelle, [{ type: 'hero', owner: 1, heroIdx: 0 }, { type: 'equip', owner: 1, heroIdx: 1, slotIdx: 2 }]);
+  e._broadcastEvent('play_zone_animation', { type: 'heal_sparkle', owner: 1, heroIdx: 1, zoneSlot: -1 });
+  await laser.treffer(e, quelle, { owner: 1, heroIdx: 0, zoneSlot: -1 }); assert.equal(e.uhr, laser.TREFFER_MS);
+  await laser.treffer(e, quelle, { owner: 1, heroIdx: 1, zoneSlot: 2 }); assert.equal(e.uhr, laser.TREFFER_MS + laser.FOLGE_MS);
+  assert.ok(e.lauf.some(([, d]) => d && d.type === 'heal_sparkle'));
+}));
+
+test('Kein Laser: andere Helden, Duelle, eine Kreatur in seiner Spalte, Pfeilsalve, Simulation', () => {
+  const ziel = { type: 'hero', owner: 1, heroIdx: 0 };
+  assert.equal(laser.oeffnen(attrappe('Visionary Genius Heinz'), quelle, ziel), null);
+  assert.equal(laser.oeffnen(attrappe(), { ...quelle, _ohneLaser: true }, ziel), null);
+  for (const f of [(e) => { e.gs._spellCasterOverride = { owner: 0, heroIdx: 0, zoneSlot: 1 }; }, (e) => { e._pfeilSchild = { aktiv: true }; }, (e) => { e._fastMode = true; }, (e) => { e._inMctsSim = true; }]) {
+    const e = attrappe(); f(e); assert.equal(laser.oeffnen(e, quelle, ziel), null); assert.equal(e.lauf.length, 0);
+  }
+  assert.equal(laser.oeffnen(attrappe(), quelle, { type: 'hero', owner: 0, heroIdx: 0 }), null, 'nicht auf sich selbst');
+});
+
+test('Einschlag am Client und Schaden am Server liegen auf demselben Zeitpunkt', () => {
+  const c = 'public/app-fx-137.jsx';
+  assert.equal(zahl(c, 'HEINZ_TREFFER'), laser.TREFFER_MS);
+  assert.equal(zahl(c, 'VOLLEY_TREFFER'), zahl('cards/effects/laser-volley.js', 'TREFFER_MS'));
+  assert.equal(zahl(c, 'VOLLEY_FOLGE'), zahl('cards/effects/laser-volley.js', 'FOLGE_MS'));
+  assert.equal(zahl(c, 'KATAPULT_TREFFER'), zahl('cards/effects/pocket-catapult.js', 'TREFFER_MS'));
+  assert.equal(zahl(c, 'MOANA_TREFFER'), zahl('cards/effects/tempeste-moana-the-rain-singer.js', 'TREFFER_MS'));
+});
+
+test('Client: Module gebaut, eingebunden und jedes Ereignis verdrahtet', () => {
+  for (const m of ['app-fx-136', 'app-fx-137']) { assert.ok(lies('scripts/build.js').includes(`'${m}'`)); assert.ok(lies('public/index.html').includes(`/dist/${m}.js`)); }
+  const brett = lies('public/app-board.jsx');
+  for (const [ev, datei] of [['play_heinz_laser', '_heinz-laser-shared'], ['play_laser_volley', 'laser-volley'], ['play_catapult_shot', 'pocket-catapult'], ['play_adventure_gold', 'adventurousness'], ['play_moana_storm', 'tempeste-moana-the-rain-singer']]) {
+    assert.ok(brett.includes(`socket.on('${ev}'`) && brett.includes(`socket.off('${ev}'`), ev);
+    assert.ok(lies(`cards/effects/${datei}.js`).includes(`'${ev}'`), datei);
+  }
+});

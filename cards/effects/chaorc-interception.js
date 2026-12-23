@@ -26,6 +26,7 @@
 
 const { isChaorcCreature } = require('./_chaorcs-shared');
 const { anyName } = require('./_alias-name');
+const { isAttackSpellOrCreatureSource } = require('./_hooks');
 
 const CARD_NAME = 'Chaorc Interception';
 
@@ -66,7 +67,12 @@ module.exports = {
   // deleted pile instead of discard.
   deleteOnUse: true,
 
-  postTargetCondition(gs, pi, engine, targetedHeroes, sourceCard /*, opts */) {
+  postTargetCondition(gs, pi, engine, targetedHeroes, sourceCard, opts = {}) {
+    // „… with an Attack, Spell or Creature effect": Artifacts, Potions und gewöhnliche Heldeneffekte lösen nicht aus.
+    if (!isAttackSpellOrCreatureSource(engine, {
+      cardName: sourceCard?.name, name: sourceCard?.name, damageType: opts?.damageType,
+      cardInstance: sourceCard && typeof sourceCard === 'object' ? sourceCard : null,
+    })) return false;
     // "your OPPONENT chooses a target" — opponent-sourced only.
     const srcOwner = sourceCard?.controller ?? sourceCard?.owner ?? -1;
     if (srcOwner < 0 || srcOwner === pi) return false;

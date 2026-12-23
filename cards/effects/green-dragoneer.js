@@ -249,9 +249,9 @@ module.exports = {
         return;
       }
 
-      // Ein Prompt je Todesfall.
+      // Ein Prompt je Todesfall (`instId`: in derselben Zone kann im selben Zug eine zweite gleichnamige Creature fallen).
       gs._greenDragoneerTriggered = gs._greenDragoneerTriggered || {};
-      const evtKey = `${pi}:${death.heroIdx}:${death.zoneSlot}:${death.name}:${gs.turn}`;
+      const evtKey = `${pi}:${death.instId}:${feld}:${death.heroIdx}:${death.zoneSlot}:${gs.turn}`;
       if (gs._greenDragoneerTriggered[evtKey]) return;
       if (gs[RESOLVING_KEY]?.[pi]) return;
       // Frische Handpruefung — siehe Kopfkommentar.
@@ -311,7 +311,7 @@ module.exports = {
 
         const res = await engine.summonCreatureWithHooks(
           CARD_NAME, feld, heroIdx, slot,
-          { source: `${CARD_NAME} reaction`, skipBeforeSummon: false, alsZusatzaktion: true,   // v1349
+          { source: `${CARD_NAME} reaction`, fromHand: true, skipBeforeSummon: false, alsZusatzaktion: true,   // v1349
             ...(feld !== pi ? { controller: pi } : {}) },
         );
         if (!res) {

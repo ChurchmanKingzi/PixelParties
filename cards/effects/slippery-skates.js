@@ -6,6 +6,7 @@
 //  ally Hero's free Support Zone.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Slippery Skates';
@@ -182,7 +183,7 @@ module.exports = {
       if (!slot || slot.length === 0) continue;
       const inst = (engine.cardInstances || []).find(c => c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === z
         && c.name === slot[0] && engine.physicalSide(c) === pi);
-      const cd = (inst ? engine.getEffectiveCardData(inst) : null) || cardDB[slot[0]];   // wirksame Daten (Als Sweep 9.10.)
+      const cd = inst?.faceDown ? null : (inst ? engine.getEffectiveCardData(inst) : null) || cardDB[slot[0]];   // wirksame Daten (Als Sweep 9.10.)
       if (cd && !engine.isChoosableAsCreature(inst, cd)) equipCount++;
     }
     return maxLvl * 100 - equipCount;
@@ -205,7 +206,7 @@ module.exports = {
     let summonerFree = 0;
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
       if (!_isSummonerHero(engine, pi, hi)) continue;
-      for (let zi = 0; zi < 3; zi++) {
+      for (let zi = 0; zi < kreaturZonenZahl(ps.supportZones?.[hi]); zi++) {
         if (((ps.supportZones?.[hi] || [])[zi] || []).length === 0) summonerFree++;
       }
     }
@@ -276,7 +277,7 @@ module.exports = {
     const srcCards = (ps.supportZones[heroIdx] || [])[srcSlot] || [];
     if (srcCards.length === 0) return false;
     const inst = engine.cardInstances.find(ci =>
-      ci.owner === pi && ci.zone === 'support' && ci.heroIdx === heroIdx && ci.zoneSlot === srcSlot
+      engine.physicalSide(ci) === pi && ci.zone === 'support' && ci.heroIdx === heroIdx && ci.zoneSlot === srcSlot
     );
     if (!inst) return false;
     if (!creatures.some(c => c.inst === inst)) return false;   // nur angebotene Kreaturen
@@ -301,6 +302,7 @@ module.exports = {
 
     // Remove from source
     engine.zoneEntnehmen(ps, heroIdx, srcSlot, inst.name);
+    engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf
 
     // Animate slide (reuse Slippery Fridge's play_card_transfer)
     engine._broadcastEvent('play_card_transfer', {
@@ -376,7 +378,7 @@ function _getCreaturesOnHero(ps, heroIdx, engine, kontrolleur = null) {
     if (slot.length === 0) continue;
     const name = slot[0];
     const inst = engine.cardInstances.find(c =>
-      c.zone === 'support' && c.owner === seite && c.heroIdx === heroIdx && c.zoneSlot === zi && c.name === name
+      c.zone === 'support' && engine.physicalSide(c) === seite && c.heroIdx === heroIdx && c.zoneSlot === zi && c.name === name
     );
     if (!inst || inst.faceDown) continue;
     const cd = engine.getEffectiveCardData(inst) || cardDB[name];   // wirksame Daten (Als Sweep 9.10.)
@@ -423,7 +425,7 @@ function _getAdjacentFreeZones(ps, heroIdx, engine = null, creatures = null) {
   const gesperrt = (hi, c) => !!(engine && seite >= 0 && engine.isSupportZoneLocked?.(seite, hi, { source: CARD_NAME, cardName: c.name, via: 'move', instId: c.inst?.id }));
   for (const hi of adjacent) {
     if (creatures && creatures.length > 0 && creatures.every(c => gesperrt(hi, c))) continue;
-    for (let zi = 0; zi < 3; zi++) {
+    for (let zi = 0; zi < kreaturZonenZahl(ps.supportZones[hi]); zi++) {
       if (((ps.supportZones[hi] || [])[zi] || []).length === 0) {
         result.push({ heroIdx: hi, slotIdx: zi });
       } else if (engine && creatures) {

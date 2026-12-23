@@ -36,10 +36,16 @@
 const {
   countAllPollutionTokens,
   getAllPollutionTokens,
+  _removeTokenInstance,
 } = require('./_pollution-shared');
 const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Mana Beacon';
+
+/** Spell, dessen Effekt Pollution Tokens legt. */
+function legtTokens(engine, name) {
+  return engine._getCardDB()[name]?.cardType === 'Spell' && !!loadCardEffect(name)?.placesPollutionTokens;
+}
 
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -54,13 +60,11 @@ module.exports = {
   spellPlayCondition(gs, pi, engine) {
     const ps = gs.players[pi];
     if (!ps) return false;
-    // Need a card in hand to discard (plus the spell itself, still in hand
-    // while spellPlayCondition runs).
-    if ((ps.hand || []).length < 2) return false;
-    // At least one Pollution Token somewhere on the board — either side.
-    // Permissive without engine (pre-engine-available paths), strict with.
     if (!engine) return true;
-    return countAllPollutionTokens(engine) > 0;
+    // „Discard any number of cards" schließt 0 ein (Spielgestalter 23.12.2026): auch ohne Token oder ohne Abwurfkarte spielbar, solange die Karte etwas bewirken kann —
+    // Karten gegen Tokens tauschen oder danach einen Pollution-Spell wirken.
+    if ((ps.hand || []).length >= 2 && countAllPollutionTokens(engine) > 0) return true;
+    return (ps.hand || []).some(n => n !== CARD_NAME && legtTokens(engine, n));
   },
 
   hooks: {
@@ -73,11 +77,6 @@ module.exports = {
       if (!ps) return;
 
       const totalTokens = countAllPollutionTokens(engine);
-      if (totalTokens === 0) {
-        engine.log('mana_beacon_fizzle', { player: ps.username, reason: 'no_tokens' });
-        gs._spellCancelled = true;
-        return;
-      }
 
       // Eligible hand cards = everything except the spell itself (still in
       // hand during resolution). Track by hand INDEX so duplicate names
@@ -90,24 +89,19 @@ module.exports = {
         }
         eligibleIndices.push(i);
       }
-      if (eligibleIndices.length === 0) {
-        engine.log('mana_beacon_fizzle', { player: ps.username, reason: 'no_hand_cards' });
-        gs._spellCancelled = true;
-        return;
-      }
 
       const maxExchange = Math.min(eligibleIndices.length, totalTokens);
 
       // ── Step 1: handPick — click hand cards to MARK for discard ──
       // Uses the same in-hand click UI as Wheels / Horn / Shard of Chaos:
-      // player marks 1…maxExchange cards, then presses the confirm button.
-      const pickResult = await engine.promptGeneric(pi, {
+      // player marks 0…maxExchange cards, then presses the confirm button.
+      const pickResult = maxExchange === 0 ? { selectedCards: [] } : await engine.promptGeneric(pi, {
         type: 'handPick',
         title: CARD_NAME,
-        description: `Mark 1 to ${maxExchange} cards to discard. You'll then remove that many Pollution Tokens from the board.`,
+        description: `Mark up to ${maxExchange} card${maxExchange === 1 ? '' : 's'} to discard. You'll then remove that many Pollution Tokens from the board.`,
         eligibleIndices,
         maxSelect: maxExchange,
-        minSelect: 1,
+        minSelect: 0,
         confirmLabel: '📡 Discard',
         cancellable: true,
       });
@@ -117,10 +111,6 @@ module.exports = {
       }
 
       const selected = pickResult.selectedCards || [];
-      if (selected.length === 0) {
-        gs._spellCancelled = true;
-        return;
-      }
 
       // Commit discards — sort by hand index descending so the splices don't
       // shift later indices mid-loop.
@@ -163,8 +153,8 @@ module.exports = {
         // equip-style IDs so the board highlights / click-toggles each
         // token slot normally.
         const targets = allTokens.map(inst => ({
-          id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
-          type: 'equip', owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
+          id: `equip-${engine.physicalSide(inst)}-${inst.heroIdx}-${inst.zoneSlot}`,
+          type: 'equip', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
           cardName: inst.name, cardInstance: inst,
         }));
 
@@ -185,7 +175,7 @@ module.exports = {
       // Actually evaporate them (broadcasts pollution_evaporate per token,
       // untracks instance, clears board slot — no pile routing).
       for (const inst of removalList) {
-        await _removeOneToken(engine, inst);
+        await _removeTokenInstance(engine, inst, CARD_NAME);
       }
 
       engine.sync();
@@ -228,6 +218,7 @@ module.exports = {
         title: CARD_NAME,
         description: 'You may immediately play a Pollution-placing Spell.',
         allowedCardTypes: ['Spell'],
+        cardNameFilter: (n) => !!loadCardEffect(n)?.placesPollutionTokens,
         skipAbilities: true,
       });
       engine.expireAdditionalAction(ctx.card);
@@ -243,50 +234,3 @@ module.exports = {
     },
   },
 };
-
-/**
- * Internal: strip a single Pollution Token. Mirrors the loop body inside
- * `removePollutionTokens`, but takes a specific instance so Mana Beacon
- * can drive it from a cross-side target list (the shared remover is
- * per-player by design). Goes through `engine`'s broadcast so the
- * pollution_evaporate animation fires, then splices the board slot and
- * untracks the instance — Tokens are removed from the game entirely,
- * no pile routing.
- */
-async function _removeOneToken(engine, inst) {
-  if (!inst) return;
-  const gs = engine.gs;
-  const ps = gs.players[inst.owner];
-  if (!ps) return;
-
-  engine._broadcastEvent('play_zone_animation', {
-    type: 'pollution_evaporate',
-    owner: inst.owner, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
-  });
-
-  engine.zoneEntnehmen(ps, inst.heroIdx, inst.zoneSlot, 'Pollution Token');
-  engine._untrackCard(inst.id);
-
-  engine.log('pollution_removed', {
-    player: ps.username,
-    heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
-    by: CARD_NAME,
-  });
-
-  // Still fire the generic onCardLeaveZone + Pollution-specific hook so
-  // reactive cards (Pollution Spewer) see the removal. _skipReactionCheck
-  // so we don't open nested reaction windows mid-effect.
-  await engine.runHooks('onCardLeaveZone', {
-    card: inst, fromZone: 'support',
-    fromOwner: inst.owner, fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot,
-    _skipReactionCheck: true,
-  });
-  await engine.runHooks('onPollutionTokenRemoved', {
-    removedInst: inst, ownerIdx: inst.owner,
-    heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, by: CARD_NAME,
-    _skipReactionCheck: true,
-  });
-
-  engine.sync();
-  await engine._delay(200);
-}

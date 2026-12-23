@@ -1,0 +1,48 @@
+'use strict';
+// ═══════════════════════════════════════════
+//  SHARED HELPER: EINE KREATUR WIRKT EINEN SPELL (Skeleton Priest, Skeleton Wizard, Demon's Gate)
+//
+//  Der `onPlay`-Rumpf des Spells kennt nur Helden als Wirker: Rückstoß (Phoenix Tackle, Fire Bolts) und Selbstheilung gehen an „den zaubernden Helden", also an den Wirtshelden der Zone.
+//  Die Kreatur ist aber der Wirker — solche Treffer werden auf sie umgelenkt.
+//
+//  AUSNAHME (Playtest 22.12.2026): hat der Spieler den Wirtshelden als ZIEL gewählt (Burning Finger, Meteor Crash, Phoenix Tackle auf den eigenen bzw. — gestohlener Priest — den gegnerischen
+//  Wirtshelden), trifft ihn der Treffer. Je Wahl EIN Treffer; ein weiterer (Rückstoß nach dem Treffer) geht wieder an die Kreatur.
+// ═══════════════════════════════════════════
+
+/**
+ * @param o.spellInst flüchtige Spell-Instanz, `o.kreatur` die wirkende Kreatur, `o.held`/`o.seite`/`o.heroIdx` der Wirtsheld (Brettseite), `o.pi` der Spieler
+ */
+function rueckstossAufKreatur(engine, spellCtx, o) {
+  const { spellInst, kreatur, held, seite, heroIdx, pi } = o;
+  if (!held) return;
+  const heldId = `hero-${seite}-${heroIdx}`;
+  let gewaehlt = 0;
+  const istWirt = (t) => t === heldId || (!!t && typeof t === 'object'
+    && (t.id === heldId || (t.type === 'hero' && t.owner === seite && t.heroIdx === heroIdx)));
+  for (const name of Object.keys(spellCtx)) {
+    if (!/^prompt.*Target/.test(name) || typeof spellCtx[name] !== 'function') continue;
+    const orig = spellCtx[name];
+    spellCtx[name] = async (...args) => {
+      const wahl = await orig.apply(spellCtx, args);
+      for (const t of (Array.isArray(wahl) ? wahl : [wahl])) if (istWirt(t)) gewaehlt++;
+      return wahl;
+    };
+  }
+  const umlenken = (target) => {
+    if (target !== held) return false;
+    if (gewaehlt > 0) { gewaehlt--; return false; }
+    return true;
+  };
+  const { dealDamage, dealTrueDamage, healHero } = spellCtx;
+  spellCtx.dealDamage = async (target, amount, type, opts) => (umlenken(target)
+    ? engine.actionDealCreatureDamage(spellInst, kreatur, amount, type || 'other', { sourceOwner: pi, canBeNegated: false })
+    : dealDamage(target, amount, type, opts));   // opts (festesZiel …) durchreichen
+  spellCtx.dealTrueDamage = async (target, amount, type, opts) => (umlenken(target)
+    ? engine.actionDealTrueDamage(spellInst, kreatur, amount, { ...(opts || {}), type: type || 'other' })
+    : dealTrueDamage(target, amount, type, opts));
+  spellCtx.healHero = async (target, amount) => (umlenken(target)
+    ? engine.actionHealCreature(spellInst, kreatur, amount)
+    : healHero(target, amount));
+}
+
+module.exports = { rueckstossAufKreatur };

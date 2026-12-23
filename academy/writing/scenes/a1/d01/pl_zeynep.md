@@ -32,7 +32,7 @@ Zeynep exakt, trocken, mit verstecktem Wohlwollen; ihr Lächeln ist nur „on an
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~541 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `pl_zeynep` — 47-placement-afternoon.js:418 · ~541 Wörter
+- `pl_zeynep` — 47-placement-afternoon.js:423 · ~541 Wörter
 
 **Auslöser:**
 - Platz `trial_dome` (zeynep) → `pl_zeynep`

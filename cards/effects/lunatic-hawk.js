@@ -42,7 +42,7 @@
 // ═══════════════════════════════════════════
 
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
-const { hasCardType } = require('./_hooks');
+const { hasCardType, kreaturZonenZahl } = require('./_hooks');
 const {
   countDistinctLunaticCycle,
   isLunaticCreature,
@@ -125,7 +125,7 @@ function freeZonesFor(engine, pi, creatureName) {
     if (!hero?.name || hero.hp <= 0) continue;
     if (!engine.isCreatureSummonable(creatureName, physOwner, hi, { _bypassBeforeSummon: true })) continue;
     const zonen = engine.gs.players[physOwner]?.supportZones?.[hi] || [];
-    for (let zi = 0; zi < 3; zi++) {
+    for (let zi = 0; zi < kreaturZonenZahl(zonen); zi++) {
       if ((zonen[zi] || []).length === 0) out.push({ owner: physOwner, heroIdx: hi, slotIdx: zi });
     }
   }
@@ -135,6 +135,7 @@ function freeZonesFor(engine, pi, creatureName) {
 }
 
 module.exports = {
+  moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   // Im normalen Weg bleibt es bei den Broadcasts im Effekt selbst.
@@ -291,8 +292,10 @@ module.exports = {
 
       // ── Tier 3+: double current & max HP of Creatures YOU summon ──
       // Kontrolle statt Seite (Styx 28.9.): „you summon" = Kontrolleur.
+      // Tempeste Moana: das angelegte Equip/Attachment wird erst durch ihre eigene Meldung (`_moanaSummon`) als Creature beschworen — genau die zählt, nicht das Anlegen davor.
+      const alsKreatur = hasCardType(engine.getEffectiveCardData(entering) || cd, 'Creature') && (!entering.counters?._moanaCreature || !!ctx._moanaSummon);
       if (n >= 3
-        && hasCardType(cd, 'Creature')
+        && alsKreatur
         && (entering.controller ?? entering.owner) === pi
         && !ctx._isMove) {
         const curMax = entering.counters?.maxHp ?? (cd.hp || 0);

@@ -19,6 +19,7 @@
 // ═══════════════════════════════════════════
 
 const { checkArthorAscension } = require('./_arthor-shared');
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 
 const CARD_NAME = 'Arthor, the King of Blackport';
 const EYE_NAME  = 'The White Eye';
@@ -41,7 +42,7 @@ module.exports = {
     if (hero.ascensionReady) return false;
     if (!ARTHOR_ASCENSION_ITEMS.includes(cardName)) return false;
     const alreadyHas = engine.cardInstances.some(c =>
-      c.owner === pi && c.zone === 'support' &&
+      c.owner === pi && c.zone === 'support' && !c.faceDown &&
       c.heroIdx === hi && c.name === cardName);
     return !alreadyHas;
   },
@@ -51,7 +52,7 @@ module.exports = {
     let count = 0;
     for (const n of ARTHOR_ASCENSION_ITEMS) {
       if (engine.cardInstances.some(c =>
-          c.owner === pi && c.zone === 'support' &&
+          c.owner === pi && c.zone === 'support' && !c.faceDown &&
           c.heroIdx === hi && c.name === n)) count++;
     }
     return count / ARTHOR_ASCENSION_ITEMS.length;
@@ -78,6 +79,8 @@ module.exports = {
 
     // ── Spell discard effect ─────────────────────────────────────────────
 
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // auch ein negierter Spell ist gewirkt (Spielgestalter 23.12.2026)
+
     afterSpellResolved: async (ctx) => {
       if (!ctx.spellCardData || ctx.spellCardData.cardType !== 'Spell') return;
       // Styx 28.9.: „dieser Held" = Brettseite + Index, nicht Kontrolleur.
@@ -93,7 +96,7 @@ module.exports = {
       const oppPs   = gs.players[oppIdx];
 
       // Must have > 1 card in hand
-      if ((oppPs?.hand || []).length <= 1) return;
+      if (!oppPs || engine.handSizeWithoutResolving(oppIdx) <= 1) return;   // die Karte, die er gerade spielt, zählt nicht mehr
 
       // Respect opp-hand interaction lock (e.g. Slow was cast this turn)
       if (gs.players[pi]?.oppHandLocked) return;
@@ -101,11 +104,11 @@ module.exports = {
       // Arthor must still be alive and capable
       const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[heroIdx];
       if (!hero?.name || hero.hp <= 0) return;
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       // Check for White Eye
       const hasWhiteEye = engine.cardInstances.some(c =>
-        c.owner === feld && c.zone === 'support' &&
+        c.owner === feld && c.zone === 'support' && !c.faceDown &&
         c.heroIdx === heroIdx && c.name === EYE_NAME,
       );
       const discardCount = hasWhiteEye ? 2 : 1;

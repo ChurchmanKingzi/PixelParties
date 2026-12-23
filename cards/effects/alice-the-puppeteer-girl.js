@@ -22,7 +22,7 @@ const { hasCardType } = require('./_hooks');
  *   • Was NOT summoned this turn (`turnPlayed !== currentTurn`).
  */
 function _qualifies(inst, pi, currentTurn, cardDB) {
-  if (inst.zone !== 'support') return false;
+  if (inst.zone !== 'support' || inst.faceDown) return false;
   if ((inst.controller ?? inst.owner) !== pi) return false;
   // W16f (H01-05): eine von mir gestohlene Kreatur ist „a Creature you control" (controller == pi) und zählt mit.
   if (inst.turnPlayed === currentTurn) return false;

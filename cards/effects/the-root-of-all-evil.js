@@ -25,7 +25,7 @@
 //    (`play_pile_transfer`, `deck_to_discard_animation`, einzelne `mill_center_reveal`). Eine auf dem Brett besiegte
 //    Creature bekommt zusaetzlich den schwarzen Nebel `root_evil_mist`; die Beschwoerung zeigt `necromancy_summon`.
 // ═══════════════════════════════════════════
-const { isSummonablePileCreature } = require('./_hooks');
+const { isSummonablePileCreature, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = 'The Root of all Evil';
 
@@ -51,8 +51,8 @@ function zonenFuer(engine, pi, cardName) {
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
     if (!h?.name) continue;
     if (engine.isSupportZoneLocked(physOwner, hi, { source: CARD_NAME, cardName, via: 'place' })) continue;
-    if (cardName && !engine.isCreatureSummonable(cardName, physOwner, hi, { _bypassBeforeSummon: true })) continue;
-    for (let si = 0; si < 3; si++) {
+    if (cardName && !engine.platzierbar(cardName, pi, { seite: physOwner, heroIdx: hi, quelle: 'discard' })) continue;
+    for (let si = 0; si < kreaturZonenZahl(engine.gs.players[physOwner]?.supportZones?.[hi]); si++) {
       if (engine.supportSlotBelegt(physOwner, hi, si)) continue;
       out.push({ owner: physOwner, heroIdx: hi, slotIdx: si, label: `${h.name} — Slot ${si + 1}` });
     }
@@ -60,7 +60,7 @@ function zonenFuer(engine, pi, cardName) {
   // W63a (Al, 22.10.2026): mit Alice-Teilung zaehlt auch die Zone einer GLEICHNAMIGEN Creature als „free" — geteilte Zone zuerst, dann die erste leere.
   return require('./_alice-shared').mitGeteilten(engine, pi, cardName, out, { source: CARD_NAME, livingHeroesOnly: false, namedHeroesOnly: true },
     z => !engine.isSupportZoneLocked(z.owner, z.heroIdx, { source: CARD_NAME, cardName, via: 'place' })
-      && (!cardName || engine.isCreatureSummonable(cardName, z.owner, z.heroIdx, { _bypassBeforeSummon: true })));
+      && (!cardName || engine.platzierbar(cardName, pi, { seite: z.owner, heroIdx: z.heroIdx, quelle: 'discard' })));
 }
 
 module.exports = {
@@ -110,13 +110,16 @@ module.exports = {
       if (!ziel) return false;
     }
 
+    const hookExtras = await engine.platzKosten(gewaehlt, ziel.owner, ziel.heroIdx, ziel.slotIdx, pi, CARD_NAME, { quelle: 'discard' });   // Pflicht-Kosten der Creature gelten normal
+    if (!hookExtras) return false;
+
     // Necromancy-Animation auf der Ziel-Zone, dann erst platzieren (wie bei der Necromancy-Ability).
     engine._broadcastEvent('play_zone_animation', {
       type: 'necromancy_summon', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: ziel.slotIdx,
     });
     await engine._delay(800);
     const res = await engine.placeFromPile(pi, 'discard', gewaehlt, ziel.heroIdx, ziel.slotIdx, {
-      source: CARD_NAME, heldSeite: ziel.owner,
+      source: CARD_NAME, heldSeite: ziel.owner, placeOpts: { hookExtras },
     });
     if (!res) {
       engine.log('root_of_all_evil_fizzle', { player: ps.username, card: gewaehlt });

@@ -47,7 +47,7 @@ module.exports = {
     // VOR dem Schreiben. Negiert: die Karte rettet nicht, die Kreatur wird wie ohne Barrier besiegt.
     // Engine-Tor (1.12.2026): zusätzlich „unaffected by all cards and effects" (Cardinal Beasts, Cute Conversion), Spell- und gegnerische Effekt-Immunität.
     if (!(await engine.actionSetCreatureHp(inst, { hp: 1 }, { name: CARD_NAME, owner: reactorIdx }, { sourceOwner: reactorIdx, detail: 'barrier', isSacrifice: !!info?.isSacrifice }))) return { saved: false };
-    const besitzer = inst.owner;
+    const besitzer = engine.kartenBesitzerVon(inst);   // „its owner's next turn": der Besitzer der Karte, nicht wer sie gerade kontrolliert
     const amZug = gs.activePlayer === besitzer ? gs.turn + 2 : gs.turn + 1;
     engine.markiereBrettLoeschung(inst, amZug, CARD_NAME);
     inst.counters._barrierOfUndying = amZug;

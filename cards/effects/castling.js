@@ -90,6 +90,13 @@ module.exports = {
 
     await engine.showTriggeredEffect(CARD_NAME, { replace: true, playerIdx: pi });
     // Spielgestalter-Entscheidung 17.11.2026: die Immunität gilt für die GANZE Auflösung dieser einen Karte/dieses Effekts (auch über spätere Zielfenster derselben Karte, Ricochet/Duel/Divine Gift of Equality …) und endet mit ihr (`ueberFenster` → `endeEffektImmunitaeten`).
+    // „you may negate …" ist eine freiwillige Aktivierung: der Gegner darf antworten (Stubborn Getaway, Unguarded Gate — Spielgestalter 22.12.2026). Negiert: kein Schutz, keine Beschwörung
+    // („If you do"), Castling geht trotzdem in die Ablage.
+    if (await engine._passivAusloesungNegiert(CARD_NAME, pi, host.heroIdx)) {
+      if (inst.zone === 'support') await engine.actionMoveCard(inst, 'discard', -1, -1, { source: CARD_NAME });
+      engine.sync();
+      return;
+    }
     engine.grantEffectImmunity(host.pi, host.heroIdx, source, { ueberFenster: true });
     engine.log('castling_negate', { player: ps.username, hero: host.hero.name, source: srcName });
 
@@ -101,7 +108,7 @@ module.exports = {
     // Styx 28.9.: Wirt ggf. geliehen — Zonen auf seiner Brettseite
     // (`physOwner`), die Kreatur gehoert trotzdem `pi` (`heldSeite`).
     const cardDB = engine._getCardDB();
-    const zonenOpts = host.pi !== pi ? { physOwner: host.pi } : {};
+    const zonenOpts = { alsAktion: true, ...(host.pi !== pi ? { physOwner: host.pi } : {}) };
     const entries = collectHandAndDeck(engine, pi, cd => isOfKingsCreatureData(cd)
       && summonZonesFor(engine, pi, cd, zonenOpts).some(z => z.heroIdx === host.heroIdx), { deck: false });
     if (entries.length > 0) {
@@ -114,14 +121,8 @@ module.exports = {
         const zones = summonZonesFor(engine, pi, cardDB[pick.name], zonenOpts).filter(z => z.heroIdx === host.heroIdx);
         const zone = await pickZone(engine, pi, zones, CARD_NAME, `Summon ${pick.name} into which Support Zone of ${host.hero.name}?`);
         if (zone) {
-          const summoned = await summonFromHandOrDeck(engine, pi, pick, zone.heroIdx, zone.slotIdx, CARD_NAME, {},
-            host.pi !== pi ? { heldSeite: host.pi } : {});
-          if (summoned) {
-            await engine.runHooks('onAnyActionResolved', {
-              actionType: 'creature', playerIdx: pi, cardName: pick.name, playedCardName: pick.name, heroIdx: zone.heroIdx,
-              isAdditional: true, isInherent: false, isFree: false, _skipReactionCheck: true,
-            });
-          }
+          await summonFromHandOrDeck(engine, pi, pick, zone.heroIdx, zone.slotIdx, CARD_NAME, {},
+            { alsZusatzaktion: true, ...(host.pi !== pi ? { heldSeite: host.pi } : {}) });
         }
       }
     }

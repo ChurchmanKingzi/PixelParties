@@ -20,14 +20,29 @@
 //  discard zone (activeIn includes 'discard').
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature, hasCardType } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType, kreaturZonenZahl, kreaturPlaetze } = require('./_hooks');
 const { deckAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME  = 'Staff of Illusions';
 const COST_PER_LEVEL = 10;
 const MAX_LEVEL  = 3;
 
+/** Platzier-Regel (`engine.platzierbar`, Spielgestalter 22.12.2026): hat ein kontrollierter Held einen Platz, auf dem die eigenen Bedingungen und Pflichtkosten der Creature erfüllt sind? */
+function platzFuer(engine, pi, name, quelle) {
+  if (!engine?.platzierbar) return true;
+  return engine.heroesControlledBy(pi).some(h => h.hero?.name && engine.platzierbar(name, pi, { seite: h.physOwner, heroIdx: h.heroIdx, quelle }));
+}
+
 /** Build deduplicated gallery entries for eligible deck + hand creatures. */
+/** Preis je Stufe: der Grundpreis der Karte samt Rabatten und Aufschlägen (Play Money, Rusting Crystal …). Ohne `handIdx` die billigste Kopie der Hand. */
+function preisJeStufe(engine, pi, handIdx) {
+  if (!engine) return COST_PER_LEVEL;
+  const preis = (i) => engine.artifactPlayCost(pi, CARD_NAME, i).cost;
+  if (handIdx != null) return preis(handIdx);
+  const kopien = (engine.gs.players[pi]?.hand || []).map((n, i) => (n === CARD_NAME ? preis(i) : null)).filter(p => p != null);
+  return kopien.length ? Math.min(...kopien) : preis(-1);
+}
+
 function buildCreatureGallery(ps, cardDB, engine, pi) {
   const entries = new Map(); // name → {name, source, level}
   const effLvl = (cd) => (engine?.effectiveCardLevel
@@ -40,14 +55,14 @@ function buildCreatureGallery(ps, cardDB, engine, pi) {
     if (!cd || !isSummonablePileCreature(cd)) continue;
     const lvl = effLvl(cd);
     if (lvl > MAX_LEVEL) continue;
-    if (!entries.has(cn)) entries.set(cn, { name: cn, source: 'deck', level: lvl });
+    if (!entries.has(cn) && platzFuer(engine, pi, cn, 'deck')) entries.set(cn, { name: cn, source: 'deck', level: lvl });
   }
   for (const cn of (ps.hand || [])) {
     const cd = cardDB[cn];
     if (!cd || !isSummonablePileCreature(cd)) continue;
     const lvl = effLvl(cd);
     if (lvl > MAX_LEVEL) continue;
-    if (!entries.has(cn)) entries.set(cn, { name: cn, source: 'hand', level: lvl });
+    if (!entries.has(cn) && platzFuer(engine, pi, cn, 'hand')) entries.set(cn, { name: cn, source: 'hand', level: lvl });
   }
   return [...entries.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -69,19 +84,16 @@ module.exports = {
     // fuer Stufe >= 1 - sie sperrt die Karte unter der Goldsperre daher nicht mehr ganz, sondern laesst nur noch Stufe 0 zu.
     // W4a (F03-13, Al: "Wenn die Kosten fuer lv 0 0 sind, ja."): Auch OHNE Goldsperre ist die Karte unter 10 Gold spielbar,
     // sobald eine waehlbare Kreatur effektiv Stufe 0 hat (Gesamtkosten 0). Kosten > 0 bleiben an Gold gebunden.
-    const hatStufe0 = !!engine && buildCreatureGallery(ps, engine._getCardDB(), engine, pi).some(e => e.level === 0); // stufe-ok: Kreatur, kein Spell (Kreaturen aus Deck/Hand)
-    if (ps.goldLocked) {
-      if (!hatStufe0) return false;
-    } else
-    // Player needs at least 10 gold (level 1 minimum cost) - es sei denn, eine Stufe-0-Kreatur kostet nichts - and a free support zone
-    if ((ps.gold || 0) < COST_PER_LEVEL && !hatStufe0) return false;
+    // Preis je Stufe und Bezahlbarkeit über den Preisweg der Engine (Rabatte, Aufschläge, Kents Kredit, Goldsperre).
+    const je = preisJeStufe(engine, pi);
+    if (engine && !buildCreatureGallery(ps, engine._getCardDB(), engine, pi).some(e => engine.canAffordGold(pi, e.level * je, CARD_NAME))) return false; // stufe-ok: Kreatur, kein Spell
     // ★ W22a (Al, 20.10.2026, „Hero you control": „Nur der aktuelle Kontrolleur, inklusive eines temporaeren Kontrolleurs"): Helden, die `pi` kontrolliert
     // (nicht der abgegebene eigene Held, dafuer der uebernommene der Gegenspalte).
     const hasFreeZone = engine && engine.heroesControlledBy ? engine.heroesControlledBy(pi).some(({ physOwner, heroIdx: hi, hero: h }) =>
-      h?.name && h.hp > 0 &&
+      h?.name &&   // auch gefallene Helden, wie die Zonenwahl unten (Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden)
       (gs.players[physOwner]?.supportZones?.[hi] || []).some(slot => (slot || []).length === 0),
     ) : (ps.heroes || []).some((h, hi) =>
-      h?.name && h.hp > 0 &&
+      h?.name &&
       (ps.supportZones?.[hi] || []).some(slot => (slot || []).length === 0),
     );
     if (hasFreeZone) return true;
@@ -89,7 +101,7 @@ module.exports = {
     if (!engine || !engine.heroesControlledBy) return false;
     const { canShareInto } = require('./_alice-shared');
     const namen = new Set([...(ps.hand || []), ...(ps.mainDeck || [])]);
-    return engine.heroesControlledBy(pi).some(({ physOwner, heroIdx: hi, hero: h }) => h?.name && [0, 1, 2].some(z => {
+    return engine.heroesControlledBy(pi).some(({ physOwner, heroIdx: hi, hero: h }) => h?.name && kreaturPlaetze(gs.players[physOwner]?.supportZones?.[hi]).some(z => {
       const nm = ((gs.players[physOwner]?.supportZones?.[hi] || [])[z] || [])[0];
       return !!nm && namen.has(nm) && canShareInto(engine, pi, hi, z, nm, physOwner);
     }));
@@ -107,14 +119,15 @@ module.exports = {
 
     let gallery = buildCreatureGallery(ps, cardDB, engine, pi);
     // G1 (A09-11): Goldsperre - nur Auswahlen mit Gesamtkosten 0 (Stufe 0) sind waehlbar
-    if (ps.goldLocked) gallery = gallery.filter(e => e.level === 0); // stufe-ok: Kreatur, kein Spell (Kreaturen aus Deck/Hand)
+    const je = preisJeStufe(engine, pi, require('./_hand-resolve').getResolvingHandIndex(ps));
+    gallery = gallery.filter(e => engine.canAffordGold(pi, e.level * je, CARD_NAME)); // stufe-ok: Kreatur, kein Spell (Kreaturen aus Deck/Hand)
     if (gallery.length === 0) return { cancelled: true };
 
     const creaturePick = await engine.promptGeneric(pi, {
       type: 'cardGallery',
       cards: gallery,
       title: CARD_NAME,
-      description: `Choose a level ${MAX_LEVEL} or lower Creature (cost: 10 × its level).`,
+      description: `Choose a level ${MAX_LEVEL} or lower Creature (cost: ${je} × its level).`,
       confirmLabel: '✨ Summon as Illusion!',
       confirmClass: 'btn-info',
       cancellable: true,
@@ -126,10 +139,10 @@ module.exports = {
     // Effective level — matches what the gallery shows the player (a
     // rebated Whoolmoth presented as Lv0 should also cost 0 gold).
     const level      = chosenCd ? engine.effectiveCardLevel(chosenCd, pi) : 0;
-    const goldCost   = level * COST_PER_LEVEL;
+    const goldCost   = level * je;
 
     // Verify the player can afford it
-    if ((ps.gold || 0) < goldCost || (goldCost > 0 && ps.goldLocked)) return { cancelled: true };   // G1 (A09-11): Goldsperre
+    if (!engine.canAffordGold(pi, goldCost, CARD_NAME)) return { cancelled: true };   // G1 (A09-11): Goldsperre
 
     // ── Step 2: pick a free support zone ────────────────────────────────
     // Place can target ANY of the player's Heroes' Support Zones —
@@ -137,19 +150,17 @@ module.exports = {
     // universal "place" rule. Only fully-empty Hero slots (no name)
     // are skipped because there's no Support Zone to occupy.
     //
-    // Per-Hero `canSummon` filter (`_bypassBeforeSummon: true`) honors
-    // each Creature's gating rule. This is a placement that skips
-    // `beforeSummon`, so cards like King Trex re-apply their strict
-    // per-Hero archetype rule (no Gigantisaur-occupied Hero when the
-    // auto-sacrifice can't run).
+    // Platzier-Regel (`engine.platzierbar`): die eigenen Bedingungen und
+    // Pflichtkosten der Creature gelten je Held.
+    const quelle = gallery.find(e => e.name === chosenName)?.source || 'hand';
     // ★ W22a (Al, 20.10.2026, „Hero you control": „Nur der aktuelle Kontrolleur, inklusive eines temporaeren Kontrolleurs"): die Zonen der Helden, die `pi`
     // KONTROLLIERT (`heroesControlledBy`): ein abgegebener eigener Held (dauerhaft oder temporaer) wird dem Besitzer nicht angeboten, ein uebernommener Held der
     // Gegenspalte seinem Kontrolleur (Zone traegt `owner` = Brettseite; die Illusion steht dann seitenfremd, kontrolliert von `pi`).
     let freeZones = [];
     for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
       if (!h?.name) continue;
-      if (!engine.isCreatureSummonable(chosenName, physOwner, hi, { _bypassBeforeSummon: true })) continue;
-      for (let si = 0; si < 3; si++) {
+      if (!engine.platzierbar(chosenName, pi, { seite: physOwner, heroIdx: hi, quelle })) continue;
+      for (let si = 0; si < kreaturZonenZahl(gs.players[physOwner]?.supportZones?.[hi]); si++) {
         if ((gs.players[physOwner]?.supportZones?.[hi]?.[si] || []).length === 0) {
           const dead = h.hp <= 0;
           freeZones.push({
@@ -162,15 +173,11 @@ module.exports = {
     // ★ W62a: + (Alice-Teilung) die Zone einer GLEICHNAMIGEN Creature (W63a: geteilte Zone zuerst, dann die freien; `beschwoerZonenFuer`).
     for (const z of engine.beschwoerZonenFuer(pi, chosenName, { nachKontrolle: true })) {
       if (!z.shared) continue;
-      if (!engine.isCreatureSummonable(chosenName, z.owner, z.heroIdx, { _bypassBeforeSummon: true })) continue;
+      if (!engine.platzierbar(chosenName, pi, { seite: z.owner, heroIdx: z.heroIdx, quelle })) continue;
       freeZones.push({ heroIdx: z.heroIdx, slotIdx: z.slotIdx, owner: z.owner, shared: true, label: z.label });
     }
     freeZones = require('./_alice-shared').geteiltZuerst(freeZones);   // W63a (Al, 22.10.2026): erst die geteilte Zone, DANN die erste leere
     if (freeZones.length === 0) return { cancelled: true };
-
-    // W64b: Kreatur gewählt, bezahlbar, Zone vorhanden — ab hier gibt es keinen Abbruch mehr (die Zonenwahl unten ist Pflicht): der Auftritt kommt VOR dem Platzieren.
-    engine.commitAppearance();
-    await engine._delay(100);
 
     let destHeroIdx, destSlot, destSeite = pi;
     if (freeZones.length === 1) {
@@ -186,7 +193,7 @@ module.exports = {
         title: CARD_NAME,
         description: `Choose where to place the illusion of ${chosenName}.`,
         confirmLabel: '📍 Place here',
-        cancellable: false,
+        cancellable: true,   // vor dem Auftritt: Abbruch lässt die Karte auf der Hand
       });
       if (!zonePick) return { cancelled: true };
       const zone = freeZones.find(z => z.heroIdx === zonePick.heroIdx && z.slotIdx === zonePick.slotIdx && z.owner === (zonePick.owner ?? pi))
@@ -198,6 +205,11 @@ module.exports = {
     }
 
     // ── Step 3: remove from source, deduct gold, place ──────────────────
+    const kosten = await engine.platzKosten(chosenName, destSeite, destHeroIdx, destSlot, pi, CARD_NAME, { quelle });   // Platzier-Regel: Pflichtkosten der Creature VOR der Entnahme; Abbruch = nichts verändert
+    if (!kosten) return { cancelled: true };
+    // W64b: Kreatur und Zone gewählt, alles bezahlt — ab hier gibt es keinen Abbruch mehr: der Auftritt kommt VOR dem Platzieren.
+    engine.commitAppearance();
+    await engine._delay(100);
 
     // Remove from deck or hand
     const _taken_deckIdx = await engine.deckEntnahme(ps,  chosenName, { source: CARD_NAME, shuffle: true });   // v820: Stapel-Schicht
@@ -221,7 +233,12 @@ module.exports = {
     // Light-blue illusion visual filter (same as Xuanwu revived creatures)
     inst.counters._illusionSummon = true;
 
-    ps._creaturesSummonedThisTurn = (ps._creaturesSummonedThisTurn || 0) + 1;
+    engine.zaehleBeschwoerung(pi, chosenName);
+    if (await engine.eigenLandungNegiert(inst, pi, { fromHand: !_taken_deckIdx })) {   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
+      ps.summonLocked = true;
+      engine.sync();
+      return {};
+    }
 
     engine._broadcastEvent('summon_effect', {
       owner: destSeite, heroIdx: destHeroIdx, zoneSlot: destSlot, cardName: chosenName,
@@ -237,7 +254,7 @@ module.exports = {
     await engine.runHooks('onPlay', {
       _onlyCard: inst, playedCard: inst, cardName: chosenName, zone: 'support', heroIdx: destHeroIdx, zoneSlot: destSlot,
       _skipReactionCheck: true, _bypassDeadHeroFilter: true, _isPlacement: true,
-      ...(_taken_deckIdx ? engine.deckLandung(inst, _taken_deckIdx) : {}),
+      ...kosten, ...(_taken_deckIdx ? engine.deckLandung(inst, _taken_deckIdx) : {}),
     });
     // Fire enter-zone hooks (Ingo, Maya, Layn, etc.). Placement onto
     // any Hero (alive / dead / Frozen / Stunned / negated / Bound) is
@@ -249,7 +266,7 @@ module.exports = {
       enteringCard: inst, toZone: 'support', toHeroIdx: destHeroIdx,
       _bypassDeadHeroFilter: true,
       _isPlacement: true,
-      ...(_taken_deckIdx ? engine.deckLandung(inst, _taken_deckIdx) : {}),   // v1393
+      ...kosten, ...(_taken_deckIdx ? engine.deckLandung(inst, _taken_deckIdx) : {}),   // v1393
     });
 
     // Lock summoning for the rest of the turn

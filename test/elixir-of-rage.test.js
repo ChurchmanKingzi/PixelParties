@@ -109,11 +109,15 @@ test('Ablehnen: kein Effekt, Karte bleibt', async () => {
   assert.deepEqual(t.gs.players[0].hand, [CARD]);
 });
 
-test('Kein Angebot für einen Helden des Gegners (er kontrolliert ihn nicht / kein Hand-Eintrag)', async () => {
+test('„a Hero": auch ein Held des Gegners bekommt das Angebot (Spielgestalter 23.12.2026); im eigenen Zug nicht', async () => {
   const t = neu({ hp: 100 });
   await t.e.actionDealDamage({ name: 'Fireball', owner: 0, controller: 0, heroIdx: 0 }, t.gs.players[1].heroes[0], 50, 'spell');
-  assert.equal(t.fragen, 0);
-  assert.equal(t.gs.players[1].heroes[0].atk, 40);
+  assert.equal(t.fragen, 1);
+  assert.equal(t.gs.players[1].heroes[0].atk, 90);
+  const eigen = neu({ hp: 100, aktiv: 0 });
+  await eigen.e.actionDealDamage({ name: 'Fireball', owner: 0, controller: 0, heroIdx: 0 }, eigen.gs.players[1].heroes[0], 50, 'spell');
+  assert.equal(eigen.fragen, 0);
+  assert.equal(eigen.gs.players[1].heroes[0].atk, 40);
 });
 
 test('Unaufhaltsamer Schaden (cannotBeReduced): kein Deckel — der Held fällt, ATK bleibt', async () => {

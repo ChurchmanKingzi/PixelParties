@@ -35,7 +35,7 @@ Schnell, kampflustig, Inya trägt die Szene mit knappen, trotzigen Sätzen; Ehrg
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~129 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `inya_rematch` — 11-11-ferry-lounge.js:414 · ~129 Wörter
+- `inya_rematch` — 11-11-ferry-lounge.js:415 · ~129 Wörter
 
 **Auslöser:**
 - aufgerufen von `ferry_inya` in `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
@@ -66,5 +66,5 @@ Schnell, kampflustig, Inya trägt die Szene mit knappen, trotzigen Sätzen; Ehrg
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `inya_dislike_1` („Being let win, or 'going easy'“) → `date_inya` (Tag 5, „Das Date mit Inya“)
 - `inya_paid_rolls` → `inya_rolls` (Tag 1, „Zimtschnecken mit Inya“)
-- `flag_inya_played` → `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
+- `flag_inya_played` → `ferry_docks` (Tag 1, „Anlegen, Quad und Einzug in Bungalow 7“), `meet_inya` (Tag 1, „Inya Bell am Tischende und in Bungalow 3“)
 <!-- GEN:END -->

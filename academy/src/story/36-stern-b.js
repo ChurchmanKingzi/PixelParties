@@ -160,7 +160,7 @@ scene("ferry_sunny", {
 
     { label: "game" },
     { unflag: "sunny_go_game" },
-    { text: "She swings off the rail and sits down cross-legged on the dry planks under the awning, and deals with the towel still round her neck. Nobody is watching but a gull. Your hands are very nearly steady." },
+    { text: "She swings off the rail and sits down cross-legged on the dry planks under the awning, and deals with the towel still round her neck. [[victoria|The girl with the parasol]] does not look round. Nobody else is watching but a gull. Your hands are very nearly steady." },
     { duel: "ferry_sunny", arena: "schiffsdeck", opponent: "sunny", opponentName: "Sunny Aldane", mustWin: false,
       onWin: [
         { say: "sunny", text: "\"No dramas!\"" },
@@ -293,7 +293,7 @@ scene("chat_sunny", {
         { when: (s)=>!!s.flags["sunny_rowan_sideways"], say: "sunny", text: "\"You should come. Six o'clock, any morning, wherever they keep the water. Bring whatever it is you swim sideways in.\"" },
         { when: (s)=>!s.flags["sunny_rowan_sideways"], say: "sunny", text: "\"You should come. Six o'clock, any morning, wherever they keep the water. Bring a towel and no opinions.\"" },
         { say: "rowan", text: "\"Six in the morning.\"" },
-        { say: "sunny", text: "\"It only hurts the first eleven times.\"" },
+        { say: "sunny", text: "\"It only hurts the first hundred times.\"" },
         LEARN("sunny_like_6"),
         AFF("sunny", 2, "Asked about the early swim"),
         { flag: "chat_sunny_x" },
@@ -376,7 +376,7 @@ scene("deck_sunny", {
         { end: true }
       ] }
     ] },
-    { text: "Rowan's mouth moves before his voice does, low and quick." },
+    { text: "Your mouth moves before your voice does, low and quick." },
     { say: "rowan", text: "\"…Pengu, Polar, Snobbit, Snowman. Skates for an extra slide. Spikeblock. Whoolmoth once every Hero has a creature.\"" },
     { say: "rowan", text: "\"Every Slippery slides into the neighboring Hero each turn, and every slide does something. Ingo gets paid per slide.\"" },
     { say: "rowan", text: "A beat. \"But nothing slides before her next turn, and half of them have the health of a paper cup. Kill them on my turn and the slide never happens. One at a time, mind; a sweep just eats a Deepsea Idol. Right.\"" },
@@ -620,7 +620,7 @@ scene("ferry_marit", {
         { scene: "chat_marit" }
       ] },
       { text: "Applaud politely and move on.", steps: [
-        { text: "She bows from the bollard, deeply, to an audience of one man and eleven gulls." }
+        { text: "She bows from the bollard, deeply, to an audience of one man and six gulls." }
       ] }
     ] },
     { when: (s)=>!!s.flags["marit_go_game"], jump: "game" },
@@ -764,7 +764,7 @@ scene("chat_marit", {
       { text: "\"Every part in every play. Is there one you'd still do tomorrow?\"", when: (s)=>!!s.flags["chat_marit_1"] && !s.flags["chat_marit_x"], steps: [
         { say: "rowan", text: "\"Every part in every play. Is there one you'd still do tomorrow?\"" },
         { say: "marit", text: "\"Do I have a **FAVORITE!** Sit! *Sit!* No — stand — no — **KNEEL** —\"" },
-        { say: "marit", text: "\"It is a monologue. It is called **'The Sandwich of Destiny.'** I wrote it when I was eleven. It runs for nine minutes. It is about a boy who is given a sandwich, and *refuses it*, and spends the rest of his life regretting the *mayonnaise!*\"" },
+        { say: "marit", text: "\"It is a monologue. It is called **'The Sandwich of Destiny.'** I wrote it when I was twelve. It runs for nine minutes. It is about a boy who is given a sandwich, and *refuses it*, and spends the rest of his life regretting the *mayonnaise!*\"" },
         LEARN("marit_x_sandwich_destiny"),
         { choice: [
           { text: "\"…That's quite a lot about a sandwich.\"", steps: [
@@ -825,7 +825,7 @@ scene("deck_marit", {
         { end: true }
       ] }
     ] },
-    { text: "Rowan has put one hand over his mouth. Behind it his voice is a steady, level murmur." },
+    { text: "You have put one hand over your mouth. Behind it your voice is a steady, level murmur." },
     { say: "rowan", text: "\"…Cute Bird in front. It dies, she discards two, a Phoenix comes off the deck. Cats mill three. Dog comes back out of the pile. Skull Necklace pays on the way down. Glass of Marbles. Gravedigger Slap for every differently named Creature in the pile.\" A breath. \"Right. *Right.*\"" },
     TELL("marit", "rowan_x_reads_decks"),
     { say: "marit", text: "\"Is he — is he doing a *monologue?* He's doing a **monologue!** About *my deck!*\"" },
@@ -868,18 +868,9 @@ scene("post_marit", {
     { text: "Then, as if she has remembered that there is a house, she is up on the bollard again. She shrugs off her black jacket, holds it out by the collar like a collection bag, and goes along the line of watchers with it." },
     { say: "marit", text: "\"The **HAT** goes **ROUND!** There *is* no hat! The *JACKET* goes round! Pay the victor, you savages, he has been *magnificent!*\"" },
     { text: "The dozen laugh, and pay. She comes back and tips the jacket out on the bollard beside you: fourteen Smug Coins and one button, which she pockets." },
-    { choice: [
-      { text: "\"Thank you. I've never been paid by an audience before.\"", steps: [
-        { say: "rowan", text: "\"Thank you. I've never been paid by an audience before.\"" },
-        { say: "marit", text: "\"Then *remember* the feeling.\" Ordinary voice, very quick: \"They wanted to have paid for something good. You let them. That's half the job.\"" },
-        { coins: 14, flag: "marit_gave_coins" }
-      ] },
-      { text: "\"Give it back to them. Nobody bought a ticket.\"", steps: [
-        { say: "rowan", text: "\"Give it back to them. Nobody bought a ticket.\"" },
-        { say: "marit", text: "\"A *PRINCIPLED* artist!\" She goes back down the line, returning each coin with a small bow. It takes twice as long as the collection and gets a bigger laugh." },
-        { flag: "marit_collection_returned" }
-      ] }
-    ] },
+    { say: "rowan", text: "\"I can't take that. Nobody bought a ticket.\"" },
+    { say: "marit", text: "\"They *did*. They bought it on the way *out*.\" Ordinary voice, very quick: \"They wanted to have paid for something good. You let them. That's half the job.\"" },
+    { coins: 14, flag: "marit_gave_coins" },
     { jump: "out" },
     { label: "lost" },
     { text: "The cheering thins out. Marit comes up from her bow and drops, mid-flourish, into her ordinary voice, the quick, wry one." },
@@ -982,7 +973,7 @@ scene("ferry_freddie", {
         AFF("freddie", 2, "Asked why cards")
       ] }
     ] },
-    { say: "freddie", text: "\"I'd have come for the sea alone, mind. They built a card school on an *island* and then wrote and asked whether I'd like to go. I'm going to swim round the whole thing before the end of the week, and then round the other way. You in? I mean it.\"" },
+    { say: "freddie", text: "\"I'd have come for the sea alone. They built a card school on an *island* and then wrote and asked whether I'd like to go. I'm going to swim round the whole thing before the end of the week, and then round the other way. You in? I mean it.\"" },
     LEARN("freddie_x_swim_island"),
     { text: "She nods at the towel knotted to the rail." },
     { say: "freddie", text: "\"If not, you can hold the towel. It's a proper job.\"" },
@@ -1132,7 +1123,7 @@ scene("chat_freddie", {
         ] },
         { say: "freddie", text: "\"At home, if you leave a drawing on the table, one of five brothers puts a mustache on it. Here somebody has to *mark* it. Out of ten! With a pen! I can't wait.\"" },
         { flag: "freddie_said_brothers" },
-        { say: "freddie", text: "\"I can't balance anything, mind. I know that.\" Perfectly cheerful about it. \"I'll find somebody in gold who's good at sums and feed them fish until they help.\"" },
+        { say: "freddie", text: "\"I can't balance anything. I know that.\" Perfectly cheerful about it. \"I'll find somebody in gold who's good at sums and feed them fish until they help.\"" },
         LEARN("freddie_x_bad_at_sums"),
         { flag: "chat_freddie_3" },
         NOTE("freddie", "Her first card is Moray, the Eel With Opinions. She draws; somebody else will have to do the sums."),
@@ -1236,13 +1227,13 @@ scene("deck_freddie", {
         { end: true }
       ] }
     ] },
-    { text: "Rowan has stopped listening to her and started on the sea." },
-    { say: "rowan", text: "\"…Mizune sends a Surprise to the discard, draws a card. Water Golem for the Surprise. Frolake draws two. Land Sharks, Narwhal, Diver Helmet. Aquatic Shield.\"" },
-    { say: "rowan", text: "\"Aquatic Arrows. Aquatic Spear.\" He stops. \"Aquatic Arrows is Destruction Magic. Mizune hasn't got Destruction Magic. None of your Heroes have.\"" },
+    { text: "You have stopped listening to her and started on the sea." },
+    { say: "rowan", text: "\"…Mizune sends a Surprise to the discard, draws a card. Water Golem for the Surprise. Mummies, a cactus, Cosmic Skeletons for the damage. Cute Cheese fetches whichever one she wants.\"" },
+    { say: "rowan", text: "\"Aquatic Arrows, three. Mizune can cast those. One Hero's whole row of Creatures, gone.\" You stop. \"You'd win half your games with that card.\"" },
     TELL("freddie", "rowan_x_reads_decks"),
     { say: "freddie", text: "\"…\"" },
     { text: "A very long, very serene pause." },
-    { say: "freddie", text: "\"They're *aquatic*. Casting them is not the *point*.\"" },
+    { say: "freddie", text: "\"But if I *cast* it, it's *gone*.\" As one explains fire to a visitor. \"They're *aquatic*. Casting them is not the *point*.\"" },
     { say: "rowan", text: "\"Then what's the point?\"" },
     { say: "freddie", text: "\"Look at them! They've got *waves* on! They've got a little *fish*!\"" },
     { text: "She holds up a card she apparently carries about in her hand." },
@@ -1274,10 +1265,10 @@ scene("post_freddie", {
     DECK("freddie"),
     { when: (s)=>s.duels["ferry_freddie"] !== "won", jump: "lost" },
     { text: "Freddie is studying the board with the cheerful attention of a naturalist who has found a very interesting dead fish." },
-    { say: "freddie", text: "\"I couldn't cast a single Aquatic. Not *one*. Not even Aquatic Shield, and Mizune can cast that.\" She considers. \"That's a design flaw. Do you want to hear my solution?\"" },
+    { say: "freddie", text: "\"I hold on to the Aquatics too long. I think, one more look. And then it's *over*, and I never looked at anything else.\" She considers. \"That's a design flaw. Do you want to hear my solution?\"" },
     { choice: [
-      { text: "\"Is it 'add a Destruction Magic Hero'?\"", steps: [
-        { say: "rowan", text: "\"Is it 'add a Destruction Magic Hero'?\"" },
+      { text: "\"Is it 'cast the card'?\"", steps: [
+        { say: "rowan", text: "\"Is it 'cast the card'?\"" },
         { say: "freddie", text: "\"…Ah. No. It's 'bigger crabs'.\"" }
       ] },
       { text: "\"Go on. I want to hear it.\"", steps: [
@@ -1290,7 +1281,7 @@ scene("post_freddie", {
     { jump: "out" },
     { label: "lost" },
     { text: "Freddie is on her back on the planks with her arms spread, looking up at the sky." },
-    { say: "freddie", text: "\"I *won*. With a Water Golem and a shark. The Aquatics didn't do anything at all, and I won anyway.\" She is thrilled. \"Is that allowed? Is it *always* going to be this easy?\"" },
+    { say: "freddie", text: "\"I *won*. I was looking at the little fish practically the whole time, and I won anyway.\" She is thrilled. \"Is that allowed? Is it *always* going to be this easy?\"" },
     { choice: [
       { text: "\"It isn't. You had a lot of draw and I had nowhere to hide.\"", steps: [
         { say: "rowan", text: "\"It isn't. You had a lot of draw and I had nowhere to hide.\"" },
@@ -1311,7 +1302,7 @@ scene("post_freddie", {
     { when: (s)=>!!s.flags["rowan_commons_seen"], say: "freddie", text: "\"Well, I'm telling you *louder*.\"" },
     { when: (s)=>!s.flags["rowan_commons_seen"], say: "rowan", text: "\"They're all Commons. It was a prize: they printed the list I won with, card for card.\"" },
     { when: (s)=>!s.flags["rowan_commons_seen"], ...TELL("freddie", "rowan_x_prize_deck") },
-    { say: "freddie", text: "\"Mine are the other way round. Gorgeous, and they don't do anything.\" She says it with enormous affection, and hands the Storm back." },
+    { say: "freddie", text: "\"Mine are the other way round. Gorgeous, and I never let them do anything.\" She says it with enormous affection, and hands the Storm back." },
     { choice: [
       { text: "\"Yours are better to look at.\"", steps: [
         { say: "rowan", text: "\"Yours are better to look at.\"" },
@@ -1324,19 +1315,10 @@ scene("post_freddie", {
     ] },
     // Geschenk nach Rowans Sieg: eine Karte zum Ansehen, mit Fisch.
     { when: (s)=>s.duels["ferry_freddie"] === "won", text: "She fishes a card out of the front of her deck box and lays it face up on the Storm in your hand. It has waves on it. In one corner, very small, there is a fish." },
-    { when: (s)=>s.duels["ferry_freddie"] === "won", say: "freddie", text: "\"Aquatic Arrows. I can't cast it anyway, so it isn't a sacrifice, it's a *rescue*. You won. Now you've got one card worth looking at.\"" },
-    { when: (s)=>s.duels["ferry_freddie"] === "won", choice: [
-      { text: "\"You know my Heroes can cast that one.\"", steps: [
-        { say: "rowan", text: "\"You know my Heroes can cast that one.\"" },
-        { say: "freddie", text: "\"…Oh *no*.\" A long look at the card, and then at you. \"Then don't. Promise me you'll mostly just look at it.\"" },
-        { card: "Aquatic Arrows", rarity: "common", from: "freddie", flag: "freddie_gave_arrows" }
-      ] },
-      { text: "\"Keep your fish. Your deck needs all the looking at it can get.\"", steps: [
-        { say: "rowan", text: "\"Keep your fish. Your deck needs all the looking at it can get.\"" },
-        { say: "freddie", text: "\"It *does*, doesn't it?\" She takes it back and kisses it once, absent-mindedly, the way people kiss a pebble for luck." },
-        { flag: "freddie_gift_refused" }
-      ] }
-    ] },
+    { when: (s)=>s.duels["ferry_freddie"] === "won", say: "freddie", text: "\"Aquatic Arrows. I'd only ever hold it, so it isn't a sacrifice, it's a *rescue*. You won. Now you've got one card worth looking at.\"" },
+    { when: (s)=>s.duels["ferry_freddie"] === "won", card: "Aquatic Arrows", rarity: "common", from: "freddie", flag: "freddie_gave_arrows" },
+    { when: (s)=>s.duels["ferry_freddie"] === "won", say: "rowan", text: "\"You know my Heroes can cast that one.\"" },
+    { when: (s)=>s.duels["ferry_freddie"] === "won", say: "freddie", text: "\"…Oh *no*.\" A long look at the card, and then at you. She tucks it into the front of your deck box herself, fish side out. \"Then don't. Promise me you'll mostly just look at it.\"" },
     { flag: "rowan_commons_seen" },
     { flag: "deck_remark_freddie" },
     AFF("freddie", 1, "Talked it through")
@@ -1344,6 +1326,8 @@ scene("post_freddie", {
 });
 
 /* ───────────────────────── RAFA (new arrival) ───────────────────────── */
+// hat Rowan an der Theke der Lounge schon Kaffee oder eine warme Rolle bekommen (11-11-ferry-lounge.js)?
+const RAFA_ATE = (s) => !!(s.flags["had_coffee"] || s.flags["had_roll"]);
 scene("ferry_rafa", {
   steps: [
     { when: (s)=>!!s.flags["met_rafa"], jump: "again" },
@@ -1355,7 +1339,12 @@ scene("ferry_rafa", {
     { say: "rafa", alias: "Boy in a chef's bandana", text: "\"You eaten?\"" },
     LEARN("rafa_habit"),
     { choice: [
-      { text: "\"A cocoa. Some time before midnight.\"", steps: [
+      { text: "\"Something from the hatch. It was mostly warm.\"", when: (s)=>RAFA_ATE(s), steps: [
+        { say: "rowan", text: "\"Something from the hatch. It was mostly warm.\"" },
+        { say: "rafa", alias: "Boy in a chef's bandana", text: "\"I've seen that hatch. I've *smelled* that hatch. That's not breakfast, that's an incident. Here.\"" },
+        AFF("rafa", 2, "Said what was wrong")
+      ] },
+      { text: "\"A cocoa. Some time before midnight.\"", when: (s)=>!RAFA_ATE(s), steps: [
         { say: "rowan", text: "\"A cocoa. Some time before midnight.\"" },
         { say: "rafa", alias: "Boy in a chef's bandana", text: "\"That's not eating. That's a rumor about eating. Here.\"" },
         AFF("rafa", 2, "Said what was wrong")
@@ -1371,7 +1360,7 @@ scene("ferry_rafa", {
       ] }
     ] },
     { text: "The tin is almost too hot to hold. You hold it anyway, in both hands. The first mouthful is ginger and lemon and honey; the pepper arrives a second later, at the back, like somebody knocking." },
-    { text: "It is the first warm thing you have had since the cocoa, and it goes down a long way." },
+    { text: (s)=>RAFA_ATE(s) ? "It is the first thing since last night that tastes as if somebody meant it, and it goes down a long way." : "It is the first warm thing you have had since the cocoa, and it goes down a long way." },
     { say: "rafa", alias: "Boy in a chef's bandana", text: "\"Ginger for the stomach, lemon for the head, honey because the ship had honey. The pepper is so you remember it. Rafael Okonjo. Rafa.\"" },
     { say: "rowan", text: "\"Rowan Vance.\"" },
     MET("rafa", "Rafa Okonjo"),

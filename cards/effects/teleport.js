@@ -180,6 +180,14 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
   if (Array.isArray(ps.abilityGivenThisTurn)) [ps.abilityGivenThisTurn[a], ps.abilityGivenThisTurn[b]] = [ps.abilityGivenThisTurn[b], ps.abilityGivenThisTurn[a]];
   if (ps._bonusAbilityAttachments && typeof ps._bonusAbilityAttachments === 'object') tauscheSchluessel(ps._bonusAbilityAttachments, a, b);
   tauscheIndexInListe(ps.heroesAttackedThisTurn, a, b);
+  // Zweis Leihgaben gehen an denselben Hero zurück, nicht an seinen alten Platz.
+  for (const e of gs._zweiLeihen || []) if (e.seite === seite) e.heroIdx = e.heroIdx === a ? b : e.heroIdx === b ? a : e.heroIdx;
+  // Verzögerte Spells (Atta, Ghostly Warning): „this Hero" wirkt sie, egal an welchem Platz er dann steht.
+  for (const e of gs._verzoegerteZauber || []) if (e.wirkerSeite === seite) e.heroIdx = e.heroIdx === a ? b : e.heroIdx === b ? a : e.heroIdx;
+  // Soulmates (Hook-Up Haunting): die Verbindung gehört dem Hero, nicht seinem Platz.
+  for (const e of [gs.soulmates?.a, gs.soulmates?.b]) if (e?.owner === seite) e.heroIdx = e.heroIdx === a ? b : e.heroIdx === b ? a : e.heroIdx;
+  // Vengeful Attack: „a target that has defeated a target you control" ist der Hero, nicht sein alter Platz.
+  for (const { taeter: t } of gs._toetungen || []) if (t?.art === 'hero' && t.seite === seite) t.heroIdx = t.heroIdx === a ? b : t.heroIdx === b ? a : t.heroIdx;
   if (ps.comboLockHeroIdx === a) ps.comboLockHeroIdx = b; else if (ps.comboLockHeroIdx === b) ps.comboLockHeroIdx = a;
   tauscheSchluessel(gs.heroFlags, `${seite}-${a}`, `${seite}-${b}`);
   if (gs.hoptUsed) {
@@ -206,7 +214,7 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
   // Kreaturen, die der Held ihrer Spalte als Status tragen (Stowaway: `teleportSpaltenAbgleich`): sie bleiben liegen, ihr Status gehört nach dem Tausch dem NEUEN Helden der Spalte.
   const abgeglichen = new Set();
   for (const c of engine.cardInstances) {
-    if (c.zone !== 'support' || engine.physicalSide(c) !== seite || (c.heroIdx !== a && c.heroIdx !== b) || abgeglichen.has(c.name)) continue;
+    if (c.zone !== 'support' || c.faceDown || engine.physicalSide(c) !== seite || (c.heroIdx !== a && c.heroIdx !== b) || abgeglichen.has(c.name)) continue;
     const skript = require('./_loader').loadCardEffect(c.name);
     if (typeof skript?.teleportSpaltenAbgleich !== 'function') continue;
     abgeglichen.add(c.name);

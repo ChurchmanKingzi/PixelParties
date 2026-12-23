@@ -193,7 +193,7 @@ module.exports = {
       if ((inst.counters.currentHp ?? 0) < maxHp) {
         // Wird die Heilung umgekehrt (Inverted Centaur des Gegners), wirkt sie als Schaden (die Kreatur ist schon übernommen, kein Todesfenster) und wird NICHT auf das Maximum genagelt.
         const geheilt = await engine.rettungsHeilung({ name: CARD_NAME, owner: pi, controller: pi }, inst, maxHp);
-        if (geheilt && inst.zone === 'support' && (inst.counters.currentHp ?? 0) < maxHp) inst.counters.currentHp = maxHp;   // engine-direkt-ok: Ersetzung „fully heal instead" der eigenen Attack — sie ist danach voll geheilt, auch wenn der Heilweg gesperrt war; Tor war die Übernahme (`actionTransferCreature`)
+        if (geheilt && inst.zone === 'support' && (inst.counters.currentHp ?? 0) < maxHp) inst.counters.currentHp = 1;   // engine-direkt-ok: Ersetzung der eigenen Attack, Tor war die Übernahme (`actionTransferCreature`). Heilung gesperrt (Stinky Stables u. a.): die Rettung gilt trotzdem, mit 1 HP wie bei Guardian Angel (Spielgestalter 23.12.2026)
       }
     }
 

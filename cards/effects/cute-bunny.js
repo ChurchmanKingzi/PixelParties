@@ -15,14 +15,12 @@
 //  2. DRAW-ON-BATCH (while Bunny is in SUPPORT)
 //     — same trigger condition, BUT only when
 //     the batch was driven "through an effect":
-//     draw 1 card. The engine's
-//     `onForcedDiscardBatchEnd` hook is fired
-//     ONLY by `actionPromptForceDiscard` (which
-//     covers all card-driven cost / effect
-//     discards) and NOT by `enforceHandLimit`
-//     (which is the rule-driven hand cleanup),
-//     so the "through an effect" qualifier maps
-//     cleanly to "this hook fired".
+//     draw 1 card. Der Regel-Abwurf am Zugende
+//     (Handlimit) meldet sich mit
+//     `_handLimitRegel: true`: er ist kein Effekt
+//     und zieht nichts — die BESCHWÖRUNG aus der
+//     Hand (1.) bietet er aber an (Spielgestalter
+//     22.12.2026; ihr Text verlangt keinen Effekt).
 //
 //  Wiring notes:
 //    • Engine carries the per-batch and per-
@@ -55,7 +53,7 @@ const BATCH_THRESHOLD = 2;
 function getHostHeroes(engine, pi) {
   const ps = engine.gs.players[pi];
   if (!ps) return [];
-  if (ps.summonLocked) return [];
+  if (engine.getSummonBlockedFor(pi, CARD_NAME)) return [];   // auch Teil-Sperren (Greatmaw Remora, Grinning Cat auf der Hand)
   const cardDB = engine._getCardDB();
   const cd = cardDB[CARD_NAME];
   if (!cd) return [];
@@ -99,10 +97,10 @@ module.exports = {
       const zone = ctx.card?.zone;
 
       // ── Effect 2: while in support, draw 1 ───────────────────────
-      // No cancel option — passive draw. The "through an effect"
-      // qualifier is satisfied by the hook's existence (engine
-      // doesn't fire it for hand-limit cleanups).
+      // No cancel option — passive draw. „through an effect": der Regel-Abwurf am Zugende zählt nicht.
       if (zone === 'support') {
+        if (ctx._handLimitRegel) return;
+        if (engine.istTodgeweiht(ctx.card)) return;   // im selben Schlag besiegt (Hole in the Sky …): sie liegt regeltechnisch nicht mehr auf dem Brett — egal, in welcher Zone sie stand
         await ctx.drawCards(pi, 1);
         engine.log('cute_bunny_draw', { player: ps.username, batchCount: myCount });
         engine.sync();
@@ -117,6 +115,11 @@ module.exports = {
       // a discarded Bunny's instance has zone='discard' and wouldn't
       // pass the listener filter — but defend against race conditions.
       if (!engine._rxQuelleFuer(ps, CARD_NAME)) return;
+      // Eine Frage je Kopie auf der Hand: gespielte Karten lassen ihre alte Hand-Instanz zurück, die sonst mitfragt.
+      if (zone === 'hand') {
+        const horchende = engine.cardInstances.filter(c => c.name === ctx.card.name && c.zone === 'hand' && (c.controller ?? c.owner) === pi);
+        if (horchende.indexOf(ctx.card) >= (ps.hand || []).filter(n => n === ctx.card.name).length) return;
+      }
 
       const hosts = getHostHeroes(engine, pi);
       if (hosts.length === 0) return;
@@ -175,7 +178,7 @@ module.exports = {
 
       await engine.summonCreatureWithHooks(
         CARD_NAME, chosen.owner, chosen.heroIdx, chosen.slotIdx,
-        { source: CARD_NAME, alsZusatzaktion: true,   // "as an additional Action" ist eine Aktion (A04-cute-24)
+        { source: CARD_NAME, fromHand: true, alsZusatzaktion: true,   // "as an additional Action" ist eine Aktion (A04-cute-24)
           ...(chosen.owner !== pi ? { controller: pi } : {}) }   // Kontrolle statt Seite (Styx 28.9.)
       );
 

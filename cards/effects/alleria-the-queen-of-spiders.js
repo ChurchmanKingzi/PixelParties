@@ -14,6 +14,7 @@
 
 const { heldenSperreKey } = require('./_hero-hopt-shared');   // v1275: Heldensperre pro Spieler (Ruling 22.9.)
 const { hasCardType } = require('./_hooks');
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 
 /**
  * Umleitungsziele: „any of your Heroes that has a Surprise in its Surprise
@@ -39,7 +40,7 @@ function umleitungsZiele(gs, ownerIdx, selected, engine, validTargets = null, al
     if (belegt.has(id)) continue;
     // W24d (N4-13): wird eine KREATUR umgeleitet, muss der Effekt den Helden auch waehlen koennen
     // (steht in seiner Zielliste) – sonst ginge die Umleitung stumm verloren.
-    if (validTargets && !validTargets.some(v => v && v.id === id)) continue;
+    if (validTargets && !validTargets.some(v => v && v.id === id && !v.ineligible)) continue;
     out.push({ id, type: 'hero', owner: physOwner, heroIdx: hi, cardName: hero.name });
   }
   return out;
@@ -240,7 +241,7 @@ module.exports = {
       // Alleria must be alive and not incapacitated
       const hero = ctx.attachedHero;
       if (!hero || hero.hp <= 0) return;
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       const engine = ctx._engine;
       const pi = ctx.cardOwner;   // „draw" = Kontrolleur (Styx 28.9.)

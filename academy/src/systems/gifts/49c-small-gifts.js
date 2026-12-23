@@ -52,7 +52,8 @@ const SG_POOL = (id) => (STORY.duelPrize && STORY.duelPrize.pool) ? STORY.duelPr
 function SG_THINGS(id) {
   const F = STORY.finds; if (!F || !F.TRINKETS) return [];
   const g = (F.GIFTS || {})[id] || {}, any = (F.LOVE_ANY || {})[id], skip = new Set([].concat(Object.keys(g.love || {}), Object.keys(g.hate || {}), any ? [any[0]] : []));
-  return Object.keys(F.TRINKETS).filter(t => !skip.has(t));
+  // Lavastein und Schlüssel nur selbst finden: ihre Beschenkten (Ed, Silas) fragen nach dem Krater und nach Umbra House
+  return Object.keys(F.TRINKETS).filter(t => !skip.has(t) && t !== "pebble" && t !== "key");
 }
 // Was es heute wäre: { kind: "coins"|"card"|"thing"|"pack", n, card, item }
 function SG_WHAT(s, id) {
@@ -89,7 +90,8 @@ const SG_SAYS = (t) => typeof t === "string" && t.charAt(0) === "\"";
 const SG_PICK = (a, k) => Array.isArray(a) ? (a.length ? a[k % a.length] : null) : (a || null);
 function SG_LINE(s, id) {
   const v = s.vars, L = (STORY.smallGift.lines || {})[id] || {}, key = v.sg_kind === "pack" ? "thing" : v.sg_kind, k = (s.day || 0) + SG_HASH(id);
-  return SG_PICK(L[key], k) || SG_PICK(SG_GEN[key], k) || "";
+  const t = SG_PICK(L[key], k) || SG_PICK(SG_GEN[key], k) || "";
+  return typeof t === "function" ? t(s) : t;   // Zeile darf auch (s) => Text sein
 }
 function sgiftScene(id) {
   if (SG_NO.has(id) || !(STORY.world.cast || {})[id]) return null;

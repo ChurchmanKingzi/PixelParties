@@ -767,11 +767,17 @@ function DeckBuilder({ campaign } = {}) {
 
   // ——— Card operations ———
   // Nicolas verlaesst das Team: Potions wandern aus dem Main ins Potion Deck (bis 15) — samt ihrer Rarity; der Rest bleibt in Reihenfolge.
-  const nicolasAufraeumen = (mainN, mainR, potN, potR, dropOverflow) => {
+  const nicolasAufraeumen = (mainN, mainR, potN, potR, dropOverflow, heroes) => {
     const main = [], mainRo = [], potion = [...(potN || [])], potionR = [...(potR || [])];
+    // Durch „Secret Spice"-Artefakte gedeckte Potions bleiben im Main Deck (die ersten Kopien je Name).
+    const deckNachher = { mainDeck: mainN || [], potionDeck: potN || [], heroes: heroes || [] };
+    const gedeckt = {};
     (mainN || []).forEach((cn, i) => {
       const r = (mainR && mainR[i]) || null;
-      if (CARDS_BY_NAME[cn]?.cardType === 'Potion') {
+      if (CARDS_BY_NAME[cn]?.cardType === 'Potion' && (gedeckt[cn] || 0) < window.spiceMainDeckAllowance(deckNachher, cn)) {
+        gedeckt[cn] = (gedeckt[cn] || 0) + 1;
+        main.push(cn); mainRo.push(r);
+      } else if (CARDS_BY_NAME[cn]?.cardType === 'Potion') {
         if (potion.length < 15) { potion.push(cn); potionR.push(r); }
       } else { main.push(cn); mainRo.push(r); }
     });
@@ -853,7 +859,7 @@ function DeckBuilder({ campaign } = {}) {
     heroRars[slot] = { hero: null, ability1: null, ability2: null };
     // Nicolas removal cleanup: if replacing Nicolas with another hero, move potions out of main deck
     if (replacedHero === 'Nicolas, the Hidden Alchemist' && cardName !== 'Nicolas, the Hidden Alchemist') {
-      const m = nicolasAufraeumen(currentDeck.mainDeck, currentDeck.rarities?.main, currentDeck.potionDeck, currentDeck.rarities?.potion, false);
+      const m = nicolasAufraeumen(currentDeck.mainDeck, currentDeck.rarities?.main, currentDeck.potionDeck, currentDeck.rarities?.potion, false, heroes);
       updateSections({ heroes, main: m.main, potion: m.potion }, { heroes: heroRars, main: m.mainR, potion: m.potionR });
     } else {
       // Wird ein Held ERSETZT, kann damit auch eine Deckbauklausel
@@ -913,7 +919,7 @@ function DeckBuilder({ campaign } = {}) {
       // Nicolas removal: move main deck Potions back to potion deck
       if (cardName === 'Nicolas, the Hidden Alchemist') {
         // Move as many as possible to potion deck (cap 15); overflow is removed from the deck entirely.
-        const m = nicolasAufraeumen(currentDeck.mainDeck, rarsOf('main'), currentDeck.potionDeck, rarsOf('potion'), true);
+        const m = nicolasAufraeumen(currentDeck.mainDeck, rarsOf('main'), currentDeck.potionDeck, rarsOf('potion'), true, heroes);
         updateSections({ heroes, main: m.main, potion: m.potion }, { heroes: heroRars, main: m.mainR, potion: m.potionR });
       } else {
         // Verlaesst Cecilia das Team, faellt die 6-Kopien-Erlaubnis weg —
@@ -1177,7 +1183,7 @@ function DeckBuilder({ campaign } = {}) {
       }
     } else if (card.cardType === 'Potion') {
       items.push({ label: 'Add to Potion Deck', icon: '🧪', color: '#66ffa2', disabled: !canAddCard(currentDeck, cardName, 'potion'), action: () => addCardTo(cardName, 'potion') });
-      if (hasNicolasHero(currentDeck)) {
+      if (hasNicolasHero(currentDeck) || window.spiceMainDeckAllowance(currentDeck, cardName) > 0) {
         items.push({ label: 'Add to Main Deck', icon: '📋', color: '#1ca9fd', disabled: !canAddCard(currentDeck, cardName, 'main'), action: () => addCardTo(cardName, 'main') });
       }
     } else {
@@ -1270,15 +1276,17 @@ function DeckBuilder({ campaign } = {}) {
 
     // Nicolas removal cleanup: move main deck Potions to potion deck
     if (fromSection === 'hero' && targetSection !== 'hero' && cardName === 'Nicolas, the Hidden Alchemist') {
-      const m = nicolasAufraeumen(tempDeck.mainDeck, tempR.main, tempDeck.potionDeck, tempR.potion, true);
+      const m = nicolasAufraeumen(tempDeck.mainDeck, tempR.main, tempDeck.potionDeck, tempR.potion, true, tempDeck.heroes);
       tempDeck.mainDeck = m.main; tempR.main = m.mainR;
       tempDeck.potionDeck = m.potion; tempR.potion = m.potionR;
     }
 
+    let ersetzterHeld = null;   // ein Hero aus Side Deck/Galerie auf einem besetzten Platz: der bisherige verlässt das Team
     if (targetSection === 'hero') {
       const card = CARDS_BY_NAME[cardName];
       const slot = targetSlot != null ? targetSlot : tempDeck.heroes.findIndex(h => !h || !h.hero);
       if (slot < 0 || slot > 2) return;
+      ersetzterHeld = tempDeck.heroes[slot]?.hero || null;
       // Probe canAddCard against a deck where the target slot is empty,
       // so dropping on an occupied slot replaces the existing Hero
       // (subject to per-name copy limits and the rest of the deck
@@ -1311,7 +1319,12 @@ function DeckBuilder({ campaign } = {}) {
     // Derselbe Abgleich wie in `removeFrom`; bei einem regelkonformen
     // Deck ist er wirkungslos, deshalb bedingungslos — nur Cube bleibt
     // aussen vor (dort gilt keine Kopiengrenze).
-    const heldVerlaesstTeam = fromSection === 'hero' && targetSection !== 'hero';
+    if (ersetzterHeld === 'Nicolas, the Hidden Alchemist') {
+      const m = nicolasAufraeumen(tempDeck.mainDeck, tempR.main, tempDeck.potionDeck, tempR.potion, true, tempDeck.heroes);
+      tempDeck.mainDeck = m.main; tempR.main = m.mainR;
+      tempDeck.potionDeck = m.potion; tempR.potion = m.potionR;
+    }
+    const heldVerlaesstTeam = (fromSection === 'hero' && targetSection !== 'hero') || !!ersetzterHeld;
     let kappung = null;
     if (heldVerlaesstTeam && !isCubeDeck(tempDeck)) {
       const getrimmt = trimOverLimitCopies(tempDeck);
@@ -1330,7 +1343,7 @@ function DeckBuilder({ campaign } = {}) {
     }
 
     const changes = {};
-    const nicolasCleanup = fromSection === 'hero' && targetSection !== 'hero' && cardName === 'Nicolas, the Hidden Alchemist';
+    const nicolasCleanup = (fromSection === 'hero' && targetSection !== 'hero' && cardName === 'Nicolas, the Hidden Alchemist') || ersetzterHeld === 'Nicolas, the Hidden Alchemist';
     if (fromSection === 'main' || targetSection === 'main' || nicolasCleanup || kappung) changes.main = tempDeck.mainDeck;
     if (fromSection === 'heroes' || targetSection === 'heroes' || fromSection === 'hero' || targetSection === 'hero') changes.heroes = tempDeck.heroes;
     if (fromSection === 'potion' || targetSection === 'potion' || nicolasCleanup || kappung) changes.potion = tempDeck.potionDeck;
@@ -1959,7 +1972,36 @@ function DeckBuilder({ campaign } = {}) {
               </label>}
             </div>
 
-            <div style={{ flex: 1 }} />
+            {/* Eigene Decks direkt in der linken Spalte (statt freier Flaeche zwischen IMPORT und NEW DECK): zum Wechseln muss die Liste oben nicht mehr
+                aufgeklappt werden. Dieselben Eintraege und derselbe Wechsel wie im ausgeklappten Dropdown (nur EIGENE Decks: normale, Cubes, gedraftete;
+                Starter-/Structure-Decks bleiben im Dropdown). Scrollt, wenn es viele sind. */}
+            {(() => {
+              const eintrag = (d, i, symbol, farbe) => {
+                const v = isDeckLegal(d); const hasChanges = unsaved[d.id];
+                return (
+                  <div key={d.id} role="button" className={'deck-list-item' + (i === activeIdx && !isSampleMode ? ' active' : '')}
+                    title={d.name} onClick={() => { setActiveIdx(i); setSampleActive(-1); }}>
+                    {symbol ? <span style={{ color: farbe, fontSize: 10 }}>{symbol}</span> : (d.isDefault ? <span style={{ color: '#fad54a', fontSize: 10 }}>★</span> : null)}
+                    <span style={{ flex: 1, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{d.name}{hasChanges ? ' *' : ''}</span>
+                    <span style={{ fontSize: 8, color: v.legal ? 'var(--success)' : 'var(--danger)' }}>{v.legal ? '✓' : '✗'}</span>
+                  </div>
+                );
+              };
+              const normale = decks.map((d, i) => ({ d, i })).filter(e => !isCubeDeck(e.d) && e.d.mode !== 'drafted');
+              const cubes = decks.map((d, i) => ({ d, i })).filter(e => isCubeDeck(e.d));
+              const gedraftet = decks.map((d, i) => ({ d, i })).filter(e => e.d.mode === 'drafted');
+              const kopf = (text, farbe) => <div style={{ padding: '6px 8px 4px', fontSize: 9, color: farbe || 'var(--text2)', fontWeight: 700, borderTop: '1px solid var(--bg4)', marginTop: 4 }}>{text}</div>;
+              return (
+                <div className="deck-list-kompakt" style={{ flex: 1, minHeight: 0, overflowY: 'auto', borderTop: '1px solid var(--bg4)', marginTop: 4 }}>
+                  <div className="orbit-font" style={{ padding: '6px 8px 4px', fontSize: 9, color: 'var(--text2)', fontWeight: 700 }}>{kampagne ? 'ACADEMY DECKS' : 'YOUR DECKS'}</div>
+                  {normale.map(({ d, i }) => eintrag(d, i))}
+                  {cubes.length > 0 && kopf('CUBES')}
+                  {cubes.map(({ d, i }) => eintrag(d, i, '🧊', '#b3d8f9'))}
+                  {gedraftet.length > 0 && kopf('🏆 DRAFTED DECKS', '#fad54a')}
+                  {gedraftet.map(({ d, i }) => eintrag(d, i, '🏆', '#fad54a'))}
+                </div>
+              );
+            })()}
 
             {/* New Deck / New Cube */}
             <button className="btn" style={{ margin: '8px 8px 4px', padding: 6, fontSize: 10 }} onClick={neuesDeck}>+ NEW DECK</button>

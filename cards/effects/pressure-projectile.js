@@ -72,7 +72,7 @@ function anhaengselZiele(engine, owner, heroIdx) {
   const db = engine._getCardDB();
   const ziele = [];
   for (const inst of engine.cardInstances) {
-    if (inst.zone !== 'support' || inst.owner !== owner || inst.heroIdx !== heroIdx) continue;
+    if (inst.zone !== 'support' || inst.faceDown || inst.owner !== owner || inst.heroIdx !== heroIdx) continue;
     if (inst.counters?.immovable || inst.counters?._cardinalImmune) continue;
     const cd = engine.getEffectiveCardData?.(inst) || db[inst.name];
     if (!cd) continue;
@@ -202,11 +202,14 @@ module.exports = {
           });
         }
         await engine._delay(ZERPLATZEN_MS);
-        for (const z of treffer) {
-          await engine.sendBoardCardToDiscard(z.cardInstance, {
-            source: quelle, sourceName: CARD_NAME, sourceOwner: pi,
-          });
-        }
+        engine.beginDestroyScope(treffer.length);   // mehrere Karten: kein Enhanced Guard Dog
+        try {
+          for (const z of treffer) {
+            await engine.sendBoardCardToDiscard(z.cardInstance, {
+              source: quelle, sourceName: CARD_NAME, sourceOwner: pi,
+            });
+          }
+        } finally { engine.endDestroyScope(); }
       }
       engine.log('pressure_projectile_discard', {
         player: ps.username, cards: treffer.map(z => z.cardName),

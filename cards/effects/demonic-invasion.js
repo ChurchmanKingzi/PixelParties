@@ -94,7 +94,7 @@ module.exports = {
         damageType: 'destruction_spell',
         baseDamage: damage,
         title: CARD_NAME,
-        description: `${anzahl} demon${anzahl === 1 ? '' : 's'} pour out of the rift! Choose a target and deal ${damage} damage to it.`,
+        description: `${anzahl} demon${anzahl === 1 ? ' pours' : 's pour'} out of the rift! Choose a target and deal ${damage} damage to it.`,
         confirmLabel: `😈 ${damage} Damage!`,
         confirmClass: 'btn-danger',
         cancellable: false,

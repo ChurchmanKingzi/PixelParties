@@ -215,7 +215,7 @@ const POOLS = {
   steps: [
     L("You sit on the warm top step of Monia Hall, between two columns, and watch the path down to the Quad.", SUN),
     L("The name plate by the door catches the light: MONIA HALL, and under it, smaller, two words in somebody's handwriting: Thank you. Who to, it doesn't say.", DAY),
-    L("The steps are worn hollow in the middle by years of people sitting exactly where you are. You sit a little to the left, out of respect."),
+    L("The steps are already a little polished in the middle, where everybody sits, which is exactly where you are. You sit a little to the left, out of respect."),
     L("From up here you can see the clock tower, a slice of the Quad and the back of everybody's head. It's a good spot for nothing in particular.", AND(DRY, DAY)),
     L("The stone is still cool from the night. Somewhere inside a door is propped, and the hall breathes out floor polish.", TOD("dawn", "morning")),
     L("Afternoon sun on the steps. You close your eyes for a bit, and the Quad goes on without needing you.", AND(SUN, TOD("afternoon"))),
@@ -249,7 +249,7 @@ const POOLS = {
     L("Pages of pairings and table numbers. Somewhere in them is a whole afternoon of shaking hands. You know the feeling.")
   ],
   tea: [
-    L("Tea from the big urn, strong enough to stand a spoon in. You take it to the end of the blue table and drink it slowly, because it's hot, and because you can."),
+    L("Tea from the big urn, which has been on since breakfast and tastes like it. You take it to the end of the blue table and drink it slowly, because it's hot, and because you can."),
     L("You sit at the teal table with your mug. The Mess hums round you: trays, chairs, a laugh that starts at one table and dies out at another."),
     L("The chalkboard over the counter has the day's menu and, scrawled under it, somebody's rulings question. Somebody else has answered it, wrongly. You work out the right answer over your tea."),
     L("Breakfast hour: the smell of toast over everything and every table half full. You've already eaten at Mama's. The tea is just for company.", (c, s) => c.m < 570 && !!((s.flags || {})["wd" + s.day + "_bf"])),

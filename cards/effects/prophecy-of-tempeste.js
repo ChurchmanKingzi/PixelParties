@@ -72,24 +72,12 @@
 //    (`tempeste_rain_stop`).
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, offeneSupportNamen } = require('./_hooks');
 
 const { attachmentHostsFor, attachToHero } = require('./_attachment-shared');
-const { loadCardEffect } = require('./_loader');
 const CARD_NAME    = 'Prophecy of Tempeste';
 const DAMAGE_CAP   = 100;
 const ANIM_FLY_MS  = 700;
-
-/** Quelle, die laut Kartentext nicht umgeleitet werden darf (Acid Vial, Glasowt: `cannotBeRedirected`) — wie Mean Cute Cat / Johanna. */
-function nichtUmleitbar(source, extra) {
-  if (extra) return true;
-  if (!source) return false;
-  if (source.cannotBeRedirected) return true;
-  if (source.name) {
-    try { if (loadCardEffect(source.name)?.cannotBeRedirected) return true; } catch { /* unbekannte Quelle: normal */ }
-  }
-  return false;
-}
 
 /** Frage der Umleitung; `unreduzierbar` (Betrag ueber dem Deckel): Hinweis „cap will not apply" (Warnungsprinzip, CPU lehnt ab). */
 function umleitFrage(wer, betrag, quelle, hostName, unreduzierbar) {
@@ -118,13 +106,9 @@ function ownerHasAttachableHero(ps) {
 }
 
 /** Liegt schon eine Kopie an einem eigenen Helden? (v1166) */
-function bereitsImSpiel(ps) {
-  for (const heldenZonen of (ps.supportZones || [])) {
-    for (const slot of (heldenZonen || [])) {
-      if ((slot || []).includes(CARD_NAME)) return true;
-    }
-  }
-  return false;
+function bereitsImSpiel(gs, pi, engine) {
+  if (engine?.kopienAnKontrolliertenHelden) return engine.kopienAnKontrolliertenHelden(pi, c => c.name === CARD_NAME) > 0;   // nach Kontrolle
+  return (gs.players[pi]?.supportZones || []).some((_, hi) => offeneSupportNamen(gs, pi, hi).includes(CARD_NAME));   // verdeckte zählen nicht
 }
 
 module.exports = {
@@ -147,10 +131,8 @@ module.exports = {
     if (!ps) return false;
     // Als Vorgabe 29.9.: gezaehlt ueber alle Helden, die der Spieler
     // kontrolliert (geliehene eingeschlossen).
-    if (engine?.kopienAnKontrolliertenHelden) {
-      if (engine.kopienAnKontrolliertenHelden(playerIdx, c => c.name === CARD_NAME) > 0) return false;
-    } else if (bereitsImSpiel(ps)) return false;
-    return ownerHasAttachableHero(ps);
+    if (bereitsImSpiel(gs, playerIdx, engine)) return false;
+    return ownerHasAttachableHero(ps) || (!!engine && attachmentHostsFor(gs, playerIdx, engine).length > 0);   // mit Tempeste Moana auch Zusatzzonen
   },
 
   // ── CPU: Confirm-Prompts pauschal bejahen (Barker-Bugklasse) ──────
@@ -170,7 +152,7 @@ module.exports = {
   },
 
   attachmentHosts(gs, pi, engine) {
-    if (bereitsImSpiel(gs.players[pi] || {})) return [];   // v1166
+    if (bereitsImSpiel(gs, pi, engine)) return [];   // v1166
     return attachmentHostsFor(gs, pi, engine);
   },
 
@@ -291,6 +273,7 @@ module.exports = {
       const target = ctx.target;
       if (!target || target.hp === undefined || target.hp <= 0) return;
       if (target === host) return;
+      if (!((ctx.amount || 0) > 0)) return;   // „would take damage": schon auf 0 gesenkt → kein Angebot
       // ★ Spielgestalter-Entscheidung 17.11.2026: kein Doppeltreffer — trifft derselbe Mehrziel-Schlag (Fireball auf den Traeger UND einen anderen Helden, Flaechenschlag) den Traeger ohnehin selbst, wird nichts auf ihn umgeleitet.
       if (engine.schlagTrifftZiel(host)) return;
       const targetOwnerIdx = engine._findHeroOwner(target);
@@ -305,7 +288,7 @@ module.exports = {
       // Traeger oben bleibt: Passiv, keine Reaktion).
       if (engine._reaktionGesperrt(ownerIdx)) return;
       // Quellen, die nicht umgeleitet werden duerfen (Acid Vial, Glasowt): keine Umleitung.
-      if (nichtUmleitbar(ctx.source, ctx.cannotBeRedirected)) return;
+      if (engine.schadenNichtUmleitbar(ctx.source, ctx.cannotBeRedirected)) return;
 
       // Prompt the controller (the player holding Tempeste).
       const heroName = target.name || 'Hero';
@@ -429,7 +412,7 @@ module.exports = {
         if (e.source?._tempesteRedirected) continue;
         if (e.amount <= 0) continue;
         // Quellen, die nicht umgeleitet werden duerfen (Acid Vial, Glasowt): keine Umleitung.
-        if (nichtUmleitbar(e.source, e.cannotBeRedirected)) continue;
+        if (engine.schadenNichtUmleitbar(e.source, e.cannotBeRedirected)) continue;
         candidate = e;
         break;
       }
@@ -457,6 +440,7 @@ module.exports = {
 
       const cappedAmount = unreduzierbar ? incoming : Math.min(DAMAGE_CAP, incoming);
       candidate.cancelled = true;
+      candidate._umgeleitet = true;
 
       engine._broadcastEvent('tempeste_redirect_strike', {
         // Animation source = PHYSICAL side (where the creature renders).

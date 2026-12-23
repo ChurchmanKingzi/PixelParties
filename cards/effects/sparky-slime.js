@@ -61,9 +61,9 @@ module.exports = {
         // Zugende-Abbau ausgenommen (`permanent`). Gegnerische Helden enden wie bisher an SEINEM Zugende.
         const eigeneSpalte = target.owner === ctx.cardOwner;
         await engine.addHeroStatus(target.owner, target.heroIdx, 'negated', {
-          appliedBy: ctx.cardOwner,
+          appliedBy: ctx.cardOwner, sourceName: ctx.cardName,
           animationType: 'electric_strike',
-          ...(eigeneSpalte ? { permanent: true, expiresAtTurn: engine.gs.turn + 2, expiresForPlayer: ctx.cardOwner, fristBeginn: true } : {}),
+          ...(eigeneSpalte ? { permanent: true, expiresAtTurn: engine.gs.turn + (engine.gs.activePlayer === ctx.cardOwner ? 2 : 1), expiresForPlayer: ctx.cardOwner, fristBeginn: true } : {}),
         });
       } else if (target.type === 'equip') {
         const inst = target.cardInstance || engine.cardInstances.find(c => c.owner === target.owner && c.zone === 'support' && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx);
@@ -76,7 +76,7 @@ module.exports = {
           // endet zu Beginn des naechsten eigenen Zuges; „counts as a negative status effect" → heilbar.
           if (engine.canApplyCreatureStatus(inst, 'negated', { name: 'Sparky Slime', owner: ctx.cardOwner })) {
             await engine.actionNegateCreature(inst, 'Sparky Slime', {
-              expiresAtTurn: engine.gs.turn + 2, expiresForPlayer: ctx.cardOwner, fristBeginn: true,   // W68a
+              expiresAtTurn: engine.gs.turn + (engine.gs.activePlayer === ctx.cardOwner ? 2 : 1), expiresForPlayer: ctx.cardOwner, fristBeginn: true,   // W68a
               buffKey: 'sparky_slime_negated', cleansable: true,
             });
           }

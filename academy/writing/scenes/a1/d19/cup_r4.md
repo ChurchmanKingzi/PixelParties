@@ -18,7 +18,7 @@ Letzte Runde, die Bubble: Kann Rowan noch in die Top 8, ist das sein Spiel. Um d
 
 ## Festgelegt
 - Duell `cup_r4`. 4 Siege = Setzplatz 2 (statt Ashton fällt raus), 3 Siege = Setzplatz 8, sonst draußen (`vars.cup_seed`).
-- Setzliste: Georgie, Gideon, Magnus, Inya, Eberhart, Fiona, Noor, Ashton. Georgie 4–0; Fiona gewinnt ihr viertes.
+- Setzliste: Georgie, Gideon, Magnus, Inya, Eberhart, Fiona, Noor, Ashton. Georgie 4–0; Fiona gewinnt ihr drittes (3–1). Sammys „Two and two“ entfällt, wenn er Rowans Gegner war.
 
 ## Ton
 Bang, dann Erlösung oder freundliche Enttäuschung.
@@ -29,9 +29,9 @@ Bang, dann Erlösung oder freundliche Enttäuschung.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (2, zusammen ~1796 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `cup_r4` — 55h-freshman-cup.js:624 · ~1375 Wörter
-- `cup_cut` — 55h-freshman-cup.js:665 · ~421 Wörter
+**Code-Szenen** (2, zusammen ~1799 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `cup_r4` — 55h-freshman-cup.js:625 · ~1378 Wörter
+- `cup_cut` — 55h-freshman-cup.js:666 · ~421 Wörter
 
 **Auslöser:**
 - Ereignis `cup_r4` → `cup_r4`, Tag 19 13:00–16:00

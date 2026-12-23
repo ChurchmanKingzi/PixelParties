@@ -123,6 +123,15 @@ scene("pippa_darkroom", { steps: [
   IF(NOT(GH), N("It is Georgie, at a towel table on Beach Day, under a borrowed hat much too big for her, laying down a card in front of two third-years.")),
   IF(NOT(GH), SAY("georgie", "\"Pippa. You said you weren't taking pictures of it.\"")),
   IF(NOT(GH), SAY("pippa", "\"I wasn't. I took one. That's different.\" She agitates the tray as if it had started it.")),
+  // „A week. Then you'll see.“ (Movie Night, Tag 11: mn_dark_pippa / mn_walk_pippa)
+  IF(F("mn_pippa_shot_by_rowan"), N("The next sheet she slides in herself, and for once she doesn't look at the tray. She looks at you, looking at it.")),
+  IF(F("mn_pippa_shot_by_rowan"), N("It is Pippa again, gray and silver, in the light of a pirate film: freckles gone to shadow, eyes on a screen you can't see, trying very hard not to look at whoever has the camera.")),
+  IF(F("mn_pippa_shot_by_rowan"), SAY("pippa", "\"That's yours. The one you took. I said a week.\" She tips the tray so that it is the right way up for you. \"Nobody's seen it. You're first. That's the rule.\"")),
+  IF(F("mn_pippa_shot_by_rowan"), SAY("georgie", "\"I've seen it.\"")),
+  IF(F("mn_pippa_shot_by_rowan"), SAY("pippa", "\"You're the clock.\"")),
+  IF(F("mn_pippa_shot_rowan"), N("The next sheet stays pale for a long time, and then it is you: blurry at the edges, sharp in the middle, lit gray from the front, at the exact second the captain lost his mask.")),
+  IF(F("mn_pippa_shot_rowan"), SAY("pippa", "\"There. A week, I said. That's your face when it isn't doing anything for anybody.\" She pegs it up herself, on the end by the door, where the light will be best. \"I like that one. I'm keeping a print. If that's all right.\"")),
+  IF(F("mn_pippa_shot_rowan"), SAY("georgie", "\"His mouth's open.\"")),
   { choice: [
     OPT("Tell her it's a good picture, and say exactly why.", [
       N("You tell her: where the light falls, what the hands are doing, the one thing in the corner you would have cropped."),
@@ -299,7 +308,7 @@ scene("inya_gid_terraces", { steps: [
     ], { hint: "Stand by her" }),
     OPT("\"Which gardener?\"", [
       SET("inya_gid_t", "ask"),
-      SAY("gideon", "\"The one with the —\" He stops. For a second he looks very slightly put out, which on Gideon is a lot. \"Well asked, Mr. Vance. I'll remember it.\""),
+      SAY("gideon", "\"The one with the —\" He stops. For a second he looks as if somebody had moved his chair. \"Well asked, Mr. Vance. I'll remember it.\""),
       AFF("gideon", 1, "Answered my question with a question"),
       LEARN("gideon_4")
     ], { hint: "Question for question" }),

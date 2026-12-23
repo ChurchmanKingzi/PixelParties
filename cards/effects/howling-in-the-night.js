@@ -28,7 +28,7 @@
 //
 //  ── WER GETROFFEN WIRD ────────────────────────────────────────────
 //  „Heroes your opponent controls" — nach KONTROLLE, nicht Besitz, und
-//  nur lebende Helden. In der ersten Runde ist der Gegner geschuetzt,
+//  nur lebende Helden (ein bis dahin Wiederbelebter bekommt den Status bei seiner Rückkehr, `gs._amzFenster`). In der ersten Runde ist der Gegner geschuetzt,
 //  dann faellt der Effekt aus (die Engine haelt den Riegel in
 //  `addHeroStatus` nicht selbst, deshalb hier).
 // ═══════════════════════════════════════════
@@ -73,7 +73,7 @@ module.exports = {
       if (gs.firstTurnProtectedPlayer === oi) return;
 
       // Bis zum Beginn des naechsten eigenen Zuges (siehe Kopf).
-      const expiresAtTurn = (gs.turn || 0) + 2;
+      const expiresAtTurn = (gs.turn || 0) + (gs.activePlayer === pi ? 2 : 1);   // im Zug des Gegners gewirkt (Magic Mirror): die Zugnummer verschiebt sich um eins
 
       // ★ W14b (Q156, Al: „Jeder Treffer zählt, auch reines Status-Zufügen") + W15a (R01-10): reine Status-Flächenzauber auf gegnerische Helden öffnen VOR dem Status
       // die „hit by"-Surprises (Booby Trap, Toxic Trap …) und die Hand-Reaktionen (Post-Target: MOE Shield, Barrier of Faith, Storm Ring …) — wie Poisoned Well und Iceage.
@@ -103,6 +103,9 @@ module.exports = {
         heroIdx: -1, zoneSlot: -1, duration: 200,
       });
       await engine._delay(700);
+
+      // Ein Hero, der bis dahin (wieder) ins Spiel kommt, ist genauso betroffen (Spielgestalter 23.12.2026) — `engine.amzFensterAufHeldAnwenden`
+      (gs._amzFenster = gs._amzFenster || []).push({ expiresAtTurn, expiresForPlayer: pi, sourceOwner: pi, status: STATUS, seite: oi, fristBeginn: true });
 
       const getroffen = [];
       const ops = gs.players[oi];

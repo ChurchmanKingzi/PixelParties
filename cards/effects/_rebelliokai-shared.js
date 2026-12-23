@@ -153,17 +153,14 @@ function deleteFromDiscardByName(engine, playerIdx, cardName, opts = {}) {
 async function payRebelliokaiCost(engine, playerIdx, cardName, opts = {}) {
   const ps = engine?.gs?.players?.[playerIdx];
   if (!ps || !cardName) return false;
-  const idx = (ps.discardPile || []).indexOf(cardName);
+  // Auch eine Prototypes, die gerade so heißt, bezahlt — gelöscht wird die gedruckte Karte. Die Ablage-Instanz räumt `takeFromPileSync` mit ab.
+  // Eine umbenannte Karte geht zuerst: die echte bleibt für die Zählung „Rebelliokai Creatures in your discard pile" liegen.
+  const { ablageNamen } = require('./_future-tech-shared');
+  const heissen = ablageNamen(engine.gs, playerIdx);
+  const umbenannt = heissen.findIndex((n, i) => n === cardName && ps.discardPile[i] !== cardName);
+  const idx = umbenannt >= 0 ? umbenannt : heissen.indexOf(cardName);
   if (idx < 0) return false;
-
-  // Untrack any tracked instance pinned to that pile slot BEFORE the
-  // splice (mirrors the synchronous helper). Keeps cardInstances clean
-  // and prevents discard-zone listeners from mis-firing for the leaving
-  // card mid-animation.
-  const orphan = engine.cardInstances.find(c =>
-    c.owner === playerIdx && c.zone === 'discard' && c.name === cardName,
-  );
-  if (orphan) engine._untrackCard(orphan.id);
+  cardName = ps.discardPile[idx];
 
   // Phase 1 — vanish from discard pile.
   // Gesperrte Entnahme (Knight of Kings [B]): Kosten NICHT bezahlt → false (A06-08).
@@ -254,7 +251,13 @@ async function promptDiscardRebelliokaiFromHand(engine, playerIdx, opts = {}) {
   return result.cardName;
 }
 
+/** Kann `pi` gerade keine Karte aus der Ablage auf die Hand nehmen (Hand-/Suchsperre wie Siege, Ablage-Ausgangssperre)? Dann gar nicht erst fragen. */
+function rueckholGesperrt(engine, pi) {
+  return !!engine.gs.players[pi]?.handLocked || !!engine._isSearchBlocked?.(pi, {}, 'discard') || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi);
+}
+
 module.exports = {
+  rueckholGesperrt,
   REBELLIOKAI_ARCHETYPE,
   DISCARD_SOURCE_TAG,
   isRebelliokaiCreature,

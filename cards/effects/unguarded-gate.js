@@ -13,6 +13,8 @@
 //      Homerun!, Escape …): das zentrale Kettenfenster (`_zentralesKettenfenster`) stellt sie als Platzhalter-Glied hin; `link.sourceOwner` sagt, wessen
 //      Karte sie abwehren würde (nur eigene zählen). SCHADENS-Negationen (`SCHADEN_NAMEN`) beantwortet die Karte immer — „any damage … targets would take".
 //    • Surprises (Flooding, Booby Trap, Spike Trap, Rolling Boulder, Frost Rune …): das „performs"-Fenster ihrer Aktivierung.
+//    • Ausgelöste „you may negate"-Passive auf dem Brett (Cool Rescuer Monia, Diamond, Elusive Hind, Priest of Tempeste …): Glied `TriggeredEffect` nach
+//      bezahlten Kosten (`engine._passivAusloesungNegiert(…, { quelle, negiert })`).
 //  Rein passive Dauer-Negationen öffnen kein Fenster; auf sie gibt es keine Antwort.
 //
 //  ── Wirkung ──
@@ -20,7 +22,7 @@
 //  Der Gegner darf selbst wieder mit Unguarded Gate antworten (die Karte steht in der Negations-Liste) — Kette auf Kette, LIFO.
 // ═══════════════════════════════════════════
 
-const { istNegationsEffekt, negiertSchaden } = require('./_negation-shared');
+const { istNegationsEffekt, negiertSchaden, wuerdeGeradeNegieren } = require('./_negation-shared');
 
 const CARD_NAME = 'Unguarded Gate';
 
@@ -38,10 +40,10 @@ module.exports = {
     if (!chain || chain.length < 1) return false;
     const letzte = chain[chain.length - 1];
     if (!letzte || letzte.negated || letzte.owner === pi) return false;           // nur der Gegner negiert „deine" Sachen
-    if (!istNegationsEffekt(letzte.cardName)) return false;
+    if (!istNegationsEffekt(letzte.cardName) || !wuerdeGeradeNegieren(engine, letzte, chain[chain.length - 2])) return false;
     // Eine gerade beschworene Kreatur (Spearman, Winged Skeleton …) negiert mit ihrer Beschwörung nichts — nur Reaktions-/Surprise-/Ausloese-Glieder.
     if (letzte.cardType === 'Creature' && letzte.isInitialCard && !letzte._zentral) return false;
-    if (negiertSchaden(letzte.cardName)) return true;                              // „any damage one or more targets would take"
+    if (letzte.negiertArt ? letzte.negiertArt === 'schaden' : negiertSchaden(letzte.cardName)) return true;                              // „any damage one or more targets would take"
     // Sonst muss es EINE EIGENE Karte/ein eigener Effekt sein, den sie negieren würde.
     const darunter = chain.length >= 2 ? chain[chain.length - 2] : null;
     if (darunter) return darunter.owner === pi;

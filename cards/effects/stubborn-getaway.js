@@ -15,6 +15,8 @@
 //      stellt sie als Platzhalter-Glied hin (`_zentral`); `link.ursache` (Engine: `_ursacheKurz`) nennt den laufenden Attack/Spell und seinen Helden.
 //    • Surprises (Flooding, Spike Trap, Aquatic Shield, Mischief Militia …): das Fenster ihrer Aktivierung (`reactsToSurpriseActivation` öffnet es auch für Surprises ohne „performs"-Fenster);
 //      `link.ursache` wie oben.
+//    • Freiwillig aktivierte Brett-Negationen (Castling, Future Tech Weathercock, Glass Wall offen, Cool Tech Jetpack, Winged Skeleton) und Umleiter (`isBoardRedirect`): ihre Auslösung ist kettbar
+//      (`_passivAusloesungNegiert`, Spielgestalter 22.12.2026 „Sollte sie"); Preis und Einmal-Limit sind vorher bezahlt und bleiben es.
 //  Nicht erfasst (kein Fenster, keine Antwort): rein passive Dauer-Senkungen und Umleitungen ohne Aktivierung (Rüstungen, Dauer-Deckel). Reaktionen von Helden-Effekten zählen nicht.
 //
 //  ── Wirkung ───────────────────────────────────────────────────────────
@@ -26,7 +28,7 @@
 //  Efeu): ein Loch öffnet sich am Boden, Erdbrocken und Efeublätter fliegen heraus, der Gang schließt sich unter Staub. Bei ~700 ms greift die Negation.
 // ═══════════════════════════════════════════
 
-const { vereiteltAttackSpell } = require('./_negation-shared');
+const { vereiteltAttackSpell, wuerdeGeradeNegieren } = require('./_negation-shared');
 const { quelleIstAttackOderSpell } = require('./_hooks');
 
 const CARD_NAME = 'Stubborn Getaway';
@@ -57,7 +59,7 @@ function meineWirkung(engine, pi, chain) {
   const u = oben?.ursache;
   if (!u || u.owner !== pi) return null;
   if (!istAttackOderSpell(engine, u.name, u.cardType)) return null;
-  return { name: u.name, heroIdx: Number.isInteger(u.heroIdx) ? u.heroIdx : -1, seite: pi };
+  return { name: u.name, heroIdx: Number.isInteger(u.heroIdx) ? u.heroIdx : -1, seite: u.seite ?? pi };
 }
 
 /** Kann der Held (oder, ohne bekannten Helden, irgendein eigener Held) diesen Spell wirken? */
@@ -92,7 +94,7 @@ module.exports = {
     if (!chain || chain.length < 1) return false;
     const oben = chain[chain.length - 1];
     if (!oben || oben.negated || oben.owner === pi || oben.fromHero) return false;     // nur der Gegner
-    if (!vereiteltAttackSpell(oben.cardName)) return false;
+    if (!vereiteltAttackSpell(oben.cardName) || !wuerdeGeradeNegieren(engine, oben, chain[chain.length - 2])) return false;
     // Eine gerade beschworene Kreatur negiert/leitet mit ihrer Beschwörung nichts um — nur Reaktions-/Surprise-Glieder.
     if (oben.cardType === 'Creature' && oben.isInitialCard && !oben._zentral && !oben.isSurpriseActivation) return false;
     const w = meineWirkung(engine, pi, chain);

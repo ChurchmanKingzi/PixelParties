@@ -43,6 +43,7 @@
 //    (`_actionMoveCardKern`, `_untrackCard`, Prüfung beim Push).
 // ═══════════════════════════════════════════
 
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const CARD_NAME = 'The White Eye';
 
 module.exports = {
@@ -86,7 +87,7 @@ module.exports = {
       const engine  = ctx._engine;
       const gs      = engine.gs;
       const pi      = ctx.cardOwner;
-      const tgtOwner = targets[0].owner;
+      const tgtOwner = engine.zielSeite(targets[0], targets[0].owner);   // „that target's CONTROLLER“ — nicht die Brettseite
       const tgtPs    = gs.players[tgtOwner];
 
       if (!tgtPs || (tgtPs.hand || []).length === 0) return;
@@ -95,7 +96,7 @@ module.exports = {
       const feld = ctx.cardHeroOwner ?? pi;   // Styx 28.9.: Brettseite des Helden
       const hero = gs.players[feld]?.heroes?.[ctx.cardHeroIdx];
       if (!hero?.name || hero.hp <= 0) return;
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       // Flash The White Eye's support zone slot
       engine._broadcastEvent('card_effect_flash', {
@@ -131,7 +132,7 @@ module.exports = {
         card: discarded,
       });
       engine._broadcastEvent('play_zone_animation', {
-        type: 'plague_smoke', owner: tgtOwner, heroIdx: targets[0].heroIdx, zoneSlot: -1,
+        type: 'plague_smoke', owner: targets[0].owner, heroIdx: targets[0].heroIdx, zoneSlot: -1,
       });
       engine.sync();
     },

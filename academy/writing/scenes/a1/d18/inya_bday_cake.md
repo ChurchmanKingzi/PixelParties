@@ -31,8 +31,8 @@ Warm, laut, komisch; Inya erträgt einen Abend lang, gefeiert zu werden.
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~1013 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `inya_bday_cake` — 55i-inya-pippa.js:86 · ~1013 Wörter
+**Code-Szenen** (1, zusammen ~1011 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `inya_bday_cake` — 55i-inya-pippa.js:86 · ~1011 Wörter
 
 **Auslöser:**
 - Ereignis `pp_inya_bday_cake` → `inya_bday_cake`, Tag 18 19:00–20:15

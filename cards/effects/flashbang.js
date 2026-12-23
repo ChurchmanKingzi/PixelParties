@@ -46,6 +46,64 @@ const CARD_NAME = 'Flashbang';
 const TARGET_KEY = 'flashbangTargetIdx';
 const ARMED_KEY  = 'flashbangArmedTurn';
 
+/** Beendet den Zug des Ziels und räumt die Karte ab — sobald dessen erste Action im scharfen Zug ausgeführt ist. */
+async function zuenden(ctx) {
+  const armedTurn = ctx.card.counters?.[ARMED_KEY];
+  const targetIdx = ctx.card.counters?.[TARGET_KEY];
+  const engine = ctx._engine;
+  const gs = engine.gs;
+
+  if (targetIdx == null) return;
+  if (armedTurn !== gs.turn) return;
+  // Only the target's own actions count.
+  if (ctx.playerIdx !== targetIdx) return;
+  // Disarm immediately so a chain of recursive onActionUsed events
+  // (e.g. additional actions, follow-up plays in the same handler)
+  // doesn't re-fire.
+  ctx.card.counters[ARMED_KEY] = -1;
+
+  // Clear the debuff flag — the trigger has fired.
+  const targetPs = gs.players[targetIdx];
+  if (targetPs) delete targetPs._flashbangedDebuff;
+
+  // Visual: short flash to show the round-ending pop. Falls back
+  // gracefully on the client if `flashbang_screen` isn't registered.
+  engine._broadcastEvent('flashbang_screen', { source: ctx.cardOwner });
+  await engine._delay(450);
+
+  // The active player must still be the target — otherwise advanceToPhase
+  // is a no-op (it gates on `playerIdx === gs.activePlayer`).
+  if (gs.activePlayer === targetIdx) {
+    // legalTransitions: MAIN1→END, ACTION→END, MAIN2→END all allowed.
+    // From START/RESOURCE the card text doesn't really apply (no actions
+    // can be taken there), so we don't bother handling those.
+    const cur = gs.currentPhase;
+    if (cur >= 2 && cur <= 4) {
+      // Blackstache: "your opponent cannot end your turn with card
+      // effects." Flashbang is fundamentally an opp-source turn-end,
+      // so this gate fully no-ops the force-advance when Blackstache
+      // is alive on the target's side. The Flashbang inst is still
+      // untracked below so the card doesn't hang around.
+      if (engine._blackstacheBlocksTurnEnd(targetIdx, { name: CARD_NAME, owner: ctx.cardOwner })) {
+        engine.log('flashbang_blocked', {
+          target: gs.players[targetIdx]?.username, reason: 'blackstache',
+        });
+      } else {
+        await engine.advanceToPhase(targetIdx, 5);
+      }
+    }
+  }
+
+  engine.log('flashbang_triggered', {
+    target: gs.players[targetIdx]?.username,
+    atPhase: gs.currentPhase,
+  });
+
+  // Untrack the instance so this Flashbang doesn't fire again.
+  engine._untrackCard(ctx.card.id);
+  engine.sync();
+}
+
 module.exports = {
   // Spielgestalter-Entscheidung 16.11.2026: trifft nur die Gegnerseite. Der Erste-Runden-Schutz des Gegners sperrt die Karte NICHT mehr (aktivierbar, die Wirkung verpufft) — die Markierung dient nur noch der CPU (`engine.nutzlosErsteRunde`: sie aktiviert sie nicht gegen den Geschuetzten).
   blockedByFirstTurnProtection: true,
@@ -103,6 +161,7 @@ module.exports = {
     // after resolve() returns. Tracking is purely for hook attachment.
     const inst = engine._trackCard(CARD_NAME, pi, 'deleted', -1, -1);
     if (!inst.counters) inst.counters = {};
+    inst.counters._nachwirkung = true;   // wirkt weiter, auch wenn der Trank selbst den Gelöscht-Stapel verlässt (The First Circle of Hell)
     inst.counters[TARGET_KEY] = oppIdx;
     // Not yet armed — only arms once the target's turn actually begins.
     inst.counters[ARMED_KEY] = -1;
@@ -158,15 +217,6 @@ module.exports = {
      * needs the broader signal.
      */
     onAnyActionResolved: async (ctx) => {
-      const armedTurn = ctx.card.counters?.[ARMED_KEY];
-      const targetIdx = ctx.card.counters?.[TARGET_KEY];
-      const engine = ctx._engine;
-      const gs = engine.gs;
-
-      if (targetIdx == null) return;
-      if (armedTurn !== gs.turn) return;
-      // Only the target's own actions count.
-      if (ctx.playerIdx !== targetIdx) return;
       // ★ Welle 13 (Al, Q133): „Nein, absolut nicht. Nur Attacks, Spells, Creatures (inklusive 'place') sowie Effekte wie Adventurousness oder
       // Zi, die explizit eine Action kosten (also auch nicht JEDER aktive Hero-Effekt!)." — `onAnyActionResolved` ist Sammelpunkt auch für Tränke
       // ('potion') und Normal-Artefakte ('artifact'), die keine Aktion sind; Heldeneffekte melden den Haken nur, wenn sie eine Aktion kosten.
@@ -174,52 +224,14 @@ module.exports = {
       // Haken nicht mehr (`engine.runHooks` hält Meldungen mit `platzieren` zentral zurück).
       if (!['attack', 'spell', 'creature', 'ability_activation', 'hero_effect'].includes(ctx.actionType)) return;
 
-      // Disarm immediately so a chain of recursive onActionUsed events
-      // (e.g. additional actions, follow-up plays in the same handler)
-      // doesn't re-fire.
-      ctx.card.counters[ARMED_KEY] = -1;
-
-      // Clear the debuff flag — the trigger has fired.
-      const targetPs = gs.players[targetIdx];
-      if (targetPs) delete targetPs._flashbangedDebuff;
-
-      // Visual: short flash to show the round-ending pop. Falls back
-      // gracefully on the client if `flashbang_screen` isn't registered.
-      engine._broadcastEvent('flashbang_screen', { source: ctx.cardOwner });
-      await engine._delay(450);
-
-      // The active player must still be the target — otherwise advanceToPhase
-      // is a no-op (it gates on `playerIdx === gs.activePlayer`).
-      if (gs.activePlayer === targetIdx) {
-        // legalTransitions: MAIN1→END, ACTION→END, MAIN2→END all allowed.
-        // From START/RESOURCE the card text doesn't really apply (no actions
-        // can be taken there), so we don't bother handling those.
-        const cur = gs.currentPhase;
-        if (cur >= 2 && cur <= 4) {
-          // Blackstache: "your opponent cannot end your turn with card
-          // effects." Flashbang is fundamentally an opp-source turn-end,
-          // so this gate fully no-ops the force-advance when Blackstache
-          // is alive on the target's side. The Flashbang inst is still
-          // untracked below so the card doesn't hang around.
-          if (engine._blackstacheBlocksTurnEnd(targetIdx, { name: CARD_NAME, owner: ctx.cardOwner })) {
-            engine.log('flashbang_blocked', {
-              target: gs.players[targetIdx]?.username, reason: 'blackstache',
-            });
-          } else {
-            await engine.advanceToPhase(targetIdx, 5);
-          }
-        }
-      }
-
-      engine.log('flashbang_triggered', {
-        target: gs.players[targetIdx]?.username,
-        atPhase: gs.currentPhase,
-      });
-
-      // Untrack the instance so this Flashbang doesn't fire again.
-      engine._untrackCard(ctx.card.id);
-      engine.sync();
+      await zuenden(ctx);
     },
+
+    /**
+     * Die erste Action wurde NEGIERT und der angebotene Ersatz (The Master's Plan, Off Duty …) nicht genommen: sie ist trotzdem ausgeführt, der Zug endet
+     * (Spielgestalter 22.12.2026). Nimmt der Spieler den Ersatz, meldet der sich über `onAnyActionResolved`.
+     */
+    onNegatedActionLost: (ctx) => zuenden(ctx),
 
     /**
      * If the target ended their turn without consuming an action (rare

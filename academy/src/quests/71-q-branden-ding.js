@@ -225,7 +225,7 @@ for (const w of Object.keys(WAITS)) {
 // ═══════════════ Anni auf ihrer Runde (Ansprechen) ═══════════════
 const ALINE = {
   L: ["\"Mr. Vance. I am reading the noticeboard. There is a flyer on it from last term.\" A pause. \"I have dated it in pencil. It is a kindness.\"",
-    "\"Mr. Vance. Every year on that shield is engraved correctly. I check in case one has changed.\" A pause. \"None has. It is restful.\""],
+    "\"Mr. Vance. Every year on that shield is engraved correctly. I check in case one has changed.\" A pause. \"None has. That is a good quarter of an hour.\""],
   C: ["\"Mr. Vance. Somebody has written a word on the league board in green.\" She does not say which word. \"It is not a color.\"",
     "\"Mr. Vance. The cube list on this board adds up. I checked anyway. Somebody should.\""]
 };

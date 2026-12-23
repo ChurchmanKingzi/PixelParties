@@ -44,7 +44,7 @@ module.exports = {
     // sac target for Hive's Crown).
     let hasSacBoardTarget = false;
     for (const inst of engine.cardInstances) {
-      if (inst.zone !== 'support') continue;
+      if (inst.zone !== 'support' || inst.faceDown) continue;
       if ((inst.controller ?? inst.owner) !== cpuIdx) continue;
       if (inst.name === 'Sparkfly Architect'
           || inst.name === 'Sparkfly Attendant'

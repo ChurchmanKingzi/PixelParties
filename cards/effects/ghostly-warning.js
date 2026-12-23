@@ -86,7 +86,7 @@ module.exports = {
     await engine._delay(600);
 
     // „Negate that Spell and delete it."
-    engine.negateChainLink(chain, targetIndex, { deleteCard: true });
+    engine.negateChainLink(chain, targetIndex, { deleteCard: true, limitBleibt: true });   // der Spell ist nur verzögert: sein „1 per game" bleibt für die Rückkehr offen
     // „At the end of your next turn …"
     vormerken(engine, {
       kind: 'ghostly', quelle: CARD_NAME, zugspieler: pi,

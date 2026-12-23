@@ -41,7 +41,7 @@
 //  dann faellt der gesamte Schaden ohne Pause dazwischen.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, heldSeite } = require('./_hooks');
 
 const CARD_NAME = 'Blind Destruction';
 const DAMAGE_JE_ARTEFAKT = 50;
@@ -54,8 +54,8 @@ function ausruestungAm(engine, pi, heroIdx) {
     if (inst.owner !== pi || inst.heroIdx !== heroIdx) continue;
     if (inst.faceDown) continue;
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-    if (!cd || !hasCardType(cd, 'Artifact')) continue;
-    if (!engine.isEquipInZone(inst.name, inst)) continue;
+    if (engine.countsAsAbilityInZone(inst.name, inst)) continue;   // Cloak of Edge: auf dem Brett nur Ability, kein Artifact
+    if (!engine.istEquipArtifact(inst) && !(cd && hasCardType(cd, 'Artifact') && engine.isEquipInZone(inst.name, inst))) continue;   // auch ein als Artifact angelegter Hero
     out.push(inst);
   }
   return out;
@@ -94,6 +94,12 @@ module.exports = {
   },
 
   /** Spielbar, sobald irgendwo ausserhalb des Wirkers Ausruestung liegt. */
+  /** „except the user": trägt nur der Wirker selbst Ausrüstung, kann ER die Karte nicht spielen. */
+  canPlayWithHero(gs, pi, heroIdx, _cd, engine) {
+    if (!engine) return true;
+    return betroffeneHelden(engine, heldSeite(gs, pi, heroIdx), heroIdx).length > 0;   // Brettseite des Wirkers (auch eines geliehenen)
+  },
+
   spellPlayCondition(gs, pi, engine) {
     if (!engine) return true;
     for (let p = 0; p < (gs.players || []).length; p++) {
@@ -114,6 +120,21 @@ module.exports = {
       const betroffen = betroffeneHelden(engine, ctx.cardHeroOwner ?? pi, casterHeroIdx);   // Als Befund 29.9.: „except the user“ = Brettseite des Wirkers
       if (betroffen.length === 0) { gs._spellCancelled = true; return; }
 
+      // Ida („never hit more than 1 target"): EIN gewählter Held statt aller (wie Cataclysm, Armageddon). Die Wahl öffnet die Reaktionsfenster selbst.
+      const wf = engine.heroFlagsLive(ctx.cardHeroOwner ?? pi, casterHeroIdx);
+      const einzel = !!wf?.forcesSingleTarget;
+      if (einzel) {
+        const t = await ctx.promptDamageTarget({
+          side: 'any', types: ['hero'], damageType: 'destruction_spell', baseDamage: DAMAGE_JE_ARTEFAKT,
+          title: CARD_NAME, description: 'Choose the 1 Hero this Spell hits.',
+          confirmLabel: '💥 Destroy!', confirmClass: 'btn-danger', cancellable: false,   // pflichtwahl: Idas Einzelziel-Wahl ist Pflicht, wie in `actionAoeHit`
+          condition: (x) => betroffen.some(e => e.pi === x.owner && e.heroIdx === x.heroIdx),
+        });
+        if (!t) return;
+        for (let i = betroffen.length - 1; i >= 0; i--) if (betroffen[i].pi !== t.owner || betroffen[i].heroIdx !== t.heroIdx) betroffen.splice(i, 1);
+        if (betroffen.length === 0) return;
+      }
+
       // Auftritt: ab hier gibt es keine Abbruchstelle mehr — der Zauber
       // laeuft ohne Zielwahl und ohne Kosten durch (Regel v736).
       await engine.showTriggeredEffect(CARD_NAME);
@@ -123,7 +144,7 @@ module.exports = {
       // Fenster (`postTargetCheck: false`), weil sie hier schon gelaufen sind — nach dem Abräumen wäre es zu spät. Negiert: nichts passiert.
       {
         const ziele = betroffen.map(e => ({ type: 'hero', owner: e.pi, heroIdx: e.heroIdx, cardName: e.hero.name }));
-        const sr = await engine.preDamageMultiTargetWindow(ctx.card, ziele, { simultan: true, damageType: 'destruction_spell' });
+        const sr = einzel ? null : await engine.preDamageMultiTargetWindow(ctx.card, ziele, { simultan: true, damageType: 'destruction_spell' });
         if (sr?.effectNegated) return;
         // Per Fenster-Immunität geschützte Helden („unaffected": Rook of Kings [B], Castling, Divine Gift of Rain …) und der Held mit „unaffected by all Spells"
         // (Black-Thorn Dragon, `heroHasSpellImmunity`): weder ihre Ausrüstung wird abgeräumt noch nehmen sie Schaden.
@@ -165,6 +186,7 @@ module.exports = {
       const _gesamt = betroffen.reduce((n, e) => n + (e.ausruestung || []).length, 0);
       engine.beginDestroyScope(_gesamt);
       try {
+        await engine.gemeinsamerAbgang(betroffen.flatMap(e => e.ausruestung || []), async () => {
         for (const eintrag of betroffen) {
           eintrag.gefallen = 0;
           for (const inst of eintrag.ausruestung) {
@@ -175,6 +197,7 @@ module.exports = {
             if (vorher === 'support' && inst.zone !== 'support') eintrag.gefallen++;
           }
         }
+        });
       } finally { engine.endDestroyScope(); }
       engine.sync();
       await engine._delay(260);

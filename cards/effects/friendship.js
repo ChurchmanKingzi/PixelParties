@@ -105,6 +105,7 @@ function setupAdditionalAction(engine, pi, heroIdx, feld = pi) {
     c.owner === feld && engine.istWirksameAbility(c) && c.heroIdx === heroIdx && c.name === 'Friendship'
   );
   if (friendshipInst) {
+    friendshipInst.counters._fsZug = engine.gs.turn;   // in diesem Zug schon gewährt (`nachSpielerwechsel`)
     // Zusagen mit dem Typ eines frueheren Helden (Compulsory Body Swap hat die Kopie umgehaengt) fallen weg — sonst gaebe die Kopie am neuen Helden
     // zwei Zusatzaktionen je Zug (alter + neuer Typ).
     for (const c of engine.cardInstances) {
@@ -136,6 +137,15 @@ module.exports = {
   disableLizbethMirror: true,
   // Buchfuehrung beim Abgang der EIGENEN Karte (Uebergabe der Zusatzaktion, s. `onCardLeaveZone`) laeuft in jedem Heldenzustand.
   bypassStatusFilterOnLeave: true,
+
+  /** Die Ability ist mitten im Zug zu einem anderen Spieler gewechselt (Compulsory Body Swap): ist er am Zug, gewährt sie ihm ihre Zusatzaktion — höchstens einmal je Zug und Karte. */
+  nachSpielerwechsel(engine, inst) {
+    const feld = inst.owner;
+    const pi = engine.heroSideOf(feld, engine.gs.players[feld]?.heroes?.[inst.heroIdx]);
+    if (engine.gs.activePlayer !== pi) return;
+    if (engine.cardInstances.some(c => c.name === 'Friendship' && c.owner === feld && c.heroIdx === inst.heroIdx && c.counters?._fsZug === engine.gs.turn)) return;
+    setupAdditionalAction(engine, pi, inst.heroIdx, feld);
+  },
 
   hooks: {
     /**

@@ -58,7 +58,7 @@ module.exports = {
     chainSource: {
       isArmed(engine, inst) {
         const hoptKey = `loyal_shepherd_revive:${inst.id}`;
-        return engine.gs.hoptUsed?.[hoptKey] !== engine.gs.turn;
+        return engine.gs.hoptUsed?.[`${hoptKey}:${inst.controller ?? inst.owner}`] !== engine.gs.turn;   // `claimHOPT` hängt den Spieler an
       },
       triggersOn(engine, tributeInst /*, sourceInst */) {
         if (tributeInst.name === CARD_NAME) return false;
@@ -113,7 +113,7 @@ module.exports = {
       // Shepherd does NOT trigger off your own sacrifices, your own
       // recoil damage, or self-damage from another Loyal.
       const src = ctx.source || {};
-      const srcOwner = src.owner ?? src.controller;
+      const srcOwner = src.controller ?? src.owner;
       if (srcOwner == null || srcOwner === pi) return;
 
       // Per-Shepherd HOPT — instance-scoped so two Shepherds in play
@@ -132,7 +132,7 @@ module.exports = {
           .filter(l => canHeroSummon(engine, pi, death.heroIdx, _db[l.name], { alsAktion: true, physOwner: feld })
             && engine.isCreatureSummonable(l.name, feld, death.heroIdx, { beschwoerer: pi }));
       if (deckLoyals.length === 0) {
-        if (gs.hoptUsed) delete gs.hoptUsed[hoptKey];
+        if (gs.hoptUsed) delete gs.hoptUsed[`${hoptKey}:${pi}`];
         return;
       }
 
@@ -147,7 +147,7 @@ module.exports = {
         cancellable: true,
       });
       if (!confirmed) {
-        if (gs.hoptUsed) delete gs.hoptUsed[hoptKey];
+        if (gs.hoptUsed) delete gs.hoptUsed[`${hoptKey}:${pi}`];
         return;
       }
 
@@ -163,24 +163,24 @@ module.exports = {
         cancellable: true,
       });
       if (!picked || picked.cancelled || !picked.cardName) {
-        if (gs.hoptUsed) delete gs.hoptUsed[hoptKey];
+        if (gs.hoptUsed) delete gs.hoptUsed[`${hoptKey}:${pi}`];
         return;
       }
       const replacementName = picked.cardName;
       if (!isLoyalCreature(replacementName, engine)) {
-        if (gs.hoptUsed) delete gs.hoptUsed[hoptKey];
+        if (gs.hoptUsed) delete gs.hoptUsed[`${hoptKey}:${pi}`];
         return;
       }
       if (baseCardName(replacementName) === baseCardName(death.name)) {   // v876
         // "Different name" guard, defensive.
-        if (gs.hoptUsed) delete gs.hoptUsed[hoptKey];
+        if (gs.hoptUsed) delete gs.hoptUsed[`${hoptKey}:${pi}`];
         return;
       }
 
       // Verify deck still has it.
       const deckIdx = ps.mainDeck.indexOf(replacementName);
       if (deckIdx < 0) {
-        if (gs.hoptUsed) delete gs.hoptUsed[hoptKey];
+        if (gs.hoptUsed) delete gs.hoptUsed[`${hoptKey}:${pi}`];
         return;
       }
 
@@ -198,12 +198,22 @@ module.exports = {
         return;
       }
 
+      // „Negate that Creature's effects until the beginning of your next turn“: schon VOR den Eintritts-Hooks (`_vorHooks`, wie Soul Shard Ka) — sonst wirkt ihr On-Summon-Effekt noch.
+      // Frist: turn+2, wenn WIR am Zug sind (sie überdauert den Gegnerzug), sonst turn+1.
+      const expiresAtTurn = gs.turn + (gs.activePlayer === pi ? 2 : 1);
       const placed = await engine.summonCreatureWithHooks(
         replacementName, feld, death.heroIdx, death.zoneSlot,
         {
           source: CARD_NAME,
           controller: pi,   // Kontrolle statt Seite (Styx 28.9.): Feldseite + Kontrolleur
           alsZusatzaktion: true,   // v1360: „summon … as an additional Action"
+          _vorHooks: async (inst) => {
+            await engine.actionNegateCreature(inst, CARD_NAME, {
+              expiresAtTurn, expiresForPlayer: pi,
+              fristBeginn: true,   // W68a: „until the beginning of your next turn"
+              selfInflicted: true,
+            });
+          },
           hookExtras: { _summonedBy: CARD_NAME, ...engine.deckHookExtras() },
         },
       );
@@ -218,19 +228,6 @@ module.exports = {
       // Standard tutor reveal + shuffle.
       engine.shuffleDeck(pi, 'main');
       engine._broadcastEvent('deck_search_add', { cardName: replacementName, playerIdx: pi });
-
-      // ── Negate the placed Creature's effects until our next turn ──
-      // expiresAtTurn / expiresForPlayer convention: turn+2 if WE'RE
-      // currently active (so it persists through opp's turn and lifts
-      // at the start of OUR next turn), turn+1 if opp is active (so it
-      // lifts when we become active for our next turn).
-      const expiresAtTurn = gs.turn + (gs.activePlayer === pi ? 2 : 1);
-      await engine.actionNegateCreature(placed.inst, CARD_NAME, {
-        expiresAtTurn,
-        expiresForPlayer: pi,
-        fristBeginn: true,   // W68a: „until the beginning of your next turn"
-        selfInflicted: true,
-      });
 
       // Reveal to opponent.
       await engine._delay(300);

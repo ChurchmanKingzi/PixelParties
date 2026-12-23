@@ -47,16 +47,7 @@ const STATUS_NAME = 'magic_silenced';
 // status-apply gate is what makes the rule actually enforced, even
 // for Heroes that wouldn't have been skipped here.
 
-/** Returns true iff the AMZ window with given expiry is still active. */
-function windowActive(gs, expiresAtTurn, expiresForPlayer) {
-  if (typeof expiresAtTurn !== 'number') return false;
-  const t = gs?.turn ?? 0;
-  if (t < expiresAtTurn) return true;
-  if (t > expiresAtTurn) return false;
-  // t === expiresAtTurn — active until the cleanup fires at the
-  // start of `expiresForPlayer`'s turn.
-  return (gs.activePlayer ?? -1) !== expiresForPlayer;
-}
+const { windowActive } = require('./_zug-fristen');
 
 /** Apply the status to one Hero with the given expiry. Idempotent —
  *  later calls with the same target overwrite (refreshes expiry). */
@@ -132,7 +123,7 @@ module.exports = {
       // + 2, expiresForPlayer = caster. Cleanup fires at the start of
       // caster's NEXT turn (turn N+2), which IS the end of opp's
       // next turn (N+1).
-      const expiresAtTurn = (gs.turn || 0) + 2;
+      const expiresAtTurn = (gs.turn || 0) + (gs.activePlayer === pi ? 2 : 3);   // im Zug des Gegners gewirkt (Magic Mirror): „your opponent's NEXT turn" ist erst der übernächste Zug
       const expiresForPlayer = pi;
 
       // ★ W15a (Al, R01-10 + Q156: „Jeder Treffer zählt, auch reines Status-Zufügen"): Fläche ohne Schaden öffnet wie ein Flächenschlag die „hit by"-Surprises
@@ -215,6 +206,8 @@ module.exports = {
 
       // Apply to every face-up support Creature, both sides.
       const allInsts = [...engine.cardInstances];
+      // Queen of Kings [B]: der Negationsschutz gilt nach dem Stand vor dem Schlag.
+      await engine.mitSchutzVorab(engine.cardInstances.filter(c => c.zone === 'support'), CARD_NAME, async () => {
       for (const inst of allInsts) {
         if (inst.zone !== 'support') continue;
         if (inst.faceDown) continue;
@@ -222,6 +215,7 @@ module.exports = {
         if (!cd || !hasCardType(cd, 'Creature')) continue;
         await applyToCreature(engine, inst, expiresAtTurn, expiresForPlayer, pi);
       }
+      });
 
       // Stamp the cast's expiry on this card instance — the
       // discard-zone listener below reads it from each AMZ in

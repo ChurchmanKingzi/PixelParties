@@ -11,9 +11,10 @@
 //  Wiring: listens on `onCardsReturnedToHand`,
 //  the same hook Siphem (the Deepsea Demon) uses.
 //  Filters:
-//    • Hand-return ownership: ctx.ownerIdx must
-//      match this Artifact's controller — "your
-//      hand" in card text.
+//    • Hand-return ownership: ctx.ownerIdx must be
+//      whoever currently controls the equipped Hero
+//      — "your hand" in card text (equipment of a
+//      Hero you took control of works for you).
 //    • Origin hero: uses ctx.fromHeroIdxs (added
 //      to the hook by _deepsea-shared.js) to
 //      restrict to creatures that left the
@@ -43,13 +44,16 @@ module.exports = {
 
       // "to your hand" — only fires when the returned cards land in
       // the Blood Moon controller's hand.
-      if (ctx.ownerIdx !== selfInst.owner) return;
+      const seite = engine.physicalSide(selfInst);                      // Brettseite des Traegers
+      const ich = engine.kontrolleurVonHeld(seite, selfInst.heroIdx);   // CARD_API: Ausruestung wirkt fuer den, der den Helden kontrolliert
+      if (ctx.ownerIdx !== ich) return;
 
       const returnedInsts = ctx.returnedInsts || [];
       if (returnedInsts.length === 0) return;
       const fromHeroIdxs = ctx.fromHeroIdxs || [];
       // Styx 28.9.: Rueckgaben von Plaetzen der Gegenspalte (geliehene
-      // Helden) tragen `fromOwners` — nur Blood Moons eigene Spalte zaehlt.
+      // Helden) tragen `fromOwners` — nur die Spalte des Traegers zaehlt
+      // (Brettseite, nicht Besitzer: er kann ein uebernommener Held sein).
       const fromOwners = ctx.fromOwners || [];
 
       const cardDB = engine._getCardDB();
@@ -66,7 +70,7 @@ module.exports = {
           ? fromHeroIdxs[i]
           : inst.heroIdx;
         if (fromHi !== selfInst.heroIdx) continue;
-        if (fromOwners[i] != null && fromOwners[i] !== selfInst.owner) continue;
+        if ((fromOwners[i] ?? ctx.ownerIdx) !== seite) continue;
         const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
         if (!cd || !hasCardType(cd, 'Creature')) continue;
         matches++;
@@ -78,7 +82,7 @@ module.exports = {
       // Auftritt links am Feld (Als Regel 21.8.: beim Ausloesen). VOR
       // der Schleife, damit mehrere Treffer aus EINEM Ausloeser die
       // Karte nur einmal zeigen.
-      await engine.announceHookActivation(CARD_NAME, selfInst.owner);
+      await engine.announceHookActivation(CARD_NAME, ich);
 
       for (let m = 0; m < matches; m++) {
         const target = await ctx.promptDamageTarget({
@@ -95,7 +99,7 @@ module.exports = {
 
         engine._broadcastEvent('play_zone_animation', {
           type: 'blood_moon_pulse',
-          owner: selfInst.owner, heroIdx: selfInst.heroIdx, zoneSlot: selfInst.zoneSlot,
+          owner: seite, heroIdx: selfInst.heroIdx, zoneSlot: selfInst.zoneSlot,
         });
         engine._broadcastEvent('play_zone_animation', {
           type: 'orbital_laser_red', owner: target.owner,
@@ -112,7 +116,7 @@ module.exports = {
         } else if (target.cardInstance) {
           await engine.actionDealCreatureDamage(
             selfInst, target.cardInstance, 50, 'artifact',
-            { sourceOwner: selfInst.owner, canBeNegated: true },
+            { sourceOwner: ich, canBeNegated: true },
           );
         }
         engine.log('blood_moon_damage', {

@@ -38,7 +38,7 @@
 //          Flag q_tobias_pages); erst damit gibt es die Übergabe-Optionen. Danach Schlaf.
 //   6→7    Übergabe ab N+1 (sieben Tage): Gesprächsoption bei Dex, Mika oder Dot. Enzo gibt Leos Deck und alles „Gefundene“ zurück
 //          (STORY.glasscase.clear). Verpasst: Tobias gibt es Dex selbst (hand = "self").
-//   7      Leo zurück (Tag ≥ H, wo Leo steht): Box mit dem Filzstift-LEO, er will sofort spielen; ohne kleinen Gigantisaur kein King
+//   7      Leo zurück (Tag ≥ H, wo Leo steht): das Deck lose, Leo zählt es in seine Box mit dem Filzstift-LEO, er will sofort spielen; ohne kleinen Gigantisaur kein King
 //          Trex. Kennt Rowan Baylees Deck: Baylee holen, er gibt Leo wortlos einen (Deck leo_trex). Optional ein Spiel ohne Einsatz.
 //   Post   Montag P (gesperrt: Dienstag; Ersatz der Tag danach) 14:00–16:45 am Campus Store: die Postanweisung, drei Zeilen („For the trip. Go on. — T.“),
 //          danach „Rest's spoken for“; am Morgen darauf (frühestens nach dem Nell-Abend, nie auf dem Pryor-Weg) liegt in Nells Dose mehr
@@ -228,15 +228,15 @@ scene("q_tobias_e2", {
     { choice: [
       OPT("\"Saw what?\"", [
         TO(`"Good answer." He sits on the step below yours, the card still in his hand, and looks at the dark where the sea is.`),
-        TO(`"Pillows are a good place for things." Level. "People look at their pillow, yeah? Never at who put it there."`),
+        TO(`"Pillows are a good place for things." He looks at the dark window, not at you. "People look at their pillow, yeah? Never at who put it there."`),
         N("He gets up, goes back round the corner of Bungalow 5, and comes back a minute later with nothing in his hands at all."),
         SET("q_tobias_e2", "quiet"), AFF(ID, 2, "Kept his mouth shut")
       ], { hint: "Keep his secret" }),
       OPT("\"Next time, take me.\"", [
-        TO(`"Next time's now." From his jacket he takes a card in a clean sleeve and holds it out. "Bunk by the door. Pillow. Don't read the name, then it ain't your business."`),
-        N("Bungalow 5's back window is open a hand's width. It's easier than it should be. Slow breathing in the dark, and somebody talking about horses in his sleep. The bunk by the door. You put the card on the pillow, face down, and come out the way you went in."),
+        TO(`"Next time's now." From his jacket he takes a card in a clean sleeve and holds it out. "Bunk along the back wall. Pillow. Don't read the name, then it ain't your business."`),
+        N("Bungalow 5's back window is open a hand's width. It's easier than it should be. Slow breathing in the dark, and somebody talking about horses in his sleep. By the door, a made-up bed with a coil of rope on it and nobody in it. You put the card on the pillow at the back, face down, and come out the way you went in."),
         TO(`"Never made the floor creak once." Something close to approval. "Somebody taught you something, Vance."`),
-        TO(`"Pillows are a good place for things." Level. "People look at their pillow, yeah? Never at who put it there."`),
+        TO(`"Pillows are a good place for things." He looks at the dark window, not at you. "People look at their pillow, yeah? Never at who put it there."`),
         SET("q_tobias_e2", "helped"), AFF(ID, 3, "Lent a hand, once")
       ], { hint: "Lend a hand" }),
       OPT("\"Whose card is that?\"", [
@@ -277,7 +277,7 @@ const LETTER = "*…and Year 11 are going to the castle at Harlow for three days
 const PLAN_LINES = [
   TO((s) => `"${CAP(WHEN(s, D(s, "A")))}, ferry wants hands at seven. Abel pays thirty a head, cash, no mither. After, Ox wants crates shifting at the fish market. Sunday morning, the Kalloways' nets."`, { when: NOT(SUNV) }),
   // Sonntagsfassung (O-303): Samstag gesperrt, die Fähre fährt sonntags nicht
-  TO((s) => `"Saturday's took, and the ferry ain't running Sundays." Level. "${CAP(WHEN(s, D(s, "A")))}, eight, the Kalloways' nets on the quay, yeah? After, them sisters want hands for the mending on the green."`, { when: SUNV }),
+  TO((s) => `"Saturday's took, and the ferry ain't running Sundays." He's got it all on his fingers. "${CAP(WHEN(s, D(s, "A")))}, eight, the Kalloways' nets on the quay, yeah? After, them sisters want hands for the mending on the green."`, { when: SUNV }),
   TO((s) => `"Fifty quid's a hundred of your coins at Cati's window. Post goes ${POSTWORD(s)}." He counts it on his fingers, which he doesn't need to. "Forty I sent her already this month. Post won't take more than a hundred quid a month off nobody. Trip and a bit over, so fifty it is, yeah?"`),
   { choice: [
     OPT("\"Seven, Saturday. I'll be there.\"", [TO(`"Wear something you don't mind smelling of fish." A pause. "Cheers, Vance."`), AFF(ID, 1, "Said he'd come")], { when: NOT(SUNV) }),
@@ -384,8 +384,8 @@ scene("q_tobias_ferry", {
     { goto: "fish_market", travel: 15 },
     { show: ["tobias", "tomasz"] },
     OX(`"Two of you! I asked for one. One is plenty. Two is a crowd and a crowd is a market and I am the only market here." He points at a wall of empty crates. "Those to the smokehouse cart. Stacked. Not thrown. Last boy threw."`),
-    TO(`"Ain't never thrown nothing in my life." Level. "Stacked, you said."`),
-    N("Ninety crates, wet and slick with scales. Tobias stacks them in a pattern you only notice halfway through, so that the cart takes eleven more than it was built for."),
+    TO(`"Ain't never thrown nothing in my life." He rolls his sleeves up, two turns each. "Stacked, you said."`),
+    N("Ninety crates, wet and slick with scales. Tobias stacks them in a pattern you only notice halfway through, so that the cart takes ten more than it was built for."),
     OX(`"Twenty each." He pays, then frowns at the cart. "That's too many crates for that cart. That cart takes eighty. Who told you that cart takes more than eighty?"`),
     TO(`"Nobody. It never said it couldn't."`),
     { coins: 20 }, EARN(20),
@@ -401,7 +401,7 @@ const LEO_STORY = [
   { show: ["leo", "luz"] },
   N("The boy has a bandage on his nose and an empty deck box in both hands. On its lid, in thick felt pen, somebody has written LEO. Further down the quay a man with a broom sweeps the same flagstone three times and keeps looking over at them."),
   { choice: [
-    OPT("Go and sit by them.", [N("You sit on the wall, one stone along. Nobody tells you to go away, which with nine-year-olds is a kind of invitation.")]),
+    OPT("Go and sit by them.", [N("You sit on the wall, one stone along. Nobody tells you to go away. The girl moves the bandage tin over to make room.")]),
     OPT("\"Everything all right?\"", [N("The boy shakes his head without looking up. The girl looks at you hard, as if deciding whether you count.")])
   ] },
   LU(`"I'm Luz. He's Leo. It says on the box." She says it as if you're slow. "Ruiz. We're twins. I'm older."`, { when: (s) => !MET_("leo")(s) && !MET_("luz")(s) }),
@@ -427,7 +427,7 @@ scene("q_tobias_nets", {
     N("Sunday morning, the harbor still gray and smelling of last night's tide. The Kalloway sisters' nets come off two boats in sodden heaps, and every heap has to go up the steps and along the quay to the green before the sisters sit down to mend."),
     AD(`"Two strong backs. Good. Our father had three, and that was in nineteen fifty-three." Her sister, from the boat, says fifty-two. "Fifty-THREE. The year of the big ice. Lift from the knees."`),
     // Fähre verpasst, Netze nicht: Tobias sagt es hier statt beim nächsten Ansprechen (q_tobias_missed1 gilt nur auf Stufe 1)
-    { when: (s) => V(s, "q_tobias_r1") === "alone" && NF("q_tobias_missed1_told")(s), ...TO(`"Ferry and Ox, I done on my own yesterday. Fifty." Level, no blame in it. "Grab the other end, yeah?"`) },
+    { when: (s) => V(s, "q_tobias_r1") === "alone" && NF("q_tobias_missed1_told")(s), ...TO(`"Ferry and Ox, I done on my own yesterday. Fifty." He nods at the net. "Grab the other end, yeah?"`) },
     { when: (s) => V(s, "q_tobias_r1") === "alone", flag: "q_tobias_missed1_told" },
     N("A wet net is the heaviest thing in the world that isn't a piano. Tobias takes the end with the floats on it, because the floats catch on everything, and doesn't mention it."),
     ...LEO_STORY,
@@ -534,7 +534,7 @@ scene("q_tobias_stand", {
 scene("q_tobias_stand_told", {
   steps: [
     { show: "tobias" },
-    TO(`"Had a look in the bloke's glass on my own." Level. "Back row, middle. King Trex, Qinglong, the big Demon. Little L on one sleeve. Kid's writing."`),
+    TO(`"Had a look in the bloke's glass on my own." Hands in his pockets, eyes on the door. "Back row, middle. King Trex, Qinglong, the big Demon. Little L on one sleeve. Kid's writing."`),
     TO((s) => `"Bloke sells them by post in between markets. So it ain't got long. ${CAP(WHEN(s, D(s, "T")))}, we walk where the kid walked. Quay, in the morning, yeah?"`),
     LEARN("enzo_x_q_monsters"), { flag: "q_tobias_stand_told" },
     { talk: true, time: 2 }
@@ -554,8 +554,8 @@ const DEDUCE = [
       { time: 30 }, { flag: "q_tobias_wrong" }, { flag: "q_tobias_w1" }
     ], { when: NF("q_tobias_w1"), goto: "deduce" }),
     OPT("\"Somebody off the boats.\"", [
-      TO(`"Boats was out at half nine. Every one of them." He doesn't even have to think about it. "Fishermen don't nick decks off the wall, Vance, they're at sea."`),
-      N("You count the boats off in your head anyway, every mooring you can remember. He's right, and it takes half an hour to prove it to yourself."),
+      TO(`"Two boats was in at half nine, yeah?" He doesn't even have to think about it. "Both crews was stood round Bram's bread with their hands full, and it was them twins handing it out. Never had a hand free between them, Vance."`),
+      N("You go through both crews in your head anyway, man by man and loaf by loaf. He's right, and it takes half an hour to prove it to yourself."),
       { time: 30 }, { flag: "q_tobias_wrong" }, { flag: "q_tobias_w2" }
     ], { when: NF("q_tobias_w2"), goto: "deduce" }),
     OPT("\"The girl who lives over the net loft.\"", [
@@ -736,7 +736,7 @@ scene("q_tobias_yard", {
     { run: (s) => { const l = LK.last(s); if (l && l.min) s.minutes = Math.max(s.minutes, Math.min(l.min, MIN(23, 55))); } },
     N("Outside, the air is cold and smells of tar. Tobias snaps the padlock shut behind you, tries it twice exactly the way Enzo did, and wipes it with his sleeve."),
     { when: (s) => LK.proof(s) === 2, ...TO(`"Leo's page and the kid's pennies. That's enough to hang a man's reputation on." He folds the copies into his jacket. "Clean job, Vance."`) },
-    { when: (s) => LK.proof(s) === 1, ...TO(`"Half of what we want." Level. "It'll do, if the right bloke reads it out loud. Thin ain't the same as nothing."`) },
+    { when: (s) => LK.proof(s) === 1, ...TO(`"Half of what we want." He folds the page small. "It'll do, if the right bloke reads it out loud. Thin ain't the same as nothing."`) },
     { when: (s) => LK.proof(s) === 0, ...TO(`"Nothing we can use." No blame in it. "I'll go back tomorrow night. On my own. Quicker, and nobody to mind."`) },
     { when: (s) => LK.proof(s) === 0, flag: "q_tobias_proof_again" },
     { when: (s) => LK.proof(s) > 0, flag: "q_tobias_pages" },
@@ -818,19 +818,19 @@ scene("q_tobias_hand_dot", {
 scene("q_tobias_leo_back", {
   steps: [
     SET("q_tobias_leo_back", "with"), SET("q_tobias_leo_t", (s) => s.day * 1440 + s.minutes),
-    N("Tobias catches you up before you've said a word, a deck box under his arm, and nods at the twins."),
+    N("Tobias catches you up before you've said a word, a deck in one fist with two rubber bands round it, and nods at the twins."),
     { show: ["tobias", "leo", "luz"] },
-    N("Leo sees you first, and then he sees the box in Tobias's hand, the box with LEO on it in felt pen, and he stops being a person and becomes a noise."),
+    N("Leo sees you first, and then he sees what's in Tobias's hand, and the dinosaur on the top card, and he stops being a person and becomes a noise."),
     LE(`"That's MY—"`),
-    LU(`"—that's his BOX, that's his actual box, Leo, open it, open it—"`),
-    N("Everything is there. King Trex and King Trex, the Qinglong, the big Demon, fifty-six others."),
+    LU(`"—that's his DECK, that's his actual deck, Leo, count it, count it—"`),
+    N("Out of Leo's jacket comes the empty box with LEO on it in felt pen. He counts the cards back into it out loud. Everything is there. King Trex and King Trex, the Qinglong, the big Demon, fifty-six others."),
     N("Tobias puts the blue marble in last, on top, without a word.", { when: (s) => !((s.items || {})["Leo's Blue Marble"] > 0) }),
     N("Tobias looks at you. You put the blue marble in last, on top, and he gives you a look that might be approval.", { when: (s) => (s.items || {})["Leo's Blue Marble"] > 0 }),
     { when: (s) => (s.items || {})["Leo's Blue Marble"] > 0, item: "Leo's Blue Marble", n: -1 },
     LE(`"Play me. Right now. Here." He's already shuffling, badly, with both hands. "I'm going to summon King Trex and—"`),
     LU(`"—and you can't, because you need a little Gigantisaur first and you haven't GOT one."`),
     LE(`"…I haven't got one."`),
-    TO(`"Ain't got a small one to feed the big one?" Level, almost gentle. "That's the whole problem with big ones, son. Never come on their own."`),
+    TO(`"Ain't got a small one to feed the big one?" It comes out almost gentle. "That's the whole problem with big ones, kid. Never come on their own."`),
     { choice: [
       OPT("\"Hang on. I know somebody.\" Go and fetch Baylee.", [
         N("Baylee is easier to find than you expect, and harder to explain things to. You say 'nine-year-old', 'Gigantisaur' and 'King Trex', and he gets up before you've finished."),
@@ -855,7 +855,7 @@ scene("q_tobias_leo_back", {
       OPT("\"Another day. Go and show your dad.\"", [N("They go off at a run, the box held between them like a trophy, the way you'd carry something that might still get away.")])
     ] },
     AFF("leo", 3, "Got his deck back"), AFF("luz", 2, "Got his deck back"),
-    NOTE("leo", "Got his deck back, in the box with LEO on it, and his blue marble too."),
+    NOTE("leo", "Got his deck back, counted it into the box with LEO on it, and his blue marble too."),
     { when: F("q_tobias_baylee"), ...NOTE("leo", "Baylee gave him a Gigantisaur Triceras without a word, so his King Trex can come out.") },
     { when: F("q_tobias_baylee"), ...LEARN("baylee_x_q_gave_leo") },
     TO(`"Kid's sorted." He watches them go. "That's one."`),
@@ -932,7 +932,7 @@ scene("q_tobias_form", {
   steps: [
     { flag: "q_tobias_form" },
     N("You put your hand in your jacket pocket for your coins. They're where they should be, all of them; you check."),
-    N("Next to them is something that wasn't there this morning: a small brass key on a loop of tarred string, warm from your pocket. A cheap key. The kind that comes with a cheap green cash box."),
+    N("Next to them is something that wasn't there this morning: a small brass key on a loop of tarred string, warm from your pocket. A cheap key, the kind that comes with a cheap green cash box, but new, and bright at the teeth. It has never been in a lock. He's cut a copy, just to show he could."),
     { think: "He never even brushed past me. Did he?" },
     { item: KEY },
     LEARN("tobias_x_q_key"),
@@ -945,7 +945,7 @@ scene("q_tobias_form", {
 scene("q_tobias_missed1", {
   steps: [
     { show: "tobias" },
-    TO((s) => `"Vance. Ferry and Ox, Saturday. Did it on my own. Fifty." Level, no blame in it. "You was busy, yeah? Nets is ${WHEN(s, NETDAY(s))}, eight, on the quay. If you're about."`),
+    TO((s) => `"Vance. Ferry and Ox, Saturday. Did it on my own. Fifty." He says it like the time of day. "You was busy, yeah? Nets is ${WHEN(s, NETDAY(s))}, eight, on the quay. If you're about."`),
     { flag: "q_tobias_missed1_told" },
     { talk: true, time: 1 }
   ]
@@ -953,7 +953,7 @@ scene("q_tobias_missed1", {
 scene("q_tobias_found_told", {
   steps: [
     { show: "tobias" },
-    TO(`"Vance. Walked it on my own, the quay and the baker and back." Level. "Kid who brung it to the bloke lives over the net loft. Twelve. Fairweather."`),
+    TO(`"Vance. Walked it on my own, the quay and the baker and back." He looks over his shoulder before he goes on. "Kid who brung it to the bloke lives over the net loft. Twelve. Fairweather."`),
     TO((s) => `"Dusk, ${WHEN(s, D(s, "N"))}, foot of the net-loft stair. She comes home at dusk, yeah? Nobody gets cornered. You coming?"`),
     LEARN("nell_x_q_three_coins"), { flag: "q_tobias_found_told" },
     { talk: true, time: 2 }
@@ -963,7 +963,7 @@ scene("q_tobias_found_told", {
 scene("q_tobias_pages_told", {
   steps: [
     { show: "tobias" },
-    TO(`"Vance. Waited by the wall till gone eleven. You never came, so I went in on my own." Level, no blame in it.`, { when: F("q_tobias_proof_alone") }),
+    TO(`"Vance. Waited by the wall till gone eleven. You never came, so I went in on my own." He shrugs, one shoulder.`, { when: F("q_tobias_proof_alone") }),
     TO(`"Went back on my own, like I said. Lamp low, in and out before the bloke's round."`, { when: (s) => NF("q_tobias_proof_alone")(s) && F("q_tobias_proof_again")(s) }),
     N("He hands you two pages folded in four, copied out in leaning capitals: a sixty-card deck for three coins, and under it the monsters, one by one, each with the price Enzo sells it for. Every N. on them has a hard black bar through it."),
     TO(`"Never took nothing, and nobody's name's in it." He looks at you. "Copy wants reading by somebody the quay listens to. Dex, or the girl in his shop, or Pryor. Your pick, Vance."`),
@@ -980,7 +980,7 @@ const LOANBACK = [
 scene("q_tobias_lapsed_talk", {
   steps: [
     { show: "tobias" },
-    TO(`"Vance." A nod. "Sorted it. The kid's got his box back, and the bloke with the sunglasses had a boring conversation. Keeley's got her trip."`),
+    TO(`"Vance." A nod. "Sorted it. The kid's got his deck back, and the bloke with the sunglasses had a boring conversation. Keeley's got her trip."`),
     TO(`"You was busy. Ain't nothing owed either way, yeah?"`, { when: NOT(OWED) }),
     TO(`"You was busy. Ain't nothing owed now, neither."`, { when: OWED }),
     ...LOANBACK,
@@ -994,14 +994,31 @@ scene("q_tobias_cold_talk", {
   steps: [
     { show: "tobias" },
     TO(`"Vance." A nod. Nothing else. He looks past you at something that isn't there.`),
+    // Keeley: einmal, sobald sein Geld wirklich weg ist (POSTDAY); ohne Wärme
+    { when: (s) => V(s, "q_tobias_post") === "alone" && D(s, "P") && s.day > D(s, "P") && NF("q_tobias_cold_said")(s), ...TO(`"Keeley's money's gone, since you never asked. Done it on my own." He's already looking somewhere else.`) },
+    { when: (s) => V(s, "q_tobias_post") === "alone" && D(s, "P") && s.day > D(s, "P"), flag: "q_tobias_cold_said" },
     ...LOANBACK,
     { talk: true, time: 1 }
+  ]
+});
+// Pryor-Weg: Leo hat sein Deck zurück, auf dem Dienstweg (einmal, beim Ansprechen)
+scene("q_tobias_leo_pryor", {
+  steps: [
+    { show: ["leo", "luz"] },
+    LE(`"I got it BACK." The box with LEO on it is under his arm, and he isn't letting go of it to show you. "The policewoman gave it back. In an ENVELOPE. With a FORM."`),
+    LU(`"—and he had to SIGN for it, and he's nine, so Mom had to sign for him signing—"`),
+    LE(`"Sixty cards and a marble. She'd counted. It says so on the form. 'Marble, blue, one.'"`, { when: F("q_tobias_c_stair") }),
+    LE(`"Sixty cards. She'd counted. It says so on the form."`, { when: NF("q_tobias_c_stair") }),
+    LU(`"She won't say who had it. She said it's 'dealt with'." Luz looks up the row, at the stairs over the net loft, and then at you. "Nell doesn't come and sit on the wall anymore."`),
+    { think: "The deck's back. Everybody did exactly what the form said. I still look at my shoes." },
+    { flag: "q_tobias_leo_pryor" },
+    { talk: true, time: 2 }
   ]
 });
 scene("q_tobias_owed", {
   steps: [
     { show: "tobias" },
-    TO(`"Vance. Post's gone off without you. Fifty, for the trip." Level. "Owe you ten, yeah?"`),
+    TO(`"Vance. Post's gone off without you. Fifty, for the trip." He counts it into your palm, coin by coin. "Owe you ten, yeah?"`),
     ...LOANBACK,
     { talk: true, time: 1 }
   ]
@@ -1030,7 +1047,8 @@ STORY.talkMood.push(
   { id: ID, when: (s) => !!s && V(s, "q_tobias_post") === "alone" && OWED(s) && (!V(s, "q_tobias_cold") || s.day > V(s, "q_tobias_cold") + 7) && NF("q_tobias_lapsed")(s), scene: "q_tobias_owed" },
   { id: "nell", when: (s) => !!s && GC.filled(s) > 0 && NF("q_tobias_nell_tin")(s), scene: "q_tobias_nell_tin" },
   // Leo bekommt sein Deck, wo Rowan ihn trifft (Tobias holt Rowan ein); dazu das Ereignis an Hafen und Main Street
-  { id: "leo", when: (s) => !!s && LEO_READY(s), scene: "q_tobias_leo_back" }
+  { id: "leo", when: (s) => !!s && LEO_READY(s), scene: "q_tobias_leo_back" },
+  { id: "leo", when: (s) => !!s && V(s, "q_tobias_leo_back") === "pryor" && s.day >= V(s, "q_tobias_cold") + 2 && NF("q_tobias_leo_pryor")(s), scene: "q_tobias_leo_pryor" }
 );
 
 // ═══════════════ Gesprächsoptionen ═══════════════
@@ -1048,7 +1066,7 @@ const REMIND = (s) => {
   if (st === 6 && !F("q_tobias_pages")(s)) return `"Going back to the bloke's shed on my own tonight. Quicker, and nobody to mind."`;
   if (st === 6) return `"Copy wants reading by somebody the quay listens to. Dex, or the girl in his shop, or Pryor. Your pick, Vance."`;
   if (st === 7 && !V(s, "q_tobias_post")) return `"Post, ${WHEN(s, D(s, "P"))}, Cati's window. After your classes. I need your hand for the writing."`;
-  if (st === 7) return `"Kid's box wants handing back. He's about town of a weekend, him and his sister."`;
+  if (st === 7) return `"Kid's deck wants handing back. He's about town of a weekend, him and his sister."`;
   return null;
 };
 OPTS.tobias = [

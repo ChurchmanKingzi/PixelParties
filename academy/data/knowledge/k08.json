@@ -783,7 +783,7 @@
   "mikoto_x_nice_list": {
    "who": "mikoto",
    "cat": "habit",
-   "text": "He keeps a 'nice list' of things that went well, in ink.",
+   "text": "The back of his notebook is a 'nice list' of things that went well, in ink, with a page for each person; he reads it every night. The front is a list of things that might go wrong.",
    "deep": false
   },
   "rowan_x_georgie_egg": {
@@ -6609,7 +6609,7 @@
    "a": "freddie",
    "b": "teobalt",
    "delta": 2,
-   "why": "He sat on the beach nine mornings timing her",
+   "why": "He sat on the beach every morning timing her",
    "scene": "tf_coda",
    "file": "44-teobalt-freddie.js",
    "day": 12,

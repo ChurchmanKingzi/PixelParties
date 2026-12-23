@@ -558,7 +558,7 @@ test('Scan: jeder Zweitaktions-Zuschlag hängt am gemeinsamen Halten/Verpuffen',
 });
 
 test('Scan: Effekt-Zusatzaktionen (Guss/Beschwörung „as an additional Action") gehen durch ein Tor', () => {
-  const tore = /zusatzaktionGesperrt|kannSofortWirken|effektGussErlaubt|eligibleSummonZones|zusatzaktionVorbuchen/;
+  const tore = /zusatzaktionGesperrt|kannSofortWirken|effektGussErlaubt|eligibleSummonZones|zusatzaktionVorbuchen|heroActionLocked/;   // `heroActionLocked` (_summon-eligibility) fragt `zusatzaktionGesperrt`
   const erlaubt = {
     'hipdall-protector-of-coolness.js': 'Coolness-Stack: gesperrt zentral in `engine.actionPlayTopOfCoolnessStack`',
   };

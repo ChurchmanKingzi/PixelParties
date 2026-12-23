@@ -99,7 +99,7 @@ async function fireSkullDamage(ctx, deleted) {
 
   const engine = ctx._engine;
   const gs = engine.gs;
-  const ownerIdx = ctx.cardOwner;
+  const ownerIdx = ctx.playerIdx ?? ctx.cardOwner;   // „When YOU discard or delete this card from your hand": wer abwirft — auch bei einer gestohlenen Karte (Glass of Marbles, Mean Cute Cat)
   const ps = gs.players[ownerIdx];
   if (!ps) return;
 

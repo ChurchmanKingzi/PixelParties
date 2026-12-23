@@ -94,6 +94,7 @@ async function loeseAus(engine, pi, name, opts = {}) {
 function zonenFuer(engine, pi, feld, heroIdx, name) {
   const hero = engine.gs.players[feld]?.heroes?.[heroIdx];
   if (!hero?.name || !(hero.hp > 0)) return [];
+  if (engine.gs.players[pi]?.summonLocked) return [];   // „You cannot summon Creatures for the rest of the turn" (Lone Survivor …)
   const out = [];
   const teilbar = teilbareSlots(engine, pi, feld, heroIdx, name);
   for (const slotIdx of teilbar) out.push({ heroIdx, slotIdx, label: `${hero.name} — Slot ${slotIdx + 1} (shared)`, shared: true, ...(feld !== pi ? { owner: feld } : {}) });

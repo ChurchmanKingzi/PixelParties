@@ -37,13 +37,13 @@ module.exports = {
   //     this protector to the original-owner's deleted pile.
   lethalProtection: {
     priority: 0,
-    appliesTo(engine, { target, source, type, amount, targetOwner }) {
+    appliesTo(engine, { target, source, type, amount, targetOwner, heroIdx }) {
       if (amount < target.hp) return false;
-      const dmgSrcOwner = source?.owner ?? source?.controller ?? -1;
-      const isOpponentDamage = dmgSrcOwner >= 0 && dmgSrcOwner !== targetOwner;
+      const dmgSrcOwner = source?.controller ?? source?.owner ?? -1;
+      const isOpponentDamage = dmgSrcOwner >= 0 && dmgSrcOwner !== engine.kontrolleurVonHeld(targetOwner, heroIdx);   // „opponent" des Kontrolleurs, nicht der Brettseite
       const isStatusDamage = dmgSrcOwner < 0 && (
         type === 'fire' || type === 'poison'
-        || source?.name === 'Burn' || source?.name === 'Poison'
+        || ['Burn', 'Poison', 'Bleed'].includes(source?.name)
       );
       return isOpponentDamage || isStatusDamage;
     },

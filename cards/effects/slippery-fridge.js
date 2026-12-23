@@ -256,9 +256,9 @@ module.exports = {
       for (const z of heldenZiele) {
         for (const si of z.freie) {
           destTargets.push({
-            id: `equip-${equipOwner}-${z.heroIdx}-${si}`,
+            id: `equip-${z.seite}-${z.heroIdx}-${si}`,
             type: 'equip',
-            owner: equipOwner,
+            owner: z.seite,
             heroIdx: z.heroIdx,
             slotIdx: si,
             cardName: '',
@@ -267,9 +267,9 @@ module.exports = {
         }
         // Also allow clicking the hero directly (auto-picks first free slot)
         destTargets.push({
-          id: `hero-${equipOwner}-${z.heroIdx}`,
+          id: `hero-${z.seite}-${z.heroIdx}`,
           type: 'hero',
-          owner: equipOwner,
+          owner: z.seite,
           heroIdx: z.heroIdx,
           cardName: z.hero.name,
         });
@@ -300,12 +300,12 @@ module.exports = {
         destSlot = dest.slotIdx;
       } else {
         destHeroIdx = dest.heroIdx;
-        const freeZones = umhaengFreieZonen(engine, equipOwner, destHeroIdx, { cardName: inst.name, instId: inst.id, wirdFrei, reserviert });
+        const freeZones = umhaengFreieZonen(engine, dest.owner, destHeroIdx, { cardName: inst.name, instId: inst.id, wirdFrei, reserviert });
         if (freeZones.length === 0) continue;
         destSlot = freeZones[0];
       }
-      reserviert.add(`${equipOwner}:${destHeroIdx}:${destSlot}`);
-      plan.push({ inst, owner: equipOwner, srcHeroIdx, srcSlot, destHeroIdx, destSlot });
+      reserviert.add(`${dest.owner}:${destHeroIdx}:${destSlot}`);
+      plan.push({ inst, owner: equipOwner, srcHeroIdx, srcSlot, destOwner: dest.owner, destHeroIdx, destSlot });
     }
 
     if (plan.length === 0) return true; // Fizzle

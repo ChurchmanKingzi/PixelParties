@@ -12,6 +12,7 @@
 //  Beato CANNOT be cheat-ascended.
 // ═══════════════════════════════════════════
 
+const { frostStumm, baseCardName } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const REQUIRED_SCHOOLS = [
   { school: 'Destruction Magic', color: '#ff4444' },
   { school: 'Decay Magic',      color: '#aa44ff' },
@@ -20,6 +21,7 @@ const REQUIRED_SCHOOLS = [
   { school: 'Summoning Magic',  color: '#44ff88' },
 ];
 
+const CARD_NAME = 'Beato, the Butterfly Witch';
 const ASCENSION_TARGET = 'Beato, the Eternal Butterfly';
 
 /** Initialize orbs on a hero object. */
@@ -112,8 +114,8 @@ module.exports = {
       if (!hero) return;
       // Level 1 bypass flag (for client-side rendering)
       hero.bypassLevelReq = { maxLevel: 1, types: ['Spell', 'Creature'] };
-      // Ascension orb tracking
-      initOrbs(hero);
+      // Ascension orb tracking — nur für die Witch selbst (oder ihre angenommene Gestalt): wer nur ihren Effekt gewinnt (Dangerous Knowledge), steigt nicht „from Beato" auf.
+      if (baseCardName(hero.name) === CARD_NAME) initOrbs(hero);
     },
 
     /**
@@ -152,7 +154,7 @@ module.exports = {
       const hero = ctx.attachedHero;
       if (!hero?.ascensionOrbs || hero.ascensionReady) return;
       // Guard against incapacitation (undoes the module-wide bypassStatusFilter)
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
       // Get spell school from the resolved spell/attack
       const cd = ctx.spellCardData;
       if (!cd) return;
@@ -165,23 +167,21 @@ module.exports = {
     },
 
     /**
-     * Track creature spell schools when a creature enters the board
-     * under this Beato's hero slot.
+     * Creatures: „after USING all 5 Spell Schools" — gezählt wird jede Beschwörung, die Beato als Action ausführt (Haupt- UND Zusatzaktion, z. B. Aggressive Town Guard)
+     * oder als Reaction; eine per Effekt platzierte bzw. ins Feld geholte Creature zählt nicht (Spielgestalter 23.12.2026).
      */
-    onCardEnterZone: (ctx) => {
-      if (ctx.toZone !== 'support') return;
-      if (ctx.toHeroIdx !== ctx.cardHeroIdx) return;
-      const entering = ctx.enteringCard;
-      if (!entering) return;
-      // Only count if Beato's owner summoned it
-      if (entering.owner !== ctx.cardOriginalOwner) return;
+    onReactionResolved: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),
+    onAnyActionResolved: (ctx) => {
+      if (ctx.actionType !== 'creature' || ctx.platzieren) return;
+      if (ctx.heroIdx !== ctx.cardHeroIdx) return;
+      if ((ctx.heroOwner ?? ctx.playerIdx) !== (ctx.cardHeroOwner ?? ctx.cardOriginalOwner)) return;
       const hero = ctx.attachedHero;
       if (!hero?.ascensionOrbs || hero.ascensionReady) return;
       // Guard against incapacitation (undoes the module-wide bypassStatusFilter)
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
       // Look up creature's spell school
       const cardDB = ctx._engine._getCardDB();
-      const cd = cardDB[entering.name];
+      const cd = cardDB[ctx.playedCardName];
       if (!cd || cd.cardType !== 'Creature') return;
       let changed = false;
       if (cd.spellSchool1) changed = tryCollectSchool(hero, cd.spellSchool1) || changed;

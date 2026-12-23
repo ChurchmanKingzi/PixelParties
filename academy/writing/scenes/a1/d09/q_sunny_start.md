@@ -33,7 +33,7 @@ Sunnys Tempo, das an einer einzigen Zahl stockt. Komik der Lüge, dann Ernst ohn
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~592 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `q_sunny_start` — 71-q-sunny.js:228 · ~592 Wörter
+- `q_sunny_start` — 71-q-sunny.js:230 · ~592 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_sunny_start` → `q_sunny_start` 05:45–06:30
@@ -49,7 +49,7 @@ Sunnys Tempo, das an einer einzigen Zahl stockt. Komik der Lüge, dann Ernst ohn
   - „Say nothing. Eat your eggs.“
 - Auswahl
   - „"Deal. And no more swimming it alone."“ → Affection sunny +1 (Made me promise)
-  - „"I can't row."“ → Affection sunny +1 (Told me straight)
+  - „"I can't row."“ → +q_sunny_cant_row; Affection sunny +1 (Told me straight)
   - „"Why me?"“
 
 **Wirkungen (ohne Optionen; „immer“ = jedes Mal, wenn die Szene läuft):**
@@ -68,4 +68,5 @@ Sunnys Tempo, das an einer einzigen Zahl stockt. Komik der Lüge, dann Ernst ohn
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - weiß `sunny_x_shoulder` („Her shoulder went at seventeen: a torn labrum, two surgeries, and her…“) → `sunny_hold` (Tag 23–25, „Zu viel“)
+- `q_sunny_cant_row` → `q_sunny_abel` (Tag 14–73, „Forty Seconds II – Abels Beiboot“)
 <!-- GEN:END -->

@@ -109,8 +109,8 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (18, zusammen ~7051 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `or_s_fountain` — 51-orientation-tours.js:508 · ~1246 Wörter
+**Code-Szenen** (18, zusammen ~7052 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `or_s_fountain` — 51-orientation-tours.js:508 · ~1247 Wörter
 - `or_s_arcade` — 51-orientation-tours.js:685 · ~505 Wörter
 - `or_s_library` — 51-orientation-tours.js:725 · ~488 Wörter
 - `or_s_arena` — 51-orientation-tours.js:761 · ~804 Wörter
@@ -133,7 +133,7 @@ Ein freundlicher Rundgang voller Infos. Tavita ist die ruhige, riesige Konstante
 - aufgerufen von `or_tour` in `or_tour` (Tag 2, „Tour-Steuerung und Pause bis zur Arena“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
-- `met_tavita` ← `or_hall` (Tag 2, „Orientation in der Monia Hall“); System 50l-ladder.js [wenn !(s.flags || {})["met_" + r]]; `nm_missed` (Tag 6, „Zu Fuß heim, Tavita am Pförtchen“); Freetime tavita [wenn !s.flags["met_" + id]]
+- `met_tavita` ← `or_hall` (Tag 2, „Orientation in der Monia Hall“); System 50l-ladder.js [wenn !(s.flags || {})["met_" + r]]; `nm_missed` (Tag 6, „Zu Fuß heim, Tavita am Pförtchen“); `nm_missed` (Tag 6, „Zu Fuß heim, Tavita am Pförtchen“) [Option „Wave for Wilf's night cart. (10 Smug Coins)“ › wenn !!pass_go…]; +1
 - `or_charter_signed` ← `or_hall` (Tag 2, „Orientation in der Monia Hall“)
 - `or_fetched` ← `or_fetch` (Tag 2, „Nathan oder der Wagen holt Rowan zur Tour“)
 - `or_tour_started` ← (Motor/Hülle oder nie gesetzt)

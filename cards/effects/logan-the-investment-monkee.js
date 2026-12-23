@@ -178,8 +178,7 @@ module.exports = {
   canActivateHeroEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    if (engine?.goldSpendBlocked?.(pi)) return false;   // G1 (A09-11): Goldsperre - Einzahlen = Gold ausgeben
-    return (engine?.gs?.players?.[pi]?.gold || 0) > 0;
+    return !!engine && engine.goldBudget(pi) > 0;   // samt Kredit (Kent) und Goldsperre
   },
 
   async onHeroEffect(ctx) {
@@ -194,8 +193,8 @@ module.exports = {
     // (Als Befund 17.8. an Cecilia — gleiche Bauart hier).
     if (!hatEffekt(hero, CARD_NAME)) return false;
 
-    const gold = ps.gold || 0;
-    if (gold <= 0 || engine.goldSpendBlocked(pi)) return false;   // G1 (A09-11)
+    const gold = Number.isFinite(engine.goldBudget(pi)) ? engine.goldBudget(pi) : (ps.gold || 0);
+    if (gold <= 0) return false;
 
     // Betrag frei waehlbar von 1 bis Gold. `renderAs: 'slider'` gibt dem
     // Client einen Schieberegler mit Zahlenfeld (Als Vorgabe) — die
@@ -273,6 +272,10 @@ module.exports = {
   },
 
   hooks: {
+    /** Ein stillgelegter Logan behält seine Counter (W8) — wirkt sein Effekt wieder, gilt „if you ever have 0 Gold" sofort. */
+    onStatusRemoved: (ctx) => {
+      if (ctx.target && ctx.target === (ctx.attachedHero ?? ctx._engine.gs.players[ctx.cardHeroOwner ?? ctx.cardOwner]?.heroes?.[ctx.cardHeroIdx])) pruefePleite(ctx._engine, ctx.cardOwner);
+    },
     // ── 3) AUSZAHLEN ──────────────────────────────────────────────
     onTurnEnd: async (ctx) => {
       if (!ctx.isMyTurn) return;
@@ -292,6 +295,7 @@ module.exports = {
         title: CARD_NAME,
         description: `${zaehler} Invest Counter${zaehler === 1 ? '' : 's'} — choose an effect to activate.`,
         cancellable: true,
+        gerrymanderEligible: true,
         options: [
           // Gold-Option nur, wenn der Gewinn nicht gesperrt ist.
           ...(goldGainWouldBeBlocked(engine, pi)

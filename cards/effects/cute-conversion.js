@@ -47,7 +47,7 @@ function beuteliste(engine, oi) {
   for (const inst of engine.cardInstances) {
     // Kontrolle statt Seite (Styx 28.9.): eigene seitenfremd beschworene
     // Kreaturen sind keine Beute.
-    if ((inst.controller ?? inst.owner) !== oi || inst.zone !== 'support') continue;
+    if ((inst.controller ?? inst.owner) !== oi || inst.zone !== 'support' || inst.faceDown) continue;
     if (inst.stolenBy != null) continue;
     if (engine.isEquipInZone(inst.name, inst)) continue;
     const cd = engine.getEffectiveCardData(inst);
@@ -85,6 +85,7 @@ module.exports = {
   spellVisual: { impact: { type: 'cute_hearts' }, impactMs: 260 },
 
   requiresTarget: false,
+  takesControlOfTargets: true,   // Boris: Kontrollübernahme gesperrt, solange der Gegner einen wirksamen Boris hat
 
   // „This Spell's level in your hand is reduced by the number of
   // \"Cute\" Creatures you control." — Bauform Chaorc Ruin Mourner:
@@ -131,9 +132,11 @@ module.exports = {
       }
       await engine._delay(680);
 
+      // Board/Rook of Kings: einmal VOR der ersten Übernahme gefragt (die Deckung durch Nachbarn hängt sonst an der Reihenfolge).
+      const unberuehrt = new Set(beute.filter(inst => engine.kreaturUnberuehrtVon(inst, pi, CARD_NAME)).map(inst => inst.id));
       let geholt = 0;
       for (const inst of beute) {
-        if (inst.zone !== 'support') continue;
+        if (inst.zone !== 'support' || unberuehrt.has(inst.id)) continue;
         const ok = await engine.actionStealCreatureGefragt(pi, inst, {   // W71b: mit Schutzfenster ('control')
           sourceName: CARD_NAME,
           damageImmune: true,

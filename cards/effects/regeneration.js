@@ -19,6 +19,7 @@
 // ═══════════════════════════════════════════
 
 const { candidateHosts, attachmentHostsFor, attachToHero } = require('./_attachment-shared');
+const { offeneSupportNamen } = require('./_hooks');
 const { opponentOfGs } = require('./_opp');
 
 const CARD_NAME = 'Regeneration';
@@ -45,7 +46,7 @@ module.exports = {
     const eigene = (promptData?.validTargets || []).filter(t => t.type === 'hero' && t.owner === cpuIdx && !t.ineligible);
     if (eigene.length === 0) return undefined;
     const luecke = (t) => { const h = engine.gs.players[t.owner]?.heroes?.[t.heroIdx]; return (h?.maxHp || 0) - (h?.hp || 0); };
-    const traegt = (t) => (engine.gs.players[t.owner]?.supportZones?.[t.heroIdx] || []).some(z => (z || []).includes(CARD_NAME));
+    const traegt = (t) => offeneSupportNamen(engine.gs, t.owner, t.heroIdx, engine).includes(CARD_NAME);
     return [[...eigene].sort((a, b) => (traegt(a) - traegt(b)) || (luecke(b) - luecke(a)))[0].id];
   },
 

@@ -114,11 +114,12 @@ function getEligibleCreatures(engine, pi, maxCreatureLevel) {
   const cardDB = engine._getCardDB();
   const targets = [];
   for (const inst of engine.cardInstances) {
-    if (inst.controller !== oppIdx || inst.zone !== 'support') continue;
+    if (inst.controller !== oppIdx || inst.zone !== 'support' || inst.faceDown) continue;
     if (engine.isCreatureImmune(inst, 'targeting_immune')) continue;
     if (engine.isCreatureImmune(inst, 'control_immune')) continue;
     if (engine.controlIsLocked(inst)) continue;   // Als Ruling (Al 26.10.): „Control of this Creature cannot change" (Creepy Villager) — nicht waehlbar, kein Verbrauch
     if (engine.mehrzonenPlatzFehlt(inst, pi)) continue;   // Mehrzonen-Kreatur (Land Sharks, Turtle): ohne Held mit genug freien Zonen nicht uebernehmbar — nicht waehlbar, kein Verbrauch
+    if (engine.uebernahmeUnzulaessig(inst, pi) === 'only_control_1') continue;   // „You can only control 1" (Cykyran War Counselor, Brachion …)
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     if (!hasNumericCreatureLevel(cd)) continue;   // Artifact Creatures haben kein Level (Als Ruling 9.10.)
@@ -138,6 +139,16 @@ function getEligibleCreatures(engine, pi, maxCreatureLevel) {
     });
   }
   return targets;
+}
+
+/**
+ * Zielzonen für DIESE Creature: freie Zonen, mit Alice-Teilung auch die einer gleichnamigen Creature (geteilte zuerst); Mehrzonen-Kreaturen nur bei
+ * Helden mit genug Platz, Gigantisaurs nicht bei einem Helden, der schon einen hat.
+ */
+function zonenFuerZiel(engine, ps, pi, t) {
+  return getFreeZones(ps, engine, pi, t.cardName)
+    .filter(z => !engine.mehrzonenPlatzFehlt(t.cardInstance, pi, pi, z.heroIdx)
+      && !engine.uebernahmeUnzulaessig(t.cardInstance, pi, pi, z.heroIdx));
 }
 
 // ─── CARD MODULE ─────────────────────────
@@ -165,15 +176,12 @@ module.exports = {
     if (!ps) return false;
 
     const cost = getCost(level, heldenModifier(engine, ctx));
-    if ((ps.gold || 0) < cost) return false;
-    if (cost > 0 && engine.goldSpendBlocked(pi)) return false;   // G1 (A09-11): Goldsperre - "Spend N Gold"
+    if (!engine.canAffordGold(pi, cost)) return false;   // samt Kredit (Kent) und Goldsperre
 
     const maxLv = getMaxCreatureLevel(level);
     const ziele = getEligibleCreatures(engine, pi, maxLv);
     if (ziele.length === 0) return false;
-    if (getFreeZones(ps).length > 0) return true;
-    // W63a: keine freie Zone — mit Alice-Teilung reicht die Zone einer GLEICHNAMIGEN Creature fuer ein Ziel
-    return ziele.some(t => getFreeZones(ps, engine, pi, t.cardName).length > 0);
+    return ziele.some(t => zonenFuerZiel(engine, ps, pi, t).length > 0);
   },
 
   /**
@@ -194,12 +202,8 @@ module.exports = {
     const maxLv = getMaxCreatureLevel(level);
 
     // Build eligible targets
-    const eligible = getEligibleCreatures(engine, pi, maxLv);
+    const eligible = getEligibleCreatures(engine, pi, maxLv).filter(t => zonenFuerZiel(engine, ps, pi, t).length > 0);
     if (eligible.length === 0) return false;
-
-    // Check free zones (W63a: oder, mit Alice-Teilung, eine geteilte — je Ziel unten)
-    const freeZones = getFreeZones(ps);
-    if (freeZones.length === 0 && !eligible.some(t => getFreeZones(ps, engine, pi, t.cardName).length > 0)) return false;
 
     // Step 1: Select an opponent's creature
     const selectedIds = await ctx.promptTarget(eligible, {
@@ -217,8 +221,7 @@ module.exports = {
     if (!target) return false;
 
     // Step 2: Select a free support zone
-    const currentFreeZones = getFreeZones(ps, engine, pi, target.cardName)   // W63a: + Zone einer gleichnamigen Creature (Alice), geteilte zuerst
-      .filter(z => !engine.mehrzonenPlatzFehlt(target.cardInstance, pi, pi, z.heroIdx));   // Mehrzonen-Kreatur: nur Helden mit genug freien Zonen
+    const currentFreeZones = zonenFuerZiel(engine, ps, pi, target);
     if (currentFreeZones.length === 0) return false;
 
     let chosenZone;
@@ -237,7 +240,7 @@ module.exports = {
     // ── Effect resolves ──
 
     // Final gold check
-    if ((ps.gold || 0) < cost || (cost > 0 && engine.goldSpendBlocked(pi))) return false;
+    if (!engine.canAffordGold(pi, cost)) return false;
 
     // Flash the Diplomacy ability zone
     engine._broadcastEvent('ability_activated', {
@@ -273,7 +276,7 @@ module.exports = {
     // Transfer creature to player's control (handles zone move, animation, hooks, guardian sync)
     const transferResult = await engine.actionTransferCreature(inst, pi, destHi, destSi,
       { sourceName: 'Diplomacy', sourceOwner: pi, animDuration: 700 });
-    if (!transferResult.success) return false;
+    if (!transferResult.success) return true;   // bezahlt ist benutzt (Defending the Gate, Schutzfenster …): „once per turn" ist verbraucht
     // Ankunft am neuen Platz: Tauben stossen herab, Kranz blitzt (app-fx-75); nicht abgewartet — die Negation/Buchfuehrung unten laeuft dabei weiter.
     engine._broadcastEvent('play_zone_animation', {
       type: 'diplomacy_ankunft', owner: pi, heroIdx: destHi, zoneSlot: destSi, koenig: !!mods?.koenig, duration: 1100,

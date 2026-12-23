@@ -24,8 +24,10 @@
 //  Hand und das Maximum 5 gebunden: discard count = min(5, own hand).
 //  Die Gegnerhand begrenzt nichts — der Gegner wirft „the same number“
 //  ab, soweit er Karten hat (nur seine ganze Hand, falls weniger; bei
-//  leerer Hand nichts) und zieht dann N Karten (Annahme: „draw that
-//  many“ = die Zahl N, nicht die tatsächlich abgeworfene). Ist die
+//  leerer Hand nichts) und zieht dann so viele Karten, wie er
+//  abwerfen konnte: höchstens N und höchstens seine alte Handgröße
+//  (Spielgestalter 22.12.2026 — mit 2 Handkarten gegen N = 4 wirft er
+//  2 ab und zieht 2, nicht 4; leere Hand: nichts). Ist die
 //  eigene Hand leer, ist der Effekt nicht aktivierbar
 //  (canActivateHeroEffect).
 //
@@ -157,6 +159,7 @@ module.exports = {
     // board → deck animation. Standard `actionDiscardHandCard` does
     // the state mutation + onDiscard hook firing; the broadcast is
     // purely visual.
+    await engine.abwurfStapel(pi, picked.length, { source: CARD_NAME }, async () => {   // EIN Vorgang (Cute Bunny)
     for (let i = 0; i < picked.length; i++) {
       const { cardName, handIndex } = picked[i];
       // Re-resolve handIndex (state may have shifted between picks if
@@ -177,6 +180,7 @@ module.exports = {
 
       if (i < picked.length - 1) await engine._delay(STAGGER_MS);
     }
+    });
 
     // Wait for the last flight to finish landing before the draw begins
     // — without it, the deck → hand draw animation can race ahead while
@@ -198,6 +202,8 @@ module.exports = {
     // still in the client DOM when the animation captures it.
     let gegnerBorisVerzicht = false;
     let gegnerAmbush = false;   // 17.11.2026: Ambush the Scout hat den Zwangsabwurf negiert → der Gegner zieht nichts
+    // „draw that many": der Gegner zieht höchstens so viele Karten, wie er vorher auf der Hand hatte (Spielgestalter 22.12.2026)
+    const gegnerZug = Math.min(N, (ops.hand || []).length);
     if ((ops.hand || []).length > 0) {
       const stempelVor = engine._borisStempelHeute(oi);
       const negiertVor = engine.handInteraktionenNegiert();
@@ -222,8 +228,8 @@ module.exports = {
     // `_unpreventable: true` bypasses handLocked + any BEFORE_DRAW
     // cancel listener — see actionDrawCards in _engine.js for the
     // bypass branches added alongside this card.
-    if (!gegnerBorisVerzicht && !gegnerAmbush) {
-      await engine.actionDrawCards(oi, N, {
+    if (!gegnerBorisVerzicht && !gegnerAmbush && gegnerZug > 0) {
+      await engine.actionDrawCards(oi, gegnerZug, {
         source: CARD_NAME,
         _unpreventable: true,
       });

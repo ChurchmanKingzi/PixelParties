@@ -33,6 +33,7 @@ module.exports = {
   // Tusca mitgelesen. Als Ruling 16.8.: der Krystall deckt NUR
   // Hand und Ablage ab — Brett/Loeschstapel ausdruecklich nicht.
   shufflesFromHandOrDiscardIntoDeck: true,   // Herkunft: Ablage
+  shufflesIntoDeckIf: (gs, pi) => (gs.players[pi]?.discardPile || []).length > 0,   // No Retreat!: leere Ablage = es gibt nichts zu mischen
 
   inherentAction: inherentActionIfBounceable,
   canBypassLevelReq: canBypassLevelReqIfBounceable,
@@ -41,6 +42,7 @@ module.exports = {
   getBouncePlacementTargets: getBouncePlacementTargetsList,
   beforeSummon: tryBouncePlace,
   canSummon: (ctx) => canSummonPerTurnLimit(ctx, CARD_NAME),
+  playLimitKey: `deepsea-summon:${CARD_NAME}`,   // „You can only summon 1 … per turn": jeder Eintritt zählt, auch negiert
 
   hooks: {
     onPlay: async (ctx) => {
@@ -52,7 +54,7 @@ module.exports = {
       if (!ps || (ps.discardPile || []).length === 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
       // Al, Welle 10 (Q54): Distracting Crystal auf der Hand sperrt den
       // Einsatz-Effekt (Ablage ins Deck) — nicht angeboten.
-      if (require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
+      if (engine.shuffleBackIntoOwnDeckBlocked(pi, { fromHandOrDiscard: true })) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
       if (!(await promptOptionalOnSummon(ctx, CARD_NAME,
         'Shuffle up to 3 different-named cards from discard back into your deck?'
@@ -61,7 +63,7 @@ module.exports = {
       // Build unique-name gallery from discard.
       const seen = new Set();
       const gallery = [];
-      for (const n of ps.discardPile) {
+      for (const n of require('./_future-tech-shared').ablageNamen(engine.gs, pi)) {   // umbenannte Prototypes unter ihrem geliehenen Namen
         if (seen.has(baseCardName(n))) continue;
         seen.add(baseCardName(n));
         gallery.push({ name: n, source: 'discard' });

@@ -387,7 +387,7 @@
   "jessica_x_practices_jokes": {
    "who": "jessica",
    "cat": "habit",
-   "text": "She is practicing making small jokes.",
+   "text": "She makes very small jokes and then checks whether they have landed.",
    "deep": false
   },
   "jessica_x_commentary_track": {
@@ -1035,7 +1035,7 @@
    "to": "10:40",
    "how": "told",
    "learner": "rowan",
-   "cond": "option \"Conflicts. You could have carried that over to the table an hour ago.\"",
+   "cond": "option \"Debts. There's a boy over there playing for luggage. You could have carried that across an hour ago.\"",
    "note": "Fähre (geschätzt)"
   },
   {
@@ -2027,18 +2027,6 @@
    "note": "Fähre (geschätzt)"
   },
   {
-   "key": "rowan_x_checks_pocket",
-   "scene": "ferry_junho",
-   "file": "34-lounge-b.js",
-   "day": 1,
-   "from": "08:00",
-   "to": "10:40",
-   "how": "seen",
-   "learner": "junho",
-   "cond": "option \"Go on.\"",
-   "note": "Fähre (geschätzt)"
-  },
-  {
    "key": "junho_2",
    "scene": "chat_junho",
    "file": "34-lounge-b.js",
@@ -2226,7 +2214,7 @@
    "to": "18:00",
    "how": "told",
    "learner": "rowan",
-   "note": "Teobalt read the room document off-screen and returned eleven comments; Insel Tag 1, Freizeit vor dem Abendessen (geschätzt)"
+   "note": "Teobalt read the room document off-screen and returned nineteen comments; Insel Tag 1, Freizeit vor dem Abendessen (geschätzt)"
   },
   {
    "key": "junho_x_room_doc",
@@ -2237,7 +2225,7 @@
    "to": "18:00",
    "how": "told",
    "learner": "rowan",
-   "note": "Teobalt read the room document off-screen and returned eleven comments; Insel Tag 1, Freizeit vor dem Abendessen (geschätzt)"
+   "note": "Teobalt read the room document off-screen and returned nineteen comments; Insel Tag 1, Freizeit vor dem Abendessen (geschätzt)"
   },
   {
    "key": "junho_x_room_doc",
@@ -2248,7 +2236,7 @@
    "to": "18:00",
    "how": "seen",
    "learner": "teobalt",
-   "note": "Teobalt read the room document off-screen and returned eleven comments; Insel Tag 1, Freizeit vor dem Abendessen (geschätzt)"
+   "note": "Teobalt read the room document off-screen and returned nineteen comments; Insel Tag 1, Freizeit vor dem Abendessen (geschätzt)"
   },
   {
    "key": "eloise_2",
@@ -2831,6 +2819,28 @@
    "learner": "rowan",
    "cond": "option \"You said you planned this crossing down to the chair. Do you plan e…\"",
    "note": "von der Fähre oder auf der Insel aufrufbar (geschätzt)"
+  },
+  {
+   "key": "jessica_x_rarely_invited",
+   "scene": "jessica_tea",
+   "file": "46-isle-challenge.js",
+   "day": 4,
+   "from": "15:45",
+   "to": "17:55",
+   "how": "told",
+   "learner": "rowan",
+   "cond": "Option „Who usually sits here?“"
+  },
+  {
+   "key": "rowan_x_laundromat_work",
+   "scene": "jessica_tea",
+   "file": "46-isle-challenge.js",
+   "day": 4,
+   "from": "15:45",
+   "to": "17:55",
+   "how": "told",
+   "learner": "jessica",
+   "cond": "Option „Pick up the pot and fill her cup.“"
   },
   {
    "key": "jessica_x_rarely_invited",
@@ -4266,7 +4276,7 @@
    "a": "junho",
    "b": "teobalt",
    "delta": 2,
-   "why": "Answered his room document with eleven numbered comments",
+   "why": "Answered his room document with nineteen numbered comments",
    "scene": "isle_junho",
    "file": "34-lounge-b.js",
    "day": 1

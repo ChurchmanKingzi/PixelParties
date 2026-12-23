@@ -37,15 +37,15 @@ Laut, nass, gehetzt; Hattie als Leuchtturm mit Hut. Die Entscheidung soll wehtun
 **Code-Szenen** (11, zusammen ~1344 Wörter; lesen: `node academy/tools/dump.js <id>`):
 - `q_baylee_fetch` — 71-q-baylee.js:312 · ~114 Wörter
 - `q_baylee_storm` — 71-q-baylee.js:337 · ~205 Wörter
-- `q_baylee_t_hay` — 71-q-baylee.js:369 · ~102 Wörter
-- `q_baylee_t_shut` — 71-q-baylee.js:385 · ~174 Wörter
-- `q_baylee_t_hens` — 71-q-baylee.js:403 · ~107 Wörter
-- `q_baylee_t_trough` — 71-q-baylee.js:414 · ~67 Wörter
-- `q_baylee_t_hives` — 71-q-baylee.js:424 · ~228 Wörter
-- `q_baylee_t_climb` — 71-q-baylee.js:444 · ~49 Wörter
-- `q_baylee_t_ask` — 71-q-baylee.js:455 · ~16 Wörter
-- `q_baylee_t_hattie` — 71-q-baylee.js:476 · ~78 Wörter
-- `q_baylee_tick` — 71-q-baylee.js:490 · ~204 Wörter
+- `q_baylee_t_hay` — 71-q-baylee.js:371 · ~102 Wörter
+- `q_baylee_t_shut` — 71-q-baylee.js:387 · ~174 Wörter
+- `q_baylee_t_hens` — 71-q-baylee.js:405 · ~107 Wörter
+- `q_baylee_t_trough` — 71-q-baylee.js:416 · ~67 Wörter
+- `q_baylee_t_hives` — 71-q-baylee.js:426 · ~228 Wörter
+- `q_baylee_t_climb` — 71-q-baylee.js:446 · ~49 Wörter
+- `q_baylee_t_ask` — 71-q-baylee.js:457 · ~16 Wörter
+- `q_baylee_t_hattie` — 71-q-baylee.js:478 · ~78 Wörter
+- `q_baylee_tick` — 71-q-baylee.js:492 · ~204 Wörter
 
 **Auslöser:**
 - Ereignis `ev_q_baylee_fetch` → `q_baylee_fetch` 17:00–17:50
@@ -71,13 +71,17 @@ Laut, nass, gehetzt; Hattie als Leuchtturm mit Hut. Die Entscheidung soll wehtun
 - herd fall fence — wenn s.minutes >= MIN(20, 20) (`q_baylee_storm`)
 - herd lyta barn — wenn s.minutes >= MIN(20, 20) (`q_baylee_storm`)
 - set q_baylee_calf — wenn s.minutes >= MIN(20, 20) (`q_baylee_storm`)
+- set q_baylee_worse (`q_baylee_t_hay`)
 - herd do hay (`q_baylee_t_hay`)
 - herd hay 4 (`q_baylee_t_hay`)
 - lernt ansel kennen (Ansel Pruitt) (`q_baylee_t_shut`)
+- set q_baylee_worse (`q_baylee_t_shut`)
 - herd do shutters (`q_baylee_t_shut`)
 - Affection ansel +1 (Tied my shutters in a gale) (`q_baylee_t_shut`)
+- set q_baylee_worse (`q_baylee_t_hens`)
 - herd do hens (`q_baylee_t_hens`)
 - herd do trough (`q_baylee_t_trough`)
+- set q_baylee_worse (`q_baylee_t_hives`)
 - lernt edda kennen (Edda Vossberg) (`q_baylee_t_hives`)
 - herd do hives (`q_baylee_t_hives`)
 - Affection edda +1 (Weighted my hives in the storm) (`q_baylee_t_hives`)

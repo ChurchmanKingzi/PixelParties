@@ -18,6 +18,7 @@
 const CARD_NAME = 'Teppes, the Deepsea Vampire';
 const MAX_DRAWS_PER_TURN = 5;
 const { usesLeft, spendUse } = require('./_charges');
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const USE_KEY = 'teppesDraw';
 
 module.exports = {
@@ -55,6 +56,7 @@ module.exports = {
       // Styx 28.9.: „your hand" = Hand des Kontrolleurs; Teppes selbst
       // steht auf der Brettseite (`cardHeroOwner`).
       if (ctx.ownerIdx !== ctx.cardOwner) return;
+      if (ctx.fromZones && !ctx.fromZones.includes('support')) return;   // „from your Heroes' SUPPORT ZONES": nicht aus Ability-/Surprise-Zonen (Jenny)
       const engine = ctx._engine;
       const gs = engine.gs;
       const pi = ctx.cardOwner;
@@ -62,7 +64,7 @@ module.exports = {
       const heroIdx = ctx.cardHeroIdx;
       const hero = gs.players[seite]?.heroes?.[heroIdx];
       if (!hero?.name || hero.hp <= 0) return;
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       // Bis zu 5 je Zug — gemeinsamer Rundenzaehler (v421). Vorher
       // lag der Zaehler flach am Helden und wurde in `_engine.js`

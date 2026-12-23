@@ -32,6 +32,16 @@ function getTargetArtifactLink(chain, pi) {
 
 const { hasCardType } = require('./_hooks');
 
+/**
+ * „twice the negated Artifact's Cost": der Cost der KARTE. Wurde sie „without paying its Cost" gespielt (Dajan, Misfire, Experimentation …), steht in der Kette 0 — ihr Cost bleibt
+ * trotzdem der aufgedruckte (Spielgestalter 23.12.2026). Ein Artifact, dessen Cost wirklich 0 WURDE (Idej Sword an Idej Lord Daiyo), kostet weiter 0.
+ */
+function kostenDesArtifacts(link, engine) {
+  if (link.goldCost > 0) return link.goldCost;
+  const gratis = link.ohneBezahlung || !!engine?.gs?.players?.[link.owner]?._freeArtifactNames?.[link.cardName] || !!engine?.freeArtifactArmed?.(link.owner);
+  return gratis ? (engine._getCardDB()[link.cardName]?.cost || 0) : 0;
+}
+
 module.exports = {
   isReaction: true,
   isTargetingArtifact: true,
@@ -43,14 +53,13 @@ module.exports = {
   reactionCondition: (gs, pi, engine, chainCtx) => {
     if (!chainCtx?.chain || chainCtx.chain.length < 1) return false;
 
-    // Don't prompt if this player already has a Tool Freezer in the chain
-    if (chainCtx.chain.some(l => l.cardName === 'Tool Freezer' && l.owner === pi)) return false;
-
     const target = getTargetArtifactLink(chainCtx.chain, pi);
     if (!target) return false;
+    // Dieses Artifact hat schon ein eigener Tool Freezer im Visier; ein SPÄTER gespieltes (z. B. der gegnerische Tool Freezer dagegen) darf der zweite nehmen.
+    if (chainCtx.chain.some((l, i) => i > target.index && l.cardName === 'Tool Freezer' && l.owner === pi && !l.negated)) return false;
 
     // Check affordability: artifact cost ≤ floor(player's gold / 2)
-    const artifactCost = target.link.goldCost || 0;
+    const artifactCost = kostenDesArtifacts(target.link, engine);
     const ps = gs.players[pi];
     if (!ps) return false;
     if (artifactCost > Math.floor((ps.gold || 0) / 2)) return false;
@@ -65,7 +74,7 @@ module.exports = {
   dynamicCost: (gs, pi, engine, chainCtx) => {
     const target = getTargetArtifactLink(chainCtx?.chain, pi);
     if (!target) return 0;
-    return (target.link.goldCost || 0) * 2;
+    return kostenDesArtifacts(target.link, engine) * 2;
   },
 
   // Not proactively activatable (reaction only)
@@ -109,7 +118,7 @@ module.exports = {
       negated: target.link.cardName,
       owner: pi,
       artifactCost,
-      toolFreezerCost: artifactCost * 2,
+      toolFreezerCost: kostenDesArtifacts(target.link, engine) * 2,
     });
   },
 };

@@ -26,7 +26,7 @@
 //     nicht erfasst.
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature } = require('./_hooks');
+const { isSummonablePileCreature, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME        = 'Psychic Scout';
 const DAMAGE_REDUCTION = 50;
@@ -38,6 +38,7 @@ function heroCanHost(engine, pi, heroIdx, cd, name, feld = pi, handIdx = null) {
   if (!hero?.name || hero.hp <= 0) return false;
   if (!require('./_summon-eligibility').heroAgiert(hero, engine, pi)) return false;   // W20c (Al 20.10.): nur der aktuelle Kontrolleur beschwoert mit dem Helden   // Welle 11 (Al, R5): „summon" erfordert einen aktionsfähigen Beschwörer (nicht Frozen/Stunned/Webbed/Bound/Negated) — `heroAgiert`.
   if (ps?.summonLocked) return false;
+  if (require('./_summon-eligibility').heroActionLocked(engine, pi, heroIdx, feld)) return false;   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
   try { if (engine.getSummonBlocked(pi).includes(name)) return false; } catch { /* defekte Sperre sprengt die Karte nicht */ }
   if (!(feld === pi
     ? engine.heroMeetsLevelReq(pi, heroIdx, cd)
@@ -92,7 +93,7 @@ function freeSlots(engine, feld, heroIdx, name = null, pi = feld) {
   }
   const zones = engine.gs.players[feld]?.supportZones?.[heroIdx] || [];
   const out = [];
-  for (let z = 0; z < 3; z++) if ((zones[z] || []).length === 0) out.push({ owner: feld, heroIdx, slotIdx: z });
+  for (let z = 0; z < kreaturZonenZahl(zones); z++) if ((zones[z] || []).length === 0) out.push({ owner: feld, heroIdx, slotIdx: z });
   return out;
 }
 
@@ -183,7 +184,7 @@ module.exports = {
     const scoutQuelle = chosenVorrat ? { liste: ps.creationZone, ausVorrat: true, idx: vorratIdx } : null;
     if (scoutQuelle) engine.rxNimm(ps, scoutQuelle); else engine.takeFromPileSync(ps, 'hand', handIdx);
     const kernOpts = {
-      source: CARD_NAME,
+      source: CARD_NAME, alsZusatzaktion: true, fromHand: true,
       ...(feld !== pi ? { controller: pi } : {}),   // Kontrolle statt Seite (Styx 28.9.)
     };
     if (!(await engine._beschwoerungKostenVorAuftritt(chosenName, dest.owner, dest.heroIdx, dest.slotIdx, kernOpts))) {

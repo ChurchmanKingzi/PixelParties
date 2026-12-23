@@ -38,12 +38,27 @@
 // ═══════════════════════════════════════════
 
 const { ZONES } = require('./_hooks');
-const { deleteCybugFuel, recoverCybugFuel, hasCybugFuel } = require('./_cybug-shared');
+const { cybugKosten, recoverCybugFuel, hasCybugFuel } = require('./_cybug-shared');
 
 const CARD_NAME = 'Cybug BEE';
 const FUEL_CARD = 'Magnetic Glove';
 
+/** Greift der Effekt in dieser Lage noch? Vor dem Bezahlen und noch einmal beim Auflösen gefragt. */
+function wirkbar(ctx, sourceInfo) {
+  const gs = ctx._engine.gs, pi = ctx.cardOwner;
+  const oppIdx = sourceInfo?.searcher;
+  if (!sourceInfo?.cardName || oppIdx == null || oppIdx === pi || !gs.players[oppIdx]) return false;
+  // Hand-lock guard: `surpriseBeforeOppDeckSearchTrigger` already
+  // rejects when locked, but a race could leave us mismatched. Asked
+  // BEFORE paying so no Magnetic Glove is wasted on a redirect that
+  // can't land.
+  return !gs.players[pi].handLocked;
+}
+
 module.exports = {
+  // Aktivierungskosten: vor dem Reaktionsfenster bezahlt, bei Negation nicht erstattet (Spielgestalter 22.12.2026).
+  paySurpriseCost: cybugKosten(FUEL_CARD, wirkbar),
+
   isSurprise: true,
   activeIn: ['surprise', 'support'],
 
@@ -59,11 +74,12 @@ module.exports = {
     // Hand-locked controllers can't fulfil "add the card to your
     // hand instead" — refuse to prompt so cost isn't wasted.
     if (gs.players[ownerIdx]?.handLocked) return false;
+    if (engine?.borisHidesOpponentSide?.(ownerIdx)) return false;   // Boris: seine gesuchte Karte kann nicht auf unsere Hand
     return hasCybugFuel(gs, ownerIdx, FUEL_CARD);
   },
 
   /**
-   * Pay the Magnetic Glove cost → steal the searched card from opp's
+   * Kosten sind bezahlt (`paySurpriseCost`): steal the searched card from opp's
    * deck into the controller's hand. Returning
    * `{ searchRedirected: true }` aborts opp's tutor.
    */
@@ -76,21 +92,8 @@ module.exports = {
 
     const searchedCard = sourceInfo?.cardName;
     const oppIdx = sourceInfo?.searcher;
-    if (!searchedCard || oppIdx == null || oppIdx === pi) return null;
+    if (!wirkbar(ctx, sourceInfo)) return null;
     const oppPs = gs.players[oppIdx];
-    if (!oppPs) return null;
-
-    // Hand-lock guard — `surpriseBeforeOppDeckSearchTrigger` already
-    // rejects when locked, but a race (Friendship Lv1 etc. locking
-    // mid-prompt) could leave us mismatched. Bail BEFORE paying so
-    // no Magnetic Glove is wasted on a redirect that can't land.
-    if (ps.handLocked) return null;
-
-    // Pay cost first — if a race emptied the Magnetic Glove between
-    // the trigger and now, refuse the steal cleanly so the original
-    // search still resolves.
-    const paid = await deleteCybugFuel(engine, pi, FUEL_CARD);
-    if (!paid) return null;
 
     // Locate the named card in opp's deck (the caller's
     // `actionAddCardFromDeckToHand` already verified presence, but

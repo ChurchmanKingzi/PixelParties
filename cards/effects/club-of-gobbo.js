@@ -44,6 +44,14 @@ function vomEigenenHelden(ctx, sourceOwner, sourceHeroIdx, quelle) {
 }
 
 module.exports = {
+  /** Vorab-Auskunft fürs Fenster von Deepsea Idol (Vertrag `schadenUnnegierbar`): dieselbe Bedingung wie `beforeCreatureDamageBatch` unten. */
+  schadenUnnegierbar(engine, inst, e) {
+    const s = engine.effektiveSeiten(inst);
+    const sourceHeroIdx = e.sourceHeroIdx ?? e.source?.heroIdx ?? -1;
+    return e.type === 'attack' && vomEigenenHelden({ cardHeroIdx: inst.heroIdx, cardHeroOwner: engine.physicalSide(inst) }, e.sourceOwner, sourceHeroIdx, e.source)
+      && (e.inst.controller ?? e.inst.owner) !== (s.controller ?? inst.owner);
+  },
+
   activeIn: ['support'],
   // ★ Als Ruling (Al 26.10.): „Club of Gobbo macht Hydra Blood Arrow für seinen Träger unbenutzbar, ja" — unreduzierbarer Attack-Schaden kann Hydra Blood Arrow nicht aktivieren, auch
   // nicht die des Trägers selbst (die Engine-Sperre kennt keine Seiten). Der Träger gilt schon im Arrows-Fenster (vor der Zielwahl) als Quelle (`engine._attackSchadenUnreduzierbar`);
@@ -84,7 +92,7 @@ module.exports = {
      */
     beforeDamage: (ctx) => {
       if (ctx.type !== 'attack') return;
-      const srcOwner = ctx.source?.owner ?? ctx.source?.controller ?? -1;
+      const srcOwner = ctx.source?.controller ?? ctx.source?.owner ?? -1;
       if (!vomEigenenHelden(ctx, srcOwner, ctx.sourceHeroIdx, ctx.source)) return;
 
       const zielSeite = ctx._engine?._findHeroOwner?.(ctx.target);

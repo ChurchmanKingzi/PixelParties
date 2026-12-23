@@ -58,6 +58,8 @@ module.exports = {
   // Als Auftrag 5.10., Vertrag `optionalInherent`.
   cpuMeta: { optionalInherent: true },
 
+  // Ob sie als Zusatzaktion zählt, entscheidet erst eine Wahl beim Auflösen: vorher negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachWahl: true,
   /** Inhaerent, sobald ein Opfer moeglich ist (Wahl folgt in onPlay). */
   inherentAction: (gs, pi, heroIdx, engine) => {
     if (!engine) return false;

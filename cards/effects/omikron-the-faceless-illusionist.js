@@ -35,7 +35,7 @@
 //  HOPT enforced by engine (heroEffect: true).
 // ═══════════════════════════════════════════
 
-const { hasCardType, isArtifactCreature, isOwnSideSummonableCreature } = require('./_hooks');
+const { hasCardType, isArtifactCreature, isOwnSideSummonableCreature, kreaturPlaetze } = require('./_hooks');
 
 const CARD_NAME = 'Omikron, the Faceless Illusionist';
 
@@ -56,7 +56,7 @@ module.exports = {
     if ((ps?.supportZones?.[heroIdx] || []).some(slot => (slot || []).length === 0)) return true;
     // W62a: oder (Alice-Teilung) eine Zone, in der schon Kreaturen GLEICHEN Namens liegen — die Illusion einer gleichnamigen Karte teilt sie.
     const engine = ctx._engine;
-    return !!engine && [0, 1, 2].some(si => {
+    return !!engine && kreaturPlaetze(ps?.supportZones?.[heroIdx]).some(si => {
       const nm = ((ps?.supportZones?.[heroIdx] || [])[si] || [])[0];
       return !!nm && require('./_alice-shared').canShareInto(engine, pi, heroIdx, si, nm, ctx.cardHeroOwner ?? pi);
     });
@@ -85,18 +85,15 @@ module.exports = {
 
     // ── Step 1: gallery of implemented creatures (excluding already-used names) ──
     //
-    // Per-Hero `canSummon` filter (with `_bypassBeforeSummon: true`)
-    // honors each Creature's gating rule against THIS Omikron's Hero
-    // (the placement is fixed to `heroIdx`). Placement doesn't run
-    // `beforeSummon`, so cards like King Trex re-apply their strict
-    // per-Hero archetype rule — no Gigantisaur-occupied Hero when the
-    // auto-sacrifice can't run.
+    // Platzier-Regel (`engine.platzierbar`, Spielgestalter 22.12.2026): auch
+    // eine Kopie muss die eigenen Bedingungen der Creature erfüllen und ihre
+    // Pflichtkosten bezahlen, geprüft gegen DIESEN Helden (`heroIdx`).
 
     const galleryCards = Object.values(cardDB)
       // Artifact Creatures (feste Beschwoerungsbedingungen) und Powder Keg (Gegnerseite) nie: Omikron platziert direkt, die Engine-Riegel greifen nicht.
       .filter(cd => hasCardType(cd, 'Creature') && !isArtifactCreature(cd) && isOwnSideSummonableCreature(cd, cd.name) && !hasCardType(cd, 'Token') && cd.subtype !== 'Token' && !!loadCardEffect(cd.name))
       .filter(cd => !usedNames.has(cd.name))
-      .filter(cd => engine.isCreatureSummonable(cd.name, feld, heroIdx, { _bypassBeforeSummon: true, beschwoerer: pi }))
+      .filter(cd => engine.platzierbar(cd.name, pi, { seite: feld, heroIdx, quelle: 'omikron' }))
       // W62a: ohne freie Zone nur Namen, deren Zone (Alice-Teilung) die Illusion aufnimmt
       .filter(cd => engine.beschwoerZonenFuer(pi, cd.name, { seite: feld, heroIdx, namedHeroesOnly: true }).length > 0)
       .sort((a, b) => a.name.localeCompare(b.name))
@@ -131,6 +128,8 @@ module.exports = {
 
     // ── Step 3: place the illusion ───────────────────────────────────────
 
+    const kosten = await engine.platzKosten(chosenName, feld, heroIdx, destSlot, pi, CARD_NAME, { quelle: 'omikron' });   // Pflichtkosten der Creature; Abbruch = nichts passiert
+    if (!kosten) return false;
     engine.zoneEintragen(feld, heroIdx, destSlot, chosenName, pi);
     const inst = engine._trackCard(chosenName, feld, 'support', heroIdx, destSlot);
     if (feld !== pi) engine.markiereSeitenfremd(inst, pi);   // Styx 28.9.
@@ -157,12 +156,14 @@ module.exports = {
     });
 
     // Track summon count
-    ps._creaturesSummonedThisTurn = (ps._creaturesSummonedThisTurn || 0) + 1;
+    engine.zaehleBeschwoerung(pi, chosenName);
 
     // Per-Hero once-per-game: stamp the chosen name onto Omikron's
     // history so subsequent activations of THIS Omikron filter it out.
     if (!Array.isArray(hero._omikronSummoned)) hero._omikronSummoned = [];
     hero._omikronSummoned.push(chosenName);
+
+    if (await engine.eigenLandungNegiert(inst, pi)) return true;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
     engine._broadcastEvent('summon_effect', {
       owner: feld, heroIdx, zoneSlot: destSlot, cardName: chosenName,
@@ -183,7 +184,7 @@ module.exports = {
     await engine.runHooks('onCardEnterZone', {
       enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx,
       _bypassDeadHeroFilter: true,
-      _isPlacement: true,
+      _isPlacement: true, ...kosten,
     });
 
     engine.sync();

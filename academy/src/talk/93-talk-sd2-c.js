@@ -21,7 +21,7 @@ SD.scene("victoria", 2, "ev", [
   { choice: [
     { text: "\"Which part went best?\"", steps: [
       ME("\"Which part went best?\""),
-      T("victoria", "\"The auction. A man held up a fish and eleven people wanted it, and every one of them was polite about wanting it. I had not known that was possible.\""),
+      T("victoria", "\"The auction. A man held up a fish and nine people wanted it, and every one of them was polite about wanting it. I had not known that was possible.\""),
     ] },
     { text: "\"That was a great game against Sunny.\"", steps: [
       ME("\"That was a great game against Sunny.\""),
@@ -89,9 +89,9 @@ SD.scene("maisie", 2, "ev", [
 // ═══════════ Junho: der Bericht der Lobsters ═══════════
 SD.scene("junho", 2, "ev", [
   N("Junho sits cross-legged on the sand a few yards from Maisie's plank, tablet propped on one knee, stylus moving in short, exact strokes. When your shadow reaches the screen he closes the cover halfway, thinks, and opens it again."),
-  T("junho", "\"Rowan. I'm drafting the Lobsters' report. Nobody requested it. It is three pages, and section two is about the rally itself.\""),
-  T("junho", "\"Observation: the scoring is well made. Walking costs nothing, talking costs nothing, and only a failed attempt costs. Nobody is punished for being slow, only for being wrong. Proposed adjustment: none.\""),
-  T("junho", (s) => "\"We finished " + P("junho", s) + ". Three failed attempts, fifteen minutes each, all listed. I checked the arithmetic twice, and once more for Maisie, who asked.\""),
+  T("junho", "\"Rowan. These are the patch notes for the Town Rally, version one point one.\" A pause. \"No version one point one is planned. I would like it to be ready.\""),
+  T("junho", "\"The scoring stays as it is. Walking costs nothing, talking costs nothing, and only a failed attempt costs. Nobody is punished for being slow, only for being wrong. I looked for a fault for an hour. I was glad not to find one.\""),
+  T("junho", "\"Our three failed attempts are listed under 'known issues'. Maisie asked whether she could be one. I said she is a feature.\" It costs him nothing to say; he is reading it off the screen."),
   { choice: [
     { text: "\"Which attempt was yours?\"", steps: [
       ME("\"Which of the three was yours?\""),
@@ -99,14 +99,14 @@ SD.scene("junho", 2, "ev", [
     ] },
     { text: "\"Can I read it?\"", steps: [
       ME("\"Can I read it?\""),
-      T("junho", "\"Not yet. There is a section called 'Things That Went Well'. It is two lines long. I would like it to be three before anyone reads it.\""),
+      T("junho", "\"Not yet. Patch notes only ever list what was broken, so I have added a section called 'Things That Went Well'. It is two lines long. I would like it to be three before anyone reads it.\""),
     ] },
     { text: "\"Maisie says you counted everything.\"", steps: [
       ME("\"Maisie says you counted everything.\""),
       T("junho", "\"Walking was free, so I counted it anyway, for myself. Two thousand one hundred and six steps between the first station and the second. It is the only line on the page with no failures.\""),
     ] },
   ] },
-  T("junho", "\"Thank you for stopping. I would like to finish section two before the light changes. It is changing.\"")
+  T("junho", "\"Thank you for stopping. I would like to finish this before the porch lamp goes on. It changes the reading.\"")
 ]);
 
 // ═══════════ Branden: die Tafel im nassen Sand ═══════════
@@ -129,14 +129,14 @@ SD.scene("branden", 2, "ev", [
       T("branden", (s) => "\"You're row " + RW(s) + "! The ancient one gets a LINE!\" He scratches it in with a tiny " + (RW(s) === 1 ? "crown" : "flag") + " on the end. \"Don't stand on it.\""),
     ] },
   ] },
-  T("branden", "\"Next I'm measuring the whole beach. Don't help. Helping ruins the number.\"")
+  T("branden", "\"And Thandi says Rally day doesn't COUNT for bedtime, so I've got till ten, same as Georgie!\" He is already pacing off the sand. \"I'm measuring the whole beach. Don't help. Helping ruins the number.\"")
 ]);
 
 // ═══════════ Trixie: ein Käfer in der Tasche ═══════════
 SD.scene("trixie", 2, "ev", [
   N("Trixie comes along the tide line at a slow, careful walk, one hand cupped in front of her as if she were carrying soup. When she sees you she does not speed up. She just changes direction."),
   T("trixie", "\"Rowan! Hello! Shh, don't — \" She opens her fingers a crack. \"A beetle. He climbed into my pocket at the very first station, and I didn't find him until the ride home. He's been ever so good about it.\""),
-  T("trixie", (s) => "\"We came " + P("trixie", s) + ". Branden says it's a rounding error. Cas narrated the whole route under his breath, even the queues, and honestly I think the beetle liked it.\""),
+  T("trixie", "\"He came round the whole Rally with us, so he's a Sprat now. Cas narrated the whole route under his breath, even the queues, and honestly I think the beetle liked it.\""),
   T("trixie", "\"Are you all right, though? Properly? That square was ever so loud.\""),
   { choice: [
     { text: "\"Loud, but good.\"", steps: [
@@ -160,15 +160,15 @@ SD.scene("cas", 2, "ev", [
   N("Cas stands knee-deep in the shallows with his shoes in one hand and a pocket recorder in the other, giving the sea a play-by-play of the afternoon. He sees you and does not stop."),
   T("cas", "\"...and the Sprats come home to a polite round of applause, one heckling gull, and the sound of Tomi's pencil, folks, which is very much the sound of a man doing arithmetic.\""),
   T("cas", "He lowers the recorder. \"Off air: Hello, Rowan. Sorry. I was telling the sea. It's a good listener. It doesn't interrupt.\""),
-  T("cas", (s) => "\"The Sprats finished " + P("cas", s) + ". The tape says so, anyway. Branden has measured the gap to the top with his hand, and Trixie has a beetle in her pocket, so we're a very well-informed team.\""),
+  T("cas", "\"Off air: I've got the whole Rally on here. Branden has measured the gap to the top with his hand, and Trixie has a beetle in her pocket. We came home with more than we set out with, is how I'm putting it.\""),
   { choice: [
     { text: "\"Can I hear the tape?\"", steps: [
       ME("\"Can I hear the tape?\""),
       T("cas", "\"Off air: It's mostly Branden. B-Branden and a gull. I'd keep it, though.\""),
     ] },
-    { text: "\"Do the sunset.\"", hint: "Request", steps: [
-      ME("\"Do the sunset.\""),
-      T("cas", "The recorder comes up. \"And the sun goes down on Caldera Key, folks, a deserved one, a clean entry behind the palms. In the foreground, the Wildcard, looking like a man who has been asked to describe a sunset.\""),
+    { text: "\"Do the moon.\"", hint: "Request", steps: [
+      ME("\"Do the moon.\""),
+      T("cas", "The recorder comes up. \"And that's the moon over Caldera Key, folks, or the place where the moon would be if it had read the program. In the foreground, the Wildcard, looking up like a man who has been told there'd be a show.\""),
     ] },
     { text: "\"You called the whole route out loud?\"", steps: [
       ME("\"You called the whole route out loud?\""),
@@ -208,8 +208,8 @@ SD.scene("tomi", 2, "ev", [
 SD.scene("anni", 2, "ev", [
   N("Anni sits bolt upright on a folded blanket with a notebook on her knees, one red pen in her hand and a second tucked behind her ear for emergencies. She is not writing, which for Anni is the same as staring out to sea."),
   T("anni", "\"Mr. Vance. Good evening.\" She closes the notebook on the pen, to keep the place. \"I am drafting the rally report. Nobody asked for it. It is nine paragraphs.\""),
-  T("anni", (s) => "\"The Gulls finished " + P("anni", s) + ". Miss Bell regards that as a loss, and is running laps on the shore, which is the permitted way to be upset. I have checked.\""),
-  T("anni", "\"We had two failed attempts. One was mine: I misread a clause. It is recorded in full, in the same size as everything else. That is the rule for one's own errors.\""),
+  T("anni", "\"Miss Bell regards the result as a loss, and is running laps on the shore, which is the permitted way to be upset. I have checked.\""),
+  T("anni", "\"One of our failed attempts was mine: I misread a clause. It is recorded in full, in the same size as everything else. That is the rule for one's own errors.\""),
   { choice: [
     { text: "\"Does the report mention my team?\"", steps: [
       ME("\"Does the report mention my team?\""),

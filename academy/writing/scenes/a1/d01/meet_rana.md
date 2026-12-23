@@ -44,7 +44,7 @@ Stachelig, karg, mit sehr trockener Komik in Ranas Einwortsätzen; die Szene leb
 - `deck_rana` — 37-bridge.js:764 · ~16 Wörter
 - `chat_rana` — 37-bridge.js:586 · ~943 Wörter
 - `isle_rana` — 37-bridge.js:2249 · ~603 Wörter
-- `chal_rana` — 46-isle-challenge.js:299 · ~69 Wörter
+- `chal_rana` — 46-isle-challenge.js:300 · ~69 Wörter
 
 **Auslöser:**
 - Platz `ferry_bridge` (rana) → `ferry_rana`

@@ -19,6 +19,8 @@
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
+const { loesePotionAus } = require('./_potion-shared');
+const { spieleOderLoesche } = require('./_potion-deck-play-shared');
 
 const CARD_NAME = 'Mischief Militia - Colored Snow';
 
@@ -60,11 +62,9 @@ async function _resolveTopPotion(engine, pi) {
   const cardDB = engine._getCardDB();
   const cd = cardDB[cardName];
   if (!cd || cd.cardType !== 'Potion' || !script?.isPotion) {
-    // Defensive — Potion Deck should only contain Potions, but if a
-    // foreign card slipped in, just delete-fizzle it (no animation).
-    engine.takeFromPileSync(ps, 'potionDeck', 0, { source: 'Colored Snow' });   // Engine-direkt: Stapel-Schicht
-    engine.legeInStapel(ps, 'deleted', cardName);
-    return 'fizzle';
+    // Kerthwack, Chaos-Diamond, Pinta: andere Karten im Potion Deck. Spielgestalter 23.12.2026: Creatures werden beschworen, Spells/Attacks gewirkt, Artifacts
+    // gespielt — wenn möglich und MIT Kosten; sonst verpufft der Effekt und die Karte geht in den Gelöscht-Stapel (wie eine Potion, die nicht wirken kann).
+    return await spieleOderLoesche(engine, pi, cardName, { source: CARD_NAME }) ? 'success' : 'fizzle';
   }
 
   // ── Phase 1: fly-in + flip face-up at center ──
@@ -102,60 +102,20 @@ async function _resolveTopPotion(engine, pi) {
   // the post-resolve destination and emitting phase 2.
   let outcome = 'success';
 
-  if (script.canActivate && !script.canActivate(engine.gs, pi, engine)) {
+  // Der gemeinsame Weg für Potions, die nicht aus der Hand kommen (`_potion-shared.js`, wie Potion Launcher und Tuscan Mystic): dieselben Sperren wie aus der Hand, `alwaysConfirmable` und die
+  // Herkunft „Potion Deck" — ohne sie warteten Potions, die auf ihre Handkarte schauen (`_potion-hand-flight.js`), bzw. zählten eine gleichnamige Handkarte als die gespielte.
+  let ergebnis = false;
+  try { ergebnis = await loesePotionAus(engine, pi, cardName, { herkunft: 'potionDeck', ohneSparrow: true }); }   // Sparrow meldet sich über `afterPotionUsed` (unten)
+  catch (err) { console.error('[Colored Snow] potion resolve threw:', err.message); }
+  if (!ergebnis) {
     engine.legeInStapel(ps, 'deleted', cardName);
-    engine.log('colored_snow_fizzle', { potion: cardName, reason: 'canActivate' });
+    engine.log('colored_snow_fizzle', { potion: cardName });
     outcome = 'fizzle';
-  } else if (script.getValidTargets && script.targetingConfig) {
-    // Targeted Potion path.
-    const validTargets = script.getValidTargets(engine.gs, pi, engine) || [];
-    if (validTargets.length === 0) {
-      engine.legeInStapel(ps, 'deleted', cardName);
-      engine.log('colored_snow_fizzle', { potion: cardName, reason: 'no_targets' });
-      outcome = 'fizzle';
-    } else {
-      const cfg = typeof script.targetingConfig === 'function'
-        ? script.targetingConfig(engine.gs, pi)
-        : script.targetingConfig;
-      const picked = await engine.promptEffectTarget(pi, validTargets, {
-        ...cfg,
-        title: cfg?.title || cardName,
-        description: cfg?.description || `Resolve ${cardName} from your Potion Deck.`,
-        cancellable: cfg?.cancellable !== false,
-      });
-      if (!picked || picked.length === 0) {
-        engine.legeInStapel(ps, 'deleted', cardName);
-        engine.log('colored_snow_fizzle', { potion: cardName, reason: 'cancelled' });
-        outcome = 'fizzle';
-      } else {
-        try {
-          const result = script.resolve
-            ? await script.resolve(engine, pi, picked, validTargets)
-            : null;
-          if (result?.aborted) {
-            engine.legeInStapel(ps, 'deleted', cardName);
-            engine.log('colored_snow_fizzle', { potion: cardName, reason: 'aborted' });
-            outcome = 'fizzle';
-          } else {
-            await _runAfterPotionUsedRouting(engine, pi, cardName, result);   // v1279
-          }
-        } catch (err) {
-          console.error('[Colored Snow] potion resolve threw:', err.message);
-          engine.legeInStapel(ps, 'deleted', cardName);
-          outcome = 'fizzle';
-        }
-      }
-    }
   } else {
-    // Non-targeted Potion path.
-    try {
-      const ergebnis = script.resolve ? await script.resolve(engine, pi, [], []) : null;
-      await _runAfterPotionUsedRouting(engine, pi, cardName, ergebnis);
-    } catch (err) {
-      console.error('[Colored Snow] potion resolve threw:', err.message);
-      engine.legeInStapel(ps, 'deleted', cardName);
-      outcome = 'fizzle';
-    }
+    const erster = engine._potionHerkunft;
+    engine._potionHerkunft = { pi, name: cardName, pile: 'potionDeck' };
+    try { await _runAfterPotionUsedRouting(engine, pi, cardName, ergebnis); }
+    finally { engine._potionHerkunft = erster; }
   }
 
   // ── Phase 2: fly from center to final destination ──
@@ -299,6 +259,8 @@ module.exports = {
         }
       }
       if (targetOwner == null || targetOwner === pi) return;
+
+      if ((engine.gs.players[pi]?.potionDeck || []).length === 0) return;   // nichts zum Auflösen: nicht fragen, nichts verbrauchen
 
       // Optional prompt — "may".
       const confirmed = await engine.promptGeneric(pi, {

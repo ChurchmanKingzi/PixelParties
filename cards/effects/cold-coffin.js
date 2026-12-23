@@ -77,21 +77,11 @@ module.exports = {
         // `stat:blocked`, damit `targetPriors` je Karte lernt, wie stark
         // das Haften die Schadens-Rangfolge verschiebt.
         appliesStatus: 'frozen',
-        description: 'Freeze a target. Heroes: Frozen for 3 turns. Creatures: Frozen permanently (cannot be thawed).',
+        description: 'Freeze a target for the rest of the game. On a Creature, this Freeze cannot be healed.',
         confirmLabel: '❄️ Entomb!',
         confirmClass: 'btn-info',
         cancellable: false,
-        condition: (t) => {
-          // Skip already-frozen targets — the effect is a no-op on them
-          if (t.type === 'hero') {
-            const h = gs.players[t.owner]?.heroes?.[t.heroIdx];
-            return h && !h.statuses?.frozen;
-          }
-          if (t.type === 'equip' && t.cardInstance) {
-            return !t.cardInstance.counters?.frozen;
-          }
-          return true;
-        },
+        // Auch schon gefrorene Ziele (Spielgestalter 23.12.2026): der höhere Timer gilt (`renew` unten), nichts wird addiert.
       });
 
       if (!target) return; // Negated or no valid target — cost was already paid.
@@ -117,6 +107,9 @@ module.exports = {
             // ausgeschlossen, Helden-Freezes sind weiterhin heilbar.
             duration: 9999,
             appliedBy: pi,
+            source: 'Cold Coffin',
+            renew: true,
+            unhealableNurKreatur: true,   // „If the target is a Creature, this Freeze cannot be healed" — gilt, wenn der Freeze auf eine Kreatur umgelenkt wird
           });
         }
       } else {
@@ -131,6 +124,8 @@ module.exports = {
             sourceOwner: pi,
             source: 'Cold Coffin',
             duration: 9999,
+            renew: true,
+            unhealableNurKreatur: true,   // auf einen Helden umgelenkt (Cactus Creature) ist er heilbar
             unhealable: true,   // N5-09: die Marke VOR dem Reaktionsfenster (The Melting), nicht erst danach
           });
           if (applied) {

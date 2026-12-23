@@ -88,7 +88,7 @@ module.exports = companionSpell({
     onHeroSacrificed: async (ctx) => {
       const inst = ctx.card;
       if (!inst || inst.zone !== 'support') return;   // war der Wirt selbst das Opfer und die Karte ging mit
-      await schlagAnbieten(ctx, ctx.source?.owner ?? ctx.source?.controller);
+      await schlagAnbieten(ctx, ctx.source?.controller ?? ctx.source?.owner);
     },
     onCreatureSacrificed: async (ctx) => {
       if (ctx._inSacrificeBatch) return;              // Batch hat schon gefragt

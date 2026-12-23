@@ -33,7 +33,7 @@ Andächtig-komisch: die Stille um die Muschel, Baylees Kürze gegen Nathans Endl
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~444 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `bf_shell` — 52-bonfire.js:338 · ~444 Wörter
+- `bf_shell` — 52-bonfire.js:371 · ~444 Wörter
 
 **Auslöser:**
 - Ereignis `bf_shell` → `bf_shell`, Tag 5 21:00–21:40
@@ -56,5 +56,5 @@ Andächtig-komisch: die Stille um die Muschel, Baylees Kürze gegen Nathans Endl
 **Figuren (Anzahl Redezeilen):** odalys (2), baylee (1), hedda (1), nathan (1), rafa (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
-- `bf_nathan_heard` → `bf_ghost` (Tag 5, „Fionas Geistergeschichte“)
+- `bf_nathan_heard` → `bf_ghost` (Tag 5, „Fionas Geistergeschichte“), Freetime nathan
 <!-- GEN:END -->

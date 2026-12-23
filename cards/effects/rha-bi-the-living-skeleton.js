@@ -29,10 +29,23 @@
 //     und zusaetzlich pruefen wir ihn selbst.
 //
 //  ── ZUSTAND ───────────────────────────────────────────────────────
-//  Jede gelegte Karte traegt `inst.counters._rhabiPlaced = { by, turn }`.
+//  Jede gelegte Karte traegt `inst.counters._rhabiPlaced = { by, turn, held }`.
 //  Die Marke liegt auf der KARTE, nicht auf Rha'Bi: sie verschwindet
-//  mit ihr, ueberlebt jeden Zonenwechsel und traegt den Leger, damit
-//  zwei Rha'Bi (beide Seiten) sich nicht in die Quere kommen.
+//  mit ihr, ueberlebt jeden Zonenwechsel und nennt den LEGER (`by`) und den
+//  einzelnen Rha'Bi (`held` = `hero._rhabiId`, am Helden, damit er auch nach
+//  einem Platztausch passt). Zwei Rha'Bi (auch auf derselben Seite) sammeln
+//  nur ihre eigenen Karten ein; faellt einer, gehen nur seine verloren.
+//
+//  ★ KONTROLLWECHSEL (22.12.2026): massgeblich ist der LEGER, nicht wer Rha'Bi
+//  gerade kontrolliert. Zu Beginn des naechsten Zuges des Legers kommen die
+//  Karten auf SEINE Hand („your next turn … your hand"), solange Rha'Bi lebt —
+//  auch wenn ihn dann der andere Spieler kontrolliert. Stirbt Rha'Bi unter
+//  fremder Kontrolle, werden seine Karten genauso geloescht.
+//
+//  ★ KEINE IDENTITAET (22.12.2026): solange die Karte verdeckt liegt, hat sie
+//  fuer KEINEN Effekt Name, Kartentyp oder Subtyp — `engine.platzVerdeckt`,
+//  `engine.offeneSupportNamen`, bei Instanzen `inst.faceDown`. Auch der Inhaber
+//  der Zone sieht nur die Rueckseite.
 //
 //  ★ Ruling 2.12.2026 (Spielgestalter: „Nein, das ist nicht richtig"): eine so
 //  gelegte Karte ist KEINE Surprise — auch nicht in der Support Zone eines
@@ -63,10 +76,11 @@ const MARKE     = '_rhabiPlaced';
 // ankommen sieht.
 const FLUG_MS   = 420;
 
-/** Alle noch liegenden Karten, die DIESER Spieler gelegt hat. */
-function platzierte(engine, pi) {
+/** Alle noch liegenden Karten, die DIESER Rha'Bi gelegt hat (`by`: nur die dieses Legers). */
+function platzierte(engine, held, by = null) {
+  if (!held?._rhabiId) return [];
   return (engine?.cardInstances || []).filter(c =>
-    c && c.zone === 'support' && c.counters?.[MARKE]?.by === pi);
+    c && c.zone === 'support' && c.counters?.[MARKE]?.held === held._rhabiId && (by == null || c.counters[MARKE].by === by));
 }
 
 /**
@@ -83,21 +97,22 @@ function platzierte(engine, pi) {
  * Gefuehrt wird die Liste am SPIELER (nicht an der Karte), weil genau
  * das die Sperre beschreibt: seine Wahl in diesem Zug.
  */
-function schonGewaehlt(engine, pi, heroIdx) {
+function schonGewaehlt(engine, pi, owner, heroIdx) {
   const ps = engine?.gs?.players?.[pi];
   if (!ps || ps._rhabiChosenTurn !== engine.gs.turn) return false;
-  return (ps._rhabiChosenHeroes || []).includes(heroIdx);
+  return (ps._rhabiChosenHeroes || []).includes(`${owner}:${heroIdx}`);
 }
 
 /** Wahl vermerken (s.o.). */
-function merkeWahl(engine, pi, heroIdx) {
+function merkeWahl(engine, pi, owner, heroIdx) {   // Brettseite + Held: ein gestohlener Held kann denselben Index haben wie einer der Gegnerspalte
   const ps = engine?.gs?.players?.[pi];
   if (!ps) return;
   if (ps._rhabiChosenTurn !== engine.gs.turn) {
     ps._rhabiChosenTurn = engine.gs.turn;
     ps._rhabiChosenHeroes = [];
   }
-  if (!ps._rhabiChosenHeroes.includes(heroIdx)) ps._rhabiChosenHeroes.push(heroIdx);
+  const key = `${owner}:${heroIdx}`;
+  if (!ps._rhabiChosenHeroes.includes(key)) ps._rhabiChosenHeroes.push(key);
 }
 
 /** Erster freier Slot in den Support Zones eines Helden, sonst -1. */
@@ -123,14 +138,14 @@ function moeglicheZiele(engine, pi) {
   //   Knopf grau, statt den Spieler in eine tote Aktion zu locken.
   // (Spielgestalter-Entscheidung 16.11.2026: ÜBERHOLT — auch der Erste-Runden-Geschuetzte ist waehlbar, die Wahl verpufft.)
   if (engine?.cpuMeidetErsteRunde?.(pi)) return [];   // CPU (Spielgestalter-Entscheidung 16.11.2026): der Mensch darf die nutzlose Aktivierung gegen den Erste-Runden-Geschuetzten wählen, die CPU nicht
-  const helden = engine?.gs?.players?.[gegner]?.heroes || [];
   const out = [];
-  for (let hi = 0; hi < helden.length; hi++) {
-    const h = helden[hi];
-    if (!h?.name || h.hp <= 0) continue;
-    if (schonGewaehlt(engine, pi, hi)) continue;          // ★ je ZUG, s.o.
-    if (freierSlot(engine, gegner, hi) < 0) continue;
-    out.push({ id: `hero-${gegner}-${hi}`, type: 'hero', owner: gegner, heroIdx: hi, cardName: h.name });
+  // „a Hero your opponent controls": Kontrolle statt Spalte (auch der eigene Held, den er gestohlen hat); `owner` = Brettseite.
+  const helden = (engine?.heroesControlledBy(gegner) || []).sort((a, b) => (a.physOwner === gegner ? 0 : 1) - (b.physOwner === gegner ? 0 : 1));
+  for (const { physOwner, heroIdx: hi, hero: h } of helden) {
+    if (!h?.name) continue;   // auch gefallene Helden (Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden); den Schaden beim Einsammeln bekommen nur lebende
+    if (schonGewaehlt(engine, pi, physOwner, hi)) continue;          // ★ je ZUG, s.o.
+    if (freierSlot(engine, physOwner, hi) < 0) continue;
+    out.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: h.name });
   }
   return out;
 }
@@ -204,6 +219,7 @@ module.exports = {
     let wenigste = Infinity;
     for (const t of ziele) {
       const h = engine?.gs?.players?.[t.owner]?.heroes?.[t.heroIdx];
+      if (h && h.hp <= 0) continue;   // gefallene Helden nur, wenn sonst keiner bleibt (kein Schaden mehr moeglich)
       const hp = h?.hp ?? Infinity;
       if (hp < wenigste) { wenigste = hp; bestes = t; }
     }
@@ -218,7 +234,7 @@ module.exports = {
    */
   stempelNegierteAktivierung(engine, rhabiHeld, { pi, ziele } = {}) {
     for (const z of (ziele || [])) {
-      if (z && (z.type === 'hero' || z.type === 'equip') && Number.isInteger(z.heroIdx) && z.owner !== pi) merkeWahl(engine, pi, z.heroIdx);
+      if (z && (z.type === 'hero' || z.type === 'equip') && Number.isInteger(z.heroIdx) && engine.kontrolleurVonHeld(z.owner, z.heroIdx) !== pi) merkeWahl(engine, pi, z.owner, z.heroIdx);
     }
     return false;
   },
@@ -236,11 +252,10 @@ module.exports = {
     if ((gs.players[pi]?.mainDeck || []).length === 0) return false;
 
     // Held ODER freie Support Zone (Spielgestalter 18.12.2026, `_zonen-ziele-shared.js`): Heldenklick = linkeste freie Zone, Zonenklick = genau diese.
-    const gegnerIdx = ziele[0].owner;
-    const zonenListe = zonenZiele(gegnerIdx, ziele.map(z => ({
+    const zonenListe = ziele.flatMap(z => zonenZiele(z.owner, [{
       heroIdx: z.heroIdx, heroName: z.cardName,
-      frei: (gs.players[gegnerIdx]?.supportZones?.[z.heroIdx] || []).map((st, si) => (!st || st.length === 0) ? si : -1).filter(si => si >= 0),
-    })));
+      frei: (gs.players[z.owner]?.supportZones?.[z.heroIdx] || []).map((st, si) => (!st || st.length === 0) ? si : -1).filter(si => si >= 0),
+    }]));
     const wahl = await engine.promptEffectTarget(pi, zonenListe, {
       title: CARD_NAME,
       source: CARD_NAME,
@@ -255,7 +270,7 @@ module.exports = {
     });
     const gewaehlt = zonenWahl(zonenListe, wahl);
     if (!gewaehlt) return false;
-    const ziel = ziele.find(z => z.heroIdx === gewaehlt.heroIdx);
+    const ziel = ziele.find(z => z.owner === gewaehlt.owner && z.heroIdx === gewaehlt.heroIdx);
     if (!ziel) return false;
 
     // Nach der Abfrage neu pruefen — zwischen Anzeige und Antwort kann
@@ -263,7 +278,7 @@ module.exports = {
     const gewuenscht = (gs.players[ziel.owner]?.supportZones?.[ziel.heroIdx] || [])[gewaehlt.slotIdx];
     const slot = (gewuenscht && gewuenscht.length > 0) ? freierSlot(engine, ziel.owner, ziel.heroIdx) : gewaehlt.slotIdx;   // gewählte Zone, sonst (inzwischen belegt) die linkeste freie
     if (slot < 0) return false;
-    if (schonGewaehlt(engine, pi, ziel.heroIdx)) return false;   // ★ je ZUG
+    if (schonGewaehlt(engine, pi, ziel.owner, ziel.heroIdx)) return false;   // ★ je ZUG
     if (!bezahlbar(rhabiVon(ctx))) return false;
 
     // Oberste Deckkarte ueber die Stapel-Schicht entnehmen (★-Regel:
@@ -303,8 +318,9 @@ module.exports = {
     inst.originalOwner = pi;
     inst.controller = ziel.owner;
     inst.faceDown = true;
-    inst.counters[MARKE] = { by: pi, turn: gs.turn };
-    merkeWahl(engine, pi, ziel.heroIdx);                  // ★ je ZUG gesperrt
+    if (!lebend._rhabiId) lebend._rhabiId = inst.id;
+    inst.counters[MARKE] = { by: pi, turn: gs.turn, held: lebend._rhabiId };
+    merkeWahl(engine, pi, ziel.owner, ziel.heroIdx);                  // ★ je ZUG gesperrt
     engine._addCardToState(inst);
 
     engine._broadcastEvent('play_zone_animation', {
@@ -333,18 +349,18 @@ module.exports = {
     onTurnStart: async (ctx) => {
       const engine = ctx._engine;
       const gs = engine.gs;
-      const pi = ctx.cardOwner;
       // ★ Das Feld heisst `activePlayer` — `gs.currentPlayer` gibt es im
       //   ganzen Spiel NICHT (Als Befund 12.9.: der Hook lief nie, die
       //   Karten blieben liegen). Der Hook-Ctx traegt den Wert
       //   ohnehin mit; die Engine-Lesung ist der Rueckfall.
-      const amZug = ctx.activePlayer ?? gs.activePlayer;
-      if (amZug !== pi) return;                            // nur der EIGENE Zug
+      // „your next turn / your hand" = der LEGER, auch wenn Rha'Bi inzwischen
+      // unter anderer Kontrolle steht (s. Kopf, KONTROLLWECHSEL).
+      const pi = ctx.activePlayer ?? gs.activePlayer;
 
       const held = rhabiVon(ctx);
       if (!held?.name || held.hp <= 0) return;             // tot: nichts kommt zurueck
 
-      const liegend = platzierte(engine, pi);
+      const liegend = platzierte(engine, held, pi);
       if (liegend.length === 0) return;
 
       await engine.showTriggeredEffect(CARD_NAME);
@@ -356,7 +372,7 @@ module.exports = {
       // Dadurch oeffnet jede Karte ihre eigenen On-Hit-Fenster beim
       // jeweiligen Ziel, statt dass drei Treffer als Block ankommen.
       const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: ctx.cardHeroIdx,
-        ...((ctx.cardHeroOwner ?? pi) !== pi ? { heroOwner: ctx.cardHeroOwner } : {}) };   // Styx 28.9.
+        ...((ctx.cardHeroOwner ?? ctx.cardOwner) !== pi ? { heroOwner: ctx.cardHeroOwner ?? ctx.cardOwner } : {}) };   // Styx 28.9.
       let zurueck = 0;
 
       for (const inst of liegend) {
@@ -364,10 +380,19 @@ module.exports = {
         // auf den vorigen Treffer, kommt nichts mehr zurueck.
         const lebt = rhabiVon(ctx);
         if (!lebt?.name || lebt.hp <= 0) break;
+        if (inst.zone !== 'support') continue;   // durch eine Reaktion auf den vorigen Treffer weg
 
         const zielOwner = inst.owner;
         const zielHeroIdx = inst.heroIdx;
 
+        // Vampire on Fire („would add … to their hand. Delete those cards instead"): das Tor VOR dem Flug fragen. Der Schaden bleibt, der Zuwachs („for each card ADDED to your hand") entfällt.
+        const platz = { seite: engine.physicalSide(inst), heroIdx: zielHeroIdx, slot: inst.zoneSlot, art: 'support' };
+        const geloescht = await engine.zugangVorab(pi, inst.name, { source: CARD_NAME, platz });
+        if (geloescht) {
+          await engine.actionMoveCard(inst, 'deleted', -1, -1, { source: 'Vampire on Fire', sourceOwner: engine.opponentOf(pi) });
+          delete inst.counters[MARKE];
+          engine.sync();
+        } else {
         // ── ① Flug ───────────────────────────────────────────────────
         engine._broadcastEvent('play_pile_transfer', {
           fromOwner: zielOwner, toOwner: pi,
@@ -393,6 +418,7 @@ module.exports = {
         engine._addCardToState(inst);
         delete inst.counters[MARKE];   // erst jetzt (Ruling 2.12.2026): solange sie in der Support Zone lag, war sie keine Surprise
         engine.sync();
+        }
 
         // ── ③ Der zugehoerige Held nimmt seine 100 ───────────────────
         const opfer = gs.players[zielOwner]?.heroes?.[zielHeroIdx];
@@ -407,8 +433,8 @@ module.exports = {
         // ── ④ Rha'Bi bekommt SOFORT seine 100 ────────────────────────
         const jetzt = rhabiVon(ctx);
         // ★ Welle 14 (Al, Q7 aus W13b): „Ja, die prallen auch ab." — der Zuwachs des eigenen Helden ist ein Nicht-Schaden-Effekt: Resistance blockt ihn.
-        if (jetzt?.name && jetzt.hp > 0
-            && !(await engine.heroNonDamageEffectBlocked(ctx.cardHeroOwner ?? pi, ctx.cardHeroIdx, 'max_hp', { sourceOwner: pi, source: CARD_NAME, amount: ZUWACHS }))) {
+        if (!geloescht && jetzt?.name && jetzt.hp > 0
+            && !(await engine.heroNonDamageEffectBlocked(ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, 'max_hp', { sourceOwner: pi, source: CARD_NAME, amount: ZUWACHS }))) {
           engine.increaseMaxHp(jetzt, ZUWACHS);
         }
 
@@ -436,25 +462,25 @@ module.exports = {
      */
     onHeroKO: async (ctx) => {
       const engine = ctx._engine;
-      const pi = ctx.cardOwner;
       const gefallen = ctx.hero;
       // W16f (H03-02): auch der Träger des GEWONNENEN Effekts (Pseudonia); es fällt genau der Träger dieser Instanz.
       if (!gefallen?.name || !hatEffekt(gefallen, CARD_NAME)) return;
       if (ctx.attachedHero && ctx.attachedHero !== gefallen) return;
 
-      const liegend = platzierte(engine, pi);
+      const liegend = platzierte(engine, gefallen);   // nur SEINE Karten, egal wer ihn gerade kontrolliert
       if (liegend.length === 0) return;
+      const leger = liegend[0].counters[MARKE].by;
 
       for (const inst of liegend) {
         // Loeschung geht auf den Stapel des LEGERS (`originalOwner`),
         // das macht `_addCardToState` von selbst.
         await engine.actionMoveCard(inst, 'deleted', -1, -1, {
-          source: CARD_NAME, sourceOwner: pi,
+          source: CARD_NAME, sourceOwner: inst.counters[MARKE]?.by ?? leger,
         });
         delete inst.counters[MARKE];   // erst nach dem Verlassen der Zone (Ruling 2.12.2026, s. Kopf)
       }
       engine.log('rhabi_wither', {
-        player: engine.gs.players[pi]?.username, cards: liegend.length,
+        player: engine.gs.players[leger]?.username, cards: liegend.length,
       });
       engine.sync();
     },

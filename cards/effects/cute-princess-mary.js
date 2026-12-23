@@ -49,6 +49,10 @@ module.exports = {
     if (cardData.cardType !== 'Creature') return true;
     return anyName(cardData, (n) => hasCuteInName(n)) || heroHasCuteWings(engine, playerIdx, heroIdx);
   },
+  /** Dieselbe Regel für Effekt-Beschwörungen durch Mary (Necromancy …; Spielgestalter 22.12.2026, `engine.heldBeschwoerSperre`). */
+  darfKreaturBeschwoeren(engine, seite, heroIdx, cardData) {
+    return this.canPlayCard(engine.gs, seite, heroIdx, cardData, engine);
+  },
 
   /**
    * Hero-side level-req bypass. Mary skips the school / level check

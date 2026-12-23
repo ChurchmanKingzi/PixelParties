@@ -43,6 +43,7 @@
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
+const { deckAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Friedhelm, the Misled Avenger';
 const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
@@ -51,6 +52,7 @@ const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODE
 function spielbareDeckkarten(engine, pi, heroIdx, feld = pi) {
   const gs = engine.gs;
   const ps = gs.players[pi];
+  if (deckAusgangGesperrt(engine, pi)) return [];   // Knight of Kings [B]
   const db = engine._getCardDB();
   const gesehen = new Set();
   const out = [];
@@ -173,6 +175,8 @@ module.exports = {
       if (!hero._maxActionsPerTurn) hero._maxActionsPerTurn = 1;
       hero._actionsThisTurn = Math.max(hero._actionsThisTurn || 0, 1);
     },
+    // Beschwörungen „as an additional Action", die nur diesen Haken melden (Necromancy), zählen genauso.
+    onAdditionalActionUsed: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),
 
     // „can never perform more than 1 Action per turn" — vorhandener
     // Engine-Vertrag, gesetzt wie bei Sol Rym.
@@ -217,8 +221,9 @@ module.exports = {
     // wandert also gar nicht erst auf die Hand, und der Spieler landet
     // sofort in der Zielwahl der Karte statt in einem zweiten Dialog,
     // in dem er sie noch einmal ausspielen muesste (Als Vorgabe 12.9.).
-    const poolIndex = (ps.mainDeck || []).indexOf(name);
-    if (poolIndex < 0) return false;
+    if (!(ps.mainDeck || []).includes(name)) return false;
+    engine.shuffleDeck(pi, 'main');   // nach dem Durchsuchen mischen (vor dem Guss: der Spell selbst kann ziehen)
+    const poolIndex = ps.mainDeck.indexOf(name);
 
     // ★ AUFTRITT DER GESPIELTEN KARTE (Als Vorgabe 12.9.) ────────────
     // Beide Spieler sollen sehen, WAS aus dem Deck kommt — der
@@ -239,7 +244,7 @@ module.exports = {
         fromZone: 'deck',
         pool: ps.mainDeck,
         poolIndex,
-        by: CARD_NAME,
+        by: CARD_NAME, wieAusHand: true,   // „as if you played it from your hand": The Master's Plan, Lunar Eclipse … dürfen antworten (Spielgestalter 23.12.2026)
         ...(feld !== pi ? { heroOwner: feld } : {}),   // Als Vorgabe 29.9.
       });
       if (r?.cancelled) return false;

@@ -104,6 +104,7 @@ function _heroQualifiesForCurse(engine, hero, ownerIdx, heroIdx) {
   for (let si = 0; si < zones.length; si++) {
     const slot = zones[si] || [];
     if (slot.length === 0) { hasFreeSlot = true; continue; }
+    if (engine.platzVerdeckt(ownerIdx, heroIdx, si)) continue;   // verdeckt: keine Identität
     const top = slot[slot.length - 1];
     const cd = cardDB[top];
     if (cd?.cardType === 'Spell') return false;
@@ -249,6 +250,9 @@ module.exports = {
   // `_cpu.js` lässt inhärente Karten dort sonst aus (Vertrag `optionalInherent`).
   cpuMeta: { optionalInherent: true },
 
+  // Ob sie als Zusatzaktion zählt, entscheidet erst eine Wahl beim Auflösen: vorher negiert kostet sie die Action (Engine: `zusatzaktionBeiNegationVerloren`, Spielgestalter 22.12.2026).
+  zusatzaktionNachWahl: true,
+  zielZaehltAlsZusatzaktion: (engine, { ziel }) => _heroQualifiesForCurse(engine, engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx], ziel.owner, ziel.heroIdx),
   // ── Inherent grant ──
   // True iff ANY alive Hero on the board (own or opp) qualifies for
   // Curse's condition. Mirrors the engine's pattern of script-driven
@@ -413,7 +417,7 @@ module.exports = {
       const host = engine.gs.players[ownerIdx]?.heroes?.[heroIdx];
 
       const copies = engine.cardInstances.filter(c =>
-        c.zone === 'support'
+        c.zone === 'support' && !c.faceDown
         && c.name === CARD_NAME
         && c.owner === ownerIdx
         && c.heroIdx === heroIdx

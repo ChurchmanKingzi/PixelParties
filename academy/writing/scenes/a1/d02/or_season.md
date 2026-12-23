@@ -49,8 +49,8 @@ Konzentriert und trocken: Autorität ohne Lautstärke. Santángel trägt die Sze
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~526 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `or_season` — 50-orientation.js:380 · ~526 Wörter
+**Code-Szenen** (1, zusammen ~523 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `or_season` — 50-orientation.js:380 · ~523 Wörter
 
 **Auslöser:**
 - Ereignis `or_season` → `or_season`, Tag 2 08:05–08:20

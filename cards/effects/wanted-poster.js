@@ -23,6 +23,8 @@
 //  `source.zone === 'support'` skip.
 // ═══════════════════════════════════════════
 
+const { offeneSupportNamen } = require('./_hooks');
+
 const CARD_NAME = 'Wanted Poster';
 const DRAW_COUNT = 2;
 
@@ -73,12 +75,8 @@ module.exports = {
    * Equipment family uses (Vampiric Sword, Slippery Skates, Phalanx
    * Pike). Card text explicitly enforces this.
    */
-  canEquipToHero(gs, playerIdx, heroIdx) {
-    const supportZones = gs.players[playerIdx]?.supportZones[heroIdx] || [];
-    for (const slot of supportZones) {
-      if ((slot || []).includes(CARD_NAME)) return false;
-    }
-    return true;
+  canEquipToHero(gs, playerIdx, heroIdx, engine) {
+    return !offeneSupportNamen(gs, playerIdx, heroIdx, engine).includes(CARD_NAME);
   },
 
   hooks: {

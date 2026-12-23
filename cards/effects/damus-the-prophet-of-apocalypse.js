@@ -40,13 +40,13 @@ const { hatEffekt, istHeldenTraeger } = require('./_gained-effects-shared');
 
 const CARD_NAME = 'Damus, the Prophet of Apocalypse';
 
-/** Freie Support-Zonen aller lebenden Helden, die `pi` kontrolliert. */
+/** Freie Support-Zonen aller Helden, die `pi` kontrolliert — auch gefallener (Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden). */
 function freieZonen(engine, pi) {
   // Kontrolle statt Seite (Styx 28.9.) — „any Hero you control": auch
   // uebernommene Helden der Gegenspalte (Zone traegt `owner`), ein
   // abgegebener eigener Held dagegen nicht.
   // W62a: + Zone einer GLEICHNAMIGEN Ifrit (Alice-Teilung) — `beschwoerZonenFuer`.
-  return engine.beschwoerZonenFuer(pi, IFRIT, { nachKontrolle: true, livingHeroesOnly: true });
+  return engine.beschwoerZonenFuer(pi, IFRIT, { nachKontrolle: true, namedHeroesOnly: true, platzAus: 'hand' });   // Platzier-Regel (`engine.platzierbar`): Beschränkungen und Pflichtkosten der Creature gelten
 }
 
 module.exports = {

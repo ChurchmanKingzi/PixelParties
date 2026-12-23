@@ -48,7 +48,7 @@ module.exports = {
       if (engine.kopienAnKontrolliertenHelden(playerIdx, c => c.name === 'Intrude') > 0) return false;
     } else if (engine) {
       if (engine.cardInstances.some(c =>
-        (c.controller ?? c.owner) === playerIdx && c.zone === 'support' && c.name === 'Intrude'   // Kontrolle statt Seite (Styx 28.9.)
+        (c.controller ?? c.owner) === playerIdx && c.zone === 'support' && !c.faceDown && c.name === 'Intrude'   // Kontrolle statt Seite (Styx 28.9.)
       )) return false;
     } else {
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
@@ -58,7 +58,8 @@ module.exports = {
       }
     }
 
-    // Must have at least 1 alive hero with a free support zone
+    // Must have at least 1 alive hero with a free support zone (Zusatzzonen von Flying Island nur mit Tempeste Moana)
+    if (engine) return attachmentHostsFor(gs, playerIdx, engine).length > 0;
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
       const hero = ps.heroes[hi];
       if (!hero?.name || hero.hp <= 0) continue;
@@ -134,6 +135,9 @@ module.exports = {
 
       const drawCount = ctx.amount;
       if (drawCount <= 0) return;
+      // „This effect cannot be negated" (Pharaoh): nur das Mitziehen bleibt — ist auch das gesperrt, gibt es nichts zu wählen.
+      const nurZiehen = !!ctx.unnegierbar;
+      if (nurZiehen && ziehenGesperrt(engine, intrudeOwner, drawCount)) return;
 
       // Pre-check HOPT without claiming — claim only after the
       // player commits via Negate or Copy. Cancelling the prompt
@@ -155,11 +159,11 @@ module.exports = {
       const result = await engine.promptGeneric(intrudeOwner, {
         type: 'confirm',
         title: 'Intrude',
-        message: `${gs.players[drawingPlayer]?.username} is drawing ${drawCount} card${drawCount > 1 ? 's' : ''} from their ${deckLabel}.\nNegate the draw or copy it?`,
-        confirmLabel: `🚫 Negate Draw`,
+        message: `${gs.players[drawingPlayer]?.username} is drawing ${drawCount} card${drawCount > 1 ? 's' : ''} from their ${deckLabel}.\n${nurZiehen ? 'Draw the same number?' : 'Negate the draw or copy it?'}`,
+        confirmLabel: nurZiehen ? `📥 Draw ${drawCount} as well` : `🚫 Negate Draw`,
         // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar, `_pfad-shared.js`): „… OR draw the same number of cards" — kann der Intrude-Besitzer gerade gar nicht ziehen
         // (Hand-/Zieh-Sperre, z. B. MOE Shield; Tuscan Artist bei genau 2/3), fehlt der Knopf; „Negate" und „Cancel" (die Reaktion ist ein „you may") bleiben.
-        ...(ziehenGesperrt(engine, intrudeOwner, drawCount) ? {} : { thirdOption: `📥 Draw ${drawCount} as well` }),
+        ...(nurZiehen || ziehenGesperrt(engine, intrudeOwner, drawCount) ? {} : { thirdOption: `📥 Draw ${drawCount} as well` }),
         cancelLabel: '❌ Cancel',
         showCard: 'Intrude',
         cancellable: true,
@@ -177,9 +181,9 @@ module.exports = {
         cardName: 'Intrude', playerIdx: intrudeOwner,
       });
 
-      if (result.confirmed) {
-        // Negate — block the draw entirely
-        ctx.setAmount(0);
+      if (result.confirmed && !nurZiehen) {
+        // „negate that effect": der GANZE ziehende Effekt entfällt, nicht nur das Ziehen (Spielgestalter 23.12.2026; Wheels: auch der Abwurf)
+        ctx.effektNegieren();
 
         engine._broadcastEvent('play_zone_animation', {
           type: 'gold_sparkle', owner: intrudeOwner,
@@ -191,7 +195,7 @@ module.exports = {
           target: gs.players[drawingPlayer]?.username,
         });
         engine.sync();
-      } else if (result.option === 'third') {
+      } else if (result.option === 'third' || nurZiehen) {
         // Copy — draw same count from own deck of same type
         gs._intrudeResolving = true;
         try {

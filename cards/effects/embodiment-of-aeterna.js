@@ -54,7 +54,7 @@ function kandidaten(engine, pi) {
 
 /** Freie Zonen auf Helden, die `pi` kontrolliert (Kontrolle statt Seite; Alice-Teilung je Karte). */
 function zielZonen(engine, pi, name) {
-  return engine.beschwoerZonenFuer(pi, name, { nachKontrolle: true, source: CARD_NAME });
+  return engine.beschwoerZonenFuer(pi, name, { nachKontrolle: true, source: CARD_NAME, platzAus: 'discard' });
 }
 
 module.exports = {

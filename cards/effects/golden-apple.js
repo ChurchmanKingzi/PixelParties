@@ -48,6 +48,7 @@ module.exports = {
   // Spielgestalter-Entscheidung 16.11.2026: trifft nur die Gegnerseite. Der Erste-Runden-Schutz des Gegners sperrt die Karte NICHT mehr (aktivierbar, die Wirkung verpufft) — die Markierung dient nur noch der CPU (`engine.nutzlosErsteRunde`: sie aktiviert sie nicht gegen den Geschuetzten).
   blockedByFirstTurnProtection: true,
   isTargetingArtifact: true,
+  takesControlOfTargets: true,   // Boris: Kontrollübernahme gesperrt, solange der Gegner einen wirksamen Boris hat
 
   canActivate(gs, pi) {
     const oi = opponentOfGs(gs, pi);
@@ -58,8 +59,8 @@ module.exports = {
   getValidTargets(gs, pi) {
     const oi = opponentOfGs(gs, pi);
     return uebernehmbareHelden(gs, oi).map(h => ({
-      id: `hero-${oi}-${h.heroIdx}`,
-      type: 'hero', owner: oi, heroIdx: h.heroIdx, cardName: h.heroName,
+      id: `hero-${h.owner}-${h.heroIdx}`,
+      type: 'hero', owner: h.owner, heroIdx: h.heroIdx, cardName: h.heroName,
     }));
   },
 
@@ -133,10 +134,9 @@ module.exports = {
     const ziele = payload?.validTargets || [];
     if (ziele.length === 0) return undefined;
     const pi = payload.playerIdx;
-    const oi = engine.opponentOf(pi);
     let bestes = ziele[0], bestATK = -1;
     for (const t of ziele) {
-      const h = engine.gs.players[oi]?.heroes?.[t.heroIdx];
+      const h = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
       const atk = h?.atk || 0;
       if (atk > bestATK) { bestATK = atk; bestes = t; }
     }

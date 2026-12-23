@@ -52,6 +52,17 @@ function kopienZaehlen(engine, pi, name) {
   return { deck, ablage, summe: deck + ablage };
 }
 
+/**
+ * Größte sinnvolle Zahlung (Vielfaches von 4) für Kopien von `name`: nach dem Löschen müssen noch „as many copies … as you have deleted multiples of 4" in Deck/Ablage liegen.
+ * 0 = auch die kleinste Zahlung (4 Karten) löschte zwangsläufig alle Kopien.
+ */
+function maxZahlung(engine, pi, name, total) {
+  const { deck, ablage } = kopienZaehlen(engine, pi, name);
+  let max = 0;
+  for (let d = 4; d <= total; d += 4) if (deck + Math.min(ablage, total - d) >= d / 4) max = d;
+  return max;
+}
+
 module.exports = {
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
@@ -84,7 +95,7 @@ module.exports = {
     return engine.cardInstances.some(c =>
       c.controller === pi && c.zone === 'support' && !c.faceDown
       && !(inf && c.id === ctx.card?.id)
-      && kopienZaehlen(engine, sucher, c.name).summe > 0
+      && maxZahlung(engine, sucher, c.name, total) > 0
       && engine.isChoosableAsCreature(c, engine.getEffectiveCardData(c)));   // A07-08: nur Kreaturen
   },
 
@@ -117,12 +128,12 @@ module.exports = {
     if (ownCreatures.length === 0) return false;
     // Need at least one Creature WITH deck copies — otherwise everything
     // would be grayed out and the prompt has no valid pick.
-    if (!ownCreatures.some(c => (deckCounts.get(c.name) || 0) > 0)) return false;
+    if (!ownCreatures.some(c => maxZahlung(engine, sucher, c.name, total) > 0)) return false;
     const targets = ownCreatures.map(c => ({
       id: `equip-${pi}-${c.heroIdx}-${c.zoneSlot}`, type: 'equip',
       owner: pi, heroIdx: c.heroIdx, slotIdx: c.zoneSlot,
       cardName: c.name, cardInstance: c,
-      ineligible: (deckCounts.get(c.name) || 0) <= 0,
+      ineligible: maxZahlung(engine, sucher, c.name, total) <= 0,
     }));
     const pickedIds = await engine.promptEffectTarget(pi, targets, {
       title: CARD_NAME,
@@ -140,8 +151,8 @@ module.exports = {
     if (copiesInDeck <= 0) return false;
 
     // Cap the delete-cost picker so the player can't waste cards on
-    // copies that don't exist. Max useful delete = copiesInDeck × 4.
-    const maxDelete = Math.min(total, copiesInDeck * 4);
+    // copies that don't exist (or that the payment itself would delete).
+    const maxDelete = maxZahlung(engine, sucher, targetName, total);
     const validCounts = multiplesOfK(4, maxDelete);
     if (validCounts.length === 0) return false;
     const deleted = await promptAndDeleteFromBothDiscards(ctx, {
@@ -150,6 +161,13 @@ module.exports = {
       description: `Pick a multiple of 4 cards (up to ${maxDelete}) from the discard piles to delete. You'll pull that many ÷ 4 copies of "${targetName}" from your deck and/or discard pile. (${copiesInDeck} cop${copiesInDeck === 1 ? 'y' : 'ies'} left in deck/discard pile.)`,
       sourceName: CARD_NAME,
       cancellable: true,
+      // Nur eine Zahlung, nach der noch genug Kopien übrig sind (Neu-Abfrage sonst).
+      validatePicks: (picks) => {
+        const vor = kopienZaehlen(engine, sucher, targetName);
+        const weg = picks.filter(p => p.owner === sucher && p.cardName === targetName).length;
+        return vor.deck + Math.max(0, vor.ablage - weg) >= picks.length / 4;
+      },
+      validateHinweis: ` (That selection would delete the copies of "${targetName}" you want to add - choose again.)`,
       ...(inf ? { waehler: sucher } : {}),   // Infighting: der Infighting-Spieler waehlt und zahlt die Loeschkosten
     });
     if (!deleted || deleted.length === 0 || deleted.length % 4 !== 0) return false;
@@ -177,10 +195,15 @@ module.exports = {
         const ok = await engine.actionAddCardFromDeckToHand(sucher, targetName, {
           source: CARD_NAME,
           reveal: false, // explicit deckSearchReveal at the bottom
+          searchSpec: { label: `copy of ${targetName}`, filter: (cd, n) => n === targetName },
         });
-        if (!ok) break;
         ausDeck++;
+        if (!ok) {   // von Cybug BEE abgefangen: die übrigen Kopien kommen trotzdem
+          if ((ps.mainDeck || []).filter(n => n === targetName).length > nachLoeschen.deck - ausDeck) { ausDeck--; break; }
+          continue;
+        }
       } else {
+        if (await engine.suchkarteAbgefangen(sucher, targetName)) { ausDeck++; continue; }   // Cybug BEE
         const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', targetName, { source: CARD_NAME, toHand: true });   // v820: Stapel-Schicht
         if (!_taken_deckIdx) break;
         await engine.handZugang(ps, targetName, { von: 'deck', source: CARD_NAME });   // v1395: jetzt MIT Hand-Instanz (fehlte)

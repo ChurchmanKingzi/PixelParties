@@ -26,7 +26,7 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //    [W] nur, solange ein Board of Kings liegt. Das gilt fuer die
 //    Zaehlungen dieser Familie (Als Ruling 6.9., Frage 18).
 // ═══════════════════════════════════════════════════════════════════
-const { hasCardType, isArtifactCreature } = require('./_hooks');
+const { hasCardType, isArtifactCreature, kreaturZonenZahl } = require('./_hooks');
 
 const OF_KINGS = 'of Kings';
 const BOARD  = 'Board of Kings';
@@ -129,25 +129,26 @@ function boardLevel(engine, inst) {
   return Math.max(0, printed + (Number(inst?.counters?.level) || 0));   // stufe-ok: Kreatur auf dem Brett (Level-Zähler)
 }
 
-function rowIndex(heroIdx, slot) { return heroIdx * 3 + slot; }
-
-/** Nachbarzonen in der 9er-Reihe. */
-function adjacentSlots(heroIdx, slot) {
-  const r = rowIndex(heroIdx, slot);
-  const out = [];
-  for (const q of [r - 1, r + 1]) {
-    if (q < 0 || q > 8) continue;
-    out.push({ heroIdx: Math.floor(q / 3), slot: q % 3 });
+/**
+ * Nachbarzonen in der EINEN Reihe aller Support Zones dieser Brettseite (Zusatzzonen von Flying Island in the Sky zählen mit:
+ * Zone 5 von Hero 1 ist dann Nachbar von Zone 1 von Hero 2).
+ */
+function adjacentSlots(engine, seite, heroIdx, slot) {
+  const zonen = engine.gs.players[seite]?.supportZones || [];
+  const reihe = [];
+  for (let hi = 0; hi < Math.max(3, zonen.length); hi++) {
+    for (let z = 0; z < kreaturZonenZahl(zonen[hi]); z++) reihe.push({ heroIdx: hi, slot: z });
   }
-  return out;
+  const r = reihe.findIndex(p => p.heroIdx === heroIdx && p.slot === slot);
+  return r < 0 ? [] : [reihe[r - 1], reihe[r + 1]].filter(Boolean);
 }
 
-/** Oberste sichtbare Support-Instanz dieses Platzes (keine verdeckte Nest-Schicht). */
-function instAtSlot(engine, pi, heroIdx, slot) {
+/** Oberste sichtbare Support-Instanz dieses Platzes (keine verdeckte Nest-Schicht), die `pi` kontrolliert; `seite` = Brettseite. */
+function instAtSlot(engine, pi, heroIdx, slot, seite = pi) {
   for (const inst of engine.cardInstances || []) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     if ((inst.controller ?? inst.owner) !== pi) continue;
-    if (inst.heroIdx !== heroIdx || inst.zoneSlot !== slot) continue;
+    if (inst.heroIdx !== heroIdx || inst.zoneSlot !== slot || engine.physicalSide(inst) !== seite) continue;
     return inst;
   }
   return null;
@@ -155,7 +156,7 @@ function instAtSlot(engine, pi, heroIdx, slot) {
 
 function sourceOwnerOf(source, engine) {
   if (!source || typeof source !== 'object') return null;
-  const o = source.owner ?? source.controller;
+  const o = source.controller ?? source.owner;
   return (isSeat(engine, o)) ? o : null;
 }
 
@@ -169,7 +170,7 @@ function sourceOwnerOf(source, engine) {
 function protectorAffectable(engine, inst, source) {
   if (engine.isOmniImmune?.(inst, source)) return false;   // W17b: Golden Wings quellenbewusst
   const so = sourceOwnerOf(source, engine);
-  if (inst.name === 'Sparkfly Queen' || inst.counters?._sparkflyAttendantAura) require('./_sparkfly-shared').refreshAttendantAura(engine, inst.controller ?? inst.owner);   // W5b-Z3
+  if (inst.name === 'Sparkfly Queen' || inst.counters?._zusatzName === 'Sparkfly Queen' || inst.counters?._sparkflyAttendantAura) require('./_sparkfly-shared').refreshAttendantAura(engine, inst.controller ?? inst.owner);   // W5b-Z3
   if (inst.counters?._oppEffectImmune && so != null && so !== (inst.controller ?? inst.owner)) return false;
   if (inst.counters?.untargetable_by_opponent && so != null
       && inst.counters.untargetable_by_opponent_pi === so) return false;
@@ -197,8 +198,9 @@ function coveredByBoardOfKings(engine, inst, sourceOwner, source) {
   // koennen sie geschuetzt sein noch als Schuetzer mit niedrigerer Stufe dienen.
   if (isArtifactCreature(_cd(engine, inst))) return false;
   const myLevel = boardLevel(engine, inst);
-  for (const adj of adjacentSlots(inst.heroIdx, inst.zoneSlot)) {
-    const n = instAtSlot(engine, controller, adj.heroIdx, adj.slot);
+  const seite = engine.physicalSide(inst);
+  for (const adj of adjacentSlots(engine, seite, inst.heroIdx, inst.zoneSlot)) {
+    const n = instAtSlot(engine, controller, adj.heroIdx, adj.slot, seite);
     if (!n) continue;
     const cd = _cd(engine, n);
     if (!cd || (!hasCardType(cd, 'Creature') && !hasCardType(cd, 'Token'))) continue;
@@ -219,7 +221,7 @@ function coveredByBoardOfKings(engine, inst, sourceOwner, source) {
 function reduceLevelByOfKingsFactory(cardName) {
   return function reduceCardLevel(cardData, engine, ownerIdx, inst, _heroIdx, evalOpts) {
     if (!cardData || cardData.name !== cardName) return 0;
-    if (evalOpts?.pileSide) return 0;
+    if (evalOpts?.pileSide || (evalOpts?.inst && !['hand', 'creationZone'].includes(evalOpts.inst.zone))) return 0;   // nur „in your hand": nicht im Stapel, nicht für eine Karte auf dem Brett
     const owned = (engine.cardInstances || []).filter(c =>
       c.name === cardName && c.zone === 'hand'
       && (c.controller ?? c.owner) === ownerIdx && !c.faceDown);
@@ -237,13 +239,13 @@ function summonedThisTurn(engine, inst) {
 function freeZonesOfHero(engine, pi, heroIdx, cardName = null, sharer = pi) {
   const out = [];
   // v1349: versiegelte Plaetze (Madame Guillotine) zaehlen als belegt.
-  for (let z = 0; z < 3; z++) if (!engine.supportSlotBelegt(pi, heroIdx, z)) out.push(z);
+  for (let z = 0; z < kreaturZonenZahl(engine.gs.players[pi]?.supportZones?.[heroIdx]); z++) if (!engine.supportSlotBelegt(pi, heroIdx, z)) out.push(z);
   // ★ W62a: mit `cardName` zaehlt — bei Alice-Teilung des Beschwoerers `sharer` — auch die Zone einer GLEICHNAMIGEN Creature.
   // ★ W63a (Al, 22.10.2026: „erst die geteilte Zone, DANN die erste leere"): die geteilten Zonen stehen VOR den freien.
   if (cardName) {
     const { canShareInto } = require('./_alice-shared');
     const geteilt = [];
-    for (let z = 0; z < 3; z++) if (!out.includes(z) && canShareInto(engine, sharer, heroIdx, z, cardName, pi)) geteilt.push(z);
+    for (let z = 0; z < kreaturZonenZahl(engine.gs.players[pi]?.supportZones?.[heroIdx]); z++) if (!out.includes(z) && canShareInto(engine, sharer, heroIdx, z, cardName, pi)) geteilt.push(z);
     return [...geteilt, ...out];
   }
   return out;
@@ -256,7 +258,7 @@ function freeZonesAll(engine, pi) {
   return out;
 }
 
-/** Galerie-Eintraege aus Hand UND Deck (eindeutig je Name+Quelle). */
+/** Galerie-Eintraege aus Hand UND Deck (eindeutig je Name+Quelle). `opts.platz` = { seite?, heroIdx? }: die Karte wird PLATZIERT — nur, was dort platziert werden darf (`engine.platzierbar`). */
 function collectHandAndDeck(engine, pi, filter, opts = {}) {
   const ps = engine.gs.players[pi];
   if (!ps) return [];
@@ -269,6 +271,7 @@ function collectHandAndDeck(engine, pi, filter, opts = {}) {
     const key = `${source}:${name}`;
     if (seen.has(key)) return;
     seen.add(key);
+    if (opts.platz && !engine.platzierbar(name, pi, { ...opts.platz, quelle: source })) return;   // Platzier-Regel (`engine.platzierbar`): Beschränkungen und Pflichtkosten der Creature gelten
     out.push({ name, source });
   };
   // ★ 12.11. (Al: „Effekte, die Karten aus der Hand benutzen, auch aus der Extra-Hand“): Hand + Crestinas Vorrat.
@@ -324,8 +327,9 @@ async function pickFromHandOrDeck(engine, pi, entries, promptOpts = {}) {
  * `engine.placeFromPile` (v820): Sperren, Flug vom Deck, Rueckgabe bei
  * Fehlschlag liegen dort.
  */
-async function placeFromHandOrDeck(engine, pi, entry, heroIdx, slotIdx, sourceName) {
-  return engine.placeFromPile(pi, entry.source, entry.name, heroIdx, slotIdx, { source: sourceName, sourceOwner: pi });
+/** `seite` = Brettseite der Zone (die ersetzte Creature kann bei einem Helden der Gegenseite gelegen haben). */
+async function placeFromHandOrDeck(engine, pi, entry, heroIdx, slotIdx, sourceName, seite = pi) {
+  return engine.placeFromPile(pi, entry.source, entry.name, heroIdx, slotIdx, { source: sourceName, sourceOwner: pi, ...(seite !== pi ? { heldSeite: seite } : {}) });
 }
 
 /**
@@ -345,8 +349,13 @@ async function summonFromHandOrDeck(engine, pi, entry, heroIdx, slotIdx, sourceN
  * Helden, mit denen `cd` regulaer beschworen werden koennte, samt freier Zonen.
  * `opts.alsAktion` (v1344): die Beschwoerung ist eine (Zusatz-)Aktion —
  * dann greifen auch die Aktionssperren (Kasperov [W], Tamed Primordium).
+ * `opts.alleHelden`: „with any Hero you control" — auch übernommene Heroes der Gegenspalte (deren Zonen tragen `owner`).
  */
 function summonZonesFor(engine, pi, cd, opts = {}) {
+  if (opts.alleHelden) {
+    const { alleHelden, ...rest } = opts;
+    return engine.gs.players.flatMap((_, seite) => summonZonesFor(engine, pi, cd, seite === pi ? rest : { ...rest, physOwner: seite }));
+  }
   const { canHeroSummon } = require('./_summon-eligibility');
   const out = [];
   // Styx 28.9.: `opts.physOwner` = Spalte eines geliehenen Helden; die
@@ -442,7 +451,7 @@ module.exports = {
   familyName, variantOf, isOfKingsName, mentionsOfKings, isOfKingsCreatureData,
   boardOfKingsOnBoard, boardOfKingsInstances,
   controlledCreatures, ofKingsCreatures, instCountsAsName, controlsNamed,
-  boardLevel, rowIndex, adjacentSlots, instAtSlot, sourceOwnerOf,
+  boardLevel, adjacentSlots, instAtSlot, sourceOwnerOf,
   protectorAffectable, coveredByBoardOfKings,
   reduceLevelByOfKingsFactory, summonedThisTurn,
   freeZonesOfHero, freeZonesAll, collectHandAndDeck, takeFromPile, returnToPile,

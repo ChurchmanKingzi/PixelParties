@@ -23,7 +23,7 @@
 //      `resolve` im Gratis-Scope (`engine.kostenlosSpielen`) und landet danach in der Ablage (`_free-artifact-shared.js`).
 //    • JEDE aufgedeckte Karte, die nicht gespielt wird, legt der Spieler OBEN ODER UNTEN auf das Deck (eigene Wahl, die Karte liegt dabei in der Mitte —
 //      „Otherwise, put it on top or bottom of your deck"). Das gilt für: eine Karte, die kein Artifact ist; ein Artifact, das nicht spielbar ist (Equipment ohne
-//      freien Platz, Artifact-Sperre, Reaction/Surprise/Area/Artifact Creature …); ein Artifact, das der Spieler ablehnt („Not now") oder dessen Zielwahl/Platzwahl er
+//      freien Platz, Artifact-Sperre, Reaction/Surprise …; Smuggler's Pier und Powder Keg SIND spielbar, ohne freie Zone fizzeln sie sichtbar — Spielgestalter 22.12.2026); ein Artifact, das der Spieler ablehnt („Not now") oder dessen Zielwahl/Platzwahl er
 //      abbricht. Abgelehnt wird behandelt, als wäre es unspielbar gewesen (Als Vorgabe 10.10.) — beides führt zur Oben/Unten-Wahl (Als Korrektur 10.10.: „Beim
 //      Zurücklegen eines Artifacts via ‚Not now' hat mir Archeologist keine Wahl zwischen Top oder Bottom angeboten").
 //  Aufdecken ist keine Suche (keine Such-Sperre). Ohne Karte im Deck ist der Effekt nicht aktivierbar.
@@ -35,9 +35,10 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { kapitaenPreis } = require('./_race-boat-shared');
 const { makeDiscardCostSummon } = require('./_extra-summon-shared');
 const { oberste, haltenImZentrum, gibFrei, obenOderUnten, cpuBehaeltOben } = require('./_deck-top-shared');
-const { spielweg, spieleKostenlos } = require('./_free-artifact-shared');
+const { spielweg, spieleKostenlos, fizzleOhnePlatz } = require('./_free-artifact-shared');
 
 const CARD_NAME = 'Sky Archeologist';
 const MIN_COST = 10;
@@ -45,7 +46,7 @@ const DIG_MS = 800;          // Länge bis zum Fund (deckt sich mit `sky_dig` im
 
 const kosten = makeDiscardCostSummon({
   cardName: CARD_NAME,
-  eligible: (engine, pi, name, handIdx, cd) => hasCardType(cd, 'Artifact') && (cd.cost || 0) >= MIN_COST,
+  eligible: (engine, pi, name, handIdx, cd) => hasCardType(cd, 'Artifact') && kapitaenPreis(engine, pi, name, cd.cost || 0) >= MIN_COST,   // Race Boat Captain: Boote auf der Hand kosten 4
   description: `Discard an Artifact with a Cost of ${MIN_COST} or more to summon ${CARD_NAME} as an additional Action.`,
 });
 
@@ -97,7 +98,7 @@ module.exports = {
           gerrymanderEligible: false,
         });
         if (ja && !ja.cancelled) gespielt = await spieleKostenlos(engine, pi, top, { source: CARD_NAME, key });
-      }
+      } else if (istArtifact) await fizzleOhnePlatz(engine, pi, top, CARD_NAME);
       // „Otherwise, put it on top or bottom of your deck (your choice)." — jede Karte, die nicht gespielt wurde: kein Artifact, unspielbar, abgelehnt
       // („Not now") oder abgebrochen. Die Karte liegt dabei noch in der Bildmitte.
       if (!gespielt) lage = await obenOderUnten(engine, pi, top, { source: CARD_NAME });

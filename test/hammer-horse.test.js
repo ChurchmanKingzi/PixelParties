@@ -99,11 +99,18 @@ test('Genau 1: bei 2 Karten (Zwangsabwurf, blind) KEIN Angebot', async () => {
   assert.ok(!t2.fragen.includes('confirm'));
 });
 
-test('Innerhalb eines Abwurf-Stapels (withDiscardBatch) kein Angebot', async () => {
-  const t = neu();
-  await t.e.withDiscardBatch(0, { source: 'Test' }, async () => { await t.e.actionDiscardHandCard(0, 'Heal', 1, { source: 'Test' }); });
-  assert.deepEqual(ps0(t).discardPile, ['Heal']);
-  assert.ok(!t.fragen.includes('confirm'));
+test('Abwurf-Stapel (withDiscardBatch): bei mehreren Karten kein Angebot, bei genau einer schon', async () => {
+  const viele = neu({ hand: ['Fireball', 'Heal', 'Slow'] });
+  await viele.e.withDiscardBatch(0, { source: 'Test' }, async () => {
+    await viele.e.actionDiscardHandCard(0, 'Fireball', null, { source: 'Test' });
+    await viele.e.actionDiscardHandCard(0, 'Heal', null, { source: 'Test' });
+  });
+  assert.deepEqual(ps0(viele).discardPile, ['Fireball', 'Heal']);
+  assert.ok(!viele.fragen.includes('confirm'));
+  const eine = neu();
+  await eine.e.withDiscardBatch(0, { source: 'Test' }, async () => { await eine.e.actionDiscardHandCard(0, 'Heal', 1, { source: 'Test' }); });
+  assert.deepEqual(ps0(eine).discardPile, []);
+  assert.ok(eine.fragen.includes('confirm'));
 });
 
 test('Limit: höchstens 3× pro Zug je Horse, im nächsten Zug wieder frei', async () => {

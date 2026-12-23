@@ -400,12 +400,21 @@
    "note": "bonfire: day 5 evening to day 6 10:00; wiederhergestellt (r10) aus der Fassung vor dem Situationsmodus"
   },
   {
-   "key": "gideon_like_6",
+   "key": "gideon_like_3",
    "scene": "talk_gideon_town",
    "file": "93-talk-g4.js",
    "day": 6,
-   "from": "10:00",
-   "to": "13:00",
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "option Greet him properly, and ask him nothing."
+  },
+  {
+   "key": "gideon_like_6",
+   "scene": "talk_gideon_town@card_shop",
+   "file": "93-talk-g4.js",
+   "day": 6,
+   "from": "14:00",
+   "to": "18:00",
    "how": "inferred",
    "learner": "rowan",
    "cond": "option Say nothing about the small print.",
@@ -413,11 +422,11 @@
   },
   {
    "key": "gideon_6",
-   "scene": "talk_gideon_town",
+   "scene": "talk_gideon_town@card_shop",
    "file": "93-talk-g4.js",
    "day": 6,
-   "from": "10:00",
-   "to": "13:00",
+   "from": "14:00",
+   "to": "18:00",
    "how": "seen",
    "learner": "rowan",
    "note": "town: day 6 from 10:00 to day 7 13:00; wiederhergestellt (r10) aus der Fassung vor dem Situationsmodus"

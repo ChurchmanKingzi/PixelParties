@@ -133,6 +133,7 @@ const PUPPET_TOKEN_HOOKS = {
     const pi = ctx.fromOwner ?? (me.controller ?? me.owner);
     const hi = ctx.fromHeroIdx ?? me.heroIdx;
     await checkPuppetHeroDefeat(engine, pi, hi, { name: me.name, owner: pi, heroIdx: hi }, me.id);
+    if (me.name === LAKI || me.name === VINNY) purgePuppetCountersIfOrphaned(engine, me.controller ?? me.owner, me.id);
   },
 };
 
@@ -364,9 +365,8 @@ function collectAllyTargets(engine, pi, opts = {}) {
   const cardDB = engine._getCardDB();
   const heroes = [];
   if (opts.heroes !== false) {
-    for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
-      const h = ps.heroes[hi];
-      if (h?.name && h.hp > 0) heroes.push({ hero: h, heroIdx: hi });
+    for (const { hero: h, heroIdx, physOwner } of engine.heroesControlledBy(pi)) {   // „you control" = Kontrolle, nicht Brettseite
+      if (h?.name && h.hp > 0) heroes.push({ hero: h, heroIdx, seite: physOwner });
     }
   }
   const creatures = [];
@@ -407,6 +407,28 @@ function playerControlsPuppetHero(engine, pi) {
   return (engine.gs.players[pi]?.heroes || []).some(h => h?.name && h.hp > 0 && heroHasPuppetEffect(h));
 }
 
+/** Kontrolliert der Spieler das Token `name` selbst (gestohlene Laki/Vinny) an einem lebenden Helden? */
+function playerControlsPuppetToken(engine, pi, name, excludeId) {
+  return engine.cardInstances.some(c => c.name === name && c.zone === ZONES.SUPPORT && c.id !== excludeId && (c.controller ?? c.owner) === pi
+    && (engine.gs.players[engine.physicalSide(c)]?.heroes?.[c.heroIdx]?.hp || 0) > 0);
+}
+
+/**
+ * Wächter für das Token SELBST (Spielgestalter 23.12.2026: wer Laki stiehlt, darf die Luck Counter auch ohne eigenen Tri Fecta/Tri Ad einlösen; ebenso Vinny).
+ * Wer einen lebenden Puppet-Helden führt, löst über diesen ein — keine doppelte Frage.
+ */
+function tokenGuard(guard) {
+  const g = { ...guard };
+  for (const k of ['canBoardRedirect', 'canGuardEffect', 'canGuardAoe']) {
+    if (typeof guard[k] !== 'function') continue;
+    g[k] = (gs, ownerIdx, ...rest) => {
+      const engine = gs?._engineRef;
+      return !!engine && !playerControlsPuppetHero(engine, ownerIdx) && guard[k](gs, ownerIdx, ...rest);
+    };
+  }
+  return g;
+}
+
 function hasLuck(engine, ownerIdx, t) {
   if (!t) return false;
   if (t.type === 'hero') return !!engine.gs.players[t.owner ?? ownerIdx]?.heroes?.[t.heroIdx]?._luckCounter;   // physische Adresse
@@ -419,7 +441,7 @@ function removeAllLuck(engine, pi) {
   let n = 0;
   for (const { hero } of heroes) if (hero._luckCounter) { delete hero._luckCounter; n++; }
   for (const inst of creatures) if (inst.counters?.luck) { delete inst.counters.luck; n++; }
-  for (const h of (engine.gs.players[pi]?.heroes || [])) if (h?._luckCounter) { delete h._luckCounter; n++; }
+  for (const h of (engine.gs.players[pi]?.heroes || [])) if (h?._luckCounter && engine.heroSideOf(pi, h) === pi) { delete h._luckCounter; n++; }
   return n;
 }
 
@@ -433,9 +455,10 @@ function removeAllPreserve(engine, pi) {
 }
 
 /** Ohne Tri Fecta/Tri Ad verschwinden alle Luck/Preserve Counter des Spielers. */
-function purgePuppetCountersIfOrphaned(engine, pi) {
+function purgePuppetCountersIfOrphaned(engine, pi, excludeId) {
   if (playerControlsPuppetHero(engine, pi)) return 0;
-  const n = removeAllLuck(engine, pi) + removeAllPreserve(engine, pi);
+  const n = (playerControlsPuppetToken(engine, pi, LAKI, excludeId) ? 0 : removeAllLuck(engine, pi))
+    + (playerControlsPuppetToken(engine, pi, VINNY, excludeId) ? 0 : removeAllPreserve(engine, pi));
   if (n > 0) {
     engine.log('puppet_counters_purged', { player: engine.gs.players[pi]?.username, removed: n });
     engine.sync();
@@ -456,7 +479,7 @@ const LUCK_GUARD = {
     if (!selected || (engine?.zielSeite ? engine.zielSeite(selected) : selected.owner) !== ownerIdx) return false;
     if (!hasLuck(engine, ownerIdx, selected)) return false;
     // ★ Spielgestalter-Entscheidung 17.11.2026: kein Ziel, das derselbe Effekt schon gewählt/getroffen hat (`_bereitsGewaehlt`, vom Umleitungs-Hub markiert; Doppeltreffer nur bei Redirecting Aura).
-    return (validTargets || []).some(t => t && engine.zielSeite(t) === ownerIdx && t.id !== selected.id && !t._bereitsGewaehlt
+    return (validTargets || []).some(t => t && engine.zielSeite(t) === ownerIdx && t.id !== selected.id && !t._bereitsGewaehlt && !t.ineligible
       && (t.type === 'hero' || t.type === 'equip'));
   },
   // ★ Spielgestalter-Entscheidung 16.11.2026: die KOSTEN (ALLE Luck Counter entfernen) sind VOR dem Kettenfenster der Auslösung zu bezahlen und bleiben bei Negation bezahlt
@@ -468,7 +491,7 @@ const LUCK_GUARD = {
     return { removed };
   },
   async onBoardRedirect(engine, ownerIdx, inst, selected, validTargets, config, sourceCard, bezahlt) {
-    const options = (validTargets || []).filter(t => t && engine.zielSeite(t) === ownerIdx && t.id !== selected.id && !t._bereitsGewaehlt
+    const options = (validTargets || []).filter(t => t && engine.zielSeite(t) === ownerIdx && t.id !== selected.id && !t._bereitsGewaehlt && !t.ineligible
       && (t.type === 'hero' || t.type === 'equip'));   // Kontrolle statt Seite
     if (options.length === 0) return null;   // (Kosten sind dann schon bezahlt — der Hub zahlt vor dem Kettenfenster)
     let pick = null;
@@ -505,8 +528,9 @@ const PRESERVE_GUARD = {
   },
   canBoardRedirect(gs, ownerIdx, inst, selected, validTargets, config, sourceCard, engine) {
     if (!isOpponentSource(sourceCard, ownerIdx)) return false;
-    if (!selected || selected.type !== 'equip' || selected.owner !== ownerIdx) return false;
-    return !!instForTarget(engine, selected)?.counters?.preserve;
+    if (!selected || selected.type !== 'equip') return false;
+    const ziel = instForTarget(engine, selected);   // meine Creature, auch in der Spalte eines übernommenen Heroes
+    return !!ziel?.counters?.preserve && engine.kontrolleurVon(ziel) === ownerIdx;
   },
   // ★ Spielgestalter-Entscheidung 16.11.2026: die KOSTEN (ALLE Preserve Counter entfernen) sind VOR dem Kettenfenster der Auslösung zu bezahlen und bleiben bei Negation bezahlt.
   // Die zu negierenden Ziele (= die behüteten) werden VOR dem Entfernen der Counter bestimmt und mit dem Ergebnis an die Wirkung gereicht. Das gilt für alle drei Wege:
@@ -518,8 +542,9 @@ const PRESERVE_GUARD = {
     const drop = [];
     for (const id of picked) {
       const t = (validTargets || []).find(x => x && x.id === id);
-      if (!t || t.type !== 'equip' || t.owner !== ownerIdx) continue;
-      if (instForTarget(engine, t)?.counters?.preserve) drop.push(id);
+      if (!t || t.type !== 'equip') continue;
+      const ziel = instForTarget(engine, t);
+      if (ziel?.counters?.preserve && engine.kontrolleurVon(ziel) === ownerIdx) drop.push(id);
     }
     if (!drop.includes(selected.id)) drop.push(selected.id);
     await announceRedeem(engine, ownerIdx, VINNY);
@@ -531,7 +556,7 @@ const PRESERVE_GUARD = {
     if (!bezahlt) bezahlt = await PRESERVE_GUARD.payBoardRedirectCost(engine, ownerIdx, inst, selected, validTargets, config);   // Aufruf ohne Hub: wie bisher erst hier zahlen
     const { drop, removed } = bezahlt;
     engine._broadcastEvent('play_zone_animation', {
-      type: 'puppet_preserve', owner: ownerIdx, heroIdx: selected.heroIdx, zoneSlot: selected.slotIdx,
+      type: 'puppet_preserve', owner: selected.owner ?? ownerIdx, heroIdx: selected.heroIdx, zoneSlot: selected.slotIdx,
     });
     engine.log('vinny_negate', { player: engine.gs.players[ownerIdx]?.username, targets: drop.length, countersRemoved: removed });
     engine.sync();
@@ -560,7 +585,7 @@ const PRESERVE_GUARD = {
     const { dropInstIds, removed } = bezahlt;
     for (const t of targetInsts) {
       if (!dropInstIds.includes(t.id)) continue;
-      engine._broadcastEvent('play_zone_animation', { type: 'puppet_preserve', owner: ownerIdx, heroIdx: t.heroIdx, zoneSlot: t.zoneSlot });
+      engine._broadcastEvent('play_zone_animation', { type: 'puppet_preserve', owner: engine.physicalSide(t), heroIdx: t.heroIdx, zoneSlot: t.zoneSlot });
     }
     engine.log('vinny_negate_effect', { player: engine.gs.players[ownerIdx]?.username, kind, targets: dropInstIds.length, countersRemoved: removed });
     engine.sync();
@@ -618,5 +643,5 @@ module.exports = {
   placePuppetToken, swapPuppetTokens,
   collectAllyTargets, isOpponentSource, instForTarget, scriptOf,
   playerControlsPuppetHero, purgePuppetCountersIfOrphaned, removeAllLuck, removeAllPreserve,
-  LUCK_GUARD, PRESERVE_GUARD, PUPPET_HERO_GUARDS,
+  LUCK_GUARD, PRESERVE_GUARD, PUPPET_HERO_GUARDS, tokenGuard,
 };

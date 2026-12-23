@@ -24,7 +24,8 @@
 //   die einem neuen Dee-Brief Zeilen anhängen darf (71-q-livvie.js: Dee merkt den Monat ohne Postanweisung).
 //   STORY.post.nextFerry(tag), STORY.post.waiting(s) (abholbereit), STORY.post.roll(s) (Pakete würfeln, aus der Szene sleep).
 // ZUSTAND: s.post = { box: [eingehend], out: [{ topic, kind, sent, dep, at }], log: [{ d, t, l }], sent: { thema: n }, n, last,
-//   home (Bucks nach Hause geschickt), rolled (letzter Würfeltag), deeAt (nächster Dee-Brief), deeN, asks: [tag, n] }.
+//   home (Bucks nach Hause geschickt), rolled (letzter Würfeltag), deeAt (nächster Dee-Brief), deeN, asks: [tag, n],
+//   seen { card, out, in, lout, lin, parcel, money } (wie oft Catis Handgriff schon beschrieben wurde: einmal voll, dann kurze Fassungen) }.
 // GELD (Spielgestalter 10.12.2026; STYLE.md Regel 14): SC gelten nur auf der Insel, draußen heißt Geld „Bucks“. Umgetauscht wird nur
 //   per Postanweisung (Catis Schalter oder der Postschalter am Hafen, wo Tomi und Tobias ihre schicken). Herein: 1 Buck = 1 SC.
 //   Hinaus: 2 SC je Buck, bei Cati mit Zuneigung ≥ 40 1,75, ≥ 60 1,5 (sie rundet zu Rowans Gunsten); höchstens 100 Bucks je Person
@@ -87,20 +88,20 @@ const TOPICS = [
   { id: "friends", choice: "About the people you've met.", when: (s) => metIds(s).length >= 3,
     write: (s) => { const b = bestFriend(s); return "You write about the people: the bungalow, the row, the ones who say hello first." + (b ? " You write the most about " + REF(b, "one of them") + ", and only notice when you read it back." : ""); },
     card: (s) => { const b = bestFriend(s); return "\"'Dear Aunt Dee. I have friends. Plural. " + (b ? cap(REF(b, "One of them")) + " is the best of them. " : "") + "Don't make a fuss. " + INIT(s) + ".'\" Cati turns the card over twice. \"She's going to make a fuss.\""; },
-    reply: (s, n) => { const b = bestFriend(s);
-      const L = [D("Friends, PLURAL. I underlined it on the card and stuck it on the till where Mrs. Pell can see it."), b ? D("Tell " + REF(b, "your friend") + " I said thank you for looking after you. Tell them I said it, not you. You'll mumble it.") : D("Tell them I said thank you. You'll mumble it, but tell them.")];
+    reply: (s, n, kind) => { const b = bestFriend(s);
+      const L = [kind === "letter" ? D("A whole page of people! I read it twice, and then I read it to Mrs. Pell, who hadn't asked.") : D("Friends, PLURAL. I underlined it on the card and stuck it on the till where Mrs. Pell can see it."), b ? D("Tell " + REF(b, "your friend") + " I said thank you for looking after you. Tell them I said it, not you. You'll mumble it.") : D("Tell them I said thank you. You'll mumble it, but tell them.")];
       if (n === 0) { L.push(D("There's shortbread in with this. For sharing. I know you, Rowan. SHARING.")); return { lines: L, thing: "Shortbread Tin" }; }
       return { lines: L }; } },
   { id: "town", choice: "About Port Mulligan.", when: visitedTown,
     write: () => "You write about Port Mulligan: the fish market at dawn, the barber who plays at his window, the old woman on the harbor bench with a gull.",
     card: (s) => "\"'Dear Aunt Dee. The town has a harbor like ours, only the sun shines on it. A man shouts about fish and nobody understands him. You'd like it. " + INIT(s) + ".'\" Cati snorts. \"Ox. Nobody understands Ox. That's how you know he's honest.\"",
-    reply: (s, n) => ({ lines: [D("A harbor where the sun shines. I don't believe you, but I've put it on the fridge."), n === 0 ? D("Your Uncle Marcus says every port town has one man shouting about fish and one old woman who knows everything. He says find the old woman. He also says he wants his sweets back.") : D("Send me more about the town. I like to think of you walking somewhere warm.")],
+    reply: (s, n, kind) => ({ lines: [kind === "letter" ? D("A barber who plays cards in his window. Ours only does the crossword. I've put that page on the fridge.") : D("A harbor where the sun shines. I don't believe you, but I've put it on the fridge."), n === 0 ? D("Your Uncle Marcus says every port town has one man shouting about fish and one old woman who knows everything. He says find the old woman. He also says you still owe him a game of dominoes.") : D("Send me more about the town. I like to think of you walking somewhere warm.")],
       card: n === 1 ? cardFromPool("JOB") : null }) },
   { id: "food", choice: "About the food.", when: (s) => !!(s.flags.met_odalys || s.flags.met_rafa),
     write: (s) => "You write about the food: Mama Odalys and her spoon" + (s.flags.met_rafa ? ", and a boy called Rafa who asks everybody whether they've eaten" : "") + ". You admit, in writing, that you have been eating vegetables.",
     card: (s) => "\"'Dear Aunt Dee. There is a cook here who would fight you about salt. I am eating green things. Do not frame this card. " + INIT(s) + ".'\" Cati is already laughing. \"She's framing it.\"",
-    reply: (s, n) => { const R = STORY.recipes, ids = ["dee_fish_pie", "dee_lentil_soup", "dee_eggy_bread"], next = ids.find(id => !(R && R.has(s, id)));
-      const L = [D("Green things! I've told the whole street. Mr. Okafor at the corner shop says he doesn't believe it either.")];
+    reply: (s, n, kind) => { const R = STORY.recipes, ids = ["dee_fish_pie", "dee_lentil_soup", "dee_eggy_bread"], next = ids.find(id => !(R && R.has(s, id)));
+      const L = [D((kind === "letter" ? "Vegetables! In writing!" : "Green things!") + " I've told the whole street. Mr. Okafor at the corner shop says he doesn't believe it either.")];
       if (next === "dee_fish_pie") L.push(D("Since you've got a cook to fight about salt, here is the fish pie you used to ask for on your birthday. Fork lines on the top, or it isn't a pie."));
       else if (next === "dee_lentil_soup") L.push(D("Here is the lentil soup, for rainy days. I know you don't have them there. Make one up."));
       else if (next === "dee_eggy_bread") L.push(D("And here is eggy bread for one, which you are not to live on. I mean it."));
@@ -109,24 +110,24 @@ const TOPICS = [
   { id: "worries", choice: "About what's been worrying you.", when: () => true,
     write: () => "You write about the thing you don't say out loud: that one bad week could send you home to the laundromat having proved you only ever belonged on a phone. Then you nearly tear it up.",
     card: (s) => "\"'Dear Aunt Dee. What if I'm only good on a screen? " + INIT(s) + ".'\" Cati stops. She reads it again, silently this time, and hands it back to the stamp tray very gently. \"That's a letter, Wildcard. Not a postcard. But I'll send it.\"",
-    reply: (s, n) => { const L = [D("You are not only good on a screen. You are good, and the screen was just where you happened to be sitting."), D("When you were nine you broke the big dryer and then you fixed it yourself, with the belt, and you cried the whole time. That is the kind of good you are.")];
+    reply: (s, n, kind) => { const L = [kind === "letter" ? D("You never only belonged on that phone. You are good, and the phone was just what you happened to be holding.") : D("You are not only good on a screen. You are good, and the screen was just where you happened to be sitting."), D("When you were nine you broke the big dryer and then you fixed it yourself, with the belt, and you cried the whole time. That is the kind of good you are.")];
       if (n === 0) { L.push(D("Mrs. Pell's grandson says this card is lucky. I don't know what it does and neither does he. Keep it in your pocket.")); return { lines: L, card: ["Luck", STORY.reward ? STORY.reward.roll("JOB") : "common"] }; }
       if (n === 1) { L.push(D("Another lucky one. Mrs. Pell's grandson has a lot of these, I'm starting to think he isn't a reliable boy.")); return { lines: L, card: ["Friendship", STORY.reward ? STORY.reward.roll("JOB") : "common"] }; }
       return { lines: L.concat([D("Write to me whenever it's bad. I leave the light on either way.")]) }; } },
   { id: "money", choice: "About money.", when: (s) => (s.coins || 0) < 60,
     write: () => "You write about money, carefully, the way you'd write about a cough: not much, nothing to worry about, it'll pass.",
     card: (s) => "\"'Dear Aunt Dee. Money is fine. Don't send any. " + INIT(s) + ".'\" Cati holds it up to the light. \"That's the most expensive postcard I've ever read.\"",
-    reply: (s) => { if (!s.flags.dee_sent_40) return { lines: [D("'Don't send any.' I've known you nineteen years, Rowan."), D("There's a money order in here for forty Bucks and I don't want to hear one word about it. The big machine had a good month.")], coins: 40, flag: "dee_sent_40", note: "Aunt Dee sent you forty she can't spare." };
-      return { lines: [D("Nothing in this one, love. The boiler is making the noise again and the man wants paying before he'll look at it."), D("Eat at that Mama's. Don't eat toast for dinner. I'll know.")] }; } },
+    reply: (s, n, kind) => { if (!s.flags.dee_sent_40) return { lines: [D((kind === "letter" ? "Nothing to worry about, you say." : "'Don't send any.'") + " I've known you nineteen years, Rowan."), D("There's a money order in here for forty Bucks and I don't want to hear one word about it. It was in the tin, and now it's in the envelope, and that's all that's happened.")], coins: 40, flag: "dee_sent_40", note: "Aunt Dee sent you forty she can't spare." };
+      return { lines: [D("Nothing in this one, honey. The boiler is making the noise again and the man wants paying before he'll look at it."), D("Eat at that Mama's. Don't eat toast for dinner. I'll know.")] }; } },
   { id: "wins", choice: "About winning.", when: (s) => duels(s).w >= 3,
     write: (s) => "You write that you've won " + WORDS(duels(s).w) + " real games now, and then, because it looks like bragging, that you were lucky in most of them. You weren't.",
     card: (s) => "\"'Dear Aunt Dee. Won " + WORDS(duels(s).w) + ". Mostly luck. " + INIT(s) + ".'\" Cati raises an eyebrow. \"Mostly luck. Sure. I've seen you play.\"",
-    reply: (s, n) => n === 0 ? { lines: [D("Mostly luck! I showed Mr. Okafor and he laughed so hard he had to sit on a sack of potatoes."), D("He had a pack of your cards behind the counter since forever. Nobody here plays. He says you should have it, for the luck.")], pack: 1 }
+    reply: (s, n, kind) => n === 0 ? { lines: [D((kind === "letter" ? "Lucky, were you?" : "Mostly luck!") + " I showed Mr. Okafor and he laughed so hard he had to sit on a sack of potatoes."), D("He had a pack of your cards behind the counter since forever. Nobody here plays. He says you should have it, for the luck.")], pack: 1 }
       : { lines: [D("More wins. I've run out of people to tell. I told the dryers."), D("Don't get a big head. Your head was big enough for the hat I knitted and I'm not knitting another.")] } },
   { id: "academy", choice: "About classes.", when: (s) => (s.day || 1) >= 3,
     write: () => "You write about classes: lectures with slides, a professor who asks you questions in front of everybody, a ladder board that clatters in the morning.",
     card: (s) => "\"'Dear Aunt Dee. There is homework. About cards. I am doing it. " + INIT(s) + ".'\" Cati stamps it hard. \"Homework about cards. My mother would have sold the house.\" She stops, as if she said one word too many.",
-    reply: (s, n) => ({ lines: [D("Homework about cards. I said it to myself three times in the kitchen and it doesn't get less strange."), n % 2 === 0 ? D("Sit at the front. Ask the question. The ones who ask are the ones they remember.") : D("Are you sleeping? You don't sleep when something's on your mind. Count the dryers. It used to work.")],
+    reply: (s, n, kind) => ({ lines: [kind === "letter" ? D("A professor who asks you questions in front of everybody. I went red for you, standing in my own kitchen.") : D("Homework about cards. I said it to myself three times in the kitchen and it doesn't get less strange."), n % 2 === 0 ? D("Sit at the front. Ask the question. The ones who ask are the ones they remember.") : D("Are you sleeping? You don't sleep when something's on your mind. When you were six I used to put you in the warm towels.")],
       thing: n === 0 ? "Ginger Thins" : null }) },
   { id: "cati", choice: "About the girl who reads every postcard.", when: (s) => !!s.flags.met_cati && AFFNOW(s, "cati") >= 12 && !s.flags.post_cati_card && s.vars.pw_kind === "card",
     write: () => "You write about the mail window, and the girl behind it who reads every postcard out loud. You write it on a postcard. On purpose.",
@@ -156,23 +157,39 @@ const DEE_LETTERS = [
 const HOME_GIFTS = ["Northern Toffee", "Ginger Thins", "Licorice Twists", "Shortbread Tin", "Jar of Boiled Sweets", "Dry Socks", "Skein of Gray Wool", "Tin of Sardines", "Strong Plain Tea", "Breakfast Tea"];
 const HOME_TRINKETS = ["Bottle Cap", "Pencil Stub", "Rabbit Pin", "Blue Ribbon", "Old Key", "Bone Die", "Glow Star", "Candle Stub"];
 const HOME_SLEEVES = ["first-snowfall", "birthday-wish", "rain-singer", "porthole", "harvest-dusk", "stargazer", "night-watch", "spring-thunder", "balloon-drift", "kitten-escort", "fox-pond", "open-lead"];
+// Zettel im Paket: [Bedingung an den Inhalt, Text]. Erst ein unbenutzter, der zum Inhalt passt, dann ein unbenutzter allgemeiner (s.post.notesUsed)
+const SWEETS = ["Northern Toffee", "Licorice Twists", "Jar of Boiled Sweets"], TEAS = ["Strong Plain Tea", "Breakfast Tea"];
+const FOOD = SWEETS.concat(["Ginger Thins", "Shortbread Tin", "Tin of Sardines"]);
 const PARCEL_NOTES = [
-  D("A few things. Don't open it in front of anybody, you'll go red."),
-  D("Mrs. Pell sent the toffee. I sent everything else. The tape is because the post office here is run by animals."),
-  D("I found these in your room and I thought, he'll want those. Then I put more in. Then the box got heavy. Love, D."),
-  D("Something for the luck, something for the stomach. The string is the laundry knot. You'll remember how."),
-  D("Uncle Marcus says hello and wants his sweets back. I've sent you more sweets out of spite."),
+  [(e) => e.thing === "Northern Toffee", D("Mrs. Pell sent the toffee. I sent everything else. The tape is because the post office here is run by animals.")],
+  [(e) => SWEETS.includes(e.thing), D("Uncle Marcus says hello and wants his sweets back. I've sent you more sweets out of spite.")],
+  [(e) => FOOD.includes(e.thing), D("Something for the luck, something for the stomach. The string is the laundry knot. You'll remember how.")],
+  [(e) => e.thing === "Tin of Sardines", D("The sardines are Mr. Okafor's idea. I told him you live on an island. He said islands run out.")],
+  [(e) => TEAS.includes(e.thing), D("It's tea. I know they have tea there. It isn't this tea. Love, D.")],
+  [(e) => e.thing === "Dry Socks", D("Socks. Don't roll your eyes, I can hear it from here.")],
+  [(e) => e.thing === "Skein of Gray Wool", D("The wool was going to be your winter hat, and then you moved somewhere without a winter. Give it to somebody who's cold.")],
+  [(e) => HOME_TRINKETS.includes(e.thing), D("I was dusting your room and found one of your treasures. I don't know what it's for. I never did. Love, D.")],
+  [null, D("A few things. Don't open it in front of anybody, you'll go red.")],
+  [null, D("It was this or another lecture, and the lecture wouldn't fit in the box. Eat something. Love, D.")],
+  [null, D("I had an empty box and a quiet Sunday. Don't read anything into it. Love, D.")],
 ];
+const parcelNote = (s, e) => { const p = ST(s), used = p.notesUsed = p.notesUsed || [], idx = PARCEL_NOTES.map((x, i) => i);
+  const fits = idx.filter(i => PARCEL_NOTES[i][0] && PARCEL_NOTES[i][0](e)), any = idx.filter(i => !PARCEL_NOTES[i][0]), fresh = (l) => l.filter(i => !used.includes(i));
+  const i = pick(fresh(fits).length ? fresh(fits) : fresh(any).length ? fresh(any) : fits.concat(any)); if (!used.includes(i)) used.push(i); return PARCEL_NOTES[i][1]; };
+// „a packet of Ginger Thins“ statt „a Ginger Thins“
+const PACKED = { "Northern Toffee": "a bag of ", "Ginger Thins": "a packet of ", "Licorice Twists": "a bag of ", "Dry Socks": "a pair of ", "Strong Plain Tea": "a box of ", "Breakfast Tea": "a box of " };
+const aThing = (n) => (PACKED[n] || (/^[AEIOU]/.test(n) ? "an " : "a ")) + n;
 const sleeveOwned = (id) => { try { return !!(window.PPSleeveBox && window.PPSleeveBox.has(id)); } catch (e) { return false; } };
 const sleeveName = (id) => { try { const L = window.PPSleeves || []; const x = L.find ? L.find(v => v.id === id) : null; return x ? x.name : id; } catch (e) { return id; } };
 function makeParcel(s) {
-  const e = { type: "parcel", kind: "parcel", title: "a parcel from home", lines: [pick(PARCEL_NOTES)], log: true };
+  const e = { type: "parcel", kind: "parcel", title: "a parcel from home", lines: [], log: true };
   const r1 = Math.random(), r2 = Math.random();
   if (r1 < 0.15) { const free = HOME_SLEEVES.filter(id => !sleeveOwned(id) && !((s.post || {}).sleevesSent || []).includes(id)); if (free.length) { e.sleeve = pick(free); (ST(s).sleevesSent = ST(s).sleevesSent || []).push(e.sleeve); } }
   if (!e.sleeve) { if (r1 < 0.40) e.pack = 1; else e.card = cardFromPool("JOB"); }
   const R = STORY.recipes, rec = ["dee_oat_biscuits", "dee_cinnamon_sweets"].find(id => !(R && R.has(s, id)) && !((s.post || {}).recipesSent || []).includes(id));
   if (r2 < 0.10 && rec) { e.recipe = rec; (ST(s).recipesSent = ST(s).recipesSent || []).push(rec); }
   else if (r2 < 0.45) e.thing = pick(HOME_TRINKETS); else e.thing = pick(HOME_GIFTS);
+  e.lines = [parcelNote(s, e)];
   return e;
 }
 // Würfeln beim Aufwachen (je neuer Tag einmal; mehrere übersprungene Tage höchstens 7 Würfe)
@@ -187,7 +204,7 @@ P.roll = (s) => {
   }
   // Dees Postkarte ab Tag 10 und Briefe alle 14 Tage
   if (s.day >= 8 && !p.deePc) { p.deePc = 1; P.send(s, { type: "dee", kind: "card", at: nextFerry(10), title: "a laundromat with a striped awning", tease: true, flag: "dee_pc1", log: true,
-    cati: ["\"Postcard for the Wildcard.\" She doesn't hand it over; she turns it around and reads it to you, as she does every postcard on the island.", "\"'Rowan. Your aunt says eat something. Love, D.'\" She lowers it. \"I agree with your aunt.\""], lines: [] }); p.deeAt = nextFerry(24); }
+    cati: ["\"Postcard for the Wildcard.\" She doesn't hand it over. She turns it around and clears her throat.", "\"'Rowan. Your aunt says eat something. Love, D.'\" She lowers it. \"I agree with your aunt.\""], lines: [] }); p.deeAt = nextFerry(24); }
   if (p.deeAt) while (p.deeAt + 14 < s.day) p.deeAt = nextFerry(p.deeAt + 14);   // alter Spielstand: nicht alle verpassten Briefe auf einmal
   if (p.deeAt && s.day >= p.deeAt - 3 && !(p.box || []).some(e => e.type === "deeL")) {
     const k = p.deeN = (p.deeN || 0) + 1, L = DEE_LETTERS[(k - 1) % DEE_LETTERS.length].slice(), e = { type: "deeL", kind: "letter", at: p.deeAt, title: "a letter from Aunt Dee", lines: L, log: true };
@@ -199,6 +216,47 @@ P.roll = (s) => {
   const old = p.box.filter(e => e.at < s.day);
   if (old.length) p.note = "A slip of paper has been pushed under the door in square capitals: " + (old.some(e => e.kind === "parcel") ? "PARCEL" : old.length > 1 ? "POST (" + old.length + ")" : "POST") + " FOR VANCE · WINDOW · C. Cati lives on the Old Row; she must have come past on her way home.";
 };
+
+// Catis feste Handgriffe: die volle Fassung einmal, danach kurze im Wechsel. Zähler in s.post.seen: card (irgendeine Karte vorgelesen),
+// out/in (Karte ab/an), lout/lin (Brief ab/an), parcel, money. TX liest nur, SEEN zählt danach weiter.
+const seenN = (s, k) => ((RO(s) || {}).seen || {})[k] || 0;
+const TX = (k, first, list, key) => (s) => !seenN(s, key || k) ? first : list[seenN(s, k) % list.length];
+const SEEN = (...ks) => ({ run: (s) => { const p = ST(s), o = (p.seen = p.seen || {}); for (const k of ks) o[k] = (o[k] || 0) + 1; } });
+const CARD_OUT = TX("out", "You hand it over. Cati doesn't stamp it. She turns it around and reads it out loud, the way she reads every postcard on the island.", [
+  "You hand it over. Cati has it turned around before it has properly left your fingers.",
+  "Cati holds the card at arm's length, finds the beginning, and raises her voice a little for the benefit of the store.",
+  "You hand it over picture side up. It makes no difference. She reads the other side first and stamps it afterward."], "card");
+const CARD_IN = TX("in", "Cati doesn't hand it over. She turns it around and reads it to you, as she reads every postcard on the island.", [
+  "You hold out your hand. Cati ignores the hand and reads.",
+  "Cati props it against the brass scale, picture side to you, and reads it off the back.",
+  "Cati has been keeping this one on top. She clears her throat."], "card");
+const LET_SCALE = TX("lout", "Cati lays the envelope on her brass scale without looking at the address, waits for the needle to settle, and writes a number in a small notebook nobody asked her to keep.", [
+  "The envelope goes on the brass scale. The needle settles. The number goes in the notebook.",
+  "On the scale, off the scale, into the notebook. Cati is quicker at it than the needle is.",
+  "Cati weighs the envelope with one hand and turns the radio down with the other."]);
+const LET_SAY = TX("lout", "She has never once asked what is in one. \"Sealed things are none of my business. That's the whole job.\"", [
+  "The stamp comes down. \"Gone. Nobody saw it, least of all me.\"",
+  "She turns it face down on the pile. \"And if you forgot to sign it, it's too late now.\"",
+  "A look over the top of the scale. \"You're an easy one, Wildcard. Some of them come back at noon and want it out of the sack again.\""]);
+const LET_IN = TX("lin", "Cati hands it over without so much as a glance at the back. She has never opened a letter in her life.", [
+  "Cati slides it across to you face down.",
+  "Cati holds it out by one corner and studies the ceiling until you've taken it.",
+  "It's across the counter before you've finished asking."]);
+const PARCEL_IN = TX("parcel", "A parcel in brown paper, too much tape, and string tied in the laundromat knot nobody else can undo. Cati weighs it before she lets go of it.", [
+  "A parcel: brown paper, that knot, tape on top of the tape. Cati sets it on the scale and makes you wait for the needle.",
+  "Another parcel from home. Cati heaves it onto the scale, reads off the needle and pushes it across to you with her elbow.",
+  "Brown paper and string. One end of the knot has been picked at, a little. Cati looks you straight in the eye and weighs it."]);
+const PARCEL_SAY = TX("parcel", "Your aunt tapes like she's expecting a storm.", [
+  "Sign here. A name, please, not a squiggle.", "My back says three.", "If there's toffee in it, I'm on the Old Row all evening. I'm only mentioning it."]);
+const MONEY_IN = [
+  (n) => "\"Money order from the mainland. Coming in, it's one for one.\" She counts " + n + " Smug Coins onto the counter. \"Going out, it's another story.\"",
+  (n) => "\"Money order.\" She counts out " + n + " Smug Coins in short stacks. \"Count them after me. I won't be hurt.\"",
+  (n) => "\"Green slip for you.\" " + n.charAt(0).toUpperCase() + n.slice(1) + " Smug Coins come across under her flat hand. \"Put them away before you're out of the door.\"",
+  (n) => "\"And one for one, " + n + ".\" She lines the coins up along the edge of the counter. \"Somebody's had a good week at the machines.\""];
+const MONEY_THINK = TX("money", "She doesn't have it to spare. She never has it to spare.", [
+  "I could write to Aunt Dee and tell her to stop. She'd only send more.",
+  "These go in the other pocket. Not the one for booster packs.",
+  "That's a lot of other people's sheets."]);
 
 // ── Szenen ──
 scene("post_cati", { steps: [
@@ -228,7 +286,7 @@ scene("post_none", { steps: [
   { when: (s) => ST(s).asks[1] === 1 && outstanding(s) > 0, say: "cati", text: (s) => { const o = ST(s).out.filter(x => x.at >= s.day).sort((a, b) => a.at - b.at)[0], d = o ? o.at - s.day : 0;
     return "\"Not yet. Yours " + (o && o.dep <= s.day ? "went out on the boat already" : "goes out on the next boat") + ". Mainland and back: " + (d <= 0 ? "it should be in the sack today" : d === 1 ? "tomorrow, if the sea behaves" : WORDS(d) + " more days, if the sea behaves") + ".\""; } },
   { when: (s) => ST(s).asks[1] === 1 && !outstanding(s), say: "cati", text: "\"Nothing. Post comes Wednesdays and Saturdays, and somebody has to write to you first.\" She taps the stamp tray. \"Hint.\"" },
-  { when: (s) => ST(s).asks[1] === 2, say: "cati", text: "\"Still nothing. It's been an hour. The sea doesn't go faster because you ask.\"" },
+  { when: (s) => ST(s).asks[1] === 2, say: "cati", text: "\"Still nothing. The sea doesn't go faster because you ask.\"" },
   { when: (s) => ST(s).asks[1] >= 3, say: "cati", text: "\"That's three times today, Wildcard. I'm counting. People get a nickname at three.\"" },
   { when: (s) => ST(s).asks[1] >= 3, ...LEARN("cati_dislike_2") },
   { time: 1 }
@@ -252,7 +310,7 @@ scene("post_write", { steps: [
   { when: (s) => !s.vars.pw_topic, end: true },
   { text: (s) => TOPIC[s.vars.pw_topic].write(s) },
   // Postkarte: Cati liest vor (auch die ausgehende). Brief: Cati wiegt ihn.
-  { when: (s) => s.vars.pw_kind === "card", text: "You hand it over. Cati doesn't stamp it. She turns it around and reads it out loud, the way she reads every postcard on the island." },
+  { when: (s) => s.vars.pw_kind === "card", text: CARD_OUT }, { when: (s) => s.vars.pw_kind === "card", ...SEEN("card", "out") },
   { when: (s) => s.vars.pw_kind === "card", say: "cati", text: (s) => TOPIC[s.vars.pw_topic].card(s) },
   { when: (s) => s.vars.pw_kind === "card", ...LEARN("cati_2", "cati_habit") },
   { when: (s) => s.vars.pw_kind === "letter" && (s.coins || 0) >= 4 + P.cost(s, 5) && P.room(s) >= 5, prompt: "Put a money order in with it?", choice: [
@@ -265,8 +323,9 @@ scene("post_write", { steps: [
   { when: (s) => !!s.vars.pw_money && !s.flags.post_rate_seen, say: "cati", text: "\"Island coins are no good past the arch, so it goes as a money order. Two coins a Buck going out, a hundred Bucks a head a month. The Academy's rule, not mine.\" She fills in the green form without looking up. \"Coming in, it's one for one. Funny, that.\"" },
   { when: (s) => !!s.vars.pw_money && !s.flags.post_rate_seen, flag: "post_rate_seen" },
   { when: (s) => !!s.vars.pw_money && P.rate(s) < 2, say: "cati", text: "\"I round in your favor. Don't tell anybody. They'll all want to be my friend.\"" },
-  { when: (s) => s.vars.pw_kind === "letter", text: "Cati lays the envelope on her brass scale without looking at the address, waits for the needle to settle, and writes a number in a small notebook nobody asked her to keep." },
-  { when: (s) => s.vars.pw_kind === "letter", say: "cati", text: (s) => "\"" + (s.vars.pw_money ? "Twenty-six" : "Eighteen") + " grams.\" She doesn't ask what makes the difference. She never asks. \"Sealed things are none of my business. That's the whole job.\"" },
+  { when: (s) => s.vars.pw_kind === "letter", text: LET_SCALE },
+  { when: (s) => s.vars.pw_kind === "letter", say: "cati", text: (s) => (s.vars.pw_money ? "\"Twenty-six grams, with the form.\" " : "\"Eighteen grams.\" ") + LET_SAY(s) },
+  { when: (s) => s.vars.pw_kind === "letter", ...SEEN("lout") },
   { when: (s) => s.vars.pw_kind === "letter", ...LEARN("cati_7") },
   { when: (s) => s.vars.pw_kind === "letter" && !!s.vars.pw_money, ...LEARN("rowan_x_short_money") },
   // bezahlen und abschicken
@@ -280,9 +339,11 @@ scene("post_write", { steps: [
     p.out = p.out.filter(o => o.at >= s.day - 30); p.out.push({ topic: t.id, kind, sent: s.day, dep, at }); p.sent[t.id] = n + 1; p.n++; p.last = s.day;
     if (s.vars.pw_money) P.sendOut(s, s.vars.pw_money, "dee");
     let r = {}; try { r = t.reply(s, n, kind) || {}; } catch (e) { console.error("[Post] Antwort warf:", e); r = { lines: [D("Got your post. Write again soon. Love, D.")] }; }
-    const back = Object.assign({ type: "reply", topic: t.id, kind: r.kind || kind, at, log: true, title: kind === "card" ? pick(["a gray harbor in the rain", "a laundromat with a striped awning", "the pier in fog", "a seagull on a lamppost"]) : "a letter from Aunt Dee" }, r);
+    // liegt etwas bei (Geld, Karte, Kekse, Rezept), kommt Dees Antwort als Brief, auch auf eine Postkarte
+    const back_ = r.kind || (r.coins || r.thing || r.pack || r.card || r.recipe ? "letter" : kind);
+    const back = Object.assign({ type: "reply", topic: t.id, kind: back_, at, log: true, title: back_ === "card" ? pick(["a gray harbor in the rain", "a laundromat with a striped awning", "the pier in fog", "a seagull on a lamppost"]) : "a letter from Aunt Dee" }, r);
     back.lines = (r.lines || []).slice();
-    if (s.vars.pw_money) back.lines.push(D("And the money order came, " + (s.vars.pw_money === 10 ? "ten" : "five") + " Bucks. It's in the jar marked ROWAN on the shelf over the machines, where it will stay. Don't do it again. I mean it. (Thank you.)"));
+    if (s.vars.pw_money) back.lines.push(D("And the money order came, " + (s.vars.pw_money === 10 ? "ten" : "five") + " Bucks. It's in the jar marked ROWAN on the shelf over the machines, where it will stay. " + ["Don't do it again. I mean it. (Thank you.)", "I told you not to do it again. I'm looking at the jar as I write this. It looks very well on you.", "I've stopped telling you not to. Mrs. Pell says I should buy a bigger jar. I have bought a bigger jar."][Math.min(2, p.monN || 0)])); p.monN = (p.monN || 0) + (s.vars.pw_money ? 1 : 0);
     if (back.kind === "card" && !back.cati) { back.cati = back.lines.map(l => "\"" + l.replace(/^\*|\*$/g, "'") + "\""); back.lines = []; }
     P.send(s, back);
     if (t.aff) for (const [id, k] of Object.entries(t.aff)) { s.vars["aff_" + id] = (s.vars["aff_" + id] || 0) + k; if (io && io.popup) io.popup({ type: "aff", id, n: k, why: "You wrote about her on a postcard" }); }
@@ -309,12 +370,13 @@ scene("post_pickup", { steps: [
     p.cur = i >= 0 ? p.box.splice(i, 1)[0] : null; if (p.cur) s.vars.pk_n++;
     const c = p.cur;
     if (c && !c.ps && (c.type === "deeL" || c.type === "reply") && p.box.some(e => e.type === "parcel" && avail(s, e) && e.at === c.at)) {
-      c.ps = 1; const ps = pick(["P.S. I've sent you something as well. It's on the same boat. Don't open it in front of anybody.", "P.S. Look out for a parcel. Same boat. The tape is my fault.", "P.S. There's a box coming with this. Share the toffee, or don't. Your choice, you're grown."]);
+      c.ps = 1; const ps = pick(["P.S. I've sent you something as well. It's on the same boat. Don't open it in front of anybody.", "P.S. Look out for a parcel. Same boat. The tape is my fault.", "P.S. There's a box coming with this. " + (p.box.some(e => e.type === "parcel" && avail(s, e) && e.thing === "Northern Toffee") ? "Share the toffee, or don't. Your choice, you're grown." : "Open it sitting down. The string fights back.")]);
       if (c.kind === "card") (c.cati = c.cati || []).push("\"'" + ps + "'\" She taps the card. \"There's a parcel with your name on it, too.\"");
       else (c.lines = c.lines || []).push(D(ps));
     } } },
   { when: (s) => !cur(s), jump: "done" },
-  { when: (s) => C("card")(s) && !cur(s).tease, text: (s) => "A postcard: " + (cur(s).title || "a picture of somewhere rainy") + ". Cati doesn't hand it over. She turns it around and reads it to you, as she reads every postcard on the island." },
+  { when: (s) => C("card")(s) && !cur(s).tease, text: (s) => "A postcard: " + (cur(s).title || "a picture of somewhere rainy") + ". " + (where(s) !== "store" ? "Cati turns the football down and reads it to you, and to the gulls." : CARD_IN(s)) },
+  { when: C("card"), ...SEEN("card", "in") },
   { when: lineAt("cati", 0), say: "cati", text: lineTx("cati", 0) },
   { when: lineAt("cati", 1), say: "cati", text: lineTx("cati", 1) },
   { when: lineAt("cati", 2), say: "cati", text: lineTx("cati", 2) },
@@ -322,13 +384,15 @@ scene("post_pickup", { steps: [
   { when: lineAt("cati", 4), say: "cati", text: lineTx("cati", 4) },
   { when: lineAt("cati", 5), say: "cati", text: lineTx("cati", 5) },
   { when: (s) => C("card")(s), ...LEARN("cati_2", "cati_habit") },
-  { when: C("letter"), text: (s) => cur(s).env ? cur(s).env : (cur(s).type === "trade" ? "A stiff envelope with a mainland postmark." : "A blue envelope addressed in block capitals that lean uphill.") + " Cati hands it over without so much as a glance at the back. She has never opened a letter in her life." },
-  { when: C("parcel"), text: "A parcel in brown paper, too much tape, and string tied in the laundromat knot nobody else can undo. Cati weighs it before she lets go of it." },
-  { when: C("parcel"), say: "cati", text: () => "\"" + pick(["Two kilos four hundred", "One kilo nine hundred", "Two kilos and a bit", "One kilo six hundred"]) + ". Your aunt tapes like she's expecting a storm.\"" },
+  { when: C("letter"), text: (s) => cur(s).env ? cur(s).env : (cur(s).type === "trade" ? "A stiff envelope with a mainland postmark." : "A blue envelope addressed in block capitals that lean uphill.") + " " + (where(s) !== "store" ? "Cati holds it out of the satchel by one corner, looking at the boats." : LET_IN(s)) },
+  { when: C("letter"), ...SEEN("lin") },
+  { when: C("parcel"), text: (s) => where(s) !== "store" ? "A parcel in brown paper, too much tape, and string tied in the laundromat knot nobody else can undo. Cati has carried it down the hill under one arm, and hefts it once in both hands before she lets you have it." : PARCEL_IN(s) },
+  { when: C("parcel"), say: "cati", text: (s) => "\"" + pick(["Two kilos four hundred", "One kilo nine hundred", "Two kilos and a bit", "One kilo six hundred"]) + ". " + PARCEL_SAY(s) + "\"" },
+  { when: C("parcel"), ...SEEN("parcel") },
   { when: C("parcel"), ...LEARN("cati_7") },
   { when: C("parcel"), text: (s) => { const c = cur(s), L = [];
     if (c.card) L.push("a card in a sandwich bag"); if (c.pack) L.push("a booster pack Mr. Okafor must have dug out from behind his counter");
-    if (c.thing) L.push((/^[AEIOU]/.test(c.thing) ? "an " : "a ") + c.thing); if (c.recipe) L.push("an index card with a recipe on it");
+    if (c.thing) L.push(aThing(c.thing)); if (c.recipe) L.push("an index card with a recipe on it");
     return "Inside, padded with pages of the local paper from home: " + (L.length > 1 ? L.slice(0, -1).join(", ") + " and " + L[L.length - 1] : L[0] || "a lot of newspaper") + "."; } },
   { when: C("packet"), text: (s) => "A padded envelope, " + (cur(s).title || "from the mainland") + ". Something card-shaped inside, wrapped in two sleeves and a lot of opinions." },
   { when: lineAt("lines", 0), text: lineTx("lines", 0) },
@@ -341,12 +405,14 @@ scene("post_pickup", { steps: [
   { when: lineAt("lines", 7), text: lineTx("lines", 7) },
   // Beilagen
   { when: (s) => !!(cur(s) && cur(s).coins), run: (s) => { s.coins = (s.coins || 0) + cur(s).coins; } },
-  { when: (s) => !!(cur(s) && cur(s).coins && cur(s).type !== "trade"), say: "cati", text: (s) => "\"Money order from the mainland. Coming in, it's one for one.\" She counts " + WORDS(cur(s).coins) + " Smug Coins onto the counter. \"Going out, it's another story.\"" },
-  { when: (s) => !!(cur(s) && cur(s).coins && cur(s).type !== "trade"), think: "She doesn't have it to spare. She never has it to spare." },
+  { when: (s) => !!(cur(s) && cur(s).coins && cur(s).type !== "trade"), say: "cati", text: (s) => where(s) !== "store" ? "\"Money order from the mainland.\" She counts " + WORDS(cur(s).coins) + " Smug Coins into your palm out of her own pocket. \"I'll square it with the till tomorrow. Don't make me look bad.\"" : MONEY_IN[seenN(s, "money") ? 1 + seenN(s, "money") % 3 : 0](WORDS(cur(s).coins)) },
+  { when: (s) => !!(cur(s) && cur(s).coins && cur(s).type !== "trade"), think: true, text: MONEY_THINK },
+  { when: (s) => !!(cur(s) && cur(s).coins && cur(s).type !== "trade"), ...SEEN("money") },
   { when: (s) => !!(cur(s) && cur(s).card), cards: (s) => [[cur(s).card[0], 1, cur(s).card[1] || "common"]] },
   { when: (s) => !!(cur(s) && cur(s).pack), item: "Booster Pack" },
   { when: (s) => !!(cur(s) && cur(s).recipe && !(STORY.recipes && STORY.recipes.has(s, cur(s).recipe))), text: (s) => { const r = STORY.recipes && STORY.recipes.list[cur(s).recipe]; return "Folded in with it, on an index card: " + (r ? r.name : "a recipe") + ", in Aunt Dee's uphill hand. Rafa will want to see this."; } },
   { when: (s) => !!(cur(s) && cur(s).recipe), run: (s) => { if (STORY.recipes) STORY.recipes.take(s, cur(s).recipe); } },
+  { when: (s) => !!(cur(s) && cur(s).thing && cur(s).kind !== "parcel"), text: (s) => "A small packet is taped to the back of it, in newspaper: " + aThing(cur(s).thing) + "." },
   { when: (s) => !!(cur(s) && cur(s).thing), run: (s) => { const t = cur(s).thing; s.items[t] = (s.items[t] || 0) + 1; } },
   { when: (s) => !!(cur(s) && cur(s).sleeve), text: (s) => "And, under everything, a card sleeve still in its wrapper: " + sleeveName(cur(s).sleeve) + ". Mrs. Pell's grandson must have advised." },
   { when: (s) => !!(cur(s) && cur(s).sleeve), run: (s) => { try { if (window.PPSleeveBox) window.PPSleeveBox.give(cur(s).sleeve); } catch (e) {} } },
@@ -359,7 +425,7 @@ scene("post_pickup", { steps: [
     { text: "\"You read all of them out loud? Every postcard on the island?\"", steps: [ME("\"You read all of them out loud? Every postcard on the island?\""),
       SAY("cati", "\"Every one. If you wanted privacy you should've bought an envelope, Wildcard. Two coins more. Privacy is two coins.\""), LEARN("cati_2")] },
     { text: "\"Then I'll eat something. If you're buying.\"", steps: [ME("\"Then I'll eat something. If you're buying.\""),
-      SAY("cati", "\"Ha!\" It surprises her; it comes out like a gull. \"Cheek. From a boy who got a postcard from his aunt.\" She is still grinning when she slides the next parcel across to somebody else."),
+      SAY("cati", "\"Ha!\" It surprises her; it comes out like a gull. \"Cheek. From a boy who got a postcard from his aunt.\" She is still grinning when she turns back to what she was doing."),
       AFF("cati", 1, "Teased her back"), LEARN("cati_like_1")] },
     { text: "Take the card and say nothing.", steps: [N("You take it. She watches you put it in your inside pocket, carefully, flat, and for once she doesn't say anything either.")] }
   ] },

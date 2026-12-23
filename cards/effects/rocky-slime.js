@@ -154,7 +154,7 @@ module.exports = {
         if (!inst) return;
         // `actionChangeLevel` broadcasts the standard `level_change`
         // number popup; no separate zone animation needed.
-        await engine.actionChangeLevel(inst, -1);
+        await engine.actionChangeLevel(inst, -1, { source: 'Rocky Slime', sourceOwner: pi });
         engine.log('rocky_slime_reduce_board', {
           player: ps.username, target: inst.name,
           owner: inst.owner, newLevel: inst.counters.level || 0, // stufe-ok: Kreatur, kein Spell (Handkreatur/Brettkreatur mit Level-Zähler)

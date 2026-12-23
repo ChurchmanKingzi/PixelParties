@@ -130,7 +130,8 @@ module.exports = {
   canBypassLevelReq(gs, pi, heroIdx, cardData, engine) {
     if (cardData?.name !== CARD_NAME) return false;
     // W4a (Al, Welle 4): unter Ability-Negation (harte Form / Stowaway) hat der Held keinen Zugriff auf Charme.
-    if ((engine || gs._engineRef)?.heroAbilityLevelsBlanked?.(pi, heroIdx)) return false;
+    // Forbidden Curse of Aging negiert genau Charme (`abilityStufeNegiert`).
+    if ((engine || gs._engineRef)?.abilityStufeNegiert?.(pi, heroIdx, 'Charme')) return false;
     const zonen = gs.players[pi]?.abilityZones?.[heroIdx] || [];
     return zonen.some(slot => Array.isArray(slot) && slot[0] === 'Charme');
   },
@@ -166,6 +167,7 @@ module.exports = {
       // (Al 15.9.). „Infiltration" sagt dagegen „ADD" und laesst es.
       // W78 (Al, Antwort 11): das Ziehen läuft durch dieselben Ziehfenster wie jedes Ziehen (Hand-/Zieh-Sperre, Cybug Centipede, Handlimit-Wächter) — wie Cell Escape.
       // Die Karte bleibt spielbar (der Zug mit dem Gegnerhelden ist ihr eigentlicher Nutzen); unter einer Zieh-Sperre entfällt nur der Zug.
+      // Boris beim Gegner verhindert ebenfalls nur den Zug (Spielgestalter 22.12.2026, in `zieheAusGegnerDeck`).
       await zieheAusGegnerDeck(engine, pi, 1, { source: CARD_NAME });
 
       // ── Build opp-Hero target list ───────────────────
@@ -460,6 +462,7 @@ module.exports = {
         // selbst verschwand aus Hand und Ablage, und der Nachguss lag zugleich im Löschstapel UND in der Ablage.
         const _placedVorher = gs._spellPlacedOnBoard;
         let _nachgussSelbstEntsorgt = false;
+        let _nachgussKehrtZurueck = false;
         delete gs._spellPlacedOnBoard;
         // Wirker-Seite für Stufenabfragen (`effectiveSchoolLevelForCaster` ohne Seitenargument, `heldSeiteFuer`): der Nachguss läuft mit dem GELIEHENEN Helden,
         // dessen Schulen zählen — nicht die des gleich nummerierten eigenen Helden (wie `performImmediateAction`/`doPlaySpell`).
@@ -490,6 +493,7 @@ module.exports = {
           // ★ Befund 30.11.: der performte Spell/die performte Attack liegt während der Auflösung als Wurf des GELIEHENEN Helden im Auflösungsstapel (wie `_castSpellImmediately`) —
           // sonst sah Cheering Rabbit („first Attack or Spell it uses") beim Kaninchen dieses Helden nur Love Shot und gab nie den Bonus (`engine.laufenderWurf`).
           if (!kettenNegiert) {
+            delete gs._spellReturnToHand;
             engine._pushResolvingPlay(chosenName, { seite: heroSeite, heroIdx: sel.heroIdx });
             try {
               await engine.runHooks('onPlay', {
@@ -517,6 +521,7 @@ module.exports = {
             await engine.runHooks('afterSpellResolved', {
               spellName: chosenName, spellCardData: chosenCd,
               heroIdx: sel.heroIdx, casterIdx: pi,
+              heroOwner: heroSeite,   // der Angreifer ist der GELIEHENE Held: sonst hielten Heart-Shaped Bow, Blade of the Frostbringer & Co. den gleich nummerierten eigenen Helden für ihn
               damageTargets: uniqueTargets,
               isSecondCast: !!gs._bartasSecondCast,
               _skipReactionCheck: true,
@@ -535,6 +540,8 @@ module.exports = {
           engine.zusatzaktionErstatten(_ladung);   // nicht gemeldet (Abbruch, Fehler): die Mission-Ladung zurück
           // Stempel des Nachgusses auswerten, den des äußeren Wegs wiederherstellen (s. o.).
           _nachgussSelbstEntsorgt = !!gs._spellPlacedOnBoard;
+          _nachgussKehrtZurueck = !!gs._spellReturnToHand && !_nachgussSelbstEntsorgt;   // „add this card back to your hand instead …" (Rocket Fist) gehört dem Nachguss, nicht Love Shot
+          delete gs._spellReturnToHand;
           if (_placedVorher) gs._spellPlacedOnBoard = true;
           else delete gs._spellPlacedOnBoard;
           if (_wirkerVorher === undefined) delete gs._wirkerSeite; else gs._wirkerSeite = _wirkerVorher;
@@ -575,9 +582,11 @@ module.exports = {
           if (inst.zone === 'hand') {
             // „Delete this card" (Forbidden Zone, Meditation, Liberation): das Kartenskript hat die Karte schon in den Löschstapel des Besitzers gelegt
             // und `_spellPlacedOnBoard` gestempelt — dann nicht zusätzlich in die Ablage (Dublette), nur die Instanz austragen.
-            if (!_nachgussSelbstEntsorgt) {
+            const _wohin = _nachgussKehrtZurueck && !kettenNegiert ? await engine.spielkarteKehrtZurueck(pi, chosenName) : 'ablage';   // Vampire on Fire löscht sie stattdessen
+            if (_wohin === 'hand') await engine.handZugang(pi, chosenName, { source: chosenName, ohneZugangsFenster: true });
+            else if (!_nachgussSelbstEntsorgt) {
               const _besitzerPs = engine.handKartenBesitzerPs(ps, chosenName);   // W63c: Ablage des permanenten Besitzers
-              if (kettenGeloescht) engine.legeInStapel(_besitzerPs, 'deleted', chosenName);   // in der Kette negiert + „delete it" (Ghostly Warning)
+              if (kettenGeloescht || _wohin === 'geloescht') engine.legeInStapel(_besitzerPs, 'deleted', chosenName);   // in der Kette negiert + „delete it" (Ghostly Warning)
               else engine.legeInStapel(_besitzerPs, 'discard', chosenName);
             }
             engine._untrackCard(inst.id);

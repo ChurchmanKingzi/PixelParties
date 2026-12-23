@@ -40,7 +40,12 @@
 //  ── ② „NO MORE THAN 1 ATTACK PER TURN" ───────────────────────────
 //  `ps.attacksPlayedThisTurn` fuehrt der Server ohnehin. Die Sperre
 //  haengt an `blocksCardPlay` — dem Area-Gegenstueck zu `canPlayCard`
-//  (v1086 neu, siehe CARD_API).
+//  (v1086 neu, siehe CARD_API); die Engine fragt sie nur, solange die
+//  Karte auf dem Brett liegt (`brettSperrtKarte`), nicht auf der Hand.
+//  ★ Spielgestalter 22.12.2026: Reaction-Attacks (Decapitating Strike …)
+//  „sollten zählen" — bei erreichtem Limit gesperrt, gespielt zählen sie
+//  selbst mit; die eigene, noch auflösende Attack zählt schon. Aktivierte
+//  Attack-Surprises zählen, werden aber nie gesperrt (W47a).
 //
 //  ── ③ RECOIL ─────────────────────────────────────────────────────
 //  „half the damage DEALT" — es zaehlt der WIRKLICH angekommene
@@ -98,6 +103,9 @@ async function rueckstoss(engine, inst, src, gefallen) {
   if (!angreifer?.name || angreifer.hp <= 0) return;
   // ★ W59a (Al, 22.10.2026): ein Held mit Diver Helmet ist von Areas ausgenommen — kein Rueckstoss (und keine Verdopplung, s. `_atkAuraFaktor`).
   if (engine.heldIstVonAreasAusgenommen(pi, hi)) return;
+
+  // Spielgestalter 23.12.2026: ein Hero unter der Kontrolle von Little Lyta („takes no damage from any sources"; ebenso Deepsea Succubus) nimmt auch den Rueckstoss nicht.
+  if (engine.heldNichtBesiegbar?.(angreifer)) return;
 
   const rueckstoss = Math.ceil(gefallen / 2);
   engine._rvRecoilTiefe = 1;

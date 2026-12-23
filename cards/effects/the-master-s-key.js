@@ -28,7 +28,7 @@
 //    (`selfCostReduction`, wie Future Tech Laser Cannon).
 // ═══════════════════════════════════════════
 
-const { hasCardType, isArtifactCreature, isOwnSideSummonableCreature } = require('./_hooks');
+const { hasCardType, isArtifactCreature, isOwnSideSummonableCreature, kreaturZonenZahl } = require('./_hooks');
 
 const CARD_NAME = "The Master's Key";
 const STUFE = 3;
@@ -58,8 +58,8 @@ function zonenFuer(engine, pi, cardName) {
     if (!h?.name) continue;
     if (engine.isSupportZoneLocked(physOwner, hi, { source: CARD_NAME, cardName, via: 'place' })) continue;
     // Beschwoerungseinschraenkungen (`canSummon`, z.B. benoetigte Opfer) gelten auch hier.
-    if (cardName && !engine.isCreatureSummonable(cardName, physOwner, hi)) continue;
-    for (let si = 0; si < 3; si++) {
+    if (cardName && !engine.platzierbar(cardName, pi, { seite: physOwner, heroIdx: hi })) continue;
+    for (let si = 0; si < kreaturZonenZahl(engine.gs.players[physOwner]?.supportZones?.[hi]); si++) {
       if (engine.supportSlotBelegt(physOwner, hi, si)) continue;
       out.push({ owner: physOwner, heroIdx: hi, slotIdx: si, label: `${h.name} — Slot ${si + 1}` });
     }
@@ -67,7 +67,7 @@ function zonenFuer(engine, pi, cardName) {
   // W63a (Al, 22.10.2026): mit Alice-Teilung zaehlt auch die Zone einer GLEICHNAMIGEN Creature als „free" — geteilte Zone zuerst, dann die erste leere.
   return require('./_alice-shared').mitGeteilten(engine, pi, cardName, out, { source: CARD_NAME, livingHeroesOnly: false, namedHeroesOnly: true },
     z => !engine.isSupportZoneLocked(z.owner, z.heroIdx, { source: CARD_NAME, cardName, via: 'place' })
-      && (!cardName || engine.isCreatureSummonable(cardName, z.owner, z.heroIdx)));
+      && (!cardName || engine.platzierbar(cardName, pi, { seite: z.owner, heroIdx: z.heroIdx })));
 }
 
 /** Summe der Decay-Magic-Level aller kontrollierten Helden. */
@@ -148,16 +148,14 @@ module.exports = {
     }
 
     // Beschwoerungskosten (`beforeSummon`, z.B. Opfer) zahlen — Abbruch: Karte bleibt unverbraucht.
-    const kostenOk = await engine._runBeforeSummon(name, pi, ziel.heroIdx,
-      { _isNormalSummon: false, ...(ziel.owner !== pi ? { heldSeite: ziel.owner } : {}) }, ziel.slotIdx);
-    if (!kostenOk) return { cancelled: true };
-    engine.takeTributeSummonExtras(name, pi);   // Opfer-Stempel verbrauchen (Platzieren feuert keine Beschwoerungs-Hooks)
+    const hookExtras = await engine.platzKosten(name, ziel.owner, ziel.heroIdx, ziel.slotIdx, pi, CARD_NAME);
+    if (!hookExtras) return { cancelled: true };
 
     // ── Commit: ab hier ist die Karte gespielt ──
     engine.claimHOPT('masters-key', pi);
     const res = await engine.actionPlaceCreature(name, pi, ziel.heroIdx, ziel.slotIdx, {
       source: 'hand', sourceName: CARD_NAME, countAsSummon: false, animationType: 'summon',
-      negateEffects: true, heldSeite: ziel.owner,
+      negateEffects: true, heldSeite: ziel.owner, hookExtras,
     });
     if (res?.inst) {
       // „for the rest of the turn": die Negation faellt am Beginn des naechsten Zuges.

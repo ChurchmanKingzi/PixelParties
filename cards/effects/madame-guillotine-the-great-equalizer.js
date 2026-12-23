@@ -74,6 +74,7 @@ async function fallbeil(ctx, anlass) {
   const pi = ctx.cardOwner;
   const opp = engine.opponentOf(pi);
   if (gs.result) return;
+  if (gs._blessingSchild?.[opp]) return;       // Blessing of the Sun hat diese Karte schon für die Abilities des Gegners negiert: keine wirkungslose Folgefrage
   // v1375: Abilities eines temporaer gesteuerten Helden sind unberuehrbar
   // (Love-Shot-Errata) — sie stehen gar nicht erst zur Wahl.
   const ziele = engine.getAbilityTargets(opp).filter(t =>
@@ -128,6 +129,8 @@ module.exports = {
   activeIn: ['hero'],
 
   hooks: {
+    onActionPrevented: (ctx) => (ctx.isReaction ? module.exports.hooks.onReactionResolved(ctx) : module.exports.hooks.onAnyActionResolved(ctx)),   // negiert ist benutzt (`_action-shared.js`)
+    onActiveEffectPrevented: (ctx) => module.exports.hooks.onActiveEffectUsed(ctx),
     onAnyActionResolved: async (ctx) => {
       if (!gegnerHandelt(ctx, ctx.playerIdx)) return;
       const t = String(ctx.actionType || '');

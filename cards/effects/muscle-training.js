@@ -45,19 +45,26 @@ function heroCanAcceptFighting(ps, heroIdx, engine, side) {
  * Check if a hero has at least 1 Equipment Artifact in its Support Zones.
  */
 function heroHasEquipment(ps, heroIdx, cardDB, engine) {
+  const seite = engine ? engine.gs.players.indexOf(ps) : -1;
   for (let si = 0; si < (ps.supportZones[heroIdx] || []).length; si++) {
     const slot = (ps.supportZones[heroIdx] || [])[si] || [];
-    if (slot.length === 0) continue;
+    if (slot.length === 0 || engine?.platzVerdeckt?.(seite, heroIdx, si)) continue;   // verdeckt: keine Identität
     if (engine) {
       // Use centralized equip detection (handles treatAsEquip, Hero-in-support, etc.)
-      const inst = engine.cardInstances.find(c => c.owner !== undefined && c.zone === 'support' && c.heroIdx === heroIdx && c.zoneSlot === si);
-      if (engine.isEquipInZone(slot[0], inst)) return true;
+      const inst = engine.cardInstances.find(c => c.owner === seite && c.zone === 'support' && c.heroIdx === heroIdx && c.zoneSlot === si);
+      if (engine.isEquipInZone(slot[0], inst) && !engine.countsAsAbilityInZone(slot[0], inst)) return true;   // Cloak of Edge: auf dem Brett nur Ability, kein Artifact
     } else {
       const cd = cardDB[slot[0]];
       if (cd && (cd.subtype || '').toLowerCase() === 'equipment') return true;
     }
   }
   return false;
+}
+
+/** Brettseite des Nutzers (geliehene/übernommene Heroes: aus `_wirkerSeite`). */
+function brettseite(gs, pi, heroIdx) {
+  const ws = gs._wirkerSeite;
+  return (ws && ws.pi === pi && ws.heroIdx === heroIdx && ws.heroOwner != null) ? ws.heroOwner : pi;
 }
 
 // ─── MODULE EXPORTS ──────────────────────
@@ -98,8 +105,7 @@ module.exports = {
    * Helden mit Equipment), leuchtete die Karte trotzdem als spielbar. Geliehene Helden (Charme, Love Shot): Brettseite aus `_wirkerSeite`.
    */
   canPlayWithHero(gs, pi, heroIdx, cd, engine) {
-    const ws = gs._wirkerSeite;
-    const seite = (ws && ws.pi === pi && ws.heroIdx === heroIdx && ws.heroOwner != null) ? ws.heroOwner : pi;
+    const seite = brettseite(gs, pi, heroIdx);
     const ps = gs.players[seite];
     return !!ps && heroCanAcceptFighting(ps, heroIdx, engine, seite);
   },
@@ -112,9 +118,10 @@ module.exports = {
    * 2. THIS specific hero has not used an Attack yet this turn
    */
   inherentAction(gs, pi, heroIdx, engine) {
-    const ps = gs.players[pi];
+    const seite = brettseite(gs, pi, heroIdx);   // übernommener Hero: SEINE Artifacts, Attacks und Fighting zählen
+    const ps = gs.players[seite];
     if ((ps.heroesAttackedThisTurn || []).includes(heroIdx)) return false;
-    if (engine && !heroCanAcceptFighting(ps, heroIdx, engine, pi)) return false;   // ohne Platz für Fighting kein Nutzer (Al 20.12.2026)
+    if (engine && !heroCanAcceptFighting(ps, heroIdx, engine, seite)) return false;   // ohne Platz für Fighting kein Nutzer (Al 20.12.2026)
 
     const cardDB = engine._getCardDB();
     return heroHasEquipment(ps, heroIdx, cardDB, engine);

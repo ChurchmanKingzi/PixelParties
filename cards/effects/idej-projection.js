@@ -138,6 +138,7 @@ module.exports = {
 
       // Discard this Projection from its host Hero (self-paid cost).
       await discardAttachedIdejCard(engine, ctx.card);
+      if (await engine._passivAusloesungNegiert(CARD_NAME, pi, ctx.card.heroIdx, { quelle: ctx.source })) { engine.sync(); return; }   // „may discard … to negate": kettbar (Unguarded Gate)
 
       // Negate the damage AND its associated effects on this Hero —
       // cancelling the damage event in beforeDamage is the engine's

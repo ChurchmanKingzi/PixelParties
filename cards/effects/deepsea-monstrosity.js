@@ -4,7 +4,8 @@
 //
 //  Signature Deepsea bounce-placement.
 //  On-summon (optional): pick one of your
-//  OTHER Deepsea Creatures in play. Return it
+//  OTHER Deepsea Creatures in play (never a
+//  "Deepsea Monstrosity"). Return it
 //  to hand, then activate its on-summon effect
 //  as if it was this Creature's own.
 //
@@ -25,6 +26,7 @@
 //  creatures). 1 per turn.
 // ═══════════════════════════════════════════
 
+const { baseCardName } = require('./_hooks');
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const {
   inherentActionIfBounceable,
@@ -59,6 +61,7 @@ module.exports = {
   getBouncePlacementTargets: getBouncePlacementTargetsList,
   beforeSummon: tryBouncePlace,
   canSummon: (ctx) => canSummonPerTurnLimit(ctx, CARD_NAME),
+  playLimitKey: `deepsea-summon:${CARD_NAME}`,   // „You can only summon 1 … per turn": jeder Eintritt zählt, auch negiert
 
   hooks: {
     beforeCreatureDamageBatch: _sirenDurchreichen('beforeCreatureDamageBatch'),
@@ -84,6 +87,8 @@ module.exports = {
         if ((inst.controller ?? inst.owner) !== pi) continue;
         if (inst.id === selfInst.id) continue;
         if (!anyName(inst, (n) => isDeepseaCreature(n, engine, inst))) continue;
+        if (anyName(inst, (n) => baseCardName(n) === CARD_NAME)) continue;   // „except "Deepsea Monstrosity"" (Spielgestalter 22.12.2026)
+        if (engine._boardGuardsCreatureOwn(inst, pi, { owner: pi, name: CARD_NAME })) continue;   // Blackport Soldier #55: von eigenen Karten unberührt
         candidates.push(inst);
       }
       if (candidates.length === 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
@@ -119,7 +124,8 @@ module.exports = {
       const copiedName = chosenInst.name;
 
       // Step 1: bounce the chosen creature back to hand.
-      await returnSupportCreatureToHand(engine, chosenInst, CARD_NAME, { sourceOwner: pi });
+      const zurueck = await returnSupportCreatureToHand(engine, chosenInst, CARD_NAME, { sourceOwner: pi });
+      if (!zurueck) return engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // „add … to your hand to activate": nicht zurückgenommen, nichts kopiert
 
       // Step 2: invoke the copied creature's on-summon effect with
       // Monstrosity's instance as the firing card, BUT the copied name

@@ -42,26 +42,14 @@ const CARD_NAME = 'Crystal Well';
  *     `_revealedThisTurn` directly (handles cards revealed via
  *     instance counters before the splice interceptor maps them).
  *
- * The two index maps are guaranteed-in-sync with the hand array via
- * the engine's splice interceptor, so we just merge their key sets
- * and count uniques per slot.
+ *   • The whole hand is revealed to the opponent (Arcane Eyes).
  */
 function countRevealedHandCards(engine, ownerIdx) {
   const ps = engine.gs.players[ownerIdx];
   if (!ps) return 0;
   const handLen = (ps.hand || []).length;
   if (handLen === 0) return 0;
-  const revealed = new Set();
-  const perm = ps._permanentlyRevealedHandIndices || {};
-  const tmp  = ps._revealedHandIndices || {};
-  for (const k of Object.keys(perm)) {
-    const idx = +k;
-    if (idx >= 0 && idx < handLen) revealed.add(idx);
-  }
-  for (const k of Object.keys(tmp)) {
-    const idx = +k;
-    if (idx >= 0 && idx < handLen) revealed.add(idx);
-  }
+  const revealed = new Set([...engine.revealedHandIndices(ownerIdx)].filter(i => i >= 0 && i < handLen));   // alle Wege, auch „play with their hand revealed" (Arcane Eyes)
   // Per-instance flags as a fallback for instances revealed before the
   // index map was populated.
   let trackingRank = {};

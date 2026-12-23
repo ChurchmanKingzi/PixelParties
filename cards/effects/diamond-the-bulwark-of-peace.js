@@ -108,6 +108,7 @@ module.exports = {
       const pile = wahl.source;
       if (!karten.some(k => k.name === wahl.cardName && k.source === pile)) break;
       const ok = await engine.deleteFromPile(pi, pile, wahl.cardName, { source: CARD_NAME });
+      if (!ok && !(engine._pileArray(ps, pile) || []).includes(wahl.cardName)) continue;   // hat sich gerettet (Cute Hydra)
       if (!ok) break;
       engine.log('diamond_bonus_delete', { player: ps.username, card: wahl.cardName, from: pile });
     }
@@ -159,7 +160,7 @@ module.exports = {
       if (engine.isSupportZoneLocked(feld, heroIdx, { source: CARD_NAME, via: 'place' })) return;
 
       const karten = kandidaten(engine, pi, tot.name).filter(k =>
-        engine.isCreatureSummonable(k.name, feld, heroIdx, { _bypassBeforeSummon: true }));
+        engine.platzierbar(k.name, pi, { seite: feld, heroIdx, quelle: 'deleted' }));
       if (karten.length === 0) return;
 
       // ① Ja/Nein — das etablierte Layout fuer „you may" (grosse Knoepfe,
@@ -194,6 +195,7 @@ module.exports = {
       if (!(await engine.deleteFromPile(besitzer, 'discard', tot.name, { source: CARD_NAME }))) return;
       await engine.placeFromPile(pi, 'deleted', wahl.cardName, heroIdx, slot, {
         source: CARD_NAME, ...(feld !== pi ? { heldSeite: feld } : {}),
+        placeOpts: { hookExtras: { _festeZone: true } },   // Pflicht-Kosten (Pollution Piranha …) zahlen, „the same Support Zone" steht fest
       });
       engine.sync();
     },

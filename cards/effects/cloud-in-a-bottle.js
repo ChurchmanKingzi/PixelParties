@@ -83,7 +83,7 @@ module.exports = {
     return true;
   },
 
-  async postTargetResolve(engine, pi, targetedTargets /*, sourceCard, opts */) {
+  async postTargetResolve(engine, pi, targetedTargets, sourceCard /*, opts */) {
     const candidates = _collectOwnedHeroTargets(engine.gs, pi, targetedTargets, engine);
     if (candidates.length === 0) return { effectNegated: false };
 
@@ -106,6 +106,9 @@ module.exports = {
         ? (candidates.find(c => c.id === result[0]) || candidates[0])
         : candidates[0];
     }
+
+    // Die übrigen getroffenen Heroes sind noch nicht gefragt: eine ZWEITE Cloud darf für sie im Schadensfenster gespielt werden.
+    for (const c of candidates) if (c !== picked) _unmarkPrompted(engine.gs, _dedupKey(engine.gs, c.owner, c.heroIdx, sourceCard));
 
     const hero = engine.gs.players[picked.owner]?.heroes?.[picked.heroIdx];
     await _cloudyHero(engine, pi, hero, picked.owner, picked.heroIdx);
@@ -239,6 +242,9 @@ function _markPrompted(gs, key) {
   if (!gs._cibPromptedFor) gs._cibPromptedFor = {};
   gs._cibPromptedFor[key] = true;
 }
+function _unmarkPrompted(gs, key) {
+  if (gs._cibPromptedFor) delete gs._cibPromptedFor[key];
+}
 function _clear(gs) {
   if (gs._cibPromptedFor) delete gs._cibPromptedFor;
 }
@@ -252,7 +258,7 @@ function _collectOwnedHeroTargets(gs, pi, targetedTargets, engine) {
   const out = [];
   if (!Array.isArray(targetedTargets)) return out;
   for (const t of targetedTargets) {
-    if (!t || t.type !== 'hero') continue;
+    if (!t || t.type !== 'hero' || t.schaden === 0) continue;
     const hero = gs.players[t.owner]?.heroes?.[t.heroIdx];
     // Kontrolle statt Seite (Styx 28.9.) — „a target you control"
     const seite = engine ? engine.heroSideOf(t.owner, hero) : t.owner;

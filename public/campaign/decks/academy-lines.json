@@ -421,9 +421,9 @@
   },
   "victoria": {
     "greeting": "A lady does not talk during a game. Neither, I think, shall you.",
-    "victory": "Everything has gone very quiet. I find that rather lovely.",
-    "defeat": "You were louder than my deck. That is permitted. Good game.",
-    "heroKilled": "Oh. That one has gone silent too. It suits it."
+    "victory": "Oh, was that the end? I was still looking at the butterfly. What a lovely game.",
+    "defeat": "You have won. The board was very pretty just before you did. Good game.",
+    "heroKilled": "Oh. That one has fallen over. It was rather well painted, too."
   },
   "maisie": {
     "greeting": "Overdraft Mk. III! Runs on credit. Stand back a bit, love, it's meant to hum.",

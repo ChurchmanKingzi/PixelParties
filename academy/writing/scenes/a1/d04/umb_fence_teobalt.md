@@ -31,7 +31,7 @@ Trockene Pedanterie, freundlich; Teobalt trägt.
 ## Aus dem Code
 
 **Code-Szenen** (1, zusammen ~54 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_fence_teobalt` — 56-arc1-closed.js:367 · ~54 Wörter
+- `umb_fence_teobalt` — 56-arc1-closed.js:374 · ~54 Wörter
 
 **Auslöser:**
 - (keiner im Code gefunden: Aufruf aus einer Hülle oder einem System)

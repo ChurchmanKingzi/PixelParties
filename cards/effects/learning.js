@@ -83,7 +83,11 @@ const { loadCardEffect } = require('./_loader');
 
 // v876: Namensvergleiche ueber den BASISNAMEN (siehe CARD_API).
 const { baseCardName } = require('./_hooks');
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const CARD_NAME = 'Learning';
+
+/** Einmal pro Zug je Learning: Hero = Brettseite + Index (ein übernommener Hero mit gleichem Index ist ein anderer). */
+const learningHopt = (pi, seite, heroIdx, zoneSlot) => `learning:${pi}:${seite !== pi ? `s${seite}-` : ''}${heroIdx}:${zoneSlot}`;
 
 /**
  * Effective Learning level for THIS instance — the stack length of the
@@ -182,7 +186,7 @@ function isNameEligibleForLearning(engine, ps, pi, heroIdx, name, requireMagicAr
   // Forbidden Zone needs a free area zone, …).
   if (typeof script?.spellPlayCondition === 'function') {
     try {
-      if (!script.spellPlayCondition(engine.gs, pi, engine)) return false;
+      if (!engine.spielbedingungErfuellt(script, pi, true)) return false;
     } catch (err) {
       console.error(`[Learning] spellPlayCondition for ${name}:`, err.message);
       return false;
@@ -349,6 +353,9 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // server (post-hero-cost, pre-chain) — once we've claimed the card
   // the cast is committed and counts even if the reaction chain negates.
   const _zaehlerVorher = { n: ps._actionsPlayedThisPhase, bonus: ps._bonusMainActions };   // W13 (Q129): bei Abbruch zurückgeben
+  // „may immediately use ANOTHER Spell“ (Silence): der Nachguss ist dieser eine Spell und verbraucht den Bonus sofort, wie `doPlaySpell` und der Sofort-Guss; ein Abbruch gibt ihn zurück.
+  const _bonusVorher = ps._silenceBonusSpell;
+  if (ps._spellLockTurn === gs.turn && _bonusVorher === gs.turn) ps._silenceBonusSpell = -1;
   if (gs.currentPhase === 3 && engine.zusatzaktionZaehltInAktionsphase(pi)) {
     ps._actionsPlayedThisPhase = (ps._actionsPlayedThisPhase || 0) + 1;
     if (ps._actionsPlayedThisPhase === 2 && (ps._bonusMainActions || 0) > 0) {
@@ -390,6 +397,25 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
 
   // ── Step 2: reaction window (spell still in hand — Anti Magic
   // Shield / The Master's Plan can negate). ──
+  // Aktivierungskosten VOR der Kette wie in `doPlaySpell`/`_castSpellImmediately` (Pyramid of Schemers: „Pay any amount of Gold when you play this card"); `false` = abgebrochen.
+  const abbrechen = () => {
+    if (gs.hoptUsed) delete gs.hoptUsed[learningHopt(pi, hs, heroIdx, abilityZoneSlot)];
+    ps._actionsPlayedThisPhase = _zaehlerVorher.n; ps._bonusMainActions = _zaehlerVorher.bonus;   // die Aktion wurde nicht verbraucht
+    ps._silenceBonusSpell = _bonusVorher;
+    engine.zusatzaktionErstatten(_ladung);   // 14.12.2026: auch die vorgebuchte Mission-Ladung zurück
+    engine.log('learning_cast_cancelled', { player: ps.username, spell: cardName, hero: hero.name, heroIdx });
+    zurueckInDenVorrat();   // 12.11.: die Karte bleibt „auf der Hand“ — stammte sie aus Crestinas Vorrat, geht sie dorthin zurueck
+    engine.sync();
+    return true;
+  };
+  const kostenSkript = require('./_loader').loadCardEffect(cardName);
+  if (kostenSkript?.payActivationCost) {
+    let bezahlt;
+    try { bezahlt = await kostenSkript.payActivationCost(engine._createContext(handInst, {})); }
+    catch (err) { console.error(`[Learning] payActivationCost for ${cardName} failed:`, err.message); }
+    if (bezahlt === false) return abbrechen();
+  }
+
   const chainResult = await engine.executeCardWithChain({
     cardName, owner: pi, heroIdx, cardType: cd.cardType, goldCost: 0,
     ...(hs !== pi ? { casterOwner: hs } : {}),
@@ -512,15 +538,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // konsumiert werden … Und once per turn/game wird natürlich auch erst dann konsumiert." Abbruch in der Zielwahl des Nachgusses: die Karte
   // bleibt auf der Hand, der Einmal-pro-Zug-Stempel dieses Slots wird frei, keine Wisdom-Kosten (bisher: „gilt als verpufft", Karte in die Ablage).
   // Ein Abbruch schon im Auswahlfenster (vor der Karte) lässt den Stempel bewusst stehen (siehe Hook: ein Abbruch ist dort endgültig).
-  if (cancelled && !placed) {
-    if (gs.hoptUsed) delete gs.hoptUsed[`learning:${pi}:${heroIdx}:${abilityZoneSlot}`];
-    ps._actionsPlayedThisPhase = _zaehlerVorher.n; ps._bonusMainActions = _zaehlerVorher.bonus;   // die Aktion wurde nicht verbraucht
-    engine.zusatzaktionErstatten(_ladung);   // 14.12.2026: auch die vorgebuchte Mission-Ladung zurück
-    engine.log('learning_cast_cancelled', { player: ps.username, spell: cardName, hero: hero.name, heroIdx });
-    zurueckInDenVorrat();   // 12.11.: die Karte bleibt „auf der Hand“ — stammte sie aus Crestinas Vorrat, geht sie dorthin zurueck
-    engine.sync();
-    return true;
-  }
+  if (cancelled && !placed) return abbrechen();
 
   const ix = findChosenInHand();
   if (ix >= 0) engine.takeFromPileSync(ps, 'hand', ix);
@@ -565,10 +583,25 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   return true;
 }
 
+/** Marken der laufenden Auflösung (`doPlaySpell`), die ein Nachguss nicht anfassen darf. */
+const MARKEN_AUSSEN = ['_spellNegatedByEffect', '_negationWhole', '_spellCancelled', '_spellPlacedOnBoard', '_spellReturnToHand', '_spellFreeAction'];
+
 module.exports = {
   activeIn: ['ability'],
 
   hooks: {
+    /**
+     * Auch ein negierter Spell ist ein benutzter Spell (Spielgestalter 23.12.2026). Der Nachguss räumt am Ende die Negations-Marken ab — die des äußeren, noch nicht
+     * abgeschlossenen Spells werden darum beiseitegelegt und danach wieder gesetzt.
+     */
+    afterSpellPrevented: async (ctx) => {
+      const gs = ctx._engine.gs;
+      const aussen = MARKEN_AUSSEN.map(k => [k, gs[k]]);
+      for (const [k] of aussen) delete gs[k];
+      try { await module.exports.hooks.afterSpellResolved(ctx); }
+      finally { for (const [k, v] of aussen) { if (v === undefined) delete gs[k]; else gs[k] = v; } }
+    },
+
     afterSpellResolved: async (ctx) => {
       const engine = ctx._engine;
       const gs = engine.gs;
@@ -588,7 +621,6 @@ module.exports = {
       // Styx 28.9.: „dieser Held" = gleiche Brettseite; ein uebernommener
       // Held mit gleichem Index ist ein anderer.
       if ((ctx.heroOwner ?? pi) !== (ctx.cardHeroOwner ?? pi)) return;
-      if (gs._spellNegatedByEffect) return;
 
       // Action Phase restriction — Learning only triggers off Spells
       // cast in the player's own Action Phase (currentPhase === 3).
@@ -613,7 +645,7 @@ module.exports = {
 
       const hero = ctx.attachedHero;
       if (!hero?.name || hero.hp <= 0) return;
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       const abilityZoneSlot = ctx.card.zoneSlot;
       const abilityZoneKind = engine.abilityStapelArt(ctx.card) || 'ability';
@@ -625,7 +657,7 @@ module.exports = {
       if (level <= 2 && !isMagicArts(sd)) return;
 
       // HOPT — per-instance (player + hero + ability slot).
-      const hoptKey = `learning:${pi}:${heroIdx}:${abilityZoneSlot}`;
+      const hoptKey = learningHopt(pi, ctx.cardHeroOwner ?? pi, heroIdx, abilityZoneSlot);
       if (gs.hoptUsed?.[hoptKey] === gs.turn) return;
       // Spielgestalter-Entscheidung 18.11.2026 (Aktionssperre sperrt "as an additional Action", G-01/Cooldin): der Nachguss ist eine Zusatzaktion — unter der Aktionssperre (Overflowing Chalice,
       // Kents Negativ-Gold-Sperre, "Gather Intel" als Zusatzaktion: `areActionsBlocked`) wird er nicht angeboten; der Einmal-Stempel bleibt frei.

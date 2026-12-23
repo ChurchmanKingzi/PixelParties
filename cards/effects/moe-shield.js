@@ -72,6 +72,7 @@ module.exports = {
   // ist nie aus der Hand anklickbar und wirkt ausschliesslich durch das
   // Nach-Zielwahl-Fenster.
   isPostTargetReaction: true,
+  postTargetKreaturWahl: true,   // auch gewählte CREATURES („1 or more targets you control": Kidnapping, Sun Beam …)
 
   /**
    * Angeboten, wenn der GEGNER einen Zauber wirkt, der MINDESTENS EIN

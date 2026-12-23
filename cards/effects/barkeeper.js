@@ -58,9 +58,9 @@ module.exports = {
 
       const fehlen = ZIEL_HANDGROESSE - (ps.hand || []).length;
       if (fehlen <= 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
-      // Z6 (C01-01): "add ... to your hand" - Hand-Sperre und Such-Sperre ("cannot search or add cards to your hand")
-      // verbieten das Hinzufuegen; gar nicht erst anbieten.
-      if (engine._isSearchBlocked(pi, {}, 'deck')) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
+      // Z6 (C01-01): "add ... to your hand" - Hand-Sperre und Cats of the Pharaoh ("cannot search or add cards to your hand")
+      // verbieten das Hinzufuegen; gar nicht erst anbieten. Sperren, die nur Deck/Ablage nennen (Siege, Jenny), nicht: das Beer kommt von ausserhalb.
+      if (engine.handZugangGesperrt(pi) || ps.searchLocked === true) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
       const ja = await engine.promptGeneric(pi, {
         type: 'confirm',
@@ -84,8 +84,10 @@ module.exports = {
       // und verbraucht zugleich die Gutschrift, mit der der
       // Handzuwachs-Erkenner sonst einen Flug „aus der Gegnerhand"
       // erfindet (dieselbe Klasse wie beim Deck-Peek, v969).
+      // Die Anzahl steht vorher fest: wird das Hinzufügen ersetzt (Vampire on Fire löscht die Karten stattdessen), wächst die Hand nie auf 7.
       let gezapft = 0;
-      while ((ps.hand || []).length < ZIEL_HANDGROESSE) {
+      const fehlend = Math.max(0, ZIEL_HANDGROESSE - (ps.hand || []).length);
+      while (gezapft < fehlend && (ps.hand || []).length < ZIEL_HANDGROESSE) {
         engine._broadcastEvent('card_reveal', { cardName: NACHSCHUB });
         engine._broadcastEvent('hand_card_materialize', { cardName: NACHSCHUB, playerIdx: pi, count: 1 });
         await engine.handZugangFenster(ps, NACHSCHUB, { source: CARD_NAME });

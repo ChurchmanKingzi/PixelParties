@@ -117,17 +117,18 @@ module.exports = {
 
       // ── Damage, equal to the attacker's Attack stat (post-declare modifications) ──
       let defeated = false;
+      const stand = engine.koStand(tHero || tInst);   // sofort Wiederbelebte (Trial of Coolness, Damsel Cecilia …) waren besiegt
       if (tHero) {
         await engine.actionDealDamage(source, tHero, damage, 'attack');
         const live = gs.players[target.owner]?.heroes?.[target.heroIdx];
-        defeated = !live || live.hp <= 0;
+        defeated = !live || engine.besiegtSeit(tHero, stand);
       } else if (tInst) {
         await engine.actionDealCreatureDamage(
           source, tInst, damage, 'attack',
           { sourceOwner: pi, canBeNegated: true },
         );
         const live = engine.cardInstances.find(c => c.id === tInst.id);
-        defeated = !live || live.zone !== 'support' || (live.counters?.currentHp ?? 1) <= 0;
+        defeated = !live || engine.besiegtSeit(tInst, stand) || (live.counters?.currentHp ?? 1) <= 0;
       }
 
       // If this hit defeated the target, Rocket Fist returns to hand

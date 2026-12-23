@@ -98,6 +98,7 @@ module.exports = {
       if (inst.zone !== 'support') continue;
       if (inst.faceDown) continue;
       if (!inst.counters?.frozen) continue;
+      if (!engine.isChoosableAsCreature(inst, engine.getEffectiveCardData(inst))) continue;   // „a Frozen Creature": keine eingefrorene Ausrüstung
       if (ausloeser && !ausloeser.has(inst.id)) continue;
       if (nurEigene && inst.owner !== pi) { borisVerbirgt = true; continue; }
       candidates.push({
@@ -137,6 +138,9 @@ module.exports = {
     const inst = target.cardInstance;
     if (!inst || inst.zone !== 'support') return false;
 
+    // Hand-Fenster „eine Kreatur verlässt das Brett“ (Homecoming): eine angenommene Umleitung ist hier schon eingelöst, die Creature liegt bei ihrem Besitzer.
+    if (await engine.sonderwegHeimgeholt(inst, { toZone: 'hand', toOwner: pi, source: CARD_NAME, sourceOwner: pi })) { engine.sync(); return true; }
+
     // Capture the source slot's coordinates BEFORE we mutate the
     // board, and broadcast the pile-transfer flight so the client
     // animates the Creature from its actual board position to its
@@ -153,9 +157,7 @@ module.exports = {
     // Without this, the splice silently failed and left a stale
     // creature name on opp's slot while still pushing a fresh copy
     // into the caster's hand.
-    const physicalSide = (inst.stolenBy != null)
-      ? inst.owner
-      : (inst.controller ?? inst.owner);
+    const physicalSide = engine.physicalSide(inst);   // die Brettseite kennt nur die Engine (seitenfremd beschworene/übernommene Creatures)
     const casterPs = engine.gs.players[pi];
     const incomingHandIdx = casterPs ? casterPs.hand.length : 0;
     engine._broadcastEvent('play_pile_transfer', {
@@ -184,6 +186,7 @@ module.exports = {
       fromZoneSlot: inst.zoneSlot,
       fromOwner: physicalSide,
       toZone: 'hand',
+      source: { name: CARD_NAME, owner: pi }, sourceOwner: pi,   // Verursacher (`entferntVon`: Shroomasaur, Bluff)
       _skipReactionCheck: true,
     });
 
@@ -201,6 +204,7 @@ module.exports = {
       }
     }
     engine._untrackCard(inst.id);
+    engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf (wie beim zentralen Abgang)
     engine.log('sculpture_theft', {
       player: engine.gs.players[pi]?.username,
       card: inst.name, stolenFrom: inst.owner,

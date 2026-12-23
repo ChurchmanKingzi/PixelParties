@@ -36,6 +36,8 @@ module.exports = {
   activeIn: ['hand'],
   // KEIN `isReaction` — sonst meldete sie sich im generischen Kettenfenster.
   isHeroDefeatedReaction: true,
+  heroDefeatedFuerKontrolleur: true,   // auch ein dauerhaft übernommener Hero ist „the user" (Spielgestalter 23.12.2026)
+  belebtHeldWieder: true,   // Quetzahuitl nennt diese Karte in ihrer Anfrage
   casterIsTarget: true,
   oncePerGame: true,
 
@@ -50,7 +52,8 @@ module.exports = {
   heroDefeatedCondition(gs, pi, engine, info) {
     const held = info?.hero;
     if (!held || held.hp > 0) return false;
-    if ((info.kontrolleur ?? info.ownerIdx) !== pi || info.ownerIdx !== pi) return false;   // nur der eigene, selbst kontrollierte Held
+    if ((info.kontrolleur ?? info.ownerIdx) !== pi) return false;   // nur ein selbst kontrollierter Held (auch ein übernommener auf der Gegenseite)
+    if (held._stummBeimTod) return false;   // beim Tod Frozen, Stunned oder negiert: er kann sie nicht einsetzen (Spielgestalter 23.12.2026)
     if (gs.players[pi]?._oncePerGameUsed?.has(CARD_NAME)) return false;
     if (schoolLevelMitSupport(engine, 'Charme', info.ownerIdx, info.heroIdx) < BENOETIGT_CHARME) return false;
     return engine.canReviveHero(held, { heilt: true });
@@ -58,10 +61,10 @@ module.exports = {
 
   async heroDefeatedResolve(engine, pi, info) {
     const gs = engine.gs;
-    const held = gs.players[pi]?.heroes?.[info.heroIdx];
+    const held = gs.players[info.ownerIdx]?.heroes?.[info.heroIdx];
     if (!held?.name || held !== info.hero || held.hp > 0) return false;
 
-    const ok = await engine.actionReviveHero(pi, info.heroIdx, held.maxHp || 400, {
+    const ok = await engine.actionReviveHero(info.ownerIdx, info.heroIdx, held.maxHp || 400, {
       source: CARD_NAME, animationType: 'fans_revive', animDuration: 2700, lebenNachMs: 1100, animDelay: 1900, heilt: true,
     });
     if (!ok || held.hp <= 0) return false;

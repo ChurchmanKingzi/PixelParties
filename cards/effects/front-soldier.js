@@ -191,7 +191,7 @@ module.exports = {
     await engine._delay(600);
     await schildKracht(engine, ziel.owner ?? pi, ziel.heroIdx, ziel.slotIdx);
     const res = await engine.summonCreatureWithHooks(CARD_NAME, ziel.owner ?? pi, ziel.heroIdx, ziel.slotIdx, {
-      source: `${CARD_NAME} reaction`, controller: pi, alsZusatzaktion: true, hookExtras: { _isNormalSummon: false },
+      source: `${CARD_NAME} reaction`, controller: pi, alsZusatzaktion: true, summonWindow: false, hookExtras: { _isNormalSummon: false },   // Glied der Kette: ihr Fenster lief schon
     });
     if (!res) { fallbackDiscard(); return false; }
 

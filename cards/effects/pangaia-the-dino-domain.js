@@ -85,6 +85,8 @@ module.exports = {
       // W16d (A07-16): „unaffected by all cards and effects" (Cardinal Beasts, Ruling Q113 Ida: alle Arten von Effekten)
       // – Pangaia erhöht ihre HP nicht.
       if (engine.isOmniImmune?.(entering)) return;
+      // „unaffected by all Spells" (Black-Thorn Dragon): Pangaia ist ein Spell (Area).
+      if (engine.kreaturSpellImmun(entering, ctx.card)) return;
 
       // The buff lands on the freshly-placed instance. `increaseMaxHp`
       // handles the creature path: bumps counters.maxHp and counters.currentHp

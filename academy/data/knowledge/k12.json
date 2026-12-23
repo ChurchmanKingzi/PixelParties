@@ -525,7 +525,7 @@
   "santangel_x_calls_by_rank": {
    "who": "santangel",
    "cat": "habit",
-   "text": "In Tempo and Resource he calls on students by ladder rank, top down.",
+   "text": "In Tempo and Resource he calls on students by ladder rank, bottom up.",
    "deep": false
   },
   "blum_x_luck_is_math": {
@@ -1736,6 +1736,24 @@
    "how": "seen",
    "learner": "rowan",
    "cond": "Café Cantrip (Tag 6, 10–13)"
+  },
+  {
+   "key": "octavia_like_2",
+   "scene": "talk_octavia_week2",
+   "file": "93-talk-g5.js",
+   "day": 8,
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "option Then make it the council's kettle"
+  },
+  {
+   "key": "octavia_like_8",
+   "scene": "talk_octavia_week2",
+   "file": "93-talk-g5.js",
+   "day": 8,
+   "how": "inferred",
+   "learner": "rowan",
+   "cond": "option What would you do with it, if nobody were watching?"
   },
   {
    "key": "dom_5",

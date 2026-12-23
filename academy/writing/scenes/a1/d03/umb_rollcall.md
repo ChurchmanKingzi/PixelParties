@@ -23,6 +23,7 @@ Auf jedem Pfad, wenn die Szene läuft:
 - Bei „Hale“ hält ihr Bleistift einen Fingerbreit über dem Papier an; „Hale, V.“; Viktor sitzt in der hintersten Ecke, sie sieht als Einzige bei ihm nicht auf und liest den nächsten Namen zu schnell. Nach der Stunde ist Viktors Platz leer, niemand hat ihn gehen sehen.
 - Vortragszitate: "Flavor text is evidence. Weigh it like evidence. The Founder's tales are evidence too. Of what the Founder believes." · "The surface mosaics are decorative. Probably. That's the published view, and it's the one in the exam." · "The island keeps its own counsel. So should a good historian, until she has two sources." Folie: Mosaik vom Ruinenfeld, eine Figur mit breitem Hut und Stab. Trixies Käfer entkommt, Hedda fragt nach dem Fisch.
 - Die Vorlesung ab 09:12 steht seit 14.12.2026 in `lore1_frame` (Karte `lore1_frame`: drei Ebenen, Pixel Planet, Monia); die hier genannten Vortragszitate und Folie kommen dort vor.
+- Sitzplatz (pünktlich) nach der Wahl beim Frühstück (`bf_3`): Regelfall und `bf3_seat_nathan` neben Nathan und Baylee, eine Reihe vor der leeren Rückreihe (Nathan: "There's NOBODY in the back row. … That's suspicious."); `bf3_seat_rana` zweite Reihe links neben Rana, die wortlos ihre Tasche vom Stuhl nimmt.
 - Setzt `umb_lore_attended`, `umb_rollcall_done`; Ende 10:31 am Quad.
 
 Je nach Wahl:
@@ -43,8 +44,8 @@ Trocken-komische Unterrichtsszene, die Ashdown trägt (knapp, klug, warm wider W
 <!-- GEN:BEGIN – ab hier erzeugt von node academy/tools/writing/sync.js; nicht von Hand ändern -->
 ## Aus dem Code
 
-**Code-Szenen** (1, zusammen ~769 Wörter; lesen: `node academy/tools/dump.js <id>`):
-- `umb_rollcall` — 56-arc1-closed.js:120 · ~769 Wörter
+**Code-Szenen** (1, zusammen ~845 Wörter; lesen: `node academy/tools/dump.js <id>`):
+- `umb_rollcall` — 56-arc1-closed.js:120 · ~845 Wörter
 
 **Auslöser:**
 - aufgerufen von `wd_a_3` in `weekday_frame` (täglich, „Rahmen des Werktags (Verteiler)“)
@@ -52,6 +53,8 @@ Trocken-komische Unterrichtsszene, die Ashdown trägt (knapp, klug, warm wider W
 - aufgerufen von `umb_lore_late` in `umb_lore_late` (Tag 3, „Zu spät zur ersten Lore-Stunde“)
 
 **Liest (frühere Entscheidungen und Wissen, die diese Szene berücksichtigt):**
+- `bf3_seat_nathan` ← `bf_3` (Tag 3, „Frühstück, Mittwoch (Rally-Nachlese)“) [Option „"Back row. With you and Baylee."“]
+- `bf3_seat_rana` ← `bf_3` (Tag 3, „Frühstück, Mittwoch (Rally-Nachlese)“) [Option „Ask Rana where she's sitting.“]
 - `met_viktor` ← `supper_call` (Tag 1, „Willkommensessen bei Mama Odalys“); `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht met_viktor]; `meet_viktor` (Tag 1, „Viktor – Kompass am Bug, Basislinie am Strand“) [wenn nicht isle_viktor_done]; `umb_rope` (Tag 7–8, „Wer hält ein Seil?“) [wenn nicht !!(s.flags || {})[k] › wenn nicht V(s, "umb_rope_day") ===…]; +4
 
 **Entscheidungen des Spielers:**
@@ -70,13 +73,13 @@ Trocken-komische Unterrichtsszene, die Ashdown trägt (knapp, klug, warm wider W
 - Rowan erfährt ashdown_x_hale_pause („At the first Lore roll call she stopped at the name Hale and read the next name too fast.“) — wenn f.every(g => g(s))
 - +umb_rollcall_done
 
-**Figuren (Anzahl Redezeilen):** ashdown (4), viktor (2), baylee (1), ed (1)
+**Figuren (Anzahl Redezeilen):** ashdown (4), viktor (2), baylee (1), ed (1), nathan (1)
 
 **Wirkt weiter in (diese Szenen lesen, was hier entsteht):**
 - `umb_lore_attended` → `lunch_3` (Tag 3, „Mittagessen in der Mess (Mittwoch)“), `lunch_3_tables` (Tag 3, „Die vier Mittagstische am Mittwoch“)
 - `umb_rc_ashdown` → `lunch_3` (Tag 3, „Mittagessen in der Mess (Mittwoch)“), `lore1_frame` (Tag 3, „Lore & History, Stunde 1 – Überblick: Spiel, Liga, Academy, Pixel Planet“)
 - `umb_rc_viktor` → `lunch_3` (Tag 3, „Mittagessen in der Mess (Mittwoch)“)
-- `umb_rc_notes` → `lunch_3` (Tag 3, „Mittagessen in der Mess (Mittwoch)“), `lore1_frame` (Tag 3, „Lore & History, Stunde 1 – Überblick: Spiel, Liga, Academy, Pixel Planet“)
-- `umb_lore_late` → `umb_lore_late` (Tag 3, „Zu spät zur ersten Lore-Stunde“), Logik in 56-arc1-closed.js
+- `umb_rc_notes` → `lunch_3` (Tag 3, „Mittagessen in der Mess (Mittwoch)“), `lore1_frame` (Tag 3, „Lore & History, Stunde 1 – Überblick: Spiel, Liga, Academy, Pixel Planet“), Freetime ashdown
+- `umb_lore_late` → `umb_lore_late` (Tag 3, „Zu spät zur ersten Lore-Stunde“), `lore1_frame` (Tag 3, „Lore & History, Stunde 1 – Überblick: Spiel, Liga, Academy, Pixel Planet“), Logik in 56-arc1-closed.js, Logik in 56a-lore-class.js
 - `umb_rollcall_done` → `umb_yearbook` (Tag 4–26, „Jahrbuch Band drei und der Courier“)
 <!-- GEN:END -->

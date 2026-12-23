@@ -2,9 +2,9 @@
 //  CARD EFFECT: "Paraseed Greenhouse"
 //  Spell (Area, Lv1, Summoning Magic)
 //
-//  „You may once per turn discard a card from your hand to search your
+//  „Both players may once per turn discard a card from their hand to search their
 //   deck for a \"Paraseed\" and place it into the free Support Zone of
-//   any Hero you control that does not have a \"Paraseed\" in its
+//   any Hero they control that does not have a \"Paraseed\" in its
 //   Support Zones yet OR move any number of \"Paraseeds\" anywhere on
 //   the board to the free Support Zones of any other Heroes on the
 //   board.\"
@@ -33,6 +33,7 @@
 //    „Defending the Gate\" mitbringt.
 // ═══════════════════════════════════════════
 
+const { kreaturZonenZahl } = require('./_hooks');
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const {
   isParaseedCreature, heroHasParaseed, syncParaseedPoison,
@@ -105,7 +106,7 @@ function umzugsZiele(engine, ausserHost, inst = null) {
       // ★ W63a (Al, 22.10.2026: „Solange der Effekt aktiv ist, kann eine Creature in eine geteilte Zone bewegt werden"): mit Alice-Teilung des Zielspielers
       // (bei der Landung wird er Kontrolleur) auch die Zone einer GLEICHNAMIGEN Paraseed — geteilte Zonen stehen vorn.
       if (inst) {
-        for (let si = 0; si < 3; si++) {
+        for (let si = 0; si < kreaturZonenZahl(ps.supportZones[hi]); si++) {
           if (!canShareInto(engine, pi, hi, si, inst, pi)) continue;
           const tiefe = (ps.supportZones[hi][si] || []).length;
           ziele.unshift({
@@ -176,11 +177,12 @@ async function pflanzen(engine, pi) {
   engine.sync();
   await engine._delay(520);
 
-  await engine.actionPlaceCreature(gewaehlt, pi, zone.heroIdx, zone.slotIdx, {
+  const gelegt = await engine.actionPlaceCreature(gewaehlt, pi, zone.heroIdx, zone.slotIdx, {
     source: 'deck', sourceName: CARD_NAME, animationType: 'poison_splash',
     hookExtras: engine.deckHookExtras(),   // v1393
     heldSeite: zone.owner,   // Kontrolle statt Seite (Styx 28.9.)
   });
+  if (!gelegt) engine.returnToPile(engine.gs.players[pi], 'deck', gewaehlt);   // abgelehnt (Beschwörungssperre …): Karte zurück
   engine.shuffleDeck(pi, 'main');
   await syncParaseedPoison(engine, zone.owner, zone.heroIdx);
   engine.sync();

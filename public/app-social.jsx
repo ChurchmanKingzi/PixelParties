@@ -97,19 +97,24 @@ function socialLoadHistory(peerId) {
 }
 
 /** Persönlicher Zustand + Anwesenheit → Zeilen der Liste, Priorität zuerst. */
-function socialBuildRows(meId) {
+function socialBuildRows(meId, selfRow) {
   const byId = new Map();
   for (const u of _social.presence) byId.set(u.id, { ...u });
   for (const e of (_social.state.extras || [])) {
     if (!byId.has(e.id)) byId.set(e.id, { id: e.id, name: e.name, color: e.color, status: 'offline' });
   }
+  // Die eigene Person steht NICHT in der Liste (Einladen/Chat mit sich selbst ergibt keinen Sinn) — ausser mit `selfRow` ({ id, name, color }): dann
+  // steht sie als erste, nicht bedienbare Zeile mit Marke „YOU" darin (Hauptmenue: der Kopf zaehlt „1 online", die Liste soll diese eine Person zeigen).
+  const mine = byId.get(meId);
   byId.delete(meId);
   const rows = [...byId.values()].map(r => ({
     ...r,
     unread: (_social.state.unread || {})[r.id] || 0,
     challenge: (_social.state.incoming || []).includes(r.id),
   }));
+  if (selfRow) rows.unshift({ id: meId, name: selfRow.name, color: selfRow.color, ...(mine || {}), status: (mine && mine.status) || 'online', unread: 0, challenge: false, self: true });
   rows.sort((a, b) => {
+    if (a.self !== b.self) return a.self ? -1 : 1;
     const pa = (a.unread > 0 || a.challenge) ? 0 : 1;
     const pb = (b.unread > 0 || b.challenge) ? 0 : 1;
     if (pa !== pb) return pa - pb;
@@ -131,7 +136,7 @@ function SocialHost({ user, bgmMode, screen, onOpenPlay }) {
   const canShowInvite = screen === 'menu' && !inDuelRef.current;
   const canShowRef = useRef(false);
   canShowRef.current = canShowInvite;
-  const active = !!user && !user.isGuest;
+  const active = !!user;   // auch Gaeste: sie stehen in der Online-Liste und koennen schreiben
   const meId = user ? user.id : null;
 
   useEffect(() => {
@@ -283,7 +288,7 @@ function SocialLamp({ status }) {
  *   { roomId, members: [Namen im Raum] } — ein Klick auf eine Zeile klappt dann „Invite / Chat“ auf,
  *   statt sofort den Chat zu öffnen.
  */
-function WhosOnlineList({ meId, onOpen, invite, onSpectate }) {
+function WhosOnlineList({ meId, onOpen, invite, onSpectate, selfRow }) {
   useSocial();
   const [openId, setOpenId] = useState(null);      // aufgeklappte Zeile (nur im Einladungs-Modus)
   const [busyId, setBusyId] = useState(null);
@@ -291,7 +296,7 @@ function WhosOnlineList({ meId, onOpen, invite, onSpectate }) {
   const [spec, setSpec] = useState(null);          // Zuschauen-Abfrage: { row, info?, error? } (nur mit `onSpectate`)
   const roomId = invite ? invite.roomId : null;
   useEffect(() => { setOpenId(null); setErr(''); }, [roomId]);
-  const rows = socialBuildRows(meId);
+  const rows = socialBuildRows(meId, selfRow);
   if (rows.length === 0) return <div className="menu-side-empty">Nobody else is online right now.</div>;
 
   const sendInvite = (r) => {
@@ -355,6 +360,17 @@ function WhosOnlineList({ meId, onOpen, invite, onSpectate }) {
     )}
     <ul className="social-list">
       {rows.map(r => {
+        if (r.self) {   // eigene Zeile: nur zur Anzeige (kein Chat, keine Einladung, kein Zuschauen)
+          return (
+            <li key={r.id} className="social-row-wrap">
+              <div className="social-row social-row--self">
+                <SocialLamp status={r.status} />
+                <span className="social-name" style={{ color: r.color || 'var(--accent)' }}>{r.name}</span>
+                <span className="social-tag social-tag--self" title="That's you">YOU</span>
+              </div>
+            </li>
+          );
+        }
         const inRoom = !!invite && invite.members.includes(r.name);
         const sent = invite && !inRoom ? socialSentInviteState(roomId, r.id) : null;   // 'pending' | 'declined' | null
         const canInviteRow = !!invite && !inRoom && sent !== 'declined' && (r.status === 'online' || r.status === 'afk');
@@ -402,8 +418,8 @@ function WhosOnlineList({ meId, onOpen, invite, onSpectate }) {
 }
 
 /** Zahlen für den Tab: Online-Spieler und Gesamtzahl der ungelesenen Dinge. */
-function socialTabCounts(meId) {
-  const online = _social.presence.filter(u => u.id !== meId).length;
+function socialTabCounts(meId, withSelf) {
+  const online = _social.presence.filter(u => u.id !== meId).length + (withSelf ? 1 : 0);
   const unread = Object.values(_social.state.unread || {}).reduce((a, b) => a + b, 0)
     + (_social.state.incoming || []).length;
   return { online, unread };

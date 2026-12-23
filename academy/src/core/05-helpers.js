@@ -88,7 +88,8 @@
 //     keine Glücksspiel-Exzesse: höchstens etwa zwanzig Münzen; Rowan zahlt nie, was er nicht hat (Münzen nie unter 0), und
 //     verliert eine Karte nur, wenn er diese Kopie besitzt UND es ausdrücklich so vereinbart hat. Mit Georgie und Branden
 //     (minderjährig) nie Einsätze und nie Geld; Georgie darf um einen Kartenpreis spielen, den sie selbst festlegt, mit ausdrücklicher
-//     Begründung im Text (DP_ANNOUNCE, Spielgestalter 9.12.2026). Tomi hält Wetten, spielt aber selbst nicht — außer beim Friday
+//     Begründung im Text (DP_ANNOUNCE, Spielgestalter 9.12.2026). Branden spielt ebenfalls um einen Kartenpreis: offiziell darf er
+//     das nicht, er pfeift auf die Regel (Spielgestalter 22.12.2026). Tomi hält Wetten, spielt aber selbst nicht — außer beim Friday
 //     Night Draft (er draftet für den Wiederverkauf, schnappt Rares statt ein starkes Deck zu bauen). Technik: CHAL-Felder
 //     prize/stake/haggle (unten), außerhalb von CHAL WAGER(id, key, …). Bisher: Inselduelle 46-isle-challenge.js (Livvie,
 //     Gideon, Tobias, Leona, Ashton, Ed, Trixie, Fiona, Rafa; Hedda um die Unterschrift), Fähre ferry_magnus. Ältere Fähren-
@@ -247,6 +248,8 @@ const AFF = (id, n, why) => ({ add: { ['aff_' + id]: n }, run: (s, io) => { if (
 // TALKING(id): Läuft gerade ein Gespräch mit dieser Person (Sprite-ID)? Für Ereignisse, die mitten in ein Gespräch fallen (Szene mit keepTalk).
 // convWith setzt die Laufzeit (_tail.html); im Prüflauf gibt es sie nicht.
 const TALKING = (id) => typeof convWith !== 'undefined' && convWith === id;
+// Ruf (ui/profile-ui.js, deeds): die Punkte hängen an Flags; REP zeigt sie im Augenblick der Tat kurz an.
+const REP = (n, why) => ({ run: (s, io) => { if (io && io.popup) io.popup({ type: 'rep', n, why }); } });
 const MET = (id, full) => ({ run: (s, io) => { s.names = s.names || {}; if (full && !s.names[id]) s.names[id] = full; if (io && io.popup && !s.flags['met_' + id]) io.popup({ type: 'met', id, name: full }); s.flags['met_' + id] = true; }, _h: ['met', id, full] });
 const DECK = (id) => ({ run: (s, io) => { if (io && io.popup && !s.flags['deck_known_' + id]) io.popup({ type: 'deck', id }); s.flags['deck_known_' + id] = true; s.know = s.know || { r: {}, n: {} }; s.know.r = s.know.r || {}; if (s.know.r[id + '_deck'] == null) s.know.r[id + '_deck'] = s.day; }, _h: ['deck', id] });
 const NOTE = (id, text) => ({ run: (s) => { s.notes = s.notes || {}; const a = (s.notes[id] = s.notes[id] || []); if (a.indexOf(text) < 0) a.push(text); }, _h: ['note', id, text] });
@@ -547,8 +550,8 @@ const BONDV = (id, n) => (s) => BOND(s, id) >= n;
 // Zeilen, die jede Figur sprechen kann (Geschenk-Reaktionen mit „Thanks, Rowan.“), in Jessicas Mund passend.
 const JV = (s) => (s && s.flags && s.flags.jessica_calls_rowan) ? "Rowan" : "Mr. Vance";
 // ADDRFIX(id, t): allgemeine Zeilen, die jede Figur sprechen kann (Geschenk-Reaktionen mit „Thanks, Rowan.“), bekommen die feste
-// Anrede der Figur: Gideon, Anni und Ms. Kirishima immer „Mr. Vance“, Jessica JV(s). Weitere Figuren mit fester Anrede hier eintragen.
-const ADDR = { gideon: () => "Mr. Vance", anni: () => "Mr. Vance", hana: () => "Mr. Vance", jessica: JV };
+// Anrede der Figur: Gideon, Anni und Ms. Kirishima immer „Mr. Vance“, Magnus und Tobias „Vance“, Jessica JV(s). Weitere Figuren mit fester Anrede hier eintragen.
+const ADDR = { gideon: () => "Mr. Vance", anni: () => "Mr. Vance", hana: () => "Mr. Vance", magnus: () => "Vance", tobias: () => "Vance", jessica: JV };
 const ADDRFIX = (id, t) => (ADDR[id] && typeof t === "string" && /\bRowan\b/.test(t)) ? (s) => t.replace(/\bRowan\b/g, ADDR[id](s)) : t;
 const JVFIX = ADDRFIX;
 // Rowans Bett in Bungalow 7, gewählt beim Auspacken (room_unpack, 13-13-ferry-docks.js) und danach FEST: "window" = das Bett unter dem

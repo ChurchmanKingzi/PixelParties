@@ -22,6 +22,20 @@ const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Steam Dwarf Engineer';
 
+/**
+ * Darf `name` (Deck) den Platz des geopferten Engineers einnehmen? Nur die weiteren OPFER sind geschenkt („If that Creature would require additional sacrifices, negate those
+ * sacrifices"); alle anderen Beschränkungen gelten (Spielgestalter 22.12.2026, `engine.platzierbar`): Sperren, „You can only control 1", Bedingungen ohne Kosten, Helden-Ausrüstung.
+ */
+function darfErsetzen(engine, pi, inst, name) {
+  const script = loadCardEffect(name);
+  const seite = engine.physicalSide(inst);
+  if (typeof script?.beforeSummon !== 'function') return engine.platzierbar(name, pi, { seite, heroIdx: inst.heroIdx, quelle: 'deck', abgang: inst });
+  // Kreatur mit eigenen Beschwörungskosten: ihr `canSummon` fragt nach den Opfern, die hier entfallen — nur die übrigen Riegel prüfen.
+  if (script.summonOnlyViaOwnEffect || script.summonOnlyFromHand) return false;   // Ifrit: nie aus dem Deck (A03-futuretech-05)
+  return !engine.getSummonBlockedFor(pi, name) && !engine.nurEinerSchonKontrolliert(pi, name, inst) && !engine.zusatzNameSperrt(pi, name)
+    && engine.beschwoerHeldBedingungOk(name, seite, inst.heroIdx, pi);
+}
+
 module.exports = attachSteamEngine({
   creatureEffect: true,
 
@@ -46,7 +60,8 @@ module.exports = attachSteamEngine({
     const curHp = inst.counters?.currentHp ?? cd?.hp ?? 0;
     if (curHp <= 0) return false;
 
-    const ps = gs.players[ctx.cardOwner];
+    const pi = ctx.cardOwner;
+    const ps = gs.players[pi];
     if (!ps?.mainDeck?.length) return false;
 
     const cardDB = engine._getCardDB();
@@ -54,7 +69,7 @@ module.exports = attachSteamEngine({
       const dcd = cardDB[deckCard];
       if (!dcd) continue;
       if (!isSummonablePileCreature(dcd, dcd.name)) continue;
-      if (loadCardEffect(deckCard)?.summonOnlyFromHand) continue;   // Ifrit: nie aus dem Deck (A03-futuretech-05)
+      if (!darfErsetzen(engine, pi, inst, deckCard)) continue;
       const dMax = dcd.hp || 0;
       if (dMax > 0 && dMax <= curHp) return true;
     }
@@ -81,7 +96,7 @@ module.exports = attachSteamEngine({
       const dcd = cardDB[deckCard];
       if (!dcd) continue;
       if (!isSummonablePileCreature(dcd, dcd.name)) continue;
-      if (loadCardEffect(deckCard)?.summonOnlyFromHand) continue;   // Ifrit: nie aus dem Deck (A03-futuretech-05)
+      if (!darfErsetzen(engine, pi, inst, deckCard)) continue;
       const dMax = dcd.hp || 0;
       if (dMax <= 0 || dMax > curHp) continue;
       countMap[deckCard] = (countMap[deckCard] || 0) + 1;
@@ -115,13 +130,13 @@ module.exports = attachSteamEngine({
 
     const summonedName = result.cardName;
 
-    // Remove chosen card from deck first — prevents any recursive
-    // summon path from double-using it.
-    if (!(await engine.deckEntnahme(ps,  deckIdx, { source: CARD_NAME }))) return false;   // v820: Stapel-Schicht
-
-    // Sacrifice the Engineer — actionDestroyCard fires the proper
-    // onCreatureDeath hooks and clears the zone.
-    await engine.actionDestroyCard({ name: CARD_NAME, owner: pi, heroIdx }, inst, { einaescherung: true });   // Opfer: verbrennt (Client: app-fx-66)
+    // Opfer (Kosten): öffnet die Opfer-Auslöser; wird es verhindert oder gerettet, ist nichts bezahlt → es kommt keine Creature, der Einsatz ist verbraucht.
+    if (!(await engine.opfereKreatur(inst, { name: CARD_NAME, owner: pi, heroIdx }, { animation: false }))) {
+      engine.log('steam_engineer_fizzle', { player: ps.username, card: summonedName, reason: 'not_sacrificed' });
+      return true;
+    }
+    // Opfer-Auslöser können das Deck verändert haben (Ziehen, Suchen) — die Entnahme prüft es selbst.
+    if (!(await engine.deckEntnahme(ps, summonedName, { source: CARD_NAME }))) return true;   // v820: Stapel-Schicht
     await engine._delay(200);
 
     // Summon the chosen Creature into the freed slot. `skipBeforeSummon`
@@ -139,6 +154,7 @@ module.exports = attachSteamEngine({
         isPlacement: true,
         hookExtras: {
           _steamEngineerSummon: true,
+          ...(loadCardEffect(summonedName)?.playOnOppSideOnly ? { _festeZone: true } : {}),   // „into its Support Zone": Plant Golem & Co. ziehen nicht weiter
           _summonedBy: CARD_NAME,
           ...engine.deckHookExtras(),
         },
