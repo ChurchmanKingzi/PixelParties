@@ -52,6 +52,7 @@ function besiegteHelden(engine, pi) {
 module.exports = {
   // Definitely not Andras (Heldenvertrag `trefferAlle`): die Wahl „Creature your opponent controls" IST die Zielwahl dieser Attack — sie entfällt bei ihm (Engine `_trefferAlleAuto`).
   zielwahlIstTreffer: true,
+  einzelzielSchaden: true,   // die Creature wird besiegt, SCHADEN trifft nur ihren Hero (Vinepire, Spielgestalter 23.12.2026)
   spellVisual: { impact: { type: 'udp_impact' }, impactMs: 420 },
 
   activeIn: ['hand'],

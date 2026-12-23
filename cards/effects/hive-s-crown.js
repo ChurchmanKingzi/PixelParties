@@ -121,7 +121,7 @@ async function zahleOpfer(engine, pi, selectedIds, validTargets) {
   await engine.actionDestroyCard(
     { name: CARD_NAME, owner: pi, heroIdx: sacInst.heroIdx },
     sacInst,
-    { einaescherung: true },   // Opfer: verbrennt (Client: app-fx-66)
+    { isSacrifice: true, einaescherung: true },   // Opfer: verbrennt (Client: app-fx-66)
   );
 
   // ★ v1360 (Audit „same Support Zone"): ab hier ist das Opfer BEZAHLT.
@@ -384,7 +384,7 @@ module.exports = {
         countAsSummon: true,
         animationType: 'summon',
         fireHooks: true,
-        hookExtras: engine.deckHookExtras(),   // v1393
+        hookExtras: engine.deckHookExtras({ _tributePaid: true }),   // v1393; Beschwörung durch ein Opfer (Rubin, Drowned Remains — Spielgestalter 23.12.2026)
         beiNegation: () => { negiert = true; },   // Off Duty: die Karte liegt dann schon an ihrem Ziel
       });
     } finally {

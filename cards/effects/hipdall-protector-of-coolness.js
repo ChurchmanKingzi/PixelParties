@@ -46,8 +46,8 @@ module.exports = {
 
   hooks: {
     /**
-     * Once per turn, when a card leaves OUR Coolness Stack to anywhere
-     * EXCEPT board (i.e. discard, hand, delete), we may instead route
+     * Once per turn, when a card leaves OUR Coolness Stack (discard,
+     * delete, board), we may instead route
      * it to our hand. Then push top of deck onto the Stack.
      *
      * We listen on onCardLeaveZone — the engine fires it every Stack
@@ -78,10 +78,11 @@ module.exports = {
       const cardName = ctx.leavingCardName;
       if (!cardName) return;
       const toZone = ctx.toZone;
-      // Skip if the target is the board (Glorious Rebirth, Modnir,
-      // Swellpnir, Hipdall self-summon, Swagdri self-summon) — those
-      // landings are deliberate placements.
-      if (!toZone || toZone === 'support' || toZone === 'permanent') return;
+      if (!toZone) return;
+      // Auch eine Karte, die vom Stack aufs FELD geht (beschworen, platziert, ausgerüstet), „is removed from your Coolness Stack" (Spielgestalter 23.12.2026) — `gelegt` ist
+      // ihre Brett-Instanz; auf die Hand geholt, ist sie vom Feld weg, bevor ihre Eintritts-Effekte laufen. Hipdall fragt nicht für sich selbst.
+      const gelegt = ctx.gelegt;
+      if (['support', 'permanent'].includes(toZone) && (!gelegt || gelegt.id === ctx.card?.id || gelegt.zone !== 'support')) return;
       // Als Ruling (Al 26.10.): „Hipdall legt nur die oberste Karte auf den Stack, wenn auch wirklich eine Karte auf der Hand ankommt."
       // Landet die Karte ohnehin schon auf der Hand (Cool Rescue: „Add the top card of your Coolness Stack to your hand"), bringt Hipdalls
       // „add it to your hand" nichts Neues -> weder Frage noch Nachfuellen. Dasselbe unter einer Hand-Sperre („cannot add cards to your hand").
@@ -108,8 +109,16 @@ module.exports = {
       if (!ctx.card.counters) ctx.card.counters = {};
       ctx.card.counters[HOPT_KEY] = engine.gs.turn;
 
+      if (gelegt) {
+        engine._broadcastEvent('play_pile_transfer', {
+          owner: pi, fromOwner: engine.physicalSide(gelegt), toOwner: pi, cardName, from: 'support', to: 'hand', fromHeroIdx: gelegt.heroIdx, fromSlotIdx: gelegt.zoneSlot,
+          toHandIdx: ps.hand.length, finalHandSize: ps.hand.length + 1, sfx: 'draw',
+        });
+        engine._removeCardFromState(gelegt);
+        engine._untrackCard(gelegt.id);
+      }
       // Pull the card back out of the destination pile/hand if it landed.
-      let recovered = false;
+      let recovered = !!gelegt;
       if (toZone === 'discard') {
         if (await engine.takeFromPile(ps, 'discard', cardName, { source: CARD_NAME, last: true, toHand: true, ohneZugangsFenster: true })) recovered = true;   // v820: Stapel-Schicht
       } else if (toZone === 'deleted') {
@@ -121,7 +130,7 @@ module.exports = {
       // Move the leaving inst back to hand. ctx.card on a leave-zone
       // hook is the LISTENING inst (Hipdall itself); the leaving
       // inst is exposed differently — we lookup by name+toZone.
-      const inst = engine.cardInstances.find(c => c.owner === pi && c.name === cardName && c.zone === toZone);
+      const inst = gelegt ? null : engine.cardInstances.find(c => c.owner === pi && c.name === cardName && c.zone === toZone);
       if (inst) inst.zone = 'hand';
       else engine._trackCard(cardName, pi, 'hand');
       engine.log('hipdall_recover', { player: ps.username, card: cardName });
@@ -233,10 +242,7 @@ async function summonFromStack(engine, pi, cardName) {
     owner: pi, heroIdx, zoneSlot: placed.actualSlot,
   });
 
-  await engine.runHooks('onCardLeaveZone', {
-    card: popInst, cardName,
-    fromZone: 'coolnessStack', fromOwner: pi, toZone: 'support',
-  });
+  if (!(await engine.meldeStackAbgangAufsFeld(pi, popInst, placed.inst))) return { played: true, additionalAction: true };   // Hipdall hat sie auf die Hand geholt
   await engine.runHooks('onPlay', {
     _onlyCard: placed.inst,
     playedCard: placed.inst, cardName,

@@ -85,7 +85,7 @@ module.exports = {
         cancellable: true,
       });
       engine.sync();
-    });
+    }, { ersatzaktion: true });
 
     engine.log('shamanic_curse_negate', {
       player: gs.players[pi]?.username,

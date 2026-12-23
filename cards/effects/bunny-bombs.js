@@ -37,6 +37,8 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //     die Partie, bevor die andere Seite ueberhaupt dran war.
 //   • `gs._drawLoserIdx` benennt den Verlierer fuer den Fall, dass am
 //     Ende beide Seiten leer sind.
+//  Mehrere Bomben (Spielgestalter 23.12.2026): „Es verliert immer der, der die Bunny Bomb kontrollierte, die zum Unentschieden führt." Jede Bombe prüft vor und nach ihrem
+//  Knall, ob beide Seiten ausgelöscht sind; die erste, die das bewirkt, schreibt ihren Kontrolleur in `gs._drawLoserFest` (geht vor `_drawLoserIdx` der umgebenden Karte).
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
@@ -50,6 +52,14 @@ const COUNTER_KEY = 'bunnyBombCounter';
 // Geteilt mit Time Bomblebee — dieselbe Bedeutung (eine Bombe tickt),
 // also bewusst dieselbe Animation statt einer zweiten, gleich aussehenden.
 const ANIM_TICK = 'bomblebee_tick';
+
+/** Hat keine Seite mehr einen lebenden Hero (samt Kreaturen, die als Hero zählen)? */
+function alleAusgeloescht(engine) {
+  for (let pi = 0; pi < engine.playerCount(); pi++) {
+    if (engine.heroesControlledBy(pi, { permanentOnly: true }).some(({ hero }) => hero?.name && hero.hp > 0) || engine.heldKreaturenAmLeben(pi)) return false;
+  }
+  return true;
+}
 
 /** Alle Helden und Kreaturen beider Seiten — Momentaufnahme. */
 function collectBoardTargets(engine, selfId) {
@@ -153,6 +163,8 @@ module.exports = {
       // Spielende-Pruefung anhalten und den Verlierer eines
       // Unentschiedens benennen — beides bis zum Ende der Explosion.
       gs._deferGameOverCheck = (gs._deferGameOverCheck || 0) + 1;
+      const aeussere = gs._deferGameOverCheck === 1;   // keine umgebende Explosion
+      const schonAus = alleAusgeloescht(engine);
       const prevDrawLoser = gs._drawLoserIdx;
       gs._drawLoserIdx = pi;
       try {
@@ -173,6 +185,7 @@ module.exports = {
         await engine.dealDamageToTargets(ctx.card, ziele, {
           damage, damageType: 'creature', sourceName: CARD_NAME, istFlaeche: true, hitDelay: 0,
         });
+        if (!schonAus && !isSeat(gs, gs._drawLoserFest) && alleAusgeloescht(engine)) gs._drawLoserFest = pi;   // DIESE Bombe führt zum Unentschieden
       } finally {
         gs._deferGameOverCheck = Math.max(0, (gs._deferGameOverCheck || 1) - 1);
       }
@@ -182,6 +195,7 @@ module.exports = {
       try {
         await engine.checkAllHeroesDead();
       } finally {
+        if (aeussere) delete gs._drawLoserFest;
         if (isSeat(gs, prevDrawLoser)) gs._drawLoserIdx = prevDrawLoser;
         else delete gs._drawLoserIdx;
       }

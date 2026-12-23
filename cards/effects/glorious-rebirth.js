@@ -85,10 +85,7 @@ module.exports = {
       engine.sync();
       engine._broadcastEvent('summon_zone_animation', { owner: hs, heroIdx, zoneSlot: placed.actualSlot });
 
-      await engine.runHooks('onCardLeaveZone', {
-        card: popInst, cardName: topName,
-        fromZone: 'coolnessStack', fromOwner: pi, toZone: 'support',
-      });
+      if (!(await engine.meldeStackAbgangAufsFeld(pi, popInst, placed.inst))) return;   // Hipdall hat sie auf die Hand geholt
       if (await engine.eigenLandungNegiert(placed.inst, pi)) return;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
       await engine.runHooks('onPlay', {
         _onlyCard: placed.inst,

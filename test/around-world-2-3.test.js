@@ -33,7 +33,7 @@ gleich('Deepsea-Limit „1 je Zug" zählt auch eine negiert gelegte Kopie', 'ste
 gleich('No Retreat! negiert das Mischen für Champion, the Eye of the Storm', 'auge', [[1, 0, 170], [1, 2, 70]]);
 gleich('Taio bietet keine Surprises aus dem Deck an; 54: Friedhelm mischt das Deck nach dem Suchen', 'suchen', [false, true]);
 gleich('Smug Coin rettet vor Gegnerschaden des KONTROLLEURS und vor Bleed, nicht vor eigenem Schaden', 'coin', [1, 0, 1]);
-gleich('ein unheilbarer Burn bleibt es auch, wenn ein neuer Burn dazukommt', 'unheilbar', [1, true]);
+gleich('ein unheilbarer Burn bleibt es auch, wenn ein neuer Burn dazukommt', 'unheilbar', [0, true]);   // wer brennt, ist nicht verbrennbar (Spielgestalter 23.12.2026)
 gleich('Krates greift beim Suchen von Stormkissed Waflav ein', 'krates', ["Stormkissed Waflav", true]);
 gleich('der Stun von Thunderstruck Waflav hat eine Quelle (Elusive Hind darf abwehren)', 'thunder', [true, false, 0]);
 gleich('das eigene Cardinal Beast in der Zone eines übernommenen Heroes lässt sich aktivieren', 'baihu', ["Cardinal Beast Baihu", true, true]);

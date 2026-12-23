@@ -14,7 +14,7 @@
 //       ist schon bezahlt. Gewählt wird über `ctx.promptMultiTarget` (alle Zielschutz-, Umleit- und Negier-Regeln gelten).
 //    ③ SCHADEN: 70 × Level der abgeworfenen Karte (Lv0 = 0, Lv1 = 70, Lv2 = 140, Lv3 = 210), Typ `creature`. Ein Level-0-Abwurf ist erlaubt, richtet aber nichts an — dann
 //       entfällt die Zielwahl (kein Schaden zu verteilen).
-//  Der Level ist der aufgedruckte Level der Karte (`cards.json`). Das Abwerfen kann nicht „verhindert" werden — wer es mit Reaktionen unterläuft, zahlt trotzdem.
+//  Der Level ist das AKTUELLE Level der Handkopie (Rabatte/Zuschläge zählen; Spielgestalter 23.12.2026). Das Abwerfen kann nicht „verhindert" werden — wer es mit Reaktionen unterläuft, zahlt trotzdem.
 //
 //  ── Bild und Klang ──────────────────────────────────────────────────────
 //  Zira Racer RAMMT sein Ziel: die Karte rast aus ihrer Zone in das Ziel (`engine.rammeBisKontakt`, dieselbe Ramm-Animation wie Heragas/Johanna), der Schaden fällt im Moment der
@@ -43,6 +43,11 @@ const IMPACT_VOR_MS = 20;    // Der Aufprall wird kurz nach dem Rammen gesendet:
 const SHAKE_VOR_MS = 80;     // Bildschirmwackeln ab Level 2: kurz vor der Berührung gesendet
 const NACH_MS = 360;         // der Rückflug darf zu Ende laufen, bevor der nächste Schritt kommt
 
+/** Aktuelles Level der Handkopie auf Platz `i` (Spielgestalter 23.12.2026: „das aktuelle in der Hand" — Rabatte und Zuschläge dieser Kopie zählen). */
+function handLevel(engine, pi, i) {
+  return Number(engine.effectiveCardLevel(engine._getCardDB()[engine.gs.players[pi]?.hand?.[i]], pi, { handIdx: i })) || 0;
+}
+
 /** Handplätze, deren Karte als Abwurf taugt: Creature mit Level ≤ 3. */
 function kostenPlaetze(engine, pi) {
   const ps = engine.gs.players[pi];
@@ -53,7 +58,7 @@ function kostenPlaetze(engine, pi) {
     const cd = db[name];
     if (!cd || !hasCardType(cd, 'Creature')) return;
     const lv = cd.level; // stufe-ok: Kreatur, kein Spell (abgeworfene Kreatur) / CPU
-    if (lv === null || lv === undefined || !Number.isFinite(Number(lv)) || Number(lv) > MAX_LEVEL) return;
+    if (lv === null || lv === undefined || !Number.isFinite(Number(lv)) || handLevel(engine, pi, i) > MAX_LEVEL) return;
     out.push(i);
   });
   return out;
@@ -96,7 +101,7 @@ module.exports = {
     if (!wahl || wahl.cancelled || wahl.cardName == null) return false;
     if (!eligibleIndices.includes(wahl.handIndex) || ps.hand[wahl.handIndex] !== wahl.cardName) return false;
     const name = wahl.cardName;
-    const level = Number(engine._getCardDB()[name]?.level) || 0; // stufe-ok: Kreatur, kein Spell (abgeworfene Kreatur) / CPU
+    const level = handLevel(engine, pi, wahl.handIndex);
     const schaden = DAMAGE_PER_LEVEL * level;
 
     if (!(await engine.borisVerzicht(pi, 1, { source: CARD_NAME }))) {
@@ -171,7 +176,7 @@ module.exports = {
       const hand = engine.gs.players[pi]?.hand || [];
       const db = engine._getCardDB();
       const idx = (payload.eligibleIndices || []).slice()
-        .sort((a, b) => (Number(db[hand[b]]?.level) || 0) - (Number(db[hand[a]]?.level) || 0)); // stufe-ok: Kreatur, kein Spell (abgeworfene Kreatur) / CPU
+        .sort((a, b) => handLevel(engine, pi, b) - handLevel(engine, pi, a));
       if (idx.length === 0) return undefined;
       return { cardName: hand[idx[0]], handIndex: idx[0] };
     }

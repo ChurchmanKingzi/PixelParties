@@ -433,7 +433,7 @@
 },
 "Prophecy of Coolness": {
 "name": "Prophezeiung der Coolness",
-"effect": "Durchsuche dein Deck nach einer beliebigen Karte und platziere sie oben auf deinen Coolness-Stapel. Du kannst nur 1 \"Prophezeiung der Coolness\" pro Zug spielen."
+"effect": "Durchsuche dein Deck nach einer beliebigen Karte und platziere sie oben auf deinen Coolness-Stapel. Du kannst nur 1 \"Prophezeiung der Coolness\" pro Zug spielen. Dies zählt als zusätzliche Aktion."
 },
 "Ragnarock": {
 "name": "Ragnarock",
@@ -2524,7 +2524,7 @@
 },
 "Biomancy Token": {
 "name": "Biomantie-Token",
-"effect": "Einmal pro Zug: Füge einem beliebigen Ziel auf dem Spielfeld Schaden in Höhe der LP dieses Tokens zu."
+"effect": "Du darfst einmal pro Zug ein Ziel wählen und ihm Schaden zufügen, je nach Level der Biomantie, die diesen Token platziert hat: 40 bei Level 1, 60 bei Level 2, 80 bei Level 3."
 },
 "Bird": {
 "name": "Vogel",
@@ -2994,7 +2994,7 @@
 },
 "Dangerous Knowledge": {
 "name": "Gefährliches Wissen",
-"effect": "Wähle einen Helden, den dein Gegner kontrolliert und der einen anderen Namen hat als alle Helden, die du kontrollierst (einschließlich besiegter). Der Anwender erhält die Effekte dieses Helden zusätzlich zu seinen eigenen für den Rest des Spiels. Die Effekte eines Helden können durch diesen Effekt nur einmal pro Spiel erhalten werden. Dies zählt als zusätzliche Aktion."
+"effect": "Wähle einen unbesiegten Helden, den dein Gegner kontrolliert und der einen anderen Namen hat als alle Helden, die du kontrollierst (einschließlich besiegter). Der Anwender erhält die Effekte dieses Helden zusätzlich zu seinen eigenen für den Rest des Spiels. Die Effekte eines Helden können durch diesen Effekt nur einmal pro Spiel erhalten werden. Dies zählt als zusätzliche Aktion."
 },
 "Darion, the Blood-Crazy Groundskeeper": {
 "name": "Darion, der blutrünstige Hausmeister",
@@ -5152,7 +5152,7 @@
 },
 "Spirit of the Relic Hammer": {
 "name": "Geist des Relikthammers",
-"effect": "Diese Kreatur kann nur von einem Helden beschworen werden, an den \"Erderschütternder Hammer, Relikt von Deri\" ausgerüstet ist. Die erste Kreatur, die jeder Spieler in jedem seiner Züge beschwört, darf ihre aktiven Effekte in dem Zug verwenden, in dem sie beschworen wird. Hat der Anwender Beschwörungsmagie 3, zählt das Beschwören dieser Kreatur als zusätzliche Aktion."
+"effect": "Diese Kreatur kann nur von einem Helden beschworen werden, an den \"Erderschütternder Hammer, Relikt von Deri\" ausgerüstet ist. Die erste Kreatur, die jeder Spieler in jedem Zug beschwört, während diese Kreatur auf dem Spielfeld ist, darf ihre aktiven Effekte in dem Zug verwenden, in dem sie beschworen wird. Hat der Anwender Beschwörungsmagie 3, zählt das Beschwören dieser Kreatur als zusätzliche Aktion."
 },
 "Spirit of the Shattered Trident": {
 "name": "Geist des zerschmetterten Dreizacks",

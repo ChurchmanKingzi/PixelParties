@@ -117,14 +117,9 @@ module.exports = {
       negated: sourceCard?.name,
     });
 
-    // Grant opponent a replacement action with the SAME hero
+    // Ersatz-Action des Gegners mit JEDEM seiner Heroes („Your opponent may immediately use another Attack or Spell"; Spielgestalter 23.12.2026)
     const oppIdx = sourceCard?.controller ?? sourceCard?.owner ?? -1;
     if (oppIdx < 0) return;
-    const oppHeroIdx = sourceCard?.heroIdx ?? -1;
-    if (oppHeroIdx < 0) return;
-
-    const oppHero = gs.players[oppIdx]?.heroes?.[oppHeroIdx];
-    if (!oppHero?.name || oppHero.hp <= 0) return;
 
     // Vanish animation: fade out 1s, invisible 1s, fade in 1s
     engine._broadcastEvent('play_cloak_vanish', {
@@ -142,17 +137,16 @@ module.exports = {
     // Hand und ließ sich ein zweites Mal wählen, und das noch gesetzte
     // Negations-Flag des äußeren Spells verhinderte Bartas' Zweitziel.
     engine.queuePostChainAction(async () => {
-      const held = gs.players[oppIdx]?.heroes?.[oppHeroIdx];
-      if (!held?.name || held.hp <= 0) return;
-      await engine.performImmediateAction(oppIdx, oppHeroIdx, {
+      await engine.performImmediateActionAnyHero(oppIdx, {
         title: 'Invisibility Cloak',
-        description: `Use an Attack or Spell with ${held.name}. ${protectedTarget.cardName} cannot be targeted.`,
+        description: `You may use an Attack or Spell from your hand. ${protectedTarget.cardName} cannot be targeted.`,
         allowedCardTypes: ['Attack', 'Spell'],
         skipAbilities: true,
         excludeTargets: [protectedId],
+        cancellable: true,
       });
       engine.sync();
-    });
+    }, { ersatzaktion: true });
     engine.sync();
 
     return { effectNegated: true };

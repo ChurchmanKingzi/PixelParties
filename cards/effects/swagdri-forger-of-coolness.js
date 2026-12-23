@@ -179,10 +179,7 @@ module.exports = {
       placed.inst._swagdriRouteToDelete = true;
       engine.sync();
 
-      await engine.runHooks('onCardLeaveZone', {
-        card: popInst, cardName: top,
-        fromZone: 'coolnessStack', fromOwner: pi, toZone: 'support',
-      });
+      if (!(await engine.meldeStackAbgangAufsFeld(pi, popInst, placed.inst))) return;   // Hipdall hat sie auf die Hand geholt
       await engine.runHooks('onPlay', {
         _onlyCard: placed.inst,
         playedCard: placed.inst, cardName: top,

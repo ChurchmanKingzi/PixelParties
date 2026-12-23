@@ -36,9 +36,10 @@
 //          stays in the player's hand at this
 //          point — no transfer yet.
 //
-//       c. `commitHeroActionCost` (action succeeds)
+//       c. `commitHeroActionCost` (action performed,
+//          even if negated — ruling 23.12.2026)
 //          OR `refundHeroActionCost` (action
-//          cancels / is negated): the engine
+//          cancelled): the engine
 //          calls the appropriate one from
 //          doPlaySpell / doPlayCreature /
 //          doActivateAbility after the action's
@@ -329,7 +330,7 @@ module.exports = {
   },
 
   /**
-   * Phase c-fail — action cancelled / negated. Clear the escrow so
+   * Phase c-fail — action cancelled. Clear the escrow so
    * the marked Potion stays in hand unaffected.
    */
   async refundHeroActionCost(ctx) {

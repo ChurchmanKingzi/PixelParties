@@ -184,7 +184,7 @@ module.exports = {
     engine.shuffleDeck(pi, 'main');
     engine._broadcastEvent('deck_search_add', { cardName: loyalName, playerIdx: pi });
 
-    if (await engine.eigenLandungNegiert(placedInst, pi)) return true;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
+    if (await engine.eigenLandungNegiert(placedInst, pi, { mitOpfer: true })) return true;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
     // Entry hooks — fire onPlay + onCardEnterZone so Hountriever et al.
     // pick up the placement. onCardEnterZone bewusst OHNE `_skipReactionCheck`:
@@ -193,10 +193,10 @@ module.exports = {
     await engine.runHooks('onPlay', {
       _onlyCard: placedInst, playedCard: placedInst, cardName: loyalName,
       zone: 'support', heroIdx: ownHeroIdx, zoneSlot: actualSlot,
-      _skipReactionCheck: true, ...engine.deckHookExtras(),   // v1393
+      _skipReactionCheck: true, ...engine.deckHookExtras({ _tributePaid: true }),   // v1393; durch ein Opfer beschworen (Rubin — Spielgestalter 23.12.2026)
     });
     await engine.runHooks('onCardEnterZone', {
-      enteringCard: placedInst, toZone: 'support', toHeroIdx: ownHeroIdx, ...engine.deckHookExtras(),
+      enteringCard: placedInst, toZone: 'support', toHeroIdx: ownHeroIdx, ...engine.deckHookExtras({ _tributePaid: true }),
     });
 
     // Reveal modal to opponent (standard deck-search etiquette).

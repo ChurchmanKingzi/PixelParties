@@ -79,8 +79,10 @@ async function faelligAbarbeiten(engine) {
 
 async function ausfuehren(engine, e) {
   const gs = engine.gs;
-  const castPs = gs.players[e.castPi];
   const hero = gs.players[e.wirkerSeite]?.heroes?.[e.heroIdx];
+  // ★ Spielgestalter 23.12.2026: „that Hero immediately performs that Spell" — wurde der Hero inzwischen übernommen, wirkt ihn sein NEUER Kontrolleur (Karte bleibt die ihres Besitzers).
+  const wirkerPi = engine.heroSideOf(e.wirkerSeite, hero);
+  const castPs = gs.players[wirkerPi];
   const log = (grund) => engine.log('delayed_spell_skipped', { kind: e.kind, spell: e.spellName, reason: grund });
   // „if that Hero is not defeated" — W85b: ein Aufstieg/Abstieg aendert den NAMEN der Heldenstelle, der Held ist aber derselbe und nicht besiegt (vorher: Zauber verfiel mit `hero_gone`).
   // Ein ANDERER Held in der Stelle (Quetzahuitl ersetzt den sterbenden Helden) ist dagegen nicht „that Hero": gleicher Name, oder einer der beiden Namen ist ein Ascended Hero.
@@ -105,11 +107,11 @@ async function ausfuehren(engine, e) {
   let res = null;
   engine._forceNonCancellable = (engine._forceNonCancellable || 0) + 1;   // Pflicht: kein Abbrechen
   const _verzVorher = gs._verzoegertWirkt;
-  gs._verzoegertWirkt = e.castPi;   // W85c: Sofort-Güsse INNERHALB (Chaos Magic) prüfen weder „am Zug" noch die Phase des Wirkers
+  gs._verzoegertWirkt = wirkerPi;   // W85c: Sofort-Güsse INNERHALB (Chaos Magic) prüfen weder „am Zug" noch die Phase des Wirkers
   try {
-    res = await engine._castSpellImmediately(e.castPi, e.heroIdx, e.spellName, {
+    res = await engine._castSpellImmediately(wirkerPi, e.heroIdx, e.spellName, {
       fromZone: 'hand', pool: [e.spellName], poolIndex: 0, by: e.quelle || e.spellName,
-      alsZusatzaktion: true, heroOwner: e.wirkerSeite, ohneWisdom: true,
+      alsZusatzaktion: true, heroOwner: e.wirkerSeite, ohneWisdom: true, kartenBesitzer: pileOwnerPi,
     });
   } finally { engine._forceNonCancellable--; if (_verzVorher === undefined) delete gs._verzoegertWirkt; else gs._verzoegertWirkt = _verzVorher; }
   const gewirkt = !!res && !res.cancelled;

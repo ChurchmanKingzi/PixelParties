@@ -110,8 +110,9 @@ async function stufeErhoehen(engine, chain, targetIndex, opts = {}) {
  * offene Hauptaktion genommen hat („Hauptaktion zuerst", 14.12.2026: `engine.gliedNahmHauptaktion`).
  */
 function kostetteAktion(engine, link, loadCardEffect, hasCardType) {
-  if (!link?.isInitialCard || link.isPlacement) return false;
-  if (typeof link.aktionBezahlt === 'boolean') return link.aktionBezahlt;   // „as if you played it from your hand" (Friedhelm: ja, Tushu: Zusatzaktion)
+  if (!link?.isInitialCard) return false;
+  if (typeof link.aktionBezahlt === 'boolean') return link.aktionBezahlt;   // „as if you played it from your hand" (Friedhelm: ja, Tushu: Zusatzaktion); Ersatz-Beschwörung (Off Duty nach Off Duty)
+  if (link.isPlacement) return false;
   if (link.cardType === 'Ability') return !!loadCardEffect(link.cardName)?.actionCost;
   const cd = engine._getCardDB()[link.cardName];
   if (!cd) return false;

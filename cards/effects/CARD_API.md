@@ -28904,6 +28904,19 @@ Creature/Normal (Summoning Magic Lv1, 50 HP), reine Brett-Karte ohne Hooks: Skri
   * **Artifact, das ein Effekt spielt:** hat es `gs._spellPlacedOnBoard` gesetzt (Powder Keg, Area), liegt es schon auf dem Brett und kommt nicht mehr in einen Stapel.
   * **`performAscension` ohne passende Basis** braucht `forceFormStack: true`, sonst fehlt beim Descend die überbaute Karte.
   * **Fristen „bis zum Ende deines nächsten Zuges":** `gs.turn + (gs.activePlayer === pi ? 2 : 1)`, nie fest `+ 2` (Deepsea Encounter und Jungle Moat beschwören im Zug des Gegners).
+* **„Trials and Tribulations", Entscheidungen (23.12.2026), neue Verträge:**
+  * **Negierte Attacks** melden `afterAttackPrevented` (gleicher Kontext wie `afterSpellPrevented`, beide mit `isSecondCast`): „when this Hero uses an Attack/Spell" (Santa Klaus, Saint Nicolas, Arthor, Legendary Sword) hört beide.
+  * **Eine negierte Beschwörung hat stattgefunden** (`_zaehleNegierteBeschwoerung`): „the first Creature you summon this turn" ist verbraucht.
+  * **`negateChainLink(…, { limitBleibt: true })`**: die Negierung verbraucht das „1 per game/turn"-Limit nicht (Ghostly Warning).
+  * **`heroDefeatedFuerKontrolleur: true`** an Hand-Reaktionen „when the user is defeated": auch der Kontrolleur eines übernommenen Hero darf; `target._stummBeimTod` = war beim Tod Frozen, Stunned oder negiert.
+  * **`actionReviveHero(…, { forceKillNachKontrolle: true })`**: „defeat it at the end of the turn" meint den Zug des AKTUELLEN Kontrolleurs.
+  * **Opfer durch einen Effekt** (Hive's Crown, Loyal Rottweiler, Hockey Genie): `isSacrifice: true` beim Besiegen und `_tributePaid` in `hookExtras` — dann tragen Kettenglied und `cardInfo` `mitOpfer` (Drowned Remains, Rubin).
+  * **Unentschieden durch eine Karte:** `gs._drawLoserFest` (die Karte, deren Wirkung es wirklich auslöste) geht vor `_drawLoserIdx`.
+  * **Vom Coolness Stack aufs Feld:** nach dem Legen `if (!(await engine.meldeStackAbgangAufsFeld(pi, popInst, placed.inst))) return;` statt eines eigenen `onCardLeaveZone` — Hipdall kann die Karte auf die Hand holen, dann entfallen `onPlay`/`onCardEnterZone`.
+  * **`schadensTor: (betrag) => bool`** in den Optionen von `actionDealDamage`/`actionDealCreatureDamage`: entscheidet am endgültigen Schaden (höchstens Rest-HP), ob der Treffer stattfindet (Transdimensional Stab).
+  * **`ctx.effektNegieren()`** in `beforeDrawBatch`: „negate that effect" — der ganze ziehende Effekt bricht ab (`laufendenEffektAbbrechen`, Ausnahme `_effektNegiert`, gefangen von `alsEinEffekt` und `runHooks`). Darum gehören Merker rund um ein Ziehen in `try/finally`, und ein eigenes `catch` um Zieh-Effekte reicht `err._effektNegiert` weiter. Engine-Wege, die außerhalb eines Effekts ziehen, klammern mit `alsEinEffekt`.
+  * **Burned ist nicht verbrennbar:** `addHeroStatus`/`applyCreatureStatus('burned')` auf ein brennendes Ziel tut nichts (kein `onStatusApplied`); Gift stapelt weiter.
+  * **„Only Spell this turn"** (Eraser Beam, „Trial of …"): Chaos Magic zählt nicht als eigener Spell, nur der gefundene.
 
 ### `play_guard_rush` — eine Kreatur schlägt selbst zu (Aggressive Town Guard)
 

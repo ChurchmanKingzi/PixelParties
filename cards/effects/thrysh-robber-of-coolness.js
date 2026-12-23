@@ -238,11 +238,7 @@ module.exports = {
       // Stack-source needs the standard leave-zone hook so anything
       // listening for cards leaving the Stack (Hipdall recovery,
       // …) fires. Deck path skips this — the deck isn't tracked.
-      await engine.runHooks('onCardLeaveZone', {
-        card: { id: stackInstId, name: choice.cardName },
-        cardName: choice.cardName,
-        fromZone: 'coolnessStack', fromOwner: pi, toZone: 'support',
-      });
+      if (!(await engine.meldeStackAbgangAufsFeld(pi, { id: stackInstId, name: choice.cardName }, placed.inst))) return true;   // Hipdall hat sie auf die Hand geholt
     }
     await engine.runHooks('onPlay', {
       _onlyCard: placed.inst,

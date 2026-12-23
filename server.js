@@ -10529,11 +10529,8 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     };
 
     if (chainResult.negated) {
-      // Refund the Hero pre-action cost — the spell never actually
-      // resolved its effect (a Reaction negated it). Saint Nicolas
-      // treats negation as "didn't go through", so the marked Potion
-      // stays in hand.
-      await room.engine.refundHeroActionCost(heroOwner, heroIdx);
+      // Eine negierte Attack/ein negierter Spell ist trotzdem eine ausgeführte Action: der Preis des Helden (Saint Nicolas) wird fällig (Spielgestalter 23.12.2026).
+      await room.engine.commitHeroActionCost(heroOwner, heroIdx);
       _heroCostFinalized = true;
       const hi = getResolvingHandIndex(ps);
       ps._resolvingCard = null;
@@ -12586,10 +12583,8 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     if (chainResult.negated) {
       if (gs._pendingCardReveal) room.engine._firePendingCardReveal();   // W63d: eine negierte Beschwörung war gespielt (die Karte geht öffentlich in die Ablage)
       room.engine._verwerfeSummonKosten();   // W4b: die Kosten bleiben bezahlt, der Merker für die Landung entfällt
-      // Negated by a Reaction — the creature never actually summoned,
-      // refund the Hero pre-action cost (Saint Nicolas keeps the
-      // marked Potion in hand).
-      await room.engine.refundHeroActionCost(heroOwner, heroIdx);
+      // Negiert ist trotzdem beschworen (Spielgestalter 23.12.2026): der Preis des Helden (Saint Nicolas) wird fällig.
+      await room.engine.commitHeroActionCost(heroOwner, heroIdx);
       _heroCostFinalized = true;
       // `commitHandRemoval()` returns the pre-splice hand slot; the
       // client hasn't synced the splice yet, so that slot still
@@ -13109,10 +13104,11 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
     return false;
   }
   let _heroCostFinalized = false;
-  // Ausgang einer NEGIERTEN Aktivierung (Kette/Surprise-Fenster ODER Negation nach der Zielwahl): Helden-Vorkosten zurück (Saint Nicolas behält den markierten Trank), eine ZUSATZaktion bleibt
-  // unverbraucht (Anbieter zurück, Aktionszähler zurückgedreht), die Hauptaktion bleibt — wie bei jeder negierten Karte — verbraucht.
+  // Ausgang einer NEGIERTEN Aktivierung (Kette/Surprise-Fenster ODER Negation nach der Zielwahl): eine ZUSATZaktion bleibt
+  // unverbraucht (Anbieter, Aktionszähler und Helden-Vorkosten zurück), die Hauptaktion bleibt — wie bei jeder negierten Karte — verbraucht (samt Vorkosten: Saint Nicolas).
   const negierterAusgang = async () => {
-    await room.engine.refundHeroActionCost(heroOwner, heroIdx);
+    if (consumedAdditionalInst) await room.engine.refundHeroActionCost(heroOwner, heroIdx);
+    else await room.engine.commitHeroActionCost(heroOwner, heroIdx);   // die Action ist ausgeführt, nur negiert (Spielgestalter 23.12.2026)
     _heroCostFinalized = true;
     if (consumedAdditionalInst) {
       // ★ W82 (Sinister Idol, Al): wird die Aktivierung im Kettenfenster NEGIERT, bleibt eine ZUSATZaktion UNVERBRAUCHT — der Anbieter wird zurückgegeben und die Aktionszähler zurückgedreht

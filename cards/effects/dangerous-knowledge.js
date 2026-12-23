@@ -2,7 +2,7 @@
 //  CARD EFFECT: „Dangerous Knowledge"
 //  Spell / NORMAL (Decay Magic + Support Magic, Lv 1, PP ART, Banned)
 //
-//  „Choose a Hero your opponent controls with a different name from all
+//  „Choose an undefeated Hero your opponent controls with a different name from all
 //   Heroes you control (including defeated ones). The user gains that
 //   Hero's effects in addition to its own for the rest of the game. A
 //   Hero's effects can only be gained once per game with this effect.
@@ -79,7 +79,7 @@ function kandidaten(engine, pi) {
   const out = [];
   // Kontrolle statt Seite (Styx 28.9.) — „a Hero your opponent controls"
   for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(oi)) {
-    if (!hero?.name) continue;
+    if (!hero?.name || hero.hp <= 0) continue;             // „an undefeated Hero your opponent controls" (Spielgestalter 23.12.2026)
     const basis = baseCardName(hero.name);
     if (eigene.has(basis)) continue;                       // „different name"
     if (schon?.has(basis)) continue;                       // einmal je Partie

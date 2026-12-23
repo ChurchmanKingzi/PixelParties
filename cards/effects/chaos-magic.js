@@ -87,6 +87,11 @@ module.exports = {
         ps._spellsResolvedThisGame.push(CARD_NAME);
       }
 
+      // „Only Spell this turn" (Eraser Beam, „Trial of …"): Chaos Magic macht sie nicht unspielbar — es WIRD der gefundene Spell. Bis (und falls nicht) einer aufgelöst wird, zählt
+      // dieser Guss dort nicht mit (`trialTurnIsClean`; Spielgestalter 23.12.2026).
+      if (ps._chaosOhneSpell?.turn !== gs.turn) ps._chaosOhneSpell = { turn: gs.turn, n: 0 };
+      ps._chaosOhneSpell.n++;
+
       // ── Shuffle the deck ──
       engine.shuffleDeck(pi, 'main');
       engine.log('chaos_magic_shuffle', { player: ps.username });
@@ -208,6 +213,7 @@ module.exports = {
             engine.sync();
             return;
           }
+          if (ps._chaosOhneSpell?.n > 0) ps._chaosOhneSpell.n--;   // der gefundene Spell ist der gespielte
           // ★ Z7 (S01-14): Chaos Magic IST jetzt der gefundene Zauber — „Einmal pro Spiel" (Divine Gift …)
           // wird verbraucht, wie bei jedem Sofort-Guss (`_castSpellImmediately`).
           {

@@ -37,16 +37,16 @@ module.exports = {
   creatureEffect: true,
   canSummon: () => true,
 
-  /** Aktivierbar, solange das Deck nicht leer ist. */
+  /** Aktivierbar, solange das Deck nicht leer ist — und nicht unter dem Hatusbal des Gegners („cannot shuffle cards back into their deck"; Spielgestalter 23.12.2026). */
   canActivateCreatureEffect(ctx) {
-    return !!oberste(ctx._engine, ctx.cardOwner);
+    return !!oberste(ctx._engine, ctx.cardOwner) && !ctx._engine.shuffleBackIntoOwnDeckBlocked(ctx.cardOwner);
   },
 
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     const ps = engine.gs.players[pi];
-    if (!ps || !oberste(engine, pi)) return false;
+    if (!ps || !oberste(engine, pi) || engine.shuffleBackIntoOwnDeckBlocked(pi)) return false;
 
     // Die Uhr tickt über dem DECK.
     engine._broadcastEvent('play_zone_animation', {

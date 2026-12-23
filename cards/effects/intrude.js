@@ -179,8 +179,8 @@ module.exports = {
       });
 
       if (result.confirmed) {
-        // Negate — block the draw entirely
-        ctx.setAmount(0);
+        // „negate that effect": der GANZE ziehende Effekt entfällt, nicht nur das Ziehen (Spielgestalter 23.12.2026; Wheels: auch der Abwurf)
+        ctx.effektNegieren();
 
         engine._broadcastEvent('play_zone_animation', {
           type: 'gold_sparkle', owner: intrudeOwner,
