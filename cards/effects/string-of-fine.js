@@ -28,15 +28,11 @@ module.exports = {
   neverPlayable: true,
 
   hooks: {
-    onPlay: async (ctx) => {
-      // Hand cast → no effect. The card hits discard via the normal funnel.
-    },
-  },
-
-  async resolveFromCoolnessStack(ctx) {
+   /** Vom Coolness Stack gewirkt (`engine._spieleStackSpell`); from anywhere else: no effect. */
+   onPlay: async (ctx) => {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    if (engine.getCoolnessStackTop(pi) !== CARD_NAME) return { aborted: true, reason: 'not_top' };
+    if (!ctx.card.vomCoolnessStack) return;
 
     const target = await ctx.promptDamageTarget({
       side: 'my',
@@ -57,10 +53,10 @@ module.exports = {
         return true;
       },
     });
-    if (!target) return { aborted: true, reason: 'cancelled' };
+    if (!target) { engine.gs._spellCancelled = true; return; }
 
     // Pay the cost: delete the top-of-Stack copy of String of Fine.
-    await ctx.popCoolnessStackTo(pi, 'delete', { source: CARD_NAME });
+    await engine.stackSpellBezahlen(pi, ctx.card.vomCoolnessStack);
 
     // ── Holy magic / golden particle animation on the target zone ──
     // `johanna_cleanse` is the engine's standard golden-halo +
@@ -106,12 +102,11 @@ module.exports = {
       });
     }
 
-    engine.gs._spellFreeAction = true;
     engine.log('string_of_fine_protect', {
       player: engine.gs.players[pi]?.username,
       target: target.cardName || 'target',
     });
     engine.sync();
-    return { played: true, additionalAction: true };
+   },
   },
 };

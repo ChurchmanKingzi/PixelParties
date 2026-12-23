@@ -142,7 +142,9 @@ module.exports = {
       // Nur der eigene Abgang loescht den Stack – nicht jede andere
       // eigene Area, die das Brett verlaesst (A04-cute-02).
       if (ctx.leavingCard && ctx.leavingCard.id !== ctx.card.id) return;
-      await ctx.deleteCoolnessStack(ctx.cardOwner, { source: CARD_NAME });
+      const geht = (ctx._engine._coolnessStackVergeht ||= new Set());
+      geht.add(ctx.cardOwner);
+      try { await ctx.deleteCoolnessStack(ctx.cardOwner, { source: CARD_NAME }); } finally { geht.delete(ctx.cardOwner); }
     },
   },
 

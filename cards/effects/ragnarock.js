@@ -54,6 +54,10 @@ module.exports = {
     return engine.getCoolnessStackSize(pi) > 0;
   },
 
+  // ── Kosten: oberste Karte des eigenen Coolness Stacks löschen — beim Aktivieren (jede Kopie zahlt selbst, auch wenn sie danach negiert wird) ──
+  reactionKostenWahl: (engine, pi) => (engine.getCoolnessStackSize(pi) > 0 ? {} : null),
+  reactionKostenZahlen: (engine, pi) => engine.actionPopCoolnessStackTo(pi, 'delete', { source: CARD_NAME }),
+
   // Reaction-only — never proactively activatable.
   canActivate: () => false,
 
@@ -66,12 +70,6 @@ module.exports = {
   resolve: async (engine, pi, selectedIds, validTargets, chain, myIndex) => {
     const initialLink = chain?.[0];
     if (!initialLink) return;
-
-    // ── Cost: delete the top of own Coolness Stack ──
-    const ps = engine.gs.players[pi];
-    if (ps?.coolnessStack?.length) {
-      await engine.actionPopCoolnessStackTo(pi, 'delete', { source: CARD_NAME });
-    }
 
     const seite = initialLink.abilityZone?.heroOwner ?? initialLink.casterOwner ?? initialLink.owner;   // Brettseite des aktivierenden Heroes (übernommener Hero: nicht die des Aktivierenden)
     // Blessing of the Sun: „negate that effect" — Ragnarocks GANZER Effekt (Negierung, Zug-Sperre, Ablegen) fällt weg, nicht nur das Ablegen.
@@ -103,8 +101,10 @@ module.exports = {
       const oppPs = engine.gs.players[oppPi];
       // v800: ueber die Engine-Primitive (Instanz wandert mit, Fighting
       // nimmt seinen ATK-Bonus zurueck) statt der alten Namens-Schleife.
-      const eintrag = engine.getAbilityTargets(oppPi, { heroIdx, cardName: abilityName })
-        .find(z => z.zoneKind === 'ability');
+      // Die AKTIVIERTE Ability kann auch in einer Support Zone liegen (Xal, Xalibur, Cloak of Edge) — `abilityZone` der Kette nennt den Platz.
+      const zone = initialLink.abilityZone;
+      const alle = engine.getAbilityTargets(oppPi, { heroIdx, cardName: abilityName });
+      const eintrag = (zone && alle.find(z => z.zoneKind === zone.zoneKind && z.slotIdx === zone.zoneIdx)) || alle.find(z => z.zoneKind === 'ability');
       if (eintrag && await engine.discardAbilityTopCopy(eintrag, { source: 'Ragnarock', sourceOwner: pi })) {
         engine.log('ragnarock_discard_ability', {
           player: oppPs.username, ability: abilityName,

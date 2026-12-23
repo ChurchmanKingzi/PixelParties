@@ -81,6 +81,7 @@ module.exports = {
       if (!placed?.inst) return;
       placed.inst.zone = 'support';
       if (hs !== pi) engine.markiereSeitenfremd(placed.inst, pi);
+      if (popInst) placed.inst.originalOwner = engine.kartenBesitzerVon(popInst);   // gestohlene Karte bleibt Eigentum ihres Besitzers
 
       engine.sync();
       engine._broadcastEvent('summon_zone_animation', { owner: hs, heroIdx, zoneSlot: placed.actualSlot });

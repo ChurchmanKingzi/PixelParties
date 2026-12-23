@@ -20,7 +20,7 @@ module.exports = {
   canActivateHeroEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    if (!engine.hasCoolnessStack(pi)) return false;
+    if (!engine.hasCoolnessStack(pi) || !engine.pileOutAllowed(pi, 'deck', {})) return false;   // Knight of Kings [B]: nichts verlässt das Deck
     const ps = engine.gs.players[pi];
     if (!ps?.mainDeck?.length) return false;
     return true;

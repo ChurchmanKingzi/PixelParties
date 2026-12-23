@@ -116,7 +116,7 @@ async function insDeck(engine, inst, maxLevel, pi, ankhotaVorab = null, unberueh
   // Homecoming: heimgeholt statt zurückgemischt (zählt nicht als „shuffled back").
   if (await engine.sonderwegHeimgeholt(inst, { toZone: 'deck', source: { name: CARD_NAME, owner: pi }, sourceOwner: pi })) return null;
 
-  engine._broadcastEvent('play_pile_transfer', {
+  if (!engine.isTokenCard(inst)) engine._broadcastEvent('play_pile_transfer', {   // ein Token zerfällt an seinem Platz (`tokenAbgang`)
     fromOwner: kontrolleur, toOwner: heim,
     cardName, from: 'support', to: 'deck',
     fromHeroIdx: heroIdx, fromSlotIdx: slotIdx,
@@ -125,7 +125,8 @@ async function insDeck(engine, inst, maxLevel, pi, ankhotaVorab = null, unberueh
   engine.zoneEntnehmen(kps, heroIdx, slotIdx, cardName);
   // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — dieser Sonderweg umgeht den zentralen Move: die Kreatur kommt in den Gelöscht-Stapel ihres Besitzers
   // statt ins Deck. Annahme: eine so gelöschte Kreatur gilt NICHT als „shuffled back" (kein Nachziehen dafür, kein Mischen).
-  const geloescht = engine.ankhotaLoeschtSonderweg(inst, heim, { source: CARD_NAME, vorab: ankhotaVorab });
+  // Token (Boulder in a Bottle, Biomancy …): keine Karte fürs Main Deck, nur eine echte Karte darunter wird gelöscht.
+  const geloescht = engine.tokenAbgang(inst) || engine.ankhotaLoeschtSonderweg(inst, heim, { source: CARD_NAME, vorab: ankhotaVorab });
   if (!geloescht) {
     engine.legeInStapel(hps, 'deck', cardName, { still: true });   // gemischt wird am Ende je Deck
   }

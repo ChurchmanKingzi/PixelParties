@@ -48,6 +48,7 @@
 const ZONE_BLOCKED = '_ZoneBlocked';
 const ZONES_PRO_HELD = 3;          // Grundausstattung; Inseln kommen dazu
 const BELEGT_STANDARD = 3;         // wie viele Zonen die Karte einnimmt
+const BELEGT_ALLE = Infinity;      // Boulder in a Bottle: ALLE freien Zonen des Helden, auch später frei werdende (`alleZonenNachziehen`)
 
 /** Tatsaechliche Zonenzahl dieses Helden — Grundzonen PLUS Inselzonen. */
 function zonenAnzahl(ps, heroIdx) {
@@ -128,7 +129,7 @@ function canSummonMultiZone(ctx, cardName, benoetigt = BELEGT_STANDARD) {
  * Platzhalter belegen. Nur fuer die eigene Beschwoerung aufrufen —
  * der Aufrufer prueft `ctx.playedCard?.id === ctx.card.id`.
  */
-function claimZones(ctx, logTyp, benoetigt = BELEGT_STANDARD) {
+function claimZones(ctx, logTyp, benoetigt = belegung(ctx.card) || BELEGT_STANDARD) {
   const engine = ctx._engine;
   // Styx 28.9.: Spalte der Kreatur = Brettseite (seitenfremd beschworen).
   const ps = engine.gs.players[ctx.cardHeroOwner ?? ctx.cardOwner];
@@ -157,7 +158,7 @@ function claimZones(ctx, logTyp, benoetigt = BELEGT_STANDARD) {
   return true;
 }
 
-/** Wie viele Zonen belegt diese Karte (Anker eingerechnet)? 0 = keine Mehrzonen-Kreatur. `multiZone` („braucht N Zonen") oder `belegtZonen` (Boulder in a Bottle: nimmt, was frei ist). */
+/** Wie viele Zonen belegt diese Karte (Anker eingerechnet)? 0 = keine Mehrzonen-Kreatur. `multiZone` („braucht N Zonen") oder `belegtZonen` (Boulder in a Bottle: `BELEGT_ALLE`, jede freie Zone). */
 function belegung(inst) {
   const script = inst ? require('./_loader').loadCardEffect(inst.counters?._effectOverride || inst.name) : null;
   const n = Number(script?.multiZone || script?.belegtZonen) || 0;
@@ -194,14 +195,38 @@ function raeumeZonen(engine, inst, { seite, heroIdx, slot }) {
   for (let z = 0; z < sup.length; z++) if (sup[z]?.length === 1 && sup[z][0] === ZONE_BLOCKED) marken.push(z);
   if (marken.length === 0) return;
   const reihe = mehrzonenAm(engine, seite, heroIdx, inst.id).map(c => ({ slot: c.zoneSlot, n: belegung(c) - 1 }));
+  if (reihe.some(r => r.n === BELEGT_ALLE)) return;   // der Boulder am selben Helden hält jede freie Zone
   let meine = marken;
-  if (reihe.length > 0) {
+  if (n === BELEGT_ALLE) meine = marken.slice(reihe.reduce((a, r) => a + r.n, 0));   // die Zonen der übrigen Mehrzonen-Kreaturen bleiben gesperrt
+  else if (reihe.length > 0) {
     reihe.push({ slot: slot ?? -1, n: n - 1, ich: true });
     reihe.sort((a, b) => a.slot - b.slot);
     for (const r of reihe) { const weg = marken.splice(0, r.n); if (r.ich) meine = weg; }
   }
   for (const z of meine) sup[z] = [];   // engine-direkt-ok: eigene Sperrmarken räumen
   engine.sync();
+}
+
+/**
+ * ★ Spielgestalter 23.12.2026 („Ja, die frisch befreite Zone wird vom Boulder gesperrt"): solange der Boulder liegt, belegt er auch jede Zone seines Helden, die ERST SPÄTER frei wird —
+ * Creature, Equip oder Anhängsel weg (besiegt, geopfert, Hand, umgezogen), neue Inselzone. Aufruf aus `engine._runPostChainActions` und zu Phasenbeginn, sobald nichts mehr auflöst: der Abgang samt Rückkehr in
+ * dieselbe Zone (Wiederbelebung, „instead", Monster Nest darunter) ist dann fertig. Zustandslos, also egal, auf welchem Weg die Zone frei wurde.
+ */
+function alleZonenNachziehen(engine) {
+  const gs = engine.gs;
+  if (engine._inReactionCheck || gs.surprisePending || (gs._spellResolutionDepth || 0) > 0 || gs.players.some(p => p?._resolvingCard)) return;   // es löst noch etwas auf
+  let gesetzt = 0;
+  for (const c of engine.cardInstances) {
+    if (c.zone !== 'support' || c.faceDown || !(c.zoneSlot >= 0) || belegung(c) !== BELEGT_ALLE) continue;
+    const seite = engine.physicalSide(c), ps = gs.players[seite], sup = ps?.supportZones?.[c.heroIdx];
+    if (!sup) continue;
+    for (let z = 0; z < sup.length; z++) {
+      if (z === c.zoneSlot || (sup[z] || []).length > 0) continue;
+      engine._broadcastEvent('play_zone_animation', { type: 'falling_boulder', owner: seite, heroIdx: c.heroIdx, zoneSlot: z });
+    }
+    gesetzt += besetzePlatzhalter(ps, c.heroIdx, c.zoneSlot, BELEGT_ALLE);
+  }
+  if (gesetzt > 0) engine.sync();
 }
 
 /**
@@ -343,6 +368,8 @@ module.exports = {
   ZONE_BLOCKED,
   ZONES_PRO_HELD,
   BELEGT_STANDARD,
+  BELEGT_ALLE,
+  alleZonenNachziehen,
   zonenAnzahl,
   freieZonen,
   genugZonenFrei,
