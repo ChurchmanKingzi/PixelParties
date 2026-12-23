@@ -21419,7 +21419,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     const script = loadCardEffect(cardName);
     // Haken am Skript oder an der `beforeSummon`-Funktion selbst (gemeinsame Funktion `tryBouncePlace` der Deepsea-Kreaturen).
     const _pay = typeof script?.paySummonCost === 'function' ? script.paySummonCost
-      : (typeof script?.beforeSummon?.paySummonCost === 'function' ? script.beforeSummon.paySummonCost : null);
+      : (typeof script?.beforeSummon?.paySummonCost === 'function' ? script.beforeSummon.paySummonCost
+        : (script?.kostenVorFenster && script.beforeSummon ? (ctx) => this._beforeSummonVorab(script, ctx) : null));
     if (!_pay) return true;
     const _alt = this._summonKostenBezahlt;
     if (_alt && _alt.cardName === cardName && _alt.playerIdx === playerIdx) this._verwerfeSummonKosten();   // Rest derselben Karte
@@ -21457,6 +21458,21 @@ this._deathWatch = (this._deathWatchStack || []).length
       this._tributLog = _prevTributLog;
       this._beschwoerungsOpferTiefe = Math.max(0, (this._beschwoerungsOpferTiefe || 1) - 1);
     }
+  }
+
+  /**
+   * `kostenVorFenster: true`: die ganze Kostenwahl der Kreatur steht in ihrem `beforeSummon` („discard/heal/delete X to summon this Creature as an additional Action": Archer, Waitress …).
+   * Sie läuft schon hier, vor dem Reaktionsfenster; `_runBeforeSummon` übernimmt danach nur noch das Ergebnis. Setzt sich die Karte selbst (Waitress), gibt sie das als
+   * `ctx._kostenVorab.danach` ab: gesetzt wird erst, wenn die Beschwörung nicht negiert wurde.
+   */
+  async _beforeSummonVorab(script, ctx) {
+    const pi = ctx.cardOwner;
+    const vorab = ctx._kostenVorab = {};
+    delete this.gs._summonModeUpgradedToInherent;
+    const ok = await script.beforeSummon(ctx);
+    const special = this.gs._summonModeUpgradedToInherent === pi;
+    delete this.gs._summonModeUpgradedToInherent;
+    return ok === false ? false : { beforeSummonErledigt: true, special, danach: vorab.danach };
   }
 
   /** Drowned Remains: eine Creature wurde als Beschwörungskosten geopfert oder auf die Hand zurückgegeben (nur während `_payCreatureSummonCost`). */
@@ -21582,6 +21598,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!k) return;
     delete this._summonKostenBezahlt;
     delete this._tauschPlatz;
+    delete this.gs?._spiderSummonFlourishPending;   // Auftritt einer Spinne, die nicht landet
     // Infected Squirrel: die Rückgabe auf die Hand ist bezahlt, also gilt auch ihr Preis („you cannot summon or place other Creatures …"), obwohl die Beschwörung negiert wurde.
     if (k.data?.lockSummonsAfter && this.gs?.players?.[k.playerIdx]) this.gs.players[k.playerIdx].summonLocked = true;
     this._tributStempelVerwerfen(k.cardName, k.playerIdx);
@@ -21593,6 +21610,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!script?.beforeSummon) return true;
     // W4b: Kosten schon vor dem Reaktionsfenster bezahlt (`payActivationCost` der Kreatur) → `ctx._summonKosten`.
     const _bezahlt = this._takePaidSummonCost(cardName, playerIdx);
+    if (_bezahlt?.data?.beforeSummonErledigt) {   // `kostenVorFenster`: schon gelaufen
+      if (_bezahlt.data.special) this.gs._summonModeUpgradedToInherent = playerIdx;
+      await _bezahlt.data.danach?.();
+      return true;
+    }
     if (_bezahlt) hookExtras = { ...(hookExtras || {}), _summonKosten: _bezahlt.data };
     // v1313: Opfer, die eine BESCHWOERUNG kostet, oeffnen kein Rettungs-
     // fenster (Als Vorgabe 23.9.) — Zaehler statt Flag, falls verschachtelt.

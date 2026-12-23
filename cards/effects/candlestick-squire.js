@@ -108,6 +108,7 @@ module.exports = {
   activeIn: ['support'],
   // ★ Spielgestalter 14.12.2026: die Special/Normal-Wahl bleibt auch als erste Aktion der Action Phase — „Special" spart die Hauptaktion.
   freiwilligeZusatzaktion: true,
+  kostenVorFenster: true,   // W4b: der Preis fällt vor dem Reaktionsfenster und bleibt bezahlt, wenn die Beschwörung negiert wird
 
   // Inherent additional Action whenever a Burned target is on the
   // board — engine stamps `ctx.isInherentAction = true` on the summon
@@ -318,11 +319,15 @@ module.exports = {
       && hostHeroIdx === ctx.cardHeroIdx
       && hostFreeSlot === drop.slotIdx;
     if (!sameAsDrop) {
-      await engine.actionPlaceCreature(CARD_NAME, pi, hostHeroIdx, hostFreeSlot, {
-        source: 'external', sourceName: CARD_NAME, fireHooks: true,
-        ...(hostSeite !== pi ? { heldSeite: hostSeite } : {}),   // Kontrolle statt Seite (Styx 28.9.)
-      });
-      ps._placementConsumedByCard = CARD_NAME;
+      const setzen = async () => {
+        await engine.actionPlaceCreature(CARD_NAME, pi, hostHeroIdx, hostFreeSlot, {
+          source: 'external', sourceName: CARD_NAME, fireHooks: true,
+          ...(hostSeite !== pi ? { heldSeite: hostSeite } : {}),   // Kontrolle statt Seite (Styx 28.9.)
+        });
+        ps._placementConsumedByCard = CARD_NAME;
+      };
+      if (ctx._kostenVorab) ctx._kostenVorab.danach = setzen;   // erst nach dem Reaktionsfenster (`kostenVorFenster`)
+      else await setzen();
     }
 
     engine.log('candlestick_squire_cleanse', {

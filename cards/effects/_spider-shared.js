@@ -319,6 +319,7 @@ function makeSurpriseCostSummon(surpriseCost, cardName) {
   return {
     // Spielgestalter 14.12.2026: die Special/Normal-Wahl gilt auch als erste Aktion der Action Phase (server.js erstattet dann die Hauptaktion).
     freiwilligeZusatzaktion: true,
+    kostenVorFenster: true,   // W4b: der Preis fällt vor dem Reaktionsfenster und bleibt bezahlt, wenn die Beschwörung negiert wird
     inherentAction(gs, pi, heroIdx, engine) {
       if (!engine) return false;
       if (!specialEligible(engine, pi)) return false;

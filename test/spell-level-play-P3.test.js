@@ -704,7 +704,7 @@ test('Ethan selbst: Auslöser „original level of 4 or higher" liest die GEDRUC
     let gefragt = 0;
     t.e.promptGeneric = async (pi, cfg) => { if (cfg.type === 'confirm') { gefragt++; return ja ? { confirmed: true } : { cancelled: true }; } if (cfg.type === 'zonePick') { return { owner: cfg.zones[0].owner, heroIdx: cfg.zones[0].heroIdx, slotIdx: cfg.zones[0].slotIdx }; } return { cancelled: true }; };
     t.e._confirmSaidYes = (x) => !!(x && (x === true || x.confirmed));
-    const ctx = { _engine: t.e, gameState: t.gs, card: inst, cardOwner: 0, casterIdx: 0, spellCardData: karte(spell), spellName: spell };
+    const ctx = { _engine: t.e, gameState: t.gs, card: inst, cardOwner: 0, casterIdx: 0, spellCardData: karte(spell), spellName: spell, setFlag(k, v) { this[k] = v; } };
     await ethan.hooks.afterSpellResolved(ctx);
     return { t, gefragt, inst };
   };

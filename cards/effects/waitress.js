@@ -154,6 +154,7 @@ module.exports = {
   activeIn: ['support'],
   // ★ Spielgestalter 14.12.2026: das Heil-Angebot bleibt auch als erste Aktion der Action Phase (`beforeSummon`).
   freiwilligeZusatzaktion: true,
+  kostenVorFenster: true,   // W4b: der Preis fällt vor dem Reaktionsfenster und bleibt bezahlt, wenn die Beschwörung negiert wird
 
   // Inherent additional Action whenever an own Hero has at least
   // one cleansable status — the engine stamps `ctx.isInherentAction`
@@ -348,11 +349,15 @@ module.exports = {
       && hostHeroIdx === ctx.cardHeroIdx
       && hostFreeSlot === drop.slotIdx;
     if (!sameAsDrop) {
-      await engine.actionPlaceCreature(CARD_NAME, pi, hostHeroIdx, hostFreeSlot, {
-        source: 'external', sourceName: CARD_NAME, fireHooks: true,
-        ...(hostSeite !== pi ? { heldSeite: hostSeite } : {}),
-      });
-      ps._placementConsumedByCard = CARD_NAME;
+      const setzen = async () => {
+        await engine.actionPlaceCreature(CARD_NAME, pi, hostHeroIdx, hostFreeSlot, {
+          source: 'external', sourceName: CARD_NAME, fireHooks: true,
+          ...(hostSeite !== pi ? { heldSeite: hostSeite } : {}),
+        });
+        ps._placementConsumedByCard = CARD_NAME;
+      };
+      if (ctx._kostenVorab) ctx._kostenVorab.danach = setzen;   // erst nach dem Reaktionsfenster (`kostenVorFenster`)
+      else await setzen();
     }
 
     engine.log('waitress_summon_cleanse', {

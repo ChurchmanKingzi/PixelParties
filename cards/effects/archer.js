@@ -74,6 +74,7 @@ module.exports = {
   activeIn: ['support'],
   // ★ Spielgestalter 14.12.2026: das Pfeil-Angebot bleibt auch als erste Aktion der Action Phase (`beforeSummon`).
   freiwilligeZusatzaktion: true,
+  kostenVorFenster: true,   // W4b: der Preis fällt vor dem Reaktionsfenster und bleibt bezahlt, wenn die Beschwörung negiert wird
 
   /**
    * Inherent additional Action gate. Returns true iff Archer's
