@@ -13,6 +13,7 @@
 // nichts bringt. Auslegung in `_gold-block-shared.js`.
 const { goldGainWouldBeBlocked } = require('./_gold-block-shared');
 const { waehlePfad, ziehenGesperrt } = require('./_pfad-shared');
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 
 module.exports = {
   activeIn: ['hero'],
@@ -83,7 +84,7 @@ module.exports = {
 
       // Must be alive and not incapacitated
       if (hero.hp <= 0) return;
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       hero._willyEffectUsed = true;
 

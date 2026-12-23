@@ -24,6 +24,7 @@
 
 const { heldenSperreFrei, heldenSperreFreigeben, heldenSperreSetzen } = require('./_hero-hopt-shared');   // v1275: Heldensperre pro Spieler (Ruling 22.9.)
 const { hasCardType } = require('./_hooks');
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 
 const CARD_NAME = 'Tarleinn the Traveler';
 const HOPT_KEY  = 'tarleinnHealTriggeredThisTurn';
@@ -104,7 +105,7 @@ module.exports = {
       // Tarleinn must be alive and not shut down.
       const tarl = ctx.attachedHero;
       if (!tarl?.name || tarl.hp <= 0) return;
-      if (tarl.statuses?.frozen || tarl.statuses?.stunned || tarl.statuses?.negated) return;
+      if (frostStumm(ctx._engine, tarl) || tarl.statuses?.stunned || tarl.statuses?.negated) return;
       if (alreadyTriggered(ctx)) return;
 
       // Caster gate — must be Tarleinn's controller's side.

@@ -1205,6 +1205,7 @@ function ownSupportCreatures(engine, pi, opts = {}) {
     if (opts.needsLevel && isArtifactCreature(cd)) continue;
     // Blackport Soldier #55: „unaffected by your other cards and effects" — auch das Zurücknehmen durch Deepsea Castle/Shapeshift.
     if (opts.quelle && engine._boardGuardsCreatureOwn(inst, pi, { owner: pi, name: opts.quelle })) continue;
+    if (opts.quelle && engine.isOmniImmune?.(inst, pi)) continue;   // „unaffected by all cards and effects" (Cardinal Beasts): auch kein Tausch durch die eigene Karte
     // W20b (Al, 20.10.2026: Opfer-Zonen-Regel für jede Beschwörung/Platzierung, die über das Entfernen EINER Karte eine Zone freimacht):
     // `zoneLeerNachRueckgabe` = nur Kreaturen, deren Rückgabe ihre Zone ganz leert (kein Alice-Stapel; `atomicSwap` überschriebe sonst den Mitbewohner).
     if (opts.zoneLeerNachRueckgabe && !engine.zoneFreiNachKostenzahlung(engine.physicalSide(inst), inst.heroIdx, inst.zoneSlot, inst)) continue;

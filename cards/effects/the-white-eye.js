@@ -43,6 +43,7 @@
 //    (`_actionMoveCardKern`, `_untrackCard`, Prüfung beim Push).
 // ═══════════════════════════════════════════
 
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const CARD_NAME = 'The White Eye';
 
 module.exports = {
@@ -95,7 +96,7 @@ module.exports = {
       const feld = ctx.cardHeroOwner ?? pi;   // Styx 28.9.: Brettseite des Helden
       const hero = gs.players[feld]?.heroes?.[ctx.cardHeroIdx];
       if (!hero?.name || hero.hp <= 0) return;
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       // Flash The White Eye's support zone slot
       engine._broadcastEvent('card_effect_flash', {

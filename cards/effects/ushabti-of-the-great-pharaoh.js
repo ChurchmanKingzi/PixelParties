@@ -19,7 +19,7 @@ module.exports = {
     // Spielgestalter-Entscheidung 17.11.2026 (Arcane Eyes): das Einsargen IST das Setzen einer Surprise — unter wirksamen Arcane Eyes des Gegners ist die Karte
     // gesperrt (ausgegraut, bleibt auf der Hand, kein Gold) statt nach der Zielwahl wirkungslos verbraucht zu werden.
     if (engine && engine.surprisesLockedFor(playerIdx)) return false;
-    return _getEligibleCreatures(gs, engine || null).length > 0;
+    return _getEligibleCreatures(gs, engine || null, playerIdx).length > 0;
   },
 
   async resolve(engine, playerIdx, selectedTargets, targetIds) {
@@ -27,7 +27,7 @@ module.exports = {
     const pi = playerIdx;
 
     if (engine.surprisesLockedFor(pi)) return { cancelled: true };   // Arcane Eyes erst in der Auflösung wirksam geworden: nichts bezahlt, Karte bleibt
-    const targets = _getEligibleCreatures(gs, engine);
+    const targets = _getEligibleCreatures(gs, engine, pi);
     if (targets.length === 0) return false;
 
     const selectedIds = await engine.promptEffectTarget(pi, targets, {
@@ -115,7 +115,7 @@ module.exports = {
   },
 };
 
-function _getEligibleCreatures(gs, engine) {
+function _getEligibleCreatures(gs, engine, wer) {
   const targets = [];
   let cardDB;
   // `getCardDB` nimmt die Engine-DB, wenn eine Engine da ist, und faellt
@@ -148,6 +148,7 @@ function _getEligibleCreatures(gs, engine) {
             c.zone === 'support' && engine.physicalSide(c) === pi && c.heroIdx === hi && c.zoneSlot === si && c.name === cardName
           );
           if (inst?.faceDown) continue;
+          if (inst && (inst.counters?.immovable || engine.isOmniImmune?.(inst, wer))) continue;   // Cardinal Beasts: „unaffected by all cards and effects"
           targets.push({
             id: `equip-${pi}-${hi}-${si}`,
             type: 'equip',

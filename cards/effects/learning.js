@@ -83,6 +83,7 @@ const { loadCardEffect } = require('./_loader');
 
 // v876: Namensvergleiche ueber den BASISNAMEN (siehe CARD_API).
 const { baseCardName } = require('./_hooks');
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const CARD_NAME = 'Learning';
 
 /** Einmal pro Zug je Learning: Hero = Brettseite + Index (ein übernommener Hero mit gleichem Index ist ein anderer). */
@@ -640,7 +641,7 @@ module.exports = {
 
       const hero = ctx.attachedHero;
       if (!hero?.name || hero.hp <= 0) return;
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       const abilityZoneSlot = ctx.card.zoneSlot;
       const abilityZoneKind = engine.abilityStapelArt(ctx.card) || 'ability';

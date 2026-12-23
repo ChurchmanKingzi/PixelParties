@@ -10173,6 +10173,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
         heroIdx: creature.heroIdx,
         zoneSlot: creature.zoneSlot,
       };
+      gs._spellCasterCreature = creature;   // die Kreatur IST der Wirker: Rückstoß, Surprises, Ziel-Ausschluss … (wie Skeleton Priest, `mitKreaturAlsWirker`)
     }
   }
 
@@ -10277,7 +10278,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     if (!typeId) {
       // Clean up the spell-caster override we set above before bailing,
       // otherwise the next spell cast in this turn could pick it up.
-      if (_viaCreature) delete gs._spellCasterOverride;
+      if (_viaCreature) { delete gs._spellCasterOverride; delete gs._spellCasterCreature; }
       return _bail('braucht eine Zusatz-Aktion, aber kein Geber passt zur Karte');
     }
     consumedInst = room.engine.consumeAdditionalAction(pi, typeId, _engeGewaehrung ? _engeGewaehrung.anbieterId : (_viaCreature ? _viaCreature.id : undefined));
@@ -10344,7 +10345,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     if (bonusMainActionsConsumedHere) {
       ps._bonusMainActions = 1;
     }
-    if (_viaCreature) delete gs._spellCasterOverride;
+    if (_viaCreature) { delete gs._spellCasterOverride; delete gs._spellCasterCreature; }
     for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
     return _bail('Helden-Aktionskosten wurden nicht bezahlt (payHeroActionCost sagt nein)');
   }
@@ -10595,6 +10596,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     gs._spellDamageLog = [];
     gs._spellExcludeTargets = [];
     gs._spellCancelled = _kostenAbbruch;   // Z7c
+    const _negStandSpell = room.engine.negationsStand();   // Negation im Zielfenster ≠ Abbruch (unten, `abbruchWarNegation`)
     // 17.11.2026 (ARW-01): die Attack wurde nicht negiert/fizzelt nicht — das Pfeil-Fenster wartet auf die Zielwahl (`engine._zielwahlAbschliessen`, Rueckfall `_fireAttackDeclare`).
     if (_pfeileNachZiel && !_gefizzelt && !_kostenAbbruch) gs._pfeilFenster = { cardName, owner: pi, heroIdx: heroIdxPub, casterOwner: heroOwner, geoeffnet: false };
 
@@ -10685,6 +10687,8 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     // ★ 17.11.2026 (ARW-01): sobald das Pfeil-Fenster nach der Zielwahl offen war, gibt es keinen Abbruch mehr — Pfeile/Gold sind verbraucht, die Attack ist gespielt (spaetere Abbrueche der
     // Skripte lassen nur den restlichen Effekt aus, geben die Karte aber nicht auf die Hand zurueck).
     if (gs._pfeilFenster?.geoeffnet && gs._spellCancelled) delete gs._spellCancelled;
+
+    if (gs._spellCancelled && !_kostenAbbruch && room.engine.abbruchWarNegation(_negStandSpell)) delete gs._spellCancelled;   // Schutzfenster nahm alle Ziele: gespielt, nicht abgebrochen
 
     if (gs._spellCancelled && !gs._spellNegatedByEffect) {
       // Player aborted the spell mid-resolve (target cancel, etc.) —
@@ -11286,6 +11290,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     // Always clear the spell-caster animation override so it never
     // leaks into a subsequent cast.
     if (gs._spellCasterOverride) delete gs._spellCasterOverride;
+    if (_viaCreature) delete gs._spellCasterCreature;
     // Same one-shot semantics for the inherent-disposition stash —
     // delete unconditionally so a subsequent cast computes its own.
     delete gs._spellWasInherent;
@@ -13991,6 +13996,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
   }
 
   const ps = gs.players[pi];
+  const _negStandArt = room.engine.negationsStand();   // Negation im Zielfenster ≠ Abbruch (unten, `abbruchWarNegation`)
   if (cardType === 'Artifact' && goldCost > 0 && !script.manualGoldCost) {
     if (!room.engine.canAffordGold(pi, goldCost, potionName)) return false;
   }
@@ -14158,6 +14164,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
   }
   room.engine.goldAnkerSchliessen(pi, potionName);   // Kent-Ruling 2.12.2026: auch bei Negation/Abbruch keinen offenen Zahlungsanker stehen lassen
 
+  if ((chainResult.resolveResult?.cancelled || chainResult.resolveResult?.aborted) && room.engine.abbruchWarNegation(_negStandArt, chainResult.resolveResult)) await room.engine._noteFizzledPlay(pi, potionName, -1, cardType);   // Schutzfenster nahm alle Ziele: gespielt
   // v1313: gerettetes Opfer → das Artefakt fizzelt, ist aber GESPIELT.
   if (room.engine.nimmOpferFizzle() && chainResult.resolveResult) {
     delete chainResult.resolveResult.aborted; delete chainResult.resolveResult.cancelled;
@@ -15129,6 +15136,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
       return true;
     }
     const _nullpreis = room.engine.nullpreisStand(pi, cardName);
+    const _negStandArt = room.engine.negationsStand();
     let chainResult;
     try {
       chainResult = await room.engine.executeCardWithChain({
@@ -15151,6 +15159,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
     room.engine._verwerfeArtefaktKosten();   // W4b: bei Negation bleibt nur der bezahlte Preis, der Merker entfällt
     await room.engine._delay(100);
 
+    if (chainResult.resolveResult?.cancelled && room.engine.abbruchWarNegation(_negStandArt, chainResult.resolveResult)) await room.engine._noteFizzledPlay(pi, cardName, -1, 'Artifact');   // Schutzfenster nahm alle Ziele: gespielt
     // Welle 12 (Q92): abgebrochen → Vormerkung verfällt (nichts gezahlt); sonst (aufgelöst oder negiert) jetzt einfordern, falls noch offen.
     if (chainResult.resolveResult?.cancelled) room.engine.itemLockVerwerfen();
     else await room.engine.itemLockFordern(pi);

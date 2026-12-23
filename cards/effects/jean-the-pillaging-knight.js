@@ -17,6 +17,7 @@
 //  re-trigger Jean.
 // ═══════════════════════════════════════════
 
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const CARD_NAME = 'Jean, the Pillaging Knight';
 const BONUS_MILL = 2;
 
@@ -48,7 +49,7 @@ module.exports = {
       // Jean must be alive and not incapacitated
       const hero = ctx.attachedHero;
       if (!hero?.name || hero.hp <= 0) return;
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       const oppIdx = ctx.playerIdx;
       const oppPs  = gs.players[oppIdx];

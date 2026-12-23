@@ -128,6 +128,9 @@ function eligibleSummonZones(engine, pi, cardName, opts = {}) {
   const geteilt = [];
   for (const { physOwner, heroIdx: hi, hero } of helden) {
     if (!canHeroSummon(engine, pi, hi, cd, { ...pruef, physOwner })) continue;
+    // Die Beschwörungs-Beschränkungen der KREATUR gelten auch hier („You can only summon 1 … per turn", „You can only control 1 …", Pflichtkosten, Sperren): dieselbe Frage wie beim Platzieren
+    // (`engine.platzierbar`). Vorher legten First Contact, Slippery Polar, Pinaxolotl … daran vorbei weitere Exemplare. `opts.quelle`: 'hand' (Standard) | 'deck' | 'discard' …; `ohneBedingungen` schaltet es ab.
+    if (!opts.ohneBedingungen && engine.platzierbar && !engine.platzierbar(cardName, pi, { seite: physOwner, heroIdx: hi, quelle: opts.quelle || (opts.levelOpts?.pileSide === 'discard' ? 'discard' : 'hand') })) continue;
     const zones = engine.gs.players[physOwner]?.supportZones?.[hi] || [];
     for (let zi = 0; zi < zones.length; zi++) {
       // v1349: versiegelte Plaetze (Madame Guillotine) zaehlen als belegt.

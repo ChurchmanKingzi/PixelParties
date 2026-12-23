@@ -1078,6 +1078,14 @@ function isOwnSideSummonableCreature(cd, cardName) {
 }
 
 /**
+ * Legt Frost die Effekte dieses Helden gerade still? Unter „Mischief Militia - Chilly Dog" („The effects and Abilities of Frozen targets you control are not negated") nicht.
+ * Für die eigenen Stille-Prüfungen von Helden-/Ability-/Ausrüstungs-Skripten statt `hero.statuses?.frozen` — NICHT für „kann handeln/ausgerüstet werden": Handeln kann ein Eingefrorener nie.
+ */
+function frostStumm(engine, hero) {
+  return !!hero?.statuses?.frozen && !engine?.frostWirkungslos?.(hero);
+}
+
+/**
  * Darf dieser Held GERADE ausgeruestet werden? (v341, Als Ruling)
  *
  * Die Regel „an einen toten Helden kann nichts ausgeruestet werden"
@@ -1344,6 +1352,7 @@ function heldKoDurchSchaden(ctx, { auchTot = false } = {}) {
 }
 
 module.exports = {
+  frostStumm,
   heldKoDurchSchaden,
   kreaturZonenZahl, kreaturPlaetze,
   equipZustandHooks,

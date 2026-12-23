@@ -26,6 +26,7 @@
 // ═══════════════════════════════════════════
 
 const { isSummonablePileCreature, hasCardType } = require('./_hooks');
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 
 const CARD_NAME = 'Klaus, the Cult Leader';
 
@@ -82,7 +83,7 @@ module.exports = {
       // Frozen / Stunned / Negated Klaus can't trigger his own bonus.
       // Bound is fine — bound only blocks Actions, this is a passive
       // trigger off a Spell's resolution.
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       // Need a free Support Zone on Klaus — W63a (Al, 22.10.2026): oder, mit Alice-Teilung, die Zone einer GLEICHNAMIGEN Creature (je Karte unten geprueft;
       // geteilte Zone zuerst, dann die erste leere: `engine.beschwoerZonenFuer`).

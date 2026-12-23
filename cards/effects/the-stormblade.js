@@ -226,6 +226,7 @@ module.exports = {
     return true;
   },
   activeIn: ['hand', 'support'],
+  bypassDeadHeroFilterHooks: ['afterDamage'],   // Spielgestalter 23.12.2026: auch der tödliche Treffer ist ein Treffer (der Gegner mischt)
 
   // Mischt die Hand ins Deck — dieselbe Kennzeichnung wie Elana, damit
   // „No Retreat!" und Distracting Crystal greifen koennen.

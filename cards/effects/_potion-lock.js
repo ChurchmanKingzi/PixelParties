@@ -9,6 +9,7 @@
 //  Züge: ein neuer Zug beginnt bei 0, und eine Sperre gilt nur im Zug, in dem sie entstand (`arePotionsLockedFor`).
 // ═══════════════════════════════════════════
 const { heroScriptOf } = require('./_gained-effects-shared');
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 
 /** Zählt eine gespielte Potion von `ps` (Sitz `pi`) und setzt die Sperre, wenn die Schwelle erreicht ist. */
 function checkPotionLock(ps, gs, pi) {
@@ -26,7 +27,7 @@ function checkPotionLock(ps, gs, pi) {
       // ★ W7a (H03-heroes-16, Al): die Sperre ist ein laufender Heldenpassiv — ruht bei Negation, Frost, Betäubung (wie `_isHeroEffectSilenced`).
       // ★ Welle 13 (Al, Q124): „(even if this Hero gets defeated before then)" — ein in DIESEM Zug gefallener Held (Stempel `_potionLockDiedTurn`
       // aus dem Heldentod, nur wenn sein Effekt beim Fall wirkte) sperrt trotzdem; ein lebender prüft wie bisher.
-      if (!hero?.name || hero.statuses?.negated || hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.webbed) continue;
+      if (!hero?.name || hero.statuses?.negated || frostStumm(gs?._engineRef, hero) || hero.statuses?.stunned || hero.statuses?.webbed) continue;
       if (hero.hp <= 0 && !(gs && hero._potionLockDiedTurn === gs.turn)) continue;
       const kontrolleur = hero.charmedBy ?? hero.permaControlBy ?? seite;
       if (gs && pi != null ? kontrolleur !== pi : seite !== 0) continue;

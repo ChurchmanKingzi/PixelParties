@@ -35,6 +35,7 @@ const {
 
 const T = require('./_teocuilatl-shared');   // W17a: Landung im frei gewordenen Platz (`placeAfterSacrificeSwap`)
 const { isSeat } = require('./_opp');
+const { handSizeWithoutResolving, handIndicesWithoutResolving } = require('./_hand-resolve');
 
 const CARD_NAME = 'Pollution Piranha';
 const BITE_DAMAGE = 50;
@@ -309,7 +310,7 @@ module.exports = {
       const ps = gs.players[ownerIdx];
       if (!ps) return;
 
-      if ((ps.hand || []).length === 0) {
+      if (handSizeWithoutResolving(ps) <= 0) {   // die gerade auflösende Karte zählt nicht mehr zur Hand
         engine.log('pollution_piranha_leave', {
           player: ps.username, note: 'empty_hand',
         });
@@ -319,9 +320,12 @@ module.exports = {
       // Die Wahl erst NACH dem Abgang (`nachAbgangEinmal`): `onCardLeaveZone` läuft VOR dem Umbuchen — mit der Piranha noch in der Zone zeigte der Client sie während der Wahl
       // nach ihrem Flug zur Ablage wieder (Klasse „Abgangs-Haken", scripts/checks/check-abgang-haken.js).
       const arbeit = async () => {
+      const _waehlbar = handIndicesWithoutResolving(ps);   // die gerade auflösende Karte ist nicht wählbar (der Server lehnt sie ab → Dauerfrage)
+      if (_waehlbar.length === 0) return;
       const result = await engine.promptGeneric(ownerIdx, {
         type: 'forceDiscard',
         count: 1,
+        ...(_waehlbar.length < ps.hand.length ? { eligibleIndices: _waehlbar } : {}),
         title: CARD_NAME,
         description: 'Pollution Piranha left the board — delete 1 card from your hand.',
         instruction: 'Click a card in your hand to delete it.',
@@ -332,12 +336,12 @@ module.exports = {
       let deletedIdx = -1;
       if (result && result.cardName) {
         const handIdx = result.handIndex;
-        if (handIdx != null && handIdx >= 0 && handIdx < ps.hand.length
+        if (_waehlbar.includes(handIdx)
             && ps.hand[handIdx] === result.cardName) {
           deletedIdx = handIdx;
           deletedName = result.cardName;
         } else {
-          const fallback = ps.hand.indexOf(result.cardName);
+          const fallback = _waehlbar.find(i => ps.hand[i] === result.cardName) ?? -1;
           if (fallback >= 0) { deletedIdx = fallback; deletedName = result.cardName; }
         }
       }
@@ -345,7 +349,7 @@ module.exports = {
       // happen because the prompt is non-cancellable), delete from
       // the end of hand so the effect still resolves.
       if (deletedIdx < 0 && (ps.hand || []).length > 0) {
-        deletedIdx = ps.hand.length - 1;
+        deletedIdx = _waehlbar[_waehlbar.length - 1];
         deletedName = ps.hand[deletedIdx];
       }
 

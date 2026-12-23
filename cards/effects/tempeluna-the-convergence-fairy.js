@@ -200,6 +200,17 @@ module.exports = {
     for (const fee of GRUNDFEEN) engine.grantHeroEffect(pi, heroIdx, fee);
   },
 
+  /**
+   * Abstieg (Audience with a hostile King, Open Invitation, Throne Robber …): die gewonnenen Effekte gehören Tempeluna, nicht der Basisform — sie gehen mit ihr. Die angehängten Feen lagen nur durch
+   * ihren Effekt am Helden und gehen in die Ablage (wie Xals Abilities in Support Zones). Von anderswo Gewonnenes (Night) bleibt.
+   */
+  async onDescendFrom(engine, seite, heroIdx, hero) {
+    const bleibt = new Set(hero._nightGewonnen || []);
+    const feen = engine.cardInstances.filter(c => c.counters?._tempelunaAttached && c.zone === 'support' && engine.physicalSide(c) === seite && c.heroIdx === heroIdx);
+    for (const name of new Set([...GRUNDFEEN, ...feen.map(f => f.name)])) if (!bleibt.has(name)) await engine.revokeHeroEffect(seite, heroIdx, name, 'descended');
+    for (const f of feen) await engine.actionMoveCard(f, 'discard', -1, -1, { sourceName: CARD_NAME, _ignoreCharmSchutz: true });
+  },
+
   // Ascension Bonus: „Add 1 'Fairy' Hero from your deck to your hand"
   async onAscensionBonus(engine, pi, heroIdx, heroOwner) {
     const ps = engine.gs.players[pi];
@@ -314,7 +325,7 @@ module.exports = {
         cancellable: true,
         showCard: CARD_NAME,
       });
-      const id = (typeof gewaehlt === 'string') ? gewaehlt : gewaehlt?.id;
+      const id = (typeof gewaehlt === 'string') ? gewaehlt : (gewaehlt?.optionId ?? gewaehlt?.id);
       if (!id || id === 'cancel') return false;
       wahl = id;
     }
