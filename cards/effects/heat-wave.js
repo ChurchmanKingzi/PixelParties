@@ -55,6 +55,11 @@ const CARD_NAME = 'Heat Wave';
 const DAMAGE    = 150;
 /** CPU-Bilanz: Wert eines neu angebrannten Helden (Brettskala; die Brettbewertung rechnet einen Brand-Stapel mit 15, hier etwas mehr: der Brand ist dauerhaft). */
 const HELD_BRAND_WERT = 20;
+/** Brand-Deck (Spielgestalter 23.12.2026): ein neu verbrannter GEGNERheld ist der Aufbau des Plans — 60 Schaden je Zug für den Rest des Spiels und das Ziel des
+ *  nächsten Heat Wave (150). Mit Goff + Gon (`cpuMeta.gegnerBrandFaktor`) doppelt. */
+const GEGNER_BRAND_WERT = 40;
+/** Je Karte, die ein Brand-Zieher (Luna Pele, `cpuMeta.brandZiehen`) für die neu verbrannten Ziele zieht (Kartenwert der Brettskala, wie `KARTE_RUECKFALL`). */
+const BRAND_ZUG_WERT = 20;
 
 /**
  * Is a resolved target currently Burned?
@@ -151,6 +156,7 @@ async function heissWindBild(engine, owner) {
 }
 
 module.exports = {
+  cpuMeta: { brandFlaeche: true },   // `_brand-cpu.js`: trifft schon Verbrannte mit 150 und verschont seinen Wirker (Luna Kiai verbrennt deshalb bevorzugt ihn)
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   // Im normalen Weg bleibt es bei den Broadcasts im Effekt selbst.
@@ -179,12 +185,18 @@ module.exports = {
       const ziele = [];
       let heldenGewinn = 0, heldenVerlust = 0;
       const prot = gs.firstTurnProtectedPlayer;
+      // Brand-Deck: Faktor für Gegner-Brand (Goff mit Gon), eigener Tick neutral (Luna Kiai), Ziehen je neuem Brand (Luna Pele).
+      const BC = require('./_brand-cpu');
+      const brandFaktor = BC.gegnerBrandFaktor(engine, pi);
+      const eigenNeutral = BC.eigenerBrandNeutral(engine, pi);
+      let neueBraende = 0;
       for (const t of targets) {
         const gegner = gegnerKontrolliert(engine, t, pi);
         const vorBrand = targetIsBurned(engine, t);
         const schaden = vorBrand && !(damageLocked && gegner);
         if (t.type === 'creature') {
           if (t.inst && schaden) ziele.push({ inst: t.inst, art: 'damage', amount: DAMAGE });   // nur Schaden kann toeten; ein neuer Brand zaehlt nicht
+          else if (!vorBrand && !(prot != null && t.owner === prot && pi !== prot) && targetCanBeBurned(engine, t, pi)) neueBraende++;
           continue;
         }
         const h = gs.players[t.owner]?.heroes?.[t.heroIdx];
@@ -192,10 +204,14 @@ module.exports = {
         if (prot != null && t.owner === prot && pi !== prot) continue;   // Erste-Runden-Immunitaet: unantastbar
         let v = 0;
         if (schaden && !h.statuses?.shielded) v = DAMAGE >= h.hp ? 500 + h.hp : DAMAGE;
-        else if (!vorBrand && targetCanBeBurned(engine, t, pi)) v = HELD_BRAND_WERT;
+        else if (!vorBrand && targetCanBeBurned(engine, t, pi)) {
+          neueBraende++;
+          v = gegner ? GEGNER_BRAND_WERT * brandFaktor : (eigenNeutral ? 0 : HELD_BRAND_WERT);
+        }
         if (v <= 0) continue;
         if (gegner) heldenGewinn += v; else heldenVerlust += v;
       }
+      heldenGewinn += Math.min(neueBraende, BC.brandZiehenRest(engine, pi)) * BRAND_ZUG_WERT;
       const r = KB.flaechenEntscheidung(engine, pi, {
         kartenName: CARD_NAME, quelle: { name: CARD_NAME, owner: pi, controller: pi, heroIdx: Number.isInteger(heroIdx) ? heroIdx : -1 },
         additional: KB.alsZusatzaktion(engine, module.exports, pi, heroIdx, opts),

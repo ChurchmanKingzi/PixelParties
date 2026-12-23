@@ -46,6 +46,7 @@ module.exports = {
   // Ladungsanzeige am Heldenportrait (Als Vorgabe 16.8.).
   chargesPerTurn: BURN_DRAW_CAP,
   chargeKey: USE_KEY,
+  cpuMeta: { brandZiehen: true },   // `_brand-cpu.js`: zieht je neu verbranntem Ziel (Ladungen `chargeKey`) — Heat Wave und Luna Kiai rechnen das ein
   activeIn: ['hero'],
 
   hooks: {

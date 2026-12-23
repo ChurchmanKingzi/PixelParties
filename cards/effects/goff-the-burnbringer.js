@@ -73,7 +73,12 @@ module.exports = {
   // payoff, and the +200 HP doesn't directly score in
   // evaluateState's slot-occupancy term. Always commit so the gate
   // doesn't refuse it.
-  cpuMeta: { alwaysCommit: true },
+  cpuMeta: {
+    alwaysCommit: true,
+    // `_brand-cpu.js` (Brand-Deck, Spielgestalter 23.12.2026): mit angelegtem Gon verdoppelt Goff den Brandschaden an Gegnerzielen —
+    // die Bewertung und Heat Waves Abwägung rechnen gegnerischen Brand dann doppelt.
+    gegnerBrandFaktor: (engine, inst) => (inst?.counters?.attachedHero ? 2 : 1),
+  },
 
   hooks: {
     // A07-05: der angelegte Held folgt der Kreatur in die Ablage, wenn sie ohne Schadens-Tod geht.
