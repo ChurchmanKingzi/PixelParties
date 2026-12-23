@@ -6,6 +6,7 @@
 //   node scripts/film/film.js bilder --alle 2000       Standbilder des Films alle N ms (oder --bei 12000,31500), dazu ein Übersichtsbogen; --fps 12 = schneller Probelauf
 //   node scripts/film/film.js film [--teile 3]         Film in parallelen Teilen rechnen, Ton mischen, fertige MP4 schreiben (3½ min Film auf 4 Kernen: ~50 min)
 //   node scripts/film/film.js fertig [--nurweb 1]     nur Ton neu mischen und MP4 schreiben (Bilder vom letzten Lauf); --nurweb: nur die 95-MB-Fassung; --crf 21: große Fassung kleiner
+//   node scripts/film/film.js thumbnail                Vorschaubild 1920×1080 (thumbnail.png) nach partien/<name>/thumbnail.js, z. B. für YouTube (unter 2 MB; Ecke unten rechts frei lassen)
 //   node scripts/film/film.js roh                      dieselbe Partie ohne Regie: das Spiel, wie es im Browser aussieht
 //
 // Aufbau
@@ -16,7 +17,12 @@
 //   lib/                          server-anhang.js (hängt sich per `node -r` an server.js, ändert keine Datei), aufnahme.js, uhr.js (virtuelle Uhr: jedes Bild ist
 //                                 berechnet, nicht abgefilmt), boot.js/cdp.js/render.js (Bild für Bild über chrome-headless-shell), mix.py (Ton aus public/sounds + public/music).
 //
-// Neuer Film: Ordner unter partien/ anlegen, FILM_PARTIE=<name> setzen. Alles Erzeugte liegt in FILM_DIR (Standard: <tmp>/pp-film/<name>), nie im Repo.
+//   partien/<name>/thumbnail.js   Vorschaubild (Ebenen im 640×360-Raster und Karten in voller Auflösung, siehe lib/thumbnail.js).
+//
+// Reihenfolge: aufnahme → bilder (prüfen, Drehbuch anpassen, einzelne Stellen mit --bei) → film → thumbnail. Lange Läufe im Hintergrund starten.
+// Aufnahme nicht aufheben: sie entsteht jederzeit neu aus partie.js. Meldet `bilder` „Nie ausgelöst“, hat das Spiel ein Ereignis umbenannt oder zusammengefasst → ZERLEGE in buehne/regie.js.
+//
+// Neuer Film: Ordner unter partien/ anlegen (heinz-chaos ist die Vorlage), FILM_PARTIE=<name> setzen. Alles Erzeugte liegt in FILM_DIR (Standard: <tmp>/pp-film/<name>), nie im Repo.
 // Braucht: Playwright (mit chromium_headless_shell), ffmpeg, python3 mit numpy und Pillow.
 const { spawn, spawnSync } = require('child_process'), fs = require('fs'), path = require('path'), O = require('./lib/ort');
 const befehl = process.argv[2], A = {}; process.argv.slice(3).forEach((x, i, a) => { if (x.startsWith('--')) A[x.slice(2)] = a[i + 1]; });
@@ -44,7 +50,7 @@ async function rechnen(name, extra = [], teile = 3) {   // in Teilen parallel; j
 async function rechneBilder(dir) {   // Standbilder ebenfalls in parallelen Abschnitten; der letzte Abschnitt läuft bis zum Schluss und schreibt die Filmdauer (dauer.txt) auf
   const von = +(A.von || 0), bis = +(A.bis || 1e9), ende = Math.min(bis, +(fs.existsSync(Z('dauer.txt')) && fs.readFileSync(Z('dauer.txt'), 'utf-8') || 0) || bis), n = ende < 1e9 && !A.bei ? 3 : 1, gr = i => i === n ? bis : Math.round(von + (ende - von) * i / n);
   await Promise.all(Array.from({ length: n }, (_, i) => lauf('node', [L('render.js'), '--dir', dir, ...(A.bei ? ['--at', A.bei] : ['--stills', A.alle || '2000']), ...(A.fps ? ['--fps', A.fps] : []), '--from', String(gr(i)), '--to', String(gr(i + 1))], Z(`bilder-${i}.log`))));
-  const log = fs.readFileSync(Z(`bilder-${n - 1}.log`), 'utf-8'), m = /Ende ([\d.]+) s/.exec(log); if (m && bis === 1e9 && !A.bei) fs.writeFileSync(Z('dauer.txt'), String(m[1] * 1000), { encoding: 'utf-8' }); console.log(log.split('\n').filter(l => /^(Ende|Fehler)/.test(l)).join('\n'));
+  const log = fs.readFileSync(Z(`bilder-${n - 1}.log`), 'utf-8'), m = /Ende ([\d.]+) s/.exec(log); if (m && bis === 1e9 && !A.bei) fs.writeFileSync(Z('dauer.txt'), String(m[1] * 1000), { encoding: 'utf-8' }); console.log(log.split('\n').filter(l => /^(Ende|Fehler|Nie)/.test(l)).join('\n'));
 }
 async function fertig(name, dauer, teile) {
   await lauf('python3', [L('mix.py'), Z(`${name}-${teile - 1}.mp4.json`), Z('marken.json'), String(dauer), Z(name + '.wav')]);
@@ -59,7 +65,8 @@ async function fertig(name, dauer, teile) {
   else if (befehl === 'bilder') { const dir = Z('bilder'); fs.rmSync(dir, { recursive: true, force: true }); await mitServer(() => rechneBilder(dir)); await lauf('python3', [L('bogen.py'), dir, A.spalten || '4']); }
   else if (befehl === 'film') await mitServer(() => rechnen('film', [], +(A.teile || 3)));
   else if (befehl === 'roh') await mitServer(() => rechnen('roh', ['--raw', '1'], +(A.teile || 1)));
+  else if (befehl === 'thumbnail') { await mitServer(() => lauf('node', [L('thumbnail.js'), Z('thumbnail.png')])); }
   else if (befehl === 'fertig') await fertig('film', +zeige('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', Z('film.wav')]), fs.readFileSync(Z('liste.txt'), 'utf-8').trim().split('\n').length);
   else if (befehl === 'server') { await server(); console.log(O.BASIS + '/film/buehne.html', 'läuft bis Strg+C'); }
-  else { console.log(fs.readFileSync(__filename, 'utf-8').split('\n').slice(3, 28).map(l => l.replace(/^\/\/ ?/, '')).join('\n')); process.exitCode = 1; }
+  else { console.log(fs.readFileSync(__filename, 'utf-8').split('\n').slice(3).filter((l, i, a) => a.slice(0, i + 1).every(q => q.startsWith('//'))).map(l => l.replace(/^\/\/ ?/, '')).join('\n')); process.exitCode = 1; }
 })().catch(e => { console.error(e.message); process.exit(1); });

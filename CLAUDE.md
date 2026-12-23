@@ -18,7 +18,7 @@ Direkt in `scripts/` liegt nur `build.js` (Bundles) mit `vendor/`. Alles andere 
 * `skilltest/` — Skill-Test-Lernen und -Auswertung (`skilltest-*.js`, `*-skilltest-legal.js`); End-to-End-Tests in `skilltest-e2e/`.
 * `grafik/` — Kartenkunst, Kartengenerator-Sprites, Masken, Shop-Bretter, Cursor, Logo.
 * `diagnose/` — `netbench.js`, `heapsnap-report.js`, `mail-test.js`.
-* `film/` — Film-Werkzeug (Werbevideos): `node scripts/film/film.js` spielt eine Partie (`partien/<name>/partie.js`) im echten Server, rechnet sie nach einem Drehbuch (`drehbuch.js`: Kamera, Zeitlupe, Effekte, Einblendungen) Bild für Bild und mischt den Ton; Anleitung im Kopf von `film.js`. Aufnahmen und Videos liegen außerhalb des Repos (`FILM_DIR`).
+* `film/` — Film-Werkzeug (Werbevideos): `node scripts/film/film.js` spielt eine Partie (`partien/<name>/partie.js`) im echten Server, rechnet sie nach einem Drehbuch (`drehbuch.js`: Kamera, Zeitlupe, Effekte, Einblendungen) Bild für Bild und mischt den Ton; `film.js thumbnail` malt das Vorschaubild (`thumbnail.js`). Anleitung im Kopf von `film.js`. Fasst das Spiel Animations-Ereignisse zusammen, die der Film einzeln braucht, gehören sie in `ZERLEGE` (`buehne/regie.js`). Aufnahmen und Videos liegen außerhalb des Repos (`FILM_DIR`).
 * Themenordner wie bisher: `hart/`, `retro/`, `palette/`, `pixel-emoji/`, `title-pixel/`, `value/`, `booster/`, `music/`, `sfx/`, `i18n/`, `creature-animations/`, `hero-animations/` …
 
 `test/scripts-verweise.test.js` prüft, dass jeder Verweis `scripts/<pfad>` (auch in Kommentaren und `CARD_API.md`) und jedes relative `require` in `scripts/` auf eine vorhandene Datei zeigt; nach einem Merge mit alten Pfaden nennt die Meldung den neuen Ort.
