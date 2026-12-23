@@ -35,3 +35,4 @@ gleich('Box Spider bietet unter Knight of Kings [B] keine Suche an', 'box', 0);
 gleich('Wiederbelebung: Paraseed Control hält 100 HP, Rick darf über das Maximum', 'belebt', [100, 600, 400]);
 gleich('Elven Rider reagiert auf jede besiegte Elven', 'rider', ['Elven Rider', 0]);
 gleich('Pseudonia mit gewonnenem Heinz-Effekt zählt angelegte Ausrüstung sofort', 'pseudonia', 100);
+gleich('Jungle Wall negiert das Selbstlöschen von Hell Fox', 'hellFox', ['gelöscht', 'gelöscht', 'Ablage', 'Ablage']);

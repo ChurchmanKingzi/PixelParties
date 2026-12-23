@@ -15929,6 +15929,12 @@ class GameEngine {
     return false;
   }
 
+  /** „When this Creature is defeated, delete it …" (Skript-Flag `deletesSelfOnDeath`) — ruht mit der Karte und ist negiert, wo Todes-Effekte es sind (Salt Ray, Jungle Wall). */
+  _loeschtSichBeimTod(inst) {
+    return !!loadCardEffect(inst.name)?.deletesSelfOnDeath && !this.isCardPassiveDormant(inst)
+      && !require('./_jungle-shared').wallSperrtTod(this, inst, { instId: inst.id, controller: inst.controller ?? inst.owner });
+  }
+
   /** Eine Brettkarte `inst` liegt jetzt als LETZTE Karte auf der Hand von `ps` (Bounce, Homecoming …): ihr Skript darf Sperren auf die Handkopie übertragen (`beimRueckgangInHand`). */
   _sperrenAufHand(ps, inst) {
     const idx = (ps?.hand?.length || 0) - 1;
@@ -17102,7 +17108,7 @@ class GameEngine {
       // Diff-Animator schickt sie gleich darauf noch einmal weiter.
       // Genau das stand in Als Protokoll: zwei „Start"-Zeilen fuer
       // dieselbe Karte, 26 ms auseinander.
-      const _selbstLoeschend = !!loadCardEffect(targetCard.name)?.deletesSelfOnDeath && !this.isCardPassiveDormant(targetCard) && !targetCard._todEffekteGesperrt;   // W8: das Selbstlöschen ruht bei Frost/Betäubung/Negation (Hell Fox, Cute Hydra)
+      const _selbstLoeschend = this._loeschtSichBeimTod(targetCard);   // W8: das Selbstlöschen ruht bei Frost/Betäubung/Negation (Hell Fox, Cute Hydra)
       // Ghazma: besiegte Kreaturen werden geloescht (Umleitung ueber `_redirectToDeleted`).
       // D2: in einer Zerstoerungsschleife (`beginDestroyScope`) einmal VOR der ersten Zerstoerung ausgewertet — die Ersatz-Karte (Ankhota, Root …) darf mitfallen, ohne die Rest-Reihenfolge zu aendern.
       if (isCreatureTarget && !_selbstLoeschend && (opts.loeschend || (typeof this._destroyScope?.geloeschtVorab === 'boolean' ? this._destroyScope.geloeschtVorab : this._gefalleneKreaturenGeloescht()) || this.areaLoeschtKreatur(targetCard))) {
@@ -67350,7 +67356,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const _ghazmaLoescht = ((typeof e._geloeschtVorab === 'boolean') ? e._geloeschtVorab : this._gefalleneKreaturenGeloescht()) || this.areaLoeschtKreatur(e.inst);   // Bottomless Sand Hole (Area): nie ein Mitfallen, also nicht vorab gestempelt
       delete e._geloeschtVorab;   // gilt nur fuer DIESEN Tod (ein wiederverwendeter Eintrag bekommt beim naechsten Durchgang einen frischen Wert)
       if (_ghazmaLoescht && this._wurzelAktiv()) this._wurzelNebel(e.inst.owner, e.inst.heroIdx, e.inst.zoneSlot);   // Root: schwarzer Nebel
-      const _eigenLoeschend = (!!loadCardEffect(e.inst.name)?.deletesSelfOnDeath && !this.isCardPassiveDormant(e.inst) && !e.inst._todEffekteGesperrt) || _ghazmaLoescht;   // W8
+      const _eigenLoeschend = this._loeschtSichBeimTod(e.inst) || _ghazmaLoescht;   // W8
       // ★ D1 (Baustein-Phase, G12 E1): der Schadenstod IST ein „would be sent to the discard pile". Karten, die das ersetzen (The Bonegrinder: Skelett loeschen und 1 ziehen;
       // Vacarn: besiegte Kreaturen seiner Support Zones werden geloescht), hoeren im Zerstoerungsweg auf `onCardLeaveZone` (`toZone: 'discard'`, setzen `_redirectToDeleted`);
       // hier gibt es dafuer nur `_onlyCard`. Darum meldet der Tod vor dem Ablegen `onCreatureWouldBeDiscarded` (gleiche Felder wie dort) und liest die Marke aus.

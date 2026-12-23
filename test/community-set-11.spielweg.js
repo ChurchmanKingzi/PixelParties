@@ -112,6 +112,16 @@ const SZENEN = {
     const R = 'Elven Rider', A = 'Elven Archer', g = await game({ hand: [R, R, R], heroes: [{ abil: [['Summoning Magic']], sup: [A] }] }, { heroes: [{ sup: [A, A, A] }] }, { phase: 2, active: 1 });
     g.on(/Archer/, 'equip-0-0-0', { always: true }); g.on(/Rider/, 'yes', { always: true }); for (let i = 0; i < 3; i++) await g.creature(1, 0, i); return [sup(g, 0, 0)[0], g.ps[0].hand.filter(x => x === R).length];
   },
+  // Salt Ray und Jungle Wall negieren auch das Selbstlöschen („when defeated, delete it“): Hell Fox landet in der Ablage.
+  hellFox: async () => {
+    const e = [], N = 'Hell Fox';
+    for (const w of ['', 'Jungle Wall']) for (const weg of [0, 1]) {
+      const g = await game({ deck: ['Bird'], heroes: [{ sup: [w, N] }] }, {}, { phase: 2 }), i = g.inst(0, 0, 1);
+      await g.run(weg ? g.e.actionDestroyCard({ name: 'x', owner: 1 }, i) : g.e.actionDealCreatureDamage({ name: 'x', owner: 1 }, i, 500, 'other', { sourceOwner: 1 })); await g.settle();
+      e.push(g.ps[0].deletedPile.includes(N) ? 'gelöscht' : g.ps[0].discardPile.includes(N) ? 'Ablage' : '?');
+    }
+    return e;
+  },
   // Gewinnt Pseudonia den Effekt von Future Tech Mecha Pilot Heinz, zählt schon angelegte Ausrüstung sofort (+100 HP).
   pseudonia: async () => {
     const g = await game({ hand: ['Pocket Catapult'], gold: 30, heroes: ['Pseudonia, the Skill Devourer', 'Future Tech Mecha Pilot Heinz'] }, {}, { phase: 2 }), h = g.ps[0].heroes[0]; g.on(/Pseudonia/, 'yes');
