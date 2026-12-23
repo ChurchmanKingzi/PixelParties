@@ -4,7 +4,8 @@
 //
 //   node scripts/film/film.js aufnahme                 Partie im echten Server + Client spielen und alle Ereignisse mitschreiben (~2 min)
 //   node scripts/film/film.js bilder --alle 2000       Standbilder des Films alle N ms (oder --bei 12000,31500), dazu ein Übersichtsbogen
-//   node scripts/film/film.js film [--teile 3]         Film in parallelen Teilen rechnen, Ton mischen, fertige MP4 schreiben (~15 min)
+//   node scripts/film/film.js film [--teile 3]         Film in parallelen Teilen rechnen, Ton mischen, fertige MP4 schreiben (3½ min Film auf 4 Kernen: ~50 min)
+//   node scripts/film/film.js fertig [--nurweb 1]     nur Ton neu mischen und MP4 schreiben (Bilder vom letzten Lauf); --nurweb: nur die 95-MB-Fassung
 //   node scripts/film/film.js roh                      dieselbe Partie ohne Regie: das Spiel, wie es im Browser aussieht
 //
 // Aufbau
@@ -47,14 +48,18 @@ async function rechneBilder(dir) {   // Standbilder ebenfalls in parallelen Absc
 }
 async function fertig(name, dauer, teile) {
   await lauf('python3', [L('mix.py'), Z(`${name}-${teile - 1}.mp4.json`), Z('marken.json'), String(dauer), Z(name + '.wav')]);
-  const kodiere = (crf, ziel, ab) => lauf('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', Z('liste.txt'), '-i', Z(name + '.wav'), '-c:v', 'libx264', '-preset', 'medium', '-crf', crf, '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-vf', 'scale=out_color_matrix=bt709', '-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', ab, '-movflags', '+faststart', ziel]);
-  await Promise.all([kodiere('18', Z(`pixel-parties-${name}.mp4`), '256k'), kodiere('25', Z(`pixel-parties-${name}-web.mp4`), '192k')]); console.log('Fertig:', Z(`pixel-parties-${name}.mp4`), Z(`pixel-parties-${name}-web.mp4`));
+  const web = Math.floor(95 * 8e3 / dauer - 160) + 'k';   // Web-Fassung: in zwei Durchgängen auf höchstens 95 MB
+  const kodiere = (guete, ziel, ton) => lauf('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', Z('liste.txt'), '-i', Z(name + '.wav'), '-c:v', 'libx264', '-preset', 'medium', ...guete, '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-vf', 'scale=out_color_matrix=bt709', ...(ton ? ['-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', ton, '-movflags', '+faststart'] : ['-an', '-f', 'null']), ziel]);
+  const pass = n => ['-b:v', web, '-pass', String(n), '-passlogfile', Z(name + '-pass')];
+  const voll = async () => { if (!A.nurweb) await kodiere(['-crf', '19'], Z(`pixel-parties-${name}.mp4`), '256k'); }, klein = async () => { await kodiere(pass(1), '-'); await kodiere(pass(2), Z(`pixel-parties-${name}-web.mp4`), '160k'); };
+  await Promise.all([voll(), klein()]); console.log('Fertig:', Z(`pixel-parties-${name}.mp4`), Z(`pixel-parties-${name}-web.mp4`));
 }
 (async () => {
   if (befehl === 'aufnahme') { await mitServer(() => lauf('node', [L('aufnahme.js')])); protokoll(); }
   else if (befehl === 'bilder') { const dir = Z('bilder'); fs.rmSync(dir, { recursive: true, force: true }); await mitServer(() => rechneBilder(dir)); await lauf('python3', [L('bogen.py'), dir, A.spalten || '4']); }
   else if (befehl === 'film') await mitServer(() => rechnen('film', [], +(A.teile || 3)));
   else if (befehl === 'roh') await mitServer(() => rechnen('roh', ['--raw', '1'], +(A.teile || 1)));
+  else if (befehl === 'fertig') await fertig('film', +zeige('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', Z('film.wav')]), fs.readFileSync(Z('liste.txt'), 'utf-8').trim().split('\n').length);
   else if (befehl === 'server') { await server(); console.log(O.BASIS + '/film/buehne.html', 'läuft bis Strg+C'); }
   else { console.log(fs.readFileSync(__filename, 'utf-8').split('\n').slice(3, 28).map(l => l.replace(/^\/\/ ?/, '')).join('\n')); process.exitCode = 1; }
 })().catch(e => { console.error(e.message); process.exit(1); });
