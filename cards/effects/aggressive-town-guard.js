@@ -6,21 +6,22 @@
 //  per turn: deal 50 damage to any target.
 // ═══════════════════════════════════════════
 
-// Schlag-Bilder (Faust + Klang am Client, `punch_impact`). Auch der Weg der Engine bei einer NEGATION (`spellVisual`, CARD_API v1182):
+// Schlaghagel (Client `app-fx-135.jsx`): die Figur der Wache läuft selbst zum Ziel, sechs schnelle Schläge, dann eine Riesenfaust. `SCHLAG_MS` = Einschlag der Riesenfaust (`T.EIN` dort):
+// erst dann fällt der Schaden. Ohne Figur zeigt der Client zum selben Zeitpunkt die alte Faust.
+const SCHLAG_MS = 1800;
+// Auch der Weg der Engine bei einer NEGATION (`spellVisual`, CARD_API v1182):
 // wehrt z.B. Divine Gift of the Guardian den Schlag ab, laeuft der Effekt-Rumpf nie — ohne `spellVisual` spielte die Engine dann das
 // allgemeine Summoning-Geschoss statt des Schlags (und keinen Schlagklang).
-async function schlagBilder(engine, ziele) {
-  for (const t of ziele || []) {
-    if (!t) continue;
-    engine._broadcastEvent('punch_impact', {
-      owner: t.owner, heroIdx: t.heroIdx, zoneSlot: t.type === 'hero' ? -1 : (t.slotIdx ?? -1),
-    });
-  }
-  await engine._delay(400);
+// `quelle`: Platz der Wache auf dem Brett (Brettseite, nicht Kontrolleur).
+async function schlagBilder(engine, quelle, ziele) {
+  const targets = (ziele || []).filter(Boolean).map(t => ({ owner: t.owner, heroIdx: t.heroIdx, zoneSlot: t.type === 'hero' ? -1 : (t.slotIdx ?? -1) }));
+  if (!targets.length) return;
+  engine._broadcastEvent('play_guard_rush', { sourceOwner: quelle.owner, sourceHeroIdx: quelle.heroIdx, sourceZoneSlot: quelle.zoneSlot, targets, schlagMs: SCHLAG_MS });
+  await engine._delay(SCHLAG_MS + 40);
 }
 
 module.exports = {
-  spellVisual: async (engine, info) => { await schlagBilder(engine, info.targets); },
+  spellVisual: async (engine, info) => { await schlagBilder(engine, { owner: info.heroOwner ?? info.owner, heroIdx: info.heroIdx, zoneSlot: info.zoneSlot ?? -1 }, info.targets); },
 
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
@@ -59,8 +60,8 @@ module.exports = {
 
     if (!target) return false;
 
-    // Punch impact animation
-    await schlagBilder(engine, [target]);
+    // Schlaghagel; der Schaden fällt mit der Riesenfaust
+    await schlagBilder(engine, { owner: ctx.cardHeroOwner ?? pi, heroIdx, zoneSlot: ctx.card?.zoneSlot ?? -1 }, [target]);
 
     // Deal damage
     if (target.type === 'hero') {
