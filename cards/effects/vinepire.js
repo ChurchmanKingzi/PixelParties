@@ -83,7 +83,7 @@ function _spellSessionId(log) {
   return id;
 }
 
-function _resetIfNewSpell(vinepireInst, gs) {
+function _resetIfNewSpell(vinepireInst, gs, rahmen) {
   // Pro Zauber eine Sitzungsmarke. Die Engine setzt `gs._spellDamageLog
   // = []` zu Beginn jedes Spell-/Attack-Casts (server.js doPlaySpell) —
   // ein frisches Array heisst frischer Zauber, auch wenn der vorige
@@ -108,9 +108,10 @@ function _resetIfNewSpell(vinepireInst, gs) {
   //
   // ALLGEMEIN: in `inst.counters` gehoeren nur primitive Werte. Alles
   // dort wird bei jedem Snapshot JSON-serialisiert.
+  // Eine Reaction/Surprise des Wirts hat kein eigenes Protokoll: dort steht ihr Auflösungs-Rahmen für den Guss.
   const log = gs._spellDamageLog;
-  if (!log) return false;
-  const sid = _spellSessionId(log);
+  if (!log && !rahmen) return false;
+  const sid = rahmen ? `rx${rahmen.nr}` : _spellSessionId(log);
   if (vinepireInst.counters._vinepireSpellRef !== sid) {
     vinepireInst.counters._vinepireSpellRef = sid;
     vinepireInst.counters._vinepirePendingHeal = 0;
@@ -161,7 +162,7 @@ module.exports = {
       const engine = ctx._engine;
       const gs     = engine?.gs;
       if (!gs) return;
-      if (!_resetIfNewSpell(inst, gs)) return; // Not in a spell context.
+      if (!_resetIfNewSpell(inst, gs, engine._rxRahmenFuer?.(ctx.source))) return; // Not in a spell context.
       if (!_isAttackOrSpellType(ctx.type)) return;
       if (!_isFromHostHero(ctx.source, inst)) return;
       if (!_isOpponentHero(ctx.target, inst, gs)) return;
@@ -179,8 +180,9 @@ module.exports = {
       const engine = ctx._engine;
       const gs     = engine?.gs;
       if (!gs) return;
-      if (!_resetIfNewSpell(inst, gs)) return;
       const entries = ctx.entries || [];
+      const eigener = entries.find(e => _isFromHostHero(e.source, inst));
+      if (!_resetIfNewSpell(inst, gs, eigener && engine._rxRahmenFuer?.(eigener.source))) return;
       for (const e of entries) {
         if (!_isAttackOrSpellType(e.type)) continue;
         if (!_isFromHostHero(e.source, inst)) continue;

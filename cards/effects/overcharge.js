@@ -163,7 +163,7 @@ function zulaessigeZiele(engine, pi) {
           c.zone === 'support' && c.name === name
           && c.heroIdx === hi && c.zoneSlot === si
           && !c.faceDown && engine.physicalSide(c) === seite)) {
-          const kandidaten = aufwertungenImDeck(engine, pi, seite, hi, kosten(cd));
+          const kandidaten = aufwertungenImDeck(engine, pi, seite, hi, kosten(engine.getEffectiveCardData(inst) || cd));   // Race Boat Captain: 4 statt 12
           if (kandidaten.length === 0) continue;     // ★ Als Vorgabe
           out.push({ seite, heroIdx: hi, slotIdx: si, cardName: name, inst, hero, kandidaten });
         }
@@ -262,7 +262,7 @@ module.exports = {
         }
 
         const { seite, heroIdx, slotIdx, cardName: altName, inst: altInst, hero } = gewaehlt;
-        const altKosten = kosten(engine._getCardDB()[altName]);
+        const altKosten = kosten(engine.getEffectiveCardData(altInst) || engine._getCardDB()[altName]);
 
         // ── 2) Ausruestung waehlen, die kommen soll ─────────────────
         // Der Klick hier IST die Zusage — es folgt kein weiterer

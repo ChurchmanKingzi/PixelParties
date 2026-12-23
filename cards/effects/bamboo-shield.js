@@ -66,6 +66,8 @@ function hasRevealedCopy(ps) {
   return false;
 }
 
+const STATUS_QUELLEN = new Set(['Burn', 'Poison', 'Bleed']);
+
 function angebotVergessen(ctx) { const gs = ctx._engine.gs; if (gs._bsPromptedFor) delete gs._bsPromptedFor; }
 
 module.exports = {
@@ -148,10 +150,11 @@ module.exports = {
   // ── Per-hero fallback (direct hero damage paths) ─────────────────
   isPreDamageReaction: true,
 
-  preDamageCondition(gs, ownerIdx /*, engine, target, heroIdx, source, amount, type */) {
+  preDamageCondition(gs, ownerIdx, _engine, _target, _heroIdx, source) {
     if (_alreadyPrompted(gs, ownerIdx)) return false;
     if (_hoptUsed(gs, ownerIdx)) return false;
-    _markPrompted(gs, ownerIdx);
+    // Statusschaden: jeder Tick ist sein eigener Schaden — für den nächsten Hero wird wieder gefragt.
+    if (!STATUS_QUELLEN.has(source?.name)) _markPrompted(gs, ownerIdx);
     return true;
   },
 

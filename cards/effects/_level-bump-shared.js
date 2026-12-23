@@ -111,6 +111,7 @@ async function stufeErhoehen(engine, chain, targetIndex, opts = {}) {
  */
 function kostetteAktion(engine, link, loadCardEffect, hasCardType) {
   if (!link?.isInitialCard || link.isPlacement) return false;
+  if (typeof link.aktionBezahlt === 'boolean') return link.aktionBezahlt;   // „as if you played it from your hand" (Friedhelm: ja, Tushu: Zusatzaktion)
   if (link.cardType === 'Ability') return !!loadCardEffect(link.cardName)?.actionCost;
   const cd = engine._getCardDB()[link.cardName];
   if (!cd) return false;

@@ -110,6 +110,7 @@ module.exports = {
       // hand — opponents recovering their own cards must not fire our
       // Staff. (`cardOwner` already accounts for charm/steal.)
       if (ctx.playerIdx !== ctx.cardOwner) return;
+      if ((ctx.fromOwnerIdx ?? ctx.playerIdx) !== ctx.playerIdx) return;   // „from YOUR discard pile"
 
       const engine = ctx._engine;
       const gs     = engine.gs;

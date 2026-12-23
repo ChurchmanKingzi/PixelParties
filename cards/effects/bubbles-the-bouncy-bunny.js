@@ -232,6 +232,7 @@ module.exports = {
         if (!bestaetigt || bestaetigt.cancelled) continue;
 
         entry.cancelled = true;
+        entry._umgeleitet = true;
 
         engine._broadcastEvent('play_zone_animation', {
           type: 'shield_bubble', owner: feld, heroIdx, zoneSlot: -1,

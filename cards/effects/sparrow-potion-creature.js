@@ -31,7 +31,7 @@ module.exports = {
     if (!name) return false;
     const pi = inst.controller ?? inst.owner;
     if (!potionSpielbar(engine, pi, name)) return false;
-    const r = await loeseAus(engine, pi, name, { ohneSparrow: true });   // die Karte IST schon die Kreatur - nichts zu beschwoeren
+    const r = await loeseAus(engine, pi, name, { ohneSparrow: true, zaehltNicht: true });   // die Karte IST schon die Kreatur - nichts zu beschwoeren
     engine.sync();
     return !!r;   // gefizzelt (kein Ziel mehr, Abbruch der Zielwahl) = nichts verbraucht
   },

@@ -320,7 +320,9 @@ module.exports = {
       // Die Wahl erst NACH dem Abgang (`nachAbgangEinmal`): `onCardLeaveZone` läuft VOR dem Umbuchen — mit der Piranha noch in der Zone zeigte der Client sie während der Wahl
       // nach ihrem Flug zur Ablage wieder (Klasse „Abgangs-Haken", scripts/checks/check-abgang-haken.js).
       const arbeit = async () => {
-      const _waehlbar = handIndicesWithoutResolving(ps);   // die gerade auflösende Karte ist nicht wählbar (der Server lehnt sie ab → Dauerfrage)
+      // Geht die Piranha auf die Hand zurück, zählt sie selbst nicht: sie ist nicht wählbar (Spielgestalter 23.12.2026); wie bei leerer Hand entfällt das Löschen, wenn sonst nichts da ist.
+      const _selbst = self?.zone === 'hand' ? (ps.hand || []).findIndex((n, i) => n === self.name && engine._findHandInstanceAt(ownerIdx, i)?.id === self.id) : -1;
+      const _waehlbar = handIndicesWithoutResolving(ps).filter(i => i !== _selbst);   // die gerade auflösende Karte ist nicht wählbar (der Server lehnt sie ab → Dauerfrage)
       if (_waehlbar.length === 0) return;
       const result = await engine.promptGeneric(ownerIdx, {
         type: 'forceDiscard',

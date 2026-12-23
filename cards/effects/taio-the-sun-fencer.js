@@ -266,7 +266,7 @@ function _hasHighCostArtifactEquipped(engine, ownerIdx, heroIdx) {
     if (engine.physicalSide(inst) !== ownerIdx) continue;
     if (inst.faceDown) continue;
     if (!engine.isEquipInZone(inst.name, inst)) continue;
-    const cd = cardDB[inst.name];
+    const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];   // Race Boat Captain: 4 statt 12
     if ((cd?.cost || 0) >= COST_THRESHOLD) return true;
   }
   return false;

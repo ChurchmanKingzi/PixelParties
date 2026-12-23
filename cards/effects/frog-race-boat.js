@@ -67,6 +67,14 @@ module.exports = {
       if (bonus > 0) ctx.modifyAmount(bonus);
     },
 
+    /** True Damage (Rockfall, Surefire Shot …): „cannot be reduced or negated" verbietet nur Senkungen, der Bonus erhöht (wie Cheering Rabbit). */
+    beforeTrueDamage: async (ctx) => {
+      const t = RB.traeger(ctx);
+      if (!t) return;
+      const bonus = bonusFuerEinzeltreffer(ctx, t, ctx.source, ctx.type, ctx.amount);
+      if (bonus > 0) ctx.modifyAmount(bonus);
+    },
+
     /** Creature-Ziel: nur ein Batch mit GENAU einem Eintrag ist ein Einzelziel. */
     beforeCreatureDamageBatch: async (ctx) => {
       const t = RB.traeger(ctx);

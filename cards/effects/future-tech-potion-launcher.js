@@ -39,6 +39,8 @@
 const { zaehleInAblage, waehleAusNamen } = require('./_future-tech-shared');
 const { loesePotionAus, verbrauchePotion, potionBleibtLiegen } = require('./_potion-shared');
 
+const { spieleOderLoesche, istAnderePotionDeckKarte } = require('./_potion-deck-play-shared');
+
 const CARD_NAME = 'Future Tech Potion Launcher';
 
 module.exports = {
@@ -65,7 +67,8 @@ module.exports = {
     const pi = ctx.cardOwner ?? (inst.controller ?? inst.owner);   // Styx 28.9.: „you" = Kontrolleur
     const ps = gs.players[pi];
     if (!ps || (ps.potionDeck || []).length === 0) return false;
-    if (engine.arePotionsLockedFor?.(pi)) return false;
+    // Potion-Sperre: nur wenn der Stapel überhaupt andere Karten enthält (Chaos-Diamond, Kerthwack, Pinta) — die sind keine Potions.
+    if (engine.arePotionsLockedFor?.(pi) && !ps.potionDeck.some(n => istAnderePotionDeckKarte(engine, n))) return false;
     return zaehleInAblage(gs, pi, CARD_NAME) > 0;
   },
 
@@ -97,6 +100,15 @@ module.exports = {
       cancellable: false,
     });
     if (!name) return false;
+
+    // Keine Potion (Chaos-Diamond, Kerthwack, Pinta): wie aus der Hand spielen, mit Kosten (Spielgestalter 23.12.2026).
+    if (istAnderePotionDeckKarte(engine, name)) {
+      const gespielt = await spieleOderLoesche(engine, pi, name, { source: CARD_NAME });
+      engine.shuffleDeck(pi, 'potion');
+      engine.log('ft_potion_launcher', { player: ps.username, potion: name, looked: oben.length, resolved: gespielt });
+      engine.sync();
+      return true;
+    }
 
     // Die gewaehlte Karte verlaesst den Trankstapel, der Rest bleibt
     // liegen und wird gleich gemischt.

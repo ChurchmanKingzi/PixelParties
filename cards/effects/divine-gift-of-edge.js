@@ -132,6 +132,7 @@ async function doSideDeckPick(engine, pi, { cancellable }) {
 module.exports = {
   // Hand-Sperre/Such-Sperre: der ganze Nutzen ist ein Zugang zur Hand — Handkarte dann nicht spielbar (`engine._cardBlockedBySearchLock`).
   blockedBySearchLock: true,
+  leererStapelSperrt: false,   // sucht im Side Deck
   isReaction: true,
   proactivePlay: true,
   inherentAction: true,

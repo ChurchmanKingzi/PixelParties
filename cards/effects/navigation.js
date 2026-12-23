@@ -14,6 +14,8 @@
 //  first pick only copies of that card remain.
 // ═══════════════════════════════════════════
 
+const { baseCardName, sameCardName } = require('./_hooks');
+
 module.exports = {
   activeIn: ['ability'],
   freeActivation: true,
@@ -27,7 +29,8 @@ module.exports = {
     // Count card occurrences in hand
     const counts = {};
     for (const cn of (ps.hand || [])) {
-      counts[cn] = (counts[cn] || 0) + 1;
+      const k = baseCardName(cn);   // [B]/[W] sind dieselbe Karte
+      counts[k] = (counts[k] || 0) + 1;
     }
     // Need at least one card with enough copies AND cards in deck
     if (!Object.values(counts).some(c => c >= requiredCopies)) return false;
@@ -48,7 +51,8 @@ module.exports = {
     // Build set of card names with enough copies
     const counts = {};
     for (const cn of (ps.hand || [])) {
-      counts[cn] = (counts[cn] || 0) + 1;
+      const k = baseCardName(cn);   // [B]/[W] sind dieselbe Karte
+      counts[k] = (counts[k] || 0) + 1;
     }
     const eligibleNames = new Set(
       Object.entries(counts)
@@ -68,9 +72,9 @@ module.exports = {
       for (let idx = 0; idx < ps.hand.length; idx++) {
         const cn = ps.hand[idx];
         if (chosenCardName) {
-          if (cn === chosenCardName) eligibleIndices.push(idx);
+          if (sameCardName(cn, chosenCardName)) eligibleIndices.push(idx);
         } else {
-          if (eligibleNames.has(cn)) eligibleIndices.push(idx);
+          if (eligibleNames.has(baseCardName(cn))) eligibleIndices.push(idx);
         }
       }
 

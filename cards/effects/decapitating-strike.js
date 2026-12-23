@@ -74,7 +74,7 @@ module.exports = {
     return target.hp <= SCHWELLE;
   },
 
-  async afterDamageResolve(engine, pi, target, targetHeroIdx, source, amount, type) {
+  async afterDamageResolve(engine, pi, target, targetHeroIdx, source, amount, type, opts) {
     const owner = engine._findHeroOwner(target);
     if (owner < 0) return;
     if (!target?.name || target.hp <= 0) return;
@@ -86,7 +86,7 @@ module.exports = {
     // W66a (Al, 23.10.2026: Effekt-Schutz gegen JEDE Form von „defeat"): `engine.actionDefeat` mit `wirkungsSchutz` — Zielschutz, Anti Magic, Charmed,
     // Submerged, Versteinerung, Quellen-Immunität zusätzlich zu Resistance/Spell-Schild/„would be defeated"-Reaktionen. Schadens-Schutz gilt nicht (kein Schaden).
     await engine.actionDefeat(
-      { name: CARD_NAME, owner: pi, controller: pi },
+      { name: CARD_NAME, owner: pi, controller: pi, ...(opts?._wirker || {}) },   // der wirkende Held besiegt das Ziel (Idej Sword - Kunagi …)
       target,
       { sourceOwner: pi, reason: CARD_NAME, damageType: 'attack', wirkungsSchutz: true },
     );
@@ -112,14 +112,14 @@ module.exports = {
     return rest <= SCHWELLE;
   },
 
-  async afterCreatureDamageResolve(engine, pi, inst, source, amount, type) {
+  async afterCreatureDamageResolve(engine, pi, inst, source, amount, type, opts) {
     if (!inst || inst.zone !== 'support') return;
     // ★ Physische Seite: eine uebernommene Kreatur steht auf der Seite
     // ihres Kontrolleurs.
     const seite = engine.physicalSide ? engine.physicalSide(inst) : (inst.controller ?? inst.owner);
     await schlag(engine, seite, inst.heroIdx, inst.zoneSlot);
     await engine.actionDestroyCard(
-      { name: CARD_NAME, owner: pi, controller: pi },
+      { name: CARD_NAME, owner: pi, controller: pi, ...(opts?._wirker || {}) },
       inst,
       { sourceOwner: pi, sourceName: CARD_NAME, fireCreatureDeath: true },
     );

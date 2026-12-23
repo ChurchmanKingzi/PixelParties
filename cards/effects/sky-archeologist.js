@@ -35,6 +35,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { kapitaenPreis } = require('./_race-boat-shared');
 const { makeDiscardCostSummon } = require('./_extra-summon-shared');
 const { oberste, haltenImZentrum, gibFrei, obenOderUnten, cpuBehaeltOben } = require('./_deck-top-shared');
 const { spielweg, spieleKostenlos, fizzleOhnePlatz } = require('./_free-artifact-shared');
@@ -45,7 +46,7 @@ const DIG_MS = 800;          // Länge bis zum Fund (deckt sich mit `sky_dig` im
 
 const kosten = makeDiscardCostSummon({
   cardName: CARD_NAME,
-  eligible: (engine, pi, name, handIdx, cd) => hasCardType(cd, 'Artifact') && (cd.cost || 0) >= MIN_COST,
+  eligible: (engine, pi, name, handIdx, cd) => hasCardType(cd, 'Artifact') && kapitaenPreis(engine, pi, name, cd.cost || 0) >= MIN_COST,   // Race Boat Captain: Boote auf der Hand kosten 4
   description: `Discard an Artifact with a Cost of ${MIN_COST} or more to summon ${CARD_NAME} as an additional Action.`,
 });
 

@@ -79,7 +79,9 @@ module.exports = {
   // player's hand), so we only need to gate on "is this a Bomblebee?".
   postSummonReactionCondition(gs, summoningPi, engine, summonedInst) {
     if (!summonedInst) return false;
-    return BOMBLEBEE_NAMES.has(summonedInst.name);
+    if (!BOMBLEBEE_NAMES.has(summonedInst.name)) return false;
+    // „as additional Actions": darf der Hero keine (Zusatz-)Aktion ausführen, wird die Karte nicht angeboten.
+    return !require('./_summon-eligibility').heroActionLocked(engine, summoningPi, summonedInst.heroIdx, engine.physicalSide(summonedInst));
   },
 
   async postSummonReactionResolve(engine, pi, triggerInst) {
@@ -125,6 +127,7 @@ module.exports = {
         // W16c (A05-05): "Summon ..." (nicht "place") - die Stufe des Helden gilt weiter (Al, Q25); nur die AKTION entfaellt.
         .filter(n => { const cd = engine._getCardDB()[n]; return !cd || engine.heroMeetsLevelReq(feld, hostHeroIdx, cd, { levelSourcePi: pi }); });
       if (candidates.length === 0) break;
+      if (require('./_summon-eligibility').heroActionLocked(engine, pi, hostHeroIdx, feld)) break;
 
       // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Beschwoerungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): die Zone je Bomblebee —
       // frei oder, mit Alice-Teilung, die Zone einer GLEICHNAMIGEN Bomblebee (geteilte zuerst; `engine.ersteBeschwoerZone`).
@@ -168,7 +171,7 @@ module.exports = {
       const summonRes = await engine.summonCreatureWithHooks(
         chosenName, feld, hostHeroIdx, slot,
         {
-          fromHand: true,
+          fromHand: true, alsZusatzaktion: true,
           ...(feld !== pi ? { controller: pi } : {}),
           // Skip the post-summon reaction window for these re-summons —
           // the engine helper already guards reentrancy, but this is an

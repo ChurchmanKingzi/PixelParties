@@ -95,6 +95,7 @@ function _eligibleDestinations(engine, pi, cardName) {
     if (!engine.heroMeetsLevelReq(physOwner, hi, cd)) continue;
     // Z6 (A06-34): "as additional Actions" - Beschwoerungssperre und Aktionssperre des Helden gelten (`_summon-eligibility`).
     if (!canHeroSummon(engine, pi, hi, cd, { alsAktion: true, physOwner })) continue;
+    if (!engine.isCreatureSummonable(cardName, physOwner, hi)) continue;   // eigene Bedingung der Creature (Oblivious Oni: 5 Namen in der Ablage)
     // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Beschwoerungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): freie Zonen UND — mit
     // Alice-Teilung des Beschwoerers — die Zone einer GLEICHNAMIGEN Creature (`engine.beschwoerZonenFuer`).
     for (const zz of engine.beschwoerZonenFuer(pi, cardName, { seite: physOwner, heroIdx: hi, nurBasis: true, namedHeroesOnly: true })) {
@@ -150,6 +151,16 @@ function _totalUsableSummonZones(engine, pi, eligibleNames) {
   return n;
 }
 
+/**
+ * „Immediately end your turn afterwards." — erst wenn der ÄUSSERSTE Tengu fertig ist (ein mitbeschworener zweiter Tengu beendet den Zug nicht vor den übrigen Creatures).
+ * Mitten in einem Spell/Attack (Unholy Combination, Forceful Revival) schluckt `advanceToPhase` den Sprung: dann über den Reiter `_spellEndsTurn`, den der Guss am Ende einlöst.
+ */
+async function _zugEnde(engine, pi) {
+  if ((engine._tenguTiefe || 0) > 0) return;
+  if ((engine.gs._spellResolutionDepth || 0) > 0 && engine.gs.activePlayer === pi) { engine.gs._spellEndsTurn = true; return; }
+  await engine.advanceToPhase(pi, PHASES.END);
+}
+
 module.exports = {
   selfDeleteOnExternalDiscard: true,
   activeIn: ['support'],
@@ -193,7 +204,7 @@ module.exports = {
         engine.log('rebelliokai_terror_tengu_fizzle', {
           player: ps.username, reason: 'no_eligible_discard_summons',
         });
-        await engine.advanceToPhase(pi, PHASES.END);
+        await _zugEnde(engine, pi);
         return;
       }
 
@@ -211,7 +222,7 @@ module.exports = {
         engine.log('rebelliokai_terror_tengu_fizzle', {
           player: ps.username, reason: 'no_free_summon_zones',
         });
-        await engine.advanceToPhase(pi, PHASES.END);   // Als Ruling (Al 26.10.): auch ohne Beschwörung endet der Zug
+        await _zugEnde(engine, pi);   // Als Ruling (Al 26.10.): auch ohne Beschwörung endet der Zug
         return;
       }
 
@@ -248,71 +259,67 @@ module.exports = {
       // each iteration — earlier summons consume slots and may have
       // taken the only valid one for a later pick. If 0 → skip; if
       // 1 → auto; if 2+ → prompt the player to pick the exact slot.
-      let summonsLanded = 0;
+      // Erst ALLES wählen (Karten und Plätze), dann alle auf einmal beschwören (Spielgestalter 23.12.2026): die Bedingungen gelten zum Zeitpunkt der Wahl.
+      const plan = [];
       for (const name of chosen) {
-        if (!isRebelliokaiCreature(name, engine)) continue;
-        const dIdx = (ps.discardPile || []).indexOf(name);
-        if (dIdx < 0) continue;
-
-        const eligibleDests = _eligibleDestinations(engine, pi, name);
-        if (eligibleDests.length === 0) continue;
-
-        let dest;
-        if (eligibleDests.length === 1) {
-          dest = eligibleDests[0];
-        } else {
-          // Build a zonePick prompt. The frontend renders these as
-          // clickable Support Zones — one option per (hero, slot)
-          // pair. Mandatory pick: the player already committed to
-          // summoning this Creature when they confirmed the gallery,
-          // so cancelling would leave the chain in an awkward half-
-          // resolved state. Default to the first option if the
-          // prompt is somehow declined.
-          const zones = eligibleDests.map(d => ({
-            owner:   d.owner,   // Kontrolle statt Seite (Styx 28.9.)
-            heroIdx: d.heroIdx,
-            slotIdx: d.slotIdx,
-            label:   `${engine.gs.players[d.owner]?.heroes?.[d.heroIdx]?.name || 'Hero'} — Support ${d.slotIdx + 1}${d.shared ? ` (×${d.stackDepth})` : ''}`,
-            ...(d.shared ? { shared: true, stackDepth: d.stackDepth } : {}),   // W63a: geteilte Zone (Alice) vorn, mit Kennzeichen
-          }));
+        if (!isRebelliokaiCreature(name, engine) || plan.some(x => x.name === name)) continue;
+        const frei = _eligibleDestinations(engine, pi, name)
+          .filter(d => d.shared || !plan.some(x => x.dest.owner === d.owner && x.dest.heroIdx === d.heroIdx && x.dest.slotIdx === d.slotIdx));
+        if (frei.length === 0) continue;
+        let dest = frei[0];
+        if (frei.length > 1) {
           const picked = await engine.promptGeneric(pi, {
             type:        'zonePick',
-            zones,
+            zones: frei.map(d => ({
+              owner:   d.owner,   // Kontrolle statt Seite (Styx 28.9.)
+              heroIdx: d.heroIdx,
+              slotIdx: d.slotIdx,
+              label:   `${engine.gs.players[d.owner]?.heroes?.[d.heroIdx]?.name || 'Hero'} — Support ${d.slotIdx + 1}${d.shared ? ` (×${d.stackDepth})` : ''}`,
+              ...(d.shared ? { shared: true, stackDepth: d.stackDepth } : {}),   // W63a: geteilte Zone (Alice) vorn, mit Kennzeichen
+            })),
             title:       `${CARD_NAME} — Summon ${name}`,
             description: `Choose a Support Zone to summon ${name}.`,
             cancellable: false,
           });
-          if (picked && picked.heroIdx != null && picked.slotIdx != null) {
-            dest = eligibleDests.find(d => d.owner === (picked.owner ?? pi) &&
-              d.heroIdx === picked.heroIdx && d.slotIdx === picked.slotIdx,
-            ) || eligibleDests[0];
-          } else {
-            dest = eligibleDests[0];
+          if (picked?.heroIdx != null && picked.slotIdx != null) {
+            dest = frei.find(d => d.owner === (picked.owner ?? pi) && d.heroIdx === picked.heroIdx && d.slotIdx === picked.slotIdx) || frei[0];
           }
         }
-
-        // v1389: Ablage → Feld über die EINE Stelle (summonFromDiscard:
-        // Entnahme samt Abräumen der verwaisten Ablage-Instanz, Flug mit
-        // 200 ms Landezeit, Signal, Rückgabe bei Fehlschlag).
-        const placed = await engine.summonFromDiscard(pi, pi, dIdx, dest.heroIdx, dest.slotIdx, {
-          source: CARD_NAME, flug: 200,
-          heldSeite: dest.owner,   // Kontrolle statt Seite (Styx 28.9.)
-        });
-        if (placed) summonsLanded++;
-        engine.sync();
-        await engine._delay(150);
+        plan.push({ name, dest });
       }
+
+      // Verschachtelt von hinten: die letzte landet zuerst, die Einsatz-Effekte laufen danach in der gewählten Reihenfolge — wenn der erste beginnt, liegen schon alle.
+      let summonsLanded = 0;
+      const lege = async (i) => {
+        if (i < 0) return;
+        let weiter = false;
+        const naechste = async () => { if (!weiter) { weiter = true; await lege(i - 1); } };
+        const { name, dest } = plan[i];
+        const dIdx = (ps.discardPile || []).indexOf(name);
+        if (dIdx >= 0) {
+          const placed = await engine.summonFromDiscard(pi, pi, dIdx, dest.heroIdx, dest.slotIdx, {
+            source: CARD_NAME, flug: 200,
+            heldSeite: dest.owner,   // Kontrolle statt Seite (Styx 28.9.)
+            summonOpts: { alsZusatzaktion: true, nachLandung: naechste },
+          });
+          if (placed) summonsLanded++;
+        }
+        await naechste();   // nicht gelandet: die übrigen trotzdem
+      };
+      engine._tenguTiefe = (engine._tenguTiefe || 0) + 1;
+      try { await lege(plan.length - 1); } finally { engine._tenguTiefe--; }
+      engine.sync();
 
       engine.log('rebelliokai_terror_tengu', {
         player:     ps.username,
-        summoned:   chosen,
+        summoned:   plan.map(x => x.name),
         landed:     summonsLanded,
         endingTurn: true,
       });
 
       // Turn-end — UNBEDINGT. Als Ruling (Al 26.10.): „Nicht korrekt, auch bei 0 endet der Zug" — auch wenn der Spieler die Galerie abbrach,
       // 0 Karten wählte oder jede gewählte Beschwörung scheiterte (Brett voll …), endet der Zug.
-      await engine.advanceToPhase(pi, PHASES.END);
+      await _zugEnde(engine, pi);
     },
   },
 };

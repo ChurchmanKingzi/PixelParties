@@ -43,6 +43,9 @@ async function loesePotionAus(engine, pi, potionName, opts = {}) {
   // „You can only play 1 … per game": auch so gespielt verbraucht (wie `_markOncePerGamePotion` in server.js).
   { const sk = loadCardEffect(potionName), ps = engine.gs?.players?.[pi];
     if (ps && (sk?.oncePerGame || sk?.oncePerGameKey)) (ps._oncePerGameUsed instanceof Set ? ps._oncePerGameUsed : (ps._oncePerGameUsed = new Set())).add(sk.oncePerGameKey || potionName); }
+  // Spielgestalter 23.12.2026: auch so gespielt zählt sie als Potion dieses Zuges (Local Idol, Nicolas' Sperre) — Colored Snow, Potion Launcher, Tuscan Mystic, Sparrows Bonus.
+  // `opts.zaehltNicht`: der aktive Effekt einer Potion-Kreatur spielt keine Potion.
+  if (!opts.zaehltNicht && engine.gs?.players?.[pi]) require('./_potion-lock').checkPotionLock(engine.gs.players[pi], engine.gs, pi);
   // ★ Sparrow, the Buffoon of the Treasure Cave: „Whenever a Potion resolves" — egal, wie sie aktiviert wurde: auch Tuscan Mystic und der Potion Launcher lösen es aus.
   // Hat ein Sparrow sie als Creature genommen, liegt sie auf dem Brett: `placed`, der Aufrufer entsorgt sie nicht. `opts.ohneSparrow`: der Aufrufer regelt es selbst
   // (Sparrows Bonus, die Potion-Kreatur selbst).

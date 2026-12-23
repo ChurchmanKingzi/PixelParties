@@ -116,7 +116,7 @@ module.exports = {
       const maxIter = Math.min(abwerfbar().length, targets.length);
       const borisGegner = engine.borisStapel(oi, { source: CARD_NAME, skipVoidsEffect: true });   // ★ W74c: Boris des Gegners, einmal für den ganzen Schonen-Stapel
 
-      await engine.mitAbwurfZaehlung(oi, { source: CARD_NAME }, async () => {   // EIN Vorgang (Cute Bunny)
+      await engine.withDiscardBatch(oi, { source: CARD_NAME }, async () => {   // EIN Vorgang (Cute Bunny)
       for (let iter = 0; iter < maxIter; iter++) {
         const remaining = targets.filter(t => !sparedIds.has(t.id));
         if (remaining.length === 0) break;

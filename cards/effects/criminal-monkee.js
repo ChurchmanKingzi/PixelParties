@@ -111,7 +111,7 @@ module.exports = {
     // v343 (Als Auftrag): die zweite Faehigkeit kostet 4 INVEST COUNTER
     // statt 4 Gold. Der Beschwoerungs-Trigger unten bleibt bei Gold.
     if (!ctx._borrowedUse && investHoptUsed(engine.gs, ctx.card)) return false;   // W12 (Q5): geliehene Verwendung ignoriert das eigene Einmal-Limit
-    if (heroesWithInvest(ps, INVEST_COST).length === 0) return false;
+    if (heroesWithInvest(engine, ctx.cardOwner, INVEST_COST).length === 0) return false;
     if (!nfmImDeck(ps)) return false;
     return ausruestPlatz(engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx) >= 0;
   },
@@ -132,7 +132,7 @@ module.exports = {
     // trotzdem schicken.
     if (!wirtKannAusgeruestetWerden(hps, heroIdx)) return false;
     if (!ctx._borrowedUse && investHoptUsed(gs, ctx.card)) return false;
-    if (heroesWithInvest(ps, INVEST_COST).length === 0) return false;
+    if (heroesWithInvest(engine, ctx.cardOwner, INVEST_COST).length === 0) return false;
     if (!nfmImDeck(ps)) return false;
     if (ausruestPlatz(engine, feld, heroIdx) < 0) return false;
 
@@ -238,20 +238,10 @@ module.exports = {
       if (!gs[RESOLVING]) gs[RESOLVING] = {};
       gs[RESOLVING][pi] = true;
       try {
-        const bezahlt = await engine.actionSpendGold(pi, PRICE);
-        if (!bezahlt) {
-          delete gs.hoptUsed[HOPT_KEY(pi)];
-          return;
-        }
-        // Zielplatz nach der Zahlung neu bestimmen und den Spieler
-        // waehlen lassen, wenn es mehrere Moeglichkeiten gibt — wie bei
-        // einer normalen Beschwoerung (Als Vorgabe 8.8.). Nicht
-        // abbrechbar: bestaetigt und bezahlt ist bereits verbindlich.
-        const zonen = eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true });   // Kontrolle statt Seite (Styx 28.9.)
-        if (zonen.length === 0) {
-          engine.log('criminal_monkee_fizzle', { player: ps.username, reason: 'no_eligible_caster' });
-          return;
-        }
+        // Erst die Zone, dann das Gold: sie ist für die Dauer der Bezahlung reserviert (Spielgestalter 23.12.2026, wie Nimble Monkee).
+        const zonenJetzt = () => eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true });   // Kontrolle statt Seite (Styx 28.9.)
+        const zonen = zonenJetzt();
+        if (zonen.length === 0) { delete gs.hoptUsed[HOPT_KEY(pi)]; return; }
         let ziel = zonen[0];
         if (zonen.length > 1) {
           const wahl = await ctx.promptZonePick(zonen, {
@@ -264,6 +254,17 @@ module.exports = {
           const gewaehlt = wahl && (zonen.find(z => passt(z) && z.owner === (wahl.owner ?? pi))
             || zonen.find(passt));
           if (gewaehlt) ziel = gewaehlt;
+        }
+        const bezahlt = await engine.mitReservierterZone(ziel.owner ?? pi, ziel.heroIdx, ziel.slotIdx, () => engine.actionSpendGold(pi, PRICE));
+        if (!bezahlt) {
+          delete gs.hoptUsed[HOPT_KEY(pi)];
+          return;
+        }
+        const danach = zonenJetzt();   // der gewählte Held kann inzwischen gefallen sein
+        ziel = danach.find(z => z.owner === ziel.owner && z.heroIdx === ziel.heroIdx && z.slotIdx === ziel.slotIdx) || danach[0];
+        if (!ziel) {
+          engine.log('criminal_monkee_fizzle', { player: ps.username, reason: 'no_eligible_caster' });
+          return;
         }
         const q = engine._rxQuelleFuer(ps, CARD_NAME);
         if (!q) return;

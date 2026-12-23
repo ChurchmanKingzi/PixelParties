@@ -1359,7 +1359,7 @@ function HandMaterializeFx({ x, y }) {
 //              chosen: null|string, done: bool }
 //   `interactive`: der Wahlberechtigte hat den `deckPeekPick`-Prompt
 //   offen — nur dann sind waehlbare Karten anklickbar.
-function DeckPeekReveal({ state, interactive, onPick, onDone, title }) {
+function DeckPeekReveal({ state, interactive, pflicht, onPick, onDone, title }) {
   const { cards, src, chosen, leaving, takeTo } = state;
   const PRO_REIHE = 5, BREITE = 92, HOEHE = 129, LUECKE = 10;
   const reihen = Math.ceil(cards.length / PRO_REIHE);
@@ -1404,7 +1404,7 @@ function DeckPeekReveal({ state, interactive, onPick, onDone, title }) {
       {!chosen && !leaving && (
         <div className="deck-peek-bar" style={{ top: (oben + gesamtHoehe + 14) + 'px' }}>
           <div className="deck-peek-title">{title}</div>
-          {interactive && (
+          {interactive && !pflicht && (
             <button className="btn btn-info" style={{ padding: '6px 18px', fontSize: 12 }}
               onClick={() => { if (window.playSFX) window.playSFX('ui_click'); onDone(); }}>✓ DONE</button>
           )}
@@ -63896,6 +63896,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           state={deckPeek}
           title={deckPeek.title}
           interactive={!!(isMyEffectPrompt && gameState.effectPrompt?.type === 'deckPeekPick')}
+          pflicht={!!(isMyEffectPrompt && gameState.effectPrompt?.pflicht)}
           onPick={(cardName) => respondToPrompt({ cardName, source: 'deck' })}
           onDone={() => respondToPrompt({ cancelled: true })}
         />
@@ -64762,12 +64763,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           if (!canEnter(simDeck, fromName, toPool)) return false;
           if (!canEnter(simDeck, toName, fromPool)) return false;
 
-          // For hero swaps: also check that swapping out Nicolas doesn't leave potions stranded in main
-          if ((fromPool === 'hero' || toPool === 'hero') && (fromPool === 'side' || toPool === 'side')) {
-            // After swap, if main has potions but no Nicolas, block it
-            const mainPotions = simDeck.mainDeck.some(n => CARDS_BY_NAME[n]?.cardType === 'Potion');
-            if (mainPotions && !simDeck.heroes.some(h => h?.hero === 'Nicolas, the Hidden Alchemist')) return false;
+          // Das Deck NACH dem Tausch: jede Potion im Main Deck braucht Nicolas oder einen Gewuerz-Platz (Spiegel von server.js `side_deck_swap`).
+          const nachher = { mainDeck: [...simDeck.mainDeck], potionDeck: [...simDeck.potionDeck], sideDeck: [...simDeck.sideDeck], heroes: simDeck.heroes };
+          if (!einHeld) {
+            const ablage = { main: nachher.mainDeck, potion: nachher.potionDeck, side: nachher.sideDeck };
+            if (ablage[fromPool]) ablage[fromPool][fromIdx] = toName;
+            if (ablage[toPool]) ablage[toPool][toIdx] = fromName;
           }
+          if (PDCl.uncoveredMainPotions(nachher, CARDS_BY_NAME) > 0) return false;
+          if (PDCl.countedPotions(nachher, CARDS_BY_NAME) > Math.max(15, PDCl.countedPotions(simDeck, CARDS_BY_NAME))) return false;
 
           return true;
         };

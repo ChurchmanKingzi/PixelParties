@@ -150,6 +150,12 @@ module.exports = {
   },
 
   hooks: {
+    /** Wiederbelebt ohne Tokens (Golden Ankh …): sofort wieder besiegt. */
+    onHeroRevive: async (ctx) => {
+      if (ctx.hero !== ctx.attachedHero) return;
+      await checkPuppetHeroDefeat(ctx._engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx,
+        { name: TRI_AD, owner: ctx.cardOwner, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner ?? ctx.cardOwner });
+    },
     onCardLeaveZone: async (ctx) => {
       // `ctx.card` ist der HELD (Listener); abgehende Karte = `ctx.leavingCard`.
       const card = ctx.leavingCard;

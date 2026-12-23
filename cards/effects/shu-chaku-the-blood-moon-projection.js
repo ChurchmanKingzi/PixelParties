@@ -125,13 +125,14 @@ module.exports = {
     for (const inst of chosenInsts) {
       const name = inst.name;
       const vorher = inst.zone;
+      const cost = engine.getEffectiveCardData(inst)?.cost ?? cardDB[name]?.cost ?? 0;   // Race Boat Captain: 4 statt 12
       const platz = { inst, seite: engine.physicalSide(inst), heroIdx: inst.heroIdx, slot: inst.zoneSlot, zone: 'support' };
       // Bounce via actionMoveCard — flag _returnToHand routes it to hand.
       inst._returnToHand = true;
       await engine.actionMoveCard(inst, 'discard', -1, -1, { source: CARD_NAME, sourceOwner: pi, rueckgabeStapel: true });
       if (inst.zone === vorher) { delete inst._returnToHand; continue; }   // Bewegung verhindert: kein Rabatt für diese Karte
       if (inst.zone !== 'hand') continue;   // stattdessen gelöscht (Vampire on Fire …): nicht zurückgekehrt, kein Rabatt, keine Rückgabe
-      totalCost += (cardDB[name]?.cost || 0);
+      totalCost += cost;
       returnedNames.push(name);
       zurueck.push(platz);
     }

@@ -16,7 +16,7 @@
 //      lokal an diesem Treffer — keine Marke am Helden, nichts bleibt hängen, wenn der Treffer später negiert wird) — wird der Treffer tatsächlich angewendet, steigt der ATK des Helden DAUERHAFT (`engine.actionPermAtk`, gebucht in `hero.permAtkDelta`) um den
 //      WIRKLICH erlittenen (gedeckelten) Schaden `realDealt`; spätere Senkungen (Gegner-Reaktionen, Champion) zählen so mit. Ein Held auf 10 LP, der 100 Schaden bekommt, behält
 //      1 LP und gewinnt 9 ATK. Fällt der Held trotzdem (unaufhaltsamer Schaden), bekommt er nichts. Schaden 0 gibt 0 ATK.
-//  Die Karte hört nur auf Schaden im ZUG DES GEGNERS (`gs.activePlayer !== pi`) und nur auf einen Helden, den der Spieler KONTROLLIERT (`heroSideOf`, wie Cloud in a Bottle).
+//  Die Karte hört nur auf Schaden im ZUG DES GEGNERS (`gs.activePlayer !== pi`), aber auf JEDEN Hero, auch einen des Gegners (Fenster der Gegenseite, Spielgestalter 23.12.2026).
 //
 //  Animation: Ereignis `play_elixir_rage` (`{ owner, heroIdx, gain }`) → `public/app-fx-112.jsx` (Idle-Sprite blinkt dunkelrot, Wut-Zeichen „#" auf dem Sprite, Dampfwolken darüber).
 //  `RAGE_MS` spiegelt `PP_FX112.RAGE_MS` des Clients.
@@ -32,6 +32,18 @@ module.exports = {
   activeIn: ['hand'],
 
   isPreDamageReaction: true,
+
+  // „a Hero" — auch ein gegnerischer (Spielgestalter 23.12.2026): trifft es einen Hero, den der Spieler am Zug führt, fragt das Fenster der Gegenseite.
+  isOppPreDamageReaction: true,
+  oppPreDamageCondition: (gs, pi, engine, target, heroIdx, source, amount) => amount > 0 && target?.hp > 0 && gs.activePlayer !== pi,
+  oppPreDamageResolve: (...a) => module.exports.preDamageResolve(...a),
+
+  /** CPU: nie einem gegnerischen Hero Attack schenken; am eigenen gilt der normale Weg. */
+  cpuResponse(engine, kind, promptData) {
+    if (kind !== 'generic' || promptData?.type !== 'confirm' || (promptData?._gerryOriginalTitle || promptData?.title) !== CARD_NAME) return undefined;
+    const ziel = promptData._preDamageContext?.targetOwner;
+    return Number.isInteger(ziel) && Number.isInteger(engine._cpuPlayerIdx) && ziel !== engine._cpuPlayerIdx ? { confirmed: false } : undefined;
+  },
 
   preDamageCondition(gs, pi, engine, target, heroIdx, source, amount /*, type, flags */) {
     if (!(amount > 0)) return false;

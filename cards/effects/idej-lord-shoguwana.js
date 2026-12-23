@@ -23,6 +23,7 @@ module.exports = {
     },
   },
 
+  equipCostReductionVomEquip: true,   // Klausel des Schwerts, nicht des Lords
   equipCostReduction(gs, pi, heroIdx, cardData /*, engine */) {
     if (!cardData || cardData.name !== PAIRED_SWORD) return 0;
     return cardData.cost || 0;

@@ -59,7 +59,7 @@ module.exports = {
       const borisEigen = engine.borisStapel(pi, { source: CARD_NAME, skipVoidsEffect: true });   // ★ W74c: Boris einmal für den eigenen Abwurf-Stapel
       // ★ Z4 (S03-23): die gerade aufloesende Rain of Spores liegt noch in `ps.hand`, ist aber keine Handkarte
       // mehr — nicht als eigener Abwurf waehlbar (sonst gaebe es den „+1"-Abwurf des Gegners gratis dazu).
-      await engine.mitAbwurfZaehlung(pi, { source: CARD_NAME }, async () => {   // EIN Vorgang (Cute Bunny)
+      await engine.withDiscardBatch(pi, { source: CARD_NAME }, async () => {   // EIN Vorgang (Cute Bunny)
       while (engine._handIndizesOhneAufloesende(ps).length > 0) {
         const eligible = engine._handIndizesOhneAufloesende(ps);
         const result = await engine.promptGeneric(pi, {

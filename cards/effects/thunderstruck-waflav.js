@@ -68,11 +68,11 @@ async function onDefeat(ctx) {
 
   if (sel.type === 'hero') {
     await engine.addHeroStatus(sel.owner, sel.heroIdx, 'stunned', {
-      duration: 1, appliedBy: pi, animationType: 'electric_strike',
+      duration: 1, appliedBy: pi, sourceOwner: pi, source: CARD_NAME, animationType: 'electric_strike',
     });
   } else if (sel.cardInstance) {
     await engine.applyCreatureStatus(sel.cardInstance, 'stunned', {
-      duration: 1, appliedBy: pi, animationType: 'electric_strike',
+      duration: 1, appliedBy: pi, sourceOwner: pi, source: CARD_NAME, animationType: 'electric_strike',
     });
   }
   engine.log('thunderstruck_stun', {

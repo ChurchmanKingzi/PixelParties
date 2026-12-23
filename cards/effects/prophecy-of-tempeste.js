@@ -452,6 +452,7 @@ module.exports = {
 
       const cappedAmount = unreduzierbar ? incoming : Math.min(DAMAGE_CAP, incoming);
       candidate.cancelled = true;
+      candidate._umgeleitet = true;
 
       engine._broadcastEvent('tempeste_redirect_strike', {
         // Animation source = PHYSICAL side (where the creature renders).

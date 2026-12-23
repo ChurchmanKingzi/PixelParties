@@ -1123,7 +1123,9 @@ function canSummonPerTurnLimit(ctx, cardName) {
   const ps = ctx._engine?.gs?.players?.[ctx.cardOwner];
   if (!ps) return true;
   const set = ps._deepseaPerTurnSummoned;
-  return !(set && set.has(cardName));
+  if (set && set.has(cardName)) return false;
+  // Negiert gelegte Kopien (Deepsea Bats, Necromancy …) stempeln nicht über `onPlay` — der Eintritt zählt (Engine-Vertrag `playLimitKey`).
+  return !ctx._engine._eintrittsLimitErreicht?.(cardName, ctx.cardOwner);
 }
 
 function markSummonedPerTurnLimit(ctx, cardName) {

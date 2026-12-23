@@ -83,6 +83,22 @@ function andereGrundfeeVon(engine, pi, heroIdx, feld = pi) {
   return null;
 }
 
+/** Alle Feen, die für den Aufstieg geopfert werden können (mehrere: der Spieler wählt, Spielgestalter 23.12.2026) — `[{ seite, idx }]`. */
+function andereGrundfeenVon(engine, pi, heroIdx, feld = pi) {
+  const erste = andereGrundfeeVon(engine, pi, heroIdx, feld);
+  if (!erste) return [];
+  const gesucht = engine.gs.players[erste.seite].heroes[erste.idx].name;
+  const alle = [erste];
+  if (typeof engine.heroesControlledBy !== 'function') return alle;
+  const dazu = (seite, idx, hero) => {
+    if (hero?.name !== gesucht || (seite === feld && idx === heroIdx) || alle.some(a => a.seite === seite && a.idx === idx)) return;
+    alle.push({ seite, idx });
+  };
+  for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) dazu(physOwner, hi, hero);
+  (engine.gs.players[pi]?.heroes || []).forEach((hero, hi) => { if (engine.heroSideOf(pi, hero) === pi) dazu(pi, hi, hero); });   // auch gefallene
+  return alle;
+}
+
 /**
  * Die gedruckte Bedingung von Tempeluna, an EINER Stelle.
  * Als Vorgabe 29.9.: `feld` = Brettseite des Aufsteigers (geliehen ≠ `pi`);
@@ -121,5 +137,5 @@ function checkTempelunaAscension(engine, pi, heroIdx, kontrolleur) {
 
 module.exports = {
   TEMPELUNA, LUNA, TEMPESTE, GRUNDFEEN,
-  istFeenHeld, andereGrundfee, andereGrundfeeVon, tempelunaBedingung, checkTempelunaAscension,
+  istFeenHeld, andereGrundfee, andereGrundfeeVon, andereGrundfeenVon, tempelunaBedingung, checkTempelunaAscension,
 };

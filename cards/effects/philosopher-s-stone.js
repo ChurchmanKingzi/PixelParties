@@ -40,6 +40,7 @@ function galerie(ps) {
 module.exports = {
   isPotionDrawReaction: true,
   blockedBySearchLock: true,
+  leererStapelSperrt: 'potion',
   // Nur ueber das Fenster spielbar — in der Hand gedimmt.
   canActivate: () => false,
   neverPlayable: true,

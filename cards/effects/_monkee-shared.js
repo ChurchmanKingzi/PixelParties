@@ -123,24 +123,11 @@ function investCountersOn(hero) {
   return (hero && typeof hero[INVEST_KEY] === 'number') ? hero[INVEST_KEY] : 0;
 }
 
-/**
- * Eigene Helden, die mindestens `n` Invest Counter tragen.
- *
- * „A Hero you control" schliesst BEZAUBERTE Helden aus — die werden
- * technisch vom Gegner kontrolliert und sind daher keine legalen Ziele
- * fuer Effekte, die nur eigene Ziele waehlen duerfen (Als Ruling 11.8.).
- */
-function heroesWithInvest(ps, n) {
-  const out = [];
-  const heroes = ps?.heroes || [];
-  for (let hi = 0; hi < heroes.length; hi++) {
-    const hero = heroes[hi];
-    if (!hero?.name || hero.hp <= 0) continue;
-    if (hero.statuses?.charmed) continue;
-    if (investCountersOn(hero) < n) continue;
-    out.push({ hero, heroIdx: hi, counters: investCountersOn(hero) });
-  }
-  return out;
+/** Heroes, die `pi` gerade KONTROLLIERT (auch übernommene, ohne abgegebene/bezauberte), mit mindestens `n` Invest Countern. */
+function heroesWithInvest(engine, pi, n) {
+  return engine.heroesControlledBy(pi)
+    .filter(({ hero }) => hero?.name && hero.hp > 0 && investCountersOn(hero) >= n)
+    .map(({ hero, heroIdx, physOwner }) => ({ hero, heroIdx, seite: physOwner, counters: investCountersOn(hero) }));
 }
 
 /** Einmal-pro-Zug-Schluessel der Invest-Faehigkeit — pro INSTANZ. */
@@ -166,7 +153,7 @@ function markInvestHopt(gs, inst) {
  */
 async function payInvestCounters(engine, pi, n, cardName) {
   const ps = engine.gs.players[pi];
-  const kandidaten = heroesWithInvest(ps, n);
+  const kandidaten = heroesWithInvest(engine, pi, n);
   if (kandidaten.length === 0) return false;
 
   let gewaehlt = kandidaten[0];
@@ -177,13 +164,13 @@ async function payInvestCounters(engine, pi, n, cardName) {
       description: `Remove ${n} Invest Counters from which Hero?`,
       cancellable: true,
       options: kandidaten.map(k => ({
-        id: String(k.heroIdx),
+        id: `${k.seite}-${k.heroIdx}`,
         label: k.hero.name,
         description: `${k.counters} Invest Counter${k.counters === 1 ? '' : 's'} → ${k.counters - n} left`,
       })),
     });
     if (!wahl?.optionId) return false;
-    gewaehlt = kandidaten.find(k => String(k.heroIdx) === String(wahl.optionId));
+    gewaehlt = kandidaten.find(k => `${k.seite}-${k.heroIdx}` === String(wahl.optionId));
     if (!gewaehlt) return false;
   }
 

@@ -219,8 +219,9 @@ module.exports = {
     // wandert also gar nicht erst auf die Hand, und der Spieler landet
     // sofort in der Zielwahl der Karte statt in einem zweiten Dialog,
     // in dem er sie noch einmal ausspielen muesste (Als Vorgabe 12.9.).
-    const poolIndex = (ps.mainDeck || []).indexOf(name);
-    if (poolIndex < 0) return false;
+    if (!(ps.mainDeck || []).includes(name)) return false;
+    engine.shuffleDeck(pi, 'main');   // nach dem Durchsuchen mischen (vor dem Guss: der Spell selbst kann ziehen)
+    const poolIndex = ps.mainDeck.indexOf(name);
 
     // ★ AUFTRITT DER GESPIELTEN KARTE (Als Vorgabe 12.9.) ────────────
     // Beide Spieler sollen sehen, WAS aus dem Deck kommt — der
@@ -241,7 +242,7 @@ module.exports = {
         fromZone: 'deck',
         pool: ps.mainDeck,
         poolIndex,
-        by: CARD_NAME,
+        by: CARD_NAME, wieAusHand: true,   // „as if you played it from your hand": The Master's Plan, Lunar Eclipse … dürfen antworten (Spielgestalter 23.12.2026)
         ...(feld !== pi ? { heroOwner: feld } : {}),   // Als Vorgabe 29.9.
       });
       if (r?.cancelled) return false;
