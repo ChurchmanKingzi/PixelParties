@@ -29755,16 +29755,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!hero?.name || hero.hp <= 0) continue;
         if (hero.charmedBy !== playerIdx) continue;
         if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.bound) continue;
-        // Combo lock does NOT apply to charmed heroes
-        if (this.heroActionCapReached(oppIdx, hi)) continue;
-        if (hero._actionLockedTurn === this.gs.turn) continue;
-        // Spielerweite Aktionssperre (Kent bei negativem Gold) — gleicher
-        // Geltungsbereich wie der Rundenstempel darueber.
-        if (this.areActionsBlocked(playerIdx)) continue;
-        // Ghuanjuns Kombo sperrt auch geliehene Helden (Styx 28.9.)
-        if (!this.comboSperreErlaubt(playerIdx, hi, oppIdx)) continue;
-        // Skill lock — applies regardless of borrow side.
-        if (this.isHeroSkillLocked(oppIdx, hi)) continue;
+        if (this.heldAktionGesperrt(playerIdx, oppIdx, hi)) continue;   // dasselbe Tor wie im eigenen Zweig (Plant Golem, Kombo, Skill …)
 
         const heroScript = this.heroScript(hero);
         const equipScripts = [];
@@ -57540,6 +57531,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     return null;
   }
 
+  /** Reihenfolge einer Zerstörungsschleife mit `jeSeite`: Karten der Gegner von `pi` zuerst, darunter Seiten mit genau einer — negiert Enhanced Guard Dog dort, ist noch nichts gefallen. */
+  zerstoerReihenfolge(insts, pi) {
+    const seite = c => c.zone === 'area' ? c.owner : (c.controller ?? c.owner);
+    const rang = c => seite(c) === pi ? 2 : insts.filter(x => seite(x) === seite(c)).length > 1 ? 1 : 0;
+    return [...insts].sort((a, b) => rang(a) - rang(b));
+  }
+
   /** Zerstoert der laufende Effekt genau EINE Karte (mit `jeSeite`: genau eine dieser Seite)? */
   istEinzelzerstoerung(seite) {
     if (this._destroyScope?.jeSeite && seite != null) return this._destroyScope.jeSeite.filter(s => s === seite).length < 2;
@@ -70153,7 +70151,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async meldeStackAbgangAufsFeld(playerIdx, popInst, gelegt) {
     await this.runHooks(HOOKS.ON_CARD_LEAVE_ZONE, {
-      card: popInst, cardName: gelegt.name, leavingCardName: gelegt.name, gelegt, fromZone: ZONES.COOLNESS_STACK, fromOwner: playerIdx, toZone: ZONES.SUPPORT,
+      card: popInst, cardName: gelegt.name, leavingCardName: gelegt.name, leavingOwner: this.kartenBesitzerVon(gelegt), gelegt, fromZone: ZONES.COOLNESS_STACK, fromOwner: playerIdx, toZone: ZONES.SUPPORT,
     });
     return gelegt.zone === ZONES.SUPPORT && this.cardInstances.includes(gelegt);
   }
@@ -70234,7 +70232,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     await this._delay(450);
 
     await this.runHooks(HOOKS.ON_CARD_LEAVE_ZONE, {
-      card: inst, cardName, leavingCardName: cardName, fromZone: ZONES.COOLNESS_STACK, fromOwner: playerIdx, toZone,
+      card: inst, cardName, leavingCardName: cardName, leavingOwner: this.kartenBesitzerVon(inst), fromZone: ZONES.COOLNESS_STACK, fromOwner: playerIdx, toZone,
     });
     if (dest === 'discard') {
       await this.runHooks(HOOKS.ON_DISCARD, {
@@ -70367,8 +70365,11 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (this.zusatzaktionGesperrt(playerIdx)) return 'additional_actions_locked';
     }
     if (beschwoerung && this.getSummonBlockedFor(playerIdx, cardName)) return 'summon_locked';   // „You cannot summon Creatures for the rest of the turn" (Create Illusion …)
+    // Kein Platz bzw. kein Hero, der sie beschwören/tragen kann: dieselben Ziellisten wie beim Spielen (`_summonFromStack`, `waehleUndRuesteAus`)
+    if (beschwoerung && require('./_summon-eligibility').eligibleSummonZones(this, playerIdx, cardName, { nachKontrolle: true }).length === 0) return 'no_legal_target';
     const typ = this._getCardDB()[cardName]?.cardType;
     if (typ === 'Artifact' && ps._artifactLockTurn === this.gs.turn) return 'artifacts_locked';   // „You cannot play any Artifacts for the rest of this turn" (Boomerang)
+    if (typ === 'Artifact' && script.isEquip === true && require('./_coolness-shared').ausruestPlaetze(this, playerIdx, cardName).length === 0) return 'no_legal_target';
     if (typeof script.stackSpielBedingung === 'function' && !script.stackSpielBedingung(this, playerIdx)) return 'condition';
     if (typ === 'Spell' && this.stackSpellWirker(playerIdx, cardName).length === 0) return 'no_caster';
     return null;
@@ -70537,7 +70538,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     await this._delay(200);
     for (const { inst, cardName, gerettet } of movedInsts) {
       await this.runHooks(HOOKS.ON_CARD_LEAVE_ZONE, {
-        card: inst, cardName, leavingCardName: cardName, fromZone: ZONES.COOLNESS_STACK, fromOwner: playerIdx,
+        card: inst, cardName, leavingCardName: cardName, leavingOwner: this.kartenBesitzerVon(inst), fromZone: ZONES.COOLNESS_STACK, fromOwner: playerIdx,
         toZone: gerettet ? ZONES.SUPPORT : ZONES.DELETED,
       });
       if (gerettet) continue;

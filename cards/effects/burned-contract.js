@@ -50,12 +50,13 @@ module.exports = {
 
   isTargetingArtifact: true,
 
-  canActivate(gs, pi) {
+  canActivate(gs, pi, engine) {
     if (gs.hoptUsed?.[`${HOPT_KEY}:${pi}`] === gs.turn) return false;
     // Gold + free-zone gates: the standard handler checks `cardData.cost`
     // before this canActivate fires. We just need at least one legal
     // Creature target somewhere on the board.
-    return true;
+    const eng = engine || gs._engineRef;
+    return !eng || _allCreatureTargets(eng).length > 0;
   },
 
   getValidTargets(gs, pi, engine) {

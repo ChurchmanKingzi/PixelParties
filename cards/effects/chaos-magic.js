@@ -213,6 +213,9 @@ module.exports = {
             engine.sync();
             return;
           }
+          // Nach der Zielwahl ganz negiert (MOE Shield, Storm Ring …): gespielt, aber nicht aufgelöst — nicht in der Liste, kein `afterSpellResolved` (wie `_castSpellImmediately`).
+          const _negiert = !!gs._spellNegatedByEffect;
+          if (_negiert && !_warSchonAufgeloest) { const _ri = resolved.lastIndexOf(found); if (_ri >= 0) resolved.splice(_ri, 1); }
           if (ps._chaosOhneSpell?.n > 0) ps._chaosOhneSpell.n--;   // der gefundene Spell ist der gespielte
           // ★ Z7 (S01-14): Chaos Magic IST jetzt der gefundene Zauber — „Einmal pro Spiel" (Divine Gift …)
           // wird verbraucht, wie bei jedem Sofort-Guss (`_castSpellImmediately`).
@@ -229,7 +232,12 @@ module.exports = {
           for (const t of (gs._spellDamageLog || [])) {
             if (!seenIds.has(t.id)) { seenIds.add(t.id); uniqueTargets.push(t); }
           }
-          await engine.runHooks('afterSpellResolved', {
+          if (_negiert) {
+            engine.log('chaos_magic_negated', { player: ps.username, spell: found });
+            await engine._meldeNegiertGespielt(pi, found);
+            await engine._noteFizzledPlay(pi, found, heroIdx, 'Spell', feld, { nachZielwahl: true });
+            delete gs._spellNegatedByEffect; delete gs._negationWhole;
+          } else await engine.runHooks('afterSpellResolved', {
             spellName: found, spellCardData: cardDB[found], heroIdx, heroOwner: feld, casterIdx: pi,
             damageTargets: uniqueTargets, isSecondCast: false,
             _skipReactionCheck: true,

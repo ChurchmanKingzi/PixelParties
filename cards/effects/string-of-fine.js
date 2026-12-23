@@ -11,6 +11,18 @@
 
 const CARD_NAME = 'String of Fine';
 
+/** Eigenes Ziel, das in dieser Partie noch keine String of Fine hatte. */
+function erlaubt(engine, pi, t) {
+  if (t.type === 'hero') {
+    const h = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
+    if (engine.heroSideOf(t.owner, h) !== pi) return false;   // Kontrolle statt Seite (Styx 28.9.)
+    return h && !h._stringOfFineUsed;
+  }
+  if (t.owner !== pi) return false;
+  if (t.cardInstance) return !t.cardInstance._stringOfFineUsed;
+  return true;
+}
+
 module.exports = {
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): Zielwahl-Karte — ein geblendeter Held darf nur EIGENE Ziele waehlen (Picker-Filter der Engine); spielbar, wenn es einen legalen eigenen Kandidaten gibt. Hier: „Choose a target you control".
   requiresTarget: true,
@@ -24,6 +36,8 @@ module.exports = {
   playableFromCoolnessStack: true,
   // Spielgestalter-Entscheidung 18.11.2026: das Spielen vom Stapel ist eine Zusatzaktion — die Aktionssperre (Overflowing Chalice, Kent: `areActionsBlocked`) sperrt es (`actionPlayTopOfCoolnessStack`).
   stackPlayIstZusatzaktion: true,
+  /** Ohne erlaubtes Ziel nicht spielbar (`coolnessStackSperre`, auch die Anzeige). */
+  stackSpielBedingung: (engine, pi) => engine.gs.players.some((_, p) => [...engine.getHeroTargets(p), ...engine.getCreatureTargets(p)].some(t => erlaubt(engine, pi, t))),
   // Hand-grey: Stack-only. Plays from hand do nothing.
   neverPlayable: true,
 
@@ -42,16 +56,7 @@ module.exports = {
       confirmLabel: '🛡️ Shield!',
       confirmClass: 'btn-success',
       cancellable: true,
-      condition: (t, eng) => {
-        if (t.type === 'hero') {
-          const h = eng.gs.players[t.owner]?.heroes?.[t.heroIdx];
-          if (eng.heroSideOf(t.owner, h) !== pi) return false;   // Kontrolle statt Seite (Styx 28.9.)
-          return h && !h._stringOfFineUsed;
-        }
-        if (t.owner !== pi) return false;
-        if (t.cardInstance) return !t.cardInstance._stringOfFineUsed;
-        return true;
-      },
+      condition: (t, eng) => erlaubt(eng, pi, t),
     });
     if (!target) { engine.gs._spellCancelled = true; return; }
 

@@ -19,7 +19,7 @@ const { loadCardEffect } = require('./_loader');
 const { ausruestPlaetze, artefaktGesperrt, waehleUndRuesteAus } = require('./_coolness-shared');
 
 const CARD_NAME = 'Thrysh, Robber of Coolness';
-const HOPT_KEY  = 'thryshRobbedThisTurn';
+const EINMAL = require('./_coolness-shared').einmalProZug('thryshRobbedThisTurn');
 
 /**
  * Collect deck + Stack Equip Artifacts that declare
@@ -76,8 +76,10 @@ module.exports = {
   /** Dieselbe Senkung für `kreaturLevelJetzt` (Kreatur auf dem Brett). */
   brettStufenSenkung: (engine, pi) => engine.getCoolnessStackSize(pi),
 
+  creatureEffectHoptKeys: EINMAL.schluessel,   // Field Standard löst diese Sperre mit
+
   canActivateCreatureEffect(ctx) {
-    if (!ctx._borrowedUse && ctx.card?.counters?.[HOPT_KEY] === ctx._engine.gs.turn) return false;   // W12 (Q5): geliehene Verwendung ignoriert den Stempel
+    if (EINMAL.benutzt(ctx)) return false;   // W12 (Q5): geliehene Verwendung ignoriert den Stempel
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     // No equip-able destination → can't equip anywhere → block
@@ -89,7 +91,7 @@ module.exports = {
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    if (!ctx._borrowedUse && ctx.card?.counters?.[HOPT_KEY] === engine.gs.turn) return false;
+    if (EINMAL.benutzt(ctx)) return false;
 
     const candidates = _collectCandidates(engine, pi);
     if (candidates.length === 0) return false;
@@ -117,8 +119,7 @@ module.exports = {
     const gespielt = await waehleUndRuesteAus(engine, pi, picked.name, {
       source: CARD_NAME, ausDeck: picked.source === 'deck',
       vorher: () => {
-        if (!ctx.card.counters) ctx.card.counters = {};
-        if (!ctx._borrowedUse) ctx.card.counters[HOPT_KEY] = engine.gs.turn;   // W13 (Al, Rueckfrage 9): geliehen = Stempel bleibt
+        EINMAL.stempeln(ctx);   // W13 (Al, Rueckfrage 9): geliehen = Stempel bleibt
       },
     });
     return !!gespielt;

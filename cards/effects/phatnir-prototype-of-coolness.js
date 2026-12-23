@@ -7,7 +7,7 @@
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Phatnir, Prototype of Coolness';
-const HOPT_KEY  = 'phatnirBlastedThisTurn';
+const EINMAL = require('./_coolness-shared').einmalProZug('phatnirBlastedThisTurn');
 const ZAP_DAMAGE = 300;
 const BEAM_THICKNESS = 2.8; // ~3× thicker than Alice's standard beam.
 
@@ -33,17 +33,19 @@ module.exports = {
   /** Dieselbe Senkung für `kreaturLevelJetzt` (Kreatur auf dem Brett). */
   brettStufenSenkung: (engine, pi) => engine.getCoolnessStackSize(pi),
 
+  creatureEffectHoptKeys: EINMAL.schluessel,   // Field Standard löst diese Sperre mit
+
   canActivateCreatureEffect(ctx) {
     // Soft once-per-turn (per Phatnir instance) — two Phatnirs each
     // get their own activation. Stored on the inst's counters so it
     // travels with the specific instance.
-    return !!ctx._borrowedUse || ctx.card?.counters?.[HOPT_KEY] !== ctx._engine.gs.turn;   // W12 (Q5): geliehene Verwendung ignoriert den Stempel
+    return !EINMAL.benutzt(ctx);   // W12 (Q5): geliehene Verwendung ignoriert den Stempel
   },
 
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    if (!ctx._borrowedUse && ctx.card?.counters?.[HOPT_KEY] === engine.gs.turn) return false;
+    if (EINMAL.benutzt(ctx)) return false;
 
     const target = await ctx.promptDamageTarget({
       side: 'any',
@@ -57,8 +59,7 @@ module.exports = {
     if (!target) return false; // No commit, no HOPT claim.
     // Soft HOPT — stamp the inst, not the player. Each Phatnir gets
     // its own per-turn slot.
-    if (!ctx.card.counters) ctx.card.counters = {};
-    if (!ctx._borrowedUse) ctx.card.counters[HOPT_KEY] = engine.gs.turn;   // W13 (Al, Rueckfrage 9): geliehen = Stempel bleibt
+    EINMAL.stempeln(ctx);   // W13 (Al, Rueckfrage 9): geliehen = Stempel bleibt
 
     // Giant red laser from Phatnir's support slot to the target.
     // Uses the existing beam infrastructure with a thickness multiplier
