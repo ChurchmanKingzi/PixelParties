@@ -13,9 +13,9 @@
 //  Die Schlange hört als LETZTE zu (`hookPriority`): `ctx.becomeAmount(80, { endgueltig: true })` — der Betrag WIRD 80, alle gesammelten Boni UND Senkungen der Hook-Runde (Tempeste, Dichotomy,
 //  Halbierungen …) fallen weg, spätere Erhöhungen prallen ab. Gilt in BEIDE Richtungen: über 80 wird gesenkt, unter 80 gehoben. Danach `ctx.lockReduction()`: Senkungen nach der Hook-Runde
 //  (Cloudy, Einmal-Schilde, Spectral Armor …) greifen nicht.
-//  ★ Spielgestalter 23.12.2026: „Effekte, die Schaden komplett negieren, sind ‚stärker' als Bulwark. Aber Schadensverringerung (z. B. Tempeste) wird überschrieben." Darum KEIN
-//  `cannotBeNegated`: Castling, Accidental Dodge, Future Tech Escape Device, Strong/Bamboo Shield, Chuck, Carris, Damage Immune … verhindern auch diesen Schaden. Der Merker `_nurSenkungsfest`
-//  sagt der Engine, dass ein „wird 0" nach der Hook-Runde (Bamboo Shield, Damage Immune, Carris, Gorinthian) trotz der Senkungssperre gilt.
+//  ★ Spielgestalter 23.12.2026: „Bulwark gewinnt, Negation unmöglich!" Vertrag `schadenAmHeldenUnnegierbar`: die Engine (`_bollwerkAktiv`) macht jeden Treffer schon VOR der Hook-Runde
+//  unverringerbar und unnegierbar (Castling, Strong/Bamboo Shield, Chuck, Carris, Damage Immune, Storm Piano … prallen ab), auch Effekt-Immunitäten (Accidental Dodge, Escape Device …) halten
+//  den Schaden nicht auf, nur die übrigen Effekte. Wird die ganze Karte negiert (Silence) oder der Schaden umgeleitet, trifft er den Helden gar nicht erst.
 //  Grenze: Schaden, der vom Treffer her „nicht verringerbar" ist (Ida, Club of Gobbo, Elixir of Strength, True Damage), wird von der Schlange nicht auf 80 gesenkt — nur gehoben.
 // ═══════════════════════════════════════════
 
@@ -41,7 +41,7 @@ async function wirke(ctx) {
   ctx.becomeAmount(BETRAG, { endgueltig: true });
   if (ctx.amount !== BETRAG) return;                       // schon unverringerbarer, höherer Schaden: die Engine weist die Senkung ab
   ctx.lockReduction();
-  if (!ctx.cannotBeNegated) ctx.setFlag('_nurSenkungsfest', true);   // Senkungen prallen ab, vollständige Negation nicht
+  ctx.setFlag('cannotBeNegated', true);
   engine.log('bulwark_snake', { hero: ctx.target.name, from: vorher, to: BETRAG });
   // Bild: nur wenn der Schaden WIRKLICH zu 80 wird — nicht bei Schaden = 80 und nicht bei True Damage über 80 (blieb oben, s. Abbruch oben).
   if (vorher !== BETRAG && !engine._inMctsSim) {
@@ -55,7 +55,8 @@ async function wirke(ctx) {
 
 module.exports = {
   activeIn: ['support'],
-  hookPriority: { beforeDamage: -100, beforeTrueDamage: -100 },   // nach allen anderen: Negationen (→ 0) gelten, Senkungen werden überschrieben
+  schadenAmHeldenUnnegierbar: true,
+  hookPriority: { beforeDamage: -100, beforeTrueDamage: -100 },   // nach allen anderen: ihr Wort (80) ist das letzte
   hooks: {
     beforeDamage: async (ctx) => wirke(ctx),
     beforeTrueDamage: async (ctx) => wirke(ctx),   // True Damage lässt sich nicht senken, die Schlange hebt ihn aber auf 80

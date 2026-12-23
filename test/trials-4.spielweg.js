@@ -254,11 +254,11 @@ const SZENEN = {
       r.push([e, f, z]); }
     return r;
   },
-  // Bulwark Snake: vollständige Negation (Strong/Bamboo Shield, Castling, Carris, Damage Immune …) verhindert die 80 Schaden, Senkungen (Tempeste, Dichotomy, Spectral Armor, Cloudy) nicht
+  // Bulwark Snake: weder Negation (Bamboo Shield, Castling, Escape Device, Damage Immune, Storm Piano …) noch Senkung (Tempeste, Dichotomy, Spectral Armor, Cloudy) hält die 80 Schaden auf
   bollwerkNegation: async () => {
     const r = [], X = 'Bulwark Snake';
     for (const [was, geg, extra] of [['nichts', {}, {}], ['Strong Shield', { hand: ['Strong Shield'] }, {}], ['Bamboo Shield', { hand: ['Bamboo Shield'] }, {}], ['Castling', { hand: ['Pawn of Kings [B]'] }, { dazu: ['Castling'], frage: /Castling/ }], ['Future Tech Escape Device', { hand: ['Future Tech Escape Device'], discard: x3('Future Tech Escape Device') }, {}], ['Spectral Armor', { hand: ['Spectral Armor'] }, {}], ['Cloud in a Bottle', { hand: ['Cloud in a Bottle'] }, {}],
-      ['Carris', {}, { name: 'Carris, the Time Keeper' }], ['Tempeste', {}, { zwei: 'Tempeste, the Weather Fairy' }], ['Dichotomy', {}, { dazu: ['Dichotomy of Luna and Tempeste'], st: { burned: { appliedTurn: 1, appliedBy: 0, permanent: true } } }], ['Immun', {}, { buffs: { x: { damageMultiplier: 0 } } }], ['Cloudy', {}, { buffs: { cloudy: { damageMultiplier: 0.5 } } }]]) { const z = [];
+      ['Storm Piano', {}, { st: { damage_proof: { appliedTurn: 1 } } }], ['Tempeste', {}, { zwei: 'Tempeste, the Weather Fairy' }], ['Dichotomy', {}, { dazu: ['Dichotomy of Luna and Tempeste'], st: { burned: { appliedTurn: 1, appliedBy: 0, permanent: true } } }], ['Immun', {}, { buffs: { x: { damageMultiplier: 0 } } }], ['Cloudy', {}, { buffs: { cloudy: { damageMultiplier: 0.5 } } }]]) { const z = [];
       for (const sup of [[X], []]) { const g = await game({ hand: ['Fireball'], heroes: [{ abil: [DM] }] }, { gold: 60, ...geg, heroes: [{ name: extra.name, abil: [SU, extra.dazu ? SM : DM, MA], st: extra.st, sup: [...sup, ...(extra.dazu || [])] }, extra.zwei ? { name: extra.zwei } : {}] }, { phase: 3 }); if (extra.buffs) g.ps[1].heroes[0].buffs = extra.buffs;
         const v = g.hp(1, 0); g.on(/^Fireball/, ['hero-1-0'], { p: 0, kind: 'target', always: true }); if (geg.hand) g.on(extra.frage || new RegExp(geg.hand[0]), 'yes', { p: 1 }); await g.play(0, 'Fireball', { hero: 0 }); z.push(geg.hand ? zahl(g, extra.frage || new RegExp(geg.hand[0])) > 0 : null, v - g.hp(1, 0)); } r.push([was, ...z]); }
     return r;

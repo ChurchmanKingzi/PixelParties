@@ -4308,6 +4308,7 @@ class GameEngine {
 
     // Execute each listener
     for (const card of listeners) {
+      if (hookCtx.cancelled && hookCtx._bollwerk && !hookCtx._umgeleitet) hookCtx.cancelled = false;   // Bulwark Snake: keine Negation — die übrigen Zuhörer (und die Schlange) laufen weiter
       if (hookCtx.cancelled) break; // Allow early cancellation
 
       const hookFn = card.getHook(hookName);
@@ -5157,7 +5158,7 @@ class GameEngine {
         // `{ endgueltig: true }` (Bulwark Snake): auch schon gesammelte SENKUNGEN anderer Karten verfallen, ebenso deren Sperre „nicht weiter senkbar" (Dichotomy, Tempeste) — nur vom Treffer
         // selbst her unverringerbarer/unnegierbarer Schaden (Ida, Club of Gobbo, True Damage) wird nicht gesenkt.
         if (opt && opt.endgueltig) {
-          if ((hookCtx.cannotBeNegated || hookCtx._unreduzierbar || hookCtx.trueDamage) && n < engine._projectedAmount(hookCtx)) return;
+          if (((hookCtx.cannotBeNegated && !hookCtx._bollwerk) || hookCtx._quelleUnsenkbar || hookCtx._unreduzierbar || hookCtx.trueDamage) && n < engine._projectedAmount(hookCtx)) return;
           hookCtx._mul = 1; hookCtx._flat = 0; hookCtx._kMul = 1; hookCtx._kFlat = 0;
         } else if (hookCtx.cannotBeReduced && n < engine._projectedAmount(hookCtx)) return;
         hookCtx.amount = n;
@@ -9218,6 +9219,7 @@ class GameEngine {
     // ★ Spielgestalter-Entscheidung 17.11.2026 (Elixir of Strength: „cannot be reduced or negated" — „Der Schaden soll durchgehen! Gilt allgemein für jede Immunität"): der vom Elixir verstärkte
     // Attack-Treffer schlägt dieselben „takes no damage"-Formen durch wie Ida (Storm Piano/Cheat Chair, Versteinerung, Succubus-/Lyta-Kontrolle); „unaffected by …"-Effekt-Immunitäten bleiben.
     if (this._empoweredStrikeHeld(source, type)) return true;
+    if (this._bollwerkAktiv(target)) return true;   // Bulwark Snake: Schaden an diesem Hero lässt sich in keiner Form verhindern
     const qs = this._klonSicht(source);
     const sOwner = qs?.heroOwner ?? qs?.owner ?? qs?.controller;
     const sHeroIdx = qs?.heroIdx;
@@ -9266,7 +9268,7 @@ class GameEngine {
     if (hero.statuses?.shielded || hero.buffs?.gou_protected) return true;
     // Effekt-Immunität (Escape Device …) und Zielschutz „cannot be chosen or HIT" (Dive Down, Jetpack …): gelten nicht für Status-Ticks (wie der Schadenspfad).
     if (type !== 'status' && type !== 'burn' && type !== 'poison') {
-      if (this.hasEffectImmunity(physOwner, heroIdx, source)) return true;
+      if (this._immunGegenSchaden(physOwner, heroIdx, source)) return true;
       try {
         if (this.heroBlocksTargeting(physOwner, heroIdx, {
           sourceData: qName ? this._getCardDB()[qName] : null, damageType: type, cardName: qName || null, source,
@@ -10665,6 +10667,24 @@ class GameEngine {
   }
 
   /**
+   * Liegt in einer Support Zone dieses Heroes eine aktive Creature mit `schadenAmHeldenUnnegierbar: true` (Bulwark Snake: „cannot be reduced or negated in any way")?
+   * Spielgestalter 23.12.2026: „Bulwark gewinnt, Negation unmöglich!"
+   */
+  _bollwerkAktiv(hero) {
+    if (!hero || hero.hp === undefined) return false;
+    const seite = this._findHeroOwner(hero);
+    if (seite < 0) return false;
+    const heroIdx = (this.gs.players[seite]?.heroes || []).indexOf(hero);
+    return (this.cardInstances || []).some(inst => inst.zone === 'support' && !inst.faceDown && inst.heroIdx === heroIdx && this.physicalSide(inst) === seite
+      && loadCardEffect(inst.counters?._effectOverride || inst.name)?.schadenAmHeldenUnnegierbar && !this.isCardPassiveDormant(inst));
+  }
+
+  /** Hält eine Effekt-Immunität den SCHADEN dieser Quelle vom Helden ab? Nicht hinter Bulwark Snake; die übrigen Effekte der Quelle fragen weiter `hasEffectImmunity` und bleiben aus. */
+  _immunGegenSchaden(playerIdx, heroIdx, sourceObj) {
+    return this.hasEffectImmunity(playerIdx, heroIdx, sourceObj) && !this._bollwerkAktiv(this.gs.players[playerIdx]?.heroes?.[heroIdx]);
+  }
+
+  /**
    * ★ Z2 (A03-02): Ende der Aufloesung — Effekt-Immunitaeten (Helden UND
    * Kreaturen, gleiche Liste) gelten „fuer diese Aufloesung" und enden
    * mit ihr, nicht erst am naechsten Zielfenster oder Zugbeginn
@@ -11030,7 +11050,7 @@ class GameEngine {
     if (target && target.hp !== undefined && amount > 0 && !IMMUNITY_SKIP_TYPES.has(type)) {
       const immOwner = this._findHeroOwner(target);
       const immHeroIdx = immOwner >= 0 ? (this.gs.players[immOwner]?.heroes || []).indexOf(target) : -1;
-      if (immHeroIdx >= 0 && this.hasEffectImmunity(immOwner, immHeroIdx, source)) {
+      if (immHeroIdx >= 0 && this._immunGegenSchaden(immOwner, immHeroIdx, source)) {
         this.log('effect_immunity', { hero: target?.name, source: source?.name || null });
         return { dealt: 0, cancelled: true, effectImmune: true };
       }
@@ -11095,7 +11115,7 @@ class GameEngine {
         // Folgehooks. Andere Ziele derselben Karte bleiben betroffen.
         // (Der Zielschutz „or HIT" steht seit v1193 in einem eigenen
         // Block weiter oben — siehe dort.)
-        if (tgtHeroIdx >= 0 && this.hasEffectImmunity(tgtOwner, tgtHeroIdx, source)) {
+        if (tgtHeroIdx >= 0 && this._immunGegenSchaden(tgtOwner, tgtHeroIdx, source)) {
           this.log('effect_immunity', {
             hero: target?.name, source: source?.name || null,
           });
@@ -11134,7 +11154,7 @@ class GameEngine {
             return { dealt: 0, cancelled: true, surpriseNegated: true };
           }
           // ★ Welle 6b (Man-Eater Birds): die Surprise hat nur DIESEN Helden gegen die Quelle immun gemacht (kein `effectNegated`) — der Treffer entfällt, andere Ziele bleiben.
-          if (this.hasEffectImmunity(tgtOwner, tgtHeroIdx, source)) {
+          if (this._immunGegenSchaden(tgtOwner, tgtHeroIdx, source)) {
             this.log('effect_immunity', { hero: target?.name, source: source?.name || null });
             return { dealt: 0, cancelled: true, effectImmune: true };
           }
@@ -11150,7 +11170,7 @@ class GameEngine {
       if (rfIdx >= 0) {
         await this._rxTrefferFenster([{ type: 'hero', owner: rfOwner, heroIdx: rfIdx, cardName: target.name }], source,
           { damageType: type, schaden: amount, cannotBeNegated: opts?.cannotBeNegated === true });
-        if (this.hasEffectImmunity(rfOwner, rfIdx, source)) {
+        if (this._immunGegenSchaden(rfOwner, rfIdx, source)) {
           this.log('effect_immunity', { hero: target?.name, source: source?.name || null });
           return { dealt: 0, cancelled: true, effectImmune: true };
         }
@@ -11217,7 +11237,7 @@ class GameEngine {
           if (dmgSurprise?.effectNegated) {
             return { dealt: 0, cancelled: true, surpriseNegated: true };
           }
-          if (dmgSurprise?.damageReduced) {
+          if (dmgSurprise?.damageReduced && !this._bollwerkAktiv(target)) {
             amount = Math.max(0, amount - dmgSurprise.damageReduced);
             if (amount === 0) {
               if (opts?.vollOut) opts.vollOut.wert = 0;   // W50a: „Reduce that damage by X" ist eine Senkung -> Kettenbetrag 0
@@ -11322,6 +11342,13 @@ class GameEngine {
       hookCtx.cannotBeNegated = true;
       hookCtx.cannotBeReduced = true;
       this.log('unstoppable_damage', { target: this._heroLabel(target), source: source?.name });
+    }
+
+    // Bulwark Snake am Ziel: schon VOR der Hook-Runde unverringerbar und unnegierbar, damit Schilde und Negationen den Durchschlag sehen, egal wer zuerst lauscht. `_quelleUnsenkbar`:
+    // der Treffer war es schon von sich aus (die Schlange senkt ihn dann nicht auf 80).
+    if (hookCtx.amount > 0 && this._bollwerkAktiv(target)) {
+      if (hookCtx.cannotBeNegated || hookCtx.cannotBeReduced) hookCtx._quelleUnsenkbar = true;
+      hookCtx._bollwerk = true; hookCtx.cannotBeNegated = true; hookCtx.cannotBeReduced = true;
     }
 
     // ★ The Fifth Circle of Hell: „the next damage that exactly 1 target takes this turn is
@@ -11503,7 +11530,7 @@ class GameEngine {
     // Piercing-Marken gesetzt haben. True Damage (`actionDealTrueDamage`)
     // prueft sie gar nicht mehr.
     if (target?.hp !== undefined && hookCtx.amount > 0
-        && !hookCtx.cannotBeNegated && (!hookCtx.cannotBeReduced || hookCtx._nurSenkungsfest)
+        && !hookCtx.cannotBeNegated && !hookCtx.cannotBeReduced
         && this._isHeroSelfDamageImmune(target)) {
       this.log('damage_blocked', { target: this._heroLabel(target), reason: 'self_damage_immune' });
       this._flashHeroDamageZero(target);
@@ -11531,7 +11558,7 @@ class GameEngine {
       const _fruehBetrag = this._projectedAmount(hookCtx);
       if (_fruehBetrag > 0) {
         const _fr = await this._checkPreDamageHandReactions(target, source, _fruehBetrag, type,
-          { early: true, cannotBeNegated: !!hookCtx.cannotBeNegated, cannotBeReduced: !!hookCtx.cannotBeReduced, nurSenkungsfest: !!hookCtx._nurSenkungsfest });
+          { early: true, cannotBeNegated: !!hookCtx.cannotBeNegated, cannotBeReduced: !!hookCtx.cannotBeReduced });
         if (_fr && typeof _fr.multiplier === 'number' && _fr.multiplier < 1 && !hookCtx.cannotBeReduced && !hookCtx.cannotBeNegated) {
           hookCtx._mul = (hookCtx._mul ?? 1) * _fr.multiplier;
           hookCtx._kMul = (hookCtx._kMul ?? 1) * _fr.multiplier;
@@ -11553,7 +11580,7 @@ class GameEngine {
       for (const [, buffData] of Object.entries(target.buffs)) {
         if (buffData.damageMultiplier != null) {
           if (hookCtx.cannotBeNegated && !(buffData.damageMultiplier > 1)) continue;
-          if (hookCtx.cannotBeReduced && buffData.damageMultiplier < 1 && !(hookCtx._nurSenkungsfest && buffData.damageMultiplier === 0)) continue;
+          if (hookCtx.cannotBeReduced && buffData.damageMultiplier < 1) continue;
           if (buffData.damageMultiplier === 0) hookCtx._verhindert = true;   // „takes no damage": kein `_flatBonus` darauf
           hookCtx._mul = (hookCtx._mul ?? 1) * buffData.damageMultiplier;
           hookCtx._kMul = (hookCtx._kMul ?? 1) * buffData.damageMultiplier;   // W50a: Buff-Senkung (Cloudy …) zaehlt fuer den Kettenbetrag
@@ -11815,7 +11842,7 @@ class GameEngine {
     let _nachTrefferKarte = null;   // Elixir of Rage: Nachlauf-Karte dieses Treffers (siehe `_checkPreDamageHandReactions`)
     if (target && target.hp !== undefined && hookCtx.amount > 0) {
       const reactRes = await this._checkPreDamageHandReactions(target, source, hookCtx.amount, type,
-        { cannotBeNegated: !!hookCtx.cannotBeNegated, cannotBeReduced: !!hookCtx.cannotBeReduced, nurSenkungsfest: !!hookCtx._nurSenkungsfest });
+        { cannotBeNegated: !!hookCtx.cannotBeNegated, cannotBeReduced: !!hookCtx.cannotBeReduced });
       if (reactRes.nachTreffer) _nachTrefferKarte = reactRes.nachTreffer;
       // Piercing override (Ida etc.) — `cannotBeNegated` vetoes a full
       // negation; `cannotBeReduced` vetoes a reducing amount override
@@ -11842,7 +11869,7 @@ class GameEngine {
         return { dealt: 0, cancelled: true, healedInstead: true };
       } else if (reactRes.amountOverride !== undefined) {
         const wouldReduce = reactRes.amountOverride < hookCtx.amount;
-        if (wouldReduce && hookCtx.cannotBeReduced && !(hookCtx._nurSenkungsfest && !(reactRes.amountOverride > 0))) {
+        if (wouldReduce && hookCtx.cannotBeReduced) {
           this.log('piercing_override', { source: source?.name, reason: 'pre_damage_reduction' });
         } else {
           this.log('pre_damage_reaction_amount_override', {
@@ -11869,7 +11896,7 @@ class GameEngine {
         return { dealt: 0, cancelled: true };
       } else if (oppReactRes.amountOverride !== undefined) {
         const wouldReduce = oppReactRes.amountOverride < hookCtx.amount;
-        if (wouldReduce && hookCtx.cannotBeReduced && !(hookCtx._nurSenkungsfest && !(oppReactRes.amountOverride > 0))) {
+        if (wouldReduce && hookCtx.cannotBeReduced) {
           this.log('piercing_override', { source: source?.name, reason: 'opp_pre_damage_reduction' });
         } else {
           this.log('opp_pre_damage_reaction_amount_override', {
@@ -46697,7 +46724,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ Spielgestalter-Entscheidung 16.11.2026: „Nutzlose" Aktivierungen sind erlaubt — die Reaktionen dieses Fensters (Strong Shield, Bamboo Shield, Escape, Homerun,
     // Sculpture Guards, Spectral Armor) werden AUCH gegen unaufhaltsamen Schaden angeboten (Hinweis in der Frage, `_nutzlosHinweis`); bezahlt/verbraucht wird wie immer, der
     // Treffer geht durch (der Aufrufer verwirft Negation/Senkung bei `cannotBeNegated`/`cannotBeReduced`). Die CPU waehlt solche Aktivierungen weiter nicht (`_nutzlos`).
-    const _hinweisSchadenAlle = this._nutzlosHinweis(opts, 'damage');
+    const _hinweisSchaden = this._nutzlosHinweis(opts, 'damage');
     if (opts.cannotBeNegated && opts.cannotBeReduced) {
       this.log('pre_damage_reactions_unstoppable', {
         target: this._heroLabel(target), source: source?.name, reason: 'unstoppable_damage',
@@ -46799,8 +46826,6 @@ this._deathWatch = (this._deathWatchStack || []).length
       const srcName = source?.name || 'An effect';
       const heroName = target.name || 'Hero';
       // Nutzlos (nur fuer die CPU-Sperre): Standard = der Treffer ist weder verringer- noch negierbar; eine Karte, die nur negiert (Homerun!) bzw. nur senkt, nennt es selbst (`preDamageUseless`).
-      // Bulwark Snake (`nurSenkungsfest`): negierende Karten wirken — der Hinweis „cannot be reduced“ gehört nur an die reinen Senker.
-      const _hinweisSchaden = opts.nurSenkungsfest && !script.senktNurSchaden && !script.preDamageUseless?.({ cannotBeReduced: true, cannotBeNegated: false }) ? '' : _hinweisSchadenAlle;
       const _nutzlos = !!_hinweisSchaden && (typeof script.preDamageUseless === 'function'
         ? !!script.preDamageUseless({ cannotBeNegated: !!opts.cannotBeNegated, cannotBeReduced: !!opts.cannotBeReduced })
         : !!(opts.cannotBeNegated && opts.cannotBeReduced));
