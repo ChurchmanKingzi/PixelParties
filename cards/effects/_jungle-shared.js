@@ -77,6 +77,7 @@ async function moatTodEinsatz(engine, tod) {
   const pi = tod.controller;
   if (!aktiv(engine, MOAT, pi)) return;
   const inst = engine.cardInstances.find(c => c.id === tod.instId);
+  if (inst?._moatEinsatzGelaufen) return;   // genau einmal je Tod — der Einsatz-Effekt kann die Creature selbst zerstören (Cute Cat)
   if (!inst || !engine._istKreaturenInstanz(inst) || typeof inst.getHook !== 'function' || !inst.getHook('onPlay') || istDauerwirkung(inst)) return;
   if (inst._todEffekteGesperrt) return;   // Salt Ray: Todes-Effekte negiert (auch der verschobene Einsatz)
   if (aktiv(engine, WALL, pi)) {
@@ -84,11 +85,27 @@ async function moatTodEinsatz(engine, tod) {
     return;
   }
   engine.log('jungle_moat_fired', { card: inst.name, player: engine.gs.players[pi]?.username });
-  await engine.runHooks('onPlay', {
-    _onlyCard: inst, playedCard: inst, cardName: inst.name,
-    zone: 'support', heroIdx: tod.heroIdx, zoneSlot: tod.zoneSlot,
-    _skipReactionCheck: true, _bypassDeadHeroFilter: true, _moatTod: true,
-  });
+  inst._moatEinsatzGelaufen = true;
+  // Die Creature stirbt bereits: zerstört/opfert ihr Einsatz-Effekt sie selbst (Cute Cat, Tamed Hell Fox), ist das kein zweiter Tod (`_actionDestroyCardKern`).
+  inst._schonZerstoert = true;
+  try {
+    await engine.runHooks('onPlay', {
+      _onlyCard: inst, playedCard: inst, cardName: inst.name,
+      zone: 'support', heroIdx: tod.heroIdx, zoneSlot: tod.zoneSlot,
+      _skipReactionCheck: true, _bypassDeadHeroFilter: true, _moatTod: true,
+    });
+  } finally { delete inst._schonZerstoert; }
+  // „delete this Creature" im verschobenen Effekt (Tamed Hell Fox, Tamed Primordium): die besiegte Karte wandert aus der Ablage in den Gelöscht-Stapel.
+  if (inst._redirectToDeleted && !inst._reviveAfterDeath) {
+    const ps = engine.gs.players[inst.originalOwner ?? inst.owner];
+    const i = (ps?.discardPile || []).lastIndexOf(inst.name);
+    if (i >= 0) {
+      ps.discardPile.splice(i, 1);   // engine-direkt-ok: dieselbe Karte setzt nur den Stapel um (ihr eigenes „delete“ beim Tod), kein Verlassen der Ablage durch einen Effekt
+      engine.legeInStapel(ps, 'deleted', inst.name);
+      delete inst._redirectToDeleted;
+      engine.log('card_deleted', { card: inst.name, from: 'discard', by: inst.name });
+    }
+  }
 }
 
 module.exports = { WALL, MOAT, aktiv, wallSperrtTod, moatVerschiebtEinsatz, moatTodEinsatz };

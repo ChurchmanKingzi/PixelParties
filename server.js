@@ -7797,7 +7797,7 @@ function sendGameState(room, playerIdx, extra) {
         if (room.engine._isHeroPiggyfied(playerIdx, hi)) continue;   // Piggyfied Hero
         if (ps2.summonLocked || room.engine.getSummonBlockedFor(playerIdx, inst.name)) continue;   // Z6 (A08-29)
         // Check abilities
-        const cardData = getCardDB()[inst.name];
+        const cardData = require('./cards/effects/_moana-shared').ushabtiKartendaten(room.engine, inst);
         if (!cardData) continue;
         if (!room.engine.heroMeetsLevelReq(playerIdx, hi, cardData, { noPlacementBypass: true })) continue;   // B1/S4: wie der Handler (Stufe samt Lücken-Abdeckung; kein Platzierungs-Bypass — hier wird nichts getauscht)
         // Check free support zone (W62a: oder, mit Alice-Teilung, die Zone einer GLEICHNAMIGEN Creature)
@@ -11961,7 +11961,7 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
   // Stunned silences the hero outright. Frozen also silences UNLESS
   // the activator has Chilly Dog (Mischief Militia) in play — its
   // aura lifts the Frozen-only silence on own-side Heroes' Abilities.
-  if ((hero.statuses?.stunned || hero.statuses?.webbed)) return false;
+  if (hero.statuses?.stunned || room.engine.netzSperrtAbilities(hero)) return false;
   if (hero.statuses?.frozen && !room.engine._isChillyDogActiveFor(pi)) return false;
   if (charmedOwner != null && hero.charmedBy !== pi && hero.controlledBy !== pi) return false;
 
@@ -18456,7 +18456,7 @@ io.on('connection', (socket) => {
     if (room.engine.zusatzaktionGesperrt(pi)) return;
 
     // Check abilities
-    const cardData = getCardDB()[cardName];
+    const cardData = require('./cards/effects/_moana-shared').ushabtiKartendaten(room.engine, inst);
     if (!cardData) return;
     // B1/S4: Stufe wie beim Handspiel (`heroMeetsLevelReq`, auch die Lücken-Abdeckung z. B. durch Divinity) — vorher zählte hier nur die rohe Schulenzahl.
     // `noPlacementBypass`: der Deepsea-Tausch-Bypass gilt nur für den Wurf auf einen belegten Platz — hier wird nichts getauscht (wie bei Wiederbelebungen).
@@ -18573,6 +18573,7 @@ io.on('connection', (socket) => {
     delete inst.ushabtiTurn;
     delete inst.ushabtiSide;
     inst.turnPlayed = currentTurn;
+    if (cardData !== getCardDB()[cardName]) require('./cards/effects/_moana-shared').alsCreature(room.engine, inst);   // Artifact/Spell unter Moana
 
     room.engine.notePlayedFromHand(pi);
     room.engine.log('creature_summoned', { player: ps.username, card: cardName, hero: hero.name });

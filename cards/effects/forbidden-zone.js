@@ -107,7 +107,7 @@ module.exports = {
       // caster's NEXT-NEXT turn (turn N → N+2). That spans the
       // caster's current turn + the opponent's full turn before
       // lifting. Engine's processStatusExpiry runs at PHASE.START.
-      const expiresAtTurn    = gs.turn + 2;
+      const expiresAtTurn    = gs.activePlayer === pi ? gs.turn + 2 : gs.turn + 1;   // im Zug des Gegners gewirkt (Magic Mirror): die Zugnummer verschiebt sich um eins
       const expiresForPlayer = pi;
 
       // AoE-Prinzip (markieren/Immunität → reagieren → wirken → Tode): EIN zentraler

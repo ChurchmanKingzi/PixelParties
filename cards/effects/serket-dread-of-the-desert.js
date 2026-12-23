@@ -4,7 +4,7 @@
 //  Hero — 450 HP / 100 ATK (Cannibalism + Terror)
 //
 //  „Whenever you sacrifice 1 or more targets you control, put that many Prey Counters onto this Hero. If you sacrifice a Hero, place 2 additional Prey Counters
-//   onto this Hero. You may once per turn choose a target and deal damage equal to 20 times the number of Prey Counters on this Hero to it."
+//   onto this Hero. You may once per turn choose a target and deal damage equal to 20 times the number of Prey Counters on this Hero to it. This is treated as an Attack."
 //
 //  ── PASSIV: BEUTEMARKER ─────────────────────────────────────────────────
 //  Zähler roh auf dem Helden (`hero._preyCounters`, Muster Waflav/Logan; die Client-Anzeige und der Zähler-Klang lesen das Feld `…Counters`).

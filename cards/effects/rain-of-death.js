@@ -81,7 +81,7 @@ function getStartingCounts(hero, cardDB) {
 }
 
 /**
- * Collect ability instances on a player's side that Rain of Death will
+ * Collect the ability instances a player controls that Rain of Death will
  * remove. For each hero, the first N copies of each starting ability
  * (where N = startingCount) are preserved — in instance-creation order,
  * so the originally-placed copies are the ones that survive — and every
@@ -89,13 +89,10 @@ function getStartingCounts(hero, cardDB) {
  */
 function collectRemovableAbilities(engine, playerIdx) {
   const cardDB = engine._getCardDB();
-  const ps = engine.gs.players[playerIdx];
-  if (!ps) return [];
-
   const result = [];
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    if (!hero?.name) continue;
+  // „your / your opponent's Abilities" zählt nach KONTROLLE (Spielgestalter 23.12.2026): die Abilities eines übernommenen Heroes gehören seinem Kontrolleur.
+  for (const [seite, hi, hero] of engine.gs.players.flatMap((ps, s) => (ps?.heroes || []).map((h, i) => [s, i, h]))) {
+    if (!hero?.name || engine.heroSideOf(seite, hero) !== playerIdx) continue;
 
     const startingCounts = getStartingCounts(hero, cardDB);
     const preservedSoFar = {};
@@ -104,7 +101,7 @@ function collectRemovableAbilities(engine, playerIdx) {
     // push-ordered), which is effectively oldest-first — preserving the
     // abilities the hero actually started with, removing later stacks.
     for (const inst of engine.cardInstances) {
-      if (inst.owner !== playerIdx) continue;
+      if (inst.owner !== seite) continue;
       if (!engine.istWirksameAbility(inst)) continue;   // 24.10.: echte Ability Zone ODER Support Zone (Xal)
       if (inst.heroIdx !== hi) continue;
 

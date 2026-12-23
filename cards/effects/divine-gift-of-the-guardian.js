@@ -96,21 +96,10 @@ module.exports = {
       const q = engine._rxQuelleFuer(ps, 'Divine Gift of the Guardian');   // Hand oder Crestinas Vorrat
       const handIdx = q ? q.idx : -1;
       if (q) {
-        // Play-Marker für den Trainings-Recorder (Als Befund "DGotG
-        // angeblich NIE eingesetzt"): Diese Karte spielt sich per Hook
-        // selbst aus der Hand — sie läuft weder über eines der 13
-        // Reaktionsfenster der Engine (kein isXReaction-Flag) noch über
-        // afterSpellResolved (sie wird nie regulär gecastet). Ohne
-        // diesen Broadcast existierte KEIN Play-Signal: 0 Plays in
-        // 1292 Spielen, obwohl die Karte in 209 davon nachweislich im
-        // Discard landete. `asPlay: 'sole'` heißt "einziges Signal für
-        // diesen Play" — der Recorder zählt es unabhängig vom Kartentyp,
-        // während das schlichte `asPlay: true` der Engine-Fenster
-        // Spells/Attacks überspringt, weil die zusätzlich über
-        // afterSpellResolved laufen.
+        // Einsatz-Beleg für den Trainings-Recorder: gezählt wird über `afterSpellResolved`, das der Abschluss (`_rxAufgeloest` unten) feuert.
         engine._broadcastEvent('play_pile_transfer', {
           owner: pi, cardName: 'Divine Gift of the Guardian',
-          from: q.ausVorrat ? 'creation' : 'hand', to: 'discard', asPlay: 'sole',
+          from: q.ausVorrat ? 'creation' : 'hand', to: 'discard', asPlay: true,
           fromHandIdx: handIdx,
         });
         engine.rxNimm(ps, q);
@@ -174,6 +163,8 @@ module.exports = {
         ).length,
       });
       engine.sync();
+      // Abschluss wie jede andere Reaction (Hat of Madness, The Stormblade … — Spielgestalter 23.12.2026: bei ALLEN Reactions)
+      await engine._rxAufgeloest(ps, 'Divine Gift of the Guardian', wirkerPlan.casterIdx, { heroOwner: wirkerPlan.casterSeite });
     },
   },
 };

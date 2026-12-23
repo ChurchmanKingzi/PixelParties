@@ -121,7 +121,7 @@ module.exports = {
 
       // "Until the end of your next turn" — see header. Expire at the
       // start of the opponent's turn that follows the caster's next turn.
-      const expiresAtTurn = gs.turn + 3;
+      const expiresAtTurn = gs.activePlayer === pi ? gs.turn + 3 : gs.turn + 2;   // im Zug des Gegners gewirkt (Magic Mirror): die Zugnummer verschiebt sich um eins
       const expiresForPlayer = oppIdx;
 
       if (target.type === 'hero') {

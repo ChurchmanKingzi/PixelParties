@@ -58,7 +58,7 @@ function getDeadHeroes(gs) {
 
 /** Casting Hero's Support Magic count from their own ability zones. */
 function supportMagicLevelOfHero(engine, ps, heroIdx) {
-  return engine.effectiveSchoolLevelForCaster('Support Magic', engine.gs.players.indexOf(ps), heroIdx, engine.gs.players.indexOf(ps));   // W4a: harte Negierung -> Stufe 0; W16g (S01-20): + Xals Support-Zonen-Stapel
+  return engine.skalierStufe('Support Magic', engine.gs.players.indexOf(ps), heroIdx, engine.gs.players.indexOf(ps));   // W4a: harte Negierung -> Stufe 0; W16g (S01-20): + Xals Support-Zonen-Stapel
 }
 
 module.exports = {

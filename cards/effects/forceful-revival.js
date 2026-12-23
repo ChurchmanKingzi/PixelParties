@@ -34,7 +34,7 @@ const { isSummonablePileCreature, hasCardType, kreaturZonenZahl } = require('./_
 const CARD_NAME = 'Forceful Revival';
 
 function _fightingLevel(engine, ps, heroIdx) {
-  return engine.heroSchoolLevel('Fighting', engine.gs.players.indexOf(ps), heroIdx);   // W4a: harte Negierung -> Stufe 0
+  return Math.max(1, engine.heroSchoolLevel('Fighting', engine.gs.players.indexOf(ps), heroIdx));   // ohne Fighting gewirkt (Divinity …): Lv-1-Effekt (`engine.skalierStufe`)
 }
 
 function _eligibleCreatureNames(engine, ps, maxLevel, pi) {

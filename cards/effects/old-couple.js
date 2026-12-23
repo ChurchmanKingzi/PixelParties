@@ -53,9 +53,9 @@ const { hasCardType, hasNumericCreatureLevel, sameCardName, cardVariantTag, krea
 
 const CARD_NAME = 'Old Couple';
 
-/** Support-Magic-Level des Helden, 0 wenn er die Karte gar nicht wirken darf. */
+/** Support-Magic-Level des Helden, mindestens 1 (ob er die Karte wirken darf, prüft das Reaktionsfenster). */
 function supportLevel(engine, pi, heroIdx) {
-  return engine.effectiveSchoolLevelForCaster('Support Magic', pi, heroIdx) || 0;
+  return engine.skalierStufe('Support Magic', pi, heroIdx);
 }
 
 /** Hoechstes Support-Magic-Level unter den lebenden eigenen Helden (Wirker). */
@@ -65,7 +65,7 @@ function besteWirkerStufe(engine, pi) {
   // jeweils mit SEINEN Ability Zones (`physOwner` = Brettseite).
   for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
     if (!hero?.name || hero.hp <= 0) continue;
-    best = Math.max(best, engine.effectiveSchoolLevelForCaster('Support Magic', pi, heroIdx, physOwner) || 0);
+    best = Math.max(best, engine.skalierStufe('Support Magic', pi, heroIdx, physOwner));
   }
   return best;
 }

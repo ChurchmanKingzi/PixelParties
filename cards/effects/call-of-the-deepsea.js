@@ -34,6 +34,7 @@ const { isSummonablePileCreature } = require('./_hooks');
 const { attachmentHostsFor, attachToHero } = require('./_attachment-shared');
 const { canHeroSummon } = require('./_summon-eligibility');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
+const { getResolvingHandIndex } = require('./_hand-resolve');
 
 const CARD_NAME = 'Call of the Deepsea';
 
@@ -49,7 +50,12 @@ function kandidaten(engine, pi, heroIdx, ausserName, seite = pi) {
     // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar): auch die Stab-Sperre (Staff of the Teleporter) schliesst die Ablage als Quelle (früher nur Knight of Kings [B]).
     if (quelle === 'discard' && ablageAusgangGesperrt(engine, pi, { sourceOwner: pi })) continue;
     // ★ 12.11. (Al: „Effekte, die Karten aus der Hand benutzen — hier: beschwoeren —, auch aus der Extra-Hand“): Hand + Crestinas Vorrat.
-    const pool = quelle === 'hand' ? engine.handUndVorratListe(pi) : (ps?.discardPile || []);
+    const pool = quelle === 'hand' ? [...engine.handUndVorratListe(pi)] : (ps?.discardPile || []);
+    // Die Creature, deren Beschwörungskosten gerade bezahlt werden, liegt noch in der Hand, wird aber schon gespielt: keine Handkarte mehr.
+    if (quelle === 'hand' && getResolvingHandIndex(ps) >= 0) {
+      const i = pool.indexOf(ps._resolvingCard.name);
+      if (i >= 0) pool.splice(i, 1);
+    }
     const zaehler = new Map();
     for (const n of pool) {
       if (n === ausserName) continue;

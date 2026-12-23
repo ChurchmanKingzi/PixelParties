@@ -46,6 +46,7 @@ module.exports = {
   activeIn: ['hand'],
   // KEIN `isReaction` — sonst meldet sie sich im generischen Kettenfenster.
   isHeroDefeatedReaction: true,
+  belebtHeldWieder: true,   // Quetzahuitl nennt diese Karte in ihrer Anfrage
 
   heroDefeatedCondition(gs, pi, engine, info) {
     if (!info?.letzterHeld) return false;

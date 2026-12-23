@@ -20,6 +20,9 @@ module.exports = {
   // W16f (M02-15): "when a TARGET you control takes damage" - auch eine eigene Kreatur (Held UND Kreatur, wie Spiky Armor). Das Kreaturen-Fenster
   // (`_checkAfterCreatureDamageHandReactions`) ist ein eigener Weg; Rückschlag und Zielwahl sind dieselben (`afterDamageResolve`).
   isAfterCreatureDamageReaction: true,
+  // Spielgestalter 23.12.2026: auch bei einem toedlichen Treffer; zurueck kommt die Haelfte des WIRKLICH genommenen Schadens (Hero hatte nur noch 50 HP → 25). Beide Fenster
+  // reichen dafuer `realDealt` (verlorene HP) als `amount`.
+  firesOnLethalDamage: true,
   isPotion: true,
 
   // CPU reactive-fire decision. Default would be "fire on every damage"

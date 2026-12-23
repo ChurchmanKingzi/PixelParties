@@ -270,17 +270,17 @@ function isTreacherousLent(engine, activatorPi, victimPi) {
 /**
  * Mana Absorbing Crystal hand-passive: while a copy sits in `pi`'s
  * hand, every Spell in their hand has its effective level raised by
- * +1. Returns the offset to add to a Spell's level for `pi`
- * (+1 when active, 0 otherwise). Big Gwen Guard's suppression turns
+ * +1 — every further copy adds another +1 (Spielgestalter 23.12.2026).
+ * Returns the offset to add to a Spell's level for `pi` (0 when inactive). Big Gwen Guard's suppression turns
  * this off. Caller is responsible for checking `cardData.cardType ===
  * 'Spell'` — Spell-only is the rule of this Crystal, not the helper.
  */
 function manaAbsorbingHandSpellLevelOffset(engine, pi) {
   const ps = engine?.gs?.players?.[pi];
   if (!ps) return 0;
-  if (!(ps.hand || []).includes(MANA_ABSORBING_CRYSTAL)) return 0;
-  if (selfRevealEffectsSuppressed(engine, pi)) return 0;
-  return 1;
+  const kopien = (ps.hand || []).filter(n => n === MANA_ABSORBING_CRYSTAL).length;
+  if (kopien === 0 || selfRevealEffectsSuppressed(engine, pi)) return 0;
+  return kopien;
 }
 
 module.exports = {

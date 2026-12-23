@@ -133,11 +133,22 @@ function resync(engine, pi, ausserId = null) {
   }
 }
 
+/**
+ * Buchungen anderer Spieler mit abgleichen: wechselt die Cykyran die Seite (Dark Gear, Diplomacy, Lyta …), steht beim bisherigen Kontrolleur keine Kopie mehr, die seinen Zuschlag
+ * zurücknähme — die Verdopplung blieb sonst für den Rest der Partie stehen.
+ */
+function resyncAlle(engine, pi, ausserId = null) {
+  resync(engine, pi, ausserId);
+  const andere = new Set();
+  for (const ps of engine.gs.players || []) for (const h of ps?.heroes || []) if (h?._cykyranBonus && Number.isInteger(h._cykyranBy) && h._cykyranBy !== pi) andere.add(h._cykyranBy);
+  for (const p of andere) resync(engine, p, ausserId);
+}
+
 /** Nur aus einer offen im Support stehenden Kopie heraus. */
 function resyncFromCtx(ctx) {
   const inst = ctx.card;
   if (!inst || inst.zone !== 'support' || inst.faceDown) return;
-  resync(ctx._engine, ctx.cardOwner);
+  resyncAlle(ctx._engine, ctx.cardOwner);
 }
 
 module.exports = {
@@ -268,7 +279,7 @@ module.exports = {
     onPlay: (ctx) => resyncFromCtx(ctx),
     onCardEnterZone: (ctx) => resyncFromCtx(ctx),
     onCardLeaveZone: (ctx) => {
-      if (istEigenerAbgang(ctx)) { resync(ctx._engine, ctx.cardOwner, ctx.card.id); return; }
+      if (istEigenerAbgang(ctx)) { resyncAlle(ctx._engine, ctx.cardOwner, ctx.card.id); return; }
       resyncFromCtx(ctx);
     },
     // Der eigene Tod ist schon im Leave-Hook abgeglichen; hier steht die Instanz
@@ -278,6 +289,9 @@ module.exports = {
       resyncFromCtx(ctx);
     },
     onTurnStart: (ctx) => resyncFromCtx(ctx),
+    // Kontrolle über die Cykyran, einen Ratgeber oder einen Helden wechselt
+    onTakeControl: (ctx) => resyncFromCtx(ctx),
+    onControlReturned: (ctx) => resyncFromCtx(ctx),
     // W55a: Aufstieg/Abstieg — die Verdopplung auf den NEUEN Grundwert umbuchen (siehe ①b)
     onFormChanged: (ctx) => resyncFromCtx(ctx),
     afterDamage: (ctx) => resyncFromCtx(ctx),

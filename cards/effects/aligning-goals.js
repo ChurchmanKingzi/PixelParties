@@ -4,23 +4,21 @@
 //  Normal. Inherent additional Action.
 //
 //  Choose a Creature your opponent controls,
-//  spend 5 Gold, and take control of it for the
-//  rest of the turn (its active effect becomes
-//  yours to fire). Standard temp-steal mechanism
-//  (`engine.actionStealCreature`) — `inst.stolenBy`
-//  + `inst.controller` flip to the caster, the
-//  Creature stays physically on opp's side, and
-//  the engine's `_revertStolenCreatures` cleanup
-//  at the next turn-start automatically restores
-//  the original controller.
+//  spend 5 Gold, and use its active effect for
+//  the rest of the turn as if you controlled it.
+//  Control does NOT change (Spielgestalter
+//  23.12.2026): the Creature can't be sacrificed
+//  by the borrower and never counts as theirs.
+//  Same mark as Lovely Teddy (`_spy-shared.js`).
 //
-//  Cost is paid even when the steal fizzles on
+//  Cost is paid even when the loan fizzles on
 //  an Omni-Immune (Cardinal Beast / Golden Wings)
 //  target — same contract every other gold-paying
 //  Spell honours.
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
+const { leiheEffekte } = require('./_spy-shared');
 
 const CARD_NAME = 'Aligning Goals';
 const GOLD_COST = 5;
@@ -34,7 +32,7 @@ const GOLD_COST = 5;
  *     Creature has an activatable effect" (matches the activatable-
  *     creatures scan at `_engine.js:17447`). Passive-only Creatures
  *     (Splashy Slime, Powder Keg, Sparkfly Worker, …) fail this check
- *     and drop out — the card text grants control of the active effect,
+ *     and drop out — the card text only lends the active effect,
  *     so a target with no active effect would just burn 5 Gold for no
  *     gameplay benefit.
  *   • `inst.counters._effectOverride` (Living Illusion, Megu's spell-
@@ -49,9 +47,6 @@ function _getEligibleTargets(engine, pi) {
   return engine.getCreatureTargets(oppIdx).filter(t => {
     const inst = t.cardInstance;
     if (inst && inst.stolenBy != null) return false;
-    // Als Ruling (Al 26.10., Dark Gear × Creepy Villager): die Leihe laeuft mechanisch ueber einen Kontrollwechsel — „Control of this Creature cannot change" ist kein Ziel
-    // (sonst waeren die 5 Gold weg und nichts geschaehe).
-    if (inst && engine.controlIsLocked(inst)) return false;
     const effectName = inst?.counters?._effectOverride || t.cardName;
     const script = loadCardEffect(effectName);
     return !!script?.creatureEffect;
@@ -100,7 +95,7 @@ module.exports = {
 
       const selectedIds = await engine.promptEffectTarget(pi, targets, {
         title: CARD_NAME,
-        description: `Choose an opponent's Creature to commandeer for the rest of the turn. Costs ${GOLD_COST} Gold; you may use its active effect as if you controlled it.`,
+        description: `Choose a Creature your opponent controls. For ${GOLD_COST} Gold, you may use its active effect as if you controlled it for the rest of the turn.`,
         confirmLabel: '⚖️ Align!',
         confirmClass: 'btn-info',
         cancellable: true,
@@ -133,20 +128,9 @@ module.exports = {
       });
       engine._broadcastEvent('gold_change', { owner: pi, amount: -GOLD_COST });
 
-      // Flip control via the engine's standard temp-steal primitive.
-      // Auto-reverts at the next turn-start cleanup.
-      //
-      // `skipTakeControlHook: true` — Aligning Goals reads "you may use
-      // that Creature's active effect AS IF you controlled it" as a
-      // permission grant, not a take-over. The mechanical implementation
-      // still flips `inst.controller` (the engine's only way to surface
-      // an active effect to a different side), but reaction triggers
-      // keyed on take-control events (Very Special Prisoner) must NOT
-      // fire — the card text doesn't describe an actual control change.
-      const stolen = engine.actionStealCreature(pi, inst, {
-        sourceName: CARD_NAME,
-        skipTakeControlHook: true,
-      });
+      // Nur der aktive Effekt wird geliehen, die Kontrolle wechselt nicht (Spielgestalter 23.12.2026): die Creature lässt sich nicht opfern und zählt
+      // nicht als eigene. Derselbe Weg wie Lovely Teddy (`leiheEffekte`).
+      const stolen = await leiheEffekte(engine, inst, pi, CARD_NAME);
       if (!stolen) {
         // Omni-immune fizzle (Cardinal Beast, Golden Wings wearer).
         // Gold already spent, card resolves to discard normally.

@@ -121,6 +121,21 @@ module.exports = {
     return undefined;
   },
 
+  /** „When this Creature is summoned, gain 4 Gold" — eigener Eintritt (`onCardEnterZone`) und Soul Shard Sah, der den Effekt als seinen eigenen auslöst. */
+  async onSummonEffekt(engine, pi) {
+    // Ueber `actionGainGold` statt roh (Fix 16.8., vom Gold-Prueflauf
+    // gefunden). „gain 4 Gold" ist ein GEWINN, und genau 4 ist die
+    // Schwelle der Monkee-Ausloeser („When you gain 4 or more Gold
+    // through an effect" — Nimble/Resilient Monkee). Der rohe Zuschlag
+    // war fuer die unsichtbar, ebenso fuer Golden Arrows Gold-Sperre
+    // und das Gold-Trap-Ueberraschungsfenster.
+    await engine.actionGainGold(pi, GOLD_GAIN);
+    engine.log('archer_teocuilatl_gold', {
+      player: engine.gs.players[pi]?.username, amount: GOLD_GAIN,
+    });
+    engine.sync();
+  },
+
   hooks: {
     // Eigene Beschwoerung erkennen: Muster von Sandy Blob — der Hook
     // feuert fuer JEDE Karte, die eine Zone betritt.
@@ -129,19 +144,7 @@ module.exports = {
       if (!entering || entering.id !== ctx.card?.id) return;
       if (ctx.toZone !== 'support') return;
       if (ctx._isMove) return;
-      const engine = ctx._engine;
-      const pi = ctx.cardOwner;
-      // Ueber `actionGainGold` statt roh (Fix 16.8., vom Gold-Prueflauf
-      // gefunden). „gain 4 Gold" ist ein GEWINN, und genau 4 ist die
-      // Schwelle der Monkee-Ausloeser („When you gain 4 or more Gold
-      // through an effect" — Nimble/Resilient Monkee). Der rohe Zuschlag
-      // war fuer die unsichtbar, ebenso fuer Golden Arrows Gold-Sperre
-      // und das Gold-Trap-Ueberraschungsfenster.
-      await engine.actionGainGold(pi, GOLD_GAIN);
-      engine.log('archer_teocuilatl_gold', {
-        player: engine.gs.players[pi]?.username, amount: GOLD_GAIN,
-      });
-      engine.sync();
+      await module.exports.onSummonEffekt(ctx._engine, ctx.cardOwner);
     },
 
     /**

@@ -110,6 +110,15 @@ module.exports = {
       const chosenName = result.cardName;
 
       if (ps.potionDeck.indexOf(chosenName) < 0) return;
+      // Krates (Spielgestalter 23.12.2026): auch diese Suche gilt als „search their deck for a card and add it to their hand".
+      const _krates = { pile: 'potionDeck', source: CARD_NAME, searchSpec: { label: 'Potion Deck card', filter: null } };
+      if (await engine.interceptDeckSearch(pi, chosenName, _krates)) {
+        if (!ps._creationLockedNames) ps._creationLockedNames = new Set();
+        for (const n of [chosenName, _krates.erhalten]) if (n) ps._creationLockedNames.add(baseCardName(n));
+        engine.log('alchemic_journal_choose', { player: ps.username, card: _krates.erhalten || chosenName });
+        engine.sync();
+        return true;
+      }
       // W85d (Atta, Al: das Potion Deck zählt als „your deck"): das Aufdecken ist ein Ereignis VOR dem Verschieben — Such-Fenster für den Gegner zuerst, dann Atta; löscht Atta die Karte,
       // kommt sie nie auf die Hand (die Namenssperre gilt trotzdem: gesucht ist gesucht).
       const _ereignis = await engine.aufdeckEreignis(pi, [chosenName], {

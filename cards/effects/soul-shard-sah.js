@@ -58,21 +58,40 @@ const {
 } = require('./_soul-shards-shared');
 const { isSummonablePileCreature, hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const { hatOnSummonText } = require('./_summon-eligibility');
 
 const CARD_NAME = 'Soul Shard Sah';
 const MAX_PICKS = 2;
 
 /**
  * Does this Creature have an on-summon effect we can resolve?
- * "On-summon effect" = an `onPlay` hook. Vanilla stat Creatures with
- * no `hooks.onPlay` are excluded from Sah's picker per the new effect
- * text: there's nothing for Sah to resolve, so showing them would just
- * be dead options.
+ * Maßgeblich ist der KARTENTEXT („When this Creature is summoned …", `hatOnSummonText`): viele Creatures haben einen technischen `onPlay`-Haken
+ * ohne solchen Text (Elusive Hind wechselt die Seite, Royal Corgi hebt das Handlimit …) — die sind keine Wahl. Dazu braucht es einen Haken, den
+ * Sah auslösen kann: `onPlay` oder `onSummonEffekt(engine, inst)` (Effekt liegt sonst in einem anderen Haken: Archer of Teocuilatl).
  */
-function _hasOnSummonEffect(cardName) {
-  if (!cardName) return false;
-  const script = loadCardEffect(cardName);
-  return typeof script?.hooks?.onPlay === 'function';
+function _hasOnSummonEffect(cd) {
+  if (!cd?.name || !hatOnSummonText(cd)) return false;
+  const script = loadCardEffect(cd.name);
+  return typeof script?.hooks?.onPlay === 'function' || typeof script?.onSummonEffekt === 'function';
+}
+
+/**
+ * Spielgestalter 22.12.2026: BEIDE gewählten Effekte werden abgewickelt, auch wenn der erste Sah selbst vom Brett nimmt. Die Effekte sind für eine Creature in
+ * ihrer Support Zone geschrieben; darum steht Sahs Instanz für die Dauer des Laufs wieder auf ihrem alten Platz (nur die Buchhaltung, der Spielstand der Zone bleibt; kein Ziel, nicht erneut zerstörbar).
+ */
+async function _aufPlatz(engine, inst, platz, lauf) {
+  if (inst.zone === 'support' && engine.cardInstances.includes(inst)) return lauf(false);
+  const alt = { zone: inst.zone, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, owner: inst.owner, controller: inst.controller, resolved: inst._deathResolved };
+  const war = engine.cardInstances.includes(inst);
+  Object.assign(inst, platz, { zone: 'support', _deathResolved: true, _schonZerstoert: true });
+  if (!war) engine.cardInstances.push(inst);
+  try { await lauf(true); }
+  finally {
+    delete inst._schonZerstoert;
+    if (!war) { const i = engine.cardInstances.indexOf(inst); if (i >= 0) engine.cardInstances.splice(i, 1); }
+    inst.zone = alt.zone; inst.heroIdx = alt.heroIdx; inst.zoneSlot = alt.zoneSlot; inst.owner = alt.owner; inst.controller = alt.controller;
+    if (alt.resolved === undefined) delete inst._deathResolved; else inst._deathResolved = alt.resolved;
+  }
 }
 
 module.exports = {
@@ -103,7 +122,7 @@ module.exports = {
         if (name === CARD_NAME) continue;
         const cd = cardDB[name];
         if (!cd || !isSummonablePileCreature(cd)) continue;
-        if (!_hasOnSummonEffect(name)) continue;
+        if (!_hasOnSummonEffect(cd)) continue;
         counts[name] = (counts[name] || 0) + 1;
       }
       const gallery = Object.entries(counts)
@@ -157,6 +176,8 @@ module.exports = {
         _summonedBySoulShardSah: true,
       };
 
+      const platz = { heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, owner: inst.owner, controller: inst.controller };
+
       // Fire each chosen Creature's onPlay sequentially against Sah's
       // instance. Bind the override JUST BEFORE the fire, then leave it
       // in place across the loop — getHook reads it on every dispatch,
@@ -170,12 +191,15 @@ module.exports = {
           // am Anfang ihres `onPlay` (`markSoulShardSummoned(…, CARD_NAME)`) darf die Sperre der echten Karte nicht belegen.
           const _stempel = (ps._soulShardSummonedThisTurn ||= {});
           const _hatteStempel = !!_stempel[chosenName];
-          await engine.runHooks('onPlay', {
+          const skript = loadCardEffect(chosenName);
+          if (typeof skript?.hooks?.onPlay !== 'function') await skript.onSummonEffekt(engine, pi);
+          else await _aufPlatz(engine, inst, platz, (weg) => engine.runHooks('onPlay', {
             _onlyCard: inst, playedCard: inst,
             cardName: chosenName, zone: 'support',
-            heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
+            heroIdx: platz.heroIdx, zoneSlot: platz.zoneSlot,
             ...summonExtras,
-          });
+            ...(weg ? { _bypassDeadHeroFilter: true } : {}),
+          }));
           if (!_hatteStempel && ps._soulShardSummonedThisTurn) delete ps._soulShardSummonedThisTurn[chosenName];
         }
       } finally {

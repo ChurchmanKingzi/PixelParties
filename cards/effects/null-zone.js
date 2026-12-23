@@ -85,7 +85,7 @@ module.exports = {
       // Expiry: "end of your next turn" = Beginn des ersten Zuges NACH dem
       // naechsten eigenen Zug (T + 3, Zug des Gegners) — wie Disruption Ray;
       // der naechste eigene Zug (T + 2) steht noch voll unter Null Zone.
-      const expiresAtTurn = gs.turn + 3;
+      const expiresAtTurn = gs.activePlayer === pi ? gs.turn + 3 : gs.turn + 2;   // im Zug des Gegners gewirkt (Magic Mirror): die Zugnummer verschiebt sich um eins
       const expiresForPlayer = engine.opponentOf(pi);
 
       // Apply the Nulled status to every Creature on the board. We use

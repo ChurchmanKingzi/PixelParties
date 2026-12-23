@@ -247,7 +247,7 @@ module.exports = {
         engine._broadcastEvent('play_pile_transfer', {
           owner: pi, cardName: CARD_NAME,
           from: q.ausVorrat ? 'creation' : 'hand', to: 'deleted',
-          fromHandIdx: handIdx, asPlay: 'sole',
+          fromHandIdx: handIdx, asPlay: true,
           sfx: 'discard',
           ...(_besitzer !== pi ? { fromOwner: pi, toOwner: _besitzer } : {}),
         });
@@ -298,6 +298,7 @@ module.exports = {
           // Engine loggt `chain_link_fizzled`, der Schutz kam nie an.
         } else {
           engine.log('dive_down', { player: ps.username, hero: hero.name });
+          await engine._rxAufgeloest(ps, CARD_NAME, heroIdx, { heroOwner: seite });   // Abschluss wie jede andere Reaction (Hat of Madness, The Stormblade …)
         }
         engine.sync();
       }

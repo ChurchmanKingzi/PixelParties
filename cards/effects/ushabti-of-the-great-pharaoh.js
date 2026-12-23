@@ -95,6 +95,7 @@ module.exports = {
     // Al (Ruling 26.10.): eine eingelagerte Kreatur ist keine Kreatur auf dem Feld mehr — Schaden und Status wandern NICHT mit, sie kommt frisch zurück (volle HP, keine Status),
     // genau wie beim Zurücksetzen der Camel-/PACMAN-Kreaturen (`_resetCreatureForSurpriseZone`). VOR dem Setzen der Ushabti-Marken: der gemeinsame Reset räumt sie ab (B1/S5).
     engine._resetCreatureForSurpriseZone(inst);
+    if (inst.counters?._moanaCreature) { delete inst.counters._moanaCreature; delete inst.counters._cardDataOverride; }   // Moana weckt sie beim Beschwören neu (server.js `summon_ushabti`)
     inst.ushabtiPlaced = true;
     inst.ushabtiTurn = gs.turn || 0;
     // W16d (A08-17): die Surprise Zone gehört zur SEITE des Helden (`heroOwner`) – bei einer seitenfremd beschworenen Kreatur
@@ -129,7 +130,7 @@ function _getEligibleCreatures(gs, engine) {
     if (!ps) continue;
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
       const hero = ps.heroes[hi];
-      if (!hero?.name || hero.hp <= 0) continue;
+      if (!hero?.name) continue;   // auch an einem besiegten Hero (Spielgestalter 23.12.2026)
       if ((ps.surpriseZones?.[hi] || []).length > 0) continue;
 
       for (let si = 0; si < (ps.supportZones[hi] || []).length; si++) {
@@ -137,7 +138,10 @@ function _getEligibleCreatures(gs, engine) {
         if (slot.length === 0) continue;
         const cardName = slot[0];
         const cd = cardDB[cardName];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        // Auch ein Artifact/Spell, das durch Tempeste Moana als Creature zählt (Spielgestalter 23.12.2026: „choose any Creature").
+        const alsCreature = !!engine?.cardInstances.some(c => c.counters?._moanaCreature && c.zone === 'support' && c.name === cardName
+          && engine.physicalSide(c) === pi && c.heroIdx === hi && c.zoneSlot === si);
+        if (!cd || (!hasCardType(cd, 'Creature') && !alsCreature)) continue;
 
         if (engine) {
           const inst = engine.cardInstances.find(c =>

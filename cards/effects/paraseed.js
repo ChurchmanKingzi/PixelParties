@@ -149,6 +149,8 @@ module.exports = {
       if (!anyName(tot, (n) => isParaseedCreature(n, engine))) return;
       if (!paraseedWirkt(engine, ctx.card)) return;        // W7a: Ersatzeffekt „einnisten" ruht -> Ablage
 
+      if (ctx.istOpfer) return;                            // geopfert = nicht von einem Hero besiegt (Spielgestalter 23.12.2026) → Ablage
+
       const toeter = killerHeroOf(engine, ctx.source);
       if (!toeter) return;                                  // Artifact/Potion/Status
 

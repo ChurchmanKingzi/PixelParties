@@ -1530,7 +1530,7 @@
 },
 "Afflicted Pests": {
 "name": "Befallene Schädlinge",
-"effect": "Aktiviere diese Überraschung, wenn dein Gegner eine Karte in die Unterstützungszone eines Helden ausrüstet oder anlegt. Wähle eine Karte in der Unterstützungszone eines beliebigen Helden und lege sie auf den Ablagestapel, dann platziere diese Kreatur in eine der freien Unterstützungszonen des Anwenders. Du darfst einmal pro Zug diese Kreatur, die du kontrollierst, verdeckt in die Überraschungszone des zugehörigen Helden bewegen."
+"effect": "Aktiviere diese Überraschung, wenn dein Gegner eine Karte in die Unterstützungszone eines Helden ausrüstet oder anlegt. Wähle eine Karte in der Unterstützungszone eines beliebigen Helden und lege sie auf den Ablagestapel. War es eine Kreatur, gilt dies als Niederlage dieser Kreatur. Platziere dann diese Kreatur in eine der freien Unterstützungszonen des Anwenders. Du darfst einmal pro Zug diese Kreatur, die du kontrollierst, verdeckt in die Überraschungszone des zugehörigen Helden bewegen."
 },
 "Afflicted Vermin": {
 "name": "Befallenes Ungeziefer",
@@ -3747,7 +3747,7 @@
 },
 "Hat of Madness": {
 "name": "Hut des Wahnsinns",
-"effect": "Immer wenn der ausgerüstete Held eine Aktion ausführt, muss sein Kontrolleur eine Karte aus seiner Hand der Hand seines Gegners hinzufügen."
+"effect": "Immer wenn der ausgerüstete Held einen Angriff oder Zauber benutzt oder eine Kreatur beschwört, muss sein Kontrolleur eine Karte aus seiner Hand der Hand seines Gegners hinzufügen."
 },
 "Heal": {
 "name": "Heilen",
@@ -4951,7 +4951,7 @@
 },
 "Serket, Dread of the Desert": {
 "name": "Serket, Schrecken der Wüste",
-"effect": "Immer wenn du 1 oder mehr Ziele opferst, die du kontrollierst, lege so viele Beutemarker auf diesen Helden. Opferst du einen Helden, lege 2 zusätzliche Beutemarker auf diesen Helden. Du darfst einmal pro Zug ein Ziel wählen und ihm Schaden in Höhe des 20-Fachen der Anzahl der Beutemarker auf diesem Helden zufügen."
+"effect": "Immer wenn du 1 oder mehr Ziele opferst, die du kontrollierst, lege so viele Beutemarker auf diesen Helden. Opferst du einen Helden, lege 2 zusätzliche Beutemarker auf diesen Helden. Du darfst einmal pro Zug ein Ziel wählen und ihm Schaden in Höhe des 20-Fachen der Anzahl der Beutemarker auf diesem Helden zufügen. Dies gilt als Angriff."
 },
 "Sett, the Adept of Necromancy": {
 "name": "Sett, der Adept der Nekromantie",

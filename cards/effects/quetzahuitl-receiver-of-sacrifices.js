@@ -54,6 +54,8 @@
 
 const CARD_NAME = 'Quetzahuitl, Receiver of Sacrifices';
 const DIVINITY  = 'Divinity';
+const ELIXIR    = 'Elixir of Immortality';
+const { loadCardEffect } = require('./_loader');
 
 module.exports = {
   // Hooks need to fire from the hand (trigger) AND from the hero
@@ -67,6 +69,10 @@ module.exports = {
   // greyed out, `neverPlayable: true` keeps it out of chain windows
   // and CPU consideration.
   canActivate: () => false,
+
+  // Eine Karte, die den fallenden letzten Helden gleich wiederbeleben will (Elixir of Immortality), fragt vorher hier an (Spielgestalter 23.12.2026, s. `vorWiederbelebung`).
+  vorWiederbelebung,
+
   neverPlayable: true,
 
   hooks: {
@@ -105,16 +111,81 @@ async function handleHandTrigger(ctx) {
   // wer die Helden GERADE KONTROLLIERT — nicht, in wessen Spalte sie stehen. Ein an den Gegner abgegebener eigener Held zaehlt nicht, ein uebernommener Gegnerheld
   // schon (dauerhaft; auf dem Gegnerzug gibt es keine temporaere Kontrolle des Spielers mehr).
   if (!isLastLivingHero(engine, pi, dyingHero)) return;
+  if (dyingHero.hp > 0) return;                    // schon gerettet
+  if (dyingHero.name === CARD_NAME) return;        // „When this Hero is defeated, you immediately lose": eine zweite Kopie rettet nicht (Spielgestalter 23.12.2026)
+  if (dyingHero._quetzGefragt === engine.koStand(dyingHero)) return;   // für diesen Tod schon abgelehnt (zweite Kopie, zweiter Weg)
 
   // Reentrancy guard — protects against a second hand-resident
   // Quetzahuitl firing in the same KO cascade.
   if (gs._quetzahuitlAscending) return;
   gs._quetzahuitlAscending = true;
   try {
+    // ★ Gabby, the Pirate Zombie („would be defeated … instead") kommt zuerst dran, egal wie die Hand liegt: wird sie gespielt, ist kein Held gefallen; lehnt der Spieler ab, bleibt Quetzahuitl.
+    const vorher = dyingHero.name;
+    await zombieZuerst(ctx, dyingHero);
+    if (dyingHero.hp > 0 || dyingHero.name !== vorher) return;
+    // ★ Spielgestalter 23.12.2026: würde der letzte Held ohnehin wiederbelebt, darf Quetzahuitl trotzdem kommen — dann aber auf Anfrage, mit der Quelle im Text.
+    const quellen = wiederbelebungsQuellen(engine, pi, dyingHero, ctx.source);
+    if (quellen.length > 0) {
+      const antwort = await engine.promptGeneric(pi, {
+        type: 'confirm', title: CARD_NAME, showCard: CARD_NAME,
+        message: `${dyingHero.name} would otherwise be revived by ${quellen.join(' or ')}. Play ${CARD_NAME} instead? The revival is then canceled.`,
+        confirmLabel: '☀️ Descend!', cancelLabel: 'No',
+        cancellable: true,
+      });
+      if (!antwort || antwort.cancelled || antwort.confirmed === false) { dyingHero._quetzGefragt = engine.koStand(dyingHero); return; }
+      if (dyingHero.hp > 0) return;
+    }
     await performDescent(engine, pi, dyingHero, ctx.card);
   } finally {
     delete gs._quetzahuitlAscending;
   }
+}
+
+/** Gabby, the Pirate Zombie aus der Hand (oder dem Vorrat) desselben Spielers vorziehen. */
+async function zombieZuerst(ctx, held) {
+  const engine = ctx._engine;
+  const ZOMBIE = 'Gabby, the Pirate Zombie';
+  if (loadCardEffect(ZOMBIE)?._BASIS !== held.name) return;
+  const inst = engine.cardInstances.find(c => c.name === ZOMBIE && c.owner === ctx.cardOwner && (c.zone === 'hand' || c.zone === 'creationZone'));
+  if (!inst) return;
+  await engine.runHooks('onHeroKO', {
+    hero: held, source: ctx.source, ...(ctx.wirdGeloescht ? { wirdGeloescht: true } : {}),
+    _onlyCard: inst, _nurErsatz: true, _bypassDeadHeroFilter: true, _skipReactionCheck: true,
+  });
+}
+
+/** Namen der Karten, die `held` nach diesem Tod wiederbeleben würden: Extra Life (Damsel Cecilia, Trial of Coolness …), Elixir of Immortality, Hand-Reaktionen mit `belebtHeldWieder`. */
+function wiederbelebungsQuellen(engine, pi, held, quelle) {
+  const ps = engine.gs.players[pi];
+  const phys = (engine.gs.players || []).findIndex(p => (p?.heroes || []).includes(held));
+  const heroIdx = phys >= 0 ? engine.gs.players[phys].heroes.indexOf(held) : -1;
+  if (heroIdx < 0 || !engine.canReviveHero(held, { heilt: true })) return [];
+  const namen = [];
+  if (held._extraLife && !(held._extraLife.passiv && engine._isHeroEffectSilenced(phys, heroIdx))) namen.push(held._extraLife.by || 'Extra Life');
+  if ((ps.permanents || []).some(p => p.name === ELIXIR && !p._triggered)) namen.push(ELIXIR);
+  const roh = quelle?.controller ?? quelle?.owner;
+  const info = { hero: held, heroIdx, ownerIdx: phys, kontrolleur: pi, source: quelle || null, sourceOwner: Number.isInteger(roh) && roh >= 0 ? roh : null, letzterHeld: true };
+  if (phys === pi) for (const n of new Set(engine._rxNamen(ps))) {
+    const sc = loadCardEffect(n);
+    if (!sc?.belebtHeldWieder || engine._handPlayLockedFor(ps, n)) continue;
+    if (sc.heroDefeatedCondition && !sc.heroDefeatedCondition(engine.gs, pi, engine, info)) continue;
+    const kosten = engine._getCardDB()[n]?.cost || 0;
+    if (kosten > 0 && !engine._rxCanAfford(ps, kosten, n)) continue;
+    namen.push(n);
+  }
+  return [...new Set(namen)];
+}
+
+/**
+ * Anfrage VOR einer Wiederbelebung noch im selben KO-Hook (Elixir of Immortality löst bei Einzelschlägen sofort auf): hält der Kontrolleur eine Quetzahuitl-Kopie, wird er jetzt gefragt.
+ * `true` = Quetzahuitl ist gekommen, der Held ist gelöscht — die Wiederbelebung entfällt.
+ */
+async function vorWiederbelebung(engine, pi, held, quelle) {
+  const inst = engine.cardInstances.find(c => c.name === CARD_NAME && c.owner === pi && (c.zone === 'hand' || c.zone === 'creationZone'));
+  if (!inst || !held?.name) return false;
+  await handleHandTrigger({ _engine: engine, cardOwner: pi, isMyTurn: engine.gs.activePlayer === pi, hero: held, source: quelle, card: inst });
+  return !held.name;
 }
 
 function isLastLivingHero(engine, pi, dyingHero) {
@@ -171,6 +242,7 @@ async function loescheUebernommenenHelden(engine, phys, hi) {
   if (Array.isArray(supZones)) for (let zi = 0; zi < supZones.length; zi++) { for (const name of (supZones[zi] || [])) loesche('support', zi, name); engine.zoneLeeren(hps, hi, zi); }
   engine.cardInstances = engine.cardInstances.filter(c => !(engine.physicalSide(c) === phys && c.heroIdx === hi && (c.zone === 'ability' || c.zone === 'support' || c.zone === 'hero')));
   engine.legeInStapel(hps, 'deleted', hero.name);
+  delete hero._extraLife; delete hero._extraLifeStack;
   hero.name = null; hero.hp = 0; hero.maxHp = 0; hero.atk = 0; hero.baseAtk = 0; hero.ability1 = null; hero.ability2 = null; hero.statuses = {};   // engine-direkt-ok: Heldenplatz leeren („delete all your Heroes")
   for (const k of ['permaControlBy', 'permaControlFrom', 'permaControlHeroIdx', 'charmedBy', 'charmedFromOwner', 'charmedHeroIdx', 'controlledBy', '_kontrolleBisZumTod', '_kontrollRechte']) delete hero[k];
   if (Array.isArray(gs._charmedSupportLocked)) gs._charmedSupportLocked = gs._charmedSupportLocked.filter(e => !(e.owner === phys && e.heroIdx === hi));
@@ -183,6 +255,8 @@ async function performDescent(engine, pi, dyingHero, handInst) {
 
   const targetHeroIdx = findeHeroZone(engine, pi, dyingHero);   // W31a: Hero Zone der eigenen Spalte (bei uebernommenem fallenden Held: ein von `pi` kontrollierter/leerer Platz)
   if (targetHeroIdx < 0) return;
+  // Offenes Elixir, das den fallenden Helden wiederbelebt hätte: seine Wirkung wird aufgehoben (gelöscht ohne Wiederbelebung), sobald Quetzahuitl steht.
+  const elixiere = (ps.permanents || []).filter(p => p.name === ELIXIR && !p._triggered && engine.canReviveHero(dyingHero, { heilt: true }));
   // Alle Helden, die `pi` GERADE KONTROLLIERT (vor der Loeschung festgehalten) — in der eigenen Spalte und uebernommene der anderen Spalten.
   const kontrolliert = engine.heroesControlledBy(pi);
   const kontrolliertDerHeroen = new Set(kontrolliert.filter(e => e.physOwner === pi).map(e => e.heroIdx));
@@ -320,6 +394,7 @@ async function performDescent(engine, pi, dyingHero, handInst) {
       engine.legeInStapel(ps, 'deleted', hero.name);
     }
     hero.name = null;
+    delete hero._extraLife; delete hero._extraLifeStack;   // ein Extra Life des gelöschten Helden wird mit aufgehoben
     hero.hp = 0;   // engine-direkt-ok: Heldenplatz leeren („delete all your Heroes")
     hero.maxHp = 0;   // engine-direkt-ok: wie oben
     hero.atk = 0;   // engine-direkt-ok: wie oben
@@ -362,6 +437,7 @@ async function performDescent(engine, pi, dyingHero, handInst) {
   });
   engine.sync();
   await engine._delay(800);
+  for (const perm of elixiere) await loadCardEffect(ELIXIR).aufheben(engine, pi, perm);
 
   // ── 4. Attach up to 3 Divinity copies from deck / hand / discard. ──
   let attached = 0;

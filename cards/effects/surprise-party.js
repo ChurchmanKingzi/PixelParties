@@ -266,7 +266,7 @@ module.exports = {
 
       // ── 3) Differenz zur Support-Magic-Stufe ─────────────────────
       if (platziert) {
-        const stufe = engine.effectiveSchoolLevelForCaster('Support Magic', pi, heroIdx, seite) || 0;
+        const stufe = engine.skalierStufe('Support Magic', pi, heroIdx, seite);
         const lvl = cardDB[gefunden]?.level ?? 0; // stufe-ok: Kreatur, kein Spell (nur Creature-Treffer)
         const diff = Math.max(0, lvl - stufe);
         if (diff > 0) {

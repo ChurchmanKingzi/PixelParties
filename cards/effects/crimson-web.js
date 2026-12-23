@@ -308,7 +308,7 @@ module.exports = {
     // persists until cleansed or until the untangle action fires.
     await engine.addHeroStatus(attackerOwner, attackerHi, 'webbed', {
       permanent: true,
-      appliedBy: ownerIdx,
+      appliedBy: ownerIdx, sourceName: CARD_NAME,
       festesZiel: true,   // trifft immer den Angreifer (Als Ruling 9.10.)
     });
 
@@ -336,7 +336,7 @@ module.exports = {
     if (hero?.name && hero.hp > 0 && !hero.statuses?.webbed) {
       await engine.addHeroStatus(toOwner, toHeroIdx, 'webbed', {
         permanent: true,
-        appliedBy: inst.owner,
+        appliedBy: inst.owner, sourceName: CARD_NAME,
         festesZiel: true,   // das Netz haengt an genau diesem Helden (Als Ruling 9.10.)
       });
     }

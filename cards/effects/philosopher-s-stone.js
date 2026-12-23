@@ -73,6 +73,12 @@ module.exports = {
       if (wahl?.cardName && karten.some(k => k.name === wahl.cardName)) gewaehlt = wahl.cardName;
     }
 
+    // Krates (Spielgestalter 23.12.2026, wie Alchemic Journal): die Suche im Potion Deck zählt.
+    if (await engine.interceptDeckSearch(pi, gewaehlt, { pile: 'potionDeck', source: CARD_NAME, shuffle: true })) {
+      engine.log('philosophers_stone', { player: ps.username, card: CARD_NAME, target: gewaehlt });
+      engine.sync();
+      return;
+    }
     // W85d (Atta, Al: das Potion Deck zählt als „your deck"): das Aufdecken ist ein Ereignis VOR dem Verschieben — Such-Fenster für den Gegner zuerst, dann Atta; löscht Atta die Karte,
     // kommt sie nie auf die Hand (kein Flug, keine Hand-Zugangs-Wirkung, kein Control-Monitors-Fenster).
     const _oi = engine.opponentOf(pi);

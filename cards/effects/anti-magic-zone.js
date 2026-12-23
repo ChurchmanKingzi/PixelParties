@@ -132,7 +132,7 @@ module.exports = {
       // + 2, expiresForPlayer = caster. Cleanup fires at the start of
       // caster's NEXT turn (turn N+2), which IS the end of opp's
       // next turn (N+1).
-      const expiresAtTurn = (gs.turn || 0) + 2;
+      const expiresAtTurn = (gs.turn || 0) + (gs.activePlayer === pi ? 2 : 3);   // im Zug des Gegners gewirkt (Magic Mirror): „your opponent's NEXT turn" ist erst der übernächste Zug
       const expiresForPlayer = pi;
 
       // ★ W15a (Al, R01-10 + Q156: „Jeder Treffer zählt, auch reines Status-Zufügen"): Fläche ohne Schaden öffnet wie ein Flächenschlag die „hit by"-Surprises

@@ -118,6 +118,7 @@ function instanzenMerken(engine, oi, hi, auftrag) {
   const out = [];
   engine.cardInstances.forEach((c, index) => {
     let geht = false;
+    if (c.zone === 'ability' && auftrag.abilitiesBleiben) return;
     if (c.zone === 'hero' || c.zone === 'ability' || c.zone === 'surprise') {
       geht = c.owner === oi && c.heroIdx === hi;
     } else if (c.zone === 'support' && c.heroIdx === hi) {
@@ -234,6 +235,9 @@ module.exports = {
       return;
     }
 
+    // Blessing of the Sun: der Held geht, seine Abilities bleiben in den Ability Zones liegen — bei der Rückkehr stehen sie noch da.
+    const abilitiesBleiben = await engine.blessingFuerHeld(oi, hi, { sourceName: CARD_NAME, sourceOwner: pi });
+
     // ── Alles einsammeln, was mitgeht ───────────────────────────────
     const auftrag = {
       besitzer: oi,
@@ -242,7 +246,8 @@ module.exports = {
       rueckkehrBei: pi,                 // zu Beginn von DESSEN naechstem Zug
       gesetztInZug: gs.turn,
       hero: hero,                       // W53a: dasselbe Objekt (kein Klon) — der Zustand kommt EXAKT zurueck
-      abilities: (ops.abilityZones?.[hi] || []).map(slot => (slot || []).slice()),
+      ...(abilitiesBleiben ? { abilitiesBleiben: true } : {}),
+      abilities: abilitiesBleiben ? [] : (ops.abilityZones?.[hi] || []).map(slot => (slot || []).slice()),
       surprises: (ops.surpriseZones?.[hi] || []).slice(),
       support: [],                      // { slot, name, counters, faceDown }
     };
@@ -282,7 +287,7 @@ module.exports = {
     for (const eintrag of auftrag.support) {
       engine.zoneLeeren(ops, hi, eintrag.slot);
     }
-    engine.zoneLeeren(ops, hi, null, { art: 'ability' });   // der Auftrag hält Kopien (s. o.)
+    if (!abilitiesBleiben) engine.zoneLeeren(ops, hi, null, { art: 'ability' });   // der Auftrag hält Kopien (s. o.)
     engine.zoneLeeren(ops, hi, null, { art: 'surprise' });
 
     // Alle mitgehenden Instanzen aus der Instanzliste nehmen — still (kein Hook).

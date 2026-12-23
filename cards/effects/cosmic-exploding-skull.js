@@ -88,7 +88,7 @@ module.exports = {
       await engine._delay(VOR_MS);
 
       const opfer = engine.cardInstances.filter(c => {
-        if (c.id === ich.id || c.zone !== 'support' || c.faceDown) return false;
+        if (c.id === ich.id || c.zone !== 'support' || c.faceDown || engine.kreaturImAbgang(c)) return false;   // „im Abgang": ein zweiter Skull, dessen Tod diesen hier ausgelöst hat, ist schon besiegt
         const cd = engine.getEffectiveCardData(c) || engine._getCardDB()[c.name];
         return !!cd && hasCardType(cd, 'Creature');
       });

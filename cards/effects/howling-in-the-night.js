@@ -73,7 +73,7 @@ module.exports = {
       if (gs.firstTurnProtectedPlayer === oi) return;
 
       // Bis zum Beginn des naechsten eigenen Zuges (siehe Kopf).
-      const expiresAtTurn = (gs.turn || 0) + 2;
+      const expiresAtTurn = (gs.turn || 0) + (gs.activePlayer === pi ? 2 : 1);   // im Zug des Gegners gewirkt (Magic Mirror): die Zugnummer verschiebt sich um eins
 
       // ★ W14b (Q156, Al: „Jeder Treffer zählt, auch reines Status-Zufügen") + W15a (R01-10): reine Status-Flächenzauber auf gegnerische Helden öffnen VOR dem Status
       // die „hit by"-Surprises (Booby Trap, Toxic Trap …) und die Hand-Reaktionen (Post-Target: MOE Shield, Barrier of Faith, Storm Ring …) — wie Poisoned Well und Iceage.

@@ -36,6 +36,7 @@ module.exports = {
   activeIn: ['hand'],
   // KEIN `isReaction` — sonst meldete sie sich im generischen Kettenfenster.
   isHeroDefeatedReaction: true,
+  belebtHeldWieder: true,   // Quetzahuitl nennt diese Karte in ihrer Anfrage
   casterIsTarget: true,
   oncePerGame: true,
 

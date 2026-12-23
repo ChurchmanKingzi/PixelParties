@@ -467,8 +467,8 @@ function attachTrainingRecorder(engine, { pinnedIdx, pinnedName, opponentName, f
               && data && data.asPlay && data.owner === pinnedIdx && data.cardName) {
             const cdR = engine._getCardDB()[data.cardName];
             // `asPlay: 'sole'` = einziges Play-Signal dieser Karte (Karten,
-            // die sich per Hook selbst aus der Hand spielen, z.B. Divine
-            // Gift of the Guardian) → typunabhängig zählen.
+            // die sich per Hook selbst aus der Hand spielen und keinen Abschluss
+            // `_rxAufgeloest` melden) → typunabhängig zählen.
             // `asPlay: true` = Engine-Reaktionsfenster → Spell/Attack
             // überspringen, die sind über afterSpellResolved schon gezählt
             // (belegt: Golden Wings 22 Events, Idol of Crestina 0).
