@@ -30,7 +30,7 @@
 //  carries inst.counters._laynBonus = 100.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, frostStumm } = require('./_hooks');
 
 const CARD_NAME = 'Layn, Defender of Deri';
 const BONUS     = 100;
@@ -46,10 +46,10 @@ const BONUS     = 100;
  * Diese Pruefung ist der Guertel zum Hosentraeger — und sie dokumentiert
  * die Regel an der Stelle, an der sie zaehlt.
  */
-function laynIsActive(hero) {
+function laynIsActive(hero, engine) {
   return !!(
     hero && hero.hp > 0 &&
-    !hero.statuses?.frozen &&
+    !frostStumm(engine, hero) &&
     !hero.statuses?.stunned &&
     !hero.statuses?.negated
   );
@@ -139,7 +139,7 @@ module.exports = {
       if (!cd || !hasCardType(cd, 'Creature')) return;
 
       const hero = ctx.attachedHero;
-      if (!laynIsActive(hero)) return;
+      if (!laynIsActive(hero, ctx._engine)) return;
       if (entering.counters._laynBonus) return; // already has it (shouldn't happen, but guard)
 
       applyBonus(ctx, entering);

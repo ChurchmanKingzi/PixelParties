@@ -78,6 +78,7 @@
 const { JETPACK_NAME, hasEquipped, checkMoniaAscension, quellName, angenommenesAngebot, angebotAbgelehnt, angebotMerken, angeboteBeenden,
   KOSTEN, ALLE_SEITEN, kostenPlaetze, kostenZahlbar, kostenWaehlen, kostenZahlen } = require('./_monia-shared');
 const KB = require('./_kreaturen-bilanz');
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const CARD_NAME = 'Cool Rescuer Monia';
 
 /**
@@ -219,7 +220,7 @@ module.exports = {
   cpuSchuetzt(engine, traeger, _ziel, e) {
     const { hero, owner, heroIdx } = traeger || {};
     if (!hero?.name || hero.hp <= 0 || hero.name !== CARD_NAME) return false;
-    if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return false;
+    if (frostStumm(engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return false;
     if (!engine.gs.heroFlags?.[`${owner}-${heroIdx}`]?.moniaProtection) return false;
     if (e?.canBeNegated === false) return false;
     const ktrl = engine.kontrolleurVonHeld(owner, heroIdx);
@@ -260,7 +261,7 @@ module.exports = {
       // gefallen: ihr Tod ist nur vorgemerkt, die Negation gehoert noch
       // zur Schadensberechnung dieses Schlags (Todes-Aufschub 28.9.).
       if (!hero?.name || (hero.hp <= 0 && !engine.heldTodAufgeschoben(hero))) return;
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       const flagKey = `${ctx.cardOriginalOwner}-${heroIdx}`;
       const flags = gs.heroFlags?.[flagKey];
@@ -410,7 +411,7 @@ module.exports = {
       const heroIdx = ctx.cardHeroIdx;
       const hero = gs.players[ctx.cardOriginalOwner]?.heroes?.[heroIdx];
       if (!hero?.name || hero.hp <= 0) return;
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       const flagKey = `${ctx.cardOriginalOwner}-${heroIdx}`;
       const flags = gs.heroFlags?.[flagKey];

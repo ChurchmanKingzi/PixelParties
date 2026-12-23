@@ -47,6 +47,11 @@ module.exports = {
   // unausloesbar.
   creatureEffect: true,
 
+  // „You can only summon 1 … per turn" (ohne „this way"): die Grenze zählt JEDEN Eintritt — auch Handspiel, First Contact und Platzieren (Engine-Vertrag `playLimitKey`, wie Ash Worms). Die
+  // Engine stempelt beim Eintritt denselben Schlüssel wie `HOPT_KEY`.
+  playLimitKey: `monkee-summon:${CARD_NAME}`,
+  canSummon(ctx) { return !ctx._engine._eintrittsLimitErreicht(CARD_NAME, ctx.cardOwner); },
+
   hooks: {
     afterResourceGain: async (ctx) => {
       const engine = ctx._engine;
@@ -88,16 +93,11 @@ module.exports = {
 
       if (!engine._rxQuelleFuer(ps, CARD_NAME)) return;                    // zwischenzeitlich weg
 
-      if (!gs.hoptUsed) gs.hoptUsed = {};
-      gs.hoptUsed[HOPT_KEY(pi)] = gs.turn;
       if (!gs[RESOLVING]) gs[RESOLVING] = {};
       gs[RESOLVING][pi] = true;
       try {
         const bezahlt = await engine.actionSpendGold(pi, betrag);
-        if (!bezahlt) {
-          delete gs.hoptUsed[HOPT_KEY(pi)];
-          return;
-        }
+        if (!bezahlt) return;
         // Die Quelle ist jetzt verbraucht — kein weiterer Monkee reagiert
         // auf dieses Gewinn-Ereignis.
         verbraucheGoldSource(ctx);

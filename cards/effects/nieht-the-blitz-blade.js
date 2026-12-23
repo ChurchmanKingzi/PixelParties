@@ -30,6 +30,7 @@
 
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 
 const CARD_NAME = 'Nieht, the Blitz Blade';
 const HOPT_KEY = 'nieht_blitz_extra_attack';
@@ -147,7 +148,7 @@ module.exports = {
       // Target must have survived.
       if (!targetSurvived(engine, target)) return;
       // Nieht must still be able to act.
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       // ★ Spielgestalter 14.12.2026: „Niehts erste Attack ist nicht frei, wenn diese eine zweite Attack ankettet, ist die gratis, und diese zweite Gratis-Attack soll vor allen anderen
       // additional-Quellen verrechnet werden." Die erste Attack bleibt eine normale Attack (ihre Aktion bucht der Server wie immer) und zählt VOR der Bonus-Attack; die Bonus-Attack

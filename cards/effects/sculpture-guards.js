@@ -74,6 +74,8 @@
 
 const CARD_NAME = 'Sculpture Guards';
 
+function angebotVergessen(ctx) { const gs = ctx._engine.gs; if (gs._sgPromptedFor) delete gs._sgPromptedFor; }
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -290,6 +292,11 @@ module.exports = {
       const gs = ctx._engine.gs;
       if (gs._sgPromptedFor) delete gs._sgPromptedFor;
     },
+    // Auch Creature-, Potion-, Artifact- und sonstige aktive Effekte beenden eine Quelle (zwei Bear Rider nacheinander: beide werden angeboten).
+    afterCreatureEffect: angebotVergessen,
+    afterPotionUsed: angebotVergessen,
+    afterArtifactUsed: angebotVergessen,
+    onActiveEffectUsed: angebotVergessen,
     onTurnStart: (ctx) => {
       const gs = ctx._engine.gs;
       if (gs._sgPromptedFor) delete gs._sgPromptedFor;

@@ -40,6 +40,9 @@ async function loesePotionAus(engine, pi, potionName, opts = {}) {
     if (!opts.ohneFizzleAnzeige && typeof engine.zeigeFizzle === 'function') await engine.zeigeFizzle(potionName, { playerIdx: pi, log: true, grund: 'potion_not_possible' });
     return r;
   }
+  // „You can only play 1 … per game": auch so gespielt verbraucht (wie `_markOncePerGamePotion` in server.js).
+  { const sk = loadCardEffect(potionName), ps = engine.gs?.players?.[pi];
+    if (ps && (sk?.oncePerGame || sk?.oncePerGameKey)) (ps._oncePerGameUsed instanceof Set ? ps._oncePerGameUsed : (ps._oncePerGameUsed = new Set())).add(sk.oncePerGameKey || potionName); }
   // ★ Sparrow, the Buffoon of the Treasure Cave: „Whenever a Potion resolves" — egal, wie sie aktiviert wurde: auch Tuscan Mystic und der Potion Launcher lösen es aus.
   // Hat ein Sparrow sie als Creature genommen, liegt sie auf dem Brett: `placed`, der Aufrufer entsorgt sie nicht. `opts.ohneSparrow`: der Aufrufer regelt es selbst
   // (Sparrows Bonus, die Potion-Kreatur selbst).
@@ -72,6 +75,8 @@ async function loesePotionAusKern(engine, pi, potionName) {
   if (ps && engine._cardBlockedBySearchLock?.(script, cd, ps, pi)) return false;
   if (script.blockedByPileLock && engine.isPileLockedFor?.(pi)) return false;
   if (ps && script.blockedBySummonLock && ps.summonLocked) return false;
+
+  if (ps && (script.oncePerGame || script.oncePerGameKey) && ps._oncePerGameUsed?.has?.(script.oncePerGameKey || potionName)) return false;   // „1 … per game" schon verbraucht
 
   // Eigenes Gate der Potion (z.B. "nur wenn ein Held verletzt ist").
   if (typeof script.canActivate === 'function'

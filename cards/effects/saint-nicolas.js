@@ -59,6 +59,7 @@
 const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');
 const CARD_NAME = 'Saint Nicolas';
 const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 
 /**
  * Styx 28.9.: Held und die Hand, die die Potion stellen muss. Die Engine
@@ -113,7 +114,7 @@ function _heroActive(engine, inst) {
   const hero = engine.gs?.players?.[inst.owner]?.heroes?.[inst.heroIdx];
   if (!hero?.name || hero.hp <= 0) return false;
   const s = hero.statuses || {};
-  if (s.frozen || s.stunned || s.negated) return false;
+  if (frostStumm(engine, hero) || s.stunned || s.negated) return false;
   return true;
 }
 
@@ -170,7 +171,7 @@ module.exports = {
     const { hero, ps } = heldUndHand(gs, pi, hi);
     if (!hero) return true;
     const s = hero.statuses || {};
-    if (s.frozen || s.stunned || s.negated) return true;
+    if (frostStumm(engine, hero) || s.stunned || s.negated) return true;
     if (!ps) return true;
     if (!_gegnerKannAnnehmen(engine, gs, ps)) return false;   // W7b (H03-14)
     const db = engine._getCardDB();
@@ -188,7 +189,7 @@ module.exports = {
     const { hero, ps } = heldUndHand(gs, pi, hi);
     if (!hero) return true;
     const s = hero.statuses || {};
-    if (s.frozen || s.stunned || s.negated) return true;
+    if (frostStumm(engine, hero) || s.stunned || s.negated) return true;
     if (!ps) return true;
     if (!_gegnerKannAnnehmen(engine, gs, ps)) return false;   // W7b (H03-14)
     const db = engine._getCardDB();

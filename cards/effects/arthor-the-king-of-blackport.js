@@ -19,6 +19,7 @@
 // ═══════════════════════════════════════════
 
 const { checkArthorAscension } = require('./_arthor-shared');
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 
 const CARD_NAME = 'Arthor, the King of Blackport';
 const EYE_NAME  = 'The White Eye';
@@ -101,7 +102,7 @@ module.exports = {
       // Arthor must still be alive and capable
       const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[heroIdx];
       if (!hero?.name || hero.hp <= 0) return;
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       // Check for White Eye
       const hasWhiteEye = engine.cardInstances.some(c =>

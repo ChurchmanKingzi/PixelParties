@@ -14,6 +14,7 @@
 
 const { heldenSperreKey } = require('./_hero-hopt-shared');   // v1275: Heldensperre pro Spieler (Ruling 22.9.)
 const { hasCardType } = require('./_hooks');
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 
 /**
  * Umleitungsziele: „any of your Heroes that has a Surprise in its Surprise
@@ -240,7 +241,7 @@ module.exports = {
       // Alleria must be alive and not incapacitated
       const hero = ctx.attachedHero;
       if (!hero || hero.hp <= 0) return;
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       const engine = ctx._engine;
       const pi = ctx.cardOwner;   // „draw" = Kontrolleur (Styx 28.9.)

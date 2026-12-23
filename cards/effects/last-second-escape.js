@@ -63,7 +63,7 @@ module.exports = {
     }
     for (const c of engine.cardInstances) {
       if (c.zone !== 'support' || c.heroIdx !== heroIdx || engine.physicalSide(c) !== seite) continue;
-      if (c.counters?.immovable) continue;
+      if (c.counters?.immovable || engine.isOmniImmune?.(c, ownerIdx)) continue;
       insts.push(c);
     }
     insts.sort((a, b) => a.zoneSlot - b.zoneSlot);

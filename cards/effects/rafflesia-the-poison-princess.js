@@ -29,6 +29,7 @@
 // ═══════════════════════════════════════════
 
 const { heldenSperreKey } = require('./_hero-hopt-shared');   // v1275: Heldensperre pro Spieler (Ruling 22.9.)
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const CARD_NAME = 'Rafflesia, the Poison Princess';
 const HOPT_KEY  = 'rafflesia_chain';
 
@@ -133,7 +134,7 @@ module.exports = {
       const ps = gs.players[pi];
       const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[heroIdx];
       if (!hero?.name || hero.hp <= 0) return;
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       // Confirm at least one matching Spell in hand is playable by
       // Rafflesia right now — otherwise the grant would stick around

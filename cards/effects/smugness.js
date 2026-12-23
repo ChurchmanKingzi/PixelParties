@@ -18,6 +18,8 @@ module.exports = {
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['ability'],
+  // Spielgestalter 23.12.2026: auch der TÖDLICHE Treffer ist „takes damage" — Basis ist der wirklich erlittene Schaden (höchstens die HP vor dem Treffer, wie Punch in the Box).
+  bypassDeadHeroFilterHooks: ['afterDamage'],
   ascendedHeroOnly: true,
   // Lizbeth/Smugbeth: auto-mirror disabled because the hook re-walks
   // `ps.abilityZones[heroIdx]` for level lookup using the redirected
@@ -51,7 +53,7 @@ module.exports = {
       const target = ctx.target;
       const source = ctx.source;
       const dmgType = ctx.type;
-      const amount = ctx.amount;
+      const amount = ctx.realDealt ?? ctx.amount;
 
       // Only fire once per hero — skip if another Smugness instance on this hero already handled it
       const allSmugness = engine.cardInstances.filter(c =>
@@ -98,6 +100,14 @@ module.exports = {
 
       if (retDamage <= 0) return;
 
+      // Zwei Smugness treffen sich gegenseitig: jede Antwort wird erst NACH der laufenden abgewickelt, nicht in ihr verschachtelt (sonst bricht die Tiefen-Sperre der Engine die Kette mit Folgen
+      // für alle weiteren Haken ab).
+      if (engine._smugnessWarteschlange) { engine._smugnessWarteschlange.push(antwort); return; }
+      const schlange = engine._smugnessWarteschlange = [antwort];
+      try { while (schlange.length > 0 && !gs.result) await schlange.shift()(); }
+      finally { delete engine._smugnessWarteschlange; }
+
+      async function antwort() {
       // Prompt: choose any target (hero or creature, friend or foe)
       const heroName = gs.players[feld].heroes[heroIdx]?.name || 'Hero';
       const picked = await ctx.promptDamageTarget({
@@ -161,6 +171,7 @@ module.exports = {
         target: picked.cardName,
       });
       engine.sync();
+      }
     },
   },
 };

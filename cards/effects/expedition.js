@@ -35,7 +35,7 @@ function kreaturenVon(engine, pi) {
   return engine.cardInstances.filter(inst => {
     if (inst.zone !== 'support' || inst.faceDown) return false;
     if ((inst.controller ?? inst.owner) !== pi) return false;
-    if (inst.counters?.immovable) return false;
+    if (inst.counters?.immovable || engine.isOmniImmune?.(inst, pi)) return false;   // Cardinal Beasts: „unaffected by all cards and effects"
     if (eigenesGesperrt && engine.kartenBesitzerVon(inst) === pi) return false;
     const cd = engine.getEffectiveCardData(inst) || db[inst.name];
     return !!cd && hasCardType(cd, 'Creature');
@@ -200,7 +200,7 @@ module.exports = {
         // „Would be affected by a card or effect" (Cool Rescuer Monia & Co.): eine geschützte Creature bleibt stehen und zählt nicht.
         if (!(await engine.kreaturBetroffen(inst, 'move', { name: CARD_NAME, owner: pi }, { sourceOwner: pi, detail: 'to_deck' }))) continue;
         if (inst.zone !== 'support') continue;
-        const ok = await bounceToDeck(engine, inst, 'top', CARD_NAME, { flightStyle: null, delayMs: 350, flightSfx: 'draw', landSfx: 'placement' });
+        const ok = await bounceToDeck(engine, inst, 'top', CARD_NAME, { flightStyle: null, delayMs: 350, flightSfx: 'draw', landSfx: 'placement', sourceOwner: pi });
         // Ankhota / Bottomless Sand Hole: die Creature kam in den GELÖSCHT-Stapel statt ins Deck — sie zählt trotzdem (sie hat das Brett verlassen), der Ansturm kommt dann aus dem Gelöscht-Stapel.
         if (ok && !engine.cardInstances.includes(inst)) { n++; decks.add(besitzer); karten.push({ name: inst.name, deck: besitzer, ...(inst._ankhotaGeloescht ? { geloescht: true } : {}) }); }   // wirklich vom Brett (Instanz ausgetragen)
       }

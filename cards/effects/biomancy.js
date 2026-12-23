@@ -16,6 +16,7 @@
 //  Animation: sickly jungle flowers overgrowing.
 // ═══════════════════════════════════════════
 
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const {
   tokenStatsForLevel, tokenZonePossible, placeBiomancyToken,
 } = require('./_biomancy-shared');
@@ -69,7 +70,7 @@ module.exports = {
       const eligible = [];
       for (const { physOwner: feld, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
         if (!hero?.name || hero.hp <= 0) continue;
-        if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) continue;
+        if (frostStumm(engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) continue;
         if (engine.netzSperrtAbilities?.(hero)) continue;   // Webbed
 
         // Must have a free support zone — W64a (Al, 23.10.2026): bei aktiver Alice-Teilung zaehlt auch die Zone eines Biomancy Tokens GLEICHEN Namens

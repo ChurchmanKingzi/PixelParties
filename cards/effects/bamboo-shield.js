@@ -66,6 +66,8 @@ function hasRevealedCopy(ps) {
   return false;
 }
 
+function angebotVergessen(ctx) { const gs = ctx._engine.gs; if (gs._bsPromptedFor) delete gs._bsPromptedFor; }
+
 module.exports = {
   canActivate: () => false,
   neverPlayable: true,
@@ -263,6 +265,11 @@ module.exports = {
       const gs = ctx._engine.gs;
       if (gs._bsPromptedFor) delete gs._bsPromptedFor;
     },
+    // Auch Creature-, Potion-, Artifact- und sonstige aktive Effekte beenden eine Quelle.
+    afterCreatureEffect: angebotVergessen,
+    afterPotionUsed: angebotVergessen,
+    afterArtifactUsed: angebotVergessen,
+    onActiveEffectUsed: angebotVergessen,
     onTurnStart: (ctx) => {
       const gs = ctx._engine.gs;
       if (gs._bsPromptedFor) delete gs._bsPromptedFor;

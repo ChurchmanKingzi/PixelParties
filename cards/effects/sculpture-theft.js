@@ -156,9 +156,7 @@ module.exports = {
     // Without this, the splice silently failed and left a stale
     // creature name on opp's slot while still pushing a fresh copy
     // into the caster's hand.
-    const physicalSide = (inst.stolenBy != null)
-      ? inst.owner
-      : (inst.controller ?? inst.owner);
+    const physicalSide = engine.physicalSide(inst);   // die Brettseite kennt nur die Engine (seitenfremd beschworene/übernommene Creatures)
     const casterPs = engine.gs.players[pi];
     const incomingHandIdx = casterPs ? casterPs.hand.length : 0;
     engine._broadcastEvent('play_pile_transfer', {

@@ -36,6 +36,7 @@
 
 const CARD_NAME       = 'Archibald, the Archmage';
 const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const HOPT_KEY        = 'archibald-discard-cast';
 const CAST_LIST_KEY   = '_archibaldSpellsCastThisTurn';
 const QUEUE_KEY       = '_archibaldDiscardQueue';
@@ -69,7 +70,7 @@ function evaluateEligibility(engine, ps, hero, ctx, cardName) {
   if ((cd.subtype || '').toLowerCase() !== 'normal') return null;
 
   if (!hero?.name || hero.hp <= 0) return null;
-  if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return null;
+  if (frostStumm(engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return null;
 
   const cast = hero[CAST_LIST_KEY] || [];
   if (cast.includes(cardName)) return null;

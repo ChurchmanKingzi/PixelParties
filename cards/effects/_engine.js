@@ -28258,6 +28258,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
   }
 
+  /** Ist dieser Held zwar eingefroren, sein Kontrolleur aber von einem Chilly Dog geschützt (Effekte/Abilities wirken weiter)? Skripte fragen über `frostStumm` (`_hooks.js`). */
+  frostWirkungslos(hero) {
+    if (!hero?.statuses?.frozen) return false;
+    const seite = (this.gs?.players || []).findIndex(p => (p?.heroes || []).includes(hero));
+    return seite >= 0 && this._isChillyDogActiveFor(this.heroSideOf(seite, hero) ?? seite);
+  }
+
   /**
    * Check if a creature has a specific immunity.
    * Checks creature's own counters AND first-turn protection.
@@ -31539,6 +31546,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const inst = this._trackCard(cardName, playerIdx, 'hand', heroIdx, -1);
     if (wirkerSeite !== playerIdx) inst.heroOwner = wirkerSeite;   // Als Vorgabe 29.9.
     const _cancelVorher = this.gs._spellCancelled;
+    const _negStandGuss = this.negationsStand();
     const _zugendeVorher = this.gs._spellEndsTurn;   // Zugende-Reiter: nur einen NEU gesetzten Stand selbst einloesen/raeumen
     this.gs._spellCancelled = false;
     // ★ v1316 (Als Befund 23.9., Yukana): die Wisdom-Kosten werden jetzt
@@ -31747,6 +31755,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     }
 
+    if (this.gs._spellCancelled && this.abbruchWarNegation(_negStandGuss)) this.gs._spellCancelled = false;
     const abgebrochen = this.gs._spellCancelled && !this.gs._spellNegatedByEffect;
     this.gs._spellCancelled = _cancelVorher;
     // „Only 1 per game" (Hymn of Rebirth, Divine Gift …): auch der Sofort-Guss
@@ -38158,6 +38167,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       // bekommt (Override-Tokens, Puzzle-Aufbau).
       if (inst.counters?.cannotBeSacrificed) continue;
       if (loadCardEffect(inst.name)?.cannotBeSacrificed) continue;
+      // „it cannot take damage or be defeated" (Time Bomblebee mit Bomb Counters): Opfern besiegt — sie bliebe liegen und zahlte beliebig oft. Ruht der Schutz (Frost, Negation), ist sie opferbar.
+      if (inst.counters?._damageDestroyImmune && !this.isCardPassiveDormant(inst)) continue;
       // EFFEKTIVE Kartendaten, nicht die rohe Datenbank (Fix 16.8., Als
       // Bugreport zu Kyli). Ein Biomancy-Token wird unter dem Namen der
       // zugrundeliegenden POTION getrackt und erst ueber
@@ -48785,10 +48796,20 @@ this._deathWatch = (this._deathWatchStack || []).length
 
         this.log('after_damage_reaction', { card: cardName, player: ps.username });
         // N5-04: „when your opponent plays a Reaction" (Cute Camera, Front Soldier) gilt auch in diesem Fenster (löst inline auf, nicht über `_rxHandkarteEinsetzen`)
-        if (await this._reaktionGespielt(reactorIdx, cardName, cardData?.cardType, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite, sourceOwner: this._rxQuellBesitzer(source) })) { this.sync(); break; }
+        const _anhangInAblage = () => {
+          this._broadcastEvent('play_pile_transfer', { owner: reactorIdx, cardName, from: 'hand', to: 'discard', asPlay: true, ...this._rxPileOwnerFlug(reactorIdx, cardName, _q) });
+          this._rxAblagePs(ps, cardName, _q).discardPile.push(cardName);
+        };
+        if (await this._reaktionGespielt(reactorIdx, cardName, cardData?.cardType, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite, sourceOwner: this._rxQuellBesitzer(source) })) {
+          if (_haengtAn) _anhangInAblage();   // negierte Androphobia lag noch nirgends (s. oben) — sie geht wie jede negierte Reaktion in die Ablage
+          this.sync(); break;
+        }
 
         this._inAfterDamageReaction = true;
         let _angelegt = false, _ersetzt = false;
+        // Ein Anhaengsel, das HIER angelegt wird (`placeAttachment` setzt `_spellPlacedOnBoard`), darf die Marke der noch laufenden Karte nicht setzen: deren Aufloesung hielte sich
+        // sonst selbst fuer „auf dem Brett" und legte die ausloesende Karte nirgends ab.
+        const _brettMarkeVorher = this.gs._spellPlacedOnBoard;
         try {
           // Decapitating Strike u. ä.: auch eine Reaction-Attack des Trägers ersetzt die Doomsday Bomb (das Ziel steht hier fest).
           if (cardData?.cardType === 'Attack') _ersetzt = await this._attackErsetzen({ name: cardName, owner: reactorIdx, controller: reactorIdx, heroIdx: rxCast.casterIdx, heroOwner: rxCast.casterSeite },
@@ -48800,13 +48821,11 @@ this._deathWatch = (this._deathWatchStack || []).length
           if (!err?._reaktionNegiert) throw err;
         } finally {
           this._inAfterDamageReaction = false;
+          if (_haengtAn) this.gs._spellPlacedOnBoard = _brettMarkeVorher;
         }
         // Anhaengsel-Reaktion, die nicht angelegt werden konnte (Anti Magic, Resistance, keine freie Support Zone …): wie jede Reaktion → Ablage.
         if (_haengtAn && _angelegt !== true) {
-          this._broadcastEvent('play_pile_transfer', {
-            owner: reactorIdx, cardName, from: 'hand', to: 'discard', asPlay: true,
-          });
-          this._rxAblagePs(ps, cardName, _q).discardPile.push(cardName);
+          _anhangInAblage();
           this.sync();
         }
 
@@ -56286,6 +56305,17 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /** Stand des Negations-Zählers (vor dem Skript merken). */
   negationsStand() { return this._negZaehler || 0; }
+
+  /**
+   * Playtest 23.12.2026 (Preserving Puppet Vinny negiert das EINZIGE Ziel): Schutzfenster liefern eine leere Auswahl, und viele Skripte lesen sie als „der Spieler bricht ab" — die gespielte Karte kam
+   * dann gratis auf die Hand zurück. Der Spielweg fragt darum hier, ob die Auflösung seit `stand` im Zielfenster negiert wurde; dann ist die Karte GESPIELT (Kosten bleiben bezahlt).
+   * @param {object} [ergebnis] Rückgabe eines Artifacts/Potions: `cancelled`/`aborted` werden dann gelöscht
+   */
+  abbruchWarNegation(stand, ergebnis = null) {
+    if (this.negiertSeit(stand) === null) return false;
+    if (ergebnis && typeof ergebnis === 'object') { delete ergebnis.cancelled; delete ergebnis.aborted; }
+    return true;
+  }
 
   /** Wurde seit `stand` im Zielfenster etwas negiert? `null` = nein, sonst die Ziele der letzten Negation. */
   negiertSeit(stand) { return (this._negZaehler || 0) > stand ? (this._negZiele || []) : null; }
@@ -71505,6 +71535,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         break;
       }
     }
+
+    // Was nur die abgelegte Form ihrem Träger gab (Tempeluna: „gains the effects of …" samt angehängter Feen), geht mit ihr.
+    { const _alt = loadCardEffect(oldName); if (typeof _alt?.onDescendFrom === 'function') { try { await _alt.onDescendFrom(this, hs, heroIdx, hero); } catch (err) { console.error('[onDescendFrom]', oldName, err.message); } } }
 
     // Let the form we land on re-install its passive (bypassLevelReq etc.).
     const newScript = loadCardEffect(newName);

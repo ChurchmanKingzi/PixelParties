@@ -23073,7 +23073,7 @@ Drei Antworten von Al auf die offenen Rückfragen aus Welle 29. Neue Repros: `do
 **Al:** „Ja." Alle vier lasen nur den Kartentyp der Quelle („chosen by an Attack or Spell"); sie reagieren jetzt auch auf Effekte, die als Attack/Spell ZÄHLEN (Broghan, Brackle, Arthor, Heragas, Kohta, Alice, Gegenstandseffekte, Greatmaw-Treffer) — wie Flooding (W26a).
 * **Ein Helfer:** `zaehltAlsAttackOderSpell(engine, sourceInfo)` in `_hooks.js` — `engine._heldenEffektStufe(name, damageType, sourceInfo.cardInstance || sourceInfo) != null` (dasselbe Kennzeichen wie Alliance/Dive Down). **Bluff**, **Crimson Web** und **Tharxian Horse** fragen ihn zusätzlich zum Kartentyp-Gate (Kartentyp zuerst, dann „zählt als"). **Future Tech Weathercock** las den Schadenstyp (`attack`/`*_spell`) schon — Ist-Zustand bestätigt, nicht geändert (es braucht zudem „mindestens ein weiteres Ziel"; alle „zählt als"-Effekte sind Einzelziel-Effekte, praktisch relevant also nur bei Mehrziel-Quellen).
 * **Gleiche Lücke gefunden und behoben: Dream World Switcheroo** („chosen by an Attack or Spell") prüfte nur den Kartentyp (`_dream-lander-shared.js` `istAttackOderSpell`, neuer 4. Parameter `damageType`; `postTargetCondition` bekommt `opts`).
-* **Durchgesehen, ohne Abweichung:** Flooding, Frost Rune, Firewall, Jumpscare, Booby Trap, Toxic Trap, Jumper Spider, Spider Avalanche, Mountain Tear River, Glass Wall (`isAttackSpellOrCreatureSource`), Spike Trap, Invisibility Cloak, Deepsea Encounter (lesen Schadenstyp mit), Anti-Magnet/Challenge/Martyry/Dream-Redirects (über `damageType`), Chaorc Interception (jede Quelle). Magic Mirror/Anti Magic Shield sind bewusst Spell-Karten-only.
+* **Durchgesehen, ohne Abweichung:** Flooding, Frost Rune, Firewall, Jumpscare, Booby Trap, Toxic Trap, Jumper Spider, Spider Avalanche, Mountain Tear River, Glass Wall (`isAttackSpellOrCreatureSource`), Spike Trap, Invisibility Cloak, Deepsea Encounter (lesen Schadenstyp mit), Anti-Magnet/Challenge/Martyry/Dream-Redirects (über `damageType`), Chaorc Interception (Attack, Spell oder Creature-Effekt, seit 23.12.2026 über `isAttackSpellOrCreatureSource`). Magic Mirror/Anti Magic Shield sind bewusst Spell-Karten-only.
 * **Gegenproben:** gewöhnliche Heldeneffekte (Siphem) und Alice als „Attack" lösen nichts aus; echte Attack-/Spell-Karten wie bisher.
 * **Bekannte Eigenheit, nicht Teil der Entscheidung:** Der Infected-Greatmaw-Treffer meldet der Engine die Kreatur als Wirker (`_creatureCasterForSource`) — Crimson Web hängt sich dann an keinen Helden, Tharxian Horse trifft die Kreatur. Sword in a Bottle (Trank) nennt keinen Angreifer-Helden: beide Reaktionen negieren, aber Netz/Rückschaden entfallen.
 
@@ -28821,6 +28821,18 @@ Creature/Normal (Summoning Magic Lv1, 50 HP), reine Brett-Karte ohne Hooks: Skri
 * **`mischenIstKosten: true`** (Priest-Karten): No Retreat! negiert die Beschwörung, die Karte bleibt auf der Hand; ohne die Marke geht sie in die Ablage.
 * **Once-per-turn-Schlüssel je Hero** enthalten die Brettseite (`mummyHoptKey(pi, seite, heroIdx)`, `learningHopt`): eigener und übernommener Hero an derselben Position sind zwei.
 * **Kosten einer Beschwörung** (Doom Counter …) gehören in `paySummonCost`, nicht in `beforeSummon` — sonst sind sie bei einer Negation nicht bezahlt.
+
+## Engine-Verträge aus „Around the World 2" (23.12.2026)
+
+* **`frostStumm(engine, hero)`** (`_hooks.js`): bringt „gefroren" den Effekt dieses Heroes zum Schweigen? Nein, solange Mischief Militia - Chilly Dog wirkt (`engine.frostWirkungslos(hero)`). Passive Hero-/Ability-Effekte fragen das statt `hero.statuses?.frozen`. Wo der Hero selbst HANDELN oder wirken muss, bleibt `frozen` eine Sperre.
+* **`abbruchWarNegation(stand, ergebnis)`**: Eine Karte, deren Ziel-Effekt negiert wurde, meldet `cancelled` — das ist kein Abbruch durch den Spieler. `negationsStand()` VOR der Auflösung merken (vor den Umlenk-Fenstern); bei Negation gilt die Karte als gespielt und bezahlt.
+* **`onDescendFrom(engine, seite, heroIdx, hero)`** (Skript-Hook des alten Heroes): läuft beim Abstieg, bevor der Hero ersetzt ist — gewonnene Effekte und Angehängtes hier abräumen (Tempeluna).
+* **`playLimitKey`** gilt für ALLE Wege aufs Brett („You can only summon 1 … per turn"); `eligibleSummonZones` fragt dazu `engine.platzierbar`. `canSummon` nur mit `engine._eintrittsLimitErreicht`, nie selbst vorab stempeln.
+* **Opfern:** `getSacrificableCreatures` bietet Creatures mit wirksamem `_damageDestroyImmune` (Time Bomblebee) nicht an.
+* **Potions aus einem Effekt heraus** nur über `loesePotionAus(…)` (`_potion-shared.js`): Zähler, Sperren, „once per game" und Ablage kommen von dort.
+* **`gs._spellCasterCreature`**: gesetzt, solange ein von einer Creature gewirkter Spell (Wolflesia) aufgelöst wird — Rückschläge treffen die Creature, nicht den Hero.
+* **„When this Hero takes damage" bei tödlichen Treffern** (Smugness, The Stormblade, Monsieur Pete): `bypassDeadHeroFilterHooks: ['afterDamage']`. Smugness rechnet mit `ctx.realDealt` (höchstens die HP vor dem Treffer).
+* **Angebote „einmal je Auslöser"** (Sculpture Guards, Bamboo Shield) vergessen nach dem Ende JEDES Effekts (`afterCreatureEffect`, `afterPotionUsed`, `afterArtifactUsed`, `onActiveEffectUsed`), nicht erst nach dem nächsten Spell.
 
 ### `play_guard_rush` — eine Kreatur schlägt selbst zu (Aggressive Town Guard)
 

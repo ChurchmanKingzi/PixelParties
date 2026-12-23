@@ -101,14 +101,14 @@ const COST_NAME = 'Rebelliokai Terror Tengu';
  * Cosmic Malfunction, etc.). Skips immovable cards and dedupes
  * ability stacks to their top entry.
  */
-function _collectBoardTargets(gs, engine) {
+function _collectBoardTargets(gs, engine, pi) {
   const targets = [];
   const seen = new Set();
   for (const inst of engine.cardInstances) {
     if (inst.zone === 'hand' || inst.zone === 'discard'
         || inst.zone === 'deleted' || inst.zone === 'hero'
         || inst.zone === 'deck') continue;
-    if (inst.counters?.immovable) continue;
+    if (inst.counters?.immovable || engine.isOmniImmune?.(inst, pi)) continue;   // auch „unaffected by all cards and effects" (Cardinal Beasts)
     if (seen.has(inst.id)) continue;
     seen.add(inst.id);
 
@@ -203,6 +203,11 @@ function _collectBoardTargets(gs, engine) {
 async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sourceName, opts = {}) {   // `opts.flightStyle` (Standard 'windstorm'; `null` = Standardflug) / `opts.delayMs` (Standard 1200) — Expedition nutzt den Baustein
   const gs = engine.gs;
   if (inst.counters?._skulltop) return false;   // Skulltop Castle: markierte Karten können nicht ins Deck gemischt werden
+  // „Unaffected by all cards and effects" (Cardinal Beasts, Golden Wings gegen den Gegner): bleibt liegen, wie bei `actionMoveCard`.
+  if (inst.zone === 'support' && engine.isOmniImmune?.(inst, opts.sourceOwner)) {
+    engine.log('cardinal_immune_block', { card: inst.name, by: sourceName, action: 'return_to_deck' });
+    return false;
+  }
   // ORIGINAL owner — not the current controller. A charmed/stolen
   // card must return to the player who originally owned it (Charme
   // Lv3 / Deepsea Succubus / similar control-flip effects mutate
@@ -458,7 +463,7 @@ module.exports = {
     const ps = engine.gs.players[pi];
     if (!ps || ablagePlatz(engine.gs, pi, COST_NAME) < 0) return false;
     // Ohne legales Ziel wird nichts bezahlt (wie bisher: „no legal targets → no cost paid").
-    if (_collectBoardTargets(engine.gs, engine).length === 0) {
+    if (_collectBoardTargets(engine.gs, engine, pi).length === 0) {
       engine.log('tengu_windstorm_fizzle', { player: ps.username, reason: 'no_targets' });
       return false;
     }
@@ -489,7 +494,7 @@ module.exports = {
       // Cancellable here — if the player backs out before confirming,
       // the cost has not yet been paid and Terror Tengu stays in
       // discard.
-      const boardTargets = _collectBoardTargets(gs, engine);
+      const boardTargets = _collectBoardTargets(gs, engine, pi);
       if (boardTargets.length === 0) {
         // Nothing to bounce. The Spell has not committed yet (no target
         // selected, so the cost path was never reached) — refund the
@@ -535,7 +540,7 @@ module.exports = {
         abbruch();
         return;
       }
-      if (targetInst.counters?.immovable) {
+      if (targetInst.counters?.immovable || engine.isOmniImmune?.(targetInst, pi)) {
         // Immovable target — refund (no cost paid yet).
         abbruch();
         engine.log('tengu_windstorm_blocked', {

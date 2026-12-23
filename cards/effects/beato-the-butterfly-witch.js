@@ -12,6 +12,7 @@
 //  Beato CANNOT be cheat-ascended.
 // ═══════════════════════════════════════════
 
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const REQUIRED_SCHOOLS = [
   { school: 'Destruction Magic', color: '#ff4444' },
   { school: 'Decay Magic',      color: '#aa44ff' },
@@ -152,7 +153,7 @@ module.exports = {
       const hero = ctx.attachedHero;
       if (!hero?.ascensionOrbs || hero.ascensionReady) return;
       // Guard against incapacitation (undoes the module-wide bypassStatusFilter)
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
       // Get spell school from the resolved spell/attack
       const cd = ctx.spellCardData;
       if (!cd) return;
@@ -178,7 +179,7 @@ module.exports = {
       const hero = ctx.attachedHero;
       if (!hero?.ascensionOrbs || hero.ascensionReady) return;
       // Guard against incapacitation (undoes the module-wide bypassStatusFilter)
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
       // Look up creature's spell school
       const cardDB = ctx._engine._getCardDB();
       const cd = cardDB[entering.name];

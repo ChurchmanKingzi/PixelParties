@@ -72,6 +72,7 @@
 // Doppelschul-Karten gehoeren BEIDEN Schulen an (Als Ruling 16.8.).
 // Nie `spellSchool1 === …` vergleichen — siehe Helferkommentar.
 const { hasSpellSchool } = require('./_hooks');
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 
 const CARD_NAME = 'Lizbeth, the Reaper of the Light';
 const FIGHTING_DELTA_KEY = 'lizbethBorrowedFightingDelta';
@@ -105,7 +106,7 @@ function maxOpponentAbilityLevel(engine, pi, abilityName) {
   // KONTROLLIERT; ihre Ability-Zonen liegen physisch beim Besitzer.
   for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(oi)) {
     if (!hero?.name || hero.hp <= 0) continue;
-    if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) continue;
+    if (frostStumm(engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) continue;
     // 24.10.: auch die Stapel in den Support Zonen des Gegners (Xal, Xalibur).
     for (const e of engine.abilityStapelListe(physOwner, hi)) {
       if (e.namen[0] === abilityName && e.namen.length > max) max = e.namen.length;
