@@ -13791,6 +13791,7 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
   // die den Helden gerade nicht kontrolliert. `heroOwner` (optional) nennt die Spalte; ohne Angabe: die eigene Spalte, sofern der Held dort mir
   // gehoert und dort etwas liegt, sonst ein von mir kontrollierter Fremdheld mit dieser Karte an (heroIdx, zoneSlot).
   let _brett = _crossInst ? room.engine.physicalSide(_crossInst) : pi;
+  let _leiher = null;   // Lizbeth/Smugbeth leihen eine als Ability zählende Ausrüstung (Cloak of Edge)
   if (!_crossInst) {
     const _hatKarte = (seite) => ((gs.players[seite]?.supportZones?.[heroIdx] || [])[zoneSlot] || []).length > 0;
     const _meinHeld = (seite) => {
@@ -13803,8 +13804,14 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
       const fremd = room.engine.heroesControlledBy(pi).find(e => e.physOwner !== pi && e.heroIdx === heroIdx && _hatKarte(e.physOwner));
       if (fremd) _brett = fremd.physOwner;
     }
-    // Wer den Helden nicht kontrolliert, aktiviert nichts an ihm.
-    if (!_meinHeld(_brett)) return false;
+    // Wer den Helden nicht kontrolliert, aktiviert nichts an ihm — außer ein eigener Hero leiht seine Abilities.
+    if (!_meinHeld(_brett)) {
+      const geliehen = room.engine.cardInstances.find(c => c.zone === 'support' && c.heroIdx === heroIdx && c.zoneSlot === zoneSlot
+        && (instId == null || c.id === instId) && room.engine.physicalSide(c) === _brett && room.engine.countsAsAbilityInZone(c.name, c));
+      _leiher = room.engine.equipAlsAbilityLeiher(pi, geliehen);
+      if (!_leiher) return false;
+      instId = geliehen.id;
+    }
   }
   const ps = gs.players[_brett];
   const hero = ps.heroes?.[heroIdx];
@@ -13840,9 +13847,12 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
   if (!script?.equipEffect || !script?.onEquipEffect) return false;
   if (_nurJederzeit && !script.equipEffectJederzeit) return false;
   // W16e (F01-22): als Ability zaehlende Ausruestung (Cloak of Edge) — The Thing in the Ship sperrt ihren aktiven Effekt auch auf dem Socket-Weg.
-  if (script.countsAsAbilityInZone && room.engine.abilityActivationBlocked()) return false;
+  const _alsAbility = !!script.countsAsAbilityInZone;
+  if (_alsAbility && room.engine.abilityActivationBlocked()) return false;
+  if (_alsAbility && room.engine._abilityNegatedOnHero(_brett, heroIdx, cardName, pi)) return false;   // negierte Abilities (Sparky Slime), Ragnarock-Sperre: wie `doActivateFreeAbility`
+  const _wirkInst = _leiher ? room.engine.geliehenesEquip(pi, inst, _leiher) : inst;   // „as if they were attached to it"
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): auch auf dem Socket-Weg — gesperrt nur, wenn der Traeger-Held (Kontrolleur `pi`) den Effekt nur gegen Gegner richten koennte.
-  if (!_crossInst && room.engine.blindedEffektGesperrt(pi, _brett, heroIdx, inst.counters?._effectOverride || cardName, { script })) return false;
+  if (!_crossInst && room.engine.blindedEffektGesperrt(pi, _leiher?.borrowerOwner ?? _brett, _leiher?.borrowerHeroIdx ?? heroIdx, inst.counters?._effectOverride || cardName, { script })) return false;
   // W27a (Al, 21.10.2026): Spell-Anhängsel (Prayer) liegen bei Frozen/Stunned nicht still; W29a (Al, 21.10.2026: „Webbed negiert NICHT Attachments!"): auch nicht bei Webbed.
   if (!script.bypassHostStatusFilter) {
     const _anhaengsel = room.engine._istSpellAnhaengsel(inst);
@@ -13857,7 +13867,7 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
   if (gs.hoptUsed?.[hoptKey] === gs.turn) return false;
 
   if (script.canActivateEquipEffect) {
-    const checkCtx = room.engine._createContext(inst, { event: 'canEquipEffectCheck' });
+    const checkCtx = room.engine._createContext(_wirkInst, { event: 'canEquipEffectCheck' });
     if (!script.canActivateEquipEffect(checkCtx)) return false;
   }
 
@@ -13876,18 +13886,34 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
   // declines from this activation's prompts.
   room.engine._lastPromptGerryDeclined = false;
 
-  room.engine._setPendingPlayLog('equip_effect_activated', { player: gs.players[pi].username, card: cardName, hero: hero.name });
-
   try {
+    // „treated as an Ability": die Aktivierung öffnet dieselben Fenster wie die einer freien Ability (`doActivateFreeAbility`) — Kette (Ragnarock …), danach Surprises (Cybug LADYBUG).
+    if (_alsAbility) {
+      room.engine.armEffectAnnounce(cardName, pi, 'board', { seite: _leiher?.borrowerOwner ?? _brett, heroIdx: _leiher?.borrowerHeroIdx ?? heroIdx });
+      const kette = await room.engine.executeCardWithChain({
+        cardName, owner: pi, heroIdx, cardType: 'Ability', goldCost: 0, resolve: null, fromBoard: true,
+        abilityZone: { heroOwner: _brett, heroIdx, zoneIdx: zoneSlot, zoneKind: 'support', level: 1 },
+      });
+      const surprise = kette.negated ? null : await room.engine._checkSurpriseOnAbilityActivation(pi, heroIdx, zoneSlot, cardName, _brett, 'support');
+      if (kette.negated || surprise?.negateEffect) {
+        room.engine.announceActiveEffect();
+        room.engine.clearEffectAnnounce();
+        hoptReserved = false;   // negiert ≠ abgebrochen: die Sperre bleibt, auch die je Name und Spieler
+        if (script.hoptKeyFor) gs.hoptUsed[script.hoptKeyFor(pi)] = gs.turn;
+        for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
+        return true;
+      }
+    }
+    room.engine._setPendingPlayLog('equip_effect_activated', { player: gs.players[pi].username, card: cardName, hero: hero.name });
     gs._pendingCardReveal = { cardName, ownerIdx: pi };
     // Live CPU: stream the equip before its effect resolves
     // (no-op for humans / PvP / MCTS sim; idempotent below).
     room.engine.maybeFireCpuRevealEarly();
-    const ctx = room.engine._createContext(inst, {});
+    const ctx = room.engine._createContext(_wirkInst, {});
     // v353: Auftritt — das Artefakt liegt ausgeruestet am Brett
     // (`'board'`), NICHT in der Hand. Angemeldet vor dem Handler,
     // ausgeloest erst danach.
-    room.engine.armEffectAnnounce(cardName, pi, 'board', _crossInst ? undefined : { seite: _brett, heroIdx });
+    if (!_alsAbility) room.engine.armEffectAnnounce(cardName, pi, 'board', _crossInst ? undefined : { seite: _brett, heroIdx });
     const _negStand = room.engine.negationsStand();   // Negation nach der Zielwahl ≠ Abbruch (unten, `negiertSeit`)
     let resolved = await room.engine._alsAkteur(ctx, () => script.onEquipEffect(ctx));
     if (room.engine.nimmOpferFizzle()) resolved = true;   // v1313: fizzelt, aber verbraucht

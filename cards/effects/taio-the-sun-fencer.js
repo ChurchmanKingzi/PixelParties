@@ -136,6 +136,7 @@ module.exports = {
       // Styx 28.9.: Taios Zone = Brettseite, gleich wer die Karte kontrolliert.
       if (ctx._engine.physicalSide(entering) !== (ctx.cardHeroOwner ?? ctx.cardOwner)) return;
       if (!ctx._engine.isEquipInZone(entering.name, entering)) return;
+      if (ctx._engine.countsAsAbilityInZone(entering.name, entering)) return;   // Cloak of Edge: auf dem Brett nur Ability, kein Artifact
       _grantAura(ctx, entering);
       // The Sun Sword landing is one half of the ascension gate —
       // refresh so the hero picks up `ascensionReady` the moment
@@ -265,6 +266,7 @@ function _hasHighCostArtifactEquipped(engine, ownerIdx, heroIdx) {
     if (inst.heroIdx !== heroIdx) continue;
     if (engine.physicalSide(inst) !== ownerIdx) continue;
     if (inst.faceDown) continue;
+    if (engine.countsAsAbilityInZone(inst.name, inst)) continue;   // Cloak of Edge: auf dem Brett nur Ability, kein Artifact
     if (!engine.isEquipInZone(inst.name, inst)) continue;
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];   // Race Boat Captain: 4 statt 12
     if ((cd?.cost || 0) >= COST_THRESHOLD) return true;
@@ -288,6 +290,7 @@ function _grantForExistingEquipment(ctx) {
     if (inst.heroIdx !== heroIdx) continue;
     if (engine.physicalSide(inst) !== ownerIdx) continue;
     if (inst.faceDown) continue;
+    if (engine.countsAsAbilityInZone(inst.name, inst)) continue;   // Cloak of Edge: auf dem Brett nur Ability, kein Artifact
     if (!engine.isEquipInZone(inst.name, inst)) continue;
     if (inst.counters?._taioAtkGranted) continue; // already granted
     _grantAura(ctx, inst);

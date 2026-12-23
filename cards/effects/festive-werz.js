@@ -69,7 +69,7 @@ module.exports = {
       if (gs.hoptUsed?.[hoptKey] === gs.turn) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
       // G1 (A09-11): Goldsperre des ZAHLERS (Golden Arrow: "cannot spend Gold") - nichts zahlbar, Effekt entfaellt ohne Abfrage.
-      const gold = engine.goldSpendBlocked(pi) ? 0 : (ps.gold || 0);
+      const gold = engine.goldBudget(pi);   // samt Kredit (Kent), 0 unter Goldsperre
       const deck = (ps.mainDeck || []).length;
       const maxStufen = Math.min(
         MAX_KARTEN,
@@ -109,7 +109,7 @@ module.exports = {
         type: 'optionPicker',
         renderAs: 'slider',
         sliderMin: 0,
-        sliderMax: maxStufen * GOLD_PRO_KARTE,     // = min(eigenes Gold, 20)
+        sliderMax: maxStufen * GOLD_PRO_KARTE,     // = min(Budget, 20)
         sliderStep: GOLD_PRO_KARTE,                // nur Fuenferschritte
         sliderDefault: 0,
         sliderUnit: ' Gold',
@@ -131,7 +131,7 @@ module.exports = {
 
       // Nach der Abfrage neu pruefen — waehrend des Ueberlegens kann
       // ein Effekt das Gold oder das Deck veraendert haben.
-      if ((ps.gold || 0) < kosten || engine.goldSpendBlocked(pi)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
+      if (!engine.canAffordGold(pi, kosten)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
       const karten = Math.floor(kosten / GOLD_PRO_KARTE);
       if ((ps.mainDeck || []).length < karten) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
@@ -154,7 +154,7 @@ module.exports = {
       // beginnt und nicht erst, wenn das Gold laengst gebucht ist.
       const goldVorher = gs.players.map(p => p.gold || 0);
       const goldNachher = goldVorher.slice();
-      goldNachher[pi] = Math.max(0, goldVorher[pi] - kosten);
+      goldNachher[pi] = goldVorher[pi] - kosten;   // darf mit Kredit unter 0 gehen
       goldNachher[oppIdx] = goldVorher[oppIdx] + kosten;
       const FLUG_MS = 1100;
 

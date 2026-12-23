@@ -102,9 +102,11 @@ module.exports = {
     const pile = treffer.pile;
 
     // ③ Auflegen.
-    engine._broadcastEvent('play_zone_animation', { type: 'hero_creature_on', owner: seite, heroIdx, zoneSlot: -1, duration: ON_MS });
-    const inst = await HC.platzieren(engine, pi, seite, heroIdx, wahl.cardName, pile, { source: CARD_NAME });
-    if (!inst) return false;
+    const inst = await HC.platzieren(engine, pi, seite, heroIdx, wahl.cardName, pile, {
+      source: CARD_NAME,
+      beimAuflegen: () => engine._broadcastEvent('play_zone_animation', { type: 'hero_creature_on', owner: seite, heroIdx, zoneSlot: -1, duration: ON_MS }),
+    });
+    if (!inst) return false;   // `{ negiert }` (Off Duty): der Effekt ist verbraucht
     engine.sync();
     return true;
   },

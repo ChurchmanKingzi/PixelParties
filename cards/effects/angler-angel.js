@@ -120,7 +120,7 @@ function quellKreatur(engine, quelle) {
   if (!quelle) return null;
   if (istInstanzObjekt(quelle)) return quelle;
   if (quelle.cardInstance?.id) return quelle.cardInstance;
-  const besitzer = quelle.owner ?? quelle.controller;
+  const besitzer = quelle.controller ?? quelle.owner;
   if (!Number.isInteger(besitzer)) return null;
   return (engine.cardInstances || []).find(c =>
     c.zone === 'support' && !c.faceDown && c.name === quelle.name
@@ -138,14 +138,14 @@ function quellKreatur(engine, quelle) {
 function budgetSchluessel(engine, quelle) {
   const inst = quellKreatur(engine, quelle);
   if (inst?.id) return `angler-boost:${inst.id}`;
-  const besitzer = quelle?.owner ?? quelle?.controller ?? -1;
+  const besitzer = quelle?.controller ?? quelle?.owner ?? -1;
   return `angler-boost:${besitzer}:${quelle?.heroIdx ?? -1}:${quelle?.name || '?'}`;
 }
 
 /** Stammt der Schaden von einer ANDEREN Kreatur unter meiner Kontrolle? */
 function vonAndererEigenerKreatur(engine, quelle, pi, selbstId) {
   if (!quelle?.name) return false;
-  const besitzer = quelle.owner ?? quelle.controller ?? -1;
+  const besitzer = quelle.controller ?? quelle.owner ?? -1;   // wer die Kreatur führt, nicht die Brettseite
   if (besitzer !== pi) return false;
   const cd = engine._getCardDB()[quelle.name];
   if (!cd || !hasCardType(cd, 'Creature')) return false;
@@ -195,30 +195,36 @@ function darfErhoehen(engine, traeger, quelle, pi) {
   return erlaubt;
 }
 
+/** Ein Treffer auf einen Helden (normal wie True Damage). */
+function heldenTreffer(ctx) {
+  const inst = ctx.card;
+  if (!inst || inst.zone !== 'support') return;
+  if (KEIN_EFFEKTSCHADEN.has(ctx.type)) return;
+  if (!(ctx.amount > 0)) return;                 // 0 verbraucht nichts
+  const engine = ctx._engine;
+  const pi = ctx.cardOwner;
+  if (!vonAndererEigenerKreatur(engine, ctx.source, pi, inst.id)) return;
+  if (!darfErhoehen(engine, ctx, ctx.source, pi)) return;
+
+  // flat Bonus (Punkt vor Strich: wird NACH Multiplikatoren addiert)
+  ctx.modifyAmount(BONUS);
+  const neu = ctx.amount;
+  engine.log('angler_boost', {
+    player: engine.gs.players[pi]?.username,
+    source: ctx.source?.name, target: ctx.target?.name,
+    bonus: BONUS, newAmount: neu,
+  });
+}
+
 module.exports = {
   activeIn: ['support'],
 
   hooks: {
     /** Heldenschaden anderer eigener Kreaturen erhoehen. */
-    beforeDamage: (ctx) => {
-      const inst = ctx.card;
-      if (!inst || inst.zone !== 'support') return;
-      if (KEIN_EFFEKTSCHADEN.has(ctx.type)) return;
-      if (!(ctx.amount > 0)) return;                 // 0 verbraucht nichts
-      const engine = ctx._engine;
-      const pi = ctx.cardOwner;
-      if (!vonAndererEigenerKreatur(engine, ctx.source, pi, inst.id)) return;
-      if (!darfErhoehen(engine, ctx, ctx.source, pi)) return;
+    beforeDamage: heldenTreffer,
 
-      // flat Bonus (Punkt vor Strich: wird NACH Multiplikatoren addiert)
-      ctx.modifyAmount(BONUS);
-      const neu = ctx.amount;
-      engine.log('angler_boost', {
-        player: engine.gs.players[pi]?.username,
-        source: ctx.source?.name, target: ctx.target?.name,
-        bonus: BONUS, newAmount: neu,
-      });
-    },
+    /** True Damage (Glasowt): „cannot be reduced or negated" schützt nur vor Senkungen, erhöhen geht. */
+    beforeTrueDamage: heldenTreffer,
 
     /**
      * Kreaturenschaden (Stapelpfad). Ein Stapel ist per Definition

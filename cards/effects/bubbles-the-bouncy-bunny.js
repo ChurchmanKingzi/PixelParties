@@ -246,7 +246,7 @@ module.exports = {
         // er es nicht, gilt seine Immunitaet ganz normal. Vorher stand
         // hier ein fest verdrahtetes `cannotBeNegated: true` — das hat
         // gewoehnlichen Schaden faelschlich durchschlagen lassen.
-        const syntheticSource = { ...(entry.source || {}), [REDIRECT_MARK]: true };
+        const syntheticSource = { ...(entry.source || {}), [REDIRECT_MARK]: { pi } };   // `pi`: wer umgeleitet hat (zieht bei der Niederlage)
         if (piercing.trueDamage) {
           // Echter Schaden MUSS ueber seinen eigenen Weg laufen.
           // `actionDealDamage` mit gesetzten Flags ist NICHT dasselbe:
@@ -278,20 +278,29 @@ module.exports = {
           piercing: piercing.trueDamage ? 'true' : (piercing.cannotBeNegated || undefined),
           predicted: ankommend,
         });
+      }
+      engine.sync();
+    },
 
-        // „If this Hero is defeated by redirected damage, draw until you
-        // have 7 cards in your hand." Nur DIESE Todesart zaehlt — der
-        // Nachzug haengt deshalb direkt an der Umleitung.
-        if (hero.hp <= 0) {
-          // Die gerade aufloesende Karte (Fireball …) liegt noch in der Hand, zaehlt aber nicht.
-          const fehlend = Math.max(0, TARGET_HAND_SIZE - engine._handOhneAufloesendeKarte(ps).length);
-          engine.log('bubbles_defeated_by_redirect', {
-            player: ps.username, handBefore: (ps.hand || []).length, draws: fehlend,
-          });
-          if (fehlend > 0) await engine.actionDrawCards(pi, fehlend);
-          engine.sync();
-          break;                                        // tot ist tot
-        }
+    /**
+     * „If this Hero is defeated by redirected damage, draw until you have 7 cards in your hand." Nur DIESE Todesart zaehlt: die Marke haengt an der Quelle des
+     * umgeleiteten Treffers. Hier statt gleich nach dem Schaden: bei einem Mehrfachtreffer faellt der Hero erst nach dem ganzen Schlag, gerettet (Guardian Angel)
+     * ist er nicht besiegt, wiederbelebt (Elixir of Immortality) war er es.
+     */
+    onHeroKO: async (ctx) => {
+      const marke = ctx.source?.[REDIRECT_MARK];
+      if (!marke || !ctx.hero || ctx.hero !== ctx.attachedHero) return;
+      const engine = ctx._engine;
+      const ps = engine.gs.players[marke.pi];
+      if (!ps) return;
+      // Die gerade aufloesende Karte (Fireball …) liegt noch in der Hand, zaehlt aber nicht.
+      const fehlend = Math.max(0, TARGET_HAND_SIZE - engine._handOhneAufloesendeKarte(ps).length);
+      engine.log('bubbles_defeated_by_redirect', {
+        player: ps.username, handBefore: (ps.hand || []).length, draws: fehlend,
+      });
+      if (fehlend > 0) {
+        await engine.showTriggeredEffect(CARD_NAME);
+        await engine.actionDrawCards(marke.pi, fehlend);
       }
       engine.sync();
     },
