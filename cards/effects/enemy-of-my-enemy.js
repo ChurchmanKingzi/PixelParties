@@ -33,20 +33,24 @@ function istZiel(engine, pi, inst) {
   const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
   if (!cd || !hasCardType(cd, 'Creature') || !engine.isChoosableAsCreature(inst, cd)) return false;
   if (engine.isOmniImmune(inst, pi) || engine.controlIsLocked(inst) || engine.isCreatureImmune(inst, 'control_immune')) return false;
-  // Mehrzonen-Kreatur (Land Sharks, Turtle): der Gegner kann sie nur hergeben, wenn der Wirker einen Helden mit genug freien Zonen für ALLE ihre Zonen hat — beide Ziele müssen übernehmbar sein.
-  if (engine.mehrzonenPlatzFehlt(inst, pi)) return false;
-  return true;
+  // Beide Ziele müssen übernehmbar sein: „You can only control 1 …" (Cykyran War Counselor), „1 Gigantisaur je Hero", genug freie Zonen für ALLE Zonen einer Mehrzonen-Kreatur (Land Sharks, Turtle).
+  if (engine.uebernahmeUnzulaessig(inst, pi) === 'only_control_1') return false;
+  return freieZonen(engine, pi, inst).length > 0;
 }
 
-/** Freie Support Zones der eigenen Helden (Brettseite des Spielers): [{ heroIdx, slotIdx, label }]. */
-function freieZonen(engine, pi) {
+/**
+ * Freie Support Zones der Helden, die `pi` kontrolliert — auch dauerhaft übernommener in der Gegenspalte (`owner` = Brettseite), nicht nur geliehener: [{ owner?, heroIdx, slotIdx, label }].
+ * Mit `inst`: nur Zonen, in die DIESE Kreatur übernommen werden kann (Gigantisaur-Riegel, Platz für Mehrzonen-Kreaturen).
+ */
+function freieZonen(engine, pi, inst = null) {
   const gs = engine.gs;
   const out = [];
   for (const { hero, physOwner, heroIdx } of engine.heroesControlledBy(pi)) {
-    if (physOwner !== pi || !hero?.name || hero.hp <= 0) continue;
-    for (let si = 0; si < kreaturZonenZahl(gs.players[pi]?.supportZones?.[heroIdx]); si++) {
-      const slot = gs.players[pi]?.supportZones?.[heroIdx]?.[si];
-      if (Array.isArray(slot) && slot.length === 0) out.push({ heroIdx, slotIdx: si, label: `${hero.name} — Slot ${si + 1}` });
+    if (!hero?.name || hero.hp <= 0 || (physOwner !== pi && engine.istTemporaerGesteuert(hero))) continue;
+    if (inst && (engine.uebernahmeUnzulaessig(inst, pi, physOwner, heroIdx) || engine.mehrzonenPlatzFehlt(inst, pi, physOwner, heroIdx))) continue;
+    for (let si = 0; si < kreaturZonenZahl(gs.players[physOwner]?.supportZones?.[heroIdx]); si++) {
+      const slot = gs.players[physOwner]?.supportZones?.[heroIdx]?.[si];
+      if (Array.isArray(slot) && slot.length === 0) out.push({ ...(physOwner !== pi ? { owner: physOwner } : {}), heroIdx, slotIdx: si, label: `${hero.name} — Slot ${si + 1}` });
     }
   }
   return out;
@@ -143,7 +147,7 @@ module.exports = {
       const behalten = insts.find(i => i !== geben);
 
       // ── 3. Die gewählte geht an den Wirker ──
-      let frei = freieZonen(engine, pi).filter(z => !engine.mehrzonenPlatzFehlt(geben, pi, pi, z.heroIdx));   // Mehrzonen-Kreatur: nur Helden mit genug freien Zonen
+      const frei = freieZonen(engine, pi, geben);
       let zone = frei[0];
       if (frei.length > 1) {
         const z = await ctx.promptZonePick(frei, {
@@ -154,13 +158,13 @@ module.exports = {
           cancellable: false,
           heroShortcut: false,
         });
-        if (z) zone = frei.find(f => f.heroIdx === z.heroIdx && f.slotIdx === z.slotIdx) || frei[0];
+        if (z) zone = frei.find(f => (f.owner ?? pi) === (z.owner ?? pi) && f.heroIdx === z.heroIdx && f.slotIdx === z.slotIdx) || frei[0];
       }
       const vorher = geben.controller ?? geben.owner;
       const nameGeben = geben.name;
       let uebernommen = false;
       if (zone && geben.zone === 'support' && (geben.controller ?? geben.owner) === vorher) {
-        const res = await engine.actionTransferCreature(geben, pi, zone.heroIdx, zone.slotIdx, {
+        const res = await engine.actionTransferCreature(geben, zone.owner ?? pi, zone.heroIdx, zone.slotIdx, {
           sourceName: CARD_NAME, sourceOwner: pi, controller: pi,
         });
         uebernommen = !!res?.success;

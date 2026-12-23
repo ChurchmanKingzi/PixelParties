@@ -227,6 +227,7 @@ module.exports = {
     const heroIdx = ctx.cardHeroIdx;
     const ps = ctx.players[pi];
     if (!ps) return false;
+    if (!engine.pileOutAllowed(pi, 'discard', { source: 'Necromancy' })) return false;   // Knight of Kings [B]: nichts verlässt die Ablage
     // Styx 28.9.: Held und Support-Zonen liegen auf der Brettseite.
     const feld = ctx.cardHeroOwner ?? pi;
     const hps = ctx.players[feld] || ps;

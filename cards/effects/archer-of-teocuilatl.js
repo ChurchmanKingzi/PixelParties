@@ -121,8 +121,11 @@ module.exports = {
     return undefined;
   },
 
-  /** „When this Creature is summoned, gain 4 Gold" — eigener Eintritt (`onCardEnterZone`) und Soul Shard Sah, der den Effekt als seinen eigenen auslöst. */
-  async onSummonEffekt(engine, pi) {
+  hooks: {
+    /** „When this Creature is summoned, gain 4 Gold" — als `onPlay`, damit Jungle Moat, Jungle Wall und Soul Shard Sah ihn wie jeden Einsatz-Effekt behandeln. */
+    onPlay: async (ctx) => {
+      if (ctx.playedCard?.id !== ctx.card?.id || ctx.card.zone !== 'support') return;
+      const engine = ctx._engine, pi = ctx.cardOwner;
     // Ueber `actionGainGold` statt roh (Fix 16.8., vom Gold-Prueflauf
     // gefunden). „gain 4 Gold" ist ein GEWINN, und genau 4 ist die
     // Schwelle der Monkee-Ausloeser („When you gain 4 or more Gold
@@ -134,17 +137,6 @@ module.exports = {
       player: engine.gs.players[pi]?.username, amount: GOLD_GAIN,
     });
     engine.sync();
-  },
-
-  hooks: {
-    // Eigene Beschwoerung erkennen: Muster von Sandy Blob — der Hook
-    // feuert fuer JEDE Karte, die eine Zone betritt.
-    onCardEnterZone: async (ctx) => {
-      const entering = ctx.enteringCard;
-      if (!entering || entering.id !== ctx.card?.id) return;
-      if (ctx.toZone !== 'support') return;
-      if (ctx._isMove) return;
-      await module.exports.onSummonEffekt(ctx._engine, ctx.cardOwner);
     },
 
     /**

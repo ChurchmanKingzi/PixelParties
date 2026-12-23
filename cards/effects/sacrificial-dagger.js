@@ -172,7 +172,11 @@ module.exports = {
       const srcOwner = ctx.source?.owner ?? ctx.source?.controller;
       if (srcOwner != null && srcOwner !== pi) return;
 
-      await dolchSchlag(ctx, pi);
+      // Erst wenn das Opfer weg ist (seine Zone ist dann frei, ein gerettetes Opfer zählt nicht); der Dagger muss dann noch am lebenden Träger hängen.
+      await ctx._engine.nachOpfer(sacrificed, async () => {
+        if (ctx.card.zone !== 'support' || !(hero.hp > 0)) return;
+        await dolchSchlag(ctx, pi);
+      });
     },
 
     // Welle 12 (Q98, Al: „Auch Heroes"): auch ein geopferter HELD (Divine Gift of Sacrifice, Teocuilatl, Pharaoh …) ist „a target you

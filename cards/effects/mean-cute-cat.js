@@ -132,9 +132,9 @@ function kandidaten(engine, pi, ausser) {
   return out;
 }
 
-function hpVon(inst) {
+function hpVon(engine, inst) {
   const c = inst.counters || {};
-  return c.currentHp ?? c.maxHp ?? 0;
+  return c.currentHp ?? c.maxHp ?? engine._getCardDB()[inst.name]?.hp ?? 0;   // unverletzte Creatures ohne HP-Zähler: gedruckte HP
 }
 
 /** Bildschirmanker eines Schadensziels fuer die Animation. */
@@ -160,17 +160,17 @@ async function angebot(engine, pi, catInst, info) {
   const stirbt = info.amount >= info.fromHp;
   const meta = {
     amount: info.amount, fromHp: info.fromHp, fromIsHero: !!info.fromIsHero, fromLethal: stirbt,
-    survives: liste.some(k => hpVon(k) > info.amount), n: liste.length, pi,
+    survives: liste.some(k => hpVon(engine, k) > info.amount), n: liste.length, pi,
   };
   const einziger = liste.length === 1 ? liste[0] : null;
   const bestaetigt = await engine.promptGeneric(pi, {
     type: 'confirm',
     title: CARD_NAME,
     message: `${info.fromName} is about to take ${info.amount} damage from ${info.srcName}. Redirect that damage to `
-      + (einziger ? `${einziger.name} (${hpVon(einziger)} HP)?` : 'a level 3 or higher Creature you control?'),
+      + (einziger ? `${einziger.name} (${hpVon(engine, einziger)} HP)?` : 'a level 3 or higher Creature you control?'),
     ...(info.fromIsHero ? {} : { showCardLeft: info.fromName }),
     showCard: CARD_NAME,
-    warning: einziger && hpVon(einziger) <= info.amount ? `${einziger.name} will be defeated!` : undefined,
+    warning: einziger && hpVon(engine, einziger) <= info.amount ? `${einziger.name} will be defeated!` : undefined,
     confirmLabel: '🦇 Redirect!',
     cancelLabel: 'No',
     cancellable: true,
@@ -283,7 +283,7 @@ module.exports = {
       if (gueltig.length === 0) return [];
       const betrag = payload?.config?.catAmount || 0;
       const rang = (t) => {
-        const hp = t.cardInstance ? hpVon(t.cardInstance) : 0;
+        const hp = t.cardInstance ? hpVon(engine, t.cardInstance) : 0;
         return (hp > betrag ? 100000 : 0) + hp;       // Ueberlebende zuerst, dann die meisten HP
       };
       const bester = [...gueltig].sort((a, b) => rang(b) - rang(a))[0];
@@ -382,7 +382,7 @@ module.exports = {
         const betrag = e.amount;
         const ziel = await angebot(engine, pi, cat, {
           amount: betrag, srcName: e.source?.name || 'an effect', fromName: e.inst.name,
-          fromHp: hpVon(e.inst), fromIsHero: false, ausser: e.inst,
+          fromHp: hpVon(engine, e.inst), fromIsHero: false, ausser: e.inst,
         });
         if (!ziel) continue;
 

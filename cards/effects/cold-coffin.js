@@ -77,7 +77,7 @@ module.exports = {
         // `stat:blocked`, damit `targetPriors` je Karte lernt, wie stark
         // das Haften die Schadens-Rangfolge verschiebt.
         appliesStatus: 'frozen',
-        description: 'Freeze a target. Heroes: Frozen for 3 turns. Creatures: Frozen permanently (cannot be thawed).',
+        description: 'Freeze a target for the rest of the game. On a Creature, this Freeze cannot be healed.',
         confirmLabel: '❄️ Entomb!',
         confirmClass: 'btn-info',
         cancellable: false,

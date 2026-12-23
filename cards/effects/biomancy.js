@@ -70,6 +70,7 @@ module.exports = {
       for (const { physOwner: feld, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
         if (!hero?.name || hero.hp <= 0) continue;
         if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) continue;
+        if (engine.netzSperrtAbilities?.(hero)) continue;   // Webbed
 
         // Must have a free support zone — W64a (Al, 23.10.2026): bei aktiver Alice-Teilung zaehlt auch die Zone eines Biomancy Tokens GLEICHEN Namens
         if (!tokenZonePossible(engine, pi, feld, hi, ctx.potionName)) continue;

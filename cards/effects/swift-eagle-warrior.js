@@ -51,6 +51,31 @@ const zugVermerken = (engine, inst) => {
   inst.counters[DRAW_TURN] = engine.gs.turn || 0;
 };
 
+/** Special/Normal-Wahl samt Zahlung des Doom Counters: `{ special }` oder `false` (Abbruch → die Karte bleibt auf der Hand). */
+async function zahleKosten(ctx) {
+  const engine = ctx._engine;
+  const pi = ctx.cardOwner;
+  // Wahl Special/Normal nur im Spieler-Weg (`_isNormalSummon`) mit Counter, freier regulärer Beschwörung UND ungenutzter Hard-Grenze („only 1 per turn this way");
+  // fremde „as an additional Action"-Beschwörungen (Ushabti …) fragen nicht.
+  let special = !!ctx.isInherentAction;
+  if (!special && ctx._isNormalSummon === true && !ctx._alsZusatzaktion && !benutzt(engine, KEY_SUMMON(pi))
+      && D.clocksWithCounters(engine).length > 0) {
+    special = await T.frageSpecial(engine, pi, CARD_NAME, '⚡ Special (remove 1 Doom Counter, free Action)', { art: 'karten', quelle: 'zaehler' }, ctx.heroIdx);
+  }
+  if (!special) return { special: false };
+  if (benutzt(engine, KEY_SUMMON(pi))) return false;
+
+  const uhr = await D.pickClock(engine, pi, D.clocksWithCounters(engine), {
+    title: CARD_NAME,
+    message: 'Remove 1 counter from which Doom Clock?',
+    cancellable: true,
+  });
+  if (!uhr) return false;
+  if (D.removeCounters(engine, uhr, 1) !== 1) return false;
+  stempeln(engine, KEY_SUMMON(pi));
+  return { special: true };
+}
+
 module.exports = {
   // ★ Spielgestalter 14.12.2026: die Special/Normal-Wahl bleibt auch als erste Aktion der Action Phase (`T.frageSpecial`) — „Special" spart die Hauptaktion.
   freiwilligeZusatzaktion: true,
@@ -64,29 +89,15 @@ module.exports = {
     return T.specialErzwungen(engine, pi, heroIdx, CARD_NAME, D.clocksWithCounters(engine).length > 0);
   },
 
-  async beforeSummon(ctx) {
-    const engine = ctx._engine;
-    const pi = ctx.cardOwner;
-    // Wahl Special/Normal nur im Spieler-Weg (`_isNormalSummon`) mit Counter, freier regulärer Beschwörung UND ungenutzter Hard-Grenze („only 1 per turn this way");
-    // fremde „as an additional Action"-Beschwörungen (Ushabti …) fragen nicht.
-    let special = !!ctx.isInherentAction;
-    if (!special && ctx._isNormalSummon === true && !ctx._alsZusatzaktion && !benutzt(engine, KEY_SUMMON(pi))
-        && D.clocksWithCounters(engine).length > 0) {
-      special = await T.frageSpecial(engine, pi, CARD_NAME, '⚡ Special (remove 1 Doom Counter, free Action)', { art: 'karten', quelle: 'zaehler' }, ctx.heroIdx);
-    }
-    if (!special) return true;
-    if (benutzt(engine, KEY_SUMMON(pi))) return false;
+  // ★ Die Kosten („remove 1 Doom Counter … to summon this Creature") werden VOR dem Reaktionsfenster bezahlt (CARD_API „W4b"): wird die Beschwörung danach negiert (Off Duty …), bleiben
+  // sie bezahlt und die Grenze „1 per turn this way" verbraucht.
+  async paySummonCost(ctx) { return zahleKosten(ctx); },
 
-    const uhr = await D.pickClock(engine, pi, D.clocksWithCounters(engine), {
-      title: CARD_NAME,
-      message: 'Remove 1 counter from which Doom Clock?',
-      cancellable: true,
-    });
-    if (!uhr) return false;
-    if (D.removeCounters(engine, uhr, 1) !== 1) return false;
-    stempeln(engine, KEY_SUMMON(pi));
+  async beforeSummon(ctx) {
+    const kosten = ctx._summonKosten || await zahleKosten(ctx);   // ohne `paySummonCost`-Lauf (Effekt-Beschwörung …) zahlt sie wie früher hier
+    if (!kosten) return false;
     // Special bei schon eingezogener Aktion: server.js erstattet sie (Muster Blue-Ice Dragon).
-    if (!ctx.isInherentAction) engine.gs._summonModeUpgradedToInherent = pi;
+    if (kosten.special && !ctx.isInherentAction) ctx._engine.gs._summonModeUpgradedToInherent = ctx.cardOwner;
     return true;
   },
 

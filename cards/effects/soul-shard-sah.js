@@ -69,12 +69,12 @@ const MAX_PICKS = 2;
  * Does this Creature have an on-summon effect we can resolve?
  * Maßgeblich ist der KARTENTEXT („When this Creature is summoned …", `hatOnSummonText`): viele Creatures haben einen technischen `onPlay`-Haken
  * ohne solchen Text (Elusive Hind wechselt die Seite, Royal Corgi hebt das Handlimit …) — die sind keine Wahl. Dazu braucht es einen Haken, den
- * Sah auslösen kann: `onPlay` oder `onSummonEffekt(engine, inst)` (Effekt liegt sonst in einem anderen Haken: Archer of Teocuilatl).
+ * Sah auslösen kann: `onPlay`.
  */
 function _hasOnSummonEffect(cd) {
   if (!cd?.name || !hatOnSummonText(cd)) return false;
   const script = loadCardEffect(cd.name);
-  return typeof script?.hooks?.onPlay === 'function' || typeof script?.onSummonEffekt === 'function';
+  return typeof script?.hooks?.onPlay === 'function';
 }
 
 /**
@@ -212,11 +212,10 @@ module.exports = {
           if (loadCardEffect(chosenName)?.einsatzDauerHooks) (inst.counters._sahDauer ||= []).push(chosenName);
           // ★ W16b (A01-pollution-11): Sah BESCHWÖRT die gewählten Shards nicht, er löst nur deren Effekt aus. Das „1 pro Zug"-Stempeln
           // am Anfang ihres `onPlay` (`markSoulShardSummoned(…, CARD_NAME)`) darf die Sperre der echten Karte nicht belegen.
-          const _stempel = (ps._soulShardSummonedThisTurn ||= {});
-          const _hatteStempel = !!_stempel[chosenName];
+          // `_sahAhmtNach` verschluckt genau dieses eine Stempeln — die echte Karte bleibt auch WÄHREND der Nachahmung beschwörbar (Khet holt Khet).
+          ps._sahAhmtNach = chosenName;
           const skript = loadCardEffect(chosenName);
-          if (typeof skript?.hooks?.onPlay !== 'function') await skript.onSummonEffekt(engine, pi);
-          else await _aufPlatz(engine, inst, platz, (weg) => engine.runHooks('onPlay', {
+          await _aufPlatz(engine, inst, platz, (weg) => engine.runHooks('onPlay', {
             _onlyCard: inst, playedCard: inst,
             cardName: chosenName, zone: 'support',
             heroIdx: platz.heroIdx, zoneSlot: platz.zoneSlot,
@@ -225,10 +224,10 @@ module.exports = {
           }));
           // Spielgestalter 23.12.2026: Effekt passiert, bleibt an Sah aber folgenlos (Sleeping Beautys Band, Pythias Plan) → Wahl/Animation der Karte, dann sichtbar verpuffen.
           if (skript?.nachgeahmtWirkungslos) await engine.zeigeFizzle(chosenName, { playerIdx: pi, grund: 'sah_ohne_wirkung', log: true });
-          if (!_hatteStempel && ps._soulShardSummonedThisTurn) delete ps._soulShardSummonedThisTurn[chosenName];
         }
       } finally {
         delete inst.counters._effectOverride;
+        delete ps._sahAhmtNach;
       }
     },
   },

@@ -74,7 +74,8 @@ module.exports = {
     engine.negateChainLink(chain, initialIdx);
     // W5b-Z1b: ist es die Zusatzbeschwörung einer Kreatur, deren Kosten das Mischen sind (Priests), betrifft die Negierung
     // nur diesen Weg – die Karte bleibt auf der Hand (kein Ablage-Weg einer negierten Kreaturenkarte).
-    if (initial.cardType === 'Creature' && initial.isInherentAction) initial._negatedKeepInHand = true;
+    // Nur sie (`mischenIstKosten`): bei jeder anderen Creature (Deepsea Stein: das Mischen ist ihr Einsatz-Effekt) wird die Karte selbst negiert und geht in die Ablage.
+    if (initial.cardType === 'Creature' && initial.isInherentAction && loadCardEffect(initial.cardName)?.mischenIstKosten) initial._negatedKeepInHand = true;
     engine.log('no_retreat_negate', {
       player: engine.gs.players[pi]?.username,
       negated: initial.cardName,

@@ -95,8 +95,8 @@ module.exports = {
     onAttackDeclare: async (ctx) => {
       const engine = ctx._engine;
       if (!eigenerAngriff(ctx, ctx.source, 'attack')) return;
-      // „exactly 1 target" — Mehrfachziele kommen als Array.
-      if (!ctx.target || Array.isArray(ctx.target)) return;
+      // „exactly 1 target" — Mehrfachziele kommen als Array; Whirlwind Strike & Co. übergeben auch EIN Ziel als Array.
+      if (!ctx.target || (Array.isArray(ctx.target) && ctx.target.length !== 1)) return;
 
       const pi = ctx.cardOwner;
       const hero = ctx.attachedHero ?? engine.gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[ctx.cardHeroIdx];   // Styx 28.9.

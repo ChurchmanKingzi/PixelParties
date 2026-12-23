@@ -3754,6 +3754,7 @@ class GameEngine {
       if (hookName === 'onAnyActionResolved') this._beuteStumm = null;
       if (einsatzId != null) { const i = this._einsatzLauf.lastIndexOf(einsatzId); if (i >= 0) this._einsatzLauf.splice(i, 1); }
     }
+    if (hookName === HOOKS.ON_CREATURE_DEATH && this._nachOpferListe && hookCtx.creature) await this._nachOpferLaufen(hookCtx.creature.instId);
     // ★ Jungle Moat: die gefallene Creature bekommt ihren Einsatz-Effekt jetzt (nach ihren Todes-Zuhörern; mit Jungle Wall gesperrt).
     if (hookName === HOOKS.ON_CREATURE_DEATH && hookCtx.creature && !hookCtx._moatGefeuert) {
       hookCtx._moatGefeuert = true;
@@ -3837,6 +3838,9 @@ class GameEngine {
     }
 
     // Spy in the Enemy's Camp: die Kreatur, auf deren Beschwörung der Spion reagiert hat, bekommt ihre Marke, BEVOR irgendein Zuhörer sie sieht.
+    if (hookName === 'onCardEnterZone' && this.gs?._unwantedAudience?.turn === this.gs?.turn && hookCtx.enteringCard && hookCtx.toZone === 'support') {
+      await require('./unwanted-audience').spaeterGekommen(this, hookCtx.enteringCard);   // „Creatures your opponent controls cannot activate … this turn": gilt unabhängig davon, wo die Karte inzwischen liegt
+    }
     if (hookName === 'onCardEnterZone' && this.gs?._spyVormerkungen && hookCtx.enteringCard && hookCtx.toZone === 'support') {
       SpyShared.spyLandung(this, hookCtx.enteringCard,
         hookCtx._summonedByPlayer != null ? hookCtx._summonedByPlayer : (hookCtx.enteringCard.controller ?? hookCtx.enteringCard.owner));
@@ -4532,7 +4536,7 @@ class GameEngine {
     // mitten in einer laufenden Kette oeffnet trotzdem ihr eigenes
     // On-Summon-Fenster.
     // 1.12.2026: ein abgefangener Status (Resistance bricht `onStatusApplied` per `ctx.cancel()` ab) hat nie gegolten — kein „when … is Burned"-Fenster.
-    if ((!this._inReactionCheck || hookName === 'onCreatureSummoned' || hookName === 'onHandAddFromPile' || hookName === 'onHandZugangVorab' || hookName === 'onSpielerBetroffenSA' || hookCtx._verschachtelt)
+    if ((!this._inReactionCheck || hookName === 'onCreatureSummoned' || hookName === 'onTakeControl' || hookName === 'onHandAddFromPile' || hookName === 'onHandZugangVorab' || hookName === 'onSpielerBetroffenSA' || hookCtx._verschachtelt)
         && !hookCtx._skipReactionCheck && !hookCtx._isReaction
         && !(hookName === HOOKS.ON_STATUS_APPLIED && hookCtx.cancelled)) {
       await this._checkReactionCards(hookName, hookCtx);
@@ -13560,6 +13564,7 @@ class GameEngine {
     await this.runHooks(HOOKS.ON_HERO_REVIVE, { playerIdx, heroIdx, hero, hp: reviveHp, source: opts.source });
     // ★ v1491: Hand-Fenster „ein Held, den du kontrollierst, wurde wiederbelebt" (Triumphant Return) — nach den Wiederbelebungs-Haken.
     await this.amzFensterAufHeldAnwenden(playerIdx, heroIdx);   // W18b: Anti Magic Zone gilt auch fuer neu ins Spiel kommende Helden
+    this._refreshWeakeningCrystalNegation({ reapply: true, onlyFor: playerIdx, onlyHero: heroIdx });   // „all your Heroes": auch der gerade wiederbelebte
     await this._checkHeroRevivedHandReactions(hero, playerIdx, opts.source);
     return true;
   }
@@ -14752,6 +14757,7 @@ class GameEngine {
    * als Abbruch): der Zauber ist gespielt (`_spellNegatedByEffect`), Aktivierungen verbrauchen ihr Einmal-Limit (`_merkeNegation`/`negiertSeit`). Rückgabe { ids, abgezogen }.
    */
   _ersterZugZielAbziehen(waehler, validTargets, ids, config = {}) {   // `config.ersterZugSelbst`: die Karte zieht das geschützte Ziel selbst ab (The Yeeting: der Rückstoß trifft trotzdem)
+    this._verpufftErsteRunde = null;
     if (!Array.isArray(ids) || ids.length === 0 || config?.ignoreFirstTurnProtection || config?.ersterZugSelbst) return { ids, abgezogen: false };
     if (this.gs.firstTurnProtectedPlayer == null || waehler === this.gs.firstTurnProtectedPlayer) return { ids, abgezogen: false };
     const byId = (id) => (validTargets || []).find(t => t && t.id === id);
@@ -14761,11 +14767,15 @@ class GameEngine {
     if (behalten.length < (config?.minRequired ?? config?.minSelect ?? 0)) behalten = [];
     this.log('target_fizzled', { reason: 'first-turn protection', chosen: ids.length, kept: behalten.length, by: config?.title || null });
     if (behalten.length === 0) {
+      this._verpufftErsteRunde = config?.title || null;   // `letzteWahlVerpuffte(titel)`
       this._merkeNegation(ids.map(byId).filter(Boolean));
       if ((this.gs._spellResolutionDepth || 0) > 0) this.gs._spellNegatedByEffect = true;
     }
     return { ids: behalten, abgezogen: true };
   }
+
+  /** Ist die letzte Zielwahl mit diesem Fenstertitel an der Erste-Runden-Immunität VERPUFFT (Karte gespielt, kein Ziel übrig)? Für Kartenteile, die danach trotzdem gelten („… end your turn afterwards"). */
+  letzteWahlVerpuffte(titel) { return !!titel && this._verpufftErsteRunde === titel; }
 
   _cardBlockedBySearchLock(script, cardData, ps, playerIdx) {
     if (!script || !ps) return false;
@@ -16924,6 +16934,31 @@ class GameEngine {
     }
   }
 
+  /** Kontrollwechsel einer Creature OHNE Umsetzen melden (`onTakeControl`: Very Special Prisoner) — Gegenstück zur Meldung in `actionTransferCreature`. */
+  async meldeKontrolle(inst, controllerPi, originalOwnerPi, sourceName) {
+    if (controllerPi === originalOwnerPi) return;
+    await this.runHooks('onTakeControl', {
+      controllerPi, originalOwnerPi, targetType: 'creature', targetName: inst.name, targetInst: inst, heroIdx: inst.heroIdx, kind: 'transfer', sourceName,
+    });
+  }
+
+  /**
+   * „When you sacrifice a target …, you may …" (Sacrificial Dagger): der Folge-Effekt läuft erst, wenn das Opfer das Brett WIRKLICH verlassen hat — seine Support Zone ist dann frei
+   * (Skullmael's Greatsword darf hineinbeschwören), und ein gerettetes Opfer löst nichts aus. `onCreatureSacrificed` selbst läuft vor dem Abgang (die Instanz ist dort noch lesbar).
+   */
+  nachOpfer(inst, fn) {
+    if (!inst || inst.id == null || inst.zone !== ZONES.SUPPORT || !this.cardInstances.includes(inst)) return fn();
+    (this._nachOpferListe ||= []).push({ id: inst.id, fn });
+  }
+
+  async _nachOpferLaufen(id, { nurWennWeg = null } = {}) {
+    const faellig = (this._nachOpferListe || []).filter(e => e.id === id);
+    if (faellig.length === 0) return;
+    this._nachOpferListe = this._nachOpferListe.filter(e => e.id !== id);
+    if (nurWennWeg && nurWennWeg.zone === ZONES.SUPPORT && this.cardInstances.includes(nurWennWeg)) return;   // gerettet: kein Opfer
+    for (const e of faellig) await e.fn();
+  }
+
   async actionDestroyCard(source, targetCard, opts = {}) {
     // ★ v1375: Reparatur einer v1365-Panne — der Umbau hatte die bestehende
     // Huelle `_mitNiederlagenSammler` versehentlich in einen zweiten
@@ -16933,6 +16968,7 @@ class GameEngine {
     let r;
     try { r = await this._mitNiederlagenSammler(() => this._actionDestroyCardKern(source, targetCard, opts)); } finally { this._ersatzFensterEnde(targetCard); }
     await this._nachAbgangAbarbeiten();   // v1365
+    if (this._nachOpferListe && targetCard) await this._nachOpferLaufen(targetCard.id, { nurWennWeg: targetCard });
     // ★ W78: ein Opfer der Zerstoerungsschleife, das stehen blieb (Schutz, gerettet), ist nicht mehr todgeweiht.
     if (this._destroyScope?._todgeweihte?.length && targetCard?.zone === ZONES.SUPPORT && this.cardInstances.includes(targetCard)) this._markeAusKlammerLoesen(this._destroyScope, targetCard);
     return r;
@@ -34896,7 +34932,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const { physOwner, heroIdx: hi, hero: h } of this.heroesControlledBy(playerIdx)) {   // Kontrolle, nicht Brettseite
       if (!(h.hp > 0)) continue;
       let hs = null;
-      try { hs = loadCardEffect(h.name); } catch { hs = null; }
+      try { hs = this.heroScript(h); } catch { hs = null; }   // samt gewonnener Effekte (Initiation Ritual, Pseudonia …)
       if (hs?.isEquipCostHalver === true && !this._isHeroEffectSilenced(physOwner, hi)) return true;
     }
     return false;
@@ -45180,7 +45216,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         : null;
       const result = await this._activateSurprise(seite, nutzer.heroIdx, entry.cardName, triggerInfo, script, nutzer.opts);
 
-      // For summon triggers: check if newly placed creature triggers more surprises
+      // Die neu platzierte Creature öffnet ihr eigenes Surprise-on-Summon-Fenster schon über `onCardEnterZone` (`runHooks`) — hier nur noch, wenn das nicht geschah (`_summonFensterFuer`).
       // ★ 5.12.2026: gezielt DIESE Creature (Bakhm: derselbe Platz, jetzt aufgedeckt; sonst die neu hinzugekommene Instanz) — vorher die ERSTE gleichnamige
       // in irgendeiner Support Zone, also womöglich eine andere, schon liegende Afflicted Vermin.
       if (triggerFlag === 'surpriseSummonTrigger') {
@@ -45188,7 +45224,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           c.name === entry.cardName && c.owner === seite && c.zone === 'support' && !c.faceDown
           && ((entry.isBakhmSlot && c.heroIdx === entry.heroIdx && c.zoneSlot === entry.zoneSlot) || !_vorherIds.has(c.id))
         );
-        if (newCreatureInst) {
+        if (newCreatureInst && !this._summonFensterOffen(newCreatureInst)) {
           await this._checkSurpriseOnSummon(playerIdx, newCreatureInst);
         }
       }
@@ -45490,6 +45526,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     });
   }
 
+  /** Hatte diese Instanz in diesem Zug schon ihr Surprise-on-Summon-Fenster? Wer es nach einem `onCardEnterZone` „zur Sicherheit" noch einmal öffnet, fragt zuerst hier (sonst doppelte Frage). */
+  _summonFensterOffen(inst) { return !!inst && inst._summonFensterZug === this.gs.turn; }
+
   async _checkSurpriseOnSummon(summonerIdx, summonedCard) {
     if (this._surpriseNestingBlocked()) return null;
     // Face-down Surprise Creatures placed onto a support zone (Bakhm
@@ -45502,6 +45541,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // explicitly clears `inst.faceDown = false` BEFORE calling this,
     // so legitimate Bakhm-summon flips still trigger correctly.
     if (summonedCard?.faceDown) return null;
+    if (summonedCard) summonedCard._summonFensterZug = this.gs.turn;   // siehe `_summonFensterOffen`
     const summonInfo = { summonerIdx, cardName: summonedCard?.name, cardInstance: summonedCard, heroIdx: summonedCard?.heroIdx };
     const summonerName = this.gs.players[summonerIdx]?.username || 'A player';
     // Summon triggers can fire for EITHER player's surprises
@@ -45602,6 +45642,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     });
   }
 
+  /** Quellen-Text der Status-Fenster (Cactus Creature): „your …" bei einem eigenen Effekt, „the opponent's …" nur bei einem gegnerischen. */
+  _statusQuellText(name, opts, reaktor) {
+    const wer = [opts?.appliedBy, opts?.sourceOwner, opts?.source?.controller, opts?.source?.owner].find(x => typeof x === 'number');
+    if (wer === reaktor) return name ? `your "${name}"` : 'your own effect';
+    return name ? `the opponent's "${name}"` : 'an opponent effect';
+  }
+
   async _checkSurpriseOnStatus(targetOwnerIdx, targetHeroIdx, statusName, opts) {
     if (this._surpriseNestingBlocked()) return null;
     // Als Vorgabe 29.9.: es reagiert, wer den Helden kontrolliert.
@@ -45618,7 +45665,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _pend = this.gs._pendingPlayLog?.data;
     const _trigger = opts?.sourceName || opts?.source?.name
       || _pend?.card || _pend?.effect || null;
-    const _src = _trigger ? `the opponent's "${_trigger}"` : 'an opponent effect';
+    const _src = this._statusQuellText(_trigger, opts, reaktor);
     const result = await this._scanSurpriseEntriesForPlayer(reaktor, 'surpriseStatusTrigger', statusInfo, {
       message: () => `${targetName} is about to be ${statusLabel} by ${_src}!`,
       confirmLabel: '🌵 Activate Surprise!',
@@ -45642,7 +45689,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _pend = this.gs._pendingPlayLog?.data;
     const _trigger = opts?.sourceName || opts?.source?.name || (typeof opts?.source === 'string' ? opts.source : null)
       || _pend?.card || _pend?.effect || null;
-    const _src = _trigger ? `the opponent's "${_trigger}"` : 'an opponent effect';
+    const _src = this._statusQuellText(_trigger, opts, reaktor);
     const result = await this._scanSurpriseEntriesForPlayer(reaktor, 'surpriseStatusTrigger', statusInfo, {
       message: () => `${inst.name} is about to be ${statusLabel} by ${_src}!`,
       confirmLabel: '🌵 Activate Surprise!',
@@ -50168,7 +50215,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Ein Held loest seine Surprise nie GEGEN SICH SELBST aus: trifft er sich z.B. mit Cataclysm
         // selbst, bleibt seine Booby Trap zu. Ein verbuendeter Held (gleicher Spieler, anderer Held)
         // darf sie dagegen sehr wohl ausloesen.
-        if (sourceInfo.owner === tOwner && sourceInfo.heroIdx === tHeroIdx) continue;
+        // … aber eine CREATURE in seiner Support Zone ist nicht der Held: ihr Effekt auf ihn öffnet das Fenster (Man-Eater Birds).
+        if (sourceInfo.owner === tOwner && sourceInfo.heroIdx === tHeroIdx && !require('./_hooks').isCreatureSource(this, sourceInfo)) continue;
 
         // ★ v1323 (Tester-Befund 23.9.: Butterfly Cloud loeste Frost Rune
         // aus). Ein Flaechenschlag WAEHLT niemanden — Surprises, deren Text
@@ -52919,6 +52967,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
   }
 
+  /** Ist der Held `seite`/`heroIdx` ein Bakhm, dessen Effekt gerade WIRKT (nicht eingefroren, betäubt, negiert, mumifiziert …)? Nur dann gelten seine Support Zones als Surprise Zones für neues Setzen. */
+  bakhmWirkt(seite, heroIdx) {
+    const hero = this.gs.players[seite]?.heroes?.[heroIdx];
+    return !!hero?.name && !!this.heroScript(hero)?.isBakhmHero && !this._isHeroEffectSilenced(seite, heroIdx);
+  }
+
   async surpriseCreatureReset(ctx) {
     const inst = ctx.card;
     const heroOwner = ctx.cardHeroOwner;
@@ -52930,8 +52984,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // Check if this creature is on a Bakhm hero
     const hero = ps?.heroes?.[heroIdx];
-    const heroScript = hero ? this.heroScript(hero) : null;
-    const isBakhmHero = !!(heroScript?.isBakhmHero);
+    const isBakhmHero = this.bakhmWirkt(heroOwner, heroIdx);   // ohne wirksamen Bakhm-Effekt ist „the corresponding Hero's Surprise Zone" nur die echte Zone
 
     // Confirmation prompt — human-UI only. The CPU brain auto-
     // declines every cancellable confirm by default, so without this
@@ -53040,8 +53093,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!hero?.name || hero.hp <= 0) return false;
 
     // Check if on Bakhm hero — can always reset if card is face-up
-    const heroScript = this.heroScript(hero);
-    if (heroScript?.isBakhmHero) {
+    if (this.bakhmWirkt(heroOwner, heroIdx)) {
       // Already in support zone — just needs to be face-up
       return !ctx.card.faceDown;
     }
@@ -60140,7 +60192,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (granted || !isMainPhase) continue;                       // freier Effekt: nur Main Phase, nie als gewaehrte Aktion
         if (this.blindedEffektGesperrt(playerIdx, hs, hi, 'Mummy Token', { script: mScript })) continue;   // Blinded (Spielgestalter-Entscheidung 16.11.2026)
         if (this.isHeroEffectBlockedByGraceShield(mScript, playerIdx)) continue;
-        if (this.gs.hoptUsed?.[`hero-effect:MummyToken:${playerIdx}:${hi}`] === this.gs.turn) continue;
+        if (this.gs.hoptUsed?.[require('./_hooks').mummyHoptKey(playerIdx, hs, hi)] === this.gs.turn) continue;
         if (this.oncePerGameEffectUsed(playerIdx, mScript, 'Mummy Token')) continue;
         if (mScript.canActivateHeroEffect) {
           try {
@@ -70705,6 +70757,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (ascensionDelta > 0 && hero.maxHpCapped != null) {
       ascensionDelta = Math.max(0, Math.min(ascensionDelta, hero.maxHpCapped - (hero.maxHp || oldBaseMaxHp)));
     }
+    if (opts.trueForm) require('./_hero-creature-shared').maxHpZurueck(this, hero);   // s. `performDescend`
     const _basisMax = _ignoriertSenkung ? Math.max(hero.maxHp || 0, oldBaseMaxHp) : (hero.maxHp || oldBaseMaxHp);
     if (_hpBleibt) ascensionDelta = 0;
     const newMaxHp = _hpBleibt ? Math.max(1, hero.maxHp || oldBaseMaxHp) : Math.max(1, _basisMax + ascensionDelta);
@@ -71385,6 +71438,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const descendDelta = newBaseMaxHp - oldBaseMaxHp;   // negative going down
     const alteHp = hero.hp || 0;
     const warBesiegt = alteHp <= 0;
+    if (hero._trueForm) require('./_hero-creature-shared').maxHpZurueck(this, hero);   // True Form: die max HP sind die der Form, nicht die einer aufgelegten Creature (Hulijing)
     hero.maxHp = Math.max(1, (hero.maxHp || oldBaseMaxHp) + descendDelta);
 
     const rohHp = alteHp + descendDelta;

@@ -233,6 +233,9 @@ module.exports = {
       // beschworenen Egg die Gegenspalte, sonst wie bisher `pi`.
       const zielSeite = quer ? egg.owner : pi;
 
+      // Hat inzwischen ein anderer die Kontrolle über den Hero, dürfte `pi` dort nichts platzieren: das Egg opfert sich nicht vergeblich.
+      { const wirt = gs.players[zielSeite]?.heroes?.[heroIdx]; if (wirt?.name && engine.heroSideOf(zielSeite, wirt) !== pi) return; }
+
       // Leerlauf: nichts zu finden oder das Deck gesperrt → kein Ausloesen.
       if (!engine.pileOutAllowed(pi, 'deck', { source: CARD_NAME })) return;
       if (suchKandidaten(engine, pi, heroIdx, zielSeite, egg).length === 0) return;

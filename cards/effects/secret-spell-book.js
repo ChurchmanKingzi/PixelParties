@@ -210,7 +210,9 @@ async function uebernimm(engine, pi, inst, ergebnis) {
     }
     if (ok) { ergebnis.uebernommen.push(name); ergebnis.umgesetzt.push(name); return; }
   }
+  const vorher = inst.controller ?? inst.owner;
   kontrolleInPlace(engine, pi, inst);
+  if (art === 'creature') await engine.meldeKontrolle(inst, pi, vorher, CARD_NAME);
   engine.log('control_in_place', { player: engine.gs.players[pi]?.username, card: name, by: CARD_NAME });
   ergebnis.uebernommen.push(name);
 }

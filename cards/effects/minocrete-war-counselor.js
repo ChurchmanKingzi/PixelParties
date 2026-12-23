@@ -72,6 +72,11 @@ function damageBagFor(engine, target) {
   return target.counters || null;
 }
 
+/** Schadenszähler eines Ziels: der Held selbst bzw. die Zähler der Creature. */
+function wunde(engine, t) {
+  return t.type === 'hero' ? engine.gs.players[t.owner]?.heroes?.[t.heroIdx] : (t.cardInstance?.counters || null);
+}
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -135,8 +140,11 @@ module.exports = {
       confirmLabel: '🪓 Repeat the blow!',
       confirmClass: 'btn-danger',
       cancellable: true,
+      condition: (t) => engine.damageTakenThisTurn(wunde(engine, t)) > 0,   // unverletzte Ziele ausgegraut: dort gäbe es nichts zu wiederholen
+      dimUnmetCondition: true,
     });
     if (!target) return false;
+    if (!(engine.damageTakenThisTurn(wunde(engine, target)) > 0)) return false;   // vor der Gebühr des War Council
     // Welle 11 (Al, R3): War Council Gathering Place — die 8 Gold werden erst jetzt (Ziel bestätigt, vor der Auflösung) abgezogen.
     if (!(await zahleGatheringGebuehr(engine, inst))) return false;
 

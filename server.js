@@ -7132,16 +7132,20 @@ function sendGameState(room, playerIdx, extra) {
       handEquipHeroReductions: (pi === playerIdx && room.engine) ? (() => {
         const out = {};
         const db = room.engine._getCardDB();
+        const freieSeite = new Set(room.engine.getFreeSideEquipArtifacts(pi) || []), erlaubtOpp = room.engine.getEquipEligibleOppHeroes(pi) || {};
         (ps.hand || []).forEach((n, i) => {
           const cd = db[n];
           if (cd?.cardType !== 'Artifact' || (cd.subtype || '').toLowerCase() !== 'equipment') return;
           for (let hs = 0; hs < gs.players.length; hs++) {
             const helden = gs.players[hs]?.heroes || [];
             for (let hi = 0; hi < helden.length; hi++) {
-              if (!helden[hi]?.name || (hs !== pi && room.engine.heroSideOf(hs, helden[hi]) !== pi)) continue;   // dazu Helden der Gegenseite, die ich gerade kontrolliere (Schlüssel `g<Index>`)
+              if (!helden[hi]?.name || helden[hi].hp <= 0) continue;
+              // Fremde Helden zählen nur für Ausrüstungen, die auch an sie gehen dürfen (Possessed Blade: gratis an einen Gegner-Helden ohne Abilities) — dann auch mit 0.
+              const fremd = hs !== pi && room.engine.heroSideOf(hs, helden[hi]) !== pi;
+              if (fremd && (!freieSeite.has(n) || (Array.isArray(erlaubtOpp[n]) && !erlaubtOpp[n].includes(hi)))) continue;   // dazu Helden der Gegenseite, die ich gerade kontrolliere (Schlüssel `g<Index>`)
               let r = 0;
               try { r = room.engine.artifactPlayCost(pi, n, i, { heroIdx: hi, heroOwner: hs }).heroNetReduction || 0; } catch {}
-              if (r !== 0) (out[i] = out[i] || {})[hs === pi ? hi : `g${hi}`] = r;   // negativ = teurer (Possessed Blade: Preis × Abilities des Helden)
+              if (r !== 0 || fremd) (out[i] = out[i] || {})[hs === pi ? hi : `g${hi}`] = r;   // negativ = teurer (Possessed Blade: Preis × Abilities des Helden)
             }
           }
         });
@@ -7778,6 +7782,7 @@ function sendGameState(room, playerIdx, extra) {
         if (room.engine._isHeroMummified(playerIdx, hi)) continue;   // Mummy Token: Bakhms Effekt ist ersetzt
         const heroScript = heroScriptOf(hero);
         if (!heroScript?.isBakhmHero) continue;
+        if (room.engine.heroSideOf(playerIdx, hero) !== playerIdx) continue;   // vom Gegner übernommen: das Setzen lehnt der Server ab
         const freeSlots = [];
         for (let si = 0; si < (ps2.supportZones[hi] || []).length; si++) {   // auch Zusatzzonen (Flying Island in the Sky)
           if (((ps2.supportZones[hi] || [])[si] || []).length === 0) freeSlots.push(si);
@@ -13363,7 +13368,7 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
   if (heldStumm || !heldMein) {
     // nur die Rückverwandlung (s. oben) bzw. angelegte Karten unter eigener Kontrolle
   } else if (hasMummyToken && mummyScript?.heroEffect && mummyScript?.onHeroEffect) {
-    const hoptKey = `hero-effect:MummyToken:${pi}:${heroIdx}`;
+    const hoptKey = require('./cards/effects/_hooks').mummyHoptKey(pi, heroOwner, heroIdx);
     if (gs.hoptUsed?.[hoptKey] !== gs.turn && mummyInst) {
       // Spielstart-Schutz: rein schaedliche Helden-Effekte sind gesperrt.
       let ok = !room.engine.isHeroEffectBlockedByGraceShield(mummyScript, pi);
@@ -13435,6 +13440,10 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
     if (!e.trueFormRevert && room.engine.blindedEffektGesperrt(pi, heroOwner, heroIdx, e.name, { script: e.script })) availableEffects.splice(i, 1);
     // Boris beim Gegner (Klauseln 1+2): Steal-/Kontroll-Heldeneffekte (Enigma, Molinda …) auch auf dem Socket-Weg gesperrt — Gegenstueck zu `getActiveHeroEffects`.
     else if (!e.trueFormRevert && room.engine.isBorisBlocked(e.script, pi)) availableEffects.splice(i, 1);
+  }
+  // In der Action Phase stehen nur Effekte zur Wahl, die dort auch gehen (`heroEffectActionCost`, `heroEffectActionPhase`) — sonst fragt das Menü nach einem Effekt, der danach still nichts tut.
+  if (!isMainPhase) {
+    for (let i = availableEffects.length - 1; i >= 0; i--) if (!availableEffects[i].trueFormRevert && !availableEffects[i].script.heroEffectActionCost && !availableEffects[i].script.heroEffectActionPhase) availableEffects.splice(i, 1);
   }
   if (availableEffects.length === 0) return false;
 
@@ -18517,7 +18526,7 @@ io.on('connection', (socket) => {
       try {
         await room.engine.meldeBeschwoerungAlsAktion(pi, heroIdx, cardName, _neu, seite);
         await room.engine._flushSurpriseDrawChecks();
-        if (_neu) await room.engine._checkSurpriseOnSummon(pi, _neu);
+        if (_neu && !room.engine._summonFensterOffen(_neu)) await room.engine._checkSurpriseOnSummon(pi, _neu);
       } catch (err) {
         console.error('[Engine] summon_ushabti (selbst gesetzt) hooks error:', err.message);
       }
@@ -18581,7 +18590,7 @@ io.on('connection', (socket) => {
         await room.engine.meldeBeschwoerungAlsAktion(pi, heroIdx, cardName, inst, seite);
         await room.engine._flushSurpriseDrawChecks();
         // Check summon triggers
-        await room.engine._checkSurpriseOnSummon(pi, inst);
+        if (!room.engine._summonFensterOffen(inst)) await room.engine._checkSurpriseOnSummon(pi, inst);
       } catch (err) {
         console.error('[Engine] summon_ushabti hooks error:', err.message);
       }

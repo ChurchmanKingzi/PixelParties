@@ -2024,7 +2024,7 @@ async function activateHeroEffects(engine, helpers) {
       const mumieInst = engine.wirksamerMummyToken?.(cpuIdx, hi);
       if (mumieInst) {
         const ms = loadCardEffect('Mummy Token');
-        let ok = !!(ms?.heroEffect && ms?.onHeroEffect) && gs.hoptUsed?.[`hero-effect:MummyToken:${cpuIdx}:${hi}`] !== gs.turn
+        let ok = !!(ms?.heroEffect && ms?.onHeroEffect) && gs.hoptUsed?.[require('./_hooks').mummyHoptKey(cpuIdx, cpuIdx, hi)] !== gs.turn
           && !engine.heroEffectNutzlosErsteRunde(ms, cpuIdx);
         if (ok && engine.blindedEffektGesperrt(cpuIdx, cpuIdx, hi, 'Mummy Token', { script: ms })) ok = false;   // Blinded (Spielgestalter-Entscheidung 16.11.2026): nur gesperrt, wenn der Effekt nur Gegner waehlen kann
         if (ok && ms.canActivateHeroEffect) {

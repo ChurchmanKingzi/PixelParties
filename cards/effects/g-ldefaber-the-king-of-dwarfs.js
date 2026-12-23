@@ -51,7 +51,8 @@ module.exports = {
   // No precondition beyond the engine's standard alive / not-frozen /
   // not-stunned / not-negated / HOPT-clean checks (handled centrally
   // in `getActiveHeroEffects`). The Action grants Gold unconditionally.
-  canActivateHeroEffect() { return true; },
+  // Ausnahme: gesperrter Goldgewinn (Tuscan Aristocrat) — die Aktion wäre verschenkt.
+  canActivateHeroEffect(ctx) { return !require('./_gold-block-shared').goldGainWouldBeBlocked(ctx._engine, ctx.cardOwner); },
 
   /**
    * Optik (app-fx-72.jsx, `guldefaber_gold`): goldene Ringe am Helden, Münzen sprudeln hoch und fliegen zur Goldanzeige des Besitzers. Das Gold wird bei 700 ms gebucht — dann treffen die ersten

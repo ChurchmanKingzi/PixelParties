@@ -28763,7 +28763,7 @@ Creature/Normal (Summoning Magic Lv1, 50 HP), reine Brett-Karte ohne Hooks: Skri
 * **`schadenGenommen(engine, inst, entry, entries)`** (Creature-Skript): der Betrag steht fest (nach Negation, Immunität, Schilden, Halbierung) und wird gleich abgezogen — für „all damage this Creature takes is also dealt to …" (Deepsea Siren).
 * **`dealDamageToTargets(…, { vorTreffern })`** läuft vor dem ersten Treffer; **`engine.areaSchutzVorab(quelle)`** fragt den Area-Schutz, solange der Schützer noch liegt, Ergebnis an `removeAllAreas(…, { vorab })` (Cataclysm).
 * **`interceptDeckSearch(pi, name, { pile: 'potionDeck' })`**: auch Suchen im Potion Deck laufen über Krates.
-* **`onSummonEffekt(engine, pi)`**: der On-Summon-Effekt liegt nicht in `onPlay`, soll aber von „use its effect"-Karten (Soul Shard Sah, Jungle) ausgelöst werden können.
+* **„When this Creature is summoned, …" gehört in `onPlay`** (nicht in `onCardEnterZone`): nur dort greifen Jungle Moat/Wall, Soul Shard Sah und Unterdrücker von Einsatz-Effekten.
 * **`istOpfer`** am Kontext von `onCreatureDeathClaim`: geopfert heißt nicht von einem Hero besiegt. **`inst._schonZerstoert`**: die Kreatur stirbt gerade, weitere Zerstörungen verpuffen.
 * **`revealOnEnterHand`** gilt für jeden Weg auf die Hand (auch Ablage → Hand); der Abgleich läuft in `sync()`.
 * **`engine._brettseiteFestschreiben(inst)`** vor einem Besitzwechsel, der die Karte liegen lässt.
@@ -28810,3 +28810,14 @@ Creature/Normal (Summoning Magic Lv1, 50 HP), reine Brett-Karte ohne Hooks: Skri
 * **Gestohlene Karten** gehen allgemein immer in die Ablage bzw. den Deleted-Stapel ihres ursprünglichen Besitzers (`kartenBesitzerVon`).
 * **Ushabti:** ein Hero mit negierten *Abilities* (`heroAbilityLevelsBlanked`) beschwört die eingelagerte Creature nicht, auch keine mit Level 0; ist nur sein Effekt negiert, schon.
 * **Cardinal Beasts** sind nur AUF DEM BRETT unbeeinflusst („This Creature on the board is unaffected …"); in Hand, Deck und Ablage sind sie gewöhnliche Karten.
+
+### Aus den leichten Fehlern (23.12.2026)
+
+* **`engine.nachOpfer(inst, fn)`**: Folge-Effekt von „When you sacrifice a target …" aus `onCreatureSacrificed` heraus — `fn` läuft erst, wenn das Opfer das Brett verlassen hat (Zone frei); ein gerettetes Opfer löst nichts aus.
+* **`engine.meldeKontrolle(inst, neu, vorher, quelle)`**: Kontrollwechsel einer Creature, die liegen bleibt, melden (`onTakeControl`). Das Fenster öffnet auch, wenn der Wechsel selbst in einer Reaktion geschah.
+* **`engine.letzteWahlVerpuffte(titel)`**: Zielwahl mit diesem Fenstertitel an der Erste-Runden-Immunität verpufft → Kartenteile, die trotzdem gelten („end your turn afterwards", „benutzt"), noch ausführen.
+* **`engine.bakhmWirkt(seite, heroIdx)`**: wirkt Bakhms Effekt gerade? Nie nur `isBakhmHero` fragen, wenn neu gesetzt oder umgelegt wird.
+* **`engine._summonFensterOffen(inst)`**: hatte die Creature in diesem Zug schon ihr Surprise-on-Summon-Fenster? Vor jedem „zur Sicherheit noch einmal" fragen.
+* **`mischenIstKosten: true`** (Priest-Karten): No Retreat! negiert die Beschwörung, die Karte bleibt auf der Hand; ohne die Marke geht sie in die Ablage.
+* **Once-per-turn-Schlüssel je Hero** enthalten die Brettseite (`mummyHoptKey(pi, seite, heroIdx)`, `learningHopt`): eigener und übernommener Hero an derselben Position sind zwei.
+* **Kosten einer Beschwörung** (Doom Counter …) gehören in `paySummonCost`, nicht in `beforeSummon` — sonst sind sie bei einer Negation nicht bezahlt.

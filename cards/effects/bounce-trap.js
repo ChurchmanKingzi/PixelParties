@@ -38,10 +38,10 @@ module.exports = {
 
   surpriseCreatureEnterSupportTrigger(gs, ownerIdx, hostHeroIdx, info, engine) {
     if (!info || !info.cardInstance) return false;
-    if (info.zoneOwner === ownerIdx) return false;                       // Gegenseite
+    // „an opponent's Support Zone" nach KONTROLLE des Helden (auch ein eigener, den der Gegner übernommen hat); die Brettseite nur ohne Helden.
     const held = gs.players[info.zoneOwner]?.heroes?.[info.heroIdx];
-    if (held?.name && engine?.heroSideOf && engine.heroSideOf(info.zoneOwner, held) === ownerIdx) return false;   // „opponent's" nach Kontrolle
-    return true;
+    if (held?.name && engine?.heroSideOf) return engine.heroSideOf(info.zoneOwner, held) !== ownerIdx;
+    return info.zoneOwner !== ownerIdx;
   },
 
   /** Gleiche Position wie der Träger der Surprise → Stufe 0. */

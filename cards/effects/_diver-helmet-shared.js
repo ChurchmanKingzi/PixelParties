@@ -37,7 +37,7 @@ function heroHasDiverHelmet(engine, playerIdx, heroIdx) {
   for (const inst of insts) {
     if (!inst || inst.name !== DIVER_HELMET) continue;
     if (inst.zone !== 'support') continue;
-    if (inst.faceDown) continue;
+    if (inst.faceDown || inst === engine._helmAusser) continue;   // `_helmAusser`: verlässt gerade die Zone (Abgleich der Zonen-Areas)
     if (inst.heroIdx !== heroIdx) continue;
     if (inst.owner !== playerIdx && (inst.controller ?? inst.owner) !== playerIdx) continue;
     return true;

@@ -331,9 +331,9 @@ function equipHeldRabatt(me, handIdx, heroIdx) {
 function besterEquipHeldRabatt(me, handIdx) {
   const m = ((me && me.handEquipHeroReductions) || {})[handIdx];
   if (!m) return 0;
-  // Werte können negativ sein (Possessed Blade: Preis × Abilities des Helden); fehlende Helden zählen als 0. Der beste Wert über alle eigenen Helden gilt.
-  const helden = Array.isArray(me && me.heroes) ? me.heroes.map((h, i) => (h && h.name ? i : -1)).filter(i => i >= 0) : null;
-  if (!helden || helden.length === 0) return Math.max(0, ...Object.values(m));
+  // Werte können negativ sein (Possessed Blade: Preis × Abilities des Helden); lebende eigene Helden ohne Eintrag zählen als 0, besiegte gar nicht. Der beste Wert über alle möglichen Helden gilt.
+  const helden = Array.isArray(me && me.heroes) ? me.heroes.map((h, i) => (h && h.name && h.hp > 0 ? i : -1)).filter(i => i >= 0) : null;
+  if (!helden || helden.length === 0) return Math.max(...Object.values(m));
   return Math.max(...helden.map(i => m[i] || 0), ...Object.keys(m).filter(k => k[0] === 'g').map(k => m[k]));
 }
 /** Laesst die KARTE selbst diesen Helden zu? Der Server veroeffentlicht je Handkarte mit eigener Ausruestregel

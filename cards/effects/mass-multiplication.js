@@ -71,8 +71,9 @@ module.exports = {
     // Hand: we need to eventually be able to pick "some other card" — this
     // spell takes itself out when played, so a second hand card is needed
     // unless the source is in discard.
+    let eigene = false;   // nur DIE gespielte Kopie fällt heraus, eine zweite ist wählbar
     for (const n of (ps.hand || [])) {
-      if (n === 'Mass Multiplication') continue;
+      if (n === 'Mass Multiplication' && !eigene) { eigene = true; continue; }
       if ((deckCounts[n] || 0) > 0) return true;
     }
     // Quelle „Ablage" nur, solange die Ablage nicht gesperrt ist (Spielgestalter-Entscheidung 18.11.2026, `_pfad-shared.js`; siehe `onPlay`).
@@ -115,8 +116,9 @@ module.exports = {
       const deckCounts = deckCountMap(ps);
 
       const handCountMap = {};
+      let eigene = false;
       for (const name of (ps.hand || [])) {
-        if (name === ctx.cardName) continue; // Exclude the Mass Multiplication we're playing
+        if (name === ctx.cardName && !eigene) { eigene = true; continue; } // Exclude the ONE Mass Multiplication we're playing
         if ((deckCounts[name] || 0) === 0) continue; // No deck copies → not multipliable
         handCountMap[name] = (handCountMap[name] || 0) + 1;
       }

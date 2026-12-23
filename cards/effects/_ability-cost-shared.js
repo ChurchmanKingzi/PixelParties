@@ -187,6 +187,11 @@ async function sendCardsLoopKern(engine, pi, heroIdx, opts) {
       weg = await engine.sendBoardCardToDiscard(ziel.cardInstance || ziel._send.inst, { source: opts.cardName, sourceOwner: opts.sourceOwner ?? pi });
       if (weg) equipsSent++;
     }
+    // Blessing of the Sun hat den Effekt des Gegners negiert (die Karte liegt noch da, auch wenn `weg` für „bezahlt" steht): jede weitere Abfrage wäre wirkungslos.
+    if (opts.sourceOwner != null && opts.sourceOwner !== pi && engine.gs._blessingSchild?.[pi]) {
+      if (weg && ziel._send.kind === 'ability') abilitiesSent--; else if (weg) equipsSent--;
+      break;
+    }
     if (!weg) continue;
     sent++;
     if (typeof opts.onSent === 'function') opts.onSent(ziel);

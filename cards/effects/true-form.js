@@ -128,6 +128,7 @@ module.exports = {
       const vorher = hero.name;
       const res = await engine.performAscension(pi, heroIdx, zielName, handIndex, {
         ...(hs !== pi ? { heroOwner: hs } : {}),
+        trueForm: true,             // max HP der Form (auch wenn gerade eine Creature aufliegt: Hulijing)
         plainHeroForm: true,        // ein normaler Hero wird als Form gelegt
         notAnAscension: true,       // kein Bonus, keine Aufstiegs-Trigger, kein Zugende
         skipCondition: true,        // Hero-Karten haben keine Aufstiegsbedingung

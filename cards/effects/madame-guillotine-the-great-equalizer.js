@@ -74,6 +74,7 @@ async function fallbeil(ctx, anlass) {
   const pi = ctx.cardOwner;
   const opp = engine.opponentOf(pi);
   if (gs.result) return;
+  if (gs._blessingSchild?.[opp]) return;       // Blessing of the Sun hat diese Karte schon für die Abilities des Gegners negiert: keine wirkungslose Folgefrage
   // v1375: Abilities eines temporaer gesteuerten Helden sind unberuehrbar
   // (Love-Shot-Errata) — sie stehen gar nicht erst zur Wahl.
   const ziele = engine.getAbilityTargets(opp).filter(t =>

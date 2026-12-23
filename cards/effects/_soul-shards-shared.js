@@ -76,6 +76,7 @@ function wasSoulShardSummonedThisTurn(gs, pi, cardName) {
 function markSoulShardSummoned(gs, pi, cardName) {
   const ps = gs?.players?.[pi];
   if (!ps) return;
+  if (ps._sahAhmtNach === cardName) { delete ps._sahAhmtNach; return; }   // Sah löst nur den Effekt aus, beschwört die Karte nicht
   if (!ps._soulShardSummonedThisTurn) ps._soulShardSummonedThisTurn = {};
   ps._soulShardSummonedThisTurn[cardName] = true;
 }

@@ -109,7 +109,7 @@ module.exports = {
   // des Loaders wuerde sonst unter Knight of Kings [B] die ganze Karte sperren.
   blockedByPileLock: false,
   isPotion: true,
-  blockedByHandLock: true,
+  blockedByHandLock: false,   // die Ability geht aus Deck/Ablage direkt an den Hero, nichts kommt auf die Hand
 
   canActivate(gs, pi, engine) {
     // Authoritative gate runs with the engine (server's doUsePotion

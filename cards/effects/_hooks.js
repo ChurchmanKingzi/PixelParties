@@ -898,6 +898,11 @@ function resolveSourceCreature(engine, source) {
  * null) means "the attacking Creature is no longer a valid target" —
  * NOT "fall back to hitting a Hero".
  */
+/** Einmal-pro-Zug-Schlüssel des Mummy Tokens am Helden `heroIdx` der Brettseite `seite` (übernommener Hero: eigener Schlüssel, nicht der des eigenen Helden mit gleichem Index). */
+function mummyHoptKey(pi, seite, heroIdx) {
+  return `hero-effect:MummyToken:${pi}:${seite != null && seite !== pi ? `s${seite}-` : ''}${heroIdx}`;
+}
+
 function isCreatureSource(engine, source) {
   if (!source) return false;
   // Creature-caster annotation (Demon's Gate "casts" a Spell): the
@@ -1356,6 +1361,6 @@ module.exports = {
   KONTROLL_RECHTE,
   isOwnSideSummonableCreature,
   isSummonablePileCreature,
-  resolveSourceCreature, isCreatureSource, resolveAttacker, istUngelegteCreatureSurprise, isAttackSpellOrCreatureSource, zaehltAlsAttackOderSpell, quelleIstAttackOderSpell,
+  mummyHoptKey, resolveSourceCreature, isCreatureSource, resolveAttacker, istUngelegteCreatureSurprise, isAttackSpellOrCreatureSource, zaehltAlsAttackOderSpell, quelleIstAttackOderSpell,
   POISON_BASE_DAMAGE, BURN_BASE_DAMAGE,
 };

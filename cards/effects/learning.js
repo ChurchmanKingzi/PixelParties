@@ -85,6 +85,9 @@ const { loadCardEffect } = require('./_loader');
 const { baseCardName } = require('./_hooks');
 const CARD_NAME = 'Learning';
 
+/** Einmal pro Zug je Learning: Hero = Brettseite + Index (ein übernommener Hero mit gleichem Index ist ein anderer). */
+const learningHopt = (pi, seite, heroIdx, zoneSlot) => `learning:${pi}:${seite !== pi ? `s${seite}-` : ''}${heroIdx}:${zoneSlot}`;
+
 /**
  * Effective Learning level for THIS instance — the stack length of the
  * ability slot it lives in. Performance copies stack into the same slot
@@ -392,7 +395,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // Shield / The Master's Plan can negate). ──
   // Aktivierungskosten VOR der Kette wie in `doPlaySpell`/`_castSpellImmediately` (Pyramid of Schemers: „Pay any amount of Gold when you play this card"); `false` = abgebrochen.
   const abbrechen = () => {
-    if (gs.hoptUsed) delete gs.hoptUsed[`learning:${pi}:${heroIdx}:${abilityZoneSlot}`];
+    if (gs.hoptUsed) delete gs.hoptUsed[learningHopt(pi, hs, heroIdx, abilityZoneSlot)];
     ps._actionsPlayedThisPhase = _zaehlerVorher.n; ps._bonusMainActions = _zaehlerVorher.bonus;   // die Aktion wurde nicht verbraucht
     engine.zusatzaktionErstatten(_ladung);   // 14.12.2026: auch die vorgebuchte Mission-Ladung zurück
     engine.log('learning_cast_cancelled', { player: ps.username, spell: cardName, hero: hero.name, heroIdx });
@@ -649,7 +652,7 @@ module.exports = {
       if (level <= 2 && !isMagicArts(sd)) return;
 
       // HOPT — per-instance (player + hero + ability slot).
-      const hoptKey = `learning:${pi}:${heroIdx}:${abilityZoneSlot}`;
+      const hoptKey = learningHopt(pi, ctx.cardHeroOwner ?? pi, heroIdx, abilityZoneSlot);
       if (gs.hoptUsed?.[hoptKey] === gs.turn) return;
       // Spielgestalter-Entscheidung 18.11.2026 (Aktionssperre sperrt "as an additional Action", G-01/Cooldin): der Nachguss ist eine Zusatzaktion — unter der Aktionssperre (Overflowing Chalice,
       // Kents Negativ-Gold-Sperre, "Gather Intel" als Zusatzaktion: `areActionsBlocked`) wird er nicht angeboten; der Einmal-Stempel bleibt frei.

@@ -93,7 +93,11 @@ module.exports = {
         cancellable: true,
         condition: (t) => t.type === 'hero' && engine.opponentsOf(pi).includes(engine.kontrolleurVonHeld(t.owner, t.heroIdx)),
       });
-      if (!target) return;                                       // abgebrochen: Karte bleibt auf der Hand, kein Zugende
+      if (!target) {
+        // An der Erste-Runden-Immunität verpufft: die Karte IST gespielt — „Immediately end your turn afterwards" gilt trotzdem. Sonst (Abbruch) bleibt sie auf der Hand, kein Zugende.
+        if (engine.letzteWahlVerpuffte(CARD_NAME)) gs._spellEndsTurn = true;
+        return;
+      }
 
       const held = gs.players[target.owner]?.heroes?.[target.heroIdx];
       const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: hs, cardType: 'Attack' };

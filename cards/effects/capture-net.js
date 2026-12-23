@@ -73,7 +73,7 @@ function getCapturableCreatures(engine, pi, handIdx) {
       // Cost scales by level → level-less Creatures (Artifact-Creatures,
       // `level: null`) are not valid targets.
       if (!hasNumericCreatureLevel(cd)) continue;
-      const level = cd.level;   // stufe-ok: Kreatur auf dem Brett
+      const level = inst ? engine.kreaturLevelJetzt(inst) : cd.level;   // stufe-ok: Kreatur auf dem Brett, AKTUELLE Stufe samt Level-Zählern (Dark Gear sagt dagegen „original level")
       const cost = engine.stufenArtefaktPreis(pi, CARD_NAME, level, handIdx);
       if (!engine.canAffordGold(pi, cost, CARD_NAME)) continue;   // Goldsperre, Kreditrahmen, Gratis-Rahmen
       t.level = level;   // stufe-ok: Kreatur auf dem Brett
@@ -155,7 +155,7 @@ module.exports = {
     // affordability filter in getCapturableCreatures.
     const cardDB = engine._getCardDB();
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-    const level = (cd && cd.level != null) ? cd.level : 1;   // stufe-ok: Kreatur auf dem Brett
+    const level = (cd && cd.level != null) ? engine.kreaturLevelJetzt(inst) : 1;   // stufe-ok: Kreatur auf dem Brett
     const totalCost = engine.stufenArtefaktPreis(pi, CARD_NAME, level, getResolvingHandIndex(ps));
 
     // Final gold check (state may have shifted since targeting).
