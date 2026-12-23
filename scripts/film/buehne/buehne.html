@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:'Pixel Intv';src:url('/data/Pixel%20Intv.otf')}
+html,body{margin:0;background:#000;overflow:hidden;width:1920px;height:1080px}
+#view{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000}
+#cam{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0}
+#game{position:absolute;left:0;top:0;width:1920px;height:1080px;border:0;background:#000}
+canvas{position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:none}
+#wfx{width:1920px;height:1080px}
+#sfx{width:1920px;height:1080px}
+</style></head><body><div id="view"><div id="cam"><iframe id="game"></iframe><canvas id="wfx" width="640" height="360"></canvas></div><canvas id="sfx" width="640" height="360"></canvas><canvas id="karte" width="1920" height="1080"></canvas></div>
+<script src="/film/fx.js"></script><script src="/film/regie.js"></script><script src="/film/szenen.js"></script><script src="/film/partie/drehbuch.js"></script></body></html>
