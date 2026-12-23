@@ -7,11 +7,11 @@ const T = { film: 0, scale: 1, from: 1, to: 1, st: 0, sd: 0, bg: 1, bgT: 1, bgS:
 const SND = []; const snd = (n, vol = 1, rate = 1, delay = 0) => SND.push({ t: T.film + delay, n, vol, rate, src: 'film' });
 // ── Kamera ──
 const OBEN = 150, SEITE = 140; // außerhalb liegt kein Spielfeld mehr (Handzone des Gegners, Ablagen, Protokoll-Lasche)
-const cam = { v: { x: 960, y: 540, z: 1.17, r: 0 }, tw: {}, sh: [], drift: 1,
+const cam = { v: { x: 960, y: 540, z: 1.17, r: 0, oben: OBEN /* so viel bleibt oben ausgeblendet; 0 = Gegnerhand im Bild */ }, tw: {}, sh: [], drift: 1,
   go(o, ms = 800, e = 'io') { for (const k in o) cam.tw[k] = { a: cam.v[k], b: o[k], t: 0, d: Math.max(1, ms), e: E_[e] }; },
   cut(o) { for (const k in o) { delete cam.tw[k]; cam.v[k] = o[k]; } }, shake(a, ms = 400) { cam.sh.push({ a, d: ms, t: 0 }); },
   step(dt) { for (const k in cam.tw) { const w = cam.tw[k]; w.t += dt; const p = cl(w.t / w.d); cam.v[k] = k === 'z' ? Math.exp(lerp(Math.log(w.a), Math.log(w.b), w.e(p))) : lerp(w.a, w.b, w.e(p)); if (p >= 1) delete cam.tw[k]; } for (const s of cam.sh) s.t += dt; cam.sh = cam.sh.filter(s => s.t < s.d); },
-  apply() { const v = cam.v, t = T.film / 1000; let z = v.z, x = v.x + Math.sin(t * .7) * 7 * cam.drift / z, y = v.y + Math.sin(t * .93 + 1) * 5 * cam.drift / z, r = v.r + Math.sin(t * .5) * .12 * cam.drift, sx = 0, sy = 0; for (const s of cam.sh) { const k = s.a * (1 - s.t / s.d) ** 1.5, q = Math.floor(s.t / 28); sx += Math.sin(q * 12.9898 + s.a) * k; sy += Math.cos(q * 78.233 + s.a) * k; } const hw = 960 / z, hh = 432 / z; x = cl(x, hw + SEITE, 1920 - hw - SEITE); y = cl(y, hh + OBEN, 1080 - hh); $('cam').style.transform = `translate(${(960 + sx).toFixed(2)}px,${(540 + sy).toFixed(2)}px) rotate(${r.toFixed(3)}deg) scale(${z.toFixed(5)}) translate(${(-x).toFixed(2)}px,${(-y).toFixed(2)}px)`; } };
+  apply() { const v = cam.v, t = T.film / 1000; let z = v.z, x = v.x + Math.sin(t * .7) * 7 * cam.drift / z, y = v.y + Math.sin(t * .93 + 1) * 5 * cam.drift / z, r = v.r + Math.sin(t * .5) * .12 * cam.drift, sx = 0, sy = 0; for (const s of cam.sh) { const k = s.a * (1 - s.t / s.d) ** 1.5, q = Math.floor(s.t / 28); sx += Math.sin(q * 12.9898 + s.a) * k; sy += Math.cos(q * 78.233 + s.a) * k; } const hw = 960 / z, hh = 432 / z; x = cl(x, hw + SEITE, 1920 - hw - SEITE); y = cl(y, hh + v.oben, 1080 - hh); $('cam').style.transform = `translate(${(960 + sx).toFixed(2)}px,${(540 + sy).toFixed(2)}px) rotate(${r.toFixed(3)}deg) scale(${z.toFixed(5)}) translate(${(-x).toFixed(2)}px,${(-y).toFixed(2)}px)`; } };
 // ── Zeit ──
 const slow = (s, ms = 0) => { T.from = T.scale; T.to = s; T.st = 0; T.sd = ms; if (!ms) T.scale = s; };
 const bg = (v, ms = 400) => { T.bgT = v; T.bgS = Math.abs(v - T.bg) / Math.max(1, ms); if (!ms) T.bg = v; }, cards = (v) => { T.cardsT = v; }, black = (v, ms = 400) => { T.blackT = v; T.blackS = Math.abs(v - T.black) / Math.max(1, ms); if (!ms) T.black = v; };
@@ -72,6 +72,7 @@ const CSS = `.phase-debuffs,.phase-debuffs *,.phase-column,.hand-actions,.game-h
 body::after,body::before,.screen-full::after,.screen-full::before,.game-layout::after,.game-layout::before,.crt-line{display:none!important}
 .board-area-line{display:none!important}
 .game-hand-opp,.game-hand-opp *,.film-weg,.film-weg *{visibility:hidden!important}
+.film-gegnerhand .game-hand-opp,.film-gegnerhand .game-hand-opp .game-hand-cards,.film-gegnerhand .game-hand-opp .game-hand-cards *{visibility:visible!important}
 .board-mid-row,.board-mid-row::before,.board-mid-row::after{background:none!important;border:none!important;box-shadow:none!important}`;
 const film = window.film = {
   // Ereignisse, die das Spiel im Film nicht selbst zeigen soll (Flüge, die zu schnell zum Lesen sind; Schläge, die der Film ersetzt). Haken des Drehbuchs laufen trotzdem.
