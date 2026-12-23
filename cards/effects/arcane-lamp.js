@@ -38,7 +38,6 @@
 //      her file.)
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 const { opponentOfGs } = require('./_opp');
 
 const CARD_NAME = 'Arcane Lamp';
@@ -83,7 +82,7 @@ module.exports = {
         if ((inst.controller ?? inst.owner) !== oi) continue;
         if (inst.counters?.burned) continue;
         const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;
         if (!inst.faceDown) return true;   // Spielgestalter-Entscheidung 17.11.2026: Immunitaet filtert nicht mehr (`canTargetForStatus`)
       }
     }
@@ -112,7 +111,7 @@ module.exports = {
         if ((inst.controller ?? inst.owner) !== oi) continue;
         if (inst.counters?.burned) continue;
         const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;
         if (inst.faceDown) continue;   // verdeckte Karten sind kein Ziel (`canTargetForStatus`); Immunitaet filtert nicht mehr (Spielgestalter-Entscheidung 17.11.2026)
         targets.push({
           id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,

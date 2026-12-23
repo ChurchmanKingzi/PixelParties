@@ -67,14 +67,9 @@ function freieZonen(engine, pi) {
   // — auch uebernommene der Gegenspalte (Zone traegt dann `owner`).
   for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
     if (!hero?.name || hero.hp <= 0) continue;
-    if (physOwner === pi) {
-      if (!engine._canHeroActivateSurprise(pi, hi, CARD_NAME)) continue;
-    } else {
-      // Das Surprise-Gate kennt nur die eigene Spalte — fuer den
-      // uebernommenen Helden die geteilte Beschwoerungspruefung.
-      const cd = engine._getCardDB()[CARD_NAME];
-      if (!canHeroSummon(engine, pi, hi, cd, { alsAktion: true, physOwner })) continue;
-    }
+    // Das Surprise-Gate kennt nur die eigene Spalte; die geteilte Beschwörungsprüfung (Stufe, Handlungsunfähigkeit, Aktionssperren) gilt überall.
+    if (physOwner === pi && !engine._canHeroActivateSurprise(pi, hi, CARD_NAME)) continue;
+    if (!canHeroSummon(engine, pi, hi, engine._getCardDB()[CARD_NAME], { alsAktion: true, physOwner })) continue;
     const sz = engine.gs.players[physOwner]?.supportZones?.[hi] || [];
     for (let zi = 0; zi < kreaturZonenZahl(sz); zi++) {
       if ((sz[zi] || []).length === 0) {

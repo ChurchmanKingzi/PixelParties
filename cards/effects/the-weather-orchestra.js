@@ -170,9 +170,11 @@ module.exports = {
       const cards = [];
       const add = (name, source) => {
         const cd = db[name];
-        if (!cd || !isEquipArtifact(cd) || !((cd.cost || 0) > 0)) return;
+        if (!cd || !isEquipArtifact(cd)) return;
+        const cost = source === 'hand' ? require('./_race-boat-shared').kapitaenPreis(engine, pi, name, cd.cost || 0) : (cd.cost || 0);   // Race Boat Captain: Boote auf der Hand kosten 4
+        if (!(cost > 0)) return;
         if (cards.some(c => c.name === name && c.source === source)) return;
-        cards.push({ name, source, cost: cd.cost || 0 });
+        cards.push({ name, source, cost });
       };
       for (const n of engine.handUndVorratListe(pi)) add(n, 'hand');   // 12.11.: Hand + Crestinas Vorrat
       // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar, `_pfad-shared.js`): „from your hand, deck or discard pile" — Ablage unter der Stab-Sperre (Staff of the

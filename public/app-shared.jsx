@@ -6816,42 +6816,7 @@ function hasCeciliaCopyBonus(deck) {
 // jedes Artefakt mit Archetyp „Spices" und diesem Satz traegt seine
 // Namen in Anfuehrungszeichen. Ein sechstes Gewuerz wirkt damit von
 // selbst, ohne Code-Aenderung.
-const SPICE_ARCHETYPE = 'Spices';
-const SPICE_TEXT_RE = /for every 2 copies of this card in your deck, your deck may contain a copy of ([^.]+)/i;
-const POTION_BASE_MAX = 2;
-let _spiceTable = null;
-function spiceTable() {
-  if (_spiceTable) return _spiceTable;
-  const db = window.CARDS_BY_NAME || {};
-  const namen = Object.keys(db);
-  if (namen.length === 0) return {};          // DB noch nicht geladen — nicht merken
-  const out = {};
-  for (const n of namen) {
-    const c = db[n];
-    if (!c || c.cardType !== 'Artifact' || c.archetype !== SPICE_ARCHETYPE) continue;
-    const m = SPICE_TEXT_RE.exec(String(c.effectEn || c.effect || '').replace(/\s+/g, ' '));
-    if (!m) continue;
-    const freigaben = (m[1].match(/"([^"]+)"/g) || [])
-      .map(s => s.slice(1, -1))
-      .filter(name => db[name]);
-    if (freigaben.length > 0) out[c.name] = freigaben;
-  }
-  _spiceTable = out;
-  return out;
-}
-
-// „Zamorin, the Spice Rajah": „Every \"Secret Spice\" Artifact you add to
-// your deck during deck building counts as two copies of itself for its
-// own effect." Erkannt wird er ueber den Archetyp „Spices" auf einem
-// HELDEN im Team — und zwar bewusst so: der Teilstring „Secret Spice"
-// traefe nach der Namensbezug-Regel nur den „Secret Spice Jar", nicht
-// „Secret Blue Spice" & Co. Gemeint ist ersichtlich die ganze Reihe.
-function hasSpiceRajah(deck) {
-  return (deck?.heroes || []).some(h => {
-    const c = h?.hero && window.CARDS_BY_NAME[h.hero];
-    return !!c && c.cardType === 'Hero' && c.archetype === SPICE_ARCHETYPE;
-  });
-}
+// Die Rechnung steht in public/potion-deck-clauses.js (Deckbau und Seitenwechsel, Server wie Client).
 
 /** Kopien dieses Namens im MAIN Deck (die Gewuerz-Plaetze gelten nur dort). */
 function countInMainDeck(deck, cardName) {
@@ -6864,23 +6829,9 @@ function countInMainDeck(deck, cardName) {
  * Gewuerz im Deck. Gedeckelt durch die normale 2-Kopien-Grenze.
  */
 function spiceMainDeckAllowance(deck, potionName) {
-  const tabelle = spiceTable();
-  const spices = Object.keys(tabelle).filter(s => tabelle[s].includes(potionName));
-  if (spices.length === 0) return 0;
-  const faktor = hasSpiceRajah(deck) ? 2 : 1;
-  let plaetze = 0;
-  for (const spice of spices) {
-    const pool = Math.floor((countInDeck(deck, spice, 'side') * faktor) / 2);   // Side Deck zählt nicht (Spielgestalter 23.12.2026)
-    if (pool <= 0) continue;
-    let belegt = 0;
-    for (const andere of tabelle[spice]) {
-      if (andere === potionName) continue;
-      belegt += countInMainDeck(deck, andere);      // nur das Main Deck zaehlt
-    }
-    plaetze += Math.max(0, pool - belegt);
-  }
-  return Math.min(POTION_BASE_MAX, plaetze);
+  return PDC.spiceAllowance(deck, potionName, window.CARDS_BY_NAME || {});
 }
+window.spiceMainDeckAllowance = spiceMainDeckAllowance;
 
 /** Darf diese Potion (noch) ins MAIN Deck? Nicolas oeffnet es fuer alle. */
 function potionAllowedInMainDeck(deck, potionName) {
@@ -6901,16 +6852,7 @@ function potionAllowedInMainDeck(deck, potionName) {
  * Vorrat des Gewuerzes nie ueberschreiten.
  */
 function spiceExemptMainPotions(deck) {
-  const tabelle = spiceTable();
-  const namen = new Set();
-  for (const s of Object.keys(tabelle)) for (const p of tabelle[s]) namen.add(p);
-  let frei = 0;
-  for (const p of namen) {
-    const imMain = countInMainDeck(deck, p);
-    if (imMain <= 0) continue;
-    frei += Math.min(imMain, spiceMainDeckAllowance(deck, p));
-  }
-  return frei;
+  return PDC.spiceExempt(deck, window.CARDS_BY_NAME || {});
 }
 
 /** Potions, die gegen die 15er-Grenze zaehlen (Gewuerz-Plaetze ausgenommen). */
@@ -7024,7 +6966,7 @@ function getCardMax(deck, cardName) {
   // Potions: 2 Kopien über Main- und Potion-Deck zusammen. Die
   // Gewürz-Klausel ändert daran NICHTS — sie entscheidet nur, ob eine
   // Potion überhaupt ins MAIN Deck darf (siehe canAddCard).
-  if (ct === 'Potion') return POTION_BASE_MAX;
+  if (ct === 'Potion') return PDC.POTION_BASE_MAX;
   if (ct === 'Ability') return Infinity;
   // Erst die Sonderklauseln sammeln, dann die grosszuegigste nehmen —
   // so schliessen zwei Erlaubnisse einander nicht aus.
@@ -9356,7 +9298,7 @@ window.hasSacredJewelArtifactBonus = hasSacredJewelArtifactBonus;
 
 /**
  * Check if a card's TYPE is compatible with a deck section.
- * Only checks type rules (Hero→hero, Potion→potion/main-with-Nicolas, Token→nowhere).
+ * Only checks type rules (Hero→hero, Potion→potion/main-with-Nicolas-or-Spice, Token→nowhere).
  * Does NOT check copy limits, deck size, or other quantity constraints.
  * Used by both the deck builder and side-deck phase for rule validation.
  * When adding new card effects that modify deckbuilding rules, update THIS function
@@ -9370,7 +9312,7 @@ function canCardTypeEnterSection(deck, cardName, section) {
   if (ct === 'Token') return false;
   if (section === 'main') {
     if (ct === 'Hero') return false;
-    if (ct === 'Potion') return hasNicolasHero(deck);
+    if (ct === 'Potion') return hasNicolasHero(deck) || spiceMainDeckAllowance(deck, cardName) > 0;   // Nicolas oder ein Gewuerz-Platz
     return true;
   }
   if (section === 'potion') {

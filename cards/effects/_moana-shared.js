@@ -162,6 +162,55 @@ function zuErwecken(engine) {
   return liste.length > 0 && moanaAktiv(engine) ? liste : [];
 }
 
+/** Wo das erweckte Equip/Attachment gerade liegt (Grundlage für `umzugBeginnen`). */
+function merkePlatz(engine, inst) {
+  inst.counters._moanaPlatz = { seite: engine.physicalSide(inst), owner: inst.owner, controller: inst.controller, cross: inst.counters.crossSideControlled ?? null, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot };
+}
+
+/**
+ * Ein erwecktes Equip/Attachment hat als Creature den Platz gewechselt (Capture, Slippery Skates, Guard Change …): es bleibt ein Equip. Meldet den Abgang am ALTEN Platz
+ * (ATK-Bonus, Surprise-Schutz … werden zurückgenommen) und liefert eine Funktion, die es nach dem Eintritts-Ereignis am neuen Träger wieder anlegt (`onPlay` mit `_isMove`).
+ * Umhäng-Wege (`_equipAnleger`: Inheritance Ceremony, Loot …) tun beides selbst. Aufruf nur aus `engine.runHooks('onCardEnterZone')`.
+ */
+async function umzugBeginnen(engine, inst, hookCtx) {
+  const c = inst.counters;
+  const alt = c._moanaPlatz;
+  merkePlatz(engine, inst);
+  const neu = c._moanaPlatz;
+  if (!alt || !hookCtx._isMove || hookCtx._equipAnleger !== undefined) return null;
+  if (alt.seite === neu.seite && alt.heroIdx === neu.heroIdx && alt.zoneSlot === neu.zoneSlot) return null;
+  const stelle = (p) => {
+    inst.owner = p.owner; inst.controller = p.controller; inst.heroIdx = p.heroIdx; inst.zoneSlot = p.zoneSlot;
+    if (p.cross == null) delete c.crossSideControlled; else c.crossSideControlled = p.cross;
+  };
+  stelle(alt);
+  try {
+    await engine.runHooks('onCardLeaveZone', {
+      _onlyCard: inst, card: inst, leavingCard: inst,
+      fromZone: 'support', fromOwner: alt.seite, fromHeroIdx: alt.heroIdx, fromZoneSlot: alt.zoneSlot,
+      toZone: 'support', isTransfer: true, _skipReactionCheck: true, _equipLostGemeldet: true,
+    });
+    if (c._atkTraeger) engine.actionRevokeAtkAmTraeger(inst);
+    if (c.atkGranted) c.atkGranted = 0;
+    await engine.fireEquipLost(inst, {
+      fromOwner: alt.seite, fromHeroIdx: alt.heroIdx, fromZoneSlot: alt.zoneSlot,
+      toOwner: neu.seite, toHeroIdx: neu.heroIdx, toZoneSlot: neu.zoneSlot, isMove: true, reason: alt.seite !== neu.seite ? 'transferred' : 'moved',
+    });
+  } finally { stelle(neu); }
+  return async () => {
+    if (inst.zone !== ZONES.SUPPORT || inst.heroIdx !== neu.heroIdx || inst.zoneSlot !== neu.zoneSlot) return;
+    await engine.runHooks('onPlay', {
+      _onlyCard: inst, playedCard: inst, card: inst, cardName: inst.name, zone: 'support',
+      heroIdx: neu.heroIdx, zoneSlot: neu.zoneSlot, _skipReactionCheck: true, _isMove: true,
+    });
+    const sk = require('./_loader').loadCardEffect(inst.name);
+    if (typeof sk?.attachmentMovedToHost === 'function') {
+      await sk.attachmentMovedToHost(engine, inst, { fromOwner: alt.seite, fromHeroIdx: alt.heroIdx, toOwner: neu.seite, toHeroIdx: neu.heroIdx });
+    }
+    engine.sync();
+  };
+}
+
 /** Die Karte zählt ab jetzt als Creature (Erwachen beim Anlegen und Wiedererwachen). */
 function alsCreature(engine, inst, stand = {}) {
   const c = inst.counters || (inst.counters = {});
@@ -175,6 +224,7 @@ function alsCreature(engine, inst, stand = {}) {
   c.currentHp = stand.currentHp ?? c.maxHp;   // engine-direkt-ok: wie oben
   if (stand.level) c.level = stand.level;   // stufe-ok: Kreaturen-Level-Zähler auf dem Brett, kein Spell
   delete c._moanaSchlaf;
+  if (inst.zone === ZONES.SUPPORT) merkePlatz(engine, inst);
   if (inst.stolenBy == null && inst.zone === ZONES.SUPPORT && Number.isInteger(ktrl) && ktrl >= 0 && ktrl !== engine.physicalSide(inst)) {
     inst.owner = engine.physicalSide(inst);
     inst.controller = ktrl;
@@ -253,4 +303,4 @@ function anmelden(engine) {
   engine.queuePostChainAction(fn);
 }
 
-module.exports = { MOANA, MAX_PRO_ZUG, istEquipOderAnhaengsel, ushabtiKartendaten, moanaAktiv, restImZug, neueKarteDarf, anlegeZonenZahl, anlegePlaetze, moanaInselOffen, zuVerwandeln, zurueckverwandeln, alsCreature, zuErwecken, erwecken, zuRaeumen, raeumen, anmelden };
+module.exports = { umzugBeginnen, MOANA, MAX_PRO_ZUG, istEquipOderAnhaengsel, ushabtiKartendaten, moanaAktiv, restImZug, neueKarteDarf, anlegeZonenZahl, anlegePlaetze, moanaInselOffen, zuVerwandeln, zurueckverwandeln, alsCreature, zuErwecken, erwecken, zuRaeumen, raeumen, anmelden };

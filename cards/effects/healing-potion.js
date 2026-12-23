@@ -30,8 +30,8 @@
 //  abweicht.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 
+const { loadCardEffect } = require('./_loader');
 const HEAL_AMOUNT = 250;
 
 /**
@@ -40,6 +40,16 @@ const HEAL_AMOUNT = 250;
  */
 function cpuSicht(engine, pi) {
   return !!engine && !!(engine._inMctsSim || engine._fastMode || (typeof engine.isCpuPlayer === 'function' && engine.isCpuPlayer(pi)));
+}
+
+/** HP einer Creature; teilt sie sich den Pool mit ihrem Hero (Puppets, Bonded Companion), gelten dessen HP. */
+function hpVon(engine, inst, cd) {
+  if (loadCardEffect(inst.counters?._effectOverride || inst.name)?.sharesHpWithHero && !engine.isCardPassiveDormant(inst)) {
+    const hero = engine.gs.players[engine.physicalSide(inst)]?.heroes?.[inst.heroIdx];
+    if (hero?.name) return { cur: hero.hp, max: hero.maxHp || hero.hp };
+  }
+  const max = inst.counters?.maxHp ?? cd.hp ?? 0;
+  return { cur: inst.counters?.currentHp ?? max, max };
 }
 
 module.exports = {
@@ -63,9 +73,8 @@ module.exports = {
       for (const inst of engine.cardInstances) {
         if (inst.zone !== 'support' || inst.faceDown) continue;
         const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
-        const maxHp = inst.counters?.maxHp ?? cd.hp ?? 0;
-        const curHp = inst.counters?.currentHp ?? maxHp;
+        if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;
+        const { cur: curHp, max: maxHp } = hpVon(engine, inst, cd);
         if (curHp > 0 && curHp < maxHp) return true;
       }
     }
@@ -102,9 +111,8 @@ module.exports = {
       for (const inst of engine.cardInstances) {
         if (inst.zone !== 'support' || inst.faceDown) continue;
         const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
-        const maxHp = inst.counters?.maxHp ?? cd.hp ?? 0;
-        const curHp = inst.counters?.currentHp ?? maxHp;
+        if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;
+        const { cur: curHp, max: maxHp } = hpVon(engine, inst, cd);
         if (curHp <= 0 || (nurDefizit && curHp >= maxHp)) continue;
         const t = {
           id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,

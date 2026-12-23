@@ -556,6 +556,13 @@ async function tutorAscendedHeroes(engine, pi, cardName, { from, max = 1 } = {})
     const pile = pileOf();
     const idx = pile.indexOf(picked);
     if (idx < 0) break;
+    if (from === 'deck') {   // Tutor aus dem Deck: Krates, Cybug BEE, Atta, Aufdecken und Mischen macht der gemeinsame Weg
+      if (!(await engine.actionAddCardFromDeckToHand(pi, picked, { source: cardName, shuffle: true, searchSpec: { label: 'Ascended Hero', filter: (cd) => cd?.cardType === 'Ascended Hero' } }))) break;
+      taken++;
+      engine.log('waflav_tutor', { player: ps.username, hero: cardName, card: picked, from });
+      engine.sync();
+      continue;
+    }
     // Z6 (A08-14): ueber die Stapel-Schicht statt eigenem Splice - sie fragt Knight of Kings [B] (`pileOutAllowed`), die
     // Stab-/Eye-Sperre (`_discardOutAllowed`) und die Such-Sperre (`toHand`); gesperrt = null = nichts geholt.
     if (!(await engine.takeFromPile(ps, from === 'discard' ? 'discard' : 'deck', picked, { source: cardName, toHand: true }))) break;

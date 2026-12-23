@@ -149,9 +149,7 @@ function instrumentDiscardTrigger(ctx, cardName, hoptKey) {
   const alsCreature = !!inst.counters?._moanaCreature;
   const seiten = engine.effektiveSeiten(inst);
   const du = alsCreature ? engine.kontrolleurVon(inst) : (seiten.controller ?? inst.owner);
-  // Orchester-Muster (Karte gehoert A, liegt bei B): Besitz und Kontrolle
-  // laufen auseinander — wie bisher kein „Hero you control".
-  if (!alsCreature && (seiten.owner ?? inst.owner) !== du) return null;
+  // Orchester-Muster (Karte gehört A, liegt am Hero von B): der Auslöser gehört dem Spieler, dessen Hero ausgerüstet war (Q95).
   const heroOwner = engine.physicalSide(inst);
   const held = engine.gs.players[heroOwner]?.heroes?.[heroIdx];
   if (!alsCreature && engine.heroSideOf(heroOwner, held) !== du) return null;   // „equipped to a Hero YOU control"

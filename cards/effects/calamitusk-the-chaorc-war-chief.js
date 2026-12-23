@@ -47,6 +47,8 @@ function canSummonReduced(engine, feld, calaHi, name) {
   if (!cd) return false;
   const reduced = { ...cd, level: Math.max(0, (cd.level || 0) - 1) };   // stufe-ok: Kreatur (Chaorc), Senkung um 1 auf der Rohstufe
   if (require('./_summon-eligibility').heroActionLocked(engine, engine.kontrolleurVonHeld(feld, calaHi), calaHi, feld)) return false;   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
+  const ktrl = engine.kontrolleurVonHeld(feld, calaHi);
+  if (engine.gs.players[ktrl]?.summonLocked || engine.getSummonBlockedFor(ktrl, name)) return false;   // „cannot summon Creatures": sonst verpufft das Opfer
   if (!engine.heroMeetsLevelReq(feld, calaHi, reduced)) return false;
   if (!engine.isCreatureSummonable(name, feld, calaHi, { _bypassBeforeSummon: true })) return false;
   return true;

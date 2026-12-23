@@ -55,6 +55,7 @@
 
 const { loadCardEffect } = require('./_loader');
 const { canEquipToIdejHero, heroHasIdejSword } = require('./_idej-shared');
+const { isCreatureSource } = require('./_hooks');
 const { clearArmedArrows } = require('./_arrows-shared');
 
 const CARD_NAME = 'Idej Sword - Kunagi';
@@ -73,6 +74,26 @@ module.exports = {
   },
 
   hooks: {
+    // „For every Creature the equipped Hero defeats, draw 1 card." — jede Art (Attack, Spell, Effekt, Reaction), auch ohne gewähltes Schadensziel; je Creature sofort eine Karte.
+    onCreatureDeath: async (ctx) => {
+      const engine = ctx._engine;
+      const gs = engine.gs;
+      const quelle = ctx.heldQuelle || ctx.source;
+      const tot = ctx.creature;
+      if (!tot || ctx.cardZone !== 'support' || !quelle || typeof quelle !== 'object') return;
+      const pi = ctx.cardOwner;
+      const feld = ctx.cardHeroOwner ?? pi;
+      if ((quelle.owner ?? quelle.controller) !== pi || quelle.heroIdx !== ctx.cardHeroIdx || (quelle.heroOwner ?? pi) !== feld) return;
+      if (isCreatureSource(engine, quelle)) return;
+      const inst = tot.instId ? engine.cardInstances.find(c => c.id === tot.instId) : null;
+      if (inst?.counters?._sacrificedTurn === gs.turn) return;   // Opfer sind nicht „besiegt"
+      if (Array.isArray(gs._spellDamageLog)) {
+        (gs._spellDamageLog._kunagi || (gs._spellDamageLog._kunagi = [])).push({ sword: ctx.card.id, id: `equip-${tot.seite ?? tot.owner}-${tot.heroIdx}-${tot.zoneSlot}` });
+      }
+      await ctx.drawCards(pi, 1);
+      engine.log('idej_kunagi_draw', { player: gs.players[pi]?.username, drew: 1 });
+    },
+
     afterSpellResolved: async (ctx) => {
       if (!ctx.spellCardData || ctx.spellCardData.cardType !== 'Attack') return;
       if (ctx.casterIdx !== ctx.cardOwner || ctx.heroIdx !== ctx.cardHeroIdx) return;
@@ -121,14 +142,10 @@ module.exports = {
         await engine.zaehleAlsArt('attack', { pi, heroIdx, heroOwner: feld, name: attackName, karte: true });
       };
 
-      // "For every Creature the equipped Hero defeats, draw 1 card."
-      // Each draw is its OWN trigger — drawn one at a time, the moment
-      // the kills happen, never batched.
-      const drawPerKill = async (n) => {
-        for (let i = 0; i < n; i++) await ctx.drawCards(pi, 1);
-        if (n > 0) {
-          engine.log('idej_kunagi_draw', { player: gs.players[pi]?.username, drew: n });
-        }
+      // Besiegte Creatures einer Attack: laut Todesmeldungen (auch nacheinander, zerstört, abgeprallt …), sonst laut Trefferliste.
+      const besiegt = (log, ziele) => {
+        const tote = (log?._kunagi || []).filter(t => t.sword === ctx.card.id);
+        return tote.length > 0 ? { n: tote.length, id: tote[0].id } : { n: countDefeated(ziele), id: ziele?.[0]?.id || null };
       };
 
       // Re-perform the SAME Attack card — re-running its `onPlay`
@@ -141,6 +158,7 @@ module.exports = {
         const prevCancelled = gs._spellCancelled;
         gs._spellDamageLog = [];
         gs._spellExcludeTargets = excludeId ? [excludeId] : [];
+        gs._kunagiWdh = { pi, ausser: gs._spellExcludeTargets, ausgefuehrt: false, ziele: [] };   // „a different target your opponent controls": nur Gegnerziele
         require('./_monia-shared').neuerGuss(gs);   // W83a (Al 28.10.): jede Wiederholung ist für Cool Rescuer Monia ein EIGENER Effekt (eigenes Angebot)
         gs._bartasSecondCast = true;
         gs._spellCancelled = false;
@@ -164,6 +182,8 @@ module.exports = {
         }
         const targets = [...(gs._spellDamageLog || [])];
         if (negiert) targets.negiert = true;
+        targets.besiegt = besiegt(gs._spellDamageLog, targets);
+        delete gs._kunagiWdh;
         engine._untrackCard(tempInst.id);
         delete gs._spellDamageLog;
         delete gs._spellExcludeTargets;
@@ -171,9 +191,6 @@ module.exports = {
         gs._spellCancelled = prevCancelled; // don't leak the repeat's cancel
         return targets;
       };
-
-      // The original Attack's kills — draw for them immediately.
-      await drawPerKill(countDefeated(ctx.damageTargets));
 
       // ── W40a: Effekt, der als Attack zählt (Broghan, Javelin Throw, Alluring Light …) ──
       // Die Wiederholung kommt vom Effekt selbst (`ctx._wiederhole`); ohne sie (Duel: trifft nur Helden …) bleibt es bei den Karten für besiegte Kreaturen.
@@ -196,7 +213,6 @@ module.exports = {
             if (vorherAusschluss === undefined) delete gs._spellExcludeTargets; else gs._spellExcludeTargets = vorherAusschluss;
           }
           if (!wdh.ausgefuehrt) break;   // Kosten nicht zahlbar / abgebrochen / negiert: keine (weitere) Wiederholung
-          await drawPerKill(countDefeated(wdh.ziele));
           engine.log('idej_kunagi_repeat', { player: gs.players[pi]?.username, attack: attackName, effect: true });
           letzte = wdh.ziele;
         }
@@ -207,28 +223,27 @@ module.exports = {
       // ── Chain ── each Attack that defeats EXACTLY 1 Creature
       // repeats automatically; the repeat's kills draw the instant
       // they land, and the repeat itself can chain the next one.
-      let lastTargets = ctx.damageTargets || [];
+      let letzteTote = besiegt(gs._spellDamageLog, ctx.damageTargets || []);
       let guard = 0;
       // W41a: Wiederholung = eigene Attack → die Original-Karte zuerst zählen, DANN die Limits prüfen (`heroReady` im Schleifenkopf)
-      if (attackScript?.hooks?.onPlay && countDefeated(lastTargets) === 1 && wiederholungErlaubt()) await zaehleOriginal();
+      if (attackScript?.hooks?.onPlay && letzteTote.n === 1 && wiederholungErlaubt()) await zaehleOriginal();
       while (
         attackScript?.hooks?.onPlay
-        && countDefeated(lastTargets) === 1
+        && letzteTote.n === 1
         && heroReady()
         && guard++ < LOOP_CAP
       ) {
-        const repeatTargets = await repeatAttack(lastTargets[0]?.id || null);
+        const repeatTargets = await repeatAttack(letzteTote.id);
         if (repeatTargets.length > 0 || repeatTargets.negiert) {
           // W41a (Al, 22.10.2026, Punkt 6): auch die Wiederholung einer Attack-KARTE ist eine eigene Attack-Instanz (Zähler, Mirjam, Berserk, Rioting Village …)
           await engine.zaehleAlsArt('attack', { pi, heroIdx, heroOwner: feld, name: attackName, karte: true });
         }
-        await drawPerKill(countDefeated(repeatTargets));
         if (repeatTargets.length > 0) {
           engine.log('idej_kunagi_repeat', {
             player: gs.players[pi]?.username, attack: attackName,
           });
         }
-        lastTargets = repeatTargets; // empty (cancelled) / non-lethal ends the loop
+        letzteTote = repeatTargets.besiegt; // empty (cancelled) / non-lethal ends the loop
       }
 
       // W41a: der Server zählt die Original-Karte nach diesem Hook — nicht ein zweites Mal (siehe `zaehleAlsArt`)

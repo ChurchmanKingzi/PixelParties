@@ -219,8 +219,9 @@ module.exports = {
     // wandert also gar nicht erst auf die Hand, und der Spieler landet
     // sofort in der Zielwahl der Karte statt in einem zweiten Dialog,
     // in dem er sie noch einmal ausspielen muesste (Als Vorgabe 12.9.).
-    const poolIndex = (ps.mainDeck || []).indexOf(name);
-    if (poolIndex < 0) return false;
+    if (!(ps.mainDeck || []).includes(name)) return false;
+    engine.shuffleDeck(pi, 'main');   // nach dem Durchsuchen mischen (vor dem Guss: der Spell selbst kann ziehen)
+    const poolIndex = ps.mainDeck.indexOf(name);
 
     // ★ AUFTRITT DER GESPIELTEN KARTE (Als Vorgabe 12.9.) ────────────
     // Beide Spieler sollen sehen, WAS aus dem Deck kommt — der

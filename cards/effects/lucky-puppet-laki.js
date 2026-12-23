@@ -52,13 +52,13 @@ module.exports = {
     const inst = ctx.card;
     const { heroes, creatures } = collectAllyTargets(engine, pi);
     // `puppet_luck`: gold_sparkle-Bild mit lautem, klarem Klang (v706).
-    for (const { hero, heroIdx } of heroes) {
+    for (const { hero, heroIdx, seite } of heroes) {
       hero._luckCounter = (hero._luckCounter || 0) + 1;
-      engine._broadcastEvent('play_zone_animation', { type: 'puppet_luck', owner: pi, heroIdx, zoneSlot: -1 });
+      engine._broadcastEvent('play_zone_animation', { type: 'puppet_luck', owner: seite, heroIdx, zoneSlot: -1 });
     }
     for (const c of creatures) {
       c.counters.luck = (c.counters.luck || 0) + 1;
-      engine._broadcastEvent('play_zone_animation', { type: 'puppet_luck', owner: pi, heroIdx: c.heroIdx, zoneSlot: c.zoneSlot });
+      engine._broadcastEvent('play_zone_animation', { type: 'puppet_luck', owner: engine.physicalSide(c), heroIdx: c.heroIdx, zoneSlot: c.zoneSlot });
     }
     engine.log('laki_luck_counters', { player: engine.gs.players[pi]?.username, heroes: heroes.length, creatures: creatures.length });
     lockPuppetActives(engine, pi, inst.heroIdx, inst.id);

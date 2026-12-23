@@ -281,7 +281,7 @@ module.exports = {
       // Friendly Fireballer's own active effect doesn't refill a
       // Fireball (anti-loop). Other sources (Calamitusk, Pyre Grill
       // Master, another Chaorc) all qualify.
-      if (ctx.source?.name === CARD_NAME) return;
+      if (ctx.source?.name === CARD_NAME && (ctx.source.instId == null || ctx.source.instId === ctx.card.id)) return;   // eine zweite Kopie darf reagieren
 
       const ps = gs.players[pi];
       const sources = fireballSources(engine, pi);

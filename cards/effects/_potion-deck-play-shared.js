@@ -7,11 +7,15 @@
 //
 //    spieleAusPotionDeck(engine, pi, name, { source, key }) → Promise<boolean>
 //      Voraussetzung: `name` liegt OBEN im Potion Deck und wird in der Bildmitte gehalten (`haltenImZentrum`, Schlüssel `key`).
+//    spieleOderLoesche(engine, pi, name, { source, danachLoeschen }) → Promise<boolean>
+//      Ganzer Ablauf für Colored Snow, Potion Launcher, Tuscan Mystic: legt `name` nach oben, hält sie in der Bildmitte, spielt sie; geht das nicht, verpufft sie sichtbar in den
+//      Gelöscht-Stapel. `danachLoeschen` (Mystic: „Delete both revealed cards afterwards"): was nach dem Spielen in der Ablage liegt, wird gelöscht; was auf dem Brett liegt, bleibt.
+//    istAnderePotionDeckKarte(engine, name): keine Potion?
 //      `true`: gespielt, die Karte ist weitergeflogen. `false`: nicht möglich, sie liegt unverändert oben (der Aufrufer entsorgt sie).
 // ═══════════════════════════════════════════
 
 const { hasCardType, frostStumm } = require('./_hooks');
-const { gibFrei } = require('./_deck-top-shared');
+const { gibFrei, haltenImZentrum } = require('./_deck-top-shared');
 
 function kannHandeln(engine, hero) {
   return !!hero?.name && hero.hp > 0 && !frostStumm(engine, hero) && !hero.statuses?.stunned && !hero.statuses?.negated;
@@ -96,4 +100,30 @@ async function spieleAusPotionDeck(engine, pi, name, { source, key } = {}) {
   return false;
 }
 
-module.exports = { spieleAusPotionDeck };
+function istAnderePotionDeckKarte(engine, name) {
+  const cd = engine._getCardDB()[name];
+  return !!cd && !hasCardType(cd, 'Potion');
+}
+
+async function spieleOderLoesche(engine, pi, name, { source, danachLoeschen = false } = {}) {
+  const ps = engine.gs.players[pi], deck = ps?.potionDeck || [];
+  const platz = deck.indexOf(name);
+  if (platz < 0) return false;
+  if (platz > 0) deck.unshift(...deck.splice(platz, 1));   // engine-direkt-ok: Reihenfolge im eigenen Potion Deck, der Rest wird danach gemischt bzw. gelöscht
+  const inAblage = () => (ps.discardPile || []).filter(n => n === name).length;
+  const vorher = inAblage();
+  const key = await haltenImZentrum(engine, pi, name, { source, from: 'potionDeck' });
+  if (await spieleAusPotionDeck(engine, pi, name, { source, key })) {
+    if (danachLoeschen && inAblage() > vorher) await engine.deleteFromPile(pi, 'discard', name, { source, sourceOwner: pi });
+    return true;
+  }
+  await engine.zeigeFizzle(name, { playerIdx: pi, log: true, grund: 'not_possible' });
+  if ((ps.potionDeck || [])[0] === name) {
+    engine.takeFromPileSync(ps, 'potionDeck', 0, { source });
+    await gibFrei(engine, pi, key, name, { dest: 'deleted' });
+    engine.legeInStapel(ps, 'deleted', name, { still: true });
+  }
+  return false;
+}
+
+module.exports = { spieleAusPotionDeck, spieleOderLoesche, istAnderePotionDeckKarte };

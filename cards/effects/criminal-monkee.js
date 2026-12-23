@@ -111,7 +111,7 @@ module.exports = {
     // v343 (Als Auftrag): die zweite Faehigkeit kostet 4 INVEST COUNTER
     // statt 4 Gold. Der Beschwoerungs-Trigger unten bleibt bei Gold.
     if (!ctx._borrowedUse && investHoptUsed(engine.gs, ctx.card)) return false;   // W12 (Q5): geliehene Verwendung ignoriert das eigene Einmal-Limit
-    if (heroesWithInvest(ps, INVEST_COST).length === 0) return false;
+    if (heroesWithInvest(engine, ctx.cardOwner, INVEST_COST).length === 0) return false;
     if (!nfmImDeck(ps)) return false;
     return ausruestPlatz(engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx) >= 0;
   },
@@ -132,7 +132,7 @@ module.exports = {
     // trotzdem schicken.
     if (!wirtKannAusgeruestetWerden(hps, heroIdx)) return false;
     if (!ctx._borrowedUse && investHoptUsed(gs, ctx.card)) return false;
-    if (heroesWithInvest(ps, INVEST_COST).length === 0) return false;
+    if (heroesWithInvest(engine, ctx.cardOwner, INVEST_COST).length === 0) return false;
     if (!nfmImDeck(ps)) return false;
     if (ausruestPlatz(engine, feld, heroIdx) < 0) return false;
 

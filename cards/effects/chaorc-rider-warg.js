@@ -103,6 +103,9 @@ module.exports = {
       if (srcOwner == null || srcOwner === pi) return;
       if (death._alsGeopfertVon != null) return;   // schon als Opfer gewertet (anderer Rider Warg): nicht mehr „defeated by an opponent" (Spielgestalter 23.12.2026)
 
+      const totInst = death.instId ? engine.cardInstances.find(c => c.id === death.instId) : null;
+      if (totInst?.counters?._sacrificedTurn === gs.turn) return;   // zählt schon als geopfert
+
       const ps = gs.players[pi];
       if (!ps || !engine._rxQuelleFuer(ps, CARD_NAME)) return;   // Hand oder Crestinas Vorrat
       let zones = summonableZones(engine, pi);
@@ -161,6 +164,7 @@ module.exports = {
       // payoffs see it. Pass a creature-shaped object built from the
       // death info — the original instance is mid-untrack.
       death._alsGeopfertVon = pi;
+      if (totInst) (totInst.counters || (totInst.counters = {}))._sacrificedTurn = gs.turn;   // ein sterbender Rider Warg fragt dann nicht noch einmal
       await treatAsSacrificed(engine, {
         name: death.name, owner: death.owner ?? pi,
         controller: death.controller ?? death.owner ?? pi,
@@ -184,12 +188,14 @@ module.exports = {
       // fires onCardLeaveZone, so this reliably catches the case.
       if (ctx.card.counters?._sacrificedTurn === gs.turn) return;
       const pi = ctx.card.controller ?? ctx.card.owner;
+      const platz = { seite: engine.physicalSide(ctx.card), heroIdx: ctx.card.heroIdx, zoneSlot: ctx.card.zoneSlot };   // vor dem Umbuchen merken
       const ps = gs.players[pi];
       if (!ps || (ps.hand || []).length === 0) return; // need a card to discard
 
       // Die Frage erst NACH dem Abgang (`nachAbgangEinmal`): `onCardLeaveZone` läuft VOR dem Umbuchen — mit dem Warg noch in der Zone zeigte der Client ihn während der Frage
       // nach seinem Flug zur Ablage wieder (Klasse „Abgangs-Haken", scripts/checks/check-abgang-haken.js). `treatAsSacrificed` ist ohnehin für Kreaturen gebaut, die das Brett schon verlassen haben.
       const arbeit = async () => {
+      if (ctx.card.counters?._sacrificedTurn === gs.turn) return;   // inzwischen durch einen anderen Rider Warg als geopfert gewertet
       const ok = await engine.promptGeneric(pi, {
         type: 'confirm',
         title: CARD_NAME,
@@ -207,7 +213,7 @@ module.exports = {
       // prompt. `selfInflicted` since it's the player's own optional
       // cost (also lets it run during the opponent's turn).
       await engine.actionPromptForceDiscard(pi, 1, { source: CARD_NAME, selfInflicted: true });
-      await treatAsSacrificed(engine, ctx.card, pi, CARD_NAME);
+      await treatAsSacrificed(engine, ctx.card, pi, CARD_NAME, platz);
       engine.log('rider_warg_self_sacrifice', { player: ps.username });
       engine.sync();
       };

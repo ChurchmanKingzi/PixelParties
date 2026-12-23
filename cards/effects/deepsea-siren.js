@@ -113,6 +113,7 @@ module.exports = {
   getBouncePlacementTargets: getBouncePlacementTargetsList,
   beforeSummon: tryBouncePlace,
   canSummon: (ctx) => canSummonPerTurnLimit(ctx, CARD_NAME),
+  playLimitKey: `deepsea-summon:${CARD_NAME}`,   // „You can only summon 1 … per turn": jeder Eintritt zählt, auch negiert
 
   /**
    * „All damage this Creature takes is also dealt to the chosen target": der Schaden steht hier fest (Engine-Vertrag `schadenGenommen`, nach Negation/Halbierung/Schilden) und geht in

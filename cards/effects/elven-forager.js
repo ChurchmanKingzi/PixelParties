@@ -60,7 +60,8 @@ module.exports = {
   reduceCardLevel(cardData, engine, ownerIdx, inst, heroIdx, evalOpts) {
     // Kartentext: "in your hand and deck" — Discard-Pfade (Necromancy-
     // Rebuy via pileSide:'discard') sind explizit NICHT abgedeckt.
-    if (evalOpts?.pileSide === 'discard') return 0;
+    // Ebenso Gelöscht-Stapel, Spells im Flug und Creatures auf dem Feld (`inst` in einer Support Zone).
+    if (['discard', 'deleted', 'flug'].includes(evalOpts?.pileSide) || evalOpts?.inst?.zone === 'support') return 0;
     return isElvenCreature(cardData) ? 1 : 0;
   },
 };

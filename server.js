@@ -8530,7 +8530,8 @@ function canCardTypeEnterPool(cardDB, deck, cardName, pool) {
   if (pool === 'main') {
     if (ct === 'Hero') return false;
     if (ct === 'Potion') {
-      return (deck.heroes || []).some(h => h?.hero === 'Nicolas, the Hidden Alchemist');
+      return (deck.heroes || []).some(h => h?.hero === 'Nicolas, the Hidden Alchemist')
+        || PotionDeckClauses.spiceAllowance(deck, cardName, cardDB) > 0;   // „Secret Spice"-Artefakte: ob ein Platz frei ist, prüft `potionenProblem` am Deck nach dem Tausch
     }
     return true;
   }
@@ -8541,20 +8542,19 @@ function canCardTypeEnterPool(cardDB, deck, cardName, pool) {
 }
 
 /**
- * Combined Potion count across main + Potion Deck. Mirrors the client's
- * `isDeckLegal` invariant — never more than 15 Potions across both
- * sections. Side-deck Potions don't count toward the cap.
+ * Seitenwechsel: das Deck NACH dem Tausch. Jede Potion im Main Deck braucht Nicolas oder einen Gewürz-Platz, und höchstens 15 Potions
+ * zählen über Main und Potion Deck zusammen (Gewürz-Plätze ausgenommen) — dieselbe Rechnung wie der Deckbau (`isDeckLegal`).
+ * @returns {string|null} Ablehnungsgrund oder null
  */
-function countCombinedPotions(cardDB, deck) {
-  let n = 0;
-  for (const cn of (deck.mainDeck || [])) {
-    if (cardDB[cn]?.cardType === 'Potion') n++;
-  }
-  // Nur echte Potions — mit einer Potion-Deck-Klausel liegen dort andere Karten.
-  for (const cn of (deck.potionDeck || [])) {
-    if (cardDB[cn]?.cardType === 'Potion') n++;
-  }
-  return n;
+function potionenProblem(cardDB, vorher, nachher) {
+  if (PotionDeckClauses.uncoveredMainPotions(nachher, cardDB) > 0) return 'Potions in the Main Deck need Nicolas, the Hidden Alchemist or matching "Secret Spice" Artifacts.';
+  const n = PotionDeckClauses.countedPotions(nachher, cardDB);
+  if (n > 15 && n > PotionDeckClauses.countedPotions(vorher, cardDB)) return 'Main and Potion Deck may contain at most 15 Potions combined.';
+  return null;
+}
+/** Kopie des Decks (nur die Stapel) für die Probe eines Tauschs. */
+function deckProbe(deck) {
+  return { ...deck, heroes: [...(deck.heroes || [])], mainDeck: [...(deck.mainDeck || [])], potionDeck: [...(deck.potionDeck || [])], sideDeck: [...(deck.sideDeck || [])] };
 }
 
 async function advanceToNextGame(room, loserIdx) {
@@ -11400,7 +11400,8 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
   // `actionStealCreature` verweigert den Diebstahl omni-immuner
   // Kreaturen, `stolenBy` kann bei ihnen also gar nicht stehen.
   const _eigeneLeihgabe = inst.stolenBy === pi && !!inst.counters?._stealOmniImmune;
-  if (!_eigeneLeihgabe && charmedOwner != null && charmedOwner !== pi
+  const _meineCreature = (inst.controller ?? inst.owner) === pi && inst.stolenBy == null;   // eigenes Cardinal Beast in der Zone eines übernommenen Heroes
+  if (!_eigeneLeihgabe && !_meineCreature && charmedOwner != null && charmedOwner !== pi
       && (inst.counters?._cardinalImmune || CARDS_CARDINAL.includes(inst.name))) return false;
 
   const effectName = inst.counters?._effectOverride || creatureName;
@@ -19191,10 +19192,9 @@ io.on('connection', (socket) => {
       const simHeroes = (deck.heroes || []).map((h, i) =>
         i === heroSlotIdx ? { hero: sideCardName } : h
       );
-      const simDeck = { ...deck, heroes: simHeroes };
-      // If main deck has potions, Nicolas must still be present after swap
-      const mainPotions = (deck.mainDeck || []).filter(n => cardDB[n]?.cardType === 'Potion');
-      if (mainPotions.length > 0 && !simDeck.heroes.some(h => h?.hero === 'Nicolas, the Hidden Alchemist')) return;
+      // Potions im Main Deck müssen auch danach gedeckt sein (Nicolas oder Gewürze)
+      const heldPotions = potionenProblem(cardDB, deck, { ...deck, heroes: simHeroes });
+      if (heldPotions) return sideDeckAblehnen(socket, heldPotions);
 
       // Find starting abilities for the new hero from card data
       const newHeroData = cardDB[sideCardName];
@@ -19218,7 +19218,6 @@ io.on('connection', (socket) => {
       deck.sideDeck[sideIdx] = oldHeroName || '';
       // Remove empty strings from side deck
       deck.sideDeck = deck.sideDeck.filter(c => c);
-      if (oldHeroName) deck.sideDeck.push(oldHeroName);
     } else {
       // Card swap between main/potion ↔ side
       const fromPool = getPool(from);
@@ -19241,19 +19240,13 @@ io.on('connection', (socket) => {
       if (!canCardTypeEnterPool(cardDB, simDeck, fromCardName, to)) return;
       if (!canCardTypeEnterPool(cardDB, simDeck, toCardName, from)) return;
 
-      // Combined Potion cap. A swap that puts a Potion into main/potion
-      // from side, in exchange for a non-Potion, increases the combined
-      // count by 1 — reject if that would push the total past 15. The
-      // symmetric direction (Potion out of main/potion into side, with
-      // a non-Potion coming back) decreases the count and is always
-      // fine. Potion-for-Potion or non-Potion-for-non-Potion swaps are
-      // count-neutral.
-      const fromIsPotion = cardDB[fromCardName]?.cardType === 'Potion';
-      const toIsPotion = cardDB[toCardName]?.cardType === 'Potion';
-      const enteringMainOrPotion =
-        (from === 'side' && (to === 'main' || to === 'potion') && fromIsPotion && !toIsPotion)
-        || (to === 'side' && (from === 'main' || from === 'potion') && toIsPotion && !fromIsPotion);
-      if (enteringMainOrPotion && countCombinedPotions(cardDB, deck) >= 15) return;
+      // Potions im Main Deck und die gemeinsame Grenze von 15, am Deck nach dem Tausch.
+      const probe = deckProbe(deck);
+      const liste = (key) => (key === 'main' ? probe.mainDeck : key === 'potion' ? probe.potionDeck : probe.sideDeck);
+      liste(from)[fromIdx] = toCardName;
+      liste(to)[toIdx] = fromCardName;
+      const potionGrund = potionenProblem(cardDB, deck, probe);
+      if (potionGrund) return sideDeckAblehnen(socket, potionGrund);
 
       // Potion-Deck-Klausel eines Starthelden: das Potion Deck bleibt ein taugliches
       // Klausel-Deck (Kartenart, verschiedene Namen, Gesamtlevel-Grenze).
@@ -19329,16 +19322,12 @@ io.on('connection', (socket) => {
     }
     // Validate using shared type rules
     if (!canCardTypeEnterPool(cardDB, deck, cardName, to)) return;
-    // Combined Potion cap (15 across main + Potion Deck). Side→main and
-    // side→potion moves are the only side-deck phase paths that can
-    // increase the combined count; the move is rejected if it would
-    // push the total past 15.
-    const cardIsPotion = cardDB[cardName]?.cardType === 'Potion';
-    const incomingTo = (to === 'main' || to === 'potion');
-    const outgoingFrom = (from === 'main' || from === 'potion');
-    if (cardIsPotion && incomingTo && !outgoingFrom) {
-      if (countCombinedPotions(cardDB, deck) >= 15) return;
-    }
+    // Potions im Main Deck und die gemeinsame Grenze von 15, am Deck nach dem Umlegen.
+    const probe = deckProbe(deck);
+    const liste = (key) => (key === 'main' ? probe.mainDeck : key === 'potion' ? probe.potionDeck : probe.sideDeck);
+    liste(to).push(liste(from).splice(fromIdx, 1)[0]);
+    const potionGrund = potionenProblem(cardDB, deck, probe);
+    if (potionGrund) return sideDeckAblehnen(socket, potionGrund);
 
     // Erlaubnis (Kerthwack): auch beim Hineinlegen gilt die je-Name-Grenze im Potion Deck.
     const moveErlaubnisse = deckPotionPermissions(deck);

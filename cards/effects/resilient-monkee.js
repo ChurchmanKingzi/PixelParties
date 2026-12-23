@@ -175,7 +175,7 @@ module.exports = {
     const engine = ctx._engine;
     if (ctx.card?.zone !== 'support') return false;
     if (!ctx._borrowedUse && investHoptUsed(engine.gs, ctx.card)) return false;   // W12 (Q5): geliehene Verwendung ignoriert das eigene Einmal-Limit
-    if (heroesWithInvest(engine.gs.players[ctx.cardOwner], 10).length === 0) return false;
+    if (heroesWithInvest(engine, ctx.cardOwner, 10).length === 0) return false;
     if (eigeneMonkeeKreaturen(engine, ctx.cardOwner).length === 0) return false;
     return true;
   },

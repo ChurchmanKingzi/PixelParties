@@ -26,6 +26,7 @@ module.exports = {
   // "If you equip Idej Sword - Kogarasu to Idej Lord Daiyo, its Cost
   // becomes 0." — the engine's equip handler subtracts this from the
   // Sword's base cost (server doPlayArtifact `equipCostReduction`).
+  equipCostReductionVomEquip: true,   // Klausel des Schwerts, nicht des Lords
   equipCostReduction(gs, pi, heroIdx, cardData /*, engine */) {
     if (!cardData || cardData.name !== PAIRED_SWORD) return 0;
     return cardData.cost || 0;

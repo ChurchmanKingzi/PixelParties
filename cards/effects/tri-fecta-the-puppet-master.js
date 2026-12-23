@@ -112,7 +112,18 @@ module.exports = {
     }
   },
 
+  /** True Form legt Tri Fecta auf einen anderen Hero: ohne Tokens sofort besiegt. */
+  onPlainFormPlaced: async (engine, pi, heroIdx, hs) => {
+    await checkPuppetHeroDefeat(engine, hs ?? pi, heroIdx, { name: TRI_FECTA, owner: pi, heroIdx, heroOwner: hs ?? pi });
+  },
+
   hooks: {
+    /** Wiederbelebt ohne Tokens (Golden Ankh …): sofort wieder besiegt. */
+    onHeroRevive: async (ctx) => {
+      if (ctx.hero !== ctx.attachedHero) return;
+      await checkPuppetHeroDefeat(ctx._engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx,
+        { name: TRI_FECTA, owner: ctx.cardOwner, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner ?? ctx.cardOwner });
+    },
     onBeforeHandDraw: async (ctx) => { await placeStartingSet(ctx, 'beforeHandDraw'); },
     onGameStart:      async (ctx) => { await placeStartingSet(ctx, 'gameStart'); },
 

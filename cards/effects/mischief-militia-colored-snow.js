@@ -20,8 +20,7 @@
 
 const { loadCardEffect } = require('./_loader');
 const { loesePotionAus } = require('./_potion-shared');
-const { haltenImZentrum, gibFrei } = require('./_deck-top-shared');
-const { spieleAusPotionDeck } = require('./_potion-deck-play-shared');
+const { spieleOderLoesche } = require('./_potion-deck-play-shared');
 
 const CARD_NAME = 'Mischief Militia - Colored Snow';
 
@@ -65,15 +64,7 @@ async function _resolveTopPotion(engine, pi) {
   if (!cd || cd.cardType !== 'Potion' || !script?.isPotion) {
     // Kerthwack, Chaos-Diamond, Pinta: andere Karten im Potion Deck. Spielgestalter 23.12.2026: Creatures werden beschworen, Spells/Attacks gewirkt, Artifacts
     // gespielt — wenn möglich und MIT Kosten; sonst verpufft der Effekt und die Karte geht in den Gelöscht-Stapel (wie eine Potion, die nicht wirken kann).
-    const key = await haltenImZentrum(engine, pi, cardName, { source: CARD_NAME, from: 'potionDeck' });
-    if (await spieleAusPotionDeck(engine, pi, cardName, { source: CARD_NAME, key })) return 'success';
-    await engine.zeigeFizzle(cardName, { playerIdx: pi, log: true, grund: 'not_possible' });
-    if ((ps.potionDeck || [])[0] === cardName) {
-      engine.takeFromPileSync(ps, 'potionDeck', 0, { source: 'Colored Snow' });   // Engine-direkt: Stapel-Schicht
-      await gibFrei(engine, pi, key, cardName, { dest: 'deleted' });
-      engine.legeInStapel(ps, 'deleted', cardName, { still: true });
-    }
-    return 'fizzle';
+    return await spieleOderLoesche(engine, pi, cardName, { source: CARD_NAME }) ? 'success' : 'fizzle';
   }
 
   // ── Phase 1: fly-in + flip face-up at center ──

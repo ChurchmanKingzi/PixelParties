@@ -166,7 +166,8 @@ module.exports = {
         if (held.hp > 0) {
           opfer = await engine.actionDefeatHero(quelle, held, { reason: CARD_NAME, respectFirstTurnProtection: false, isSacrifice: true, wirdGeloescht: true });
         }
-        if (!opfer?.defeated || opfer.opferErsetzt || opfer.blocked) continue;   // abgeprallt/ersetzt: nicht geopfert
+        // `wiederbelebt` (Guardian Angel): das Opfer war besiegt und zählt — gelöscht wird es trotzdem.
+        if (!(opfer?.defeated || opfer?.wiederbelebt) || opfer.opferErsetzt || opfer.blocked) continue;   // abgeprallt/ersetzt: nicht geopfert
         if (gs.result) return;
         if (await engine.deleteHero(e.physOwner, e.heroIdx, CARD_NAME, { skipAllDeadCheck: true })) {
           geloescht.push({ seite: e.physOwner, heroIdx: e.heroIdx, lebend: warLebend });

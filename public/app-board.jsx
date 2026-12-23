@@ -64763,12 +64763,15 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           if (!canEnter(simDeck, fromName, toPool)) return false;
           if (!canEnter(simDeck, toName, fromPool)) return false;
 
-          // For hero swaps: also check that swapping out Nicolas doesn't leave potions stranded in main
-          if ((fromPool === 'hero' || toPool === 'hero') && (fromPool === 'side' || toPool === 'side')) {
-            // After swap, if main has potions but no Nicolas, block it
-            const mainPotions = simDeck.mainDeck.some(n => CARDS_BY_NAME[n]?.cardType === 'Potion');
-            if (mainPotions && !simDeck.heroes.some(h => h?.hero === 'Nicolas, the Hidden Alchemist')) return false;
+          // Das Deck NACH dem Tausch: jede Potion im Main Deck braucht Nicolas oder einen Gewuerz-Platz (Spiegel von server.js `side_deck_swap`).
+          const nachher = { mainDeck: [...simDeck.mainDeck], potionDeck: [...simDeck.potionDeck], sideDeck: [...simDeck.sideDeck], heroes: simDeck.heroes };
+          if (!einHeld) {
+            const ablage = { main: nachher.mainDeck, potion: nachher.potionDeck, side: nachher.sideDeck };
+            if (ablage[fromPool]) ablage[fromPool][fromIdx] = toName;
+            if (ablage[toPool]) ablage[toPool][toIdx] = fromName;
           }
+          if (PDCl.uncoveredMainPotions(nachher, CARDS_BY_NAME) > 0) return false;
+          if (PDCl.countedPotions(nachher, CARDS_BY_NAME) > Math.max(15, PDCl.countedPotions(simDeck, CARDS_BY_NAME))) return false;
 
           return true;
         };

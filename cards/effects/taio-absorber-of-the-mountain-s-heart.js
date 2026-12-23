@@ -209,8 +209,13 @@ function _collectCandidates(engine, pi, heroIdx, kind, feld = pi) {
     if (engine.areaKarteGesperrt(cd, pi, { kapazitaet: true })) continue;   // Als Ruling (Al 27.10.): Reality Crack („cannot play another Area") / Shipwrecked — die Hand-Seite filtert `getHeroEligibleActionCards`, das Deck hier; Als Fix (Al 27.10.): auch ohne Platz/als Dublette nicht
     const script = loadCardEffect(name);
     // Reaction subtype is not proactively castable unless opted in.
-    if ((cd.subtype || '').toLowerCase() === 'reaction'
-        && !script?.proactivePlay) continue;
+    const unterarten = (cd.subtype || '').toLowerCase().split('/').map(t => t.trim());
+    if (unterarten.includes('reaction') && !script?.proactivePlay) continue;
+    // Surprises und Karten, die aus der Hand nichts bewirken, sind keine Aktion (wie Friedhelm).
+    if (unterarten.includes('surprise') || script?.neverPlayable || typeof script?.canPlayFromHandIdx === 'function') continue;
+    if (typeof script?.canPlayWithHero === 'function') {
+      try { if (!script.canPlayWithHero(gs, pi, heroIdx, cd, engine)) continue; } catch { /* kaputtes Tor sperrt nicht */ }
+    }
     // Als Vorgabe 29.9.: Stufe am Helden (`feld`), Ermaessigungen beim Kontrolleur.
     if (!engine.heroMeetsLevelReq(feld, heroIdx, cd, feld !== pi ? { levelSourcePi: pi } : {})) continue;
     if (cd.cardType === 'Spell') {

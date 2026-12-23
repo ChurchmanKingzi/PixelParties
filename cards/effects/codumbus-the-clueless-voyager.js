@@ -100,8 +100,10 @@ module.exports = {
       if (hit) {
         // W85c (Atta, Al 29.10.): Treffer = die Karte kommt auf die Hand → Aufdeck-Ereignis VOR dem Verschieben; löscht Atta sie, kommt sie nie auf die Hand (die 2 Karten werden trotzdem
         // gezogen). Beim Fehlschlag löscht der Effekt die Karte selbst — dort greift Atta nicht.
-        const _ereignis = await engine.aufdeckEreignis(pi, [cardName], { source: CARD_NAME, zone: 'deck' });
-        if (!_ereignis.geloescht.includes(cardName) && !(await engine.suchkarteAbgefangen(pi, cardName))) {   // Cybug BEE
+        // Siege & Co.: „cannot add cards from their deck … to their hand" — die Karte bleibt im Deck, gezogen wird trotzdem.
+        const gesperrt = engine._isSearchBlocked(pi, {}, 'deck');
+        const _ereignis = gesperrt ? { geloescht: [] } : await engine.aufdeckEreignis(pi, [cardName], { source: CARD_NAME, zone: 'deck' });
+        if (!gesperrt && !_ereignis.geloescht.includes(cardName) && !(await engine.suchkarteAbgefangen(pi, cardName))) {   // Cybug BEE
           const taken = await engine.takeFromPile(pi, 'deck', cardName, { source: CARD_NAME });
           if (!taken) return;
           engine._pileFlight(pi, taken.name, 'deck', 'hand',
