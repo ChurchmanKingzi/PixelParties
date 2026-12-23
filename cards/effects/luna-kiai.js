@@ -75,34 +75,42 @@ function brennendeZiele(engine) {
   for (const inst of engine.cardInstances) if (inst.zone === 'support' && !inst.faceDown && inst.counters?.burned) n++;
   return n;
 }
+// Heat Wave (`cpuMeta.brandFlaeche`) trifft schon Verbrannte mit 150 und verschont nur seinen Wirker. Solange das Deck noch Heat Waves hat, kostet ein
+// eigener Brand also — außer am voraussichtlichen Wirker (höchste Destruction Magic, `brandFlaechenWirker`). Spielgestalter 23.12.2026: „im Moment der
+// Auslösung sollten möglichst viele eigene Ziele gerade NICHT verbrannt sein"; Kiai zu beschwören ist nicht das Hauptziel des Decks.
+const HEAT_KOSTEN_HAND = 30;   // je Brand-Flächen-Spell auf der Hand (höchstens zwei gezählt)
+const HEAT_KOSTEN_DECK = 10;   // nur noch im Deck
+function heatWaveKosten(engine, pi, heroIdx) {
+  const BC = require('./_brand-cpu');
+  const v = BC.brandFlaechenVorrat(engine, pi);
+  if (v.hand + v.deck === 0) return 0;
+  if (BC.brandFlaechenWirker(engine, pi).includes(heroIdx)) return 0;
+  return v.hand > 0 ? HEAT_KOSTEN_HAND * Math.min(2, v.hand) : HEAT_KOSTEN_DECK;
+}
 function kiaiBrandWert(engine, pi, helpers) {
   const gs = engine.gs;
   const ps = gs.players[pi];
   if (!ps) return 0;
+  const BC = require('./_brand-cpu');
   const eigene = liveOwnHeroes(gs, pi, engine);
   const brennbar = eigene.filter(({ hero }) => heroCanBeBurned(hero, engine, pi));
   if (brennbar.length === 0) return 0;
   const { loadCardEffect } = require('./_loader');
   const kontrolliert = (inst) => (inst.controller ?? inst.owner) === pi;
-  const kiaiAufBrett = engine.cardInstances.some(i => i.zone === 'support' && !i.faceDown && i.name === CARD_NAME && kontrolliert(i));
-  // Tod-Check am robustesten Kandidaten: ohne Kiai auf dem Brett lohnt kein Dauerbrand, wenn jeder brennbare Held nur noch zwei Ticks hält.
-  const ziel = brennbar.slice().sort((a, b) => b.hero.hp - a.hero.hp)[0];
+  const kiaiAufBrett = BC.eigenerBrandNeutral(engine, pi);
+  // Das Ziel, das die Zielwahl nimmt (höchster Selbst-Wert, `cpuStatusSelfValueInHand`: der Heat-Wave-Wirker zuerst).
+  const selbstWert = (x) => module.exports.cpuStatusSelfValueInHand('burned', { engine, owner: pi, hero: x.hero, heroIdx: x.heroIdx });
+  const ziel = brennbar.slice().sort((a, b) => selbstWert(b) - selbstWert(a) || b.hero.hp - a.hero.hp)[0];
+  // Ohne Kiai auf dem Brett kein Dauerbrand auf einen Helden, der nur noch zwei Ticks hält.
   if (!kiaiAufBrett && ziel.hero.hp <= 2 * 60) return 0;
   let wert = 0;
   if (kiaiAufBrett) wert += 20;
-  // Luna Pele (oder eine andere Brand-Zieh-Quelle des Helden): noch Ladungen in diesem Zug → 1 Karte.
-  try {
-    const { usesLeft } = require('./_charges');
-    for (const { hero } of eigene) {
-      const sc = loadCardEffect(hero.name);
-      if (sc?.chargeKey === 'lunaBurnDraw' && usesLeft(hero, gs, { key: sc.chargeKey, max: sc.chargesPerTurn || 4 }) > 0) { wert += 20; break; }
-    }
-  } catch { /* ohne Ladungsstand kein Zuschlag */ }
-  // „Alle verbrannt" → Kiai aus der Hand als zusätzliche Action (die vorgezeigte Kopie bleibt auf der Hand).
-  const vorher = eigene.every(({ hero }) => !!hero.statuses?.burned);
-  if (!vorher && brennbar.length === eigene.filter(({ hero }) => !hero.statuses?.burned).length && brennbar.length === 1) {
+  if (BC.brandZiehenRest(engine, pi) > 0) wert += 20;   // Luna Pele zieht noch
+  // „Alle verbrannt" → Kiai aus der Hand als zusätzliche Action (Nebensache, nicht der Plan des Decks).
+  const unverbrannt = eigene.filter(({ hero }) => !hero.statuses?.burned).length;
+  if (unverbrannt === 1 && brennbar.length === 1) {
     const beschwoerbar = typeof helpers?.kreaturBeschwoerbar === 'function' ? helpers.kreaturBeschwoerbar(engine, pi, CARD_NAME) : true;
-    if (beschwoerbar) wert += 40;
+    if (beschwoerbar) wert += 10;
   }
   // Brand-Zähler-Karten: Heart of the Mountain (Hand), Candlestick Squire (Brett: einmal je Zug ziehen; Hand: braucht ein Brandziel).
   const n = brennendeZiele(engine);
@@ -119,7 +127,7 @@ function kiaiBrandWert(engine, pi, helpers) {
   const negativ = require('./_hooks').getNegativeStatuses();
   const statusFrei = eigene.every(({ hero }) => !negativ.some(k => hero.statuses?.[k]));
   if (statusFrei && (ps.hand || []).some(c => BRAND_STATUS_KARTEN.includes(c))) wert += 8;
-  return wert;
+  return wert - heatWaveKosten(engine, pi, ziel.heroIdx);
 }
 
 module.exports = {
@@ -331,9 +339,11 @@ module.exports = {
       if (!h.statuses?.burned) otherUnburned++;
     }
     // Burning this Hero completes the all-burned combo → free summons.
-    if (otherUnburned === 0) return 120;
-    // One step from completing — strong pull.
-    if (otherUnburned === 1) return 70;
-    return 40;
+    let wert = otherUnburned === 0 ? 120 : otherUnburned === 1 ? 70 : 40;
+    // Heat Wave (Brand-Deck): ein eigener Brand kostet 150 beim nächsten Heat Wave — außer am Wirker. Den Wirker also zuerst verbrennen.
+    let hi = ctx.heroIdx;
+    if (hi == null) hi = (ps.heroes || []).indexOf(candidateHero);
+    if (hi >= 0) wert -= 2 * heatWaveKosten(engine, owner, hi);
+    return wert;
   },
 };
