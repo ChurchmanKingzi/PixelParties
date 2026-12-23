@@ -15,6 +15,7 @@
 //     Der Kartentext sagt „chooses" → die Engine bietet sie nur bei einer echten WAHL an, nie bei einem Treffer ohne Wahl (`_waehltZielKarte`). Wurde die Karte schon in ① abgefangen
 //     (`_currentEffectSource.chosenHeroHandled`), fragt ② nicht noch einmal.
 //  • Bedingung: die Quelle gehört einem GEGNER, und sie wählt einen Helden, den DIESER Gegner kontrolliert (Kontrolle statt Brettseite: ein von mir geklauter Held zählt für mich nicht).
+//    Auch ein BESIEGTER eigener Held zählt (Wiederbelebung), dann ohne Schaden; Heldenwahl als Kosten (`heroChoiceIsCost`) nicht (Spielgestalter 23.12.2026).
 //    Wählt der Gegner mit Heilung/Buff einen EIGENEN Helden → Party Crasher; wählt er einen von mir kontrollierten Helden → nicht (Challenge/Dodge/Cloak sind dafür da).
 //  • Wirker = ein Held, der die Attack nutzen kann (Fighting 3 — Engine-Prüfung der Hand-Reaktion, der Hub fragt bei mehreren). „The attacker" = dieser Held: sein ATK-Wert zum Zeitpunkt der Reaktion.
 //  • Wirkung: die Karte/der Effekt wird GANZ negiert (`negatesWholeCard`, Rückgabe `effectNegated: true` — wie Invisibility Cloak); statt dessen bekommt der gewählte Held (bei mehreren gewählten eigenen
@@ -35,10 +36,10 @@ const CARD_NAME = 'Party Crasher';
 /** Besitzer/Kontrolleur der Quelle (Spielerindex) oder -1. */
 const quellBesitzer = (src) => src?.controller ?? src?.owner ?? -1;
 
-/** Gewählte Helden, die ihr Wähler (die Quelle) selbst kontrolliert und die noch leben. */
+/** Gewählte Helden, die ihr Wähler (die Quelle) selbst kontrolliert — auch besiegte (Golden Ankh, Reincarnation …: negiert wird die Karte, der Schaden entfällt; Spielgestalter 23.12.2026). */
 function eigeneHeldenDesWaehlers(engine, targetedHeroes, waehler) {
   return (targetedHeroes || []).filter(t => t?.type === 'hero'
-    && (engine.gs.players[t.owner]?.heroes?.[t.heroIdx]?.hp || 0) > 0
+    && !!engine.gs.players[t.owner]?.heroes?.[t.heroIdx]?.name
     && engine.kontrolleurVonHeld(t.owner, t.heroIdx) === waehler);
 }
 
@@ -131,7 +132,10 @@ module.exports = {
   reagiertAufWahl: true,
   spellVisual: { impact: { type: 'quick_slash' }, impactMs: 260 },   // wird die Reaktion selbst negiert, spielt die Engine dieses Bild
 
-  postTargetCondition(gs, pi, engine, targetedHeroes, sourceCard) {
+  postTargetBesiegte: true,          // auch die Wahl eines besiegten eigenen Helden
+
+  postTargetCondition(gs, pi, engine, targetedHeroes, sourceCard, info) {
+    if (info?.heroChoiceIsCost) return false;                                                        // Kosten sind keine Wahl des Effekts (wie Angry Cheese im Kettenfenster)
     const waehler = quellBesitzer(sourceCard);
     if (engine._currentEffectSource?.chosenHeroHandled) return false;                                // schon im Kettenfenster ① abgefangen
     if (waehler < 0 || waehler === pi || !engine.opponentsOf(pi).includes(waehler)) return false;   // „your opponent"

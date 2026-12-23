@@ -203,7 +203,7 @@ module.exports = {
           engine.log('pythia_save_failed', { player: engine.gs.players[pi]?.username, sacrificed: opfer.cardName, reason: 'heal_reversed' });
           return false;
         }
-        if ((inst.counters.currentHp ?? maxHp) < maxHp) inst.counters.currentHp = maxHp;   // engine-direkt-ok: Selbstwirkung der Kreatur („fully heal its HP instead"); das Opfer ist das Tor — nur bei gesperrter Heilung, nicht bei Umkehr
+        if ((inst.counters.currentHp ?? maxHp) < maxHp) inst.counters.currentHp = 1;   // engine-direkt-ok: Selbstwirkung der Kreatur; das Opfer ist das Tor. Heilung gesperrt (Stinky Stables u. a.): die Rettung gilt trotzdem, mit 1 HP wie bei Guardian Angel (Spielgestalter 23.12.2026)
       }
       delete inst.counters._dyingThisBatch;
       zeigeFlammen(engine, { kind: 'creature', inst }, 'save', 1000);

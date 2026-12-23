@@ -162,8 +162,11 @@ async function nimmBeute(engine, pi, hs, heroIdx, nutzer) {
     nachOwner: hs, nachHeroIdx: heroIdx,
   });
   await engine._delay(SNATCH_VOR_MS);
-  const ergebnis = await engine.actionTransferAttachment(noch, hs, heroIdx, slot, { sourceName: CARD_NAME, anleger: pi });
-  if (ergebnis?.success) engine._broadcastEvent('play_zone_animation', { type: 'loot_stow', owner: hs, heroIdx, zoneSlot: -1, duration: 600 });
+  const ergebnis = await engine.actionTransferAttachment(noch, hs, heroIdx, slot, { sourceName: CARD_NAME, anleger: pi, kontrolleFuer: pi });   // `kontrolleFuer`: Mind Control bindet den Nutzer an seinen aktuellen Beherrscher
+  if (ergebnis?.success) {
+    engine.beuteSchweigt?.(noch);   // die Beute reagiert nicht auf denselben Schlag (Spielgestalter 23.12.2026)
+    engine._broadcastEvent('play_zone_animation', { type: 'loot_stow', owner: hs, heroIdx, zoneSlot: -1, duration: 600 });
+  }
   engine.log(ergebnis?.success ? 'loot_the_princess' : 'loot_the_princess_blocked', {
     player: ps.username, card: name, fromHero: vonHeld?.name || '?', toHero: nutzer.name,
     opponent: gs.players[engine.kontrolleurVonHeld(vonSeite, vonHeldIdx)]?.username || null,

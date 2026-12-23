@@ -61,7 +61,7 @@ module.exports = {
 
       // Magic Arts-Stufe des Helden ueber den Engine-Helfer (W24a, N1-15): zaehlt auch Abilities in Support Zones (Xal), Performance-Joker und die
       // Negations-Blankung — vorher eine eigene Zaehlung nur ueber die Ability Zones.
-      const maLevel = engine.effectiveSchoolLevelForCaster('Magic Arts', pi, hi, seite);
+      const maLevel = engine.skalierStufe('Magic Arts', pi, hi, seite);
 
       if (maLevel >= spellLevel) return true;
     }

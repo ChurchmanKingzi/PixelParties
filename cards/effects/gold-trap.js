@@ -160,7 +160,7 @@ module.exports = {
  * via `actionAddCardToHand`.
  */
 async function _bounceCreatureToHand(engine, inst, trapperIdx) {
-  const fromOwner   = inst.owner;
+  const fromOwner   = engine.physicalSide(inst);   // Brettseite: Elusive Hind & Co. liegen nicht auf der Seite ihres Besitzers
   const fromHeroIdx = inst.heroIdx;
   const fromSlot    = inst.zoneSlot;
   const cardName    = inst.name;

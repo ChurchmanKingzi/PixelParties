@@ -286,6 +286,7 @@ module.exports = {
 
   hooks: {
     onPlay: async (ctx) => {
+      if (ctx._isMove) return;   // Umhängen (Loot the Princess, Inheritance Ceremony): die Karte liegt schon am neuen Wirt, `attachmentMovedToHost` setzt den Status
       const engine = ctx._engine;
       const gs = engine.gs;
       const pi = ctx.cardOwner;

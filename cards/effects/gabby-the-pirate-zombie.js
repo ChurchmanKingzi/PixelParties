@@ -160,6 +160,9 @@ module.exports = {
       if (!ps || !engine._rxQuelleFuer(ps, CARD_NAME)) return;
       if (engine._handPlayLockedFor && engine._handPlayLockedFor(ps, CARD_NAME)) return;   // Hand-Spielsperre
 
+      // Einmal je Tod (Quetzahuitl zieht die Frage vor; eine zweite Kopie fragt nicht noch einmal).
+      if (gefallen._zombieGefragt === engine.koStand(gefallen)) return;
+      gefallen._zombieGefragt = engine.koStand(gefallen);
       const antwort = await engine.promptGeneric(pi, {
         type: 'confirm', title: CARD_NAME, showCard: CARD_NAME,
         message: `${BASIS} would be defeated! Play ${CARD_NAME} from your hand on top of her to fully heal her instead?`,

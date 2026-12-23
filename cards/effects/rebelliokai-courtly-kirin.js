@@ -279,7 +279,7 @@ module.exports = {
     // chain properly.
     const summonResult = await engine.summonCreatureWithHooks(
       CARD_NAME, dest.owner, dest.heroIdx, dest.slotIdx,
-      { source: `${CARD_NAME} reaction`, controller: pi, summonWindow: false },   // Glied der Kette: ihr Fenster lief schon;   // Kontrolle statt Seite (Styx 28.9.): Feldseite + Kontrolleur
+      { source: `${CARD_NAME} reaction`, controller: pi, summonWindow: false, alsReaction: true },   // Glied der Kette: ihr Fenster lief schon;   // Kontrolle statt Seite (Styx 28.9.): Feldseite + Kontrolleur
     );
     if (!summonResult) {
       fallbackDiscard();

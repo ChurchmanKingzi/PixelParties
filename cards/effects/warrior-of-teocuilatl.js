@@ -222,6 +222,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       if (ctx.card?.zone !== 'support') return;
       if (ctx.cancelled) return;
+      if (ctx.isSacrifice) return;         // ein Opfer (Kosten) ist kein Effekt, der sich negieren lässt — wie Elusive Hind, Cool Rescuer Monia
 
       const uhren = D.clocksWithCounters(engine);
       if (uhren.length === 0) return;      // keine Counter -> kein Trigger

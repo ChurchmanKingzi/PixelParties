@@ -90,7 +90,7 @@ module.exports = {
     if (!ps) return { cancelled: true };
 
     // „until the end of your opponent's next turn"
-    const expiresAtTurn = (gs.turn || 0) + 2;
+    const expiresAtTurn = (gs.turn || 0) + (gs.activePlayer === pi ? 2 : 3);   // im Zug des Gegners gespielt: sein NÄCHSTER Zug ist erst der übernächste
     const expiresForPlayer = pi;
 
     // ★ W16a (Al, Welle 16 Frage 1: „Ja"): Hand-Reaktionen (Post-Target) über alle Kreaturen, die der Himmel negieren würde (ohne „Cute"):

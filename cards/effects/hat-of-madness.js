@@ -2,11 +2,16 @@
 //  CARD EFFECT: „Hat of Madness"
 //  Artifact / EQUIPMENT (Kosten 6, PP MSGB)
 //
-//  „Whenever the equipped Hero performs an Action, its controller must
-//   add a card from their hand to their opponent's hand."
+//  „Whenever the equipped Hero uses an Attack or Spell or summons a
+//   Creature, its controller must add a card from their hand to their
+//   opponent's hand."  (Text seit 23.12.2026; vorher „performs an Action")
 //
-//  (Kosten standen bis v952 bei 10 — Als Anpassung 12.9., in
-//   cards.json.)
+//  ★ Spielgestalter 23.12.2026: greift bei ALLEN Reactions — auch bei
+//    denen, die sich im eigenen Hook aus der Hand spielen (Unwanted
+//    Audience, Divine Gift of Time/the Guardian, Dive Down, Jump in the
+//    River; sie melden sich mit `engine._rxAufgeloest`), und bei
+//    Reaction-Creatures, ob „as an additional Action" oder nicht
+//    (`summonCreatureWithHooks`: `alsZusatzaktion` / `alsReaction`).
 //
 //  BAUART
 //  ──────
@@ -15,17 +20,11 @@
 //    Trigger und hoert aus der Support Zone (Muster Explosivo's Sword,
 //    Blade of the Swamp Witch).
 //
-//  • ★ WAS IST EINE „ACTION"? Der Hook `onAnyActionResolved` feuert in
-//    JEDEM Aktionspfad — auch fuer Artefakte, Potions und kostenlose
-//    Ability-Aktivierungen, die eben KEINE Aktion sind. Das Sieb dafuer
-//    gibt es in der Engine bereits: `_bleedTriggersForAction`, die
-//    Auslegung hinter Als Bleed-Regeln (3./4.9.) — Attack, Spell,
-//    Creature (auch als Zusatz-, Inherent- oder Freiaktion), der
-//    Heldeneffekt und die Ability MIT Aktionskosten. Genau diese Menge
-//    ist gemeint, deshalb wird sie hier WIEDERVERWENDET statt
-//    nachgebaut: „was blutet, ist eine Handlung". Kostenlose
-//    Heldeneffekte (Elana) erreichen diesen Hook ohnehin nie — sie
-//    laufen an ihm vorbei direkt in den Bleed-Pfad.
+//  • Auslöser sind genau Attack, Spell und Creature (auch als Zusatz-,
+//    Inherent- oder Freiaktion), nicht mehr Heldeneffekt oder Ability
+//    MIT Aktionskosten (die galten nur unter dem alten Text „performs
+//    an Action"). `onAnyActionResolved` feuert auch fuer Artefakte,
+//    Potions und Abilities — darum das Sieb auf `actionType`.
 //
 //  • „its controller" ist der Spieler, der den Helden kontrolliert —
 //    also der Handelnde. Bei einer an einen GEGNERISCHEN Helden
@@ -69,11 +68,8 @@ module.exports = {
       if ((ctx.heroOwner ?? ctx.playerIdx) !== brett) return;
       if (ctx.heroIdx !== ich.heroIdx) return;
 
-      // Nur echte Aktionen (siehe Kopf) — dieselbe Auslegung wie Bleed.
-      const istAktion = typeof engine._bleedTriggersForAction === 'function'
-        ? engine._bleedTriggersForAction(ctx)
-        : ['attack', 'spell', 'creature'].includes(String(ctx.actionType || ''));
-      if (!istAktion) return;
+      if (ctx.platzieren) return;                                                       // „place" ist weder Aktion noch Beschwörung DURCH den Helden
+      if (!['attack', 'spell', 'creature'].includes(String(ctx.actionType || ''))) return;   // siehe Kopf
 
       const ps = gs.players[seite];
       const oi = engine.opponentOf(seite);

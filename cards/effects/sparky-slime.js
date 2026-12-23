@@ -61,7 +61,7 @@ module.exports = {
         // Zugende-Abbau ausgenommen (`permanent`). Gegnerische Helden enden wie bisher an SEINEM Zugende.
         const eigeneSpalte = target.owner === ctx.cardOwner;
         await engine.addHeroStatus(target.owner, target.heroIdx, 'negated', {
-          appliedBy: ctx.cardOwner,
+          appliedBy: ctx.cardOwner, sourceName: ctx.cardName,
           animationType: 'electric_strike',
           ...(eigeneSpalte ? { permanent: true, expiresAtTurn: engine.gs.turn + 2, expiresForPlayer: ctx.cardOwner, fristBeginn: true } : {}),
         });

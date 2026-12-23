@@ -124,7 +124,7 @@ async function reagiere(ctx) {
   engine.rxNimm(ps, q);
   const res = await engine.summonCreatureWithHooks(
     CARD_NAME, feld, dest.heroIdx, dest.slotIdx,
-    { source: CARD_NAME, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), summonWindow: true, ...(feld !== pi ? { controller: pi } : {}) },
+    { source: CARD_NAME, alsReaction: true, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), summonWindow: true, ...(feld !== pi ? { controller: pi } : {}) },
   );
   if (res?.negated) return;   // negiert (Off Duty & co.): Karte ist schon geroutet, KEIN Zuschlag
   if (!res?.inst) { engine.handZugangSync(ps, CARD_NAME, { von: 'rueckgabe', ohneInstanz: true }); return; }

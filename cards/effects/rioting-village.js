@@ -104,6 +104,9 @@ async function rueckstoss(engine, inst, src, gefallen) {
   // ★ W59a (Al, 22.10.2026): ein Held mit Diver Helmet ist von Areas ausgenommen — kein Rueckstoss (und keine Verdopplung, s. `_atkAuraFaktor`).
   if (engine.heldIstVonAreasAusgenommen(pi, hi)) return;
 
+  // Spielgestalter 23.12.2026: ein Hero unter der Kontrolle von Little Lyta („takes no damage from any sources"; ebenso Deepsea Succubus) nimmt auch den Rueckstoss nicht.
+  if (engine.heldNichtBesiegbar?.(angreifer)) return;
+
   const rueckstoss = Math.ceil(gefallen / 2);
   engine._rvRecoilTiefe = 1;
   try {

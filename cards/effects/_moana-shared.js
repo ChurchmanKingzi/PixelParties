@@ -171,6 +171,17 @@ function alsCreature(engine, inst, stand = {}) {
   delete c._moanaSchlaf;
 }
 
+/**
+ * Kartendaten, mit denen eine von „Ushabti of the Great Pharaoh" eingelagerte Karte beschworen wird: eine echte Creature wie gedruckt; ein Artifact/Spell, das nur durch Moana eine
+ * Creature war, als Creature ohne Level — solange Moanas Effekt wirkt, sonst null (dann ist es keine Creature mehr und bleibt liegen).
+ */
+function ushabtiKartendaten(engine, inst) {
+  const cd = engine._getCardDB()[inst?.name];
+  if (!cd || hasCardType(cd, 'Creature')) return cd || null;
+  if (!istEquipOderAnhaengsel(cd) || !moanaAktiv(engine)) return null;
+  return { ...cd, cardType: 'Creature', hp: CREATURE_HP, level: 0, cost: 0, spellSchool1: null, spellSchool2: null };
+}
+
 /** Schlafende Creatures erwachen mit ihrem gemerkten Stand (keine Beschwörung, keine Haken). */
 function erwecken(engine) {
   const liste = zuErwecken(engine);
@@ -231,4 +242,4 @@ function anmelden(engine) {
   engine.queuePostChainAction(fn);
 }
 
-module.exports = { MOANA, MAX_PRO_ZUG, istEquipOderAnhaengsel, moanaAktiv, restImZug, neueKarteDarf, anlegeZonenZahl, anlegePlaetze, moanaInselOffen, zuVerwandeln, zurueckverwandeln, alsCreature, zuErwecken, erwecken, zuRaeumen, raeumen, anmelden };
+module.exports = { MOANA, MAX_PRO_ZUG, istEquipOderAnhaengsel, ushabtiKartendaten, moanaAktiv, restImZug, neueKarteDarf, anlegeZonenZahl, anlegePlaetze, moanaInselOffen, zuVerwandeln, zurueckverwandeln, alsCreature, zuErwecken, erwecken, zuRaeumen, raeumen, anmelden };

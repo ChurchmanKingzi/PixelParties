@@ -132,7 +132,7 @@ module.exports = {
       // turn is two half-turns away (opponent's turn, then back to caster).
       // Using gs.turn + 2 matches Divine Gift of the Guardian's pattern and
       // ensures the damage-immunity buff ends exactly when the stun does.
-      const expiresAtTurn = gs.turn + 2;
+      const expiresAtTurn = gs.activePlayer === pi ? gs.turn + 2 : gs.turn + 1;   // im Zug des Gegners gewirkt (Magic Mirror): die Zugnummer verschiebt sich um eins
       const expiresForPlayer = pi;
 
       // W71b (Al, 25.10.2026): das Schutzfenster der Kreaturen (Cool Rescuer Monia & Co.) öffnet VORAB für alle Kreaturen — sonst wäre Monias Held schon betäubt, bevor die erste Kreatur dran ist.

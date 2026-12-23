@@ -60776,7 +60776,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           // the live aura state per side via `chillyDogActiveSides`.
           const _abZoneSide = isOpp ? oppIdx : myIdx;
           const _chillyDogLiftsAbZone = !!(gameState.chillyDogActiveSides || [])[_abZoneSide];
-          const isFrozenOrStunned = (hero?.statuses?.stunned || hero?.statuses?.webbed)
+          const isFrozenOrStunned = (hero?.statuses?.stunned || (hero?.statuses?.webbed && !hero.statuses.webbed.abilitiesFrei))
             || (hero?.statuses?.frozen && !_chillyDogLiftsAbZone)
             || (!!hero?.statuses?.negated && (!(hero.statuses.negated._byWeakeningCrystal || hero.statuses.negated._fromAttachment || hero.statuses.negated.effectOnly) || !!hero.statuses.negated.abilitiesNegated));   // S1: Stowaway negiert die Abilities des Wirts -> Zonen ausgegraut; W4a: auch harte Standardform
           const abilityAttachActive2 = !isOpp && gameState.effectPrompt?.type === 'abilityAttach' && gameState.effectPrompt?.ownerIdx === myIdx;
@@ -63620,13 +63620,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 const handLevelOffset = Math.min(persistent + transient + dynamic, 0);
                 const handCardData = CARDS_BY_NAME[item.card];
                 // Mana Absorbing Crystal — while a copy is in our hand,
-                // every Spell's level reads +1. Hand-wide boost (not
+                // every Spell's level reads +1 per copy. Hand-wide boost (not
                 // per-index), so it stacks on top of any per-card
                 // reduction map above.
                 const manaCrystalBoost =
                   handCardData?.cardType === 'Spell'
-                  && (me.hand || []).includes('Mana Absorbing Crystal')
-                  ? 1 : 0;
+                  ? (me.hand || []).filter(n => n === 'Mana Absorbing Crystal').length : 0;
                 // Floor at 0 — Sparkfly Queen's −3 transient offset on a
                 // Lv1/Lv2 stolen card would otherwise read as "Lv-2" /
                 // "Lv-1". Level requirements never go below 0 in this
@@ -63680,7 +63679,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   const lvFarbe = handEffectiveLevel > (handCardData?.level ?? 0) ? '#fe5154' : '#75f091';
                   handNotes.push({ color: lvFarbe, text: `Level ${handEffectiveLevel} in your hand (printed ${handCardData?.level}).` });
                   if (handLevelIsHeroFiltered) handNotes.push({ color: lvFarbe, text: `Reduced level only applies when ${me.heroes?.[handLevelHostHeroIdx]?.name || 'the corresponding Hero'} plays this card.` });
-                  if (manaCrystalBoost) handNotes.push({ color: '#fe5154', text: 'Mana Absorbing Crystal in your hand: Spells read +1 level.' });
+                  if (manaCrystalBoost) handNotes.push({ color: '#fe5154', text: `Mana Absorbing Crystal in your hand: Spells read +${manaCrystalBoost} level${manaCrystalBoost > 1 ? 's' : ''}.` });
                 }
                 // Ancient Guardian Statue: die Karte zählt als zusätzliche Aktion, solange die Statue wirkt und die Stufe 0 ist.
                 if ((me.handZusatzaktion || {})[item.origIdx]) handNotes.push({ color: '#75f091', text: 'Counts as an additional Action while Ancient Guardian Statue stays on the board (Level 0).' });

@@ -565,10 +565,25 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   return true;
 }
 
+/** Marken der laufenden Auflösung (`doPlaySpell`), die ein Nachguss nicht anfassen darf. */
+const MARKEN_AUSSEN = ['_spellNegatedByEffect', '_negationWhole', '_spellCancelled', '_spellPlacedOnBoard', '_spellReturnToHand', '_spellFreeAction'];
+
 module.exports = {
   activeIn: ['ability'],
 
   hooks: {
+    /**
+     * Auch ein negierter Spell ist ein benutzter Spell (Spielgestalter 23.12.2026). Der Nachguss räumt am Ende die Negations-Marken ab — die des äußeren, noch nicht
+     * abgeschlossenen Spells werden darum beiseitegelegt und danach wieder gesetzt.
+     */
+    afterSpellPrevented: async (ctx) => {
+      const gs = ctx._engine.gs;
+      const aussen = MARKEN_AUSSEN.map(k => [k, gs[k]]);
+      for (const [k] of aussen) delete gs[k];
+      try { await module.exports.hooks.afterSpellResolved(ctx); }
+      finally { for (const [k, v] of aussen) { if (v === undefined) delete gs[k]; else gs[k] = v; } }
+    },
+
     afterSpellResolved: async (ctx) => {
       const engine = ctx._engine;
       const gs = engine.gs;
@@ -588,7 +603,6 @@ module.exports = {
       // Styx 28.9.: „dieser Held" = gleiche Brettseite; ein uebernommener
       // Held mit gleichem Index ist ein anderer.
       if ((ctx.heroOwner ?? pi) !== (ctx.cardHeroOwner ?? pi)) return;
-      if (gs._spellNegatedByEffect) return;
 
       // Action Phase restriction — Learning only triggers off Spells
       // cast in the player's own Action Phase (currentPhase === 3).

@@ -47,7 +47,7 @@ test('postTargetCondition: nur wenn der GEGNER einen EIGENEN Helden wählt', () 
   assert.equal(S.postTargetCondition(t.gs, 1, t.e, [wahl(t.gs, 1, 0)], quelle('Healing Melody', 1)), false, 'eigene Quelle');
   assert.equal(S.postTargetCondition(t.gs, 1, t.e, [], quelle('Healing Melody')), false, 'kein Ziel');
   t.gs.players[0].heroes[1].hp = 0;
-  assert.equal(S.postTargetCondition(t.gs, 1, t.e, [wahl(t.gs, 0, 1)], quelle('Healing Melody')), false, 'gefallener Held zählt nicht');
+  assert.equal(S.postTargetCondition(t.gs, 1, t.e, [wahl(t.gs, 0, 1)], quelle('Healing Melody')), true, 'auch die Wahl eines besiegten Helden zählt (Spielgestalter 23.12.2026)');
 });
 
 test('postTargetCondition: ein vom Gegner geklauter Held zählt für den Kontrolleur', () => {

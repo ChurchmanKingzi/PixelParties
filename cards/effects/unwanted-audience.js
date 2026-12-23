@@ -188,12 +188,8 @@ module.exports = {
         owner: pi, cardName: CARD_NAME,
         from: q.ausVorrat ? 'creation' : 'hand', to: 'discard',
         fromHandIdx: removeIdx,
-        // Einsatz-Beleg: derselbe Fall wie Jump in the River — die
-        // Karte spielt sich im eigenen Reaktions-Hook aus der Hand,
-        // also feuert afterSpellResolved nicht und ohne Marker bliebe
-        // sie im Report bei 0 Einsätzen. 'sole' zwingend, weil `true`
-        // Spell/Attack bewusst überspringt.
-        asPlay: 'sole',
+        // Einsatz-Beleg: gezählt wird über `afterSpellResolved`, das der Abschluss (`_rxAufgeloest` unten) feuert.
+        asPlay: true,
       });
 
       // Die Instanz BLEIBT getrackt (sie wird zum Ablage-Lauscher): aus dem Vorrat nur splicen, nicht abraeumen.
@@ -261,6 +257,9 @@ module.exports = {
 
       if (chainResult.negated) {
         engine.log('unwanted_audience_negated', { player: ps.username });
+      } else if (!chainResult.fizzled) {
+        // Abschluss wie jede andere Reaction (Hat of Madness, The Stormblade … — Spielgestalter 23.12.2026: bei ALLEN Reactions)
+        await engine._rxAufgeloest(ps, CARD_NAME, wirkerPlan.casterIdx, { heroOwner: wirkerPlan.casterSeite });
       }
       engine.sync();
     },

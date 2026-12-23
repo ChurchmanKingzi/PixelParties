@@ -50,6 +50,8 @@
 
 const { attachmentHostsFor, pickAttachmentHost, placeAttachment, anhaengselStatusHooks } = require('./_attachment-shared');
 
+const { zeitweiseUebernommen } = require('./_hooks');
+
 const CARD_NAME = 'Mind Control';
 const STATUS_NAME = 'mind_controlled';
 const VERLUST_GRENZE = 2;
@@ -58,6 +60,16 @@ const statusHooks = anhaengselStatusHooks(CARD_NAME, STATUS_NAME, { heilenWirftA
 
 function alleSitze(engine) {
   return Array.from({ length: engine.playerCount() }, (_, i) => i);
+}
+
+/**
+ * Wen macht die Karte an einem Wirt der Brettseite `seite` zum Beherrscher? Den Spieler, der sie gespielt hat (`originalOwner`) — nach Loot the Princess den, der den Nutzer beim Umhängen
+ * führte (`_kontrolleFuer`, Spielgestalter 23.12.2026: zeitweise beherrscht → ab jetzt dauerhaft; sonst ändert sich nichts).
+ */
+function beherrscher(engine, inst, seite) {
+  const k = inst.counters?._kontrolleFuer;
+  if (Number.isInteger(k)) return k;
+  return Number.isInteger(inst.originalOwner) ? inst.originalOwner : engine.opponentOf(seite);
 }
 
 /** Die unbesiegten Helden, die `pi` gerade kontrolliert. */
@@ -94,13 +106,14 @@ async function uebernehme(engine, inst) {
   const hero = engine.gs.players[seite]?.heroes?.[hi];
   if (!hero?.name || hero.hp <= 0) return false;
   if (inst.counters?._statusRuht) return false;                              // 18.11.2026: Status-Immunität des Wirts — die Karte ruht, die Kontrolle kommt erst, wenn sie endet
-  const kontrolleur = Number.isInteger(inst.originalOwner) ? inst.originalOwner : engine.opponentOf(seite);
-  if (engine.heroSideOf(seite, hero) === kontrolleur) return false;          // gehört ihm schon (z. B. zweite Kopie): nichts zu übernehmen
+  const kontrolleur = beherrscher(engine, inst, seite);
+  const festigen = zeitweiseUebernommen(hero);
+  if (engine.heroSideOf(seite, hero) === kontrolleur && !festigen) return false;          // gehört ihm schon (z. B. zweite Kopie): nichts zu übernehmen
   if (!inst.counters) inst.counters = {};
   const liste = inst.counters.mcZiele || (inst.counters.mcZiele = {});
   const schluessel = `${seite}:${hi}`;
   liste[schluessel] = { seite, heroIdx: hi, kontrolleur, vorher: Number.isInteger(hero.permaControlBy) ? hero.permaControlBy : null };
-  const ok = await engine.actionTakeHeroPermanently(kontrolleur, seite, hi, { sourceName: CARD_NAME });
+  const ok = await engine.actionTakeHeroPermanently(kontrolleur, seite, hi, { sourceName: CARD_NAME, festigen });
   if (!ok) {
     delete liste[schluessel];
     engine.log('mind_control_failed', { card: CARD_NAME, hero: hero.name });
@@ -127,7 +140,7 @@ async function gibZurueck(engine, inst, seite, heroIdx) {
   if (hero.permaControlBy !== z.kontrolleur) return;                        // inzwischen anders vergeben (Secret Spell Book, anderer Effekt): nicht anfassen
   // Eine zweite Kopie derselben Kontrolleurs am selben Helden hält die Kontrolle weiter.
   const weitere = kopienAufDemBrett(engine).some(c => c !== inst && c.owner === seite && c.heroIdx === heroIdx
-    && (Number.isInteger(c.originalOwner) ? c.originalOwner : engine.opponentOf(seite)) === z.kontrolleur);
+    && beherrscher(engine, c, seite) === z.kontrolleur);
   if (weitere) return;
   await engine.actionReturnHeroControl(seite, heroIdx, { sourceName: CARD_NAME });
   if (z.vorher != null && z.vorher !== z.kontrolleur) {

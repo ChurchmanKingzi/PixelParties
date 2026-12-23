@@ -42,6 +42,11 @@ const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Mana Beacon';
 
+/** Spell, dessen Effekt Pollution Tokens legt. */
+function legtTokens(engine, name) {
+  return engine._getCardDB()[name]?.cardType === 'Spell' && !!loadCardEffect(name)?.placesPollutionTokens;
+}
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -55,13 +60,11 @@ module.exports = {
   spellPlayCondition(gs, pi, engine) {
     const ps = gs.players[pi];
     if (!ps) return false;
-    // Need a card in hand to discard (plus the spell itself, still in hand
-    // while spellPlayCondition runs).
-    if ((ps.hand || []).length < 2) return false;
-    // At least one Pollution Token somewhere on the board — either side.
-    // Permissive without engine (pre-engine-available paths), strict with.
     if (!engine) return true;
-    return countAllPollutionTokens(engine) > 0;
+    // „Discard any number of cards" schließt 0 ein (Spielgestalter 23.12.2026): auch ohne Token oder ohne Abwurfkarte spielbar, solange die Karte etwas bewirken kann —
+    // Karten gegen Tokens tauschen oder danach einen Pollution-Spell wirken.
+    if ((ps.hand || []).length >= 2 && countAllPollutionTokens(engine) > 0) return true;
+    return (ps.hand || []).some(n => n !== CARD_NAME && legtTokens(engine, n));
   },
 
   hooks: {
@@ -74,11 +77,6 @@ module.exports = {
       if (!ps) return;
 
       const totalTokens = countAllPollutionTokens(engine);
-      if (totalTokens === 0) {
-        engine.log('mana_beacon_fizzle', { player: ps.username, reason: 'no_tokens' });
-        gs._spellCancelled = true;
-        return;
-      }
 
       // Eligible hand cards = everything except the spell itself (still in
       // hand during resolution). Track by hand INDEX so duplicate names
@@ -91,24 +89,19 @@ module.exports = {
         }
         eligibleIndices.push(i);
       }
-      if (eligibleIndices.length === 0) {
-        engine.log('mana_beacon_fizzle', { player: ps.username, reason: 'no_hand_cards' });
-        gs._spellCancelled = true;
-        return;
-      }
 
       const maxExchange = Math.min(eligibleIndices.length, totalTokens);
 
       // ── Step 1: handPick — click hand cards to MARK for discard ──
       // Uses the same in-hand click UI as Wheels / Horn / Shard of Chaos:
-      // player marks 1…maxExchange cards, then presses the confirm button.
-      const pickResult = await engine.promptGeneric(pi, {
+      // player marks 0…maxExchange cards, then presses the confirm button.
+      const pickResult = maxExchange === 0 ? { selectedCards: [] } : await engine.promptGeneric(pi, {
         type: 'handPick',
         title: CARD_NAME,
-        description: `Mark 1 to ${maxExchange} cards to discard. You'll then remove that many Pollution Tokens from the board.`,
+        description: `Mark up to ${maxExchange} card${maxExchange === 1 ? '' : 's'} to discard. You'll then remove that many Pollution Tokens from the board.`,
         eligibleIndices,
         maxSelect: maxExchange,
-        minSelect: 1,
+        minSelect: 0,
         confirmLabel: '📡 Discard',
         cancellable: true,
       });
@@ -118,10 +111,6 @@ module.exports = {
       }
 
       const selected = pickResult.selectedCards || [];
-      if (selected.length === 0) {
-        gs._spellCancelled = true;
-        return;
-      }
 
       // Commit discards — sort by hand index descending so the splices don't
       // shift later indices mid-loop.
@@ -229,6 +218,7 @@ module.exports = {
         title: CARD_NAME,
         description: 'You may immediately play a Pollution-placing Spell.',
         allowedCardTypes: ['Spell'],
+        cardNameFilter: (n) => !!loadCardEffect(n)?.placesPollutionTokens,
         skipAbilities: true,
       });
       engine.expireAdditionalAction(ctx.card);

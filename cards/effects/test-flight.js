@@ -65,7 +65,7 @@ function heldPasst(engine, pi, hi, stufe, seite = pi) {
     ? engine._canHeroActivateSurprise(pi, hi, CARD_NAME, { spellInHand: true })
     : engine._canHeroActivateSurprise(seite, hi, CARD_NAME, { spellInHand: true, reaktor: pi });
   if (!darf) return false;
-  return stufe < engine.effectiveSchoolLevelForCaster(SCHOOL, pi, hi, seite);
+  return stufe < engine.skalierStufe(SCHOOL, pi, hi, seite);
 }
 
 module.exports = {

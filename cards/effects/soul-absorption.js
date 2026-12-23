@@ -48,7 +48,7 @@ module.exports = {
     engine._broadcastEvent('play_zone_animation', { type: 'soul_absorb', owner: heroOwner, heroIdx, zoneSlot: -1, duration: BILD_MS });
     await engine._delay(BIS_BLITZ_MS);
     engine.log('soul_absorption', { player: gs.players[pi]?.username, hero: hero.name, owner: gs.players[heroOwner]?.username });
-    await engine.deleteHero(heroOwner, heroIdx, CARD_NAME);
+    await engine.deleteHero(heroOwner, heroIdx, CARD_NAME, { sourceOwner: pi });   // Blessing of the Sun kann die Abilities retten
     engine.sync();
   },
 

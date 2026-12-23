@@ -73,8 +73,13 @@ module.exports = {
       // summon already fired. Skip.
       if (ctx._isMove) return;
 
-      // Skip self-entry (Sandy Blob's own placement).
-      if (entering.id === inst.id) return;
+      // Skip self-entry (Sandy Blob's own placement). Holt ihn der On-Summon-Effekt einer anderen Creature aufs Brett (Soul Shard Khet), wurde dieser aktiviert,
+      // BEVOR der Blob lag: er merkt sich die gerade laufenden Einsatz-Effekte und reagiert auf sie nicht (Spielgestalter 23.12.2026).
+      if (entering.id === inst.id) {
+        inst._vorMirAktiviert = { turn: gs.turn, ids: [...(engine._einsatzLauf || [])] };
+        return;
+      }
+      if (!ctx._slimeRancherDouble && inst._vorMirAktiviert?.turn === gs.turn && inst._vorMirAktiviert.ids.includes(entering.id)) return;
 
       // Only react to own-side Creatures. Use controller (current control)
       // so temporarily-stolen creatures fire the hook for whoever owns
