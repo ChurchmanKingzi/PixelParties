@@ -277,19 +277,19 @@
 },
 "Cardinal Beast Baihu": {
 "name": "Himmelsbestie Baihu",
-"effect": "Diese Kreatur ist unbeeinflusst von allen Karten und Effekten. Du darfst einmal pro Zug ein Ziel wählen, das dein Gegner kontrolliert, und es für 3 Züge betäuben. Ein durch diesen Effekt Betäubtes Ziel erleidet von keiner Quelle Schaden. Wenn du 4 verschiedene \"Himmelsbestie\"-Kreaturen kontrollierst, gewinnst du das Spiel."
+"effect": "Diese Kreatur auf dem Spielfeld ist unbeeinflusst von allen Karten und Effekten. Du darfst einmal pro Zug ein Ziel wählen, das dein Gegner kontrolliert, und es für 3 Züge betäuben. Ein durch diesen Effekt Betäubtes Ziel erleidet von keiner Quelle Schaden. Wenn du 4 verschiedene \"Himmelsbestie\"-Kreaturen kontrollierst, gewinnst du das Spiel."
 },
 "Cardinal Beast Qinglong": {
 "name": "Himmelsbestie Qinglong",
-"effect": "Diese Kreatur ist unbeeinflusst von allen Karten und Effekten. Du darfst einmal pro Zug deinen Gegner nacheinander 3 Ziele wählen lassen, die er kontrolliert. Das erste erleidet 120 Schaden, das zweite 80 und das dritte 40. Wenn du 4 verschiedene \"Himmelsbestie\"-Kreaturen kontrollierst, gewinnst du das Spiel."
+"effect": "Diese Kreatur auf dem Spielfeld ist unbeeinflusst von allen Karten und Effekten. Du darfst einmal pro Zug deinen Gegner nacheinander 3 Ziele wählen lassen, die er kontrolliert. Das erste erleidet 120 Schaden, das zweite 80 und das dritte 40. Wenn du 4 verschiedene \"Himmelsbestie\"-Kreaturen kontrollierst, gewinnst du das Spiel."
 },
 "Cardinal Beast Xuanwu": {
 "name": "Himmelsbestie Xuanwu",
-"effect": "Diese Kreatur ist unbeeinflusst von allen Karten und Effekten. Du darfst einmal pro Zug eine Kreatur mit Level 3 oder niedriger aus deinem Ablagestapel in eine freie Unterstützungszone eines deiner Helden platzieren, aber ihre aktuellen und maximalen LP werden zu 1. Wenn du 4 verschiedene \"Himmelsbestie\"-Kreaturen kontrollierst, gewinnst du das Spiel."
+"effect": "Diese Kreatur auf dem Spielfeld ist unbeeinflusst von allen Karten und Effekten. Du darfst einmal pro Zug eine Kreatur mit Level 3 oder niedriger aus deinem Ablagestapel in eine freie Unterstützungszone eines deiner Helden platzieren, aber ihre aktuellen und maximalen LP werden zu 1. Wenn du 4 verschiedene \"Himmelsbestie\"-Kreaturen kontrollierst, gewinnst du das Spiel."
 },
 "Cardinal Beast Zhuque": {
 "name": "Himmelsbestie Zhuque",
-"effect": "Diese Kreatur ist unbeeinflusst von allen Karten und Effekten. Du darfst einmal pro Zug ein Ziel wählen und es für den Rest des Spiels verbrennen. Ist das gewählte Ziel ein Held, verbrenne auch alle Kreaturen in seinen Unterstützungszonen. Wenn du 4 verschiedene \"Himmelsbestie\"-Kreaturen kontrollierst, gewinnst du das Spiel."
+"effect": "Diese Kreatur auf dem Spielfeld ist unbeeinflusst von allen Karten und Effekten. Du darfst einmal pro Zug ein Ziel wählen und es für den Rest des Spiels verbrennen. Ist das gewählte Ziel ein Held, verbrenne auch alle Kreaturen in seinen Unterstützungszonen. Wenn du 4 verschiedene \"Himmelsbestie\"-Kreaturen kontrollierst, gewinnst du das Spiel."
 },
 "Calamitusk, the Chaorc War Chief": {
 "name": "Calamitusk, der Chaork-Kriegshäuptling",

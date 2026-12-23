@@ -141,13 +141,23 @@ async function duell(engine, cfg) {
         // `cfg.wahrerSchaden` (Clash of Champions: „cannot be … have their damage reduced or negated"): jeder Schlag ist unreduzier- und unnegierbarer Schaden
         // (`actionDealTrueDamage`, Typ 'attack', mit den Erhöhungen einer Attack) statt eines gewöhnlichen Treffers.
         // Spielgestalter 16.12.2026: die Schläge haben keine Zielwahl — Reaktionen auf „is chosen by …“ (Invisibility Cloak, Martyry & Co.) gibt es dabei nicht (`_schlagOhneZielwahl`).
+        // Jeder Schlag trägt sein eigenes Schadensprotokoll mit genau dem einen Ziel (nur während des Treffers): Schadensboni „hits exactly 1 target" lesen es in `beforeDamage`
+        // (Possessed Blade, Warhorse, Zsos'Ssar, Vinepire). Danach steht wieder das leere Protokoll der Karte da.
         const treffer = async (quelle, ziel, betrag) => {
+          const logKarte = gs._spellDamageLog;
+          if (cfg.meldeAttacken) gs._spellDamageLog = [zielVon(ziel.owner === b.side && ziel.heroIdx === b.heroIdx ? b : a)];
           engine._schlagOhneZielwahl = (engine._schlagOhneZielwahl || 0) + 1;
           try {
             return await (cfg.wahrerSchaden
               ? engine.actionDealTrueDamage(quelle, engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx], betrag, { type: 'attack', angriffsBoni: true })
               : engine.dealDamageToTargets(quelle, [ziel], { ...opts, damage: betrag }));
-          } finally { engine._schlagOhneZielwahl = Math.max(0, (engine._schlagOhneZielwahl || 1) - 1) || undefined; }
+          } finally {
+            engine._schlagOhneZielwahl = Math.max(0, (engine._schlagOhneZielwahl || 1) - 1) || undefined;
+            if (cfg.meldeAttacken) {
+              if (logKarte && gs._spellDamageLog?._treffer?.length) (logKarte._treffer || (logKarte._treffer = [])).push(...gs._spellDamageLog._treffer);
+              if (logKarte === undefined) delete gs._spellDamageLog; else gs._spellDamageLog = logKarte;
+            }
+          }
         };
         if (lebt(held(engine, b))) { await schlag(a, ersterA && r === 1, () => treffer(quelleA, zielA, atkA)); aSchlug = true; }
         if (lebt(held(engine, a))) { await schlag(b, ersterB && r === 1, () => treffer(quelleB, zielB, atkB)); bSchlug = true; }

@@ -98,6 +98,17 @@ function canSummonSoulShard(ctx) {
 }
 
 /**
+ * „You can only summon 1 … per turn" gilt ab dem EINTRITT aufs Brett (Engine-Vertrag `beimEintritt`/`eintrittsLimitErreicht`), nicht erst ab dem On-Summon-Effekt:
+ * der kann unterdrückt sein (von Soul Shard Ka negiert geholt, Creepy Clown …). Jeder Shard spreizt das in sein Modul.
+ */
+function soulShardLimit(cardName) {
+  return {
+    beimEintritt(engine, pi) { markSoulShardSummoned(engine.gs, pi, cardName); },
+    eintrittsLimitErreicht(engine, pi) { return wasSoulShardSummonedThisTurn(engine.gs, pi, cardName); },
+  };
+}
+
+/**
  * Count distinct creature NAMES currently in the player's discard pile.
  * Used by Soul Shard Ib's heal scaling. Tokens count too — they're
  * named cards in the pile.
@@ -230,6 +241,7 @@ module.exports = {
   isSoulShard,
   wasSoulShardSummonedThisTurn,
   markSoulShardSummoned,
+  soulShardLimit,
   canSummonSoulShard,
   distinctCreatureNamesInDiscard,
   distinctSoulShardsOnBoard,

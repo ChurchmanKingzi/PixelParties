@@ -51,11 +51,15 @@ function helden(engine, seite) {
 /** Explosion auf einer Seite: Animation, dann Schaden Held fuer Held. */
 async function explodiere(engine, quelle, seite, betrag) {
   const ziele = helden(engine, seite);
-  if (ziele.length === 0) return 0;
+  const bullen = engine.heldKreaturenZiele(seite);   // White Sacrificial Bull zählt als Hero
+  if (ziele.length === 0 && bullen.length === 0) return 0;
   for (const z of ziele) {
     engine._broadcastEvent('play_zone_animation', {
       type: 'explosion', owner: z.physOwner, heroIdx: z.heroIdx, zoneSlot: -1,
     });
+  }
+  for (const b of bullen) {
+    engine._broadcastEvent('play_zone_animation', { type: 'explosion', owner: engine.physicalSide(b), heroIdx: b.heroIdx, zoneSlot: b.zoneSlot });
   }
   await engine._delay(420);
   // ★ v1043 („Interference"): EIN Schlag auf mehrere Ziele —
@@ -64,12 +68,13 @@ async function explodiere(engine, quelle, seite, betrag) {
   // ★ v1392: über die EINE Stelle für Mehrfachtreffer.
   const lebend = ziele.filter(z => { const h = engine.gs.players[z.physOwner]?.heroes?.[z.heroIdx]; return h?.name && h.hp > 0; });
   const treffer = lebend.map(z => ({ type: 'hero', owner: z.physOwner, heroIdx: z.heroIdx, cardName: z.hero.name }));
+  for (const b of bullen) if (b.zone === 'support') treffer.push({ type: 'creature', inst: b, cardInstance: b, owner: engine.physicalSide(b), heroIdx: b.heroIdx, slotIdx: b.zoneSlot, cardName: b.name });
   await engine._checkPostTargetBoardReactions(treffer, quelle, { dealsDamage: true, damageType: 'creature' });   // Rook of Kings [B]: „would affect more than 1 target"
   await engine.dealDamageToTargets(quelle, treffer, {
     damage: betrag, damageType: 'creature', hitDelay: 0, surpriseCheck: false, postTargetCheck: false,
     istFlaeche: true,   // alle Helden einer Seite = echter Flächenschlag: Redirecting Aura (Umleitung) wird gefragt
   });
-  getroffen = lebend.length;
+  getroffen = treffer.length;
   engine.sync();
   return getroffen;
 }

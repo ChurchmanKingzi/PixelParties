@@ -71,11 +71,12 @@ function abgleichen(engine) {
 }
 
 /** Der besiegte Held `target` reißt seinen Partner mit in den Tod. Aufruf: `_runHeroDefeatSequence`, nach `onHeroDefeatFinal`. */
-async function folge(engine, target) {
+async function folge(engine, target, platz = null) {
   const gs = engine.gs;
   if (!gs?.soulmates || !target) return;
-  const owner = engine._findHeroOwner(target);
-  const hi = (gs.players[owner]?.heroes || []).indexOf(target);
+  // `platz`: der Held wurde beim Besiegen GELÖSCHT (Soul Absorption, Soul Transmigration Ritual) und steht nicht mehr auf seinem Platz — besiegt ist er trotzdem.
+  const owner = platz ? platz.owner : engine._findHeroOwner(target);
+  const hi = platz ? platz.heroIdx : (gs.players[owner]?.heroes || []).indexOf(target);
   if (hi < 0) return;
   const partner = partnerVon(gs, owner, hi);
   const ph = partner?.hero;

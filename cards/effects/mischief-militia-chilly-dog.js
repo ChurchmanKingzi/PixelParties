@@ -78,6 +78,7 @@ function _refreshOwnSide(engine, pi) {
 }
 
 module.exports = {
+  moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   activeIn: ['support'],
   // Engine-level opt-in honoured by `_isFrozenSilenceLifted(pi)`. While
   // any face-up Support Zone card on `pi`'s side carries this flag AND

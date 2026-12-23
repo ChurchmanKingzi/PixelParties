@@ -79,7 +79,7 @@ module.exports = {
       // gar nicht erst anbieten, damit keine Abwurfkosten fuer nichts anfallen (A04-cute-10).
       if (engine.nurEinerSchonKontrolliert(pi, TUTOR_TARGET)) return;
       // „You cannot summon …" und die Deck-Sperre lassen die Phoenix nicht aufs Feld: ebenso wenig anbieten.
-      if (ps.summonLocked || !engine.pileOutAllowed(pi, 'deck', { sourceOwner: pi, source: CARD_NAME })) return;
+      if (engine.getSummonBlockedFor(pi, TUTOR_TARGET) || !engine.pileOutAllowed(pi, 'deck', { sourceOwner: pi, source: CARD_NAME })) return;
 
       // Original slot — same Support Zone the Bird died in. Phoenix
       // tries this slot first; safePlaceInSupport falls back to any

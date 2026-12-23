@@ -52,6 +52,14 @@ function verwundeteHelden(engine) {
       });
     }
   }
+  // White Sacrificial Bull zählt als Hero.
+  for (const b of engine.heldKreaturenZiele?.(gs.players.map((_, p) => p)) || []) {
+    const cd = engine.getEffectiveCardData(b);
+    const max = b.counters?.maxHp ?? cd?.hp ?? 0;
+    if ((b.counters?.currentHp ?? max) >= max) continue;
+    const seite = engine.physicalSide(b);
+    ziele.push({ id: `equip-${seite}-${b.heroIdx}-${b.zoneSlot}`, type: 'equip', owner: seite, heroIdx: b.heroIdx, slotIdx: b.zoneSlot, cardName: b.name, cardInstance: b });
+  }
   return ziele;
 }
 
@@ -109,6 +117,17 @@ module.exports = {
       });
       const ziel = ziele.find(t => t.id === (Array.isArray(wahl) ? wahl[0] : wahl));
       if (!ziel) { gs._spellCancelled = true; return; }
+
+      if (ziel.cardInstance) {   // White Sacrificial Bull
+        const bull = ziel.cardInstance;
+        if (bull.zone !== 'support') { gs._spellCancelled = true; return; }
+        engine._broadcastEvent('play_zone_animation', { type: 'sleep_zzz', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: ziel.slotIdx });
+        await engine._delay(500);
+        await engine.actionHealCreature(ctx.card, bull, HEAL);
+        await engine.applyCreatureStatus(bull, 'stunned', { duration: 1, source: CARD_NAME, sourceOwner: pi, appliedBy: pi });
+        engine.sync();
+        return;
+      }
 
       const hero = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
       if (!hero?.name || hero.hp <= 0) { gs._spellCancelled = true; return; }

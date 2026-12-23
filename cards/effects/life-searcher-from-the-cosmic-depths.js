@@ -49,6 +49,7 @@ function totalChangeCountersOnSide(engine, pi) {
 }
 
 module.exports = {
+  shufflesIntoDeckIf: (gs, pi, engine, link) => !!link?.fromBoard && link.cardType === 'CreatureEffect',   // No Retreat!: der aktive Effekt mischt sie selbst ins Deck
   activeIn: ['support'],
   creatureEffect: true,
 

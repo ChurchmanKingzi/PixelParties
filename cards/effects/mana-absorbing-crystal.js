@@ -62,6 +62,7 @@ module.exports = {
 
   // ── Hand-activated path ─────────────────────────────────────────
   handActivatedEffect: true,
+  handActivateJederzeit: true,   // „You may at any time …": jede Phase, auch im Zug des Gegners
   handActivateLabel: 'Delete (200 self-damage)',
 
   /**
@@ -139,12 +140,9 @@ module.exports = {
     let idx = handIndex;
     if (ps.hand[idx] !== CARD_NAME) idx = ps.hand.indexOf(CARD_NAME);
     if (idx >= 0) {
+      const inst = engine._findHandInstanceAt(pi, idx);   // genau die angeklickte Kopie (eine zweite Crystal bleibt löschbar)
       engine.takeFromPileSync(ps, 'hand', idx);
       engine.legeInStapel(engine.handKartenBesitzerPs(ps, CARD_NAME), 'deleted', CARD_NAME);   // W3/W5a: Stapel des permanenten Besitzers
-      // Untrack the hand inst so the engine state stays clean.
-      const inst = engine.cardInstances.find(c =>
-        c.owner === pi && c.zone === 'hand' && c.name === CARD_NAME,
-      );
       if (inst) engine._untrackCard(inst.id);
     }
 

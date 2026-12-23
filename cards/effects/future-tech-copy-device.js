@@ -228,6 +228,7 @@ function kopierbareNamen(engine, pi) {
   const gs = engine.gs;
   const ps = gs.players[pi];
   if (!ps) return [];
+  if (engine.isDiscardOutHardLocked?.(pi)) return [];   // Ablage-Ausgang gesperrt: die gewählte Karte könnte nicht ins Deck zurück
   const cardDB = engine._getCardDB();
   const namen = [...new Set(waehlbarePlaetze(gs, pi).map(i => ps.discardPile[i]))];
 

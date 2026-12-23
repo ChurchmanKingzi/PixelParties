@@ -13,6 +13,7 @@ function zonenFuer(engine, pi, name) {
 }
 
 module.exports = {
+  moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   creatureEffect: true,
 
   // Always commit the active. See cardinal-beast-zhuque.js for full

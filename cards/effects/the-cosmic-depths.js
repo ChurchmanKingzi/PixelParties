@@ -62,7 +62,7 @@ function getOwnedCreatureLevels(engine, pi) {
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     if (isArtifactCreature(cd)) continue;   // kein Level (Als Ruling 9.10.) — taucht in der Stufen-Menge nicht auf
     if (cd.level == null) continue;         // stufe-ok: Kreatur, kein Spell — Tokens ohne Stufe (Invader Token) haben kein Level (Spielgestalter 22.12.2026)
-    levels.add(cd.level); // stufe-ok: Kreatur, kein Spell (nur Kreaturen)
+    levels.add(engine.kreaturLevelJetzt(inst));   // aktuelles Level (Unwarranted Burst of Courage, Rocky Slime)
   }
   return levels;
 }
@@ -164,6 +164,7 @@ module.exports = {
   // Tusca mitgelesen. Als Ruling 16.8.: der Krystall deckt NUR
   // Hand und Ablage ab — Brett/Loeschstapel ausdruecklich nicht.
   shufflesFromHandOrDiscardIntoDeck: true,   // Herkunft: Hand
+  shufflesIntoDeckIf: (gs, pi, engine, link) => !!link?.fromBoard,   // No Retreat!: der Area-Effekt mischt, das Ausspielen nicht
 
   activeIn: ['hand', 'area'],
   areaEffect: true,

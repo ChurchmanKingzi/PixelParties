@@ -94,6 +94,7 @@ module.exports = {
     onPlay: async (ctx) => {
       const inst = ctx.card;
       if (!inst || inst.zone !== 'support') return;
+      if (ctx._isMove) return;                        // umgehängt (Loot the Princess, Treasure Theft …), nicht gespielt → bleibt
       if (inst.counters?._viaCoolRepair) return;      // ueber Cool Repair angelegt → bleibt
       const engine = ctx._engine;
       // Erst sichtbar in der Zone liegen (Sync + Landung des Flugs

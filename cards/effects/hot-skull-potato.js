@@ -22,7 +22,8 @@
 //     Sonst (kein Angebot möglich, abgelehnt, Zahlung nicht erbracht, Karte nicht in einer eigenen Zone): die Karte wird besiegt und ALLE Ziele des Halters (seine Helden UND
 //     Kreaturen) erleiden 50 + 50 × Counter Schaden. Bild: große Pixelart-Explosion (`hot_potato_blast`).
 // ═══════════════════════════════════════════
-const { hasCardType, PHASES, kreaturZonenZahl } = require('./_hooks');
+const { hasCardType, PHASES } = require('./_hooks');
+const { freieGegnerZonen, zielZone, verlegen, legeHin, spielbarOhneEigenenPlatz } = require('./_gegnerzone-shared');
 
 const CARD_NAME = 'Hot Skull Potato';
 const KEY = 'skullCounter';
@@ -30,22 +31,6 @@ const GRUND = 50, JE_COUNTER = 50;
 const BLAST_MS = 1500;
 const FLUG_MS = 850;   // Dauer des Sprungs in die andere Zone (`hot_potato_throw`)
 const MONTAGE_MS = 140;   // Vorlauf, bis der Client die Sprung-Animation eingehängt hat
-
-/** Freie Zonen bei Helden, die der GEGNER von `holder` kontrolliert. */
-function freieGegnerZonen(engine, holder) {
-  const oppIdx = engine.opponentOf(holder);
-  const ops = engine.gs.players[oppIdx];
-  const out = [];
-  for (let hi = 0; hi < (ops?.heroes || []).length; hi++) {
-    const h = ops.heroes[hi];
-    if (!h?.name || h.hp <= 0) continue;
-    if (engine.heroSideOf(oppIdx, h) !== oppIdx) continue;   // Kontrolle statt Seite
-    for (let si = 0; si < kreaturZonenZahl(ops.supportZones?.[hi]); si++) {
-      if (((ops.supportZones?.[hi] || [])[si] || []).length === 0) out.push({ ownerIdx: oppIdx, heroIdx: hi, slotIdx: si });
-    }
-  }
-  return out;
-}
 
 /** Liegt die Karte in der Zone eines Helden, den ihr Halter kontrolliert? */
 function inEigenerZone(engine, inst, holder) {
@@ -63,30 +48,25 @@ const schildAuf = (inst) => { if (inst?.counters) inst.counters._cardinalImmune 
 async function weiterreichen(engine, inst, holder, ziel) {
   const gs = engine.gs;
   await engine.showTriggeredEffect(CARD_NAME, { playerIdx: holder, source: inst });   // Zugende-Trigger zeigt seine Karte (CARD_API, MANDATORY) — erst nach Ja + Zahlung
-  const oppIdx = engine.opponentOf(holder);
   const altSeite = engine.physicalSide(inst);
   const alt = gs.players[altSeite];
   const altSlot = alt?.supportZones?.[inst.heroIdx]?.[inst.zoneSlot];
   if (altSlot) engine.zoneEntnehmen(altSeite, inst.heroIdx, inst.zoneSlot, CARD_NAME);
   engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf
   const altHeld = inst.heroIdx, altSlot2 = inst.zoneSlot;   // für das Fenster „Kreatur wurde bewegt" (Explosion Toss)
-  const to = gs.players[oppIdx];
   // Sprung (Pixelart `hot_potato_throw` + Klang): die KARTE selbst hüpft von der alten zur neuen Zone; währenddessen liegt sie in keiner, erst bei der Landung steht sie in der neuen.
   engine._broadcastEvent('play_zone_animation', {
     type: 'hot_potato_throw', zoneType: 'board', duration: FLUG_MS + 330,
-    targets: [{ owner: altSeite, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, cardName: CARD_NAME }, { owner: oppIdx, heroIdx: ziel.heroIdx, zoneSlot: ziel.slotIdx }],
+    targets: [{ owner: altSeite, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, cardName: CARD_NAME }, { owner: ziel.ownerIdx, heroIdx: ziel.heroIdx, zoneSlot: ziel.slotIdx }],
   });
   // Der Client hängt die Animation ~100 ms nach dem Ereignis ein: erst dann nimmt der Zustand die Karte aus der alten Zone, sonst fehlt sie einen Augenblick (die springende Karte IST die Karte).
   await engine._delay(MONTAGE_MS);
   engine.sync();
   await engine._delay(FLUG_MS - MONTAGE_MS);
-  engine.zoneEinsetzen(to, ziel.heroIdx, ziel.slotIdx, CARD_NAME, { ersetzen: true });
-  inst.heroIdx = ziel.heroIdx;
-  inst.zoneSlot = ziel.slotIdx;
-  inst.controller = oppIdx;
+  legeHin(engine, inst, holder, ziel, CARD_NAME);
   inst.counters[KEY] = (inst.counters[KEY] || 1) + 1;
   inst.turnPlayed = gs.turn;
-  engine._broadcastEvent('summon_effect', { owner: oppIdx, heroIdx: ziel.heroIdx, zoneSlot: ziel.slotIdx, cardName: CARD_NAME });
+  engine._broadcastEvent('summon_effect', { owner: ziel.ownerIdx, heroIdx: ziel.heroIdx, zoneSlot: ziel.slotIdx, cardName: CARD_NAME });
   await engine._delay(250);
   engine.log('hot_skull_potato_pass', { player: gs.players[holder]?.username, counters: inst.counters[KEY] });
   engine.sync();
@@ -94,7 +74,7 @@ async function weiterreichen(engine, inst, holder, ziel) {
   // wieder steht („unaffected"), mit diesen Angaben.
   return {
     fromKtrl: holder, fromSeite: altSeite, fromHeroIdx: altHeld, fromSlot: altSlot2,
-    toSeite: oppIdx, toHeroIdx: ziel.heroIdx, toSlot: ziel.slotIdx,
+    toSeite: ziel.ownerIdx, toHeroIdx: ziel.heroIdx, toSlot: ziel.slotIdx,
     source: { name: CARD_NAME, owner: holder, controller: holder },
   };
 }
@@ -134,9 +114,11 @@ async function explodieren(engine, inst, holder) {
 }
 
 module.exports = {
+  moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   blockedByFirstTurnProtection: true,
   hitsMultipleTargets: true,        // „all targets you control" — Flächenschaden (Text-Wächter)
   playOnAnyHeroSide: true,
+  ...spielbarOhneEigenenPlatz,   // auch bei vollen eigenen Support Zones
   playOnOppSideOnly: true,
   activeIn: ['support'],
 
@@ -178,34 +160,11 @@ module.exports = {
       schildAuf(inst);
       if ((inst.controller ?? inst.owner) === oppIdx) { inst.counters[KEY] = inst.counters[KEY] || 1; return; }   // liegt schon beim Gegner
 
-      let dest = null;
-      const hint = gs._chillyWizardHint?.[pi];
-      if (hint) delete gs._chillyWizardHint[pi];
-      const free = freieGegnerZonen(engine, pi);
-      if (hint && hint.ownerIdx === oppIdx && free.some(z => z.heroIdx === hint.heroIdx && z.slotIdx === hint.slotIdx)) dest = hint;
-      if (!dest) {
-        if (free.length === 0) return;   // verhindert `canSummon`
-        if (free.length === 1) dest = free[0];
-        else {
-          const pick = await ctx.promptZonePick(free.map(z => ({ heroIdx: z.heroIdx, slotIdx: z.slotIdx, ownerIdx: oppIdx })), {
-            title: CARD_NAME, description: `Choose a free Support Zone of a Hero your opponent controls for the ${CARD_NAME}.`, cancellable: false, previewCardName: CARD_NAME,
-          });
-          dest = (pick && free.find(z => z.heroIdx === pick.heroIdx && z.slotIdx === pick.slotIdx)) || free[0];
-        }
-      }
-      const fromPs = gs.players[pi];
-      const fromSlot = fromPs.supportZones?.[inst.heroIdx]?.[inst.zoneSlot];
-      if (fromSlot) engine.zoneEntnehmen(fromPs, inst.heroIdx, inst.zoneSlot, CARD_NAME);
-      engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf
-      const toPs = gs.players[oppIdx];
-      engine.zoneEinsetzen(toPs, dest.heroIdx, dest.slotIdx, CARD_NAME, { ersetzen: true });
-      inst.heroIdx = dest.heroIdx;
-      inst.zoneSlot = dest.slotIdx;
-      inst.controller = oppIdx;
+      const ziel = await zielZone(engine, pi, CARD_NAME);
+      if (!ziel) return;   // verhindert `canSummon`
       inst.counters[KEY] = 1;
-      engine._broadcastEvent('summon_effect', { owner: oppIdx, heroIdx: dest.heroIdx, zoneSlot: dest.slotIdx, cardName: CARD_NAME });
-      await engine._delay(200);
-      engine.log('hot_skull_potato_planted', { player: fromPs.username, oppHero: toPs.heroes?.[dest.heroIdx]?.name });
+      const wirt = await verlegen(engine, inst, pi, ziel, CARD_NAME);
+      engine.log('hot_skull_potato_planted', { player: gs.players[pi]?.username, oppHero: wirt?.name });
       engine.sync();
     },
 
@@ -251,13 +210,7 @@ async function zugEnde(ctx) {
       const kosten = await engine.zahleAbwurfKosten(holder, n, { costFor: CARD_NAME, costKind: 'disrupt', title: `${CARD_NAME} — Discard ${n}`, source: CARD_NAME, skipSourceGlow: true });
       if (kosten.erlassen || vor - (ps.hand || []).length >= n) {
         let ziel = zonen[0];
-        if (zonen.length > 1) {
-          const wahl = await engine.promptGeneric(holder, {
-            type: 'zonePick', title: CARD_NAME, description: `Choose a free Support Zone of a Hero your opponent controls for the ${CARD_NAME}.`,
-            zones: zonen.map(z => ({ heroIdx: z.heroIdx, slotIdx: z.slotIdx, owner: z.ownerIdx })), cancellable: false,
-          });
-          ziel = (wahl && zonen.find(z => z.heroIdx === wahl.heroIdx && z.slotIdx === wahl.slotIdx)) || zonen[0];
-        }
+        ziel = (await zielZone(engine, holder, CARD_NAME)) || ziel;
         schildAb(inst);
         let fensterInfo = null;
         try { fensterInfo = await weiterreichen(engine, inst, holder, ziel); } finally { schildAuf(inst); }

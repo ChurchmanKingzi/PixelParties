@@ -64,7 +64,9 @@ async function entfernePuppets(engine, seite, heroIdx) {
 async function benennenUm(engine, seite, heroIdx, neu) {
   const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
   if (!hero?.name || hero.name === neu) return false;
+  const _alt = hero.name;
   hero.name = neu;
+  require('./_pythia-shared').heldUmbenannt(engine, hero, _alt);
   engine._clearHeroScriptCache(hero);
   const inst = engine.cardInstances.find(c => c.zone === 'hero' && c.owner === seite && c.heroIdx === heroIdx);
   if (inst) {

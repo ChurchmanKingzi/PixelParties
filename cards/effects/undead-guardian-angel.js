@@ -26,6 +26,7 @@ const REVIVE_HEAL_MS = 1250;    // Blitz der Wiederkehr: ab hier wirkt die Heilu
 
 module.exports = {
   activeIn: ['support'],
+  einsatzDauerHooks: ['onHeroKO'],   // gehört zum On-Summon-Effekt (it gains the following effect): wirkt auch an Soul Shard Sah weiter
   todErsatz: true,   // „would be defeated … instead": vor allen anderen Zuhörern, der Held gilt nicht als besiegt
   // „This effect is not negated by the effect of Necromancy." (Skript-Vertrag von necromancy.js: keine Negation bei der Beschwörung)
   bypassNecromancyNegation: true,

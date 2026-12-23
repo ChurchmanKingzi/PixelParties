@@ -12,6 +12,7 @@
 //    • Alle Sammler der „not a Hero"-Zielwahlen (Yeeting, Tengu Windstorm, Sun Beam, Sparkfly Worker/Queen, Wall Breaker, Antonia, Debt-O-Tron, Shishi, Coolness Overcharge,
 //      Dive Bomblebee) lassen ihn aus.
 //    • Niederlage (Spielgestalter 23.12.2026): solange der Bull lebt, hat sein Spieler nicht verloren, auch wenn alle Heroes besiegt sind (`checkAllHeroesDead`, `heldKreaturenAmLeben`).
+//    • Karten, die „all Heroes" treffen (Spielgestalter 23.12.2026): `engine.heldKreaturenZiele` bzw. `actionAoeHit` mit `types: ['hero']`.
 //  Er ist weiterhin eine Kreatur (Zielwahlen für Kreaturen, Flächenschläge, Tod).
 // ═══════════════════════════════════════════
 

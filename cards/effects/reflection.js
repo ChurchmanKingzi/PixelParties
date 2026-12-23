@@ -41,6 +41,7 @@
 const { STATUS_EFFECTS } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { ablagePlatz } = require('./_future-tech-shared');
+const { anhaengselQuelle, wirtErlaubt, anhaengselUmlenken } = require('./_attachment-shared');
 
 const CARD_NAME = 'Reflection';
 const SHIELD = 'Shield of Wisdom';
@@ -55,29 +56,6 @@ function heldKannEmpfangen(hero, sName, newStacks) {
 function kreaturKannEmpfangen(engine, inst, sName, newStacks) {
   if (inst.counters?.[sName]) return sName === 'poisoned' && newStacks > (inst.counters.poisonStacks || 1);
   return engine.canTargetForStatus(inst, sName);
-}
-
-/**
- * Kommt der Status von einem Anhängsel-Spell (Curse, Berserk, Polymorph, Shrink, The Master's Orders: `attachmentStatus` = dieser Status), der gerade am Nutzer angelegt wird? Dann die Karteninstanz,
- * die als Quelle (`opts.source`) genannt ist und am Nutzer liegt (die zuletzt gelegte Kopie) — sonst null.
- */
-function anhaengselQuelle(engine, statusInfo) {
-  const src = statusInfo?.opts?.source;
-  const name = typeof src === 'string' ? src : (src && typeof src === 'object' ? src.name : null);
-  if (!name) return null;
-  const sc = loadCardEffect(name);
-  if (!sc || sc.attachmentStatus !== statusInfo.statusName) return null;
-  const kopien = engine.cardInstances.filter(c =>
-    c.zone === 'support' && c.name === name && !c.faceDown
-    && engine.physicalSide(c) === statusInfo.targetOwner && c.heroIdx === statusInfo.targetHeroIdx);
-  return kopien.length > 0 ? kopien[kopien.length - 1] : null;
-}
-
-/** Darf die Anhängsel-Karte an diesen Helden? (Karten-Vertrag `attachmentHostAllowed(engine, inst, hostOwner, hostHeroIdx)`; ohne Vertrag: jeder Held.) */
-function wirtErlaubt(engine, anh, owner, heroIdx) {
-  const sc = loadCardEffect(anh.name);
-  if (typeof sc?.attachmentHostAllowed !== 'function') return true;
-  try { return !!sc.attachmentHostAllowed(engine, anh, owner, heroIdx); } catch { return false; }
 }
 
 /**
@@ -205,14 +183,8 @@ module.exports = {
     });
     if (anh && ziel.type === 'hero') {
       // Spielgestalter-Entscheidung 17.11.2026: die Karte selbst wandert in eine freie Zone des neuen Ziels (Status und Wirkung legt `attachmentMovedToHost` dort an; am Nutzer ist nichts mehr).
-      const ok = await engine.anhaengselUmziehen(anh, ziel.owner, ziel.heroIdx, { anleger: pi, sourceName: CARD_NAME, ...(wunschZone != null ? { zoneSlot: wunschZone } : {}) });
+      const ok = await anhaengselUmlenken(engine, anh, ziel, sourceInfo, { anleger: pi, sourceName: CARD_NAME, ...(wunschZone != null ? { zoneSlot: wunschZone } : {}) });
       if (!ok) { engine.sync(); return null; }   // kein Platz mehr (Zustand hat sich geändert): der Status trifft den Nutzer wie gewohnt
-      const neu = engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
-      if (neu?.statuses?.[statusName]) {
-        if (!neu.statuses[statusName]._fromAttachment) neu.statuses[statusName]._fromAttachment = anh.name;   // der Status am neuen Ziel gehört dieser Karte (Heilen wirft sie ab)
-      } else if (typeof loadCardEffect(anh.name)?.attachmentMovedToHost !== 'function') {
-        await engine.addHeroStatus(ziel.owner, ziel.heroIdx, statusName, { ...(sourceInfo.opts || {}), appliedBy: sourceInfo.opts?.appliedBy ?? anh.originalOwner ?? engine.opponentOf(pi), _fromSurpriseRedirect: true, _fromAttachment: anh.name });
-      }
       engine.log('reflection_attachment', { card: anh.name, to: ziel.cardName });
       engine.sync();
       // Kein nacktes Flag: die Engine legt weder am Nutzer noch am neuen Ziel noch einen Status an (`type: 'attachment'` kennt keinen Zweig in `addHeroStatus`).

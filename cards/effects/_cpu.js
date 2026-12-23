@@ -2021,7 +2021,7 @@ async function activateHeroEffects(engine, helpers) {
       if (Leitplanken.veto(engine, cpuIdx, { art: 'heldEffekt', cardName: hero.name, heroIdx: hi })) continue;
       // Mumie (Al, 28.10.): der Mummy-Token ersetzt den Effekt JEDES Helden — die CPU bewertet dann seinen Effekt statt des eigenen
       // (Gegenstueck zu `getActiveHeroEffects` / `doActivateHeroEffect`).
-      const mumieInst = engine.cardInstances.find(c => c.owner === cpuIdx && c.zone === 'support' && c.heroIdx === hi && c.name === 'Mummy Token');
+      const mumieInst = engine.wirksamerMummyToken?.(cpuIdx, hi);
       if (mumieInst) {
         const ms = loadCardEffect('Mummy Token');
         let ok = !!(ms?.heroEffect && ms?.onHeroEffect) && gs.hoptUsed?.[`hero-effect:MummyToken:${cpuIdx}:${hi}`] !== gs.turn

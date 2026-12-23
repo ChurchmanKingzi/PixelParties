@@ -110,10 +110,9 @@ module.exports = {
       // stillgelegt (kein aktiver Effekt, keine Passiv-Hooks). Die Schadensimmunität („Stunned by this effect")
       // hängt als `_petrified` AM Stun: nur wenn der Stun wirklich haftet. `_baihuStunned` bleibt nur für alte Spielstände.
       if (!picked.cardInstance.counters._cardinalImmune) {
-        const applied = await engine.applyCreatureStatus(picked.cardInstance, 'stunned', {
-          duration: 3, sourceOwner: pi, source: 'Cardinal Beast Baihu',
+        await engine.applyCreatureStatus(picked.cardInstance, 'stunned', {
+          duration: 3, sourceOwner: pi, source: 'Cardinal Beast Baihu', _petrified: true,
         });
-        if (applied) picked.cardInstance.counters._petrified = 1;   // engine-direkt-ok: Begleitmarke NACH dem Engine-Tor (`applyCreatureStatus`), fällt mit dem Stun
       }
     }
 

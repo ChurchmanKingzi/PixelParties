@@ -60,7 +60,7 @@ const CARD_NAME = 'Minocrete War Counselor';
 function fromOtherCounselor(engine, source, pi) {
   if (!source?.name) return false;
   if (source.name === CARD_NAME) return false;                 // "other"
-  const srcOwner = source.owner ?? source.controller ?? -1;
+  const srcOwner = source.controller ?? source.owner ?? -1;   // Kontrolle vor Brettseite (`ctx.dealDamage` übergibt die Karteninstanz selbst)
   if (srcOwner !== pi) return false;
   return isWarCounselorCreatureName(engine, source.name);
 }

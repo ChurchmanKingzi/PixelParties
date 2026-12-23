@@ -108,7 +108,7 @@ function riderSeite(deathInfo, ownerIdx) {
  *    Angebot: der Rider bleibt auf der Hand, nichts wird verbraucht. Die Hand-Ermaessigungen zaehlen vom Kontrolleur (`levelSourcePi`).
  */
 function heldBeschwoertRider(engine, deathInfo, ownerIdx) {
-  if (engine.gs.players[ownerIdx]?.summonLocked) return false;   // „you cannot summon Creatures for the rest of the turn" (Create Illusion …)
+  if (engine.getSummonBlockedFor(ownerIdx, CARD_NAME)) return false;   // „you cannot summon Creatures for the rest of the turn" (Create Illusion …)
   const rider = engine._getCardDB()[CARD_NAME];
   const se = require('./_summon-eligibility');
   const seite = riderSeite(deathInfo, ownerIdx);

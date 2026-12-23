@@ -26,9 +26,9 @@
 
 const { hasNumericCreatureLevel } = require('./_hooks');
 const { stealBoardCardToHand } = require('./_sparkfly-shared');
+const { getResolvingHandIndex } = require('./_hand-resolve');
 
 const CARD_NAME = 'Capture Net';
-const BASE_COST = 4;
 const HOPT_KEY = 'capture_net';
 
 /** Has a Capture Net already been played by `pi` this turn? */
@@ -40,14 +40,14 @@ function hoptUsed(engine, pi) {
 /**
  * Creatures on the board `pi` can afford to capture — both sides,
  * filtered by numeric level, targeting immunity, the Great Wall
- * non-damage shield (opponent side only), and `gold ≥ level × 4`.
+ * non-damage shield (opponent side only), and the price
+ * (`engine.stufenArtefaktPreis`: level × 4 incl. Rusting Crystal, Rabatte, Kredit).
  * Stamps `t.level` / `t.cost` on each returned target.
  */
-function getCapturableCreatures(engine, pi) {
+function getCapturableCreatures(engine, pi, handIdx) {
   const oppIdx = engine.opponentOf(pi);
   const ps = engine.gs.players[pi];
   if (!ps) return [];
-  const gold = engine.goldSpendBlocked(pi) ? 0 : (ps.gold || 0);   // G1 (A09-11): Goldsperre - nur Kosten 0 (Level 0) zahlbar
   const cardDB = engine._getCardDB();
   const oppShielded = engine._isSideNondamageShielded(oppIdx);
   const out = [];
@@ -55,7 +55,8 @@ function getCapturableCreatures(engine, pi) {
   // wirksamen Boris, faellt SEINE Brettseite als Ziel weg. Die eigene
   // bleibt waehlbar — bleibt dort nichts uebrig, greift die normale
   // "keine Ziele"-Behandlung und die Karte ist von selbst unspielbar.
-  const sides = engine.borisHidesOpponentSide?.(pi) ? [pi] : [pi, oppIdx];
+  const boris = !!engine.borisHidesOpponentSide?.(pi);
+  const sides = boris ? [pi] : [pi, oppIdx];
   for (const side of sides) {
     // The Great Wall of Deri: a side's Creatures can't be CHOSEN by the
     // opponent's non-damage effects. Capture Net is non-damage, so a
@@ -65,6 +66,7 @@ function getCapturableCreatures(engine, pi) {
     for (const t of (engine.getCreatureTargets(side) || [])) {
       const inst = t.cardInstance;
       if (inst && engine.isCreatureImmune(inst, 'targeting_immune')) continue;
+      if (boris && inst && engine.kartenBesitzerVon(inst) === oppIdx) continue;   // Boris: „cannot add any cards originally owned by you to their hand" — auch eine gestohlene nicht
       // Effective card data — per-instance level overrides (Biomancy
       // Token etc.) win over the static DB entry, mirroring Dark Gear.
       const cd = (inst ? engine.getEffectiveCardData(inst) : null) || cardDB[t.cardName];
@@ -72,8 +74,8 @@ function getCapturableCreatures(engine, pi) {
       // `level: null`) are not valid targets.
       if (!hasNumericCreatureLevel(cd)) continue;
       const level = cd.level;   // stufe-ok: Kreatur auf dem Brett
-      const cost = level * BASE_COST;
-      if (gold < cost) continue;
+      const cost = engine.stufenArtefaktPreis(pi, CARD_NAME, level, handIdx);
+      if (!engine.canAffordGold(pi, cost, CARD_NAME)) continue;   // Goldsperre, Kreditrahmen, Gratis-Rahmen
       t.level = level;   // stufe-ok: Kreatur auf dem Brett
       t.cost = cost;
       out.push(t);
@@ -108,11 +110,11 @@ module.exports = {
     return getCapturableCreatures(eng, pi).length > 0;
   },
 
-  getValidTargets(gs, pi, engine) {
+  getValidTargets(gs, pi, engine, handIdx) {
     const eng = engine || gs._engineRef;
     if (!eng) return [];
     if (hoptUsed(eng, pi)) return [];
-    return getCapturableCreatures(eng, pi);
+    return getCapturableCreatures(eng, pi, handIdx);
   },
 
   targetingConfig: {
@@ -154,7 +156,7 @@ module.exports = {
     const cardDB = engine._getCardDB();
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
     const level = (cd && cd.level != null) ? cd.level : 1;   // stufe-ok: Kreatur auf dem Brett
-    const totalCost = level * BASE_COST;
+    const totalCost = engine.stufenArtefaktPreis(pi, CARD_NAME, level, getResolvingHandIndex(ps));
 
     // Final gold check (state may have shifted since targeting).
     // Bezahlbarkeit inkl. Kreditrahmen (16.8.): ohne den blockiert
@@ -170,9 +172,11 @@ module.exports = {
     // ── Commit ──
     engine.claimHOPT(HOPT_KEY, pi);
     if (totalCost > 0) {
-      await engine._payCardCost(pi, totalCost);
-      engine.log('gold_spent', { player: ps.username, amount: totalCost, reason: CARD_NAME });
-      engine._broadcastEvent('gold_change', { owner: pi, amount: -totalCost });
+      const gezahlt = await engine._payCardCost(pi, totalCost, { cardName: CARD_NAME });
+      if (gezahlt > 0) {
+        engine.log('gold_spent', { player: ps.username, amount: gezahlt, reason: CARD_NAME });
+        engine._broadcastEvent('gold_change', { owner: pi, amount: -gezahlt });
+      }
     }
 
     // ── Animation phase 1: the net plummets onto the Creature ──

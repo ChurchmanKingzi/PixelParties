@@ -49,8 +49,8 @@ const { heldSeite } = require('./_hooks');   // Als Befund 29.9.: Brettseite gel
  * EINE Zonenfrage der Engine (`beschwoerZonenFuer`) — geteilte Zone einer GLEICHNAMIGEN Creature (Alice-Teilung des Wirkers) vorn, dahinter die freien
  * Basiszonen des Helden. Ohne `name` nur die freien Zonen (Vorpruefung ohne Kartenwahl).
  */
-function getFreeZonesForHero(gs, playerIdx, heroIdx, engine = null, name = null) {
-  const seite = heldSeite(gs, playerIdx, heroIdx);   // „the user's free Support Zone": Brettseite des Wirkers (übernommener Hero)
+function getFreeZonesForHero(gs, playerIdx, heroIdx, engine = null, name = null, physOwner = null) {
+  const seite = physOwner ?? heldSeite(gs, playerIdx, heroIdx);   // „the user's free Support Zone": Brettseite des Wirkers (übernommener Hero)
   const ps = gs.players[seite];
   if (!ps) return [];
   const hero = ps.heroes?.[heroIdx];
@@ -71,7 +71,7 @@ function getFreeZonesForHero(gs, playerIdx, heroIdx, engine = null, name = null)
  * beschwoeren darf. Quelle der Galerie UND der Spielbarkeit — die Creature steht erst nach der Deck-Wahl fest, aber SIE WIRD GEWAEHLT, also ist
  * der Zauber spielbar, sobald mindestens ein Name eine Zone findet.
  */
-function deckKandidaten(engine, gs, pi, heroIdx) {
+function deckKandidaten(engine, gs, pi, heroIdx, physOwner = null) {
   const ps = gs.players[pi];
   const cardDB = engine._getCardDB();
   const out = [];
@@ -82,8 +82,8 @@ function deckKandidaten(engine, gs, pi, heroIdx) {
     const cd = cardDB[name];
     if (!cd || !isSummonablePileCreature(cd, name)) continue;
     if (engine.effectiveCardLevel(cd, pi) > 3) continue;
-    if (getFreeZonesForHero(gs, pi, heroIdx, engine, name).length === 0) continue;
-    if (!engine.platzierbar(name, pi, { seite: heldSeite(gs, pi, heroIdx), heroIdx, quelle: 'deck' })) continue;
+    if (getFreeZonesForHero(gs, pi, heroIdx, engine, name, physOwner).length === 0) continue;
+    if (!engine.platzierbar(name, pi, { seite: physOwner ?? heldSeite(gs, pi, heroIdx), heroIdx, quelle: 'deck' })) continue;
     out.push(name);
   }
   return out;
@@ -122,14 +122,10 @@ module.exports = {
     // pre-validate exactly — the spell fizzles partially at runtime if
     // there aren't enough zones for all tokens.)
     // ★ W63a (Al): ... oder, mit Alice-Teilung, die Zone einer gleichnamigen Creature fuer eine Deck-Kreatur.
-    if (countFreeZones(gs, pi) === 0) {
-      if (!engine || !require('./_alice-shared').sharingActive(gs, pi)) return false;
-      if (!engine.heroesControlledBy(pi).some(({ heroIdx: hi, hero: h }) => h.hp > 0 && deckKandidaten(engine, gs, pi, hi).length > 0)) return false;
-    }
-    // Need at least one level-≤3 Creature in the deck.
-    // Defer the actual check to onPlay to keep spellPlayCondition cheap
-    // approximate here by requiring a non-empty deck.
-    return (ps.mainDeck || []).length > 0;
+    if (countFreeZones(gs, pi) === 0 && (!engine || !require('./_alice-shared').sharingActive(gs, pi))) return false;
+    if (!engine) return (ps.mainDeck || []).length > 0;
+    // Mindestens eine Creature (Level ≤ 3) im Deck, die unter einem der eigenen Heroes landen darf.
+    return engine.heroesControlledBy(pi).some(({ physOwner, heroIdx: hi, hero: h }) => h.hp > 0 && deckKandidaten(engine, gs, pi, hi, physOwner).length > 0);
   },
 
   hooks: {

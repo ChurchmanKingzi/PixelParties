@@ -206,7 +206,7 @@ module.exports = {
 
     // ★ W15a (Al, R3: „Ja" — die Divinity-Anleger prallen an Resistance ab): Anlegen PER EFFEKT — vor jeder Kartenbewegung gefragt;
     // Divinity bleibt in Hand/Deck, die Reaktion ist gespielt.
-    if (await engine.abilityAnlegenDurchResistanceBlockiert(pi, feld, targetHeroIdx, CARD_NAME)) {
+    if (await engine.abilityAnlegenDurchResistanceBlockiert(pi, feld, targetHeroIdx, CARD_NAME, { heldGewaehlt: !(helden.length > 1 && helden.some(h => h.phys !== pi)) })) {
       engine.log('very_special_prisoner_blocked', { player: ps.username, hero: hps.heroes[targetHeroIdx]?.name });
       engine.sync();
       return;

@@ -317,6 +317,8 @@ module.exports = {
 
     // ── Effect resolves here ──
 
+    engine.divinityMerken(pi, feld, heroIdx, creatureName);   // Pharaoh: vor der Landung
+
     // Play dark magic skull animation on the Necromancy ability zone
     const necroSlotIdx = ctx.card.zoneSlot;
     engine._broadcastEvent('play_zone_animation', {
@@ -371,7 +373,30 @@ module.exports = {
     // inherent additional Action, Harpyformer's same gate, etc.) wrongly
     // believe no Creature was summoned yet.
     engine.zaehleBeschwoerung(pi, creatureName);
-    if (await engine.eigenLandungNegiert(inst, pi, { besitzer: ab.pileOwner })) return true;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
+    const meldeAufgeloest = async () => {
+      // Generic Necromancy lock — pin this turn's Necromancy slot to the
+      // activating Hero. Default HOPT already prevents a second Necromancy
+      // on the same player this turn; this lock only matters if a Hero
+      // script chooses to clear that HOPT (Lethe — 3 uses/turn). The lock
+      // then enforces "only the same Hero may re-activate" via
+      // `canFreeActivate` above. Stamped with `turn` so it auto-expires.
+      const wirt = hps.heroes?.[heroIdx]?.name;
+      if (wirt) ps._necromancyLockedToHero = { turn: gs.turn, heroName: wirt };
+      // Generic per-Necromancy-resolution hook. Cards that extend or
+      // alter Necromancy (Lethe — 3 uses/turn + stamp wave) listen here
+      // so they don't have to be referenced by name from this file.
+      // `hostHeroName` is deliberately NOT named `heroName` — the engine's
+      // hook ctx already exposes a same-named METHOD (returns the LISTENER's
+      // own hero name) and it would shadow this payload field on spread.
+      await engine.runHooks('onNecromancyResolved', {
+        playerIdx: pi, hostHeroIdx: heroIdx, hostHeroOwner: feld, hostHeroName: wirt || null,
+        level, summonedCreature: creatureName, _skipReactionCheck: true,
+      });
+    };
+    if (await engine.eigenLandungNegiert(inst, pi, { besitzer: ab.pileOwner })) {   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
+      await meldeAufgeloest();   // Necromancy wurde benutzt (Lethe: 1 von 3 Einsätzen, Level-Welle)
+      return true;
+    }
 
     // Apply negation until start of controller's next turn — UNLESS the
     // summoned Creature opts out via `bypassNecromancyNegation: true`
@@ -462,31 +487,10 @@ module.exports = {
       _skipReactionCheck: true,
     });
 
-    // Generic Necromancy lock — pin this turn's Necromancy slot to the
-    // activating Hero. Default HOPT already prevents a second Necromancy
-    // on the same player this turn; this lock only matters if a Hero
-    // script chooses to clear that HOPT (Lethe — 3 uses/turn). The lock
-    // then enforces "only the same Hero may re-activate" via
-    // `canFreeActivate` above. Stamped with `turn` so it auto-expires.
-    const _hostHero = hps.heroes?.[heroIdx];
-    if (_hostHero?.name) {
-      ps._necromancyLockedToHero = { turn: gs.turn, heroName: _hostHero.name };
-    }
+    // „as an additional Action": die ausgeführte Aktion melden (Pharaoh, Hat of Madness, The Stormblade …) und unter Mission of the Light Brigade die Ladung buchen.
+    await engine.meldeBeschwoerungAlsAktion(pi, heroIdx, creatureName, inst, feld);
 
-    // Generic per-Necromancy-resolution hook. Cards that extend or
-    // alter Necromancy (Lethe — 3 uses/turn + stamp wave) listen here
-    // so they don't have to be referenced by name from this file.
-    // `hostHeroName` is deliberately NOT named `heroName` — the engine's
-    // hook ctx already exposes a same-named METHOD (returns the LISTENER's
-    // own hero name) and it would shadow this payload field on spread.
-    await engine.runHooks('onNecromancyResolved', {
-      playerIdx: pi,
-      hostHeroIdx: heroIdx,
-      hostHeroName: _hostHero?.name || null,
-      level,
-      summonedCreature: creatureName,
-      _skipReactionCheck: true,
-    });
+    await meldeAufgeloest();
 
     engine.sync();
     return true;

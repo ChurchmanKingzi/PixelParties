@@ -7135,11 +7135,14 @@ function sendGameState(room, playerIdx, extra) {
         (ps.hand || []).forEach((n, i) => {
           const cd = db[n];
           if (cd?.cardType !== 'Artifact' || (cd.subtype || '').toLowerCase() !== 'equipment') return;
-          for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-            if (!ps.heroes[hi]?.name) continue;
-            let r = 0;
-            try { r = room.engine.artifactPlayCost(pi, n, i, { heroIdx: hi, heroOwner: pi }).heroNetReduction || 0; } catch {}
-            if (r !== 0) (out[i] = out[i] || {})[hi] = r;   // negativ = teurer (Possessed Blade: Preis × Abilities des Helden)
+          for (let hs = 0; hs < gs.players.length; hs++) {
+            const helden = gs.players[hs]?.heroes || [];
+            for (let hi = 0; hi < helden.length; hi++) {
+              if (!helden[hi]?.name || (hs !== pi && room.engine.heroSideOf(hs, helden[hi]) !== pi)) continue;   // dazu Helden der Gegenseite, die ich gerade kontrolliere (Schlüssel `g<Index>`)
+              let r = 0;
+              try { r = room.engine.artifactPlayCost(pi, n, i, { heroIdx: hi, heroOwner: hs }).heroNetReduction || 0; } catch {}
+              if (r !== 0) (out[i] = out[i] || {})[hs === pi ? hi : `g${hi}`] = r;   // negativ = teurer (Possessed Blade: Preis × Abilities des Helden)
+            }
           }
         });
         return out;
@@ -7772,6 +7775,7 @@ function sendGameState(room, playerIdx, extra) {
         if (!hero?.name || hero.hp <= 0) continue;
         if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated || hero.statuses?.bound) continue;
         if (room.engine._isHeroPiggyfied(playerIdx, hi)) continue;   // Piggyfied Hero: keine Aktionen, Effekt negiert
+        if (room.engine._isHeroMummified(playerIdx, hi)) continue;   // Mummy Token: Bakhms Effekt ist ersetzt
         const heroScript = heroScriptOf(hero);
         if (!heroScript?.isBakhmHero) continue;
         const freeSlots = [];
@@ -7784,28 +7788,12 @@ function sendGameState(room, playerIdx, extra) {
     })() : [],
     ushabtiSummonable: room.engine ? (() => {
       if (playerIdx !== gs.activePlayer) return [];
-      const currentTurn = gs.turn || 0;
-      const ps2 = gs.players[playerIdx];
       const result = [];
       for (const inst of room.engine.cardInstances) {
-        if ((inst.ushabtiSide ?? inst.owner) !== playerIdx || inst.zone !== 'surprise' || !inst.ushabtiPlaced) continue;   // W16d (A08-17): Seite der Zone, nicht der Besitzer
-        if (inst.ushabtiTurn >= currentTurn) continue; // Can't summon same turn
-        const hi = inst.heroIdx;
-        const hero = ps2?.heroes?.[hi];
-        if (!hero?.name || hero.hp <= 0) continue;
-        if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated || hero.statuses?.bound) continue;
-        if (room.engine._isHeroPiggyfied(playerIdx, hi)) continue;   // Piggyfied Hero
-        if (ps2.summonLocked || room.engine.getSummonBlockedFor(playerIdx, inst.name)) continue;   // Z6 (A08-29)
-        // Check abilities
-        const cardData = require('./cards/effects/_moana-shared').ushabtiKartendaten(room.engine, inst);
-        if (!cardData) continue;
-        if (!room.engine.heroMeetsLevelReq(playerIdx, hi, cardData, { noPlacementBypass: true })) continue;   // B1/S4: wie der Handler (Stufe samt Lücken-Abdeckung; kein Platzierungs-Bypass — hier wird nichts getauscht)
-        // Check free support zone (W62a: oder, mit Alice-Teilung, die Zone einer GLEICHNAMIGEN Creature)
-        if (!room.engine.hatBeschwoerZone(playerIdx, inst.name, { heroIdx: hi, nurBasis: true })) continue;
-        // Check custom summon conditions
-        const script = loadCardEffect(inst.counters?._effectOverride || inst.name);
-        if (script?.canSummon && !script.canSummon({ _engine: room.engine, cardOwner: playerIdx, cardHeroIdx: hi, card: inst })) continue;
-        result.push({ heroIdx: hi, cardName: inst.name });
+        if (inst.zone !== 'surprise' || !inst.ushabtiPlaced) continue;
+        const seite = inst.ushabtiSide ?? inst.owner;   // W16d (A08-17): Seite der Zone, nicht der Besitzer
+        if (!require('./cards/effects/_summon-eligibility').ushabtiBeschwoerbar(room.engine, playerIdx, seite, inst.heroIdx)) continue;
+        result.push({ heroIdx: inst.heroIdx, heroOwner: seite, cardName: inst.name });
       }
       return result;
     })() : [],
@@ -10373,6 +10361,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       cardName, turn: gs.turn, pi,
       fighting: require('./cards/effects/_hooks').heroFightingLevel(room.engine, heroOwner, heroIdx),   // Gobbo: Stand beim Spielen
       level: room.engine.effectiveCardLevel(cardData, pi, { heroIdx, handIdx: fromCreation ? undefined : handIndex }),
+      divinityNoetig: room.engine.divinityNoetig(pi, heroOwner, heroIdx, cardData, { handIdx: fromCreation ? undefined : handIndex }),   // Pharaoh
     };
   } catch { delete gs._gewirkteStufe; }
   room.engine.verbrauchNaechsterSpellRabatt(pi, cardData);   // W74c (Wendy): der naechste Spell des Zuges hat den Rabatt verbraucht
@@ -11879,11 +11868,9 @@ async function doTriggerTreacherousCrystal(room, pi) {   // W71b: async — das 
     if (inst.counters?._cardinalImmune) continue;
     if (room.engine.kreaturGegnerEffektImmun(inst, pi)) continue;   // W17b: Golden Wings (eigene Marke `_gwImmune`)
     if (cardinalNameImmun(room.engine, inst)) continue;   // Spielgestalter-Entscheidung 16.11.2026: eine negierte Omikron-Illusion ist nicht immun
-    // Restrict to Creature card type. Equipment / token instances
-    // shouldn't be stealable, even if some future card flagged them
-    // as supportable.
-    const cd = cardDB[inst.name];
-    if (!cd || cd.cardType !== 'Creature') continue;
+    // „all Creatures": auch Creature-Tokens, Artifact Creatures und Karten mit geliehener Identität (Biomancy Token) — wie Cute Conversion und Diplomacy.
+    const cd = room.engine.getEffectiveCardData(inst) || cardDB[inst.name];
+    if (!cd || !hasCardType(cd, 'Creature')) continue;
     const ok = await room.engine.actionStealCreatureGefragt(pi, inst, {   // W71b: mit Schutzfenster ('control')
       sourceName: 'Treacherous Crystal',
     });
@@ -12534,6 +12521,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     // bezahlt (`paySummonCost` der Kreatur, Engine `_payCreatureSummonCost`); wird die Beschwörung danach komplett
     // negiert (Off Duty …), bleiben die Opfer tot. Bricht der Spieler die Kostenwahl ab (`false`), ist nichts bezahlt:
     // Rückabwicklung wie bei einem abgelehnten `beforeSummon` unten (Karte bleibt auf der Hand).
+    room.engine.divinityMerken(pi, heroOwner, heroIdx, cardName, { handIdx: fromCreation ? undefined : handIndex });   // Pharaoh: vor Kosten und Landung
     const _kostenOk = await room.engine._payCreatureSummonCost(cardName, pi, heroIdx,
       { isInherentAction, viaDragDrop: !!viaDragDrop, _isNormalSummon: true, ...(heroOwner !== pi ? { heldSeite: heroOwner } : {}) }, zoneSlot);
     if (!_kostenOk) {
@@ -12690,6 +12678,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     }
 
     let actualZoneSlot = zoneSlot;
+    let zielSeite = heroOwner, zielHeroIdx = heroIdx;   // wo die Creature liegt (abweichend nur bei `gegnerZone`)
     let inst = null;
     if (placementConsumed) {
       commitHandRemoval();
@@ -12697,8 +12686,16 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     } else {
       commitHandRemoval();
       // ★ Brettseite = Heldenbesitzer, KONTROLLE = Beschwoerer (v1198).
-      const placeResult = room.engine.summonCreature(cardName, heroOwner, heroIdx, zoneSlot,
+      // `gegnerZone` (Elusive Hind, Plant Golem, Hot Skull Potato): der genannte eigene Platz ist belegt — die Karte legt sich direkt in die gewählte Zone eines Heroes, den der Gegner kontrolliert.
+      const _gz = typeof script?.gegnerZone === 'function' && (zonenPs.supportZones[heroIdx]?.[zoneSlot] || []).length > 0
+        ? await script.gegnerZone(room.engine, pi, cardName) : null;
+      const _gOpp = _gz ? room.engine.opponentOf(pi) : -1;
+      if (_gz) { zielSeite = _gz.ownerIdx; zielHeroIdx = _gz.heroIdx; }
+      const placeResult = _gz
+        ? room.engine.summonCreature(cardName, _gz.ownerIdx, _gz.heroIdx, _gz.slotIdx, _gz.ownerIdx !== _gOpp ? { controller: _gOpp } : {})
+        : room.engine.summonCreature(cardName, heroOwner, heroIdx, zoneSlot,
         charmedOwner != null ? { controller: pi } : {});
+      if (_gz && placeResult) placeResult.inst.originalOwner = pi;
       if (!placeResult) {
         // Tribut-Stempel dieser Beschwörung verwerfen — sie findet nicht statt (sonst läge er bis zur nächsten gleichnamigen Beschwörung).
         room.engine.takeTributeSummonExtras(cardName, pi);
@@ -12760,15 +12757,15 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       // Client-Handler laengst (Cross-Side-Flug); `summon_effect`
       // braucht schlicht die Brettseite statt des Wirkers.
       broadcastHandToBoard(room, pi, {
-        cardName, handIndex, zoneType: 'support', heroIdx, slotIdx: actualZoneSlot,
-        destOwner: heroOwner,
+        cardName, handIndex, zoneType: 'support', heroIdx: zielHeroIdx, slotIdx: actualZoneSlot,
+        destOwner: zielSeite,
       });
       {   // W63d: der Besitzer sofort, die Gegner über den zentralen Weg (Auftritts-Puffer)
         const _ownSid = gs.players[pi]?.socketId;
-        if (_ownSid && !room.engine?._inMctsSim) io.to(_ownSid).emit('summon_effect', { owner: heroOwner, heroIdx, zoneSlot: actualZoneSlot, cardName });
-        if (!room.engine?._inMctsSim) emitToOpponentsGs(gs, io, pi, 'summon_effect', { owner: heroOwner, heroIdx, zoneSlot: actualZoneSlot, cardName });
+        if (_ownSid && !room.engine?._inMctsSim) io.to(_ownSid).emit('summon_effect', { owner: zielSeite, heroIdx: zielHeroIdx, zoneSlot: actualZoneSlot, cardName });
+        if (!room.engine?._inMctsSim) emitToOpponentsGs(gs, io, pi, 'summon_effect', { owner: zielSeite, heroIdx: zielHeroIdx, zoneSlot: actualZoneSlot, cardName });
       }
-      sendToSpectators(room, 'summon_effect', { owner: heroOwner, heroIdx, zoneSlot: actualZoneSlot, cardName });
+      sendToSpectators(room, 'summon_effect', { owner: zielSeite, heroIdx: zielHeroIdx, zoneSlot: actualZoneSlot, cardName });
     }
 
     // Creature is on the board — commit the Hero pre-action cost.
@@ -12815,8 +12812,8 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       }
       const _tribExtra = room.engine.takeTributeSummonExtras(cardName, pi);
       if (additionalConsumed && consumedInst) await room.engine.zusatzPlatziert(consumedInst, inst, pi);   // Marianne: Gift + Negation VOR dem eigenen „On Summon"
-      await room.engine.runHooks('onPlay', { _onlyCard: inst, playedCard: inst, cardName, zone: 'support', heroIdx, zoneSlot: actualZoneSlot, _isNormalSummon: true, ..._tribExtra });
-      await room.engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx, _isNormalSummon: true, ..._tribExtra });
+      await room.engine.runHooks('onPlay', { _onlyCard: inst, playedCard: inst, cardName, zone: 'support', heroIdx: zielHeroIdx, zoneSlot: actualZoneSlot, _isNormalSummon: true, ...(zielSeite !== heroOwner || zielHeroIdx !== heroIdx ? { _festeZone: true } : {}), ..._tribExtra });
+      await room.engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: 'support', toHeroIdx: zielHeroIdx, _isNormalSummon: true, ..._tribExtra });
     }
     // ★ Spielgestalter 14.12.2026 („'place' gilt nicht als Action"): ein Place meldet keine verbrauchte Aktion (`onActionUsed`); die Meldung unten trägt `platzieren` und
     // erreicht deshalb keinen Aktions-Zuhörer (`engine.runHooks`), nur `onCreaturePlaceResolved`.
@@ -13358,16 +13355,14 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
   // comment above (Bound vs. Frozen distinction).
 
   const availableEffects = [];
-  const hasMummyToken = (ps.supportZones[heroIdx] || []).some(slot => (slot || []).includes('Mummy Token'));
+  const mummyInst = room.engine.wirksamerMummyToken(heroOwner, heroIdx);   // negierter Token: der Held hat seinen eigenen Effekt
+  const hasMummyToken = !!mummyInst;
   const mummyScript = hasMummyToken ? loadCardEffect('Mummy Token') : null;
   const ownScript = heroScriptOf(hero);
 
   if (heldStumm || !heldMein) {
     // nur die Rückverwandlung (s. oben) bzw. angelegte Karten unter eigener Kontrolle
   } else if (hasMummyToken && mummyScript?.heroEffect && mummyScript?.onHeroEffect) {
-    const mummyInst = room.engine.cardInstances.find(c =>
-      c.owner === heroOwner && c.zone === 'support' && c.heroIdx === heroIdx && c.name === 'Mummy Token'
-    );
     const hoptKey = `hero-effect:MummyToken:${pi}:${heroIdx}`;
     if (gs.hoptUsed?.[hoptKey] !== gs.turn && mummyInst) {
       // Spielstart-Schutz: rein schaedliche Helden-Effekte sind gesperrt.
@@ -14402,6 +14397,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
   // Sword in a Bottle), löste sie bisher erst am Zugende ein (andere Aktionspfade tun es am Ende der Aktion).
   await room.engine._flushSurpriseDrawChecks();
   await room.engine._executeDeferredSurprises();
+  room.engine._refreshWeakeningCrystalNegation();   // Weakening Crystal selbst gespielt: er verlässt die Hand erst nach dem letzten Abgleich in `resolve`
   for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
   return true;
 }
@@ -14452,6 +14448,7 @@ async function doPlaySurprise(room, pi, { cardName, handIndex, heroIdx, bakhmSlo
   if (bakhmSlot != null && bakhmSlot >= 0) {
     if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated || hero.statuses?.bound) return false;
     if (room.engine._isHeroPiggyfied(pi, heroIdx)) return false;   // Piggyfied Hero
+    if (room.engine._isHeroMummified(pi, heroIdx)) return false;   // Mummy Token: Bakhms Effekt ist ersetzt
     const heroScript = heroScriptOf(hero);
     if (!heroScript?.isBakhmHero) return false;
     if (cardData.cardType !== 'Creature') return false;
@@ -18427,7 +18424,7 @@ io.on('connection', (socket) => {
   });
 
   // Summon a creature placed by Ushabti from surprise zone
-  socket.on('summon_ushabti', async ({ roomId, heroIdx } = {}) => {
+  socket.on('summon_ushabti', async ({ roomId, heroIdx, heroOwner } = {}) => {
     if (!currentUser) return;
     const room = rooms.get(roomId);
     if (!room?.engine || !room.gameState) return;
@@ -18437,39 +18434,16 @@ io.on('connection', (socket) => {
     if (gs.currentPhase !== 2 && gs.currentPhase !== 4) return; // Main Phase only
 
     const ps = gs.players[pi];
-    const sz = ps.surpriseZones?.[heroIdx] || [];
-    if (sz.length === 0) return;
-    const cardName = sz[0];
-    const inst = room.engine.ushabtiEingelagert(pi, heroIdx);   // W16d (A08-17): Seite der Zone, nicht der Besitzer
-    if (!inst) return;
+    const seite = (Number.isInteger(heroOwner) && gs.players[heroOwner]) ? heroOwner : pi;   // Brettseite des Heroes (übernommener Hero der Gegenseite)
+    const sps = gs.players[seite];
+    const pruef = require('./cards/effects/_summon-eligibility').ushabtiBeschwoerbar(room.engine, pi, seite, heroIdx);
+    if (!pruef) return;
+    const { inst, cardData } = pruef;
+    const cardName = inst.name;
+    if (!(sps.surpriseZones?.[heroIdx] || []).includes(cardName)) return;
     const currentTurn = gs.turn || 0;
-    if (inst.ushabtiTurn >= currentTurn) return; // Can't summon same turn
-
-    const hero = ps.heroes[heroIdx];
-    if (!hero?.name || hero.hp <= 0) return;
-    if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated || hero.statuses?.bound) return;
-    if (room.engine._isHeroPiggyfied(pi, heroIdx)) return;   // Piggyfied Hero
-    // Z6 (A08-29): Beschwoerungssperren wie beim Ausspielen aus der Hand (`doPlayCreature`): summonLocked, Teil-Sperre, Grinning Cat.
-    if (ps.summonLocked || room.engine.getSummonBlockedFor(pi, cardName)) return;
-    // ★ Spielgestalter 14.12.2026 (Duigno: „keine additionals durchs Netz"): die Beschwörung ist eine Zusatzaktion — unter Duignos Sperre bzw. Mission ohne Ladung nicht
-    // möglich; mit Ladung bucht `meldeBeschwoerungAlsAktion` sie.
-    if (room.engine.zusatzaktionGesperrt(pi)) return;
-
-    // Check abilities
-    const cardData = require('./cards/effects/_moana-shared').ushabtiKartendaten(room.engine, inst);
-    if (!cardData) return;
-    // B1/S4: Stufe wie beim Handspiel (`heroMeetsLevelReq`, auch die Lücken-Abdeckung z. B. durch Divinity) — vorher zählte hier nur die rohe Schulenzahl.
-    // `noPlacementBypass`: der Deepsea-Tausch-Bypass gilt nur für den Wurf auf einen belegten Platz — hier wird nichts getauscht (wie bei Wiederbelebungen).
-    if (!room.engine.heroMeetsLevelReq(pi, heroIdx, cardData, { noPlacementBypass: true })) return;
-
-    // Find free support zone slot (W62a: `beschwoerZonenFuer` — freie Zonen zuerst, danach mit Alice-Teilung die Zone einer gleichnamigen Creature)
-    const ushabtiZone = room.engine.beschwoerZonenFuer(pi, cardName, { heroIdx, nurBasis: true })[0];
-    let freeSlot = ushabtiZone ? ushabtiZone.slotIdx : -1;
-    if (freeSlot < 0) return;
-
-    // Check custom summon conditions
-    const script = loadCardEffect(cardName);
-    if (script?.canSummon && !script.canSummon({ _engine: room.engine, cardOwner: pi, cardHeroIdx: heroIdx, card: inst })) return;
+    const hero = sps.heroes[heroIdx];
+    let freeSlot = pruef.zone.slotIdx;
 
     // ★ B1/S4: Beschwörungskosten und `beforeSummon` wie beim Handspiel (`doPlayCreature`) — Pflichtopfer (Black-Thorn/Blue-Ice Dragon), Tribute, Zusatzfragen.
     // Vorher setzte dieser Weg die Kreatur kostenlos aufs Brett. Laut Ushabti-Text ist es eine Beschwörung „as an additional Action" eines FREMDEN Effekts
@@ -18477,8 +18451,8 @@ io.on('connection', (socket) => {
     // Alles VOR dem Entnehmen aus der Surprise Zone: bricht der Spieler eine Frage ab, bleibt die Kreatur eingelagert und nichts ist verbraucht.
     if (ps._ushabtiBeschwoert) return;   // Doppelklick, solange eine Kostenfrage offen ist
     ps._ushabtiBeschwoert = true;
-    const _ushabtiExtras = { isInherentAction: false, viaDragDrop: false, _isNormalSummon: true, _alsZusatzaktion: true };
-    const _ushabtiMarke = { heroIdx, slotIdx: freeSlot, heroOwner: pi };   // wie `doPlayCreature`: „normale Beschwörung in diese Zone"
+    const _ushabtiExtras = { isInherentAction: false, viaDragDrop: false, _isNormalSummon: true, _alsZusatzaktion: true, ...(seite !== pi ? { heldSeite: seite } : {}) };
+    const _ushabtiMarke = { heroIdx, slotIdx: freeSlot, heroOwner: seite };   // wie `doPlayCreature`: „normale Beschwörung in diese Zone"
     let _beschwoerungOk = false;
     let _ushabtiNegiert = null;   // R-7: Ergebnis der Kette, wenn der Gegner die Beschwörung negiert hat
     let _ushabtiBleibt = false;   // R-7: die Kette hat die Beschwörung zurückgenommen, ohne die Kreatur zu entsorgen (`negatedKeepInHand`: nichts bezahlt)
@@ -18516,10 +18490,10 @@ io.on('connection', (socket) => {
       // `originalOwner`, nicht der Beschwörer) und fliegt von der Surprise Zone ab (`_negatedPlacementRoute`, wie bei der negierten Surprise-Creature); die Kosten bleiben bezahlt.
       // Hat die Kette sie inzwischen schon weggeräumt, ist nichts mehr zu entsorgen.
       room.engine._verwerfeSummonKosten();
-      const _szNeg = ps.surpriseZones?.[heroIdx] || [];
+      const _szNeg = sps.surpriseZones?.[heroIdx] || [];
       if (!gs.result && inst.zone === 'surprise' && _szNeg.includes(cardName)) {
         const _negBesitzer = Number.isInteger(inst.originalOwner) ? inst.originalOwner : (Number.isInteger(inst.owner) ? inst.owner : pi);
-        await room.engine._negatedPlacementRoute(cardName, _negBesitzer, 'surprise', { zoneOwner: pi, hostHeroIdx: heroIdx, instId: inst.id }, _ushabtiNegiert);
+        await room.engine._negatedPlacementRoute(cardName, _negBesitzer, 'surprise', { zoneOwner: seite, hostHeroIdx: heroIdx, instId: inst.id }, _ushabtiNegiert);
         room.engine.log('creature_negated', { card: cardName, player: ps.username });
       }
       for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
@@ -18527,12 +18501,12 @@ io.on('connection', (socket) => {
     }
     if (!_beschwoerungOk && !_selbstPlatziert) { _ushabtiAbbruch(); return; }
     // Nach den Fragen neu prüfen: die Kreatur muss noch eingelagert, der Zug noch meiner sein.
-    if (gs.result || pi !== gs.activePlayer || inst.zone !== 'surprise' || !(ps.surpriseZones?.[heroIdx] || []).includes(cardName)) { _ushabtiAbbruch(); return; }
+    if (gs.result || pi !== gs.activePlayer || inst.zone !== 'surprise' || !(sps.surpriseZones?.[heroIdx] || []).includes(cardName)) { _ushabtiAbbruch(); return; }
     const _tribExtra = room.engine.takeTributeSummonExtras(cardName, pi);   // Tribut-Stempel einlösen (sonst schlägt er auf eine spätere Beschwörung durch)
 
     if (_selbstPlatziert) {
       // Die eingelagerte Instanz ist hinfällig: Karte aus der Surprise Zone nehmen. (`beforeSummon` hat die Kreatur samt Eintritts-Hooks selbst gesetzt.)
-      const _szS = ps.surpriseZones[heroIdx];
+      const _szS = sps.surpriseZones[heroIdx];
       const _ixS = _szS.indexOf(cardName);
       if (_ixS >= 0) _szS.splice(_ixS, 1);
       room.engine._untrackCard(inst.id);
@@ -18541,7 +18515,7 @@ io.on('connection', (socket) => {
       ps._creaturesSummonedThisTurn = (ps._creaturesSummonedThisTurn || 0) + 1;
       room.engine._trackTerrorResolvedEffect(pi, cardName);
       try {
-        await room.engine.meldeBeschwoerungAlsAktion(pi, heroIdx, cardName, _neu);
+        await room.engine.meldeBeschwoerungAlsAktion(pi, heroIdx, cardName, _neu, seite);
         await room.engine._flushSurpriseDrawChecks();
         if (_neu) await room.engine._checkSurpriseOnSummon(pi, _neu);
       } catch (err) {
@@ -18552,17 +18526,17 @@ io.on('connection', (socket) => {
     }
 
     // Die Kosten können Zonen verändert haben: den Platz neu bestimmen (bleibt keiner, sind die Kosten bezahlt, die Kreatur bleibt eingelagert).
-    const _zoneNach = room.engine.beschwoerZonenFuer(pi, cardName, { heroIdx, nurBasis: true })[0];
+    const _zoneNach = room.engine.beschwoerZonenFuer(pi, cardName, { heroIdx, nurBasis: true, ...(seite !== pi ? { seite } : {}) })[0];
     if (!_zoneNach) { _ushabtiAbbruch(); return; }
     freeSlot = _zoneNach.slotIdx;
 
     // Remove from surprise zone
-    const _szV = ps.surpriseZones?.[heroIdx] || [];
+    const _szV = sps.surpriseZones?.[heroIdx] || [];
     const szIdx = _szV.indexOf(cardName);
     if (szIdx >= 0) _szV.splice(szIdx, 1);
 
     // Place in support zone
-    room.engine.zoneEintragen(pi, heroIdx, freeSlot, cardName, pi);   // W62a: leere Zone → [name]; gleichnamige (Alice) → dazustapeln
+    room.engine.zoneEintragen(seite, heroIdx, freeSlot, cardName, pi);   // W62a: leere Zone → [name]; gleichnamige (Alice) → dazustapeln
 
     // Update instance
     inst.zone = 'support';
@@ -18572,6 +18546,12 @@ io.on('connection', (socket) => {
     delete inst.ushabtiPlaced;
     delete inst.ushabtiTurn;
     delete inst.ushabtiSide;
+    {   // Brettseite = Zone des Heroes, Kontrolleur = Beschwörer; der Kartenbesitzer (`originalOwner`) bleibt
+      const _besitzer = room.engine.kartenBesitzerVon(inst);
+      inst.owner = seite;
+      if (seite !== pi) room.engine.markiereSeitenfremd(inst, pi); else inst.controller = pi;
+      inst.originalOwner = _besitzer;
+    }
     inst.turnPlayed = currentTurn;
     if (cardData !== getCardDB()[cardName]) require('./cards/effects/_moana-shared').alsCreature(room.engine, inst);   // Artifact/Spell unter Moana
 
@@ -18579,9 +18559,9 @@ io.on('connection', (socket) => {
     room.engine.log('creature_summoned', { player: ps.username, card: cardName, hero: hero.name });
     ps._creaturesSummonedThisTurn = (ps._creaturesSummonedThisTurn || 0) + 1;
     room.engine._trackTerrorResolvedEffect(pi, cardName);
-    room.engine._broadcastEvent('summon_effect', { owner: pi, heroIdx, zoneSlot: freeSlot, cardName });
+    room.engine._broadcastEvent('summon_effect', { owner: seite, heroIdx, zoneSlot: freeSlot, cardName });
     room.engine._broadcastEvent('play_zone_animation', {
-      type: 'gold_sparkle', owner: pi, heroIdx, zoneSlot: freeSlot,
+      type: 'gold_sparkle', owner: seite, heroIdx, zoneSlot: freeSlot,
     });
 
     (async () => {
@@ -18598,7 +18578,7 @@ io.on('connection', (socket) => {
         // beschwor sie bisher, ohne sie irgendwo zu melden: Back to Basics
         // (SC) blieb stehen. Vor dem Zieh-Surprise-Flush, wie in
         // `doPlayCreature` (Aktions-Hook zuerst).
-        await room.engine.meldeBeschwoerungAlsAktion(pi, heroIdx, cardName, inst);
+        await room.engine.meldeBeschwoerungAlsAktion(pi, heroIdx, cardName, inst, seite);
         await room.engine._flushSurpriseDrawChecks();
         // Check summon triggers
         await room.engine._checkSurpriseOnSummon(pi, inst);

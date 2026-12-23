@@ -80,7 +80,7 @@ function hoechstesKreaturLevel(engine, pi) {
   let best = 0;
   for (const inst of engine.cardInstances) {
     if ((inst.controller ?? inst.owner) !== pi || !istKreatur(engine, inst)) continue;
-    const lv = (engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name])?.level || 0;   // stufe-ok: Kreatur (höchste Kreaturenstufe)
+    const lv = engine.kreaturLevelJetzt(inst);   // aktuelles Level (Unwarranted Burst of Courage, Rocky Slime)
     if (lv > best) best = lv;
   }
   return best;

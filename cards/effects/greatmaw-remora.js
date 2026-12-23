@@ -41,6 +41,7 @@ const OHNE_KOSTEN_QUELLEN = new Set(['haupt', 'bonus', 'gewaehrung']);
 const CARD_NAME = 'Greatmaw Remora';
 
 module.exports = {
+  moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   activeIn: ['support'],
   bypassStatusFilter: true,            // self-delete hooks fire even when CC'd
   selfSacrificeableForGreatmaw: true,  // read by _greatmaw-shared's sac filter

@@ -130,6 +130,7 @@ async function _spiegelAbgleichen(engine, inst, weg = false) {
 }
 
 module.exports = {
+  moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   inherentAction: true,
   bypassStatusFilter: true,
   // ^ Lets the onStatusApplied hook fire even when Chilly Wizard is

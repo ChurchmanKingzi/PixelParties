@@ -200,7 +200,7 @@ module.exports = {
 
     // ── Enthuellen und auf die Hand ──
     const added = await engine.actionAddCardFromDeckToHand(pi, topCard, {
-      source: CARD_NAME, reveal: true,
+      source: CARD_NAME, reveal: true, _noKrates: true,   // oberste Karte aufgedeckt, keine Suche
     });
     if (!added) {
       // Handsperre o.ae. — die Ansage ist gefallen, es gibt aber keine

@@ -85,6 +85,7 @@ module.exports = {
   //   Prüfung unten zusätzlich in `postTargetCondition`, sonst
   //   behauptete die Karte eine Sperre, die niemand durchsetzt.
   shufflesFromHandOrDiscardIntoDeck: true,
+  shufflesIntoDeckIf: (gs, pi, engine, link) => link?.cardType === 'TriggeredEffect',   // No Retreat!: der ausgelöste Schutz mischt, das Ausrüsten nicht (Spielgestalter 23.12.2026)
 
   // ★ `isEquippedPostTargetReaction`, NICHT `isPostTargetReaction`
   //   (Als Befund 21.8.: „Weathercock wird nicht aktiviert").

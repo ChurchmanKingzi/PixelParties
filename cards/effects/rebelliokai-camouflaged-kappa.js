@@ -128,15 +128,6 @@ module.exports = {
     // contract and the standard sacrifice-cost pipeline) so listeners
     // see the kappa with its zone still intact.
     const sacrificed = ctx.card;
-    await engine.runHooks('onCreatureSacrificed', {
-      creature: sacrificed,
-      cardName: sacrificed.name,
-      owner:    sacrificed.owner,
-      heroIdx:  sacrificed.heroIdx,
-      zoneSlot: sacrificed.zoneSlot,
-      source:   { name: CARD_NAME, owner: pi, heroIdx: ownHeroIdx },
-      _skipReactionCheck: true,
-    });
 
     // Knife-plunge animation on the kappa's slot — same FX shared
     // with Loyal Rottweiler's self-sacrifice.
@@ -146,11 +137,11 @@ module.exports = {
     });
     await engine._delay(550);
 
-    await engine.actionDestroyCard(
-      { name: CARD_NAME, owner: pi, heroIdx: ownHeroIdx },
-      sacrificed,
-      { einaescherung: true },   // Opfer: verbrennt (Client: app-fx-66)
-    );
+    // Das Opfer ist die Kosten: verhindert oder gerettet (Cool Rescuer Monia, Barrier of Undying) → keine Suche, der Einsatz ist verbraucht.
+    if (!(await engine.opfereKreatur(sacrificed, { name: CARD_NAME, owner: pi, heroIdx: ownHeroIdx }, { animation: false }))) {
+      engine.sync();
+      return true;
+    }
 
     // ── Step 3: deck → hand (with reveal) ──
     if (ps.mainDeck.indexOf(searchedName) < 0) {

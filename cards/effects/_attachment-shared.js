@@ -160,8 +160,23 @@ async function _pickAttachmentHostMitFenstern(ctx, CARD_NAME, opts = {}) {
   const engine = ctx._engine;
   const gs = engine.gs;
   const pi = ctx.cardOwner;
-  if (host.owner === pi) return host;
   const quelle = ctx.card;
+  // Eigener Wirt: „your opponent chooses one of their own Heroes" (Party Crasher). Kein zweites Fenster, wenn der Held schon beim Spielen genannt war (Kettenfenster `chosenHero`).
+  if (host.owner === pi) {
+    const beimSpielen = !opts.ignoreDropHints && Number.isInteger(gs._attachmentHeroIdx) && gs._attachmentHeroIdx >= 0;
+    if (beimSpielen || engine._inPostTargetWindow) return host;
+    const ziel = [{ type: 'hero', owner: host.owner, heroIdx: host.heroIdx, cardName: gs.players[host.owner]?.heroes?.[host.heroIdx]?.name }];
+    let pt = null;
+    engine._inPostTargetWindow = true;
+    try { pt = await engine._checkPostTargetHandReactions(ziel, quelle, { dealsDamage: false, ausZielwahl: true }); }
+    finally { engine._inPostTargetWindow = false; }
+    if (!pt?.effectNegated) return host;
+    await engine.negationsBilder(quelle, ziel, pt);
+    gs._spellNegatedByEffect = true;
+    engine.log('attachment_negated', { card: CARD_NAME, target: ziel[0].cardName });
+    engine.sync();
+    return null;
+  }
 
   // Surprise + Hand-Reaktion auf EINEN getroffenen Helden. true = negiert.
   const trefferFenster = async (h) => {
@@ -341,7 +356,7 @@ async function placeAttachment(ctx, CARD_NAME, host, opts = {}) {
   // ★ W16a (Al, 19.10.2026, Frage 2: „Attachments ja"): ein Spell-Anhang am Helden ist ein Nicht-Schaden-Effekt auf ihn — Resistance fängt das Anlegen ab (Curse & Co.; auch der eigene
   // Anhang am eigenen Helden, Regel W14a Q5). Nach dem Anti-Magic-Schutz und vor jeder Kartenbewegung gefragt: bei `true` liegt die Karte nicht am Helden (wie Anti Magic: Rückgabe `null`,
   // `_spellPlacedOnBoard` bleibt aus → der Zauber geht in die Ablage), kein Status, kein Hook.
-  if (!opts.skipResistance && await engine.heroNonDamageEffectBlocked(host.owner, host.heroIdx, 'attach_spell', { sourceOwner: pi, source: CARD_NAME })) {
+  if (!opts.skipResistance && await engine.heroNonDamageEffectBlocked(host.owner, host.heroIdx, 'attach_spell', { sourceOwner: pi, source: CARD_NAME, ohneAntiMagic: !!opts.skipMagicImmune })) {
     engine.log('attach_blocked', { card: CARD_NAME, target: hero.name, reason: 'resistance' });
     return null;
   }
@@ -463,6 +478,45 @@ function anhaengselUmgelenkt(engine, inst, host) {
   return !inst || inst.zone !== 'support' || engine.physicalSide(inst) !== host.owner || inst.heroIdx !== host.heroIdx;
 }
 
+/**
+ * Kommt der Status von einem Anhängsel-Spell (Curse, Berserk, Polymorph, Shrink, The Master's Orders: `attachmentStatus` = dieser Status), der gerade am Nutzer angelegt wird? Dann die Karteninstanz,
+ * die als Quelle (`opts.source`) genannt ist und am Nutzer liegt (die zuletzt gelegte Kopie) — sonst null.
+ */
+function anhaengselQuelle(engine, statusInfo) {
+  const src = statusInfo?.opts?.source;
+  const name = typeof src === 'string' ? src : (src && typeof src === 'object' ? src.name : null);
+  if (!name) return null;
+  const sc = loadCardEffect(name);
+  if (!sc || sc.attachmentStatus !== statusInfo.statusName) return null;
+  const kopien = engine.cardInstances.filter(c =>
+    c.zone === 'support' && c.name === name && !c.faceDown
+    && engine.physicalSide(c) === statusInfo.targetOwner && c.heroIdx === statusInfo.targetHeroIdx);
+  return kopien.length > 0 ? kopien[kopien.length - 1] : null;
+}
+
+/** Darf die Anhängsel-Karte an diesen Helden? (Karten-Vertrag `attachmentHostAllowed(engine, inst, hostOwner, hostHeroIdx)`; ohne Vertrag: jeder Held.) */
+function wirtErlaubt(engine, anh, owner, heroIdx) {
+  const sc = loadCardEffect(anh.name);
+  if (typeof sc?.attachmentHostAllowed !== 'function') return true;
+  try { return !!sc.attachmentHostAllowed(engine, anh, owner, heroIdx); } catch { return false; }
+}
+
+/**
+ * Status-Umlenkung (Reflection, Cactus Creature) eines Anhängsels: die Karte `anh` zieht an den Helden `ziel` um, ihr Status gehört dort ihr.
+ * @returns {boolean} false: kein Platz (mehr)
+ */
+async function anhaengselUmlenken(engine, anh, ziel, statusInfo, opts) {
+  const statusName = statusInfo.statusName;
+  if (!await engine.anhaengselUmziehen(anh, ziel.owner, ziel.heroIdx, opts)) return false;
+  const neu = engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
+  if (neu?.statuses?.[statusName]) {
+    if (!neu.statuses[statusName]._fromAttachment) neu.statuses[statusName]._fromAttachment = anh.name;   // der Status am neuen Ziel gehört dieser Karte (Heilen wirft sie ab)
+  } else if (typeof loadCardEffect(anh.name)?.attachmentMovedToHost !== 'function') {
+    await engine.addHeroStatus(ziel.owner, ziel.heroIdx, statusName, { ...(statusInfo.opts || {}), appliedBy: statusInfo.opts?.appliedBy ?? engine.kartenBesitzerVon(anh), _fromSurpriseRedirect: true, _fromAttachment: anh.name });
+  }
+  return true;
+}
+
 function kopienAmWirt(engine, CARD_NAME, owner, heroIdx, ausser) {
   return (engine.cardInstances || []).filter(c =>
     c !== ausser && c.name === CARD_NAME && c.zone === 'support'
@@ -480,6 +534,10 @@ function anhaengselStatusHooks(CARD_NAME, STATUS_NAME, optionen = {}) {
       const engine = ctx._engine;
       const wirt = engine.gs.players[inst.owner]?.heroes?.[inst.heroIdx];
       if (!wirt?.name || (wirt.statuses?.[STATUS_NAME] && !(STATUS_NAME === 'negated' && !wirt.statuses[STATUS_NAME]._fromAttachment))) return;   // W24a (N1-09): eine fremde Negierung steht dem Anlegen nicht im Weg
+      // Status-Fenster (Reflection, Cactus Creature): der Wirt würde jetzt betroffen. Zieht die Karte um, legt ihr Eintritt am neuen Wirt den Status an.
+      if (optionen.statusFenster && !wirtStatusImmun(engine, inst.owner, inst.heroIdx, STATUS_NAME, [inst])
+          && !(STATUS_NAME === 'negated' && engine.heroIgnoresHaltStatuses?.(inst.owner, inst.heroIdx))
+          && await engine.anhaengselStatusFenster?.(inst, STATUS_NAME)) { engine.sync(); return; }
       if (loadCardEffect(CARD_NAME)?.statusFolgtImmunitaet) setzeOderRuhe(engine, inst, STATUS_NAME, optionen.statusExtras);   // 17.11.2026: Status-Immunität des Wirts → Status ruht
       else setzeAnhaengselStatus(engine, inst.owner, inst.heroIdx, CARD_NAME, STATUS_NAME, optionen.statusExtras);
       engine.sync();
@@ -724,7 +782,7 @@ function heldenFuerImmunitaet(engine, pi) {
 
 module.exports = {
   freeSlots, candidateHosts, attachmentHostsFor, pickAttachmentHost, placeAttachment, attachToHero,
-  setzeAnhaengselStatus, anhaengselStatusHooks, anhaengselUmgelenkt,
+  setzeAnhaengselStatus, anhaengselStatusHooks, anhaengselUmgelenkt, anhaengselQuelle, wirtErlaubt, anhaengselUmlenken,
   setzeOderRuhe, statusErgebnisBuchen, statusAnhaengselAbgleichen, wirtStatusImmun,
   abgleichHalten, heldenFuerImmunitaet,
 };

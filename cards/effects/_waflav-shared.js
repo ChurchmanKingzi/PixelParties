@@ -39,7 +39,7 @@
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
-const { hasCardType } = require('./_hooks');
+const { hasCardType, heldKoDurchSchaden } = require('./_hooks');
 
 const BASE_FORM = 'Waflav, the Metamorphing Monstrosity';
 const ARCHETYPE = 'Waflav';
@@ -295,18 +295,15 @@ function isDirectDefeatByThisHero(ctx, source) {
 }
 
 /**
- * The hook pair for a defeat trigger. `afterDamage` covers Hero targets;
- * `processCreatureDamageBatch` does NOT fire afterDamage per creature,
- * so Creature kills need `onCreatureDeath` separately (Xiong pattern).
+ * The hook set for a defeat trigger. `onHeroKO` (mit `ctx.schaden`) covers Heroes defeated by damage —
+ * a replaced defeat (Guardian Angel …) never gets there; Creature kills need `onCreatureDeath`.
  */
 function defeatTriggerHooks(onDefeat) {
   return {
-    afterDamage: async (ctx) => {
-      const target = ctx.target;
-      if (!target || target.hp === undefined) return;
-      if (target.hp > 0) return;
-      if (!isDirectDefeatByThisHero(ctx, ctx.source)) return;
-      await onDefeat(ctx);
+    onHeroKO: async (ctx) => {
+      const s = heldKoDurchSchaden(ctx);
+      if (!s || !isDirectDefeatByThisHero(Object.assign(Object.create(ctx), { type: s.typ }), s.quelle)) return;
+      await onDefeat(Object.assign(Object.create(ctx), { target: ctx.hero, source: s.quelle, type: s.typ }));
     },
     // Hero OHNE Schaden besiegt (Midnight Assault, Off with His Head!): dafür gibt es kein `afterDamage`.
     onHeroDefeatedWithoutDamage: async (ctx) => {

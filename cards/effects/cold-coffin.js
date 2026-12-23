@@ -107,7 +107,9 @@ module.exports = {
             // ausgeschlossen, Helden-Freezes sind weiterhin heilbar.
             duration: 9999,
             appliedBy: pi,
+            source: 'Cold Coffin',
             renew: true,
+            unhealableNurKreatur: true,   // „If the target is a Creature, this Freeze cannot be healed" — gilt, wenn der Freeze auf eine Kreatur umgelenkt wird
           });
         }
       } else {
@@ -123,6 +125,7 @@ module.exports = {
             source: 'Cold Coffin',
             duration: 9999,
             renew: true,
+            unhealableNurKreatur: true,   // auf einen Helden umgelenkt (Cactus Creature) ist er heilbar
             unhealable: true,   // N5-09: die Marke VOR dem Reaktionsfenster (The Melting), nicht erst danach
           });
           if (applied) {

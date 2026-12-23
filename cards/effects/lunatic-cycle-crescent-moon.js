@@ -19,6 +19,7 @@
 
 const { lunaticCycleCountByName } = require('./_lunatic-shared');
 const { handlungsHooks } = require('./_action-shared');
+const { nurAlsAusloesung, mischFenster } = require('./_misch-trigger-shared');
 
 const CARD_NAME = 'Lunatic Cycle - Crescent Moon';
 const PREREQ = 'Lunatic Cycle - New Moon';
@@ -31,6 +32,7 @@ module.exports = {
   // Tusca mitgelesen. Als Ruling 16.8.: der Krystall deckt NUR
   // Hand und Ablage ab — Brett/Loeschstapel ausdruecklich nicht.
   shufflesFromHandOrDiscardIntoDeck: true,   // Herkunft: Hand
+  shufflesIntoDeckIf: nurAlsAusloesung,   // No Retreat!: der ausgelöste Effekt mischt, das Ausrüsten nicht (Spielgestalter 23.12.2026)
 
   isEquip: true,
   activeIn: ['support'],
@@ -88,8 +90,9 @@ module.exports = {
         if (!result || result.cancelled
           || !Array.isArray(result.selectedCards) || result.selectedCards.length === 0) return;
 
-        // Splice high→low so indices stay stable (Leadership pattern).
-        const sortedByIdx = [...result.selectedCards].sort((a, b) => b.handIndex - a.handIndex);
+        // Kettenfenster vor dem Mischen (No Retreat!); liefert die Auswahl high→low sortiert, damit die Indizes stabil bleiben.
+        const sortedByIdx = await mischFenster(engine, CARD_NAME, pi, inst.heroIdx, result.selectedCards);
+        if (!sortedByIdx || sortedByIdx.length === 0) return;
         const namesToReturn = sortedByIdx.map(s => s.cardName);
         const count = namesToReturn.length;
 

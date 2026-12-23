@@ -86,7 +86,7 @@ function _isEligible(engine, inst, pi) {
   const cardDB = engine._getCardDB();
   const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
   if (!cd || !hasCardType(cd, 'Creature')) return false;
-  if ((cd.level ?? 99) > MAX_LEVEL) return false;   // stufe-ok: Kreatur (hasCardType Creature davor)
+  if (cd.level == null || engine.kreaturLevelJetzt(inst) > MAX_LEVEL) return false;   // stufe-ok: Kreatur — ohne Level nie; sonst das aktuelle
 
   const effectName = inst.counters?._effectOverride || inst.name;
   const script = loadCardEffect(effectName);

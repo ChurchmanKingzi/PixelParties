@@ -187,6 +187,7 @@ module.exports = {
     if (ps.handLocked) return false;
     // Distracting Crystal fuer JEDEN Weg (auch Leih-/Kopierwege wie Skeleton Wizard, Dajan, Tuscan Mystic, die nur diese Bedingung lesen).
     if (engine && engine.shuffleBackIntoOwnDeckBlocked(pi, { fromHandOrDiscard: true })) return false;
+    if (engine?.isDiscardOutHardLocked?.(pi)) return false;   // Ablage-Ausgang gesperrt (Stab, Eye of Ren): nichts ließe sich zurückmischen
     if ((ps.discardPile || []).indexOf(KITSUNE_NAME) < 0) return false;
 
     // Tutor-feasibility precheck. After recycling N Creatures (which

@@ -63,7 +63,7 @@
 //    fuer ihre eigene Angriffs-Entprellung benutzt.
 // ═══════════════════════════════════════════
 
-const { kreaturZonenZahl } = require('./_hooks');
+const { kreaturZonenZahl, heldKoDurchSchaden } = require('./_hooks');
 const { zweiterAutoLauf, hoptStempel } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
 const CARD_NAME = "Skullmael's Greatsword";
 
@@ -266,15 +266,6 @@ module.exports = {
 
   hooks: {
     // ── Der Wirt besiegt einen HELDEN mit einem Angriff ──────────────
-    afterDamage: async (ctx) => {
-      if (!ctx.card) return;
-      if (!vomWirt(ctx, ctx.source, ctx.type)) return;
-      const ziel = ctx.target;
-      if (!ziel || ziel.hp === undefined || !ziel.statuses) return;   // Kreaturen im Batch-Hook
-      if (ziel.hp > 0) return;
-      await bieteBeschwoerungAn(ctx, ctx.source);
-    },
-
     // ── Welle 12 (Q101, Al: „Doch, das soll zählen."): ein Knife-Kill ist „der Held besiegt das Ziel mit einem Angriff" ──
     // `heldQuelle` (Zerstörung mit Heldenanrechnung, Super-Killing Knife) ist die Angriffs-Quelle des Helden — Marke und Strichliste hängen
     // an ihr, ein Angriff bleibt EIN Angebot.
@@ -290,10 +281,11 @@ module.exports = {
       await bieteBeschwoerungAn(ctx, quelle);
     },
 
-    // Held besiegt OHNE Schaden (Midnight Assault, Off with His Head!): kein `afterDamage`, die Attack meldet sich über `heldQuelle`.
+    // Held besiegt — durch Schaden (`ctx.schaden`) oder OHNE (Midnight Assault, Off with His Head!: `heldQuelle`). Eine ersetzte Niederlage (Guardian Angel …) kommt hier nie an.
     onHeroKO: async (ctx) => {
-      if (!ctx.card || !ctx.heldQuelle || !vomWirt(ctx, ctx.heldQuelle, 'attack')) return;
-      await bieteBeschwoerungAn(ctx, ctx.heldQuelle);
+      const s = ctx.heldQuelle ? { quelle: ctx.heldQuelle, typ: 'attack' } : heldKoDurchSchaden(ctx);
+      if (!ctx.card || !s || !vomWirt(ctx, s.quelle, s.typ)) return;
+      await bieteBeschwoerungAn(ctx, s.quelle);
     },
 
     // ── Der Wirt besiegt eine CREATURE mit einem Angriff ─────────────

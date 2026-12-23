@@ -175,12 +175,17 @@ module.exports = {
     // ── Step 3: Select destination hero + support zone ──
     // W28a: Traeger = Helden, die `pi` KONTROLLIERT (`_equip-shared`: abgegebener eigener Held nein, uebernommener Gegnerheld mit Recht `ausruesten` ja);
     // `platz.seite` = Brettseite des Traegers. (Titel bleibt „Cool Repair" fuer den Skript-Dispatch der CPU.)
+    const negVorher = engine.negationsStand();
     const platz = await waehleAusruestPlatz(engine, pi, equipName, {
       title: 'Cool Repair',
       description: `Select a Support Zone to equip ${equipName} to. (Cost: ${repairCost}G)`,
       confirmLabel: '🔧 Equip!',
     });
-    if (!platz) return { cancelled: true };
+    if (!platz) {
+      if (!engine.negiertSeit(negVorher)) return { cancelled: true };
+      if (repairCost > 0) await engine._payCardCost(pi, repairCost);   // in der Zielwahl negiert (Party Crasher): gespielt, der Preis bleibt bezahlt
+      return true;
+    }
     const destHeroIdx = platz.heroIdx;
     const destSlot = platz.slot;
     const destSeite = platz.seite;

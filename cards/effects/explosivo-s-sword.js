@@ -25,12 +25,9 @@
 //  ── "defeats a target with an Attack" detection ──
 //  Mirrors the Blade of the Swamp Witch family
 //  (the established ATK+10 on-Attack sword equip):
-//    • Hero target  → `afterDamage`, gated on
-//      `ctx.type === 'attack'` + source == equipped
-//      Hero. At afterDamage time the hero's HP is
-//      already applied, so `target.hp <= 0` ⇒ the
-//      Attack defeated it (same signal Swamp Witch
-//      uses to detect a still-alive target).
+//    • Hero target  → `onHeroKO` with the lethal
+//      damage (`heldKoDurchSchaden`), gated on
+//      type 'attack' + source == equipped Hero.
 //    • Creature target → `afterCreatureDamageBatch`,
 //      per-entry gated on `e.type === 'attack'` +
 //      source == equipped Hero, with
@@ -185,6 +182,8 @@ async function _ausloesen(ctx, excludeKey) {
   await _explode(ctx, excludeKey);
 }
 
+const { heldKoDurchSchaden } = require('./_hooks');
+
 module.exports = {
   // Equipment-artifact convention (Blade of the Swamp Witch / Wanted
   // Poster): placement is driven by the cards.json "Equipment" subtype;
@@ -217,23 +216,18 @@ module.exports = {
     },
 
     // ── ② Equipped Hero defeats a HERO with an Attack ──
-    // afterDamage fires after the damage is applied (hp already
-    // updated) and before ON_HERO_KO — the Swamp Witch timing. Gate on
-    // attack damage sourced by THIS equipped Hero, target reduced to 0.
-    afterDamage: async (ctx) => {
-      if (ctx.type !== 'attack') return;
-      if (ctx.sourceHeroIdx !== ctx.cardHeroIdx) return;
+    // `onHeroKO` (nur eine wirkliche, nicht ersetzte Niederlage) with the
+    // lethal damage in `ctx.schaden`; `heldQuelle` = defeated by an Attack
+    // without damage (Midnight Assault).
+    onHeroKO: async (ctx) => {
+      const s = ctx.heldQuelle ? { quelle: ctx.heldQuelle, typ: 'attack' } : heldKoDurchSchaden(ctx);
+      if (!s || s.typ !== 'attack') return;
       // Styx 28.9.: „dieser Held" = Brettseite + Index (geliehener Held).
-      if (!ctx._engine.quelleIstHeld(ctx.source, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx)) return;
+      if (!ctx._engine.quelleIstHeld(s.quelle, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx)) return;
       // A Creature hosted on the equipped Hero's slot shares heroIdx
       // but is its own source — exclude (Hero-only trigger).
-      if (ctx.source?.zone === 'support') return;
-
-      const target = ctx.target;
-      // Hero objects have `.statuses`; creatures are handled in the
-      // batch hook below. Only fire on a Hero the Attack defeated.
-      if (!target || target.hp === undefined || !target.statuses) return;
-      if (target.hp > 0) return;
+      if (s.quelle?.zone === 'support') return;
+      const target = ctx.hero;
 
       // Identify the defeated hero so the splash never re-hits it.
       let excludeKey = null;
@@ -244,6 +238,13 @@ module.exports = {
       }
 
       await _ausloesen(ctx, excludeKey);
+    },
+
+    // CREATURE ohne Schaden besiegt („defeat it" einer Attack: `heldQuelle`)
+    onCreatureDeath: async (ctx) => {
+      const q = ctx.heldQuelle;
+      if (!q || q.zone === 'support' || !ctx._engine.quelleIstHeld(q, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx)) return;
+      await _ausloesen(ctx, `creature-${ctx.creature?.instId}`);
     },
 
     // ── ② Equipped Hero defeats a CREATURE with an Attack ──

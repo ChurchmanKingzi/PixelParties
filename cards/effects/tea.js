@@ -368,6 +368,7 @@ module.exports = {
     const statusDataMap = {};
     for (const s of statuses) statusDataMap[s.key] = s.statusData || {};
 
+    const _schonVorher = new Set(secondTarget.type === 'hero' ? Object.keys(engine.gs.players[secondTarget.owner]?.heroes?.[secondTarget.heroIdx]?.statuses || {}) : []);
     for (const key of transferStatuses) {
       if (secondTarget.type === 'hero') {
         if (key === 'poisoned') {
@@ -416,6 +417,9 @@ module.exports = {
       const ok = umziehen
         ? await engine.anhaengselUmziehen(inst, secondTarget.owner, secondTarget.heroIdx, { anleger: pi, ...(wunschZone != null ? { zoneSlot: wunschZone } : {}) })
         : false;
+      // Der Status hängt jetzt an der Karte: Teas eigener Übertrag darf nicht als „fremde" Negierung darunter liegen bleiben (sie überlebte sonst die Karte).
+      const _neu = ok ? engine.gs.players[secondTarget.owner]?.heroes?.[secondTarget.heroIdx]?.statuses?.[key] : null;
+      if (_neu?._fromAttachment && _neu._fremd && !_schonVorher.has(key)) delete _neu._fremd;
       if (!ok && inst.zone === 'support') {
         await engine.sendBoardCardToDiscard(inst, { source: { name: 'Tea' }, ignoreGateShield: true });
       } else if (ok) {

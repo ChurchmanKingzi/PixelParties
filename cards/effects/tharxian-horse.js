@@ -44,6 +44,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, resolveSourceCreature, isCreatureSource, zaehltAlsAttackOderSpell } = require('./_hooks');
+const { heroActionLocked } = require('./_summon-eligibility');
 
 const CARD_NAME = 'Tharxian Horse';
 const DAMAGE_PER_TARGET = 50;
@@ -99,6 +100,7 @@ function eligibleDestinations(engine, pi, creatureName) {
         || hero.statuses?.stunned
         || hero.statuses?.webbed
         || hero.statuses?.bound) continue;   // Welle 12 (Al): Negated sperrt „summon" nicht; die harte Form (Abilities negiert) begrenzt ueber `heroMeetsLevelReq` auf Stufe 0
+    if (heroActionLocked(engine, pi, hi, physOwner)) continue;   // „as an additional Action": Aktionssperren (Mission, Duigno, Kent …) wie Necromancy
     if (!engine.heroMeetsLevelReq(physOwner, hi, cd, { pileSide: 'discard' })) continue;
     if (!engine.isCreatureSummonable(creatureName, physOwner, hi)) continue;
     // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Beschwoerungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): freie Zonen UND — mit
@@ -429,6 +431,8 @@ async function reviveFromDiscard(engine, ctx, pi, chosenName) {
     cardName: chosenName, heroIdx: inst.heroIdx,
     _skipReactionCheck: true,
   });
+  // ausgeführte Zusatzaktion melden (Hat of Madness, Pharaoh …; Mission-Ladung) — wie Necromancy
+  await engine.meldeBeschwoerungAlsAktion(pi, inst.heroIdx, chosenName, inst, chosenDest.owner);
 
   engine.log('tharxian_horse_revive', {
     player: gs.players[pi]?.username,

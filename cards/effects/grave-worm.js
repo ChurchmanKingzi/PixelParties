@@ -219,7 +219,7 @@ module.exports = {
       // Welle 12 (Al): Negated sperrt nicht (auch die leichte Form beschwört wie vor Welle 11); die harte Form (Abilities negiert) lässt über
       // `heroMeetsLevelReq` nur Stufe 0 zu - der Grave Worm ist Stufe 0.
       if (!require('./_summon-eligibility').heroAgiert(hostHero, engine, pi)) return;   // W20c (Al 20.10.): nur der aktuelle Kontrolleur beschwoert mit dem Helden
-      if (ps.summonLocked) return;
+      if (engine.getSummonBlockedFor(pi, CARD_NAME)) return;
       const ourCardData = cardDB[CARD_NAME];
       if (!ourCardData) return;
       if (!engine._mitWirker(pi, death.heroIdx, seite, () => engine.heroMeetsLevelReq(pi, death.heroIdx, ourCardData))) return;

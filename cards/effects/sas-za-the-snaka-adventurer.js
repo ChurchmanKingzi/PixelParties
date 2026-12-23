@@ -160,7 +160,7 @@ module.exports = {
       if (usesLeft(hero, engine.gs, zaehler) <= 0) return;
 
       const cd = engine._getCardDB()[tot.name];
-      const stufe = cd?.level || 0; // stufe-ok: Kreatur, kein Spell (gefallene Kreatur)
+      const stufe = tot.level ?? cd?.level ?? 0;   // stufe-ok: gefallene Kreatur — ihr Level beim Tod (`deathInfo.level`)
       if (stufe <= 0) return;                 // Stufe 0 → nichts zu ziehen
 
       // ★ Gezaehlt wird die AUSLOESUNG, nicht die Kartenzahl.

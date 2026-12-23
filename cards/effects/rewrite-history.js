@@ -28,7 +28,7 @@
 //    `revive` der Ablage-Stelle (kein onPlay/onCardEnterZone, nur `onRevive`).
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature, hasCardType } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType, heldSeite } = require('./_hooks');
 const { canShareInto } = require('./_alice-shared');
 
 const CARD_NAME = 'Rewrite History';
@@ -87,7 +87,7 @@ module.exports = {
   /** Je Wirker: seine Magic-Arts-Stufe muss fuer mindestens einen Kandidaten reichen. */
   canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
     if (!engine) return false;
-    return kandidaten(engine, pi, maxLevelFuer(engine, pi, heroIdx, pi)).length > 0;
+    return kandidaten(engine, pi, maxLevelFuer(engine, pi, heroIdx, heldSeite(gs, pi, heroIdx))).length > 0;
   },
 
   hooks: {

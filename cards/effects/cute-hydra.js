@@ -86,7 +86,7 @@ const HEAD_BONUS = 1;
 function getHostHeroes(engine, pi) {
   const ps = engine.gs.players[pi];
   if (!ps) return [];
-  if (ps.summonLocked) return [];
+  if (engine.getSummonBlockedFor(pi, CARD_NAME)) return [];   // auch Teil-Sperren (Greatmaw Remora, Grinning Cat auf der Hand)
   const cardDB = engine._getCardDB();
   const cd = cardDB[CARD_NAME];
   if (!cd) return [];

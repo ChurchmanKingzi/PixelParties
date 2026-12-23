@@ -92,6 +92,14 @@ module.exports = {
       }
     }
 
+    // White Sacrificial Bull zählt als Hero: HP ja, einen Attack-Wert hat er nicht.
+    if (mode !== 'atk') {
+      for (const b of engine.heldKreaturenZiele(gs.players.map((_, p) => p))) {
+        if (await engine.kreaturWertGesperrt(b, ctx.card, { sourceOwner: pi })) continue;
+        engine.increaseMaxHp(b, 80, { alsoHealCurrent: true, source: ctx.card });
+      }
+    }
+
     engine.log('pyre_grill_master', { player: ps.username, mode });
     engine.sync();
     return true;

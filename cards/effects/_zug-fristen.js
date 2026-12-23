@@ -218,7 +218,18 @@ function istFolgezug(engine, pi, letzteNr, turn) {
   return letzteNr >= (vor ?? 0);
 }
 
-module.exports = {
+/** Läuft das Fenster einer Zone (Anti Magic Zone, Null Zone) mit dieser Frist noch? */
+function windowActive(gs, expiresAtTurn, expiresForPlayer) {
+  if (typeof expiresAtTurn !== 'number') return false;
+  const t = gs?.turn ?? 0;
+  if (t < expiresAtTurn) return true;
+  if (t > expiresAtTurn) return false;
+  // t === expiresAtTurn — active until the cleanup fires at the
+  // start of `expiresForPlayer`'s turn.
+  return (gs.activePlayer ?? -1) !== expiresForPlayer;
+}
+
+module.exports = { windowActive,
   zugBesitzer, istEchterZug, fristenNachSkip,
   zugFaelltAus, echteEigeneZuegeBis, echterEigenerZugIndex, echterEigenerZugNr, vorigerEchterEigenerZug, istFolgezug,
 };

@@ -111,6 +111,7 @@ module.exports = {
 
       const script = loadCardEffect(summoned.name);
       if (!script?.creatureEffect || !script?.onCreatureEffect) return;
+      if (engine.isCreatureEffectSuppressed(summoned)) return;     // negiert/gefroren …: kein nutzbarer Effekt (Necromancy, Omikron …)
       if (engine.isCreatureActiveEffectLocked(summoned)) return;   // W14b (Q152): Unwanted Audience
 
       // Eigene Bedingung der Kreatur beachten.

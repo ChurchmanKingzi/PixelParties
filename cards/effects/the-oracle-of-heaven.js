@@ -99,7 +99,7 @@ module.exports = {
       // W85c (Atta, Al 29.10.): Treffer = die Karte kommt auf die Hand → Aufdeck-Ereignis VOR dem Verschieben; löscht Atta sie, kommt sie nie auf die Hand (die 2 Karten werden trotzdem
       // gezogen). Beim Fehlschlag legt der Effekt die Karte selbst ab — dort greift Atta nicht.
       const _ereignis = await engine.aufdeckEreignis(pi, [oben], { source: CARD_NAME, zone: 'deck' });
-      if (!_ereignis.geloescht.includes(oben)) await engine.actionAddCardFromDeckToHand(pi, oben, { source: CARD_NAME, reveal: false, _skipFlight: true });
+      if (!_ereignis.geloescht.includes(oben)) await engine.actionAddCardFromDeckToHand(pi, oben, { source: CARD_NAME, reveal: false, _skipFlight: true, _noKrates: true });   // oberste Karte aufgedeckt, keine Suche
       engine.sync();
       await engine.actionDrawCards(pi, 2, { source: CARD_NAME });
     } else {

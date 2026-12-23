@@ -23,6 +23,10 @@
 //    • `shufflesFromBoardIntoDeck: true`  — mischt Karten der eigenen Brettseite ins Deck (statisch).
 //    • `shufflesIntoDeckIf(gs, pi, engine, link) => bool` — dynamisch, zum Zeitpunkt des Fensters
 //      (`pi` = Aktivierender): z. B. Mass Routing nur, wenn ≥ 1 Kreatur seiner Brettseite betroffen wäre.
+//      Ist sie da, entscheidet sie ALLEIN (die statischen Marken bleiben für Distracting Crystal / Hatusbal): das Ausspielen einer Karte, die erst
+//      später oder auf Knopfdruck mischt (The Cosmic Depths, The Stormblade, Leadership anlegen …), ist kein Ziel.
+//      Der AUSGELÖSTE Effekt dagegen schon (Spielgestalter 23.12.2026: „No Retreat sollte auch Stormblades oder Crescent Moons Trigger negieren
+//      können!"): er öffnet ein Kettenfenster mit `cardType: 'TriggeredEffect'` (`_passivAusloesungNegiert`, für Handkarten `_misch-trigger-shared.js`).
 //  ★ W5b-Z1b (Al: „No Retreat soll die Priests erkennen"): Priest of Luna / Tempeste – Zusatzbeschwörung
 //  („shuffle 5 Creatures … to summon this Creature as an additional Action"). Die Kosten werden in `beforeSummon`
 //  bezahlt, das Reaktionsfenster (`executeCardWithChain`) liegt DAVOR; der Kettenkopf trägt `isInherentAction`, und
@@ -32,8 +36,8 @@
 //  (`paySummonCost`), bleiben bei Ganz-Negierung bezahlt – hier IST das Mischen die Kostenzahlung, also bleibt sie
 //  hinter dem Fenster (`beforeSummon`) und wird von No Retreat! vorher abgefangen. Neue Kreaturen mit
 //  „shuffle … to summon"-Kosten setzen dasselbe `shufflesIntoDeckIf` (Kopf: `link.isInherentAction`).
-//  Nicht dazu gehören rein deck-interne Mischungen und spätere Trigger (Amazing Finding, Time Distortion,
-//  Create Illusion, Ghazma/Hatusbal-Lage …). Neue Skripte (Meditation, Expedition, Motharch Squire,
+//  Nicht dazu gehören rein deck-interne Mischungen und nachlaufende Rückgaben (Amazing Finding, Time Distortion,
+//  Create Illusion, Ghazma/Hatusbal-Lage …) und Effekte, die die Hand des ANDEREN mischen (Treffer-Zyklus der Stormblade). Neue Skripte (Meditation, Expedition, Motharch Squire,
 //  Priests …) tragen das passende Merkmal, sobald sie geschrieben werden.
 // ═══════════════════════════════════════════
 
@@ -54,12 +58,12 @@ module.exports = {
     if (initial.owner === pi) return false;
     const script = loadCardEffect(initial.cardName);
     if (!script) return false;
-    if (script.shufflesFromHandOrDiscardIntoDeck || script.shufflesFromBoardIntoDeck) return true;
+    // `shufflesIntoDeckIf` hat das letzte Wort: es weiß, was GERADE aktiviert wird (Ausspielen oder Effekt) und ob es etwas zu mischen gibt.
     if (typeof script.shufflesIntoDeckIf === 'function') {
       try { return !!script.shufflesIntoDeckIf(gs, initial.casterOwner ?? initial.owner, engine, initial); }
-      catch (err) { console.error('[No Retreat!] shufflesIntoDeckIf', initial.cardName, err.message); }
+      catch (err) { console.error('[No Retreat!] shufflesIntoDeckIf', initial.cardName, err.message); return false; }
     }
-    return false;
+    return !!(script.shufflesFromHandOrDiscardIntoDeck || script.shufflesFromBoardIntoDeck);
   },
 
   resolve: async (engine, pi, _selectedIds, _validTargets, chain) => {

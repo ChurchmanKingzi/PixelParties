@@ -477,6 +477,8 @@ module.exports = {
           cardName: c.name, heroIdx: chosenSlot.heroIdx,
           _skipReactionCheck: true,
         });
+        // ausgeführte Zusatzaktion melden (Hat of Madness, Pharaoh …; Mission-Ladung) — wie Necromancy
+        await engine.meldeBeschwoerungAlsAktion(pi, chosenSlot.heroIdx, c.name, summonResult.inst, chosenSlot.owner);
 
         summonedNames.push(c.name);
         engine.sync();

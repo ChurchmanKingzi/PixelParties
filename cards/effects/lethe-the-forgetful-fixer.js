@@ -242,10 +242,10 @@ module.exports = {
       // NB: the payload uses `hostHeroName` / `hostHeroIdx` to dodge
       // the engine ctx's `heroName()` METHOD that would otherwise
       // shadow the field on spread.
-      if (ctx.hostHeroName !== CARD_NAME) return;
       if (ctx.hostHeroIdx !== ctx.cardHeroIdx) return;
       // Styx 28.9.: Brettseite des Wirts, sofern necromancy.js sie meldet.
       const feld = ctx.cardHeroOwner ?? controller;
+      if (!hatEffekt(gs.players[feld]?.heroes?.[ctx.hostHeroIdx], CARD_NAME)) return;   // auch gewonnen (Pseudonia, Initiation Ritual)
       if (ctx.hostHeroOwner != null && ctx.hostHeroOwner !== feld) return;
       // ★ W8: die 3 Einsätze und die Stufen-Welle sind laufende Effekte der Held-Karte - sie ruhen bei Frost/Betäubung/Negation
       // (Necromancy selbst bleibt einmal pro Zug; necromancy.js hält die Sperre für die übrigen Helden).

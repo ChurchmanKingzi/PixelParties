@@ -72,6 +72,7 @@ async function anbieten(ctx, opferName) {
   if (!gs.hoptUsed) gs.hoptUsed = {};
   gs.hoptUsed[sperre(inst)] = gs.turn;
   if (!(await mischeZurueck(engine, pi, namen, CARD_NAME))) return;
+  if (await engine._passivAusloesungNegiert?.(CARD_NAME, pi, inst.heroIdx)) { engine.sync(); return; }   // „may shuffle … to Burn": kettbar wie Priest of Tempeste (No Retreat!); die Kosten bleiben bezahlt
 
   const anim = { owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: ziel.type === 'hero' ? -1 : ziel.slotIdx };
   engine._broadcastEvent('play_zone_animation', { type: 'flame_strike', ...anim });

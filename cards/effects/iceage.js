@@ -81,6 +81,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const oi = engine.opponentOf(pi);
       const heroIdx = ctx.cardHeroIdx;
+      const seite = ctx.cardHeroOwner ?? pi;   // Brettseite des Wirkers (übernommener Hero)
 
       const ziele = zieleDesGegners(engine, oi);
       if (ziele.length === 0) { gs._spellCancelled = true; return; }
@@ -91,7 +92,7 @@ module.exports = {
       let starkMoeglich = false;
       try {
         starkMoeglich = !!basis
-          && engine.heroMeetsLevelReq(pi, heroIdx, { ...basis, level: (basis.level || 0) + STUFEN_PLUS });   // stufe-ok: Kartentext „treat this Spell's level as 4“: absolute Setzung auf 4
+          && engine.heroMeetsLevelReq(seite, heroIdx, { ...basis, level: (basis.level || 0) + STUFEN_PLUS }, seite !== pi ? { levelSourcePi: pi } : undefined);   // stufe-ok: Kartentext „treat this Spell's level as 4“: absolute Setzung auf 4
       } catch { starkMoeglich = false; }
 
       // v1308: das AKTUELLE Level dieser Kopie (Tobi, Mithuru, Ellie …),
@@ -99,9 +100,9 @@ module.exports = {
       const gemerkt = gs._gewirkteStufe;
       const aktuell = (gemerkt && gemerkt.cardName === CARD_NAME && gemerkt.turn === gs.turn)
         ? gemerkt.level   // stufe-ok: gemerkt.level ist schon die wirksame Stufe (gs._gewirkteStufe)
-        : engine.effectiveCardLevel(basis, pi, { heroIdx });
+        : engine._mitWirker(pi, heroIdx, seite, () => engine.effectiveCardLevel(basis, pi, { heroIdx }));
       // Kartentext „treat this Spell's level as 4“: die GEDRUCKTE Stufe wird auf 4 gesetzt, alle Modulationen (Castle, Ethan …) wirken danach.
-      const stark = engine.effectiveCardLevel({ ...basis, level: (basis.level || 0) + STUFEN_PLUS }, pi, { heroIdx });   // stufe-ok: Setzung der gedruckten Stufe auf 4, Modulationen danach
+      const stark = engine._mitWirker(pi, heroIdx, seite, () => engine.effectiveCardLevel({ ...basis, level: (basis.level || 0) + STUFEN_PLUS }, pi, { heroIdx }));   // stufe-ok: Setzung der gedruckten Stufe auf 4, Modulationen danach
       if (starkMoeglich) {
         const ja = await engine.promptGeneric(pi, {
           type: 'confirm',

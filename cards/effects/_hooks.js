@@ -1324,7 +1324,22 @@ function equipZustandHooks(hooks) {
   return out;
 }
 
+/**
+ * „Whenever this Hero defeats a target …" gegen HEROES: aus einem `onHeroKO`-Kontext `{ quelle, typ }` des tödlichen SCHADENS (`ctx.schaden`), sonst null (Tod ohne Schaden: `heldQuelle` bzw.
+ * `onHeroDefeatedWithoutDamage`). `onHeroKO` statt `afterDamage` mit `hp <= 0`: nur hier steht fest, dass die Niederlage nicht ersetzt wurde (Guardian Angel, Gabby, the Pirate Zombie …).
+ * Der eigene Hero/Wirt muss leben (`auchTot`: nicht), denn `onHeroKO` erreicht auch die Karten gefallener Heroes.
+ */
+function heldKoDurchSchaden(ctx, { auchTot = false } = {}) {
+  if (!ctx?.schaden) return null;
+  if (!auchTot) {
+    const ich = ctx.attachedHero ?? ctx._engine?.gs?.players?.[ctx.cardHeroOwner ?? ctx.cardOwner]?.heroes?.[ctx.cardHeroIdx];
+    if (!ich?.name || !(ich.hp > 0)) return null;
+  }
+  return ctx.schaden;
+}
+
 module.exports = {
+  heldKoDurchSchaden,
   kreaturZonenZahl, kreaturPlaetze,
   equipZustandHooks,
   heldSeite,

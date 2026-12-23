@@ -45,6 +45,8 @@ function getValidTargets(gs, pi, engine) {
     // (`heroBlocksStatusNow` ohne `ohneCharme`). Gilt NUR für diese Karte; Torchure, The Yeeting, Mana Absorbing Crystal, Experimental Potion, Angry Cheese bieten den
     // temporär übernommenen Helden weiter an (W31a). Ist kein Ziel vergiftbar, ist die Karte unspielbar (`canActivate`).
     if (engine && engine.heroBlocksStatusNow(t.owner, t.heroIdx, 'poisoned', { appliedBy: pi })) t.ineligible = true;
+    // Resistance mit freiem Block würde den Giftstapel (die Kosten) schlucken — derselbe Grundsatz, ohne Verbrauch gefragt.
+    else if (engine?.heldWirkungWuerdeAbprallen?.(t.owner, t.heroIdx, { sourceOwner: pi, source: 'Sickly Cheese' })) t.ineligible = true;
   }
   return targets;
 }
@@ -58,6 +60,7 @@ module.exports = {
   // ein rein syntaktischer Erkenner Kosten nicht von Ertrag
   // unterscheiden kann; das manuelle Flag gewinnt im Loader.
   blockedBySearchLock: true,
+  blockedByPileLock: true,   // Deck-Ausgangssperre (Memory Stealer …): man würde zahlen und nichts bekommen
   isTargetingArtifact: true,
   // Die Heldenwahl ist hier nur der KOSTENPUNKT ("… to it" vor der Suche); der Effekt selbst wählt keinen Helden → Flesh-Eating Swarm Trap & Co. dürfen nicht darauf reagieren.
   heroChoiceIsCost: true,

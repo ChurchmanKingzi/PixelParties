@@ -43,7 +43,7 @@
 const { hasCardType } = require('./_hooks');
 // v685: Zeitmarke und Schwelle leben in `_turn-end-recency-shared` —
 // Heragas liest dieselbe Marke mit umgekehrtem Vorzeichen.
-const { lastTurnEndTick, stampTurnEnd } = require('./_turn-end-recency-shared');
+const { lastTurnEndTick } = require('./_turn-end-recency-shared');
 const { areaTargetId, coolnessSpitzeZiel, supportAbilityZiel } = require('./_targeting-shared');
 
 const CARD_NAME = 'Wall Breaker General Ralzish';
@@ -390,15 +390,5 @@ module.exports = {
     });
     engine.sync();
     return true;
-  },
-
-  hooks: {
-    /**
-     * Controller's turn end: stamp the recency tick. Creatures
-     * summoned AFTER this (opponent's turn, then the controller's
-     * next turn) are off-limits to the effect until the window
-     * rolls over again.
-     */
-    onTurnEnd: async (ctx) => { stampTurnEnd(ctx); },
   },
 };

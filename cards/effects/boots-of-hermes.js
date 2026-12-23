@@ -155,6 +155,9 @@ module.exports = {
       engine.legeInStapel(engine._rxAblagePs(ps, CARD_NAME, q), 'discard', CARD_NAME);   // W3/W5a: Stapel des permanenten Besitzers
       if (bootsInst.id != null) engine._untrackCard(bootsInst.id);
 
+      // Aus der Hand gespielte Reaction: der Gegner darf antworten (Unguarded Gate, Cute Camera, The Master's Plan …). Negiert → die Surprise löst normal auf, nichts wird gezogen.
+      if (await engine._reaktionGespielt(bootsOwner, CARD_NAME, 'Artifact', { sourceOwner: surpriseOwner, goldCost: 0, quelle: { name: ctx.surpriseCardName, owner: surpriseOwner } })) { engine.sync(); return; }
+
       // Negate the Surprise — engine reads these after this hook.
       ctx.setFlag('_surpriseNegated', true);
       ctx.setFlag('_surpriseNegatedBy', CARD_NAME);
@@ -167,6 +170,7 @@ module.exports = {
         negated: surpriseName,
       });
       engine.sync();
+      await engine._rxAufgeloest(ps, CARD_NAME, -1);
     },
   },
 };

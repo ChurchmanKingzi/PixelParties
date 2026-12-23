@@ -15,7 +15,7 @@
 // ═══════════════════════════════════════════
 
 const {
-  canSummonSoulShard, markSoulShardSummoned,
+  canSummonSoulShard, markSoulShardSummoned, soulShardLimit,
   SOUL_SHARD_PILE_FUEL,
   soulShardEffectActivates_FromDiscard,
   markSoulShardEffectFired,
@@ -28,6 +28,7 @@ module.exports = {
   activeIn: ['support'],
   bypassNecromancyNegation: true,
   canSummon: canSummonSoulShard,
+  ...soulShardLimit(CARD_NAME),   // 1 je Zug ab dem Eintritt
   cpuMeta: { pileFuel: SOUL_SHARD_PILE_FUEL },
   // Sandy Blob gate — effect only runs when summoned from discard.
   summonEffectActivates: soulShardEffectActivates_FromDiscard,

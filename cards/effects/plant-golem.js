@@ -33,31 +33,16 @@
 //    Handkarte nicht aktivierbar.
 // ═══════════════════════════════════════════
 
-const { kreaturZonenZahl } = require('./_hooks');
+const { freieGegnerZonen, zielZone, verlegen, spielbarOhneEigenenPlatz } = require('./_gegnerzone-shared');
 const CARD_NAME = 'Plant Golem';
 
-function oppFreeZones(engine, pi) {
-  const oppIdx = engine.opponentOf(pi);
-  const ops = engine.gs.players[oppIdx];
-  const out = [];
-  for (let hi = 0; hi < (ops?.heroes || []).length; hi++) {
-    const h = ops.heroes[hi];
-    if (!h?.name || h.hp <= 0) continue;
-    // Kontrolle statt Seite (Styx 28.9.): ein von mir uebernommener
-    // Gegnerheld ist kein „Hero your opponent controls".
-    if (engine.heroSideOf(oppIdx, h) !== oppIdx) continue;
-    for (let si = 0; si < kreaturZonenZahl(ops.supportZones?.[hi]); si++) {
-      if (((ops.supportZones?.[hi] || [])[si] || []).length === 0) out.push({ ownerIdx: oppIdx, heroIdx: hi, slotIdx: si });
-    }
-  }
-  return out;
-}
-
 module.exports = {
+  moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   // ★ Welle 11 (Q66, Al): trifft den Gegner nur mit Nicht-Schadens-Effekten (Platzieren in seine Zone) — gegen den durch die Erste-Runden-Immunität
   // geschützten Spieler unspielbar (`engine.ersterZugGeschuetzt`, Sperr-Stutzen `_cardBlockedBySearchLock`).
   blockedByFirstTurnProtection: true,
   playOnAnyHeroSide: true,
+  ...spielbarOhneEigenenPlatz,   // auch bei vollen eigenen Support Zones (sie geht ja zum Gegner)
   playOnOppSideOnly: true,   // v641: eigene Zonen sind beim Ziehen kein Ziel
   blocksHostHeroActions: true,
   activeIn: ['support'],
@@ -68,7 +53,7 @@ module.exports = {
   // Entscheidung 16.11.2026 („nutzlose Aktivierungen erlaubt“): eine Beschwörung in eine gegnerische Zone hat dann gar keinen Platz. Der Verpuff-Zweig in `onPlay` bleibt
   // als Rückfall für Wege, die `canSummon` nicht fragen (Beschwörung durch Effekte).
   canSummon: (ctx) => ctx._festeZone || !ctx._engine.ersterZugGeschuetzt(ctx._engine.opponentOf(ctx.cardOwner), ctx.cardOwner)
-    && oppFreeZones(ctx._engine, ctx.cardOwner).length > 0,
+    && freieGegnerZonen(ctx._engine, ctx.cardOwner).length > 0,
 
   canActivateCreatureEffect(ctx) {
     const inst = ctx.card;
@@ -121,37 +106,11 @@ module.exports = {
         return;
       }
 
-      // Ziel: Server-Hinweis (Drag aufs Gegnerbrett) oder Abfrage.
-      let dest = null;
-      const hint = gs._chillyWizardHint?.[pi];
-      if (hint) delete gs._chillyWizardHint[pi];
-      const free = oppFreeZones(engine, pi);
-      if (hint && hint.ownerIdx === oppIdx && free.some(z => z.heroIdx === hint.heroIdx && z.slotIdx === hint.slotIdx)) dest = hint;
-      if (!dest) {
-        if (free.length === 0) return; // sollte canSummon verhindern
-        if (free.length === 1) dest = free[0];
-        else {
-          const pick = await ctx.promptZonePick(free.map(z => ({ heroIdx: z.heroIdx, slotIdx: z.slotIdx, ownerIdx: oppIdx })), {
-            title: CARD_NAME, description: "Choose a free Support Zone of a Hero your opponent controls for the Plant Golem.", cancellable: false, previewCardName: CARD_NAME,
-          });
-          dest = pick && free.find(z => z.heroIdx === pick.heroIdx && z.slotIdx === pick.slotIdx) || free[0];
-        }
-      }
-
-      // Verlegen: aus der eigenen Zone raus, in die gegnerische rein,
-      // Controller = Gegner, Besitzer bleibt.
-      const fromPs = gs.players[pi];
-      const fromSlot = fromPs.supportZones?.[inst.heroIdx]?.[inst.zoneSlot];
-      if (fromSlot) engine.zoneEntnehmen(fromPs, inst.heroIdx, inst.zoneSlot, CARD_NAME);
-      engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf
-      const toPs = gs.players[oppIdx];
-      engine.zoneEinsetzen(toPs, dest.heroIdx, dest.slotIdx, CARD_NAME, { ersetzen: true });
-      inst.heroIdx = dest.heroIdx;
-      inst.zoneSlot = dest.slotIdx;
-      inst.controller = oppIdx;
-      engine._broadcastEvent('summon_effect', { owner: oppIdx, heroIdx: dest.heroIdx, zoneSlot: dest.slotIdx, cardName: CARD_NAME });
-      await engine._delay(200);
-      engine.log('plant_golem_planted', { player: fromPs.username, oppHero: toPs.heroes?.[dest.heroIdx]?.name });
+      // Ziel: Server-Hinweis (Drag aufs Gegnerbrett) oder Abfrage; dann aus der eigenen Zone dorthin (Controller = Gegner, Besitzer bleibt).
+      const ziel = await zielZone(engine, pi, CARD_NAME);
+      if (!ziel) return;   // verhindert `canSummon`
+      const wirt = await verlegen(engine, inst, pi, ziel, CARD_NAME);
+      engine.log('plant_golem_planted', { player: gs.players[pi]?.username, oppHero: wirt?.name });
       engine.sync();
     },
   },
