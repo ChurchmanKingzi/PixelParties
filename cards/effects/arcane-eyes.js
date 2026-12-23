@@ -36,6 +36,7 @@ function kontrolliertSchon(engine, pi, ausser = null) {
 }
 
 module.exports = {
+  moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   activeIn: ['support'],
 
   /** „Summoning this Creature counts an additional Action": irgendeine Handkarte aufgedeckt UND noch keine eigene Arcane Eyes. */

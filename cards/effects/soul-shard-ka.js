@@ -30,7 +30,7 @@
 // ═══════════════════════════════════════════
 
 const {
-  canSummonSoulShard, markSoulShardSummoned,
+  canSummonSoulShard, markSoulShardSummoned, soulShardLimit,
   SOUL_SHARD_PILE_FUEL,
   soulShardEffectActivates_FromDiscard,
   markSoulShardEffectFired,
@@ -74,7 +74,7 @@ function eligibleHostSlots(engine, pi, creatureCardData) {
     if (!h?.name || h.hp <= 0) continue;
     if (!require('./_summon-eligibility').heroAgiert(h)) continue;   // Welle 11 (Al, R5): „summon" erfordert einen aktionsfähigen Beschwörer (nicht Frozen/Stunned/Webbed/Bound/Negated) — `heroAgiert`.
     if (require('./_summon-eligibility').heroActionLocked(engine, pi, hi, physOwner)) continue;   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
-    if (!engine.heroMeetsLevelReq(physOwner, hi, creatureCardData)) continue;
+    if (!engine.heroMeetsLevelReq(physOwner, hi, creatureCardData, { pileSide: 'deck' })) continue;
     if (!engine.isCreatureSummonable(creatureCardData.name, physOwner, hi, { _bypassBeforeSummon: true })) continue;
     // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Beschwoerungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): freie Zonen UND — mit
     // Alice-Teilung des Beschwoerers — die Zone einer GLEICHNAMIGEN Creature (`engine.beschwoerZonenFuer`).
@@ -89,6 +89,7 @@ module.exports = {
   activeIn: ['support'],
   bypassNecromancyNegation: true,
   canSummon: canSummonSoulShard,
+  ...soulShardLimit(CARD_NAME),   // 1 je Zug ab dem Eintritt
   cpuMeta: { pileFuel: SOUL_SHARD_PILE_FUEL },
   // Gates Sandy Blob (and future "when on-summon effect activates"
   // listeners) — Ka's effect ONLY runs when summoned from discard.

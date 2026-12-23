@@ -152,6 +152,7 @@ async function ausloesen(engine, e) {
 }
 
 module.exports = {
+  shufflesFromBoardIntoDeck: true,   // No Retreat!
   faelligAbarbeiten,
   neverMultiTarget: true,   // „can never hit more than 1 target" (Text-Wächter `scripts/checks/check-never-multi-target.js`)
   // Blinded (und jeder andere Status) ist beim verzögerten Schaden EGAL — die Creatures treffen, nicht der Held (Spielgestalter-Entscheidung). Gilt NUR während der Auslösung,

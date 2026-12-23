@@ -43,7 +43,7 @@ const CARD_NAME = 'Gigantisaur Raptoren';
 function eligibleHostSlots(engine, pi, cardData) {
   const ps = engine.gs.players[pi];
   if (!ps) return [];
-  if (ps.summonLocked) return [];
+  if (engine.getSummonBlockedFor(pi, cardData.name)) return [];
   if (engine.zusatzaktionGesperrt(pi)) return [];   // „as an additional Action": gesperrte Zusatzaktionen (Duigno, Mission ohne Ladung)
   const out = [];
   for (let hi = 0; hi < (ps.heroes || []).length; hi++) {

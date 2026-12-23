@@ -143,6 +143,8 @@ module.exports = {
     });
   },
 
+  einsatzDauerHooks: ['beforeCreatureDamageBatch', 'onCreatureDeath', 'onCardLeaveZone'],   // die Bindung des On-Summon-Effekts (wie an Deepsea Monstrosity) wirkt auch an Soul Shard Sah
+
   hooks: {
     onPlay: async (ctx) => {
       markSummonedPerTurnLimit(ctx, CARD_NAME);

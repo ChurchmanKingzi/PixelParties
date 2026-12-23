@@ -142,9 +142,8 @@ function ohneSchutz(engine, hs, heroIdx) {
 }
 
 /** Kann dieser Held die Karte jetzt sinnvoll wirken? (Gold, freie Zone, mindestens ein Ziel in seiner Stufe) */
-function heldTauglich(engine, pi, heroIdx) {
+function heldTauglich(engine, pi, heroIdx, hs = engine.heldSeiteFuer(pi, heroIdx)) {
   const gs = engine.gs;
-  const hs = engine.heldSeiteFuer(pi, heroIdx);
   const hero = gs.players[hs]?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return false;
   if (!engine.canAffordGold(pi, GOLD_KOSTEN, CARD_NAME)) return false;
@@ -223,13 +222,11 @@ module.exports = {
     delete engine.gs._betrayalPay;
   },
 
-  /** Grau, solange kein eigener Held (Gold + freie Zone + Ziel) die Karte wirken könnte. */
+  /** Grau, solange kein kontrollierter Held (Gold + freie Zone + Ziel) die Karte wirken könnte. */
   spellPlayCondition(gs, pi, engine) {
     const eng = engine || gs._engineRef;
     if (!eng) return false;
-    const heroes = gs.players[pi]?.heroes || [];
-    for (let hi = 0; hi < heroes.length; hi++) if (heldTauglich(eng, pi, hi)) return true;
-    return false;
+    return eng.heroesControlledBy(pi).some(({ physOwner, heroIdx }) => heldTauglich(eng, pi, heroIdx, physOwner));   // auch übernommene Heroes
   },
 
   /** Je Nutzer: Gold, freie Zone in SEINEN Support Zones und ein Ziel in seiner Magic-Arts-Stufe. */

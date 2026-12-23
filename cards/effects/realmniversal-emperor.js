@@ -84,6 +84,7 @@ function gegnerischeHelden(engine, pi) {
       out.push(hero);
     }
   }
+  for (const inst of engine.heldKreaturenZiele?.(oi) || []) out.push({ name: inst.name, hp: inst.counters?.currentHp ?? 0 });   // White Sacrificial Bull
   return out;
 }
 

@@ -136,20 +136,9 @@ module.exports = {
       if (!engine.gs.hoptUsed) engine.gs.hoptUsed = {};
       engine.gs.hoptUsed[hoptKey] = engine.gs.turn;
 
-      // Cancel negatable entries — un-negatable ones still proceed
-      let negatedCount = 0;
-      for (const e of opponentEntries) {
-        if (e.canBeNegated !== false) {
-          e.cancelled = true;
-          negatedCount++;
-          engine.log('diamond_protect', { creature: e.inst.name, amount: e.amount, negated: true });
-        } else {
-          engine.log('diamond_protect_failed', { creature: e.inst.name, amount: e.amount, reason: 'cannot_be_negated' });
-        }
-      }
-
-      // Diamond takes 30 × total affected creatures (even those that couldn't be negated)
-      engine.log('diamond_self_damage', { hero: hero.name, amount: selfDamage, protectedCount: opponentEntries.length, negatedCount });
+      // Diamond takes 30 × total affected creatures (even those that couldn't be negated).
+      // Preis: er wird VOR der Negation bezahlt, danach ist die Auslösung kettbar (Unguarded Gate); negiert → der Schaden trifft, der Preis bleibt.
+      engine.log('diamond_self_damage', { hero: hero.name, amount: selfDamage, protectedCount: opponentEntries.length });
 
       // Play shield animation on Diamond
       engine._broadcastEvent('play_zone_animation', { type: 'gold_sparkle', owner: ctx.cardHeroOwner, heroIdx, zoneSlot: -1 });
@@ -164,6 +153,17 @@ module.exports = {
       const verloren = Math.max(0, hpVorher - Math.max(0, hero.hp));
       if (verloren > 0) hero._diamondSelfLoss = (hero._diamondSelfLoss || 0) + verloren;
       meldeAufstieg(hero);
+      if (await engine._passivAusloesungNegiert('Diamond, the Keeper of Peace', pi, heroIdx, { quelle: opponentEntries[0].source, sourceOwner: oppIdx })) { engine.sync(); return; }
+
+      // Cancel negatable entries — un-negatable ones still proceed
+      for (const e of opponentEntries) {
+        if (e.canBeNegated !== false) {
+          e.cancelled = true;
+          engine.log('diamond_protect', { creature: e.inst.name, amount: e.amount, negated: true });
+        } else {
+          engine.log('diamond_protect_failed', { creature: e.inst.name, amount: e.amount, reason: 'cannot_be_negated' });
+        }
+      }
       engine.sync();
     },
 

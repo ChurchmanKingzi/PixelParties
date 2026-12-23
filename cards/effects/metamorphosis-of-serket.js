@@ -239,7 +239,18 @@ module.exports = {
       }
       // Der Held wird geopfert (seine Figur steht verwandelt über seinem Platz — sein eigenes Sterben bleibt unsichtbar), danach brennen die Creatures seiner Zonen ab (Einäscherung
       // je Creature ~2,6 s). ERST DANACH springt die Figur: die Karte fliegt im selben Augenblick ein, es gibt keine Wartezeit zwischen Landung der Figur und Karte.
-      const opfer = await engine.actionDefeatHero(quelle, hero, { reason: CARD_NAME, respectFirstTurnProtection: false, isSacrifice: true });
+      let opfer = null;
+      await engine.opferEreignis(pi, async (ereignis) => {   // Held und Creatures sind EIN Opfer (Temple of Sacrifice fragt einmal je Art)
+      opfer = await engine.actionDefeatHero(quelle, hero, { reason: CARD_NAME, respectFirstTurnProtection: false, isSacrifice: true });
+      if (!opfer?.defeated || gs.result) return;
+      ereignis.held();
+      // ── ③ Alle Creatures in seinen Support Zones werden geopfert ──
+      for (const c of insassenVon(engine, pi, heroIdx)) {
+        if (gs.result) return;
+        if (!engine.cardInstances.includes(c) || c.zone !== 'support') continue;
+        await engine.opfereKreatur(c, quelle, {});
+      }
+      });
       if (!opfer?.defeated) {
         // Eine Reaktion hat die Niederlage ersetzt/negiert (oder verhindert): das Opfer ist nicht bezahlt, die Karte ist gespielt, der Rest entfällt.
         // (Ein Extra-Leben-Held gilt weiter als besiegt: `defeated: true`, die Wirkung läuft.)
@@ -247,14 +258,6 @@ module.exports = {
         engine.log('serket_fizzle', { player: ps.username, reason: 'sacrifice_replaced' });
         engine.sync();
         return;
-      }
-      if (gs.result) return;
-
-      // ── ③ Alle Creatures in seinen Support Zones werden geopfert ──
-      for (const c of insassenVon(engine, pi, heroIdx)) {
-        if (gs.result) return;
-        if (!engine.cardInstances.includes(c) || c.zone !== 'support') continue;
-        await engine.opfereKreatur(c, quelle, {});
       }
       if (gs.result) return;
       engine.sync();

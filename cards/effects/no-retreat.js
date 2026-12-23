@@ -23,6 +23,8 @@
 //    • `shufflesFromBoardIntoDeck: true`  — mischt Karten der eigenen Brettseite ins Deck (statisch).
 //    • `shufflesIntoDeckIf(gs, pi, engine, link) => bool` — dynamisch, zum Zeitpunkt des Fensters
 //      (`pi` = Aktivierender): z. B. Mass Routing nur, wenn ≥ 1 Kreatur seiner Brettseite betroffen wäre.
+//      Ist sie da, entscheidet sie ALLEIN (die statischen Marken bleiben für Distracting Crystal / Hatusbal): das Ausspielen einer Karte, die erst
+//      später oder auf Knopfdruck mischt (The Cosmic Depths, The Stormblade, Leadership anlegen …), ist kein Ziel.
 //  ★ W5b-Z1b (Al: „No Retreat soll die Priests erkennen"): Priest of Luna / Tempeste – Zusatzbeschwörung
 //  („shuffle 5 Creatures … to summon this Creature as an additional Action"). Die Kosten werden in `beforeSummon`
 //  bezahlt, das Reaktionsfenster (`executeCardWithChain`) liegt DAVOR; der Kettenkopf trägt `isInherentAction`, und
@@ -54,12 +56,12 @@ module.exports = {
     if (initial.owner === pi) return false;
     const script = loadCardEffect(initial.cardName);
     if (!script) return false;
-    if (script.shufflesFromHandOrDiscardIntoDeck || script.shufflesFromBoardIntoDeck) return true;
+    // `shufflesIntoDeckIf` hat das letzte Wort: es weiß, was GERADE aktiviert wird (Ausspielen oder Effekt) und ob es etwas zu mischen gibt.
     if (typeof script.shufflesIntoDeckIf === 'function') {
       try { return !!script.shufflesIntoDeckIf(gs, initial.casterOwner ?? initial.owner, engine, initial); }
-      catch (err) { console.error('[No Retreat!] shufflesIntoDeckIf', initial.cardName, err.message); }
+      catch (err) { console.error('[No Retreat!] shufflesIntoDeckIf', initial.cardName, err.message); return false; }
     }
-    return false;
+    return !!(script.shufflesFromHandOrDiscardIntoDeck || script.shufflesFromBoardIntoDeck);
   },
 
   resolve: async (engine, pi, _selectedIds, _validTargets, chain) => {

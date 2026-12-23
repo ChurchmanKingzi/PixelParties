@@ -51,7 +51,8 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps) return;
 
-      const hero = ps.heroes?.[userHeroIdx];
+      const wirkerSeite = ctx.cardHeroOwner ?? pi;   // Brettseite des Wirkers (übernommener Hero)
+      const hero = gs.players[wirkerSeite]?.heroes?.[userHeroIdx];
       if (!hero?.name || hero.hp <= 0) {
         gs._spellCancelled = true;
         return;
@@ -182,7 +183,7 @@ module.exports = {
       }
 
       // ── Step 6: calculate excess level and place Pollution Tokens ──
-      const magicArtsLevel = engine.heroSchoolLevel('Magic Arts', pi, userHeroIdx);   // W4a: harte Negierung -> Stufe 0
+      const magicArtsLevel = engine.heroSchoolLevel('Magic Arts', wirkerSeite, userHeroIdx);   // W4a: harte Negierung -> Stufe 0
       const excess = Math.max(0, chosenLevel - magicArtsLevel);
       let tokensPlaced = 0;
       if (excess > 0) {

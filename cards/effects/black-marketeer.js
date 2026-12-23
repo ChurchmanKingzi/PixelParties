@@ -111,6 +111,7 @@ module.exports = {
   // sperrt genau das, und Hatusbal liest es mit — ohne diese Marke
   // waere die Karte fuer beide unsichtbar.
   shufflesFromHandOrDiscardIntoDeck: true,
+  shufflesIntoDeckIf: (gs, pi) => (gs.players[pi]?.discardPile || []).length > 0,   // No Retreat!: leere Ablage = es gibt nichts zu mischen
 
   activeIn: ['support'],
   creatureEffect: true,
@@ -164,6 +165,9 @@ module.exports = {
       `Shuffle 1 card from your discard pile back into your deck and gain ${GOLD_JE} Gold.`);
     return anzahl > 0;
   },
+
+  /** „You can only summon 1 per game" gilt auch, wenn Jungle Moat den Einsatz-Effekt auf den Tod verschiebt. */
+  beimEinsatzImmer: (engine, inst) => markiereBeschworen({ _engine: engine, cardOwner: inst.controller ?? inst.owner }),
 
   hooks: {
     /**

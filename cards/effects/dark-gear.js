@@ -30,7 +30,6 @@
 const { hasNumericCreatureLevel } = require('./_hooks');
 const { opponentOfGs } = require('./_opp');
 
-const BASE_COST = 5;
 
 /**
  * Get all free support zones for a player. Dark Gear places a stolen
@@ -91,9 +90,9 @@ function hasOpponentCreatures(engine, playerIdx) {
 
 /**
  * Get opponent's creatures as targeting options.
- * Filtered by affordability (gold >= level × BASE_COST).
+ * Filtered by affordability (`engine.stufenArtefaktPreis`: level × 5 incl. Rusting Crystal, Rabatte, Kredit).
  */
-function getStealableCreatures(engine, playerIdx) {
+function getStealableCreatures(engine, playerIdx, handIdx) {
   const oppIdx = engine.opponentOf(playerIdx);
   // Per-side non-damage shield (The Great Wall of Deri etc.). Dark
   // Gear is a non-damage targeting effect, so if opp controls any
@@ -101,8 +100,6 @@ function getStealableCreatures(engine, playerIdx) {
   // circuit so the card is correctly grayed out in hand via
   // `getUnactivatableArtifacts` instead of opening an empty picker.
   if (engine._isSideNondamageShielded(oppIdx)) return [];
-  const ps = engine.gs.players[playerIdx];
-  const gold = engine.goldSpendBlocked(playerIdx) ? 0 : (ps.gold || 0);   // G1 (A09-11): Goldsperre - nur Kosten 0 (Level 0) zahlbar
   const cardDB = engine._getCardDB();
   return engine.getCreatureTargets(oppIdx).filter(t => {
     const inst = t.cardInstance;
@@ -125,12 +122,20 @@ function getStealableCreatures(engine, playerIdx) {
     // filtering them out here and anywhere else that needs a numeric level.
     if (!hasNumericCreatureLevel(cd)) return false;
     const level = cd.level;   // stufe-ok: Kreatur (Kartentext: original level der Kreatur)
-    const cost = level * BASE_COST;
-    if (gold < cost) return false;
+    const cost = engine.stufenArtefaktPreis(playerIdx, 'Dark Gear', level, handIdx);
+    if (!engine.canAffordGold(playerIdx, cost, 'Dark Gear')) return false;   // Goldsperre, Kreditrahmen, Gratis-Rahmen
     t.level = level;   // stufe-ok: Kreatur (Zielwahl-Meta)
     t.cost = cost;
     return true;
   });
+}
+
+/** Preis abziehen (im Gratis-Rahmen 0) und melden. */
+async function zahle(engine, pi, preis) {
+  const gezahlt = await engine._payCardCost(pi, preis, { cardName: 'Dark Gear' });
+  if (!(gezahlt > 0)) return;
+  engine.log('gold_spent', { player: engine.gs.players[pi].username, amount: gezahlt, reason: 'Dark Gear' });
+  engine._broadcastEvent('gold_change', { owner: pi, amount: -gezahlt });
 }
 
 module.exports = {
@@ -142,7 +147,7 @@ module.exports = {
   isTargetingArtifact: true,
   // The card's cost in cards.json (5) is the BASE cost — text says "this
   // Artifact's Cost is multiplied by the Creature's original level". The
-  // resolve handler computes `level × BASE_COST` and deducts it manually,
+  // resolve handler computes the price (`stufenArtefaktPreis`) and deducts it manually,
   // so the engine must NOT auto-deduct the base cost on top.
   manualGoldCost: true,
 
@@ -175,11 +180,11 @@ module.exports = {
     return true;
   },
 
-  getValidTargets(gs, pi, engine) {
+  getValidTargets(gs, pi, engine, handIdx) {
     const eng = engine || gs._engineRef;
     if (!eng) return [];
     if (hasOpponentCreatures(eng, pi)) return [];
-    return getStealableCreatures(eng, pi);
+    return getStealableCreatures(eng, pi, handIdx);
   },
 
   targetingConfig: {
@@ -217,7 +222,7 @@ module.exports = {
     const targetInst = target.cardInstance;
     const cd = (targetInst ? engine.getEffectiveCardData(targetInst) : null) || cardDB[target.cardName];
     const level = cd?.level != null ? cd.level : 1;   // stufe-ok: Kreatur (original level)
-    const totalCost = level * BASE_COST;
+    const totalCost = engine.stufenArtefaktPreis(pi, 'Dark Gear', level, require('./_hand-resolve').getResolvingHandIndex(ps));
 
     // Final gold check (may have changed since canActivate)
     // Bezahlbarkeit inkl. Kreditrahmen (16.8.): ohne den blockiert
@@ -232,9 +237,7 @@ module.exports = {
     // Hat das Tor den Effekt schon abgewehrt, gibt es nichts zu
     // uebernehmen. Die Kosten gehoeren zum Spielen der Karte.
     if (engine._isGateShielded(oppIdx, pi)) {
-      await engine._payCardCost(pi, totalCost);
-      engine.log('gold_spent', { player: ps.username, amount: totalCost, reason: 'Dark Gear' });
-      engine._broadcastEvent('gold_change', { owner: pi, amount: -totalCost });
+      await zahle(engine, pi, totalCost);
       engine.log('dark_gear_fizzle', { player: ps.username, reason: 'defending_the_gate', creature: target.cardName });
       engine.sync();
       return true;
@@ -262,9 +265,7 @@ module.exports = {
     }
 
     // ── Pay gold ──
-    await engine._payCardCost(pi, totalCost);
-    engine.log('gold_spent', { player: ps.username, amount: totalCost, reason: 'Dark Gear' });
-    engine._broadcastEvent('gold_change', { owner: pi, amount: -totalCost });
+    await zahle(engine, pi, totalCost);
 
     // ── Animation phase 1: Gear spin CW on source ──
     engine._broadcastEvent('play_zone_animation', {

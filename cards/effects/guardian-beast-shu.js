@@ -195,6 +195,7 @@ module.exports = {
         const ok = await engine.actionAddCardFromDeckToHand(sucher, targetName, {
           source: CARD_NAME,
           reveal: false, // explicit deckSearchReveal at the bottom
+          searchSpec: { label: `copy of ${targetName}`, filter: (cd, n) => n === targetName },
         });
         ausDeck++;
         if (!ok) {   // von Cybug BEE abgefangen: die übrigen Kopien kommen trotzdem

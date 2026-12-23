@@ -39,6 +39,7 @@ module.exports = {
   // sonst bliebe die ATK des Helden für immer auf 0 stehen (der Hook-Filter schweigt bei ruhenden Kreaturen).
   // NUR dieser Haken: liegt die Kreatur schon beim Einsatz still (Echos negierte Kopie), fällt die Heldenwahl aus.
   bypassStatusFilterHooks: ['onCardLeaveZone'],
+  einsatzDauerHooks: ['onCardLeaveZone'],   // Ende der Sperre des On-Summon-Effekts, auch an Soul Shard Sah
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['support'],
@@ -90,7 +91,7 @@ module.exports = {
     /** Die Kreatur verlässt das Brett: ihre Sperre fällt (die ATK kommt zurück, sobald keine Sperre mehr liegt). */
     onCardLeaveZone: async (ctx) => {
       const card = ctx.card;
-      if (!card || card.name !== CARD_NAME) return;
+      if (!card) return;
       if (ctx.leavingCard?.id !== card.id) return;
       if (ctx.fromZone !== 'support') return;
       const engine = ctx._engine;

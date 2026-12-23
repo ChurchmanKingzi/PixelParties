@@ -8,7 +8,8 @@
 //    • Hand-Reaktion in den Zielwahl-/Schadensfenstern (Invisibility Cloak, Bamboo Shield …): das zentrale Kettenfenster
 //      (`_zentralesKettenfenster`) stellt sie als Platzhalter-Glied (`_zentral`) hin, `sourceOwner` = Besitzer der Quelle, die sie abwehrt.
 //    • Surprise (Flooding, Booby Trap, Rolling Boulder …): das „performs"-Fenster ihrer Aktivierung (Glied `fromBoard`, Name der Surprise).
-//    • Ausgelöste Passive (Vinny, Winged Skeleton, Cool Tech Jetpack …): das Kettenglied `TriggeredEffect`, wo die Engine es öffnet.
+//    • Ausgelöste Passive (Vinny, Winged Skeleton, Cool Tech Jetpack, Cool Rescuer Monia …): das Kettenglied `TriggeredEffect` (`engine._passivAusloesungNegiert`,
+//      NACH den Kosten, VOR der Wirkung; `{ quelle, negiert: 'schaden' | 'effekt' }` mitgeben). Negiert ein Kartenskript in einem Hook, ruft es das selbst auf.
 //  Rein passive Dauer-Negationen („all damage this Creature would take is negated") öffnen kein Fenster — auf sie gibt es keine Antwort.
 //
 //  Stubborn Getaway erweitert die Liste um UMLEITER und SENKER (`UMLEITUNG_NAMEN`, `SENKUNG_NAMEN`, `vereiteltAttackSpell`) — wer eine neue Umleit-/Senk-Karte baut, trägt sie dort ein.
@@ -23,23 +24,23 @@ const { loadCardEffect } = require('./_loader');
 /** Karten, deren Aktivierung eine Karte/einen Effekt/Schaden negiert (Kartentext „Negate …"). */
 const NEGATION_NAMEN = new Set([
   'Accidental Dodge', 'Ambush the Scout', 'Anti Magic Shield', 'Assault for Teocuilatl', 'Bamboo Shield', 'Barrier of Faith',
-  'Blessing of the Sun', 'Booby Trap', 'Boots of Hermes', 'Castling', 'Chaorc Interception', 'Cool Tech Jetpack',
+  'Blessing of the Sun', 'Booby Trap', 'Boots of Hermes', 'Castling', 'Celia, the Class Clown', 'Chaorc Interception', 'Cool Rescuer Monia', 'Cool Tech Jetpack',
   'Cosmic Malfunction', 'Crash Landing', 'Creepy Clown in the Box', 'Crimson Web', 'Cute Camera', 'Deepsea Idol',
-  'Defending the Gate', 'Divine Gift of Rain', 'Divine Gift of the Guardian', 'Divine Punishment', 'Dream Dust',
-  'Drowned Remains', 'Energy Aura', 'Escape', 'Flesh-Eating Swarm Trap', 'Flooding', 'Frost Rune', 'Front Soldier',
+  'Defending the Gate', 'Diamond, the Keeper of Peace', 'Divine Gift of Rain', 'Divine Gift of the Guardian', 'Divine Punishment', 'Dream Dust',
+  'Drowned Remains', 'Elusive Hind', 'Energy Aura', 'Escape', 'Flesh-Eating Swarm Trap', 'Flooding', 'Frost Rune', 'Front Soldier',
   'Future Tech Escape Device', 'Future Tech Weathercock', 'Ghostly Warning', 'Glass Wall', 'Homerun!', 'Idej Projection',
   'Intrude', 'Invisibility Cloak', 'Key, the Cursed Thief', 'Last Second Escape', 'Local Idol', 'Lunar Eclipse',
-  'Magic Mirror', 'Misfire', 'MOE Shield', 'No Retreat!', 'Off Duty', 'Party Crasher', 'Preserving Puppet Vinny',
-  'Ragnarock', 'Reverse Trap', 'Rolling Boulder', 'Rusty Touch', 'Sculpture Guards', 'See through the Ruse', 'Shamanic Curse', 'Silence',
+  'Magic Mirror', 'Man-Eater Birds', 'Mary Crestmas', 'Misfire', 'MOE Shield', 'No Retreat!', 'Off Duty', 'Party Crasher', 'Preserving Puppet Vinny', 'Priest of Tempeste',
+  'Ragnarock', 'Rebelliokai Courtly Kirin', 'Reverse Trap', 'Rolling Boulder', 'Rusty Touch', 'Sculpture Guards', 'See through the Ruse', 'Shamanic Curse', 'Silence',
   'Spearman', 'Spike Trap', 'Storm Ring', 'Strong Shield', 'Stubborn Getaway', 'Test Flight', 'Tharxian Horse',
-  "The Master's Plan", 'Tool Freezer', 'Unguarded Gate', 'Winged Skeleton', 'Wowhalla, the Hall of the Cool',
+  "The Master's Plan", 'Tool Freezer', 'Unguarded Gate', 'Warrior of Teocuilatl', 'Winged Skeleton', 'Wowhalla, the Hall of the Cool',
 ]);
 
 /** Negations-Karten, die SCHADEN negieren: „any damage one or more targets would take" — gilt für jeden Schaden, egal wem er droht. */
 const SCHADEN_NAMEN = new Set([
-  'Accidental Dodge', 'Bamboo Shield', 'Barrier of Faith', 'Deepsea Idol', 'Divine Gift of the Guardian', 'Escape',
+  'Accidental Dodge', 'Bamboo Shield', 'Barrier of Faith', 'Deepsea Idol', 'Diamond, the Keeper of Peace', 'Divine Gift of the Guardian', 'Escape',
   'Future Tech Escape Device', 'Future Tech Weathercock', 'Homerun!', 'Idej Projection', 'Last Second Escape',
-  'Sculpture Guards', 'Strong Shield', 'Test Flight',
+  'Mary Crestmas', 'Priest of Tempeste', 'Sculpture Guards', 'Strong Shield', 'Test Flight',
 ]);
 
 /** Karten, deren Aktivierung einen Attack/Spell UMLEITET („… is redirected to …", Stubborn Getaway). Neue Umleiter: hier eintragen oder im Skript `redirectEffect: true`. */

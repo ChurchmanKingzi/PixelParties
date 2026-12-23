@@ -204,7 +204,7 @@ module.exports = {
 
     // ★ Welle 14 (Al, Q5): Resistance fängt das Anlegen per Effekt ab — VOR jeder Kartenbewegung (die Ability bleibt in Deck/Hand/Ablage).
     // Die Potion ist gespielt und verbraucht; die Animation läuft wie immer („Immunitäten blocken Effekte, nie Animationen").
-    if (await engine.abilityAnlegenDurchResistanceBlockiert(pi, zielSeite, targetHeroIdx, CARD_NAME)) {
+    if (await engine.abilityAnlegenDurchResistanceBlockiert(pi, zielSeite, targetHeroIdx, CARD_NAME, { heldGewaehlt: !(helden.length > 1 && helden.some(h => h.phys !== pi)) })) {
       engine._broadcastEvent('play_zone_animation', {
         type: 'pressed_skill_rain', owner: zielSeite, heroIdx: targetHeroIdx, zoneSlot: -1, duration: 1700,
       });

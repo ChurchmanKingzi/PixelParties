@@ -38,7 +38,9 @@
 //    • After every chosen Creature's onPlay
 //      resolves, `_effectOverride` is deleted —
 //      no persistent inheritance of active
-//      effects or passive hooks. Sah falls back
+//      effects or passive hooks (exception: the
+//      lasting part of the on-summon effect
+//      itself, contract `einsatzDauerHooks`). Sah falls back
 //      to a hook-less Creature for the rest of
 //      its time on the board.
 //
@@ -51,7 +53,7 @@
 // ═══════════════════════════════════════════
 
 const {
-  canSummonSoulShard, markSoulShardSummoned,
+  canSummonSoulShard, markSoulShardSummoned, soulShardLimit,
   SOUL_SHARD_PILE_FUEL,
   soulShardEffectActivates_FromNecromancy,
   markSoulShardEffectFired,
@@ -94,15 +96,35 @@ async function _aufPlatz(engine, inst, platz, lauf) {
   }
 }
 
+/**
+ * Dauerhafte Teile der übernommenen On-Summon-Effekte (Spielfehler 22.12.2026): Undead Guardian Angel it gains the following effect, Doomed Pirate while this Creature
+ * remains on the board" … Skript-Vertrag `einsatzDauerHooks: ['<hook>', …]` an der KOPIERTEN Creature nennt die Haken, die zu ihrem On-Summon-Effekt gehören; Sah ruft sie
+ * über `counters._sahDauer` weiter auf. Alles andere der kopierten Creature übernimmt er nicht.
+ */
+const DAUER_HOOKS = ['onHeroKO', 'onCardLeaveZone', 'onTurnEnd', 'onCreatureDeath', 'beforeCreatureDamageBatch', 'onActionUsed', 'onAnyActionResolved', 'onAdditionalActionUsed', 'onPhaseEnd'];
+function _dauer(hook) {
+  return async (ctx) => {
+    for (const name of [...(ctx.card?.counters?._sahDauer || [])]) {
+      const skript = loadCardEffect(name);
+      if (skript?.einsatzDauerHooks?.includes(hook)) await skript.hooks[hook](ctx);
+    }
+  };
+}
+
 module.exports = {
   activeIn: ['support'],
+  todErsatz: true,   // Undead Guardian Angel (nur mit `_sahDauer`)
+  bypassDeadHeroFilterHooks: ['onHeroKO', 'onCardLeaveZone'],
+  bypassStatusFilterHooks: ['onCardLeaveZone'],   // Doomed Pirate: Ende der Sperre auch bei stillgelegtem Sah
   bypassNecromancyNegation: true,
   canSummon: canSummonSoulShard,
+  ...soulShardLimit(CARD_NAME),   // 1 je Zug ab dem Eintritt
   cpuMeta: { pileFuel: SOUL_SHARD_PILE_FUEL },
   // Sandy Blob gate — Sah's effect only fires when summoned by Necromancy.
   summonEffectActivates: soulShardEffectActivates_FromNecromancy,
 
   hooks: {
+    ...Object.fromEntries(DAUER_HOOKS.map(h => [h, _dauer(h)])),
     onPlay: async (ctx) => {
       const engine = ctx._engine;
       const gs = engine.gs;
@@ -187,6 +209,7 @@ module.exports = {
       try {
         for (const chosenName of chosenNames) {
           inst.counters._effectOverride = chosenName;
+          if (loadCardEffect(chosenName)?.einsatzDauerHooks) (inst.counters._sahDauer ||= []).push(chosenName);
           // ★ W16b (A01-pollution-11): Sah BESCHWÖRT die gewählten Shards nicht, er löst nur deren Effekt aus. Das „1 pro Zug"-Stempeln
           // am Anfang ihres `onPlay` (`markSoulShardSummoned(…, CARD_NAME)`) darf die Sperre der echten Karte nicht belegen.
           const _stempel = (ps._soulShardSummonedThisTurn ||= {});

@@ -116,7 +116,7 @@ module.exports = {
       // werden trotzdem gezogen). Beim Fehlschlag entsorgt der Effekt die Karte selbst — dort greift Atta nicht.
       const _ereignis = await engine.aufdeckEreignis(pi, [oben], { source: CARD_NAME, zone: 'deck' });
       if (!_ereignis.geloescht.includes(oben)) await engine.actionAddCardFromDeckToHand(pi, oben, {
-        source: CARD_NAME, reveal: false, _skipFlight: true,
+        source: CARD_NAME, reveal: false, _skipFlight: true, _noKrates: true,   // oberste Karte aufgedeckt, keine Suche
       });
       engine.sync();
       await engine.actionDrawCards(pi, 2, { source: CARD_NAME });

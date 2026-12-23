@@ -119,6 +119,7 @@ function zugendenBisSpielbar(engine, pi, cd) {
 
 module.exports = {
   activeIn: ['support'],
+  einsatzDauerHooks: ['onTurnEnd'],   // gehört zum On-Summon-Effekt (die Stufe des gesuchten Spells sinkt): wirkt auch an Soul Shard Sah weiter
 
   /**
    * CPU-Zuschlag für die Spell-Wahl der Galerie (`_cpu.pickBestGalleryCard` addiert ihn zum Handwert und zu den gelernten Werten — `setOfferValue`/`poolFeatureValue` unter dem

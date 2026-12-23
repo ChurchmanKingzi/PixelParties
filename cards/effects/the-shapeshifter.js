@@ -201,7 +201,9 @@ function rueckverwandeln(engine, pi, heroIdx) {
   const inst = heldeninstanz(engine, pi, heroIdx);
   const basis = hero ? grundname(hero) : CARD_NAME;
   if (hero && hero._shapeshiftBase) {
+    const _alt = hero.name;
     hero.name = basis;
+    require('./_pythia-shared').heldUmbenannt(engine, hero, _alt);
     delete hero._shapeshiftBase;
   }
   if (inst) {
@@ -442,6 +444,7 @@ module.exports = {
     const vorher = hero.name;
     if (!hero._shapeshiftBase) hero._shapeshiftBase = vorher;
     hero.name = gestaltName;
+    require('./_pythia-shared').heldUmbenannt(engine, hero, vorher);
     // HP, maxHp, atk und die Ability-Zonen bleiben unberuehrt —
     // Ruling ①. `performAscension` rechnet an dieser Stelle einen
     // HP-Delta ein; das ist hier ausdruecklich NICHT gewollt.

@@ -124,7 +124,7 @@ module.exports = {
         const ort = await engine.abilityOrtWaehlen(pi, pi, heroIdx, top, { wunschZone: wunsch, wunschSupport, wunschArt: wunschSupport >= 0 ? 'support' : undefined });
         if (ort && oberste(engine, pi) === top) ziel = { heroIdx, ort };
         // ★ Welle 14 (Al, Q5): Resistance blockt das Anlegen per Effekt — vor jeder Kartenbewegung; die Karte geht dann den „Otherwise"-Weg (oben/unten).
-        if (ziel && await engine.abilityAnlegenDurchResistanceBlockiert(pi, pi, ziel.heroIdx, CARD_NAME)) ziel = null;
+        if (ziel && await engine.abilityAnlegenDurchResistanceBlockiert(pi, pi, ziel.heroIdx, CARD_NAME, { heldGewaehlt: true })) ziel = null;
       }
       if (ziel) {
         // Die Karte fliegt aus der Mitte in ihre Ability Zone; gebucht wird mit der Landung.

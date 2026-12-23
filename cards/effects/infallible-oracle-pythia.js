@@ -159,6 +159,7 @@ module.exports = {
     if (!inst || inst.zone !== 'support' || inst._pythiaRettet) return false;
     if (engine.healWuerdeUmgekehrt(inst)) return false;   // die volle Heilung würde zu Schaden (Inverted Centaur, Anti Grav Trap): nichts zu ersetzen, kein Opferangebot
     const pi = inst.controller ?? inst.owner;
+    if (engine._reaktionGesperrt(pi)) return false;   // „cannot be reacted to“ (Surefire Shot …) sperrt jeden aktivierbaren Wächter (CARD_API 17.11.2026)
     const ziele = opferZiele(engine, pi, inst);
     if (ziele.length === 0) return false;          // kein anderes Ziel: die Frage entfällt
     inst._pythiaRettet = true;                     // keine zweite Frage, solange die erste läuft

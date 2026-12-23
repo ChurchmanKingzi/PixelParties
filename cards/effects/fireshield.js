@@ -32,8 +32,7 @@ module.exports = {
   afterDamageCondition(gs, pi, engine, target, targetHeroIdx, source, amount, type) {
     if (source?.owner == null || source.owner < 0) return false;
     if (source.owner === pi) return false; // Only opponent damage
-    const srcPs = gs.players[source.owner];
-    if (!srcPs) return false;
+    if (!gs.players[source.owner]) return false;
 
     if (isCreatureSource(engine, source)) {
       // Creature attacker — only if its live instance is still on the
@@ -45,11 +44,7 @@ module.exports = {
     // W24b N2-02: „Attack, Spell or Creature effect" — ein gewoehnlicher Heldeneffekt (Siphem, Schadenstyp 'hero') loest NICHT aus;
     // als Attack/Spell geltende Heldeneffekte (Broghan 'attack', Alice '*_spell') schon (Helfer `isAttackSpellOrCreatureSource`, wie Frost Rune).
     if (!isAttackSpellOrCreatureSource(engine, { ...source, cardName: source.name, damageType: type })) return false;
-    const srcHeroIdx = source.heroIdx ?? -1;
-    if (srcHeroIdx < 0) return false;
-    const srcHero = srcPs.heroes?.[srcHeroIdx];
-    if (!srcHero || srcHero.hp <= 0) return false;
-    return true;
+    return !!resolveAttacker(engine, source)?.held;   // Brettseite des Handelnden (übernommener Hero)
   },
 
   async afterDamageResolve(engine, pi, target, targetHeroIdx, source, amount, type) {
@@ -67,6 +62,8 @@ module.exports = {
     engine._broadcastEvent('fireshield_corona', { owner: seite, heroIdx: targetHeroIdx });
     await engine._delay(600);
 
+    // Der Rückstoß ist Schaden durch einen Spell: das Nach-Schaden-Fenster öffnet auch dafür (Punch in the Box, ein gegnerisches Fireshield; wie Punch in the Box selbst).
+    engine._inAfterDamageReaction = false;
     if (isCreatureSource(engine, source)) {
       // Creature attacker — recoil hits the CREATURE itself, never its
       // host Hero. (No live creature → attacker already gone, no

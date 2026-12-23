@@ -24,7 +24,7 @@ module.exports = companionSpell({
   name: CARD_NAME,
   ability: 'Creativity',
   // Mischt aus der HAND ins Deck zurück: Distracting Crystal sperrt das, Hatusbal liest mit (wie Horn in a Bottle).
-  extras: { shufflesFromHandOrDiscardIntoDeck: true },
+  extras: { shufflesFromHandOrDiscardIntoDeck: true, shufflesIntoDeckIf: () => false },   // No Retreat!: das Ausspielen mischt nichts
   hooks: {
     afterDrawBatch: async (ctx) => {
       if (ctx.playerIdx !== ctx.cardOwner) return;

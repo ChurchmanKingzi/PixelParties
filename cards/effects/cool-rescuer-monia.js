@@ -81,6 +81,19 @@ const KB = require('./_kreaturen-bilanz');
 const CARD_NAME = 'Cool Rescuer Monia';
 
 /**
+ * Angenommen: Kosten zahlen (W77a: 2 Karten als EIN Batzen, einzeln abgeworfen; Boris darf sie ignorieren, die Negation gilt trotzdem), dann ist die Auslösung kettbar („you may … to
+ * negate" — Unguarded Gate). false = negiert: kein Schild, die Kosten bleiben bezahlt, für diesen Effekt kein zweites Angebot an diesen Kontrolleur.
+ */
+async function schutzAusloesen(engine, pi, heroIdx, key, gewaehlt, info) {
+  angebotMerken(engine.gs, key, pi, true);   // schon jetzt: der Abwurf selbst darf keine zweite Frage zum selben Effekt auslösen
+  await kostenZahlen(engine, pi, gewaehlt, CARD_NAME);
+  if (!(await engine._passivAusloesungNegiert(CARD_NAME, pi, heroIdx, info))) return true;
+  const angebot = (engine.gs._moniaAngebote || []).findLast(a => a.key === key && a.pi === pi);
+  if (angebot) angebot.seite = null;   // zählt ab jetzt wie abgelehnt
+  return false;
+}
+
+/**
  * CPU-Angaben fuer den Prompt (W78a): die erwartete Gesamtbilanz des Effekts auf ALLE Kreaturen beider Seiten aus Sicht von Monias Kontrolleur `pi`
  * (`engine.kreaturenBilanz`, gemeinsame Rechnung). `liste` = [{ inst, art, amount?, sourceOwner?, detail?, statusName?, sicher?, canBeNegated? }].
  * Nur Zahlen/Namen — der Prompt geht auch an den Client.
@@ -318,7 +331,7 @@ module.exports = {
       const gewaehlt = await kostenWaehlen(engine, pi, hero.name, CARD_NAME);
       if (!gewaehlt) { angebotMerken(gs, key, pi, false); return; }
 
-      angebotMerken(gs, key, pi, true);
+      if (!(await schutzAusloesen(engine, pi, heroIdx, key, gewaehlt, { quelle: srcEntry?.source, sourceOwner: quelleOwner, negiert: 'schaden' }))) { engine.sync(); return; }
 
       // Set shield active for subsequent batches / status checks of this resolution (alle Kreaturen beider Seiten)
       gs._moniaShieldActive = ALLE_SEITEN;
@@ -359,9 +372,6 @@ module.exports = {
         await engine._delay(250);
       }
       if (gerammt.size) await engine._delay(400);
-
-      // ── Discard 2 cards (W77a): als EIN Batzen gewaehlt, one by one abgeworfen; Boris darf ignorieren (die Negation gilt trotzdem) ──
-      await kostenZahlen(engine, pi, gewaehlt, CARD_NAME);
     },
 
     /**
@@ -459,7 +469,7 @@ module.exports = {
       const gewaehlt = await kostenWaehlen(engine, pi, hero.name, CARD_NAME);
       if (!gewaehlt) { angebotMerken(gs, key, pi, false); return; }
 
-      angebotMerken(gs, key, pi, true);
+      if (!(await schutzAusloesen(engine, pi, heroIdx, key, gewaehlt, { quelle: ctx.source, sourceOwner: quelleOwner, negiert: 'effekt' }))) { engine.sync(); return; }
       gs._moniaShieldActive = ALLE_SEITEN;
       {   // W16f (H01-08): Quelle des geschützten Effekts merken (Schild gilt nur für sie)
         const qn = quellName(ctx.source);
@@ -488,9 +498,6 @@ module.exports = {
         await engine._delay(rammen.length > 1 ? 250 : 500);
       }
       if (rammen.length > 1) await engine._delay(400);
-
-      // Discard 2 cards (W77a): als EIN Batzen gewaehlt, one by one abgeworfen; Boris darf ignorieren (die Negation gilt trotzdem)
-      await kostenZahlen(engine, pi, gewaehlt, CARD_NAME);
     },
 
     /**

@@ -100,7 +100,7 @@ module.exports = {
     // Mehrfach-Ziehungen (Als Vorgabe 30.8.); der Sammel-Reveal folgt.
     for (const name of chosen) {
       if (ps.mainDeck.indexOf(name) < 0) continue;
-      await engine.actionAddCardFromDeckToHand(pi, name, { source: CARD_NAME, reveal: false });
+      await engine.actionAddCardFromDeckToHand(pi, name, { source: CARD_NAME, reveal: false, _noKrates: chosen.length > 1 });
       await engine._delay(400);
     }
     engine.shuffleDeck(pi);

@@ -130,13 +130,13 @@ module.exports = attachSteamEngine({
 
     const summonedName = result.cardName;
 
-    // Remove chosen card from deck first — prevents any recursive
-    // summon path from double-using it.
-    if (!(await engine.deckEntnahme(ps,  deckIdx, { source: CARD_NAME }))) return false;   // v820: Stapel-Schicht
-
-    // Sacrifice the Engineer — actionDestroyCard fires the proper
-    // onCreatureDeath hooks and clears the zone.
-    await engine.actionDestroyCard({ name: CARD_NAME, owner: pi, heroIdx }, inst, { einaescherung: true });   // Opfer: verbrennt (Client: app-fx-66)
+    // Opfer (Kosten): öffnet die Opfer-Auslöser; wird es verhindert oder gerettet, ist nichts bezahlt → es kommt keine Creature, der Einsatz ist verbraucht.
+    if (!(await engine.opfereKreatur(inst, { name: CARD_NAME, owner: pi, heroIdx }, { animation: false }))) {
+      engine.log('steam_engineer_fizzle', { player: ps.username, card: summonedName, reason: 'not_sacrificed' });
+      return true;
+    }
+    // Opfer-Auslöser können das Deck verändert haben (Ziehen, Suchen) — die Entnahme prüft es selbst.
+    if (!(await engine.deckEntnahme(ps, summonedName, { source: CARD_NAME }))) return true;   // v820: Stapel-Schicht
     await engine._delay(200);
 
     // Summon the chosen Creature into the freed slot. `skipBeforeSummon`

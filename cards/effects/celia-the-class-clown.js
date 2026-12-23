@@ -25,7 +25,7 @@
 //  • Hat der erhoehte Level noch gespielt werden koennen, passiert nichts weiter (der Zauber laeuft mit Stufe+1; Wisdom-Helden zahlen den Zusatz).
 // ═══════════════════════════════════════════
 
-const { stufeErhoehen, kostetteAktion } = require('./_level-bump-shared');
+const { stufeErhoehen, kostenNachErhoehung, kostetteAktion } = require('./_level-bump-shared');
 const { kontrolliert } = require('./_double-shared');
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
@@ -40,6 +40,9 @@ module.exports = {
 
   // ── Engine-Vertrag: Board-Creature-Reaktion im Kettenfenster ──
   isCreatureReaction: true,
+
+  /** Unguarded Gate: negiert wird nur, wenn die erhöhte Stufe zu hoch ist (wie Shamanic Curse). */
+  wuerdeNegieren: (engine, ziel) => !ziel || !kostenNachErhoehung(engine, ziel).affordable,
 
   creatureReactionCondition(gs, pi, engine, chainCtx, inst) {
     if (inst.counters?._celiaTurn === gs.turn) return false;

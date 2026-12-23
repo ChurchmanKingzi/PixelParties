@@ -310,7 +310,7 @@ module.exports = {
       // ★ W15a (Al, R3: „Ja" — Alex prallt an Resistance ab): Anlegen PER EFFEKT an den gewählten anderen Helden — vor jeder Kartenbewegung gefragt.
       // Die Ability bleibt im Deck (kein Mischen, kein Aufdecken); der Alex-Einsatz zählt als genutzt (die Wahl war getroffen).
       const hps = engine.gs.players[zielFeld];
-      if (await engine.abilityAnlegenDurchResistanceBlockiert(pi, zielFeld, targetHeroIdx, CARD_NAME)) {
+      if (await engine.abilityAnlegenDurchResistanceBlockiert(pi, zielFeld, targetHeroIdx, CARD_NAME, { heldGewaehlt: !(eligibleWirte.length > 1 && eligibleWirte.some(e => e.phys !== pi)) })) {
         engine.log('alex_ability_tutor_blocked', { player: ps.username, ability: chosenAbility, to: hps.heroes[targetHeroIdx]?.name });
         engine.sync();
         return;

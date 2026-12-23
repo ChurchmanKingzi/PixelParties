@@ -25,7 +25,7 @@
 // ═══════════════════════════════════════════
 
 const {
-  canSummonSoulShard, markSoulShardSummoned,
+  canSummonSoulShard, markSoulShardSummoned, soulShardLimit,
   SOUL_SHARD_PILE_FUEL,
   soulShardEffectActivates_FromDiscard,
   markSoulShardEffectFired,
@@ -48,8 +48,10 @@ function eligibleHostSlots(engine, pi, creatureCardData) {
   // Helden, die `pi` kontrolliert; physische Adresse, `owner` = Seite.
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
     if (!h?.name || h.hp <= 0) continue;
-    if (h.statuses?.frozen || h.statuses?.stunned) continue;
-    if (!engine.heroMeetsLevelReq(physOwner, hi, creatureCardData)) continue;
+    const summon = require('./_summon-eligibility');
+    if (!summon.heroAgiert(h)) continue;   // wie Soul Shard Ka: der Hero beschwört, er muss aktionsfähig sein
+    if (summon.heroActionLocked(engine, pi, hi, physOwner)) continue;   // als additional Action: Aktionssperren, Duigno, Mission ohne Ladung
+    if (!engine.heroMeetsLevelReq(physOwner, hi, creatureCardData, { pileSide: 'discard' })) continue;   // Lethe: Level im Ablagestapel
     if (!engine.beschwoerHeldBedingungOk(creatureCardData.name, physOwner, hi, pi)) continue;   // NECRO-02 (17.11.2026): Helden-Voraussetzung der Beschwörung (Spirits)
     // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Beschwoerungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): freie Zonen UND — mit
     // Alice-Teilung des Beschwoerers — die Zone einer GLEICHNAMIGEN Creature (`engine.beschwoerZonenFuer`).
@@ -64,6 +66,7 @@ module.exports = {
   activeIn: ['support'],
   bypassNecromancyNegation: true,
   canSummon: canSummonSoulShard,
+  ...soulShardLimit(CARD_NAME),   // 1 je Zug ab dem Eintritt
   cpuMeta: { pileFuel: SOUL_SHARD_PILE_FUEL },
   // Sandy Blob gate — effect only runs when summoned from discard.
   summonEffectActivates: soulShardEffectActivates_FromDiscard,
@@ -142,7 +145,7 @@ module.exports = {
       const placeRes = await engine.summonFromDiscard(pi, pi, chosenName, chosenHost.heroIdx, chosenHost.slotIdx, {
         source: CARD_NAME, flug: false,
         heldSeite: chosenHost.owner,   // Kontrolle statt Seite (Styx 28.9.)
-        summonOpts: { isPlacement: true },
+        summonOpts: { alsZusatzaktion: true },   // meldet die ausgeführte Zusatzaktion (Pharaoh, Hat of Madness …) und bucht die Mission-Ladung
         hookExtras: { _summonedBySoulShard: true, _isNormalSummon: false },
       });
       if (!placeRes) return;
@@ -163,7 +166,6 @@ module.exports = {
         cardName: chosenName, heroIdx: chosenHost.heroIdx,
         _skipReactionCheck: true,
       });
-
       // Effect fully committed — Sandy Blob marker.
       markSoulShardEffectFired(ctx);
       engine.log('soul_shard_khet_revive', {

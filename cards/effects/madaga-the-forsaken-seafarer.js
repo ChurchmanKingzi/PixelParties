@@ -102,6 +102,7 @@ module.exports = {
     await engine.actionAddCardFromDeckToHand(pi, chosenCard, {
       source: 'Madaga, the Forsaken Seafarer',
       reveal: true,
+      searchSpec: { label: `copy of ${chosenCard}`, filter: (cd, n) => n === chosenCard },
     });
 
     // Clear the hand reveal

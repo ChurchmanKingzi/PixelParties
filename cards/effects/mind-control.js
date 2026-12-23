@@ -48,7 +48,7 @@
 //  Im Puzzle-Aufbau läuft kein `onPlay`: `puzzleAnheften` (Server, `createPuzzleGame`) legt die Kontrolle an — der Besitzer der Karte ist der Spieler der ANDEREN Seite des Wirts.
 // ═══════════════════════════════════════════
 
-const { attachmentHostsFor, pickAttachmentHost, placeAttachment, anhaengselStatusHooks } = require('./_attachment-shared');
+const { attachmentHostsFor, pickAttachmentHost, placeAttachment, anhaengselStatusHooks, anhaengselUmgelenkt } = require('./_attachment-shared');
 
 const { zeitweiseUebernommen } = require('./_hooks');
 
@@ -56,7 +56,7 @@ const CARD_NAME = 'Mind Control';
 const STATUS_NAME = 'mind_controlled';
 const VERLUST_GRENZE = 2;
 
-const statusHooks = anhaengselStatusHooks(CARD_NAME, STATUS_NAME, { heilenWirftAb: true });
+const statusHooks = anhaengselStatusHooks(CARD_NAME, STATUS_NAME, { heilenWirftAb: true, statusFenster: true });
 
 function alleSitze(engine) {
   return Array.from({ length: engine.playerCount() }, (_, i) => i);
@@ -235,6 +235,11 @@ module.exports = {
     return attachmentHostsFor(gs, pi, eng, wirtOpts(eng, pi)).length > 0;
   },
 
+  /** Reflection/Cactus Creature: „Attach this card to 1 of your opponent's Heroes" — nur Helden, die ein Gegner des Übernehmers kontrolliert (wie The Master's Orders). */
+  attachmentHostAllowed(engine, inst, owner, heroIdx) {
+    return engine.opponentsOf(beherrscher(engine, inst, inst.owner)).includes(engine.kontrolleurVonHeld(owner, heroIdx));
+  },
+
   /** Umhängen (Tea, Inheritance Ceremony): die Karte liegt an einem anderen Helden — dort übernehmen (am alten hat `onCardLeaveZone` zurückgegeben). */
   async attachmentMovedToHost(engine, inst) {
     await uebernehme(engine, inst);
@@ -271,6 +276,8 @@ module.exports = {
       // Status, dann Kontrolle (Eintritts-Hook der Karte läuft hier selbst, damit beides in EINER Reihenfolge steht).
       const wirt = gs.players[host.owner]?.heroes?.[host.heroIdx];
       await statusHooks.onCardEnterZone({ ...ctx, card: inst, enteringCard: inst, toZone: 'support', _engine: engine });   // legt den Status an — oder markiert die Karte als ruhend (Status-Immunität des Wirts)
+      // Reflection/Cactus Creature hat die Karte umgelenkt: am neuen Wirt hat ihr Eintritt schon alles angelegt.
+      if (anhaengselUmgelenkt(engine, inst, host)) { await pruefeObergrenze(engine); engine.sync(); return; }
       if (wirt?.name && !wirt.statuses?.[STATUS_NAME] && !inst.counters?._statusRuht) {
         require('./_attachment-shared').setzeAnhaengselStatus(engine, host.owner, host.heroIdx, CARD_NAME, STATUS_NAME);
       }

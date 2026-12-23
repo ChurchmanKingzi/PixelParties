@@ -163,8 +163,9 @@ module.exports = {
       const oppHeroes  = _allOpponentHeroTargets(gs, pi);
       const allHeroes  = _allBoardHeroes(gs);
       const allCreatures = _allBoardCreatures(engine, ctx.card.id);
+      const oppBullen = engine.heldKreaturenZiele(opponentOfGs(gs, pi));   // White Sacrificial Bull zählt als Hero
       const mode2HasTargets = allHeroes.length > 0 || allCreatures.length > 0;
-      if (oppHeroes.length === 0 && !mode2HasTargets) return;
+      if (oppHeroes.length === 0 && oppBullen.length === 0 && !mode2HasTargets) return;
 
       const choice = await engine.promptGeneric(pi, {
         type: 'optionPicker',
@@ -173,7 +174,7 @@ module.exports = {
         options: [
           {
             id: 'opp',
-            label: `Opponent Heroes only (${oppHeroes.length})`,
+            label: `Opponent Heroes only (${oppHeroes.length + oppBullen.length})`,
             description: `Deal ${AOE_DAMAGE} damage to every Hero your opponent controls.`,
             color: 'var(--danger)',
           },
@@ -191,7 +192,7 @@ module.exports = {
 
       // Build target sets per mode.
       const heroHits = mode === 'all' ? allHeroes : oppHeroes;
-      const creatureHits = mode === 'all' ? allCreatures : [];
+      const creatureHits = mode === 'all' ? allCreatures : oppBullen;
 
       // The source carries `cardInstance: ctx.card` so the engine's
       // surprise-check synthetic-source resolution lands on Spawn

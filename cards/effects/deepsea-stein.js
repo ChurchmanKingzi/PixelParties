@@ -33,6 +33,7 @@ module.exports = {
   // Tusca mitgelesen. Als Ruling 16.8.: der Krystall deckt NUR
   // Hand und Ablage ab — Brett/Loeschstapel ausdruecklich nicht.
   shufflesFromHandOrDiscardIntoDeck: true,   // Herkunft: Ablage
+  shufflesIntoDeckIf: (gs, pi) => (gs.players[pi]?.discardPile || []).length > 0,   // No Retreat!: leere Ablage = es gibt nichts zu mischen
 
   inherentAction: inherentActionIfBounceable,
   canBypassLevelReq: canBypassLevelReqIfBounceable,

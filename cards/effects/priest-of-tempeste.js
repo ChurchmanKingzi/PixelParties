@@ -31,7 +31,7 @@ const sperre = (inst) => `priest-tempeste:${inst.id}`;
 function genutzt(gs, inst) { return gs.hoptUsed?.[sperre(inst)] === gs.turn; }
 
 /** Frage + Kosten; true, wenn der Spieler bezahlt hat. Setzt die Sperre erst beim Bezahlen. */
-async function bezahlen(ctx, opferName, nutzlosFlags) {
+async function bezahlen(ctx, opferName, nutzlosFlags, quelle) {
   const engine = ctx._engine;
   const gs = engine.gs;
   const inst = ctx.card;
@@ -53,6 +53,7 @@ async function bezahlen(ctx, opferName, nutzlosFlags) {
   if (!gs.hoptUsed) gs.hoptUsed = {};
   gs.hoptUsed[sperre(inst)] = gs.turn;
   if (!(await mischeZurueck(engine, pi, namen, CARD_NAME))) return false;
+  if (await engine._passivAusloesungNegiert(CARD_NAME, pi, inst.heroIdx, { quelle })) { engine.sync(); return false; }   // „may shuffle … to negate": kettbar (Unguarded Gate)
   engine.log('priest_of_tempeste', { player: gs.players[pi]?.username, shuffled: namen, target: opferName });
   return true;
 }
@@ -85,7 +86,7 @@ module.exports = {
       // ★ Spielgestalter-Entscheidung 16.11.2026: „Nutzlose" Aktivierungen sind erlaubt — auch gegen unverringer-/unnegierbaren Schaden angeboten (Hinweis in der Frage, die CPU waehlt es
       // nicht); die Kosten werden bezahlt, der Treffer geht durch (`setAmount` verweigert die Senkung bei `cannotBeReduced`, gegen `cannotBeNegated` setzen wir sie gar nicht).
       const unaufhaltsam = !!(ctx.cannotBeReduced || ctx.cannotBeNegated || ctx.canBeNegated === false);
-      if (!(await bezahlen(ctx, ctx.target.name || 'A Hero', unaufhaltsam ? { cannotBeNegated: true, cannotBeReduced: true } : null))) return;
+      if (!(await bezahlen(ctx, ctx.target.name || 'A Hero', unaufhaltsam ? { cannotBeNegated: true, cannotBeReduced: true } : null, ctx.source))) return;
       if (unaufhaltsam) return;
       ctx.setAmount(0);   // nur DIESER Treffer: Zusatzeffekte des Schadens bleiben
     },
@@ -125,7 +126,7 @@ module.exports = {
       }
       // Nutzlose Aktivierung (s. Kopf): gegen unverringer-/unnegierbaren Schaden (`canBeNegated: false`, `cannotBeReduced`, True Damage) bezahlt, aber der Eintrag bleibt.
       const unaufhaltsam = e.canBeNegated === false || !!e.cannotBeReduced || !!e.cannotBeNegated || e.trueDamage === true;
-      if (!(await bezahlen(ctx, e.inst.name, unaufhaltsam ? { cannotBeNegated: true, cannotBeReduced: true } : null))) return;
+      if (!(await bezahlen(ctx, e.inst.name, unaufhaltsam ? { cannotBeNegated: true, cannotBeReduced: true } : null, e.source))) return;
       if (unaufhaltsam) return;
       if (typeof e.setAmount === 'function') e.setAmount(0); else e.amount = 0;   // nur dieser Eintrag, Zusatzeffekte bleiben
     },

@@ -154,6 +154,7 @@ module.exports = {
       const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: hs };
       const geloescht = [];       // [{ seite, heroIdx }]
       let summeMaxHp = 0;
+      await engine.opferEreignis(pi, async (ereignis) => {   // alle Heroes sind EIN Opfer (Temple of Sacrifice fragt einmal)
       for (const e of liste) {
         if (e === nutzer) continue;
         const held = gs.players[e.physOwner]?.heroes?.[e.heroIdx];
@@ -169,9 +170,11 @@ module.exports = {
         if (gs.result) return;
         if (await engine.deleteHero(e.physOwner, e.heroIdx, CARD_NAME, { skipAllDeadCheck: true })) {
           geloescht.push({ seite: e.physOwner, heroIdx: e.heroIdx, lebend: warLebend });
-          if (warLebend) summeMaxHp += maxHp;
+          if (warLebend) { summeMaxHp += maxHp; ereignis.held(); }
         }
       }
+      });
+      if (gs.result) return;
       if (geloescht.length === 0) { engine.sync(); return; }
 
       // ── Gewinn für den Nutzer ─────────────────────────────────

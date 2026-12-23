@@ -48,7 +48,8 @@ module.exports = {
   // erst spielbar (sonst verpufft sie in der Ablage). Gleicher Stempel wie
   // `ctx.hardOncePerTurn('pyroblast')` unten.
   spellPlayCondition(gs, pi) {
-    return gs.hoptUsed?.[`pyroblast:${pi}`] !== gs.turn;
+    // Ohne freie Support Zone gibt es kein Ziel („as many targets as you have free Support Zones"): nicht spielbar.
+    return gs.hoptUsed?.[`pyroblast:${pi}`] !== gs.turn && countFreeZones(gs, pi) > 0;
   },
 
   hooks: {
@@ -68,6 +69,7 @@ module.exports = {
       const maxTargets = countFreeZones(gs, pi);
       if (maxTargets === 0) {
         engine.log('pyroblast_fizzle', { player: gs.players[pi].username, reason: 'no_free_zones' });
+        if (!zweitwurf) gs._spellCancelled = true;
         return;
       }
 

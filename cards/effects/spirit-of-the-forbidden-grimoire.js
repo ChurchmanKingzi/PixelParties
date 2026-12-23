@@ -54,9 +54,7 @@ const MAX_SUMME = 4;
 
 /** Effektives Level einer Kreatur auf dem Brett. */
 function levelVon(engine, inst) {
-  const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-  const lv = cd?.level; // stufe-ok: Kreatur, kein Spell (Kreatur auf dem Brett)
-  return Number.isFinite(lv) ? lv : 0;
+  return engine.kreaturLevelJetzt(inst);
 }
 
 /**

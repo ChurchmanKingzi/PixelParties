@@ -147,6 +147,7 @@ async function zahleOpfer(ctx, allFullDrop, req = null) {
 }
 
 module.exports = {
+  moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   activeIn: ['support'],
   inherentAction: true,
   negatesOwnDamage: true,

@@ -85,6 +85,7 @@ module.exports = {
   //   Prüfung unten zusätzlich in `postTargetCondition`, sonst
   //   behauptete die Karte eine Sperre, die niemand durchsetzt.
   shufflesFromHandOrDiscardIntoDeck: true,
+  shufflesIntoDeckIf: () => false,   // No Retreat!: das Ausrüsten mischt nichts (der Auslöser später ist keine Aktivierung)
 
   // ★ `isEquippedPostTargetReaction`, NICHT `isPostTargetReaction`
   //   (Als Befund 21.8.: „Weathercock wird nicht aktiviert").

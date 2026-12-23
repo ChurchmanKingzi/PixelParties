@@ -129,7 +129,7 @@ module.exports = {
 
     // Cost 2 — must be able to pay (and not gold-locked, e.g. Golden Arrow). Kreditrahmen (Kent, Debt-O-Tron) zaehlt wie bei jeder Hand-Reaktion (`canAffordGold`, vorher roh `gold >= 2`).
     const ps = gs.players[pi];
-    if (!ps || !engine.canAffordGold(pi, GOLD_COST, CARD_NAME)) return false;
+    if (!ps || !engine.canAffordGold(pi, engine._rxArtefaktPreis?.(ps, CARD_NAME, GOLD_COST) ?? GOLD_COST, CARD_NAME)) return false;
 
     // "while you control other possible targets" → W12 (Al, Q88/F01-08): „Es braucht mindestens ein zweites **eigenes**
     // legales Ziel." Der Besitzer muss selbst (Kontrolle statt Seite) ein ZWEITES legales Ziel des Effekts kontrollieren;

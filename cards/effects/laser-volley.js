@@ -111,21 +111,23 @@ module.exports = {
       // dry mid-loop.
       const sparedIds = new Set();
       let discardsPaid = 0;
-      const maxIter = Math.min(ops.hand?.length || 0, targets.length);
+      // Die gerade aufgelöste Karte selbst ist keine Handkarte mehr (Magic Mirror: der Gegner bekommt seine eigene Laser Volley zurück).
+      const abwerfbar = () => { const aufl = require('./_hand-resolve').getResolvingHandIndex(ops); return (ops.hand || []).map((_, i) => i).filter(i => i !== aufl); };
+      const maxIter = Math.min(abwerfbar().length, targets.length);
       const borisGegner = engine.borisStapel(oi, { source: CARD_NAME, skipVoidsEffect: true });   // ★ W74c: Boris des Gegners, einmal für den ganzen Schonen-Stapel
 
       await engine.mitAbwurfZaehlung(oi, { source: CARD_NAME }, async () => {   // EIN Vorgang (Cute Bunny)
       for (let iter = 0; iter < maxIter; iter++) {
         const remaining = targets.filter(t => !sparedIds.has(t.id));
         if (remaining.length === 0) break;
-        if ((ops.hand?.length || 0) === 0) break;
+        if (abwerfbar().length === 0) break;
 
         const dRes = await engine.promptGeneric(oi, {
           type: 'forceDiscardCancellable',
           title: CARD_NAME,
           description: `Discard a card to spare 1 of your targets from ${VOLLEY_DAMAGE} damage. (${discardsPaid} discarded so far) — Cancel to stop.`,
           instruction: 'Click a card in your hand to discard it.',
-          eligibleIndices: (ops.hand || []).map((_, i) => i),
+          eligibleIndices: abwerfbar(),
           cancellable: true,
           cancelLabel: 'Done',
         });

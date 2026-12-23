@@ -23,6 +23,7 @@ const CARD_NAME = 'Queen of Kings [W]';
 const summonedKey = (pi) => `ofkings-summoned:${QUEEN}:${pi}`;
 
 module.exports = {
+  moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   cpuResponse(engine, kind, payload) { return ofKingsCpuAnswer(engine, kind, payload); },
   activeIn: ['hand', 'support'],
   inherentAction: true,

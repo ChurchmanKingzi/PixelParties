@@ -100,6 +100,7 @@ function tentakel(engine, inst) {
 }
 
 module.exports = {
+  moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   playOnAnyHeroSide: true,
   activeIn: ['support'],
 

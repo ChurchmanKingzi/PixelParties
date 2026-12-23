@@ -136,6 +136,7 @@ async function fireGroupChoice(ctx, damage, postPromptReveal = false) {
     for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(oppIdx)) {
       if (h?.name && h.hp > 0) ziele.push({ type: 'hero', owner: physOwner, heroIdx: hi });
     }
+    for (const inst of engine.heldKreaturenZiele(oppIdx)) ziele.push({ type: 'creature', inst });   // White Sacrificial Bull zählt als Hero
   } else {
     for (const inst of engine.cardInstances) {
       if ((inst.controller ?? inst.owner) === oppIdx && inst.zone === 'support') {   // Kontrolle statt Seite

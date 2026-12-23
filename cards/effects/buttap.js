@@ -74,7 +74,7 @@ module.exports = {
         freigegeben = true;
         await gibFrei(engine, pi, key, name, { dest: 'hand' });
         if (oberste(engine, pi) === name) {
-          await engine.actionAddCardFromDeckToHand(pi, name, { source: CARD_NAME, reveal: false, _skipFlight: true });
+          await engine.actionAddCardFromDeckToHand(pi, name, { source: CARD_NAME, reveal: false, _skipFlight: true, _noKrates: true });   // oberste Karte aufgedeckt, keine Suche
         }
         engine.log('buttap', { player: ps.username, revealed: name, hit: false, toHand: true });
         engine.sync();

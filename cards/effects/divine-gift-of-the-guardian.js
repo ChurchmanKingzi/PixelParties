@@ -124,6 +124,12 @@ module.exports = {
       engine._broadcastEvent('card_reveal', { cardName: 'Divine Gift of the Guardian', playerIdx: pi });
       engine.log('card_played', { player: ps.username, card: 'Divine Gift of the Guardian', cardType: 'Spell' });
 
+      // Aus der Hand gespielte Reaction: der Gegner darf antworten (Unguarded Gate, Cute Camera, Silence …). Negiert → Karte und Wisdom-Abwurf bleiben bezahlt, kein Schutz.
+      const _quelle = negatableEntries[0];
+      if (await engine._reaktionGespielt(pi, 'Divine Gift of the Guardian', 'Spell', {
+        casterIdx: wirkerPlan.casterIdx, casterSeite: wirkerPlan.casterSeite, sourceOwner: _quelle.sourceOwner ?? engine._rxQuellBesitzer(_quelle.source), quelle: _quelle.source,
+      })) { engine.sync(); return; }
+
       // Cancel all negatable damage entries targeting this player's creatures
       // True damage (canBeNegated: false) pierces guardian protection
       for (const e of myEntries) {

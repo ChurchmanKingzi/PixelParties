@@ -390,6 +390,24 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
 
   // ── Step 2: reaction window (spell still in hand — Anti Magic
   // Shield / The Master's Plan can negate). ──
+  // Aktivierungskosten VOR der Kette wie in `doPlaySpell`/`_castSpellImmediately` (Pyramid of Schemers: „Pay any amount of Gold when you play this card"); `false` = abgebrochen.
+  const abbrechen = () => {
+    if (gs.hoptUsed) delete gs.hoptUsed[`learning:${pi}:${heroIdx}:${abilityZoneSlot}`];
+    ps._actionsPlayedThisPhase = _zaehlerVorher.n; ps._bonusMainActions = _zaehlerVorher.bonus;   // die Aktion wurde nicht verbraucht
+    engine.zusatzaktionErstatten(_ladung);   // 14.12.2026: auch die vorgebuchte Mission-Ladung zurück
+    engine.log('learning_cast_cancelled', { player: ps.username, spell: cardName, hero: hero.name, heroIdx });
+    zurueckInDenVorrat();   // 12.11.: die Karte bleibt „auf der Hand“ — stammte sie aus Crestinas Vorrat, geht sie dorthin zurueck
+    engine.sync();
+    return true;
+  };
+  const kostenSkript = require('./_loader').loadCardEffect(cardName);
+  if (kostenSkript?.payActivationCost) {
+    let bezahlt;
+    try { bezahlt = await kostenSkript.payActivationCost(engine._createContext(handInst, {})); }
+    catch (err) { console.error(`[Learning] payActivationCost for ${cardName} failed:`, err.message); }
+    if (bezahlt === false) return abbrechen();
+  }
+
   const chainResult = await engine.executeCardWithChain({
     cardName, owner: pi, heroIdx, cardType: cd.cardType, goldCost: 0,
     ...(hs !== pi ? { casterOwner: hs } : {}),
@@ -512,15 +530,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // konsumiert werden … Und once per turn/game wird natürlich auch erst dann konsumiert." Abbruch in der Zielwahl des Nachgusses: die Karte
   // bleibt auf der Hand, der Einmal-pro-Zug-Stempel dieses Slots wird frei, keine Wisdom-Kosten (bisher: „gilt als verpufft", Karte in die Ablage).
   // Ein Abbruch schon im Auswahlfenster (vor der Karte) lässt den Stempel bewusst stehen (siehe Hook: ein Abbruch ist dort endgültig).
-  if (cancelled && !placed) {
-    if (gs.hoptUsed) delete gs.hoptUsed[`learning:${pi}:${heroIdx}:${abilityZoneSlot}`];
-    ps._actionsPlayedThisPhase = _zaehlerVorher.n; ps._bonusMainActions = _zaehlerVorher.bonus;   // die Aktion wurde nicht verbraucht
-    engine.zusatzaktionErstatten(_ladung);   // 14.12.2026: auch die vorgebuchte Mission-Ladung zurück
-    engine.log('learning_cast_cancelled', { player: ps.username, spell: cardName, hero: hero.name, heroIdx });
-    zurueckInDenVorrat();   // 12.11.: die Karte bleibt „auf der Hand“ — stammte sie aus Crestinas Vorrat, geht sie dorthin zurueck
-    engine.sync();
-    return true;
-  }
+  if (cancelled && !placed) return abbrechen();
 
   const ix = findChosenInHand();
   if (ix >= 0) engine.takeFromPileSync(ps, 'hand', ix);

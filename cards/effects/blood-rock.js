@@ -91,6 +91,7 @@ module.exports = {
         // it entirely (no damage AND no blood-pulse animation). tpi is
         // the targeted Hero's side.
         heroFilter: (hero, hi, tpi) => !isAreaImmuneHero(engine, tpi, hi),
+        heldKreaturen: (inst) => !engine.spielerIstVonAreasAusgenommen?.(engine.kontrolleurVon(inst)),   // White Sacrificial Bull zählt als Hero
       });
 
       ctx._engine.log('blood_rock_tick', {

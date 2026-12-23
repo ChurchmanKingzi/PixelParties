@@ -47,16 +47,7 @@ const STATUS_NAME = 'magic_silenced';
 // status-apply gate is what makes the rule actually enforced, even
 // for Heroes that wouldn't have been skipped here.
 
-/** Returns true iff the AMZ window with given expiry is still active. */
-function windowActive(gs, expiresAtTurn, expiresForPlayer) {
-  if (typeof expiresAtTurn !== 'number') return false;
-  const t = gs?.turn ?? 0;
-  if (t < expiresAtTurn) return true;
-  if (t > expiresAtTurn) return false;
-  // t === expiresAtTurn — active until the cleanup fires at the
-  // start of `expiresForPlayer`'s turn.
-  return (gs.activePlayer ?? -1) !== expiresForPlayer;
-}
+const { windowActive } = require('./_zug-fristen');
 
 /** Apply the status to one Hero with the given expiry. Idempotent —
  *  later calls with the same target overwrite (refreshes expiry). */

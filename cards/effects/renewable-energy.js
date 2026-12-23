@@ -27,6 +27,7 @@ module.exports = {
     const ps = gs.players[pi];
     // Z6 (A09-06): Hatusbal sperrt das Zurueckmischen aus ALLEN Quellen - der Mischvorgang ist der einzige Nutzen.
     if (engine?.shuffleBackIntoOwnDeckBlocked?.(pi, { fromHandOrDiscard: true })) return false;
+    if (engine?.isDiscardOutHardLocked?.(pi)) return false;   // „cards cannot leave your discard pile"
     return (ps?.discardPile || []).length > 0;
   },
 
@@ -35,6 +36,7 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps || (ps.discardPile || []).length === 0) return { cancelled: true };
     if (engine.shuffleBackIntoOwnDeckBlocked?.(pi, { fromHandOrDiscard: true })) return { cancelled: true };   // Z6 (A09-06)
+    if (engine.isDiscardOutHardLocked?.(pi)) return { cancelled: true };
 
     // Build gallery from discard pile — unique names only (1 entry per card name)
     const seen = new Set();

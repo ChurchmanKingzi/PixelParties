@@ -29,6 +29,7 @@ module.exports = {
   // Shuffles hand cards back into the deck — flagged for "No Retreat!"
   // detection.
   shufflesFromHandOrDiscardIntoDeck: true,
+  shufflesIntoDeckIf: (gs, pi, engine, link) => !!link?.fromBoard,   // No Retreat!: der Effekt mischt, das Anlegen nicht
 
   // CPU threat assessment: mulligan nets zero cards at Lv1/2 (replaces same
   // count); only Lv3 adds +1 bonus draw. Card-filtering value not modeled.

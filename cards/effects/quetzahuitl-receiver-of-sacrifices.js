@@ -120,10 +120,7 @@ async function handleHandTrigger(ctx) {
   if (gs._quetzahuitlAscending) return;
   gs._quetzahuitlAscending = true;
   try {
-    // ★ Gabby, the Pirate Zombie („would be defeated … instead") kommt zuerst dran, egal wie die Hand liegt: wird sie gespielt, ist kein Held gefallen; lehnt der Spieler ab, bleibt Quetzahuitl.
-    const vorher = dyingHero.name;
-    await zombieZuerst(ctx, dyingHero);
-    if (dyingHero.hp > 0 || dyingHero.name !== vorher) return;
+    // (Gabby, the Pirate Zombie „would be defeated … instead" war als `todErsatz` schon dran.)
     // ★ Spielgestalter 23.12.2026: würde der letzte Held ohnehin wiederbelebt, darf Quetzahuitl trotzdem kommen — dann aber auf Anfrage, mit der Quelle im Text.
     const quellen = wiederbelebungsQuellen(engine, pi, dyingHero, ctx.source);
     if (quellen.length > 0) {
@@ -140,19 +137,6 @@ async function handleHandTrigger(ctx) {
   } finally {
     delete gs._quetzahuitlAscending;
   }
-}
-
-/** Gabby, the Pirate Zombie aus der Hand (oder dem Vorrat) desselben Spielers vorziehen. */
-async function zombieZuerst(ctx, held) {
-  const engine = ctx._engine;
-  const ZOMBIE = 'Gabby, the Pirate Zombie';
-  if (loadCardEffect(ZOMBIE)?._BASIS !== held.name) return;
-  const inst = engine.cardInstances.find(c => c.name === ZOMBIE && c.owner === ctx.cardOwner && (c.zone === 'hand' || c.zone === 'creationZone'));
-  if (!inst) return;
-  await engine.runHooks('onHeroKO', {
-    hero: held, source: ctx.source, ...(ctx.wirdGeloescht ? { wirdGeloescht: true } : {}),
-    _onlyCard: inst, _nurErsatz: true, _bypassDeadHeroFilter: true, _skipReactionCheck: true,
-  });
 }
 
 /** Namen der Karten, die `held` nach diesem Tod wiederbeleben würden: Extra Life (Damsel Cecilia, Trial of Coolness …), Elixir of Immortality, Hand-Reaktionen mit `belebtHeldWieder`. */

@@ -70,13 +70,13 @@
 //     der ersten Aktion ist es die Grund-Aktion.
 // ═══════════════════════════════════════════
 
-const { attachmentHostsFor, attachToHero, anhaengselStatusHooks, setzeAnhaengselStatus } = require('./_attachment-shared');
+const { attachmentHostsFor, attachToHero, anhaengselStatusHooks, setzeAnhaengselStatus, anhaengselUmgelenkt } = require('./_attachment-shared');
 
 const CARD_NAME = 'Forbidden Curse of Aging';
 const STATUS_NAME = 'aged';
 const NEGIERT = ['Charme'];
 
-const statusHooks = anhaengselStatusHooks(CARD_NAME, STATUS_NAME, { heilenWirftAb: true });
+const statusHooks = anhaengselStatusHooks(CARD_NAME, STATUS_NAME, { heilenWirftAb: true, statusFenster: true });
 
 /** Wieviele Stufen `ability` liegen an diesem Helden? */
 function abilityStufe(gs, pi, heroIdx, ability) {
@@ -200,7 +200,8 @@ module.exports = {
       // Gurt, falls ein Eintrittsweg ohne `onCardEnterZone` kam.
       // 18.11.2026: unter Status-Immunitaet des Wirts ruht die Karte (Marke vom Eintritts-Hook) — der Abgleich legt `aged` an, sobald die Immunitaet endet.
       const wirt = gs.players[res.host.owner]?.heroes?.[res.host.heroIdx];
-      if (wirt?.name && !wirt.statuses?.[STATUS_NAME] && !res.inst?.counters?._statusRuht) {
+      const umgelenkt = anhaengselUmgelenkt(engine, res.inst, res.host);   // Reflection/Cactus Creature: die Karte liegt schon am neuen Wirt
+      if (!umgelenkt && wirt?.name && !wirt.statuses?.[STATUS_NAME] && !res.inst?.counters?._statusRuht) {
         setzeAnhaengselStatus(engine, res.host.owner, res.host.heroIdx, CARD_NAME, STATUS_NAME);
       }
 
@@ -213,6 +214,7 @@ module.exports = {
         });
       }
 
+      if (umgelenkt) { engine.sync(); return; }
       engine._broadcastEvent('play_zone_animation', {
         type: 'silence_seal', owner: res.host.owner,
         heroIdx: res.host.heroIdx, zoneSlot: -1,

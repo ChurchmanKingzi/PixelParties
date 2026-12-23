@@ -240,6 +240,7 @@ module.exports = {
         if (heldenZahl === 1) {
           held = helden[0];
         } else {
+          const negVorher = engine.negationsStand();
           const pick = await engine.promptEffectTarget(pi, helden, {
             title: CARD_NAME,
             description: `Which Hero performs ${zauber}? (Back returns to the Spell choice.)`,
@@ -251,6 +252,10 @@ module.exports = {
             maxPerType: { hero: 1 },
             maxTotal: 1,
           });
+          if ((!pick || pick.length === 0) && engine.negiertSeit(negVorher)) {   // die Wahl wurde negiert (Party Crasher): der Hebel ist verbraucht, kein „Back"
+            (ps._oncePerGameUsed || (ps._oncePerGameUsed = new Set())).add(CARD_NAME);
+            return true;
+          }
           if (!pick || pick.length === 0) { schritt = 'spell'; continue; }   // zurueck
           held = helden.find(h => h.id === pick[0]) || helden[0];
         }

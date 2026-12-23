@@ -45,6 +45,18 @@ function zielVon(engine, plan, opts = {}) {
   return null;
 }
 
+/**
+ * Derselbe Hero trägt ab jetzt einen anderen Namen (Aufstieg, Abstieg, True Form, Night, Shapeshifter): Pläne, die auf ihn zeigen, ziehen mit. Nach dem Umbenennen rufen, `altName` = Name davor.
+ * (Ein ERSETZTER Hero — Quetzahuitl … — ruft das nicht: dort verfällt der Plan am fremden Namen.)
+ */
+function heldUmbenannt(engine, hero, altName) {
+  if (!hero?.name || !altName || hero.name === altName) return;
+  for (const c of engine.cardInstances || []) {
+    const plan = c.counters?.[PLAN];
+    if (plan?.kind === 'hero' && plan.cardName === altName && engine.gs.players?.[plan.owner]?.heroes?.[plan.heroIdx] === hero) plan.cardName = hero.name;
+  }
+}
+
 /** Ist diese Instanz eine Pythia auf dem Brett? */
 function istPythia(inst) {
   return !!inst && inst.name === CARD_NAME && inst.zone === 'support' && !inst.faceDown;
@@ -96,4 +108,4 @@ function abgleichen(engine) {
   }
 }
 
-module.exports = { CARD_NAME, PLAN, ZAEHLER, MARKE, zielVon, istPythia, abgleichen };
+module.exports = { CARD_NAME, PLAN, ZAEHLER, MARKE, zielVon, heldUmbenannt, istPythia, abgleichen };

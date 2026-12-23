@@ -155,7 +155,7 @@ test('Gelandet: 1 Gift-Stapel und unverhinderbare Negation bis zum Ende des Zuge
 test('Engine-Vertrag: der Server ruft `zusatzPlatziert` vor `onPlay`', () => {
   const sv = fs.readFileSync(path.join(__dirname, '..', 'server.js'), 'utf8');
   const i = sv.indexOf('room.engine.zusatzPlatziert(consumedInst, inst, pi)');
-  const j = sv.indexOf("runHooks('onPlay', { _onlyCard: inst, playedCard: inst, cardName, zone: 'support', heroIdx, zoneSlot: actualZoneSlot, _isNormalSummon: true", i);
+  const j = sv.indexOf("runHooks('onPlay', { _onlyCard: inst, playedCard: inst, cardName, zone: 'support', heroIdx: zielHeroIdx, zoneSlot: actualZoneSlot, _isNormalSummon: true", i);
   assert.ok(i > 0 && j > i, 'Reihenfolge');
 });
 

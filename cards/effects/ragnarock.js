@@ -73,6 +73,11 @@ module.exports = {
       await engine.actionPopCoolnessStackTo(pi, 'delete', { source: CARD_NAME });
     }
 
+    const seite = initialLink.abilityZone?.heroOwner ?? initialLink.casterOwner ?? initialLink.owner;   // Brettseite des aktivierenden Heroes (übernommener Hero: nicht die des Aktivierenden)
+    // Blessing of the Sun: „negate that effect" — Ragnarocks GANZER Effekt (Negierung, Zug-Sperre, Ablegen) fällt weg, nicht nur das Ablegen.
+    if (await engine.blessingAbilitySchutz?.(initialLink.owner, { source: CARD_NAME, sourceOwner: pi },
+      { abilityName: initialLink.cardName, owner: seite, heroIdx: initialLink.heroIdx })) { engine.sync(); return; }
+
     // ── Effect 1: negate the activated Ability ──
     engine.negateChainLink(chain, 0);
 
@@ -81,7 +86,7 @@ module.exports = {
     // selben Zug (auch nicht nach Kopien-Verlust: die Sperre haengt an Held + Namen, nicht an der abgelegten Kopie). Dieselbe Ability auf
     // ANDEREN Helden bleibt nutzbar. Gelesen von `engine._abilityNegatedOnHero` (Listen, CPU, Server-Tore).
     if (initialLink.owner != null && initialLink.owner >= 0 && initialLink.heroIdx != null && initialLink.heroIdx >= 0 && initialLink.cardName) {
-      const lockPs = engine.gs.players[initialLink.owner];
+      const lockPs = engine.gs.players[seite];
       if (lockPs) {
         if (!lockPs._abilityHeroLocks) lockPs._abilityHeroLocks = {};
         lockPs._abilityHeroLocks[`${initialLink.heroIdx}:${baseCardName(initialLink.cardName)}`] = engine.gs.turn;
@@ -91,7 +96,7 @@ module.exports = {
     // ── Effect 2: discard the top copy of that Ability from the
     // Hero that activated it. Abilities stack as repeats of the same
     // name within a slot, so the "top copy" is the last entry.
-    const oppPi = initialLink.owner;
+    const oppPi = seite;
     const heroIdx = initialLink.heroIdx;
     const abilityName = initialLink.cardName;
     if (oppPi != null && oppPi >= 0 && heroIdx != null && heroIdx >= 0 && abilityName) {

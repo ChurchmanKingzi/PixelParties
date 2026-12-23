@@ -32,11 +32,10 @@
 //  endet zusammen, ohne dass ich am Status-Ablauf der
 //  Engine mitschreiben muss.
 //
-//  Umgesetzt in zwei Hooks, weil Helden- und
-//  Kreaturenschaden verschiedene Wege nehmen:
-//  `beforeDamage` (Helden) und
-//  `beforeCreatureDamageBatch` (Kreaturen) — dasselbe
-//  Paar wie bei Goffs Burn-Verdoppler.
+//  Umgesetzt in zwei Funktionen, die die Engine im
+//  Schadensweg ruft (`heldenSchadenNullen`,
+//  `kreaturSchadenNullen`): der Schutz haengt an der
+//  Betaeubung, nicht an der liegenden Creature.
 //
 //  Durchschlagender Schaden ("cannot be reduced or
 //  negated") geht vor, wie ueberall.
@@ -151,35 +150,26 @@ module.exports = {
     return true;
   },
 
-  hooks: {
-    /** Heldenschaden: auf 0, solange der eigene Merker gilt. */
-    beforeDamage: (ctx) => {
-      if (!(ctx.amount > 0)) return;
-      if (ctx.cannotBeReduced || ctx.cannotBeNegated) return;   // Durchschlag
-      const engine = ctx._engine;
-      const target = ctx.target;
-      if (!target || target.hp === undefined) return;
-      if (!isShielded(engine, target)) return;   // Held-Objekt (`statuses`)
-      ctx.setAmount(0);
-      engine._broadcastEvent('play_damage_zero', {
-        owner: engine._findHeroOwner?.(target) ?? -1,
-        heroIdx: (engine.gs.players[engine._findHeroOwner?.(target)]?.heroes || []).indexOf(target),
-        zoneSlot: -1,
-      });
-      engine.log('gorinthian_nullified', { target: target.name, by: CARD_NAME });
-    },
+  // „Any damage targets Stunned by this effect would take becomes 0": hängt an der liegenden Betäubung, nicht an der Creature — die Engine ruft beide direkt nach den
+  // `beforeDamage`-/`beforeCreatureDamageBatch`-Hooks, auch wenn Gorinthian besiegt, gefroren oder negiert ist.
+  /** Heldenschaden: auf 0, solange der eigene Merker gilt. `hookCtx` = roher Hook-Kontext von `actionDealDamage`. */
+  heldenSchadenNullen(engine, hookCtx) {
+    const target = hookCtx?.target;
+    if (!(hookCtx?.amount > 0) || hookCtx.cancelled || hookCtx.cannotBeReduced || hookCtx.cannotBeNegated) return;   // Durchschlag
+    if (!target?.statuses || !isShielded(engine, target)) return;
+    hookCtx.amount = 0;
+    const seite = engine._findHeroOwner(target);
+    engine._broadcastEvent('play_damage_zero', { owner: seite, heroIdx: (engine.gs.players[seite]?.heroes || []).indexOf(target), zoneSlot: -1 });
+    engine.log('gorinthian_nullified', { target: target.name, by: CARD_NAME });
+  },
 
-    /** Kreaturenschaden laeuft ueber den Stapel — je Eintrag pruefen. */
-    beforeCreatureDamageBatch: (ctx) => {
-      const engine = ctx._engine;
-      for (const e of (ctx.entries || [])) {
-        if (e.cancelled) continue;
-        if (!(e.amount > 0)) continue;
-        if (e.canBeNegated === false) continue;                 // Durchschlag
-        if (!e.inst || !isShielded(engine, e.inst.counters)) continue;
-        e.amount = 0;
-        engine.log('gorinthian_nullified', { target: e.inst.name, by: CARD_NAME });
-      }
-    },
+  /** Kreaturenschaden laeuft ueber den Stapel — je Eintrag pruefen. */
+  kreaturSchadenNullen(engine, entries) {
+    for (const e of (entries || [])) {
+      if (e.cancelled || !(e.amount > 0) || e.canBeNegated === false) continue;   // Durchschlag
+      if (!e.inst || !isShielded(engine, e.inst.counters)) continue;
+      e.amount = 0;
+      engine.log('gorinthian_nullified', { target: e.inst.name, by: CARD_NAME });
+    }
   },
 };

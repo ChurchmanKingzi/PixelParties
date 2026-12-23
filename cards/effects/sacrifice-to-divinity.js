@@ -226,7 +226,7 @@ module.exports = {
 
       // ★ W15a (Al, R3: „Ja" — die Divinity-Anleger prallen an Resistance ab): Anlegen PER EFFEKT (Regel W14a Q5, nicht die Standard-Spielaktion) —
       // vor jeder Kartenbewegung gefragt: Divinity bleibt in Hand/Deck/Ablage, das Opfer (Kosten) bleibt bezahlt, der Zauber ist gewirkt.
-      if (await engine.abilityAnlegenDurchResistanceBlockiert(pi, feld, targetHeroIdx, CARD_NAME)) {
+      if (await engine.abilityAnlegenDurchResistanceBlockiert(pi, feld, targetHeroIdx, CARD_NAME, { heldGewaehlt: !(wirte.length > 1 && wirte.some(h => h.phys !== pi)) })) {
         engine.log('sacrifice_to_divinity_blocked', { player: ps.username, hero: hps.heroes[targetHeroIdx]?.name });
         engine.sync();
         return;

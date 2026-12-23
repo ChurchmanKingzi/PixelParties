@@ -226,6 +226,7 @@ module.exports = {
   // Mischt die Hand ins Deck — dieselbe Kennzeichnung wie Elana, damit
   // „No Retreat!" und Distracting Crystal greifen koennen.
   shufflesFromHandOrDiscardIntoDeck: true,
+  shufflesIntoDeckIf: () => false,   // No Retreat!: das Ausrüsten mischt nichts (der Auslöser später ist keine Aktivierung)
 
   hooks: hooksVereint(
     // ── 1) Der ausgeruestete Held handelt ──────────────────────────

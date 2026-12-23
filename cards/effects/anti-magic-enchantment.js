@@ -48,6 +48,8 @@ const { placePollutionTokens, hasFreeZone, countFreeZones } = require('./_pollut
 /** Flugdauer Hand → Ablage, bevor die Karte umgebucht wird. */
 const AME_FLUG_MS = 480;
 
+const CARD_NAME = 'Anti Magic Enchantment';
+
 module.exports = {
   // ★ v1112: dieselbe Luecke wie bei den status-setzenden Anhaengseln
   // (Als Vorgabe 15.9.) — im Puzzle laeuft kein `onPlay`, der Buff
@@ -123,16 +125,7 @@ module.exports = {
 
       // Hero-cast check: at least one hero able to cast AME (Support Magic
       // Lv0 — practically any alive non-shut-down hero qualifies).
-      const ameCd = cardDB['Anti Magic Enchantment'];
-      let canCast = false;
-      for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-        const hero = ps.heroes[hi];
-        if (!hero?.name || hero.hp <= 0) continue;
-        if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) continue;
-        if (hero.statuses?.nulled) continue;
-        if (engine.heroMeetsLevelReq(pi, hi, ameCd)) { canCast = true; break; }
-      }
-      if (!canCast) return;
+      if (!engine.hookReaktionWirkerVorhanden(pi, CARD_NAME)) return;   // eigener ODER übernommener Hero; auch die Spell-Sperre (Eraser Beam) steckt darin
 
       // Ensure the client has the artifact's placement rendered BEFORE the
       // prompt appears (so the player can see what was just equipped).
@@ -153,6 +146,8 @@ module.exports = {
         cancellable: true,
       });
       if (!confirmed || confirmed.cancelled) return;
+      const wirker = await engine.hookReaktionWirkerWaehlen(pi, CARD_NAME);   // wer wirkt (bei 2+ Heroes gefragt, wie jede Hook-Reaktion)
+      if (!wirker) return;
 
       // Commit — remove AME from the hand, pay the pollution token, apply
       // the counter + buff icon, and move AME's instance to discard.
@@ -216,6 +211,8 @@ module.exports = {
         player: ps.username,
       });
       engine.sync();
+      // Abschluss wie jede andere gespielte Spell-Reaktion: Acid Rain, Eraser Beam („the only Spell you play this turn"), Hat of Madness …
+      await engine._rxAufgeloest(ps, CARD_NAME, wirker.casterIdx, { heroOwner: wirker.casterSeite });
     },
   },
 };

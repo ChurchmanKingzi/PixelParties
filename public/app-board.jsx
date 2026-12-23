@@ -334,7 +334,7 @@ function besterEquipHeldRabatt(me, handIdx) {
   // Werte können negativ sein (Possessed Blade: Preis × Abilities des Helden); fehlende Helden zählen als 0. Der beste Wert über alle eigenen Helden gilt.
   const helden = Array.isArray(me && me.heroes) ? me.heroes.map((h, i) => (h && h.name ? i : -1)).filter(i => i >= 0) : null;
   if (!helden || helden.length === 0) return Math.max(0, ...Object.values(m));
-  return Math.max(...helden.map(i => m[i] || 0));
+  return Math.max(...helden.map(i => m[i] || 0), ...Object.keys(m).filter(k => k[0] === 'g').map(k => m[k]));
 }
 /** Laesst die KARTE selbst diesen Helden zu? Der Server veroeffentlicht je Handkarte mit eigener Ausruestregel
  *  (`canEquipToHero` im Skript: Crusader's, Race Boats, Lunatic Cycle …) die erlaubten eigenen Helden in
@@ -349,13 +349,13 @@ function equipHeldErlaubt(gameState, myIdx, cardName, ownerIdx, heroIdx) {
   return !Array.isArray(erlaubt) || erlaubt.includes(heroIdx);
 }
 /** Ist die Ausruestung `cardName` (Handplatz `handIdx`) auf dem Helden
- *  `heroIdx` der Seite `ownerIdx` bezahlbar? Zielheld-Rabatte gibt es
- *  nur fuer eigene Helden — so rechnet auch der Server. */
+ *  `heroIdx` der Seite `ownerIdx` bezahlbar? Zielheld-Rabatte gibt es nur fuer Helden,
+ *  die der Spieler kontrolliert (Gegenseite: Schluessel `g<Index>`) — so rechnet auch der Server. */
 function equipBezahlbarAuf(me, myIdx, cardName, card, handIdx, ownerIdx, heroIdx) {
   if (!card) return true;
   const preis = applyCrystalCostMods(me, cardName, card.cost || 0)
     - ((me.handCostReductions || {})[handIdx] || 0)
-    - (ownerIdx === myIdx ? equipHeldRabatt(me, handIdx, heroIdx) : 0);
+    - equipHeldRabatt(me, handIdx, ownerIdx === myIdx ? heroIdx : `g${heroIdx}`);
   return goldKannZahlen(me, cardName, preis);
 }
 
@@ -44130,7 +44130,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (!hero?.name || hero.hp <= 0) continue;
       if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.bound) continue;
       if (hero.buffs?.blessed_skill?.locked) continue;
-      if (findFreeSupportSlot(me, hi) < 0) continue;
+      if (findFreeSupportSlot(me, hi) < 0 && !(gameState.selbstPlatzierendCards || []).includes(cardName)) continue;
       out.push(hi);
     }
     return out;
@@ -44155,7 +44155,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   const dispatchCrossSideSummon = (cardName, summonerHeroIdx, destination, handIndex) => {
     const currentIdx = resolveHandCopy(cardName, handIndex, summonerHeroIdx);
     if (currentIdx < 0) return;
-    const summonerSlot = findFreeSupportSlot(me, summonerHeroIdx);
+    let summonerSlot = findFreeSupportSlot(me, summonerHeroIdx);
+    if (summonerSlot < 0 && (gameState.selbstPlatzierendCards || []).includes(cardName)) summonerSlot = 0;   // Elusive Hind …: legt sich zum Gegner, braucht keinen eigenen Platz
     if (summonerSlot < 0) return;
     socket.emit('play_creature', {
       roomId: gameState.roomId, cardName,
@@ -45603,7 +45604,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         // is listed in `handActivatableByIdx`. Already-revealed copies are
         // not in that list, so they drop through to the normal click flow.
         const canHandActivate = (fromCreation ? creationActivatableByIdx : handActivatableByIdx).has(idx);
-        if (canHandActivate && isMyTurn && (currentPhase === 2 || currentPhase === 3 || currentPhase === 4)) {
+        if (canHandActivate) {   // Zeitfenster prüft der Server (`_handAktivierFenster`; Mana Absorbing Crystal auch im Zug des Gegners)
           let summonEligible = [];
           if (isPlayable && card?.cardType === 'Creature') {
             for (let hi = 0; hi < (me.heroes || []).length; hi++) {
@@ -60140,6 +60141,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           const _csppArmOk = !crossSidePlayPick?.isHeroActionArm
             || (!isOpp && ((gameState.effectPrompt?.heroIndicesByCard || {})[crossSidePlayPick.cardName] || []).includes(i));
           const _csppHeroEligible = !!crossSidePlayPick && _csppArmOk && hero?.hp > 0
+            && (!(gameState.oppSideOnlyCards || []).includes(crossSidePlayPick.cardName) || (isOpp ? hero.charmedBy !== myIdx : eigenerHeldAbgegeben(i)))
             && (!_csppIsEquip || ((!isOpp || _csppIsFreeSideEquip) && !hero?.statuses?.frozen
               && equipHeldErlaubt(gameState, myIdx, crossSidePlayPick.cardName, pi, i)
               && equipBezahlbarAuf(me, myIdx, crossSidePlayPick.cardName, crossSidePlayPick.card, crossSidePlayPick.handIndex, pi, i)));
@@ -60643,7 +60645,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     else if (isEligible) cls += ' surprise-drop-eligible';
                   }
                   // Ushabti summon highlight
-                  const ushabtiEntry = !isOpp && (gameState.ushabtiSummonable || []).find(u => u.heroIdx === i);
+                  const ushabtiEntry = (gameState.ushabtiSummonable || []).find(u => u.heroIdx === i && (u.heroOwner ?? myIdx) === pi);   // auch am übernommenen Hero der Gegenseite
                   if (ushabtiEntry && !isEffectLocked) cls += ' zone-creature-activatable';
                   return cls;
                 })()}
@@ -60681,9 +60683,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     };
                   }
                   // Ushabti summon
-                  const ushabtiEntry = !isOpp && (gameState.ushabtiSummonable || []).find(u => u.heroIdx === i);
+                  const ushabtiEntry = (gameState.ushabtiSummonable || []).find(u => u.heroIdx === i && (u.heroOwner ?? myIdx) === pi);   // auch am übernommenen Hero der Gegenseite
                   if (ushabtiEntry && !isEffectLocked) return () => {
-                    socket.emit('summon_ushabti', { roomId: gameState.roomId, heroIdx: i });
+                    socket.emit('summon_ushabti', { roomId: gameState.roomId, heroIdx: i, heroOwner: pi });
                   };
                   return undefined;
                 })()}
@@ -60696,7 +60698,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   if (isTargeting && validTargetIds.has(surpriseTargetId)) return { ...base, cursor: 'pointer' };
                   const surpKey = `${pi}-${i}`;
                   if (surprisePickSet.has(surpKey) || zonePickSurpriseSet.has(surpKey)) return { ...base, cursor: 'pointer' };
-                  const ushabtiEntry = !isOpp && (gameState.ushabtiSummonable || []).find(u => u.heroIdx === i);
+                  const ushabtiEntry = (gameState.ushabtiSummonable || []).find(u => u.heroIdx === i && (u.heroOwner ?? myIdx) === pi);   // auch am übernommenen Hero der Gegenseite
                   if (ushabtiEntry && !isEffectLocked) return { ...base, cursor: 'pointer' };
                   return base;
                 })()}>
@@ -61309,7 +61311,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               const _isOppOnlyDrag = !!playDrag?.cardName && (gameState.oppSideOnlyCards || []).includes(playDrag.cardName);
               const emptyCanPlayHere = isDraggingCreature && playDrag?.card
                 ? (
-                    !_isOppOnlyDrag && (
+                    (!_isOppOnlyDrag || eigenerHeldAbgegeben(i)) && (
                       heroActionCoversCard   // v707: Immediate-Action-Freigabe (Pavi/Spider Dance)
                       // Cross-side-playable cards (Chilly Wizard) accept
                       // any alive own Hero's empty Support Zone, regardless
@@ -61525,10 +61527,14 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 || (!isOpp && ((gameState.effectPrompt?.heroIndicesByCard || {})[crossSidePlayPick.cardName] || []).includes(i));
               // Darion: bei einem Helden mit Equip-Stapel leuchtet fuer eine Ausruestung nur der Stapelplatz (er ist belegt, nimmt aber weitere auf).
               const _csppEqStapel = _csppSlotIsEquip ? equipStapelSlot(_csppSide, i) : -1;
+              // Elusive Hind, Plant Golem …: nur Zonen von Helden, die der Gegner kontrolliert.
+              const _csppNurGegnerOk = !(gameState.oppSideOnlyCards || []).includes(crossSidePlayPick?.cardName)
+                || (isOpp ? _csppSide.heroes?.[i]?.charmedBy !== myIdx : eigenerHeldAbgegeben(i));
               const isCsppEmptySlot = !!crossSidePlayPick
                 && _csppSlotArmOk
                 && (_csppEqStapel >= 0 ? z === _csppEqStapel : cards.length === 0)
                 && (_csppSide.heroes?.[i]?.hp > 0)
+                && _csppNurGegnerOk
                 && z < ((_csppSide.supportZones?.[i] || []).length || 3)
                 && (!_csppSlotIsEquip || ((!isOpp || _csppSlotIsFreeSideEquip) && !_csppSide.heroes?.[i]?.statuses?.frozen && z < equipPlatzZahl(_csppSide, i, crossSidePlayPick.cardName)
                   && equipHeldErlaubt(gameState, myIdx, crossSidePlayPick.cardName, pi, i)
@@ -66103,8 +66109,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           <div className="orbit-font" style={{ fontSize: 13, color: 'var(--danger)', marginBottom: 4 }}>{ep.title || 'Discard'}</div>
           <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 10 }}>{ep.description}</div>
           <div style={{ fontSize: 11, color: 'var(--danger)', opacity: .8, marginBottom: 12 }}>{ep.instruction || 'Click a card in your hand to discard it.'}</div>
-          <button className="btn" style={{ padding: '6px 16px', fontSize: 11, borderColor: 'var(--danger)', color: 'var(--danger)' }}
-            onClick={() => respondToPrompt({ cancelled: true })}>{ep.cancelLabel || ppCancelEsc()}</button>
+          {ep.cancellable !== false && <button className="btn" style={{ padding: '6px 16px', fontSize: 11, borderColor: 'var(--danger)', color: 'var(--danger)' }}
+            onClick={() => respondToPrompt({ cancelled: true })}>{ep.cancelLabel || ppCancelEsc()}</button>}
           {ep.altLabel && (
             <button className="btn" style={{ padding: '6px 16px', fontSize: 11, marginLeft: 8, borderColor: '#f87420', color: '#f87420' }}
               onClick={() => respondToPrompt({ alt: true })}>{ep.altLabel}</button>

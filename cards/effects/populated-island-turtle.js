@@ -53,6 +53,7 @@ const CARD_NAME = 'Populated Island Turtle';
 const HAND_TARGET = 10;
 
 module.exports = {
+  moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   activeIn: ['support'],
 
   /**

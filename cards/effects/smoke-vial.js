@@ -119,8 +119,9 @@ module.exports = {
       BLIND_BONUS_PER_TARGET * blindImpact(engine, pi, helpers).fresh,
   },
 
-  canActivate(gs, pi) {
+  canActivate(gs, pi, engine) {
     const oi = opponentOfGs(gs, pi);
+    if (engine?.heldKreaturenZiele?.(oi).length) return true;   // White Sacrificial Bull zählt als Hero
     // Kontrolle statt Seite (Styx 28.9.) — wie engine.heroSideOf.
     return (gs.players || []).some((ps, p) => (ps?.heroes || []).some(h =>
       h?.name && h.hp > 0 && (h.charmedBy ?? h.permaControlBy ?? p) === oi));
@@ -158,6 +159,7 @@ module.exports = {
         if (!hero?.name || hero.hp <= 0) continue;
         ziele.push({ type: 'hero', owner: physOwner, heroIdx: hi, cardName: hero.name });
       }
+      for (const b of engine.heldKreaturenZiele(oi)) ziele.push({ type: 'equip', owner: engine.physicalSide(b), heroIdx: b.heroIdx, slotIdx: b.zoneSlot, cardName: b.name, cardInstance: b });
       const sr = ziele.length
         ? await engine.statusHitSurpriseWindow({ name: 'Smoke Vial', owner: pi, heroIdx: -1 }, [], 'other', { ziele })
         : null;
@@ -175,6 +177,12 @@ module.exports = {
         source: 'Smoke Vial',
       });
       landed++;
+    }
+    for (const b of engine.heldKreaturenZiele(oi)) {
+      if (await engine.applyCreatureStatus(b, 'blinded', { sourceOwner: pi, source: 'Smoke Vial', animationType: 'smoke_vial' })) {
+        b.counters.blindedEndetZug = expiresTurn;   // engine-direkt-ok: fester Endzug des eben gesetzten Status (`_processBuffExpiry`)
+        landed++;
+      }
     }
 
     engine.log('smoke_vial', {

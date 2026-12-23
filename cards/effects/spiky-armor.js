@@ -77,10 +77,7 @@ function _attackerValid(gs, ownerPi, engine, source, type) {
     return !!resolveSourceCreature(engine, source);
   }
   // Hero source (basic Attack / Attack card): need a living attacker Hero.
-  const srcHeroIdx = source.heroIdx ?? -1;
-  if (srcHeroIdx < 0) return false;
-  const srcHero = gs.players[source.owner].heroes?.[srcHeroIdx];
-  return !!(srcHero && srcHero.hp > 0);
+  return !!resolveAttacker(engine, source)?.held;   // Brettseite des Handelnden (übernommener Hero)
 }
 
 /**
@@ -92,6 +89,7 @@ async function _recoil(engine, ownerPi, source, amount) {
   const gs = engine.gs;
   const ps = gs.players[ownerPi];
   const recoilSrc = { name: CARD_NAME, owner: ownerPi, heroIdx: -1 };
+  engine._inAfterDamageReaction = false;   // auch der Rückstoß öffnet das Nach-Schaden-Fenster (Punch in the Box)
 
   if (isCreatureSource(engine, source)) {
     const rc = resolveSourceCreature(engine, source);

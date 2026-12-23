@@ -52,6 +52,8 @@
 
 const CARD_NAME = 'Gold Trap';
 
+const { cardinalNameImmun } = require('./_cardinal-shared');
+
 module.exports = {
   isSurprise: true,
   surpriseResourceGainTrigger: true,
@@ -104,6 +106,7 @@ module.exports = {
         if (!inst) continue;
         if (inst.faceDown) continue;
         if (inst.counters?.immovable) continue;
+        if (inst.counters?._cardinalImmune || cardinalNameImmun(engine, inst)) continue;   // „unaffected by all cards and effects“ (Cardinal Beasts, Hot Skull Potato …)
         if (borisGegner >= 0 && engine.kartenBesitzerVon(inst) === borisGegner) { borisGeschuetzt++; continue; }
         targets.push(t);
       }

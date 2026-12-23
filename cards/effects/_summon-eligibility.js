@@ -48,6 +48,7 @@ function heroActionLocked(engine, pi, heroIdx, physOwner = pi) {
   if (engine.heroActionCapReached?.(physOwner, heroIdx)) return true;   // W8: ruht bei Frost/Betäubung/Negation
   if (hero._actionLockedTurn === engine.gs.turn) return true;
   if (engine.areActionsBlocked?.(pi)) return true;
+  if (engine.canHeroPerformAction && !engine.canHeroPerformAction(physOwner, heroIdx, { ohneStatus: true })) return true;   // Plant Golem, Saint Nicolas ohne Potion (wie `heldAktionGesperrt`)
   // ★ Spielgestalter 14.12.2026 (Duigno: „gründlich global abgesichert, damit keine additionals durchs Netz kommen!"): eine Beschwörung „as an additional
   // Action" ist unter Duignos Sperre bzw. Mission of the Light Brigade ohne Ladung nicht möglich — dann wird sie gar nicht erst angeboten
   // (`summonCreatureWithHooks` mit `alsZusatzaktion` sichert dahinter ab).
@@ -73,7 +74,7 @@ function canHeroSummon(engine, pi, heroIdx, cd, opts = {}) {
   // Als Vorgabe 29.9.: die Uebernahme muss das Beschwoeren erlauben
   // (Charme sperrt „its Support Zones").
   if (engine.kontrollRechte && !engine.kontrollRechte(physOwner, heroIdx).beschwoeren) return false;
-  if (ps?.summonLocked) return false;
+  if (ps?.summonLocked || (cd && engine.getSummonBlockedFor?.(pi, cd.name))) return false;   // auch Teil-Sperren (Greatmaw Remora, Grinning Cat auf der Hand)
   if (cd && engine.namenGesperrt?.(pi, cd.name)) return false;   // „you cannot play … cards with those names" (Tamed Hell Fox, Divine Gift of Creation …)
   const st = hero.statuses || {};
   // Welle 12 (Al, Rueckfrage 2): ein NEGIERTER Held kann „ganz normal Aktionen ausfuehren und also beschwoeren" — `negated` sperrt hier nicht mehr.
@@ -324,4 +325,27 @@ function nurUnterBedingungBeschwoerbar(cd, cardName) {
   return NUR_UNTER_BEDINGUNG_TEXT.some(r => r.test(text));
 }
 
-module.exports = { nurUnterBedingungBeschwoerbar, hatOnSummonText, canHeroSummon, eligibleSummonZones, heroActionLocked, sofortAusHandBeschwoeren, kopieFuerHeld, heroAgiert, heroAbgegeben, beschwoerStufeOk };
+/**
+ * Darf `pi` die von Ushabti eingelagerte Kreatur beim Hero (Brettseite `seite`, `heroIdx`) JETZT beschwören? Eine Quelle für Anzeige und Handler: der „corresponding Hero"
+ * muss von `pi` kontrolliert werden (auch auf der Gegenseite) und die Beschwörung („as an additional Action") ausführen dürfen (`canHeroSummon`: Status, Berserk, Aktionssperren,
+ * Stufe, Helden-Bedingung der Karte). Liefert `{ inst, cardData, zone }` oder null.
+ */
+function ushabtiBeschwoerbar(engine, pi, seite, heroIdx) {
+  const { loadCardEffect } = require('./_loader');
+  const inst = engine.ushabtiEingelagert(seite, heroIdx);
+  if (!inst || inst.ushabtiTurn >= (engine.gs.turn || 0)) return null;   // nicht im selben Zug
+  const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
+  if (!hero?.name || hero.hp <= 0 || engine._isHeroPiggyfied(seite, heroIdx)) return null;
+  const cardData = require('./_moana-shared').ushabtiKartendaten(engine, inst);
+  if (!cardData) return null;
+  if (!canHeroSummon(engine, pi, heroIdx, cardData, {
+    physOwner: seite, alsAktion: true, levelOpts: { noPlacementBypass: true, ...(seite !== pi ? { levelSourcePi: pi } : {}) },
+  })) return null;
+  const zone = engine.beschwoerZonenFuer(pi, inst.name, { heroIdx, nurBasis: true, seite })[0];
+  if (!zone) return null;
+  const script = loadCardEffect(inst.counters?._effectOverride || inst.name);
+  if (script?.canSummon && !script.canSummon({ _engine: engine, cardOwner: pi, cardHeroIdx: heroIdx, cardHeroOwner: seite, card: inst })) return null;
+  return { inst, cardData, zone };
+}
+
+module.exports = { ushabtiBeschwoerbar, nurUnterBedingungBeschwoerbar, hatOnSummonText, canHeroSummon, eligibleSummonZones, heroActionLocked, sofortAusHandBeschwoeren, kopieFuerHeld, heroAgiert, heroAbgegeben, beschwoerStufeOk };

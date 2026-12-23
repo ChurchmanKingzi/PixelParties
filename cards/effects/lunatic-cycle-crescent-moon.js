@@ -31,6 +31,7 @@ module.exports = {
   // Tusca mitgelesen. Als Ruling 16.8.: der Krystall deckt NUR
   // Hand und Ablage ab — Brett/Loeschstapel ausdruecklich nicht.
   shufflesFromHandOrDiscardIntoDeck: true,   // Herkunft: Hand
+  shufflesIntoDeckIf: () => false,   // No Retreat!: das Ausrüsten mischt nichts (der Auslöser später ist keine Aktivierung)
 
   isEquip: true,
   activeIn: ['support'],

@@ -41,6 +41,7 @@ function lockHand(engine, pi) {
 }
 
 module.exports = {
+  moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   activeIn: ['support'],
   // ★ Spielgestalter 14.12.2026: die Wahl „Additional Action / Normal Action" bleibt auch als erste Aktion der Action Phase.
   freiwilligeZusatzaktion: true,

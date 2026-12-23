@@ -42,7 +42,7 @@
 //  `originalOwner`).
 // ═══════════════════════════════════════════
 
-const { attachmentHostsFor, attachToHero, anhaengselStatusHooks } = require('./_attachment-shared');
+const { attachmentHostsFor, attachToHero, anhaengselStatusHooks, anhaengselUmgelenkt } = require('./_attachment-shared');
 
 const CARD_NAME = 'Decisive Defeat';
 
@@ -103,7 +103,7 @@ module.exports = {
     // ★ v1168: Wird die Negierung GEHEILT, faellt die Karte in die Ablage
     // ihres urspruenglichen Besitzers (mit Flug) — Als allgemeine Regel
     // fuer anhaengsel-zugefuegte Status.
-    ...anhaengselStatusHooks(CARD_NAME, 'negated', { heilenWirftAb: true }),
+    ...anhaengselStatusHooks(CARD_NAME, 'negated', { heilenWirftAb: true, statusFenster: true }),
 
     onPlay: async (ctx) => {
       if (ctx.cardZone !== 'hand') return;
@@ -118,7 +118,7 @@ module.exports = {
         description: "Choose a Hero — its effect is negated while this card stays attached.",
         confirmLabel: '🔗 Attach!',
       });
-      if (!res) return;
+      if (!res || anhaengselUmgelenkt(engine, res.inst, res.host)) return;   // Reflection/Cactus Creature: die Karte liegt schon am neuen Wirt
 
       // ★ Den Status anlegen — das ist die eigentliche Wirkung.
       const wirt = gs.players[res.host.owner]?.heroes?.[res.host.heroIdx];

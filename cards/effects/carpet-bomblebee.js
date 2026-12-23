@@ -38,7 +38,8 @@ async function runOpponentDeathPayload(engine, inst, opts = {}) {
     if (!h?.name || h.hp <= 0) continue;
     heroHits.push({ owner: physOwner, hi, hero: h });
   }
-  if (heroHits.length === 0) return;
+  const bullen = engine.heldKreaturenZiele(oi);   // White Sacrificial Bull zählt als Hero
+  if (heroHits.length === 0 && bullen.length === 0) return;
 
   if (!opts.bypassHopt) {
     if (!gs.hoptUsed) gs.hoptUsed = {};
@@ -58,18 +59,23 @@ async function runOpponentDeathPayload(engine, inst, opts = {}) {
       type: ANIM_TYPE, owner, heroIdx: hi, zoneSlot: -1,
     });
   }
+  for (const b of bullen) {
+    engine._broadcastEvent('play_zone_animation', { type: ANIM_TYPE, owner: engine.physicalSide(b), heroIdx: b.heroIdx, zoneSlot: b.zoneSlot });
+  }
   await engine._delay(550);
 
   // ★ v1392: über die EINE Stelle für Mehrfachtreffer (Hand-Reaktionen,
   // Interference-Klammer, Heldentreffer) — vorher alles von Hand.
-  await engine.dealDamageToTargets(source, heroHits.map(({ owner, hi }) => ({ type: 'hero', owner, heroIdx: hi })), {
+  await engine.dealDamageToTargets(source, [
+    ...heroHits.map(({ owner, hi }) => ({ type: 'hero', owner, heroIdx: hi })), ...bullen.map(inst => ({ type: 'creature', inst })),
+  ], {
     damage: DAMAGE, damageType: 'creature', hitDelay: 0, surpriseCheck: false,
     istFlaeche: true,   // alle Helden des Gegners = echter Flächenschlag: Redirecting Aura (Umleitung) wird gefragt
   });
 
   engine.log('carpet_bomblebee_strike', {
     player: gs.players[pi]?.username,
-    targets: heroHits.length,
+    targets: heroHits.length + bullen.length,
     damage: DAMAGE,
     bypassHopt: !!opts.bypassHopt,
   });

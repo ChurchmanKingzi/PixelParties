@@ -25,6 +25,7 @@
 
 const { placePollutionTokens, countFreeZones, payTokenCost, kostenSchonBezahlt } = require('./_pollution-shared');
 const { hasCardType, isCreatureNegated } = require('./_hooks');
+const { windowActive } = require('./_zug-fristen');
 
 module.exports = {
   // ★★ v1186 (Als Regel 18.9.): AoE OHNE SCHADEN. Die
@@ -41,6 +42,7 @@ module.exports = {
     impact: { type: 'null_zone_spiral' }, impactMs: 260,
   },
 
+  activeIn: ['hand', 'discard'],
   placesPollutionTokens: true,
   // Free action in both phases — no action cost, no phase advance.
   inherentAction: true,
@@ -57,6 +59,7 @@ module.exports = {
 
   hooks: {
     onPlay: async (ctx) => {
+      if (ctx.cardZone === 'discard') return;   // die Kopie in der Ablage hört nur auf neue Creatures (`onCardEnterZone` unten)
       const engine = ctx._engine;
       const gs = ctx.gameState;
       const pi = ctx.cardOwner;
@@ -145,6 +148,13 @@ module.exports = {
           heroesNulled++;
         }
       }
+      // „Until the end of your next turn, negate the effects of all Creatures and Heroes cannot use any Spells" gilt auch für alles, was später ins Spiel kommt (wie Anti Magic Zone):
+      // Creatures über den Ablage-Haken unten, wiederbelebte Helden über das Fenster im Spielstand (`amzFensterAufHeldAnwenden`).
+      ctx.card.counters = ctx.card.counters || {};
+      ctx.card.counters._amzExpiresAtTurn = expiresAtTurn;
+      ctx.card.counters._amzExpiresForPlayer = expiresForPlayer;
+      gs._spellKeepInstance = true;
+      (gs._amzFenster || (gs._amzFenster = [])).push({ expiresAtTurn, expiresForPlayer, sourceOwner: pi, status: 'nulled' });
       // Breather so the client has time to render the full swarm of spirals
       await engine._delay(900);
 
@@ -154,6 +164,20 @@ module.exports = {
         expiresTurn: expiresAtTurn,
       });
       engine.sync();
+    },
+
+    onCardEnterZone: async (ctx) => {
+      if (ctx.cardZone !== 'discard' || ctx.toZone !== 'support') return;
+      const neu = ctx.enteringCard;
+      if (!neu || neu.zone !== 'support' || neu.faceDown || neu.counters?.nulled) return;
+      const engine = ctx._engine;
+      const cd = engine.getEffectiveCardData(neu) || engine._getCardDB()[neu.name];
+      if (!cd || !hasCardType(cd, 'Creature')) return;
+      const expiresAtTurn = ctx.card.counters?._amzExpiresAtTurn;
+      const expiresForPlayer = ctx.card.counters?._amzExpiresForPlayer;
+      if (!windowActive(engine.gs, expiresAtTurn, expiresForPlayer)) return;
+      engine._broadcastEvent('play_zone_animation', { type: 'null_zone_spiral', owner: engine.physicalSide(neu), heroIdx: neu.heroIdx, zoneSlot: neu.zoneSlot });
+      await engine.actionNegateCreature(neu, 'Null Zone', { gwSourceOwner: ctx.cardOwner, expiresAtTurn, expiresForPlayer, statusKey: 'nulled' });
     },
   },
 };

@@ -95,9 +95,10 @@ function buildOpponentTargets(engine, sourceOwner, attackingInst) {
     if (attackingInst && inst.id === attackingInst.id) continue;
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
     if (!cd || !hasCardType(cd, 'Creature')) continue;
+    const seite = engine.physicalSide(inst);   // Ziel-IDs bleiben physisch: eine übernommene Creature steht auf der anderen Brettseite
     out.push({
-      id: `equip-${sourceOwner}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip',
-      owner: sourceOwner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
+      id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip',
+      owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
       cardName: inst.name, cardInstance: inst,
     });
   }

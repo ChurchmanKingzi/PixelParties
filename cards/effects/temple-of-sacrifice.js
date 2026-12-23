@@ -154,8 +154,8 @@ module.exports = {
     // Creatures — one draw per sacrifice cost (any tribute count).
     onSacrificeBatch: async (ctx) => {
       if (ctx.cardZone !== 'area') return;
-      await offerDraw(ctx._engine, ctx.playerIdx, 1);
-      // W79 (White Sacrificial Bull): ein geopferter Bull ist AUCH ein Hero -> zusaetzlich die Helden-Karten.
+      if (ctx.creatureCount > 0) await offerDraw(ctx._engine, ctx.playerIdx, 1);
+      // W79 (White Sacrificial Bull): ein geopferter Bull ist AUCH ein Hero -> zusaetzlich die Helden-Karten. `heldCount` zaehlt auch echte Heroes eines gemeinsamen Opfers.
       if (ctx.heldCount > 0) await offerDraw(ctx._engine, ctx.playerIdx, 3);
     },
 
@@ -172,6 +172,7 @@ module.exports = {
     onHeroKO: async (ctx) => {
       if (ctx.cardZone !== 'area') return;
       if (!ctx.isSacrifice) return;
+      if (ctx._engine._opferEreignis) return;   // mehrere Opfer auf einmal (`engine.opferEreignis`): `onSacrificeBatch` fragt einmal
       if (ctx.hpKosten) return;   // Welle 12 (Al): Tod durch HP-Kosten (Foresta) ist kein Opfer
       const drawPlayer = ctx.source?.owner ?? ctx.source?.controller;
       await offerDraw(ctx._engine, drawPlayer, 3);

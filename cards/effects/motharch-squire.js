@@ -77,6 +77,8 @@ function deckArtifacts(engine, pi) {
 module.exports = {
   // Mischt aus der Ablage ins eigene Deck zurück (Distracting Crystal / Hatusbal / „No Retreat!" lesen die Marke).
   shufflesFromHandOrDiscardIntoDeck: true,
+  // No Retreat!: nur, wenn beim Beschwören ein Artifact in der Ablage liegt
+  shufflesIntoDeckIf: (gs, pi, engine) => (gs.players[pi]?.discardPile || []).some(n => hasCardType(engine._getCardDB()[n], 'Artifact')),
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT, läuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   spellVisual: { impact: { type: 'moth_dust' }, impactMs: STAUB_MS },
 
