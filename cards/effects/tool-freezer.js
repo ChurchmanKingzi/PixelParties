@@ -53,11 +53,10 @@ module.exports = {
   reactionCondition: (gs, pi, engine, chainCtx) => {
     if (!chainCtx?.chain || chainCtx.chain.length < 1) return false;
 
-    // Don't prompt if this player already has a Tool Freezer in the chain
-    if (chainCtx.chain.some(l => l.cardName === 'Tool Freezer' && l.owner === pi)) return false;
-
     const target = getTargetArtifactLink(chainCtx.chain, pi);
     if (!target) return false;
+    // Dieses Artifact hat schon ein eigener Tool Freezer im Visier; ein SPÄTER gespieltes (z. B. der gegnerische Tool Freezer dagegen) darf der zweite nehmen.
+    if (chainCtx.chain.some((l, i) => i > target.index && l.cardName === 'Tool Freezer' && l.owner === pi && !l.negated)) return false;
 
     // Check affordability: artifact cost ≤ floor(player's gold / 2)
     const artifactCost = kostenDesArtifacts(target.link, engine);

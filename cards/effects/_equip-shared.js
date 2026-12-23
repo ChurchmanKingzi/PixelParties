@@ -109,6 +109,17 @@ function ausruestTraegerMitSeite(engine, pi, cardName, opts = {}) {
 }
 
 /**
+ * Preis eines Equips an DIESEM Helden, wenn die Karte ihn selbst vom Traeger abhaengig macht (Idej Swords: „If you equip this Artifact to "Idej Lord …", its Cost becomes 0.");
+ * fuer Effekte, die einen Teil des Preises verlangen (Cool Repair, Lolek, Darion). `preis` = der Preis ohne Traeger.
+ */
+function preisAmTraeger(engine, pi, cd, preis, seite, heroIdx) {
+  const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
+  const hs = hero?.name ? loadCardEffect(hero.name) : null;
+  if (!hs?.equipCostReductionVomEquip || typeof hs.equipCostReduction !== 'function') return preis;
+  return hs.equipCostReduction(engine.gs, pi, heroIdx, cd, engine) > 0 ? 0 : preis;   // die Klausel macht ihn 0, nicht billiger
+}
+
+/**
  * Held oder Zone waehlen, an den `cardName` kommt. Liefert
  * `{ heroIdx, slot }` oder `null` (Abbruch / kein Traeger).
  * `nurHelden` schraenkt auf bestimmte Helden ein (Riffel: nur er selbst).
@@ -120,7 +131,8 @@ async function waehleAusruestPlatz(engine, pi, cardName, cfg = {}) {
   // `nurHelden` meint eigene Helden.
   const helden = (cfg.nurHelden ? ausruestTraeger(engine, pi, cardName).map(hi => ({ seite: pi, heroIdx: hi }))
     : ausruestTraegerMitSeite(engine, pi, cardName, { ausserImmun: !!cfg.ausserImmun }))
-    .filter(h => !cfg.nurHelden || cfg.nurHelden.includes(h.heroIdx));
+    .filter(h => !cfg.nurHelden || cfg.nurHelden.includes(h.heroIdx))
+    .filter(h => !cfg.filter || cfg.filter(h.seite, h.heroIdx));   // z. B. „an diesem Helden bezahlbar" (Cool Repair)
   if (helden.length === 0) return null;
 
   const ziele = [];
@@ -486,5 +498,6 @@ module.exports = {
   ausruestTraeger,
   ausruestTraegerMitSeite,
   waehleAusruestPlatz,
+  preisAmTraeger,
   ruesteAusStapelAus,
 };

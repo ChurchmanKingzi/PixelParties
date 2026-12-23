@@ -67,6 +67,7 @@ module.exports = {
         if (inst.zone !== 'support') continue;
         if (inst.faceDown) continue;
         if (inst.id === ctx.card.id) continue; // skip the dying Trooper itself
+        if (!engine.isChoosableAsCreature(inst, engine.getEffectiveCardData(inst))) continue;   // „target" = Hero oder Creature, keine Ausrüstung (wie Snow Cannon, The White Army)
         if (inst.counters?.frozen) continue;
         // Use the TARGETING-side gate so omni-immune Creatures (Cardinal
         // Beasts, Golden-Wings wearers, …) appear as valid targets —

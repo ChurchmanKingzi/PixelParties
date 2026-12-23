@@ -150,12 +150,17 @@ module.exports = {
       engine.sync();
       return true;
     }
-    const ok = await engine.actionAddCardFromDeckToHand(pi, searchedName, {
+    const suche = {
       source:  CARD_NAME,
       reveal:  true,
       shuffle: true,
-    });
-    if (!ok) {
+      searchSpec: { label: 'any card', filter: null },
+    };
+    const ok = await engine.actionAddCardFromDeckToHand(pi, searchedName, suche);
+    // „immediately discard it": nur die Karte, die WIRKLICH dazukam — Krates kann eine andere geben (`erhalten`), Atta/Vampire on Fire löschen sie (nichts abzuwerfen).
+    const dazu = ok === 'geloescht' ? null : ok === 'krates' ? (suche.erhalten || null) : searchedName;
+    const platz = dazu ? (ps.hand || []).lastIndexOf(dazu) : -1;
+    if (!ok || platz < 0) {
       engine.sync();
       return true;
     }
@@ -168,7 +173,7 @@ module.exports = {
     // Creature — which is the intended chain.
     // ★ W74c: Boris darf den erzwungenen Abwurf („immediately discard it afterwards") ignorieren — die gesuchte Karte bleibt dann auf der Hand.
     if (!(await engine.borisVerzicht(pi, 1, { source: CARD_NAME }))) {
-      await engine.actionDiscardHandCard(pi, searchedName, null, {
+      await engine.actionDiscardHandCard(pi, dazu, platz, {
         source: DISCARD_SOURCE_TAG,
       });
     }

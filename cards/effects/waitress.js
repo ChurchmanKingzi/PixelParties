@@ -87,8 +87,7 @@ function buildOwnStatusedHeroes(engine, pi, alsKosten = false) {
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
     if (!h?.name || h.hp <= 0) continue;
     if (!h.statuses) continue;
-    // 18.11.2026: auch ein RUHENDES Status-Anhaengsel (`attach:`-Eintrag der Heil-Liste) zaehlt als Status
-    if (!negKeys.some(k => h.statuses[k]) && !engine.heroHatRuhendesAnhaengsel(physOwner, hi)) continue;
+    if (engine.cleansableHeroEntries(physOwner, hi).length === 0) continue;   // nur was sich wirklich entfernen lässt (samt ruhender Status-Anhängsel)
     if (alsKosten) {
       if (!negKeys.some(k => heilbar(engine, pi, physOwner, hi, h, k)) && !engine.heroHatRuhendesAnhaengsel(physOwner, hi)) continue;
       if (engine.heldWirkungWuerdeAbprallen?.(physOwner, hi, { sourceOwner: pi, source: CARD_NAME })) continue;

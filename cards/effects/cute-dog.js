@@ -292,11 +292,12 @@ module.exports = {
       // support shouldn't re-prompt for someone else's discard.
       if (!ctx._fromHand) return;
       if (ctx.discardedCardName !== CARD_NAME) return;
-      if (ctx.playerIdx !== ctx.cardOwner) return;
       if (ctx.card?.zone !== 'discard') return;
+      if (ctx.discardedInstId != null && ctx.discardedInstId !== ctx.card.id) return;   // nur die soeben abgeworfene Kopie
 
       const engine = ctx._engine;
-      const pi     = ctx.cardOwner;
+      const pi     = ctx.playerIdx;   // „when YOU discard it": wer abwirft, beschwört — eine gestohlene Karte liegt dabei in der Ablage ihres Besitzers (wie Mean Cute Cat)
+      const pileOwner = engine.kartenBesitzerVon(ctx.card);
       const ps     = engine.gs.players[pi];
       if (!ps) return;
 
@@ -379,7 +380,7 @@ module.exports = {
       // Landezeit wie zuvor, Rückgabe bei Fehlschlag.)
       const oldInst = ctx.card;
       ps._cuteDogDiscardSummonUsed = true;   // W5b-B12: vor der Beschwörung (Nachfolge-Listener derselben Charge), bei Fehlschlag zurück
-      const res = await engine.summonFromDiscard(pi, pi, CARD_NAME, chosen.heroIdx, chosen.slotIdx, {
+      const res = await engine.summonFromDiscard(pi, pileOwner, CARD_NAME, chosen.heroIdx, chosen.slotIdx, {
         source: CARD_NAME, flug: 650,
         summonOpts: { alsZusatzaktion: true },   // "as an additional Action" ist eine Aktion (A04-cute-24)
         ...(chosen.owner !== pi ? { heldSeite: chosen.owner } : {}),   // Kontrolle statt Seite (Styx 28.9.)

@@ -3447,7 +3447,7 @@ function loadCampaignDeck(slug) {
 // „The Sacred Mirror": mit 4 Kopien im Deck darf das Main Deck bis zu 80 Karten haben (sonst genau 60) —
 // Gegenstueck zu `mainDeckMax` in app-shared.jsx.
 function mainDeckSizeOk(main, side) {
-  const spiegel = [...(main || []), ...(side || [])].filter(n => n === 'The Sacred Mirror').length;
+  const spiegel = (main || []).filter(n => n === 'The Sacred Mirror').length;   // „in your deck": ohne Side Deck (Spielgestalter 23.12.2026)
   return spiegel >= 4 ? (main.length >= 60 && main.length <= 80) : main.length === 60;
 }
 
@@ -3496,7 +3496,7 @@ function effectPromptFuer(ep, empfaengerIdx, gs) {
 
 function campaignDeckLegal(deck) {
   if (!deck) return false;
-  if ((deck.mainDeck || []).length !== 60) return false;
+  if (!mainDeckSizeOk(deck.mainDeck || [], deck.sideDeck)) return false;   // 60, mit 4x The Sacred Mirror 60–80
   if (!heldenzahlOk(deck.heroes)) return false;   // v1167
   return true;
 }
@@ -3504,9 +3504,20 @@ function campaignDeckLegal(deck) {
 // ── PIXEL ACADEMY (public/academy/) ──
 // Die Academy führt Sammlung und Deck im Browser (Spielstand des Story-Modus) und schickt zum Duell
 // ihr aktuelles Deck mit: { name, heroes: [3 Namen], main: { Karte: n }, potions: { Karte: n } }.
-// Hier wird es in ein Spieldeck übersetzt und streng geprüft (nur bekannte Karten, höchstens 4
-// Kopien je Nicht-Fähigkeit, Helden-Startfähigkeiten aus der Kartendatenbank). Das Gegnerdeck
+// Hier wird es in ein Spieldeck übersetzt und streng geprüft (nur bekannte Karten, höchstens so viele
+// Kopien, wie der Deckbau erlaubt: `academyKopienMax`, Helden-Startfähigkeiten aus der Kartendatenbank). Das Gegnerdeck
 // kommt aus public/campaign/decks/academy_<figur>.txt (erzeugt aus der Bibel der Academy).
+// Kopien je Karte im Main Deck der Academy — Gegenstück zu `getCardMax` in app-shared.jsx (Kartentext, `maxCopies`, The Sacred Jewel, The Sacred Blade, Cecilia).
+function academyKopienMax(card, heroNames, anzahl) {
+  if (UNLIMITED_COPY_CARDS.has(card.name)) return Infinity;
+  if (card.maxCopies != null) return card.maxCopies;
+  const ct = card.cardType;
+  if (ct === 'Ability') return Infinity;
+  if (ct === 'Artifact' && anzahl('The Sacred Jewel') >= 4) return 5;
+  if (['Attack', 'Spell', 'Creature'].includes(ct) && anzahl('The Sacred Blade') >= 4) return 5;
+  if (['Attack', 'Spell', 'Artifact'].includes(ct) && heroNames.includes('Cecilia, the Harrowing Crusader')) return 5;
+  return 4;
+}
 function academyDeckFromClient(raw) {
   if (!raw || typeof raw !== 'object') return null;
   const db = getCardDB();
@@ -3523,13 +3534,13 @@ function academyDeckFromClient(raw) {
     for (const [name, n] of Object.entries(obj)) {
       const card = db[name];
       if (!card || card.cardType === 'Hero') continue;
-      const cap = card.cardType === 'Ability' ? 60 : 4;
+      const cap = Math.min(max, academyKopienMax(card, heroNames, (n) => Math.floor(Number((raw.main || {})[n]) || 0)));
       const k = Math.max(0, Math.min(cap, Math.floor(Number(n) || 0)));
       for (let j = 0; j < k && out.length < max; j++) out.push(name);
     }
     return out;
   };
-  const mainDeck = expand(raw.main, 60);
+  const mainDeck = expand(raw.main, Math.floor(Number((raw.main || {})['The Sacred Mirror']) || 0) >= 4 ? 80 : 60);
   const potionDeck = expand(raw.potions, 15);
   const deck = { name: String(raw.name || 'Academy deck').slice(0, 60), coverCard: heroes[0].hero || '', heroes, mainDeck, potionDeck, sideDeck: [] };
   // Seltenheiten aus dem Kampagnen-Deck-Builder (raw.rar = { main|potions: { Karte: { Seltenheit: n } }, heroes: [{ hero, ability1, ability2 }] }).
@@ -10192,7 +10203,8 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   const _attaLoescht = cardData.cardType === 'Spell' && room.engine.spellGoesToDeletedInstead(heroOwner, heroIdx);
   // ★ W15b (C2): Wisdom-Kosten der konkreten Handkarte (Rabatt „nur die eine Kopie"); geliehener Held/Vorrat: namensweit.
   // ★ W16a (Al, Frage 6): auch beim geliehenen/gecharmten Helden zählt die konkrete Handkopie des Kontrolleurs `pi` (Hand und Rabatt des Kontrolleurs, nicht des Helden-Besitzers).
-  const wisdomDiscardCost = room.engine.getWisdomDiscardCost(heroOwner, heroIdx, cardData, !fromCreation ? handIndex : undefined, heroOwner !== pi ? pi : undefined);
+  // Wirkt eine KREATUR (Wolflesia „as if this Creature were a Hero"), zahlt nicht der Held ihrer Zone mit seiner Wisdom.
+  const wisdomDiscardCost = _viaCreature ? 0 : room.engine.getWisdomDiscardCost(heroOwner, heroIdx, cardData, !fromCreation ? handIndex : undefined, heroOwner !== pi ? pi : undefined);
 
   const hasBonusAction = isActionPhase && room.engine.bonusPlatzFuer(pi, heroIdx, charmedOwner ?? pi);   // ★ Spielgestalter 14.12.2026: Bonus-Platz nur als zweite Aktion nach der bezahlten Hauptaktion (`zweiteAktionOffen`), gesperrt unter Duigno/Mission
   const actionAlreadyUsed = isActionPhase && room.engine.mainActionSpent(pi, heroIdx) && !hasBonusAction;
@@ -11013,8 +11025,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       // zweite Aktion war nie einloesbar.
       if (gs._spellKeepInstance) {
         delete gs._spellKeepInstance;
-        inst.zone = 'discard';
-        inst.zoneSlot = -1;
+        room.engine.zauberWirktAusDerAblage(inst);
       } else {
         room.engine._untrackCard(inst.id);
       }
@@ -11962,6 +11973,7 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
   if (hero.statuses?.stunned || room.engine.netzSperrtAbilities(hero)) return false;
   if (hero.statuses?.frozen && !room.engine._isChillyDogActiveFor(pi)) return false;
   if (charmedOwner != null && hero.charmedBy !== pi && hero.controlledBy !== pi) return false;
+  if (charmedOwner == null && borrowedFromOwner == null && room.engine.heroSideOf(pi, hero) !== pi) return false;   // vom Gegner übernommener eigener Hero
 
   // v769: Der Stapel kann in einer SUPPORT Zone liegen (Xal).
   // W73a: `(heroIdx, zoneIdx)` ist nur zusammen mit der Zonenart eindeutig; ein Support-Stapel zaehlt nur, solange der Held Abilities in Support Zonen nimmt (die Engine-Listen
@@ -11981,7 +11993,7 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
   if (room.engine.abilityActivationBlocked()) return false;
   // v1096: einzelne Ability am Wirtshelden negiert („Forbidden Curse of
   // Aging" gegen Charme). Auch hier hart, nicht nur in der Liste.
-  if (room.engine._abilityNegatedOnHero?.(pi, heroIdx, abilityName)) return false;
+  if (room.engine._abilityNegatedOnHero?.(heroOwner, heroIdx, abilityName)) return false;
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): auch auf dem Socket-Weg; wirkender Held = der Leiher (Lizbeth) bzw. der Held der Zone.
   if (room.engine.blindedEffektGesperrt(pi, borrowedFromOwner != null ? borrowerOwner : heroOwner, borrowedFromOwner != null ? borrowerHeroIdx : heroIdx, abilityName, { script, level })) return false;
   if (room.engine.heroAbilityLevelsBlanked?.(heroOwner, heroIdx)) return false;   // S1 (C05-10): Stowaway, auch bei Charme/Leihe; W4a: auch harte Standardform
@@ -12952,6 +12964,7 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
   const hero = ps?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return false;
   if (charmedOwner != null && hero.charmedBy !== pi && hero.controlledBy !== pi) return false;
+  if (charmedOwner == null && borrowedFromOwner == null && room.engine.heroSideOf(pi, hero) !== pi) return false;   // vom Gegner übernommener eigener Hero
   if (borrowedFromOwner == null && !room.engine.comboSperreErlaubt(pi, heroIdx, charmedOwner ?? pi)) return false;   // Styx 28.9.: mit Seite
   // One-turn action lock (Treasure Hunter's Backpack, etc.)
   if (hero._actionLockedTurn === gs.turn) return false;
@@ -12985,7 +12998,7 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
   if (room.engine.abilityActivationBlocked()) return false;
   // v1096: einzelne Ability am Wirtshelden negiert („Forbidden Curse of
   // Aging" gegen Charme). Auch hier hart, nicht nur in der Liste.
-  if (room.engine._abilityNegatedOnHero?.(pi, heroIdx, abilityName)) return false;
+  if (room.engine._abilityNegatedOnHero?.(heroOwner, heroIdx, abilityName)) return false;
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): auch auf dem Socket-Weg; wirkender Held = der Leiher (Lizbeth) bzw. der Held der Zone.
   if (room.engine.blindedEffektGesperrt(pi, borrowedFromOwner != null ? borrowerOwner : heroOwner, borrowedFromOwner != null ? borrowerHeroIdx : heroIdx, abilityName, { script, level })) return false;
   if (room.engine.heroAbilityLevelsBlanked?.(heroOwner, heroIdx)) return false;   // S1 (C05-10): Stowaway, auch bei Charme/Leihe; W4a: auch harte Standardform

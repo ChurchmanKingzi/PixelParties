@@ -132,6 +132,9 @@ module.exports = {
       h?.name && h.hp > 0 && stacksOf(engine, physOwner, hi).length > 0);
   },
 
+  /** Nur Main Phase 1 oder Action Phase: danach gibt es in diesem Zug keine zweite Aktion mehr (der Zauberweg fragt `canActivate` nicht). */
+  spellPlayCondition: (gs) => !gs || gs.currentPhase === PHASE_MAIN1 || gs.currentPhase === PHASE_ACTION,
+
   canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
     if (!engine) return true;
     try { return stacksOf(engine, heldSeite(gs, pi, heroIdx), heroIdx).length > 0; } catch { return true; }   // Als Befund 29.9.: Brettseite

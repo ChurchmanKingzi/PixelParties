@@ -34,7 +34,7 @@
 //    Auslöser pro Zug (Spielgestalter 19.12.2026; Ruling 22.9. „pro Spieler").
 // ═══════════════════════════════════════════
 
-const { heldFolgtAbgang } = require('./_dream-lander-shared');
+const { heldFolgtAbgang, heldHolbar } = require('./_dream-lander-shared');
 const { ofKingsCpuAnswer } = require('./_of-kings-shared');
 const KASP_B = 'Kasperov, the King of Kings [B]';
 const KASP_W = 'Kasperov, the King of Kings [W]';
@@ -45,10 +45,7 @@ const kasperovScript = (name) => require('./_loader').loadCardEffect(name);
 
 /** Welche Kasperov-Varianten liegen in Hand (inkl. Vorrat) oder Deck? */
 function verfuegbar(engine, pi) {
-  const ps = engine.gs.players[pi];
-  if (!ps) return [];
-  const hand = engine.handUndVorratListe(pi);
-  return [KASP_B, KASP_W].filter(n => hand.includes(n) || (ps.mainDeck || []).includes(n));
+  return engine.gs.players[pi] ? [KASP_B, KASP_W].filter(n => heldHolbar(engine, pi, n)) : [];
 }
 
 /** Gilt die Sperre des geerbten [B]-Effekts in diesem Zug noch nicht als verbraucht? (Geteilt mit dem echten Kasperov [B].) */

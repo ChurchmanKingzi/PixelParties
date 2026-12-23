@@ -219,6 +219,7 @@ module.exports = {
           title: CARD_NAME,
           cancellable: false,
         });
+        await engine.ablageSelbstLoeschung(pi, chosenName, { source: CARD_NAME });   // Rebelliokai-Creatures löschen sich
       }
       // Effect fully committed — Sandy Blob marker.
       markSoulShardEffectFired(ctx);

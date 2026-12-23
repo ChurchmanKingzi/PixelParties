@@ -241,11 +241,12 @@ module.exports = {
       // Same gating as Cute Dog: only the just-discarded copy fires.
       if (!ctx._fromHand) return;
       if (ctx.discardedCardName !== CARD_NAME) return;
-      if (ctx.playerIdx !== ctx.cardOwner) return;
       if (ctx.card?.zone !== 'discard') return;
+      if (ctx.discardedInstId != null && ctx.discardedInstId !== ctx.card.id) return;   // nur die soeben abgeworfene Kopie
 
       const engine = ctx._engine;
-      const pi     = ctx.cardOwner;
+      const pi     = ctx.playerIdx;   // „When you discard this card": wer abwirft, beschwört (auch eine gestohlene Karte aus der Ablage ihres Besitzers)
+      const pileOwner = engine.kartenBesitzerVon(ctx.card);
       const ps     = engine.gs.players[pi];
       if (!ps) return;
 
@@ -302,7 +303,7 @@ module.exports = {
       // listener instance to avoid an orphan tracked in 'discard'.
       // v1389: Ablage → Feld über die EINE Stelle (summonFromDiscard).
       const oldInst = ctx.card;
-      const res = await engine.summonFromDiscard(pi, pi, CARD_NAME, chosen.heroIdx, chosen.slotIdx, {
+      const res = await engine.summonFromDiscard(pi, pileOwner, CARD_NAME, chosen.heroIdx, chosen.slotIdx, {
         source: CARD_NAME, flug: false,
         summonOpts: { alsZusatzaktion: true },   // "as an additional Action" ist eine Aktion (A04-cute-24)
         ...(chosen.owner !== pi ? { heldSeite: chosen.owner } : {}),   // Kontrolle statt Seite (Styx 28.9.)

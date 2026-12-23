@@ -18,6 +18,7 @@
 // ═══════════════════════════════════════════
 
 const { isEquipArtifact, equipDestinations, equipArtifactToHero } = require('./_orchestra-shared');
+const { preisAmTraeger } = require('./_equip-shared');
 const { ablageAusgangGesperrt, deckAusgangGesperrt } = require('./_pfad-shared');
 
 const BASE_LOLEK    = 'Lolek, the Shard Knight';
@@ -52,10 +53,17 @@ function wirksamerPreis(engine, pi, name, cd) {
   return Math.max(0, kosten);
 }
 
-/** Halber Preis, aufgerundet — wie „Spirit of the Shattered Trident" es ausschreibt. Mit `engine`/`pi`: vom wirksamen Preis (Q125), sonst vom gedruckten. */
-function halfCost(cd, engine, pi) {
-  const preis = (engine && cd?.name) ? wirksamerPreis(engine, pi, cd.name, cd) : (cd?.cost || 0);
+/** Halber Preis, aufgerundet — wie „Spirit of the Shattered Trident" es ausschreibt. Mit `engine`/`pi`: vom wirksamen Preis (Q125), sonst vom gedruckten.
+ *  `ziel` = `{ side, heroIdx }`: Preis an diesem Helden (Idej Swords kosten am passenden Lord 0). */
+function halfCost(cd, engine, pi, ziel = null) {
+  let preis = (engine && cd?.name) ? wirksamerPreis(engine, pi, cd.name, cd) : (cd?.cost || 0);
+  if (ziel && engine) preis = preisAmTraeger(engine, pi, cd, preis, ziel.side, ziel.heroIdx);
   return Math.ceil(preis / 2);
+}
+
+/** Gibt es einen Platz, an dem `pi` den halben Preis bezahlen kann? */
+function hasPayableDestination(engine, pi, cardName, cd) {
+  return equipDestinations(engine, pi, cardName, { sides: [pi] }).some(d => engine.canAffordGold(pi, halfCost(cd, engine, pi, d), cardName));
 }
 
 /**
@@ -98,7 +106,7 @@ function hasDestination(engine, pi, cardName) {
  *
  * @param {object} opts
  *   title, description, confirmLabel, source (stabiler Galerie-`source`
- *   fuers CPU-Tutor-Lernen), costOf(name, cd) → Gold (optional).
+ *   fuers CPU-Tutor-Lernen), costOf(name, cd, ziel) → Gold (optional; je Zielplatz `{ side, heroIdx }`).
  * @returns {boolean} true = ausgeruestet (HOPT verdient), false = Abbruch.
  */
 async function chooseAndEquip(engine, pi, entries, opts = {}) {
@@ -121,14 +129,15 @@ async function chooseAndEquip(engine, pi, entries, opts = {}) {
     || entries.find(e => e.name === picked.cardName);
   if (!entry) return false;
   const cd = cardDB[entry.name];
-  const cost = typeof opts.costOf === 'function' ? (opts.costOf(entry.name, cd) || 0) : 0;
-  if (cost > 0 && !engine.canAffordGold(pi, cost, entry.name)) return false;
+  const costAt = (d) => (typeof opts.costOf === 'function' ? (opts.costOf(entry.name, cd, d) || 0) : 0);
 
   // `opts.nurHeld` {side, heroIdx}: nur dieser Held (Darion: „equip it to this Hero").
   const dests = equipDestinations(engine, pi, entry.name, { sides: [pi] })
-    .filter(d => !opts.nurHeld || (d.side === opts.nurHeld.side && d.heroIdx === opts.nurHeld.heroIdx));
+    .filter(d => !opts.nurHeld || (d.side === opts.nurHeld.side && d.heroIdx === opts.nurHeld.heroIdx))
+    .filter(d => { const c = costAt(d); return c <= 0 || engine.canAffordGold(pi, c, entry.name); });   // nur Plätze, deren Preis bezahlbar ist
   if (dests.length === 0) return false;
   let dest = dests[0];
+  const preise = [...new Set(dests.map(costAt))].sort((a, b) => a - b);
   if (dests.length > 1) {
     const zoneTargets = dests.map(d => ({
       id: `equip-${d.side}-${d.heroIdx}-${d.slotIdx}`, type: 'equip',
@@ -138,8 +147,8 @@ async function chooseAndEquip(engine, pi, entries, opts = {}) {
     const ids = await engine.promptEffectTarget(pi, zoneTargets, {
       maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel
       title: `${opts.title} — Equip ${entry.name}`, source: opts.source || opts.title,
-      description: cost > 0
-        ? `Choose a Support Zone for ${entry.name} (pay ${cost} Gold).`
+      description: preise[preise.length - 1] > 0
+        ? `Choose a Support Zone for ${entry.name} (pay ${preise.join(' or ')} Gold${preise.length > 1 ? ', depending on the Hero' : ''}).`
         : `Choose a Support Zone for ${entry.name}.`,
       confirmLabel: '🔱 Equip here!', confirmClass: 'btn-success',
       cancellable: true, greenSelect: true,
@@ -150,6 +159,7 @@ async function chooseAndEquip(engine, pi, entries, opts = {}) {
     dest = dests.find(d => d.side === hit.owner && d.heroIdx === hit.heroIdx && d.slotIdx === hit.slotIdx) || dests[0];
   }
 
+  const cost = costAt(dest);
   // Kosten erst, wenn der Platz steht — ein Abbruch kostet nichts.
   if (cost > 0) {
     await engine._payCardCost(pi, cost, { cardName: entry.name });
@@ -220,6 +230,6 @@ function checkLolekAscension(engine, pi, heroIdx, excludeInstId) {
 
 module.exports = {
   BASE_LOLEK, ASCEND_TARGET, TRIDENT_NAME, HELMET_NAME,
-  halfCost, equippableEntries, hasDestination, chooseAndEquip,
+  halfCost, equippableEntries, hasDestination, hasPayableDestination, chooseAndEquip,
   lolekAscensionMet, checkLolekAscension, hasEquipped,
 };

@@ -406,6 +406,8 @@ function isFirstActionThisTurn(engine, playerIdx) {
     const entry = entries[i];
     if (entry.turn !== currentTurn) continue;
     if (entry.player !== playerName) continue;
+    // Gespielte Artifacts und Potions (`card_played` vom Server) sind keine Actions.
+    if (entry.type === 'card_played' && ['Artifact', 'Potion'].includes(engine._getCardDB()[entry.card]?.cardType)) continue;
     if (ALWAYS_ACTION_TYPES.has(entry.type)) {
       if ((entry.type === 'spell_played' || entry.type === 'immediate_action')
           && inFlight[entry.card] > 0) { inFlight[entry.card]--; continue; }

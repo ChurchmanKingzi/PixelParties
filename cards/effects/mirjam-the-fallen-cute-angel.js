@@ -119,6 +119,8 @@ module.exports = {
       if (fremd) hero = fremd;
     }
     if (!hero) return true;
+    const seite = (gs.players || []).findIndex(p => p?.heroes?.[heroIdx] === hero);
+    if (_engine?.heldKarteLaeuft?.(seite, heroIdx, 'Attack')) return false;   // die gerade laufende Attack (Reaction-Attack mitten darin)
     // Nur ein Zaehler aus DIESEM Zug sperrt (v1465, siehe Kopf).
     if (hero._mirjamAttackTurn !== gs.turn) return true;
     return (hero._mirjamAttacksUsed || 0) < 1;

@@ -27,7 +27,7 @@
 const { equipZustandHooks } = require('./_hooks');   // W51b: Umhaengen (Fridge/Ceremony) als Verlassen+Betreten sehen
 const {
   BASE_LOLEK, TRIDENT_NAME, HELMET_NAME, halfCost, equippableEntries,
-  hasDestination, chooseAndEquip, checkLolekAscension, hasEquipped,
+  hasPayableDestination, chooseAndEquip, checkLolekAscension, hasEquipped,
 } = require('./_lolek-shared');
 const { ziehenGesperrt } = require('./_pfad-shared');
 
@@ -40,7 +40,7 @@ function discardEntries(engine, pi) {
 
 function equipEntries(engine, pi) {
   return equippableEntries(engine, pi, ['discard'], (name, cd) =>
-    engine.canAffordGold(pi, halfCost(cd, engine, pi), name) && hasDestination(engine, pi, name));
+    hasPayableDestination(engine, pi, name, cd));
 }
 
 module.exports = {
@@ -143,7 +143,7 @@ module.exports = {
       title: CARD_NAME,
       source: `${CARD_NAME}:equip`,
       description: 'Equip an equippable Artifact from your discard pile to a Hero you control. You pay half its Cost.',
-      costOf: (_name, cd) => halfCost(cd, engine, pi),
+      costOf: (_name, cd, ziel) => halfCost(cd, engine, pi, ziel),
     });
     if (ok) engine.sync();
     return ok;

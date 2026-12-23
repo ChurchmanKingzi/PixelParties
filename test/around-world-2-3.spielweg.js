@@ -274,6 +274,231 @@ const SZENEN = {
     for (const [mein, sein, karte] of [[[], KF.slice(0, 2), 'Fireball'], [KF, [], 'Flame Avalanche']]) { const g = await game({ hand: [karte], heroes: [{ abil: [mein] }] }, { heroes: [{ name: L, sup: [K], abil: [sein] }] }, { phase: 2 }); await klau(g, 0, 1, 0); await g.phase(3); r.push((g.state[0].heroPlayableCards?.charmed?.[0] || []).includes(karte)); }
     return r;
   },
+  // 67/68: Muras, Kogarasu und Mirjam zählen die laufende Attack bzw. den laufenden Spell mit — keine zweite als Reaktion mittendrin
+  laeuft: async () => {
+    const r = [], L = (sup) => ({ name: 'Idej Lord Nobunakin', abil: [KF], sup: [sup], atk: 100 });
+    for (const [h, schwert] of [[{ name: 'Mirjam, the Fallen Cute Angel', abil: [KF], atk: 100 }], [L(''), 'Idej Sword - Muras'], [L('')]]) { const g = await game({ hand: ['Quick Attack', 'Decapitating Strike', ...(schwert ? [schwert] : [])], heroes: [h, { name: null }, { name: null }] }, { heroes: [{ hp: 140 }, { hp: 300 }] }, { phase: 2 }); if (schwert) await g.play(0, schwert, { hero: 0, slot: 0 }); await g.phase(3); await g.play(0, 'Quick Attack', { hero: 0 }); r.push(zahl(g, /Decapitating/) > 0); }
+    return r;
+  },
+  // 61: Idej Projector — Abbruch lässt Karte und Gold zurück
+  projector: async () => {
+    const g = await game({ hand: ['Idej Projector', 'Idej Projection'], discard: ['Idej Projection'], gold: 20, heroes: [{ name: 'Idej Lord Daiyo' }] }, {}, { phase: 2 }); const G = g.ps[0].gold; g.on(/Projector/, 'cancel'); const ok = await g.play(0, 'Idej Projector'); return [ok, g.ps[0].hand.includes('Idej Projector'), G - g.ps[0].gold];
+  },
+  // 66: Lolek — das Idej Sword kostet am passenden Lord 0, auch ohne genug Gold für andere Träger
+  lolek: async () => {
+    const r = [];
+    for (const name of ['Idej Lord Shoguwana', 'Gon, the Frostbringer']) { const g = await game({ discard: ['Idej Sword - Kunagi'], gold: 0, heroes: [{ name }, { name: null }, { name: 'Lolek, the Shard Knight' }] }, {}, { phase: 2 }); const G = g.ps[0].gold; await g.heroFx(0, 2); r.push([g.sup(0).flat(2).includes('Idej Sword - Kunagi'), G - g.ps[0].gold]); }
+    return r;
+  },
+  // 91: Camouflaged Kappa — die wirklich erhaltene Karte wird abgeworfen, eine gleichnamige Handkarte bleibt, wenn Vampire on Fire die geholte löscht
+  kappa: async () => {
+    const r = [], K = 'Rebelliokai Camouflaged Kappa';
+    for (const hand of [['Fire Bomb'], []]) { const g = await game({ hand: hand.slice(), deck: ['Fire Bomb', 'Alchemy'], heroes: [{ abil: [SM], sup: [K] }] }, { hand: ['Vampire on Fire'], heroes: [{ abil: [['Decay Magic']] }] }, { phase: 2 }); g.on(/Kappa/, 'Fire Bomb', { kind: 'cardGallery' }); await g.creature(0, 0, 0); r.push([g.ps[0].hand.filter(n => n === 'Fire Bomb').length, zahl(g, /Vampire/) > 0]); }
+    return r;
+  },
+  // 92/93: Courtly Kirin — kein Angebot, wenn kein Hero sie beschwören darf; ohne Sperre schon
+  kirin: async () => {
+    const r = [], K = 'Rebelliokai Courtly Kirin';
+    for (const st of [{}, { webbed: { appliedTurn: 4, appliedBy: 1, duration: 3 } }, { berserked: { appliedTurn: 4, appliedBy: 1, duration: 3 } }]) { const g = await game({ hand: [K, 'Rebelliokai Timid Tanuki'], heroes: [{ abil: [SM], st }] }, { hand: ['Bird'], deck: ['Alchemy'], heroes: [{ name: 'Cute Nerd Magenta' }] }, { active: 1, phase: 2 }); await g.heroFx(1, 0); r.push([zahl(g, /Kirin/) > 0, g.sup(0).flat(2).includes(K)]); }
+    return r;
+  },
+  // 97: Rebelliokai, die von woanders in die Ablage kommen, löschen sich auch bei Guardian Beast Yang und Soul Shard, Ren
+  tanuki: async () => {
+    const T = 'Rebelliokai Timid Tanuki', g = await game({ heroes: [{ abil: [SM], sup: ['Guardian Beast Yang'] }] }, { deleted: [T, 'Fireball'] }, { phase: 2 });
+    for (const n of [T, 'Fireball']) if (!g.ps[1].deletedPile.includes(n)) g.ps[1].deletedPile.push(n);
+    g.on(/./, (ep) => ({ selectedCards: ep.cards.map(c => ({ cardName: c.name, entryId: c.entryId })) }), { kind: 'cardGalleryMulti' }); await g.creature(0, 0, 0);
+    return [g.ps[1].discardPile.includes('Fireball'), g.ps[1].discardPile.includes(T), g.ps[1].deletedPile.includes(T)];
+  },
+  // 115: Tengu Windstorm — ein gespieltes Artifact ist keine Aktion
+  windstorm: async () => {
+    const r = [];
+    for (const vorher of ['Treasure Chest', null]) { const g = await game({ hand: ['Tengu Windstorm', 'Treasure Chest'], discard: ['Rebelliokai Terror Tengu', 'Bird'], heroes: [{}] }, { heroes: [{ sup: ['Bird'] }] }, { phase: 2 }); if (vorher) await g.play(0, vorher); r.push(await g.play(0, 'Tengu Windstorm')); }
+    return r;
+  },
+  // 71: Kitsune Transformation — unter Siege nicht spielbar, sonst schon
+  kitsune: async () => {
+    const r = [], K = 'Kitsune Transformation';
+    for (const s of ['Siege', '']) { const g = await game({ hand: [K, 'Bird', 'Alchemy', 'Terror'], discard: ['Rebelliokai Kind Kitsune', 'Rebelliokai Backup Bakus'], deck: ['Rebelliokai Oblivious Oni', 'Rebelliokai Camouflaged Kappa'], heroes: [{ abil: [MA] }] }, { heroes: [{ sup: [s] }] }, { phase: 3 }); r.push([await g.play(0, K, { hero: 0 }), g.ps[0].hand.length]); }
+    return r;
+  },
+  // 99: Reunion — eine Artifact Creature ist eine Creature
+  reunion: async () => {
+    const r = [];
+    for (const s of ['Debt-O-Tron Model Scrap Plow', '']) { const g = await game({ hand: ['Reunion'], discard: ['Bird'], heroes: [{ abil: [x3('Support Magic')] }, { sup: [s] }] }, {}, { phase: 3 }); r.push(await g.play(0, 'Reunion', { hero: 0 })); }
+    return r;
+  },
+  // 104/105: Skull Necklace und Cute Dog — wer abwirft, entscheidet (auch bei gestohlenen Karten); eigene Kosten im Gegnerzug bleiben eigene
+  abwurf: async () => {
+    const r = [], N = 'Skull Necklace';
+    const raub = async (karte, p0 = {}) => { const g = await game({ hand: ['Wheels'], ...p0 }, { hand: [karte] }, { phase: 2 }); await g.run(g.e.actionStealFromHand(0, { count: 1, source: 'Test' })); g.on(/Wheels/, { optionId: 'draw3' }, { kind: 'optionPicker' }); g.on(/Wheels/, (ep) => ({ cardName: karte, handIndex: g.ps[0].hand.indexOf(karte) }), { kind: 'forceDiscard' }); g.on(/Necklace/, ['hero-1-0'], { kind: 'target' }); await g.play(0, 'Wheels'); return g; };
+    { const g = await raub(N); r.push([g.find(/^Skull Necklace/).map(p => p.p ?? p.pi), 400 - g.hp(1, 0)]); }
+    { const g = await raub('Cute Dog', { heroes: [{ abil: [SM] }] }); r.push([g.sup(0).flat(2).includes('Cute Dog'), g.ps[1].discardPile.includes('Cute Dog')]); }
+    { const g = await game({ hand: ['Control Monitors', N], heroes: [{ abil: [MA, DE, DM] }] }, { hand: ['Magnetic Glove'], deck: ['Control Monitors'], gold: 30 }, { active: 1, phase: 2 }); g.on(/Control Monitors/, [N], { p: 0, kind: 'handPick' }); g.on(/Necklace/, ['hero-1-0'], { kind: 'target' }); await g.play(1, 'Magnetic Glove'); r.push([zahl(g, /Control Monitors/) > 0, 400 - g.hp(1, 0)]); }
+    return r;
+  },
+  // 28/25/39/127: Orphy unter Distracting Crystal, Bill ohne Stack-Equips, Clausss opfert sich selbst, Vullary nur mit handlungsfähigem Hero
+  kleine: async () => {
+    const r = [];
+    for (const c of ['Distracting Crystal', 'Bird']) { const g = await game({ hand: ['Bird', c], heroes: [{ sup: ['Bonded Companion Orphy'] }] }, {}, { phase: 2 }); await g.run(g.e.actionDrawCards(0, 1, {})); await g.settle(); r.push(zahl(g, /Orphy/) > 0); }
+    { const B = 'Bill, the Angry Auctioneer', g = await game({ deck: ['Modnir, Hammer of Coolness', "Explosivo's Sword"], heroes: [{ name: B }, {}] }, {}, { phase: 2 }); await g.run(g.e.runHooks('onBeforeHandDraw', {})); await g.settle(); r.push(g.find(/Bill/).flatMap(p => (p.ep?.cards || p.cards || []).map(c => c.name)).includes('Modnir, Hammer of Coolness')); }
+    { const C = 'Clausss, the No-Nonsense Cultist', g = await game({ heroes: [{ sup: [C] }] }, {}, { phase: 2 }); const i = g.inst(0, 0, 0); i.counters.attachedHero = 'Klaus, the Cult Leader'; i.counters.attachedHeroOwner = 0; await g.settle(); await g.creature(0, 0, 0); r.push([g.ps[0].discardPile.includes(C), g.ps[0]._bonusMainActions || 0]); }
+    for (const st of [{}, { frozen: { appliedTurn: 5, appliedBy: 1, expiresAtTurn: 9 } }]) { const C = 'Unsettling Opportunist Vullary', g = await game({ hand: ['Mausoleum Worm'], heroes: [{ sup: [C], st }] }, {}, { phase: 2 }); const i = g.inst(0, 0, 0); i.counters.attachedHero = 'Cute Princess Mary'; i.counters.attachedHeroOwner = 0; await g.settle(); await g.creature(0, 0, 0); r.push(g.sup(0).flat(2).includes('Mausoleum Worm')); }
+    return r;
+  },
+  // 72: Koperniko — auch bei Suchen außerhalb des normalen Ausspielens (Reaction-Artifact, Brett-Effekt), nicht bei einer Creature
+  koperniko: async () => {
+    const r = [], K = { name: 'Koperniko, the Stargazer' }, D = ['Bird', 'Cute Bird', 'Fireball', 'Icebolt', 'Wheels', 'Lunatic Cycle - Full Moon', 'Lunatic Cycle - Half Moon'], n = (g) => g.log(/./).length && g.prompts.filter(p => /reads the stars/.test(JSON.stringify(p))).length;
+    { const g = await game({ hand: ['Idol of Crestina'], deck: D, heroes: [K, { abil: [MA] }] }, {}, { active: 1 }); await g.end(); r.push(n(g)); }
+    { const g = await game({ hand: ['Bird'], deck: D, heroes: [K, { abil: [MA], sup: ['Lunatic Cycle - New Moon'] }] }, {}, { phase: 2 }); await g.equip(0, 1, 0); r.push(n(g)); }
+    { const g = await game({ deck: D, heroes: [K, { sup: ['Rain Viola'] }] }, {}, { phase: 2 }); await g.run(g.e.actionDestroyCard({ name: 'x', owner: 1 }, g.inst(0, 1, 0))); await g.settle(); r.push(n(g)); }
+    { const g = await game({ hand: ['Magnetic Glove'], gold: 30, deck: D, heroes: [K] }, {}, { phase: 2 }); await g.play(0, 'Magnetic Glove'); r.push(n(g)); }
+    { const g = await game({ deck: D, heroes: [K] }, {}, { phase: 2 }); await g.run(g.e.actionAddCardFromDeckToHand(0, 'Bird', { source: 'Navigation' })); await g.settle(); r.push(n(g)); }
+    return r;
+  },
+  // 73: Life Serum auf ein Puppet-Token hebt HP und Maximum des Heroes
+  serum: async () => { const g = await game({ hand: ['Life Serum'], heroes: [{ ...TF, hp: 200, maxHp: 400 }] }, {}, { phase: 2 }); g.on(/Life Serum/, ['equip-0-0-1'], { kind: 'target' }); await g.play(0, 'Life Serum'); return [g.hp(0, 0), g.ps[0].heroes[0].maxHp]; },
+  // 29: ein von Guardian Angel gerettetes Helden-Opfer ist trotzdem ein Opfer (Thuly, Temple of Sacrifice)
+  opfer: async () => {
+    const r = [];
+    for (const s of ['Guardian Angel', '']) { const g = await game({ area: 'Temple of Sacrifice', heroes: [{ name: 'Teocuilatl, the Embodiment of Gods' }, { sup: ['Bonded Companion Thuly'] }, { sup: [s] }] }, {}, { phase: 2 }); g.on(/Teocuilatl/, ['hero-0-2'], { kind: 'target', always: true }); await g.heroFx(0, 0); r.push([zahl(g, /Thuly/) > 0, zahl(g, /Temple/), g.hp(0, 2) > 0]); }
+    return r;
+  },
+  // 46/47/48: Dream Dust reagiert auch auf Ziele von The Yeeting und gibt die genommene Hauptaktion zurück; Dream World Switcheroo bleibt bei Flächenzaubern zu
+  dream: async () => {
+    const G = 'Goff, the Burnbringer', r = [], bau = async (reaktion, n, phase, sch) => {
+      const g = await game({ hand: [reaktion, 'Bird'], heroes: [{ abil: [MA] }, { sup: [G] }] }, { hand: [n, 'Bird', 'Haste'], gold: 40, heroes: [{ abil: [sch], sup: ['Bird'] }, {}] }, { active: 1, phase });
+      const i = g.inst(0, 1, 0); i.counters.attachedHero = 'Gon, the Frostbringer'; i.counters.attachedHeroOwner = 0; await g.settle(); return g;
+    };
+    { const g = await bau('Dream Dust', 'The Yeeting', 2, DE); g.on(/Choose Target/, 'equip-0-1-0', { kind: 'target' }); await g.play(1, 'The Yeeting', { hero: 0 }); r.push(zahl(g, /Dream Dust/) > 0, g.sup(0)[1][0].length); }
+    { const g = await bau('Dream Dust', 'Aligning Goals', 3, DE); g.on(/Aligning/, 'equip-0-1-0', { kind: 'target', always: true }); await g.play(1, 'Aligning Goals', { hero: 0 }); r.push(g.prompts.filter(p => p.p === 1 && /Dream Dust/.test(p.title || '')).length > 0); }
+    for (const n of ['Iceage', 'Icebolt']) { const g = await bau('Dream World Switcheroo', n, 3, DE); g.on(/Icebolt/, 'hero-0-0', { kind: 'target' }); await g.play(1, n, { hero: 0 }); r.push([n, zahl(g, /Switcheroo/) > 0]); }
+    return r;
+  },
+  // 57: Knight of Kings [B] — kein Hero aus dem Deck unter einen Dream Lander, aus der Hand schon
+  anlegen: async () => {
+    const r = [];
+    for (const [hand, deck, sperre] of [[[], true, true], [['Gon, the Frostbringer'], false, true], [[], true, false]]) {
+      const g = await game({ hand, deck: deck ? ['Gon, the Frostbringer'] : [], heroes: [{ sup: ['Goff, the Burnbringer'] }] }, { area: 'Board of Kings', heroes: [{ sup: sperre ? ['Knight of Kings [B]', 'Rook of Kings [B]'] : [] }] }, { phase: 2 });
+      await g.creature(0, 0, 0); r.push(g.inst(0, 0, 0).counters.attachedHero || null);
+    }
+    return r;
+  },
+  // 69/70: Infected Squirrel — auch bei negiertem Tausch gilt die Sperre; Dark Deepsea God nimmt es noch in seinem Zug als Tribut (Preis: dieselbe Sperre)
+  squirrel: async () => {
+    const r = [], Q = 'Infected Squirrel';
+    { const g = await game({ hand: ['Deepsea Pirate', 'Deepsea Mummy'], heroes: [{ sup: ['', 'Deepsea Zombie'] }, {}] }, { hand: ['Off Duty'], heroes: [{ abil: [DE] }] }, { phase: 2 }); g.put(0, 0, 0, Q).turnPlayed = g.gs.turn; await g.settle();
+      g.on(/Off Duty/, { confirmed: true }, { p: 1 }); await g.play(0, 'Deepsea Pirate', { hero: 0, slot: 0 }); r.push(g.ps[0].hand.includes(Q), !!g.ps[0].summonLocked, await g.play(0, 'Deepsea Mummy', { hero: 0, slot: 1 })); }
+    for (const frisch of [true, false]) { const g = await game({ hand: ['Dark Deepsea God'], heroes: [{ abil: [SM], sup: ['', 'Dark Deepsea God'] }, {}] }, {}, { phase: 3 }); const i = g.put(0, 0, 0, Q); if (frisch) i.turnPlayed = g.gs.turn; await g.settle();
+      r.push([await g.play(0, 'Dark Deepsea God', { hero: 0, slot: 1 }), !!g.ps[0].summonLocked]); }
+    return r;
+  },
+  // 88: „leaves the board" gilt auch beim Tausch auf die Hand — Piranha löscht, Orkallion räumt die Areas, Shroomasaur zieht
+  abgang: async () => {
+    const r = [];
+    for (const k of ['Pollution Piranha', 'Aquanian Orkallion', 'Shroomasaur']) {
+      const g = await game({ hand: ['Shapeshift', 'Bird', 'Haste'], area: 'Deepsea Castle', heroes: [{ abil: [SM], sup: [k] }] }, {}, { phase: 2 }); g.on(/Shapeshift/, { heroIdx: 0, slotIdx: 0, owner: 0 }, { kind: 'zonePick' });
+      const D = g.ps[0].mainDeck.length; await g.play(0, 'Shapeshift', { hero: 0 }); r.push([g.sup(0)[0][0], g.ps[0].hand.includes(k), g.ps[0].deletedPile.length, g.gs.areaZones[0].length, D - g.ps[0].mainDeck.length]);
+    }
+    return r;
+  },
+  // 108/109: Smugbeth — Curse of Aging zählt am Hero der Ability; die Anzeige prüft Smugbeths Hero, nicht den gleich nummerierten
+  smugbeth: async () => {
+    const r = [], C = 'Smugbeth, the Rebel of no Rules', bau = async (ab, p0, fluch) => {
+      const g = await game({ hand: ['Bird', 'Haste'], discard: ['Bird'], heroes: p0 }, { hand: ['Bird'], heroes: [{ abil: [ab] }] }, { phase: 2 });
+      for (const i of g.e.cardInstances) if (i.name === C) { i.counters.attachedHero = 'Lizbeth, the Reaper of the Light'; i.counters.attachedHeroOwner = 0; }
+      if (fluch != null) g.put(fluch, 0, 2, 'Forbidden Curse of Aging'); await g.run(g.e.addHeroStatus(1, 1, 'burned', { appliedBy: 0, source: 'x' })); await g.settle(); return g;
+    };
+    const zeigt = (g) => (g.state[0].freeActivatableAbilities || []).filter(a => a.borrowedFromOwner === 1).map(a => a.canActivate);
+    for (const fluch of [1, 0]) { const g = await bau(['Charme', 'Charme'], [{}, {}, { sup: [C] }], fluch); r.push([zeigt(g), await g.freeAbility(0, 0, 0, { borrowedFromOwner: 1 })]); }
+    for (const p0 of [[{ sup: ['Bird', 'Bird', 'Bird'] }, {}, { sup: [C] }], [{}, {}, { sup: [C, 'Bird', 'Bird'] }]]) { const g = await bau(['Necromancy'], p0); r.push([zeigt(g), await g.freeAbility(0, 0, 0, { borrowedFromOwner: 1 })]); }
+    return r;
+  },
+  // 110/111: Stellin — Webbed Heroes beschwören nicht; jede Beschwörung ist eine zusätzliche Aktion (Duigno sperrt sie)
+  stellin: async () => {
+    const r = [];
+    for (const fall of ['frei', 'webbed', 'gesperrt']) {
+      const g = await game({ hand: ['Bird'], heroes: [{ sup: ['Stellin, the Calm Dictator'], abil: [SM] }] }, {}, { phase: 2 }); const i = g.inst(0, 0, 0); Object.assign(i.counters, { attachedHero: 'Stellan, the Calm Cat', attachedHeroOwner: 0, maxHp: 250, currentHp: 250 });
+      if (fall === 'webbed') for (const h of [0, 1, 2]) await g.run(g.e.addHeroStatus(0, h, 'webbed', { appliedBy: 1, source: 'x' })); if (fall === 'gesperrt') g.e.zusatzaktionGesperrt = () => true;
+      let gemeldet = 0; const o = g.e.runHooks.bind(g.e); g.e.runHooks = (n, c, ...x) => { if (n === 'onAnyActionResolved' && c.isAdditional) gemeldet++; return o(n, c, ...x); };
+      await g.run(g.e.actionDealCreatureDamage({ name: 'x', owner: 1, heroIdx: 0 }, i, 20, 'other', { sourceOwner: 1 })); await g.run(g.e._flushSurpriseDrawChecks()); await g.settle(); r.push([fall, g.sup(0).flat(2).filter(n => n === 'Bird').length, gemeldet]);
+    }
+    return r;
+  },
+  // 130: Wolflesia wirkt selbst — die Wisdom des Hero ihrer Zone kostet keine Karte
+  wolflesia: async () => {
+    const C = 'Wolflesia, the Canine Flower', g = await game({ hand: ['Icebolt', 'Bird', 'Haste'], deck: ['Rafflesia, the Poison Princess'], heroes: [{ abil: [['Wisdom', 'Wisdom'], ['Decay Magic']], sup: [C] }] }, {}, { phase: 2 });
+    await g.creature(0, 0, 0); g.on(/Icebolt/, 'hero-1-0', { kind: 'target' });
+    return [await g.play(0, 'Icebolt', { hero: 0, viaCreatureInstId: g.inst(0, 0, 0).id }), g.hp(1, 0) < 400, g.ps[0].hand.includes('Bird') && g.ps[0].hand.includes('Haste')];
+  },
+  // 118: Freie Abilities und Aktions-Abilities eines vom Gegner übernommenen Heroes gehören dem Kontrolleur, nicht dem alten Besitzer
+  uebernommen: async () => {
+    const r = [];
+    for (const [ab, phase] of [['Thieving', 2], ['Adventurousness', 3]]) for (const weg of [true, false]) {
+      const g = await game({ heroes: [{ abil: [[ab, ab]] }] }, {}, { phase }); if (weg) await g.run(g.e.actionTakeHeroPermanently(1, 0, 0, { sourceName: 'x', ohneSchutz: true })); await g.settle();
+      const f = phase === 2 ? 'freeActivatableAbilities' : 'activatableAbilities'; r.push([(g.state[0][f] || []).length, await g[phase === 2 ? 'freeAbility' : 'ability'](0, 0, 0)]);
+    }
+    return r;
+  },
+  // 80/81/101: Heli Troopers friert nur Heroes und Creatures ein; negierter Schaden taut nicht auf; Sculpture Theft legt ein Monster Nest sofort wieder frei
+  militia: async () => {
+    const r = [];
+    { const g = await game({ heroes: [{ sup: ['Mischief Militia - Heli Troopers'] }] }, { heroes: [{ sup: ['Heart of Ice', 'Bird'] }] }, { phase: 2 }); await g.run(g.e.actionDealCreatureDamage({ name: 'x', owner: 1, heroIdx: 0 }, g.inst(0, 0, 0), 500, 'other', { sourceOwner: 1 })); await g.settle();
+      const z = g.find(/Heli/)[0].ids; r.push([z.includes('equip-1-0-0'), z.includes('equip-1-0-1')]); }
+    for (const guards of [true, false]) { const g = await game({ hand: guards ? ['Sculpture Guards'] : [], heroes: [{ st: { frozen: { appliedTurn: 4, appliedBy: 1, duration: 3 } } }, { abil: [SU] }] }, { heroes: [{ sup: ['Mischief Militia - Thaw Blader'] }] }, { active: 1, phase: 2 }); g.on(/Thaw/, 'hero-0-0', { kind: 'target' }); await g.creature(1, 0, 0); r.push([!!g.ps[0].heroes[0].statuses.frozen, g.hp(0, 0)]); }
+    { const g = await game({ hand: ['Skeleton Archer', 'Sculpture Theft'], heroes: [{ abil: [SM], sup: ['Monster Nest'] }, { abil: [SU] }] }, {}, { phase: 2 }); await g.creature(0, 0, 0); await g.run(g.e.applyCreatureStatus(g.inst(0, 0, 0), 'frozen', { duration: 1, sourceOwner: 0, source: 'x' })); await g.settle(); r.push([g.ps[0].hand.includes('Skeleton Archer'), g.inst(0, 0, 0)?.name]); }
+    return r;
+  },
+  // 21/22: Anti-Magnetic Armor — auch gegen Controlled Attack; am übernommenen Hero fragt sie den Kontrolleur
+  armor: async () => {
+    const A = 'Anti-Magnetic Armor', r = [];
+    { const g = await game({ hand: ['Controlled Attack'], heroes: [{ abil: [DE] }] }, { heroes: [{ sup: [A] }] }, { phase: 2 }); g.on(/Controlled/, 'hero-1-0', { kind: 'target' }); await g.play(0, 'Controlled Attack', { hero: 0 }); r.push(zahl(g, /Magnetic/) > 0, g.ps[1].heroes[0].controlledBy ?? null); }
+    { const g = await game({}, { hand: ['Venom Infusion'], heroes: [{ sup: [A] }, { abil: [DE] }] }, { active: 1, phase: 3 }); await g.run(g.e.actionTakeHeroPermanently(0, 1, 0, { sourceName: 'x', ohneSchutz: true })); await g.settle(); g.on(/Venom/, 'hero-1-0', { kind: 'target' }); await g.play(1, 'Venom Infusion', { hero: 1 }); r.push(g.prompts.some(p => p.p === 0 && /Magnetic/.test(p.title || '')), !!g.ps[1].heroes[0].statuses.poisoned); }
+    return r;
+  },
+  // 128/31/129: die zweite Aktion überlebt, wenn die gespielte Karte die Ablage verlässt; in Main Phase 2 ist Weapon Unleashing nicht spielbar
+  zweite: async () => {
+    const r = [], FB = ['Fireball', 'Fireball'], pick = (n) => (ep) => ({ selectedCards: [n], selectedIndices: [ep.cards.findIndex(c => c.name === n)] });
+    { const g = await game({ hand: ['Weapon Unleashing', ...FB], heroes: [{ abil: [KF, DM], sup: ['Guardian Beast Gou'] }] }, {}, { phase: 2 }); await g.play(0, 'Weapon Unleashing', { hero: 0 }); g.on(/Gou/, pick('Weapon Unleashing'), { kind: 'cardGalleryMulti' }); await g.creature(0, 0, 0); r.push(g.ps[0].deletedPile.join()); await g.phase(3); r.push(await g.play(0, 'Fireball', { hero: 0 }), await g.play(0, 'Fireball', { hero: 0 })); }
+    { const g = await game({ hand: ['Calm Diatribe', ...FB], heroes: [{ abil: [MA] }, { abil: [DM] }] }, { heroes: [{ sup: ['Guardian Beast Gou'] }] }, { phase: 2 }); g.on(/Calm Dia/, 'hero-0-1', { kind: 'target' }); await g.play(0, 'Calm Diatribe', { hero: 0 }); await g.end(); g.on(/Gou/, pick('Calm Diatribe'), { kind: 'cardGalleryMulti' }); await g.creature(1, 0, 0); r.push(g.ps[0].deletedPile.join()); await g.end(); await g.phase(3); r.push(await g.play(0, 'Fireball', { hero: 1 }), await g.play(0, 'Fireball', { hero: 1 })); }
+    { const g = await game({ hand: ['Weapon Unleashing'], heroes: [{ abil: [KF] }] }, {}, { phase: 4 }); r.push(await g.play(0, 'Weapon Unleashing', { hero: 0 })); }
+    return r;
+  },
+  // 41/42: Coffee — unheilbares Gift ist kein Ziel; ein übernommener Hero darf mit der Zusatzaktion auch beschwören und Abilities nutzen
+  coffee: async () => {
+    const r = [], po = (x) => ({ poisoned: { appliedTurn: 3, appliedBy: 1, stacks: 1, ...x } });
+    for (const x of [{ unhealable: true }, {}]) { const g = await game({ hand: ['Coffee', 'Beer', 'Tea'], gold: 40, heroes: [{ st: po(x) }] }, {}, { phase: 2 }); r.push([(g.state[0].unactivatableArtifacts || []).includes('Coffee')]); for (const n of ['Beer', 'Tea']) { await g.play(0, n); r.at(-1).push(!!g.ps[0].heroes[0].statuses.poisoned, zahl(g, new RegExp(n)) > 0); } }
+    for (const was of ['Kreatur', 'Ability']) {
+      const g = await game({ hand: ['Coffee', 'Skeleton Archer'], gold: 40 }, { heroes: [{ abil: [SM, ['Adventurousness', 'Adventurousness']], st: po({}) }] }, { phase: 2 }); await g.run(g.e.actionTakeHeroPermanently(0, 1, 0, { sourceName: 'x', ohneSchutz: true })); await g.settle(); const gold = g.ps[0].gold;
+      g.on(/Coffee/, (ep) => (was === 'Kreatur' ? { cardName: 'Skeleton Archer', handIndex: g.ps[0].hand.indexOf('Skeleton Archer'), heroIdx: 0, heroOwner: 1, zoneSlot: 0 } : { abilityActivation: true, heroIdx: 0, zoneIdx: ep.activatableAbilities[0].zoneIdx, zoneKind: 'ability', heroOwner: 1 }), { kind: 'heroAction' });
+      await g.play(0, 'Coffee'); r.push(was === 'Kreatur' ? [g.sup(1)[0][0], g.inst(1, 0, 0)?.controller] : g.ps[0].gold > gold - 10);
+    }
+    return r;
+  },
+  // 43: Cute Spider aktiviert auch abgeworfene Attack- und Artifact-Surprises
+  spider: async () => {
+    const r = [];
+    for (const n of ['Bluff', 'Shield of Wisdom']) { const g = await game({ hand: [n], heroes: [{ abil: [['Inventing'], KF], sup: ['Cute Spider'] }] }, { heroes: [{ sup: ['Skeleton Archer'] }] }, { phase: 2 }); await g.freeAbility(0, 0, 0); r.push([zahl(g, /Cute Spider/) > 0, g.ps[0].deletedPile.join(), g.ps[0].hand.length]); }
+    return r;
+  },
+  // 100: Rocket Sneeze wird bei jedem Poison-Schritt neu angeboten, auch je Hero
+  sneeze: async () => {
+    const st = { poisoned: { appliedTurn: 3, appliedBy: 0, stacks: 1 } }, g = await game({ hand: ['Rocket Sneeze'], gold: 20 }, { heroes: [{ st }, { st }] }, { phase: 4 }); g.on(/Rocket/, { cancelled: true }, { always: true }); const r = [];
+    for (let i = 0; i < 3; i++) { const v = zahl(g, /Rocket/); await g.end(); r.push(zahl(g, /Rocket/) - v); }
+    return r;
+  },
+  // 121/122: Tool Freezer — ein zweiter gegen den gegnerischen Tool Freezer; auch gegen Equipment, das ein Effekt spielt
+  freezer: async () => {
+    const T = 'Tool Freezer', LS = 'Legendary Sword of a Barbarian King', r = [];
+    { const g = await game({ gold: 120, hand: [T, LS] }, { gold: 200, hand: [T, T] }, { phase: 2 }); g.on(/./, { confirmed: true }, { kind: 'confirm', always: true }); await g.play(0, LS, { hero: 0, slot: 0 }); r.push(g.log(/tool_freezer/).map(l => l.negated).join('/'), g.sup(0)[0][0].length); }
+    for (const q of ['Deepsea Treasure', 'Experimentation']) for (const mit of [true, false]) { const g = await game({ gold: 40, hand: mit ? [T] : [] }, { hand: [q], heroes: [{ abil: [SU, MA] }] }, { active: 1, phase: 3 }); g.ps[1].mainDeck.unshift(LS, 'Bird', 'Bird'); await g.play(1, q, { hero: 0 }); r.push([g.sup(1).flat(2).includes(LS), g.ps[1].discardPile.filter(n => n === LS).length, g.ps[1].hand.includes(LS)]); }
+    return r;
+  },
+  // 126: Triumphant Return — auch der übernommene Hero beschwört mit seiner Zusatzaktion
+  rueckkehr: async () => {
+    const g = await game({ hand: ['Golden Ankh', 'Triumphant Return', 'Skeleton Archer'], gold: 60, heroes: [{ abil: [MA] }] }, { heroes: [{ abil: [SM] }] }, { phase: 2 }); await g.run(g.e.actionTakeHeroPermanently(0, 1, 0, { sourceName: 'x', ohneSchutz: true })); await g.run(g.e.actionDefeatHero({ name: 'x', owner: 1 }, g.ps[1].heroes[0])); await g.settle();
+    g.on(/Ankh/, 'hero-1-0', { kind: 'target' }); g.on(/Triumphant/, () => ({ cardName: 'Skeleton Archer', handIndex: g.ps[0].hand.indexOf('Skeleton Archer'), heroIdx: 0, heroOwner: 1, zoneSlot: 0 }), { kind: 'heroAction' });
+    await g.play(0, 'Golden Ankh'); return [g.sup(1)[0][0], g.inst(1, 0, 0)?.controller ?? null];
+  },
 };
 
 (async () => {

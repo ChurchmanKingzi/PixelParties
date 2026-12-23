@@ -62,6 +62,16 @@ function zonenFuer(engine, pi, heroIdx, name) {
   return engine.beschwoerZonenFuer(pi, name, { heroIdx, nurBasis: true, namedHeroesOnly: true });
 }
 
+/** „as an additional Action with the corresponding Hero": der Hero der Spalte muss leben, handeln und beschwören können (wie Psychic Scout) — nur Stufe und Schule entfallen. */
+function wirtKannBeschwoeren(engine, pi, heroIdx) {
+  const hero = engine.gs.players[pi]?.heroes?.[heroIdx];
+  if (!hero?.name || hero.hp <= 0 || engine.gs.players[pi].summonLocked) return false;
+  const st = hero.statuses || {};
+  if (st.frozen || st.stunned || st.webbed || st.bound || st.berserked) return false;
+  const { heroAgiert, heroActionLocked } = require('./_summon-eligibility');
+  return heroAgiert(hero, engine, pi) && !heroActionLocked(engine, pi, heroIdx);
+}
+
 function levelMaxNCreatureNames(engine, pi, hand, maxLevel, heroIdx = -1) {
   const cardDB = engine._getCardDB();
   const seen = new Set();
@@ -85,7 +95,7 @@ function levelMaxNCreatureNames(engine, pi, hand, maxLevel, heroIdx = -1) {
   return out;
 }
 
-const { heldFolgtAbgang } = require('./_dream-lander-shared');   // A07-05
+const { heldHolbar, heldFolgtAbgang } = require('./_dream-lander-shared');   // A07-05
 
 module.exports = {
   activeIn: ['support'],
@@ -100,12 +110,11 @@ module.exports = {
     if (!ps) return false;
 
     if (!ctx.card.counters?.attachedHero) {
-      return ctx._engine.handUndVorratListe(ctx.cardOwner).includes(ATTACHABLE)   // 12.11.: Hand + Crestinas Vorrat
-        || (ps.mainDeck || []).includes(ATTACHABLE);
+      return heldHolbar(ctx._engine, ctx.cardOwner, ATTACHABLE);
     }
 
     // Mode B: Mary attached — summon Lv≤3 Creature with bypass.
-    if (ps.summonLocked) return false;
+    if (!wirtKannBeschwoeren(engine, ctx.cardOwner, ctx.cardHeroIdx)) return false;
     // ★ Spielgestalter 14.12.2026: „as an additional Action" — unter Duignos Sperre bzw. Mission ohne Ladung nicht möglich (Ladung bucht `meldeBeschwoerungAlsAktion`).
     if (engine.zusatzaktionGesperrt(ctx.cardOwner)) return false;
     return levelMaxNCreatureNames(engine, ctx.cardOwner, engine.handUndVorratListe(ctx.cardOwner), 3, ctx.cardHeroIdx).length > 0;
@@ -132,7 +141,7 @@ module.exports = {
     // Mode B: bypass-summon a Lv≤3 Creature with negate-until-next-turn.
     const pi = ctx.cardOwner;
     const heroIdx = ctx.cardHeroIdx;
-    if (engine.zusatzaktionGesperrt(pi)) return false;   // 14.12.2026: s. `canActivateCreatureEffect`
+    if (!wirtKannBeschwoeren(engine, pi, heroIdx) || engine.zusatzaktionGesperrt(pi)) return false;   // 14.12.2026: s. `canActivateCreatureEffect`
     const eligible = levelMaxNCreatureNames(engine, pi, engine.handUndVorratListe(pi), 3, heroIdx);   // 12.11.: Hand + Crestinas Vorrat
     if (eligible.length === 0) return false;
 

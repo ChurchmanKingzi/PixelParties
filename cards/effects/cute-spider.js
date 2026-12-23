@@ -101,10 +101,6 @@ module.exports = {
       const cardDB = engine._getCardDB();
       const discardedData = cardDB[discardedCardName];
       if (!discardedData) return;
-      if (discardedData.cardType !== 'Spell' && !hasCardType(discardedData, 'Creature')) {
-        // Surprises are subtype-tagged Spells or Creatures.
-        return;
-      }
       if ((discardedData.subtype || '').toLowerCase() !== 'surprise') return;
       // "Discarded ... through an effect" — onDiscard fires for any
       // discard. The engine's `_fromHand` flag distinguishes hand

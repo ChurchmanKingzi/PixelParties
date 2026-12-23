@@ -22,6 +22,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { loadCardEffect } = require('./_loader');
 
 module.exports = {
   activeIn: ['hero'],
@@ -156,6 +157,7 @@ module.exports = {
         if (!cd || !hasCardType(cd, 'Artifact')) continue;
         if ((cd.subtype || '').toLowerCase() !== 'equipment') continue;
         if ((cd.cost || 0) > 20) continue;
+        if (loadCardEffect(cardName)?.neverPlayable) continue;   // Modnir, Swellpnir: wirken nur aus dem Coolness Stack (wie Gate to the Armory, Overcharge)
         if (legalHeroesFor(cardName).length === 0) continue;
         eligibleCards.push({ name: cardName, source: 'deck', cost: cd.cost || 0 });
       }

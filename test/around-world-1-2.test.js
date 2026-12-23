@@ -20,7 +20,7 @@ gleich('Unguarded Gate gegen Diamond: ihr Preis bleibt bezahlt, die Creature fä
 gleich('Unguarded Gate gegen Idej Projection', 'gateIdej', [1, 250]);
 gleich('Unguarded Gate gegen Boots of Hermes: die Surprise wirkt', 'gateHermes', [1, 1, 400]);
 gleich('Unguarded Gate gegen Man-Eater Birds: keine Wirkung, keine Beschwörung', 'gateBirds', [1, 'Cannon Tower||', '||', ['Man-Eater Birds'], true]);
-gleich('Eine negierte Rebelliokai Courtly Kirin geht in die Ablage', 'kirin', [1, ['Rebelliokai Courtly Kirin'], []]);
+gleich('Eine negierte Rebelliokai Courtly Kirin geht in die Ablage, ihre Abwurfkosten sind bezahlt', 'kirin', [1, ['Rebelliokai Backup Bakus', 'Rebelliokai Courtly Kirin'], []]);
 gleich('Temple of Sacrifice: ein Opfer von drei Zielen zugleich fragt einmal', 'temple', 1);
 gleich('True Form: der neue Beherrscher darf zurückverwandeln, die Karte kehrt zum Besitzer heim', 'trueForm', ['Kazena, the Storming Rebel', true, 'Echo, Child of the Salt Dunes', true, false]);
 gleich('Schaden an „all Heroes" trifft auch den White Sacrificial Bull', 'bullFlaeche', [[340, 340, 340], 40, null]);

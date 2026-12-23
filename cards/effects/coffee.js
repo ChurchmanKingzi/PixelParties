@@ -39,18 +39,14 @@ module.exports = {
 
   // W16e (F01-11): „a Hero you control" = Kontrolle (`heroesControlledBy`: eigene Spalte ohne abgegebene + uebernommene), IDs/`owner` = Brettseite.
   canActivate(gs, pi, engine) {
-    const negKeys = getCleansableStatuses();
     const currentTurn = gs.turn || 0;
     const helden = engine?.heroesControlledBy
       ? engine.heroesControlledBy(pi)
       : (gs.players[pi].heroes || []).map((hero, heroIdx) => ({ physOwner: pi, heroIdx, hero }));
     for (const { physOwner, heroIdx, hero } of helden) {
       if (!hero?.name || hero.hp <= 0) continue;
-      if (!hero.statuses) continue;
-      const hasOld = negKeys.some(k => hero.statuses[k] && hero.statuses[k].appliedTurn < currentTurn);
-      if (hasOld) return true;
-      // 18.11.2026: auch ein RUHENDES Status-Anhaengsel (`attach:`-Eintrag), das nicht in diesem Zug gelegt wurde
-      if (engine && getEligibleStatuses(hero, currentTurn, engine, physOwner, heroIdx).some(e => String(e.key).startsWith('attach:'))) return true;
+      // Dieselbe Liste wie die Zielwahl: entfernbare Status aus einem früheren Zug samt ruhender Status-Anhängsel (`attach:`)
+      if (getEligibleStatuses(hero, currentTurn, engine, physOwner, heroIdx).length > 0) return true;
     }
     return false;
   },
@@ -119,12 +115,16 @@ module.exports = {
     if (removedStatuses.length === 0) return; // Nothing selected — fizzle
 
     // Step 2: Remove selected statuses
-    await engine.cleanseHeroStatuses(hero, seite, target.heroIdx, removedStatuses, 'Coffee', { sourceOwner: pi });   // Engine-direkt 1.12.2026: Quellen-Seite
+    const anhaengsel = removedStatuses.filter(k => String(k).startsWith('attach:'));
+    const entfernt = await engine.cleanseHeroStatuses(hero, seite, target.heroIdx, removedStatuses, 'Coffee', { sourceOwner: pi });   // Engine-direkt 1.12.2026: Quellen-Seite
 
     // Play coffee animation on hero
     engine._broadcastEvent('play_zone_animation', { type: 'coffee_steam', owner: seite, heroIdx: target.heroIdx, zoneSlot: -1 });
     engine.sync();
     await engine._delay(600);
+
+    // „if you removed at least 1 negative status effect": prallt die Reinigung ab, gibt es keine Zusatzaktion.
+    if (entfernt?.abgeprallt || !(entfernt?.length > 0 || anhaengsel.length > 0)) return;
 
     // Step 3: Immediate action with this hero (modular engine method)
     await engine.performImmediateAction(pi, target.heroIdx, {

@@ -116,6 +116,7 @@ async function fenster(engine, inst, quelleOwner, quellName) {
   });
   engine.sync();
   await engine._delay(Math.round(DASH_MS * 0.45) + 250);
+  await engine.ablageSelbstLoeschung?.(pi, genommen.name || name, { source: NAME });   // Rebelliokai-Creatures löschen sich („sent from anywhere except …")
   return true;
 }
 

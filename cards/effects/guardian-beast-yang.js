@@ -137,6 +137,9 @@ module.exports = {
       cards: returned,
     });
 
+    // Rebelliokai-Creatures: „sent from anywhere except your hand or the board to the discard pile, delete it".
+    for (const n of returned) await engine.ablageSelbstLoeschung(ops, n, { source: CARD_NAME });
+
     if (returned.length === RETURN_FOR_BONUS) {
       await engine.actionDrawCards(pi, BONUS_DRAW);
     }

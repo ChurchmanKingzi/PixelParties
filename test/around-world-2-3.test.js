@@ -52,6 +52,36 @@ gleich('„cannot be Frozen" gilt auch ohne `onPlay` (wiederbelebt / unter The C
 gleich('Hammer Horse — auch bei offener Anzahl, wenn es bei genau 1 Karte bleibt; nicht bei mehreren; No Retreat! negiert das Mischen', 'horse', [[1, 0, 5], [0, 2, 4], [1, 0, 1], [0, 2, 2], [1, true], [1, false]]);
 gleich('Kunagi — je besiegter Creature 1 Karte, gleich womit; die Wiederholung wählt nur Gegnerziele', 'kunagi', [[3, 3], [2, 2], [3, 3], [true, false], false]);
 gleich('das Idej Sword kostet am passenden Lord 0, auch wenn der betäubt ist; Kogarasu zählt das Fighting des ausgerüsteten (übernommenen) Heroes', 'schwert', [["Idej Sword - Kogarasu", 0], ["Idej Sword - Kogarasu", 0], ["Idej Sword - Kogarasu", 0], true, false]);
+gleich('Muras, Kogarasu und Mirjam zählen die laufende Attack bzw. den laufenden Spell mit — keine zweite als Reaktion mittendrin', 'laeuft', [false, false, true]);
+gleich('Idej Projector — Abbruch lässt Karte und Gold zurück', 'projector', [true, true, 0]);
+gleich('Lolek — das Idej Sword kostet am passenden Lord 0, auch ohne genug Gold für andere Träger', 'lolek', [[true, 0], [false, 0]]);
+gleich('Camouflaged Kappa — die wirklich erhaltene Karte wird abgeworfen, eine gleichnamige Handkarte bleibt, wenn Vampire on Fire die geholte löscht', 'kappa', [[1, true], [0, true]]);
+gleich('Courtly Kirin — kein Angebot, wenn kein Hero sie beschwören darf; ohne Sperre schon', 'kirin', [[true, true], [false, false], [false, false]]);
+gleich('Rebelliokai, die von woanders in die Ablage kommen, löschen sich auch bei Guardian Beast Yang und Soul Shard, Ren', 'tanuki', [true, false, true]);
+gleich('Tengu Windstorm — ein gespieltes Artifact ist keine Aktion', 'windstorm', [true, true]);
+gleich('Kitsune Transformation — unter Siege nicht spielbar, sonst schon', 'kitsune', [[false, 5], [true, 4]]);
+gleich('Reunion — eine Artifact Creature ist eine Creature', 'reunion', [false, true]);
+gleich('Skull Necklace und Cute Dog — wer abwirft, entscheidet (auch bei gestohlenen Karten); eigene Kosten im Gegnerzug bleiben eigene', 'abwurf', [[[0], 50], [true, false], [true, 50]]);
+gleich('Orphy unter Distracting Crystal, Bill ohne Stack-Equips, Clausss opfert sich selbst, Vullary nur mit handlungsfähigem Hero', 'kleine', [false, true, false, [true, 1], true, false]);
+gleich('Koperniko — auch bei Suchen außerhalb des normalen Ausspielens (Reaction-Artifact, Brett-Effekt), nicht bei einer Creature', 'koperniko', [1, 1, 1, 1, 0]);
+gleich('Life Serum auf ein Puppet-Token hebt HP und Maximum des Heroes', 'serum', [350, 550]);
+gleich('ein von Guardian Angel gerettetes Helden-Opfer ist trotzdem ein Opfer (Thuly, Temple of Sacrifice)', 'opfer', [[true, 1, true], [true, 1, false]]);
+gleich('Dream Dust reagiert auch auf Ziele von The Yeeting und gibt die genommene Hauptaktion zurück; Dream World Switcheroo bleibt bei Flächenzaubern zu', 'dream', [true, 21, false, ["Iceage", false], ["Icebolt", true]]);
+gleich('Knight of Kings [B] — kein Hero aus dem Deck unter einen Dream Lander, aus der Hand schon', 'anlegen', [null, "Gon, the Frostbringer", "Gon, the Frostbringer"]);
+gleich('Infected Squirrel — auch bei negiertem Tausch gilt die Sperre; Dark Deepsea God nimmt es noch in seinem Zug als Tribut (Preis: dieselbe Sperre)', 'squirrel', [true, true, false, [true, true], [true, false]]);
+gleich('„leaves the board" gilt auch beim Tausch auf die Hand — Piranha löscht, Orkallion räumt die Areas, Shroomasaur zieht', 'abgang', [["Bird", true, 1, 1, 0], ["Bird", true, 0, 0, 0], ["Bird", true, 0, 1, 1]]);
+gleich('Smugbeth — Curse of Aging zählt am Hero der Ability; die Anzeige prüft Smugbeths Hero, nicht den gleich nummerierten', 'smugbeth', [[[true], true], [[true], true], [[true], true], [[false], false]]);
+gleich('Stellin — Webbed Heroes beschwören nicht; jede Beschwörung ist eine zusätzliche Aktion (Duigno sperrt sie)', 'stellin', [["frei", 1, 1], ["webbed", 0, 0], ["gesperrt", 0, 0]]);
+gleich('Wolflesia wirkt selbst — die Wisdom des Hero ihrer Zone kostet keine Karte', 'wolflesia', [true, true, true]);
+gleich('Freie Abilities und Aktions-Abilities eines vom Gegner übernommenen Heroes gehören dem Kontrolleur, nicht dem alten Besitzer', 'uebernommen', [[0, false], [1, true], [0, false], [1, true]]);
+gleich('Heli Troopers friert nur Heroes und Creatures ein; negierter Schaden taut nicht auf; Sculpture Theft legt ein Monster Nest sofort wieder frei', 'militia', [[false, true], [true, 400], [false, 200], [true, "Monster Nest"]]);
+gleich('Anti-Magnetic Armor — auch gegen Controlled Attack; am übernommenen Hero fragt sie den Kontrolleur', 'armor', [true, null, false, false]);
+gleich('die zweite Aktion überlebt, wenn die gespielte Karte die Ablage verlässt; in Main Phase 2 ist Weapon Unleashing nicht spielbar', 'zweite', ["Weapon Unleashing", true, true, "Calm Diatribe", true, true, false]);
+gleich('Coffee — unheilbares Gift ist kein Ziel; ein übernommener Hero darf mit der Zusatzaktion auch beschwören und Abilities nutzen', 'coffee', [[true, true, true, true, false], [false, false, true, false, false], ["Skeleton Archer", 0], true]);
+gleich('Cute Spider aktiviert auch abgeworfene Attack- und Artifact-Surprises', 'spider', [[true, "Bluff", 5], [true, "Shield of Wisdom", 2]]);
+gleich('Rocket Sneeze wird bei jedem Poison-Schritt neu angeboten, auch je Hero', 'sneeze', [2, 0, 2]);
+gleich('Tool Freezer — ein zweiter gegen den gegnerischen Tool Freezer; auch gegen Equipment, das ein Effekt spielt', 'freezer', ["Tool Freezer/Legendary Sword of a Barbarian King", 0, [false, 1, false], [true, 0, false], [false, 1, false], [true, 0, false]]);
+gleich('Triumphant Return — auch der übernommene Hero beschwört mit seiner Zusatzaktion', 'rueckkehr', ["Skeleton Archer", 0]);
 
 // Gewürze: EINE Rechnung für Deckbauer, Speichern und Side-Deck-Phase (`public/potion-deck-clauses.js`)
 test('Secret Spices decken Potions im Main Deck, auch ohne Nicolas; der Client kennt jede Konstante', () => {
