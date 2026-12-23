@@ -28852,3 +28852,7 @@ Creature/Normal (Summoning Magic Lv1, 50 HP), reine Brett-Karte ohne Hooks: Skri
 * **„A Hero takes damage" in der Hand der Gegenseite:** `isOppPreDamageReaction` (`oppPreDamageCondition`, `oppPreDamageResolve`) darf ebenfalls `{ nachTreffer: { karte } }` liefern (Elixir of Rage).
 * **„The negated Artifact's Cost"** (Tool Freezer): der Cost der Karte, auch wenn sie gratis gespielt wurde (`link.ohneBezahlung`).
 * **Pflicht-Auswahl im Deck-Blick:** `deckPeekPick` mit `pflicht: true` zeigt keinen „nichts nehmen"-Knopf.
+
+### `play_guard_rush` — eine Kreatur schlägt selbst zu (Aggressive Town Guard)
+
+`engine._broadcastEvent('play_guard_rush', { sourceOwner, sourceHeroIdx, sourceZoneSlot, targets: [{ owner, heroIdx, zoneSlot }], schlagMs: 1800 })` (`zoneSlot` -1 = Held), danach `_delay(1840)` und erst dann der Schaden. Der Client (`public/app-fx-135.jsx`) lässt die echte Figur der Quelle laufen: Wut, Sprint, sechs Schläge, Riesenfaust genau bei `schlagMs`, Sprung zurück (läuft nach dem Schaden weiter). Ohne Figur, bei abgeschalteten Animationen und für jedes weitere Ziel erscheint zum selben Zeitpunkt die alte Faust (`punch_impact`). Die Brettseite der Quelle angeben (`ctx.cardHeroOwner`), nicht den Kontrolleur.

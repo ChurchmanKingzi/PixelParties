@@ -48898,6 +48898,19 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       setTimeout(() => { fist.remove(); ring.remove(); }, 500);
     };
     socket.on('punch_impact', onPunchImpact);
+    // ── Aggressive Town Guard: die Figur läuft selbst los, Schlaghagel und Riesenfaust (app-fx-135); ohne Figur die alte Faust zum selben Zeitpunkt ──
+    const onGuardRush = (d) => {
+      if (!d || !Array.isArray(d.targets) || !d.targets.length) return;
+      const zone = (o, h, sl) => document.querySelector(sl != null && sl >= 0
+        ? `[data-support-zone][data-support-owner="${ownerLbl(o, myIdx)}"][data-support-hero="${h}"][data-support-slot="${sl}"]`
+        : `[data-hero-zone][data-hero-owner="${ownerLbl(o, myIdx)}"][data-hero-idx="${h}"]`);
+      const quelleEl = zone(d.sourceOwner, d.sourceHeroIdx, d.sourceZoneSlot), zielEl = zone(d.targets[0].owner, d.targets[0].heroIdx, d.targets[0].zoneSlot);
+      if (window.ppBattleCamFocus && quelleEl && zielEl) { window.ppBattleCamFocus(quelleEl); window.ppBattleCamFocus(zielEl); }
+      const laeuft = !!(window.ppFx135Start && window.ppFx135Start({ quelleEl, zielEl }));
+      const rest = laeuft ? d.targets.slice(1) : d.targets;
+      if (rest.length) setTimeout(() => rest.forEach(onPunchImpact), Math.max(0, (d.schlagMs || 1800) - 110));
+    };
+    socket.on('play_guard_rush', onGuardRush);
     // Pusher: the rammed Creature is violently flung off the top of
     // the screen, hangs a beat, then plops back down into its Support
     // Zone. Self-contained (raw DOM, like onPunchImpact) plus a
@@ -56611,6 +56624,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('hero_effect_reaction', onHeroEffectReaction);
       socket.off('burning_finger_slash', onBurningFingerSlash);
       socket.off('punch_impact', onPunchImpact);
+      socket.off('play_guard_rush', onGuardRush);
       socket.off('play_pusher_fling', onPusherFling);
       socket.off('play_card_throw', onCardThrow);
       socket.off('baihu_petrify', onBaihuPetrify);

@@ -95,7 +95,7 @@ module.exports = {
     engine._broadcastEvent('play_zone_animation', {
       type: 'wind_burst', owner: ctx.cardHeroOwner ?? pi, heroIdx, zoneSlot: -1,   // Styx 28.9.: Brettseite
     });
-    await engine._delay(400);
+    await engine._delay(700);   // der Sturm (Client `app-fx-134.jsx`, 2 s) steht, dann fliegen die Karten; er weht darunter weiter
 
     // Draw cards one by one for visual feedback
     const drawn = await engine.actionDrawCards(pi, drawCount);

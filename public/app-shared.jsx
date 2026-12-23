@@ -2913,6 +2913,11 @@ window.playSFXForStatus = playSFXForStatus;
 // the right sound, so we only map the ones that are animation-only or need
 // a distinctive layer (e.g. orbital laser pitched down).
 const ZONE_ANIM_SFX = {
+  // Kazena, the Storming Rebel (app-fx-134): zwei Böen, die zweite trägt die Windhose weiter
+  wind_burst: [
+    { name: 'elem_wind', opts: { rate: 0.9, volume: 0.9, category: null } },
+    { name: 'elem_wind', opts: { rate: 1.1, volume: 0.6, delay: 700, category: null, dedupe: 0 } },
+  ],
   // v1421: Doom Counter auf die Doom Clock — schwerer Uhrzeiger-Tick.
   doom_counter:            { name: 'doom_tick', opts: { volume: 1.5 } },
   // Land Sharks (v785): das Zuschnappen des Gebisses. Einen eigenen
