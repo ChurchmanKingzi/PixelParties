@@ -215,13 +215,14 @@ async function tryTimeRescue(engine, pi, ps, names) {
   const ti = q ? q.idx : -1;
   if (q) {
     // Einsatz-Beleg für den Trainings-Recorder: gezählt wird über `afterSpellResolved`, das der Abschluss (`_rxAufgeloest` unten) feuert.
+    const stapel = engine.rxStapel(q, CARD_NAME, _wirkerPlan.casterSeite ?? pi, _wirkerPlan.casterIdx);   // Atta: gelöscht statt Ablage
     engine._broadcastEvent('play_pile_transfer', {
       owner: pi, cardName: CARD_NAME,
-      from: q.ausVorrat ? 'creation' : 'hand', to: 'discard',
+      from: q.ausVorrat ? 'creation' : 'hand', to: stapel,
       fromHandIdx: ti, asPlay: true,
     });
     engine.rxNimm(ps, q);
-    engine.legeInStapel(engine._rxAblagePs(ps, CARD_NAME, q), 'discard', CARD_NAME);   // W3/W5a: Stapel des permanenten Besitzers
+    engine.legeInStapel(engine._rxAblagePs(ps, CARD_NAME, q), stapel, CARD_NAME);   // W3/W5a: Stapel des permanenten Besitzers
     // ★★ v1222: Abgleich SOFORT nach dem Hand-Abgang. Der Client verdeckt den
     // Startplatz der abfliegenden Karte nur, solange die Hand noch so
     // gross ist wie beim Abflug — bleibt der `sync` aus, taucht sie
@@ -230,7 +231,7 @@ async function tryTimeRescue(engine, pi, ps, names) {
     const timeInst = q.ausVorrat ? null : engine.cardInstances.find(c =>
       c.owner === pi && c.zone === 'hand' && c.name === CARD_NAME
     );
-    if (timeInst) timeInst.zone = 'discard';
+    if (timeInst) timeInst.zone = stapel;
   }
 
   engine._broadcastEvent('card_reveal', { cardName: CARD_NAME, playerIdx: pi });

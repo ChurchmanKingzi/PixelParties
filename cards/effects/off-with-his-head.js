@@ -49,15 +49,6 @@ function gegnerHatMehr(engine, pi) {
   return engine.opponentsOf(pi).some(o => lebendeHelden(engine, o) > meine);
 }
 
-/** Wurde in diesem Zug schon eine andere Aktion gespielt? */
-function aktionSchonVerbraucht(engine, pi) {
-  const ps = engine.gs.players[pi];
-  // ★ Spielgestalter 14.12.2026: gezählt wird JEDE Aktion, auch freie/zusätzliche (Aktionsfolge der Action Phase, `_actionsPlayedThisTurn` für den ganzen Zug) —
-  // vorher übersah die Prüfung Sofort-/Zusatzaktionen, die weder einen Helden als „gehandelt" stempeln noch den Phasenzähler erhöhen.
-  return (ps?.heroesActedThisTurn?.length || 0) > 0 || (ps?._actionsPlayedThisPhase || 0) > 0
-    || (ps?._actionsPlayedThisTurn || 0) > 0 || (engine.aktionsfolge?.(pi)?.length || 0) > 0;
-}
-
 module.exports = {
   oncePerGame: true,                 // „You can only play 1 per game"
   neverMultiTarget: true,            // „This Attack can never hit more than 1 target"
@@ -68,7 +59,7 @@ module.exports = {
   spellPlayCondition(gs, pi, engine) {
     const eng = engine || gs._engineRef;
     if (!eng) return true;
-    if (aktionSchonVerbraucht(eng, pi)) return false;   // „the only Action you perform this turn"
+    if (eng.zugHatAktion(pi)) return false;             // „the only Action you perform this turn" — jede Aktion zählt, auch freie/zusätzliche (Spielgestalter 14.12.2026)
     return gegnerHatMehr(eng, pi);                      // „while your opponent controls more undefeated Heroes than you"
   },
 

@@ -71,6 +71,13 @@ module.exports = {
         return;
       }
 
+      // Auch reines Status-Zufügen ist ein Treffer (Q156, wie Poisoned Well/Iceage): „hit by"-Surprises und Hand-Reaktionen öffnen vorher, einmal je Ziel.
+      const ziele = [...new Map([...toPoison, ...toStun].map(e => [e.ref, {
+        type: e.kind, owner: e.owner, heroIdx: e.heroIdx, slotIdx: e.slotIdx ?? -1, cardName: e.ref.name, ...(e.kind === 'creature' ? { inst: e.ref } : {}),
+      }])).values()];
+      const sr = await engine.statusHitSurpriseWindow(ctx.card, ziele.filter(z => z.type === 'hero'), 'decay_spell', { ziele });
+      if (sr?.effectNegated) return;
+
       // Visual spore rain — dedup so a target hit by both clauses doesn't
       // double up on the animation.
       const animated = new Set();

@@ -76,8 +76,8 @@ module.exports = {
     const eigen = chain[myIndex];
     if (!link?.chosenHero) return;
     if (engine._currentEffectSource) engine._currentEffectSource.chosenHeroHandled = true;   // das Zielfenster ② darf dieselbe Karte nicht noch einmal abfangen
-    // Die Karte wird ersetzt: negiert (geht nach dem Schaden auf die Ablage, auch als Permanent).
-    engine.negateChainLink(chain, myIndex - 1);
+    // „That card's effect becomes …": die Karte ist nicht negiert, sondern gespielt und bezahlt (Artifact-Kosten, Potion wird gelöscht); nur ihr eigener Effekt entfällt — auch als Permanent geht sie in die Ablage.
+    engine.negateChainLink(chain, myIndex - 1, { ersetzt: true });
     await beissen(engine, pi, link.chosenHero, eigen?.casterHeroIdx ?? eigen?.heroIdx);
   },
 

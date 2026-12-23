@@ -54,6 +54,7 @@ async function wirke(ctx) {
 
 module.exports = {
   activeIn: ['support'],
+  schadenAmHeldenUnnegierbar: true,   // Effekt-Immunitäten (Accidental Dodge, Barrier of Faith, Test Flight …) halten nur die übrigen Effekte ab, nicht den Schaden (`engine._immunGegenSchaden`)
   hooks: {
     beforeDamage: async (ctx) => wirke(ctx),
     beforeTrueDamage: async (ctx) => wirke(ctx),   // True Damage lässt sich nicht senken, die Schlange hebt ihn aber auf 80

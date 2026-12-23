@@ -9,9 +9,13 @@
 //  Grayed out if no dead heroes exist.
 // ═══════════════════════════════════════════
 
+const CARD_NAME = 'Resuscitation Potion';
+
 module.exports = {
-  // Spielgestalter-Entscheidung 16.11.2026: wird die gespielte Karte in der Kette NEGIERT, läuft ihr `resolve` nie — das „1 pro Zug"-Limit ist trotzdem verbraucht (Engine: `_noteFizzledPlay`).
-  onFizzledPlay: ({ engine, pi }) => { engine.claimHOPT('resuscitation-potion', pi); },
+  // Spielgestalter-Entscheidung 16.11.2026: wird die gespielte Karte in der Kette NEGIERT, läuft ihr `resolve` nie — das „1 pro Spiel"-Limit ist trotzdem verbraucht (Engine: `_noteFizzledPlay`).
+  // Als Pro-Spiel-Limit (`ps._oncePerGameUsed`) stempelt die Engine es auch bei einer negierten Karte selbst.
+  oncePerGame: true,
+  oncePerGameKey: CARD_NAME,
 
   isPotion: true,
   // `reviveCard`: Ohne besiegten eigenen Helden ist die Karte als
@@ -22,9 +26,7 @@ module.exports = {
   isTargetingArtifact: true, // Uses the targeting flow
 
   canActivate(gs, pi, engine) {
-    // HOPT: once per GAME (use a persistent key)
-    const hoptKey = `resuscitation-potion:${pi}`;
-    if (gs.hoptUsed?.[hoptKey] === -1) return false; // -1 = permanently used
+    if (gs.players[pi]?._oncePerGameUsed?.has(CARD_NAME)) return false;   // once per GAME
     // Must have at least one dead hero
     // W31a (Al, 22.10.2026: „one of your Heroes" gilt nach aktueller KONTROLLE, auch temporaer uebernommene Helden, ausser durch die Kontrolle immune):
     // „one of your defeated Heroes" = `getControlledHeroTargets(pi, { defeated: true, ausserImmun: true })` (`owner` = Brettseite).
@@ -74,8 +76,8 @@ module.exports = {
     if (hero.hp > 0) return false; // Safety: hero must actually be dead
 
     // Claim once-per-game
-    if (!engine.gs.hoptUsed) engine.gs.hoptUsed = {};
-    engine.gs.hoptUsed[`resuscitation-potion:${pi}`] = -1; // -1 = permanent
+    const ps = engine.gs.players[pi];
+    (ps._oncePerGameUsed || (ps._oncePerGameUsed = new Set())).add(CARD_NAME);
 
     // Revive with 50 HP, cap max HP at 50
     await engine.actionReviveHero(feld, target.heroIdx, 50, {

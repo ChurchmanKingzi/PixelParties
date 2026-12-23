@@ -121,6 +121,7 @@ function getDiscardSummonHosts(engine, pi) {
   // — auch uebernommene der Gegenspalte. Eintrag: { owner, heroIdx }.
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
     if (!h?.name || h.hp <= 0) continue;
+    if (h.statuses?.berserked || require('./_summon-eligibility').heroActionLocked(engine, pi, hi, physOwner)) continue;   // „as an additional Action": Berserk und Aktionssperren
     if (!require('./_summon-eligibility').heroAgiert(h)) continue;   // Welle 11 (Al, R5): „summon" erfordert einen aktionsfähigen Beschwörer (nicht Frozen/Stunned/Webbed/Bound/Negated)
     const sup = engine.gs.players[physOwner]?.supportZones?.[hi] || [];
     if (!sup.some(slot => (slot || []).length === 0)) continue;
@@ -338,6 +339,7 @@ module.exports = {
       if (reviveInst) {
         reviveInst._cuteFamiliarDiedTurn = engine.gs.turn;
         reviveInst._cuteFamiliarReviveOwner = pi;
+        reviveInst._cuteFamiliarBesitzer = engine.kartenBesitzerVon(ctx.card) ?? pi;   // in wessen Ablage die Karte liegt (gestohlen: beim echten Besitzer)
       }
     },
 
@@ -405,20 +407,22 @@ module.exports = {
       // Pop from discard pile array (the dead Familiar) and untrack
       // the parker before placing.
       // v1389: Bausteine der EINEN Ablage-Stelle (eigene Inszenierung).
-      let ab = await engine.ablageEntnahme(pi, pi, CARD_NAME, { source: CARD_NAME });
+      const besitzer = ctx.card._cuteFamiliarBesitzer ?? pi;
+      const bps = engine.gs.players[besitzer];
+      let ab = await engine.ablageEntnahme(pi, besitzer, CARD_NAME, { source: CARD_NAME, last: true });
       // W16c (A04-18): Hat Wildur die Leiche auf den Coolness Stack umgeleitet (sie war nie in der Ablage), ist die
       // obenauf liegende Kadaver-Kopie die Karte, die zurueckkehrt (wie bei der Phoenix-Wiederbelebung, A04-17).
       let vomStack = false;
       if (!ab) {
         // Der Kadaver liegt nicht zwingend oben (Wowhalla legt am Zugende noch eine Karte darauf) - wie Thrysh:
         // eine beliebige Kopie des Namens aus dem Stapel nehmen, die Kadaver-Instanz abraeumen.
-        const kadaver = engine.findCards({ owner: pi, zone: 'coolnessStack', name: CARD_NAME }).find(c => c._wildurKadaver);
-        const si = ps.coolnessStack.lastIndexOf(CARD_NAME);
+        const kadaver = engine.findCards({ owner: besitzer, zone: 'coolnessStack', name: CARD_NAME }).find(c => c._wildurKadaver);
+        const si = bps.coolnessStack.lastIndexOf(CARD_NAME);
         if (kadaver && si >= 0) {
-          ps.coolnessStack.splice(si, 1);
+          bps.coolnessStack.splice(si, 1);
           engine._untrackCard(kadaver.id);
-          engine._broadcastEvent('coolness_stack_change', { owner: pi, mode: 'pop', card: CARD_NAME, dest: 'board' });
-          ab = { name: CARD_NAME, pileOwner: pi, idx: -1, lethe: 0 }; vomStack = true;
+          engine._broadcastEvent('coolness_stack_change', { owner: besitzer, mode: 'pop', card: CARD_NAME, dest: 'board' });
+          ab = { name: CARD_NAME, pileOwner: besitzer, idx: -1, lethe: 0 }; vomStack = true;
         }
       }
       engine._untrackCard(ctx.card.id);
@@ -431,11 +435,12 @@ module.exports = {
       const placeRes = engine.safePlaceInSupport(CARD_NAME, chosen.owner, chosen.heroIdx, chosen.slotIdx,
         chosen.owner !== pi ? { controller: pi } : {});
       if (!placeRes) {
-        if (vomStack) { ps.coolnessStack.push(CARD_NAME); engine._trackCard(CARD_NAME, pi, 'coolnessStack'); engine.sync(); }
+        if (vomStack) { bps.coolnessStack.push(CARD_NAME); engine._trackCard(CARD_NAME, besitzer, 'coolnessStack'); engine.sync(); }
         else engine.ablageRueckgabe(ab);
         return;
       }
       const { inst, actualSlot } = placeRes;
+      if (vomStack && besitzer !== pi) inst.originalOwner = besitzer;   // Heimkehr-Besitzer (aus der Ablage setzt ihn `ablageLandung`)
       const ablageExtras = vomStack ? {} : engine.ablageLandung(inst, ab, 'place');
 
       engine._broadcastEvent('summon_effect', {
