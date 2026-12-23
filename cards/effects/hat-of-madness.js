@@ -71,10 +71,9 @@ async function lauf(ctx) {
   const oi = engine.opponentOf(seite);
   const ops = gs.players[oi];
   if (!ps || !ops) return;
-  if (!(ps.hand || []).length) return;               // leere Hand: nichts zu geben
+  const eligibleIndices = engine._handIndizesOhneAufloesende(ps);   // die gerade auflösende Karte (Coffee, der Spell selbst) ist keine Geschenkkarte
+  if (!eligibleIndices.length) return;               // leere Hand: nichts zu geben
   if (ops.handLocked) return;                        // Gegnerhand gesperrt
-
-  const eligibleIndices = ps.hand.map((_, i) => i);
 
   // ★ Grundregel (CARD_API): ein Effekt, der aus einem HOOK heraus
   // feuert, streamt seine Karte an BEIDE Spieler — hier VOR dem

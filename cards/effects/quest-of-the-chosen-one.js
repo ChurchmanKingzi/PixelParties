@@ -85,6 +85,11 @@ function kostenZahlbar(engine, pi) {
  * of Edge wandern als Ganzes). Liefert die Zahl der abgeworfenen Karten.
  */
 async function alleAbilitiesAbwerfen(engine, seite, heroIdx, pi) {
+  // Leafagami Snake: „abgeworfene", aber geschützte Abilities bleiben liegen — jede zählt nur einmal (sonst Dutzende Karten ziehen).
+  return require('./_ability-cost-shared').mitLaubSchutz(engine, () => alleAbilitiesAbwerfenKern(engine, seite, heroIdx, pi));
+}
+
+async function alleAbilitiesAbwerfenKern(engine, seite, heroIdx, pi) {
   let anzahl = 0;
   for (let runde = 0; runde < 80; runde++) {
     const eintraege = abilitiesVon(engine, seite, heroIdx);

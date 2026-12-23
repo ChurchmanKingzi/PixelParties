@@ -151,23 +151,8 @@ function castable(p) {
 
 // ── Ziel-Objekte fuer die Brett-Auswahl ──────────────────────────
 function targetsFor(engine, pi, heroIdx) {
-  const { abilities, equips } = sendables(engine, pi, heroIdx);
-  const out = [];
-  for (const a of abilities) {
-    out.push({
-      id: a.id, type: a.type, owner: a.owner, heroIdx: a.heroIdx, slotIdx: a.slotIdx,
-      cardName: a.cardName, cardInstance: a.cardInstance || undefined,
-      _wa: { kind: 'ability', entry: a },
-    });
-  }
-  for (const e of equips) {
-    out.push({
-      id: e.id, type: 'equip', owner: e.owner, heroIdx: e.heroIdx, slotIdx: e.slotIdx,
-      cardName: e.cardName, cardInstance: e.cardInstance,
-      _wa: { kind: 'equip', inst: e.cardInstance },
-    });
-  }
-  return out;
+  return require('./_ability-cost-shared').targetsFor(engine, pi, heroIdx, ['ability', 'equip'])
+    .map(({ _send, ...z }) => ({ ...z, _wa: _send }));
 }
 
 module.exports = {
@@ -219,7 +204,11 @@ module.exports = {
    * oder durch Abilities + Wisdom-Abwurf, der dann bei „Done" faellig
    * wird.
    */
-  async preDamageResolve(engine, ownerIdx, target, heroIdx, source, amount /*, type */) {
+  async preDamageResolve(engine, ...rest) {
+    return require('./_ability-cost-shared').mitLaubSchutz(engine, () => this._aufloesen(engine, ...rest));   // Leafagami Snake: jede geschützte Ability zahlt nur einmal
+  },
+
+  async _aufloesen(engine, ownerIdx, target, heroIdx, source, amount /*, type */) {
     const ps = engine.gs.players[ownerIdx];
     const heroName = target?.name || 'the user';
     // W20c: Brettseite des Nutzers (uebernommener Held der Gegenspalte moeglich); `ps` bleibt die Hand des Kontrolleurs.

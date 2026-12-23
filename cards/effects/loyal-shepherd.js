@@ -113,7 +113,7 @@ module.exports = {
       // Shepherd does NOT trigger off your own sacrifices, your own
       // recoil damage, or self-damage from another Loyal.
       const src = ctx.source || {};
-      const srcOwner = src.owner ?? src.controller;
+      const srcOwner = src.controller ?? src.owner;
       if (srcOwner == null || srcOwner === pi) return;
 
       // Per-Shepherd HOPT — instance-scoped so two Shepherds in play

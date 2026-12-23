@@ -227,6 +227,7 @@ module.exports = {
     }
 
     if (findControlledQueen(engine, pi)) return [];
+    if (engine.getSummonBlockedFor(pi, QUEEN_NAME)) return [];   // „You cannot summon Creatures for the rest of the turn" (Create Illusion …)
 
     const queenInHand = engine.handUndVorratListe(pi).includes(QUEEN_NAME);
     const queenInDeck = (ps.mainDeck || []).includes(QUEEN_NAME);
@@ -317,6 +318,13 @@ module.exports = {
       return true;
     }
 
+    // Beschwörungssperre seit der Zahlung (Reaktion im Fenster): verpufft, BEVOR die Queen Hand bzw. Deck verlässt.
+    if (engine.getSummonBlockedFor(pi, QUEEN_NAME)) {
+      engine.log('hives_crown_fizzle', { player: ps.username, reason: 'summon_locked' });
+      await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'placement_failed' });
+      return true;
+    }
+
     // ── Step 3: pull the Queen from the chosen pile. ──
     if (queenSource === 'hand') {
       const queenQuelle = engine._rxQuelleFuer(ps, QUEEN_NAME);   // Hand oder Crestinas Vorrat
@@ -367,7 +375,7 @@ module.exports = {
     // its onPlay/onCardEnterZone hooks tells the Queen's `canSummon`
     // gate to allow this otherwise-blocked summon.
     gs._hivesCrownActive = true;
-    let placeRes;
+    let placeRes, negiert = false;
     try {
       placeRes = await engine.actionPlaceCreature(QUEEN_NAME, pi, sacHeroIdx, sacZoneSlot, {
         source: 'deck',
@@ -377,11 +385,17 @@ module.exports = {
         animationType: 'summon',
         fireHooks: true,
         hookExtras: engine.deckHookExtras(),   // v1393
+        beiNegation: () => { negiert = true; },   // Off Duty: die Karte liegt dann schon an ihrem Ziel
       });
     } finally {
       delete gs._hivesCrownActive;
     }
     if (!placeRes?.inst) {
+      // Kam sie nicht aufs Feld, geht sie dorthin zurück, wo sie herkam (vorher verschwand sie aus dem Spiel).
+      if (!negiert) {
+        if (queenSource === 'hand') engine.handZugangSync(pi, QUEEN_NAME, { von: 'rueckgabe' });
+        else engine.legeInStapel(ps, 'deck', QUEEN_NAME, { mischen: true });
+      }
       engine.log('hives_crown_fizzle', { player: ps.username, reason: 'placement_failed' });
       await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'placement_failed' });   // v1360
       return true;

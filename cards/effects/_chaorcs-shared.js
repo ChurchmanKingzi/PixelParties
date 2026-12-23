@@ -144,7 +144,7 @@ function isOwnSacrifice(ctx, pi) {
   if (!sac) return false;
   if (ctx.card?.id != null && sac.id === ctx.card.id) return false;
   if ((sac.controller ?? sac.owner) !== pi) return false;
-  const srcOwner = ctx.source?.owner ?? ctx.source?.controller;
+  const srcOwner = ctx.source?.controller ?? ctx.source?.owner;
   return srcOwner == null || srcOwner === pi;
 }
 

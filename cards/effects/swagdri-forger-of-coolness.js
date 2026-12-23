@@ -257,6 +257,8 @@ module.exports = {
     // ab – auch Artifacts mit eigener Kostenrechnung (manualGoldCost)
     // zahlen nichts. Frueher: Gold sichern/zuruecksetzen, das jeden
     // Gold-GEWINN des Artifacts mit verwarf (A04-cute-03, Golden Bananas).
+    const _aufsBrettVorher = engine.gs._spellPlacedOnBoard;   // Marke einer äußeren Auflösung nicht verwechseln
+    delete engine.gs._spellPlacedOnBoard;
     try {
       if (script.resolve) {
         await engine.kostenlosSpielen(pi, async () => {
@@ -270,7 +272,13 @@ module.exports = {
     // Route the artifact to deletedPile (per Swagdri's text). The
     // synthetic flow never put it in hand, so there's no hand splice
     // to do — just place it in deleted.
-    engine.legeInStapel(ps, 'deleted', top);
+    // Hat sie sich selbst aufs Brett gelegt (Powder Keg, Area-Artifacts), liegt sie dort — kein zweites Exemplar im Stapel.
+    const _aufsBrett = !!engine.gs._spellPlacedOnBoard;
+    if (_aufsBrettVorher) engine.gs._spellPlacedOnBoard = true; else delete engine.gs._spellPlacedOnBoard;
+    if (_aufsBrett) {
+      const inst = [...engine.cardInstances].reverse().find(c => c.name === top && (c.zone === 'support' || c.zone === 'area') && !c._swagdriRouteToDelete);
+      if (inst) inst._swagdriRouteToDelete = true;
+    } else engine.legeInStapel(ps, 'deleted', top);
     engine.log('swagdri_free_play', { player: ps.username, card: top });
     engine.sync();
   },

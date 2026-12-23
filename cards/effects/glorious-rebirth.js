@@ -24,8 +24,14 @@ module.exports = {
       : (cd.level || 0);   // stufe-ok: Kreatur (Coolness-Stack-Spitze), Rückfall ohne Engine
     if (lvl > MAX_LEVEL) return false;
     // W5b-B3 (Al, Welle 5): „You can only control 1 …" gilt auch beim Platzieren – nicht spielbar, wenn die Kreatur nicht platziert werden darf.
-    if (engine?.nurEinerSchonKontrolliert?.(pi, topName)) return false;
-    return true;
+    // Platzier-Regel (Spielgestalter 22.12.2026): Beschwörungssperren, „You can only control 1 …", Bedingungen und bezahlbare Pflichtkosten gelten auch hier.
+    return !engine || engine.platzierbar(topName, pi, { quelle: 'coolnessStack' });
+  },
+
+  /** Nur ein Nutzer mit einer Zone, in die die oberste Karte des Stapels darf. */
+  canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
+    const topName = engine?.getCoolnessStackTop?.(pi);
+    return !topName || engine.beschwoerZonenFuer(pi, topName, { seite: engine.heldSeiteFuer(pi, heroIdx), heroIdx, platzAus: 'coolnessStack' }).length > 0;
   },
 
   hooks: {
@@ -37,8 +43,7 @@ module.exports = {
       const topName = engine.getCoolnessStackTop(pi);
       const cardDB = engine._getCardDB();
       const cd = topName ? cardDB[topName] : null;
-      if (!cd || cd.cardType !== 'Creature' || engine.effectiveCardLevel(cd, pi) > MAX_LEVEL
-          || engine.nurEinerSchonKontrolliert(pi, topName)) {   // W5b-B3: „You can only control 1" auch beim Platzieren
+      if (!cd || cd.cardType !== 'Creature' || engine.effectiveCardLevel(cd, pi) > MAX_LEVEL) {
         engine.gs._spellCancelled = true;
         return;
       }
@@ -51,12 +56,14 @@ module.exports = {
       if (hs !== pi && !engine.kontrollRechte(hs, heroIdx).beschwoeren) { engine.gs._spellCancelled = true; return; }
       // ★ W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Platzierungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): die EINE Zonenfrage der
       // Engine — mit Alice-Teilung des Wirkers zaehlt auch die Zone einer GLEICHNAMIGEN Creature, und sie kommt vor der ersten leeren.
-      const zonenZ = (heroIdx == null || heroIdx < 0) ? [] : engine.beschwoerZonenFuer(pi, topName, { seite: hs, heroIdx });
+      const zonenZ = (heroIdx == null || heroIdx < 0) ? [] : engine.beschwoerZonenFuer(pi, topName, { seite: hs, heroIdx, platzAus: 'coolnessStack' });
       if (zonenZ.length === 0) {
         engine.gs._spellCancelled = true;
         return;
       }
       const slotIdx = zonenZ[0].slotIdx;
+      const kosten = await engine.platzKosten(topName, hs, heroIdx, slotIdx, pi, CARD_NAME, { quelle: 'coolnessStack' });   // Pflichtkosten (Blue-Ice Dragon, Foresta …) VOR der Entnahme; Abbruch = nichts verändert
+      if (!kosten) { engine.gs._spellCancelled = true; return; }
 
       // Fly first, commit after — keeps the card on the Stack until
       // the animation lands, then atomically Stack→empty + Support→
@@ -87,12 +94,12 @@ module.exports = {
         _onlyCard: placed.inst,
         playedCard: placed.inst, cardName: topName,
         zone: 'support', heroIdx, zoneSlot: placed.actualSlot,
-        _skipReactionCheck: true,
+        _skipReactionCheck: true, _isPlacement: true, ...kosten,
       });
       await engine.runHooks('onCardEnterZone', {
         enteringCard: placed.inst, cardName: topName,
         toZone: 'support', toOwner: hs, toHeroIdx: heroIdx,
-        fromZone: 'coolnessStack',
+        fromZone: 'coolnessStack', ...kosten,
       });
     },
   },

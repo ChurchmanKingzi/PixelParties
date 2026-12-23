@@ -162,6 +162,8 @@ module.exports = {
         gs._spellDamageLog = [];
         gs._spellExcludeTargets = [];
         const subInst = engine._trackCard(found, pi, 'hand', heroIdx, -1);
+        const feld = ctx.cardHeroOwner ?? pi;
+        if (feld !== pi) subInst.heroOwner = feld;   // übernommener Wirker: der gefundene Spell gehört zum selben Helden auf seiner Brettseite
         // Die Zielwahl des gefundenen Zaubers ist abbrechbar und setzt dabei `gs._spellCancelled` — das würde die ÄUSSERE Karte (Chaos Magic)
         // zurück auf die Hand legen, obwohl Mischen, Aufdecken und Löschen schon geschehen sind. Abbruch dort = der Zauber fizzelt (W15b):
         // Chaos Magic ist beendet, der Zauber zählt nicht als aufgelöst.
@@ -222,7 +224,7 @@ module.exports = {
             if (!seenIds.has(t.id)) { seenIds.add(t.id); uniqueTargets.push(t); }
           }
           await engine.runHooks('afterSpellResolved', {
-            spellName: found, spellCardData: cardDB[found], heroIdx, casterIdx: pi,
+            spellName: found, spellCardData: cardDB[found], heroIdx, heroOwner: feld, casterIdx: pi,
             damageTargets: uniqueTargets, isSecondCast: false,
             _skipReactionCheck: true,
           });

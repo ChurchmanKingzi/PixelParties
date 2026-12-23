@@ -83,7 +83,7 @@ module.exports = {
       if (entries.length !== 1) return;
       const e = entries[0];
       const bonus = bonusFuerEinzeltreffer(ctx, t, e.source, e.type, e.amount);
-      if (bonus > 0) e.amount += bonus;
+      if (bonus > 0) { if (typeof e.modifyAmount === 'function') e.modifyAmount(bonus); else e.amount += bonus; }   // Zuschlag, nicht absolut
     },
   },
 

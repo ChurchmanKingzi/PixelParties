@@ -48,6 +48,7 @@ module.exports = {
   // Spielgestalter-Entscheidung 16.11.2026: trifft nur die Gegnerseite. Der Erste-Runden-Schutz des Gegners sperrt die Karte NICHT mehr (aktivierbar, die Wirkung verpufft) — die Markierung dient nur noch der CPU (`engine.nutzlosErsteRunde`: sie aktiviert sie nicht gegen den Geschuetzten).
   blockedByFirstTurnProtection: true,
   isTargetingArtifact: true,
+  takesControlOfTargets: true,   // Boris: Kontrollübernahme gesperrt, solange der Gegner einen wirksamen Boris hat
 
   canActivate(gs, pi) {
     const oi = opponentOfGs(gs, pi);

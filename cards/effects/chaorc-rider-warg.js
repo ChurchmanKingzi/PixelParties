@@ -99,7 +99,7 @@ module.exports = {
       if ((death.controller ?? death.owner) !== pi) return;
       // ...and defeated by the OPPONENT's card or effect (not your own
       // sacrifice / self-destruct).
-      const srcOwner = ctx.source?.owner ?? ctx.source?.controller;
+      const srcOwner = ctx.source?.controller ?? ctx.source?.owner;
       if (srcOwner == null || srcOwner === pi) return;
       if (death._alsGeopfertVon != null) return;   // schon als Opfer gewertet (anderer Rider Warg): nicht mehr „defeated by an opponent" (Spielgestalter 23.12.2026)
 

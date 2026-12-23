@@ -35,6 +35,10 @@
 //     zurueckgenommen; Reduktionen (Tempeste, Schilde, Cloudy) wirken
 //     weiter — die Klammer ist einseitig, so wie der Text.
 //
+//     Zuschlaege, die VOR dem Spirit gesammelt wurden (Angler Angel lag
+//     zuerst), nimmt `dropIncreases` zurueck: das Ergebnis haengt nicht
+//     von der Reihenfolge der Karten auf dem Brett ab.
+//
 //  Zwei Exemplare verdoppeln NICHT viermal (Als Befund 5.9.): die
 //  Klammer aus ③ sperrt ab v743 auch weitere MULTIPLIKATOREN, nicht
 //  nur flat Boni. Der zweite Spirit ruft `multiplyAmount(2)` also ins
@@ -104,6 +108,7 @@ module.exports = {
       // erste Spirit setzt, laesst `multiplyAmount` beim zweiten ins
       // Leere laufen (v743). Ein karteneigener Merker taugt dafuer
       // nicht — jeder Listener sieht seinen eigenen ctx-Wrapper.
+      if (!ctx.cannotBeIncreased) ctx.dropIncreases();   // Zuschläge, deren Karte VOR diesem Spirit lauscht (Angler Angel), zählen ebenso wenig wie spätere
       ctx.multiplyAmount(FAKTOR);
       // Sperre mit eigener Obergrenze: alles, was danach noch
       // draufgelegt wird, faellt zurueck (v742). Ueber den Helfer, weil
@@ -128,7 +133,7 @@ module.exports = {
         // Im Stapelpfad sieht die Karte den Eintrag direkt — hier
         // reicht die Klammer selbst als Merker.
         if (!e.cannotBeIncreased) {
-          if (typeof e.multiplyAmount === 'function') e.multiplyAmount(FAKTOR);
+          if (typeof e.multiplyAmount === 'function') { e.dropIncreases(); e.multiplyAmount(FAKTOR); }
           else e.amount = e.amount * FAKTOR;
           e.cannotBeIncreased = true;
           e._noIncreaseFrom = e.amount;

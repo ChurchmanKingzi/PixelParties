@@ -339,21 +339,6 @@ function besetzePlatzhalter(ps, heroIdx, ankerSlot, anzahl) {
   return gesetzt;
 }
 
-/**
- * Gegenstück beim BISHERIGEN Helden: die Platzhalter der Kreatur (höchstens `anzahl`) abräumen, nachdem ihr Anker den Platz verlassen hat.
- * Der Hook der Karte (`releaseZones`) läuft beim Kontrollwechsel nicht (`actionTransferCreature` meldet kein `leavingCard`).
- */
-function raeumePlatzhalter(ps, heroIdx, anzahl) {
-  const sup = ps?.supportZones?.[heroIdx];
-  if (!sup) return 0;
-  let weg = 0;
-  for (let z = 0; z < sup.length && weg < anzahl; z++) {
-    const slot = sup[z] || [];
-    if (slot.length === 1 && slot[0] === ZONE_BLOCKED) { sup[z] = []; weg++; }   // engine-direkt-ok: eigene Sperrmarke räumen
-  }
-  return weg;
-}
-
 module.exports = {
   ZONE_BLOCKED,
   ZONES_PRO_HELD,
@@ -363,10 +348,10 @@ module.exports = {
   genugZonenFrei,
   canSummonMultiZone,
   claimZones,
+  belegung,
   belegeZonen,
   raeumeZonen,
   besetzePlatzhalter,
-  raeumePlatzhalter,
   handleIslandRemoval,
   multiZoneHooks,
 };

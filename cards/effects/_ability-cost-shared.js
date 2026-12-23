@@ -118,9 +118,14 @@ function targetsFor(engine, pi, heroIdx, kinds, heroes) {
  */
 async function sendCardsLoop(engine, pi, heroIdx, opts) {
   // W73d: Schutz-Menge für die Dauer der Schleife (Leafagami Snake lässt Abilities liegen — dieselbe Karte darf nicht mehrfach „bezahlen")
+  return mitLaubSchutz(engine, () => sendCardsLoopKern(engine, pi, heroIdx, opts));
+}
+
+/** Eigene Abwurf-Schleifen über Abilities (Weapon Absorption, Quest of the Chosen One): dieselbe Schutz-Menge — sonst wirft man eine von Leafagami Snake geschützte Karte endlos ab. */
+async function mitLaubSchutz(engine, fn) {
   const laubVorher = engine._laubGeschuetzt;
   engine._laubGeschuetzt = new Set();
-  try { return await sendCardsLoopKern(engine, pi, heroIdx, opts); }
+  try { return await fn(); }
   finally { engine._laubGeschuetzt = laubVorher; }
 }
 
@@ -222,4 +227,4 @@ function cpuSendFallback(engine, promptData, { school, wantMore } = {}) {
   return pick ? [pick.id] : [];
 }
 
-module.exports = { sendables, abilityCardCount, targetsFor, sendCardsLoop, cpuSendFallback, permanentHeroes };
+module.exports = { mitLaubSchutz, sendables, abilityCardCount, targetsFor, sendCardsLoop, cpuSendFallback, permanentHeroes };

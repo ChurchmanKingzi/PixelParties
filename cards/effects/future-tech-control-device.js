@@ -89,6 +89,8 @@ module.exports = {
     // Nur der BESITZER aktiviert — er sitzt auf der anderen Seite.
     const pi = besitzer(engine, inst);
     if (engine.gs.activePlayer !== pi) return false;
+    // Boris sperrt nur die Übernahme, nicht das Anlegen — darum hier statt als Skript-Flagge `takesControlOfTargets`.
+    if (engine.isBorisBlocked({ takesControlOfTargets: true }, pi)) return false;
     const held = wirtsheld(engine, inst);
     if (!held?.name || held.hp <= 0) return false;
     return engine.heroSideOf(inst.owner, held) !== pi;   // schon uebernommen?

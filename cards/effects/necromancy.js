@@ -424,7 +424,7 @@ module.exports = {
     if (!skipNegate && !vacarnBypass) {
       // Current turn = gs.turn (pi's turn), next pi turn = gs.turn + 2
       await engine.actionNegateCreature(inst, 'Necromancy', {
-        expiresAtTurn: gs.turn + 2,
+        expiresAtTurn: gs.turn + (gs.activePlayer === pi ? 2 : 1),
         expiresForPlayer: pi,
         fristBeginn: true,   // W68a: „until the beginning of your next turn"
         selfInflicted: true,

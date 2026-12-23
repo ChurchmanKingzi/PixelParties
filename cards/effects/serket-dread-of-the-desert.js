@@ -68,7 +68,7 @@ module.exports = {
       const c = ctx.creature;
       if (!c) return;
       if ((c.controller ?? c.owner) !== s.pi) return;                 // „targets YOU control"
-      const opferer = ctx.source?.owner ?? ctx.source?.controller;
+      const opferer = ctx.source?.controller ?? ctx.source?.owner;
       if (opferer != null && opferer !== s.pi) return;                // „whenever YOU sacrifice"
       const alsHeld = !!s.engine.zaehltAlsHeld?.(c);
       gutschreiben(s, 1 + (alsHeld ? EXTRA_FUER_HELD : 0), alsHeld ? 'creature_as_hero' : 'creature');
@@ -77,7 +77,7 @@ module.exports = {
     onHeroSacrificed: async (ctx) => {
       const s = eigenerSerket(ctx);
       if (!s) return;                                                 // war Serket selbst das Opfer, ist er tot
-      const opferer = ctx.source?.owner ?? ctx.source?.controller;
+      const opferer = ctx.source?.controller ?? ctx.source?.owner;
       if (opferer != null && opferer !== s.pi) return;
       const kontrolle = ctx.hero ? s.engine.heroSideOf?.(ctx.heroOwner, ctx.hero) : null;
       if (kontrolle != null && kontrolle !== s.pi) return;            // „a Hero you control"

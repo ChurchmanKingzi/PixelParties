@@ -260,6 +260,8 @@ function _getOpponentActivatableAbilities(gs, pi, engine, host = null) {
       const isAction = !!script?.actionCost;
       // Must have either onActivate (action) or onFreeActivate (free)
       if (!script?.onActivate && !script?.onFreeActivate) continue;
+      // Uncool Malfunction / Ragnarock: der AUSLEIHER darf Abilities dieses Namens nicht aktivieren; am Helden negierte Abilities lassen sich nicht leihen.
+      if (engine._abilityNegatedOnHero(seite, hi, abName, pi)) continue;
       // Cannot copy another Charme
       if (abName === 'Charme') continue;
       // Distracting Crystal / Hatusbal-Vollsperre beim AUSLEIHER: dieselbe Sperre wie fuer die eigene Ability (`getActivatableAbilities`,

@@ -156,7 +156,7 @@ function instAtSlot(engine, pi, heroIdx, slot, seite = pi) {
 
 function sourceOwnerOf(source, engine) {
   if (!source || typeof source !== 'object') return null;
-  const o = source.owner ?? source.controller;
+  const o = source.controller ?? source.owner;
   return (isSeat(engine, o)) ? o : null;
 }
 
@@ -221,7 +221,7 @@ function coveredByBoardOfKings(engine, inst, sourceOwner, source) {
 function reduceLevelByOfKingsFactory(cardName) {
   return function reduceCardLevel(cardData, engine, ownerIdx, inst, _heroIdx, evalOpts) {
     if (!cardData || cardData.name !== cardName) return 0;
-    if (evalOpts?.pileSide) return 0;
+    if (evalOpts?.pileSide || (evalOpts?.inst && !['hand', 'creationZone'].includes(evalOpts.inst.zone))) return 0;   // nur „in your hand": nicht im Stapel, nicht für eine Karte auf dem Brett
     const owned = (engine.cardInstances || []).filter(c =>
       c.name === cardName && c.zone === 'hand'
       && (c.controller ?? c.owner) === ownerIdx && !c.faceDown);

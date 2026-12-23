@@ -315,6 +315,7 @@ module.exports = {
     const res = await engine.performAscension(pi, heroIdx, name, handIndex, {
       skipCondition: true,
       ascendDefeated: true,
+      forceFormStack: true,   // die Zielkarte führt `formsAscensionStack` evtl. nicht — ohne Stapel käme beim Descend die gedruckte Basis statt der überbauten Karte
       ...(owner !== pi ? { heroOwner: owner } : {}),
     });
     if (!res?.success) { engine.sync(); return false; }

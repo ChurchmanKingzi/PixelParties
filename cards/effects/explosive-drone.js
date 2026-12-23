@@ -66,7 +66,7 @@ function darfUeberHeld(engine, pi, feld, hi) {
 
 /** Kam der Tod von der Gegenseite? */
 function vomGegner(ctx, pi) {
-  const srcOwner = ctx.source?.owner ?? ctx.source?.controller;
+  const srcOwner = ctx.source?.controller ?? ctx.source?.owner;
   return srcOwner != null && srcOwner !== pi;
 }
 

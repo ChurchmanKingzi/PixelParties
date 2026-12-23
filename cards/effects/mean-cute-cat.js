@@ -435,5 +435,5 @@ async function umleitungHeld(ctx, istTrue) {
   await umleiten(engine, pi, cat, ziel, ankerHeld(engine, hero),
     { amount: betrag, type: ctx.type, source: ctx.source, fromName: hero.name || 'Your Hero' },
     { pierce, cannotBeReduced: pierce || !!ctx.cannotBeReduced, isStatusDamage: ['burn', 'poison', 'status'].includes(ctx.type) || ctx.source?.name === 'Burn' || ctx.source?.name === 'Poison',
-      animType: null, sourceOwner: ctx.source?.owner ?? ctx.source?.controller ?? -1 });
+      animType: null, sourceOwner: ctx.source?.controller ?? ctx.source?.owner ?? -1 });
 }

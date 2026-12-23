@@ -73,7 +73,7 @@ module.exports = {
         if (!fromThorad) continue;
         const t = e.type || '';
         if (t !== 'attack' && t !== 'destruction_spell' && t !== 'spell') continue;
-        e.amount += PER_STACK * stackSize;
+        if (typeof e.modifyAmount === 'function') e.modifyAmount(PER_STACK * stackSize); else e.amount += PER_STACK * stackSize;   // Zuschlag, nicht absolut
       }
     },
   },

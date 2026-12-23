@@ -92,7 +92,7 @@ module.exports = {
      */
     beforeDamage: (ctx) => {
       if (ctx.type !== 'attack') return;
-      const srcOwner = ctx.source?.owner ?? ctx.source?.controller ?? -1;
+      const srcOwner = ctx.source?.controller ?? ctx.source?.owner ?? -1;
       if (!vomEigenenHelden(ctx, srcOwner, ctx.sourceHeroIdx, ctx.source)) return;
 
       const zielSeite = ctx._engine?._findHeroOwner?.(ctx.target);

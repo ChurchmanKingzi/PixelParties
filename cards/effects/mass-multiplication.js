@@ -237,7 +237,6 @@ module.exports = {
       // auto-animation picks this up (hand shrank, deleted grew).
       // Discard-sourced: fire the custom pile-to-pile animation first
       // since the client can't infer discard→deleted from state diff.
-      let delPs = ps;
       let geloeschteKarte = chosenName;
       if (actualSource === 'discard') {
         geloeschteKarte = ps.discardPile[ablagePlatz(gs, pi, chosenName)] || chosenName;   // gedruckter Name
@@ -252,10 +251,9 @@ module.exports = {
           return;
         }
       } else {
-        const idx = ps.hand.indexOf(chosenName);
-        if (idx >= 0) { engine.takeFromPileSync(ps, 'hand', idx); delPs = engine.handKartenBesitzerPs(ps, chosenName); }   // W3/W5a: Stapel des permanenten Besitzers (gestohlene Handkarte)
+        await engine.deleteFromPile(pi, 'hand', chosenName, { source: 'Mass Multiplication' });   // Stapel des permanenten Besitzers, meldet „deleted from your hand" (Glass of Marbles)
       }
-      engine.legeInStapel(delPs, 'deleted', geloeschteKarte);
+      if (actualSource === 'discard') engine.legeInStapel(ps, 'deleted', geloeschteKarte);
 
       engine.log('mass_multiplication_delete', {
         player: ps.username, card: geloeschteKarte, from: actualSource,
