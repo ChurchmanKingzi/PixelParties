@@ -7942,14 +7942,8 @@ function negativOhneEigeneZiele(engine, playerIdx, validTargets, config) {
   return rest.length > 0 ? rest : validTargets;
 }
 
-// Kontrolliert `pi` eine offene Karte mit `cpuMeta.brandTickNeutral` im Support (Luna Kiai)? Nur gefragt, wenn ein eigener Held brennt.
-function eigenerBrandNeutral(engine, pi) {
-  for (const inst of engine.cardInstances || []) {
-    if (inst.zone !== 'support' || inst.faceDown || (inst.controller ?? inst.owner) !== pi) continue;
-    if (loadCardEffect(inst.name)?.cpuMeta?.brandTickNeutral) return true;
-  }
-  return false;
-}
+// Brand-Deck-Verträge (`_brand-cpu.js`): eigener Tick neutral (Luna Kiai), Faktor für Gegner-Brand (Goff mit Gon). Nur gefragt, wenn etwas brennt.
+const { eigenerBrandNeutral, gegnerBrandFaktor } = require('./_brand-cpu');
 
 function cpuPickTargets(engine, validTargets, config, promptedPlayerIdx) {
   // Schaden auf eigene Ziele (auch im Rollout für den Gegner-Spieler): die allgemeine Rangfolge (`_cpu-eigenschaden.js`).
@@ -13778,12 +13772,15 @@ function evaluateStateRoh(engine, cpuIdx) {
     if (burn > 0 && !eigenerBrandNeutral(engine, cpuIdx)) score -= 0.5 * STATUS_DMG_PER_STACK * burn;
     // Non-lethal own poison is intentionally ignored — see comment above.
   }
+  let _brandFaktor = null;   // Goff mit Gon: Brand an Gegnerzielen doppelt (`cpuMeta.gegnerBrandFaktor`) — einmal je Bewertung, nur wenn etwas brennt
   for (let hi = 0; hi < (opp.heroes || []).length; hi++) {
     const h = opp.heroes[hi];
     if (!h?.name || h.hp <= 0) continue;
-    const stacks = statusStacks(h, 'burned') + statusStacks(h, 'poisoned');
+    const burnStacks = statusStacks(h, 'burned');
+    const stacks = burnStacks + statusStacks(h, 'poisoned');
     if (stacks <= 0) continue;
-    const dmg = STATUS_DMG_PER_STACK * stacks;
+    if (burnStacks > 0 && _brandFaktor === null) _brandFaktor = gegnerBrandFaktor(engine, cpuIdx);
+    const dmg = STATUS_DMG_PER_STACK * (stacks + (burnStacks > 0 ? burnStacks * ((_brandFaktor || 1) - 1) : 0));
     if (dmg >= h.hp) score += 400; // anticipated kill
     else {
       const threat = mctsEnemyHeroDynamicValue(engine, oppIdx, hi, oppTeamMaxSchoolLvl);

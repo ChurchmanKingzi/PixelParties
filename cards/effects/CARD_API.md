@@ -2763,7 +2763,16 @@ A Creature whose position has no special influence goes to the Hero with the **l
 
 ### Hand-Aktivierungen und Brand-Decks (Spielgestalter 23.12.2026)
 
-The CPU fires `handActivatedEffect` cards through the activation gate (`fireHandActivations`, desc `hand-activate <card>`); the gate now resolves that desc to the card script, so `cpuMeta.activationScoreBonus` / `activationGateThreshold` work for hand activations too (before, they were silently ignored). Luna Kiai uses the bonus to price what burning an own Hero is worth to the deck right now (Pele charges, Kiai on board, completing "all Burned" with a summonable Kiai, Heart of the Mountain / Candlestick Squire, status-hungry cards); with no payoff it adds nothing. `cpuMeta.brandTickNeutral: true` on a board card means its controller's own Burn ticks are no loss — `evaluateState` then drops the own-Burn penalty (Luna Kiai: +60 max HP and heal per tick).
+The CPU fires `handActivatedEffect` cards through the activation gate (`fireHandActivations`, desc `hand-activate <card>`); the gate now resolves that desc to the card script, so `cpuMeta.activationScoreBonus` / `activationGateThreshold` work for hand activations too (before, they were silently ignored). Luna Kiai uses the bonus to price what burning an own Hero is worth to the deck right now (Pele charges, Kiai on board, Heart of the Mountain / Candlestick Squire, status-hungry cards, a small bonus for completing "all Burned"), minus the Heat Wave cost (below); with no payoff it adds nothing.
+
+Burn decks win by burning the **opponent's** targets, then Goff (doubled Burn with Gon) and Heat Wave (150 to every already Burned target, own ones included, never its caster) — at the moment of a Heat Wave as few own targets as possible should burn. The CPU reads contracts via `_brand-cpu.js`, no card names:
+
+| Contract | On | Effect |
+| --- | --- | --- |
+| `cpuMeta.gegnerBrandFaktor(engine, inst)` | board card | factor on Burn damage to the controller's enemies (Goff: 2 with Gon) — `evaluateState` and Heat Wave's veto use it |
+| `cpuMeta.brandTickNeutral: true` | board card | own Burn ticks cost the controller nothing (Luna Kiai) — `evaluateState` drops the own-Burn penalty, Heat Wave stops counting new own burns as loss |
+| `cpuMeta.brandZiehen: true` + `chargeKey`/`chargesPerTurn` | Hero | draws per newly Burned target (Luna Pele) — Heat Wave and Kiai count the cards |
+| `cpuMeta.brandFlaeche: true` | Spell | hits Burned targets and spares its caster (Heat Wave): while such a Spell is in hand/deck, burning an own Hero costs unless it is the likely caster (highest Destruction Magic, `brandFlaechenWirker`); Kiai therefore burns the caster first |
 
 ### Rein negative Effekte nie auf die eigene Seite (Spielgestalter 21.12.2026)
 
