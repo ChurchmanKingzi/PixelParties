@@ -108,7 +108,7 @@ module.exports = {
       }
 
       // Discard-/Ability-Rider erst nach dem Ende der Zonen-Animation (Bild 38, Rückweg + Federung): Rest der Animationszeit abwarten (Schaden-Verarbeitung zählt mit).
-      await engine._delay(Math.max(0, ENDE_MS - (Date.now() - _zoneT0)));
+      await engine._delay(require('./_heinz-laser-shared').nachlauf(engine, _zoneT0, Math.max(0, ENDE_MS - (Date.now() - _zoneT0))));
 
       // Force opponent to discard (1 normally, 2 if 2nd Attack)
       const discardCount = is2nd ? 2 : 1;

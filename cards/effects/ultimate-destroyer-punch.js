@@ -116,6 +116,7 @@ module.exports = {
       const attackSource = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: seite, cardType: 'Attack' };
 
       // ① Rammen und kräftiger Impact.
+      if (!await require('./_heinz-laser-shared').statt(engine, attackSource, { type: 'creature', owner: zSeite, heroIdx: zHero, slotIdx: zSlot })) {   // Mecha Pilot Heinz: sein Laser statt des Rammens
       await engine.rammeBisKontakt({
         sourceOwner: seite, sourceHeroIdx: heroIdx, targetOwner: zSeite, targetHeroIdx: zHero, targetZoneSlot: zSlot,
         cardName: hero.name, duration: RAMM_MS,
@@ -123,6 +124,7 @@ module.exports = {
       engine._broadcastEvent('play_zone_animation', { type: 'udp_impact', owner: zSeite, heroIdx: zHero, zoneSlot: zSlot, duration: 900 });
       engine._broadcastEvent('play_screen_shake', { intensity: 'heavy' });
       await engine._delay(420);
+      }
 
       // ② Die Creature wird auf den Helden geworfen: Flug starten, Karte nach dem Einhängen aus der Zone nehmen (besiegen), landen lassen.
       const ziHero = gs.players[zSeite]?.heroes?.[zHero];

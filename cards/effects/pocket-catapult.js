@@ -20,6 +20,7 @@
 // ═══════════════════════════════════════════
 const CARD_NAME = 'Pocket Catapult';
 const SCHADEN = 40;
+const TREFFER_MS = 480;   // Einschlag des Steins (app-fx-137 `KATAPULT_TREFFER`)
 
 module.exports = {
   isEquip: true,
@@ -47,18 +48,12 @@ module.exports = {
     if (!ziel) return false;   // abgebrochen → Sperre zurueck, nichts sichtbar
 
     const istHeld = ziel.type === 'hero';
-    engine._broadcastEvent('play_projectile_animation', {
-      sourceOwner: ctx.cardHeroOwner ?? pi, sourceHeroIdx: inst.heroIdx, sourceZoneSlot: inst.zoneSlot,
-      targetOwner: ziel.owner, targetHeroIdx: ziel.heroIdx,
-      targetZoneSlot: istHeld ? undefined : ziel.slotIdx,
-      emoji: '🪨', emojiStyle: { fontSize: 26 },
-      duration: 550,
+    // Schuss und Einschlag in einem Bild (app-fx-137, aus dem Werbefilm): Stein im Bogen mit Rauchspur, Einschlag nach TREFFER_MS
+    engine._broadcastEvent('play_catapult_shot', {
+      from: { owner: ctx.cardHeroOwner ?? pi, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot },
+      to: { owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: istHeld ? -1 : ziel.slotIdx },
     });
-    await engine._delay(480);
-    engine._broadcastEvent('play_zone_animation', {
-      type: 'stone_break', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: istHeld ? -1 : ziel.slotIdx,
-    });
-    await engine._delay(180);
+    await engine._delay(TREFFER_MS + 60);
 
     const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: inst.heroIdx };
     if (istHeld) {

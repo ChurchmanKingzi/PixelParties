@@ -213,12 +213,14 @@ module.exports = {
       const tHero = inst.heroIdx, tSlot = inst.zoneSlot;
       const name = inst.name;
       const vorher = inst.controller ?? inst.owner;
-      engine._broadcastEvent('play_ram_animation', {
-        sourceOwner: hs, sourceHeroIdx: heroIdx,
-        targetOwner: tSeite, targetHeroIdx: tHero, targetZoneSlot: tSlot,
-        cardName: userHero.name, duration: 700,
-      });
-      await engine._delay(200);
+      if (!await require('./_heinz-laser-shared').statt(engine, { owner: pi, heroIdx, heroOwner: hs }, { type: 'creature', owner: tSeite, heroIdx: tHero, slotIdx: tSlot })) {   // Mecha Pilot Heinz: sein Laser statt des Ansturms
+        engine._broadcastEvent('play_ram_animation', {
+          sourceOwner: hs, sourceHeroIdx: heroIdx,
+          targetOwner: tSeite, targetHeroIdx: tHero, targetZoneSlot: tSlot,
+          cardName: userHero.name, duration: 700,
+        });
+        await engine._delay(200);
+      }
       engine._broadcastEvent('play_zone_animation', {
         type: 'capture_lasso', owner: tSeite, heroIdx: tHero, zoneSlot: tSlot, duration: LASSO_MS,
       });

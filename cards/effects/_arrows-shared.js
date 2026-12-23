@@ -442,7 +442,7 @@ async function clearArmedArrows(engine, pi) {
 //  `ersatz` mitgegeben: spielt der Client die Salve nicht (Animationen aus, Retro, Fehler), spielt er sie selbst ab — „sonst laeuft alles unveraendert".
 const _KETTEN = new WeakMap();   // Held -> Kettenfeld der Pfeile (Verweis; die `negated`-Marken liest `pfeilNamen` erst beim Treffer)
 const PFEIL_SALVE_MS = 1550;     // Dauer der Salve (Wartezeit vor dem HP-Abzug); der letzte Einschlag liegt bei <= 1,41 s
-const PFEIL_SCHILD_EVENTE = new Set(['play_zone_animation', 'play_projectile_animation', 'play_ram_animation', 'play_beam_animation', 'play_weapon_barrage', 'play_screen_shake', 'punch_impact', 'play_pusher_fling', 'play_card_throw']);
+const PFEIL_SCHILD_EVENTE = new Set(['play_zone_animation', 'play_projectile_animation', 'play_ram_animation', 'play_beam_animation', 'play_heinz_laser', 'play_weapon_barrage', 'play_screen_shake', 'punch_impact', 'play_pusher_fling', 'play_card_throw']);
 
 /**
  * Spielt irgendein Teilnehmer (Spieler mit Verbindung, Zuschauer) die Salve? Jeder Client meldet es per `client_fx` ({ salve }); ohne Meldung gilt „ja".

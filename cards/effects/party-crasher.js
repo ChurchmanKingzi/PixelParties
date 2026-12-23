@@ -87,15 +87,18 @@ async function crash(engine, pi, kandidaten, { casterSeite, casterIdx, quelleNam
   const zielHeld = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
 
   // Bild: der Wirker prescht auf den Helden, Schnitt
-  if (wirker?.name && Number.isInteger(casterIdx)) {
+  const laser = await require('./_heinz-laser-shared').statt(engine, { owner: pi, heroIdx: casterIdx, heroOwner: seite }, { type: 'hero', owner: ziel.owner, heroIdx: ziel.heroIdx });   // Mecha Pilot Heinz: sein Laser statt Ansturm und Schnitt
+  if (!laser && wirker?.name && Number.isInteger(casterIdx)) {
     engine._broadcastEvent('play_ram_animation', {
       sourceOwner: seite, sourceHeroIdx: casterIdx, targetOwner: ziel.owner, targetHeroIdx: ziel.heroIdx,
       cardName: wirker.name, duration: 600,
     });
     await engine._delay(80);
   }
-  engine._broadcastEvent('play_zone_animation', { type: 'quick_slash', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: -1 });
-  await engine._delay(180);
+  if (!laser) {
+    engine._broadcastEvent('play_zone_animation', { type: 'quick_slash', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: -1 });
+    await engine._delay(180);
+  }
 
   // Schaden = ATK des Wirkers
   const atk = Math.max(0, wirker?.atk || 0);

@@ -211,7 +211,7 @@ module.exports = {
       }
 
       // Rest der Animationszeit abwarten (Ende bei Bild 33 samt Rückfahrt des Dashs; Schaden-Verarbeitung zählt mit)
-      await engine._delay(Math.max(0, ENDE_MS - (Date.now() - _zoneT0)));
+      await engine._delay(require('./_heinz-laser-shared').nachlauf(engine, _zoneT0, Math.max(0, ENDE_MS - (Date.now() - _zoneT0))));
 
       engine.log('tiger_kick', {
         player: ps.username, target: target.cardName,

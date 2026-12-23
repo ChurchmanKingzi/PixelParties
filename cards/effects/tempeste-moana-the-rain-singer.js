@@ -47,6 +47,7 @@ const { MAX_PRO_ZUG: MAX_PER_TURN, istEquipOderAnhaengsel: isOriginalEquipOrAtta
 
 const CARD_NAME = 'Tempeste Moana, the Rain Singer';
 const DMG_PER = 50;
+const TREFFER_MS = 1100;   // Einschlag (app-fx-137 `MOANA_TREFFER`)
 
 /** Creatures auf dem Brett, die urspruenglich Equipment/Attachment sind. */
 function zaehleCreatures(engine) {
@@ -135,12 +136,13 @@ module.exports = {
     if (!target) return false;
 
     const tgtHero = gs.players[target.owner]?.heroes?.[target.heroIdx];
-    engine._broadcastEvent('play_zone_animation', {
-      type: 'moana_rain',
-      owner: target.owner, heroIdx: target.heroIdx,
-      zoneSlot: target.type === 'hero' ? -1 : target.slotIdx,
+    // Regen und Gewitter (app-fx-137) wachsen mit der Zahl der Creatures, also mit dem Schaden; das große Gewitter kommt ab 4.
+    engine._broadcastEvent('play_moana_storm', {
+      from: { owner: feld, heroIdx, zoneSlot: -1 },
+      to: { owner: target.owner, heroIdx: target.heroIdx, zoneSlot: target.type === 'hero' ? -1 : target.slotIdx },
+      creatures: n,
     });
-    await engine._delay(1100);
+    await engine._delay(TREFFER_MS);
 
     if (target.type === 'hero') {
       if (tgtHero && tgtHero.hp > 0) await ctx.dealDamage(tgtHero, schaden, 'hero');

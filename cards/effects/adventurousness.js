@@ -29,6 +29,7 @@ module.exports = {
 
   onActivate: async (ctx, level) => {
     const goldGain = 10 * level;
+    ctx._engine._broadcastEvent('play_adventure_gold', { owner: ctx.cardHeroOwner ?? ctx.cardOwner, heroIdx: ctx.cardHeroIdx, level });   // Münzfontäne (app-fx-137), mehr Münzen je Stufe
     await ctx.gainGold(goldGain);
     ctx.log('adventurousness_activated', { hero: ctx.heroName(), level, gold: goldGain });
   },

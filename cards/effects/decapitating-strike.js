@@ -47,7 +47,8 @@ const SCHWELLE = 50;
  * `sword_cleave`; laenger stehen gelassen (1,7 s), und die Niederlage
  * folgt erst nach Schnitt und erstem Stoss der Fontaene.
  */
-async function schlag(engine, owner, heroIdx, zoneSlot) {
+async function schlag(engine, owner, heroIdx, zoneSlot, quelle) {
+  if (await require('./_heinz-laser-shared').statt(engine, quelle, { owner, heroIdx, zoneSlot, slotIdx: zoneSlot })) return;   // Mecha Pilot Heinz: sein Laser statt des Schnitts
   engine._broadcastEvent('play_zone_animation', {
     type: 'decapitation', owner, heroIdx, zoneSlot, duration: 1700,
   });
@@ -79,7 +80,7 @@ module.exports = {
     if (owner < 0) return;
     if (!target?.name || target.hp <= 0) return;
 
-    await schlag(engine, owner, targetHeroIdx, -1);
+    await schlag(engine, owner, targetHeroIdx, -1, { owner: pi, ...(opts?._wirker || {}) });
     // ★ Signatur ist `(source, target, opts)` — die QUELLE steht vorn.
     // Mit dem Ziel als erstem Argument lief der Aufruf still ins Leere
     // (der Held blieb stehen); der Testfall hat es gefangen.
@@ -117,7 +118,7 @@ module.exports = {
     // ★ Physische Seite: eine uebernommene Kreatur steht auf der Seite
     // ihres Kontrolleurs.
     const seite = engine.physicalSide ? engine.physicalSide(inst) : (inst.controller ?? inst.owner);
-    await schlag(engine, seite, inst.heroIdx, inst.zoneSlot);
+    await schlag(engine, seite, inst.heroIdx, inst.zoneSlot, { owner: pi, ...(opts?._wirker || {}) });
     await engine.actionDestroyCard(
       { name: CARD_NAME, owner: pi, controller: pi, ...(opts?._wirker || {}) },
       inst,
