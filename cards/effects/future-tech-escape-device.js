@@ -75,6 +75,11 @@ function kontrolliert(engine, pi, t) {
   if (!hero?.name) return t.owner === pi;
   return engine.heroSideOf(t.owner, hero) === pi;
 }
+/** Eigene getroffene Heroes, die noch entkommen können. Wer gegen diese Quelle schon geschützt ist (erste Kopie, Accidental Dodge …), wird nicht mehr „affected" (Spielgestalter 23.12.2026). */
+function kandidaten(engine, pi, targetedHeroes, sourceCard) {
+  return (targetedHeroes || []).filter(t => kontrolliert(engine, pi, t) && sperreFrei(engine.gs, pi, heldSchluessel(pi, t))
+    && !engine.hasEffectImmunity(t.owner, t.heroIdx, sourceCard));
+}
 function heldSchluessel(pi, t) {
   return t.owner === pi ? t.heroIdx : `${t.owner}:${t.heroIdx}`;
 }
@@ -135,8 +140,7 @@ module.exports = {
   postTargetCondition(gs, pi, engine, targetedHeroes, sourceCard, opts) {
     if (!targetedHeroes || targetedHeroes.length === 0) return false;
     // Eigene Helden unter den Zielen, fuer die die Sperre noch frei ist.
-    const eigene = targetedHeroes.filter(t =>
-      kontrolliert(engine, pi, t) && sperreFrei(gs, pi, heldSchluessel(pi, t)));
+    const eigene = kandidaten(engine, pi, targetedHeroes, sourceCard);
     if (eigene.length === 0) return false;
 
     // ★ NUR eine echte Attack- oder Spell-KARTE (Als Befund 21.8.:
@@ -171,8 +175,7 @@ module.exports = {
   async stempelBeiAktivierung(engine, pi, extra) {
     const t = extra?.postTarget;
     if (!t) return;
-    const eigene = (t.targetedHeroes || []).filter(h =>
-      kontrolliert(engine, pi, h) && sperreFrei(engine.gs, pi, heldSchluessel(pi, h)));
+    const eigene = kandidaten(engine, pi, t.targetedHeroes, t.sourceCard);
     if (eigene.length === 0) return;
     const ziel = await waehleHeld(engine, pi, eigene);
     if (!ziel) return;
@@ -189,8 +192,7 @@ module.exports = {
       ? ((targetedHeroes || []).find(t => t.type === 'hero' && t.owner === vorab.owner && t.heroIdx === vorab.heroIdx) || null)
       : null;
     if (!ziel) {
-      const eigene = (targetedHeroes || []).filter(t =>
-        kontrolliert(engine, pi, t) && sperreFrei(gs, pi, heldSchluessel(pi, t)));
+      const eigene = kandidaten(engine, pi, targetedHeroes, sourceCard);
       if (eigene.length === 0) return {};
       ziel = await waehleHeld(engine, pi, eigene);
       if (!engine.claimHOPT(`ft-escape:${heldSchluessel(pi, ziel)}`, pi)) return {};

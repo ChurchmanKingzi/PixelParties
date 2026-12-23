@@ -16,7 +16,7 @@ test('der Hilfsprozess liefert ein Ergebnis ohne Fehler', () => {
 });
 gleich('Intrude: zieht der Gegner aus MEINEM Deck, nennt die Frage „your Deck", und „negieren" bricht den ganzen Effekt ab (Cell Escape zieht auch das zweite Mal nicht)', 'intrudeEigenesDeck', [[["your", "your"], 5], [["your"], 1], 0]);
 gleich('Fire Bomb: auch Artifacts an besiegten Heroes sind wählbar, wie deren Abilities', 'fireBombBesiegt', [[["equip-1-0-0-Shield of Life"]], ["", "", ""]]);
-gleich('Create Secret Room: wer den Hero übernimmt, sieht die verborgene Karte weiterhin nicht; eine gewöhnliche Surprise sieht er', 'geheimraumUebernommen', [[["Bird"], ["Booby Trap"]], [["?"], ["Booby Trap"]], [["Bird"], ["Booby Trap"]]]);
+gleich('Create Secret Room: wer den Hero zeitweise übernimmt, sieht die verborgene Karte nicht; eine gewöhnliche Surprise sieht er', 'geheimraumUebernommen', [[["Bird"], ["Booby Trap"]], [["?"], ["Booby Trap"]], [["Bird"], ["Booby Trap"]]]);
 gleich('Fiona, the Empty Vessel: unter Siege (Suchsperre) nicht aktivierbar, ohne Siege schon', 'fionaSiege', [[false, 1], [true, 2]]);
 gleich('Kohta, the Silent Observer: fragt nicht nach einer Wiederholung, die gar nicht mehr geht (Skeleton Reaper ohne Ziel), sonst weiterhin', 'kohtaOhneZiel', [0, 1]);
 gleich('Alliance, Prayer, Intrude und Gathering Storm („attach to the user"): nur ein Hero mit eigener freier Support Zone kann sie spielen, auch ein übernommener', 'anUserPlatz', [[false, true, false, true], [false, true, false, true], [false, true, false, true], [false, true, false, true]]);

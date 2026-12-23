@@ -53416,11 +53416,12 @@ this._deathWatch = (this._deathWatchStack || []).length
   _surpriseKontrolleurRoh(seite, heroIdx) { return this.surpriseKontrolleur(seite, heroIdx); }
 
   /**
-   * Sieht `viewer` die verdeckte Karte in der Surprise Zone dieses Helden, weil er ihn gerade kontrolliert (W19b)? Nicht bei Create Secret Room: „der Gegner soll die Karte NICHT
-   * sehen, sie wird an keiner Stelle revealed" (`_secret-room-shared.js`) — auch der Übernehmer des Helden nicht. Die eine Stelle für Zustandsversand und Zielwähler.
+   * Sieht `viewer` die verdeckte Karte in der Surprise Zone dieses Helden, weil er ihn gerade kontrolliert (W19b)? Eine Create-Secret-Room-Karte nur, wer den Helden DAUERHAFT
+   * übernommen hat (Spielgestalter 23.12.2026: sie gehört dann zu ihm, `halter`), nicht bei zeitweiser Kontrolle. Die eine Stelle für Zustandsversand und Zielwähler.
    */
   siehtSurpriseAlsKontrolleur(viewer, inst) {
-    if (!inst || this.istGeheimraumVerdeckt(inst)) return false;
+    if (!inst) return false;
+    if (this.istGeheimraumVerdeckt(inst) && require('./_secret-room-shared').halter(this, inst) !== viewer) return false;
     return this._surpriseKontrolleurRoh(inst.owner, inst.heroIdx) === viewer;
   }
 

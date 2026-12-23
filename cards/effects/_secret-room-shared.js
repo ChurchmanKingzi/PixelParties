@@ -6,7 +6,7 @@
 //   the card you placed to your hand. If the card is a Surprise and the user can use it, you may flip it face-up and activate it instead as if its activation
 //   condition was fulfilled."
 //
-//  Die Engine kennt dafür EINE Marke: `inst.counters.secretRoom = { placer, turn, by }` auf der Instanz in der Surprise Zone. Alles andere (Zone, Verdecktheit,
+//  Die Engine kennt dafür EINE Marke: `inst.counters.secretRoom = { placer, dauerhaft, turn, by }` auf der Instanz in der Surprise Zone. Alles andere (Zone, Verdecktheit,
 //  Anzeige, Zerstörung durch Breakthrough & Co.) ist die gewöhnliche Surprise Zone — nur dass die Karte JEDE Art Karte sein darf (auch eine, die nie eine
 //  Surprise war) und eine eigene Auslösung hat.
 //
@@ -21,6 +21,8 @@
 //                             Brettseite des Helden — auch ein geliehener Held), stempelt sie, fliegt Deck → Zone. Gibt die Instanz zurück (oder null).
 //    onHeroChosen(engine, …) → das Fenster „Held wurde von einer gegnerischen Karte/einem Effekt GEWÄHLT": `engine._checkSurpriseWindow` ruft es vor den
 //                             gewöhnlichen Surprise-Auslösern; ein Treffer nimmt die Karte aus dem normalen Ablauf (kein zweites Angebot).
+//
+//  Wer den Helden DAUERHAFT übernimmt, tritt an die Stelle des Einsetzenden (`halter`, Spielgestalter 23.12.2026).
 //
 //  ── KEIN REVEAL, NIRGENDS (Als Vorgabe 11.10.: „der Gegner soll die Karte NICHT sehen, sie wird an keiner Stelle revealed!") ─────────────────
 //  Weder beim Einlegen noch beim Zurücknehmen erfährt irgendjemand ausser dem Einsetzenden, welche Karte es ist (die EINZIGE Ausnahme ist das Aktivieren einer Surprise:
@@ -59,6 +61,21 @@ const OEFFNEN_MS = 520;        // bis die Tür offen steht (`secret_room_open`)
 /** Hat diese Instanz die Geheimraum-Marke? */
 function istGeheimraumKarte(inst) {
   return !!inst && inst.zone === ZONES.SURPRISE && !!inst.counters?.[MARKE];
+}
+
+/** Wem gehorcht der Held DAUERHAFT (ohne zeitweise Übernahmen)? */
+function dauerKontrolleur(engine, seite, heroIdx) {
+  return engine.gs.players[seite]?.heroes?.[heroIdx]?.permaControlBy ?? seite;
+}
+
+/**
+ * „You" der Geheimraum-Karte: der Einsetzende — bis der Held dauerhaft den Kontrolleur wechselt. ★ Spielgestalter 23.12.2026: „bei dauerhafter Übernahme bekommt er auch die Karte in
+ * der Surprise Zone ‚gratis dazu'": der neue Kontrolleur sieht sie, nimmt sie auf die Hand oder aktiviert sie. Eine zeitweise Übernahme (Charme, Golden Apple …) gibt ihm nichts davon.
+ */
+function halter(engine, inst) {
+  const m = inst.counters[MARKE];
+  const jetzt = dauerKontrolleur(engine, inst.owner, inst.heroIdx);
+  return jetzt === (m.dauerhaft ?? inst.owner) ? m.placer : jetzt;
 }
 
 /** Die Instanz in der Surprise Zone des Helden (Brettseite `seite`), falls dort eine liegt. */
@@ -115,7 +132,7 @@ async function place(engine, o) {
   delete inst.knownToOpponent;            // niemand ausser dem Einsetzenden kennt die Karte
   if (seite !== pi) inst.originalOwner = pi;          // geliehener Held: die Karte bleibt die des Einsetzenden (Ablage, Hand)
   inst.counters = inst.counters || {};
-  if (!ohneMarke) inst.counters[MARKE] = { placer: pi, turn: gs.turn || 0, by: source };
+  if (!ohneMarke) inst.counters[MARKE] = { placer: pi, dauerhaft: dauerKontrolleur(engine, seite, heroIdx), turn: gs.turn || 0, by: source };
 
   flugVerdeckt(engine, pi, {
     owner: seite, cardName, from: 'deck', to: 'surprise', toHeroIdx: heroIdx, toSlotIdx: 0,
@@ -154,7 +171,7 @@ async function aufDieHand(engine, inst, placer) {
   await engine._delay(FLUG_MS * 0.6);
   const z = zonePs.surpriseZones?.[heroIdx];
   if (Array.isArray(z)) engine.zoneEntnehmen(zonePs, heroIdx, null, name, { art: 'surprise' });
-  const herkunft = inst.originalOwner;
+  const herkunft = inst.originalOwner ?? seite;
   delete inst.counters[MARKE];
   engine._untrackCard(inst.id);
   // Über die Stapel-Schicht auf die Hand; `geheim`: die Logzeile `card_added_to_hand` trägt keinen Kartennamen.
@@ -176,7 +193,7 @@ async function onHeroChosen(engine, o) {
   if (!istGeheimraumKarte(inst)) return { handled: false };
   if (viaCreature) return { handled: false };                 // nur der HELD selbst
   if (sourceCard?._isAoeCheck) return { handled: false };     // ein Flächenschlag wählt niemanden
-  const placer = inst.counters[MARKE].placer;
+  const placer = halter(engine, inst);
   // „by an opponent's card or effect": der Handelnde ist ein Gegner des Einsetzenden.
   const quelle = sourceInfo?.controller;
   if (!Number.isInteger(quelle) || quelle < 0 || quelle === placer || !engine.opponentsOf(placer).includes(quelle)) return { handled: false };
@@ -231,4 +248,4 @@ async function onHeroChosen(engine, o) {
   return { handled: true };
 }
 
-module.exports = { CARD_NAME, MARKE, istGeheimraumKarte, zonenInstanz, istAktivierbareSurprise, place, heldDarfReagieren, aufDieHand, onHeroChosen, flugVerdeckt };
+module.exports = { CARD_NAME, MARKE, halter, istGeheimraumKarte, zonenInstanz, istAktivierbareSurprise, place, heldDarfReagieren, aufDieHand, onHeroChosen, flugVerdeckt };
