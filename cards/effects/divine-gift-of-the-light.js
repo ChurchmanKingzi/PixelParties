@@ -8,7 +8,7 @@
 //
 //  While active: the first time every turn a Hero
 //  uses a non-healing Support Magic Spell, that
-//  Spell's controller chooses a target to heal
+//  Spell's controller may choose a target to heal
 //  for 100 HP. Einmal pro ZUG und Karte, NICHT je Held
 //  (Al 16.10.2026, Welle 14, Q168).
 //
@@ -271,15 +271,11 @@ module.exports = {
       // Heroes come from `getHeroTargets` (alive only); Creatures come
       // from `getCreatureTargets` (every Support Zone regardless of
       // host-Hero state — creatures are independent of their Hero).
-      // The trailing filter preserves the original Light-gift contract
-      // of healing pure Creatures only — Artifact-Creature hybrids
-      // (Powder Keg, Pollution Spewer, …) are excluded even though
-      // `getCreatureTargets` would otherwise include them.
-      const cardDB = engine._getCardDB();
+      // „any target on the board": auch Artifact-Creatures (Powder Keg …).
       const targets = [];
       for (let p = 0; p < engine.playerCount(); p++) {
         targets.push(...engine.getHeroTargets(p));
-        targets.push(...engine.getCreatureTargets(p).filter(t => cardDB[t.cardName]?.cardType === 'Creature'));
+        targets.push(...engine.getCreatureTargets(p));
       }
 
       if (targets.length === 0) return;
@@ -290,14 +286,13 @@ module.exports = {
         description: `${hero.name} played a Support Spell! Choose a target to heal for 100 HP.`,
         confirmLabel: '✨ Bless! (100 HP)',
         confirmClass: 'btn-success',
-        cancellable: false,
+        cancellable: true,   // „that Spell's controller MAY choose" — ablehnen verbraucht die erste Gelegenheit des Zuges
         // CPU-Vertrag (13.8.): markiert den Prompt als HEILUNG. Ohne
         // die Marke griff weder das Heil-Gate am Kopf von
         // `cpuPickTargets` noch die neue Sicherung ueber dem gelernten
         // Prior — und das Profil hat fuer diese Karte ausgerechnet
-        // `side:opp +6.4` gelernt. Der Prompt ist NICHT abbrechbar, ein
-        // falsches Ziel waere also ein garantiertes Geschenk von 100 HP
-        // an den Gegner. `heal.js` war bislang die einzige Karte im
+        // `side:opp +6.4` gelernt, ein falsches Ziel waere ein Geschenk
+        // von 100 HP an den Gegner. `heal.js` war bislang die einzige Karte im
         // Pool, die diese Marke setzt.
         isHealing: true,
         greenSelect: true,

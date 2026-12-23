@@ -20,13 +20,13 @@
 //     Sperre, karteneigene Schranken).
 //
 //  2) SCHADENSMINDERUNG (passiv, 50): `beforeCreatureDamageBatch` — jeder
-//     Schaden, den EIGENE Level-0-Kreaturen (`originalLevel === 0`,
+//     Schaden, den EIGENE Level-0-Kreaturen (aktuelles Level,
 //     Kontrolle statt Seite) nehmen, sinkt um 50 (Boden 0). Unreduzierbarer
 //     Schaden (`cannotBeReduced`) geht durch. Der Scout selbst (Lv1) ist
 //     nicht erfasst.
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature, kreaturZonenZahl } = require('./_hooks');
+const { isSummonablePileCreature, kreaturZonenZahl, hasNumericCreatureLevel } = require('./_hooks');
 
 const CARD_NAME        = 'Psychic Scout';
 const DAMAGE_REDUCTION = 50;
@@ -207,6 +207,7 @@ module.exports = {
 
   hooks: {
     beforeCreatureDamageBatch: async (ctx) => {
+      const engine = ctx._engine;
       const pi = ctx.cardOwner;
       const entries = ctx.entries;
       if (!entries || entries.length === 0) return;
@@ -215,7 +216,9 @@ module.exports = {
         if (e.cannotBeReduced) continue;
         const entryOwner = e.inst?.controller ?? e.inst?.owner;   // „your level 0 Creatures" (Kontrolle)
         if (entryOwner !== pi) continue;
-        if (e.originalLevel !== 0) continue;                       // wie Diamond: Original-Level
+        if (ctx._engine.kreaturGegnerEffektImmun(e.inst, ctx.card, { sourceOwner: pi })) continue;   // „unaffected by your other cards and effects" (Blackport Soldier #55)
+        // „your level 0 Creatures" = AKTUELLES Level (nur Diamond sagt „original level"); ohne Level (Artifact Creatures, Tokens) nicht Level 0.
+        if (!hasNumericCreatureLevel(engine.getEffectiveCardData(e.inst) || engine._getCardDB()[e.inst.name]) || engine.kreaturLevelJetzt(e.inst) !== 0) continue;
         e.modifyAmount(-DAMAGE_REDUCTION);   // flat (Punkt vor Strich), UNGEKÜRZT: die Projektion klemmt am Ende bei 0 — ein Pfeil-Bonus (kommt nach der Hook-Runde) darf die Senkung nicht umgehen (Al 28.10.)
       }
     },

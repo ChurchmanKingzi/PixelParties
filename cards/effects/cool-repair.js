@@ -24,6 +24,7 @@ const { getCardDB: _getCardDB } = require('./_card-db');
 // W28a (Al, 21.10.2026: „'you control' = aktuelle Kontrolle, nicht Besitzer"): „a Hero you control" = die EINE Auslegungsstelle fuer Effekt-Ausruester
 // (`_equip-shared.js`): eigene Helden ohne die abgegebenen, plus uebernommene Gegnerhelden mit Recht `ausruesten` (Regel 29.9.).
 const { ausruestTraegerMitSeite, waehleAusruestPlatz, preisAmTraeger } = require('./_equip-shared');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 // ─── MODULE-LEVEL CARD DB (cached) ───────
 
@@ -78,6 +79,7 @@ function _halberPreis(engine, pi, cd, seite, heroIdx) {
 function _buildEligibleGallery(gs, pi, engine) {
   const ps = gs.players[pi];
   const cardDB = _getCardDB();
+  if (engine && ablageAusgangGesperrt(engine, pi)) return [];   // Knight of Kings [B] & Co.: nichts verlässt die Ablage — Karte grau
   const gold = ps.gold || 0;
   const seen = new Map(); // cardName → { cost, count }
 

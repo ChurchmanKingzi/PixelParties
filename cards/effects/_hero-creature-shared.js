@@ -176,12 +176,13 @@ function kandidaten(engine, pi, seite, heroIdx, maxExklusiv) {
     out.push({ name, pile: 'hand', handIdx, level: lv });
   });
   const gesehenDeck = new Set();
-  for (const name of (ps.mainDeck || [])) {
+  const deckZu = require('./_pfad-shared').deckAusgangGesperrt(engine, pi);   // Knight of Kings [B]: das Deck steht nicht zur Wahl
+  for (const name of (deckZu ? [] : ps.mainDeck || [])) {
     if (gesehenDeck.has(name)) continue;
     const cd = db[name];
     if (!cd || !isSummonablePileCreature(cd, name)) continue;
     if (loadCardEffect(name)?.summonOnlyFromHand) continue;
-    const lv = Number(cd.level);   // stufe-ok: Kreatur im Deck (isSummonablePileCreature)
+    const lv = cd.level == null ? NaN : engine.kreaturStufeIn(pi, name, 'deck');   // stufe-ok: hat sie überhaupt eine Stufe?
     if (!Number.isFinite(lv) || !(lv < maxExklusiv)) continue;
     if (ablehnungsgrund(engine, pi, seite, heroIdx, name)) continue;
     gesehenDeck.add(name);

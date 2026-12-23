@@ -54,6 +54,7 @@ const GEPRUEFT = {
   'Anti Magic Enchantment':   'Prompt im Brett-Hook des Anhaengsels',
   'Bifab, Bridge to Coolness': 'laeuft ueber die Coolness-Stack-Aufloesung, nicht ueber den Handweg',
   'Call of the Deepsea':      'Prompt im Todes-Hook des Anhaengsels (v1358); der Handweg bricht ueber `attachToHero` ab, das das Flag selbst setzt',
+  'Divine Gift of The Light': 'Prompt im Brett-Hook des liegenden Permanents („may choose": Abbruch heisst nicht heilen); der Handweg fragt nichts',
   'Idej Projection':          'kein onPlay — der Prompt gehoert dem angelegten Anhaengsel',
   'Intrude':                  'Prompt im Reaktions-Hook des Anhaengsels',
   'Redirecting Aura':         'Ja/Nein-Frage und Zielwahl liegen im Umleitungs-Hook des angelegten Anhaengsels (Brett-Waechter, nicht der Handweg); der Handweg bricht ueber `attachToHero` ab, das das Flag selbst setzt',

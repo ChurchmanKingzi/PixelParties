@@ -87,6 +87,7 @@ function spiritSteht(engine, pi) {
 function rettbar(engine, pi, weg, seite, heroIdx) {
   const cd = engine.getEffectiveCardData(weg) || engine._getCardDB()[weg.name];
   if (!cd || !hasCardType(cd, 'Artifact') || !engine.isEquipInZone(weg.name, weg)) return false;
+  if (engine.countsAsAbilityInZone(weg.name, weg)) return false;   // Cloak of Edge: angelegt eine Ability, kein Artifact
   const wirt = engine.gs.players[seite]?.heroes?.[heroIdx];
   return !!wirt?.name && engine.heroSideOf(seite, wirt) === pi;
 }
@@ -98,7 +99,7 @@ function goldFuer(engine, weg) {
 }
 
 /** Frage + Abwurf für alle Karten in `gehende` zusammen. `true` = bezahlt. */
-async function rueckholungBezahlt(engine, pi, gehende) {
+async function rueckholungBezahlt(engine, pi, gehende, offen = false) {
   // Kosten: eine Handkarte. Ohne Hand kein Angebot.
   const ps = engine.gs.players[pi];
   if (!ps || (ps.hand || []).length === 0 || ps.handLocked) return false;
@@ -106,7 +107,7 @@ async function rueckholungBezahlt(engine, pi, gehende) {
   const namen = gehende.map(i => i.name).join(', ');
   const ja = await engine.promptGeneric(pi, {
     type: 'confirm', title: CARD_NAME,
-    message: `${namen} ${gehende.length > 1 ? 'are' : 'is'} about to leave the board. Discard 1 card to take ${gehende.length > 1 ? 'them' : 'it'} back to your hand instead${gold > 0 ? ` and gain ${gold} Gold` : ''}?`,
+    message: `${namen} ${gehende.length > 1 ? 'are' : 'is'} about to leave the board. Discard 1 card to take ${gehende.length > 1 ? 'them' : 'it'} back to your hand instead${gold > 0 ? ` and gain ${gold} Gold` : ''}?${offen ? ' This also applies to every further Artifact sent by the same effect.' : ''}`,
     showCard: gehende[0].name,
     showCardLeft: CARD_NAME,
     confirmLabel: '🔱 Reclaim',
@@ -124,9 +125,112 @@ async function rueckholungBezahlt(engine, pi, gehende) {
   return !!kosten.bezahlt;   // sonst abgebrochen
 }
 
+/**
+ * ② Kosten VOR der Beschwoerung (`paySummonCost`, also vor dem Reaktionsfenster: auch bei negierter Beschwoerung ist das Artefakt geloescht).
+ *
+ * Die Engine behandelt diesen Zug immer als Zusatzaktion, sobald
+ * `inherentAction` true meldet — sie kann vorher niemanden fragen.
+ * Die WAHL faellt deshalb hier:
+ *   • Stand dem Beschwoerer noch eine regulaere Aktion zur Verfuegung,
+ *     ist die Loeschung OPTIONAL (Al 5.9.). Sagt er nein, wird nichts
+ *     geloescht und die Aktion stattdessen regulaer verbucht — er
+ *     bekommt die Beschwoerung also nicht geschenkt.
+ *   • Hatte er keine Aktion mehr, war die Zusatzaktion der einzige
+ *     Weg auf das Brett: dann ist die Loeschung PFLICHT, gewaehlt
+ *     wird nur noch WELCHES Artefakt faellt.
+ */
+async function zahleKosten(ctx) {
+  const engine = ctx._engine;
+  const gs = engine.gs;
+  const pi = ctx.cardOwner;
+  const heroIdx = ctx.cardHeroIdx;
+  const ps = gs.players[pi];
+  if (!ps) return {};
+
+  // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion der
+  // Action Phase nimmt die Beschwörung die Hauptaktion („Hauptaktion zuerst", `ctx.isInherentAction` falsch). Trägt der Beschwörer ein Artefakt,
+  // fragt der Spirit trotzdem: „Ja" = löschen, die Hauptaktion bleibt frei (`freiwilligeZusatzaktion`); „Nein" = Hauptaktion, nichts gelöscht.
+  // Bezahlt eine Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen: keine Frage.
+  let alsZusatz = false;
+  if (!ctx.isInherentAction) {
+    if (ctx._isNormalSummon !== true) return {};   // regulaer bezahlt, nichts zu tun
+    if (ausruestungAm(engine, ctx.cardHeroOwner ?? pi, heroIdx).length === 0) return {};
+    if (!ZusatzaktionKosten.hauptaktionsFall(engine, pi, heroIdx, CARD_NAME)) return {};
+    const ja = await engine.promptGeneric(pi, {
+      type: 'confirm', title: CARD_NAME,
+      message: `Delete an Artifact equipped to ${gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[heroIdx]?.name || 'this Hero'} to summon this as an additional Action? Otherwise it costs the Hero's Action as usual.`,
+      showCard: CARD_NAME,
+      confirmLabel: '🔱 Delete one',
+      cancelLabel: 'Use the Action',
+      cancellable: true,
+      ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'karten', quelle: 'brett' }),
+    });
+    if (!engine._confirmSaidYes(ja)) return {};   // Hauptaktion zahlt
+    alsZusatz = true;
+  }
+
+  const kandidaten = ausruestungAm(engine, ctx.cardHeroOwner ?? pi, heroIdx);   // Styx 28.9.: Brettseite
+  if (kandidaten.length === 0) return {};        // sollte `inherentAction` verhindern
+
+  // Stand diesem Helden noch eine regulaere Aktion offen?
+  // W16e (C04-04): die Aktionsphase kennt EINE Aktion je Spieler (nicht je Held) — hat ein anderer Held
+  // sie verbraucht, ist die Loeschung PFLICHT (Bauform Potion Juggler `aktionFrei`; Bonus-Aktion zaehlt als frei).
+  // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
+  const bonusFrei = engine.bonusPlatzFuer(pi, heroIdx, pi);
+  const hatteAktion = gs.currentPhase === 3
+    && ((ps.heroesActedThisTurn || []).length === 0 || bonusFrei);
+
+  if (hatteAktion && !alsZusatz) {
+    const ja = await engine.promptGeneric(pi, {
+      type: 'confirm', title: CARD_NAME,
+      message: `Delete an Artifact equipped to ${gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[heroIdx]?.name || 'this Hero'} to summon this as an additional Action? Otherwise it costs the Hero's Action as usual.`,
+      showCard: CARD_NAME,
+      confirmLabel: '🔱 Delete one',
+      cancelLabel: 'Use the Action',
+      cancellable: true,
+    });
+    if (!engine._confirmSaidYes(ja)) {
+      // Abgelehnt: nichts loeschen, aber die Aktion regulaer
+      // verbuchen (`beforeSummon`) — die Engine hat sie wegen
+      // `inherentAction` nicht angefasst.
+      return { hauptaktionVerbuchen: true };
+    }
+  }
+
+  let opfer = kandidaten[0];
+  if (kandidaten.length > 1 && new Set(kandidaten.map(i => i.zoneSlot)).size < kandidaten.length) {
+    // Darion: mehrere Artefakte teilen EINEN Platz (auch gleichnamige) — die Galerie wuerde nur den Namen liefern und immer die erste Kopie treffen; gefragt wird je Karte (Bild-Galerie `instancePick`).
+    const gew = await require('./_equip-stack-shared').waehleMehrere(engine, pi, kandidaten, {
+      title: CARD_NAME, description: 'Choose the Artifact to delete.', mindestens: 1, hoechstens: 1,
+    });
+    opfer = gew[0] || kandidaten[0];
+  } else if (kandidaten.length > 1) {
+    const wahl = await engine.promptGeneric(pi, {
+      type: 'cardGallery', title: CARD_NAME,
+      description: "Choose the Artifact to delete.",
+      cards: kandidaten.map(i => ({ name: i.name, source: 'board' })),
+      cancellable: false,                          // die Zusage steht
+    });
+    opfer = kandidaten.find(i => i.name === wahl?.cardName) || kandidaten[0];
+  }
+
+  // Waehrend DIESER Loeschung ist Teil ③ ausgeschaltet: die Kosten
+  // fallen vor der Beschwoerung, der Spirit steht noch nicht.
+  engine._tridentPayingCost = true;
+  try {
+    await engine.actionMoveCard(opfer, 'deleted', -1, -1, {
+      sourceName: CARD_NAME, source: ctx.card,
+    });
+  } finally {
+    engine._tridentPayingCost = false;
+  }
+  engine.sync();
+  return { special: alsZusatz };
+}
+
 module.exports = {
   activeIn: ['support'],
-  // ★ Spielgestalter 14.12.2026: das Lösch-Angebot bleibt auch als erste Aktion der Action Phase (`beforeSummon`).
+  // ★ Spielgestalter 14.12.2026: das Lösch-Angebot bleibt auch als erste Aktion der Action Phase (`zahleKosten`).
   freiwilligeZusatzaktion: true,
   seesEquipLeaveOnHeroDeath: true,   // N3-12 (W24): auch der Abgang der Ausruestung mit dem Heldentod (`handleHeroDeathCleanup`) wird gemeldet
 
@@ -144,111 +248,18 @@ module.exports = {
     return ausruestungAm(engine, heldSeite(gs, pi, heroIdx), heroIdx).length > 0;   // Brettseite des übernommenen Helden
   },
 
-  /**
-   * ② Kosten VOR der Beschwoerung.
-   *
-   * Die Engine behandelt diesen Zug immer als Zusatzaktion, sobald
-   * `inherentAction` true meldet — sie kann vorher niemanden fragen.
-   * Die WAHL faellt deshalb hier:
-   *   • Stand dem Beschwoerer noch eine regulaere Aktion zur Verfuegung,
-   *     ist die Loeschung OPTIONAL (Al 5.9.). Sagt er nein, wird nichts
-   *     geloescht und die Aktion stattdessen regulaer verbucht — er
-   *     bekommt die Beschwoerung also nicht geschenkt.
-   *   • Hatte er keine Aktion mehr, war die Zusatzaktion der einzige
-   *     Weg auf das Brett: dann ist die Loeschung PFLICHT, gewaehlt
-   *     wird nur noch WELCHES Artefakt faellt.
-   */
+  async paySummonCost(ctx) { return zahleKosten(ctx); },
+
   async beforeSummon(ctx) {
-    const engine = ctx._engine;
-    const gs = engine.gs;
-    const pi = ctx.cardOwner;
-    const heroIdx = ctx.cardHeroIdx;
-    const ps = gs.players[pi];
-    if (!ps) return true;
-
-    // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion der
-    // Action Phase nimmt die Beschwörung die Hauptaktion („Hauptaktion zuerst", `ctx.isInherentAction` falsch). Trägt der Beschwörer ein Artefakt,
-    // fragt der Spirit trotzdem: „Ja" = löschen, die Hauptaktion bleibt frei (`freiwilligeZusatzaktion`); „Nein" = Hauptaktion, nichts gelöscht.
-    // Bezahlt eine Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen: keine Frage.
-    let alsZusatz = false;
-    if (!ctx.isInherentAction) {
-      if (ctx._isNormalSummon !== true) return true;   // regulaer bezahlt, nichts zu tun
-      if (ausruestungAm(engine, ctx.cardHeroOwner ?? pi, heroIdx).length === 0) return true;
-      if (!ZusatzaktionKosten.hauptaktionsFall(engine, pi, heroIdx, CARD_NAME)) return true;
-      const ja = await engine.promptGeneric(pi, {
-        type: 'confirm', title: CARD_NAME,
-        message: `Delete an Artifact equipped to ${gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[heroIdx]?.name || 'this Hero'} to summon this as an additional Action? Otherwise it costs the Hero's Action as usual.`,
-        showCard: CARD_NAME,
-        confirmLabel: '🔱 Delete one',
-        cancelLabel: 'Use the Action',
-        cancellable: true,
-        ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'karten', quelle: 'brett' }),
-      });
-      if (!engine._confirmSaidYes(ja)) return true;   // Hauptaktion zahlt
-      alsZusatz = true;
+    const kosten = ctx._summonKosten || await zahleKosten(ctx);   // ohne `paySummonCost`-Lauf (Effekt-Beschwörung …) zahlt sie hier
+    const gs = ctx._engine.gs, pi = ctx.cardOwner, ps = gs.players[pi];
+    if (kosten.special) gs._summonModeUpgradedToInherent = pi;   // server.js gibt die Hauptaktion zurück
+    if (kosten.hauptaktionVerbuchen) {
+      if (!ps.heroesActedThisTurn) ps.heroesActedThisTurn = [];
+      if (!ps.heroesActedThisTurn.includes(ctx.cardHeroIdx)) ps.heroesActedThisTurn.push(ctx.cardHeroIdx);
+      if (gs.currentPhase === 3) await ctx._engine.advanceToPhase(pi, 4);
+      ctx._engine.sync();
     }
-
-    const kandidaten = ausruestungAm(engine, ctx.cardHeroOwner ?? pi, heroIdx);   // Styx 28.9.: Brettseite
-    if (kandidaten.length === 0) return true;        // sollte `inherentAction` verhindern
-
-    // Stand diesem Helden noch eine regulaere Aktion offen?
-    // W16e (C04-04): die Aktionsphase kennt EINE Aktion je Spieler (nicht je Held) — hat ein anderer Held
-    // sie verbraucht, ist die Loeschung PFLICHT (Bauform Potion Juggler `aktionFrei`; Bonus-Aktion zaehlt als frei).
-    // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
-    const bonusFrei = engine.bonusPlatzFuer(pi, heroIdx, pi);
-    const hatteAktion = gs.currentPhase === 3
-      && ((ps.heroesActedThisTurn || []).length === 0 || bonusFrei);
-
-    if (hatteAktion && !alsZusatz) {
-      const ja = await engine.promptGeneric(pi, {
-        type: 'confirm', title: CARD_NAME,
-        message: `Delete an Artifact equipped to ${gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[heroIdx]?.name || 'this Hero'} to summon this as an additional Action? Otherwise it costs the Hero's Action as usual.`,
-        showCard: CARD_NAME,
-        confirmLabel: '🔱 Delete one',
-        cancelLabel: 'Use the Action',
-        cancellable: true,
-      });
-      if (!engine._confirmSaidYes(ja)) {
-        // Abgelehnt: nichts loeschen, aber die Aktion regulaer
-        // verbuchen — die Engine hat sie wegen `inherentAction` nicht
-        // angefasst.
-        if (!ps.heroesActedThisTurn) ps.heroesActedThisTurn = [];
-        if (!ps.heroesActedThisTurn.includes(heroIdx)) ps.heroesActedThisTurn.push(heroIdx);
-        if (gs.currentPhase === 3) await engine.advanceToPhase(pi, 4);
-        engine.sync();
-        return true;
-      }
-    }
-
-    let opfer = kandidaten[0];
-    if (kandidaten.length > 1 && new Set(kandidaten.map(i => i.zoneSlot)).size < kandidaten.length) {
-      // Darion: mehrere Artefakte teilen EINEN Platz (auch gleichnamige) — die Galerie wuerde nur den Namen liefern und immer die erste Kopie treffen; gefragt wird je Karte (Bild-Galerie `instancePick`).
-      const gew = await require('./_equip-stack-shared').waehleMehrere(engine, pi, kandidaten, {
-        title: CARD_NAME, description: 'Choose the Artifact to delete.', mindestens: 1, hoechstens: 1,
-      });
-      opfer = gew[0] || kandidaten[0];
-    } else if (kandidaten.length > 1) {
-      const wahl = await engine.promptGeneric(pi, {
-        type: 'cardGallery', title: CARD_NAME,
-        description: "Choose the Artifact to delete.",
-        cards: kandidaten.map(i => ({ name: i.name, source: 'board' })),
-        cancellable: false,                          // die Zusage steht
-      });
-      opfer = kandidaten.find(i => i.name === wahl?.cardName) || kandidaten[0];
-    }
-
-    // Waehrend DIESER Loeschung ist Teil ③ ausgeschaltet: die Kosten
-    // fallen vor der Beschwoerung, der Spirit steht noch nicht.
-    engine._tridentPayingCost = true;
-    try {
-      await engine.actionMoveCard(opfer, 'deleted', -1, -1, {
-        sourceName: CARD_NAME, source: ctx.card,
-      });
-    } finally {
-      engine._tridentPayingCost = false;
-    }
-    if (alsZusatz) gs._summonModeUpgradedToInherent = pi;   // server.js gibt die Hauptaktion zurück
-    engine.sync();
     return true;
   },
 
@@ -278,11 +289,11 @@ module.exports = {
       const gold = goldFuer(engine, weg);
 
       // Gehen mehrere gleichzeitig, gilt die erste Antwort (und ihr Abwurf) fuer alle — auch bei gleichzeitigen Fenstern (Fern), darum das Versprechen statt des Ergebnisses.
-      const gruppe = engine._abgangGruppe?.insts.includes(weg) ? engine._abgangGruppe : null;
+      const gruppe = engine._abgangGruppe && (engine._abgangGruppe.offen || engine._abgangGruppe.insts.includes(weg)) ? engine._abgangGruppe : null;
       if (gruppe) {
         gruppe.trident = gruppe.trident || {};
-        gruppe.trident[pi] = gruppe.trident[pi] || rueckholungBezahlt(engine, pi, gruppe.insts.filter(i => i === weg
-          || (i.zone === 'support' && !i._returnToHand && rettbar(engine, pi, i, engine.physicalSide(i), i.heroIdx))));
+        gruppe.trident[pi] = gruppe.trident[pi] || rueckholungBezahlt(engine, pi, (gruppe.offen ? [weg] : gruppe.insts).filter(i => i === weg
+          || (i.zone === 'support' && !i._returnToHand && rettbar(engine, pi, i, engine.physicalSide(i), i.heroIdx))), gruppe.offen);
         if (!(await gruppe.trident[pi])) return;
       } else if (!(await rueckholungBezahlt(engine, pi, [weg]))) return;
 

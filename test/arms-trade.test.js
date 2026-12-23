@@ -196,3 +196,10 @@ test('Client: Handler, Build und Animation (app-fx-115) sind verdrahtet; Brett-L
   assert.match(fx, /ppFx115Start/);
   assert.match(fx, /TOTAL_MS = 1900/);
 });
+
+test('Angelegter Cloak of Edge ist eine Ability, kein Artifact: nicht wählbar (Spielgestalter 23.12.2026)', async () => {
+  const t = neu({ equips: [[1, 0, 'Cloak of Edge']] });
+  await t.spiele(0);
+  assert.equal(t.gs._spellCancelled, true);
+  assert.deepEqual(t.zone(1, 0), ['Cloak of Edge']);
+});

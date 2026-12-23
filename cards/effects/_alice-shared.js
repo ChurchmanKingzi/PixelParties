@@ -138,6 +138,7 @@ function stackAt(engine, pi, heroIdx, slotIdx, feld = pi) {
     if (feld === pi && typeof engine.physicalSide === 'function' && engine.physicalSide(inst) !== pi) continue;
     if (inst.heroIdx !== heroIdx || inst.zoneSlot !== slotIdx) continue;
     if (inst.faceDown) continue;
+    if (inst._deathResolved) continue;   // besiegt: hängt nur noch bis zum Ende ihrer Todes-Zuhörer an der Zone (Cycling Demons), keine Kopie im Stapel
     const cd = engine.getEffectiveCardData?.(inst) || cardDB[inst.name];
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     out.push(inst);

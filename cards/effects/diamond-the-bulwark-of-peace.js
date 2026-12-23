@@ -41,14 +41,14 @@ const CARD_NAME = 'Diamond, the Bulwark of Peace';
 const BASIS = 'Diamond, the Keeper of Peace';
 const VERLUST = 150;
 
-/** Gedruckte Level-0-Creatures im Geloescht-Stapel, ohne `ausser`, entdoppelt (Galerie-Form). */
+/** Level-0-Creatures im Geloescht-Stapel, ohne `ausser`, entdoppelt (Galerie-Form). */
 function kandidaten(engine, pi, ausser) {
   const db = engine._getCardDB();
   const zaehler = new Map();
   for (const n of (engine.gs.players[pi]?.deletedPile || [])) {
     if (n === ausser) continue;
     const cd = db[n];
-    if (!cd || !isSummonablePileCreature(cd) || cd.level !== 0) continue;   // stufe-ok: Kreatur, „original level of 0“
+    if (!cd || !isSummonablePileCreature(cd) || cd.level == null || engine.kreaturStufeIn(pi, n, 'deleted') !== 0) continue;   // stufe-ok: hat sie überhaupt eine Stufe?
     zaehler.set(n, (zaehler.get(n) || 0) + 1);
   }
   return [...zaehler.entries()]
@@ -129,6 +129,7 @@ module.exports = {
         if ((e.inst.controller ?? e.inst.owner) !== pi) continue;
         if (!e.isStatusDamage) continue;
         if (e.originalLevel !== 0) continue;
+        if (engine.kreaturGegnerEffektImmun(e.inst, ctx.card, { sourceOwner: pi })) continue;   // „unaffected by your other cards and effects" (Blackport Soldier #55)
         e.cancelled = true;
         engine.log('diamond_status_immune', { creature: e.inst.name, type: e.type, hero: hero.name });
       }

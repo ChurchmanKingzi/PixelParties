@@ -219,7 +219,7 @@ module.exports = {
     }
     await engine._delay(250);
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-    const level = cd?.level ?? 0; // stufe-ok: Kreatur, kein Spell (wiederbelebte Kreatur, Schaden = Stufe wie bisher)
+    const level = cd?.level == null ? 0 : engine.kreaturLevelJetzt(inst); // stufe-ok: hat sie überhaupt eine Stufe?
     const treffer = await schlageZurueck(engine, pi, casterIdx, casterSeite, d, level);
     engine.log('zombified_assault', {
       player: ps?.username, card: inst.name, level,

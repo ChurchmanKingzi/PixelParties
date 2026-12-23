@@ -82,7 +82,8 @@ module.exports = {
 
         // Determine Biomancy level on this hero
         // 24.10.: echte Ability Zonen UND Support-Stapel (Xal).
-        const level = engine.countAbilitiesForSchool('Biomancy', engine.abilityStapelListe(feld, hi).map(e => e.namen));
+        const level = Math.max(engine.countAbilitiesForSchool('Biomancy', engine.abilityStapelListe(feld, hi).map(e => e.namen)),
+          engine.leihStufen(feld, hi, 'Biomancy').geliehen[0]?.stufe || 0);   // Lizbeth: die höchste Stufe zählt, egal woher
         if (level <= 0) continue;
 
         eligible.push({ heroIdx: hi, level, hero, feld });

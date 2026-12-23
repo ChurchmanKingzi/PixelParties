@@ -86,7 +86,7 @@ function deckCdCreaturesByLevel(engine, pi) {
     if (!COSMIC_DEPTHS_CREATURES.has(cn)) continue;
     const cd = cardDB[cn];
     if (!cd) continue;
-    const lvl = cd.level ?? 0;   // stufe-ok: Kreatur (Cosmic Depths)
+    const lvl = engine.kreaturStufeIn(pi, cn, 'deck');
     if (!byLevel[lvl]) byLevel[lvl] = [];
     byLevel[lvl].push(cn);
   }
@@ -265,6 +265,7 @@ module.exports = {
       const firstName = firstChosen.cardName;
       const firstCd = cardDB[firstName];
       if (!firstCd) return;
+      const firstLvl = engine.kreaturStufeIn(pi, firstName, 'deck');   // bevor sie das Deck verlässt
 
       // ── STEP 2: Pick the opp zone (one slot per opp hero)
       let oppSlots = oppFreeSlots(engine, oi);
@@ -335,11 +336,11 @@ module.exports = {
       // could in principle have shifted state (e.g. a freshly placed
       // Cosmic Depths creature triggering a passive that froze a Hero),
       // so we re-check rather than trust the play-time filter.
-      const upgradeLvl = (firstCd.level ?? 0) + 1;   // stufe-ok: Kreatur (Cosmic Depths)
+      const upgradeLvl = firstLvl + 1;
       const upgradeNames = (ps.mainDeck || []).filter(cn => {
         if (!COSMIC_DEPTHS_CREATURES.has(cn)) return false;
         const cd = cardDB[cn];
-        if (!cd || (cd.level ?? 0) !== upgradeLvl) return false;   // stufe-ok: Kreatur (Cosmic Depths)
+        if (!cd || engine.kreaturStufeIn(pi, cn, 'deck') !== upgradeLvl) return false;
         return isCdSummonableForArrival(engine, pi, cn);
       });
       if (upgradeNames.length === 0) {

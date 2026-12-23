@@ -38,6 +38,7 @@ module.exports = {
 
   surpriseCreatureEnterSupportTrigger(gs, ownerIdx, hostHeroIdx, info, engine) {
     if (!info || !info.cardInstance) return false;
+    if (engine?.handZugangGesperrt(engine.kartenBesitzerVon(info.cardInstance))) return false;   // Hand-Sperre des Besitzers: sie käme nicht auf die Hand
     // „an opponent's Support Zone" nach KONTROLLE des Helden (auch ein eigener, den der Gegner übernommen hat); die Brettseite nur ohne Helden.
     const held = gs.players[info.zoneOwner]?.heroes?.[info.heroIdx];
     if (held?.name && engine?.heroSideOf) return engine.heroSideOf(info.zoneOwner, held) !== ownerIdx;

@@ -138,7 +138,7 @@ function beschwoerbareAusAblage(engine, pi, heroIdx, frisch, feld = pi) {
     if (!engine.heroMeetsLevelReq(feld, heroIdx, cd, { pileSide: 'discard', noPlacementBypass: true, levelSourcePi: pi })) continue;
     if (!engine.isCreatureSummonable(name, feld, heroIdx, { beschwoerer: pi })) continue;
     gesehen.add(name);
-    out.push({ name, source: 'discard', level: cd.level || 0 }); // stufe-ok: Kreatur, kein Spell (Kreatur aus der Ablage)
+    out.push({ name, source: 'discard', level: engine.kreaturStufeIn(pi, name, 'discard') });
   }
   return out;
 }

@@ -12,10 +12,10 @@
 //  zaehlt). Der Preis sind 100 Schaden am beschwoerenden Helden, Typ
 //  'other' (Selbstverletzung als Kosten, wie Ska Harpyformer).
 //    • Kein Aktionsplatz mehr frei (Main Phase, Aktion verbraucht) →
-//      `inherentAction` ist wahr, `beforeSummon` fragt nur noch, ob der
+//      `inherentAction` ist wahr, `paySummonCost` fragt nur noch, ob der
 //      Held die 100 nimmt; Nein laesst die Karte in der Hand.
 //    • Aktionsplatz frei → die Engine beschwoert normal (Aktion), und
-//      `beforeSummon` bietet beide Wege an. Wer die 100 nimmt, bekommt
+//      `paySummonCost` bietet beide Wege an. Wer die 100 nimmt, bekommt
 //      die Aktion zurueck (`gs._summonModeUpgradedToInherent`).
 //  Nur beim NORMALEN Beschwoeren aus der Hand (`_isNormalSummon`) —
 //  Platzierungen durch Karteneffekte kennen keinen Preis.
@@ -115,14 +115,15 @@ module.exports = {
     return !aktionFrei(engine, pi, heroIdx);
   },
 
-  async beforeSummon(ctx) {
-    if (!ctx._isNormalSummon) return true;          // Karteneffekt-Platzierung: kein Preis
+  /** Der Preis wird VOR dem Reaktionsfenster bezahlt (CARD_API „W4b"): negiert Off Duty die Beschwörung, bleiben die 100 Schaden. `false` = abgebrochen. */
+  async paySummonCost(ctx) {
+    if (!ctx._isNormalSummon) return { special: false };          // Karteneffekt-Platzierung: kein Preis
     const engine = ctx._engine;
     const gs = engine.gs;
     const pi = ctx.cardOwner;
     const hi = ctx.cardHeroIdx;
     const hero = gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[hi];   // Styx 28.9.: Brettseite
-    if (!volleHp(hero)) return !ctx.isInherentAction;   // ohne volle HP nur der normale Weg
+    if (!volleHp(hero)) return ctx.isInherentAction ? false : { special: false };   // ohne volle HP nur der normale Weg
 
     if (ctx.isInherentAction) {
       // Erzwungener Zusatzweg — Preis bestaetigen oder abbrechen.
@@ -137,14 +138,14 @@ module.exports = {
         _armorHeroHp: hero.hp,
       });
       if (!engine._confirmSaidYes(ja)) return false;
-      return await preisZahlen(ctx);
+      return (await preisZahlen(ctx)) && { special: true };
     }
 
     // Aktionsplatz frei UND volle HP — der Spieler waehlt.
     // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): auch als erste Aktion
     // der Action Phase („Hauptaktion zuerst") — 100 Schaden nehmen spart die Hauptaktion (`freiwilligeZusatzaktion`). Bezahlt dort eine
     // Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen, gibt es keine Wahl (`ZusatzaktionKosten.angebotGilt`).
-    if (!ZusatzaktionKosten.angebotGilt(engine, pi, hi, CARD_NAME)) return true;
+    if (!ZusatzaktionKosten.angebotGilt(engine, pi, hi, CARD_NAME)) return { special: false };
     const wahl = await engine.promptGeneric(pi, {
       type: 'confirm',
       title: CARD_NAME,
@@ -158,9 +159,14 @@ module.exports = {
       ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'schaden-fest', betrag: PREIS,
         ziel: { owner: ctx.cardHeroOwner ?? pi, heroIdx: hi }, damageType: 'other' }),
     });
-    if (!engine._confirmSaidYes(wahl)) return true;    // normal — Aktion ist schon verbucht
-    if (!(await preisZahlen(ctx))) return false;
-    gs._summonModeUpgradedToInherent = pi;             // Aktion zurueck (server.js)
+    if (!engine._confirmSaidYes(wahl)) return { special: false };    // normal — Aktion ist schon verbucht
+    return (await preisZahlen(ctx)) && { special: true };
+  },
+
+  async beforeSummon(ctx) {
+    const kosten = ctx._summonKosten || await this.paySummonCost(ctx);   // ohne `paySummonCost`-Lauf (andere Wege) zahlt sie hier
+    if (!kosten) return false;
+    if (kosten.special && !ctx.isInherentAction) ctx._engine.gs._summonModeUpgradedToInherent = ctx.cardOwner;   // Aktion zurueck (server.js)
     return true;
   },
 

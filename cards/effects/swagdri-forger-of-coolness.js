@@ -12,7 +12,7 @@
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Swagdri, Forger of Coolness';
-const HOPT_KEY  = 'swagdriPlayedArtifactThisTurn';
+const EINMAL = require('./_coolness-shared').einmalProZug('swagdriPlayedArtifactThisTurn');
 
 const hipdall = require('./hipdall-protector-of-coolness');
 const summonFromStack = hipdall._summonFromStack;
@@ -35,6 +35,8 @@ module.exports = {
     return summonFromStack(engine, pi, CARD_NAME);
   },
 
+  creatureEffectHoptKeys: EINMAL.schluessel,   // Field Standard löst diese Sperre mit
+
   /**
    * Activated effect (1/turn): if the top of the Stack is an Artifact,
    * play it for free as if from hand. The Artifact is deleted (instead
@@ -42,7 +44,7 @@ module.exports = {
    */
   canActivateCreatureEffect(ctx) {
     // Soft once-per-turn (per Swagdri instance).
-    if (!ctx._borrowedUse && ctx.card?.counters?.[HOPT_KEY] === ctx._engine.gs.turn) return false;   // W12 (Q5): geliehene Verwendung ignoriert den Stempel
+    if (EINMAL.benutzt(ctx)) return false;   // W12 (Q5): geliehene Verwendung ignoriert den Stempel
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     const top = engine.getCoolnessStackTop(pi);
@@ -54,15 +56,14 @@ module.exports = {
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    if (!ctx._borrowedUse && ctx.card?.counters?.[HOPT_KEY] === engine.gs.turn) return false;
+    if (EINMAL.benutzt(ctx)) return false;
     const top = engine.getCoolnessStackTop(pi);
     if (!top) return false;
-    if (!ctx.card.counters) ctx.card.counters = {};
-    if (!ctx._borrowedUse) ctx.card.counters[HOPT_KEY] = engine.gs.turn;   // W13 (Al, Rueckfrage 9): geliehen = Stempel bleibt (und Abbruch loescht keinen fremden Stempel)
+    EINMAL.stempeln(ctx);   // W13 (Al, Rueckfrage 9): geliehen = Stempel bleibt (und Abbruch loescht keinen fremden Stempel)
     if (await spieleKostenlos(engine, pi, top, STACK_SPIEL)) return;
     // ★ Z7 (A04-05): Abbruch/Fehlschlag verbraucht die Einmal-Nutzung NICHT (Regel 23.9), auch ein Abbruch in der eigenen Auswahl des Artifacts (die Karte liegt dann wieder
     // oben auf dem Stack) — der Zählerstempel geht zurück, und `false` hält auch die Engine-Rundensperre offen (ein blankes `return;` gilt dort als Erfolg).
-    if (!ctx._borrowedUse) delete ctx.card.counters[HOPT_KEY];
+    EINMAL.loesen(ctx);
     return false;
   },
 };

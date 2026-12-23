@@ -97,11 +97,14 @@ module.exports = {
       await engine._checkPostTargetBoardReactions(opfer.map(i => engine.kreaturZiel(i)), quelle, { dealsDamage: false });
       // Die Opfer stehen jetzt fest: keine von ihnen darf als Opfer einer Rettung dienen (Pythia).
       await engine.mitTodgeweihten(opfer, () => engine.mitSchutzVorab(opfer, quelle, () => engine._mitNiederlagenSammler(async () => {
-        // Zerstörungs-Klammer wie Giant Exploding Skull/Troop Annihilation: „all other Creatures" fallen in EINEM Schlag, nie als Einzelzerstörung
+        // Zerstörungs-Klammer wie Giant Exploding Skull/Troop Annihilation: „all other Creatures" fallen in EINEM Schlag
         // (Als Ruling Al 26.10.: The Nornstellar legt bei gleichzeitigem Tod keine Karte auf den Stack — er erkennt das an der Klammer).
-        engine.beginDestroyScope(opfer.length);
+        // Enhanced Guard Dog zählt die Karten seiner Seite (`jeSeite`) und negiert dann den ganzen Schlag.
+        const negiertVor = engine.zerstoerungenNegiert;
+        engine.beginDestroyScope(opfer.length, null, { jeSeite: opfer });
         try {
-          for (const c of opfer) {
+          for (const c of engine.zerstoerReihenfolge(opfer, pi)) {
+            if (engine.zerstoerungenNegiert > negiertVor) break;
             // Fiel inzwischen (anderer Schädel): auch durch Schaden (z. B. der Blast eines Exploding Skull) ist die Kreatur nur aus `cardInstances` ausgetragen, ihre `zone` bleibt 'support'
             // — ohne die zweite Prüfung käme sie ein zweites Mal in die Ablage.
             if (c.zone !== 'support' || !engine.cardInstances.includes(c)) continue;

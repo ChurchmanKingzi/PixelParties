@@ -16,9 +16,8 @@
 //
 //  2. BORROW HERO EFFECT (`creatureEffect`):
 //     Once per turn, if the linked Hero has
-//     used its hero-effect THIS turn (engine's
-//     standard HOPT key `engine.heroHoptKey(name, pi)`
-//     = `hero-effect:${name}:${pi}`, seit v1275 ohne Heldenindex), invoke that hero's `onHeroEffect`
+//     used its hero-effect THIS turn
+//     (`engine.heldHatEffektGenutzt(hero)`), invoke that hero's `onHeroEffect`
 //     with the linked Hero's context. Sleeping
 //     Beauty's own creature HOPT is the once-
 //     per-turn lock; the linked Hero's HOPT is
@@ -177,12 +176,8 @@ module.exports = {
         || linkedHero.statuses?.stunned
         || linkedHero.statuses?.negated) return false;
 
-    // Linked hero's hero-effect HOPT must be stamped this turn — i.e.,
-    // the hero ALREADY USED their effect, which is the trigger
-    // condition for Sleeping Beauty to re-cast it.
-    // Schluessel ueber die Engine (v1275: Kartenname + Spieler, ohne Heldenindex).
-    const hoptKey = engine.heroHoptKey(linkedHero.name, engine.heroSideOf(linkedOwner, linkedHero));   // Stempel des Kontrolleurs
-    if (gs.hoptUsed?.[hoptKey] !== gs.turn) return false;
+    // „THAT Hero": die Nutzung am Hero selbst, nicht die Namens-Sperre (zwei gleichnamige Heroes teilen sie sich).
+    if (!engine.heldHatEffektGenutzt(linkedHero)) return false;
 
     const { loadCardEffect } = require('./_loader');
     const heroScript = loadCardEffect(linkedHero.name);

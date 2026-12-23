@@ -71,7 +71,7 @@ function cdCreaturesAtLevelInHandOrDeck(engine, pi, lvl, platzOk = null) {
       if (seen.has(cn)) continue;
       if (!COSMIC_DEPTHS_CREATURES.has(cn)) continue;
       const cd = cardDB[cn];
-      if (!cd || (cd.level ?? 0) !== lvl) continue;   // stufe-ok: Kreatur (Cosmic Depths)
+      if (!cd || engine.kreaturStufeIn(pi, cn, source) !== lvl) continue;
       // Belt-and-suspenders: with the archetype-based `isCosmicCard`,
       // this returns true for Invader-via-Argos. Kept so a future
       // tightening of the rule (e.g. restricting Invader placement

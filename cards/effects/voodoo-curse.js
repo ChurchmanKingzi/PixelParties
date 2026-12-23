@@ -227,6 +227,8 @@ module.exports = {
           engine._applyHeroAtkDelta(wb.hero, wb.seite, wb.heroIdx, basisA - basisB);   // engine-direkt-ok: wie oben
         }
       }
+      // Erst nach dem ganzen Tausch melden (Stellan, Charm of Balance, The Stormblade: „affected by an opponent's card or effect").
+      for (const w of [wa, wb]) if (w.kind === 'hero' || w.wirt) await engine.meldeHeldHpGesetzt(w.wirt || w.hero, { sourceOwner: pi, source: ctx.card });
       const nameA = wa.kind === 'hero' ? wa.hero.name : wa.inst.name;
       const nameB = wb.kind === 'hero' ? wb.hero.name : wb.inst.name;
       engine.log('voodoo_curse', {

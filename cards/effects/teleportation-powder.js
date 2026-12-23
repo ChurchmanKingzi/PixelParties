@@ -238,6 +238,12 @@ module.exports = {
     // Blessing of the Sun: der Held geht, seine Abilities bleiben in den Ability Zones liegen — bei der Rückkehr stehen sie noch da.
     const abilitiesBleiben = await engine.blessingFuerHeld(oi, hi, { sourceName: CARD_NAME, sourceOwner: pi });
 
+    // „removed from the game" ist ein Abgang vom Brett: Spirit of the Shattered Trident darf die Artefakte retten (eine Frage für alle), bevor eingesammelt wird
+    const angelegt = engine.cardInstances.filter(c => c.zone === 'support' && c.heroIdx === hi && engine.physicalSide(c) === oi && !c.faceDown && !istCreature(engine, c));
+    await engine.gemeinsamerAbgang(angelegt, async () => {
+      for (const inst of angelegt) await engine.sonderwegHeimgeholt(inst, { toZone: 'removed', source: { name: CARD_NAME, owner: pi }, sourceOwner: pi });
+    });
+
     // ── Alles einsammeln, was mitgeht ───────────────────────────────
     const auftrag = {
       besitzer: oi,

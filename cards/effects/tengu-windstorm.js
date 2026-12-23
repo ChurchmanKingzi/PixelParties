@@ -244,6 +244,16 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
   const fromHeroIdx = inst.heroIdx;
   const fromZoneSlot = inst.zoneSlot;
   const istToken = engine.isTokenCard(inst);   // Z5 (A06-23)
+  // Spirit of the Shattered Trident: „moved from the board to anywhere except your hand" gilt auch fürs Deck. Bezahlt → die Karte geht auf die Hand statt ins Deck; abgelehnt → `onCardLeaveZone` fragt nicht noch einmal.
+  if (fromZone === 'support' && !istToken) {
+    await engine._abgangErsatzFenster(inst, { fromZone, fromOwner: engine.physicalSide(inst), fromHeroIdx, fromZoneSlot, toZone: 'deck', toOwner: owner, source: sourceName ? { name: sourceName, owner: opts.sourceOwner } : null, sourceOwner: opts.sourceOwner });
+    if (inst._returnToHand && !inst._returnToHandBesitzer) {
+      await engine.actionMoveCard(inst, 'hand', -1, -1, { source: { name: sourceName, owner: opts.sourceOwner }, sourceOwner: opts.sourceOwner });
+      delete inst._returnToHand; engine._ersatzFensterEnde(inst);
+      engine.sync();
+      return true;
+    }
+  }
   // ★ 16.12.2026 (Homecoming): auch dieser Sonderweg verlässt das Brett — das Hand-Fenster „Kreatur verlässt das Brett" öffnet VOR dem Flug. Wird die Karte heimgeholt, fliegt sie auf ihren Handplatz
   // und landet in der Hand des Besitzers statt im Deck.
   if (fromZone === 'support') {

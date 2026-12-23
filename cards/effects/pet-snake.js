@@ -11,9 +11,10 @@
 //      has curable Poison and the once-per-turn token
 //      `pet-snake-alt:<pi>` is unclaimed, this
 //      creature plays as an additional Action
-//      (no Main/Action-Phase cost). The onPlay
-//      hook prompts for which poisoned Hero to
-//      cure as the payment, then claims HOPT.
+//      (no Main/Action-Phase cost). `beforeSummon`
+//      (run BEFORE the reaction window, see
+//      `kostenVorFenster`) asks which poisoned Hero
+//      to cure as the payment, then claims HOPT.
 //      A Hero the cure would bounce off (Resistance
 //      with blocks left, Golden Apple/Charme/Tree,
 //      effect immunity, Curse of Aging) is no way
@@ -68,15 +69,79 @@ function zahlbareHelden(gs, pi, engine, inst = null) {
   return liste;
 }
 
+/** Ziele des Effekts [B]: jedes vergiftete Ziel (Heroes und offene Karten der Support Zones), beide Seiten. */
+function vergifteteZiele(engine) {
+  const targets = [];
+  for (let p = 0; p < engine.playerCount(); p++) {
+    const ps = engine.gs.players[p];
+    if (!ps) continue;
+    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
+      const h = ps.heroes[hi];
+      if (!h?.name || h.hp <= 0) continue;
+      if (!h.statuses?.poisoned) continue;
+      targets.push({
+        id: `hero-${p}-${hi}`, type: 'hero',
+        owner: p, heroIdx: hi, cardName: h.name,
+      });
+    }
+  }
+  for (const inst of engine.cardInstances) {
+    if (inst.zone !== 'support' || inst.faceDown) continue;
+    if (!inst.counters?.poisoned) continue;
+    targets.push({
+      id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
+      type: 'equip',
+      owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
+      cardName: inst.name, cardInstance: inst,
+    });
+  }
+  return targets;
+}
+
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 
 /** Bezahlungsquellen der Action Phase, bei denen die Heilung NICHT anfällt, außer der Spieler wählt sie (Zusatzaktion). */
 const OHNE_KOSTEN_QUELLEN = new Set(['haupt', 'bonus', 'gewaehrung']);
 
+/** „heal a Poisoned Hero from its Poison to summon this Creature": der Preis der eigenen Zusatzaktion. `false` = abgebrochen oder nicht geheilt (nichts beschworen). */
+async function heileAlsKosten(ctx) {
+  const engine = ctx._engine;
+  const gs = engine.gs;
+  const pi = ctx.cardOwner;
+  if (gs.hoptUsed?.[`pet-snake-alt:${pi}`] === gs.turn) return false;
+  // W16d (A09-16) + Ruling 2.12.2026: jeder vergiftete Held mit heilbarem Gift, an dem die Heilung nicht abprallt (beide Seiten).
+  const helden = zahlbareHelden(gs, pi, engine, ctx.card);
+  if (helden.length === 0) return false;
+  const picked = await engine.promptEffectTarget(pi, helden, {
+    title: 'Pet Snake',
+    description: 'Heal a Poisoned Hero to summon Pet Snake as an additional Action.',
+    confirmLabel: '🐍 Cure & Summon!',
+    confirmClass: 'btn-success',
+    cancellable: true,
+    maxTotal: 1,
+    petSnakeKosten: true,   // CPU (`cpuResponse`): eigener Held vor gegnerischem
+    petSnakeSpieler: pi,
+  });
+  const chosen = helden.find(t => t.id === picked?.[0]);
+  if (!chosen) return false;
+  const seite = chosen.owner;
+  const ziel = gs.players[seite]?.heroes?.[chosen.heroIdx];
+  engine._broadcastEvent('play_zone_animation', { type: 'heal_sparkle', owner: seite, heroIdx: chosen.heroIdx, zoneSlot: -1 });
+  await engine._delay(400);
+  // Engine-direkt (1.12.2026): Quelle angeben — Seite, Karte, Instanz (Tor in `removeHeroStatus` gegen den Kontroll-Schutz).
+  await engine.removeHeroStatus(seite, chosen.heroIdx, 'poisoned', { sourceOwner: pi, source: 'Pet Snake', _wInst: ctx.card?.id });
+  engine.sync();
+  if (ziel?.statuses?.poisoned) return false;   // W16d (A09-16): nur eine gelungene Heilung bezahlt
+  engine.claimHOPT('pet-snake-alt', pi);
+  engine.log('pet_snake_alt_summon', { player: gs.players[pi].username, cured: ziel?.name });
+  return true;
+}
+
 module.exports = {
   moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   // ★ Spielgestalter 14.12.2026: das Heil-Angebot bleibt auch als erste Aktion der Action Phase (`beforeSummon`).
   freiwilligeZusatzaktion: true,
+  kostenVorFenster: true,   // W4b: der Preis fällt vor dem Reaktionsfenster und bleibt bezahlt, wenn die Beschwörung negiert wird
 
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -111,19 +176,19 @@ module.exports = {
 
   /**
    * ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion
-   * der Action Phase nimmt die Beschwörung die Hauptaktion („Hauptaktion zuerst", `ctx.isInherentAction` falsch) — früher heilte `onPlay`
+   * der Action Phase nimmt die Beschwörung die Hauptaktion („Hauptaktion zuerst", `ctx.isInherentAction` falsch) — früher heilte die Karte
    * dann trotzdem und die Heilung bezahlte nichts. Jetzt fragt Pet Snake dort: „Ja" = Gift heilen, die Hauptaktion bleibt frei
    * (`freiwilligeZusatzaktion`); „Nein" = normale Beschwörung ohne Heilung. Bezahlt in der Action Phase eine Gewährung/Bonusaktion oder
-   * sperrt Duigno Zusatzaktionen, entfällt die Heilung ohne Frage (Marke `_petSnakeOhneKosten`, von `onPlay` gelesen). Außerhalb der Action
-   * Phase bleibt alles wie bisher.
+   * sperrt Duigno Zusatzaktionen, entfällt die Heilung ohne Frage.
    */
   async beforeSummon(ctx) {
     const engine = ctx._engine;
     const gs = engine.gs;
     const pi = ctx.cardOwner;
     const ps = gs.players[pi];
-    if (ps) delete ps._petSnakeOhneKosten;
-    if (!ps || ctx.isInherentAction || ctx._isNormalSummon !== true || gs.currentPhase !== 3) return true;
+    if (!ps || ctx._isNormalSummon !== true) return true;
+    if (ctx.isInherentAction) return await heileAlsKosten(ctx);
+    if (gs.currentPhase !== 3) return true;
     const b = engine.spielBezahlung?.(pi, 'Pet Snake');
     if (!b || !OHNE_KOSTEN_QUELLEN.has(b.quelle)) return true;
     if (gs.hoptUsed?.[`pet-snake-alt:${pi}`] === gs.turn) return true;
@@ -138,48 +203,24 @@ module.exports = {
         kosten: { art: 'status', wirkung: 'heilen', eigen: ziele.some(t => t.owner === pi) },
       });
       if (ja) {
-        gs._summonModeUpgradedToInherent = pi;   // server.js gibt die Hauptaktion zurück; `onPlay` heilt wie gewohnt
-        return true;
+        if (!(await heileAlsKosten(ctx))) return false;
+        gs._summonModeUpgradedToInherent = pi;   // server.js gibt die Hauptaktion zurück
       }
     }
-    ps._petSnakeOhneKosten = gs.turn;
     return true;
   },
 
   // [B] On-board active effect.
   creatureEffect: true,
-  canActivateCreatureEffect() { return true; },
+  canActivateCreatureEffect: (ctx) => vergifteteZiele(ctx._engine).length > 0,
+  blindedEigeneZiele: ({ engine, pi }) => vergifteteZiele(engine).some(t => engine.zielSeite(t) === pi),   // geblendet: nur eigene Ziele
 
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
-    const gs = engine.gs;
     const pi = ctx.cardOwner;
 
     // Every Poisoned target on the board, either side.
-    const targets = [];
-    for (let p = 0; p < engine.playerCount(); p++) {
-      const ps = gs.players[p];
-      if (!ps) continue;
-      for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-        const h = ps.heroes[hi];
-        if (!h?.name || h.hp <= 0) continue;
-        if (!h.statuses?.poisoned) continue;
-        targets.push({
-          id: `hero-${p}-${hi}`, type: 'hero',
-          owner: p, heroIdx: hi, cardName: h.name,
-        });
-      }
-    }
-    for (const inst of engine.cardInstances) {
-      if (inst.zone !== 'support' || inst.faceDown) continue;
-      if (!inst.counters?.poisoned) continue;
-      targets.push({
-        id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
-        type: 'equip',
-        owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
-        cardName: inst.name, cardInstance: inst,
-      });
-    }
+    const targets = vergifteteZiele(engine);
 
     if (targets.length === 0) return false;
 
@@ -216,66 +257,4 @@ module.exports = {
     return true;
   },
 
-  hooks: {
-    // [A] continued — pay the poison-cleanse cost when the alt-summon fires.
-    onPlay: async (ctx) => {
-      const engine = ctx._engine;
-      const gs = engine.gs;
-      const pi = ctx.cardOwner;
-      const ps = gs.players[pi];
-      if (!ps) return;
-
-      // Nur die Spieler-Beschwoerung aus der Hand zahlt die Heilung ("to summon this Creature as an
-      // additional Action"): per Effekt beschworen/platziert (Barker, Tamed Hell Fox, Living Illusion …)
-      // kostet nichts und stempelt den Alt-Beschwoerungs-Zaehler nicht.
-      if (!ctx._isNormalSummon) return;
-      // Action Phase: die Hauptaktion/eine Gewährung hat bezahlt und „Zusatzaktion" wurde nicht gewählt (`beforeSummon`) — keine Heilung.
-      if (ps._petSnakeOhneKosten === gs.turn) { delete ps._petSnakeOhneKosten; return; }
-
-      // Only fire the alt path on the fresh cast from hand. Skip if:
-      //   • HOPT already claimed this turn.
-      //   • No Hero (either side) can be cured any more (could've changed mid-chain).
-      if (gs.hoptUsed?.[`pet-snake-alt:${pi}`] === gs.turn) return;
-
-      // W16d (A09-16) + Ruling 2.12.2026: jeder vergiftete Held mit heilbarem Gift, an dem die Heilung nicht abprallt (beide Seiten).
-      const poisonedHeroes = zahlbareHelden(gs, pi, engine, ctx.card);
-      if (poisonedHeroes.length === 0) return;
-
-      const picked = await engine.promptEffectTarget(pi, poisonedHeroes, {
-        title: 'Pet Snake',
-        description: 'Heal a Poisoned Hero to complete this free summon.',
-        confirmLabel: '🐍 Cure & Summon!',
-        confirmClass: 'btn-success',
-        cancellable: false,
-        maxTotal: 1,
-        petSnakeKosten: true,   // CPU (`cpuResponse`): eigener Held vor gegnerischem
-        petSnakeSpieler: pi,
-      });
-      if (!picked || picked.length === 0) return;
-      const chosen = poisonedHeroes.find(t => t.id === picked[0]);
-      if (!chosen) return;
-
-      const seite = chosen.owner;
-      const ziel = gs.players[seite]?.heroes?.[chosen.heroIdx];
-      engine._broadcastEvent('play_zone_animation', {
-        type: 'heal_sparkle', owner: seite, heroIdx: chosen.heroIdx, zoneSlot: -1,
-      });
-      await engine._delay(400);
-
-      // Engine-direkt (1.12.2026): Quelle angeben — Seite, Karte, Instanz (Tor in `removeHeroStatus` gegen den Kontroll-Schutz).
-      // Die Probe davor (synchron, ohne Verbrauch) deckt, was `removeHeroStatus` selbst nicht fragt (Effekt-Immunität, Resistance),
-      // falls sich die Lage seit dem Angebot geändert hat.
-      if (!giftHeilbar(engine, pi, seite, chosen.heroIdx, ziel, ctx.card)) { engine.sync(); return; }
-      await engine.removeHeroStatus(seite, chosen.heroIdx, 'poisoned', { sourceOwner: pi, source: 'Pet Snake', _wInst: ctx.card?.id });
-      // W16d (A09-16): nur wenn die Heilung wirklich gelang, sind die Kosten bezahlt (sonst kein Einmal-pro-Zug-Stempel).
-      if (ziel?.statuses?.poisoned) { engine.sync(); return; }
-      engine.claimHOPT('pet-snake-alt', pi);
-
-      engine.log('pet_snake_alt_summon', {
-        player: ps.username,
-        cured: ziel?.name,
-      });
-      engine.sync();
-    },
-  },
 };

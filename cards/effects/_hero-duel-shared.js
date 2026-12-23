@@ -103,7 +103,7 @@ async function duell(engine, cfg) {
     const h = held(engine, x);
     if (!h) return false;
     const w = engine.laufenderWurf(x.side, x.heroIdx);
-    return engine.heldWuerfeDiesenZug(h) === 0 && !(w && w.andere > 0);
+    return engine.heldWuerfeVorLaufender(h) === 0 && !(w && w.andere > 0);
   };
   const ersterA = ersterFrei(a), ersterB = ersterFrei(b);
   const schlag = (x, erster, fn) => engine.mitAlsArtWurf({ name, pi: x.controller, heroIdx: x.heroIdx, heroOwner: x.side, erster }, fn);

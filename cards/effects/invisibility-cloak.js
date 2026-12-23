@@ -43,6 +43,7 @@ module.exports = {
   isPostTargetReaction: true,
   // Spielgestalter 16.12.2026: Auslöser ist das WÄHLEN eines Ziels („is chosen by …“) — Schläge ohne Zielwahl (Duel) bieten diese Reaktion nicht an.
   reagiertAufWahl: true,
+  postTargetKreaturWahl: true,   // „a target you control“: auch eine Creature aus der allgemeinen Zielwahl (Spielgestalter 23.12.2026)
 
   /**
    * Post-target condition:

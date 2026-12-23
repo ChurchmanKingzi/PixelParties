@@ -102,7 +102,7 @@ function hasValidReplacement(engine, ps, pi, inst) {
 
 function getValidBounceTargets(engine, pi) {
   const ps = engine.gs.players[pi];
-  if (!ps) return [];
+  if (!ps || engine.handZugangGesperrt(pi)) return [];   // „cannot … add cards to your hand": die Creature käme nicht auf die Hand
   // W20b (Al, 20.10.2026: Opfer-Zonen-Regel für jede Beschwörung/Platzierung, die über das Entfernen EINER Karte eine Zone freimacht):
   // der Ersatz kommt in die Zone der Kreatur - nur Zonen, die ihre Rückgabe leert (kein Alice-Stapel; „1 pro Spiel" nicht für ein Fizzle verbrennen).
   return getOwnControlledCreatureInsts(engine, pi)

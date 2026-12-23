@@ -196,6 +196,130 @@ const SZENEN = {
       r.push([k, zahl(g, /Reverse Trap/), g.hp(1, 0) < 400, g.ps[0].hand.includes(MP)]); }
     return r;
   },
+  // Rocky Slime: die gesenkte Kopie bleibt in jeder Zone gesenkt (Hand, Ablage, Deck, Gelöscht, Brett), die ungesenkte Kopie nie
+  marke: async () => {
+    const r = {}, X = 'Hammer Skeleton', neu = async () => { const g = await game({ hand: ['Rocky Slime', X, X], heroes: [{ abil: [SM] }, { abil: [DM] }] }, {}, { phase: 3 }); g.on(/Rocky Slime/, ['hand-0-1'], { kind: 'target' }); await g.play(0, 'Rocky Slime', { hero: 0 }); return g; };
+    const cd = g => g.e._getCardDB()[X];
+    const lage = g => { g.e.sync(); const ps = g.ps[0]; return { hand: ps.hand.map((n, i) => (n === X ? g.e.effectiveCardLevel(cd(g), 0, { handIdx: i }) : null)).filter(v => v != null),
+      brett: g.e.cardInstances.filter(c => c.name === X && c.zone === 'support').map(c => g.e.kreaturLevelJetzt(c)),
+      ...Object.fromEntries([['deck', 'mainDeck'], ['discard', 'discardPile'], ['deleted', 'deletedPile']].filter(([, f]) => ps[f].includes(X)).map(([z]) => [z, g.e.effectiveCardLevel(cd(g), 0, { pileSide: z })])) }; };
+    const raus = async (g, i, ziel) => { const n = g.ps[0].hand.splice(i, 1)[0]; const c = g.e.cardInstances.find(q => q.zone === 'hand' && q.name === n && q.owner === 0); if (c) g.e._untrackCard(c.id); g.ps[0][ziel].push(n); g.e.sync(); };
+    { const g = await neu(); r.start = lage(g);
+      await raus(g, 1, 'discardPile'); r.gesenkteWeg = lage(g); await raus(g, g.ps[0].hand.indexOf(X), 'discardPile'); r.beideAblage = lage(g);
+      await g.run(g.e.addCardFromDiscardToHand(0, X, 0, { source: 'Test' })); r.zurueck = lage(g);
+      await raus(g, g.ps[0].hand.indexOf(X), 'deletedPile'); r.geloescht = lage(g); }
+    for (const n of [0, 1]) { const g = await neu(); await raus(g, n, 'mainDeck'); g.e.shuffleDeck(0); r['deck' + n] = lage(g);
+      await g.run(g.e.actionAddCardFromDeckToHand(0, X, { source: 'Test' })); r['gesucht' + n] = lage(g); }
+    { const g = await neu(); await raus(g, 0, 'mainDeck'); await raus(g, 0, 'mainDeck'); g.ps[0].mainDeck.splice(0, 99, X, X); g.e.sync(); const werte = [];
+      for (let i = 0; i < 12; i++) { await g.run(g.e.actionDrawCards(0, 1)); werte.push(lage(g).hand[0]); await raus(g, 0, 'mainDeck'); g.e.shuffleDeck(0); } r.ziehenGemischt = [...new Set(werte)].sort(); r.summe = ['hand', 'md', 'dp', 'xp'].flatMap(k => g.gs._stufenMarken.namen[X].p[0][k]).filter(v => v === -1).length; }
+    { const g = await neu(), ps = g.ps[0], h = ps.hand.slice(), plan = h.map((_, i) => i).reverse(), off = { ...ps._handLevelOffsets };   // Hand umsortieren wie `reorder_hand`
+      ps._handLevelOffsets = Object.fromEntries(plan.map((alt, neuer) => [neuer, off[alt]]).filter(([, v]) => v)); require('../cards/effects/_stufenmarken').umsortieren(g.e, 0, plan); ps.hand = plan.map(i => h[i]); r.umsortiert = lage(g); }
+    // Beschwören (ohne Summoning Magic geht nur die gesenkte), Tod, Rückkehr auf die Hand, Diebstahl
+    { const g = await neu(); await raus(g, 0, 'deletedPile'); r.nur = lage(g); await g.end(); await g.end(); await g.phase(3); r.gespielt = await g.play(0, X, { hero: 1 }); r.beschworen = lage(g);
+      const inst = g.e.cardInstances.find(c => c.name === X && c.zone === 'support'); await g.run(g.e.actionDestroyCard({ name: 'Test', owner: 1 }, inst)); await g.settle(); r.gestorben = lage(g); }
+    { const g = await neu(); await raus(g, 0, 'deletedPile'); await g.end(); await g.end(); await g.phase(3); await g.play(0, X, { hero: 1 }); const inst = g.e.cardInstances.find(c => c.name === X && c.zone === 'support');
+      await g.run(require('../cards/effects/_deepsea-shared').returnSupportCreatureToHand(g.e, inst, 'Test', { sourceOwner: 0 })); r.aufDieHand = lage(g); }
+    { const g = await neu(); await raus(g, 0, 'deletedPile');
+      await g.run(g.e.actionStealFromHand(1, 0, { count: 9, source: 'Test' }).catch(e => { r.dieb = String(e).slice(0, 80); })); g.e.sync(); const ps = g.ps[1]; r.gestohlen = ps.hand.map((n, k) => (n === X ? g.e.effectiveCardLevel(cd(g), 1, { handIdx: k }) : null)).filter(v => v != null); }
+    return r;
+  },
+  // Lizbeth: eigene und geliehene Ability teilen eine Aktivierung, die höchste Stufe hat Vorrang
+  leihStufe: async () => {
+    const r = [], L = 'Lizbeth, the Reaper of the Light', n = (a, k) => (k ? [Array(k).fill(a)] : []);
+    const mk = (a, eig, gel, o = {}) => game({ hand: o.hand, deck: o.deck, potions: o.potions, heroes: [{ name: L, hp: o.hp, abil: [...n(a, eig), ...(o.eigen || [])] }, { sup: o.sup0 || [] }], gold: 20 }, { heroes: [{ abil: [...n(a, gel), ...(o.gegner || [])] }, { sup: o.sup1 || [] }] }, { phase: o.phase || 2 });
+    for (const [e, f] of [[1, 3], [3, 1], [1, 0], [0, 2]]) {
+      { const g = await mk('Cannibalism', e, f, { hp: 100, sup0: ['Barkeeper', 'Bird'] }); for (const s of [0, 1]) await g.run(g.e.actionDestroyCard({ name: 'x', owner: 0, controller: 0 }, g.inst(0, 1, s))); r.push(['Cannibalism', e, f, g.hp(0, 0) - 100]); }
+      { const g = await mk('Creativity', e, f, { hand: ['Fighting', 'Toughness', 'Trade'], deck: Array(9).fill(BIRD) }); g.ps[0].hand = ['Fighting']; g.e._trackCard('Fighting', 0, 'hand', -1, -1); await g.play(0, 'Fighting', { hero: 0 }); r.push(['Creativity', e, f, g.ps[0].hand.length]); }
+      { const g = await mk('Resistance', e, f); const z = []; for (const s of ['burned', 'poisoned', 'burned', 'poisoned']) { await g.run(g.e.addHeroStatus(0, 0, s, { appliedBy: 1 })); z.push(!!g.ps[0].heroes[0].statuses[s]); } r.push(['Resistance', e, f, z]); }
+    }
+    return r;
+  },
+  // Hunting, Learning und Biomancy: ebenso
+  leihStufe2: async () => {
+    const r = [], L = 'Lizbeth, the Reaper of the Light', n = (a, k) => (k ? [Array(k).fill(a)] : []);
+    for (const [e, f] of [[1, 3], [3, 1], [1, 0]]) {
+      { const g = await game({ hand: ['Burning Finger'], heroes: [{ name: L, abil: [...n('Hunting', e), DM] }] }, { heroes: [{ abil: n('Hunting', f) }, { sup: ['Barkeeper'] }] }, { phase: 3 }); g.on(/Burning/, ['equip-1-1-0'], { kind: 'target' }); g.on(/Hunting/, 'yes', { always: true }); await g.play(0, 'Burning Finger', { hero: 0 }); r.push(['Hunting', e, f, zahl(g, /Hunting/), g.ps[0].hand, g.sup(0)[0]]); }
+      { const g = await game({ hand: ['Burning Finger', 'Fire Bolts'], heroes: [{ name: L, abil: [...n('Learning', e), DM] }] }, { heroes: [{ abil: n('Learning', f) }] }, { phase: 3 }); g.on(/Burning/, ['hero-1-0'], { kind: 'target' }); g.on(/Learning/, { cancelled: true }, { always: true }); await g.play(0, 'Burning Finger', { hero: 0 }); r.push(['Learning', e, f, zahl(g, /Learning/)]); }
+      { const g = await game({ hand: ['Elixir of Quickness'], heroes: [{ name: L, abil: n('Biomancy', e) }] }, { heroes: [{ abil: n('Biomancy', f) }] }, { phase: 2 }); g.on(/Biomancy/, 'yes', { always: true }); await g.play(0, 'Elixir of Quickness'); r.push(['Biomancy', e, f, zahl(g, /Biomancy/), g.sup(0)[0], g.inst(0, 0, 0)?.counters?.maxHp]); }
+    }
+    return r;
+  },
+  // Lizbeth: Friendship — geliehene Stufe 1 sperrt weitere Support Magic Spells; mit eigener gibt es zusammen eine Zusatzaktion, die höhere Stufe zählt
+  leihFreundschaft: async () => {
+    const r = [], L = 'Lizbeth, the Reaper of the Light', n = (a, k) => (k ? [Array(k).fill(a)] : []);
+    for (const [e, f] of [[0, 1], [1, 0], [0, 2], [1, 3], [3, 1], [2, 1], [1, 2]]) {
+      const g = await game({ hand: ['Heal', 'Heal', 'Heal'], deck: Array(9).fill(BIRD), heroes: [{ name: L, hp: 100, abil: [...n('Friendship', e), SU] }] }, { heroes: [{ abil: n('Friendship', f) }] }, { phase: 5, active: 1 });
+      await g.end(); await g.phase(2); g.ps[0].hand = ['Heal', 'Heal', 'Heal']; g.e.sync(); g.on(/Heal/, ['hero-0-0'], { kind: 'target', always: true });
+      const z = []; for (const ph of [2, 2, 3]) { if (g.gs.currentPhase !== ph) await g.phase(ph); const v = g.ps[0].hand.length; const ok = await g.play(0, 'Heal', { hero: 0 }); z.push([ok, g.ps[0].hand.length - v, g.gs.currentPhase]); }
+      r.push([e, f, z]); }
+    return r;
+  },
+  // Bulwark Snake: weder Negation (Bamboo Shield, Castling, Escape Device, Damage Immune, Storm Piano …) noch Senkung (Tempeste, Dichotomy, Spectral Armor, Cloudy) hält die 80 Schaden auf
+  bollwerkNegation: async () => {
+    const r = [], X = 'Bulwark Snake';
+    for (const [was, geg, extra] of [['nichts', {}, {}], ['Strong Shield', { hand: ['Strong Shield'] }, {}], ['Bamboo Shield', { hand: ['Bamboo Shield'] }, {}], ['Castling', { hand: ['Pawn of Kings [B]'] }, { dazu: ['Castling'], frage: /Castling/ }], ['Future Tech Escape Device', { hand: ['Future Tech Escape Device'], discard: x3('Future Tech Escape Device') }, {}], ['Spectral Armor', { hand: ['Spectral Armor'] }, {}], ['Cloud in a Bottle', { hand: ['Cloud in a Bottle'] }, {}],
+      ['Storm Piano', {}, { st: { damage_proof: { appliedTurn: 1 } } }], ['Tempeste', {}, { zwei: 'Tempeste, the Weather Fairy' }], ['Dichotomy', {}, { dazu: ['Dichotomy of Luna and Tempeste'], st: { burned: { appliedTurn: 1, appliedBy: 0, permanent: true } } }], ['Immun', {}, { buffs: { x: { damageMultiplier: 0 } } }], ['Cloudy', {}, { buffs: { cloudy: { damageMultiplier: 0.5 } } }]]) { const z = [];
+      for (const sup of [[X], []]) { const g = await game({ hand: ['Fireball'], heroes: [{ abil: [DM] }] }, { gold: 60, ...geg, heroes: [{ name: extra.name, abil: [SU, extra.dazu ? SM : DM, MA], st: extra.st, sup: [...sup, ...(extra.dazu || [])] }, extra.zwei ? { name: extra.zwei } : {}] }, { phase: 3 }); if (extra.buffs) g.ps[1].heroes[0].buffs = extra.buffs;
+        const v = g.hp(1, 0); g.on(/^Fireball/, ['hero-1-0'], { p: 0, kind: 'target', always: true }); if (geg.hand) g.on(extra.frage || new RegExp(geg.hand[0]), 'yes', { p: 1 }); await g.play(0, 'Fireball', { hero: 0 }); z.push(geg.hand ? zahl(g, extra.frage || new RegExp(geg.hand[0])) > 0 : null, v - g.hp(1, 0)); } r.push([was, ...z]); }
+    return r;
+  },
+  // Off Duty gegen Boulder in a Bottle: der Boulder wird ins Potion Deck gemischt
+  offDutyBoulder: async () => {
+    const B = 'Boulder in a Bottle', g = await game({ hand: [B] }, { hand: ['Off Duty'], heroes: [{ abil: [DE] }] }, { phase: 2 }); const v = g.ps[0].potionDeck.length;
+    g.on(/Boulder/, 'hero-1-0', { kind: 'target' }); g.on(/Off Duty/, 'yes', { p: 1 }); await g.play(0, B); return [zahl(g, /Off Duty/), g.sup(1)[0], g.ps[0].potionDeck.length - v, g.ps[0].potionDeck.includes(B), g.ps[0].mainDeck.includes(B), g.ps[0].deletedPile, gesamt(g, B)];
+  },
+  // Swagdri: jedes Debt-O-Tron vom Coolness Stack braucht weiter weniger als 0 Gold und kostet eine Handkarte (gelöscht)
+  swagdriDebt: async () => {
+    const r = [];
+    for (const m of ['Backup Duplicator', 'Loan Shredder', 'Missing Parts', 'Money Printer', 'Scrap Plow']) { const D = 'Debt-O-Tron Model ' + m, z = [];
+      for (const [gold, hand] of [[-5, [BIRD, 'Heal']], [-5, []], [3, [BIRD]]]) { const g = await game({ heroes: [{ sup: ['Swagdri, Forger of Coolness'] }] }, {}, { phase: 2 }); g.ps[0].coolnessStack = [D]; g.ps[0].gold = gold; g.ps[0].hand = hand.slice(); g.e.sync();
+        z.push([gold, hand.length, await g.creature(0, 0, 0), g.ps[0].hand.length, g.ps[0].deletedPile, g.ps[0].supportZones.flat(2).includes(D), g.ps[0].gold]); } r.push([m, z]); }
+    return r;
+  },
+  // Rocky Slime × Deepsea Encounter: die Ersatz-Creature bekommt die Senkung (auch auf Level 0), dauerhaft; Chaorc Interception und Invisibility Cloak werden auch bei allgemeiner Zielwahl angeboten
+  marke2: async () => {
+    const r = {}, R = 'Rocky Slime', DEE = 'Deepsea Encounter', cd = (g, n) => g.e._getCardDB()[n];
+    for (const [ers, wahl] of [['Barkeeper', 'Ersatz Stufe'], ['Front Soldier', 'Ersatz']]) {
+      const g = await game({ hand: [R], heroes: [{ abil: [SM] }] }, { hand: [DEE, ers], heroes: [{ abil: [SM, MA, DM], sup: ['Hammer Skeleton'] }] }, { phase: 3 });
+      g.on(/Rocky Slime/, ['equip-1-0-0'], { p: 0, kind: 'target' }); g.on(/Deepsea Encounter/, 'yes', { p: 1, kind: 'confirm' }); await g.play(0, R, { hero: 0 });
+      const inst = g.inst(1, 0, 0), z = [zahl(g, /Deepsea Encounter/) > 0, cd(g, ers).level, g.sup(1)[0], inst && g.e.kreaturLevelJetzt(inst), inst?.counters?.level]; const hand = g.ps[1].hand.map((n, i) => [n, g.e.effectiveCardLevel(cd(g, n), 1, { handIdx: i })]);
+      if (inst) await g.run(g.e.actionDestroyCard({ name: 'Test', owner: 0 }, inst)); await g.settle(); r[wahl + ' ' + ers] = [...z, hand, g.ps[1].discardPile, g.ps[1].discardPile.includes(ers) && g.e.effectiveCardLevel(cd(g, ers), 1, { pileSide: 'discard' })]; }
+    for (const [k, mein] of [['Chaorc Interception', R], ['Chaorc Interception', 'Sun Beam'], [CLOAK, R], [CLOAK, 'Sun Beam'], [CLOAK, 'Goldify']]) {
+      const g = await game({ hand: [mein], heroes: [{ abil: [SM, DM, DE] }] }, { hand: [k], gold: 40, heroes: [{ abil: [SM, MA, DM], sup: ['Hammer Skeleton', 'Chaorc Rider Warg'] }] }, { phase: 3 });
+      g.on(new RegExp(mein), ['equip-1-0-0'], { p: 0, kind: 'target' }); g.on(new RegExp(k), 'yes', { p: 1, kind: 'confirm' }); await g.play(0, mein, { hero: 0 }); const i = g.inst(1, 0, 0); r[k + ' / ' + mein] = [zahl(g, new RegExp(k)) > 0, g.sup(1)[0], i && g.e.kreaturLevelJetzt(i), g.ps[1].hand]; }
+    return r;
+  },
+  // Reaction-Spells aus der Hand zählen als „Spells played this turn" (Teleportal, True Form, Eraser Beam, Teleport, Begin the Race!, Cheering Rabbit) — genau einmal
+  reaktionZaehlt: async () => {
+    const r = [], DI = 'Demonic Invasion';
+    for (const mit of [false, true]) for (const k of ['Teleportal', 'Eraser Beam', 'Teleport']) {
+      const g = await game({ hand: [BIRD, ...(mit ? [DI] : []), k], deck: Array(9).fill('Barkeeper'), heroes: [{ abil: [SM, DM, MA] }, { abil: [MA, DM, SM] }] }, {}, { phase: 3 });
+      g.gs._beschworenDiesenZug = { turn: g.gs.turn, n: 2 }; if (mit) { g.on(/Demonic Invasion/, 'yes', { p: 0, kind: 'confirm' }); g.on(/Demonic Invasion/, ['hero-1-1'], { p: 0, kind: 'target' }); }
+      await g.play(0, BIRD, { hero: 0 }); const n = [g.ps[0].spellsPlayedThisTurn || 0, g.hp(1, 1)]; if (g.gs.currentPhase > 3) { g.gs.currentPhase = 4; } const ph = g.gs.currentPhase; const ok = await g.play(0, k, { hero: 1 }); r.push([mit, k, ...n, ph, ok, g.gs.currentPhase]); }
+    for (const [zug, sup] of [[0, []], [0, ['Cheering Rabbit']], [1, ['Cheering Rabbit']]]) {
+      const g = await game({ hand: [DI, ...(zug ? [] : [BIRD])], heroes: [{ abil: [DM, SM, MA], sup }] }, { hand: zug ? [BIRD] : [], heroes: [{ abil: [SM] }] }, { phase: 3, active: zug }); g.gs._beschworenDiesenZug = { turn: g.gs.turn, n: 2 }; g.on(/Demonic Invasion/, 'yes', { p: 0, kind: 'confirm' }); g.on(/Demonic Invasion/, ['hero-1-1'], { p: 0, kind: 'target' });
+      await g.play(zug, BIRD, { hero: 0, slot: 1 }); r.push(['Rabbit', zug, sup.length, 400 - g.hp(1, 1), g.ps[0].spellsPlayedThisTurn || 0]); }
+    // Unguarded Gate mitten in der ersten Fireball: Fireball bleibt der erste Spell des Hero (150 + 50), auch Teleportal bleibt der erste des Zuges
+    for (const rx of [false, true]) { const g = await game({ hand: ['Fireball', 'Unguarded Gate'], heroes: [{ sup: rx ? ['Cheering Rabbit'] : [], abil: [DM, MA, SM] }] }, { hand: [MP], heroes: [{ abil: [DE] }] }, { phase: 3 }); g.on(/Fireball/, ['hero-1-0'], { p: 0, kind: 'target' }); g.on(/Master's/, 'yes', { p: 1 }); await g.play(0, 'Fireball', { hero: 0 }); r.push(['Gate', rx, 400 - g.hp(1, 0), g.ps[0].spellsPlayedThisTurn]); }
+    return r;
+  },
+  // Spirit of the Shattered Trident: verlassen mehrere Artifacts gleichzeitig das Brett, gibt es EINE Frage, die alle rettet
+  tridentEinmal: async () => {
+    const r = [], T = 'Spirit of the Shattered Trident', drei = ['Heart of Ice', 'Diver Helmet', 'Vampiric Sword'], ab = [KF, MA, DM];
+    const lauf = async (k, o) => { const g = await game({ gold: 40, hand: [BIRD, ...(o.gegner ? [] : [k])], heroes: [{ name: o.name, hp: o.hp, abil: o.abil || ab, sup: drei, st: o.st }, { sup: [T], abil: [SU, DE] }] }, { gold: 40, hand: o.gegner ? [k] : [], heroes: [{ abil: o.gab || [DM, DE, MA] }] }, { phase: o.phase || 3, active: o.gegner ? 1 : 0 });
+      const vor = g.ps[0].hand.filter(c => c !== k).length; g.on(/Shattered Trident/, 'yes', { p: 0, kind: 'confirm', always: true }); g.on(new RegExp('^' + k), (x) => { const z = (x.validTargets || []).filter(t => !t.ineligible && t.owner === 0), eq = z.filter(t => t.type === 'equip' && t.heroIdx === 0).map(t => t.id); return eq.length ? eq.slice(0, x.config?.maxTotal || 9) : z.some(t => t.id === 'hero-0-0') ? ['hero-0-0'] : undefined; }, { kind: 'target', always: true });
+      await (o.gegner ? g.play(1, k, { hero: 0 }) : o.tu ? o.tu(g) : g.play(0, k, { hero: 0 })); await g.settle();
+      const h = g.ps[0].hand; r.push([k, g.prompts.filter(p => p.kind === 'confirm' && p.title === T).length, drei.filter(c => h.includes(c)).length, g.sup(0)[0].flat().filter(Boolean).length, h.filter(c => !drei.includes(c)).length - vor]); };
+    await lauf('Blind Destruction', { gegner: true }); await lauf('Fire Bomb', { gegner: true, phase: 2 }); await lauf('Sun Beam', { gegner: true }); await lauf('Disarm', { gegner: true, phase: 2 }); await lauf('Pressure Projectile', { gegner: true });
+    await lauf('Weapon Storm', {}); await lauf('Breaking Strike', {}); await lauf('Teleportation Powder', { gegner: true, phase: 2 });
+    await lauf('Fireball', { gegner: true, hp: 50 });
+    for (const [k, hp] of [['Weapon Absorption', 400], ['Last Second Escape', 50]]) { const g = await game({ gold: 40, hand: [BIRD, k], heroes: [{ hp, maxHp: 400, abil: ab, sup: drei }, { sup: [T], abil: [SU, DE] }] }, { hand: ['Fireball'], heroes: [{ abil: [DM] }] }, { phase: 3, active: 1 });
+      g.on(/Shattered Trident/, 'yes', { p: 0, kind: 'confirm', always: true }); g.on(/Fireball/, ['hero-0-0'], { p: 1, kind: 'target' }); g.on(new RegExp(k), 'yes', { p: 0, kind: 'confirm' }); g.on(new RegExp(k), (x) => x.validTargets.filter(t => t.type === 'equip').map(t => t.id).slice(0, x.config?.maxTotal || 9), { p: 0, kind: 'target', always: true });
+      await g.play(1, 'Fireball', { hero: 0 }); await g.settle(); r.push([k, g.prompts.filter(p => p.kind === 'confirm' && p.title === T).length, drei.filter(c => g.ps[0].hand.includes(c)).length, g.sup(0)[0].filter(Boolean).length, g.hp(0, 0)]); }
+    for (const ja of ['yes', 'no']) { const g = await game({ hand: [BIRD], heroes: [{ sup: ['Heart of Ice'] }, { sup: [T] }] }, { hand: ['Tengu Windstorm'], discard: ['Rebelliokai Terror Tengu'], heroes: [{ abil: [MA, DE, DM] }] }, { phase: 3, active: 1 }); const d = g.ps[0].mainDeck.length;
+      g.on(/Tengu/, ['equip-0-0-0'], { p: 1, kind: 'target' }); g.on(/Shattered Trident/, ja, { p: 0, kind: 'confirm', always: true }); await g.play(1, 'Tengu Windstorm', { hero: 0 }); r.push(['Tengu', ja, g.prompts.filter(p => p.kind === 'confirm' && p.title === T).length, g.ps[0].hand, g.ps[0].mainDeck.length - d, g.sup(0)[0][0]]); }
+    return r;
+  },
 };
 
 (async () => {

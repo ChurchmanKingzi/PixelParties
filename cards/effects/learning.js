@@ -587,6 +587,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
 const MARKEN_AUSSEN = ['_spellNegatedByEffect', '_negationWhole', '_spellCancelled', '_spellPlacedOnBoard', '_spellReturnToHand', '_spellFreeAction'];
 
 module.exports = {
+  geteilteLeihe: ['afterSpellResolved', 'afterSpellPrevented'],   // Lizbeth: eigene und geliehene Kopie teilen eine Aktivierung, höchste Stufe zuerst (Engine `leihStufen`)
   activeIn: ['ability'],
 
   hooks: {
@@ -658,7 +659,9 @@ module.exports = {
 
       // HOPT — per-instance (player + hero + ability slot).
       const hoptKey = learningHopt(pi, ctx.cardHeroOwner ?? pi, heroIdx, abilityZoneSlot);
-      if (gs.hoptUsed?.[hoptKey] === gs.turn) return;
+      // Je Hero zählt EIN Learning: eigenes und geliehenes (Lizbeth) liegen in verschiedenen Slots, teilen aber die Aktivierung.
+      const jeHero = hoptKey.slice(0, hoptKey.lastIndexOf(':') + 1);
+      if (Object.keys(gs.hoptUsed || {}).some(k => k.startsWith(jeHero) && gs.hoptUsed[k] === gs.turn)) return;
       // Spielgestalter-Entscheidung 18.11.2026 (Aktionssperre sperrt "as an additional Action", G-01/Cooldin): der Nachguss ist eine Zusatzaktion — unter der Aktionssperre (Overflowing Chalice,
       // Kents Negativ-Gold-Sperre, "Gather Intel" als Zusatzaktion: `areActionsBlocked`) wird er nicht angeboten; der Einmal-Stempel bleibt frei.
       if (engine.areActionsBlocked(pi)) return;

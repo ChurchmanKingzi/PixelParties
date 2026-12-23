@@ -35,6 +35,8 @@
 
 const { hasCardType } = require('./_hooks');
 const { fionaAscensionMet } = require('./_fiona-shared');
+const { searchBlocked } = require('./_search-shared');
+const { deckAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Fiona, the Empty Vessel of a Forgotten Sorceress';
 const REDUCTION = 3;
@@ -53,6 +55,9 @@ function spellsInDeck(ps, cardDB) {
   return out.sort();
 }
 
+/** Kommt gerade keine Karte aus dem Deck auf die Hand (Hand-, Such-Sperre wie Siege, Deck-Ausgangssperre)? */
+const sucheGesperrt = (engine, pi) => !!engine.gs.players[pi]?.handLocked || searchBlocked(engine, pi) || deckAusgangGesperrt(engine, pi);
+
 module.exports = {
   activeIn: ['hero'],
   heroEffect: true,
@@ -66,13 +71,13 @@ module.exports = {
     await engine.performAscensionBonus(pi, heroIdx, ['Magic Arts'], heroOwner);
   },
 
-  // Nicht aktivierbar, wenn nichts zu holen ist oder die Hand gesperrt
-  // ist — der Effekt graut dann aus statt in einen leeren Prompt zu
+  // Nicht aktivierbar, wenn nichts zu holen ist oder Hand bzw. Suche
+  // gesperrt sind — der Effekt graut dann aus statt in einen leeren Prompt zu
   // laufen. Leben/Frozen/Stunned/Negated/HOPT prueft die Engine.
   canActivateHeroEffect(ctx) {
     const engine = ctx._engine;
     const ps = engine.gs.players[ctx.cardOwner];
-    if (!ps || ps.handLocked) return false;
+    if (!ps || sucheGesperrt(engine, ctx.cardOwner)) return false;
     return spellsInDeck(ps, engine._getCardDB()).length > 0;
   },
 
@@ -85,7 +90,7 @@ module.exports = {
     // Styx 28.9.: Fiona selbst auf der Brettseite; Deck/Hand beim Kontrolleur.
     const hero    = ctx.attachedHero ?? gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[heroIdx];
     if (!hero?.name || hero.hp <= 0) return false;
-    if (!ps || ps.handLocked) return false;
+    if (!ps || sucheGesperrt(engine, pi)) return false;
 
     const cardDB = engine._getCardDB();
     const names = spellsInDeck(ps, cardDB);

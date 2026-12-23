@@ -53,18 +53,17 @@ function _zoneLeerNachRueckgabe(engine, t) {
 }
 
 /** „level … up to 1 higher than the returned Creature's". */
-function _maxStufe(engine, bouncedName) {
-  return (engine._getCardDB()[bouncedName]?.level || 0) + 1;   // stufe-ok: Kreatur (Zielwahl nur Kreaturen)
+function _maxStufe(engine, inst) {
+  return engine.kreaturLevelJetzt(inst) + 1;   // aktuelles Level der Creature (Slime-Zähler, Senkung durch Rocky Slime), solange sie noch liegt
 }
 
 /**
  * Die Ersatz-Kreaturen aus Hand und Crestinas Vorrat (12.11.: „Crestina-Karten werden immer behandelt wie echte Handkarten") — EINE Liste für Angebot und Auflösung.
  * `abgang`: die Kreatur, solange sie noch liegt. Nur, was dort wirklich liegen darf und seine Kosten/Bedingungen jetzt erfüllen kann (`ersatzErlaubt`, wie Shapeshift).
  */
-function _ersatzListe(engine, pi, bouncedName, abgang = null) {
+function _ersatzListe(engine, pi, bouncedName, abgang, maxLevel = _maxStufe(engine, abgang)) {
   const ps = engine.gs.players[pi];
   const cardDB = engine._getCardDB();
-  const maxLevel = _maxStufe(engine, bouncedName);
   const seen = new Set(), out = [];
   for (const n of [...(ps.hand || []), ...(engine.isCreationZoneUsable(pi) ? (ps.creationZone || []) : [])]) {
     if (seen.has(baseCardName(n)) || n === CARD_NAME) continue;
@@ -72,7 +71,7 @@ function _ersatzListe(engine, pi, bouncedName, abgang = null) {
     const cd = cardDB[n];
     if (!cd || !isSummonablePileCreature(cd)) continue;
     if (!_platzierbar(engine, pi, n)) continue;
-    const lvl = engine.effectiveCardLevel(cd, pi);   // Effective level honours hand-active reducers (Whoolmoth, …).
+    const lvl = engine.kreaturStufeIn(pi, n, 'hand');   // Effective level honours hand-active reducers (Whoolmoth, …).
     if (lvl > maxLevel) continue;
     if (!ersatzErlaubt(engine, pi, n, abgang)) continue;
     seen.add(baseCardName(n));
@@ -95,7 +94,7 @@ module.exports = {
   postTargetKreaturWahl: true,   // „chooses a Creature … with an Attack, Spell or Creature effect": auch aus der allgemeinen Zielwahl (`promptEffectTarget`: Rocky Slime …)
 
   postTargetCondition(gs, pi, engine, targetedHeroes, sourceCard, opts) {
-    if (!targetedHeroes?.length) return false;
+    if (!targetedHeroes?.length || engine.handZugangGesperrt(pi)) return false;   // Hand-Sperre: die Creature kann nicht zurück auf die Hand
 
     // Source must belong to the opponent.
     const srcOwner = sourceCard?.controller ?? sourceCard?.owner ?? -1;
@@ -150,7 +149,7 @@ module.exports = {
     }
     const bouncedInst = tgt.cardInstance;
     const bouncedName = bouncedInst.name;
-    const maxLevel = _maxStufe(engine, bouncedName);
+    const maxLevel = _maxStufe(engine, bouncedInst);
     const bouncedHeroIdx = bouncedInst.heroIdx;
     const bouncedSlotIdx = bouncedInst.zoneSlot;
 
@@ -175,7 +174,7 @@ module.exports = {
     const abgelehnt = new Set();
     let newName = null, hookExtras = null;
     while (!hookExtras) {
-      const replacements = _ersatzListe(engine, pi, bouncedName).filter(r => !abgelehnt.has(r.name));
+      const replacements = _ersatzListe(engine, pi, bouncedName, null, maxLevel).filter(r => !abgelehnt.has(r.name));
       if (replacements.length === 0) {
         await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'no_target' });
         return null;

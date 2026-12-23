@@ -18,15 +18,13 @@
 //    sind Kreaturen, die MEHRFACH je Zug aktivieren koennen — 3-Headed
 //    Giant (bis zu dreimal), Elven Leader (Wiederholung je Kreatur).
 //    Nur der erste Einsatz einer Kreatur in einem Zug zaehlt, die
-//    Wiederholungen nicht. Pyraga fuehrt dafuer ein EIGENES Register je
-//    Zug (`_pyragaSeenIds`) statt sich auf fremde Stempel zu verlassen:
-//    die Wiederholungswege stempeln unterschiedlich, das Register hier
-//    ist unabhaengig davon richtig.
-//    Eingetragen wird IMMER, auch wenn der Spieler ablehnt — der
-//    Ausloeser hat stattgefunden. Der 4er-Zaehler steigt dagegen nur
-//    bei tatsaechlicher Nutzung („UP TO 4 times … you MAY").
+//    Wiederholungen nicht. Das sagt die Engine (`ersterEinsatzImZug`,
+//    `nachKreaturEffekt`): vermerkt an der aktivierten Kreatur, also
+//    auch richtig, wenn Pyraga erst danach kam oder gefroren war.
+//    Der Ausloeser ist auch bei Ablehnung vorbei. Der 4er-Zaehler steigt
+//    nur bei tatsaechlicher Nutzung („UP TO 4 times … you MAY").
 //
-//  • Beide Zaehler haengen an der INSTANZ, nicht in `counters`: es ist
+//  • Der Zaehler haengt an der INSTANZ, nicht in `counters`: es ist
 //    reine Buchhaltung, die weder der Client noch der Puzzle-Editor
 //    sehen muss. Zugstempel, damit nichts in den naechsten Zug
 //    hineinreicht.
@@ -66,15 +64,14 @@ function lebt(engine, ich) {
   return engine.cardInstances.includes(ich);
 }
 
-/** Zaehler/Register der Instanz auf den aktuellen Zug bringen. */
+/** Nutzungszaehler der Instanz auf den aktuellen Zug bringen. */
 function buchhaltung(engine, ich) {
   const turn = engine.gs.turn || 0;
   if (ich._pyragaTurn !== turn) {
     ich._pyragaTurn = turn;
-    ich._pyragaSeenIds = new Set();
     ich._pyragaUses = 0;
   }
-  return { turn, gesehen: ich._pyragaSeenIds, nutzungen: ich._pyragaUses };
+  return { turn, nutzungen: ich._pyragaUses };
 }
 
 module.exports = {
@@ -108,18 +105,15 @@ module.exports = {
       const ausloeser = ctx.creature;
       if (!ausloeser?.id) return;
 
+      if (!ctx.ersterEinsatzImZug) return;               // Erster Einsatz DIESER Kreatur in diesem Zug?
       const buch = buchhaltung(engine, ich);
-      // Erster Einsatz DIESER Kreatur in diesem Zug?
-      if (buch.gesehen.has(ausloeser.id)) return;
-      buch.gesehen.add(ausloeser.id);                    // gilt auch bei Ablehnung
-
       if (buch.nutzungen >= MAX_PRO_ZUG) return;
 
       const pi = ich.controller ?? ich.owner;
       const ja = await engine.promptGeneric(pi, {
         type: 'confirm',
         title: CARD_NAME,
-        message: `${ctx.cardName || ausloeser.name} used its effect — deal ${SCHADEN} damage to a target? `
+        message: `${ausloeser.name} used its effect — deal ${SCHADEN} damage to a target? `
           + `(${MAX_PRO_ZUG - buch.nutzungen} left this turn)`,
         showCard: CARD_NAME,
         confirmLabel: `🔥 ${SCHADEN} damage`,

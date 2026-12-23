@@ -108,7 +108,7 @@ function teilbaresZielImDeck(engine, pi, heroIdx = null, seite = pi) {
     if (gesehen.has(name)) continue;
     gesehen.add(name);
     const cd = cardDB[name];
-    if (!cd || !hasCardType(cd, 'Creature') || typeof cd.level !== 'number' || cd.level > MAX_LEVEL) continue; // stufe-ok: Kreatur, kein Spell (nur Creature-Treffer)
+    if (!cd || !hasCardType(cd, 'Creature') || typeof cd.level !== 'number' || engine.kreaturStufeIn(pi, name, 'deck') > MAX_LEVEL) continue; // stufe-ok: hat sie überhaupt eine Stufe?
     if (nurUnterBedingungBeschwoerbar(cd, name)) continue;
     const geteilt = (heroIdx == null ? engine.beschwoerZonenFuer(pi, name, {}) : nutzerZonen(engine, pi, seite, heroIdx, name)).filter(z => z.shared);
     if (geteilt.some(z => (seite === pi ? engine.isCreatureSummonable(name, pi, z.heroIdx) : engine.platzierbar(name, pi, { seite, heroIdx: z.heroIdx, quelle: 'deck' })))) return true;
@@ -163,13 +163,13 @@ module.exports = {
       // deckte die Schleife dieselbe Karte gleich wieder auf und liefe
       // endlos.
       const zurueck = [];                        // alles NICHT Passende
-      let gefunden = null;
+      let gefunden = null, gefundenStufe = 0;
       let aufgedeckt = 0;
       let wache = 0;
       while ((ps.mainDeck || []).length > 0 && aufgedeckt < MAX_AUFGEDECKT && wache++ < 200) {
         const name = ps.mainDeck[0];
         const cd = cardDB[name];
-        const lvl = (cd && typeof cd.level === 'number') ? cd.level : 99; // stufe-ok: Kreatur, kein Spell (nur Creature-Treffer)
+        const lvl = (cd && typeof cd.level === 'number') ? engine.kreaturStufeIn(pi, name, 'deck', 0) : 99; // stufe-ok: hat sie überhaupt eine Stufe?
         // W49: „appropriate" = Level ≤ 3 und NICHT nur unter Voraussetzung beschwoerbar (Foresta & Co.).
         const nurBedingt = !!cd && nurUnterBedingungBeschwoerbar(cd, name);
         const passt = !!cd && hasCardType(cd, 'Creature') && lvl <= MAX_LEVEL && !nurBedingt;
@@ -194,7 +194,7 @@ module.exports = {
           ...(nurBedingt && hasCardType(cd, 'Creature') && lvl <= MAX_LEVEL ? { restricted: true } : {}),
         });
 
-        if (passt) { gefunden = name; break; }
+        if (passt) { gefunden = name; gefundenStufe = lvl; break; }
         zurueck.push(name);
       }
 
@@ -267,7 +267,7 @@ module.exports = {
       // ── 3) Differenz zur Support-Magic-Stufe ─────────────────────
       if (platziert) {
         const stufe = engine.effectiveSchoolLevelForCaster('Support Magic', pi, heroIdx, seite);   // Stufenvergleich, keine Skalierung (Spielgestalter 23.12.2026): ohne Support Magic 0
-        const lvl = cardDB[gefunden]?.level ?? 0; // stufe-ok: Kreatur, kein Spell (nur Creature-Treffer)
+        const lvl = gefundenStufe;   // Stufe der gezogenen Kopie samt dauerhafter Senkung (Rocky Slime)
         const diff = Math.max(0, lvl - stufe);
         if (diff > 0) {
           const oi = engine.opponentOf(pi);

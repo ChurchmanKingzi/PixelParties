@@ -205,7 +205,7 @@ module.exports = {
    * wird.
    */
   async preDamageResolve(engine, ...rest) {
-    return require('./_ability-cost-shared').mitLaubSchutz(engine, () => this._aufloesen(engine, ...rest));   // Leafagami Snake: jede geschützte Ability zahlt nur einmal
+    return require('./_ability-cost-shared').mitLaubSchutz(engine, () => engine.gemeinsamerAbgang(null, () => this._aufloesen(engine, ...rest)));   // Leafagami Snake: jede geschützte Ability zahlt nur einmal
   },
 
   async _aufloesen(engine, ownerIdx, target, heroIdx, source, amount /*, type */) {

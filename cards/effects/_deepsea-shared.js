@@ -233,6 +233,7 @@ function _bounceableAt(engine, pi, side, hi, si) {
   const gs = engine.gs;
   const slot = (gs.players[side]?.supportZones?.[hi] || [])[si] || [];
   if (slot.length === 0) return null;
+  if (engine.handZugangGesperrt(pi)) return null;   // „cannot … add cards to your hand": keine Rücknahme, also kein Tausch
   // W17a (Al, 19.10.2026): Ersetzen nur in Zonen mit exakt EINER Karte (Alice-Stapel: die Zone wird durch eine Rueckgabe nicht frei).
   if (!engine.zoneFreiNachKostenzahlung(side, hi, si)) return null;
   const inst = engine.cardInstances.find(c =>
@@ -306,6 +307,11 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
   const ownerIdx = Number.isInteger(opts.toPlayer) ? opts.toPlayer : engine.kontrolleurVon(inst);
   const ps = gs.players[ownerIdx];
   if (!ps) return { returned: false };
+  // Hand-Sperre („cannot draw or add cards to your hand"): die Kreatur bleibt stehen — die eine Sicherung für jeden Weg Brett→Hand; das Angebot fragt schon vorher (`handZugangGesperrt`).
+  if (!opts.kosten && !opts.isSacrifice && engine.handZugangGesperrt(ownerIdx)) {
+    engine.log('bounce_blocked', { card: inst.name, by: sourceName, reason: 'hand lock' });
+    return { returned: false };
+  }
   const bps = gs.players[seite] || ps;
 
   const heroIdx = inst.heroIdx;
@@ -1196,6 +1202,7 @@ function ownSupportCreatures(engine, pi, opts = {}) {
   const { hasCardType, isArtifactCreature } = require('./_hooks');
   const cardDB = engine._getCardDB();
   const out = [];
+  if (opts.heldenZonen && engine.handZugangGesperrt(pi)) return out;   // Shapeshift, Deepsea Castle nehmen auf die Hand zurück: unter einer Hand-Sperre geht das nicht
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support') continue;
     if (inst.faceDown) continue;

@@ -298,6 +298,7 @@ function istAngelegtesArtefakt(engine, inst) {
   if (inst.counters?._cardinalImmune || inst.counters?._keinEquip || inst.counters?._gainedEffectOnly) return false;
   const cd = engine.getEffectiveCardData(inst) || _getCardDB()[inst.name];
   if (!cd || !engine.isEquipInZone(inst.name, inst)) return false;
+  if (engine.countsAsAbilityInZone(inst.name, inst)) return false;   // Cloak of Edge: angelegt eine Ability, kein Artifact (Spielgestalter 23.12.2026)
   return hasCardType(cd, 'Artifact') || (!!inst.counters?.treatAsEquip && (hasCardType(cd, 'Hero') || hasCardType(cd, 'Ascended Hero')));
 }
 

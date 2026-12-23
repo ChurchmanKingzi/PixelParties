@@ -15,7 +15,7 @@
 //     Der Einmal-Riegel hängt am SPIELER und Namen (`hoptUsed['wendy-back:pi']`), nicht an der Instanz — ein neu beschworenes Mädchen holt sich keinen zweiten Rabatt im selben Zug.
 //  ③ NUR EINE: `beforeSummon` + `canSummon`.
 // ═══════════════════════════════════════════
-const { sofortAusHandBeschwoeren } = require('./_summon-eligibility');
+const { sofortAusHandBeschwoeren, eligibleSummonZones } = require('./_summon-eligibility');
 const { returnSupportCreatureToHand } = require('./_deepsea-shared');
 const { kontrolliert } = require('./_double-shared');
 
@@ -34,12 +34,13 @@ async function handAngebot(ctx) {
   if (ctx.handSeite !== pi || ctx.vonSeite !== pi) return;
   if (ctx.quelleSeite != null && ctx.quelleSeite !== pi) return;   // when YOU add: ein Effekt des Gegners, der meine Karte zurueckschickt, ist kein eigenes Hinzufuegen      // „your side of the board" → „your hand"
   if (!HAND_ZONEN.has(ctx.vonZone)) return;
-  // Eine Offerte je Ereignis: mehrere Wendys auf der Hand sehen denselben Kontext; die erste fragt, die Übrigen sind durch „only control 1" ohnehin gesperrt.
+  // Eine Offerte je Ereignis, auch mit mehreren Wendys auf der Hand: die Marke steht am Ereignis (`setFlag`) — jeder Zuhörer bekommt seinen eigenen `ctx`.
   if (ctx._wendyAngebot) return;
-  ctx._wendyAngebot = true;
+  ctx.setFlag('_wendyAngebot', true);
   const ps = gs.players[pi];
   if (!ps || !engine._rxQuelleFuer(ps, CARD_NAME)) return;
   if (kontrolliert(engine, pi, CARD_NAME)) return;
+  if (eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true }).length === 0) return;   // ohne möglichen Platz/Beschwörer kein Angebot (wie Albrecht, Ellie)
 
   const ja = await engine.promptGeneric(pi, {
     type: 'confirm', title: CARD_NAME, showCard: CARD_NAME,
@@ -70,7 +71,8 @@ module.exports = {
   canActivateCreatureEffect(ctx) {
     const inst = ctx.card;
     if (!inst || inst.zone !== 'support' || inst.faceDown) return false;
-    return !riegelBenutzt(ctx._engine.gs, inst.controller ?? inst.owner);
+    const pi = inst.controller ?? inst.owner;
+    return !riegelBenutzt(ctx._engine.gs, pi) && !ctx._engine.handZugangGesperrt(pi);
   },
 
   /** „add this Creature you control back to your hand. If you do, the next Spell you use this turn has its level reduced by 3." */

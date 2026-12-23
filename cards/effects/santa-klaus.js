@@ -69,7 +69,7 @@ module.exports = {
     if (!ps) return true;
     // Z6 (H03-13): ein NEGIERTER Santa wirkt nicht - sein "must"-Preis entfaellt (der Hook ist stillgelegt), also darf auch die
     // Spielbarkeits-Sperre nicht greifen (Saint Nicolas macht es ebenso).
-    if (ps.heroes?.[heroIdx]?.statuses?.negated) return true;
+    if (hero?.statuses?.negated) return true;   // der geprüfte Hero, nicht der eigene auf demselben Platz (geliehener Santa)
     // W7b (H03-14, Al 14.10.): kann die Gegenseite die Pflicht-Karten nicht annehmen (Hand-/Such-Sperre), wuerde der „must"-Preis
     // nie faellig - die Aktion waere gratis. Dann gesperrt (wie Saint Nicolas, Cool Presents).
     if (engine?._isSearchBlocked && engine._isSearchBlocked(engine.opponentOf(gs.players.indexOf(ps)), {}, 'deck')) return false;

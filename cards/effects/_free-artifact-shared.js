@@ -180,7 +180,7 @@ function artefaktKreaturZonen(engine, pi, name) {
 
 /**
  * Woher die Karte kommt und wohin sie fliegt: Deck/Potion Deck (sie wird in der Bildmitte gehalten, `gibFrei`) oder Coolness Stack (Flug vom Stapel, ihr Besitzer bleibt).
- * `nimm()` → true/false · `zurueck()` unverrichtet zurück nach oben · `flug(dest)` · `lege(pile)` in den Stapel des Besitzers · `besitzer()`
+ * `nimm()` → true/false · `zurueck()` unverrichtet zurück nach oben · `flug(dest)` · `meldeAbgang(dest)` „removed from your Coolness Stack" · `besitzer()`
  */
 function herkunft(engine, pi, name, key, source, o) {
   if (!vomStack(o)) {
@@ -190,6 +190,7 @@ function herkunft(engine, pi, name, key, source, o) {
       flug: (dest) => gibFrei(engine, pi, key, name, { dest }),
       besitzer: () => pi,
       ablage: (dest) => dest,
+      meldeAbgang: async () => {},
     };
   }
   let genommen = null;
@@ -201,6 +202,8 @@ function herkunft(engine, pi, name, key, source, o) {
     flug: (dest, zu = pi) => stackFlug(engine, pi, name, dest, zu),
     besitzer,
     ablage: (dest) => (o.loescheAblage && dest === 'discard' ? 'deleted' : dest),
+    // „when a card is removed from your Coolness Stack" (Hipdall) — erst jetzt steht fest, wohin sie ging
+    meldeAbgang: (dest) => engine.runHooks('onCardLeaveZone', { card: genommen.inst, cardName: name, leavingCardName: name, leavingOwner: besitzer(), fromZone: 'coolnessStack', fromOwner: pi, toZone: dest }),
   };
 }
 
@@ -219,6 +222,7 @@ async function negiertWeglegen(engine, ort, name, source, kette) {
     await ort.flug(dest);
     engine.legeInStapel(ort.besitzer(), dest, name);
     engine.sync();
+    await ort.meldeAbgang(dest);
   }
 }
 
@@ -389,6 +393,7 @@ async function spieleNormal(engine, pi, name, key, source, o = {}) {
     await ort.flug(dest);
     engine.legeInStapel(ort.besitzer(), dest === 'deleted' ? 'deleted' : 'discard', name);
     engine.sync();
+    await ort.meldeAbgang(dest);
   };
   if (kette.negated) {
     await negiertWeglegen(engine, ort, name, source, kette);

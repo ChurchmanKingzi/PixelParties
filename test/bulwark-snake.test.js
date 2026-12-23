@@ -79,7 +79,7 @@ test('Jede Quelle: auch Rückstoß/„other"-Schaden und Status; ohne Schlange u
   assert.equal(verlust(u), 30);
 });
 
-test('Nicht verringerbar/negierbar: spätere Senkungen und Negation prallen ab (Hook-Verträge)', () => {
+test('Nicht verringerbar/negierbar: Senkungen und Negation prallen ab (Hook-Verträge)', () => {
   const s = loadCardEffect(CARD);
   const t = neu();
   const calls = [];

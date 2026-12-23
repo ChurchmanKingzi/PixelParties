@@ -39,6 +39,7 @@ module.exports = {
   // Spielgestalter-Entscheidung 17.11.2026: „would be AFFECTED" — wird auch ohne Zielwahl angeboten (`heroAffectWindow`; dort wird die Negation der ganzen Karte zur Immunität aller eigenen Ziele).
   affectFenster: true,
   postTargetKreaturWahl: true,   // „targets you control": auch Creatures, die eine allgemeine Zielwahl, ein Artifact, ein Potion (`kreaturenWahlFenster`) oder eine Ability wählt
+  fragtJeKarteEinmal: true,   // „any effects that card … would have on targets you control": einmal abgelehnt gilt für die ganze Karte (Engine: `_ganzNegGefragt`), das Kreaturen-Nachfenster fragt nicht noch einmal
   oncePerGame: true,
   oncePerGameKey: 'divineGift',
 

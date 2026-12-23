@@ -135,7 +135,7 @@ function levelZeroCreatureNames(engine, playerIdx, source) {
     if (engine.getSummonBlockedFor?.(playerIdx, cn)) continue;   // Grinning Cat auf der Hand, Greatmaw Remora
     const raw = cd.level || 0; // stufe-ok: Kreatur, kein Spell (Level-0-Kreaturen)
     if (raw === 0) { seen.add(cn); result.push(cn); continue; }
-    const reduced = engine._applyCardLevelReductions(cd, raw, playerIdx);
+    const reduced = engine.kreaturStufeIn(playerIdx, cn, source === engine.gs.players[playerIdx]?.mainDeck ? 'deck' : 'hand');
     if (reduced === 0) { seen.add(cn); result.push(cn); }
   }
   return result;

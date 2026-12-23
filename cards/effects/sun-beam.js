@@ -225,14 +225,14 @@ module.exports = {
       // ── Destroy each target via the correct removal path ──
       let destroyed = 0;
       // ★ v1057 („Enhanced Guard Dog"): Zerstoerungs-Klammer. Zaehlt die
-      // GEWAEHLTEN Ziele — bei genau einem bleibt es eine
-      // Einzelzerstoerung und der Dog darf feuern.
-      engine.beginDestroyScope(picked.length, picked.map(t => t._cardInstance));   // W78: die gewaehlten Ziele sind todgeweiht (Infallible Oracle Pythia darf keines opfern)
+      // GEWAEHLTEN Ziele je Seite (`jeSeite`) — trifft es genau eine
+      // Karte der Dog-Seite, darf er feuern.
+      const alle = engine.zerstoerReihenfolge(picked.map(t => t._cardInstance).filter(Boolean), pi);
+      engine.beginDestroyScope(picked.length, alle, { jeSeite: alle });   // W78: die gewaehlten Ziele sind todgeweiht (Infallible Oracle Pythia darf keines opfern)
       const negiertVor = engine.zerstoerungenNegiert;
       try {
-        for (const t of picked) {
-          const inst = t._cardInstance;
-          if (!inst) continue;
+        await engine.gemeinsamerAbgang(alle, async () => { for (const inst of alle) {   // Trident-Spirit: eine Frage für alle
+          if (engine.zerstoerungenNegiert > negiertVor) break;
           if (inst.zone === 'area') {
             await engine.removeArea(inst, 'Sun Beam', { sourceOwner: pi });
             destroyed++;
@@ -240,7 +240,7 @@ module.exports = {
             await engine.actionDestroyCard(ctx.card, inst);
             destroyed++;
           }
-        }
+        } });
       } finally { engine.endDestroyScope(); }
       if (engine.zerstoerungenNegiert > negiertVor) { engine.sync(); return; }   // Enhanced Guard Dog: die ganze Karte ist negiert, auch die Pollution Tokens
 

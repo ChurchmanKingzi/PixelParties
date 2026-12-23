@@ -146,16 +146,18 @@ module.exports = {
       // Der Motor kann das in EINER Bewegung: `_redirectToDeleted`
       // (siehe `actionMoveCard`) biegt das Ziel um, BEVOR die Karte
       // landet. Gesetzt wird es im `onCardLeaveZone`-Hook weiter unten;
-      // hier bleibt nur der Rueckfall fuer den Fall, dass die Umleitung
-      // nicht griff (z. B. weil ein anderer Effekt den Kadaver
-      // zwischendurch weggezogen hat).
-      if ((ownerPs.discardPile || []).includes(CARD_NAME)
-          && !(ownerPs.deletedPile || []).includes(CARD_NAME)) {
+      // hier bleibt nur der Rueckfall fuer Wege, die den Kadaver selbst in
+      // die Ablage gebucht haben (Tausch-Tribut, `feuereTributTod`: ohne
+      // `death.ziel`). „delete IT" meint nur diese Kopie: ist sie woanders
+      // gelandet (Homecoming → Hand), bleibt ein aelterer Fuchs in der
+      // Ablage unberuehrt.
+      const inDerAblage = death.ziel != null ? death.ziel === 'discard' : !ctx.card._redirectToDeleted;
+      if (inDerAblage && (ownerPs.discardPile || []).includes(CARD_NAME)) {
         const _taken = await engine.takeFromPile(ownerPs, 'discard', CARD_NAME, { source: CARD_NAME, last: true });
         if (_taken) engine.legeInStapel(ownerPs, 'deleted', CARD_NAME);
       }
 
-      engine.log('hell_fox_deleted', {
+      if (death.ziel !== 'hand') engine.log('hell_fox_deleted', {
         player: ownerPs.username,
         hero: death.heroIdx,
         slot: death.zoneSlot,

@@ -47,11 +47,12 @@ module.exports = {
     if (sourceCard?._isAoeCheck) return false;
     const sourceOwner = sourceCard?.controller ?? sourceCard?.owner ?? -1;
     if (sourceOwner === pi) return false;
-    const ps = gs.players[pi];
-    if (!ps || (ps.hand || []).length < 1) return false;
     // Styx 28.9.: `pi` = Kontrolleur, der Traeger steht auf `opts.heroOwner`.
     const seite = opts?.heroOwner ?? pi;
-    return (targetedHeroes || []).some(t => t.owner === seite && t.type === 'hero' && t.heroIdx === heroIdx);
+    if (!(targetedHeroes || []).some(t => t.owner === seite && t.type === 'hero' && t.heroIdx === heroIdx)) return false;
+    // „The FIRST time": auch ohne Handkarte zum Abwerfen ist das „erste Mal" damit vorbei (die Engine fragt nur im echten Fenster).
+    if (!gs.players[pi]?.hand?.length) { this.consumeOnDecline(gs, pi, engine, opts); return false; }
+    return true;
   },
 
   // ★ Al 14.10.2026 (F01-12): „The FIRST time every turn …, you may …" — schon das Angebot ist das

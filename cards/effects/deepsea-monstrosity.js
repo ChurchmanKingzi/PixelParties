@@ -91,7 +91,7 @@ module.exports = {
         if (engine._boardGuardsCreatureOwn(inst, pi, { owner: pi, name: CARD_NAME })) continue;   // Blackport Soldier #55: von eigenen Karten unberührt
         candidates.push(inst);
       }
-      if (candidates.length === 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
+      if (candidates.length === 0 || engine.handZugangGesperrt(pi)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
       if (!(await promptOptionalOnSummon(ctx, CARD_NAME,
         'Bounce one of your other Deepsea Creatures and copy its on-summon effect?'
@@ -125,7 +125,7 @@ module.exports = {
 
       // Step 1: bounce the chosen creature back to hand.
       const zurueck = await returnSupportCreatureToHand(engine, chosenInst, CARD_NAME, { sourceOwner: pi });
-      if (!zurueck) return engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // „add … to your hand to activate": nicht zurückgenommen, nichts kopiert
+      if (!zurueck?.returned) return engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // „add … to your hand to activate": nicht zurückgenommen, nichts kopiert
 
       // Step 2: invoke the copied creature's on-summon effect with
       // Monstrosity's instance as the firing card, BUT the copied name

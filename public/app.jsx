@@ -8578,11 +8578,11 @@ function GameBoard({ gameState, lobby, onLeave }) {
                     if (!card) return null;
                     const stamp = card.cardType === 'Creature' ? stampAt(i) : 0;
                     const isCreature = card.cardType === 'Creature' && card.level != null;
-                    const effectiveLevel = isCreature ? (card.level || 0) + stamp : null;
+                    const effectiveLevel = isCreature ? Math.max(0, (card.level || 0) + stamp) : null;
                     // Stamped Creatures get a synthetic card so the
                     // tooltip and any inner Lv text on CardMini also
                     // reflect the bumped value, not just the corner badge.
-                    const displayCard = stamp > 0 && isCreature
+                    const displayCard = stamp !== 0 && isCreature
                       ? { ...card, level: effectiveLevel, _liveLevel: effectiveLevel, _stampBonus: stamp }
                       : card;
                     return (
@@ -8598,7 +8598,7 @@ function GameBoard({ gameState, lobby, onLeave }) {
                             border: '1px solid ' + (stamp > 0 ? '#b278ed' : 'rgba(255,255,255,0.3)'),
                             pointerEvents: 'none', zIndex: 5,
                             boxShadow: stamp > 0 ? '0 0 6px rgba(178,120,237,.6)' : 'none',
-                          }}>Lv {effectiveLevel}{stamp > 0 ? ` (+${stamp})` : ''}</div>
+                          }}>Lv {effectiveLevel}{stamp > 0 ? ` (+${stamp})` : stamp < 0 ? ` (−${-stamp})` : ''}</div>
                         )}
                       </div>
                     );

@@ -52,7 +52,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, hasSpellSchool } = require('./_hooks');
-const { attachmentHostsFor, attachToHero } = require('./_attachment-shared');
+const { attachmentHostsFor, attachToHero, nutzerHatPlatz } = require('./_attachment-shared');
 const { opponentOfGs } = require('./_opp');
 const { loadCardEffect } = require('./_loader');
 
@@ -183,6 +183,9 @@ module.exports = {
 
   /** Zonen fuer das Ziehen (siehe CARD_API, „Gezogene Zone gewinnt"). */
   attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine, { anhaengsel: CARD_NAME }); },
+
+  /** „the user": nur ein Hero, der selbst eine freie Support Zone hat. */
+  canPlayWithHero: nutzerHatPlatz(CARD_NAME),
 
   spellPlayCondition(gs, playerIdx, engine) {
     if (!engine) return true;

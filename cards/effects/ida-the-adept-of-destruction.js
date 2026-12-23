@@ -176,6 +176,7 @@ module.exports = {
       if (ctx._engine.heroSideOf(targetOwner, ctx.target) === ctx.cardOwner) return;
       ctx.lockReduction();
       ctx.setFlag('cannotBeNegated', true);
+      ctx.setFlag('_quelleUnsenkbar', true);   // von der Quelle her: Bulwark Snake senkt ihn nicht auf 80
     },
 
     /**

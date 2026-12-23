@@ -120,6 +120,7 @@ async function tryEat(ctx, deadName, deadOwnerSide) {
 
 module.exports = {
   activeIn: ['ability'],
+  geteilteLeihe: ['onCreatureDeath', 'onHeroKO'],   // Lizbeth: eigene und geliehene Kopie teilen eine Aktivierung, höchste Stufe zuerst (Engine `leihStufen`)
 
   hooks: {
     /** Ally Creature died — offer the prompt. Side attribution uses
