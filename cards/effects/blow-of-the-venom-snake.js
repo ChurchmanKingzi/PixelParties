@@ -129,7 +129,7 @@ module.exports = {
       }
 
       // Poison-Rider erst nach dem Ende der Zonen-Animation (Bild 36): Rest der Animationszeit abwarten (Schaden-Verarbeitung zählt mit).
-      await engine._delay(Math.max(0, ENDE_MS - (Date.now() - _zoneT0)));
+      await engine._delay(require('./_heinz-laser-shared').nachlauf(engine, _zoneT0, Math.max(0, ENDE_MS - (Date.now() - _zoneT0))));
 
       // Skip the poison rider when the damage was fully negated by a
       // reaction — "negate that damage AND all associated effects".

@@ -102,6 +102,7 @@ module.exports = {
       const held = gs.players[target.owner]?.heroes?.[target.heroIdx];
       const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: hs, cardType: 'Attack' };
 
+      if (!await require('./_heinz-laser-shared').statt(engine, quelle, target)) {   // Mecha Pilot Heinz: sein Laser statt Ansturm und Schnitt
       engine._broadcastEvent('play_ram_animation', {
         sourceOwner: hs, sourceHeroIdx: heroIdx,
         targetOwner: target.owner, targetHeroIdx: target.heroIdx,
@@ -112,6 +113,7 @@ module.exports = {
         type: 'decapitation', owner: target.owner, heroIdx: target.heroIdx, zoneSlot: -1, duration: 1700,
       });
       await engine._delay(SCHNITT_MS);
+      }
 
       let besiegt = false;
       if (held && held.hp > 0) {

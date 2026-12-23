@@ -48,6 +48,7 @@ const { gainedNames, heroScriptsOf, heroScriptOf, eigenesHeldenSkript } = requir
 const { charges: ladungenLesen } = require('./_charges');
 const ScTracking = require('./_sc-tracking');   // v1381
 const SpyShared = require('./_spy-shared');   // Spy in the Enemy's Camp: Spionage-Marke an der Kreatur
+const heinzLaser = require('./_heinz-laser-shared');   // Angriffsbild von Mecha Pilot Heinz (nur Darstellung)
 const ZugFristen = require('./_zug-fristen');   // W68a: „nur echte Züge zählen"
 // ★ W63d: Ereignisse, die den Beginn einer Aktion ANKÜNDIGEN, aber noch keine sichtbare Wirkung sind: sie lösen den Commit des Auftritts nicht aus (nur Protokoll + Flug/Aktivierungsschein).
 // Aufladen vor dem Dash (public/app-fx-68.jsx): 8 Bilder (30 Hz) Vorlauf, den der Client im Ramm-Ereignis (`lade`) bekommt; Folgedashes derselben Figur binnen RAMM_FOLGE_MS laden nicht neu.
@@ -7611,7 +7612,7 @@ class GameEngine {
    * listeners that need a singular reference defensively handle both.
    * Returns the (possibly modified) damage amount.
    */
-  async _fireAttackDeclare(source, target, baseDamage) {
+  async _fireAttackDeclare(source, target, baseDamage, opts) {
     if (source && source._attackDeclareFired) return Math.max(0, baseDamage || 0);
     if (this.istKlonQuelle(source)) return Math.max(0, baseDamage || 0);   // der Klon greift an, nicht der Held: keine „when this Hero attacks"-Fenster
     // ★ Spielgestalter-Entscheidung 17.11.2026 (ARW-01): Rueckfall fuer das Pfeil-Fenster NACH der Zielwahl (`_pfeilFensterNachZielwahl`) — eine Attack, deren Ziel nicht ueber `_zielwahlAbschliessen` lief
@@ -7634,7 +7635,15 @@ class GameEngine {
     // 5.9. an Shattered Trident; betraf ebenso Angler Angel und
     // Great Detective Doq auf diesem Weg).
     const projiziert = this._projectedAmount(hookCtx);
-    return Math.max(0, (projiziert !== undefined ? projiziert : hookCtx.amount) || 0);
+    const betrag = Math.max(0, (projiziert !== undefined ? projiziert : hookCtx.amount) || 0);
+    if (!opts?.rueckfall) heinzLaser.oeffnen(this, source, target);   // Mecha Pilot Heinz: sein Laser statt der Bilder der Attack (nur Darstellung, `_heinz-laser-shared.js`)
+    return betrag;
+  }
+
+  /** Zone eines Helden (Brettseite) — für die Bilder von Treffern. */
+  _heldOrt(held) {
+    for (let p = 0; p < this.gs.players.length; p++) { const i = (this.gs.players[p]?.heroes || []).indexOf(held); if (i >= 0) return { owner: p, heroIdx: i, zoneSlot: -1 }; }
+    return null;
   }
 
   async actionDealDamage(source, target, amount, type, opts) {
@@ -7670,6 +7679,7 @@ class GameEngine {
       throw err;
     }
     try {
+      if (this._heinzLaser && target) await heinzLaser.treffer(this, source, this._heldOrt(target));
       const _res = await this._actionDealDamageImpl(source, target, amount, type, opts);
       // W50a (Ricochet, Al 22.10.2026): ein abgebrochener/negierter/immuner Treffer hat Kettenbetrag 0 — alle Folgetreffer sind dann 0
       // (treffen aber weiter, On-Hit-Effekte bleiben).
@@ -11169,7 +11179,7 @@ class GameEngine {
     const _srcOwner = source?.owner ?? source?.controller;
     const _kettenBetrag = opts?.kettenFolge ? amount : null;   // W49a (Ricochet): Folgetreffer = Haelfte des vollen Vorgaengers, keine Quellen-Boni nochmal
     if (type === 'attack' && Number.isInteger(_srcHeroIdx) && _srcHeroIdx >= 0 && Number.isInteger(_srcOwner)) {
-      amount = await this._fireAttackDeclare(source, target, amount);
+      amount = await this._fireAttackDeclare(source, target, amount, { rueckfall: true });
     }
 
     const hookCtx = { source: this._klonSicht(source), target, amount, type: type || 'normal', sourceHeroIdx: this._klonSicht(source)?.heroIdx ?? -1, cancelled: false,
@@ -12012,6 +12022,7 @@ class GameEngine {
    */
   async actionDealTrueDamage(source, target, amount, opts = {}) {
     if (!target || !(amount > 0)) return { dealt: 0 };
+    if (this._heinzLaser) await heinzLaser.treffer(this, source, target.hp !== undefined && !target.zone ? this._heldOrt(target) : { owner: this.physicalSide(target), heroIdx: target.heroIdx, zoneSlot: target.zoneSlot });
 
     const type        = opts.type || 'other';
     const sourceOwner = source?.controller ?? source?.owner ?? -1;
@@ -33293,6 +33304,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   _delay(ms) {
     if (this._aborted) return Promise.resolve();
     if (this._fastMode) return Promise.resolve();
+    if (this._heinzLaser) ms = heinzLaser.wartezeit(this, ms);
     // Aufladen vor dem Dash (app-fx-68): das Ramm-Ereignis desselben Atemzugs hat dem Client `lade` ms Vorlauf gegeben, der Kontakt liegt also `lade` ms spaeter — die
     // naechste Wartezeit des Skripts (`_delay`, `rammeBisKontakt`) verlaengert sich um genau diese Zeit, damit Zonen-Animationen und Schaden weiter im Kontakt-Moment landen.
     if (this._rammLadeSchuld) { ms += this._rammLadeSchuld; this._rammLadeSchuld = 0; }
@@ -40230,6 +40242,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const schonGezeigt = info.negiert ? this._schonGezeigt() : { zone: new Set(), proj: false };
     const daten = { cardName, negiert: false, ...info, targets: ziele, schonGezeigt };
     try {
+      if (daten.negiert && !schonGezeigt.proj && this._getCardDB()[cardName]?.cardType === 'Attack' && await heinzLaser.statt(this, { owner: daten.owner, heroOwner: daten.heroOwner, heroIdx: daten.heroIdx }, ziele)) return true;
       if (typeof bilder === 'function') { await bilder(this, daten); return true; }
 
       const proj = schonGezeigt.proj ? null : bilder.projectile;
@@ -67153,6 +67166,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async processCreatureDamageBatch(entries) {
     try {
+      if (this._heinzLaser) for (const e of (entries || [])) if (e?.inst) await heinzLaser.treffer(this, e.source, { owner: this.physicalSide(e.inst), heroIdx: e.inst.heroIdx, zoneSlot: e.inst.zoneSlot });
       return await this._mitNiederlagenSammler(() => this._processCreatureDamageBatchKern(entries));
     } finally {
       // Nur der SCHADEN umgeleitet (`_umgeleitet`): für den Aufrufer ein Treffer ohne Schaden, keine Negierung — die übrigen Wirkungen bleiben beim ursprünglichen Ziel (s. `actionDealDamage`).
@@ -67531,7 +67545,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         seenSources.add(src);
         if (src._attackDeclareFired) continue;
         const beforeAmount = e.amount;
-        const after = await this._fireAttackDeclare(src, e.inst, beforeAmount);
+        const after = await this._fireAttackDeclare(src, e.inst, beforeAmount, { rueckfall: true });
         const delta = after - beforeAmount;
         if (delta !== 0) {
           for (const e2 of entries) {
@@ -70435,6 +70449,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   _broadcastEvent(event, data, opts) {
     if (this._aborted) return;
     if (this._fastMode) return; // Silent during MCTS simulations.
+    if (this._heinzLaser && heinzLaser.schluckt(this, event, data)) return;   // Bilder der Attack entfallen, Mecha Pilot Heinz schießt seinen Laser
     data = this._rarityMitEreignis(event, data);   // Rarity der fliegenden/aufgedeckten Karte mitgeben (Identitaetsverfolgung, _rarity-track.js)
     // Pfeilsalve: die Standard-Animationen einer Attack mit Pfeilen werden zurueckgehalten und reisen mit `play_arrow_salvo` (Fallback fuer Clients ohne Salve).
     if (event === 'reaction_chain_done' && this._pfeilSchild && !this._pfeilSchild.aktiv && !this._pfeilSchild.fertig) this._pfeilSchild.aktiv = true;   // Pfeilsalve: ab Kettenende scharf
@@ -70466,7 +70481,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (event === 'play_zone_animation' && data && data.type) {
       (this._visLog || (this._visLog = [])).push({ kind: 'zone', type: data.type, t: Date.now() });
       if (this._visLog.length > 80) this._visLog.splice(0, this._visLog.length - 80);
-    } else if (event === 'play_projectile_animation' || event === 'play_ram_animation' || event === 'play_beam_animation') {
+    } else if (event === 'play_projectile_animation' || event === 'play_ram_animation' || event === 'play_beam_animation' || event === 'play_heinz_laser' || event === 'play_laser_volley') {
       (this._visLog || (this._visLog = [])).push({ kind: 'proj', type: event, t: Date.now() });
       if (this._visLog.length > 80) this._visLog.splice(0, this._visLog.length - 80);
     }
@@ -70558,6 +70573,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           && (outData.zoneSlot == null || outData.zoneSlot < 0)) {
         outData = { ...outData, zoneSlot: override.zoneSlot };
       }
+      if (event === 'play_laser_volley' && outData.from?.owner === override.owner && outData.from.heroIdx === override.heroIdx) outData = { ...outData, from: { ...outData.from, zoneSlot: override.zoneSlot } };
     }
     // Als Befund 29.9.: Quelle = geliehener Held → Brettseite (`_akteurRein`).
     const akt = outData && typeof outData === 'object' ? this._animAkteur() : null;

@@ -48911,6 +48911,52 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (rest.length) setTimeout(() => rest.forEach(onPunchImpact), Math.max(0, (d.schlagMs || 1800) - 110));
     };
     socket.on('play_guard_rush', onGuardRush);
+    // ── Animationen aus dem Werbefilm (app-fx-137); kann eine nicht laufen (Animationen aus, Retro …), spielen die alten Bilder zum selben Zeitpunkt ──
+    const filmZone = (z) => document.querySelector(z.zoneSlot != null && z.zoneSlot >= 0
+      ? `[data-support-zone][data-support-owner="${ownerLbl(z.owner, myIdx)}"][data-support-hero="${z.heroIdx}"][data-support-slot="${z.zoneSlot}"]`
+      : `[data-hero-zone][data-hero-owner="${ownerLbl(z.owner, myIdx)}"][data-hero-idx="${z.heroIdx}"]`);
+    const filmKamera = (...els) => { if (window.ppBattleCamFocus) els.filter(Boolean).forEach((el) => window.ppBattleCamFocus(el)); };
+    const filmStrahl = (from, z, extra) => onBeamAnimation({ sourceOwner: from.owner, sourceHeroIdx: from.heroIdx, sourceZoneSlot: from.zoneSlot ?? -1, targetOwner: z.owner, targetHeroIdx: z.heroIdx, targetZoneSlot: z.zoneSlot, color: '#ff1a1a', duration: 1100, ...extra });
+    const onHeinzLaser = (d) => {
+      if (!d || !d.from || !Array.isArray(d.targets) || !d.targets.length) return;
+      const quelleEl = filmZone(d.from), zielEls = d.targets.map((z) => ({ el: filmZone(z) })), T = window.PP_FX137 || {};
+      filmKamera(quelleEl, ...zielEls.map((z) => z.el));
+      if (window.ppFx137Heinz && window.ppFx137Heinz({ quelleEl, zielEls, folgeMs: d.folgeMs })) return;
+      d.targets.forEach((z, i) => setTimeout(() => filmStrahl(d.from, z, { thickness: 2 }), (T.LASER_AB || 480) + i * (d.folgeMs || 0)));
+    };
+    socket.on('play_heinz_laser', onHeinzLaser);
+    const onLaserVolley = (d) => {
+      if (!d || !d.from || !Array.isArray(d.targets) || !d.targets.length) return;
+      const quelleEl = filmZone(d.from), zielEls = d.targets.map((z) => ({ el: filmZone(z), spared: !!z.spared }));
+      filmKamera(quelleEl, ...zielEls.map((z) => z.el));
+      if (window.ppFx137Volley && window.ppFx137Volley({ quelleEl, zielEls })) return;
+      d.targets.forEach((z, i) => setTimeout(() => filmStrahl(d.from, z, { thickness: 1, impactOpacity: 0.4, miss: !!z.spared }), i * 80));
+    };
+    socket.on('play_laser_volley', onLaserVolley);
+    const onCatapultShot = (d) => {
+      if (!d || !d.from || !d.to) return;
+      const quelleEl = filmZone(d.from), zielEl = filmZone(d.to);
+      filmKamera(quelleEl, zielEl);
+      if (window.ppFx137Katapult && window.ppFx137Katapult({ quelleEl, zielEl })) return;
+      onProjectileAnimation({ sourceOwner: d.from.owner, sourceHeroIdx: d.from.heroIdx, sourceZoneSlot: d.from.zoneSlot, targetOwner: d.to.owner, targetHeroIdx: d.to.heroIdx, targetZoneSlot: d.to.zoneSlot, emoji: '🪨', emojiStyle: { fontSize: 26 }, duration: 550 });
+      setTimeout(() => onZoneAnim({ type: 'stone_break', ...d.to }), 480);
+    };
+    socket.on('play_catapult_shot', onCatapultShot);
+    const onAdventureGold = (d) => {
+      if (!d) return;
+      const heldEl = filmZone({ owner: d.owner, heroIdx: d.heroIdx, zoneSlot: -1 });
+      filmKamera(heldEl);
+      if (window.ppFx137Gold) window.ppFx137Gold({ heldEl, level: d.level });
+    };
+    socket.on('play_adventure_gold', onAdventureGold);
+    const onMoanaStorm = (d) => {
+      if (!d || !d.to) return;
+      const quelleEl = d.from ? filmZone(d.from) : null, zielEl = filmZone(d.to);
+      filmKamera(quelleEl, zielEl);
+      if (window.ppFx137Moana && window.ppFx137Moana({ quelleEl, zielEl, creatures: d.creatures })) return;
+      onZoneAnim({ type: 'moana_rain', ...d.to });
+    };
+    socket.on('play_moana_storm', onMoanaStorm);
     // Pusher: the rammed Creature is violently flung off the top of
     // the screen, hangs a beat, then plops back down into its Support
     // Zone. Self-contained (raw DOM, like onPunchImpact) plus a
@@ -56625,6 +56671,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('burning_finger_slash', onBurningFingerSlash);
       socket.off('punch_impact', onPunchImpact);
       socket.off('play_guard_rush', onGuardRush);
+      socket.off('play_heinz_laser', onHeinzLaser); socket.off('play_laser_volley', onLaserVolley); socket.off('play_catapult_shot', onCatapultShot); socket.off('play_adventure_gold', onAdventureGold); socket.off('play_moana_storm', onMoanaStorm);
       socket.off('play_pusher_fling', onPusherFling);
       socket.off('play_card_throw', onCardThrow);
       socket.off('baihu_petrify', onBaihuPetrify);

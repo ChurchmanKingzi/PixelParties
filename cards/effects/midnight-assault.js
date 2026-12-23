@@ -136,11 +136,13 @@ module.exports = {
         const ziel = kandidaten.find(t => t.id === gewaehlt[0] && !t.ineligible);
         if (!ziel) return;
 
-        engine._broadcastEvent('play_zone_animation', {
-          type: 'assassination_cut', owner: ziel.owner, heroIdx: ziel.heroIdx,
-          zoneSlot: ziel.type === 'hero' ? -1 : ziel.slotIdx,
-        });
-        await engine._delay(SCHNITT_MS);
+        if (!await require('./_heinz-laser-shared').statt(engine, quelle, ziel)) {   // Mecha Pilot Heinz: sein Laser statt des Schnitts
+          engine._broadcastEvent('play_zone_animation', {
+            type: 'assassination_cut', owner: ziel.owner, heroIdx: ziel.heroIdx,
+            zoneSlot: ziel.type === 'hero' ? -1 : ziel.slotIdx,
+          });
+          await engine._delay(SCHNITT_MS);
+        }
 
         if (ziel.type === 'hero') {
           const held = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];

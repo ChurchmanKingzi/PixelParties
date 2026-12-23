@@ -44,7 +44,7 @@ const lebt = (h) => !!h && !!h.name && (h.hp || 0) > 0;
  *  W30a (Al, 21.10.2026): mit `engine` + `alsHeldenAngriff` (Clash of Champions: „treated as them performing an Attack") trägt der Schlag den Stempel
  *  `treatedAsAttack` = Fighting-Level DIESES Helden statt der gedruckten Kartenstufe (Leser: Stealth, Jetpack, Glass Wall, Test Flight, Escape Device …). */
 function angriffsQuelle(name, x, engine, alsHeldenAngriff, unnegierbar = false) {
-  const q = { name, owner: x.controller, controller: x.controller, heroIdx: x.heroIdx, usesHeroAtk: true };
+  const q = { name, owner: x.controller, controller: x.controller, heroIdx: x.heroIdx, usesHeroAtk: true, _ohneLaser: true };   // `_ohneLaser`: eigenes Duell-Bild, kein Laser von Mecha Pilot Heinz
   if (x.side !== x.controller) q.heroOwner = x.side;
   if (unnegierbar) q.unnegierbareAttack = true;   // Clash of Champions: „these Attacks cannot be negated" (Leser: `engine.attackNichtNegierbar`)
   if (alsHeldenAngriff && engine && typeof engine.heldenAngriffStempel === 'function') q.treatedAsAttack = engine.heldenAngriffStempel(x.side, x.heroIdx);

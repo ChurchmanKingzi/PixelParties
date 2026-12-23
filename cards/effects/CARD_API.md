@@ -28908,3 +28908,14 @@ Creature/Normal (Summoning Magic Lv1, 50 HP), reine Brett-Karte ohne Hooks: Skri
 ### `play_guard_rush` — eine Kreatur schlägt selbst zu (Aggressive Town Guard)
 
 `engine._broadcastEvent('play_guard_rush', { sourceOwner, sourceHeroIdx, sourceZoneSlot, targets: [{ owner, heroIdx, zoneSlot }], schlagMs: 1800 })` (`zoneSlot` -1 = Held), danach `_delay(1840)` und erst dann der Schaden. Der Client (`public/app-fx-135.jsx`) lässt die echte Figur der Quelle laufen: Wut, Sprint, sechs Schläge, Riesenfaust genau bei `schlagMs`, Sprung zurück (läuft nach dem Schaden weiter). Ohne Figur, bei abgeschalteten Animationen und für jedes weitere Ziel erscheint zum selben Zeitpunkt die alte Faust (`punch_impact`). Die Brettseite der Quelle angeben (`ctx.cardHeroOwner`), nicht den Kontrolleur.
+
+### `play_heinz_laser` — Angriffsbild von „Future Tech Mecha Pilot Heinz" (überschreibt die Bilder jeder Attack)
+
+Führt dieser Held eine Attack aus, schießt er seinen roten Laser; Rammen, Hiebe, Geschosse der Karte entfallen, der Schaden fällt mit dem Einschlag. Das passiert **von selbst** über `_fireAttackDeclare` + `actionDealDamage`/`actionDealCreatureDamage` (`_heinz-laser-shared.js`, Client `public/app-fx-137.jsx`). Neue Attack-Karten müssen nur zwei Dinge beachten: (1) `_fireAttackDeclare(quelle, ziel, schaden)` nach der Zielwahl und **vor** den eigenen Bildern rufen; (2) Attacks ohne Angriffsfenster (besiegen, rauben …) fragen `if (!await require('./_heinz-laser-shared').statt(engine, quelle, ziel)) { …eigene Bilder… }`. Eigenes Bild behalten: `quelle._ohneLaser = true` (Duel, Clash of Champions). Folgewirkungen nach dem Schaden (Gift, Betäubung, Heilung) spielen normal.
+
+### Weitere Bilder aus dem Werbefilm (`app-fx-136` Bühne, `app-fx-137` Szenen)
+
+* `play_laser_volley { from, targets: [{ owner, heroIdx, zoneSlot, spared }] }` — `spared`: Schild vor dem Ziel, der Laser prallt ab. Treffer 900 ms + 60 ms je weiterem Ziel.
+* `play_catapult_shot { from, to }` — Treffer 480 ms. `play_adventure_gold { owner, heroIdx, level }` — Münzfontäne.
+* `play_moana_storm { from, to, creatures }` — Treffer 1100 ms; Stärke = Zahl der Creatures, Wolke ab 3, Gewitter über dem ganzen Brett ab 4.
+* Zeitpunkte stehen im Client (`PP_FX137`) und im Kartenskript; `test/film-animationen.test.js` hält sie gleich.
