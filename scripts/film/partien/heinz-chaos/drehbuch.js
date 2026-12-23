@@ -20,7 +20,7 @@ function* regen(id, ziel) {
 function* hammer(id, ziel, { gross = true } = {}) {
   look(TR, 2.3, 900, { r: -2 }); mode(.3, .55, 700); if (gross) { schau('Heavy Hit', { ramp: RAMP.fire, dur: 2500 }); yield 2350; } else { card('Heavy Hit', 1, { dur: 2300, sub: 'ONCE MORE' }); yield 900; } const t = holen(TR, RAMP.blood, { r: 58, dur: 1700, n: 5 }); charge(t.x, t.y, { n: 130, dur: 1100, ramp: RAMP.blood, r: 110 }); snd('booster_buildup', .6, 1.3); cam.go({ z: 2.7 }, 1100, 'i'); yield 1100;
   go(function* () { yield 200; look(ziel, 1.95, 760, { r: 3, dy: 10 }); });
-  once('log:hero_ko', () => go(function* () { film.tempo = 0; go(() => ko(ziel, { z: 2.7, ramp: RAMP.blood })); yield 2700; lookAt(960, 800, 1.5, 1000); mode(.5, .7, 700); card('Tryse, the Shadow Slayer', 1, { dur: 1900, sub: 'EACH KILL RIPS 2 CARDS FROM YOUR HAND' }); yield 1600; film.tempo = .8; }));
+  once('log:hero_ko', () => go(function* () { film.tempo = 0; go(() => ko(ziel, { z: 2.7, ramp: RAMP.blood })); yield 2700; lookAt(960, 800, 1.5, 1000); mode(.5, .7, 700); card('Tryse, the Shadow Slayer', 1, { dur: 1900, sub: 'EACH KILL RIPS 2 CARDS FROM YOUR HAND' }); yield 950; film.tempo = .8; }));
   for (const r of [.8, .95]) once('log:discard', () => { snd('slash', .7, r); cam.shake(8, 260); }); yield* play(id); film.tempo = 1; yield 900;
 }
 // ── Zugwechsel: wer führt die Seite gerade an? ──
