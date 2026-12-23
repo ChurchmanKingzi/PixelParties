@@ -194,6 +194,29 @@ const SZENEN = {
     for (const k of ['Reverse Trap', 'Lunar Eclipse', 'Mountain Tear River']) { const g = await game({ hand: [k], heroes: [{ abil: [['Inventing'], ['Destruction Magic'], MA], sup: ['Cute Spider', 'Lunatic Cycle - New Moon'] }, { abil: [DM, DE] }] }, {}, { phase: 2 }); g.on(/Inventing/, () => ({ cardName: k, handIndex: g.ps[0].hand.indexOf(k) }), { p: 0 }); g.on(/Cute Spider/, 'hero-0-1', { kind: 'target' }); await g.freeAbility(0, 0, 0); r.push([k, zahl(g, /Cute Spider/), g.prompts.filter(p => p.kind === 'target').map(p => (p.ids || []).join().slice(0, 17))]); }
     return r;
   },
+  // 131: Acid Rain — ein negierter Spell ist der erste des Zuges: er löst aus, der nächste nicht mehr
+  acid: async () => {
+    const r = [], n = g => zahl(g, /Acid Rain/);
+    for (const k of ["The Master's Plan", 'Silence', null]) {
+      const g = await game({ hand: ['Fireball', 'Market Crash', 'Bird', 'Bird', 'Bird', 'Bird'], heroes: [{ abil: [DM, DE, MA] }] }, { area: 'Acid Rain', hand: k ? [k] : [], heroes: [{ abil: [DE, MA, SU] }] }, { phase: 3 });
+      g.on(/Fireball/, ['hero-1-0'], { kind: 'target' }); await g.play(0, 'Fireball', { hero: 0 }); const a = [n(g), g.ps[0].deletedPile.length, g.hp(1, 0)]; await g.play(0, 'Market Crash', { hero: 0 }).catch(() => {}); r.push([k, ...a, n(g)]);
+    }
+    return r;
+  },
+  // 191: Tushu — ein negierter Normal Spell verbraucht die Vormerkung
+  tushuNegiert: async () => {
+    const r = [];
+    for (const k of ["The Master's Plan", null]) {
+      const g = await game({ hand: ['Fireball', 'Market Crash'], heroes: [{ name: 'Tushu, the Knowledge Keeper', abil: [DM, SU, MA] }] }, { hand: k ? [k] : [], heroes: [{ abil: [DE] }] }, { phase: 2 }); await g.heroFx(0, 0); await g.phase(3);
+      g.on(/Fireball/, ['hero-1-0'], { kind: 'target' }); await g.play(0, 'Fireball', { hero: 0 }); r.push([k, g.sup(0)[0][0], !!g.ps[0]._tushuScroll]);
+    }
+    return r;
+  },
+  // 185: Taio, the Sun Fencer behält seine ATK je Artifact, auch wenn er negiert ist (wie Mecha Pilot Heinz seine HP)
+  taio: async () => {
+    const g = await game({ hand: ['The Sun Sword'], gold: 60, heroes: [{ name: 'Taio, the Sun Fencer' }] }, {}, { phase: 2 }); await g.play(0, 'The Sun Sword', { hero: 0, slot: 0 }); const a = g.ps[0].heroes[0].atk;
+    await g.run(g.e.addHeroStatus(0, 0, 'negated', { appliedBy: 1, source: 'x' })); await g.settle(); return [a, g.ps[0].heroes[0].atk, !!g.ps[0].heroes[0].statuses.negated];
+  },
 };
 
 (async () => {

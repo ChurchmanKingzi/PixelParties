@@ -45,3 +45,6 @@ gleich('Chilly Wizard — bei vollen eigenen Zonen direkt zum Gegner; Mischief I
 gleich('ein erneuerter Freeze zählt weiter als „already Frozen during your last turn"', 'erneuert', [true, 10000, true]);
 gleich('Weapon Unleashing — das Abzeichen „Second Action" endet mit dem Zug', 'abzeichen', [true, true, false]);
 gleich('Cute Spider — reine Kettenreaktionen bietet sie nicht an; bei mehreren möglichen Heroes wählt der Spieler', 'spinne', [["Reverse Trap", 0, []], ["Lunar Eclipse", 0, []], ["Mountain Tear River", 2, ["hero-0-0,hero-0-1", "hero-1-0,hero-1-1", "hero-1-1,hero-1-2"]]]);
+gleich('Acid Rain — ein negierter Spell ist der erste des Zuges: er löst aus, der nächste nicht mehr', 'acid', [["The Master's Plan", 3, 2, 400, 3], ["Silence", 3, 2, 400, 3], [null, 3, 2, 250, 3]]);
+gleich('Tushu — ein negierter Normal Spell verbraucht die Vormerkung', 'tushuNegiert', [["The Master's Plan", "", false], [null, "Fireball", false]]);
+gleich('Taio, the Sun Fencer behält seine ATK je Artifact, auch wenn er negiert ist (wie Mecha Pilot Heinz seine HP)', 'taio', [120, 120, true]);

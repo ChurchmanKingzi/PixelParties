@@ -31766,6 +31766,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     this.gs._wirkerSeite = { pi: playerIdx, heroIdx, heroOwner: wirkerSeite };
     // Liegt die Karte schon in der Ablage (Chaos-Diamond), zaehlt sie sich
     // nicht selbst mit („keine Karte zaehlt sich selbst", `zaehleInAblage`).
+    const _gussHandVorher = this.gs._gussAusHand;   // Herkunft des laufenden Sofort-Gusses für `afterSpellPrevented` (`spellFromHand`, Acid Rain)
+    this.gs._gussAusHand = fromZone === 'hand' && pool === ps.hand;
     const _ablageVorher = this.gs._inAblageGewirkt;
     if (opts.bereitsInAblage) this.gs._inAblageGewirkt = { pi: playerIdx, name: cardName };
     // ★ Spielgestalter 14.12.2026 („Ja, schon am Start verbuchen und ggf. weitere additional Actions unterdrücken!"): ein Guss „as an additional Action" (`alsZusatzaktion`, Time Distortion
@@ -31886,6 +31888,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       _bezahlungZurueck();
       if (_wirkerVorher === undefined) delete this.gs._wirkerSeite; else this.gs._wirkerSeite = _wirkerVorher;
       if (_ablageVorher === undefined) delete this.gs._inAblageGewirkt; else this.gs._inAblageGewirkt = _ablageVorher;
+      if (_gussHandVorher === undefined) delete this.gs._gussAusHand; else this.gs._gussAusHand = _gussHandVorher;
       // v1469: aeusseres Protokoll zurueck (auch bei Fehler/Abbruch).
       // Firework Cannon: die Treffer eines Folgezaubers sind auch Treffer des äußeren Gusses (ein Zauber, der einen anderen wirkt, „trifft“ dessen Ziele).
       if (_aeussererLog !== undefined && Array.isArray(this.gs._spellDamageLog) && this.gs._spellDamageLog._treffer?.length) {
@@ -55761,6 +55764,10 @@ this._deathWatch = (this._deathWatchStack || []).length
           }
         }
         await this._delay(_fl ? TK.negRest : TK.negRest + TK.Fl);   // Rest des Negations-Takts (die Leiste zerbroeselt das Glied, siehe app-fx-53)
+        // Spielgestalter 23.12.2026: ein negierter Spell zählt als gespielt — auch eine Reaction in der Kette (die Karte am Kettenanfang meldet `_noteFizzledPlay`).
+        if (!link.isInitialCard && !link._zentral && !link.fromHero && !link.fromCreature && link.cardType === 'Spell' && link.casterHeroIdx >= 0) {
+          await this._meldeZauberVerhindert(link.owner, link.cardName, link.casterHeroIdx, link.heroOwner ?? link.owner, { spellFromHand: !link.fromSurprise && !link.fromDeck });
+        }
         // „Whenever you negate an opponent's card or effect" (Natas).
         if (link.negated) {
           await this._meldeNegation({
@@ -56226,6 +56233,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Spielgestalter-Entscheidung 17.11.2026 (Friendship): ein negierter Support-Spell, der als Zusatzaktion eines Gebers gespielt wurde, bleibt ein EINGESETZTER Zusatzaktions-Zauber — der Geber
         // (`consumedInst`, wie bei `afterSpellResolved`) wird mitgegeben, damit sein „then draw" trotzdem feuern kann. Ohne `extra` (Kettennegation, Sofort-Guss): wie bisher kein Geber.
         viaAdditionalProvider: extra?.viaAdditionalProvider ?? null,
+        spellFromHand: extra?.spellFromHand ?? (this.gs._gussAusHand !== false),   // wie bei `afterSpellResolved`: Güsse aus Deck/Ablage/Token sind keine Handzauber
         _skipReactionCheck: true,
       });
     } catch (err) { console.error(`[Engine] afterSpellPrevented for ${cardName} failed:`, err.message); }

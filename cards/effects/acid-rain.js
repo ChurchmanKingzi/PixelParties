@@ -60,6 +60,9 @@ module.exports = {
   },
 
   hooks: {
+    /** Spielgestalter 23.12.2026: „negiert zählt als gespielt" — auch ein negierter Spell ist der erste des Zuges. */
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),
+
     /**
      * Self-placement on cast: when this Spell's own onPlay fires (still in
      * the 'hand' zone on its CardInstance, matched by playedCard id), move

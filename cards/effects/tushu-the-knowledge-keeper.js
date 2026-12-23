@@ -12,7 +12,7 @@
 //  • Einmal pro Zug und Spieler (harte HOPT der Engine, `heroHoptKey`): beide Punkte teilen EINEN Einsatz. Jeder Abbruchweg liefert `false` (kein Stempel).
 //  • Punkt 1 („Vormerken"): stempelt `ps._tushuScroll = { turn }`. Das NÄCHSTE Mal, dass dieser Spieler in diesem Zug einen Normalen Spell spielt
 //    (cardType Spell + subtype Normal, egal welcher Held ihn wirkt, auch Zusatzaktionen), verbraucht die Vormerkung sich — unabhängig davon, ob am Ende
-//    platziert wird. Nach der Auflösung (`afterSpellResolved`, Ticket wie Inyas Fantasy Buddy) darf der Spieler den Spell, der sonst in die Ablage ginge,
+//    platziert wird, auch wenn er negiert wird (Spielgestalter 23.12.2026: negiert zählt als gespielt). Nach der Auflösung (`afterSpellResolved`, Ticket wie Inyas Fantasy Buddy) darf der Spieler den Spell, der sonst in die Ablage ginge,
 //    als „<Spell> Scroll Token" in eine freie Support Zone DIESES Helden legen. Verhandelt ein anderer Weg (Inya …) das Ticket schon, kommt nichts dazu.
 //  • Scroll Token = Instanz mit dem Namen des Spells (Kartenbild!) und `counters._scrollToken`; wirksame Kartendaten: cardType Token, KEINE HP, keine Creature
 //    (zählt nicht als Kreatur, ist aber ein Token). Skript/Hooks des Spells laufen nicht auf der Brettinstanz (`loadScript` → null). Verlässt der Token das Brett
@@ -235,6 +235,13 @@ module.exports = {
   },
 
   hooks: {
+    /** Ein negierter Normal Spell WAR „the next time you play" (Spielgestalter 23.12.2026): die Vormerkung ist verbraucht, ohne Token — er hat nicht aufgelöst. */
+    afterSpellPrevented: (ctx) => {
+      const ps = ctx._engine.gs.players[ctx.cardOwner];
+      const cd = ctx.spellCardData;
+      if (ps?._tushuScroll && ctx.casterIdx === ctx.cardOwner && cd?.cardType === 'Spell' && cd?.subtype === 'Normal') delete ps._tushuScroll;
+    },
+
     /**
      * „The next time you play a Normal Spell this turn, you may place it … as a Scroll Token after it resolves."
      * Ticket (`_buddy`) wie bei Inyas Fantasy Buddy: der Auflösungsweg legt die Karte danach NICHT zusätzlich ab.
