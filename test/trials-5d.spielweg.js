@@ -39,7 +39,7 @@ const SZENEN = {
   geheimraumUebernommen: async () => {
     const C = 'Create Secret Room', g = await game({ hand: [C], deck: [BIRD], heroes: [{ abil: [MA, DE, ['Trapping']] }, { sur: 'Booby Trap' }] }, {}, { phase: 2 });
     g.on(/Create Secret Room/, { cardName: BIRD, source: 'deck' }, { kind: 'cardGallery' }); await g.play(0, C, { hero: 0 }); await g.end();
-    await klau(g, 1, 0, 0); await klau(g, 1, 0, 1);
+    for (const h of [0, 1]) await g.run(require('../cards/effects/_charm-shared.js').temporaereKontrolle(g.e, { controllerPi: 1, ownerPi: 0, heroIdx: h, sourceName: 'x', marker: 'ohneSchutz' })); g.e.sync(); await g.settle();
     return [g.ps[0].surpriseZones.slice(0, 2), g.state[1].players[0].surpriseZones.slice(0, 2), g.state[0].players[0].surpriseZones.slice(0, 2)];
   },
   // Fiona, the Empty Vessel: unter Siege (Suchsperre) nicht aktivierbar, ohne Siege schon

@@ -44040,6 +44040,16 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * `allowDuplicates: true` an einer Mehrfachgalerie: gleichnamige Karten dürfen mehrfach gewählt werden. Der Client wählt nach Eintrag, nicht nach Name — ein Name mit `count: n`
+   * wird darum zu höchstens `selectCount` einzelnen Einträgen. Ohne das war eine Pflichtwahl mit weniger NAMEN als `minSelect` unerfüllbar (Jean, Sparkfly Queen: das Spiel hing).
+   */
+  _galerieKopien(promptData) {
+    if (promptData?.type !== 'cardGalleryMulti' || !promptData.allowDuplicates) return promptData;
+    const max = promptData.selectCount ?? promptData.maxSelect ?? 3;
+    return { ...promptData, cards: (promptData.cards || []).flatMap(({ count = 1, ...c }) => Array.from({ length: Math.max(1, Math.min(count, max)) }, () => ({ ...c }))) };
+  }
+
+  /**
    * ★ Spielgestalter 20.12.2026: die Wahl zwischen FREIEN Support Zones DESSELBEN Helden entfällt — die linkeste freie gilt. Präzisierungen (selber Tag):
    *  • Ist eine Wahl ohnehin nötig — mehrere Helden zur Wahl ODER eine geteilte Zone (`z.shared`: Alice, the Transfer Student, mit schon bestehendem Stack der Creature) —, bleibt die Abfrage
    *    UNVERÄNDERT: dann sind ALLE freien Zonen wählbar (bei Alice samt dem bestehenden Stack), nicht nur die linkeste.
@@ -44077,6 +44087,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (v.auto) return v.auto;
       promptData = v.promptData;
     }
+    promptData = this._galerieKopien(promptData);
     this._beobachtePrompt(playerIdx, promptData);   // Atta: jedes Zeigen gesuchter Karten ist ein Aufdecken
     if ((promptData?.type === 'cardGallery' || promptData?.type === 'cardGalleryMulti') && promptData.role !== 'krates-search') {
       const namen = (promptData.cards || []).filter(c => c?.name && (c.source === 'deck' || (c.source == null && promptData.searchPile === 'deck'))).map(c => c.name);
@@ -53416,11 +53427,12 @@ this._deathWatch = (this._deathWatchStack || []).length
   _surpriseKontrolleurRoh(seite, heroIdx) { return this.surpriseKontrolleur(seite, heroIdx); }
 
   /**
-   * Sieht `viewer` die verdeckte Karte in der Surprise Zone dieses Helden, weil er ihn gerade kontrolliert (W19b)? Nicht bei Create Secret Room: „der Gegner soll die Karte NICHT
-   * sehen, sie wird an keiner Stelle revealed" (`_secret-room-shared.js`) — auch der Übernehmer des Helden nicht. Die eine Stelle für Zustandsversand und Zielwähler.
+   * Sieht `viewer` die verdeckte Karte in der Surprise Zone dieses Helden, weil er ihn gerade kontrolliert (W19b)? Eine Create-Secret-Room-Karte nur, wer den Helden DAUERHAFT
+   * übernommen hat (Spielgestalter 23.12.2026: sie gehört dann zu ihm, `halter`), nicht bei zeitweiser Kontrolle. Die eine Stelle für Zustandsversand und Zielwähler.
    */
   siehtSurpriseAlsKontrolleur(viewer, inst) {
-    if (!inst || this.istGeheimraumVerdeckt(inst)) return false;
+    if (!inst) return false;
+    if (this.istGeheimraumVerdeckt(inst) && require('./_secret-room-shared').halter(this, inst) !== viewer) return false;
     return this._surpriseKontrolleurRoh(inst.owner, inst.heroIdx) === viewer;
   }
 
@@ -72291,10 +72303,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     // `formsAscensionStack`. Ohne Zwang am Aufrufer bliebe der Stapel
     // leer, und der spaetere Descend wuerde still fehlschlagen, weil
     // `performDescend` ohne `_formStack` sofort aussteigt.
-    if (ascendedScript?.formsAscensionStack || opts.forceFormStack) {
+    if (ascendedScript?.formsAscensionStack || opts.forceFormStack || hero._shapeshiftBase) {
       if (!Array.isArray(hero._formStack)) hero._formStack = [];
-      hero._formStack.push(oldName);
+      hero._formStack.push(hero._shapeshiftBase || oldName);   // ein verwandelter ??? liegt darunter, nicht seine geliehene Gestalt
     }
+    require('./the-shapeshifter').aufstiegGefestigt(this, hs, heroIdx);   // die neue Form ist seine eigene: keine Rückverwandlung mehr
     // v707 (Puppets, Als Befund): der Formwechsel ist ab HIER im Gang —
     // die Zeit bis `onPlainFormPlaced` (Flourish + 800 ms) war ein
     // Fenster, in dem Brett-Effekte der Spalte noch klickbar waren.

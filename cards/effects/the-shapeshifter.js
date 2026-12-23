@@ -264,6 +264,28 @@ function aufstiegsbereitschaftPruefen(engine, pi, heroIdx) {
   }
 }
 
+/**
+ * Der verwandelte Shapeshifter ist aufgestiegen (`performAscension`, jede Form): er ist jetzt der Ascended Hero, die geliehene Gestalt endet nicht mehr.
+ * Die angelegten Karten gehen trotzdem am Ende der Gegnerrunde in die Ablage — die Frist wandert dafür vom Helden auf sie (`onIdentityExpire`, Zweig `support`).
+ */
+function aufstiegGefestigt(engine, pi, heroIdx) {
+  const hero = engine.gs.players[pi]?.heroes?.[heroIdx];
+  if (!hero?._shapeshiftBase) return;
+  delete hero._shapeshiftBase;
+  const inst = heldeninstanz(engine, pi, heroIdx);
+  const ablauf = inst?.counters?._identityExpiresTurn;
+  if (inst?.counters) {
+    delete inst.counters._identityExpiresTurn;
+    delete inst.counters._identityCleanupCard;
+    delete inst.counters._identityAnchorInst;
+  }
+  if (!Number.isInteger(ablauf)) return;
+  for (const c of angelegteGestalten(engine, pi, heroIdx)) {
+    c.counters._identityExpiresTurn = ablauf;
+    c.counters._identityCleanupCard = CARD_NAME;
+  }
+}
+
 /** Eine angelegte Gestalt in die Ablage legen. Marken ZUERST loesen: sonst liefe der Abgang noch ueber die Hooks der angelegten Karte (Copy-Device-Lehre). */
 async function gestaltAblegen(engine, eq) {
   delete eq.counters.treatAsEquip;
@@ -287,6 +309,7 @@ function angelegteGestalten(engine, pi, heroIdx) {
 // ─── MODULE EXPORTS ──────────────────────
 
 module.exports = {
+  aufstiegGefestigt,
   activeIn: ['hero'],
   heroEffect: true,
 
