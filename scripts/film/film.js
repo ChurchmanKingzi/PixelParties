@@ -3,7 +3,7 @@
 // ═══ Film-Werkzeug: macht aus einer Partie im echten Spiel einen Werbefilm (1920×1080, 60 Bilder/s, mit Ton) ═══
 //
 //   node scripts/film/film.js aufnahme                 Partie im echten Server + Client spielen und alle Ereignisse mitschreiben (~2 min)
-//   node scripts/film/film.js bilder --alle 2000       Standbilder des Films alle N ms (oder --bei 12000,31500), dazu ein Übersichtsbogen
+//   node scripts/film/film.js bilder --alle 2000       Standbilder des Films alle N ms (oder --bei 12000,31500), dazu ein Übersichtsbogen; --fps 12 = schneller Probelauf
 //   node scripts/film/film.js film [--teile 3]         Film in parallelen Teilen rechnen, Ton mischen, fertige MP4 schreiben (3½ min Film auf 4 Kernen: ~50 min)
 //   node scripts/film/film.js fertig [--nurweb 1]     nur Ton neu mischen und MP4 schreiben (Bilder vom letzten Lauf); --nurweb: nur die 95-MB-Fassung
 //   node scripts/film/film.js roh                      dieselbe Partie ohne Regie: das Spiel, wie es im Browser aussieht
@@ -43,7 +43,7 @@ async function rechnen(name, extra = [], teile = 3) {   // in Teilen parallel; j
 }
 async function rechneBilder(dir) {   // Standbilder ebenfalls in parallelen Abschnitten; der letzte Abschnitt läuft bis zum Schluss und schreibt die Filmdauer (dauer.txt) auf
   const von = +(A.von || 0), bis = +(A.bis || 1e9), ende = Math.min(bis, +(fs.existsSync(Z('dauer.txt')) && fs.readFileSync(Z('dauer.txt'), 'utf-8') || 0) || bis), n = ende < 1e9 && !A.bei ? 3 : 1, gr = i => i === n ? bis : Math.round(von + (ende - von) * i / n);
-  await Promise.all(Array.from({ length: n }, (_, i) => lauf('node', [L('render.js'), '--dir', dir, ...(A.bei ? ['--at', A.bei] : ['--stills', A.alle || '2000']), '--from', String(gr(i)), '--to', String(gr(i + 1))], Z(`bilder-${i}.log`))));
+  await Promise.all(Array.from({ length: n }, (_, i) => lauf('node', [L('render.js'), '--dir', dir, ...(A.bei ? ['--at', A.bei] : ['--stills', A.alle || '2000']), ...(A.fps ? ['--fps', A.fps] : []), '--from', String(gr(i)), '--to', String(gr(i + 1))], Z(`bilder-${i}.log`))));
   const log = fs.readFileSync(Z(`bilder-${n - 1}.log`), 'utf-8'), m = /Ende ([\d.]+) s/.exec(log); if (m && bis === 1e9 && !A.bei) fs.writeFileSync(Z('dauer.txt'), String(m[1] * 1000), { encoding: 'utf-8' }); console.log(log.split('\n').filter(l => /^(Ende|Fehler)/.test(l)).join('\n'));
 }
 async function fertig(name, dauer, teile) {

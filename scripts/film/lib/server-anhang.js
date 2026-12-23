@@ -13,10 +13,10 @@ function buehne(app, express) {
   app.get('/film/partie.json', (req, res) => { const db = J('data/cards.json'), liste = Array.isArray(db) ? db : Object.values(db), kunst = J('data/card-art/index.json'), karten = {}, heroes = {};
     for (const n of PARTIE.karten) { const c = liste.find(x => x.name === n), k = kunst[n]; if (!c || !k) { console.error('[film] Karte ohne Eintrag/Kunst:', n); continue; } const nativ = `data/card-art/native/${k.id}.png`;
       karten[n] = { typ: c.cardType, karte: c, bild: fs.existsSync(path.join(O.WURZEL, nativ)) ? '/film/quelle/card-art/native/' + k.id + '.png' : '/cardgen/art/' + k.id + '.webp' }; }
-    for (const id of PARTIE.figuren) heroes[id] = J(`data/hero-animations/${id}.json`);
+    for (const id of PARTIE.figuren) { const ordner = ['hero-animations', 'creature-animations'].find(d => fs.existsSync(path.join(O.WURZEL, 'data', d, id + '.json'))); heroes[id] = { ...J(`data/${ordner}/${id}.json`), ordner }; }
     res.set(KEIN_SPEICHER).json({ name: O.PARTIE, palette: J('data/palette.json').farben.map(f => f.hex), karten, figuren: heroes }); });
   app.get('/film/ereignisse.json', (req, res) => res.set(KEIN_SPEICHER).sendFile(path.join(O.ARBEIT, 'ereignisse.json')));
-  for (const d of ['card-art', 'hero-animations']) app.use('/film/quelle/' + d, express.static(path.join(O.WURZEL, 'data', d)));
+  for (const d of ['card-art', 'hero-animations', 'creature-animations']) app.use('/film/quelle/' + d, express.static(path.join(O.WURZEL, 'data', d)));
   app.get('/film/quelle/logo.png', (req, res) => res.sendFile(path.join(O.WURZEL, 'data/logo.png')));
   app.use('/film/partie', express.static(O.PARTIE_DIR, { setHeaders: r => r.set(KEIN_SPEICHER) })); app.use('/film', express.static(O.BUEHNE, { setHeaders: r => r.set(KEIN_SPEICHER) }));
 }
