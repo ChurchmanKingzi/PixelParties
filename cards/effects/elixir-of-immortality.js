@@ -81,6 +81,9 @@ async function loeseAusstehende(ctx) {
 
 module.exports = {
   isPotion: true,
+  // „1 per game": auch eine negierte Kopie verbraucht das Limit (`engine._noteFizzledPlay` stempelt denselben Schlüssel).
+  oncePerGame: true,
+  oncePerGameKey: 'elixirOfImmortality',
   // W64b: kein `deferBroadcast` mehr — der Auftritt kommt zentral (`commitAppearance()` im resolve).
   activeIn: ['permanent'],
   /** Vorgemerkte Tote dieses Schlags verwerfen (Quetzahuitl ist gekommen): das Elixir löst nicht aus und bleibt liegen. */

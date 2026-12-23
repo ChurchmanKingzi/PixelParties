@@ -9224,7 +9224,7 @@ class GameEngine {
     if (hero.statuses?.shielded || hero.buffs?.gou_protected) return true;
     // Effekt-Immunität (Escape Device …) und Zielschutz „cannot be chosen or HIT" (Dive Down, Jetpack …): gelten nicht für Status-Ticks (wie der Schadenspfad).
     if (type !== 'status' && type !== 'burn' && type !== 'poison') {
-      if (this.hasEffectImmunity(physOwner, heroIdx, source)) return true;
+      if (this._immunGegenSchaden(physOwner, heroIdx, source)) return true;
       try {
         if (this.heroBlocksTargeting(physOwner, heroIdx, {
           sourceData: qName ? this._getCardDB()[qName] : null, damageType: type, cardName: qName || null, source,
@@ -10623,6 +10623,16 @@ class GameEngine {
   }
 
   /**
+   * Hält eine Effekt-Immunität den SCHADEN dieser Quelle vom Helden ab? Nicht, solange in einer seiner Support Zones eine aktive Creature mit `schadenAmHeldenUnnegierbar: true` steht
+   * (Bulwark Snake: „cannot be reduced or negated in any way") — die übrigen Effekte der Quelle fragen weiter `hasEffectImmunity` und bleiben aus.
+   */
+  _immunGegenSchaden(playerIdx, heroIdx, sourceObj) {
+    if (!this.hasEffectImmunity(playerIdx, heroIdx, sourceObj)) return false;
+    return !(this.cardInstances || []).some(inst => inst.zone === 'support' && !inst.faceDown && inst.heroIdx === heroIdx && this.physicalSide(inst) === playerIdx
+      && loadCardEffect(inst.counters?._effectOverride || inst.name)?.schadenAmHeldenUnnegierbar && !this.isCardPassiveDormant(inst));
+  }
+
+  /**
    * ★ Z2 (A03-02): Ende der Aufloesung — Effekt-Immunitaeten (Helden UND
    * Kreaturen, gleiche Liste) gelten „fuer diese Aufloesung" und enden
    * mit ihr, nicht erst am naechsten Zielfenster oder Zugbeginn
@@ -10988,7 +10998,7 @@ class GameEngine {
     if (target && target.hp !== undefined && amount > 0 && !IMMUNITY_SKIP_TYPES.has(type)) {
       const immOwner = this._findHeroOwner(target);
       const immHeroIdx = immOwner >= 0 ? (this.gs.players[immOwner]?.heroes || []).indexOf(target) : -1;
-      if (immHeroIdx >= 0 && this.hasEffectImmunity(immOwner, immHeroIdx, source)) {
+      if (immHeroIdx >= 0 && this._immunGegenSchaden(immOwner, immHeroIdx, source)) {
         this.log('effect_immunity', { hero: target?.name, source: source?.name || null });
         return { dealt: 0, cancelled: true, effectImmune: true };
       }
@@ -11053,7 +11063,7 @@ class GameEngine {
         // Folgehooks. Andere Ziele derselben Karte bleiben betroffen.
         // (Der Zielschutz „or HIT" steht seit v1193 in einem eigenen
         // Block weiter oben — siehe dort.)
-        if (tgtHeroIdx >= 0 && this.hasEffectImmunity(tgtOwner, tgtHeroIdx, source)) {
+        if (tgtHeroIdx >= 0 && this._immunGegenSchaden(tgtOwner, tgtHeroIdx, source)) {
           this.log('effect_immunity', {
             hero: target?.name, source: source?.name || null,
           });
@@ -11092,7 +11102,7 @@ class GameEngine {
             return { dealt: 0, cancelled: true, surpriseNegated: true };
           }
           // ★ Welle 6b (Man-Eater Birds): die Surprise hat nur DIESEN Helden gegen die Quelle immun gemacht (kein `effectNegated`) — der Treffer entfällt, andere Ziele bleiben.
-          if (this.hasEffectImmunity(tgtOwner, tgtHeroIdx, source)) {
+          if (this._immunGegenSchaden(tgtOwner, tgtHeroIdx, source)) {
             this.log('effect_immunity', { hero: target?.name, source: source?.name || null });
             return { dealt: 0, cancelled: true, effectImmune: true };
           }
@@ -11108,7 +11118,7 @@ class GameEngine {
       if (rfIdx >= 0) {
         await this._rxTrefferFenster([{ type: 'hero', owner: rfOwner, heroIdx: rfIdx, cardName: target.name }], source,
           { damageType: type, schaden: amount, cannotBeNegated: opts?.cannotBeNegated === true });
-        if (this.hasEffectImmunity(rfOwner, rfIdx, source)) {
+        if (this._immunGegenSchaden(rfOwner, rfIdx, source)) {
           this.log('effect_immunity', { hero: target?.name, source: source?.name || null });
           return { dealt: 0, cancelled: true, effectImmune: true };
         }
@@ -16285,7 +16295,7 @@ class GameEngine {
       const _seite = opts.vonInst ? this.physicalSide(opts.vonInst) : (opts.fromOwner ?? opts.originalOwner ?? pi);
       const _kaVon = opts.vonInst?.zone || 'support';
       this.queuePostChainAction(async () => {
-        await this.runHooks(HOOKS.ON_BOARD_CARD_TO_HAND, { bewegtName: cardName, bewegteKarte: opts.vonInst || null, vonZone: _kaVon, vonSeite: _seite, handSeite: pi, _skipReactionCheck: true });
+        await this.runHooks(HOOKS.ON_BOARD_CARD_TO_HAND, { bewegtName: cardName, bewegteKarte: opts.vonInst || null, vonZone: _kaVon, vonSeite: _seite, handSeite: pi, quelleSeite: opts.quelleSeite, _skipReactionCheck: true });
       });
     }
     if (opts.vonInst) {
@@ -17021,7 +17031,7 @@ class GameEngine {
       this.notePlayedFromHand(zielPi);
       this._broadcastEvent('play_pile_transfer', {
         owner: zielPi, cardName,
-        from: _q.ausVorrat ? 'creation' : 'hand', to: 'discard', asPlay: true,
+        from: _q.ausVorrat ? 'creation' : 'hand', to: this._rxInDieLoeschung(_q, cardData, script, castingSeite, castingHeroIdx) ? 'deleted' : 'discard', asPlay: true,
         fromHandIdx: actualIdx,
         ...this._rxPileOwnerFlug(zielPi, cardName, _q),
       });
@@ -17049,7 +17059,7 @@ class GameEngine {
         this._inBlessingReaction = false;
       }
       const _buddyErsetzt = await this._rxAufgeloest(ps, cardName, castingHeroIdx, { spaetAblegen: true, q: _q, heroOwner: castingSeite });
-      if (!_buddyErsetzt) this._rxAblagePs(ps, cardName, _q).discardPile.push(cardName);
+      if (!_buddyErsetzt) this._rxAblagePs(ps, cardName, _q)[_q.loescht ? 'deletedPile' : 'discardPile'].push(cardName);
       this.sync();
       return true;
     }
@@ -29240,6 +29250,22 @@ this._deathWatch = (this._deathWatchStack || []).length
     return ziel;
   }
 
+  /**
+   * Geht diese Hand-Reaktion in den Gelöscht-Stapel? Potion, „Delete this card" (`deleteOnUse`) oder ein Spell, dessen Wirker seine Spells löscht (Atta).
+   * Festgestellt beim Einsetzen und an `q` gemerkt: Flug und Ablegen stimmen überein, auch wenn der Wirker während der Auflösung fällt.
+   */
+  _rxInDieLoeschung(q, cardData, script, seite, heroIdx) {
+    if (q?.loescht !== undefined) return q.loescht;
+    const ja = cardData?.cardType === 'Potion' || !!script?.deleteOnUse
+      || (cardData?.cardType === 'Spell' && Number.isInteger(heroIdx) && heroIdx >= 0 && this.spellGoesToDeletedInstead(seite, heroIdx));
+    if (q) q.loescht = ja;
+    return ja;
+  }
+  /** Dasselbe als Stapelname, für Reaktionen, die sich über ihren Hook selbst einsetzen (Unwanted Audience, Divine Gift of Time …). */
+  rxStapel(q, cardName, seite, heroIdx) {
+    return this._rxInDieLoeschung(q, this._getCardDB()[cardName], loadCardEffect(cardName), seite, heroIdx) ? 'deleted' : 'discard';
+  }
+
   /** `fromOwner/toOwner` fuer den Ablage-Flug einer Reaktionskarte (nur Handkarten koennen gestohlen sein). */
   _rxPileOwnerFlug(holder, cardName, q) {
     return q?.ausVorrat ? {} : this._pileOwnerFlug(holder, cardName, q?.idx);
@@ -31993,6 +32019,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           divinityNoetig: !opts.ohneWisdom && this.divinityNoetig(playerIdx, wirkerSeite, heroIdx, cardData, fromZone === 'hand' && pool === ps.hand ? { handIdx: poolIndex } : {}) };   // Pharaoh; `ohneWisdom` = regardless of its level
       } catch { /* ohne Merkzettel: Fallback über effectiveCardLevel */ }
     }
+    const _rabattBeleg = this.verbrauchNaechsterSpellRabatt(playerIdx, cardData);   // Wendy: auch ein Sofort-Guss ist „the next Spell you use" (Abbruch gibt ihn unten zurück)
     try {
       // ★ v1323 (Tester-Befund 23.9.: Yukana + Supply Chain zog nur bis 6):
       // waehrend der Aufloesung gilt die Karte als „aufloesend" — Effekte,
@@ -32156,6 +32183,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       this.gussAuftrittBeenden(_auftritt, { abgebrochen: true });   // v1338/v1339
       delete this.gs._pendingPlayLog;
       if (opts.excludeTargets) delete this.gs._spellExcludeTargets;
+      this.spellRabattZurueck(_rabattBeleg);
       this.zusatzaktionErstatten(_ladung);   // ★ 14.12.2026: abgebrochen = keine Zusatzaktion — die vorgebuchte Mission-Ladung zurück
       this.log('immediate_action_cancelled', { hero: hero.name, card: cardName, by: opts.by || null });
       this.sync();
@@ -42916,7 +42944,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const _cardData = this._getCardDB()[cardName];
       this._rxAbgang(ps, _q);
       this._meldeHandPlay(cardName, targetOwnerIdx);   // 23.10.: Umleiter (Challenge, Martyry, Anti-Magnet …) melden sonst keinen Play (Luck, Liquid Luck)
-      this._rxAblagePs(ps, cardName, _q).discardPile.push(cardName);
+      this._rxAblagePs(ps, cardName, _q)[this._rxInDieLoeschung(_q, _cardData, script, plan.casterSeite ?? targetOwnerIdx, plan.casterIdx) ? 'deletedPile' : 'discardPile'].push(cardName);
       // Untrack hand instance (die Vorrats-Instanz raeumt `_rxAbgang` selbst ab)
       if (!_q.ausVorrat) {
         const inst = this.cardInstances.find(c =>
@@ -46774,7 +46802,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // hand slot. Same pattern used by every other hand-reaction
       // handler in this file.
       {
-        const destPile = (cardData?.cardType === 'Potion' || script?.deleteOnUse)
+        const destPile = this._rxInDieLoeschung(_q, cardData, script, rxCast?.casterSeite, rxCast?.casterIdx)
           ? 'deleted' : 'discard';
         this._broadcastEvent('play_pile_transfer', {
           owner: targetOwner, cardName,
@@ -46800,7 +46828,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // one diff cycle — preventing a spurious second flight from
       // the board when long resolves push the pile delta outside
       // the 700ms pending-entry window.
-      if (cardData?.cardType === 'Potion' || script?.deleteOnUse) {
+      if (this._rxInDieLoeschung(_q, cardData, script, rxCast?.casterSeite, rxCast?.casterIdx)) {
         this._rxAblagePs(ps, cardName, _q).deletedPile.push(cardName);
       } else {
         this._rxAblagePs(ps, cardName, _q).discardPile.push(cardName);
@@ -46969,7 +46997,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const actualIdx = _q.idx;
       // Hand → discard/deleted flight animation (broadcast before splice).
       {
-        const destPile = (cardData?.cardType === 'Potion' || script?.deleteOnUse)
+        const destPile = this._rxInDieLoeschung(_q, cardData, script, rxCast?.casterSeite, rxCast?.casterIdx)
           ? 'deleted' : 'discard';
         this._broadcastEvent('play_pile_transfer', {
           owner: pi, cardName,
@@ -46989,7 +47017,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Route to destination pile alongside the splice (see post-target
       // handler for the rationale — keeps the flight + pile-grow
       // deltas in the same diff cycle).
-      if (cardData?.cardType === 'Potion' || script?.deleteOnUse) {
+      if (this._rxInDieLoeschung(_q, cardData, script, rxCast?.casterSeite, rxCast?.casterIdx)) {
         this._rxAblagePs(ps, cardName, _q).deletedPile.push(cardName);
       } else {
         this._rxAblagePs(ps, cardName, _q).discardPile.push(cardName);
@@ -47142,7 +47170,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const actualIdx = _q.idx;
       // Hand → discard/deleted flight animation (broadcast before splice).
       {
-        const destPile = (cardData?.cardType === 'Potion' || script?.deleteOnUse)
+        const destPile = this._rxInDieLoeschung(_q, cardData, script, rxCast?.casterSeite, rxCast?.casterIdx)
           ? 'deleted' : 'discard';
         this._broadcastEvent('play_pile_transfer', {
           owner: ownerIdx, cardName,
@@ -47161,7 +47189,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       this._rxAbgang(ps, _q);
       // Route to destination pile alongside the splice (see post-target
       // handler for the rationale).
-      if (cardData?.cardType === 'Potion' || script?.deleteOnUse) {
+      if (this._rxInDieLoeschung(_q, cardData, script, rxCast?.casterSeite, rxCast?.casterIdx)) {
         this._rxAblagePs(ps, cardName, _q).deletedPile.push(cardName);
       } else {
         this._rxAblagePs(ps, cardName, _q).discardPile.push(cardName);
@@ -47299,7 +47327,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const actualIdx = _q.idx;
       // Hand → discard/deleted flight animation (broadcast before splice).
       {
-        const destPile = (cardData?.cardType === 'Potion' || script?.deleteOnUse)
+        const destPile = this._rxInDieLoeschung(_q, cardData, script, rxCast?.casterSeite, rxCast?.casterIdx)
           ? 'deleted' : 'discard';
         this._broadcastEvent('play_pile_transfer', {
           owner: pi, cardName,
@@ -47317,7 +47345,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
       this._rxAbgang(ps, _q);
       // Route to destination pile alongside the splice.
-      if (cardData?.cardType === 'Potion' || script?.deleteOnUse) {
+      if (this._rxInDieLoeschung(_q, cardData, script, rxCast?.casterSeite, rxCast?.casterIdx)) {
         this._rxAblagePs(ps, cardName, _q).deletedPile.push(cardName);
       } else {
         this._rxAblagePs(ps, cardName, _q).discardPile.push(cardName);
@@ -47535,7 +47563,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
       // Same routing as the other hand-reaction windows.
       if (_buddyErsetzt) { /* W67a: Inyas Fantasy Buddy ersetzt die Ablage */ }
-      else if (cardData?.cardType === 'Potion' || script?.deleteOnUse) {
+      else if (this._rxInDieLoeschung(_q, cardData, script, rxCast?.casterSeite, rxCast?.casterIdx)) {
         this._rxAblagePs(ps, cardName, _q).deletedPile.push(cardName);
       } else {
         this._rxAblagePs(ps, cardName, _q).discardPile.push(cardName);
@@ -48420,6 +48448,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async _reaktionAttackZaehlen(pi, cardName, cardType, casterIdx, casterSeite) {
     await this.spellOhneAktionMelden(pi, Number.isInteger(casterSeite) && casterSeite >= 0 ? casterSeite : pi, casterIdx, cardName);
+    this.verbrauchNaechsterSpellRabatt(pi, this._getCardDB()[cardName]);   // Wendy: auch eine Reaction ist „the next Spell you use"
     if ((cardType || this._getCardDB()[cardName]?.cardType) !== 'Attack') return;
     await this.zaehleAlsArt('attack', { pi, heroIdx: Number.isInteger(casterIdx) ? casterIdx : -1, heroOwner: Number.isInteger(casterSeite) && casterSeite >= 0 ? casterSeite : pi, name: cardName });
   }
@@ -48444,6 +48473,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         catch (err) { console.error(`[Engine] stempelBeiAktivierung for ${cardName} failed:`, err.message); }
       }
     }
+    if (extra._q) this._rxInDieLoeschung(extra._q, this._getCardDB()[cardName], loadCardEffect(cardName), extra.casterSeite ?? ownerIdx, extra.casterIdx);   // Atta: jetzt feststellen, abgelegt wird erst nach der Auflösung
     await this._reaktionAttackZaehlen(ownerIdx, cardName, cardType, extra.casterIdx, extra.casterSeite);
     if (extra.ohneReaktion) return false;   // Cute Camera +3: „your opponent cannot react to this card's activation" — weder Hand-Hooks noch Surprises noch Kettenfenster
     this._offenerRaub = null;   // 24.10. (Reverse Trap): ein Rest aus einem früheren Fenster gilt nicht für diese Reaction
@@ -48571,8 +48601,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (ort === 'hand') {
       q = this._rxQuelleFuer(ps, cardName);
       if (!q) return;
+      this._rxInDieLoeschung(q, this._getCardDB()[cardName], loadCardEffect(cardName), extra.casterSeite ?? ownerIdx, extra.casterIdx);
       this._broadcastEvent('play_pile_transfer', {
-        owner: ownerIdx, cardName, from: q.ausVorrat ? 'creation' : 'hand', to: 'discard', asPlay: true, fromHandIdx: q.idx,
+        owner: ownerIdx, cardName, from: q.ausVorrat ? 'creation' : 'hand', to: q.loescht ? 'deleted' : 'discard', asPlay: true, fromHandIdx: q.idx,
         ...this._rxPileOwnerFlug(ownerIdx, cardName, q),
       });
       this._rxAbgang(ps, q);
@@ -48585,7 +48616,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     const script = loadCardEffect(cardName);
     const ablagePs = this._rxAblagePs(ps, cardName, q);
-    if (k.geloescht || cardType === 'Potion' || script?.deleteOnUse) {
+    if (k.geloescht || this._rxInDieLoeschung(q, this._getCardDB()[cardName], script, extra.casterSeite ?? ownerIdx, extra.casterIdx)) {
       if (!ablagePs.deletedPile) ablagePs.deletedPile = [];
       ablagePs.deletedPile.push(cardName);
     } else {
@@ -48669,7 +48700,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _q = this._rxQuelleFuer(ps, cardName);   // Hand, sonst Crestinas Vorrat (11.11.: alle Hand-Reaktionen auch aus der Extra-Hand)
     if (!_q) return false;
     const actualIdx = _q.idx;
-    const inDieLoeschung = cardData?.cardType === 'Potion' || !!script?.deleteOnUse;
+    const inDieLoeschung = this._rxInDieLoeschung(_q, cardData, script, rxCast?.casterSeite, rxCast?.casterIdx);
     this._broadcastEvent('play_pile_transfer', {
       owner: ownerIdx, cardName, from: _q.ausVorrat ? 'creation' : 'hand', to: inDieLoeschung ? 'deleted' : 'discard', asPlay: true,
       fromHandIdx: actualIdx,
@@ -49273,7 +49304,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const _haengtAn = !!script?.attachesToTarget;
         // Hand → discard/deleted flight animation (broadcast before splice).
         if (!_haengtAn) {
-          const destPile = (cardData?.cardType === 'Potion' || script?.deleteOnUse)
+          const destPile = this._rxInDieLoeschung(_q, cardData, script, rxCast?.casterSeite, rxCast?.casterIdx)
             ? 'deleted' : 'discard';
           this._broadcastEvent('play_pile_transfer', {
             owner: reactorIdx, cardName,
@@ -49286,7 +49317,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Route to destination pile alongside the splice.
         if (_haengtAn) {
           // nichts: die Karte liegt zunaechst nirgends; sie landet am Helden oder (Anlegen scheitert) unten in der Ablage
-        } else if (cardData?.cardType === 'Potion' || script?.deleteOnUse) {
+        } else if (this._rxInDieLoeschung(_q, cardData, script, rxCast?.casterSeite, rxCast?.casterIdx)) {
           this._rxAblagePs(ps, cardName, _q).deletedPile.push(cardName);
         } else {
           this._rxAblagePs(ps, cardName, _q).discardPile.push(cardName);
@@ -49510,7 +49541,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
         // Hand → discard/deleted flight (broadcast before the splice so
         // the source slot is still rendered; index-anchored).
-        const destPile = (cardData?.cardType === 'Potion' || script?.deleteOnUse)
+        const destPile = this._rxInDieLoeschung(_q, cardData, script, rxCast?.casterSeite, rxCast?.casterIdx)
           ? 'deleted' : 'discard';
         this._broadcastEvent('play_pile_transfer', {
           owner: ownerIdx, cardName,
@@ -49690,7 +49721,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const actualIdx = _q.idx;
       // Hand → discard/deleted flight animation (broadcast before splice).
       {
-        const destPile = (cardData?.cardType === 'Potion' || script?.deleteOnUse)
+        const destPile = this._rxInDieLoeschung(_q, cardData, script, rxCast?.casterSeite, rxCast?.casterIdx)
           ? 'deleted' : 'discard';
         this._broadcastEvent('play_pile_transfer', {
           owner: playerIdx, cardName,
@@ -49708,7 +49739,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
       this._rxAbgang(ps, _q);
       // Route to destination pile alongside the splice.
-      if (cardData?.cardType === 'Potion' || script?.deleteOnUse) {
+      if (this._rxInDieLoeschung(_q, cardData, script, rxCast?.casterSeite, rxCast?.casterIdx)) {
         this._rxAblagePs(ps, cardName, _q).deletedPile.push(cardName);
       } else {
         this._rxAblagePs(ps, cardName, _q).discardPile.push(cardName);
@@ -49801,7 +49832,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!_q) continue;
         const idx = _q.idx;
 
-        const zumLoeschen = cardData?.cardType === 'Potion' || script?.deleteOnUse;
+        const zumLoeschen = this._rxInDieLoeschung(_q, cardData, script, rxCast?.casterSeite, rxCast?.casterIdx);
         this._broadcastEvent('play_pile_transfer', {
           owner: playerIdx, cardName, from: _q.ausVorrat ? 'creation' : 'hand', to: zumLoeschen ? 'deleted' : 'discard',
           asPlay: true, fromHandIdx: idx,
@@ -49952,7 +49983,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const _buddyErsetzt = await this._rxAufgeloest(ps, cardName, castingHeroIdx, { spaetAblegen: true, q: _q, heroOwner: castingSeite });
 
       if (_buddyErsetzt) { /* W67a */ }
-      else if (cardData?.cardType === 'Potion' || script?.deleteOnUse) {
+      else if (this._rxInDieLoeschung(_q, cardData, script, castingSeite, castingHeroIdx)) {
         this._rxAblagePs(ps, cardName, _q).deletedPile.push(cardName);
       } else {
         this._rxAblagePs(ps, cardName, _q).discardPile.push(cardName);
@@ -50314,7 +50345,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // afterSpellResolved, bei `true` würde der Recorder Spells
       // wieder überspringen.
       {
-        const destPile = (cardData?.cardType === 'Potion' || script?.deleteOnUse)
+        const destPile = this._rxInDieLoeschung(_q, cardData, script, castingSeite, castingHeroIdx)
           ? 'deleted' : 'discard';
         this._broadcastEvent('play_pile_transfer', {
           owner: victimOwner, cardName,
@@ -50360,7 +50391,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Routing — Cosmic Malfunction's text says "Delete this card",
       // so it goes to deletedPile. Scripts opt in via deleteOnUse.
       if (_buddyErsetzt) { /* W67a */ }
-      else if (cardData?.cardType === 'Potion' || script?.deleteOnUse) {
+      else if (this._rxInDieLoeschung(_q, cardData, script, castingSeite, castingHeroIdx)) {
         this._rxAblagePs(ps, cardName, _q).deletedPile.push(cardName);
       } else {
         this._rxAblagePs(ps, cardName, _q).discardPile.push(cardName);
@@ -50489,7 +50520,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
       // Routing matches the resource-phase reaction handler.
       if (_buddyErsetzt) { /* W67a */ }
-      else if (cardData?.cardType === 'Potion' || script?.deleteOnUse) {
+      else if (this._rxInDieLoeschung(_q, cardData, script, castingSeite, castingHeroIdx)) {
         this._rxAblagePs(ps, cardName, _q).deletedPile.push(cardName);
       } else {
         this._rxAblagePs(ps, cardName, _q).discardPile.push(cardName);
@@ -52231,7 +52262,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // after. Destination is `deleted` for Potions and
         // `deleteOnUse`-flagged cards, `discard` for everything
         // else, matching the disposition pass below.
-        const destPile = (cardData?.cardType === 'Potion' || script?.deleteOnUse)
+        const destPile = this._rxInDieLoeschung(_q, cardData, script, castingSeite, castingHeroIdx)
           ? 'deleted' : 'discard';
         this._broadcastEvent('play_pile_transfer', {
           owner: pi, cardName,
@@ -52268,7 +52299,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         //      card is officially in the pile it's destined for, so
         //      any hook reading `discardPile` / `deletedPile` during
         //      resolve sees the post-state.
-        if (cardData?.cardType === 'Potion' || script?.deleteOnUse) {
+        if (this._rxInDieLoeschung(_q, cardData, script, castingSeite, castingHeroIdx)) {
           this._rxAblagePs(ps, cardName, _q).deletedPile.push(cardName);
         } else {
           this._rxAblagePs(ps, cardName, _q).discardPile.push(cardName);
@@ -52632,6 +52663,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Sofort-Guss; eine gestohlene Handkarte geht in die Ablage ihres Besitzers). Idempotent. `mitVorlauf`: nach dem Flug kurz warten, damit der
       // Flug des gewählten Zaubers gleich danach als zweiter folgt.
       let _aszAbgelegt = false, _negiert = false, _rahmen = null;
+      const _aszLoescht = !isArtifact && this._rxInDieLoeschung(null, cardData, null, castingSeite, castingHeroIdx);   // Atta
       const _aszAblegen = async (mitVorlauf) => {
         if (_aszAbgelegt) return;
         _aszAbgelegt = true;
@@ -52640,11 +52672,11 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (idx < 0) return;   // während der Aktion schon aus der Hand verschwunden (abgeworfen, gestohlen …)
         const besitzer = _av ? pi : this._consumeHandCardOrigin(pi, cardName, idx);   // VOR dem Splice (eine Vorratskarte kann nicht gestohlen sein)
         this._broadcastEvent('play_pile_transfer', {
-          owner: pi, cardName, from: _av ? 'creation' : 'hand', to: 'discard', fromHandIdx: idx,
+          owner: pi, cardName, from: _av ? 'creation' : 'hand', to: _aszLoescht ? 'deleted' : 'discard', fromHandIdx: idx,
           ...(besitzer !== pi ? { fromOwner: pi, toOwner: besitzer } : {}),
         });
         this._rxAbgang(ps, { liste: _liste, ausVorrat: _av, idx });
-        (this.gs.players[besitzer] || ps).discardPile.push(cardName);
+        (this.gs.players[besitzer] || ps)[_aszLoescht ? 'deletedPile' : 'discardPile'].push(cardName);
         this.sync();   // sofort abgleichen: die Hand rückt auf, während die Karte fliegt (Wächter `check-hand-flight-sync`)
         if (mitVorlauf) await this._delay(ASCENSION_REAKTION_ABLAGE_VORLAUF_MS);
       };
@@ -52786,11 +52818,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (typeof casterIdx !== 'number' || casterIdx < 0) return;
     const typ = cd?.cardType;
     if (typ === 'Spell') this.thaliaNotiereSupportZauber(pi, cardName);   // W49a (Thalia): gewirkte Support-Reaktion zaehlt als Kopie des Zugs
+    this.verbrauchNaechsterSpellRabatt(pi, cd);   // Wendy: Reaktionen, die sich ueber ihren Hook selbst einsetzen (Anti Magic Enchantment …)
     // Als Vorgabe 29.9.: `opts.heroOwner` = Brettseite des Wirkers (geliehener Held).
     const heroOwner = Number.isInteger(opts.heroOwner) ? opts.heroOwner : pi;
     // W67a: Inyas Fantasy Buddy. `opts.spaetAblegen`: das Fenster legt die Karte erst NACH diesem Aufruf ab — dann liegt sie noch nirgends, und der Aufrufer
     // lässt das Ablegen aus, wenn der Rückgabewert `true` ist (Token statt Ablage).
-    const _buddy = this.reaktionsBuddyTicket(pi, cardName, loadCardEffect(cardName), { inDerAblage: !opts.spaetAblegen });
+    const _buddy = this.reaktionsBuddyTicket(pi, cardName, loadCardEffect(cardName), { inDerAblage: !opts.spaetAblegen, geloescht: !!opts.q?.loescht });
     try {
       if (opts.spellHook !== false && (typ === 'Spell' || typ === 'Attack')) {
         await this.runHooks('afterSpellResolved', {
@@ -52809,7 +52842,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     } catch (err) {
       console.error(`[Engine] Reaktions-Abschluss ${cardName}:`, err.message);
     }
+    if (typ === 'Spell' || typ === 'Attack') await this._meldeAusfuehrung(cardName, cd, pi, heroOwner, casterIdx);
     return !!_buddy.token;
+  }
+
+  /** Nasty Prank: auch eine Reaction oder Surprise ist eine Attack/ein Spell, die ein Held AUSFÜHRT — dasselbe Fenster wie nach `doPlaySpell` und dem Sofort-Guss. */
+  async _meldeAusfuehrung(cardName, cardData, pi, heroOwner, heroIdx) {
+    if (!Number.isInteger(heroIdx) || heroIdx < 0) return;
+    await this._checkSpellPerformedHandReactions({ spellName: cardName, cardType: cardData.cardType, cardData, performerOwner: pi, heroOwner, heroIdx });
   }
 
   /**
@@ -53959,6 +53999,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     await this.runHooks('onSurpriseActivated', surpriseHookCtx);
     let surpriseNegated = !!surpriseHookCtx._surpriseNegated;
+    const _surpriseLoescht = cardDataForCost?.cardType === 'Spell' && this.spellGoesToDeletedInstead(playerIdx, heroIdx);   // Atta: beim Aktivieren festgestellt (sie kann während der Auflösung fallen)
 
     // ★ W47a (Al, 22.10.2026, Punkte 4 und 6): die AKTIVIERUNG einer Attack-/Spell-Surprise ist „ein Held führt eine Attack/einen Spell aus" (nach cardType: Attack → Attack, Spell → Spell).
     //   (6) Sie zählt EINMAL in den Attack-/Spell-Zählern (`spellsPlayedThisTurn`, `attacksPlayedThisTurn`, `heroesAttackedThisTurn`, `hero._attacksThisTurn`, `onEffectCountedAsArt` → Mirjam,
@@ -54059,7 +54100,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // (Spider Silk Bridge, Glass Wall: `staysFaceUpOnActivation`/`stayFaceUp`) oder aus der Ablage gelöscht wird (Cute Spider) — dann kein Buddy.
     const _surpriseBuddy = this.neuesBuddyTicket('surprise', {
       kartenBesitzer: isSeat(this, inst?.originalOwner) ? inst.originalOwner : playerIdx,
-      ablageErwartet: () => !fromDiscard && !isBakhmSlot && !script?.staysFaceUpOnActivation && !result?.stayFaceUp && !script?.deleteOnUse
+      ablageErwartet: () => !fromDiscard && !isBakhmSlot && !_surpriseLoescht && !script?.staysFaceUpOnActivation && !result?.stayFaceUp && !script?.deleteOnUse
         && !hasCardType(cardDataForDelay, 'Creature'),
     });
     if (!surpriseNegated && (cardDataForDelay?.cardType === 'Spell' || cardDataForDelay?.cardType === 'Attack')) {   // v1154
@@ -54078,6 +54119,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         console.error('[Engine] afterSpellResolved (surprise) error:', err.message);
       }
       await this._meldeSurpriseHandlung(cardName, cardDataForDelay.cardType.toLowerCase(), { playerIdx: steuerer, heroIdx, heroOwner: playerIdx });
+      await this._meldeAusfuehrung(cardName, cardDataForDelay, steuerer, playerIdx, heroIdx);
     }
 
     // Brief pause after effect resolution before placement. Only needed for
@@ -54382,10 +54424,10 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!fromDeck) {
           this._broadcastEvent('play_pile_transfer', {
             owner: playerIdx, cardName,
-            ..._abflug, toOwner: _ablage, to: 'discard',
+            ..._abflug, toOwner: _ablage, to: _surpriseLoescht ? 'deleted' : 'discard',
           });
         }
-        this.gs.players[_ablage].discardPile.push(cardName);
+        this.gs.players[_ablage][_surpriseLoescht ? 'deletedPile' : 'discardPile'].push(cardName);
       }
       if (bakhmWirt) this._leihPlatzRaeumen(bakhmWirt, cardName);
       if (inst) this._untrackCard(inst.id);
@@ -54553,8 +54595,14 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (cardInfo.vorlauf) { this._broadcastEvent('reaction_chain_link_resolved', { linkIndex: 0, cardName, owner }); await this._delay(300); this._broadcastEvent('reaction_chain_done', {}); }
         result = { negated: false, chainFormed: false, resolveResult, negatedToDeleted: false };
       } else {
+        // Ersetzter Effekt (Flesh-Eating Swarm Trap): eine Karte ohne Platz auf dem Brett (Potion, Artifact) ist für den Aufrufer normal aufgelöst — bezahlt, Limits verbraucht, Potion gelöscht.
+        // Ausrüstungen, Attachments und Abilities dürfen nicht liegen bleiben: sie nehmen den Weg der negierten Karte, `ersetzt` lässt den Aufrufer trotzdem bezahlen.
+        const _ersetzt = !!initialLink._ersetzt && !!initialLink.negated;
+        const _alsAufgeloest = _ersetzt && (cardType === 'Potion'
+          || (cardType === 'Artifact' && !/equipment|creature/i.test(this._getCardDB()[cardName]?.subtype || '')));
         result = {
-          negated: initialLink.negated,
+          negated: initialLink.negated && !_alsAufgeloest,
+          ersetzt: _ersetzt,
           // ★ v1328: der Wirker konnte beim Aufloesen nicht mehr handeln —
           // die Karte ist GESPIELT (Aktion verbraucht), wirkt aber nicht.
           fizzled: !initialLink.negated && !!initialLink.fizzled,
@@ -54870,6 +54918,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     } else {
       ps.spellsPlayedThisTurn = (ps.spellsPlayedThisTurn || 0) + 1;
+      if (karte || surprise) this.verbrauchNaechsterSpellRabatt(pi, { cardType: 'Spell' });   // Wendy: Wege ohne eigenen Verbrauch vor der Auflösung (Love Shot, Zi, Surprises …)
       if (karte) ps.spellsPlayedThisGame = (ps.spellsPlayedThisGame || 0) + 1;   // ganzes Spiel (Begin the Race!: „first Spell you played this game“): nur gespielte Spell-KARTEN, keine als Spell zählenden Effekte
       if (!karte && !surprise && ps._spellLockTurn === gs.turn && ps._silenceBonusSpell === gs.turn) ps._silenceBonusSpell = -1;   // W48a (Al, 22.10.2026, Punkt 3a): eine aktivierte Spell-SURPRISE (`surprise: true`) verbraucht den Silence-Bonus-Spell NICHT   // der Silence-Bonus-Spell ist verbraucht (`doPlaySpell`); Karten: schon bei der Pruefung (doPlaySpell) bzw. am Anfang des Sofort-Gusses
       // Log-Eintrag für Leser des Aktionsprotokolls (Fire Bolts: „first Destruction Magic Spell you use this turn"); `school` aus der Deklaration `treatedAsSpell`.
@@ -55631,6 +55680,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const _aufraeumEintrag = {
           pi: sSeite, heroIdx: sHeroIdx, cardName: chosenName, instId: sInst?.id,
           ablage: sInst?.originalOwner ?? sSeite,
+          geloescht: this._getCardDB()[chosenName]?.cardType === 'Spell' && this.spellGoesToDeletedInstead(sSeite, sAnwender),   // Atta
         };
         this._pendingSurpriseReactionCleanup.push(_aufraeumEintrag);
 
@@ -56147,7 +56197,7 @@ this._deathWatch = (this._deathWatchStack || []).length
                 // W68a (Al, Rückfrage 4: „Ja, sollen sie."): ein Glied aus der Surprise Zone (Lunar Eclipse) räumt sich nicht selbst ab, sondern geht am
                 // KETTENENDE in die Ablage (`_pendingSurpriseReactionCleanup`) — auch das ist „würde in die Ablage gehen"; der Token ersetzt diese Ablage.
                 ablageErwartet: () => link.fromSurprise
-                  ? (!loadCardEffect(link.cardName)?.deleteOnUse && !this.gs._spellPlacedOnBoard && !this.gs._spellReturnToHand)
+                  ? (!loadCardEffect(link.cardName)?.deleteOnUse && !this._kettenSpellGeloeschtStattAblage(link) && !this.gs._spellPlacedOnBoard && !this.gs._spellReturnToHand)
                   : (!link.fromHero && !link.fromCreature && !loadCardEffect(link.cardName)?.skipPostResolveDiscard
                     && !loadCardEffect(link.cardName)?.deleteOnUse && !this._kettenSpellGeloeschtStattAblage(link) && !this.gs._spellPlacedOnBoard && !this.gs._spellReturnToHand),
                 kartenBesitzer: link.fromSurprise ? link.ablageBesitzer : undefined,
@@ -56272,7 +56322,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         }
         const ablagePs = this.gs.players[ent.ablage ?? ent.pi] || ps;
         // Negiert und gelöscht (Lunar Eclipse gegen eine Surprise-Reaktion): Gelöscht-Stapel statt Ablage.
-        const _stapel = ent.link?.negated && ent.link._negatedToDeleted ? 'deletedPile' : 'discardPile';
+        const _stapel = ent.geloescht || (ent.link?.negated && ent.link._negatedToDeleted) ? 'deletedPile' : 'discardPile';
         if (!ablagePs[_stapel]) ablagePs[_stapel] = [];
         ablagePs[_stapel].push(ent.cardName);
         this.log('surprise_reaction_discarded', { card: ent.cardName, owner: ent.ablage ?? ent.pi });
@@ -56315,11 +56365,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Initialkarte ueber `chainResult.negatedToDeck` →
       // routeNegatedInitialCard.
       if (opts.toDeck) chain[linkIndex]._negatedToDeck = true;
+      if (opts.ersetzt) chain[linkIndex]._ersetzt = true;   // Flesh-Eating Swarm Trap: der Effekt WIRD ein anderer — die Karte gilt als aufgelöst (siehe `executeCardWithChain`)
       if (opts.limitBleibt) chain[linkIndex]._negatedLimitBleibt = true;   // Ghostly Warning: der Spell kommt zurück — die Negation verbraucht sein „1 per game" nicht
       // Eine negierte ACTION: bekommt der Spieler Ersatz und nimmt ihn an, meldet sich der Ersatz als Aktion; sonst folgt nach allen Nach-Ketten-Aktionen
       // `onNegatedActionLost` (Flashbang, Spielgestalter 22.12.2026). Die leere Aktion sorgt dafür, dass die Warteschlange auch ohne Ersatzangebot läuft.
       const _l = chain[linkIndex];
-      if (_l.isInitialCard && !this._inMctsSim && require('./_level-bump-shared').kostetteAktion(this, _l, loadCardEffect, hasCardType)) {
+      if (_l.isInitialCard && !opts.ersetzt && !this._inMctsSim && require('./_level-bump-shared').kostetteAktion(this, _l, loadCardEffect, hasCardType)) {
         this._negierteAktion = { pi: _l.owner, turn: this.gs.turn, cardName: _l.cardName };
         this.queuePostChainAction(async () => {});
       }
@@ -56963,6 +57014,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     const f = this.gs?.players?.[playerIdx]?._aktionsfolge;
     if (!f || f.nr !== (this.gs._aktionsphaseNr || 0)) return [];
     return f.eintraege || [];
+  }
+
+  /** Hat `pi` in diesem Zug schon IRGENDEINE Aktion ausgeführt — auch eine freie/zusätzliche? („This must be the only Action …": Off with His Head!, Difficulty Lever) */
+  zugHatAktion(pi) {
+    const ps = this.gs?.players?.[pi];
+    return (ps?.heroesActedThisTurn?.length || 0) > 0 || (ps?._actionsPlayedThisPhase || 0) > 0
+      || (ps?._actionsPlayedThisTurn || 0) > 0 || this.aktionsfolge(pi).length > 0;
   }
 
   /** Beginn einer Action Phase: neue, leere Aktionsfolge für alle Spieler. */
@@ -58911,7 +58969,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const pileVon = () => this.gs.players[besitzer]?.discardPile;
     return this.neuesBuddyTicket('reaktion', {
       kartenBesitzer: besitzer,
-      ablageErwartet: () => !script?.deleteOnUse && !script?.skipPostResolveDiscard,
+      ablageErwartet: () => !script?.deleteOnUse && !script?.skipPostResolveDiscard && !opt.geloescht,
       kannNehmen: () => !inDerAblage || (pileVon() || []).lastIndexOf(cardName) >= 0,
       nimm: () => {
         if (!inDerAblage) return true;
@@ -63536,7 +63594,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Ladung verbraucht (`wasBerserkGranted`) und deshalb nicht rein
    * lesend ist.
    *
-   * `opts` wird nur an den Kartenvertrag weitergereicht (`zoneSlot`).
+   * `opts` wird nur an den Kartenvertrag weitergereicht (`zoneSlot`); `opts.ohneHeld` fragt NUR die Karte selbst (kein Heldenvertrag).
    */
   /**
    * Als Befund 29.9.: Brettseite des Helden (`heroIdx`), fuer den `pi`
@@ -63709,7 +63767,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         console.error(`[inherentAction] ${cardData.name} threw:`, err.message);
       }
     }
-    if (gesperrt) return false;
+    if (gesperrt || opts?.ohneHeld) return false;
     const hero = gs.players[hs]?.heroes?.[heroIdx];
     if (!hero?.name || hero.hp <= 0) return false;
     const heroScript = this.heroScript(hero);
@@ -64156,7 +64214,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /**
    * ★ W74c (Wendy, the Shy Girl): „the next Spell you use this turn has its level reduced by 3". Eintrag je Spieler, gilt für den ZUG, in dem er entstand; der nächste
-   * gespielte SPELL (nicht Attack) verbraucht ihn (Server `doPlaySpell`, direkt nach dem Merken der gewirkten Stufe). Die Senkung läuft durch `_applyCardLevelReductions`
+   * gespielte SPELL (nicht Attack) verbraucht ihn, gleich auf welchem Weg (`doPlaySpell`, Sofort-Guss, Hand-Reaktion, Kette, Surprise), direkt nach dem Merken der gewirkten Stufe. Die Senkung läuft durch `_applyCardLevelReductions`
    * (Spielbarkeit, Handstufe, Wisdom-Kosten) — wie jede andere Stufensenkung (Mindeststufe 0).
    */
   spellRabattVormerken(pi, amount, quelle = null) {
@@ -64173,9 +64231,16 @@ this._deathWatch = (this._deathWatchStack || []).length
     return s;
   }
   verbrauchNaechsterSpellRabatt(pi, cardData) {
-    if (cardData?.cardType !== 'Spell') return;
+    if (cardData?.cardType !== 'Spell') return null;
     const ps = this.gs.players[pi];
-    if (ps?._naechsterSpellRabatt?.length) ps._naechsterSpellRabatt = [];
+    const alt = ps?._naechsterSpellRabatt;
+    if (!alt?.length) return null;
+    ps._naechsterSpellRabatt = [];
+    return { pi, liste: alt };
+  }
+  /** Der Spell wurde abgebrochen (Kosten- oder Zielwahl): er war nicht „the next Spell you use" — `beleg` = Rückgabe von `verbrauchNaechsterSpellRabatt`. */
+  spellRabattZurueck(beleg) {
+    if (beleg) this.gs.players[beleg.pi]._naechsterSpellRabatt = beleg.liste;
   }
 
   /**
@@ -65689,7 +65754,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // BEWUSST ohne `opts.source`-Vorbedingung: die meisten Statuswege
     // reichen ihre Quelle gar nicht mit (Divine Gift of Fire).
     if (!schutzAus) await this.heroAffectWindow(playerIdx, heroIdx, opts.source ?? null);   // „Affected"-Fenster (17.11.2026): auch Status ohne Zielwahl
-    if (!schutzAus && this.hasEffectImmunity(playerIdx, heroIdx, opts.source)) {
+    // `opts.ohneLaufendeImmunitaet` (Nasty Prank auf Barrier of Faith/Test Flight): der Status kommt von einer anderen Karte als der, gegen deren Auflösung die Immunität gilt.
+    if (!schutzAus && !opts.ohneLaufendeImmunitaet && this.hasEffectImmunity(playerIdx, heroIdx, opts.source)) {
       this.log('effect_immunity', { hero: hero.name, status: statusName });
       return;
     }

@@ -63,6 +63,7 @@
 
 const { loadCardEffect } = require('./_loader');
 const { hasCardType }    = require('./_hooks');
+const { heldenEffektWirkt } = require('./_gained-effects-shared');
 
 const CARD_NAME = 'Singing';
 
@@ -147,14 +148,14 @@ function _benutzbareKreaturen(engine, gs, pi, kontrolleur, level, held, eigene) 
   return results;
 }
 
-function _isMeguHosted(gs, pi, heroIdx) {
-  return gs.players[pi]?.heroes?.[heroIdx]?.name === 'Cute Starlet Megu';
+function _isMeguHosted(engine, seite, heroIdx) {
+  return heldenEffektWirkt(engine, seite, heroIdx, 'Cute Starlet Megu');   // auch gewonnen (Dangerous Knowledge); negiert ruht der Effekt
 }
 
 function _getAllSingableCreatures(engine, gs, pi, heroIdx, level, feld = pi) {
   const held = { heroIdx, heroOwner: feld };
   const opponents = _benutzbareKreaturen(engine, gs, pi, engine.opponentOf(pi), level, held, false);
-  if (!_isMeguHosted(gs, feld, heroIdx)) return opponents;
+  if (!_isMeguHosted(engine, feld, heroIdx)) return opponents;
   return opponents.concat(_benutzbareKreaturen(engine, gs, pi, pi, level, held, true));
 }
 
@@ -192,7 +193,7 @@ module.exports = {
     const hero   = gs.players[feld]?.heroes?.[ctx.cardHeroIdx];
     if (!hero?.name) return false;
 
-    const isMegu     = _isMeguHosted(gs, feld, ctx.cardHeroIdx);
+    const isMegu     = _isMeguHosted(engine, feld, ctx.cardHeroIdx);
     const candidates = _getAllSingableCreatures(engine, gs, pi, ctx.cardHeroIdx, level, feld);
     if (candidates.length === 0) return false;
 

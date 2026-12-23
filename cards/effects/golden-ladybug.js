@@ -95,7 +95,7 @@ async function handAngebot(ctx) {
   for (let runde = 0; runde < 12; runde++) {
     const ps = gs.players[pi];
     if (!ps || !engine._rxQuelleFuer(ps, CARD_NAME)) return;   // Hand oder Crestinas Vorrat
-    let zonen = eligibleSummonZones(engine, pi, CARD_NAME);
+    let zonen = eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true });
     if (filter) zonen = zonen.filter(filter);
     if (zonen.length === 0) return;
 

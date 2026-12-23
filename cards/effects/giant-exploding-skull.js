@@ -55,22 +55,12 @@ function vonKreaturEffekt(engine, ctx) {
   if (!name) return false;
   const cd = engine._getCardDB()[name];
   if (!cd) return false;
-  return hasCardType(cd, 'Creature') || hasCardType(cd, 'Token');
+  return hasCardType(cd, 'Creature');   // Tokens mit Untertyp Creature zählen mit, Puppets/Pollution („does not count as a Creature") nicht
 }
 
 /** Alle Kreaturen auf dem Brett, beide Seiten. */
 function alleKreaturen(engine) {
-  const cardDB = engine._getCardDB();
-  const out = [];
-  for (const inst of (engine.cardInstances || [])) {
-    if (inst.zone !== 'support') continue;
-    if (inst.faceDown) continue;
-    const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-    if (!cd) continue;
-    if (!hasCardType(cd, 'Creature') && !hasCardType(cd, 'Token')) continue;   // 'Creature/Token', Artifact Creatures (Als Sweep 9.10.)
-    out.push(inst);
-  }
-  return out;
+  return (engine.cardInstances || []).filter(inst => inst.zone === 'support' && engine.zaehltAlsCreature(inst));   // ohne Puppets und Pollution Tokens („does not count as a Creature")
 }
 
 module.exports = {

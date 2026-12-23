@@ -45,12 +45,11 @@
 //    (`ps._dangerousKnowledgeGained`). Je Spieler eigenes Register —
 //    „this effect" ist der Effekt DIESES Spielers.
 //
-//  • Ein Held ohne eigenes Skript hat nichts zu verschenken und wird
+//  • Ein Held ohne Effekttext hat nichts zu verschenken und wird
 //    gar nicht erst angeboten.
 // ═══════════════════════════════════════════
 
 const { baseCardName } = require('./_hooks');
-const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Dangerous Knowledge';
 
@@ -65,10 +64,9 @@ function eigeneHeldennamen(engine, pi) {
 }
 
 /** Hat dieser Held ueberhaupt einen Effekt zu verschenken? */
-function hatEffekt(name) {
-  const script = loadCardEffect(name);
-  if (!script) return false;
-  return !!script.heroEffect || !!script.hooks;
+function hatEffekt(engine, name) {
+  // Der Kartentext entscheidet: viele Heldeneffekte sind reine Engine-Verträge (Mithuru, Luna, Fern …) oder werden bei der Karte abgefragt, die sie betrifft (Asriel, Megu).
+  return !!engine._getCardDB()[name]?.effect?.trim();
 }
 
 /** Waehlbare Gegnerhelden. */
@@ -83,7 +81,7 @@ function kandidaten(engine, pi) {
     const basis = baseCardName(hero.name);
     if (eigene.has(basis)) continue;                       // „different name"
     if (schon?.has(basis)) continue;                       // einmal je Partie
-    if (!hatEffekt(hero.name)) continue;
+    if (!hatEffekt(engine, hero.name)) continue;
     // W16g (S01-17): Erste-Runden-Immunitaet — „Choose a Hero your opponent controls“ waehlt aus; geschuetzte Helden sind kein Ziel
     // (wie Compulsory Body Swap). Ohne waehlbaren Held ist die Karte nicht spielbar.
     // (Erste-Runden-Immunitaet: Spielgestalter-Entscheidung 16.11.2026 — waehlbar, die Wahl verpufft.)
