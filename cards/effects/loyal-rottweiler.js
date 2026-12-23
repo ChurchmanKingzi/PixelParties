@@ -30,11 +30,16 @@
 // ═══════════════════════════════════════════
 
 const {
-  isLoyalCreature,
   getLoyalsInDeck,
 } = require('./_loyal-shared');
 
 const CARD_NAME = 'Loyal Rottweiler';
+
+/** Loyals aus dem Deck, die gerade in die Zone des Rottweilers platziert werden dürfen („place“ ist eine Beschwörung: Sperren und eigene Bedingungen gelten). */
+function platzierbareLoyals(engine, ps, pi, rw) {
+  const seite = engine.physicalSide(rw);
+  return getLoyalsInDeck(ps, engine).filter(l => engine.platzierbar(l.name, pi, { seite, heroIdx: rw.heroIdx, quelle: 'deck', abgang: rw }));
+}
 
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -56,7 +61,7 @@ module.exports = {
     const rw = ctx.card;
     if (rw && !engine.zoneFreiNachKostenzahlung(engine.physicalSide(rw), rw.heroIdx, rw.zoneSlot, rw)) return false;
     // No deck Loyals → can't tutor anything → bail before paying the cost.
-    return getLoyalsInDeck(ps, engine).length > 0;
+    return rw ? platzierbareLoyals(engine, ps, ctx.cardOwner, rw).length > 0 : getLoyalsInDeck(ps, engine).length > 0;
   },
 
   async onCreatureEffect(ctx) {
@@ -73,7 +78,7 @@ module.exports = {
     const ownZoneSlot = ctx.card.zoneSlot;
 
     // ── Step 1: enumerate deck Loyals ──
-    const deckLoyals = getLoyalsInDeck(ps, engine);
+    const deckLoyals = platzierbareLoyals(engine, ps, pi, ctx.card);
     if (deckLoyals.length === 0) return false;
 
     const gallery = deckLoyals.map(l => ({
@@ -89,7 +94,7 @@ module.exports = {
     });
     if (!picked || picked.cancelled || !picked.cardName) return false;
     const loyalName = picked.cardName;
-    if (!isLoyalCreature(loyalName, engine)) return false;
+    if (!deckLoyals.some(l => l.name === loyalName)) return false;
 
     // Verify the deck still has it (defensive — nothing should've
     // touched the deck mid-prompt, but cheap to check).

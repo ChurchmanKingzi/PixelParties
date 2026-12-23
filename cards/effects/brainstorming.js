@@ -55,8 +55,8 @@ module.exports = {
    * name in your discard pile."
    */
   spellPlayCondition(gs, pi, engine) {
-    // Distracting Crystal fuer JEDEN Weg (auch Leih-/Kopierwege wie Skeleton Wizard, Dajan, Tuscan Mystic, die nur diese Bedingung lesen).
-    if (engine && require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi)) return false;
+    // Hatusbal beim Gegner und Distracting Crystal fuer JEDEN Weg (auch Leih-/Kopierwege wie Skeleton Wizard, Dajan, Tuscan Mystic, die nur diese Bedingung lesen).
+    if (engine && engine.shuffleBackIntoOwnDeckBlocked(pi, { fromHandOrDiscard: true })) return false;
     return (gs.players[pi]?.mainDeck || []).length > 0 && namensGruppen(gs, pi).length > 0;   // „Search your deck": ohne Deck nicht spielbar
   },
 
@@ -146,6 +146,7 @@ module.exports = {
       // Wege, wenn die Karten vom Discard wieder zurueck ins Deck
       // fliegen"). Vier Fluege, leicht versetzt, damit man sie einzeln
       // sieht statt als einen Klumpen.
+      let gemischt = 0;
       for (let k = 0; k < GRUPPE; k++) {
         // ★ FLUG VOR DER UMBUCHUNG — sonst startet er an einem Platz,
         // den es nicht mehr gibt (Weathercock-Lehre; „Future Tech Copy
@@ -161,6 +162,7 @@ module.exports = {
         const genommen = await engine.takeFromPile(pi, 'discard', ablagePlatz(gs, pi, name), { source: CARD_NAME });
         if (!genommen) break;
         engine.legeInStapel(pi, 'deck', genommen.name, { still: true });   // Flug oben, Mischen danach
+        gemischt++;
       }
       await engine._delay(220);
       engine.shuffleDeck(pi, 'main');
@@ -168,6 +170,7 @@ module.exports = {
       engine.log('brainstorming', {
         player: ps.username, searched: gesucht, shuffledBack: name,
       });
+      if (gemischt) await engine.noteShuffledBack(pi, gemischt, CARD_NAME);   // eigener Hatusbal: +1 Karte
       engine.sync();
     },
   },

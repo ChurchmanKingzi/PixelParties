@@ -141,6 +141,9 @@ module.exports = {
         return;
       }
 
+      // Nur die EIGENE Zusatzaktion „summon this Creature from your hand“ trägt die Sperre: durch einen anderen Effekt beschworen/platziert (Reincarnation, Create Illusion …) — keine Frage, keine Sperre.
+      if (ctx._isNormalSummon !== true || ctx._alsZusatzaktion) return;
+
       // The penalty only applies when Remora was summoned via its free
       // additional-Action path — i.e. you control another Greatmaw
       // Creature (the same predicate `inherentAction` gated on). A

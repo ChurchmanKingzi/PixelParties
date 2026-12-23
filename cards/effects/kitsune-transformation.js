@@ -186,7 +186,7 @@ module.exports = {
     // silently fizzling on the tutor step.
     if (ps.handLocked) return false;
     // Distracting Crystal fuer JEDEN Weg (auch Leih-/Kopierwege wie Skeleton Wizard, Dajan, Tuscan Mystic, die nur diese Bedingung lesen).
-    if (engine && require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi)) return false;
+    if (engine && engine.shuffleBackIntoOwnDeckBlocked(pi, { fromHandOrDiscard: true })) return false;
     if ((ps.discardPile || []).indexOf(KITSUNE_NAME) < 0) return false;
 
     // Tutor-feasibility precheck. After recycling N Creatures (which

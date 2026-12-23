@@ -47,6 +47,7 @@ module.exports = {
       // own Support Zone (matched by owner + heroIdx).
       if (ctx.fromZone !== 'support') return;
       if (ctx.toZone !== 'discard') return;
+      if (ctx.ohneNiederlage) return;   // „do not count as being defeated“ (Barrel Home, Piggyfication, Moana): normale Ablage
       // Styx 28.9.: Vacarns Zone liegt auf seiner Brettseite.
       if (ctx.fromOwner !== (ctx.cardHeroOwner ?? ctx.cardOwner)) return;
       if (ctx.fromHeroIdx !== ctx.cardHeroIdx) return;

@@ -94,7 +94,8 @@ async function zurueckMischen(engine, pi, cardName) {
   engine.log('anti_intruder_reveal', { player: ps.username, card: cardName });
   await engine._delay(700);
   if (!ps.hand.includes(cardName)) return;            // die Karte hat die Hand schon verlassen (Reaktion auf das Aufdecken)
-  if (require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi)) {   // Distracting Crystal: kein Zurückmischen — die Karte bleibt liegen
+  if (require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi)
+    || (engine.handKartenBesitzerPs(ps, cardName) === ps && engine.shuffleBackIntoOwnDeckBlocked(pi, { fromHandOrDiscard: true }))) {   // Distracting Crystal / Hatusbal des Gegners: kein Zurückmischen — die Karte bleibt liegen
     engine.log('anti_intruder_stays', { player: ps.username, reason: 'shuffle_blocked' });
     return;
   }

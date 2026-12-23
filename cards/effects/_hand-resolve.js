@@ -262,7 +262,25 @@ async function mitZusatzAufloesung(ps, name, fn) {
   }
 }
 
+/**
+ * Eine KREATUR wirkt eine Karte aus der Hand bzw. aus Crestinas Vorrat (Skeleton Wizard, Demon's Gate): die Karte liegt bis zum Ende noch dort, darf aber nicht als eigene
+ * Abwurf-/Mischkosten gewählt werden und zählt nicht zur Hand. Eine außen schon auflösende Karte bleibt ebenso geschützt.
+ * @returns {Promise<number>} der Platz der gewirkten Karte NACH `fn` (-1 = nicht mehr da)
+ */
+async function mitEigenerAufloesung(ps, cardName, handIndex, fromCreation, fn) {
+  const vorKarte = ps._resolvingCard, vorPlatz = ps._handResolving;
+  beginHandResolve(ps, cardName, handIndex, fromCreation);
+  try {
+    if (vorKarte && !vorKarte.fromCreation) await mitZusatzAufloesung(ps, vorKarte.name, fn); else await fn();
+    return ps._resolvingCard ? getResolvingHandIndex(ps) : quelleVon(ps, fromCreation).indexOf(cardName);
+  } finally {
+    ps._resolvingCard = vorKarte;
+    ps._handResolving = vorPlatz;
+  }
+}
+
 module.exports = {
+  mitEigenerAufloesung,
   mitZusatzAufloesung,
   handSizeWithoutResolving,
   handIndicesWithoutResolving,

@@ -181,7 +181,9 @@ module.exports = {
       try { lvl = engine.effectiveSchoolLevelForCaster(SCHULE, pi, heroIdx) || 0; } catch { lvl = 0; }
       const maxLevel = Math.max(1, Math.min(3, lvl));
 
-      const ziele = betroffene(engine, maxLevel);
+      // Hatusbal beim Gegner: `pi` (der Mischende) darf nichts ins EIGENE Deck zurückmischen — diese Kreaturen bleiben stehen; fremde Decks sind frei.
+      const eigenesGesperrt = engine.shuffleBackIntoOwnDeckBlocked(pi);
+      const ziele = betroffene(engine, maxLevel).filter(inst => !(eigenesGesperrt && (inst.originalOwner ?? inst.owner) === pi));
       if (ziele.length === 0) { gs._spellCancelled = true; return; }
 
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
@@ -226,6 +228,7 @@ module.exports = {
       for (const p of reihenfolge) {
         if (proZieher[p] > 0) await engine.actionDrawCards(p, proZieher[p]);
       }
+      await engine.noteShuffledBack(pi, proDeck[pi] || 0, CARD_NAME);   // Hatusbal: gemischt hat der Spieler dieser Karte
       engine.sync();
     },
   },

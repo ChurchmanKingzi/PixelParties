@@ -27,6 +27,8 @@ const { isLoyalCreature, getLoyalsInHand } = require('./_loyal-shared');
 
 const CARD_NAME = 'Orthos, the Loyal Guard Dog';
 
+const { canHeroSummon } = require('./_summon-eligibility');
+
 module.exports = {
   activeIn: ['hero'],
 
@@ -82,30 +84,20 @@ module.exports = {
       if (!engine.claimHOPT?.(hoptKey, pi)) return;
 
       // Eligibility: Loyal in hand AND a free Support Zone on Orthos.
-      const handLoyals = getLoyalsInHand(ps, engine);
+      // „as an additional Action“: jede Handkarte einzeln wie eine Beschwörung geprüft (Sperren, Duigno/Mission, Berserk, eigene Bedingungen der Karte).
+      const _db = engine._getCardDB();
+      const handLoyals = getLoyalsInHand(ps, engine).filter(l =>
+        canHeroSummon(engine, pi, ctx.cardHeroIdx, _db[l.name], { alsAktion: true, physOwner: feld })
+        && engine.isCreatureSummonable(l.name, feld, ctx.cardHeroIdx, { beschwoerer: pi })
+        && engine.ersteBeschwoerZone(pi, l.name, { seite: feld, heroIdx: ctx.cardHeroIdx, nurBasis: true, namedHeroesOnly: true }));
       if (handLoyals.length === 0) {
         // Nothing to chain — refund the HOPT so we don't burn it.
-        if (gs.hoptUsed) delete gs.hoptUsed[hoptKey];
+        if (gs.hoptUsed) delete gs.hoptUsed[`${hoptKey}:${pi}`];
         return;
       }
       // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Beschwoerungs-Effekte): freie Zone ODER — mit Alice-Teilung — die Zone einer GLEICHNAMIGEN Loyal-Creature
       // (`engine.ersteBeschwoerZone`, je Handkarte; geteilte zuerst).
       const zoneFuer = (n) => engine.ersteBeschwoerZone(pi, n, { seite: feld, heroIdx: ctx.cardHeroIdx, nurBasis: true, namedHeroesOnly: true });
-      let freeSlot = -1;
-      for (const l of handLoyals) { const z0 = zoneFuer(l.name); if (z0) { freeSlot = z0.slotIdx; break; } }
-      if (freeSlot < 0) {
-        if (gs.hoptUsed) delete gs.hoptUsed[hoptKey];
-        return;
-      }
-
-      // Sample-card level-req gate (all Loyals share Lv1 SM, so any
-      // sample passes / fails the same way for Orthos's hero).
-      const cardDB = engine._getCardDB();
-      const sample = cardDB[handLoyals[0].name];
-      if (!sample || !engine.heroMeetsLevelReq(feld, ctx.cardHeroIdx, sample)) {
-        if (gs.hoptUsed) delete gs.hoptUsed[hoptKey];
-        return;
-      }
 
       // ── Confirm prompt ──
       const confirmed = await engine.promptGeneric(pi, {
@@ -118,7 +110,7 @@ module.exports = {
         cancellable: true,
       });
       if (!confirmed) {
-        if (gs.hoptUsed) delete gs.hoptUsed[hoptKey];
+        if (gs.hoptUsed) delete gs.hoptUsed[`${hoptKey}:${pi}`];
         return;
       }
 
@@ -138,38 +130,38 @@ module.exports = {
           cancellable: true,
         });
         if (!res || res.cancelled || !res.cardName) {
-          if (gs.hoptUsed) delete gs.hoptUsed[hoptKey];
+          if (gs.hoptUsed) delete gs.hoptUsed[`${hoptKey}:${pi}`];
           return;
         }
         pickedLoyal = res.cardName;
       }
-      if (!isLoyalCreature(pickedLoyal, engine)) {
-        if (gs.hoptUsed) delete gs.hoptUsed[hoptKey];
+      if (!handLoyals.some(l => l.name === pickedLoyal)) {
+        if (gs.hoptUsed) delete gs.hoptUsed[`${hoptKey}:${pi}`];
         return;
       }
 
       // Re-pick the slot fresh — board state can shift across awaits.
       const destSlot = zoneFuer(pickedLoyal)?.slotIdx ?? -1;   // W63a: geteilte Zone (Alice) zuerst, dann die erste leere
       if (destSlot < 0) {
-        if (gs.hoptUsed) delete gs.hoptUsed[hoptKey];
+        if (gs.hoptUsed) delete gs.hoptUsed[`${hoptKey}:${pi}`];
         return;
       }
 
       const loyalQuelle = engine._rxQuelleFuer(ps, pickedLoyal);   // Hand oder Crestinas Vorrat
       if (!loyalQuelle) {
-        if (gs.hoptUsed) delete gs.hoptUsed[hoptKey];
+        if (gs.hoptUsed) delete gs.hoptUsed[`${hoptKey}:${pi}`];
         return;
       }
       engine.rxNimm(ps, loyalQuelle);
 
       const placed = await engine.summonCreatureWithHooks(
         pickedLoyal, feld, ctx.cardHeroIdx, destSlot,
-        { source: CARD_NAME, fromHand: true, ...(feld !== pi ? { controller: pi } : {}) },   // Kontrolle statt Seite (Styx 28.9.)
+        { source: CARD_NAME, fromHand: true, alsZusatzaktion: true, ...(feld !== pi ? { controller: pi } : {}) },   // Kontrolle statt Seite (Styx 28.9.)
       );
       if (!placed) {
         if (engine.raeumtNegiert(pickedLoyal)) { engine.sync(); return; }   // negiert (Off Duty): beschworen, also verbraucht
         engine.handkarteZurueck(pi, pickedLoyal, loyalQuelle, { source: CARD_NAME });
-        if (gs.hoptUsed) delete gs.hoptUsed[hoptKey];
+        if (gs.hoptUsed) delete gs.hoptUsed[`${hoptKey}:${pi}`];
         return;
       }
 

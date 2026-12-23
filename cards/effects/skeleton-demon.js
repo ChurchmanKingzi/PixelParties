@@ -48,16 +48,17 @@ function eigenerEffektDesZiehenden(ctx) {
  * Aufnahmen auf die Hand kommen einzeln an (je Karte ein Hook). Die Karten EINES Effekts (gleiche auslösende Karte) werden gesammelt und nach der laufenden Kette als EIN
  * Auslöser abgerechnet („50 damage times the number of cards"). „while you control this Creature": der Demon muss dann noch liegen und wirken.
  */
-function sammeln(ctx) {
+function sammeln(ctx, art, seite = ctx.playerIdx) {
   const engine = ctx._engine;
   if (engine._inMctsSim || engine._fastMode) return;
   const inst = ctx.card, pi = ctx.cardOwner;
-  const key = `${ctx.playerIdx}:${ausloeser(ctx) || ''}`;
+  const key = `${seite}:${ausloeser(ctx) || ''}`;
   const offen = inst._demonOffen || (inst._demonOffen = {});
-  if (offen[key]) { offen[key].n++; return; }
-  offen[key] = { n: 1 };
+  // Dieselbe Karte kann sich über ZWEI Meldungen melden (Charme: Zugang + „taken from opponent“; Kit: Zugang + `onCardAddedToHand`): je Meldungsart gezählt, es gilt die größte Zahl.
+  if (offen[key]) { offen[key][art] = (offen[key][art] || 0) + 1; return; }
+  offen[key] = { [art]: 1 };
   engine.queuePostChainAction(async () => {
-    const n = offen[key]?.n || 0;
+    const n = Math.max(0, ...Object.values(offen[key] || {}));
     delete offen[key];
     if (!n || inst.zone !== 'support' || !engine.cardInstances.includes(inst) || (inst.controller ?? inst.owner) !== pi || engine.isCreatureEffectSuppressed(inst)) return;
     await offerDamage(ctx, n);
@@ -147,12 +148,24 @@ module.exports = {
     onCardAddedToHand: async (ctx) => {
       if (ctx.playerIdx === ctx.cardOwner) return;
       if (!eigenerEffektDesZiehenden(ctx)) return;
-      sammeln(ctx);
+      sammeln(ctx, 'deck');
     },
     onCardAddedFromDiscardToHand: async (ctx) => {
       if (ctx.playerIdx === ctx.cardOwner) return;
       if (!eigenerEffektDesZiehenden(ctx)) return;
-      sammeln(ctx);
+      sammeln(ctx, 'ablage');
+    },
+    // Aufgedeckte, erzeugte, gestohlene Karten (Birthday Present, Sculpture Theft, Infiltration …)
+    onHandZugangPerEffekt: async (ctx) => {
+      if (ctx.playerIdx === ctx.cardOwner) return;
+      if (!eigenerEffektDesZiehenden(ctx)) return;
+      sammeln(ctx, 'zugang');
+    },
+    // Aus der HAND des Gegners genommen (Secret Entrance, Loot the Leftovers …); Karten aus seinem Deck melden sich schon oben.
+    onCardTakenFromOpponent: async (ctx) => {
+      if (ctx.takerPi === ctx.cardOwner || ctx.fromZone !== 'hand') return;
+      if (typeof ctx.ausloeserBesitzer === 'number' && ctx.ausloeserBesitzer !== ctx.takerPi) return;
+      sammeln(ctx, 'raub', ctx.takerPi);
     },
   },
 };

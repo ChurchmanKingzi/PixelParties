@@ -67,6 +67,8 @@ module.exports = {
       insts.push(c);
     }
     insts.sort((a, b) => a.zoneSlot - b.zoneSlot);
+    const eigenesGesperrt = engine.shuffleBackIntoOwnDeckBlocked(ownerIdx);   // Hatusbal beim Gegner: Karten des Wirkers bleiben liegen, die Negation gilt trotzdem
+    let zurueck = 0;                                                          // ins eigene Deck gemischt (Hatusbals Bonus)
     // „Negate all effects that Attack or Spell would have on that Hero": gilt für die GANZE Auflösung, auch für weitere Treffer derselben Karte (Future Tech Barrage, Kirin Firebreath …)
     engine.grantEffectImmunity(seite, heroIdx, source, { ueberFenster: true, nurQuelle: true });
     engine._broadcastEvent('play_last_second_escape', { owner: seite, heroIdx, slots });
@@ -77,14 +79,17 @@ module.exports = {
       if (!engine.cardInstances.includes(inst) || inst.zone !== 'support') continue;   // eine frühere Bewegung (Homecoming, Hook) hat sie schon vom Brett genommen
       const besitzer = engine.kartenBesitzerVon(inst);
       const token = engine.isTokenCard(inst);
+      if (eigenesGesperrt && !token && besitzer === ownerIdx) continue;
       if (!(await engine.kreaturBetroffen(inst, 'move', { name: CARD_NAME, owner: ownerIdx }, { sourceOwner: ownerIdx, detail: 'to_deck' }))) continue;   // Cool Rescuer Monia & Co. (Equips u. Ä. fragen nicht)
       if (inst.zone !== 'support') continue;
       const ok = await bounceToDeck(engine, inst, 'top', CARD_NAME, { flightStyle: null, delayMs: 150, flightSfx: 'draw', landSfx: 'placement', sourceOwner: ownerIdx });
       if (ok && !token && Number.isInteger(besitzer)) decks.add(besitzer);
+      if (ok && !token && besitzer === ownerIdx && !inst._ankhotaGeloescht && !engine.cardInstances.includes(inst)) zurueck++;
     }
     for (const b of decks) engine.shuffleDeck(b);   // „shuffle … back into their owners' decks"
     engine.sync();
     await engine._delay(REST_MS);
+    await engine.noteShuffledBack(ownerIdx, zurueck, CARD_NAME);
     return { negated: true };
   },
 };

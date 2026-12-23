@@ -112,7 +112,9 @@ function heldBeschwoertRider(engine, deathInfo, ownerIdx) {
   const se = require('./_summon-eligibility');
   const seite = riderSeite(deathInfo, ownerIdx);
   const hero = engine.gs.players[seite]?.heroes?.[deathInfo.heroIdx];
+  // „as an additional Action“: auch die Aktionssperren (Duigno, Mission, Divine Gift of Skill …) und Berserk gelten — wie bei jeder Beschwörung (`canHeroSummon`).
   const taugt = (feld, hi, h) => se.heroAgiert(h, engine, ownerIdx)
+    && !h.statuses?.berserked && !se.heroActionLocked(engine, ownerIdx, hi, feld)
     && engine.heroMeetsLevelReq(feld, hi, rider, { levelSourcePi: ownerIdx });
   // Seitenfremde Zone (A09-15, Ruling Al 14.10.2026, bestaetigt 20.10.: „Das Ruling vom 14. [gilt]"): die gestohlene Elven stand in der Zone eines Helden der
   // Gegenseite, den der Kontrolleur NICHT kontrolliert — er beschwoert den Rider trotzdem seitenfremd dorthin, aber mit einem tauglichen EIGENEN Helden
@@ -321,13 +323,13 @@ async function riderAngebot(engine, pi, riderId, death) {
       // das erscheint die Kreatur ohne Bewegung im Slot — der
       // HOOK-Weg sendet den Flug nicht von selbst, anders als der
       // regulaere Spielweg im Server.
-      { source: `${CARD_NAME} reaction`, skipBeforeSummon: false, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), summonWindow: true,
+      { source: `${CARD_NAME} reaction`, alsZusatzaktion: true, skipBeforeSummon: false, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), summonWindow: true,
         ...(seite !== pi ? { controller: pi } : {}) }   // W4: seitenfremd, vom Kontrolleur gefuehrt
     );
     if (res?.negated) return;   // Off Duty & co.: Karte ist schon geroutet
     if (!res) {
       // Extremely unlikely (no free slot after all). Put back.
-      await engine.handZugangFenster(ps, CARD_NAME, { source: CARD_NAME, ohneInstanz: true });
+      engine.handZugangSync(ps, CARD_NAME, { von: 'rueckgabe', source: CARD_NAME, ohneInstanz: true });
       engine.log('elven_rider_fizzle', { player: ps.username, reason: 'place_refused' });
       await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'place_refused' });   // v1360
       return;

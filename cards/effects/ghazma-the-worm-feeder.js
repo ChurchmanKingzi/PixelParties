@@ -42,6 +42,7 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps) return;
       gs._ghazmaZugende = gs.turn;
+      if (engine.shuffleBackIntoOwnDeckBlocked(pi)) return;   // Hatusbal beim Gegner des Spielers am Zug: nichts kommt zurück, nichts wird gezogen
 
       const db = engine._getCardDB();
       // Je KARTE: ein Eintrag zaehlt, wenn er VOR diesem Zug in den Stapel kam (Zeitstempel
@@ -76,6 +77,7 @@ module.exports = {
 
       const n = Math.min(MAX_ZIEHEN, zurueck.length);
       await engine.actionDrawCards(pi, n, { source: CARD_NAME });
+      await engine.noteShuffledBack(pi, zurueck.length, CARD_NAME);   // Hatusbals Bonus
       engine.sync();
     },
   },

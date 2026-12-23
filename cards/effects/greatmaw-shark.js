@@ -66,7 +66,13 @@ module.exports = {
     // Need a Hero to buff and a legal tribute.
     if (livingHeroes(engine, pi).length === 0) return false;
     const spec = buildGreatmawSacSpec(engine, pi);
-    return engine.canSatisfySacrifice(pi, spec, ctx.card?.id);
+    return engine.canSatisfySacrifice(pi, spec, null);   // „a Creature you control“: auch sich selbst (`selbstErlaubt`, wie Green Dragoneer)
+  },
+
+  /** „You can only use this effect of "Greatmaw Shark" once per turn“: auch eine NEGIERTE Aktivierung verbraucht das gemeinsame Limit aller Sharks. `true` = zusätzlich die Rundensperre der Kopie. */
+  stempelNegierteAktivierung(engine, inst, { pi } = {}) {
+    engine.claimHOPT(SHARK_HOPT_KEY, pi ?? inst.controller ?? inst.owner);
+    return true;
   },
 
   async onCreatureEffect(ctx) {
@@ -110,6 +116,7 @@ module.exports = {
     // ── Step 2: pay the sacrifice cost ──
     // Cancelling the picker returns false here → HOPT stays unclaimed.
     const spec = buildGreatmawSacSpec(engine, pi, {
+      selbstErlaubt: true,
       title: `${CARD_NAME} — Sacrifice`,
       description: `Sacrifice a Creature you control to give ${chosen.hero.name} +${ATK_BONUS} Attack.`,
       confirmLabel: '🗡️ Sacrifice!',

@@ -31,10 +31,12 @@ const PRO_KREATUR = 50;
 /** Offene Creatures im Brett, die `pi` kontrolliert. */
 function kreaturenVon(engine, pi) {
   const db = engine._getCardDB();
+  const eigenesGesperrt = engine.shuffleBackIntoOwnDeckBlocked(pi);   // Hatusbal beim Gegner: nichts ins eigene Deck
   return engine.cardInstances.filter(inst => {
     if (inst.zone !== 'support' || inst.faceDown) return false;
     if ((inst.controller ?? inst.owner) !== pi) return false;
     if (inst.counters?.immovable) return false;
+    if (eigenesGesperrt && engine.kartenBesitzerVon(inst) === pi) return false;
     const cd = engine.getEffectiveCardData(inst) || db[inst.name];
     return !!cd && hasCardType(cd, 'Creature');
   });
@@ -209,6 +211,7 @@ module.exports = {
       }
       engine.log('expedition_armed', { player: ps.username, returned: n, armedOnTurn: gs.turn });
       engine.sync();
+      await engine.noteShuffledBack(pi, karten.filter(k => k.deck === pi && !k.geloescht).length, CARD_NAME);   // Hatusbals Bonus
     },
   },
 };

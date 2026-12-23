@@ -100,7 +100,7 @@ module.exports = {
     // Bezahlt wird mit einer Kopie AUS der Ablage — ohne geht nichts.
     if (zaehleInAblage(gs, pi, CARD_NAME) <= 0) return false;
     // Distracting Crystal sperrt das Zurückmischen (siehe die Flag oben).
-    if (require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi)) return false;
+    if (engine.shuffleBackIntoOwnDeckBlocked(pi, { fromHandOrDiscard: true })) return false;
 
     const heroIdx = ausgeruesteterHeld(gs, pi, opts);
     if (heroIdx < 0) return false;

@@ -65,7 +65,7 @@ function ablageGalerie(ps) {
 /** Kann `pi` gerade Karten aus der Ablage ins Deck mischen? Distracting Crystal auf der Hand und Ablage-Sperren (Staff of Uncontrollable Destruction, Knight of Kings [B]) verhindern es. */
 function kannMischen(engine, pi) {
   return (engine?.gs?.players?.[pi]?.discardPile || []).length > 0
-    && !require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi)
+    && !engine.shuffleBackIntoOwnDeckBlocked(pi, { fromHandOrDiscard: true })
     && !require('./_pfad-shared').ablageAusgangGesperrt(engine, pi);
 }
 

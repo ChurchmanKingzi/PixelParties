@@ -19,6 +19,7 @@ const SURPRISE_RESET_SPIELZAEHLER = new Set(['headCounter', 'changeCounter', 'de
 const AUSLOESER_HOOKS = new Set([
   HOOKS.BEFORE_DRAW_BATCH, HOOKS.AFTER_DRAW_BATCH, HOOKS.ON_CARD_ADDED_TO_HAND,
   HOOKS.ON_CARD_ADDED_FROM_DISCARD_TO_HAND, HOOKS.BEFORE_CREATURE_DAMAGE_BATCH,
+  'onHandZugangPerEffekt', 'onCardTakenFromOpponent',
 ]);
 // Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): Haltepunkte, an denen zurückgestellte Wiederbelebungen geopferter Extra-Life-Träger aufgelöst werden
 // (dieselben wie beim Elixir of Immortality; siehe `_loeseOpferWiederbelebungen`).
@@ -18476,6 +18477,7 @@ class GameEngine {
       source: opts.deathSource || opts.source || null,
       ...(typeof opts.sourceOwner === 'number' ? { sourceOwner: opts.sourceOwner } : {}),
       ...(opts._equipGrund ? { _equipGrund: opts._equipGrund } : {}),   // W52a: Grund fuer `onEquipLost` (`_equipLostGrund`): 'destroyed' | 'hostRemoved' | …
+      ...(opts.ohneNiederlage ? { ohneNiederlage: true } : {}),   // Barrel Home, Piggyfication, Moana: „do not count as being defeated“
       // v1490 (Surprising Opportunity): im Todesfenster liegen die Ausruestungen noch an einem Helden mit 0 HP — ihre
       // Austritts-Haken (ATK-Bonus zurueck, Inselzonen, …) muessen trotzdem laufen, wie im Todes-Aufraeumen.
       ...(opts._bypassDeadHeroFilter ? { _bypassDeadHeroFilter: true } : {}),
@@ -19253,6 +19255,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         && !(i.counters?._hammerHorse && i.counters._hammerHorse.turn === this.gs.turn && i.counters._hammerHorse.n >= 3));
       if (!pferd) return false;
       if (require('./_crystals-shared').shuffleIntoDeckBlocked(this, playerIdx)) return false;
+      if (this._handCardPileOwner(playerIdx, cardName) === playerIdx && this.shuffleBackIntoOwnDeckBlocked(playerIdx, { fromHandOrDiscard: true })) return false;   // Hatusbal des Gegners
       if (!o.schonEntnommen && !(ps.hand || []).includes(cardName)) return false;
       const ja = await this.promptGeneric(playerIdx, {
         type: 'confirm', title: 'Hammer Horse', showCard: 'Hammer Horse', cancellable: true, gerrymanderEligible: false, _cpuAutoConfirm: true,
@@ -36104,6 +36107,11 @@ this._deathWatch = (this._deathWatchStack || []).length
   async actionRecycleCards(pi, cardNames, opts = {}) {
     const ps = this.gs.players[pi];
     if (!ps || !Array.isArray(cardNames) || cardNames.length === 0) return [];
+    // Hatusbal beim Gegner: nichts wird ins eigene Deck ZURÜCKGEMISCHT (`shuffle: false` legt gezielt obenauf und ist kein Mischen). Letzte Sicherung hinter den Angeboten der Karten.
+    if (opts.shuffle !== false && this._opponentBlocksShuffleBack(pi)) {
+      this.log('recycle_blocked', { player: ps.username, reason: 'shuffle_back_blocked' });
+      return [];
+    }
 
     // Discard-out lock (Staff of the Teleporter / Staff of Uncontrollable
     // Destruction): the player cannot move cards OUT of their own discard
@@ -41121,9 +41129,9 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   _opponentBlocksShuffleBack(pi) {
     const gegner = this.opponentOf(pi);
-    const ops = this.gs.players[gegner];
-    if (!ops) return false;
-    for (const hero of (ops.heroes || [])) {
+    if (!this.gs.players[gegner]) return false;
+    // KONTROLLE statt Brettseite: ein übernommener Hatusbal sperrt den Gegner des Übernehmers, nicht mehr diesen selbst.
+    for (const { hero } of this.heroesControlledBy(gegner)) {
       if (!hero?.name || hero.hp <= 0) continue;
       if (hero.statuses?.negated || hero.statuses?.frozen || hero.statuses?.stunned) continue;
       if (this.heroScript(hero)?.blocksOpponentShuffleBack) return true;

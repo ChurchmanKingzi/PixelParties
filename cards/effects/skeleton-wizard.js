@@ -62,6 +62,7 @@
 
 const { hasCardType, hasSpellSchool } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const { mitEigenerAufloesung } = require('./_hand-resolve');
 
 const { rueckstossAufKreatur } = require('./_kreatur-wirker-shared');
 
@@ -230,6 +231,7 @@ module.exports = {
     // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Gusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
     const _ladung = engine.zusatzaktionVorbuchen(pi);
     let castError = null;
+    let platzDanach = -1;   // Platz der gewirkten Karte nach dem Guss
     try {
       const script = loadCardEffect(spellName);
       // ★ Spielgestalter-Entscheidung 17.11.2026 („performs" = „plays", `engine.performKettenfenster`): der performte Spell öffnet dasselbe Kettenfenster wie ein normal gespielter (Silence, The Master's
@@ -237,7 +239,10 @@ module.exports = {
       // gilt als gespielt und geht (wie sonst) in die Ablage.
       const _pk = await engine.performKettenfenster({ cardName: spellName, pi, heroIdx, heroOwner: feld, ausHand: true, trotzStatus: true });
       if (!_pk.negated && typeof script?.hooks?.onPlay === 'function') {
-        await script.hooks.onPlay(spellCtx);
+        // Die Karte liegt noch auf der Hand, ist aber keine wählbare Handkarte mehr (sonst zahlt Kitsune Transformation sich selbst).
+        platzDanach = await mitEigenerAufloesung(ps, spellName, handIndex, ausVorrat, () => script.hooks.onPlay(spellCtx));
+      } else {
+        platzDanach = handIndex;
       }
     } catch (err) {
       castError = err;
@@ -267,7 +272,8 @@ module.exports = {
     // ── Schritt 3: verbindlich. Spell wandert Hand → Discard. ──
     // Index neu suchen: nachgelagerte Effekte koennen die Hand
     // verschoben haben.
-    const finalIdx = ausVorrat ? (ps.creationZone || []).indexOf(spellName) : ps.hand.indexOf(spellName);
+    const finalIdx = (ausVorrat ? (ps.creationZone || []) : ps.hand)[platzDanach] === spellName ? platzDanach
+      : ausVorrat ? (ps.creationZone || []).indexOf(spellName) : ps.hand.indexOf(spellName);
     if (finalIdx >= 0 && aufsBrett) {   // die Karte liegt schon auf dem Brett: sie verlässt nur die Hand
       if (ausVorrat) engine.rxNimm(ps, { liste: ps.creationZone, ausVorrat: true, idx: finalIdx });
       else {
