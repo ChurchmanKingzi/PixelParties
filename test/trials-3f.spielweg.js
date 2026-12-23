@@ -66,7 +66,7 @@ const SZENEN = {
     const r = [], SW = 'Legendary Sword of a Barbarian King', S = 'Spirit of the Shattered Trident', D = { heroes: [{ abil: [DE, DM, SU] }] };
     const zeige = g => r.push([zahl(g, /about to leave/), g.ps[0].hand.slice().sort(), g.ps[0].discardPile, g.ps[0].gold]);
     for (const ja of ['yes', 'no']) { const g = await game({ hand: [BIRD, BIRD], heroes: [{ sup: [S] }, { sup: [SW, 'Smug Coin'] }, { sup: [SW] }] }, { hand: ['Blind Destruction'], ...D }, { active: 1, phase: 3 }); g.on(/about to leave/, ja, { always: true }); await g.play(1, 'Blind Destruction'); zeige(g); }
-    { const g = await game({ hand: [BIRD, BIRD], heroes: [{ sup: [S] }, { sup: [SW, 'Smug Coin'] }] }, { hand: ['Disarm'], ...D }, { active: 1, phase: 2 }); g.on(/Disarm/, ['equip-0-1-0', 'equip-0-1-1'], { kind: 'target' }); await g.play(1, 'Disarm'); zeige(g); }
+    { const g = await game({ hand: [BIRD, BIRD], heroes: [{ sup: [S] }, { sup: [SW, 'Smug Coin'] }] }, { hand: ['Disarm'], ...D }, { active: 1, phase: 2 }); g.on(/Disarm.*Choose a Hero/, ['hero-0-1'], { kind: 'target' }); g.on(/Disarm/, ['equip-0-1-0', 'equip-0-1-1'], { kind: 'target' }); await g.play(1, 'Disarm'); zeige(g); }
     { const g = await game({ hand: [BIRD, BIRD], heroes: [{ sup: [S] }, { sup: [SW, SW], hp: 10 }] }, {}, { phase: 2 }); await g.run(g.e.actionDealDamage({ name: 'Fireball', owner: 1, controller: 1, heroIdx: 0 }, g.ps[0].heroes[1], 100, 'destruction_spell')); zeige(g); }
     return r;
   },
