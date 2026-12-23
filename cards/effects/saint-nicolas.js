@@ -36,9 +36,10 @@
 //          stays in the player's hand at this
 //          point — no transfer yet.
 //
-//       c. `commitHeroActionCost` (action succeeds)
+//       c. `commitHeroActionCost` (action performed,
+//          even if negated — ruling 23.12.2026)
 //          OR `refundHeroActionCost` (action
-//          cancels / is negated): the engine
+//          cancelled): the engine
 //          calls the appropriate one from
 //          doPlaySpell / doPlayCreature /
 //          doActivateAbility after the action's
@@ -102,6 +103,11 @@ function _potionIndicesInHand(ps, cardDB) {
     const cd = cardDB[ps.hand[i]];
     if (cd?.cardType === 'Potion') out.push(i);
   }
+  // Schon versprochene Potions (Aktion in einer Aktion: Coffee, Learning …) zählen nicht noch einmal.
+  for (let e = ps._stNicolasEscrow; e; e = e.vorher) {
+    const j = out.indexOf(e.handIdx) >= 0 && ps.hand[e.handIdx] === e.cardName ? out.indexOf(e.handIdx) : out.findIndex(i => ps.hand[i] === e.cardName);
+    if (j >= 0) out.splice(j, 1);
+  }
   return out;
 }
 
@@ -144,7 +150,13 @@ function _clearEscrow(engine, pi) {
   if (!ps) return;
   const inst = _findEscrowedInst(engine, ps);
   if (inst?.counters) delete inst.counters._stNicolasEscrowed;
-  delete ps._stNicolasEscrow;
+  _einsZurueck(ps);
+}
+
+/** Oberste Marke abnehmen; die der äußeren Aktion (`vorher`) gilt weiter. */
+function _einsZurueck(ps) {
+  const vorher = ps._stNicolasEscrow?.vorher;
+  if (vorher) ps._stNicolasEscrow = vorher; else delete ps._stNicolasEscrow;
 }
 
 module.exports = {
@@ -213,14 +225,11 @@ module.exports = {
     const ps = engine.gs.players[pi];
     if (!ps) return true;
     const cardDB = engine._getCardDB();
+    // Stale escrow from an earlier turn — wipe it. One of THIS turn belongs
+    // to the outer action still resolving (`vorher`) and stays committed.
+    while (ps._stNicolasEscrow && ps._stNicolasEscrow.turn !== engine.gs.turn) _clearEscrow(engine, pi);
     const indices = _potionIndicesInHand(ps, cardDB);
     if (indices.length === 0) return false; // shouldn't reach here past canPerformAction
-
-    // Stale escrow from a prior cancelled action — wipe it before
-    // opening the picker. Defensive: the engine's finally-blocks
-    // already handle this, but a crash in those finally blocks
-    // could leak a marker forward.
-    if (ps._stNicolasEscrow) _clearEscrow(engine, pi);
 
     let chosenIdx;
     if (indices.length === 1) {
@@ -260,6 +269,8 @@ module.exports = {
       cardName,
       handIdx: chosenIdx,
       ownerPi: pi,
+      turn: engine.gs.turn,
+      vorher: ps._stNicolasEscrow || null,
     };
     engine.sync();
     return true;
@@ -307,7 +318,7 @@ module.exports = {
       }
     }
 
-    delete ps._stNicolasEscrow;
+    _einsZurueck(ps);
     if (handIdx < 0) {
       engine.sync();
       return;
@@ -319,7 +330,7 @@ module.exports = {
   },
 
   /**
-   * Phase c-fail — action cancelled / negated. Clear the escrow so
+   * Phase c-fail — action cancelled. Clear the escrow so
    * the marked Potion stays in hand unaffected.
    */
   async refundHeroActionCost(ctx) {
@@ -341,6 +352,9 @@ module.exports = {
       if (ctx.placed) return;
       if (ctx._stNicolasHandled) return;
       const engine = ctx._engine;
+      // Boulder in a Bottle liegt schon als Fels auf dem Brett; sein eigenes `afterPotionUsed` setzt `placed` erst nach uns (wie bei Biomancy).
+      if (ctx.potionName === 'Boulder in a Bottle' && engine.gs._boulderSelbstPlatziert != null
+          && engine.cardInstances.some(c => c.id === engine.gs._boulderSelbstPlatziert && c.zone === 'support')) return;
       const inst = ctx.card;
       if (!inst || !_heroActive(engine, inst)) return;
 
@@ -356,7 +370,7 @@ module.exports = {
       try { engine._autoRevealOnEnterHand?.(tgtPi, handIdx, ctx.potionName); } catch {}
       try {
         const fresh = engine._trackCard?.(ctx.potionName, tgtPi, 'hand');
-        if (fresh) fresh.originalOwner = userPi;
+        if (fresh) fresh.originalOwner = ctx.pileOwner ?? userPi;   // gestohlene Potion bleibt die ihres ursprünglichen Besitzers
       } catch {}
 
       try {

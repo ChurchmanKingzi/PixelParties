@@ -57,7 +57,7 @@ module.exports = {
     // in the deck / discard / deleted pile. `evalOpts.pileSide` is set
     // for those evaluations (e.g. Ladder to the Sky's deck search), so
     // bail and report the printed level there.
-    if (evalOpts?.pileSide) return 0;
+    if (evalOpts?.pileSide || (evalOpts?.inst && !['hand', 'creationZone'].includes(evalOpts.inst.zone))) return 0;   // nur „in your hand": nicht im Stapel, nicht für eine Karte auf dem Brett
     // Nur eine Kopie zaehlt — gemeinsamer Helfer (v1293).
     if (!require('./_hooks').selbstsenkungZaehlt(engine, inst, CARD_NAME, ownerIdx)) return 0;
     // Als Ruling (Al 26.10.): „Sie sollten zählen" — auch geopferte HELDEN sind „targets you've sacrificed" (Kreaturen- plus Helden-Opfer dieses Zuges).
@@ -87,7 +87,7 @@ module.exports = {
       if (ctx.cardZone !== 'support') return;
       const engine = ctx._engine;
       const pi = ctx.cardController ?? ctx.cardOwner;
-      const opferer = ctx.source?.owner ?? ctx.source?.controller ?? (ctx.hero ? engine.heroSideOf(ctx.heroOwner, ctx.hero) : null);
+      const opferer = ctx.source?.controller ?? ctx.source?.owner ?? (ctx.hero ? engine.heroSideOf(ctx.heroOwner, ctx.hero) : null);
       if (opferer !== pi) return;
       await burn(ctx, pi, null);
     },

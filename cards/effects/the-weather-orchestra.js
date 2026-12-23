@@ -52,7 +52,8 @@ function singingOnBoard(engine) {
     const ps = engine.gs.players[seite];
     for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
       if (!ps.heroes[hi]?.name) continue;
-      n += engine.heroSchoolLevel('Singing', seite, hi);   // W4a: harte Negierung -> Stufe 0
+      if (engine.abilityStufeNegiert(seite, hi, 'Singing')) continue;   // W4a: harte Negierung -> Stufe 0
+      n += engine.countAbilitiesForSchool('Singing', ps.abilityZones?.[hi] || []);   // nur ANGELEGTE Abilities (Lizbeths Leihe zählt nicht doppelt)
     }
   }
   return n;
@@ -126,8 +127,9 @@ module.exports = {
   // Als Ruling (Al 26.10., Blinded): der aktive Effekt wählt ein ausgerüstetes Artefakt auf dem Brett — ein geblendeter Träger/Wirtsheld kann ihn nicht aktivieren.
   requiresTarget: true,
 
-  reduceCardLevel(cardData, engine, ownerIdx, inst) {
+  reduceCardLevel(cardData, engine, ownerIdx, inst, _heroIdx, evalOpts) {
     if (!cardData || cardData.name !== CARD_NAME) return 0;
+    if (evalOpts?.pileSide || (evalOpts?.inst && !['hand', 'creationZone'].includes(evalOpts.inst.zone))) return 0;   // nur „in your hand": nicht im Stapel, nicht für eine Karte auf dem Brett
     if (!inst || !['hand', 'creationZone'].includes(inst.zone)) return 0;   // Hand oder Crestinas Vorrat
     if (!require('./_hooks').selbstsenkungZaehlt(engine, inst, CARD_NAME, ownerIdx, { zone: 'hand' })) return 0;   // v1293
     return singingOnBoard(engine);

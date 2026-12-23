@@ -79,6 +79,8 @@ module.exports = {
 
     // ── Spell discard effect ─────────────────────────────────────────────
 
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // auch ein negierter Spell ist gewirkt (Spielgestalter 23.12.2026)
+
     afterSpellResolved: async (ctx) => {
       if (!ctx.spellCardData || ctx.spellCardData.cardType !== 'Spell') return;
       // Styx 28.9.: „dieser Held" = Brettseite + Index, nicht Kontrolleur.

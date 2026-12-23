@@ -55,6 +55,7 @@ function findSacrificeCandidates(engine, playerIdx) {
     if (inst.zone !== 'support') continue;
     if (!anyName(inst, isNonQueenSparkfly)) continue;
     if ((inst.controller ?? inst.owner) !== playerIdx) continue;
+    if (inst.counters?._stealImmortal) continue;   // „cannot be defeated while you control it" (Deepsea Succubus): kein Opfer, wie `_collectSacrificeCandidates`
     out.push(inst);
   }
   return out;

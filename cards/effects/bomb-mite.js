@@ -87,6 +87,9 @@ module.exports = {
     impact: { type: 'explosion' }, impactMs: 260,
   },
 
+  // Gefroren/betäubt/negiert am Zündtag: die Explosion fällt AUS und wird nicht nachgeholt (Spielgestalter 23.12.2026) — der Haken läuft dafür auch dann.
+  bypassStatusFilterHooks: ['onTurnEnd'],
+
   hooks: {
     /**
      * ★ Der Zuender. Siehe Kopf: erst am ZWEITEN eigenen Zugende.
@@ -103,6 +106,10 @@ module.exports = {
       if (inst.counters?._bombMiteFired) return;
       inst.counters = inst.counters || {};
       inst.counters._bombMiteFired = true;
+      if (engine.isCardPassiveDormant(inst)) {
+        engine.log('bomb_mite_dud', { player: gs.players[pi]?.username });
+        return;
+      }
 
       const oi = engine.opponentOf(pi);
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });

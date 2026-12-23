@@ -35,6 +35,8 @@
 //  heal calculation.
 // ═══════════════════════════════════════════
 
+const { loadCardEffect } = require('./_loader');
+
 const CARD_NAME = 'Vinepire';
 
 const SPELL_SCHOOL_ABILITIES = new Set([
@@ -219,8 +221,9 @@ module.exports = {
       // Single-target gate: AoE / multi-target Spells & Attacks heal
       // nothing per the user's spec, even if they happened to drop
       // damage on a single survivor.
+      // Ultimate Destroyer Punch wählt eine Creature und trifft ihren Hero: Schaden bekommt nur EIN Ziel (`einzelzielSchaden`).
       const targets = ctx.damageTargets || [];
-      if (targets.length !== 1) return;
+      if (targets.length !== 1 && !loadCardEffect(ctx.spellName)?.einzelzielSchaden) return;
       // Must be the host hero's cast.
       if (ctx.casterIdx !== inst.owner) return;
       if (ctx.heroIdx !== inst.heroIdx) return;

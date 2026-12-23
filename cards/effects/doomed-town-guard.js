@@ -209,7 +209,7 @@ module.exports = {
       const death = ctx.creature;
       if (!death) return;
       if ((death.controller ?? death.owner) !== pi) return;
-      const srcOwner = ctx.source?.owner ?? ctx.source?.controller;
+      const srcOwner = ctx.source?.controller ?? ctx.source?.owner;
       if (srcOwner == null || srcOwner === pi) return;
       await reagiereAufTod(ctx, death.name);
     },
@@ -230,7 +230,7 @@ module.exports = {
         if ((engine.gs.players[p]?.heroes || []).indexOf(hero) >= 0) seite = engine.heroSideOf(p, hero);
       }
       if (seite !== pi) return;                      // nur eigene Helden
-      const srcOwner = ctx.source?.owner ?? ctx.source?.controller;
+      const srcOwner = ctx.source?.controller ?? ctx.source?.owner;
       if (srcOwner == null || srcOwner === pi) return;
       await reagiereAufTod(ctx, hero.name);
     },

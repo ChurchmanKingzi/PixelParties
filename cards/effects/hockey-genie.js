@@ -98,7 +98,7 @@ module.exports = {
     // Beschwörungskosten der Karte (z. B. Opfer) — Abbruch lässt alles unberührt (Muster The Master's Key)
     const hookExtras = await engine.platzKosten(name, feld, heroIdx, slot, pi, CARD_NAME, { quelle: 'discard', abgang: inst });   // der Genie selbst ist kein Opfer dafür
     if (!hookExtras) return false;
-    // (Opfer-Stempel der Kosten stehen schon in `hookExtras`.)
+    // (`_tributePaid` unten: der Genie selbst ist das Opfer dieser Beschwörung — Rubin, Drowned Remains; Spielgestalter 23.12.2026.)
 
     // ③ Opfer
     engine._broadcastEvent('play_zone_animation', { type: 'hockey_wish', owner: feld, heroIdx, zoneSlot: slot });
@@ -113,7 +113,7 @@ module.exports = {
 
     // ④ Platzieren in dieselbe Zone, negiert für den Rest des Zuges
     const res = await engine.actionPlaceCreature(name, pi, heroIdx, slot, {
-      source: 'discard', sourceName: CARD_NAME, countAsSummon: false, hookExtras, animationType: 'summon',
+      source: 'discard', sourceName: CARD_NAME, countAsSummon: false, hookExtras: { ...hookExtras, _tributePaid: true }, animationType: 'summon',
       negateEffects: true, ...(feld !== pi ? { heldSeite: feld } : {}),
     });
     if (res?.inst) {

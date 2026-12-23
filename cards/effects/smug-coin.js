@@ -39,7 +39,7 @@ module.exports = {
     priority: 0,
     appliesTo(engine, { target, source, type, amount, targetOwner, heroIdx }) {
       if (amount < target.hp) return false;
-      const dmgSrcOwner = source?.owner ?? source?.controller ?? -1;
+      const dmgSrcOwner = source?.controller ?? source?.owner ?? -1;
       const isOpponentDamage = dmgSrcOwner >= 0 && dmgSrcOwner !== engine.kontrolleurVonHeld(targetOwner, heroIdx);   // „opponent" des Kontrolleurs, nicht der Brettseite
       const isStatusDamage = dmgSrcOwner < 0 && (
         type === 'fire' || type === 'poison'

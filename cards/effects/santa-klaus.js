@@ -29,12 +29,10 @@
 //     Nicht-Hand-Wege um eins zu streng gesperrt.
 //
 //  ② DER PREIS SELBST. „whenever this Hero USES" — es zaehlt der
-//     Einsatz, und zwar nur ein geglueckter: `afterSpellResolved`
-//     feuert nur, wenn die Karte wirklich aufgeloest hat, ein
-//     negierter Zauber kostet also nichts. Dieselbe Wahl wie bei
-//     „Pharaoh, the Lone Living Being", der denselben Textbaustein
-//     traegt — und der Hook deckt ausdruecklich AUCH die Sonderwege ab
-//     (zusaetzliche, freie, sofortige und Ersatz-Aktionen).
+//     Einsatz, auch ein NEGIERTER (Spielgestalter 23.12.2026):
+//     `afterSpellResolved` bei Erfolg, `afterSpellPrevented` /
+//     `afterAttackPrevented` bei Negation. Alle drei decken AUCH die
+//     Sonderwege ab (zusaetzliche, freie, sofortige, Ersatz-Aktionen).
 //
 //     Der Spieler waehlt selbst, welche zwei Karten gehen.
 //     `actionTransferCardToOppHand` ist der kanonische Weg (Chatty
@@ -85,8 +83,11 @@ module.exports = {
   },
 
   hooks: {
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),
+    afterAttackPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),
+
     /**
-     * Santa hat einen Attack oder Spell WIRKLICH aufgeloest.
+     * Santa hat eine Attack oder einen Spell benutzt.
      * `casterIdx`/`heroIdx` grenzen auf ihn selbst ein — genau wie bei
      * Pharaoh, der denselben Textbaustein traegt.
      */

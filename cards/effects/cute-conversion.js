@@ -85,6 +85,7 @@ module.exports = {
   spellVisual: { impact: { type: 'cute_hearts' }, impactMs: 260 },
 
   requiresTarget: false,
+  takesControlOfTargets: true,   // Boris: Kontrollübernahme gesperrt, solange der Gegner einen wirksamen Boris hat
 
   // „This Spell's level in your hand is reduced by the number of
   // \"Cute\" Creatures you control." — Bauform Chaorc Ruin Mourner:

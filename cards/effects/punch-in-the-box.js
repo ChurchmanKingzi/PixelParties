@@ -73,7 +73,7 @@ module.exports = {
    */
   afterDamageCondition(gs, pi, engine, target, targetHeroIdx, source, amount, type) {
     // Source must be from the opponent
-    const srcOwner = source?.owner ?? source?.controller ?? -1;
+    const srcOwner = source?.controller ?? source?.owner ?? -1;
     if (srcOwner < 0 || srcOwner === pi) return false;
     // Damage must be > 0 (already guaranteed by the system, but be safe)
     if (amount <= 0) return false;

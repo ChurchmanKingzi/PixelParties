@@ -124,7 +124,7 @@ function cpuInfo(engine, pi, liste, quelleOwner, effektTyp, key) {
 /** Besitzer der Quelle eines Kreaturen-Ereignisses (Zahl) oder undefined (unbekannt). */
 function quelleBesitzer(src, fallbackZahl) {
   if (src && typeof src === 'object') {
-    const o = src.owner ?? src.controller;
+    const o = src.controller ?? src.owner;
     if (typeof o === 'number') return o;
   }
   return typeof fallbackZahl === 'number' ? fallbackZahl : undefined;

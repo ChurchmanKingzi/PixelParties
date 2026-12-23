@@ -180,7 +180,7 @@ function schaden(tracking, { source, amount, opferSeite, ziel, istStatus, cardDB
     if (t) { t.dmgOther = (t.dmgOther || 0) + amount; t.schadenGesamt = (t.schadenGesamt || 0) + amount; }
     return;
   }
-  const wer = source?.owner ?? source?.controller;
+  const wer = source?.controller ?? source?.owner;
   const t = (wer === 0 || wer === 1) ? tracking[wer] : null;
   if (!t) return;
   const cd = cardDB?.[source?.name];
@@ -234,7 +234,7 @@ function zusatzaktion(tracking, pi) {
  * @returns {number|null} Spielerindex des Siegers über dieses Ziel
  */
 function taeterVon(source, opferSeite) {
-  const taeter = source?.owner ?? source?.controller;
+  const taeter = source?.controller ?? source?.owner;
   if (taeter !== 0 && taeter !== 1) return null;
   if (taeter === opferSeite) return null;
   return taeter;

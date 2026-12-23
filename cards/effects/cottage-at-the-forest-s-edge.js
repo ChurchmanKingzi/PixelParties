@@ -156,6 +156,7 @@ module.exports = {
       source: CARD_NAME,
       // "defeated at the end of its owner's turn. That cannot be negated."
       forceKillAtTurnEnd: true,
+      forceKillNachKontrolle: true,   // wechselt er vorher den Kontrolleur, fällt er am Ende von DESSEN Zug (Spielgestalter 23.12.2026)
       animationType: 'holy_revival',
     });
     if (!ok) return false;

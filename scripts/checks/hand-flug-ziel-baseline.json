@@ -4,6 +4,7 @@
   "cards/effects/gold-trap.js": 1,
   "cards/effects/i-found-you.js": 1,
   "cards/effects/missing-people.js": 1,
+  "cards/effects/secret-spell-book.js": 1,
   "cards/effects/sparrow-the-bumbling-buffoon.js": 1,
   "server.js": 3
 }

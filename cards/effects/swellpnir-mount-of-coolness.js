@@ -173,10 +173,7 @@ module.exports = {
     engine.log('swellpnir_equip', { player: ps.username, hero: heroName, slot: placed.actualSlot });
     engine.sync();
 
-    await engine.runHooks('onCardLeaveZone', {
-      card: popInst, cardName: CARD_NAME,
-      fromZone: 'coolnessStack', fromOwner: pi, toZone: 'support',
-    });
+    if (!(await engine.meldeStackAbgangAufsFeld(pi, popInst, placed.inst))) return { played: true };   // Hipdall hat sie auf die Hand geholt
     await engine.runHooks('onPlay', {
       _onlyCard: placed.inst,
       playedCard: placed.inst, cardName: CARD_NAME,

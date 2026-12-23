@@ -34,7 +34,7 @@ async function ablageMischenErlaubt(engine, p) {
 module.exports = {
   // ★ FIZZELT die Karte (Wirker beim Auflösen handlungsunfähig, v1328) oder wird sie NEGIERT (Kette), war sie GESPIELT → Stempel (Engine: `_noteFizzledPlay`;
   // Spielgestalter-Entscheidung 16.11.2026: ein Einmal-Limit ist mit dem Beginn der Aktivierung verbraucht).
-  onFizzledPlay: ({ gs, pi }) => { if (!gs[ONCE_PER_GAME_KEY]) gs[ONCE_PER_GAME_KEY] = {}; gs[ONCE_PER_GAME_KEY][pi] = true; },
+  onFizzledPlay: ({ gs, pi, limitBleibt }) => { if (limitBleibt) return; if (!gs[ONCE_PER_GAME_KEY]) gs[ONCE_PER_GAME_KEY] = {}; gs[ONCE_PER_GAME_KEY][pi] = true; },
 
   inherentAction: true, // Free additional Action — no main-action cost.
   // Shuffles discard pile back into deck — flagged for "No Retreat!"

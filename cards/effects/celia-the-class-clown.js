@@ -98,7 +98,7 @@ module.exports = {
           cancellable: true,
         });
         engine.sync();
-      });
+      }, { ersatzaktion: true });
     }
     engine.log('celia_negate', { player: gs.players[pi]?.username, spell: link.cardName, owner: link.owner });
     engine.sync();

@@ -40,7 +40,7 @@ function umleitungsZiele(gs, ownerIdx, selected, engine, validTargets = null, al
     if (belegt.has(id)) continue;
     // W24d (N4-13): wird eine KREATUR umgeleitet, muss der Effekt den Helden auch waehlen koennen
     // (steht in seiner Zielliste) – sonst ginge die Umleitung stumm verloren.
-    if (validTargets && !validTargets.some(v => v && v.id === id)) continue;
+    if (validTargets && !validTargets.some(v => v && v.id === id && !v.ineligible)) continue;
     out.push({ id, type: 'hero', owner: physOwner, heroIdx: hi, cardName: hero.name });
   }
   return out;

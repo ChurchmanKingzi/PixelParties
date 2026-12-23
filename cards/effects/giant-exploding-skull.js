@@ -171,7 +171,7 @@ module.exports = {
       inst._skullExploding = true;
 
       const opfer = alleKreaturen(engine)
-        .filter(c => c.id !== inst.id && !c._skullExploding);
+        .filter(c => c.id !== inst.id && !c._skullExploding && !engine.kreaturImAbgang(c));   // „im Abgang": schon besiegt (der Skull, der diesen hier ausgelöst hat), nur noch nicht abgewickelt
       if (opfer.length === 0) { inst._skullExploding = false; return; }
 
       // ★★ v1147 (Waechter `check-triggered-reveal`): Auftritt in dem

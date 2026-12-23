@@ -198,9 +198,7 @@ module.exports = {
       const nt = normalizeType(cd.cardType);
       typeNeeds[nt] = (typeNeeds[nt] || 0) + 1;
       deletedNames.push(cn);
-      engine.takeFromPileSync(ps, 'hand', idx);
-      engine.legeInStapel(engine.handKartenBesitzerPs(ps, cn), 'deleted', cn);   // W3/W5a: Stapel des permanenten Besitzers
-      engine._abwurfMitzaehlen(pi);
+      await engine.deleteFromPile(pi, 'hand', cn, { handIdx: idx, source: 'Shard of Chaos' });   // Stapel des permanenten Besitzers, meldet „deleted from your hand" (Glass of Marbles)
     }
     });
 

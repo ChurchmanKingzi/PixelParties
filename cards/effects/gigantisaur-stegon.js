@@ -95,7 +95,7 @@ module.exports = {
         if (!src) continue;
         // Attacker side — exclude self-hits (recoil shouldn't fire
         // on a Gigantisaur that damaged itself somehow).
-        const srcOwner = src.owner ?? src.controller;
+        const srcOwner = src.controller ?? src.owner;
         if (srcOwner == null || srcOwner === pi) continue;
 
         // Der Angreifer zentral (`resolveAttacker`): die angreifende Creature selbst (nie ersatzweise ihr Träger-Hero) oder der handelnde Hero, auch ein übernommener

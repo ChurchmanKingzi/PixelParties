@@ -77,7 +77,7 @@ module.exports = {
     const gs = engine.gs;
     // Buff expires at the START of the caster's NEXT turn.
     // In a 2-player game, that's currentTurn + 2.
-    const expiresTurn = gs.turn + 2;
+    const expiresTurn = gs.turn + (gs.activePlayer === (pi) ? 2 : 1);
 
     if (target.type === 'hero') {
       const hero = gs.players[target.owner]?.heroes?.[target.heroIdx];   // physische Spalte

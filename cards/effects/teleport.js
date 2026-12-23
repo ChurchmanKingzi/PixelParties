@@ -182,6 +182,8 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
   tauscheIndexInListe(ps.heroesAttackedThisTurn, a, b);
   // Zweis Leihgaben gehen an denselben Hero zurück, nicht an seinen alten Platz.
   for (const e of gs._zweiLeihen || []) if (e.seite === seite) e.heroIdx = e.heroIdx === a ? b : e.heroIdx === b ? a : e.heroIdx;
+  // Soulmates (Hook-Up Haunting): die Verbindung gehört dem Hero, nicht seinem Platz.
+  for (const e of [gs.soulmates?.a, gs.soulmates?.b]) if (e?.owner === seite) e.heroIdx = e.heroIdx === a ? b : e.heroIdx === b ? a : e.heroIdx;
   if (ps.comboLockHeroIdx === a) ps.comboLockHeroIdx = b; else if (ps.comboLockHeroIdx === b) ps.comboLockHeroIdx = a;
   tauscheSchluessel(gs.heroFlags, `${seite}-${a}`, `${seite}-${b}`);
   if (gs.hoptUsed) {

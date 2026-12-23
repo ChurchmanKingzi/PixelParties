@@ -117,6 +117,7 @@ module.exports = {
   //   im Client als nutzbar hervorgehoben, der Klick lief ins Leere —
   //   kein Fehler, kein Log. Alle 29 anderen Potion-Skripte tragen sie.
   isPotion: true,
+  eigenesHeldenZielfenster: true,   // Fenster „Hero gewählt" öffnet `resolve` selbst (als Attack des gewählten Helden)
 
   canActivate(gs, playerIdx, engine) {
     if (schonGespielt(gs, playerIdx)) return false;

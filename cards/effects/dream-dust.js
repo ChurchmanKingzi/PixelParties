@@ -80,7 +80,7 @@ module.exports = {
           cancellable: true,
         });
         engine.sync();
-      });
+      }, { ersatzaktion: true });
     }
     return { effectNegated: true };
   },

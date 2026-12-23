@@ -160,7 +160,7 @@ module.exports = {
         await engine.actionNegateCreature(inst, CARD_NAME, {
           gwSourceOwner: pi,   // W17b: eigene Kosten – Golden Wings schützt nur gegen den Gegner
           sourceOwner: pi,     // Engine-direkt (1.12.2026): Seite der Quelle — Sparkfly Attendant, Board of Kings, Negations-Wächter
-          expiresAtTurn: gs.turn + 2,
+          expiresAtTurn: gs.turn + (gs.activePlayer === pi ? 2 : 1),
           expiresForPlayer: pi,
           cleansable: true,   // „This counts as a negative status effect."
         });

@@ -16,6 +16,7 @@
 //    (`_zaehleTribut`: geopferte Creatures in `actionDestroyCard`, zurückgegebene in
 //    `returnSupportCreatureToHand`) und legt die Zahl in `_summonKostenBezahlt.tribut`.
 //    Die Karte reagiert nur, wenn diese Zahl > 0 ist — eine Beschwörung ohne Opfer/Rückgabe
+//    Beschwört ein EFFEKT durch ein Opfer (Hive's Crown, Loyal Rottweiler, Hockey Genie, Calamitusk …: `hookExtras._tributePaid`), trägt das Kettenglied `mitOpfer`.
 //    (Normalbeschwörung, Opfer anderer Art wie Zurückmischen) löst sie nicht aus.
 //
 //  • WIRKUNG: Die Kosten bleiben bezahlt (Opfer tot / Creatures auf der Hand, Deck-
@@ -36,6 +37,8 @@ module.exports = {
 
   isReaction: true,
   isTargetingArtifact: true,
+  // Auch Beschwörungen DURCH EFFEKTE, die dafür opfern (Spielgestalter 23.12.2026: Hive's Crown „zählt als Beschwörung durch Opfern")
+  reactsToPlacement: true,
 
   /**
    * Nur auf die Beschwörung einer GEGNERISCHEN Kreatur (initiale Karte der Kette), deren
@@ -48,6 +51,7 @@ module.exports = {
     if (!letzter || letzter.negated) return false;
     if (letzter.owner === pi) return false;               // nur der Gegner
     if (letzter.cardType !== 'Creature') return false;    // nur Beschwörungen
+    if (letzter.mitOpfer) return true;                    // Beschwörung durch den Effekt einer Karte, die dafür opfert (Hive's Crown, Loyal Rottweiler …)
     if (!letzter.isInitialCard) return false;             // Kosten gehören zur gespielten Karte
     const k = engine._summonKostenBezahlt;
     if (!k || k.cardName !== letzter.cardName || k.playerIdx !== letzter.owner) return false;

@@ -6,7 +6,6 @@
 //  Destroyed cards go to discard pile.
 // ═══════════════════════════════════════════
 const { loadCardEffect } = require('./_loader');
-const { hasCardType, isArtifactCreature } = require('./_hooks');
 const { getCardDB: _getCardDB } = require('./_card-db');
 
 module.exports = {
@@ -66,11 +65,8 @@ module.exports = {
           targets.push(t);
         }
       }
-      // Artifact-style support-zone targets. Includes standard equipment,
-      // support-zone Heroes (Initiation Ritual), and the Artifact-Creature
-      // hybrid (Pollution Spewer & future equivalents — they ARE Artifacts
-      // by cardType, so Fire Bomb / any other Artifact-destroying effect
-      // hits them just like an equip).
+      // „Artifacts on the board EQUIPPED to any Heroes": ausgerüstete Artifacts und Heroes in Support Zones (Initiation Ritual) — keine Artifact-Creatures
+      // (Spielgestalter 23.12.2026: „die Karte sagt ausdrücklich equipped", wie Disarm).
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
         if (!ps.heroes[hi]?.name || ps.heroes[hi]?.hp <= 0) continue;
         for (let zi = 0; zi < (ps.supportZones[hi] || []).length; zi++) {
@@ -84,8 +80,7 @@ module.exports = {
             if (engine?.countsAsAbilityInZone?.(cardName, { zone: 'support' })) continue;
             const isEquip = script?.isEquip
               || (cd && (cd.subtype || '').toLowerCase() === 'equipment')
-              || (cd && (cd.cardType === 'Hero' || cd.cardType === 'Ascended Hero'))
-              || isArtifactCreature(cd);
+              || (cd && (cd.cardType === 'Hero' || cd.cardType === 'Ascended Hero'));
             if (isEquip) {
               targets.push({
                 id: `equip-${pi}-${hi}-${zi}-${cardName}`,

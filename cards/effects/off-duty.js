@@ -18,6 +18,9 @@
 //    Platzierung kommen erst danach). Eine Negierung dort laesst die
 //    Beschwoerung nie stattfinden, statt sie hinterher
 //    zurueckzudrehen.
+//    Ausnahme (Spielgestalter 23.12.2026): fuer „the first Creature you
+//    summon this turn" (Aggressive Town Guard …) hat die negierte
+//    Beschwoerung STATTGEFUNDEN (`_zaehleNegierteBeschwoerung`).
 //
 //    Daraus folgt Als Reihenfolge von selbst: Off Dutys Trigger liegt
 //    VOR allen anderen On-Summon-Reaktionen, denn die haengen an der
@@ -33,7 +36,8 @@
 //    war (nicht inhaerent, nicht aus einer Reaktion). Sie wird NACH
 //    der ganzen Kette angeboten (`queuePostChainAction`) — waehrend
 //    der Kette sperrt der Reaktionsriegel noch jedes Kartenspiel, das
-//    Angebot liefe also ins Leere.
+//    Angebot liefe also ins Leere. Ein zweites Off Duty gegen die
+//    Ersatzaktion bietet wieder eine an (Spielgestalter 23.12.2026).
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
@@ -117,6 +121,6 @@ module.exports = {
         cancellable: true,
       });
       engine.sync();
-    });
+    }, { ersatzaktion: true });
   },
 };

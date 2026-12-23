@@ -100,9 +100,10 @@ module.exports = {
    * Mirrors Crystal Well's pattern: filter by name so other Lv-5
    * cards in the same hand aren't accidentally rebated.
    */
-  reduceCardLevel(cardData, engine, ownerIdx, inst) {
+  reduceCardLevel(cardData, engine, ownerIdx, inst, _heroIdx, evalOpts) {
     if (cardData?.name !== CARD_NAME) return 0;
-    if (!require('./_hooks').selbstsenkungZaehlt(engine, inst, CARD_NAME, ownerIdx)) return 0;   // v1293
+    if (evalOpts?.pileSide || (evalOpts?.inst && !['hand', 'creationZone'].includes(evalOpts.inst.zone))) return 0;   // nur „in your hand": nicht im Stapel, nicht für eine Karte auf dem Brett
+    if (!require('./_hooks').selbstsenkungZaehlt(engine, inst, CARD_NAME, ownerIdx, { zone: 'hand' })) return 0;   // v1293
     return eachAliveHeroHasCreature(engine, ownerIdx) ? 5 : 0;
   },
 

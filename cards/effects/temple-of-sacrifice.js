@@ -173,7 +173,7 @@ module.exports = {
     onHeroSacrificed: async (ctx) => {
       if (ctx.cardZone !== 'area') return;
       if (ctx._engine._opferEreignis) return;   // mehrere Opfer auf einmal (`engine.opferEreignis`): `onSacrificeBatch` fragt einmal
-      const drawPlayer = ctx.source?.owner ?? ctx.source?.controller;
+      const drawPlayer = ctx.source?.controller ?? ctx.source?.owner;
       await offerDraw(ctx._engine, drawPlayer, 3);
     },
   },

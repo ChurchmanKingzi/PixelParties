@@ -87,6 +87,11 @@ module.exports = {
         ps._spellsResolvedThisGame.push(CARD_NAME);
       }
 
+      // „Only Spell this turn" (Eraser Beam, „Trial of …"): Chaos Magic macht sie nicht unspielbar — es WIRD der gefundene Spell. Bis (und falls nicht) einer aufgelöst wird, zählt
+      // dieser Guss dort nicht mit (`trialTurnIsClean`; Spielgestalter 23.12.2026).
+      if (ps._chaosOhneSpell?.turn !== gs.turn) ps._chaosOhneSpell = { turn: gs.turn, n: 0 };
+      ps._chaosOhneSpell.n++;
+
       // ── Shuffle the deck ──
       engine.shuffleDeck(pi, 'main');
       engine.log('chaos_magic_shuffle', { player: ps.username });
@@ -162,6 +167,8 @@ module.exports = {
         gs._spellDamageLog = [];
         gs._spellExcludeTargets = [];
         const subInst = engine._trackCard(found, pi, 'hand', heroIdx, -1);
+        const feld = ctx.cardHeroOwner ?? pi;
+        if (feld !== pi) subInst.heroOwner = feld;   // übernommener Wirker: der gefundene Spell gehört zum selben Helden auf seiner Brettseite
         // Die Zielwahl des gefundenen Zaubers ist abbrechbar und setzt dabei `gs._spellCancelled` — das würde die ÄUSSERE Karte (Chaos Magic)
         // zurück auf die Hand legen, obwohl Mischen, Aufdecken und Löschen schon geschehen sind. Abbruch dort = der Zauber fizzelt (W15b):
         // Chaos Magic ist beendet, der Zauber zählt nicht als aufgelöst.
@@ -206,6 +213,7 @@ module.exports = {
             engine.sync();
             return;
           }
+          if (ps._chaosOhneSpell?.n > 0) ps._chaosOhneSpell.n--;   // der gefundene Spell ist der gespielte
           // ★ Z7 (S01-14): Chaos Magic IST jetzt der gefundene Zauber — „Einmal pro Spiel" (Divine Gift …)
           // wird verbraucht, wie bei jedem Sofort-Guss (`_castSpellImmediately`).
           {
@@ -222,7 +230,7 @@ module.exports = {
             if (!seenIds.has(t.id)) { seenIds.add(t.id); uniqueTargets.push(t); }
           }
           await engine.runHooks('afterSpellResolved', {
-            spellName: found, spellCardData: cardDB[found], heroIdx, casterIdx: pi,
+            spellName: found, spellCardData: cardDB[found], heroIdx, heroOwner: feld, casterIdx: pi,
             damageTargets: uniqueTargets, isSecondCast: false,
             _skipReactionCheck: true,
           });

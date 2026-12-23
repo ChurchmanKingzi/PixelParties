@@ -126,7 +126,8 @@ async function reagiere(ctx) {
     CARD_NAME, feld, dest.heroIdx, dest.slotIdx,
     { source: CARD_NAME, alsReaction: true, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), summonWindow: true, ...(feld !== pi ? { controller: pi } : {}) },
   );
-  if (res?.negated) return;   // negiert (Off Duty & co.): Karte ist schon geroutet, KEIN Zuschlag
+  // Negiert (Off Duty & Co.): die Karte ist schon geroutet, der Schaden steigt trotzdem — negiert ist nur die Beschwörung (Spielgestalter 23.12.2026)
+  if (res?.negated) { ctx.modifyAmount(ZUSCHLAG); engine.sync(); return; }
   if (!res?.inst) { engine.handZugangSync(ps, CARD_NAME, { von: 'rueckgabe', ohneInstanz: true }); return; }
 
   ctx.modifyAmount(ZUSCHLAG);   // „by increasing that damage by 40" — flacher Bonus, rechnet mit den übrigen Modifikatoren

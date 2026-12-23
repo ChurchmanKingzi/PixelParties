@@ -249,7 +249,7 @@ module.exports = {
         }
         if (!erlaubt) continue;
 
-        e.amount += BONUS;
+        if (typeof e.modifyAmount === 'function') e.modifyAmount(BONUS); else e.amount += BONUS;   // als Zuschlag, nicht absolut (sonst verfielen gesammelte Senkungen)
         engine.log('angler_boost', {
           player: engine.gs.players[pi]?.username,
           source: e.source?.name, target: e.inst?.name,

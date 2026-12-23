@@ -1,4 +1,5 @@
 // ═══════════════════════════════════════════
+const { hasCardType } = require('./_hooks');
 const { isTutorableArea } = require('./_area-shared');
 const { deckAusgangGesperrt } = require('./_pfad-shared');
 //  CARD EFFECT: "Cooldin, King of Coolness"
@@ -40,8 +41,10 @@ const { deckAusgangGesperrt } = require('./_pfad-shared');
 const CARD_NAME = 'Cooldin, King of Coolness';
 
 /** Collect eligible Areas (lv ≤ 3) from a source array. Preserves duplicates. */
-function collectAreasFromSource(names, cardDB, source, engine, pi) {
+function collectAreasFromSource(names, cardDB, source, engine, pi, hero = null) {
   const out = [];
+  // „cannot use any Spells" (Berserk, Null Zone, Howling in the Night …): dann nur Areas, die keine Spells sind (Spielgestalter 23.12.2026).
+  const st = hero?.statuses || {}, keineSpells = !!(st.berserked || st.nulled || st.magic_silenced || st.frightened || st.polymorphed);
   for (let i = 0; i < names.length; i++) {
     const name = names[i];
     const cd = cardDB[name];
@@ -53,6 +56,7 @@ function collectAreasFromSource(names, cardDB, source, engine, pi) {
     // Deck: Stapel-Stufe).
     const handLen = (engine.gs.players[pi]?.hand || []).length;
     if (!isTutorableArea(cd, engine, pi, source === 'hand' ? { pileSide: 'hand', handIdx: i < handLen ? i : null } : { pileSide: 'deck' })) continue;
+    if (keineSpells && hasCardType(cd, 'Spell')) continue;
     if (!engine.canPlaceAnotherArea(pi, name)) continue;   // W16c (A04-21): Limit/Dopplung wie der normale Area-Spielweg
     out.push({ name, source, sourceIdx: i });
   }
@@ -235,10 +239,10 @@ module.exports = {
     if (engine.areaSpielGesperrt(pi)) return false;
 
     const cardDB = engine._getCardDB();
-    const fromHand = collectAreasFromSource(engine.handUndVorratListe(pi), cardDB, 'hand', engine, pi);
+    const fromHand = collectAreasFromSource(engine.handUndVorratListe(pi), cardDB, 'hand', engine, pi, ctx.attachedHero);
     if (fromHand.length > 0) return true;
     // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar, `_pfad-shared.js`): unter Knight of Kings [B] darf nichts das Deck verlassen — die Quelle „Deck" ist dann zu (früher angeboten, die Entnahme scheiterte danach).
-    const fromDeck = deckAusgangGesperrt(engine, pi) ? [] : collectAreasFromSource(ps.mainDeck || [], cardDB, 'deck', engine, pi);
+    const fromDeck = deckAusgangGesperrt(engine, pi) ? [] : collectAreasFromSource(ps.mainDeck || [], cardDB, 'deck', engine, pi, ctx.attachedHero);
     return fromDeck.length > 0;
   },
 
@@ -252,8 +256,8 @@ module.exports = {
     if (engine.areActionsBlocked(pi)) return false;   // zweite Absicherung (Sperre nach dem Angebot gesetzt): Einmal-Stempel bleibt frei (siehe `canActivateHeroEffect`)
 
     const cardDB = engine._getCardDB();
-    const fromHand = collectAreasFromSource(engine.handUndVorratListe(pi), cardDB, 'hand', engine, pi);
-    const fromDeck = deckAusgangGesperrt(engine, pi) ? [] : collectAreasFromSource(ps.mainDeck || [], cardDB, 'deck', engine, pi);   // Knight of Kings [B]: Quelle Deck zu
+    const fromHand = collectAreasFromSource(engine.handUndVorratListe(pi), cardDB, 'hand', engine, pi, ctx.attachedHero);
+    const fromDeck = deckAusgangGesperrt(engine, pi) ? [] : collectAreasFromSource(ps.mainDeck || [], cardDB, 'deck', engine, pi, ctx.attachedHero);   // Knight of Kings [B]: Quelle Deck zu
     const all = [...fromHand, ...fromDeck];
     if (all.length === 0) return false;
 

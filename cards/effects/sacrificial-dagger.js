@@ -169,7 +169,7 @@ module.exports = {
       const sacrificed = ctx.creature;
       if (!sacrificed) return;
       if ((sacrificed.controller ?? sacrificed.owner) !== pi) return;
-      const srcOwner = ctx.source?.owner ?? ctx.source?.controller;
+      const srcOwner = ctx.source?.controller ?? ctx.source?.owner;
       if (srcOwner != null && srcOwner !== pi) return;
 
       // Erst wenn das Opfer weg ist (seine Zone ist dann frei, ein gerettetes Opfer zählt nicht); der Dagger muss dann noch am lebenden Träger hängen.
@@ -187,7 +187,7 @@ module.exports = {
       const pi = ctx.cardController ?? ctx.cardOwner;
       const hero = ctx.attachedHero;
       if (!hero || !hero.name || hero.hp <= 0) return;
-      const srcOwner = ctx.source?.owner ?? ctx.source?.controller;
+      const srcOwner = ctx.source?.controller ?? ctx.source?.owner;
       if (srcOwner != null && srcOwner !== pi) return;
       const kontrolle = ctx.hero ? engine.heroSideOf?.(ctx.heroOwner, ctx.hero) : null;
       if (kontrolle != null && kontrolle !== pi) return;

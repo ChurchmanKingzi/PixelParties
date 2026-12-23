@@ -86,6 +86,7 @@ function freieZonen(engine, pi, name = null) {
 /** Kreaturen des Gegners von `chooser`, deren Kontrolle `chooser` uebernehmen darf (Zielliste fuer den Picker). */
 function stehlbareKreaturen(engine, chooser) {
   const opp = engine.opponentOf(chooser);
+  if (engine.isBorisBlocked({ takesControlOfTargets: true }, chooser)) return [];   // Boris: keine Kontrollübernahme (der Schadens-Effekt bleibt)
   if (engine._isSideNondamageShielded(opp)) return [];   // Great Wall of Deri & Co.: keine Nicht-Schadens-Ziele
   const ziele = [];
   for (const inst of engine.cardInstances) {

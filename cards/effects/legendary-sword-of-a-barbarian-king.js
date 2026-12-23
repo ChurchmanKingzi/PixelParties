@@ -72,8 +72,10 @@ module.exports = {
       });
     },
 
+    afterAttackPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // auch eine negierte Attack ist benutzt (Spielgestalter 23.12.2026)
+
     /**
-     * After the equipped Hero resolves an Attack, prompt to summon a Creature for free.
+     * After the equipped Hero uses an Attack, prompt to summon a Creature for free.
      * - 1 eligible Creature → "Summon [name]?"
      * - 2+ → "Summon a Creature?" with list
      * - Cancelled / no eligible → keep additional action + _preventPhaseAdvance so

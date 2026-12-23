@@ -114,7 +114,7 @@ function legalPool(pool, validTargets) {
   if (!Array.isArray(validTargets) || validTargets.length === 0) return pool;
   const ids = new Set(validTargets.map(v => v && v.id));
   // ★ Spielgestalter-Entscheidung 17.11.2026: kein Ziel, das derselbe Effekt schon gewählt/getroffen hat (`_bereitsGewaehlt`, vom Umleitungs-Hub markiert; kein Doppeltreffer).
-  const belegt = new Set(validTargets.filter(v => v && v._bereitsGewaehlt).map(v => v.id));
+  const belegt = new Set(validTargets.filter(v => v && (v._bereitsGewaehlt || v.ineligible)).map(v => v.id));
   return pool.filter(t => ids.has(t.id) && !belegt.has(t.id));
 }
 

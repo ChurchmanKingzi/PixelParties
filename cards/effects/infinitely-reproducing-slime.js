@@ -199,7 +199,7 @@ module.exports = {
       // Necromancy-Muster. gs.turn ist die laufende eigene Runde, die
       // naechste eigene ist gs.turn + 2.
       await engine.actionNegateCreature(inst, CARD_NAME, {
-        expiresAtTurn: gs.turn + 2,
+        expiresAtTurn: gs.turn + (gs.activePlayer === pi ? 2 : 1),
         expiresForPlayer: pi,
         fristBeginn: true,   // W68a: „until the beginning of your next turn"
         selfInflicted: true,

@@ -166,23 +166,21 @@ module.exports = {
     },
 
     /**
-     * Track creature spell schools when a creature enters the board
-     * under this Beato's hero slot.
+     * Creatures: „after USING all 5 Spell Schools" — gezählt wird jede Beschwörung, die Beato als Action ausführt (Haupt- UND Zusatzaktion, z. B. Aggressive Town Guard)
+     * oder als Reaction; eine per Effekt platzierte bzw. ins Feld geholte Creature zählt nicht (Spielgestalter 23.12.2026).
      */
-    onCardEnterZone: (ctx) => {
-      if (ctx.toZone !== 'support') return;
-      if (ctx.toHeroIdx !== ctx.cardHeroIdx) return;
-      const entering = ctx.enteringCard;
-      if (!entering) return;
-      // Only count if Beato's owner summoned it
-      if (entering.owner !== ctx.cardOriginalOwner) return;
+    onReactionResolved: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),
+    onAnyActionResolved: (ctx) => {
+      if (ctx.actionType !== 'creature' || ctx.platzieren) return;
+      if (ctx.heroIdx !== ctx.cardHeroIdx) return;
+      if ((ctx.heroOwner ?? ctx.playerIdx) !== (ctx.cardHeroOwner ?? ctx.cardOriginalOwner)) return;
       const hero = ctx.attachedHero;
       if (!hero?.ascensionOrbs || hero.ascensionReady) return;
       // Guard against incapacitation (undoes the module-wide bypassStatusFilter)
       if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
       // Look up creature's spell school
       const cardDB = ctx._engine._getCardDB();
-      const cd = cardDB[entering.name];
+      const cd = cardDB[ctx.playedCardName];
       if (!cd || cd.cardType !== 'Creature') return;
       let changed = false;
       if (cd.spellSchool1) changed = tryCollectSchool(hero, cd.spellSchool1) || changed;
